@@ -127,7 +127,10 @@ describe('Wave 42: Fetch Timeout Guards & Live Share Student Join Dialog A11y', 
       const src = read(rel);
       const idx = src.indexOf('const encodeStoryAudio = async');
       expect(idx, `${rel} missing encodeStoryAudio`).toBeGreaterThan(-1);
-      const snippet = src.slice(idx, idx + 1400);
+      // 674ad195a5 grew the data:/embedded branches; slice to the end of encodeStoryAudio itself.
+      const end = src.indexOf('\n  };', idx);
+      expect(end, `${rel} missing encodeStoryAudio end`).toBeGreaterThan(idx);
+      const snippet = src.slice(idx, end);
       expect(snippet, `${rel} missing AbortController`).toContain('new AbortController()');
       expect(snippet, `${rel} missing signal pass-through`).toContain('fetch(raw, { signal: ac.signal })');
       expect(snippet, `${rel} missing finally clearTimeout`).toContain('clearTimeout(tid)');

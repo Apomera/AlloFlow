@@ -15748,19 +15748,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "grounds tension"
+            "label": "grounds tension",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "filtered through voice"
+            "label": "filtered through voice",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "anchors claim"
+            "label": "anchors claim",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow"
       },
       "accessibility": {
         "altText": "Short Fiction Close-Reading Flow: Details to Defensible Claim: four-step literary analysis flow from 1. Concrete Details through 4. Literary Claim.",
@@ -15771,7 +15776,16 @@
           "4. Literary Claim: Unite embedded evidence and commentary into an arguable interpretive thesis."
         ],
         "fallbackMode": "ordered-text-equivalent",
-        "requiredForComprehension": false
+        "requiredForComprehension": false,
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Short Fiction Close-Reading Flow: Details to Defensible Claim: four-step literary analysis flow from 1. Concrete Details through 4. Literary Claim.",
+        "longDescription": "Short Fiction Close-Reading Flow: Details to Defensible Claim: four-step literary analysis flow from 1. Concrete Details through 4. Literary Claim.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-english-literature-and-composition-course-and-exam-description.pdf",
@@ -15820,19 +15834,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "shapes pacing"
+            "label": "shapes pacing",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "sharpens imagery"
+            "label": "sharpens imagery",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "proves interpretation"
+            "label": "proves interpretation",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow"
       },
       "accessibility": {
         "altText": "Poetry I Reading Arc: Speaker, Form & Figurative Meaning: four-step literary analysis flow from 1. Dramatic Situation through 4. Paired Evidence.",
@@ -15843,7 +15862,16 @@
           "4. Paired Evidence: Prove shifts or tension with concise quotations from both sides of the turn."
         ],
         "fallbackMode": "ordered-text-equivalent",
-        "requiredForComprehension": false
+        "requiredForComprehension": false,
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Poetry I Reading Arc: Speaker, Form & Figurative Meaning: four-step literary analysis flow from 1. Dramatic Situation through 4. Paired Evidence.",
+        "longDescription": "Poetry I Reading Arc: Speaker, Form & Figurative Meaning: four-step literary analysis flow from 1. Dramatic Situation through 4. Paired Evidence.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-english-literature-and-composition-course-and-exam-description.pdf",
@@ -15892,19 +15920,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "escalates stakes"
+            "label": "escalates stakes",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "tests values"
+            "label": "tests values",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "builds thesis"
+            "label": "builds thesis",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow"
       },
       "accessibility": {
         "altText": "Extended Work Arc: Motives, Turning Points & Line of Reasoning: four-step literary analysis flow from 1. Character & Setting through 4. Line of Reasoning.",
@@ -15915,7 +15948,16 @@
           "4. Line of Reasoning: Connect 2-3 pivotal scenes via conceptual transitions rather than plot retelling."
         ],
         "fallbackMode": "ordered-text-equivalent",
-        "requiredForComprehension": false
+        "requiredForComprehension": false,
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Extended Work Arc: Motives, Turning Points & Line of Reasoning: four-step literary analysis flow from 1. Character & Setting through 4. Line of Reasoning.",
+        "longDescription": "Extended Work Arc: Motives, Turning Points & Line of Reasoning: four-step literary analysis flow from 1. Character & Setting through 4. Line of Reasoning.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-english-literature-and-composition-course-and-exam-description.pdf",
@@ -15964,19 +16006,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "framed by space"
+            "label": "framed by space",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "timed for impact"
+            "label": "timed for impact",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "reveals irony"
+            "label": "reveals irony",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow"
       },
       "accessibility": {
         "altText": "Short Fiction II Craft Matrix: Foils, Atmosphere & Distance: four-step literary analysis flow from 1. Foil & Subtext through 4. Distance & Irony.",
@@ -15987,7 +16034,16 @@
           "4. Distance & Irony: Spot free indirect discourse, hindsight shifts, and self-contradicting boasts."
         ],
         "fallbackMode": "ordered-text-equivalent",
-        "requiredForComprehension": false
+        "requiredForComprehension": false,
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Short Fiction II Craft Matrix: Foils, Atmosphere & Distance: four-step literary analysis flow from 1. Foil & Subtext through 4. Distance & Irony.",
+        "longDescription": "Short Fiction II Craft Matrix: Foils, Atmosphere & Distance: four-step literary analysis flow from 1. Foil & Subtext through 4. Distance & Irony.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-english-literature-and-composition-course-and-exam-description.pdf",
@@ -16036,19 +16092,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "focuses diction"
+            "label": "focuses diction",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "extends comparison"
+            "label": "extends comparison",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "drives analysis"
+            "label": "drives analysis",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow"
       },
       "accessibility": {
         "altText": "Poetry II Craft-to-Meaning Engine: Form, Allusion & Conceit: four-step literary analysis flow from 1. Formal Texture through 4. Active Commentary.",
@@ -16059,7 +16120,16 @@
           "4. Active Commentary: Explain how specific wording generates thematic insight—zero device-spotting."
         ],
         "fallbackMode": "ordered-text-equivalent",
-        "requiredForComprehension": false
+        "requiredForComprehension": false,
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Poetry II Craft-to-Meaning Engine: Form, Allusion & Conceit: four-step literary analysis flow from 1. Formal Texture through 4. Active Commentary.",
+        "longDescription": "Poetry II Craft-to-Meaning Engine: Form, Allusion & Conceit: four-step literary analysis flow from 1. Formal Texture through 4. Active Commentary.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-english-literature-and-composition-course-and-exam-description.pdf",
@@ -16108,19 +16178,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "ordered across time"
+            "label": "ordered across time",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "tested by bias"
+            "label": "tested by bias",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "crystallizes motif"
+            "label": "crystallizes motif",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow"
       },
       "accessibility": {
         "altText": "Extended Work II Architecture: Time, Reliability & Dynamic Symbols: four-step literary analysis flow from 1. Ethical Foils through 4. Dynamic Symbol.",
@@ -16131,7 +16206,16 @@
           "4. Dynamic Symbol: Chart how a recurring object evolves across beginning, middle, and close."
         ],
         "fallbackMode": "ordered-text-equivalent",
-        "requiredForComprehension": false
+        "requiredForComprehension": false,
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Extended Work II Architecture: Time, Reliability & Dynamic Symbols: four-step literary analysis flow from 1. Ethical Foils through 4. Dynamic Symbol.",
+        "longDescription": "Extended Work II Architecture: Time, Reliability & Dynamic Symbols: four-step literary analysis flow from 1. Ethical Foils through 4. Dynamic Symbol.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-english-literature-and-composition-course-and-exam-description.pdf",
@@ -16180,19 +16264,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "culminates in closure"
+            "label": "culminates in closure",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "deepens tension"
+            "label": "deepens tension",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "yields nuance"
+            "label": "yields nuance",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow"
       },
       "accessibility": {
         "altText": "Short Fiction III Mastery: Epiphany, Open Closure & Nuanced Claims: four-step literary analysis flow from 1. Subtle Epiphany through 4. Qualified Thesis.",
@@ -16203,7 +16292,16 @@
           "4. Qualified Thesis: Hold competing costs and values together via \"Although...\" framing."
         ],
         "fallbackMode": "ordered-text-equivalent",
-        "requiredForComprehension": false
+        "requiredForComprehension": false,
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Short Fiction III Mastery: Epiphany, Open Closure & Nuanced Claims: four-step literary analysis flow from 1. Subtle Epiphany through 4. Qualified Thesis.",
+        "longDescription": "Short Fiction III Mastery: Epiphany, Open Closure & Nuanced Claims: four-step literary analysis flow from 1. Subtle Epiphany through 4. Qualified Thesis.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-english-literature-and-composition-course-and-exam-description.pdf",
@@ -16252,19 +16350,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "pivots meaning"
+            "label": "pivots meaning",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "layers tension"
+            "label": "layers tension",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "refines argument"
+            "label": "refines argument",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow"
       },
       "accessibility": {
         "altText": "Poetry III Synthesis: Volta, Paradox, Ambiguity & Qualification: four-step literary analysis flow from 1. Structural Turn through 4. Qualified Claim.",
@@ -16275,7 +16378,16 @@
           "4. Qualified Claim: Integrate complicating lines cleanly and tighten prose with active verbs."
         ],
         "fallbackMode": "ordered-text-equivalent",
-        "requiredForComprehension": false
+        "requiredForComprehension": false,
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Poetry III Synthesis: Volta, Paradox, Ambiguity & Qualification: four-step literary analysis flow from 1. Structural Turn through 4. Qualified Claim.",
+        "longDescription": "Poetry III Synthesis: Volta, Paradox, Ambiguity & Qualification: four-step literary analysis flow from 1. Structural Turn through 4. Qualified Claim.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-english-literature-and-composition-course-and-exam-description.pdf",
@@ -16324,19 +16436,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "shaped by structure"
+            "label": "shaped by structure",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "proved by scenes"
+            "label": "proved by scenes",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "synthesizes theme"
+            "label": "synthesizes theme",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow"
       },
       "accessibility": {
         "altText": "Capstone Literary Argument Pipeline: Whole-Work Synthesis (FRQ 3): four-step literary analysis flow from 1. Ambiguous Arc through 4. Meaning as a Whole.",
@@ -16347,7 +16464,16 @@
           "4. Meaning as a Whole: Synthesize counter-readings and connect local crises to enduring themes."
         ],
         "fallbackMode": "ordered-text-equivalent",
-        "requiredForComprehension": false
+        "requiredForComprehension": false,
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Capstone Literary Argument Pipeline: Whole-Work Synthesis (FRQ 3): four-step literary analysis flow from 1. Ambiguous Arc through 4. Meaning as a Whole.",
+        "longDescription": "Capstone Literary Argument Pipeline: Whole-Work Synthesis (FRQ 3): four-step literary analysis flow from 1. Ambiguous Arc through 4. Meaning as a Whole.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-english-literature-and-composition-course-and-exam-description.pdf",
@@ -17466,7 +17592,29 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "characterization"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lit-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-01",
+            "chapterTitle": "Unit 1: Short Fiction I",
+            "domainId": "short-fiction-i",
+            "domain": "Unit 1: Short Fiction I",
+            "sectionId": "ap-lit-ch-01-section-01",
+            "sectionHeading": "Character Perspective, Motives, and Physical/Social Setting",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-02",
@@ -17483,7 +17631,39 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "social setting"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-lit-ch-01",
+          "ap-lit-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-01",
+            "chapterTitle": "Unit 1: Short Fiction I",
+            "domainId": "short-fiction-i",
+            "domain": "Unit 1: Short Fiction I",
+            "sectionId": "ap-lit-ch-01-section-01",
+            "sectionHeading": "Character Perspective, Motives, and Physical/Social Setting",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-lit-ch-03",
+            "chapterTitle": "Unit 3: Longer Fiction or Drama I",
+            "domainId": "longer-fiction-or-drama-i",
+            "domain": "Unit 3: Longer Fiction/Drama I",
+            "sectionId": "ap-lit-ch-03-section-01",
+            "sectionHeading": "Character Motives, Growth, Stasis, and Social Setting",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-03",
@@ -17500,7 +17680,29 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "internal conflict"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lit-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-01",
+            "chapterTitle": "Unit 1: Short Fiction I",
+            "domainId": "short-fiction-i",
+            "domain": "Unit 1: Short Fiction I",
+            "sectionId": "ap-lit-ch-01-section-02",
+            "sectionHeading": "Plot Sequence, Inciting Disruptions, and Narrative Conflict",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-04",
@@ -17534,7 +17736,29 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "poetic speaker"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lit-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-02",
+            "chapterTitle": "Unit 2: Poetry I",
+            "domainId": "poetry-i",
+            "domain": "Unit 2: Poetry I",
+            "sectionId": "ap-lit-ch-02-section-01",
+            "sectionHeading": "Speaker Persona, Addressee, and Poetic Tone",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-06",
@@ -17551,7 +17775,59 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "juxtaposition"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-lit-ch-02",
+          "ap-lit-ch-03",
+          "ap-lit-ch-04",
+          "ap-lit-ch-09"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-02",
+            "chapterTitle": "Unit 2: Poetry I",
+            "domainId": "poetry-i",
+            "domain": "Unit 2: Poetry I",
+            "sectionId": "ap-lit-ch-02-section-02",
+            "sectionHeading": "Stanza Architecture, Refrains, and Structural Contrasts",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-lit-ch-03",
+            "chapterTitle": "Unit 3: Longer Fiction or Drama I",
+            "domainId": "longer-fiction-or-drama-i",
+            "domain": "Unit 3: Longer Fiction/Drama I",
+            "sectionId": "ap-lit-ch-03-section-02",
+            "sectionHeading": "Extended Conflicts, Turning Points, and Parallel Subplots",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-lit-ch-04",
+            "chapterTitle": "Unit 4: Short Fiction II",
+            "domainId": "short-fiction-ii",
+            "domain": "Unit 4: Short Fiction II",
+            "sectionId": "ap-lit-ch-04-section-02",
+            "sectionHeading": "Setting Shifts, Atmosphere, Juxtaposition, and Pacing",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-lit-ch-09",
+            "chapterTitle": "Unit 9: Longer Fiction or Drama III",
+            "domainId": "longer-fiction-or-drama-iii",
+            "domain": "Unit 9: Longer Fiction/Drama III",
+            "sectionId": "ap-lit-ch-09-section-02",
+            "sectionHeading": "Dramatic Structure, Subplots, Unresolved Endings, and Polyphony",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-07",
@@ -17568,7 +17844,29 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "modified refrain"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lit-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-02",
+            "chapterTitle": "Unit 2: Poetry I",
+            "domainId": "poetry-i",
+            "domain": "Unit 2: Poetry I",
+            "sectionId": "ap-lit-ch-02-section-02",
+            "sectionHeading": "Stanza Architecture, Refrains, and Structural Contrasts",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-08",
@@ -17585,7 +17883,29 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "multisensory imagery"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-lit-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-02",
+            "chapterTitle": "Unit 2: Poetry I",
+            "domainId": "poetry-i",
+            "domain": "Unit 2: Poetry I",
+            "sectionId": "ap-lit-ch-02-section-03",
+            "sectionHeading": "Imagery, Simile, Metaphor, and Evidence-Driven Poetry Claims",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-09",
@@ -17602,7 +17922,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dynamic character"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lit-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-03",
+            "chapterTitle": "Unit 3: Longer Fiction or Drama I",
+            "domainId": "longer-fiction-or-drama-i",
+            "domain": "Unit 3: Longer Fiction/Drama I",
+            "sectionId": "ap-lit-ch-03-section-01",
+            "sectionHeading": "Character Motives, Growth, Stasis, and Social Setting",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-10",
@@ -17619,7 +17961,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "static character"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lit-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-03",
+            "chapterTitle": "Unit 3: Longer Fiction or Drama I",
+            "domainId": "longer-fiction-or-drama-i",
+            "domain": "Unit 3: Longer Fiction/Drama I",
+            "sectionId": "ap-lit-ch-03-section-01",
+            "sectionHeading": "Character Motives, Growth, Stasis, and Social Setting",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-11",
@@ -17653,7 +18017,39 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "line of reasoning"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-lit-ch-03",
+          "ap-lit-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-03",
+            "chapterTitle": "Unit 3: Longer Fiction or Drama I",
+            "domainId": "longer-fiction-or-drama-i",
+            "domain": "Unit 3: Longer Fiction/Drama I",
+            "sectionId": "ap-lit-ch-03-section-03",
+            "sectionHeading": "Defensible Theses and Sustained Lines of Reasoning",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-lit-ch-05",
+            "chapterTitle": "Unit 5: Poetry II",
+            "domainId": "poetry-ii",
+            "domain": "Unit 5: Poetry II",
+            "sectionId": "ap-lit-ch-05-section-03",
+            "sectionHeading": "Developing Commentary That Connects Poetic Craft to Meaning",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-13",
@@ -17670,7 +18066,29 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "character foil"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lit-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-04",
+            "chapterTitle": "Unit 4: Short Fiction II",
+            "domainId": "short-fiction-ii",
+            "domain": "Unit 4: Short Fiction II",
+            "sectionId": "ap-lit-ch-04-section-01",
+            "sectionHeading": "Protagonists, Antagonists, and Nuanced Character Relationships",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-14",
@@ -17687,7 +18105,29 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pathetic fallacy"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lit-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-04",
+            "chapterTitle": "Unit 4: Short Fiction II",
+            "domainId": "short-fiction-ii",
+            "domain": "Unit 4: Short Fiction II",
+            "sectionId": "ap-lit-ch-04-section-02",
+            "sectionHeading": "Setting Shifts, Atmosphere, Juxtaposition, and Pacing",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-15",
@@ -17704,7 +18144,29 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "free indirect discourse"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-lit-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-04",
+            "chapterTitle": "Unit 4: Short Fiction II",
+            "domainId": "short-fiction-ii",
+            "domain": "Unit 4: Short Fiction II",
+            "sectionId": "ap-lit-ch-04-section-03",
+            "sectionHeading": "Narrative Distance, Free Indirect Discourse, and Perspective Shifts",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-16",
@@ -17721,7 +18183,29 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "narrative distance"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-lit-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-04",
+            "chapterTitle": "Unit 4: Short Fiction II",
+            "domainId": "short-fiction-ii",
+            "domain": "Unit 4: Short Fiction II",
+            "sectionId": "ap-lit-ch-04-section-03",
+            "sectionHeading": "Narrative Distance, Free Indirect Discourse, and Perspective Shifts",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-17",
@@ -17738,7 +18222,29 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "enjambment"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-lit-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-05",
+            "chapterTitle": "Unit 5: Poetry II",
+            "domainId": "poetry-ii",
+            "domain": "Unit 5: Poetry II",
+            "sectionId": "ap-lit-ch-05-section-01",
+            "sectionHeading": "Closed vs. Open Poetic Form, Line Breaks, Caesura, and Sound",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-18",
@@ -17755,7 +18261,29 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "caesura"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-lit-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-05",
+            "chapterTitle": "Unit 5: Poetry II",
+            "domainId": "poetry-ii",
+            "domain": "Unit 5: Poetry II",
+            "sectionId": "ap-lit-ch-05-section-01",
+            "sectionHeading": "Closed vs. Open Poetic Form, Line Breaks, Caesura, and Sound",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-19",
@@ -17772,7 +18300,29 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "slant rhyme"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lit-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-05",
+            "chapterTitle": "Unit 5: Poetry II",
+            "domainId": "poetry-ii",
+            "domain": "Unit 5: Poetry II",
+            "sectionId": "ap-lit-ch-05-section-01",
+            "sectionHeading": "Closed vs. Open Poetic Form, Line Breaks, Caesura, and Sound",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-20",
@@ -17789,7 +18339,29 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "allusion"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-lit-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-05",
+            "chapterTitle": "Unit 5: Poetry II",
+            "domainId": "poetry-ii",
+            "domain": "Unit 5: Poetry II",
+            "sectionId": "ap-lit-ch-05-section-02",
+            "sectionHeading": "Connotation, Allusion, Extended Metaphor, and Personification",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-21",
@@ -17806,7 +18378,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "in medias res"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-lit-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-06",
+            "chapterTitle": "Unit 6: Longer Fiction or Drama II",
+            "domainId": "longer-fiction-or-drama-ii",
+            "domain": "Unit 6: Longer Fiction/Drama II",
+            "sectionId": "ap-lit-ch-06-section-02",
+            "sectionHeading": "Non-Linear Plots, Flashbacks, Foreshadowing, and Delayed Exposition",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-22",
@@ -17823,7 +18417,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "foreshadowing"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-lit-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-06",
+            "chapterTitle": "Unit 6: Longer Fiction or Drama II",
+            "domainId": "longer-fiction-or-drama-ii",
+            "domain": "Unit 6: Longer Fiction/Drama II",
+            "sectionId": "ap-lit-ch-06-section-02",
+            "sectionHeading": "Non-Linear Plots, Flashbacks, Foreshadowing, and Delayed Exposition",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-23",
@@ -17840,7 +18456,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "unreliable narrator"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lit-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-06",
+            "chapterTitle": "Unit 6: Longer Fiction or Drama II",
+            "domainId": "longer-fiction-or-drama-ii",
+            "domain": "Unit 6: Longer Fiction/Drama II",
+            "sectionId": "ap-lit-ch-06-section-03",
+            "sectionHeading": "Unreliable Narration, Dramatic Irony, and Dynamic Symbols",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-24",
@@ -17857,7 +18495,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dynamic symbol"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lit-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-06",
+            "chapterTitle": "Unit 6: Longer Fiction or Drama II",
+            "domainId": "longer-fiction-or-drama-ii",
+            "domain": "Unit 6: Longer Fiction/Drama II",
+            "sectionId": "ap-lit-ch-06-section-03",
+            "sectionHeading": "Unreliable Narration, Dramatic Irony, and Dynamic Symbols",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-25",
@@ -17874,7 +18534,29 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "epiphany"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lit-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-07",
+            "chapterTitle": "Unit 7: Short Fiction III",
+            "domainId": "short-fiction-iii",
+            "domain": "Unit 7: Short Fiction III",
+            "sectionId": "ap-lit-ch-07-section-01",
+            "sectionHeading": "Dynamic Epiphanies, Static Foils, and Interior Setting Shifts",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-26",
@@ -17891,7 +18573,29 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "open ending"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lit-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-07",
+            "chapterTitle": "Unit 7: Short Fiction III",
+            "domainId": "short-fiction-iii",
+            "domain": "Unit 7: Short Fiction III",
+            "sectionId": "ap-lit-ch-07-section-02",
+            "sectionHeading": "Suspenseful Pacing, Open Endings, and Ironic Reframing",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-27",
@@ -17908,7 +18612,29 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "situational irony"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-lit-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-07",
+            "chapterTitle": "Unit 7: Short Fiction III",
+            "domainId": "short-fiction-iii",
+            "domain": "Unit 7: Short Fiction III",
+            "sectionId": "ap-lit-ch-07-section-03",
+            "sectionHeading": "Complex Symbols, Situational Irony, and Nuanced Prose Arguments",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-28",
@@ -17925,7 +18651,29 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "subordinate concession"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lit-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-07",
+            "chapterTitle": "Unit 7: Short Fiction III",
+            "domainId": "short-fiction-iii",
+            "domain": "Unit 7: Short Fiction III",
+            "sectionId": "ap-lit-ch-07-section-03",
+            "sectionHeading": "Complex Symbols, Situational Irony, and Nuanced Prose Arguments",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-29",
@@ -17942,7 +18690,29 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "volta"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-lit-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-08",
+            "chapterTitle": "Unit 8: Poetry III",
+            "domainId": "poetry-iii",
+            "domain": "Unit 8: Poetry III",
+            "sectionId": "ap-lit-ch-08-section-01",
+            "sectionHeading": "Volta Turns, Pronoun/Mood Shifts, and Visual Isolation",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-30",
@@ -17959,7 +18729,29 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "paradox"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-lit-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-08",
+            "chapterTitle": "Unit 8: Poetry III",
+            "domainId": "poetry-iii",
+            "domain": "Unit 8: Poetry III",
+            "sectionId": "ap-lit-ch-08-section-02",
+            "sectionHeading": "Paradox, Ambiguity, Verbal Irony, and Complex Conceits",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-31",
@@ -17976,7 +18768,29 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "metaphysical conceit"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lit-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-08",
+            "chapterTitle": "Unit 8: Poetry III",
+            "domainId": "poetry-iii",
+            "domain": "Unit 8: Poetry III",
+            "sectionId": "ap-lit-ch-08-section-02",
+            "sectionHeading": "Paradox, Ambiguity, Verbal Irony, and Complex Conceits",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-32",
@@ -17993,7 +18807,29 @@
         "https://edsitement.neh.gov/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "productive ambiguity"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-lit-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-08",
+            "chapterTitle": "Unit 8: Poetry III",
+            "domainId": "poetry-iii",
+            "domain": "Unit 8: Poetry III",
+            "sectionId": "ap-lit-ch-08-section-02",
+            "sectionHeading": "Paradox, Ambiguity, Verbal Irony, and Complex Conceits",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-33",
@@ -18010,7 +18846,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "moral ambiguity"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lit-ch-09"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-09",
+            "chapterTitle": "Unit 9: Longer Fiction or Drama III",
+            "domainId": "longer-fiction-or-drama-iii",
+            "domain": "Unit 9: Longer Fiction/Drama III",
+            "sectionId": "ap-lit-ch-09-section-01",
+            "sectionHeading": "Morally Ambiguous Arcs, Inherited Patterns, and Tragic Complexity",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-34",
@@ -18027,7 +18885,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "split-stage juxtaposition"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lit-ch-09"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-09",
+            "chapterTitle": "Unit 9: Longer Fiction or Drama III",
+            "domainId": "longer-fiction-or-drama-iii",
+            "domain": "Unit 9: Longer Fiction/Drama III",
+            "sectionId": "ap-lit-ch-09-section-02",
+            "sectionHeading": "Dramatic Structure, Subplots, Unresolved Endings, and Polyphony",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-35",
@@ -18044,7 +18924,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "polyphonic narration"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lit-ch-09"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-09",
+            "chapterTitle": "Unit 9: Longer Fiction or Drama III",
+            "domainId": "longer-fiction-or-drama-iii",
+            "domain": "Unit 9: Longer Fiction/Drama III",
+            "sectionId": "ap-lit-ch-09-section-02",
+            "sectionHeading": "Dramatic Structure, Subplots, Unresolved Endings, and Polyphony",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lit-gloss-36",
@@ -18061,7 +18963,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP English Literature & Composition glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "meaning of the work as a whole"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-lit-ch-09"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lit-ch-09",
+            "chapterTitle": "Unit 9: Longer Fiction or Drama III",
+            "domainId": "longer-fiction-or-drama-iii",
+            "domain": "Unit 9: Longer Fiction/Drama III",
+            "sectionId": "ap-lit-ch-09-section-03",
+            "sectionHeading": "Synthesizing Whole-Work Literary Arguments (FRQ 3 Mastery)",
+            "occurrences": 2
+          }
+        ]
+      }
     }
   ],
   "misconceptionFamilies": [

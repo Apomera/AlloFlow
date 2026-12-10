@@ -39,18 +39,21 @@ describe('Pass-4 F-34: SEL _lsKey allowlist and aiKeyDestination binding', () =>
     localStorage.setItem('alloflow_ai_config', JSON.stringify({ backend: 'gemini', baseUrl: 'https://generativelanguage.googleapis.com' }));
     localStorage.setItem('allo_adminhubdrive_config_v1', '{"url":"https://script.google.com/macros/s/safe/exec"}');
 
-    const payloadJson = '{"history":[],"selToolData":{"__proto__":{"polluted":true},"evilPin":{"_lsKey":"alloflow_educator_access_code_v1","_lsValue":"pwn"},"evilAi":{"_lsKey":"alloflow_ai_config","_lsValue":"pwn"},"evilDrive":{"_lsKey":"allo_adminhubdrive_config_v1","_lsValue":"pwn"},"voice":{"_lsKey":"alloSelVoiceDetective1","_lsValue":{"ok":1}},"breath":{"_lsKey":"alloflow_sel_breathing","_lsValue":{"ok":2}},"mood":{"_lsKey":"sel_mood_check","_lsValue":{"ok":3}}}}';
+    // dd19abc8d8: a __proto__/constructor/prototype key now rejects the whole file.
+    const unsafeJson = '{"history":[],"selToolData":{"__proto__":{"polluted":true},"voice":{"_lsKey":"alloSelVoiceDetective1","_lsValue":{"ok":9}}}}';
+    const payloadJson = '{"history":[],"selToolData":{"evilPin":{"_lsKey":"alloflow_educator_access_code_v1","_lsValue":"pwn"},"evilAi":{"_lsKey":"alloflow_ai_config","_lsValue":"pwn"},"evilDrive":{"_lsKey":"allo_adminhubdrive_config_v1","_lsValue":"pwn"},"voice":{"_lsKey":"alloSelVoiceDetective1","_lsValue":{"ok":1}},"breath":{"_lsKey":"alloflow_sel_breathing","_lsValue":{"ok":2}},"mood":{"_lsKey":"sel_mood_check","_lsValue":{"ok":3}}}}';
 
     const origFileReader = globalThis.FileReader;
     class MockFileReader {
       readAsText() {
         setTimeout(() => {
-          if (this.onload) this.onload({ target: { result: payloadJson } });
+          if (this.onload) this.onload({ target: { result: currentPayload } });
         }, 0);
       }
       abort() {}
     }
     globalThis.FileReader = MockFileReader;
+    let currentPayload = unsafeJson;
 
     try {
       const deps = new Proxy(
@@ -72,6 +75,16 @@ describe('Pass-4 F-34: SEL _lsKey allowlist and aiKeyDestination binding', () =>
         }
       );
 
+      window.AlloModules.MiscHandlers.handleLoadProject(
+        { target: { files: [{ name: 'test.alloflow', size: unsafeJson.length }] } },
+        deps
+      );
+      await new Promise((r) => setTimeout(r, 30));
+      expect(deps.addToast).toHaveBeenCalledWith('errors.project_file_load_failed', 'error');
+      expect(localStorage.getItem('alloSelVoiceDetective1')).toBeNull();
+      expect({}.polluted).toBeUndefined();
+
+      currentPayload = payloadJson;
       window.AlloModules.MiscHandlers.handleLoadProject(
         { target: { files: [{ name: 'test.alloflow', size: payloadJson.length }] } },
         deps
@@ -214,7 +227,8 @@ describe('Pass-4 F-35 & F-40: Admin Hub Drive URL allowlist and backup scrubbing
   it('blocks non-Apps-Script or query-bearing Drive backup URLs before fetch', async () => {
     const fetchMock = vi.fn().mockResolvedValue({ json: async () => ({ ok: true }) });
     vi.stubGlobal('fetch', fetchMock);
-    localStorage.setItem('allo_mtss_triage_v1', JSON.stringify({ ok: 1 }));
+    // 674ad195a5: vault prefixes (allo_mtss_ etc.) never go to Drive, so back up a non-vault key.
+    localStorage.setItem('allo_udlwalk_test_v1', JSON.stringify({ ok: 1 }));
 
     const rejectedUrls = [
       'http://script.google.com/macros/s/AKfycbTest123/exec',
@@ -273,7 +287,9 @@ describe('Pass-4 F-35 & F-40: Admin Hub Drive URL allowlist and backup scrubbing
     localStorage.setItem('allo_educator_evaluation_workspace_v1', JSON.stringify({ config: { sampleMode: false } }));
     const liveRes = await window.AlloModules.AdminHub.maybeDriveBackup({ force: true });
     expect(liveRes.status).toBe('saved');
-    expect(sentBody.payload.keys.allo_educator_evaluation_real_stash_v1).toBe('{"privateEval":"sensitive"}');
+    // 674ad195a5: educator-evaluation is vault-only, so the real stash is never sent, even live.
+    expect(sentBody.payload.keys.allo_educator_evaluation_real_stash_v1).toBeUndefined();
+    expect(sentBody.payload.skippedVaultFeatures).toEqual(['educator-evaluation']);
   });
 });
 
@@ -666,28 +682,45 @@ describe('Pass-4 F-52 & F-53: Response headers, Cloud Function clientIpHash, and
     expect(headerMap['Content-Security-Policy']).toContain("base-uri 'self'");
 
     const edgeHeaders = read('_headers');
-    expect(edgeHeaders).toMatch(/\/app\/\*\s*\r?\n\s*X-Frame-Options:\s*SAMEORIGIN\s*\r?\n\s*Content-Security-Policy:\s*frame-ancestors 'self'; object-src 'none'; base-uri 'self'/);
+    // 674ad195a5 put default-src first in the /app/* CSP.
+    expect(edgeHeaders).toMatch(/\/app\/\*\s*\r?\n\s*X-Frame-Options:\s*SAMEORIGIN\s*\r?\n\s*Content-Security-Policy:\s*default-src 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none';/);
   });
 
   it('uses Fastly-Client-IP and rightmost X-Forwarded-For hop in functions clientIpHash', () => {
+    // 3886848bbf replaced clientIpHash with resolveRateLimitIpKeys: Fastly-Client-IP is trusted
+    // only behind a configured Hosting origin with a matching XFF[n-2]; otherwise rightmost XFF.
     const fnCode = read('desktop/web-app/functions/index.js');
-    const hashFnSrc = sliceBetween(fnCode, 'function clientIpHash(req) {', 'async function enforceRateLimit');
-    const clientIpHash = new Function('crypto', `${hashFnSrc}\nreturn clientIpHash;`)(crypto);
+    const originsSrc = sliceBetween(fnCode, 'function configuredOrigins() {', 'function setSecurityHeaders');
+    const keysSrc = sliceBetween(fnCode, 'function isTrustedHostingForward(req) {', 'async function readBoundedResponseText');
+    const resolveKeys = new Function('crypto', 'process', 'ALLOWED_ORIGINS', originsSrc + '\n' + keysSrc + '\nreturn resolveRateLimitIpKeys;')(
+      crypto, { env: {} }, { value: () => 'https://alloflow.example' }
+    );
 
     const makeReq = (headers, ip = '10.0.0.9') => ({
       ip,
       get: (name) => headers[name.toLowerCase()] || '',
     });
+    const hosted = { 'x-forwarded-host': 'alloflow.example' };
 
-    const fromFastly = clientIpHash(makeReq({ 'fastly-client-ip': '203.0.113.50', 'x-forwarded-for': '198.51.100.1, 198.51.100.2' }));
-    const expectFastly = clientIpHash(makeReq({ 'fastly-client-ip': '203.0.113.50' }));
-    expect(fromFastly).toBe(expectFastly);
-    expect(fromFastly).toHaveLength(64);
+    const fromFastly = resolveKeys(makeReq({ ...hosted, 'fastly-client-ip': '203.0.113.50', 'x-forwarded-for': '203.0.113.50, 198.51.100.2' }));
+    const samePopOtherClient = resolveKeys(makeReq({ ...hosted, 'fastly-client-ip': '203.0.113.51', 'x-forwarded-for': '203.0.113.51, 198.51.100.2' }));
+    expect(fromFastly.clientIpKey).toHaveLength(64);
+    expect(fromFastly.directIpKey).toBe('');
+    expect(samePopOtherClient.clientIpKey).not.toBe(fromFastly.clientIpKey);
+
+    // A direct caller cannot pick its bucket with Fastly-Client-IP.
+    const spoofedFastly = resolveKeys(makeReq({ 'fastly-client-ip': '203.0.113.50', 'x-forwarded-for': '203.0.113.50, 198.51.100.77' }));
+    const mismatchedHop = resolveKeys(makeReq({ ...hosted, 'fastly-client-ip': '203.0.113.50', 'x-forwarded-for': '1.2.3.4, 198.51.100.77' }));
+    const plain = resolveKeys(makeReq({ 'x-forwarded-for': '198.51.100.77' }));
+    expect(spoofedFastly).toEqual({ clientIpKey: '', directIpKey: plain.directIpKey });
+    expect(mismatchedHop).toEqual({ clientIpKey: '', directIpKey: plain.directIpKey });
+    expect(plain.directIpKey).toHaveLength(64);
 
     // Spoofed leftmost X-Forwarded-For must be ignored in favor of rightmost proxy-appended IP
-    const spoofedLeft = clientIpHash(makeReq({ 'x-forwarded-for': '1.2.3.4, 198.51.100.77' }));
-    const honestRight = clientIpHash(makeReq({ 'x-forwarded-for': '9.9.9.9, 198.51.100.77' }));
-    expect(spoofedLeft).toBe(honestRight);
+    const spoofedLeft = resolveKeys(makeReq({ 'x-forwarded-for': '1.2.3.4, 198.51.100.77' }));
+    const honestRight = resolveKeys(makeReq({ 'x-forwarded-for': '9.9.9.9, 198.51.100.77' }));
+    expect(spoofedLeft.directIpKey).toBe(honestRight.directIpKey);
+    expect(resolveKeys(makeReq({ 'x-forwarded-for': '1.2.3.4, 198.51.100.78' })).directIpKey).not.toBe(honestRight.directIpKey);
   });
 
   it('tightens appId, non-null session expiry, and user document key cap in firestore.rules', () => {

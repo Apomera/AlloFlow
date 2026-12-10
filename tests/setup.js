@@ -8,7 +8,10 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import * as Diff from 'diff';
+import { installReleaseSheets } from './helpers/jsdom_release_sheets.js';
 
+// Free sheets of removed <style> subtrees (jsdom leaks them; see the helper).
+installReleaseSheets(window);
 window.Diff = Diff;
 window.AlloModules = window.AlloModules || {};
 

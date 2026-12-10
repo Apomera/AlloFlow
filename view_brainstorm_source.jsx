@@ -1183,7 +1183,7 @@ function BrainstormView(props) {
     try {
       var rootEl = typeof document !== 'undefined' ? document.documentElement : null;
       var bodyEl = typeof document !== 'undefined' ? document.body : null;
-      var rt = rootEl && rootEl.getAttribute ? rootEl.getAttribute('data-reading-theme') : '';
+      var rt = (typeof window !== 'undefined' && window.__alloActiveReadingTheme && window.__alloActiveReadingTheme()) || (rootEl && rootEl.getAttribute ? rootEl.getAttribute('data-reading-theme') : '');
       if (rt && rt !== 'default') activeReadingTheme = rt;
       else if ((rootEl && rootEl.classList.contains('theme-contrast')) || (bodyEl && bodyEl.classList.contains('theme-contrast'))) activeReadingTheme = 'highContrast';
       else if ((rootEl && (rootEl.classList.contains('theme-dark') || rootEl.classList.contains('dark'))) || (bodyEl && (bodyEl.classList.contains('theme-dark') || bodyEl.classList.contains('dark')))) activeReadingTheme = 'dark';

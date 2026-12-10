@@ -130,7 +130,15 @@ describe('sibling lanes and registries', () => {
     const module = readFileSync(resolve(process.cwd(), 'memory_aid_source.jsx'), 'utf8');
     const help = readFileSync(resolve(process.cwd(), 'help_strings.js'), 'utf8');
     const keys = Array.from(module.matchAll(/data-help-key="([a-z_]+)"/g)).map((m) => m[1]);
-    expect(keys.sort()).toEqual(['memory_aid_authorship', 'memory_aid_count', 'memory_aid_generate_button', 'memory_aid_hook_facts', 'memory_aid_instructions', 'memory_aid_reasoning', 'memory_aid_selection', 'memory_aid_visuals']);
-    for (const key of keys) expect(help).toMatch(new RegExp("^\\s*'" + key + "':\\s*\"", 'm'));
+    // 87e4562163 (12-02) added 13 studio help keys; their help_strings.js entries use
+    // double-quoted keys ("key": "..."), the older ones single-quoted.
+    expect(keys.sort()).toEqual([
+      'memory_aid_activity_tabs', 'memory_aid_authorship', 'memory_aid_check_connection', 'memory_aid_connections_editor',
+      'memory_aid_count', 'memory_aid_export_options', 'memory_aid_generate_button', 'memory_aid_hook_facts',
+      'memory_aid_instructions', 'memory_aid_overview', 'memory_aid_personalize_editor', 'memory_aid_practice_panel',
+      'memory_aid_practice_panel', 'memory_aid_practice_panel', 'memory_aid_reasoning', 'memory_aid_review_queue',
+      'memory_aid_selection', 'memory_aid_studio', 'memory_aid_study_card', 'memory_aid_target_nav', 'memory_aid_visuals',
+    ]);
+    for (const key of keys) expect(help).toMatch(new RegExp("^\\s*(['\"])" + key + "\\1:\\s*\"", 'm'));
   });
 });

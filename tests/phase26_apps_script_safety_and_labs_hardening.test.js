@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import vm from 'node:vm';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -460,7 +461,7 @@ describe('Phase 26 — Track 3: SEL Safety, OpenGroove Audio/Scheduler & Standal
     ];
     for (const rel of mirrored) {
       const rootHash = sha256File(rel);
-      for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+      for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
         expect(sha256File(`${dir}/${rel}`), `${dir}/${rel} parity`).toBe(rootHash);
       }
     }

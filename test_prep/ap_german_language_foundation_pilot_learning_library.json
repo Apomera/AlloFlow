@@ -7258,7 +7258,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
         "https://www.goethe.de/en/index.html",
         "https://www.duden.de/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-map",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Modern Households",
+            "detail": "Patchworkfamilien, WGs, and Mehrgenerationenhäuser."
+          },
+          {
+            "id": "n2",
+            "label": "2. Vereinskultur & Ehrenamt",
+            "detail": "Sportvereine, Freiwillige Feuerwehr, and FSJ civic service."
+          },
+          {
+            "id": "n3",
+            "label": "3. Policy & Customs",
+            "detail": "Elterngeld/Partnermonate, Kita debates, Schultüte, Kaffee und Kuchen."
+          },
+          {
+            "id": "n4",
+            "label": "4. Register & Cognates",
+            "detail": "Sie vs. du precision, Konjunktiv II courtesy, and Falsche Freunde."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "shapes",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "connects to",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "expressed via",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node flow diagram: Modern Households & Mehrgenerationenhäuser -> Vereinskultur & Ehrenamt -> Elternzeit & Traditions -> Sie vs. du Register Mastery.",
+        "longDescription": "Unit 1 Concept Flow: DACH Family Structures, Vereinskultur & Register: 1. Modern Households (Patchworkfamilien, WGs, and Mehrgenerationenhäuser.) -> 2. Vereinskultur & Ehrenamt (Sportvereine, Freiwillige Feuerwehr, and FSJ civic service.) -> 3. Policy & Customs (Elterngeld/Partnermonate, Kita debates, Schultüte, Kaffee und Kuchen.) -> 4. Register & Cognates (Sie vs. du precision, Konjunktiv II courtesy, and Falsche Freunde.)",
+        "textEquivalent": [
+          "1. Modern Households: Patchworkfamilien, WGs, and Mehrgenerationenhäuser.",
+          "2. Vereinskultur & Ehrenamt: Sportvereine, Freiwillige Feuerwehr, and FSJ civic service.",
+          "3. Policy & Customs: Elterngeld/Partnermonate, Kita debates, Schultüte, Kaffee und Kuchen.",
+          "4. Register & Cognates: Sie vs. du precision, Konjunktiv II courtesy, and Falsche Freunde.",
+          "1. Modern Households -> 2. Vereinskultur & Ehrenamt: shapes",
+          "2. Vereinskultur & Ehrenamt -> 3. Policy & Customs: connects to",
+          "3. Policy & Customs -> 4. Register & Cognates: expressed via"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-de-diag-02",
@@ -7311,7 +7378,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
         "https://www.goethe.de/en/index.html",
         "https://www.duden.de/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-map",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Pluricentric DACH",
+            "detail": "Hochdeutsch, Austrian standards, and Swiss Mundart diglossia."
+          },
+          {
+            "id": "n2",
+            "label": "2. Language Debates",
+            "detail": "Scheinanglizismen (Handy), Gendern, and minority languages."
+          },
+          {
+            "id": "n3",
+            "label": "3. Memory & Diversity",
+            "detail": "Stolpersteine, 1990 Reunification, and Gastarbeiter heritage."
+          },
+          {
+            "id": "n4",
+            "label": "4. Pragmatic Decoding",
+            "detail": "Right-to-left Komposita, Modalpartikeln, and Redewendungen."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "shapes",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "connects to",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "expressed via",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node flow diagram: Pluricentric DACH Varieties -> Anglizismen & Gendern Debates -> Erinnerungskultur & Migration -> Komposita & Modalpartikeln.",
+        "longDescription": "Unit 2 Concept Flow: Pluricentric German, Memory & Multicultural Identity: 1. Pluricentric DACH (Hochdeutsch, Austrian standards, and Swiss Mundart diglossia.) -> 2. Language Debates (Scheinanglizismen (Handy), Gendern, and minority languages.) -> 3. Memory & Diversity (Stolpersteine, 1990 Reunification, and Gastarbeiter heritage.) -> 4. Pragmatic Decoding (Right-to-left Komposita, Modalpartikeln, and Redewendungen.)",
+        "textEquivalent": [
+          "1. Pluricentric DACH: Hochdeutsch, Austrian standards, and Swiss Mundart diglossia.",
+          "2. Language Debates: Scheinanglizismen (Handy), Gendern, and minority languages.",
+          "3. Memory & Diversity: Stolpersteine, 1990 Reunification, and Gastarbeiter heritage.",
+          "4. Pragmatic Decoding: Right-to-left Komposita, Modalpartikeln, and Redewendungen.",
+          "1. Pluricentric DACH -> 2. Language Debates: shapes",
+          "2. Language Debates -> 3. Memory & Diversity: connects to",
+          "3. Memory & Diversity -> 4. Pragmatic Decoding: expressed via"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-de-diag-03",
@@ -7364,7 +7498,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
         "https://www.goethe.de/en/index.html",
         "https://learngerman.dw.com/de/overview"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-map",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Architecture & Space",
+            "detail": "Bauhaus functionalism, Denkmalschutz, and Reichstag dome."
+          },
+          {
+            "id": "n2",
+            "label": "2. Literary Ecosystem",
+            "detail": "Buchpreisbindung, Leipzig/Frankfurt fairs, modern voices."
+          },
+          {
+            "id": "n3",
+            "label": "3. Stage, Film & Music",
+            "detail": "Public Stadttheater, Berlinale, Wiener Kaffeehauskultur."
+          },
+          {
+            "id": "n4",
+            "label": "4. Evaluative Language",
+            "detail": "Konjunktiv I indirect speech and «Zwar..., dennoch...» tone."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "shapes",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "connects to",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "expressed via",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node flow diagram: Bauhaus & Denkmalschutz -> Buchpreisbindung & Literature -> Stadttheater & Kaffeehauskultur -> Konjunktiv I & Nuanced Critique.",
+        "longDescription": "Unit 3 Concept Flow: Bauhaus, Kulturförderung & Evaluative Critique: 1. Architecture & Space (Bauhaus functionalism, Denkmalschutz, and Reichstag dome.) -> 2. Literary Ecosystem (Buchpreisbindung, Leipzig/Frankfurt fairs, modern voices.) -> 3. Stage, Film & Music (Public Stadttheater, Berlinale, Wiener Kaffeehauskultur.) -> 4. Evaluative Language (Konjunktiv I indirect speech and «Zwar..., dennoch...» tone.)",
+        "textEquivalent": [
+          "1. Architecture & Space: Bauhaus functionalism, Denkmalschutz, and Reichstag dome.",
+          "2. Literary Ecosystem: Buchpreisbindung, Leipzig/Frankfurt fairs, modern voices.",
+          "3. Stage, Film & Music: Public Stadttheater, Berlinale, Wiener Kaffeehauskultur.",
+          "4. Evaluative Language: Konjunktiv I indirect speech and «Zwar..., dennoch...» tone.",
+          "1. Architecture & Space -> 2. Literary Ecosystem: shapes",
+          "2. Literary Ecosystem -> 3. Stage, Film & Music: connects to",
+          "3. Stage, Film & Music -> 4. Evaluative Language: expressed via"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-de-diag-04",
@@ -7417,7 +7618,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
         "https://learngerman.dw.com/de/overview",
         "https://apcentral.collegeboard.org/courses/ap-german-language-and-culture/exam"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-map",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Privacy & Digital Access",
+            "detail": "Historical Datenschutz/DSGVO roots and Digitalpakt Schule."
+          },
+          {
+            "id": "n2",
+            "label": "2. Health & Science",
+            "detail": "ePA, Videosprechstunde, Max-Planck and Fraunhofer networks."
+          },
+          {
+            "id": "n3",
+            "label": "3. KI & Industrie 4.0",
+            "detail": "Deutscher Ethikrat, EU-KI-Verordnung, and Weiterbildung."
+          },
+          {
+            "id": "n4",
+            "label": "4. Mobility & Charts",
+            "detail": "Energiewende, Deutschlandticket/SBB, and «auf vs. um» stats."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "shapes",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "connects to",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "expressed via",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node flow diagram: Datenschutz & Media Literacy -> ePA & Medical Research -> KI & Ethikrat Guardrails -> Energiewende & Chart Connectors.",
+        "longDescription": "Unit 4 Concept Flow: Datenschutz, Innovation, Ethics & Data Literacy: 1. Privacy & Digital Access (Historical Datenschutz/DSGVO roots and Digitalpakt Schule.) -> 2. Health & Science (ePA, Videosprechstunde, Max-Planck and Fraunhofer networks.) -> 3. KI & Industrie 4.0 (Deutscher Ethikrat, EU-KI-Verordnung, and Weiterbildung.) -> 4. Mobility & Charts (Energiewende, Deutschlandticket/SBB, and «auf vs. um» stats.)",
+        "textEquivalent": [
+          "1. Privacy & Digital Access: Historical Datenschutz/DSGVO roots and Digitalpakt Schule.",
+          "2. Health & Science: ePA, Videosprechstunde, Max-Planck and Fraunhofer networks.",
+          "3. KI & Industrie 4.0: Deutscher Ethikrat, EU-KI-Verordnung, and Weiterbildung.",
+          "4. Mobility & Charts: Energiewende, Deutschlandticket/SBB, and «auf vs. um» stats.",
+          "1. Privacy & Digital Access -> 2. Health & Science: shapes",
+          "2. Health & Science -> 3. KI & Industrie 4.0: connects to",
+          "3. KI & Industrie 4.0 -> 4. Mobility & Charts: expressed via"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-de-diag-05",
@@ -7470,7 +7738,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
         "https://www.goethe.de/en/index.html",
         "https://learngerman.dw.com/de/overview"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-map",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Education Pathways",
+            "detail": "Duale Ausbildung apprenticeships and tuition-free universities."
+          },
+          {
+            "id": "n2",
+            "label": "2. Housing & Gastronomy",
+            "detail": "Wiener Gemeindebau, Mietrecht, Brotkultur, and Bio markets."
+          },
+          {
+            "id": "n3",
+            "label": "3. Rest & Health Care",
+            "detail": "Feierabend, Sonntagsruhe, Schrebergärten, and Krankenkassen."
+          },
+          {
+            "id": "n4",
+            "label": "4. Persuasive Grammar",
+            "detail": "Verb-Komma-Verb inversion, passive voice, and concessions."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "shapes",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "connects to",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "expressed via",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node flow diagram: Duale Ausbildung & Free Tuition -> Gemeindebau & Brotkultur -> Feierabend & Krankenkasse -> V2 Persuasive Syntax.",
+        "longDescription": "Unit 5 Concept Flow: Education, Livable Cities, Well-Being & Persuasive Syntax: 1. Education Pathways (Duale Ausbildung apprenticeships and tuition-free universities.) -> 2. Housing & Gastronomy (Wiener Gemeindebau, Mietrecht, Brotkultur, and Bio markets.) -> 3. Rest & Health Care (Feierabend, Sonntagsruhe, Schrebergärten, and Krankenkassen.) -> 4. Persuasive Grammar (Verb-Komma-Verb inversion, passive voice, and concessions.)",
+        "textEquivalent": [
+          "1. Education Pathways: Duale Ausbildung apprenticeships and tuition-free universities.",
+          "2. Housing & Gastronomy: Wiener Gemeindebau, Mietrecht, Brotkultur, and Bio markets.",
+          "3. Rest & Health Care: Feierabend, Sonntagsruhe, Schrebergärten, and Krankenkassen.",
+          "4. Persuasive Grammar: Verb-Komma-Verb inversion, passive voice, and concessions.",
+          "1. Education Pathways -> 2. Housing & Gastronomy: shapes",
+          "2. Housing & Gastronomy -> 3. Rest & Health Care: connects to",
+          "3. Rest & Health Care -> 4. Persuasive Grammar: expressed via"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-de-diag-06",
@@ -7523,7 +7858,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
         "https://learngerman.dw.com/de/overview",
         "https://apcentral.collegeboard.org/courses/ap-german-language-and-culture/exam"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-map",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Ecological Transition",
+            "detail": "Mülltrennung, Pfandsystem (>95%), and Alpine glacier action."
+          },
+          {
+            "id": "n2",
+            "label": "2. Economic Balance",
+            "detail": "Soziale Marktwirtschaft, Fachkräftemangel, and Lieferkettengesetz."
+          },
+          {
+            "id": "n3",
+            "label": "3. Democratic Institutions",
+            "detail": "Grundgesetz, Bundesländer, Swiss Volksinitiative, Integrationskurse."
+          },
+          {
+            "id": "n4",
+            "label": "4. Multi-Source Synthesis",
+            "detail": "Weaving article, chart, and audio into cohesive editorial prose."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "shapes",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "connects to",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "expressed via",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node flow diagram: Klimaschutz & Pfandsystem -> Soziale Marktwirtschaft -> Föderalismus & Direct Democracy -> 3-Source Academic Synthesis.",
+        "longDescription": "Unit 6 Concept Flow: Klimaschutz, Social Market, Democracy & Synthesis: 1. Ecological Transition (Mülltrennung, Pfandsystem (>95%), and Alpine glacier action.) -> 2. Economic Balance (Soziale Marktwirtschaft, Fachkräftemangel, and Lieferkettengesetz.) -> 3. Democratic Institutions (Grundgesetz, Bundesländer, Swiss Volksinitiative, Integrationskurse.) -> 4. Multi-Source Synthesis (Weaving article, chart, and audio into cohesive editorial prose.)",
+        "textEquivalent": [
+          "1. Ecological Transition: Mülltrennung, Pfandsystem (>95%), and Alpine glacier action.",
+          "2. Economic Balance: Soziale Marktwirtschaft, Fachkräftemangel, and Lieferkettengesetz.",
+          "3. Democratic Institutions: Grundgesetz, Bundesländer, Swiss Volksinitiative, Integrationskurse.",
+          "4. Multi-Source Synthesis: Weaving article, chart, and audio into cohesive editorial prose.",
+          "1. Ecological Transition -> 2. Economic Balance: shapes",
+          "2. Economic Balance -> 3. Democratic Institutions: connects to",
+          "3. Democratic Institutions -> 4. Multi-Source Synthesis: expressed via"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     }
   ],
   "diagramPlacements": [
@@ -7715,7 +8117,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
         "https://www.goethe.de/en/index.html",
         "https://www.duden.de/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "mehrgenerationenhaus"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-de-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-de-ch-01",
+            "chapterTitle": "Unit 1: Families in Different Societies (Familie und Gemeinschaft)",
+            "domainId": "ap-de-u1",
+            "sectionId": "ap-de-ch-01-sec-01",
+            "sectionHeading": "1.1-1.2 Modern DACH Households & Intergenerational Living",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-de-gloss-02",
@@ -7727,7 +8150,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
         "https://www.goethe.de/en/index.html",
         "https://www.duden.de/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "vereinskultur"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-de-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-de-ch-01",
+            "chapterTitle": "Unit 1: Families in Different Societies (Familie und Gemeinschaft)",
+            "domainId": "ap-de-u1",
+            "sectionId": "ap-de-ch-01-sec-02",
+            "sectionHeading": "1.3 Vereinskultur & Civic Volunteering (Ehrenamt)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-de-gloss-03",
@@ -7739,7 +8183,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
         "https://www.goethe.de/en/index.html",
         "https://www.duden.de/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ehrenamt"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-de-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-de-ch-01",
+            "chapterTitle": "Unit 1: Families in Different Societies (Familie und Gemeinschaft)",
+            "domainId": "ap-de-u1",
+            "sectionId": "ap-de-ch-01-sec-02",
+            "sectionHeading": "1.3 Vereinskultur & Civic Volunteering (Ehrenamt)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-de-gloss-04",
@@ -7763,7 +8228,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
         "https://www.goethe.de/en/index.html",
         "https://www.duden.de/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "falsche freunde"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-de-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-de-ch-01",
+            "chapterTitle": "Unit 1: Families in Different Societies (Familie und Gemeinschaft)",
+            "domainId": "ap-de-u1",
+            "sectionId": "ap-de-ch-01-sec-04",
+            "sectionHeading": "1.6 Formal (Sie) vs. Informal (du) Register & False Friends",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-de-gloss-06",
@@ -7775,7 +8261,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
         "https://www.goethe.de/en/index.html",
         "https://www.duden.de/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pluricentrische sprache"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-de-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-de-ch-02",
+            "chapterTitle": "Unit 2: The Influence of Language and Culture on Identity (Sprache und Identität)",
+            "domainId": "ap-de-u2",
+            "sectionId": "ap-de-ch-02-sec-01",
+            "sectionHeading": "2.1 Pluricentric German: Hochdeutsch, Austrian & Swiss Varieties",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-de-gloss-07",
@@ -7811,7 +8318,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
         "https://www.goethe.de/en/index.html",
         "https://www.duden.de/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "erinnerungskultur"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-de-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-de-ch-02",
+            "chapterTitle": "Unit 2: The Influence of Language and Culture on Identity (Sprache und Identität)",
+            "domainId": "ap-de-u2",
+            "sectionId": "ap-de-ch-02-sec-03",
+            "sectionHeading": "2.3-2.4 Erinnerungskultur, Reunification & Migration Diversity",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-de-gloss-10",
@@ -7847,7 +8375,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
         "https://www.goethe.de/en/index.html",
         "https://learngerman.dw.com/de/overview"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "denkmalschutz"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-de-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-de-ch-03",
+            "chapterTitle": "Unit 3: Influences of Beauty and Art (Schönheit und Ästhetik)",
+            "domainId": "ap-de-u3",
+            "sectionId": "ap-de-ch-03-sec-01",
+            "sectionHeading": "3.1 Architecture, Bauhaus & Historic Preservation (Denkmalschutz)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-de-gloss-13",
@@ -7859,7 +8408,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
         "https://www.goethe.de/en/index.html",
         "https://learngerman.dw.com/de/overview"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "buchpreisbindung"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-de-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-de-ch-03",
+            "chapterTitle": "Unit 3: Influences of Beauty and Art (Schönheit und Ästhetik)",
+            "domainId": "ap-de-u3",
+            "sectionId": "ap-de-ch-03-sec-02",
+            "sectionHeading": "3.2 German-Language Literature & Contemporary Storytelling",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-de-gloss-14",
@@ -7883,7 +8453,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
         "https://www.goethe.de/en/index.html",
         "https://learngerman.dw.com/de/overview"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "konjunktiv i (indirekte rede)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-de-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-de-ch-03",
+            "chapterTitle": "Unit 3: Influences of Beauty and Art (Schönheit und Ästhetik)",
+            "domainId": "ap-de-u3",
+            "sectionId": "ap-de-ch-03-sec-04",
+            "sectionHeading": "3.5-3.6 Design, Sustainable Fashion & Konjunktiv Critique",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-de-gloss-16",
@@ -7895,7 +8486,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
         "https://learngerman.dw.com/de/overview",
         "https://apcentral.collegeboard.org/courses/ap-german-language-and-culture/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "datenschutz (dsgvo)",
+          "datenschutz",
+          "dsgvo"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-de-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-de-ch-04",
+            "chapterTitle": "Unit 4: How Science and Technology Affect Our Lives (Naturwissenschaft und Technologie)",
+            "domainId": "ap-de-u4",
+            "sectionId": "ap-de-ch-04-sec-01",
+            "sectionHeading": "4.1-4.2 Datenschutz, Digital Literacy & Digitalization Gaps",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-de-gloss-17",
@@ -7907,7 +8521,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
         "https://learngerman.dw.com/de/overview",
         "https://apcentral.collegeboard.org/courses/ap-german-language-and-culture/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "elektronische patientenakte (epa)",
+          "elektronische patientenakte",
+          "epa"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-de-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-de-ch-04",
+            "chapterTitle": "Unit 4: How Science and Technology Affect Our Lives (Naturwissenschaft und Technologie)",
+            "domainId": "ap-de-u4",
+            "sectionId": "ap-de-ch-04-sec-02",
+            "sectionHeading": "4.3 Medical Research & Public Health Innovation",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-de-gloss-18",
@@ -7931,7 +8568,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
         "https://learngerman.dw.com/de/overview",
         "https://apcentral.collegeboard.org/courses/ap-german-language-and-culture/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "deutscher ethikrat"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-de-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-de-ch-04",
+            "chapterTitle": "Unit 4: How Science and Technology Affect Our Lives (Naturwissenschaft und Technologie)",
+            "domainId": "ap-de-u4",
+            "sectionId": "ap-de-ch-04-sec-03",
+            "sectionHeading": "4.4 Artificial Intelligence, Industrie 4.0 & Bioethics",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-de-gloss-20",
@@ -7955,7 +8613,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
         "https://www.goethe.de/en/index.html",
         "https://learngerman.dw.com/de/overview"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "duale ausbildung"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-de-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-de-ch-05",
+            "chapterTitle": "Unit 5: Factors That Impact the Quality of Life (Alltag und Lebensqualität)",
+            "domainId": "ap-de-u5",
+            "sectionId": "ap-de-ch-05-sec-01",
+            "sectionHeading": "5.1 Education Systems & Duale Ausbildung",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-de-gloss-22",
@@ -8027,7 +8706,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
         "https://learngerman.dw.com/de/overview",
         "https://apcentral.collegeboard.org/courses/ap-german-language-and-culture/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "soziale marktwirtschaft"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-de-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-de-ch-06",
+            "chapterTitle": "Unit 6: Environmental, Political, and Societal Challenges (Globale Herausforderungen)",
+            "domainId": "ap-de-u6",
+            "sectionId": "ap-de-ch-06-sec-02",
+            "sectionHeading": "6.3 Social Market Economy, Fachkräftemangel & Fair Trade",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-de-gloss-28",
@@ -8039,7 +8739,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
         "https://learngerman.dw.com/de/overview",
         "https://apcentral.collegeboard.org/courses/ap-german-language-and-culture/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "fachkräftemangel"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-de-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-de-ch-06",
+            "chapterTitle": "Unit 6: Environmental, Political, and Societal Challenges (Globale Herausforderungen)",
+            "domainId": "ap-de-u6",
+            "sectionId": "ap-de-ch-06-sec-02",
+            "sectionHeading": "6.3 Social Market Economy, Fachkräftemangel & Fair Trade",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-de-gloss-29",
@@ -8051,7 +8772,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
         "https://learngerman.dw.com/de/overview",
         "https://apcentral.collegeboard.org/courses/ap-german-language-and-culture/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "lieferkettengesetz"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-de-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-de-ch-06",
+            "chapterTitle": "Unit 6: Environmental, Political, and Societal Challenges (Globale Herausforderungen)",
+            "domainId": "ap-de-u6",
+            "sectionId": "ap-de-ch-06-sec-02",
+            "sectionHeading": "6.3 Social Market Economy, Fachkräftemangel & Fair Trade",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-de-gloss-30",

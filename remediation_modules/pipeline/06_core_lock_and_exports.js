@@ -262,6 +262,7 @@
     finalizeRemediationRound: _wrap(_finalizeRemediationRound),
     // R1: the one-line "Can I hand this out?" answer — pure fn over the result's honesty signals.
     distributionVerdict: _alloDistributionVerdict,
+    layoutCheckSummary: _alloLayoutCheckSummary, // status, rows and one sentence for the audit frame's three layout probes
     taggedPdfReleaseGate: _alloTaggedPdfReleaseGate,
     remediationOutcome: _alloRemediationOutcome,
     generateAuditReportHtml: _wrap(generateAuditReportHtml),

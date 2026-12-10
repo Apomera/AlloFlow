@@ -11,7 +11,6 @@ const MIRROR_ROOTS = [
 
 const LOADING_STATES = [
   ['astronomy', 'stem.astronomy.initializing_night_sky_lab'],
-  ['funcgrapher', "return React.createElement('div', { className: 'p-8 text-center'"],
   ['magnetism', 'stem.magnetism.initializing'],
   ['physics', 'stem.physics.loading'],
   ['spacestation', 'stem.spacestation.initializing'],
@@ -46,6 +45,17 @@ describe('transient STEM loading-state contrast', () => {
       expect(markerAt, `${marker} missing from ${filePath}`).toBeGreaterThanOrEqual(0);
       const loadingBranch = source.slice(Math.max(0, markerAt - 300), markerAt + 300);
       expect(loadingBranch, `loading state in ${filePath}`).toContain("color: '#475569', backgroundColor: '#ffffff'");
+    });
+  });
+
+  // 1f75aef80a removed funcgrapher's transient 'Loading...' branch: it now merges
+  // DEFAULT_FG synchronously, so there is no loading state left to colour.
+  it('funcgrapher has no transient loading state in any mirror', () => {
+    MIRROR_ROOTS.forEach((root) => {
+      const filePath = `${root}/stem_tool_funcgrapher.js`;
+      const source = readFileSync(filePath, 'utf8');
+      expect(source, filePath).toContain('const d = Object.assign({}, DEFAULT_FG, ');
+      expect(source, filePath).not.toContain("'Loading...')");
     });
   });
 });

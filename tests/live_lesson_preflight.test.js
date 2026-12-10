@@ -169,9 +169,11 @@ describe('preparation-only readiness UI', () => {
 
   it('is compact, collapsible, preparation-only, and labels status without relying on color', () => {
     expect(componentSource).toContain('data-live-run-readiness={liveRunReadiness.status}');
-    expect(componentSource).toContain('open={liveRunReadiness.status !== \'ready\'}');
-    expect(componentSource).toContain('Run readiness: {liveRunReadiness.label}');
-    expect(componentSource).toContain('aria-label="Live run readiness checks"');
+    // 3886848bbf: the open state is remembered per status, starting open unless ready; text is translated.
+    expect(componentSource).toContain("open: liveRunReadiness.status !== 'ready',");
+    expect(componentSource).toContain('open={readinessOpen}');
+    expect(componentSource).toContain('{_alloW2T("live_lesson.ui.run_readiness", "Run readiness:")} {liveRunReadiness.label}');
+    expect(componentSource).toContain('aria-label={_alloW2T("live_lesson.ui.live_run_readiness_checks", "Live run readiness checks")}');
     expect(componentSource).toContain('{liveLessonReadinessStatusLabel(check.status)}: {check.label}.');
     expect(componentSource.indexOf('{preparationOnly && ('))
       .toBeLessThan(componentSource.indexOf('data-live-run-readiness={liveRunReadiness.status}'));

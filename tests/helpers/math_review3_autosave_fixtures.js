@@ -32,12 +32,19 @@ export function hubSource() {
 // STEM_AUTOSAVE block, with a fake window/document/localStorage.
 export function loadHub(storage) {
   const src = hubSource();
-  const code = sliceBetween(src, '// BEEHIVE_PERSISTENCE_HELPER_START', '// BEEHIVE_PERSISTENCE_HELPER_END', { file: HUB_PATH }) +
+  // 07ab565373: the saver reads and writes through the hub's _stemStudentStorage(), defined above the
+  // autosave block (shared or student devices get sessionStorage). Load the real chooser with it.
+  const chooser = src.includes('    function _stemStudentStorage() {')
+    ? sliceBetween(src, '    function _stemStudentStorage() {', '    function _stemIsCanvasHost() {', { file: HUB_PATH })
+    : '';
+  const code = chooser + sliceBetween(src, '// BEEHIVE_PERSISTENCE_HELPER_START', '// BEEHIVE_PERSISTENCE_HELPER_END', { file: HUB_PATH }) +
     sliceBetween(src, '// STEM_AUTOSAVE_START', '// STEM_AUTOSAVE_END', { file: HUB_PATH });
   const win = new EventTarget();
   const doc = new EventTarget();
   doc.hidden = false;
   const store = storage || memoryStorage();
+  win.localStorage = store;
+  win.sessionStorage = memoryStorage();
   const api = Function('window', 'document', 'localStorage', 'JSON', code +
     '\nreturn { payload: _stemPersistencePayload, createSaver: _createStemAutosave,' +
     ' hydrate: typeof _stemHydrateLabToolData === "function" ? _stemHydrateLabToolData : null,' +

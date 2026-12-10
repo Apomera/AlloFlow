@@ -11038,7 +11038,29 @@
         "https://owl.purdue.edu/owl/general_writing/grammar/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "central idea"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ged-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-01",
+            "chapterTitle": "Subject 1: Reasoning Through Language Arts (RLA)",
+            "domainId": "ged-rla",
+            "domain": "RLA (Reading, Editing & Argument)",
+            "sectionId": "ged-ch-01-section-01",
+            "sectionHeading": "Informational Text Central Ideas, Inferences, and Organizational Structure",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-02",
@@ -11061,7 +11083,29 @@
         "https://owl.purdue.edu/owl/general_writing/grammar/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "indirect characterization"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ged-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-01",
+            "chapterTitle": "Subject 1: Reasoning Through Language Arts (RLA)",
+            "domainId": "ged-rla",
+            "domain": "RLA (Reading, Editing & Argument)",
+            "sectionId": "ged-ch-01-section-02",
+            "sectionHeading": "Literary Fiction Characterization, Plot Tension, Point of View, and Figurative Language",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-03",
@@ -11084,7 +11128,29 @@
         "https://owl.purdue.edu/owl/general_writing/grammar/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "empirical evidence"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ged-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-01",
+            "chapterTitle": "Subject 1: Reasoning Through Language Arts (RLA)",
+            "domainId": "ged-rla",
+            "domain": "RLA (Reading, Editing & Argument)",
+            "sectionId": "ged-ch-01-section-03",
+            "sectionHeading": "Argument Analysis: Claim Validity, Sufficiency of Evidence, and Logical Fallacies",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-04",
@@ -11107,7 +11173,29 @@
         "https://owl.purdue.edu/owl/general_writing/grammar/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "hasty generalization"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ged-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-01",
+            "chapterTitle": "Subject 1: Reasoning Through Language Arts (RLA)",
+            "domainId": "ged-rla",
+            "domain": "RLA (Reading, Editing & Argument)",
+            "sectionId": "ged-ch-01-section-03",
+            "sectionHeading": "Argument Analysis: Claim Validity, Sufficiency of Evidence, and Logical Fallacies",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-05",
@@ -11153,7 +11241,29 @@
         "https://owl.purdue.edu/owl/general_writing/grammar/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "comma splice"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ged-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-01",
+            "chapterTitle": "Subject 1: Reasoning Through Language Arts (RLA)",
+            "domainId": "ged-rla",
+            "domain": "RLA (Reading, Editing & Argument)",
+            "sectionId": "ged-ch-01-section-04",
+            "sectionHeading": "Standard English Conventions: Sentence Boundaries, Agreement, Modifiers, and Punctuation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-07",
@@ -11176,7 +11286,29 @@
         "https://owl.purdue.edu/owl/general_writing/grammar/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dangling modifier"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ged-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-01",
+            "chapterTitle": "Subject 1: Reasoning Through Language Arts (RLA)",
+            "domainId": "ged-rla",
+            "domain": "RLA (Reading, Editing & Argument)",
+            "sectionId": "ged-ch-01-section-04",
+            "sectionHeading": "Standard English Conventions: Sentence Boundaries, Agreement, Modifiers, and Punctuation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-08",
@@ -11199,7 +11331,29 @@
         "https://owl.purdue.edu/owl/general_writing/grammar/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ged extended response"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ged-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-01",
+            "chapterTitle": "Subject 1: Reasoning Through Language Arts (RLA)",
+            "domainId": "ged-rla",
+            "domain": "RLA (Reading, Editing & Argument)",
+            "sectionId": "ged-ch-01-section-05",
+            "sectionHeading": "GED Extended Response (45 Minutes): Weighing Two Passages & Crafting Source-Based Essays",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-09",
@@ -11222,7 +11376,29 @@
         "https://openstax.org/books/elementary-algebra-2e/pages/1-introduction"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "percent change"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ged-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-02",
+            "chapterTitle": "Subject 2: Mathematical Reasoning",
+            "domainId": "ged-math",
+            "domain": "Mathematical Reasoning",
+            "sectionId": "ged-ch-02-section-01",
+            "sectionHeading": "Fractions, Ratios, Proportions, Percents, Unit Rates, and Scientific Notation",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-10",
@@ -11245,7 +11421,29 @@
         "https://openstax.org/books/elementary-algebra-2e/pages/1-introduction"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "scientific notation"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ged-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-02",
+            "chapterTitle": "Subject 2: Mathematical Reasoning",
+            "domainId": "ged-math",
+            "domain": "Mathematical Reasoning",
+            "sectionId": "ged-ch-02-section-01",
+            "sectionHeading": "Fractions, Ratios, Proportions, Percents, Unit Rates, and Scientific Notation",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-11",
@@ -11268,7 +11466,29 @@
         "https://openstax.org/books/elementary-algebra-2e/pages/1-introduction"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "median"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ged-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-02",
+            "chapterTitle": "Subject 2: Mathematical Reasoning",
+            "domainId": "ged-math",
+            "domain": "Mathematical Reasoning",
+            "sectionId": "ged-ch-02-section-02",
+            "sectionHeading": "Descriptive Statistics, Weighted Averages, Counting, and Compound Probability",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-12",
@@ -11291,7 +11511,29 @@
         "https://openstax.org/books/elementary-algebra-2e/pages/1-introduction"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dependent probability"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ged-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-02",
+            "chapterTitle": "Subject 2: Mathematical Reasoning",
+            "domainId": "ged-math",
+            "domain": "Mathematical Reasoning",
+            "sectionId": "ged-ch-02-section-02",
+            "sectionHeading": "Descriptive Statistics, Weighted Averages, Counting, and Compound Probability",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-13",
@@ -11314,7 +11556,30 @@
         "https://openstax.org/books/elementary-algebra-2e/pages/1-introduction"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "slope (`m`)",
+          "slope"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ged-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-02",
+            "chapterTitle": "Subject 2: Mathematical Reasoning",
+            "domainId": "ged-math",
+            "domain": "Mathematical Reasoning",
+            "sectionId": "ged-ch-02-section-04",
+            "sectionHeading": "Slope, Coordinate Linear Modeling, Function Evaluation, and Quadratic Equations",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-14",
@@ -11337,7 +11602,29 @@
         "https://openstax.org/books/elementary-algebra-2e/pages/1-introduction"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "function"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ged-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-02",
+            "chapterTitle": "Subject 2: Mathematical Reasoning",
+            "domainId": "ged-math",
+            "domain": "Mathematical Reasoning",
+            "sectionId": "ged-ch-02-section-04",
+            "sectionHeading": "Slope, Coordinate Linear Modeling, Function Evaluation, and Quadratic Equations",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-15",
@@ -11360,7 +11647,29 @@
         "https://openstax.org/books/elementary-algebra-2e/pages/1-introduction"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pythagorean theorem"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ged-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-02",
+            "chapterTitle": "Subject 2: Mathematical Reasoning",
+            "domainId": "ged-math",
+            "domain": "Mathematical Reasoning",
+            "sectionId": "ged-ch-02-section-05",
+            "sectionHeading": "Geometry: Perimeter, Composite Area, 3D Surface Area & Volume, and Pythagorean Theorem",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-16",
@@ -11383,7 +11692,29 @@
         "https://openstax.org/books/biology-2e/pages/4-introduction"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "homeostasis"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ged-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-03",
+            "chapterTitle": "Subject 3: Science",
+            "domainId": "ged-science",
+            "domain": "Science (Life, Physical & Earth)",
+            "sectionId": "ged-ch-03-section-01",
+            "sectionHeading": "Cellular Biology, Photosynthesis vs Cellular Respiration, and Human Homeostasis",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-17",
@@ -11406,7 +11737,29 @@
         "https://openstax.org/books/biology-2e/pages/4-introduction"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cellular respiration"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ged-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-03",
+            "chapterTitle": "Subject 3: Science",
+            "domainId": "ged-science",
+            "domain": "Science (Life, Physical & Earth)",
+            "sectionId": "ged-ch-03-section-01",
+            "sectionHeading": "Cellular Biology, Photosynthesis vs Cellular Respiration, and Human Homeostasis",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-18",
@@ -11429,7 +11782,30 @@
         "https://openstax.org/books/biology-2e/pages/4-introduction"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "heterozygous (`aa`)",
+          "heterozygous"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ged-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-03",
+            "chapterTitle": "Subject 3: Science",
+            "domainId": "ged-science",
+            "domain": "Science (Life, Physical & Earth)",
+            "sectionId": "ged-ch-03-section-02",
+            "sectionHeading": "Genetics, DNA->RNA->Protein, Punnett Squares, Natural Selection, and Ecology",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-19",
@@ -11475,7 +11851,30 @@
         "https://openstax.org/books/biology-2e/pages/4-introduction"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "kinetic energy (`ke`)",
+          "kinetic energy"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ged-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-03",
+            "chapterTitle": "Subject 3: Science",
+            "domainId": "ged-science",
+            "domain": "Science (Life, Physical & Earth)",
+            "sectionId": "ged-ch-03-section-03",
+            "sectionHeading": "Physical Science: Kinematics, Newton Laws, Work, Energy, Waves, and Circuits",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-21",
@@ -11498,7 +11897,29 @@
         "https://openstax.org/books/biology-2e/pages/4-introduction"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "conservation of mass"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ged-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-03",
+            "chapterTitle": "Subject 3: Science",
+            "domainId": "ged-science",
+            "domain": "Science (Life, Physical & Earth)",
+            "sectionId": "ged-ch-03-section-04",
+            "sectionHeading": "Chemistry: Atomic Structure, Bonding, Conservation of Mass, Reactions, and pH",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-22",
@@ -11521,7 +11942,51 @@
         "https://openstax.org/books/biology-2e/pages/4-introduction"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "independent vs dependent variable",
+          "independent",
+          "dependent variable"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ged-ch-01",
+          "ged-ch-02",
+          "ged-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-01",
+            "chapterTitle": "Subject 1: Reasoning Through Language Arts (RLA)",
+            "domainId": "ged-rla",
+            "domain": "RLA (Reading, Editing & Argument)",
+            "sectionId": "ged-ch-01-section-04",
+            "sectionHeading": "Standard English Conventions: Sentence Boundaries, Agreement, Modifiers, and Punctuation",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ged-ch-02",
+            "chapterTitle": "Subject 2: Mathematical Reasoning",
+            "domainId": "ged-math",
+            "domain": "Mathematical Reasoning",
+            "sectionId": "ged-ch-02-section-02",
+            "sectionHeading": "Descriptive Statistics, Weighted Averages, Counting, and Compound Probability",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ged-ch-03",
+            "chapterTitle": "Subject 3: Science",
+            "domainId": "ged-science",
+            "domain": "Science (Life, Physical & Earth)",
+            "sectionId": "ged-ch-03-section-05",
+            "sectionHeading": "Earth & Space Systems, Climate Cycles, and Scientific Experimental Design",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-23",
@@ -11544,7 +12009,29 @@
         "https://www.archives.gov/founding-docs/constitution"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "checks and balances"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ged-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-04",
+            "chapterTitle": "Subject 4: Social Studies",
+            "domainId": "ged-social-studies",
+            "domain": "Social Studies (Civics, History & Econ)",
+            "sectionId": "ged-ch-04-section-01",
+            "sectionHeading": "U.S. Constitution, Separation of Powers, Checks & Balances, Federalism, and Bill of Rights",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-24",
@@ -11567,7 +12054,29 @@
         "https://www.archives.gov/founding-docs/constitution"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "federalism"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ged-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-04",
+            "chapterTitle": "Subject 4: Social Studies",
+            "domainId": "ged-social-studies",
+            "domain": "Social Studies (Civics, History & Econ)",
+            "sectionId": "ged-ch-04-section-01",
+            "sectionHeading": "U.S. Constitution, Separation of Powers, Checks & Balances, Federalism, and Bill of Rights",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-25",
@@ -11590,7 +12099,38 @@
         "https://www.archives.gov/founding-docs/constitution"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "judicial review"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ged-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-04",
+            "chapterTitle": "Subject 4: Social Studies",
+            "domainId": "ged-social-studies",
+            "domain": "Social Studies (Civics, History & Econ)",
+            "sectionId": "ged-ch-04-section-01",
+            "sectionHeading": "U.S. Constitution, Separation of Powers, Checks & Balances, Federalism, and Bill of Rights",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ged-ch-04",
+            "chapterTitle": "Subject 4: Social Studies",
+            "domainId": "ged-social-studies",
+            "domain": "Social Studies (Civics, History & Econ)",
+            "sectionId": "ged-ch-04-section-02",
+            "sectionHeading": "Elections, Legislative/Judicial Processes, Landmark Supreme Court Cases, and Civic Life",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-26",
@@ -11636,7 +12176,41 @@
         "https://www.archives.gov/founding-docs/constitution"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "primary vs secondary source",
+          "primary",
+          "secondary source"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ged-ch-03",
+          "ged-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-03",
+            "chapterTitle": "Subject 3: Science",
+            "domainId": "ged-science",
+            "domain": "Science (Life, Physical & Earth)",
+            "sectionId": "ged-ch-03-section-02",
+            "sectionHeading": "Genetics, DNA->RNA->Protein, Punnett Squares, Natural Selection, and Ecology",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ged-ch-04",
+            "chapterTitle": "Subject 4: Social Studies",
+            "domainId": "ged-social-studies",
+            "domain": "Social Studies (Civics, History & Econ)",
+            "sectionId": "ged-ch-04-section-03",
+            "sectionHeading": "U.S. History Primary Sources, Founding Era, Reconstruction, Industrialization, and Civil Rights",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-28",
@@ -11659,7 +12233,29 @@
         "https://www.archives.gov/founding-docs/constitution"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "opportunity cost"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ged-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-04",
+            "chapterTitle": "Subject 4: Social Studies",
+            "domainId": "ged-social-studies",
+            "domain": "Social Studies (Civics, History & Econ)",
+            "sectionId": "ged-ch-04-section-04",
+            "sectionHeading": "Economics: Scarcity, Opportunity Cost, Supply & Demand, Fiscal/Monetary Policy, and CPI",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-29",
@@ -11682,7 +12278,31 @@
         "https://www.archives.gov/founding-docs/constitution"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "fiscal vs monetary policy",
+          "fiscal",
+          "monetary policy"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ged-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ged-ch-04",
+            "chapterTitle": "Subject 4: Social Studies",
+            "domainId": "ged-social-studies",
+            "domain": "Social Studies (Civics, History & Econ)",
+            "sectionId": "ged-ch-04-section-04",
+            "sectionHeading": "Economics: Scarcity, Opportunity Cost, Supply & Demand, Fiscal/Monetary Policy, and CPI",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ged-gloss-30",
@@ -14608,5 +15228,967 @@
     "richLessonPrototypes": 4,
     "status": "foundation-prototype",
     "note": "All four GED subjects ship with five navigable sections, worked examples, pitfalls, quick-scan matrices, retrieval prompts, and transfer moves; independent adult-education review remains pending."
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ged-diag-01",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ged-diag-01-placement"
+      ],
+      "legacySource": "test_prep/ged_complete_foundation_pilot_learning_library.json#diagrams/ged-diag-01",
+      "title": "GED RLA Argument Audit & 45-Minute Extended Response Blueprint",
+      "caption": "Maps how to weigh empirical evidence vs logical fallacies across two opposing passages and structure a 3-trait GED Extended Response.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "180",
+              "rx": "8",
+              "stroke": "#4338ca",
+              "width": "290",
+              "x": "20",
+              "y": "20"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "35",
+              "y": "45"
+            },
+            "text": "1. Weigh Two Passages (10 min)"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e1b4b",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "75"
+            },
+            "text": "Stronger: Audits, trials, representative data"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "103"
+            },
+            "text": "Weaker: Anecdotes, hasty gen, post hoc, straw man"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "131"
+            },
+            "text": "Rule: Judge EVIDENCE, never personal opinion"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "180",
+              "rx": "8",
+              "stroke": "#059669",
+              "width": "290",
+              "x": "330",
+              "y": "20"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "345",
+              "y": "45"
+            },
+            "text": "2. Draft & Proofread (35 min)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#065f46",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "345",
+              "y": "75"
+            },
+            "text": "P1: Comparative Thesis naming stronger text"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#065f46",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "345",
+              "y": "103"
+            },
+            "text": "P2-P3: Cited data strengths + rival logical gaps"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#065f46",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "345",
+              "y": "131"
+            },
+            "text": "P4 + 7m Edit: Fix splices, agreement, modifiers"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "1. Weigh Two Passages (10 min)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Stronger: Audits, trials, representative data"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Weaker: Anecdotes, hasty gen, post hoc, straw man"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Rule: Judge EVIDENCE, never personal opinion"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "2. Draft & Proofread (35 min)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "P1: Comparative Thesis naming stronger text"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "P2-P3: Cited data strengths + rival logical gaps"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "P4 + 7m Edit: Fix splices, agreement, modifiers"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "GED RLA Argument Audit & 45-Minute Extended Response Blueprint",
+        "caption": "Maps how to weigh empirical evidence vs logical fallacies across two opposing passages and structure a 3-trait GED Extended Response.",
+        "description": "",
+        "orderedLabels": [
+          "1. Weigh Two Passages (10 min)",
+          "Stronger: Audits, trials, representative data",
+          "Weaker: Anecdotes, hasty gen, post hoc, straw man",
+          "Rule: Judge EVIDENCE, never personal opinion",
+          "2. Draft & Proofread (35 min)",
+          "P1: Comparative Thesis naming stronger text",
+          "P2-P3: Cited data strengths + rival logical gaps",
+          "P4 + 7m Edit: Fix splices, agreement, modifiers"
+        ],
+        "orderedText": "Title: GED RLA Argument Audit & 45-Minute Extended Response Blueprint\n\nCaption: Maps how to weigh empirical evidence vs logical fallacies across two opposing passages and structure a 3-trait GED Extended Response.\n\nDiagram labels in source reading order:\n1. 1. Weigh Two Passages (10 min)\n2. Stronger: Audits, trials, representative data\n3. Weaker: Anecdotes, hasty gen, post hoc, straw man\n4. Rule: Judge EVIDENCE, never personal opinion\n5. 2. Draft & Proofread (35 min)\n6. P1: Comparative Thesis naming stronger text\n7. P2-P3: Cited data strengths + rival logical gaps\n8. P4 + 7m Edit: Fix splices, agreement, modifiers"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "92681b9be44a368448023d31450ee7859845082dd26ba5dc33ce22b9c2c38abf",
+        "legacyMetadata": "186477d138203f4ec195f2abd2cfa1b601e392f94961621782de7fe32621eeb9",
+        "nativeVector": "4cd8196c624de9d5f1194f9673e9be09e55a604ae1a5909984c3740b3a637c23",
+        "orderedLabels": "d10408d91d68e2cfb6c349b6773ba2fbc32485a06af028a4c561cc2e1396182c",
+        "completeTextAlternative": "8977946785c82ad9062d7ce9a7a48234afa148ef2cf81f3425338de67f0f6d85"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 11,
+        "projectedNodes": 11,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ged-diag-02",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ged-diag-02-placement"
+      ],
+      "legacySource": "test_prep/ged_complete_foundation_pilot_learning_library.json#diagrams/ged-diag-02",
+      "title": "GED Mathematical Reasoning Formula & Sign-Trap Matrix",
+      "caption": "Highlights high-yield linear, quadratic, statistical, and 2D/3D geometric relationships alongside the top radius and inequality sign traps.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f0f9ff",
+              "height": "180",
+              "rx": "8",
+              "stroke": "#0369a1",
+              "width": "295",
+              "x": "20",
+              "y": "20"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#0c4a6e",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "35",
+              "y": "45"
+            },
+            "text": "Algebra & Functions"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "74"
+            },
+            "text": "Slope m = (y2 - y1)/(x2 - x1) | y = mx + b"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "102"
+            },
+            "text": "Perpendicular slope = -1/m | Flip < on neg div"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "130"
+            },
+            "text": "Quadratic: x = (-b +/- sqrt(b^2 - 4ac)) / (2a)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "180",
+              "rx": "8",
+              "stroke": "#ca8a04",
+              "width": "290",
+              "x": "330",
+              "y": "20"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "345",
+              "y": "45"
+            },
+            "text": "Geometry & Data"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "345",
+              "y": "74"
+            },
+            "text": "Halve diameter first: r = d/2 | a^2 + b^2 = c^2"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "345",
+              "y": "102"
+            },
+            "text": "Cyl V = pi*r^2*h | Cone V = (1/3)*pi*r^2*h"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "345",
+              "y": "130"
+            },
+            "text": "Missing score = (Target Mean * n) - Known Sum"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Algebra & Functions"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Slope m = (y2 - y1)/(x2 - x1) | y = mx + b"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Perpendicular slope = -1/m | Flip < on neg div"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Quadratic: x = (-b +/- sqrt(b^2 - 4ac)) / (2a)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "Geometry & Data"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "Halve diameter first: r = d/2 | a^2 + b^2 = c^2"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Cyl V = pi*r^2*h | Cone V = (1/3)*pi*r^2*h"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Missing score = (Target Mean * n) - Known Sum"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "GED Mathematical Reasoning Formula & Sign-Trap Matrix",
+        "caption": "Highlights high-yield linear, quadratic, statistical, and 2D/3D geometric relationships alongside the top radius and inequality sign traps.",
+        "description": "",
+        "orderedLabels": [
+          "Algebra & Functions",
+          "Slope m = (y2 - y1)/(x2 - x1) | y = mx + b",
+          "Perpendicular slope = -1/m | Flip < on neg div",
+          "Quadratic: x = (-b +/- sqrt(b^2 - 4ac)) / (2a)",
+          "Geometry & Data",
+          "Halve diameter first: r = d/2 | a^2 + b^2 = c^2",
+          "Cyl V = pi*r^2*h | Cone V = (1/3)*pi*r^2*h",
+          "Missing score = (Target Mean * n) - Known Sum"
+        ],
+        "orderedText": "Title: GED Mathematical Reasoning Formula & Sign-Trap Matrix\n\nCaption: Highlights high-yield linear, quadratic, statistical, and 2D/3D geometric relationships alongside the top radius and inequality sign traps.\n\nDiagram labels in source reading order:\n1. Algebra & Functions\n2. Slope m = (y2 - y1)/(x2 - x1) | y = mx + b\n3. Perpendicular slope = -1/m | Flip < on neg div\n4. Quadratic: x = (-b +/- sqrt(b^2 - 4ac)) / (2a)\n5. Geometry & Data\n6. Halve diameter first: r = d/2 | a^2 + b^2 = c^2\n7. Cyl V = pi*r^2*h | Cone V = (1/3)*pi*r^2*h\n8. Missing score = (Target Mean * n) - Known Sum"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "2f8a296ebd76dd86af6f79164f24999395d8c591c367e96bbf4beabb81918b34",
+        "legacyMetadata": "b61b26d1d0958dc803b42ed5ca7aa9422b406f7f1fbd2f80f5a287d8e07b50a6",
+        "nativeVector": "e1277cb60ab90e99fd4468967e493d175a5924eebc03617c5ae687cb13af8441",
+        "orderedLabels": "eb402bac5d60f43f5638ba651a89ab555e32fab502cbc852efd42961277ab13f",
+        "completeTextAlternative": "bfa7c84510411c4ad74344217760fce992f0efb6777d5e42a1e5c77a5a74cf54"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 11,
+        "projectedNodes": 11,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ged-diag-03",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ged-diag-03-placement"
+      ],
+      "legacySource": "test_prep/ged_complete_foundation_pilot_learning_library.json#diagrams/ged-diag-03",
+      "title": "GED Science Experimental Variables, Cellular Energetics & Physics Laws",
+      "caption": "Connects independent/dependent/control experimental design with complementary photosynthesis-respiration cycles and `F = ma` / `KE` physics.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f0fdf4",
+              "height": "180",
+              "rx": "8",
+              "stroke": "#16a34a",
+              "width": "295",
+              "x": "20",
+              "y": "20"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "35",
+              "y": "45"
+            },
+            "text": "Inquiry & Life Science"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "74"
+            },
+            "text": "IV = Manipulated (x) | DV = Measured (y)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "102"
+            },
+            "text": "Photosynthesis <-> Respiration (CO2/H2O vs O2/Glucose)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "130"
+            },
+            "text": "Aa x Aa -> 75% Dom : 25% Rec | 10% Trophic Rule"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "180",
+              "rx": "8",
+              "stroke": "#c2410c",
+              "width": "290",
+              "x": "330",
+              "y": "20"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "345",
+              "y": "45"
+            },
+            "text": "Physical & Chemical Laws"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "345",
+              "y": "74"
+            },
+            "text": "F_net = m*a | W = F*d | KE = 0.5*m*v^2 (2x v -> 4x KE)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "345",
+              "y": "102"
+            },
+            "text": "Conservation of Mass: Balance coefficients only"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "345",
+              "y": "130"
+            },
+            "text": "pH < 7 Acid | pH 7 Neutral | pH > 7 Base"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Inquiry & Life Science"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "IV = Manipulated (x) | DV = Measured (y)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Photosynthesis <-> Respiration (CO2/H2O vs O2/Glucose)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Aa x Aa -> 75% Dom : 25% Rec | 10% Trophic Rule"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "Physical & Chemical Laws"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "F_net = m*a | W = F*d | KE = 0.5*m*v^2 (2x v -> 4x KE)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Conservation of Mass: Balance coefficients only"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "pH < 7 Acid | pH 7 Neutral | pH > 7 Base"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "GED Science Experimental Variables, Cellular Energetics & Physics Laws",
+        "caption": "Connects independent/dependent/control experimental design with complementary photosynthesis-respiration cycles and `F = ma` / `KE` physics.",
+        "description": "",
+        "orderedLabels": [
+          "Inquiry & Life Science",
+          "IV = Manipulated (x) | DV = Measured (y)",
+          "Photosynthesis <-> Respiration (CO2/H2O vs O2/Glucose)",
+          "Aa x Aa -> 75% Dom : 25% Rec | 10% Trophic Rule",
+          "Physical & Chemical Laws",
+          "F_net = m*a | W = F*d | KE = 0.5*m*v^2 (2x v -> 4x KE)",
+          "Conservation of Mass: Balance coefficients only",
+          "pH < 7 Acid | pH 7 Neutral | pH > 7 Base"
+        ],
+        "orderedText": "Title: GED Science Experimental Variables, Cellular Energetics & Physics Laws\n\nCaption: Connects independent/dependent/control experimental design with complementary photosynthesis-respiration cycles and `F = ma` / `KE` physics.\n\nDiagram labels in source reading order:\n1. Inquiry & Life Science\n2. IV = Manipulated (x) | DV = Measured (y)\n3. Photosynthesis <-> Respiration (CO2/H2O vs O2/Glucose)\n4. Aa x Aa -> 75% Dom : 25% Rec | 10% Trophic Rule\n5. Physical & Chemical Laws\n6. F_net = m*a | W = F*d | KE = 0.5*m*v^2 (2x v -> 4x KE)\n7. Conservation of Mass: Balance coefficients only\n8. pH < 7 Acid | pH 7 Neutral | pH > 7 Base"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "95a6f32df7ac63a111ebbdcef273446bb6425aa6a0b962e9f3de854ba24075e4",
+        "legacyMetadata": "ea1031058718bc0d209f1313cdc4bc15c2f0317a5bca79429ec31ab3676405ae",
+        "nativeVector": "f928a0f61c106b31b4fe276e638e8f646bd9e833bdc4add1e782f07eaf4d1f7f",
+        "orderedLabels": "705bb98a3d3e3dd10eb203fba9c0a4f36e55cb0a6d4150781da2cf2f885c8b23",
+        "completeTextAlternative": "54193548cec832933442b4e6f7dad65ade744e6345a9afbabf20b4a34557d543"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 11,
+        "projectedNodes": 11,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ged-diag-04",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ged-diag-04-placement"
+      ],
+      "legacySource": "test_prep/ged_complete_foundation_pilot_learning_library.json#diagrams/ged-diag-04",
+      "title": "GED Social Studies Constitutional Checks, Economics & Source Analysis",
+      "caption": "Summarizes U.S. three-branch checks and balances, federalism tiers, supply-and-demand equilibrium shifts, and primary-source evaluation.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "180",
+              "rx": "8",
+              "stroke": "#dc2626",
+              "width": "295",
+              "x": "20",
+              "y": "20"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "35",
+              "y": "45"
+            },
+            "text": "Civics & Federalism (50%)"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "74"
+            },
+            "text": "Art I Congress (Laws/Budget/2-3 Override/Confirm)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "102"
+            },
+            "text": "Art II President (Enforce/Veto) | Art III Courts (Review)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "130"
+            },
+            "text": "Federal (Coin/Treaty) | Concurrent (Tax) | 10th State"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fdf4ff",
+              "height": "180",
+              "rx": "8",
+              "stroke": "#a21caf",
+              "width": "290",
+              "x": "330",
+              "y": "20"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#701a75",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "345",
+              "y": "45"
+            },
+            "text": "Sources & Market Shifts"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#4a044e",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "345",
+              "y": "74"
+            },
+            "text": "Primary (Firsthand) vs Secondary | Check Date/Bias"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#4a044e",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "345",
+              "y": "102"
+            },
+            "text": "+Demand -> P Up, Q Up | +Supply -> P Down, Q Up"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#4a044e",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "345",
+              "y": "130"
+            },
+            "text": "Fiscal = Congress Tax/Spend | Monetary = Fed Rates"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Civics & Federalism (50%)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Art I Congress (Laws/Budget/2-3 Override/Confirm)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Art II President (Enforce/Veto) | Art III Courts (Review)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Federal (Coin/Treaty) | Concurrent (Tax) | 10th State"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "Sources & Market Shifts"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "Primary (Firsthand) vs Secondary | Check Date/Bias"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "+Demand -> P Up, Q Up | +Supply -> P Down, Q Up"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Fiscal = Congress Tax/Spend | Monetary = Fed Rates"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "GED Social Studies Constitutional Checks, Economics & Source Analysis",
+        "caption": "Summarizes U.S. three-branch checks and balances, federalism tiers, supply-and-demand equilibrium shifts, and primary-source evaluation.",
+        "description": "",
+        "orderedLabels": [
+          "Civics & Federalism (50%)",
+          "Art I Congress (Laws/Budget/2-3 Override/Confirm)",
+          "Art II President (Enforce/Veto) | Art III Courts (Review)",
+          "Federal (Coin/Treaty) | Concurrent (Tax) | 10th State",
+          "Sources & Market Shifts",
+          "Primary (Firsthand) vs Secondary | Check Date/Bias",
+          "+Demand -> P Up, Q Up | +Supply -> P Down, Q Up",
+          "Fiscal = Congress Tax/Spend | Monetary = Fed Rates"
+        ],
+        "orderedText": "Title: GED Social Studies Constitutional Checks, Economics & Source Analysis\n\nCaption: Summarizes U.S. three-branch checks and balances, federalism tiers, supply-and-demand equilibrium shifts, and primary-source evaluation.\n\nDiagram labels in source reading order:\n1. Civics & Federalism (50%)\n2. Art I Congress (Laws/Budget/2-3 Override/Confirm)\n3. Art II President (Enforce/Veto) | Art III Courts (Review)\n4. Federal (Coin/Treaty) | Concurrent (Tax) | 10th State\n5. Sources & Market Shifts\n6. Primary (Firsthand) vs Secondary | Check Date/Bias\n7. +Demand -> P Up, Q Up | +Supply -> P Down, Q Up\n8. Fiscal = Congress Tax/Spend | Monetary = Fed Rates"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "2b9b3fca9da73c7fb955040416fda2eb14c746d568e6bfa29f56a4e7e9929f85",
+        "legacyMetadata": "5e85062043c47fbd630d11c5ad7418cb55dba7144aff0a7941b0a77405529428",
+        "nativeVector": "69bf29079f088000ed7fd6d1c733a533a68621f2bdab4cd27d2c8607eed7b526",
+        "orderedLabels": "48fd7d869bb9a75abeb725aa201a171b0dc43a6d3ebe95f191501fbc6bdef3bc",
+        "completeTextAlternative": "fca25f732e5c5673da00131e5f267fb9111c9bffb3a59110a415962ed8735fb1"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 11,
+        "projectedNodes": 11,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

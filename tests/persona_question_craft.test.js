@@ -277,7 +277,8 @@ describe('private session artifact carries the tally', () => {
 
 describe('localized save-button tooltips', () => {
   it('the save button titles ride t() keys present in the master strings and the deploy mirror', () => {
-    expect(viewSource).toContain("title={transcriptSavePending ? t('persona.save_transcript_title_saving') : t('persona.save_transcript_title')}");
+    // English fallbacks added after each t() key; the keys themselves are unchanged.
+    expect(viewSource).toContain("title={transcriptSavePending ? (t('persona.save_transcript_title_saving') || 'Saving transcript…') : (t('persona.save_transcript_title') || 'Save transcript')}");
     for (const file of ['ui_strings.js', path.join('desktop', 'web-app', 'public', 'ui_strings.js')]) {
       const strings = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
       expect(strings.persona.save_transcript_title).toBe('Save private Persona session with narration');

@@ -78,7 +78,8 @@ describe('presenter', () => {
     await present([LEAF]);
     expect(card().textContent).toContain('Which word matches this meaning?');
     expect(card().textContent).toContain('A ____ is the flat green part of a plant.');
-    expect(card().textContent).toContain('The leaves and one ____ fell.');
+    // 07ab565373 (maskWordVariants) also blanks irregular forms such as "leaves", which gave the answer away.
+    expect(card().textContent).toContain('The ____ and one ____ fell.');
     expect(card().querySelector('.awp-word')).toBeNull();
     expect(card().querySelector('.awp-picture img').getAttribute('alt')).toBe('A maple ____');
     expect(announcement()).not.toMatch(/\bleaf\b/);

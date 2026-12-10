@@ -137,7 +137,9 @@ describe('view: the Content accessibility section survives object entries under 
     // this test needs. If it ever gains a guard, repoint this at another one
     // rather than deleting the case: the boundary still has to be proven.
     const poisoned = report({ status: 'Not Aligned', narrative: 'Most figures lack descriptions.', studentImpacts: [], fixes: [] });
-    poisoned.data.comprehensive.accessibility.notes = { text: 'not a string' };
+    // 4486e116ec guarded `notes` with auditText(), so (as asked above) the case is repointed at
+    // `status`, which ComprehensiveSection still renders raw as {p.status || 'N/A'}.
+    poisoned.data.comprehensive.accessibility.status = { text: 'not a string' };
     poisoned.data.comprehensive.vocabulary = { status: 'Not evaluated', notEvaluated: true, recommendations: ['No vocabulary evidence was available.'] };
     expect(() => mount(React.createElement(View, { generatedContent: poisoned, t: appLikeT }))).not.toThrow();
     const failed = host.querySelector('#audit-accessibility[data-audit-section-failed="true"]');

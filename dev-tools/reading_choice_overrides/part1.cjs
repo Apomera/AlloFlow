@@ -329,7 +329,7 @@ module.exports = [
   },
   {
     ids: 'S2.7 R2.7',
-    correct: 'Whether the student represents and blends adjacent consonants accurately in both decoding and spelling.',
+    correct: 'Whether the student accurately decodes and spells each of the adjacent consonants within a cluster.',
     distractors: [
       'Whether the student can summarize the theme of the story after listening to the teacher read it aloud.',
       'Whether the student reads more accurately when the worksheet is printed on a preferred paper color.',

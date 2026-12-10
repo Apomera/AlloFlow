@@ -79,7 +79,14 @@ describe('visual captions are readable content in printed resources', () => {
     }
     for (const link of caption.querySelectorAll('a')) {
       expect(link.getAttribute('href')).toMatch(/^(?:https?:|mailto:|tel:|resource:|#|\/|\.)/i);
-      expect(link.getAttribute('rel')).toContain('noopener');
+      // 1f75aef80a: only external http(s) links open a new tab (and carry noopener); neutralized
+      // unsafe links become same-page "#" links with no target.
+      if (/^https?:/i.test(link.getAttribute('href'))) {
+        expect(link.getAttribute('target')).toBe('_blank');
+        expect(link.getAttribute('rel')).toContain('noopener');
+      } else {
+        expect(link.hasAttribute('target')).toBe(false);
+      }
     }
   });
 

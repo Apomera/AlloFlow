@@ -22,7 +22,7 @@ const questions = [
   { type: 'self-explanation', question: 'Explain the cause.', rubric: 'Reference explanation.', studentCriteria: ['State a claim.', 'Connect two pieces of evidence.'] },
 ];
 
-async function exportPackage(format, items = questions) {
+async function exportPackage(format, items = questions, extra = {}) {
   let zip;
   window.JSZip = class {
     constructor() { zip = this; this.files = new Map(); }
@@ -39,7 +39,7 @@ async function exportPackage(format, items = questions) {
     escapeXml: value => String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),
   });
   const generatedContent = { type: 'quiz', title: 'Policy export', data: { questions: items, scoringPolicy: { partialCredit: false } } };
-  await api['handleExport' + format]({ generatedContent });
+  await api['handleExport' + format]({ generatedContent, ...extra });
   return { zip, addToast, generatedContent };
 }
 
@@ -65,7 +65,10 @@ describe('Assess policies remain explicit in QTI/H5P', () => {
     expect(addToast).toHaveBeenCalledWith(expect.stringContaining('ungraded responses requiring teacher review'), 'warning');
   });
   it('matches the H5P compatibility preview to actual ungraded adaptations', async () => {
-    const { zip, addToast, generatedContent } = await exportPackage('H5P');
+    // cf1747d6d6: essay scoring guides are teacher material and ship only with the Teacher Key on.
+    const student = await exportPackage('H5P');
+    expect(JSON.parse(student.zip.files.get('content/content.json')).questions[2].params.solution.sample).toBe('');
+    const { zip, addToast, generatedContent } = await exportPackage('H5P', questions, { includeTeacherKey: true });
     expect(preflight(generatedContent)).toMatchObject({ valid: 7, omitted: 0, manualReview: 6, adapted: 5 });
     const content = JSON.parse(zip.files.get('content/content.json'));
     expect(content.questions).toHaveLength(7);

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 // 2026-11-09. The same five ways to start (paste, upload, find online, reading
 // catalog, write with AI) were named three different ways in the Quick Start wizard,
@@ -8,7 +9,7 @@ import { resolve } from 'node:path';
 //   Paste or type your own text / Upload / Find online / Reading catalog / Write with AI
 // and the right-hand big button says what it does instead of repeating the panel title.
 const read = (file) => readFileSync(resolve(process.cwd(), file), 'utf8');
-const COPIES = (name) => [name, `desktop/web-app/public/${name}`, `desktop/app-build/${name}`, `desktop/web-app/build/${name}`];
+const COPIES = (name) => presentCopies([name, `desktop/web-app/public/${name}`, `desktop/app-build/${name}`, `desktop/web-app/build/${name}`]);
 const anti = read('AlloFlowANTI.txt');
 const wizard = read('quickstart_source.jsx');
 const panel = read('view_sidebar_panels_source.jsx');

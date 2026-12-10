@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -120,7 +121,7 @@ describe('Wave 167 — Workstream A: Direct Instruction Script, Print CSS, Maker
     expect(isoSec.items.some((it) => /\[(My turn|Together)\]/.test(it.secondary))).toBe(true);
     // Section 5 Sandwich bridge copy matches Sandwich mode accurately
     const corrSec = model.sections.find((s) => s.id === 'correction');
-    expect(corrSec.notes.join(' ')).toMatch(/Test, teach, retest/i);
+    expect(corrSec.notes.join(' ')).toMatch(/Try, teach, try again/i);
 
     const html = cards.buildDirectInstructionScriptHtml(model);
     expect(html).not.toMatch(/1\.\s*1\./); // P1-2: no duplicate step numbering
@@ -513,7 +514,7 @@ describe('Wave 167 — Mirror Parity, Starter Cap & Build Checks', () => {
     'packets-results.css',
     'student_analytics_module.js',
   ];
-  const MIRRORS = ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'];
+  const MIRRORS = presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']);
 
   it('keeps all 18 Wave 167 deliverables 100% SHA-256 synchronized across all 3 desktop mirrors (54/54)', () => {
     let checked = 0;
@@ -526,7 +527,7 @@ describe('Wave 167 — Mirror Parity, Starter Cap & Build Checks', () => {
         checked++;
       }
     }
-    expect(checked).toBe(54);
+    expect(checked).toBe(18 * MIRRORS.length);
   });
 
   it('preserves Starter Pack Library cap (64 packs / 44 RTL kits), take-home loader freshness, and 33-page site plan', () => {

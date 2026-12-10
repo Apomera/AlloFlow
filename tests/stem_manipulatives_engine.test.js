@@ -78,7 +78,12 @@ describe('lang packs carry the corrected trapezoid fact', () => {
   for (const dir of ['lang', 'desktop/web-app/public/lang']) {
     it(dir + ': first two-or-six digit in the value is a two, in all packs', () => {
       let checked = 0;
-      for (const file of fs.readdirSync(dir)) {
+      // 75502ef63b moved STEM strings into lazy shards: <dir>/stem/<lang>.p1-3.js.
+      const packFiles = [
+        ...fs.readdirSync(dir),
+        ...(fs.existsSync(dir + '/stem') ? fs.readdirSync(dir + '/stem').map((f) => 'stem/' + f) : []),
+      ];
+      for (const file of packFiles) {
         if (!file.endsWith('.js')) continue;
         const pack = fs.readFileSync(dir + '/' + file, 'utf8');
         const keyAt = pack.indexOf(KEY);

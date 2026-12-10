@@ -474,7 +474,7 @@ function OutlineView(props) {
                                     disabled={typeof document === 'undefined' || typeof document.createElement !== 'function' || typeof Blob !== 'function' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function'}
                                     onClick={() => {
                                         try {
-                                            var activeTheme = (typeof document !== 'undefined' && document.documentElement && document.documentElement.getAttribute('data-reading-theme')) || (typeof document !== 'undefined' && document.body && document.body.classList.contains('theme-contrast') ? 'highContrast' : (typeof document !== 'undefined' && document.body && document.body.classList.contains('theme-dark') ? 'dark' : 'default'));
+                                            var activeTheme = (typeof document !== 'undefined' && document.documentElement && ((typeof window !== 'undefined' && window.__alloActiveReadingTheme && window.__alloActiveReadingTheme()) || document.documentElement.getAttribute('data-reading-theme'))) || (typeof document !== 'undefined' && document.body && document.body.classList.contains('theme-contrast') ? 'highContrast' : (typeof document !== 'undefined' && document.body && document.body.classList.contains('theme-dark') ? 'dark' : 'default'));
                                             var html = outlineBuildStudyHtml({
                                                 title: generatedContent?.data?.main || generatedContent?.title || 'Concept Outline',
                                                 studentName: props.studentName || '',

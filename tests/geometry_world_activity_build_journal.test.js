@@ -130,7 +130,7 @@ describe('Mounted exploration journal',()=>{
     const app=mount(),downloads=[];const oldCreate=URL.createObjectURL,oldRevoke=URL.revokeObjectURL;
     URL.createObjectURL=vi.fn(blob=>{downloads.push(blob);return 'blob:local-portfolio';});URL.revokeObjectURL=vi.fn();const linkClick=vi.spyOn(HTMLAnchorElement.prototype,'click').mockImplementation(()=>{});
     try{app.click(app.button('Save before snapshot'));app.engine.blocks['1,1,0'].userData.shape='quarter';app.click(app.button('Save after snapshot'));app.click(app.button('Download portfolio'));app.click(app.button('Download journal'));
-      expect(downloads).toHaveLength(2);expect(downloads[0].type).toBe('text/html;charset=utf-8');expect(downloads[1].type).toBe('application/json');expect(linkClick).toHaveBeenCalledTimes(2);expect(downloads.every(blob=>blob.size>100)).toBe(true);expect(app.entry().before.facts.occupiedVolume).toBe(2);expect(app.entry().after.facts.occupiedVolume).toBe(1.25);
+      expect(downloads).toHaveLength(2);expect(downloads[0].type).toBe('text/html;charset=utf-8');expect(downloads[1].type).toBe('application/json;charset=utf-8');expect(linkClick).toHaveBeenCalledTimes(2);expect(downloads.every(blob=>blob.size>100)).toBe(true);expect(app.entry().before.facts.occupiedVolume).toBe(2);expect(app.entry().after.facts.occupiedVolume).toBe(1.25);
     }finally{URL.createObjectURL=oldCreate;URL.revokeObjectURL=oldRevoke;}
   });
   it('presents open-ended activities without a fake grade and supports clearing only snapshots',()=>{

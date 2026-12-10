@@ -4799,152 +4799,505 @@
     {
       "term": "NIST SP 800-145 Five Essential Characteristics",
       "definition": "On-Demand Self-Service, Broad Network Access, Resource Pooling, Rapid Elasticity, and Measured Service defining true cloud computing.",
-      "unitId": "ccsp-d1-architecture-data-security"
+      "unitId": "ccsp-d1-architecture-data-security",
+      "id": "isc2-ccsp-foundation-pilot-term-618cc9931ac63c48"
     },
     {
       "term": "Shared Responsibility Matrix",
       "definition": "Operational division across IaaS, PaaS, and SaaS shifting infrastructure tasks to the CSP while the customer permanently retains data governance, classification, IAM, and legal accountability.",
-      "unitId": "ccsp-d1-architecture-data-security"
+      "unitId": "ccsp-d1-architecture-data-security",
+      "id": "isc2-ccsp-foundation-pilot-term-c9bdd646776369c2"
     },
     {
       "term": "Portability vs. Interoperability",
       "definition": "Portability is migrating workloads and data between clouds with minimal rework (OCI/OVF); Interoperability is distinct systems communicating seamlessly via open APIs and standards.",
-      "unitId": "ccsp-d1-architecture-data-security"
+      "unitId": "ccsp-d1-architecture-data-security",
+      "id": "isc2-ccsp-foundation-pilot-term-a75692363d05e523",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "portability vs. interoperability",
+          "portability",
+          "interoperability"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "ccsp-ch-01",
+          "ccsp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccsp-ch-01",
+            "chapterTitle": "Chapter 1: Cloud Concepts, Architecture & Data Security",
+            "sectionId": "ccsp-ch-01-sec-02",
+            "sectionHeading": "Cloud Reference Architecture (ISO/IEC 17789), Building Blocks, Portability/Interoperability & Vendor Lock-In",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "ccsp-ch-04",
+            "chapterTitle": "Chapter 4: Cloud Security Operations, Legal, Risk & Compliance",
+            "sectionId": "ccsp-ch-04-sec-04",
+            "sectionHeading": "Legal, Regulatory & Privacy — GDPR Controller vs. Processor/SCCs, HIPAA BAA, PCI-DSS, SOX & Jurisdiction",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ccsp-ch-04",
+            "chapterTitle": "Chapter 4: Cloud Security Operations, Legal, Risk & Compliance",
+            "sectionId": "ccsp-ch-04-sec-05",
+            "sectionHeading": "Audit, Assurance & Contracts — SOC 1/SOC 2 Type I & II, ISO/IEC 27017 & 27018, CSA STAR, Cloud SLAs & Right-to-Audit",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Vendor Lock-In vs. Vendor Lock-Out",
       "definition": "Lock-In is prohibitive switching cost from proprietary APIs or egress fees; Lock-Out is inability to recover data due to CSP bankruptcy, outage, or sudden termination.",
-      "unitId": "ccsp-d1-architecture-data-security"
+      "unitId": "ccsp-d1-architecture-data-security",
+      "id": "isc2-ccsp-foundation-pilot-term-0f48886133eae45a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "vendor lock-in vs. vendor lock-out",
+          "vendor lock-in",
+          "vendor lock-out"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ccsp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccsp-ch-01",
+            "chapterTitle": "Chapter 1: Cloud Concepts, Architecture & Data Security",
+            "sectionId": "ccsp-ch-01-sec-02",
+            "sectionHeading": "Cloud Reference Architecture (ISO/IEC 17789), Building Blocks, Portability/Interoperability & Vendor Lock-In",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Cloud Data Lifecycle (C-S-U-S-A-D)",
       "definition": "Six continuous phases—Create, Store, Use, Share, Archive, and Destroy—where classification starts at Create and multi-tenant sanitization finishes via Crypto-Shredding at Destroy.",
-      "unitId": "ccsp-d1-architecture-data-security"
+      "unitId": "ccsp-d1-architecture-data-security",
+      "id": "isc2-ccsp-foundation-pilot-term-85c7757626bb2775",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cloud data lifecycle (c-s-u-s-a-d)",
+          "cloud data lifecycle",
+          "c-s-u-s-a-d"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ccsp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccsp-ch-01",
+            "chapterTitle": "Chapter 1: Cloud Concepts, Architecture & Data Security",
+            "sectionId": "ccsp-ch-01-sec-03",
+            "sectionHeading": "Cloud Data Lifecycle (Create-Store-Use-Share-Archive-Destroy) & Data Dispersion/Bit-Splitting",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Data Dispersion (Bit-Splitting / Shamir M-of-N)",
       "definition": "Splitting encrypted data into N shards across independent nodes so K shards reconstruct plaintext (tolerating N-K outages) while fewer than K stolen shards leak zero information.",
-      "unitId": "ccsp-d1-architecture-data-security"
+      "unitId": "ccsp-d1-architecture-data-security",
+      "id": "isc2-ccsp-foundation-pilot-term-48ed763e523f9785"
     },
     {
       "term": "BYOK vs. HYOK vs. CMEK",
       "definition": "CMEK manages keys in cloud KMS; BYOK imports customer-generated keys into CSP KMS/HSM; HYOK keeps root keys inside a customer external HSM for maximum sovereignty.",
-      "unitId": "ccsp-d1-architecture-data-security"
+      "unitId": "ccsp-d1-architecture-data-security",
+      "id": "isc2-ccsp-foundation-pilot-term-eeadb6523e35e661"
     },
     {
       "term": "Tokenization vs. Format-Preserving Encryption",
       "definition": "Tokenization maps sensitive fields (e.g., PANs) to random non-mathematical values in an isolated vault (cutting PCI scope), whereas FPE transforms plaintext mathematically with a key.",
-      "unitId": "ccsp-d1-architecture-data-security"
+      "unitId": "ccsp-d1-architecture-data-security",
+      "id": "isc2-ccsp-foundation-pilot-term-046dae5bf64e19a5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tokenization vs. format-preserving encryption",
+          "tokenization",
+          "format-preserving encryption"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ccsp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccsp-ch-01",
+            "chapterTitle": "Chapter 1: Cloud Concepts, Architecture & Data Security",
+            "sectionId": "ccsp-ch-01-sec-04",
+            "sectionHeading": "Cloud Data Security Controls — Encryption, KMS/HSM/BYOK/HYOK, Masking, Tokenization, Anonymization & Crypto-Shredding",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Anonymization vs. Pseudonymization",
       "definition": "Anonymization irreversibly destroys re-identification links (exiting GDPR scope), whereas Pseudonymization uses reversible aliases that remain regulated personal data.",
-      "unitId": "ccsp-d1-architecture-data-security"
+      "unitId": "ccsp-d1-architecture-data-security",
+      "id": "isc2-ccsp-foundation-pilot-term-5aec67f1c75540c4",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "anonymization vs. pseudonymization",
+          "anonymization",
+          "pseudonymization"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ccsp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccsp-ch-01",
+            "chapterTitle": "Chapter 1: Cloud Concepts, Architecture & Data Security",
+            "sectionId": "ccsp-ch-01-sec-04",
+            "sectionHeading": "Cloud Data Security Controls — Encryption, KMS/HSM/BYOK/HYOK, Masking, Tokenization, Anonymization & Crypto-Shredding",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Information Rights Management (IRM / E-DRM)",
       "definition": "File-centric protection embedding persistent print, copy, forward, expiration, and remote revocation controls inside documents even after authorized external partners download them.",
-      "unitId": "ccsp-d1-architecture-data-security"
+      "unitId": "ccsp-d1-architecture-data-security",
+      "id": "isc2-ccsp-foundation-pilot-term-c4974c5711c3219a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "information rights management (irm / e-drm)",
+          "information rights management",
+          "irm / e-drm"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ccsp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccsp-ch-01",
+            "chapterTitle": "Chapter 1: Cloud Concepts, Architecture & Data Security",
+            "sectionId": "ccsp-ch-01-sec-05",
+            "sectionHeading": "Data Discovery, Classification, DLP, Rights Management (IRM/DRM), Retention & SIEM Auditability",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Uptime Institute Tier III vs. Tier IV",
       "definition": "Tier III (99.982%, ~1.6h/yr) is Concurrently Maintainable for planned work without outage; Tier IV (99.995%, ~26.3m/yr) adds 2N Fault Tolerance surviving unplanned failures.",
-      "unitId": "ccsp-d2-platform-infra-security"
+      "unitId": "ccsp-d2-platform-infra-security",
+      "id": "isc2-ccsp-foundation-pilot-term-fe726eb37cbd4674",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "uptime institute tier iii vs. tier iv",
+          "uptime institute tier iii",
+          "tier iv"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ccsp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccsp-ch-02",
+            "chapterTitle": "Chapter 2: Cloud Platform & Infrastructure Security",
+            "sectionId": "ccsp-ch-02-sec-01",
+            "sectionHeading": "Physical & Environmental Datacenter Security, Tier I-IV Redundancy & Multi-Tenant Hypervisor Isolation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Type 1 Bare-Metal Hypervisor & VM Escape",
       "definition": "Hypervisor running directly on physical datacenter hardware isolating multi-tenant VMs; VM Escape is a critical exploit breaking guest isolation to compromise the host hypervisor.",
-      "unitId": "ccsp-d2-platform-infra-security"
+      "unitId": "ccsp-d2-platform-infra-security",
+      "id": "isc2-ccsp-foundation-pilot-term-bfa3be5ea0d0d5f7"
     },
     {
       "term": "Software-Defined Networking (SDN) & Microsegmentation",
       "definition": "Decoupling centralized Control/Management planes from Data Plane forwarding to enforce granular workload-level firewall and mTLS policies blocking east-west lateral movement.",
-      "unitId": "ccsp-d2-platform-infra-security"
+      "unitId": "ccsp-d2-platform-infra-security",
+      "id": "isc2-ccsp-foundation-pilot-term-bd2f842f9db76a90"
     },
     {
       "term": "Zero Trust Architecture (NIST SP 800-207)",
       "definition": "Security paradigm eliminating implicit network trust by continuously verifying identity, device posture, and least privilege via Policy Engine, Policy Administrator, and Policy Enforcement Point.",
-      "unitId": "ccsp-d2-platform-infra-security"
+      "unitId": "ccsp-d2-platform-infra-security",
+      "id": "isc2-ccsp-foundation-pilot-term-a2ac747c13fad2c2",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "zero trust architecture (nist sp 800-207)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ccsp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccsp-ch-02",
+            "chapterTitle": "Chapter 2: Cloud Platform & Infrastructure Security",
+            "sectionId": "ccsp-ch-02-sec-02",
+            "sectionHeading": "Virtual Infrastructure & Networking — SDN, Microsegmentation, Zero Trust, Bastion Hosts & API Management Plane Security",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Cloud Management Plane Security",
       "definition": "Protecting high-impact provider consoles, CLI, and orchestration REST APIs with phishing-resistant MFA, short-lived tokens, and strict IAM because compromise controls the entire tenant.",
-      "unitId": "ccsp-d2-platform-infra-security"
+      "unitId": "ccsp-d2-platform-infra-security",
+      "id": "isc2-ccsp-foundation-pilot-term-32f44f165871b062"
     },
     {
       "term": "Snapshot Hygiene & WORM Object Lock",
       "definition": "Encrypting, blocking public sharing, and pruning stale point-in-time volume snapshots that retain shadow PII, while using Write-Once-Read-Many locks to stop ransomware backup deletion.",
-      "unitId": "ccsp-d2-platform-infra-security"
+      "unitId": "ccsp-d2-platform-infra-security",
+      "id": "isc2-ccsp-foundation-pilot-term-3631a7a41665785e"
     },
     {
       "term": "STRIDE, PASTA & DREAD Threat Modeling",
       "definition": "STRIDE classifies six threat classes; PASTA runs a seven-stage risk-centric attack simulation aligned to business objectives; DREAD averages five severity factors.",
-      "unitId": "ccsp-d2-platform-infra-security"
+      "unitId": "ccsp-d2-platform-infra-security",
+      "id": "isc2-ccsp-foundation-pilot-term-be57c6c1d87fc47c"
     },
     {
       "term": "BCDR Invariant (RTO + WRT <= MTD) & RPO",
       "definition": "Infrastructure recovery (RTO) plus business validation (WRT) must not exceed Maximum Tolerable Downtime (MTD); RPO defines the maximum tolerable data-loss window.",
-      "unitId": "ccsp-d2-platform-infra-security"
+      "unitId": "ccsp-d2-platform-infra-security",
+      "id": "isc2-ccsp-foundation-pilot-term-705e5f9b7da38696"
     },
     {
       "term": "Shift-Left DevSecOps & Policy-as-Code",
       "definition": "Embedding design-phase threat modeling and automated CI/CD IaC policy checks (e.g., OPA/Checkov) to block insecure cloud templates before provisioning.",
-      "unitId": "ccsp-d3-application-security"
+      "unitId": "ccsp-d3-application-security",
+      "id": "isc2-ccsp-foundation-pilot-term-6fa05cc09b89b46d"
     },
     {
       "term": "SAST, DAST, IAST & SCA/SBOM",
       "definition": "SAST inspects source statically; DAST probes live apps externally; IAST instruments running code; SCA audits third-party open-source CVEs and builds SPDX/CycloneDX SBOMs.",
-      "unitId": "ccsp-d3-application-security"
+      "unitId": "ccsp-d3-application-security",
+      "id": "isc2-ccsp-foundation-pilot-term-5611b44ba6efd348"
     },
     {
       "term": "SSRF & Instance Metadata Service (IMDSv2)",
       "definition": "Server-Side Request Forgery tricks cloud apps into querying 169.254.169.254 to steal VM IAM role credentials—mitigated by requiring IMDSv2 session PUT tokens and egress blocks.",
-      "unitId": "ccsp-d3-application-security"
+      "unitId": "ccsp-d3-application-security",
+      "id": "isc2-ccsp-foundation-pilot-term-55a2a708e8ca270e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ssrf & instance metadata service (imdsv2)",
+          "ssrf & instance metadata service",
+          "imdsv2"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ccsp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccsp-ch-03",
+            "chapterTitle": "Chapter 3: Cloud Application Security",
+            "sectionId": "ccsp-ch-03-sec-03",
+            "sectionHeading": "Cloud-Specific Threats — OWASP Top 10, API Security, SSRF Metadata Attacks, Injection & Broken Access Control",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "BOLA / IDOR (Broken Object Level Authorization)",
       "definition": "Top cloud API flaw where an authenticated caller modifies an object or tenant identifier to read or alter another tenant record due to missing server-side ownership checks.",
-      "unitId": "ccsp-d3-application-security"
+      "unitId": "ccsp-d3-application-security",
+      "id": "isc2-ccsp-foundation-pilot-term-9ef7cf1590dc81ba"
     },
     {
       "term": "SAML 2.0, OAuth 2.0 & OpenID Connect (OIDC)",
       "definition": "SAML 2.0 delivers XML enterprise SSO assertions; OAuth 2.0 handles delegated API authorization scopes; OIDC adds JWT-based user authentication directly atop OAuth 2.0.",
-      "unitId": "ccsp-d3-application-security"
+      "unitId": "ccsp-d3-application-security",
+      "id": "isc2-ccsp-foundation-pilot-term-7f61e41b603de763",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "saml 2.0, oauth 2.0 & openid connect (oidc)",
+          "saml 2.0, oauth 2.0 & openid connect",
+          "oidc"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ccsp-ch-01",
+          "ccsp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccsp-ch-01",
+            "chapterTitle": "Chapter 1: Cloud Concepts, Architecture & Data Security",
+            "sectionId": "ccsp-ch-01-sec-02",
+            "sectionHeading": "Cloud Reference Architecture (ISO/IEC 17789), Building Blocks, Portability/Interoperability & Vendor Lock-In",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ccsp-ch-03",
+            "chapterTitle": "Chapter 3: Cloud Application Security",
+            "sectionId": "ccsp-ch-03-sec-04",
+            "sectionHeading": "Identity, Access & Federation — SAML 2.0, OAuth 2.0, OpenID Connect, MFA, CASB, Secrets Management & PAM",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Cloud Access Security Broker (CASB)",
       "definition": "Policy enforcement point providing SaaS visibility, compliance, DLP, and threat protection via API mode, Forward Proxy (managed devices), or Reverse Proxy (unmanaged BYOD).",
-      "unitId": "ccsp-d3-application-security"
+      "unitId": "ccsp-d3-application-security",
+      "id": "isc2-ccsp-foundation-pilot-term-d576e40085e1cbbc",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cloud access security broker (casb)",
+          "cloud access security broker",
+          "casb"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ccsp-ch-01",
+          "ccsp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccsp-ch-01",
+            "chapterTitle": "Chapter 1: Cloud Concepts, Architecture & Data Security",
+            "sectionId": "ccsp-ch-01-sec-05",
+            "sectionHeading": "Data Discovery, Classification, DLP, Rights Management (IRM/DRM), Retention & SIEM Auditability",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ccsp-ch-03",
+            "chapterTitle": "Chapter 3: Cloud Application Security",
+            "sectionId": "ccsp-ch-03-sec-04",
+            "sectionHeading": "Identity, Access & Federation — SAML 2.0, OAuth 2.0, OpenID Connect, MFA, CASB, Secrets Management & PAM",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "WAF vs. RASP & Container Image Signing",
       "definition": "WAF filters external Layer 7 HTTP traffic; RASP defends inside the live runtime with execution context; cryptographic image signing verified by Admission Controllers prevents untrusted containers.",
-      "unitId": "ccsp-d3-application-security"
+      "unitId": "ccsp-d3-application-security",
+      "id": "isc2-ccsp-foundation-pilot-term-a84d9ede55cb8db8",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "waf vs. rasp & container image signing",
+          "waf",
+          "rasp & container image signing"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ccsp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccsp-ch-03",
+            "chapterTitle": "Chapter 3: Cloud Application Security",
+            "sectionId": "ccsp-ch-03-sec-05",
+            "sectionHeading": "Cloud Runtime Protections — WAF, RASP, API Gateways, Container Image Signing, Serverless Isolation & Sandboxing",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Immutable Infrastructure & CIS Benchmarks",
       "definition": "Operational model banning in-place SSH edits on production servers and instead redeploying fresh CI/CD golden images hardened against CIS Benchmarks to eliminate configuration drift.",
-      "unitId": "ccsp-d4-operations-legal-compliance"
+      "unitId": "ccsp-d4-operations-legal-compliance",
+      "id": "isc2-ccsp-foundation-pilot-term-e99427c7d70cdc54"
     },
     {
       "term": "SIEM vs. SOAR",
       "definition": "SIEM aggregates, normalizes, and correlates time-synced cloud logs into alerts; SOAR orchestrates automated incident-response playbooks to contain threats via cloud APIs.",
-      "unitId": "ccsp-d4-operations-legal-compliance"
+      "unitId": "ccsp-d4-operations-legal-compliance",
+      "id": "isc2-ccsp-foundation-pilot-term-a93b1db0fc7fe258",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "siem vs. soar",
+          "siem",
+          "soar"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "ccsp-ch-01",
+          "ccsp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccsp-ch-01",
+            "chapterTitle": "Chapter 1: Cloud Concepts, Architecture & Data Security",
+            "sectionId": "ccsp-ch-01-sec-05",
+            "sectionHeading": "Data Discovery, Classification, DLP, Rights Management (IRM/DRM), Retention & SIEM Auditability",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "ccsp-ch-04",
+            "chapterTitle": "Chapter 4: Cloud Security Operations, Legal, Risk & Compliance",
+            "sectionId": "ccsp-ch-04-sec-02",
+            "sectionHeading": "Operational Controls — Patch/Vulnerability/Configuration/Change Management, Capacity Monitoring & SOAR",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "ISO/IEC 27037, Order of Volatility & Chain of Custody",
       "definition": "Digital forensics standard (Identify, Collect, Acquire, Preserve) requiring RAM/network capture before VM shutdown, SHA-256 hashing, and unbroken custody documentation.",
-      "unitId": "ccsp-d4-operations-legal-compliance"
+      "unitId": "ccsp-d4-operations-legal-compliance",
+      "id": "isc2-ccsp-foundation-pilot-term-56da300a1c0c667e"
     },
     {
       "term": "GDPR Controller/Processor, 72-Hr Notice & SCCs",
       "definition": "Cloud customer is Data Controller (primary liability, 72h breach notice, up to max EUR 20M or 4% turnover), CSP is Processor, and SCCs/BCRs legalize non-EEA data transfers.",
-      "unitId": "ccsp-d4-operations-legal-compliance"
+      "unitId": "ccsp-d4-operations-legal-compliance",
+      "id": "isc2-ccsp-foundation-pilot-term-cd95a5b8683cabd9"
     },
     {
       "term": "SOC 1/2 Type I & II, ISO 27017/27018 & CSA STAR",
       "definition": "SOC 1 covers financial controls; SOC 2 Type II validates 6-12 months of Trust Services operating effectiveness; ISO 27017/27018 govern cloud controls and PII; CSA STAR tiers assurance L1-L3.",
-      "unitId": "ccsp-d4-operations-legal-compliance"
+      "unitId": "ccsp-d4-operations-legal-compliance",
+      "id": "isc2-ccsp-foundation-pilot-term-58f3c5433c8c7e49"
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7127,5 +7480,1556 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ccsp-diag-01-architecture-data-security",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ccsp-diag-01-architecture-data-security@ccsp-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/isc2_ccsp_foundation_pilot_learning_library.json#diagrams/ccsp-diag-01-architecture-data-security",
+      "title": "ISC2 CCSP D1: NIST Cloud Models, ISO 17789, Data Lifecycle, Crypto/KMS & DLP/IRM",
+      "caption": "Visual cloud architecture and data-security blueprint linking NIST SP 800-145 models and Shared Responsibility, ISO/IEC 17789 portability vs. lock-out, the 6-phase Cloud Data Lifecycle, KMS/HSM/BYOK/HYOK and tokenization, and DLP/IRM/SIEM governance.",
+      "description": "Diagram summarizing NIST SP 800-145 five essential characteristics, IaaS PaaS SaaS shared responsibility where the customer always owns data governance, ISO/IEC 17789 roles, portability versus interoperability, and vendor lock-in versus vendor lock-out; paired with the six-phase Cloud Data Lifecycle Create Store Use Share Archive Destroy, M-of-N Shamir bit-splitting, BYOK and HYOK HSM encryption, masking, tokenization, anonymization versus pseudonymization, crypto-shredding, DLP versus IRM/DRM, Legal Hold, and SIEM auditability.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D1: Cloud Concepts, Architecture & Data Security"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "NIST 800-145 · ISO 17789 · Portability"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "5 Traits · IaaS / PaaS / SaaS · Pub/Priv/Comm/Hyb"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Shared Responsibility: Customer ALWAYS Owns Data"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "ISO 17789: CSC · CSP · CSN (Auditors/Brokers)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Portability (Move) vs Interoperability (Connect)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Lock-In (Proprietary APIs) vs Lock-Out (CSP Fails)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Accountability & Regulatory Liability Never Transfer"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Data Lifecycle · Crypto/KMS · DLP & IRM"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Create -> Store -> Use -> Share -> Archive -> Destroy"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "M-of-N Bit-Splitting · Crypto-Shredding at Destroy"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Envelope KMS/HSM · BYOK (Import) vs HYOK (External)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Tokenization (Vault/PCI) · Static vs Dynamic Masking"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Anonymization (Irrev) vs Pseudonymization (GDPR PII)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "DLP (Stop Leaks) · IRM/DRM (File Rights) · Legal Hold"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D1: Cloud Concepts, Architecture & Data Security"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "NIST 800-145 · ISO 17789 · Portability"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "5 Traits · IaaS / PaaS / SaaS · Pub/Priv/Comm/Hyb"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Shared Responsibility: Customer ALWAYS Owns Data"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "ISO 17789: CSC · CSP · CSN (Auditors/Brokers)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Portability (Move) vs Interoperability (Connect)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Lock-In (Proprietary APIs) vs Lock-Out (CSP Fails)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Accountability & Regulatory Liability Never Transfer"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Data Lifecycle · Crypto/KMS · DLP & IRM"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Create -> Store -> Use -> Share -> Archive -> Destroy"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "M-of-N Bit-Splitting · Crypto-Shredding at Destroy"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Envelope KMS/HSM · BYOK (Import) vs HYOK (External)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Tokenization (Vault/PCI) · Static vs Dynamic Masking"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Anonymization (Irrev) vs Pseudonymization (GDPR PII)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "DLP (Stop Leaks) · IRM/DRM (File Rights) · Legal Hold"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "ISC2 CCSP D1: NIST Cloud Models, ISO 17789, Data Lifecycle, Crypto/KMS & DLP/IRM",
+        "caption": "Visual cloud architecture and data-security blueprint linking NIST SP 800-145 models and Shared Responsibility, ISO/IEC 17789 portability vs. lock-out, the 6-phase Cloud Data Lifecycle, KMS/HSM/BYOK/HYOK and tokenization, and DLP/IRM/SIEM governance.",
+        "description": "Diagram summarizing NIST SP 800-145 five essential characteristics, IaaS PaaS SaaS shared responsibility where the customer always owns data governance, ISO/IEC 17789 roles, portability versus interoperability, and vendor lock-in versus vendor lock-out; paired with the six-phase Cloud Data Lifecycle Create Store Use Share Archive Destroy, M-of-N Shamir bit-splitting, BYOK and HYOK HSM encryption, masking, tokenization, anonymization versus pseudonymization, crypto-shredding, DLP versus IRM/DRM, Legal Hold, and SIEM auditability.",
+        "orderedLabels": [
+          "D1: Cloud Concepts, Architecture & Data Security",
+          "NIST 800-145 · ISO 17789 · Portability",
+          "5 Traits · IaaS / PaaS / SaaS · Pub/Priv/Comm/Hyb",
+          "Shared Responsibility: Customer ALWAYS Owns Data",
+          "ISO 17789: CSC · CSP · CSN (Auditors/Brokers)",
+          "Portability (Move) vs Interoperability (Connect)",
+          "Lock-In (Proprietary APIs) vs Lock-Out (CSP Fails)",
+          "Accountability & Regulatory Liability Never Transfer",
+          "Data Lifecycle · Crypto/KMS · DLP & IRM",
+          "Create -> Store -> Use -> Share -> Archive -> Destroy",
+          "M-of-N Bit-Splitting · Crypto-Shredding at Destroy",
+          "Envelope KMS/HSM · BYOK (Import) vs HYOK (External)",
+          "Tokenization (Vault/PCI) · Static vs Dynamic Masking",
+          "Anonymization (Irrev) vs Pseudonymization (GDPR PII)",
+          "DLP (Stop Leaks) · IRM/DRM (File Rights) · Legal Hold"
+        ],
+        "orderedText": "Title: ISC2 CCSP D1: NIST Cloud Models, ISO 17789, Data Lifecycle, Crypto/KMS & DLP/IRM\n\nCaption: Visual cloud architecture and data-security blueprint linking NIST SP 800-145 models and Shared Responsibility, ISO/IEC 17789 portability vs. lock-out, the 6-phase Cloud Data Lifecycle, KMS/HSM/BYOK/HYOK and tokenization, and DLP/IRM/SIEM governance.\n\nDescription: Diagram summarizing NIST SP 800-145 five essential characteristics, IaaS PaaS SaaS shared responsibility where the customer always owns data governance, ISO/IEC 17789 roles, portability versus interoperability, and vendor lock-in versus vendor lock-out; paired with the six-phase Cloud Data Lifecycle Create Store Use Share Archive Destroy, M-of-N Shamir bit-splitting, BYOK and HYOK HSM encryption, masking, tokenization, anonymization versus pseudonymization, crypto-shredding, DLP versus IRM/DRM, Legal Hold, and SIEM auditability.\n\nDiagram labels in source reading order:\n1. D1: Cloud Concepts, Architecture & Data Security\n2. NIST 800-145 · ISO 17789 · Portability\n3. 5 Traits · IaaS / PaaS / SaaS · Pub/Priv/Comm/Hyb\n4. Shared Responsibility: Customer ALWAYS Owns Data\n5. ISO 17789: CSC · CSP · CSN (Auditors/Brokers)\n6. Portability (Move) vs Interoperability (Connect)\n7. Lock-In (Proprietary APIs) vs Lock-Out (CSP Fails)\n8. Accountability & Regulatory Liability Never Transfer\n9. Data Lifecycle · Crypto/KMS · DLP & IRM\n10. Create -> Store -> Use -> Share -> Archive -> Destroy\n11. M-of-N Bit-Splitting · Crypto-Shredding at Destroy\n12. Envelope KMS/HSM · BYOK (Import) vs HYOK (External)\n13. Tokenization (Vault/PCI) · Static vs Dynamic Masking\n14. Anonymization (Irrev) vs Pseudonymization (GDPR PII)\n15. DLP (Stop Leaks) · IRM/DRM (File Rights) · Legal Hold"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "8cde5dbdeea884c8bb4cd3d6ac062117900607550080f53a824c528c3647d438",
+        "legacyMetadata": "15561c9407e86db8af9527d5fa44ef71e58807ab14dcaf5e9cbf2f8373414def",
+        "nativeVector": "930b4216f851baa78b7ea7bb674060db8b5b8cdee07e86dd01ada21571ece0d4",
+        "orderedLabels": "93f1de62030ae91535dd29a7bd552764dc0deee6ec6b6ba5220ab48327ef7885",
+        "completeTextAlternative": "f927b830f3dfabfbc8d47e5e66c4f462042c4d9f48548c3781ac693bd678044b"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ccsp-diag-02-platform-infra-security",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ccsp-diag-02-platform-infra-security@ccsp-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/isc2_ccsp_foundation_pilot_learning_library.json#diagrams/ccsp-diag-02-platform-infra-security",
+      "title": "ISC2 CCSP D2: Tier I-IV Datacenters, SDN/Zero Trust, Storage Hygiene, Threat Models & Cloud BCDR",
+      "caption": "Visual infrastructure defense map uniting Uptime Institute Tier I-IV redundancy and Type 1 hypervisor isolation, SDN microsegmentation and Zero Trust, storage/snapshot hygiene, SLE/ALE/ROSI and STRIDE/PASTA, and Cloud BCDR RTO+WRT<=MTD.",
+      "description": "Diagram detailing Uptime Institute Tier I 99.671 percent, Tier II 99.741 percent, Tier III 99.982 percent Concurrently Maintainable, and Tier IV 99.995 percent Fault Tolerant datacenters plus Type 1 hypervisor isolation; SDN Control, Data, and Management planes, east-west microsegmentation, NIST SP 800-207 Zero Trust, and bastion hosts; Object, Block, File, ephemeral versus persistent storage, and snapshot hygiene; SLE, ALE, ROSI, STRIDE, PASTA, DREAD, and fourth-party supply-chain risk; and BCDR RTO plus WRT less than or equal to MTD, parallel availability, immutable WORM backups, and Parallel Testing.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D2: Cloud Platform & Infrastructure Security"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Datacenter Tiers · SDN · Zero Trust · Storage"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Tier III (99.982%, 1.6h) · Tier IV (99.995%, 26.3m)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Type 1 Bare-Metal Hypervisor · Dedicated Hosts"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "SDN Management/Control/Data · Microsegmentation"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Zero Trust (NIST 800-207 PE/PA/PEP) · Bastion Hosts"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Object (REST) · Block (OS/DB) · File (NFS/SMB)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Ephemeral Scratch vs Persistent · Encrypt/Prune Snaps"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Risk Math · Threat Models · Cloud BCDR"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "SLE = AV x EF · ALE = SLE x ARO · ROSI Check"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "STRIDE (6 Threats) · PASTA (7 Stages) · DREAD"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "4th-Party Supply-Chain Subprocessor Concentration"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "BCDR Invariant: RTO + WRT <= MTD · RPO Ceiling"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Serial: A1*A2 · Parallel: 1 - (1-A1)(1-A2)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "WORM Immutable Backups · Parallel Test (Safe)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D2: Cloud Platform & Infrastructure Security"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Datacenter Tiers · SDN · Zero Trust · Storage"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Tier III (99.982%, 1.6h) · Tier IV (99.995%, 26.3m)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Type 1 Bare-Metal Hypervisor · Dedicated Hosts"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "SDN Management/Control/Data · Microsegmentation"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Zero Trust (NIST 800-207 PE/PA/PEP) · Bastion Hosts"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Object (REST) · Block (OS/DB) · File (NFS/SMB)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Ephemeral Scratch vs Persistent · Encrypt/Prune Snaps"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Risk Math · Threat Models · Cloud BCDR"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "SLE = AV x EF · ALE = SLE x ARO · ROSI Check"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "STRIDE (6 Threats) · PASTA (7 Stages) · DREAD"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "4th-Party Supply-Chain Subprocessor Concentration"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "BCDR Invariant: RTO + WRT <= MTD · RPO Ceiling"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Serial: A1*A2 · Parallel: 1 - (1-A1)(1-A2)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "WORM Immutable Backups · Parallel Test (Safe)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "ISC2 CCSP D2: Tier I-IV Datacenters, SDN/Zero Trust, Storage Hygiene, Threat Models & Cloud BCDR",
+        "caption": "Visual infrastructure defense map uniting Uptime Institute Tier I-IV redundancy and Type 1 hypervisor isolation, SDN microsegmentation and Zero Trust, storage/snapshot hygiene, SLE/ALE/ROSI and STRIDE/PASTA, and Cloud BCDR RTO+WRT<=MTD.",
+        "description": "Diagram detailing Uptime Institute Tier I 99.671 percent, Tier II 99.741 percent, Tier III 99.982 percent Concurrently Maintainable, and Tier IV 99.995 percent Fault Tolerant datacenters plus Type 1 hypervisor isolation; SDN Control, Data, and Management planes, east-west microsegmentation, NIST SP 800-207 Zero Trust, and bastion hosts; Object, Block, File, ephemeral versus persistent storage, and snapshot hygiene; SLE, ALE, ROSI, STRIDE, PASTA, DREAD, and fourth-party supply-chain risk; and BCDR RTO plus WRT less than or equal to MTD, parallel availability, immutable WORM backups, and Parallel Testing.",
+        "orderedLabels": [
+          "D2: Cloud Platform & Infrastructure Security",
+          "Datacenter Tiers · SDN · Zero Trust · Storage",
+          "Tier III (99.982%, 1.6h) · Tier IV (99.995%, 26.3m)",
+          "Type 1 Bare-Metal Hypervisor · Dedicated Hosts",
+          "SDN Management/Control/Data · Microsegmentation",
+          "Zero Trust (NIST 800-207 PE/PA/PEP) · Bastion Hosts",
+          "Object (REST) · Block (OS/DB) · File (NFS/SMB)",
+          "Ephemeral Scratch vs Persistent · Encrypt/Prune Snaps",
+          "Risk Math · Threat Models · Cloud BCDR",
+          "SLE = AV x EF · ALE = SLE x ARO · ROSI Check",
+          "STRIDE (6 Threats) · PASTA (7 Stages) · DREAD",
+          "4th-Party Supply-Chain Subprocessor Concentration",
+          "BCDR Invariant: RTO + WRT <= MTD · RPO Ceiling",
+          "Serial: A1*A2 · Parallel: 1 - (1-A1)(1-A2)",
+          "WORM Immutable Backups · Parallel Test (Safe)"
+        ],
+        "orderedText": "Title: ISC2 CCSP D2: Tier I-IV Datacenters, SDN/Zero Trust, Storage Hygiene, Threat Models & Cloud BCDR\n\nCaption: Visual infrastructure defense map uniting Uptime Institute Tier I-IV redundancy and Type 1 hypervisor isolation, SDN microsegmentation and Zero Trust, storage/snapshot hygiene, SLE/ALE/ROSI and STRIDE/PASTA, and Cloud BCDR RTO+WRT<=MTD.\n\nDescription: Diagram detailing Uptime Institute Tier I 99.671 percent, Tier II 99.741 percent, Tier III 99.982 percent Concurrently Maintainable, and Tier IV 99.995 percent Fault Tolerant datacenters plus Type 1 hypervisor isolation; SDN Control, Data, and Management planes, east-west microsegmentation, NIST SP 800-207 Zero Trust, and bastion hosts; Object, Block, File, ephemeral versus persistent storage, and snapshot hygiene; SLE, ALE, ROSI, STRIDE, PASTA, DREAD, and fourth-party supply-chain risk; and BCDR RTO plus WRT less than or equal to MTD, parallel availability, immutable WORM backups, and Parallel Testing.\n\nDiagram labels in source reading order:\n1. D2: Cloud Platform & Infrastructure Security\n2. Datacenter Tiers · SDN · Zero Trust · Storage\n3. Tier III (99.982%, 1.6h) · Tier IV (99.995%, 26.3m)\n4. Type 1 Bare-Metal Hypervisor · Dedicated Hosts\n5. SDN Management/Control/Data · Microsegmentation\n6. Zero Trust (NIST 800-207 PE/PA/PEP) · Bastion Hosts\n7. Object (REST) · Block (OS/DB) · File (NFS/SMB)\n8. Ephemeral Scratch vs Persistent · Encrypt/Prune Snaps\n9. Risk Math · Threat Models · Cloud BCDR\n10. SLE = AV x EF · ALE = SLE x ARO · ROSI Check\n11. STRIDE (6 Threats) · PASTA (7 Stages) · DREAD\n12. 4th-Party Supply-Chain Subprocessor Concentration\n13. BCDR Invariant: RTO + WRT <= MTD · RPO Ceiling\n14. Serial: A1*A2 · Parallel: 1 - (1-A1)(1-A2)\n15. WORM Immutable Backups · Parallel Test (Safe)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "8c7b889b5fbac59fb6a40e44b961aa7060de434af744f19a2daba475da7f8087",
+        "legacyMetadata": "24105f6d8e345759a7ffeb8757c33db196eaee9a93971b3c8d2c0ff8fbefafdd",
+        "nativeVector": "f64b3ec1a69922eb286dce03c6d8d5c7a7af0e202b4616c32858b1ccf280632d",
+        "orderedLabels": "906270841effe9fceda4052abf78a01e94824d6e2da1e77df4875b83bd84f120",
+        "completeTextAlternative": "a27fe8b1e67589bae4d2bb8366156caecea85ec6278f869836c5964a77407fa0"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ccsp-diag-03-application-security",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ccsp-diag-03-application-security@ccsp-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/isc2_ccsp_foundation_pilot_learning_library.json#diagrams/ccsp-diag-03-application-security",
+      "title": "ISC2 CCSP D3: DevSecOps SSDLC, SAST/DAST/IAST/SCA, OWASP/SSRF, Federation IAM & Runtime Controls",
+      "caption": "Visual application security reference spanning Shift-Left SSDLC and IaC Policy-as-Code, SAST/DAST/IAST/SCA/SBOM testing, OWASP BOLA/SSRF IMDSv2/Injection defenses, SAML/OAuth/OIDC/CASB/PAM federation, and WAF/RASP/Container/Serverless runtime shields.",
+      "description": "Diagram detailing Shift-Left SSDLC Design-phase threat modeling and CI/CD IaC Policy-as-Code gates; SAST static white-box, DAST dynamic black-box, IAST instrumented hybrid, SCA with SPDX or CycloneDX SBOM, fuzzing, and CSP penetration testing authorization; OWASP Top 10 and API security including BOLA/IDOR, SSRF metadata 169.254.169.254 defense via IMDSv2, and parameterized queries; SAML 2.0 XML SSO, OAuth 2.0 delegated authorization, OIDC JWT authentication, CASB API/Forward/Reverse proxy modes, Secrets Management, and JIT PAM; and WAF, RASP, API Gateways, container image signing, and serverless microVM sandboxing.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D3: Cloud Application Security & Federation"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "SSDLC · Security Testing · OWASP/API Threats"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Shift-Left Design Threat Model + IaC Policy Gates"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "SAST (Source) · DAST (Live) · IAST (Instrumented)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "SCA + SBOM (SPDX/CycloneDX) · Fuzzing · CSP PenTest"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "SSRF -> 169.254.169.254 Metadata (Fix: IMDSv2)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "BOLA/IDOR -> Server-Side Object Ownership AuthZ"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "SQL/NoSQL Injection -> Parameterized Queries"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Federation IAM · CASB · Runtime Shields"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "SAML (XML) · OAuth 2.0 (AuthZ) · OIDC (JWT AuthN)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "CASB: API · Forward Proxy · Reverse Proxy (BYOD)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Secrets Vault Rotation · PAM Just-In-Time (JIT)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "WAF (External L7) vs RASP (Inside Runtime)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "API Gateway (Throttling/Schema) · Image Signing"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Serverless Least-Priv IAM + MicroVM Sandboxing"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D3: Cloud Application Security & Federation"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "SSDLC · Security Testing · OWASP/API Threats"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Shift-Left Design Threat Model + IaC Policy Gates"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "SAST (Source) · DAST (Live) · IAST (Instrumented)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "SCA + SBOM (SPDX/CycloneDX) · Fuzzing · CSP PenTest"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "SSRF -> 169.254.169.254 Metadata (Fix: IMDSv2)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "BOLA/IDOR -> Server-Side Object Ownership AuthZ"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "SQL/NoSQL Injection -> Parameterized Queries"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Federation IAM · CASB · Runtime Shields"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "SAML (XML) · OAuth 2.0 (AuthZ) · OIDC (JWT AuthN)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "CASB: API · Forward Proxy · Reverse Proxy (BYOD)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Secrets Vault Rotation · PAM Just-In-Time (JIT)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "WAF (External L7) vs RASP (Inside Runtime)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "API Gateway (Throttling/Schema) · Image Signing"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Serverless Least-Priv IAM + MicroVM Sandboxing"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "ISC2 CCSP D3: DevSecOps SSDLC, SAST/DAST/IAST/SCA, OWASP/SSRF, Federation IAM & Runtime Controls",
+        "caption": "Visual application security reference spanning Shift-Left SSDLC and IaC Policy-as-Code, SAST/DAST/IAST/SCA/SBOM testing, OWASP BOLA/SSRF IMDSv2/Injection defenses, SAML/OAuth/OIDC/CASB/PAM federation, and WAF/RASP/Container/Serverless runtime shields.",
+        "description": "Diagram detailing Shift-Left SSDLC Design-phase threat modeling and CI/CD IaC Policy-as-Code gates; SAST static white-box, DAST dynamic black-box, IAST instrumented hybrid, SCA with SPDX or CycloneDX SBOM, fuzzing, and CSP penetration testing authorization; OWASP Top 10 and API security including BOLA/IDOR, SSRF metadata 169.254.169.254 defense via IMDSv2, and parameterized queries; SAML 2.0 XML SSO, OAuth 2.0 delegated authorization, OIDC JWT authentication, CASB API/Forward/Reverse proxy modes, Secrets Management, and JIT PAM; and WAF, RASP, API Gateways, container image signing, and serverless microVM sandboxing.",
+        "orderedLabels": [
+          "D3: Cloud Application Security & Federation",
+          "SSDLC · Security Testing · OWASP/API Threats",
+          "Shift-Left Design Threat Model + IaC Policy Gates",
+          "SAST (Source) · DAST (Live) · IAST (Instrumented)",
+          "SCA + SBOM (SPDX/CycloneDX) · Fuzzing · CSP PenTest",
+          "SSRF -> 169.254.169.254 Metadata (Fix: IMDSv2)",
+          "BOLA/IDOR -> Server-Side Object Ownership AuthZ",
+          "SQL/NoSQL Injection -> Parameterized Queries",
+          "Federation IAM · CASB · Runtime Shields",
+          "SAML (XML) · OAuth 2.0 (AuthZ) · OIDC (JWT AuthN)",
+          "CASB: API · Forward Proxy · Reverse Proxy (BYOD)",
+          "Secrets Vault Rotation · PAM Just-In-Time (JIT)",
+          "WAF (External L7) vs RASP (Inside Runtime)",
+          "API Gateway (Throttling/Schema) · Image Signing",
+          "Serverless Least-Priv IAM + MicroVM Sandboxing"
+        ],
+        "orderedText": "Title: ISC2 CCSP D3: DevSecOps SSDLC, SAST/DAST/IAST/SCA, OWASP/SSRF, Federation IAM & Runtime Controls\n\nCaption: Visual application security reference spanning Shift-Left SSDLC and IaC Policy-as-Code, SAST/DAST/IAST/SCA/SBOM testing, OWASP BOLA/SSRF IMDSv2/Injection defenses, SAML/OAuth/OIDC/CASB/PAM federation, and WAF/RASP/Container/Serverless runtime shields.\n\nDescription: Diagram detailing Shift-Left SSDLC Design-phase threat modeling and CI/CD IaC Policy-as-Code gates; SAST static white-box, DAST dynamic black-box, IAST instrumented hybrid, SCA with SPDX or CycloneDX SBOM, fuzzing, and CSP penetration testing authorization; OWASP Top 10 and API security including BOLA/IDOR, SSRF metadata 169.254.169.254 defense via IMDSv2, and parameterized queries; SAML 2.0 XML SSO, OAuth 2.0 delegated authorization, OIDC JWT authentication, CASB API/Forward/Reverse proxy modes, Secrets Management, and JIT PAM; and WAF, RASP, API Gateways, container image signing, and serverless microVM sandboxing.\n\nDiagram labels in source reading order:\n1. D3: Cloud Application Security & Federation\n2. SSDLC · Security Testing · OWASP/API Threats\n3. Shift-Left Design Threat Model + IaC Policy Gates\n4. SAST (Source) · DAST (Live) · IAST (Instrumented)\n5. SCA + SBOM (SPDX/CycloneDX) · Fuzzing · CSP PenTest\n6. SSRF -> 169.254.169.254 Metadata (Fix: IMDSv2)\n7. BOLA/IDOR -> Server-Side Object Ownership AuthZ\n8. SQL/NoSQL Injection -> Parameterized Queries\n9. Federation IAM · CASB · Runtime Shields\n10. SAML (XML) · OAuth 2.0 (AuthZ) · OIDC (JWT AuthN)\n11. CASB: API · Forward Proxy · Reverse Proxy (BYOD)\n12. Secrets Vault Rotation · PAM Just-In-Time (JIT)\n13. WAF (External L7) vs RASP (Inside Runtime)\n14. API Gateway (Throttling/Schema) · Image Signing\n15. Serverless Least-Priv IAM + MicroVM Sandboxing"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "c4757e2ccef5b962c65c539e01018d81958944b98fd2466d3b91f3653773deda",
+        "legacyMetadata": "7da710b69a6fda794763923989fa2bb20c35e2722cab55df369f495330b5b2ef",
+        "nativeVector": "d56a037ada4cd7802b4332f49abc230ff67eb191e64a6469aeabb12152b90478",
+        "orderedLabels": "2e60fa7fa5d0424c0256045cdd26fb0a49f0e759e8a95d88d3b0008ee8fba77c",
+        "completeTextAlternative": "22ccf8fd3c72bf1ac9b05d04e4653a26bbd5e44027dc74c1a3f5385a89e82fc7"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ccsp-diag-04-operations-legal-compliance",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ccsp-diag-04-operations-legal-compliance@ccsp-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/isc2_ccsp_foundation_pilot_learning_library.json#diagrams/ccsp-diag-04-operations-legal-compliance",
+      "title": "ISC2 CCSP D4: Cloud SecOps & SOAR, ISO 27037 Forensics, GDPR/HIPAA/PCI & SOC/ISO/STAR Assurance",
+      "caption": "Visual operations, forensics, privacy, and assurance blueprint connecting CIS hardening and immutable infrastructure, ITIL change/SOAR operations, ISO/IEC 27037 chain of custody, GDPR/HIPAA/PCI-DSS/SOX compliance, and SOC 1/2 Type II, ISO 27017/27018, and CSA STAR.",
+      "description": "Diagram covering CIS Benchmark golden images, immutable infrastructure, ITIL change and automated CMDB configuration management, risk-based vulnerability patching, quota capacity monitoring, and SOAR playbooks; NIST incident response, ISO/IEC 27037 digital forensics, Order of Volatility memory capture before termination, SHA-256 chain of custody, and ISO/IEC 27050 cloud eDiscovery; GDPR Data Controller versus Processor, 72-hour breach reporting, Tier-2 fine cap max 20M EUR or 4 percent, SCCs and BCRs, HIPAA BAA, PCI-DSS, and SOX; and SOC 1 financial versus SOC 2 Type II operating effectiveness, ISO/IEC 27017 and 27018, CSA STAR Levels 1 to 3, SLAs, and Right-to-Audit.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D4: Operations, Forensics, Legal & Assurance"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Cloud SecOps · SOAR · Digital Forensics"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "CIS Benchmarks Golden Images · Immutable Infra"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "ITIL Change/CAB · Auto CMDB · Risk-Based Patching"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "SIEM (Correlate) -> SOAR (Automated Playbooks)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "ISO 27037: Isolate VM & Dump RAM Before Stop"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "SHA-256 Hash + Chain of Custody (WORM Bucket)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "ISO 27050 eDiscovery · Tenant-Scoped Evidence Only"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Privacy Regulations · Audits & Cloud SLAs"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "GDPR: Controller(Cust) / Processor(CSP) · 72h Notice"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "GDPR Tier 2 Cap: max(EUR 20M, 4%) · SCCs / BCRs"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "HIPAA BAA (ePHI) · PCI-DSS (CDE) · SOX (Financial)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "SOC 1 (Financial) vs SOC 2 Type II (6-12m Ops)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "ISO 27017 (Cloud Controls) · ISO 27018 (Cloud PII)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "CSA STAR L1/L2/L3 (CCM/CAIQ) · SLAs & Right-to-Audit"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D4: Operations, Forensics, Legal & Assurance"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Cloud SecOps · SOAR · Digital Forensics"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "CIS Benchmarks Golden Images · Immutable Infra"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "ITIL Change/CAB · Auto CMDB · Risk-Based Patching"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "SIEM (Correlate) -> SOAR (Automated Playbooks)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "ISO 27037: Isolate VM & Dump RAM Before Stop"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "SHA-256 Hash + Chain of Custody (WORM Bucket)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "ISO 27050 eDiscovery · Tenant-Scoped Evidence Only"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Privacy Regulations · Audits & Cloud SLAs"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "GDPR: Controller(Cust) / Processor(CSP) · 72h Notice"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "GDPR Tier 2 Cap: max(EUR 20M, 4%) · SCCs / BCRs"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "HIPAA BAA (ePHI) · PCI-DSS (CDE) · SOX (Financial)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "SOC 1 (Financial) vs SOC 2 Type II (6-12m Ops)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "ISO 27017 (Cloud Controls) · ISO 27018 (Cloud PII)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "CSA STAR L1/L2/L3 (CCM/CAIQ) · SLAs & Right-to-Audit"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "ISC2 CCSP D4: Cloud SecOps & SOAR, ISO 27037 Forensics, GDPR/HIPAA/PCI & SOC/ISO/STAR Assurance",
+        "caption": "Visual operations, forensics, privacy, and assurance blueprint connecting CIS hardening and immutable infrastructure, ITIL change/SOAR operations, ISO/IEC 27037 chain of custody, GDPR/HIPAA/PCI-DSS/SOX compliance, and SOC 1/2 Type II, ISO 27017/27018, and CSA STAR.",
+        "description": "Diagram covering CIS Benchmark golden images, immutable infrastructure, ITIL change and automated CMDB configuration management, risk-based vulnerability patching, quota capacity monitoring, and SOAR playbooks; NIST incident response, ISO/IEC 27037 digital forensics, Order of Volatility memory capture before termination, SHA-256 chain of custody, and ISO/IEC 27050 cloud eDiscovery; GDPR Data Controller versus Processor, 72-hour breach reporting, Tier-2 fine cap max 20M EUR or 4 percent, SCCs and BCRs, HIPAA BAA, PCI-DSS, and SOX; and SOC 1 financial versus SOC 2 Type II operating effectiveness, ISO/IEC 27017 and 27018, CSA STAR Levels 1 to 3, SLAs, and Right-to-Audit.",
+        "orderedLabels": [
+          "D4: Operations, Forensics, Legal & Assurance",
+          "Cloud SecOps · SOAR · Digital Forensics",
+          "CIS Benchmarks Golden Images · Immutable Infra",
+          "ITIL Change/CAB · Auto CMDB · Risk-Based Patching",
+          "SIEM (Correlate) -> SOAR (Automated Playbooks)",
+          "ISO 27037: Isolate VM & Dump RAM Before Stop",
+          "SHA-256 Hash + Chain of Custody (WORM Bucket)",
+          "ISO 27050 eDiscovery · Tenant-Scoped Evidence Only",
+          "Privacy Regulations · Audits & Cloud SLAs",
+          "GDPR: Controller(Cust) / Processor(CSP) · 72h Notice",
+          "GDPR Tier 2 Cap: max(EUR 20M, 4%) · SCCs / BCRs",
+          "HIPAA BAA (ePHI) · PCI-DSS (CDE) · SOX (Financial)",
+          "SOC 1 (Financial) vs SOC 2 Type II (6-12m Ops)",
+          "ISO 27017 (Cloud Controls) · ISO 27018 (Cloud PII)",
+          "CSA STAR L1/L2/L3 (CCM/CAIQ) · SLAs & Right-to-Audit"
+        ],
+        "orderedText": "Title: ISC2 CCSP D4: Cloud SecOps & SOAR, ISO 27037 Forensics, GDPR/HIPAA/PCI & SOC/ISO/STAR Assurance\n\nCaption: Visual operations, forensics, privacy, and assurance blueprint connecting CIS hardening and immutable infrastructure, ITIL change/SOAR operations, ISO/IEC 27037 chain of custody, GDPR/HIPAA/PCI-DSS/SOX compliance, and SOC 1/2 Type II, ISO 27017/27018, and CSA STAR.\n\nDescription: Diagram covering CIS Benchmark golden images, immutable infrastructure, ITIL change and automated CMDB configuration management, risk-based vulnerability patching, quota capacity monitoring, and SOAR playbooks; NIST incident response, ISO/IEC 27037 digital forensics, Order of Volatility memory capture before termination, SHA-256 chain of custody, and ISO/IEC 27050 cloud eDiscovery; GDPR Data Controller versus Processor, 72-hour breach reporting, Tier-2 fine cap max 20M EUR or 4 percent, SCCs and BCRs, HIPAA BAA, PCI-DSS, and SOX; and SOC 1 financial versus SOC 2 Type II operating effectiveness, ISO/IEC 27017 and 27018, CSA STAR Levels 1 to 3, SLAs, and Right-to-Audit.\n\nDiagram labels in source reading order:\n1. D4: Operations, Forensics, Legal & Assurance\n2. Cloud SecOps · SOAR · Digital Forensics\n3. CIS Benchmarks Golden Images · Immutable Infra\n4. ITIL Change/CAB · Auto CMDB · Risk-Based Patching\n5. SIEM (Correlate) -> SOAR (Automated Playbooks)\n6. ISO 27037: Isolate VM & Dump RAM Before Stop\n7. SHA-256 Hash + Chain of Custody (WORM Bucket)\n8. ISO 27050 eDiscovery · Tenant-Scoped Evidence Only\n9. Privacy Regulations · Audits & Cloud SLAs\n10. GDPR: Controller(Cust) / Processor(CSP) · 72h Notice\n11. GDPR Tier 2 Cap: max(EUR 20M, 4%) · SCCs / BCRs\n12. HIPAA BAA (ePHI) · PCI-DSS (CDE) · SOX (Financial)\n13. SOC 1 (Financial) vs SOC 2 Type II (6-12m Ops)\n14. ISO 27017 (Cloud Controls) · ISO 27018 (Cloud PII)\n15. CSA STAR L1/L2/L3 (CCM/CAIQ) · SLAs & Right-to-Audit"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "8f658c2612ac3bb83490359800e1817ce4779cf177f0b7c1c5c496aa7c6d3636",
+        "legacyMetadata": "5fd89b2cd572023c0062b6ffae3b57e825731ab7192410984a8010e67898b6d2",
+        "nativeVector": "a368d41aca34b2191581c040aae01144bffadd175140fd210a80da483f015e0c",
+        "orderedLabels": "4056edd834819d3cc6b039f37fa387623e2a1ad88f07a6878f67d683b34c3737",
+        "completeTextAlternative": "b2b59248a1cc98c458ba8de3c800710baa53f5de9d127ab416d993eb1c513fb3"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

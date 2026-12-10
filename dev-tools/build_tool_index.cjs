@@ -105,6 +105,12 @@ function extractTools(file, src) {
   let m;
   while ((m = re.exec(src)) !== null) {
     const id = m[1];
+    // Tool Forge ships sample plugins as SOURCE TEXT inside double-quoted string
+    // literals ('safeDemo' in a bench preset, 'myTool' in the starter skeleton).
+    // A match whose own line has an odd number of unescaped double quotes before
+    // it sits inside such a string; it is example code, not a registration.
+    const lineHead = src.slice(src.lastIndexOf('\n', m.index) + 1, m.index);
+    if (((lineHead.match(/(?<!\\)"/g) || []).length) % 2 === 1) continue;
     let headAt = m.index;
     if (m[2] !== '{') {
       if (seenConfig.has(m[2])) continue;

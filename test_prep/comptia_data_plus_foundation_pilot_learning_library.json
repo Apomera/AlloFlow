@@ -4833,152 +4833,681 @@
     {
       "term": "Star Schema",
       "definition": "Dimensional data-warehouse layout connecting denormalized flat dimension tables directly to a central quantitative fact table for fast BI queries.",
-      "unitId": "data-plus-d1-concepts-environments"
+      "unitId": "data-plus-d1-concepts-environments",
+      "id": "comptia-data-plus-foundation-pilot-term-e02b0cefcb058d62",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "star schema"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "dp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dp-ch-01",
+            "chapterTitle": "Chapter 1: Data Concepts & Environments (Schemas, Relational/NoSQL & ETL/ELT)",
+            "sectionId": "dp-ch-01-sec-01",
+            "sectionHeading": "Data Schemas (Star vs. Snowflake), Fact/Dimension Tables & OLTP vs. OLAP",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Snowflake Schema",
       "definition": "Dimensional schema normalizing dimension tables into hierarchical sub-tables to cut storage redundancy at the expense of extra query joins.",
-      "unitId": "data-plus-d1-concepts-environments"
+      "unitId": "data-plus-d1-concepts-environments",
+      "id": "comptia-data-plus-foundation-pilot-term-863771d061a6bf47",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "snowflake schema"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "dp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dp-ch-01",
+            "chapterTitle": "Chapter 1: Data Concepts & Environments (Schemas, Relational/NoSQL & ETL/ELT)",
+            "sectionId": "dp-ch-01-sec-01",
+            "sectionHeading": "Data Schemas (Star vs. Snowflake), Fact/Dimension Tables & OLTP vs. OLAP",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Slowly Changing Dimension (SCD Type 2)",
       "definition": "Warehouse technique inserting a new effective-dated row whenever a dimension attribute changes, preserving full historical reporting accuracy.",
-      "unitId": "data-plus-d1-concepts-environments"
+      "unitId": "data-plus-d1-concepts-environments",
+      "id": "comptia-data-plus-foundation-pilot-term-55a8ea15061b0f38",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "slowly changing dimension (scd type 2)",
+          "slowly changing dimension",
+          "scd type 2"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dp-ch-01",
+            "chapterTitle": "Chapter 1: Data Concepts & Environments (Schemas, Relational/NoSQL & ETL/ELT)",
+            "sectionId": "dp-ch-01-sec-01",
+            "sectionHeading": "Data Schemas (Star vs. Snowflake), Fact/Dimension Tables & OLTP vs. OLAP",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Third Normal Form (3NF)",
       "definition": "Relational design eliminating repeating groups (1NF), partial composite-key dependencies (2NF), and transitive non-key dependencies (3NF).",
-      "unitId": "data-plus-d1-concepts-environments"
+      "unitId": "data-plus-d1-concepts-environments",
+      "id": "comptia-data-plus-foundation-pilot-term-4943b2da69645f77",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "third normal form (3nf)",
+          "third normal form",
+          "3nf"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "dp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dp-ch-01",
+            "chapterTitle": "Chapter 1: Data Concepts & Environments (Schemas, Relational/NoSQL & ETL/ELT)",
+            "sectionId": "dp-ch-01-sec-02",
+            "sectionHeading": "Relational Keys (PK/FK/Surrogate), Normalization (1NF–3NF) & ACID vs. BASE",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Schema-on-Write vs. Schema-on-Read",
       "definition": "Warehouses validate strict schemas upfront before loading (on-write); Data Lakes land raw files first and parse schemas dynamically at query time (on-read).",
-      "unitId": "data-plus-d1-concepts-environments"
+      "unitId": "data-plus-d1-concepts-environments",
+      "id": "comptia-data-plus-foundation-pilot-term-2a05f02da7447177",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "schema-on-write vs. schema-on-read",
+          "schema-on-write",
+          "schema-on-read"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "dp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dp-ch-01",
+            "chapterTitle": "Chapter 1: Data Concepts & Environments (Schemas, Relational/NoSQL & ETL/ELT)",
+            "sectionId": "dp-ch-01-sec-03",
+            "sectionHeading": "Structured, Semi-Structured & Unstructured Data + NoSQL Database Families",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "dp-ch-01",
+            "chapterTitle": "Chapter 1: Data Concepts & Environments (Schemas, Relational/NoSQL & ETL/ELT)",
+            "sectionId": "dp-ch-01-sec-04",
+            "sectionHeading": "Data Warehouses, Data Lakes, Lakehouses, Data Marts & ETL vs. ELT Pipelines",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "ETL vs. ELT",
       "definition": "ETL transforms/masks data on a staging server before loading; ELT lands raw data in cloud storage first and transforms using target SQL compute.",
-      "unitId": "data-plus-d1-concepts-environments"
+      "unitId": "data-plus-d1-concepts-environments",
+      "id": "comptia-data-plus-foundation-pilot-term-8eb8898a667ce956",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "etl vs. elt",
+          "etl",
+          "elt"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "dp-ch-01",
+          "dp-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dp-ch-01",
+            "chapterTitle": "Chapter 1: Data Concepts & Environments (Schemas, Relational/NoSQL & ETL/ELT)",
+            "sectionId": "dp-ch-01-sec-04",
+            "sectionHeading": "Data Warehouses, Data Lakes, Lakehouses, Data Marts & ETL vs. ELT Pipelines",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "dp-ch-05",
+            "chapterTitle": "Chapter 5: Data Governance, Quality Dimensions & Privacy Controls",
+            "sectionId": "dp-ch-05-sec-01",
+            "sectionHeading": "Data Governance Roles (Owner, Steward, Custodian), Policies & Metadata",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "dp-ch-05",
+            "chapterTitle": "Chapter 5: Data Governance, Quality Dimensions & Privacy Controls",
+            "sectionId": "dp-ch-05-sec-03",
+            "sectionHeading": "Master Data Management (MDM), Data Lineage, Catalogs & Retention Lifecycle",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Join Fan-Out",
       "definition": "Silent row multiplication when joining a parent table (1 row) to a child table (many rows), inflating naive SUM() aggregations unless pre-aggregated.",
-      "unitId": "data-plus-d2-mining-cleaning"
+      "unitId": "data-plus-d2-mining-cleaning",
+      "id": "comptia-data-plus-foundation-pilot-term-b9152beb00d0e577",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "join fan-out"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "dp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dp-ch-02",
+            "chapterTitle": "Chapter 2: Data Mining & Cleaning (SQL Joins, Windows, Imputation & Outliers)",
+            "sectionId": "dp-ch-02-sec-01",
+            "sectionHeading": "SQL Joins (INNER, LEFT, RIGHT, FULL, CROSS) & Set Operators (UNION / UNION ALL)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "UNION vs. UNION ALL",
       "definition": "Vertical SQL set operators stacking compatible result sets: UNION removes duplicates via sorting, whereas UNION ALL preserves all rows faster.",
-      "unitId": "data-plus-d2-mining-cleaning"
+      "unitId": "data-plus-d2-mining-cleaning",
+      "id": "comptia-data-plus-foundation-pilot-term-90618ad33f8907af",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "union vs. union all",
+          "union",
+          "union all"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "dp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dp-ch-02",
+            "chapterTitle": "Chapter 2: Data Mining & Cleaning (SQL Joins, Windows, Imputation & Outliers)",
+            "sectionId": "dp-ch-02-sec-01",
+            "sectionHeading": "SQL Joins (INNER, LEFT, RIGHT, FULL, CROSS) & Set Operators (UNION / UNION ALL)",
+            "occurrences": 6
+          }
+        ]
+      }
     },
     {
       "term": "Window Function",
       "definition": "SQL analytic expression using OVER(PARTITION BY ... ORDER BY ...) to compute ranks, running totals, or LAG/LEAD deltas without collapsing rows.",
-      "unitId": "data-plus-d2-mining-cleaning"
+      "unitId": "data-plus-d2-mining-cleaning",
+      "id": "comptia-data-plus-foundation-pilot-term-f859599bb6edb2c1"
     },
     {
       "term": "Change Data Capture (CDC)",
       "definition": "Incremental ingestion pattern reading database transaction logs to stream only inserted, updated, and deleted rows with minimal OLTP overhead.",
-      "unitId": "data-plus-d2-mining-cleaning"
+      "unitId": "data-plus-d2-mining-cleaning",
+      "id": "comptia-data-plus-foundation-pilot-term-41f56e84c7a5dc1b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "change data capture (cdc)",
+          "change data capture",
+          "cdc"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "dp-ch-01",
+          "dp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dp-ch-01",
+            "chapterTitle": "Chapter 1: Data Concepts & Environments (Schemas, Relational/NoSQL & ETL/ELT)",
+            "sectionId": "dp-ch-01-sec-04",
+            "sectionHeading": "Data Warehouses, Data Lakes, Lakehouses, Data Marts & ETL vs. ELT Pipelines",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "dp-ch-02",
+            "chapterTitle": "Chapter 2: Data Mining & Cleaning (SQL Joins, Windows, Imputation & Outliers)",
+            "sectionId": "dp-ch-02-sec-04",
+            "sectionHeading": "Data Acquisition (APIs/CDC), Scaling/Normalization & Tukey Outlier Fences",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Tukey 1.5×IQR Outlier Fences",
       "definition": "Nonparametric outlier boundaries at Q1 - 1.5(IQR) and Q3 + 1.5(IQR) identifying extreme low or high points for analyst investigation.",
-      "unitId": "data-plus-d2-mining-cleaning"
+      "unitId": "data-plus-d2-mining-cleaning",
+      "id": "comptia-data-plus-foundation-pilot-term-ec8c342574823a74"
     },
     {
       "term": "One-Hot Encoding",
       "definition": "Feature transformation converting nominal unordered categories into binary 0/1 indicator columns so models never infer artificial numeric order.",
-      "unitId": "data-plus-d2-mining-cleaning"
+      "unitId": "data-plus-d2-mining-cleaning",
+      "id": "comptia-data-plus-foundation-pilot-term-b174e253601668c3",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "one-hot encoding"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "dp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dp-ch-02",
+            "chapterTitle": "Chapter 2: Data Mining & Cleaning (SQL Joins, Windows, Imputation & Outliers)",
+            "sectionId": "dp-ch-02-sec-03",
+            "sectionHeading": "Data Profiling, Missing-Value Imputation, Deduplication & Feature Encoding",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Skewness (Right vs. Left)",
       "definition": "Distribution asymmetry named after the long tail: right-skew pulls Mean > Median; left-skew pulls Mean < Median.",
-      "unitId": "data-plus-d3-analysis-stats"
+      "unitId": "data-plus-d3-analysis-stats",
+      "id": "comptia-data-plus-foundation-pilot-term-ff75eda55787ab07"
     },
     {
       "term": "p-Value",
       "definition": "Probability of observing data at least as extreme as the sample result assuming the Null Hypothesis H0 is true—never P(H0 is true).",
-      "unitId": "data-plus-d3-analysis-stats"
+      "unitId": "data-plus-d3-analysis-stats",
+      "id": "comptia-data-plus-foundation-pilot-term-c70a5551b2cdb20d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "p-value"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "dp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dp-ch-03",
+            "chapterTitle": "Chapter 3: Data Analysis & Applied Statistics (Inference, Regression & A/B)",
+            "sectionId": "dp-ch-03-sec-02",
+            "sectionHeading": "Inferential Statistics: Hypothesis Testing, p-Values, Errors, Power & CIs",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Type I vs. Type II Error",
       "definition": "Type I (alpha) is a False Positive rejecting a true H0; Type II (beta) is a False Negative missing a true effect (Power = 1 - beta).",
-      "unitId": "data-plus-d3-analysis-stats"
+      "unitId": "data-plus-d3-analysis-stats",
+      "id": "comptia-data-plus-foundation-pilot-term-d9c6aadf5708420a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "type i vs. type ii error",
+          "type i",
+          "type ii error"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "dp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dp-ch-03",
+            "chapterTitle": "Chapter 3: Data Analysis & Applied Statistics (Inference, Regression & A/B)",
+            "sectionId": "dp-ch-03-sec-02",
+            "sectionHeading": "Inferential Statistics: Hypothesis Testing, p-Values, Errors, Power & CIs",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "dp-ch-03",
+            "chapterTitle": "Chapter 3: Data Analysis & Applied Statistics (Inference, Regression & A/B)",
+            "sectionId": "dp-ch-03-sec-03",
+            "sectionHeading": "Statistical Tests & Regression (t-Test, ANOVA, Chi-Square, Pearson r & R²)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "One-Way ANOVA",
       "definition": "Omnibus hypothesis test comparing numeric means across three or more independent groups simultaneously without inflating Type I false positives.",
-      "unitId": "data-plus-d3-analysis-stats"
+      "unitId": "data-plus-d3-analysis-stats",
+      "id": "comptia-data-plus-foundation-pilot-term-dcc884ac106bba8e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "one-way anova"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dp-ch-03",
+            "chapterTitle": "Chapter 3: Data Analysis & Applied Statistics (Inference, Regression & A/B)",
+            "sectionId": "dp-ch-03-sec-03",
+            "sectionHeading": "Statistical Tests & Regression (t-Test, ANOVA, Chi-Square, Pearson r & R²)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Coefficient of Determination (R²)",
       "definition": "Proportion of variance in the dependent variable explained by regression predictors (equals r² in simple linear regression).",
-      "unitId": "data-plus-d3-analysis-stats"
+      "unitId": "data-plus-d3-analysis-stats",
+      "id": "comptia-data-plus-foundation-pilot-term-ed9624410ec9d814",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "coefficient of determination (r2)",
+          "coefficient of determination",
+          "r2"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "dp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dp-ch-03",
+            "chapterTitle": "Chapter 3: Data Analysis & Applied Statistics (Inference, Regression & A/B)",
+            "sectionId": "dp-ch-03-sec-03",
+            "sectionHeading": "Statistical Tests & Regression (t-Test, ANOVA, Chi-Square, Pearson r & R²)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Precision, Recall & F1 Score",
       "definition": "Imbalanced classification metrics: Precision = TP/(TP+FP), Recall = TP/(TP+FN), and F1 = harmonic mean 2PR/(P+R).",
-      "unitId": "data-plus-d3-analysis-stats"
+      "unitId": "data-plus-d3-analysis-stats",
+      "id": "comptia-data-plus-foundation-pilot-term-56b6a639a86572b3"
     },
     {
       "term": "Waterfall Chart",
       "definition": "Bridge visualization showing step-by-step positive and negative deltas connecting a starting value (e.g., Q1 ARR) to an ending total.",
-      "unitId": "data-plus-d4-viz-reporting"
+      "unitId": "data-plus-d4-viz-reporting",
+      "id": "comptia-data-plus-foundation-pilot-term-c151ece0cba4ae38"
     },
     {
       "term": "Cohort Retention Analysis",
       "definition": "Tracking identical acquisition-month user groups over successive months to measure true retention decay independent of new user spikes.",
-      "unitId": "data-plus-d4-viz-reporting"
+      "unitId": "data-plus-d4-viz-reporting",
+      "id": "comptia-data-plus-foundation-pilot-term-af59ea1fe1f3e38d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cohort retention analysis"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dp-ch-04",
+            "chapterTitle": "Chapter 4: Visualization & Stakeholder Reporting (Charts, KPIs & Accessibility)",
+            "sectionId": "dp-ch-04-sec-02",
+            "sectionHeading": "KPI Frameworks, Conversion Funnels, Cohort Retention & Dashboard Tiers",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Net Revenue Retention (NRR)",
       "definition": "SaaS growth health ratio (Starting MRR + Expansion - Churn) / Starting MRR; exceeding 100% proves existing customers expand faster than churn.",
-      "unitId": "data-plus-d4-viz-reporting"
+      "unitId": "data-plus-d4-viz-reporting",
+      "id": "comptia-data-plus-foundation-pilot-term-9cc5bfe53b4d3ed2",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "net revenue retention (nrr)",
+          "net revenue retention",
+          "nrr"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "dp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dp-ch-04",
+            "chapterTitle": "Chapter 4: Visualization & Stakeholder Reporting (Charts, KPIs & Accessibility)",
+            "sectionId": "dp-ch-04-sec-02",
+            "sectionHeading": "KPI Frameworks, Conversion Funnels, Cohort Retention & Dashboard Tiers",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Operational vs. Strategic Dashboard",
       "definition": "Operational boards monitor live same-day SLA queues and alerts; Strategic boards summarize high-level executive KPIs and quarterly trends.",
-      "unitId": "data-plus-d4-viz-reporting"
+      "unitId": "data-plus-d4-viz-reporting",
+      "id": "comptia-data-plus-foundation-pilot-term-95c4b81d84e25f3a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "operational vs. strategic dashboard",
+          "operational",
+          "strategic dashboard"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "dp-ch-02",
+          "dp-ch-04",
+          "dp-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dp-ch-02",
+            "chapterTitle": "Chapter 2: Data Mining & Cleaning (SQL Joins, Windows, Imputation & Outliers)",
+            "sectionId": "dp-ch-02-sec-04",
+            "sectionHeading": "Data Acquisition (APIs/CDC), Scaling/Normalization & Tukey Outlier Fences",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "dp-ch-04",
+            "chapterTitle": "Chapter 4: Visualization & Stakeholder Reporting (Charts, KPIs & Accessibility)",
+            "sectionId": "dp-ch-04-sec-02",
+            "sectionHeading": "KPI Frameworks, Conversion Funnels, Cohort Retention & Dashboard Tiers",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "dp-ch-05",
+            "chapterTitle": "Chapter 5: Data Governance, Quality Dimensions & Privacy Controls",
+            "sectionId": "dp-ch-05-sec-01",
+            "sectionHeading": "Data Governance Roles (Owner, Steward, Custodian), Policies & Metadata",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "WCAG 2.1 AA Contrast",
       "definition": "Accessibility luminance minimums requiring >= 4.5:1 contrast for normal body text and >= 3.0:1 for large text and non-text chart elements.",
-      "unitId": "data-plus-d4-viz-reporting"
+      "unitId": "data-plus-d4-viz-reporting",
+      "id": "comptia-data-plus-foundation-pilot-term-018770d8d5e697ce"
     },
     {
       "term": "Data Owner vs. Steward vs. Custodian",
       "definition": "Owner holds executive policy accountability; Steward enforces daily quality and glossary rules; Custodian operates IT storage, backups, and security.",
-      "unitId": "data-plus-d5-governance-privacy"
+      "unitId": "data-plus-d5-governance-privacy",
+      "id": "comptia-data-plus-foundation-pilot-term-09c0da41f2ff0a26"
     },
     {
       "term": "Six Data Quality Dimensions",
       "definition": "Canonical evaluation metrics: Completeness, Accuracy, Consistency, Timeliness, Uniqueness, and Validity.",
-      "unitId": "data-plus-d5-governance-privacy"
+      "unitId": "data-plus-d5-governance-privacy",
+      "id": "comptia-data-plus-foundation-pilot-term-97e4c9b3f7b634c7"
     },
     {
       "term": "Master Data Management (MDM)",
       "definition": "Governance architecture reconciling duplicate enterprise silos into one authoritative Golden Record for Customers, Products, and Suppliers.",
-      "unitId": "data-plus-d5-governance-privacy"
+      "unitId": "data-plus-d5-governance-privacy",
+      "id": "comptia-data-plus-foundation-pilot-term-4fb1c1df44cce4d9",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "master data management (mdm)",
+          "master data management",
+          "mdm"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "dp-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dp-ch-05",
+            "chapterTitle": "Chapter 5: Data Governance, Quality Dimensions & Privacy Controls",
+            "sectionId": "dp-ch-05-sec-03",
+            "sectionHeading": "Master Data Management (MDM), Data Lineage, Catalogs & Retention Lifecycle",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Data Lineage",
       "definition": "End-to-end map tracing data from origin sources through every SQL/ETL transformation to BI dashboards for debugging and impact analysis.",
-      "unitId": "data-plus-d5-governance-privacy"
+      "unitId": "data-plus-d5-governance-privacy",
+      "id": "comptia-data-plus-foundation-pilot-term-380fb1b24da835b4",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "data lineage"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "dp-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dp-ch-05",
+            "chapterTitle": "Chapter 5: Data Governance, Quality Dimensions & Privacy Controls",
+            "sectionId": "dp-ch-05-sec-03",
+            "sectionHeading": "Master Data Management (MDM), Data Lineage, Catalogs & Retention Lifecycle",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Row-Level Security (RLS)",
       "definition": "Access control dynamically filtering shared warehouse/BI tables so each user queries strictly the territory or department rows they are authorized to see.",
-      "unitId": "data-plus-d5-governance-privacy"
+      "unitId": "data-plus-d5-governance-privacy",
+      "id": "comptia-data-plus-foundation-pilot-term-c35220cd3efcf45d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "row-level security (rls)",
+          "row-level security",
+          "rls"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dp-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dp-ch-05",
+            "chapterTitle": "Chapter 5: Data Governance, Quality Dimensions & Privacy Controls",
+            "sectionId": "dp-ch-05-sec-04",
+            "sectionHeading": "Data Security & Privacy Controls (PII/PHI, RBAC, Masking, GDPR & CCPA)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Quasi-Identifiers & k-Anonymity",
       "definition": "Indirect attributes (ZIP + DOB + Gender) that re-identify people when combined; k-anonymity generalizes fields so at least k individuals share each profile.",
-      "unitId": "data-plus-d5-governance-privacy"
+      "unitId": "data-plus-d5-governance-privacy",
+      "id": "comptia-data-plus-foundation-pilot-term-bace4c7a68361367"
     },
     {
       "term": "GDPR vs. CCPA Timelines",
       "definition": "EU GDPR mandates 72-hour breach notice and 30-day DSAR response (opt-in consent); California CCPA/CPRA grants 45 days for consumer requests (opt-out of sale).",
-      "unitId": "data-plus-d5-governance-privacy"
+      "unitId": "data-plus-d5-governance-privacy",
+      "id": "comptia-data-plus-foundation-pilot-term-539032edec91ff50",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "gdpr vs. ccpa timelines",
+          "gdpr",
+          "ccpa timelines"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "dp-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dp-ch-05",
+            "chapterTitle": "Chapter 5: Data Governance, Quality Dimensions & Privacy Controls",
+            "sectionId": "dp-ch-05-sec-04",
+            "sectionHeading": "Data Security & Privacy Controls (PII/PHI, RBAC, Masking, GDPR & CCPA)",
+            "occurrences": 3
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7227,5 +7756,1763 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "dp-diag-01-schema-etl",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "dp-diag-01-schema-etl@dp-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/comptia_data_plus_foundation_pilot_learning_library.json#diagrams/dp-diag-01-schema-etl",
+      "title": "Star vs. Snowflake Schema & ETL vs. ELT Pipeline Architecture",
+      "caption": "Visual comparison contrasting Star Schema (flat dimensions, fast BI reads) vs. Snowflake Schema (normalized hierarchies) alongside ETL (transform pre-load) vs. ELT (cloud transform post-load).",
+      "description": "Diagram showing Star Schema with central Fact table directly linked to denormalized Dimensions versus Snowflake with hierarchical sub-dimensions, paired with ETL pre-load transformation vs ELT post-load cloud transformation.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Dimensional Schemas & ETL vs. ELT Architectures"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "74"
+            },
+            "text": "Star vs. Snowflake Schema"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "102"
+            },
+            "text": "Star Schema (BI Speed)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Central Fact -> Flat Denormalized Dims"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "144"
+            },
+            "text": "Fewer joins; fastest OLAP aggregations"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "176"
+            },
+            "text": "Snowflake Schema (Normalized)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "Dims split into sub-tables (less storage)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#475569",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "SCD Type 2 preserves history via dated rows"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "74"
+            },
+            "text": "ETL vs. ELT Data Integration"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "102"
+            },
+            "text": "ETL (Pre-Load Transform)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Extract -> Clean/Mask PII -> Load Warehouse"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "144"
+            },
+            "text": "Schema-on-Write governance & compliance"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "176"
+            },
+            "text": "ELT (Cloud Post-Load Transform)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "Extract -> Load Raw Lake -> SQL Transform"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#475569",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Schema-on-Read flexibility at petabyte scale"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Dimensional Schemas & ETL vs. ELT Architectures"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Star vs. Snowflake Schema"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Star Schema (BI Speed)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Central Fact -> Flat Denormalized Dims"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Fewer joins; fastest OLAP aggregations"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Snowflake Schema (Normalized)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Dims split into sub-tables (less storage)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "SCD Type 2 preserves history via dated rows"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "ETL vs. ELT Data Integration"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "ETL (Pre-Load Transform)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Extract -> Clean/Mask PII -> Load Warehouse"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Schema-on-Write governance & compliance"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "ELT (Cloud Post-Load Transform)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Extract -> Load Raw Lake -> SQL Transform"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Schema-on-Read flexibility at petabyte scale"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Star vs. Snowflake Schema & ETL vs. ELT Pipeline Architecture",
+        "caption": "Visual comparison contrasting Star Schema (flat dimensions, fast BI reads) vs. Snowflake Schema (normalized hierarchies) alongside ETL (transform pre-load) vs. ELT (cloud transform post-load).",
+        "description": "Diagram showing Star Schema with central Fact table directly linked to denormalized Dimensions versus Snowflake with hierarchical sub-dimensions, paired with ETL pre-load transformation vs ELT post-load cloud transformation.",
+        "orderedLabels": [
+          "Dimensional Schemas & ETL vs. ELT Architectures",
+          "Star vs. Snowflake Schema",
+          "Star Schema (BI Speed)",
+          "Central Fact -> Flat Denormalized Dims",
+          "Fewer joins; fastest OLAP aggregations",
+          "Snowflake Schema (Normalized)",
+          "Dims split into sub-tables (less storage)",
+          "SCD Type 2 preserves history via dated rows",
+          "ETL vs. ELT Data Integration",
+          "ETL (Pre-Load Transform)",
+          "Extract -> Clean/Mask PII -> Load Warehouse",
+          "Schema-on-Write governance & compliance",
+          "ELT (Cloud Post-Load Transform)",
+          "Extract -> Load Raw Lake -> SQL Transform",
+          "Schema-on-Read flexibility at petabyte scale"
+        ],
+        "orderedText": "Title: Star vs. Snowflake Schema & ETL vs. ELT Pipeline Architecture\n\nCaption: Visual comparison contrasting Star Schema (flat dimensions, fast BI reads) vs. Snowflake Schema (normalized hierarchies) alongside ETL (transform pre-load) vs. ELT (cloud transform post-load).\n\nDescription: Diagram showing Star Schema with central Fact table directly linked to denormalized Dimensions versus Snowflake with hierarchical sub-dimensions, paired with ETL pre-load transformation vs ELT post-load cloud transformation.\n\nDiagram labels in source reading order:\n1. Dimensional Schemas & ETL vs. ELT Architectures\n2. Star vs. Snowflake Schema\n3. Star Schema (BI Speed)\n4. Central Fact -> Flat Denormalized Dims\n5. Fewer joins; fastest OLAP aggregations\n6. Snowflake Schema (Normalized)\n7. Dims split into sub-tables (less storage)\n8. SCD Type 2 preserves history via dated rows\n9. ETL vs. ELT Data Integration\n10. ETL (Pre-Load Transform)\n11. Extract -> Clean/Mask PII -> Load Warehouse\n12. Schema-on-Write governance & compliance\n13. ELT (Cloud Post-Load Transform)\n14. Extract -> Load Raw Lake -> SQL Transform\n15. Schema-on-Read flexibility at petabyte scale"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "48f5eabd87b5306e7b5941021294d2eb68fcb7ea2538ff06ca518e955014a063",
+        "legacyMetadata": "cb9daa60a54c49aa0f9fcefe18bc8bd18d82067a50553d043141e4169a9750ec",
+        "nativeVector": "021fb2892bfd587a1a498bf45806032b7c3693e9fbbcda3cbc19abe8002c594c",
+        "orderedLabels": "71af0d7dfcf7bd599b8c95a40bee56116b7a4c1afd7c5902c7599ca6e3e51347",
+        "completeTextAlternative": "e2415235c591f786323cb4022483ca8724947c316fae52a59af646bc45393630"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "dp-diag-02-sql-execution-joins",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "dp-diag-02-sql-execution-joins@dp-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/comptia_data_plus_foundation_pilot_learning_library.json#diagrams/dp-diag-02-sql-execution-joins",
+      "title": "SQL Logical Execution Order, Join Types & Tukey Outlier Fences",
+      "caption": "Visual reference mapping SQL logical execution order (FROM -> WHERE -> GROUP BY -> HAVING -> SELECT -> ORDER BY), join outputs, and Tukey 1.5x IQR outlier bounds.",
+      "description": "Diagram showing SQL logical execution order starting with FROM and WHERE through GROUP BY and HAVING to SELECT and ORDER BY, plus join matching rules and Tukey outlier fences Q1 minus 1.5 IQR and Q3 plus 1.5 IQR.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "SQL Logical Execution Order & Data Cleaning Fences"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "60",
+              "rx": "8",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "672",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "72"
+            },
+            "text": "1. FROM/JOIN -> 2. WHERE (rows) -> 3. GROUP BY -> 4. HAVING (groups) -> 5. SELECT -> 6. ORDER BY"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "94"
+            },
+            "text": "COUNT(*) includes NULLs | COUNT(col) & AVG(col) IGNORE NULLs | Window Functions preserve rows"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "114",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "124"
+            }
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Joins & Set Operators"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "INNER = matches · LEFT = all left (+NULLs)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "CROSS = M x N · Watch 1:M Join Fan-Out!"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "216"
+            },
+            "text": "UNION dedupes · UNION ALL keeps all rows"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fdf2f8",
+              "height": "114",
+              "rx": "10",
+              "stroke": "#be185d",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "124"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#831843",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Imputation & Tukey Fences"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Skewed Numeric -> Median (never blind 0!)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Lower = Q1 - 1.5(IQR) · Upper = Q3 + 1.5(IQR)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "216"
+            },
+            "text": "Investigate outliers before dropping/capping"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "SQL Logical Execution Order & Data Cleaning Fences"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "1. FROM/JOIN -> 2. WHERE (rows) -> 3. GROUP BY -> 4. HAVING (groups) -> 5. SELECT -> 6. ORDER BY"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "COUNT(*) includes NULLs | COUNT(col) & AVG(col) IGNORE NULLs | Window Functions preserve rows"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0007",
+          "text": "Joins & Set Operators"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "INNER = matches · LEFT = all left (+NULLs)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "CROSS = M x N · Watch 1:M Join Fan-Out!"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "UNION dedupes · UNION ALL keeps all rows"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0012",
+          "text": "Imputation & Tukey Fences"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0013",
+          "text": "Skewed Numeric -> Median (never blind 0!)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "Lower = Q1 - 1.5(IQR) · Upper = Q3 + 1.5(IQR)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "Investigate outliers before dropping/capping"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "SQL Logical Execution Order, Join Types & Tukey Outlier Fences",
+        "caption": "Visual reference mapping SQL logical execution order (FROM -> WHERE -> GROUP BY -> HAVING -> SELECT -> ORDER BY), join outputs, and Tukey 1.5x IQR outlier bounds.",
+        "description": "Diagram showing SQL logical execution order starting with FROM and WHERE through GROUP BY and HAVING to SELECT and ORDER BY, plus join matching rules and Tukey outlier fences Q1 minus 1.5 IQR and Q3 plus 1.5 IQR.",
+        "orderedLabels": [
+          "SQL Logical Execution Order & Data Cleaning Fences",
+          "1. FROM/JOIN -> 2. WHERE (rows) -> 3. GROUP BY -> 4. HAVING (groups) -> 5. SELECT -> 6. ORDER BY",
+          "COUNT(*) includes NULLs | COUNT(col) & AVG(col) IGNORE NULLs | Window Functions preserve rows",
+          "Joins & Set Operators",
+          "INNER = matches · LEFT = all left (+NULLs)",
+          "CROSS = M x N · Watch 1:M Join Fan-Out!",
+          "UNION dedupes · UNION ALL keeps all rows",
+          "Imputation & Tukey Fences",
+          "Skewed Numeric -> Median (never blind 0!)",
+          "Lower = Q1 - 1.5(IQR) · Upper = Q3 + 1.5(IQR)",
+          "Investigate outliers before dropping/capping"
+        ],
+        "orderedText": "Title: SQL Logical Execution Order, Join Types & Tukey Outlier Fences\n\nCaption: Visual reference mapping SQL logical execution order (FROM -> WHERE -> GROUP BY -> HAVING -> SELECT -> ORDER BY), join outputs, and Tukey 1.5x IQR outlier bounds.\n\nDescription: Diagram showing SQL logical execution order starting with FROM and WHERE through GROUP BY and HAVING to SELECT and ORDER BY, plus join matching rules and Tukey outlier fences Q1 minus 1.5 IQR and Q3 plus 1.5 IQR.\n\nDiagram labels in source reading order:\n1. SQL Logical Execution Order & Data Cleaning Fences\n2. 1. FROM/JOIN -> 2. WHERE (rows) -> 3. GROUP BY -> 4. HAVING (groups) -> 5. SELECT -> 6. ORDER BY\n3. COUNT(*) includes NULLs | COUNT(col) & AVG(col) IGNORE NULLs | Window Functions preserve rows\n4. Joins & Set Operators\n5. INNER = matches · LEFT = all left (+NULLs)\n6. CROSS = M x N · Watch 1:M Join Fan-Out!\n7. UNION dedupes · UNION ALL keeps all rows\n8. Imputation & Tukey Fences\n9. Skewed Numeric -> Median (never blind 0!)\n10. Lower = Q1 - 1.5(IQR) · Upper = Q3 + 1.5(IQR)\n11. Investigate outliers before dropping/capping"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "5b3f3ff4693a9c446040d12ce8fce0fe1d4f0d9dd577513525816612e51366e4",
+        "legacyMetadata": "7c2c3f6607aa9c215fcec0d71625e67bf7890af893e0a523b6a06af8cac1b458",
+        "nativeVector": "af6bcba9d7104a401c9ea99c4f4aeebff3c949f77654c310b011310a712c64a9",
+        "orderedLabels": "6d4579b9258b4264e31479fa921907f94d5f7a87245ab206aa709c79958285f2",
+        "completeTextAlternative": "33bc67cc82e244e4b5ca9e21fa4a466b9c2198724f14a9b6cf10fe5928ef316e"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 15,
+        "projectedNodes": 15,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "dp-diag-03-stats-test-selector",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "dp-diag-03-stats-test-selector@dp-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/comptia_data_plus_foundation_pilot_learning_library.json#diagrams/dp-diag-03-stats-test-selector",
+      "title": "Statistical Hypothesis Test Selector & Confusion Matrix Guide",
+      "caption": "Decision guide routing data types to t-Test, ANOVA, Chi-Square, and Linear Regression alongside Precision, Recall, F1, and Type I/II error logic.",
+      "description": "Diagram mapping 2 numeric means to t-Test, 3 or more means to One-Way ANOVA, categorical counts to Chi-Square, and 2 numeric continuous variables to Pearson r and Regression, paired with Precision TP/(TP+FP), Recall TP/(TP+FN), and F1 formulas.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Applied Statistics Test Selector & Classification Metrics"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "74"
+            },
+            "text": "Hypothesis Test Decision Map"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "102"
+            },
+            "text": "1-2 Group Means -> t-Test"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "126"
+            },
+            "text": "3+ Group Means -> One-Way ANOVA"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "150"
+            },
+            "text": "Categorical Counts -> Chi-Square (df=(r-1)(c-1))"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "174"
+            },
+            "text": "2 Continuous Vars -> Pearson r / Regression"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "206"
+            },
+            "text": "p < alpha -> Reject H0 | 4x n -> 1/2 CI Width"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "74"
+            },
+            "text": "Errors & Classification Formulas"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "102"
+            },
+            "text": "Type I (alpha) = False Positive"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "126"
+            },
+            "text": "Type II (beta) = False Negative | Power = 1-beta"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "154"
+            },
+            "text": "Precision = TP / (TP + FP)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "178"
+            },
+            "text": "Recall = TP / (TP + FN)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "206"
+            },
+            "text": "F1 = 2(P x R)/(P + R) | YoY & CAGR"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Applied Statistics Test Selector & Classification Metrics"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Hypothesis Test Decision Map"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "1-2 Group Means -> t-Test"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "3+ Group Means -> One-Way ANOVA"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Categorical Counts -> Chi-Square (df=(r-1)(c-1))"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "2 Continuous Vars -> Pearson r / Regression"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "p < alpha -> Reject H0 | 4x n -> 1/2 CI Width"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Errors & Classification Formulas"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Type I (alpha) = False Positive"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Type II (beta) = False Negative | Power = 1-beta"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Precision = TP / (TP + FP)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Recall = TP / (TP + FN)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "F1 = 2(P x R)/(P + R) | YoY & CAGR"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Statistical Hypothesis Test Selector & Confusion Matrix Guide",
+        "caption": "Decision guide routing data types to t-Test, ANOVA, Chi-Square, and Linear Regression alongside Precision, Recall, F1, and Type I/II error logic.",
+        "description": "Diagram mapping 2 numeric means to t-Test, 3 or more means to One-Way ANOVA, categorical counts to Chi-Square, and 2 numeric continuous variables to Pearson r and Regression, paired with Precision TP/(TP+FP), Recall TP/(TP+FN), and F1 formulas.",
+        "orderedLabels": [
+          "Applied Statistics Test Selector & Classification Metrics",
+          "Hypothesis Test Decision Map",
+          "1-2 Group Means -> t-Test",
+          "3+ Group Means -> One-Way ANOVA",
+          "Categorical Counts -> Chi-Square (df=(r-1)(c-1))",
+          "2 Continuous Vars -> Pearson r / Regression",
+          "p < alpha -> Reject H0 | 4x n -> 1/2 CI Width",
+          "Errors & Classification Formulas",
+          "Type I (alpha) = False Positive",
+          "Type II (beta) = False Negative | Power = 1-beta",
+          "Precision = TP / (TP + FP)",
+          "Recall = TP / (TP + FN)",
+          "F1 = 2(P x R)/(P + R) | YoY & CAGR"
+        ],
+        "orderedText": "Title: Statistical Hypothesis Test Selector & Confusion Matrix Guide\n\nCaption: Decision guide routing data types to t-Test, ANOVA, Chi-Square, and Linear Regression alongside Precision, Recall, F1, and Type I/II error logic.\n\nDescription: Diagram mapping 2 numeric means to t-Test, 3 or more means to One-Way ANOVA, categorical counts to Chi-Square, and 2 numeric continuous variables to Pearson r and Regression, paired with Precision TP/(TP+FP), Recall TP/(TP+FN), and F1 formulas.\n\nDiagram labels in source reading order:\n1. Applied Statistics Test Selector & Classification Metrics\n2. Hypothesis Test Decision Map\n3. 1-2 Group Means -> t-Test\n4. 3+ Group Means -> One-Way ANOVA\n5. Categorical Counts -> Chi-Square (df=(r-1)(c-1))\n6. 2 Continuous Vars -> Pearson r / Regression\n7. p < alpha -> Reject H0 | 4x n -> 1/2 CI Width\n8. Errors & Classification Formulas\n9. Type I (alpha) = False Positive\n10. Type II (beta) = False Negative | Power = 1-beta\n11. Precision = TP / (TP + FP)\n12. Recall = TP / (TP + FN)\n13. F1 = 2(P x R)/(P + R) | YoY & CAGR"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "f672b6ae56a8a3c3c7fede8927348acbdad3e039837d85346ce480d1266b8cd5",
+        "legacyMetadata": "3ce84c17be934502fa3fdcd320525b0a395e5535225801ef1806df389988c941",
+        "nativeVector": "05d01ec57847abf38f2a1550fe740105380a679ae91fed9124e55008096657f8",
+        "orderedLabels": "21f636f271fcb372b51a3aa2290103c675e3ee613e132a42c51ad3b2d9798eaf",
+        "completeTextAlternative": "7c93efa6067d5129aeb568a9389c7b6223b357e9835bb459028509a78b3e2f6b"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "dp-diag-04-viz-wcag-kpis",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "dp-diag-04-viz-wcag-kpis@dp-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/comptia_data_plus_foundation_pilot_learning_library.json#diagrams/dp-diag-04-viz-wcag-kpis",
+      "title": "Chart Selection Matrix, Dashboard Tiers & WCAG 2.1 AA Accessibility",
+      "caption": "Visual decision map pairing analytical goals with honest chart encodings, executive/tactical/operational dashboard tiers, and WCAG 4.5:1 / 3.0:1 colorblind-safe standards.",
+      "description": "Diagram pairing chart choices (Bar at zero, Line for time, Scatter for two numeric, Box for spread, Waterfall for bridge) with Strategic, Tactical, and Operational dashboard tiers plus WCAG 4.5:1 text and 3.0:1 chart contrast rules.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Chart Selection, Dashboard Tiers & WCAG 2.1 AA Design"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "74"
+            },
+            "text": "Chart & KPI Selection"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "102"
+            },
+            "text": "Compare Categories -> Bar (Baseline = 0!)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "126"
+            },
+            "text": "Continuous Time -> Line Chart"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "150"
+            },
+            "text": "Spread & Outliers -> Box Plot / Histogram"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "174"
+            },
+            "text": "Step Bridge -> Waterfall | Density -> Heatmap"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "206"
+            },
+            "text": "Strategic (Exec) · Tactical (Drill) · Operational (Live)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "74"
+            },
+            "text": "WCAG 2.1 AA Accessible Reporting"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "102"
+            },
+            "text": "Normal Text >= 4.5:1 Contrast"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "126"
+            },
+            "text": "Large Text & Chart Graphics >= 3.0:1"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "154"
+            },
+            "text": "NEVER Color Alone (Use Blue/Orange + Labels)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "178"
+            },
+            "text": "Provide Alt Text + Accessible Data Table"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "206"
+            },
+            "text": "Stamp Source, Refresh UTC & Metric Formula"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Chart Selection, Dashboard Tiers & WCAG 2.1 AA Design"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Chart & KPI Selection"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Compare Categories -> Bar (Baseline = 0!)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Continuous Time -> Line Chart"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Spread & Outliers -> Box Plot / Histogram"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Step Bridge -> Waterfall | Density -> Heatmap"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Strategic (Exec) · Tactical (Drill) · Operational (Live)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "WCAG 2.1 AA Accessible Reporting"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Normal Text >= 4.5:1 Contrast"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Large Text & Chart Graphics >= 3.0:1"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "NEVER Color Alone (Use Blue/Orange + Labels)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Provide Alt Text + Accessible Data Table"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Stamp Source, Refresh UTC & Metric Formula"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Chart Selection Matrix, Dashboard Tiers & WCAG 2.1 AA Accessibility",
+        "caption": "Visual decision map pairing analytical goals with honest chart encodings, executive/tactical/operational dashboard tiers, and WCAG 4.5:1 / 3.0:1 colorblind-safe standards.",
+        "description": "Diagram pairing chart choices (Bar at zero, Line for time, Scatter for two numeric, Box for spread, Waterfall for bridge) with Strategic, Tactical, and Operational dashboard tiers plus WCAG 4.5:1 text and 3.0:1 chart contrast rules.",
+        "orderedLabels": [
+          "Chart Selection, Dashboard Tiers & WCAG 2.1 AA Design",
+          "Chart & KPI Selection",
+          "Compare Categories -> Bar (Baseline = 0!)",
+          "Continuous Time -> Line Chart",
+          "Spread & Outliers -> Box Plot / Histogram",
+          "Step Bridge -> Waterfall | Density -> Heatmap",
+          "Strategic (Exec) · Tactical (Drill) · Operational (Live)",
+          "WCAG 2.1 AA Accessible Reporting",
+          "Normal Text >= 4.5:1 Contrast",
+          "Large Text & Chart Graphics >= 3.0:1",
+          "NEVER Color Alone (Use Blue/Orange + Labels)",
+          "Provide Alt Text + Accessible Data Table",
+          "Stamp Source, Refresh UTC & Metric Formula"
+        ],
+        "orderedText": "Title: Chart Selection Matrix, Dashboard Tiers & WCAG 2.1 AA Accessibility\n\nCaption: Visual decision map pairing analytical goals with honest chart encodings, executive/tactical/operational dashboard tiers, and WCAG 4.5:1 / 3.0:1 colorblind-safe standards.\n\nDescription: Diagram pairing chart choices (Bar at zero, Line for time, Scatter for two numeric, Box for spread, Waterfall for bridge) with Strategic, Tactical, and Operational dashboard tiers plus WCAG 4.5:1 text and 3.0:1 chart contrast rules.\n\nDiagram labels in source reading order:\n1. Chart Selection, Dashboard Tiers & WCAG 2.1 AA Design\n2. Chart & KPI Selection\n3. Compare Categories -> Bar (Baseline = 0!)\n4. Continuous Time -> Line Chart\n5. Spread & Outliers -> Box Plot / Histogram\n6. Step Bridge -> Waterfall | Density -> Heatmap\n7. Strategic (Exec) · Tactical (Drill) · Operational (Live)\n8. WCAG 2.1 AA Accessible Reporting\n9. Normal Text >= 4.5:1 Contrast\n10. Large Text & Chart Graphics >= 3.0:1\n11. NEVER Color Alone (Use Blue/Orange + Labels)\n12. Provide Alt Text + Accessible Data Table\n13. Stamp Source, Refresh UTC & Metric Formula"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "e4b2d69ec2f102c70a7f1e3ec543476c41b69c73e6e63742bc7e648faa745c92",
+        "legacyMetadata": "26cacdf7da030760458a3c16a79bdf132d7fcdda69ff5f75e3ea73530778d6ff",
+        "nativeVector": "fd9d292849593bbe56dce0171f584c13f1f489cd895b201c091fb376cc651540",
+        "orderedLabels": "6cda281628691ad74f3a6ec859e633b0516beba5c2d005fbe825258532bfb1a5",
+        "completeTextAlternative": "9c746cf37259d7fc52586be60e26a6e7a78f1cc1067e60c573dbcac1ca8171ea"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "dp-diag-05-governance-privacy",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "dp-diag-05-governance-privacy@dp-ch-05-sec-01"
+      ],
+      "legacySource": "test_prep/comptia_data_plus_foundation_pilot_learning_library.json#diagrams/dp-diag-05-governance-privacy",
+      "title": "Data Governance Triad, 6 Quality Dimensions & GDPR/CCPA Privacy",
+      "caption": "Architecture map showing Owner/Steward/Custodian accountability, all 6 Data Quality dimensions, MDM Golden Record, Lineage, and GDPR vs. CCPA privacy deadlines.",
+      "description": "Diagram showing Data Owner (executive policy), Data Steward (daily quality), and Data Custodian (IT storage/security) alongside the six data quality dimensions (Completeness, Accuracy, Consistency, Timeliness, Uniqueness, Validity) plus MDM Golden Record, Lineage, and GDPR 72h/30d vs CCPA 45d rules.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Data Governance, 6 Quality Dimensions & Privacy Controls"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "74"
+            },
+            "text": "Roles, MDM & 6 Quality Dimensions"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Owner (Exec) · Steward (SME) · Custodian (IT)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "126"
+            },
+            "text": "1. Completeness (Non-Null) · 2. Accuracy (Truth)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "3. Consistency (Sync) · 4. Timeliness (SLA)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "5. Uniqueness (No Dupes) · 6. Validity (Format)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "206"
+            },
+            "text": "MDM = Golden Record | Lineage = End-to-End Flow"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#b91c1c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "74"
+            },
+            "text": "Security & Privacy Controls"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "102"
+            },
+            "text": "RBAC + Least Privilege + Row-Level Security"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "126"
+            },
+            "text": "Masking · Tokenization · Hashing · k-Anonymity"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "156"
+            },
+            "text": "GDPR (EU): 72h Breach · 30d DSAR · Opt-In"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "180"
+            },
+            "text": "CCPA (CA): 45d DSAR · Opt-Out of Sale"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#475569",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "208"
+            },
+            "text": "Guard Quasi-Identifiers (ZIP + DOB + Gender)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Data Governance, 6 Quality Dimensions & Privacy Controls"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Roles, MDM & 6 Quality Dimensions"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Owner (Exec) · Steward (SME) · Custodian (IT)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "1. Completeness (Non-Null) · 2. Accuracy (Truth)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "3. Consistency (Sync) · 4. Timeliness (SLA)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "5. Uniqueness (No Dupes) · 6. Validity (Format)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "MDM = Golden Record | Lineage = End-to-End Flow"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Security & Privacy Controls"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "RBAC + Least Privilege + Row-Level Security"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Masking · Tokenization · Hashing · k-Anonymity"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "GDPR (EU): 72h Breach · 30d DSAR · Opt-In"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "CCPA (CA): 45d DSAR · Opt-Out of Sale"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Guard Quasi-Identifiers (ZIP + DOB + Gender)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Data Governance Triad, 6 Quality Dimensions & GDPR/CCPA Privacy",
+        "caption": "Architecture map showing Owner/Steward/Custodian accountability, all 6 Data Quality dimensions, MDM Golden Record, Lineage, and GDPR vs. CCPA privacy deadlines.",
+        "description": "Diagram showing Data Owner (executive policy), Data Steward (daily quality), and Data Custodian (IT storage/security) alongside the six data quality dimensions (Completeness, Accuracy, Consistency, Timeliness, Uniqueness, Validity) plus MDM Golden Record, Lineage, and GDPR 72h/30d vs CCPA 45d rules.",
+        "orderedLabels": [
+          "Data Governance, 6 Quality Dimensions & Privacy Controls",
+          "Roles, MDM & 6 Quality Dimensions",
+          "Owner (Exec) · Steward (SME) · Custodian (IT)",
+          "1. Completeness (Non-Null) · 2. Accuracy (Truth)",
+          "3. Consistency (Sync) · 4. Timeliness (SLA)",
+          "5. Uniqueness (No Dupes) · 6. Validity (Format)",
+          "MDM = Golden Record | Lineage = End-to-End Flow",
+          "Security & Privacy Controls",
+          "RBAC + Least Privilege + Row-Level Security",
+          "Masking · Tokenization · Hashing · k-Anonymity",
+          "GDPR (EU): 72h Breach · 30d DSAR · Opt-In",
+          "CCPA (CA): 45d DSAR · Opt-Out of Sale",
+          "Guard Quasi-Identifiers (ZIP + DOB + Gender)"
+        ],
+        "orderedText": "Title: Data Governance Triad, 6 Quality Dimensions & GDPR/CCPA Privacy\n\nCaption: Architecture map showing Owner/Steward/Custodian accountability, all 6 Data Quality dimensions, MDM Golden Record, Lineage, and GDPR vs. CCPA privacy deadlines.\n\nDescription: Diagram showing Data Owner (executive policy), Data Steward (daily quality), and Data Custodian (IT storage/security) alongside the six data quality dimensions (Completeness, Accuracy, Consistency, Timeliness, Uniqueness, Validity) plus MDM Golden Record, Lineage, and GDPR 72h/30d vs CCPA 45d rules.\n\nDiagram labels in source reading order:\n1. Data Governance, 6 Quality Dimensions & Privacy Controls\n2. Roles, MDM & 6 Quality Dimensions\n3. Owner (Exec) · Steward (SME) · Custodian (IT)\n4. 1. Completeness (Non-Null) · 2. Accuracy (Truth)\n5. 3. Consistency (Sync) · 4. Timeliness (SLA)\n6. 5. Uniqueness (No Dupes) · 6. Validity (Format)\n7. MDM = Golden Record | Lineage = End-to-End Flow\n8. Security & Privacy Controls\n9. RBAC + Least Privilege + Row-Level Security\n10. Masking · Tokenization · Hashing · k-Anonymity\n11. GDPR (EU): 72h Breach · 30d DSAR · Opt-In\n12. CCPA (CA): 45d DSAR · Opt-Out of Sale\n13. Guard Quasi-Identifiers (ZIP + DOB + Gender)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "49f9fad1318c47eb482831da65492a19f65cd5d464319ebca23d92be43af2e48",
+        "legacyMetadata": "a5d4877778d7c28117a9eb86a73de414a6d09983dceafb3d0552b2fce0fa7418",
+        "nativeVector": "a956cba93a5953ff21ef1f7511443771a2bb48753a6a7951f0621154bc34882d",
+        "orderedLabels": "207a30fe44bfe24cdb0a5d420257f0079b7fb75315c7395e91b02ac483b10a31",
+        "completeTextAlternative": "13e7ded72b4bbd8a5d1cdd5b7b643b24991232c6a806b944aa32a1dab5d66322"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

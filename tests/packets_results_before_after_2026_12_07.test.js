@@ -62,7 +62,7 @@ function doc(id, date, items, extra = {}) {
   if (date) { d.startedLocal = date + 'T09:00:00-05:00'; d.finishedLocal = date + 'T09:08:00-05:00'; }
   return d;
 }
-// Test, teach, retest: no help is offered on the first pass, so a row is right alone or missed.
+// Try, teach, try again: no help is offered on the first pass, so a row is right alone or missed.
 const sw = (word, target, right, o = {}) => core(word, target, { level: right ? 0 : 5, steps: [], attempts: 1, responses: [right ? target : 'e'], ...o });
 const post = (word, sound, tt, iat, right, o = {}) => sw(word, o.target || sound, right, { part: 'posttest', taughtSound: sound, transferType: tt, iat, taughtFrom: o.from || 'isolation', ...(o.activity ? { activity: o.activity } : {}) });
 const transfer = (word, sound, tt, iat, level, o = {}) => core(word, o.target || sound, { part: 'transfer', taughtSound: sound, transferType: tt, iat, level, taughtFrom: o.from || 'isolation', ...(o.activity ? { activity: o.activity } : {}), ...(o.teach ? { teach: o.teach } : {}) });
@@ -154,7 +154,7 @@ describe('A. before and after, for each taught sound', () => {
     const row = rowOf(await report(d), 'sh');
     expect(row.before).toEqual({ askedRight: 0, askedTotal: 1, missed: [], missedTotal: 0 });
     expect(row.beforeAfterText).toBe('Before teaching: 0 of 1 Find Sounds question on /sh/ right alone. After teaching: 2 of 2 new words right alone.');
-    // An older Test, teach, retest file saved the teaching row beside the first miss. There every first-pass
+    // An older Try, teach, try again file saved the teaching row beside the first miss. There every first-pass
     // question was still answered before teaching, so all of them count: pig no, lip yes, fin no, sit yes.
     const old = doc('i-old-order', '2026-12-03', [
       sw('sun', 's', true), sw('pig', 'i', false), teachRow('pig', 'i', 'e'),
@@ -274,7 +274,7 @@ describe('B. which help came before a right answer', () => {
     ]);
     expect(rep.helpBlock.note).toContain('A follow-up item is counted under the latest teaching of its sound that came before it.');
     expect(rowOf(rep, 'i').beforeAfterText).toBe('Before teaching: 0 of 1 Find Sounds question on /i/ right alone. After teaching: 1 of 3 new words right alone.');
-    // Test, teach, retest: no help on a question, so only the teaching line, with no "next try".
+    // Try, teach, try again: no help on a question, so only the teaching line, with no "next try".
     const sandwich = await report(twoMissed());
     expect(sandwich.helpSteps).toEqual([]);
     expect(sandwich.teachingKinds.map((k) => k.text)).toEqual(['Full teaching: given 1 time. Follow-up items after it: 2 of 3 right alone.']);
@@ -299,7 +299,7 @@ describe('D. a session with no teaching, and the fields that were there before',
     expect(rep.teachingKinds).toEqual([]);
     expect(rep.helpBlock).toBeNull();
     expect(rep.helpBlockLines).toEqual([]);
-    // Test, teach, retest with nothing missed: the same.
+    // Try, teach, try again with nothing missed: the same.
     const clean = await report(doc('sw-clean', '2026-12-04', [sw('sun', 's', true), sw('map', 'm', true)]));
     expect(clean.taughtRows).toEqual([]);
     expect(clean.helpBlock).toBeNull();
@@ -374,7 +374,7 @@ describe('C. the card, and the same lines in the Word report', () => {
     const model = clone(w.AlloPacketResultsUi.buildProgressReportModel());
     const teaching = model.studentFocus.find((sf) => sf.learner === 'Owl').teaching;
     expect(teaching).toEqual([
-      'Help used: Dynamic practice (Help as they go).',
+      'Help used: Dynamic check (Help as they go).', // 2026-12-09: Dynamic check name (owner)
       'Partly: /i/.',
       'Follow-up items right alone: 1 of 3.',
       rep.taughtRows[0].lineText,

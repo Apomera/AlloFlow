@@ -13051,19 +13051,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Objetos cobran vida en prácticas"
+            "label": "Objetos cobran vida en prácticas",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Prácticas expresan valores profundos"
+            "label": "Prácticas expresan valores profundos",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Valores guían el cambio social"
+            "label": "Valores guían el cambio social",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -13072,7 +13077,16 @@
           "2. Prácticas Cotidianas: Sobremesa dominical, compadrazgo, aprendizaje-servicio y videollamadas transnacionales.",
           "3. Perspectivas y Valores: Reciprocidad intergeneracional, memoria afectiva y corresponsabilidad cívica.",
           "4. Adaptación Contemporánea: Vivienda intergeneracional y roles equitativos renuevan tradiciones sin perder raíces."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Cómo analizar tradiciones, sobremesas y redes familiares más allá de la descripción superficial.",
+        "longDescription": "Cómo analizar tradiciones, sobremesas y redes familiares más allá de la descripción superficial.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-spanish-language-and-culture-course-and-exam-description.pdf",
@@ -13121,19 +13135,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Contacto histórico multilingüe"
+            "label": "Contacto histórico multilingüe",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Competencia pragmática en contexto"
+            "label": "Competencia pragmática en contexto",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Proyecta voz auténtica en sociedad"
+            "label": "Proyecta voz auténtica en sociedad",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -13142,7 +13161,16 @@
           "2. Bilingüismo y Lenguas: Guaraní, quechua, catalán, euskera y alternancia creativa enriquecen identidades.",
           "3. Registro y Cortesía: Elección coherente entre usted (formal) y tú/vos (cercano) según audiencia.",
           "4. Identidad Pública y Digital: Memoria colectiva, censos inclusivos y creadores digitales reafirman pertenencia."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Interacción entre variación regional, bilingüismo, registro pragmático y memoria colectiva.",
+        "longDescription": "Interacción entre variación regional, bilingüismo, registro pragmático y memoria colectiva.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-spanish-language-and-culture-course-and-exam-description.pdf",
@@ -13191,19 +13219,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Estética dialoga con narrativa"
+            "label": "Estética dialoga con narrativa",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Sincretismo vivo en música y diseño"
+            "label": "Sincretismo vivo en música y diseño",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Expresión impulsa memoria cívica"
+            "label": "Expresión impulsa memoria cívica",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -13212,7 +13245,16 @@
           "2. Literatura y Tono: Realismo mágico, poesía comprometida y ferias del libro amplían imaginación.",
           "3. Música y Textil Ético: Flamenco, cumbia, son jarocho y cooperativas indígenas protegen patrimonio.",
           "4. Arte y Diálogo Cívico: Murales urbanos y cine independiente narran historia local y derechos."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Vínculo entre artes visuales, literatura, fusión musical, artesanía ética y arte público.",
+        "longDescription": "Vínculo entre artes visuales, literatura, fusión musical, artesanía ética y arte público.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-spanish-language-and-culture-course-and-exam-description.pdf",
@@ -13261,19 +13303,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Acceso habilita servicios vitales"
+            "label": "Acceso habilita servicios vitales",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Ética regula impactos humanos"
+            "label": "Ética regula impactos humanos",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Innovación sirve al bien común"
+            "label": "Innovación sirve al bien común",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -13282,7 +13329,16 @@
           "2. Salud y Privacidad: Telemedicina acerca especialistas; habeas data y desconexión protegen derechos.",
           "3. Gobernanza y Bioética: Consentimiento informado, accesibilidad y reconversión guían la automatización.",
           "4. Ingeniería Sostenible: Energías renovables (Costa Rica/Uruguay) y Metrocable unen ecología e inclusión."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Equilibrio entre inclusión digital, salud a distancia, bioética e ingeniería sostenible.",
+        "longDescription": "Equilibrio entre inclusión digital, salud a distancia, bioética e ingeniería sostenible.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-spanish-language-and-culture-course-and-exam-description.pdf",
@@ -13331,19 +13387,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Tiempo libre activa el espacio público"
+            "label": "Tiempo libre activa el espacio público",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Entorno saludable apoya prevención"
+            "label": "Entorno saludable apoya prevención",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Bienestar impulsa movilidad social"
+            "label": "Bienestar impulsa movilidad social",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -13352,7 +13413,16 @@
           "2. Urbanismo Humano: Supermanzanas (Barcelona), Ciclovía (Bogotá) y plazas fortalecen cohesión.",
           "3. Salud y Gastronomía: Milpa, dieta mediterránea y sellos octagonales fomentan nutrición informada.",
           "4. Movilidad Económica: Formación profesional, pymes y comercio justo amplían oportunidades dignas."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Cómo horarios laborales, urbanismo peatonal, nutrición y economía solidaria sostienen el bienestar.",
+        "longDescription": "Cómo horarios laborales, urbanismo peatonal, nutrición y economía solidaria sostienen el bienestar.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-spanish-language-and-culture-course-and-exam-description.pdf",
@@ -13401,19 +13471,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Estrés ambiental impacta movilidad"
+            "label": "Estrés ambiental impacta movilidad",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Información veraz protege derechos"
+            "label": "Información veraz protege derechos",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Solidaridad impulsa soluciones globales"
+            "label": "Solidaridad impulsa soluciones globales",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -13422,7 +13497,16 @@
           "2. Migración y Dignidad: Acogida intrarregional, albergues y atención a causas climáticas y sociales.",
           "3. Derechos y Verificación: Alfabetización mediática y consulta ciudadana fortalecen democracias.",
           "4. Cooperación Sostenible: Economía circular y alianzas iberoamericanas conectan acción local y global."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Articulación entre conservación ambiental, solidaridad migratoria, verificación mediática y cooperación.",
+        "longDescription": "Articulación entre conservación ambiental, solidaridad migratoria, verificación mediática y cooperación.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-spanish-language-and-culture-course-and-exam-description.pdf",
@@ -14289,7 +14373,29 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "compadrazgo"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-spl-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-01",
+            "chapterTitle": "Unit 1: Families in Different Societies",
+            "domainId": "families-in-different-societies",
+            "domain": "Unit 1: Families in Different Societies",
+            "sectionId": "ap-spl-ch-01-section-01",
+            "sectionHeading": "Familias extensas, convivencia y roles cambiantes (Topics 1.1-1.2)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-03",
@@ -14306,7 +14412,29 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "corresponsabilidad doméstica"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-spl-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-01",
+            "chapterTitle": "Unit 1: Families in Different Societies",
+            "domainId": "families-in-different-societies",
+            "domain": "Unit 1: Families in Different Societies",
+            "sectionId": "ap-spl-ch-01-section-01",
+            "sectionHeading": "Familias extensas, convivencia y roles cambiantes (Topics 1.1-1.2)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-04",
@@ -14323,7 +14451,29 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aprendizaje-servicio"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-spl-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-01",
+            "chapterTitle": "Unit 1: Families in Different Societies",
+            "domainId": "families-in-different-societies",
+            "domain": "Unit 1: Families in Different Societies",
+            "sectionId": "ap-spl-ch-01-section-03",
+            "sectionHeading": "Educación, juventud y participación ciudadana (Topics 1.4-1.5)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-05",
@@ -14357,7 +14507,29 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "norma panhispánica"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-spl-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-02",
+            "chapterTitle": "Unit 2: The Influence of Language and Culture on Identity",
+            "domainId": "language-and-culture-on-identity",
+            "domain": "Unit 2: Language, Culture & Identity",
+            "sectionId": "ap-spl-ch-02-section-01",
+            "sectionHeading": "Identidad personal, lengua y diversidad dialectal (Topics 2.1-2.2)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-07",
@@ -14374,7 +14546,29 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "voseo"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-spl-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-02",
+            "chapterTitle": "Unit 2: The Influence of Language and Culture on Identity",
+            "domainId": "language-and-culture-on-identity",
+            "domain": "Unit 2: Language, Culture & Identity",
+            "sectionId": "ap-spl-ch-02-section-01",
+            "sectionHeading": "Identidad personal, lengua y diversidad dialectal (Topics 2.1-2.2)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-08",
@@ -14391,7 +14585,29 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "alternancia de códigos"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-spl-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-02",
+            "chapterTitle": "Unit 2: The Influence of Language and Culture on Identity",
+            "domainId": "language-and-culture-on-identity",
+            "domain": "Unit 2: Language, Culture & Identity",
+            "sectionId": "ap-spl-ch-02-section-02",
+            "sectionHeading": "Bilingüismo, lenguas originarias e hibridez cultural (Topic 2.3)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-09",
@@ -14408,7 +14624,29 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cooficialidad lingüística"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-spl-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-02",
+            "chapterTitle": "Unit 2: The Influence of Language and Culture on Identity",
+            "domainId": "language-and-culture-on-identity",
+            "domain": "Unit 2: Language, Culture & Identity",
+            "sectionId": "ap-spl-ch-02-section-02",
+            "sectionHeading": "Bilingüismo, lenguas originarias e hibridez cultural (Topic 2.3)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-10",
@@ -14425,7 +14663,29 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "huella digital"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-spl-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-02",
+            "chapterTitle": "Unit 2: The Influence of Language and Culture on Identity",
+            "domainId": "language-and-culture-on-identity",
+            "domain": "Unit 2: Language, Culture & Identity",
+            "sectionId": "ap-spl-ch-02-section-04",
+            "sectionHeading": "Autoimagen, valores personales y redes digitales (Topic 2.6)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-11",
@@ -14442,7 +14702,29 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "muralismo mexicano"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-spl-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-03",
+            "chapterTitle": "Unit 3: Influences of Beauty and Art",
+            "domainId": "influences-of-beauty-and-art",
+            "domain": "Unit 3: Influences of Beauty & Art",
+            "sectionId": "ap-spl-ch-03-section-01",
+            "sectionHeading": "Definiciones de la belleza, artes visuales y arquitectura (Topics 3.1-3.2)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-12",
@@ -14459,7 +14741,29 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "realismo mágico"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-spl-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-03",
+            "chapterTitle": "Unit 3: Influences of Beauty and Art",
+            "domainId": "influences-of-beauty-and-art",
+            "domain": "Unit 3: Influences of Beauty & Art",
+            "sectionId": "ap-spl-ch-03-section-02",
+            "sectionHeading": "Literatura, poesía y narrativa hispánica (Topic 3.3)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-13",
@@ -14476,7 +14780,29 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sincretismo musical"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-spl-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-03",
+            "chapterTitle": "Unit 3: Influences of Beauty and Art",
+            "domainId": "influences-of-beauty-and-art",
+            "domain": "Unit 3: Influences of Beauty & Art",
+            "sectionId": "ap-spl-ch-03-section-03",
+            "sectionHeading": "Música, danza, moda y expresión cultural (Topics 3.4-3.5)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-14",
@@ -14527,7 +14853,29 @@
         "https://cvc.cervantes.es/",
         "https://www.un.org/es/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "brecha digital"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-spl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-04",
+            "chapterTitle": "Unit 4: How Science and Technology Affect Our Lives",
+            "domainId": "science-and-technology-in-our-lives",
+            "domain": "Unit 4: Science & Technology",
+            "sectionId": "ap-spl-ch-04-section-01",
+            "sectionHeading": "Acceso tecnológico y brecha digital (Topic 4.1)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-17",
@@ -14544,7 +14892,29 @@
         "https://cvc.cervantes.es/",
         "https://www.un.org/es/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "plan ceibal"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-spl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-04",
+            "chapterTitle": "Unit 4: How Science and Technology Affect Our Lives",
+            "domainId": "science-and-technology-in-our-lives",
+            "domain": "Unit 4: Science & Technology",
+            "sectionId": "ap-spl-ch-04-section-01",
+            "sectionHeading": "Acceso tecnológico y brecha digital (Topic 4.1)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-18",
@@ -14561,7 +14931,29 @@
         "https://cvc.cervantes.es/",
         "https://www.un.org/es/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "telemedicina"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-spl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-04",
+            "chapterTitle": "Unit 4: How Science and Technology Affect Our Lives",
+            "domainId": "science-and-technology-in-our-lives",
+            "domain": "Unit 4: Science & Technology",
+            "sectionId": "ap-spl-ch-04-section-02",
+            "sectionHeading": "Innovación médica, telemedicina y privacidad digital (Topics 4.2-4.3)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-19",
@@ -14578,7 +14970,29 @@
         "https://cvc.cervantes.es/",
         "https://www.un.org/es/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "habeas data"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-spl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-04",
+            "chapterTitle": "Unit 4: How Science and Technology Affect Our Lives",
+            "domainId": "science-and-technology-in-our-lives",
+            "domain": "Unit 4: Science & Technology",
+            "sectionId": "ap-spl-ch-04-section-02",
+            "sectionHeading": "Innovación médica, telemedicina y privacidad digital (Topics 4.2-4.3)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-20",
@@ -14595,7 +15009,29 @@
         "https://cvc.cervantes.es/",
         "https://www.un.org/es/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "comité de bioética"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-spl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-04",
+            "chapterTitle": "Unit 4: How Science and Technology Affect Our Lives",
+            "domainId": "science-and-technology-in-our-lives",
+            "domain": "Unit 4: Science & Technology",
+            "sectionId": "ap-spl-ch-04-section-03",
+            "sectionHeading": "Ética científica, automatización y responsabilidad social (Topic 4.4)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-21",
@@ -14612,7 +15048,29 @@
         "https://cvc.cervantes.es/",
         "https://www.un.org/es/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "conciliación laboral y familiar"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-spl-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-05",
+            "chapterTitle": "Unit 5: Factors That Impact the Quality of Life",
+            "domainId": "factors-impacting-quality-of-life",
+            "domain": "Unit 5: Quality of Life",
+            "sectionId": "ap-spl-ch-05-section-01",
+            "sectionHeading": "Vida contemporánea y equilibrio laboral (Topic 5.1)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-22",
@@ -14646,7 +15104,29 @@
         "https://cvc.cervantes.es/",
         "https://www.un.org/es/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ciclovía"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-spl-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-05",
+            "chapterTitle": "Unit 5: Factors That Impact the Quality of Life",
+            "domainId": "factors-impacting-quality-of-life",
+            "domain": "Unit 5: Quality of Life",
+            "sectionId": "ap-spl-ch-05-section-02",
+            "sectionHeading": "Vivienda, urbanismo, educación y movilidad social (Topics 5.2-5.3)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-24",
@@ -14663,7 +15143,29 @@
         "https://cvc.cervantes.es/",
         "https://www.un.org/es/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sellos de advertencia nutricional"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-spl-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-05",
+            "chapterTitle": "Unit 5: Factors That Impact the Quality of Life",
+            "domainId": "factors-impacting-quality-of-life",
+            "domain": "Unit 5: Quality of Life",
+            "sectionId": "ap-spl-ch-05-section-03",
+            "sectionHeading": "Gastronomía, salud pública y bienestar comunitario (Topics 5.4-5.5)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-25",
@@ -14680,7 +15182,29 @@
         "https://cvc.cervantes.es/",
         "https://www.un.org/es/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "comercio justo"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-spl-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-05",
+            "chapterTitle": "Unit 5: Factors That Impact the Quality of Life",
+            "domainId": "factors-impacting-quality-of-life",
+            "domain": "Unit 5: Quality of Life",
+            "sectionId": "ap-spl-ch-05-section-04",
+            "sectionHeading": "Oportunidad económica, emprendimiento y movilidad social (Topic 5.6)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-26",
@@ -14697,7 +15221,29 @@
         "https://www.un.org/es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "estrés hídrico"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-spl-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-06",
+            "chapterTitle": "Unit 6: Environmental, Political, and Societal Challenges",
+            "domainId": "environmental-political-societal-challenges",
+            "domain": "Unit 6: Global Challenges",
+            "sectionId": "ap-spl-ch-06-section-01",
+            "sectionHeading": "Cambio climático, biodiversidad y gestión del agua (Topics 6.1-6.2)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-27",
@@ -14714,7 +15260,29 @@
         "https://www.un.org/es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "migración climática"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-spl-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-06",
+            "chapterTitle": "Unit 6: Environmental, Political, and Societal Challenges",
+            "domainId": "environmental-political-societal-challenges",
+            "domain": "Unit 6: Global Challenges",
+            "sectionId": "ap-spl-ch-06-section-02",
+            "sectionHeading": "Migración, fronteras y respuestas humanitarias (Topic 6.3)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-28",
@@ -14748,7 +15316,29 @@
         "https://www.un.org/es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "alfabetización mediática"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-spl-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-06",
+            "chapterTitle": "Unit 6: Environmental, Political, and Societal Challenges",
+            "domainId": "environmental-political-societal-challenges",
+            "domain": "Unit 6: Global Challenges",
+            "sectionId": "ap-spl-ch-06-section-03",
+            "sectionHeading": "Derechos humanos, equidad y alfabetización mediática (Topics 6.4-6.5)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-spl-gloss-30",
@@ -14765,7 +15355,39 @@
         "https://www.un.org/es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "economía circular"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-spl-ch-04",
+          "ap-spl-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-spl-ch-04",
+            "chapterTitle": "Unit 4: How Science and Technology Affect Our Lives",
+            "domainId": "science-and-technology-in-our-lives",
+            "domain": "Unit 4: Science & Technology",
+            "sectionId": "ap-spl-ch-04-section-04",
+            "sectionHeading": "Energías renovables, transporte sostenible y educación técnica (Topics 4.5-4.6)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-spl-ch-06",
+            "chapterTitle": "Unit 6: Environmental, Political, and Societal Challenges",
+            "domainId": "environmental-political-societal-challenges",
+            "domain": "Unit 6: Global Challenges",
+            "sectionId": "ap-spl-ch-06-section-04",
+            "sectionHeading": "Cooperación global y futuros sostenibles (Topic 6.6)",
+            "occurrences": 1
+          }
+        ]
+      }
     }
   ],
   "misconceptionFamilies": [

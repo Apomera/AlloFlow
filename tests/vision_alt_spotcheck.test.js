@@ -29,9 +29,12 @@ const fenceHelpers = pipe.slice(fenceStart, fenceEnd);
 for (const n of fenceNames) {
   if (!fenceHelpers.includes('function ' + n + '(')) throw new Error('fence slice missed ' + n);
 }
+// The model reply is parsed with the file's prototype-safe reviver (line 2); slice the real one in.
+const reviverLine = (pipe.match(/^const _dpSafeJsonReviver = .*$/m) || [])[0];
+if (!reviverLine) throw new Error('_dpSafeJsonReviver marker missing');
 const makeSpotCheck = (callGeminiVision, altQuality) => new Function(
   'callGeminiVision', '_alloAltQuality', 'DOMParser', 'window',
-  fenceHelpers + '\n' + pipe.slice(start, end) + '\nreturn _visionAltSpotCheck;'
+  reviverLine + '\n' + fenceHelpers + '\n' + pipe.slice(start, end) + '\nreturn _visionAltSpotCheck;'
 )(callGeminiVision, altQuality || (() => ({ issues: [] })), globalThis.DOMParser, {});
 
 const png1x1 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';

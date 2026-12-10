@@ -153,7 +153,8 @@ describe('header Documents menu and Student tools are translatable', () => {
 
   it('localizes the Student tools control a student is meant to reach for', () => {
     expect(get('student_tools.title')).toBe('Student tools');
-    expect(get('student_tools.subtitle')).toBe('Read, focus, and practice your way');
+    // 87e4562163 reworded the English subtitle.
+    expect(get('student_tools.subtitle')).toBe('Read, customize, and practice your way');
     // It was hardcoded in two places — the panel heading and the closed pill.
     // a023e75fa (2026-10-16): one role-aware title (teachers see "Reading tools") feeds both places.
     expect(fab).toContain("const toolsTitle = isTeacherMode ? toolLabel('student_tools.teacher_title', 'Reading tools') : toolLabel('student_tools.title', 'Student tools');");

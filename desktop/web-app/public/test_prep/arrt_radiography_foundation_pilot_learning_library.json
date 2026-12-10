@@ -4802,152 +4802,425 @@
     {
       "term": "ARRT Standards of Ethics",
       "definition": "Two-part professional framework comprising the aspirational, non-enforceable Code of Ethics and the mandatory, legally enforceable Rules of Ethics governing ARRT registrants.",
-      "unitId": "arrt-d1-patient-care-ethics"
+      "unitId": "arrt-d1-patient-care-ethics",
+      "id": "arrt-radiography-foundation-pilot-term-415de16bf99f089d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "arrt standards of ethics"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "arrt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "arrt-ch-01",
+            "chapterTitle": "Chapter 1: Patient Care, Ethics & Contrast Administration",
+            "sectionId": "arrt-ch-01-sec-01",
+            "sectionHeading": "Legal & Ethical Foundations — ARRT Standards of Ethics, Informed Consent, HIPAA, Assault/Battery, False Imprisonment & Respondeat Superior",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Assault vs. Battery",
       "definition": "Intentional torts separating threatened harm (assault: creating reasonable apprehension without contact) from unlawful physical touching without valid consent (battery).",
-      "unitId": "arrt-d1-patient-care-ethics"
+      "unitId": "arrt-d1-patient-care-ethics",
+      "id": "arrt-radiography-foundation-pilot-term-e5d6804085ba000b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "assault vs. battery",
+          "assault",
+          "battery"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "arrt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "arrt-ch-01",
+            "chapterTitle": "Chapter 1: Patient Care, Ethics & Contrast Administration",
+            "sectionId": "arrt-ch-01-sec-01",
+            "sectionHeading": "Legal & Ethical Foundations — ARRT Standards of Ethics, Informed Consent, HIPAA, Assault/Battery, False Imprisonment & Respondeat Superior",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Respondeat Superior",
       "definition": "Legal doctrine (\"let the master answer\") holding an employer vicariously liable for employee negligence within employment scope without releasing the technologist from personal liability.",
-      "unitId": "arrt-d1-patient-care-ethics"
+      "unitId": "arrt-d1-patient-care-ethics",
+      "id": "arrt-radiography-foundation-pilot-term-6e6f9a340fe36fe6",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "respondeat superior"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "arrt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "arrt-ch-01",
+            "chapterTitle": "Chapter 1: Patient Care, Ethics & Contrast Administration",
+            "sectionId": "arrt-ch-01-sec-01",
+            "sectionHeading": "Legal & Ethical Foundations — ARRT Standards of Ethics, Informed Consent, HIPAA, Assault/Battery, False Imprisonment & Respondeat Superior",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Strong-Side Transfer & Wide Base",
       "definition": "Core ergonomic handling standard placing a wheelchair at 45° on the patient’s strong side, locking brakes, bending knees with a wide base of support, and pivoting feet rather than twisting the spine.",
-      "unitId": "arrt-d1-patient-care-ethics"
+      "unitId": "arrt-d1-patient-care-ethics",
+      "id": "arrt-radiography-foundation-pilot-term-3a874d330463d2ca"
     },
     {
       "term": "Pleural Chest Tube Safety",
       "definition": "Critical line precaution requiring chest-tube water-seal chambers to stay upright below chest level and NEVER clamped during transfer to avoid lethal tension pneumothorax.",
-      "unitId": "arrt-d1-patient-care-ethics"
+      "unitId": "arrt-d1-patient-care-ethics",
+      "id": "arrt-radiography-foundation-pilot-term-b21225f1f883b07a"
     },
     {
       "term": "CDC Transmission-Based Precautions",
       "definition": "Targeted isolation tiers beyond Standard Precautions: Contact (gown/gloves; soap & water for C. diff), Droplet (surgical mask within 3–6 ft), and Airborne (N95 respirator + negative-pressure AIIR for TB/measles/varicella).",
-      "unitId": "arrt-d1-patient-care-ethics"
+      "unitId": "arrt-d1-patient-care-ethics",
+      "id": "arrt-radiography-foundation-pilot-term-2655e77539f08533",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cdc transmission-based precautions"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "arrt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "arrt-ch-01",
+            "chapterTitle": "Chapter 1: Patient Care, Ethics & Contrast Administration",
+            "sectionId": "arrt-ch-01-sec-03",
+            "sectionHeading": "Infection Control — Standard & Contact/Droplet/Airborne Precautions, Surgical Asepsis, Sterile Field & Venipuncture",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Nonionic Low-Osmolality Contrast",
       "definition": "Modern intravascular iodinated media (Z = 53) that do not dissociate into charged ions, markedly lowering osmolality and adverse reaction risk compared with older ionic monomers.",
-      "unitId": "arrt-d1-patient-care-ethics"
+      "unitId": "arrt-d1-patient-care-ethics",
+      "id": "arrt-radiography-foundation-pilot-term-f986f6ead667ed2e"
     },
     {
       "term": "Anaphylaxis vs. Vasovagal Reaction",
       "definition": "Emergency contrast differential: anaphylaxis causes hypotension with TACHYCARDIA, hives, and stridor (treat first-line with Epinephrine), whereas vasovagal reactions cause hypotension with BRADYCARDIA.",
-      "unitId": "arrt-d1-patient-care-ethics"
+      "unitId": "arrt-d1-patient-care-ethics",
+      "id": "arrt-radiography-foundation-pilot-term-69fb0fe573086150",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "anaphylaxis vs. vasovagal reaction",
+          "anaphylaxis",
+          "vasovagal reaction"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "arrt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "arrt-ch-01",
+            "chapterTitle": "Chapter 1: Patient Care, Ethics & Contrast Administration",
+            "sectionId": "arrt-ch-01-sec-05",
+            "sectionHeading": "Vital Signs, Shock Types, Anaphylaxis/Contrast Reactions & Emergency Medical Response",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Bremsstrahlung & Characteristic X-Rays",
       "definition": "Anode photon production (< 1% of electron energy): continuous braking radiation (~80–85% of diagnostic beam) plus discrete tungsten K-shell photons occurring strictly at >= 70 kVp (69.5 keV).",
-      "unitId": "arrt-d2-radiation-safety-biology"
+      "unitId": "arrt-d2-radiation-safety-biology",
+      "id": "arrt-radiography-foundation-pilot-term-df4fe448d704c8e1"
     },
     {
       "term": "Photoelectric Absorption vs. Compton Scatter",
       "definition": "Photoelectric (inner shell, ∝ Z³/E³) totally absorbs photons to produce subject contrast at higher patient dose; Compton (outer shell) scatters lower-energy photons causing image fog and occupational exposure.",
-      "unitId": "arrt-d2-radiation-safety-biology"
+      "unitId": "arrt-d2-radiation-safety-biology",
+      "id": "arrt-radiography-foundation-pilot-term-75d6e018de44dd14",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "photoelectric absorption vs. compton scatter",
+          "photoelectric absorption",
+          "compton scatter"
+        ],
+        "occurrenceCount": 8,
+        "chapterIds": [
+          "arrt-ch-01",
+          "arrt-ch-02",
+          "arrt-ch-03",
+          "arrt-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "arrt-ch-01",
+            "chapterTitle": "Chapter 1: Patient Care, Ethics & Contrast Administration",
+            "sectionId": "arrt-ch-01-sec-04",
+            "sectionHeading": "Contrast Media — Ionic vs. Nonionic, Osmolality, Barium vs. Water-Soluble Iodinated, Renal Screening eGFR/Creatinine & Metformin Hold",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "arrt-ch-02",
+            "chapterTitle": "Chapter 2: Radiation Physics, Radiobiology & Radiation Protection",
+            "sectionId": "arrt-ch-02-sec-01",
+            "sectionHeading": "X-Ray Production & Interactions — Bremsstrahlung, Characteristic, Photoelectric Absorption, Compton Scatter & Attenuation/HVL",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "arrt-ch-02",
+            "chapterTitle": "Chapter 2: Radiation Physics, Radiobiology & Radiation Protection",
+            "sectionId": "arrt-ch-02-sec-04",
+            "sectionHeading": "Patient Dose Optimization ALARA — Total Filtration >= 2.5 mm Al, Positive Beam Limitation/Collimation, High-kVp/Low-mAs, Grids, Fluoroscopy 5-Min Timer & Entrance Skin Exposure",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "arrt-ch-03",
+            "chapterTitle": "Chapter 3: Image Production, Exposure & Digital Equipment Operation",
+            "sectionId": "arrt-ch-03-sec-03",
+            "sectionHeading": "Scatter Control & Geometry — Grid Ratio, Grid Frequency, Grid Conversion Factors, Grid Cutoff Types, Air-Gap, OID Magnification (MF = SID/SOD) & Distortion",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "arrt-ch-04",
+            "chapterTitle": "Chapter 4: Radiographic Procedures & Image Evaluation",
+            "sectionId": "arrt-ch-04-sec-05",
+            "sectionHeading": "Cranium, Facial Bones & Fluoroscopic/Special Procedures — OML/IOML/AML, Waters/Caldwell/Towne, Upper GI/Barium Enema, Pediatric/Geriatric & Bariatric Adaptations",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Half-Value Layer (HVL)",
       "definition": "Thickness of absorbing material (mm Al) required to attenuate primary X-ray beam intensity by exactly 50% (I = I0 / 2^n); quantifies beam quality/penetrability and rises with kVp or filtration.",
-      "unitId": "arrt-d2-radiation-safety-biology"
+      "unitId": "arrt-d2-radiation-safety-biology",
+      "id": "arrt-radiography-foundation-pilot-term-36486a8fa60d0ed7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "half-value layer (hvl)",
+          "half-value layer",
+          "hvl"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "arrt-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "arrt-ch-02",
+            "chapterTitle": "Chapter 2: Radiation Physics, Radiobiology & Radiation Protection",
+            "sectionId": "arrt-ch-02-sec-01",
+            "sectionHeading": "X-Ray Production & Interactions — Bremsstrahlung, Characteristic, Photoelectric Absorption, Compton Scatter & Attenuation/HVL",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Law of Bergonie & Tribondeau",
       "definition": "Foundational radiobiology principle stating cells are most radiosensitive when immature/undifferentiated, rapidly dividing (mitotic M-phase, lymphocytes, embryonic organogenesis), and metabolically active.",
-      "unitId": "arrt-d2-radiation-safety-biology"
+      "unitId": "arrt-d2-radiation-safety-biology",
+      "id": "arrt-radiography-foundation-pilot-term-13617df155226e72",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "law of bergonie & tribondeau"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "arrt-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "arrt-ch-02",
+            "chapterTitle": "Chapter 2: Radiation Physics, Radiobiology & Radiation Protection",
+            "sectionId": "arrt-ch-02-sec-02",
+            "sectionHeading": "Radiobiology — LET, RBE, Direct vs. Indirect Action, Law of Bergonie & Tribondeau, Deterministic vs. Stochastic Effects & Acute Radiation Syndrome",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Deterministic vs. Stochastic Effects",
       "definition": "Deterministic tissue reactions (erythema >= 2 Gy, cataracts, ARS) have a dose threshold with severity increasing with dose; stochastic effects (cancer, genetic) follow LNT with no threshold and probability increasing with dose.",
-      "unitId": "arrt-d2-radiation-safety-biology"
+      "unitId": "arrt-d2-radiation-safety-biology",
+      "id": "arrt-radiography-foundation-pilot-term-67c18b2e4e4fef13",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "deterministic vs. stochastic effects",
+          "deterministic",
+          "stochastic effects"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "arrt-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "arrt-ch-02",
+            "chapterTitle": "Chapter 2: Radiation Physics, Radiobiology & Radiation Protection",
+            "sectionId": "arrt-ch-02-sec-02",
+            "sectionHeading": "Radiobiology — LET, RBE, Direct vs. Indirect Action, Law of Bergonie & Tribondeau, Deterministic vs. Stochastic Effects & Acute Radiation Syndrome",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "NCRP Report #116 Dose Limits",
       "definition": "Effective/equivalent caps: 50 mSv/yr occupational whole body, 10 mSv × age cumulative, 150 mSv lens, 500 mSv extremities, 0.5 mSv/mo & 5 mSv total declared embryo/fetus, and 1 mSv/yr general public/students < 18.",
-      "unitId": "arrt-d2-radiation-safety-biology"
+      "unitId": "arrt-d2-radiation-safety-biology",
+      "id": "arrt-radiography-foundation-pilot-term-3617d7d48ca59a68"
     },
     {
       "term": "OSL & TLD Personal Dosimetry",
       "definition": "Personnel monitors: OSL (Al2O3:C laser-read, 0.01 mSv, re-readable) worn at collar OUTSIDE lead apron (primary) and waist UNDER apron (declared fetal); TLD (LiF heat-read) widely used for extremity rings.",
-      "unitId": "arrt-d2-radiation-safety-biology"
+      "unitId": "arrt-d2-radiation-safety-biology",
+      "id": "arrt-radiography-foundation-pilot-term-e88b013e8c146032"
     },
     {
       "term": "Inverse Square Law & Structural Barriers",
       "definition": "Distance protection law I2 = I1 × (d1/d2)² paired with room shielding: Primary barriers (1/16 in Pb up to 7 ft) block direct beam, whereas Secondary barriers & control booths (1/32 in Pb, U = 1) block scatter and leakage (<= 1 mGy/hr at 1 m).",
-      "unitId": "arrt-d2-radiation-safety-biology"
+      "unitId": "arrt-d2-radiation-safety-biology",
+      "id": "arrt-radiography-foundation-pilot-term-48c5a36a0090f5ca"
     },
     {
       "term": "Line Focus Principle & Anode Heel Effect",
       "definition": "Angling the tungsten target (7°–17°) creates a smaller effective focal spot for sharpness while preserving a large actual heat track, causing stronger intensity on the cathode side (place thicker anatomy under cathode).",
-      "unitId": "arrt-d3-image-production-equipment"
+      "unitId": "arrt-d3-image-production-equipment",
+      "id": "arrt-radiography-foundation-pilot-term-9e1ab88a96daedae"
     },
     {
       "term": "15% kVp Rule & Direct Square Law",
       "definition": "Exposure maintenance laws: +15% kVp doubles receptor exposure (halve mAs to cut patient dose); increasing SID requires higher compensating mAs via mAs2 = mAs1 × (SID2 / SID1)².",
-      "unitId": "arrt-d3-image-production-equipment"
+      "unitId": "arrt-d3-image-production-equipment",
+      "id": "arrt-radiography-foundation-pilot-term-4d0252a9f7beec71"
     },
     {
       "term": "Automatic Exposure Control (AEC)",
       "definition": "Ionization-chamber system terminating exposure TIME once target receptor charge is reached; requires accurate kVp, chamber choice, centering (metal over cell overexposes), and backup timer (<= 600 mAs).",
-      "unitId": "arrt-d3-image-production-equipment"
+      "unitId": "arrt-d3-image-production-equipment",
+      "id": "arrt-radiography-foundation-pilot-term-f4ea72234e1fd209",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "automatic exposure control (aec)",
+          "automatic exposure control",
+          "aec"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "arrt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "arrt-ch-03",
+            "chapterTitle": "Chapter 3: Image Production, Exposure & Digital Equipment Operation",
+            "sectionId": "arrt-ch-03-sec-02",
+            "sectionHeading": "Technical Exposure Factors — mAs, 15% kVp Rule, Reciprocity Law, Direct Square Law SID Compensation, Focal Spot & Automatic Exposure Control (AEC)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Grid Conversion Factor & Grid Cutoff",
       "definition": "Technique compensation mAs2 = mAs1 × (GCF2/GCF1) (No grid=1, 8:1=4, 12:1=5, 16:1=6); misalignment causes bilateral peripheral cutoff (upside-down/off-focus) or uniform whole-image exposure loss (off-level/off-center).",
-      "unitId": "arrt-d3-image-production-equipment"
+      "unitId": "arrt-d3-image-production-equipment",
+      "id": "arrt-radiography-foundation-pilot-term-93cb3f73531d302f"
     },
     {
       "term": "CR PSP vs. Indirect & Direct DR",
       "definition": "Digital capture modes: CR uses BaFX:Eu photostimulable phosphor scanned by laser; Indirect DR converts X-rays to light via CsI/Gd2O2S then charge via a-Si TFTs; Direct DR uses amorphous selenium (a-Se) directly to charge.",
-      "unitId": "arrt-d3-image-production-equipment"
+      "unitId": "arrt-d3-image-production-equipment",
+      "id": "arrt-radiography-foundation-pilot-term-1acb38fb9cc9ffec"
     },
     {
       "term": "Pixel Pitch, Nyquist & Deviation Index",
       "definition": "Pixel Pitch = FOV / Matrix caps spatial resolution at Nyquist = 1 / (2 × pitch) lp/mm; IEC Deviation Index DI = 10 × log10(EI / EI_T) detects dose creep (+3 = 2× dose) or underexposure (-3 = ½ dose).",
-      "unitId": "arrt-d3-image-production-equipment"
+      "unitId": "arrt-d3-image-production-equipment",
+      "id": "arrt-radiography-foundation-pilot-term-3cb78e01a5380c10"
     },
     {
       "term": "Radiographic QC Tolerances & DICOM/HL7",
       "definition": "Equipment limits: reproducibility <= 5%, linearity <= 5%, kVp ±5%, timer ±5% (> 10 ms), collimation ±2% SID, TG18-QC/SMPTE displays; DICOM standardizes medical images while HL7 transfers clinical text orders/reports.",
-      "unitId": "arrt-d3-image-production-equipment"
+      "unitId": "arrt-d3-image-production-equipment",
+      "id": "arrt-radiography-foundation-pilot-term-137ad70edf22da65"
     },
     {
       "term": "PA Chest & Left Lateral Decubitus Abdomen",
       "definition": "PA chest (72 in SID, T7, >= 10 posterior ribs, zero clavicular rotation) minimizes heart magnification; Left Lateral Decubitus abdomen (left down 5–10 min, horizontal CR) floats free intraperitoneal air cleanly over the right liver.",
-      "unitId": "arrt-d4-procedures-evaluation"
+      "unitId": "arrt-d4-procedures-evaluation",
+      "id": "arrt-radiography-foundation-pilot-term-e08587856d2d1dfc"
     },
     {
       "term": "Scaphoid Ulnar Deviation & Elbow Fat Pads",
       "definition": "PA wrist with ulnar deviation (+10°–15° cephalad) elongates the frequently fractured scaphoid; strict 90° lateral elbow flexion reveals an elevated posterior fat pad indicating occult intra-articular fracture.",
-      "unitId": "arrt-d4-procedures-evaluation"
+      "unitId": "arrt-d4-procedures-evaluation",
+      "id": "arrt-radiography-foundation-pilot-term-4a718eaa71b679ac"
     },
     {
       "term": "Grashey Method & Scapular Y-View",
       "definition": "Trauma-safe shoulder projections: 35°–45° posterior oblique Grashey opens the glenohumeral joint space cleanly, while the 45°–60° anterior oblique Scapular Y-View profiles anterior vs. posterior humeral head dislocation.",
-      "unitId": "arrt-d4-procedures-evaluation"
+      "unitId": "arrt-d4-procedures-evaluation",
+      "id": "arrt-radiography-foundation-pilot-term-6444495abdda08aa"
     },
     {
       "term": "Ankle Mortise & Danelius-Miller Cross-Table Hip",
       "definition": "15°–20° medial leg rotation aligns the intermalleolar plane parallel to the IR to open the ankle mortise; Danelius-Miller axiolateral cross-table hip images trauma femoral neck fractures without rotating the injured leg.",
-      "unitId": "arrt-d4-procedures-evaluation"
+      "unitId": "arrt-d4-procedures-evaluation",
+      "id": "arrt-radiography-foundation-pilot-term-c6ef8941b5d75eba"
     },
     {
       "term": "Cervical Obliques & Lumbar Scotty Dog",
       "definition": "45° cervical obliques open intervertebral foramina (AP 15°–20° cephalad upside; PA caudad downside); 45° lumbar obliques open zygapophyseal joints (LPO/RPO downside), with the Scotty Dog neck representing the pars interarticularis.",
-      "unitId": "arrt-d4-procedures-evaluation"
+      "unitId": "arrt-d4-procedures-evaluation",
+      "id": "arrt-radiography-foundation-pilot-term-862c3208f1643a75"
     },
     {
       "term": "Towne, Caldwell & Waters Projections",
       "definition": "Core cranial/sinus views: Towne (30° caudad OML / 37° IOML) shows occipital/foramen magnum; Caldwell (15° caudad OML) puts petrous ridges in lower 1/3 orbits (frontal/ethmoid); Waters (OML 37°) drops petrous below maxillary sinuses.",
-      "unitId": "arrt-d4-procedures-evaluation"
+      "unitId": "arrt-d4-procedures-evaluation",
+      "id": "arrt-radiography-foundation-pilot-term-4b4cfabf2fb64748"
     },
     {
       "term": "Additive vs. Destructive Pathology Adaptation",
       "definition": "Technique adjustment rule: additive pathologies raising tissue attenuation (pleural effusion, ascites, Paget’s disease) require INCREASED exposure, while destructive pathologies (osteoporosis, emphysema, pneumothorax) require DECREASED exposure.",
-      "unitId": "arrt-d4-procedures-evaluation"
+      "unitId": "arrt-d4-procedures-evaluation",
+      "id": "arrt-radiography-foundation-pilot-term-f04c7a0720d215a9"
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7280,5 +7553,1399 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "arrt-diag-01-patient-care-ethics",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "arrt-diag-01-patient-care-ethics@arrt-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/arrt_radiography_foundation_pilot_learning_library.json#diagrams/arrt-diag-01-patient-care-ethics",
+      "title": "Patient Care, Ethics, Infection Control, Contrast Screening & Emergency Triage",
+      "caption": "Visual clinical safety guide integrating ARRT Ethics & Torts, safe transfers & tube/line boundaries, CDC Transmission-Based Precautions, Contrast osmolality/renal/metformin rules, and Anaphylaxis vs. Vasovagal emergency response.",
+      "description": "Diagram organizing Domain 1 clinical safety into two panels: Panel 1 covers ARRT Code aspirational versus Rules enforceable, informed consent physician duty, assault threat versus battery unconsented touch, false imprisonment, respondeat superior, two patient identifiers, transferring toward the strong side, Foley below bladder, chest tube below chest unclamped, IV 18 to 24 inches above vein, Contact gown and gloves with soap and water for C diff, Droplet surgical mask, Airborne N95 and negative pressure room for TB measles varicella, and sterile 1-inch border above waist. Panel 2 covers negative air versus positive barium contraindicated in perforation and iodinated nonionic low-osmolality contrast, eGFR and creatinine renal screening, 48-hour metformin hold in AKI or eGFR under 30, normal adult vitals, anaphylaxis hypotension tachycardia stridor treated first-line with epinephrine versus vasovagal hypotension bradycardia, and CPR 100 to 120 per minute.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Patient Care, Ethics, Infection Control & Contrast Safety"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Ethics, Transfers, Lines & Asepsis"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Rules = Enforceable · Consent = MD · Assault ≠ Battery"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "2 IDs (Name+DOB) · Transfer Strong Side · Wide Base"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Foley < Bladder · Chest Tube < Chest (NEVER Clamp)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Contact=Gown/Gloves(C.diff=Soap) · Droplet=Mask · Air=N95"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Sterile: Front Chest-Waist · 1-in Border · Release Tourniquet 1st"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Contrast Media & Emergency Triage"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "BaSO4: NO Perforation · Nonionic = Low Osmolality"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Screen eGFR/Creatinine · Hold Metformin 48h (eGFR < 30)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Vitals: HR 60-100 · RR 12-20 · BP < 120/80 · SpO2 95-100%"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Anaphylaxis (↓BP + ↑HR + Stridor) -> EPINEPHRINE #1"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Vasovagal (↓BP + ↓HR) -> Legs Up / Atropine · CPR 100-120/min"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Patient Care, Ethics, Infection Control & Contrast Safety"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Ethics, Transfers, Lines & Asepsis"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Rules = Enforceable · Consent = MD · Assault ≠ Battery"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "2 IDs (Name+DOB) · Transfer Strong Side · Wide Base"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Foley < Bladder · Chest Tube < Chest (NEVER Clamp)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Contact=Gown/Gloves(C.diff=Soap) · Droplet=Mask · Air=N95"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Sterile: Front Chest-Waist · 1-in Border · Release Tourniquet 1st"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Contrast Media & Emergency Triage"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "BaSO4: NO Perforation · Nonionic = Low Osmolality"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Screen eGFR/Creatinine · Hold Metformin 48h (eGFR < 30)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Vitals: HR 60-100 · RR 12-20 · BP < 120/80 · SpO2 95-100%"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Anaphylaxis (↓BP + ↑HR + Stridor) -> EPINEPHRINE #1"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Vasovagal (↓BP + ↓HR) -> Legs Up / Atropine · CPR 100-120/min"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Patient Care, Ethics, Infection Control, Contrast Screening & Emergency Triage",
+        "caption": "Visual clinical safety guide integrating ARRT Ethics & Torts, safe transfers & tube/line boundaries, CDC Transmission-Based Precautions, Contrast osmolality/renal/metformin rules, and Anaphylaxis vs. Vasovagal emergency response.",
+        "description": "Diagram organizing Domain 1 clinical safety into two panels: Panel 1 covers ARRT Code aspirational versus Rules enforceable, informed consent physician duty, assault threat versus battery unconsented touch, false imprisonment, respondeat superior, two patient identifiers, transferring toward the strong side, Foley below bladder, chest tube below chest unclamped, IV 18 to 24 inches above vein, Contact gown and gloves with soap and water for C diff, Droplet surgical mask, Airborne N95 and negative pressure room for TB measles varicella, and sterile 1-inch border above waist. Panel 2 covers negative air versus positive barium contraindicated in perforation and iodinated nonionic low-osmolality contrast, eGFR and creatinine renal screening, 48-hour metformin hold in AKI or eGFR under 30, normal adult vitals, anaphylaxis hypotension tachycardia stridor treated first-line with epinephrine versus vasovagal hypotension bradycardia, and CPR 100 to 120 per minute.",
+        "orderedLabels": [
+          "Patient Care, Ethics, Infection Control & Contrast Safety",
+          "Ethics, Transfers, Lines & Asepsis",
+          "Rules = Enforceable · Consent = MD · Assault ≠ Battery",
+          "2 IDs (Name+DOB) · Transfer Strong Side · Wide Base",
+          "Foley < Bladder · Chest Tube < Chest (NEVER Clamp)",
+          "Contact=Gown/Gloves(C.diff=Soap) · Droplet=Mask · Air=N95",
+          "Sterile: Front Chest-Waist · 1-in Border · Release Tourniquet 1st",
+          "Contrast Media & Emergency Triage",
+          "BaSO4: NO Perforation · Nonionic = Low Osmolality",
+          "Screen eGFR/Creatinine · Hold Metformin 48h (eGFR < 30)",
+          "Vitals: HR 60-100 · RR 12-20 · BP < 120/80 · SpO2 95-100%",
+          "Anaphylaxis (↓BP + ↑HR + Stridor) -> EPINEPHRINE #1",
+          "Vasovagal (↓BP + ↓HR) -> Legs Up / Atropine · CPR 100-120/min"
+        ],
+        "orderedText": "Title: Patient Care, Ethics, Infection Control, Contrast Screening & Emergency Triage\n\nCaption: Visual clinical safety guide integrating ARRT Ethics & Torts, safe transfers & tube/line boundaries, CDC Transmission-Based Precautions, Contrast osmolality/renal/metformin rules, and Anaphylaxis vs. Vasovagal emergency response.\n\nDescription: Diagram organizing Domain 1 clinical safety into two panels: Panel 1 covers ARRT Code aspirational versus Rules enforceable, informed consent physician duty, assault threat versus battery unconsented touch, false imprisonment, respondeat superior, two patient identifiers, transferring toward the strong side, Foley below bladder, chest tube below chest unclamped, IV 18 to 24 inches above vein, Contact gown and gloves with soap and water for C diff, Droplet surgical mask, Airborne N95 and negative pressure room for TB measles varicella, and sterile 1-inch border above waist. Panel 2 covers negative air versus positive barium contraindicated in perforation and iodinated nonionic low-osmolality contrast, eGFR and creatinine renal screening, 48-hour metformin hold in AKI or eGFR under 30, normal adult vitals, anaphylaxis hypotension tachycardia stridor treated first-line with epinephrine versus vasovagal hypotension bradycardia, and CPR 100 to 120 per minute.\n\nDiagram labels in source reading order:\n1. Patient Care, Ethics, Infection Control & Contrast Safety\n2. Ethics, Transfers, Lines & Asepsis\n3. Rules = Enforceable · Consent = MD · Assault ≠ Battery\n4. 2 IDs (Name+DOB) · Transfer Strong Side · Wide Base\n5. Foley < Bladder · Chest Tube < Chest (NEVER Clamp)\n6. Contact=Gown/Gloves(C.diff=Soap) · Droplet=Mask · Air=N95\n7. Sterile: Front Chest-Waist · 1-in Border · Release Tourniquet 1st\n8. Contrast Media & Emergency Triage\n9. BaSO4: NO Perforation · Nonionic = Low Osmolality\n10. Screen eGFR/Creatinine · Hold Metformin 48h (eGFR < 30)\n11. Vitals: HR 60-100 · RR 12-20 · BP < 120/80 · SpO2 95-100%\n12. Anaphylaxis (↓BP + ↑HR + Stridor) -> EPINEPHRINE #1\n13. Vasovagal (↓BP + ↓HR) -> Legs Up / Atropine · CPR 100-120/min"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "2223978ed460ab65a5d019663d7ba1877c37aabf59b0c6400ae0b4fd79a5112a",
+        "legacyMetadata": "bc18aab76306fb470b75c2e3fac7590804eed656be2dc94c4a178f09e00315f4",
+        "nativeVector": "47ccae0738601fa2ea8f00650863b09515626a20ee2d5ee109fe000018ea7fef",
+        "orderedLabels": "2f743cbadf9520ac2c1bb513f2a5126c4ec5c28bd0b3744287f0cc3a03336558",
+        "completeTextAlternative": "016e536cede1d23fffe3232dbee9187a588ef81d780f7927d3ba85301c1aa916"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "arrt-diag-02-radiation-safety-biology",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "arrt-diag-02-radiation-safety-biology@arrt-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/arrt_radiography_foundation_pilot_learning_library.json#diagrams/arrt-diag-02-radiation-safety-biology",
+      "title": "X-Ray Interactions, Radiobiology, NCRP Dose Limits & ALARA Shielding",
+      "caption": "Visual radiation physics and protection matrix mapping Bremsstrahlung/Characteristic output, Photoelectric vs. Compton interactions, radiobiology laws, NCRP MPD limits, OSL/TLD placement, and ALARA/Inverse Square shielding.",
+      "description": "Diagram mapping Domain 2 radiation safety into two panels: Panel 1 covers over 99 percent anode heat and under 1 percent X-rays, Bremsstrahlung 80 to 85 percent, tungsten K-characteristic at or above 70 kVp, Photoelectric inner-shell absorption creating contrast and patient dose proportional to Z cubed, Compton outer-shell fog and staff scatter, HVL remaining intensity I0 over 2 to the n, low-LET indirect water radiolysis, Law of Bergonie and Tribondeau, and Deterministic threshold severity versus Stochastic linear non-threshold probability. Panel 2 covers NCRP limits 50 mSv per year occupational, 10 mSv times age cumulative, 150 mSv lens, 500 mSv extremities, 0.5 mSv per month and 5 mSv total embryo-fetus, 1 mSv public, OSL collar outside and fetal waist under, filtration at least 2.5 mm Al, fluoroscopy 15 in stationary and 12 in mobile SSD with 5-minute timer, Inverse Square Law, 0.5 mm Pb aprons, 1/16 in Pb primary versus 1/32 in Pb secondary barriers, and 6-foot mobile cord.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Radiation Physics, Radiobiology & Radiation Protection"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "X-Ray Production, Tissue & Radiobiology"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": ">99% Heat · Brems 80-85% · W K-Char ≥ 70 kVp (69.5 keV)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Photoelectric (∝ Z3): Contrast+Dose · Compton: Fog+Staff"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "HVL: I = I0 / 2^n (↑kVp/Filt -> ↑HVL; mAs = No Effect)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Low-LET X-Ray: Indirect H2O Radiolysis · M-Phase Sensitive"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Deterministic=Threshold/Severity · Stochastic=LNT/Probability"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "NCRP Dose Limits, ALARA & Shielding"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Occ: 50 mSv/yr · 10×Age · Fetal: 0.5/mo, 5 Total · Pub: 1"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "OSL(Al2O3)/TLD(LiF): Collar OUTSIDE · Fetal Waist UNDER"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Filtration ≥ 2.5 mm Al · Fluoro: 15/12 in SSD, 5-Min Timer"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "I2 = I1(d1/d2)2 · Apron 0.5 mm Pb · Mobile Cord ≥ 6 ft"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Primary=1/16 in Pb (≤7 ft) · Secondary/Booth=1/32 in Pb (U=1)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Radiation Physics, Radiobiology & Radiation Protection"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "X-Ray Production, Tissue & Radiobiology"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": ">99% Heat · Brems 80-85% · W K-Char ≥ 70 kVp (69.5 keV)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Photoelectric (∝ Z3): Contrast+Dose · Compton: Fog+Staff"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "HVL: I = I0 / 2^n (↑kVp/Filt -> ↑HVL; mAs = No Effect)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Low-LET X-Ray: Indirect H2O Radiolysis · M-Phase Sensitive"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Deterministic=Threshold/Severity · Stochastic=LNT/Probability"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "NCRP Dose Limits, ALARA & Shielding"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Occ: 50 mSv/yr · 10×Age · Fetal: 0.5/mo, 5 Total · Pub: 1"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "OSL(Al2O3)/TLD(LiF): Collar OUTSIDE · Fetal Waist UNDER"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Filtration ≥ 2.5 mm Al · Fluoro: 15/12 in SSD, 5-Min Timer"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "I2 = I1(d1/d2)2 · Apron 0.5 mm Pb · Mobile Cord ≥ 6 ft"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Primary=1/16 in Pb (≤7 ft) · Secondary/Booth=1/32 in Pb (U=1)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "X-Ray Interactions, Radiobiology, NCRP Dose Limits & ALARA Shielding",
+        "caption": "Visual radiation physics and protection matrix mapping Bremsstrahlung/Characteristic output, Photoelectric vs. Compton interactions, radiobiology laws, NCRP MPD limits, OSL/TLD placement, and ALARA/Inverse Square shielding.",
+        "description": "Diagram mapping Domain 2 radiation safety into two panels: Panel 1 covers over 99 percent anode heat and under 1 percent X-rays, Bremsstrahlung 80 to 85 percent, tungsten K-characteristic at or above 70 kVp, Photoelectric inner-shell absorption creating contrast and patient dose proportional to Z cubed, Compton outer-shell fog and staff scatter, HVL remaining intensity I0 over 2 to the n, low-LET indirect water radiolysis, Law of Bergonie and Tribondeau, and Deterministic threshold severity versus Stochastic linear non-threshold probability. Panel 2 covers NCRP limits 50 mSv per year occupational, 10 mSv times age cumulative, 150 mSv lens, 500 mSv extremities, 0.5 mSv per month and 5 mSv total embryo-fetus, 1 mSv public, OSL collar outside and fetal waist under, filtration at least 2.5 mm Al, fluoroscopy 15 in stationary and 12 in mobile SSD with 5-minute timer, Inverse Square Law, 0.5 mm Pb aprons, 1/16 in Pb primary versus 1/32 in Pb secondary barriers, and 6-foot mobile cord.",
+        "orderedLabels": [
+          "Radiation Physics, Radiobiology & Radiation Protection",
+          "X-Ray Production, Tissue & Radiobiology",
+          ">99% Heat · Brems 80-85% · W K-Char ≥ 70 kVp (69.5 keV)",
+          "Photoelectric (∝ Z3): Contrast+Dose · Compton: Fog+Staff",
+          "HVL: I = I0 / 2^n (↑kVp/Filt -> ↑HVL; mAs = No Effect)",
+          "Low-LET X-Ray: Indirect H2O Radiolysis · M-Phase Sensitive",
+          "Deterministic=Threshold/Severity · Stochastic=LNT/Probability",
+          "NCRP Dose Limits, ALARA & Shielding",
+          "Occ: 50 mSv/yr · 10×Age · Fetal: 0.5/mo, 5 Total · Pub: 1",
+          "OSL(Al2O3)/TLD(LiF): Collar OUTSIDE · Fetal Waist UNDER",
+          "Filtration ≥ 2.5 mm Al · Fluoro: 15/12 in SSD, 5-Min Timer",
+          "I2 = I1(d1/d2)2 · Apron 0.5 mm Pb · Mobile Cord ≥ 6 ft",
+          "Primary=1/16 in Pb (≤7 ft) · Secondary/Booth=1/32 in Pb (U=1)"
+        ],
+        "orderedText": "Title: X-Ray Interactions, Radiobiology, NCRP Dose Limits & ALARA Shielding\n\nCaption: Visual radiation physics and protection matrix mapping Bremsstrahlung/Characteristic output, Photoelectric vs. Compton interactions, radiobiology laws, NCRP MPD limits, OSL/TLD placement, and ALARA/Inverse Square shielding.\n\nDescription: Diagram mapping Domain 2 radiation safety into two panels: Panel 1 covers over 99 percent anode heat and under 1 percent X-rays, Bremsstrahlung 80 to 85 percent, tungsten K-characteristic at or above 70 kVp, Photoelectric inner-shell absorption creating contrast and patient dose proportional to Z cubed, Compton outer-shell fog and staff scatter, HVL remaining intensity I0 over 2 to the n, low-LET indirect water radiolysis, Law of Bergonie and Tribondeau, and Deterministic threshold severity versus Stochastic linear non-threshold probability. Panel 2 covers NCRP limits 50 mSv per year occupational, 10 mSv times age cumulative, 150 mSv lens, 500 mSv extremities, 0.5 mSv per month and 5 mSv total embryo-fetus, 1 mSv public, OSL collar outside and fetal waist under, filtration at least 2.5 mm Al, fluoroscopy 15 in stationary and 12 in mobile SSD with 5-minute timer, Inverse Square Law, 0.5 mm Pb aprons, 1/16 in Pb primary versus 1/32 in Pb secondary barriers, and 6-foot mobile cord.\n\nDiagram labels in source reading order:\n1. Radiation Physics, Radiobiology & Radiation Protection\n2. X-Ray Production, Tissue & Radiobiology\n3. >99% Heat · Brems 80-85% · W K-Char ≥ 70 kVp (69.5 keV)\n4. Photoelectric (∝ Z3): Contrast+Dose · Compton: Fog+Staff\n5. HVL: I = I0 / 2^n (↑kVp/Filt -> ↑HVL; mAs = No Effect)\n6. Low-LET X-Ray: Indirect H2O Radiolysis · M-Phase Sensitive\n7. Deterministic=Threshold/Severity · Stochastic=LNT/Probability\n8. NCRP Dose Limits, ALARA & Shielding\n9. Occ: 50 mSv/yr · 10×Age · Fetal: 0.5/mo, 5 Total · Pub: 1\n10. OSL(Al2O3)/TLD(LiF): Collar OUTSIDE · Fetal Waist UNDER\n11. Filtration ≥ 2.5 mm Al · Fluoro: 15/12 in SSD, 5-Min Timer\n12. I2 = I1(d1/d2)2 · Apron 0.5 mm Pb · Mobile Cord ≥ 6 ft\n13. Primary=1/16 in Pb (≤7 ft) · Secondary/Booth=1/32 in Pb (U=1)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "7f9af4771e23bb8c6b8a19afccd530b06fa36ea4c212bd0091c4dd7271d12c04",
+        "legacyMetadata": "23d2906d24671ed206b41e9e2364c1c6bb196a495926f85aa1a48aeff7178758",
+        "nativeVector": "19eee6546fd0c6cd9c829f6a8d9d4d1b33a565cfb66d406db0a4ee6392032e4a",
+        "orderedLabels": "15dcb79f20778d90e9e1922ebc45767c4f30cedd04fbdd2fcf4bcaecc104fc7d",
+        "completeTextAlternative": "baa8d96db7b2c66f49a9a0bbc36ccf716a9e677bdd8ff61a73abbcfb03507754"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "arrt-diag-03-image-production-equipment",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "arrt-diag-03-image-production-equipment@arrt-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/arrt_radiography_foundation_pilot_learning_library.json#diagrams/arrt-diag-03-image-production-equipment",
+      "title": "X-Ray Tube, Exposure Math, Grids, Digital Detectors (CR/DR) & QC Tolerances",
+      "caption": "Visual image production blueprint uniting Line Focus, Anode Heel Effect, Heat Units, 15% kVp & Direct Square Laws, Grid Conversion & Magnification, CR/DR detectors, Nyquist/DI equations, and QC tolerances.",
+      "description": "Diagram detailing Domain 3 image production in two panels: Panel 1 covers Line Focus principle, Anode Heel Effect putting thicker anatomy at the cathode, High-Frequency generator under 1 percent ripple and 1.41 heat unit multiplier, 15 percent kVp rule halving or doubling mAs, Direct Square Law mAs2 equals mAs1 times SID2 over SID1 squared, AEC time control and backup timer, Grid Conversion Factors 1 to 6, grid cutoff patterns, Magnification Factor SID over SOD, and part tilt foreshortening versus tube or IR tilt elongation. Panel 2 covers CR PSP barium fluorohalide, DR indirect CsI and amorphous silicon versus direct amorphous selenium, pixel pitch FOV over matrix, Nyquist 1 over 2 times pitch, 2 to the n bit grayscale, Deviation Index 10 log10 EI over target, Window Width contrast and Window Level brightness, QC tolerances reproducibility and linearity 5 percent or less, kVp plus or minus 5 percent, collimation 2 percent SID, artifacts quantum mottle, Moire, ghosting, saturation, and DICOM images versus HL7 text.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Image Production, Exposure Math & Digital Equipment QC"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Tube, Exposure Laws, Grids & Geometry"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Heel: Thick at CATHODE · HU = kVp×mAs×(1.0/1.35/1.41)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "+15% kVp -> 1⁄2 mAs · Direct Sq: mAs2 = mAs1×(SID2/SID1)2"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "AEC = Time Only (Metal=Over, Air=Under, Backup≤600 mAs)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "GCF: 0=1 · 6:1=3 · 8:1=4 · 12:1=5 · 16:1=6 · MF = SID/SOD"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Upside-Down/Off-Focus=Sides · Part Tilt=Foreshorten · Tube=Elongate"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "CR/DR Detectors, DI & Quality Control"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "CR=PSP · Indirect DR=CsI/a-Si · Direct DR=a-Se (No Light)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Pitch=FOV/Matrix · Nyquist=1/(2×Pitch) · Shades=2^bits"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "DI = 10·log10(EI/EI_T): +3=2×, -3=1⁄2 · WW=Contrast, WL=Bright"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "QC: Repro/Lin ≤ 5% · kVp/Timer ±5% · Collimate ±2% SID"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Mottle=Low mAs · Moire=Grid/Scan · DICOM=Images · HL7=Text"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Image Production, Exposure Math & Digital Equipment QC"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Tube, Exposure Laws, Grids & Geometry"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Heel: Thick at CATHODE · HU = kVp×mAs×(1.0/1.35/1.41)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "+15% kVp -> 1⁄2 mAs · Direct Sq: mAs2 = mAs1×(SID2/SID1)2"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "AEC = Time Only (Metal=Over, Air=Under, Backup≤600 mAs)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "GCF: 0=1 · 6:1=3 · 8:1=4 · 12:1=5 · 16:1=6 · MF = SID/SOD"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Upside-Down/Off-Focus=Sides · Part Tilt=Foreshorten · Tube=Elongate"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "CR/DR Detectors, DI & Quality Control"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "CR=PSP · Indirect DR=CsI/a-Si · Direct DR=a-Se (No Light)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Pitch=FOV/Matrix · Nyquist=1/(2×Pitch) · Shades=2^bits"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "DI = 10·log10(EI/EI_T): +3=2×, -3=1⁄2 · WW=Contrast, WL=Bright"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "QC: Repro/Lin ≤ 5% · kVp/Timer ±5% · Collimate ±2% SID"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Mottle=Low mAs · Moire=Grid/Scan · DICOM=Images · HL7=Text"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "X-Ray Tube, Exposure Math, Grids, Digital Detectors (CR/DR) & QC Tolerances",
+        "caption": "Visual image production blueprint uniting Line Focus, Anode Heel Effect, Heat Units, 15% kVp & Direct Square Laws, Grid Conversion & Magnification, CR/DR detectors, Nyquist/DI equations, and QC tolerances.",
+        "description": "Diagram detailing Domain 3 image production in two panels: Panel 1 covers Line Focus principle, Anode Heel Effect putting thicker anatomy at the cathode, High-Frequency generator under 1 percent ripple and 1.41 heat unit multiplier, 15 percent kVp rule halving or doubling mAs, Direct Square Law mAs2 equals mAs1 times SID2 over SID1 squared, AEC time control and backup timer, Grid Conversion Factors 1 to 6, grid cutoff patterns, Magnification Factor SID over SOD, and part tilt foreshortening versus tube or IR tilt elongation. Panel 2 covers CR PSP barium fluorohalide, DR indirect CsI and amorphous silicon versus direct amorphous selenium, pixel pitch FOV over matrix, Nyquist 1 over 2 times pitch, 2 to the n bit grayscale, Deviation Index 10 log10 EI over target, Window Width contrast and Window Level brightness, QC tolerances reproducibility and linearity 5 percent or less, kVp plus or minus 5 percent, collimation 2 percent SID, artifacts quantum mottle, Moire, ghosting, saturation, and DICOM images versus HL7 text.",
+        "orderedLabels": [
+          "Image Production, Exposure Math & Digital Equipment QC",
+          "Tube, Exposure Laws, Grids & Geometry",
+          "Heel: Thick at CATHODE · HU = kVp×mAs×(1.0/1.35/1.41)",
+          "+15% kVp -> 1⁄2 mAs · Direct Sq: mAs2 = mAs1×(SID2/SID1)2",
+          "AEC = Time Only (Metal=Over, Air=Under, Backup≤600 mAs)",
+          "GCF: 0=1 · 6:1=3 · 8:1=4 · 12:1=5 · 16:1=6 · MF = SID/SOD",
+          "Upside-Down/Off-Focus=Sides · Part Tilt=Foreshorten · Tube=Elongate",
+          "CR/DR Detectors, DI & Quality Control",
+          "CR=PSP · Indirect DR=CsI/a-Si · Direct DR=a-Se (No Light)",
+          "Pitch=FOV/Matrix · Nyquist=1/(2×Pitch) · Shades=2^bits",
+          "DI = 10·log10(EI/EI_T): +3=2×, -3=1⁄2 · WW=Contrast, WL=Bright",
+          "QC: Repro/Lin ≤ 5% · kVp/Timer ±5% · Collimate ±2% SID",
+          "Mottle=Low mAs · Moire=Grid/Scan · DICOM=Images · HL7=Text"
+        ],
+        "orderedText": "Title: X-Ray Tube, Exposure Math, Grids, Digital Detectors (CR/DR) & QC Tolerances\n\nCaption: Visual image production blueprint uniting Line Focus, Anode Heel Effect, Heat Units, 15% kVp & Direct Square Laws, Grid Conversion & Magnification, CR/DR detectors, Nyquist/DI equations, and QC tolerances.\n\nDescription: Diagram detailing Domain 3 image production in two panels: Panel 1 covers Line Focus principle, Anode Heel Effect putting thicker anatomy at the cathode, High-Frequency generator under 1 percent ripple and 1.41 heat unit multiplier, 15 percent kVp rule halving or doubling mAs, Direct Square Law mAs2 equals mAs1 times SID2 over SID1 squared, AEC time control and backup timer, Grid Conversion Factors 1 to 6, grid cutoff patterns, Magnification Factor SID over SOD, and part tilt foreshortening versus tube or IR tilt elongation. Panel 2 covers CR PSP barium fluorohalide, DR indirect CsI and amorphous silicon versus direct amorphous selenium, pixel pitch FOV over matrix, Nyquist 1 over 2 times pitch, 2 to the n bit grayscale, Deviation Index 10 log10 EI over target, Window Width contrast and Window Level brightness, QC tolerances reproducibility and linearity 5 percent or less, kVp plus or minus 5 percent, collimation 2 percent SID, artifacts quantum mottle, Moire, ghosting, saturation, and DICOM images versus HL7 text.\n\nDiagram labels in source reading order:\n1. Image Production, Exposure Math & Digital Equipment QC\n2. Tube, Exposure Laws, Grids & Geometry\n3. Heel: Thick at CATHODE · HU = kVp×mAs×(1.0/1.35/1.41)\n4. +15% kVp -> 1⁄2 mAs · Direct Sq: mAs2 = mAs1×(SID2/SID1)2\n5. AEC = Time Only (Metal=Over, Air=Under, Backup≤600 mAs)\n6. GCF: 0=1 · 6:1=3 · 8:1=4 · 12:1=5 · 16:1=6 · MF = SID/SOD\n7. Upside-Down/Off-Focus=Sides · Part Tilt=Foreshorten · Tube=Elongate\n8. CR/DR Detectors, DI & Quality Control\n9. CR=PSP · Indirect DR=CsI/a-Si · Direct DR=a-Se (No Light)\n10. Pitch=FOV/Matrix · Nyquist=1/(2×Pitch) · Shades=2^bits\n11. DI = 10·log10(EI/EI_T): +3=2×, -3=1⁄2 · WW=Contrast, WL=Bright\n12. QC: Repro/Lin ≤ 5% · kVp/Timer ±5% · Collimate ±2% SID\n13. Mottle=Low mAs · Moire=Grid/Scan · DICOM=Images · HL7=Text"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "7b9787f14c87609d731ed9ffbba1acffa3dce987b73b504e056d254c4d30ee7c",
+        "legacyMetadata": "7172aca3e0a2b9d045e83a43a3ef4a16fdd635ffd36eb68f4cffcc852baaccf9",
+        "nativeVector": "d0a6a714142d7875ecb65c67a464a2ca1504aefafb0663affd181889da4adf28",
+        "orderedLabels": "c6a50b679f8e5578a35e2d4884dc7a5a265777409795c126b364bb27028e3f2d",
+        "completeTextAlternative": "2e500bda2ea55fd5c11340e4af43f28bee3b48a09707ac9a0142b7e4b8d5cb50"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "arrt-diag-04-procedures-evaluation",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "arrt-diag-04-procedures-evaluation@arrt-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/arrt_radiography_foundation_pilot_learning_library.json#diagrams/arrt-diag-04-procedures-evaluation",
+      "title": "Radiographic Procedures — Chest/Abdomen, Extremities, Spine & Cranium",
+      "caption": "Visual positioning atlas summarizing Chest/Abdomen landmarks and decubitus rules, Upper/Lower Extremity trauma views, Spine obliques and Scotty Dog, Cranial baselines (Towne/Caldwell/Waters), GI fluoroscopy, and special populations.",
+      "description": "Diagram summarizing Domain 4 radiographic positioning in two panels: Panel 1 covers PA chest at 72 inches SID and T7 showing 10 posterior ribs, KUB at iliac crest on expiration, Left Lateral Decubitus for free air over liver, scaphoid ulnar deviation, 90-degree lateral elbow fat pads, Grashey open glenohumeral joint, Scapular Y trauma view, 15 to 20 degree medial ankle mortise, lateral knee 5 to 7 degree cephalad CR, routine pelvis 15 to 20 degree internal rotation, and trauma hip Danelius-Miller cross-table lateral. Panel 2 covers open-mouth C1-C2 odontoid, 72-inch lateral C-spine and Swimmers C7-T1, 45-degree cervical obliques intervertebral foramina, 45-degree lumbar Scotty Dog neck pars interarticularis, sacrum 15 degree cephalad versus coccyx 10 degree caudad, RAO sternum over heart, OML-IOML 7 degree difference, Towne 30 degree caudad OML, Caldwell 15 degree caudad, Waters 37 degree OML petrous below maxillary sinuses, UGI RAO duodenal bulb, and additive increase versus destructive decrease exposure adjustments.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Radiographic Procedures & Image Evaluation Atlas"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Chest, Abdomen & Appendicular Trauma"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "PA Chest: T7, 72 in, ≥10 Post Ribs · KUB: L4-5 Expiration"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Free Air = Left Lat Decub (Left DOWN over Right Liver)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Scaphoid=Ulnar Dev · Elbow=90° Fat Pad · Grashey=Glenoid"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Mortise=15-20° Med · Lat Knee=5-7° Ceph · Pelvis=15-20° Int"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Trauma Hip/Shoulder: NO Rotate (Danelius-Miller / Scapular Y)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Spine, Thorax, Cranium & Special Care"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "C-Spine: Open-Mouth · Swimmer (C7-T1) · 45° Foramina"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Lumbar 45°: Scotty Dog Neck = Pars · Sac 15°↑ / Coc 10°↓"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Sternum=15-20° RAO · Ribs: Above=Insp / Below=Exp"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Towne=30°↓ OML · Caldwell=15°↓ · Waters=OML 37° (Maxil)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "UGI RAO=Duod Bulb · Additive=↑Exp · Destructive=↓Exp"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Radiographic Procedures & Image Evaluation Atlas"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Chest, Abdomen & Appendicular Trauma"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "PA Chest: T7, 72 in, ≥10 Post Ribs · KUB: L4-5 Expiration"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Free Air = Left Lat Decub (Left DOWN over Right Liver)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Scaphoid=Ulnar Dev · Elbow=90° Fat Pad · Grashey=Glenoid"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Mortise=15-20° Med · Lat Knee=5-7° Ceph · Pelvis=15-20° Int"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Trauma Hip/Shoulder: NO Rotate (Danelius-Miller / Scapular Y)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Spine, Thorax, Cranium & Special Care"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "C-Spine: Open-Mouth · Swimmer (C7-T1) · 45° Foramina"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Lumbar 45°: Scotty Dog Neck = Pars · Sac 15°↑ / Coc 10°↓"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Sternum=15-20° RAO · Ribs: Above=Insp / Below=Exp"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Towne=30°↓ OML · Caldwell=15°↓ · Waters=OML 37° (Maxil)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "UGI RAO=Duod Bulb · Additive=↑Exp · Destructive=↓Exp"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Radiographic Procedures — Chest/Abdomen, Extremities, Spine & Cranium",
+        "caption": "Visual positioning atlas summarizing Chest/Abdomen landmarks and decubitus rules, Upper/Lower Extremity trauma views, Spine obliques and Scotty Dog, Cranial baselines (Towne/Caldwell/Waters), GI fluoroscopy, and special populations.",
+        "description": "Diagram summarizing Domain 4 radiographic positioning in two panels: Panel 1 covers PA chest at 72 inches SID and T7 showing 10 posterior ribs, KUB at iliac crest on expiration, Left Lateral Decubitus for free air over liver, scaphoid ulnar deviation, 90-degree lateral elbow fat pads, Grashey open glenohumeral joint, Scapular Y trauma view, 15 to 20 degree medial ankle mortise, lateral knee 5 to 7 degree cephalad CR, routine pelvis 15 to 20 degree internal rotation, and trauma hip Danelius-Miller cross-table lateral. Panel 2 covers open-mouth C1-C2 odontoid, 72-inch lateral C-spine and Swimmers C7-T1, 45-degree cervical obliques intervertebral foramina, 45-degree lumbar Scotty Dog neck pars interarticularis, sacrum 15 degree cephalad versus coccyx 10 degree caudad, RAO sternum over heart, OML-IOML 7 degree difference, Towne 30 degree caudad OML, Caldwell 15 degree caudad, Waters 37 degree OML petrous below maxillary sinuses, UGI RAO duodenal bulb, and additive increase versus destructive decrease exposure adjustments.",
+        "orderedLabels": [
+          "Radiographic Procedures & Image Evaluation Atlas",
+          "Chest, Abdomen & Appendicular Trauma",
+          "PA Chest: T7, 72 in, ≥10 Post Ribs · KUB: L4-5 Expiration",
+          "Free Air = Left Lat Decub (Left DOWN over Right Liver)",
+          "Scaphoid=Ulnar Dev · Elbow=90° Fat Pad · Grashey=Glenoid",
+          "Mortise=15-20° Med · Lat Knee=5-7° Ceph · Pelvis=15-20° Int",
+          "Trauma Hip/Shoulder: NO Rotate (Danelius-Miller / Scapular Y)",
+          "Spine, Thorax, Cranium & Special Care",
+          "C-Spine: Open-Mouth · Swimmer (C7-T1) · 45° Foramina",
+          "Lumbar 45°: Scotty Dog Neck = Pars · Sac 15°↑ / Coc 10°↓",
+          "Sternum=15-20° RAO · Ribs: Above=Insp / Below=Exp",
+          "Towne=30°↓ OML · Caldwell=15°↓ · Waters=OML 37° (Maxil)",
+          "UGI RAO=Duod Bulb · Additive=↑Exp · Destructive=↓Exp"
+        ],
+        "orderedText": "Title: Radiographic Procedures — Chest/Abdomen, Extremities, Spine & Cranium\n\nCaption: Visual positioning atlas summarizing Chest/Abdomen landmarks and decubitus rules, Upper/Lower Extremity trauma views, Spine obliques and Scotty Dog, Cranial baselines (Towne/Caldwell/Waters), GI fluoroscopy, and special populations.\n\nDescription: Diagram summarizing Domain 4 radiographic positioning in two panels: Panel 1 covers PA chest at 72 inches SID and T7 showing 10 posterior ribs, KUB at iliac crest on expiration, Left Lateral Decubitus for free air over liver, scaphoid ulnar deviation, 90-degree lateral elbow fat pads, Grashey open glenohumeral joint, Scapular Y trauma view, 15 to 20 degree medial ankle mortise, lateral knee 5 to 7 degree cephalad CR, routine pelvis 15 to 20 degree internal rotation, and trauma hip Danelius-Miller cross-table lateral. Panel 2 covers open-mouth C1-C2 odontoid, 72-inch lateral C-spine and Swimmers C7-T1, 45-degree cervical obliques intervertebral foramina, 45-degree lumbar Scotty Dog neck pars interarticularis, sacrum 15 degree cephalad versus coccyx 10 degree caudad, RAO sternum over heart, OML-IOML 7 degree difference, Towne 30 degree caudad OML, Caldwell 15 degree caudad, Waters 37 degree OML petrous below maxillary sinuses, UGI RAO duodenal bulb, and additive increase versus destructive decrease exposure adjustments.\n\nDiagram labels in source reading order:\n1. Radiographic Procedures & Image Evaluation Atlas\n2. Chest, Abdomen & Appendicular Trauma\n3. PA Chest: T7, 72 in, ≥10 Post Ribs · KUB: L4-5 Expiration\n4. Free Air = Left Lat Decub (Left DOWN over Right Liver)\n5. Scaphoid=Ulnar Dev · Elbow=90° Fat Pad · Grashey=Glenoid\n6. Mortise=15-20° Med · Lat Knee=5-7° Ceph · Pelvis=15-20° Int\n7. Trauma Hip/Shoulder: NO Rotate (Danelius-Miller / Scapular Y)\n8. Spine, Thorax, Cranium & Special Care\n9. C-Spine: Open-Mouth · Swimmer (C7-T1) · 45° Foramina\n10. Lumbar 45°: Scotty Dog Neck = Pars · Sac 15°↑ / Coc 10°↓\n11. Sternum=15-20° RAO · Ribs: Above=Insp / Below=Exp\n12. Towne=30°↓ OML · Caldwell=15°↓ · Waters=OML 37° (Maxil)\n13. UGI RAO=Duod Bulb · Additive=↑Exp · Destructive=↓Exp"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "8b6aa1c60ec9cfc47a5444c1f252373a19474c74c9c96edb0c94b93fb28abba5",
+        "legacyMetadata": "df0c06fc447d365746a2c1d0ae7f9e3b7121d5d3f8ed7b9ae47b2a3d99ef5365",
+        "nativeVector": "6f34bc73001e4fdbeabdecd5af596246555b54d804fae1d6780ca2c601eba33a",
+        "orderedLabels": "b6a424531be94ee6191c4eea2cb8369fa848cd8f7acd223623ef7e0d0066e3d4",
+        "completeTextAlternative": "ab34b54224d4a6af55e7726d4ac2ecc9a08700843e43429565fd1724c04d7d89"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

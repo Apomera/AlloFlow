@@ -128,7 +128,7 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/parapro_pack.json",
-      "sha256": "bb97db7e2b5bef0ec9a9d9215e13422d45f528837ef57659b85600ee9d2abdcc",
+      "sha256": "a7a50760ca654c5bb52d7b9fb39ee323bc7918c346975aab419bddc3f9fafc67",
       "learningLibraryUrl": "./test_prep/parapro_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/parapro_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/parapro_native_qa.json",
@@ -145,7 +145,7 @@
       ],
       "title": "Praxis Special Education: Foundational Knowledge (5355) — 200 Source Questions + 300 Guided Review",
       "shortTitle": "Special Education 5355 diagnostics",
-      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 109 distinct independent content kernels. Two independently authored 100-question diagnostic batches linked to a 12-chapter learning library, targeted skill practice, and an optional 120-question timed simulation. The official 5355 test currently has 120 selected-response questions in two hours; AlloFlow practice is not an official form or score.",
+      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 198 distinct independent content kernels. Two independently authored 100-question diagnostic batches linked to a 12-chapter learning library, targeted skill practice, and an optional 120-question timed simulation. The official 5355 test currently has 120 selected-response questions in two hours; AlloFlow practice is not an official form or score.",
       "disclaimer": "Independent preparation material. Not affiliated with or endorsed by ETS. The official Praxis Special Education: Foundational Knowledge (5355) test currently has 120 selected-response questions in two hours; the 100-item diagnostic batches are not official-length forms. Practice results are not official or scaled Praxis scores, pass predictions, licenses, legal advice, or substitutes for current federal, state, and local requirements.",
       "credentialOwner": "Educational Testing Service (ETS)",
       "status": "ready",
@@ -161,13 +161,13 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/special_education_5355_pack.json",
-      "sha256": "ea68a9f27f17eca27af42d8c463b02942f50717048fcd04a22036f3aa8dc6369",
+      "sha256": "275f3498fcf0c3df79e74a6a4c3131e498a9e3cbca9a948bf40ab866c0f2d3bb",
       "learningLibraryUrl": "./test_prep/special_education_5355_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/special_education_5355_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/special_education_5355_native_qa.json",
       "learningLibrarySha256": "1e0527cff03328cbac196c3caf730797fd74651997b1e229d2606de25dfe66e4",
       "learningLibraryQaSha256": "16cedbb4604863c1bfeb9c7cd589aa73561cb77e6188ece4a74fe9f8e9a74244",
-      "nativeQaSha256": "847404ee011b00c061fb7fb2569b3875435ba95c008b588450d77b3e6e036683"
+      "nativeQaSha256": "8d052a9dee017dc440961364a6df53eb7f9a25639f10af606b436a0e46d6e537"
     },
     {
       "id": "praxis-school-counselor-5422",
@@ -178,7 +178,7 @@
       ],
       "title": "Praxis School Counselor (5422) — 200 Source Questions + 100 Independent Practice Questions + 200 Guided Review",
       "shortTitle": "School Counselor 5422 diagnostics",
-      "description": "Contains 200 original source questions, 100 assistant-authored independent practice questions, and 200 source-derived guided-review activities. The assistant audit found 206 distinct independent content kernels. Two independently authored 100-question diagnostic batches linked to a 12-chapter learning library, targeted skill practice, and an optional 120-question timed simulation. The official 5422 test currently has 120 selected-response questions in 120 minutes; AlloFlow practice is not an official form or score.",
+      "description": "Contains 200 original source questions, 100 assistant-authored independent practice questions, and 200 source-derived guided-review activities. The assistant audit found 209 distinct independent content kernels. Two independently authored 100-question diagnostic batches linked to a 12-chapter learning library, targeted skill practice, and an optional 120-question timed simulation. The official 5422 test currently has 120 selected-response questions in 120 minutes; AlloFlow practice is not an official form or score.",
       "disclaimer": "Independent preparation material. Not affiliated with or endorsed by ETS or ASCA. The official Praxis School Counselor (5422) test currently has 120 selected-response questions in 120 minutes; the 100-item diagnostic batches are not official-length forms. Practice results are not official or scaled Praxis scores, pass predictions, credentials, mental-health treatment, legal advice, or substitutes for current federal, state, local, district, crisis, mandated-reporting, and ethical requirements.",
       "credentialOwner": "Educational Testing Service (ETS)",
       "status": "ready",
@@ -194,13 +194,13 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/school_counselor_5422_pack.json",
-      "sha256": "307d43551f18e93e4e874580f0d99462a8f48d61e9c5c96e86d304c9f02ab540",
+      "sha256": "53149ce18248d213afd8367966300ededcab12a4d671c9b57cdcc577e73a5685",
       "learningLibraryUrl": "./test_prep/school_counselor_5422_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/school_counselor_5422_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/school_counselor_5422_native_qa.json",
       "learningLibrarySha256": "4bb085a159ad18224a4e4f36d66f22c62cc93abd6be632011f26f9ff1e1a7a06",
       "learningLibraryQaSha256": "ad916dbf25289e8e247de5152ece213e4f677f178c350724036e5aa7960887d0",
-      "nativeQaSha256": "fea5808127c1135613db1d956d4fdb4cd54929f27a0f79d51dcf492d221a302d"
+      "nativeQaSha256": "e429c361d9358a1fea353e272d56b2052e810e8b55ae4ac93b0c9fe825d0bb3d"
     },
     {
       "id": "praxis-school-psychologist-5403",
@@ -211,7 +211,7 @@
       ],
       "title": "Praxis School Psychologist (5403) — 200 Source Questions + 100 Independent Practice Questions + 200 Guided Review",
       "shortTitle": "School Psychologist 5403 diagnostics",
-      "description": "Contains 200 original source questions, 100 assistant-authored independent practice questions, and 200 source-derived guided-review activities. The assistant audit found 201 distinct independent content kernels. Two independently authored 100-question diagnostic batches linked to a 12-chapter learning library, targeted skill practice, and an optional 125-question timed simulation. The official 5403 test currently has 125 selected-response questions in 125 minutes; AlloFlow practice is not an official form or score.",
+      "description": "Contains 200 original source questions, 100 assistant-authored independent practice questions, and 200 source-derived guided-review activities. The assistant audit found 203 distinct independent content kernels. Two independently authored 100-question diagnostic batches linked to a 12-chapter learning library, targeted skill practice, and an optional 125-question timed simulation. The official 5403 test currently has 125 selected-response questions in 125 minutes; AlloFlow practice is not an official form or score.",
       "disclaimer": "Independent preparation material. Not affiliated with or endorsed by ETS or NASP. The official Praxis School Psychologist (5403) test currently has 125 selected-response questions in 125 minutes; the 100-item diagnostic batches are not official-length forms. Practice results are not official or scaled Praxis scores, pass predictions, credentials, psychological evaluations, diagnoses, mental-health treatment, legal advice, or substitutes for current federal, state, local, district, credential, ethical, crisis, consent, and mandated-reporting requirements.",
       "credentialOwner": "Educational Testing Service (ETS)",
       "status": "ready",
@@ -227,13 +227,13 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/school_psychologist_5403_pack.json",
-      "sha256": "9920910a3d23b4cca6d58650b00e8a63a9ea57508d0950dee7cf15149b92bb7d",
+      "sha256": "c4cca299a7743dfae6b0017f4bd0bd38c20348fce6fcebbfc4952c6f9ad6b47f",
       "learningLibraryUrl": "./test_prep/school_psychologist_5403_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/school_psychologist_5403_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/school_psychologist_5403_native_qa.json",
       "learningLibrarySha256": "14926756f7121577e2b8f59daa7f3da0d6b60f7ee1565f58e596d11df1deb50d",
       "learningLibraryQaSha256": "33d6f7e478757d24967fe51ef58b7f290aaa7117690f84f38a95fbcebb3bd465",
-      "nativeQaSha256": "6a266aca2f027d58d79969e99b9b2780c8995ed98ca71d4db4b02c7c5b52578d"
+      "nativeQaSha256": "fc11f71f1fd8de380bb0a930b13d05492b6f0f37f88f1dccccc45daee9c6c8a0"
     },
     {
       "id": "praxis-speech-language-pathology-5331",
@@ -260,7 +260,7 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/speech_language_pathology_5331_pack.json",
-      "sha256": "e4849997eb1c07dbdf58f6a37c1c643da295ffcbd6299d65f6decf45c0f4fc21",
+      "sha256": "8eece1987a171f29e7c87eccef75258ca9ff22e8e7c0136178f88565df7aad9b",
       "learningLibraryUrl": "./test_prep/speech_language_pathology_5331_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/speech_language_pathology_5331_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/speech_language_pathology_5331_native_qa.json",
@@ -293,7 +293,7 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/audiology_5343_pack.json",
-      "sha256": "f5210b64c8074ef8fb1548f4c5c6c2a274a64d070013b83bc56ebc742518292d",
+      "sha256": "4941bfef8074b921f2136edde573eaed0fa658be3c9833c07fb6cde941b0015e",
       "learningLibraryUrl": "./test_prep/audiology_5343_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/audiology_5343_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/audiology_5343_native_qa.json",
@@ -310,7 +310,7 @@
       ],
       "title": "Praxis Reading Specialist (5302) — 200 Source Questions + 300 Guided Review",
       "shortTitle": "Reading Specialist 5302 diagnostics",
-      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 138 distinct independent content kernels. Two independently authored 100-question selected-response diagnostic batches linked to a 12-chapter learning library, six constructed-response workshops, targeted skill practice, and an optional 95-question selected-response timed segment. The official 5302 test currently has 95 selected-response questions and 2 constructed-response questions in 150 minutes.",
+      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 140 distinct independent content kernels. Two independently authored 100-question selected-response diagnostic batches linked to a 12-chapter learning library, six constructed-response workshops, targeted skill practice, and an optional 95-question selected-response timed segment. The official 5302 test currently has 95 selected-response questions and 2 constructed-response questions in 150 minutes.",
       "disclaimer": "Independent preparation material. Not affiliated with or endorsed by ETS or the International Literacy Association. The official Praxis Reading Specialist (5302) test currently has 95 selected-response and 2 constructed-response questions in 150 minutes; the 100-item diagnostics and 95-item timed segment are not official forms. Practice results and self-checks are not official or scaled Praxis scores, constructed-response scores, pass predictions, credentials, diagnoses of dyslexia or disability, special-education eligibility decisions, legal advice, or substitutes for qualified multidisciplinary evaluation, supervision, and current federal, state, local, certification, licensure, privacy, consent, assessment, and educational requirements.",
       "credentialOwner": "Educational Testing Service (ETS)",
       "status": "ready",
@@ -326,13 +326,13 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/reading_specialist_5302_pack.json",
-      "sha256": "9b5906756c2cb1efe038e02245d542e11493a7b9df6c7dae70c8d5ad84386b94",
+      "sha256": "74cd496ffaa76358b13e60e40a9c5358f72727f9370202e4deba85ce8fa0f36c",
       "learningLibraryUrl": "./test_prep/reading_specialist_5302_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/reading_specialist_5302_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/reading_specialist_5302_native_qa.json",
       "learningLibrarySha256": "7997641aca4a1763e355a9080370cf535ccf89a51ccec9884b3fcf8b07cd62ac",
       "learningLibraryQaSha256": "d886a47b61e16ddbd743acec857f41a4f1b9857a03d2c66353d779435c4a6171",
-      "nativeQaSha256": "8da961c838a35eebf02fe2f677b4a78027ff2faf8c2e1e426c071f96c932fa15"
+      "nativeQaSha256": "acef3991c20bf5af9ce96bbba5525f29e241dc1bcb5f0b792c3133b290514784"
     },
     {
       "id": "praxis-educational-leadership-5412",
@@ -359,7 +359,7 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/educational_leadership_5412_pack.json",
-      "sha256": "a7f3f7009609ad14e013a576f1e13141f2c41b4d4aaf4c2553f3dc284c5bac68",
+      "sha256": "a10aeafe61e3f261f42b9ce159a565d052f9339e152e37beb4c6beb99430c09a",
       "learningLibraryUrl": "./test_prep/educational_leadership_5412_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/educational_leadership_5412_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/educational_leadership_5412_native_qa.json",
@@ -376,7 +376,7 @@
       ],
       "title": "Praxis Principles of Learning and Teaching: Grades K–6 (5622) — 200 Source Questions + 300 Guided Review",
       "shortTitle": "PLT K–6 (5622)",
-      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 143 distinct independent content kernels. Two independently authored 100-question diagnostic batches aligned to the four selected-response categories, linked to a 12-chapter learning library, eight case-analysis workshops, targeted practice, diagnostics, and a 70-minute selected-response pacing simulation.",
+      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 195 distinct independent content kernels. Two independently authored 100-question diagnostic batches aligned to the four selected-response categories, linked to a 12-chapter learning library, eight case-analysis workshops, targeted practice, diagnostics, and a 70-minute selected-response pacing simulation.",
       "disclaimer": "Independent preparation material. Not affiliated with or endorsed by ETS or CCSSO. The official Praxis Principles of Learning and Teaching: Grades K–6 (5622) test currently has 70 selected-response questions and four constructed-response questions in 120 minutes; the 100-item diagnostics and 70-minute selected-response segment are not official forms. Practice results and workshop self-checks are not official or scaled Praxis scores, constructed-response scores, pass predictions, credentials, diagnoses, disability or accommodation decisions, legal advice, mandated-reporting determinations, or substitutes for qualified supervision and current federal, state, local, certification, licensure, privacy, civil-rights, safety, assessment, and educational requirements.",
       "credentialOwner": "Educational Testing Service (ETS)",
       "status": "ready",
@@ -392,13 +392,13 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/plt_k6_5622_pack.json",
-      "sha256": "9a1d7e0ac36d0564f4d1c2927e961f3d5dfbe7eb544fbd7ce6a460f40a9f783a",
+      "sha256": "2f576925d9683605e3e76dfee1da640c7fca6ad6cda12e11bb5fc87f55d60a61",
       "learningLibraryUrl": "./test_prep/plt_k6_5622_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/plt_k6_5622_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/plt_k6_5622_native_qa.json",
       "learningLibrarySha256": "b258b785e65b775d59502a582502ff1d9d34006d5d95df1e7d3539c206d40d1d",
       "learningLibraryQaSha256": "08926898c997d7e06046ef11d8aaee6dadd3eb9cefae0aa650f7af64ceef8e35",
-      "nativeQaSha256": "9a8cd1e047deada7eb6692c7fce57b28f4d0c2b56db81017e8811950b42656a2"
+      "nativeQaSha256": "511226292cfc1bfc5ec1186137a473cbbe28e8a7acd26ea821f6b49a59ed19a9"
     },
     {
       "id": "praxis-core-5752",
@@ -409,7 +409,7 @@
       ],
       "title": "Praxis Core Academic Skills for Educators: Combined (5752) - 200 Source Questions + 300 Guided Review",
       "shortTitle": "Praxis Core (5752)",
-      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 127 distinct independent content kernels. Two independent 100-question diagnostic banks spanning Reading 5713, Writing 5723, and Mathematics 5733, linked to a 12-chapter learning library, essay workshops, targeted practice, diagnostics, and a full 152-question selected-response pacing simulation.",
+      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 140 distinct independent content kernels. Two independent 100-question diagnostic banks spanning Reading 5713, Writing 5723, and Mathematics 5733, linked to a 12-chapter learning library, essay workshops, targeted practice, diagnostics, and a full 152-question selected-response pacing simulation.",
       "disclaimer": "Independent preparation material. Not affiliated with or endorsed by ETS. The official Praxis Core Combined (5752) session currently combines Reading 5713, Writing 5723, and Mathematics 5733 for 152 selected-response questions plus two essays across 275 minutes of separately timed sections. The 100-item diagnostics, 152-item selected-response simulation, essay planning workshops, and results are not official Praxis forms, scaled scores, essay scores, pass predictions, admission or licensure decisions, accommodations decisions, or substitutes for current state, program, testing, accessibility, or credential requirements.",
       "credentialOwner": "Educational Testing Service (ETS)",
       "status": "ready",
@@ -425,13 +425,13 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/praxis_core_5752_pack.json",
-      "sha256": "2dcbacfdb7394cff9e2ab0e7c560805c8154b237c0a2f129e4628e153a8858d0",
+      "sha256": "bd064e09e3e90a02f430057beac2e8e1ac54d5acf81723d7a1b912adb6b1958e",
       "learningLibraryUrl": "./test_prep/praxis_core_5752_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/praxis_core_5752_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/praxis_core_5752_native_qa.json",
       "learningLibrarySha256": "c4dee499a4f032dc8d1ab6637b03ebc2f8acdb1a7dc269499e965e4e8741ff43",
       "learningLibraryQaSha256": "cbf9458a42e49077d95f554cd3260c85a485192b39479e56aa822223ff4600b5",
-      "nativeQaSha256": "b9caaf733ca83d4ce363d49db866267956ab9c691ced0163b314dfc01c199669"
+      "nativeQaSha256": "d53504d3341ea7457b1c4d452ac436f8451e4632947142bf81bb0f70743e720d"
     },
     {
       "id": "praxis-esol-5362",
@@ -442,7 +442,7 @@
       ],
       "title": "Praxis English to Speakers of Other Languages (5362) - 200 Source Questions + 300 Guided Review",
       "shortTitle": "Praxis ESOL (5362)",
-      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 129 distinct independent content kernels. Two independent 100-question diagnostics aligned exactly to the six official categories, linked to a 12-chapter learning library, audio and classroom-analysis workshops, targeted practice, feedback, and a 120-question timed simulation.",
+      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 136 distinct independent content kernels. Two independent 100-question diagnostics aligned exactly to the six official categories, linked to a 12-chapter learning library, audio and classroom-analysis workshops, targeted practice, feedback, and a 120-question timed simulation.",
       "disclaimer": "Independent preparation material. Not affiliated with or endorsed by ETS, TESOL International Association, WIDA, NCELA, or the U.S. Department of Education. The official Praxis ESOL 5362 test currently has 120 selected-response questions in 120 minutes and may include audio and select-more-than-one items. These diagnostics, the text-only single-choice simulation, workshop self-checks, and results are not official forms, scaled scores, pass predictions, licenses, language-proficiency determinations, EL identification or exit decisions, disability or accommodation decisions, legal advice, civil-rights findings, or substitutes for current state, local, program, testing, privacy, or educational requirements.",
       "credentialOwner": "Educational Testing Service (ETS)",
       "status": "ready",
@@ -458,13 +458,13 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/esol_5362_pack.json",
-      "sha256": "47c69603cb71f1e968c08b6a12b2a43a0a3d3bf994fd4e64babcbca751eb1f98",
+      "sha256": "194fec95ccf2acce1c25f6f392539558e52a01d440533bd6e1a0ec0e7cf1511a",
       "learningLibraryUrl": "./test_prep/esol_5362_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/esol_5362_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/esol_5362_native_qa.json",
       "learningLibrarySha256": "274a3944ffd814be2a69dac921a8b93abded684f1fb2a0ed16c85f592c52795c",
       "learningLibraryQaSha256": "34c5f6f5e10f64ef57e24c2acc76a52c2439a5b5536ec4a6c4dfdb3b327c801e",
-      "nativeQaSha256": "cd13657317a7a54e851907121cd614d843ec1ea73c3a4edd92b069fa899230e5"
+      "nativeQaSha256": "f87507d4f93eac60af4f2df74463c9e2e51de3a82a4892b348568a26bb4a7781"
     },
     {
       "id": "praxis-teaching-reading-5205",
@@ -475,7 +475,7 @@
       ],
       "title": "Praxis Teaching Reading: Elementary (5205) - 200 Source Questions + 300 Guided Review",
       "shortTitle": "Teaching Reading: Elementary (5205)",
-      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 152 distinct independent content kernels. Two 100-item diagnostics, a 90-item selected-response simulation, three constructed-response task families, native learning resources, and detailed feedback for beginning K–6 reading teachers.",
+      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 200 distinct independent content kernels. Two 100-item diagnostics, a 90-item selected-response simulation, three constructed-response task families, native learning resources, and detailed feedback for beginning K–6 reading teachers.",
       "disclaimer": "Independent preparation material, not affiliated with or endorsed by ETS, ILA, IDA, or IES. These original questions, workshop self-checks, and results are not official forms, constructed-response scores, scaled scores, pass predictions, licenses, dyslexia diagnoses, disability or accommodation decisions, intervention placements, or substitutes for current state, program, testing, accessibility, privacy, and educational requirements.",
       "credentialOwner": "Educational Testing Service (ETS)",
       "status": "ready",
@@ -491,13 +491,13 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/teaching_reading_5205_pack.json",
-      "sha256": "8be3173e20d51389fe448eb98bfa8464d29b8a96a2da2beb6e2d5835b3ae524a",
+      "sha256": "cb671e89ec4f3ab4588898a90c5631306925d532c43ae9b9c2c607e93c91a75a",
       "learningLibraryUrl": "./test_prep/teaching_reading_5205_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/teaching_reading_5205_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/teaching_reading_5205_native_qa.json",
       "learningLibrarySha256": "20377ef81073f5c4f2cb05a13809ecb4c3cf601fcdb471953944873a0d38ef42",
       "learningLibraryQaSha256": "a4f14b3ce20e1633825be1ca088d0cee33ddcf981e1b040ebccfa6f7353cc6f7",
-      "nativeQaSha256": "f68e45896a9844f8a0844568ec652a27a74b9bee606dbfcdfdfd64338aade8c7"
+      "nativeQaSha256": "e6dd71796254218f8e8bce1713579f133b3748bd249457f22d19867d946376a9"
     },
     {
       "id": "praxis-early-childhood-5025",
@@ -524,7 +524,7 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/early_childhood_5025_pack.json",
-      "sha256": "fc0541dcef232f1b20522e58833fe17f57f65432ae703637d97f237f51e7bba3",
+      "sha256": "3b483c3d59583f79dc94010fa40a0bf19f3584ca183bd4225f61ede3decb3460",
       "learningLibraryUrl": "./test_prep/early_childhood_5025_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/early_childhood_5025_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/early_childhood_5025_native_qa.json",
@@ -541,7 +541,7 @@
       ],
       "title": "Praxis PLT: Early Childhood (5621) - 200 Source Questions + 300 Guided Review",
       "shortTitle": "PLT: Early Childhood (5621)",
-      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 143 distinct independent content kernels. Two 100-item diagnostics, a 70-item selected-response simulation, four case-response workshops, and native learning support for beginning early-childhood educators.",
+      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 198 distinct independent content kernels. Two 100-item diagnostics, a 70-item selected-response simulation, four case-response workshops, and native learning support for beginning early-childhood educators.",
       "disclaimer": "Independent preparation material, not affiliated with or endorsed by ETS, CCSSO, or NAEYC. Results and workshop self-checks are not official forms, constructed-response scores, scaled scores, pass predictions, licenses, developmental screenings, diagnoses, disability or accommodation decisions, legal advice, or substitutes for current requirements.",
       "credentialOwner": "Educational Testing Service (ETS)",
       "status": "ready",
@@ -557,13 +557,13 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/plt_early_childhood_5621_pack.json",
-      "sha256": "60212ddba4e10b894db3b2b64e5140f43bc4225b1608b73d47b3263e30d77dfa",
+      "sha256": "6bd011aa0e6112e2ec65ce6bd5dcbf5a1bf587461bd6b8ce5d5df8a0e3f1cc42",
       "learningLibraryUrl": "./test_prep/plt_early_childhood_5621_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/plt_early_childhood_5621_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/plt_early_childhood_5621_native_qa.json",
       "learningLibrarySha256": "c069b696c31112f6c765a5f57d0ec5ec4e1f01f1b71cda3e34139b69b0e5477a",
       "learningLibraryQaSha256": "946521f37dc34585b3c3745ae80e1b0345eb0383e6ab218345d128530c39c374",
-      "nativeQaSha256": "fbe8564e67fe5dd194b22058acfae1cae4d2cf4c54d3b78cfa0c6f2fd79b6850"
+      "nativeQaSha256": "a26d35c1df876c1f81a834f8caaffbbb16d31fda8bb7c964b17f9491e22d4619"
     },
     {
       "id": "praxis-special-education-early-childhood-5692",
@@ -574,7 +574,7 @@
       ],
       "title": "Praxis Special Education: Early Childhood/Early Intervention (5692) - 200 Source Questions + 300 Guided Review",
       "shortTitle": "Special Education EC/EI (5692)",
-      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 134 distinct independent content kernels. Two 100-item diagnostics, an exact-blueprint 120-item timed simulation, targeted feedback, and a native learning library for birth-through-age-eight early intervention and early childhood special education practice.",
+      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 200 distinct independent content kernels. Two 100-item diagnostics, an exact-blueprint 120-item timed simulation, targeted feedback, and a native learning library for birth-through-age-eight early intervention and early childhood special education practice.",
       "disclaimer": "Independent preparation material, not affiliated with or endorsed by ETS. Results are not official forms, scaled scores, pass predictions, licenses, screenings, diagnoses, eligibility or placement decisions, legal advice, or substitutes for current federal, state, local, tribal, or program requirements.",
       "credentialOwner": "Educational Testing Service (ETS)",
       "status": "ready",
@@ -590,13 +590,13 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/special_education_early_childhood_5692_pack.json",
-      "sha256": "1a942d20a2cc840a43c5bd7f94c806d5a819e2bffc6a48fe4ea44351afb15265",
+      "sha256": "8a967475ec4a1adbfd59443e7cb32b8a258235b8f04cb60ce10d3476b1a21878",
       "learningLibraryUrl": "./test_prep/special_education_early_childhood_5692_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/special_education_early_childhood_5692_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/special_education_early_childhood_5692_native_qa.json",
       "learningLibrarySha256": "30b11c6bc9bb336fa111c5413b70fc060a5159b3555f20b09be3656e4987b026",
       "learningLibraryQaSha256": "5b7cd53105c99adf7c4040bd887956be2030aee728f7ef645f202f052ec40609",
-      "nativeQaSha256": "4ebf7f6ddcc89f512e4bf0331eb7e3e1de907c9d988c126cf401e9699130cb32"
+      "nativeQaSha256": "dca9ce7108fa5523abd1574580bff3aac6afb9bc7c336624b43271a9b01ee1f7"
     },
     {
       "id": "praxis-special-education-severe-profound-5547",
@@ -607,7 +607,7 @@
       ],
       "title": "Praxis Special Education: Severe to Profound (5547) - 200 Source Questions + 300 Guided Review",
       "shortTitle": "Special Education Severe to Profound (5547)",
-      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 130 distinct independent content kernels. Two 100-item diagnostics, an exact-blueprint 120-item timed simulation, detailed option feedback, and native learning support for K-12 educators serving learners with severe or profound disabilities.",
+      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 191 distinct independent content kernels. Two 100-item diagnostics, an exact-blueprint 120-item timed simulation, detailed option feedback, and native learning support for K-12 educators serving learners with severe or profound disabilities.",
       "disclaimer": "Independent preparation material, not affiliated with or endorsed by ETS or CEC. Results are not official forms, scaled scores, pass predictions, licenses, diagnoses, eligibility or placement decisions, medical or legal advice, crisis plans, or substitutes for individualized assessment and current requirements.",
       "credentialOwner": "Educational Testing Service (ETS)",
       "status": "ready",
@@ -623,13 +623,13 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/special_education_severe_profound_5547_pack.json",
-      "sha256": "d39ab8746feb741935a91ef57e6e52a1c387999f69fc09c48644762bd38bf705",
+      "sha256": "2700c1f7c98192f8b87b842a0c3ac208cd726a2fa0436a6c3993e89dcb0caf5b",
       "learningLibraryUrl": "./test_prep/special_education_severe_profound_5547_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/special_education_severe_profound_5547_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/special_education_severe_profound_5547_native_qa.json",
       "learningLibrarySha256": "212679a7f1f83c90157670615a9102082a42367e81837ad82328071f9fdb3cce",
       "learningLibraryQaSha256": "f786acea649ed2293fccb5e46b478f39ed1eb8cf40de4f8c1d3b4466ad088f89",
-      "nativeQaSha256": "50e9d1d8635fe9861d02e5f84f989e0cf5d7fe20c2b98b71d8b582646cd98801"
+      "nativeQaSha256": "eb94e7e21ede25b4db4ece71e60fe51dff7fe9673c53cf0601e0545e52f7abf1"
     },
     {
       "id": "praxis-special-education-learning-disabilities-5383",
@@ -640,7 +640,7 @@
       ],
       "title": "Praxis Special Education: Teaching Students with Learning Disabilities (5383) - 200 Source Questions + 300 Guided Review",
       "shortTitle": "Teaching Students with Learning Disabilities (5383)",
-      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 113 distinct independent content kernels. Two 100-item diagnostics, an exact-blueprint 120-item simulation, detailed option feedback, and native learning support for K-12 learning-disabilities specialists.",
+      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 195 distinct independent content kernels. Two 100-item diagnostics, an exact-blueprint 120-item simulation, detailed option feedback, and native learning support for K-12 learning-disabilities specialists.",
       "disclaimer": "Independent preparation material, not affiliated with or endorsed by ETS. Results are not official forms, scaled scores, pass predictions, licenses, diagnoses, eligibility or placement decisions, legal advice, or substitutes for individualized assessment and current requirements.",
       "credentialOwner": "Educational Testing Service (ETS)",
       "status": "ready",
@@ -656,13 +656,13 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/special_education_learning_disabilities_5383_pack.json",
-      "sha256": "58d7df0981ca37a1b1f787e87a0ffcf1a9cd5646cc79affa67a4078c8408beb6",
+      "sha256": "1ba72eb71120a0357ae16196ecaad662597f7afbadae9c26edbf73a5e3815775",
       "learningLibraryUrl": "./test_prep/special_education_learning_disabilities_5383_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/special_education_learning_disabilities_5383_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/special_education_learning_disabilities_5383_native_qa.json",
       "learningLibrarySha256": "80b3b53475b11a8afb0f5d894081b89579562f559700d0416d41a64a0237ae90",
       "learningLibraryQaSha256": "3a764ea8edd0b9d9ba0cb642fe6cbbd831ff08372a94617b6587a4c4c201bdeb",
-      "nativeQaSha256": "f82d010b8c1cad953f9435451530c56bc8c54173bf6ff1bd4b128e31036c6692"
+      "nativeQaSha256": "42b498a5dc0972c2a8393537768355dcdf39f86a7c5a5953c28af11b8aa21b77"
     },
     {
       "id": "praxis-special-education-behavior-emotional-5372",
@@ -673,7 +673,7 @@
       ],
       "title": "Praxis Special Education: Teaching Students with Behavioral Disorders and Emotional Disturbances (5372) - 200 Source Questions + 300 Guided Review",
       "shortTitle": "Behavioral Disorders and Emotional Disturbances (5372)",
-      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 115 distinct independent content kernels. Two 100-item diagnostics, an exact-blueprint 120-item simulation, detailed feedback, and native learning support for K-12 EBD specialists.",
+      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 199 distinct independent content kernels. Two 100-item diagnostics, an exact-blueprint 120-item simulation, detailed feedback, and native learning support for K-12 EBD specialists.",
       "disclaimer": "Independent preparation material, not affiliated with or endorsed by ETS. Results are not official forms, scaled scores, pass predictions, licenses, diagnoses, eligibility, placement, FBA or BIP determinations, mental-health or crisis services, medical or legal advice, or substitutes for individualized assessment and current requirements.",
       "credentialOwner": "Educational Testing Service (ETS)",
       "status": "ready",
@@ -689,13 +689,13 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/special_education_behavior_emotional_5372_pack.json",
-      "sha256": "78711fcd0ad65e5710a9f463accff281b8e339455254adf7ea9304767b6c8fcb",
+      "sha256": "a37e1b1b710e7ead338d59379001e1f2405da53cb76ac8ce3fb25c7159f99630",
       "learningLibraryUrl": "./test_prep/special_education_behavior_emotional_5372_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/special_education_behavior_emotional_5372_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/special_education_behavior_emotional_5372_native_qa.json",
       "learningLibrarySha256": "dad5df525a906c304e2665a57ccd1bc8ae757016532d070f8a790e5c81804a25",
       "learningLibraryQaSha256": "b013b0436e8ae2461da6aa3d40baafb0137475efaa8acd431b82a790dc71d04b",
-      "nativeQaSha256": "022d771078f99d3a3cf5e2e6a607625cf1203229b217a120fde62cbc38d4dcc6"
+      "nativeQaSha256": "b9643118d6a4e5eb5bd8ce7911dc82cef8d4a67aa7c3aad4baf342f541f53ee7"
     },
     {
       "id": "praxis-special-education-intellectual-disabilities-5322",
@@ -706,7 +706,7 @@
       ],
       "title": "Praxis Special Education: Teaching Students with Intellectual Disabilities (5322) - 200 Source Questions + 300 Guided Review",
       "shortTitle": "Teaching Students with Intellectual Disabilities (5322)",
-      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 101 distinct independent content kernels. Two 100-item diagnostics, an exact-blueprint 120-item simulation, detailed feedback, native learning support, and case-study decision practice for preschool-through-grade-12 ID specialists.",
+      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 195 distinct independent content kernels. Two 100-item diagnostics, an exact-blueprint 120-item simulation, detailed feedback, native learning support, and case-study decision practice for preschool-through-grade-12 ID specialists.",
       "disclaimer": "Independent preparation material, not affiliated with or endorsed by ETS or AAIDD. Results are not official forms, scaled scores, pass predictions, licenses, diagnoses, eligibility, placement, adaptive-behavior determinations, medical or legal advice, or substitutes for individualized assessment and current requirements.",
       "credentialOwner": "Educational Testing Service (ETS)",
       "status": "ready",
@@ -722,13 +722,13 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/special_education_intellectual_disabilities_5322_pack.json",
-      "sha256": "66cd6a11ff7b35f6e594c7dd7306ca0b1d9b5d49d5aeee6a0e85de8d222b6b42",
+      "sha256": "e728b123bcbba3f2034c262f03cd841da22f8a997e27228f1dc86dcb76a0ec0d",
       "learningLibraryUrl": "./test_prep/special_education_intellectual_disabilities_5322_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/special_education_intellectual_disabilities_5322_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/special_education_intellectual_disabilities_5322_native_qa.json",
       "learningLibrarySha256": "c2c6b751a8ee53ca0bba66a9aa6bf7d8d777c48cb4744313e10e55e6167ff925",
       "learningLibraryQaSha256": "4946fbae28c299bff8d6d65b3def5864eeca7dcaa0d66c970d64fc62337ad322",
-      "nativeQaSha256": "4450e370aad4b3c1bbae98badcbfdbd9db7339e90381d66eb69a00e943277458"
+      "nativeQaSha256": "7776343d287e69e7964b6012163369c923b4a6a5c3471f5b70c842f8fe8d7d3b"
     },
     {
       "id": "praxis-plt-grades-5-9-5623",
@@ -739,7 +739,7 @@
       ],
       "title": "Praxis PLT: Grades 5–9 (5623) - 200 Source Questions + 300 Guided Review",
       "shortTitle": "PLT: Grades 5–9 (5623)",
-      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 144 distinct independent content kernels. Two 100-item diagnostics, a 70-item selected-response simulation, eight case-response workshops, and native learning support for beginning middle-grades educators.",
+      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 200 distinct independent content kernels. Two 100-item diagnostics, a 70-item selected-response simulation, eight case-response workshops, and native learning support for beginning middle-grades educators.",
       "disclaimer": "Independent preparation material, not affiliated with or endorsed by ETS or CCSSO. Results and workshop self-checks are not official forms, constructed-response scores, scaled scores, pass predictions, licenses, diagnoses, disability or accommodation decisions, legal advice, or substitutes for current requirements.",
       "credentialOwner": "Educational Testing Service (ETS)",
       "status": "ready",
@@ -755,13 +755,13 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/plt_5_9_5623_pack.json",
-      "sha256": "a48d8658549ddd4b0dff2cad8202c21733f348976ca33d9f0d4c9af202a0ae26",
+      "sha256": "a0807df280a0e3f6ef7c1ccac6ba090d49fb1ac235c5fc6eaea88e4ba7e79adf",
       "learningLibraryUrl": "./test_prep/plt_5_9_5623_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/plt_5_9_5623_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/plt_5_9_5623_native_qa.json",
       "learningLibrarySha256": "abe278eb1548755bbab0a4c76a42abdb1d2f538a9c86bba6144eaec38f464e21",
       "learningLibraryQaSha256": "82ea49e27299cb913e6db44a36546177faa31c246a46184ccd1e801cd26f29be",
-      "nativeQaSha256": "88043fb2dc3132aab9e6e7b44153fb2747b20a2f36a6a11394166f83711f05ae"
+      "nativeQaSha256": "ede69f93d4a4f5baad116b16cd64444d1b699af18267d771c0d6ca81b0f6e811"
     },
     {
       "id": "praxis-plt-grades-7-12-5624",
@@ -772,7 +772,7 @@
       ],
       "title": "Praxis PLT: Grades 7–12 (5624) - 200 Source Questions + 300 Guided Review",
       "shortTitle": "PLT: Grades 7–12 (5624)",
-      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 143 distinct independent content kernels. Two 100-item diagnostics, a 70-item selected-response simulation, eight case-response workshops, and native learning support for beginning secondary educators.",
+      "description": "Contains 200 original source questions, 0 assistant-authored independent practice questions, and 300 source-derived guided-review activities. The assistant audit found 174 distinct independent content kernels. Two 100-item diagnostics, a 70-item selected-response simulation, eight case-response workshops, and native learning support for beginning secondary educators.",
       "disclaimer": "Independent preparation material, not affiliated with or endorsed by ETS or CCSSO. Results and workshop self-checks are not official forms, constructed-response scores, scaled scores, pass predictions, licenses, diagnoses, disability or accommodation decisions, legal advice, or substitutes for current requirements.",
       "credentialOwner": "Educational Testing Service (ETS)",
       "status": "ready",
@@ -788,13 +788,13 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/plt_7_12_5624_pack.json",
-      "sha256": "85ffd25d89126a4d12d387337aebc2e090ef840b747312899703426e4e634458",
+      "sha256": "b41b809d447e3a443d250f0184b98993f62834a1adf1497fa8b648e85d8f923c",
       "learningLibraryUrl": "./test_prep/plt_7_12_5624_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/plt_7_12_5624_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/plt_7_12_5624_native_qa.json",
       "learningLibrarySha256": "1189b88214d1d5eb538ae1b3ae3cb0794a9f2da20a6e28dce807157ccd9f020e",
       "learningLibraryQaSha256": "f2f01ea26026f133d5dac8ca5750c1a874a5836277ab9dca0cf13fa32b19ec88",
-      "nativeQaSha256": "c3e4e3945c8de31a6b198dcf1c6e0c147d7884c8e09629f5f6b4603421135ddb"
+      "nativeQaSha256": "1a5cf1fbe2a9796b0a69dd8852c85f815e7cd4e0ec82777ad1a87ea7bb567a90"
     },
     {
       "id": "praxis-school-librarian-5312",
@@ -821,7 +821,7 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/school_librarian_5312_pack.json",
-      "sha256": "d6f0a85560af45d0fb783bbf16a751ad78dc88e7953269ae4fff9031e116e6b9",
+      "sha256": "ab5de4130a2d83a8d10a9b9dcea22930910cbe5aa88e62de74405a6133aa26e9",
       "learningLibraryUrl": "./test_prep/school_librarian_5312_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/school_librarian_5312_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/school_librarian_5312_native_qa.json",
@@ -958,12 +958,12 @@
         "fully-digital"
       ],
       "packUrl": "./test_prep/ap_us_government_foundation_pilot.json",
-      "sha256": "cabbe1b50d1a7fc48561f6b3c14a3ea8fdd51a288f4eece4ffbbfdeaeb93e970",
+      "sha256": "a682348ef375fc9b508031bbdd5c29ed13f9acb62d37b5e34e14e7a1aad04737",
       "learningLibraryUrl": "./test_prep/ap_us_government_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_us_government_foundation_pilot_qa.json",
       "learningLibrarySha256": "57fb800c04e2c7317c653c82042482a5b7fab442cc893c8be41de959929173c5",
-      "nativeQaSha256": "b970b750082bceffffcf378ecbe9d9fa506a04a85e8c8b6cec2112b7d89f9203"
+      "nativeQaSha256": "6e8c08b2e6ebb1bcf5d7af52bb6e0ff31f79f250cc0631b66ec02eb6fa94f37d"
     },
     {
       "id": "ap-statistics-foundation-pilot",
@@ -992,12 +992,12 @@
         "fully-digital"
       ],
       "packUrl": "./test_prep/ap_statistics_foundation_pilot.json",
-      "sha256": "819fe7ba1eaa91c614cc8358ffc3ec6b1aafaa1d29bdee5feb2e40d557740198",
+      "sha256": "bfff3521b448f05259da910cda8328f00c45d5f2f5bc8409f1f87d403e4b2b96",
       "learningLibraryUrl": "./test_prep/ap_statistics_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_statistics_foundation_pilot_qa.json",
       "learningLibrarySha256": "5edd40a11b657ed793eb085e4e3f7e9edd7e136ee56a644c0fa2f0689c4a0c91",
-      "nativeQaSha256": "6fa2da9339151d6936e2e2fcc591dc322bf84568decc4958b6ba466772fa7db9"
+      "nativeQaSha256": "146c18a20cc66c51e88787df3b93c7bf54d30091d86d10cd3c2982111fb665c1"
     },
     {
       "id": "ap-chemistry-foundation-pilot",
@@ -1094,12 +1094,12 @@
         "hybrid-digital"
       ],
       "packUrl": "./test_prep/ap_calculus_ab_foundation_pilot.json",
-      "sha256": "04115ee73867fd1a92251a76f6a81e237b7879d24065bdef563b3ccee3833625",
+      "sha256": "dcc1dff2439032441aaa120c3f41d683c67219a51649d1c422c188f2d69d59c0",
       "learningLibraryUrl": "./test_prep/ap_calculus_ab_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_calculus_ab_foundation_pilot_qa.json",
       "learningLibrarySha256": "3a876605177119474834432928a387d09b21979599a1d2daba5562c5fd2c4759",
-      "nativeQaSha256": "82e1979ab45d93eb9f765afcaa6ed55d154bd2d36a0d30ba9249fc4dcbe689c8"
+      "nativeQaSha256": "be2f2698776df229979fd582f3c4f55293b8ad40feae49750fefdc362e76c35f"
     },
     {
       "id": "ap-environmental-science-foundation-pilot",
@@ -1128,12 +1128,12 @@
         "fully-digital"
       ],
       "packUrl": "./test_prep/ap_environmental_science_foundation_pilot.json",
-      "sha256": "25242ccff0804490892f17bd3b723fdc647adb6e74c8b343a01b719c626053aa",
+      "sha256": "89a7709037cccff8b3d72fea6c3670e92bfec1f567bebb127d5df9fba08fd4e4",
       "learningLibraryUrl": "./test_prep/ap_environmental_science_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_environmental_science_foundation_pilot_qa.json",
       "learningLibrarySha256": "ac4f34bbfcec468392dd53f3fe8ff45bd86f53b1b27b33f42805c07e92f8b488",
-      "nativeQaSha256": "4a43515e980afb25f1d695c568fb698beaf4c0b0827d00eb501d60b0ab9a37aa"
+      "nativeQaSha256": "c0c543258493d55fc08ffc9c58ffed1d09ca4e1ef5be41b677dccb21b01dc8eb"
     },
     {
       "id": "ap-human-geography-foundation-pilot",
@@ -1196,12 +1196,12 @@
         "fully-digital"
       ],
       "packUrl": "./test_prep/ap_world_history_modern_foundation_pilot.json",
-      "sha256": "1a9e5f53c17e10c10bf6fdbdb5623ddad9fb1320b9216895a070b255137a0102",
+      "sha256": "f00b6eb85d297140623a74ae1166fc22318fbc74cf7350285fe7a53ef24cd2df",
       "learningLibraryUrl": "./test_prep/ap_world_history_modern_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_world_history_modern_foundation_pilot_qa.json",
       "learningLibrarySha256": "958ed46cd0d41a7d2a489511545db71427660e3c89f32baef984d38e84d065da",
-      "nativeQaSha256": "5b82686abf615c4ed7ad033a9c151cd04a2cfe60c8adfb04ce3604e61cffa30e"
+      "nativeQaSha256": "8c4ec41cb948602ebb1558125be58aad217e41de9fe5e9707fe32db2cb4f9381"
     },
     {
       "id": "ap-macroeconomics-foundation-pilot",
@@ -1230,12 +1230,12 @@
         "hybrid-digital"
       ],
       "packUrl": "./test_prep/ap_macroeconomics_foundation_pilot.json",
-      "sha256": "96372aa0b83411e90cccc66c1cb3a0de60a21e05f7b502e34a85ef579cf1e2d7",
+      "sha256": "066e47bb30a7d7022ead937106fa5928f5dcb1a55aa905255164065bf4494380",
       "learningLibraryUrl": "./test_prep/ap_macroeconomics_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_macroeconomics_foundation_pilot_qa.json",
       "learningLibrarySha256": "1cf3fec74c080b3f1a5daa1e128e0988b7e211580578080ecfafecc2c46025b2",
-      "nativeQaSha256": "635f27a4ee058d69349b9b16d2f78219dd386faaee704265c932394a183d5558"
+      "nativeQaSha256": "1ba5722a0a66ceedf55a3aa096b5c112bf4f16a136ed97e7bef04fc8e0062048"
     },
     {
       "id": "ap-microeconomics-foundation-pilot",
@@ -1264,12 +1264,12 @@
         "hybrid-digital"
       ],
       "packUrl": "./test_prep/ap_microeconomics_foundation_pilot.json",
-      "sha256": "d970e8c8f283f4853d772f2be3810d3694d51ea8f7847e5b068fcc0228ff233b",
+      "sha256": "8a0241fa9491a0117ad3fdcca27b0560b78eb2c4d1eff91670b352a4b07ab9fe",
       "learningLibraryUrl": "./test_prep/ap_microeconomics_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_microeconomics_foundation_pilot_qa.json",
       "learningLibrarySha256": "becddc9ccb2d7d899a6c92c06c9e3e8d8c724d4d124574f5bc3ce2d8ca05c4ef",
-      "nativeQaSha256": "71c33e60beca703d2025cebf17e48a35ba3c88ef072dfb583fc03c0f72a266e4"
+      "nativeQaSha256": "4eed367cad31b5a7591e50a43645c675c92818f570e456374dc83c6cd1021545"
     },
     {
       "id": "ap-english-language-foundation-pilot",
@@ -1302,8 +1302,8 @@
       "learningLibraryUrl": "./test_prep/ap_english_language_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_english_language_foundation_pilot_qa.json",
-      "learningLibrarySha256": "3a0c42ab6dd6936dd89862966e1d290ec6dda56d098baec6d3ea5b4c88c1ee64",
-      "nativeQaSha256": "6820e04ddcbdc9c62f38b30c35438d3d3b5fc89dc204b7d8dda013331fd6336a"
+      "learningLibrarySha256": "f9fa3bb3f64c03bb26fbe43a6056987fcaabb8c49a08d6f6f850201cc7e6ad65",
+      "nativeQaSha256": "ffce16de7e008feb3358aff07559a5c4ec9a170e29bcdb1a2d21bc6dcb4adf97"
     },
     {
       "id": "ap-computer-science-principles-foundation-pilot",
@@ -1332,12 +1332,12 @@
         "fully-digital"
       ],
       "packUrl": "./test_prep/ap_computer_science_principles_foundation_pilot.json",
-      "sha256": "303368a4bd678edefa5ab8902d29f64a4b2db3f1ac087fffffcc3cf172b99470",
+      "sha256": "0481316c2e75af57be31b10cb27f30b84f5bda1e450e4ff2b803539e99fd8554",
       "learningLibraryUrl": "./test_prep/ap_computer_science_principles_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_computer_science_principles_foundation_pilot_qa.json",
       "learningLibrarySha256": "69f690edec96af2e7236c1795c7d0ddc772aa4a8744c35c167cf1c2b1f9bdd1b",
-      "nativeQaSha256": "9996568f6aa5b2c63b3b67f847e1094a9f0292d74c95a86364b4862cfa6eb75b"
+      "nativeQaSha256": "4f795f5dcf29f50bf89632c68bc8bcd57f3e1bcda078018361dffba92ae28e2b"
     },
     {
       "id": "ap-computer-science-a-foundation-pilot",
@@ -1366,12 +1366,12 @@
         "fully-digital"
       ],
       "packUrl": "./test_prep/ap_computer_science_a_foundation_pilot.json",
-      "sha256": "1250c5f5d04055f89a9499717c1d2d0e0e94b1497c44f8177ffa648399fd28e8",
+      "sha256": "15bedc89e6601096e3f5360a46e1ec9d9ee6a4d1fbc628bea4eeeafc76873306",
       "learningLibraryUrl": "./test_prep/ap_computer_science_a_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_computer_science_a_foundation_pilot_qa.json",
-      "learningLibrarySha256": "e219360bd8c6f71acae140acf2ffdb13b98a58eeab277e21f0fd40e99a3623e5",
-      "nativeQaSha256": "b544d9ac921a1724b9db65f0a26555051340095886d51a7c099295ade9b93db4"
+      "learningLibrarySha256": "635be8fc15d6978f4996059b8ab86335212928a84b0d022e6930ecc41a052701",
+      "nativeQaSha256": "41b02c8a7c4c03e0e7fea9cb4ad606e895228d1e9b51f4acc5ed00a027bc66ff"
     },
     {
       "id": "ap-english-literature-foundation-pilot",
@@ -1404,8 +1404,8 @@
       "learningLibraryUrl": "./test_prep/ap_english_literature_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_english_literature_foundation_pilot_qa.json",
-      "learningLibrarySha256": "7985b1bd62c5ed6d1baf368d198e6f157990e26d8729a9bb6cb48c676d8ea718",
-      "nativeQaSha256": "ed6d4c92936b949968f8c7d32121f1bee8aeed20c09ae0737d617ad2011575f1"
+      "learningLibrarySha256": "cc89b7e3f683c55c7c87b8ed71931b57986aa69ea086064f99a21dc1262306ae",
+      "nativeQaSha256": "747c45e6c75ccd6347d384159740a3081cd5c6260b743cb8e58f59345f36599d"
     },
     {
       "id": "ap-precalculus-foundation-pilot",
@@ -1434,12 +1434,12 @@
         "hybrid-digital"
       ],
       "packUrl": "./test_prep/ap_precalculus_foundation_pilot.json",
-      "sha256": "fd4f2a3980ceb58c6bf597256a1980ce02954fa8f4a251f36285ffaa68ab3de6",
+      "sha256": "62fa50531b30d07cafa3d9fa0dd3842aabf1e0df47a3a73fd8d405cc6e8e5ee8",
       "learningLibraryUrl": "./test_prep/ap_precalculus_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_precalculus_foundation_pilot_qa.json",
-      "learningLibrarySha256": "44dc97c5ca9139a2969f51b69fcdc9a2da1a88ef888c38aff5ac929665aa6616",
-      "nativeQaSha256": "d21c14c2fa092ea133119a07f615d94ce429f496edd766f1ec2c75fcd5f51c3e"
+      "learningLibrarySha256": "93e9d8aeb02f1d6a57f431c031ee3e35d5e3bc4bb7882c91d5528b769d9c82f8",
+      "nativeQaSha256": "85b05256faf3849d8fa7302d6e0d901e8176b533e0a5b68e1069c50c31196e35"
     },
     {
       "id": "ap-calculus-bc-foundation-pilot",
@@ -1466,12 +1466,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/ap_calculus_bc_foundation_pilot.json",
-      "sha256": "0d4b949e4b7054085a60d535b44df139c38b81eaaba8e229e26e0c38003452af",
+      "sha256": "49b46ff934be1798da436fb9569253070c1163bfa8d1540bfd549fc2332c1dd8",
       "learningLibraryUrl": "./test_prep/ap_calculus_bc_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_calculus_bc_foundation_pilot_qa.json",
-      "learningLibrarySha256": "ec3cd6aed2864f923c3f9cab6538308d592e12ae5bfbcf9e0973bdbbea48d57a",
-      "nativeQaSha256": "2f0005ad9c40d5f37efad418ee5a05516c02ae24e1429f417f97f82b641c7be2"
+      "learningLibrarySha256": "4813e095ba671f5465ea0bfc6957f6ceadf5ba46ef15bab947435109911d03bb",
+      "nativeQaSha256": "b7cedebf75ea7f302597cce46ff1565c0c131da7e65c50e26480aac66179e78f"
     },
     {
       "id": "ap-european-history-foundation-pilot",
@@ -1500,12 +1500,12 @@
         "fully-digital"
       ],
       "packUrl": "./test_prep/ap_european_history_foundation_pilot.json",
-      "sha256": "31dcd9b0e8888429250fe9c169f75f0150e5a45475e5d1360f01a6fef7d53385",
+      "sha256": "b038d1c1b327f6a8b333971991977d13c3a2c50e6778c53936ff40790342a007",
       "learningLibraryUrl": "./test_prep/ap_european_history_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_european_history_foundation_pilot_qa.json",
-      "learningLibrarySha256": "3a688a91b0c9736465afa996c3efc1bd5e2b80dc3d65345896d67607d8b144fa",
-      "nativeQaSha256": "76251a24c2223293db9f347dd236a246fd7a6e4bcb0a130cf0db63094c735635"
+      "learningLibrarySha256": "64b96b506202fb99e4624b2823d6ce456485ff2dfc32b7f2f015170e93e9b719",
+      "nativeQaSha256": "ba170df41185fcec4fa38235021dda31266befea57d6388e8ab9cf4ae6e9ede7"
     },
     {
       "id": "ap-physics-2-foundation-pilot",
@@ -1532,12 +1532,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/ap_physics_2_foundation_pilot.json",
-      "sha256": "7693e52ad729a05cc2b6734bccd15efeb41b8af8f87bf648b0f20f223d760265",
+      "sha256": "dd75c81f5b84f5aeaa94ea9a516b368e523f7c5d15c3e17e735ab1fbb393fde9",
       "learningLibraryUrl": "./test_prep/ap_physics_2_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_physics_2_foundation_pilot_qa.json",
-      "learningLibrarySha256": "53f2f6079e08f4efbe68afc54acdc12274edb1462395b1c7da6d3751b29d329a",
-      "nativeQaSha256": "c423e028b13d94e6f54c1622c96087e84f74636a9cfc20a3e4380c57f4f220df"
+      "learningLibrarySha256": "38fa3b7142b89e3d5c13a3f7403880498a631c9551281b1d0cffae704412a43a",
+      "nativeQaSha256": "60b935a6a5a23e0ee626b228d14dd2d399bda16ccb2ecb12404e4b32c18a5320"
     },
     {
       "id": "ap-physics-c-mechanics-foundation-pilot",
@@ -1564,12 +1564,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/ap_physics_c_mechanics_foundation_pilot.json",
-      "sha256": "7273ba2760ec602542e6276d0277ff45a3d9836e667f3e1be6eb17c74c1a97df",
+      "sha256": "33b88b355a0f5bb5aecfd1351d673bbcfb6d0310b7a0db0504467d553d8dbdef",
       "learningLibraryUrl": "./test_prep/ap_physics_c_mechanics_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_physics_c_mechanics_foundation_pilot_qa.json",
-      "learningLibrarySha256": "52da21d968ab06d64d06a250a9eaceb71f77e0144bfefaa3805b756e2e7b71d4",
-      "nativeQaSha256": "b137b38c72c792d0650fdeb8d69f1251add073231d4b9feb82cc8eb63c02202d"
+      "learningLibrarySha256": "e67856305d2d49080332952265daa43e94131a14c46982b76c38d1ae10d54435",
+      "nativeQaSha256": "3e3d21ebd74ac3ccac6764af641bdf6c6d09ae9949c148cee0707f33f34a5c40"
     },
     {
       "id": "ap-art-history-foundation-pilot",
@@ -1602,8 +1602,8 @@
       "learningLibraryUrl": "./test_prep/ap_art_history_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_art_history_foundation_pilot_qa.json",
-      "learningLibrarySha256": "d0f0d288c0a3873ca03dee4ce08d9ab386673109bc70f24218d55f7ef8bb93e0",
-      "nativeQaSha256": "eb76846349761f7528841627fa612f0355ed394e0a9d48657183296c8aea7a3b"
+      "learningLibrarySha256": "2e57ae626e6977d5df902d7e311ae61041e418efb2b9134d77cde2b922c384df",
+      "nativeQaSha256": "f047503034eb105584f5f91e65cf8c99790ca9e36920e8b8c7a774d88b7cfa6a"
     },
     {
       "id": "ap-physics-c-em-foundation-pilot",
@@ -1630,12 +1630,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/ap_physics_c_em_foundation_pilot.json",
-      "sha256": "28b6636c97e58774d9f70c84f4e698bc9c1d5508e6acfef110f10fa0bc5da877",
+      "sha256": "602a208af821be6fc3a4efc8690cb16c426a01b386258fbdd8390b881400b640",
       "learningLibraryUrl": "./test_prep/ap_physics_c_em_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_physics_c_em_foundation_pilot_qa.json",
-      "learningLibrarySha256": "ed936100ef5bb1529d53613a11f73234bb6d6bd8715ca7271eb8a0c3d99ac829",
-      "nativeQaSha256": "6c544855ef2101b17299293ebc61faec44ed71d9fc63d4136d25272e1752937e"
+      "learningLibrarySha256": "a3ff3c4c128d8aaae6123049dd42b6e338da2a4de82dbe697ffdac540e8af073",
+      "nativeQaSha256": "5737d003ccac8d347a4c9aebf9162bf21c26e53c2c493cd02482e5da7c19f983"
     },
     {
       "id": "ap-comparative-government-foundation-pilot",
@@ -1662,12 +1662,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/ap_comparative_government_foundation_pilot.json",
-      "sha256": "0c521b79112abe93f65de2deef54538754b9e1ef0543276e06542a08ef7a2a88",
+      "sha256": "4abeb893cc5baf7747d218b39b46ebde4366bf420b3b6639480d3af867bf4897",
       "learningLibraryUrl": "./test_prep/ap_comparative_government_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_comparative_government_foundation_pilot_qa.json",
-      "learningLibrarySha256": "36072b7bf2d03b10b5511e3a468cf52053e48ab95180537750f4407712581721",
-      "nativeQaSha256": "045e883e1a26c5df59f446a7aaf322e8d9bf9aed732bc4979bbad6f81edbc0bd"
+      "learningLibrarySha256": "e33378e02caef7fc42e5ca5ae2be03beebaf39eaff69108b720141b4a4555f8f",
+      "nativeQaSha256": "d44a7e200ffc9ab0ab9abf7acfeccd558affedcb1b2318526a2d598ebfcdd5c1"
     },
     {
       "id": "ap-african-american-studies-foundation-pilot",
@@ -1700,8 +1700,8 @@
       "learningLibraryUrl": "./test_prep/ap_african_american_studies_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_african_american_studies_foundation_pilot_qa.json",
-      "learningLibrarySha256": "7e9ff1c1c4ae482a15ade96b247cc4655da896943189151bf581de65b576d31f",
-      "nativeQaSha256": "82721255d701a71496386d7927c17e90a50ed6e98ef49007cb800f4df09e761b"
+      "learningLibrarySha256": "c7eaa3b1daed4ce8c28d1488670c1b629ecbc47fe3d6197aaa80b4bad198f513",
+      "nativeQaSha256": "f0ad76a0dcc152be8e975b20842f9af48bea0211a55ce440c87f715b92e76cb2"
     },
     {
       "id": "ap-music-theory-foundation-pilot",
@@ -1728,12 +1728,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/ap_music_theory_foundation_pilot.json",
-      "sha256": "7bae96355cfd269b5f1553565b7ab138cbc90359ceb7f1eae8eb85f7686546ce",
+      "sha256": "541d895b1a8a89f335954c95f77f8dd9006b21621d7eaad22611852ce4ac06d5",
       "learningLibraryUrl": "./test_prep/ap_music_theory_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_music_theory_foundation_pilot_qa.json",
-      "learningLibrarySha256": "11a5f1afd774bb89b71a70a42a4818eb797dd79e0539454080125a6bb9b9eb3c",
-      "nativeQaSha256": "0498383426439d1fc7c03bb85f29f40d919f371ff4ec303cfd59e54cd7abf0de"
+      "learningLibrarySha256": "b6688272402da8640b814c7f52fc9cc33b0ba458c5043cdbebcffa430742de7f",
+      "nativeQaSha256": "e59ec93718c94adcd6419f0af2016b4b2d93f90741c7074069cf06a20fd29ec6"
     },
     {
       "id": "ap-seminar-foundation-pilot",
@@ -1764,8 +1764,8 @@
       "learningLibraryUrl": "./test_prep/ap_seminar_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_seminar_foundation_pilot_qa.json",
-      "learningLibrarySha256": "2173767e4e7646f0d6ffaa15eab2ebb07b19766147cdb0fdd929e2c8ba419b8e",
-      "nativeQaSha256": "21178c3acdc6c41121148db082a6602216100d6350bcff48927f543430a53c7e"
+      "learningLibrarySha256": "befd559ce6cad45c7bccdb5a4dcdf5648c19e70f526587e5c5397a0cf50f4978",
+      "nativeQaSha256": "baef9e7210bc9121981d979634c598e7b9e440c5fd47563e90e333fd2088e432"
     },
     {
       "id": "ap-spanish-language-foundation-pilot",
@@ -1798,8 +1798,8 @@
       "learningLibraryUrl": "./test_prep/ap_spanish_language_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_spanish_language_foundation_pilot_qa.json",
-      "learningLibrarySha256": "e0970dcfb698e6b90dee8669b63eb4cf9226a8837c4d87aefc08b27537da80a6",
-      "nativeQaSha256": "3f3c269078874fc80d5a0e008c210576ba955f7533d62cc6806f4c72c676a0d7"
+      "learningLibrarySha256": "95d83096c70084ba8f227e97545f2357eb6cd5958faca51c547281673e7c8f26",
+      "nativeQaSha256": "7031faf6ee5cfcda09c21d27f4ade9c543cb3c9f66c66523cc75e8282ea3aac0"
     },
     {
       "id": "ap-french-language-foundation-pilot",
@@ -1830,8 +1830,8 @@
       "learningLibraryUrl": "./test_prep/ap_french_language_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_french_language_foundation_pilot_qa.json",
-      "learningLibrarySha256": "3b7535cb705880fc4f392f686ab3443dedef9c6b675ca6b94c332d9129929461",
-      "nativeQaSha256": "3537ba636b8173f30e6eb7862d207f6a22d6e76e0906f9729b2a8775b0a91cd5"
+      "learningLibrarySha256": "baf6bd29df264ed671724ed64800751db4896ed7d73240501b9be06a0c73d685",
+      "nativeQaSha256": "24126be6efef134faad4b8dd23edc40ee9bf458e7aefc3041ff5431d4977bd78"
     },
     {
       "id": "ap-research-foundation-pilot",
@@ -1862,8 +1862,8 @@
       "learningLibraryUrl": "./test_prep/ap_research_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_research_foundation_pilot_qa.json",
-      "learningLibrarySha256": "e6545d9ae50c5ba64981cc684d26946dac4433ccbf668101f66226f227cbdbdc",
-      "nativeQaSha256": "6a54c37a2a9c8aabd1114053fc35d7b8b3631d9991c1d39d30f86f76f5f3cadc"
+      "learningLibrarySha256": "bb58ca374f35672adb6e934870492e878f8e7164f5d9447a3182c64f96fdf9f9",
+      "nativeQaSha256": "19af8caad7d210a05c505a356fe9868d10b4fdee80315cb9a9052abae100686b"
     },
     {
       "id": "ap-spanish-literature-foundation-pilot",
@@ -1896,8 +1896,8 @@
       "learningLibraryUrl": "./test_prep/ap_spanish_literature_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_spanish_literature_foundation_pilot_qa.json",
-      "learningLibrarySha256": "4b33fc110386e111a2b6b9088c97ceb5f4915aa5b7d524b1031cc2dd5fed88e6",
-      "nativeQaSha256": "48aa2b7dda4e02815de811c14ec107caa132b2ef5e3d6555c81f202a797058ae"
+      "learningLibrarySha256": "06f491b29b48ec2240da490dfc359cedb425a0e6d4ac9d169c1e03ea0d73dce6",
+      "nativeQaSha256": "4da003f6eb248ac46de65bc16e901b366ae1b19845ca5e5ef7d1a96db586ea4e"
     },
     {
       "id": "ap-german-language-foundation-pilot",
@@ -1928,8 +1928,8 @@
       "learningLibraryUrl": "./test_prep/ap_german_language_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_german_language_foundation_pilot_qa.json",
-      "learningLibrarySha256": "59a6b689b4b22fe5d4233cde28dcfde80149b15fcb2ea5d207f60034d6eec234",
-      "nativeQaSha256": "1b7e2815834c61694f8373440da0b65b98631f3c77015c59fe13f71b45d6d73b"
+      "learningLibrarySha256": "066f1f5c8dc9d2eebaaea0e9cfb91532cdc978aae8f49027692bed2f21d283c4",
+      "nativeQaSha256": "d391ea01f144440296f09b07c1262f3dad4eba8ae2c9bd132d2af2a3b6b7c62a"
     },
     {
       "id": "ap-latin-foundation-pilot",
@@ -1956,12 +1956,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/ap_latin_foundation_pilot.json",
-      "sha256": "e1f57e4002db3ce187a6cf94ed279f513cf691b82efa812fc123f8ca7eb5767b",
+      "sha256": "f2df18184192ab9615b5fe28c2d928a038093d2750dd7ca631031e6a1f1f8c47",
       "learningLibraryUrl": "./test_prep/ap_latin_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_latin_foundation_pilot_qa.json",
-      "learningLibrarySha256": "2b8ec0d4186d1755443a4e8bc045a6da98e0b8c36d0da0d63d888e209056ca7e",
-      "nativeQaSha256": "6091011c3d83c79c7e6d8a1aefcd0e24131931fa054b2883d8794d0850716af4"
+      "learningLibrarySha256": "0ac20b6ebe3f961cb59d6f6b4152d02402711483b9bd073c8b4b013e82a731db",
+      "nativeQaSha256": "056d86463515c8731b334b9fbd6ccd35e727f7923c012b9e9643c0c536fd8cc3"
     },
     {
       "id": "ap-italian-language-foundation-pilot",
@@ -1990,12 +1990,12 @@
         "paper-and-audio-recording"
       ],
       "packUrl": "./test_prep/ap_italian_language_foundation_pilot.json",
-      "sha256": "6c068a15b035d4ca9ef9b70514237bc5f3ca9f2f6169f7d1ef2b34ef24272e88",
+      "sha256": "0c93270507562c606b0f1821819dcaead4165e66ff37df253a3aeea0016b23d1",
       "learningLibraryUrl": "./test_prep/ap_italian_language_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_italian_language_foundation_pilot_qa.json",
-      "learningLibrarySha256": "67cb7caed115ba35e8101afd0702bddcb40be5e151b0f5ffff4f6cf076f1b1ac",
-      "nativeQaSha256": "14840c87eb6a11a2ef7b30dc92ec9e3bb0628e3a028bd2d057e30844526817cc"
+      "learningLibrarySha256": "ddfd814b4f1850541df804764510b79cd4f3469ed1b99c8f95b9d347be6f34c5",
+      "nativeQaSha256": "14ea2b262e5aa7eb0cbef15e3d6735f39dd953b137f10d4def5e633a3b4b0b73"
     },
     {
       "id": "ap-chinese-language-foundation-pilot",
@@ -2026,8 +2026,8 @@
       "learningLibraryUrl": "./test_prep/ap_chinese_language_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_chinese_language_foundation_pilot_qa.json",
-      "learningLibrarySha256": "dcaa6209fe310533d960241b2335cc77c68e2103ec02c4dc8cc1adf7385eb90e",
-      "nativeQaSha256": "58c8965e0064f6f7e8080b578142531621ad5865a222726e49338605cba63a83"
+      "learningLibrarySha256": "b9b28e6b6cc4861e63e8abcf6a9ac14cf96ebaba563fce794dca462a3fed37c0",
+      "nativeQaSha256": "a996643fe2005335cabd4ddd1bc4ef4a4bfd7263dab85742ae7a7df892bbb615"
     },
     {
       "id": "ap-japanese-language-foundation-pilot",
@@ -2058,8 +2058,8 @@
       "learningLibraryUrl": "./test_prep/ap_japanese_language_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_japanese_language_foundation_pilot_qa.json",
-      "learningLibrarySha256": "4f348228c087517f1d9984a28c47e7d8518735ea2895c3770b5cc823d0f0af4f",
-      "nativeQaSha256": "79a588bfab27503e1d6fd1b4730d7cd9638adf4b8a01dbf13f613a1b2b5daafe"
+      "learningLibrarySha256": "89bf1560b4858fee2d48587691c784b4195bd2fc506f69d980086aa484dc9ceb",
+      "nativeQaSha256": "66220317335ab065f180b6fd79abd6a17571e3d834b32b8365b6c7cc4288bc66"
     },
     {
       "id": "ap-2d-art-and-design-foundation-pilot",
@@ -2088,12 +2088,12 @@
         "digital-portfolio-submission"
       ],
       "packUrl": "./test_prep/ap_2d_art_and_design_foundation_pilot.json",
-      "sha256": "9013cc15ff974311aafdad5531fbf9c1fb55c8438705bcc3f9cf1ced8cdd528b",
+      "sha256": "94223a0fd5ec11772c725039a41de5a68a9518b27043ca8b6a0f37e64031b430",
       "learningLibraryUrl": "./test_prep/ap_2d_art_and_design_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_2d_art_and_design_foundation_pilot_qa.json",
-      "learningLibrarySha256": "f11c938a37b522ee839c6730418439a310b49008934c1355d5140881fc737139",
-      "nativeQaSha256": "9700a1519186f58ca1f964212fded76ce500e285ac24ead2ac01f7b2f5e7768b"
+      "learningLibrarySha256": "e91f263169317c48dac484fb15941b7da1d92dc1f21298c228fb56a9cfaa67c7",
+      "nativeQaSha256": "e93b94f5dd89c4fd5aeada18476da28b7608ab6cd1be625f4babd64e605c5270"
     },
     {
       "id": "ap-3d-art-and-design-foundation-pilot",
@@ -2120,12 +2120,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/ap_3d_art_and_design_foundation_pilot.json",
-      "sha256": "706d2574fb194fa7e4a6a4f41d9c7b0a109d6010e672cdfda82751854c4ae067",
+      "sha256": "dce2096ad7c127c1ff530687527d1d2741349df31d237070f1584654e1609dd1",
       "learningLibraryUrl": "./test_prep/ap_3d_art_and_design_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_3d_art_and_design_foundation_pilot_qa.json",
-      "learningLibrarySha256": "4b5ec224e832d09a1bd28fae7572a1605b08fe34a4bf2e7d54abc262530be145",
-      "nativeQaSha256": "b1b4f3e1b7f440088c04a2fed4a03d5e38463db8d592812646a06a215fc13127"
+      "learningLibrarySha256": "4ede765664c34bad0038c2e7a697f4ae7b99a298d3abdfee52ec02b94dca2dd8",
+      "nativeQaSha256": "3c56171132c6168bb2484c4eb8c0bfc4f1395fe36faa67415119b565334c1286"
     },
     {
       "id": "ap-drawing-foundation-pilot",
@@ -2156,8 +2156,8 @@
       "learningLibraryUrl": "./test_prep/ap_drawing_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_drawing_foundation_pilot_qa.json",
-      "learningLibrarySha256": "a53653af75f4c9dba8e9984f053e5ff502dddb34ee535a827a44dec2ce082dfb",
-      "nativeQaSha256": "0b40bc67fee21a95044fbcdfc765cd0f352b14f88c2a722151da39b1bd4e455a"
+      "learningLibrarySha256": "b1ba36e88d8473827fb69563575c4263f085290f31f33fe9ab1f9a5ddf511ff5",
+      "nativeQaSha256": "e1ce7b08d429447014c5c3967beca4ca5533fc214a3fd1d34c9c2520ed258b6f"
     },
     {
       "id": "digital-sat-foundation-pilot",
@@ -2190,8 +2190,8 @@
       "learningLibraryUrl": "./test_prep/digital_sat_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/digital_sat_foundation_pilot_qa.json",
-      "learningLibrarySha256": "b58d0c9e6ea482e15e38f05aa74946f23e150009bc10a299806c03bef8c067d5",
-      "nativeQaSha256": "8f11e68370eb726d50dbacf8db1a78642433b7c7690284d7126f52a453c16633"
+      "learningLibrarySha256": "01cf23da0cd72dd2b39ca7d586084a4f1c8b948932ea431632f2e7332ee2af90",
+      "nativeQaSha256": "04c25ca52142cf44a43086f3c51a7933708fc839375a35dbdfc8b5ceee0bcf66"
     },
     {
       "id": "act-foundation-pilot",
@@ -2218,12 +2218,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/act_foundation_pilot.json",
-      "sha256": "8df6cbc52f06d23d6ab97b4e1aa016eebb822a997aeefbecd1f8dfacba836796",
+      "sha256": "4b5a8da36f05add363ff7149841e9690f657b6823dde75c5a6d002afe07c91b5",
       "learningLibraryUrl": "./test_prep/act_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/act_foundation_pilot_qa.json",
-      "learningLibrarySha256": "7a90665df45319a5666de5a8d7091f11c8d1d758d894170203a1dc69813860e3",
-      "nativeQaSha256": "8180124ca9c48d868fcd05960a9610c68fbdc7c80df0013bae1fce7d0f7fb875"
+      "learningLibrarySha256": "4713f04272fe970b5f32a38aa10ff4cd485692b031bcc118a88c933876427563",
+      "nativeQaSha256": "7f05b3e568d8365a3d878c221b5cee27b0fe0ad07bcabc66721e6924630b3cfc"
     },
     {
       "id": "psat-nmsqt-foundation-pilot",
@@ -2250,12 +2250,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/psat_nmsqt_foundation_pilot.json",
-      "sha256": "0a3725b748195d7156c55af325e51e9207251d9091f94404e0dce88a5487e266",
+      "sha256": "67cad13c77712c756f1c61b7b7db65fb07585a45177ed16c49ab41c0c7876156",
       "learningLibraryUrl": "./test_prep/psat_nmsqt_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/psat_nmsqt_foundation_pilot_qa.json",
-      "learningLibrarySha256": "5c2a0f9cf697f4c78b32ff4c02a66f03dcffa57efefac4f501e77dcd30b69e22",
-      "nativeQaSha256": "fa7bcc39aeb5317eaf242400e43c9b7c1d2e601efc2dbbd4b83c99fe458ac53f"
+      "learningLibrarySha256": "71d566684fa6d52d40b0e311c9960e04c6c2ae038af44debcb30ee786b37d419",
+      "nativeQaSha256": "9f7f53b8e8ffe5bd2eef4438e0dd3e1c97d10e6876016728b2f6f58af8f89228"
     },
     {
       "id": "mcat-foundation-pilot",
@@ -2282,12 +2282,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/mcat_foundation_pilot.json",
-      "sha256": "b442db8f07bd8c105f703d2217bcb492b4ddce1782040dec62c3307a165b1ee8",
+      "sha256": "c752260331815a81119068f4fa22772b0aa16d4491f574d3cb6e700c5f40df7c",
       "learningLibraryUrl": "./test_prep/mcat_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/mcat_foundation_pilot_qa.json",
-      "learningLibrarySha256": "1d80b06004ee0f84c140b80e8fe3c5d9ea3cb4a7edfa32b875427dadd7b25228",
-      "nativeQaSha256": "08ab0f02389adcd7b6d54e351652b194c0a1cac979fc83ad9be5018c9933e2e6"
+      "learningLibrarySha256": "126a83bad234948a573ebd103df22f3cd2f8ff431a4c2bb98bf078abe7a487e7",
+      "nativeQaSha256": "46f9052f14011203e00f4d32a80b8247f89205bd58bd155ad7509d8f8c752536"
     },
     {
       "id": "lsat-foundation-pilot",
@@ -2318,8 +2318,8 @@
       "learningLibraryUrl": "./test_prep/lsat_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/lsat_foundation_pilot_qa.json",
-      "learningLibrarySha256": "713b5581b32e4f3d5ee25b1ab8e1ed34b83a5ccfed97508786955a78b7ff2856",
-      "nativeQaSha256": "469d9635574ed133de650857ebb6759d0e9f7ea0969d75aa0ea8577fcb1b2252"
+      "learningLibrarySha256": "d16871dff239cb0a4fec83537fac0cdb4bebfe261993a929cd4929248ed84d93",
+      "nativeQaSha256": "0bd3c86cec0f6173708d86060b0d48ab33ecc068808867c3787035ed6e67a247"
     },
     {
       "id": "gre-general-foundation-pilot",
@@ -2352,8 +2352,8 @@
       "learningLibraryUrl": "./test_prep/gre_general_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/gre_general_foundation_pilot_qa.json",
-      "learningLibrarySha256": "05a6abe718687cf5a43188ec286195097b5205f87e82a600b117dee8b2e2ad9e",
-      "nativeQaSha256": "0cfd9d01923c1dd45c6e5f75c632b563fc4bb308a5265d8ba1e545cd2d6d58e7"
+      "learningLibrarySha256": "6b51ccec2e141f5950d804dce5cfda52cea47a2c43fd5c3a22954323119166f4",
+      "nativeQaSha256": "7338f90fed4c540dcf6bfc65e45e284757932b7baee8b45e1a996e51540eed49"
     },
     {
       "id": "gmat-focus-foundation-pilot",
@@ -2380,12 +2380,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/gmat_focus_foundation_pilot.json",
-      "sha256": "3b8315adeb82fe2f6d572da5bc8373b909e9af0f0b1aef91f88e3c401edc0aca",
+      "sha256": "c2e93f33447ff6d399a65bf01f015922cda714c6716d00f2796867ff517772d6",
       "learningLibraryUrl": "./test_prep/gmat_focus_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/gmat_focus_foundation_pilot_qa.json",
-      "learningLibrarySha256": "f4397f2bd03429d5c5895c7e58875e4fb4b3cded3c59ecacb786f1d54c3ef53d",
-      "nativeQaSha256": "3d564c42589d8cf291a171c55b7ecac0f67f042bcb852820186528b2e7744f66"
+      "learningLibrarySha256": "ac0a11f5eeae0edb6c7068dee605bfbc96d54609a835ae3f587c9946c753f849",
+      "nativeQaSha256": "605492a51f962e3ac9885240fd084845f9c71b4baeba4cffdadbc7e37348f517"
     },
     {
       "id": "dat-foundation-pilot",
@@ -2412,12 +2412,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/dat_foundation_pilot.json",
-      "sha256": "811b7edad8150be2faa952cf0c127ee9af42ceb8181c2d4ec762038cbc133513",
+      "sha256": "0db2d0a315dd54a675e325b926a2a4a1fa52cd69f8ed295371bd78c10ace4137",
       "learningLibraryUrl": "./test_prep/dat_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/dat_foundation_pilot_qa.json",
-      "learningLibrarySha256": "b5075c9b292bd5837ce465db46d0e2fd932ca4bdb853725ab36fbddab8349c11",
-      "nativeQaSha256": "27eb3c0968024dfd8731c1ca742a68715b52914a4a81b73eef15cb44ff63347a"
+      "learningLibrarySha256": "0d0e8905fd1e45ac5511bcc9db205bfa04a098591f921d920fb0a0e5acc5fb56",
+      "nativeQaSha256": "dcbcd41d005c6ad493434a222f598acc4f451ce111e0a515dce968f7afa2aa0a"
     },
     {
       "id": "comptia-security-plus-foundation-pilot",
@@ -2450,8 +2450,8 @@
       "learningLibraryUrl": "./test_prep/comptia_security_plus_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/comptia_security_plus_foundation_pilot_qa.json",
-      "learningLibrarySha256": "fff807d6048f4c7e58e0b30005c5d7b7d0b0d40b384ed9fa6e29755f12605ef2",
-      "nativeQaSha256": "0b67eecd669e40eef1ddfb4a9980ea602849a7e65e43a6998b4c604e20ea42bb"
+      "learningLibrarySha256": "9cebc44e23d0db93f9c9140b512d9bab046b6a61e486cab48a60a3282104e416",
+      "nativeQaSha256": "a0ab8bbe865db0b551f8bafca0abb69fb7e46429f66fa303449fd212701e2d2d"
     },
     {
       "id": "comptia-a-plus-foundation-pilot",
@@ -2482,8 +2482,8 @@
       "learningLibraryUrl": "./test_prep/comptia_a_plus_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/comptia_a_plus_foundation_pilot_qa.json",
-      "learningLibrarySha256": "e4a840bf132524be152ae4e53fa7f8723958002bccf9e947e2e9a9826f0eb533",
-      "nativeQaSha256": "4aba8bd5a2728fc362511c9d74840c9046f3a5d200a516a56f618170d90b75ae"
+      "learningLibrarySha256": "14b5891416e4f1ac574f102d23a7a0c37bbdd58b52e93d84e29b87d7b2830d9d",
+      "nativeQaSha256": "180d192e130b821e3c55a828e80ee6fde80e07b2f6953472ca634fb6f5628642"
     },
     {
       "id": "aws-cloud-practitioner-foundation-pilot",
@@ -2510,12 +2510,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/aws_cloud_practitioner_foundation_pilot.json",
-      "sha256": "286590f3200b3416abae73c966c53efc294e21aeaa71767aca5e4a86684bd8ae",
+      "sha256": "c36b62b1d85e9757edd3a09447f5e5aef4be5ad9db24947f7e5c538860ad57b2",
       "learningLibraryUrl": "./test_prep/aws_cloud_practitioner_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/aws_cloud_practitioner_foundation_pilot_qa.json",
-      "learningLibrarySha256": "6be99b9c805b3915921070ea402ceb965c94bbed5258035b7164febac9c6dc96",
-      "nativeQaSha256": "1805f9d4569719b92eabf9d5d9fa1ed159ba8b964513c8bc56566122b3a9c556"
+      "learningLibrarySha256": "0a99e2e29d169c8a71eca652091b860d07fa42545fd379e7fd19dbd266291beb",
+      "nativeQaSha256": "58e6ffc1404151894a2b180243c26cb4acf97af1e1dc6588fd664c2d424fcc50"
     },
     {
       "id": "comptia-network-plus-foundation-pilot",
@@ -2548,8 +2548,8 @@
       "learningLibraryUrl": "./test_prep/comptia_network_plus_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/comptia_network_plus_foundation_pilot_qa.json",
-      "learningLibrarySha256": "42ac8494789bf0849cd28ebf4ffe3fc1e0adeced8e535619797cf3848f627fad",
-      "nativeQaSha256": "cd5a45b465511e0711f339c66929b93c7cdf447cb9e67429b69757be2bb48566"
+      "learningLibrarySha256": "cf61302f1368eb9fa753a61ec4960faae7fed918f5e44f41b5befabed178c482",
+      "nativeQaSha256": "367474857b4aa2ab3a4806a88da02219691deba44f948d663cb22596c095c62a"
     },
     {
       "id": "pmi-project-management-foundation-pilot",
@@ -2576,12 +2576,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/pmi_project_management_foundation_pilot.json",
-      "sha256": "b49c1129e429def2bb7f575923a6b16bb9d457836dc2a9dac1dbc7066fd02033",
+      "sha256": "786b418b594b5e070b9b5d41c99417016bccea77e510b7654c34662145def2f6",
       "learningLibraryUrl": "./test_prep/pmi_project_management_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/pmi_project_management_foundation_pilot_qa.json",
-      "learningLibrarySha256": "16617534064558ed52324256f1c5c7a2bae7887d5f3c12677e9325b6dd409d49",
-      "nativeQaSha256": "ed9dfd50623628c88f56eb28a6727c510b3fe5e3cfc0c7f2793a4d5522307788"
+      "learningLibrarySha256": "7f0b69f7d70a8d36eb7d5ba8a7a619077fff7b3f1016de5a5c73778c9415f5a5",
+      "nativeQaSha256": "89b828c631741d1e8569394dd236e970b5344dcb79df2be876cac22537581902"
     },
     {
       "id": "azure-fundamentals-foundation-pilot",
@@ -2608,12 +2608,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/azure_fundamentals_foundation_pilot.json",
-      "sha256": "062c97e8e0f9a4f7fe2ee9f5b1486e0fed999fce4479bce53545fd6b8ead1a01",
+      "sha256": "c1933f725f66562bf00c198216a950915936d4d8df31295126ad1a2ad243a0da",
       "learningLibraryUrl": "./test_prep/azure_fundamentals_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/azure_fundamentals_foundation_pilot_qa.json",
-      "learningLibrarySha256": "55cda0a0f336419798149ca75b0908d23a5993184e1d5ff6a418c40a6aa89376",
-      "nativeQaSha256": "22a62357cdfd1b0bfa402101b1ad1b07e17c25c4b41793a39be1068dadef1492"
+      "learningLibrarySha256": "cdcfa720016da56eeba6f96b33d7961aa3cbb0bb85c0d3c3828ebc0528376904",
+      "nativeQaSha256": "82cc8f8fd553e78986ad50d7a8ca59e39a5ecb6c3744ab3b64f39e95bfb92850"
     },
     {
       "id": "nclex-rn-foundation-pilot",
@@ -2646,8 +2646,8 @@
       "learningLibraryUrl": "./test_prep/nclex_rn_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/nclex_rn_foundation_pilot_qa.json",
-      "learningLibrarySha256": "f732f303fc70cb4270a95f6cf8569685b101b2ad5b930129ace688aff943f707",
-      "nativeQaSha256": "fd82b6bf4e3123ea4426a93faaa539cac602f0f994d2adc3befa0dea7fc41d58"
+      "learningLibrarySha256": "4b8ef8e5afd47362ce0505e7945061004f068ca552add9c5b0ed9f49d97e6a82",
+      "nativeQaSha256": "bae5e3d6ac4d46d2ecf58b6c25fcccceb44b0082f4394e8543247eb83decce9d"
     },
     {
       "id": "teas-7-foundation-pilot",
@@ -2678,8 +2678,8 @@
       "learningLibraryUrl": "./test_prep/teas_7_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/teas_7_foundation_pilot_qa.json",
-      "learningLibrarySha256": "00b0926724305b8cf7a2afd8f738f03574eefe6fc734c5895fc2a3015ae08bd6",
-      "nativeQaSha256": "3e33e7b55e25df600905075696bd70aba6a12512ad16a5bda21febbe7a7ab76f"
+      "learningLibrarySha256": "3e8786d3bfe349af99a1f0fe59e838c831a3c0e4bffbd18cc5950128b679985f",
+      "nativeQaSha256": "0d54c3f287519431c43bfbe5aa65c2e9f2ec780c286836c58f6ca15053fe4bef"
     },
     {
       "id": "nremt-emt-foundation-pilot",
@@ -2706,12 +2706,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/nremt_emt_foundation_pilot.json",
-      "sha256": "7459fbb8453b3f5319485f61ae3a39f0c10a3952206e2cb5e526cbf2266a7831",
+      "sha256": "c1b24844436bf1aa46a8b707e4273c81599cec4856fe9957eed3551fc76cc8d8",
       "learningLibraryUrl": "./test_prep/nremt_emt_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/nremt_emt_foundation_pilot_qa.json",
-      "learningLibrarySha256": "f39256eba28f2de8f61910e43e445d5636500c0ffd0c1e46ee898dd4d0cf4458",
-      "nativeQaSha256": "3486bd86893eb60a80639239509153335ae2416eb2c36a3c8d9bb65841a7862d"
+      "learningLibrarySha256": "6f18bdd846d5443d541a41bcc44ee9be3e8b5988399ddb42d2e68e28728e6373",
+      "nativeQaSha256": "ad339f336a682444bc1cc0d9c8c185a9f03498fce90baa61660e24c5ee2e543f"
     },
     {
       "id": "nclex-pn-foundation-pilot",
@@ -2744,8 +2744,8 @@
       "learningLibraryUrl": "./test_prep/nclex_pn_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/nclex_pn_foundation_pilot_qa.json",
-      "learningLibrarySha256": "8db2d39e2c360c6106225f40dde32b14fe2ed2ffe3d037e4ed8998742baa05ad",
-      "nativeQaSha256": "017c0dfb5ab259f00a8353ca1c2d47af953c868163c01641689e9a4f1ee2f710"
+      "learningLibrarySha256": "88c8f49d638df8d3656268935f961c82cf508da833a0fba0c87d3fbe40fb462f",
+      "nativeQaSha256": "d6dc0ed4abc39881c7f476418985d358ef3ec9858d372cd44186b4fab4682c04"
     },
     {
       "id": "ptcb-ptce-foundation-pilot",
@@ -2772,12 +2772,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/ptcb_ptce_foundation_pilot.json",
-      "sha256": "c0745b2b7750eec1812624ec47948fe9f0ee8633e9de9f8b5945204717d089e6",
+      "sha256": "61c4d931ff2d486a0d171381b449e8909f20b435289e7f2696910fd3ea3bba0b",
       "learningLibraryUrl": "./test_prep/ptcb_ptce_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ptcb_ptce_foundation_pilot_qa.json",
-      "learningLibrarySha256": "1d3f3efc6caf676a56d20267e94e38b027652b94bd8c9de78b110ac3134dc396",
-      "nativeQaSha256": "f847bc795ac575e204d615da69d94b28bb52ae915fb7963ed7bdb5d0eaa0a300"
+      "learningLibrarySha256": "688b9629a666031f7542c9a98d8ee43e812f3408ad4e840bb007e00b84a9cc1a",
+      "nativeQaSha256": "16335b62706b2608b285f1f0e437342adcdbbc18c929436a6baca5996afc4041"
     },
     {
       "id": "nha-ccma-foundation-pilot",
@@ -2804,12 +2804,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/nha_ccma_foundation_pilot.json",
-      "sha256": "5ed2dfde07bb9b8cdb1fd4f945a6074b8f13890dfbd68ebb1ac227c79371af6a",
+      "sha256": "709d0543f8fa701fb516f2327ed9e4a62caaf51cbde2f8b9d98204805fb93062",
       "learningLibraryUrl": "./test_prep/nha_ccma_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/nha_ccma_foundation_pilot_qa.json",
-      "learningLibrarySha256": "191020248d255d95a4fab1f8f44e4aa52630a3d48ea1b4f5ad550655bccf5a5c",
-      "nativeQaSha256": "a38b6f1769b508b9cee648b3c74c0a03e925fed4b1c2b7835ecd2d115d74e6b9"
+      "learningLibrarySha256": "5f778d4f9e02f692deb2b5fe7f1269158bef2aaf6616d2efb14caea4fdbf8d6e",
+      "nativeQaSha256": "b421c327828653e54667233db1d2a08fc0f4763763941427ee1135128ef3337c"
     },
     {
       "id": "cisco-ccna-foundation-pilot",
@@ -2838,12 +2838,12 @@
         "linear-timed-computer-based"
       ],
       "packUrl": "./test_prep/cisco_ccna_foundation_pilot.json",
-      "sha256": "987338696e0397b9a830313182871ccef7bd8986ba538e7b8278cff72ef4cae0",
+      "sha256": "2c8364e322656951be773dae9fab9844d4b9a0d7ccb723f8f20b447f5e923a0c",
       "learningLibraryUrl": "./test_prep/cisco_ccna_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/cisco_ccna_foundation_pilot_qa.json",
-      "learningLibrarySha256": "48155555a493159aea22e4beb773f89076c7fe821dae7c0f17300334ae566a0d",
-      "nativeQaSha256": "a16c94d7c2a9d9486cdb36799c833d317b4c8413374955b38fae67d98e7cea25"
+      "learningLibrarySha256": "8c63ba53c67593698c476800481b65f99083466f5e5bed2adfc800c112bb6f4c",
+      "nativeQaSha256": "dd7a94fd3f34374a802baf8b1b5700df7df4a88d545456bbeca731847986ddcf"
     },
     {
       "id": "finra-sie-foundation-pilot",
@@ -2874,8 +2874,8 @@
       "learningLibraryUrl": "./test_prep/finra_sie_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/finra_sie_foundation_pilot_qa.json",
-      "learningLibrarySha256": "0f3dd056066bb252dc6eadde68aaada9d656360389f698fcb14bbb9a9e0cbdb6",
-      "nativeQaSha256": "c0666a0c8105f27624edf986ddcbbaaeb40237ee8da2fafdab017e3aa1da8488"
+      "learningLibrarySha256": "54708f0ed1683701f93bf6712f0f3457f715657f3f05a7e6eac704bcb840fd18",
+      "nativeQaSha256": "a35a215f2427d83bdde2908908bf07492a9d8e260ecf356a103a5647d2654b8c"
     },
     {
       "id": "osha-30-safety-foundation-pilot",
@@ -2906,8 +2906,8 @@
       "learningLibraryUrl": "./test_prep/osha_30_safety_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/osha_30_safety_foundation_pilot_qa.json",
-      "learningLibrarySha256": "a86eb3ffd4e1573c405cadfd160e304a0d6190825463f744808ae87c085826a7",
-      "nativeQaSha256": "26e229f6734e79faaf7f52ad2edab52662b6c5e6dd458b6d728711b27e81d27b"
+      "learningLibrarySha256": "28f85c890cae1e47a339c3d2053ff486cbe564b198e58159bca339becf2cf4c3",
+      "nativeQaSha256": "c7b39c2d415382a1f9ed0b2a9f3375c0dba5b61a5e658ee89dbb4c01c1ff1a8e"
     },
     {
       "id": "ged-complete-foundation-pilot",
@@ -2936,12 +2936,12 @@
         "linear-timed-computer-based"
       ],
       "packUrl": "./test_prep/ged_complete_foundation_pilot.json",
-      "sha256": "de810f6b925b075e40f2137733ba9affa01f16e48f42981e4d979673948dc426",
+      "sha256": "0221c3da109be1da9e01bbd24fae04c8b637f4cfe71e4d407c3d8fdc997eb2cc",
       "learningLibraryUrl": "./test_prep/ged_complete_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ged_complete_foundation_pilot_qa.json",
-      "learningLibrarySha256": "54ebb5ad9167176811b3d30bb305499c1b88684a19d50a80d4aafbe9f7111fd8",
-      "nativeQaSha256": "c46ccee26a1956fe936bb53a0d2f80d3ce7f4894564a4e0e309a53dc70d784c4"
+      "learningLibrarySha256": "4f3986ea825584072b806432204f6faa9027f1ae7a0914b8d09a481b30a3d0a7",
+      "nativeQaSha256": "650b2c5ed8a4e5cb451fc491db63dd367d48002fa7710129b3f6986c22b56a41"
     },
     {
       "id": "asvab-foundation-pilot",
@@ -2972,8 +2972,8 @@
       "learningLibraryUrl": "./test_prep/asvab_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/asvab_foundation_pilot_qa.json",
-      "learningLibrarySha256": "d9c309610b847e04c5ab610d3baf2d6f27ab297a9ffef69c653a4a5d8dd3d8e1",
-      "nativeQaSha256": "2dd00e9e4c7ecf7e764a2b63fa9eacf7a82af44cccce40a6cbc74f643c136aec"
+      "learningLibrarySha256": "4ce9140f0436ade0b75690483ad43931b1505d3001b00a3e4cc7f45b6b8f6974",
+      "nativeQaSha256": "95164e9e640a8f3e47b9449c501873c86c5586573ddce63e10aab5915a0222c6"
     },
     {
       "id": "clep-foundations-foundation-pilot",
@@ -3000,12 +3000,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/clep_foundations_foundation_pilot.json",
-      "sha256": "bbbad4bef59ff8577426cdf9dee8769261b88c186c2d484b5a03bea5e909e407",
+      "sha256": "81a8edef5310d3a38167e2d1e3b19476d46b6d848fa961505575cee9f9649989",
       "learningLibraryUrl": "./test_prep/clep_foundations_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/clep_foundations_foundation_pilot_qa.json",
-      "learningLibrarySha256": "cae674f63eaccc65154c82ae59993d3cb0e85b88f62953b0edc1e1582a2e0a17",
-      "nativeQaSha256": "4b65dadab4d6ae72fae591f0bdcce046496b91008faf0ed4a4f1d3470cb89340"
+      "learningLibrarySha256": "fe153b895a712ef8552b6106704e27cf643c480ebf6e341ad708a7ccd7f8c318",
+      "nativeQaSha256": "5c4b72636d197dce2375cb5fbdef0ffdfc233866276d433cfb9622006cc0814e"
     },
     {
       "id": "aws-saa-c03-foundation-pilot",
@@ -3034,12 +3034,12 @@
         "linear-timed-computer-based"
       ],
       "packUrl": "./test_prep/aws_saa_c03_foundation_pilot.json",
-      "sha256": "a9a88f10d67d257047123bd220ce40042898644e8b26c407e18156664f9f178b",
+      "sha256": "baaa9af19244319f01f8009abfd832440f4ffdc64017140e128984b006c67f0c",
       "learningLibraryUrl": "./test_prep/aws_saa_c03_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/aws_saa_c03_foundation_pilot_qa.json",
-      "learningLibrarySha256": "4fa7d1e50f3ac24d619201dfe719a520864267961901e00b43022a0f8d4c7f32",
-      "nativeQaSha256": "9d26961c3a314e2ae12400b03a096cf4c04fbaee0c8c332402db45811f71237b"
+      "learningLibrarySha256": "4a13123aca003f1071444571d695ec9d0bc7cd3400f3ce6f674cfc548668adb7",
+      "nativeQaSha256": "caacc46303759de814de834cf4c52f00ffa50f4474e60d1134621ebf9b64bd01"
     },
     {
       "id": "gcp-cdl-foundation-pilot",
@@ -3070,8 +3070,8 @@
       "learningLibraryUrl": "./test_prep/gcp_cdl_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/gcp_cdl_foundation_pilot_qa.json",
-      "learningLibrarySha256": "d300af05a87ca5482dab965a6bdd0edec14f70460562e617c67dca13e35a75d5",
-      "nativeQaSha256": "940201efdc08be5ad7b87ea66828ffb66a76553787d525c36765e8b0d74cd701"
+      "learningLibrarySha256": "55f476eebc74e08b7f10e3e1538bc544a52e2cf7036405226b90bdb47742779d",
+      "nativeQaSha256": "4ff4c61d39088624c7bfd981094d26d85df5b8d4915aa8fb690b153489942b5c"
     },
     {
       "id": "shrm-cp-foundation-pilot",
@@ -3102,8 +3102,8 @@
       "learningLibraryUrl": "./test_prep/shrm_cp_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/shrm_cp_foundation_pilot_qa.json",
-      "learningLibrarySha256": "549a744dc39d40622e8320f0ec7381cbbd74d2ce0c2b848fb27450f5d43b54e3",
-      "nativeQaSha256": "72c02cb77d1ca96b2dd36f9e1876b5a33f5f178bcdfde63c29ee314278ef5869"
+      "learningLibrarySha256": "e41dd156a0544a9b70794beaa04f0cb25cfdf6d87373027fc52ee799a1f228fb",
+      "nativeQaSha256": "aedb9a65a5bd9ff77df3f3cf089d2ab14041c7bf042ccdf675a26878ca85e804"
     },
     {
       "id": "hesi-a2-foundation-pilot",
@@ -3130,12 +3130,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/hesi_a2_foundation_pilot.json",
-      "sha256": "785ea6f87bba748928ab274bf356b01bf2a2ece912413f7c0c97a331fba56fc6",
+      "sha256": "c5f2f2a9f13198e5ffd537b894ee5d2c0c95a6cc8f03275ecc5b270aff6737b3",
       "learningLibraryUrl": "./test_prep/hesi_a2_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/hesi_a2_foundation_pilot_qa.json",
-      "learningLibrarySha256": "06b00748f7cea7d2fd9af5159c4c4b1175bf9de9f5c0945031f10a6a6c6ad897",
-      "nativeQaSha256": "4e439874ea8fd550eb2999f1ef4bc23def0089a00890009934432f16a41dcddd"
+      "learningLibrarySha256": "07618a81beb594abc0afc176d862d00e6fa34d7b6b66274ce9134b2d8f140538",
+      "nativeQaSha256": "7afde0b268651ba95f809eabf67c51003cbc7f744b05d6f0c37deb8a181acd3c"
     },
     {
       "id": "nha-cpt-foundation-pilot",
@@ -3162,12 +3162,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/nha_cpt_foundation_pilot.json",
-      "sha256": "f4fd0db32d00bdba474344f5581120ff49e030c81013c081e7bb8a33ca3a774c",
+      "sha256": "8b3525208800b6b2726560043394dc38476de14c846a1dbd01c0783e9d4e9c1d",
       "learningLibraryUrl": "./test_prep/nha_cpt_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/nha_cpt_foundation_pilot_qa.json",
-      "learningLibrarySha256": "08beaf598da4985b39f36717ded3c16513bc814bf5eac78f698b676dc66937c4",
-      "nativeQaSha256": "de7f5a7e6ff63792e94e02dcc57b24d904af5d1ed8a5f46f234d65712d0d87ca"
+      "learningLibrarySha256": "9ac9ba5e6d86541103a9a41ee59b62d60a9c82ccf7fe30a323fb58353b0000f5",
+      "nativeQaSha256": "16dce200c226ee08b65ec65be1afce468028786d42dd8d2ba8ec1804d7906eb2"
     },
     {
       "id": "aapc-cpc-foundation-pilot",
@@ -3194,12 +3194,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/aapc_cpc_foundation_pilot.json",
-      "sha256": "593a644893e3e109e0b615508cbc678c0bea3aa73bb23c774e04788a2e2bb23b",
+      "sha256": "0ac755b7a30aeab48dc7af1eb0f403509201349e39cd0483cb24dfc5149a6318",
       "learningLibraryUrl": "./test_prep/aapc_cpc_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/aapc_cpc_foundation_pilot_qa.json",
-      "learningLibrarySha256": "55199f6ac20da067754bfc468497cf884d4ca369cb944024ad46e25d5bbe3030",
-      "nativeQaSha256": "d262a6e8b1ae0e7450a274e8664a0e5f1738e41e2926cedbba373f3fea458385"
+      "learningLibrarySha256": "01d6fea363f43804f1e3ac33662951a720af9a7299d346b96fe7bc99c12577e9",
+      "nativeQaSha256": "571ad12aa14c104c68a960246880ed4dc0000804bfce8e8d266894641e8936be"
     },
     {
       "id": "comptia-cysa-plus-foundation-pilot",
@@ -3232,8 +3232,8 @@
       "learningLibraryUrl": "./test_prep/comptia_cysa_plus_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/comptia_cysa_plus_foundation_pilot_qa.json",
-      "learningLibrarySha256": "b5c59af490458dafc7fa7ddbb8d39cbe8fb794b827417bc58b96ab0c7ed13ec2",
-      "nativeQaSha256": "490361a6a827a8ab13568094e77d45d610b78bb8ad92c5097ad5576344f562b0"
+      "learningLibrarySha256": "486e8eba9cdfa47ac51bf0c60071d9798581574d0224f4691e452cb9f30535d4",
+      "nativeQaSha256": "29fbc557d929e5bd314dbcb47feb8d2b40870cb4c247313c5c2bfccdcb193199"
     },
     {
       "id": "cpa-core-foundation-pilot",
@@ -3266,8 +3266,8 @@
       "learningLibraryUrl": "./test_prep/cpa_core_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/cpa_core_foundation_pilot_qa.json",
-      "learningLibrarySha256": "0353a6bd8090bd134ce3f8093d27bd5e53f9102c0eefe50347ce22d5ecb65207",
-      "nativeQaSha256": "10f213ef2c101d5ddf49b5952cbd57cbd9608d2ab4c42e985c4f142142f4a6c9"
+      "learningLibrarySha256": "5aa2e6258370a7874a462e006e0087e19c1b73f371554d6894d9f1a8504ecbfa",
+      "nativeQaSha256": "b7b306df742e88bc070c5b69b58a2755f92eccf35c90491781e97fec82dd3ed4"
     },
     {
       "id": "real-estate-salesperson-foundation-pilot",
@@ -3294,12 +3294,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/real_estate_salesperson_foundation_pilot.json",
-      "sha256": "30f61c75d222e172bda715ff9bbd856cc5aafad12f473fb276baa5ee8ff60bc1",
+      "sha256": "34ab7875262bff1a6ec2fe9c965f2808193c1b42cf8330b6be69b805d7179314",
       "learningLibraryUrl": "./test_prep/real_estate_salesperson_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/real_estate_salesperson_foundation_pilot_qa.json",
-      "learningLibrarySha256": "891f229f7eea321308ee4a68c772faa9c938e6290ba8f678ce155ba2bd6f147f",
-      "nativeQaSha256": "d718690fde33553c5f282ed0c2cf5cc04bd10b2a4733cee84d69645cfd234a49"
+      "learningLibrarySha256": "0e85648b943fedae4a6fe6129fc31be6a582169b3389bb151b7da85fbca61295",
+      "nativeQaSha256": "7e2ab4661edf17cce28567094e16f3f73fc59486fd2fa4be399b0d1d2fbff1c5"
     },
     {
       "id": "comptia-data-plus-foundation-pilot",
@@ -3326,12 +3326,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/comptia_data_plus_foundation_pilot.json",
-      "sha256": "14846b6e9e69cd4a51fddfcc48f7d344c41352b1417233854f6fecbd053695c0",
+      "sha256": "01d098336a33c7c7f31ca000f2cb467c4c26952f644da7a23e2f1aad03afeb32",
       "learningLibraryUrl": "./test_prep/comptia_data_plus_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/comptia_data_plus_foundation_pilot_qa.json",
-      "learningLibrarySha256": "b29d279701ab7621e4bcc29fc242dc667dbe72564356450c1e45d9aab6d61d63",
-      "nativeQaSha256": "b5e24aca42ef18ad88250885fa5dd08241079279522ff62b5ce6dcdd51ae7b45"
+      "learningLibrarySha256": "6e2968899ad43a43a94423d48473f3907b089fa5b5157d6ebee00cf32903ad17",
+      "nativeQaSha256": "cbbcf4c984140b481216ee7bb8bf54cce2a171201707342db14c0c9307cbb461"
     },
     {
       "id": "cdl-general-foundation-pilot",
@@ -3364,8 +3364,8 @@
       "learningLibraryUrl": "./test_prep/cdl_general_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/cdl_general_foundation_pilot_qa.json",
-      "learningLibrarySha256": "cbadbfde309b1c2738087fe0fc5ac16bb702f76dfac228b57250834756d96f39",
-      "nativeQaSha256": "7d347475c8bb4a7f8dcb3f534d8548121435a9e15f199fd8138b864985d06c29"
+      "learningLibrarySha256": "65a5843c94874c8e9bc6f50a30883542301b95968b8a55b5a11a93df60176f40",
+      "nativeQaSha256": "bd6f5bc977d4efdba61767f7a317328bd920774f3ec363a5631d904fc9a07598"
     },
     {
       "id": "servsafe-manager-foundation-pilot",
@@ -3399,8 +3399,8 @@
       "learningLibraryUrl": "./test_prep/servsafe_manager_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/servsafe_manager_foundation_pilot_qa.json",
-      "learningLibrarySha256": "9527def98dba3fa137de82c59eec572c2e0329c87ade98b613133f68582b8642",
-      "nativeQaSha256": "770c9f0614e8a543f71a513b3e85e9164466a558996b8315f33651f4e6948255"
+      "learningLibrarySha256": "0e4fd27805138f6c53b05b69e26a1f47ccfcb64ec593c3be85113fc97b2297ae",
+      "nativeQaSha256": "4a0e1610f1f49b193e48892fedae05ba3d8da1f52d4665f9f0436b94a7c9491a"
     },
     {
       "id": "comptia-linux-plus-foundation-pilot",
@@ -3430,12 +3430,12 @@
         "linux-sysadmin-scenario"
       ],
       "packUrl": "./test_prep/comptia_linux_plus_foundation_pilot.json",
-      "sha256": "036afb4650455d117ade3e32752cd23dc96db8ac08ef46d33e503fda7f86b620",
+      "sha256": "4d1e8927644cec425b51917425219d304e79c1c29990e1c119ffe02c4ea5723f",
       "learningLibraryUrl": "./test_prep/comptia_linux_plus_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/comptia_linux_plus_foundation_pilot_qa.json",
-      "learningLibrarySha256": "2eaa132da6f327bd518a420cdcef8eeca33303def7ffada4bf2b329b6ef04457",
-      "nativeQaSha256": "03c2f9005c8adca70ea5b7ad728c360f9dba5e9017ae45384c8ee8a8bbafe1ab"
+      "learningLibrarySha256": "2f6c5c874c42fca2be64d53fe880d12f8708235edfcfeb0135f757923d213ea2",
+      "nativeQaSha256": "8592c8a657de82dede841acb33ffa98cb31f68834d5025863c589e0f6480e0ba"
     },
     {
       "id": "epa-608-hvac-foundation-pilot",
@@ -3469,8 +3469,8 @@
       "learningLibraryUrl": "./test_prep/epa_608_hvac_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/epa_608_hvac_foundation_pilot_qa.json",
-      "learningLibrarySha256": "deb0f584df8200be8100be4c3dc9bb6fb5438cfea5dde9dcbf5318947223ee2d",
-      "nativeQaSha256": "36241b269706ad6ab67d92f19087dc7d212c70f5ba41b7b440fe5cf2c86f6b6b"
+      "learningLibrarySha256": "e3af9bb97b7712fd4ea5ce8e6f654e860172c5c1eb58848f8e6c6a45f09622ac",
+      "nativeQaSha256": "1b2b5f48229c7f79c234e7b0d7f87ce2a82a72cbaec26ede0f7bc50ed8ef78fd"
     },
     {
       "id": "isc2-cissp-foundation-pilot",
@@ -3504,8 +3504,8 @@
       "learningLibraryUrl": "./test_prep/isc2_cissp_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/isc2_cissp_foundation_pilot_qa.json",
-      "learningLibrarySha256": "8d1ad7ab0c33825e3acd14c8c79832c5fbfb1f893fba989e11b7880133fd77de",
-      "nativeQaSha256": "cf143afc0e68d15c8229a530a07a545ee44eaaa4319dd5c7faabfee64b2bc435"
+      "learningLibrarySha256": "0cfc5920747955ff753a4430a37567efe638eb35340837db6f09e6927c5307ec",
+      "nativeQaSha256": "7fc9fe5d5b095524be187d7c8852d196d1c01ed532b54a4f5c3d339a6952a40e"
     },
     {
       "id": "irs-ea-see-foundation-pilot",
@@ -3539,8 +3539,8 @@
       "learningLibraryUrl": "./test_prep/irs_ea_see_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/irs_ea_see_foundation_pilot_qa.json",
-      "learningLibrarySha256": "6cb2061ec2abd43ae12d876f05ee027d0105c30cfa3ea92fca6fb2833322a946",
-      "nativeQaSha256": "ef2840e6939e1257204163133aecab040cacf8fb4219ffeec212c5127a21343d"
+      "learningLibrarySha256": "247fd42ff252ef95cb87ea69c98260026c2a964017b7a7ef9b1537f3e5342a23",
+      "nativeQaSha256": "071a149f495c2c8f98ce8e158721e7737532eb75344faf804e6691a37e95c016"
     },
     {
       "id": "comptia-cloud-plus-foundation-pilot",
@@ -3574,8 +3574,8 @@
       "learningLibraryUrl": "./test_prep/comptia_cloud_plus_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/comptia_cloud_plus_foundation_pilot_qa.json",
-      "learningLibrarySha256": "1ffd9b5750bd21855f63d68246a453790e2a846f2252f8cf886a8b10757a988c",
-      "nativeQaSha256": "052b7ae693182c6606801e61179ae16a235e5fd761cb6aff90f83fdaf8e06256"
+      "learningLibrarySha256": "662d0b4cde54054381f4e3aa58341e03c390d359a827d35490a4ac038580ea5d",
+      "nativeQaSha256": "8da9d47db67a6ca6f843409445df8180e38972ac05cfa1af313de161cc143f2e"
     },
     {
       "id": "cna-nursing-assistant-foundation-pilot",
@@ -3609,8 +3609,8 @@
       "learningLibraryUrl": "./test_prep/cna_nursing_assistant_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/cna_nursing_assistant_foundation_pilot_qa.json",
-      "learningLibrarySha256": "faf3e2677e972a7b8dfe31328e4b7ad854ab4883b3566642744760aa507a4b8c",
-      "nativeQaSha256": "767fe0ae95c9f7a7f54a6569c759f37148918fe3ff5dfdb90d3455be67d129ee"
+      "learningLibrarySha256": "d078a34d84d4b68175ad80dab6bcf2a290fa64c4011eaf715d7c4c7cce999131",
+      "nativeQaSha256": "c8c80f09cebf248a4de9551f81ac6e35af317b66e73e31c1b5d56513e59999a1"
     },
     {
       "id": "nec-journeyman-electrician-foundation-pilot",
@@ -3644,8 +3644,8 @@
       "learningLibraryUrl": "./test_prep/nec_journeyman_electrician_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/nec_journeyman_electrician_foundation_pilot_qa.json",
-      "learningLibrarySha256": "35c2bcb105117c12567a717eb9bfbf6dd225d02c05fb952bc17c0ac66c879c1b",
-      "nativeQaSha256": "03742e98c022c7239f7d9701a860662b477ddce56ab08e5c4dda2181ae241aa2"
+      "learningLibrarySha256": "01699f6a768eeffa14c8321acb49496c8e14ce68ae557568ca10830aba222aad",
+      "nativeQaSha256": "29f12db3b45ccfe62d65f313f1b111372813a44b01298cee0e320095fc28c3bb"
     },
     {
       "id": "finra-series-7-foundation-pilot",
@@ -3679,8 +3679,8 @@
       "learningLibraryUrl": "./test_prep/finra_series_7_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/finra_series_7_foundation_pilot_qa.json",
-      "learningLibrarySha256": "c44c13a8ab8bf07a2c3cc2097634e48be944959da29beba0208e5f4cf3e74565",
-      "nativeQaSha256": "82d6b986f66535a3c65bd18166df17f26cb35ad9956aaf4c54a41019877e2276"
+      "learningLibrarySha256": "ac85b5e7f480a485824fd0782e0815218515fd62757b7eff04109a00b84437ed",
+      "nativeQaSha256": "fa1f12324ba27717acba56f28c40fd2b2e9a7f6c53f7374c57dacf711b4f2b1e"
     },
     {
       "id": "nremt-paramedic-foundation-pilot",
@@ -3714,8 +3714,8 @@
       "learningLibraryUrl": "./test_prep/nremt_paramedic_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/nremt_paramedic_foundation_pilot_qa.json",
-      "learningLibrarySha256": "5377a1a3a81e071bb880518f95de70a1aacd3d75d39dad55c68968466815848b",
-      "nativeQaSha256": "3240d7aa5ea240a4c0e0d7f26fa900a3dbd4b6e2fa37bdd4ab42e7eba2239e4a"
+      "learningLibrarySha256": "9be98e69abbfb5dbe2e207a98716e4b13577dfde49e6b711cc43cbb8a6c0e677",
+      "nativeQaSha256": "b8be0278840dc2dd0e62696a4802cec1c349d2b28b0bc90cb86b5ebee3a1ba63"
     },
     {
       "id": "comptia-pentest-plus-foundation-pilot",
@@ -3749,8 +3749,8 @@
       "learningLibraryUrl": "./test_prep/comptia_pentest_plus_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/comptia_pentest_plus_foundation_pilot_qa.json",
-      "learningLibrarySha256": "a4abb4172a61cba4aec44a69f980a1a099f5c309370dcc316a25197200be82a2",
-      "nativeQaSha256": "f99a2291c6f1b62d519d08dc53cfa5d967ca78dfeffe92dc959c17c7367157cc"
+      "learningLibrarySha256": "3de68b0ecde83f0d2e5d58c5af847a8428e03d486042c2fabec751d1786ad055",
+      "nativeQaSha256": "dedd9083aa2ba114b7a458e2703ba3ab66b572637be55fb178067c4a37e1d1f7"
     },
     {
       "id": "state-insurance-producer-foundation-pilot",
@@ -3784,8 +3784,8 @@
       "learningLibraryUrl": "./test_prep/state_insurance_producer_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/state_insurance_producer_foundation_pilot_qa.json",
-      "learningLibrarySha256": "e71f1835b046d4968efa81b133c1d07b76512bdd9192cdda87c08a8e284cd7f7",
-      "nativeQaSha256": "3958661f7338ea7006551961430b2ec97281c2979247e6d9158a36f8ac372af5"
+      "learningLibrarySha256": "4b5386657f1735f1182f7a95ecc2382b595a5a09f6cdd8e5b8fb2eaa86edb261",
+      "nativeQaSha256": "69890cc05e27d64d8a2f7910452d43f193183e139a304b9e6e3efee692e0de7f"
     },
     {
       "id": "nha-cet-ekg-foundation-pilot",
@@ -3819,8 +3819,8 @@
       "learningLibraryUrl": "./test_prep/nha_cet_ekg_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/nha_cet_ekg_foundation_pilot_qa.json",
-      "learningLibrarySha256": "980fda748546f5c25d71e68527b8cce2748502c931afe843d911f28e4bae15c2",
-      "nativeQaSha256": "a52620bef39b9a51a29c5cbdd4b8f0ff2c65169f655f36c6d98ef7b525df2d56"
+      "learningLibrarySha256": "f61e48a23318fb3d0f9c0b114df72ddf0ec30c2149193d6449eaaecdd6c0a301",
+      "nativeQaSha256": "6af0601aaf7415fba0c5b2cb5b27f1d5fb479c44cd107677ef1d859f91474140"
     },
     {
       "id": "comptia-project-plus-foundation-pilot",
@@ -3850,12 +3850,12 @@
         "it-project-governance-scenario"
       ],
       "packUrl": "./test_prep/comptia_project_plus_foundation_pilot.json",
-      "sha256": "320370f7fec8655fd4a1297ca9700fba529aaa1be8ae5147d32eb7c553db91c5",
+      "sha256": "d25eb4e6f8dd53e36147fd341d60b108841d05cf254071ea631bbb9b56c67442",
       "learningLibraryUrl": "./test_prep/comptia_project_plus_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/comptia_project_plus_foundation_pilot_qa.json",
-      "learningLibrarySha256": "17bdd8ffc09c4fe9f04b77ac4b73f3fcb2d8304387dd5dddbe9cb27280543bec",
-      "nativeQaSha256": "a7bba5d2ea89e61cdb81a8e801da570e7dfe7e0fbce65eb71e71da23efdbc461"
+      "learningLibrarySha256": "460d2ed8cb29dd214e8f162b243c1a82fb46d618aec92f0d4a1d38ff9c61c461",
+      "nativeQaSha256": "8377ef1f82530e8def2d11c56c03f7c6b62e089939cc9724d904fcd250a10406"
     },
     {
       "id": "nasm-cpt-foundation-pilot",
@@ -3889,8 +3889,8 @@
       "learningLibraryUrl": "./test_prep/nasm_cpt_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/nasm_cpt_foundation_pilot_qa.json",
-      "learningLibrarySha256": "f8d343fb42349a37fd9902b77eb81958a8847e7908f98b9c56254d17f71edbc7",
-      "nativeQaSha256": "74127170f6ff9e5d6d0604c46ead838c6b1ee16db49d5607815fd547f6ee4bad"
+      "learningLibrarySha256": "baa06a629b6f16f5ccb063f63b078107e1f611db415ea623bd7dcfd61eadd3f2",
+      "nativeQaSha256": "be2dd0b459eb1b014c737318991273b542a140f5f20966bbf2be1f52ce593b48"
     },
     {
       "id": "aws-dva-c02-foundation-pilot",
@@ -3924,8 +3924,8 @@
       "learningLibraryUrl": "./test_prep/aws_dva_c02_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/aws_dva_c02_foundation_pilot_qa.json",
-      "learningLibrarySha256": "8f68545dc19560c0769dd9a5e2530c24f7a7808d8a3601380f4f86555c5f5381",
-      "nativeQaSha256": "0cbf0cd58757d4d9e1809f60ac7354a7196826318f6a59e58f76f0448077e9f4"
+      "learningLibrarySha256": "25ee1da6d0174a77928a814f8dae44db5585d61905109eaee8e1758abbaf6289",
+      "nativeQaSha256": "391a558d6f7d21dc34b7a1611d2ccab572cebf637e428a10d320c654b2a93d53"
     },
     {
       "id": "ase-automotive-master-foundation-pilot",
@@ -3959,8 +3959,8 @@
       "learningLibraryUrl": "./test_prep/ase_automotive_master_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ase_automotive_master_foundation_pilot_qa.json",
-      "learningLibrarySha256": "5013832fbc4b5f9d45a98c3b1bbdbc04caee75c62d1bf1328cff93c54768fa3f",
-      "nativeQaSha256": "e242aa985503bd3d62f28409a47f56d61496bb702d4934d8790f5eec265f37b2"
+      "learningLibrarySha256": "95edad613d6b0b99fb0503be3ab7c2a715a27b72cbe27f40e3963c3777e89d98",
+      "nativeQaSha256": "0e7a98c296dc46bdad1b3580a4d1d5f7ae004f35363757e71289919b89510eca"
     },
     {
       "id": "nmls-safe-mlo-foundation-pilot",
@@ -3994,8 +3994,8 @@
       "learningLibraryUrl": "./test_prep/nmls_safe_mlo_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/nmls_safe_mlo_foundation_pilot_qa.json",
-      "learningLibrarySha256": "6cd6b6420628f415c9a6a7a94d610006eb40336409c604b76bd3a563e3b4640a",
-      "nativeQaSha256": "9cf583385682b1c3b949b0026a3b6c9e0d745632e65f95f084aa7daeba09a2df"
+      "learningLibrarySha256": "4b8f61b721516a02bc78d7e954ff64d9bc7ac0f7c20b2520df6b288c66f02d43",
+      "nativeQaSha256": "a43a4b87a3139009d835a5bd603004d14a892e88b6846630ebc11edb964c5740"
     },
     {
       "id": "azure-az-104-foundation-pilot",
@@ -4025,12 +4025,12 @@
         "azure-administrator-operations-scenario"
       ],
       "packUrl": "./test_prep/azure_az_104_foundation_pilot.json",
-      "sha256": "976bf99f39f4a5c0e1e0e83a503de6fd5ac83dde8d55b1c38bfee260b911258e",
+      "sha256": "5e6f9fe356b83aed0bfc5bfecc5e1c4096573b8480a267adfeca6b90607846b2",
       "learningLibraryUrl": "./test_prep/azure_az_104_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/azure_az_104_foundation_pilot_qa.json",
-      "learningLibrarySha256": "336e10e92c4d09ce1d338d3b9f39db82c39ae36135d414190f11bc6edb8db314",
-      "nativeQaSha256": "739ba02015c5ab7ecb018125bc57595b96c690a13db0bebacb359f05baf6a500"
+      "learningLibrarySha256": "af32b833a581e45aba1de4fd359e2818522b9e097b9dcbf17d8f93ebdd29618a",
+      "nativeQaSha256": "143d96eaad653c6c9a4b1989d32e55974d7033e0fad62afb12016cb41ac66727"
     },
     {
       "id": "nha-cbcs-foundation-pilot",
@@ -4060,12 +4060,12 @@
         "cbcs-billing-scenario"
       ],
       "packUrl": "./test_prep/nha_cbcs_foundation_pilot.json",
-      "sha256": "79793142ed48a985d166b533b3b688cddee2360dfb651c0abe9685471a224d9d",
+      "sha256": "ee59de251f604ceadc2501c4a6b7aed1af49e79f028310cfa966f078c7a62e43",
       "learningLibraryUrl": "./test_prep/nha_cbcs_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/nha_cbcs_foundation_pilot_qa.json",
-      "learningLibrarySha256": "7a3579bbbf1acd0d6e733cd4383fca52ba9ab10aece2ea98eef4c59d6fe49e11",
-      "nativeQaSha256": "d91a8d6c2864bb69ca3056f3bba4eb0a7c442c61e0314057cfbaef2a4f12714f"
+      "learningLibrarySha256": "ff5fdcce729310c2cb11c6893231b23ca9acc7e43d244f7b70a3081d5f6b36d5",
+      "nativeQaSha256": "09637c2bf96074e87fae1405679a869276b605ecaeb10bc1c0fbefd165cbb2b7"
     },
     {
       "id": "faa-part-107-uas-foundation-pilot",
@@ -4099,8 +4099,8 @@
       "learningLibraryUrl": "./test_prep/faa_part_107_uas_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/faa_part_107_uas_foundation_pilot_qa.json",
-      "learningLibrarySha256": "6ce4ae62157f76aa3ffec0b5d8395b68d61e44a1e70aaafe7cb97c6f700fee68",
-      "nativeQaSha256": "9e09d5d9d000d02563930f552b25ef3312344f20fa58f22dc7577cfadfad9fe4"
+      "learningLibrarySha256": "51b293e08eea271b44bde925e55f14ae7b865fe7ef095488afd73a9398625dfe",
+      "nativeQaSha256": "d5de3921aef0a7c1cf9c2155aeb3b7afb62134c61bbfd50f4b2c8d94679d4374"
     },
     {
       "id": "cncf-cka-kubernetes-foundation-pilot",
@@ -4130,12 +4130,12 @@
         "kubernetes-cluster-operations-scenario"
       ],
       "packUrl": "./test_prep/cncf_cka_kubernetes_foundation_pilot.json",
-      "sha256": "48754ff884647d5f7528e8765ccf41670e5fce4a572b836602a8890c86f8d0d2",
+      "sha256": "3b00591af1df5328e3e763cf3c3d60d61c21c5d975f5641df1298787b01e0a2c",
       "learningLibraryUrl": "./test_prep/cncf_cka_kubernetes_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/cncf_cka_kubernetes_foundation_pilot_qa.json",
-      "learningLibrarySha256": "a0f9300b7c05f8703650c64b91563656a63478a458f9f5884601b29d6218a871",
-      "nativeQaSha256": "4474d2d21d4500bf0f91aa1d6ff0044069897241fdbdd4c41e13a6fa0ece6f85"
+      "learningLibrarySha256": "d6c3ba4ecb7b6f89d25241df617e491c967841a93677e5f306cc46726fd4cf72",
+      "nativeQaSha256": "094f1dc4a4d927f3949443f7e9b55cbdef4d5fd85d92eebd8d40f2e133454336"
     },
     {
       "id": "bacb-rbt-foundation-pilot",
@@ -4169,8 +4169,8 @@
       "learningLibraryUrl": "./test_prep/bacb_rbt_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/bacb_rbt_foundation_pilot_qa.json",
-      "learningLibrarySha256": "088cabae57e0171f4323a28d26f461889174edf66602c426fdd0596a115548e1",
-      "nativeQaSha256": "a68890b63379a6fd8e30a14eff613b1440ef9be967f7e936e23c71ac02dc4323"
+      "learningLibrarySha256": "b8c8d98c0bd4444e7c97b9675fe2c72872527a0d01202a0c01c7bfb5c2183015",
+      "nativeQaSha256": "455f3b409ce8eaa9c10d5ece031a58a25dce40bf89ff6bfd69fbc7cfabef956b"
     },
     {
       "id": "hashicorp-terraform-foundation-pilot",
@@ -4204,8 +4204,8 @@
       "learningLibraryUrl": "./test_prep/hashicorp_terraform_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/hashicorp_terraform_foundation_pilot_qa.json",
-      "learningLibrarySha256": "f4e886db4b0d58668b721dc9a781958603e4ba3be24a85764a2c7eab29471933",
-      "nativeQaSha256": "5f17929cec752924860a890e169ee16b59c29a74dd9cbf54aa225f5ac67770f5"
+      "learningLibrarySha256": "98da51f6ca73d0209ca1db09afc83dfd5dfe20b70d9cf0ea96852d6be7d26a68",
+      "nativeQaSha256": "79edad778c522b5012f37baa2bed1edc0fee1ac4e86f18ffaef6df2c0375a8c7"
     },
     {
       "id": "asq-six-sigma-green-belt-foundation-pilot",
@@ -4235,12 +4235,12 @@
         "applied-dmaic-case-scenario"
       ],
       "packUrl": "./test_prep/asq_six_sigma_green_belt_foundation_pilot.json",
-      "sha256": "f5eeacc43ceb38ff199c2a3c0360d57b5dedcab69f7f81b33262ecba406c286b",
+      "sha256": "85857c29d95e0d585a7329b055807a01918f40ae7c4588450c661e45ef4a3abb",
       "learningLibraryUrl": "./test_prep/asq_six_sigma_green_belt_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/asq_six_sigma_green_belt_foundation_pilot_qa.json",
-      "learningLibrarySha256": "107c51331ca3b3dc97575a885a32ca545e2c23540ef2a5fc6ba5e15a777d72de",
-      "nativeQaSha256": "ace5d19137913a741c6ccb974bc791d554745d0b66daf72b8c701070d7ec28f9"
+      "learningLibrarySha256": "b6eced41603987b8a9b3967df6710d06d0e3355f1f88a032838c76fc0625ce41",
+      "nativeQaSha256": "6e6229d73fde12872e58a54b73fa4b0cac20e9167e45e247beecd01c5f8fa0cf"
     },
     {
       "id": "danb-dental-assistant-foundation-pilot",
@@ -4274,8 +4274,8 @@
       "learningLibraryUrl": "./test_prep/danb_dental_assistant_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/danb_dental_assistant_foundation_pilot_qa.json",
-      "learningLibrarySha256": "8910484ffd4bbd730867a3bce0c77f9e0d97ac486d924c0f7ff1ed56ebb4e1dd",
-      "nativeQaSha256": "1a81b5fa366fa29e7b2c8d4ffe8af0eebc8369c5631792041bc5f2e30be0ffd3"
+      "learningLibrarySha256": "541eca0aa8acf5e73f57e7aa52c77eb818c042d5ad69a0722b03c93ae37efe9f",
+      "nativeQaSha256": "6485ccf113bd795effddfc52028dd1d403fefa4fad8a3c090ba1872ebf5d2b8c"
     },
     {
       "id": "gcp-ace-cloud-engineer-foundation-pilot",
@@ -4305,12 +4305,12 @@
         "gcp-cloud-engineering-scenario"
       ],
       "packUrl": "./test_prep/gcp_ace_cloud_engineer_foundation_pilot.json",
-      "sha256": "77e03fc8e9c0a51d5eb3362706e5559ccbba64682f99cca2c04244c0a0e84eb3",
+      "sha256": "ee7b3ca3fe9acfdc5f84371781db812e1c1398b48ef0ca902c29cf2f7b8b3cd0",
       "learningLibraryUrl": "./test_prep/gcp_ace_cloud_engineer_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/gcp_ace_cloud_engineer_foundation_pilot_qa.json",
-      "learningLibrarySha256": "61fc4e034876fd66476059c23bd774a155861e52d7215f81f6edcfa3a155f003",
-      "nativeQaSha256": "11cde4945dd02f268b1b70cc5b7f5bc94e93b68e9d21e5808b5476919e3e4a93"
+      "learningLibrarySha256": "649e70c2041165fe067f24d99b16aa26f6b37ec8788cc03b8a8639be42bdf5a4",
+      "nativeQaSha256": "539f3ec480210cfdfef83d2abcecfb080568fdf0f0a930f4a08dad038acff320"
     },
     {
       "id": "isaca-cism-foundation-pilot",
@@ -4344,8 +4344,8 @@
       "learningLibraryUrl": "./test_prep/isaca_cism_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/isaca_cism_foundation_pilot_qa.json",
-      "learningLibrarySha256": "db5113c309d48d663ca30848125b19d264784f3edc84385c600cf8e224c82ca5",
-      "nativeQaSha256": "d58dbc04dc849ba1b65cf120eab2301c3cd82b3ca78c03881b9b175219a072fd"
+      "learningLibrarySha256": "4aa3c71426e8186e17ec29a4d5c68df9b0aa358ff57109037f213ecc674fe283",
+      "nativeQaSha256": "ca718fb9a0565b897e32015f52480710d98ea2a734eae65387c803ef86f17be1"
     },
     {
       "id": "ascp-mlt-mls-foundation-pilot",
@@ -4379,8 +4379,8 @@
       "learningLibraryUrl": "./test_prep/ascp_mlt_mls_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ascp_mlt_mls_foundation_pilot_qa.json",
-      "learningLibrarySha256": "0dcb916d081dd4e26008a5c07a54c933f77f9aadf112d78085ce61f928e7b5a1",
-      "nativeQaSha256": "d809b024b54b878a7639819ff99cec07cf72ebb08db83d6c2cf719f750070729"
+      "learningLibrarySha256": "d01c50252638d00feed983e9a3f1170d13f518a8300065e876d91bd254847ba7",
+      "nativeQaSha256": "5cb887cfac124a533aee6b4712bfc4909f9d54a83b36a946dfc4ccf3a470fa91"
     },
     {
       "id": "cfa-level-1-foundation-pilot",
@@ -4414,8 +4414,8 @@
       "learningLibraryUrl": "./test_prep/cfa_level_1_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/cfa_level_1_foundation_pilot_qa.json",
-      "learningLibrarySha256": "8114d6f1623d02f2fbb22d482f2f0004d04aef8f3847999764de212f8d2067a2",
-      "nativeQaSha256": "3a96eb9758df313e2886b223df4f3d358b6b620d92ba97ddb8e038b6db14f23c"
+      "learningLibrarySha256": "2cad93f78592fb31cee1dbfc09176b163c681b9701c636f4dd7e1a2ff8271642",
+      "nativeQaSha256": "f0e4bce276f36d3557be8d489dfe5cff519627a34e1b88fcc43013b1d28d8df3"
     },
     {
       "id": "isc2-ccsp-foundation-pilot",
@@ -4445,12 +4445,12 @@
         "ccsp-cloud-security-scenario"
       ],
       "packUrl": "./test_prep/isc2_ccsp_foundation_pilot.json",
-      "sha256": "6aeef5d6b538a57d2b5ae629dad77653800a289928c712e2f8528a0985d6e1bd",
+      "sha256": "8cc756e14ab9643216b2147edda011cd9c89aa306fcd9ef12d861e418be80b2f",
       "learningLibraryUrl": "./test_prep/isc2_ccsp_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/isc2_ccsp_foundation_pilot_qa.json",
-      "learningLibrarySha256": "083761c7a1c48e3d4fc4db7ea6f3b5e3d4e88e67f305e1bc03dcc3edbbb06115",
-      "nativeQaSha256": "6873c903840857a28b8c01d84ac7aea01387444a0edfac682e42a11855ce4cf7"
+      "learningLibrarySha256": "62e7e0f1d2d3dd73307cfc58521ea716d77b212340be45f6b23bd88c3d4620d7",
+      "nativeQaSha256": "2131ca36d62e7f779364316765be801765968fe46e03d52f428b2f647a93778d"
     },
     {
       "id": "ardms-spi-ultrasound-foundation-pilot",
@@ -4484,8 +4484,8 @@
       "learningLibraryUrl": "./test_prep/ardms_spi_ultrasound_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ardms_spi_ultrasound_foundation_pilot_qa.json",
-      "learningLibrarySha256": "539308aca0aa75d1d44ca602d49e319d0366f7a2c4d88cbb54cebd245de74a7c",
-      "nativeQaSha256": "0e1a25741043a832adf165476e2b058c01da2815b5dc6e9856b84472a70ddb05"
+      "learningLibrarySha256": "69751f50455f35a97767e127e9dfea12abcd520ca9e9b3f7b654528b1cfcfb25",
+      "nativeQaSha256": "93de2b5066a6434ce6aaf04dfd4f932f8deae8caf805133fece18a20078bc416"
     },
     {
       "id": "ncees-fe-engineering-foundation-pilot",
@@ -4519,8 +4519,8 @@
       "learningLibraryUrl": "./test_prep/ncees_fe_engineering_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ncees_fe_engineering_foundation_pilot_qa.json",
-      "learningLibrarySha256": "2ca6894c442d39b45888aab83fac44de59ac20d11c290df23d5d2ef26259269b",
-      "nativeQaSha256": "19da62ec2cbe97d9659dbb1861a15cdd14cac27dab9b5f0edca2da89f70817f2"
+      "learningLibrarySha256": "68c6454568cae32e439eb414929d7dc845c08d9324783f63e70611153028387e",
+      "nativeQaSha256": "be8aa04fcbae65c8ee0922fbed1947f2fe6023fc75137bfdbe119c7c0ae2e1bd"
     },
     {
       "id": "isaca-cisa-foundation-pilot",
@@ -4554,8 +4554,8 @@
       "learningLibraryUrl": "./test_prep/isaca_cisa_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/isaca_cisa_foundation_pilot_qa.json",
-      "learningLibrarySha256": "12d7dec2eb730bfc67217090ed65a0dbfa4e4241da43e7c484acbc119d70bf2a",
-      "nativeQaSha256": "8ba61fa63654b184866cc3e4fbd3b8a75067b57b07e7ca7bb9a88acd82e346e9"
+      "learningLibrarySha256": "93c0e2f9ff80356467bf886bffce5dbaa090cbe3703a513b133e8bcf6736d6c7",
+      "nativeQaSha256": "506d4bf717ee9ed47da186bc8f14af1090eae361c23e823d8c6f24e8e73ddbcf"
     },
     {
       "id": "arrt-radiography-foundation-pilot",
@@ -4589,8 +4589,8 @@
       "learningLibraryUrl": "./test_prep/arrt_radiography_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/arrt_radiography_foundation_pilot_qa.json",
-      "learningLibrarySha256": "fcb044a36effb6ff18dec4310ce343e7938d1e4aecae936181416fd5a0ae2635",
-      "nativeQaSha256": "d327c09bb89694c6722f99cc98136aef7d44eb2ed155d6c4c37ec96a4e2e32ed"
+      "learningLibrarySha256": "9bc7afae32efb5e6b74ecc0e16bbc99f0fedff720eb027cde581def4745a043e",
+      "nativeQaSha256": "cdccca8653a5b536123dc469c6c786a2eb5b569463f7411515670a2f6f4bd3b6"
     },
     {
       "id": "nasaa-series-65-foundation-pilot",
@@ -4624,8 +4624,8 @@
       "learningLibraryUrl": "./test_prep/nasaa_series_65_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/nasaa_series_65_foundation_pilot_qa.json",
-      "learningLibrarySha256": "96d0dfb821b30a92f7d3653267075e9bbc3ca9319f06b977dea68802523029af",
-      "nativeQaSha256": "771bbf6a04e3488fc1b6d86069bb63249bce15a03bc275391b284d2512a5dfb1"
+      "learningLibrarySha256": "95f641625b898d7fb16e080c6e8127f22644fd836c20465c40f02605238e887e",
+      "nativeQaSha256": "a579131163b90bcd84c22e88711caed63b63f351c20c6d3f78477e4e36b6d47b"
     },
     {
       "id": "aws-soa-c02-foundation-pilot",
@@ -4659,8 +4659,8 @@
       "learningLibraryUrl": "./test_prep/aws_soa_c02_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/aws_soa_c02_foundation_pilot_qa.json",
-      "learningLibrarySha256": "17a3693d84267addf7e5edfa1aba6d845741051baec97e22e4044d07b8e2175f",
-      "nativeQaSha256": "f616294fc73e0637677151efc94275186f3a58eedb3f2e6c25fe5b2c1655b458"
+      "learningLibrarySha256": "04e1eb67b7800bd738615c8073cad5b950a157bb0d63ac7f78729bef31fab378",
+      "nativeQaSha256": "986c4e2f3b05f455a23c8d52d7559954fb0e37510d5f40b708c87ef7c0eb85b3"
     },
     {
       "id": "nha-cmaa-foundation-pilot",
@@ -4694,8 +4694,8 @@
       "learningLibraryUrl": "./test_prep/nha_cmaa_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/nha_cmaa_foundation_pilot_qa.json",
-      "learningLibrarySha256": "5468d5cdc3af03f2385dc999b95bad0aedfdb3539371bad1337671ac6232bd0c",
-      "nativeQaSha256": "b8fa5e388111d36773d5750506ba19080a7b7c1a7995c9c4cc58ed6ff3b840ff"
+      "learningLibrarySha256": "446cee14c3654a875ca8f641a16d92fdd762b2064e5131e615442ebdd0ed9bc0",
+      "nativeQaSha256": "ad6c00dd794046fb1a377c6cbc510b1d7215bc8d54d9ceaa753523da517d296e"
     },
     {
       "id": "cfp-financial-planner-foundation-pilot",
@@ -4729,8 +4729,8 @@
       "learningLibraryUrl": "./test_prep/cfp_financial_planner_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/cfp_financial_planner_foundation_pilot_qa.json",
-      "learningLibrarySha256": "e83e56ce456ee9ce5c2f447a208a5c503108a1ee3a06bbe00926857bde1cfda1",
-      "nativeQaSha256": "5094630b96f51c669401187e2d8df595695877d516f95e5c73cae878983ecc04"
+      "learningLibrarySha256": "fc182543887136a4aa254fc12f77dbe20ae9196d2ab92f93b79b60be8e7964bb",
+      "nativeQaSha256": "7c0c45e2510f0fcf2110ad6950dc95df957ba01cb4302a9de046ea79fa7885f6"
     },
     {
       "id": "comptia-server-plus-foundation-pilot",
@@ -4764,8 +4764,8 @@
       "learningLibraryUrl": "./test_prep/comptia_server_plus_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/comptia_server_plus_foundation_pilot_qa.json",
-      "learningLibrarySha256": "baa2237eb967817fba1f0fee19c631eef7ecd1f399d2c5b648c3ba55a8cdce14",
-      "nativeQaSha256": "27d371a6c7caf632e53aed03b2fbb8f0dadf99abf6f42fc5cd796a6c58473a7d"
+      "learningLibrarySha256": "02b465cbba6841302bc51d1c3d92aba307bfbe53cf0725842f6df860f7e40cda",
+      "nativeQaSha256": "566fbbe82ad27e6813c19f000baa927e87942b577e7f01d903af733c18d44a70"
     },
     {
       "id": "nbrc-rrt-respiratory-foundation-pilot",
@@ -4799,8 +4799,8 @@
       "learningLibraryUrl": "./test_prep/nbrc_rrt_respiratory_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/nbrc_rrt_respiratory_foundation_pilot_qa.json",
-      "learningLibrarySha256": "490ffd7ff7ad3543bf333c0d29f8777397bf8a3bbf9c792d644f34ebd5750401",
-      "nativeQaSha256": "d961c4a34a86213fb5fe9afeb55e4bbbb1cd91b46f2c61628bea35253888943f"
+      "learningLibrarySha256": "fc902ece206b3a718c0e8967240f0af87d313d03b185a33bf1732cba3c5a550c",
+      "nativeQaSha256": "0766fcb0faa19d29ea2621ace52f8289c48f6003455236ea7cc9a5ba1075ee35"
     }
   ]
 }

@@ -4804,152 +4804,558 @@
     {
       "term": "Wet Compression Test",
       "definition": "Adding a small quantity of motor oil through a spark plug hole before retesting cranking compression; a sharp pressure jump confirms worn piston rings rather than leaking valves.",
-      "unitId": "ase-d1-engine-repair-performance"
+      "unitId": "ase-d1-engine-repair-performance",
+      "id": "ase-automotive-master-foundation-pilot-term-2c101fe454e72b92"
     },
     {
       "term": "Cylinder Leakage (Leak-Down) Test",
       "definition": "Pressurizing a cylinder at TDC compression with regulated shop air to measure percent sealing loss and pinpoint faults by listening at the tailpipe, throttle, oil cap, or radiator.",
-      "unitId": "ase-d1-engine-repair-performance"
+      "unitId": "ase-d1-engine-repair-performance",
+      "id": "ase-automotive-master-foundation-pilot-term-88313036937f85a5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cylinder leakage (leak-down) test"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ase-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ase-ch-01",
+            "chapterTitle": "Chapter 1: Engine Repair & Engine Performance (ASE A1 / A8)",
+            "sectionId": "ase-ch-01-sec-01",
+            "sectionHeading": "Cylinder Compression, Cylinder Leakage & Intake Vacuum Diagnostics",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Plastigage",
       "definition": "Calibrated compressible wax strip placed across an oil-free engine bearing journal and torqued without rotating the crankshaft to measure bearing oil clearance.",
-      "unitId": "ase-d1-engine-repair-performance"
+      "unitId": "ase-d1-engine-repair-performance",
+      "id": "ase-automotive-master-foundation-pilot-term-8ab03cd5d78b9e0e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "plastigage"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ase-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ase-ch-01",
+            "chapterTitle": "Chapter 1: Engine Repair & Engine Performance (ASE A1 / A8)",
+            "sectionId": "ase-ch-01-sec-02",
+            "sectionHeading": "Valve Train, Timing Belts/Chains & Lubrication/Cooling Systems",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Short-Term & Long-Term Fuel Trim",
       "definition": "ECM percentage adjustments to base fuel injector pulse width; positive total trim (STFT + LTFT) adds fuel to correct a lean condition, while negative trim subtracts fuel for a rich condition.",
-      "unitId": "ase-d1-engine-repair-performance"
+      "unitId": "ase-d1-engine-repair-performance",
+      "id": "ase-automotive-master-foundation-pilot-term-549246a79332eca7"
     },
     {
       "term": "Stoichiometric Air-Fuel Ratio",
       "definition": "Chemically ideal gasoline combustion ratio of 14.7 parts air to 1 part fuel by mass (Lambda = 1.00) required for peak three-way catalytic converter efficiency.",
-      "unitId": "ase-d1-engine-repair-performance"
+      "unitId": "ase-d1-engine-repair-performance",
+      "id": "ase-automotive-master-foundation-pilot-term-43df20f995861f80"
     },
     {
       "term": "Variable Reluctance (VR) Sensor",
       "definition": "Two-wire magnetic inductive crankshaft or wheel speed sensor generating an alternating sine-wave voltage whose amplitude and frequency rise with rotational speed.",
-      "unitId": "ase-d1-engine-repair-performance"
+      "unitId": "ase-d1-engine-repair-performance",
+      "id": "ase-automotive-master-foundation-pilot-term-dbfba39f39568c8d"
     },
     {
       "term": "Catalyst Oxygen Storage (P0420)",
       "definition": "Ability of a healthy three-way catalytic converter to buffer exhaust oxygen so downstream O2 voltage remains steady rather than mirroring rapid upstream switching.",
-      "unitId": "ase-d1-engine-repair-performance"
+      "unitId": "ase-d1-engine-repair-performance",
+      "id": "ase-automotive-master-foundation-pilot-term-d74a8af22ff6025c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "catalyst oxygen storage (p0420)",
+          "catalyst oxygen storage",
+          "p0420"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ase-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ase-ch-01",
+            "chapterTitle": "Chapter 1: Engine Repair & Engine Performance (ASE A1 / A8)",
+            "sectionId": "ase-ch-01-sec-05",
+            "sectionHeading": "OBD-II Monitors, Catalytic Converters, O2/A-F Sensors & EGR/EVAP Emissions",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Exhaust Gas Recirculation (EGR)",
       "definition": "Emissions system metering inert exhaust gas into the intake during warm part-throttle cruise to lower peak combustion temperatures and reduce Oxides of Nitrogen (NOx).",
-      "unitId": "ase-d1-engine-repair-performance"
+      "unitId": "ase-d1-engine-repair-performance",
+      "id": "ase-automotive-master-foundation-pilot-term-d15c76b2451670e4",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "exhaust gas recirculation (egr)",
+          "exhaust gas recirculation",
+          "egr"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "ase-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ase-ch-01",
+            "chapterTitle": "Chapter 1: Engine Repair & Engine Performance (ASE A1 / A8)",
+            "sectionId": "ase-ch-01-sec-05",
+            "sectionHeading": "OBD-II Monitors, Catalytic Converters, O2/A-F Sensors & EGR/EVAP Emissions",
+            "occurrences": 6
+          }
+        ]
+      }
     },
     {
       "term": "Loaded Voltage Drop Test",
       "definition": "Measuring voltage across a wire, switch, or ground path with a voltmeter while full operating current flows, exposing corroded strands or poor connections missed by static ohmmeters.",
-      "unitId": "ase-d2-electrical-electronic-systems"
+      "unitId": "ase-d2-electrical-electronic-systems",
+      "id": "ase-automotive-master-foundation-pilot-term-7d267094e3211b93",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "loaded voltage drop test"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ase-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ase-ch-02",
+            "chapterTitle": "Chapter 2: Electrical & Electronic Systems (ASE A6)",
+            "sectionId": "ase-ch-02-sec-01",
+            "sectionHeading": "Ohm’s Law, Series/Parallel Circuits, DMM Voltage Drop & Continuity Testing",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Alternator AC Ripple",
       "definition": "Residual alternating current leaking past a damaged alternator rectifier diode; measuring above 0.5 VAC across battery posts indicates diode failure and potential parasitic drain.",
-      "unitId": "ase-d2-electrical-electronic-systems"
+      "unitId": "ase-d2-electrical-electronic-systems",
+      "id": "ase-automotive-master-foundation-pilot-term-1ec04e6e7430d931"
     },
     {
       "term": "ISO Automotive Relay",
       "definition": "Electromagnetic switch using pins 85 and 86 for low-current coil control to connect high-current common pin 30 to normally open load pin 87 (or rest on normally closed pin 87a).",
-      "unitId": "ase-d2-electrical-electronic-systems"
+      "unitId": "ase-d2-electrical-electronic-systems",
+      "id": "ase-automotive-master-foundation-pilot-term-f664cd65d455c59d"
     },
     {
       "term": "Parasitic Battery Draw",
       "definition": "Residual current consumed after all vehicle modules enter sleep mode (normally <= 50 mA); isolated cleanly by measuring millivolt drops across intact fuses without waking modules.",
-      "unitId": "ase-d2-electrical-electronic-systems"
+      "unitId": "ase-d2-electrical-electronic-systems",
+      "id": "ase-automotive-master-foundation-pilot-term-8ef619b4d9be003f"
     },
     {
       "term": "CAN Bus 60-Ohm Termination",
       "definition": "Two 120-ohm terminating resistors wired in parallel at opposite ends of a high-speed CAN backbone yielding 60 ohms power-OFF across OBD-II DLC Pins 6 and 14.",
-      "unitId": "ase-d2-electrical-electronic-systems"
+      "unitId": "ase-d2-electrical-electronic-systems",
+      "id": "ase-automotive-master-foundation-pilot-term-6b57db157398d9a8"
     },
     {
       "term": "Local Interconnect Network (LIN)",
       "definition": "Low-cost single-wire master-slave serial sub-bus operating near 12 volts to control secondary accessories such as power windows, wipers, rain sensors, and smart alternators.",
-      "unitId": "ase-d2-electrical-electronic-systems"
+      "unitId": "ase-d2-electrical-electronic-systems",
+      "id": "ase-automotive-master-foundation-pilot-term-4e8115aebcae1a47",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "local interconnect network (lin)",
+          "local interconnect network",
+          "lin"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ase-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ase-ch-02",
+            "chapterTitle": "Chapter 2: Electrical & Electronic Systems (ASE A6)",
+            "sectionId": "ase-ch-02-sec-04",
+            "sectionHeading": "CAN/LIN Network Bus Communication, 60-Ohm Termination & Module Diagnostics",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Class 0 Gloves & Live-Dead-Live",
       "definition": "Air-tested 1,000V rubber insulating gloves with leather protectors and three-step CAT III 1,000V DMM verification (live source -> HV bus 0V -> live source) required before servicing orange HV cables.",
-      "unitId": "ase-d2-electrical-electronic-systems"
+      "unitId": "ase-d2-electrical-electronic-systems",
+      "id": "ase-automotive-master-foundation-pilot-term-3438c90b5c6e059d"
     },
     {
       "term": "Pascal’s Law",
       "definition": "Hydraulic principle stating that pressure applied to an enclosed incompressible fluid transmits equally in all directions (P = F / A), multiplying braking force across larger caliper pistons.",
-      "unitId": "ase-d3-brakes-suspension-steering"
+      "unitId": "ase-d3-brakes-suspension-steering",
+      "id": "ase-automotive-master-foundation-pilot-term-e18b60703b4831b9",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pascal’s law"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ase-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ase-ch-03",
+            "chapterTitle": "Chapter 3: Brakes, Suspension & Steering (ASE A4 / A5)",
+            "sectionId": "ase-ch-03-sec-01",
+            "sectionHeading": "Hydraulic Brake Theory (Pascal’s Law), Master Cylinders, Proportioning Valves & Bleeding",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Disc Thickness Variation (DTV)",
       "definition": "Uneven brake rotor thickness around its circumference (>0.0005 in.), worn in by hub-rust lateral runout, that directly generates rhythmic brake pedal pulsation during stops.",
-      "unitId": "ase-d3-brakes-suspension-steering"
+      "unitId": "ase-d3-brakes-suspension-steering",
+      "id": "ase-automotive-master-foundation-pilot-term-9fa10bf23fd5d7dd",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "disc thickness variation (dtv)",
+          "disc thickness variation",
+          "dtv"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ase-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ase-ch-03",
+            "chapterTitle": "Chapter 3: Brakes, Suspension & Steering (ASE A4 / A5)",
+            "sectionId": "ase-ch-03-sec-02",
+            "sectionHeading": "Disc & Drum Mechanical Inspection, Rotor Lateral Runout/DTV & Parking Brakes",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Duo-Servo Drum Brake",
       "definition": "Self-energizing drum brake design using a floating bottom star-wheel adjuster to transfer rotational force from the shorter front primary shoe into the longer rear secondary shoe.",
-      "unitId": "ase-d3-brakes-suspension-steering"
+      "unitId": "ase-d3-brakes-suspension-steering",
+      "id": "ase-automotive-master-foundation-pilot-term-4ba78dd34449150e"
     },
     {
       "term": "Active Wheel Speed Sensor",
       "definition": "Powered Hall-effect or magnetoresistive ABS/ESC sensor producing a clean digital current-modulated square wave down to 0 mph with directional rotation sensing.",
-      "unitId": "ase-d3-brakes-suspension-steering"
+      "unitId": "ase-d3-brakes-suspension-steering",
+      "id": "ase-automotive-master-foundation-pilot-term-e2c6ce1e4adb9fcc"
     },
     {
       "term": "Electronic Stability Control (ESC)",
       "definition": "Active chassis safety system combining ABS wheel speeds with Steering Angle, Yaw Rate, and Lateral Acceleration sensors to brake individual wheels during skids.",
-      "unitId": "ase-d3-brakes-suspension-steering"
+      "unitId": "ase-d3-brakes-suspension-steering",
+      "id": "ase-automotive-master-foundation-pilot-term-84d4d20d916929d7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "electronic stability control (esc)",
+          "electronic stability control",
+          "esc"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ase-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ase-ch-03",
+            "chapterTitle": "Chapter 3: Brakes, Suspension & Steering (ASE A4 / A5)",
+            "sectionId": "ase-ch-03-sec-03",
+            "sectionHeading": "Power Boosters, ABS/ESC Wheel Speed Sensors & Traction Control Diagnostics",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Included Angle",
       "definition": "Non-adjustable alignment diagnostic sum equal to Steering Axis Inclination (SAI) plus Camber; comparing left and right values isolates a bent steering knuckle/strut from a shifted strut tower.",
-      "unitId": "ase-d3-brakes-suspension-steering"
+      "unitId": "ase-d3-brakes-suspension-steering",
+      "id": "ase-automotive-master-foundation-pilot-term-f2ec8b6a5bf04f4d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "included angle"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ase-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ase-ch-03",
+            "chapterTitle": "Chapter 3: Brakes, Suspension & Steering (ASE A4 / A5)",
+            "sectionId": "ase-ch-03-sec-05",
+            "sectionHeading": "Four-Wheel Alignment Geometry — Camber, Caster, Toe, SAI, Included Angle & Thrust Angle",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Thrust Angle",
       "definition": "Angle formed between the rear axle’s direction of travel and the vehicle’s geometric centerline, calculated as half the difference between left and right rear toe angles.",
-      "unitId": "ase-d3-brakes-suspension-steering"
+      "unitId": "ase-d3-brakes-suspension-steering",
+      "id": "ase-automotive-master-foundation-pilot-term-3d5ac3f6413c97ee",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "thrust angle"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ase-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ase-ch-03",
+            "chapterTitle": "Chapter 3: Brakes, Suspension & Steering (ASE A4 / A5)",
+            "sectionId": "ase-ch-03-sec-05",
+            "sectionHeading": "Four-Wheel Alignment Geometry — Camber, Caster, Toe, SAI, Included Angle & Thrust Angle",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "TXV vs. Fixed Orifice Tube",
       "definition": "Two automotive A/C metering designs: a Thermostatic Expansion Valve (TXV) modulates superheat with a high-side Receiver-Drier, whereas a Fixed Orifice Tube pairs with a low-side Accumulator.",
-      "unitId": "ase-d4-hvac-drivetrain-transmissions"
+      "unitId": "ase-d4-hvac-drivetrain-transmissions",
+      "id": "ase-automotive-master-foundation-pilot-term-447f877bbcba3fc1",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "txv vs. fixed orifice tube",
+          "txv",
+          "fixed orifice tube"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ase-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ase-ch-04",
+            "chapterTitle": "Chapter 4: Heating, A/C & Drivetrain/Transmissions (ASE A2 / A3 / A7)",
+            "sectionId": "ase-ch-04-sec-01",
+            "sectionHeading": "Refrigeration Cycle, R-134a/R-1234yf High/Low Manifold Pressures, Subcooling & Compressor Clutch",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "POE vs. PAG Refrigerant Oil",
       "definition": "Polyol Ester (POE) is non-conductive lubricant mandatory for high-voltage electric hybrid/EV A/C compressors, whereas conductive Polyalkylene Glycol (PAG) oil causes HV isolation faults.",
-      "unitId": "ase-d4-hvac-drivetrain-transmissions"
+      "unitId": "ase-d4-hvac-drivetrain-transmissions",
+      "id": "ase-automotive-master-foundation-pilot-term-6203fa740b7ebb8b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "poe vs. pag refrigerant oil",
+          "poe",
+          "pag refrigerant oil"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ase-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ase-ch-04",
+            "chapterTitle": "Chapter 4: Heating, A/C & Drivetrain/Transmissions (ASE A2 / A3 / A7)",
+            "sectionId": "ase-ch-04-sec-01",
+            "sectionHeading": "Refrigeration Cycle, R-134a/R-1234yf High/Low Manifold Pressures, Subcooling & Compressor Clutch",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "EPA Section 609 Certification",
       "definition": "Federal Clean Air Act credential legally required for technicians servicing motor vehicle air conditioning (MVAC) systems for pay using SAE J2788 (R-134a) or J2843 (R-1234yf) recovery equipment.",
-      "unitId": "ase-d4-hvac-drivetrain-transmissions"
+      "unitId": "ase-d4-hvac-drivetrain-transmissions",
+      "id": "ase-automotive-master-foundation-pilot-term-1fd138524160adf0",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "epa section 609 certification"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ase-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ase-ch-04",
+            "chapterTitle": "Chapter 4: Heating, A/C & Drivetrain/Transmissions (ASE A2 / A3 / A7)",
+            "sectionId": "ase-ch-04-sec-02",
+            "sectionHeading": "EPA Section 609 Recovery/Recycling, Evacuation Vacuum & Leak/Blend-Door Diagnostics",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Torque Converter Stator",
       "definition": "Central bladed element mounted on a one-way clutch between impeller and turbine that multiplies launch torque when locked and freewheels smoothly during highway cruising.",
-      "unitId": "ase-d4-hvac-drivetrain-transmissions"
+      "unitId": "ase-d4-hvac-drivetrain-transmissions",
+      "id": "ase-automotive-master-foundation-pilot-term-baa1c135fb2f393f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "torque converter stator"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ase-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ase-ch-04",
+            "chapterTitle": "Chapter 4: Heating, A/C & Drivetrain/Transmissions (ASE A2 / A3 / A7)",
+            "sectionId": "ase-ch-04-sec-03",
+            "sectionHeading": "Automatic Transmission Planetary Gearsets, Torque Converters, TCC Lockup & Line Pressure",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Simple Planetary Gearset",
       "definition": "Automatic transmission gear arrangement comprising a central Sun gear, Planet Carrier with pinions, and outer Ring gear providing reduction, overdrive, direct 1:1, or reverse.",
-      "unitId": "ase-d4-hvac-drivetrain-transmissions"
+      "unitId": "ase-d4-hvac-drivetrain-transmissions",
+      "id": "ase-automotive-master-foundation-pilot-term-03a1fdc203712e8c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "simple planetary gearset"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ase-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ase-ch-04",
+            "chapterTitle": "Chapter 4: Heating, A/C & Drivetrain/Transmissions (ASE A2 / A3 / A7)",
+            "sectionId": "ase-ch-04-sec-03",
+            "sectionHeading": "Automatic Transmission Planetary Gearsets, Torque Converters, TCC Lockup & Line Pressure",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Synchronizer Blocker Ring",
       "definition": "Brass friction cone inside a manual transmission that uses friction to match shift-sleeve speed to target gear speed before engagement, preventing shift grinding.",
-      "unitId": "ase-d4-hvac-drivetrain-transmissions"
+      "unitId": "ase-d4-hvac-drivetrain-transmissions",
+      "id": "ase-automotive-master-foundation-pilot-term-51fb3b130f58dae2",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "synchronizer blocker ring"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ase-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ase-ch-04",
+            "chapterTitle": "Chapter 4: Heating, A/C & Drivetrain/Transmissions (ASE A2 / A3 / A7)",
+            "sectionId": "ase-ch-04-sec-04",
+            "sectionHeading": "Manual Transmissions, Clutches, Synchronizers, CV Axles & U-Joint Driveshaft Phasing",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Driveshaft U-Joint Phasing",
       "definition": "Aligning front and rear Cardan universal joint yokes on the same rotational plane with equal and opposite operating angles so torsional velocity pulses cancel out.",
-      "unitId": "ase-d4-hvac-drivetrain-transmissions"
+      "unitId": "ase-d4-hvac-drivetrain-transmissions",
+      "id": "ase-automotive-master-foundation-pilot-term-62013e00b408bbf6"
     },
     {
       "term": "Pinion Depth vs. Backlash",
       "definition": "Hypoid differential setup adjustments: Pinion Depth shims shift gear-tooth contact Face-to-Flank (top-to-root), whereas Carrier Backlash shims shift contact Heel-to-Toe (outer-to-inner).",
-      "unitId": "ase-d4-hvac-drivetrain-transmissions"
+      "unitId": "ase-d4-hvac-drivetrain-transmissions",
+      "id": "ase-automotive-master-foundation-pilot-term-29bcfd45c108e353",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pinion depth vs. backlash",
+          "pinion depth",
+          "backlash"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ase-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ase-ch-04",
+            "chapterTitle": "Chapter 4: Heating, A/C & Drivetrain/Transmissions (ASE A2 / A3 / A7)",
+            "sectionId": "ase-ch-04-sec-05",
+            "sectionHeading": "Differentials, Ring-and-Pinion Backlash/Contact Patterns, Transfer Cases & AWD/4WD Systems",
+            "occurrences": 3
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7275,5 +7681,1399 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ase-diag-01-engine-fuel-trim-diagnostics",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ase-diag-01-engine-fuel-trim-diagnostics@ase-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/ase_automotive_master_foundation_pilot_learning_library.json#diagrams/ase-diag-01-engine-fuel-trim-diagnostics",
+      "title": "Engine Sealing, Fuel Trim Diagnostics (STFT/LTFT) & Emissions Flow",
+      "caption": "Diagnostic flow chart mapping wet compression, TDC leak-down air paths, idle vs. 2,500 RPM fuel trim isolation, and catalyst O2 waveform comparison.",
+      "description": "Diagram summarizing wet versus dry compression testing, cylinder leak-down escape points, positive versus negative STFT and LTFT fuel trims at idle versus 2500 RPM, ignition swap isolation, and upstream versus downstream O2 catalyst efficiency diagnostics.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Engine Sealing, STFT/LTFT Fuel Trims & OBD-II Diagnostics"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "74"
+            },
+            "text": "Mechanical Sealing & Metrology (A1)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "102"
+            },
+            "text": "Compression: Lowest >= 75–80% of Highest"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "126"
+            },
+            "text": "Wet Jump = Rings · Adjacent Low = Head Gasket"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "150"
+            },
+            "text": "Leak-Down: Tailpipe=Exh · Throttle=Int · Oil=Rings"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "174"
+            },
+            "text": "Idle Vacuum: 17–21 in. Hg · Falling @ 2500 = Exhaust"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "206"
+            },
+            "text": "Coolant Cap: +3 F per 1 psi · 50/50 Mix = -34 F Freeze"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "74"
+            },
+            "text": "Fuel Trims, Ignition & OBD-II (A8)"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "102"
+            },
+            "text": "Total Trim = STFT + LTFT (+/-10% Normal)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "126"
+            },
+            "text": "(+) Trim = LEAN (Drops @ 2500 = Vacuum Leak)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "150"
+            },
+            "text": "(-) Trim = RICH · Stoich Gasoline = 14.7:1 AFR"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "174"
+            },
+            "text": "VR CKP = 2-Wire AC · Hall CKP = 3-Wire Digital"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "206"
+            },
+            "text": "Healthy Rear O2 = Steady · EGR Reduces NOx"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Engine Sealing, STFT/LTFT Fuel Trims & OBD-II Diagnostics"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Mechanical Sealing & Metrology (A1)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Compression: Lowest >= 75–80% of Highest"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Wet Jump = Rings · Adjacent Low = Head Gasket"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Leak-Down: Tailpipe=Exh · Throttle=Int · Oil=Rings"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Idle Vacuum: 17–21 in. Hg · Falling @ 2500 = Exhaust"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Coolant Cap: +3 F per 1 psi · 50/50 Mix = -34 F Freeze"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Fuel Trims, Ignition & OBD-II (A8)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Total Trim = STFT + LTFT (+/-10% Normal)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "(+) Trim = LEAN (Drops @ 2500 = Vacuum Leak)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "(-) Trim = RICH · Stoich Gasoline = 14.7:1 AFR"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "VR CKP = 2-Wire AC · Hall CKP = 3-Wire Digital"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Healthy Rear O2 = Steady · EGR Reduces NOx"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Engine Sealing, Fuel Trim Diagnostics (STFT/LTFT) & Emissions Flow",
+        "caption": "Diagnostic flow chart mapping wet compression, TDC leak-down air paths, idle vs. 2,500 RPM fuel trim isolation, and catalyst O2 waveform comparison.",
+        "description": "Diagram summarizing wet versus dry compression testing, cylinder leak-down escape points, positive versus negative STFT and LTFT fuel trims at idle versus 2500 RPM, ignition swap isolation, and upstream versus downstream O2 catalyst efficiency diagnostics.",
+        "orderedLabels": [
+          "Engine Sealing, STFT/LTFT Fuel Trims & OBD-II Diagnostics",
+          "Mechanical Sealing & Metrology (A1)",
+          "Compression: Lowest >= 75–80% of Highest",
+          "Wet Jump = Rings · Adjacent Low = Head Gasket",
+          "Leak-Down: Tailpipe=Exh · Throttle=Int · Oil=Rings",
+          "Idle Vacuum: 17–21 in. Hg · Falling @ 2500 = Exhaust",
+          "Coolant Cap: +3 F per 1 psi · 50/50 Mix = -34 F Freeze",
+          "Fuel Trims, Ignition & OBD-II (A8)",
+          "Total Trim = STFT + LTFT (+/-10% Normal)",
+          "(+) Trim = LEAN (Drops @ 2500 = Vacuum Leak)",
+          "(-) Trim = RICH · Stoich Gasoline = 14.7:1 AFR",
+          "VR CKP = 2-Wire AC · Hall CKP = 3-Wire Digital",
+          "Healthy Rear O2 = Steady · EGR Reduces NOx"
+        ],
+        "orderedText": "Title: Engine Sealing, Fuel Trim Diagnostics (STFT/LTFT) & Emissions Flow\n\nCaption: Diagnostic flow chart mapping wet compression, TDC leak-down air paths, idle vs. 2,500 RPM fuel trim isolation, and catalyst O2 waveform comparison.\n\nDescription: Diagram summarizing wet versus dry compression testing, cylinder leak-down escape points, positive versus negative STFT and LTFT fuel trims at idle versus 2500 RPM, ignition swap isolation, and upstream versus downstream O2 catalyst efficiency diagnostics.\n\nDiagram labels in source reading order:\n1. Engine Sealing, STFT/LTFT Fuel Trims & OBD-II Diagnostics\n2. Mechanical Sealing & Metrology (A1)\n3. Compression: Lowest >= 75–80% of Highest\n4. Wet Jump = Rings · Adjacent Low = Head Gasket\n5. Leak-Down: Tailpipe=Exh · Throttle=Int · Oil=Rings\n6. Idle Vacuum: 17–21 in. Hg · Falling @ 2500 = Exhaust\n7. Coolant Cap: +3 F per 1 psi · 50/50 Mix = -34 F Freeze\n8. Fuel Trims, Ignition & OBD-II (A8)\n9. Total Trim = STFT + LTFT (+/-10% Normal)\n10. (+) Trim = LEAN (Drops @ 2500 = Vacuum Leak)\n11. (-) Trim = RICH · Stoich Gasoline = 14.7:1 AFR\n12. VR CKP = 2-Wire AC · Hall CKP = 3-Wire Digital\n13. Healthy Rear O2 = Steady · EGR Reduces NOx"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "e83e9d97cd3b702f760c7e7e2636782c67d06db5f3bff5d3b3696ae539ef2d40",
+        "legacyMetadata": "bb2eae7bc9d083fd92a4e86f3d2614b9ff0a1a1fe45e5b58a3287f2ded2cb426",
+        "nativeVector": "4fa1c55d08ca7b6fbed69ee4301d957bae32e92f453a5769b7cc7239cf21dd83",
+        "orderedLabels": "7aab97fe33d58473a1305c0f3ed910185310aad4cc0a82ceae55342540acc01a",
+        "completeTextAlternative": "4b32a31b8cd29266c823c55308c9efed2d21f5505371adefe2bffdd41062d36b"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ase-diag-02-electrical-can-hv-safety",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ase-diag-02-electrical-can-hv-safety@ase-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/ase_automotive_master_foundation_pilot_learning_library.json#diagrams/ase-diag-02-electrical-can-hv-safety",
+      "title": "Ohm’s Law, Voltage Drop Limits, CAN 60-Ohm Bus & HV Safety Protocol",
+      "caption": "Visual electrical diagnostic map summarizing Ohm’s Law, loaded voltage drop limits, battery SOC/load specs, CAN 60-ohm bus resistance, and Hybrid/EV Class 0 Live-Dead-Live safety.",
+      "description": "Diagram detailing Ohms Law V equals IR, parallel resistance, voltage drop specs of 0.5V positive and 0.2V ground, battery 12.66V SOC and 50 percent CCA load test, ISO relay pins 85 86 30 87, CAN bus 60-ohm resistance across DLC pins 6 and 14, and Class 0 1000V Live-Dead-Live HV safety.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Automotive Electrical, CAN Bus & High-Voltage Safety (ASE A6)"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Circuits, Battery & Voltage Drop"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "V = I × R · P = V × I · 1/R_eq = Sum(1/R_i)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "V-Drop: Starter B+ <= 0.5V · Ground <= 0.2V"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Battery: 12.66V=100% · Load 50% CCA >= 9.6V"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Alternator: 13.8–14.8V DC · Ripple < 0.5 VAC"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "ISO Relay: 85/86 Coil · 30->87 Load · Draw <= 50 mA"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "CAN Bus, SRS & Hybrid/EV HV Safety"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "DLC Pins 6 & 14: 120 || 120 = 60 Ohms (OFF)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "CAN Key-ON: Idle 2.5V · Dom 3.5V / 1.5V (5V Sum)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "SRS Yellow: Disconnect 12V + Wait · NO Ohmmeter"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "HV Orange: Class 0 (1000V) Gloves + CAT III 1000V"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Always Verify 0V via Live-Dead-Live After Service Plug"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Automotive Electrical, CAN Bus & High-Voltage Safety (ASE A6)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Circuits, Battery & Voltage Drop"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "V = I × R · P = V × I · 1/R_eq = Sum(1/R_i)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "V-Drop: Starter B+ <= 0.5V · Ground <= 0.2V"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Battery: 12.66V=100% · Load 50% CCA >= 9.6V"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Alternator: 13.8–14.8V DC · Ripple < 0.5 VAC"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "ISO Relay: 85/86 Coil · 30->87 Load · Draw <= 50 mA"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "CAN Bus, SRS & Hybrid/EV HV Safety"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "DLC Pins 6 & 14: 120 || 120 = 60 Ohms (OFF)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "CAN Key-ON: Idle 2.5V · Dom 3.5V / 1.5V (5V Sum)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "SRS Yellow: Disconnect 12V + Wait · NO Ohmmeter"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "HV Orange: Class 0 (1000V) Gloves + CAT III 1000V"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Always Verify 0V via Live-Dead-Live After Service Plug"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Ohm’s Law, Voltage Drop Limits, CAN 60-Ohm Bus & HV Safety Protocol",
+        "caption": "Visual electrical diagnostic map summarizing Ohm’s Law, loaded voltage drop limits, battery SOC/load specs, CAN 60-ohm bus resistance, and Hybrid/EV Class 0 Live-Dead-Live safety.",
+        "description": "Diagram detailing Ohms Law V equals IR, parallel resistance, voltage drop specs of 0.5V positive and 0.2V ground, battery 12.66V SOC and 50 percent CCA load test, ISO relay pins 85 86 30 87, CAN bus 60-ohm resistance across DLC pins 6 and 14, and Class 0 1000V Live-Dead-Live HV safety.",
+        "orderedLabels": [
+          "Automotive Electrical, CAN Bus & High-Voltage Safety (ASE A6)",
+          "Circuits, Battery & Voltage Drop",
+          "V = I × R · P = V × I · 1/R_eq = Sum(1/R_i)",
+          "V-Drop: Starter B+ <= 0.5V · Ground <= 0.2V",
+          "Battery: 12.66V=100% · Load 50% CCA >= 9.6V",
+          "Alternator: 13.8–14.8V DC · Ripple < 0.5 VAC",
+          "ISO Relay: 85/86 Coil · 30->87 Load · Draw <= 50 mA",
+          "CAN Bus, SRS & Hybrid/EV HV Safety",
+          "DLC Pins 6 & 14: 120 || 120 = 60 Ohms (OFF)",
+          "CAN Key-ON: Idle 2.5V · Dom 3.5V / 1.5V (5V Sum)",
+          "SRS Yellow: Disconnect 12V + Wait · NO Ohmmeter",
+          "HV Orange: Class 0 (1000V) Gloves + CAT III 1000V",
+          "Always Verify 0V via Live-Dead-Live After Service Plug"
+        ],
+        "orderedText": "Title: Ohm’s Law, Voltage Drop Limits, CAN 60-Ohm Bus & HV Safety Protocol\n\nCaption: Visual electrical diagnostic map summarizing Ohm’s Law, loaded voltage drop limits, battery SOC/load specs, CAN 60-ohm bus resistance, and Hybrid/EV Class 0 Live-Dead-Live safety.\n\nDescription: Diagram detailing Ohms Law V equals IR, parallel resistance, voltage drop specs of 0.5V positive and 0.2V ground, battery 12.66V SOC and 50 percent CCA load test, ISO relay pins 85 86 30 87, CAN bus 60-ohm resistance across DLC pins 6 and 14, and Class 0 1000V Live-Dead-Live HV safety.\n\nDiagram labels in source reading order:\n1. Automotive Electrical, CAN Bus & High-Voltage Safety (ASE A6)\n2. Circuits, Battery & Voltage Drop\n3. V = I × R · P = V × I · 1/R_eq = Sum(1/R_i)\n4. V-Drop: Starter B+ <= 0.5V · Ground <= 0.2V\n5. Battery: 12.66V=100% · Load 50% CCA >= 9.6V\n6. Alternator: 13.8–14.8V DC · Ripple < 0.5 VAC\n7. ISO Relay: 85/86 Coil · 30->87 Load · Draw <= 50 mA\n8. CAN Bus, SRS & Hybrid/EV HV Safety\n9. DLC Pins 6 & 14: 120 || 120 = 60 Ohms (OFF)\n10. CAN Key-ON: Idle 2.5V · Dom 3.5V / 1.5V (5V Sum)\n11. SRS Yellow: Disconnect 12V + Wait · NO Ohmmeter\n12. HV Orange: Class 0 (1000V) Gloves + CAT III 1000V\n13. Always Verify 0V via Live-Dead-Live After Service Plug"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "bef54dfb9f7d33f50b2834fe609a2d32d0b72358d43ef7b3a6ef051ebcc5d810",
+        "legacyMetadata": "8aec1304cfeae9f6a5e7e371748a4c8cfa0a0928bf78460b939ae0efa8d85f55",
+        "nativeVector": "9b5e93fc30620c7be3175c8ef131f2b85a008a71dfde625d9817b01aaa53e23d",
+        "orderedLabels": "ae738d262ec378c10552e5df4645e01b4c5b5f19b3c50f90782a6db9de08cc04",
+        "completeTextAlternative": "3f2eabfc1d9055c815b50358dbfbdd1ad87107eaaf34a94888e42c6400844946"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ase-diag-03-brakes-alignment-geometry",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ase-diag-03-brakes-alignment-geometry@ase-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/ase_automotive_master_foundation_pilot_learning_library.json#diagrams/ase-diag-03-brakes-alignment-geometry",
+      "title": "Hydraulic Brakes (Pascal’s Law), ABS/ESC & Four-Wheel Alignment Geometry",
+      "caption": "Visual chassis engineering reference combining Pascal’s Law brake force multiplication, DTV/runout pulsation root cause, and Included Angle / Camber-Caster pull rules.",
+      "description": "Diagram showing Pascals Law P equals F over A, DOT 3 4 5.1 glycol versus DOT 5 silicone fluid, hub rust to lateral runout to DTV pulsation chain, alignment order Rear then Caster then Camber then Toe, Included Angle equals SAI plus Camber, and Camber versus Caster pull rules.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Brakes, Suspension, Steering & Alignment Geometry (ASE A4/A5)"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Hydraulic Brakes, Rotor DTV & ABS"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Pascal’s Law: P = F ÷ A · F_out = P × A_out"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Sinking Pedal (No Leak) = Master Cylinder Bypass"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Hub Rust -> Runout (>0.002\") -> DTV -> Pulsation"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "DOT 3/4/5.1 = Glycol · DOT 5 = Silicone (No ABS)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "ABS: Hold-Dump-Apply · ESC = Yaw + SAS + Lat G"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Steering, Suspension & Alignment"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Included Angle = SAI + Camber"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "SAI OK + Incl Off = Bent Knuckle / Strut"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Pulls -> MORE (+) Camber / LESS (+) Caster"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Order: Rear (Thrust) -> Caster -> Camber -> Toe"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Toe = Worst Tire Wear · Swerve Loads Outer Bearing"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Brakes, Suspension, Steering & Alignment Geometry (ASE A4/A5)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Hydraulic Brakes, Rotor DTV & ABS"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Pascal’s Law: P = F ÷ A · F_out = P × A_out"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Sinking Pedal (No Leak) = Master Cylinder Bypass"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Hub Rust -> Runout (>0.002\") -> DTV -> Pulsation"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "DOT 3/4/5.1 = Glycol · DOT 5 = Silicone (No ABS)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "ABS: Hold-Dump-Apply · ESC = Yaw + SAS + Lat G"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Steering, Suspension & Alignment"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Included Angle = SAI + Camber"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "SAI OK + Incl Off = Bent Knuckle / Strut"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Pulls -> MORE (+) Camber / LESS (+) Caster"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Order: Rear (Thrust) -> Caster -> Camber -> Toe"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Toe = Worst Tire Wear · Swerve Loads Outer Bearing"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Hydraulic Brakes (Pascal’s Law), ABS/ESC & Four-Wheel Alignment Geometry",
+        "caption": "Visual chassis engineering reference combining Pascal’s Law brake force multiplication, DTV/runout pulsation root cause, and Included Angle / Camber-Caster pull rules.",
+        "description": "Diagram showing Pascals Law P equals F over A, DOT 3 4 5.1 glycol versus DOT 5 silicone fluid, hub rust to lateral runout to DTV pulsation chain, alignment order Rear then Caster then Camber then Toe, Included Angle equals SAI plus Camber, and Camber versus Caster pull rules.",
+        "orderedLabels": [
+          "Brakes, Suspension, Steering & Alignment Geometry (ASE A4/A5)",
+          "Hydraulic Brakes, Rotor DTV & ABS",
+          "Pascal’s Law: P = F ÷ A · F_out = P × A_out",
+          "Sinking Pedal (No Leak) = Master Cylinder Bypass",
+          "Hub Rust -> Runout (>0.002\") -> DTV -> Pulsation",
+          "DOT 3/4/5.1 = Glycol · DOT 5 = Silicone (No ABS)",
+          "ABS: Hold-Dump-Apply · ESC = Yaw + SAS + Lat G",
+          "Steering, Suspension & Alignment",
+          "Included Angle = SAI + Camber",
+          "SAI OK + Incl Off = Bent Knuckle / Strut",
+          "Pulls -> MORE (+) Camber / LESS (+) Caster",
+          "Order: Rear (Thrust) -> Caster -> Camber -> Toe",
+          "Toe = Worst Tire Wear · Swerve Loads Outer Bearing"
+        ],
+        "orderedText": "Title: Hydraulic Brakes (Pascal’s Law), ABS/ESC & Four-Wheel Alignment Geometry\n\nCaption: Visual chassis engineering reference combining Pascal’s Law brake force multiplication, DTV/runout pulsation root cause, and Included Angle / Camber-Caster pull rules.\n\nDescription: Diagram showing Pascals Law P equals F over A, DOT 3 4 5.1 glycol versus DOT 5 silicone fluid, hub rust to lateral runout to DTV pulsation chain, alignment order Rear then Caster then Camber then Toe, Included Angle equals SAI plus Camber, and Camber versus Caster pull rules.\n\nDiagram labels in source reading order:\n1. Brakes, Suspension, Steering & Alignment Geometry (ASE A4/A5)\n2. Hydraulic Brakes, Rotor DTV & ABS\n3. Pascal’s Law: P = F ÷ A · F_out = P × A_out\n4. Sinking Pedal (No Leak) = Master Cylinder Bypass\n5. Hub Rust -> Runout (>0.002\") -> DTV -> Pulsation\n6. DOT 3/4/5.1 = Glycol · DOT 5 = Silicone (No ABS)\n7. ABS: Hold-Dump-Apply · ESC = Yaw + SAS + Lat G\n8. Steering, Suspension & Alignment\n9. Included Angle = SAI + Camber\n10. SAI OK + Incl Off = Bent Knuckle / Strut\n11. Pulls -> MORE (+) Camber / LESS (+) Caster\n12. Order: Rear (Thrust) -> Caster -> Camber -> Toe\n13. Toe = Worst Tire Wear · Swerve Loads Outer Bearing"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "4f8318f6e75c5f778c6d956d38c52562011af04a8d993e0cf421a6bc20c1b53a",
+        "legacyMetadata": "c34bb9ea1bbc4ea0914f4a5ca9eb60d308aa8a6e27913113f20350fbc0f2248c",
+        "nativeVector": "cb1f68f106f3cf65837bec34fa97788fe8e7d222dc301c5d5852929c466533d9",
+        "orderedLabels": "3a649665ecbc018bbf9e0b779e98cd6543cbcb374a5d0525b95a6768f1d529d1",
+        "completeTextAlternative": "ccffe1e4cf7f3570ca5a5fbbbd0e44146a907ffa9a94944adad51a5f4ef92c8d"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ase-diag-04-hvac-609-planetary-drivetrain",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ase-diag-04-hvac-609-planetary-drivetrain@ase-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/ase_automotive_master_foundation_pilot_learning_library.json#diagrams/ase-diag-04-hvac-609-planetary-drivetrain",
+      "title": "HVAC Refrigeration / EPA 609, Planetary Gearsets & Drivetrain Matrix",
+      "caption": "Visual drivetrain and HVAC reference mapping R-134a/R-1234yf gauge faults, EPA 609 rules, planetary gearset ratios, clutch/CV noise isolation, and differential tooth patterns.",
+      "description": "Diagram detailing HVAC manifold pressure faults, EPA Section 609 recovery and POE oil for hybrid electric compressors, planetary gearset reduction overdrive and reverse rules, torque converter stator clutch faults, clutch and CV joint noise checks, and differential pinion depth versus backlash.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "HVAC Section 609, Automatic/Manual Transmissions & Differentials"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "HVAC Cycle & EPA Section 609 (A7)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "EPA 609 Mandatory · J2788 (134a) / J2843 (1234yf)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Low/Low = Undercharge · High/High = Fan / Air"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "High Low-Side + Low High-Side = Bad Compressor"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "HV Electric Compressor = POE Oil ONLY (No PAG)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Vacuum 29.5 in. Hg Boils Moisture · Mode Fails Defrost"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Transmissions, Clutches & Axles (A2/A3)"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Planetary: Carrier Out=Red · In=OD · Held=Rev"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Stator: Freewheel=Slow Launch · Seized=No Hwy"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Pedal Down=Release Brg · Pedal Up Neutral=Input"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Outer CV=Turn Click · Inner CV=Accel Shudder"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Diff: Pinion=Face/Flank · Backlash=Heel/Toe · LSD Mod"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "HVAC Section 609, Automatic/Manual Transmissions & Differentials"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "HVAC Cycle & EPA Section 609 (A7)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "EPA 609 Mandatory · J2788 (134a) / J2843 (1234yf)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Low/Low = Undercharge · High/High = Fan / Air"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "High Low-Side + Low High-Side = Bad Compressor"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "HV Electric Compressor = POE Oil ONLY (No PAG)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Vacuum 29.5 in. Hg Boils Moisture · Mode Fails Defrost"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Transmissions, Clutches & Axles (A2/A3)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Planetary: Carrier Out=Red · In=OD · Held=Rev"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Stator: Freewheel=Slow Launch · Seized=No Hwy"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Pedal Down=Release Brg · Pedal Up Neutral=Input"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Outer CV=Turn Click · Inner CV=Accel Shudder"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Diff: Pinion=Face/Flank · Backlash=Heel/Toe · LSD Mod"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "HVAC Refrigeration / EPA 609, Planetary Gearsets & Drivetrain Matrix",
+        "caption": "Visual drivetrain and HVAC reference mapping R-134a/R-1234yf gauge faults, EPA 609 rules, planetary gearset ratios, clutch/CV noise isolation, and differential tooth patterns.",
+        "description": "Diagram detailing HVAC manifold pressure faults, EPA Section 609 recovery and POE oil for hybrid electric compressors, planetary gearset reduction overdrive and reverse rules, torque converter stator clutch faults, clutch and CV joint noise checks, and differential pinion depth versus backlash.",
+        "orderedLabels": [
+          "HVAC Section 609, Automatic/Manual Transmissions & Differentials",
+          "HVAC Cycle & EPA Section 609 (A7)",
+          "EPA 609 Mandatory · J2788 (134a) / J2843 (1234yf)",
+          "Low/Low = Undercharge · High/High = Fan / Air",
+          "High Low-Side + Low High-Side = Bad Compressor",
+          "HV Electric Compressor = POE Oil ONLY (No PAG)",
+          "Vacuum 29.5 in. Hg Boils Moisture · Mode Fails Defrost",
+          "Transmissions, Clutches & Axles (A2/A3)",
+          "Planetary: Carrier Out=Red · In=OD · Held=Rev",
+          "Stator: Freewheel=Slow Launch · Seized=No Hwy",
+          "Pedal Down=Release Brg · Pedal Up Neutral=Input",
+          "Outer CV=Turn Click · Inner CV=Accel Shudder",
+          "Diff: Pinion=Face/Flank · Backlash=Heel/Toe · LSD Mod"
+        ],
+        "orderedText": "Title: HVAC Refrigeration / EPA 609, Planetary Gearsets & Drivetrain Matrix\n\nCaption: Visual drivetrain and HVAC reference mapping R-134a/R-1234yf gauge faults, EPA 609 rules, planetary gearset ratios, clutch/CV noise isolation, and differential tooth patterns.\n\nDescription: Diagram detailing HVAC manifold pressure faults, EPA Section 609 recovery and POE oil for hybrid electric compressors, planetary gearset reduction overdrive and reverse rules, torque converter stator clutch faults, clutch and CV joint noise checks, and differential pinion depth versus backlash.\n\nDiagram labels in source reading order:\n1. HVAC Section 609, Automatic/Manual Transmissions & Differentials\n2. HVAC Cycle & EPA Section 609 (A7)\n3. EPA 609 Mandatory · J2788 (134a) / J2843 (1234yf)\n4. Low/Low = Undercharge · High/High = Fan / Air\n5. High Low-Side + Low High-Side = Bad Compressor\n6. HV Electric Compressor = POE Oil ONLY (No PAG)\n7. Vacuum 29.5 in. Hg Boils Moisture · Mode Fails Defrost\n8. Transmissions, Clutches & Axles (A2/A3)\n9. Planetary: Carrier Out=Red · In=OD · Held=Rev\n10. Stator: Freewheel=Slow Launch · Seized=No Hwy\n11. Pedal Down=Release Brg · Pedal Up Neutral=Input\n12. Outer CV=Turn Click · Inner CV=Accel Shudder\n13. Diff: Pinion=Face/Flank · Backlash=Heel/Toe · LSD Mod"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "aae371f2e9817870032e0174064126a78b9b1a2259cfb6e80df918558f553cd2",
+        "legacyMetadata": "2d2e10287557c3f4783a8bedd9432ad8edd26f7027f6d0c8f3c2b219d93933cc",
+        "nativeVector": "3f3ccc6b267fbea4cc138d522d996157f56e6cc199d8431e44d4060364d478e2",
+        "orderedLabels": "b7b50bc75392e5666b1c0fb88808bb5f762d386a2047a7601e1d0f0c2b65f0cc",
+        "completeTextAlternative": "ef9ad1b3857ce3371f6bd5528f0dae540779de622e7ef445802310d4dbe3ccdd"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

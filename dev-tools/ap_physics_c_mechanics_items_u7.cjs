@@ -41,9 +41,9 @@ const PHYS_C_MECH_ITEMS_U7 = [
     'A uniform cylinder of mass M and radius R sits on a rough horizontal floor connected at its axle to a horizontal spring of constant k and rolls without slipping during small oscillations. What is its angular frequency omega?',
     'omega = sqrt(2 k / (3 M))',
     [
-      'omega = sqrt(k / M) (ignores rotational inertia)',
-      'omega = sqrt(k / (2 M)) (uses hollow-hoop beta = 1)',
-      'omega = sqrt(3 k / (2 M)) (inverts effective mass)',
+      'omega = sqrt(k / M)',
+      'omega = sqrt(k / (2 M))',
+      'omega = sqrt(3 k / (2 M))',
     ],
     'Differentiating total energy E = (1/2)(1 + beta) M v^2 + (1/2) k x^2 = (3/4) M v^2 + (1/2) k x^2 gives (3/2) M a + k x = 0 -> d^2x/dt^2 = -(2 k / (3 M)) x -> omega = sqrt(2 k / (3 M)).',
     [
@@ -53,11 +53,11 @@ const PHYS_C_MECH_ITEMS_U7 = [
     ]),
   item(7, '7.1', 'SP1', 'moderate', 'represent',
     'A plot of acceleration a(x) versus displacement x for a glider on an air track is a straight line through the origin with slope -25 s^-2. What is the oscillation period T of the glider?',
-    '2 pi / 5 s (~1.26 s)',
+    '2 pi / 5 s',
     [
-      '2 pi / 25 s (uses slope directly as omega)',
-      '5 / (2 pi) s (reports frequency f instead of T)',
-      '10 pi s (multiplies 2 pi by 5 instead)',
+      '2 pi / 25 s',
+      '5 / (2 pi) s',
+      '10 pi s',
     ],
     'From a(x) = -omega^2 x, the negative slope magnitude equals omega^2 = 25 s^-2 -> omega = 5.0 rad/s, giving period T = 2 pi / 5 = 1.257 s.',
     [
@@ -95,11 +95,11 @@ const PHYS_C_MECH_ITEMS_U7 = [
     ]),
   item(7, '7.2', 'SP2', 'moderate', 'calculate',
     'A 2.0 kg block slides on a frictionless track held between two parallel springs (k_1 = 30 N/m on the left, k_2 = 50 N/m on the right) anchored to opposite fixed walls. What is the oscillation angular frequency omega?',
-    'sqrt(40) rad/s (~6.32 rad/s)',
+    'sqrt(40) rad/s',
     [
-      'sqrt(9.38) rad/s (combines opposite springs in series)',
-      'sqrt(10) rad/s (subtracts spring constants 50 - 30)',
-      '40 rad/s (forgets square root in sqrt(k_eq / m))',
+      'sqrt(9.38) rad/s',
+      'sqrt(10) rad/s',
+      '40 rad/s',
     ],
     'Displacing the block right by x stretches the left spring (-30 x) AND compresses the right spring (-50 x) in the SAME leftward restoring direction, so k_eff = 30 + 50 = 80 N/m and omega = sqrt(80 / 2.0) = sqrt(40) rad/s!',
     [
@@ -125,9 +125,9 @@ const PHYS_C_MECH_ITEMS_U7 = [
     'Two identical blocks of mass m are attached to opposite ends of a single free horizontal spring of constant k on a frictionless table, pulled apart symmetrically, and released. What is the oscillation angular frequency omega of each block?',
     'omega = sqrt(2 k / m)',
     [
-      'omega = sqrt(k / m) (ignores center-of-mass node)',
-      'omega = sqrt(k / (2 m)) (adds masses to 2m erroneously)',
-      'omega = sqrt(k / (4 m)) (uses fourfold mass factor)',
+      'omega = sqrt(k / m)',
+      'omega = sqrt(k / (2 m))',
+      'omega = sqrt(k / (4 m))',
     ],
     'By symmetry the center midpoint of the spring stays stationary (a fixed node!), splitting the spring into two half-springs of stiffness 2 k each driving mass m: omega = sqrt(2 k / m) (equivalently reduced mass mu = m / 2 -> sqrt(k / mu))!',
     [
@@ -181,9 +181,9 @@ const PHYS_C_MECH_ITEMS_U7 = [
     'Starting from the positive turning point x = +A at t = 0, what exact fraction of a full period T does it take an ideal harmonic oscillator to reach x = +A / 2 for the first time?',
     'T / 6',
     [
-      'T / 8 (assumes constant speed over first quarter)',
-      'T / 4 (time required to reach equilibrium x = 0)',
-      'T / 12 (time from x = 0 to x = +A / 2 instead)',
+      'T / 8',
+      'T / 4',
+      'T / 12',
     ],
     'Solving A cos(2 pi t / T) = A / 2 gives 2 pi t / T = pi / 3 -> t = T / 6 (slower near the turning point +A than near equilibrium x = 0, where covering 0 to A/2 takes only T / 12!).',
     [
@@ -195,7 +195,7 @@ const PHYS_C_MECH_ITEMS_U7 = [
     'On a phase-space plot of velocity v (vertical) versus position x (horizontal) for an undamped simple harmonic oscillator, what geometric curve does the oscillator trace?',
     'A closed ellipse centered at the origin (0, 0) traversed clockwise',
     [
-      'A straight diagonal line passing through (0, 0)',
+      'A straight diagonal line passing through',
       'A downward-opening parabola peaking at x = 0',
       'A closed ellipse centered at (0, 0) traversed counterclockwise',
     ],
@@ -223,9 +223,9 @@ const PHYS_C_MECH_ITEMS_U7 = [
     'An ideal mass-spring oscillator has total mechanical energy E_0 and amplitude A. When the mass passes through displacement x = A / 2, what are its potential energy U and kinetic energy K?',
     'U = E_0 / 4 and K = 3 E_0 / 4',
     [
-      'U = E_0 / 2 and K = E_0 / 2 (assumes linear energy split)',
-      'U = 3 E_0 / 4 and K = E_0 / 4 (reverses U and K)',
-      'U = E_0 / 8 and K = 7 E_0 / 8 (cubes displacement ratio)',
+      'U = E_0 / 2 and K = E_0 / 2',
+      'U = 3 E_0 / 4 and K = E_0 / 4',
+      'U = E_0 / 8 and K = 7 E_0 / 8',
     ],
     'Potential energy scales quadratically as U / E_0 = (x / A)^2 = (1/2)^2 = 1/4, leaving kinetic energy K = E_0 - U = (3/4) E_0.',
     [
@@ -251,9 +251,9 @@ const PHYS_C_MECH_ITEMS_U7 = [
     'A harmonic oscillator moves with amplitude A and maximum speed v_max. What is its speed when at displacement x = 0.60 A?',
     '0.80 v_max',
     [
-      '0.40 v_max (subtracts 0.60 linearly from 1.0)',
-      '0.64 v_max (omits taking square root)',
-      '0.60 v_max (sets speed ratio equal to x / A)',
+      '0.40 v_max',
+      '0.64 v_max',
+      '0.60 v_max',
     ],
     'From SHM energy conservation v / v_max = sqrt(1 - (x / A)^2), substituting x / A = 0.60 gives sqrt(1 - 0.36) = 0.80 v_max.',
     [
@@ -305,11 +305,11 @@ const PHYS_C_MECH_ITEMS_U7 = [
     ]),
   item(7, '7.5', 'SP2', 'moderate', 'calculate',
     'A uniform solid disk of radius R and mass M hangs from a nail at its outer rim and oscillates in its own plane with small amplitude. What is its effective simple-pendulum length L_eff = I_pivot / (M d)?',
-    '1.5 R (3 R / 2)',
+    '1.5 R',
     [
-      '0.5 R (uses I_cm without Parallel-Axis shift)',
-      '2.0 R (uses thin-hoop inertia instead of disk)',
-      '1.0 R (equates L_eff to COM distance d = R)',
+      '0.5 R',
+      '2.0 R',
+      '1.0 R',
     ],
     'By the Parallel-Axis Theorem, I_rim = (1/2) M R^2 + M R^2 = (3/2) M R^2 with pivot-to-COM distance d = R; thus L_eff = I_rim / (M R) = (3/2) R = 1.5 R.',
     [

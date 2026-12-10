@@ -68,7 +68,7 @@
     "testWiseness": {
       "keyedItemCount": 300,
       "keyCycleSharePercent": 20.1,
-      "keyLongestSharePercent": 78,
+      "keyLongestSharePercent": 77.3,
       "keyLongerByQuarterSharePercent": 0,
       "distractorRationaleCount": 900,
       "distinctDistractorRationaleCount": 900,
@@ -290,8 +290,8 @@
     "brokenPunctCount": 0
   },
   "inputs": {
-    "packSha256": "9013cc15ff974311aafdad5531fbf9c1fb55c8438705bcc3f9cf1ced8cdd528b",
-    "learningLibrarySha256": "f11c938a37b522ee839c6730418439a310b49008934c1355d5140881fc737139",
+    "packSha256": "94223a0fd5ec11772c725039a41de5a68a9518b27043ca8b6a0f37e64031b430",
+    "learningLibrarySha256": "e91f263169317c48dac484fb15941b7da1d92dc1f21298c228fb56a9cfaa67c7",
     "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
     "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-2-d-art-and-design",
     "officialExamUrl": "https://apcentral.collegeboard.org/courses/ap-2-d-art-and-design/portfolio"
@@ -301,15 +301,15 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "9013cc15ff974311aafdad5531fbf9c1fb55c8438705bcc3f9cf1ced8cdd528b",
-      "deploySha256": "9013cc15ff974311aafdad5531fbf9c1fb55c8438705bcc3f9cf1ced8cdd528b"
+      "sourceSha256": "94223a0fd5ec11772c725039a41de5a68a9518b27043ca8b6a0f37e64031b430",
+      "deploySha256": "94223a0fd5ec11772c725039a41de5a68a9518b27043ca8b6a0f37e64031b430"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "f11c938a37b522ee839c6730418439a310b49008934c1355d5140881fc737139",
-      "deploySha256": "f11c938a37b522ee839c6730418439a310b49008934c1355d5140881fc737139"
+      "sourceSha256": "e91f263169317c48dac484fb15941b7da1d92dc1f21298c228fb56a9cfaa67c7",
+      "deploySha256": "e91f263169317c48dac484fb15941b7da1d92dc1f21298c228fb56a9cfaa67c7"
     }
   ],
   "releaseBlockers": [

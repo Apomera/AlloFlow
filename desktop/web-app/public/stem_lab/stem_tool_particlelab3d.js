@@ -10085,7 +10085,7 @@
                   onChange: function (e) { var v = e.target.value; setOfflineCoachDraft(v); screenFieldCrisis('offlineCoach', v); },
                   onBlur: function (e) { screenFieldCrisis('offlineCoach', e.target.value); },
                   placeholder: __alloT('stem.particlelab3d.offline_coach_placeholder', 'Example: Raising T from 300 K to 600 K increased wall collision rate because particles moved faster...'),
-                  className: 'mt-1 w-full rounded-lg border border-slate-400 bg-white p-2 text-xs text-slate-900'
+                  className: 'mt-1 w-full rounded-lg border border-slate-500 bg-white p-2 text-xs text-slate-900'
                 }),
                 h('div', { className: 'mt-2 flex flex-wrap gap-2' },
                   h('button', {

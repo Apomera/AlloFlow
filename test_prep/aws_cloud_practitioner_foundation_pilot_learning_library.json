@@ -4522,28 +4522,44 @@
       "chapterId": "aws-ch-01",
       "sectionId": "aws-ch-01-sec-04",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "AWS Cloud Migration 7 Rs & Well-Architected Alignment Map",
+      "textFallbackTitle": true,
+      "description": "Text-accessible decision tree routing legacy applications to Retire, Retain, Repurchase, Relocate, Rehost, Replatform, or Refactor based on business urgency and modernization scope.\nKey takeaways:\nRehost delivers the fastest migration; Replatform adopts managed services like RDS without rewriting code.\nRefactor yields the highest cloud-native agility and elasticity at the highest upfront engineering effort.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "aws-diag-02",
       "chapterId": "aws-ch-02",
       "sectionId": "aws-ch-02-sec-01",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "AWS Shared Responsibility Model Boundary Across EC2, RDS & S3",
+      "textFallbackTitle": true,
+      "description": "Text-accessible matrix showing AWS always owns physical facilities and virtualization, Customer always owns data and IAM, while OS patching shifts from Customer on EC2 to AWS on RDS and S3.\nKey takeaways:\nCustomer ALWAYS owns data protection, IAM least privilege, and access policies across every AWS service.\nGuest OS patching belongs to the Customer on EC2 but shifts to AWS on managed RDS and serverless S3/Lambda.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "aws-diag-03",
       "chapterId": "aws-ch-03",
       "sectionId": "aws-ch-03-sec-02",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "Multi-AZ Amazon VPC Architecture: Public vs. Private Subnets & Firewalls",
+      "textFallbackTitle": true,
+      "description": "Text-accessible VPC diagram spanning two Availability Zones with CloudFront, WAF, IGW, public subnets hosting ALB and NAT Gateways, and private subnets isolating EC2 and Multi-AZ RDS behind NACLs and Security Groups.\nKey takeaways:\nEvery AWS VPC subnet reserves 5 IPs (.0, .1, .2, .3, broadcast), yielding 251 usable IPs in a /24.\nSecurity Groups are stateful and Allow-only at the instance level; NACLs are stateless and Allow+Deny at the subnet level.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "aws-diag-04",
       "chapterId": "aws-ch-04",
       "sectionId": "aws-ch-04-sec-04",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "AWS Support Plan SLA Escalation & Trusted Advisor Matrix",
+      "textFallbackTitle": true,
+      "description": "Text-accessible comparison table of Basic, Developer, Business, Enterprise On-Ramp, and Enterprise AWS Support plans covering engineering channels, fastest SLAs, TAM availability, and Trusted Advisor access.\nKey takeaways:\nBusiness Support is the lowest tier with 24/7 phone/chat technical support and full Trusted Advisor checks.\nEnterprise Support is uniquely required for a dedicated TAM and <15-minute business-critical outage SLA.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     }
   ],
   "quickReference": [
@@ -4633,7 +4649,30 @@
       "references": [
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cloud adoption framework (caf)",
+          "cloud adoption framework",
+          "caf"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "aws-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-01",
+            "chapterTitle": "Domain 1: Cloud Concepts",
+            "domainId": "aws-d1-cloud-concepts",
+            "sectionId": "aws-ch-01-sec-02",
+            "sectionHeading": "1.2 AWS Cloud Adoption Framework (CAF) Six Perspectives",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-02",
@@ -4644,7 +4683,28 @@
       "references": [
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "well-architected framework"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "aws-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-01",
+            "chapterTitle": "Domain 1: Cloud Concepts",
+            "domainId": "aws-d1-cloud-concepts",
+            "sectionId": "aws-ch-01-sec-03",
+            "sectionHeading": "1.3 AWS Well-Architected Framework Six Pillars",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-03",
@@ -4655,7 +4715,30 @@
       "references": [
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "replatform vs. refactor",
+          "replatform",
+          "refactor"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aws-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-01",
+            "chapterTitle": "Domain 1: Cloud Concepts",
+            "domainId": "aws-d1-cloud-concepts",
+            "sectionId": "aws-ch-01-sec-04",
+            "sectionHeading": "1.4 Cloud Migration 7 Rs & Cloud Economics (TCO)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-04",
@@ -4666,7 +4749,28 @@
       "references": [
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "undifferentiated heavy lifting"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aws-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-01",
+            "chapterTitle": "Domain 1: Cloud Concepts",
+            "domainId": "aws-d1-cloud-concepts",
+            "sectionId": "aws-ch-01-sec-01",
+            "sectionHeading": "1.1 AWS Cloud Value Proposition & Six Advantages of Cloud Computing",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-05",
@@ -4677,7 +4781,28 @@
       "references": [
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sustainability pillar"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "aws-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-01",
+            "chapterTitle": "Domain 1: Cloud Concepts",
+            "domainId": "aws-d1-cloud-concepts",
+            "sectionId": "aws-ch-01-sec-03",
+            "sectionHeading": "1.3 AWS Well-Architected Framework Six Pillars",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-06",
@@ -4700,7 +4825,28 @@
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://aws.amazon.com/compliance/shared-responsibility-model/",
         "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "shared responsibility model"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "aws-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-02",
+            "chapterTitle": "Domain 2: Security and Compliance",
+            "domainId": "aws-d2-security-compliance",
+            "sectionId": "aws-ch-02-sec-01",
+            "sectionHeading": "2.1 AWS Shared Responsibility Model Across Service Tiers",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-08",
@@ -4724,7 +4870,39 @@
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://aws.amazon.com/compliance/shared-responsibility-model/",
         "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "service control policy (scp)",
+          "service control policy",
+          "scp"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aws-ch-02",
+          "aws-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-02",
+            "chapterTitle": "Domain 2: Security and Compliance",
+            "domainId": "aws-d2-security-compliance",
+            "sectionId": "aws-ch-02-sec-02",
+            "sectionHeading": "2.2 IAM Users, Roles, Policies, Root Hardening, Identity Center & SCPs",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "aws-ch-04",
+            "chapterTitle": "Domain 4: Billing, Pricing, and Support",
+            "domainId": "aws-d4-billing-pricing-support",
+            "sectionId": "aws-ch-04-sec-03",
+            "sectionHeading": "4.3 Cost Management Tools (Cost Explorer, Budgets, Pricing Calculator, Consolidated Billing)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-10",
@@ -4736,7 +4914,30 @@
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://aws.amazon.com/compliance/shared-responsibility-model/",
         "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aws kms vs. secrets manager",
+          "aws kms",
+          "secrets manager"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "aws-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-02",
+            "chapterTitle": "Domain 2: Security and Compliance",
+            "domainId": "aws-d2-security-compliance",
+            "sectionId": "aws-ch-02-sec-03",
+            "sectionHeading": "2.3 Encryption & Edge Defense (KMS, Secrets Manager, Shield & WAF)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-11",
@@ -4748,7 +4949,30 @@
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://aws.amazon.com/compliance/shared-responsibility-model/",
         "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aws shield vs. aws waf",
+          "aws shield",
+          "aws waf"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aws-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-02",
+            "chapterTitle": "Domain 2: Security and Compliance",
+            "domainId": "aws-d2-security-compliance",
+            "sectionId": "aws-ch-02-sec-03",
+            "sectionHeading": "2.3 Encryption & Edge Defense (KMS, Secrets Manager, Shield & WAF)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-12",
@@ -4760,7 +4984,28 @@
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://aws.amazon.com/compliance/shared-responsibility-model/",
         "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aws cloudtrail"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aws-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-02",
+            "chapterTitle": "Domain 2: Security and Compliance",
+            "domainId": "aws-d2-security-compliance",
+            "sectionId": "aws-ch-02-sec-04",
+            "sectionHeading": "2.4 Threat Detection, Auditing & Compliance (GuardDuty, Inspector, Macie, CloudTrail, Artifact)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-13",
@@ -4772,7 +5017,28 @@
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://aws.amazon.com/compliance/shared-responsibility-model/",
         "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "amazon guardduty"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aws-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-02",
+            "chapterTitle": "Domain 2: Security and Compliance",
+            "domainId": "aws-d2-security-compliance",
+            "sectionId": "aws-ch-02-sec-04",
+            "sectionHeading": "2.4 Threat Detection, Auditing & Compliance (GuardDuty, Inspector, Macie, CloudTrail, Artifact)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-14",
@@ -4784,7 +5050,28 @@
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://aws.amazon.com/compliance/shared-responsibility-model/",
         "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "amazon inspector"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aws-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-02",
+            "chapterTitle": "Domain 2: Security and Compliance",
+            "domainId": "aws-d2-security-compliance",
+            "sectionId": "aws-ch-02-sec-04",
+            "sectionHeading": "2.4 Threat Detection, Auditing & Compliance (GuardDuty, Inspector, Macie, CloudTrail, Artifact)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-15",
@@ -4796,7 +5083,28 @@
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://aws.amazon.com/compliance/shared-responsibility-model/",
         "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "amazon macie"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aws-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-02",
+            "chapterTitle": "Domain 2: Security and Compliance",
+            "domainId": "aws-d2-security-compliance",
+            "sectionId": "aws-ch-02-sec-04",
+            "sectionHeading": "2.4 Threat Detection, Auditing & Compliance (GuardDuty, Inspector, Macie, CloudTrail, Artifact)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-16",
@@ -4808,7 +5116,28 @@
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://aws.amazon.com/compliance/shared-responsibility-model/",
         "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aws artifact"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aws-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-02",
+            "chapterTitle": "Domain 2: Security and Compliance",
+            "domainId": "aws-d2-security-compliance",
+            "sectionId": "aws-ch-02-sec-04",
+            "sectionHeading": "2.4 Threat Detection, Auditing & Compliance (GuardDuty, Inspector, Macie, CloudTrail, Artifact)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-17",
@@ -4820,7 +5149,47 @@
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html",
         "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "availability zone (az)",
+          "availability zone",
+          "az"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "aws-ch-03",
+          "aws-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-03",
+            "chapterTitle": "Domain 3: Cloud Technology and Services",
+            "domainId": "aws-d3-cloud-tech-services",
+            "sectionId": "aws-ch-03-sec-01",
+            "sectionHeading": "3.1 Global Infrastructure & Core Compute (EC2, Lambda, Containers, Beanstalk)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "aws-ch-03",
+            "chapterTitle": "Domain 3: Cloud Technology and Services",
+            "domainId": "aws-d3-cloud-tech-services",
+            "sectionId": "aws-ch-03-sec-03",
+            "sectionHeading": "3.3 Storage (S3, EBS, EFS, Glacier) & Databases (RDS, Aurora, DynamoDB, ElastiCache, Redshift)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "aws-ch-04",
+            "chapterTitle": "Domain 4: Billing, Pricing, and Support",
+            "domainId": "aws-d4-billing-pricing-support",
+            "sectionId": "aws-ch-04-sec-02",
+            "sectionHeading": "4.2 S3 Storage Tiers, Free Tier & Data Transfer Pricing",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-18",
@@ -4832,7 +5201,28 @@
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html",
         "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aws lambda"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aws-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-03",
+            "chapterTitle": "Domain 3: Cloud Technology and Services",
+            "domainId": "aws-d3-cloud-tech-services",
+            "sectionId": "aws-ch-03-sec-01",
+            "sectionHeading": "3.1 Global Infrastructure & Core Compute (EC2, Lambda, Containers, Beanstalk)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-19",
@@ -4844,7 +5234,28 @@
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html",
         "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aws fargate"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "aws-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-03",
+            "chapterTitle": "Domain 3: Cloud Technology and Services",
+            "domainId": "aws-d3-cloud-tech-services",
+            "sectionId": "aws-ch-03-sec-01",
+            "sectionHeading": "3.1 Global Infrastructure & Core Compute (EC2, Lambda, Containers, Beanstalk)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-20",
@@ -4868,7 +5279,39 @@
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html",
         "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "security group vs. network acl",
+          "security group",
+          "network acl"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aws-ch-02",
+          "aws-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-02",
+            "chapterTitle": "Domain 2: Security and Compliance",
+            "domainId": "aws-d2-security-compliance",
+            "sectionId": "aws-ch-02-sec-01",
+            "sectionHeading": "2.1 AWS Shared Responsibility Model Across Service Tiers",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "aws-ch-03",
+            "chapterTitle": "Domain 3: Cloud Technology and Services",
+            "domainId": "aws-d3-cloud-tech-services",
+            "sectionId": "aws-ch-03-sec-02",
+            "sectionHeading": "3.2 VPC Networking, 5 Reserved IPs, SGs vs. NACLs, Route 53, CloudFront & Direct Connect",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-22",
@@ -4892,7 +5335,30 @@
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html",
         "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "amazon efs vs. amazon ebs",
+          "amazon efs",
+          "amazon ebs"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aws-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-03",
+            "chapterTitle": "Domain 3: Cloud Technology and Services",
+            "domainId": "aws-d3-cloud-tech-services",
+            "sectionId": "aws-ch-03-sec-03",
+            "sectionHeading": "3.3 Storage (S3, EBS, EFS, Glacier) & Databases (RDS, Aurora, DynamoDB, ElastiCache, Redshift)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-24",
@@ -4916,7 +5382,30 @@
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html",
         "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "amazon sqs vs. amazon sns",
+          "amazon sqs",
+          "amazon sns"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aws-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-03",
+            "chapterTitle": "Domain 3: Cloud Technology and Services",
+            "domainId": "aws-d3-cloud-tech-services",
+            "sectionId": "aws-ch-03-sec-04",
+            "sectionHeading": "3.4 Integration (SQS/SNS/EventBridge), Observability & AWS AI/ML Services",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-26",
@@ -4940,7 +5429,28 @@
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://aws.amazon.com/pricing/",
         "https://aws.amazon.com/premiumsupport/plans/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "compute savings plans"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aws-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-04",
+            "chapterTitle": "Domain 4: Billing, Pricing, and Support",
+            "domainId": "aws-d4-billing-pricing-support",
+            "sectionId": "aws-ch-04-sec-01",
+            "sectionHeading": "4.1 Compute Pricing Models (On-Demand, Savings Plans, Reserved, Spot, Dedicated)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-28",
@@ -4952,7 +5462,47 @@
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://aws.amazon.com/pricing/",
         "https://aws.amazon.com/premiumsupport/plans/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dedicated host vs. instance",
+          "dedicated host",
+          "instance"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "aws-ch-03",
+          "aws-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-03",
+            "chapterTitle": "Domain 3: Cloud Technology and Services",
+            "domainId": "aws-d3-cloud-tech-services",
+            "sectionId": "aws-ch-03-sec-03",
+            "sectionHeading": "3.3 Storage (S3, EBS, EFS, Glacier) & Databases (RDS, Aurora, DynamoDB, ElastiCache, Redshift)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "aws-ch-04",
+            "chapterTitle": "Domain 4: Billing, Pricing, and Support",
+            "domainId": "aws-d4-billing-pricing-support",
+            "sectionId": "aws-ch-04-sec-01",
+            "sectionHeading": "4.1 Compute Pricing Models (On-Demand, Savings Plans, Reserved, Spot, Dedicated)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "aws-ch-04",
+            "chapterTitle": "Domain 4: Billing, Pricing, and Support",
+            "domainId": "aws-d4-billing-pricing-support",
+            "sectionId": "aws-ch-04-sec-03",
+            "sectionHeading": "4.3 Cost Management Tools (Cost Explorer, Budgets, Pricing Calculator, Consolidated Billing)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-29",
@@ -4964,7 +5514,30 @@
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://aws.amazon.com/pricing/",
         "https://aws.amazon.com/premiumsupport/plans/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aws pricing calculator vs. budgets",
+          "aws pricing calculator",
+          "budgets"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "aws-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-04",
+            "chapterTitle": "Domain 4: Billing, Pricing, and Support",
+            "domainId": "aws-d4-billing-pricing-support",
+            "sectionId": "aws-ch-04-sec-03",
+            "sectionHeading": "4.3 Cost Management Tools (Cost Explorer, Budgets, Pricing Calculator, Consolidated Billing)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "aws-gl-30",
@@ -4976,7 +5549,28 @@
         "https://aws.amazon.com/certification/certified-cloud-practitioner/",
         "https://aws.amazon.com/pricing/",
         "https://aws.amazon.com/premiumsupport/plans/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aws trusted advisor"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "aws-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aws-ch-04",
+            "chapterTitle": "Domain 4: Billing, Pricing, and Support",
+            "domainId": "aws-d4-billing-pricing-support",
+            "sectionId": "aws-ch-04-sec-04",
+            "sectionHeading": "4.4 AWS Support Plans (Basic to Enterprise), TAM & AWS Trusted Advisor",
+            "occurrences": 4
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [

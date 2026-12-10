@@ -159,8 +159,9 @@ function expectSingleSafeNotice(width = 1280, height = 1000, chase = false) {
     expectClearOfProjectedLadder(card);
   }
 }
+// 1f75aef80a raised the numeral fill to 0.82.
 const projectedLadderTexts = () => commands.filter(item => item.method === 'fillText'
-  && item.font === 'bold 9px monospace' && item.fill === 'rgba(230,240,255,0.75)');
+  && item.font === 'bold 9px monospace' && item.fill === 'rgba(230,240,255,0.82)');
 function expectClearOfProjectedLadder(card) {
   for (const label of projectedLadderTexts()) {
     const width = Array.from(label.text).length * 6;

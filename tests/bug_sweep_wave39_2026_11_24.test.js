@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -24,11 +25,11 @@ const WAVE39_FILES = [
   'sel_hub/sel_tool_windowoftolerance.js'
 ];
 
-const MIRROR_ROOTS = [
+const MIRROR_ROOTS = presentCopies([
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build'
-];
+]);
 
 function sha256(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');

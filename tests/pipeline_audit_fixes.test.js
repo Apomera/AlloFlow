@@ -164,7 +164,7 @@ describe('Reliability honesty (2026-06-23): no "excellent agreement" on degenera
   });
   it('both report blocks show n/a + a note for the degenerate case (not a number next to "n/a")', () => {
     expect(dp).toMatch(/\$\{ar\.reliabilityDegenerate \? 'n\/a' : \(ar\.icc \?\? 'n\/a'\)\}/);   // Score Stability section
-    expect(dp).toMatch(/\$\{audit\.reliabilityDegenerate \? 'N\/A' : \(audit\.icc \?\? 'N\/A'\)\}/); // meta-card report
+    expect(dp).toMatch(/\$\{audit\.reliabilityDegenerate \? 'N\/A' : esc\(audit\.icc \?\? 'N\/A'\)\}/); // meta-card report (esc() since 674ad195a5)
     // Floored-unanimous copy (2026-07-05, maintainer): a real 0 on an image-only scan is a unanimous
     // deduction-grounded verdict, NOT a degraded measurement — the note must not discredit the score
     // (the old "not meaningful … re-run without throttling" framing did). Only the variance-based

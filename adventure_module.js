@@ -49,7 +49,7 @@
       var RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
       var DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
       var HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
-      var on = function (ps, sc, suf) { return ps.map(function (p) { return p + ' ' + sc + suf; }).join(', '); };
+      var on = function (ps, sc, suf) { return ps.map(function (p) { return p + ' ' + sc + ':not(:where(.allo-rt-light *))' + suf; }).join(', '); };
       st.textContent = [
         ALL + ' :where(button, a, input, select, textarea, summary, [role="button"]) { touch-action: manipulation; }',
         ALL + ' :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #6366f1 !important; outline-offset: 2px !important; }',

@@ -140,6 +140,8 @@ describe('Wave 5 Track B — 1. Reopen Regression & Fidelity (packets_reopen.js)
       mode: 'check',
       title: 'Science check',
       readAloud: true,
+      // 7a763f7390: a check reads aloud only when the teacher allows it in a check.
+      allowReadAloudInCheck: true,
     });
     const checkBuilt = V.buildVocabPacket({
       lesson: checkLesson,
@@ -162,7 +164,8 @@ describe('Wave 5 Track B — 1. Reopen Regression & Fidelity (packets_reopen.js)
       readAloud: true,
       voices: true,
       diagrams: false,
-      noPicture: ['prey'],
+      // 674ad195a5 (Wave 152 P0): a check that asks for the target word never lists words in its manifest, noPicture included.
+      noPicture: [],
     });
   });
 
@@ -414,9 +417,10 @@ describe('Wave 5 Track B — 3. Batch .zip Binary Resilience & Download Revoke T
 });
 
 describe('Wave 5 Track B — 4. Present & Export P0 Forget Bug & hideInlineSheetButtons', () => {
-  it('removes alloflow_word_practice_setup (and legacy key) on Forget my choices, hides duplicate inline sheet buttons, and stays < 55 KB', async () => {
+  it('removes alloflow_word_practice_setup (and legacy key) on Forget my choices, hides duplicate inline sheet buttons, and stays < 115 KB', async () => {
     const scriptSrc = read('packets-present-export.js');
-    expect(Buffer.byteLength(scriptSrc, 'utf8')).toBeLessThan(55000);
+    // Re-pinned 2026-12-09 from 55000 (104,045 B): features, not builder copies; see packets_present_shared_setup_2026_11_16.test.js.
+    expect(Buffer.byteLength(scriptSrc, 'utf8')).toBeLessThan(115000);
 
     const dom = new JSDOM(read('packets-present-export.html'), { runScripts: 'outside-only', url: 'https://packets.test/packets-present-export.html' });
     const w = dom.window;

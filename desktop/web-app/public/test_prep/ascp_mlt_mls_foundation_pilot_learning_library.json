@@ -4801,152 +4801,453 @@
     {
       "term": "Beer-Lambert Law",
       "definition": "Spectrophotometric law stating absorbance is directly proportional to concentration and pathlength (A = abc) and logarithmically tied to transmittance via A = 2 - log10(%T).",
-      "unitId": "ascp-d1-clinical-chemistry-urinalysis"
+      "unitId": "ascp-d1-clinical-chemistry-urinalysis",
+      "id": "ascp-mlt-mls-foundation-pilot-term-584eb8a780705d36",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "beer-lambert law"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ascp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ascp-ch-01",
+            "chapterTitle": "Chapter 1: Clinical Chemistry & Urinalysis",
+            "sectionId": "ascp-ch-01-sec-01",
+            "sectionHeading": "Analytical Principles — Spectrophotometry (Beer-Lambert Law), Ion-Selective Electrodes, Immunoassays, Osmolality & Pre-Analytical Errors",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Indirect vs. Direct ISE",
       "definition": "Potentiometric electrolyte sensors: indirect ISE dilutes serum (causing pseudohyponatremia in severe lipemia/myeloma), whereas direct ISE measures undiluted whole-blood water activity accurately.",
-      "unitId": "ascp-d1-clinical-chemistry-urinalysis"
+      "unitId": "ascp-d1-clinical-chemistry-urinalysis",
+      "id": "ascp-mlt-mls-foundation-pilot-term-effe16227f03d7ab",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "indirect vs. direct ise",
+          "indirect",
+          "direct ise"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "ascp-ch-01",
+          "ascp-ch-03",
+          "ascp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ascp-ch-01",
+            "chapterTitle": "Chapter 1: Clinical Chemistry & Urinalysis",
+            "sectionId": "ascp-ch-01-sec-01",
+            "sectionHeading": "Analytical Principles — Spectrophotometry (Beer-Lambert Law), Ion-Selective Electrodes, Immunoassays, Osmolality & Pre-Analytical Errors",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ascp-ch-01",
+            "chapterTitle": "Chapter 1: Clinical Chemistry & Urinalysis",
+            "sectionId": "ascp-ch-01-sec-04",
+            "sectionHeading": "Organ Function Markers — Hepatic (AST/ALT/ALP/GGT/Bilirubin), Renal (BUN/Creatinine/eGFR), Cardiac (Troponin/BNP) & Endocrine (Thyroid/Cortisol)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ascp-ch-03",
+            "chapterTitle": "Chapter 3: Clinical Microbiology & Diagnostic Immunology",
+            "sectionId": "ascp-ch-03-sec-05",
+            "sectionHeading": "Immunology & Serology — Innate vs. Adaptive Immunity, IgG/IgM/IgA/IgE, Complement, ELISA/Lateral Flow, Syphilis (RPR/FTA-ABS), HIV & Autoantibodies (ANA/RF)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ascp-ch-04",
+            "chapterTitle": "Chapter 4: Blood Bank (Immunohematology) & Laboratory Operations / QC",
+            "sectionId": "ascp-ch-04-sec-02",
+            "sectionHeading": "Antiglobulin Testing (DAT vs. IAT), Antibody Screen/Panel Identification, Dosage & Enzyme/Thermal Amplitude",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Serum Osmolal Gap",
       "definition": "Difference between freezing-point measured osmolality and calculated osmolality (2Na + Glu/18 + BUN/2.8); a gap > 10 mOsm/kg indicates unmeasured volatile alcohols or glycols.",
-      "unitId": "ascp-d1-clinical-chemistry-urinalysis"
+      "unitId": "ascp-d1-clinical-chemistry-urinalysis",
+      "id": "ascp-mlt-mls-foundation-pilot-term-4048af7f34e9223e"
     },
     {
       "term": "Serum Anion Gap",
       "definition": "Electrolyte calculation Na - (Cl + HCO3) (reference 8–16 mmol/L) distinguishing high-gap metabolic acidosis (DKA, lactic, uremia, toxins) from normal-gap hyperchloremic acidosis (diarrhea, RTA).",
-      "unitId": "ascp-d1-clinical-chemistry-urinalysis"
+      "unitId": "ascp-d1-clinical-chemistry-urinalysis",
+      "id": "ascp-mlt-mls-foundation-pilot-term-6855b44a0fe5ca23",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "serum anion gap"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ascp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ascp-ch-01",
+            "chapterTitle": "Chapter 1: Clinical Chemistry & Urinalysis",
+            "sectionId": "ascp-ch-01-sec-02",
+            "sectionHeading": "Electrolytes, Anion Gap, Acid-Base Balance, ABG Interpretation & Blood Gases",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Friedewald LDL Formula",
       "definition": "Calculated LDL cholesterol = Total Cholesterol - HDL - (Triglycerides / 5), valid strictly when fasting triglycerides are below 400 mg/dL.",
-      "unitId": "ascp-d1-clinical-chemistry-urinalysis"
+      "unitId": "ascp-d1-clinical-chemistry-urinalysis",
+      "id": "ascp-mlt-mls-foundation-pilot-term-c0133f27ff7d4eec"
     },
     {
       "term": "Serum Protein Electrophoresis (SPEP)",
       "definition": "Alkaline pH 8.6 separation of serum proteins from anode to cathode (Albumin, Alpha-1, Alpha-2, Beta, Gamma) diagnosing nephrotic syndrome, cirrhosis, and monoclonal myeloma spikes.",
-      "unitId": "ascp-d1-clinical-chemistry-urinalysis"
+      "unitId": "ascp-d1-clinical-chemistry-urinalysis",
+      "id": "ascp-mlt-mls-foundation-pilot-term-f4e1fabcae321fc0",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "serum protein electrophoresis (spep)",
+          "serum protein electrophoresis",
+          "spep"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ascp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ascp-ch-01",
+            "chapterTitle": "Chapter 1: Clinical Chemistry & Urinalysis",
+            "sectionId": "ascp-ch-01-sec-03",
+            "sectionHeading": "Carbohydrates (Glucose, HbA1c, OGTT), Lipids (Friedewald LDL) & Proteins/Electrophoresis",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Bence-Jones Protein",
       "definition": "Monoclonal immunoglobulin free kappa or lambda light chains excreted in urine of multiple myeloma patients; missed by albumin-specific urine dipsticks and detected by SSA/IFE.",
-      "unitId": "ascp-d1-clinical-chemistry-urinalysis"
+      "unitId": "ascp-d1-clinical-chemistry-urinalysis",
+      "id": "ascp-mlt-mls-foundation-pilot-term-560bfc676d3556ac"
     },
     {
       "term": "Monosodium Urate vs. CPPD Crystals",
       "definition": "Synovial gout crystals (MSU) are needle-shaped and negatively birefringent (yellow parallel to slow axis), whereas pseudogout crystals (CPPD) are rhomboid and positively birefringent (blue parallel).",
-      "unitId": "ascp-d1-clinical-chemistry-urinalysis"
+      "unitId": "ascp-d1-clinical-chemistry-urinalysis",
+      "id": "ascp-mlt-mls-foundation-pilot-term-6523fdb87f5e751f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "monosodium urate vs. cppd crystals",
+          "monosodium urate",
+          "cppd crystals"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ascp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ascp-ch-01",
+            "chapterTitle": "Chapter 1: Clinical Chemistry & Urinalysis",
+            "sectionId": "ascp-ch-01-sec-05",
+            "sectionHeading": "Urinalysis & Body Fluids — Physical/Chemical Reagent Strip Interferences, Microscopic Casts/Crystals/Cells & CSF/Synovial Analysis",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Coulter Impedance Principle",
       "definition": "Hematology counting principle measuring electrical resistance pulses across an aperture where pulse count equals cell number and pulse height equals cell volume (MCV).",
-      "unitId": "ascp-d2-hematology-hemostasis"
+      "unitId": "ascp-d2-hematology-hemostasis",
+      "id": "ascp-mlt-mls-foundation-pilot-term-8d35a0fd0ff8e8f7"
     },
     {
       "term": "Rule of Three & MCHC > 38 Flag",
       "definition": "Normocytic CBC check (RBC×3≈Hgb, Hgb×3≈Hct ±3); impossible MCHC > 38 g/dL flags cold agglutinins (warm 37°C) or severe lipemia (saline plasma replacement).",
-      "unitId": "ascp-d2-hematology-hemostasis"
+      "unitId": "ascp-d2-hematology-hemostasis",
+      "id": "ascp-mlt-mls-foundation-pilot-term-1c1a7081e03b3d73"
     },
     {
       "term": "Reticulocyte Production Index (RPI)",
       "definition": "Corrected reticulocyte count (Retic × Hct/45) divided by the hematocrit maturation shift factor; RPI >= 2–3 signals active erythropoiesis (hemolysis/bleed), while < 2 signals marrow hypoproliferation.",
-      "unitId": "ascp-d2-hematology-hemostasis"
+      "unitId": "ascp-d2-hematology-hemostasis",
+      "id": "ascp-mlt-mls-foundation-pilot-term-13c9634a3de7fe0e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "reticulocyte production index (rpi)",
+          "reticulocyte production index",
+          "rpi"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "ascp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ascp-ch-02",
+            "chapterTitle": "Chapter 2: Hematology, Hemostasis & Coagulation",
+            "sectionId": "ascp-ch-02-sec-02",
+            "sectionHeading": "Microcytic, Normocytic & Macrocytic Anemias, Hemoglobinopathies & Reticulocyte Production Index (RPI)",
+            "occurrences": 6
+          }
+        ]
+      }
     },
     {
       "term": "Auer Rods & APL t(15;17)",
       "definition": "Fused myeloperoxidase-positive primary granules pathognomonic for AML; dense bundles (\"faggot cells\") in Acute Promyelocytic Leukemia t(15;17) trigger life-threatening DIC.",
-      "unitId": "ascp-d2-hematology-hemostasis"
+      "unitId": "ascp-d2-hematology-hemostasis",
+      "id": "ascp-mlt-mls-foundation-pilot-term-6a2dbb01d6e79d57"
     },
     {
       "term": "LAP Score (CML vs. Leukemoid)",
       "definition": "Leukocyte Alkaline Phosphatase cytochemical stain of mature neutrophils: markedly LOW in t(9;22) Chronic Myeloid Leukemia and markedly HIGH in benign reactive leukemoid reactions.",
-      "unitId": "ascp-d2-hematology-hemostasis"
+      "unitId": "ascp-d2-hematology-hemostasis",
+      "id": "ascp-mlt-mls-foundation-pilot-term-1946f6bcd7fe6ca1"
     },
     {
       "term": "Primary Hemostasis Receptors",
       "definition": "Platelet GPIb binds vWF for vascular ADHESION (absent in Bernard-Soulier giant platelets), whereas GPIIb/IIIa binds fibrinogen for platelet AGGREGATION (absent in Glanzmann thrombasthenia).",
-      "unitId": "ascp-d2-hematology-hemostasis"
+      "unitId": "ascp-d2-hematology-hemostasis",
+      "id": "ascp-mlt-mls-foundation-pilot-term-804f23053d01e6ad"
     },
     {
       "term": "1:1 Coagulation Mixing Study",
       "definition": "Diagnostic test mixing equal volumes of patient and normal pooled plasma: immediate/2-h correction = factor deficiency; no immediate correction = lupus/heparin; 2-h re-prolongation = FVIII inhibitor.",
-      "unitId": "ascp-d2-hematology-hemostasis"
+      "unitId": "ascp-d2-hematology-hemostasis",
+      "id": "ascp-mlt-mls-foundation-pilot-term-9f69f7ce1ddf9584"
     },
     {
       "term": "Thrombin Time vs. Reptilase Time",
       "definition": "Both assays prolong in low/abnormal fibrinogen, whereas unfractionated heparin dramatically prolongs Thrombin Time while leaving snake-venom Reptilase Time completely normal.",
-      "unitId": "ascp-d2-hematology-hemostasis"
+      "unitId": "ascp-d2-hematology-hemostasis",
+      "id": "ascp-mlt-mls-foundation-pilot-term-745dbdf33b853bf5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "thrombin time vs. reptilase time",
+          "thrombin time",
+          "reptilase time"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ascp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ascp-ch-02",
+            "chapterTitle": "Chapter 2: Hematology, Hemostasis & Coagulation",
+            "sectionId": "ascp-ch-02-sec-04",
+            "sectionHeading": "Hemostasis & Coagulation Cascade — Primary Platelet Adhesion/Aggregation, Intrinsic aPTT, Extrinsic PT/INR, Common Pathway & Fibrinolysis (D-Dimer)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ascp-ch-02",
+            "chapterTitle": "Chapter 2: Hematology, Hemostasis & Coagulation",
+            "sectionId": "ascp-ch-02-sec-05",
+            "sectionHeading": "Coagulation Diagnostics — Mixing Studies (Factor Deficiency vs. Inhibitor), Heparin/Warfarin/DOAC Monitoring, DIC, vWD & Hemophilia A/B",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Selective & Differential Agars",
       "definition": "Plating media suppressing non-target flora while visually distinguishing pathogens: MacConkey (Gram-neg, LF pink), CNA (Gram-pos), HE (Salmonella green + black H2S), and XLD (Salmonella red + black).",
-      "unitId": "ascp-d3-microbiology-immunology"
+      "unitId": "ascp-d3-microbiology-immunology",
+      "id": "ascp-mlt-mls-foundation-pilot-term-1d89e6f9fc51924b"
     },
     {
       "term": "CAMP & Hippurate Tests",
       "definition": "Arrowhead synergistic beta-hemolysis with S. aureus (CAMP) and sodium hippurate hydrolysis confirm Group B Streptococcus agalactiae (catalase-negative cocci; Listeria is catalase-positive rods).",
-      "unitId": "ascp-d3-microbiology-immunology"
+      "unitId": "ascp-d3-microbiology-immunology",
+      "id": "ascp-mlt-mls-foundation-pilot-term-6a75428d035e48bd"
     },
     {
       "term": "TSI & IMViC Identification",
       "definition": "Core Enterobacterales biochemical panels: E. coli (A/A, ++--), Klebsiella (A/A, --++, non-motile), Salmonella (K/A H2S+, Ure-), Shigella (K/A, non-motile), Proteus (K/A H2S+, Ure+, PAD+).",
-      "unitId": "ascp-d3-microbiology-immunology"
+      "unitId": "ascp-d3-microbiology-immunology",
+      "id": "ascp-mlt-mls-foundation-pilot-term-b216196bc79413c6"
     },
     {
       "term": "MRSA Cefoxitin & D-Zone Test",
       "definition": "Cefoxitin 30 µg disk screens for mecA/PBP2a MRSA; flattening of the clindamycin zone toward an adjacent erythromycin disk (D-test) confirms inducible erm clindamycin resistance.",
-      "unitId": "ascp-d3-microbiology-immunology"
+      "unitId": "ascp-d3-microbiology-immunology",
+      "id": "ascp-mlt-mls-foundation-pilot-term-74665f794a7c5112"
     },
     {
       "term": "ESBL Clavulanate Synergy",
       "definition": "Phenotypic confirmation of Extended-Spectrum Beta-Lactamase in E. coli/Klebsiella defined by a >= 5 mm zone increase when clavulanic acid is paired with cefotaxime or ceftazidime.",
-      "unitId": "ascp-d3-microbiology-immunology"
+      "unitId": "ascp-d3-microbiology-immunology",
+      "id": "ascp-mlt-mls-foundation-pilot-term-fc67f8588e87862e"
     },
     {
       "term": "Prozone Effect",
       "definition": "False-negative serological flocculation or agglutination (e.g., secondary syphilis RPR) caused by extreme patient antibody excess; resolved cleanly by serially diluting serum into Zone of Equivalence.",
-      "unitId": "ascp-d3-microbiology-immunology"
+      "unitId": "ascp-d3-microbiology-immunology",
+      "id": "ascp-mlt-mls-foundation-pilot-term-0570ce5e8e6ba40f"
     },
     {
       "term": "Bombay (hh) Phenotype",
       "definition": "Rare homozygous hh genotype lacking H precursor substance, typing as Group O forward while producing potent lytic anti-H that requires strictly autologous or Bombay (hh) donor RBCs.",
-      "unitId": "ascp-d4-blood-bank-lab-operations"
+      "unitId": "ascp-d4-blood-bank-lab-operations",
+      "id": "ascp-mlt-mls-foundation-pilot-term-66f504ad22e0fd45"
     },
     {
       "term": "DAT vs. IAT & Coombs Check Cells",
       "definition": "DAT detects in-vivo RBC sensitization (HDFN/HTR/WAIHA) while IAT detects free serum antibodies at 37°C; IgG-coated check cells MUST agglutinate in every negative AHG tube to prove valid washing.",
-      "unitId": "ascp-d4-blood-bank-lab-operations"
+      "unitId": "ascp-d4-blood-bank-lab-operations",
+      "id": "ascp-mlt-mls-foundation-pilot-term-a084fbaa9f847a82",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dat vs. iat & coombs check cells",
+          "dat",
+          "iat & coombs check cells"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "ascp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ascp-ch-04",
+            "chapterTitle": "Chapter 4: Blood Bank (Immunohematology) & Laboratory Operations / QC",
+            "sectionId": "ascp-ch-04-sec-02",
+            "sectionHeading": "Antiglobulin Testing (DAT vs. IAT), Antibody Screen/Panel Identification, Dosage & Enzyme/Thermal Amplitude",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ascp-ch-04",
+            "chapterTitle": "Chapter 4: Blood Bank (Immunohematology) & Laboratory Operations / QC",
+            "sectionId": "ascp-ch-04-sec-04",
+            "sectionHeading": "Transfusion Reactions — Acute Hemolytic, Febrile Non-Hemolytic, TRALI, TACO, Anaphylactic & HDFN/Kleihauer-Betke RhIG Dosing",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Antibody Dosage & Enzyme Profile",
       "definition": "Rh (C/c/E/e), Kidd, Duffy, and MNS show stronger homozygous reactivity; ficin/papain enzymes DESTROY Duffy (Fya/Fyb) and MNS (M/N/S) while ENHANCING Rh and Kidd.",
-      "unitId": "ascp-d4-blood-bank-lab-operations"
+      "unitId": "ascp-d4-blood-bank-lab-operations",
+      "id": "ascp-mlt-mls-foundation-pilot-term-2efa29ab03a09baf"
     },
     {
       "term": "Blood Component Storage & Irradiation",
       "definition": "RBCs 1–6°C (CPDA-1 35 d, AS 42 d, 25 Gy irradiated <= 28 d prevents TA-GVHD); Platelets 20–24°C 5 d agitated; FFP thawed 1–6°C 24 h; Cryo thawed 20–24°C 6 h (4 h pooled).",
-      "unitId": "ascp-d4-blood-bank-lab-operations"
+      "unitId": "ascp-d4-blood-bank-lab-operations",
+      "id": "ascp-mlt-mls-foundation-pilot-term-6d543dc121694e26"
     },
     {
       "term": "TRALI vs. TACO",
       "definition": "Acute pulmonary transfusion reactions: TRALI is non-cardiogenic donor anti-HLA neutrophil injury (normal BNP, hypotension), whereas TACO is hydrostatic volume overload (high BNP, hypertension).",
-      "unitId": "ascp-d4-blood-bank-lab-operations"
+      "unitId": "ascp-d4-blood-bank-lab-operations",
+      "id": "ascp-mlt-mls-foundation-pilot-term-7b6bf093d5ecdc19",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "trali vs. taco",
+          "trali",
+          "taco"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ascp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ascp-ch-04",
+            "chapterTitle": "Chapter 4: Blood Bank (Immunohematology) & Laboratory Operations / QC",
+            "sectionId": "ascp-ch-04-sec-04",
+            "sectionHeading": "Transfusion Reactions — Acute Hemolytic, Febrile Non-Hemolytic, TRALI, TACO, Anaphylactic & HDFN/Kleihauer-Betke RhIG Dosing",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Kleihauer-Betke RhIG Dosing",
       "definition": "Acid-elution slide counting pink HbF fetal cells among maternal ghosts: mL Fetal Whole Blood = %Fetal × 50; 300 µg RhIG vials = round(mL / 30) + 1 mandatory safety vial within 72 hours.",
-      "unitId": "ascp-d4-blood-bank-lab-operations"
+      "unitId": "ascp-d4-blood-bank-lab-operations",
+      "id": "ascp-mlt-mls-foundation-pilot-term-659291ce5daa06d9",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "kleihauer-betke rhig dosing"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ascp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ascp-ch-04",
+            "chapterTitle": "Chapter 4: Blood Bank (Immunohematology) & Laboratory Operations / QC",
+            "sectionId": "ascp-ch-04-sec-04",
+            "sectionHeading": "Transfusion Reactions — Acute Hemolytic, Febrile Non-Hemolytic, TRALI, TACO, Anaphylactic & HDFN/Kleihauer-Betke RhIG Dosing",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Westgard Multi-Rule QC",
       "definition": "Statistical quality-control framework using 1_2s as a warning rule, 1_3s and R_4s to reject random error, and 2_2s, 4_1s, and 10_x to reject systematic calibration or reagent shift.",
-      "unitId": "ascp-d4-blood-bank-lab-operations"
+      "unitId": "ascp-d4-blood-bank-lab-operations",
+      "id": "ascp-mlt-mls-foundation-pilot-term-a08e21781db46439",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "westgard multi-rule qc"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ascp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ascp-ch-04",
+            "chapterTitle": "Chapter 4: Blood Bank (Immunohematology) & Laboratory Operations / QC",
+            "sectionId": "ascp-ch-04-sec-05",
+            "sectionHeading": "Laboratory Operations — Westgard Multi-Rule QC (1_2s / 1_3s / 2_2s / R_4s / 4_1s / 10_x), Levey-Jennings, CV%, Sensitivity/Specificity/PPV/NPV, Serial Dilutions, CLIA & Lab Safety",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "CLIA Proficiency Testing & Lab Safety",
       "definition": "CMS 42 CFR 493 mandates 3 PT events/year × 5 challenges (80% general pass; 100% ABO/Rh); disinfect blood spills with fresh 1:10 bleach, add acid to water, and use Class II BSCs for aerosols.",
-      "unitId": "ascp-d4-blood-bank-lab-operations"
+      "unitId": "ascp-d4-blood-bank-lab-operations",
+      "id": "ascp-mlt-mls-foundation-pilot-term-78bdb539ceeaf45d"
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7279,5 +7580,1399 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ascp-diag-01-clinical-chemistry-urinalysis",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ascp-diag-01-clinical-chemistry-urinalysis@ascp-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/ascp_mlt_mls_foundation_pilot_learning_library.json#diagrams/ascp-diag-01-clinical-chemistry-urinalysis",
+      "title": "Clinical Chemistry Core Formulas, Acid-Base/SPEP Patterns & Urinalysis/Fluid Triage",
+      "caption": "Visual clinical chemistry and urinalysis blueprint summarizing Beer-Lambert Law, Direct vs. Indirect ISE, Anion Gap, Friedewald LDL, SPEP bands, organ enzymes, and UA/CSF/synovial diagnostics.",
+      "description": "Diagram contrasting Beer-Lambert absorbance A equals 2 minus log10 percent T, serum osmolality 2 Na plus glucose over 18 plus BUN over 2.8, indirect ISE pseudohyponatremia versus direct ISE, anion gap Na minus Cl plus HCO3, Winter formula, Friedewald LDL valid under 400 triglycerides, alkaline SPEP Albumin alpha-1 alpha-2 beta gamma patterns, liver ALP and GGT cholestasis versus bone, primary thyroid TSH opposite free T4, urinalysis dipstick interferences, renal casts, CSF tube order 1 chemistry 2 micro 3 heme, and gout yellow-parallel negative birefringence versus pseudogout blue-parallel positive birefringence.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Clinical Chemistry Formulas, Organ Panels & Urinalysis"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Analytical Math, ABG & Metabolic Panels"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "A = 2 - log10(%T) · C_u = (A_u / A_s) x C_s"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Osm = 2Na + Glu/18 + BUN/2.8 · AG = Na - (Cl+HCO3)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Indirect ISE = Lipemia Pseudo-low Na · Direct = True"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Friedewald LDL = TC - HDL - TG/5 (TG < 400 only)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "SPEP (pH 8.6): Alb -> a1 -> a2 (Neph) -> B -> Gamma (M)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Organ Markers, Urinalysis & Body Fluids"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "High ALP + High GGT = Biliary · Normal GGT = Bone"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "cTnI/T = MI Gold Std · BUN:Cr >20 = Prerenal"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Primary Hypo: High TSH / Low FT4 · Hyper: Opposite"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Casts: RBC=Glomeruloneph · WBC=Pyelo · Waxy=ESRD"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "CSF 1=Chem/2=Micro/3=Heme · Gout=MSU Yellow Parallel"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Clinical Chemistry Formulas, Organ Panels & Urinalysis"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Analytical Math, ABG & Metabolic Panels"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "A = 2 - log10(%T) · C_u = (A_u / A_s) x C_s"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Osm = 2Na + Glu/18 + BUN/2.8 · AG = Na - (Cl+HCO3)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Indirect ISE = Lipemia Pseudo-low Na · Direct = True"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Friedewald LDL = TC - HDL - TG/5 (TG < 400 only)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "SPEP (pH 8.6): Alb -> a1 -> a2 (Neph) -> B -> Gamma (M)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Organ Markers, Urinalysis & Body Fluids"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "High ALP + High GGT = Biliary · Normal GGT = Bone"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "cTnI/T = MI Gold Std · BUN:Cr >20 = Prerenal"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Primary Hypo: High TSH / Low FT4 · Hyper: Opposite"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Casts: RBC=Glomeruloneph · WBC=Pyelo · Waxy=ESRD"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "CSF 1=Chem/2=Micro/3=Heme · Gout=MSU Yellow Parallel"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Clinical Chemistry Core Formulas, Acid-Base/SPEP Patterns & Urinalysis/Fluid Triage",
+        "caption": "Visual clinical chemistry and urinalysis blueprint summarizing Beer-Lambert Law, Direct vs. Indirect ISE, Anion Gap, Friedewald LDL, SPEP bands, organ enzymes, and UA/CSF/synovial diagnostics.",
+        "description": "Diagram contrasting Beer-Lambert absorbance A equals 2 minus log10 percent T, serum osmolality 2 Na plus glucose over 18 plus BUN over 2.8, indirect ISE pseudohyponatremia versus direct ISE, anion gap Na minus Cl plus HCO3, Winter formula, Friedewald LDL valid under 400 triglycerides, alkaline SPEP Albumin alpha-1 alpha-2 beta gamma patterns, liver ALP and GGT cholestasis versus bone, primary thyroid TSH opposite free T4, urinalysis dipstick interferences, renal casts, CSF tube order 1 chemistry 2 micro 3 heme, and gout yellow-parallel negative birefringence versus pseudogout blue-parallel positive birefringence.",
+        "orderedLabels": [
+          "Clinical Chemistry Formulas, Organ Panels & Urinalysis",
+          "Analytical Math, ABG & Metabolic Panels",
+          "A = 2 - log10(%T) · C_u = (A_u / A_s) x C_s",
+          "Osm = 2Na + Glu/18 + BUN/2.8 · AG = Na - (Cl+HCO3)",
+          "Indirect ISE = Lipemia Pseudo-low Na · Direct = True",
+          "Friedewald LDL = TC - HDL - TG/5 (TG < 400 only)",
+          "SPEP (pH 8.6): Alb -> a1 -> a2 (Neph) -> B -> Gamma (M)",
+          "Organ Markers, Urinalysis & Body Fluids",
+          "High ALP + High GGT = Biliary · Normal GGT = Bone",
+          "cTnI/T = MI Gold Std · BUN:Cr >20 = Prerenal",
+          "Primary Hypo: High TSH / Low FT4 · Hyper: Opposite",
+          "Casts: RBC=Glomeruloneph · WBC=Pyelo · Waxy=ESRD",
+          "CSF 1=Chem/2=Micro/3=Heme · Gout=MSU Yellow Parallel"
+        ],
+        "orderedText": "Title: Clinical Chemistry Core Formulas, Acid-Base/SPEP Patterns & Urinalysis/Fluid Triage\n\nCaption: Visual clinical chemistry and urinalysis blueprint summarizing Beer-Lambert Law, Direct vs. Indirect ISE, Anion Gap, Friedewald LDL, SPEP bands, organ enzymes, and UA/CSF/synovial diagnostics.\n\nDescription: Diagram contrasting Beer-Lambert absorbance A equals 2 minus log10 percent T, serum osmolality 2 Na plus glucose over 18 plus BUN over 2.8, indirect ISE pseudohyponatremia versus direct ISE, anion gap Na minus Cl plus HCO3, Winter formula, Friedewald LDL valid under 400 triglycerides, alkaline SPEP Albumin alpha-1 alpha-2 beta gamma patterns, liver ALP and GGT cholestasis versus bone, primary thyroid TSH opposite free T4, urinalysis dipstick interferences, renal casts, CSF tube order 1 chemistry 2 micro 3 heme, and gout yellow-parallel negative birefringence versus pseudogout blue-parallel positive birefringence.\n\nDiagram labels in source reading order:\n1. Clinical Chemistry Formulas, Organ Panels & Urinalysis\n2. Analytical Math, ABG & Metabolic Panels\n3. A = 2 - log10(%T) · C_u = (A_u / A_s) x C_s\n4. Osm = 2Na + Glu/18 + BUN/2.8 · AG = Na - (Cl+HCO3)\n5. Indirect ISE = Lipemia Pseudo-low Na · Direct = True\n6. Friedewald LDL = TC - HDL - TG/5 (TG < 400 only)\n7. SPEP (pH 8.6): Alb -> a1 -> a2 (Neph) -> B -> Gamma (M)\n8. Organ Markers, Urinalysis & Body Fluids\n9. High ALP + High GGT = Biliary · Normal GGT = Bone\n10. cTnI/T = MI Gold Std · BUN:Cr >20 = Prerenal\n11. Primary Hypo: High TSH / Low FT4 · Hyper: Opposite\n12. Casts: RBC=Glomeruloneph · WBC=Pyelo · Waxy=ESRD\n13. CSF 1=Chem/2=Micro/3=Heme · Gout=MSU Yellow Parallel"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "b4701c51ee8d3e6dd0a152a0cf795cbecac5b2c2f048383ef7aafc2055753a78",
+        "legacyMetadata": "7c2712729f984340af73f6e42a045d056021fceefaf2d36eb5882adac5c7e763",
+        "nativeVector": "bc7d8538e261d2ea50e621f10c3df5fe00b17d18fb6593cf9d8ac6549d6f8131",
+        "orderedLabels": "cb1400add2d7882166d627ef19278f4dbb504806a54f5995e46b70bbddc2f628",
+        "completeTextAlternative": "e4b04883abebd0c996cc79201ca0d8a1d41e4daf9a0fa9244d679695d0f097d3"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ascp-diag-02-hematology-hemostasis",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ascp-diag-02-hematology-hemostasis@ascp-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/ascp_mlt_mls_foundation_pilot_learning_library.json#diagrams/ascp-diag-02-hematology-hemostasis",
+      "title": "Hematology RBC Indices, Anemia/Leukemia Trees & Coagulation Mixing Diagnostics",
+      "caption": "Visual hematology and hemostasis map detailing RBC indices, corrected WBC, RPI, anemia/leukemia differentiation, primary/secondary cascades, mixing studies, and DIC/vWD/hemophilia.",
+      "description": "Diagram detailing MCV equals Hct times 10 over RBC, MCH equals Hgb times 10 over RBC, MCHC equals Hgb times 100 over Hct, corrected WBC for nucleated RBCs, cold agglutinin 37 C warming versus lipemia saline replacement, iron deficiency versus anemia of chronic disease and thalassemia, RPI formula, AML MPO positive Auer rods versus ALL TdT positive, CML low LAP t(9;22) versus leukemoid reaction high LAP, primary hemostasis GPIb adhesion versus GPIIb/IIIa aggregation, PT extrinsic INR versus aPTT intrinsic, 1 to 1 mixing study factor deficiency versus inhibitor, heparin normal reptilase time, and acute DIC profile.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Hematology Indices, Leukemias & Hemostasis Cascade"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "CBC Math, Anemias & Leukemia Triage"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "MCV=Hct*10/RBC · CorrWBC=WBC*100/(100+nRBC)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "MCHC >38: Cold Agg (37°C) vs. Lipemia (Saline Repl)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "IDA: Low Ferr/High TIBC · ACD: High Ferr/Low TIBC"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "RPI = (Retic*Hct/45)/Mat · Alk Gel: C - S - F - A"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "AML: MPO+/Auer · ALL: TdT+ · CML: Low LAP t(9;22)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Hemostasis, Mixing Studies & Coagulopathies"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "GPIb=Adhesion (vWF) · GPIIb/IIIa=Aggregation (Fib)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "PT/INR = VII+Common · aPTT = XII,XI,IX,VIII+Common"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "1:1 Mix: Correct=Def · No Corr=Lupus · 2h Prol=FVIII Inh"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Heparin = High TT + Normal Reptilase · FXIII = 5M Urea"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "DIC: Low Plt/Fib + High PT/aPTT/D-Dimer + Schistocytes"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Hematology Indices, Leukemias & Hemostasis Cascade"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "CBC Math, Anemias & Leukemia Triage"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "MCV=Hct*10/RBC · CorrWBC=WBC*100/(100+nRBC)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "MCHC >38: Cold Agg (37°C) vs. Lipemia (Saline Repl)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "IDA: Low Ferr/High TIBC · ACD: High Ferr/Low TIBC"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "RPI = (Retic*Hct/45)/Mat · Alk Gel: C - S - F - A"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "AML: MPO+/Auer · ALL: TdT+ · CML: Low LAP t(9;22)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Hemostasis, Mixing Studies & Coagulopathies"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "GPIb=Adhesion (vWF) · GPIIb/IIIa=Aggregation (Fib)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "PT/INR = VII+Common · aPTT = XII,XI,IX,VIII+Common"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "1:1 Mix: Correct=Def · No Corr=Lupus · 2h Prol=FVIII Inh"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Heparin = High TT + Normal Reptilase · FXIII = 5M Urea"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "DIC: Low Plt/Fib + High PT/aPTT/D-Dimer + Schistocytes"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Hematology RBC Indices, Anemia/Leukemia Trees & Coagulation Mixing Diagnostics",
+        "caption": "Visual hematology and hemostasis map detailing RBC indices, corrected WBC, RPI, anemia/leukemia differentiation, primary/secondary cascades, mixing studies, and DIC/vWD/hemophilia.",
+        "description": "Diagram detailing MCV equals Hct times 10 over RBC, MCH equals Hgb times 10 over RBC, MCHC equals Hgb times 100 over Hct, corrected WBC for nucleated RBCs, cold agglutinin 37 C warming versus lipemia saline replacement, iron deficiency versus anemia of chronic disease and thalassemia, RPI formula, AML MPO positive Auer rods versus ALL TdT positive, CML low LAP t(9;22) versus leukemoid reaction high LAP, primary hemostasis GPIb adhesion versus GPIIb/IIIa aggregation, PT extrinsic INR versus aPTT intrinsic, 1 to 1 mixing study factor deficiency versus inhibitor, heparin normal reptilase time, and acute DIC profile.",
+        "orderedLabels": [
+          "Hematology Indices, Leukemias & Hemostasis Cascade",
+          "CBC Math, Anemias & Leukemia Triage",
+          "MCV=Hct*10/RBC · CorrWBC=WBC*100/(100+nRBC)",
+          "MCHC >38: Cold Agg (37°C) vs. Lipemia (Saline Repl)",
+          "IDA: Low Ferr/High TIBC · ACD: High Ferr/Low TIBC",
+          "RPI = (Retic*Hct/45)/Mat · Alk Gel: C - S - F - A",
+          "AML: MPO+/Auer · ALL: TdT+ · CML: Low LAP t(9;22)",
+          "Hemostasis, Mixing Studies & Coagulopathies",
+          "GPIb=Adhesion (vWF) · GPIIb/IIIa=Aggregation (Fib)",
+          "PT/INR = VII+Common · aPTT = XII,XI,IX,VIII+Common",
+          "1:1 Mix: Correct=Def · No Corr=Lupus · 2h Prol=FVIII Inh",
+          "Heparin = High TT + Normal Reptilase · FXIII = 5M Urea",
+          "DIC: Low Plt/Fib + High PT/aPTT/D-Dimer + Schistocytes"
+        ],
+        "orderedText": "Title: Hematology RBC Indices, Anemia/Leukemia Trees & Coagulation Mixing Diagnostics\n\nCaption: Visual hematology and hemostasis map detailing RBC indices, corrected WBC, RPI, anemia/leukemia differentiation, primary/secondary cascades, mixing studies, and DIC/vWD/hemophilia.\n\nDescription: Diagram detailing MCV equals Hct times 10 over RBC, MCH equals Hgb times 10 over RBC, MCHC equals Hgb times 100 over Hct, corrected WBC for nucleated RBCs, cold agglutinin 37 C warming versus lipemia saline replacement, iron deficiency versus anemia of chronic disease and thalassemia, RPI formula, AML MPO positive Auer rods versus ALL TdT positive, CML low LAP t(9;22) versus leukemoid reaction high LAP, primary hemostasis GPIb adhesion versus GPIIb/IIIa aggregation, PT extrinsic INR versus aPTT intrinsic, 1 to 1 mixing study factor deficiency versus inhibitor, heparin normal reptilase time, and acute DIC profile.\n\nDiagram labels in source reading order:\n1. Hematology Indices, Leukemias & Hemostasis Cascade\n2. CBC Math, Anemias & Leukemia Triage\n3. MCV=Hct*10/RBC · CorrWBC=WBC*100/(100+nRBC)\n4. MCHC >38: Cold Agg (37°C) vs. Lipemia (Saline Repl)\n5. IDA: Low Ferr/High TIBC · ACD: High Ferr/Low TIBC\n6. RPI = (Retic*Hct/45)/Mat · Alk Gel: C - S - F - A\n7. AML: MPO+/Auer · ALL: TdT+ · CML: Low LAP t(9;22)\n8. Hemostasis, Mixing Studies & Coagulopathies\n9. GPIb=Adhesion (vWF) · GPIIb/IIIa=Aggregation (Fib)\n10. PT/INR = VII+Common · aPTT = XII,XI,IX,VIII+Common\n11. 1:1 Mix: Correct=Def · No Corr=Lupus · 2h Prol=FVIII Inh\n12. Heparin = High TT + Normal Reptilase · FXIII = 5M Urea\n13. DIC: Low Plt/Fib + High PT/aPTT/D-Dimer + Schistocytes"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "32db86acf20e506902da520cd1d5b48b0602ecf958ec1e5e3bda4326fa57b234",
+        "legacyMetadata": "1c85e9c0d55f7db861db4825bf62cd54ada46525439b806e3dd08b36330ce56c",
+        "nativeVector": "a55a1b53fb03707300256e05f873495e647eb25658e734a1388c1f06aa76d4ad",
+        "orderedLabels": "4c81907a0edc347fa829bc6dd8f255d982a63b40a0c0178e0ed38e527339e9c7",
+        "completeTextAlternative": "84b8700017bbdb86f456576f2e093cb26d18584d8d8b0430d1c9b57c5ea8af15"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ascp-diag-03-microbiology-immunology",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ascp-diag-03-microbiology-immunology@ascp-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/ascp_mlt_mls_foundation_pilot_learning_library.json#diagrams/ascp-diag-03-microbiology-immunology",
+      "title": "Clinical Microbiology Identification Trees, AST Resistance & Diagnostic Serology",
+      "caption": "Visual clinical microbiology and immunology roadmap covering staining/media, Gram-positive and Gram-negative biochemical keys, AST resistance screens, and syphilis/HIV/HBV/autoimmune serology.",
+      "description": "Diagram organizing Gram stain crystal violet iodine alcohol safranin, selective MacConkey CNA HE XLD media, catalase positive Staphylococcus aureus coagulase positive and S. saprophyticus novobiocin resistant, catalase negative Group A Strep bacitracin susceptible PYR positive, Group B Strep CAMP positive, S. pneumoniae optochin susceptible bile soluble, Enterococcus bile esculin and 6.5 percent NaCl positive, Enterobacterales oxidase negative TSI and IMViC, Pseudomonas oxidase positive 42 C, Haemophilus X and V, Neisseria sugars, Kirby-Bauer 0.5 McFarland, MRSA cefoxitin, D-test, ESBL clavulanate, IgG IgM IgA IgE, prozone dilution, syphilis RPR and FTA-ABS, HIV 4th generation algorithm, HBV vaccine versus recovery, and ANA/anti-CCP.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Clinical Microbiology ID Trees, AST & Serology"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Gram-Positive, Gram-Negative & Fastidious"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Catalase: Staph(+) Coag+/Novo-R vs. Strep(-)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "GAS=Bac-S/PYR+ · GBS=CAMP+ · Pneumo=Opto-S/BileSol+"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Entero=BE+/6.5%NaCl+/PYR+ · Listeria=Cat+/Beta/25°C"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Enterobact(Ox-): E.coli ++-- · Salm H2S+/Ure- · Prot Ure+"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Pseud=K/K Ox+ 42°C · H.flu=X+V · Neiss: Gon(G), Men(GM)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "AST Resistance & Diagnostic Immunology"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "KB: 0.5 McFarland · MH 4 mm · Ambient Air (NO CO2)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "MRSA=Cefoxitin · D-Test=Clinda R · ESBL=+5mm Clav"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "IgG=Placenta · IgM=Primary · Prozone=Dilute Excess Ab"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Syph: RPR(Tx)+FTA-ABS · HIV: 4th-Gen->Diff->RNA"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "HBV Vax=Anti-HBs Only · SLE=dsDNA/Sm · RA=Anti-CCP"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Clinical Microbiology ID Trees, AST & Serology"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Gram-Positive, Gram-Negative & Fastidious"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Catalase: Staph(+) Coag+/Novo-R vs. Strep(-)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "GAS=Bac-S/PYR+ · GBS=CAMP+ · Pneumo=Opto-S/BileSol+"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Entero=BE+/6.5%NaCl+/PYR+ · Listeria=Cat+/Beta/25°C"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Enterobact(Ox-): E.coli ++-- · Salm H2S+/Ure- · Prot Ure+"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Pseud=K/K Ox+ 42°C · H.flu=X+V · Neiss: Gon(G), Men(GM)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "AST Resistance & Diagnostic Immunology"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "KB: 0.5 McFarland · MH 4 mm · Ambient Air (NO CO2)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "MRSA=Cefoxitin · D-Test=Clinda R · ESBL=+5mm Clav"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "IgG=Placenta · IgM=Primary · Prozone=Dilute Excess Ab"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Syph: RPR(Tx)+FTA-ABS · HIV: 4th-Gen->Diff->RNA"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "HBV Vax=Anti-HBs Only · SLE=dsDNA/Sm · RA=Anti-CCP"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Clinical Microbiology Identification Trees, AST Resistance & Diagnostic Serology",
+        "caption": "Visual clinical microbiology and immunology roadmap covering staining/media, Gram-positive and Gram-negative biochemical keys, AST resistance screens, and syphilis/HIV/HBV/autoimmune serology.",
+        "description": "Diagram organizing Gram stain crystal violet iodine alcohol safranin, selective MacConkey CNA HE XLD media, catalase positive Staphylococcus aureus coagulase positive and S. saprophyticus novobiocin resistant, catalase negative Group A Strep bacitracin susceptible PYR positive, Group B Strep CAMP positive, S. pneumoniae optochin susceptible bile soluble, Enterococcus bile esculin and 6.5 percent NaCl positive, Enterobacterales oxidase negative TSI and IMViC, Pseudomonas oxidase positive 42 C, Haemophilus X and V, Neisseria sugars, Kirby-Bauer 0.5 McFarland, MRSA cefoxitin, D-test, ESBL clavulanate, IgG IgM IgA IgE, prozone dilution, syphilis RPR and FTA-ABS, HIV 4th generation algorithm, HBV vaccine versus recovery, and ANA/anti-CCP.",
+        "orderedLabels": [
+          "Clinical Microbiology ID Trees, AST & Serology",
+          "Gram-Positive, Gram-Negative & Fastidious",
+          "Catalase: Staph(+) Coag+/Novo-R vs. Strep(-)",
+          "GAS=Bac-S/PYR+ · GBS=CAMP+ · Pneumo=Opto-S/BileSol+",
+          "Entero=BE+/6.5%NaCl+/PYR+ · Listeria=Cat+/Beta/25°C",
+          "Enterobact(Ox-): E.coli ++-- · Salm H2S+/Ure- · Prot Ure+",
+          "Pseud=K/K Ox+ 42°C · H.flu=X+V · Neiss: Gon(G), Men(GM)",
+          "AST Resistance & Diagnostic Immunology",
+          "KB: 0.5 McFarland · MH 4 mm · Ambient Air (NO CO2)",
+          "MRSA=Cefoxitin · D-Test=Clinda R · ESBL=+5mm Clav",
+          "IgG=Placenta · IgM=Primary · Prozone=Dilute Excess Ab",
+          "Syph: RPR(Tx)+FTA-ABS · HIV: 4th-Gen->Diff->RNA",
+          "HBV Vax=Anti-HBs Only · SLE=dsDNA/Sm · RA=Anti-CCP"
+        ],
+        "orderedText": "Title: Clinical Microbiology Identification Trees, AST Resistance & Diagnostic Serology\n\nCaption: Visual clinical microbiology and immunology roadmap covering staining/media, Gram-positive and Gram-negative biochemical keys, AST resistance screens, and syphilis/HIV/HBV/autoimmune serology.\n\nDescription: Diagram organizing Gram stain crystal violet iodine alcohol safranin, selective MacConkey CNA HE XLD media, catalase positive Staphylococcus aureus coagulase positive and S. saprophyticus novobiocin resistant, catalase negative Group A Strep bacitracin susceptible PYR positive, Group B Strep CAMP positive, S. pneumoniae optochin susceptible bile soluble, Enterococcus bile esculin and 6.5 percent NaCl positive, Enterobacterales oxidase negative TSI and IMViC, Pseudomonas oxidase positive 42 C, Haemophilus X and V, Neisseria sugars, Kirby-Bauer 0.5 McFarland, MRSA cefoxitin, D-test, ESBL clavulanate, IgG IgM IgA IgE, prozone dilution, syphilis RPR and FTA-ABS, HIV 4th generation algorithm, HBV vaccine versus recovery, and ANA/anti-CCP.\n\nDiagram labels in source reading order:\n1. Clinical Microbiology ID Trees, AST & Serology\n2. Gram-Positive, Gram-Negative & Fastidious\n3. Catalase: Staph(+) Coag+/Novo-R vs. Strep(-)\n4. GAS=Bac-S/PYR+ · GBS=CAMP+ · Pneumo=Opto-S/BileSol+\n5. Entero=BE+/6.5%NaCl+/PYR+ · Listeria=Cat+/Beta/25°C\n6. Enterobact(Ox-): E.coli ++-- · Salm H2S+/Ure- · Prot Ure+\n7. Pseud=K/K Ox+ 42°C · H.flu=X+V · Neiss: Gon(G), Men(GM)\n8. AST Resistance & Diagnostic Immunology\n9. KB: 0.5 McFarland · MH 4 mm · Ambient Air (NO CO2)\n10. MRSA=Cefoxitin · D-Test=Clinda R · ESBL=+5mm Clav\n11. IgG=Placenta · IgM=Primary · Prozone=Dilute Excess Ab\n12. Syph: RPR(Tx)+FTA-ABS · HIV: 4th-Gen->Diff->RNA\n13. HBV Vax=Anti-HBs Only · SLE=dsDNA/Sm · RA=Anti-CCP"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "4571cb8ec64b538af0c946c186cf27441596e10c3217252713be8d4981f64a12",
+        "legacyMetadata": "d4fa638a2e1b1a77997f4185c8815d293d56630003d9434103709c14f1e941ba",
+        "nativeVector": "bed116a1156d5962bb1b2e0569ec3a095dc0dceab1cd44511de768dd8802ea98",
+        "orderedLabels": "acc142f3a25d268b1edd50495758eb15bb059222216a3ccb82dd576c5c9d2c0e",
+        "completeTextAlternative": "a12bbdccc9b9b0ca7da8295eee6a301b95e86f9be40c3c86fc9d6541b9f68e5d"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ascp-diag-04-blood-bank-lab-operations",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ascp-diag-04-blood-bank-lab-operations@ascp-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/ascp_mlt_mls_foundation_pilot_learning_library.json#diagrams/ascp-diag-04-blood-bank-lab-operations",
+      "title": "Blood Bank ABO/AHG/Components/RhIG & Lab Operations Westgard QC / Biostatistics",
+      "caption": "Visual blood bank and lab operations guide synthesizing ABO discrepancies, DAT/IAT/enzymes, component shelf lives, TRALI/TACO, Kleihauer-Betke RhIG dosing, Westgard rules, and CLIA/safety.",
+      "description": "Diagram synthesizing ABO discrepancies Group I to IV, Bombay hh anti-H, DAT in vivo versus IAT in vitro with IgG check cells, enzyme destruction of Duffy and MNS versus enhancement of Rh and Kidd, RBC storage 1 to 6 C 35 or 42 days, platelets 20 to 24 C 5 days agitated, TRALI normal BNP versus TACO high BNP, Kleihauer-Betke fetal whole blood equals percent fetal times 50 divided by 30 rounded plus 1 vial RhIG, Westgard 1_2s warning, 1_3s and R_4s random rejection, 2_2s 4_1s 10_x systematic rejection, CV percent, sensitivity, specificity, PPV prevalence dependence, CLIA proficiency testing 80 percent or 100 percent blood bank, and 1 to 10 bleach safety.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Blood Bank (Immunohematology) & Lab Operations / QC"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "ABO, AHG Panels, Components & RhIG"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Rouleaux=Saline Repl · Cold Auto=37°C · Bombay=hh"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Neg AHG Needs +Check Cells · Enzymes Kill Duffy/MNS"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "RBC 1-6°C (AS 42d) · Plt 20-24°C 5d · Cryo 6h/4h Pool"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "TRALI (Norm BNP) vs. TACO (High BNP) · IgA=Washed"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "RhIG Vials = round((%Fetal x 50) / 30) + 1 (<= 72 hr)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Westgard QC, Biostatistics, CLIA & Safety"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "1_2s=Warn · 1_3s/R_4s=Random · 2_2s/4_1s/10_x=Syst"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "%CV = (SD / Mean) x 100 · z = (x - Mean) / SD"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Sens=TP/(TP+FN) · Spec=TN/(TN+FP) · PPV Tracks Prev"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Dilution = S/(S+D) · C1V1 = C2V2 · CLIA PT 80%/100%"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "1:10 Bleach Spills · Acid Into Water · Class II BSC"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Blood Bank (Immunohematology) & Lab Operations / QC"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "ABO, AHG Panels, Components & RhIG"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Rouleaux=Saline Repl · Cold Auto=37°C · Bombay=hh"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Neg AHG Needs +Check Cells · Enzymes Kill Duffy/MNS"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "RBC 1-6°C (AS 42d) · Plt 20-24°C 5d · Cryo 6h/4h Pool"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "TRALI (Norm BNP) vs. TACO (High BNP) · IgA=Washed"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "RhIG Vials = round((%Fetal x 50) / 30) + 1 (<= 72 hr)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Westgard QC, Biostatistics, CLIA & Safety"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "1_2s=Warn · 1_3s/R_4s=Random · 2_2s/4_1s/10_x=Syst"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "%CV = (SD / Mean) x 100 · z = (x - Mean) / SD"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Sens=TP/(TP+FN) · Spec=TN/(TN+FP) · PPV Tracks Prev"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Dilution = S/(S+D) · C1V1 = C2V2 · CLIA PT 80%/100%"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "1:10 Bleach Spills · Acid Into Water · Class II BSC"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Blood Bank ABO/AHG/Components/RhIG & Lab Operations Westgard QC / Biostatistics",
+        "caption": "Visual blood bank and lab operations guide synthesizing ABO discrepancies, DAT/IAT/enzymes, component shelf lives, TRALI/TACO, Kleihauer-Betke RhIG dosing, Westgard rules, and CLIA/safety.",
+        "description": "Diagram synthesizing ABO discrepancies Group I to IV, Bombay hh anti-H, DAT in vivo versus IAT in vitro with IgG check cells, enzyme destruction of Duffy and MNS versus enhancement of Rh and Kidd, RBC storage 1 to 6 C 35 or 42 days, platelets 20 to 24 C 5 days agitated, TRALI normal BNP versus TACO high BNP, Kleihauer-Betke fetal whole blood equals percent fetal times 50 divided by 30 rounded plus 1 vial RhIG, Westgard 1_2s warning, 1_3s and R_4s random rejection, 2_2s 4_1s 10_x systematic rejection, CV percent, sensitivity, specificity, PPV prevalence dependence, CLIA proficiency testing 80 percent or 100 percent blood bank, and 1 to 10 bleach safety.",
+        "orderedLabels": [
+          "Blood Bank (Immunohematology) & Lab Operations / QC",
+          "ABO, AHG Panels, Components & RhIG",
+          "Rouleaux=Saline Repl · Cold Auto=37°C · Bombay=hh",
+          "Neg AHG Needs +Check Cells · Enzymes Kill Duffy/MNS",
+          "RBC 1-6°C (AS 42d) · Plt 20-24°C 5d · Cryo 6h/4h Pool",
+          "TRALI (Norm BNP) vs. TACO (High BNP) · IgA=Washed",
+          "RhIG Vials = round((%Fetal x 50) / 30) + 1 (<= 72 hr)",
+          "Westgard QC, Biostatistics, CLIA & Safety",
+          "1_2s=Warn · 1_3s/R_4s=Random · 2_2s/4_1s/10_x=Syst",
+          "%CV = (SD / Mean) x 100 · z = (x - Mean) / SD",
+          "Sens=TP/(TP+FN) · Spec=TN/(TN+FP) · PPV Tracks Prev",
+          "Dilution = S/(S+D) · C1V1 = C2V2 · CLIA PT 80%/100%",
+          "1:10 Bleach Spills · Acid Into Water · Class II BSC"
+        ],
+        "orderedText": "Title: Blood Bank ABO/AHG/Components/RhIG & Lab Operations Westgard QC / Biostatistics\n\nCaption: Visual blood bank and lab operations guide synthesizing ABO discrepancies, DAT/IAT/enzymes, component shelf lives, TRALI/TACO, Kleihauer-Betke RhIG dosing, Westgard rules, and CLIA/safety.\n\nDescription: Diagram synthesizing ABO discrepancies Group I to IV, Bombay hh anti-H, DAT in vivo versus IAT in vitro with IgG check cells, enzyme destruction of Duffy and MNS versus enhancement of Rh and Kidd, RBC storage 1 to 6 C 35 or 42 days, platelets 20 to 24 C 5 days agitated, TRALI normal BNP versus TACO high BNP, Kleihauer-Betke fetal whole blood equals percent fetal times 50 divided by 30 rounded plus 1 vial RhIG, Westgard 1_2s warning, 1_3s and R_4s random rejection, 2_2s 4_1s 10_x systematic rejection, CV percent, sensitivity, specificity, PPV prevalence dependence, CLIA proficiency testing 80 percent or 100 percent blood bank, and 1 to 10 bleach safety.\n\nDiagram labels in source reading order:\n1. Blood Bank (Immunohematology) & Lab Operations / QC\n2. ABO, AHG Panels, Components & RhIG\n3. Rouleaux=Saline Repl · Cold Auto=37°C · Bombay=hh\n4. Neg AHG Needs +Check Cells · Enzymes Kill Duffy/MNS\n5. RBC 1-6°C (AS 42d) · Plt 20-24°C 5d · Cryo 6h/4h Pool\n6. TRALI (Norm BNP) vs. TACO (High BNP) · IgA=Washed\n7. RhIG Vials = round((%Fetal x 50) / 30) + 1 (<= 72 hr)\n8. Westgard QC, Biostatistics, CLIA & Safety\n9. 1_2s=Warn · 1_3s/R_4s=Random · 2_2s/4_1s/10_x=Syst\n10. %CV = (SD / Mean) x 100 · z = (x - Mean) / SD\n11. Sens=TP/(TP+FN) · Spec=TN/(TN+FP) · PPV Tracks Prev\n12. Dilution = S/(S+D) · C1V1 = C2V2 · CLIA PT 80%/100%\n13. 1:10 Bleach Spills · Acid Into Water · Class II BSC"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "6fffef9bfcc783c396ee8d568fc70e1e333b4015bca918ee4afd42a24a14dfe9",
+        "legacyMetadata": "8be804311134359e41bd62d5b35a31c77ba08c82e992742c45613763aeafe8a6",
+        "nativeVector": "b05df659e573ee00a8c01e7da3251da743645a76486e3e80bb385d59924467e3",
+        "orderedLabels": "ec329801330491554a68899774f9ce7fcd9d5172f40d3a33286c597acc9ebab2",
+        "completeTextAlternative": "228d9ca4fe62e69c9cd26e27ec5ea3ebcbba36f25bc3c6ab8f5a2d03bab8cec2"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

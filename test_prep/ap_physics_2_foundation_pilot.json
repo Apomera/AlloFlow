@@ -1138,9 +1138,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "An ideal gas sample initially at 27 C is heated until the root-mean-square speed of its molecules increases by a factor of 2.0. What is the final Celsius temperature of the gas?",
       "choices": [
-        "54 C (doubles Celsius directly)",
-        "327 C (doubles Kelvin only)",
-        "108 C (quadruples Celsius directly)",
+        "54 C",
+        "327 C",
+        "108 C",
         "927 C"
       ],
       "answerIndex": 3,
@@ -1223,10 +1223,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Two separate flasks at identical Kelvin temperature hold oxygen (32 g/mol) and hydrogen (2 g/mol). What is the ratio v_rms(hydrogen) / v_rms(oxygen)?",
       "choices": [
-        "16.0 (unrooted mass ratio)",
-        "2.0 (fourth-root scaling)",
+        "16.0",
+        "2.0",
         "4.0",
-        "0.25 (inverted speed ratio)"
+        "0.25"
       ],
       "answerIndex": 2,
       "rationale": "At equal temperature, v_rms scales inversely as the square root of molar mass: v_rms(H2) / v_rms(O2) = sqrt(32 / 2) = sqrt(16) = 4.0.",
@@ -1478,10 +1478,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A sealed tank of volume 0.025 m^3 holds 2.0 mol of an ideal gas at 300 K (using R = 8.31 J/(mol K)). What is the approximate absolute gas pressure inside the tank?",
       "choices": [
-        "100 kPa (uses 1.0 mol only)",
+        "100 kPa",
         "199 kPa",
-        "49.9 kPa (divides by four)",
-        "399 kPa (doubles mole count)"
+        "49.9 kPa",
+        "399 kPa"
       ],
       "answerIndex": 1,
       "rationale": "Applying the ideal gas law P = n R T / V gives (2.0)(8.31)(300) / 0.025 = 4986 / 0.025 = 199,440 Pa, or approximately 199 kPa.",
@@ -1563,10 +1563,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "An ideal gas initially at 120 kPa, 4.0 L, and 300 K is compressed to 2.0 L while heated to 450 K with no gas leaking. What is the new pressure?",
       "choices": [
-        "180 kPa (applies temperature ratio only)",
+        "180 kPa",
         "360 kPa",
-        "240 kPa (applies volume compression only)",
-        "90 kPa (inverts volume and temperature)"
+        "240 kPa",
+        "90 kPa"
       ],
       "answerIndex": 1,
       "rationale": "From the combined gas law P_2 = P_1 (V_1 / V_2)(T_2 / T_1) = 120 kPa * (4.0 / 2.0) * (450 / 300) = 120 * 2 * 1.5 = 360 kPa.",
@@ -1734,9 +1734,9 @@
       "prompt": "A monatomic ideal gas occupies 0.030 m^3 at an absolute pressure of 200 kPa. What is the total internal thermal energy U of this gas sample?",
       "choices": [
         "9000 J",
-        "6000 J (uses PV without 3/2)",
-        "4500 J (uses 3/4 PV factor)",
-        "15,000 J (uses 5/2 PV factor)"
+        "6000 J",
+        "4500 J",
+        "15,000 J"
       ],
       "answerIndex": 0,
       "rationale": "For a monatomic ideal gas, internal energy equals U = (3/2) n R T = (3/2) P V = 1.5 * (200,000 Pa)(0.030 m^3) = 9000 J.",
@@ -2159,9 +2159,9 @@
       "prompt": "A 0.50 kg aluminum block (c = 900 J/(kg K)) at 100 C is submerged in 1.0 kg of water (c = 4200 J/(kg K)) at 20 C inside a negligible-mass insulated calorimeter. What is the approximate equilibrium temperature?",
       "choices": [
         "27.7 C",
-        "60.0 C (unweighted temperature midpoint)",
-        "73.3 C (weights mass ratio only)",
-        "35.0 C (ignores specific heat difference)"
+        "60.0 C",
+        "73.3 C",
+        "35.0 C"
       ],
       "answerIndex": 0,
       "rationale": "Setting heat lost equal to heat gained: (0.50)(900)(100 - T_f) = (1.0)(4200)(T_f - 20) -> 450(100 - T_f) = 4200(T_f - 20) -> 4650 T_f = 129,000 -> T_f = 27.7 C.",
@@ -2413,10 +2413,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "An idealized reversible heat engine operates between a hot reservoir at 600 K and a cold reservoir at 300 K. If it absorbs 800 J from the hot reservoir per cycle, what is the maximum possible net work output per cycle?",
       "choices": [
-        "800 J (assumes 100% thermal conversion)",
-        "200 J (halves the Carnot efficiency)",
+        "800 J",
+        "200 J",
         "400 J",
-        "600 J (uses 75% efficiency ceiling)"
+        "600 J"
       ],
       "answerIndex": 2,
       "rationale": "The Carnot ceiling efficiency is e_max = 1 - T_C / T_H = 1 - 300 / 600 = 0.50 (50%); therefore maximum work per cycle is W_max = 0.50 * 800 J = 400 J.",
@@ -2498,10 +2498,10 @@
       "cognitiveProcess": "evaluate",
       "prompt": "A household refrigerator removes 500 J of thermal energy from its cold interior each cycle while requiring 200 J of electrical work input. How much thermal energy must it exhaust into the kitchen?",
       "choices": [
-        "300 J (subtracts work from cold heat)",
+        "300 J",
         "700 J",
-        "500 J (ignores electrical work input)",
-        "200 J (exhausts only electrical work)"
+        "500 J",
+        "200 J"
       ],
       "answerIndex": 1,
       "rationale": "By First Law conservation over a complete cycle (dU = 0), heat exhausted to the warm room equals heat extracted from the cold interior plus external work input: Q_H = Q_C + W = 500 J + 200 J = 700 J.",
@@ -2668,10 +2668,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A monatomic ideal gas undergoes an isochoric (constant-volume) process in which 3600 J of thermal energy enters the gas. What are the work W done ON the gas and the change in internal energy dU?",
       "choices": [
-        "W = -3600 J and dU = 0 J (treats as isothermal)",
-        "W = +3600 J and dU = +7200 J (double counts heat)",
+        "W = -3600 J and dU = 0 J",
+        "W = +3600 J and dU = +7200 J",
         "W = 0 J and dU = +3600 J",
-        "W = -1800 J and dU = +1800 J (splits heat equally)"
+        "W = -1800 J and dU = +1800 J"
       ],
       "answerIndex": 2,
       "rationale": "Because volume does not change (dV = 0), mechanical work W = -P dV = 0 J; by the First Law dU = Q + W, all 3600 J of entering thermal energy increases internal energy directly (dU = +3600 J).",
@@ -3178,8 +3178,8 @@
       "cognitiveProcess": "interpret",
       "prompt": "Starting from the same state (P_0, V_0), identical monatomic ideal gas samples expand to 2 V_0: Sample 1 expands isothermally and Sample 2 expands adiabatically. Which sample ends at lower pressure and does less work BY the gas?",
       "choices": [
-        "Sample 1 (isothermal expansion drops faster)",
-        "Sample 2 (adiabatic expansion)",
+        "Sample 1",
+        "Sample 2",
         "Both end at the same pressure because final volume is 2 V_0",
         "Sample 2 ends at lower pressure but does more work BY the gas"
       ],
@@ -3263,10 +3263,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A metal bar of thermal conductivity k = 200 W/(m K), cross-sectional area A = 0.0050 m^2, and length L = 0.40 m bridges two reservoirs differing by 80 K. What is the steady-state heat conduction rate Q / dt?",
       "choices": [
-        "80 W (omits dividing by 0.40 m)",
+        "80 W",
         "200 W",
-        "400 W (doubles area factor)",
-        "50 W (multiplies by L instead of dividing)"
+        "400 W",
+        "50 W"
       ],
       "answerIndex": 1,
       "rationale": "By Fourier conduction law, steady-state thermal power equals Q / dt = k A dT / L = (200)(0.0050)(80) / 0.40 = 80 / 0.40 = 200 W.",
@@ -3348,9 +3348,9 @@
       "cognitiveProcess": "apply",
       "prompt": "Two identical rods conduct heat at rate P_0 when placed side by side (in parallel) between 100 C and 0 C reservoirs. If the same two rods are joined end to end (in series) between the same reservoirs, what is the new steady-state conduction rate?",
       "choices": [
-        "P_0 / 2 (accounts for length doubling only)",
-        "P_0 (unchanged total metal mass)",
-        "2 P_0 (reverses series and parallel)",
+        "P_0 / 2",
+        "P_0",
+        "2 P_0",
         "P_0 / 4"
       ],
       "answerIndex": 3,
@@ -3603,9 +3603,9 @@
       "cognitiveProcess": "predict",
       "prompt": "Rod X (conductivity k) and Rod Y (conductivity 3k) have identical lengths and cross-sectional areas and are joined end-to-end in steady-state thermal contact between 100 C (free end of X) and 20 C (free end of Y). What is the temperature at the junction?",
       "choices": [
-        "60 C (assumes midpoint temperature)",
-        "80 C (assigns larger drop to higher k)",
-        "50 C (uses 2-to-1 ratio instead of 3-to-1)",
+        "60 C",
+        "80 C",
+        "50 C",
         "40 C"
       ],
       "answerIndex": 3,
@@ -3773,10 +3773,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A window pane of area 1.5 m^2 and thickness 6.0 mm (k = 0.80 W/(m K)) separates a 22 C room from 2 C outdoor air. How much thermal energy conducts through the glass in 10 seconds?",
       "choices": [
-        "4000 J (computes one-second power only)",
-        "20,000 J (uses half the temperature gap)",
+        "4000 J",
+        "20,000 J",
         "40,000 J",
-        "6670 J (divides by 6 instead of 0.006 m)"
+        "6670 J"
       ],
       "answerIndex": 2,
       "rationale": "Heat conduction power is P = k A dT / L = (0.80)(1.5)(20) / 0.0060 = 24 / 0.0060 = 4000 W; over 10 seconds, total energy transferred is Q = P t = 4000 * 10 = 40,000 J.",
@@ -3859,9 +3859,9 @@
       "prompt": "Two small point charges q_1 = +4.0 uC and q_2 = +6.0 uC are held 0.30 m apart in air (k = 9.0e9 N m^2 / C^2). What is the magnitude of the electrostatic force between them?",
       "choices": [
         "2.4 N",
-        "0.72 N (forgets to square distance r)",
-        "7.2 N (drops micro-coulomb decimal)",
-        "0.80 N (divides by 0.90 instead of 0.09)"
+        "0.72 N",
+        "7.2 N",
+        "0.80 N"
       ],
       "answerIndex": 0,
       "rationale": "By Coulomb inverse-square force law, F = k |q_1 q_2| / r^2 = (9.0e9)(4.0e-6)(6.0e-6) / (0.30)^2 = 0.216 / 0.09 = 2.4 N.",
@@ -3951,9 +3951,9 @@
       "prompt": "Two point charges exert force F_0 on each other at separation d. If one charge doubles, the other triples, and their separation triples to 3d, what is the new electrostatic force magnitude?",
       "choices": [
         "(2/3) F_0",
-        "2 F_0 (forgets to square 3d separation)",
-        "(1/3) F_0 (doubles only one charge)",
-        "6 F_0 (omits separation increase)"
+        "2 F_0",
+        "(1/3) F_0",
+        "6 F_0"
       ],
       "answerIndex": 0,
       "rationale": "Scaling Coulomb Law F ~ q_1 q_2 / r^2 gives (2 * 3) / 3^2 = 6 / 9 = 2/3, so the new force magnitude equals (2/3) F_0.",
@@ -4134,10 +4134,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Charge +q sits at x = 0 and charge +4q sits at x = 6.0 m. At what position x between them can a third charge q_3 remain in electrostatic equilibrium with zero net force?",
       "choices": [
-        "x = 1.2 m (uses linear distance ratio)",
-        "x = 3.0 m (places charge at midpoint)",
+        "x = 1.2 m",
+        "x = 3.0 m",
         "x = 2.0 m",
-        "x = 4.0 m (places closer to larger charge)"
+        "x = 4.0 m"
       ],
       "answerIndex": 2,
       "rationale": "Equating opposing force magnitudes gives k q |q_3| / x^2 = k (4q) |q_3| / (6 - x)^2 -> (6 - x) / x = sqrt(4) = 2 -> 6 - x = 2x -> x = 2.0 m (closer to the smaller charge).",
@@ -4319,9 +4319,9 @@
       "prompt": "Three identical isolated metal spheres initially carry +12 uC, -6 uC, and 0 uC. All three are touched together simultaneously and then separated. What is the final charge on each sphere?",
       "choices": [
         "+2 uC",
-        "+6 uC (omits dividing by three spheres)",
-        "+3 uC (divides by only two charged spheres)",
-        "0 uC (assumes grounding neutralizes spheres)"
+        "+6 uC",
+        "+3 uC",
+        "0 uC"
       ],
       "answerIndex": 0,
       "rationale": "Total charge is conserved: Q_total = +12 - 6 + 0 = +6 uC. Because all three identical conducting spheres touch simultaneously, total charge splits equally into +6 / 3 = +2 uC on each sphere.",
@@ -4594,9 +4594,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "During a triboelectric rubbing experiment, a plastic rod acquires a net charge of -3.2 nC. How many excess electrons were transferred onto the rod (e = 1.6e-19 C)?",
       "choices": [
-        "5.1e-28 electrons (multiplies charge by e)",
-        "2.0e19 electrons (drops nano-coulomb prefix)",
-        "5.0e9 electrons (divides by 6.4e-19 C)",
+        "5.1e-28 electrons",
+        "2.0e19 electrons",
+        "5.0e9 electrons",
         "2.0e10 electrons"
       ],
       "answerIndex": 3,
@@ -4779,9 +4779,9 @@
       "prompt": "What is the magnitude of the electric field at a distance of 0.50 m from an isolated point charge Q = +5.0 nC?",
       "choices": [
         "180 N/C",
-        "90 N/C (divides by 0.50 without squaring)",
-        "360 N/C (doubles the field numerator)",
-        "45 N/C (divides by four extra times)"
+        "90 N/C",
+        "360 N/C",
+        "45 N/C"
       ],
       "answerIndex": 0,
       "rationale": "Point-charge electric field magnitude is E = k |Q| / r^2 = (9.0e9)(5.0e-9) / (0.50)^2 = 45 / 0.25 = 180 N/C, pointing radially outward.",
@@ -4870,9 +4870,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "At point P, charge 1 produces an electric field of 300 N/C due east and charge 2 produces an electric field of 400 N/C due north. What is the magnitude of the net electric field at point P?",
       "choices": [
-        "700 N/C (adds perpendicular magnitudes linearly)",
-        "100 N/C (subtracts perpendicular magnitudes)",
-        "350 N/C (averages the two field values)",
+        "700 N/C",
+        "100 N/C",
+        "350 N/C",
         "500 N/C"
       ],
       "answerIndex": 3,
@@ -5146,9 +5146,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "Two large parallel conducting plates separated by 4.0 cm are maintained at a potential difference of 240 V. What is the magnitude of the uniform electric field between the plates?",
       "choices": [
-        "60 V/m (keeps separation in centimeters)",
-        "9.6 V/m (multiplies voltage by distance)",
-        "3000 V/m (divides by twice the gap)",
+        "60 V/m",
+        "9.6 V/m",
+        "3000 V/m",
         "6000 V/m"
       ],
       "answerIndex": 3,
@@ -5422,9 +5422,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "How much kinetic energy does a helium nucleus (charge +2e) gain when accelerated from rest through a potential difference of -400 V?",
       "choices": [
-        "400 eV (assumes single elementary charge e)",
-        "200 eV (divides voltage by charge factor 2)",
-        "1600 eV (squares charge factor to 4)",
+        "400 eV",
+        "200 eV",
+        "1600 eV",
         "800 eV"
       ],
       "answerIndex": 3,
@@ -5606,10 +5606,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Three identical charges +q are assembled one by one from infinity onto the vertices of an equilateral triangle of side a. What is the total electric potential energy of the final three-charge configuration?",
       "choices": [
-        "k q^2 / a (counts only one pair interaction)",
-        "6 k q^2 / a (double-counts every pair)",
+        "k q^2 / a",
+        "6 k q^2 / a",
         "3 k q^2 / a",
-        "2 k q^2 / a (omits third pair edge)"
+        "2 k q^2 / a"
       ],
       "answerIndex": 2,
       "rationale": "Summing over all distinct charge pairs in a triangle counts exactly 3 pairs (1-2, 1-3, and 2-3), each contributing k q^2 / a, for a total assembly energy of 3 k q^2 / a.",
@@ -5699,9 +5699,9 @@
       "prompt": "Point P lies 0.30 m from a +6.0 nC charge and 0.30 m from a -3.0 nC charge. Taking V = 0 at infinity, what is the net electric potential V at point P?",
       "choices": [
         "+90 V",
-        "+270 V (adds magnitudes without negative sign)",
-        "+180 V (uses +6.0 nC charge alone)",
-        "+300 V (divides by r^2 instead of r)"
+        "+270 V",
+        "+180 V",
+        "+300 V"
       ],
       "answerIndex": 0,
       "rationale": "Electric potential is a signed scalar that adds algebraically: V = k(q_1 + q_2) / r = (9.0e9)(6.0e-9 - 3.0e-9) / 0.30 = 27 / 0.30 = +90 V.",
@@ -6066,10 +6066,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A proton (m = 1.67e-27 kg, q = 1.6e-19 C) starts from rest at a +500 V plate and accelerates to a grounded 0 V plate in vacuum. What is its approximate final speed?",
       "choices": [
-        "9.6e10 m/s (forgets to take square root)",
+        "9.6e10 m/s",
         "3.1e5 m/s",
-        "2.2e5 m/s (omits factor of 2 in KE)",
-        "1.5e5 m/s (halves the final speed)"
+        "2.2e5 m/s",
+        "1.5e5 m/s"
       ],
       "answerIndex": 1,
       "rationale": "Setting (1/2) m v^2 = q dV gives v = sqrt(2 q dV / m) = sqrt(2 * 1.6e-19 * 500 / 1.67e-27) = sqrt(9.58e10) = 3.10e5 m/s.",
@@ -6159,9 +6159,9 @@
       "prompt": "A parallel-plate capacitor has plate area A = 0.020 m^2, plate spacing d = 1.0 mm, and is completely filled with a dielectric of constant kappa = 4.0 (eps_0 = 8.85e-12 F/m). What is its capacitance?",
       "choices": [
         "7.08e-10 F",
-        "1.77e-10 F (omits dielectric constant kappa)",
-        "4.43e-11 F (divides by kappa instead of multiplying)",
-        "7.08e-13 F (forgets millimeter-to-meter conversion)"
+        "1.77e-10 F",
+        "4.43e-11 F",
+        "7.08e-13 F"
       ],
       "answerIndex": 0,
       "rationale": "Parallel-plate capacitance scales linearly with kappa and area: C = kappa eps_0 A / d = (4.0)(8.85e-12)(0.020) / 0.0010 = 7.08e-10 F (708 pF).",
@@ -6250,10 +6250,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 20 uF capacitor is fully charged across a 12 V battery. How much electrical energy is stored inside the capacitor?",
       "choices": [
-        "2.88 mJ (omits the 1/2 factor in energy)",
-        "0.24 mJ (forgets to square the voltage V)",
+        "2.88 mJ",
+        "0.24 mJ",
         "1.44 mJ",
-        "0.12 mJ (computes 1/2 C V without squaring)"
+        "0.12 mJ"
       ],
       "answerIndex": 2,
       "rationale": "Stored capacitor electrostatic field energy equals U_C = (1/2) C V^2 = 0.5 * (20e-6 F)(12 V)^2 = 1.44e-3 J, or 1.44 mJ.",
@@ -6619,9 +6619,9 @@
       "prompt": "A tiny charged dust speck (mass 2.0e-6 kg, charge +4.0 uC) is released from rest inside a uniform 500 V/m electric field in zero gravity. What kinetic energy has it gained after moving 0.25 m along the field?",
       "choices": [
         "5.0e-4 J",
-        "2.0e-3 J (omits the 0.25 m displacement)",
-        "2.5e-4 J (includes spurious factor of 1/2)",
-        "1.25e-4 J (squares the 0.25 m distance)"
+        "2.0e-3 J",
+        "2.5e-4 J",
+        "1.25e-4 J"
       ],
       "answerIndex": 0,
       "rationale": "Work done by the uniform electric field converts directly to kinetic energy: dK = q E d = (4.0e-6 C)(500 N/C)(0.25 m) = 5.0e-4 J (0.50 mJ).",
@@ -6802,10 +6802,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A proton starts far away with kinetic energy K_0 and heads straight toward a fixed nucleus of charge +Q. What is its distance of closest approach r_min?",
       "choices": [
-        "sqrt(k e Q / K_0) (takes square root from force law)",
+        "sqrt(k e Q / K_0)",
         "k e Q / K_0",
-        "k e Q / (2 K_0) (adds spurious factor of 1/2)",
-        "2 k e Q / K_0 (doubles potential energy)"
+        "k e Q / (2 K_0)",
+        "2 k e Q / K_0"
       ],
       "answerIndex": 1,
       "rationale": "At closest approach the proton momentarily stops (K = 0), so conservation of energy K_0 = U_E = k e Q / r_min solves directly to r_min = k e Q / K_0.",
@@ -7079,9 +7079,9 @@
       "prompt": "A steady direct current of 2.5 A flows through a copper heating coil for 2.0 minutes. How much total electric charge passes through a cross-section of the wire during this interval?",
       "choices": [
         "300 C",
-        "5.0 C (keeps time in minutes)",
-        "48 C (divides 120 s by 2.5 A)",
-        "150 C (uses one minute only)"
+        "5.0 C",
+        "48 C",
+        "150 C"
       ],
       "answerIndex": 0,
       "rationale": "Converting 2.0 minutes to 120 s and applying Q = I t gives (2.5 A)(120 s) = 300 C of net charge passing the cross section.",
@@ -7539,9 +7539,9 @@
       "prompt": "A real battery with ideal emf 12.0 V and internal resistance r = 0.50 ohm supplies 2.0 A to an external load resistor. What is the terminal voltage across the battery?",
       "choices": [
         "11.0 V",
-        "12.0 V (ignores internal resistance drop)",
-        "13.0 V (adds Ir drop instead of subtracting)",
-        "10.0 V (doubles the internal voltage drop)"
+        "12.0 V",
+        "13.0 V",
+        "10.0 V"
       ],
       "answerIndex": 0,
       "rationale": "Terminal voltage across a discharging real battery equals V_term = emf - I r = 12.0 V - (2.0 A)(0.50 ohm) = 11.0 V.",
@@ -7814,10 +7814,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A cylindrical nichrome wire has resistance 12 ohms. A second nichrome wire is twice as long and has twice the radius. What is the resistance of the second wire?",
       "choices": [
-        "12 ohms (assumes length and radius cancel)",
-        "24 ohms (applies length doubling only)",
+        "12 ohms",
+        "24 ohms",
         "6.0 ohms",
-        "3.0 ohms (applies area quadrupling only)"
+        "3.0 ohms"
       ],
       "answerIndex": 2,
       "rationale": "Using R = rho L / (pi r^2), doubling length multiplies resistance by 2 while doubling radius quadruples area by 4, giving R_new = 12 * (2 / 4) = 6.0 ohms.",
@@ -7906,10 +7906,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A uniform metal wire of resistance R_0 is drawn through a die so that it stretches to 3 times its original length while its total volume remains constant. What is its new resistance?",
       "choices": [
-        "3 R_0 (accounts for tripled length only)",
+        "3 R_0",
         "9 R_0",
-        "R_0 / 3 (reduces resistance on stretching)",
-        "6 R_0 (adds length and area factors)"
+        "R_0 / 3",
+        "6 R_0"
       ],
       "answerIndex": 1,
       "rationale": "Constant volume V = A L forces cross-sectional area A to shrink to A / 3 when length triples to 3 L; substituting into R = rho L / A gives rho (3L) / (A/3) = 9 R_0.",
@@ -8182,10 +8182,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 12 ohm resistor is connected directly across an ideal 24 V power supply. What electrical power is dissipated as thermal energy in the resistor?",
       "choices": [
-        "2.0 W (computes current I instead of power)",
+        "2.0 W",
         "48 W",
-        "288 W (multiplies V by R directly)",
-        "24 W (uses V^2 / (2 R) erroneously)"
+        "288 W",
+        "24 W"
       ],
       "answerIndex": 1,
       "rationale": "Dissipated power across a known voltage is P = V^2 / R = (24 V)^2 / 12 ohm = 576 / 12 = 48 W (confirmable via I = 2.0 A -> I V = 48 W).",
@@ -8366,10 +8366,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Two identical resistive heating elements dissipate total power P_0 when wired in series across a fixed 120 V outlet. What total power do the same two elements dissipate when rewired in parallel across 120 V?",
       "choices": [
-        "2 P_0 (accounts for voltage doubling only)",
-        "P_0 / 4 (inverts series and parallel ratio)",
+        "2 P_0",
+        "P_0 / 4",
         "4 P_0",
-        "P_0 (same two resistors across same outlet)"
+        "P_0"
       ],
       "answerIndex": 2,
       "rationale": "In series R_eq = 2R giving P_0 = V^2 / (2R), whereas in parallel R_eq = R/2 gives P_par = V^2 / (R/2) = 2 V^2 / R = 4 P_0.",
@@ -8550,9 +8550,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 6.0 ohm resistor and a 3.0 ohm resistor are connected in parallel, and this parallel pair is wired in series with a 4.0 ohm resistor. What is the equivalent resistance of the three-resistor network?",
       "choices": [
-        "13.0 ohms (adds all three resistors in series)",
-        "1.33 ohms (treats all three as parallel)",
-        "5.0 ohms (averages 6 and 3 then adds 4)",
+        "13.0 ohms",
+        "1.33 ohms",
+        "5.0 ohms",
         "6.0 ohms"
       ],
       "answerIndex": 3,
@@ -8642,10 +8642,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "In the network of a 4.0 ohm series resistor feeding a parallel pair of 6.0 ohms and 3.0 ohms connected to an 18 V ideal battery, what is the voltage drop across the 4.0 ohm resistor?",
       "choices": [
-        "6.0 V (reports voltage across parallel pair)",
+        "6.0 V",
         "12.0 V",
-        "18.0 V (assigns full battery emf to 4 ohm)",
-        "9.0 V (splits battery voltage evenly)"
+        "18.0 V",
+        "9.0 V"
       ],
       "answerIndex": 1,
       "rationale": "With R_eq = 4.0 + 2.0 = 6.0 ohms, total current is I = 18 V / 6.0 ohm = 3.0 A, so the 4.0 ohm series resistor drops V = I R = (3.0 A)(4.0 ohm) = 12.0 V.",
@@ -8826,9 +8826,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "Four identical 12 ohm resistors are connected in parallel across an ideal 24 V source. What is the total current drawn from the power supply?",
       "choices": [
-        "0.50 A (treats four resistors as series)",
-        "2.0 A (reports current of one branch only)",
-        "4.0 A (halves total branch current)",
+        "0.50 A",
+        "2.0 A",
+        "4.0 A",
         "8.0 A"
       ],
       "answerIndex": 3,
@@ -8919,9 +8919,9 @@
       "prompt": "A voltage divider consists of a 200 ohm resistor and a 600 ohm resistor in series across a 16 V ideal battery. What voltage appears across the 600 ohm resistor?",
       "choices": [
         "12 V",
-        "4.0 V (reports voltage across 200 ohm resistor)",
-        "8.0 V (splits battery voltage equally)",
-        "16 V (assigns full source voltage)"
+        "4.0 V",
+        "8.0 V",
+        "16 V"
       ],
       "answerIndex": 0,
       "rationale": "By the series voltage-divider rule across total resistance 800 ohms, V_600 = 16 V * (600 / 800) = 16 * (3/4) = 12 V.",
@@ -9102,9 +9102,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A single closed loop contains two ideal batteries opposing each other (18 V and 6.0 V) in series with a 2.0 ohm resistor and a 4.0 ohm resistor. What is the magnitude of the loop current?",
       "choices": [
-        "4.0 A (adds battery emfs instead of subtracting)",
-        "3.0 A (ignores the 6.0 V opposing battery)",
-        "1.0 A (uses 6.0 V battery alone)",
+        "4.0 A",
+        "3.0 A",
+        "1.0 A",
         "2.0 A"
       ],
       "answerIndex": 3,
@@ -9194,10 +9194,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "In a single-loop circuit carrying 2.0 A clockwise, Node A sits at potential +10 V. Moving clockwise from A to B crosses a 3.0 ohm resistor in the direction of current, followed by a 5.0 V battery going from its negative terminal to its positive terminal. What is the potential at Node B?",
       "choices": [
-        "+21 V (treats resistor drop as voltage rise)",
+        "+21 V",
         "+9.0 V",
-        "-1.0 V (reverses the battery polarity step)",
-        "+11 V (subtracts battery and adds resistor)"
+        "-1.0 V",
+        "+11 V"
       ],
       "answerIndex": 1,
       "rationale": "Starting at V_A = +10 V, crossing a 3.0 ohm resistor WITH current drops potential by -(2.0)(3.0) = -6.0 V (to +4.0 V), and crossing the 5.0 V battery from - to + adds +5.0 V, reaching V_B = +9.0 V.",
@@ -9379,9 +9379,9 @@
       "prompt": "At a circuit junction, Branch 1 brings 4.5 A INTO the junction, Branch 2 brings 1.8 A INTO the junction, and Branch 3 carries 2.3 A OUT of the junction. What current flows in Branch 4?",
       "choices": [
         "4.0 A leaving the junction",
-        "4.0 A entering the junction (violates charge sum)",
-        "8.6 A leaving the junction (adds Branch 3 inward)",
-        "0.4 A leaving the junction (subtracts Branch 2)"
+        "4.0 A entering the junction",
+        "8.6 A leaving the junction",
+        "0.4 A leaving the junction"
       ],
       "answerIndex": 0,
       "rationale": "By Kirchhoff Junction Rule, sum I_in = sum I_out: 4.5 + 1.8 = 2.3 + I_4 -> 6.3 = 2.3 + I_4 -> I_4 = 4.0 A leaving the junction.",
@@ -9471,9 +9471,9 @@
       "prompt": "A total current of 3.0 A enters a parallel junction splitting into a 6.0 ohm branch and a 3.0 ohm branch. How much current flows through the 3.0 ohm branch?",
       "choices": [
         "2.0 A",
-        "1.0 A (assigns smaller current to smaller R)",
-        "1.5 A (splits total current equally)",
-        "3.0 A (sends full current through one branch)"
+        "1.0 A",
+        "1.5 A",
+        "3.0 A"
       ],
       "answerIndex": 0,
       "rationale": "Both parallel branches share voltage V = I R_p = 3.0 * 2.0 = 6.0 V, so I_3 = 6.0 V / 3.0 ohm = 2.0 A (twice the 1.0 A flowing through the 6.0 ohm branch, summing to 3.0 A).",
@@ -9839,9 +9839,9 @@
       "prompt": "A 5.0 k-ohm resistor is connected in series with a 40 uF capacitor. What is the RC time constant tau of this circuit?",
       "choices": [
         "0.20 s",
-        "200 s (forgets micro-to-farad conversion)",
-        "0.0080 s (divides C by R instead)",
-        "0.00020 s (drops kilo-ohm factor of 1000)"
+        "200 s",
+        "0.0080 s",
+        "0.00020 s"
       ],
       "answerIndex": 0,
       "rationale": "The characteristic RC time constant equals the product of resistance and capacitance: tau = R C = (5000 ohms)(40e-6 F) = 0.20 s.",
@@ -9930,10 +9930,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 40 uF capacitor initially charged to 20 V discharges through a 5.0 k-ohm resistor (tau = 0.20 s). Approximately what voltage remains across the capacitor at t = 0.20 s?",
       "choices": [
-        "12.6 V (uses charging curve 1 - 1/e)",
-        "10.0 V (assumes linear half-life at tau)",
+        "12.6 V",
+        "10.0 V",
         "7.36 V",
-        "0.0 V (assumes full discharge in one tau)"
+        "0.0 V"
       ],
       "answerIndex": 2,
       "rationale": "During exponential RC discharge, V(t) = V_0 e^(-t / tau); after one time constant t = tau = 0.20 s, V(tau) = 20 e^(-1) = 7.36 V.",
@@ -10022,10 +10022,10 @@
       "cognitiveProcess": "interpret",
       "prompt": "An uncharged capacitor C is wired in series with resistor R_1 and a battery emf E; resistor R_2 sits in parallel with capacitor C. What is the voltage across capacitor C after the switch has been closed for a very long time (steady state)?",
       "choices": [
-        "E (ignores voltage drop across R_1)",
-        "E * R_2 / (R_1 + R_2)",
-        "0 V (treats capacitor as permanent short)",
-        "E * R_1 / (R_1 + R_2) (reverses divider resistors)"
+        "E",
+        "E * R_2 /",
+        "0 V",
+        "E * R_1 / (R_1 + R_2)"
       ],
       "answerIndex": 1,
       "rationale": "In DC steady state, current into the capacitor branch is zero (open switch), so steady current I = E / (R_1 + R_2) flows through R_1 and R_2 in series; the capacitor matches the parallel node voltage V_2 = E R_2 / (R_1 + R_2).",
@@ -10759,9 +10759,9 @@
       "prompt": "A charge q = +2.0 uC moves at 5.0e4 m/s through a uniform 0.40 T magnetic field at a 30-degree angle to the field vector. What is the magnetic force magnitude on the charge?",
       "choices": [
         "0.020 N",
-        "0.040 N (omits sin 30 deg factor)",
-        "0.035 N (uses cos 30 deg instead)",
-        "0.010 N (squares sin 30 deg)"
+        "0.040 N",
+        "0.035 N",
+        "0.010 N"
       ],
       "answerIndex": 0,
       "rationale": "Magnetic Lorentz force magnitude equals F_B = |q| v B sin(theta) = (2.0e-6 C)(5.0e4 m/s)(0.40 T)(sin 30 deg) = 0.020 N.",
@@ -10942,9 +10942,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A proton (m = 1.67e-27 kg, q = 1.6e-19 C) enters perpendicular to a uniform 0.20 T magnetic field at speed 4.0e5 m/s. What is the radius of its circular orbit?",
       "choices": [
-        "4.18 cm (doubles the mass-velocity product)",
-        "1.04 cm (halves the cyclotron radius)",
-        "0.42 cm (multiplies by B instead of dividing)",
+        "4.18 cm",
+        "1.04 cm",
+        "0.42 cm",
         "2.09 cm"
       ],
       "answerIndex": 3,
@@ -11126,10 +11126,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A velocity selector uses perpendicular electric field E = 4500 N/C and magnetic field B = 0.15 T. At what speed v do charged ions pass straight through undeflected?",
       "choices": [
-        "675 m/s (multiplies E by B directly)",
-        "3.3e-5 m/s (computes B / E inverted)",
+        "675 m/s",
+        "3.3e-5 m/s",
         "30,000 m/s",
-        "15,000 m/s (inserts spurious factor of 1/2)"
+        "15,000 m/s"
       ],
       "answerIndex": 2,
       "rationale": "Undeflected straight motion balances electric and magnetic forces q E = q v B, canceling q and giving v = E / B = 4500 / 0.15 = 30,000 m/s.",
@@ -11494,10 +11494,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A straight 0.50 m wire carries 4.0 A perpendicular to a uniform 0.35 T magnetic field. What is the magnitude of the magnetic force on the wire segment?",
       "choices": [
-        "1.40 N (omits the 0.50 m wire length)",
-        "0.35 N (divides by an extra factor of 2)",
+        "1.40 N",
+        "0.35 N",
         "0.70 N",
-        "2.80 N (divides by 0.50 m instead)"
+        "2.80 N"
       ],
       "answerIndex": 2,
       "rationale": "Magnetic force on a straight wire segment perpendicular to B equals F = I L B sin(90 deg) = (4.0 A)(0.50 m)(0.35 T) = 0.70 N.",
@@ -11586,10 +11586,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "What is the magnitude of the magnetic field at a perpendicular distance of 5.0 cm from a long straight wire carrying a steady 15 A current (mu_0 = 4 pi e-7 T m / A)?",
       "choices": [
-        "3.0e-5 T (divides by 4 pi instead of 2 pi)",
+        "3.0e-5 T",
         "6.0e-5 T",
-        "1.2e-4 T (drops the factor of 2 in 2 pi)",
-        "6.0e-7 T (forgets centimeter-to-meter conversion)"
+        "1.2e-4 T",
+        "6.0e-7 T"
       ],
       "answerIndex": 1,
       "rationale": "By the long-wire magnetic field law, B = mu_0 I / (2 pi r) = (4 pi e-7)(15) / (2 pi * 0.050) = (2e-7)(15) / 0.050 = 6.0e-5 T.",
@@ -11770,10 +11770,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Two long parallel wires separated by 12 cm carry currents I_1 = 2.0 A and I_2 = 6.0 A in the SAME direction. At what distance from the 2.0 A wire (between the wires) is the net magnetic field zero?",
       "choices": [
-        "6.0 cm (places zero point at midpoint)",
-        "9.0 cm (places closer to the stronger wire)",
+        "6.0 cm",
+        "9.0 cm",
         "3.0 cm",
-        "4.0 cm (divides 12 cm by ratio 3 directly)"
+        "4.0 cm"
       ],
       "answerIndex": 2,
       "rationale": "Between same-direction currents, the two wire fields point in opposite directions and cancel when mu_0(2)/(2 pi x) = mu_0(6)/(2 pi (12 - x)) -> 12 - x = 3x -> 4x = 12 -> x = 3.0 cm from the 2.0 A wire.",
@@ -11954,9 +11954,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A horizontal 0.40 m copper rod of mass 0.080 kg rests on frictionless supports perpendicular to a horizontal 0.50 T magnetic field (g = 10 m/s^2). What minimum current I lifts the rod off its supports?",
       "choices": [
-        "0.40 A (uses mass directly without g)",
-        "2.0 A (halves gravitational weight)",
-        "8.0 A (doubles required lifting current)",
+        "0.40 A",
+        "2.0 A",
+        "8.0 A",
         "4.0 A"
       ],
       "answerIndex": 3,
@@ -12139,9 +12139,9 @@
       "prompt": "A flat loop of area 0.25 m^2 sits in a uniform 0.40 T magnetic field whose vector makes a 60-degree angle with the area NORMAL vector. What is the magnetic flux through the loop?",
       "choices": [
         "0.050 Wb",
-        "0.10 Wb (omits cos 60 deg projection)",
-        "0.087 Wb (uses sin 60 deg instead)",
-        "0.025 Wb (halves flux a second time)"
+        "0.10 Wb",
+        "0.087 Wb",
+        "0.025 Wb"
       ],
       "answerIndex": 0,
       "rationale": "Magnetic flux uses the angle from the loop normal: Phi_B = B A cos(theta) = (0.40 T)(0.25 m^2) cos(60 deg) = 0.050 Wb.",
@@ -12230,9 +12230,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "The magnetic flux through a 50-turn coil drops uniformly from 0.080 Wb to 0.020 Wb in 0.15 s. What is the magnitude of the average induced emf?",
       "choices": [
-        "0.40 V (omits the 50 coil turns N)",
-        "33 V (uses initial flux 0.080 Wb only)",
-        "6.7 V (uses final flux 0.020 Wb only)",
+        "0.40 V",
+        "33 V",
+        "6.7 V",
         "20 V"
       ],
       "answerIndex": 3,
@@ -12322,10 +12322,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A conducting rod of length 0.40 m slides at 6.0 m/s along frictionless parallel rails connected by a 3.0 ohm resistor inside a perpendicular 0.50 T magnetic field. What induced current flows around the loop?",
       "choices": [
-        "1.2 A (reports motional emf without dividing by R)",
+        "1.2 A",
         "0.40 A",
-        "3.6 A (multiplies motional emf by R)",
-        "0.20 A (inserts spurious factor of 1/2)"
+        "3.6 A",
+        "0.20 A"
       ],
       "answerIndex": 1,
       "rationale": "Motional emf equals B L v = (0.50)(0.40)(6.0) = 1.2 V; by Ohm Law, induced current is I = emf / R = 1.2 V / 3.0 ohm = 0.40 A.",
@@ -13909,9 +13909,9 @@
       "prompt": "A ray of light in air (n_1 = 1.00) strikes a flat glass slab (n_2 = 1.50) at an incidence angle of 30 degrees from the normal. What is the angle of refraction inside the glass?",
       "choices": [
         "19.5 degrees",
-        "48.6 degrees (bends away from normal)",
-        "20.0 degrees (divides angle linearly by 1.5)",
-        "45.0 degrees (multiplies angle linearly by 1.5)"
+        "48.6 degrees",
+        "20.0 degrees",
+        "45.0 degrees"
       ],
       "answerIndex": 0,
       "rationale": "By Snell Law, 1.00 sin(30 deg) = 1.50 sin(theta_2) -> sin(theta_2) = 0.50 / 1.50 = 1/3 -> theta_2 = arcsin(1/3) = 19.47 degrees (bending toward the normal).",
@@ -13993,8 +13993,8 @@
       "cognitiveProcess": "calculate",
       "prompt": "Light travels through dense flint glass (n_1 = 1.60) toward an interface with air (n_2 = 1.00). What is the critical angle theta_c for total internal reflection?",
       "choices": [
-        "51.3 degrees (measures from glass surface)",
-        "32.0 degrees (divides 51.3 by index)",
+        "51.3 degrees",
+        "32.0 degrees",
         "No critical angle exists at this boundary",
         "38.7 degrees"
       ],
@@ -14163,10 +14163,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Green light of vacuum wavelength 540 nm enters water (n = 1.35). What are the speed and wavelength of this light inside the water?",
       "choices": [
-        "v = 3.00e8 m/s and lambda = 400 nm (keeps speed c)",
+        "v = 3.00e8 m/s and lambda = 400 nm",
         "v = 2.22e8 m/s and lambda = 400 nm",
-        "v = 2.22e8 m/s and lambda = 540 nm (keeps lambda constant)",
-        "v = 2.22e8 m/s and lambda = 729 nm (multiplies by n)"
+        "v = 2.22e8 m/s and lambda = 540 nm",
+        "v = 2.22e8 m/s and lambda = 729 nm"
       ],
       "answerIndex": 1,
       "rationale": "Inside water, wave speed divides by n: v = c / n = 3.00e8 / 1.35 = 2.22e8 m/s, and because frequency stays constant, wavelength also divides by n: lambda = 540 / 1.35 = 400 nm.",
@@ -14928,10 +14928,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A real object sits 20 cm left of Converging Lens 1 (f_1 = +10 cm). Converging Lens 2 (f_2 = +10 cm) sits 35 cm to the right of Lens 1. Where does the final image form relative to Lens 2?",
       "choices": [
-        "15 cm to the right of Lens 2 (real, inverted overall)",
-        "30 cm to the left of Lens 2 (virtual, upright overall)",
-        "10 cm to the right of Lens 2 (at the second focal point)",
-        "30 cm to the right of Lens 2 (real, upright overall)"
+        "15 cm to the right of Lens 2",
+        "30 cm to the left of Lens 2",
+        "10 cm to the right of Lens 2",
+        "30 cm to the right of Lens 2"
       ],
       "answerIndex": 3,
       "rationale": "Lens 1 (s_o1 = 20 = 2 f_1) forms an inverted real intermediate image at s_i1 = +20 cm right of Lens 1, which sits s_o2 = 35 - 20 = 15 cm left of Lens 2; Lens 2 yields 1/s_i2 = 1/10 - 1/15 = 1/30 -> s_i2 = +30 cm right of Lens 2 (m_tot = (-1)(-2) = +2, upright).",
@@ -15268,10 +15268,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A taut guitar string of linear mass density mu = 0.0050 kg/m is stretched under tension T = 80 N. What is the speed of transverse wave pulses traveling along this string?",
       "choices": [
-        "16,000 m/s (forgets to take square root)",
-        "63.2 m/s (halves the wave speed)",
+        "16,000 m/s",
+        "63.2 m/s",
         "126.5 m/s",
-        "0.63 m/s (multiplies T by mu instead)"
+        "0.63 m/s"
       ],
       "answerIndex": 2,
       "rationale": "Transverse mechanical wave speed on a taut string equals v = sqrt(T / mu) = sqrt(80 N / 0.0050 kg/m) = sqrt(16,000) = 126.5 m/s.",
@@ -15438,9 +15438,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A loudspeaker emits a pure 680 Hz musical tone into room air where the speed of sound is 340 m/s. What is the wavelength of this sound wave?",
       "choices": [
-        "2.0 m (divides frequency by wave speed)",
-        "231,200 m (multiplies speed by frequency)",
-        "0.25 m (halves the wavelength erroneously)",
+        "2.0 m",
+        "231,200 m",
+        "0.25 m",
         "0.50 m"
       ],
       "answerIndex": 3,
@@ -15609,9 +15609,9 @@
       "prompt": "A snapshot graph (displacement y vs. position x at t = 0) of a sinusoidal wave shows 3 complete cycles spanning 1.20 m, while a history graph (y vs. time t at x = 0) shows each cycle taking 0.020 s. What is the wave speed?",
       "choices": [
         "20.0 m/s",
-        "60.0 m/s (uses full 1.20 m as one wavelength)",
-        "0.0080 m/s (multiplies wavelength by period)",
-        "8.0 m/s (multiplies 0.40 m by 20 Hz wrong)"
+        "60.0 m/s",
+        "0.0080 m/s",
+        "8.0 m/s"
       ],
       "answerIndex": 0,
       "rationale": "From the snapshot graph, wavelength is lambda = 1.20 m / 3 = 0.40 m; from the history graph, period T = 0.020 s (f = 50 Hz), giving wave speed v = lambda / T = 0.40 / 0.020 = 20.0 m/s.",
@@ -15778,10 +15778,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Unpolarized sunlight of intensity I_0 = 200 W/m^2 passes first through a vertical polarizer and then through a second polarizer tilted 60 degrees from vertical. What intensity emerges after the second polarizer?",
       "choices": [
-        "50 W/m^2 (omits initial 1/2 unpolarized drop)",
+        "50 W/m^2",
         "25 W/m^2",
-        "100 W/m^2 (applies first polarizer only)",
-        "75 W/m^2 (uses sin^2 60 deg instead of cos^2)"
+        "100 W/m^2",
+        "75 W/m^2"
       ],
       "answerIndex": 1,
       "rationale": "Unpolarized light drops to I_1 = I_0 / 2 = 100 W/m^2 through the first polarizer; Malus Law through the second filter then gives I_2 = 100 cos^2(60 deg) = 100(0.25) = 25 W/m^2.",
@@ -16203,9 +16203,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "An FM radio station broadcasts electromagnetic waves at a frequency of 100 MHz (1.00e8 Hz). What is the vacuum wavelength of these radio waves (c = 3.00e8 m/s)?",
       "choices": [
-        "0.33 m (divides frequency by speed of light)",
-        "300 m (misplaces megahertz exponent)",
-        "3.00e16 m (multiplies c by frequency)",
+        "0.33 m",
+        "300 m",
+        "3.00e16 m",
         "3.00 m"
       ],
       "answerIndex": 3,
@@ -16288,10 +16288,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "An ambulance siren emits a constant 500 Hz tone while speeding at 34 m/s directly toward a stationary pedestrian (speed of sound v = 340 m/s). What frequency does the pedestrian hear?",
       "choices": [
-        "455 Hz (uses receding source sign +v_s)",
+        "455 Hz",
         "556 Hz",
-        "550 Hz (uses moving-observer approximation)",
-        "500 Hz (assumes siren pitch stays fixed)"
+        "550 Hz",
+        "500 Hz"
       ],
       "answerIndex": 1,
       "rationale": "For an approaching source, compressed wavefronts yield f_obs = f_s * v / (v - v_s) = 500 * 340 / (340 - 34) = 500 * (340 / 306) = 555.6 Hz (~556 Hz).",
@@ -16544,9 +16544,9 @@
       "prompt": "A taut violin string of length L = 0.75 m carries transverse waves at v = 120 m/s. What is the frequency of its third harmonic (n = 3)?",
       "choices": [
         "240 Hz",
-        "80 Hz (reports fundamental mode n = 1)",
-        "160 Hz (reports second harmonic n = 2)",
-        "120 Hz (divides v by L erroneously)"
+        "80 Hz",
+        "160 Hz",
+        "120 Hz"
       ],
       "answerIndex": 0,
       "rationale": "For a standing wave on a string fixed at both ends, f_n = n v / (2 L), so the third harmonic is f_3 = 3(120) / (2 * 0.75) = 240 Hz.",
@@ -16628,9 +16628,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "An organ pipe of length L = 0.85 m is open at one end and closed at the other (speed of sound 340 m/s). What are its fundamental frequency and its next higher resonant frequency?",
       "choices": [
-        "100 Hz and 200 Hz (includes forbidden even harmonic)",
-        "200 Hz and 400 Hz (uses open-open pipe formula)",
-        "200 Hz and 600 Hz (doubles fundamental mode)",
+        "100 Hz and 200 Hz",
+        "200 Hz and 400 Hz",
+        "200 Hz and 600 Hz",
         "100 Hz and 300 Hz"
       ],
       "answerIndex": 3,
@@ -16713,10 +16713,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A piano tuner strikes a 440 Hz reference tuning fork alongside a slightly mistuned piano string and hears 4 loud beats every second. What are the two possible frequencies of the piano string?",
       "choices": [
-        "438 Hz or 442 Hz (halves the beat difference)",
-        "110 Hz or 1760 Hz (divides/multiplies by 4)",
+        "438 Hz or 442 Hz",
+        "110 Hz or 1760 Hz",
         "436 Hz or 444 Hz",
-        "444 Hz only (beats only occur above reference)"
+        "444 Hz only"
       ],
       "answerIndex": 2,
       "rationale": "Beat frequency equals f_beat = |f_1 - f_2| = 4 Hz, so f_string can lie either 4 Hz below (436 Hz) or 4 Hz above (444 Hz) the 440 Hz reference.",
@@ -17138,9 +17138,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "Laser light of wavelength 600 nm passes through two narrow slits separated by d = 0.20 mm onto a screen located L = 2.0 m away. What is the spacing dy between adjacent bright fringes near the center?",
       "choices": [
-        "0.60 mm (misplaces nanometer prefix)",
-        "12.0 mm (doubles fringe spacing)",
-        "3.0 mm (inserts spurious factor of 1/2)",
+        "0.60 mm",
+        "12.0 mm",
+        "3.0 mm",
         "6.0 mm"
       ],
       "answerIndex": 3,
@@ -17393,9 +17393,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "Monochromatic light of wavelength 500 nm strikes a diffraction grating with slit spacing d = 2.0 um (2000 nm). What is the highest order m of bright principal maximum observable on either side of the central maximum?",
       "choices": [
-        "m = 4 (includes unobservable 90-degree edge)",
-        "m = 2 (undercounts sin theta < 1)",
-        "m = 5 (exceeds sin theta = 1 limit)",
+        "m = 4",
+        "m = 2",
+        "m = 5",
         "m = 3"
       ],
       "answerIndex": 3,
@@ -17478,10 +17478,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Light of vacuum wavelength 520 nm hits a soap film (n = 1.30) in air at normal incidence. What is the minimum nonzero thickness t of the soap film that produces bright constructive reflection?",
       "choices": [
-        "200 nm (ignores the single boundary phase flip)",
+        "200 nm",
         "100 nm",
-        "130 nm (forgets to divide by film index 1.30)",
-        "260 nm (uses lambda / 2 in vacuum)"
+        "130 nm",
+        "260 nm"
       ],
       "answerIndex": 1,
       "rationale": "Air (1.00) -> soap (1.30) gives ONE 180-deg phase flip while soap (1.30) -> air (1.00) gives ZERO flips; constructive reflection therefore needs 2 n t = (m + 1/2) lambda_0, yielding min t = 520 / (4 * 1.30) = 100 nm.",
@@ -17563,10 +17563,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "An optical lens (n_glass = 1.52) is coated with a thin antireflective layer of MgF2 (n_coat = 1.38) in air (n = 1.00). What minimum nonzero coating thickness cancels reflected 552 nm green light?",
       "choices": [
-        "200 nm (gives constructive green reflection)",
+        "200 nm",
         "100 nm",
-        "138 nm (forgets dividing by n_coat)",
-        "91 nm (divides by glass index 1.52 instead)"
+        "138 nm",
+        "91 nm"
       ],
       "answerIndex": 1,
       "rationale": "Both air -> coating (1.00 -> 1.38) and coating -> glass (1.38 -> 1.52) step UP in refractive index, giving TWO phase flips (zero relative flip); destructive cancellation therefore requires 2 n_coat t = (1/2) lambda_0 -> t = 552 / (4 * 1.38) = 100 nm.",
@@ -17734,9 +17734,9 @@
       "prompt": "A violet LED emits monochromatic photons of wavelength 400 nm (hc = 1240 eV nm). What is the energy of a single photon emitted by this LED?",
       "choices": [
         "3.10 eV",
-        "0.32 eV (divides wavelength by hc)",
-        "4.96 eV (uses 250 nm ultraviolet value)",
-        "1.55 eV (halves photon energy)"
+        "0.32 eV",
+        "4.96 eV",
+        "1.55 eV"
       ],
       "answerIndex": 0,
       "rationale": "By the Planck-Einstein quantum relation, single-photon energy equals E = h c / lambda = 1240 eV nm / 400 nm = 3.10 eV.",
@@ -17825,10 +17825,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "An electron (mass 9.11e-31 kg) travels at speed 2.0e6 m/s (h = 6.63e-34 J s). What is its approximate de Broglie wavelength?",
       "choices": [
-        "7.28e-10 m (uses half the electron speed)",
-        "1.82e-10 m (doubles electron momentum)",
+        "7.28e-10 m",
+        "1.82e-10 m",
         "3.64e-10 m",
-        "1.21e-24 m (multiplies h by momentum)"
+        "1.21e-24 m"
       ],
       "answerIndex": 2,
       "rationale": "By the de Broglie relation, lambda = h / (m v) = 6.63e-34 / ((9.11e-31)(2.0e6)) = 6.63e-34 / 1.822e-24 = 3.64e-10 m (0.364 nm).",
@@ -18101,10 +18101,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "In the Bohr model of hydrogen (E_n = -13.6 eV / n^2), an electron drops from the n = 3 state (-1.51 eV) to the n = 2 state (-3.40 eV). What is the energy of the emitted photon?",
       "choices": [
-        "4.91 eV (adds magnitudes of both energy levels)",
-        "10.2 eV (computes n = 2 to n = 1 drop)",
+        "4.91 eV",
+        "10.2 eV",
         "1.89 eV",
-        "12.1 eV (computes n = 3 to n = 1 drop)"
+        "12.1 eV"
       ],
       "answerIndex": 2,
       "rationale": "Energy conservation gives E_photon = E_upper - E_lower = -1.51 eV - (-3.40 eV) = +1.89 eV (the visible red Balmer-alpha line at 656 nm).",
@@ -18194,9 +18194,9 @@
       "prompt": "A sample of hydrogen atoms is excited to the n = 4 energy level. How many distinct photon energies (spectral emission lines) can be emitted as electrons cascade back down to the n = 1 ground state?",
       "choices": [
         "6 distinct spectral lines",
-        "3 distinct spectral lines (counts adjacent steps only)",
-        "4 distinct spectral lines (equals principal quantum number)",
-        "12 distinct spectral lines (counts upward absorptions too)"
+        "3 distinct spectral lines",
+        "4 distinct spectral lines",
+        "12 distinct spectral lines"
       ],
       "answerIndex": 0,
       "rationale": "Counting all downward pairs from n = 4 gives 4(4 - 1) / 2 = 6 unique transitions: 4->3, 4->2, 4->1, 3->2, 3->1, and 2->1.",
@@ -18377,9 +18377,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "What minimum photon energy is required to completely ionize a hydrogen atom initially in its first excited state (n = 2, E_2 = -3.40 eV)?",
       "choices": [
-        "13.6 eV (ionizes from ground state n = 1)",
-        "10.2 eV (excites n = 1 to n = 2 instead)",
-        "1.51 eV (ionizes from n = 3 state instead)",
+        "13.6 eV",
+        "10.2 eV",
+        "1.51 eV",
         "3.40 eV"
       ],
       "answerIndex": 3,
@@ -18469,10 +18469,10 @@
       "cognitiveProcess": "predict",
       "prompt": "A hypothetical atom has bound energy levels at -10.0 eV (ground), -6.0 eV, -3.5 eV, and -1.0 eV. Which incoming photon energy can a ground-state atom ABSORB without ionizing?",
       "choices": [
-        "5.0 eV (falls between allowed excited levels)",
-        "3.5 eV (equals a level value rather than a gap)",
+        "5.0 eV",
+        "3.5 eV",
         "6.5 eV",
-        "8.0 eV (misses every allowed transition gap)"
+        "8.0 eV"
       ],
       "answerIndex": 2,
       "rationale": "Allowed bound absorption gaps from the -10.0 eV ground state are 4.0 eV (-6.0), 6.5 eV (-3.5), and 9.0 eV (-1.0); therefore a 6.5 eV photon is absorbed exactly to reach the -3.5 eV level.",
@@ -19021,10 +19021,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Ultraviolet photons of energy 4.96 eV strike a clean sodium surface whose work function is phi = 2.30 eV. What is the maximum kinetic energy K_max of ejected photoelectrons?",
       "choices": [
-        "7.26 eV (adds work function to photon energy)",
-        "4.96 eV (ignores binding work function)",
+        "7.26 eV",
+        "4.96 eV",
         "2.66 eV",
-        "2.30 eV (reports work function itself)"
+        "2.30 eV"
       ],
       "answerIndex": 2,
       "rationale": "By Einstein photoelectric energy conservation, maximum ejected kinetic energy is K_max = E_photon - phi = 4.96 eV - 2.30 eV = 2.66 eV.",
@@ -19114,9 +19114,9 @@
       "prompt": "A metal cathode has a photoelectric threshold wavelength of lambda_0 = 500 nm. When illuminated by 250 nm ultraviolet light (hc = 1240 eV nm), what stopping potential V_stop reduces the photocurrent to zero?",
       "choices": [
         "2.48 V",
-        "4.96 V (ignores threshold work function)",
-        "1.24 V (halves the stopping potential)",
-        "7.44 V (adds incident and threshold energies)"
+        "4.96 V",
+        "1.24 V",
+        "7.44 V"
       ],
       "answerIndex": 0,
       "rationale": "Work function is phi = 1240 / 500 = 2.48 eV and incident photon energy is E = 1240 / 250 = 4.96 eV; thus K_max = 4.96 - 2.48 = 2.48 eV, requiring stopping potential V_stop = K_max / e = 2.48 V.",
@@ -19481,9 +19481,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A high-energy X-ray photon scatters straight backward (theta = 180 degrees) off a stationary free electron (h / (m_e c) = 2.43 pm). By how much does the photon wavelength increase?",
       "choices": [
-        "2.43 pm (uses 90-degree shift only)",
-        "0.00 pm (assumes elastic scatter preserves lambda)",
-        "9.72 pm (doubles maximum backscattered shift)",
+        "2.43 pm",
+        "0.00 pm",
+        "9.72 pm",
         "4.86 pm"
       ],
       "answerIndex": 3,
@@ -19665,9 +19665,9 @@
       "cognitiveProcess": "interpret",
       "prompt": "At which scattering angle theta does a Compton-scattered photon transfer the MAXIMUM possible kinetic energy to the recoiling free electron?",
       "choices": [
-        "theta = 0 degrees (undeflected forward grazing)",
-        "theta = 90 degrees (perpendicular deflection)",
-        "theta = 180 degrees (direct head-on backscatter)",
+        "theta = 0 degrees",
+        "theta = 90 degrees",
+        "theta = 180 degrees",
         "Energy transfer is completely identical at every angle"
       ],
       "answerIndex": 2,
@@ -19757,9 +19757,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "The mass of a stable helium-4 nucleus is 0.0304 u LESS than the combined mass of two free protons and two free neutrons (1 u = 931.5 MeV / c^2). What is the total binding energy of a helium-4 nucleus?",
       "choices": [
-        "7.08 MeV (reports energy per single nucleon)",
-        "14.2 MeV (halves the mass-energy conversion)",
-        "56.6 MeV (doubles total binding energy)",
+        "7.08 MeV",
+        "14.2 MeV",
+        "56.6 MeV",
         "28.3 MeV"
       ],
       "answerIndex": 3,
@@ -20034,9 +20034,9 @@
       "prompt": "In a nuclear fission event, a neutron (^1_0 n) strikes uranium-235 (^235_92 U), producing barium-141 (^141_56 Ba), krypton-92 (^92_36 Kr), and free neutrons. How many free neutrons are emitted?",
       "choices": [
         "3 free neutrons",
-        "2 free neutrons (omits the incoming neutron)",
-        "1 free neutron (misadds 141 + 92)",
-        "4 free neutrons (overcounts nucleon sum)"
+        "2 free neutrons",
+        "1 free neutron",
+        "4 free neutrons"
       ],
       "answerIndex": 0,
       "rationale": "Conserving nucleon number A: reactants have 1 + 235 = 236 nucleons; barium + krypton account for 141 + 92 = 233 nucleons, leaving 236 - 233 = 3 free neutrons (with charge 92 = 56 + 36 balanced).",
@@ -20126,9 +20126,9 @@
       "prompt": "Radium-226 (^226_88 Ra) undergoes alpha decay by emitting an alpha particle (^4_2 He). What are the mass number A and atomic number Z of the resulting daughter nucleus (radon)?",
       "choices": [
         "A = 222 and Z = 86",
-        "A = 224 and Z = 84 (swaps nucleon and charge drops)",
-        "A = 226 and Z = 89 (describes beta-minus decay)",
-        "A = 222 and Z = 88 (forgets to subtract 2 protons)"
+        "A = 224 and Z = 84",
+        "A = 226 and Z = 89",
+        "A = 222 and Z = 88"
       ],
       "answerIndex": 0,
       "rationale": "Alpha decay removes 2 protons and 2 neutrons (^4_2 He), so conservation of A and Z gives A = 226 - 4 = 222 and Z = 88 - 2 = 86 (^222_86 Rn).",
@@ -20309,10 +20309,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A laboratory sample initially contains 1600 radioactive nuclei with a half-life of 6.0 hours. How many undecayed parent nuclei remain after 24 hours?",
       "choices": [
-        "400 nuclei (divides 1600 by 4 directly)",
-        "200 nuclei (applies only 3 half-lives)",
+        "400 nuclei",
+        "200 nuclei",
         "100 nuclei",
-        "0 nuclei (assumes decay finishes linearly)"
+        "0 nuclei"
       ],
       "answerIndex": 2,
       "rationale": "Twenty-four hours spans k = 24 / 6.0 = 4 half-lives; exponential decay leaves N = 1600 * (1/2)^4 = 1600 / 16 = 100 undecayed nuclei.",
@@ -21768,10 +21768,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Two small spheres carrying charges +3.0 uC and -8.0 uC sit 0.60 m apart in vacuum (k = 9.0 x 10^9 N*m^2/C^2). What is the magnitude and direction of the electrostatic force on the +3.0 uC sphere?",
       "choices": [
-        "0.60 N directed toward the -8.0 uC sphere (attractive)",
-        "0.36 N directed away from the -8.0 uC sphere (repulsive)",
-        "0.60 N directed away from the -8.0 uC sphere (repulsive)",
-        "1.00 N directed toward the -8.0 uC sphere (attractive)"
+        "0.60 N directed toward the -8.0 uC sphere",
+        "0.36 N directed away from the -8.0 uC sphere",
+        "0.60 N directed away from the -8.0 uC sphere",
+        "1.00 N directed toward the -8.0 uC sphere"
       ],
       "answerIndex": 0,
       "rationale": "Coulomb law gives F = k |q_1 q_2| / r^2 = (9.0 x 10^9)(3.0 x 10^-6)(8.0 x 10^-6) / (0.60)^2 = 0.216 / 0.36 = 0.60 N. Opposite charge signs attract.",
@@ -23608,8 +23608,8 @@
       "cognitiveProcess": "calculate",
       "prompt": "Two identical 60 ohm heating coils are first wired in SERIES across a 120 V source, and then rewired in PARALLEL across the SAME 120 V source. What is the ratio of total parallel power to total series power?",
       "choices": [
-        "4.0 times greater power in parallel (480 W versus 120 W)",
-        "2.0 times greater power in parallel (240 W versus 120 W)",
+        "4.0 times greater power in parallel",
+        "2.0 times greater power in parallel",
         "0.25 times smaller power in parallel because resistance drops",
         "1.0 (identical power) because the same two resistors are used"
       ],
@@ -24436,9 +24436,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 20 uF capacitor initially charged to 30 V discharges through a 25 kOhm resistor. What is the RC time constant tau and the capacitor voltage after exactly two time constants (t = 2 tau)?",
       "choices": [
-        "tau = 0.50 s; voltage drops to 7.50 V (quartered linearly)",
-        "tau = 1.25 s; voltage drops to 11.0 V (30 e^-1)",
-        "tau = 0.50 s; voltage drops to 4.06 V (30 e^-2)",
+        "tau = 0.50 s; voltage drops to 7.50 V",
+        "tau = 1.25 s; voltage drops to 11.0 V",
+        "tau = 0.50 s; voltage drops to 4.06 V",
         "tau = 0.50 s; voltage drops completely to 0 V at t = 2 tau"
       ],
       "answerIndex": 2,
@@ -26326,10 +26326,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Monochromatic light of vacuum wavelength 540 nm enters flint glass of refractive index n = 1.80. What are the light speed and wavelength inside the glass?",
       "choices": [
-        "Speed 1.67 x 10^8 m/s and wavelength 300 nm (frequency unchanged)",
-        "Speed 3.00 x 10^8 m/s and wavelength 540 nm (both unchanged)",
-        "Speed 1.67 x 10^8 m/s and wavelength 972 nm (multiplied by n)",
-        "Speed 5.40 x 10^8 m/s and wavelength 300 nm (faster than c)"
+        "Speed 1.67 x 10^8 m/s and wavelength 300 nm",
+        "Speed 3.00 x 10^8 m/s and wavelength 540 nm",
+        "Speed 1.67 x 10^8 m/s and wavelength 972 nm",
+        "Speed 5.40 x 10^8 m/s and wavelength 300 nm"
       ],
       "answerIndex": 0,
       "rationale": "Frequency stays fixed across boundaries while v = c / n = (3.00 x 10^8) / 1.80 = 1.67 x 10^8 m/s and lambda_glass = lambda_0 / n = 540 / 1.80 = 300 nm.",
@@ -26581,10 +26581,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A thin converging lens of focal length f = +16 cm forms an image of a candle placed 24 cm to its left. Find the image location s_i and classify the image.",
       "choices": [
-        "Virtual, upright, enlarged image at s_i = -48 cm (m = +2.0)",
-        "Real, inverted, enlarged image at s_i = +48 cm (m = -2.0)",
-        "Real, inverted, reduced image at s_i = +9.6 cm (m = -0.40)",
-        "Real, inverted, same-size image at s_i = +24 cm (m = -1.0)"
+        "Virtual, upright, enlarged image at s_i = -48 cm",
+        "Real, inverted, enlarged image at s_i = +48 cm",
+        "Real, inverted, reduced image at s_i = +9.6 cm",
+        "Real, inverted, same-size image at s_i = +24 cm"
       ],
       "answerIndex": 1,
       "rationale": "From 1/s_i = 1/16 - 1/24 = (3 - 2)/48 = 1/48, s_i = +48 cm (real, on far side of lens) and m = -48 / 24 = -2.0 (inverted and doubled in height).",
@@ -27432,8 +27432,8 @@
       "prompt": "An ambulance siren emits a 600 Hz tone while speeding AWAY from a stationary pedestrian at 40 m/s (speed of sound v = 340 m/s). What frequency does the pedestrian hear?",
       "choices": [
         "680 Hz (higher pitch) using 340 - 40 for an approaching source",
-        "529 Hz by applying the moving-observer formula 600 * (300 / 340)",
-        "537 Hz (lower pitch) using 600 * 340 / (340 + 40)",
+        "529 Hz by applying the moving-observer formula 600 *",
+        "537 Hz (lower pitch) using 600 * 340 /",
         "600 Hz because sound speed in air stays constant at 340 m/s"
       ],
       "answerIndex": 2,
@@ -29215,10 +29215,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A radioactive nucleus of Thorium-232 (Z = 90, A = 232) undergoes ONE alpha decay followed immediately by ONE beta-minus decay. What are the atomic number Z and mass number A of the resulting daughter nucleus?",
       "choices": [
-        "Atomic number Z = 88 and mass number A = 228 (Radium-228)",
-        "Atomic number Z = 87 and mass number A = 228 (Francium-228)",
-        "Atomic number Z = 89 and mass number A = 228 (Actinium-228)",
-        "Atomic number Z = 89 and mass number A = 227 (missing one nucleon)"
+        "Atomic number Z = 88 and mass number A = 228",
+        "Atomic number Z = 87 and mass number A = 228",
+        "Atomic number Z = 89 and mass number A = 228",
+        "Atomic number Z = 89 and mass number A = 227"
       ],
       "answerIndex": 2,
       "rationale": "Alpha decay emits He-4 (Z: 90 -> 88, A: 232 -> 228). Subsequent beta-minus decay converts a neutron into a proton plus electron and antineutrino (Z: 88 -> 89, A unchanged at 228).",

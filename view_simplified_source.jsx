@@ -1667,9 +1667,9 @@
   // Where the other Both pane should scroll to. Paragraphs line up when both
   // versions have as many, else matching headings do; between them it is
   // proportional. Stacked panes (phones) stay independent (null).
-  function mapCompareScroll(from, to) {
+  function mapCompareScroll(from, to, anyRow) {
     var fromBox = from.getBoundingClientRect(), toBox = to.getBoundingClientRect();
-    if (Math.abs(fromBox.top - toBox.top) > 48) return null;
+    if (!anyRow && Math.abs(fromBox.top - toBox.top) > 48) return null;
     var fromMax = from.scrollHeight - from.clientHeight, toMax = to.scrollHeight - to.clientHeight;
     if (fromMax <= 0 || toMax <= 0) return null;
     var starts = pane => Array.from(pane.querySelectorAll('[data-paragraph-start]'));
@@ -3217,7 +3217,15 @@
     var playingContentId = props.playingContentId;
     var isSimplifiedAudioDownloading = downloadingContentId === 'dl-simplified-main';
     var isClozeComplete = props.isClozeComplete;
-    var isSideBySide = props.isSideBySide;
+    // (2026-12-10) The translation-beside-text layout has an on-screen switch. The host's setting is the starting
+    // value and still wins whenever it changes; without a host setter the choice is kept in this view.
+    var [translationColumnsChoice, setTranslationColumnsChoice] = React.useState(null);
+    React.useEffect(function () { setTranslationColumnsChoice(null); }, [!!props.isSideBySide]);
+    var isSideBySide = translationColumnsChoice === null ? !!props.isSideBySide : translationColumnsChoice;
+    function toggleTranslationColumns() {
+      if (typeof props.setIsSideBySide === 'function') props.setIsSideBySide(!isSideBySide);
+      else setTranslationColumnsChoice(!isSideBySide);
+    }
     var cursorStyles = props.cursorStyles;
     // Setters
     var setInteractionMode = props.setInteractionMode;
@@ -5248,6 +5256,10 @@
     var readerSurfaceRef = React.useRef(null);
     var navigationRef = React.useRef({ positions: new Map(), companions: [], pending: null });
     var [comparisonPreferences, setComparisonPreferences] = React.useState({});
+    // (2026-12-10) The language choice made in one comparison is the starting choice for the next text and visit.
+    var [rememberedComparisonLanguage, setRememberedComparisonLanguage] = React.useState(function () {
+      try { var saved = localStorage.getItem('alloflow_reading_compare_language'); return ['auto', 'adapted', 'english', 'both'].includes(saved) ? saved : ''; } catch (_) { return ''; }
+    });
     var [comparisonReturn, setComparisonReturn] = React.useState(null);
     var [linkPassages, setLinkPassages] = React.useState(false);
     var [linkedSection, setLinkedSection] = React.useState(0);
@@ -5268,7 +5280,9 @@
     var currentReadingScope = readingScopeIdentity(generatedContent, capturedSource);
     var comparisonPreferenceKey = JSON.stringify([companion?.id || generatedContent?.id, companion && companion !== generatedContent ? readingScopeIdentity(companion) : currentReadingScope, companion?.data === generatedContent?.data ? currentReadingFingerprint : readingFingerprint(companion?.data)]);
     var pairPreferences = comparisonPreferences[comparisonPreferenceKey] || {};
-    var comparisonLanguage = pairPreferences.language || 'auto';
+    // (2026-12-10) With no choice made, a bilingual adaptation opens in both of its languages. For a one-language
+    // adaptation "both" shows exactly what "auto" did. A choice for this pair wins over the remembered one.
+    var comparisonLanguage = pairPreferences.language || rememberedComparisonLanguage || 'both';
     var requestedComparisonSource = pairPreferences.source || 'linked';
     var selectedComparisonArtifact = isTeacherMode && (history || []).find(item => String(item.id) === requestedComparisonSource && item.id !== generatedContent?.id && ['analysis', 'simplified'].includes(item.type) && getArtifactReadingText(item));
     var comparisonSourceId = selectedComparisonArtifact ? requestedComparisonSource : 'linked';
@@ -5280,6 +5294,7 @@
       if (typeof stopPlayback === 'function') stopPlayback();
       prepareReadingNavigation(null, false);
       setRelatedPassage(null); setLinkedSection(0);
+      if (field === 'language') { setRememberedComparisonLanguage(value); try { if (!props.isStudentPreview) localStorage.setItem('alloflow_reading_compare_language', value); } catch (_) {} }
       setComparisonPreferences(previous => {
         var entries = Object.entries(previous).filter(entry => entry[0] !== comparisonPreferenceKey).slice(-29);
         return Object.assign(Object.fromEntries(entries), { [comparisonPreferenceKey]: Object.assign({}, pairPreferences, { [field]: value }) });
@@ -6813,21 +6828,50 @@
     React.useEffect(function () {
       var surface = readerSurfaceRef.current;
       if (!isCompareMode || !scrollTogether || !surface) return;
-      // The follower's own scroll event is an echo, not the reader scrolling it.
-      var echo = null;
+      // A follower's own scroll event is an echo, not the reader scrolling it. Every other pane follows the one
+      // being scrolled, so a third (translation) pane stays in step too; with two panes this is the old behaviour.
+      var echoes = new Map();
+      var isTranslation = function (node) { return node.getAttribute('data-compare-version') === 'translation'; };
       var onScroll = function (event) {
         var from = event.target;
         if (!from?.matches?.('[data-compare-version]')) return;
-        if (echo && echo.pane === from && Math.abs(from.scrollTop - echo.top) < 2) { echo = null; return; }
-        var to = surface.querySelector('[data-compare-version="' + (from.getAttribute('data-compare-version') === 'source' ? 'adapted' : 'source') + '"]');
-        var top = to ? mapCompareScroll(from, to) : null;
-        if (top == null || Math.abs(to.scrollTop - top) < 1) return;
-        to.scrollTop = top;
-        echo = { pane: to, top: to.scrollTop };
+        var expected = echoes.get(from);
+        if (expected != null) { echoes.delete(from); if (Math.abs(from.scrollTop - expected) < 2) return; }
+        // Beside the original, the translation sits a row lower than the others on purpose; it still follows.
+        var beside = !!surface.querySelector('[data-compare-arrangement="beside"]');
+        surface.querySelectorAll('[data-compare-version]').forEach(function (to) {
+          if (to === from) return;
+          var top = mapCompareScroll(from, to, beside && (isTranslation(from) || isTranslation(to)));
+          if (top == null || Math.abs(to.scrollTop - top) < 1) return;
+          to.scrollTop = top;
+          echoes.set(to, to.scrollTop);
+        });
       };
       surface.addEventListener('scroll', onScroll, true);
       return function () { surface.removeEventListener('scroll', onScroll, true); };
     }, [isCompareMode, scrollTogether]);
+    // Both languages with room for only two columns: the translation lands under the adapted pane. That is
+    // measured, because the columns follow the grid's own width. The comparison then lets the original run the
+    // height of the pair beside it, and the pair share that height, so all three are on screen together.
+    var [threePaneGrid, setThreePaneGrid] = React.useState(null);
+    var [translationBeside, setTranslationBeside] = React.useState(false);
+    React.useEffect(function () {
+      if (!threePaneGrid) { setTranslationBeside(false); return; }
+      var pane = function (name) { return threePaneGrid.querySelector('[data-compare-version="' + name + '"]'); };
+      var measure = function () {
+        var source = pane('source'), adapted = pane('adapted'), translation = pane('translation');
+        if (!source || !adapted || !translation) { setTranslationBeside(false); return; }
+        var s = source.getBoundingClientRect(), a = adapted.getBoundingClientRect(), tr = translation.getBoundingClientRect();
+        // Only where the panes are scroll boxes: on a phone they use the page's scroll and simply stack.
+        var boxes = /auto|scroll/.test(getComputedStyle(source).overflowY);
+        setTranslationBeside(boxes && a.left > s.left + 8 && Math.abs(tr.left - a.left) < 8 && tr.top > a.top + 8);
+      };
+      measure();
+      if (typeof ResizeObserver !== 'function') return;
+      var observer = new ResizeObserver(measure);
+      observer.observe(threePaneGrid);
+      return function () { observer.disconnect(); };
+    }, [threePaneGrid]);
     var [showReadingGlosses, setShowReadingGlosses] = React.useState(true);
     var preparedHelpContext = JSON.stringify([readingSupportDraftKey(generatedContent, true), generatedContent?.config?.unitId, generatedContent?.data, readingLanguage, interactionMode, isCompareMode, comparisonLanguage, showComparisonChanges, showReadingGlosses, isEditingLeveledText, isImmersiveReaderActive, isSideBySide, learnerScope, props.readingLearnerSession]);
     // A classification or validation change can withdraw help without changing
@@ -7092,7 +7136,12 @@
       var adaptedParts = getSideBySideContent(simplifiedDisplayBody);
       // The canonical source is complete, including any bilingual blocks.
       var sourceParts = original.selection === 'captured-source' ? null : getSideBySideContent(original.text);
-      var effectiveLanguage = comparisonLanguage === 'auto' ? (adaptedParts && simplifiedLanguageTag(originalLanguage) && simplifiedLanguageTag(originalLanguage) === simplifiedLanguageTag(readingTranslationLanguage) ? 'english' : 'adapted') : comparisonLanguage;
+      // (2026-12-10) "both" shows a bilingual adaptation in both of its languages: the two existing panes behave
+      // exactly as under "adapted" (listening, word help, counts, passage links and change highlighting work on the
+      // adapted-language text), and the translation gets a third, read-only pane. Before, the adapted pane showed
+      // one language at a time, and "auto" showed the English translation in place of the language asked for.
+      var showBothLanguages = comparisonLanguage === 'both';
+      var effectiveLanguage = comparisonLanguage === 'auto' ? (adaptedParts && simplifiedLanguageTag(originalLanguage) && simplifiedLanguageTag(originalLanguage) === simplifiedLanguageTag(readingTranslationLanguage) ? 'english' : 'adapted') : showBothLanguages ? 'adapted' : comparisonLanguage;
       var targetText = adaptedParts ? effectiveLanguage === 'english' ? adaptedParts.targetFull : adaptedParts.sourceFull : simplifiedDisplayBody;
       var sourceText = sourceParts ? effectiveLanguage === 'english' ? sourceParts.targetFull : sourceParts.sourceFull : original.text;
       var targetLanguage = effectiveLanguage === 'english' && adaptedParts ? readingTranslationLanguage : readingLanguage;
@@ -7100,6 +7149,7 @@
       var stripReferences = value => { try { return splitReferencesFromBody ? splitReferencesFromBody(String(value || '')).body : String(value || ''); } catch (_) { return String(value || ''); } };
       if (original.selection !== 'captured-source') sourceText = stripReferences(sourceText);
       targetText = stripReferences(targetText);
+      var translationPane = showBothLanguages && adaptedParts && adaptedParts.targetFull ? { text: stripReferences(adaptedParts.targetFull), language: readingTranslationLanguage, title: simplifiedEnglishTranslationLabel } : null;
       var comparisonSupportOwner = findSimplifiedComparisonSupportOwner(history, generatedContent, original, sourceText);
       var comparisonSupports = comparisonSupportOwner ? readingContract.validateReadingSupports(comparisonSupportOwner, comparisonSupportOwner.readingSupports) : null;
       var comparisonGlosses = showReadingGlosses ? (readingContract?.selectReadingSupports ? readingContract.selectReadingSupports(comparisonSupportOwner, comparisonSupports, { density: glossDensity }) : (comparisonSupports?.annotations || [])) : [];
@@ -7140,7 +7190,13 @@
         { key: 'source', pane: 'source', contentId: 'simplified-source', language: originalLanguage || readingLanguage, plan: sourceText ? cachedListenPlan(sourceText, showDiff ? [] : comparisonGlosses, originalLanguage || readingLanguage) : null },
         { key: 'adapted', pane: 'adapted', contentId: 'simplified-main', language: targetLanguage || readingLanguage, plan: targetText ? cachedListenPlan(targetText, []) : null }
       ];
+      // The translation pane reads through the adapted resource's player, exactly as the adapted pane does when
+      // the translation alone is chosen; the two are told apart by which one was started, or by their sentences.
+      if (translationPane) bothChoices.push({ key: 'translation', pane: 'translation', contentId: 'simplified-main', language: translationPane.language, plan: cachedListenPlan(translationPane.text, []) });
       var bothActive = activeInPlaceListen(bothChoices);
+      var besideLayout = !!translationPane && translationBeside;
+      // Half the original's box each, less the second header and the gap, so the pair is as tall as the original.
+      var besideHeight = besideLayout ? { maxHeight: 'calc(35vh - 5rem)' } : null;
       var renderVersion = (kind, raw) => {
         if (!showDiff) return renderExactPassage(raw, kind, kind === 'source' ? originalLanguage : targetLanguage, kind === 'source' ? comparisonGlosses : [], kind === 'source' ? comparisonSupportOwner : null, kind === 'source' ? linkedRange : null, true, sentenceListen(bothChoices, bothActive, nowIn(bothActive, kind), raw, () => kind));
         var runs = [];
@@ -7158,7 +7214,7 @@
           </div>
           {((isTeacherMode && candidates.length > 0) || adaptedParts || comparisonSupports?.annotations?.length > 0) && <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3 border-t border-slate-200 pt-3">
             {isTeacherMode && candidates.length > 0 && <label className="min-w-0 text-xs font-semibold text-slate-700">{readerText('simplified.compare_source', 'Source version')}<select value={comparisonSourceId} onChange={e => updateComparisonPreference('source', e.target.value)} className={comparisonSelectClass}><option value="linked">{readerText('simplified.linked_source', 'Linked source / original')}</option>{candidates.map(item => <option key={item.id} value={String(item.id)}>{item.title || item.topic || item.id}</option>)}</select></label>}
-            {adaptedParts && <label className="min-w-0 text-xs font-semibold text-slate-700">{readerText('simplified.compare_language', 'Adapted version')}<select value={comparisonLanguage} onChange={e => updateComparisonPreference('language', e.target.value)} className={comparisonSelectClass}><option value="auto">{readerText('simplified.compare_auto', 'Match source language when known')}</option><option value="adapted">{readingLanguage}</option><option value="english">{simplifiedEnglishTranslationLabel}</option></select></label>}
+            {adaptedParts && <label className="min-w-0 text-xs font-semibold text-slate-700">{readerText('simplified.compare_language', 'Adapted version')}<select value={comparisonLanguage} onChange={e => updateComparisonPreference('language', e.target.value)} className={comparisonSelectClass}><option value="auto">{readerText('simplified.compare_auto', 'Match source language when known')}</option><option value="adapted">{readingLanguage}</option><option value="english">{simplifiedEnglishTranslationLabel}</option><option value="both">{readingLanguage + ' + ' + simplifiedEnglishTranslationLabel}</option></select></label>}
             {comparisonSupports?.annotations?.length > 0 && <label className="min-w-0 text-xs font-semibold text-slate-700">{viewText('simplified.word_help_word_help', 'Word help')}<select data-word-help-level aria-label={viewText('simplified.word_help_word_help', 'Word help')} value={showDiff ? 'off' : wordHelpLevel} onChange={event => { const next = event.target.value; setWordHelpLevel(next); if (next !== 'off' && showComparisonChanges) { setShowComparisonChanges(false); try { if (!props.isStudentPreview) localStorage.setItem('alloflow_reading_show_changes', 'off'); } catch (_) {} } }} className={comparisonSelectClass}><option value="all">{viewText('simplified.compare_all_supports', 'All word help')}</option><option value="light">{viewText('simplified.compare_lighter', 'Lighter')}</option><option value="off">{viewText('simplified.word_help_off', 'Off (no word help)')}</option></select></label>}
           </div>}
         </div>
@@ -7170,7 +7226,11 @@
         {original.selection === 'original-not-captured' && <p role="status" className="rounded bg-amber-50 p-3 text-sm text-amber-900">{readerText('simplified.compare_fallback', 'Original not captured. Open or attach the matching source; another lesson will not be substituted.')}</p>}
         {(tooLarge || mismatch) && <p role="status" className="rounded bg-indigo-50 p-3 text-sm text-indigo-900">{mismatch ? readerText('simplified.compare_different_languages', 'These versions use different languages. Read them side by side; word change highlighting is unavailable.') : readerText('simplified.compare_long_text', 'For this long reading, complete versions are shown without word change highlighting.')}</p>}
         {isTeacherMode && !isZenMode && <details data-comparison-teacher-review className="text-sm text-slate-600"><summary className="inline-flex min-h-11 cursor-pointer flex-wrap items-center gap-x-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"><span>{readerText('simplified.compare_word_count', 'Word counts')}: {count(sourceText)} → {count(targetText)}</span><span className="font-semibold text-indigo-800 underline underline-offset-2">{readerText('simplified.compare_review_check', 'What to check before sharing')}</span></summary><p className="mt-1">{readerText('simplified.compare_review_hint', 'Check key ideas, terminology, examples, and citations before sharing. Word changes alone do not establish accuracy.')}</p></details>}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{[{ key: 'source', title: t('simplified.diff_original'), text: sourceText, language: originalLanguage }, { key: 'adapted', title: t('simplified.diff_adapted'), text: targetText, language: targetLanguage }].map(version => <section key={version.key} className="min-w-0 overflow-hidden rounded-xl border border-slate-300 bg-white">
+        {/* (2026-12-10) With the translation pane, columns follow the room this grid really has, not the window:
+            beside the workspace sidebar a wide window still leaves it about 800px. Three columns need 18rem each;
+            with less, the translation drops under the adapted column (its last-column placement below); narrower
+            still, the three stack. Two panes keep the md breakpoint exactly as before. */}
+        <div ref={translationPane ? setThreePaneGrid : undefined} data-compare-panes={translationPane ? '3' : undefined} data-compare-arrangement={besideLayout ? 'beside' : undefined} className="grid grid-cols-1 md:grid-cols-2 gap-4" style={translationPane ? { gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 18rem), 1fr))' } : undefined}>{[{ key: 'source', title: t('simplified.diff_original'), text: sourceText, language: originalLanguage }, { key: 'adapted', title: t('simplified.diff_adapted'), text: targetText, language: targetLanguage }].map(version => <section key={version.key} className="min-w-0 overflow-hidden rounded-xl border border-slate-300 bg-white" style={besideLayout && version.key === 'source' ? { gridRow: 'span 4' } : undefined}>
           <div className="border-b border-slate-200 bg-slate-50/60 p-3 sm:p-4">
             <div className="mb-3 flex min-w-0 flex-wrap items-center gap-2">
               <h3 className="min-w-0 break-words text-base font-semibold text-slate-800">{version.title}</h3>
@@ -7182,12 +7242,26 @@
               {version.key === 'source' && props.onReadOriginal && original.text && <button type="button" className={comparisonButtonClass} onClick={() => openOriginalReading(selected ? original.artifact : capturedSource ? generatedContent : original.artifact, original.text, true)}>{viewText('simplified.compare_open_original_reader', 'Open original reader')}</button>}
             </div>
           </div>
-          <div className="p-3 sm:p-4">
-            <div data-compare-version={version.key} data-reading-language={version.language} data-word-help-language={version.key === 'adapted' && showReadingGlosses && !showDiff && !(adaptedParts && effectiveLanguage === 'english') ? targetLanguage : undefined} lang={simplifiedLanguageTag(version.language)} dir={getContentDirection(version.language)} style={{ whiteSpace: 'pre-wrap', overflowWrap: 'break-word', wordBreak: 'normal', hyphens: 'none' }} tabIndex={0} role="region" aria-label={version.title}>{renderVersion(version.key, version.text)}</div>
+          <div className="p-3 sm:p-4" style={besideLayout && version.key === 'source' ? { gridRow: '2 / span 3' } : undefined}>
+            <div data-compare-version={version.key} data-reading-language={version.language} data-word-help-language={version.key === 'adapted' && showReadingGlosses && !showDiff && !(adaptedParts && effectiveLanguage === 'english') ? targetLanguage : undefined} lang={simplifiedLanguageTag(version.language)} dir={getContentDirection(version.language)} style={Object.assign({ whiteSpace: 'pre-wrap', overflowWrap: 'break-word', wordBreak: 'normal', hyphens: 'none' }, version.key === 'adapted' ? besideHeight : null)} tabIndex={0} role="region" aria-label={version.title}>{renderVersion(version.key, version.text)}</div>
             {version.key === 'source' && !showDiff && renderPictureCredits(comparisonGlosses)}
             {version.key === 'source' && isTeacherMode && comparisonSupportOwner && props.onUpdateReadingSupports && <div data-comparison-support-editor hidden={isZenMode} style={{ display: isZenMode ? 'none' : undefined }}><ReadingGlossEditor draftSession={supportDraftSession} key={readingSupportDraftKey(comparisonSupportOwner, false)} item={comparisonSupportOwner} supports={comparisonSupports} request={glossEditorRequest?.scope === glossEditingScope ? glossEditorRequest : null} onEditingChange={onGlossEditingChange} onReveal={() => { if (isZenMode) props.onFocusViewChange?.(false); }} onUpdate={props.onUpdateReadingSupports} disabled={isProcessing} /></div>}
           </div>
-        </section>)}</div>
+        </section>)}{translationPane && <section data-compare-translation="adapted" className="min-w-0 overflow-hidden rounded-xl border border-slate-300 bg-white" style={{ gridColumnEnd: -1 }}>
+          <div className="border-b border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+            <div className="mb-3 flex min-w-0 flex-wrap items-center gap-2">
+              <h3 className="min-w-0 break-words text-base font-semibold text-slate-800">{translationPane.title}</h3>
+              {translationPane.language && <span className="max-w-full break-words rounded-full border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-600">{translationPane.language}</span>}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" data-comparison-listen="translation" aria-describedby={props.isStudentPreview ? props.previewLimitId : undefined} disabled={!!props.isStudentPreview || typeof handleSpeak !== 'function'} onClick={() => listenInPlace(bothChoices.find(choice => choice.key === 'translation'), bothActive)} aria-label={(bothActive?.key === 'translation' ? viewText('common.stop', 'Stop') : viewText('simplified.compare_listen', 'Listen')) + ': ' + translationPane.title} className={comparisonButtonClass}>{bothActive?.key === 'translation' ? <StopCircle size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}{bothActive?.key === 'translation' ? viewText('common.stop', 'Stop') : viewText('simplified.compare_listen', 'Listen')}</button>
+              <button type="button" data-comparison-karaoke="translation" aria-describedby={props.isStudentPreview ? props.previewLimitId : undefined} disabled={!!props.isStudentPreview || !KaraokeReaderOverlay} className={comparisonButtonClass} aria-label={readerText('simplified.listen_highlighted', 'Audio Read-Along') + ': ' + translationPane.title} onClick={event => openListenAlong(translationPane.text, translationPane.language, event, null)}><Volume2 size={16} aria-hidden="true" />{readerText('simplified.listen_highlighted', 'Audio Read-Along')}</button>
+            </div>
+          </div>
+          <div className="p-3 sm:p-4">
+            <div data-compare-version="translation" data-reading-language={translationPane.language} lang={simplifiedLanguageTag(translationPane.language)} dir={getContentDirection(translationPane.language)} style={Object.assign({ whiteSpace: 'pre-wrap', overflowWrap: 'break-word', wordBreak: 'normal', hyphens: 'none' }, besideHeight)} tabIndex={0} role="region" aria-label={translationPane.title}>{renderExactPassage(translationPane.text, 'translation', translationPane.language, [], null, null, true, sentenceListen(bothChoices, bothActive, nowIn(bothActive, 'translation'), translationPane.text, () => 'translation'))}</div>
+          </div>
+        </section>}</div>
         {showReadingGlosses && !showDiff && <AdaptedWordHelp actionScope={learnerScope} supportView={adaptedSupportView} onOpen={(event, entry) => showPreparedWordHelp(event, entry, readingLanguage, null)} draftSession={supportDraftSession} key={readingSupportDraftKey(generatedContent, true)} item={generatedContent} teacher={false} passageSelector='[data-compare-version="adapted"]' language={targetLanguage} markWords={!(adaptedParts && effectiveLanguage === 'english')} languageTag={simplifiedLanguageTag(readingLanguage)} direction={typeof getContentDirection === 'function' ? getContentDirection(readingLanguage) : undefined} onListen={props.isStudentPreview ? undefined : text => speakExactPassage(text, 'adapted-word-help', readingLanguage)} listening={isExactPassagePlaying('adapted-word-help')} renderCredits={renderPictureCredits} />}
       </div>;
     }
@@ -7298,15 +7372,16 @@
         event.preventDefault(); items[next]?.focus();
       };
       var canClickGlossRead = !!(listen?.readFromSupport && interactionMode === 'read' && !props.isStudentPreview);
-      var renderGlossChip = entry => {
+      var renderGlossChip = (entry, inert) => {
+        var clickable = canClickGlossRead && inert !== true;
         var triggerGlossRead = event => {
-          if (!canClickGlossRead) return;
+          if (!clickable) return;
           if (event.target && event.target.closest && event.target.closest('button')) return;
           if (event.type === 'click' && window.getSelection?.().toString().trim()) return;
           event.stopPropagation();
           listen.readFromSupport(entry.id);
         };
-        return <span role={canClickGlossRead ? 'button' : 'group'} tabIndex={canClickGlossRead ? 0 : undefined} key={entry.id} data-reading-gloss data-reading-now={listenNow?.support === entry.id ? 'true' : undefined} onClick={canClickGlossRead ? triggerGlossRead : undefined} onKeyDown={canClickGlossRead ? event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); triggerGlossRead(event); } } : undefined} title={canClickGlossRead ? (_simplifiedSafeT(t, 'common.click_read_from_here', 'Click to read from here')) : undefined} style={listenNow?.support === entry.id ? { outline: '3px solid var(--adapted-focus, #4338ca)', outlineOffset: '1px' } : undefined} className={'mx-1 rounded bg-indigo-50 px-1 text-base text-indigo-900' + (canClickGlossRead ? ' cursor-pointer hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1' : '')} aria-label={viewText('simplified.original_gloss_for', 'Word help for {word}', { word: entry.quote })}>{entry.image && <img src={entry.image.src} alt={entry.image.alt || ''} data-reading-gloss-picture className="mx-1 inline-block h-12 w-12 rounded bg-white object-contain align-middle" />} ({_simplifiedBionicText(entry.definition || entry.explanation || entry.text, language)}){isGlossEditing(annotationOwner) && props.onUpdateReadingSupports && <button type="button" aria-label={viewText('simplified.original_edit_explanation_for', 'Edit explanation for {word}', { word: entry.quote })} disabled={isProcessing} onClick={event => { event.stopPropagation(); setGlossEditorRequest(previous => ({ scope: glossEditingScope, ownerId: annotationOwner.id, id: entry.id, serial: (previous?.serial || 0) + 1 })); }} className="ml-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded border border-indigo-200 px-2 text-xs font-semibold text-indigo-900 focus-visible:ring-2 focus-visible:ring-indigo-600">{viewText('common.edit', 'Edit')}</button>}</span>;
+        return <span role={clickable ? 'button' : 'group'} tabIndex={clickable ? 0 : undefined} key={entry.id} data-reading-gloss data-reading-now={listenNow?.support === entry.id ? 'true' : undefined} onClick={clickable ? triggerGlossRead : undefined} onKeyDown={clickable ? event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); triggerGlossRead(event); } } : undefined} title={clickable ? (_simplifiedSafeT(t, 'common.click_read_from_here', 'Click to read from here')) : undefined} style={listenNow?.support === entry.id ? { outline: '3px solid var(--adapted-focus, #4338ca)', outlineOffset: '1px' } : undefined} className={'mx-1 rounded bg-indigo-50 px-1 text-base text-indigo-900' + (clickable ? ' cursor-pointer hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1' : '')} aria-label={viewText('simplified.original_gloss_for', 'Word help for {word}', { word: entry.quote })}>{entry.image && <img src={entry.image.src} alt={entry.image.alt || ''} data-reading-gloss-picture className="mx-1 inline-block h-12 w-12 rounded bg-white object-contain align-middle" />} ({_simplifiedBionicText(entry.definition || entry.explanation || entry.text, language)}){isGlossEditing(annotationOwner) && props.onUpdateReadingSupports && <button type="button" aria-label={viewText('simplified.original_edit_explanation_for', 'Edit explanation for {word}', { word: entry.quote })} disabled={isProcessing} onClick={event => { event.stopPropagation(); setGlossEditorRequest(previous => ({ scope: glossEditingScope, ownerId: annotationOwner.id, id: entry.id, serial: (previous?.serial || 0) + 1 })); }} className="ml-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded border border-indigo-200 px-2 text-xs font-semibold text-indigo-900 focus-visible:ring-2 focus-visible:ring-indigo-600">{viewText('common.edit', 'Edit')}</button>}</span>;
       };
       var blocks = simplifiedExactBlocks(raw, formatted);
       // Pasted prose often separates paragraphs with one line break, which drew them
@@ -7350,7 +7425,7 @@
               var activate = event => { if (event.type === 'click' && (selectionMenu?.text || window.getSelection?.().toString().trim())) return; event.stopPropagation(); if (interactionMode === 'phonics') { handlePhonicsClick(part.text, event, { audioPlayback: 'reader', language }); return; } var helpPane = pane === 'adapted' ? event.currentTarget.closest('[data-word-help-language]') : null; if (!openWordHelpCard(event, helpPane, helpPane && helpPane.getAttribute('data-word-help-language'))) handleWordClick?.(part.text, event, { text: raw, language }); };
               node = <span role="button" tabIndex={wordIndex++ === 0 ? 0 : -1} data-exact-word="true" aria-label={interactionMode === 'phonics' ? viewText('simplified.original_word_sounds_for', 'Word sounds: {word}', { word: part.text }) : viewText('simplified.original_define_word', 'Define: {word}', { word: part.text })} onClick={activate} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(event); } else if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) { const nodes = Array.from(event.currentTarget.closest('[data-reading-paragraph]').querySelectorAll('[data-exact-word]')); const delta = (event.key === 'ArrowRight' ? 1 : -1) * (getContentDirection(language) === 'rtl' ? -1 : 1); const next = event.key === 'Home' ? 0 : event.key === 'End' ? nodes.length - 1 : Math.max(0, Math.min(nodes.length - 1, nodes.indexOf(event.currentTarget) + delta)); event.preventDefault(); nodes[next]?.focus(); } }} onFocus={event => { event.currentTarget.closest('[data-reading-paragraph]').querySelectorAll('[data-exact-word]').forEach(n => n.tabIndex = n === event.currentTarget ? 0 : -1); }} className="cursor-help rounded hover:bg-yellow-100 focus-visible:ring-2 focus-visible:ring-indigo-600">{_simplifiedBionicText(part.text, language)}</span>;
             }
-            return <React.Fragment key={index}>{node}{glosses.map(renderGlossChip)}</React.Fragment>;
+            return <React.Fragment key={index}>{node}{glosses.map(entry => renderGlossChip(entry, interactive === false))}</React.Fragment>;
           });
         };
         // Read mode: pieces are cut at sentence edges and gloss ends, so a sentence's
@@ -7599,7 +7674,7 @@
           {(props.isStudentPreview || typeof handleSpeak === 'function') && <button type="button" data-reader-listen aria-describedby={props.isStudentPreview ? props.previewLimitId : undefined} disabled={!!props.isStudentPreview || !simplifiedReadAloudText} onClick={() => { if (isPlaying && playingContentId === 'simplified-main' && typeof stopPlayback === 'function') stopPlayback(); else handleSpeak(interactionMode === 'cloze' ? maskClozeTerms(simplifiedReadAloudText) : simplifiedReadAloudText, 'simplified-main', 0, false, parts ? undefined : readingLanguage); }} className="min-h-11 inline-flex items-center gap-2 rounded-lg bg-indigo-700 px-3 py-2 font-bold text-white focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50">{isPlaying && playingContentId === 'simplified-main' ? <StopCircle size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}{isPlaying && playingContentId === 'simplified-main' ? readerText('common.stop_reading', 'Stop reading aloud') : readerText('simplified.listen_start', 'Listen')}</button>}
           
           
-          {readAlongAction}{props.onReadReflect && <button type="button" onClick={openReadingReflection} className="rounded-lg border border-indigo-200 bg-white px-3 py-2 text-indigo-800">{readerText('simplified.read_reflect', 'Read & reflect')}</button>}
+          {readAlongAction}{parts && <button type="button" data-reading-translation-columns aria-pressed={!!isSideBySide} title={readerText('simplified.tip_side_by_side_toggle', 'Toggle Side-by-Side Translation View')} onClick={toggleTranslationColumns} className={`min-h-11 rounded-lg border px-3 py-2 font-semibold focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${isSideBySide ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-indigo-200 bg-white text-indigo-800'}`}>{readerText('simplified.side_by_side', 'Side-by-Side')}</button>}{props.onReadReflect && <button type="button" onClick={openReadingReflection} className="rounded-lg border border-indigo-200 bg-white px-3 py-2 text-indigo-800">{readerText('simplified.read_reflect', 'Read & reflect')}</button>}
           {renderReadingPlaceControls()}
           {isLineFocusMode && typeof setIsLineFocusMode === 'function' && !props.isStudentPreview && (
             <button
@@ -7624,7 +7699,17 @@
         <div ref={readingStartRef} data-reading-passage="true" data-reading-language={readingLanguage} data-paragraph-focus={!!isLineFocusMode} onClickCapture={openStudentSource} onAuxClickCapture={openStudentSource} tabIndex={-1} role="region" aria-label={readerText('simplified.passage', 'Reading passage')} className={(isLineFocusMode ? 'bg-slate-950 rounded-xl p-4 ' : '') + 'rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600'}>
           {parts && isSideBySide ? <>
             {parts.source.length !== parts.target.length && <p role="status" className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{readerText('simplified.unmatched_paragraphs', 'The versions have different paragraph counts. They are shown in order; a row may not be an exact translation match.')}</p>}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{Array.from({ length: Math.max(rendered[0].length, rendered[1].length) }, (_, i) => <React.Fragment key={i}>{languages.map((section, j) => <section key={section.key} data-reading-language={section.label} lang={simplifiedLanguageTag(section.label)} dir={j === 1 ? getContentDirection(readingTranslationLanguage) : sourceDirection} className="min-w-0 rounded-xl border border-slate-200 bg-white/60 p-4" style={{ backgroundColor: isLineFocusMode ? 'transparent' : undefined }}><div data-reading-ui="true" className={`mb-3 text-sm font-bold ${isLineFocusMode ? 'text-slate-200' : 'text-slate-700'}`}>{section.label}</div><div style={{ maxWidth: readingMaxWidth(readingColumn), marginInline: 'auto' }}>{rendered[j][i] || <p data-reading-ui="true" className="text-sm italic text-slate-600">{readerText('simplified.no_paired_paragraph', 'No corresponding paragraph in this version.')}</p>}</div></section>)}</React.Fragment>)}</div>
+            {/* (2026-12-10) One box per paragraph and its translation, with the two language names once above the
+                columns. Before, every paragraph of each language was its own box with the language name repeated on
+                it. Stacked on a narrow screen the column heads are gone, so each boxed part keeps its language name. */}
+            <div data-reading-translation-pairs className="space-y-3">
+              <div data-reading-ui="true" data-reading-column-heads className={`hidden md:grid md:grid-cols-2 md:gap-x-6 px-4 text-sm font-bold ${isLineFocusMode ? 'text-slate-200' : 'text-slate-700'}`}>{languages.map(section => <div key={section.key}>{section.label}</div>)}</div>
+              {Array.from({ length: Math.max(rendered[0].length, rendered[1].length) }, (_, i) => {
+                var present = languages.map(section => section.paragraphs[i]).filter(text => text !== undefined);
+                var headingRow = present.length > 0 && present.every(text => { var blocks = simplifiedParagraphBlocks(String(text)); return blocks.length > 0 && blocks.every(block => block.type === 'heading'); });
+                return <div key={i} data-reading-pair={headingRow ? 'heading' : 'text'} className={`grid grid-cols-1 md:grid-cols-2 gap-x-6 ${headingRow ? 'gap-y-1 px-4 pt-2' : 'gap-y-3 rounded-xl border border-slate-200 bg-white/60 p-4'}`} style={{ backgroundColor: isLineFocusMode ? 'transparent' : undefined }}>{languages.map((section, j) => <section key={section.key} data-reading-language={section.label} lang={simplifiedLanguageTag(section.label)} dir={j === 1 ? getContentDirection(readingTranslationLanguage) : sourceDirection} className="min-w-0">{!headingRow && <div data-reading-ui="true" className={`md:hidden mb-1 text-sm font-bold ${isLineFocusMode ? 'text-slate-200' : 'text-slate-700'}`}>{section.label}</div>}<div style={{ maxWidth: readingMaxWidth(readingColumn), marginInline: 'auto' }}>{rendered[j][i] || <p data-reading-ui="true" className="text-sm italic text-slate-600">{readerText('simplified.no_paired_paragraph', 'No corresponding paragraph in this version.')}</p>}</div></section>)}</div>;
+              })}
+            </div>
           </> : languages.map((section, i) => <section key={section.key} data-reading-language={section.label} lang={simplifiedLanguageTag(section.label)} dir={i === 1 ? getContentDirection(readingTranslationLanguage) : sourceDirection}>{i === 1 && <h2 data-reading-ui="true" className="my-6 border-t border-indigo-200 pt-4 text-lg font-bold">{simplifiedEnglishTranslationLabel}</h2>}{rendered[i]}</section>)}
         </div>
         {renderSectionPromptsArea(outlineSections.length >= 2 && outlineSections.some(sectionHasPromptContent))}
@@ -7738,7 +7823,7 @@
                     }`}
                   >
                     <Eye size={16} aria-hidden="true" />
-                    <span>{isLineFocusMode ? viewText('common.on', 'On') : viewText('common.off', 'Off')}</span>
+                    <span>{isLineFocusMode ? viewText('common.on', 'ON') : viewText('common.off', 'OFF')}</span>
                   </button>
                 </div>
               )}
@@ -7757,7 +7842,7 @@
                         ? simplifiedReadAloudText
                         : (typeof generatedContent?.data === 'string' ? generatedContent.data : '');
                       const domTheme = (typeof document !== 'undefined' && document.documentElement)
-                        ? (document.documentElement.getAttribute('data-reading-theme') || ((document.documentElement.classList.contains('theme-contrast') || (document.body && document.body.classList.contains('theme-contrast'))) ? 'highContrast' : (document.documentElement.classList.contains('theme-dark') || document.documentElement.classList.contains('dark') || (document.body && document.body.classList.contains('theme-dark'))) ? 'dark' : ''))
+                        ? (((typeof window !== 'undefined' && window.__alloActiveReadingTheme && window.__alloActiveReadingTheme()) || document.documentElement.getAttribute('data-reading-theme')) || ((document.documentElement.classList.contains('theme-contrast') || (document.body && document.body.classList.contains('theme-contrast'))) ? 'highContrast' : (document.documentElement.classList.contains('theme-dark') || document.documentElement.classList.contains('dark') || (document.body && document.body.classList.contains('theme-dark'))) ? 'dark' : ''))
                         : '';
                       const resolvedTheme = (effectiveImmersiveThemeKey && effectiveImmersiveThemeKey !== 'default')
                         ? effectiveImmersiveThemeKey

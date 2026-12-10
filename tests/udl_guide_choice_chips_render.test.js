@@ -334,7 +334,12 @@ describe('UDLGuideModal template picker', () => {
     const el = mount(makeProps({ activeBlueprint: null, lessonTemplates: TPLS, handleDeleteLessonTemplate }));
     const del = el.querySelectorAll('[data-testid="bp-template-delete"]');
     expect(del[0].getAttribute('aria-label')).toContain('Vocabulary-first');
+    // 1f75aef80a: the first click arms a confirm, the second deletes.
     act(() => { del[0].click(); });
+    expect(handleDeleteLessonTemplate).not.toHaveBeenCalled();
+    const armed = el.querySelectorAll('[data-testid="bp-template-delete"]')[0];
+    expect(armed.getAttribute('aria-label')).toContain('Confirm delete template');
+    act(() => { armed.click(); });
     expect(handleDeleteLessonTemplate).toHaveBeenCalledWith('t1');
   });
 });
@@ -349,10 +354,18 @@ describe('UDLGuideModal preview overlay', () => {
   });
 
   it('renders the resource HTML with its title', () => {
-    const el = mount(makeProps({ blueprintPreview: PREVIEW }));
-    expect(ov(el)).toBeTruthy();
-    expect(el.querySelector('[data-testid="bp-preview-body"]').innerHTML).toContain('evaporation');
-    expect(el.textContent).toContain('Water Cycle Glossary');
+    // 1f75aef80a renders the body only through the host's window.sanitizeHtml.
+    const sanitizeHtml = vi.fn((html) => html);
+    window.sanitizeHtml = sanitizeHtml;
+    try {
+      const el = mount(makeProps({ blueprintPreview: PREVIEW }));
+      expect(ov(el)).toBeTruthy();
+      expect(sanitizeHtml).toHaveBeenCalledWith(PREVIEW.html);
+      expect(el.querySelector('[data-testid="bp-preview-body"]').innerHTML).toContain('evaporation');
+      expect(el.textContent).toContain('Water Cycle Glossary');
+    } finally {
+      delete window.sanitizeHtml;
+    }
   });
 
   it('is a dialog scoped INSIDE the panel, not a page-level modal', () => {

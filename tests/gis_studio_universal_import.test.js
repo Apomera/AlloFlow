@@ -516,14 +516,22 @@ describe('GIS Studio - reviewed vector import interactions', () => {
     await click('Review layer');
     await click('Map reviewed layer');
 
-    const svg = host.querySelector('svg[role="img"]');
+    // 34e0cbbf36 added an always-on workflow diagram (.gis-pipeline-strip svg[role=img]) to the header,
+    // so the map is the one img svg outside that strip.
+    const mapSvgs = Array.from(host.querySelectorAll('svg[role="img"]')).filter((el) => !el.closest('.gis-pipeline-strip'));
+    expect(mapSvgs).toHaveLength(1);
+    const svg = mapSvgs[0];
     expect(svg).toBeTruthy();
     expect(svg.getAttribute('aria-label')).toMatch(/3 lines, and 3 polygons/i);
 
     const vectorPoints = Array.from(svg.querySelectorAll('circle[r="6"]'));
     expect(vectorPoints).toHaveLength(3);
 
-    const linePaths = Array.from(svg.querySelectorAll('path[fill="none"]'));
+    // 3886848bbf added two decorative contour glints (fill="none") in an aria-hidden backdrop group.
+    const glints = Array.from(svg.querySelectorAll('path.gis-contour-glint'));
+    expect(glints).toHaveLength(2);
+    glints.forEach((path) => expect(path.closest('[aria-hidden="true"]')).toBeTruthy());
+    const linePaths = Array.from(svg.querySelectorAll('path[fill="none"]')).filter((path) => !path.closest('[aria-hidden="true"]'));
     expect(linePaths).toHaveLength(3);
     linePaths.forEach((path) => {
       expect(path.getAttribute('d')).not.toMatch(/\bZ\b/i);

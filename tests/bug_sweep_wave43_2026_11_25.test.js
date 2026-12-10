@@ -5,13 +5,14 @@ import vm from 'node:vm';
 import crypto from 'node:crypto';
 import * as escapeEngine from '../connected_escape_room_engine.js';
 import * as escapeReview from '../connected_escape_room_review.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(__dirname, '..');
-const MIRRORS = [
+const MIRRORS = presentCopies([
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build',
-];
+]);
 
 const ALL_DELIVERABLES = [
   'firestore_sync_module.js',

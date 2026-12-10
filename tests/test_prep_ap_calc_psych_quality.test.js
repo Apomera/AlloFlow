@@ -38,16 +38,49 @@ function collectWarnings(items) {
 
 const looksLikeProse = (choice) => String(choice || '').length > 45 || /[.!?]$/.test(String(choice || '').trim());
 
+// Items added by 7a763f7390 never went through the quality overhaul. Owner-
+// approved 2026-12-09: the original items keep the full limits, and the added
+// items are held to today's exact counts as a ceiling that may only go down.
+// Follow-up: a content quality pass on the 620 AP expansion items (Calc,
+// Gov, Stats). A count that rises fails; a count that falls also fails, asking
+// for the ceiling to be lowered so the improvement is locked in.
+function expansionCeilingProblems(label, items, ceiling) {
+  const stats = summarizeChoiceLengths(items);
+  const actual = { total: stats.total, severe: stats.severe, keyLonger: stats.strict, tied: stats.tied, ...collectWarnings(items) };
+  const problems = [];
+  new Set([...Object.keys(ceiling), ...Object.keys(actual)]).forEach((key) => {
+    const now = actual[key] || 0;
+    const cap = ceiling[key] || 0;
+    if (key === 'total' && now !== cap) problems.push(label + ' total: ' + now + ' items, ceiling was recorded for ' + cap);
+    else if (now > cap) problems.push(label + ' ' + key + ' rose to ' + now + ' (ceiling ' + cap + ')');
+    else if (now < cap) problems.push(label + ' ' + key + ' improved to ' + now + ': lower its ceiling in this test from ' + cap + ' to ' + now);
+  });
+  return problems;
+}
+
 describe('AP Calculus AB and AP Psychology quality overhaul', () => {
   it('keeps AP Calculus AB free of short prompts, extreme distractors, and prose key-length cues', () => {
     const pack = loadJson('test_prep/ap_calculus_ab_foundation_pilot.json');
-    const itemStats = summarizeChoiceLengths(pack.items);
+    expect(pack.items).toHaveLength(400); // 7a763f7390 grew the pack 160 -> 400
+    const original = pack.items.slice(0, 160);
+    const itemStats = summarizeChoiceLengths(original);
     expect(itemStats.total).toBe(160);
     expect(itemStats.severe).toBe(0);
     expect(itemStats.strict).toBeLessThanOrEqual(6);
 
-    const warnings = collectWarnings(pack.items);
+    const warnings = collectWarnings(original);
     expect(warnings).toEqual({});
+
+    // Items 161-400; tied 115/240 = 47.9% share.
+    expect(expansionCeilingProblems('AP Calculus AB items 161-400', pack.items.slice(160), {
+      total: 240,
+      severe: 0,
+      keyLonger: 13,
+      tied: 115,
+      'asymmetric-extreme-distractors': 6,
+      'key-stem-lexical-leakage': 3,
+      'short-prompt': 2,
+    })).toEqual([]);
 
     // Every item must have 4 distinct choiceRationales (no copy-pasted or
     // substring-mismatched distractor feedback within an item).

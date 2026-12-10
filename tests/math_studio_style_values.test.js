@@ -11,8 +11,10 @@ import { sliceBetween } from './helpers/anchored_slice.js';
 const MODULE = readFileSync(resolve(process.cwd(), process.env.MATH_STUDIO_MODULE || 'math_create_module.js'), 'utf8');
 
 function styleButtons(t) {
-  const literal = sliceBetween(MODULE, '}, "Style:"), [{', '}].map(s =>', { file: 'math_create_module.js' })
-    .replace(/^\}, "Style:"\), /, '') + '}]';
+  // 0a7ad5f051 wrapped the "Style:" label in _alloE2T().
+  const anchor = '}, _alloE2T("math_create.ui.style", "Style:")), [{';
+  const literal = sliceBetween(MODULE, anchor, '}].map(s =>', { file: 'math_create_module.js' })
+    .slice(anchor.length - 2) + '}]';
   // eslint-disable-next-line no-new-func
   return new Function('t', 'return ' + literal + ';')(t);
 }

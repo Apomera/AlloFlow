@@ -4794,152 +4794,616 @@
     {
       "term": "Pure Risk vs. Speculative Risk",
       "definition": "Pure risk presents only the chance of financial loss or no change (insurable), whereas speculative risk involves the possibility of gain or loss (uninsurable).",
-      "unitId": "ins-d1-principles-law-regulation"
+      "unitId": "ins-d1-principles-law-regulation",
+      "id": "state-insurance-producer-foundation-pilot-term-3cdbf2a113272431",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pure risk vs. speculative risk",
+          "pure risk",
+          "speculative risk"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ins-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ins-ch-01",
+            "chapterTitle": "Chapter 1: Insurance Principles, Risk Management, Contract Law & Regulation",
+            "sectionId": "ins-ch-01-sec-01",
+            "sectionHeading": "Risk Management (STARR), Law of Large Numbers, Pure vs. Speculative Risk & Hazards",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Law of Large Numbers",
       "definition": "Statistical principle stating that as the number of homogeneous exposure units increases, actual loss experience converges closer to predicted expected losses.",
-      "unitId": "ins-d1-principles-law-regulation"
+      "unitId": "ins-d1-principles-law-regulation",
+      "id": "state-insurance-producer-foundation-pilot-term-903d4d530844270a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "law of large numbers"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ins-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ins-ch-01",
+            "chapterTitle": "Chapter 1: Insurance Principles, Risk Management, Contract Law & Regulation",
+            "sectionId": "ins-ch-01-sec-01",
+            "sectionHeading": "Risk Management (STARR), Law of Large Numbers, Pure vs. Speculative Risk & Hazards",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Moral vs. Morale Hazard",
       "definition": "Moral hazard is intentional dishonesty or fraud designed to profit from insurance, whereas Morale hazard is carelessness or indifference created by having coverage.",
-      "unitId": "ins-d1-principles-law-regulation"
+      "unitId": "ins-d1-principles-law-regulation",
+      "id": "state-insurance-producer-foundation-pilot-term-0fe993ba6f88e46e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "moral vs. morale hazard",
+          "moral",
+          "morale hazard"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ins-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ins-ch-01",
+            "chapterTitle": "Chapter 1: Insurance Principles, Risk Management, Contract Law & Regulation",
+            "sectionId": "ins-ch-01-sec-01",
+            "sectionHeading": "Risk Management (STARR), Law of Large Numbers, Pure vs. Speculative Risk & Hazards",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Contract of Adhesion",
       "definition": "Take-it-or-leave-it contract drafted solely by the insurer, under which courts construe genuine ambiguities in favor of the policyholder.",
-      "unitId": "ins-d1-principles-law-regulation"
+      "unitId": "ins-d1-principles-law-regulation",
+      "id": "state-insurance-producer-foundation-pilot-term-68adcefb732ec592",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "contract of adhesion"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ins-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ins-ch-01",
+            "chapterTitle": "Chapter 1: Insurance Principles, Risk Management, Contract Law & Regulation",
+            "sectionId": "ins-ch-01-sec-02",
+            "sectionHeading": "Insurable Interest, Contract Elements, Aleatory/Adhesion Features, Warranties & Estoppel",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Aleatory Contract",
       "definition": "Agreement in which the dollar values exchanged by the parties may be grossly unequal depending on an uncertain future event.",
-      "unitId": "ins-d1-principles-law-regulation"
+      "unitId": "ins-d1-principles-law-regulation",
+      "id": "state-insurance-producer-foundation-pilot-term-30f2c694ee948119"
     },
     {
       "term": "Waiver and Estoppel",
       "definition": "Waiver is the voluntary relinquishment of a known legal right; Estoppel bars a party from later reasserting a right it previously waived.",
-      "unitId": "ins-d1-principles-law-regulation"
+      "unitId": "ins-d1-principles-law-regulation",
+      "id": "state-insurance-producer-foundation-pilot-term-04717a2654d4ed2a"
     },
     {
       "term": "Surplus Lines Insurer",
       "definition": "Eligible non-admitted insurer writing specialty or distressed risks unavailable in the admitted market through licensed surplus lines brokers, without guaranty fund protection.",
-      "unitId": "ins-d1-principles-law-regulation"
+      "unitId": "ins-d1-principles-law-regulation",
+      "id": "state-insurance-producer-foundation-pilot-term-2f663a8079a61fd2"
     },
     {
       "term": "Apparent Authority",
       "definition": "Agency authority created when an insurer’s conduct, symbols, or neglect leads an innocent third party to reasonably believe a producer is authorized to bind coverage.",
-      "unitId": "ins-d1-principles-law-regulation"
+      "unitId": "ins-d1-principles-law-regulation",
+      "id": "state-insurance-producer-foundation-pilot-term-72c8dcfd8b99811d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "apparent authority"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ins-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ins-ch-01",
+            "chapterTitle": "Chapter 1: Insurance Principles, Risk Management, Contract Law & Regulation",
+            "sectionId": "ins-ch-01-sec-04",
+            "sectionHeading": "Producer Licensing, Fiduciary Responsibilities & Law of Agency Authority",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Twisting vs. Churning",
       "definition": "Twisting uses misrepresentation to induce replacing a policy with a different insurer; Churning induces internal replacement within the same insurer primarily for commissions.",
-      "unitId": "ins-d1-principles-law-regulation"
+      "unitId": "ins-d1-principles-law-regulation",
+      "id": "state-insurance-producer-foundation-pilot-term-0bf044e91b625a17",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "twisting vs. churning",
+          "twisting",
+          "churning"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ins-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ins-ch-01",
+            "chapterTitle": "Chapter 1: Insurance Principles, Risk Management, Contract Law & Regulation",
+            "sectionId": "ins-ch-01-sec-05",
+            "sectionHeading": "NAIC Unfair Trade Practices, Federal Statutes & State Guaranty Associations",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Conditional Receipt",
       "definition": "Life insurance premium receipt granting temporary coverage retroactive to the application or medical exam date solely if the applicant is found insurable.",
-      "unitId": "ins-d2-life-annuities"
+      "unitId": "ins-d2-life-annuities",
+      "id": "state-insurance-producer-foundation-pilot-term-f21019f777529ba2",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "conditional receipt"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ins-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ins-ch-02",
+            "chapterTitle": "Chapter 2: Life Insurance Underwriting, Policies, Provisions, Beneficiaries & Annuities",
+            "sectionId": "ins-ch-02-sec-01",
+            "sectionHeading": "Life Underwriting, MIB, APS, Risk Classes, Conditional Receipts & Replacement",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Universal Life (UL)",
       "definition": "Flexible-premium permanent life policy unbundling mortality charges, expenses, and current interest credits with selectable Option A (level) or Option B (increasing) death benefits.",
-      "unitId": "ins-d2-life-annuities"
+      "unitId": "ins-d2-life-annuities",
+      "id": "state-insurance-producer-foundation-pilot-term-2bdd479b73625977",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "universal life (ul)",
+          "universal life",
+          "ul"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ins-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ins-ch-02",
+            "chapterTitle": "Chapter 2: Life Insurance Underwriting, Policies, Provisions, Beneficiaries & Annuities",
+            "sectionId": "ins-ch-02-sec-02",
+            "sectionHeading": "Term & Permanent Life Policies (Whole, Limited-Pay, UL, VUL, IUL & Joint Life)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Incontestability Clause",
       "definition": "Standard life policy provision barring the insurer from voiding coverage for application misstatements after the policy has been in force for 2 years during the insured’s lifetime.",
-      "unitId": "ins-d2-life-annuities"
+      "unitId": "ins-d2-life-annuities",
+      "id": "state-insurance-producer-foundation-pilot-term-a8d42bc836d18c85",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "incontestability clause"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ins-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ins-ch-02",
+            "chapterTitle": "Chapter 2: Life Insurance Underwriting, Policies, Provisions, Beneficiaries & Annuities",
+            "sectionId": "ins-ch-02-sec-03",
+            "sectionHeading": "Standard Life Policy Provisions, Riders, Nonforfeiture, Dividend & Settlement Options",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Extended Term Nonforfeiture",
       "definition": "Automatic default nonforfeiture option applying net cash value to purchase term coverage equal to the full original face amount for as long as funds last.",
-      "unitId": "ins-d2-life-annuities"
+      "unitId": "ins-d2-life-annuities",
+      "id": "state-insurance-producer-foundation-pilot-term-c2d1fbeef4256bee"
     },
     {
       "term": "Per Stirpes Distribution",
       "definition": "Beneficiary distribution method (\"by the branch\") passing a predeceased primary beneficiary’s share down equally to that beneficiary’s living descendants.",
-      "unitId": "ins-d2-life-annuities"
+      "unitId": "ins-d2-life-annuities",
+      "id": "state-insurance-producer-foundation-pilot-term-ca092c5db60bcf9d"
     },
     {
       "term": "Exclusion Ratio",
       "definition": "Formula (Investment in Contract divided by Expected Return) determining the tax-free return-of-principal percentage of each annuitized nonqualified annuity payout.",
-      "unitId": "ins-d2-life-annuities"
+      "unitId": "ins-d2-life-annuities",
+      "id": "state-insurance-producer-foundation-pilot-term-38ee5f037a2615ba",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "exclusion ratio"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ins-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ins-ch-02",
+            "chapterTitle": "Chapter 2: Life Insurance Underwriting, Policies, Provisions, Beneficiaries & Annuities",
+            "sectionId": "ins-ch-02-sec-05",
+            "sectionHeading": "Annuities, Exclusion Ratio, 1035 Exchanges, MEC 7-Pay Test & IRC §101 Taxation",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Modified Endowment Contract (MEC)",
       "definition": "Life insurance contract failing the TAMRA 7-Pay Test, permanently subjecting lifetime loans and withdrawals to LIFO ordinary taxation plus a 10% penalty before age 59½.",
-      "unitId": "ins-d2-life-annuities"
+      "unitId": "ins-d2-life-annuities",
+      "id": "state-insurance-producer-foundation-pilot-term-f81bb8dbc0def44b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "modified endowment contract (mec)",
+          "modified endowment contract",
+          "mec"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ins-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ins-ch-02",
+            "chapterTitle": "Chapter 2: Life Insurance Underwriting, Policies, Provisions, Beneficiaries & Annuities",
+            "sectionId": "ins-ch-02-sec-02",
+            "sectionHeading": "Term & Permanent Life Policies (Whole, Limited-Pay, UL, VUL, IUL & Joint Life)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ins-ch-02",
+            "chapterTitle": "Chapter 2: Life Insurance Underwriting, Policies, Provisions, Beneficiaries & Annuities",
+            "sectionId": "ins-ch-02-sec-05",
+            "sectionHeading": "Annuities, Exclusion Ratio, 1035 Exchanges, MEC 7-Pay Test & IRC §101 Taxation",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "IRC Section 1035 Exchange",
       "definition": "Federal tax rule allowing tax-free swaps from Life to Life, Life to Annuity, Annuity to Annuity, or either to qualified LTC, while disallowing Annuity to Life.",
-      "unitId": "ins-d2-life-annuities"
+      "unitId": "ins-d2-life-annuities",
+      "id": "state-insurance-producer-foundation-pilot-term-5a5d4ac68756b804"
     },
     {
       "term": "Coordination of Benefits (COB)",
       "definition": "Group health provision preventing overinsurance when covered by two plans, assigning primary coverage for dependent children via the parent Birthday Rule (month/day).",
-      "unitId": "ins-d3-accident-health-medicare"
+      "unitId": "ins-d3-accident-health-medicare",
+      "id": "state-insurance-producer-foundation-pilot-term-a070550a41c11e38",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "coordination of benefits (cob)",
+          "coordination of benefits",
+          "cob"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ins-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ins-ch-03",
+            "chapterTitle": "Chapter 3: Accident, Health, Disability, LTC, Medicare, COBRA & Health Taxation",
+            "sectionId": "ins-ch-03-sec-01",
+            "sectionHeading": "NAIC Uniform Mandatory & Optional Health Policy Provisions & Coordination of Benefits",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Capitation",
       "definition": "HMO provider reimbursement model paying primary care physicians a fixed per-member-per-month (PMPM) fee regardless of actual visit volume.",
-      "unitId": "ins-d3-accident-health-medicare"
+      "unitId": "ins-d3-accident-health-medicare",
+      "id": "state-insurance-producer-foundation-pilot-term-4ed1143205013def",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "capitation"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ins-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ins-ch-03",
+            "chapterTitle": "Chapter 3: Accident, Health, Disability, LTC, Medicare, COBRA & Health Taxation",
+            "sectionId": "ins-ch-03-sec-02",
+            "sectionHeading": "Medical Expense Plans, Managed Care (HMO/PPO/POS), HDHP/HSA, Cost-Sharing & ACA Tiers",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Health Savings Account (HSA)",
       "definition": "Portable triple-tax-advantaged medical savings account paired with a qualifying HDHP whose unused balances roll over indefinitely.",
-      "unitId": "ins-d3-accident-health-medicare"
+      "unitId": "ins-d3-accident-health-medicare",
+      "id": "state-insurance-producer-foundation-pilot-term-446ec4640270fc6e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "health savings account (hsa)",
+          "health savings account",
+          "hsa"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ins-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ins-ch-03",
+            "chapterTitle": "Chapter 3: Accident, Health, Disability, LTC, Medicare, COBRA & Health Taxation",
+            "sectionId": "ins-ch-03-sec-02",
+            "sectionHeading": "Medical Expense Plans, Managed Care (HMO/PPO/POS), HDHP/HSA, Cost-Sharing & ACA Tiers",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Elimination Period",
       "definition": "Waiting-period time deductible in Disability Income or Long-Term Care policies that must pass after onset before benefits begin; longer elimination periods lower premiums.",
-      "unitId": "ins-d3-accident-health-medicare"
+      "unitId": "ins-d3-accident-health-medicare",
+      "id": "state-insurance-producer-foundation-pilot-term-e6dc8445c7bf1e9d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "elimination period"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ins-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ins-ch-03",
+            "chapterTitle": "Chapter 3: Accident, Health, Disability, LTC, Medicare, COBRA & Health Taxation",
+            "sectionId": "ins-ch-03-sec-03",
+            "sectionHeading": "Disability Income Insurance, SSDI & Long-Term Care (LTC) Policies",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Activities of Daily Living (ADLs)",
       "definition": "Six basic self-care tasks (Bathing, Continence, Dressing, Eating, Toileting, Transferring); inability to perform 2 of 6 for >=90 days triggers tax-qualified LTC benefits.",
-      "unitId": "ins-d3-accident-health-medicare"
+      "unitId": "ins-d3-accident-health-medicare",
+      "id": "state-insurance-producer-foundation-pilot-term-e4f5a935b01e5f8c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "activities of daily living (adls)",
+          "activities of daily living",
+          "adls"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ins-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ins-ch-03",
+            "chapterTitle": "Chapter 3: Accident, Health, Disability, LTC, Medicare, COBRA & Health Taxation",
+            "sectionId": "ins-ch-03-sec-03",
+            "sectionHeading": "Disability Income Insurance, SSDI & Long-Term Care (LTC) Policies",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Medigap (Medicare Supplement)",
       "definition": "Standardized private Plans A through N designed exclusively to fill Original Medicare Part A and Part B cost-sharing gaps; cannot be sold alongside Medicare Advantage.",
-      "unitId": "ins-d3-accident-health-medicare"
+      "unitId": "ins-d3-accident-health-medicare",
+      "id": "state-insurance-producer-foundation-pilot-term-0abcb9195e661106",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "medigap (medicare supplement)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ins-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ins-ch-03",
+            "chapterTitle": "Chapter 3: Accident, Health, Disability, LTC, Medicare, COBRA & Health Taxation",
+            "sectionId": "ins-ch-03-sec-04",
+            "sectionHeading": "Medicare Parts A–D, Medigap Plans A–N, Enrollment Windows, Penalties & Medicaid",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "COBRA Continuation Coverage",
       "definition": "Federal law requiring employers with >=20 employees to offer temporary group health continuation (18, 29, or 36 months) at up to 102% (150% during disability extension) of full group cost.",
-      "unitId": "ins-d3-accident-health-medicare"
+      "unitId": "ins-d3-accident-health-medicare",
+      "id": "state-insurance-producer-foundation-pilot-term-0332af7fe60c4138"
     },
     {
       "term": "Actual Cash Value (ACV)",
       "definition": "Property valuation formula equal to current Replacement Cost minus physical depreciation at the time of loss.",
-      "unitId": "ins-d4-property-casualty"
+      "unitId": "ins-d4-property-casualty",
+      "id": "state-insurance-producer-foundation-pilot-term-7e91058a8c1bae99",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "actual cash value (acv)",
+          "actual cash value",
+          "acv"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "ins-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ins-ch-04",
+            "chapterTitle": "Chapter 4: Property & Casualty Fundamentals, Homeowners, Auto, Commercial & Flood",
+            "sectionId": "ins-ch-04-sec-01",
+            "sectionHeading": "P&C Valuation (ACV/RC/Agreed Value), Coinsurance, Pro Rata Sharing, Subrogation & Torts",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "ins-ch-04",
+            "chapterTitle": "Chapter 4: Property & Casualty Fundamentals, Homeowners, Auto, Commercial & Flood",
+            "sectionId": "ins-ch-04-sec-02",
+            "sectionHeading": "Homeowners Policies (HO-2 through HO-8), Coverages A–F Default Limits & Endorsements",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Coinsurance Clause",
       "definition": "Property policy condition penalizing underinsurance on partial losses via (Insurance Carried / Required Insurance) × Loss minus Deductible, capped at the policy limit.",
-      "unitId": "ins-d4-property-casualty"
+      "unitId": "ins-d4-property-casualty",
+      "id": "state-insurance-producer-foundation-pilot-term-85eeff4758942e02"
     },
     {
       "term": "Subrogation",
       "definition": "Insurer’s contractual right after indemnifying an insured to step into the insured’s shoes and recover damages from the negligent third party responsible for the loss.",
-      "unitId": "ins-d4-property-casualty"
+      "unitId": "ins-d4-property-casualty",
+      "id": "state-insurance-producer-foundation-pilot-term-bad75ea567be7504",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "subrogation"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ins-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ins-ch-04",
+            "chapterTitle": "Chapter 4: Property & Casualty Fundamentals, Homeowners, Auto, Commercial & Flood",
+            "sectionId": "ins-ch-04-sec-01",
+            "sectionHeading": "P&C Valuation (ACV/RC/Agreed Value), Coinsurance, Pro Rata Sharing, Subrogation & Torts",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Split Limits vs. Combined Single Limit",
       "definition": "Auto liability structure dividing payouts into Per-Person BI / Per-Accident BI / Per-Accident PD (e.g., 100/300/50) versus one flexible combined dollar cap per accident.",
-      "unitId": "ins-d4-property-casualty"
+      "unitId": "ins-d4-property-casualty",
+      "id": "state-insurance-producer-foundation-pilot-term-f9287c9954a024dc",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "split limits vs. combined single limit",
+          "split limits",
+          "combined single limit"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ins-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ins-ch-04",
+            "chapterTitle": "Chapter 4: Property & Casualty Fundamentals, Homeowners, Auto, Commercial & Flood",
+            "sectionId": "ins-ch-04-sec-03",
+            "sectionHeading": "Personal Auto Policy (PAP Parts A–F), Split vs. CSL Limits, UM/UIM & Physical Damage",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Claims-Made CGL & Retroactive Date",
       "definition": "Commercial liability trigger covering injuries occurring on or after the Retroactive Date solely when first reported during the policy period or an Extended Reporting Period (Tail).",
-      "unitId": "ins-d4-property-casualty"
+      "unitId": "ins-d4-property-casualty",
+      "id": "state-insurance-producer-foundation-pilot-term-b38fcff8b65ccd88"
     },
     {
       "term": "Exclusive Remedy & Self-Insured Retention",
       "definition": "Exclusive Remedy makes no-fault Workers’ Compensation the sole employee recovery against employers; Self-Insured Retention (SIR) is the insured’s deductible on Umbrella drop-down claims.",
-      "unitId": "ins-d4-property-casualty"
+      "unitId": "ins-d4-property-casualty",
+      "id": "state-insurance-producer-foundation-pilot-term-87205a08291e3fa8"
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7251,5 +7715,1399 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ins-diag-01-starr-contract-authority",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ins-diag-01-starr-contract-authority@ins-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/state_insurance_producer_foundation_pilot_learning_library.json#diagrams/ins-diag-01-starr-contract-authority",
+      "title": "STARR Risk Management, Contract Characteristics & Agency Authority",
+      "caption": "Visual law and regulation chart mapping STARR risk handling, insurance contract doctrines, Express/Implied/Apparent agency authority, and NAIC Unfair Trade Practices.",
+      "description": "Diagram summarizing STARR risk management methods, pure versus speculative risk, contract elements including aleatory and adhesion, Express Implied and Apparent authority, and NAIC Unfair Trade Practices such as twisting, churning, and rebating.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Risk Management (STARR), Contract Law & Agency Regulation"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "74"
+            },
+            "text": "STARR & Contract Essentials"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "102"
+            },
+            "text": "STARR: Sharing · Transfer · Avoid · Retain · Reduce"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "126"
+            },
+            "text": "Hazards: Physical · Moral (Fraud) · Morale (Careless)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "150"
+            },
+            "text": "4 Elements: Agreement · Consideration · Competent · Legal"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "174"
+            },
+            "text": "Insurable Interest: Life = App · P&C = Time of Loss"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "206"
+            },
+            "text": "Aleatory · Adhesion (Ambiguity -> Insured) · Unilateral"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "74"
+            },
+            "text": "Agency Authority & Compliance"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "102"
+            },
+            "text": "Express (Written) · Implied (Necessary) · Apparent"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "126"
+            },
+            "text": "Fiduciary Duty: Trust Account · Zero Commingling"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "150"
+            },
+            "text": "Twisting (New Carrier) vs. Churning (Same Carrier)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "174"
+            },
+            "text": "McCarran-Ferguson · FCRA · GLBA · 18 U.S.C. §1033"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "206"
+            },
+            "text": "Never Advertise State Guaranty Associations in Sales"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Risk Management (STARR), Contract Law & Agency Regulation"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "STARR & Contract Essentials"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "STARR: Sharing · Transfer · Avoid · Retain · Reduce"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Hazards: Physical · Moral (Fraud) · Morale (Careless)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "4 Elements: Agreement · Consideration · Competent · Legal"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Insurable Interest: Life = App · P&C = Time of Loss"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Aleatory · Adhesion (Ambiguity -> Insured) · Unilateral"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Agency Authority & Compliance"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Express (Written) · Implied (Necessary) · Apparent"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Fiduciary Duty: Trust Account · Zero Commingling"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Twisting (New Carrier) vs. Churning (Same Carrier)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "McCarran-Ferguson · FCRA · GLBA · 18 U.S.C. §1033"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Never Advertise State Guaranty Associations in Sales"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "STARR Risk Management, Contract Characteristics & Agency Authority",
+        "caption": "Visual law and regulation chart mapping STARR risk handling, insurance contract doctrines, Express/Implied/Apparent agency authority, and NAIC Unfair Trade Practices.",
+        "description": "Diagram summarizing STARR risk management methods, pure versus speculative risk, contract elements including aleatory and adhesion, Express Implied and Apparent authority, and NAIC Unfair Trade Practices such as twisting, churning, and rebating.",
+        "orderedLabels": [
+          "Risk Management (STARR), Contract Law & Agency Regulation",
+          "STARR & Contract Essentials",
+          "STARR: Sharing · Transfer · Avoid · Retain · Reduce",
+          "Hazards: Physical · Moral (Fraud) · Morale (Careless)",
+          "4 Elements: Agreement · Consideration · Competent · Legal",
+          "Insurable Interest: Life = App · P&C = Time of Loss",
+          "Aleatory · Adhesion (Ambiguity -> Insured) · Unilateral",
+          "Agency Authority & Compliance",
+          "Express (Written) · Implied (Necessary) · Apparent",
+          "Fiduciary Duty: Trust Account · Zero Commingling",
+          "Twisting (New Carrier) vs. Churning (Same Carrier)",
+          "McCarran-Ferguson · FCRA · GLBA · 18 U.S.C. §1033",
+          "Never Advertise State Guaranty Associations in Sales"
+        ],
+        "orderedText": "Title: STARR Risk Management, Contract Characteristics & Agency Authority\n\nCaption: Visual law and regulation chart mapping STARR risk handling, insurance contract doctrines, Express/Implied/Apparent agency authority, and NAIC Unfair Trade Practices.\n\nDescription: Diagram summarizing STARR risk management methods, pure versus speculative risk, contract elements including aleatory and adhesion, Express Implied and Apparent authority, and NAIC Unfair Trade Practices such as twisting, churning, and rebating.\n\nDiagram labels in source reading order:\n1. Risk Management (STARR), Contract Law & Agency Regulation\n2. STARR & Contract Essentials\n3. STARR: Sharing · Transfer · Avoid · Retain · Reduce\n4. Hazards: Physical · Moral (Fraud) · Morale (Careless)\n5. 4 Elements: Agreement · Consideration · Competent · Legal\n6. Insurable Interest: Life = App · P&C = Time of Loss\n7. Aleatory · Adhesion (Ambiguity -> Insured) · Unilateral\n8. Agency Authority & Compliance\n9. Express (Written) · Implied (Necessary) · Apparent\n10. Fiduciary Duty: Trust Account · Zero Commingling\n11. Twisting (New Carrier) vs. Churning (Same Carrier)\n12. McCarran-Ferguson · FCRA · GLBA · 18 U.S.C. §1033\n13. Never Advertise State Guaranty Associations in Sales"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "87343c47f83da7a2611b338608eb9f076a16c8e34ebdefaef3b4cb4e7f83e583",
+        "legacyMetadata": "9e104c8860546139f8c780f1ea731c4efa97fb630d787aaa1ce3243f51635786",
+        "nativeVector": "e3b03ff7233c1d3a3a8e61d982b43419316231c1694d60881312614571e2b61d",
+        "orderedLabels": "5335846d171f5956cd65bf4046b1c99522713d5d3b930c8bfe5840943414e175",
+        "completeTextAlternative": "3cad12847fd864b73a8d0a1dbeccbacce0a502d9c8dc39ee01e49f7377615a26"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ins-diag-02-life-policies-annuities",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ins-diag-02-life-policies-annuities@ins-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/state_insurance_producer_foundation_pilot_learning_library.json#diagrams/ins-diag-02-life-policies-annuities",
+      "title": "Life Policy Mechanics, Nonforfeiture/Dividends, Annuities & Tax Rules",
+      "caption": "Visual comparison of Term, Whole, Universal, Variable, and Indexed Life policies alongside Nonforfeiture options, Exclusion Ratio, 1035 Exchanges, and MEC 7-Pay tax rules.",
+      "description": "Diagram contrasting Term, Whole, Universal, Variable, and Indexed Life contracts alongside 2-year incontestability and suicide clauses, Extended Term default nonforfeiture, 31-day group conversion, Exclusion Ratio, 1035 exchange rules, and MEC 7-pay taxation.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Life Insurance Architecture, Options & Annuity Taxation"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Policies, Riders & Provisions"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Term ($0 CV) · Whole (Fixed) · UL (Flexible A/B)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "VUL (Separate Acct + FINRA) · IUL (Floor/Cap)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "2-Yr Incontestability & Suicide · 31-Day Group Conv."
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Nonforfeiture: Cash · Reduced Paid-Up · Extended Term*"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "*Extended Term is Automatic Default · Per Stirpes = Branch"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Annuities, 1035 & Tax Rules"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Exclusion Ratio = Investment ÷ Expected Return"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Pre-Annuitization Withdrawals: LIFO (+10% < 59.5)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "IRC §1035: Life->Annuity OK · Annuity->Life TAXABLE"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "MEC (Fails 7-Pay): DB Tax-Free · Loans LIFO +10%"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "IRC §101: Lump-Sum Life Death Benefits Tax-Free"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Life Insurance Architecture, Options & Annuity Taxation"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Policies, Riders & Provisions"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Term ($0 CV) · Whole (Fixed) · UL (Flexible A/B)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "VUL (Separate Acct + FINRA) · IUL (Floor/Cap)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "2-Yr Incontestability & Suicide · 31-Day Group Conv."
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Nonforfeiture: Cash · Reduced Paid-Up · Extended Term*"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "*Extended Term is Automatic Default · Per Stirpes = Branch"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Annuities, 1035 & Tax Rules"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Exclusion Ratio = Investment ÷ Expected Return"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Pre-Annuitization Withdrawals: LIFO (+10% < 59.5)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "IRC §1035: Life->Annuity OK · Annuity->Life TAXABLE"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "MEC (Fails 7-Pay): DB Tax-Free · Loans LIFO +10%"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "IRC §101: Lump-Sum Life Death Benefits Tax-Free"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Life Policy Mechanics, Nonforfeiture/Dividends, Annuities & Tax Rules",
+        "caption": "Visual comparison of Term, Whole, Universal, Variable, and Indexed Life policies alongside Nonforfeiture options, Exclusion Ratio, 1035 Exchanges, and MEC 7-Pay tax rules.",
+        "description": "Diagram contrasting Term, Whole, Universal, Variable, and Indexed Life contracts alongside 2-year incontestability and suicide clauses, Extended Term default nonforfeiture, 31-day group conversion, Exclusion Ratio, 1035 exchange rules, and MEC 7-pay taxation.",
+        "orderedLabels": [
+          "Life Insurance Architecture, Options & Annuity Taxation",
+          "Policies, Riders & Provisions",
+          "Term ($0 CV) · Whole (Fixed) · UL (Flexible A/B)",
+          "VUL (Separate Acct + FINRA) · IUL (Floor/Cap)",
+          "2-Yr Incontestability & Suicide · 31-Day Group Conv.",
+          "Nonforfeiture: Cash · Reduced Paid-Up · Extended Term*",
+          "*Extended Term is Automatic Default · Per Stirpes = Branch",
+          "Annuities, 1035 & Tax Rules",
+          "Exclusion Ratio = Investment ÷ Expected Return",
+          "Pre-Annuitization Withdrawals: LIFO (+10% < 59.5)",
+          "IRC §1035: Life->Annuity OK · Annuity->Life TAXABLE",
+          "MEC (Fails 7-Pay): DB Tax-Free · Loans LIFO +10%",
+          "IRC §101: Lump-Sum Life Death Benefits Tax-Free"
+        ],
+        "orderedText": "Title: Life Policy Mechanics, Nonforfeiture/Dividends, Annuities & Tax Rules\n\nCaption: Visual comparison of Term, Whole, Universal, Variable, and Indexed Life policies alongside Nonforfeiture options, Exclusion Ratio, 1035 Exchanges, and MEC 7-Pay tax rules.\n\nDescription: Diagram contrasting Term, Whole, Universal, Variable, and Indexed Life contracts alongside 2-year incontestability and suicide clauses, Extended Term default nonforfeiture, 31-day group conversion, Exclusion Ratio, 1035 exchange rules, and MEC 7-pay taxation.\n\nDiagram labels in source reading order:\n1. Life Insurance Architecture, Options & Annuity Taxation\n2. Policies, Riders & Provisions\n3. Term ($0 CV) · Whole (Fixed) · UL (Flexible A/B)\n4. VUL (Separate Acct + FINRA) · IUL (Floor/Cap)\n5. 2-Yr Incontestability & Suicide · 31-Day Group Conv.\n6. Nonforfeiture: Cash · Reduced Paid-Up · Extended Term*\n7. *Extended Term is Automatic Default · Per Stirpes = Branch\n8. Annuities, 1035 & Tax Rules\n9. Exclusion Ratio = Investment ÷ Expected Return\n10. Pre-Annuitization Withdrawals: LIFO (+10% < 59.5)\n11. IRC §1035: Life->Annuity OK · Annuity->Life TAXABLE\n12. MEC (Fails 7-Pay): DB Tax-Free · Loans LIFO +10%\n13. IRC §101: Lump-Sum Life Death Benefits Tax-Free"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "9291654bf99373760df277bc09f80875330cb57145d0666a8bc595b75ae66cf8",
+        "legacyMetadata": "dc5843592e78767c1320969780ca6d9b8e735041ccc4229a8acead204910f0aa",
+        "nativeVector": "2d3db26a272eb883b6e0c632848067e94f3daab5f3a53aec3bb6d1c8a19a9481",
+        "orderedLabels": "5b16256c96451751b8e590d58e7e09a3a568a6bb9769dd265801962323c9dc20",
+        "completeTextAlternative": "0aaceec5a18ec48c265e0d6f6e350d33b4f161b7639d52fbb9df6cd365cb1bbd"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ins-diag-03-health-medicare-cobra",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ins-diag-03-health-medicare-cobra@ins-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/state_insurance_producer_foundation_pilot_learning_library.json#diagrams/ins-diag-03-health-medicare-cobra",
+      "title": "Health Cost-Sharing, Disability/LTC, Medicare Parts A–D & COBRA Matrix",
+      "caption": "Visual decision guide covering NAIC health grace periods, deductible/coinsurance/OOP math, SSDI/LTC triggers, Medicare Parts A–D penalties, and COBRA 18/29/36-month rules.",
+      "description": "Diagram detailing NAIC 7-10-31 day health grace periods, deductible coinsurance and out-of-pocket max formulas, LTC 2-of-6 ADLs, Medicare Parts A through D with Part B 10 percent per year and Part D 1 percent per month penalties, and COBRA 18 29 and 36 month durations.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Health Provisions, Cost-Sharing, Medicare A–D & COBRA"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Health Plans, DI & Long-Term Care"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Grace: 7d Weekly · 10d Monthly · 31d Other"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "OOP = min(Max, Ded + (Bill - Ded) × Coins%)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "ACA Tiers: Bronze 60% · Silver 70% · Gold 80% · Plat 90%"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "SSDI: 5-Mo Wait · LTC: 2-of-6 ADLs or Cognitive"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "DI Tax: After-Tax In -> Tax-Free · Employer In -> Taxable"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Medicare A–D, Medigap & COBRA"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "A=Hospital · B=Medical · C=Advantage · D=Rx"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Penalties: Part B +10%/Full Yr · Part D +1%/Mo"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Medigap A–N: 6-Mo OEP w/ Part B (No Part C!)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "COBRA (>=20 Staff): 18 / 29 / 36 Mos · 102% / 150%"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "IEP = 7 Mos (3-1-3) · OEP = Oct 15–Dec 7 · 60d COBRA"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Health Provisions, Cost-Sharing, Medicare A–D & COBRA"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Health Plans, DI & Long-Term Care"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Grace: 7d Weekly · 10d Monthly · 31d Other"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "OOP = min(Max, Ded + (Bill - Ded) × Coins%)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "ACA Tiers: Bronze 60% · Silver 70% · Gold 80% · Plat 90%"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "SSDI: 5-Mo Wait · LTC: 2-of-6 ADLs or Cognitive"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "DI Tax: After-Tax In -> Tax-Free · Employer In -> Taxable"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Medicare A–D, Medigap & COBRA"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "A=Hospital · B=Medical · C=Advantage · D=Rx"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Penalties: Part B +10%/Full Yr · Part D +1%/Mo"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Medigap A–N: 6-Mo OEP w/ Part B (No Part C!)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "COBRA (>=20 Staff): 18 / 29 / 36 Mos · 102% / 150%"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "IEP = 7 Mos (3-1-3) · OEP = Oct 15–Dec 7 · 60d COBRA"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Health Cost-Sharing, Disability/LTC, Medicare Parts A–D & COBRA Matrix",
+        "caption": "Visual decision guide covering NAIC health grace periods, deductible/coinsurance/OOP math, SSDI/LTC triggers, Medicare Parts A–D penalties, and COBRA 18/29/36-month rules.",
+        "description": "Diagram detailing NAIC 7-10-31 day health grace periods, deductible coinsurance and out-of-pocket max formulas, LTC 2-of-6 ADLs, Medicare Parts A through D with Part B 10 percent per year and Part D 1 percent per month penalties, and COBRA 18 29 and 36 month durations.",
+        "orderedLabels": [
+          "Health Provisions, Cost-Sharing, Medicare A–D & COBRA",
+          "Health Plans, DI & Long-Term Care",
+          "Grace: 7d Weekly · 10d Monthly · 31d Other",
+          "OOP = min(Max, Ded + (Bill - Ded) × Coins%)",
+          "ACA Tiers: Bronze 60% · Silver 70% · Gold 80% · Plat 90%",
+          "SSDI: 5-Mo Wait · LTC: 2-of-6 ADLs or Cognitive",
+          "DI Tax: After-Tax In -> Tax-Free · Employer In -> Taxable",
+          "Medicare A–D, Medigap & COBRA",
+          "A=Hospital · B=Medical · C=Advantage · D=Rx",
+          "Penalties: Part B +10%/Full Yr · Part D +1%/Mo",
+          "Medigap A–N: 6-Mo OEP w/ Part B (No Part C!)",
+          "COBRA (>=20 Staff): 18 / 29 / 36 Mos · 102% / 150%",
+          "IEP = 7 Mos (3-1-3) · OEP = Oct 15–Dec 7 · 60d COBRA"
+        ],
+        "orderedText": "Title: Health Cost-Sharing, Disability/LTC, Medicare Parts A–D & COBRA Matrix\n\nCaption: Visual decision guide covering NAIC health grace periods, deductible/coinsurance/OOP math, SSDI/LTC triggers, Medicare Parts A–D penalties, and COBRA 18/29/36-month rules.\n\nDescription: Diagram detailing NAIC 7-10-31 day health grace periods, deductible coinsurance and out-of-pocket max formulas, LTC 2-of-6 ADLs, Medicare Parts A through D with Part B 10 percent per year and Part D 1 percent per month penalties, and COBRA 18 29 and 36 month durations.\n\nDiagram labels in source reading order:\n1. Health Provisions, Cost-Sharing, Medicare A–D & COBRA\n2. Health Plans, DI & Long-Term Care\n3. Grace: 7d Weekly · 10d Monthly · 31d Other\n4. OOP = min(Max, Ded + (Bill - Ded) × Coins%)\n5. ACA Tiers: Bronze 60% · Silver 70% · Gold 80% · Plat 90%\n6. SSDI: 5-Mo Wait · LTC: 2-of-6 ADLs or Cognitive\n7. DI Tax: After-Tax In -> Tax-Free · Employer In -> Taxable\n8. Medicare A–D, Medigap & COBRA\n9. A=Hospital · B=Medical · C=Advantage · D=Rx\n10. Penalties: Part B +10%/Full Yr · Part D +1%/Mo\n11. Medigap A–N: 6-Mo OEP w/ Part B (No Part C!)\n12. COBRA (>=20 Staff): 18 / 29 / 36 Mos · 102% / 150%\n13. IEP = 7 Mos (3-1-3) · OEP = Oct 15–Dec 7 · 60d COBRA"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "8da7f09c52a4d55ac34f5a38da8ec3052fb578e5395be3628ddbbae5d3a92546",
+        "legacyMetadata": "70a71bc83e50af49ab55d088550f68fa16a51fb0ba8843fb447693f0524ffa9c",
+        "nativeVector": "33380291d9cc8a12982fa72fa4b8f3c9e5d1babbc297196f5812a12371e592eb",
+        "orderedLabels": "96e3e1a3f2fb5797fe8972e47011faea7dc0c38807ed45e9555756fe5642246e",
+        "completeTextAlternative": "ba3b30ac5cfe177d8ad90ad0640e8b3873ad948cec2b3dd67b0b545f75cab623"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ins-diag-04-pc-coinsurance-ho3-auto",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ins-diag-04-pc-coinsurance-ho3-auto@ins-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/state_insurance_producer_foundation_pilot_learning_library.json#diagrams/ins-diag-04-pc-coinsurance-ho3-auto",
+      "title": "P&C Coinsurance Formula, HO-3 Defaults, Auto Split Limits & Commercial Lines",
+      "caption": "Visual P&C quantitative sheet summarizing ACV, Property Coinsurance, HO-3 Coverage A–F defaults, Personal Auto Split Limits, CGL Occurrence/Claims-Made, Workers’ Comp, and NFIP Flood.",
+      "description": "Diagram presenting ACV equals replacement cost minus depreciation, property coinsurance formula did over should times loss minus deductible, HO-3 defaults B 10 percent C 50 percent D 20 percent, PAP 100/300/50 split limits, CGL occurrence versus claims-made, workers compensation exclusive remedy, umbrella SIR, and NFIP flood caps.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "P&C Valuation, Coinsurance, HO-3, Auto & Commercial Lines"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Personal Lines & Core Formulas"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Coinsurance = (Did ÷ Should) × Loss − Deductible"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "ACV = RC − Depreciation · Pro Rata = (A ÷ Total) × Loss"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "HO-3 Defaults: B=10% · C=50% · D=20% of Cov A"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "PAP Split: 100/300/50 (Person BI / Acc BI / PD)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Deer Strike = OTC (Comprehensive) · PAP Excludes Mexico"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Commercial, WC, Umbrella & NFIP"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "CGL: Occurrence vs. Claims-Made (>=Retro + ERP Tail)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "BOP = Small Biz Package · Auto Symbol 1 = Any Auto"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "WC: Exclusive Remedy · Part 1 Uncapped · EMR 1.00"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Umbrella: Excess Liability + Drop-Down Minus SIR"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "NFIP Flood: 30d Wait · Res $250k/$100k · Comm $500k/$500k"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "P&C Valuation, Coinsurance, HO-3, Auto & Commercial Lines"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Personal Lines & Core Formulas"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Coinsurance = (Did ÷ Should) × Loss − Deductible"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "ACV = RC − Depreciation · Pro Rata = (A ÷ Total) × Loss"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "HO-3 Defaults: B=10% · C=50% · D=20% of Cov A"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "PAP Split: 100/300/50 (Person BI / Acc BI / PD)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Deer Strike = OTC (Comprehensive) · PAP Excludes Mexico"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Commercial, WC, Umbrella & NFIP"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "CGL: Occurrence vs. Claims-Made (>=Retro + ERP Tail)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "BOP = Small Biz Package · Auto Symbol 1 = Any Auto"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "WC: Exclusive Remedy · Part 1 Uncapped · EMR 1.00"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Umbrella: Excess Liability + Drop-Down Minus SIR"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "NFIP Flood: 30d Wait · Res $250k/$100k · Comm $500k/$500k"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "P&C Coinsurance Formula, HO-3 Defaults, Auto Split Limits & Commercial Lines",
+        "caption": "Visual P&C quantitative sheet summarizing ACV, Property Coinsurance, HO-3 Coverage A–F defaults, Personal Auto Split Limits, CGL Occurrence/Claims-Made, Workers’ Comp, and NFIP Flood.",
+        "description": "Diagram presenting ACV equals replacement cost minus depreciation, property coinsurance formula did over should times loss minus deductible, HO-3 defaults B 10 percent C 50 percent D 20 percent, PAP 100/300/50 split limits, CGL occurrence versus claims-made, workers compensation exclusive remedy, umbrella SIR, and NFIP flood caps.",
+        "orderedLabels": [
+          "P&C Valuation, Coinsurance, HO-3, Auto & Commercial Lines",
+          "Personal Lines & Core Formulas",
+          "Coinsurance = (Did ÷ Should) × Loss − Deductible",
+          "ACV = RC − Depreciation · Pro Rata = (A ÷ Total) × Loss",
+          "HO-3 Defaults: B=10% · C=50% · D=20% of Cov A",
+          "PAP Split: 100/300/50 (Person BI / Acc BI / PD)",
+          "Deer Strike = OTC (Comprehensive) · PAP Excludes Mexico",
+          "Commercial, WC, Umbrella & NFIP",
+          "CGL: Occurrence vs. Claims-Made (>=Retro + ERP Tail)",
+          "BOP = Small Biz Package · Auto Symbol 1 = Any Auto",
+          "WC: Exclusive Remedy · Part 1 Uncapped · EMR 1.00",
+          "Umbrella: Excess Liability + Drop-Down Minus SIR",
+          "NFIP Flood: 30d Wait · Res $250k/$100k · Comm $500k/$500k"
+        ],
+        "orderedText": "Title: P&C Coinsurance Formula, HO-3 Defaults, Auto Split Limits & Commercial Lines\n\nCaption: Visual P&C quantitative sheet summarizing ACV, Property Coinsurance, HO-3 Coverage A–F defaults, Personal Auto Split Limits, CGL Occurrence/Claims-Made, Workers’ Comp, and NFIP Flood.\n\nDescription: Diagram presenting ACV equals replacement cost minus depreciation, property coinsurance formula did over should times loss minus deductible, HO-3 defaults B 10 percent C 50 percent D 20 percent, PAP 100/300/50 split limits, CGL occurrence versus claims-made, workers compensation exclusive remedy, umbrella SIR, and NFIP flood caps.\n\nDiagram labels in source reading order:\n1. P&C Valuation, Coinsurance, HO-3, Auto & Commercial Lines\n2. Personal Lines & Core Formulas\n3. Coinsurance = (Did ÷ Should) × Loss − Deductible\n4. ACV = RC − Depreciation · Pro Rata = (A ÷ Total) × Loss\n5. HO-3 Defaults: B=10% · C=50% · D=20% of Cov A\n6. PAP Split: 100/300/50 (Person BI / Acc BI / PD)\n7. Deer Strike = OTC (Comprehensive) · PAP Excludes Mexico\n8. Commercial, WC, Umbrella & NFIP\n9. CGL: Occurrence vs. Claims-Made (>=Retro + ERP Tail)\n10. BOP = Small Biz Package · Auto Symbol 1 = Any Auto\n11. WC: Exclusive Remedy · Part 1 Uncapped · EMR 1.00\n12. Umbrella: Excess Liability + Drop-Down Minus SIR\n13. NFIP Flood: 30d Wait · Res $250k/$100k · Comm $500k/$500k"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "ad4d0704dcb5b643fe8051514c7756f27b316b6b581fd10d73f132cb0d942ad2",
+        "legacyMetadata": "8a9c2a219b7d6656af75bda838e492c16a9e4644e148b9692fcf297f34791d8f",
+        "nativeVector": "dd210dba307024081837a0a5079e8e50f0a8e668528516f4f655a8dc4ad1cca1",
+        "orderedLabels": "efc84ca2b39b5f7c4d8aa99a3eef457b8a8014c0ea1f434e2600c5f34376be4f",
+        "completeTextAlternative": "29979b1bd2db832b28155e3fb5b0c1a78d1c617116167414796fa1eb84a9d64d"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

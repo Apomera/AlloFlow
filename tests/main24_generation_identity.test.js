@@ -120,7 +120,7 @@ function packFixture(resourcePlan, overrides = {}) {
     addToast: vi.fn(), t: key => key, warnLog: vi.fn(),
     autoConfigureSettings: vi.fn(async () => ({ resourcePlan })),
     getGroupDifferentiationContext: () => '', getAssetManifest: () => [], getDifferentiationGrades: grade => [grade],
-    handleGenerate: vi.fn(async (type, language, keep, text, config) => ({ id: 'resource-' + config.generationIdentity, type, data: {} })),
+    handleGenerate: vi.fn(async (type, language, keep, text, config) => ({ id: 'resource-' + config.generationIdentity, type, data: generatedContent() })),
     ...overrides
   };
   for (const field of ['quizCustomInstructions', 'adventureCustomInstructions', 'frameCustomInstructions', 'brainstormCustomInstructions',
@@ -132,6 +132,9 @@ function packFixture(resourcePlan, overrides = {}) {
     'setTextFormat', 'setPersistedLessonDNA', 'setError', 'handleApplyRosterGroup', 'applyDetailedAutoConfig']) if (!deps[setter]) deps[setter] = vi.fn();
   return { deps, getRun: () => latestRun };
 }
+// f52629f8cb: a Full Pack row whose brainstorm has no activity text fails as empty and is retried,
+// so generated fixtures carry one real activity.
+function generatedContent() { return { activities: [{ title: 'Fixture activity', description: 'Talk about the source.' }] }; }
 async function runTimers(promise) {
   await vi.runAllTimersAsync();
   return promise;
@@ -163,7 +166,7 @@ describe('Full Pack activity row execution and retry', () => {
     let fail = true;
     const generate = vi.fn(async (type) => {
       if (fail) throw new Error('network temporarily unavailable');
-      return { id: 'recovered-jigsaw', type, data: {} };
+      return { id: 'recovered-jigsaw', type, data: generatedContent() };
     });
     const fixture = packFixture([{ tool: 'brainstorm', activityMode: 'jigsaw', activityConfig: { groupSize: 6 } }], { handleGenerate: generate });
     await runTimers(FullPack.handleGenerateFullPack(null, fixture.deps));

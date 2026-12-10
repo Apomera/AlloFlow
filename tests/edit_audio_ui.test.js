@@ -74,7 +74,8 @@ const splitSentences = (text) =>
 function baseProps(overrides = {}) {
   const noop = () => {};
   return {
-    t: (key) => key,
+    // Real words for the two status keys, so "settings changed" and "error" stay distinguishable.
+    t: (key) => STATUS_WORDS[key] || key,
     generatedContent: {
       id: 'resource-edit-audio',
       type: 'simplified',
@@ -108,6 +109,7 @@ function baseProps(overrides = {}) {
   };
 }
 
+const STATUS_WORDS = { 'ui_common.unsaved_changes': 'Unsaved changes', 'common.error': 'Error', 'errors.storage_full': 'Storage full' };
 function mount(props) {
   host = document.createElement('div');
   document.body.appendChild(host);
@@ -115,16 +117,16 @@ function mount(props) {
   act(() => { root.render(React.createElement(SimplifiedView, props)); });
 }
 
-// The sentence-tool labels are i18n'd (2026-08 wave) and this harness's t()
-// echoes keys, so map the readable names to their rendered key-echo forms.
+// The sentence-tool labels are i18n'd. Since 7a763f7390 _simplifiedSafeT uses the English
+// fallback when t() echoes the key (as this harness's t does), so map to those words.
 const BUTTON_LABELS = {
-  'Play audio for sentence': 'common.play',
-  'Pause audio for sentence': 'common.pause',
-  'Generate audio for sentence': 'common.generate',
-  'Record teacher audio for sentence': 'word_sounds.voice_pack_tab_record',
-  'Remove saved audio for sentence': 'common.remove',
-  'Regenerate audio for sentence': 'common.regenerate',
-  'Rebuild audio for sentence': 'common.regenerate',
+  'Play audio for sentence': 'Play',
+  'Pause audio for sentence': 'Pause',
+  'Generate audio for sentence': 'Generate',
+  'Record teacher audio for sentence': 'Record',
+  'Remove saved audio for sentence': 'Remove',
+  'Regenerate audio for sentence': 'Regenerate',
+  'Rebuild audio for sentence': 'Regenerate',
 };
 function button(label) {
   const m = label.match(/^(.*) (\d+)$/);
@@ -292,7 +294,7 @@ describe('SimplifiedView Edit Audio mode', () => {
     expect(window.__alloResolveReadAloudAudio).not.toHaveBeenCalled();
     expect(callTTS).not.toHaveBeenCalled();
     expect(rawGet).not.toHaveBeenCalled();
-    expect(host.textContent).toContain('ready for playback \u00b7 ui_common.unsaved_changes');
+    expect(host.textContent).toContain('ready for playback \u00b7 Unsaved changes');
   });
 
   it('keeps an unreadable saved clip removable and offers to rebuild it', async () => {
@@ -359,7 +361,7 @@ describe('SimplifiedView Edit Audio mode', () => {
 
     expect(audioInstances).toHaveLength(1);
     expect(audioInstances[0].src).toBe('blob:broken-saved-clip');
-    expect(host.textContent).toContain('ready for playback \u00b7 common.error');
+    expect(host.textContent).toContain('ready for playback \u00b7 Error');
     expect(button('Rebuild audio for sentence 1')).toBeTruthy();
     expect(button('Remove saved audio for sentence 1')).toBeTruthy();
     expect(host.textContent).toContain('1/2 ready for playback');
@@ -395,7 +397,7 @@ describe('SimplifiedView Edit Audio mode', () => {
     act(() => { toggle.click(); });
 
     expect(button('Rebuild audio for sentence 1')).toBeTruthy();
-    expect(host.textContent).toContain('ui_common.unsaved_changes');
+    expect(host.textContent).toContain('Unsaved changes');
     expect(host.textContent).toContain('AI voice');
     expect(host.textContent).toContain('Puck');
     expect(host.textContent).toContain('1/2 ready for playback');
@@ -414,8 +416,8 @@ describe('SimplifiedView Edit Audio mode', () => {
       await Promise.resolve();
     });
 
-    expect(host.textContent).toContain('errors.storage_full');
-    expect(host.textContent).toContain('1 common.error');
+    expect(host.textContent).toContain('Storage full');
+    expect(host.textContent).toContain('1 Error');
     expect(host.textContent).toContain('This resource reached its 12 MB saved read-aloud limit.');
   });
   it('auto-populates Edit Audio when a played karaoke clip finishes saving', async () => {

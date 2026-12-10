@@ -9,6 +9,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 const read = (rel) => readFileSync(path.join(ROOT, rel), 'utf8');
@@ -584,7 +585,7 @@ describe('Wave 157 — Workstream D: Export, Pictures, Voice, Feedback, Contrast
       ['packets-compile.html', 'about 2.3 MB.'],
       ['packets-stem-lab.html', 'about 3.4 MB.'],
       ['packets-vocab.html', 'about 4.3 MB.'],
-      ['packets-check.html', 'about 3.2 MB.'],
+      ['packets-check.html', 'about 3.4 MB.'], // 2026-12-09: 3.37 MB (paper-score form, Packets loader work).
     ];
     for (const [page, label] of mbChecks) {
       const html = read(page);
@@ -613,7 +614,7 @@ describe('Wave 157 — Workstream D: Export, Pictures, Voice, Feedback, Contrast
       'packets-sound-skills-guide.html', 'packets-compile.html', 'packets-stem-lab.html',
       'packets-vocab.html', 'packets-check.html',
     ];
-    const roots = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const roots = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     expect(deliverables.length).toBe(43);
     for (const file of deliverables) {
       const h = sha256(file);

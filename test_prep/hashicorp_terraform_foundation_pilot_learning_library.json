@@ -4798,152 +4798,578 @@
     {
       "term": "Declarative IaC",
       "definition": "Infrastructure authoring paradigm specifying the desired target end state in HCL while Terraform Core automatically derives the idempotent create/update/destroy execution plan.",
-      "unitId": "tf-d1-iac-workflow-providers"
+      "unitId": "tf-d1-iac-workflow-providers",
+      "id": "hashicorp-terraform-foundation-pilot-term-9665df082e37149c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "declarative iac"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "tf-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "tf-ch-01",
+            "chapterTitle": "Chapter 1: IaC Concepts, Terraform Core Workflow & Providers (Declarative IaC, CLI Lifecycle, Plugins, Graph & Meta-Arguments)",
+            "sectionId": "tf-ch-01-sec-01",
+            "sectionHeading": "Declarative IaC Benefits, Multi-Cloud & Provider-Agnostic Workflow",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "terraform init",
       "definition": "Idempotent initialization command that configures the state backend, downloads required provider plugins and child modules, and writes or verifies `.terraform.lock.hcl`.",
-      "unitId": "tf-d1-iac-workflow-providers"
+      "unitId": "tf-d1-iac-workflow-providers",
+      "id": "hashicorp-terraform-foundation-pilot-term-b1ef88ec369f1bb2",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "terraform init"
+        ],
+        "occurrenceCount": 9,
+        "chapterIds": [
+          "tf-ch-01",
+          "tf-ch-02",
+          "tf-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "tf-ch-01",
+            "chapterTitle": "Chapter 1: IaC Concepts, Terraform Core Workflow & Providers (Declarative IaC, CLI Lifecycle, Plugins, Graph & Meta-Arguments)",
+            "sectionId": "tf-ch-01-sec-02",
+            "sectionHeading": "Core Workflow — init, fmt, validate, plan, apply, destroy & -out Saved Plans",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "tf-ch-01",
+            "chapterTitle": "Chapter 1: IaC Concepts, Terraform Core Workflow & Providers (Declarative IaC, CLI Lifecycle, Plugins, Graph & Meta-Arguments)",
+            "sectionId": "tf-ch-01-sec-03",
+            "sectionHeading": "Providers, Plugin Architecture, required_providers, Version Constraints (~>/ >=) & .terraform.lock.hcl",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "tf-ch-02",
+            "chapterTitle": "Chapter 2: State Management, Remote Backends & Drift (tfstate Architecture, Remote Locking, Refactoring & Diagnostics)",
+            "sectionId": "tf-ch-02-sec-02",
+            "sectionHeading": "Local vs Remote Backends (S3/DynamoDB, AzureRM, GCS, HCP Terraform) & Partial Backend Configuration",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "tf-ch-03",
+            "chapterTitle": "Chapter 3: Modules, Variables, Expressions & HCL Functions (Module Scope, Precedence, Dynamic HCL & Functions)",
+            "sectionId": "tf-ch-03-sec-01",
+            "sectionHeading": "Root vs Child Modules, Public & Private Registry Sources, Semantic Pinning & Variable Scope",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "terraform validate",
       "definition": "Offline static check verifying HCL syntax, attribute types, and internal references using locally installed provider schemas without calling remote cloud APIs.",
-      "unitId": "tf-d1-iac-workflow-providers"
+      "unitId": "tf-d1-iac-workflow-providers",
+      "id": "hashicorp-terraform-foundation-pilot-term-d571a975999cac50",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "terraform validate"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "tf-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "tf-ch-01",
+            "chapterTitle": "Chapter 1: IaC Concepts, Terraform Core Workflow & Providers (Declarative IaC, CLI Lifecycle, Plugins, Graph & Meta-Arguments)",
+            "sectionId": "tf-ch-01-sec-02",
+            "sectionHeading": "Core Workflow — init, fmt, validate, plan, apply, destroy & -out Saved Plans",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Saved Execution Plan (-out)",
       "definition": "Immutable binary plan artifact produced by `terraform plan -out=tfplan` and executed verbatim by `terraform apply tfplan` without re-prompting or drift.",
-      "unitId": "tf-d1-iac-workflow-providers"
+      "unitId": "tf-d1-iac-workflow-providers",
+      "id": "hashicorp-terraform-foundation-pilot-term-752433d67359dd80",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "saved execution plan (-out)",
+          "saved execution plan",
+          "-out"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "tf-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "tf-ch-01",
+            "chapterTitle": "Chapter 1: IaC Concepts, Terraform Core Workflow & Providers (Declarative IaC, CLI Lifecycle, Plugins, Graph & Meta-Arguments)",
+            "sectionId": "tf-ch-01-sec-02",
+            "sectionHeading": "Core Workflow — init, fmt, validate, plan, apply, destroy & -out Saved Plans",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Pessimistic Version Constraint (~>)",
       "definition": "Semantic version operator allowing only the rightmost specified version digit to increment (`~> 1.2` allows `1.x`; `~> 1.2.3` allows `1.2.x`).",
-      "unitId": "tf-d1-iac-workflow-providers"
+      "unitId": "tf-d1-iac-workflow-providers",
+      "id": "hashicorp-terraform-foundation-pilot-term-57a6802d48066341"
     },
     {
       "term": "Dependency Lock File (.terraform.lock.hcl)",
       "definition": "Git-committed HCL manifest recording exact selected provider versions and SHA-256 package hashes to enforce deterministic builds across teams and CI.",
-      "unitId": "tf-d1-iac-workflow-providers"
+      "unitId": "tf-d1-iac-workflow-providers",
+      "id": "hashicorp-terraform-foundation-pilot-term-a883f2ec7a6e0317"
     },
     {
       "term": "Data Source",
       "definition": "Read-only HCL block (`data \"<type>\" \"<name>\"`) that queries existing infrastructure attributes from a provider without managing its lifecycle.",
-      "unitId": "tf-d1-iac-workflow-providers"
+      "unitId": "tf-d1-iac-workflow-providers",
+      "id": "hashicorp-terraform-foundation-pilot-term-40c265bedde30d1b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "data source"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "tf-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "tf-ch-01",
+            "chapterTitle": "Chapter 1: IaC Concepts, Terraform Core Workflow & Providers (Declarative IaC, CLI Lifecycle, Plugins, Graph & Meta-Arguments)",
+            "sectionId": "tf-ch-01-sec-04",
+            "sectionHeading": "Resources, Data Sources, Provider Aliases & Implicit vs Explicit depends_on",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Provider Alias",
       "definition": "Named alternate provider configuration (`alias = \"west\"`) passed via `provider = aws.west` to deploy resources across multiple regions or cloud accounts.",
-      "unitId": "tf-d1-iac-workflow-providers"
+      "unitId": "tf-d1-iac-workflow-providers",
+      "id": "hashicorp-terraform-foundation-pilot-term-9fdabbc015326b72"
     },
     {
       "term": "for_each Meta-Argument",
       "definition": "Resource or module scaling meta-argument iterating over a map or set of strings so instances receive stable string-keyed addresses unaffected by middle removals.",
-      "unitId": "tf-d1-iac-workflow-providers"
+      "unitId": "tf-d1-iac-workflow-providers",
+      "id": "hashicorp-terraform-foundation-pilot-term-90cffb281934b33a"
     },
     {
       "term": "lifecycle create_before_destroy",
       "definition": "Resource lifecycle rule instructing Terraform to provision a replacement object before destroying the existing one to minimize service disruption.",
-      "unitId": "tf-d1-iac-workflow-providers"
+      "unitId": "tf-d1-iac-workflow-providers",
+      "id": "hashicorp-terraform-foundation-pilot-term-2a60f5ca125d8b29"
     },
     {
       "term": "terraform.tfstate",
       "definition": "JSON state file mapping HCL resource addresses to real-world cloud IDs, storing destroy-order dependency metadata, and caching attributes for performance.",
-      "unitId": "tf-d2-state-backends-drift"
+      "unitId": "tf-d2-state-backends-drift",
+      "id": "hashicorp-terraform-foundation-pilot-term-f0543f47d07eca9d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "terraform.tfstate"
+        ],
+        "occurrenceCount": 9,
+        "chapterIds": [
+          "tf-ch-02",
+          "tf-ch-03",
+          "tf-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "tf-ch-02",
+            "chapterTitle": "Chapter 2: State Management, Remote Backends & Drift (tfstate Architecture, Remote Locking, Refactoring & Diagnostics)",
+            "sectionId": "tf-ch-02-sec-01",
+            "sectionHeading": "Purpose of terraform.tfstate, Resource Mapping, Metadata & Performance Refresh",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "tf-ch-02",
+            "chapterTitle": "Chapter 2: State Management, Remote Backends & Drift (tfstate Architecture, Remote Locking, Refactoring & Diagnostics)",
+            "sectionId": "tf-ch-02-sec-02",
+            "sectionHeading": "Local vs Remote Backends (S3/DynamoDB, AzureRM, GCS, HCP Terraform) & Partial Backend Configuration",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "tf-ch-02",
+            "chapterTitle": "Chapter 2: State Management, Remote Backends & Drift (tfstate Architecture, Remote Locking, Refactoring & Diagnostics)",
+            "sectionId": "tf-ch-02-sec-03",
+            "sectionHeading": "State Locking, force-unlock, Encryption at Rest/Transit & Sensitive Data Hygiene",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "tf-ch-03",
+            "chapterTitle": "Chapter 3: Modules, Variables, Expressions & HCL Functions (Module Scope, Precedence, Dynamic HCL & Functions)",
+            "sectionId": "tf-ch-03-sec-03",
+            "sectionHeading": "Variable Definition Precedence Order (TF_VAR_, terraform.tfvars, *.auto.tfvars, -var) & sensitive = true",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "tf-ch-04",
+            "chapterTitle": "Chapter 4: HCP Terraform, Workspaces & Enterprise Governance (Workspaces, Runs, Private Registry, Sentinel/OPA & Security)",
+            "sectionId": "tf-ch-04-sec-01",
+            "sectionHeading": "CLI Workspaces (default vs Named) vs HCP Terraform Workspaces",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "State Lineage & Serial",
       "definition": "Integrity fields inside state JSON where `lineage` is a unique state-history UUID and `serial` increments monotonically on every state write.",
-      "unitId": "tf-d2-state-backends-drift"
+      "unitId": "tf-d2-state-backends-drift",
+      "id": "hashicorp-terraform-foundation-pilot-term-60e4ba486c290800"
     },
     {
       "term": "Partial Backend Configuration",
       "definition": "Pattern omitting sensitive or per-environment backend settings from HCL and injecting them via `terraform init -backend-config=...` because backends forbid variable interpolation.",
-      "unitId": "tf-d2-state-backends-drift"
+      "unitId": "tf-d2-state-backends-drift",
+      "id": "hashicorp-terraform-foundation-pilot-term-6b832aa645836491",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "partial backend configuration"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "tf-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "tf-ch-02",
+            "chapterTitle": "Chapter 2: State Management, Remote Backends & Drift (tfstate Architecture, Remote Locking, Refactoring & Diagnostics)",
+            "sectionId": "tf-ch-02-sec-02",
+            "sectionHeading": "Local vs Remote Backends (S3/DynamoDB, AzureRM, GCS, HCP Terraform) & Partial Backend Configuration",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "State Locking & force-unlock",
       "definition": "Automatic remote backend concurrency guard preventing simultaneous state writes; stale locks from crashed runs are cleared with `terraform force-unlock <LOCK_ID>` once idle.",
-      "unitId": "tf-d2-state-backends-drift"
+      "unitId": "tf-d2-state-backends-drift",
+      "id": "hashicorp-terraform-foundation-pilot-term-0ca391fade33cd02"
     },
     {
       "term": "moved Block",
       "definition": "Declarative, version-controlled refactoring block (`moved { from = ... to = ... }`) that renames or modularizes resources cleanly inside normal `plan`/`apply` runs without recreation.",
-      "unitId": "tf-d2-state-backends-drift"
+      "unitId": "tf-d2-state-backends-drift",
+      "id": "hashicorp-terraform-foundation-pilot-term-4274e2fa1eae16ae"
     },
     {
       "term": "removed Block",
       "definition": "Declarative block (`removed { from = ... lifecycle { destroy = false } }`) instructing Terraform to stop tracking a resource in state while leaving real infrastructure intact.",
-      "unitId": "tf-d2-state-backends-drift"
+      "unitId": "tf-d2-state-backends-drift",
+      "id": "hashicorp-terraform-foundation-pilot-term-9f14d57f1cd77917"
     },
     {
       "term": "Declarative import Block",
       "definition": "Version-controlled HCL block (`import { to = ... id = ... }`) that previews adopting existing infrastructure during `plan` and pairs with `-generate-config-out` to scaffold HCL.",
-      "unitId": "tf-d2-state-backends-drift"
+      "unitId": "tf-d2-state-backends-drift",
+      "id": "hashicorp-terraform-foundation-pilot-term-b108b5500b478b72"
     },
     {
       "term": "-refresh-only Mode",
       "definition": "Safe `plan`/`apply` mode replacing deprecated `terraform refresh` to preview and reconcile external infrastructure drift into state without changing cloud resources.",
-      "unitId": "tf-d2-state-backends-drift"
+      "unitId": "tf-d2-state-backends-drift",
+      "id": "hashicorp-terraform-foundation-pilot-term-2086e4194b222e34"
     },
     {
       "term": "-replace Flag",
       "definition": "Planning flag (`terraform apply -replace=\"<addr>\"`) replacing deprecated `terraform taint` to force recreation of a specific resource safely within a reviewed plan.",
-      "unitId": "tf-d2-state-backends-drift"
+      "unitId": "tf-d2-state-backends-drift",
+      "id": "hashicorp-terraform-foundation-pilot-term-60119ae28360a0b0"
     },
     {
       "term": "TF_LOG & TF_LOG_PATH",
       "definition": "Diagnostic environment variables enabling Terraform Core and provider logging (`TRACE` most verbose down to `ERROR`) and persisting output to a log file.",
-      "unitId": "tf-d2-state-backends-drift"
+      "unitId": "tf-d2-state-backends-drift",
+      "id": "hashicorp-terraform-foundation-pilot-term-99a4c56187425694"
     },
     {
       "term": "Root vs. Child Module",
       "definition": "The root module is the active working directory; child modules are encapsulated reusable directories or Registry packages invoked via `module {}` blocks exposing values solely via `output` blocks.",
-      "unitId": "tf-d3-modules-variables-hcl"
+      "unitId": "tf-d3-modules-variables-hcl",
+      "id": "hashicorp-terraform-foundation-pilot-term-98929210b65c1fec",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "root vs. child module",
+          "root",
+          "child module"
+        ],
+        "occurrenceCount": 8,
+        "chapterIds": [
+          "tf-ch-02",
+          "tf-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "tf-ch-02",
+            "chapterTitle": "Chapter 2: State Management, Remote Backends & Drift (tfstate Architecture, Remote Locking, Refactoring & Diagnostics)",
+            "sectionId": "tf-ch-02-sec-04",
+            "sectionHeading": "State Operations — terraform state list/show/mv/rm, moved Blocks, removed Blocks & import Blocks vs terraform import",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "tf-ch-03",
+            "chapterTitle": "Chapter 3: Modules, Variables, Expressions & HCL Functions (Module Scope, Precedence, Dynamic HCL & Functions)",
+            "sectionId": "tf-ch-03-sec-01",
+            "sectionHeading": "Root vs Child Modules, Public & Private Registry Sources, Semantic Pinning & Variable Scope",
+            "occurrences": 5
+          },
+          {
+            "chapterId": "tf-ch-03",
+            "chapterTitle": "Chapter 3: Modules, Variables, Expressions & HCL Functions (Module Scope, Precedence, Dynamic HCL & Functions)",
+            "sectionId": "tf-ch-03-sec-02",
+            "sectionHeading": "Input Variables, outputs, locals, Type Constraints (string/number/bool/list/set/map/object) & Validation Blocks",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Variable Definition Precedence",
       "definition": "Strict 6-tier override ladder from lowest (`default`, `TF_VAR_`, `terraform.tfvars`, `terraform.tfvars.json`, `*.auto.tfvars`) to highest (`-var`/`-var-file`, last CLI flag wins).",
-      "unitId": "tf-d3-modules-variables-hcl"
+      "unitId": "tf-d3-modules-variables-hcl",
+      "id": "hashicorp-terraform-foundation-pilot-term-9969efd49b0bf68b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "variable definition precedence"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "tf-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "tf-ch-03",
+            "chapterTitle": "Chapter 3: Modules, Variables, Expressions & HCL Functions (Module Scope, Precedence, Dynamic HCL & Functions)",
+            "sectionId": "tf-ch-03-sec-03",
+            "sectionHeading": "Variable Definition Precedence Order (TF_VAR_, terraform.tfvars, *.auto.tfvars, -var) & sensitive = true",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Splat Operator ([*])",
       "definition": "Concise HCL projection extracting an attribute across all elements of a list (`aws_instance.web[*].id`); `for_each` resource maps must first be wrapped with `values()`.",
-      "unitId": "tf-d3-modules-variables-hcl"
+      "unitId": "tf-d3-modules-variables-hcl",
+      "id": "hashicorp-terraform-foundation-pilot-term-3f3807725259ae92",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "splat operator ([*])",
+          "splat operator"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "tf-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "tf-ch-03",
+            "chapterTitle": "Chapter 3: Modules, Variables, Expressions & HCL Functions (Module Scope, Precedence, Dynamic HCL & Functions)",
+            "sectionId": "tf-ch-03-sec-04",
+            "sectionHeading": "Expressions — Conditional Ternary, for Expressions, Splat [*], dynamic Blocks & Templates",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "dynamic Block",
       "definition": "HCL construct iterating over a collection with `for_each` to generate repeatable nested blocks (such as `ingress` rules) inside a single resource or data source.",
-      "unitId": "tf-d3-modules-variables-hcl"
+      "unitId": "tf-d3-modules-variables-hcl",
+      "id": "hashicorp-terraform-foundation-pilot-term-714e9821bb184dbc"
     },
     {
       "term": "cidrsubnet & cidrhost",
       "definition": "Built-in IP networking functions where `cidrsubnet(prefix, newbits, netnum)` carves `2^newbits` equal sub-blocks and `cidrhost(prefix, hostnum)` returns a specific host IP.",
-      "unitId": "tf-d3-modules-variables-hcl"
+      "unitId": "tf-d3-modules-variables-hcl",
+      "id": "hashicorp-terraform-foundation-pilot-term-8f2e7a26ca41c5e4"
     },
     {
       "term": "CLI vs. HCP Workspaces",
       "definition": "CLI workspaces manage multiple state files sharing one backend (`default` undeletable); HCP Terraform workspaces provide isolated encrypted state, variables, OIDC creds, RBAC, and run logs.",
-      "unitId": "tf-d4-hcp-workspaces-governance"
+      "unitId": "tf-d4-hcp-workspaces-governance",
+      "id": "hashicorp-terraform-foundation-pilot-term-86433370e095080f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cli vs. hcp workspaces",
+          "cli",
+          "hcp workspaces"
+        ],
+        "occurrenceCount": 22,
+        "chapterIds": [
+          "tf-ch-01",
+          "tf-ch-02",
+          "tf-ch-03",
+          "tf-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "tf-ch-01",
+            "chapterTitle": "Chapter 1: IaC Concepts, Terraform Core Workflow & Providers (Declarative IaC, CLI Lifecycle, Plugins, Graph & Meta-Arguments)",
+            "sectionId": "tf-ch-01-sec-02",
+            "sectionHeading": "Core Workflow — init, fmt, validate, plan, apply, destroy & -out Saved Plans",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "tf-ch-02",
+            "chapterTitle": "Chapter 2: State Management, Remote Backends & Drift (tfstate Architecture, Remote Locking, Refactoring & Diagnostics)",
+            "sectionId": "tf-ch-02-sec-01",
+            "sectionHeading": "Purpose of terraform.tfstate, Resource Mapping, Metadata & Performance Refresh",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "tf-ch-02",
+            "chapterTitle": "Chapter 2: State Management, Remote Backends & Drift (tfstate Architecture, Remote Locking, Refactoring & Diagnostics)",
+            "sectionId": "tf-ch-02-sec-03",
+            "sectionHeading": "State Locking, force-unlock, Encryption at Rest/Transit & Sensitive Data Hygiene",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "tf-ch-02",
+            "chapterTitle": "Chapter 2: State Management, Remote Backends & Drift (tfstate Architecture, Remote Locking, Refactoring & Diagnostics)",
+            "sectionId": "tf-ch-02-sec-04",
+            "sectionHeading": "State Operations — terraform state list/show/mv/rm, moved Blocks, removed Blocks & import Blocks vs terraform import",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "tf-ch-03",
+            "chapterTitle": "Chapter 3: Modules, Variables, Expressions & HCL Functions (Module Scope, Precedence, Dynamic HCL & Functions)",
+            "sectionId": "tf-ch-03-sec-02",
+            "sectionHeading": "Input Variables, outputs, locals, Type Constraints (string/number/bool/list/set/map/object) & Validation Blocks",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "tf-ch-03",
+            "chapterTitle": "Chapter 3: Modules, Variables, Expressions & HCL Functions (Module Scope, Precedence, Dynamic HCL & Functions)",
+            "sectionId": "tf-ch-03-sec-03",
+            "sectionHeading": "Variable Definition Precedence Order (TF_VAR_, terraform.tfvars, *.auto.tfvars, -var) & sensitive = true",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "tf-ch-04",
+            "chapterTitle": "Chapter 4: HCP Terraform, Workspaces & Enterprise Governance (Workspaces, Runs, Private Registry, Sentinel/OPA & Security)",
+            "sectionId": "tf-ch-04-sec-01",
+            "sectionHeading": "CLI Workspaces (default vs Named) vs HCP Terraform Workspaces",
+            "occurrences": 8
+          },
+          {
+            "chapterId": "tf-ch-04",
+            "chapterTitle": "Chapter 4: HCP Terraform, Workspaces & Enterprise Governance (Workspaces, Runs, Private Registry, Sentinel/OPA & Security)",
+            "sectionId": "tf-ch-04-sec-02",
+            "sectionHeading": "HCP Terraform Execution Modes (Remote/Local/Agent), VCS/CLI/API-Driven Runs & Speculative Plans",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "HCP Execution Modes",
       "definition": "Per-workspace runtime settings: `Remote` (managed HCP workers), `Local` (state backend only, no policy/cost checks), and `Agent` (self-hosted outbound HTTPS polling inside private networks).",
-      "unitId": "tf-d4-hcp-workspaces-governance"
+      "unitId": "tf-d4-hcp-workspaces-governance",
+      "id": "hashicorp-terraform-foundation-pilot-term-3ba047410dddcd76"
     },
     {
       "term": "Speculative Plan",
       "definition": "Read-only HCP Terraform plan preview triggered by VCS pull requests or CLI `plan` that displays diffs without locking state and can never be applied.",
-      "unitId": "tf-d4-hcp-workspaces-governance"
+      "unitId": "tf-d4-hcp-workspaces-governance",
+      "id": "hashicorp-terraform-foundation-pilot-term-70029dc313b333ec",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "speculative plan"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "tf-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "tf-ch-04",
+            "chapterTitle": "Chapter 4: HCP Terraform, Workspaces & Enterprise Governance (Workspaces, Runs, Private Registry, Sentinel/OPA & Security)",
+            "sectionId": "tf-ch-04-sec-02",
+            "sectionHeading": "HCP Terraform Execution Modes (Remote/Local/Agent), VCS/CLI/API-Driven Runs & Speculative Plans",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Sentinel & OPA Policy-as-Code",
       "definition": "Post-plan, pre-apply compliance guardrails supporting Sentinel (`advisory`, `soft-mandatory`, `hard-mandatory`) and OPA Rego (`advisory`, `mandatory`) alongside Cost Estimation.",
-      "unitId": "tf-d4-hcp-workspaces-governance"
+      "unitId": "tf-d4-hcp-workspaces-governance",
+      "id": "hashicorp-terraform-foundation-pilot-term-80f797d49004d403"
     },
     {
       "term": "Dynamic Provider Credentials (OIDC)",
       "definition": "Zero-static-secret HCP Terraform authentication issuing short-lived signed JWT tokens per run phase exchanged with AWS, Azure, GCP, or Vault for ephemeral least-privilege credentials.",
-      "unitId": "tf-d4-hcp-workspaces-governance"
+      "unitId": "tf-d4-hcp-workspaces-governance",
+      "id": "hashicorp-terraform-foundation-pilot-term-472375ab45d8cc9a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dynamic provider credentials (oidc)",
+          "dynamic provider credentials",
+          "oidc"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "tf-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "tf-ch-04",
+            "chapterTitle": "Chapter 4: HCP Terraform, Workspaces & Enterprise Governance (Workspaces, Runs, Private Registry, Sentinel/OPA & Security)",
+            "sectionId": "tf-ch-04-sec-03",
+            "sectionHeading": "Private Module & Provider Registries, Variable Sets & Run Triggers",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "tf-ch-04",
+            "chapterTitle": "Chapter 4: HCP Terraform, Workspaces & Enterprise Governance (Workspaces, Runs, Private Registry, Sentinel/OPA & Security)",
+            "sectionId": "tf-ch-04-sec-05",
+            "sectionHeading": "RBAC Teams/Permissions, Audit Logging, Dynamic Credentials/OIDC, Vault Integration & Security Best Practices",
+            "occurrences": 3
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7156,5 +7582,1555 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "tf-diag-01-iac-workflow-providers",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "tf-diag-01-iac-workflow-providers@tf-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/hashicorp_terraform_foundation_pilot_learning_library.json#diagrams/tf-diag-01-iac-workflow-providers",
+      "title": "Terraform D1: Core Write-Plan-Apply Workflow, Provider Lockfile, Dependency Graph & Meta-Arguments",
+      "caption": "Visual blueprint linking declarative multi-cloud IaC, the init/fmt/validate/plan -out/apply CLI lifecycle, pessimistic ~> constraints and .terraform.lock.hcl, implicit vs. depends_on graphs, and count/for_each/lifecycle rules.",
+      "description": "Diagram summarizing declarative multi-cloud Terraform IaC workflow with init, fmt, validate offline check, plan -out saved plan, apply, and destroy; provider plugin architecture with required_providers, pessimistic version operator tilde-greater-than, and committing .terraform.lock.hcl while ignoring .terraform; resources versus read-only data sources, provider aliases, implicit versus explicit depends_on; and meta-arguments count, for_each, lifecycle create_before_destroy, prevent_destroy, ignore_changes, replace_triggered_by, and provisioners as last resort.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D1: IaC Workflow, Providers, Graph & Meta-Arguments"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Core CLI Workflow & Providers"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "init -> fmt / validate (offline) -> plan -out -> apply"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Multi-Cloud Declarative Idempotent Convergence"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "plan -detailed-exitcode: 0=None · 1=Err · 2=Diff"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "~> 1.2 (>=1.2,<2.0) · ~> 1.2.3 (>=1.2.3,<1.3.0)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Commit .terraform.lock.hcl · Ignore .terraform/"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Upgrade intentionally via terraform init -upgrade"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Resources, Graph & Meta-Arguments"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "resource (CRUD) vs data (Read-Only) · provider Alias"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Implicit Ref Graph (default) · depends_on (Hidden)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "count [0 to N-1] vs for_each (Map/Set Stable Keys)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "lifecycle: create_before_destroy · prevent_destroy"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "lifecycle: ignore_changes · replace_triggered_by"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Provisioners (local/remote-exec) = Last Resort Only"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D1: IaC Workflow, Providers, Graph & Meta-Arguments"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Core CLI Workflow & Providers"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "init -> fmt / validate (offline) -> plan -out -> apply"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Multi-Cloud Declarative Idempotent Convergence"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "plan -detailed-exitcode: 0=None · 1=Err · 2=Diff"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "~> 1.2 (>=1.2,<2.0) · ~> 1.2.3 (>=1.2.3,<1.3.0)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Commit .terraform.lock.hcl · Ignore .terraform/"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Upgrade intentionally via terraform init -upgrade"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Resources, Graph & Meta-Arguments"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "resource (CRUD) vs data (Read-Only) · provider Alias"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Implicit Ref Graph (default) · depends_on (Hidden)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "count [0 to N-1] vs for_each (Map/Set Stable Keys)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "lifecycle: create_before_destroy · prevent_destroy"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "lifecycle: ignore_changes · replace_triggered_by"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Provisioners (local/remote-exec) = Last Resort Only"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Terraform D1: Core Write-Plan-Apply Workflow, Provider Lockfile, Dependency Graph & Meta-Arguments",
+        "caption": "Visual blueprint linking declarative multi-cloud IaC, the init/fmt/validate/plan -out/apply CLI lifecycle, pessimistic ~> constraints and .terraform.lock.hcl, implicit vs. depends_on graphs, and count/for_each/lifecycle rules.",
+        "description": "Diagram summarizing declarative multi-cloud Terraform IaC workflow with init, fmt, validate offline check, plan -out saved plan, apply, and destroy; provider plugin architecture with required_providers, pessimistic version operator tilde-greater-than, and committing .terraform.lock.hcl while ignoring .terraform; resources versus read-only data sources, provider aliases, implicit versus explicit depends_on; and meta-arguments count, for_each, lifecycle create_before_destroy, prevent_destroy, ignore_changes, replace_triggered_by, and provisioners as last resort.",
+        "orderedLabels": [
+          "D1: IaC Workflow, Providers, Graph & Meta-Arguments",
+          "Core CLI Workflow & Providers",
+          "init -> fmt / validate (offline) -> plan -out -> apply",
+          "Multi-Cloud Declarative Idempotent Convergence",
+          "plan -detailed-exitcode: 0=None · 1=Err · 2=Diff",
+          "~> 1.2 (>=1.2,<2.0) · ~> 1.2.3 (>=1.2.3,<1.3.0)",
+          "Commit .terraform.lock.hcl · Ignore .terraform/",
+          "Upgrade intentionally via terraform init -upgrade",
+          "Resources, Graph & Meta-Arguments",
+          "resource (CRUD) vs data (Read-Only) · provider Alias",
+          "Implicit Ref Graph (default) · depends_on (Hidden)",
+          "count [0 to N-1] vs for_each (Map/Set Stable Keys)",
+          "lifecycle: create_before_destroy · prevent_destroy",
+          "lifecycle: ignore_changes · replace_triggered_by",
+          "Provisioners (local/remote-exec) = Last Resort Only"
+        ],
+        "orderedText": "Title: Terraform D1: Core Write-Plan-Apply Workflow, Provider Lockfile, Dependency Graph & Meta-Arguments\n\nCaption: Visual blueprint linking declarative multi-cloud IaC, the init/fmt/validate/plan -out/apply CLI lifecycle, pessimistic ~> constraints and .terraform.lock.hcl, implicit vs. depends_on graphs, and count/for_each/lifecycle rules.\n\nDescription: Diagram summarizing declarative multi-cloud Terraform IaC workflow with init, fmt, validate offline check, plan -out saved plan, apply, and destroy; provider plugin architecture with required_providers, pessimistic version operator tilde-greater-than, and committing .terraform.lock.hcl while ignoring .terraform; resources versus read-only data sources, provider aliases, implicit versus explicit depends_on; and meta-arguments count, for_each, lifecycle create_before_destroy, prevent_destroy, ignore_changes, replace_triggered_by, and provisioners as last resort.\n\nDiagram labels in source reading order:\n1. D1: IaC Workflow, Providers, Graph & Meta-Arguments\n2. Core CLI Workflow & Providers\n3. init -> fmt / validate (offline) -> plan -out -> apply\n4. Multi-Cloud Declarative Idempotent Convergence\n5. plan -detailed-exitcode: 0=None · 1=Err · 2=Diff\n6. ~> 1.2 (>=1.2,<2.0) · ~> 1.2.3 (>=1.2.3,<1.3.0)\n7. Commit .terraform.lock.hcl · Ignore .terraform/\n8. Upgrade intentionally via terraform init -upgrade\n9. Resources, Graph & Meta-Arguments\n10. resource (CRUD) vs data (Read-Only) · provider Alias\n11. Implicit Ref Graph (default) · depends_on (Hidden)\n12. count [0 to N-1] vs for_each (Map/Set Stable Keys)\n13. lifecycle: create_before_destroy · prevent_destroy\n14. lifecycle: ignore_changes · replace_triggered_by\n15. Provisioners (local/remote-exec) = Last Resort Only"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "4d819c14aa288edfc0d3d7abf284172d2acf345ff4f7ebad39e8ed78220ab6a9",
+        "legacyMetadata": "5ce2713543b3965a69daa6015e3a9e47b711a6e6f7165e4ce1a1cd8c8c5bfeaa",
+        "nativeVector": "5a49cb4c566eb4fc78d169c1c388db04f0032f0f20aad7f7cd8f6d971a6e24c0",
+        "orderedLabels": "5a380bcadeb2b32992c82b7ea8a3393014a195058d76bfe9650dda1b8d244b14",
+        "completeTextAlternative": "8d5b2e5ae0b8f69fb0fd256279d6222dbb8de73979daee21315c2b5ab98f3d15"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "tf-diag-02-state-backends-drift",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "tf-diag-02-state-backends-drift@tf-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/hashicorp_terraform_foundation_pilot_learning_library.json#diagrams/tf-diag-02-state-backends-drift",
+      "title": "Terraform D2: State Architecture, Remote Backends, Locking, Declarative Refactoring & Drift Recovery",
+      "caption": "Visual state management guide covering tfstate purpose, remote backends and partial configuration, locking and plaintext secret hygiene, moved/removed/import blocks, and -refresh-only/-replace/TF_LOG diagnostics.",
+      "description": "Diagram detailing terraform.tfstate four functions mapping metadata cache and sync with serial and lineage protection; remote backends S3 AzureRM GCS HCP Terraform and partial -backend-config initialization with -migrate-state versus -reconfigure; automatic locking, force-unlock, encryption at rest and transit, and plaintext secret warning; state list show mv rm plus declarative moved, removed, and import blocks with -generate-config-out; and drift management via -refresh-only, -replace over deprecated taint, and TF_LOG TRACE to ERROR with TF_LOG_PATH.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D2: State Management, Remote Backends & Drift"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "State Purpose, Backends & Security"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "tfstate: Map IDs · Metadata · Cache · Team Sync"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "serial + lineage Guard · NEVER Hand-Edit tfstate"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Backends: S3 / AzureRM / GCS / HCP (No var. Refs)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Partial: init -backend-config · -migrate-state"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Auto Lock · force-unlock <ID> (Verify Idle First)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Plaintext Secrets in State -> Encrypt + Remote IAM"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Refactoring, Import & Drift Debugging"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "state list / show / mv (Rename) / rm (Untrack)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Declarative: moved {} & removed { destroy=false }"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "import {} + -generate-config-out vs CLI import"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Drift Sync: apply -refresh-only (Replaces refresh)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Force Swap: apply -replace=<addr> (Replaces taint)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "TF_LOG: TRACE > DEBUG > INFO > WARN > ERROR"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D2: State Management, Remote Backends & Drift"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "State Purpose, Backends & Security"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "tfstate: Map IDs · Metadata · Cache · Team Sync"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "serial + lineage Guard · NEVER Hand-Edit tfstate"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Backends: S3 / AzureRM / GCS / HCP (No var. Refs)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Partial: init -backend-config · -migrate-state"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Auto Lock · force-unlock <ID> (Verify Idle First)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Plaintext Secrets in State -> Encrypt + Remote IAM"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Refactoring, Import & Drift Debugging"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "state list / show / mv (Rename) / rm (Untrack)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Declarative: moved {} & removed { destroy=false }"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "import {} + -generate-config-out vs CLI import"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Drift Sync: apply -refresh-only (Replaces refresh)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Force Swap: apply -replace=<addr> (Replaces taint)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "TF_LOG: TRACE > DEBUG > INFO > WARN > ERROR"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Terraform D2: State Architecture, Remote Backends, Locking, Declarative Refactoring & Drift Recovery",
+        "caption": "Visual state management guide covering tfstate purpose, remote backends and partial configuration, locking and plaintext secret hygiene, moved/removed/import blocks, and -refresh-only/-replace/TF_LOG diagnostics.",
+        "description": "Diagram detailing terraform.tfstate four functions mapping metadata cache and sync with serial and lineage protection; remote backends S3 AzureRM GCS HCP Terraform and partial -backend-config initialization with -migrate-state versus -reconfigure; automatic locking, force-unlock, encryption at rest and transit, and plaintext secret warning; state list show mv rm plus declarative moved, removed, and import blocks with -generate-config-out; and drift management via -refresh-only, -replace over deprecated taint, and TF_LOG TRACE to ERROR with TF_LOG_PATH.",
+        "orderedLabels": [
+          "D2: State Management, Remote Backends & Drift",
+          "State Purpose, Backends & Security",
+          "tfstate: Map IDs · Metadata · Cache · Team Sync",
+          "serial + lineage Guard · NEVER Hand-Edit tfstate",
+          "Backends: S3 / AzureRM / GCS / HCP (No var. Refs)",
+          "Partial: init -backend-config · -migrate-state",
+          "Auto Lock · force-unlock <ID> (Verify Idle First)",
+          "Plaintext Secrets in State -> Encrypt + Remote IAM",
+          "Refactoring, Import & Drift Debugging",
+          "state list / show / mv (Rename) / rm (Untrack)",
+          "Declarative: moved {} & removed { destroy=false }",
+          "import {} + -generate-config-out vs CLI import",
+          "Drift Sync: apply -refresh-only (Replaces refresh)",
+          "Force Swap: apply -replace=<addr> (Replaces taint)",
+          "TF_LOG: TRACE > DEBUG > INFO > WARN > ERROR"
+        ],
+        "orderedText": "Title: Terraform D2: State Architecture, Remote Backends, Locking, Declarative Refactoring & Drift Recovery\n\nCaption: Visual state management guide covering tfstate purpose, remote backends and partial configuration, locking and plaintext secret hygiene, moved/removed/import blocks, and -refresh-only/-replace/TF_LOG diagnostics.\n\nDescription: Diagram detailing terraform.tfstate four functions mapping metadata cache and sync with serial and lineage protection; remote backends S3 AzureRM GCS HCP Terraform and partial -backend-config initialization with -migrate-state versus -reconfigure; automatic locking, force-unlock, encryption at rest and transit, and plaintext secret warning; state list show mv rm plus declarative moved, removed, and import blocks with -generate-config-out; and drift management via -refresh-only, -replace over deprecated taint, and TF_LOG TRACE to ERROR with TF_LOG_PATH.\n\nDiagram labels in source reading order:\n1. D2: State Management, Remote Backends & Drift\n2. State Purpose, Backends & Security\n3. tfstate: Map IDs · Metadata · Cache · Team Sync\n4. serial + lineage Guard · NEVER Hand-Edit tfstate\n5. Backends: S3 / AzureRM / GCS / HCP (No var. Refs)\n6. Partial: init -backend-config · -migrate-state\n7. Auto Lock · force-unlock <ID> (Verify Idle First)\n8. Plaintext Secrets in State -> Encrypt + Remote IAM\n9. Refactoring, Import & Drift Debugging\n10. state list / show / mv (Rename) / rm (Untrack)\n11. Declarative: moved {} & removed { destroy=false }\n12. import {} + -generate-config-out vs CLI import\n13. Drift Sync: apply -refresh-only (Replaces refresh)\n14. Force Swap: apply -replace=<addr> (Replaces taint)\n15. TF_LOG: TRACE > DEBUG > INFO > WARN > ERROR"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "3942e39e2626fed8a9c209aceafb39287c8c5b5bc624f2acc63527f3879d5316",
+        "legacyMetadata": "bf481be072e97d5d5c741d39b3b90c67fd17a8413b9f49136ed2eacb12211b08",
+        "nativeVector": "be2726d5c637466f67e9ea09ad62ed842961b3abd046810e43bb4e67f1ae080d",
+        "orderedLabels": "d1d9553aad24a0592d586ee04e5712a6c39943585ce68b325e7e1e2a5ce6ee7d",
+        "completeTextAlternative": "80555eb5fe37e1a57cc5b95e84605873201d80aa6b6216b82c029b78b7f7c03b"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "tf-diag-03-modules-variables-hcl",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "tf-diag-03-modules-variables-hcl@tf-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/hashicorp_terraform_foundation_pilot_learning_library.json#diagrams/tf-diag-03-modules-variables-hcl",
+      "title": "Terraform D3: Module Scope, Variable Precedence Ladder, HCL Expressions & Built-in Functions",
+      "caption": "Visual HCL engineering reference uniting module encapsulation and registry pinning, the 6-tier variable precedence ladder, for/splat/dynamic expressions, and cidrsubnet/collection functions.",
+      "description": "Diagram organizing Terraform root versus child module encapsulation and registry pinning; input variable primitive, collection, and structural types with validation blocks and locals; the 6-tier variable precedence order default, TF_VAR_, terraform.tfvars, terraform.tfvars.json, *.auto.tfvars, and CLI -var/-var-file; HCL conditional ternary, for list/map comprehensions, splat operator, dynamic nested blocks; and built-in functions cidrsubnet, cidrhost, merge, flatten, distinct, coalesce, lookup, try/can, file/templatefile, and terraform console.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D3: Modules, Variable Precedence, Expressions & Functions"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Modules · Types · Precedence Ladder"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Root -> Child Args In · module.<name>.<out> Out"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Registry: version Pin · Local ./path (No version)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Types: list/set/map (Same) · object/tuple (Mixed)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "1.def < 2.TF_VAR_ < 3.tfvars < 4.json < 5.auto < 6.CLI"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "CLI -var / -var-file: Last Flag on Line Wins"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "locals (Internal DRY) · sensitive=true (CLI Mask)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "HCL Expressions & Built-in Functions"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "for: [list] vs {map} (k=>v... Groups Duplicates)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Splat [*]: Lists (Wrap for_each in values())"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "dynamic Blocks: Nested Resource Blocks Only"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "cidrsubnet(cidr, +bits, idx) · cidrhost(cidr, off)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "merge (Last Wins) · flatten · distinct · lookup"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "try() Val vs can() Bool · templatefile() · console"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D3: Modules, Variable Precedence, Expressions & Functions"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Modules · Types · Precedence Ladder"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Root -> Child Args In · module.<name>.<out> Out"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Registry: version Pin · Local ./path (No version)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Types: list/set/map (Same) · object/tuple (Mixed)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "1.def < 2.TF_VAR_ < 3.tfvars < 4.json < 5.auto < 6.CLI"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "CLI -var / -var-file: Last Flag on Line Wins"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "locals (Internal DRY) · sensitive=true (CLI Mask)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "HCL Expressions & Built-in Functions"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "for: [list] vs {map} (k=>v... Groups Duplicates)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Splat [*]: Lists (Wrap for_each in values())"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "dynamic Blocks: Nested Resource Blocks Only"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "cidrsubnet(cidr, +bits, idx) · cidrhost(cidr, off)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "merge (Last Wins) · flatten · distinct · lookup"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "try() Val vs can() Bool · templatefile() · console"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Terraform D3: Module Scope, Variable Precedence Ladder, HCL Expressions & Built-in Functions",
+        "caption": "Visual HCL engineering reference uniting module encapsulation and registry pinning, the 6-tier variable precedence ladder, for/splat/dynamic expressions, and cidrsubnet/collection functions.",
+        "description": "Diagram organizing Terraform root versus child module encapsulation and registry pinning; input variable primitive, collection, and structural types with validation blocks and locals; the 6-tier variable precedence order default, TF_VAR_, terraform.tfvars, terraform.tfvars.json, *.auto.tfvars, and CLI -var/-var-file; HCL conditional ternary, for list/map comprehensions, splat operator, dynamic nested blocks; and built-in functions cidrsubnet, cidrhost, merge, flatten, distinct, coalesce, lookup, try/can, file/templatefile, and terraform console.",
+        "orderedLabels": [
+          "D3: Modules, Variable Precedence, Expressions & Functions",
+          "Modules · Types · Precedence Ladder",
+          "Root -> Child Args In · module.<name>.<out> Out",
+          "Registry: version Pin · Local ./path (No version)",
+          "Types: list/set/map (Same) · object/tuple (Mixed)",
+          "1.def < 2.TF_VAR_ < 3.tfvars < 4.json < 5.auto < 6.CLI",
+          "CLI -var / -var-file: Last Flag on Line Wins",
+          "locals (Internal DRY) · sensitive=true (CLI Mask)",
+          "HCL Expressions & Built-in Functions",
+          "for: [list] vs {map} (k=>v... Groups Duplicates)",
+          "Splat [*]: Lists (Wrap for_each in values())",
+          "dynamic Blocks: Nested Resource Blocks Only",
+          "cidrsubnet(cidr, +bits, idx) · cidrhost(cidr, off)",
+          "merge (Last Wins) · flatten · distinct · lookup",
+          "try() Val vs can() Bool · templatefile() · console"
+        ],
+        "orderedText": "Title: Terraform D3: Module Scope, Variable Precedence Ladder, HCL Expressions & Built-in Functions\n\nCaption: Visual HCL engineering reference uniting module encapsulation and registry pinning, the 6-tier variable precedence ladder, for/splat/dynamic expressions, and cidrsubnet/collection functions.\n\nDescription: Diagram organizing Terraform root versus child module encapsulation and registry pinning; input variable primitive, collection, and structural types with validation blocks and locals; the 6-tier variable precedence order default, TF_VAR_, terraform.tfvars, terraform.tfvars.json, *.auto.tfvars, and CLI -var/-var-file; HCL conditional ternary, for list/map comprehensions, splat operator, dynamic nested blocks; and built-in functions cidrsubnet, cidrhost, merge, flatten, distinct, coalesce, lookup, try/can, file/templatefile, and terraform console.\n\nDiagram labels in source reading order:\n1. D3: Modules, Variable Precedence, Expressions & Functions\n2. Modules · Types · Precedence Ladder\n3. Root -> Child Args In · module.<name>.<out> Out\n4. Registry: version Pin · Local ./path (No version)\n5. Types: list/set/map (Same) · object/tuple (Mixed)\n6. 1.def < 2.TF_VAR_ < 3.tfvars < 4.json < 5.auto < 6.CLI\n7. CLI -var / -var-file: Last Flag on Line Wins\n8. locals (Internal DRY) · sensitive=true (CLI Mask)\n9. HCL Expressions & Built-in Functions\n10. for: [list] vs {map} (k=>v... Groups Duplicates)\n11. Splat [*]: Lists (Wrap for_each in values())\n12. dynamic Blocks: Nested Resource Blocks Only\n13. cidrsubnet(cidr, +bits, idx) · cidrhost(cidr, off)\n14. merge (Last Wins) · flatten · distinct · lookup\n15. try() Val vs can() Bool · templatefile() · console"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "98d0cb5db4152bf60c75a42fc154f56220bf278223908ccd4a08fb1f5daaa26f",
+        "legacyMetadata": "3060b8f7659fe06dadc04ba219ff57004ee75b88a2d03fc67d32805cf20c664e",
+        "nativeVector": "89d1d60a165e05cc03744e43dd1fb70c92bdf3fec100a6590471a68ce7f22ed7",
+        "orderedLabels": "a1b2807eadce12eb19e602ebdcf1c72846baa0a4288a979944fc1761b52ebacb",
+        "completeTextAlternative": "446218743efe0f93d3ca8ca381f2034da3f6a8a1f05f8a5af8a16bd42b14ee54"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "tf-diag-04-hcp-workspaces-governance",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "tf-diag-04-hcp-workspaces-governance@tf-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/hashicorp_terraform_foundation_pilot_learning_library.json#diagrams/tf-diag-04-hcp-workspaces-governance",
+      "title": "Terraform D4: HCP Terraform Workspaces, Execution Modes, Policy-as-Code & Enterprise Security",
+      "caption": "Visual governance diagram contrasting CLI vs. HCP workspaces, Remote/Local/Agent execution and speculative plans, Private Registry/Variable Sets/Run Triggers, Sentinel/OPA/Cost stages, and OIDC/Vault/RBAC security.",
+      "description": "Diagram comparing CLI workspaces with undeletable default against isolated HCP Terraform workspaces; HCP Remote, Local, and Agent outbound polling execution modes with VCS, CLI, and API workflows and read-only speculative plans; Private Registry, Variable Sets overridden by workspace variables, and Run Triggers; run pipeline Plan to Cost Estimation to Sentinel advisory/soft-mandatory/hard-mandatory and OPA Rego policies to Apply; and enterprise RBAC teams, audit logging, Dynamic Provider Credentials OIDC, and HashiCorp Vault.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D4: HCP Terraform, Workspaces & Enterprise Governance"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Workspaces, Execution & Sharing"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "CLI (Shared Backend) vs HCP (Isolated State/RBAC)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Modes: Remote (Def) · Local (No Policy) · Agent"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Runs: VCS (PR=Speculative) · CLI · API-Driven"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Private Registry: terraform-<prov>-<name> + Tags"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Variable Sets: Workspace Vars Override VarSets"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Run Triggers: Upstream Apply -> Downstream Queue"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Policy-as-Code, Cost & Zero-Static-Secret Security"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Plan -> Cost Estimate -> Sentinel / OPA -> Apply"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Sentinel: Advisory · Soft-Mand (Override) · Hard"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "OPA (Rego): Advisory & Mandatory (No Override)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "RBAC: Org -> Project -> Workspace Teams + Audit"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "OIDC Dynamic Creds (Plan vs Apply Roles) + Vault"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "HCP Sensitive Vars = Write-Only in UI & API"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D4: HCP Terraform, Workspaces & Enterprise Governance"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Workspaces, Execution & Sharing"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "CLI (Shared Backend) vs HCP (Isolated State/RBAC)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Modes: Remote (Def) · Local (No Policy) · Agent"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Runs: VCS (PR=Speculative) · CLI · API-Driven"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Private Registry: terraform-<prov>-<name> + Tags"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Variable Sets: Workspace Vars Override VarSets"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Run Triggers: Upstream Apply -> Downstream Queue"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Policy-as-Code, Cost & Zero-Static-Secret Security"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Plan -> Cost Estimate -> Sentinel / OPA -> Apply"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Sentinel: Advisory · Soft-Mand (Override) · Hard"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "OPA (Rego): Advisory & Mandatory (No Override)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "RBAC: Org -> Project -> Workspace Teams + Audit"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "OIDC Dynamic Creds (Plan vs Apply Roles) + Vault"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "HCP Sensitive Vars = Write-Only in UI & API"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Terraform D4: HCP Terraform Workspaces, Execution Modes, Policy-as-Code & Enterprise Security",
+        "caption": "Visual governance diagram contrasting CLI vs. HCP workspaces, Remote/Local/Agent execution and speculative plans, Private Registry/Variable Sets/Run Triggers, Sentinel/OPA/Cost stages, and OIDC/Vault/RBAC security.",
+        "description": "Diagram comparing CLI workspaces with undeletable default against isolated HCP Terraform workspaces; HCP Remote, Local, and Agent outbound polling execution modes with VCS, CLI, and API workflows and read-only speculative plans; Private Registry, Variable Sets overridden by workspace variables, and Run Triggers; run pipeline Plan to Cost Estimation to Sentinel advisory/soft-mandatory/hard-mandatory and OPA Rego policies to Apply; and enterprise RBAC teams, audit logging, Dynamic Provider Credentials OIDC, and HashiCorp Vault.",
+        "orderedLabels": [
+          "D4: HCP Terraform, Workspaces & Enterprise Governance",
+          "Workspaces, Execution & Sharing",
+          "CLI (Shared Backend) vs HCP (Isolated State/RBAC)",
+          "Modes: Remote (Def) · Local (No Policy) · Agent",
+          "Runs: VCS (PR=Speculative) · CLI · API-Driven",
+          "Private Registry: terraform-<prov>-<name> + Tags",
+          "Variable Sets: Workspace Vars Override VarSets",
+          "Run Triggers: Upstream Apply -> Downstream Queue",
+          "Policy-as-Code, Cost & Zero-Static-Secret Security",
+          "Plan -> Cost Estimate -> Sentinel / OPA -> Apply",
+          "Sentinel: Advisory · Soft-Mand (Override) · Hard",
+          "OPA (Rego): Advisory & Mandatory (No Override)",
+          "RBAC: Org -> Project -> Workspace Teams + Audit",
+          "OIDC Dynamic Creds (Plan vs Apply Roles) + Vault",
+          "HCP Sensitive Vars = Write-Only in UI & API"
+        ],
+        "orderedText": "Title: Terraform D4: HCP Terraform Workspaces, Execution Modes, Policy-as-Code & Enterprise Security\n\nCaption: Visual governance diagram contrasting CLI vs. HCP workspaces, Remote/Local/Agent execution and speculative plans, Private Registry/Variable Sets/Run Triggers, Sentinel/OPA/Cost stages, and OIDC/Vault/RBAC security.\n\nDescription: Diagram comparing CLI workspaces with undeletable default against isolated HCP Terraform workspaces; HCP Remote, Local, and Agent outbound polling execution modes with VCS, CLI, and API workflows and read-only speculative plans; Private Registry, Variable Sets overridden by workspace variables, and Run Triggers; run pipeline Plan to Cost Estimation to Sentinel advisory/soft-mandatory/hard-mandatory and OPA Rego policies to Apply; and enterprise RBAC teams, audit logging, Dynamic Provider Credentials OIDC, and HashiCorp Vault.\n\nDiagram labels in source reading order:\n1. D4: HCP Terraform, Workspaces & Enterprise Governance\n2. Workspaces, Execution & Sharing\n3. CLI (Shared Backend) vs HCP (Isolated State/RBAC)\n4. Modes: Remote (Def) · Local (No Policy) · Agent\n5. Runs: VCS (PR=Speculative) · CLI · API-Driven\n6. Private Registry: terraform-<prov>-<name> + Tags\n7. Variable Sets: Workspace Vars Override VarSets\n8. Run Triggers: Upstream Apply -> Downstream Queue\n9. Policy-as-Code, Cost & Zero-Static-Secret Security\n10. Plan -> Cost Estimate -> Sentinel / OPA -> Apply\n11. Sentinel: Advisory · Soft-Mand (Override) · Hard\n12. OPA (Rego): Advisory & Mandatory (No Override)\n13. RBAC: Org -> Project -> Workspace Teams + Audit\n14. OIDC Dynamic Creds (Plan vs Apply Roles) + Vault\n15. HCP Sensitive Vars = Write-Only in UI & API"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "abb07e188d1d9eaa2055db14490cd418a2b10a13c4e9f4e4842f27aa96d902b8",
+        "legacyMetadata": "c87bc78c0521350485114b610909e4e7e71a8eb3a84b17aa2f24f1ecd252e144",
+        "nativeVector": "977f1546b929f86592296bd4ce70aeba46c9d0683f89f102455b2b337f272d61",
+        "orderedLabels": "062039e45766d171808af6ce1cfea68831079edd912c2813c0489e97ca9e65c8",
+        "completeTextAlternative": "a3bf15e980bc1112a4025b4dcd7a7f583c7a9ff844f3c7403886300fbc3c7241"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

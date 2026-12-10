@@ -6238,10 +6238,10 @@
       "cognitiveProcess": "Apply inverse-square Coulomb scaling inside a dielectric membrane",
       "prompt": "Two opposite ion-channel charges are separated by distance r in air. Moving them to distance 2r inside a lipid medium of dielectric constant kappa = 4 reduces electrostatic attraction by what factor?",
       "choices": [
-        "Factor of 8 (force drops to 1/8).",
-        "Factor of 16 (force drops to 1/16).",
-        "Factor of 4 (force drops to 1/4).",
-        "Factor of 2 (force drops to 1/2)."
+        "Factor of 8.",
+        "Factor of 16.",
+        "Factor of 4.",
+        "Factor of 2."
       ],
       "answerIndex": 1,
       "rationale": "Coulomb force inside a dielectric scales as F = k q1 q2 / (kappa * r^2): doubling r cuts force by 2^2 = 4, and kappa = 4 cuts it by another 4, giving 4 x 4 = 16-fold reduction.",
@@ -21130,10 +21130,10 @@
       "cognitiveProcess": "Compute an epidemiological odds ratio from a 2x2 case-control table",
       "prompt": "A case-control study of chronic bronchitis finds: Smokers (60 cases, 20 controls); Non-smokers (30 cases, 40 controls). What is the exact odds ratio (OR = ad / bc) linking smoking to bronchitis?",
       "choices": [
-        "OR = 2.0 (dividing cases 60 / 30 alone).",
-        "OR = 0.25 (inverting the odds ratio).",
-        "OR = 3.0 (dividing 60 / 20 alone).",
-        "OR = 4.0 (fourfold higher odds among smokers)."
+        "OR = 2.0.",
+        "OR = 0.25.",
+        "OR = 3.0.",
+        "OR = 4.0."
       ],
       "answerIndex": 3,
       "rationale": "Computing the 2x2 cross-product odds ratio gives OR = (a * d) / (b * c) = (60 x 40) / (20 x 30) = 2,400 / 600 = 4.0, indicating fourfold higher bronchitis odds.",

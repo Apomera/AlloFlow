@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 const source=readFileSync('stem_lab/stem_tool_geometryworld.js','utf8');
 function slice(from,to){const start=source.indexOf(from),end=source.indexOf(to,start+from.length);if(start<0||end<0)throw Error('Missing production source boundary '+from);return source.slice(start,end);}
-const api=new Function(slice('  // ── Rich lesson generation helpers','  // ── End rich lesson generation helpers')
+const api=new Function(slice('  function _gwSafeJsonParse(text) {','  // ── 5-signal fail-closed AI gate')+slice('  // ── Rich lesson generation helpers','  // ── End rich lesson generation helpers')
   +slice('  var AI_WORLD_PROMPT_BASE =','  // Module scope, not inside the builder view')
   +slice('  var AI_FOLLOWUP_PROMPT =','  // ══════════════════════════════════════════════════════')
   +'\nreturn { geometryLessonDepth, geometryGenerationBrief, geometryGeneratedLessonIssues, runGeometryLessonGeneration, worldPrompt:AI_WORLD_PROMPT_BASE };')();

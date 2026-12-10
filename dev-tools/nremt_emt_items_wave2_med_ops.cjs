@@ -182,8 +182,8 @@ const EMT_WAVE2_MED_OPS = [
     }),
   mk(4, '4.4', 'E4', 'intermediate', 'apply',
     'After 30 seconds of effective neonatal BVM ventilation (40–60 breaths/min), a newborn\'s heart rate drops to 48/min (< 60/min). What exact AHA/NRP neonatal CPR ratio and combined events per minute apply?',
-    '3:1 compression-to-ventilation ratio (~90 compressions + 30 breaths = 120 events/min)',
-    ['30:2 adult ratio (delivering only 6 breaths per minute to the newborn)', '15:2 two-rescuer child ratio (ignoring newborn hypoxia-driven arrest physiology)', '5:1 ratio at 60 compressions per minute without supplemental ventilation'],
+    '3:1 compression-to-ventilation ratio',
+    ['30:2 adult ratio', '15:2 two-rescuer child ratio', '5:1 ratio at 60 compressions per minute without supplemental ventilation'],
     'If a newborn\'s heart rate remains < 60/min after 30 seconds of effective BVM ventilation, initiate neonatal CPR at a 3:1 ratio (two-thumb encircling hands technique) delivering 90 compressions and 30 breaths per minute (120 events/min) and escalate to 100% O2.',
     ['30:2 severely under-ventilates a newborn whose bradycardia stems primarily from hypoxemia.', '15:2 applies to infants/children outside the delivery period; newborn resuscitation uniquely uses 3:1.', '5:1 at 60/min is an obsolete ratio that under-delivers both compressions and ventilations.'],
     () => {

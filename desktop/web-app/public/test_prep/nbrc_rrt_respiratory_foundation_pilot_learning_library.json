@@ -4803,152 +4803,750 @@
     {
       "term": "Adventitious Breath Sounds",
       "definition": "Abnormal auscultatory findings linking pathology to therapy: wheezes (bronchospasm), rhonchi (large-airway secretions), fine crackles (alveolar fluid/atelectasis), and inspiratory stridor (upper-airway obstruction).",
-      "unitId": "rrt-d1-patient-data-diagnostics"
+      "unitId": "rrt-d1-patient-data-diagnostics",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-1180a89ba42c0e8f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "adventitious breath sounds"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "rrt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rrt-ch-01",
+            "chapterTitle": "Chapter 1: Patient Data Evaluation & Cardiopulmonary Diagnostics",
+            "sectionId": "rrt-ch-01-sec-01",
+            "sectionHeading": "Bedside Physical Assessment — Vital Signs, Breath Sounds (Wheezes, Crackles, Stridor, Rhonchi), Percussion, Tactile Fremitus & Tracheal Shift",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Modified Allen Test",
       "definition": "Pre-puncture bedside vascular screening test verifying patent ulnar artery collateral perfusion to the hand (color returns within 5–10 seconds) prior to radial arterial blood gas sampling.",
-      "unitId": "rrt-d1-patient-data-diagnostics"
+      "unitId": "rrt-d1-patient-data-diagnostics",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-c20cf3bf383b462e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "modified allen test"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "rrt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rrt-ch-01",
+            "chapterTitle": "Chapter 1: Patient Data Evaluation & Cardiopulmonary Diagnostics",
+            "sectionId": "rrt-ch-01-sec-02",
+            "sectionHeading": "Arterial Blood Gas (ABG) Interpretation — pH, PaCO2, HCO3 Acid-Base Disorders, Compensation & Oxygenation (PaO2/SaO2)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Alveolar Gas Equation (PAO2)",
       "definition": "Clinical oxygenation formula PAO2 = FiO2 × (PB - PH2O) - (PaCO2 / 0.8) used to compute alveolar oxygen tension and the Alveolar-Arterial (A-a) gradient.",
-      "unitId": "rrt-d1-patient-data-diagnostics"
+      "unitId": "rrt-d1-patient-data-diagnostics",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-8efb9eb457c41bda",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "alveolar gas equation (pao2)",
+          "alveolar gas equation",
+          "pao2"
+        ],
+        "occurrenceCount": 27,
+        "chapterIds": [
+          "rrt-ch-01",
+          "rrt-ch-03",
+          "rrt-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rrt-ch-01",
+            "chapterTitle": "Chapter 1: Patient Data Evaluation & Cardiopulmonary Diagnostics",
+            "sectionId": "rrt-ch-01-sec-02",
+            "sectionHeading": "Arterial Blood Gas (ABG) Interpretation — pH, PaCO2, HCO3 Acid-Base Disorders, Compensation & Oxygenation (PaO2/SaO2)",
+            "occurrences": 6
+          },
+          {
+            "chapterId": "rrt-ch-01",
+            "chapterTitle": "Chapter 1: Patient Data Evaluation & Cardiopulmonary Diagnostics",
+            "sectionId": "rrt-ch-01-sec-03",
+            "sectionHeading": "Oxygenation & Gas-Exchange Indices — Alveolar Gas Equation (PAO2), A-a Gradient, P/F Ratio, CaO2 & Shunt vs. V/Q Mismatch",
+            "occurrences": 7
+          },
+          {
+            "chapterId": "rrt-ch-01",
+            "chapterTitle": "Chapter 1: Patient Data Evaluation & Cardiopulmonary Diagnostics",
+            "sectionId": "rrt-ch-01-sec-05",
+            "sectionHeading": "Hemodynamic Monitoring & Imaging — CVP, PAP, PCWP, Cardiac Output, Pulse Oximetry/Capnography (ETCO2) & Chest X-Ray Findings",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "rrt-ch-03",
+            "chapterTitle": "Chapter 3: Cardiopulmonary Therapeutics, Pharmacology & Disease Management",
+            "sectionId": "rrt-ch-03-sec-03",
+            "sectionHeading": "Noninvasive Ventilation & Sleep Medicine — CPAP vs. BiPAP (IPAP/EPAP Adjustments), Mask Leak Troubleshooting & Obstructive vs. Central Sleep Apnea",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "rrt-ch-03",
+            "chapterTitle": "Chapter 3: Cardiopulmonary Therapeutics, Pharmacology & Disease Management",
+            "sectionId": "rrt-ch-03-sec-04",
+            "sectionHeading": "Adult Cardiopulmonary Disease Management — COPD Exacerbation, Status Asthmaticus, ARDS Berlin Criteria, Pneumonia, PE, Cardiogenic Pulmonary Edema & Neuromuscular Failure",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "rrt-ch-04",
+            "chapterTitle": "Chapter 4: Mechanical Ventilation Initiation, Management & Weaning",
+            "sectionId": "rrt-ch-04-sec-01",
+            "sectionHeading": "Indications for Invasive Ventilation, Devine Ideal Body Weight (IBW) & Protective Tidal Volume (6–8 mL/kg; ARDS 4–6 mL/kg)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "rrt-ch-04",
+            "chapterTitle": "Chapter 4: Mechanical Ventilation Initiation, Management & Weaning",
+            "sectionId": "rrt-ch-04-sec-03",
+            "sectionHeading": "Ventilation & Oxygenation Adjustments — Minute Ventilation (VE), Alveolar Ventilation (VA), Desired f for PaCO2, Desired FiO2 & PEEP Titration",
+            "occurrences": 8
+          },
+          {
+            "chapterId": "rrt-ch-04",
+            "chapterTitle": "Chapter 4: Mechanical Ventilation Initiation, Management & Weaning",
+            "sectionId": "rrt-ch-04-sec-05",
+            "sectionHeading": "Weaning & Liberation — Spontaneous Breathing Trials (SBT), Rapid Shallow Breathing Index (RSBI = f/VT <= 105), MIP/NIF, Cuff-Leak Test & Extubation Readiness",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Intrapulmonary Shunt vs. V/Q Mismatch",
       "definition": "Pathophysiologic distinction separating perfusion of completely unventilated alveoli (true shunt refractory to O2, needing PEEP) from regional ventilation-perfusion imbalance responsive to supplemental O2.",
-      "unitId": "rrt-d1-patient-data-diagnostics"
+      "unitId": "rrt-d1-patient-data-diagnostics",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-d21a173790f12fad",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "intrapulmonary shunt vs. v/q mismatch",
+          "intrapulmonary shunt",
+          "v/q mismatch"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "rrt-ch-01",
+          "rrt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rrt-ch-01",
+            "chapterTitle": "Chapter 1: Patient Data Evaluation & Cardiopulmonary Diagnostics",
+            "sectionId": "rrt-ch-01-sec-03",
+            "sectionHeading": "Oxygenation & Gas-Exchange Indices — Alveolar Gas Equation (PAO2), A-a Gradient, P/F Ratio, CaO2 & Shunt vs. V/Q Mismatch",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "rrt-ch-03",
+            "chapterTitle": "Chapter 3: Cardiopulmonary Therapeutics, Pharmacology & Disease Management",
+            "sectionId": "rrt-ch-03-sec-04",
+            "sectionHeading": "Adult Cardiopulmonary Disease Management — COPD Exacerbation, Status Asthmaticus, ARDS Berlin Criteria, Pneumonia, PE, Cardiogenic Pulmonary Edema & Neuromuscular Failure",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "P/F Ratio (PaO2/FiO2)",
       "definition": "Ratio of arterial oxygen tension to decimal FiO2 grading acute hypoxemic respiratory failure and Berlin ARDS severity: Mild 201–300, Moderate 101–200, and Severe <= 100 mmHg.",
-      "unitId": "rrt-d1-patient-data-diagnostics"
+      "unitId": "rrt-d1-patient-data-diagnostics",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-f1d3346b1e1309a7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "p/f ratio (pao2/fio2)",
+          "p/f ratio",
+          "pao2/fio2"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "rrt-ch-01",
+          "rrt-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rrt-ch-01",
+            "chapterTitle": "Chapter 1: Patient Data Evaluation & Cardiopulmonary Diagnostics",
+            "sectionId": "rrt-ch-01-sec-03",
+            "sectionHeading": "Oxygenation & Gas-Exchange Indices — Alveolar Gas Equation (PAO2), A-a Gradient, P/F Ratio, CaO2 & Shunt vs. V/Q Mismatch",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "rrt-ch-04",
+            "chapterTitle": "Chapter 4: Mechanical Ventilation Initiation, Management & Weaning",
+            "sectionId": "rrt-ch-04-sec-05",
+            "sectionHeading": "Weaning & Liberation — Spontaneous Breathing Trials (SBT), Rapid Shallow Breathing Index (RSBI = f/VT <= 105), MIP/NIF, Cuff-Leak Test & Extubation Readiness",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Bronchodilator Reversibility",
       "definition": "ATS/ERS spirometry criterion confirming significant reversible airway obstruction when post-bronchodilator FEV1 or FVC improves by both >= 12% and >= 200 mL.",
-      "unitId": "rrt-d1-patient-data-diagnostics"
+      "unitId": "rrt-d1-patient-data-diagnostics",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-e80fd09d0b05947c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "bronchodilator reversibility"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "rrt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rrt-ch-01",
+            "chapterTitle": "Chapter 1: Patient Data Evaluation & Cardiopulmonary Diagnostics",
+            "sectionId": "rrt-ch-01-sec-04",
+            "sectionHeading": "Pulmonary Function Testing (PFTs) — Spirometry (FEV1/FVC), Obstructive vs. Restrictive Patterns, Bronchodilator Reversibility, Lung Volumes & DLCO",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Diffusing Capacity (DLCO)",
       "definition": "Pulmonary function measure of alveolar-capillary gas transfer that drops markedly in emphysema, interstitial fibrosis, pulmonary embolism, and anemia while staying normal in uncomplicated asthma.",
-      "unitId": "rrt-d1-patient-data-diagnostics"
+      "unitId": "rrt-d1-patient-data-diagnostics",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-0ec5e7d240baf805",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "diffusing capacity (dlco)",
+          "diffusing capacity",
+          "dlco"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "rrt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rrt-ch-01",
+            "chapterTitle": "Chapter 1: Patient Data Evaluation & Cardiopulmonary Diagnostics",
+            "sectionId": "rrt-ch-01-sec-04",
+            "sectionHeading": "Pulmonary Function Testing (PFTs) — Spirometry (FEV1/FVC), Obstructive vs. Restrictive Patterns, Bronchodilator Reversibility, Lung Volumes & DLCO",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "term": "Pulmonary Capillary Wedge Pressure (PCWP)",
       "definition": "Swan-Ganz balloon-occluded pressure (normal 4–12 mmHg) reflecting left atrial preload; elevated (> 18 mmHg) in cardiogenic pulmonary edema and normal/low (<= 18 mmHg) in ARDS.",
-      "unitId": "rrt-d1-patient-data-diagnostics"
+      "unitId": "rrt-d1-patient-data-diagnostics",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-279c7757a5476497",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pulmonary capillary wedge pressure (pcwp)",
+          "pulmonary capillary wedge pressure",
+          "pcwp"
+        ],
+        "occurrenceCount": 9,
+        "chapterIds": [
+          "rrt-ch-01",
+          "rrt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rrt-ch-01",
+            "chapterTitle": "Chapter 1: Patient Data Evaluation & Cardiopulmonary Diagnostics",
+            "sectionId": "rrt-ch-01-sec-05",
+            "sectionHeading": "Hemodynamic Monitoring & Imaging — CVP, PAP, PCWP, Cardiac Output, Pulse Oximetry/Capnography (ETCO2) & Chest X-Ray Findings",
+            "occurrences": 7
+          },
+          {
+            "chapterId": "rrt-ch-03",
+            "chapterTitle": "Chapter 3: Cardiopulmonary Therapeutics, Pharmacology & Disease Management",
+            "sectionId": "rrt-ch-03-sec-04",
+            "sectionHeading": "Adult Cardiopulmonary Disease Management — COPD Exacerbation, Status Asthmaticus, ARDS Berlin Criteria, Pneumonia, PE, Cardiogenic Pulmonary Edema & Neuromuscular Failure",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Waveform Capnography (ETCO2)",
       "definition": "Continuous infrared measurement of exhaled CO2 (normal 35–45 mmHg, 2–5 mmHg below PaCO2) used for immediate ETT confirmation, shark-fin bronchospasm detection, and deadspace/arrest recognition.",
-      "unitId": "rrt-d1-patient-data-diagnostics"
+      "unitId": "rrt-d1-patient-data-diagnostics",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-77b0421ee88caa36",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "waveform capnography (etco2)",
+          "waveform capnography",
+          "etco2"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "rrt-ch-01",
+          "rrt-ch-02",
+          "rrt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rrt-ch-01",
+            "chapterTitle": "Chapter 1: Patient Data Evaluation & Cardiopulmonary Diagnostics",
+            "sectionId": "rrt-ch-01-sec-05",
+            "sectionHeading": "Hemodynamic Monitoring & Imaging — CVP, PAP, PCWP, Cardiac Output, Pulse Oximetry/Capnography (ETCO2) & Chest X-Ray Findings",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "rrt-ch-02",
+            "chapterTitle": "Chapter 2: Medical Gases, Oxygen Therapy, Humidity & Airway Management",
+            "sectionId": "rrt-ch-02-sec-04",
+            "sectionHeading": "Airway Management — OPA/NPA, Endotracheal Intubation, Tube Depth/Sizing, Cuff Pressure (20–30 cmH2O), Tracheostomy & Speaking Valves",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "rrt-ch-03",
+            "chapterTitle": "Chapter 3: Cardiopulmonary Therapeutics, Pharmacology & Disease Management",
+            "sectionId": "rrt-ch-03-sec-04",
+            "sectionHeading": "Adult Cardiopulmonary Disease Management — COPD Exacerbation, Status Asthmaticus, ARDS Berlin Criteria, Pneumonia, PE, Cardiogenic Pulmonary Edema & Neuromuscular Failure",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "CO-Oximetry",
       "definition": "Multi-wavelength spectrophotometric arterial analyzer required to accurately measure oxyhemoglobin, carboxyhemoglobin (CO poisoning), and methemoglobin when standard pulse oximetry reads falsely.",
-      "unitId": "rrt-d1-patient-data-diagnostics"
+      "unitId": "rrt-d1-patient-data-diagnostics",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-e13d3f7d5ce74f89",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "co-oximetry"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "rrt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rrt-ch-01",
+            "chapterTitle": "Chapter 1: Patient Data Evaluation & Cardiopulmonary Diagnostics",
+            "sectionId": "rrt-ch-01-sec-05",
+            "sectionHeading": "Hemodynamic Monitoring & Imaging — CVP, PAP, PCWP, Cardiac Output, Pulse Oximetry/Capnography (ETCO2) & Chest X-Ray Findings",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Cylinder Duration Factor (E = 0.28 / H = 3.14)",
       "definition": "Tank-specific conversion constant predicting oxygen cylinder runtime in minutes via Duration = (Gauge PSI × Tank Factor) / Flow (L/min).",
-      "unitId": "rrt-d2-gases-humidity-airways"
+      "unitId": "rrt-d2-gases-humidity-airways",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-f5f4685f61c9bd02"
     },
     {
       "term": "PISS & DISS Medical Gas Safety Systems",
       "definition": "Physical indexing standards preventing gas mix-ups: Pin Index Safety System (PISS, O2 pins 2 & 5) on small E yokes, and Diameter Index Safety System (DISS) on < 200 psig threaded wall outlets/hoses.",
-      "unitId": "rrt-d2-gases-humidity-airways"
+      "unitId": "rrt-d2-gases-humidity-airways",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-c60f18b02023c714"
     },
     {
       "term": "Venturi Air-Entrainment Mask",
       "definition": "High-flow fixed-performance oxygen mask delivering precise FiO2 (24%–50%) via jet entrainment ratio (100 - FiO2)/(FiO2 - 21); blocking entrainment ports increases FiO2 while decreasing total flow.",
-      "unitId": "rrt-d2-gases-humidity-airways"
+      "unitId": "rrt-d2-gases-humidity-airways",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-29a4af0e775ee7ea"
     },
     {
       "term": "High-Flow Nasal Cannula (HFNC)",
       "definition": "Heated, 100%-humidified blended oxygen delivery system supplying up to 60 L/min at exact FiO2 (0.21–1.00), washing out anatomical deadspace and generating mild low-level PEEP.",
-      "unitId": "rrt-d2-gases-humidity-airways"
+      "unitId": "rrt-d2-gases-humidity-airways",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-371543945ee4053f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "high-flow nasal cannula (hfnc)",
+          "high-flow nasal cannula",
+          "hfnc"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "rrt-ch-02",
+          "rrt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rrt-ch-02",
+            "chapterTitle": "Chapter 2: Medical Gases, Oxygen Therapy, Humidity & Airway Management",
+            "sectionId": "rrt-ch-02-sec-02",
+            "sectionHeading": "Oxygen Delivery Devices — Nasal Cannula, Simple/Partial/Non-Rebreather Masks, Venturi Air-Entrainment Masks & High-Flow Nasal Cannula (HFNC)",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "rrt-ch-03",
+            "chapterTitle": "Chapter 3: Cardiopulmonary Therapeutics, Pharmacology & Disease Management",
+            "sectionId": "rrt-ch-03-sec-05",
+            "sectionHeading": "Neonatal & Pediatric Respiratory Care — Apgar, Neonatal Resuscitation, RDS/Surfactant, Croup (Steeple Sign), Epiglottitis (Thumb Sign), Bronchiolitis & Cystic Fibrosis",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Body Humidity & Humidity Deficit",
       "definition": "At 37°C BTPS, alveolar gas carries 44 mg/L water vapor (100% body humidity); Humidity Deficit equals 44 mg/L minus inspired absolute humidity, causing mucus inspissation in bypassed airways.",
-      "unitId": "rrt-d2-gases-humidity-airways"
+      "unitId": "rrt-d2-gases-humidity-airways",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-2604b6857c2fda59"
     },
     {
       "term": "Heat and Moisture Exchanger (HME)",
       "definition": "Passive hygroscopic artificial nose trapping exhaled heat and moisture (~30–33 mg/L), contraindicated with thick/bloody secretions, hypothermia, large leaks, or inline aerosol administration.",
-      "unitId": "rrt-d2-gases-humidity-airways"
+      "unitId": "rrt-d2-gases-humidity-airways",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-7c5e459b8000ff7a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "heat and moisture exchanger (hme)",
+          "heat and moisture exchanger",
+          "hme"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "rrt-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rrt-ch-02",
+            "chapterTitle": "Chapter 2: Medical Gases, Oxygen Therapy, Humidity & Airway Management",
+            "sectionId": "rrt-ch-02-sec-03",
+            "sectionHeading": "Humidity & Aerosol Therapy — Absolute vs. Relative Humidity, Body Humidity (44 mg/L), Heated Humidifiers, HMEs & Jet/Mesh Nebulizers/MDI/DPI",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Endotracheal Cuff Pressure (20–30 cmH2O)",
       "definition": "Safe cuff inflation window (15–22 mmHg) maintaining an aspiration/ventilation seal without exceeding tracheal capillary perfusion pressure and causing mucosal necrosis or stenosis.",
-      "unitId": "rrt-d2-gases-humidity-airways"
+      "unitId": "rrt-d2-gases-humidity-airways",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-275278cb82413ade"
     },
     {
       "term": "Passy-Muir Speaking Valve",
       "definition": "One-way tracheostomy valve opening on inspiration and closing on expiration to enable phonation; the tracheostomy cuff MUST be completely deflated before placement to prevent lethal air trapping.",
-      "unitId": "rrt-d2-gases-humidity-airways"
+      "unitId": "rrt-d2-gases-humidity-airways",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-50df068c3ea4aed2"
     },
     {
       "term": "N-Acetylcysteine & Dornase Alfa",
       "definition": "Targeted mucolytics: N-acetylcysteine disrupts mucus disulfide bonds (always pre-treat with SABA to prevent bronchospasm), while Dornase alfa cleaves extracellular neutrophil DNA specifically in Cystic Fibrosis.",
-      "unitId": "rrt-d3-therapeutics-pharmacology-disease"
+      "unitId": "rrt-d3-therapeutics-pharmacology-disease",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-29c1244875c2ce1e"
     },
     {
       "term": "Inhaled Nitric Oxide (iNO)",
       "definition": "Selective pulmonary vasodilator (5–20 ppm) used in PPHN and refractory hypoxemia; requires continuous methemoglobin and NO2 monitoring and gradual weaning to prevent rebound pulmonary hypertension.",
-      "unitId": "rrt-d3-therapeutics-pharmacology-disease"
+      "unitId": "rrt-d3-therapeutics-pharmacology-disease",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-c9ba18d57e802dd6",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "inhaled nitric oxide (ino)",
+          "inhaled nitric oxide",
+          "ino"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "rrt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rrt-ch-03",
+            "chapterTitle": "Chapter 3: Cardiopulmonary Therapeutics, Pharmacology & Disease Management",
+            "sectionId": "rrt-ch-03-sec-01",
+            "sectionHeading": "Respiratory Pharmacology — SABA/LABA, SAMA/LAMA, Inhaled Corticosteroids, Mucolytics, Inhaled Nitric Oxide, Surfactant & Neuromuscular Blockers",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "rrt-ch-03",
+            "chapterTitle": "Chapter 3: Cardiopulmonary Therapeutics, Pharmacology & Disease Management",
+            "sectionId": "rrt-ch-03-sec-05",
+            "sectionHeading": "Neonatal & Pediatric Respiratory Care — Apgar, Neonatal Resuscitation, RDS/Surfactant, Croup (Steeple Sign), Epiglottitis (Thumb Sign), Bronchiolitis & Cystic Fibrosis",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Mechanical Insufflation-Exsufflation (MIE)",
       "definition": "Airway clearance therapy alternating positive insufflation (+40 cmH2O) and rapid negative exsufflation (-40 cmH2O) to simulate effective cough flows in neuromuscular weakness (peak cough flow < 270 L/min).",
-      "unitId": "rrt-d3-therapeutics-pharmacology-disease"
+      "unitId": "rrt-d3-therapeutics-pharmacology-disease",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-f8eefd8e7e952140",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "mechanical insufflation-exsufflation (mie)",
+          "mechanical insufflation-exsufflation",
+          "mie"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "rrt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rrt-ch-03",
+            "chapterTitle": "Chapter 3: Cardiopulmonary Therapeutics, Pharmacology & Disease Management",
+            "sectionId": "rrt-ch-03-sec-02",
+            "sectionHeading": "Lung Expansion & Airway Clearance — Incentive Spirometry, IPPB, PEP/Oscillating PEP, CPT, HFCWO & Mechanical Insufflation-Exsufflation",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "BiPAP IPAP/EPAP Pressure Support Gradient",
       "definition": "Bilevel noninvasive ventilation where IPAP minus EPAP drives tidal volume and PaCO2 clearance, while EPAP and FiO2 recruit alveoli to improve oxygenation.",
-      "unitId": "rrt-d3-therapeutics-pharmacology-disease"
+      "unitId": "rrt-d3-therapeutics-pharmacology-disease",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-7c2f0ec72a979fa5"
     },
     {
       "term": "Obstructive vs. Central Sleep Apnea",
       "definition": "Polysomnography distinction separating upper-airway collapse with continued chest-wall effort (OSA, treated with CPAP) from absent brainstem ventilatory drive with zero effort (CSA, treated with BiPAP-ST).",
-      "unitId": "rrt-d3-therapeutics-pharmacology-disease"
+      "unitId": "rrt-d3-therapeutics-pharmacology-disease",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-2829d6db1dadb826",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "obstructive vs. central sleep apnea",
+          "obstructive",
+          "central sleep apnea"
+        ],
+        "occurrenceCount": 7,
+        "chapterIds": [
+          "rrt-ch-01",
+          "rrt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rrt-ch-01",
+            "chapterTitle": "Chapter 1: Patient Data Evaluation & Cardiopulmonary Diagnostics",
+            "sectionId": "rrt-ch-01-sec-04",
+            "sectionHeading": "Pulmonary Function Testing (PFTs) — Spirometry (FEV1/FVC), Obstructive vs. Restrictive Patterns, Bronchodilator Reversibility, Lung Volumes & DLCO",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "rrt-ch-03",
+            "chapterTitle": "Chapter 3: Cardiopulmonary Therapeutics, Pharmacology & Disease Management",
+            "sectionId": "rrt-ch-03-sec-03",
+            "sectionHeading": "Noninvasive Ventilation & Sleep Medicine — CPAP vs. BiPAP (IPAP/EPAP Adjustments), Mask Leak Troubleshooting & Obstructive vs. Central Sleep Apnea",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Croup (Steeple Sign) vs. Epiglottitis (Thumb Sign)",
       "definition": "Pediatric upper-airway emergencies: viral croup produces barking cough and subglottic steeple sign (racemic epi + dexamethasone), whereas bacterial epiglottitis produces drooling/tripod thumb sign requiring immediate OR intubation.",
-      "unitId": "rrt-d3-therapeutics-pharmacology-disease"
+      "unitId": "rrt-d3-therapeutics-pharmacology-disease",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-488e9bd6168f756a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "croup (steeple sign) vs. epiglottitis (thumb sign)",
+          "croup (steeple sign) vs. epiglottitis",
+          "thumb sign",
+          "croup (steeple sign)",
+          "epiglottitis (thumb sign)"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "rrt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rrt-ch-03",
+            "chapterTitle": "Chapter 3: Cardiopulmonary Therapeutics, Pharmacology & Disease Management",
+            "sectionId": "rrt-ch-03-sec-05",
+            "sectionHeading": "Neonatal & Pediatric Respiratory Care — Apgar, Neonatal Resuscitation, RDS/Surfactant, Croup (Steeple Sign), Epiglottitis (Thumb Sign), Bronchiolitis & Cystic Fibrosis",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Devine Ideal Body Weight (IBW)",
       "definition": "Height- and sex-based formula (Male 50 + 2.3[in-60]; Female 45.5 + 2.3[in-60]) mandatory for computing lung-protective tidal volumes (6–8 mL/kg standard; 4–6 mL/kg ARDS) regardless of obesity.",
-      "unitId": "rrt-d4-mechanical-ventilation-weaning"
+      "unitId": "rrt-d4-mechanical-ventilation-weaning",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-253f65ccd09da7ed",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "devine ideal body weight (ibw)",
+          "devine ideal body weight",
+          "ibw"
+        ],
+        "occurrenceCount": 13,
+        "chapterIds": [
+          "rrt-ch-03",
+          "rrt-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rrt-ch-03",
+            "chapterTitle": "Chapter 3: Cardiopulmonary Therapeutics, Pharmacology & Disease Management",
+            "sectionId": "rrt-ch-03-sec-04",
+            "sectionHeading": "Adult Cardiopulmonary Disease Management — COPD Exacerbation, Status Asthmaticus, ARDS Berlin Criteria, Pneumonia, PE, Cardiogenic Pulmonary Edema & Neuromuscular Failure",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "rrt-ch-04",
+            "chapterTitle": "Chapter 4: Mechanical Ventilation Initiation, Management & Weaning",
+            "sectionId": "rrt-ch-04-sec-01",
+            "sectionHeading": "Indications for Invasive Ventilation, Devine Ideal Body Weight (IBW) & Protective Tidal Volume (6–8 mL/kg; ARDS 4–6 mL/kg)",
+            "occurrences": 8
+          },
+          {
+            "chapterId": "rrt-ch-04",
+            "chapterTitle": "Chapter 4: Mechanical Ventilation Initiation, Management & Weaning",
+            "sectionId": "rrt-ch-04-sec-03",
+            "sectionHeading": "Ventilation & Oxygenation Adjustments — Minute Ventilation (VE), Alveolar Ventilation (VA), Desired f for PaCO2, Desired FiO2 & PEEP Titration",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "rrt-ch-04",
+            "chapterTitle": "Chapter 4: Mechanical Ventilation Initiation, Management & Weaning",
+            "sectionId": "rrt-ch-04-sec-05",
+            "sectionHeading": "Weaning & Liberation — Spontaneous Breathing Trials (SBT), Rapid Shallow Breathing Index (RSBI = f/VT <= 105), MIP/NIF, Cuff-Leak Test & Extubation Readiness",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Static Compliance (Cstat) & Airway Resistance (Raw)",
       "definition": "Ventilator mechanics measured via inspiratory hold: Cstat = VT / (Pplat - PEEP) (both PIP & Pplat rise in stiff lungs) and Raw = (PIP - Pplat) / Flow(L/s) (isolated PIP rise in airway obstruction).",
-      "unitId": "rrt-d4-mechanical-ventilation-weaning"
+      "unitId": "rrt-d4-mechanical-ventilation-weaning",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-be4e1c1b634d2223",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "static compliance (cstat) & airway resistance (raw)",
+          "static compliance (cstat) & airway resistance",
+          "raw"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "rrt-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rrt-ch-04",
+            "chapterTitle": "Chapter 4: Mechanical Ventilation Initiation, Management & Weaning",
+            "sectionId": "rrt-ch-04-sec-02",
+            "sectionHeading": "Ventilator Modes & Mechanics — VC-CMV, PC-CMV, SIMV, PSV, PRVC, APRV, Static Compliance (Cstat) & Airway Resistance (Raw)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Alveolar Ventilation (VA) & Desired Rate Formula",
       "definition": "True CO2-clearing ventilation VA = f × (VT - VD) and ventilator titration formula Desired f = (Current f × Current PaCO2) / Desired PaCO2 preserving protective tidal volumes.",
-      "unitId": "rrt-d4-mechanical-ventilation-weaning"
+      "unitId": "rrt-d4-mechanical-ventilation-weaning",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-12fea4bb9acce763"
     },
     {
       "term": "Auto-PEEP (Intrinsic PEEP / Dynamic Hyperinflation)",
       "definition": "Incomplete alveolar emptying shown by expiratory flow failing to hit zero on the Flow-Time scalar, relieved by lengthening Te (lowering rate, increasing peak flow, treating bronchospasm).",
-      "unitId": "rrt-d4-mechanical-ventilation-weaning"
+      "unitId": "rrt-d4-mechanical-ventilation-weaning",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-50aa8d15d9662d1c"
     },
     {
       "term": "Rapid Shallow Breathing Index (RSBI)",
       "definition": "Spontaneous weaning predictor RSBI = f / VT(L) where values <= 105 breaths/min/L support Spontaneous Breathing Trial readiness and > 105 predict weaning failure.",
-      "unitId": "rrt-d4-mechanical-ventilation-weaning"
+      "unitId": "rrt-d4-mechanical-ventilation-weaning",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-f1fa8bedef6dee0a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rapid shallow breathing index (rsbi)",
+          "rapid shallow breathing index",
+          "rsbi"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "rrt-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rrt-ch-04",
+            "chapterTitle": "Chapter 4: Mechanical Ventilation Initiation, Management & Weaning",
+            "sectionId": "rrt-ch-04-sec-05",
+            "sectionHeading": "Weaning & Liberation — Spontaneous Breathing Trials (SBT), Rapid Shallow Breathing Index (RSBI = f/VT <= 105), MIP/NIF, Cuff-Leak Test & Extubation Readiness",
+            "occurrences": 6
+          }
+        ]
+      }
     },
     {
       "term": "Cuff-Leak Test",
       "definition": "Pre-extubation airway patency screen comparing inspired vs. exhaled VT after ETT cuff deflation; a leak < 10–12% (< 110 mL) warns of glottic edema requiring IV corticosteroids prior to extubation.",
-      "unitId": "rrt-d4-mechanical-ventilation-weaning"
+      "unitId": "rrt-d4-mechanical-ventilation-weaning",
+      "id": "nbrc-rrt-respiratory-foundation-pilot-term-e79df8ff09d4c29c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cuff-leak test"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "rrt-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rrt-ch-04",
+            "chapterTitle": "Chapter 4: Mechanical Ventilation Initiation, Management & Weaning",
+            "sectionId": "rrt-ch-04-sec-05",
+            "sectionHeading": "Weaning & Liberation — Spontaneous Breathing Trials (SBT), Rapid Shallow Breathing Index (RSBI = f/VT <= 105), MIP/NIF, Cuff-Leak Test & Extubation Readiness",
+            "occurrences": 2
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7281,5 +7879,1399 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "rrt-diag-01-patient-data-diagnostics",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "rrt-diag-01-patient-data-diagnostics@rrt-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/nbrc_rrt_respiratory_foundation_pilot_learning_library.json#diagrams/rrt-diag-01-patient-data-diagnostics",
+      "title": "Cardiopulmonary Diagnostics — Bedside Exam, ABGs, Gas Indices, PFTs & Hemodynamics",
+      "caption": "Visual diagnostic synthesis covering breath sounds, tracheal shift, ABG ROME compensation, PAO2/A-a/P:F/CaO2 gas indices, obstructive vs. restrictive PFTs/DLCO, hemodynamic pressures, and CO-oximetry/ETCO2.",
+      "description": "Diagram organizing Domain 1 cardiopulmonary diagnostics into two panels: Panel 1 covers bedside findings including wheezes for bronchospasm, rhonchi for secretions, crackles for fluid or atelectasis, inspiratory stridor for upper-airway obstruction, tracheal shift pushed away by tension pneumothorax or massive effusion and pulled toward atelectasis, normal ABG values pH 7.35 to 7.45, PaCO2 35 to 45, HCO3 22 to 26, ROME acid-base compensation using 7.40 tie-breaker, Alveolar Gas Equation PAO2 equals FiO2 times 713 minus PaCO2 divided by 0.8, P/F ratio ARDS grades 300/200/100, and CaO2 dominated by hemoglobin. Panel 2 covers obstructive spirometry FEV1/FVC below 70 percent versus restrictive normal ratio with low TLC below 80 percent, bronchodilator reversibility 12 percent and 200 mL, reduced DLCO in emphysema versus normal in asthma, hemodynamic ranges CVP 2 to 6, PAP 25 over 8, PCWP 4 to 12 with high PCWP above 18 in CHF versus normal in ARDS, CO-oximetry for carbon monoxide poisoning, shark-fin capnography in bronchospasm, and ETT tip 2 to 5 cm above the carina.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Patient Data Evaluation & Cardiopulmonary Diagnostics"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Bedside Exam, ABGs & Gas-Exchange Math"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Stridor=Upper · Wheeze=Spasm · Crackles=Fluid"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Trachea: Away=Pneumo/Effusion · Toward=Atelectasis"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "ABG: pH 7.35-7.45 · CO2 35-45 · HCO3 22-26 (7.40 Rule)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "PAO2 = FiO2(713) - PaCO2/0.8 · P/F ≤300/200/100 ARDS"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "CaO2 = 1.34×Hb×SaO2 + 0.003×PaO2 · Shunt Needs PEEP"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "PFTs, Hemodynamics, ETCO2 & CXR"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Obstruct: FEV1/FVC <70% · Restrict: Low TLC (<80%)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Reversibility: ≥12% & ≥200 mL · Low DLCO = Emphysema"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "CVP 2-6 · PAP 25/8 · PCWP 4-12 (>18 CHF vs ≤18 ARDS)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "CO Poisoning = CO-Oximetry · ETCO2 Shark-Fin = COPD"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "CXR ETT Tip: 2-5 cm Above Carina · Bat-Wing = CHF"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Patient Data Evaluation & Cardiopulmonary Diagnostics"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Bedside Exam, ABGs & Gas-Exchange Math"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Stridor=Upper · Wheeze=Spasm · Crackles=Fluid"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Trachea: Away=Pneumo/Effusion · Toward=Atelectasis"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "ABG: pH 7.35-7.45 · CO2 35-45 · HCO3 22-26 (7.40 Rule)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "PAO2 = FiO2(713) - PaCO2/0.8 · P/F ≤300/200/100 ARDS"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "CaO2 = 1.34×Hb×SaO2 + 0.003×PaO2 · Shunt Needs PEEP"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "PFTs, Hemodynamics, ETCO2 & CXR"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Obstruct: FEV1/FVC <70% · Restrict: Low TLC (<80%)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Reversibility: ≥12% & ≥200 mL · Low DLCO = Emphysema"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "CVP 2-6 · PAP 25/8 · PCWP 4-12 (>18 CHF vs ≤18 ARDS)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "CO Poisoning = CO-Oximetry · ETCO2 Shark-Fin = COPD"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "CXR ETT Tip: 2-5 cm Above Carina · Bat-Wing = CHF"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Cardiopulmonary Diagnostics — Bedside Exam, ABGs, Gas Indices, PFTs & Hemodynamics",
+        "caption": "Visual diagnostic synthesis covering breath sounds, tracheal shift, ABG ROME compensation, PAO2/A-a/P:F/CaO2 gas indices, obstructive vs. restrictive PFTs/DLCO, hemodynamic pressures, and CO-oximetry/ETCO2.",
+        "description": "Diagram organizing Domain 1 cardiopulmonary diagnostics into two panels: Panel 1 covers bedside findings including wheezes for bronchospasm, rhonchi for secretions, crackles for fluid or atelectasis, inspiratory stridor for upper-airway obstruction, tracheal shift pushed away by tension pneumothorax or massive effusion and pulled toward atelectasis, normal ABG values pH 7.35 to 7.45, PaCO2 35 to 45, HCO3 22 to 26, ROME acid-base compensation using 7.40 tie-breaker, Alveolar Gas Equation PAO2 equals FiO2 times 713 minus PaCO2 divided by 0.8, P/F ratio ARDS grades 300/200/100, and CaO2 dominated by hemoglobin. Panel 2 covers obstructive spirometry FEV1/FVC below 70 percent versus restrictive normal ratio with low TLC below 80 percent, bronchodilator reversibility 12 percent and 200 mL, reduced DLCO in emphysema versus normal in asthma, hemodynamic ranges CVP 2 to 6, PAP 25 over 8, PCWP 4 to 12 with high PCWP above 18 in CHF versus normal in ARDS, CO-oximetry for carbon monoxide poisoning, shark-fin capnography in bronchospasm, and ETT tip 2 to 5 cm above the carina.",
+        "orderedLabels": [
+          "Patient Data Evaluation & Cardiopulmonary Diagnostics",
+          "Bedside Exam, ABGs & Gas-Exchange Math",
+          "Stridor=Upper · Wheeze=Spasm · Crackles=Fluid",
+          "Trachea: Away=Pneumo/Effusion · Toward=Atelectasis",
+          "ABG: pH 7.35-7.45 · CO2 35-45 · HCO3 22-26 (7.40 Rule)",
+          "PAO2 = FiO2(713) - PaCO2/0.8 · P/F ≤300/200/100 ARDS",
+          "CaO2 = 1.34×Hb×SaO2 + 0.003×PaO2 · Shunt Needs PEEP",
+          "PFTs, Hemodynamics, ETCO2 & CXR",
+          "Obstruct: FEV1/FVC <70% · Restrict: Low TLC (<80%)",
+          "Reversibility: ≥12% & ≥200 mL · Low DLCO = Emphysema",
+          "CVP 2-6 · PAP 25/8 · PCWP 4-12 (>18 CHF vs ≤18 ARDS)",
+          "CO Poisoning = CO-Oximetry · ETCO2 Shark-Fin = COPD",
+          "CXR ETT Tip: 2-5 cm Above Carina · Bat-Wing = CHF"
+        ],
+        "orderedText": "Title: Cardiopulmonary Diagnostics — Bedside Exam, ABGs, Gas Indices, PFTs & Hemodynamics\n\nCaption: Visual diagnostic synthesis covering breath sounds, tracheal shift, ABG ROME compensation, PAO2/A-a/P:F/CaO2 gas indices, obstructive vs. restrictive PFTs/DLCO, hemodynamic pressures, and CO-oximetry/ETCO2.\n\nDescription: Diagram organizing Domain 1 cardiopulmonary diagnostics into two panels: Panel 1 covers bedside findings including wheezes for bronchospasm, rhonchi for secretions, crackles for fluid or atelectasis, inspiratory stridor for upper-airway obstruction, tracheal shift pushed away by tension pneumothorax or massive effusion and pulled toward atelectasis, normal ABG values pH 7.35 to 7.45, PaCO2 35 to 45, HCO3 22 to 26, ROME acid-base compensation using 7.40 tie-breaker, Alveolar Gas Equation PAO2 equals FiO2 times 713 minus PaCO2 divided by 0.8, P/F ratio ARDS grades 300/200/100, and CaO2 dominated by hemoglobin. Panel 2 covers obstructive spirometry FEV1/FVC below 70 percent versus restrictive normal ratio with low TLC below 80 percent, bronchodilator reversibility 12 percent and 200 mL, reduced DLCO in emphysema versus normal in asthma, hemodynamic ranges CVP 2 to 6, PAP 25 over 8, PCWP 4 to 12 with high PCWP above 18 in CHF versus normal in ARDS, CO-oximetry for carbon monoxide poisoning, shark-fin capnography in bronchospasm, and ETT tip 2 to 5 cm above the carina.\n\nDiagram labels in source reading order:\n1. Patient Data Evaluation & Cardiopulmonary Diagnostics\n2. Bedside Exam, ABGs & Gas-Exchange Math\n3. Stridor=Upper · Wheeze=Spasm · Crackles=Fluid\n4. Trachea: Away=Pneumo/Effusion · Toward=Atelectasis\n5. ABG: pH 7.35-7.45 · CO2 35-45 · HCO3 22-26 (7.40 Rule)\n6. PAO2 = FiO2(713) - PaCO2/0.8 · P/F ≤300/200/100 ARDS\n7. CaO2 = 1.34×Hb×SaO2 + 0.003×PaO2 · Shunt Needs PEEP\n8. PFTs, Hemodynamics, ETCO2 & CXR\n9. Obstruct: FEV1/FVC <70% · Restrict: Low TLC (<80%)\n10. Reversibility: ≥12% & ≥200 mL · Low DLCO = Emphysema\n11. CVP 2-6 · PAP 25/8 · PCWP 4-12 (>18 CHF vs ≤18 ARDS)\n12. CO Poisoning = CO-Oximetry · ETCO2 Shark-Fin = COPD\n13. CXR ETT Tip: 2-5 cm Above Carina · Bat-Wing = CHF"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "fd87d874eefc86416c997caf060939df0c155aaf8b79b3402e57cc3a42c34c80",
+        "legacyMetadata": "3fc862ec8af63d39c170e61d1e2588de2c5815c15c40b0eb44a684323f79444d",
+        "nativeVector": "f699cbcef6dc1eae4df9194fc34c1963bdad585756727b1ae7a9a54bd9977c37",
+        "orderedLabels": "10f92bdb236058c5596c433f81050c5f510ea147d9c05d0d88cfb303041eefed",
+        "completeTextAlternative": "80c6bab1ad8431393968edd4cdbc341180bd03777366d041e1f54e2e2a2b924d"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "rrt-diag-02-gases-humidity-airways",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "rrt-diag-02-gases-humidity-airways@rrt-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/nbrc_rrt_respiratory_foundation_pilot_learning_library.json#diagrams/rrt-diag-02-gases-humidity-airways",
+      "title": "Medical Gases, Oxygen Delivery, Humidity/Aerosols & Airway Management",
+      "caption": "Visual clinical guide uniting E/H cylinder factors (0.28/3.14), PISS/DISS safety, Venturi entrainment math, 44 mg/L body humidity, HME contraindications, 20–30 cmH2O cuff pressure, speaking valves, and suctioning limits.",
+      "description": "Diagram mapping Domain 2 gases, humidity, and airways into two panels: Panel 1 covers E cylinder factor 0.28 and H cylinder factor 3.14 with Duration equal to PSI times factor divided by LPM, PISS pins 2 and 5 for oxygen, DISS below 200 psig, Bourdon gauges reading high when kinked, Simple Mask at least 5 L/min, Non-Rebreather keeping bag inflated, Venturi Air to O2 ratio equal to 100 minus FiO2 divided by FiO2 minus 21 with blocked ports raising FiO2 and lowering total flow, and HFNC up to 60 L/min. Panel 2 covers 37 C body humidity 44 mg/L, active heated humidifiers versus passive HME contraindicated in thick bloody sputum or aerosols, aerosol MMAD 1 to 5 microns, pMDI slow with spacer versus DPI fast without spacer, ETT confirmation first with waveform ETCO2, cuff pressure 20 to 30 cmH2O, mandatory complete cuff deflation before placing a speaking valve, adult suction 100 to 150 mmHg for 15 seconds max, and CDC Airborne N95 negative-pressure precautions.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Medical Gases, Oxygen Therapy, Humidity & Airways"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Cylinders, Safety Indexing & O2 Delivery"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Duration = (PSI × Factor) / LPM · E=0.28 · H=3.14"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "PISS=Small Yokes(O2:2,5) · DISS=<200 psig · 1L LOX=860L"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Simple Mask ≥5 L/min · NRB Keep Bag ≥1/3 Full"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Venturi Air:O2 = (100-FiO2)/(FiO2-21) · Block->FiO2 UP"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "HFNC: Heated 100% RH up to 60 L/min + Deadspace Washout"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Humidity, Aerosols, Airways & Suctioning"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "37°C Body Humidity = 44 mg/L · MMAD = 1–5 μm"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "No HME w/ Thick/Bloody Sputum · pMDI=Slow · DPI=Fast"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Confirm ETT 1st w/ ETCO2 · Cuff = 20–30 cmH2O"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Speaking Valve -> ALWAYS Deflate Trach Cuff First!"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Suction: 100-150 mmHg, ≤15s, ≤50% ID · TB=N95+NegPress"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Medical Gases, Oxygen Therapy, Humidity & Airways"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Cylinders, Safety Indexing & O2 Delivery"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Duration = (PSI × Factor) / LPM · E=0.28 · H=3.14"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "PISS=Small Yokes(O2:2,5) · DISS=<200 psig · 1L LOX=860L"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Simple Mask ≥5 L/min · NRB Keep Bag ≥1/3 Full"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Venturi Air:O2 = (100-FiO2)/(FiO2-21) · Block->FiO2 UP"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "HFNC: Heated 100% RH up to 60 L/min + Deadspace Washout"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Humidity, Aerosols, Airways & Suctioning"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "37°C Body Humidity = 44 mg/L · MMAD = 1–5 μm"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "No HME w/ Thick/Bloody Sputum · pMDI=Slow · DPI=Fast"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Confirm ETT 1st w/ ETCO2 · Cuff = 20–30 cmH2O"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Speaking Valve -> ALWAYS Deflate Trach Cuff First!"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Suction: 100-150 mmHg, ≤15s, ≤50% ID · TB=N95+NegPress"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Medical Gases, Oxygen Delivery, Humidity/Aerosols & Airway Management",
+        "caption": "Visual clinical guide uniting E/H cylinder factors (0.28/3.14), PISS/DISS safety, Venturi entrainment math, 44 mg/L body humidity, HME contraindications, 20–30 cmH2O cuff pressure, speaking valves, and suctioning limits.",
+        "description": "Diagram mapping Domain 2 gases, humidity, and airways into two panels: Panel 1 covers E cylinder factor 0.28 and H cylinder factor 3.14 with Duration equal to PSI times factor divided by LPM, PISS pins 2 and 5 for oxygen, DISS below 200 psig, Bourdon gauges reading high when kinked, Simple Mask at least 5 L/min, Non-Rebreather keeping bag inflated, Venturi Air to O2 ratio equal to 100 minus FiO2 divided by FiO2 minus 21 with blocked ports raising FiO2 and lowering total flow, and HFNC up to 60 L/min. Panel 2 covers 37 C body humidity 44 mg/L, active heated humidifiers versus passive HME contraindicated in thick bloody sputum or aerosols, aerosol MMAD 1 to 5 microns, pMDI slow with spacer versus DPI fast without spacer, ETT confirmation first with waveform ETCO2, cuff pressure 20 to 30 cmH2O, mandatory complete cuff deflation before placing a speaking valve, adult suction 100 to 150 mmHg for 15 seconds max, and CDC Airborne N95 negative-pressure precautions.",
+        "orderedLabels": [
+          "Medical Gases, Oxygen Therapy, Humidity & Airways",
+          "Cylinders, Safety Indexing & O2 Delivery",
+          "Duration = (PSI × Factor) / LPM · E=0.28 · H=3.14",
+          "PISS=Small Yokes(O2:2,5) · DISS=<200 psig · 1L LOX=860L",
+          "Simple Mask ≥5 L/min · NRB Keep Bag ≥1/3 Full",
+          "Venturi Air:O2 = (100-FiO2)/(FiO2-21) · Block->FiO2 UP",
+          "HFNC: Heated 100% RH up to 60 L/min + Deadspace Washout",
+          "Humidity, Aerosols, Airways & Suctioning",
+          "37°C Body Humidity = 44 mg/L · MMAD = 1–5 μm",
+          "No HME w/ Thick/Bloody Sputum · pMDI=Slow · DPI=Fast",
+          "Confirm ETT 1st w/ ETCO2 · Cuff = 20–30 cmH2O",
+          "Speaking Valve -> ALWAYS Deflate Trach Cuff First!",
+          "Suction: 100-150 mmHg, ≤15s, ≤50% ID · TB=N95+NegPress"
+        ],
+        "orderedText": "Title: Medical Gases, Oxygen Delivery, Humidity/Aerosols & Airway Management\n\nCaption: Visual clinical guide uniting E/H cylinder factors (0.28/3.14), PISS/DISS safety, Venturi entrainment math, 44 mg/L body humidity, HME contraindications, 20–30 cmH2O cuff pressure, speaking valves, and suctioning limits.\n\nDescription: Diagram mapping Domain 2 gases, humidity, and airways into two panels: Panel 1 covers E cylinder factor 0.28 and H cylinder factor 3.14 with Duration equal to PSI times factor divided by LPM, PISS pins 2 and 5 for oxygen, DISS below 200 psig, Bourdon gauges reading high when kinked, Simple Mask at least 5 L/min, Non-Rebreather keeping bag inflated, Venturi Air to O2 ratio equal to 100 minus FiO2 divided by FiO2 minus 21 with blocked ports raising FiO2 and lowering total flow, and HFNC up to 60 L/min. Panel 2 covers 37 C body humidity 44 mg/L, active heated humidifiers versus passive HME contraindicated in thick bloody sputum or aerosols, aerosol MMAD 1 to 5 microns, pMDI slow with spacer versus DPI fast without spacer, ETT confirmation first with waveform ETCO2, cuff pressure 20 to 30 cmH2O, mandatory complete cuff deflation before placing a speaking valve, adult suction 100 to 150 mmHg for 15 seconds max, and CDC Airborne N95 negative-pressure precautions.\n\nDiagram labels in source reading order:\n1. Medical Gases, Oxygen Therapy, Humidity & Airways\n2. Cylinders, Safety Indexing & O2 Delivery\n3. Duration = (PSI × Factor) / LPM · E=0.28 · H=3.14\n4. PISS=Small Yokes(O2:2,5) · DISS=<200 psig · 1L LOX=860L\n5. Simple Mask ≥5 L/min · NRB Keep Bag ≥1/3 Full\n6. Venturi Air:O2 = (100-FiO2)/(FiO2-21) · Block->FiO2 UP\n7. HFNC: Heated 100% RH up to 60 L/min + Deadspace Washout\n8. Humidity, Aerosols, Airways & Suctioning\n9. 37°C Body Humidity = 44 mg/L · MMAD = 1–5 μm\n10. No HME w/ Thick/Bloody Sputum · pMDI=Slow · DPI=Fast\n11. Confirm ETT 1st w/ ETCO2 · Cuff = 20–30 cmH2O\n12. Speaking Valve -> ALWAYS Deflate Trach Cuff First!\n13. Suction: 100-150 mmHg, ≤15s, ≤50% ID · TB=N95+NegPress"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "a09d9686849272bc84dad47b81426deaafc5814728ba325fbc10bbe5781facfe",
+        "legacyMetadata": "29093bdf1ee4c0fc26fa42a668d25f4445d90dbe3b378ebd22bd509e946d92c3",
+        "nativeVector": "26041bb7089c6a6ed9cb2bceae5f82fb4b53c5c6696693a46a630d478c7325dc",
+        "orderedLabels": "39f9516d5cd58e1dbcecd8214453c4de5af08be97478bb5e645aa19b546b2df4",
+        "completeTextAlternative": "b725955c58b155246371aba90c81b245e5b431b8f45ed8d7cb0b6282953b6726"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "rrt-diag-03-therapeutics-pharmacology-disease",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "rrt-diag-03-therapeutics-pharmacology-disease@rrt-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/nbrc_rrt_respiratory_foundation_pilot_learning_library.json#diagrams/rrt-diag-03-therapeutics-pharmacology-disease",
+      "title": "Cardiopulmonary Pharmacology, NIV/BiPAP, Adult Diseases & Neonatal/Pediatric Care",
+      "caption": "Visual therapeutics framework connecting bronchodilators/mucolytics/iNO/NMBAs, lung expansion & MIE, BiPAP IPAP/EPAP titration, adult acute disease rules, and NRP/Croup/Epiglottitis pediatric emergencies.",
+      "description": "Diagram detailing Domain 3 therapeutics, pharmacology, and disease management in two panels: Panel 1 covers SABA rescue versus ICS/LABA maintenance, N-acetylcysteine requiring a bronchodilator first, Dornase alfa for CF, inhaled nitric oxide for PPHN monitoring methemoglobin and weaning slowly, mandatory sedation before neuromuscular blockers, Incentive Spirometry first-line for cooperative postoperative atelectasis, IPPB contraindicated in untreated pneumothorax, Mechanical Insufflation-Exsufflation for weak neuromuscular cough, BiPAP IPAP adjustment for PaCO2 and EPAP adjustment for PaO2, and OSA with effort versus CSA without effort. Panel 2 covers COPD SpO2 target 88 to 92 percent, status asthmaticus silent chest and rising PaCO2 signaling impending arrest, ARDS Berlin criteria with 4 to 6 mL/kg ventilation, Guillain-Barre serial Vital Capacity below 10 to 15 mL/kg and MIP weaker than minus 20 cmH2O, NRP PPV below HR 100 and compressions below HR 60, neonatal RDS ground-glass CXR treated with CPAP and surfactant, viral croup barking cough steeple sign treated with racemic epinephrine and dexamethasone, and bacterial epiglottitis drooling thumb sign requiring immediate OR intubation without throat inspection.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Cardiopulmonary Therapeutics, Pharmacology & Disease"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Pharmacology, Airway Clearance & NIV/Sleep"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "SABA=Rescue · ICS=Controller · NMBA=Sedate First!"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Acetylcysteine+SABA · Dornase=CF · iNO=PPHN(MetHb)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "IS=Post-Op · IPPB=No Pneumo · MIE=Weak NM Cough"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "BiPAP: High CO2->Raise IPAP · Low O2->Raise EPAP+IPAP"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "OSA=Effort Present(CPAP) · CSA=No Effort(BiPAP-ST)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Adult Diseases & Neonatal / Pediatric Care"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "COPD=SpO2 88-92% · Asthma Silent Chest=Intubate!"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "GBS/MG: Serial VC <10-15 mL/kg or MIP >-20 -> Intubate"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "NRP: PPV HR<100 (21%) · Compressions HR<60 (3:1)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Croup=Bark/Steeple(Racemic Epi) · Epiglottitis=Thumb(OR!)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "RDS=Ground-Glass(CPAP+Surf) · CF=Sweat Cl- >60 mEq/L"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Cardiopulmonary Therapeutics, Pharmacology & Disease"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Pharmacology, Airway Clearance & NIV/Sleep"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "SABA=Rescue · ICS=Controller · NMBA=Sedate First!"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Acetylcysteine+SABA · Dornase=CF · iNO=PPHN(MetHb)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "IS=Post-Op · IPPB=No Pneumo · MIE=Weak NM Cough"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "BiPAP: High CO2->Raise IPAP · Low O2->Raise EPAP+IPAP"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "OSA=Effort Present(CPAP) · CSA=No Effort(BiPAP-ST)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Adult Diseases & Neonatal / Pediatric Care"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "COPD=SpO2 88-92% · Asthma Silent Chest=Intubate!"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "GBS/MG: Serial VC <10-15 mL/kg or MIP >-20 -> Intubate"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "NRP: PPV HR<100 (21%) · Compressions HR<60 (3:1)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Croup=Bark/Steeple(Racemic Epi) · Epiglottitis=Thumb(OR!)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "RDS=Ground-Glass(CPAP+Surf) · CF=Sweat Cl- >60 mEq/L"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Cardiopulmonary Pharmacology, NIV/BiPAP, Adult Diseases & Neonatal/Pediatric Care",
+        "caption": "Visual therapeutics framework connecting bronchodilators/mucolytics/iNO/NMBAs, lung expansion & MIE, BiPAP IPAP/EPAP titration, adult acute disease rules, and NRP/Croup/Epiglottitis pediatric emergencies.",
+        "description": "Diagram detailing Domain 3 therapeutics, pharmacology, and disease management in two panels: Panel 1 covers SABA rescue versus ICS/LABA maintenance, N-acetylcysteine requiring a bronchodilator first, Dornase alfa for CF, inhaled nitric oxide for PPHN monitoring methemoglobin and weaning slowly, mandatory sedation before neuromuscular blockers, Incentive Spirometry first-line for cooperative postoperative atelectasis, IPPB contraindicated in untreated pneumothorax, Mechanical Insufflation-Exsufflation for weak neuromuscular cough, BiPAP IPAP adjustment for PaCO2 and EPAP adjustment for PaO2, and OSA with effort versus CSA without effort. Panel 2 covers COPD SpO2 target 88 to 92 percent, status asthmaticus silent chest and rising PaCO2 signaling impending arrest, ARDS Berlin criteria with 4 to 6 mL/kg ventilation, Guillain-Barre serial Vital Capacity below 10 to 15 mL/kg and MIP weaker than minus 20 cmH2O, NRP PPV below HR 100 and compressions below HR 60, neonatal RDS ground-glass CXR treated with CPAP and surfactant, viral croup barking cough steeple sign treated with racemic epinephrine and dexamethasone, and bacterial epiglottitis drooling thumb sign requiring immediate OR intubation without throat inspection.",
+        "orderedLabels": [
+          "Cardiopulmonary Therapeutics, Pharmacology & Disease",
+          "Pharmacology, Airway Clearance & NIV/Sleep",
+          "SABA=Rescue · ICS=Controller · NMBA=Sedate First!",
+          "Acetylcysteine+SABA · Dornase=CF · iNO=PPHN(MetHb)",
+          "IS=Post-Op · IPPB=No Pneumo · MIE=Weak NM Cough",
+          "BiPAP: High CO2->Raise IPAP · Low O2->Raise EPAP+IPAP",
+          "OSA=Effort Present(CPAP) · CSA=No Effort(BiPAP-ST)",
+          "Adult Diseases & Neonatal / Pediatric Care",
+          "COPD=SpO2 88-92% · Asthma Silent Chest=Intubate!",
+          "GBS/MG: Serial VC <10-15 mL/kg or MIP >-20 -> Intubate",
+          "NRP: PPV HR<100 (21%) · Compressions HR<60 (3:1)",
+          "Croup=Bark/Steeple(Racemic Epi) · Epiglottitis=Thumb(OR!)",
+          "RDS=Ground-Glass(CPAP+Surf) · CF=Sweat Cl- >60 mEq/L"
+        ],
+        "orderedText": "Title: Cardiopulmonary Pharmacology, NIV/BiPAP, Adult Diseases & Neonatal/Pediatric Care\n\nCaption: Visual therapeutics framework connecting bronchodilators/mucolytics/iNO/NMBAs, lung expansion & MIE, BiPAP IPAP/EPAP titration, adult acute disease rules, and NRP/Croup/Epiglottitis pediatric emergencies.\n\nDescription: Diagram detailing Domain 3 therapeutics, pharmacology, and disease management in two panels: Panel 1 covers SABA rescue versus ICS/LABA maintenance, N-acetylcysteine requiring a bronchodilator first, Dornase alfa for CF, inhaled nitric oxide for PPHN monitoring methemoglobin and weaning slowly, mandatory sedation before neuromuscular blockers, Incentive Spirometry first-line for cooperative postoperative atelectasis, IPPB contraindicated in untreated pneumothorax, Mechanical Insufflation-Exsufflation for weak neuromuscular cough, BiPAP IPAP adjustment for PaCO2 and EPAP adjustment for PaO2, and OSA with effort versus CSA without effort. Panel 2 covers COPD SpO2 target 88 to 92 percent, status asthmaticus silent chest and rising PaCO2 signaling impending arrest, ARDS Berlin criteria with 4 to 6 mL/kg ventilation, Guillain-Barre serial Vital Capacity below 10 to 15 mL/kg and MIP weaker than minus 20 cmH2O, NRP PPV below HR 100 and compressions below HR 60, neonatal RDS ground-glass CXR treated with CPAP and surfactant, viral croup barking cough steeple sign treated with racemic epinephrine and dexamethasone, and bacterial epiglottitis drooling thumb sign requiring immediate OR intubation without throat inspection.\n\nDiagram labels in source reading order:\n1. Cardiopulmonary Therapeutics, Pharmacology & Disease\n2. Pharmacology, Airway Clearance & NIV/Sleep\n3. SABA=Rescue · ICS=Controller · NMBA=Sedate First!\n4. Acetylcysteine+SABA · Dornase=CF · iNO=PPHN(MetHb)\n5. IS=Post-Op · IPPB=No Pneumo · MIE=Weak NM Cough\n6. BiPAP: High CO2->Raise IPAP · Low O2->Raise EPAP+IPAP\n7. OSA=Effort Present(CPAP) · CSA=No Effort(BiPAP-ST)\n8. Adult Diseases & Neonatal / Pediatric Care\n9. COPD=SpO2 88-92% · Asthma Silent Chest=Intubate!\n10. GBS/MG: Serial VC <10-15 mL/kg or MIP >-20 -> Intubate\n11. NRP: PPV HR<100 (21%) · Compressions HR<60 (3:1)\n12. Croup=Bark/Steeple(Racemic Epi) · Epiglottitis=Thumb(OR!)\n13. RDS=Ground-Glass(CPAP+Surf) · CF=Sweat Cl- >60 mEq/L"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "cc3a0a2be1f8abde3d074c9325e1b0018a952a9fa99392423343f57fafd354e1",
+        "legacyMetadata": "c2197edce53602e47e5b73e11d9dd3a85e4f972eb8dc8176b8a7e35c6575939e",
+        "nativeVector": "420b0112028769003466959642ccd5fed1a43027ce51211ca17b65847dfe0257",
+        "orderedLabels": "99be2372ee24321fb58967b202e52b3330cab80c8d29ea15a0a48c2af0a029a9",
+        "completeTextAlternative": "3113295a9319f7ab0b07d2a9cfbe0168cff83d028b646ba48e13635597715a26"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "rrt-diag-04-mechanical-ventilation-weaning",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "rrt-diag-04-mechanical-ventilation-weaning@rrt-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/nbrc_rrt_respiratory_foundation_pilot_learning_library.json#diagrams/rrt-diag-04-mechanical-ventilation-weaning",
+      "title": "Mechanical Ventilation Initiation, Mechanics, Waveforms & Liberation",
+      "caption": "Visual mechanical ventilation roadmap covering Devine IBW & 4–8 mL/kg VT, Cstat vs. Raw mechanics, Desired f / Desired FiO2 & PEEP weaning order, Auto-PEEP waveforms, and RSBI/MIP/Cuff-Leak liberation criteria.",
+      "description": "Diagram summarizing Domain 4 mechanical ventilation and weaning in two panels: Panel 1 covers Devine IBW Male 50 plus 2.3 times inches over 60 and Female 45.5 plus 2.3 times inches over 60, standard tidal volume 6 to 8 mL/kg and ARDS 4 to 6 mL/kg with Plateau Pressure 30 cmH2O or less, Static Compliance VT divided by Pplat minus PEEP where PIP and Pplat rise together in stiff lungs, Airway Resistance PIP minus Pplat divided by flow in L/s where PIP spikes with normal Pplat in obstruction, Desired rate equal to current rate times PaCO2 divided by target PaCO2, Desired FiO2, and weaning FiO2 below 0.60 before reducing PEEP unless hypotensive. Panel 2 covers Total Cycle Time 60 divided by rate, Auto-PEEP when expiratory flow misses zero relieved by lowering rate and raising peak flow, Flow-Volume sawtooth for secretions, P-V loop beaking for overdistention, High-Pressure obstruction versus Low-Pressure disconnect alarms, Spontaneous Breathing Trial stop rules, Rapid Shallow Breathing Index f divided by VT in liters at or below 105, MIP stronger than minus 20 to minus 30 cmH2O, and absent cuff leak below 10 percent or 110 mL signaling glottic edema requiring IV steroids before extubation.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Mechanical Ventilation Initiation, Management & Weaning"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "IBW, Modes, Mechanics & Gas Math"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "IBW: M=50+2.3(in-60) · F=45.5+2.3(in-60)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "VT: 6-8 mL/kg (ARDS 4-6) · Pplat ≤30 cmH2O"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Cstat = VT/(Pplat-PEEP) · Raw = (PIP-Pplat)/Flow(L/s)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Desired f = (f×PaCO2)/Target · FiO2 = (FiO2×Target)/PaO2"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Low O2 at FiO2≥0.60->Add PEEP · High O2->Wean FiO2 1st"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Waveforms, Auto-PEEP, Alarms & Weaning"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Auto-PEEP: Exp Flow ≠ 0 -> Lower f + Raise Peak Flow"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Sawtooth=Secretions · P-V Beak=Cut VT · Vol≠0=Leak"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "High P=Obstruct/Pneumo · Low P=Disconnect/Cuff Leak"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Wean: RSBI = f/VT(L) ≤105 · MIP ≤ -20 to -30 cmH2O"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Cuff Leak <10% (<110 mL) -> IV Steroids Before Extub!"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Mechanical Ventilation Initiation, Management & Weaning"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "IBW, Modes, Mechanics & Gas Math"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "IBW: M=50+2.3(in-60) · F=45.5+2.3(in-60)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "VT: 6-8 mL/kg (ARDS 4-6) · Pplat ≤30 cmH2O"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Cstat = VT/(Pplat-PEEP) · Raw = (PIP-Pplat)/Flow(L/s)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Desired f = (f×PaCO2)/Target · FiO2 = (FiO2×Target)/PaO2"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Low O2 at FiO2≥0.60->Add PEEP · High O2->Wean FiO2 1st"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Waveforms, Auto-PEEP, Alarms & Weaning"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Auto-PEEP: Exp Flow ≠ 0 -> Lower f + Raise Peak Flow"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Sawtooth=Secretions · P-V Beak=Cut VT · Vol≠0=Leak"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "High P=Obstruct/Pneumo · Low P=Disconnect/Cuff Leak"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Wean: RSBI = f/VT(L) ≤105 · MIP ≤ -20 to -30 cmH2O"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Cuff Leak <10% (<110 mL) -> IV Steroids Before Extub!"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Mechanical Ventilation Initiation, Mechanics, Waveforms & Liberation",
+        "caption": "Visual mechanical ventilation roadmap covering Devine IBW & 4–8 mL/kg VT, Cstat vs. Raw mechanics, Desired f / Desired FiO2 & PEEP weaning order, Auto-PEEP waveforms, and RSBI/MIP/Cuff-Leak liberation criteria.",
+        "description": "Diagram summarizing Domain 4 mechanical ventilation and weaning in two panels: Panel 1 covers Devine IBW Male 50 plus 2.3 times inches over 60 and Female 45.5 plus 2.3 times inches over 60, standard tidal volume 6 to 8 mL/kg and ARDS 4 to 6 mL/kg with Plateau Pressure 30 cmH2O or less, Static Compliance VT divided by Pplat minus PEEP where PIP and Pplat rise together in stiff lungs, Airway Resistance PIP minus Pplat divided by flow in L/s where PIP spikes with normal Pplat in obstruction, Desired rate equal to current rate times PaCO2 divided by target PaCO2, Desired FiO2, and weaning FiO2 below 0.60 before reducing PEEP unless hypotensive. Panel 2 covers Total Cycle Time 60 divided by rate, Auto-PEEP when expiratory flow misses zero relieved by lowering rate and raising peak flow, Flow-Volume sawtooth for secretions, P-V loop beaking for overdistention, High-Pressure obstruction versus Low-Pressure disconnect alarms, Spontaneous Breathing Trial stop rules, Rapid Shallow Breathing Index f divided by VT in liters at or below 105, MIP stronger than minus 20 to minus 30 cmH2O, and absent cuff leak below 10 percent or 110 mL signaling glottic edema requiring IV steroids before extubation.",
+        "orderedLabels": [
+          "Mechanical Ventilation Initiation, Management & Weaning",
+          "IBW, Modes, Mechanics & Gas Math",
+          "IBW: M=50+2.3(in-60) · F=45.5+2.3(in-60)",
+          "VT: 6-8 mL/kg (ARDS 4-6) · Pplat ≤30 cmH2O",
+          "Cstat = VT/(Pplat-PEEP) · Raw = (PIP-Pplat)/Flow(L/s)",
+          "Desired f = (f×PaCO2)/Target · FiO2 = (FiO2×Target)/PaO2",
+          "Low O2 at FiO2≥0.60->Add PEEP · High O2->Wean FiO2 1st",
+          "Waveforms, Auto-PEEP, Alarms & Weaning",
+          "Auto-PEEP: Exp Flow ≠ 0 -> Lower f + Raise Peak Flow",
+          "Sawtooth=Secretions · P-V Beak=Cut VT · Vol≠0=Leak",
+          "High P=Obstruct/Pneumo · Low P=Disconnect/Cuff Leak",
+          "Wean: RSBI = f/VT(L) ≤105 · MIP ≤ -20 to -30 cmH2O",
+          "Cuff Leak <10% (<110 mL) -> IV Steroids Before Extub!"
+        ],
+        "orderedText": "Title: Mechanical Ventilation Initiation, Mechanics, Waveforms & Liberation\n\nCaption: Visual mechanical ventilation roadmap covering Devine IBW & 4–8 mL/kg VT, Cstat vs. Raw mechanics, Desired f / Desired FiO2 & PEEP weaning order, Auto-PEEP waveforms, and RSBI/MIP/Cuff-Leak liberation criteria.\n\nDescription: Diagram summarizing Domain 4 mechanical ventilation and weaning in two panels: Panel 1 covers Devine IBW Male 50 plus 2.3 times inches over 60 and Female 45.5 plus 2.3 times inches over 60, standard tidal volume 6 to 8 mL/kg and ARDS 4 to 6 mL/kg with Plateau Pressure 30 cmH2O or less, Static Compliance VT divided by Pplat minus PEEP where PIP and Pplat rise together in stiff lungs, Airway Resistance PIP minus Pplat divided by flow in L/s where PIP spikes with normal Pplat in obstruction, Desired rate equal to current rate times PaCO2 divided by target PaCO2, Desired FiO2, and weaning FiO2 below 0.60 before reducing PEEP unless hypotensive. Panel 2 covers Total Cycle Time 60 divided by rate, Auto-PEEP when expiratory flow misses zero relieved by lowering rate and raising peak flow, Flow-Volume sawtooth for secretions, P-V loop beaking for overdistention, High-Pressure obstruction versus Low-Pressure disconnect alarms, Spontaneous Breathing Trial stop rules, Rapid Shallow Breathing Index f divided by VT in liters at or below 105, MIP stronger than minus 20 to minus 30 cmH2O, and absent cuff leak below 10 percent or 110 mL signaling glottic edema requiring IV steroids before extubation.\n\nDiagram labels in source reading order:\n1. Mechanical Ventilation Initiation, Management & Weaning\n2. IBW, Modes, Mechanics & Gas Math\n3. IBW: M=50+2.3(in-60) · F=45.5+2.3(in-60)\n4. VT: 6-8 mL/kg (ARDS 4-6) · Pplat ≤30 cmH2O\n5. Cstat = VT/(Pplat-PEEP) · Raw = (PIP-Pplat)/Flow(L/s)\n6. Desired f = (f×PaCO2)/Target · FiO2 = (FiO2×Target)/PaO2\n7. Low O2 at FiO2≥0.60->Add PEEP · High O2->Wean FiO2 1st\n8. Waveforms, Auto-PEEP, Alarms & Weaning\n9. Auto-PEEP: Exp Flow ≠ 0 -> Lower f + Raise Peak Flow\n10. Sawtooth=Secretions · P-V Beak=Cut VT · Vol≠0=Leak\n11. High P=Obstruct/Pneumo · Low P=Disconnect/Cuff Leak\n12. Wean: RSBI = f/VT(L) ≤105 · MIP ≤ -20 to -30 cmH2O\n13. Cuff Leak <10% (<110 mL) -> IV Steroids Before Extub!"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "ab04b8b074eefab391c5640b5776c06771356b45f8f4d81c7dc3e79a96f05b40",
+        "legacyMetadata": "951ac3220933ec2dcb87e29c24515670b0489bf7ee2988acc2943ce5200bb20f",
+        "nativeVector": "e35e0b8ba99469cc0e85dd8693c6a5f11cab5756c400a7f397b98abf40982eaf",
+        "orderedLabels": "8231e656731532acbb04b5b54e9df5c6ec223279a8af734574402fd511268c71",
+        "completeTextAlternative": "2b904356f92a9de54a10c42d1ae7d4068e3b614d28ad2b9057c7791278ad63dc"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

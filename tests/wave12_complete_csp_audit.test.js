@@ -8,12 +8,13 @@ describe('Wave 12: Complete workspace HTML export CSP & no-referrer audit', () =
   it('hardens export_module.js IMS CC, Storybook Reader, and Flashcard Study Sheet exports', () => {
     const built = readFileSync(resolve(ROOT, 'export_module.js'), 'utf8');
     // IMS CC static resource page (zero executable scripts)
+    // fec534c0da added object-src 'none'; connect-src 'none' to both policies.
     expect(built).toContain(
-      "default-src 'none'; style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; base-uri 'none'; form-action 'none';"
+      "default-src 'none'; style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none';"
     );
     // Interactive Storybook Reader & Flashcard Study Sheet (locked network/frame/base/form CSP)
     const interactiveCsp =
-      "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; base-uri 'none'; form-action 'none';";
+      "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none';";
     const matches = built.split(interactiveCsp).length - 1;
     expect(matches).toBeGreaterThanOrEqual(2);
     expect(built).toContain('<meta name="referrer" content="no-referrer">');
@@ -21,8 +22,9 @@ describe('Wave 12: Complete workspace HTML export CSP & no-referrer audit', () =
 
   it('hardens view_adventure_module.js Adventure Writing/Decision Portfolio HTML export', () => {
     const built = readFileSync(resolve(ROOT, 'view_adventure_module.js'), 'utf8');
+    // 674ad195a5 allows data: images and adds object-src 'none'.
     expect(built).toMatch(
-      /default-src \\?'none\\?'; style-src \\?'unsafe-inline\\?'; base-uri \\?'none\\?'; form-action \\?'none\\?';/
+      /default-src \\?'none\\?'; style-src \\?'unsafe-inline\\?'; img-src data:; base-uri \\?'none\\?'; form-action \\?'none\\?'; object-src \\?'none\\?';/
     );
     expect(built).toContain('<meta name="referrer" content="no-referrer">');
   });

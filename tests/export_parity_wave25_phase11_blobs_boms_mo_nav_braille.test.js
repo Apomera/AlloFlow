@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 const readRepo = (rel) => readFileSync(resolve(ROOT, rel), 'utf8');
@@ -167,7 +168,7 @@ describe('Wave 25 — Phase 11: Read-Along EPUB 3 Localized Nav & Landmarks, Bra
   });
 
   it('maintains 4-way SHA-256 mirror parity across all 35 Phase 11 browser deliverables', () => {
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const rel of PHASE11_DELIVERABLES) {
       const rootHash = sha256(readRepo(rel));
       for (const m of mirrors) {

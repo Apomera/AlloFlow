@@ -4800,152 +4800,535 @@
     {
       "term": "Leading vs. Lagging Indicators",
       "definition": "Macroeconomic timing metrics where leading indicators (S&P 500, building permits, initial jobless claims, M2) turn ahead of cycles and lagging indicators (prime rate, unemployment duration, corporate profits) confirm after turning points.",
-      "unitId": "s65-d1-economics-quant-reporting"
+      "unitId": "s65-d1-economics-quant-reporting",
+      "id": "nasaa-series-65-foundation-pilot-term-fe9c7706be190729",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "leading vs. lagging indicators",
+          "leading",
+          "lagging indicators"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "s65-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s65-ch-01",
+            "chapterTitle": "Chapter 1: Economic Factors, Business Information & Quantitative Methods",
+            "sectionId": "s65-ch-01-sec-01",
+            "sectionHeading": "Business Cycles, GDP/CPI/PPI, Leading/Coincident/Lagging Indicators & Yield Curves",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Inverted Yield Curve",
       "definition": "Treasury term-structure shape where short-term yields exceed long-term yields (negative 10Y-2Y spread), historically signaling monetary tightening and impending economic recession.",
-      "unitId": "s65-d1-economics-quant-reporting"
+      "unitId": "s65-d1-economics-quant-reporting",
+      "id": "nasaa-series-65-foundation-pilot-term-5ffe325c46441294"
     },
     {
       "term": "Open Market Operations (OMO)",
       "definition": "Primary daily Federal Reserve monetary policy tool whereby the FOMC buys Treasuries to inject bank reserves and lower rates, or sells Treasuries to drain reserves and tighten credit.",
-      "unitId": "s65-d1-economics-quant-reporting"
+      "unitId": "s65-d1-economics-quant-reporting",
+      "id": "nasaa-series-65-foundation-pilot-term-c7c438c2cb0074ff",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "open market operations (omo)",
+          "open market operations",
+          "omo"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "s65-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s65-ch-01",
+            "chapterTitle": "Chapter 1: Economic Factors, Business Information & Quantitative Methods",
+            "sectionId": "s65-ch-01-sec-02",
+            "sectionHeading": "Monetary Policy (Fed Tools) vs. Fiscal Policy, Balance of Payments & Exchange Rates",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Quick (Acid-Test) Ratio",
       "definition": "Strict short-term corporate liquidity ratio calculated as (Current Assets - Inventory) / Current Liabilities, stripping less-liquid inventory to test immediate cash-convertible solvency.",
-      "unitId": "s65-d1-economics-quant-reporting"
+      "unitId": "s65-d1-economics-quant-reporting",
+      "id": "nasaa-series-65-foundation-pilot-term-53fb3d6e86d08cca",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "quick (acid-test) ratio"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "s65-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s65-ch-01",
+            "chapterTitle": "Chapter 1: Economic Factors, Business Information & Quantitative Methods",
+            "sectionId": "s65-ch-01-sec-03",
+            "sectionHeading": "Financial Reporting — Balance Sheet, Income Statement, Cash Flow, Current/Quick/Debt-to-Equity & Valuation Ratios",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Exact Fisher Real Return",
       "definition": "Inflation-adjusted purchasing-power return computed precisely as [(1 + Nominal Return) / (1 + Inflation Rate)] - 1 rather than simple linear subtraction.",
-      "unitId": "s65-d1-economics-quant-reporting"
+      "unitId": "s65-d1-economics-quant-reporting",
+      "id": "nasaa-series-65-foundation-pilot-term-8d938fcb66aeab7e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "exact fisher real return"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "s65-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s65-ch-01",
+            "chapterTitle": "Chapter 1: Economic Factors, Business Information & Quantitative Methods",
+            "sectionId": "s65-ch-01-sec-04",
+            "sectionHeading": "Quantitative Return & Risk — TVM, NPV, IRR, Total/Real/Inflation-Adjusted Return, Mean/Median/SD, Beta, Correlation, Sharpe & Alpha",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Sharpe Ratio vs. Jensen's Alpha",
       "definition": "Risk-adjusted metrics where Sharpe = (Rp - Rf) / SD measures excess return per unit of total volatility, while Jensen's Alpha = Rp - [Rf + Beta*(Rm - Rf)] measures CAPM outperformance relative to systematic risk.",
-      "unitId": "s65-d1-economics-quant-reporting"
+      "unitId": "s65-d1-economics-quant-reporting",
+      "id": "nasaa-series-65-foundation-pilot-term-ddad539834b9ba4e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sharpe ratio vs. jensen's alpha",
+          "sharpe ratio",
+          "jensen's alpha"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "s65-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s65-ch-01",
+            "chapterTitle": "Chapter 1: Economic Factors, Business Information & Quantitative Methods",
+            "sectionId": "s65-ch-01-sec-04",
+            "sectionHeading": "Quantitative Return & Risk — TVM, NPV, IRR, Total/Real/Inflation-Adjusted Return, Mean/Median/SD, Beta, Correlation, Sharpe & Alpha",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "S-Corporation Eligibility Limits",
       "definition": "Pass-through limited-liability corporate election restricted to 100 or fewer shareholders, a single class of stock, and U.S. citizen/resident individual owners (unlike flexible LLCs).",
-      "unitId": "s65-d1-economics-quant-reporting"
+      "unitId": "s65-d1-economics-quant-reporting",
+      "id": "nasaa-series-65-foundation-pilot-term-203cd76ca2c291ee"
     },
     {
       "term": "Commercial Paper & Bankers' Acceptances",
       "definition": "Short-term discount money market instruments exempt from Securities Act of 1933 registration up to 270 days: Commercial Paper is unsecured corporate debt, while BAs are bank-guaranteed foreign trade drafts.",
-      "unitId": "s65-d2-investment-vehicles"
+      "unitId": "s65-d2-investment-vehicles",
+      "id": "nasaa-series-65-foundation-pilot-term-34d40cbdd600f3b5"
     },
     {
       "term": "Modified Duration",
       "definition": "Interest-rate sensitivity measure estimating percentage bond price change via -Modified Duration * Delta Yield; longest maturities and lowest/zero coupons exhibit the highest duration.",
-      "unitId": "s65-d2-investment-vehicles"
+      "unitId": "s65-d2-investment-vehicles",
+      "id": "nasaa-series-65-foundation-pilot-term-be39a1e3dab940ab",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "modified duration"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "s65-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s65-ch-02",
+            "chapterTitle": "Chapter 2: Investment Vehicle Characteristics",
+            "sectionId": "s65-ch-02-sec-02",
+            "sectionHeading": "Fixed Income Securities — Treasuries, Agencies, Corporates, Municipals, Pricing, YTM/YTC, Duration & Tax-Equivalent Yield",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Tax-Equivalent Yield (TEY)",
       "definition": "Taxable bond yield needed to match a federally tax-exempt municipal bond for an investor in marginal tax bracket t, calculated as Municipal Yield / (1 - t).",
-      "unitId": "s65-d2-investment-vehicles"
+      "unitId": "s65-d2-investment-vehicles",
+      "id": "nasaa-series-65-foundation-pilot-term-8977ce402e3c8f03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tax-equivalent yield (tey)",
+          "tax-equivalent yield",
+          "tey"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "s65-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s65-ch-02",
+            "chapterTitle": "Chapter 2: Investment Vehicle Characteristics",
+            "sectionId": "s65-ch-02-sec-02",
+            "sectionHeading": "Fixed Income Securities — Treasuries, Agencies, Corporates, Municipals, Pricing, YTM/YTC, Duration & Tax-Equivalent Yield",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Preemptive Rights vs. Warrants",
       "definition": "Equity privileges where Rights are short-term (30-60 days) and issued below market price to existing owners, whereas Warrants are multi-year sweeteners issued above market price with new debt or preferred stock.",
-      "unitId": "s65-d2-investment-vehicles"
+      "unitId": "s65-d2-investment-vehicles",
+      "id": "nasaa-series-65-foundation-pilot-term-b3d25d904945a655",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "preemptive rights vs. warrants",
+          "preemptive rights",
+          "warrants"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "s65-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s65-ch-02",
+            "chapterTitle": "Chapter 2: Investment Vehicle Characteristics",
+            "sectionId": "s65-ch-02-sec-03",
+            "sectionHeading": "Equity Securities — Common/Preferred Stock, ADRs, Rights/Warrants, Dividends, Splits & Fundamental vs. Technical Analysis",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Public Offering Price (POP) & Breakpoints",
       "definition": "Open-end mutual fund purchase price POP = NAV / (1 - Sales Charge %), reduced at volume breakpoint tiers via Rights of Accumulation (ROA) or a 13-month Letter of Intent (LOI, backdatable 90 days).",
-      "unitId": "s65-d2-investment-vehicles"
+      "unitId": "s65-d2-investment-vehicles",
+      "id": "nasaa-series-65-foundation-pilot-term-3b2f31048fe8669d"
     },
     {
       "term": "Real Estate Investment Trust (REIT)",
       "definition": "Pass-through real estate pool avoiding corporate taxation by distributing at least 90% of taxable income (mostly ordinary non-qualified dividends) and deriving >= 75% of assets/income from real estate.",
-      "unitId": "s65-d2-investment-vehicles"
+      "unitId": "s65-d2-investment-vehicles",
+      "id": "nasaa-series-65-foundation-pilot-term-90f8c87ea6be8dd7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "real estate investment trust (reit)",
+          "real estate investment trust",
+          "reit"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "s65-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s65-ch-02",
+            "chapterTitle": "Chapter 2: Investment Vehicle Characteristics",
+            "sectionId": "s65-ch-02-sec-04",
+            "sectionHeading": "Pooled Investment Vehicles — Open-End Mutual Funds (NAV/POP/Share Classes/Breakpoints), Closed-End Funds, ETFs, UITs, REITs & Hedge Funds",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Covered Call vs. Protective Put",
       "definition": "Equity option overlays where a Covered Call (long stock + short call) generates income while capping upside (BE = Stock - Premium), and a Protective Put (long stock + long put) sets a downside floor while keeping unlimited upside (BE = Stock + Premium).",
-      "unitId": "s65-d2-investment-vehicles"
+      "unitId": "s65-d2-investment-vehicles",
+      "id": "nasaa-series-65-foundation-pilot-term-3b0e04851be3e94a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "covered call vs. protective put",
+          "covered call",
+          "protective put"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "s65-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s65-ch-02",
+            "chapterTitle": "Chapter 2: Investment Vehicle Characteristics",
+            "sectionId": "s65-ch-02-sec-05",
+            "sectionHeading": "Derivatives & Insurance-Based Products — Calls/Puts/Spreads/Straddles, Forwards/Futures, Fixed/Variable/Indexed Annuities & Whole/Universal/Term Life",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Non-Qualified Variable Annuity LIFO Rule",
       "definition": "IRS distribution ordering taxing pre-annuitization withdrawals on a Last-In, First-Out basis—investment earnings withdraw first as ordinary income (plus 10% penalty before age 59 1/2) before tax-free basis.",
-      "unitId": "s65-d2-investment-vehicles"
+      "unitId": "s65-d2-investment-vehicles",
+      "id": "nasaa-series-65-foundation-pilot-term-6b5447aa861fb0b1"
     },
     {
       "term": "Investment Policy Statement (IPS)",
       "definition": "Foundational fiduciary charter documenting client objectives, risk tolerance, constraints (liquidity, legal, time horizon, taxes, unique needs), strategic allocation bands, and benchmarks without picking specific tickers.",
-      "unitId": "s65-d3-client-recommendations"
+      "unitId": "s65-d3-client-recommendations",
+      "id": "nasaa-series-65-foundation-pilot-term-67db377fae4bc597",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "investment policy statement (ips)",
+          "investment policy statement",
+          "ips"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "s65-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s65-ch-03",
+            "chapterTitle": "Chapter 3: Client Investment Recommendations & Strategies",
+            "sectionId": "s65-ch-03-sec-01",
+            "sectionHeading": "Client Financial Profile, IPS, Risk Tolerance, Liquidity/Time Horizon, Tax Bracket & Fiduciary Suitability",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "s65-ch-03",
+            "chapterTitle": "Chapter 3: Client Investment Recommendations & Strategies",
+            "sectionId": "s65-ch-03-sec-02",
+            "sectionHeading": "Portfolio Construction — Modern Portfolio Theory, Efficient Frontier, CAPM, Strategic vs. Tactical Asset Allocation, Rebalancing & Dollar-Cost Averaging",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Efficient Frontier & CAPM",
       "definition": "Markowitz MPT curve of portfolios maximizing return per unit of standard deviation via low-correlation diversification, paired with CAPM pricing expected return strictly by systematic Beta: E(R) = Rf + Beta*(Rm - Rf).",
-      "unitId": "s65-d3-client-recommendations"
+      "unitId": "s65-d3-client-recommendations",
+      "id": "nasaa-series-65-foundation-pilot-term-7869be05e84c2292"
     },
     {
       "term": "Dollar-Cost Averaging (DCA)",
       "definition": "Systematic strategy investing fixed dollar sums at regular intervals so average cost per share stays below average market price in fluctuating markets without guaranteeing profit or preventing loss.",
-      "unitId": "s65-d3-client-recommendations"
+      "unitId": "s65-d3-client-recommendations",
+      "id": "nasaa-series-65-foundation-pilot-term-00e2992b99250b41",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dollar-cost averaging (dca)",
+          "dollar-cost averaging",
+          "dca"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "s65-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s65-ch-03",
+            "chapterTitle": "Chapter 3: Client Investment Recommendations & Strategies",
+            "sectionId": "s65-ch-03-sec-02",
+            "sectionHeading": "Portfolio Construction — Modern Portfolio Theory, Efficient Frontier, CAPM, Strategic vs. Tactical Asset Allocation, Rebalancing & Dollar-Cost Averaging",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Governmental 457(b) & SIMPLE IRA Rules",
       "definition": "Workplace plan distinctions: Governmental 457(b) plans waive the 10% early-withdrawal penalty upon separation at any age, whereas SIMPLE IRAs impose a 25% early penalty during the first 2 years of participation.",
-      "unitId": "s65-d3-client-recommendations"
+      "unitId": "s65-d3-client-recommendations",
+      "id": "nasaa-series-65-foundation-pilot-term-61c9ff2fa638d41f"
     },
     {
       "term": "ERISA Section 404(c) Safe Harbor",
       "definition": "Private-sector retirement plan fiduciary shield protecting plan sponsors from participant investment-loss liability when offering >= 3 diversified core options with at least quarterly transfer privileges and full disclosure.",
-      "unitId": "s65-d3-client-recommendations"
+      "unitId": "s65-d3-client-recommendations",
+      "id": "nasaa-series-65-foundation-pilot-term-6a7aff39c9a4dfe8"
     },
     {
       "term": "529 Superfunding & Roth Rollover",
       "definition": "Section 529 education rules permitting 5-year front-loaded gift-tax averaging ($95k single / $190k married at $19k exclusion), $10k/yr K-12 tuition, and up to $35k lifetime beneficiary Roth IRA rollover after 15 years.",
-      "unitId": "s65-d3-client-recommendations"
+      "unitId": "s65-d3-client-recommendations",
+      "id": "nasaa-series-65-foundation-pilot-term-8c4963cb07bed61f"
     },
     {
       "term": "Step-Up vs. Carryover Cost Basis",
       "definition": "Estate vs. gift tax basis rule where inherited assets step up to Fair Market Value at death (eliminating prior unrealized gain), whereas lifetime gifts transfer the donor's original carryover basis.",
-      "unitId": "s65-d3-client-recommendations"
+      "unitId": "s65-d3-client-recommendations",
+      "id": "nasaa-series-65-foundation-pilot-term-56d825d45726395e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "step-up vs. carryover cost basis",
+          "step-up",
+          "carryover cost basis"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "s65-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s65-ch-03",
+            "chapterTitle": "Chapter 3: Client Investment Recommendations & Strategies",
+            "sectionId": "s65-ch-03-sec-04",
+            "sectionHeading": "Education & Estate Planning — 529 Plans, Coverdell ESA, UTMA/UGMA, Revocable vs. Irrevocable Trusts, Step-Up in Basis & Gift/Estate Tax Rules",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Time-Weighted (TWR) vs. Dollar-Weighted (DWR)",
       "definition": "Performance return standards where TWR geometrically links subperiods to neutralize client cash flows and evaluate manager skill, while DWR (IRR) weights cash flows to reflect actual investor dollar return.",
-      "unitId": "s65-d3-client-recommendations"
+      "unitId": "s65-d3-client-recommendations",
+      "id": "nasaa-series-65-foundation-pilot-term-4718a42d3279be23",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "time-weighted (twr) vs. dollar-weighted (dwr)",
+          "time-weighted (twr) vs. dollar-weighted",
+          "dwr",
+          "time-weighted (twr)",
+          "dollar-weighted (dwr)"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "s65-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s65-ch-03",
+            "chapterTitle": "Chapter 3: Client Investment Recommendations & Strategies",
+            "sectionId": "s65-ch-03-sec-05",
+            "sectionHeading": "Trading, Order Types, Market Makers/ECNs, Margin Risks & Time-Weighted vs. Dollar-Weighted Performance",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Federal Covered IA & $90M Buffer",
       "definition": "SEC-registered Investment Adviser managing >= $110M AUM (optional $100M-$110M, or advising a 1940 Act mutual fund / >= 15 states), remaining federally registered unless AUM falls below the $90M downward buffer.",
-      "unitId": "s65-d4-laws-regulations-ethics"
+      "unitId": "s65-d4-laws-regulations-ethics",
+      "id": "nasaa-series-65-foundation-pilot-term-6bb2b3d23af51e14"
     },
     {
       "term": "State IA De Minimis Exemption",
       "definition": "Uniform Securities Act exemption allowing an out-of-state Investment Adviser with NO place of business in a state to advise up to 5 retail clients there within 12 months without registering (never applies to BDs/Agents).",
-      "unitId": "s65-d4-laws-regulations-ethics"
+      "unitId": "s65-d4-laws-regulations-ethics",
+      "id": "nasaa-series-65-foundation-pilot-term-ee30caba872d3e87"
     },
     {
       "term": "Notice Filing vs. Coordination vs. Qualification",
       "definition": "State security registration pathways: Notice Filing for Federal Covered Securities (NYSE, mutual funds, Reg D 506), Coordination concurrent with 1933 Act SEC registration, and Qualification for intrastate/non-federal issues.",
-      "unitId": "s65-d4-laws-regulations-ethics"
+      "unitId": "s65-d4-laws-regulations-ethics",
+      "id": "nasaa-series-65-foundation-pilot-term-6de1f62037bfc567"
     },
     {
       "term": "Brochure Rule (Form ADV Part 2A)",
       "definition": "Fiduciary disclosure mandate requiring Form ADV Part 2A delivery >= 48 hours before contract signing (or at signing with 5 business days penalty-free cancellation) and annual summary of material changes within 120 days of FYE.",
-      "unitId": "s65-d4-laws-regulations-ethics"
+      "unitId": "s65-d4-laws-regulations-ethics",
+      "id": "nasaa-series-65-foundation-pilot-term-daca6a656e92dd02"
     },
     {
       "term": "Qualified Client Performance Fee Standard",
       "definition": "Advisers Act Rule 205-3 threshold permitting performance-based advisory fees ONLY for clients with >= $1.1M AUM with the adviser or >= $2.2M net worth excluding primary residence.",
-      "unitId": "s65-d4-laws-regulations-ethics"
+      "unitId": "s65-d4-laws-regulations-ethics",
+      "id": "nasaa-series-65-foundation-pilot-term-a53d5409d2f29857"
     },
     {
       "term": "Section 28(e) Soft Dollar Safe Harbor",
       "definition": "Exchange Act safe harbor permitting disclosed higher brokerage commissions solely for third-party investment research and execution services benefiting clients—strictly excluding office rent, hardware, furniture, or travel.",
-      "unitId": "s65-d4-laws-regulations-ethics"
+      "unitId": "s65-d4-laws-regulations-ethics",
+      "id": "nasaa-series-65-foundation-pilot-term-52cc47d2e867bbf3",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "section 28(e) soft dollar safe harbor"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "s65-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s65-ch-04",
+            "chapterTitle": "Chapter 4: Laws, Regulations, Uniform Securities Act & Fiduciary Guidelines",
+            "sectionId": "s65-ch-04-sec-04",
+            "sectionHeading": "Prohibited & Unethical Business Practices — Churning, Front-Running, Insider Trading, Soft Dollars (Section 28(e)), Testimonials/Marketing Rule, Borrowing/Lending & Conflicts of Interest",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "State Administrator Cease-and-Desist vs. Injunction",
       "definition": "Enforcement boundary under the USA: Administrators may directly issue subpoenas, cease-and-desist orders, and revocations (15d hearing / 60d appeal), but must petition a court for binding injunctions or criminal prosecution.",
-      "unitId": "s65-d4-laws-regulations-ethics"
+      "unitId": "s65-d4-laws-regulations-ethics",
+      "id": "nasaa-series-65-foundation-pilot-term-767ae56326bae460",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "state administrator cease-and-desist vs. injunction",
+          "state administrator cease-and-desist",
+          "injunction"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "s65-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s65-ch-04",
+            "chapterTitle": "Chapter 4: Laws, Regulations, Uniform Securities Act & Fiduciary Guidelines",
+            "sectionId": "s65-ch-04-sec-05",
+            "sectionHeading": "State Administrator Authority — Jurisdiction, Subpoenas, Cease-and-Desist, Civil/Criminal Penalties, Recordkeeping (5 Years) & Cybersecurity/Privacy",
+            "occurrences": 3
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7288,5 +7671,1551 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "s65-diag-01-economics-quant-reporting",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "s65-diag-01-economics-quant-reporting@s65-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/nasaa_series_65_foundation_pilot_learning_library.json#diagrams/s65-diag-01-economics-quant-reporting",
+      "title": "Domain 1: Economic Factors, Business Information & Quantitative Methods",
+      "caption": "Visual blueprint unifying business cycle indicators, Fed monetary vs. fiscal policy, financial statement liquidity/leverage ratios, exact Fisher real return/Sharpe/alpha, and business entity structures.",
+      "description": "Diagram summarizing Domain 1 Economic Factors, Business Information, and Quantitative Methods including leading coincident and lagging indicators, inverted yield curves, Federal Reserve open market operations and discount rate versus congressional fiscal policy, exchange rate impacts, current and quick ratios, debt-to-equity, P/E, free cash flow, exact Fisher real return, Sharpe ratio, Jensen alpha, and sole proprietorship, partnership, LLC, S-Corp, and C-Corp tax rules.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Domain 1: Economics, Financial Reporting & Quant Methods"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Macroeconomics & Policy Tools"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Leading: S&P 500, Permits, Initial Claims, M2"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Coincident: Payrolls, Output · Lagging: Prime, Duration"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Fed Monetary: OMO (Buy=Ease), Discount Rate, Reserve Req"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Fiscal: Congress Taxes & Spending · Inverted Curve = Recess"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "Strong USD: Cheaper Imports, Harder U.S. Exports"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Real GDP = (Nom GDP / Deflator) * 100 · CPI vs PPI"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Financial Ratios, Quant & Entities"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Current = CA/CL · Quick = (CA - Inv)/CL · D/E = LTD/Eq"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Exact Real Return = (1 + r)/(1 + i) - 1 · FCF = CFO - CapEx"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Sharpe = (Rp - Rf)/SD · Alpha = Rp - [Rf + B*(Rm - Rf)]"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "SD = Total Risk · Beta = Systematic · Corr (-1 to +1)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "LLC/S-Corp/LP = Pass-Through · S-Corp <=100, 1 Class"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "C-Corp = Double Tax, No Loss Pass-Through"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Domain 1: Economics, Financial Reporting & Quant Methods"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Macroeconomics & Policy Tools"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Leading: S&P 500, Permits, Initial Claims, M2"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Coincident: Payrolls, Output · Lagging: Prime, Duration"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Fed Monetary: OMO (Buy=Ease), Discount Rate, Reserve Req"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Fiscal: Congress Taxes & Spending · Inverted Curve = Recess"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Strong USD: Cheaper Imports, Harder U.S. Exports"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Real GDP = (Nom GDP / Deflator) * 100 · CPI vs PPI"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Financial Ratios, Quant & Entities"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Current = CA/CL · Quick = (CA - Inv)/CL · D/E = LTD/Eq"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Exact Real Return = (1 + r)/(1 + i) - 1 · FCF = CFO - CapEx"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Sharpe = (Rp - Rf)/SD · Alpha = Rp - [Rf + B*(Rm - Rf)]"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "SD = Total Risk · Beta = Systematic · Corr (-1 to +1)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "LLC/S-Corp/LP = Pass-Through · S-Corp <=100, 1 Class"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "C-Corp = Double Tax, No Loss Pass-Through"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Domain 1: Economic Factors, Business Information & Quantitative Methods",
+        "caption": "Visual blueprint unifying business cycle indicators, Fed monetary vs. fiscal policy, financial statement liquidity/leverage ratios, exact Fisher real return/Sharpe/alpha, and business entity structures.",
+        "description": "Diagram summarizing Domain 1 Economic Factors, Business Information, and Quantitative Methods including leading coincident and lagging indicators, inverted yield curves, Federal Reserve open market operations and discount rate versus congressional fiscal policy, exchange rate impacts, current and quick ratios, debt-to-equity, P/E, free cash flow, exact Fisher real return, Sharpe ratio, Jensen alpha, and sole proprietorship, partnership, LLC, S-Corp, and C-Corp tax rules.",
+        "orderedLabels": [
+          "Domain 1: Economics, Financial Reporting & Quant Methods",
+          "Macroeconomics & Policy Tools",
+          "Leading: S&P 500, Permits, Initial Claims, M2",
+          "Coincident: Payrolls, Output · Lagging: Prime, Duration",
+          "Fed Monetary: OMO (Buy=Ease), Discount Rate, Reserve Req",
+          "Fiscal: Congress Taxes & Spending · Inverted Curve = Recess",
+          "Strong USD: Cheaper Imports, Harder U.S. Exports",
+          "Real GDP = (Nom GDP / Deflator) * 100 · CPI vs PPI",
+          "Financial Ratios, Quant & Entities",
+          "Current = CA/CL · Quick = (CA - Inv)/CL · D/E = LTD/Eq",
+          "Exact Real Return = (1 + r)/(1 + i) - 1 · FCF = CFO - CapEx",
+          "Sharpe = (Rp - Rf)/SD · Alpha = Rp - [Rf + B*(Rm - Rf)]",
+          "SD = Total Risk · Beta = Systematic · Corr (-1 to +1)",
+          "LLC/S-Corp/LP = Pass-Through · S-Corp <=100, 1 Class",
+          "C-Corp = Double Tax, No Loss Pass-Through"
+        ],
+        "orderedText": "Title: Domain 1: Economic Factors, Business Information & Quantitative Methods\n\nCaption: Visual blueprint unifying business cycle indicators, Fed monetary vs. fiscal policy, financial statement liquidity/leverage ratios, exact Fisher real return/Sharpe/alpha, and business entity structures.\n\nDescription: Diagram summarizing Domain 1 Economic Factors, Business Information, and Quantitative Methods including leading coincident and lagging indicators, inverted yield curves, Federal Reserve open market operations and discount rate versus congressional fiscal policy, exchange rate impacts, current and quick ratios, debt-to-equity, P/E, free cash flow, exact Fisher real return, Sharpe ratio, Jensen alpha, and sole proprietorship, partnership, LLC, S-Corp, and C-Corp tax rules.\n\nDiagram labels in source reading order:\n1. Domain 1: Economics, Financial Reporting & Quant Methods\n2. Macroeconomics & Policy Tools\n3. Leading: S&P 500, Permits, Initial Claims, M2\n4. Coincident: Payrolls, Output · Lagging: Prime, Duration\n5. Fed Monetary: OMO (Buy=Ease), Discount Rate, Reserve Req\n6. Fiscal: Congress Taxes & Spending · Inverted Curve = Recess\n7. Strong USD: Cheaper Imports, Harder U.S. Exports\n8. Real GDP = (Nom GDP / Deflator) * 100 · CPI vs PPI\n9. Financial Ratios, Quant & Entities\n10. Current = CA/CL · Quick = (CA - Inv)/CL · D/E = LTD/Eq\n11. Exact Real Return = (1 + r)/(1 + i) - 1 · FCF = CFO - CapEx\n12. Sharpe = (Rp - Rf)/SD · Alpha = Rp - [Rf + B*(Rm - Rf)]\n13. SD = Total Risk · Beta = Systematic · Corr (-1 to +1)\n14. LLC/S-Corp/LP = Pass-Through · S-Corp <=100, 1 Class\n15. C-Corp = Double Tax, No Loss Pass-Through"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "48ec5aa82e7cf39d3a7bdda06d9816744f375d7d17d29d10cee1b13768c23d78",
+        "legacyMetadata": "207b28e0ca6e3bd21ac0a454299f8c85c212c406e28d248942da7c90cb7f0538",
+        "nativeVector": "8a3bfe9f724f4c6d87baf705b84def3c4f12f32a614866e9b17bee3c93050891",
+        "orderedLabels": "c01ae894f673afccb0f83180425b689b9a3b9ba5217fa27796ca7b3e1ad20149",
+        "completeTextAlternative": "33d9e6b0ff28cf8bb1750670a5a2654d32915a85712c4628a7b2d697eb5cd6bf"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "s65-diag-02-investment-vehicles",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "s65-diag-02-investment-vehicles@s65-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/nasaa_series_65_foundation_pilot_learning_library.json#diagrams/s65-diag-02-investment-vehicles",
+      "title": "Domain 2: Investment Vehicle Characteristics",
+      "caption": "Visual blueprint unifying money market caps, bond seesaw/duration/TEY, equities/ADRs/rights/warrants, mutual fund POP/share classes/ETFs/REITs, and options/annuities/life insurance.",
+      "description": "Diagram summarizing Domain 2 Investment Vehicle Characteristics including 270-day commercial paper and bankers acceptances, T-Bill discount pricing, bond price-yield seesaw, modified duration, municipal tax-equivalent yield, rights versus warrants, mutual fund POP equals NAV divided by one minus sales charge, 0.25 percent no-load 12b-1 cap, ETFs versus closed-end funds, REIT 90 percent rule, option breakevens, and LIFO ordinary income taxation of non-qualified variable annuities.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Domain 2: Investment Vehicle Characteristics"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Money Market, Fixed Income & Equities"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "CP & BA <= 270d · Jumbo CD >= $100k · MMF = No FDIC"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Discount Bond: Nom < CY < YTM < YTC (Premium Reverses)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Duration dP% = -ModDur * dY · TEY = Muni / (1 - t)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "GNMA = Full Faith (Taxable) · Munis Unsuitable in IRAs"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "Rights: Short/Below Mkt · Warrants: Long/Above Mkt"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "ADRs Carry FX Risk · Gordon DDM: P0 = D1 / (k - g)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Pooled Vehicles, Derivatives & Insurance"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "POP = NAV / (1 - SC%) · Max SC 8.5% · No-Load <= 0.25%"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Class A: Large/Long · Class C: Short · ETF: Intraday/Tax-Eff"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "REIT >= 90% Income · UIT = Fixed · Hedge = Unregistered"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Call BE = K+P · Put BE = K-P · Straddle = K +/- TotP"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "Futures: Exchange/MTM · Forwards: OTC/Counterparty"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "Variable Annuity = Security (LIFO Ord Inc + 10% <59.5)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Domain 2: Investment Vehicle Characteristics"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Money Market, Fixed Income & Equities"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "CP & BA <= 270d · Jumbo CD >= $100k · MMF = No FDIC"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Discount Bond: Nom < CY < YTM < YTC (Premium Reverses)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Duration dP% = -ModDur * dY · TEY = Muni / (1 - t)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "GNMA = Full Faith (Taxable) · Munis Unsuitable in IRAs"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Rights: Short/Below Mkt · Warrants: Long/Above Mkt"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "ADRs Carry FX Risk · Gordon DDM: P0 = D1 / (k - g)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Pooled Vehicles, Derivatives & Insurance"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "POP = NAV / (1 - SC%) · Max SC 8.5% · No-Load <= 0.25%"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Class A: Large/Long · Class C: Short · ETF: Intraday/Tax-Eff"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "REIT >= 90% Income · UIT = Fixed · Hedge = Unregistered"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Call BE = K+P · Put BE = K-P · Straddle = K +/- TotP"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Futures: Exchange/MTM · Forwards: OTC/Counterparty"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Variable Annuity = Security (LIFO Ord Inc + 10% <59.5)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Domain 2: Investment Vehicle Characteristics",
+        "caption": "Visual blueprint unifying money market caps, bond seesaw/duration/TEY, equities/ADRs/rights/warrants, mutual fund POP/share classes/ETFs/REITs, and options/annuities/life insurance.",
+        "description": "Diagram summarizing Domain 2 Investment Vehicle Characteristics including 270-day commercial paper and bankers acceptances, T-Bill discount pricing, bond price-yield seesaw, modified duration, municipal tax-equivalent yield, rights versus warrants, mutual fund POP equals NAV divided by one minus sales charge, 0.25 percent no-load 12b-1 cap, ETFs versus closed-end funds, REIT 90 percent rule, option breakevens, and LIFO ordinary income taxation of non-qualified variable annuities.",
+        "orderedLabels": [
+          "Domain 2: Investment Vehicle Characteristics",
+          "Money Market, Fixed Income & Equities",
+          "CP & BA <= 270d · Jumbo CD >= $100k · MMF = No FDIC",
+          "Discount Bond: Nom < CY < YTM < YTC (Premium Reverses)",
+          "Duration dP% = -ModDur * dY · TEY = Muni / (1 - t)",
+          "GNMA = Full Faith (Taxable) · Munis Unsuitable in IRAs",
+          "Rights: Short/Below Mkt · Warrants: Long/Above Mkt",
+          "ADRs Carry FX Risk · Gordon DDM: P0 = D1 / (k - g)",
+          "Pooled Vehicles, Derivatives & Insurance",
+          "POP = NAV / (1 - SC%) · Max SC 8.5% · No-Load <= 0.25%",
+          "Class A: Large/Long · Class C: Short · ETF: Intraday/Tax-Eff",
+          "REIT >= 90% Income · UIT = Fixed · Hedge = Unregistered",
+          "Call BE = K+P · Put BE = K-P · Straddle = K +/- TotP",
+          "Futures: Exchange/MTM · Forwards: OTC/Counterparty",
+          "Variable Annuity = Security (LIFO Ord Inc + 10% <59.5)"
+        ],
+        "orderedText": "Title: Domain 2: Investment Vehicle Characteristics\n\nCaption: Visual blueprint unifying money market caps, bond seesaw/duration/TEY, equities/ADRs/rights/warrants, mutual fund POP/share classes/ETFs/REITs, and options/annuities/life insurance.\n\nDescription: Diagram summarizing Domain 2 Investment Vehicle Characteristics including 270-day commercial paper and bankers acceptances, T-Bill discount pricing, bond price-yield seesaw, modified duration, municipal tax-equivalent yield, rights versus warrants, mutual fund POP equals NAV divided by one minus sales charge, 0.25 percent no-load 12b-1 cap, ETFs versus closed-end funds, REIT 90 percent rule, option breakevens, and LIFO ordinary income taxation of non-qualified variable annuities.\n\nDiagram labels in source reading order:\n1. Domain 2: Investment Vehicle Characteristics\n2. Money Market, Fixed Income & Equities\n3. CP & BA <= 270d · Jumbo CD >= $100k · MMF = No FDIC\n4. Discount Bond: Nom < CY < YTM < YTC (Premium Reverses)\n5. Duration dP% = -ModDur * dY · TEY = Muni / (1 - t)\n6. GNMA = Full Faith (Taxable) · Munis Unsuitable in IRAs\n7. Rights: Short/Below Mkt · Warrants: Long/Above Mkt\n8. ADRs Carry FX Risk · Gordon DDM: P0 = D1 / (k - g)\n9. Pooled Vehicles, Derivatives & Insurance\n10. POP = NAV / (1 - SC%) · Max SC 8.5% · No-Load <= 0.25%\n11. Class A: Large/Long · Class C: Short · ETF: Intraday/Tax-Eff\n12. REIT >= 90% Income · UIT = Fixed · Hedge = Unregistered\n13. Call BE = K+P · Put BE = K-P · Straddle = K +/- TotP\n14. Futures: Exchange/MTM · Forwards: OTC/Counterparty\n15. Variable Annuity = Security (LIFO Ord Inc + 10% <59.5)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "0a6546cdf88fce8498f3708fed779ed7ee6cb68bac3d1f2ee577b356e8ee9682",
+        "legacyMetadata": "4f657a51cf770191883771d5bfd6547764fb4f651230119e3807958f9e8438b9",
+        "nativeVector": "25a5d6fb01e084529ddceb4070c390959471db40f1ae6e818b6009e53e9e269d",
+        "orderedLabels": "a89813e08e98702b106f4aa65f612aff30e8da1f01872c0af2c13e4f96e79151",
+        "completeTextAlternative": "83c08f3f700036a89b44ef1d8839e1909b78e06c6bbb2c6f7ad3b4f1451646be"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "s65-diag-03-client-recommendations",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "s65-diag-03-client-recommendations@s65-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/nasaa_series_65_foundation_pilot_learning_library.json#diagrams/s65-diag-03-client-recommendations",
+      "title": "Domain 3: Client Investment Recommendations & Strategies",
+      "caption": "Visual blueprint unifying IPS/risk constraints, MPT/CAPM/rebalancing/DCA, retirement accounts/RMDs/ERISA, 529/trusts/step-up basis, and order types/margin/TWR vs. DWR.",
+      "description": "Diagram covering Domain 3 Client Investment Recommendations and Strategies including ability versus willingness to take risk, marginal tax rate, Investment Policy Statement constraints, CAPM expected return, dollar-cost averaging, Traditional versus Roth IRA, governmental 457(b) early-withdrawal exemption, SIMPLE 2-year 25 percent penalty, ERISA 404(c), 529 five-year superfunding, revocable versus irrevocable trusts, step-up versus carryover basis, SLoBS and BLiSS order placement, Reg T 50 percent margin, and time-weighted versus dollar-weighted return.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Domain 3: Client Recommendations, Retirement & Estate"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "IPS, MPT, CAPM & Trading"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Risk Conflict: Follow More Conservative Constraint"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "CAPM: E(R) = Rf + B*(Rm - Rf) · DCA: Avg Cost < Avg Price"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "SLoBS (Above): Sell Limit, Buy Stop · BLiSS (Below)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Margin: Reg T 50% · Long 25% (DR/0.75) · Short 30%"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "TWR = Manager Skill · DWR (IRR) = Investor Cash Flows"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "IPS Sets Policy Ranges & Constraints — Never Tickers"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Retirement, Education & Estate"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#c2410c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Roth: No Owner RMD · Trad RMD Age 73 · 457(b): No 10% Pen"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "SIMPLE: 25% Pen <2 Yr · 401k Rule of 55 · IRA $10k Home"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "ERISA = Private Plans Only · 404(c) >= 3 Core Options"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "529: 5-Yr Gift Avg, $35k Roth · ESA $2k · UTMA Irrevocable"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "Revocable Trust: No Probate, STILL Taxable Estate"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "Death = Step-Up Basis · Lifetime Gift = Carryover Basis"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Domain 3: Client Recommendations, Retirement & Estate"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "IPS, MPT, CAPM & Trading"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Risk Conflict: Follow More Conservative Constraint"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "CAPM: E(R) = Rf + B*(Rm - Rf) · DCA: Avg Cost < Avg Price"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "SLoBS (Above): Sell Limit, Buy Stop · BLiSS (Below)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Margin: Reg T 50% · Long 25% (DR/0.75) · Short 30%"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "TWR = Manager Skill · DWR (IRR) = Investor Cash Flows"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "IPS Sets Policy Ranges & Constraints — Never Tickers"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Retirement, Education & Estate"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Roth: No Owner RMD · Trad RMD Age 73 · 457(b): No 10% Pen"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "SIMPLE: 25% Pen <2 Yr · 401k Rule of 55 · IRA $10k Home"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "ERISA = Private Plans Only · 404(c) >= 3 Core Options"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "529: 5-Yr Gift Avg, $35k Roth · ESA $2k · UTMA Irrevocable"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Revocable Trust: No Probate, STILL Taxable Estate"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Death = Step-Up Basis · Lifetime Gift = Carryover Basis"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Domain 3: Client Investment Recommendations & Strategies",
+        "caption": "Visual blueprint unifying IPS/risk constraints, MPT/CAPM/rebalancing/DCA, retirement accounts/RMDs/ERISA, 529/trusts/step-up basis, and order types/margin/TWR vs. DWR.",
+        "description": "Diagram covering Domain 3 Client Investment Recommendations and Strategies including ability versus willingness to take risk, marginal tax rate, Investment Policy Statement constraints, CAPM expected return, dollar-cost averaging, Traditional versus Roth IRA, governmental 457(b) early-withdrawal exemption, SIMPLE 2-year 25 percent penalty, ERISA 404(c), 529 five-year superfunding, revocable versus irrevocable trusts, step-up versus carryover basis, SLoBS and BLiSS order placement, Reg T 50 percent margin, and time-weighted versus dollar-weighted return.",
+        "orderedLabels": [
+          "Domain 3: Client Recommendations, Retirement & Estate",
+          "IPS, MPT, CAPM & Trading",
+          "Risk Conflict: Follow More Conservative Constraint",
+          "CAPM: E(R) = Rf + B*(Rm - Rf) · DCA: Avg Cost < Avg Price",
+          "SLoBS (Above): Sell Limit, Buy Stop · BLiSS (Below)",
+          "Margin: Reg T 50% · Long 25% (DR/0.75) · Short 30%",
+          "TWR = Manager Skill · DWR (IRR) = Investor Cash Flows",
+          "IPS Sets Policy Ranges & Constraints — Never Tickers",
+          "Retirement, Education & Estate",
+          "Roth: No Owner RMD · Trad RMD Age 73 · 457(b): No 10% Pen",
+          "SIMPLE: 25% Pen <2 Yr · 401k Rule of 55 · IRA $10k Home",
+          "ERISA = Private Plans Only · 404(c) >= 3 Core Options",
+          "529: 5-Yr Gift Avg, $35k Roth · ESA $2k · UTMA Irrevocable",
+          "Revocable Trust: No Probate, STILL Taxable Estate",
+          "Death = Step-Up Basis · Lifetime Gift = Carryover Basis"
+        ],
+        "orderedText": "Title: Domain 3: Client Investment Recommendations & Strategies\n\nCaption: Visual blueprint unifying IPS/risk constraints, MPT/CAPM/rebalancing/DCA, retirement accounts/RMDs/ERISA, 529/trusts/step-up basis, and order types/margin/TWR vs. DWR.\n\nDescription: Diagram covering Domain 3 Client Investment Recommendations and Strategies including ability versus willingness to take risk, marginal tax rate, Investment Policy Statement constraints, CAPM expected return, dollar-cost averaging, Traditional versus Roth IRA, governmental 457(b) early-withdrawal exemption, SIMPLE 2-year 25 percent penalty, ERISA 404(c), 529 five-year superfunding, revocable versus irrevocable trusts, step-up versus carryover basis, SLoBS and BLiSS order placement, Reg T 50 percent margin, and time-weighted versus dollar-weighted return.\n\nDiagram labels in source reading order:\n1. Domain 3: Client Recommendations, Retirement & Estate\n2. IPS, MPT, CAPM & Trading\n3. Risk Conflict: Follow More Conservative Constraint\n4. CAPM: E(R) = Rf + B*(Rm - Rf) · DCA: Avg Cost < Avg Price\n5. SLoBS (Above): Sell Limit, Buy Stop · BLiSS (Below)\n6. Margin: Reg T 50% · Long 25% (DR/0.75) · Short 30%\n7. TWR = Manager Skill · DWR (IRR) = Investor Cash Flows\n8. IPS Sets Policy Ranges & Constraints — Never Tickers\n9. Retirement, Education & Estate\n10. Roth: No Owner RMD · Trad RMD Age 73 · 457(b): No 10% Pen\n11. SIMPLE: 25% Pen <2 Yr · 401k Rule of 55 · IRA $10k Home\n12. ERISA = Private Plans Only · 404(c) >= 3 Core Options\n13. 529: 5-Yr Gift Avg, $35k Roth · ESA $2k · UTMA Irrevocable\n14. Revocable Trust: No Probate, STILL Taxable Estate\n15. Death = Step-Up Basis · Lifetime Gift = Carryover Basis"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "a579e90841240dea3d5096bbd34c303361701ac9b892e01f9241681a2920ded8",
+        "legacyMetadata": "51127f226cda8f82a143ffe117fd1b92b0c4f1d1088e7f7b829e974fecba1f72",
+        "nativeVector": "528092d0d32ab71aa28f8460a7e56d89f846463d964de1957dfcd417ca5f4471",
+        "orderedLabels": "1d11f2addf5f263d79d5453f0eed7f143b9107cbf1d5bf5b46335ea5884a53ce",
+        "completeTextAlternative": "a54cf5fbd18df1c1549a3e97cc92056ac6778f6dbbd91e6811b7d106b2ab7210"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "s65-diag-04-laws-regulations-ethics",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "s65-diag-04-laws-regulations-ethics@s65-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/nasaa_series_65_foundation_pilot_learning_library.json#diagrams/s65-diag-04-laws-regulations-ethics",
+      "title": "Domain 4: Laws, Regulations, Uniform Securities Act & Fiduciary Guidelines",
+      "caption": "Visual blueprint unifying Federal vs. State IA thresholds ($110M/$100M/$90M), de minimis, BD/securities filings, Form ADV/Brochure/custody/Qualified Client, unethical practices/28(e), and Administrator powers.",
+      "description": "Diagram summarizing Domain 4 Laws, Regulations, Uniform Securities Act, and Fiduciary Guidelines including Federal Covered 110 million dollar threshold and 90 million dollar buffer, state 5-client de minimis exemption, Federal Covered IAR place-of-business registration, Notice Filing versus Coordination versus Qualification, Form ADV 48-hour and 5-day Brochure Rule, 120-day annual summary, Qualified Client 1.1 million AUM and 2.2 million net worth thresholds, Section 28(e) soft dollars, principal per-trade consent, 5-year IA recordkeeping, and Administrator cease-and-desist versus court injunction limits.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Domain 4: Uniform Securities Act, Advisers Act & Ethics"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "IA, IAR, BD & Security Registration"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "SEC IA >= $110M · State < $100M · Buffer < $90M"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "De Minimis: IA No Office & <= 5 Retail (NO BD De Minimis!)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Fed Covered IAR: Place of Business ONLY (State Reg Only)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Securities: Notice (Fed Cov) · Coord (1933) · Qual (State)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "ADV Brochure: 48-Hr Prior OR Signing + 5-Day Cancel"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Annual Update: 90d Regulator · 120d Client · 30d Material"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfeff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#0e7490",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#155e75",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Custody, Ethics & Administrator Authority"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#0e7490",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Qualified Client: $1.1M AUM OR $2.2M Net Worth"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Custody: Qual Cust + Qtrly Stmts + Surprise CPA ($35k NW)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Sec 28(e) Soft $: Research/Exec YES · Rent/Travel NO"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Principal: Consent BEFORE EACH · No Retail Borrowing"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#155e75",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "Admin: C&D/Subpoena YES · Injunction/Prison COURT ONLY"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#155e75",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "IA Records: 5 Yrs (2 Office) · Civil 3/2 Yr · Crim $5k/3 Yr"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Domain 4: Uniform Securities Act, Advisers Act & Ethics"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "IA, IAR, BD & Security Registration"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "SEC IA >= $110M · State < $100M · Buffer < $90M"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "De Minimis: IA No Office & <= 5 Retail (NO BD De Minimis!)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Fed Covered IAR: Place of Business ONLY (State Reg Only)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Securities: Notice (Fed Cov) · Coord (1933) · Qual (State)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "ADV Brochure: 48-Hr Prior OR Signing + 5-Day Cancel"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Annual Update: 90d Regulator · 120d Client · 30d Material"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Custody, Ethics & Administrator Authority"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Qualified Client: $1.1M AUM OR $2.2M Net Worth"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Custody: Qual Cust + Qtrly Stmts + Surprise CPA ($35k NW)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Sec 28(e) Soft $: Research/Exec YES · Rent/Travel NO"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Principal: Consent BEFORE EACH · No Retail Borrowing"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Admin: C&D/Subpoena YES · Injunction/Prison COURT ONLY"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "IA Records: 5 Yrs (2 Office) · Civil 3/2 Yr · Crim $5k/3 Yr"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Domain 4: Laws, Regulations, Uniform Securities Act & Fiduciary Guidelines",
+        "caption": "Visual blueprint unifying Federal vs. State IA thresholds ($110M/$100M/$90M), de minimis, BD/securities filings, Form ADV/Brochure/custody/Qualified Client, unethical practices/28(e), and Administrator powers.",
+        "description": "Diagram summarizing Domain 4 Laws, Regulations, Uniform Securities Act, and Fiduciary Guidelines including Federal Covered 110 million dollar threshold and 90 million dollar buffer, state 5-client de minimis exemption, Federal Covered IAR place-of-business registration, Notice Filing versus Coordination versus Qualification, Form ADV 48-hour and 5-day Brochure Rule, 120-day annual summary, Qualified Client 1.1 million AUM and 2.2 million net worth thresholds, Section 28(e) soft dollars, principal per-trade consent, 5-year IA recordkeeping, and Administrator cease-and-desist versus court injunction limits.",
+        "orderedLabels": [
+          "Domain 4: Uniform Securities Act, Advisers Act & Ethics",
+          "IA, IAR, BD & Security Registration",
+          "SEC IA >= $110M · State < $100M · Buffer < $90M",
+          "De Minimis: IA No Office & <= 5 Retail (NO BD De Minimis!)",
+          "Fed Covered IAR: Place of Business ONLY (State Reg Only)",
+          "Securities: Notice (Fed Cov) · Coord (1933) · Qual (State)",
+          "ADV Brochure: 48-Hr Prior OR Signing + 5-Day Cancel",
+          "Annual Update: 90d Regulator · 120d Client · 30d Material",
+          "Custody, Ethics & Administrator Authority",
+          "Qualified Client: $1.1M AUM OR $2.2M Net Worth",
+          "Custody: Qual Cust + Qtrly Stmts + Surprise CPA ($35k NW)",
+          "Sec 28(e) Soft $: Research/Exec YES · Rent/Travel NO",
+          "Principal: Consent BEFORE EACH · No Retail Borrowing",
+          "Admin: C&D/Subpoena YES · Injunction/Prison COURT ONLY",
+          "IA Records: 5 Yrs (2 Office) · Civil 3/2 Yr · Crim $5k/3 Yr"
+        ],
+        "orderedText": "Title: Domain 4: Laws, Regulations, Uniform Securities Act & Fiduciary Guidelines\n\nCaption: Visual blueprint unifying Federal vs. State IA thresholds ($110M/$100M/$90M), de minimis, BD/securities filings, Form ADV/Brochure/custody/Qualified Client, unethical practices/28(e), and Administrator powers.\n\nDescription: Diagram summarizing Domain 4 Laws, Regulations, Uniform Securities Act, and Fiduciary Guidelines including Federal Covered 110 million dollar threshold and 90 million dollar buffer, state 5-client de minimis exemption, Federal Covered IAR place-of-business registration, Notice Filing versus Coordination versus Qualification, Form ADV 48-hour and 5-day Brochure Rule, 120-day annual summary, Qualified Client 1.1 million AUM and 2.2 million net worth thresholds, Section 28(e) soft dollars, principal per-trade consent, 5-year IA recordkeeping, and Administrator cease-and-desist versus court injunction limits.\n\nDiagram labels in source reading order:\n1. Domain 4: Uniform Securities Act, Advisers Act & Ethics\n2. IA, IAR, BD & Security Registration\n3. SEC IA >= $110M · State < $100M · Buffer < $90M\n4. De Minimis: IA No Office & <= 5 Retail (NO BD De Minimis!)\n5. Fed Covered IAR: Place of Business ONLY (State Reg Only)\n6. Securities: Notice (Fed Cov) · Coord (1933) · Qual (State)\n7. ADV Brochure: 48-Hr Prior OR Signing + 5-Day Cancel\n8. Annual Update: 90d Regulator · 120d Client · 30d Material\n9. Custody, Ethics & Administrator Authority\n10. Qualified Client: $1.1M AUM OR $2.2M Net Worth\n11. Custody: Qual Cust + Qtrly Stmts + Surprise CPA ($35k NW)\n12. Sec 28(e) Soft $: Research/Exec YES · Rent/Travel NO\n13. Principal: Consent BEFORE EACH · No Retail Borrowing\n14. Admin: C&D/Subpoena YES · Injunction/Prison COURT ONLY\n15. IA Records: 5 Yrs (2 Office) · Civil 3/2 Yr · Crim $5k/3 Yr"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "00bf4299fca86ae3d0bd07c43c256cff635ae8a2406d2bb52bca317376624916",
+        "legacyMetadata": "a5f94157ab83905e27c646a7285ecf961300c6b38fb91360238cd50df7fd81be",
+        "nativeVector": "7dbd02bd6ce1f929158a50a6ff2b410537f22adbf3a12a4224d07c9ce8e1aeb1",
+        "orderedLabels": "a434bc97978ca022d0f5377fe6b4bb2dda0c4eab48c0d9bf610f16061017c04d",
+        "completeTextAlternative": "2d874415c1c884c6cf153e4be773a1da53bf129b59a5414372b1cf32d73f9a42"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

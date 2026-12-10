@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const React = require('../desktop/web-app/node_modules/react');
@@ -12,12 +13,12 @@ const acorn = require('acorn');
 const axe = require('axe-core');
 
 const ROOT = process.cwd();
-const MIRRORS = [
+const MIRRORS = presentCopies([
   '',
   path.join('desktop', 'web-app', 'public'),
   path.join('desktop', 'web-app', 'build'),
   path.join('desktop', 'app-build'),
-];
+]);
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 

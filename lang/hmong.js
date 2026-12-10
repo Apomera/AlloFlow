@@ -8859,6 +8859,8 @@
     "take_home_player_progress_all": "Lus nug {n} ntawm {total} tag nrho",
     "take_home_player_tools_choices": "Nyeem cov kev xaiv thaum qhib lus nug",
     "take_home_player_tools_choices_hint": "Txhua lo lus xaiv yuav tso suab los sis nyeem nrov nrov sib hloov. Nias Nres los sis xaiv ib lo lus teb kom nres.",
+    "take_home_player_tools_fewer": "Tsawg lo lus",
+    "take_home_player_how_to_play": "Yuav ua si li cas",
     "take_home_player_hear_all": "Mloog tag nrho",
     "take_home_player_hear_all_name": "Mloog txhua txoj kev xaiv, ib qho zuj zus",
     "take_home_player_hear_all_stop": "Nres",
@@ -10963,7 +10965,8 @@
     "mailbox_script_copied_with_key": "Luam tau lawm! Koj tus yuam sij tswj ntiag tug tau muab tso rau hauv daim ntawv thiab sau ua ntej hauv qab no lawm.",
     "auto_captured_snapshots": "📸 Tau yees {count} daim duab khoom qhia ntawv cia lawm",
     "create_adapted_copy_first": "Tsim ib daim qauv hloov kho ua ntej yuav hloov cov lus hauv daim qub.",
-    "citation_safe_retained": "Kev kho tau hloov qhov chaw qhia keeb kwm, yog li daim qub uas tiv thaiv keeb kwm raug khaws cia."
+    "citation_safe_retained": "Kev kho tau hloov qhov chaw qhia keeb kwm, yog li daim qub uas tiv thaiv keeb kwm raug khaws cia.",
+    "project_file_too_large_64mb": "Daim ntaub ntawv no loj tshaj qhov kev nyab xeeb 64 MB uas lub browser tso cai."
   },
   "large_file": {
     "modal_title": "Coj los Large suab cov ntaub ntawv",
@@ -11425,7 +11428,7 @@
     "keyboard_reorder": "Siv Alt nrog Xub Nce los yog Nqis los teeb kab dua.",
     "position": "Qhov chaw",
     "share_pack_not_ready": "Kev qhia tseem tab tom npaj — sim dua ib pliag.",
-    "visualize_unit_tooltip": "Qhib tshooj kawm no hauv Web Kawm: Txoj Kev Tshooj Kawm",
+    "visualize_unit_tooltip": "Qhib tshooj kawm no hauv Learning Web: Txoj Kev Tshooj Kawm",
     "move_all_label": "Tshais tag nrho {count} mus rau",
     "move_shown_label": "Tshais {count} yam uas pom mus rau",
     "move_all_choose": "Xaiv ib chav kawm",
@@ -13569,7 +13572,10 @@
     "worksheet_no_words": "Tsis muaj cov lus txhais rau daim ntawv ua haujlwm no.",
     "open_in_glossary": "Qhia hauv phau ntawv txhais lus",
     "vocab_tier_label": "Qib lus",
-    "example_label": "Piv txwv"
+    "example_label": "Piv txwv",
+    "edit_tier_core": "Cov lus tseem ceeb (siv txhua hnub)",
+    "label_tier1": "Cov lus yooj yim",
+    "tier_badge_core": "Cov lus siv txhua hnub"
   },
   "text_tools": {
     "click_to_add": "Nyem mus ntxiv mus phau ntawv qhia lus",
@@ -19146,7 +19152,8 @@
     "share_policy_ai_off": "Cov xib fwb npaj tau qhib rau cov tub ntxhais kawm nrog AI tiam tawm.",
     "share_policy_byok": "Cov xib fwb npaj tau qhib nrog kev xaiv tus kheej AI. Cov tub ntxhais kawm muab thiab sim lawv tus kheej tus kws kho mob.",
     "shared_links": "Kev xaiv tsa, sau npe & sib koom txuas",
-    "document_builder_subtitle": "Kho, tsim qauv & saib ua ntej txhua hom ntawv"
+    "document_builder_subtitle": "Kho, tsim qauv & saib ua ntej txhua hom ntawv",
+    "share_with_students": "Muab qhia rau cov tub ntxhais kawm"
   },
   "export": {
     "district_resource": "AlloFlow District kev pab cuam",
@@ -28850,7 +28857,7 @@
     "poettree_title": "PoetTree",
     "poettree_desc": "Sau paj huam nrog kev txhawb nqa raws qauv, kev tshuaj xyuas lus sib dhos & suab nkauj, kev tawm tswv yim los ntawm AI",
     "throughline_desc": "Muab cov lus qhia teeb ua ib txoj kev ntawm ib chav kawm, ces tshawb cov qauv thiab pov thawj uas txuas hauv Vas Sab Kev Kawm uas sib koom",
-    "throughline_title": "Web Kawm: Txoj Kev Tshooj Kawm",
+    "throughline_title": "Learning Web: Txoj Kev Tshooj Kawm",
     "open_groove_desc": "Tsim suab ntaus, kho suab synths, thiab txuas cov qauv rau kev sau nkauj thiab ntawv suab paj nruag tiag.",
     "open_groove_title": "Chaw Tsim Suab Ntaus Open Groove",
     "reading_library_desc": "Saib cov phau ntawv duab, cov ntawv nyeem ntev dua, cov phau ntawv kawm, thiab cov ntaub ntawv thawj",
@@ -30687,8 +30694,8 @@
     "open_live_session_center": "Qhib Lub Chaw Sib Tham Ncaj Qha",
     "open_live_session_center_done": "Qhib Lub Chaw Sib Tham Ncaj Qha lawm.",
     "open_live_session_center_hint": "Kev xaiv tsa, pab pawg, Kev Kos Duab Twv, thiab cov kev tswj sib tham",
-    "open_mind_map": "Qhib Lub Vev Xaib Kawm Ntawv: Txoj Kev Qhia",
-    "open_mind_map_done": "Qhib Lub Vev Xaib Kawm Ntawv: Txoj Kev Qhia lawm.",
+    "open_mind_map": "Qhib Learning Web: Txoj Kev Qhia",
+    "open_mind_map_done": "Qhib Learning Web: Txoj Kev Qhia lawm.",
     "open_mind_map_hint": "Teeb duab cov zaj lus qhia thiab tshawb cov qauv kawm, pov thawj, thiab kev sib txuas ntawm tshooj kawm",
     "open_pictionary_host": "Pib Kev Kos Duab Twv Tswv Yim",
     "open_pictionary_host_done": "Qhib Kev Kos Duab Twv Tswv Yim lawm. Xaiv ib lub tswv yim thiab pib qhov kev ua si los ntawm ntawd.",
@@ -39235,7 +39242,7 @@
       "implication": "Kev kuaj tej txiaj ntsig",
       "pilot": "Kev sim me me",
       "pre-mortem": "Kev xav ua ntej: xav seb vim li cas nws thiaj swb",
-      "prototype": "Kev kuaj khoom sim lossis qauv",
+      "prototype_build": "Kev kuaj khoom sim lossis qauv",
       "source-audit": "Kev tshuaj xyuas qhov chaw thiab pov thawj",
       "stakeholder-check": "Kev kuaj kev cuam tshuam rau cov neeg koom tes",
       "stakeholder-response": "Kev kuaj cov neeg koom tes cov lus teb",
@@ -42922,7 +42929,10 @@
     "memory_aid": "Chaw Tsim Cuab Yeej Pab Nco",
     "note_taking": "Daim Qauv Sau Ntawv Cia",
     "outline": "Daim Duab Teeb Tswv Yim",
-    "words_help_memory_aid": "Siv ib hom lus xwb hauv ib daim ntawv teev, txog 40 lo lus. AI tsim cov lus qhia pab nco rau koj cov lo lus raws nraim. Xyuas lawv ua ntej faib."
+    "words_help_memory_aid": "Siv ib hom lus xwb hauv ib daim ntawv teev, txog 40 lo lus. AI tsim cov lus qhia pab nco rau koj cov lo lus raws nraim. Xyuas lawv ua ntej faib.",
+    "blank_note_template_label": "Qauv",
+    "blank_outline_layout_label": "Kev teeb tsa daim ntawv teeb tswv yim",
+    "blank_frame_type_label": "Hom qauv pab sau ntawv"
   },
   "studio": {
     "recovery_close_failed": "Koj cov kev hloov tshiab tshaj plaws khaws tsis tau rau ntawm lub cuab yeej no. Rub ib daim qauv ntawm qhov project los ua ntej koj tawm mus.",

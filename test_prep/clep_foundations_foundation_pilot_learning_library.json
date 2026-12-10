@@ -5881,7 +5881,28 @@
       "term": "Comma Splice",
       "definition": "Punctuation error that joins two independent clauses with a comma alone and no coordinating conjunction.",
       "domainId": "clep-d1-comp-conventions",
-      "chapterId": "clep-ch-01"
+      "chapterId": "clep-ch-01",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "comma splice"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "clep-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-01",
+            "chapterTitle": "Domain 1: College Composition — Conventions of Standard Written English & Sentence Craft",
+            "domainId": "clep-d1-comp-conventions",
+            "sectionId": "clep-ch-01-sec-02",
+            "sectionHeading": "Clause Boundaries, Semicolons, Colons, Dashes & Comma Splices",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-02",
@@ -5895,35 +5916,148 @@
       "term": "Dangling Modifier",
       "definition": "Introductory descriptive phrase whose implied actor is missing from the start of the main clause.",
       "domainId": "clep-d1-comp-conventions",
-      "chapterId": "clep-ch-01"
+      "chapterId": "clep-ch-01",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dangling modifier"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "clep-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-01",
+            "chapterTitle": "Domain 1: College Composition — Conventions of Standard Written English & Sentence Craft",
+            "domainId": "clep-d1-comp-conventions",
+            "sectionId": "clep-ch-01-sec-03",
+            "sectionHeading": "Dangling Modifiers, Misplaced Modifiers & Faulty Parallelism",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-04",
       "term": "Parallelism",
       "definition": "Matching grammatical structures across items in a series, comparison, or correlative conjunction pair.",
       "domainId": "clep-d1-comp-conventions",
-      "chapterId": "clep-ch-01"
+      "chapterId": "clep-ch-01",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "parallelism"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "clep-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-01",
+            "chapterTitle": "Domain 1: College Composition — Conventions of Standard Written English & Sentence Craft",
+            "domainId": "clep-d1-comp-conventions",
+            "sectionId": "clep-ch-01-sec-03",
+            "sectionHeading": "Dangling Modifiers, Misplaced Modifiers & Faulty Parallelism",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-05",
       "term": "Subordination",
       "definition": "Placing a secondary idea in a dependent clause (although, because, while) to emphasize the main independent clause.",
       "domainId": "clep-d1-comp-conventions",
-      "chapterId": "clep-ch-01"
+      "chapterId": "clep-ch-01",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "subordination"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "clep-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-01",
+            "chapterTitle": "Domain 1: College Composition — Conventions of Standard Written English & Sentence Craft",
+            "domainId": "clep-d1-comp-conventions",
+            "sectionId": "clep-ch-01-sec-02",
+            "sectionHeading": "Clause Boundaries, Semicolons, Colons, Dashes & Comma Splices",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "clep-ch-01",
+            "chapterTitle": "Domain 1: College Composition — Conventions of Standard Written English & Sentence Craft",
+            "domainId": "clep-d1-comp-conventions",
+            "sectionId": "clep-ch-01-sec-04",
+            "sectionHeading": "Coordination, Subordination, Active Voice & Sentence Conciseness",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-06",
       "term": "Nominalization",
       "definition": "Turning a strong action verb into a bulky noun phrase (\"conducted an analysis of\" instead of \"analyzed\").",
       "domainId": "clep-d1-comp-conventions",
-      "chapterId": "clep-ch-01"
+      "chapterId": "clep-ch-01",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "nominalization"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "clep-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-01",
+            "chapterTitle": "Domain 1: College Composition — Conventions of Standard Written English & Sentence Craft",
+            "domainId": "clep-d1-comp-conventions",
+            "sectionId": "clep-ch-01-sec-04",
+            "sectionHeading": "Coordination, Subordination, Active Voice & Sentence Conciseness",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-07",
       "term": "Restrictive Clause",
       "definition": "Essential modifier that defines a noun specifically and is never set off by surrounding commas.",
       "domainId": "clep-d1-comp-conventions",
-      "chapterId": "clep-ch-01"
+      "chapterId": "clep-ch-01",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "restrictive clause"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "clep-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-01",
+            "chapterTitle": "Domain 1: College Composition — Conventions of Standard Written English & Sentence Craft",
+            "domainId": "clep-d1-comp-conventions",
+            "sectionId": "clep-ch-01-sec-02",
+            "sectionHeading": "Clause Boundaries, Semicolons, Colons, Dashes & Comma Splices",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-08",
@@ -5937,14 +6071,56 @@
       "term": "Ethos",
       "definition": "Rhetorical appeal to speaker credibility, expertise, fair-mindedness, and trustworthy evidence.",
       "domainId": "clep-d2-comp-rhetoric-citations",
-      "chapterId": "clep-ch-02"
+      "chapterId": "clep-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ethos"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "clep-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-02",
+            "chapterTitle": "Domain 2: College Composition — Rhetorical Analysis, Source Synthesis & Documentation",
+            "domainId": "clep-d2-comp-rhetoric-citations",
+            "sectionId": "clep-ch-02-sec-01",
+            "sectionHeading": "Rhetorical Purpose, Audience Adaptation, Appeals & Thesis Focus",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-10",
       "term": "Logos",
       "definition": "Rhetorical appeal grounded in logical structure, empirical data, and verifiable reasoning.",
       "domainId": "clep-d2-comp-rhetoric-citations",
-      "chapterId": "clep-ch-02"
+      "chapterId": "clep-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "logos"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "clep-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-02",
+            "chapterTitle": "Domain 2: College Composition — Rhetorical Analysis, Source Synthesis & Documentation",
+            "domainId": "clep-d2-comp-rhetoric-citations",
+            "sectionId": "clep-ch-02-sec-01",
+            "sectionHeading": "Rhetorical Purpose, Audience Adaptation, Appeals & Thesis Focus",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-11",
@@ -5958,133 +6134,546 @@
       "term": "Post Hoc Fallacy",
       "definition": "Assuming that because Event B followed Event A in time, Event A must have caused Event B.",
       "domainId": "clep-d2-comp-rhetoric-citations",
-      "chapterId": "clep-ch-02"
+      "chapterId": "clep-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "post hoc fallacy"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "clep-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-02",
+            "chapterTitle": "Domain 2: College Composition — Rhetorical Analysis, Source Synthesis & Documentation",
+            "domainId": "clep-d2-comp-rhetoric-citations",
+            "sectionId": "clep-ch-02-sec-03",
+            "sectionHeading": "Evidence Evaluation, Counterarguments & Logical Fallacies",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-13",
       "term": "False Dichotomy",
       "definition": "Presenting only two extreme alternatives when viable middle-ground options exist.",
       "domainId": "clep-d2-comp-rhetoric-citations",
-      "chapterId": "clep-ch-02"
+      "chapterId": "clep-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "false dichotomy"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "clep-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-02",
+            "chapterTitle": "Domain 2: College Composition — Rhetorical Analysis, Source Synthesis & Documentation",
+            "domainId": "clep-d2-comp-rhetoric-citations",
+            "sectionId": "clep-ch-02-sec-03",
+            "sectionHeading": "Evidence Evaluation, Counterarguments & Logical Fallacies",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-14",
       "term": "Patchwriting",
       "definition": "Plagiarism caused by copying a source's sentence structure while swapping only isolated synonyms.",
       "domainId": "clep-d2-comp-rhetoric-citations",
-      "chapterId": "clep-ch-02"
+      "chapterId": "clep-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "patchwriting"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "clep-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-02",
+            "chapterTitle": "Domain 2: College Composition — Rhetorical Analysis, Source Synthesis & Documentation",
+            "domainId": "clep-d2-comp-rhetoric-citations",
+            "sectionId": "clep-ch-02-sec-04",
+            "sectionHeading": "Multi-Source Synthesis, Paraphrasing & Plagiarism Prevention",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-15",
       "term": "Signal Phrase",
       "definition": "Introductory attribution (\"According to Patel...\") that frames a quotation or paraphrase smoothly.",
       "domainId": "clep-d2-comp-rhetoric-citations",
-      "chapterId": "clep-ch-02"
+      "chapterId": "clep-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "signal phrase"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "clep-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-02",
+            "chapterTitle": "Domain 2: College Composition — Rhetorical Analysis, Source Synthesis & Documentation",
+            "domainId": "clep-d2-comp-rhetoric-citations",
+            "sectionId": "clep-ch-02-sec-04",
+            "sectionHeading": "Multi-Source Synthesis, Paraphrasing & Plagiarism Prevention",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "clep-ch-02",
+            "chapterTitle": "Domain 2: College Composition — Rhetorical Analysis, Source Synthesis & Documentation",
+            "domainId": "clep-d2-comp-rhetoric-citations",
+            "sectionId": "clep-ch-02-sec-05",
+            "sectionHeading": "Academic Documentation: MLA & APA In-Text Citations and Bibliographies",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-16",
       "term": "Works Cited",
       "definition": "Alphabetical MLA bibliography listing every source referenced in an essay's parenthetical citations.",
       "domainId": "clep-d2-comp-rhetoric-citations",
-      "chapterId": "clep-ch-02"
+      "chapterId": "clep-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "works cited"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "clep-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-02",
+            "chapterTitle": "Domain 2: College Composition — Rhetorical Analysis, Source Synthesis & Documentation",
+            "domainId": "clep-d2-comp-rhetoric-citations",
+            "sectionId": "clep-ch-02-sec-05",
+            "sectionHeading": "Academic Documentation: MLA & APA In-Text Citations and Bibliographies",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-17",
       "term": "Inclusion-Exclusion",
       "definition": "Counting formula |A U B| = |A| + |B| - |A ∩ B| that prevents double-counting overlapping set elements.",
       "domainId": "clep-d3-math-sets-logic-prob",
-      "chapterId": "clep-ch-03"
+      "chapterId": "clep-ch-03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "inclusion-exclusion"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "clep-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-03",
+            "chapterTitle": "Domain 3: College Mathematics — Sets, Symbolic Logic, Counting, Probability & Statistics",
+            "domainId": "clep-d3-math-sets-logic-prob",
+            "sectionId": "clep-ch-03-sec-01",
+            "sectionHeading": "Set Theory, Subsets, Venn Diagrams & Inclusion-Exclusion",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-18",
       "term": "Power Set",
       "definition": "Set of all 2^n possible subsets of an n-element set, including the empty set and the set itself.",
       "domainId": "clep-d3-math-sets-logic-prob",
-      "chapterId": "clep-ch-03"
+      "chapterId": "clep-ch-03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "power set"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "clep-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-03",
+            "chapterTitle": "Domain 3: College Mathematics — Sets, Symbolic Logic, Counting, Probability & Statistics",
+            "domainId": "clep-d3-math-sets-logic-prob",
+            "sectionId": "clep-ch-03-sec-01",
+            "sectionHeading": "Set Theory, Subsets, Venn Diagrams & Inclusion-Exclusion",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-19",
       "term": "Contrapositive",
       "definition": "Conditional ~q -> ~p formed by negating and swapping p -> q; always logically equivalent to p -> q.",
       "domainId": "clep-d3-math-sets-logic-prob",
-      "chapterId": "clep-ch-03"
+      "chapterId": "clep-ch-03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "contrapositive"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "clep-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-03",
+            "chapterTitle": "Domain 3: College Mathematics — Sets, Symbolic Logic, Counting, Probability & Statistics",
+            "domainId": "clep-d3-math-sets-logic-prob",
+            "sectionId": "clep-ch-03-sec-02",
+            "sectionHeading": "Symbolic Logic: Truth Tables, Conditionals, Contrapositives & De Morgan",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-20",
       "term": "De Morgan's Laws",
       "definition": "Equivalences ~(p ^ q) <=> ~p v ~q and ~(p v q) <=> ~p ^ ~q for negating compound statements or sets.",
       "domainId": "clep-d3-math-sets-logic-prob",
-      "chapterId": "clep-ch-03"
+      "chapterId": "clep-ch-03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "de morgan's laws"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "clep-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-03",
+            "chapterTitle": "Domain 3: College Mathematics — Sets, Symbolic Logic, Counting, Probability & Statistics",
+            "domainId": "clep-d3-math-sets-logic-prob",
+            "sectionId": "clep-ch-03-sec-02",
+            "sectionHeading": "Symbolic Logic: Truth Tables, Conditionals, Contrapositives & De Morgan",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-21",
       "term": "Permutation (nPr)",
       "definition": "Ordered arrangement of r distinct items chosen from n items without replacement, equal to n! / (n - r)! in combinatorics.",
       "domainId": "clep-d3-math-sets-logic-prob",
-      "chapterId": "clep-ch-03"
+      "chapterId": "clep-ch-03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "permutation (npr)",
+          "permutation",
+          "npr"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "clep-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-03",
+            "chapterTitle": "Domain 3: College Mathematics — Sets, Symbolic Logic, Counting, Probability & Statistics",
+            "domainId": "clep-d3-math-sets-logic-prob",
+            "sectionId": "clep-ch-03-sec-03",
+            "sectionHeading": "Counting Principles: Fundamental Rule, Permutations & Combinations",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-22",
       "term": "Combination (nCr)",
       "definition": "Unordered selection of r items from n items without replacement, equal to n! / (r!(n - r)!) in combinatorics.",
       "domainId": "clep-d3-math-sets-logic-prob",
-      "chapterId": "clep-ch-03"
+      "chapterId": "clep-ch-03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "combination (ncr)",
+          "combination",
+          "ncr"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "clep-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-03",
+            "chapterTitle": "Domain 3: College Mathematics — Sets, Symbolic Logic, Counting, Probability & Statistics",
+            "domainId": "clep-d3-math-sets-logic-prob",
+            "sectionId": "clep-ch-03-sec-03",
+            "sectionHeading": "Counting Principles: Fundamental Rule, Permutations & Combinations",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-23",
       "term": "Expected Value",
       "definition": "Probability-weighted long-run average outcome of a random variable: E(X) = sum of x_i P(x_i).",
       "domainId": "clep-d3-math-sets-logic-prob",
-      "chapterId": "clep-ch-03"
+      "chapterId": "clep-ch-03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "expected value"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "clep-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-03",
+            "chapterTitle": "Domain 3: College Mathematics — Sets, Symbolic Logic, Counting, Probability & Statistics",
+            "domainId": "clep-d3-math-sets-logic-prob",
+            "sectionId": "clep-ch-03-sec-04",
+            "sectionHeading": "Probability Rules, Conditional Probability, Binomial & Expected Value",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-24",
       "term": "Z-Score",
       "definition": "Standardized distance (x - mu) / sigma measuring how many standard deviations a value sits from the mean.",
       "domainId": "clep-d3-math-sets-logic-prob",
-      "chapterId": "clep-ch-03"
+      "chapterId": "clep-ch-03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "z-score"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "clep-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-03",
+            "chapterTitle": "Domain 3: College Mathematics — Sets, Symbolic Logic, Counting, Probability & Statistics",
+            "domainId": "clep-d3-math-sets-logic-prob",
+            "sectionId": "clep-ch-03-sec-05",
+            "sectionHeading": "Descriptive Statistics, Standard Deviation, Z-Scores & Normal Curve",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-25",
       "term": "Discriminant",
       "definition": "Expression b^2 - 4ac inside the quadratic formula that determines whether roots are real, repeated, or complex.",
       "domainId": "clep-d4-math-algebra-finance",
-      "chapterId": "clep-ch-04"
+      "chapterId": "clep-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "discriminant"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "clep-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-04",
+            "chapterTitle": "Domain 4: College Mathematics — Algebra, Functions, Logs & Financial Mathematics",
+            "domainId": "clep-d4-math-algebra-finance",
+            "sectionId": "clep-ch-04-sec-01",
+            "sectionHeading": "Real Numbers, Linear/Absolute-Value Equations & Quadratics",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-26",
       "term": "Inverse Function",
       "definition": "Function f^-1 that reverses f's input-output mapping, symmetric to f across the line y = x.",
       "domainId": "clep-d4-math-algebra-finance",
-      "chapterId": "clep-ch-04"
+      "chapterId": "clep-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "inverse function"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "clep-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-04",
+            "chapterTitle": "Domain 4: College Mathematics — Algebra, Functions, Logs & Financial Mathematics",
+            "domainId": "clep-d4-math-algebra-finance",
+            "sectionId": "clep-ch-04-sec-02",
+            "sectionHeading": "Functions: Domain, Range, Composition, Inverses & Transformations",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-27",
       "term": "Horizontal Asymptote",
       "definition": "Horizontal line y = L approached by a rational or exponential function as x approaches +infinity or -infinity.",
       "domainId": "clep-d4-math-algebra-finance",
-      "chapterId": "clep-ch-04"
+      "chapterId": "clep-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "horizontal asymptote"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "clep-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-04",
+            "chapterTitle": "Domain 4: College Mathematics — Algebra, Functions, Logs & Financial Mathematics",
+            "domainId": "clep-d4-math-algebra-finance",
+            "sectionId": "clep-ch-04-sec-03",
+            "sectionHeading": "Polynomial, Rational, Exponential & Logarithmic Models",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-28",
       "term": "Compound Interest",
       "definition": "Interest calculated on both original principal and accumulated prior interest: A = P(1 + r/n)^(nt).",
       "domainId": "clep-d4-math-algebra-finance",
-      "chapterId": "clep-ch-04"
+      "chapterId": "clep-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "compound interest"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "clep-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-04",
+            "chapterTitle": "Domain 4: College Mathematics — Algebra, Functions, Logs & Financial Mathematics",
+            "domainId": "clep-d4-math-algebra-finance",
+            "sectionId": "clep-ch-04-sec-04",
+            "sectionHeading": "Financial Math I: Simple, Compound, Continuous Interest & APY",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-29",
       "term": "Effective Annual Yield (APY)",
       "definition": "True annualized return (1 + r/n)^n - 1 accounting for intra-year compounding frequency.",
       "domainId": "clep-d4-math-algebra-finance",
-      "chapterId": "clep-ch-04"
+      "chapterId": "clep-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "effective annual yield (apy)",
+          "effective annual yield",
+          "apy"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "clep-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-04",
+            "chapterTitle": "Domain 4: College Mathematics — Algebra, Functions, Logs & Financial Mathematics",
+            "domainId": "clep-d4-math-algebra-finance",
+            "sectionId": "clep-ch-04-sec-04",
+            "sectionHeading": "Financial Math I: Simple, Compound, Continuous Interest & APY",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "clep-gloss-30",
       "term": "Amortization",
       "definition": "Retiring a fixed-rate loan through equal periodic payments covering declining interest and rising principal.",
       "domainId": "clep-d4-math-algebra-finance",
-      "chapterId": "clep-ch-04"
+      "chapterId": "clep-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "amortization"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "clep-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "clep-ch-04",
+            "chapterTitle": "Domain 4: College Mathematics — Algebra, Functions, Logs & Financial Mathematics",
+            "domainId": "clep-d4-math-algebra-finance",
+            "sectionId": "clep-ch-04-sec-05",
+            "sectionHeading": "Financial Math II: Present Value, Annuities, Loans, Discounts & Taxes",
+            "occurrences": 1
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -8330,5 +8919,1257 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "clep-diag-01",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "clep-place-01"
+      ],
+      "legacySource": "test_prep/clep_foundations_foundation_pilot_learning_library.json#diagrams/clep-diag-01",
+      "title": "CLEP Sentence Boundary & Modifier Diagnostic Map",
+      "caption": "Use this three-gate editing screen to eliminate comma splices, agreement traps, and dangling modifiers rapidly.",
+      "description": "Flow diagram pairing independent clauses with semicolon, period, or comma plus FANBOYS, verifying subject-verb agreement across prepositional phrases, and linking opening modifiers directly to the acting subject.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 200
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "200",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dbeafe",
+              "height": "132",
+              "rx": "8",
+              "stroke": "#1d4ed8",
+              "width": "185",
+              "x": "18",
+              "y": "34"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "110",
+              "y": "64"
+            },
+            "text": "1. Clause Boundary"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "110",
+              "y": "92"
+            },
+            "text": "IC ; IC or IC, FANBOYS IC"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "110",
+              "y": "116"
+            },
+            "text": "IC; however, IC"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "110",
+              "y": "140"
+            },
+            "text": "Fix comma splices"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "132",
+              "rx": "8",
+              "stroke": "#15803d",
+              "width": "185",
+              "x": "228",
+              "y": "34"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "64"
+            },
+            "text": "2. Core Agreement"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "92"
+            },
+            "text": "Strip prepositional phrases"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "116"
+            },
+            "text": "Each/Neither -> Singular"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "140"
+            },
+            "text": "Match pronoun case"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "132",
+              "rx": "8",
+              "stroke": "#b45309",
+              "width": "184",
+              "x": "438",
+              "y": "34"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "530",
+              "y": "64"
+            },
+            "text": "3. Modifiers & Parallel"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "530",
+              "y": "92"
+            },
+            "text": "Actor right after comma"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "530",
+              "y": "116"
+            },
+            "text": "Match list verb forms"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "530",
+              "y": "140"
+            },
+            "text": "Trim wordy fillers"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "1. Clause Boundary"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "IC ; IC or IC, FANBOYS IC"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "IC; however, IC"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Fix comma splices"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "2. Core Agreement"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "Strip prepositional phrases"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Each/Neither -> Singular"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Match pronoun case"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0013",
+          "text": "3. Modifiers & Parallel"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "Actor right after comma"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "Match list verb forms"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Trim wordy fillers"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "CLEP Sentence Boundary & Modifier Diagnostic Map",
+        "caption": "Use this three-gate editing screen to eliminate comma splices, agreement traps, and dangling modifiers rapidly.",
+        "description": "Flow diagram pairing independent clauses with semicolon, period, or comma plus FANBOYS, verifying subject-verb agreement across prepositional phrases, and linking opening modifiers directly to the acting subject.",
+        "orderedLabels": [
+          "1. Clause Boundary",
+          "IC ; IC or IC, FANBOYS IC",
+          "IC; however, IC",
+          "Fix comma splices",
+          "2. Core Agreement",
+          "Strip prepositional phrases",
+          "Each/Neither -> Singular",
+          "Match pronoun case",
+          "3. Modifiers & Parallel",
+          "Actor right after comma",
+          "Match list verb forms",
+          "Trim wordy fillers"
+        ],
+        "orderedText": "Title: CLEP Sentence Boundary & Modifier Diagnostic Map\n\nCaption: Use this three-gate editing screen to eliminate comma splices, agreement traps, and dangling modifiers rapidly.\n\nDescription: Flow diagram pairing independent clauses with semicolon, period, or comma plus FANBOYS, verifying subject-verb agreement across prepositional phrases, and linking opening modifiers directly to the acting subject.\n\nDiagram labels in source reading order:\n1. 1. Clause Boundary\n2. IC ; IC or IC, FANBOYS IC\n3. IC; however, IC\n4. Fix comma splices\n5. 2. Core Agreement\n6. Strip prepositional phrases\n7. Each/Neither -> Singular\n8. Match pronoun case\n9. 3. Modifiers & Parallel\n10. Actor right after comma\n11. Match list verb forms\n12. Trim wordy fillers"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "271d9885ac1dfb7ca656ea535d745eac856e99ac2b8ed412399583eb9d1da70a",
+        "legacyMetadata": "d75ba6cb3a6e80d98f8c751ce64822fe8d353bb6b92d591d764bf798ed020153",
+        "nativeVector": "726e1b7ce534bf009fda49c62a8636baf94f3afd450084051bd438194aaf48a6",
+        "orderedLabels": "35a5e704e6265225ed8fcc7affbc385402b43b7989779812bb5ad9cd1a44ec0f",
+        "completeTextAlternative": "c63330b31b13718d12161f75f576062b801ec714e59dca417b1a1a8a2caa0d9f"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "clep-diag-02",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "clep-place-02"
+      ],
+      "legacySource": "test_prep/clep_foundations_foundation_pilot_learning_library.json#diagrams/clep-diag-02",
+      "title": "CLEP Source Synthesis & MLA vs. APA Citation Matrix",
+      "caption": "Anchor every synthesis paragraph with your own claim and verify MLA vs. APA punctuation cleanly.",
+      "description": "Comparison chart showing the four-step synthesis workflow (claim, source dialogue, citation, analysis) alongside exact MLA author-page versus APA author-year-page formatting rules.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 200
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "200",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ede9fe",
+              "height": "148",
+              "rx": "8",
+              "stroke": "#6d28d9",
+              "width": "286",
+              "x": "20",
+              "y": "26"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "163",
+              "y": "54"
+            },
+            "text": "MLA 9th Ed. (Humanities)"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "12",
+              "text-anchor": "middle",
+              "x": "163",
+              "y": "84"
+            },
+            "text": "In-Text: (Rivera 42)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "163",
+              "y": "110"
+            },
+            "text": "No comma, no \"p.\", no year"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "163",
+              "y": "136"
+            },
+            "text": "List Title: Works Cited"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "163",
+              "y": "158"
+            },
+            "text": "Period goes AFTER parenthesis"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "height": "148",
+              "rx": "8",
+              "stroke": "#0369a1",
+              "width": "286",
+              "x": "334",
+              "y": "26"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#0c4a6e",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "477",
+              "y": "54"
+            },
+            "text": "APA 7th Ed. (Social Sciences)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "12",
+              "text-anchor": "middle",
+              "x": "477",
+              "y": "84"
+            },
+            "text": "In-Text: (Rivera, 2023, p. 42)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "477",
+              "y": "110"
+            },
+            "text": "Comma + Year; \"p.\" for direct quotes"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "477",
+              "y": "136"
+            },
+            "text": "List Title: References"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "477",
+              "y": "158"
+            },
+            "text": "Paraphrases STILL require citation"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "MLA 9th Ed. (Humanities)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "In-Text: (Rivera 42)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "No comma, no \"p.\", no year"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "List Title: Works Cited"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Period goes AFTER parenthesis"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "APA 7th Ed. (Social Sciences)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "In-Text: (Rivera, 2023, p. 42)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Comma + Year; \"p.\" for direct quotes"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "List Title: References"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Paraphrases STILL require citation"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "CLEP Source Synthesis & MLA vs. APA Citation Matrix",
+        "caption": "Anchor every synthesis paragraph with your own claim and verify MLA vs. APA punctuation cleanly.",
+        "description": "Comparison chart showing the four-step synthesis workflow (claim, source dialogue, citation, analysis) alongside exact MLA author-page versus APA author-year-page formatting rules.",
+        "orderedLabels": [
+          "MLA 9th Ed. (Humanities)",
+          "In-Text: (Rivera 42)",
+          "No comma, no \"p.\", no year",
+          "List Title: Works Cited",
+          "Period goes AFTER parenthesis",
+          "APA 7th Ed. (Social Sciences)",
+          "In-Text: (Rivera, 2023, p. 42)",
+          "Comma + Year; \"p.\" for direct quotes",
+          "List Title: References",
+          "Paraphrases STILL require citation"
+        ],
+        "orderedText": "Title: CLEP Source Synthesis & MLA vs. APA Citation Matrix\n\nCaption: Anchor every synthesis paragraph with your own claim and verify MLA vs. APA punctuation cleanly.\n\nDescription: Comparison chart showing the four-step synthesis workflow (claim, source dialogue, citation, analysis) alongside exact MLA author-page versus APA author-year-page formatting rules.\n\nDiagram labels in source reading order:\n1. MLA 9th Ed. (Humanities)\n2. In-Text: (Rivera 42)\n3. No comma, no \"p.\", no year\n4. List Title: Works Cited\n5. Period goes AFTER parenthesis\n6. APA 7th Ed. (Social Sciences)\n7. In-Text: (Rivera, 2023, p. 42)\n8. Comma + Year; \"p.\" for direct quotes\n9. List Title: References\n10. Paraphrases STILL require citation"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "96943cd2bac8a7b9543f55dda835a86c778b8417015dc495d0c9ea88fa09cd7e",
+        "legacyMetadata": "891ccaab29867de95104445d4a0f75fcc6b13bcd4b0b31e0948208e3997fc866",
+        "nativeVector": "6e69b5a7c3542d9937aa9185447330bf22ef598ca88476e7e68895b8a1ef36a0",
+        "orderedLabels": "ff32521f6ab22530ce49ef77c27afb9f260270c924251ed138e906733e40e1f8",
+        "completeTextAlternative": "d36baf34bdc0c5d219bab942ffdb8938c89db1901fe9c0892a1af8064b4d996d"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 13,
+        "projectedNodes": 13,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "clep-diag-03",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "clep-place-03"
+      ],
+      "legacySource": "test_prep/clep_foundations_foundation_pilot_learning_library.json#diagrams/clep-diag-03",
+      "title": "CLEP Sets, Symbolic Logic & Combinatorics Decision Tree",
+      "caption": "Separate set overlap, contrapositive equivalence, and ordered vs. unordered counting cleanly before computing.",
+      "description": "Three-panel reference showing Inclusion-Exclusion for overlapping sets, Contrapositive equivalence and De Morgan negation for logic, and order-matters Permutation versus order-free Combination formulas.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 200
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "200",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dbeafe",
+              "height": "140",
+              "rx": "8",
+              "stroke": "#1d4ed8",
+              "width": "188",
+              "x": "18",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "112",
+              "y": "58"
+            },
+            "text": "Sets & Subsets"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "112",
+              "y": "88"
+            },
+            "text": "|A U B|=|A|+|B|-|A ∩ B|"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "112",
+              "y": "114"
+            },
+            "text": "Subsets = 2^n"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "112",
+              "y": "140"
+            },
+            "text": "Proper = 2^n - 1"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "140",
+              "rx": "8",
+              "stroke": "#b45309",
+              "width": "188",
+              "x": "226",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "58"
+            },
+            "text": "Symbolic Logic"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "88"
+            },
+            "text": "(p -> q) <=> (~q -> ~p)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "114"
+            },
+            "text": "~(p -> q) <=> (p ^ ~q)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "140"
+            },
+            "text": "~(p v q) <=> ~p ^ ~q"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "140",
+              "rx": "8",
+              "stroke": "#15803d",
+              "width": "188",
+              "x": "434",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "528",
+              "y": "58"
+            },
+            "text": "Counting & Prob"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "528",
+              "y": "88"
+            },
+            "text": "Order: nPr = n!/(n-r)!"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "528",
+              "y": "114"
+            },
+            "text": "No Order: nCr = nPr/r!"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "528",
+              "y": "140"
+            },
+            "text": "z = (x - mu) / sigma"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Sets & Subsets"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "|A U B|=|A|+|B|-|A ∩ B|"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Subsets = 2^n"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Proper = 2^n - 1"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "Symbolic Logic"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "(p -> q) <=> (~q -> ~p)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "~(p -> q) <=> (p ^ ~q)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "~(p v q) <=> ~p ^ ~q"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0013",
+          "text": "Counting & Prob"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "Order: nPr = n!/(n-r)!"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "No Order: nCr = nPr/r!"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "z = (x - mu) / sigma"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "CLEP Sets, Symbolic Logic & Combinatorics Decision Tree",
+        "caption": "Separate set overlap, contrapositive equivalence, and ordered vs. unordered counting cleanly before computing.",
+        "description": "Three-panel reference showing Inclusion-Exclusion for overlapping sets, Contrapositive equivalence and De Morgan negation for logic, and order-matters Permutation versus order-free Combination formulas.",
+        "orderedLabels": [
+          "Sets & Subsets",
+          "|A U B|=|A|+|B|-|A ∩ B|",
+          "Subsets = 2^n",
+          "Proper = 2^n - 1",
+          "Symbolic Logic",
+          "(p -> q) <=> (~q -> ~p)",
+          "~(p -> q) <=> (p ^ ~q)",
+          "~(p v q) <=> ~p ^ ~q",
+          "Counting & Prob",
+          "Order: nPr = n!/(n-r)!",
+          "No Order: nCr = nPr/r!",
+          "z = (x - mu) / sigma"
+        ],
+        "orderedText": "Title: CLEP Sets, Symbolic Logic & Combinatorics Decision Tree\n\nCaption: Separate set overlap, contrapositive equivalence, and ordered vs. unordered counting cleanly before computing.\n\nDescription: Three-panel reference showing Inclusion-Exclusion for overlapping sets, Contrapositive equivalence and De Morgan negation for logic, and order-matters Permutation versus order-free Combination formulas.\n\nDiagram labels in source reading order:\n1. Sets & Subsets\n2. |A U B|=|A|+|B|-|A ∩ B|\n3. Subsets = 2^n\n4. Proper = 2^n - 1\n5. Symbolic Logic\n6. (p -> q) <=> (~q -> ~p)\n7. ~(p -> q) <=> (p ^ ~q)\n8. ~(p v q) <=> ~p ^ ~q\n9. Counting & Prob\n10. Order: nPr = n!/(n-r)!\n11. No Order: nCr = nPr/r!\n12. z = (x - mu) / sigma"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "02aeb8bc1f472bbc8f00cbae85a0d8c5d59dc09ec2538bb83b116e2b0f3d3637",
+        "legacyMetadata": "62963e2f180e3cf19cd8e57688eedda1cb73be4c5ad0920b93e630ab684129d5",
+        "nativeVector": "5ded01bcdc5dce48762edbd01786440b4053506efee541e1ab842285bf6d0bf1",
+        "orderedLabels": "6a24f7eec262e0f323f50db536c04230a96b75be9b6ea253e547db8e6676cc9d",
+        "completeTextAlternative": "945589f282ca19ef5e600ab019b97671ab69183452623a2d75afb1dfd35a1793"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "clep-diag-04",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "clep-place-04"
+      ],
+      "legacySource": "test_prep/clep_foundations_foundation_pilot_learning_library.json#diagrams/clep-diag-04",
+      "title": "CLEP Functions, Logarithms & Financial Math Formula Grid",
+      "caption": "Select the right compounding model and distinguish final balance A from total interest (A - P).",
+      "description": "Reference grid comparing discrete compound interest A=P(1+r/n)^(nt), continuous compounding Pe^(rt), effective APY=(1+r/n)^n-1, present value discounting, and logarithm-exponential conversion.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 200
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "200",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "140",
+              "rx": "8",
+              "stroke": "#15803d",
+              "width": "190",
+              "x": "18",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "113",
+              "y": "58"
+            },
+            "text": "Compound & Continuous"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "113",
+              "y": "88"
+            },
+            "text": "A = P(1 + r/n)^(nt)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "113",
+              "y": "114"
+            },
+            "text": "A = P * e^(rt)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "113",
+              "y": "140"
+            },
+            "text": "Interest = A - P"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "height": "140",
+              "rx": "8",
+              "stroke": "#0369a1",
+              "width": "190",
+              "x": "225",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#0c4a6e",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "58"
+            },
+            "text": "APY, PV & Loans"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "88"
+            },
+            "text": "APY = (1 + r/n)^n - 1"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "114"
+            },
+            "text": "PV = FV / (1 + r/n)^(nt)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "140"
+            },
+            "text": "Loan Int = PMT*N - P"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fae8ff",
+              "height": "140",
+              "rx": "8",
+              "stroke": "#a21caf",
+              "width": "190",
+              "x": "432",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#701a75",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "527",
+              "y": "58"
+            },
+            "text": "Functions & Logs"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "527",
+              "y": "88"
+            },
+            "text": "log_b(x)=y <=> b^y=x"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "527",
+              "y": "114"
+            },
+            "text": "f(x-h)+k: Right h, Up k"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "527",
+              "y": "140"
+            },
+            "text": "f^-1: Swap x and y"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Compound & Continuous"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "A = P(1 + r/n)^(nt)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "A = P * e^(rt)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Interest = A - P"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "APY, PV & Loans"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "APY = (1 + r/n)^n - 1"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "PV = FV / (1 + r/n)^(nt)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Loan Int = PMT*N - P"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0013",
+          "text": "Functions & Logs"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "log_b(x)=y <=> b^y=x"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "f(x-h)+k: Right h, Up k"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "f^-1: Swap x and y"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "CLEP Functions, Logarithms & Financial Math Formula Grid",
+        "caption": "Select the right compounding model and distinguish final balance A from total interest (A - P).",
+        "description": "Reference grid comparing discrete compound interest A=P(1+r/n)^(nt), continuous compounding Pe^(rt), effective APY=(1+r/n)^n-1, present value discounting, and logarithm-exponential conversion.",
+        "orderedLabels": [
+          "Compound & Continuous",
+          "A = P(1 + r/n)^(nt)",
+          "A = P * e^(rt)",
+          "Interest = A - P",
+          "APY, PV & Loans",
+          "APY = (1 + r/n)^n - 1",
+          "PV = FV / (1 + r/n)^(nt)",
+          "Loan Int = PMT*N - P",
+          "Functions & Logs",
+          "log_b(x)=y <=> b^y=x",
+          "f(x-h)+k: Right h, Up k",
+          "f^-1: Swap x and y"
+        ],
+        "orderedText": "Title: CLEP Functions, Logarithms & Financial Math Formula Grid\n\nCaption: Select the right compounding model and distinguish final balance A from total interest (A - P).\n\nDescription: Reference grid comparing discrete compound interest A=P(1+r/n)^(nt), continuous compounding Pe^(rt), effective APY=(1+r/n)^n-1, present value discounting, and logarithm-exponential conversion.\n\nDiagram labels in source reading order:\n1. Compound & Continuous\n2. A = P(1 + r/n)^(nt)\n3. A = P * e^(rt)\n4. Interest = A - P\n5. APY, PV & Loans\n6. APY = (1 + r/n)^n - 1\n7. PV = FV / (1 + r/n)^(nt)\n8. Loan Int = PMT*N - P\n9. Functions & Logs\n10. log_b(x)=y <=> b^y=x\n11. f(x-h)+k: Right h, Up k\n12. f^-1: Swap x and y"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "be5868d158f43faa54f5820e19cf9e1751be7642748e881512dd70b77b47e146",
+        "legacyMetadata": "6df7b5f728afa566f4f0c6a74880635f15d8b2852052286971a8aca1633035d1",
+        "nativeVector": "bc2e6c5278b7dfda671935ed0fee0361e1ea8c71f5ce32668610b521dde49039",
+        "orderedLabels": "d17eb5a15eca7819c81faddfe7ce12423ffc502785ed05c88ca88b9d2fec118f",
+        "completeTextAlternative": "286b5a7906d4ad0888f3df41edf27bda0619a98032dbb9e1322f9b182b16ab3f"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

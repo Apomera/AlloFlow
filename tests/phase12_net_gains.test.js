@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -216,13 +217,16 @@ describe('Phase 12 Wave 3 — Hubs, STEM/SEL, security, AI-gating & contrast', (
     expect(src).not.toContain("_sfAiCheck('imagen'");
     expect(src).toContain('_isUnsafePropKey');
     expect(src).toContain('__alloAiSecretsLocked');
-    expect(src).toMatch(/pop_up_blocked_allow_pop_3'\), 'error'\); return;/);
+    // Popup block now downloads the pack instead of returning (674ad195a5).
+    expect(src).toMatch(/else \{ _sfDownloadHtmlFallback\(html, [^;]*'_production_pack'\); \}/);
     expect(src).not.toContain('text-amber-500 uppercase tracking-widest');
   });
 
   it('SEL & STEM tools fix capability kind, null AI responses, AudioContext singleton, blob revocation, effect deps, and control bytes', () => {
-    expect(read('sel_hub/sel_tool_conflicttheater.js')).toContain("_cftFnUsable('imageEdit', window.callGeminiImageEdit)");
-    expect(read('sel_hub/sel_tool_emotions.js')).toContain("if (!resp || typeof resp !== 'string') throw new Error('empty');");
+    expect(read('sel_hub/sel_tool_conflicttheater.js')).toContain("_cftIsAiUsable(ctxRef.current, 'imageEdit', window.callGeminiImageEdit)"); // inlined gate (7a763f7390)
+    // Emotions normalizes resp/resp.text, then throws on empty (674ad195a5).
+    const emo = read('sel_hub/sel_tool_emotions.js');
+    expect(emo).toContain("var respText = typeof resp === 'string' ? resp : (resp && resp.text ? resp.text : '');\n                      if (!respText) throw new Error('empty');");
     expect(read('sel_hub/sel_tool_coping.js')).toContain("if (!resp || typeof resp !== 'string') throw new Error('empty');");
 
     const eco = read('stem_lab/stem_tool_ecosystem.js');
@@ -339,7 +343,7 @@ describe('Phase 12 Delivery — 4-way mirror & selective host manifest SRI parit
   }
 
   it('all 57 Phase 12 shipped deliverables are byte-identical across all 4 mirrors', () => {
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const rel of SHIPPED) {
       const rootBuf = fs.readFileSync(path.join(ROOT, rel));
       for (const m of mirrors) {

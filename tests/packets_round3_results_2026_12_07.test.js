@@ -297,7 +297,7 @@ describe('3. the sealed QR code for a long session with teaching', () => {
     expect(res.qrLeftOut).toEqual({ level: 2, times: true, noWording: 10, missedNoWording: 0, helpsAsTotals: false });
   });
 
-  it('Test, teach, retest with many misses (24 rows): everything fits, and comes back the same as the plain form gives', () => {
+  it('Try, teach, try again with many misses (24 rows): everything fits, and comes back the same as the plain form gives', () => {
     const saved = timed(FIX.sandwichHeavy);
     const packed = QR.compactResult(saved);
     expect(packed.level).toBe(0);
@@ -375,7 +375,7 @@ describe('3. the sealed QR code for a long session with teaching', () => {
   });
 
   it('a code sealed before this round reads exactly as it did', () => {
-    // Two Test, teach, retest results that lost words (level 3), and two short results in full (one with help steps).
+    // Two Try, teach, try again results that lost words (level 3), and two short results in full (one with help steps).
     expect(FIX.oldCodes.map((o) => o.level)).toEqual([3, 3, 0, 0]);
     for (const old of FIX.oldCodes) {
       expect(old.payload.z, old.from).toBeUndefined();

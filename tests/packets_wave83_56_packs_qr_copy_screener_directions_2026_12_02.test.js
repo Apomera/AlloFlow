@@ -172,7 +172,7 @@ describe('Wave 83 Task 3: Sound Skills Check & Word Reading CAT Copy Examiner Di
     expect(catCopy).toBeTruthy();
     catCopy.click();
     await until(() => cat.copied.length === 1);
-    expect(cat.copied[0]).toContain('Word Reading CAT \u2014 Examiner Directions');
+    expect(cat.copied[0]).toContain('Word Reading Check \u2014 Examiner Directions'); // 2026-12-09: plain wording (owner)
     expect(cat.copied[0]).toContain('Say to student:');
     expect(cat.copied[0]).toContain('Home language (\u0627\u0644\u0639\u0631\u0628\u064a\u0629):');
     expect(catCopy.textContent).toBe('Copied');

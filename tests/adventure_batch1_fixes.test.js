@@ -86,12 +86,13 @@ describe('live student, class voting off', () => {
   });
 
   it('a solo student still has active choices and Start over', async () => {
-    window.__alloAiUsable = () => true;
+    // Since 07ab565373 _aiUsable needs a real text-AI function; __alloAiUsable is only a final veto.
+    window.__alloAiUsable = () => true; window.callGemini = vi.fn();
     try {
       await renderView({});
       expect(choiceButtons().every((b) => !b.disabled)).toBe(true);
       expect(host.querySelector('[data-help-key="adventure_start_btn"]')).not.toBeNull();
-    } finally { delete window.__alloAiUsable; }
+    } finally { delete window.__alloAiUsable; delete window.callGemini; }
   });
 });
 

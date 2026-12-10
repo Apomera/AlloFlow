@@ -500,6 +500,19 @@ tr { page-break-inside: avoid; }
           });
           html += `</tbody></table>`;
         }
+        // (2026-12-10) The three layout probes run in the same audit frame; their results were not printed anywhere.
+        const _layoutRpt = _alloLayoutCheckSummary(axe);
+        if (_layoutRpt.status === 'not-run') {
+          if (axe.wcag22LayoutChecks) html += `<p style="font-size:12px;color:#475569;margin-top:1rem"><strong>Layout checks were not run</strong> (${esc(_layoutRpt.reason)}). Reflow at a 320px width, text spacing and target size were not measured for this page.</p>`;
+        } else {
+          html += `<h3 style="color:${_layoutRpt.status === 'failed' ? '#b91c1c' : '#166534'};font-size:14px;margin-top:1rem">Layout checks: ${_layoutRpt.status === 'failed' ? _layoutRpt.failed.length + ' of 3 failed' : 'all 3 passed'}</h3>`;
+          html += `<p style="font-size:11px;color:#6b7280;margin:4px 0 8px">Measured by AlloFlow in the same rendered page, separately from axe-core and not counted in its score</p>`;
+          html += `<table><thead><tr><th scope="col">Check</th><th scope="col">WCAG</th><th scope="col">Result</th><th scope="col">What was measured</th></tr></thead><tbody>`;
+          _layoutRpt.rows.forEach(row => {
+            html += `<tr><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px">${esc(row.name)}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:11px;color:#64748b">${esc(row.criterion)}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px;font-weight:bold;color:${row.passed ? '#166534' : '#b91c1c'}">${row.passed ? 'Passed' : 'Failed'}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px">${esc(row.detail)}</td></tr>`;
+          });
+          html += `</tbody></table>`;
+        }
         // ── Passed Checks Detail ──
         if (axe.passes?.length > 0) {
           html += `<details open style="margin-top:1rem"><summary style="cursor:pointer;font-weight:bold;color:#16a34a;font-size:14px">✅ axe-core: ${axe.passes.length} Accessibility Checks Passed</summary>`;
@@ -1760,7 +1773,8 @@ tr { page-break-inside: avoid; }
           let listNumbering = '';
           if (tag === 'ul' || tag === 'ol') {
             const noListStyle = /(?:^|;)\s*list-style(?:-type)?\s*:\s*none\b/i.test((el.getAttribute && el.getAttribute('style')) || '');
-            listNumbering = noListStyle ? 'None' : (tag === 'ol' ? 'Decimal' : 'Disc');
+            const olType = tag === 'ol' ? (el.getAttribute('type') || '') : '';
+            listNumbering = noListStyle ? 'None' : (tag === 'ol' ? (olType === 'a' ? 'LowerAlpha' : olType === 'A' ? 'UpperAlpha' : 'Decimal') : 'Disc');
           }
           items.push({ role: pdfRole, container: true, key, parentKey, text: '', level: 0, listNumbering });
           continue;
@@ -1775,7 +1789,7 @@ tr { page-break-inside: avoid; }
           const isOrdered = ((el.closest && el.closest('ul, ol') && el.closest('ul, ol').tagName) || '').toLowerCase() === 'ol';
           const noMarker = /(?:^|;)\s*list-style(?:-type)?\s*:\s*none\b/i.test((el.parentNode && el.parentNode.getAttribute && el.parentNode.getAttribute('style')) || '');
           if (!noMarker) {
-            items.push({ parentKey: liKey, role: 'Lbl', text: isOrdered ? (_liNumber(el) + '.') : '•', level: 0 });
+            items.push({ parentKey: liKey, role: 'Lbl', text: isOrdered ? (_alloOrderedLabel(el.parentNode, _liNumber(el)) + '.') : '•', level: 0 });
           }
           const lBodyKey = ++_containerSeq;
           _containerKeyByEl.set(el, lBodyKey);
@@ -1987,7 +2001,7 @@ tr { page-break-inside: avoid; }
           isOrdered: tag === 'li' ? (((el.closest && el.closest('ul, ol') && el.closest('ul, ol').tagName) || '').toLowerCase() === 'ol') : false,
           // A list drawn with no markers prints none, so a label would be read aloud that is not on the page (ballot: "bullet, YES").
           noMarker: tag === 'li' && /(?:^|;)\s*list-style(?:-type)?\s*:\s*none\b/i.test((el.parentNode && el.parentNode.getAttribute && el.parentNode.getAttribute('style')) || ''),
-          liIndex: tag === 'li' ? _liNumber(el) : 0,
+          liIndex: tag === 'li' ? _alloOrderedLabel(el.parentNode, _liNumber(el)) : 0,
           linkHrefs: _urlMeta ? _urlMeta.linkHrefs : null,
           urlRestoredText: _urlMeta ? _urlMeta.urlRestoredText : '',
         });
@@ -3543,6 +3557,7 @@ tr { page-break-inside: avoid; }
     // (pdf-lib writes all registered objects), so the round-trip's
     // enumerate-based built-vs-saved tally is unaffected.
     let _perLeafLinked = 0;
+    const _wordingDiffs = []; let _wordingOrderOnly = 0, _wordingCheckFailed = false; // passages read aloud in other words than the page prints (2026-12-10)
     let _offPagePruned = 0; // Option B: unlinked leaves whose text is not on the page, dropped from this PDF's tree
     const _prunedSyntheticHeadings = []; // Wave 11A: transparent ledger of unprinted synthetic H1-H6 leaves pruned in original_layout mode
     let _noPrintedHeadings = false; // every heading was AI-written and off the page: none left, title stands in
@@ -3609,7 +3624,7 @@ tr { page-break-inside: avoid; }
         // in the set because extraction of standard-14 bullet glyphs (WinAnsi
         // 0x95) round-trips as a quote character on some decode paths —
         // observed in the e2e fixture, where '•' surfaced as '"'.
-        const _MARKER_RE = /^(["'•◦▪‣·*–-]|\d{1,3}[.)])\s+/;
+        const _MARKER_RE = /^(["'•◦▪‣·*–-]|\d{1,3}[.)]|[A-Za-z][.)])\s+/; // a lettered list's "b." too (2026-12-09)
         // Flatten all Stage-4 blocks into ONE ordered stream (pages in order,
         // MCID order within a page) — a paragraph may span a page boundary, and
         // /K happily holds MCRs from different pages.
@@ -3861,6 +3876,7 @@ tr { page-break-inside: avoid; }
                 const rIdx = free.slice(b.si, b.ei + 1);
                 const rWords = [].concat.apply([], rIdx.map((k) => _blockWords[k]));
                 if (_nums(rWords) !== _nums(candLw)) return null;
+                if (_alloForeignEmail(rIdx.map((k) => blockStream[k].ntext).join(' '), lf.text + ' ' + (lf.urlRestoredText || ''), lf.linkHrefs)) return null;
                 return rIdx;
               };
               const _lwAlt = lf.urlRestoredText ? _words(lf.urlRestoredText) : null;
@@ -4653,6 +4669,7 @@ tr { page-break-inside: avoid; }
             if (removed) {
               lf._offPage = true;
               _offPagePruned++;
+              lf._prunedRepeat = repeat;
               if (isHeading(lf.role)) {
                 const _rec = {
                   role: lf.role,
@@ -5095,14 +5112,23 @@ tr { page-break-inside: avoid; }
             if (new Set(list.map((k) => blockStream[k].pr)).size < 2) continue;
             for (const k of list) { _decor(blockStream[k]); _decorN++; }
           }
+          // (2026-12-09) Printed numbers can run one constant step from the page (an unnumbered cover): Rowe handbook's
+          // 1-14, on pages 2-15, were read out after its last sentence. Only at a page edge.
+          const _folioRe = /^(?:page\s+|[-–—]\s*)?(\d{1,4})(?:\s*(?:of|\/)\s*\d{1,4}|\s*[-–—])?$/i;
+          const _folioPairs = [];
+          for (let k = 0; k < blockStream.length; k++) {
+            const fm = _freeL(k) ? _folioRe.exec(String(blockStream[k].ntext || '').trim()) : null;
+            if (fm && _atEdge(blockStream[k])) _folioPairs.push([Number(fm[1]), blockStream[k].pr.pi + 1]);
+          }
+          const _folioStep = _alloPageNumberStep(_folioPairs, _stage4PageResults.length);
           for (let k = 0; k < blockStream.length; k++) {
             if (!_freeL(k)) continue;
             const b = blockStream[k], t = String(b.ntext || '').trim();
             const nWords = (t.match(/[\p{L}\p{N}]+/gu) || []).length;
-            const folio = /^(?:page\s+|[-–—]\s*)?(\d{1,4})(?:\s*(?:of|\/)\s*\d{1,4}|\s*[-–—])?$/i.exec(t);
+            const folio = _folioRe.exec(t);
             // a list marker ("1.", "a.", "1)", "(iv)"): the HTML's own list numbering already reads it (agenda5: 47 at the end)
             const marker = /^\(?(?:\d{1,3}|[A-Za-z]{1,2}|[ivxlcdm]{1,6})[.)]$/i.test(t);
-            if (/^[A-Za-z]$/.test(t) || /^[^\p{L}\p{N}\s]{1,2}$/u.test(t) || marker || (folio && Number(folio[1]) === b.pr.pi + 1)) { _decor(b); _decorN++; continue; }
+            if (/^[A-Za-z]$/.test(t) || /^[^\p{L}\p{N}\s]{1,2}$/u.test(t) || marker || (folio && (Number(folio[1]) === b.pr.pi + 1 || (_folioStep && Number(folio[1]) === b.pr.pi + 1 + _folioStep && _atEdge(b))))) { _decor(b); _decorN++; continue; }
             const pos = b.pr && b.pr.blockPos ? b.pr.blockPos.get(b.mcid) : null;
             const figs = _figsByPage.get(String(b.pageRef));
             if (pos && figs && nWords <= 6) {
@@ -5167,6 +5193,36 @@ tr { page-break-inside: avoid; }
           }
           if (_intoFig || _decorN || _demoted || _kept) { try { warnLog('[Stage4b-Leftover] page text no leaf claimed: ' + _intoFig + ' label(s) joined their figure, ' + _decorN + ' marked as page decoration (bullets, page numbers, exact repeats), ' + _kept + ' kept as text at the end (' + _demoted + ' heading(s) made paragraphs)'); } catch (_) {} }
         } catch (loErr) { try { warnLog('[Stage4b-Leftover] non-fatal: ' + (loErr && loErr.message)); } catch (_) {} }
+        // ── Wording check (2026-12-10) ── Every linked passage: what it says against what its page text prints
+        // (_alloWordingDifference). Also a whole paragraph, list item or quote the AI wrote that no page prints: it leaves
+        // this PDF, but the HTML still says it.
+        try {
+          const _wByMcr = new Map(blockStream.map((b) => [String(b.pageRef) + ':' + b.mcid, b]));
+          const _wText = (b) => { try { const at = context.lookup(b.bRef).get(PDFName.of('ActualText')); return at && typeof at.decodeText === 'function' ? at.decodeText() : b.ntext; } catch (_) { return b.ntext; } };
+          const _wSource = _alloWordingFlat((fixResult && fixResult.sourceText) || '');
+          for (const lf of leafSeq) {
+            if (lf._offPage) {
+              const said = String(lf.text || '').replace(/\s+/g, ' ').trim();
+              if (lf._prunedRepeat || !/^(?:P|LBody|BlockQuote|Note)$/.test(lf.role) || (said.match(/[\p{L}\p{N}]+/gu) || []).length < 4) continue;
+              // printed, but marked as page decoration by the source (a footer): the page does say it
+              if (_wSource && _wSource.includes(_alloWordingFlat(said))) continue;
+              _wordingDiffs.push({ page: null, role: lf.role, printed: '', spoken: said.length > 300 ? said.slice(0, 300).replace(/\s+\S*$/, '') + '\u2026' : said });
+              continue;
+            }
+            if (!lf._linkedRun) continue;
+            const kArr = context.lookup(context.lookup(lf.ref).get(PDFName.of('K')));
+            const blocks = (kArr && typeof kArr.asArray === 'function' ? kArr.asArray() : []).map((kid) => {
+              const d = context.lookup(kid) || kid;
+              return d && typeof d.get === 'function' ? _wByMcr.get(String(d.get(PDFName.of('Pg'))) + ':' + Number(String(d.get(PDFName.of('MCID'))))) : null;
+            }).filter(Boolean);
+            if (!blocks.length) continue;
+            const diff = _alloWordingDifference(lf.text, blocks.map(_wText), { listItem: lf.role === 'LBody', cell: lf.role === 'TH' || lf.role === 'TD', alsoSpoken: lf.urlRestoredText || '' });
+            if (!diff) continue;
+            if (diff.orderOnly) { _wordingOrderOnly++; continue; }
+            _wordingDiffs.push({ page: blocks[0].pr.pi + 1, role: lf.role, printed: diff.printed, spoken: diff.spoken });
+          }
+          if (_wordingDiffs.length || _wordingOrderOnly) { try { warnLog('[Stage4b-Wording] ' + _wordingDiffs.length + ' passage(s) read aloud in other words than the page prints; ' + _wordingOrderOnly + ' right-to-left passage(s) with the same words in another order'); } catch (_) {} }
+        } catch (wdErr) { _wordingCheckFailed = true; try { warnLog('[Stage4b-Wording] check failed: ' + (wdErr && wdErr.message)); } catch (_) {} }
         // Drop consumed flat block elems from their page Sects (they're now
         // redundant; the objects stay registered, so the enumerate-based
         // round-trip tally is unaffected).
@@ -6759,7 +6815,7 @@ tr { page-break-inside: avoid; }
         // screen reader the list position; treating it as an "orphaned content
         // leaf" would block the UA declaration over decoration-grade text.
         // Lbls with REAL text (definition lists, custom markers) still count.
-        if (lf.role === 'Lbl' && /^([•◦▪‣·*–-]|\d{1,3}[.)])$/.test(String(lf.text || '').trim())) continue;
+        if (lf.role === 'Lbl' && /^([•◦▪‣·*–-]|\d{1,3}[.)]|[A-Za-z][.)])$/.test(String(lf.text || '').trim())) continue;
         if (!_reachable.has(_refKey(lf.ref))) continue; // stray from a fallback build attempt
         // An EMPTY cell (no content, no /ActualText: a grid placeholder, e.g. an off-page AI cell under
         // Option B) is not an orphan; the validator applies the same exemption (2026-10-18).
@@ -6826,6 +6882,10 @@ tr { page-break-inside: avoid; }
         _summary.unreadableTextPages = Array.from(_unreadableTagPages).map((i) => i + 1);
         // Option B: what this PDF leaves to the HTML export (text not on the page)
         _summary.offPageLeavesDropped = _offPagePruned;
+        _summary.wordingDifferences = _wordingDiffs.slice(0, 40);
+        _summary.wordingDifferenceCount = _wordingDiffs.length;
+        _summary.wordingOrderUnchecked = _wordingOrderOnly;
+        _summary.wordingCheckFailed = _wordingCheckFailed;
         _summary.prunedSyntheticHeadings = _prunedSyntheticHeadings.slice(0, 20);
         _summary.prunedSyntheticHeadingCount = _prunedSyntheticHeadings.length;
         _summary.imageTextMovedToAlt = _imageTextMovedToAlt;

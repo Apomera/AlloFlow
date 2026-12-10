@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import axe from 'axe-core';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const MODULES_DIR = resolve(process.cwd(), 'desktop/web-app/node_modules');
@@ -820,7 +821,7 @@ describe('Wave 36 — Student Studios, Embedded Widgets & Offline Packet CSS Par
       'packets-sound-check.css',
       'packets-voice.css',
     ]);
-    const mirrors = ['desktop/web-app/public/', 'desktop/web-app/build/', 'desktop/app-build/'];
+    const mirrors = presentCopies(['desktop/web-app/public/', 'desktop/web-app/build/', 'desktop/app-build/']);
 
     for (const f of packetsCss) {
       const css = readFileSync(resolve(process.cwd(), f), 'utf8');

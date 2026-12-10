@@ -103,7 +103,8 @@ describe('shared PromptDialog and Frayer refinement accessibility', () => {
     expect(rendererSource).not.toContain("window.prompt('How should the image change?");
     expect(rendererSource).toContain("typeof window.AlloFlowUX.prompt === 'function'");
     expect(rendererSource).toContain('await window.AlloFlowUX.prompt(');
-    expect(rendererSource).toContain("title: 'Refine Frayer model image'");
+    // 0a7ad5f051: the title is wrapped in _alloW2T with the same English fallback.
+    expect(rendererSource).toContain('title: _alloW2T("renderers.ui.refine_frayer_model_image", "Refine Frayer model image")');
     expect(rendererSource).toContain("confirmText: 'Refine image'");
     expect(rendererSource).toContain("cancelText: 'Cancel'");
     expect(rendererSource).toContain('maxLength: 500');

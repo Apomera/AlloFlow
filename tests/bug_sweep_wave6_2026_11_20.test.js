@@ -122,12 +122,15 @@ describe('Bug Sweep Wave 6 (2026-11-20) — 26 Fixes Regression Suite', () => {
 
     it('#8 view_export_preview: equation insertion uses callback in .replace so $$/$&/$\' never corrupt MathML', () => {
       const src = readSrc('view_export_preview_source.jsx');
-      expect(src).toContain("mathHtml.replace(/^<math\\b/i, () => '<math' + attrs)");
+      // 7a763f7390: the sanitized MathML (cleanMath) is what gets the callback replace now.
+      expect(src).toContain("cleanMath.replace(/^<math\\b/i, () => '<math' + attrs)");
     });
 
     it('#9 & #11 export_source: H5P addBlanks uses callback .replace and Storybook callGemini forwards options.signal', () => {
       const src = readSrc('export_source.jsx');
-      expect(src).toContain("richText(withToken).replace(token, () => '*' + answers.map(_escapeExportText).join('/') + '*')");
+      // 674ad195a5: split/join (no replacement-pattern expansion at all) replaced the callback replace.
+      expect(src).toContain("const blankExpr = '*' + answers.map(_escapeExportText).join('/') + '*';");
+      expect(src).toContain('richText(withToken).split(token).join(blankExpr)');
       expect(src).toContain('window.callGemini(prompt, false, false, null, null, options.signal)');
     });
 

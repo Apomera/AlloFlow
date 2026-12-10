@@ -89,7 +89,8 @@ describe('host: result survives close and is re-openable in-session', () => {
     expect(recoveryDialog).toContain("t('storage.remediation_delete') || 'Delete'");
     expect(recoveryDialog).toContain("t('storage.remediation_delete_warning')");
     expect(recoveryDialog).toContain('onClick={deleteCachedPdfRemediation}');
-    expect(recoveryDialog).toContain('pdfRemediationCacheEntries.map(entry => {');
+    expect(recoveryDialog).toContain('const safePdfCacheEntries = Array.isArray(pdfRemediationCacheEntries) ? pdfRemediationCacheEntries : [];');
+    expect(recoveryDialog).toContain('safePdfCacheEntries.map(entry => {');
     expect(recoveryDialog).toContain('restoreCachedPdfRemediation(entry.storageKey, true)');
     expect(recoveryDialog).toContain('deleteCachedPdfRemediationEntry(entry.storageKey)');
     const deleteStart = host.indexOf('const deleteCachedPdfRemediation = () => {');
@@ -110,8 +111,10 @@ describe('host: result survives close and is re-openable in-session', () => {
     // 6a0c48749 (2026-10-05) passes a staleness probe, and the restore stops if it went stale.
     expect(/await _restoreBuilderDraftFromProject\(workspace\.builderDraft \|\| null, restoredHistory, \{ isCurrent: isCurrentRestore \}\);\r?\n\s*if \(!isCurrentRestore\(\)\) return false;/.test(hostHandlers), 'draft restore + staleness stop').toBe(true);
     expect(host).toContain('const openCanvasDocumentHubDraft = async (snapshot) => {');
-    expect(host).toMatch(/const openCanvasDocumentHubDraft = async \(snapshot\) => \{[\s\S]{0,500}restoreCanvasWorkspaceSnapshot\(snapshot\)[\s\S]{0,300}openExportPreview\('print'\)/);
-    expect(recoveryDialog).toContain('Document Hub draft</span>');
+    expect(host).toMatch(/const openCanvasDocumentHubDraft = async \(snapshot\) => \{[\s\S]{0,500}restoreCanvasWorkspaceSnapshotKeepMap\(snapshot\)[\s\S]{0,300}openExportPreview\('print'\)/);
+    // ...KeepMap is the same restore, wrapped so the Lesson Map stays where it was.
+    expect(host).toContain("const restoreCanvasWorkspaceSnapshotKeepMap = _lmKeepMap('quiet', restoreCanvasWorkspaceSnapshot, 300);");
+    expect(recoveryDialog).toMatch(/snapshot\?\.workspace\?\.builderDraft && <span [^>]*>\{_alloS2T\("canvas_recovery\.ui\.document_hub_draft", "Document Hub draft"\)\}<\/span>/);
     expect(recoveryDialog).toContain('onClick={() => void openCanvasDocumentHubDraft(snapshot)}');
     expect(recoveryDialog).toContain("Document Hub drafts are stored with their saved workspaces below.");
   });

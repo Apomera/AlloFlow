@@ -4129,7 +4129,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
-      _audioCtx = new AC();
+      // The lab's shared context first: Safari refuses a fifth live one.
+      _audioCtx = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new AC());
     } catch (e) { return null; }
     return _audioCtx;
   }

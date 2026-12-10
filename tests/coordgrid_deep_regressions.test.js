@@ -220,10 +220,10 @@ describe('review 8 (LOW)', () => {
     expect(latest.gridPoints).toEqual(pts);
   });
 
-  it('the world map marker text stays as it is, wrapped in t()', async () => {
+  it('the world map marker hint is a neutral place fact, wrapped in t()', async () => {
     const seen = [];
     await mount({ cgTab: 'maps', mapScenario: 'world', worldCity: 'portland_me' }, { t: (k, fb) => { seen.push(k); return fb; } });
-    expect(seen).toContain('stem.coordgrid.aaron_is_here');
-    expect(document.body.textContent).toContain('Aaron is here!');
+    expect(seen).toContain('stem.coordgrid.portland_me_hint');
+    expect(document.body.textContent).toContain('A port city on the Atlantic coast of Maine.');
   });
 });

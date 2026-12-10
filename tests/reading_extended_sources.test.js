@@ -30,6 +30,17 @@ function readBook(entry) {
   return JSON.parse(fs.readFileSync(path.join(LIB, entry.file), 'utf8'));
 }
 
+// Featured Wikibooks promoted to text-only in-app books (2026-12-08).
+const wikibooksImporter = require(path.join(LIB, 'import_wikibooks_full_texts.js'));
+const promotedWikibooks = new Set(extended
+  .filter((entry) => entry.sourceId === 'wikibooks' && entry.contentType === 'open-textbook-full-text')
+  .map((entry) => entry.slug));
+// Open Textbook Library titles promoted to text-only books (Pressbooks pilot,
+// import_pressbooks_full_texts.js).
+const promotedOtl = new Set(extended
+  .filter((entry) => entry.sourceId === 'open-textbook-library' && entry.contentType === 'open-textbook-full-text')
+  .map((entry) => entry.slug));
+
 describe('extended reading source catalog', () => {
   it('publishes the complete OTL metadata snapshot and curated discovery sources', () => {
     const counts = Object.fromEntries([...PROVIDERS].map((provider) => [
@@ -53,8 +64,9 @@ describe('extended reading source catalog', () => {
   });
 
   it('keeps the original discovery hubs link-only and outside mirroring and AI workflows', () => {
-    const discoveryHubs = extended.filter((entry) => !/^book-dash-\d+-/.test(entry.slug));
-    expect(discoveryHubs.length).toBeGreaterThanOrEqual(1061);
+    const discoveryHubs = extended.filter((entry) => !/^book-dash-\d+-/.test(entry.slug) &&
+      !promotedWikibooks.has(entry.slug) && !promotedOtl.has(entry.slug));
+    expect(discoveryHubs.length).toBeGreaterThanOrEqual(1061 - promotedWikibooks.size - promotedOtl.size);
     for (const entry of discoveryHubs) {
       const book = readBook(entry);
       expect(book.usagePolicy).toMatchObject({
@@ -76,6 +88,13 @@ describe('extended reading source catalog', () => {
     for (const entry of otl) {
       const book = readBook(entry);
       expect(book.externalRecordId).toMatch(/^\d+$/);
+      if (promotedOtl.has(entry.slug)) {
+        // A promoted title opens the book's own site and keeps its catalog record.
+        expect(book.source.catalogUrl).toMatch(/^https:\/\/open\.umn\.edu\/opentextbooks\/textbooks\//);
+        expect(book.usagePolicy).toMatchObject({ access: 'mirrored', attributionRequired: true });
+        expect(book.language).toBe('English');
+        continue;
+      }
       expect(book.source.url).toMatch(/^https:\/\/open\.umn\.edu\/opentextbooks\/textbooks\//);
       expect(book.usagePolicy.metadataLicense).toBe('CC0 1.0');
       expect(book.usagePolicy.linkedContentLicense).toBeTruthy();
@@ -93,6 +112,38 @@ describe('extended reading source catalog', () => {
       expect(book.source.url).toMatch(/[?&]oldid=\d+$/);
       expect(book.usagePolicy.pinnedRevision).toBe(book.pinnedRevision);
       expect(book.license).toMatch(/CC BY-SA 4\.0/);
+    }
+  });
+
+  it('promotes exactly the audited Wikibooks to credited, share-alike, revision-pinned texts', () => {
+    const idOf = (slug) => Number(/^wikibooks-featured-(\d+)-/.exec(slug)[1]);
+    const included = Object.keys(wikibooksImporter.INCLUDE).map(Number).sort((a, b) => a - b);
+    expect([...promotedWikibooks].map(idOf).sort((a, b) => a - b)).toEqual(included);
+    expect(included.length).toBeGreaterThan(0);
+    for (const entry of extended.filter((e) => e.sourceId === 'wikibooks')) {
+      const book = readBook(entry);
+      if (!promotedWikibooks.has(entry.slug)) {
+        // Code, notation and third-party quotations stay link-only.
+        expect(book.usagePolicy.access).toBe('link-only');
+        continue;
+      }
+      expect(wikibooksImporter.KEEP_AS_CARD[idOf(entry.slug)]).toBeUndefined();
+      expect(book.license).toBe('CC BY-SA 4.0');
+      expect(book.licenseUrl).toBe('https://creativecommons.org/licenses/by-sa/4.0/');
+      expect(book.authors).toEqual(['Wikibooks contributors']);
+      expect(book.usagePolicy).toMatchObject({ access: 'mirrored', attributionRequired: true, shareAlike: true });
+      expect(book.mirror.siteLicense).toMatch(/creativecommons\.org\/licenses\/by-sa\/4\.0/);
+      expect(book.mirror.chapterRevisions.length).toBeGreaterThan(0);
+      expect(book.source.attributionUrl).toMatch(/action=history$/);
+      // The first page credits contributors, states the license, and says what was left out.
+      expect(book.pages[0].text).toMatch(/^Source note: .*Wikibooks contributors.*CC BY-SA 4\.0/);
+      for (const page of book.pages) {
+        expect(page.img).toBeNull();
+        expect(page.sourceUrl).toMatch(/^https:\/\/en\.wikibooks\.org\/w\/index\.php\?title=.+&oldid=\d+$/);
+      }
+      expect(book.stats.pages).toBe(book.pages.length);
+      expect(entry.pageCount).toBe(book.pages.length);
+      expect(entry.wordCount).toBe(book.stats.words);
     }
   });
 

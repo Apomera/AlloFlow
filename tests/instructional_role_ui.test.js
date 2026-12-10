@@ -172,7 +172,11 @@ describe('leveled-text source linkage and complexity evidence', () => {
   it('uses the shared complexity policy and suppresses stale evidence', () => {
     const context = window.AlloModules.InstructionalContext;
     const text = 'Current passage.';
-    const statusSpy = vi.spyOn(context, 'complexityStatus');
+    // 6f07776b4d froze the InstructionalContext API, so spy through an unfrozen stand-in for this test.
+    expect(Object.isFrozen(context)).toBe(true);
+    const statusSpy = vi.fn(context.complexityStatus);
+    window.AlloModules.InstructionalContext = { ...context, complexityStatus: statusSpy };
+    try {
     const item = {
       type: 'simplified',
       data: text,
@@ -229,7 +233,9 @@ describe('leveled-text source linkage and complexity evidence', () => {
       },
     };
     expect(SimplifiedView.getComplexityDisplay(bilingual, '3rd Grade').status).toBe('unavailable');
-    statusSpy.mockRestore();
+    } finally {
+      window.AlloModules.InstructionalContext = context;
+    }
   });
 });
 

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -81,7 +82,7 @@ describe('Phase 28 Track 2 — Report Writer, Dynamic Assessment & Maine SLD har
   it('hardens Report Writer lookups, finite score validation, and print CSP', () => {
     expect(rwSrc).toContain('const rwOwn = (obj, k) =>');
     expect(rwSrc).toContain('const rwFiniteScore = (v) =>');
-    expect(rwSrc).toContain("http-equiv=\"Content-Security-Policy\" content=\"default-src \\'none\\'; style-src \\'unsafe-inline\\'; img-src data:;\"");
+    expect(rwSrc).toContain("http-equiv=\"Content-Security-Policy\" content=\"default-src \\'none\\'; style-src \\'unsafe-inline\\'; img-src data:; base-uri \\'none\\'; form-action \\'none\\'; object-src \\'none\\';\"");
     expect(rwSrc).toContain('rwOwn(ASSESSMENT_PRESETS, selectedAssessment)');
     expect(rwSrc).toContain('rwOwn(RW_DESCRIPTOR_SCALES, selectedAssessment)');
   });
@@ -148,7 +149,7 @@ describe('Phase 28 Track 3 — PDF Audit, UDL Chat & Research Hub hardening', ()
 
     // C2: saved templates CSP + escaping + Array.isArray check
     expect(pdfSrc).toContain('!Array.isArray(tmpl.structure)');
-    expect(pdfSrc).toContain("content=\"default-src 'none'; style-src 'unsafe-inline';\"");
+    expect(pdfSrc).toContain("content=\"default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none';\"");
 
     // C3: AI Restyle CSS sanitizer
     const cssFn = new Function(extractFn(pdfSrc, 'function _viewSanitizeAiRestyleCss(rawCss)') + '\nreturn _viewSanitizeAiRestyleCss;')();
@@ -236,7 +237,7 @@ describe('Phase 28 Delivery — 4-way mirror parity and 3-host SRI manifest sync
   ];
 
   it('maintains byte-for-byte parity across root, public, build, and app-build for all 11 deliverables', () => {
-    const mirrorDirs = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrorDirs = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const rel of modified) {
       const rootBuf = readBuf(rel);
       for (const dir of mirrorDirs) {

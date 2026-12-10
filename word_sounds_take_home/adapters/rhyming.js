@@ -136,7 +136,9 @@ module.exports = {
       if (choice.answer) answerText = choice.text;
       var listen = ctx.el('button', { type: 'button',
         'aria-label': ctx.showLetters ? ctx.fmt(ctx.L.rhyming_listen_word, { word: choice.text }) : ctx.fmt(ctx.L.rhyming_listen_option, { n: n }),
-        on: { click: function () { halt(); ctx.support('optionListens'); ctx.play(choice.audio); } } }, ['▶ ', ctx.L.rhyming_listen]);
+        on: { click: function () { halt(); ctx.support('optionListens'); ctx.play(choice.audio); } } }, ctx.showLetters ? ['▶ ', ctx.L.rhyming_listen]
+        // "Fewer words" (the player's CSS) shows the speaker and the big number in place of these words.
+        : [ctx.el('span', { class: 'fw-tx' }, ['▶ ', ctx.L.rhyming_listen]), ctx.el('span', { class: 'fw-ic fw-spk', 'aria-hidden': 'true' })]);
       var choose = ctx.el('button', { type: 'button', class: 'primary',
         'aria-label': ctx.showLetters ? ctx.fmt(ctx.L.rhyming_choose_word, { word: choice.text }) : ctx.fmt(ctx.L.rhyming_choose_option, { n: n }),
         on: { click: function () {
@@ -146,14 +148,15 @@ module.exports = {
             correctText: ctx.L.rhyming_correct,
             missedText: ctx.showLetters ? ctx.fmt(ctx.L.rhyming_missed, { answer: answerText, word: item.word }) : ctx.L.rhyming_missed_no_letters,
           });
-          if (outcome !== 'correct') {
+          if (outcome !== 'correct' && !(ctx.helpPlan && ctx.helpPlan.mode === 'check')) {
             box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true');
             if (outcome === 'retry' && !ctx.noFocus) {
               var nx = cards.filter(function (c) { return c.choose.getAttribute('aria-disabled') !== 'true'; })[0];
               if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
             }
           }
-        } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: choice.text }) : ctx.fmt(ctx.L.rhyming_option_n, { n: n })]);
+        } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: choice.text }) : ctx.el('span', { class: 'fw-tx', text: ctx.fmt(ctx.L.rhyming_option_n, { n: n }) }),
+        ctx.showLetters ? null : ctx.el('span', { class: 'fw-ic fw-num', 'data-n': String(n), 'aria-hidden': 'true' })]);
       var box = ctx.el('li', { class: 'choice' }, [listen, choose]);
       cards.push({ box: box, choose: choose, answer: choice.answer });
       list.appendChild(box);

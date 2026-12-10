@@ -305,8 +305,12 @@ describe('tyre change — shares one viewer with the other modules', () => {
 
   it('keeps the scene builders free of DOM and React', () => {
     const from = SRC.indexOf('function buildWheelCornerScene');
-    const to = SRC.indexOf('function buildEngineBayScene');
+    // 1f75aef80a put makeAutoMetalTexture (a guarded 2D-canvas texture painter, not a scene
+    // builder) just before buildEngineBayScene; stop the scene-builder slice in front of it.
+    const texture = SRC.indexOf('function makeAutoMetalTexture', from);
+    const to = texture > from ? texture : SRC.indexOf('function buildEngineBayScene');
     expect(to).toBeGreaterThan(from);
+    expect(to).toBeLessThanOrEqual(SRC.indexOf('function buildEngineBayScene'));
     // Strip comments first — an earlier version of this test matched the word
     // "React" inside the prose explaining that the builder avoids React.
     const body = SRC.slice(from, to).replace(/\/\/[^\n]*/g, '');

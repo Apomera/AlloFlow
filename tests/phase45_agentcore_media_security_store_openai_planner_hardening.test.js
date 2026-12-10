@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const manifestTool = require('../dev-tools/build_browser_delivery_manifest.cjs');
@@ -15,12 +16,12 @@ const PHASE45_DELIVERABLES = [
   'agent_core_media_planner_module.js',
 ];
 
-const MIRROR_DIRS = [
+const MIRROR_DIRS = presentCopies([
   '.',
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build',
-];
+]);
 
 const HOSTS = [
   'AlloFlowANTI.txt',

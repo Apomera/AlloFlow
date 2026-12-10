@@ -295,8 +295,8 @@
     "brokenPunctCount": 0
   },
   "inputs": {
-    "packSha256": "6c068a15b035d4ca9ef9b70514237bc5f3ca9f2f6169f7d1ef2b34ef24272e88",
-    "learningLibrarySha256": "67cb7caed115ba35e8101afd0702bddcb40be5e151b0f5ffff4f6cf076f1b1ac",
+    "packSha256": "0c93270507562c606b0f1821819dcaead4165e66ff37df253a3aeea0016b23d1",
+    "learningLibrarySha256": "ddfd814b4f1850541df804764510b79cd4f3469ed1b99c8f95b9d347be6f34c5",
     "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-italian-language-and-culture-course-and-exam-description.pdf",
     "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-italian-language-and-culture",
     "officialExamUrl": "https://apcentral.collegeboard.org/courses/ap-italian-language-and-culture/exam"
@@ -306,15 +306,15 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "6c068a15b035d4ca9ef9b70514237bc5f3ca9f2f6169f7d1ef2b34ef24272e88",
-      "deploySha256": "6c068a15b035d4ca9ef9b70514237bc5f3ca9f2f6169f7d1ef2b34ef24272e88"
+      "sourceSha256": "0c93270507562c606b0f1821819dcaead4165e66ff37df253a3aeea0016b23d1",
+      "deploySha256": "0c93270507562c606b0f1821819dcaead4165e66ff37df253a3aeea0016b23d1"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "67cb7caed115ba35e8101afd0702bddcb40be5e151b0f5ffff4f6cf076f1b1ac",
-      "deploySha256": "67cb7caed115ba35e8101afd0702bddcb40be5e151b0f5ffff4f6cf076f1b1ac"
+      "sourceSha256": "ddfd814b4f1850541df804764510b79cd4f3469ed1b99c8f95b9d347be6f34c5",
+      "deploySha256": "ddfd814b4f1850541df804764510b79cd4f3469ed1b99c8f95b9d347be6f34c5"
     }
   ],
   "releaseBlockers": [

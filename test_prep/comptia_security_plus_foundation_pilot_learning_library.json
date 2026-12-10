@@ -9854,17 +9854,20 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "next"
+            "label": "next",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "verify"
+            "label": "verify",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "confirm"
+            "label": "confirm",
+            "id": "e3"
           }
         ]
       },
@@ -9876,7 +9879,15 @@
           "2. Policy Engine Evaluation: Control Plane scores identity MFA, device posture, geolocation, and threat feeds.",
           "3. Policy Administrator Token: PA issues a short-lived least-privilege session credential or denies access.",
           "4. PEP Data Plane Enforcement: Policy Enforcement Point brokers, monitors, and tears down the micro-segmented tunnel."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "NIST SP 800-207 adaptive trust workflow from identity/device verification through Policy Enforcement Point session control.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://www.comptia.org/certifications/security",
@@ -9925,17 +9936,20 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "next"
+            "label": "next",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "verify"
+            "label": "verify",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "confirm"
+            "label": "confirm",
+            "id": "e3"
           }
         ]
       },
@@ -9947,7 +9961,15 @@
           "2. Classify Actor & Vector: Identify whether access came via phishing, vulnerable web app, Shadow IT, or supply chain.",
           "3. Apply Root-Cause Fix: Deploy parameterized queries, FIDO2 MFA, application allow-listing, or secure protocols.",
           "4. Verify Hardened State: Re-scan authenticated baselines and monitor SIEM rules to confirm zero recurrence."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Mapping an observed Indicator of Compromise to vector diagnosis, immediate containment, and root-cause remediation.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://www.comptia.org/certifications/security",
@@ -9996,17 +10018,20 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "next"
+            "label": "next",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "verify"
+            "label": "verify",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "confirm"
+            "label": "confirm",
+            "id": "e3"
           }
         ]
       },
@@ -10018,7 +10043,15 @@
           "2. Enforce Top-Down ACLs: Place specific DENY/PERMIT rules above broader policies ending in implicit deny.",
           "3. Guard All Data States: Apply AES-256 at rest, TLS 1.3 in transit, tokenization, and endpoint/network DLP.",
           "4. Guarantee HA & DR SLAs: Match active-active clusters, Hot/Warm/Cold sites, and immutable backups to RTO/RPO."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Layering CIDR segmentation, first-match ACLs, state-specific data protection, and 3-2-1 immutable resilience.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://www.comptia.org/certifications/security",
@@ -10067,17 +10100,20 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "next"
+            "label": "next",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "verify"
+            "label": "verify",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "confirm"
+            "label": "confirm",
+            "id": "e3"
           }
         ]
       },
@@ -10089,7 +10125,15 @@
           "2. Contain & Preserve RAM: Isolate host via SOAR/EDR and capture volatile RAM + network state before power-off.",
           "3. Eradicate & Verify Hash: Remove persistence/root cause, record SHA-256 chain of custody, and rebuild clean images.",
           "4. Recover & Lessons Learned: Restore validated production service, monitor closely, and update IR playbooks."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Sequential NIST SP 800-61 incident lifecycle integrated with RFC 3227 Order of Volatility preservation.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://www.comptia.org/certifications/security",
@@ -10138,17 +10182,20 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "next"
+            "label": "next",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "verify"
+            "label": "verify",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "confirm"
+            "label": "confirm",
+            "id": "e3"
           }
         ]
       },
@@ -10160,7 +10207,15 @@
           "2. Compute SLE & ALE: Calculate SLE = AV * EF, ALE = SLE * ARO, and net annual safeguard ROI.",
           "3. Select Risk Treatment: Mitigate, Transfer (insurance), Avoid, or formally Accept residual risk with leadership.",
           "4. Govern Vendors & Audit: Enforce SLA/ISA/NDA clauses, SOC 2 Type II reviews, and RoE-scoped pentests."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Connecting Business Impact Analysis, ALE safeguard ROI math, vendor agreements, and continuous auditing.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://www.comptia.org/certifications/security",
@@ -10997,7 +11052,29 @@
         "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "non-repudiation"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "secplus-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-01",
+            "chapterTitle": "Domain 1 (1.0): General Security Concepts",
+            "domainId": "sy0-general-security-concepts",
+            "domain": "1.0 General Security Concepts",
+            "sectionId": "secplus-ch-01-section-01",
+            "sectionHeading": "Security Controls, CIA Triad, and Non-Repudiation",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "secplus-gloss-02",
@@ -11013,7 +11090,29 @@
         "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "compensating control"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "secplus-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-01",
+            "chapterTitle": "Domain 1 (1.0): General Security Concepts",
+            "domainId": "sy0-general-security-concepts",
+            "domain": "1.0 General Security Concepts",
+            "sectionId": "secplus-ch-01-section-01",
+            "sectionHeading": "Security Controls, CIA Triad, and Non-Repudiation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "secplus-gloss-03",
@@ -11029,7 +11128,31 @@
         "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "policy enforcement point (pep)",
+          "policy enforcement point",
+          "pep"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "secplus-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-01",
+            "chapterTitle": "Domain 1 (1.0): General Security Concepts",
+            "domainId": "sy0-general-security-concepts",
+            "domain": "1.0 General Security Concepts",
+            "sectionId": "secplus-ch-01-section-02",
+            "sectionHeading": "Fundamental Principles, AAA, and Zero Trust Architecture",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "secplus-gloss-04",
@@ -11045,7 +11168,29 @@
         "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ocsp stapling"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "secplus-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-01",
+            "chapterTitle": "Domain 1 (1.0): General Security Concepts",
+            "domainId": "sy0-general-security-concepts",
+            "domain": "1.0 General Security Concepts",
+            "sectionId": "secplus-ch-01-section-04",
+            "sectionHeading": "Cryptographic Solutions, PKI, Hashing, and Digital Signatures",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "secplus-gloss-05",
@@ -11061,7 +11206,31 @@
         "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "hardware security module (hsm)",
+          "hardware security module",
+          "hsm"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "secplus-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-01",
+            "chapterTitle": "Domain 1 (1.0): General Security Concepts",
+            "domainId": "sy0-general-security-concepts",
+            "domain": "1.0 General Security Concepts",
+            "sectionId": "secplus-ch-01-section-04",
+            "sectionHeading": "Cryptographic Solutions, PKI, Hashing, and Digital Signatures",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "secplus-gloss-06",
@@ -11077,7 +11246,29 @@
         "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "salted key stretching"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "secplus-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-01",
+            "chapterTitle": "Domain 1 (1.0): General Security Concepts",
+            "domainId": "sy0-general-security-concepts",
+            "domain": "1.0 General Security Concepts",
+            "sectionId": "secplus-ch-01-section-04",
+            "sectionHeading": "Cryptographic Solutions, PKI, Hashing, and Digital Signatures",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "secplus-gloss-07",
@@ -11093,7 +11284,29 @@
         "https://csrc.nist.gov/publications/detail/sp/800-61/rev-2/final"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "shadow it"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "secplus-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-02",
+            "chapterTitle": "Domain 2 (2.0): Threats, Vulnerabilities, and Mitigations",
+            "domainId": "sy0-threats-vulnerabilities-mitigations",
+            "domain": "2.0 Threats & Mitigations",
+            "sectionId": "secplus-ch-02-section-01",
+            "sectionHeading": "Threat Actors, Motivations, and Attack Vectors",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "secplus-gloss-08",
@@ -11141,7 +11354,29 @@
         "https://csrc.nist.gov/publications/detail/sp/800-61/rev-2/final"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "fileless malware"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "secplus-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-02",
+            "chapterTitle": "Domain 2 (2.0): Threats, Vulnerabilities, and Mitigations",
+            "domainId": "sy0-threats-vulnerabilities-mitigations",
+            "domain": "2.0 Threats & Mitigations",
+            "sectionId": "secplus-ch-02-section-03",
+            "sectionHeading": "Malware, Application, Network, and Cryptographic Vulnerabilities",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "secplus-gloss-11",
@@ -11173,7 +11408,29 @@
         "https://csrc.nist.gov/publications/detail/sp/800-61/rev-2/final"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "application allow-listing"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "secplus-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-02",
+            "chapterTitle": "Domain 2 (2.0): Threats, Vulnerabilities, and Mitigations",
+            "domainId": "sy0-threats-vulnerabilities-mitigations",
+            "domain": "2.0 Threats & Mitigations",
+            "sectionId": "secplus-ch-02-section-04",
+            "sectionHeading": "Indicators of Compromise (IoCs) and Hardening Mitigations",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "secplus-gloss-13",
@@ -11205,7 +11462,31 @@
         "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "screened subnet (dmz)",
+          "screened subnet",
+          "dmz"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "secplus-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-03",
+            "chapterTitle": "Domain 3 (3.0): Security Architecture",
+            "domainId": "sy0-security-architecture",
+            "domain": "3.0 Security Architecture",
+            "sectionId": "secplus-ch-03-section-02",
+            "sectionHeading": "Network Segmentation, CIDR/ACLs, VPNs, and Zero Trust Routing",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "secplus-gloss-15",
@@ -11221,7 +11502,29 @@
         "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tokenization"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "secplus-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-03",
+            "chapterTitle": "Domain 3 (3.0): Security Architecture",
+            "domainId": "sy0-security-architecture",
+            "domain": "3.0 Security Architecture",
+            "sectionId": "secplus-ch-03-section-03",
+            "sectionHeading": "Data Classification, Lifecycle States, and DLP Controls",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "secplus-gloss-16",
@@ -11237,7 +11540,31 @@
         "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "data loss prevention (dlp)",
+          "data loss prevention",
+          "dlp"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "secplus-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-03",
+            "chapterTitle": "Domain 3 (3.0): Security Architecture",
+            "domainId": "sy0-security-architecture",
+            "domain": "3.0 Security Architecture",
+            "sectionId": "secplus-ch-03-section-03",
+            "sectionHeading": "Data Classification, Lifecycle States, and DLP Controls",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "secplus-gloss-17",
@@ -11269,7 +11596,41 @@
         "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "mean time between failures (mtbf)",
+          "mean time between failures",
+          "mtbf"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "secplus-ch-03",
+          "secplus-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-03",
+            "chapterTitle": "Domain 3 (3.0): Security Architecture",
+            "domainId": "sy0-security-architecture",
+            "domain": "3.0 Security Architecture",
+            "sectionId": "secplus-ch-03-section-04",
+            "sectionHeading": "High Availability, Redundancy, Backup Strategies, and Disaster Recovery",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "secplus-ch-05",
+            "chapterTitle": "Domain 5 (5.0): Security Program Management and Oversight",
+            "domainId": "sy0-program-management-oversight",
+            "domain": "5.0 Program Management",
+            "sectionId": "secplus-ch-05-section-02",
+            "sectionHeading": "Quantitative Risk (ALE/SLE/ARO), BIA, RTO, and RPO",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "secplus-gloss-19",
@@ -11285,7 +11646,31 @@
         "https://owasp.org/www-project-top-ten/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "wpa3-enterprise (802.1x)",
+          "wpa3-enterprise",
+          "802.1x"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "secplus-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-04",
+            "chapterTitle": "Domain 4 (4.0): Security Operations",
+            "domainId": "sy0-security-operations",
+            "domain": "4.0 Security Operations",
+            "sectionId": "secplus-ch-04-section-01",
+            "sectionHeading": "Baselines, Endpoint/MDM Hardening, and Wireless Security",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "secplus-gloss-20",
@@ -11333,7 +11718,31 @@
         "https://owasp.org/www-project-top-ten/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "privileged access management (pam)",
+          "privileged access management",
+          "pam"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "secplus-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-04",
+            "chapterTitle": "Domain 4 (4.0): Security Operations",
+            "domainId": "sy0-security-operations",
+            "domain": "4.0 Security Operations",
+            "sectionId": "secplus-ch-04-section-03",
+            "sectionHeading": "SIEM, SOAR, Log Triage, IAM, MFA, SSO, and PAM",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "secplus-gloss-23",
@@ -11349,7 +11758,29 @@
         "https://owasp.org/www-project-top-ten/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "order of volatility"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "secplus-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-04",
+            "chapterTitle": "Domain 4 (4.0): Security Operations",
+            "domainId": "sy0-security-operations",
+            "domain": "4.0 Security Operations",
+            "sectionId": "secplus-ch-04-section-04",
+            "sectionHeading": "Automation, Incident Response Lifecycle, and Digital Forensics",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "secplus-gloss-24",
@@ -11365,7 +11796,29 @@
         "https://owasp.org/www-project-top-ten/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "chain of custody"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "secplus-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-04",
+            "chapterTitle": "Domain 4 (4.0): Security Operations",
+            "domainId": "sy0-security-operations",
+            "domain": "4.0 Security Operations",
+            "sectionId": "secplus-ch-04-section-04",
+            "sectionHeading": "Automation, Incident Response Lifecycle, and Digital Forensics",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "secplus-gloss-25",
@@ -11381,7 +11834,31 @@
         "https://csrc.nist.gov/publications/detail/sp/800-61/rev-2/final"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "data owner vs data custodian",
+          "data owner",
+          "data custodian"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "secplus-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-05",
+            "chapterTitle": "Domain 5 (5.0): Security Program Management and Oversight",
+            "domainId": "sy0-program-management-oversight",
+            "domain": "5.0 Program Management",
+            "sectionId": "secplus-ch-05-section-01",
+            "sectionHeading": "Security Governance, Policies, Standards, and Procedures",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "secplus-gloss-26",
@@ -11397,7 +11874,31 @@
         "https://csrc.nist.gov/publications/detail/sp/800-61/rev-2/final"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "single loss expectancy (sle)",
+          "single loss expectancy",
+          "sle"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "secplus-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-05",
+            "chapterTitle": "Domain 5 (5.0): Security Program Management and Oversight",
+            "domainId": "sy0-program-management-oversight",
+            "domain": "5.0 Program Management",
+            "sectionId": "secplus-ch-05-section-02",
+            "sectionHeading": "Quantitative Risk (ALE/SLE/ARO), BIA, RTO, and RPO",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "secplus-gloss-27",
@@ -11413,7 +11914,31 @@
         "https://csrc.nist.gov/publications/detail/sp/800-61/rev-2/final"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "annualized loss expectancy (ale)",
+          "annualized loss expectancy",
+          "ale"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "secplus-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-05",
+            "chapterTitle": "Domain 5 (5.0): Security Program Management and Oversight",
+            "domainId": "sy0-program-management-oversight",
+            "domain": "5.0 Program Management",
+            "sectionId": "secplus-ch-05-section-02",
+            "sectionHeading": "Quantitative Risk (ALE/SLE/ARO), BIA, RTO, and RPO",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "id": "secplus-gloss-28",
@@ -11429,7 +11954,41 @@
         "https://csrc.nist.gov/publications/detail/sp/800-61/rev-2/final"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rto vs rpo",
+          "rto",
+          "rpo"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "secplus-ch-03",
+          "secplus-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-03",
+            "chapterTitle": "Domain 3 (3.0): Security Architecture",
+            "domainId": "sy0-security-architecture",
+            "domain": "3.0 Security Architecture",
+            "sectionId": "secplus-ch-03-section-04",
+            "sectionHeading": "High Availability, Redundancy, Backup Strategies, and Disaster Recovery",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "secplus-ch-05",
+            "chapterTitle": "Domain 5 (5.0): Security Program Management and Oversight",
+            "domainId": "sy0-program-management-oversight",
+            "domain": "5.0 Program Management",
+            "sectionId": "secplus-ch-05-section-02",
+            "sectionHeading": "Quantitative Risk (ALE/SLE/ARO), BIA, RTO, and RPO",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "secplus-gloss-29",
@@ -11445,7 +12004,31 @@
         "https://csrc.nist.gov/publications/detail/sp/800-61/rev-2/final"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "interconnection security agreement (isa)",
+          "interconnection security agreement",
+          "isa"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "secplus-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-05",
+            "chapterTitle": "Domain 5 (5.0): Security Program Management and Oversight",
+            "domainId": "sy0-program-management-oversight",
+            "domain": "5.0 Program Management",
+            "sectionId": "secplus-ch-05-section-03",
+            "sectionHeading": "Third-Party Risk, Vendor Agreements, and Supply Chain Controls",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "secplus-gloss-30",
@@ -11461,7 +12044,31 @@
         "https://csrc.nist.gov/publications/detail/sp/800-61/rev-2/final"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rules of engagement (roe)",
+          "rules of engagement",
+          "roe"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "secplus-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "secplus-ch-05",
+            "chapterTitle": "Domain 5 (5.0): Security Program Management and Oversight",
+            "domainId": "sy0-program-management-oversight",
+            "domain": "5.0 Program Management",
+            "sectionId": "secplus-ch-05-section-04",
+            "sectionHeading": "Compliance (GDPR/HIPAA/PCI-DSS/NIST), Audits, and Pentesting",
+            "occurrences": 2
+          }
+        ]
+      }
     }
   ],
   "misconceptionFamilies": [

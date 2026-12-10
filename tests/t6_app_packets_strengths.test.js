@@ -23,6 +23,7 @@ import { setupWordSounds, baseProps } from './helpers/word_sounds_harness.js';
 import { makePackItem, studentProps, installCanvasStub } from './helpers/word_sounds_pack_fixture.js';
 import { loadGames, mountGame } from './helpers/games_live_harness.js';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const MODULES_DIR = resolve(process.cwd(), 'desktop/web-app/node_modules');
@@ -406,12 +407,12 @@ describe('T6.4 — 4-copy mirror parity across app bundles', () => {
     'view_glossary_module.js',
     'view_quiz_module.js',
   ])('keeps %s byte-identical across root, public, app-build, and web-app/build', (filename) => {
-    const copies = [
+    const copies = presentCopies([
       filename,
       `desktop/web-app/public/${filename}`,
       `desktop/app-build/${filename}`,
       `desktop/web-app/build/${filename}`,
-    ];
+    ]);
     const digests = copies.map((p) => createHash('sha256').update(readFileSync(p)).digest('hex'));
     expect(new Set(digests).size).toBe(1);
   });

@@ -238,7 +238,9 @@ describe('1. Interactive Word Sounds & Symbol Runner giveaway fixes', () => {
     const rsItemNoPic = { target: 'cat', before: 'The ', after: ' sat.', answer: 'cat', options: ['cat', 'dog', 'sun'], picture: null, prompt: 'p1' };
     const rsNoPic = mountAdapter(TH.ADAPTERS.read_sentence, rsItemNoPic);
     expect(rsNoPic.root.textContent).not.toContain('Your word:');
-    expect(rsNoPic.root.textContent).toContain('Choose the word that fits.');
+    // 2026-12-09: Fewer words on screen (owner): the question is asked once; the second line is there only with a picture.
+    expect(rsNoPic.root.textContent).toContain('Which word finishes');
+    expect(rsNoPic.root.textContent).not.toContain('Choose the word that fits.');
 
     const rsPic = mountAdapter(TH.ADAPTERS.read_sentence, Object.assign({}, rsItemNoPic, { picture: 'img_cat' }), { images: { img_cat: PNG_URI } });
     const rsImg = rsPic.root.querySelector('img');
@@ -249,7 +251,7 @@ describe('1. Interactive Word Sounds & Symbol Runner giveaway fixes', () => {
     const rpItemNoPic = { target: 'cat', lines: [{ before: 'I see a ', answer: 'cat', after: '.' }], options: ['cat', 'dog', 'sun'], picture: null, prompt: 'p1', readBack: [] };
     const rpNoPic = mountAdapter(TH.ADAPTERS.read_passage, rpItemNoPic);
     expect(rpNoPic.root.textContent).not.toContain('Your word:');
-    expect(rpNoPic.root.textContent).toContain('Choose the word that fits.');
+    expect(rpNoPic.root.textContent).not.toContain('Choose the word that fits.');
 
     const rpPic = mountAdapter(TH.ADAPTERS.read_passage, Object.assign({}, rpItemNoPic, { picture: 'img_cat' }), { images: { img_cat: PNG_URI } });
     const rpImg = rpPic.root.querySelector('img');
@@ -266,17 +268,20 @@ describe('1. Interactive Word Sounds & Symbol Runner giveaway fixes', () => {
     };
     const hiddenMode = mountAdapter(TH.ADAPTERS.manipulation, item, { showLetters: false });
     const instP = [...hiddenMode.root.querySelectorAll('p')].find((p) => p.textContent === item.instructionText);
-    const cueP = hiddenMode.root.querySelector('[data-manipulation-audio-cue]');
+    // 2026-12-09: Fewer words on screen (owner): one direction line that names no sound, in place of the audio cue and the heading's repeat.
+    const cueP = hiddenMode.root.querySelector('[data-manipulation-direction]');
+    expect(hiddenMode.root.querySelectorAll('[data-manipulation-direction]')).toHaveLength(1);
     expect(instP.hidden).toBe(true);
     expect(cueP && !cueP.hidden).toBe(true);
+    expect(cueP.textContent).not.toMatch(/\/|cat|hat/);
     hiddenMode.handle.reveal(true);
     expect(instP.hidden).toBe(false);
-    expect(cueP.hidden).toBe(true);
 
     const shownMode = mountAdapter(TH.ADAPTERS.manipulation, item, { showLetters: true });
     const instShown = [...shownMode.root.querySelectorAll('p')].find((p) => p.textContent === item.instructionText);
     expect(instShown.hidden).toBe(false);
     expect(shownMode.root.querySelector('[data-manipulation-audio-cue]')).toBeNull();
+    expect(shownMode.root.querySelectorAll('[data-manipulation-direction]')).toHaveLength(1);
   });
 
   it('decoding & sentence_match: use neutral "Picture 1..N" aria-labels while unanswered and reveal "Picture of {word}"', () => {

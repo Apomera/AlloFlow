@@ -361,7 +361,7 @@
     "gluedWordCount": 0
   },
   "inputs": {
-    "packSha256": "25242ccff0804490892f17bd3b723fdc647adb6e74c8b343a01b719c626053aa",
+    "packSha256": "89a7709037cccff8b3d72fea6c3670e92bfec1f567bebb127d5df9fba08fd4e4",
     "learningLibrarySha256": "ac4f34bbfcec468392dd53f3fe8ff45bd86f53b1b27b33f42805c07e92f8b488",
     "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-environmental-science-course-and-exam-description.pdf",
     "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-environmental-science",
@@ -372,8 +372,8 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "25242ccff0804490892f17bd3b723fdc647adb6e74c8b343a01b719c626053aa",
-      "deploySha256": "25242ccff0804490892f17bd3b723fdc647adb6e74c8b343a01b719c626053aa"
+      "sourceSha256": "89a7709037cccff8b3d72fea6c3670e92bfec1f567bebb127d5df9fba08fd4e4",
+      "deploySha256": "89a7709037cccff8b3d72fea6c3670e92bfec1f567bebb127d5df9fba08fd4e4"
     },
     {
       "asset": "learning-library",

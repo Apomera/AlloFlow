@@ -144,7 +144,8 @@ describe('Skate Lab stage C panels in a real browser', () => {
         }));
         const reflow = await page.evaluate(() => {
           const cw = document.documentElement.clientWidth;
-          const inScroller = (el) => !!el.closest('.sk-table-wrap');
+          // Clipped visually-hidden (sr-only) data tables cannot overflow the page; scrollWidth below still guards real overflow.
+          const inScroller = (el) => !!el.closest('.sk-table-wrap, .sr-only, .sk-sr-only');
           const offenders = [...document.querySelectorAll('#tool-root *')]
             .filter((el) => !inScroller(el))
             .map((el) => ({ el: el.tagName + '.' + String(el.className && el.className.baseVal != null ? el.className.baseVal : el.className).slice(0, 60), right: Math.round(el.getBoundingClientRect().right) }))

@@ -14,7 +14,8 @@ describe('teacher roster WCAG 2.5.8 target sizes', () => {
   });
 
   it('uses explicit, larger delete-student targets', () => {
-    expect(source).toContain("aria-label={'Delete ' + name + ' from roster'}");
+    // 0a7ad5f051 wrapped the label.
+    expect(source).toContain('aria-label={(_alloW2DT("teacher.ui.delete", "Delete") + " ") + name + (" " + _alloW2DT("teacher.ui.from_roster", "from roster"))}');
     expect(source).toContain('min-h-9 rounded-lg border border-red-200');
   });
 });

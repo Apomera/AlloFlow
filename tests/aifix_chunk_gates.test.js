@@ -19,7 +19,12 @@ function arrow(name) {
   }
   throw new Error('Unbalanced source function: ' + name);
 }
+// The gate parses with the module's own JSON reviver (top of the file, 2026-12-07): the real line, or the
+// slice's free name throws inside a guarded try and the gate silently refuses valid candidates.
+const reviverLine = (SRC.match(/^const _dpSafeJsonReviver = [^\r\n]+/m) || [])[0];
+if (!reviverLine) throw new Error('Missing source anchor: _dpSafeJsonReviver');
 const sourceFunctions = [
+  reviverLine,
   arrow('textCharCount'), arrow('detectFabrication'), arrow('acceptFixedHtmlDetailed'),
   arrow('splitHtmlOnTagBoundary'), arrow('stripFence'), region('const _isJsonWrapped = ', 'const _tryUnwrapJsonHtml = '), arrow('_tryUnwrapJsonHtml'),
   (SRC.match(/const _JSON_HTML_KEYS = [^\r\n]+/) || [])[0],

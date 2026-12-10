@@ -22,7 +22,8 @@ describe('beehive — main render wraps the whole simulator (comma-operator regr
     const html = render({});
     // The space-y-4 container must be the root and actually contain the canvas —
     // not be discarded by a comma operator that returns only the controls.
-    expect(html).toContain('space-y-4');
+    // 674ad195a5: the wrapping root is now the data-beehive-root workspace (no space-y-4 class).
+    expect(html.startsWith('<div data-beehive-root="true"')).toBe(true);
     expect(html).toContain('Beehive Colony Simulator');     // header (was discarded)
     expect(html).toContain('Simulation perspective');       // Beekeeper/Queen/Drone tabs (were discarded)
     expect(html).toContain('Animated beehive simulation');  // the <canvas> aria-label (was discarded)

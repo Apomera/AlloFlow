@@ -1777,11 +1777,11 @@ const CKA_ITEMS_D3_D4 = [
   {
     unit: 4, topicId: '4.3', practiceId: 'cka-p4-troubleshooting-security', difficulty: 'medium', cognitiveProcess: 'apply',
     prompt: 'A Deployment running 6 replicas has an HPA targeting 50% CPU with minReplicas: 2 and maxReplicas: 12. During a flash sale, average CPU reaches 140% of requests. What replica count does HPA set?',
-    answer: '12 replicas (raw ceil(16.8)=17 clamped to maxReplicas 12)',
+    answer: '12 replicas',
     distractors: [
-      '17 replicas (ignoring maxReplicas during flash spikes)',
-      '16 replicas (floor(6 * 140 / 50) = 16)',
-      '10 replicas (capped at +4 replicas per sync)',
+      '17 replicas',
+      '16 replicas',
+      '10 replicas',
     ],
     rationale: 'Raw desiredReplicas = ceil(6 * (140 / 50)) = ceil(16.8) = 17, which is strictly clamped to the HPA’s configured ceiling maxReplicas: 12.',
     wrongReasons: [

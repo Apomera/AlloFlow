@@ -530,48 +530,48 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                     html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body [data-key-concept-map="true"] .alloflow-concept-bubble * {
                         color: #ffffff !important;
                     }
-                    :is(html.dark body, html.theme-dark body, html[data-reading-theme="dark"] body, html body.dark, html body.theme-dark, html body[data-reading-theme="dark"], html body .dark, html body .theme-dark, html body [data-reading-theme="dark"]) [data-key-concept-map="true"] {
+                    :is(html.dark body, html.theme-dark body, html[data-reading-theme="dark"] body, html body.dark, html body.theme-dark, html body[data-reading-theme="dark"], html body .dark, html body .theme-dark, html body [data-reading-theme="dark"]) [data-key-concept-map="true"]:not(:where(.allo-rt-light *)) {
                         color: #f1f5f9 !important;
                     }
-                    :is(html.dark body, html.theme-dark body, html[data-reading-theme="dark"] body, html body.dark, html body.theme-dark, html body[data-reading-theme="dark"], html body .dark, html body .theme-dark, html body [data-reading-theme="dark"]) [data-key-concept-map="true"] :where(div, section, article, aside, details, li):is([class*="bg-"], [style*="background"]):not(.alloflow-concept-bubble):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]) {
+                    :is(html.dark body, html.theme-dark body, html[data-reading-theme="dark"] body, html body.dark, html body.theme-dark, html body[data-reading-theme="dark"], html body .dark, html body .theme-dark, html body [data-reading-theme="dark"]) [data-key-concept-map="true"]:not(:where(.allo-rt-light *)) :where(div, section, article, aside, details, li):is([class*="bg-"], [style*="background"]):not(.alloflow-concept-bubble):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]) {
                         background-color: #1e293b !important;
                         background-image: none !important;
                         color: #f1f5f9 !important;
                         border-color: #475569 !important;
                     }
-                    :is(html.dark body, html.theme-dark body, html[data-reading-theme="dark"] body, html body.dark, html body.theme-dark, html body[data-reading-theme="dark"], html body .dark, html body .theme-dark, html body [data-reading-theme="dark"]) [data-key-concept-map="true"] :where(h1, h2, h3, h4, p, span, label, li, strong, summary):not(.alloflow-concept-bubble):not(.alloflow-concept-bubble *) {
+                    :is(html.dark body, html.theme-dark body, html[data-reading-theme="dark"] body, html body.dark, html body.theme-dark, html body[data-reading-theme="dark"], html body .dark, html body .theme-dark, html body [data-reading-theme="dark"]) [data-key-concept-map="true"]:not(:where(.allo-rt-light *)) :where(h1, h2, h3, h4, p, span, label, li, strong, summary):not(.alloflow-concept-bubble):not(.alloflow-concept-bubble *) {
                         color: #f1f5f9 !important;
                     }
-                    :is(html.dark body, html.theme-dark body, html[data-reading-theme="dark"] body, html body.dark, html body.theme-dark, html body[data-reading-theme="dark"], html body .dark, html body .theme-dark, html body [data-reading-theme="dark"]) [data-key-concept-map="true"] :where(button:not(.alloflow-concept-bubble):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]), input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+                    :is(html.dark body, html.theme-dark body, html[data-reading-theme="dark"] body, html body.dark, html body.theme-dark, html body[data-reading-theme="dark"], html body .dark, html body .theme-dark, html body [data-reading-theme="dark"]) [data-key-concept-map="true"]:not(:where(.allo-rt-light *)) :where(button:not(.alloflow-concept-bubble):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]), input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
                         background-color: #0f172a !important;
                         color: #f8fafc !important;
                         border-color: #64748b !important;
                     }
-                    :is(html.dark body, html.theme-dark body, html[data-reading-theme="dark"] body, html body.dark, html body.theme-dark, html body[data-reading-theme="dark"], html body .dark, html body .theme-dark, html body [data-reading-theme="dark"]) [data-key-concept-map="true"] .alloflow-concept-bubble,
-                    :is(html.dark body, html.theme-dark body, html[data-reading-theme="dark"] body, html body.dark, html body.theme-dark, html body[data-reading-theme="dark"], html body .dark, html body .theme-dark, html body [data-reading-theme="dark"]) [data-key-concept-map="true"] .alloflow-concept-bubble * {
+                    :is(html.dark body, html.theme-dark body, html[data-reading-theme="dark"] body, html body.dark, html body.theme-dark, html body[data-reading-theme="dark"], html body .dark, html body .theme-dark, html body [data-reading-theme="dark"]) [data-key-concept-map="true"]:not(:where(.allo-rt-light *)) .alloflow-concept-bubble,
+                    :is(html.dark body, html.theme-dark body, html[data-reading-theme="dark"] body, html body.dark, html body.theme-dark, html body[data-reading-theme="dark"], html body .dark, html body .theme-dark, html body [data-reading-theme="dark"]) [data-key-concept-map="true"]:not(:where(.allo-rt-light *)) .alloflow-concept-bubble * {
                         background-color: #312e81 !important;
                         color: #ffffff !important;
                         border-color: #818cf8 !important;
                     }
-                    :is(html.theme-contrast body, html[data-reading-theme="highContrast"] body, html body.theme-contrast, html body[data-reading-theme="highContrast"], html body .theme-contrast, html body [data-reading-theme="highContrast"]) [data-key-concept-map="true"] {
+                    :is(html.theme-contrast body, html[data-reading-theme="highContrast"] body, html body.theme-contrast, html body[data-reading-theme="highContrast"], html body .theme-contrast, html body [data-reading-theme="highContrast"]) [data-key-concept-map="true"]:not(:where(.allo-rt-light *)) {
                         background-color: #000000 !important;
                         color: #ffffff !important;
                     }
-                    :is(html.theme-contrast body, html[data-reading-theme="highContrast"] body, html body.theme-contrast, html body[data-reading-theme="highContrast"], html body .theme-contrast, html body [data-reading-theme="highContrast"]) [data-key-concept-map="true"] :where(div, section, article, aside, details, li, .alloflow-concept-bubble):is([class*="bg-"], [style*="background"], .alloflow-concept-bubble) {
+                    :is(html.theme-contrast body, html[data-reading-theme="highContrast"] body, html body.theme-contrast, html body[data-reading-theme="highContrast"], html body .theme-contrast, html body [data-reading-theme="highContrast"]) [data-key-concept-map="true"]:not(:where(.allo-rt-light *)) :where(div, section, article, aside, details, li, .alloflow-concept-bubble):is([class*="bg-"], [style*="background"], .alloflow-concept-bubble) {
                         background-color: #000000 !important;
                         background-image: none !important;
                         color: #ffffff !important;
                         border: 2px solid #ffff00 !important;
                     }
-                    :is(html.theme-contrast body, html[data-reading-theme="highContrast"] body, html body.theme-contrast, html body[data-reading-theme="highContrast"], html body .theme-contrast, html body [data-reading-theme="highContrast"]) [data-key-concept-map="true"] :where(h1, h2, h3, h4, p, span, label, li, strong, summary) {
+                    :is(html.theme-contrast body, html[data-reading-theme="highContrast"] body, html body.theme-contrast, html body[data-reading-theme="highContrast"], html body .theme-contrast, html body [data-reading-theme="highContrast"]) [data-key-concept-map="true"]:not(:where(.allo-rt-light *)) :where(h1, h2, h3, h4, p, span, label, li, strong, summary) {
                         color: #ffffff !important;
                     }
-                    :is(html.theme-contrast body, html[data-reading-theme="highContrast"] body, html body.theme-contrast, html body[data-reading-theme="highContrast"], html body .theme-contrast, html body [data-reading-theme="highContrast"]) [data-key-concept-map="true"] :where(button, input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+                    :is(html.theme-contrast body, html[data-reading-theme="highContrast"] body, html body.theme-contrast, html body[data-reading-theme="highContrast"], html body .theme-contrast, html body [data-reading-theme="highContrast"]) [data-key-concept-map="true"]:not(:where(.allo-rt-light *)) :where(button, input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
                         background-color: #000000 !important;
                         color: #ffff00 !important;
                         border: 2px solid #ffff00 !important;
                     }
-                    :is(html.theme-contrast body, html[data-reading-theme="highContrast"] body, html body.theme-contrast, html body[data-reading-theme="highContrast"], html body .theme-contrast, html body [data-reading-theme="highContrast"]) [data-key-concept-map="true"] :focus-visible {
+                    :is(html.theme-contrast body, html[data-reading-theme="highContrast"] body, html body.theme-contrast, html body[data-reading-theme="highContrast"], html body .theme-contrast, html body [data-reading-theme="highContrast"]) [data-key-concept-map="true"]:not(:where(.allo-rt-light *)) :focus-visible {
                         outline: 3px solid #ffff00 !important;
                         outline-offset: 2px !important;
                     }

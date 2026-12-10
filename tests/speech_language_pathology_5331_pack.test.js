@@ -108,8 +108,9 @@ describe('Praxis Speech-Language Pathology 5331 diagnostic bank', () => {
 
   it('uses safety-first, access-first, and jurisdiction-aware clinical guidance', () => {
     const acute = pack.items.find((item) => item.prompt.includes('acute inability to manage secretions'));
-    const aac = pack.items.find((item) => item.prompt.includes('cognitive readiness before receiving AAC'));
-    const telepractice = pack.items.find((item) => item.prompt.includes('located in another state'));
+    // 3886848bbf reworded these two stems to remove key-stem leakage (slp5331-b2-089, -b2-016).
+    const aac = pack.items.find((item) => item.prompt.includes('prove developmental readiness before receiving AAC'));
+    const telepractice = pack.items.find((item) => item.prompt.includes('residing in another state'));
     const thickened = pack.items.find((item) => item.prompt.includes('thicker liquid reduces aspiration'));
     expect(acute.choices[acute.answerIndex]).toContain('activate appropriate medical or emergency response');
     expect(aac.choices[aac.answerIndex]).toContain('no prerequisite cognitive or speech skills');

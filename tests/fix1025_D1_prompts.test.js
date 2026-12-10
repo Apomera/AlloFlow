@@ -298,7 +298,8 @@ describe('8-9. larger source budgets and no silent empty templates', () => {
   });
   it('memory aid uses the 12,000-character cloud excerpt budget (source pin)', () => {
     const src = readFileSync(DISPATCH_PATH, 'utf8');
-    expect(src.includes("(textToProcess || '').substring(0, 12000);\n          if (configOverride.memoryAidPreviewSource"), 'memory aid budget').toBe(true);
+    // cb2ee3a523: a topic- or word-list-seeded memory aid sends no source; otherwise the same budget.
+    expect(src.includes("const memorySourceText = (_maTopic || _maWords) ? '' : (usesLocalTextBackend ? localExcerpt(textToProcess, 4200) : (textToProcess || '').substring(0, 12000));\n          if (configOverride.memoryAidPreviewSource"), 'memory aid budget').toBe(true);
     expect(src.includes('sanitizeMemoryAidPromptData(memorySourceText, 12000, true)'), 'sanitizer keeps it').toBe(true);
     expect(src.includes('[VisualDebug]'), 'debug logs removed').toBe(false);
   });

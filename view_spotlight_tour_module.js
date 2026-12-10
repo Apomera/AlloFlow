@@ -134,6 +134,10 @@
   :is(.theme-contrast,[data-reading-theme="highContrast"]) #spotlight-message-panel :where(h1,h2,h3,h4,#spotlight-message-title) {
     color: #ffff00 !important;
   }
+  #spotlight-message-panel:is([data-reading-theme="dark"],[data-reading-theme="highContrast"]) kbd {
+    background-color: transparent !important;
+    color: inherit !important;
+  }
   :is(.theme-contrast,[data-reading-theme="highContrast"]) #spotlight-message-panel strong[class~="bg-yellow-400"] {
     background-color: #ffff00 !important;
     color: #000000 !important;
@@ -762,7 +766,7 @@ function SpotlightTourView(props) {
     className: `font-bold flex items-center gap-3 text-lg tracking-tight rounded-xl transition-colors duration-300 motion-reduce:transition-none ${isContrast ? 'text-yellow-400' : isDark ? 'text-white' : 'text-indigo-950'} ${_isReadingTitle ? isLight ? 'bg-amber-100 ring-1 ring-amber-400 px-2 py-1 -mx-2' : 'bg-amber-300/15 ring-1 ring-amber-300/30 px-2 py-1 -mx-2' : ''}`
   }, /*#__PURE__*/React.createElement("div", {
     "aria-hidden": "true",
-    className: `p-2 rounded-lg shadow-sm ${isContrast ? 'bg-yellow-400 text-black' : 'bg-gradient-to-br from-violet-500 to-indigo-600 text-white shadow-violet-500/20'}`
+    className: `p-2 rounded-lg shadow-sm ${isContrast ? 'bg-yellow-400 text-black' : 'bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-violet-500/20'}`
   }, /*#__PURE__*/React.createElement(Sparkles, {
     "aria-hidden": "true",
     size: 18,

@@ -51,7 +51,9 @@ function bootPage(query = '?v=2&theme=dark&lang=en&start=penguins_mass') {
   return {
     w, d: w.document, toOpener, toPlugin, opener, pluginWin, timers,
     el: (id) => w.document.getElementById(id),
-    fromOpener: (data) => w.dispatchEvent(new w.MessageEvent('message', { data, source: opener, origin: 'https://alloflow.test' })),
+    // The page only trusts known AlloFlow opener origins (isTrustedDataLabOpener, 4e4a4bf41b);
+    // 'https://alloflow.test' was never on that list, so the opener's messages were dropped.
+    fromOpener: (data) => w.dispatchEvent(new w.MessageEvent('message', { data, source: opener, origin: 'https://alloflow-cdn.pages.dev' })),
     fromPlugin: (data, source = pluginWin) => w.dispatchEvent(new w.MessageEvent('message', { data, source, origin: 'https://data-lab.test' })),
     creates: (list = toPlugin) => list.filter((m) => m.type === 'allodatalab-create-dataset'),
     frameLoad: () => w.document.getElementById('codapFrame').dispatchEvent(new w.Event('load')),

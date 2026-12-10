@@ -187,9 +187,9 @@ describe('flash cards: reading text follows the text size', () => {
     window.AlloDictionary = { getCached: () => ({ word: 'leaf', meanings: [{ partOfSpeech: 'noun', definitions: [{ definition: 'A flat green part of a plant.' }] }], source: 'Wiktionary' }), pickSense: () => null };
     const { container } = mount(flashcards({ isFlashcardFlipped: true }));
     const dialog = flashcardDialog(container);
-    const label = withText(dialog, 'p', 'flashcards.back_label_def');
+    const label = withText(dialog, 'span', 'flashcards.back_label_def');
     expect(label, 'the definition label').toBeTruthy();
-    expect(label.className.split(/\s+/)).toContain('text-[0.625rem]');
+    expect(label.className.split(/\s+/)).toContain('text-xs');
     const provenance = [...dialog.querySelectorAll('p')].find((p) => p.textContent.startsWith('Provenance:'));
     expect(provenance.className.split(/\s+/)).toContain('text-[0.6875rem]');
     const source = [...dialog.querySelectorAll('details')].find((d) => d.textContent.includes('Wiktionary') && d.className.includes('border-t'));

@@ -5572,28 +5572,44 @@
       "diagramId": "sie-diag-01-regulators-macro",
       "chapterId": "sie-ch-01",
       "sectionId": "sie-ch-01-sec-01",
-      "placement": "after-worked-examples"
+      "placement": "after-worked-examples",
+      "title": "Capital Markets Regulatory Map, SIPC/FDIC Limits & Fed OMO Transmission",
+      "textFallbackTitle": true,
+      "description": "Structured text reference showing SEC/FINRA/MSRB/CFTC roles, SIPC $500k/$250k vs FDIC $250k limits, and Federal Reserve Buy-vs-Sell open-market interest rate transmission.\nREGULATORS: SEC (1933/1934 Acts); FINRA (Broker SRO); MSRB (Muni rules ONLY → FINRA/SEC enforce)\nPROTECTION: SIPC = $500k ($250k cash) Broker Insolvency (NO market loss); FDIC = $250k Bank Deposits\nFOMC OMO: BUY Treasuries → Bank Reserves UP → Rates DOWN → Economic Expansion (Easy)\nSELL Treasuries → Bank Reserves DOWN → Rates UP → Cool Inflation (Tight)\nINDICATORS: Leading (S&P 500, Permits) → Coincident (GDP) → Lagging (CPI, Profits, Unemp Duration)",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "id": "sie-diag-place-02",
       "diagramId": "sie-diag-02-bond-seesaw-options",
       "chapterId": "sie-ch-02",
       "sectionId": "sie-ch-02-sec-02",
-      "placement": "after-worked-examples"
+      "placement": "after-worked-examples",
+      "title": "Bond Yield Seesaw, Options Breakeven Matrix & Mutual Fund POP Formula",
+      "textFallbackTitle": true,
+      "description": "Text visual showing Discount vs Premium bond yield ordering, Tax-Equivalent Yield, Call/Put breakevens and max gain/loss, and Mutual Fund Public Offering Price calculation.\nBOND SEESAW: Discount (<$1,000): Nominal < Current Yield < YTM < YTC\nPremium (>$1,000): Nominal > Current Yield > YTM > YTC\nYIELD MATH: CY = Annual Coupon / Market Price; TEY = Muni Yield / (1 - Tax Bracket)\nOPTIONS: Call BE = Strike + Prem (\"Call UP\"); Put BE = Strike - Prem (\"Put DOWN\")\nBuyers = Max Loss Premium; ONLY Short Naked Call = UNLIMITED Loss!\nMUTUAL FUND: POP = NAV / (1 - Sales Charge %); Max FINRA Load = 8.5%; LOI = 13 mos",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "id": "sie-diag-place-03",
       "diagramId": "sie-diag-03-orders-t1-margin",
       "chapterId": "sie-ch-03",
       "sectionId": "sie-ch-03-sec-01",
-      "placement": "after-worked-examples"
+      "placement": "after-worked-examples",
+      "title": "SLoBS/BLiSS Order Placement, T+1 Settlement & Reg T Margin Grid",
+      "textFallbackTitle": true,
+      "description": "Structured text table detailing SLoBS above market and BLiSS below market, T+1 regular-way settlement and Ex-Dividend Date, Reg T 50%/25%/30% margin formulas, and CTR/SAR thresholds.\nORDERS: ABOVE Market → Sell Limit, Buy Stop (SLoBS); BELOW Market → Buy Limit, Sell Stop (BLiSS)\nSETTLEMENT: Regular-Way (Stocks/Corp/Muni/Treas/Options) = T+1 (May 2024!); Cash = T+0 Same Day\nEx-Dividend Date (Cash Div) = SAME DAY as Record Date under T+1!\nMARGIN: Reg T Initial = 50% ($2k min); Long Call = Debit / 0.75; Short Call = Credit / 1.30\nAML RULES: CTR = Cash > $10,000 (15 days); SAR = Suspicious >= $5,000 (30 days, NEVER tip off!)",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "id": "sie-diag-place-04",
       "diagramId": "sie-diag-04-conduct-rules",
       "chapterId": "sie-ch-04",
       "sectionId": "sie-ch-04-sec-03",
-      "placement": "after-worked-examples"
+      "placement": "after-worked-examples",
+      "title": "FINRA Licensing, OBA vs. PST, Gifts/G-37 & Dispute Resolution Matrix",
+      "textFallbackTitle": true,
+      "description": "Structured compliance matrix summarizing Form U4/U5 30-day rules, annual CE/MQP, OBA notice vs PST approval, $100 gift/$250 G-37 limits, and Arbitration vs Code of Procedure.\nU4 / U5: Form U4 update <= 30d (10d SD); Form U5 <= 30d (2-yr FINRA jurisdiction); SIE = 4 yrs\nCE & MQP: Regulatory Element = Annual Dec 31 (Miss → CE Inactive, $0 pay); MQP = up to 5 yrs\nOBA vs PST: OBA (3270 non-sec) = Prior Written NOTICE; Comp PST (3280) = Prior Written APPROVAL\nGIFTS/G-37: Gifts <= $100/person/yr (Host attends = Entertainment); G-37 = $250 (Vote!) → 2-yr ban\nDISPUTES: Arbitration = Binding/No Appeal (<= $50k Simplified); Code of Procedure = Appealable",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     }
   ],
   "quickReference": [
@@ -5710,7 +5726,30 @@
         "https://www.finra.org/registration-exams-ce/qualification-exams/securities-industry-essentials-exam",
         "https://www.sec.gov/about/what-we-do",
         "https://www.sipc.org/for-investors/what-sipc-protects"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "firm commitment vs. best efforts",
+          "firm commitment",
+          "best efforts"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "sie-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "sie-ch-01",
+            "chapterTitle": "Section 1: Knowledge of Capital Markets (Regulators, Primary/Secondary, Underwriting & Macro)",
+            "domainId": "finra-d1-capital-markets",
+            "sectionId": "sie-ch-01-sec-03",
+            "sectionHeading": "1.3 Underwriting Commitments & Exempt Securities/Offerings",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "sie-gl-04",
@@ -5734,7 +5773,28 @@
         "https://www.finra.org/registration-exams-ce/qualification-exams/securities-industry-essentials-exam",
         "https://www.sec.gov/about/what-we-do",
         "https://www.sipc.org/for-investors/what-sipc-protects"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rule 144 (restricted & control stock)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "sie-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "sie-ch-01",
+            "chapterTitle": "Section 1: Knowledge of Capital Markets (Regulators, Primary/Secondary, Underwriting & Macro)",
+            "domainId": "finra-d1-capital-markets",
+            "sectionId": "sie-ch-01-sec-03",
+            "sectionHeading": "1.3 Underwriting Commitments & Exempt Securities/Offerings",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "sie-gl-06",
@@ -5746,7 +5806,30 @@
         "https://www.finra.org/registration-exams-ce/qualification-exams/securities-industry-essentials-exam",
         "https://www.sec.gov/about/what-we-do",
         "https://www.sipc.org/for-investors/what-sipc-protects"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "open market operations (omo)",
+          "open market operations",
+          "omo"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "sie-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "sie-ch-01",
+            "chapterTitle": "Section 1: Knowledge of Capital Markets (Regulators, Primary/Secondary, Underwriting & Macro)",
+            "domainId": "finra-d1-capital-markets",
+            "sectionId": "sie-ch-01-sec-04",
+            "sectionHeading": "1.4 Federal Reserve Monetary Policy vs. Fiscal Policy",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "sie-gl-07",
@@ -5758,7 +5841,30 @@
         "https://www.finra.org/registration-exams-ce/qualification-exams/securities-industry-essentials-exam",
         "https://www.sec.gov/about/what-we-do",
         "https://www.sipc.org/for-investors/what-sipc-protects"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "discount rate vs. federal funds rate",
+          "discount rate",
+          "federal funds rate"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "sie-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "sie-ch-01",
+            "chapterTitle": "Section 1: Knowledge of Capital Markets (Regulators, Primary/Secondary, Underwriting & Macro)",
+            "domainId": "finra-d1-capital-markets",
+            "sectionId": "sie-ch-01-sec-04",
+            "sectionHeading": "1.4 Federal Reserve Monetary Policy vs. Fiscal Policy",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "sie-gl-08",
@@ -5770,7 +5876,30 @@
         "https://www.finra.org/registration-exams-ce/qualification-exams/securities-industry-essentials-exam",
         "https://www.sec.gov/about/what-we-do",
         "https://www.msrb.org/Rules-and-Interpretations/MSRB-Rules"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "preemptive rights vs. warrants",
+          "preemptive rights",
+          "warrants"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "sie-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "sie-ch-02",
+            "chapterTitle": "Section 2: Understanding Products & Risks (Equities, Bonds, Options, Funds & Annuities)",
+            "domainId": "finra-d2-products-risks",
+            "sectionId": "sie-ch-02-sec-01",
+            "sectionHeading": "2.1 Equity Securities (Common, Preferred, Warrants, Rights & ADRs)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "sie-gl-09",
@@ -5794,7 +5923,30 @@
         "https://www.finra.org/registration-exams-ce/qualification-exams/securities-industry-essentials-exam",
         "https://www.sec.gov/about/what-we-do",
         "https://www.msrb.org/Rules-and-Interpretations/MSRB-Rules"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "current yield & yield to maturity (ytm)",
+          "current yield & yield to maturity",
+          "ytm"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "sie-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "sie-ch-02",
+            "chapterTitle": "Section 2: Understanding Products & Risks (Equities, Bonds, Options, Funds & Annuities)",
+            "domainId": "finra-d2-products-risks",
+            "sectionId": "sie-ch-02-sec-02",
+            "sectionHeading": "2.2 Debt Securities, Bond Yield Seesaw, Treasuries & Tax-Equivalent Yield",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "sie-gl-11",
@@ -5806,7 +5958,30 @@
         "https://www.finra.org/registration-exams-ce/qualification-exams/securities-industry-essentials-exam",
         "https://www.sec.gov/about/what-we-do",
         "https://www.msrb.org/Rules-and-Interpretations/MSRB-Rules"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tax-equivalent yield (tey)",
+          "tax-equivalent yield",
+          "tey"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "sie-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "sie-ch-02",
+            "chapterTitle": "Section 2: Understanding Products & Risks (Equities, Bonds, Options, Funds & Annuities)",
+            "domainId": "finra-d2-products-risks",
+            "sectionId": "sie-ch-02-sec-02",
+            "sectionHeading": "2.2 Debt Securities, Bond Yield Seesaw, Treasuries & Tax-Equivalent Yield",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "sie-gl-12",
@@ -5830,7 +6005,30 @@
         "https://www.finra.org/registration-exams-ce/qualification-exams/securities-industry-essentials-exam",
         "https://www.sec.gov/about/what-we-do",
         "https://www.msrb.org/Rules-and-Interpretations/MSRB-Rules"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "general obligation (go) vs. revenue bond",
+          "general obligation (go)",
+          "revenue bond"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "sie-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "sie-ch-02",
+            "chapterTitle": "Section 2: Understanding Products & Risks (Equities, Bonds, Options, Funds & Annuities)",
+            "domainId": "finra-d2-products-risks",
+            "sectionId": "sie-ch-02-sec-02",
+            "sectionHeading": "2.2 Debt Securities, Bond Yield Seesaw, Treasuries & Tax-Equivalent Yield",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "sie-gl-14",
@@ -5842,7 +6040,30 @@
         "https://www.finra.org/registration-exams-ce/qualification-exams/securities-industry-essentials-exam",
         "https://www.sec.gov/about/what-we-do",
         "https://www.msrb.org/Rules-and-Interpretations/MSRB-Rules"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "intrinsic value vs. time value",
+          "intrinsic value",
+          "time value"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "sie-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "sie-ch-02",
+            "chapterTitle": "Section 2: Understanding Products & Risks (Equities, Bonds, Options, Funds & Annuities)",
+            "domainId": "finra-d2-products-risks",
+            "sectionId": "sie-ch-02-sec-03",
+            "sectionHeading": "2.3 Options Fundamentals (Calls, Puts, Breakeven, Intrinsic Value & Hedging)",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "id": "sie-gl-15",
@@ -5854,7 +6075,30 @@
         "https://www.finra.org/registration-exams-ce/qualification-exams/securities-industry-essentials-exam",
         "https://www.sec.gov/about/what-we-do",
         "https://www.msrb.org/Rules-and-Interpretations/MSRB-Rules"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "covered call vs. protective put",
+          "covered call",
+          "protective put"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "sie-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "sie-ch-02",
+            "chapterTitle": "Section 2: Understanding Products & Risks (Equities, Bonds, Options, Funds & Annuities)",
+            "domainId": "finra-d2-products-risks",
+            "sectionId": "sie-ch-02-sec-03",
+            "sectionHeading": "2.3 Options Fundamentals (Calls, Puts, Breakeven, Intrinsic Value & Hedging)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "sie-gl-16",
@@ -5866,7 +6110,30 @@
         "https://www.finra.org/registration-exams-ce/qualification-exams/securities-industry-essentials-exam",
         "https://www.sec.gov/about/what-we-do",
         "https://www.msrb.org/Rules-and-Interpretations/MSRB-Rules"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "public offering price (pop)",
+          "public offering price",
+          "pop"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "sie-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "sie-ch-02",
+            "chapterTitle": "Section 2: Understanding Products & Risks (Equities, Bonds, Options, Funds & Annuities)",
+            "domainId": "finra-d2-products-risks",
+            "sectionId": "sie-ch-02-sec-04",
+            "sectionHeading": "2.4 Investment Companies (Mutual Funds, ETFs, Closed-End Funds & UITs)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "sie-gl-17",
@@ -5928,7 +6195,28 @@
         "https://www.finra.org/rules-guidance/rulebooks/finra-rules",
         "https://www.sec.gov/about/what-we-do",
         "https://www.fincen.gov/resources/statutes-regulations/bank-secrecy-act"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "t+1 regular-way settlement"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "sie-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "sie-ch-03",
+            "chapterTitle": "Section 3: Trading, T+1 Settlement, Margin, Accounts, Prohibited Acts & AML",
+            "domainId": "finra-d3-trading-accounts-prohibited",
+            "sectionId": "sie-ch-03-sec-02",
+            "sectionHeading": "3.2 T+1 Settlement (May 2024 SEC Rule), Ex-Dividend Dates & Proxies",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "sie-gl-22",
@@ -5967,7 +6255,30 @@
         "https://www.finra.org/rules-guidance/rulebooks/finra-rules",
         "https://www.sec.gov/about/what-we-do",
         "https://www.fincen.gov/resources/statutes-regulations/bank-secrecy-act"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "jtwros vs. jtic",
+          "jtwros",
+          "jtic"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "sie-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "sie-ch-03",
+            "chapterTitle": "Section 3: Trading, T+1 Settlement, Margin, Accounts, Prohibited Acts & AML",
+            "domainId": "finra-d3-trading-accounts-prohibited",
+            "sectionId": "sie-ch-03-sec-04",
+            "sectionHeading": "3.4 Customer Account Registrations, Retirement Plans & Education Accounts",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "sie-gl-25",
@@ -5980,7 +6291,28 @@
         "https://www.finra.org/rules-guidance/rulebooks/finra-rules",
         "https://www.sec.gov/about/what-we-do",
         "https://www.fincen.gov/resources/statutes-regulations/bank-secrecy-act"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "front-running & churning"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "sie-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "sie-ch-03",
+            "chapterTitle": "Section 3: Trading, T+1 Settlement, Margin, Accounts, Prohibited Acts & AML",
+            "domainId": "finra-d3-trading-accounts-prohibited",
+            "sectionId": "sie-ch-03-sec-05",
+            "sectionHeading": "3.5 Prohibited Trading Activities & Anti-Money Laundering (BSA / CTR / SAR)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "sie-gl-26",
@@ -5993,7 +6325,29 @@
         "https://www.finra.org/rules-guidance/rulebooks/finra-rules",
         "https://www.sec.gov/about/what-we-do",
         "https://www.fincen.gov/resources/statutes-regulations/bank-secrecy-act"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ctr (> $10,000) & sar (>= $5,000)",
+          "ctr (> $10,000) & sar"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "sie-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "sie-ch-03",
+            "chapterTitle": "Section 3: Trading, T+1 Settlement, Margin, Accounts, Prohibited Acts & AML",
+            "domainId": "finra-d3-trading-accounts-prohibited",
+            "sectionId": "sie-ch-03-sec-05",
+            "sectionHeading": "3.5 Prohibited Trading Activities & Anti-Money Laundering (BSA / CTR / SAR)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "sie-gl-27",
@@ -6017,7 +6371,32 @@
         "https://www.finra.org/registration-exams-ce/qualification-exams/securities-industry-essentials-exam",
         "https://www.finra.org/rules-guidance/rulebooks/finra-rules",
         "https://www.msrb.org/Rules-and-Interpretations/MSRB-Rules"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "oba (rule 3270) vs. pst (rule 3280)",
+          "oba (rule 3270) vs. pst",
+          "rule 3280",
+          "oba (rule 3270)",
+          "pst (rule 3280)"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "sie-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "sie-ch-04",
+            "chapterTitle": "Section 4: Overview of Regulatory Framework (Form U4/U5, CE, OBA/PST, Gifts & Arbitration)",
+            "domainId": "finra-d4-regulatory-framework",
+            "sectionId": "sie-ch-04-sec-03",
+            "sectionHeading": "4.3 Outside Business Activities (OBA) vs. Private Securities Transactions (PST)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "sie-gl-29",
@@ -6029,7 +6408,28 @@
         "https://www.finra.org/registration-exams-ce/qualification-exams/securities-industry-essentials-exam",
         "https://www.finra.org/rules-guidance/rulebooks/finra-rules",
         "https://www.msrb.org/Rules-and-Interpretations/MSRB-Rules"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "finra rule 3220 ($100 gift limit)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "sie-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "sie-ch-04",
+            "chapterTitle": "Section 4: Overview of Regulatory Framework (Form U4/U5, CE, OBA/PST, Gifts & Arbitration)",
+            "domainId": "finra-d4-regulatory-framework",
+            "sectionId": "sie-ch-04-sec-04",
+            "sectionHeading": "4.4 Gifts ($100 Limit), Non-Cash Compensation & MSRB Rule G-37",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "sie-gl-30",

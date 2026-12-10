@@ -155,7 +155,7 @@ describe('the driver keeps the PDF aside only behind every other gate', () => {
     const hold = drv.indexOf('coverageHold = !!contentCoverage.reviewRequired;');
     expect(hold).toBeGreaterThan(drv.indexOf("throw new Error('active_content_requires_review');"));
     expect(hold).toBeLessThan(drv.indexOf("throw new Error('distribution_review_required');"));
-    expect(drv).toContain("taggedPdfError = coverageHold ? 'content_coverage_requires_review' : 'scan_corrections_require_review'; taggedPdfDelivery = null; taggedPdfExportMode = null;");
+    expect(drv).toContain("taggedPdfError = coverageHold ? 'content_coverage_requires_review' : correctionsHold ? 'scan_corrections_require_review' : 'wording_requires_review'; taggedPdfDelivery = null; taggedPdfExportMode = null;");
     expect(drv).toContain('taggedPdfB64 = null; taggedPdfReadingNotes = [];');
   });
 });

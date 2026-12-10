@@ -38,7 +38,7 @@ const perm = (n, r) => fact(n) / fact(n - r);
 const RC_ITEMS = [
   // --- Topic 4.1: Biomedical Scientific Detail Retrieval & Terminology Precision (10) ---
   mk(4, '4.1', 'D3', 'foundational', 'understand',
-    'Passage 1 (SDF & Enamel Remineralization): P1 notes dental enamel consists of 96% carbonated hydroxyapatite, dissolving below critical pH 5.5. P2 explains 38% silver diamine fluoride (SDF) arrests active carious lesions without drilling: silver ions disrupt cariogenic bacterial membranes while fluoride converts hydroxyapatite into fluorapatite (critical pH 4.5). P3 notes SDF permanently stains demineralized carious dentin black—limiting front-tooth cosmetic acceptance—while leaving sound enamel unstained. According to Passage 1, what is the critical dissolution pH of fluorapatite?',
+    'Passage 1: Silver Diamine Fluoride and Enamel.\n(P1) Dental enamel is about 96% carbonated hydroxyapatite. When plaque bacteria ferment dietary sugars, the acids they produce can push plaque pH below 5.5, the critical pH at which hydroxyapatite begins to dissolve.\n(P2) A 38% solution of silver diamine fluoride (SDF), brushed onto a cavity, can arrest active carious lesions without drilling. Its two ions do different jobs: silver ions disrupt the membranes of the cariogenic bacteria inside the lesion, while fluoride converts hydroxyapatite into fluorapatite, whose critical pH is lower, about 4.5, so the treated mineral resists acid attack.\n(P3) The treatment has a visible cost. SDF permanently stains demineralized carious dentin black, although it leaves sound enamel unstained. Because the dark spots are conspicuous on front teeth, many patients and parents decline SDF for anterior lesions, which limits its cosmetic acceptance.\n\nQuestion: According to Passage 1, what is the critical dissolution pH of fluorapatite?',
     'pH 4.5',
     ['pH 5.5', 'pH 3.8', 'pH 7.0'],
     'Paragraph 2 explicitly specifies that fluoride converts hydroxyapatite (critical pH 5.5) into acid-resistant fluorapatite with a lower critical dissolution threshold of pH 4.5.',
@@ -49,7 +49,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.1', 'D3', 'foundational', 'understand',
-    'Passage 1 (SDF): According to Paragraph 3, which specific dental tissue turns permanently black after topical 38% SDF application?',
+    'Passage 1: Silver Diamine Fluoride and Enamel.\n(P1) Dental enamel is about 96% carbonated hydroxyapatite. When plaque bacteria ferment dietary sugars, the acids they produce can push plaque pH below 5.5, the critical pH at which hydroxyapatite begins to dissolve.\n(P2) A 38% solution of silver diamine fluoride (SDF), brushed onto a cavity, can arrest active carious lesions without drilling. Its two ions do different jobs: silver ions disrupt the membranes of the cariogenic bacteria inside the lesion, while fluoride converts hydroxyapatite into fluorapatite, whose critical pH is lower, about 4.5, so the treated mineral resists acid attack.\n(P3) The treatment has a visible cost. SDF permanently stains demineralized carious dentin black, although it leaves sound enamel unstained. Because the dark spots are conspicuous on front teeth, many patients and parents decline SDF for anterior lesions, which limits its cosmetic acceptance.\n\nQuestion: According to Paragraph 3, which specific dental tissue turns permanently black after topical 38% SDF application?',
     'Demineralized carious dentin',
     ['Intact sound enamel', 'Healthy attached gingiva', 'Unexposed root cementum'],
     'Paragraph 3 directly states that SDF permanently stains demineralized carious dentin black while leaving sound intact enamel unstained.',
@@ -60,7 +60,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.1', 'D3', 'foundational', 'understand',
-    'Passage 1 (SDF): Within the dual-ion mechanism described in Paragraph 2, which specific role is attributed to silver ions (Ag+) rather than fluoride ions?',
+    'Passage 1: Silver Diamine Fluoride and Enamel.\n(P1) Dental enamel is about 96% carbonated hydroxyapatite. When plaque bacteria ferment dietary sugars, the acids they produce can push plaque pH below 5.5, the critical pH at which hydroxyapatite begins to dissolve.\n(P2) A 38% solution of silver diamine fluoride (SDF), brushed onto a cavity, can arrest active carious lesions without drilling. Its two ions do different jobs: silver ions disrupt the membranes of the cariogenic bacteria inside the lesion, while fluoride converts hydroxyapatite into fluorapatite, whose critical pH is lower, about 4.5, so the treated mineral resists acid attack.\n(P3) The treatment has a visible cost. SDF permanently stains demineralized carious dentin black, although it leaves sound enamel unstained. Because the dark spots are conspicuous on front teeth, many patients and parents decline SDF for anterior lesions, which limits its cosmetic acceptance.\n\nQuestion: Within the dual-ion mechanism described in Paragraph 2, which specific role is attributed to silver ions (Ag+) rather than fluoride ions?',
     'Disrupting the membranes of cariogenic bacteria inside active lesions',
     [
       'Converting hydroxyapatite directly into acid-resistant fluorapatite crystals',
@@ -75,7 +75,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.1', 'D3', 'foundational', 'understand',
-    'Passage 2 (Periodontal Biofilms & MMP-8): P1 describes subgingival dental plaque as a structured multispecies biofilm shielded by extracellular polymeric substances (EPS) that reduce antibiotic penetration up to 1,000-fold. P2 notes host neutrophils responding to Porphyromonas gingivalis release active matrix metalloproteinase-8 (aMMP-8), which degrades periodontal ligament collagen. P3 reports point-of-care oral-rinse assays flagging aMMP-8 above 20 ng/mL detect early tissue breakdown months before radiographic bone loss appears. By what maximum factor does EPS matrix reduce antibiotic penetration?',
+    'Passage 2: Periodontal Biofilms and aMMP-8.\n(P1) Subgingival dental plaque is not a loose film of germs but a structured, multispecies biofilm. Its bacteria are embedded in extracellular polymeric substances (EPS) that can reduce antibiotic penetration up to 1,000-fold, one reason established periodontal biofilms resist antibiotics given alone and persist for years.\n(P2) Much of the tissue damage is done by the host. Because the shielded biofilm persists, the immune response becomes chronic: neutrophils responding to Porphyromonas gingivalis release active matrix metalloproteinase-8 (aMMP-8), a collagenase that degrades the collagen of the periodontal ligament. The response meant to contain the infection thus helps destroy the tissue that anchors the tooth.\n(P3) Because this enzyme activity comes before bone loss, it can serve as an early warning. Point-of-care oral-rinse tests that flag aMMP-8 above 20 ng/mL can detect active tissue breakdown months before bone loss appears on radiographs. The test does not replace a periodontal examination, however: a high reading signals active breakdown that a clinician must still locate and confirm.\n\nQuestion: By what maximum factor does the EPS matrix reduce antibiotic penetration?',
     'Up to 1,000-fold',
     ['Up to 20-fold', 'Up to 100-fold', 'Up to 8-fold'],
     'Paragraph 1 states directly that extracellular polymeric substances (EPS) shielding subgingival plaque biofilms reduce antibiotic penetration by up to 1,000-fold.',
@@ -86,7 +86,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.1', 'D3', 'intermediate', 'understand',
-    'Passage 2 (Periodontal Biofilms): According to Paragraph 2, which host immune cell secretes active MMP-8 collagenase in response to P. gingivalis?',
+    'Passage 2: Periodontal Biofilms and aMMP-8.\n(P1) Subgingival dental plaque is not a loose film of germs but a structured, multispecies biofilm. Its bacteria are embedded in extracellular polymeric substances (EPS) that can reduce antibiotic penetration up to 1,000-fold, one reason established periodontal biofilms resist antibiotics given alone and persist for years.\n(P2) Much of the tissue damage is done by the host. Because the shielded biofilm persists, the immune response becomes chronic: neutrophils responding to Porphyromonas gingivalis release active matrix metalloproteinase-8 (aMMP-8), a collagenase that degrades the collagen of the periodontal ligament. The response meant to contain the infection thus helps destroy the tissue that anchors the tooth.\n(P3) Because this enzyme activity comes before bone loss, it can serve as an early warning. Point-of-care oral-rinse tests that flag aMMP-8 above 20 ng/mL can detect active tissue breakdown months before bone loss appears on radiographs. The test does not replace a periodontal examination, however: a high reading signals active breakdown that a clinician must still locate and confirm.\n\nQuestion: According to Paragraph 2, which host immune cell secretes active MMP-8 collagenase in response to P. gingivalis?',
     'Host neutrophils',
     ['Enamel ameloblasts', 'Dentin odontoblasts', 'Salivary duct myoepithelial cells'],
     'Paragraph 2 explicitly identifies host neutrophils responding to P. gingivalis as the cellular source releasing collagen-degrading aMMP-8.',
@@ -97,7 +97,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.1', 'D3', 'foundational', 'understand',
-    'Passage 3 (Titanium vs. Zirconia Implants): P1 defines osseointegration as direct structural and functional bonding between living alveolar bone and an implant surface without intervening fibrous scar tissue. P2 notes Grade-4 titanium has >95% ten-year survival yet can show grayish shadow through thin anterior gingiva and sheds trace metallic particles under acidic biofilm wear. P3 notes one-piece yttria-stabilized zirconia offers tooth-colored aesthetics and lower plaque adhesion, though brittle fracture risk under high molar bite loads and reduced prosthetic angulation flexibility remain constraints. How does P1 define osseointegration?',
+    'Passage 3: Titanium vs. Zirconia Implants.\n(P1) A dental implant succeeds through osseointegration: direct structural and functional bonding between living alveolar bone and the implant surface, with no intervening layer of fibrous scar tissue.\n(P2) Grade-4 titanium remains the benchmark, with ten-year survival above 95%. It has drawbacks in particular situations: where the gingiva over the front teeth is thin, the metal can show through as a grayish shadow, and under acidic biofilm wear the surface can shed trace metallic particles.\n(P3) One-piece implants of yttria-stabilized zirconia address the aesthetic problem. They are tooth-colored and attract less plaque, so for thin anterior gingiva they are often preferred. They are not a universal replacement, however: as a ceramic, zirconia carries a risk of brittle fracture under the heavy bite loads on molars, and because the implant is a single piece, it offers less flexibility to adjust the angle of the restoration.\n\nQuestion: How does Paragraph 1 define osseointegration?',
     'Direct living-bone bonding to an implant surface without intervening fibrous tissue',
     [
       'Cushioning of an implant inside a synthetic elastic periodontal ligament sleeve',
@@ -112,7 +112,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.1', 'D3', 'intermediate', 'understand',
-    'Passage 3 (Titanium vs. Zirconia): Which two specific clinical limitations of one-piece yttria-stabilized zirconia implants are noted in Paragraph 3?',
+    'Passage 3: Titanium vs. Zirconia Implants.\n(P1) A dental implant succeeds through osseointegration: direct structural and functional bonding between living alveolar bone and the implant surface, with no intervening layer of fibrous scar tissue.\n(P2) Grade-4 titanium remains the benchmark, with ten-year survival above 95%. It has drawbacks in particular situations: where the gingiva over the front teeth is thin, the metal can show through as a grayish shadow, and under acidic biofilm wear the surface can shed trace metallic particles.\n(P3) One-piece implants of yttria-stabilized zirconia address the aesthetic problem. They are tooth-colored and attract less plaque, so for thin anterior gingiva they are often preferred. They are not a universal replacement, however: as a ceramic, zirconia carries a risk of brittle fracture under the heavy bite loads on molars, and because the implant is a single piece, it offers less flexibility to adjust the angle of the restoration.\n\nQuestion: Which two specific clinical limitations of one-piece yttria-stabilized zirconia implants are noted in Paragraph 3?',
     'Brittle fracture risk under heavy molar bite loads and reduced prosthetic angulation flexibility',
     [
       'Grayish discoloration through thin anterior gums and metallic particle shedding',
@@ -127,7 +127,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.1', 'D3', 'foundational', 'understand',
-    'Passage 4 (Oral Phage & CRISPR Therapy): P1 notes broad-spectrum chlorhexidine mouthwashes wipe out beneficial nitrate-reducing commensal bacteria alongside pathogens, occasionally elevating resting blood pressure. P2 describes engineered lytic bacteriophages carrying CRISPR-Cas9 payloads programmed to cleave virulence genes strictly inside Streptococcus mutans while sparing commensal flora. P3 cautions that rapid bacterial receptor mutations can confer phage resistance unless multi-phage "cocktails" target three distinct surface receptors simultaneously, and human safety trials remain in early Phase I. According to P1, what unintended systemic side effect is linked to wiping out oral nitrate-reducing commensals?',
+    'Passage 4: Oral Phage and CRISPR Therapy.\n(P1) Broad-spectrum mouthwashes such as chlorhexidine kill beneficial bacteria along with pathogens. Among the casualties are commensal bacteria that reduce dietary nitrate to nitrite, a step in the body’s production of nitric oxide, which helps blood vessels relax; wiping them out has been linked to occasional rises in resting blood pressure.\n(P2) Researchers are therefore developing narrower tools. Engineered lytic bacteriophages, viruses that infect bacteria, can carry a CRISPR-Cas9 payload programmed to cleave virulence genes strictly inside Streptococcus mutans, a leading cause of tooth decay, while sparing the commensal flora around it.\n(P3) Obstacles remain. Bacteria can rapidly mutate the surface receptor a phage uses to attach, making a single phage useless. Researchers propose multi-phage "cocktails" that target three distinct surface receptors simultaneously, since a bacterium would need to change all three at once. Even so, human safety trials are still in early Phase I.\n\nQuestion: According to Paragraph 1, what unintended systemic side effect is linked to wiping out oral nitrate-reducing commensals?',
     'Occasionally elevating resting blood pressure',
     [
       'Permanently staining anterior tooth enamel bright black',
@@ -142,7 +142,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.1', 'D3', 'intermediate', 'understand',
-    'Passage 4 (Oral Phage Therapy): According to Paragraph 3, how do researchers propose countering rapid bacterial receptor mutations that cause single-phage resistance?',
+    'Passage 4: Oral Phage and CRISPR Therapy.\n(P1) Broad-spectrum mouthwashes such as chlorhexidine kill beneficial bacteria along with pathogens. Among the casualties are commensal bacteria that reduce dietary nitrate to nitrite, a step in the body’s production of nitric oxide, which helps blood vessels relax; wiping them out has been linked to occasional rises in resting blood pressure.\n(P2) Researchers are therefore developing narrower tools. Engineered lytic bacteriophages, viruses that infect bacteria, can carry a CRISPR-Cas9 payload programmed to cleave virulence genes strictly inside Streptococcus mutans, a leading cause of tooth decay, while sparing the commensal flora around it.\n(P3) Obstacles remain. Bacteria can rapidly mutate the surface receptor a phage uses to attach, making a single phage useless. Researchers propose multi-phage "cocktails" that target three distinct surface receptors simultaneously, since a bacterium would need to change all three at once. Even so, human safety trials are still in early Phase I.\n\nQuestion: According to Paragraph 3, how do researchers propose countering rapid bacterial receptor mutations that cause single-phage resistance?',
     'Using multi-phage cocktails targeting three distinct bacterial surface receptors simultaneously',
     [
       'Doubling daily chlorhexidine rinse concentration alongside every phage dose',
@@ -157,7 +157,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.1', 'D3', 'intermediate', 'understand',
-    'Passage 2 (Periodontal Biofilms): What diagnostic advantage does the point-of-care oral-rinse aMMP-8 test (>20 ng/mL) offer over traditional dental radiographs according to Paragraph 3?',
+    'Passage 2: Periodontal Biofilms and aMMP-8.\n(P1) Subgingival dental plaque is not a loose film of germs but a structured, multispecies biofilm. Its bacteria are embedded in extracellular polymeric substances (EPS) that can reduce antibiotic penetration up to 1,000-fold, one reason established periodontal biofilms resist antibiotics given alone and persist for years.\n(P2) Much of the tissue damage is done by the host. Because the shielded biofilm persists, the immune response becomes chronic: neutrophils responding to Porphyromonas gingivalis release active matrix metalloproteinase-8 (aMMP-8), a collagenase that degrades the collagen of the periodontal ligament. The response meant to contain the infection thus helps destroy the tissue that anchors the tooth.\n(P3) Because this enzyme activity comes before bone loss, it can serve as an early warning. Point-of-care oral-rinse tests that flag aMMP-8 above 20 ng/mL can detect active tissue breakdown months before bone loss appears on radiographs. The test does not replace a periodontal examination, however: a high reading signals active breakdown that a clinician must still locate and confirm.\n\nQuestion: What diagnostic advantage does the point-of-care oral-rinse aMMP-8 test (>20 ng/mL) offer over traditional dental radiographs according to Paragraph 3?',
     'It flags active collagen breakdown months before visible bone loss appears on X-rays',
     [
       'It permanently eradicates subgingival P. gingivalis biofilms in one rinse',
@@ -174,7 +174,7 @@ const RC_ITEMS = [
 
   // --- Topic 4.2: Authorial Purpose, Tone & Experimental Paragraph Function (10) ---
   mk(4, '4.2', 'D3', 'foundational', 'analyze',
-    'Passage 1 (SDF: 96% enamel pH 5.5 -> 38% SDF dual silver/fluoride arrest -> black carious stain limiting front-tooth cosmetics): What is the primary purpose of Passage 1?',
+    'Passage 1: Silver Diamine Fluoride and Enamel.\n(P1) Dental enamel is about 96% carbonated hydroxyapatite. When plaque bacteria ferment dietary sugars, the acids they produce can push plaque pH below 5.5, the critical pH at which hydroxyapatite begins to dissolve.\n(P2) A 38% solution of silver diamine fluoride (SDF), brushed onto a cavity, can arrest active carious lesions without drilling. Its two ions do different jobs: silver ions disrupt the membranes of the cariogenic bacteria inside the lesion, while fluoride converts hydroxyapatite into fluorapatite, whose critical pH is lower, about 4.5, so the treated mineral resists acid attack.\n(P3) The treatment has a visible cost. SDF permanently stains demineralized carious dentin black, although it leaves sound enamel unstained. Because the dark spots are conspicuous on front teeth, many patients and parents decline SDF for anterior lesions, which limits its cosmetic acceptance.\n\nQuestion: What is the primary purpose of Passage 1?',
     'To explain how SDF arrests tooth decay chemically alongside its main cosmetic limit',
     [
       'To urge dental boards to ban all drill-based composite restorations nationwide',
@@ -189,7 +189,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.2', 'D3', 'intermediate', 'analyze',
-    'Passage 2 (Periodontal Biofilms): Why does the author emphasize in Paragraph 1 that EPS biofilm matrices reduce antibiotic penetration up to 1,000-fold?',
+    'Passage 2: Periodontal Biofilms and aMMP-8.\n(P1) Subgingival dental plaque is not a loose film of germs but a structured, multispecies biofilm. Its bacteria are embedded in extracellular polymeric substances (EPS) that can reduce antibiotic penetration up to 1,000-fold, one reason established periodontal biofilms resist antibiotics given alone and persist for years.\n(P2) Much of the tissue damage is done by the host. Because the shielded biofilm persists, the immune response becomes chronic: neutrophils responding to Porphyromonas gingivalis release active matrix metalloproteinase-8 (aMMP-8), a collagenase that degrades the collagen of the periodontal ligament. The response meant to contain the infection thus helps destroy the tissue that anchors the tooth.\n(P3) Because this enzyme activity comes before bone loss, it can serve as an early warning. Point-of-care oral-rinse tests that flag aMMP-8 above 20 ng/mL can detect active tissue breakdown months before bone loss appears on radiographs. The test does not replace a periodontal examination, however: a high reading signals active breakdown that a clinician must still locate and confirm.\n\nQuestion: Why does the author emphasize in Paragraph 1 that EPS biofilm matrices reduce antibiotic penetration up to 1,000-fold?',
     'To show why plaque biofilms resist simple antibiotics and drive chronic host collagenase injury',
     [
       'To prove that oral neutrophils are incapable of detecting P. gingivalis inside periodontal pockets',
@@ -204,7 +204,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.2', 'D3', 'intermediate', 'analyze',
-    'Passage 3 (Titanium vs. Zirconia Implants): Which phrase best characterizes the author\'s tone in comparing titanium and zirconia dental implants?',
+    'Passage 3: Titanium vs. Zirconia Implants.\n(P1) A dental implant succeeds through osseointegration: direct structural and functional bonding between living alveolar bone and the implant surface, with no intervening layer of fibrous scar tissue.\n(P2) Grade-4 titanium remains the benchmark, with ten-year survival above 95%. It has drawbacks in particular situations: where the gingiva over the front teeth is thin, the metal can show through as a grayish shadow, and under acidic biofilm wear the surface can shed trace metallic particles.\n(P3) One-piece implants of yttria-stabilized zirconia address the aesthetic problem. They are tooth-colored and attract less plaque, so for thin anterior gingiva they are often preferred. They are not a universal replacement, however: as a ceramic, zirconia carries a risk of brittle fracture under the heavy bite loads on molars, and because the implant is a single piece, it offers less flexibility to adjust the angle of the restoration.\n\nQuestion: Which phrase best characterizes the author’s tone in comparing titanium and zirconia dental implants?',
     'Balanced and clinically analytical',
     [
       'Partisan advocacy dismissing titanium as obsolete',
@@ -219,7 +219,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.2', 'D3', 'foundational', 'analyze',
-    'Passage 4 (Oral Phage & CRISPR Therapy): What structural function does Paragraph 1 (chlorhexidine killing beneficial nitrate-reducing commensals) serve?',
+    'Passage 4: Oral Phage and CRISPR Therapy.\n(P1) Broad-spectrum mouthwashes such as chlorhexidine kill beneficial bacteria along with pathogens. Among the casualties are commensal bacteria that reduce dietary nitrate to nitrite, a step in the body’s production of nitric oxide, which helps blood vessels relax; wiping them out has been linked to occasional rises in resting blood pressure.\n(P2) Researchers are therefore developing narrower tools. Engineered lytic bacteriophages, viruses that infect bacteria, can carry a CRISPR-Cas9 payload programmed to cleave virulence genes strictly inside Streptococcus mutans, a leading cause of tooth decay, while sparing the commensal flora around it.\n(P3) Obstacles remain. Bacteria can rapidly mutate the surface receptor a phage uses to attach, making a single phage useless. Researchers propose multi-phage "cocktails" that target three distinct surface receptors simultaneously, since a bacterium would need to change all three at once. Even so, human safety trials are still in early Phase I.\n\nQuestion: What structural function does Paragraph 1 serve in Passage 4?',
     'It sets up the broad-spectrum collateral-damage problem motivating targeted CRISPR phages',
     [
       'It proves that chlorhexidine mouthwash completely prevents Streptococcus mutans cavities',
@@ -234,7 +234,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.2', 'D3', 'intermediate', 'analyze',
-    'Passage 4 (Oral Phage Therapy): Which description best matches the author\'s attitude toward CRISPR-armed oral bacteriophage therapy in Paragraph 3?',
+    'Passage 4: Oral Phage and CRISPR Therapy.\n(P1) Broad-spectrum mouthwashes such as chlorhexidine kill beneficial bacteria along with pathogens. Among the casualties are commensal bacteria that reduce dietary nitrate to nitrite, a step in the body’s production of nitric oxide, which helps blood vessels relax; wiping them out has been linked to occasional rises in resting blood pressure.\n(P2) Researchers are therefore developing narrower tools. Engineered lytic bacteriophages, viruses that infect bacteria, can carry a CRISPR-Cas9 payload programmed to cleave virulence genes strictly inside Streptococcus mutans, a leading cause of tooth decay, while sparing the commensal flora around it.\n(P3) Obstacles remain. Bacteria can rapidly mutate the surface receptor a phage uses to attach, making a single phage useless. Researchers propose multi-phage "cocktails" that target three distinct surface receptors simultaneously, since a bacterium would need to change all three at once. Even so, human safety trials are still in early Phase I.\n\nQuestion: Which description best matches the author’s attitude toward CRISPR-armed oral bacteriophage therapy in Paragraph 3?',
     'Cautiously interested while highlighting evolutionary resistance and early-trial hurdles',
     [
       'Convinced that single-phage rinses are ready for over-the-counter pharmacy sale today',
@@ -249,7 +249,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.2', 'D3', 'intermediate', 'analyze',
-    'Passage 3 (Titanium vs. Zirconia): Why does Paragraph 2 explicitly cite titanium\'s >95% ten-year survival rate right before discussing grayish gingival show-through?',
+    'Passage 3: Titanium vs. Zirconia Implants.\n(P1) A dental implant succeeds through osseointegration: direct structural and functional bonding between living alveolar bone and the implant surface, with no intervening layer of fibrous scar tissue.\n(P2) Grade-4 titanium remains the benchmark, with ten-year survival above 95%. It has drawbacks in particular situations: where the gingiva over the front teeth is thin, the metal can show through as a grayish shadow, and under acidic biofilm wear the surface can shed trace metallic particles.\n(P3) One-piece implants of yttria-stabilized zirconia address the aesthetic problem. They are tooth-colored and attract less plaque, so for thin anterior gingiva they are often preferred. They are not a universal replacement, however: as a ceramic, zirconia carries a risk of brittle fracture under the heavy bite loads on molars, and because the implant is a single piece, it offers less flexibility to adjust the angle of the restoration.\n\nQuestion: Why does Paragraph 2 cite titanium’s >95% ten-year survival rate right before discussing grayish gingival show-through?',
     'To establish titanium\'s proven survival benchmark before noting the aesthetic niche for zirconia',
     [
       'To contradict Paragraph 1\'s definition of direct bone osseointegration',
@@ -264,7 +264,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.2', 'D3', 'advanced', 'analyze',
-    'Passage 2 (Periodontal Biofilms): Which title BEST captures the complete scope of Passage 2 from Paragraph 1 through Paragraph 3?',
+    'Passage 2: Periodontal Biofilms and aMMP-8.\n(P1) Subgingival dental plaque is not a loose film of germs but a structured, multispecies biofilm. Its bacteria are embedded in extracellular polymeric substances (EPS) that can reduce antibiotic penetration up to 1,000-fold, one reason established periodontal biofilms resist antibiotics given alone and persist for years.\n(P2) Much of the tissue damage is done by the host. Because the shielded biofilm persists, the immune response becomes chronic: neutrophils responding to Porphyromonas gingivalis release active matrix metalloproteinase-8 (aMMP-8), a collagenase that degrades the collagen of the periodontal ligament. The response meant to contain the infection thus helps destroy the tissue that anchors the tooth.\n(P3) Because this enzyme activity comes before bone loss, it can serve as an early warning. Point-of-care oral-rinse tests that flag aMMP-8 above 20 ng/mL can detect active tissue breakdown months before bone loss appears on radiographs. The test does not replace a periodontal examination, however: a high reading signals active breakdown that a clinician must still locate and confirm.\n\nQuestion: Which title BEST captures the complete scope of Passage 2 from Paragraph 1 through Paragraph 3?',
     'Biofilm Resilience, Host aMMP-8 Breakdown, and Early Periodontal Diagnostics',
     [
       'Why Oral Antibiotics Are the Only Effective Treatment for Dental Plaque',
@@ -279,7 +279,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.2', 'D3', 'foundational', 'analyze',
-    'Passage 1 (SDF): In Paragraph 3, why does the author contrast black-stained carious dentin with unstained sound enamel?',
+    'Passage 1: Silver Diamine Fluoride and Enamel.\n(P1) Dental enamel is about 96% carbonated hydroxyapatite. When plaque bacteria ferment dietary sugars, the acids they produce can push plaque pH below 5.5, the critical pH at which hydroxyapatite begins to dissolve.\n(P2) A 38% solution of silver diamine fluoride (SDF), brushed onto a cavity, can arrest active carious lesions without drilling. Its two ions do different jobs: silver ions disrupt the membranes of the cariogenic bacteria inside the lesion, while fluoride converts hydroxyapatite into fluorapatite, whose critical pH is lower, about 4.5, so the treated mineral resists acid attack.\n(P3) The treatment has a visible cost. SDF permanently stains demineralized carious dentin black, although it leaves sound enamel unstained. Because the dark spots are conspicuous on front teeth, many patients and parents decline SDF for anterior lesions, which limits its cosmetic acceptance.\n\nQuestion: In Paragraph 3, why does the author contrast black-stained carious dentin with unstained sound enamel?',
     'To clarify that SDF blackens demineralized lesions without staining healthy enamel',
     [
       'To prove that healthy enamel contains zero carbonated hydroxyapatite',
@@ -294,7 +294,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.2', 'D3', 'intermediate', 'analyze',
-    'Across Passages 1 through 4, which shared organizational structure appears in EVERY passage?',
+    'This set has four passages. Passage 1 (silver diamine fluoride): enamel dissolves in acid below pH 5.5; SDF’s silver and fluoride ions arrest decay without drilling; SDF stains carious dentin black, limiting its use on front teeth. Passage 2 (periodontal biofilms): EPS-shielded plaque biofilms resist antibiotics and drive chronic neutrophil aMMP-8 collagen breakdown; an oral-rinse aMMP-8 test flags breakdown before X-rays do but does not replace an examination. Passage 3 (implants): osseointegration bonds bone to implant; titanium has >95% ten-year survival but can show gray through thin gums; zirconia is tooth-colored but brittle under molar loads. Passage 4 (phage therapy): chlorhexidine kills beneficial nitrate-reducing bacteria; CRISPR-armed phages target S. mutans alone; resistance and early Phase I trials remain hurdles.\n\nQuestion: Across Passages 1 through 4, which shared organizational structure appears in EVERY passage?',
     'Biological/clinical mechanism -> Targeted innovation -> Practical constraint or clinical trade-off',
     [
       'Biographical sketch of one dentist -> Legal lawsuit -> Legislative tax reform',
@@ -309,7 +309,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.2', 'D3', 'advanced', 'analyze',
-    'Passage 4 (Oral Phage Therapy): Why does Paragraph 3 pair "three distinct surface receptors" with "early Phase I human safety trials" in the closing paragraph?',
+    'Passage 4: Oral Phage and CRISPR Therapy.\n(P1) Broad-spectrum mouthwashes such as chlorhexidine kill beneficial bacteria along with pathogens. Among the casualties are commensal bacteria that reduce dietary nitrate to nitrite, a step in the body’s production of nitric oxide, which helps blood vessels relax; wiping them out has been linked to occasional rises in resting blood pressure.\n(P2) Researchers are therefore developing narrower tools. Engineered lytic bacteriophages, viruses that infect bacteria, can carry a CRISPR-Cas9 payload programmed to cleave virulence genes strictly inside Streptococcus mutans, a leading cause of tooth decay, while sparing the commensal flora around it.\n(P3) Obstacles remain. Bacteria can rapidly mutate the surface receptor a phage uses to attach, making a single phage useless. Researchers propose multi-phage "cocktails" that target three distinct surface receptors simultaneously, since a bacterium would need to change all three at once. Even so, human safety trials are still in early Phase I.\n\nQuestion: Why does Paragraph 3 pair "three distinct surface receptors" with "early Phase I" human safety trials in the closing paragraph?',
     'To note that even well-designed cocktails still require rigorous human safety and efficacy trials',
     [
       'To argue that Phase I trials have already proved multi-phage cocktails cure severe periodontitis',
@@ -326,7 +326,7 @@ const RC_ITEMS = [
 
   // --- Topic 4.3: Clinical Study Inference, Controls & Evidence Generalization (10) ---
   mk(4, '4.3', 'D3', 'foundational', 'analyze',
-    'Based on Passage 1 (SDF arrests decay without drilling, lowers critical pH to 4.5, stains carious dentin black), for which patient scenario is 38% SDF MOST clinically advantageous?',
+    'Passage 1: Silver Diamine Fluoride and Enamel.\n(P1) Dental enamel is about 96% carbonated hydroxyapatite. When plaque bacteria ferment dietary sugars, the acids they produce can push plaque pH below 5.5, the critical pH at which hydroxyapatite begins to dissolve.\n(P2) A 38% solution of silver diamine fluoride (SDF), brushed onto a cavity, can arrest active carious lesions without drilling. Its two ions do different jobs: silver ions disrupt the membranes of the cariogenic bacteria inside the lesion, while fluoride converts hydroxyapatite into fluorapatite, whose critical pH is lower, about 4.5, so the treated mineral resists acid attack.\n(P3) The treatment has a visible cost. SDF permanently stains demineralized carious dentin black, although it leaves sound enamel unstained. Because the dark spots are conspicuous on front teeth, many patients and parents decline SDF for anterior lesions, which limits its cosmetic acceptance.\n\nQuestion: Based on Passage 1, for which patient scenario is 38% SDF MOST clinically advantageous?',
     'Arresting deep posterior primary-molar decay in an anxious toddler who cannot tolerate drilling',
     [
       'Bleaching healthy front maxillary incisors for an adult seeking brighter smile aesthetics',
@@ -341,7 +341,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.3', 'D3', 'intermediate', 'analyze',
-    'Based on Passage 2 (EPS shields biofilms 1,000x against antibiotics; host neutrophils drive collagen loss via aMMP-8), what can be inferred about periodontal tissue destruction?',
+    'Passage 2: Periodontal Biofilms and aMMP-8.\n(P1) Subgingival dental plaque is not a loose film of germs but a structured, multispecies biofilm. Its bacteria are embedded in extracellular polymeric substances (EPS) that can reduce antibiotic penetration up to 1,000-fold, one reason established periodontal biofilms resist antibiotics given alone and persist for years.\n(P2) Much of the tissue damage is done by the host. Because the shielded biofilm persists, the immune response becomes chronic: neutrophils responding to Porphyromonas gingivalis release active matrix metalloproteinase-8 (aMMP-8), a collagenase that degrades the collagen of the periodontal ligament. The response meant to contain the infection thus helps destroy the tissue that anchors the tooth.\n(P3) Because this enzyme activity comes before bone loss, it can serve as an early warning. Point-of-care oral-rinse tests that flag aMMP-8 above 20 ng/mL can detect active tissue breakdown months before bone loss appears on radiographs. The test does not replace a periodontal examination, however: a high reading signals active breakdown that a clinician must still locate and confirm.\n\nQuestion: Based on Passage 2, what can be inferred about periodontal tissue destruction?',
     'Much of periodontal ligament breakdown is driven indirectly by host inflammatory enzymes',
     [
       'Host neutrophils play zero role in degrading periodontal ligament collagen fibers',
@@ -356,7 +356,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.3', 'D3', 'intermediate', 'analyze',
-    'Based on Passage 3 (Titanium: >95% survival, gray show-through in thin anterior gums; Zirconia: tooth-colored, lower plaque, brittle risk under heavy molar loads), which implant pairing best aligns with the passage?',
+    'Passage 3: Titanium vs. Zirconia Implants.\n(P1) A dental implant succeeds through osseointegration: direct structural and functional bonding between living alveolar bone and the implant surface, with no intervening layer of fibrous scar tissue.\n(P2) Grade-4 titanium remains the benchmark, with ten-year survival above 95%. It has drawbacks in particular situations: where the gingiva over the front teeth is thin, the metal can show through as a grayish shadow, and under acidic biofilm wear the surface can shed trace metallic particles.\n(P3) One-piece implants of yttria-stabilized zirconia address the aesthetic problem. They are tooth-colored and attract less plaque, so for thin anterior gingiva they are often preferred. They are not a universal replacement, however: as a ceramic, zirconia carries a risk of brittle fracture under the heavy bite loads on molars, and because the implant is a single piece, it offers less flexibility to adjust the angle of the restoration.\n\nQuestion: Based on Passage 3, which implant pairing best aligns with the passage?',
     'Zirconia for a thin-gingiva anterior incisor and titanium for a heavy-load posterior molar',
     [
       'Zirconia strictly for heavy posterior molars and titanium strictly for thin anterior incisors',
@@ -371,7 +371,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.3', 'D3', 'advanced', 'analyze',
-    'Based on Passage 4 (chlorhexidine harms beneficial nitrate-reducing commensals and can raise blood pressure; CRISPR phages target S. mutans specifically), which inference is BEST supported?',
+    'Passage 4: Oral Phage and CRISPR Therapy.\n(P1) Broad-spectrum mouthwashes such as chlorhexidine kill beneficial bacteria along with pathogens. Among the casualties are commensal bacteria that reduce dietary nitrate to nitrite, a step in the body’s production of nitric oxide, which helps blood vessels relax; wiping them out has been linked to occasional rises in resting blood pressure.\n(P2) Researchers are therefore developing narrower tools. Engineered lytic bacteriophages, viruses that infect bacteria, can carry a CRISPR-Cas9 payload programmed to cleave virulence genes strictly inside Streptococcus mutans, a leading cause of tooth decay, while sparing the commensal flora around it.\n(P3) Obstacles remain. Bacteria can rapidly mutate the surface receptor a phage uses to attach, making a single phage useless. Researchers propose multi-phage "cocktails" that target three distinct surface receptors simultaneously, since a bacterium would need to change all three at once. Even so, human safety trials are still in early Phase I.\n\nQuestion: Based on Passage 4, which inference is BEST supported?',
     'Preserving beneficial oral commensals carries physiological benefits extending beyond local cavity prevention',
     [
       'Streptococcus mutans is the primary oral bacterium responsible for lowering human blood pressure',
@@ -401,7 +401,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.3', 'D3', 'intermediate', 'analyze',
-    'In Passage 2, if a patient shows normal alveolar bone height on today\'s bitewing X-ray YET tests at 45 ng/mL on the point-of-care aMMP-8 rinse (cutoff >20 ng/mL), what does Passage 2 imply?',
+    'Passage 2: Periodontal Biofilms and aMMP-8.\n(P1) Subgingival dental plaque is not a loose film of germs but a structured, multispecies biofilm. Its bacteria are embedded in extracellular polymeric substances (EPS) that can reduce antibiotic penetration up to 1,000-fold, one reason established periodontal biofilms resist antibiotics given alone and persist for years.\n(P2) Much of the tissue damage is done by the host. Because the shielded biofilm persists, the immune response becomes chronic: neutrophils responding to Porphyromonas gingivalis release active matrix metalloproteinase-8 (aMMP-8), a collagenase that degrades the collagen of the periodontal ligament. The response meant to contain the infection thus helps destroy the tissue that anchors the tooth.\n(P3) Because this enzyme activity comes before bone loss, it can serve as an early warning. Point-of-care oral-rinse tests that flag aMMP-8 above 20 ng/mL can detect active tissue breakdown months before bone loss appears on radiographs. The test does not replace a periodontal examination, however: a high reading signals active breakdown that a clinician must still locate and confirm.\n\nQuestion: If a patient shows normal alveolar bone height on today’s bitewing X-ray YET tests at 45 ng/mL on the point-of-care aMMP-8 rinse (cutoff >20 ng/mL), what does Passage 2 imply?',
     'Active subclinical collagen breakdown is likely underway prior to radiographically visible bone loss',
     [
       'The aMMP-8 test must be broken because collagen cannot degrade before X-rays change',
@@ -416,7 +416,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.3', 'D3', 'foundational', 'analyze',
-    'Based on Passage 1 (enamel dissolves below pH 5.5; fluorapatite dissolves below pH 4.5), what happens when an acidic sports drink lowers plaque pH to 5.0 around an untreated tooth versus a fluorapatite-treated surface?',
+    'Passage 1: Silver Diamine Fluoride and Enamel.\n(P1) Dental enamel is about 96% carbonated hydroxyapatite. When plaque bacteria ferment dietary sugars, the acids they produce can push plaque pH below 5.5, the critical pH at which hydroxyapatite begins to dissolve.\n(P2) A 38% solution of silver diamine fluoride (SDF), brushed onto a cavity, can arrest active carious lesions without drilling. Its two ions do different jobs: silver ions disrupt the membranes of the cariogenic bacteria inside the lesion, while fluoride converts hydroxyapatite into fluorapatite, whose critical pH is lower, about 4.5, so the treated mineral resists acid attack.\n(P3) The treatment has a visible cost. SDF permanently stains demineralized carious dentin black, although it leaves sound enamel unstained. Because the dark spots are conspicuous on front teeth, many patients and parents decline SDF for anterior lesions, which limits its cosmetic acceptance.\n\nQuestion: Based on Passage 1, what happens when an acidic sports drink lowers plaque pH to 5.0 around an untreated tooth versus a fluorapatite-treated surface?',
     'Untreated hydroxyapatite begins demineralizing, whereas fluorapatite stays above its pH 4.5 threshold',
     [
       'Both hydroxyapatite and fluorapatite demineralize at identical rapid speeds at pH 5.0',
@@ -432,7 +432,7 @@ const RC_ITEMS = [
     () => assertEqual(5.0 < 5.5 && 5.0 > 4.5, true, 'rc-4.3-7')
   ),
   mk(4, '4.3', 'D3', 'advanced', 'analyze',
-    'If a clinical investigator wants to test whether Passage 4\'s three-phage CRISPR cocktail lowers 24-month caries incidence better than standard fluoride toothpaste, which control design is MOST rigorous?',
+    'Passage 4: Oral Phage and CRISPR Therapy.\n(P1) Broad-spectrum mouthwashes such as chlorhexidine kill beneficial bacteria along with pathogens. Among the casualties are commensal bacteria that reduce dietary nitrate to nitrite, a step in the body’s production of nitric oxide, which helps blood vessels relax; wiping them out has been linked to occasional rises in resting blood pressure.\n(P2) Researchers are therefore developing narrower tools. Engineered lytic bacteriophages, viruses that infect bacteria, can carry a CRISPR-Cas9 payload programmed to cleave virulence genes strictly inside Streptococcus mutans, a leading cause of tooth decay, while sparing the commensal flora around it.\n(P3) Obstacles remain. Bacteria can rapidly mutate the surface receptor a phage uses to attach, making a single phage useless. Researchers propose multi-phage "cocktails" that target three distinct surface receptors simultaneously, since a bacterium would need to change all three at once. Even so, human safety trials are still in early Phase I.\n\nQuestion: If a clinical investigator wants to test whether the three-phage CRISPR cocktail lowers 24-month caries incidence better than standard fluoride toothpaste, which control design is MOST rigorous?',
     'A double-blind randomized controlled trial comparing fluoride + active phage cocktail versus fluoride + identical placebo rinse',
     [
       'An unblinded survey asking phage-company employees whether their teeth feel cleaner after two weeks',
@@ -447,7 +447,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.3', 'D3', 'intermediate', 'analyze',
-    'Based on Passage 3 (titanium sheds trace metallic particles under acidic biofilm wear), which preventive step would most directly help preserve long-term peri-implant health around a titanium fixture?',
+    'Passage 3: Titanium vs. Zirconia Implants.\n(P1) A dental implant succeeds through osseointegration: direct structural and functional bonding between living alveolar bone and the implant surface, with no intervening layer of fibrous scar tissue.\n(P2) Grade-4 titanium remains the benchmark, with ten-year survival above 95%. It has drawbacks in particular situations: where the gingiva over the front teeth is thin, the metal can show through as a grayish shadow, and under acidic biofilm wear the surface can shed trace metallic particles.\n(P3) One-piece implants of yttria-stabilized zirconia address the aesthetic problem. They are tooth-colored and attract less plaque, so for thin anterior gingiva they are often preferred. They are not a universal replacement, however: as a ceramic, zirconia carries a risk of brittle fracture under the heavy bite loads on molars, and because the implant is a single piece, it offers less flexibility to adjust the angle of the restoration.\n\nQuestion: Based on Passage 3, which preventive step would most directly help preserve long-term peri-implant health around a titanium fixture?',
     'Controlling acidic plaque biofilms around the implant collar via thorough hygiene',
     [
       'Encouraging acidic biofilm buildup to polish the titanium oxide layer smooth',
@@ -462,7 +462,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.3', 'D3', 'advanced', 'analyze',
-    'Passage 4 mentions that single-phage therapy fails rapidly via bacterial surface-receptor mutations. Suppose a bacterial strain mutates one receptor at rate 10^-6 per division; under independent mutations across 3 receptors targeted by a cocktail, why does resistance drop dramatically?',
+    'Passage 4: Oral Phage and CRISPR Therapy.\n(P1) Broad-spectrum mouthwashes such as chlorhexidine kill beneficial bacteria along with pathogens. Among the casualties are commensal bacteria that reduce dietary nitrate to nitrite, a step in the body’s production of nitric oxide, which helps blood vessels relax; wiping them out has been linked to occasional rises in resting blood pressure.\n(P2) Researchers are therefore developing narrower tools. Engineered lytic bacteriophages, viruses that infect bacteria, can carry a CRISPR-Cas9 payload programmed to cleave virulence genes strictly inside Streptococcus mutans, a leading cause of tooth decay, while sparing the commensal flora around it.\n(P3) Obstacles remain. Bacteria can rapidly mutate the surface receptor a phage uses to attach, making a single phage useless. Researchers propose multi-phage "cocktails" that target three distinct surface receptors simultaneously, since a bacterium would need to change all three at once. Even so, human safety trials are still in early Phase I.\n\nQuestion: Paragraph 3 notes that single-phage therapy fails rapidly through bacterial surface-receptor mutations. Suppose a bacterial strain mutates one receptor at rate 10^-6 per division; under independent mutations across 3 receptors targeted by a cocktail, why does resistance drop dramatically?',
     'Simultaneous independent mutations across three receptors occur near (10^-6)^3 = 10^-18, far rarer',
     [
       'Adding two extra phages increases the bacterial mutation rate threefold to 3 * 10^-6',
@@ -480,7 +480,7 @@ const RC_ITEMS = [
 
   // --- Topic 4.4: Statement-and-Reason Evaluation & Applied Dental-Science Transfer (10) ---
   mk(4, '4.4', 'D3', 'foundational', 'evaluate',
-    'Statement-and-Reason (Passage 1): "Topical 38% SDF strengthens enamel against bacterial acid BECAUSE fluoride ions convert carbonated hydroxyapatite into fluorapatite with a lower critical pH of 4.5." Evaluate this compound claim.',
+    'Passage 1: Silver Diamine Fluoride and Enamel.\n(P1) Dental enamel is about 96% carbonated hydroxyapatite. When plaque bacteria ferment dietary sugars, the acids they produce can push plaque pH below 5.5, the critical pH at which hydroxyapatite begins to dissolve.\n(P2) A 38% solution of silver diamine fluoride (SDF), brushed onto a cavity, can arrest active carious lesions without drilling. Its two ions do different jobs: silver ions disrupt the membranes of the cariogenic bacteria inside the lesion, while fluoride converts hydroxyapatite into fluorapatite, whose critical pH is lower, about 4.5, so the treated mineral resists acid attack.\n(P3) The treatment has a visible cost. SDF permanently stains demineralized carious dentin black, although it leaves sound enamel unstained. Because the dark spots are conspicuous on front teeth, many patients and parents decline SDF for anterior lesions, which limits its cosmetic acceptance.\n\nQuestion: Statement-and-Reason: "Topical 38% SDF strengthens enamel against bacterial acid BECAUSE fluoride ions convert carbonated hydroxyapatite into fluorapatite with a lower critical pH of 4.5." Evaluate this compound claim.',
     'Both the SDF acid-resistance statement and fluorapatite pH reason are true and causally related',
     [
       'Both the SDF acid-resistance statement and fluorapatite pH reason are true, yet causally unrelated',
@@ -495,7 +495,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.4', 'D3', 'intermediate', 'evaluate',
-    'Statement-and-Reason (Passage 1): "38% SDF permanently stains demineralized carious dentin black BECAUSE intact sound tooth enamel consists of 96% carbonated hydroxyapatite." Evaluate this compound claim.',
+    'Passage 1: Silver Diamine Fluoride and Enamel.\n(P1) Dental enamel is about 96% carbonated hydroxyapatite. When plaque bacteria ferment dietary sugars, the acids they produce can push plaque pH below 5.5, the critical pH at which hydroxyapatite begins to dissolve.\n(P2) A 38% solution of silver diamine fluoride (SDF), brushed onto a cavity, can arrest active carious lesions without drilling. Its two ions do different jobs: silver ions disrupt the membranes of the cariogenic bacteria inside the lesion, while fluoride converts hydroxyapatite into fluorapatite, whose critical pH is lower, about 4.5, so the treated mineral resists acid attack.\n(P3) The treatment has a visible cost. SDF permanently stains demineralized carious dentin black, although it leaves sound enamel unstained. Because the dark spots are conspicuous on front teeth, many patients and parents decline SDF for anterior lesions, which limits its cosmetic acceptance.\n\nQuestion: Statement-and-Reason: "38% SDF permanently stains demineralized carious dentin black BECAUSE intact sound tooth enamel consists of 96% carbonated hydroxyapatite." Evaluate this compound claim.',
     'Both the black-staining statement and 96%-enamel reason are true, yet causally unrelated',
     [
       'Both the black-staining statement and 96%-enamel reason are true and causally related',
@@ -510,7 +510,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.4', 'D3', 'intermediate', 'evaluate',
-    'Statement-and-Reason (Passage 2): "Subgingival periodontal biofilms respond rapidly to low-dose oral antibiotics alone BECAUSE extracellular polymeric substances (EPS) increase antibiotic penetration 1,000-fold." Evaluate this compound claim.',
+    'Passage 2: Periodontal Biofilms and aMMP-8.\n(P1) Subgingival dental plaque is not a loose film of germs but a structured, multispecies biofilm. Its bacteria are embedded in extracellular polymeric substances (EPS) that can reduce antibiotic penetration up to 1,000-fold, one reason established periodontal biofilms resist antibiotics given alone and persist for years.\n(P2) Much of the tissue damage is done by the host. Because the shielded biofilm persists, the immune response becomes chronic: neutrophils responding to Porphyromonas gingivalis release active matrix metalloproteinase-8 (aMMP-8), a collagenase that degrades the collagen of the periodontal ligament. The response meant to contain the infection thus helps destroy the tissue that anchors the tooth.\n(P3) Because this enzyme activity comes before bone loss, it can serve as an early warning. Point-of-care oral-rinse tests that flag aMMP-8 above 20 ng/mL can detect active tissue breakdown months before bone loss appears on radiographs. The test does not replace a periodontal examination, however: a high reading signals active breakdown that a clinician must still locate and confirm.\n\nQuestion: Statement-and-Reason: "Subgingival periodontal biofilms respond rapidly to low-dose oral antibiotics alone BECAUSE extracellular polymeric substances (EPS) increase antibiotic penetration 1,000-fold." Evaluate this compound claim.',
     'Both the rapid-antibiotic statement and EPS-penetration reason are factually false',
     [
       'Both the rapid-antibiotic statement and EPS-penetration reason are true and causally related',
@@ -525,7 +525,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.4', 'D3', 'intermediate', 'evaluate',
-    'Statement-and-Reason (Passage 2): "Oral-rinse aMMP-8 testing (>20 ng/mL) flags periodontal tissue destruction earlier than dental X-rays BECAUSE host neutrophils release active collagen-degrading MMP-8 before bone loss becomes radiographically visible." Evaluate.',
+    'Passage 2: Periodontal Biofilms and aMMP-8.\n(P1) Subgingival dental plaque is not a loose film of germs but a structured, multispecies biofilm. Its bacteria are embedded in extracellular polymeric substances (EPS) that can reduce antibiotic penetration up to 1,000-fold, one reason established periodontal biofilms resist antibiotics given alone and persist for years.\n(P2) Much of the tissue damage is done by the host. Because the shielded biofilm persists, the immune response becomes chronic: neutrophils responding to Porphyromonas gingivalis release active matrix metalloproteinase-8 (aMMP-8), a collagenase that degrades the collagen of the periodontal ligament. The response meant to contain the infection thus helps destroy the tissue that anchors the tooth.\n(P3) Because this enzyme activity comes before bone loss, it can serve as an early warning. Point-of-care oral-rinse tests that flag aMMP-8 above 20 ng/mL can detect active tissue breakdown months before bone loss appears on radiographs. The test does not replace a periodontal examination, however: a high reading signals active breakdown that a clinician must still locate and confirm.\n\nQuestion: Statement-and-Reason: "Oral-rinse aMMP-8 testing (>20 ng/mL) flags periodontal tissue destruction earlier than dental X-rays BECAUSE host neutrophils release active collagen-degrading MMP-8 before bone loss becomes radiographically visible." Evaluate.',
     'Both the early-detection statement and neutrophil-aMMP-8 reason are true and causally related',
     [
       'Both the early-detection statement and neutrophil-aMMP-8 reason are true, yet causally unrelated',
@@ -540,7 +540,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.4', 'D3', 'advanced', 'evaluate',
-    'Statement-and-Reason (Passage 3): "One-piece yttria-stabilized zirconia implants are preferred over titanium for thin anterior gingiva aesthetics BECAUSE zirconia is tooth-colored and avoids titanium\'s grayish soft-tissue show-through." Evaluate.',
+    'Passage 3: Titanium vs. Zirconia Implants.\n(P1) A dental implant succeeds through osseointegration: direct structural and functional bonding between living alveolar bone and the implant surface, with no intervening layer of fibrous scar tissue.\n(P2) Grade-4 titanium remains the benchmark, with ten-year survival above 95%. It has drawbacks in particular situations: where the gingiva over the front teeth is thin, the metal can show through as a grayish shadow, and under acidic biofilm wear the surface can shed trace metallic particles.\n(P3) One-piece implants of yttria-stabilized zirconia address the aesthetic problem. They are tooth-colored and attract less plaque, so for thin anterior gingiva they are often preferred. They are not a universal replacement, however: as a ceramic, zirconia carries a risk of brittle fracture under the heavy bite loads on molars, and because the implant is a single piece, it offers less flexibility to adjust the angle of the restoration.\n\nQuestion: Statement-and-Reason: "One-piece yttria-stabilized zirconia implants are preferred over titanium for thin anterior gingiva aesthetics BECAUSE zirconia is tooth-colored and avoids titanium’s grayish soft-tissue show-through." Evaluate.',
     'Both the anterior-zirconia statement and tooth-colored reason are true and causally related',
     [
       'Both the anterior-zirconia statement and tooth-colored reason are true, yet causally unrelated',
@@ -555,7 +555,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.4', 'D3', 'intermediate', 'evaluate',
-    'Statement-and-Reason (Passage 3): "Grade-4 titanium implants achieve >95% ten-year clinical survival BECAUSE one-piece zirconia implants carry elevated brittle fracture risk under heavy molar loads." Evaluate.',
+    'Passage 3: Titanium vs. Zirconia Implants.\n(P1) A dental implant succeeds through osseointegration: direct structural and functional bonding between living alveolar bone and the implant surface, with no intervening layer of fibrous scar tissue.\n(P2) Grade-4 titanium remains the benchmark, with ten-year survival above 95%. It has drawbacks in particular situations: where the gingiva over the front teeth is thin, the metal can show through as a grayish shadow, and under acidic biofilm wear the surface can shed trace metallic particles.\n(P3) One-piece implants of yttria-stabilized zirconia address the aesthetic problem. They are tooth-colored and attract less plaque, so for thin anterior gingiva they are often preferred. They are not a universal replacement, however: as a ceramic, zirconia carries a risk of brittle fracture under the heavy bite loads on molars, and because the implant is a single piece, it offers less flexibility to adjust the angle of the restoration.\n\nQuestion: Statement-and-Reason: "Grade-4 titanium implants achieve >95% ten-year clinical survival BECAUSE one-piece zirconia implants carry elevated brittle fracture risk under heavy molar loads." Evaluate.',
     'Both the titanium-survival statement and zirconia-fracture reason are true, yet causally unrelated',
     [
       'Both the titanium-survival statement and zirconia-fracture reason are true and causally related',
@@ -570,7 +570,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.4', 'D3', 'foundational', 'evaluate',
-    'Statement-and-Reason (Passage 4): "Broad-spectrum chlorhexidine mouthwash can occasionally raise resting blood pressure BECAUSE it wipes out beneficial oral nitrate-reducing commensal bacteria alongside pathogens." Evaluate.',
+    'Passage 4: Oral Phage and CRISPR Therapy.\n(P1) Broad-spectrum mouthwashes such as chlorhexidine kill beneficial bacteria along with pathogens. Among the casualties are commensal bacteria that reduce dietary nitrate to nitrite, a step in the body’s production of nitric oxide, which helps blood vessels relax; wiping them out has been linked to occasional rises in resting blood pressure.\n(P2) Researchers are therefore developing narrower tools. Engineered lytic bacteriophages, viruses that infect bacteria, can carry a CRISPR-Cas9 payload programmed to cleave virulence genes strictly inside Streptococcus mutans, a leading cause of tooth decay, while sparing the commensal flora around it.\n(P3) Obstacles remain. Bacteria can rapidly mutate the surface receptor a phage uses to attach, making a single phage useless. Researchers propose multi-phage "cocktails" that target three distinct surface receptors simultaneously, since a bacterium would need to change all three at once. Even so, human safety trials are still in early Phase I.\n\nQuestion: Statement-and-Reason: "Broad-spectrum chlorhexidine mouthwash can occasionally raise resting blood pressure BECAUSE it wipes out beneficial oral nitrate-reducing commensal bacteria alongside pathogens." Evaluate.',
     'Both the chlorhexidine-BP statement and nitrate-commensal reason are true and causally related',
     [
       'Both the chlorhexidine-BP statement and nitrate-commensal reason are true, yet causally unrelated',
@@ -585,7 +585,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.4', 'D3', 'advanced', 'evaluate',
-    'Statement-and-Reason (Passage 4): "CRISPR-armed oral bacteriophages are currently prescribed nationwide as first-line cavity rinses BECAUSE multi-phage cocktails target three bacterial surface receptors simultaneously." Evaluate.',
+    'Passage 4: Oral Phage and CRISPR Therapy.\n(P1) Broad-spectrum mouthwashes such as chlorhexidine kill beneficial bacteria along with pathogens. Among the casualties are commensal bacteria that reduce dietary nitrate to nitrite, a step in the body’s production of nitric oxide, which helps blood vessels relax; wiping them out has been linked to occasional rises in resting blood pressure.\n(P2) Researchers are therefore developing narrower tools. Engineered lytic bacteriophages, viruses that infect bacteria, can carry a CRISPR-Cas9 payload programmed to cleave virulence genes strictly inside Streptococcus mutans, a leading cause of tooth decay, while sparing the commensal flora around it.\n(P3) Obstacles remain. Bacteria can rapidly mutate the surface receptor a phage uses to attach, making a single phage useless. Researchers propose multi-phage "cocktails" that target three distinct surface receptors simultaneously, since a bacterium would need to change all three at once. Even so, human safety trials are still in early Phase I.\n\nQuestion: Statement-and-Reason: "CRISPR-armed oral bacteriophages are currently prescribed nationwide as first-line cavity rinses BECAUSE multi-phage cocktails target three bacterial surface receptors simultaneously." Evaluate.',
     'The nationwide-prescription statement is factually false, while the three-receptor cocktail reason is factually true',
     [
       'Both the nationwide-prescription statement and three-receptor cocktail reason are true and causally related',
@@ -600,7 +600,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.4', 'D3', 'intermediate', 'apply',
-    'Applied Transfer (Passage 1 & Passage 4): A preventive dentist wants to lower caries risk in an adult with anterior veneers and borderline hypertension without causing black staining OR elevating blood pressure. Which strategy best respects both passages?',
+    'Passage 1: Silver Diamine Fluoride and Enamel.\n(P1) Dental enamel is about 96% carbonated hydroxyapatite. When plaque bacteria ferment dietary sugars, the acids they produce can push plaque pH below 5.5, the critical pH at which hydroxyapatite begins to dissolve.\n(P2) A 38% solution of silver diamine fluoride (SDF), brushed onto a cavity, can arrest active carious lesions without drilling. Its two ions do different jobs: silver ions disrupt the membranes of the cariogenic bacteria inside the lesion, while fluoride converts hydroxyapatite into fluorapatite, whose critical pH is lower, about 4.5, so the treated mineral resists acid attack.\n(P3) The treatment has a visible cost. SDF permanently stains demineralized carious dentin black, although it leaves sound enamel unstained. Because the dark spots are conspicuous on front teeth, many patients and parents decline SDF for anterior lesions, which limits its cosmetic acceptance.\n\nPassage 4: Oral Phage and CRISPR Therapy.\n(P1) Broad-spectrum mouthwashes such as chlorhexidine kill beneficial bacteria along with pathogens. Among the casualties are commensal bacteria that reduce dietary nitrate to nitrite, a step in the body’s production of nitric oxide, which helps blood vessels relax; wiping them out has been linked to occasional rises in resting blood pressure.\n(P2) Researchers are therefore developing narrower tools. Engineered lytic bacteriophages, viruses that infect bacteria, can carry a CRISPR-Cas9 payload programmed to cleave virulence genes strictly inside Streptococcus mutans, a leading cause of tooth decay, while sparing the commensal flora around it.\n(P3) Obstacles remain. Bacteria can rapidly mutate the surface receptor a phage uses to attach, making a single phage useless. Researchers propose multi-phage "cocktails" that target three distinct surface receptors simultaneously, since a bacterium would need to change all three at once. Even so, human safety trials are still in early Phase I.\n\nQuestion: A preventive dentist wants to lower caries risk in an adult with anterior veneers and borderline hypertension without causing black staining OR elevating blood pressure. Which strategy best respects both passages?',
     'Avoid broad-spectrum chlorhexidine and anterior SDF, favoring targeted fluoride enamel protection and mechanical plaque control',
     [
       'Apply 38% SDF liberally onto anterior carious margins and prescribe twice-daily chlorhexidine indefinitely',
@@ -615,7 +615,7 @@ const RC_ITEMS = [
     ]
   ),
   mk(4, '4.4', 'D3', 'intermediate', 'evaluate',
-    'Statement-and-Reason (Passage 1): "SDF leaves intact sound tooth enamel completely unstained BECAUSE silver ions selectively destroy healthy human gingival fibroblasts on contact." Evaluate.',
+    'Passage 1: Silver Diamine Fluoride and Enamel.\n(P1) Dental enamel is about 96% carbonated hydroxyapatite. When plaque bacteria ferment dietary sugars, the acids they produce can push plaque pH below 5.5, the critical pH at which hydroxyapatite begins to dissolve.\n(P2) A 38% solution of silver diamine fluoride (SDF), brushed onto a cavity, can arrest active carious lesions without drilling. Its two ions do different jobs: silver ions disrupt the membranes of the cariogenic bacteria inside the lesion, while fluoride converts hydroxyapatite into fluorapatite, whose critical pH is lower, about 4.5, so the treated mineral resists acid attack.\n(P3) The treatment has a visible cost. SDF permanently stains demineralized carious dentin black, although it leaves sound enamel unstained. Because the dark spots are conspicuous on front teeth, many patients and parents decline SDF for anterior lesions, which limits its cosmetic acceptance.\n\nQuestion: Statement-and-Reason: "SDF leaves intact sound tooth enamel completely unstained BECAUSE silver ions selectively destroy healthy human gingival fibroblasts on contact." Evaluate.',
     'The unstained-enamel statement is factually true, while the fibroblast-destruction reason is factually false',
     [
       'Both the unstained-enamel statement and fibroblast-destruction reason are true and causally related',

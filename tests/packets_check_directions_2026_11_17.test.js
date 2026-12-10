@@ -102,7 +102,8 @@ describe('the builder', () => {
       // Keyboard shortcuts legend, and on-device Read Aloud controls to the shared packet shell.
       // 2026-11-29: a Math Fluency check is larger (more items, the keypad): about 357 KB with its recordings.
       // 2026-11-29: every check file is 358-368 KB now (the packets-check page says About 360 KB); the youngest-student checks were already 359 KB.
-      expect(Buffer.byteLength(made.html, 'utf8')).toBeLessThan(380000);
+      // Re-pinned 2026-12-09 from 380000 (391,569 B at most): growth from the 12-02 to 12-07 releases (over the old cap on CI too) plus about 7-8 KB of 12-08/09 Packets loader work.
+      expect(Buffer.byteLength(made.html, 'utf8')).toBeLessThan(415000);
     }
   });
 
@@ -314,7 +315,7 @@ describe('the pages', () => {
     const page = read('packets-check.html');
     expect(page).toContain('<script src="packets_check_directions.js" defer></script>');
     expect(read('packets-check.js')).toContain('directions: window.AlloPacketCheckDirections || null');
-    expect(page).toContain('About 360 KB: each file carries a recording of its directions in a computer voice, which plays only when the student presses Hear the directions.');
+    expect(page).toContain('About 400 KB: each file carries a recording of its directions in a computer voice, which plays only when the student presses Hear the directions.');
     expect(page).not.toContain('A check file has no sound');
     expect(read('packets-it.html')).toContain('holds a recording of its directions, made ahead of time with the same computer voice and stored on this site with the page; it plays only when the student presses Hear the directions, and the results say how often that was.');
     const doc = read('docs/packets-file-formats.md');

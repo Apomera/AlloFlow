@@ -25,8 +25,13 @@ const _pe = dp.indexOf('\n  };', _ps) + '\n  };'.length;
 if (span.length < 100 || _ps === -1 || _pe < 0) throw new Error('extraction markers for proposeRestyles missing');
 if (helpers.length < 100 || !/_untrustedPromptDataBlock/.test(helpers)) throw new Error('extraction markers for the untrusted-prompt helpers missing');
 const propSrc = dp.slice(_ps, _pe).replace('const proposeRestyles', 'var proposeRestyles');
+// 07ab565373 parses the model reply with the file-level prototype-safe reviver (line 2 of the file); without
+// it the parse threw inside proposeRestyles' own try/catch and every run quietly returned null.
+const _rv = dp.indexOf('const _dpSafeJsonReviver = ');
+const reviver = dp.slice(_rv, dp.indexOf('\n', _rv));
+if (_rv === -1 || !/__proto__/.test(reviver)) throw new Error('extraction marker for _dpSafeJsonReviver missing');
 const make = (callGemini) => new Function('callGemini', 'stripFence',
-  helpers + '\n' + span + '\n' + propSrc + '\nreturn proposeRestyles;'
+  reviver + '\n' + helpers + '\n' + span + '\n' + propSrc + '\nreturn proposeRestyles;'
 )(callGemini, (s) => String(s || '').replace(/```json|```/gi, '').trim());
 
 const DOC = '<body>'

@@ -20,7 +20,8 @@ function optionsAfter(src, anchor) {
 
 describe('tour counts match the tools', () => {
   it('graphic organizer formats', () => {
-    const formats = optionsAfter(panels, '<option value="Venn Diagram">');
+    // 674ad195a5 added a shorter blank-outline <select> (also with Venn) earlier in the file; anchor on the outline picker itself.
+    const formats = optionsAfter(panels, 'data-help-key="outline_structure"');
     expect(formats.length).toBeGreaterThan(10);
     expect(tour.outline_text).toContain('into ' + formats.length + ' graphic organizer formats');
     expect(tour.outline_text).toContain('from the ' + formats.length + ' available types');

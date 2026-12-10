@@ -11592,7 +11592,8 @@
     "mailbox_script_copied_with_key": "¡Copiado! Tu token privado de administrador se ha integrado en el script y aparece prerrellenado abajo.",
     "auto_captured_snapshots": "📸 Se han capturado automáticamente {count} captura(s) de manipulativos",
     "create_adapted_copy_first": "Crea una copia adaptada para modificar la redacción de un texto original.",
-    "citation_safe_retained": "El ajuste modificó una cita de fuente, así que se ha conservado la versión original con citas protegidas."
+    "citation_safe_retained": "El ajuste modificó una cita de fuente, así que se ha conservado la versión original con citas protegidas.",
+    "project_file_too_large_64mb": "Este archivo de proyecto supera el límite de seguridad de 64 MB del navegador."
   },
   "analysis": {
     "passage_versions_not_needed": "No es necesario",
@@ -13393,7 +13394,10 @@
     "worksheet_no_words": "No hay palabras de vocabulario disponibles para la ficha de trabajo.",
     "open_in_glossary": "Mostrar en el glosario",
     "vocab_tier_label": "Nivel de vocabulario",
-    "example_label": "Ejemplo"
+    "example_label": "Ejemplo",
+    "edit_tier_core": "Vocabulario básico (cotidiano)",
+    "label_tier1": "Básico",
+    "tier_badge_core": "Vocabulario cotidiano"
   },
   "glossary_health": {
     "composite_accuracy": "Exactitud Compuesta",
@@ -15563,7 +15567,7 @@
     "keyboard_reorder": "Usa Alt más Flecha arriba o Flecha abajo para reordenar.",
     "position": "Posición",
     "share_pack_not_ready": "La función para compartir aún se está preparando — inténtalo de nuevo en un momento.",
-    "visualize_unit_tooltip": "Abrir esta unidad en Red de Aprendizaje: Ruta de Unidad",
+    "visualize_unit_tooltip": "Abrir esta unidad en Learning Web: Ruta de Unidad",
     "move_all_label": "Mover los {count} a",
     "move_shown_label": "Mover los {count} mostrados a",
     "move_all_choose": "Elige una unidad",
@@ -19800,6 +19804,8 @@
     "take_home_player_progress_all": "Pregunta {n} de {total} en total",
     "take_home_player_tools_choices": "Leer las opciones al abrir una pregunta",
     "take_home_player_tools_choices_hint": "Cada opción se reproduce o se lee en voz alta por turno. Pulsa Detener o elige una respuesta para parar.",
+    "take_home_player_tools_fewer": "Menos palabras",
+    "take_home_player_how_to_play": "Cómo jugar",
     "take_home_player_hear_all": "Escuchar todas",
     "take_home_player_hear_all_name": "Escuchar todas las opciones, una por una",
     "take_home_player_hear_all_stop": "Detener",
@@ -23034,7 +23040,7 @@
         "tip": "Usa AlloHaven para bloques cortos de concentración durante el trabajo independiente. Los estudiantes ven su propio progreso sin compararse con sus compañeros."
       },
       "learning_web": {
-        "title": "Red de Aprendizaje",
+        "title": "Learning Web",
         "desc": "Un mapa accesible de estándares, conceptos, lecciones y evidencias. Explora las conexiones u organiza las lecciones en una ruta de unidad.",
         "inputs_1": "Un tema, un estándar o una lección",
         "inputs_2": "Para docentes: lecciones para ordenar",
@@ -24941,7 +24947,8 @@
     "share_policy_ai_off": "Recursos preparados por profesores abiertos para estudiantes con la generación de IA desactivada.",
     "share_policy_byok": "Los recursos preparados por profesores se abren con IA personal opcional. Los estudiantes suministran y prueban su propio proveedor.",
     "shared_links": "Encuestas, registros y enlaces compartidos",
-    "document_builder_subtitle": "Edita, da estilo y previsualiza todos los formatos"
+    "document_builder_subtitle": "Edita, da estilo y previsualiza todos los formatos",
+    "share_with_students": "Compartir con el alumnado"
   },
   "export_status": {
     "lib_loading": "Biblioteca de compresión cargando...",
@@ -25171,8 +25178,8 @@
     "professional_dev_title": "Desarrollo Profesional",
     "research_suite_desc": "Dirige un estudio con nombre: seguimiento de IRB, procedencia del consentimiento, instrumentos Likert, registros de fidelidad y exportación del paquete del estudio.",
     "research_suite_title": "Suite de Investigación",
-    "throughline_desc": "Organiza lecciones en una secuencia enseñable y luego inspecciona estándares vinculados y evidencias en la Red de Aprendizaje compartida.",
-    "throughline_title": "Red de Aprendizaje: Ruta de Unidad",
+    "throughline_desc": "Organiza lecciones en una secuencia enseñable y luego inspecciona estándares vinculados y evidencias en la Learning Web compartida.",
+    "throughline_title": "Learning Web: Ruta de Unidad",
     "video_studio_desc": "Graba, recorta, subtitula y exporta vídeos cortos, con herramientas de indicaciones para NotebookLM y otras herramientas de vídeo con IA.",
     "video_studio_title": "Estudio de Vídeo",
     "whiteboard_desc": "Bosqueja ideas, crea diagramas y mapea el pensamiento con organizadores gráficos y exportación de imagen en un clic.",
@@ -25227,7 +25234,7 @@
       "edited": "· editado",
       "help_me_build_a_lesson": ": Ayúdame a diseñar una lección",
       "leadership_hub": ": Centro de Dirección",
-      "learning_web_unit_path": ": Red de Aprendizaje: Ruta de unidad",
+      "learning_web_unit_path": ": Learning Web: Ruta de unidad",
       "lumen": ": Lumen",
       "page_designer": ": Diseñador de Páginas",
       "pdf_accessibility": ": Accesibilidad PDF",
@@ -25261,8 +25268,8 @@
     "litlab_desc": "Da vida a las historias con voces de personajes y análisis literario",
     "poettree_title": "PoetTree",
     "poettree_desc": "Escribe poemas con andamiajes de forma, análisis de rima y métrica, y comentarios de IA",
-    "throughline_desc": "Organiza las lecciones como una ruta de unidad y luego explora los estándares y las evidencias vinculadas en la Red de Aprendizaje compartida",
-    "throughline_title": "Red de Aprendizaje: Ruta de Unidad",
+    "throughline_desc": "Organiza las lecciones como una ruta de unidad y luego explora los estándares y las evidencias vinculadas en la Learning Web compartida",
+    "throughline_title": "Learning Web: Ruta de Unidad",
     "open_groove_desc": "Crea ritmos, moldea sintetizadores y conecta patrones con composición y notación reales.",
     "open_groove_title": "Estudio Open Groove",
     "reading_library_desc": "Explora libros ilustrados, lecturas más largas, libros de texto y fuentes primarias",
@@ -30972,8 +30979,8 @@
     "open_live_session_center": "Abrir Centro de sesión en directo",
     "open_live_session_center_done": "Centro de sesión en directo abierto.",
     "open_live_session_center_hint": "Encuestas, grupos, Pictionary y controles de la sesión",
-    "open_mind_map": "Abrir Red de aprendizaje: Ruta de unidad",
-    "open_mind_map_done": "Red de aprendizaje: Ruta de unidad abierta.",
+    "open_mind_map": "Abrir Learning Web: Ruta de unidad",
+    "open_mind_map_done": "Learning Web: Ruta de unidad abierta.",
     "open_mind_map_hint": "Organiza lecciones y explora estándares vinculados, evidencias y conexiones de la unidad",
     "open_pictionary_host": "Iniciar Pictionary de conceptos",
     "open_pictionary_host_done": "Pictionary de conceptos abierto. Elige un concepto e inicia la ronda desde ahí.",
@@ -37175,7 +37182,7 @@
     "alignment_graph": "Grafo de estándares",
     "alignment_graph_3d": "Grafo de estándares y evidencias en 3D",
     "alignment_graph_3d_controls": "Arrastra para orbitar · desplázate para acercar · elige un nodo para ver los detalles. El mismo orden de lectura sigue disponible sin WebGL.",
-    "alignment_graph_3d_title": "Explora los estándares, las evidencias y los hallazgos guardados como una Red de Aprendizaje espacial",
+    "alignment_graph_3d_title": "Explora los estándares, las evidencias y los hallazgos guardados como una Learning Web espacial",
     "alignment_graph_intro": "Contexto de solo lectura del grafo de auditoría exportado. Solo se muestran las relaciones guardadas de forma explícita; los filtros no crean afirmaciones de alineación.",
     "alignment_graph_invalid": "El grafo de estándares y evidencias no está disponible.",
     "alignment_graph_panel": "Grafo de conocimiento de estándares",
@@ -37319,7 +37326,7 @@
     "lanes": "Carriles",
     "lanes_arranged": "Organizado en carriles",
     "lanes_title": "Agrupa las lecciones en hilos o fases (carriles)",
-    "learning_web_alignment_title": "Red de Aprendizaje: estándares y evidencias",
+    "learning_web_alignment_title": "Learning Web: estándares y evidencias",
     "lesson_label": "Lección",
     "lesson_missing": "Esta lección no está en el archivo de la unidad.",
     "lesson_missing_short": "Falta la lección",
@@ -38982,7 +38989,7 @@
       "implication": "Comprobación de implicaciones",
       "pilot": "Piloto o ensayo pequeño",
       "pre-mortem": "Pre-mortem: imaginar por qué falló",
-      "prototype": "Comprobación de prototipo o modelo",
+      "prototype_build": "Comprobación de prototipo o modelo",
       "source-audit": "Auditoría de fuentes y evidencia",
       "stakeholder-check": "Comprobación de impacto en partes interesadas",
       "stakeholder-response": "Comprobación de respuesta de partes interesadas",
@@ -42872,7 +42879,10 @@
     "memory_aid": "Estudio de apoyos de memoria",
     "note_taking": "Plantilla de toma de apuntes",
     "outline": "Organizador visual",
-    "words_help_memory_aid": "Usa un solo idioma por lista, hasta 40 términos. La IA crea pistas de memoria para tus términos exactos. Revísalas antes de compartir."
+    "words_help_memory_aid": "Usa un solo idioma por lista, hasta 40 términos. La IA crea pistas de memoria para tus términos exactos. Revísalas antes de compartir.",
+    "blank_note_template_label": "Plantilla",
+    "blank_outline_layout_label": "Diseño del organizador",
+    "blank_frame_type_label": "Formato de apoyo de escritura"
   },
   "studio": {
     "recovery_close_failed": "Los últimos cambios no se han podido guardar en este dispositivo. Descarga una copia del proyecto antes de salir.",

@@ -108,7 +108,7 @@ describe('Road Ready yl36: the AI choice at a yellow (rrAiYellowStops)', () => {
 
   it('the cross-street drivers use the same choice (the yellow used to stop them at any distance)', () => {
     const block = cut('var crossExitClear = intersectionExitClear(', 'var railStopDistance = Infinity;');
-    expect(block).toContain("rrAiYellowStops(t, s, 'cross', distToCross,");
+    expect(block).toContain("rrAiYellowStops(_rrItem, s, 'cross', distToCross,");
     expect(block).toContain("crossIndication !== 'flashing_yellow' && !crossYellowGo) || !crossExitClear) {");
   });
 });

@@ -745,14 +745,13 @@ function parseGradeLevelToNum(g) {
 }
 
 function gradeBandExpectations(grade) {
-  // Approximate Beck/McKeown norms for academic vocabulary load per ~500-word
-  // lesson, scaled by grade band. Values are conservative starting points;
-  // teachers can override when interpreting.
-  if (grade <= 2)  return { tier2: 4,  tier3: 2,  band: 'K-2'    };
-  if (grade <= 5)  return { tier2: 8,  tier3: 5,  band: '3-5'    };
-  if (grade <= 8)  return { tier2: 14, tier3: 9,  band: '6-8'    };
-  if (grade <= 12) return { tier2: 22, tier3: 15, band: '9-12'   };
-  return                 { tier2: 30, tier3: 22, band: 'College' };
+  // The most new words one glossary should ask students to learn. These are working limits, not
+  // published norms; a short list taught well beats a long one, so there is no minimum.
+  if (grade <= 2)  return { maxWords: 10, band: 'K-2'    };
+  if (grade <= 5)  return { maxWords: 10, band: '3-5'    };
+  if (grade <= 8)  return { maxWords: 12, band: '6-8'    };
+  if (grade <= 12) return { maxWords: 15, band: '9-12'   };
+  return                  { maxWords: 20, band: 'College' };
 }
 
 const AUDIT_STATUS_VALUES = ['Aligned', 'Partially Aligned', 'Not Aligned', 'Not evaluated', 'Not applicable', 'Compute failed'];
@@ -821,10 +820,24 @@ function applyAuditReviewStatus(dimension, review) {
   if (!dimension || !review || dimension.notApplicable || dimension.notEvaluated || dimension.computeFailed) return dimension;
   const reviewedStatus = normalizeAuditStatus(review.status, null);
   if (AUDIT_STATUS_RANK[reviewedStatus] === undefined) return dimension;
-  dimension.status = worseAuditStatus(dimension.status, reviewedStatus);
+  const ownStatus = dimension.status;
+  dimension.status = worseAuditStatus(ownStatus, reviewedStatus);
   dimension.reviewedStatus = reviewedStatus;
+  if (dimension.status !== ownStatus) dimension.loweredByReview = true;
   return dimension;
 }
+
+// Pacing is a rule of thumb, so one AI opinion may lower it a step but may not fail it
+// (and block the whole lesson) unless the app's own timing check failed too.
+function applyAuditPacingReview(dimension, review) {
+  const ownStatus = dimension && dimension.status;
+  applyAuditReviewStatus(dimension, review);
+  if (dimension && dimension.status === 'Not Aligned' && ownStatus !== 'Not Aligned') dimension.status = 'Partially Aligned';
+  return capMissingPacingEvidence(dimension);
+}
+
+// Without this, reviewers rate against an ideal lesson and almost nothing is "Aligned".
+const AUDIT_STATUS_RUBRIC = '\n\nHOW TO CHOOSE A STATUS (compare with a solid everyday classroom lesson, not a perfect one):\n- "Aligned": ready to teach as it is. Small improvements may still be possible.\n- "Partially Aligned": teachable, but you can name a specific gap that would noticeably hold some students back.\n- "Not Aligned": should not be taught as it is, because a serious problem would block learning or mislead students. Use it rarely.\nHaving suggestions to offer is not by itself a reason to lower a status. The narrative must explain the status you chose.';
 
 const AUDIT_LANGUAGE_NAME_TAGS = {
   english: 'en', spanish: 'es', french: 'fr', german: 'de', italian: 'it', portuguese: 'pt', dutch: 'nl',
@@ -968,6 +981,14 @@ function _analysisAwaitingCheck(artifact) {
 function _auditReadableData(artifact) {
   const data = artifact && artifact.data;
   const record = value => !!value && typeof value === 'object' && !Array.isArray(value);
+  if (artifact && artifact.type === 'image' && record(data)) {
+    const { prompt, style, ...shown } = data;
+    if (record(shown.visualPlan) && Array.isArray(shown.visualPlan.panels)) {
+      const { layout, ...plan } = shown.visualPlan;
+      shown.visualPlan = { ...plan, panels: plan.panels.map(panel => { if (!record(panel)) return panel; const { prompt: drawing, ...rest } = panel; return rest; }) };
+    }
+    return shown;
+  }
   if (!artifact || artifact.type !== 'analysis' || !record(data)) return data;
   if (_analysisAwaitingCheck(artifact)) return { originalText: data.originalText, ...(data.analysisNeedsRecheck ? { analysisNeedsRecheck: true } : { analysisIncomplete: true }) };
   const asText = value => typeof value === 'string' ? value : typeof value === 'number' ? String(value) : '';
@@ -1030,6 +1051,8 @@ function _collectAuditStrings(value, out, seen, depth) {
     // Generation metadata and teacher-only review fields (quiz scoring policy,
     // mode labels, distractor reviews, template ids) are not curriculum text.
     if (/^(?:mode|modeLabel|modeIcon|scoringPolicy|smartSkips|itemCountMismatch|requestedItemTypeMix|actualItemTypeMix|requestedReflectionCount|distractorReview|distractorQuality|factCheck|conceptLabel|templateType|lessonRef|schemaVersion|resourceId|selectionMode|selectedTypes|authorshipMode|reflectionLevel|provenance|fingerprint|contentFingerprint|status|kind|variant|version)$/i.test(key)) return;
+    // Instructions for drawing a picture, and records of how its description was made, are never shown.
+    if (/^(?:imagenPrompts?|imagePrompts?|optionImagePrompts?|iconPrompt|visualPrompt|motionPrompt|videoPrompt|negativePrompt|artworkCredit|\w*altHash|\w*altSource|imageSource)$/i.test(key)) return;
     _collectAuditStrings(value[key], out, seen, depth + 1);
   });
 }
@@ -1197,8 +1220,25 @@ function _auditReadingItems(artifacts) {
   const api = typeof window !== 'undefined' && window.AlloModules?.InstructionalContext;
   return typeof api?.ensureReadingSourcePairs === 'function' ? api.ensureReadingSourcePairs(items) : items;
 }
-function _auditTextAccessEvidence(artifacts) {
+// Flesch-Kincaid is rough, so only a clear mismatch (more than this many grades outside the lesson's
+// range) counts against a reading.
+const AUDIT_READING_LEVEL_SLACK = 2;
+function _auditReadingLevel(text, grade, calculateReadability) {
+  const api = typeof window !== 'undefined' && window.AlloModules?.InstructionalContext;
+  const target = api?.getComplexityTarget?.(grade);
+  if (!target || typeof api.measureSourceComplexity !== 'function' || typeof calculateReadability !== 'function') return null;
+  const body = stripAuditCitationMarkup(text);
+  const words = _tokenizeAuditWords(body, 'en');
+  if (words.length < 100 || !_auditReadsAsEnglish(words)) return null;
+  const measured = api.measureSourceComplexity(body, calculateReadability)?.displayFleschKincaidGrade;
+  if (!Number.isFinite(measured)) return null;
+  const { min, max } = target.fkRange;
+  const fit = measured < min - AUDIT_READING_LEVEL_SLACK ? 'below' : measured > max + AUDIT_READING_LEVEL_SLACK ? 'above' : 'fits';
+  return { measured, grade: target.label, fit };
+}
+function _auditTextAccessEvidence(artifacts, options = {}) {
   const safe = _auditReadingItems(artifacts);
+  const primaryReadings = [];
   const evidence = {
     primaryArtifactIds: [],
     supportedPrimaryArtifactIds: [],
@@ -1210,6 +1250,7 @@ function _auditTextAccessEvidence(artifacts) {
     legacySourceArtifactIds: [],
     primaryWithCurrentComplexityEvidenceIds: [],
     stalePrimaryComplexityEvidenceIds: [],
+    readingLevelChecks: [],
   };
   safe.forEach(function (artifact) {
     if (!artifact) return;
@@ -1218,7 +1259,10 @@ function _auditTextAccessEvidence(artifacts) {
     const primaryText = _auditPrimaryTextValue(artifact);
     const isAuthorizedAdaptedPrimary = profile.form !== 'adapted' || profile.replacementAuthorization.authorized === true;
     const validOriginal = profile.form === 'same-text-supported' || (artifact.type === 'simplified' && profile.form === 'original') ? _auditIsSupportedOriginal(artifact) : true;
-    if (profile.role === 'primary' && isAuthorizedAdaptedPrimary && validOriginal && primaryText && id) evidence.primaryArtifactIds.push(id);
+    if (profile.role === 'primary' && isAuthorizedAdaptedPrimary && validOriginal && primaryText && id) {
+      evidence.primaryArtifactIds.push(id);
+      primaryReadings.push({ id, text: primaryText, grade: options.grade || profile.complexity.requestedGrade });
+    }
     if (profile.role === 'primary' && profile.form === 'adapted' && !profile.replacementAuthorization.authorized && id) {
       evidence.unauthorizedPrimaryAdaptationIds.push(id);
     }
@@ -1239,7 +1283,30 @@ function _auditTextAccessEvidence(artifacts) {
       }
     }
   });
-  const hasPrimary = evidence.primaryArtifactIds.length > 0;
+  // The teacher's own text in the source box is also the lesson's main reading.
+  let primaryFromSourceBox = false;
+  if (!primaryReadings.length && !evidence.supplementalArtifactIds.length && !evidence.legacySourceArtifactIds.length && !evidence.unauthorizedPrimaryAdaptationIds.length) {
+    const source = collectAuditText(artifacts, options);
+    if (source.sourceSelection === 'designated-primary' && !source.sourceArtifactId && source.sourceText) {
+      primaryFromSourceBox = true;
+      primaryReadings.push({ id: null, text: source.sourceText, grade: options.grade });
+    }
+  }
+  // A reading that was not adapted from anything on record and was never given a role.
+  const unmarkedReadings = safe.filter(function (artifact) {
+    return artifact?.type === 'simplified' && _auditPrimaryTextValue(artifact) && _auditInstructionalText(artifact).role === 'unspecified'
+      && !artifact.sourceSnapshot && !artifact.config?.sourceSnapshot && !artifact.inputArtifactId && !artifact.config?.inputArtifactId
+      && !artifact.instructionalText && !artifact.config?.instructionalText;
+  });
+  const hasUnmarkedReading = unmarkedReadings.length > 0;
+  // With only one reading there is nothing to choose between, so do not ask which one is the main reading.
+  let primaryFromOnlyReading = false;
+  if (unmarkedReadings.length === 1 && !primaryReadings.length && !evidence.supplementalArtifactIds.length && !evidence.legacySourceArtifactIds.length
+    && safe.filter(artifact => ['simplified', 'analysis'].includes(artifact?.type) && _auditPrimaryTextValue(artifact)).length === 1) {
+    primaryFromOnlyReading = true;
+    primaryReadings.push({ id: unmarkedReadings[0].id == null ? null : String(unmarkedReadings[0].id), text: _auditPrimaryTextValue(unmarkedReadings[0]), grade: options.grade });
+  }
+  const hasPrimary = primaryReadings.length > 0;
   const hasLegacySource = evidence.legacySourceArtifactIds.length > 0;
   const hasSupplementalWithoutPrimary = evidence.supplementalArtifactIds.length > 0 && !hasPrimary && !hasLegacySource;
   let status = 'Aligned';
@@ -1254,9 +1321,23 @@ function _auditTextAccessEvidence(artifacts) {
   } else if (!hasPrimary && hasLegacySource) {
     if (status === 'Aligned') status = 'Partially Aligned';
     recommendations.push('A source text is available through analysis, but its instructional role is unspecified. Confirm which artifact is the primary text and verify its grade-level complexity.');
+  } else if (!hasPrimary && hasUnmarkedReading) {
+    if (status === 'Aligned') status = 'Partially Aligned';
+    recommendations.push('The lesson has a reading, but it is not marked as the main reading. Confirm that it is the text every student should work with.');
   } else if (!hasPrimary && !hasLegacySource) {
     if (status === 'Aligned') status = 'Not evaluated';
     recommendations.push('No primary text was identified in the audit scope. Add or designate the primary text before evaluating grade-level access.');
+  } else if (typeof options.calculateReadability === 'function') {
+    // Measure the reading now rather than marking the lesson down because nobody has yet.
+    primaryReadings.forEach(function (reading) {
+      const level = _auditReadingLevel(reading.text, reading.grade, options.calculateReadability);
+      if (!level) return;
+      evidence.readingLevelChecks.push({ id: reading.id, measured: level.measured, grade: level.grade, fit: level.fit });
+      if (reading.id && !evidence.primaryWithCurrentComplexityEvidenceIds.includes(reading.id)) evidence.primaryWithCurrentComplexityEvidenceIds.push(reading.id);
+      if (level.fit === 'fits') return;
+      if (status === 'Aligned') status = 'Partially Aligned';
+      recommendations.push(`The main reading measures at about grade ${level.measured}, which looks too ${level.fit === 'above' ? 'hard' : 'easy'} for ${level.grade}. ${level.fit === 'above' ? 'Add supports such as a glossary and read-aloud, or use a simpler text.' : 'Check whether students need a more complex text.'}`);
+    });
   } else if (evidence.primaryWithCurrentComplexityEvidenceIds.length === 0) {
     if (status === 'Aligned') status = 'Partially Aligned';
     recommendations.push(evidence.stalePrimaryComplexityEvidenceIds.length > 0
@@ -1266,10 +1347,15 @@ function _auditTextAccessEvidence(artifacts) {
   return Object.assign(evidence, {
     status,
     hasPrimary,
+    primaryFromSourceBox,
+    primaryFromOnlyReading,
+    primaryNote: primaryFromOnlyReading ? 'This lesson has one reading, so the audit treats it as the main reading.'
+      : primaryFromSourceBox ? 'The audit treats the text in the source box as the main reading.' : '',
+    hasUnmarkedReading,
     hasLegacySource,
     hasSupplementalWithoutPrimary,
     recommendations,
-    notes: 'Text role and authorization come only from stored instructional metadata. Legacy resources remain unspecified; this audit never infers an IEP, legal modification, or educator authorization.',
+    notes: 'Text role and authorization come only from stored instructional metadata. Legacy resources remain unspecified, except that the only reading in a lesson counts as its main reading; this audit never infers an IEP, legal modification, or educator authorization.',
   });
 }
 
@@ -1569,7 +1655,7 @@ function applyAuditDokEstimate(engagement, estimate) {
   engagement.dokSource = 'llm-estimated';
   if (estimate.distribution.L1 > 80) engagement.status = worseAuditStatus(engagement.status, 'Partially Aligned');
 }
-function harvestExistingAuditSignals(artifacts) {
+function harvestExistingAuditSignals(artifacts, sourceOptions) {
   const out = {
     readingLevels: [],         // from analysis items: ranges + explanations
     accuracyRatings: [],       // from analysis items: rating + reason + counts
@@ -1580,7 +1666,7 @@ function harvestExistingAuditSignals(artifacts) {
     scaffoldCounts: { sentenceFrames: 0, simplifiedTexts: 0, leveledGlossary: 0 },
     multimodal: { text: false, image: false, audio: false, interactive: false },
     distinctTypes: new Set(),
-    textAccess: _auditTextAccessEvidence(artifacts),
+    textAccess: _auditTextAccessEvidence(artifacts, sourceOptions),
   };
   artifacts.forEach(item => {
     if (!item || !item.type) return;
@@ -1769,13 +1855,14 @@ function computeEngagementVariety(harvest, artifacts) {
 function computeContentAccuracy(harvest) {
   const ratings = harvest.accuracyRatings || [];
   const totalAnalyses = ratings.length;
-  let highCount = 0, mediumCount = 0, lowCount = 0;
+  let highCount = 0, mediumCount = 0, lowCount = 0, uncheckedCount = 0;
   let totalVerifiedFacts = 0, totalDiscrepancies = 0;
   ratings.forEach(r => {
     const rating = String(r.rating || '').toLowerCase();
     if (rating.indexOf('high') >= 0) highCount++;
     else if (rating.indexOf('low') >= 0 || rating.indexOf('poor') >= 0) lowCount++;
-    else mediumCount++;
+    else if (/medium|moderate|mixed|partial/.test(rating)) mediumCount++;
+    else uncheckedCount++; // "Not web-verified" and the like: nothing was found wrong, so it is not a rating
     totalVerifiedFacts += r.verifiedFactCount || 0;
     totalDiscrepancies += r.discrepancyCount || 0;
   });
@@ -1798,21 +1885,68 @@ function computeContentAccuracy(harvest) {
       status = 'Partially Aligned';
       recommendations.push(`${mediumCount} analysis returned Medium accuracy. Consider adding citations or rephrasing claims that the AI could not fully verify.`);
     }
+    if (uncheckedCount > 0) {
+      if (status === 'Aligned' && highCount === 0) status = 'Not evaluated';
+      recommendations.push((status === 'Not evaluated' ? 'The facts have not been checked on the web, so accuracy was not scored.' : 'Some of the facts have not been checked on the web.')
+        + ' Analyze the source text again, or check the key facts yourself.');
+    }
   }
   return {
     status,
-    notEvaluated: totalAnalyses === 0,
+    notEvaluated: status === 'Not evaluated',
     totalAnalyses,
-    accuracyRatingCounts: { high: highCount, medium: mediumCount, low: lowCount },
+    accuracyRatingCounts: { high: highCount, medium: mediumCount, low: lowCount, unchecked: uncheckedCount },
     totalVerifiedFacts,
     totalDiscrepancies,
     sampleVerifications: ratings.slice(0, 5),
     recommendations,
-    notes: 'Aggregated from analyze-source-text accuracy passes. Each analysis already runs Google-Search-grounded verification when generated; this section aggregates those results across the curriculum.',
+    notes: 'Combines the accuracy results from Analyze Source Text. That check uses Google Search when it is available; otherwise the rating is the AI\'s own estimate.',
   };
 }
 
 // ─── Content accessibility (deterministic) ──────────────────────────────
+// Only what students read. A source analysis counts for its source text, not for the report about it.
+function _auditStudentText(item) {
+  if (!item || (item.type !== 'analysis' && TEACHER_FACING_AUDIT_TYPES.has(item.type))) return '';
+  const data = item.type === 'analysis' ? _auditReadableData(item) : null;
+  if (!data || typeof data !== 'object') return extractAuditArtifactText(item);
+  return extractAuditArtifactText({ type: 'source-text', data: [data.originalText, data.rawEnglishText, data.sourceTranslations] });
+}
+// The longest run of running text. Each list item or table row is its own block.
+function _auditLongestPassage(text) {
+  let longest = 0, run = 0;
+  String(text || '').replace(/<\/?(?:p|div|li|ul|ol|tr|td|th|table|h[1-6]|section|article|blockquote)\b[^>]*>/gi, '\n\n').replace(/<br\b[^>]*>/gi, '\n')
+    .replace(/<\/?[a-z][^>]*>/gi, ' ').replace(/\]\([^)\s]*\)/g, ']').split(/\r?\n/).forEach(function (line) {
+      if (!line.trim() || /^\s*---/.test(line)) { run = 0; return; }
+      if (/^\s*(?:#+\s|[-*+•]\s|\d{1,3}[.)]\s|\|)/.test(line)) run = 0;
+      run += (line.match(/[^\s|]+/g) || []).length;
+      if (run > longest) longest = run;
+    });
+  return longest;
+}
+// A color is a problem only when students must see it to follow a direction or read a picture,
+// and the sentence gives no other cue. "The sky scatters the blue part of sunlight" is just a description.
+const AUDIT_COLOR_WORD = '(?:red|blue|green|yellow|orange|purple|pink)';
+const AUDIT_COLOR_ONLY_RES = [
+  '\\b(?:click|tap|press|choose|select|circle|pick|find|look\\s+at|see|use|read|answer|follow|match|sort|drag|put|place|write|fill\\s+in|complete|check|trace|point\\s+to|go\\s+to|start\\s+(?:at|with)|in|inside)(?:\\s+(?:only|all|in|on|from|inside|of|with|words|items|cards)){0,3}\\s+the\\s+' + AUDIT_COLOR_WORD + '\\s+(?:ones?|sections?|areas?|box(?:es)?|circles?|highlights?|regions?|parts?|text|words?|lines?|arrows?)\\b',
+  '\\bhighlighted?\\s+in\\s+' + AUDIT_COLOR_WORD + '\\b',
+  '\\bshown\\s+in\\s+' + AUDIT_COLOR_WORD + '\\b',
+].map(function (source) { return new RegExp(source, 'gi'); });
+function _auditColorOnlyPhrases(text) {
+  const found = [];
+  String(text || '').split(/[.!?](?=\s|$)|\n/).forEach(function (sentence) {
+    if (/\b(?:label(?:s|ed|led)?|pattern(?:s|ed)?|striped?|dashed|dotted|underlined?|bold)\b/i.test(sentence)) return;
+    AUDIT_COLOR_ONLY_RES.forEach(function (re) {
+      (sentence.match(re) || []).forEach(function (phrase) {
+        const before = sentence.slice(0, sentence.indexOf(phrase));
+        if (/^shown/i.test(phrase) && /\b(?:usually|often|typically|sometimes|commonly|generally)\s+$/i.test(before)) return;
+        found.push(phrase);
+      });
+    });
+  });
+  return found;
+}
+
 // UDL-aligned check: do the curriculum artifacts have alt text for images,
 // avoid color-only references, and break long text into manageable passages?
 function computeContentAccessibility(artifacts, harvest, gradeLevel) {
@@ -1824,8 +1958,6 @@ function computeContentAccessibility(artifacts, harvest, gradeLevel) {
   let implicitImageCount = 0;
   let longestUnbrokenPassage = 0;
 
-  // Color-only patterns: phrases that rely solely on color to convey meaning
-  const colorOnlyRe = /\b(the\s+(?:red|blue|green|yellow|orange|purple|pink)\s+(?:one|section|area|box|circle|highlight|region|part))\b|\b(highlighted?\s+in\s+(?:red|blue|green|yellow|orange|purple|pink))\b|\b(shown\s+in\s+(?:red|blue|green|yellow|orange))\b|\b(see\s+the\s+(?:red|blue|green|yellow)\b)/gi;
   // Image reference patterns
   const imgRefRe = /\b(see\s+(?:the\s+)?(?:image|figure|diagram|chart|picture|photo|illustration))\b|\b(as\s+shown\s+(?:in\s+)?(?:the\s+)?(?:image|figure|diagram))\b|\b((?:image|figure|diagram)\s+(?:\d+|above|below))\b/gi;
 
@@ -1834,25 +1966,12 @@ function computeContentAccessibility(artifacts, harvest, gradeLevel) {
     const d = item.data;
     const textBlob = extractAuditArtifactText(item);
     if (!d && !textBlob) return;
-
-    // Count words in longest unbroken passage (no heading/hr/blank-line break)
-    if (textBlob) {
-      const paragraphs = textBlob.split(/\n\s*\n|\n#+\s|\n---/);
-      paragraphs.forEach(function (p) {
-        const wc = (p.match(/\S+/g) || []).length;
-        if (wc > longestUnbrokenPassage) longestUnbrokenPassage = wc;
-      });
-    }
-
-    // Detect color-only language
-    if (textBlob) {
-      let m;
-      colorOnlyRe.lastIndex = 0;
-      while ((m = colorOnlyRe.exec(textBlob)) !== null) {
-        colorOnlyCount++;
-        if (colorOnlyExamples.length < 8) colorOnlyExamples.push(m[0]);
-      }
-    }
+    const studentText = _auditStudentText(item);
+    longestUnbrokenPassage = Math.max(longestUnbrokenPassage, _auditLongestPassage(studentText));
+    _auditColorOnlyPhrases(studentText).forEach(function (phrase) {
+      colorOnlyCount++;
+      if (colorOnlyExamples.length < 8) colorOnlyExamples.push(phrase);
+    });
 
     // Detect implicit image references (may lack alt text)
     if (textBlob) {
@@ -1976,7 +2095,7 @@ function computeContentAccessibility(artifacts, harvest, gradeLevel) {
   }
 
   // Grade-adjusted passage-length thresholds
-  const gradeNum = parseInt(String(gradeLevel).replace(/[^0-9]/g, ''), 10) || 5;
+  const gradeNum = parseGradeLevelToNum(gradeLevel);
   const maxPassage = gradeNum <= 2 ? 100 : gradeNum <= 5 ? 200 : gradeNum <= 8 ? 350 : 500;
   if (longestUnbrokenPassage > maxPassage) {
     if (status === 'Aligned') status = 'Partially Aligned';
@@ -2018,7 +2137,7 @@ function computeDifferentiationCoverage(artifacts, harvest, language) {
   const textAccess = harvest && harvest.textAccess ? harvest.textAccess : _auditTextAccessEvidence(artifacts);
   const flags = {
     primaryTextAvailable: !!(textAccess.hasPrimary || textAccess.hasLegacySource),
-    primaryRoleConfirmed: !!textAccess.hasPrimary,
+    primaryRoleConfirmed: !!textAccess.hasPrimary && !textAccess.primaryFromOnlyReading,
     sameTextSupport: false,
     supplementalAdaptedText: false,
     glossarySupport: has('glossary'),
@@ -2111,11 +2230,30 @@ function computeDifferentiationCoverage(artifacts, harvest, language) {
 // actual time required (reading + activity + quiz). When there's no lesson
 // plan, marks the dimension as Not applicable rather than emitting a misleading
 // score.
+// Reads the first time stated: "10 min", "10-15 min" (midpoint), "1 hour", "1 hr 15 min".
 function _parseMinutes(s) {
   if (!s) return null;
-  var m = String(s).match(/(\d+)\s*(?:min|minute|mins)/i);
-  return m ? parseInt(m[1], 10) : null;
+  var m = String(s).match(/(\d+(?:\.\d+)?)(?:\s*(?:-|–|—|to)\s*(\d+(?:\.\d+)?))?\s*(hours?\b|hrs?\b|min(?![eidao]))(?:[a-z]*\.?,?\s*(?:and\s*)?(\d+)\s*min(?![eidao]))?/i);
+  if (!m) return null;
+  var value = m[2] ? (parseFloat(m[1]) + parseFloat(m[2])) / 2 : parseFloat(m[1]);
+  if (/^h/i.test(m[3])) value = value * 60 + (m[4] ? parseInt(m[4], 10) : 0);
+  return Math.round(value);
 }
+// All the time a part of the plan states. A part usually opens with its time; otherwise it may list
+// several ("Session 1, 4 minutes: ... Session 2, 10 minutes: ..."), which add up.
+function _auditSegmentMinutes(text) {
+  const body = String(text || '').trim();
+  if (/^\W{0,4}\d/.test(body) && _parseMinutes(body.slice(0, 40))) return _parseMinutes(body);
+  const sum = function (parts) { return parts.reduce(function (total, part) { return total + (_parseMinutes(part) || 0); }, 0); };
+  const sessions = body.match(/\b(?:session|lesson|day|class)\s*\d+\s*[,:(–—-]\s*\d[^:;.\n]{0,24}/gi) || [];
+  const steps = body.split('\n').filter(function (line) { return /^\s*(?:[-*+•]|\d{1,2}[.)])\s/.test(line) && _parseMinutes(line.replace(/^\s*\d{1,2}[.)]/, '')); })
+    .map(function (line) { return line.replace(/^\s*\d{1,2}[.)]/, ''); });
+  return sum(sessions) || (steps.length > 1 ? sum(steps) : 0) || _parseMinutes(body);
+}
+// Teacher-led time when the plan includes that part, and resources shown while teaching
+// rather than worked through.
+const AUDIT_TEACHING_MINUTES = { hook: 3, directInstruction: 12, closure: 5 };
+const AUDIT_UNTIMED_TYPES = new Set(['analysis', 'simplified', 'glossary', 'lesson-plan', 'alignment-report', 'udl-advice', 'quiz', 'image', 'anchor-chart', 'directions', 'gemini-bridge', 'brainstorm']);
 function computeCognitiveLoad(artifacts, sourceWordCount, gradeLevel) {
   const lessonPlan = artifacts.slice().reverse().find(function (a) { return a && a.type === 'lesson-plan'; });
   if (!lessonPlan || !lessonPlan.data) {
@@ -2136,13 +2274,19 @@ function computeCognitiveLoad(artifacts, sourceWordCount, gradeLevel) {
   ];
   var claimedTotal = 0;
   var perSegment = [];
-  segments.forEach(function (s) {
+  // The plan's own schedule, when it has one, is the whole lesson.
+  const schedule = (Array.isArray(d.timing) ? d.timing : []).filter(function (step) { return step && Number.isFinite(step.minutes) && step.minutes > 0; });
+  schedule.forEach(function (step) {
+    claimedTotal += step.minutes;
+    perSegment.push({ label: String(step.label || 'Step'), claimedMinutes: step.minutes });
+  });
+  if (!schedule.length) segments.forEach(function (s) {
     var seg = d[s.key];
     if (!seg) return;
     var mins = null;
     if (typeof seg === 'object' && seg.duration) mins = _parseMinutes(seg.duration);
-    if (mins === null && typeof seg === 'string') mins = _parseMinutes(seg);
-    if (mins === null && typeof seg === 'object' && seg.description) mins = _parseMinutes(seg.description);
+    if (mins === null && typeof seg === 'string') mins = _auditSegmentMinutes(seg);
+    if (mins === null && typeof seg === 'object' && seg.description) mins = _auditSegmentMinutes(seg.description);
     if (mins) {
       claimedTotal += mins;
       perSegment.push({ label: s.label, claimedMinutes: mins });
@@ -2150,8 +2294,8 @@ function computeCognitiveLoad(artifacts, sourceWordCount, gradeLevel) {
       perSegment.push({ label: s.label, claimedMinutes: null });
     }
   });
-  // Also check activities array
-  if (Array.isArray(d.activities)) {
+  // A separate activities list usually restates the segments, so it only counts without them.
+  if (claimedTotal === 0 && Array.isArray(d.activities)) {
     d.activities.forEach(function (act) {
       var mins = _parseMinutes(act.duration) || _parseMinutes(act.description);
       if (mins) { claimedTotal += mins; perSegment.push({ label: act.title || act.name || 'Activity', claimedMinutes: mins }); }
@@ -2169,26 +2313,39 @@ function computeCognitiveLoad(artifacts, sourceWordCount, gradeLevel) {
   // - Quiz: ~1 min per question
   const quizItem = artifacts.find(function (a) { return a && a.type === 'quiz' && a.data && Array.isArray(a.data.questions); });
   const quizMinutes = quizItem ? quizItem.data.questions.length * 1 : 0;
-  // - Activities: count distinct artifact types other than reading-only as ~5 min each (rough lower bound)
-  const activityTypes = new Set(artifacts
-    .filter(function (a) { return a && a.type && !['analysis', 'simplified', 'glossary', 'lesson-plan', 'alignment-report', 'udl-advice'].includes(a.type); })
+  // - Teacher-led parts of the plan, once per class session
+  const planText = schedule.length ? schedule.map(function (step) { return step.label; }).join('\n') : segments.map(function (s) { return typeof d[s.key] === 'string' ? d[s.key] : ''; }).join('\n');
+  const sessions = Math.max(1, new Set((planText.match(/\b(?:session|lesson|day|class)\s*\d+(?=\s*(?:[·,:(–—-]|$))/gi) || []).map(function (name) { return name.replace(/\s+/g, '').toLowerCase(); })).size);
+  const teachingMinutes = sessions * Object.keys(AUDIT_TEACHING_MINUTES).reduce(function (sum, key) { return sum + (d[key] ? AUDIT_TEACHING_MINUTES[key] : 0); }, 0);
+  // - Activities: ~5 min per kind of student activity. A pack may hold more than one lesson
+  //   uses, so when the plan links its resources only the linked ones count.
+  const linkedIds = new Set();
+  segments.forEach(function (s) {
+    let body = '';
+    try { body = typeof d[s.key] === 'string' ? d[s.key] : JSON.stringify(d[s.key] || ''); } catch (e) { body = ''; }
+    (body.match(/resource:[A-Za-z0-9_-]+/g) || []).forEach(function (link) { linkedIds.add(link.slice(9)); });
+  });
+  const linked = artifacts.filter(function (a) { return a && a.id != null && linkedIds.has(String(a.id)); });
+  const activityTypes = new Set((linked.length ? linked : artifacts)
+    .filter(function (a) { return a && a.type && !AUDIT_UNTIMED_TYPES.has(a.type); })
     .map(function (a) { return a.type; }));
-  const activityMinutes = activityTypes.size * 5;
-  const estimatedTotal = readingMinutes + quizMinutes + activityMinutes;
+  const practiceParts = (d.guidedPractice ? 1 : 0) + (d.independentPractice ? 1 : 0);
+  const activityMinutes = Math.max(activityTypes.size, practiceParts) * 5;
+  const estimatedTotal = teachingMinutes + readingMinutes + quizMinutes + activityMinutes;
   // Score
   let status, ratio;
   if (claimedTotal <= 0) {
     status = 'Partially Aligned'; ratio = null;
   } else {
+    // A rule of thumb that leaves out discussion and moving between activities, so a longer plan is
+    // normal and a mismatch is a suggestion. It never blocks a lesson.
     ratio = estimatedTotal / claimedTotal;
-    if (ratio >= 0.7 && ratio <= 1.4) status = 'Aligned';
-    else if (ratio >= 0.4 && ratio <= 2.0) status = 'Partially Aligned';
-    else status = 'Not Aligned';
+    status = ratio >= 0.5 && ratio <= 1.4 ? 'Aligned' : 'Partially Aligned';
   }
   const recommendations = [];
   if (claimedTotal > 0 && ratio !== null) {
     if (ratio > 1.4) recommendations.push('Lesson plan claims ' + claimedTotal + ' min but content estimates ~' + estimatedTotal + ' min — likely under-scheduled. Consider trimming source text, removing one activity, or adding a second day.');
-    if (ratio < 0.7) recommendations.push('Lesson plan claims ' + claimedTotal + ' min but content estimates ~' + estimatedTotal + ' min — likely over-scheduled (lesson may run short). Consider adding a discussion segment or follow-up activity.');
+    if (ratio < 0.7) recommendations.push('The lesson plan allows ' + claimedTotal + ' min, and the activities look like about ' + estimatedTotal + ' min, so the lesson may run short. Discussion and moving between activities are not in that estimate, so check whether you have enough planned.');
   } else if (claimedTotal === 0) {
     recommendations.push('Lesson plan does not specify segment durations. Regenerate the Lesson Plan (new plans open each segment with a time estimate such as "(10 min)") or add explicit times to each segment for realistic pacing.');
   }
@@ -2199,13 +2356,15 @@ function computeCognitiveLoad(artifacts, sourceWordCount, gradeLevel) {
     ratio: ratio !== null ? Number(ratio.toFixed(2)) : null,
     perSegment,
     breakdown: {
+      teaching: teachingMinutes,
       reading: readingMinutes,
       quiz: quizMinutes,
       activities: activityMinutes,
       wpmAssumption: wpm,
     },
     recommendations,
-    notes: 'Estimated time = ' + sourceWordCount + ' source words / ' + wpm + ' wpm + ' + (quizItem ? quizItem.data.questions.length : 0) + ' quiz items × 1 min + ' + activityTypes.size + ' distinct activities × 5 min. Compares against lesson-plan claimed durations. Heuristic — actual classroom pacing varies.',
+    sessions,
+    notes: 'Estimated time = ' + teachingMinutes + ' min of teacher-led time' + (sessions > 1 ? ' over ' + sessions + ' sessions' : '') + ' + ' + sourceWordCount + ' source words / ' + wpm + ' wpm + ' + (quizItem ? quizItem.data.questions.length : 0) + ' quiz items × 1 min + ' + Math.max(activityTypes.size, practiceParts) + ' student activities × 5 min. Compares against lesson-plan claimed durations. Heuristic — actual classroom pacing varies.',
   };
 }
 
@@ -2240,11 +2399,13 @@ function computeReadinessScore(comprehensive) {
 
   const representativeIssue = function (data, fallback) {
     if (!data) return fallback;
+    const reviewReason = data.llmReview && typeof data.llmReview.narrative === 'string' ? data.llmReview.narrative.trim() : '';
+    if (data.loweredByReview && reviewReason) return reviewReason;
     if (Array.isArray(data.recommendations) && data.recommendations[0]) return data.recommendations[0];
     if (Array.isArray(data.perStandard) && data.perStandard[0]) {
       return data.perStandard[0].adminRecommendation || data.perStandard[0].recommendation || fallback;
     }
-    return data.overallNarrative || data.narrative || data.reason || data.error || fallback;
+    return data.overallNarrative || data.narrative || reviewReason || data.reason || data.error || fallback;
   };
 
   ALL_DIMENSIONS.forEach(function (dim) {
@@ -2387,8 +2548,17 @@ function _tokenizeAuditWords(text, language) {
   return (clean.toLocaleLowerCase().match(/[\p{L}\p{M}][\p{L}\p{M}'’\-]*/gu) || []);
 }
 
+// The language setting can say something other than English ("All Selected Languages", or a
+// language picked for one adaptation) while the lesson itself is English. Everyday English
+// words make up a quarter or more of English prose and almost none of any other language.
+const AUDIT_ENGLISH_WORDS = new Set(['the', 'of', 'and', 'to', 'is', 'are', 'was', 'that', 'this', 'with', 'for', 'it', 'from', 'by', 'as', 'or', 'be', 'they', 'their', 'when', 'which', 'what', 'how', 'can', 'have', 'has']);
+function _auditReadsAsEnglish(words) {
+  if (!Array.isArray(words) || words.length < 40) return false;
+  return words.filter(function (word) { return AUDIT_ENGLISH_WORDS.has(word); }).length / words.length >= 0.16;
+}
 function computeVocabularyFit(artifacts, gradeLevel, language, sourceOptions = {}) {
-  const { sourceText, sourceArtifactId, sourceSelection, glossaryTerms } = collectAuditText(artifacts, sourceOptions);
+  const { sourceText, sourceArtifactId, sourceSelection, glossaryTerms: allGlossaryTerms } = collectAuditText(artifacts, sourceOptions);
+  const glossaryTerms = Array.from(new Set(allGlossaryTerms));
   const effectiveLanguage = String(language || 'en');
   // sourceWords: count of words in the primary source text only (matches teacher intuition).
   // auditedTextWords: count across the STUDENT-facing bundle (source, adapted
@@ -2418,14 +2588,18 @@ function computeVocabularyFit(artifacts, gradeLevel, language, sourceOptions = {
     return _tokenizeAuditWords(term, effectiveLanguage).map(_auditVocabularyStem);
   })));
 
-  const supportsEnglishTierHeuristic = /^(?:en(?:[-_]|$)|english\b)/i.test(effectiveLanguage);
+  const supportsEnglishTierHeuristic = /^(?:en(?:[-_]|$)|english\b)/i.test(effectiveLanguage) || _auditReadsAsEnglish(words);
   if (!supportsEnglishTierHeuristic || auditedTextWords === 0 || sourceSelection === 'ambiguous-reading-selection') {
     const reason = sourceSelection === 'ambiguous-reading-selection' ? 'More than one reading is in this audit scope. Choose a reading under "Make activities from" to evaluate vocabulary against a specific source.' : !supportsEnglishTierHeuristic
-      ? 'Tier 1/2/3 classification is currently validated only for English; word counts are provided, but vocabulary fit was not scored.'
+      ? 'This vocabulary check only works for lessons in English, so it was left out of the score.'
       : 'No readable curriculum text was available for vocabulary scoring.';
+    // A lesson in another language is outside what this check can measure, so it is left out
+    // of the score. Missing or unclear evidence still makes the score provisional.
+    const outOfScope = !supportsEnglishTierHeuristic && auditedTextWords > 0 && sourceSelection !== 'ambiguous-reading-selection';
     return {
-      status: 'Not evaluated',
+      status: outOfScope ? 'Not applicable' : 'Not evaluated',
       notEvaluated: true,
+      ...(outOfScope ? { notApplicable: true, reason } : {}),
       language: effectiveLanguage,
       sourceWords,
       auditedTextWords,
@@ -2465,34 +2639,23 @@ function computeVocabularyFit(artifacts, gradeLevel, language, sourceOptions = {
   });
 
   const gradeNum = parseGradeLevelToNum(gradeLevel);
-  const baseExpected = gradeBandExpectations(gradeNum);
-  // gradeBandExpectations() norms are per ~500-word lesson text. The student-facing
-  // bundle (source + adapted text + glossary + quiz + student activities) is usually
-  // several times that, so scale the expectation to the words actually audited.
-  const TYPICAL_SINGLE_TEXT_WORDS = 500;
-  const scale = auditedTextWords > 0 ? Math.max(1, auditedTextWords / TYPICAL_SINGLE_TEXT_WORDS) : 1;
-  const expected = {
-    tier2: Math.round(baseExpected.tier2 * scale),
-    tier3: Math.round(baseExpected.tier3 * scale),
-    band: baseExpected.band,
-    gradeBand: baseExpected.band,
-    scale: Number(scale.toFixed(2)),
-    perTextTier2: baseExpected.tier2,
-    perTextTier3: baseExpected.tier3,
-  };
+  const band = gradeBandExpectations(gradeNum);
+  const expected = { band: band.band, gradeBand: band.band, maxWords: band.maxWords };
+  // What can overload students is the list they are asked to learn, so each glossary is checked on
+  // its own (a unit may hold several lessons). Long words in the materials are counted but not graded:
+  // that count grows with every resource added.
+  let wordsToLearn = 0, longestGlossaryId = null;
+  _auditReadingItems(artifacts).forEach(function (item) {
+    if (item?.type !== 'glossary') return;
+    const count = new Set(collectAuditText([item]).glossaryTerms).size;
+    if (count > wordsToLearn) { wordsToLearn = count; longestGlossaryId = item.id || null; }
+  });
   const recommendations = [];
   let status = 'Aligned';
 
-  if (tier2 < expected.tier2 * 0.5) {
+  if (wordsToLearn > expected.maxWords) {
     status = 'Partially Aligned';
-    recommendations.push(`Tier 2 academic vocabulary is light for grade band ${expected.band} (~${tier2} unique vs ~${expected.tier2} expected). Consider adding cross-curricular academic words such as "examine", "evidence", "consequence", "framework", "interpret".`);
-  } else if (tier2 > expected.tier2 * 2.5) {
-    status = 'Partially Aligned';
-    recommendations.push(`Tier 2 vocabulary load is heavy for grade band ${expected.band} (~${tier2} unique vs ~${expected.tier2} expected). May overwhelm; consider simpler synonyms or adding sentence-frame scaffolds.`);
-  }
-  if (tier3 < expected.tier3 * 0.5) {
-    if (status === 'Aligned') status = 'Partially Aligned';
-    recommendations.push(`Tier 3 domain vocabulary is light (~${tier3} unique vs ~${expected.tier3} expected). Add ${Math.max(2, expected.tier3 - tier3)} more glossary terms specific to the topic.`);
+    recommendations.push(`The glossary asks students to learn ${wordsToLearn} words, which is a lot for grade band ${expected.band}. Keep the ${expected.maxWords} or fewer that students need most.`);
   }
   if (sourceWords < 200 && artifacts.length > 0) {
     recommendations.push('Source text is short (<200 words). Vocabulary signal may be unreliable; consider expanding the source material before relying on this audit.');
@@ -2502,7 +2665,7 @@ function computeVocabularyFit(artifacts, gradeLevel, language, sourceOptions = {
     status,
     notEvaluated: false,
     language: effectiveLanguage,
-    scoreBasis: 'Deterministic English-language length, glossary, and suffix heuristics; teacher review is required.',
+    scoreBasis: 'Number of words in the longest glossary. Academic and subject word counts are estimates and are not scored.',
     sourceWords,
     auditedTextWords,
     sourceArtifactId,
@@ -2513,11 +2676,13 @@ function computeVocabularyFit(artifacts, gradeLevel, language, sourceOptions = {
     tier2Count: tier2,
     tier3Count: tier3,
     glossaryTermsCount: glossaryTerms.length,
+    wordsToLearn,
+    longestGlossaryId,
     expected,
     tier2Examples,
     tier3Examples,
     recommendations,
-    notes: 'sourceWords = primary source text only (matches teacher intuition); auditedTextWords = student-facing text only (source, adapted texts, glossary, quiz, student activities; lesson-plan scripts, activity guides, and analysis narrative excluded). Inflections are counted once and ids/links are ignored. Tier expectations scaled to student-facing size (×' + Number(scale.toFixed(2)) + ').',
+    notes: 'Academic and subject words are estimated from student-facing materials only, and each word is counted once. They are shown for information and do not change the rating.',
   };
 }
 function normalizeExplicitArtifactIds(value, allowedIds) {
@@ -4589,7 +4754,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
     // teacher's main-app custom instructions for that tool (and, for timeline,
     // the open lesson's topic). A DA support that inherits "write everything as
     // a pirate story about the Civil War" is not measuring the construct.
-    const effCustomInstructions = (configOverride && configOverride.customInstructions)
+    const _teacherInstructions = (configOverride && configOverride.customInstructions)
         ? configOverride.customInstructions
         : _isolatedContext ? '' : (
             type === 'simplified' ? leveledTextCustomInstructions :
@@ -4621,6 +4786,9 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
             type === 'applied-challenge' ? appliedChallengeCustomInstructions :
             ''
         ) || '';
+    // Curriculum Audit fixes add to the teacher's instructions instead of replacing them.
+    const _auditFixes = configOverride && typeof configOverride.auditFixInstructions === 'string' ? configOverride.auditFixInstructions.slice(0, 4000) : '';
+    const effCustomInstructions = _auditFixes ? [_teacherInstructions, _auditFixes].filter(Boolean).join('\n\n') : _teacherInstructions;
     const _selectedSource = _seed ? { status: 'resolved', text: '', selection: 'seed', unitId: configOverride.unitId || activeUnitId || null }
         : resolveGenerationSource({ type, textOverride, inputText,
         history: generationHistory, config: configOverride, contextModule: _instructionalContextModule, selectedReadingSourceId, activeUnitId });
@@ -5294,6 +5462,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
     let memoryBaseline = null;
     try {
       let content;
+      let auditItemUnitId;
       let metaInfo = '';
       let glossaryLanguagePlan = null;
       let dictionaryGlossaryReport = null;
@@ -8421,6 +8590,8 @@ ${_itemsBlock}`;
          // and the comprehensive dimensions still produce a meaningful report.
          const auditScopeSelection = selectCurriculumArtifacts(generationHistory, configOverride || {});
          const artifactsToAudit = auditScopeSelection.artifacts;
+         const auditedUnits = new Set(artifactsToAudit.map(item => _realUnitId(item.unitId || item.config?.unitId) || ''));
+         if (auditedUnits.size === 1) auditItemUnitId = [...auditedUnits][0] || null;
          if (artifactsToAudit.length === 0) {
              throw new Error("No resources found to audit. Please generate a Lesson Plan, Text, or Quiz first.");
          }
@@ -8471,6 +8642,8 @@ ${_itemsBlock}`;
                        return d.map(p => `${t('export.interview_figure_label')} ${p.name} (${p.role})`).join('\n');
                  case 'analysis':
                        return `${t('export.analysis_source_label')} ${d.readingLevel?.range || t('export.unknown_level')}. ${t('export.key_concepts_label')} ${d.concepts?.join(', ')}.`;
+                 case 'image':
+                       return 'A picture with no title, caption or description.';
                  default:
                      try { return JSON.stringify(d).substring(0, 500); }
                      catch (circErr) { return `[${item.type} content]`; }
@@ -8527,6 +8700,17 @@ ${_itemsBlock}`;
              }
              comprehensiveContext += chunk;
          });
+         // Part of every resource, not just the first few: a fix made in the lesson plan must be
+         // visible to the reviewer who asked for it.
+         const auditExcerpt = (max) => {
+             if (comprehensiveContext.length <= max) return comprehensiveContext;
+             const weight = (item) => item.type === 'lesson-plan' ? 3 : (item.type === 'analysis' || item.type === 'simplified') ? 2 : 1;
+             const total = artifactsToAudit.reduce((sum, item) => sum + weight(item), 0) || 1;
+             return artifactsToAudit.map((item) => {
+                 const text = String(safeGetAuditText(item) || '').replace(/\s+/g, ' ').trim();
+                 return '[' + (item.title || getDefaultTitle(item.type)) + ' (' + item.type + ')] ' + text.slice(0, Math.floor(max * weight(item) / total));
+             }).join('\n');
+         };
          if (failedTypes.length > 0) {
              const uniq = Array.from(new Set(failedTypes));
              warnLog(`[Alignment] ${failedTypes.length} artifact(s) could not be serialized. Types: ${uniq.join(', ')}`);
@@ -8621,7 +8805,8 @@ ${_itemsBlock}`;
          // Deterministic computations run synchronously first. Optional AI
          // reviews for the remaining dimensions are launched together below so
          // one slow review does not serialize the rest of the audit.
-         const auditHarvest = harvestExistingAuditSignals(artifactsToAudit);
+         const readingOptions = { inputArtifactId: _inputArtifactId, selectedReadingSourceId, unitId: configOverride?.unitId || activeUnitId, inputText };
+         const auditHarvest = harvestExistingAuditSignals(artifactsToAudit, { ...readingOptions, grade: effectiveGrade, calculateReadability });
          content.comprehensive = content.comprehensive || {};
          auditScopeSelection.metadata.contextTruncated = contextOverflowed;
          auditScopeSelection.metadata.serializationFailures = Array.from(new Set(failedTypes));
@@ -8659,7 +8844,7 @@ ${_itemsBlock}`;
 
          let vocabFit = null;
          try {
-             vocabFit = computeVocabularyFit(artifactsToAudit, effectiveGrade, effectiveLanguage || currentUiLanguage || 'en', { inputArtifactId: _inputArtifactId, selectedReadingSourceId, unitId: configOverride.unitId || activeUnitId, inputText });
+             vocabFit = computeVocabularyFit(artifactsToAudit, effectiveGrade, effectiveLanguage || currentUiLanguage || 'en', readingOptions);
              vocabFit.readingLevels = auditHarvest.readingLevels;
              content.comprehensive.vocabulary = vocabFit;
          } catch (vocabErr) {
@@ -8723,20 +8908,23 @@ ${_itemsBlock}`;
          // Each task is self-contained: build prompt → call → parse → apply.
          // Tasks return null on any failure; failures are logged but don't
          // block other dimensions or the overall audit.
-         const vocabTask = (vocabFit && !vocabFit.notEvaluated) ? (async () => {
+         const vocabTask = (vocabFit && !vocabFit.notEvaluated && !vocabFit.notApplicable) ? (async () => {
              const fp = 'vocab:' + _auditFingerprint(artifactsToAudit, effectiveGrade);
              const cached = _auditLLMCache.get(fp);
              if (cached) { content.comprehensive.vocabulary.llmReview = cached; applyAuditReviewStatus(content.comprehensive.vocabulary, cached); return; }
              try {
-                 const contextSnippet = (comprehensiveContext || '').slice(0, 4000);
-                 const prompt = `You are a literacy coach reviewing a heuristic vocabulary classification.\n\nThe system classified words from a lesson as:\n- Tier 1 (everyday): ${vocabFit.tier1Count} unique words\n- Tier 2 (academic, cross-disciplinary): ${vocabFit.tier2Count} unique words. Examples flagged by the heuristic: ${(vocabFit.tier2Examples || []).join(', ') || '(none)'}\n- Tier 3 (domain-specific): ${vocabFit.tier3Count} unique words. Examples flagged: ${(vocabFit.tier3Examples || []).join(', ') || '(none)'}\n\nGrade band: ${vocabFit.expected.gradeBand}\nExpected per Beck/McKeown norms: ~${vocabFit.expected.tier2} Tier 2 + ~${vocabFit.expected.tier3} Tier 3 unique words.\n\nSource text excerpt (first 4000 chars):\n"""\n${contextSnippet}\n"""\n\nReview the heuristic classifications and provide:\n1. "corrections": array of words from the Tier 2 examples that the heuristic got WRONG (i.e., they're really Tier 1 everyday words). Common false positives to watch for: long-but-common words like "tomorrow", "remember", "different", "without", "morning".\n2. "missedTier2": array of 2-4 Tier 2 academic words that ARE in the source text but the heuristic likely missed (e.g., shorter words like "claim", "reveal", "trace", "frame" that appear academically).\n3. "recommendations": array of 2-3 specific Tier 2 academic words to ADD to this lesson, contextually appropriate to the topic and grade band. Each recommendation must be one to three words.\n4. "narrative": ONE paragraph (2-3 sentences) summarizing whether the lesson's vocabulary load is appropriate for the grade band, and what the most important next move is.\n\nReturn ONLY a single valid JSON object with exactly these four fields. No prose outside the JSON, no markdown fences.`;
-                 const result = await callGemini(prompt + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned". Base it on grade appropriateness and scaffolding needs.', true);
+                 const vocabText = collectAuditText(artifactsToAudit, readingOptions);
+                 const contextSnippet = (vocabText.sourceText || comprehensiveContext || '').slice(0, 4000);
+                 const glossaryNow = Array.from(new Set(vocabText.glossaryTerms)).slice(0, 60);
+                 const room = Math.max(0, vocabFit.expected.maxWords - vocabFit.wordsToLearn);
+                 const prompt = `You are a literacy coach reviewing the vocabulary of a lesson for grade band ${vocabFit.expected.gradeBand}.\n\nWords the lesson teaches (its glossary, ${vocabFit.glossaryTermsCount} words): ${glossaryNow.join(', ') || '(none)'}\n\nA simple word-length check also sorted the words in the materials. It makes mistakes, and its counts are not targets:\n- Tier 2 (academic, used across subjects). Examples flagged: ${(vocabFit.tier2Examples || []).join(', ') || '(none)'}\n- Tier 3 (specific to the subject). Examples flagged: ${(vocabFit.tier3Examples || []).join(', ') || '(none)'}\n\nMORE VOCABULARY IS NOT BETTER. Students learn a short list well. Never lower the status, or suggest words, because the lesson has too few academic or subject words. Lower it only if the list of words to learn is too long for this grade, the reading has many hard words that are never explained, or students cannot follow the lesson without a key word that is never taught.\n\nSource text excerpt (first 4000 chars):\n"""\n${contextSnippet}\n"""\n\nProvide:\n1. "corrections": array of words from the Tier 2 examples that the check got WRONG (i.e., they're really Tier 1 everyday words), such as "tomorrow", "remember", "different", "without", "morning".\n2. "missedTier2": array of 0-4 Tier 2 academic words that ARE in the source text but the check likely missed (e.g., shorter words like "claim", "reveal", "trace", "frame" that appear academically).\n3. "recommendations": array of 0-${Math.min(2, room)} words to add to the glossary. Only include a word that students need to follow this lesson and that the glossary does not already teach; prefer words already in the source text. An empty array is the usual answer. Each must be one to three words.\n4. "narrative": ONE paragraph (2-3 sentences) on whether the words students are asked to learn suit the grade band, and the most important next move, if any.\n\nReturn ONLY a single valid JSON object with exactly these four fields. No prose outside the JSON, no markdown fences.`;
+                 const result = await callGemini(prompt + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned". Base it on whether students can handle and understand the vocabulary.' + AUDIT_STATUS_RUBRIC, true);
                  const review = JSON.parse(cleanJson(result), _GD_SAFE_JSON_REVIVER);
                  const reviewShape = {
                      status: normalizeAuditStatus(review.status, vocabFit.status),
                      corrections: auditReviewList(review.corrections, 12),
                      missedTier2: auditReviewList(review.missedTier2, 8),
-                     recommendations: auditReviewList(review.recommendations, 6),
+                     recommendations: auditReviewList(review.recommendations, 2).slice(0, room),
                      narrative: typeof review.narrative === 'string' ? review.narrative : '',
                  };
                  content.comprehensive.vocabulary.llmReview = reviewShape;
@@ -8768,7 +8956,7 @@ ${_itemsBlock}`;
                      return label && label !== tp ? label + ' [' + tp + ']' : tp;
                  }).join(', ') || '(none)';
                  const prompt = `You are an expert in UDL (Universal Design for Learning) and Webb's Depth of Knowledge framework. Review the engagement-variety profile of this curriculum.\n\nDeterministic stats:\n- Formats ALREADY PRESENT in this curriculum: ${engagement.distinctTypeCount} (${engagementFormatLabels})\n- Total artifacts: ${engagement.totalArtifacts}\n- Diversity score: ${engagement.diversityScore} (0=single type, 1=balanced)\n- DOK distribution (% of quiz items, ${engagement.dokTotal} total): L1=${engagement.dokDistribution.L1 || 0}%, L2=${engagement.dokDistribution.L2 || 0}%, L3=${engagement.dokDistribution.L3 || 0}%, L4=${engagement.dokDistribution.L4 || 0}%, unknown=${engagement.dokDistribution.unknown || 0}%\n- Scaffolds: ${engagement.scaffoldCounts.sentenceFrames} sentence-frames sets, ${engagement.scaffoldCounts.simplifiedTexts} simplified texts, ${engagement.scaffoldCounts.leveledGlossary} leveled glossaries\n- Modalities present: ${engagement.multimodalCoverage.present.join(', ') || '(none)'}\n- Modalities missing: ${engagement.multimodalCoverage.missing.join(', ') || '(none)'}\n- Grade band: ${dimGradeBand}${dokFallbackBlock}\n\nProvide:\n1. "narrative": ONE paragraph (2-3 sentences) on whether engagement variety is appropriate for the grade band and what is most needed.\n2. "formatGaps": array of 0-3 specific format additions that would most improve engagement. Only name formats that are NOT already present in the list above (an "outline" is the Visual Organizer; "simplified" is the Adapted/Leveled Text; "image" is the Lesson Images set). Each entry should be a sentence naming the format and the learner need it serves. Return an empty array if the present formats already cover the need.\n${dokInstruction}\n\nReturn ONLY a single valid JSON object with exactly these fields.`;
-                 const result = await callGemini(prompt + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned".', true);
+                 const result = await callGemini(prompt + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned".' + AUDIT_STATUS_RUBRIC, true);
                  const review = JSON.parse(cleanJson(result), _GD_SAFE_JSON_REVIVER);
                  const reviewShape = {
                      status: normalizeAuditStatus(review.status, engagement.status),
@@ -8806,7 +8994,7 @@ ${_itemsBlock}`;
                      ? '\n- Inline source citations: ' + citationSummary.markers + ' superscript citation link(s) across ' + citationSummary.artifactsWithMarkers + ' artifact(s); ' + citationSummary.artifactsWithReferences + ' of those already end with a Source Text References section. These citations are an INTENTIONAL, educator-enabled feature (Keep Citations) that models evidence-based writing. They have been removed from the excerpt and from passage-length counts. Do NOT recommend removing, relocating, or simplifying them, and do not describe them as clutter or as a screen-reader burden.'
                      : '';
                  const prompt = `You are a school accessibility specialist (school psychologist with assistive-technology expertise). Review the content-level accessibility of this curriculum.\n\nDeterministic findings:\n- Total images: ${accessibility.totalImages} (${accessibility.imagesWithAlt} with alt text${accessibility.altCoveragePct !== null ? ', ' + accessibility.altCoveragePct + '% coverage' : ''})\n- Color-only language hits: ${accessibility.colorOnlyCount}${accessibility.colorOnlyExamples.length > 0 ? ' (examples: ' + accessibility.colorOnlyExamples.slice(0, 3).join(' | ') + ')' : ''}\n- Implicit image references: ${accessibility.implicitImageCount}${accessibility.implicitImageExamples.length > 0 ? ' (examples: ' + accessibility.implicitImageExamples.slice(0, 3).join(' | ') + ')' : ''}\n- Longest unbroken passage: ${accessibility.longestUnbrokenPassage} words (measured per paragraph or structured field; inline citation markers excluded)\n- Grade band: ${dimGradeBand}${auditCitationNote}\n\nSource text excerpt (first 3000 chars; citation markers and reference lists removed):\n"""\n${(comprehensiveContext || '').slice(0, 3000)}\n"""\n\nProvide:\n1. "narrative": ONE paragraph (2-3 sentences) on overall content accessibility for this grade band. Focus on student impact (what would a student with X experience here?), not WCAG terminology.\n2. "studentImpacts": array of 1-3 specific student-experience callouts. Each entry is ONE STRING (a full sentence, not an object) that names a student profile and what they would encounter, e.g., "A student using a screen reader would hear 'image' with no description for 3 of the 4 figures, missing the visual evidence for the photosynthesis diagram." Be specific and concrete.\n3. "fixes": array of 2-4 actionable fix suggestions a teacher could apply to THIS content. Each fix is ONE STRING: a sentence, concrete, and tied to the specific findings.\n\nReturn ONLY a single valid JSON object with exactly these three fields; every array holds plain strings.`;
-                 const result = await callGemini(prompt + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned". Do not call this a WCAG conformance assessment.', true);
+                 const result = await callGemini(prompt + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned". Do not call this a WCAG conformance assessment.' + AUDIT_STATUS_RUBRIC, true);
                  const review = JSON.parse(cleanJson(result), _GD_SAFE_JSON_REVIVER);
                  const reviewShape = {
                      status: normalizeAuditStatus(review.status, accessibility.status),
@@ -8829,7 +9017,7 @@ ${_itemsBlock}`;
                  const modPresent = auditHarvest.multimodal || {};
                  const scaffoldCounts = auditHarvest.scaffoldCounts || {};
                  const distinctTypes = Array.from(auditHarvest.distinctTypes || []);
-                 const prompt = `You are a CAST-trained UDL specialist evaluating a curriculum against the three Universal Design for Learning principles (CAST UDL Guidelines v3.0). Each principle has its own pillar. Rate each pillar individually, not the curriculum as a whole.\n\nCurriculum profile (deterministic):\n- Distinct artifact types: ${distinctTypes.join(', ') || '(none)'}\n- Modalities: text=${!!modPresent.text}, image=${!!modPresent.image}, audio=${!!modPresent.audio}, interactive=${!!modPresent.interactive}\n- Scaffolds: ${scaffoldCounts.sentenceFrames || 0} sentence-frame sets, ${scaffoldCounts.simplifiedTexts || 0} simplified texts, ${scaffoldCounts.leveledGlossary || 0} leveled glossaries\n- Reading levels: ${(auditHarvest.readingLevels || []).map(r => r.range).join('; ') || '(none)'}\n- Grade band: ${dimGradeBand}\n\nSource excerpt (first 2500 chars):\n"""\n${(comprehensiveContext || '').slice(0, 2500)}\n"""\n\nFor EACH UDL pillar, evaluate using these prompts:\n\n1. REPRESENTATION (how is content presented?). Multiple ways to access the same content? Visual + auditory + text + interactive? Customizable display? Vocabulary support? Activate background knowledge? Highlight patterns?\n\n2. ENGAGEMENT (why do learners invest effort?). Choices/autonomy? Authenticity, relevance, cultural responsiveness? Optimal challenge with scaffolds? Sustained-effort supports (goal-setting, feedback, self-reflection)?\n\n3. ACTION & EXPRESSION (how do learners demonstrate what they know?). Multiple ways to respond (writing, speaking, drawing, building, performing)? Tools and assistive-tech support? Goal-setting and progress-monitoring scaffolds?\n\nReturn ONLY a single valid JSON object:\n{\n  "representation": { "status": "Aligned"|"Partially Aligned"|"Not Aligned", "evidence": "...", "gaps": "...", "recommendation": "ONE sentence" },\n  "engagement":     { "status": "...", "evidence": "...", "gaps": "...", "recommendation": "..." },\n  "actionExpression":{ "status": "...", "evidence": "...", "gaps": "...", "recommendation": "..." },\n  "overallNarrative": "ONE paragraph (2-3 sentences) summarizing UDL alignment and naming the most pressing pillar to strengthen",\n  "overallStatus": "Aligned"|"Partially Aligned"|"Not Aligned"\n}\n\nNo prose outside the JSON. No markdown fences. No trailing commas.`;
+                 const prompt = `You are a CAST-trained UDL specialist evaluating a curriculum against the three Universal Design for Learning principles (CAST UDL Guidelines v3.0). Each principle has its own pillar. Rate each pillar individually, not the curriculum as a whole.\n\nCurriculum profile (deterministic):\n- Distinct artifact types: ${distinctTypes.join(', ') || '(none)'}\n- Modalities: text=${!!modPresent.text}, image=${!!modPresent.image}, audio=${!!modPresent.audio}, interactive=${!!modPresent.interactive}\n- Scaffolds: ${scaffoldCounts.sentenceFrames || 0} sentence-frame sets, ${scaffoldCounts.simplifiedTexts || 0} simplified texts, ${scaffoldCounts.leveledGlossary || 0} leveled glossaries\n- Reading levels: ${(auditHarvest.readingLevels || []).map(r => r.range).join('; ') || '(none)'}\n- Grade band: ${dimGradeBand}\n\nExcerpts from each resource:\n"""\n${auditExcerpt(8000)}\n"""\n\nFor EACH UDL pillar, evaluate using these prompts:\n\n1. REPRESENTATION (how is content presented?). Multiple ways to access the same content? Visual + auditory + text + interactive? Customizable display? Vocabulary support? Activate background knowledge? Highlight patterns?\n\n2. ENGAGEMENT (why do learners invest effort?). Choices/autonomy? Authenticity, relevance, cultural responsiveness? Optimal challenge with scaffolds? Sustained-effort supports (goal-setting, feedback, self-reflection)?\n\n3. ACTION & EXPRESSION (how do learners demonstrate what they know?). Multiple ways to respond (writing, speaking, drawing, building, performing)? Tools and assistive-tech support? Goal-setting and progress-monitoring scaffolds?\n\nReturn ONLY a single valid JSON object:\n{\n  "representation": { "status": "Aligned"|"Partially Aligned"|"Not Aligned", "evidence": "...", "gaps": "...", "recommendation": "ONE sentence" },\n  "engagement":     { "status": "...", "evidence": "...", "gaps": "...", "recommendation": "..." },\n  "actionExpression":{ "status": "...", "evidence": "...", "gaps": "...", "recommendation": "..." },\n  "overallNarrative": "ONE paragraph (2-3 sentences) summarizing UDL alignment and naming the most pressing pillar to strengthen",\n  "overallStatus": "Aligned"|"Partially Aligned"|"Not Aligned"\n}\n\nNo prose outside the JSON. No markdown fences. No trailing commas.${AUDIT_STATUS_RUBRIC}`;
                  const result = await callGemini(prompt, true);
                  let udl;
                  try {
@@ -8885,7 +9073,7 @@ ${_itemsBlock}`;
              const cached = _auditLLMCache.get(fp);
              if (cached) { content.comprehensive.accuracy.llmReview = cached; applyAuditReviewStatus(content.comprehensive.accuracy, cached); return; }
              try {
-                 const prompt = `You are a fact-checking editor reviewing a curriculum's content accuracy. The lesson's source text was previously analyzed and AI-graded for accuracy.\n\nDeterministic harvest from analysis items:\n- Total analyses run: ${accuracy.totalAnalyses}\n- Accuracy ratings: ${accuracy.accuracyRatingCounts.high} High, ${accuracy.accuracyRatingCounts.medium} Medium, ${accuracy.accuracyRatingCounts.low} Low\n- Total verified facts: ${accuracy.totalVerifiedFacts}\n- Total discrepancies flagged: ${accuracy.totalDiscrepancies}\n- Grade band: ${dimGradeBand}\n\nSample analysis verifications (first 3):\n${accuracy.sampleVerifications.slice(0, 3).map((s, i) => `  ${i+1}. Rating: ${s.rating}, ${s.verifiedFactCount} verified, ${s.discrepancyCount} discrepancies. Reason: "${(s.reason || '').slice(0, 200)}"`).join('\n') || '(no analyses available)'}\n\nFull source excerpt (first 3000 chars):\n"""\n${(comprehensiveContext || '').slice(0, 3000)}\n"""\n\nProvide:\n1. "narrative": ONE paragraph (2-3 sentences) on overall content accuracy. If no analyses have been run, explicitly suggest running "Analyze Source Text" before deploying this curriculum.\n2. "claimsToVerify": array of 1-4 specific factual claims in NON-analysis artifacts (quiz questions, glossary definitions, lesson-plan facts) that a teacher should double-check. Each entry should be the actual claim quoted or paraphrased. Focus on claims with measurable risk (specific dates, numbers, named people/places, scientific assertions).\n3. "fixes": array of 1-3 actionable suggestions for improving accuracy ("add citations to the quiz answers", "verify the dates in the timeline against a primary source", etc.).\n\nReturn ONLY a single valid JSON object with exactly these three fields. No prose outside the JSON.`;
+                 const prompt = `You are a fact-checking editor reviewing a curriculum's content accuracy. The lesson's source text was previously analyzed and AI-graded for accuracy.\n\nDeterministic harvest from analysis items:\n- Total analyses run: ${accuracy.totalAnalyses}\n- Accuracy ratings: ${accuracy.accuracyRatingCounts.high} High, ${accuracy.accuracyRatingCounts.medium} Medium, ${accuracy.accuracyRatingCounts.low} Low, ${accuracy.accuracyRatingCounts.unchecked || 0} not checked on the web (missing evidence, not an error)\n- Total verified facts: ${accuracy.totalVerifiedFacts}\n- Total discrepancies flagged: ${accuracy.totalDiscrepancies}\n- Grade band: ${dimGradeBand}\n\nSample analysis verifications (first 3):\n${accuracy.sampleVerifications.slice(0, 3).map((s, i) => `  ${i+1}. Rating: ${s.rating}, ${s.verifiedFactCount} verified, ${s.discrepancyCount} discrepancies. Reason: "${(s.reason || '').slice(0, 200)}"`).join('\n') || '(no analyses available)'}\n\nFull source excerpt (first 3000 chars):\n"""\n${(comprehensiveContext || '').slice(0, 3000)}\n"""\n\nProvide:\n1. "narrative": ONE paragraph (2-3 sentences) on overall content accuracy. If no analyses have been run, explicitly suggest running "Analyze Source Text" before deploying this curriculum.\n2. "claimsToVerify": array of 1-4 specific factual claims in NON-analysis artifacts (quiz questions, glossary definitions, lesson-plan facts) that a teacher should double-check. Each entry should be the actual claim quoted or paraphrased. Focus on claims with measurable risk (specific dates, numbers, named people/places, scientific assertions).\n3. "fixes": array of 1-3 actionable suggestions for improving accuracy ("add citations to the quiz answers", "verify the dates in the timeline against a primary source", etc.).\n\nReturn ONLY a single valid JSON object with exactly these three fields. No prose outside the JSON.`;
                  const result = await callGemini(prompt + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned".', true);
                  const review = JSON.parse(cleanJson(result), _GD_SAFE_JSON_REVIVER);
                  const reviewShape = {
@@ -8910,8 +9098,8 @@ ${_itemsBlock}`;
                  const scoredFlagNames = ['primaryTextAvailable', 'sameTextSupport', 'glossarySupport', 'sentenceFrames', 'visualOrganizer', 'quizScaffold', 'interactiveOrAdventure', 'visualOrImage', 'audioPath'];
                  const present = scoredFlagNames.filter(function (k) { return flags[k]; });
                  const missing = differentiation.missing || [];
-                 const prompt = 'You are a UDL specialist reviewing how a curriculum supports learner variability.\n\nDeterministic access-path inventory (' + differentiation.coverage + '% coverage):\n- Present: ' + (present.join(', ') || '(none)') + '\n- Missing: ' + (missing.join(', ') || '(none)') + '\n\nGrade band: ' + dimGradeBand + '\n\nSource excerpt (first 2000 chars):\n"""\n' + (comprehensiveContext || '').slice(0, 2000) + '\n"""\n\nApply these constraints: verify primary-text access first; prefer same-text supports such as annotation, chunking, glossary, audio, and guided questions. A supplemental adapted text can be useful, but its presence or the presence of multiple lowered versions is not by itself evidence of grade-level access. Never infer IEP or educator authorization.\n\nProvide:\n1. "narrative": ONE paragraph (2-3 sentences) on whether the access-path mix realistically serves the range of learners typical at this grade band. Name the most impactful missing scaffold for THIS content.\n2. "priorityAdditions": array of 1-3 specific scaffold-add suggestions ranked by impact for the grade band and topic. Each entry one short sentence.\n3. "qualityFlags": array of 0-2 sentences flagging any present-but-likely-thin scaffolds.\n\nReturn ONLY a single valid JSON object with exactly these three fields.';
-                 const result = await callGemini(prompt + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned".', true);
+                 const prompt = 'You are a UDL specialist reviewing how a curriculum supports learner variability.\n\nDeterministic access-path inventory (' + differentiation.coverage + '% coverage):\n- Present: ' + (present.join(', ') || '(none)') + '\n- Missing: ' + (missing.join(', ') || '(none)') + '\n\nGrade band: ' + dimGradeBand + '\n\nExcerpts from each resource:\n"""\n' + auditExcerpt(8000) + '\n"""\n\nApply these constraints: verify primary-text access first; prefer same-text supports such as annotation, chunking, glossary, audio, and guided questions. A supplemental adapted text can be useful, but its presence or the presence of multiple lowered versions is not by itself evidence of grade-level access. Never infer IEP or educator authorization.\n\nProvide:\n1. "narrative": ONE paragraph (2-3 sentences) on whether the access-path mix realistically serves the range of learners typical at this grade band. Name the most impactful missing scaffold for THIS content.\n2. "priorityAdditions": array of 1-3 specific scaffold-add suggestions ranked by impact for the grade band and topic. Each entry one short sentence.\n3. "qualityFlags": array of 0-2 sentences flagging any present-but-likely-thin scaffolds.\n\nReturn ONLY a single valid JSON object with exactly these three fields.';
+                 const result = await callGemini(prompt + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned".' + AUDIT_STATUS_RUBRIC, true);
                  const review = JSON.parse(cleanJson(result), _GD_SAFE_JSON_REVIVER);
                  const reviewShape = {
                      status: normalizeAuditStatus(review.status, differentiation.status),
@@ -8929,11 +9117,11 @@ ${_itemsBlock}`;
          const cognitiveLoadTask = (cognitiveLoad && !cognitiveLoad.notApplicable && !cognitiveLoad.computeFailed) ? (async () => {
              const fp = 'cognitiveLoad:' + _auditFingerprint(artifactsToAudit, dimGradeBand);
              const cached = _auditLLMCache.get(fp);
-             if (cached) { content.comprehensive.cognitiveLoad.llmReview = cached; applyAuditReviewStatus(content.comprehensive.cognitiveLoad, cached); capMissingPacingEvidence(content.comprehensive.cognitiveLoad); return; }
+             if (cached) { content.comprehensive.cognitiveLoad.llmReview = cached; applyAuditPacingReview(content.comprehensive.cognitiveLoad, cached); return; }
              try {
                  const segs = (cognitiveLoad.perSegment || []).map(function (s) { return s.label + ': ' + (s.claimedMinutes !== null ? s.claimedMinutes + ' min' : '(no time given)'); }).join('\n - ');
-                 const prompt = 'You are an experienced classroom teacher reviewing a lesson plan for realistic pacing.\n\nClaimed segment durations:\n - ' + (segs || '(none)') + '\nClaimed total: ' + cognitiveLoad.claimedTotalMinutes + ' min\n\nDeterministic estimate of actual time required: ' + cognitiveLoad.estimatedTotalMinutes + ' min\n  - Reading: ' + cognitiveLoad.breakdown.reading + ' min (assumes ' + cognitiveLoad.breakdown.wpmAssumption + ' wpm at this grade)\n  - Quiz: ' + cognitiveLoad.breakdown.quiz + ' min\n  - Activities: ' + cognitiveLoad.breakdown.activities + ' min\n\nClaimed-vs-estimated ratio: ' + (cognitiveLoad.ratio || 'n/a') + '\nGrade band: ' + dimGradeBand + '\n\nProvide:\n1. "narrative": ONE paragraph (2-3 sentences) on whether the pacing is realistic and what the most likely failure mode is (running out of time vs. dead time). Be specific about which segment is most likely the squeeze point.\n2. "specificAdjustments": array of 1-3 concrete adjustments ("trim source text to 800 words", "drop one quiz question", "split into 2 days"). Each entry one short sentence.\n\nReturn ONLY a single valid JSON object with exactly these two fields.';
-                 const result = await callGemini(prompt + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned".', true);
+                 const prompt = 'You are an experienced classroom teacher reviewing a lesson plan for realistic pacing.\n\nClaimed segment durations:\n - ' + (segs || '(none)') + '\nClaimed total: ' + cognitiveLoad.claimedTotalMinutes + ' min\n\nRule-of-thumb estimate of the time needed (a guide, not a measurement): ' + cognitiveLoad.estimatedTotalMinutes + ' min\n  - Teacher-led parts: ' + cognitiveLoad.breakdown.teaching + ' min\n  - Reading: ' + cognitiveLoad.breakdown.reading + ' min (assumes ' + cognitiveLoad.breakdown.wpmAssumption + ' wpm at this grade)\n  - Quiz: ' + cognitiveLoad.breakdown.quiz + ' min\n  - Activities: ' + cognitiveLoad.breakdown.activities + ' min\n\nEstimated-to-claimed ratio: ' + (cognitiveLoad.ratio || 'n/a') + ' (0.5 to 1.4 is a normal match). The estimate leaves out transitions and discussion, so a plan somewhat longer than the estimate is normal. A plan of one class period (about 40-60 minutes) is a reasonable length.\nGrade band: ' + dimGradeBand + '\n\nProvide:\n1. "narrative": ONE paragraph (2-3 sentences) on whether the pacing is realistic and what the most likely failure mode is (running out of time vs. dead time). Be specific about which segment is most likely the squeeze point.\n2. "specificAdjustments": array of 0-3 concrete adjustments ("trim source text to 800 words", "drop one quiz question", "split into 2 days"). Each entry one short sentence. Return [] when the pacing is fine.\n\nReturn ONLY a single valid JSON object with exactly these two fields.';
+                 const result = await callGemini(prompt + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned".' + AUDIT_STATUS_RUBRIC, true);
                  const review = JSON.parse(cleanJson(result), _GD_SAFE_JSON_REVIVER);
                  const reviewShape = {
                      status: normalizeAuditStatus(review.status, cognitiveLoad.status),
@@ -8941,8 +9129,7 @@ ${_itemsBlock}`;
                      specificAdjustments: auditReviewList(review.specificAdjustments, 5),
                  };
                  content.comprehensive.cognitiveLoad.llmReview = reviewShape;
-                 applyAuditReviewStatus(content.comprehensive.cognitiveLoad, reviewShape);
-                 capMissingPacingEvidence(content.comprehensive.cognitiveLoad);
+                 applyAuditPacingReview(content.comprehensive.cognitiveLoad, reviewShape);
                  _auditLLMCache.set(fp, reviewShape);
              } catch (e) { warnLog('[Alignment] Cognitive load LLM review failed:', e); }
          })() : Promise.resolve();
@@ -8956,7 +9143,7 @@ ${_itemsBlock}`;
              const cached = _auditLLMCache.get(fp);
              if (cached) { content.comprehensive.culturalResponsiveness = cached; return; }
              try {
-                 const prompt = 'You are an experienced equity-and-inclusion educator reviewing a curriculum for cultural responsiveness.\n\nFIRST decide whether this content has human contexts, examples, perspectives, or named people that representation considerations apply to. Pure mechanics (math equations, phonics drills, titration steps) often do NOT — for those, return { "notApplicable": true, "reason": "Brief explanation of why representation considerations do not apply." }\n\nIf the content DOES have human surface area, evaluate:\n- Diversity of names, examples, settings, and perspectives represented\n- Avoidance of stereotypes or single-story framing\n- Inclusion of underrepresented or non-dominant perspectives where relevant\n- Asset-based (not deficit-based) framing of communities discussed\n\nGrade band: ' + dimGradeBand + '\n\nSource excerpt (first 3500 chars):\n"""\n' + (comprehensiveContext || '').slice(0, 3500) + '\n"""\n\nReturn ONLY a single valid JSON object. EITHER:\n  { "notApplicable": true, "reason": "..." }\nOR (when applicable):\n  {\n    "notApplicable": false,\n    "status": "Aligned" | "Partially Aligned" | "Not Aligned",\n    "narrative": "ONE paragraph (2-3 sentences) honestly assessing the representation. Avoid both inflation and over-criticism — name what is present, what is missing, and what one specific addition would most strengthen the lesson.",\n    "strengths": array of 0-3 specific things this content does well (named, concrete),\n    "gaps": array of 0-3 specific gaps (named, concrete, not generic),\n    "additions": array of 1-3 concrete suggestions for adding underrepresented perspectives, examples, or framings\n  }\n\nNo prose outside the JSON. No markdown fences. Be honest, not performative.';
+                 const prompt = 'You are an experienced equity-and-inclusion educator reviewing a curriculum for cultural responsiveness.\n\nFIRST decide whether this content has human contexts, examples, perspectives, or named people that representation considerations apply to. Pure mechanics (math equations, phonics drills, titration steps) often do NOT — for those, return { "notApplicable": true, "reason": "Brief explanation of why representation considerations do not apply." }\n\nIf the content DOES have human surface area, evaluate:\n- Diversity of names, examples, settings, and perspectives represented\n- Avoidance of stereotypes or single-story framing\n- Inclusion of underrepresented or non-dominant perspectives where relevant\n- Asset-based (not deficit-based) framing of communities discussed\n\nGrade band: ' + dimGradeBand + '\n\nExcerpts from each resource:\n"""\n' + auditExcerpt(8000) + '\n"""\n\nReturn ONLY a single valid JSON object. EITHER:\n  { "notApplicable": true, "reason": "..." }\nOR (when applicable):\n  {\n    "notApplicable": false,\n    "status": "Aligned" | "Partially Aligned" | "Not Aligned",\n    "narrative": "ONE paragraph (2-3 sentences) honestly assessing the representation. Avoid both inflation and over-criticism — name what is present, what is missing, and what one specific addition would most strengthen the lesson.",\n    "strengths": array of 0-3 specific things this content does well (named, concrete),\n    "gaps": array of 0-3 specific gaps (named, concrete, not generic),\n    "additions": array of 1-3 concrete suggestions for adding underrepresented perspectives, examples, or framings\n  }\n\nNo prose outside the JSON. No markdown fences. Be honest, not performative.' + AUDIT_STATUS_RUBRIC;
                  const result = await callGemini(prompt, true);
                  const review = JSON.parse(cleanJson(result), _GD_SAFE_JSON_REVIVER);
                  if (review && review.notApplicable === true) {
@@ -11442,6 +11629,7 @@ Return ONLY JSON:
       if (type === 'persona' && personaRigorConfig) newItem.config = { ...newItem.config, personaRigor: personaRigorConfig, isPersonaFreeResponse: !!isPersonaFreeResponse };
       if (dictionaryGlossaryReport) newItem.config = { ...newItem.config, builtInDictionary: true };
       newItem.unitId = _itemUnitId;
+      if (auditItemUnitId !== undefined) newItem.unitId = auditItemUnitId;
       throwIfGenerationAborted();
       // The report editor commits this result to its existing resource, and
       // only if the checked wording is still current when the request ends.

@@ -102,7 +102,7 @@ describe('Nutrition meal-plan management', () => {
     const before = structuredClone(view.state().draft);
     change(card(view, original.weekOf), 'New week date', '2026-12-07'); click(card(view, original.weekOf), 'Create draft for this date');
     expect(view.state().draft).toEqual(before);
-    click(view.container, 'Reuse plan for next week of ' + original.weekOf); expect(view.state().draft).toEqual(before);
+    click(view.container, 'Reuse for next week: plan for week of ' + original.weekOf); expect(view.state().draft).toEqual(before);
   });
   it('updates a named plan while keeping unknown fields and its existing shopping list', () => {
     const original = plan(), oldList = { id: 'groceries', sourcePlanId: original.id, items: [{ text: 'Carrots', done: true }] };
@@ -168,7 +168,7 @@ describe('Nutrition meal-plan management', () => {
     change(view.container, 'Plan name', 'Should not overwrite');
     expect(view.state().draft).toBe(value); expect(view.state().draft).toEqual(before);
     click(view.container, 'Edit plan for week of ' + original.weekOf); expect(view.state().draft).toBe(value);
-    click(view.container, 'Reuse plan for next week of ' + original.weekOf); expect(view.state().draft).toBe(value);
+    click(view.container, 'Reuse for next week: plan for week of ' + original.weekOf); expect(view.state().draft).toBe(value);
     change(card(view, original.weekOf), 'New week date', '2026-12-07');
     click(card(view, original.weekOf), 'Create draft for this date'); expect(view.state().draft).toBe(value);
     click(view.container, 'Add meal to draft'); click(view.container, 'Save meal plan');

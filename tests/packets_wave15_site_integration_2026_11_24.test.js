@@ -65,9 +65,12 @@ describe('Wave 5C — Front Door (packets.html) & IT Guide (packets-it.html) Eco
     expect(d.querySelectorAll('.door-subject')).toHaveLength(0);
     expect(d.querySelector('#goal-picker-title').textContent).toBe('What should students do?');
     expect(d.querySelectorAll('.goal-picker > .goal-grid > .goal-item')).toHaveLength(9);
-    const more = d.getElementById('more');
+    // 2026-12-10: #more is the heading "More to make, by subject"; under it sit five closed subject folds (.door-folds).
+    expect(d.getElementById('more').textContent).toBe('More to make, by subject');
+    const more = d.querySelector('#more ~ .door-folds');
     expect(more).toBeTruthy();
-    expect(more.hasAttribute('open')).toBe(false);
+    expect(more.querySelectorAll(':scope > details.door-fold')).toHaveLength(5);
+    expect(more.querySelectorAll(':scope > details[open]')).toHaveLength(0);
     expect(more.querySelector('#voice-door-title').textContent).toBe('With optional computer voice (AI, runs on this device)');
 
     const moreHrefs = [...more.querySelectorAll('a[href]')].map((a) => a.getAttribute('href'));

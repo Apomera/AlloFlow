@@ -14,9 +14,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'A turbine rotor starts with omega(0) = 3.0 rad/s and undergoes angular acceleration alpha(t) = 6t - 2 rad/s^2. What is its angular velocity at t = 2.0 s?',
     '11.0 rad/s',
     [
-      '8.0 rad/s (omits initial angular velocity 3.0)',
-      '23.0 rad/s (multiplies final alpha(2) by 2 s)',
-      '15.0 rad/s (drops the -2 term when integrating)',
+      '8.0 rad/s',
+      '23.0 rad/s',
+      '15.0 rad/s',
     ],
     'Integrating angular acceleration directly gives omega(2) = 3.0 + int_0^2 (6t - 2) dt = 3.0 + [3t^2 - 2t]_0^2 = 3.0 + (12 - 4) = 11.0 rad/s.',
     [
@@ -28,9 +28,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'A rotating disk has angular position theta(t) = 2t^3 - 12t^2 + 18t radians for t >= 0. At what positive times t does the disk momentarily reverse rotation direction?',
     't = 1.0 s and t = 3.0 s',
     [
-      't = 2.0 s only (where alpha(t) vanishes)',
-      't = 0.0 s and t = 3.0 s (roots of theta(t))',
-      't = 1.0 s only (ignores second turning point)',
+      't = 2.0 s only',
+      't = 0.0 s and t = 3.0 s',
+      't = 1.0 s only',
     ],
     'Differentiating gives omega(t) = 6t^2 - 24t + 18 = 6(t - 1)(t - 3), which crosses zero with sign flips cleanly at both t = 1.0 s and t = 3.0 s.',
     [
@@ -42,8 +42,8 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'A flywheel slows according to alpha(omega) = -0.25 omega rad/s^2 from initial angular speed omega_0 = 8.0 rad/s. Through what total angle dtheta does it turn before stopping asymptotically?',
     '32.0 rad',
     [
-      '2.0 rad (multiplies omega_0 by 0.25 instead)',
-      '16.0 rad (includes spurious factor of 1/2)',
+      '2.0 rad',
+      '16.0 rad',
       'Infinite radians because omega decays exponentially',
     ],
     'Using the rotational Chain Rule alpha = omega (domega / dtheta) = -0.25 omega yields domega / dtheta = -0.25 -> omega(theta) = 8.0 - 0.25 theta; setting omega = 0 gives dtheta = 8.0 / 0.25 = 32.0 rad.',
@@ -84,9 +84,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'A rigid wheel starts from rest and spins with constant angular acceleration alpha. After turning through what exact angle theta does the centripetal acceleration of a rim point equal its tangential acceleration (a_c = a_t)?',
     'theta = 0.50 rad',
     [
-      'theta = 1.00 rad (drops factor of 2 in 2 alpha theta)',
-      'theta = 2.00 rad (inverts factor of 1/2)',
-      'theta = pi / 4 rad (equates angle to 45 degrees)',
+      'theta = 1.00 rad',
+      'theta = 2.00 rad',
+      'theta = pi / 4 rad',
     ],
     'From omega^2 = 2 alpha theta, setting a_c = r omega^2 = 2 r alpha theta equal to a_t = r alpha cancels r alpha cleanly to give 2 theta = 1 -> theta = 0.50 rad (independent of r and alpha!).',
     [
@@ -112,9 +112,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'Two meshing gears of radii R_1 = 0.10 m and R_2 = 0.30 m turn without slipping at their teeth. If Gear 1 spins at omega_1 = 15 rad/s, what is the angular speed omega_2 of Gear 2?',
     '5.0 rad/s',
     [
-      '45.0 rad/s (multiplies by radius ratio 3)',
-      '15.0 rad/s (assumes equal angular speeds)',
-      '1.67 rad/s (divides by radius ratio squared)',
+      '45.0 rad/s',
+      '15.0 rad/s',
+      '1.67 rad/s',
     ],
     'Non-slipping meshing teeth share identical tangential speed v = R_1 omega_1 = R_2 omega_2, giving omega_2 = omega_1 (R_1 / R_2) = 15 (0.10 / 0.30) = 5.0 rad/s.',
     [
@@ -140,9 +140,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'A 0.40 m wrench lies along the +x-axis from the bolt at the origin. A mechanic pulls on the handle end with 50 N at an angle of 150 degrees from the +x-axis. What is the magnitude of the torque about the bolt?',
     '10.0 N m',
     [
-      '20.0 N m (omits sin 150 deg = 0.50)',
-      '17.3 N m (uses |cos 150 deg| instead)',
-      '5.0 N m (halves the torque a second time)',
+      '20.0 N m',
+      '17.3 N m',
+      '5.0 N m',
     ],
     'Torque magnitude about the bolt axis is tau = r F sin(theta) = (0.40 m)(50 N) sin(150 deg) = (20.0)(0.50) = 10.0 N m.',
     [
@@ -168,9 +168,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'A thin 2.0 m rod lies along [0, 2.0 m] with non-uniform linear density lambda(x) = 3 x kg/m. By direct integration, what are its total mass M and rotational inertia I about a perpendicular axis through x = 0?',
     'M = 6.0 kg and I = 12.0 kg m^2',
     [
-      'M = 6.0 kg and I = 8.0 kg m^2 (uses uniform ML^2/3)',
-      'M = 12.0 kg and I = 12.0 kg m^2 (doubles total mass)',
-      'M = 6.0 kg and I = 16.0 kg m^2 (forgets dividing by 4)',
+      'M = 6.0 kg and I = 8.0 kg m^2',
+      'M = 12.0 kg and I = 12.0 kg m^2',
+      'M = 6.0 kg and I = 16.0 kg m^2',
     ],
     'Total mass is M = int_0^2 3 x dx = [1.5 x^2]_0^2 = 6.0 kg; rotational inertia about x = 0 is I = int_0^2 x^2 (3 x) dx = [0.75 x^4]_0^2 = 0.75(16) = 12.0 kg m^2 (equals (1/2) M L^2).',
     [
@@ -182,9 +182,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'Using the Parallel-Axis Theorem, what is the rotational inertia of a uniform solid sphere (I_cm = (2/5) M R^2) about an axis tangent to its outer surface?',
     '(7 / 5) M R^2',
     [
-      '(3 / 5) M R^2 (subtracts M R^2 wrongly)',
-      '(2 / 5) M R^2 (ignores axis shift d = R)',
-      '(9 / 5) M R^2 (shifts by diameter 2 R instead)',
+      '(3 / 5) M R^2',
+      '(2 / 5) M R^2',
+      '(9 / 5) M R^2',
     ],
     'A tangent axis lies distance d = R from the sphere center of mass; by the Parallel-Axis Theorem, I = I_cm + M d^2 = (2/5) M R^2 + M R^2 = (7/5) M R^2.',
     [
@@ -196,9 +196,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'Using the Parallel-Axis Theorem, what is the rotational inertia of a uniform thin rod of mass M and length L about a perpendicular axis located at distance L / 4 from its center?',
     '(7 / 48) M L^2',
     [
-      '(1 / 12) M L^2 (uses center-of-mass inertia alone)',
-      '(1 / 3) M L^2 (uses end-pivoted rod inertia)',
-      '(5 / 12) M L^2 (shifts from end instead of center)',
+      '(1 / 12) M L^2',
+      '(1 / 3) M L^2',
+      '(5 / 12) M L^2',
     ],
     'Anchoring strictly at I_cm = (1/12) M L^2 with shift d = L / 4 gives I = (1/12 + 1/16) M L^2 = (4/48 + 3/48) M L^2 = (7/48) M L^2.',
     [
@@ -210,9 +210,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'By integrating concentric rings dm = sigma (2 pi r dr) from r = 0 to R for a uniform flat disk of total mass M = sigma pi R^2, which integral yields the exact disk rotational inertia I = (1/2) M R^2?',
     'I = (2 M / R^2) int_0^R r^3 dr',
     [
-      'I = (M / R) int_0^R r^2 dr (uses 1D rod element)',
-      'I = (2 M / R^2) int_0^R r^2 dr (omits r inside dm)',
-      'I = (M / R^2) int_0^R r^3 dr (drops factor of 2)',
+      'I = (M / R) int_0^R r^2 dr',
+      'I = (2 M / R^2) int_0^R r^2 dr',
+      'I = (M / R^2) int_0^R r^3 dr',
     ],
     'Substituting sigma = M / (pi R^2) into dm = sigma (2 pi r dr) = (2 M / R^2) r dr and multiplying by r^2 gives I = int_0^R r^2 dm = (2 M / R^2) int_0^R r^3 dr = (2 M / R^2)(R^4 / 4) = (1/2) M R^2.',
     [
@@ -224,9 +224,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'A uniform thin ring of mass M and radius R has rotational inertia I_z = M R^2 about the perpendicular axis through its center. By the Perpendicular-Axis Theorem (I_z = I_x + I_y for a planar lamina), what is its rotational inertia about a DIAMETER lying in the plane of the ring?',
     '(1 / 2) M R^2',
     [
-      'M R^2 (assumes identical inertia about every axis)',
-      '2 M R^2 (doubles instead of halving)',
-      '(1 / 4) M R^2 (uses solid disk diameter formula)',
+      'M R^2',
+      '2 M R^2',
+      '(1 / 4) M R^2',
     ],
     'By circular symmetry in the xy-plane, I_x = I_y = I_diam; the Perpendicular-Axis Theorem gives I_x + I_y = 2 I_diam = I_z = M R^2 -> I_diam = (1/2) M R^2.',
     [
@@ -252,9 +252,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'A uniform 6.0 m horizontal beam of weight 400 N is hinged to a vertical wall at x = 0 and supported by a vertical cable attached at x = 4.0 m. A 200 N sign hangs at the far tip x = 6.0 m. What is the tension in the vertical cable?',
     '600 N',
     [
-      '400 N (ignores the 200 N hanging sign)',
-      '300 N (assumes cable sits at far end x = 6 m)',
-      '800 N (overcounts beam lever arm as 6 m)',
+      '400 N',
+      '300 N',
+      '800 N',
     ],
     'Taking torques about the wall hinge x = 0 eliminates unknown hinge force: T(4.0) = 400(3.0) + 200(6.0) = 1200 + 1200 = 2400 N m -> T = 2400 / 4.0 = 600 N (meaning vertical hinge force is 0 N!).',
     [
@@ -264,11 +264,11 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     ]),
   item(5, '5.5', 'SP2', 'hard', 'calculate',
     'A uniform ladder of weight W and length L leans at angle theta above a rough horizontal floor against a smooth FRICTIONLESS vertical wall. What is the horizontal static friction force f_s exerted by the floor on the base of the ladder?',
-    'f_s = W / (2 tan theta)',
+    'f_s = W /',
     [
-      'f_s = W tan(theta) / 2 (inverts tangent factor)',
-      'f_s = W cos(theta) / 2 (omits dividing by sin theta)',
-      'f_s = W / (2 sin theta) (omits cos theta on weight)',
+      'f_s = W tan(theta) / 2',
+      'f_s = W cos(theta) / 2',
+      'f_s = W / (2 sin theta)',
     ],
     'Taking torques about the base eliminates floor forces: N_wall (L sin theta) = W (L/2 cos theta) -> N_wall = W / (2 tan theta); horizontal balance sum F_x = 0 immediately forces f_s = N_wall = W / (2 tan theta).',
     [
@@ -294,9 +294,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'A uniform 100 N horizontal sign beam of length 4.0 m is hinged to a wall at x = 0 and supported by a diagonal wire attached at x = 4.0 m making a 30-degree angle above the beam. What is the tension in the diagonal wire?',
     '100 N',
     [
-      '50 N (omits dividing by sin 30 deg = 0.5)',
-      '200 N (places beam weight at far end 4.0 m)',
-      '57.7 N (divides by cos 30 deg instead)',
+      '50 N',
+      '200 N',
+      '57.7 N',
     ],
     'Balancing static torques about the wall hinge gives T sin(30 deg)(4.0 m) = (100 N)(2.0 m) -> 2.0 T = 200 -> T = 100 N.',
     [
@@ -320,11 +320,11 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     ]),
   item(5, '5.6', 'SP2', 'hard', 'calculate',
     'A uniform thin rod of mass M and length L is held horizontally by a frictionless pivot at its left end and released from rest. At the very instant of release, what is the downward linear acceleration of its free RIGHT TIP?',
-    '1.5 g (faster than free fall!)',
+    '1.5 g',
     [
-      '1.0 g (claims no part can fall faster than g)',
-      '0.75 g (reports center-of-mass acceleration instead)',
-      '0.50 g (halves gravitational acceleration)',
+      '1.0 g',
+      '0.75 g',
+      '0.50 g',
     ],
     'Torque about the end pivot is M g (L / 2) = I alpha = ((1/3) M L^2) alpha -> alpha = 3 g / (2 L); therefore free-tip tangential acceleration is a_tip = L alpha = 1.5 g (internal shear force pulls the tip down faster than g while the COM falls at 0.75 g < g!).',
     [
@@ -350,9 +350,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'A uniform solid cylinder of mass M and radius R unwinds like a yo-yo from a vertical string wrapped around its outer rim as it falls straight down (no slipping). What is its downward linear acceleration a?',
     '(2 / 3) g',
     [
-      'g (ignores upward string tension completely)',
-      '(1 / 2) g (uses hollow-hoop inertia MR^2)',
-      '(5 / 7) g (uses solid-sphere inertia 2/5 MR^2)',
+      'g',
+      '(1 / 2) g',
+      '(5 / 7) g',
     ],
     'Coupling M g - T = M a and T R = ((1/2) M R^2)(a / R) -> T = (1/2) M a gives M g = (3/2) M a -> a = (2/3) g (with tension T = M g / 3).',
     [
@@ -364,9 +364,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'A 4.0 kg block sits on a frictionless horizontal table tied by a string passing over a solid-disk pulley (mass M = 4.0 kg, I = (1/2) M R^2) to a hanging 2.0 kg block (g = 10 m/s^2). What is the block acceleration?',
     '2.5 m/s^2',
     [
-      '3.33 m/s^2 (treats disk pulley as massless)',
-      '2.0 m/s^2 (adds full 4.0 kg pulley mass)',
-      '5.0 m/s^2 (omits horizontal 4.0 kg block)',
+      '3.33 m/s^2',
+      '2.0 m/s^2',
+      '5.0 m/s^2',
     ],
     'Pulley effective inertia is I / R^2 = M / 2 = 2.0 kg; system acceleration is a = m_hang g / (m_table + m_hang + M/2) = 20 / (4.0 + 2.0 + 2.0) = 20 / 8.0 = 2.5 m/s^2.',
     [
@@ -392,9 +392,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'A constant tangential braking force of 12 N acts at the rim of a grinding wheel (R = 0.25 m, I = 0.60 kg m^2) spinning at 20 rad/s. How long does it take the wheel to stop completely?',
     '4.0 s',
     [
-      '1.0 s (forgets multiplying force by radius 0.25 m)',
-      '2.0 s (halves the braking time erroneously)',
-      '8.0 s (doubles rotational inertia in alpha)',
+      '1.0 s',
+      '2.0 s',
+      '8.0 s',
     ],
     'Braking torque is tau = -(12 N)(0.25 m) = -3.0 N m, giving angular deceleration alpha = -3.0 / 0.60 = -5.0 rad/s^2; stopping from 20 rad/s takes t = 20 / 5.0 = 4.0 s.',
     [
@@ -436,9 +436,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'A uniform solid cylinder (I = (1/2) M R^2) rolls without slipping across a flat floor at center-of-mass speed v_cm. What fraction of its TOTAL kinetic energy is rotational kinetic energy K_rot / K_total?',
     '1 / 3',
     [
-      '1 / 2 (compares K_rot to K_trans instead of K_total)',
-      '2 / 3 (reports translational fraction instead)',
-      '1 / 4 (halves rotational energy erroneously)',
+      '1 / 2',
+      '2 / 3',
+      '1 / 4',
     ],
     'With omega = v / R, K_trans = (1/2) M v^2 and K_rot = (1/2)((1/2)MR^2)(v/R)^2 = (1/4) M v^2; total K = (3/4) M v^2, so K_rot / K_total = (1/4) / (3/4) = 1 / 3 (generally beta / (1 + beta)).',
     [
@@ -450,9 +450,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'A uniform rod of mass M and length L is pivoted frictionlessly at one end, held horizontally, and released from rest. What is its angular speed omega as it swings through the lowest vertical position?',
     'sqrt(3 g / L)',
     [
-      'sqrt(6 g / L) (uses full tip drop L instead of L/2)',
-      'sqrt(2 g / L) (treats rod as point mass at tip)',
-      'sqrt(3 g / (2 L)) (forgets factor of 2 in K_rot)',
+      'sqrt(6 g / L)',
+      'sqrt(2 g / L)',
+      'sqrt(3 g / (2 L))',
     ],
     'Center of mass drops by h = L / 2: M g (L / 2) = (1/2)((1/3) M L^2) omega^2 = (1/6) M L^2 omega^2 -> omega^2 = 3 g / L -> omega = sqrt(3 g / L) (tip speed sqrt(3 g L) > sqrt(2 g L)!).',
     [
@@ -464,9 +464,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'A uniform thin hollow hoop of mass 2.0 kg and radius 0.50 m rolls without slipping at 4.0 m/s along a level track. What is its TOTAL kinetic energy?',
     '32.0 J',
     [
-      '16.0 J (computes translational KE alone)',
-      '24.0 J (uses solid-disk inertia 1/2 MR^2)',
-      '64.0 J (doubles total kinetic energy)',
+      '16.0 J',
+      '24.0 J',
+      '64.0 J',
     ],
     'For a hoop (beta = 1), K_rot = K_trans = (1/2) M v^2 = 16.0 J, so total kinetic energy is K_total = M v^2 = (2.0)(16) = 32.0 J.',
     [
@@ -476,10 +476,10 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     ]),
   item(6, '6.1', 'SP3', 'moderate', 'compare',
     'A solid sphere and a hollow hoop of equal mass M roll along a flat floor at the EXACT same translational speed v_0 and then roll up a frictionless-free rough incline without slipping. Which object climbs to a GREATER vertical height?',
-    'The hollow hoop, because it carries greater total KE (M v_0^2 vs. 0.7 M v_0^2)',
+    'The hollow hoop, because it carries greater total KE',
     [
       'The solid sphere, because it wins downhill races from rest',
-      'Both climb to the exact same vertical height v_0^2 / (2 g)',
+      'Both climb to the exact same vertical height v_0^2 /',
       'The solid sphere, because smaller inertia loses less energy to friction',
     ],
     'At identical starting speed v_0, the hoop holds K_total = (1/2)(1 + 1) M v_0^2 = M v_0^2 (climbing to h = v_0^2 / g), whereas the sphere holds only 0.7 M v_0^2 (climbing to 0.7 v_0^2 / g)—so the hoop climbs HIGHER!',
@@ -492,9 +492,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'A variable torque tau(theta) = 3 theta^2 + 2 N m rotates a flywheel from theta = 0 to theta = 4.0 rad. How much rotational work is done on the flywheel?',
     '72.0 J',
     [
-      '200 J (multiplies peak torque 50 N m by 4 rad)',
-      '50.0 J (reports torque at theta = 4.0 rad)',
-      '36.0 J (halves the definite torque integral)',
+      '200 J',
+      '50.0 J',
+      '36.0 J',
     ],
     'Integrating torque over angular displacement gives W_rot = int_0^4 (3 theta^2 + 2) dtheta = [theta^3 + 2 theta]_0^4 = 64 + 8 = 72.0 J.',
     [
@@ -506,9 +506,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'An electric motor spins a lathe shaft at steady angular speed 50 rad/s while delivering 600 W of rotational mechanical power. What steady torque does the motor exert on the shaft?',
     '12.0 N m',
     [
-      '30,000 N m (multiplies power by omega)',
-      '0.083 N m (divides omega by power)',
-      '24.0 N m (doubles torque erroneously)',
+      '30,000 N m',
+      '0.083 N m',
+      '24.0 N m',
     ],
     'Instantaneous rotational power is P = tau omega, solving directly to tau = P / omega = 600 W / 50 rad/s = 12.0 N m.',
     [
@@ -520,9 +520,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'A rotational spring exerts restoring torque tau(theta) = -kappa theta (with kappa = 4.0 N m/rad). How much work is required to twist the shaft quasi-statically from theta = 1.0 rad to theta = 3.0 rad?',
     '16.0 J',
     [
-      '18.0 J (starts integration from 0 instead of 1)',
-      '8.0 J (uses (theta_2 - theta_1)^2 instead of theta_2^2 - theta_1^2)',
-      '32.0 J (omits the 1/2 factor in integration)',
+      '18.0 J',
+      '8.0 J',
+      '32.0 J',
     ],
     'Integrating restoring torque over angular twist gives W = int_1^3 4.0 theta dtheta = [2.0 theta^2]_1^3 = 2.0(9 - 1) = 16.0 J.',
     [
@@ -576,9 +576,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'A net time-varying torque tau(t) = 6 t^2 N m acts on a flywheel (I = 4.0 kg m^2) starting from rest at t = 0. What is the flywheel angular speed omega at t = 2.0 s?',
     '4.0 rad/s',
     [
-      '16.0 rad/s (forgets dividing angular impulse by I)',
-      '6.0 rad/s (uses final torque tau(2) = 24 directly)',
-      '12.0 rad/s (uses constant-torque kinematics)',
+      '16.0 rad/s',
+      '6.0 rad/s',
+      '12.0 rad/s',
     ],
     'Angular impulse is dL = int_0^2 6 t^2 dt = [2 t^3]_0^2 = 16.0 kg m^2/s; dividing by rotational inertia I = 4.0 kg m^2 gives omega = 16.0 / 4.0 = 4.0 rad/s.',
     [
@@ -602,11 +602,11 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     ]),
   item(6, '6.4', 'SP2', 'moderate', 'calculate',
     'A 1.0 kg clay ball moving horizontally at 6.0 m/s strikes and sticks to the bottom tip of a stationary vertical uniform rod (M = 3.0 kg, L = 2.0 m) pivoted frictionlessly at its top end. What fraction of initial kinetic energy survives immediately after impact?',
-    '50% (9.0 J of 18.0 J survives)',
+    '50%',
     [
-      '100% (assumes angular momentum conservation preserves KE)',
-      '25% (uses linear mass ratio m / (m + M) = 1/4)',
-      '75% (overestimates post-impact rotational KE)',
+      '100%',
+      '25%',
+      '75%',
     ],
     'L conservation gives (1)(6)(2) = 12 = (1*4 + 3*4/3) omega = 8 omega -> omega = 1.5 rad/s; K_f = (1/2)(8)(2.25) = 9.0 J compared to K_i = (1/2)(1)(36) = 18.0 J, so exactly 50% survives!',
     [
@@ -660,9 +660,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'Spinning Disk A (I_A = 3.0 kg m^2, omega_A = +10 rad/s) drops coaxially onto Disk B (I_B = 2.0 kg m^2, omega_B = -5.0 rad/s) spinning in the OPPOSITE direction until friction locks them together. What is their common final angular velocity?',
     '+4.0 rad/s',
     [
-      '+8.0 rad/s (adds opposite angular momenta positively)',
-      '+2.5 rad/s (averages initial angular speeds directly)',
-      '+6.0 rad/s (ignores Disk B initial angular momentum)',
+      '+8.0 rad/s',
+      '+2.5 rad/s',
+      '+6.0 rad/s',
     ],
     'Conserving signed axial angular momentum: L_total = (3.0)(+10) + (2.0)(-5.0) = 30 - 10 = +20 kg m^2/s; dividing by I_total = 3.0 + 2.0 = 5.0 kg m^2 yields omega_f = +20 / 5.0 = +4.0 rad/s.',
     [
@@ -672,11 +672,11 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     ]),
   item(6, '6.4', 'SP2', 'hard', 'calculate',
     'A point puck of mass m moves in a circle of radius r_0 on a frictionless table at speed v_0, tied to a string passing down through a central hole. Slowly pulling the string downward shrinks the circle radius to r_0 / 2. By what factor does string tension T increase?',
-    '8 times larger (8 T_0)',
+    '8 times larger',
     [
-      '2 times larger (ignores speed doubling)',
-      '4 times larger (uses 1/r^2 scaling only)',
-      '16 times larger (overcounts one factor of 2)',
+      '2 times larger',
+      '4 times larger',
+      '16 times larger',
     ],
     'Central string tension exerts zero torque, conserving L = m v r -> halving r DOUBLES speed to 2 v_0; substituting into centripetal tension T = m v^2 / r = L^2 / (m r^3) scales as 1 / r^3 -> 2^3 = 8 T_0!',
     [
@@ -702,9 +702,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'A uniform solid sphere (beta = 2/5) rolls without slipping from rest down a rough ramp of vertical height 7.0 m (g = 10 m/s^2). What is its translational speed at the bottom?',
     '10.0 m/s',
     [
-      '11.8 m/s (converts 100% to translational KE)',
-      '9.66 m/s (uses solid-cylinder beta = 1/2)',
-      '8.37 m/s (uses hollow-hoop beta = 1.0)',
+      '11.8 m/s',
+      '9.66 m/s',
+      '8.37 m/s',
     ],
     'By energy conservation M g h = (1/2) M v^2 (1 + 2/5) = 0.70 M v^2, solving v = sqrt(2 g h / 1.4) = sqrt(140 / 1.4) = sqrt(100) = 10.0 m/s.',
     [
@@ -716,9 +716,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'A uniform solid disk (I = (1/2) M R^2) is slid flat along a rough horizontal alley with initial translational speed v_0 and ZERO initial spin (omega_0 = 0). What is its translational speed v_f once kinetic friction transitions it into pure rolling without slipping?',
     '(2 / 3) v_0',
     [
-      '(5 / 7) v_0 (uses solid-sphere bowling ball beta = 2/5)',
-      '(1 / 2) v_0 (uses hollow-hoop beta = 1.0)',
-      'sqrt(2 / 3) v_0 (incorrectly conserves mechanical energy)',
+      '(5 / 7) v_0',
+      '(1 / 2) v_0',
+      'sqrt(2 / 3) v_0',
     ],
     'Kinetic friction lies along the floor (zero torque about any floor point!), conserving L_floor: M v_0 R = M v_f R + ((1/2) M R^2)(v_f / R) = (3/2) M v_f R -> v_f = (2/3) v_0.',
     [
@@ -772,9 +772,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'A comet orbits the Sun in an elliptical path with closest perihelion distance r_p = R and farthest aphelion distance r_a = 3 R. What is the ratio of its perihelion speed to its aphelion speed (v_p / v_a)?',
     '3.0',
     [
-      '9.0 (applies inverse-square gravity ratio)',
-      'sqrt(3) (applies circular orbital v ~ 1/sqrt(r))',
-      '1 / 3 (makes comet move slower at perihelion)',
+      '9.0',
+      'sqrt(3)',
+      '1 / 3',
     ],
     'Central solar gravity exerts zero torque about the Sun, conserving angular momentum m r_p v_p = m r_a v_a (Kepler Second Law); therefore v_p / v_a = r_a / r_p = 3 R / R = 3.0.',
     [
@@ -786,9 +786,9 @@ const PHYS_C_MECH_ITEMS_U5_U6 = [
     'Exoplanet A orbits a star in a circular orbit of radius R with period T_0. Exoplanet B orbits the exact same star in a circular orbit of radius 4 R. What is the orbital period of Exoplanet B?',
     '8 T_0',
     [
-      '4 T_0 (scales period linearly with radius)',
-      '16 T_0 (squares radius ratio instead of 3/2 power)',
-      '2 T_0 (takes square root of radius ratio)',
+      '4 T_0',
+      '16 T_0',
+      '2 T_0',
     ],
     'By Kepler Third Law T^2 = (4 pi^2 / (G M)) r^3, orbital period scales as r^(3/2); quadrupling orbital radius multiplies period by 4^(3/2) = 8 T_0.',
     [

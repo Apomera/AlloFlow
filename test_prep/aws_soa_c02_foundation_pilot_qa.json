@@ -50,7 +50,7 @@
   },
   "assets": {
     "packSha256": "7a4a58170eb0efdd9f60690fbca5b5f6862d383479ff8a052177303cc037009d",
-    "librarySha256": "17a3693d84267addf7e5edfa1aba6d845741051baec97e22e4044d07b8e2175f"
+    "librarySha256": "04e1eb67b7800bd738615c8073cad5b950a157bb0d63ac7f78729bef31fab378"
   },
   "deploymentParity": [
     {
@@ -64,8 +64,8 @@
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "17a3693d84267addf7e5edfa1aba6d845741051baec97e22e4044d07b8e2175f",
-      "deploySha256": "17a3693d84267addf7e5edfa1aba6d845741051baec97e22e4044d07b8e2175f"
+      "sourceSha256": "04e1eb67b7800bd738615c8073cad5b950a157bb0d63ac7f78729bef31fab378",
+      "deploySha256": "04e1eb67b7800bd738615c8073cad5b950a157bb0d63ac7f78729bef31fab378"
     }
   ],
   "signals": [

@@ -285,3 +285,32 @@ describe('calculateAimline — RTI decision-rule thresholds (P2-4)', () => {
     expect(SAI.calculateAimline(goal, belowPoints(4), 2).alert).toBe('critical');
   });
 });
+
+// 2026-12-10: quizAvg defaults to 0, so "no quiz taken" used to read as a 0% score.
+describe('no quiz is not a 0% quiz', () => {
+  const tier = (stats) => SAI.classifyRTITier(stats, T);
+
+  it('an active student with no quiz stays in review group 1 and is told why', () => {
+    const r = tier({ quizAvg: 0, quizCount: 0, totalActivities: 8, wsAccuracy: 90, wsGradedAttempts: 20 });
+    expect(r.tier).toBe(1);
+    expect(r.reasons).toContain('No quiz results yet');
+    expect(r.reasons.join()).not.toContain('Quiz average below');
+  });
+
+  it('taking part without any score does not earn "ready for increased challenge"', () => {
+    const r = tier({ quizAvg: 0, quizCount: 0, totalActivities: 8, wsAccuracy: null });
+    expect(r.tier).toBe(1);
+    expect(r.recommendations.join()).not.toContain('Ready for increased challenge');
+    expect(tier({ quizAvg: 90, quizCount: 2, totalActivities: 8 }).recommendations.join()).toContain('Ready for increased challenge');
+  });
+
+  it('a quiz really scored 0% is still the highest review group', () => {
+    expect(tier({ quizAvg: 0, quizCount: 1, totalActivities: 8 }).tier).toBe(3);
+    expect(tier({ quizAvg: 40, totalActivities: 8 }).tier).toBe(3);
+  });
+
+  it('other weak evidence still counts when there is no quiz', () => {
+    expect(tier({ quizAvg: 0, quizCount: 0, totalActivities: 8, wsAccuracy: 30, wsGradedAttempts: 20 }).tier).toBe(3);
+    expect(tier({ quizAvg: 0, quizCount: 0, totalActivities: 1 }).tier).toBe(2);
+  });
+});

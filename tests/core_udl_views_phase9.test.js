@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const rootDir = process.cwd();
@@ -47,12 +48,12 @@ const PHASE9_MODULES = [
   'view_student_save_adventure_module.js',
 ];
 
-const MIRROR_DIRS = [
+const MIRROR_DIRS = presentCopies([
   '.',
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build',
-];
+]);
 
 const HOST_FILES = [
   'AlloFlowANTI.txt',

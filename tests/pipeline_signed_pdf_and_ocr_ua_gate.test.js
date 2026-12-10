@@ -90,7 +90,10 @@ describe('#5 — signed PDFs are disclosed, not falsely preserved', () => {
     expect(toast).toContain('will NOT keep a valid signature');
     expect(toast).toMatch(/Keep your original|re-signed/);
     // Severity must not be the old reassuring 'info'.
-    const call = src.slice(src.indexOf("addToast('This PDF is digitally signed."), src.indexOf("addToast('This PDF is digitally signed.") + 400);
+    // 0a7ad5f051: message wrapped in _alloW2T
+    const callMarker = 'addToast(_alloW2T("doc_pipeline.ui.this_pdf_is_digitally_signed_the", "This PDF is digitally signed.';
+    expect(src.indexOf(callMarker)).toBeGreaterThan(-1);
+    const call = src.slice(src.indexOf(callMarker), src.indexOf(callMarker) + 400);
     expect(call).toContain("'warning'");
   });
 

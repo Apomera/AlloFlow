@@ -337,9 +337,9 @@ const HESI_ITEMS_D5 = [
     'Transcribe the following **DNA template strand** (`read 3\' to 5\'`) into its complementary **`mRNA` transcript** (`synthesized 5\' to 3\'`): **`3\'-TAC GCA TTC ACT-5\'`**',
     '`5\'-AUG CGU AAG UGA-3\'`',
     [
-      '`5\'-ATG CGT AAG TGA-3\'` (`using DNA Thymine instead of RNA Uracil`)',
-      '`5\'-UAC GCA UUC ACU-3\'` (`copying template instead of complementary pairing`)',
-      '`5\'-UGA GAA UGC GUA-3\'` (`reversing antiparallel polarity`)',
+      '`5\'-ATG CGT AAG TGA-3\'`',
+      '`5\'-UAC GCA UUC ACU-3\'`',
+      '`5\'-UGA GAA UGC GUA-3\'`',
     ],
     'RNA polymerase pairs **`DNA 3\'-T -> mRNA 5\'-A`**, **`DNA A -> mRNA U` (NEVER `T`!)**, **`C -> G`**, and **`G -> C`**: `3\'-TAC(AUG) GCA(CGU) TTC(AAG) ACT(UGA)-5\'` (`start codon AUG` through `stop codon UGA`, coding `3` amino acids!).',
     [
@@ -415,11 +415,11 @@ const HESI_ITEMS_D5 = [
 
   mk('HESI5.2', 'challenging',
     'In a **dihybrid cross** of two pea plants heterozygous for two independently assorting traits—**Seed Shape (`Rr`: Round dominant over wrinkled)** and **Seed Color (`Yy`: Yellow dominant over green)** (`RrYy × RrYy`)—what fraction of offspring will be **Round AND green (`R_yy`)**?',
-    '`3/16` (`18.75%`)',
+    '`3/16`',
     [
-      '`9/16` (`56.25%`, Round AND Yellow double-dominant)',
-      '`1/16` (`6.25%`, wrinkled AND green double-recessive `rryy`)',
-      '`1/4` (`25%`, probability of green `yy` ignoring seed shape)',
+      '`9/16`',
+      '`1/16`',
+      '`1/4`',
     ],
     'Multiply independent monohybrid probabilities (`Product Rule`—faster than drawing 16 boxes!): `P(Round R_) = 3/4` (`RR, Rr, rR`) and `P(green yy) = 1/4` -> **`(3/4) × (1/4) = 3/16`** (matching the classic **`9 : 3 : 3 : 1`** dihybrid ratio!).',
     [
@@ -512,9 +512,9 @@ const HESI_ITEMS_D5 = [
     'An oxide anion **`16O2-`** (`atomic number Z = 8`, `mass number A = 16`, charge **`-2`**) contains how many **protons**, **neutrons**, and **electrons**?',
     '`8` protons, `8` neutrons, and `10` electrons',
     [
-      '`8` protons, `8` neutrons, and `6` electrons (`subtracting 2 instead of adding`)',
-      '`10` protons, `6` neutrons, and `8` electrons (`altering nuclear protons`)',
-      '`8` protons, `16` neutrons, and `10` electrons (`forgetting 16 - 8`)',
+      '`8` protons, `8` neutrons, and `6` electrons',
+      '`10` protons, `6` neutrons, and `8` electrons',
+      '`8` protons, `16` neutrons, and `10` electrons',
     ],
     'Atomic number `Z = 8` never changes (`8 protons`); `16 - 8 = 8 neutrons`; a **`-2` negative anion** has **gained `2` negatively charged electrons** (`8 + 2 = 10 electrons`, matching stable Neon\'s octet!).',
     [
@@ -605,9 +605,9 @@ const HESI_ITEMS_D5 = [
     'Balance the chemical equation for cellular glucose oxidation / combustion using smallest whole-number coefficients: `___ C6H12O6 + ___ O2 -> ___ CO2 + ___ H2O`',
     '`1, 6 -> 6, 6`',
     [
-      '`1, 1 -> 6, 6` (`leaving 18 product oxygens vs. 8 reactant oxygens`)',
-      '`1, 9 -> 6, 6` (`forgetting the 6 oxygens already inside C6H12O6!`)',
-      '`2, 6 -> 12, 12` (`failing to account for 24 needed O2 oxygens`)',
+      '`1, 1 -> 6, 6`',
+      '`1, 9 -> 6, 6`',
+      '`2, 6 -> 12, 12`',
     ],
     'Start with `1 C6H12O6`: `6 C` gives **`6 CO2`**, `12 H` gives **`6 H2O`**. Count product oxygens: `(6 × 2) + (6 × 1) = 18 O` atoms; subtract the `6 O` atoms already inside `C6H12O6` (`18 - 6 = 12 O` needed from `O2`) -> `12 ÷ 2 = `**`6 O2`**!',
     [
@@ -637,7 +637,7 @@ const HESI_ITEMS_D5 = [
     'Molar mass `= 100.09 g/mol`; sample `= 0.250 mol`',
     [
       'Molar mass `= 68.09 g/mol` (`counting only 1 oxygen instead of 3`); sample `= 0.367 mol`',
-      'Molar mass `= 100.09 g/mol`; sample `= 4.00 mol` (`inverting 100.09 ÷ 25.02`)',
+      'Molar mass `= 100.09 g/mol`; sample `= 4.00 mol`',
       'Molar mass `= 148.25 g/mol` (`tripling Ca and C as well as O`); sample `= 0.169 mol`',
     ],
     'Sum atomic weights: `1 Ca (40.08) + 1 C (12.01) + 3 O (3 × 16.00 = 48.00) = 100.09 g/mol`; convert mass to moles: `25.02 g ÷ 100.09 g/mol = 0.250 mol`.',
@@ -669,11 +669,11 @@ const HESI_ITEMS_D5 = [
 
   mk('HESI5.3', 'moderate',
     'At **Standard Temperature and Pressure (`STP`: `0°C / 273.15 K` and `1 atm`)**, `1 mole` of any ideal gas occupies **`22.4 L`**. What volume at `STP` is occupied by **`16.0 g` of oxygen gas (`O2`, atomic weight `O = 16.0 g/mol`)**?',
-    '`11.2 L` (`because diatomic O2 has molar mass 32.0 g/mol -> 0.50 mol`)',
+    '`11.2 L`',
     [
-      '`22.4 L` (`forgetting oxygen gas is diatomic O2 = 32 g/mol, not monatomic O = 16 g/mol!`)',
-      '`44.8 L` (`calculating 2.0 moles instead of 0.50 moles`)',
-      '`358.4 L` (`multiplying 16 × 22.4 without converting grams to moles`)',
+      '`22.4 L`',
+      '`44.8 L`',
+      '`358.4 L`',
     ],
     'Classic HESI diatomic-element check (`BrINClHOF`: `Br2, I2, N2, Cl2, H2, O2, F2`): **`O2` molar mass `= 2 × 16.0 = 32.0 g/mol`** -> `16.0 g ÷ 32.0 g/mol = 0.500 mol` -> `0.500 mol × 22.4 L/mol = 11.2 L`!',
     [
@@ -718,9 +718,9 @@ const HESI_ITEMS_D5 = [
     'Using **Charles\'s Law (`V1 / T1 = V2 / T2` at constant pressure, with `T` in Kelvin `K = °C + 273`)**, a `450 mL` spirometer gas sample warms from room temperature **`27°C` (`300 K`)** to body temperature **`37°C` (`310 K`)**. What is the new volume `V2`?',
     '`465 mL`',
     [
-      '`616.7 mL` (`using Celsius 450 × 37 ÷ 27 instead of absolute Kelvin!`)',
-      '`435.5 mL` (`inverting 300 ÷ 310 as if gas shrank upon warming`)',
-      '`460 mL` (`adding 10 mL directly for +10°C`)',
+      '`616.7 mL`',
+      '`435.5 mL`',
+      '`460 mL`',
     ],
     '**Always convert Celsius to Kelvin (`+273`) in gas laws!** `T1 = 27 + 273 = 300 K`, `T2 = 37 + 273 = 310 K` -> `V2 = 450 mL × (310 K ÷ 300 K) = 1.5 × 310 = 465 mL`.',
     [
@@ -737,9 +737,9 @@ const HESI_ITEMS_D5 = [
     'Calculate the **molarity (`M`)** of an intravenous dextrose solution prepared by dissolving **`0.75 moles`** of glucose into a final solution volume of **`500 mL`**:',
     '`1.5 M`',
     [
-      '`0.0015 M` (`dividing 0.75 moles by 500 mL without converting to 0.500 L!`)',
-      '`0.375 M` (`multiplying 0.75 × 0.500 instead of dividing`)',
-      '`0.67 M` (`inverting 0.500 L ÷ 0.75 moles`)',
+      '`0.0015 M`',
+      '`0.375 M`',
+      '`0.67 M`',
     ],
     'Convert `500 mL` to **liters** first (`500 ÷ 1,000 = 0.500 L`), then apply **`M = moles ÷ Liters = 0.75 mol ÷ 0.500 L = 1.5 M`**.',
     [
@@ -753,9 +753,9 @@ const HESI_ITEMS_D5 = [
     'How many **grams of `NaCl`** (`molar mass = 58.44 g/mol`) are required to prepare **`250 mL`** of a **`0.40 M` `NaCl`** solution?',
     '`5.84 g`',
     [
-      '`5,844 g` (`forgetting to convert 250 mL to 0.250 L`)',
-      '`23.38 g` (`calculating for 1.00 L instead of 0.250 L`)',
-      '`0.10 g` (`stopping at moles without multiplying by 58.44 g/mol`)',
+      '`5,844 g`',
+      '`23.38 g`',
+      '`0.10 g`',
     ],
     'Step 1: `Liters = 250 ÷ 1,000 = 0.250 L`. Step 2: `moles = M × L = 0.40 mol/L × 0.250 L = 0.100 mol`. Step 3: `grams = 0.100 mol × 58.44 g/mol = 5.844 -> 5.84 g`.',
     [
@@ -785,9 +785,9 @@ const HESI_ITEMS_D5 = [
     'Standard intravenous **D5W** is **`5% (w/v)` dextrose in water** (`5 grams` of dextrose per `100 mL` of solution). How many **grams of dextrose** does a patient receive from one **`1,000 mL` (`1 L`)** IV bag of D5W?',
     '`50 g` of dextrose',
     [
-      '`5 g` of dextrose (`confusing 100 mL with 1,000 mL`)',
-      '`500 g` of dextrose (`treating 5% as 50% w/v`)',
-      '`0.5 g` of dextrose (`dividing 5 g by 10 instead of multiplying`)',
+      '`5 g` of dextrose',
+      '`500 g` of dextrose',
+      '`0.5 g` of dextrose',
     ],
     'Set up proportion: `(5 g ÷ 100 mL) × 1,000 mL = 5 × 10 = 50 g` of dextrose (`providing ~170 kcal per 1-liter bag`).',
     [
@@ -831,9 +831,9 @@ const HESI_ITEMS_D5 = [
     'Calculate the **`pH`** and **`pOH`** at `25°C` of an aqueous **`0.0010 M` (`1.0 × 10^-3 M`) `HCl`** strong-acid solution (`HCl` dissociates `100%`):',
     '`pH = 3.0` and `pOH = 11.0`',
     [
-      '`pH = 11.0` and `pOH = 3.0` (`reversing acidic pH and basic pOH`)',
-      '`pH = 4.0` and `pOH = 10.0` (`miscounting three decimal places as 10^-4`)',
-      '`pH = -3.0` and `pOH = 17.0` (`forgetting the minus sign in -log10[H+]`)',
+      '`pH = 11.0` and `pOH = 3.0`',
+      '`pH = 4.0` and `pOH = 10.0`',
+      '`pH = -3.0` and `pOH = 17.0`',
     ],
     'Strong acid `0.0010 M HCl` gives `[H+] = 1.0 × 10^-3 M` -> **`pH = -log10(10^-3) = 3.0`**; since `pH + pOH = 14.0` at `25°C`, **`pOH = 14.0 - 3.0 = 11.0`**!',
     [
@@ -877,10 +877,10 @@ const HESI_ITEMS_D5 = [
 
   mk('HESI5.4', 'moderate',
     'A patient experiencing a panic attack **hyperventilates rapidly**, blowing off excessive arterial **`CO2` (`hypocapnia`)**. Using **`CO2 + H2O <-> H2CO3 <-> H+ + HCO3-`**, which acid-base disturbance develops?',
-    'Respiratory alkalosis (`equilibrium shifts LEFT, lowering [H+] and raising blood pH > 7.45`)',
+    'Respiratory alkalosis',
     [
-      'Respiratory acidosis (`equilibrium shifts RIGHT, raising [H+] and dropping pH < 7.35`)',
-      'Metabolic ketoacidosis (`pancreas converts exhaled CO2 into beta-hydroxybutyrate`)',
+      'Respiratory acidosis',
+      'Metabolic ketoacidosis',
       'Unchanged arterial `pH` because `CO2` gas has zero chemical link to `[H+]`',
     ],
     'Exhaling excessive **`CO2`** removes the leftmost reactant; by **Le Chatelier\'s Principle**, `H+ + HCO3- -> H2CO3 -> CO2 + H2O` shifts **LEFT**, consuming free **`H+`** ions and **raising arterial `pH > 7.45` (`respiratory alkalosis`)**! (`Conversely, opioid hypoventilation retains CO2 -> shifts RIGHT -> respiratory acidosis!`.)',
@@ -910,9 +910,9 @@ const HESI_ITEMS_D5 = [
     'Determine the **oxidation number** of **Sulfur (`S`)** inside the **sulfate polyatomic ion (`SO4^2-`)** (`given standard Oxygen = -2`):',
     '`+6`',
     [
-      '`+8` (`forgetting the overall -2 ionic charge on SO4^2-`)',
-      '`-2` (`equating sulfur\'s state to the overall ion charge`)',
-      '`+4` (`multiplying four oxygens by -1 instead of -2`)',
+      '`+8`',
+      '`-2`',
+      '`+4`',
     ],
     'In any polyatomic ion, the sum of all oxidation states equals the **overall ionic charge (`-2`)**: `S + 4(-2) = -2 -> S - 8 = -2 -> S = +6`!',
     [
@@ -939,11 +939,11 @@ const HESI_ITEMS_D5 = [
 
   mk('HESI5.4', 'moderate',
     'Diagnostic PET isotope **Fluorine-18 (`18F-FDG`)** has a physical **half-life (`t1/2`) of `110 minutes`**. If a syringe holds **`40.0 mCi`** of `18F` at `0800`, how much radioactivity remains **`5 hours and 30 minutes` (`330 minutes`)** later at `1330`?',
-    '`5.0 mCi` (`after 3 half-lives: 40 -> 20 -> 10 -> 5`)',
+    '`5.0 mCi`',
     [
-      '`13.3 mCi` (`dividing 40 mCi linearly by 3 instead of halving three times!`)',
-      '`10.0 mCi` (`counting only 2 half-lives = 220 minutes`)',
-      '`0.0 mCi` (`assuming 100% vanishes after two half-lives`)',
+      '`13.3 mCi`',
+      '`10.0 mCi`',
+      '`0.0 mCi`',
     ],
     'Convert `5 hr 30 min = 330 minutes`; find number of half-lives: `n = 330 ÷ 110 = 3 half-lives`! Halve `40.0 mCi` three times: `40.0 -> 20.0 (1st) -> 10.0 (2nd) -> `**`5.0 mCi` (`3rd`: `40 × (1/2)^3 = 5.0 mCi`)**.',
     [

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 const readRepo = (rel) => readFileSync(resolve(ROOT, rel), 'utf8');
@@ -111,7 +112,7 @@ describe('Wave 26 — Phase 12: Markdown/Text MathML Linearization & Blockquotes
 
     expect(readRepo('video_studio/spike/index.html')).toContain("type: 'text/vtt;charset=utf-8'");
 
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const rel of PHASE12_DELIVERABLES) {
       const rootHash = sha256(readRepo(rel));
       for (const m of mirrors) {

@@ -735,7 +735,7 @@ const GMAT_ITEMS_VERBAL = [
 
   // --- Topic 2.5: Reading Comprehension — Main Idea, Structure & Authorial Attitude (12) ---
   mk('2.5', 'G3', 'foundational', 'analyze',
-    'RC Passage A (Supply-Chain Diversification): P1 notes that 1990s business schools celebrated single-source lean suppliers for trimming unit costs 8–12%. P2 documents how 2020–2023 port bottlenecks cost lean automakers billions in idle factory lines. P3 argues that "dual-sourcing with regional safety buffers" raises normal-year costs by just 1.5% while cutting catastrophic downtime risk 70%. What is the primary purpose of Passage A?',
+    'Passage A: Supply-Chain Diversification.\n(P1) In the 1990s, business schools held up single-source "lean" purchasing as a model of efficiency. By concentrating orders with one supplier per component and holding minimal inventory, manufacturers trimmed unit costs by 8–12%, and the practice spread quickly through the automotive and electronics industries.\n(P2) The savings rested on an assumption that disruptions would be rare and brief. Between 2020 and 2023, port bottlenecks and component shortages left lean automakers with idle factory lines that cost them billions of dollars, losses that the unit-cost models used to justify single sourcing had never priced in.\n(P3) The lesson is not that efficiency should be abandoned. One industry analysis estimates that dual-sourcing with regional safety buffers raises normal-year costs by just 1.5% while cutting the risk of catastrophic downtime by 70%. For most manufacturers, the author contends, that modest premium is a sensible price for resilience.\n\nQuestion: What is the primary purpose of Passage A?',
     'To advocate a balanced dual-sourcing strategy that addresses hidden fragility in ultra-lean supply chains',
     [
       'To prove that 1990s business-school professors deliberately falsified unit-cost reduction figures',
@@ -750,7 +750,7 @@ const GMAT_ITEMS_VERBAL = [
     ]
   ),
   mk('2.5', 'G3', 'intermediate', 'analyze',
-    'RC Passage A (Supply-Chain Diversification): Why does the author cite the 2020–2023 automaker factory shutdowns in Paragraph 2?',
+    'Passage A: Supply-Chain Diversification.\n(P1) In the 1990s, business schools held up single-source "lean" purchasing as a model of efficiency. By concentrating orders with one supplier per component and holding minimal inventory, manufacturers trimmed unit costs by 8–12%, and the practice spread quickly through the automotive and electronics industries.\n(P2) The savings rested on an assumption that disruptions would be rare and brief. Between 2020 and 2023, port bottlenecks and component shortages left lean automakers with idle factory lines that cost them billions of dollars, losses that the unit-cost models used to justify single sourcing had never priced in.\n(P3) The lesson is not that efficiency should be abandoned. One industry analysis estimates that dual-sourcing with regional safety buffers raises normal-year costs by just 1.5% while cutting the risk of catastrophic downtime by 70%. For most manufacturers, the author contends, that modest premium is a sensible price for resilience.\n\nQuestion: Why does the author cite the 2020–2023 automaker factory shutdowns in Paragraph 2?',
     'To illustrate the severe disruption tail risk omitted by pure single-source lean models',
     [
       'To argue that automakers operate more poorly managed factories than electronics manufacturers',
@@ -765,7 +765,7 @@ const GMAT_ITEMS_VERBAL = [
     ]
   ),
   mk('2.5', 'G3', 'intermediate', 'analyze',
-    'RC Passage B (Dynamic Pricing in Live Events): P1 describes consumer backlash against algorithmic concert ticket pricing. P2 explains that before dynamic pricing, secondary scalpers captured 60% of the spread between face value and market clearing price without sharing revenue with artists. P3 concludes that transparent dynamic pricing with artist-capped ceilings—while imperfect—aligns incentives better than rigid low face values that subsidize brokers. Which phrase best describes the author\'s attitude toward capped dynamic pricing?',
+    'Passage B: Dynamic Pricing in Live Events.\n(P1) When concert promoters began letting algorithms raise ticket prices in response to demand, many fans reacted angrily, accusing artists and ticketing companies of gouging as face values for popular shows climbed into the hundreds of dollars.\n(P2) Yet the older system was hardly fan-friendly. When tickets were sold at fixed, below-market face values, demand outstripped supply, and resellers bought up seats to resell at market prices. By one estimate, secondary scalpers captured about 60% of the spread between face value and the market-clearing price, none of which reached the artists who drew the crowds.\n(P3) Transparent dynamic pricing with ceilings capped by the artists is imperfect; some fans will still be priced out. But it aligns incentives better than rigid low face values, which in practice subsidize brokers rather than fans.\n\nQuestion: Which phrase best describes the author’s attitude toward capped dynamic pricing?',
     'Qualified and pragmatic endorsement',
     [
       'Unconditional and enthusiastic celebration',
@@ -780,7 +780,7 @@ const GMAT_ITEMS_VERBAL = [
     ]
   ),
   mk('2.5', 'G3', 'foundational', 'analyze',
-    'RC Passage B (Dynamic Pricing): What structural role does Paragraph 2 (secondary scalpers capturing 60% of the price spread) perform in the passage?',
+    'Passage B: Dynamic Pricing in Live Events.\n(P1) When concert promoters began letting algorithms raise ticket prices in response to demand, many fans reacted angrily, accusing artists and ticketing companies of gouging as face values for popular shows climbed into the hundreds of dollars.\n(P2) Yet the older system was hardly fan-friendly. When tickets were sold at fixed, below-market face values, demand outstripped supply, and resellers bought up seats to resell at market prices. By one estimate, secondary scalpers captured about 60% of the spread between face value and the market-clearing price, none of which reached the artists who drew the crowds.\n(P3) Transparent dynamic pricing with ceilings capped by the artists is imperfect; some fans will still be priced out. But it aligns incentives better than rigid low face values, which in practice subsidize brokers rather than fans.\n\nQuestion: What structural role does Paragraph 2 perform in the passage?',
     'It explains why returning to rigid low face values enriches scalpers rather than fans',
     [
       'It summarizes legal statutes banning secondary ticket resale across European arenas',
@@ -795,7 +795,7 @@ const GMAT_ITEMS_VERBAL = [
     ]
   ),
   mk('2.5', 'G3', 'advanced', 'analyze',
-    'RC Passage C (Urban Microgrids): P1 introduces centralized power grids built around distant coal and nuclear plants. P2 highlights rising wildfire and storm outage costs on long-distance transmission lines. P3 evaluates campus and hospital microgrids that island during blackouts yet notes high upfront battery storage costs currently limit residential adoption to wealthy districts unless utility tariffs reform. How is Passage C organized?',
+    'Passage C: Urban Microgrids.\n(P1) For most of the twentieth century, electricity systems were built around large, centralized coal and nuclear plants, often far from the cities they served, with power carried over long-distance transmission lines.\n(P2) That design is showing its vulnerabilities. Long lines that cross forests and open country are increasingly exposed to wildfires and severe storms, and the costs of outages, and of the shutoffs utilities now order to prevent fires, have been rising.\n(P3) Microgrids offer one alternative. Campuses and hospitals that generate and store their own power can "island" from the main grid during a blackout and keep critical services running. For households, however, the high upfront cost of battery storage currently limits adoption to wealthy districts, and the author argues that this will change only if utility tariffs are reformed to reward the services such batteries provide to the wider grid.\n\nQuestion: How is Passage C organized?',
     'Historical baseline -> Emerging vulnerability -> Evaluation of an alternative along with its current economic barriers',
     [
       'Competing scientific theories -> Decisive laboratory experiment -> Dismissal of both theories',
@@ -810,7 +810,7 @@ const GMAT_ITEMS_VERBAL = [
     ]
   ),
   mk('2.5', 'G3', 'intermediate', 'analyze',
-    'RC Passage D (Conglomerate Discount): P1 notes that financial analysts have long observed diversified conglomerates trading at 10–15% below the sum of their standalone parts, attributing this discount to bureaucratic capital misallocation. P2 presents recent panel studies showing the discount shrinks sharply—and sometimes flips to a premium—in emerging markets with underdeveloped bond markets where internal corporate capital substitutes for scarce external bank credit. What is the main point of Passage D?',
+    'Passage D: The Conglomerate Discount.\n(P1) Financial analysts have long observed that diversified conglomerates trade 10–15% below the combined value their divisions would command as standalone companies. The usual explanation is bureaucratic capital misallocation: headquarters props up weak divisions with cash generated by strong ones.\n(P2) Recent panel studies complicate that account. In emerging markets with underdeveloped bond markets, the discount shrinks sharply and sometimes flips to a premium. Where external bank credit is scarce, a conglomerate’s internal capital market can fund promising projects that standalone firms could not finance at all. The misallocation story, the author suggests, may describe mature financial systems well without holding everywhere.\n\nQuestion: What is the main point of Passage D?',
     'The valuation impact of corporate diversification depends strongly on the maturity of local external capital markets',
     [
       'Diversified conglomerates outperform focused single-industry firms in every global economy',
@@ -825,7 +825,7 @@ const GMAT_ITEMS_VERBAL = [
     ]
   ),
   mk('2.5', 'G3', 'intermediate', 'analyze',
-    'RC Passage D (Conglomerate Discount): How does the author treat the traditional "bureaucratic capital misallocation" explanation introduced in Paragraph 1?',
+    'Passage D: The Conglomerate Discount.\n(P1) Financial analysts have long observed that diversified conglomerates trade 10–15% below the combined value their divisions would command as standalone companies. The usual explanation is bureaucratic capital misallocation: headquarters props up weak divisions with cash generated by strong ones.\n(P2) Recent panel studies complicate that account. In emerging markets with underdeveloped bond markets, the discount shrinks sharply and sometimes flips to a premium. Where external bank credit is scarce, a conglomerate’s internal capital market can fund promising projects that standalone firms could not finance at all. The misallocation story, the author suggests, may describe mature financial systems well without holding everywhere.\n\nQuestion: How does the author treat the traditional "bureaucratic capital misallocation" explanation introduced in Paragraph 1?',
     'As contextually bounded rather than universally dominant across all financial environments',
     [
       'As completely refuted across both developed and emerging economies alike',
@@ -840,7 +840,7 @@ const GMAT_ITEMS_VERBAL = [
     ]
   ),
   mk('2.5', 'G3', 'advanced', 'analyze',
-    'RC Passage E (Behavioral Nudges in Retirement Savings): P1 reviews landmark studies showing automatic 401(k) enrollment raised participation from 48% to 86%. P2 counters with newer longitudinal payroll data revealing that many auto-enrolled workers stayed anchored at the default 3% contribution rate—lower than the 6% rate active choosers historically picked—and cashed out balances upon switching jobs. P3 recommends pairing automatic enrollment with automatic 1%-per-year escalation and portable accounts. What is the primary purpose of Passage E?',
+    'Passage E: Behavioral Nudges in Retirement Savings.\n(P1) Few findings in behavioral economics have been as influential as the effect of automatic enrollment in 401(k) plans. In one landmark study, switching new employees from opt-in to automatic enrollment raised participation from 48% to 86%, and many employers adopted the practice.\n(P2) Newer longitudinal payroll data suggest the gains were less complete than they appeared. Many auto-enrolled workers stayed anchored at the plan’s default 3% contribution rate, below the 6% that active choosers had historically picked, and many cashed out their balances when they switched jobs.\n(P3) The author does not conclude that automatic enrollment has failed. Instead, the author recommends pairing it with automatic escalation of contributions by 1 percentage point per year and with portable accounts that follow workers from job to job.\n\nQuestion: What is the primary purpose of Passage E?',
     'To qualify automatic enrollment\'s gains and propose fixes for observed retention gaps',
     [
       'To urge employers to abolish automatic 401(k) enrollment and return strictly to opt-in forms',
@@ -855,7 +855,7 @@ const GMAT_ITEMS_VERBAL = [
     ]
   ),
   mk('2.5', 'G3', 'foundational', 'analyze',
-    'RC Passage E (Behavioral Nudges): In Paragraph 2, why does the author highlight that active choosers historically picked a 6% savings rate?',
+    'Passage E: Behavioral Nudges in Retirement Savings.\n(P1) Few findings in behavioral economics have been as influential as the effect of automatic enrollment in 401(k) plans. In one landmark study, switching new employees from opt-in to automatic enrollment raised participation from 48% to 86%, and many employers adopted the practice.\n(P2) Newer longitudinal payroll data suggest the gains were less complete than they appeared. Many auto-enrolled workers stayed anchored at the plan’s default 3% contribution rate, below the 6% that active choosers had historically picked, and many cashed out their balances when they switched jobs.\n(P3) The author does not conclude that automatic enrollment has failed. Instead, the author recommends pairing it with automatic escalation of contributions by 1 percentage point per year and with portable accounts that follow workers from job to job.\n\nQuestion: In Paragraph 2, why does the author highlight that active choosers historically picked a 6% savings rate?',
     'To show how a low 3% default can anchor passive enrollees below historic active savings',
     [
       'To argue that 6% is the legal federal maximum permitted for employer retirement accounts',
@@ -870,7 +870,7 @@ const GMAT_ITEMS_VERBAL = [
     ]
   ),
   mk('2.5', 'G3', 'intermediate', 'analyze',
-    'RC Passage F (Open-Office Productivity): P1 notes executives championed open floor plans to cut real-estate cost per desk and spark spontaneous collaboration. P2 cites wearable-sensor field research finding face-to-face interaction actually fell 70% after two firms removed cubicle walls, while email and messaging spiked 50% as workers put on headphones to guard focus. P3 suggests "activity-based zoning" combining quiet booths with shared huddle rooms. Which title best fits Passage F?',
+    'Passage F: Open-Office Productivity.\n(P1) Executives championed open floor plans for two reasons: removing walls cut real-estate cost per desk, and seating colleagues within sight of one another was expected to spark spontaneous collaboration.\n(P2) Field research has challenged the second claim. When researchers fitted employees at two firms with wearable sensors before and after their cubicle walls came down, face-to-face interaction fell by about 70%, while email and messaging rose by about 50%. Exposed to constant view and noise, many workers put on headphones to guard their focus and moved their conversations online.\n(P3) Rather than a return to private offices, the author suggests "activity-based zoning": floor plans that combine quiet booths for concentrated work with shared huddle rooms for deliberate collaboration.\n\nQuestion: Which title best fits Passage F?',
     'The Collaboration Paradox of Open Offices and the Case for Activity-Based Zoning',
     [
       'Why Headphones Should Be Prohibited in All Modern Corporate Workplaces',
@@ -885,7 +885,7 @@ const GMAT_ITEMS_VERBAL = [
     ]
   ),
   mk('2.5', 'G3', 'advanced', 'analyze',
-    'RC Passage G (Patent Thickets in Biotech): P1 explains that foundational patent law trades temporary monopoly rights for public technical disclosure to incentivize risky R&D. P2 examines overlapping "secondary patents" on minor delivery tweaks that extend pharmaceutical exclusivity years past core molecule expiration, raising payer costs. P3 argues that tightening novelty standards on secondary filings can curb evergreening without dismantling core discovery incentives. What is the author\'s stance toward pharmaceutical patents?',
+    'Passage G: Patent Thickets in Biotech.\n(P1) Patent law rests on a bargain: an inventor receives a temporary monopoly in exchange for publicly disclosing how the invention works. In pharmaceuticals, where developing a new drug is long, costly and risky, that exclusivity is widely seen as essential to attracting investment in discovery.\n(P2) The bargain can be stretched. Drug makers often file overlapping "secondary patents" on minor delivery tweaks, such as a new coating or dosage form, that extend exclusivity for years after the patent on the core molecule expires. These thickets delay generic competition and raise costs for payers.\n(P3) The author argues that the remedy lies in stricter novelty standards for secondary filings, which would curb this "evergreening" without dismantling the incentives that core discovery patents provide.\n\nQuestion: What is the author’s stance toward pharmaceutical patents?',
     'Supportive of core discovery patents while critical of weak secondary filings that unduly extend monopolies',
     [
       'Categorically opposed to granting intellectual-property protection for any medical invention',
@@ -900,7 +900,7 @@ const GMAT_ITEMS_VERBAL = [
     ]
   ),
   mk('2.5', 'G3', 'intermediate', 'analyze',
-    'RC Passage H (Freemium Software Conversion): P1 explains why SaaS startups offer free tiers to reduce customer-acquisition cost via viral word-of-mouth. P2 warns that when free features solve 95% of user needs, paid conversion stalls under 2% while cloud hosting costs scale linearly with free users. P3 notes top-quartile freemium firms gate team-collaboration and compliance controls—not solo basics—behind paid tiers. What is the function of Paragraph 3?',
+    'Passage H: Freemium Software Conversion.\n(P1) Many software-as-a-service startups offer a free tier. Free users try the product, share it with colleagues and spread it by word of mouth, lowering the cost of acquiring each paying customer.\n(P2) The model has a trap. When free features solve about 95% of a typical user’s needs, few users have a reason to pay, and conversion to paid plans can stall under 2%. Meanwhile, cloud hosting costs scale linearly with the number of free users, so growth can deepen losses.\n(P3) Top-quartile freemium firms, the author observes, avoid the trap by choosing carefully what to charge for. They keep the basic tools a single user needs free and place team-collaboration features and compliance controls, which organizations value and individuals rarely need, behind paid tiers.\n\nQuestion: What is the function of Paragraph 3?',
     'To identify the gating strategy that resolves the revenue-versus-hosting tension in P2',
     [
       'To argue that SaaS startups should eliminate free tiers and rely exclusively on television ads',
@@ -917,7 +917,7 @@ const GMAT_ITEMS_VERBAL = [
 
   // --- Topic 2.6: Reading Comprehension — Detail, Inference & Policy Application (11) ---
   mk('2.6', 'G3', 'foundational', 'apply',
-    'Based on Passage A (Supply-Chain Diversification: single-source trimmed normal costs 8–12%; dual-sourcing with regional buffers adds 1.5% normal cost and cuts downtime risk 70%), which statement is directly supported by the text?',
+    'Passage A: Supply-Chain Diversification.\n(P1) In the 1990s, business schools held up single-source "lean" purchasing as a model of efficiency. By concentrating orders with one supplier per component and holding minimal inventory, manufacturers trimmed unit costs by 8–12%, and the practice spread quickly through the automotive and electronics industries.\n(P2) The savings rested on an assumption that disruptions would be rare and brief. Between 2020 and 2023, port bottlenecks and component shortages left lean automakers with idle factory lines that cost them billions of dollars, losses that the unit-cost models used to justify single sourcing had never priced in.\n(P3) The lesson is not that efficiency should be abandoned. One industry analysis estimates that dual-sourcing with regional safety buffers raises normal-year costs by just 1.5% while cutting the risk of catastrophic downtime by 70%. For most manufacturers, the author contends, that modest premium is a sensible price for resilience.\n\nQuestion: Based on Passage A, which statement is directly supported by the text?',
     'Dual-sourcing with regional safety buffers trades a modest 1.5% normal-year cost increase for a 70% drop in severe downtime risk',
     [
       'Dual-sourcing with regional buffers is strictly cheaper every single year than single-source lean purchasing',
@@ -932,7 +932,7 @@ const GMAT_ITEMS_VERBAL = [
     ]
   ),
   mk('2.6', 'G3', 'intermediate', 'analyze',
-    'Based on Passage B (Dynamic Pricing: scalpers previously captured 60% of the face-to-market spread; capped dynamic pricing aligns incentives better), what can be inferred about rigid, artificially low ticket face values?',
+    'Passage B: Dynamic Pricing in Live Events.\n(P1) When concert promoters began letting algorithms raise ticket prices in response to demand, many fans reacted angrily, accusing artists and ticketing companies of gouging as face values for popular shows climbed into the hundreds of dollars.\n(P2) Yet the older system was hardly fan-friendly. When tickets were sold at fixed, below-market face values, demand outstripped supply, and resellers bought up seats to resell at market prices. By one estimate, secondary scalpers captured about 60% of the spread between face value and the market-clearing price, none of which reached the artists who drew the crowds.\n(P3) Transparent dynamic pricing with ceilings capped by the artists is imperfect; some fans will still be priced out. But it aligns incentives better than rigid low face values, which in practice subsidize brokers rather than fans.\n\nQuestion: Based on Passage B, what can be inferred about rigid, artificially low ticket face values?',
     'They often fail to lower final fan prices because scalpers absorb most of the market spread',
     [
       'They maximize total concert revenue retained directly by performing artists and touring crews',
@@ -947,7 +947,7 @@ const GMAT_ITEMS_VERBAL = [
     ]
   ),
   mk('2.6', 'G4', 'advanced', 'apply',
-    'Application (Passage C — Urban Microgrids: microgrids prevent outage losses for hospitals/campuses, but high upfront battery cost limits residential adoption to affluent areas unless tariffs reform): Which municipal policy best aligns with the passage\'s insight?',
+    'Passage C: Urban Microgrids.\n(P1) For most of the twentieth century, electricity systems were built around large, centralized coal and nuclear plants, often far from the cities they served, with power carried over long-distance transmission lines.\n(P2) That design is showing its vulnerabilities. Long lines that cross forests and open country are increasingly exposed to wildfires and severe storms, and the costs of outages, and of the shutoffs utilities now order to prevent fires, have been rising.\n(P3) Microgrids offer one alternative. Campuses and hospitals that generate and store their own power can "island" from the main grid during a blackout and keep critical services running. For households, however, the high upfront cost of battery storage currently limits adoption to wealthy districts, and the author argues that this will change only if utility tariffs are reformed to reward the services such batteries provide to the wider grid.\n\nQuestion: Which municipal policy best aligns with the insight of Passage C?',
     'Reforming utility tariffs to credit shared neighborhood microgrid batteries for peak-load support so middle-income districts can finance them',
     [
       'Banning hospitals and university campuses from installing backup battery microgrids during storm seasons',
@@ -962,7 +962,7 @@ const GMAT_ITEMS_VERBAL = [
     ]
   ),
   mk('2.6', 'G3', 'intermediate', 'analyze',
-    'Based on Passage D (Conglomerate Discount: 10–15% discount in mature markets; shrinks or becomes a premium where external bond/bank credit is underdeveloped), in which business environment is a diversified conglomerate MOST likely to command a valuation premium?',
+    'Passage D: The Conglomerate Discount.\n(P1) Financial analysts have long observed that diversified conglomerates trade 10–15% below the combined value their divisions would command as standalone companies. The usual explanation is bureaucratic capital misallocation: headquarters props up weak divisions with cash generated by strong ones.\n(P2) Recent panel studies complicate that account. In emerging markets with underdeveloped bond markets, the discount shrinks sharply and sometimes flips to a premium. Where external bank credit is scarce, a conglomerate’s internal capital market can fund promising projects that standalone firms could not finance at all. The misallocation story, the author suggests, may describe mature financial systems well without holding everywhere.\n\nQuestion: Based on Passage D, in which business environment is a diversified conglomerate MOST likely to command a valuation premium?',
     'An industrializing economy with shallow bond markets and scarce private bank credit',
     [
       'A highly liquid financial hub where startups easily raise low-cost venture equity and corporate bonds',
@@ -977,7 +977,7 @@ const GMAT_ITEMS_VERBAL = [
     ]
   ),
   mk('2.6', 'G4', 'intermediate', 'apply',
-    'Application (Passage E — Retirement Auto-Enrollment: low 3% defaults anchor passive savers below 6% active choices, and job switches trigger cash-outs; fixed via auto-escalation + portable accounts): Which employee benefit redesign mirrors Passage E\'s recommendation?',
+    'Passage E: Behavioral Nudges in Retirement Savings.\n(P1) Few findings in behavioral economics have been as influential as the effect of automatic enrollment in 401(k) plans. In one landmark study, switching new employees from opt-in to automatic enrollment raised participation from 48% to 86%, and many employers adopted the practice.\n(P2) Newer longitudinal payroll data suggest the gains were less complete than they appeared. Many auto-enrolled workers stayed anchored at the plan’s default 3% contribution rate, below the 6% that active choosers had historically picked, and many cashed out their balances when they switched jobs.\n(P3) The author does not conclude that automatic enrollment has failed. Instead, the author recommends pairing it with automatic escalation of contributions by 1 percentage point per year and with portable accounts that follow workers from job to job.\n\nQuestion: Which employee benefit redesign mirrors the recommendation of Passage E?',
     'Auto-enrolling hires at 4%, escalating 1% annually to 10%, and porting balances on job switches',
     [
       'Requiring new hires to submit notarized paper forms every January to remain enrolled at 2%',
@@ -992,7 +992,7 @@ const GMAT_ITEMS_VERBAL = [
     ]
   ),
   mk('2.6', 'G3', 'foundational', 'analyze',
-    'Based on Passage F (Open-Office Productivity: removing cubicle walls cut face-to-face talk 70%, spiked email/messaging 50%, and prompted headphone use), which inference is BEST supported?',
+    'Passage F: Open-Office Productivity.\n(P1) Executives championed open floor plans for two reasons: removing walls cut real-estate cost per desk, and seating colleagues within sight of one another was expected to spark spontaneous collaboration.\n(P2) Field research has challenged the second claim. When researchers fitted employees at two firms with wearable sensors before and after their cubicle walls came down, face-to-face interaction fell by about 70%, while email and messaging rose by about 50%. Exposed to constant view and noise, many workers put on headphones to guard their focus and moved their conversations online.\n(P3) Rather than a return to private offices, the author suggests "activity-based zoning": floor plans that combine quiet booths for concentrated work with shared huddle rooms for deliberate collaboration.\n\nQuestion: Based on Passage F, which inference is BEST supported?',
     'Removing visual and acoustic barriers can trigger digital withdrawal that cuts in-person talk',
     [
       'Workers in traditional enclosed offices never use email or instant messaging to coordinate projects',
@@ -1007,7 +1007,7 @@ const GMAT_ITEMS_VERBAL = [
     ]
   ),
   mk('2.6', 'G3', 'advanced', 'analyze',
-    'Based on Passage G (Patent Thickets: core patents reward risky discovery; weak secondary delivery patents drive evergreening and high payer costs), all of the following are supported by the passage EXCEPT:',
+    'Passage G: Patent Thickets in Biotech.\n(P1) Patent law rests on a bargain: an inventor receives a temporary monopoly in exchange for publicly disclosing how the invention works. In pharmaceuticals, where developing a new drug is long, costly and risky, that exclusivity is widely seen as essential to attracting investment in discovery.\n(P2) The bargain can be stretched. Drug makers often file overlapping "secondary patents" on minor delivery tweaks, such as a new coating or dosage form, that extend exclusivity for years after the patent on the core molecule expires. These thickets delay generic competition and raise costs for payers.\n(P3) The author argues that the remedy lies in stricter novelty standards for secondary filings, which would curb this "evergreening" without dismantling the incentives that core discovery patents provide.\n\nQuestion: Based on Passage G, all of the following are supported by the passage EXCEPT:',
     'Eliminating all core molecule patents would accelerate breakthrough pharmaceutical discovery',
     [
       'Foundational patent protection involves a trade-off between temporary exclusivity and public technical disclosure',
@@ -1022,7 +1022,7 @@ const GMAT_ITEMS_VERBAL = [
     ]
   ),
   mk('2.6', 'G4', 'intermediate', 'apply',
-    'Application (Passage H — Freemium Software: solo free tiers fuel viral adoption, while gating team-collaboration and compliance drives paid upgrades): Which product packaging decision best applies Passage H\'s principle?',
+    'Passage H: Freemium Software Conversion.\n(P1) Many software-as-a-service startups offer a free tier. Free users try the product, share it with colleagues and spread it by word of mouth, lowering the cost of acquiring each paying customer.\n(P2) The model has a trap. When free features solve about 95% of a typical user’s needs, few users have a reason to pay, and conversion to paid plans can stall under 2%. Meanwhile, cloud hosting costs scale linearly with the number of free users, so growth can deepen losses.\n(P3) Top-quartile freemium firms, the author observes, avoid the trap by choosing carefully what to charge for. They keep the basic tools a single user needs free and place team-collaboration features and compliance controls, which organizations value and individuals rarely need, behind paid tiers.\n\nQuestion: Which product packaging decision best applies the principle of Passage H?',
     'Keep solo notes and sharing free while charging for team workspaces, audit logs, and SSO',
     [
       'Give away team admin controls and SOC-2 compliance logs free while charging $10/month for basic typing',

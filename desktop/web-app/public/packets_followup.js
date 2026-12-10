@@ -401,7 +401,6 @@
   var ORF_TARGET_WCPM = { '1': 50, '2': 80, '3': 95, '4': 110, '5': 125 };
   var NWF_TARGET_CLS = 50;
   var LNF_TARGET_LPM = 50;
-  var RAN_TARGET_SEC = 40;
   var MAZE_TARGET_ITEMS = 20;
 
   function normalizeMazeForm(rawForm, title, packetId) {
@@ -439,7 +438,7 @@
     var m = String(s.measure || '').toLowerCase();
     if (m === 'cbm_nwf_cls' || m === 'nwf' || m === 'nwf_cls') return 'nwf';
     if (m === 'cbm_lnf_lpm' || m === 'lnf') return 'lnf';
-    if (m === 'cbm_ran_sec' || m === 'ran') return 'ran';
+    if (m === 'cbm_ran_sec' || m === 'cbm_ran_ipm' || m === 'ran') return 'ran';
     if (m === 'cbm_orf_wcpm' || m === 'orf') return 'orf';
     if (m === 'maze_correct_3m' || m === 'maze') return 'maze';
     var items = Array.isArray(s.items) ? s.items : [];
@@ -706,7 +705,7 @@
 
     var nwfAcc = { students: [], seenStu: Object.create(null), sessions: 0, errors: 0, values: [], accs: [], latestCls: null, latestAcc: null, latestChron: null };
     var lnfAcc = { students: [], seenStu: Object.create(null), sessions: 0, errors: 0, values: [], accs: [], latestLpm: null, latestAcc: null, latestChron: null };
-    var ranAcc = { students: [], seenStu: Object.create(null), sessions: 0, errors: 0, values: [], accs: [], latestSec: null, latestAcc: null, latestChron: null };
+    var ranAcc = { students: [], seenStu: Object.create(null), sessions: 0, errors: 0, values: [], perMinValues: [], accs: [], latestSec: null, latestSecChron: null, latestPerMin: null, latestPerMinChron: null, latestAcc: null, latestChron: null };
     var orfAcc = {
       students: [], seenStu: Object.create(null), sessions: 0, errors: 0, values: [], accs: [],
       latestWcpm: null, latestAcc: null, latestChron: null,
@@ -811,21 +810,29 @@
               }
             }
           } else if (cbmKind === 'ran') {
-            var ranTarget = customGoal !== null ? customGoal : RAN_TARGET_SEC;
+            // 2026-12-09: no built-in target time (none had a source): speed counts only against a goal the teacher set.
+            // A check the clock stopped is items per minute, where higher is better.
+            var ranPerMin = String(s.measure || '').toLowerCase() === 'cbm_ran_ipm';
             var ranNeeds = includeAllCbm
               || metrics.errors > 0
               || (metrics.accuracyPct !== null && metrics.accuracyPct < 90)
-              || (metrics.value !== null && metrics.value > ranTarget);
+              || (customGoal !== null && metrics.value !== null && (ranPerMin ? metrics.value < customGoal : metrics.value > customGoal));
             if (ranNeeds) {
               addStudentCode(ranAcc, studentLabel);
               ranAcc.sessions += 1;
               ranAcc.errors += metrics.errors;
-              if (metrics.value !== null) ranAcc.values.push(metrics.value);
+              if (metrics.value !== null) (ranPerMin ? ranAcc.perMinValues : ranAcc.values).push(metrics.value);
               if (metrics.accuracyPct !== null) ranAcc.accs.push(metrics.accuracyPct);
               if (isLaterChron(chron, ranAcc.latestChron)) {
                 ranAcc.latestChron = chron;
-                ranAcc.latestSec = metrics.value;
                 ranAcc.latestAcc = metrics.accuracyPct;
+              }
+              if (ranPerMin && isLaterChron(chron, ranAcc.latestPerMinChron)) {
+                ranAcc.latestPerMinChron = chron;
+                ranAcc.latestPerMin = metrics.value;
+              } else if (!ranPerMin && isLaterChron(chron, ranAcc.latestSecChron)) {
+                ranAcc.latestSecChron = chron;
+                ranAcc.latestSec = metrics.value;
               }
             }
           } else if (cbmKind === 'orf') {
@@ -1176,12 +1183,12 @@
       if (!wsPattern && audioCompanionMisses > 0 && wsDirectMisses === 0) {
         wsPattern = 'Audio Companion phonological words';
       }
-      var wsTitle = clipTitle((scope === 'group' ? 'Follow-up Word Sounds: ' : 'Follow-up Word Sounds - ') + who);
+      var wsTitle = clipTitle((scope === 'group' ? 'Follow-up phonics practice: ' : 'Follow-up phonics practice - ') + who);
       var wsSpec = {
         target: 'word_sounds',
-        name: 'Word Sounds',
+        name: 'Phonics & Sounds',
         href: 'packets-make.html',
-        buttonLabel: scope === 'group' ? 'Make group follow-up Word Sounds packet' : 'Make follow-up Word Sounds packet',
+        buttonLabel: scope === 'group' ? 'Make group follow-up phonics and sound practice' : 'Make follow-up phonics and sound practice',
         missedItems: wsMissedWords,
         reviewItems: wsReviewWords,
         items: wsMixed,
@@ -1214,7 +1221,7 @@
         wsSpec.targetSounds = wsTaughtSounds.slice(0, 6).map(function (r) { return r.sound; });
         wsSpec.teachingNote = 'Target sound /' + wsTop.sound + '/' + (wsConfused ? ' (picked /' + wsConfused + '/ instead)' : '')
           + '. It was taught and ' + (wsTop.total ? wsTop.right + ' of ' + wsTop.total + ' follow-up items were right alone' : 'no follow-up item was answered')
-          + '. Help: Dynamic practice';
+          + '. Help: Dynamic check';
         wsSpec.draft.helpMode = 'dynamic';
         wsSpec.draft.sound = wsTop.sound;
         if (wsConfused) wsSpec.draft.confused = wsConfused;
@@ -1345,6 +1352,7 @@
       var lnfAvg = avgInt(lnfAcc.values);
       var lnfAvgAcc = avgInt(lnfAcc.accs);
       var ranAvg = avgInt(ranAcc.values);
+      var ranPerMinAvg = avgInt(ranAcc.perMinValues);
       var ranAvgAcc = avgInt(ranAcc.accs);
       var paceParts = [];
       if (hasLnf) {
@@ -1357,6 +1365,7 @@
       if (hasRan) {
         var rBits = [];
         if (ranAcc.latestSec !== null) rBits.push((scope === 'group' && ranAvg !== null ? 'avg ' + ranAvg : ranAcc.latestSec) + ' s');
+        if (ranAcc.latestPerMin !== null) rBits.push((scope === 'group' && ranPerMinAvg !== null ? 'avg ' + ranPerMinAvg : ranAcc.latestPerMin) + ' items per minute');
         if (ranAvgAcc !== null) rBits.push(ranAvgAcc + '% accuracy');
         if (ranAcc.errors > 0) rBits.push(countWord(ranAcc.errors, 'error'));
         paceParts.push('RAN ' + (rBits.length ? rBits.join(', ') : countWord(ranAcc.sessions, 'session')));
@@ -1372,7 +1381,7 @@
         target: 'cbm_lnf_ran',
         name: lnfRanName,
         href: 'packets-symbol-runner.html',
-        buttonLabel: scope === 'group' ? ('Open group ' + lnfRanName + ' in Symbol Runner') : ('Open ' + lnfRanName + ' in Symbol Runner'),
+        buttonLabel: scope === 'group' ? ('Open group ' + lnfRanName + ' in Quick Naming') : ('Open ' + lnfRanName + ' in Quick Naming'),
         missedItems: paceParts,
         reviewItems: [],
         items: paceParts,
@@ -1395,7 +1404,7 @@
           focusSummary: lnfRanFocus,
           metrics: {
             lnf: hasLnf ? { latestLpm: lnfAcc.latestLpm, avgLpm: lnfAvg, accuracyPct: lnfAvgAcc, errors: lnfAcc.errors, sessions: lnfAcc.sessions } : null,
-            ran: hasRan ? { latestSec: ranAcc.latestSec, avgSec: ranAvg, accuracyPct: ranAvgAcc, errors: ranAcc.errors, sessions: ranAcc.sessions } : null,
+            ran: hasRan ? { latestSec: ranAcc.latestSec, avgSec: ranAvg, latestPerMin: ranAcc.latestPerMin, avgPerMin: ranPerMinAvg, accuracyPct: ranAvgAcc, errors: ranAcc.errors, sessions: ranAcc.sessions } : null,
           },
         },
       };
@@ -1520,9 +1529,9 @@
       var recStartTier = Math.max(1, Math.min(8, catAcc.latestTier || 3));
       targets.word_reading_cat = {
         target: 'word_reading_cat',
-        name: 'Adaptive Word Reading Check (CAT)',
+        name: 'Word Reading Check',
         href: 'packets-cat.html',
-        buttonLabel: 'Open Adaptive Word Reading Check (' + nextPoolLabel + ')',
+        buttonLabel: 'Open Word Reading Check (' + nextPoolLabel + ')',
         missedItems: catAcc.missedWords.length ? catAcc.missedWords.slice(0, maxMissed) : [nextPoolLabel],
         reviewItems: [],
         items: ['Next fresh pool: ' + nextPoolLabel + ' (starting at Step ' + recStartTier + ')'],
@@ -1534,8 +1543,8 @@
         recommendedPoolLabel: nextPoolLabel,
         recommendedStartTier: recStartTier,
         studentCodes: catAcc.students.slice(),
-        focusSummary: 'Adaptive Word Reading Check on ' + nextPoolLabel + ' starting at Step ' + recStartTier,
-        summaryLine: 'Adaptive Word Reading Check: recommend ' + nextPoolLabel + ' starting at Step ' + recStartTier + ' (' + countWord(catAcc.students.length, 'student') + ').',
+        focusSummary: 'Word Reading Check on ' + nextPoolLabel + ' starting at Step ' + recStartTier,
+        summaryLine: 'Word Reading Check: recommend ' + nextPoolLabel + ' starting at Step ' + recStartTier + ' (' + countWord(catAcc.students.length, 'student') + ').',
         launchDetail: nextPoolLabel + ', Step ' + recStartTier,
         draft: {
           kind: 'word_reading_cat',
@@ -1555,9 +1564,9 @@
       var recScLevel = Math.max(1, Math.min(7, soundCheckAcc.latestLevel || 3));
       targets.sound_check = {
         target: 'sound_check',
-        name: 'Adaptive Sound Skills Check',
+        name: 'Sound Skills Check',
         href: 'packets-sound-check.html',
-        buttonLabel: 'Open Adaptive Sound Skills Check (Form ' + nextScForm + ')',
+        buttonLabel: 'Open Sound Skills Check (Form ' + nextScForm + ')',
         missedItems: ['Form ' + nextScForm],
         reviewItems: [],
         items: ['Next matched version: Form ' + nextScForm + ' (starting at Level ' + recScLevel + ')'],
@@ -1568,8 +1577,8 @@
         recommendedForm: nextScForm,
         recommendedStartLevel: recScLevel,
         studentCodes: soundCheckAcc.students.slice(),
-        focusSummary: 'Adaptive Sound Skills Check on Form ' + nextScForm + ' starting at Level ' + recScLevel,
-        summaryLine: 'Adaptive Sound Skills Check: recommend Form ' + nextScForm + ' starting at Level ' + recScLevel + ' (' + countWord(soundCheckAcc.students.length, 'student') + ').',
+        focusSummary: 'Sound Skills Check on Form ' + nextScForm + ' starting at Level ' + recScLevel,
+        summaryLine: 'Sound Skills Check: recommend Form ' + nextScForm + ' starting at Level ' + recScLevel + ' (' + countWord(soundCheckAcc.students.length, 'student') + ').',
         launchDetail: 'Form ' + nextScForm + ', Level ' + recScLevel,
         draft: {
           kind: 'sound_check',
@@ -2032,13 +2041,15 @@
       var delta = first && latest && (series.kind === 'paper' ? paper.length : scored.length) >= 2
         ? round1(latest.value - first.value)
         : null;
-      var lowerIsBetter = series.measure === 'cbm_ran_sec'
+      // 2026-12-09: RAN stopped at a set time (cbm_ran_ipm) is items per minute: higher is better.
+      var ranPerMinute = series.measure === 'cbm_ran_ipm' || series.unit === 'items_per_min' || series.unitName === 'items_per_min';
+      var lowerIsBetter = !ranPerMinute && (series.measure === 'cbm_ran_sec'
         || series.measure === 'ran'
         || series.unit === 'seconds'
         || series.unitName === 'seconds'
         || (latest && latest.session && (latest.session.measure === 'cbm_ran_sec' || latest.session.measure === 'ran' || latest.session.unit === 'seconds'))
         || /(?:^|\t)(?:cbm_ran_sec|ran)(?:\t|$)/i.test(String(series.key || ''))
-        || (series.kind === 'paper' && /\b(?:ran|rapid\s+(?:automatized\s+)?naming)\b/i.test(String(series.name || '')));
+        || (series.kind === 'paper' && /\b(?:ran|rapid\s+(?:automatized\s+)?naming)\b/i.test(String(series.name || ''))));
       var direction = !latest ? 'unscored'
         : delta === null ? 'single_point'
         : lowerIsBetter
@@ -2222,6 +2233,9 @@
     var pid = ((s.measure === 'sound_skills_check' || s.measure === 'sound_check') && /^sound-skills-check-[a-z]$/i.test(String(s.packetId || '')))
       ? 'sound-skills-check'
       : s.packetId;
+    // 2026-12-09: the same as packets_results_reader.js ranSeriesId.
+    var ran = /^cbm-ran-(?:(pictures|letters|numbers)-g|g([12])$)/i.exec(String(pid || ''));
+    if (ran) pid = ran[2] ? pid : ({ letters: 'cbm-ran-g1', numbers: 'cbm-ran-g2', pictures: 'cbm-ran-pictures' })[ran[1].toLowerCase()];
     return 'check\t' + s.measure + '\t' + pid + (s.untimed ? '\tuntimed' : '');
   }
 
@@ -3867,7 +3881,7 @@
     wrap.className = 'l1-lens-body';
     var intro = doc.createElement('p');
     intro.className = 'hint';
-    intro.textContent = 'Optional instructional lens for Word Sounds items (stays in this tab only, never saved or exported). Select a home language to compare shared-sound accuracy against English contrasts that are less common in that language.';
+    intro.textContent = 'Optional instructional lens for phonics and sound items (stays in this tab only, never saved or exported). Select a home language to compare shared-sound accuracy against English contrasts that are less common in that language.';
     wrap.appendChild(intro);
 
     var field = doc.createElement('div');
@@ -3973,9 +3987,9 @@
         var subNote = rep.directSubstitutionCount > 0
           ? ' (' + rep.directSubstitutionCount + ' with a direct predicted sound substitution)'
           : '';
-        lead.textContent = rep.matchedCount + ' of ' + rep.totalChecked + ' missed or retried Word Sounds items involve English sound contrasts that are less common in ' + rep.language.name + subNote + '.';
+        lead.textContent = rep.matchedCount + ' of ' + rep.totalChecked + ' missed or retried phonics and sound items involve English sound contrasts that are less common in ' + rep.language.name + subNote + '.';
       } else {
-        lead.textContent = 'None of the ' + rep.totalChecked + ' missed or retried Word Sounds items matched the documented ' + rep.language.name + ' sound transfer patterns.';
+        lead.textContent = 'None of the ' + rep.totalChecked + ' missed or retried phonics and sound items matched the documented ' + rep.language.name + ' sound transfer patterns.';
       }
       out.appendChild(lead);
 

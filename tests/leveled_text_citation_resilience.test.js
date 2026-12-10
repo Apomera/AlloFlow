@@ -225,7 +225,8 @@ describe('complexity adjustment citation contract', () => {
         callGemini: vi.fn(),
         cleanJson: value => value,
         addToast,
-        t: key => key,
+        // No language pack loaded: the host translator yields nothing and the English fallback shows.
+        t: () => undefined,
         warnLog: vi.fn(),
         extractSourceTextForProcessing: window.AlloModules.TextPipelineHelpers.extractSourceTextForProcessing,
         generateBilingualText: vi.fn(async () => candidate),

@@ -48,7 +48,7 @@ const PROPOSED_SLICE_SPECS = Object.freeze({
       targetFile: 'doc_pipeline_source.jsx',
       scope: 'top-level',
       startPolicy: 'file-start',
-      startStatement: '_alloParsePreviewMarkdown',
+      startStatement: '_alloW2PropT',
       endBeforeStatement: 'createDocPipeline',
       description: 'Top-level pure helpers and policy tables before createDocPipeline',
     },

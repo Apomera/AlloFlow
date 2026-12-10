@@ -2,14 +2,14 @@
   "schema": "allo-reading-book@1",
   "slug": "wikisource-aint-i-a-woman-source-card",
   "title": "Ain't I a Woman?",
-  "description": "A Wikisource source card for Sojourner Truth's speech tradition and rights-focused reading.",
+  "description": "The full text of the speech Sojourner Truth gave at the 1851 women's rights convention in Akron, Ohio, as Frances Dana Gage reported it in 1863.",
   "language": "English",
   "langCode": "en",
   "isRtl": false,
-  "level": "6",
+  "level": "5",
   "orientation": "portrait",
   "sourceId": "wikisource",
-  "contentType": "public-domain-source-card",
+  "contentType": "public-domain-full-text",
   "subjects": [
     "Women's rights",
     "Abolition",
@@ -22,34 +22,66 @@
   "illustrators": [],
   "originalAuthors": [],
   "publisher": "Wikisource",
-  "license": "Public Domain / Wikisource item-level license",
-  "licenseUrl": "https://en.wikisource.org/wiki/Ain%27t_I_a_Woman%3F",
+  "license": "Public Domain",
+  "licenseUrl": "https://en.wikisource.org/w/index.php?title=Ain't_I_a_Woman%3F&oldid=10478871",
   "source": {
     "id": "wikisource",
     "name": "Wikisource",
-    "url": "https://en.wikisource.org/wiki/Ain%27t_I_a_Woman%3F"
+    "url": "https://en.wikisource.org/w/index.php?title=Ain't_I_a_Woman%3F&oldid=10478871",
+    "host": "Wikisource"
   },
+  "usagePolicy": {
+    "access": "mirrored",
+    "mirror": true,
+    "adapt": true,
+    "ai": true,
+    "commercial": true,
+    "attributionRequired": true,
+    "shareAlike": false,
+    "auditedAt": "2026-12-09",
+    "auditSource": "https://en.wikisource.org/wiki/Wikisource:Copyright_policy",
+    "reason": "Wikisource marks this work as public domain (PD-old on Ain't I a Woman?). No credit is legally required, but AlloFlow credits Wikisource and links to the pinned page it was copied from.",
+    "pinnedRevision": "10478871"
+  },
+  "mirror": {
+    "mirroredAt": "2026-12-10T03:28:46.453Z",
+    "importer": "reading_library/import_wikisource_full_texts.js",
+    "page": "Ain't I a Woman?",
+    "revid": 10478871,
+    "licenseCheckedOn": {
+      "title": "Ain't I a Woman?",
+      "revid": 10478871,
+      "templates": [
+        "Template:PD-old"
+      ]
+    },
+    "omitted": {
+      "images": 0,
+      "editorFootnotes": 0
+    },
+    "contentDigest": "sha256:cf39701d993218a683d37378c3e0fa3ec7b7c05181833d7fa2e8c676b80c7e7e"
+  },
+  "externalRecordId": "377",
+  "pinnedRevision": "10478871",
   "cover": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/I_ain%27t_seen_no_messenger_boy_%28NYPL_Hades-608764-1256239%29.jpg/960px-I_ain%27t_seen_no_messenger_boy_%28NYPL_Hades-608764-1256239%29.jpg",
   "audio": null,
+  "readingGrade": 4,
   "pages": [
     {
       "n": 1,
       "img": null,
-      "text": "Ain't I a Woman? is useful for studying abolition, women's rights, speech transmission, audience, and rhetorical power."
+      "text": "Source note: this is the full text of \"Ain't I a Woman?\" from Wikisource, copied on 2026-12-09 from one page pinned to its revision. It is the version Frances Dana Gage published in 1863, with her written dialect removed. Wikisource marks it as public domain: it is so old that its author died more than 100 years ago. Wikisource headers, page-scan numbers, and editor notes were left out. Use Open original to see them. Teacher note: Sojourner Truth gave this speech in 1851 in Akron, Ohio. Gage wrote her version 12 years later, and it differs from the report Marius Robinson published in 1851, which is closer to what Truth said and does not include the line \"Ain't I a woman?\" Comparing the two is a good source-analysis activity. Historical texts can preserve dated language, assumptions, and viewpoints. Preview before assigning.",
+      "sourceUrl": "https://en.wikisource.org/w/index.php?title=Ain't_I_a_Woman%3F&oldid=10478871"
     },
     {
       "n": 2,
       "img": null,
-      "text": "Use this source with context about versions, transcription, dialect representation, and how historical speeches reach modern readers."
-    },
-    {
-      "n": 3,
-      "img": null,
-      "text": "Wikisource hosts public-domain and freely licensed texts. Check the linked work page for its specific license and source notes before assigning or mirroring."
+      "text": "Ain't I a Woman?\n\nWell, children, where there is so much racket there must be something out of kilter. I think that 'twixt the negroes of the South and the women at the North, all talking about rights, the white men will be in a fix pretty soon. But what's all this here talking about?\n\nThat man over there says that women need to be helped into carriages, and lifted over ditches, and to have the best place everywhere. Nobody ever helps me into carriages, or over mud-puddles, or gives me any best place! And ain't I a woman? Look at me! Look at my arm! I have ploughed and planted, and gathered into barns, and no man could head me! And ain't I a woman? I could work as much and eat as much as a man—when I could get it—and bear the lash as well! And ain't I a woman? I have borne thirteen children, and seen most all sold off to slavery, and when I cried out with my mother's grief, none but Jesus heard me! And ain't I a woman?\n\nThen they talk about this thing in the head; what's this they call it? [member of audience whispers, \"intellect\"] That's it, honey. What's that got to do with women's rights or negroes' rights? If my cup won't hold but a pint, and yours holds a quart, wouldn't you be mean not to let me have my little half measure full?\n\nThen that little man in black there, he says women can't have as much rights as men, 'cause Christ wasn't a woman! Where did your Christ come from? From God and a woman! Man had nothing to do with Him.\n\nIf the first woman God ever made was strong enough to turn the world upside down all alone, these women together ought to be able to turn it back, and get it right side up again! And now they is asking to do it, the men better let them.\n\nObliged to you for hearing me, and now old Sojourner ain't got nothing more to say.",
+      "sourceUrl": "https://en.wikisource.org/w/index.php?title=Ain't_I_a_Woman%3F&oldid=10478871"
     }
   ],
   "stats": {
-    "pages": 3,
-    "words": 57
+    "pages": 2,
+    "words": 490
   }
 }

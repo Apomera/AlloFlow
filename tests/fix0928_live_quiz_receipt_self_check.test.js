@@ -117,7 +117,9 @@ describe('Receipt-only live quiz answers: local self-check after the reveal', ()
     const quiz = await mountQuestion(mcq({ itemType: 'opinion-mcq' }), { delivered: false });
     await choose(1);
     await quiz.reveal();
-    expect(text()).toContain('This answer was not scored.');
+    // 87e4562163: an unscored (opinion) item shows its own poll acknowledgement, not the
+    // receipt "not scored" status (ui_modals_source.jsx: !isUnscoredLiveQuestion guard).
+    expect(text()).toContain('Thanks for sharing your take.');
     expect(selfCheck()).toBeNull();
     expect(text()).not.toContain('not recorded');
   });

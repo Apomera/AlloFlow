@@ -76,6 +76,10 @@ const manifest = [...new Set(
 )];
 if (manifest.length < 60) die('manifest parsed as ' + manifest.length + ' entries — the parser is wrong');
 
+// The loader prefers a content-hash pin over the release version when one exists.
+const pinsMatch = APP_SRC.match(/var pluginContentPins = (\{[^}]*\});/);
+const pluginContentPins = pinsMatch ? new Function('return ' + pinsMatch[1] + ';')() : {};
+
 const support = manifest.filter((m) => m.indexOf('sel_tool_') === -1);
 const tools = manifest.filter((m) => m.indexOf('sel_tool_') !== -1);
 
@@ -114,7 +118,7 @@ try {
   const runner = new Function(
     'window', 'document', 'console', 'setTimeout', 'clearTimeout', 'setInterval',
     'clearInterval', 'CustomEvent', 'Promise', 'Date', 'Object', 'Array', 'String', 'Number',
-    'selToolModules', 'stemToolModules', 'arcadeModes', 'pluginCdnBase', 'pluginCdnVersion', '__alloBrowserDelivery',
+    'selToolModules', 'stemToolModules', 'arcadeModes', 'pluginCdnBase', 'pluginCdnVersion', 'pluginContentPins', '__alloBrowserDelivery',
     loaderSrc + '\n; return {' +
     ' ensureAll: window.__alloEnsureSelPluginsLoaded,' +
     ' ensureOne: window.__alloEnsureSelPluginLoaded,' +
@@ -124,7 +128,7 @@ try {
   api = runner(win, win.document, { log() {}, warn() {}, info() {}, error() {} },
     win.setTimeout.bind(win), win.clearTimeout.bind(win), win.setInterval.bind(win),
     win.clearInterval.bind(win), win.CustomEvent, Promise, Date, Object, Array, String, Number,
-    manifest, [], [], 'https://cdn.example/', 'testver', deliveryPolicy);
+    manifest, [], [], 'https://cdn.example/', 'testver', pluginContentPins, deliveryPolicy);
 } catch (err) {
   die('could not build the loader closure: ' + err.message);
 }

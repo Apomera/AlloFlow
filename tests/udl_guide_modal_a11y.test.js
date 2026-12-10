@@ -107,9 +107,10 @@ describe('UDL guide modal — WCAG 2.2 AA', () => {
       expect(cls).toContain('min-h-[24px]');
     }
     // The two "×" delete buttons are text, not icons, but are just as small.
-    const dels = guide.match(/className="[^"]*border-slate-300 text-slate-700[^"]*"/g) || [];
+    // 1f75aef80a made them template-literal classNames with a 44px (min-h-11) target and a confirm state.
+    const dels = guide.match(/className={`[^`]*border-slate-300 text-slate-700[^`]*`}/g) || [];
     expect(dels).toHaveLength(2);
-    for (const cls of dels) expect(cls).toContain('min-h-[24px]');
+    for (const cls of dels) expect(cls).toContain('min-h-11');
   });
 
   // 2.3.3 Animation from Interactions.

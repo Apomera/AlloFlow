@@ -5694,35 +5694,55 @@
       "chapterId": "pmi-ch-01",
       "sectionId": "pmi-ch-01-sec-03",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "Tuckman Team Development Ladder & Situational Leadership Alignment",
+      "textFallbackTitle": true,
+      "description": "Text-accessible vertical flow showing Tuckman stages Forming, Storming, Norming, Performing, and Adjourning paired with Directing, Coaching, Supporting, Delegating, and Closure leadership styles.\nKey takeaways:\nCo-create the Team Charter during Forming so norms guide the team smoothly through Storming.\nAdding or losing team members temporarily shifts a Performing team back toward Forming/Storming.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "pmi-diag-02",
       "chapterId": "pmi-ch-02",
       "sectionId": "pmi-ch-02-sec-03",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "Stakeholder Power/Interest Grid & Engagement Matrix Strategy",
+      "textFallbackTitle": true,
+      "description": "Text-accessible 2x2 Power/Interest Grid placing Keep Satisfied (High Power/Low Interest), Manage Closely (High Power/High Interest), Monitor (Low/Low), and Keep Informed (Low Power/High Interest).\nKey takeaways:\nUpdate the Stakeholder Register continuously whenever new stakeholders appear mid-project.\nPair the Power/Interest Grid with the C → D Engagement Assessment Matrix to win over Resistant leaders.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "pmi-diag-03",
       "chapterId": "pmi-ch-03",
       "sectionId": "pmi-ch-03-sec-02",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "Integrated Change Control Workflow & Lifecycle Tailoring Guide",
+      "textFallbackTitle": true,
+      "description": "Text-accessible flowchart of Perform Integrated Change Control: Log Change Request, Analyze Integrated Impact, submit to CCB, and either update baselines and communicate on approval or log decision on rejection.\nKey takeaways:\nAlways log a Change Request and analyze integrated impact BEFORE seeking CCB approval or altering baselines.\nOn Agile backlogs, the Product Owner reprioritizes new requests continuously against business value.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "pmi-diag-04",
       "chapterId": "pmi-ch-04",
       "sectionId": "pmi-ch-04-sec-01",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "Earned Value Management (EVM) Quick-Diagnostic Formula Dashboard",
+      "textFallbackTitle": true,
+      "description": "Text-accessible EVM formula reference table covering CV, SV, CPI, SPI, Typical and Atypical EAC, ETC, VAC, and TCPI alongside positive and warning interpretation cues.\nKey takeaways:\nEarned Value (EV) comes first in CV, SV, CPI, and SPI—negative variance or index < 1.0 signals trouble.\nTCPI > 1.0 means the team must work MORE efficiently than originally budgeted to finish within BAC.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "pmi-diag-05",
       "chapterId": "pmi-ch-05",
       "sectionId": "pmi-ch-05-sec-03",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "Organizational PM Authority, PMO Control & Value Delivery Hierarchy",
+      "textFallbackTitle": true,
+      "description": "Text-accessible hierarchy connecting Corporate Strategy, Portfolio, Program, Projects, and Operations alongside the PM Authority ladder and PMO Control spectrum.\nKey takeaways:\nPortfolios align investments with strategy; Programs coordinate related projects for synergy; Operations sustain value.\nPMO control rises strictly from Supportive (low) to Controlling (moderate) to Directive (high).",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     }
   ],
   "quickReference": [
@@ -5838,7 +5858,28 @@
         "https://www.pmi.org/certifications/certified-associate-capm",
         "https://www.pmi.org/standards/pmbok",
         "https://www.pmi.org/standards/agile"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "collaborate / problem solve"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "pmi-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-01",
+            "chapterTitle": "Domain 1 (People I): Leadership, Conflict & Team Performance",
+            "domainId": "pmi-d1-people-leadership",
+            "sectionId": "pmi-ch-01-sec-01",
+            "sectionHeading": "1.1 Conflict Resolution Modes & Root-Cause De-Escalation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "pmi-gl-02",
@@ -5851,7 +5892,28 @@
         "https://www.pmi.org/certifications/certified-associate-capm",
         "https://www.pmi.org/standards/pmbok",
         "https://www.pmi.org/standards/agile"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "servant leadership"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "pmi-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-01",
+            "chapterTitle": "Domain 1 (People I): Leadership, Conflict & Team Performance",
+            "domainId": "pmi-d1-people-leadership",
+            "sectionId": "pmi-ch-01-sec-02",
+            "sectionHeading": "1.2 Servant Leadership, Emotional Intelligence & Situational Leadership",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "pmi-gl-03",
@@ -5864,7 +5926,28 @@
         "https://www.pmi.org/certifications/certified-associate-capm",
         "https://www.pmi.org/standards/pmbok",
         "https://www.pmi.org/standards/agile"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "team charter"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "pmi-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-01",
+            "chapterTitle": "Domain 1 (People I): Leadership, Conflict & Team Performance",
+            "domainId": "pmi-d1-people-leadership",
+            "sectionId": "pmi-ch-01-sec-03",
+            "sectionHeading": "1.3 Tuckman Team Development Ladder, Ground Rules & Team Charters",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "pmi-gl-04",
@@ -5890,7 +5973,30 @@
         "https://www.pmi.org/certifications/certified-associate-capm",
         "https://www.pmi.org/standards/pmbok",
         "https://www.pmi.org/standards/agile"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "herzberg hygiene vs. motivators",
+          "herzberg hygiene",
+          "motivators"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "pmi-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-01",
+            "chapterTitle": "Domain 1 (People I): Leadership, Conflict & Team Performance",
+            "domainId": "pmi-d1-people-leadership",
+            "sectionId": "pmi-ch-01-sec-04",
+            "sectionHeading": "1.4 Motivation Theories & Team Performance Coaching",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "pmi-gl-06",
@@ -5916,7 +6022,28 @@
         "https://www.pmi.org/certifications/certified-associate-capm",
         "https://www.pmi.org/standards/pmbok",
         "https://www.pmi.org/standards/agile"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "osmotic communication"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "pmi-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-02",
+            "chapterTitle": "Domain 2 (People II): Empowerment, Virtual Teams & Stakeholders",
+            "domainId": "pmi-d2-people-stakeholders",
+            "sectionId": "pmi-ch-02-sec-02",
+            "sectionHeading": "2.2 Virtual Teams, Colocation & Communication Channel Math",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "pmi-gl-08",
@@ -5942,7 +6069,28 @@
         "https://www.pmi.org/certifications/certified-associate-capm",
         "https://www.pmi.org/standards/pmbok",
         "https://www.pmi.org/standards/agile"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "power/interest grid"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "pmi-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-02",
+            "chapterTitle": "Domain 2 (People II): Empowerment, Virtual Teams & Stakeholders",
+            "domainId": "pmi-d2-people-stakeholders",
+            "sectionId": "pmi-ch-02-sec-03",
+            "sectionHeading": "2.3 Stakeholder Identification, Power/Interest Grid & Engagement Matrix",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "pmi-gl-10",
@@ -5955,7 +6103,28 @@
         "https://www.pmi.org/certifications/certified-associate-capm",
         "https://www.pmi.org/standards/pmbok",
         "https://www.pmi.org/standards/agile"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "engagement assessment matrix"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "pmi-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-02",
+            "chapterTitle": "Domain 2 (People II): Empowerment, Virtual Teams & Stakeholders",
+            "domainId": "pmi-d2-people-stakeholders",
+            "sectionId": "pmi-ch-02-sec-03",
+            "sectionHeading": "2.3 Stakeholder Identification, Power/Interest Grid & Engagement Matrix",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "pmi-gl-11",
@@ -5968,7 +6137,28 @@
         "https://www.pmi.org/certifications/certified-associate-capm",
         "https://www.pmi.org/standards/pmbok",
         "https://www.pmi.org/standards/agile"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "information radiator"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "pmi-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-02",
+            "chapterTitle": "Domain 2 (People II): Empowerment, Virtual Teams & Stakeholders",
+            "domainId": "pmi-d2-people-stakeholders",
+            "sectionId": "pmi-ch-02-sec-02",
+            "sectionHeading": "2.2 Virtual Teams, Colocation & Communication Channel Math",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "pmi-gl-12",
@@ -5994,7 +6184,28 @@
         "https://www.pmi.org/standards/pmbok",
         "https://agilemanifesto.org/",
         "https://scrumguides.org/scrum-guide.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "hybrid lifecycle"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "pmi-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-03",
+            "chapterTitle": "Domain 3 (Process I): Lifecycles, Scope, CPM/PERT & Agile Delivery",
+            "domainId": "pmi-d3-process-scope-schedule",
+            "sectionId": "pmi-ch-03-sec-01",
+            "sectionHeading": "3.1 Predictive, Iterative, Incremental, Agile & Hybrid Lifecycle Selection",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "pmi-gl-14",
@@ -6007,7 +6218,30 @@
         "https://www.pmi.org/standards/pmbok",
         "https://agilemanifesto.org/",
         "https://scrumguides.org/scrum-guide.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "work breakdown structure (wbs)",
+          "work breakdown structure",
+          "wbs"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "pmi-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-03",
+            "chapterTitle": "Domain 3 (Process I): Lifecycles, Scope, CPM/PERT & Agile Delivery",
+            "domainId": "pmi-d3-process-scope-schedule",
+            "sectionId": "pmi-ch-03-sec-02",
+            "sectionHeading": "3.2 Project Charter, WBS, Scope Baseline & Integrated Change Control",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "id": "pmi-gl-15",
@@ -6020,7 +6254,28 @@
         "https://www.pmi.org/standards/pmbok",
         "https://agilemanifesto.org/",
         "https://scrumguides.org/scrum-guide.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "gold plating"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "pmi-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-03",
+            "chapterTitle": "Domain 3 (Process I): Lifecycles, Scope, CPM/PERT & Agile Delivery",
+            "domainId": "pmi-d3-process-scope-schedule",
+            "sectionId": "pmi-ch-03-sec-02",
+            "sectionHeading": "3.2 Project Charter, WBS, Scope Baseline & Integrated Change Control",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "pmi-gl-16",
@@ -6046,7 +6301,30 @@
         "https://www.pmi.org/standards/pmbok",
         "https://agilemanifesto.org/",
         "https://scrumguides.org/scrum-guide.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "crashing vs. fast tracking",
+          "crashing",
+          "fast tracking"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "pmi-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-03",
+            "chapterTitle": "Domain 3 (Process I): Lifecycles, Scope, CPM/PERT & Agile Delivery",
+            "domainId": "pmi-d3-process-scope-schedule",
+            "sectionId": "pmi-ch-03-sec-03",
+            "sectionHeading": "3.3 Critical Path Method (CPM), Float, PERT Three-Point & Compression",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "pmi-gl-18",
@@ -6059,7 +6337,30 @@
         "https://www.pmi.org/standards/pmbok",
         "https://agilemanifesto.org/",
         "https://scrumguides.org/scrum-guide.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "definition of done (dod)",
+          "definition of done",
+          "dod"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "pmi-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-03",
+            "chapterTitle": "Domain 3 (Process I): Lifecycles, Scope, CPM/PERT & Agile Delivery",
+            "domainId": "pmi-d3-process-scope-schedule",
+            "sectionId": "pmi-ch-03-sec-04",
+            "sectionHeading": "3.4 Scrum Events, Backlog Prioritization, Velocity, Burndown & Kanban WIP",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "pmi-gl-19",
@@ -6071,7 +6372,30 @@
         "https://www.pmi.org/certifications/project-management-pmp",
         "https://www.pmi.org/certifications/certified-associate-capm",
         "https://www.pmi.org/standards/pmbok"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "earned value (ev)",
+          "earned value",
+          "ev"
+        ],
+        "occurrenceCount": 10,
+        "chapterIds": [
+          "pmi-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-04",
+            "chapterTitle": "Domain 4 (Process II): Earned Value (EVM), Quality, Risk, Contracts & Closure",
+            "domainId": "pmi-d4-process-cost-quality-risk",
+            "sectionId": "pmi-ch-04-sec-01",
+            "sectionHeading": "4.1 Earned Value Management (CV, SV, CPI, SPI, EAC, ETC, VAC, TCPI)",
+            "occurrences": 10
+          }
+        ]
+      }
     },
     {
       "id": "pmi-gl-20",
@@ -6083,7 +6407,30 @@
         "https://www.pmi.org/certifications/project-management-pmp",
         "https://www.pmi.org/certifications/certified-associate-capm",
         "https://www.pmi.org/standards/pmbok"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "estimate at completion (eac)",
+          "estimate at completion",
+          "eac"
+        ],
+        "occurrenceCount": 8,
+        "chapterIds": [
+          "pmi-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-04",
+            "chapterTitle": "Domain 4 (Process II): Earned Value (EVM), Quality, Risk, Contracts & Closure",
+            "domainId": "pmi-d4-process-cost-quality-risk",
+            "sectionId": "pmi-ch-04-sec-01",
+            "sectionHeading": "4.1 Earned Value Management (CV, SV, CPI, SPI, EAC, ETC, VAC, TCPI)",
+            "occurrences": 8
+          }
+        ]
+      }
     },
     {
       "id": "pmi-gl-21",
@@ -6107,7 +6454,30 @@
         "https://www.pmi.org/certifications/project-management-pmp",
         "https://www.pmi.org/certifications/certified-associate-capm",
         "https://www.pmi.org/standards/pmbok"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cost of quality (coq)",
+          "cost of quality",
+          "coq"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "pmi-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-04",
+            "chapterTitle": "Domain 4 (Process II): Earned Value (EVM), Quality, Risk, Contracts & Closure",
+            "domainId": "pmi-d4-process-cost-quality-risk",
+            "sectionId": "pmi-ch-04-sec-02",
+            "sectionHeading": "4.2 Quality Assurance vs. Quality Control, Cost of Quality & Seven Basic Tools",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "pmi-gl-23",
@@ -6119,7 +6489,30 @@
         "https://www.pmi.org/certifications/project-management-pmp",
         "https://www.pmi.org/certifications/certified-associate-capm",
         "https://www.pmi.org/standards/pmbok"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "expected monetary value (emv)",
+          "expected monetary value",
+          "emv"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "pmi-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-04",
+            "chapterTitle": "Domain 4 (Process II): Earned Value (EVM), Quality, Risk, Contracts & Closure",
+            "domainId": "pmi-d4-process-cost-quality-risk",
+            "sectionId": "pmi-ch-04-sec-03",
+            "sectionHeading": "4.3 Risk Register, Qualitative/Quantitative EMV, Reserves & Responses",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "pmi-gl-24",
@@ -6131,7 +6524,30 @@
         "https://www.pmi.org/certifications/project-management-pmp",
         "https://www.pmi.org/certifications/certified-associate-capm",
         "https://www.pmi.org/standards/pmbok"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "point of total assumption (pta)",
+          "point of total assumption",
+          "pta"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "pmi-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-04",
+            "chapterTitle": "Domain 4 (Process II): Earned Value (EVM), Quality, Risk, Contracts & Closure",
+            "domainId": "pmi-d4-process-cost-quality-risk",
+            "sectionId": "pmi-ch-04-sec-04",
+            "sectionHeading": "4.4 Procurement Contracts (FFP, T&M, CPIF, PTA) & Formal Project Closure",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "pmi-gl-25",
@@ -6144,7 +6560,30 @@
         "https://www.pmi.org/certifications/certified-associate-capm",
         "https://www.pmi.org/standards/pmbok",
         "https://www.pmi.org/standards/agile"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "net present value (npv)",
+          "net present value",
+          "npv"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "pmi-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-05",
+            "chapterTitle": "Domain 5 (Business Environment): Governance, Benefits, Change & PMBOK 7",
+            "domainId": "pmi-d5-business-environment",
+            "sectionId": "pmi-ch-05-sec-02",
+            "sectionHeading": "5.2 Business Case, Benefits Realization & Financial Selection (NPV, IRR, ROI, Payback)",
+            "occurrences": 6
+          }
+        ]
+      }
     },
     {
       "id": "pmi-gl-26",
@@ -6170,7 +6609,28 @@
         "https://www.pmi.org/certifications/certified-associate-capm",
         "https://www.pmi.org/standards/pmbok",
         "https://www.pmi.org/standards/agile"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "controlling pmo"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "pmi-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-05",
+            "chapterTitle": "Domain 5 (Business Environment): Governance, Benefits, Change & PMBOK 7",
+            "domainId": "pmi-d5-business-environment",
+            "sectionId": "pmi-ch-05-sec-03",
+            "sectionHeading": "5.3 Organizational Structures, PMOs & Organizational Change Management",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "pmi-gl-28",
@@ -6183,7 +6643,39 @@
         "https://www.pmi.org/certifications/certified-associate-capm",
         "https://www.pmi.org/standards/pmbok",
         "https://www.pmi.org/standards/agile"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "eefs vs. opas",
+          "eefs",
+          "opas"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "pmi-ch-04",
+          "pmi-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-04",
+            "chapterTitle": "Domain 4 (Process II): Earned Value (EVM), Quality, Risk, Contracts & Closure",
+            "domainId": "pmi-d4-process-cost-quality-risk",
+            "sectionId": "pmi-ch-04-sec-04",
+            "sectionHeading": "4.4 Procurement Contracts (FFP, T&M, CPIF, PTA) & Formal Project Closure",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "pmi-ch-05",
+            "chapterTitle": "Domain 5 (Business Environment): Governance, Benefits, Change & PMBOK 7",
+            "domainId": "pmi-d5-business-environment",
+            "sectionId": "pmi-ch-05-sec-03",
+            "sectionHeading": "5.3 Organizational Structures, PMOs & Organizational Change Management",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "pmi-gl-29",
@@ -6196,7 +6688,30 @@
         "https://www.pmi.org/certifications/certified-associate-capm",
         "https://www.pmi.org/standards/pmbok",
         "https://www.pmi.org/standards/agile"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "program vs. portfolio",
+          "program",
+          "portfolio"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "pmi-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-05",
+            "chapterTitle": "Domain 5 (Business Environment): Governance, Benefits, Change & PMBOK 7",
+            "domainId": "pmi-d5-business-environment",
+            "sectionId": "pmi-ch-05-sec-04",
+            "sectionHeading": "5.4 Value Delivery Systems, PMBOK 7 Twelve Principles & Eight Domains",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "pmi-gl-30",
@@ -6209,7 +6724,28 @@
         "https://www.pmi.org/certifications/certified-associate-capm",
         "https://www.pmi.org/standards/pmbok",
         "https://www.pmi.org/standards/agile"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pmi code of ethics"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "pmi-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "pmi-ch-05",
+            "chapterTitle": "Domain 5 (Business Environment): Governance, Benefits, Change & PMBOK 7",
+            "domainId": "pmi-d5-business-environment",
+            "sectionId": "pmi-ch-05-sec-01",
+            "sectionHeading": "5.1 Regulatory Compliance, Governance Frameworks & PMI Code of Ethics",
+            "occurrences": 4
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [

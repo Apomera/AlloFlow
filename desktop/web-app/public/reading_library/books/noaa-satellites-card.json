@@ -23,11 +23,11 @@
   "originalAuthors": [],
   "publisher": "National Oceanic and Atmospheric Administration",
   "license": "U.S. Government Work / item-level rights vary",
-  "licenseUrl": "https://www.noaa.gov/education/resource-collections/satellites",
+  "licenseUrl": "https://www.nesdis.noaa.gov/about/k-12-education",
   "source": {
     "id": "noaa",
-    "name": "NOAA Education",
-    "url": "https://www.noaa.gov/education/resource-collections/satellites"
+    "name": "NOAA Satellite and Information Service",
+    "url": "https://www.nesdis.noaa.gov/about/k-12-education"
   },
   "cover": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/GOES-P.jpg/960px-GOES-P.jpg",
   "audio": null,

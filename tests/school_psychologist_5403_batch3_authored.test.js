@@ -36,6 +36,10 @@ const catalog = JSON.parse(fs.readFileSync(
 const { canonical, tokenSet, warningCodes } =
   require('../dev-tools/non_eppp_warning_checks.cjs');
 
+// review.remediation (2026-11-21) hand-replaced keyed answers through this ledger
+// (dev-tools/apply_non_eppp_authored_remediation.cjs); a key may differ from its spec only by it.
+const remediatedAnswers = require('../dev-tools/non_eppp_authored_remediation/school_psychologist_5403_batch3.cjs');
+
 const specs = [
   ...require('../dev-tools/authored/school_psychologist_5403_batch3_permeating.cjs'),
   ...require('../dev-tools/authored/school_psychologist_5403_batch3_student.cjs'),
@@ -105,7 +109,7 @@ describe('Praxis School Psychologist 5403 assistant-authored Batch 3', () => {
     items.forEach((item, index) => {
       const spec = orderedSpecs[index];
       expect(item.answerIndex).toBe(index % 4);
-      expect(item.choices[item.answerIndex], item.id).toBe(spec.correct);
+      expect(item.choices[item.answerIndex], item.id).toBe(remediatedAnswers[item.id]?.answer ?? spec.correct);
       expect(
         item.choices.filter((_, choiceIndex) => choiceIndex !== item.answerIndex),
         item.id,
@@ -195,9 +199,10 @@ describe('Praxis School Psychologist 5403 assistant-authored Batch 3', () => {
     });
     expect(review.checks.answerLengthBalance).toMatchObject({
       status: 'pass',
-      keyedLongestOrTiedCount: keyedLongestOrTied.length,
       maximumAllowedKeyedLongestOrTiedCount: 35,
     });
+    // Wording fixes after the review may only lower the count the reviewer recorded.
+    expect(keyedLongestOrTied.length).toBeLessThanOrEqual(review.checks.answerLengthBalance.keyedLongestOrTiedCount);
   });
 
   it('ships an exact SHA-256-bound independent cross-review handoff', () => {

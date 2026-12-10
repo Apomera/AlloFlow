@@ -11216,7 +11216,6 @@
                   var totHa = Math.max(1, (scen && scen.rows && scen.cols ? scen.rows * scen.cols : 36));
                   var oHa = Math.max(0, totHa - bHa - pHa - fHa);
                   var bw = (bHa / totHa) * 240, pw = (pHa / totHa) * 240, fw = (fHa / totHa) * 240, ow = Math.max(0, 240 - bw - pw - fw);
-                  var quickLenses = ['use', 'heat', 'rain', 'access'];
                   return h('div', {
                     'data-citylab-stage-telemetry': 'true',
                     className: 'mt-2.5 rounded-xl border p-2.5 space-y-2',
@@ -11234,25 +11233,9 @@
                       h('rect', { x: bw + pw, y: 0, width: fw, height: 12, fill: onDark ? '#fb923c' : '#d97706' }),
                       h('rect', { x: bw + pw + fw, y: 0, width: ow, height: 12, fill: onDark ? '#334155' : '#cbd5e1' })
                     ),
-                    h('div', { role: 'group', 'aria-label': t('stem.citylab.quick_lenses_group', 'Quick analytical lenses'), className: 'flex flex-wrap items-center gap-1.5' },
-                      h('span', { className: 'text-[0.6875rem] font-bold', style: { color: dim } }, t('stem.citylab.quick_lenses_lbl', 'Quick lenses:')),
-                      quickLenses.map(function (lid) {
-                        var onL = lens === lid;
-                        return h('button', {
-                          key: 'ql-' + lid,
-                          type: 'button',
-                          'aria-pressed': onL ? 'true' : 'false',
-                          onClick: function () { chooseLens(lid); },
-                          className: 'px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border transition-colors motion-reduce:transition-none',
-                          style: {
-                            minHeight: '44px',
-                            background: onL ? (onDark ? '#facc15' : '#1f5eb0') : panelBg,
-                            color: onL ? (onDark ? '#000000' : '#ffffff') : ink,
-                            borderColor: onL ? (onDark ? '#facc15' : '#1f5eb0') : panelBorder
-                          }
-                        }, lensName(lid));
-                      })
-                    )
+                    // W4: the lens bar is the only lens control; this row just names the lens in use.
+                    h('p', { 'data-citylab-lens-now': lens, className: 'text-[0.6875rem] font-semibold', style: { color: dim } },
+                      fmt(t('stem.citylab.lens_now', 'Lens in use: {lens}. Change it in the Lens bar above the board.'), { lens: lensName(lens) }))
                   );
                 })() : null,
                 shortcutsPanel()), undefined, true);

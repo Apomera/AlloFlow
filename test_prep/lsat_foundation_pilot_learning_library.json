@@ -4519,7 +4519,83 @@
         "https://www.lsac.org/lsat/about",
         "https://www.lsac.org/lsat/about/logical-reasoning",
         "https://openstax.org/details/books/introduction-philosophy"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Apply Why Test -> Main Conclusion"
+          },
+          {
+            "id": "n2",
+            "label": "2. Tag Premises & Intermediate Claims"
+          },
+          {
+            "id": "n3",
+            "label": "3. Diagram Arrows (A->B / ~B->~A)"
+          },
+          {
+            "id": "n4",
+            "label": "4. Diagnose Gap / Exact Flaw Family"
+          },
+          {
+            "id": "n5",
+            "label": "5. Verify Must-Be-True / Point-at-Issue"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "structural map",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "formal triggers",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "pre-phrase error",
+            "id": "e3"
+          },
+          {
+            "from": "n4",
+            "to": "n5",
+            "label": "text-forced check",
+            "id": "e4"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4",
+          "n5"
+        ],
+        "shortAlt": "Five-stage flowchart showing how to analyze LSAT LR arguments: isolate conclusion via Why Test, tag premises and intermediate claims, diagram conditional arrows and contrapositives, audit flaws, and verify strict inferences.",
+        "longDescription": "1. Apply Why Test -> Main Conclusion -> 2. Tag Premises & Intermediate Claims -> 3. Diagram Arrows (A->B / ~B->~A) -> 4. Diagnose Gap / Exact Flaw Family -> 5. Verify Must-Be-True / Point-at-Issue",
+        "textEquivalent": [
+          "1. Apply Why Test -> Main Conclusion",
+          "2. Tag Premises & Intermediate Claims",
+          "3. Diagram Arrows (A->B / ~B->~A)",
+          "4. Diagnose Gap / Exact Flaw Family",
+          "5. Verify Must-Be-True / Point-at-Issue",
+          "1. Apply Why Test -> Main Conclusion -> 2. Tag Premises & Intermediate Claims: structural map",
+          "2. Tag Premises & Intermediate Claims -> 3. Diagram Arrows (A->B / ~B->~A): formal triggers",
+          "3. Diagram Arrows (A->B / ~B->~A) -> 4. Diagnose Gap / Exact Flaw Family: pre-phrase error",
+          "4. Diagnose Gap / Exact Flaw Family -> 5. Verify Must-Be-True / Point-at-Issue: text-forced check"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "lsat-diag-02",
@@ -4579,7 +4655,83 @@
         "https://www.lsac.org/lsat/about",
         "https://www.lsac.org/lsat/about/logical-reasoning",
         "https://openstax.org/details/books/introduction-philosophy"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Classify Stem (Suff / Nec / Str-Wk)"
+          },
+          {
+            "id": "n2",
+            "label": "2. Spot Premise-Conclusion Term Gap"
+          },
+          {
+            "id": "n3",
+            "label": "3. Run Guarantee OR Negation Test"
+          },
+          {
+            "id": "n4",
+            "label": "4. Test Causal Alternatives / Variance"
+          },
+          {
+            "id": "n5",
+            "label": "5. Filter Parallel by Conclusion First"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "stem precision",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "assumption audit",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "causal / paradox",
+            "id": "e3"
+          },
+          {
+            "from": "n4",
+            "to": "n5",
+            "label": "abstract skeleton",
+            "id": "e4"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4",
+          "n5"
+        ],
+        "shortAlt": "Five-stage flowchart distinguishing Sufficient Assumption airtight bridges from Necessary Assumption Negation Tests, causal Strengthen/Weaken moves, Paradox reconciliation, and Parallel Reasoning skeleton filters.",
+        "longDescription": "1. Classify Stem (Suff / Nec / Str-Wk) -> 2. Spot Premise-Conclusion Term Gap -> 3. Run Guarantee OR Negation Test -> 4. Test Causal Alternatives / Variance -> 5. Filter Parallel by Conclusion First",
+        "textEquivalent": [
+          "1. Classify Stem (Suff / Nec / Str-Wk)",
+          "2. Spot Premise-Conclusion Term Gap",
+          "3. Run Guarantee OR Negation Test",
+          "4. Test Causal Alternatives / Variance",
+          "5. Filter Parallel by Conclusion First",
+          "1. Classify Stem (Suff / Nec / Str-Wk) -> 2. Spot Premise-Conclusion Term Gap: stem precision",
+          "2. Spot Premise-Conclusion Term Gap -> 3. Run Guarantee OR Negation Test: assumption audit",
+          "3. Run Guarantee OR Negation Test -> 4. Test Causal Alternatives / Variance: causal / paradox",
+          "4. Test Causal Alternatives / Variance -> 5. Filter Parallel by Conclusion First: abstract skeleton"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "lsat-diag-03",
@@ -4639,7 +4791,83 @@
         "https://www.lsac.org/lsat/about",
         "https://www.lsac.org/lsat/about/reading-comprehension",
         "https://www.lsac.org/lsat/about/lsat-argumentative-writing"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Map 4-Paragraph Structural Arc"
+          },
+          {
+            "id": "n2",
+            "label": "2. Lock Main Point & Calibrated Tone"
+          },
+          {
+            "id": "n3",
+            "label": "3. Separate Author vs. Cited Camps"
+          },
+          {
+            "id": "n4",
+            "label": "4. Line-Verify Details & Quantifiers"
+          },
+          {
+            "id": "n5",
+            "label": "5. Abstract Principle for Analogies"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "global compass",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "attribution tags",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "zero memory guess",
+            "id": "e3"
+          },
+          {
+            "from": "n4",
+            "to": "n5",
+            "label": "cross-domain match",
+            "id": "e4"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4",
+          "n5"
+        ],
+        "shortAlt": "Five-stage flowchart for LSAT single-passage Reading Comprehension: tag paragraph roles, lock thesis and scholarly tone, separate author from cited camps, verify exact detail lines, and transfer abstract principles.",
+        "longDescription": "1. Map 4-Paragraph Structural Arc -> 2. Lock Main Point & Calibrated Tone -> 3. Separate Author vs. Cited Camps -> 4. Line-Verify Details & Quantifiers -> 5. Abstract Principle for Analogies",
+        "textEquivalent": [
+          "1. Map 4-Paragraph Structural Arc",
+          "2. Lock Main Point & Calibrated Tone",
+          "3. Separate Author vs. Cited Camps",
+          "4. Line-Verify Details & Quantifiers",
+          "5. Abstract Principle for Analogies",
+          "1. Map 4-Paragraph Structural Arc -> 2. Lock Main Point & Calibrated Tone: global compass",
+          "2. Lock Main Point & Calibrated Tone -> 3. Separate Author vs. Cited Camps: attribution tags",
+          "3. Separate Author vs. Cited Camps -> 4. Line-Verify Details & Quantifiers: zero memory guess",
+          "4. Line-Verify Details & Quantifiers -> 5. Abstract Principle for Analogies: cross-domain match"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "lsat-diag-04",
@@ -4699,7 +4927,83 @@
         "https://www.lsac.org/lsat/about",
         "https://www.lsac.org/lsat/about/reading-comprehension",
         "https://www.lsac.org/lsat/about/lsat-argumentative-writing"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Lock Passage A Thesis & Evidence"
+          },
+          {
+            "id": "n2",
+            "label": "2. Read B Live Against A"
+          },
+          {
+            "id": "n3",
+            "label": "3. Tag Pairing (Clash / Case / Lens)"
+          },
+          {
+            "id": "n4",
+            "label": "4. Run A/B Yes-No Scorecard"
+          },
+          {
+            "id": "n5",
+            "label": "5. Apply A Criteria to B (Direction!)"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "active contrast",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "macro structure",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "cut silent traps",
+            "id": "e3"
+          },
+          {
+            "from": "n4",
+            "to": "n5",
+            "label": "cross-text transfer",
+            "id": "e4"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4",
+          "n5"
+        ],
+        "shortAlt": "Five-stage flowchart for LSAT Comparative Reading Comprehension: map Passage A thesis and method, read Passage B comparing live against A, tag macro pairing type, run A/B Yes-No checks, and execute directional cross-text responses.",
+        "longDescription": "1. Lock Passage A Thesis & Evidence -> 2. Read B Live Against A -> 3. Tag Pairing (Clash / Case / Lens) -> 4. Run A/B Yes-No Scorecard -> 5. Apply A Criteria to B (Direction!)",
+        "textEquivalent": [
+          "1. Lock Passage A Thesis & Evidence",
+          "2. Read B Live Against A",
+          "3. Tag Pairing (Clash / Case / Lens)",
+          "4. Run A/B Yes-No Scorecard",
+          "5. Apply A Criteria to B (Direction!)",
+          "1. Lock Passage A Thesis & Evidence -> 2. Read B Live Against A: active contrast",
+          "2. Read B Live Against A -> 3. Tag Pairing (Clash / Case / Lens): macro structure",
+          "3. Tag Pairing (Clash / Case / Lens) -> 4. Run A/B Yes-No Scorecard: cut silent traps",
+          "4. Run A/B Yes-No Scorecard -> 5. Apply A Criteria to B (Direction!): cross-text transfer"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     }
   ],
   "diagramPlacements": [
@@ -4826,7 +5130,28 @@
         "https://www.lsac.org/lsat/about",
         "https://www.lsac.org/lsat/about/logical-reasoning",
         "https://openstax.org/details/books/introduction-philosophy"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "why test"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "lsat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lsat-ch-01",
+            "chapterTitle": "Section 1: Logical Reasoning — Argument Structure, Flaw & Inference",
+            "domainId": "lsat-lr-structure-flaw-inference",
+            "sectionId": "lsat-ch-01-sec-01",
+            "sectionHeading": "Main Conclusion, Premise Role, and Method of Reasoning",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "lsat-gl-02",
@@ -4852,7 +5177,29 @@
         "https://www.lsac.org/lsat/about",
         "https://www.lsac.org/lsat/about/logical-reasoning",
         "https://openstax.org/details/books/introduction-philosophy"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "contrapositive (~b -> ~a)",
+          "contrapositive"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "lsat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lsat-ch-01",
+            "chapterTitle": "Section 1: Logical Reasoning — Argument Structure, Flaw & Inference",
+            "domainId": "lsat-lr-structure-flaw-inference",
+            "sectionId": "lsat-ch-01-sec-03",
+            "sectionHeading": "Formal Conditional Logic, Contrapositives, and Quantifier Negation",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "lsat-gl-04",
@@ -4865,7 +5212,37 @@
         "https://www.lsac.org/lsat/about",
         "https://www.lsac.org/lsat/about/logical-reasoning",
         "https://openstax.org/details/books/introduction-philosophy"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "affirming the consequent"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "lsat-ch-01",
+          "lsat-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lsat-ch-01",
+            "chapterTitle": "Section 1: Logical Reasoning — Argument Structure, Flaw & Inference",
+            "domainId": "lsat-lr-structure-flaw-inference",
+            "sectionId": "lsat-ch-01-sec-03",
+            "sectionHeading": "Formal Conditional Logic, Contrapositives, and Quantifier Negation",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "lsat-ch-02",
+            "chapterTitle": "Section 2: Logical Reasoning — Assumptions, Strengthen, Weaken & Parallel",
+            "domainId": "lsat-lr-assumptions-eval-parallel",
+            "sectionId": "lsat-ch-02-sec-04",
+            "sectionHeading": "Parallel Reasoning and Parallel Flaw Analysis",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "lsat-gl-05",
@@ -4878,7 +5255,37 @@
         "https://www.lsac.org/lsat/about",
         "https://www.lsac.org/lsat/about/logical-reasoning",
         "https://openstax.org/details/books/introduction-philosophy"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "denying the antecedent"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "lsat-ch-01",
+          "lsat-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lsat-ch-01",
+            "chapterTitle": "Section 1: Logical Reasoning — Argument Structure, Flaw & Inference",
+            "domainId": "lsat-lr-structure-flaw-inference",
+            "sectionId": "lsat-ch-01-sec-03",
+            "sectionHeading": "Formal Conditional Logic, Contrapositives, and Quantifier Negation",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "lsat-ch-02",
+            "chapterTitle": "Section 2: Logical Reasoning — Assumptions, Strengthen, Weaken & Parallel",
+            "domainId": "lsat-lr-assumptions-eval-parallel",
+            "sectionId": "lsat-ch-02-sec-04",
+            "sectionHeading": "Parallel Reasoning and Parallel Flaw Analysis",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "lsat-gl-06",
@@ -4904,7 +5311,28 @@
         "https://www.lsac.org/lsat/about",
         "https://www.lsac.org/lsat/about/logical-reasoning",
         "https://openstax.org/details/books/introduction-philosophy"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "point at issue"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "lsat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lsat-ch-01",
+            "chapterTitle": "Section 1: Logical Reasoning — Argument Structure, Flaw & Inference",
+            "domainId": "lsat-lr-structure-flaw-inference",
+            "sectionId": "lsat-ch-01-sec-04",
+            "sectionHeading": "Must Be True, Most Strongly Supported, and Point at Issue",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "lsat-gl-08",
@@ -4917,7 +5345,28 @@
         "https://www.lsac.org/lsat/about",
         "https://www.lsac.org/lsat/about/logical-reasoning",
         "https://openstax.org/details/books/introduction-philosophy"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sufficient assumption"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "lsat-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lsat-ch-02",
+            "chapterTitle": "Section 2: Logical Reasoning — Assumptions, Strengthen, Weaken & Parallel",
+            "domainId": "lsat-lr-assumptions-eval-parallel",
+            "sectionId": "lsat-ch-02-sec-01",
+            "sectionHeading": "Necessary versus Sufficient Assumptions and the Negation Test",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "lsat-gl-09",
@@ -4930,7 +5379,28 @@
         "https://www.lsac.org/lsat/about",
         "https://www.lsac.org/lsat/about/logical-reasoning",
         "https://openstax.org/details/books/introduction-philosophy"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "necessary assumption"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "lsat-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lsat-ch-02",
+            "chapterTitle": "Section 2: Logical Reasoning — Assumptions, Strengthen, Weaken & Parallel",
+            "domainId": "lsat-lr-assumptions-eval-parallel",
+            "sectionId": "lsat-ch-02-sec-01",
+            "sectionHeading": "Necessary versus Sufficient Assumptions and the Negation Test",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "lsat-gl-10",
@@ -4943,7 +5413,28 @@
         "https://www.lsac.org/lsat/about",
         "https://www.lsac.org/lsat/about/logical-reasoning",
         "https://openstax.org/details/books/introduction-philosophy"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "negation test"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "lsat-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lsat-ch-02",
+            "chapterTitle": "Section 2: Logical Reasoning — Assumptions, Strengthen, Weaken & Parallel",
+            "domainId": "lsat-lr-assumptions-eval-parallel",
+            "sectionId": "lsat-ch-02-sec-01",
+            "sectionHeading": "Necessary versus Sufficient Assumptions and the Negation Test",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "lsat-gl-11",
@@ -4956,7 +5447,39 @@
         "https://www.lsac.org/lsat/about",
         "https://www.lsac.org/lsat/about/logical-reasoning",
         "https://openstax.org/details/books/introduction-philosophy"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "variance test (evaluate)",
+          "variance test",
+          "evaluate"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "lsat-ch-02",
+          "lsat-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lsat-ch-02",
+            "chapterTitle": "Section 2: Logical Reasoning — Assumptions, Strengthen, Weaken & Parallel",
+            "domainId": "lsat-lr-assumptions-eval-parallel",
+            "sectionId": "lsat-ch-02-sec-02",
+            "sectionHeading": "Strengthen, Weaken, and Evaluate the Argument",
+            "occurrences": 5
+          },
+          {
+            "chapterId": "lsat-ch-04",
+            "chapterTitle": "Section 4: Reading Comprehension — Comparative Passages & Synthesis",
+            "domainId": "lsat-rc-comparative",
+            "sectionId": "lsat-ch-04-sec-03",
+            "sectionHeading": "Cross-Passage Principle Application and Author A on Author B",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "lsat-gl-12",
@@ -5112,7 +5635,28 @@
         "https://www.lsac.org/lsat/about",
         "https://www.lsac.org/lsat/about/reading-comprehension",
         "https://www.lsac.org/lsat/about/lsat-argumentative-writing"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "silent-author trap"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "lsat-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lsat-ch-04",
+            "chapterTitle": "Section 4: Reading Comprehension — Comparative Passages & Synthesis",
+            "domainId": "lsat-rc-comparative",
+            "sectionId": "lsat-ch-04-sec-02",
+            "sectionHeading": "Points of Agreement, Disagreement, and Mutual Critique",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "lsat-gl-24",

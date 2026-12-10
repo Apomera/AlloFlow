@@ -39,7 +39,7 @@ module.exports = {
   },
   'ebd5372-b1-041': {
     prompt: 'When an access, regulation, sensory, or health factor may affect behavior, a student who is deaf uses sign language and will join a fast-paced seminar. Which plan best supports equitable access?',
-    answer: 'Address communication mode, direct interaction, acoustics, assistive technology, and speaker visibility.',
+    answer: 'Address communication mode, direct interaction, interpreting, assistive technology, and speaker visibility.',
   },
   'ebd5372-b1-042': {
     prompt: 'When an access, regulation, sensory, or health factor may affect behavior, a student with a physical disability needs help reaching and steadying materials during science lab. What is the teacher’s best action?',
@@ -116,13 +116,13 @@ module.exports = {
     prompt: 'While embedding related-service strategies in class, a student’s occupational therapist recommends a classroom positioning strategy. How should the teacher proceed?',
   },
   'ebd5372-b2-001': {
-    prompt: 'When comparing student performance in varied contexts and relationships, a preschool team sees that one child uses shorter sentences than most same-age peers. Which conclusion is most defensible?',
+    prompt: 'When interpreting early development, a preschool team sees that one child uses shorter sentences than most same-age peers. Which conclusion is most defensible?',
   },
   'ebd5372-b2-002': {
     prompt: 'When a team examines student participation in varied contexts and relationships, a learner participates successfully in science lab with a visual agenda but disengages during unstructured project time. What is the best next step?',
   },
   'ebd5372-b2-005': {
-    prompt: 'When a team compares student performance across settings and relationships, a high school student practices daily-living skills with worksheets designed for very young children. What is the best instructional change?',
+    prompt: 'A high school student practices daily-living skills with worksheets designed for very young children. What is the best instructional change?',
   },
   'ebd5372-b2-006': {
     prompt: 'When a team compares student performance in varied environments and relationships, a learner uses a requesting strategy in the resource room but not in the cafeteria. What should the team do?',
@@ -158,23 +158,23 @@ module.exports = {
     prompt: 'When aligning present levels, measurable goals, services, and progress evidence, a student’s interest inventory and job-shadow evaluation show sustained interest and skill in restaurant kitchen work. Which postsecondary goal is strongest?',
   },
   'ebd5372-b2-029': {
-    prompt: 'When aligning present levels, measurable goals, services, and progress evidence, a candidate compares infant-and-toddler IFSP planning with school-age IEP planning. Which statement is most accurate?',
+    prompt: 'A candidate compares infant-and-toddler IFSP planning with school-age IEP planning. Which statement is most accurate?',
   },
   'ebd5372-b2-033': {
     prompt: 'When preventing predictable behavior barriers before instruction begins, a learner crumples assignments when initial directions are unclear. Which replacement skill is most functionally equivalent?',
   },
   'ebd5372-b2-034': {
-    prompt: 'When preventing predictable classroom barriers before instruction begins, which acknowledgment best strengthens an expected transition skill?',
+    prompt: 'A teacher plans how to acknowledge a student’s expected transition skill. Which description fits the acknowledgment most likely to strengthen the skill?',
   },
   'ebd5372-b2-038': {
     prompt: 'When preventing recurring behavior barriers before instruction begins, a student misses instructions whenever the class shifts unexpectedly between locations. What should the teacher add?',
     answer: 'Provide predictable transition cues, a visual schedule, change previews, and routine practice.',
   },
   'ebd5372-b2-039': {
-    prompt: 'When preventing predictable behavior barriers before instruction begins, student outcome graphs remain flat after a new intervention starts. Which additional evidence is essential?',
+    prompt: 'During a progress review, student outcome graphs remain flat after a new intervention starts. Which additional evidence is essential?',
   },
   'ebd5372-b2-042': {
-    prompt: 'When coordinating physical support without exceeding educator scope, a learner with limited motor control cannot safely reach equipment in a standard workstation. Which response is best?',
+    prompt: 'When coordinating physical support without exceeding educator scope, a learner with limited motor control cannot safely reach equipment at a standard lab workstation. Which response is best?',
     answer: 'Collaborate with the student and specialists to arrange safe positioning and active lab participation.',
   },
   'ebd5372-b2-043': {
@@ -201,7 +201,7 @@ module.exports = {
     prompt: 'A student declines to share personal emotional experiences in a reflective essay. What is the most appropriate instructional alternative?',
   },
   'ebd5372-b2-059': {
-    prompt: 'A student knows an accommodation is available but does not yet ask for it in different classes. What should the educator prioritize?',
+    prompt: 'A student knows an accommodation for a quieter testing location is available but does not yet ask for it in different classes. What should the educator prioritize?',
     answer: 'Teach how to request the accommodation, rehearse with partners, honor requests, and track independence.',
   },
   'ebd5372-b2-062': {
@@ -216,35 +216,35 @@ module.exports = {
     answer: 'Fade prompts and reinforcement gradually from data while probing across people, settings, and time.',
   },
   'ebd5372-b2-071': {
-    prompt: 'When evaluating the quality and accessibility of behavioral or academic evidence, a spelling inventory is used as the sole measure of reading comprehension. Which assessment concept is weakest?',
+    prompt: 'When evaluating the quality and accessibility of behavioral or academic evidence, a spelling inventory is used as the sole measure of reading comprehension. Which assessment quality is most compromised?',
   },
   'ebd5372-b2-074': {
     prompt: 'When evaluating the validity and accessibility of behavioral or academic measures, a student who uses an AAC device is evaluated through spoken responses only. What should be changed?',
   },
   'ebd5372-b2-079': {
-    prompt: 'When outcome data are used to test a function hypothesis or revise support, a student struggles with written expression. Which early prereferral step is strongest?',
+    prompt: 'A student struggles with written expression. Which early prereferral step is strongest?',
   },
   'ebd5372-b2-080': {
-    prompt: 'When progress data guide a function hypothesis or support revision, a parent requests an evaluation, but the school proposes an indefinite RTI trial first. Which statement is correct?',
+    prompt: 'A parent requests an evaluation, but the school proposes an indefinite RTI trial first. Which statement is correct?',
     answer: 'RTI procedures cannot be used to delay or deny a timely IDEA evaluation for a suspected disability.',
   },
   'ebd5372-b2-081': {
-    prompt: 'When progress records are used to test a function hypothesis or revise support, a family describes successful communication strategies that are not visible at school. How should the evaluation team use this information?',
+    prompt: 'A family describes successful communication strategies that are not visible at school. How should the evaluation team use this information?',
   },
   'ebd5372-b2-082': {
-    prompt: 'When progress data are used to test a function hypothesis or revise support, an evaluation begins with a reported attention difficulty but reveals motor and language concerns. What must the team do?',
+    prompt: 'An evaluation begins with a reported attention difficulty but reveals motor and language concerns. What must the team do?',
   },
   'ebd5372-b2-083': {
-    prompt: 'When progress data are used to test a function hypothesis or revise support, a student earns one unusually low score but shows stronger classroom and curriculum data. What should educators do?',
+    prompt: 'A student earns one unusually low score but shows stronger classroom and curriculum data. What should educators do?',
   },
   'ebd5372-b2-085': {
     prompt: 'When progress data are used to evaluate function or revise support, a student’s serious behavior persists despite general supports. Why would the team conduct an FBA?',
   },
   'ebd5372-b2-090': {
-    prompt: 'When a planned behavioral response may affect dignity, access, placement, or rights, a school refuses a parent’s requested evaluation. Which safeguard should the parent receive?',
+    prompt: 'A school refuses a parent’s requested evaluation. Which safeguard should the parent receive?',
   },
   'ebd5372-b2-092': {
-    prompt: 'When a proposed behavioral response may affect dignity, inclusion, placement, or rights, a student has an impairment that substantially limits a major life activity without needing specially designed instruction. Which federal law may still mandate nondiscriminatory supports?',
+    prompt: 'A student has an impairment that substantially limits a major life activity without needing specially designed instruction. Which federal law may still mandate nondiscriminatory supports?',
   },
   'ebd5372-b2-093': {
     prompt: 'When a proposed behavioral response may affect dignity, equity, placement, or rights, a team notices that behavior referrals disproportionately affect students from one cultural community. What should happen next?',

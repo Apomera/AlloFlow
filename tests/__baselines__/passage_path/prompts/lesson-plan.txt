@@ -60,7 +60,11 @@ Use the exact selected passage above.
         INSTRUCTION:
         For every section of the lesson plan (except extensions), check the CONTEXT provided. If a generated resource exists for that section, specifically name it and explain how to use it.
         
-        SINGLE LANGUAGE OUTPUT: write every field in English only. Do NOT add a translation
+        SINGLE LANGUAGE OUTPUT (STRICT): Write EVERY field ("materialsNeeded", "objectives", "successCriteria",
+        "essentialQuestion", "hook", "directInstruction", "guidedPractice", "independentPractice", "closure",
+        and "extensions") strictly in English ONLY. Even if any referenced resource title, topic word, or
+        source excerpt includes words from another language, NEVER drift into another language — keep all
+        prose and "I can ..." successCriteria statements strictly in English. Do NOT add a translation
         into any other language, and do NOT emit the "--- ENGLISH TRANSLATION ---" delimiter.
         
         NEGATIVE CONSTRAINTS:

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { React, baseProps, setupBehaviorLens } from './helpers/behavior_lens_harness.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const { createRoot } = require(resolve('desktop/web-app/node_modules/react-dom/client'));
@@ -164,11 +165,11 @@ describe('BehaviorLens Batch 3: Unified BIP, Direct Behavior Rating (0-10), and 
   it('keeps all 4 deployment mirrors byte-identical for behavior_lens_workspace_module.js and behavior_lens_module.js', () => {
     for (const file of ['behavior_lens_workspace_module.js', 'behavior_lens_module.js']) {
       const rootSrc = readFileSync(resolve(file), 'utf8');
-      for (const mirror of [
+      for (const mirror of presentCopies([
         `desktop/web-app/public/${file}`,
         `desktop/web-app/build/${file}`,
         `desktop/app-build/${file}`
-      ]) {
+      ])) {
         expect(readFileSync(resolve(mirror), 'utf8')).toBe(rootSrc);
       }
     }

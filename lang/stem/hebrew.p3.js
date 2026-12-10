@@ -11626,7 +11626,6 @@
       "ships_sunk": "ספינות שטבעו",
       "naval_coordinates_work_the_same_way_as": "קואורדינטות ימיות עובדות בדיוק כמו קואורדינטות מתמטיות. אות + מספר = נקודה ברשת.",
       "portland_me": "פורטלנד, ME",
-      "aaron_is_here": "אהרון כאן!",
       "new_york_ny": "ניו יורק, NY",
       "london_uk": "לונדון, בריטניה",
       "cairo_egypt": "קהיר, מצרים",

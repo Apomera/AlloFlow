@@ -11626,7 +11626,6 @@
       "ships_sunk": "Kapal tenggelam",
       "naval_coordinates_work_the_same_way_as": "Koordinat angkatan laut bekerja sama seperti koordinat matematika. Huruf + angka = sebuah titik pada kisi.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron ada di sini!",
       "new_york_ny": "New York, NY",
       "london_uk": "London, Inggris",
       "cairo_egypt": "Kairo, Mesir",

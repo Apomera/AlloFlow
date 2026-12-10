@@ -11626,7 +11626,6 @@
       "ships_sunk": "ዝጠሓሉ መራኽብ",
       "naval_coordinates_work_the_same_way_as": "ናይ ባሕሪ ሓይሊ መወሃሃዲታት ከም ናይ ሕሳብ መወሃሃዲታት ይሰርሑ። ፊደል + ቁጽሪ = ኣብ መርበብ ነጥቢ።",
       "portland_me": "ፖርትላንድ፣ ME",
-      "aaron_is_here": "ኣሮን ኣብዚ ኣሎ!",
       "new_york_ny": "ኒው ዮርክ፣ NY",
       "london_uk": "ለንደን፣ UK",
       "cairo_egypt": "ካይሮ፣ ግብጺ",

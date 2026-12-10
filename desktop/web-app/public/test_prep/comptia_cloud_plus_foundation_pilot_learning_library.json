@@ -4795,152 +4795,610 @@
     {
       "term": "Shared Responsibility Model",
       "definition": "Cloud security framework dividing operational controls between provider and customer across IaaS, PaaS, FaaS, and SaaS—with identity, configuration, and data always remaining customer-owned.",
-      "unitId": "cloudp-d1-architecture"
+      "unitId": "cloudp-d1-architecture",
+      "id": "comptia-cloud-plus-foundation-pilot-term-6d6ece480a5ce3c5"
     },
     {
       "term": "Sovereign Cloud",
       "definition": "Cloud deployment enforcing strict national jurisdictional boundaries over physical data storage, cleared domestic operational staff, encryption key custody, and legal access governance.",
-      "unitId": "cloudp-d1-architecture"
+      "unitId": "cloudp-d1-architecture",
+      "id": "comptia-cloud-plus-foundation-pilot-term-fda39ff9d978c70f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sovereign cloud"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cloudp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cloudp-ch-01",
+            "chapterTitle": "Chapter 1: Cloud Architecture, Networking, High Availability, Migration & Containers",
+            "sectionId": "cloudp-ch-01-sec-01",
+            "sectionHeading": "Cloud Service Models (IaaS/PaaS/SaaS/FaaS), Deployment Models & Shared Responsibility",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Noisy Neighbor Effect",
       "definition": "Multi-tenant resource contention in which one tenant saturates shared hypervisor CPU cache, disk I/O queues, or NIC bandwidth, degrading co-located workloads.",
-      "unitId": "cloudp-d1-architecture"
+      "unitId": "cloudp-d1-architecture",
+      "id": "comptia-cloud-plus-foundation-pilot-term-343f25a44ea52d72"
     },
     {
       "term": "Cloud Transit Gateway",
       "definition": "Centralized Layer 3 virtual router hub interconnecting dozens of regional VPCs and on-premises VPN or dedicated fiber circuits without N*(N-1)/2 full-mesh peering.",
-      "unitId": "cloudp-d1-architecture"
+      "unitId": "cloudp-d1-architecture",
+      "id": "comptia-cloud-plus-foundation-pilot-term-ce2df15d5b02fa75"
     },
     {
       "term": "Composite Availability",
       "definition": "End-to-end reliability math where serial dependencies multiply (A1 x A2, reducing uptime) and parallel redundant nodes combine via 1 - (1 - A1)(1 - A2), sharply raising uptime.",
-      "unitId": "cloudp-d1-architecture"
+      "unitId": "cloudp-d1-architecture",
+      "id": "comptia-cloud-plus-foundation-pilot-term-38e1e25bbbfa20fb"
     },
     {
       "term": "6 Rs Migration Framework",
       "definition": "Portfolio classification model categorizing workloads for cloud adoption: Rehost, Replatform, Refactor, Repurchase, Retire, and Retain.",
-      "unitId": "cloudp-d1-architecture"
+      "unitId": "cloudp-d1-architecture",
+      "id": "comptia-cloud-plus-foundation-pilot-term-c81ba99471075930",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "6 rs migration framework"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cloudp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cloudp-ch-01",
+            "chapterTitle": "Chapter 1: Cloud Architecture, Networking, High Availability, Migration & Containers",
+            "sectionId": "cloudp-ch-01-sec-04",
+            "sectionHeading": "Cloud Migration Strategies (6 Rs) & FinOps Capacity Sizing",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "FinOps",
       "definition": "Cloud financial management discipline uniting engineering and finance via mandatory resource tagging, rightsizing, off-hours scheduling, reserved/spot commitments, and storage lifecycle tiering.",
-      "unitId": "cloudp-d1-architecture"
+      "unitId": "cloudp-d1-architecture",
+      "id": "comptia-cloud-plus-foundation-pilot-term-0fd73d42ab93759f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "finops"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cloudp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cloudp-ch-01",
+            "chapterTitle": "Chapter 1: Cloud Architecture, Networking, High Availability, Migration & Containers",
+            "sectionId": "cloudp-ch-01-sec-04",
+            "sectionHeading": "Cloud Migration Strategies (6 Rs) & FinOps Capacity Sizing",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "etcd",
       "definition": "Consistent, Raft-based distributed key-value datastore inside the Kubernetes control plane holding authoritative desired cluster state; requires odd quorum node counts (3 or 5).",
-      "unitId": "cloudp-d1-architecture"
+      "unitId": "cloudp-d1-architecture",
+      "id": "comptia-cloud-plus-foundation-pilot-term-c38cbd92fce41312",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "etcd"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "cloudp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cloudp-ch-01",
+            "chapterTitle": "Chapter 1: Cloud Architecture, Networking, High Availability, Migration & Containers",
+            "sectionId": "cloudp-ch-01-sec-03",
+            "sectionHeading": "High Availability, Fault Tolerance, Multi-AZ vs. Multi-Region & SLA Math",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "cloudp-ch-01",
+            "chapterTitle": "Chapter 1: Cloud Architecture, Networking, High Availability, Migration & Containers",
+            "sectionId": "cloudp-ch-01-sec-05",
+            "sectionHeading": "Containers, Kubernetes Control Plane/Workloads, Service Mesh & Serverless Patterns",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Service Mesh",
       "definition": "Dedicated cloud-native infrastructure layer (e.g., Istio, Linkerd) injecting L7 proxies alongside microservices to provide transparent mutual TLS, canary routing, retries, and distributed tracing.",
-      "unitId": "cloudp-d1-architecture"
+      "unitId": "cloudp-d1-architecture",
+      "id": "comptia-cloud-plus-foundation-pilot-term-eace17f238330edb",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "service mesh"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cloudp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cloudp-ch-01",
+            "chapterTitle": "Chapter 1: Cloud Architecture, Networking, High Availability, Migration & Containers",
+            "sectionId": "cloudp-ch-01-sec-05",
+            "sectionHeading": "Containers, Kubernetes Control Plane/Workloads, Service Mesh & Serverless Patterns",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Workload Identity Federation",
       "definition": "Keyless authentication mechanism (instance profiles or OIDC JWT exchange) issuing short-lived scoped cloud STS tokens to VMs, Pods, and CI runners without static secrets.",
-      "unitId": "cloudp-d2-security"
+      "unitId": "cloudp-d2-security",
+      "id": "comptia-cloud-plus-foundation-pilot-term-98314f35131c883b"
     },
     {
       "term": "IMDSv2",
       "definition": "Session-oriented cloud Instance Metadata Service requiring an initial PUT token header and hop-limit 1 to block blind GET Server-Side Request Forgery (SSRF) credential theft.",
-      "unitId": "cloudp-d2-security"
+      "unitId": "cloudp-d2-security",
+      "id": "comptia-cloud-plus-foundation-pilot-term-4d6f2a24016adc34",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "imdsv2"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cloudp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cloudp-ch-02",
+            "chapterTitle": "Chapter 2: Cloud Security, IAM, Encryption, Network Defense, CSPM & Compliance",
+            "sectionId": "cloudp-ch-02-sec-01",
+            "sectionHeading": "Cloud IAM, Federation, Workload Identity, RBAC/ABAC & Secrets Management",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Envelope Encryption",
       "definition": "Two-tier cryptographic pattern encrypting bulk data locally with a fast symmetric Data Encryption Key (DEK) and wrapping only the DEK under a KMS Key Encryption Key (KEK).",
-      "unitId": "cloudp-d2-security"
+      "unitId": "cloudp-d2-security",
+      "id": "comptia-cloud-plus-foundation-pilot-term-bdd1367a26560298",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "envelope encryption"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cloudp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cloudp-ch-02",
+            "chapterTitle": "Chapter 2: Cloud Security, IAM, Encryption, Network Defense, CSPM & Compliance",
+            "sectionId": "cloudp-ch-02-sec-02",
+            "sectionHeading": "Encryption at Rest & In Transit (TLS 1.3, mTLS, Envelope Encryption, BYOK/HYOK)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "BYOK vs. HYOK",
       "definition": "Key custody models where Bring Your Own Key imports customer-generated key material into Cloud KMS, whereas Hold Your Own Key keeps master keys strictly inside an external customer HSM.",
-      "unitId": "cloudp-d2-security"
+      "unitId": "cloudp-d2-security",
+      "id": "comptia-cloud-plus-foundation-pilot-term-bff366a95ab40c33",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "byok vs. hyok",
+          "byok",
+          "hyok"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cloudp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cloudp-ch-02",
+            "chapterTitle": "Chapter 2: Cloud Security, IAM, Encryption, Network Defense, CSPM & Compliance",
+            "sectionId": "cloudp-ch-02-sec-02",
+            "sectionHeading": "Encryption at Rest & In Transit (TLS 1.3, mTLS, Envelope Encryption, BYOK/HYOK)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Confidential Computing (TEE)",
       "definition": "Hardware-enforced Trusted Execution Environment (e.g., AMD SEV-SNP, Intel TDX) encrypting active VM memory and providing remote attestation to protect data-in-use.",
-      "unitId": "cloudp-d2-security"
+      "unitId": "cloudp-d2-security",
+      "id": "comptia-cloud-plus-foundation-pilot-term-2dcb8e3bfb7649ff",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "confidential computing (tee)",
+          "confidential computing",
+          "tee"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cloudp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cloudp-ch-02",
+            "chapterTitle": "Chapter 2: Cloud Security, IAM, Encryption, Network Defense, CSPM & Compliance",
+            "sectionId": "cloudp-ch-02-sec-02",
+            "sectionHeading": "Encryption at Rest & In Transit (TLS 1.3, mTLS, Envelope Encryption, BYOK/HYOK)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "CSPM vs. CWPP",
       "definition": "Cloud Security Posture Management audits cloud API configurations and compliance drift, while Cloud Workload Protection Platforms secure inside VMs, container images, and runtime syscalls.",
-      "unitId": "cloudp-d2-security"
+      "unitId": "cloudp-d2-security",
+      "id": "comptia-cloud-plus-foundation-pilot-term-4e73d2eab1dc328d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cspm vs. cwpp",
+          "cspm",
+          "cwpp"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "cloudp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cloudp-ch-02",
+            "chapterTitle": "Chapter 2: Cloud Security, IAM, Encryption, Network Defense, CSPM & Compliance",
+            "sectionId": "cloudp-ch-02-sec-04",
+            "sectionHeading": "CSPM, CWPP, Container Image Scanning & Vulnerability Remediation",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Software Bill of Materials (SBOM)",
       "definition": "Machine-readable dependency inventory (SPDX/CycloneDX) attached to signed container or binary artifacts enabling rapid zero-day CVE impact lookup.",
-      "unitId": "cloudp-d2-security"
+      "unitId": "cloudp-d2-security",
+      "id": "comptia-cloud-plus-foundation-pilot-term-dd1f6477dc6eeee9",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "software bill of materials (sbom)",
+          "software bill of materials",
+          "sbom"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cloudp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cloudp-ch-02",
+            "chapterTitle": "Chapter 2: Cloud Security, IAM, Encryption, Network Defense, CSPM & Compliance",
+            "sectionId": "cloudp-ch-02-sec-04",
+            "sectionHeading": "CSPM, CWPP, Container Image Scanning & Vulnerability Remediation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Data Sovereignty",
       "definition": "Legal principle that stored electronic records fall under the privacy statutes, regulatory enforcement, and government-access laws of the nation in which they reside.",
-      "unitId": "cloudp-d2-security"
+      "unitId": "cloudp-d2-security",
+      "id": "comptia-cloud-plus-foundation-pilot-term-48a4b28645b34936",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "data sovereignty"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cloudp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cloudp-ch-02",
+            "chapterTitle": "Chapter 2: Cloud Security, IAM, Encryption, Network Defense, CSPM & Compliance",
+            "sectionId": "cloudp-ch-02-sec-05",
+            "sectionHeading": "Compliance, Data Residency/Sovereignty, Audit Logging & Ephemeral Incident Response",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Idempotency",
       "definition": "Automation guarantee that running an IaC template, Ansible playbook, or keyed API request multiple times produces the identical target state without duplicate resources or charges.",
-      "unitId": "cloudp-d3-devops-automation"
+      "unitId": "cloudp-d3-devops-automation",
+      "id": "comptia-cloud-plus-foundation-pilot-term-f5d39a07e87f63da",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "idempotency"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "cloudp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cloudp-ch-03",
+            "chapterTitle": "Chapter 3: DevOps, Infrastructure as Code, CI/CD Pipelines, Deployment & Auto-Scaling",
+            "sectionId": "cloudp-ch-03-sec-01",
+            "sectionHeading": "Infrastructure as Code (Terraform State/Drift, CloudFormation, Ansible & Idempotency)",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "cloudp-ch-03",
+            "chapterTitle": "Chapter 3: DevOps, Infrastructure as Code, CI/CD Pipelines, Deployment & Auto-Scaling",
+            "sectionId": "cloudp-ch-03-sec-05",
+            "sectionHeading": "API Gateways, Webhooks, Event Buses & Integration Testing in Multi-Cloud Workflows",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Configuration Drift",
       "definition": "Divergence between live cloud infrastructure settings and Git-tracked Infrastructure as Code templates caused by out-of-band manual console or SSH modifications.",
-      "unitId": "cloudp-d3-devops-automation"
+      "unitId": "cloudp-d3-devops-automation",
+      "id": "comptia-cloud-plus-foundation-pilot-term-7d150efd2735af6c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "configuration drift"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cloudp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cloudp-ch-03",
+            "chapterTitle": "Chapter 3: DevOps, Infrastructure as Code, CI/CD Pipelines, Deployment & Auto-Scaling",
+            "sectionId": "cloudp-ch-03-sec-01",
+            "sectionHeading": "Infrastructure as Code (Terraform State/Drift, CloudFormation, Ansible & Idempotency)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "GitOps",
       "definition": "Operational paradigm treating Git as the single source of truth where an in-cluster controller continuously pulls and reconciles live Kubernetes state, rolling back via `git revert`.",
-      "unitId": "cloudp-d3-devops-automation"
+      "unitId": "cloudp-d3-devops-automation",
+      "id": "comptia-cloud-plus-foundation-pilot-term-2984b261a4643896",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "gitops"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cloudp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cloudp-ch-03",
+            "chapterTitle": "Chapter 3: DevOps, Infrastructure as Code, CI/CD Pipelines, Deployment & Auto-Scaling",
+            "sectionId": "cloudp-ch-03-sec-02",
+            "sectionHeading": "CI/CD Pipelines, Artifact Signing, GitOps & Version Control Branching",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Blue-Green Deployment",
       "definition": "Release strategy provisioning a full duplicate Green stack alongside live Blue for atomic load-balancer cutover and sub-second rollback at 2x peak compute footprint.",
-      "unitId": "cloudp-d3-devops-automation"
+      "unitId": "cloudp-d3-devops-automation",
+      "id": "comptia-cloud-plus-foundation-pilot-term-920e9f7ca6afb3de"
     },
     {
       "term": "Canary Deployment",
       "definition": "Progressive release pattern routing a small live traffic slice (e.g., 5%-10%) to a candidate build and auto-aborting back to stable if SLO latency or error metrics degrade.",
-      "unitId": "cloudp-d3-devops-automation"
+      "unitId": "cloudp-d3-devops-automation",
+      "id": "comptia-cloud-plus-foundation-pilot-term-5be01153d5138b93"
     },
     {
       "term": "Immutable Infrastructure",
       "definition": "Cloud operations model prohibiting in-place SSH edits on live servers—replacing running nodes cleanly with freshly baked, scanned golden images on every patch or release.",
-      "unitId": "cloudp-d3-devops-automation"
+      "unitId": "cloudp-d3-devops-automation",
+      "id": "comptia-cloud-plus-foundation-pilot-term-d457a1b42259e744",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "immutable infrastructure"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cloudp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cloudp-ch-03",
+            "chapterTitle": "Chapter 3: DevOps, Infrastructure as Code, CI/CD Pipelines, Deployment & Auto-Scaling",
+            "sectionId": "cloudp-ch-03-sec-03",
+            "sectionHeading": "Deployment Strategies (Blue-Green, Canary, Rolling, Recreate, Immutable & Feature Flags)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Dead-Letter Queue (DLQ)",
       "definition": "Isolated overflow queue capturing poison-pill messages that fail bounded consumer retries so healthy pipeline events stay unblocked while engineers inspect and replay faults.",
-      "unitId": "cloudp-d3-devops-automation"
+      "unitId": "cloudp-d3-devops-automation",
+      "id": "comptia-cloud-plus-foundation-pilot-term-8d3c5c2f51726731",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dead-letter queue (dlq)",
+          "dead-letter queue",
+          "dlq"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cloudp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cloudp-ch-03",
+            "chapterTitle": "Chapter 3: DevOps, Infrastructure as Code, CI/CD Pipelines, Deployment & Auto-Scaling",
+            "sectionId": "cloudp-ch-03-sec-05",
+            "sectionHeading": "API Gateways, Webhooks, Event Buses & Integration Testing in Multi-Cloud Workflows",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "OpenTelemetry (OTel)",
       "definition": "Vendor-neutral CNCF observability standard providing unified SDKs, W3C trace propagation, and Collector pipelines for metrics, structured logs, and distributed traces.",
-      "unitId": "cloudp-d4-operations-troubleshooting"
+      "unitId": "cloudp-d4-operations-troubleshooting",
+      "id": "comptia-cloud-plus-foundation-pilot-term-3fdf35f0d4979c52",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "opentelemetry (otel)",
+          "opentelemetry",
+          "otel"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "cloudp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cloudp-ch-04",
+            "chapterTitle": "Chapter 4: Cloud Operations, Observability, Backup/DR & Systematic Troubleshooting",
+            "sectionId": "cloudp-ch-04-sec-01",
+            "sectionHeading": "Observability (Metrics, Logs, Traces, OpenTelemetry, SLIs/SLOs & Error Budgets)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Error Budget & Burn Rate",
       "definition": "Reliability allowance derived from an SLO (100% - SLO); Burn Rate measures how fast live errors consume that allowance relative to steady-state pace.",
-      "unitId": "cloudp-d4-operations-troubleshooting"
+      "unitId": "cloudp-d4-operations-troubleshooting",
+      "id": "comptia-cloud-plus-foundation-pilot-term-b8f70858d6cd1683"
     },
     {
       "term": "RPO vs. RTO",
       "definition": "Recovery Point Objective caps maximum tolerable age of lost transactions (backup cadence), whereas Recovery Time Objective caps maximum tolerable outage duration until restoration.",
-      "unitId": "cloudp-d4-operations-troubleshooting"
+      "unitId": "cloudp-d4-operations-troubleshooting",
+      "id": "comptia-cloud-plus-foundation-pilot-term-59cb7f6e68d6792d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rpo vs. rto",
+          "rpo",
+          "rto"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "cloudp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cloudp-ch-04",
+            "chapterTitle": "Chapter 4: Cloud Operations, Observability, Backup/DR & Systematic Troubleshooting",
+            "sectionId": "cloudp-ch-04-sec-02",
+            "sectionHeading": "Backup/Snapshot Lifecycles, Cross-Region Replication, DR Drills (RPO/RTO) & Patching",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Pilot Light DR",
       "definition": "Cross-region disaster recovery strategy keeping core databases continuously replicated into a standby region while stateless application servers stay switched off until failover.",
-      "unitId": "cloudp-d4-operations-troubleshooting"
+      "unitId": "cloudp-d4-operations-troubleshooting",
+      "id": "comptia-cloud-plus-foundation-pilot-term-38e9587f8180bf1c"
     },
     {
       "term": "Path MTU Discovery (PMTUD) Blackhole",
       "definition": "Tunnel connectivity fault over IPsec/VXLAN overlays where dropped ICMP Fragmentation Needed packets let tiny SSH frames pass while full-size HTTPS transfers hang silently.",
-      "unitId": "cloudp-d4-operations-troubleshooting"
+      "unitId": "cloudp-d4-operations-troubleshooting",
+      "id": "comptia-cloud-plus-foundation-pilot-term-110722b7ff3774d4"
     },
     {
       "term": "OOMKilled (Exit Code 137)",
       "definition": "Linux kernel SIGKILL termination triggered when a container’s memory consumption breaches its cgroups `limits.memory` ceiling, commonly causing Kubernetes `CrashLoopBackOff`.",
-      "unitId": "cloudp-d4-operations-troubleshooting"
+      "unitId": "cloudp-d4-operations-troubleshooting",
+      "id": "comptia-cloud-plus-foundation-pilot-term-c1f9ab3041419d17",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "oomkilled (exit code 137)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cloudp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cloudp-ch-04",
+            "chapterTitle": "Chapter 4: Cloud Operations, Observability, Backup/DR & Systematic Troubleshooting",
+            "sectionId": "cloudp-ch-04-sec-04",
+            "sectionHeading": "Troubleshooting Compute, Storage & Performance (CPU Throttling, OOMKill, IOPS, Burst Credits & Quotas)",
+            "occurrences": 1
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7209,5 +7667,1551 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cloudp-diag-01-architecture-sla-containers",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cloudp-diag-01-architecture-sla-containers@cloudp-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/comptia_cloud_plus_foundation_pilot_learning_library.json#diagrams/cloudp-diag-01-architecture-sla-containers",
+      "title": "Cloud Architecture, Shared Responsibility, SLA Nines Math & Kubernetes Control Plane",
+      "caption": "Visual reference comparing IaaS/PaaS/SaaS shared responsibility boundaries, SLA downtime and composite serial/parallel math, 6 Rs migration choices, and Kubernetes control plane architecture.",
+      "description": "Diagram displaying cloud service tier boundaries from IaaS to SaaS alongside SLA nines annual and monthly downtime budgets, serial versus parallel availability formulas, cloud /26 CIDR math, and Kubernetes control plane components.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Cloud Architecture, SLA Math & Kubernetes Control Plane"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "SLA Nines & Composite Availability"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "99.9% = 525.6m/yr (43.2m/mo)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "120"
+            },
+            "text": "99.99% = 52.56m/yr (4.32m/mo)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "142"
+            },
+            "text": "99.999% = 5.26m/yr (25.9s/mo)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "168"
+            },
+            "text": "Serial: A1 x A2 (0.999^2 = 99.80%)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "190"
+            },
+            "text": "Parallel: 1 - (1-A1)(1-A2) (0.99 -> 99.99%)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Cloud Subnet Usable = 2^(32-p) - 5 · Throughput = (IOPS x KB)/1024"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "6 Rs Migration & Kubernetes Stack"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Rehost · Replatform · Refactor · Repurchase"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "120"
+            },
+            "text": "Retire (cut waste) · Retain (keep on-prem)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Control Plane: apiserver · etcd · scheduler · ctrl-mgr"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Workloads: Deployment · StatefulSet · DaemonSet"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "196"
+            },
+            "text": "Decouple: Queue (level) · Pub/Sub (fan-out)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Customer ALWAYS owns IAM, Config & Data across IaaS/PaaS/SaaS"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Cloud Architecture, SLA Math & Kubernetes Control Plane"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "SLA Nines & Composite Availability"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "99.9% = 525.6m/yr (43.2m/mo)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "99.99% = 52.56m/yr (4.32m/mo)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "99.999% = 5.26m/yr (25.9s/mo)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Serial: A1 x A2 (0.999^2 = 99.80%)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Parallel: 1 - (1-A1)(1-A2) (0.99 -> 99.99%)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Cloud Subnet Usable = 2^(32-p) - 5 · Throughput = (IOPS x KB)/1024"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "6 Rs Migration & Kubernetes Stack"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Rehost · Replatform · Refactor · Repurchase"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Retire (cut waste) · Retain (keep on-prem)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Control Plane: apiserver · etcd · scheduler · ctrl-mgr"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Workloads: Deployment · StatefulSet · DaemonSet"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Decouple: Queue (level) · Pub/Sub (fan-out)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Customer ALWAYS owns IAM, Config & Data across IaaS/PaaS/SaaS"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Cloud Architecture, Shared Responsibility, SLA Nines Math & Kubernetes Control Plane",
+        "caption": "Visual reference comparing IaaS/PaaS/SaaS shared responsibility boundaries, SLA downtime and composite serial/parallel math, 6 Rs migration choices, and Kubernetes control plane architecture.",
+        "description": "Diagram displaying cloud service tier boundaries from IaaS to SaaS alongside SLA nines annual and monthly downtime budgets, serial versus parallel availability formulas, cloud /26 CIDR math, and Kubernetes control plane components.",
+        "orderedLabels": [
+          "Cloud Architecture, SLA Math & Kubernetes Control Plane",
+          "SLA Nines & Composite Availability",
+          "99.9% = 525.6m/yr (43.2m/mo)",
+          "99.99% = 52.56m/yr (4.32m/mo)",
+          "99.999% = 5.26m/yr (25.9s/mo)",
+          "Serial: A1 x A2 (0.999^2 = 99.80%)",
+          "Parallel: 1 - (1-A1)(1-A2) (0.99 -> 99.99%)",
+          "Cloud Subnet Usable = 2^(32-p) - 5 · Throughput = (IOPS x KB)/1024",
+          "6 Rs Migration & Kubernetes Stack",
+          "Rehost · Replatform · Refactor · Repurchase",
+          "Retire (cut waste) · Retain (keep on-prem)",
+          "Control Plane: apiserver · etcd · scheduler · ctrl-mgr",
+          "Workloads: Deployment · StatefulSet · DaemonSet",
+          "Decouple: Queue (level) · Pub/Sub (fan-out)",
+          "Customer ALWAYS owns IAM, Config & Data across IaaS/PaaS/SaaS"
+        ],
+        "orderedText": "Title: Cloud Architecture, Shared Responsibility, SLA Nines Math & Kubernetes Control Plane\n\nCaption: Visual reference comparing IaaS/PaaS/SaaS shared responsibility boundaries, SLA downtime and composite serial/parallel math, 6 Rs migration choices, and Kubernetes control plane architecture.\n\nDescription: Diagram displaying cloud service tier boundaries from IaaS to SaaS alongside SLA nines annual and monthly downtime budgets, serial versus parallel availability formulas, cloud /26 CIDR math, and Kubernetes control plane components.\n\nDiagram labels in source reading order:\n1. Cloud Architecture, SLA Math & Kubernetes Control Plane\n2. SLA Nines & Composite Availability\n3. 99.9% = 525.6m/yr (43.2m/mo)\n4. 99.99% = 52.56m/yr (4.32m/mo)\n5. 99.999% = 5.26m/yr (25.9s/mo)\n6. Serial: A1 x A2 (0.999^2 = 99.80%)\n7. Parallel: 1 - (1-A1)(1-A2) (0.99 -> 99.99%)\n8. Cloud Subnet Usable = 2^(32-p) - 5 · Throughput = (IOPS x KB)/1024\n9. 6 Rs Migration & Kubernetes Stack\n10. Rehost · Replatform · Refactor · Repurchase\n11. Retire (cut waste) · Retain (keep on-prem)\n12. Control Plane: apiserver · etcd · scheduler · ctrl-mgr\n13. Workloads: Deployment · StatefulSet · DaemonSet\n14. Decouple: Queue (level) · Pub/Sub (fan-out)\n15. Customer ALWAYS owns IAM, Config & Data across IaaS/PaaS/SaaS"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "1f49fb6b10c5d10cdff185890664ad06ea4f52a5917cab494986f105ebd8a0ad",
+        "legacyMetadata": "ac55c97acbf4bc32898e91e3e4d331c3cb4ec90e39b30222d9740ed347d6b7f1",
+        "nativeVector": "afba13e8099697a9047a9d13611c4e4d6920afe8458377316c7cd73c9066e5fb",
+        "orderedLabels": "a9495b7cbe7f430574dcda29152a51fe11a221e359a635d7e0b03e5234d1d57a",
+        "completeTextAlternative": "f7b067c7d47de69bc94e76283292ad523d4997c4ff343a58223a576a43d8403e"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cloudp-diag-02-security-iam-zero-trust",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cloudp-diag-02-security-iam-zero-trust@cloudp-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/comptia_cloud_plus_foundation_pilot_learning_library.json#diagrams/cloudp-diag-02-security-iam-zero-trust",
+      "title": "Zero-Trust Cloud Security: IAM Policy Precedence, Envelope Crypto & Defense-in-Depth",
+      "caption": "Visual security reference mapping Explicit Deny precedence, envelope encryption (DEK/KEK, BYOK/HYOK), stateful SGs vs. stateless NACLs, CSPM/CWPP, and ephemeral IR containment.",
+      "description": "Diagram outlining cloud IAM Explicit Deny precedence, OIDC workload identity, envelope encryption wrapping DEK with KMS KEK, stateful Security Group versus stateless NACL rules, CSPM versus CWPP coverage, and ephemeral VM quarantine steps.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Cloud Security: IAM Precedence, Encryption & Network Defense"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "IAM Identity & Cryptography"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Implicit Deny -> Allow -> EXPLICIT DENY WINS"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Keyless Auth: SAML/OIDC · Instance Roles · IMDSv2"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Envelope: DEK (bulk AES-256-GCM) + KEK (KMS)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "BYOK (import KMS) vs. HYOK (external HSM)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "TLS 1.3 (PFS) · mTLS (2-way) · TEE (in-use)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "KMS Rotation keeps prior versions for legacy snapshots"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Network Layers, CNAPP & Ephemeral IR"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "SG: Stateful Allow (VM) · NACL: Stateless Allow/Deny"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Edge: WAF (L7 OWASP) + Anycast DDoS Scrubbing"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "CSPM (cloud APIs/drift) + CWPP (OS/eBPF/images)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Audit Logs: Separate Security Acct + WORM Lock"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Ephemeral IR: Quarantine SG -> Snapshot RAM/Disk"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Never terminate a compromised VM before forensic capture"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Cloud Security: IAM Precedence, Encryption & Network Defense"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "IAM Identity & Cryptography"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Implicit Deny -> Allow -> EXPLICIT DENY WINS"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Keyless Auth: SAML/OIDC · Instance Roles · IMDSv2"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Envelope: DEK (bulk AES-256-GCM) + KEK (KMS)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "BYOK (import KMS) vs. HYOK (external HSM)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "TLS 1.3 (PFS) · mTLS (2-way) · TEE (in-use)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "KMS Rotation keeps prior versions for legacy snapshots"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Network Layers, CNAPP & Ephemeral IR"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "SG: Stateful Allow (VM) · NACL: Stateless Allow/Deny"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Edge: WAF (L7 OWASP) + Anycast DDoS Scrubbing"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "CSPM (cloud APIs/drift) + CWPP (OS/eBPF/images)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Audit Logs: Separate Security Acct + WORM Lock"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Ephemeral IR: Quarantine SG -> Snapshot RAM/Disk"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Never terminate a compromised VM before forensic capture"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Zero-Trust Cloud Security: IAM Policy Precedence, Envelope Crypto & Defense-in-Depth",
+        "caption": "Visual security reference mapping Explicit Deny precedence, envelope encryption (DEK/KEK, BYOK/HYOK), stateful SGs vs. stateless NACLs, CSPM/CWPP, and ephemeral IR containment.",
+        "description": "Diagram outlining cloud IAM Explicit Deny precedence, OIDC workload identity, envelope encryption wrapping DEK with KMS KEK, stateful Security Group versus stateless NACL rules, CSPM versus CWPP coverage, and ephemeral VM quarantine steps.",
+        "orderedLabels": [
+          "Cloud Security: IAM Precedence, Encryption & Network Defense",
+          "IAM Identity & Cryptography",
+          "Implicit Deny -> Allow -> EXPLICIT DENY WINS",
+          "Keyless Auth: SAML/OIDC · Instance Roles · IMDSv2",
+          "Envelope: DEK (bulk AES-256-GCM) + KEK (KMS)",
+          "BYOK (import KMS) vs. HYOK (external HSM)",
+          "TLS 1.3 (PFS) · mTLS (2-way) · TEE (in-use)",
+          "KMS Rotation keeps prior versions for legacy snapshots",
+          "Network Layers, CNAPP & Ephemeral IR",
+          "SG: Stateful Allow (VM) · NACL: Stateless Allow/Deny",
+          "Edge: WAF (L7 OWASP) + Anycast DDoS Scrubbing",
+          "CSPM (cloud APIs/drift) + CWPP (OS/eBPF/images)",
+          "Audit Logs: Separate Security Acct + WORM Lock",
+          "Ephemeral IR: Quarantine SG -> Snapshot RAM/Disk",
+          "Never terminate a compromised VM before forensic capture"
+        ],
+        "orderedText": "Title: Zero-Trust Cloud Security: IAM Policy Precedence, Envelope Crypto & Defense-in-Depth\n\nCaption: Visual security reference mapping Explicit Deny precedence, envelope encryption (DEK/KEK, BYOK/HYOK), stateful SGs vs. stateless NACLs, CSPM/CWPP, and ephemeral IR containment.\n\nDescription: Diagram outlining cloud IAM Explicit Deny precedence, OIDC workload identity, envelope encryption wrapping DEK with KMS KEK, stateful Security Group versus stateless NACL rules, CSPM versus CWPP coverage, and ephemeral VM quarantine steps.\n\nDiagram labels in source reading order:\n1. Cloud Security: IAM Precedence, Encryption & Network Defense\n2. IAM Identity & Cryptography\n3. Implicit Deny -> Allow -> EXPLICIT DENY WINS\n4. Keyless Auth: SAML/OIDC · Instance Roles · IMDSv2\n5. Envelope: DEK (bulk AES-256-GCM) + KEK (KMS)\n6. BYOK (import KMS) vs. HYOK (external HSM)\n7. TLS 1.3 (PFS) · mTLS (2-way) · TEE (in-use)\n8. KMS Rotation keeps prior versions for legacy snapshots\n9. Network Layers, CNAPP & Ephemeral IR\n10. SG: Stateful Allow (VM) · NACL: Stateless Allow/Deny\n11. Edge: WAF (L7 OWASP) + Anycast DDoS Scrubbing\n12. CSPM (cloud APIs/drift) + CWPP (OS/eBPF/images)\n13. Audit Logs: Separate Security Acct + WORM Lock\n14. Ephemeral IR: Quarantine SG -> Snapshot RAM/Disk\n15. Never terminate a compromised VM before forensic capture"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "a356aac5cce8fc064c4f32ea5ff3b5c1d283e0e6a0c8b7532a7350e13574d953",
+        "legacyMetadata": "deff454635f02d034856ffb276592491b6528924a80a143117dcf06b6843dc5a",
+        "nativeVector": "504571e5c98e565bf05d5758439a6710dd48b5c55db6953e4602c5f6353a208d",
+        "orderedLabels": "15015ef11b741218dffce7e59a20eddfefa4aac7d5576c3d440c8d0cf3bb6fe1",
+        "completeTextAlternative": "97e700848ee65f29cc9b461598b4597b339838b4b34b6d5078a56fb896a15808"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cloudp-diag-03-iac-cicd-deployments",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cloudp-diag-03-iac-cicd-deployments@cloudp-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/comptia_cloud_plus_foundation_pilot_learning_library.json#diagrams/cloudp-diag-03-iac-cicd-deployments",
+      "title": "DevOps Automation: IaC State, GitOps CI/CD, Release Patterns & Auto-Scaling Math",
+      "caption": "Visual DevOps pipeline illustrating declarative IaC remote state locking, pull-based GitOps CI/CD gates, Blue-Green/Canary/Rolling tradeoffs, and Target Tracking scaling formulas.",
+      "description": "Diagram detailing declarative IaC DAG and encrypted remote state locking, CI/CD security gates with SBOM and Cosign signing, GitOps pull reconciliation, Blue-Green and Canary deployment tradeoffs, and Target Tracking auto-scaling formulas.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "DevOps Pipeline: IaC, GitOps CI/CD, Rollouts & Scaling"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "IaC, CI/CD & Pull-Based GitOps"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "IaC: Declarative DAG · Idempotent · Remote State Lock"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Ansible: Agentless SSH/WinRM · Coalesced Handlers"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "CI: Lint -> SAST/SCA -> Build Once -> Cosign -> DAST"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "GitOps: In-Cluster Pull Agent · Rollback via git revert"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "API Edge: Gateway (JWT/429) · HMAC Webhook · DLQ"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Delivery = Human prod gate · Deployment = Auto-release"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Deployment Strategies & Auto-Scaling"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Blue-Green: 2x peak, instant cutover & rollback"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Canary: 5%->25%->100% SLO gated · Shadow: 0% impact"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Rolling: maxUnavailable/maxSurge + Expand-Contract"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Target Track: ceil(Current x Actual / Target)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Packer Golden Image + Slim cloud-init + Cooldown"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Feature Flags decouple code deploy from user launch"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "DevOps Pipeline: IaC, GitOps CI/CD, Rollouts & Scaling"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "IaC, CI/CD & Pull-Based GitOps"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "IaC: Declarative DAG · Idempotent · Remote State Lock"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Ansible: Agentless SSH/WinRM · Coalesced Handlers"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "CI: Lint -> SAST/SCA -> Build Once -> Cosign -> DAST"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "GitOps: In-Cluster Pull Agent · Rollback via git revert"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "API Edge: Gateway (JWT/429) · HMAC Webhook · DLQ"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Delivery = Human prod gate · Deployment = Auto-release"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Deployment Strategies & Auto-Scaling"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Blue-Green: 2x peak, instant cutover & rollback"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Canary: 5%->25%->100% SLO gated · Shadow: 0% impact"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Rolling: maxUnavailable/maxSurge + Expand-Contract"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Target Track: ceil(Current x Actual / Target)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Packer Golden Image + Slim cloud-init + Cooldown"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Feature Flags decouple code deploy from user launch"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "DevOps Automation: IaC State, GitOps CI/CD, Release Patterns & Auto-Scaling Math",
+        "caption": "Visual DevOps pipeline illustrating declarative IaC remote state locking, pull-based GitOps CI/CD gates, Blue-Green/Canary/Rolling tradeoffs, and Target Tracking scaling formulas.",
+        "description": "Diagram detailing declarative IaC DAG and encrypted remote state locking, CI/CD security gates with SBOM and Cosign signing, GitOps pull reconciliation, Blue-Green and Canary deployment tradeoffs, and Target Tracking auto-scaling formulas.",
+        "orderedLabels": [
+          "DevOps Pipeline: IaC, GitOps CI/CD, Rollouts & Scaling",
+          "IaC, CI/CD & Pull-Based GitOps",
+          "IaC: Declarative DAG · Idempotent · Remote State Lock",
+          "Ansible: Agentless SSH/WinRM · Coalesced Handlers",
+          "CI: Lint -> SAST/SCA -> Build Once -> Cosign -> DAST",
+          "GitOps: In-Cluster Pull Agent · Rollback via git revert",
+          "API Edge: Gateway (JWT/429) · HMAC Webhook · DLQ",
+          "Delivery = Human prod gate · Deployment = Auto-release",
+          "Deployment Strategies & Auto-Scaling",
+          "Blue-Green: 2x peak, instant cutover & rollback",
+          "Canary: 5%->25%->100% SLO gated · Shadow: 0% impact",
+          "Rolling: maxUnavailable/maxSurge + Expand-Contract",
+          "Target Track: ceil(Current x Actual / Target)",
+          "Packer Golden Image + Slim cloud-init + Cooldown",
+          "Feature Flags decouple code deploy from user launch"
+        ],
+        "orderedText": "Title: DevOps Automation: IaC State, GitOps CI/CD, Release Patterns & Auto-Scaling Math\n\nCaption: Visual DevOps pipeline illustrating declarative IaC remote state locking, pull-based GitOps CI/CD gates, Blue-Green/Canary/Rolling tradeoffs, and Target Tracking scaling formulas.\n\nDescription: Diagram detailing declarative IaC DAG and encrypted remote state locking, CI/CD security gates with SBOM and Cosign signing, GitOps pull reconciliation, Blue-Green and Canary deployment tradeoffs, and Target Tracking auto-scaling formulas.\n\nDiagram labels in source reading order:\n1. DevOps Pipeline: IaC, GitOps CI/CD, Rollouts & Scaling\n2. IaC, CI/CD & Pull-Based GitOps\n3. IaC: Declarative DAG · Idempotent · Remote State Lock\n4. Ansible: Agentless SSH/WinRM · Coalesced Handlers\n5. CI: Lint -> SAST/SCA -> Build Once -> Cosign -> DAST\n6. GitOps: In-Cluster Pull Agent · Rollback via git revert\n7. API Edge: Gateway (JWT/429) · HMAC Webhook · DLQ\n8. Delivery = Human prod gate · Deployment = Auto-release\n9. Deployment Strategies & Auto-Scaling\n10. Blue-Green: 2x peak, instant cutover & rollback\n11. Canary: 5%->25%->100% SLO gated · Shadow: 0% impact\n12. Rolling: maxUnavailable/maxSurge + Expand-Contract\n13. Target Track: ceil(Current x Actual / Target)\n14. Packer Golden Image + Slim cloud-init + Cooldown\n15. Feature Flags decouple code deploy from user launch"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "652886293fae2c761343b11734820266ffc6478a97d2780411fe171e9201c2bd",
+        "legacyMetadata": "a8f0d6cf20fd1d01cb932c6aef159ce62712288d92589c595710f3abc04bae4f",
+        "nativeVector": "540fa9c435092feb849d5b5cd52e6d26ddd44050f391e69468a20dba17dc4bcc",
+        "orderedLabels": "fb313b5f3d50e249db4abb1573fa23c2ca1a7cb3bd8e20a1b5e1181a2dd77eec",
+        "completeTextAlternative": "9c61b9a994754b78db6a76b15795ace0b82c0b56131d8e265de0eb9860523583"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cloudp-diag-04-observability-dr-triage",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cloudp-diag-04-observability-dr-triage@cloudp-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/comptia_cloud_plus_foundation_pilot_learning_library.json#diagrams/cloudp-diag-04-observability-dr-triage",
+      "title": "Cloud Operations: OpenTelemetry SLOs, DR Ladder (RPO/RTO) & Troubleshooting Matrix",
+      "caption": "Visual SRE operations guide integrating OpenTelemetry pillars and burn-rate error budgets with the DR cost/speed ladder and root-cause troubleshooting signatures.",
+      "description": "Diagram pairing OpenTelemetry metrics, logs, traces, Golden Signals, and SLO burn rates with the Backup-to-Active-Active DR ladder, RPO/RTO checks, and network/compute/IAM troubleshooting signatures.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Operations: OpenTelemetry SLOs, DR Tiers & Triage Matrix"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Observability & Disaster Recovery"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "OTel: Metrics · JSON Logs · Traces (Tail-Sampling)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Golden Signals: Latency · Traffic · Errors · Saturation"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Burn Rate = Observed Err / Allowed Err (Freeze @ 0%)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "DR: Backup -> Pilot Light -> Warm -> Active-Active"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "RPO (data loss) · RTO (downtime) · 3-2-1-1-0 WORM"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Inc (smaller, N+1 restore) vs. Diff (larger, 2-step restore)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Rapid Cloud Troubleshooting Signatures"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Flow ACCEPT+REJECT -> Stateless NACL Ephemeral"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "SSH OK / HTTPS Hang -> MTU 1450 / PMTUD Drop"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Exit 137 (OOM) · %st (Noisy Host) · df -i (Inodes)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "403 Encrypted -> kms:Decrypt · Skew -> chrony NTP"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "State Lock -> Verify + force-unlock · Cert -> Chain"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Identify -> Hypothesize -> Test -> Plan/Fix -> Verify -> Doc"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Operations: OpenTelemetry SLOs, DR Tiers & Triage Matrix"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Observability & Disaster Recovery"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "OTel: Metrics · JSON Logs · Traces (Tail-Sampling)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Golden Signals: Latency · Traffic · Errors · Saturation"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Burn Rate = Observed Err / Allowed Err (Freeze @ 0%)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "DR: Backup -> Pilot Light -> Warm -> Active-Active"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "RPO (data loss) · RTO (downtime) · 3-2-1-1-0 WORM"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Inc (smaller, N+1 restore) vs. Diff (larger, 2-step restore)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Rapid Cloud Troubleshooting Signatures"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Flow ACCEPT+REJECT -> Stateless NACL Ephemeral"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "SSH OK / HTTPS Hang -> MTU 1450 / PMTUD Drop"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Exit 137 (OOM) · %st (Noisy Host) · df -i (Inodes)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "403 Encrypted -> kms:Decrypt · Skew -> chrony NTP"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "State Lock -> Verify + force-unlock · Cert -> Chain"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Identify -> Hypothesize -> Test -> Plan/Fix -> Verify -> Doc"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Cloud Operations: OpenTelemetry SLOs, DR Ladder (RPO/RTO) & Troubleshooting Matrix",
+        "caption": "Visual SRE operations guide integrating OpenTelemetry pillars and burn-rate error budgets with the DR cost/speed ladder and root-cause troubleshooting signatures.",
+        "description": "Diagram pairing OpenTelemetry metrics, logs, traces, Golden Signals, and SLO burn rates with the Backup-to-Active-Active DR ladder, RPO/RTO checks, and network/compute/IAM troubleshooting signatures.",
+        "orderedLabels": [
+          "Operations: OpenTelemetry SLOs, DR Tiers & Triage Matrix",
+          "Observability & Disaster Recovery",
+          "OTel: Metrics · JSON Logs · Traces (Tail-Sampling)",
+          "Golden Signals: Latency · Traffic · Errors · Saturation",
+          "Burn Rate = Observed Err / Allowed Err (Freeze @ 0%)",
+          "DR: Backup -> Pilot Light -> Warm -> Active-Active",
+          "RPO (data loss) · RTO (downtime) · 3-2-1-1-0 WORM",
+          "Inc (smaller, N+1 restore) vs. Diff (larger, 2-step restore)",
+          "Rapid Cloud Troubleshooting Signatures",
+          "Flow ACCEPT+REJECT -> Stateless NACL Ephemeral",
+          "SSH OK / HTTPS Hang -> MTU 1450 / PMTUD Drop",
+          "Exit 137 (OOM) · %st (Noisy Host) · df -i (Inodes)",
+          "403 Encrypted -> kms:Decrypt · Skew -> chrony NTP",
+          "State Lock -> Verify + force-unlock · Cert -> Chain",
+          "Identify -> Hypothesize -> Test -> Plan/Fix -> Verify -> Doc"
+        ],
+        "orderedText": "Title: Cloud Operations: OpenTelemetry SLOs, DR Ladder (RPO/RTO) & Troubleshooting Matrix\n\nCaption: Visual SRE operations guide integrating OpenTelemetry pillars and burn-rate error budgets with the DR cost/speed ladder and root-cause troubleshooting signatures.\n\nDescription: Diagram pairing OpenTelemetry metrics, logs, traces, Golden Signals, and SLO burn rates with the Backup-to-Active-Active DR ladder, RPO/RTO checks, and network/compute/IAM troubleshooting signatures.\n\nDiagram labels in source reading order:\n1. Operations: OpenTelemetry SLOs, DR Tiers & Triage Matrix\n2. Observability & Disaster Recovery\n3. OTel: Metrics · JSON Logs · Traces (Tail-Sampling)\n4. Golden Signals: Latency · Traffic · Errors · Saturation\n5. Burn Rate = Observed Err / Allowed Err (Freeze @ 0%)\n6. DR: Backup -> Pilot Light -> Warm -> Active-Active\n7. RPO (data loss) · RTO (downtime) · 3-2-1-1-0 WORM\n8. Inc (smaller, N+1 restore) vs. Diff (larger, 2-step restore)\n9. Rapid Cloud Troubleshooting Signatures\n10. Flow ACCEPT+REJECT -> Stateless NACL Ephemeral\n11. SSH OK / HTTPS Hang -> MTU 1450 / PMTUD Drop\n12. Exit 137 (OOM) · %st (Noisy Host) · df -i (Inodes)\n13. 403 Encrypted -> kms:Decrypt · Skew -> chrony NTP\n14. State Lock -> Verify + force-unlock · Cert -> Chain\n15. Identify -> Hypothesize -> Test -> Plan/Fix -> Verify -> Doc"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "14b5e289ce812f6c0912052f84a3bffae158dd4c78a902b3332ad5ede98b0499",
+        "legacyMetadata": "8b99c86f61c8f2f5241418a365d8269f91f5e8b2ef8a05d8a054705d4452f35b",
+        "nativeVector": "e2e757f6789c0af14f0b03a1f2104432b01a9ff886465ee50b8851cf4b6f2499",
+        "orderedLabels": "0adc76b1b3a3e5edd41bd7b501d61a24c6b6e5e45419d610e83bb15d0b0a6be5",
+        "completeTextAlternative": "ca3de90957836357d85d86b52dd74c765cc110e686bc60033eced1ac498ad620"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

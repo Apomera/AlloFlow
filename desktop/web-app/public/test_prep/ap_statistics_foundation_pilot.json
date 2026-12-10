@@ -26574,7 +26574,7 @@
       "choiceRationales": [
         "Discrete quantitative variables such as item counts also take whole-number values without decimals, so lacking decimals does not make a variable categorical.",
         "Quantitative variables can be either discrete (like counts of boxes) or continuous (like pallet mass); continuous measurement is not required.",
-        "Categorical variables vary across individuals and are routinely summarized in frequency and relative frequency tables.",
+        "Varying from one individual to the next is what makes something a variable of either type, and categorical variables are routinely summarized in frequency tables, so neither fact makes bin ID categorical.",
         "Best answer. A variable is categorical when its values serve as labels for groups or locations, even if written with digits, so arithmetic differences and averages are meaningless."
       ],
       "references": [
@@ -26678,8 +26678,8 @@
       "choiceRationales": [
         "0.25 comes from dividing 64 by the remaining 256 checkouts instead of dividing by the full total of 320 checkouts.",
         "Best answer. Relative frequency equals category count divided by total count: 64 / 320 = 0.20, or 20% of all weekend checkouts.",
-        "0.35 is the relative frequency for novels (112 / 320 = 0.35), not for audiobooks.",
-        "0.64 treats the raw count of 64 audiobooks as if the total sample size were 100 rather than 320."
+        "0.35 is the relative frequency for novels (112 / 320 = 0.35), not for audiobooks; reading the wrong row of the table gives a correct proportion for the wrong category.",
+        "0.64 treats the raw count of 64 audiobooks as if it were a percentage of 100 checkouts; a relative frequency must divide the category count by the actual total of 320."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -28445,9 +28445,9 @@
       "rationale": "Family income is linked to both the explanatory variable (breakfast habits) and the response variable (math grades via tutoring), so it confounds any causal claim about breakfast.",
       "choiceRationales": [
         "Best answer. Family income is linked to both the explanatory variable (breakfast habits) and the response variable (math grades via tutoring), so it confounds any causal claim about breakfast.",
-        "In an observational study, investigators do not assign treatments or create randomized experimental blocks.",
+        "In an observational study, investigators do not assign treatments or form blocks; family income is a lurking variable they merely observe, so it cannot act as a design-controlled blocking factor.",
         "Math grades are the response variable being explained, whereas family income is an outside variable associated with both breakfast habits and grades.",
-        "Increasing sample size reduces sampling variability, but it never removes confounding in an observational study."
+        "Increasing sample size reduces sampling variability, but it never removes confounding in an observational study; a larger sample would still mix the effects of breakfast and family income."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -28549,7 +28549,7 @@
       "rationale": "When strata (uphill vs. lowland) are internally homogeneous with respect to the response, sampling within every stratum guarantees representation of both zones and lowers sampling variability.",
       "choiceRationales": [
         "Stratified sampling still selects a random sample from each stratum rather than measuring every plot (which would be a census).",
-        "Sampling design controls representation and sampling variability, not physical instrument calibration or measurement error.",
+        "Sampling design controls which plots are measured and how much estimates vary from sample to sample; it cannot fix a faulty probe, so instrument measurement error remains a separate problem.",
         "Visiting only one or a few whole groups is a cost-saving feature of cluster sampling, not stratified sampling (which visits every stratum).",
         "Best answer. When strata (uphill vs. lowland) are internally homogeneous with respect to the response, sampling within every stratum guarantees representation of both zones and lowers sampling variability."
       ],
@@ -28759,7 +28759,7 @@
         "Best answer. Because dissatisfied members reply at a much higher rate than satisfied members, nonresponse bias pulls the sample satisfaction proportion below the true population satisfaction rate.",
         "Overestimation would occur if unusually happy members responded disproportionately; here, frustrated members dominate the replies, pulling the estimate down.",
         "Even if all members were emailed (avoiding frame undercoverage), severe nonresponse still biases the estimate whenever respondents differ systematically from nonrespondents.",
-        "Nonresponse means the 410 replies systematically misrepresent the 4,590 silent members rather than matching them."
+        "This mislabels the problem: response bias concerns inaccurate answers from people who do reply, while here the 410 self-selected replies differ systematically from the 4,590 silent members and cannot stand in for them."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -29278,7 +29278,7 @@
       "choiceRationales": [
         "Raw counts can be plotted in side-by-side bar charts, but doing so makes rate comparisons misleading when group totals differ greatly.",
         "Best answer. When group sizes differ substantially (120 vs. 900), raw counts reflect group size as much as rate; conditional percentages put all three cities on a common 0% to 100% scale.",
-        "Graphical displays show association in the observed data, never causal proof by themselves.",
+        "Any graph of observational data, segmented or not, shows association only; smoking differences across cities could reflect age, income, or other confounding variables, so no display proves causation.",
         "Conditional percentages sum to 100% within each conditioning group (e.g., each city column), not simultaneously across every row and column."
       ],
       "references": [
@@ -29382,7 +29382,7 @@
       "choiceRationales": [
         "Best answer. A joint relative frequency divides the single cell count (rail and on time = 63) by the grand total (200), giving 63 / 200 = 0.315.",
         "63 / 129 = 0.488 is the conditional relative frequency of taking rail given that a commuter arrived on time.",
-        "90 / 200 = 0.450 is the marginal relative frequency of taking rail regardless of arrival status.",
+        "90 / 200 = 0.450 is the marginal relative frequency of taking rail regardless of arrival status; a joint relative frequency must use the single cell where both conditions hold at once.",
         "63 / 90 = 0.700 is the conditional relative frequency of arriving on time given that a commuter takes rail, not the joint relative frequency."
       ],
       "references": [
@@ -29484,10 +29484,10 @@
       "answerIndex": 2,
       "rationale": "Summing AP students across both rows gives 60 + 90 = 150 out of 250 total students, so the marginal relative frequency is 150 / 250 = 0.60.",
       "choiceRationales": [
-        "100 / 250 = 0.40 is the marginal relative frequency of playing a sport, not of taking AP classes.",
-        "60 / 250 = 0.24 is the joint relative frequency of both playing a sport and taking AP classes.",
+        "100 / 250 = 0.40 is the marginal relative frequency of playing a sport; the question asks about the AP-class variable, whose total must combine AP students from both rows of the table.",
+        "60 / 250 = 0.24 is the joint relative frequency of playing a sport and taking AP classes; a marginal frequency for AP classes must also include the 90 non-athletes who take AP classes.",
         "Best answer. Summing AP students across both rows gives 60 + 90 = 150 out of 250 total students, so the marginal relative frequency is 150 / 250 = 0.60.",
-        "90 / 250 = 0.36 is the joint relative frequency of not playing a sport while taking AP classes."
+        "90 / 250 = 0.36 is the joint relative frequency of not playing a sport while taking AP classes; it leaves out the 60 athletes who also take AP classes, so it undercounts the margin."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -29799,7 +29799,7 @@
         "Adding 0.10 + 0.10 + 0.10 = 0.300 ignores the overlap where two or three supplies fail simultaneously; events here are independent, not mutually exclusive.",
         "0.10^3 = 0.001 is the probability that all three supplies fail at once, not the probability that at least one fails.",
         "Best answer. Using the complement rule, P(at least one fails) = 1 - P(none fail) = 1 - (0.90)^3 = 1 - 0.729 = 0.271.",
-        "0.90^3 = 0.729 is the probability that zero supplies fail (the complement of the event requested)."
+        "0.90^3 = 0.729 is the probability that no supply fails, the complement of the requested event; the question asks for at least one failure, so this value answers the opposite question."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -29894,7 +29894,7 @@
       "choices": [
         "0.30, found by subtracting P(dinosaur or planetarium) = 0.70 from 1",
         "0.70, found as the probability of touring at least one of the exhibits",
-        "0.44, found by adding 0.14 back after subtracting both exhibits from 1",
+        "0.44, found by subtracting only the 0.56 who tour exactly one exhibit from 1",
         "0.16, found by subtracting 0.48 and 0.36 from 1 without overlap"
       ],
       "answerIndex": 0,
@@ -29902,8 +29902,8 @@
       "choiceRationales": [
         "Best answer. By the general addition rule, P(D or P) = 0.48 + 0.36 - 0.14 = 0.70. Therefore, P(neither) = 1 - 0.70 = 0.30.",
         "0.70 is P(dinosaur hall or planetarium), the probability of touring at least one exhibit rather than neither.",
-        "0.44 adds 0.14 twice or misapplies the complement after computing P(D or P); 1 - 0.70 equals 0.30, not 0.44.",
-        "1 - 0.48 - 0.36 = 0.16 double-subtracts the 14% who toured both exhibits."
+        "Exactly one exhibit is 0.34 + 0.22 = 0.56, and 1 - 0.56 = 0.44 still includes the 14% who tour both exhibits; neither means subtracting everyone who tours at least one, 0.70.",
+        "1 - 0.48 - 0.36 = 0.16 removes the 14% who tour both exhibits twice, once with each exhibit; adding that overlap back gives P(D or P) = 0.70 and P(neither) = 0.30."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -30004,7 +30004,7 @@
       "answerIndex": 2,
       "rationale": "Two events are mutually exclusive only if they share no outcomes (P(H and K) = 0). Because the king of hearts satisfies both H and K, P(H and K) = 1/52 > 0, so they are not mutually exclusive.",
       "choiceRationales": [
-        "Unchanged probability describes independence (which holds here: P(K|H) = 1/13 = P(K)), not mutual exclusivity.",
+        "An unchanged probability describes independence, which does hold here because P(K | H) = 1/13 = P(K); mutual exclusivity is a different property that asks whether the two events can occur together at all.",
         "Having P(H) + P(K) < 1 does not prevent overlap; mutually exclusive events can also have probabilities summing to less than 1.",
         "Best answer. Two events are mutually exclusive only if they share no outcomes (P(H and K) = 0). Because the king of hearts satisfies both H and K, P(H and K) = 1/52 > 0, so they are not mutually exclusive.",
         "Different attributes can occur together on the same card (the king of hearts), so distinct attributes do not make events disjoint."
@@ -30214,8 +30214,8 @@
       "choiceRationales": [
         "Best answer. P(A and D) = 0.60(0.02) = 0.012 and P(B and D) = 0.40(0.05) = 0.020, so P(D) = 0.032. By Bayes' rule, P(B | D) = 0.020 / 0.032 = 0.625.",
         "0.020 is the unconditional joint probability P(B and defective), before conditioning on the bolt being defective.",
-        "0.012 / 0.032 = 0.375 is P(Machine A | defective), the complement of the probability requested.",
-        "0.050 is P(defective | Machine B), reversing the conditioning direction from P(Machine B | defective)."
+        "0.012 / 0.032 = 0.375 is P(Machine A | defective), the complement of the probability requested; it uses the right Bayes structure but puts Machine A's joint probability in the numerator.",
+        "0.050 is P(defective | Machine B), the defect rate within Machine B; it reverses the conditioning, because the question fixes the bolt as defective and asks which machine produced it."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -30318,7 +30318,7 @@
       "choiceRationales": [
         "Probabilities of sequential events occurring together are multiplied, not added; adding does not give a valid joint probability here.",
         "4/25 = 0.16 applies only when sampling with replacement; without replacement, only 3 red marbles remain among 9 marbles for the second draw.",
-        "There is only one way to get (red, red), so multiplying by 2 double-counts the outcome.",
+        "There is only one ordering that produces (red, red), so multiplying by 2 double-counts the outcome; a factor of 2 is needed only when the two draws can differ, as in one red and one blue.",
         "Best answer. By the general multiplication rule, P(first red and second red) = P(R1) * P(R2 | R1) = (4/10) * (3/9) = 12/90 = 2/15."
       ],
       "references": [
@@ -30420,7 +30420,7 @@
       "answerIndex": 1,
       "rationale": "By the Law of Total Probability, P(delay) = P(rain)P(delay | rain) + P(dry)P(delay | dry) = 0.30(0.75) + 0.70(0.20) = 0.225 + 0.140 = 0.365.",
       "choiceRationales": [
-        "Averaging 0.75 and 0.20 equally assumes rainy and dry days occur 50% each instead of 30% and 70%.",
+        "Averaging 0.75 and 0.20 equally assumes rainy and dry days each occur half the time; an overall probability must weight each conditional delay rate by how often its condition occurs, 30% and 70%.",
         "Best answer. By the Law of Total Probability, P(delay) = P(rain)P(delay | rain) + P(dry)P(delay | dry) = 0.30(0.75) + 0.70(0.20) = 0.225 + 0.140 = 0.365.",
         "Adding conditional probabilities directly ignores the base rates (0.30 and 0.70) of rainy and dry days.",
         "0.225 = 0.30(0.75) includes only delays on rainy days and omits the 0.70(0.20) = 0.140 probability of delays on dry days."
@@ -30525,7 +30525,7 @@
       "rationale": "P(calculus) = 25/50 = 0.50, while P(calculus | senior) = 12/20 = 0.60 (equivalently, P(S)*P(C) = 0.40*0.50 = 0.20 != 12/50 = 0.24). Because these differ, the events are not independent.",
       "choiceRationales": [
         "Overlapping events can be either independent or dependent; independence requires P(S and C) to equal P(S)*P(C) = 0.20, not merely to be positive.",
-        "Individual probabilities being at most 0.50 has no bearing on whether two events are independent.",
+        "Individual probabilities being below 0.50 have no bearing on independence; independence is checked by comparing a conditional probability with the unconditional one, or P(S and C) with P(S)P(C).",
         "Sharing no outcomes defines mutually exclusive events, not independent events; positive-probability independent events must actually overlap.",
         "Best answer. P(calculus) = 25/50 = 0.50, while P(calculus | senior) = 12/20 = 0.60 (equivalently, P(S)*P(C) = 0.40*0.50 = 0.20 != 12/50 = 0.24). Because these differ, the events are not independent."
       ],
@@ -30628,10 +30628,10 @@
       "answerIndex": 2,
       "rationale": "Because E and F are independent, P(E and F) = 0.35 * 0.40 = 0.14. By the general addition rule, P(E or F) = 0.35 + 0.40 - 0.14 = 0.61.",
       "choiceRationales": [
-        "Adding 0.35 + 0.40 = 0.75 treats E and F as mutually exclusive, double-counting P(E and F) = 0.14.",
-        "0.14 is the intersection probability P(E and F), not the union probability P(E or F).",
+        "Adding 0.35 + 0.40 = 0.75 treats E and F as mutually exclusive, but independent events with positive probabilities must overlap, so this double-counts P(E and F) = 0.14.",
+        "0.14 is the intersection probability P(E and F), which independence lets you find by multiplying; the question asks for the union, the chance that at least one of the two events occurs.",
         "Best answer. Because E and F are independent, P(E and F) = 0.35 * 0.40 = 0.14. By the general addition rule, P(E or F) = 0.35 + 0.40 - 0.14 = 0.61.",
-        "The general addition rule subtracts the intersection P(E and F) rather than adding it."
+        "Adding the product onto the sum counts the overlap three times; the general addition rule subtracts the intersection P(E and F) once, because P(E) + P(F) already counts it twice."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -30732,10 +30732,10 @@
       "answerIndex": 1,
       "rationale": "Probabilities must sum to 1, so k = 1 - (0.12 + 0.28 + 0.25) = 0.35. Then P(X <= 2) = 0.12 + 0.28 + 0.35 = 0.75 (equivalently 1 - P(X=3) = 1 - 0.25).",
       "choiceRationales": [
-        "0.35 is P(X = 2) alone rather than the cumulative probability P(X <= 2).",
+        "0.35 is the missing probability k = P(X = 2) alone; the event X <= 2 is cumulative, so it must also include the outcomes X = 0 and X = 1 from the distribution table.",
         "Best answer. Probabilities must sum to 1, so k = 1 - (0.12 + 0.28 + 0.25) = 0.35. Then P(X <= 2) = 0.12 + 0.28 + 0.35 = 0.75 (equivalently 1 - P(X=3) = 1 - 0.25).",
-        "1 - 0.35 = 0.65 computes P(X != 2) rather than P(X <= 2).",
-        "0.40 is P(X <= 1) = P(X < 2), which omits the outcome X = 2."
+        "1 - 0.35 = 0.65 computes the probability that X is not 2, which wrongly includes X = 3 and excludes X = 2; the event X <= 2 keeps the value 2 and leaves out only the value 3.",
+        "0.40 is P(X <= 1), the same as P(X < 2), which omits the outcome X = 2; the symbol <= includes the boundary value, so the probability k must be counted too."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -30943,7 +30943,7 @@
         "2.00 is the variance Var(X) (and also E(X)); taking the square root is required to obtain the standard deviation SD(X) = sqrt(2) = 1.41.",
         "1.00 uses the mean absolute deviation 0.25(2) + 0.50(0) + 0.25(2) = 1.00 instead of the root-mean-square deviation.",
         "Best answer. First E(X) = 0(0.25) + 2(0.50) + 4(0.25) = 2. Then Var(X) = (0-2)^2(0.25) + (2-2)^2(0.50) + (4-2)^2(0.25) = 1 + 0 + 1 = 2, so SD(X) = sqrt(2) = 1.414.",
-        "2.45 is sqrt(E(X^2)) = sqrt(6), which omits subtracting [E(X)]^2 = 4 before taking the square root."
+        "2.45 is sqrt(E(X^2)) = sqrt(6), which skips subtracting [E(X)]^2 = 4; variance averages squared deviations from the mean, not squared distances from zero."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -31150,7 +31150,7 @@
       "choiceRationales": [
         "Adding the constant $15 fee increases every session's revenue by $15 equally, so it increases the mean by $15 but leaves the standard deviation unchanged at $16.",
         "Multiplying a single random variable by 40 scales its standard deviation by 40 (not sqrt(40)); sqrt(40) would apply only to summing 40 independent copies of H.",
-        "$60 = 40(1.5) forgets to include the $15 base fee in expected revenue.",
+        "$60 = 40(1.5) leaves out the $15 base fee; adding a constant to every outcome shifts the mean by that constant, even though it leaves the standard deviation unchanged.",
         "Best answer. Under R = 15 + 40H, E(R) = 15 + 40(1.5) = $75 and SD(R) = |40|(0.4) = $16 because adding a constant $15 shifts the mean without altering spread."
       ],
       "references": [
@@ -31254,7 +31254,7 @@
       "choiceRationales": [
         "0.1024 gives the probability of one specific ordering (such as MMM-miss) and omits multiplying by C(4, 3) = 4 possible positions for the miss.",
         "Best answer. For X ~ Binomial(n = 4, p = 0.8), P(X = 3) = C(4, 3)(0.8)^3(0.2)^1 = 4(0.512)(0.2) = 0.4096.",
-        "0.8192 = 0.4096 + 0.4096 is P(X >= 3) = P(X = 3) + P(X = 4), rather than P(X = 3) alone.",
+        "0.8192 = 0.4096 + 0.4096 is P(X >= 3) = P(X = 3) + P(X = 4); the question asks for exactly 3 makes, so the probability of making all 4 shots must not be added.",
         "0.5120 is the probability of making 3 shots in 3 attempts, ignoring the fourth attempt that must be missed."
       ],
       "references": [
@@ -31359,7 +31359,7 @@
         "Best answer. For X ~ Binomial(250, 0.04), mean mu = np = 250(0.04) = 10.0 and SD = sqrt(np(1 - p)) = sqrt(250 * 0.04 * 0.96) = sqrt(9.6) = 3.098, or 3.10 defects.",
         "3.16 = sqrt(10) omits the (1 - p) = 0.96 factor in the binomial standard deviation formula sqrt(np(1 - p)).",
         "9.60 is the binomial variance np(1 - p); you must take its square root to obtain the standard deviation of 3.10 defects.",
-        "9.6 is the variance np(1 - p); the binomial mean is simply np = 10.0."
+        "9.6 is the binomial variance np(1 - p), not the mean; the expected count of defects is simply np, the number of chips inspected times the defect probability for each chip."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -31461,7 +31461,7 @@
       "rationale": "Sampling without replacement makes draws dependent; the binomial approximation is acceptable only when n <= 10% of N, and here 8/20 = 40% greatly exceeds 10%.",
       "choiceRationales": [
         "Having a fixed number of trials n = 8 actually satisfies the binomial trial-count condition rather than violating it.",
-        "Each card is clearly binary (wildcard vs. non-wildcard), regardless of how common wildcards are.",
+        "Each card is still binary, wildcard or not, and rarity affects only the value of p, which can be any number between 0 and 1; how common a success is never decides whether a trial has two outcomes.",
         "Best answer. Sampling without replacement makes draws dependent; the binomial approximation is acceptable only when n <= 10% of N, and here 8/20 = 40% greatly exceeds 10%.",
         "Any fixed probability p between 0 and 1 is valid in a binomial model; p does not need to equal 0.50."
       ],
@@ -31564,10 +31564,10 @@
       "answerIndex": 1,
       "rationale": "108 mmHg has z = (108 - 120)/12 = -1, giving 68%/2 = 34% between 108 and 120. 144 mmHg has z = (144 - 120)/12 = +2, giving 95%/2 = 47.5% between 120 and 144. Together: 34% + 47.5% = 81.5%.",
       "choiceRationales": [
-        "68% covers z from -1 to +1 (108 to 132 mmHg), stopping short of 144 mmHg (z = +2).",
+        "68% covers only z = -1 to z = +1, which is 108 to 132 mmHg; the upper bound 144 mmHg is two SDs above the mean, so the interval is not symmetric about 120.",
         "Best answer. 108 mmHg has z = (108 - 120)/12 = -1, giving 68%/2 = 34% between 108 and 120. 144 mmHg has z = (144 - 120)/12 = +2, giving 95%/2 = 47.5% between 120 and 144. Together: 34% + 47.5% = 81.5%.",
-        "95% covers z from -2 to +2 (96 to 144 mmHg), whereas the lower bound here is 108 mmHg (z = -1).",
-        "84% is the area below z = +1 (below 132 mmHg), not the area between z = -1 and z = +2."
+        "95% covers z = -2 to z = +2, which is 96 to 144 mmHg; the lower bound here is 108 mmHg, only one SD below the mean, so the area between 96 and 108 must be left out.",
+        "84% is the whole area below z = +1 (below 132 mmHg); it includes everything under 108 mmHg and stops short of 144 mmHg, so it does not match the interval asked about."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -31669,8 +31669,8 @@
       "rationale": "Converting z back to raw units gives x = mu + z * sigma = 50.0 + 1.282(0.4) = 50.5128 mm, which rounds to 50.51 mm.",
       "choiceRationales": [
         "49.49 mm = 50.0 - 1.282(0.4) corresponds to z = -1.282, which is the 10th percentile rather than the 90th percentile.",
-        "Adding z = 1.282 directly to 50.0 omits multiplying by the standard deviation sigma = 0.4 mm.",
-        "Multiplying the percentile area 0.90 by sigma confuses a cumulative probability with a z-score.",
+        "Adding z = 1.282 directly to 50.0 treats the z-score as if it were in millimeters; a z-score counts standard deviations, so it must be multiplied by sigma = 0.4 mm before adding.",
+        "Multiplying the area 0.90 by sigma confuses a cumulative probability with a z-score; the percentile's area must first be converted to its z-value before rescaling to millimeters.",
         "Best answer. Converting z back to raw units gives x = mu + z * sigma = 50.0 + 1.282(0.4) = 50.5128 mm, which rounds to 50.51 mm."
       ],
       "references": [
@@ -31773,8 +31773,8 @@
       "rationale": "Standardizing gives z = (96 - 84) / 8 = 1.50. The standard Normal upper-tail probability P(Z > 1.50) = 1 - 0.9332 = 0.0668.",
       "choiceRationales": [
         "0.9332 is P(Z < 1.50), the probability that demand is at most 96 loaves rather than exceeding 96 loaves.",
-        "0.0228 corresponds to z = 2.00 (100 loaves), not z = 1.50 (96 loaves).",
-        "0.1587 corresponds to z = 1.00 (92 loaves), not z = 1.50 (96 loaves).",
+        "0.0228 is the upper-tail area above z = 2.00, which corresponds to 100 loaves; 96 loaves is only 12 loaves, or 1.5 SDs, above the mean of 84, so the wrong z-value was used.",
+        "0.1587 is the upper-tail area above z = 1.00, which corresponds to 92 loaves, one SD above the mean; 96 loaves lies farther out in the tail, so its upper-tail area must be smaller.",
         "Best answer. Standardizing gives z = (96 - 84) / 8 = 1.50. The standard Normal upper-tail probability P(Z > 1.50) = 1 - 0.9332 = 0.0668."
       ],
       "references": [
@@ -31871,15 +31871,15 @@
         "0.3446, dividing by sigma = 10 instead of the sampling SD = 2",
         "0.9772, reporting the upper-tail area above z = -2.00 instead",
         "0.0228, using z = (496 - 500) / (10 / sqrt(25)) = -2.00",
-        "0.0013, dividing by n = 25 instead of sqrt(25) = 5"
+        "0.0000, dividing by n = 25 instead of sqrt(25) = 5"
       ],
       "answerIndex": 2,
       "rationale": "The sampling distribution of x-bar has mean 500 mL and SD = 10 / sqrt(25) = 2 mL. Thus z = (496 - 500) / 2 = -2.00, and P(Z < -2.00) = 0.0228.",
       "choiceRationales": [
         "0.3446 comes from z = (496 - 500) / 10 = -0.40, which finds the probability for a single bottle rather than a sample mean of 25 bottles.",
-        "0.9772 is P(x-bar > 496), the complement of the lower-tail probability requested.",
+        "0.9772 is P(x-bar > 496), the complement of the lower-tail probability requested; with z = -2.00, the area to the left is the small tail, not the large remaining area.",
         "Best answer. The sampling distribution of x-bar has mean 500 mL and SD = 10 / sqrt(25) = 2 mL. Thus z = (496 - 500) / 2 = -2.00, and P(Z < -2.00) = 0.0228.",
-        "Dividing sigma by n = 25 instead of sqrt(25) gives SD = 0.4 and z = -10, which drastically understates the sampling spread."
+        "Dividing sigma by n = 25 instead of sqrt(25) gives SD = 0.4 and z = -10, so the tail area rounds to 0.0000; this drastically understates the sampling spread."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -32190,7 +32190,7 @@
       "choiceRationales": [
         "The n >= 30 rule applies to sample means (x-bar), not sample proportions; proportions require both np >= 10 and n(1 - p) >= 10.",
         "Best answer. Although the 10% condition holds (100 <= 2,000), the Large Counts condition requires both np >= 10 and n(1 - p) >= 10. Here np = 100(0.08) = 8 < 10, so the Normal approximation is not justified.",
-        "10% of 20,000 is 2,000, so n = 100 easily satisfies the 10% condition for independence.",
+        "10% of 20,000 is 2,000, so n = 100 easily satisfies the 10% condition for independence; the problem with this sample lies in a different condition about expected counts.",
         "Checking only n(1 - p) = 92 is insufficient because both expected successes (np) and expected failures (n(1 - p)) must be at least 10."
       ],
       "references": [
@@ -32284,7 +32284,7 @@
       "cognitiveProcess": "calculate",
       "prompt": "Suppose 36% of registered voters in a large state support a transit bond. For an SRS of n = 400 voters, what is the standard deviation of the sample proportion p-hat?",
       "choices": [
-        "0.048, failing to take the square root of the denominator n = 400",
+        "0.048, doubling the standard deviation as if reporting a 95% margin",
         "0.000576, computing the variance p(1 - p)/n without taking its root",
         "0.030, using 0.36 without multiplying by (1 - 0.36) = 0.64",
         "0.024, computed from sqrt(0.36 * 0.64 / 400)"
@@ -32292,9 +32292,9 @@
       "answerIndex": 3,
       "rationale": "When the 10% condition holds, SD(p-hat) = sqrt(p(1 - p) / n) = sqrt(0.36 * 0.64 / 400) = (0.6 * 0.8) / 20 = 0.48 / 20 = 0.024.",
       "choiceRationales": [
-        "0.048 is twice the true standard deviation, matching n = 100 instead of n = 400.",
+        "0.048 = 2 * 0.024 is about the 95% margin of error, two standard deviations wide; the question asks for one standard deviation of p-hat, sqrt(0.36 * 0.64 / 400).",
         "0.000576 is the variance of p-hat; you must take the square root to get the standard deviation of 0.024.",
-        "0.030 = sqrt(0.36 / 400) omits the (1 - p) = 0.64 factor in the numerator.",
+        "0.030 = sqrt(0.36 / 400) = 0.6 / 20 leaves out the factor 1 - p = 0.64; the spread of p-hat depends on both p and 1 - p, so the numerator is 0.36 * 0.64.",
         "Best answer. When the 10% condition holds, SD(p-hat) = sqrt(p(1 - p) / n) = sqrt(0.36 * 0.64 / 400) = (0.6 * 0.8) / 20 = 0.48 / 20 = 0.024."
       ],
       "references": [
@@ -32494,7 +32494,7 @@
       "choices": [
         "601 respondents, rounding 600.25 up so the margin of error stays <= 0.04",
         "600 respondents, rounding 600.25 down to the nearest whole number",
-        "301 respondents, omitting the square on z* = 1.96 in the formula",
+        "307 respondents, omitting the square on z* = 1.96 in the formula",
         "25 respondents, failing to square the 0.04 margin of error target"
       ],
       "answerIndex": 0,
@@ -32502,8 +32502,8 @@
       "choiceRationales": [
         "Best answer. Setting 1.96 * sqrt(0.25 / n) <= 0.04 gives n >= (1.96 / 0.04)^2 * 0.25 = (49)^2 * 0.25 = 2401 * 0.25 = 600.25. Rounding up ensures the error bound holds: n = 601.",
         "At n = 600, the margin of error is 1.96 * sqrt(0.25 / 600) = 0.040008, which slightly exceeds 0.04; sample sizes must always be rounded up.",
-        "301 is roughly half the required sample size, coming from an arithmetic error in squaring the critical value ratio.",
-        "25 omits squaring both 1.96 and 0.04 (since 1.96 / 0.04 = 49, and 49 * 0.5 = 24.5)."
+        "307 comes from 1.96 * 0.25 / 0.04^2 = 306.25 rounded up, which leaves z* unsquared; solving 1.96 * sqrt(0.25 / n) <= 0.04 for n squares both 1.96 and 0.04.",
+        "25 comes from 49 * 0.5 = 24.5, which skips squaring the ratio z*/ME = 49; solving the margin-of-error formula for n requires squaring because n sits under a square root."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -32710,7 +32710,7 @@
       "choiceRationales": [
         "Because 0.60 lies outside the 95% confidence interval, being numerically close does not make 0.60 a plausible value at the 95% confidence level.",
         "Best answer. Because the entire 95% confidence interval (0.51, 0.59) lies strictly below 0.60, 0.60 is not a plausible value for p, giving convincing evidence that true approval is below 60%.",
-        "0.55 is the sample point estimate p-hat, not a proven exact value of the population parameter p.",
+        "0.55 is the point estimate at the center of the interval, not a proven value; a confidence interval gives a range of plausible values for p and never pins the parameter down exactly.",
         "Confidence intervals can evaluate any hypothesized parameter value p0 (not just 0.50) by checking whether p0 falls inside the interval."
       ],
       "references": [
@@ -32815,7 +32815,7 @@
         "Best answer. For a one-proportion z-test, Large Counts is checked using the null value p0 (not p-hat): n*p0 = 60(0.20) = 12 >= 10 and n(1 - p0) = 60(0.80) = 48 >= 10, so the condition holds.",
         "The AP Statistics Large Counts threshold is 10 for both one-sided and two-sided proportion z-tests, not 20.",
         "Using observed successes n*p-hat = 9 applies to confidence intervals; hypothesis tests assume H0 is true and check n*p0 = 12 and n(1 - p0) = 48.",
-        "The n >= 30 rule applies to sample means via the Central Limit Theorem, not to sample proportions."
+        "The n >= 30 guideline comes from the Central Limit Theorem for sample means; for a proportion test, the Large Counts check uses expected successes and failures computed from p0."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -32918,7 +32918,7 @@
       "choiceRationales": [
         "0.9544 is P(-2.00 < Z < 2.00), the probability of a less extreme result rather than a result at least as extreme.",
         "0.0228 is the p-value for a one-sided test (Ha: p < 0.50), omitting the equally extreme upper tail Z > 2.00.",
-        "Two-sided alternatives double the tail area rather than halving it.",
+        "Halving the tail area moves in the wrong direction: a two-sided alternative counts results as extreme in either tail, so the lower-tail area 0.0228 must be joined by the matching upper tail.",
         "Best answer. Because the alternative hypothesis is two-sided (p != 0.50), results at least as extreme in either tail count, so p-value = 2 * P(Z < -2.00) = 2 * 0.0228 = 0.0456."
       ],
       "references": [
@@ -33229,7 +33229,7 @@
       "rationale": "Because p-value = 0.14 > alpha = 0.05, we fail to reject H0 and state that there is not convincing statistical evidence that the true tardiness proportion is less than 0.25.",
       "choiceRationales": [
         "A significance test never proves or accepts H0; failing to reject only means the data lack convincing evidence for Ha.",
-        "Rejection requires p-value <= alpha; since 0.14 > 0.05, we fail to reject H0.",
+        "The decision rule is reversed: H0 is rejected only when the p-value is at most alpha, and 0.14 > 0.05 means these results would not be unusual if the tardiness rate were still 0.25.",
         "Best answer. Because p-value = 0.14 > alpha = 0.05, we fail to reject H0 and state that there is not convincing statistical evidence that the true tardiness proportion is less than 0.25.",
         "Failing to reject H0 does not provide convincing evidence that H0 is true—it means there is insufficient evidence for Ha."
       ],
@@ -33334,7 +33334,7 @@
       "choiceRationales": [
         "Shutting down a safe factory line when H0 is true describes a Type I error (false alarm), not a Type II error.",
         "Best answer. A Type II error occurs when Ha is true (valves are actually unsafe, p > 0.02) yet the test fails to reject H0, allowing defective valves to ship undetected.",
-        "Rejecting H0 when Ha is true is a correct decision (power), not an error.",
+        "Rejecting H0 when Ha is true is a correct decision, and its probability is the power of the test; a Type II error is the opposite outcome, in which a real problem goes undetected.",
         "Choosing alpha = 0.05 sets the Type I error probability; it is a design parameter rather than an error outcome itself."
       ],
       "references": [
@@ -33541,7 +33541,7 @@
       "rationale": "For independent samples, variances add: SD(p-hat1 - p-hat2) = sqrt(0.50(0.50)/100 + 0.20(0.80)/100) = sqrt(0.0025 + 0.0016) = sqrt(0.0041) = 0.0640.",
       "choiceRationales": [
         "Standard deviations do not add linearly (0.05 + 0.04 = 0.09); variances add first before taking the square root.",
-        "Even for a difference of sample proportions, independent sampling variances always add rather than subtract.",
+        "0.030 comes from sqrt(0.0025 - 0.0016), but for independent samples the variances add even when the statistics are subtracted, because each sample contributes its own random variation.",
         "Best answer. For independent samples, variances add: SD(p-hat1 - p-hat2) = sqrt(0.50(0.50)/100 + 0.20(0.80)/100) = sqrt(0.0025 + 0.0016) = sqrt(0.0041) = 0.0640.",
         "0.0041 is the variance of p-hat1 - p-hat2; taking its square root gives the standard deviation 0.064."
       ],
@@ -33741,15 +33741,15 @@
       "prompt": "In two independent random samples, Group 1 has p-hat1 = 0.60 (n1 = 100) and Group 2 has p-hat2 = 0.40 (n2 = 100). Using z* = 1.96, what is the 95% confidence interval for p1 - p2?",
       "choices": [
         "(0.131, 0.269), adding and subtracting only one standard error 0.069",
-        "(0.019, 0.381), using the 99% critical value z* = 2.576 instead",
+        "(0.022, 0.378), using the 99% critical value z* = 2.576 instead",
         "(0.104, 0.296), using only a single group's standard error 0.049",
         "(0.064, 0.336), computed as 0.20 +/- 1.96 * sqrt(0.24/100 + 0.24/100)"
       ],
       "answerIndex": 3,
       "rationale": "Point estimate is 0.60 - 0.40 = 0.20. SE = sqrt(0.60(0.40)/100 + 0.40(0.60)/100) = sqrt(0.0048) = 0.06928. Margin of error is 1.96 * 0.06928 = 0.1358, giving (0.064, 0.336).",
       "choiceRationales": [
-        "(0.131, 0.269) uses +/- 1 * SE (0.069) instead of multiplying by z* = 1.96 for 95% confidence.",
-        "(0.019, 0.381) multiplies SE by z* = 2.576 (a 99% interval) instead of z* = 1.96.",
+        "(0.131, 0.269) adds and subtracts only one standard error, 0.069, which gives roughly 68% confidence; a 95% interval must multiply the standard error by z* = 1.96.",
+        "(0.022, 0.378) uses the 99% critical value z* = 2.576, which makes the interval wider than needed; the stated 95% confidence level calls for the smaller critical value z* = 1.96.",
         "(0.104, 0.296) uses SE = 0.049 from one sample alone instead of summing both samples' variances under the square root.",
         "Best answer. Point estimate is 0.60 - 0.40 = 0.20. SE = sqrt(0.60(0.40)/100 + 0.40(0.60)/100) = sqrt(0.0048) = 0.06928. Margin of error is 1.96 * 0.06928 = 0.1358, giving (0.064, 0.336)."
       ],
@@ -33957,7 +33957,7 @@
       "rationale": "Because the entire interval for p_new - p_old lies below 0, 0 is not a plausible difference; the data provide convincing evidence that p_new is 3 to 11 percentage points lower than p_old.",
       "choiceRationales": [
         "Best answer. Because the entire interval for p_new - p_old lies below 0, 0 is not a plausible difference; the data provide convincing evidence that p_new is 3 to 11 percentage points lower than p_old.",
-        "Because p_new - p_old is entirely negative, p_new is lower than p_old, not higher.",
+        "The interval is for p_new - p_old, and every value in it is negative, which means p_new is smaller than p_old; reading the sign backward reverses the direction of the conclusion.",
         "The interval estimates the difference between the two rates (p_new - p_old), not the standalone signup rate of the new layout.",
         "Negative bounds exclude 0 and therefore provide strong evidence of a difference; zero would need to lie inside the interval to indicate no convincing difference."
       ],
@@ -34166,7 +34166,7 @@
       "choiceRationales": [
         "0.4625 = (0.40 + 0.525) / 2 ignores the unequal sample sizes (120 vs. 80); pooling must weight by total counts.",
         "Best answer. The pooled proportion combines total successes divided by total trials: p-hat_c = (48 + 42) / (120 + 80) = 90 / 200 = 0.4500.",
-        "0.1250 is the difference between the two sample proportions, not the combined pooled proportion.",
+        "0.1250 is the difference between the two sample proportions, 0.525 - 0.40; the pooled proportion is a single combined rate for both samples, so it must fall between 0.40 and 0.525.",
         "Because Sample 1 is larger (120 vs. 80), the pooled proportion must lie closer to 0.40 than to 0.525, making 0.4750 impossible."
       ],
       "references": [
@@ -34268,7 +34268,7 @@
       "answerIndex": 3,
       "rationale": "Hypotheses must be stated in terms of population parameters (p_R and p_O), H0 asserts no difference (p_R - p_O = 0), and \"differs from\" calls for a two-sided alternative (p_R - p_O != 0).",
       "choiceRationales": [
-        "Hypotheses are always statements about unknown population parameters (p), never about observed sample statistics (p-hat).",
+        "Hypotheses are statements about unknown population parameters (p_R and p_O), never about sample statistics; the sample proportions are already known, so there would be nothing to test.",
         "The null hypothesis always carries the equality statement (=), while the alternative hypothesis carries the inequality (!=, >, or <).",
         "The wording \"differs from\" does not specify a direction, so a one-sided alternative (>) is inappropriate.",
         "Best answer. Hypotheses are stated in terms of population parameters (p_R and p_O), H0 asserts no difference (p_R - p_O = 0), and \"differs from\" calls for a two-sided alternative (p_R - p_O != 0)."
@@ -34476,7 +34476,7 @@
       "answerIndex": 2,
       "rationale": "Because p-value = 0.027 < 0.05, we reject H0; and because viewers were randomly assigned to thumbnails in an experiment, we have convincing evidence that Thumbnail A causes a higher click rate.",
       "choiceRationales": [
-        "A p-value smaller than alpha = 0.05 leads to rejecting H0, not failing to reject it.",
+        "The decision rule is reversed: a p-value smaller than alpha = 0.05 means a difference this large would be unusual by chance alone, which is grounds for rejecting H0, not keeping it.",
         "Random assignment is precisely what enables causal inference between treatments; observational studies are what lack causal support.",
         "Best answer. Because p-value = 0.027 < 0.05, we reject H0; and because viewers were randomly assigned to thumbnails in an experiment, we have convincing evidence that Thumbnail A causes a higher click rate.",
         "The observed difference of 6 percentage points (21% vs. 15%) is a sample estimate, not an exact permanent difference."
@@ -34684,9 +34684,9 @@
       "answerIndex": 3,
       "rationale": "For a chi-square test, every expected cell count must be at least 5. The smallest expected count is (smallest row total * smallest column total) / grand total = (20 * 20) / 100 = 4 < 5, so the condition fails.",
       "choiceRationales": [
-        "Chi-square Large Counts checks expected counts >= 5 (not observed counts >= 10).",
+        "The chi-square Large Counts condition is about expected counts, which must all be at least 5; observed counts can be small, and 10 is the threshold used for proportion procedures, not chi-square.",
         "Large row and column totals alone do not guarantee that every individual cell's expected count reaches at least 5.",
-        "The n >= 30 threshold applies to sample means (CLT), not to chi-square expected cell counts.",
+        "The n >= 30 guideline belongs to the Central Limit Theorem for sample means; a chi-square test instead requires every expected cell count to be at least 5, whatever the grand total.",
         "Best answer. For a chi-square test, every expected cell count must be at least 5. The smallest expected count is (smallest row total * smallest column total) / grand total = (20 * 20) / 100 = 4 < 5, so the condition fails."
       ],
       "references": [
@@ -34783,7 +34783,7 @@
         "0.00, because the sum of signed differences (O - E) equals zero",
         "4.00, summing (O - E)^2 / E across all four sides: (36 + 36 + 4 + 4) / 20",
         "1.00, dividing the squared deviations by 80 instead of expected count 20",
-        "8.00, summing |O - E| / sqrt(20) rather than squaring the deviations"
+        "4.36, dividing each squared deviation by the observed count, not 20"
       ],
       "answerIndex": 1,
       "rationale": "Chi-square = sum (O - E)^2 / E = (26-20)^2/20 + (14-20)^2/20 + (22-20)^2/20 + (18-20)^2/20 = (36 + 36 + 4 + 4) / 20 = 80 / 20 = 4.00.",
@@ -34791,7 +34791,7 @@
         "Signed deviations (O - E) always sum to zero; the chi-square statistic squares each deviation before dividing by E.",
         "Best answer. Chi-square = sum (O - E)^2 / E = (26-20)^2/20 + (14-20)^2/20 + (22-20)^2/20 + (18-20)^2/20 = (36 + 36 + 4 + 4) / 20 = 80 / 20 = 4.00.",
         "Each cell's squared deviation must be divided by its own expected count (20), not by the grand total (80).",
-        "The chi-square formula uses squared deviations divided by E, not unsquared absolute deviations."
+        "4.36 is 36/26 + 36/14 + 4/22 + 4/18, which divides each squared deviation by its observed count; the chi-square statistic divides by the expected count, 20 for every side."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -34999,7 +34999,7 @@
         "0.3085 uses z = (366 - 360) / 12 = 0.50, which computes the probability for a single box rather than the sample mean of 16 boxes.",
         "0.9772 is P(x-bar < 366), the probability that the sample mean is below 366 g rather than exceeding 366 g.",
         "Best answer. Because box weights are Normal, x-bar ~ N(360, 12 / sqrt(16) = 3). Thus z = (366 - 360) / 3 = 2.00, and P(Z > 2.00) = 1 - 0.9772 = 0.0228.",
-        "0.0455 doubles the upper tail, which would give P(|x-bar - 360| > 6) instead of P(x-bar > 366)."
+        "Doubling the tail gives P(|x-bar - 360| > 6), a two-sided probability; the question asks only whether x-bar exceeds 366 g, so only the upper tail beyond z = 2.00 belongs in the answer."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -35101,8 +35101,8 @@
       "rationale": "Since SD(x-bar) = sigma / sqrt(n), dividing SD(x-bar) by 3 requires sqrt(n_new) = 3 * sqrt(n_old), so n_new = 9 * n_old.",
       "choiceRationales": [
         "Best answer. Since SD(x-bar) = sigma / sqrt(n), dividing SD(x-bar) by 3 requires sqrt(n_new) = 3 * sqrt(n_old), so n_new = 9 * n_old.",
-        "Multiplying n by 6 reduces SD(x-bar) by 1 / sqrt(6) = 0.408 rather than 1/3.",
-        "Tripling n only reduces SD(x-bar) by a factor of 1 / sqrt(3) = 0.577, not by 1/3.",
+        "Multiplying n by 6 divides SD(x-bar) by sqrt(6), about 2.45, so it falls to about 0.41 of its old value; spread shrinks with the square root of n, not with any simple multiple of n.",
+        "Tripling n divides SD(x-bar) only by sqrt(3), about 1.73, leaving 0.577 of its old value; this treats the standard deviation as if it fell in direct proportion to sample size.",
         "Multiplying n by 27 reduces SD(x-bar) by 1 / sqrt(27) = 0.192, far beyond the factor of 1/3 requested."
       ],
       "references": [
@@ -35204,10 +35204,10 @@
       "answerIndex": 2,
       "rationale": "Standard error is SE = s / sqrt(n) = 6.0 / 5 = 1.20 g. The margin of error is 2.064 * 1.20 = 2.4768 g, producing 340.0 +/- 2.48 = (337.52, 342.48) g.",
       "choiceRationales": [
-        "(327.62, 352.38) uses 2.064 * 6.0 = 12.38 g, failing to divide s by sqrt(25) = 5.",
+        "(327.62, 352.38) uses a margin of 2.064 * 6.0 = 12.38 g, treating the spread of individual bags as the spread of the sample mean; the standard error divides s by sqrt(25) = 5.",
         "(337.65, 342.35) uses z* = 1.96, which ignores extra uncertainty from estimating sigma with sample SD s.",
         "Best answer. Standard error is SE = s / sqrt(n) = 6.0 / 5 = 1.20 g. The margin of error is 2.064 * 1.20 = 2.4768 g, producing 340.0 +/- 2.48 = (337.52, 342.48) g.",
-        "(339.50, 340.50) divides s by n = 25 (giving 0.24) instead of sqrt(25) = 5."
+        "(339.50, 340.50) divides s by n = 25, giving 0.24 g, which makes the interval far too narrow; the standard error of a mean shrinks with the square root of n, so s is divided by 5."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -35308,10 +35308,10 @@
       "answerIndex": 1,
       "rationale": "Every t-distribution is unimodal and symmetric around 0, but because estimating sigma with s adds variability, a t-distribution with small df has heavier tails and a slightly lower peak than N(0, 1), approaching N(0, 1) as df grows.",
       "choiceRationales": [
-        "A t-distribution is always symmetric around 0; chi-square distributions are right-skewed, not t-distributions.",
+        "Every t-distribution is symmetric and centered at 0, just like the standard Normal; right skew describes distributions such as chi-square, which take only positive values.",
         "Best answer. Every t-distribution is unimodal and symmetric around 0, but because estimating sigma with s adds variability, a t-distribution with small df has heavier tails and a slightly lower peak than N(0, 1), approaching N(0, 1) as df grows.",
         "Having thinner tails would mean smaller critical values than z*, whereas t* is always larger than z* at the same confidence level because t-tails are heavier.",
-        "The mean of any t-distribution (for df > 1) is always 0, not equal to its degrees of freedom."
+        "The mean of a t-distribution is 0, not its degrees of freedom, and its variance is larger than 1 (df/(df - 2) = 8/6 here) because estimating sigma with s adds variability."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -35413,9 +35413,9 @@
       "rationale": "For paired differences, SE = s_d / sqrt(n) = 0.80 / 4 = 0.20 mpg. Margin of error is 2.131 * 0.20 = 0.4262 mpg, giving 1.40 +/- 0.43 = (0.97, 1.83) mpg.",
       "choiceRationales": [
         "Best answer. For paired differences, SE = s_d / sqrt(n) = 0.80 / 4 = 0.20 mpg. Margin of error is 2.131 * 0.20 = 0.4262 mpg, giving 1.40 +/- 0.43 = (0.97, 1.83) mpg.",
-        "(1.01, 1.79) uses z* = 1.96 (margin of error 0.392) instead of t* = 2.131 for df = 15.",
+        "(1.01, 1.79) uses z* = 1.96 for a margin of 0.392 mpg; with sigma estimated by s_d from only 16 differences, the critical value must come from the t-distribution with df = 15.",
         "A matched-pairs design analyzes a single list of 16 differences (one-sample t-interval on differences), so no sqrt(2) two-sample factor applies.",
-        "(1.29, 1.51) uses 0.80 / 16 = 0.05 for the standard error instead of 0.80 / sqrt(16) = 0.20."
+        "(1.29, 1.51) uses 0.80 / 16 = 0.05 as the standard error, which makes the interval far too narrow; the standard error of a mean difference divides s_d by the square root of n."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -35516,9 +35516,9 @@
       "answerIndex": 3,
       "rationale": "A symmetric t-interval is centered at x-bar = (4.16 + 5.24) / 2 = 4.70 hours, and its margin of error is half the total width: ME = (5.24 - 4.16) / 2 = 1.08 / 2 = 0.54 hours.",
       "choiceRationales": [
-        "0.27 hours divides the full width by 4 instead of by 2, giving half of the actual margin of error.",
+        "0.27 hours is a quarter of the interval's width; the margin of error runs from the center to either endpoint, so it is half the width, and dividing by 4 understates it by half.",
         "1.08 hours is the full width of the interval (2 * ME), not the margin of error from the center to each endpoint.",
-        "4.16 hours is the lower bound of the interval rather than the sample mean at the center.",
+        "4.16 hours is the lower endpoint of the interval, not its center; a t-interval is built as estimate plus or minus margin, so the sample mean sits midway between the endpoints.",
         "Best answer. A symmetric t-interval is centered at x-bar = (4.16 + 5.24) / 2 = 4.70 hours, and its margin of error is half the total width: ME = (5.24 - 4.16) / 2 = 1.08 / 2 = 0.54 hours."
       ],
       "references": [
@@ -35934,7 +35934,7 @@
       "choiceRationales": [
         "With d = After - Before, mu_d > 0 would test whether the supplement raises blood pressure rather than lowers it.",
         "Best answer. If the supplement lowers blood pressure, After values are smaller than Before values, so d = After - Before is negative. Thus H0: mu_d = 0 vs. Ha: mu_d < 0.",
-        "Hypotheses must be expressed using the population parameter mu_d, never the sample statistic d-bar.",
+        "Hypotheses describe the unknown population mean difference mu_d, never the sample statistic d-bar, which is already known once the data are collected and so cannot be tested.",
         "Because measurements come from the same 20 patients before and after, observations are paired (not two independent samples), and \"lowers\" specifies a one-sided alternative."
       ],
       "references": [
@@ -36038,8 +36038,8 @@
       "choiceRationales": [
         "Best answer. Random sampling is given, 40 <= 0.10(5,000) = 500 satisfies the 10% condition for independence, and n = 40 >= 30 lets the Central Limit Theorem ensure x-bar is approximately Normal.",
         "Sample data skewness does not disappear at n > 15; rather, the sampling distribution of x-bar becomes approximately Normal for n >= 30 by the CLT.",
-        "A population of 5,000 still produces sampling variability when taking samples of size 40.",
-        "Large Counts (np >= 10) applies to categorical proportions, not quantitative sample means."
+        "Any sample of 40 from 5,000 invoices would vary from one sample to the next, so sampling variability exists; population size matters here only for the 10% condition on independence.",
+        "The Large Counts checks np >= 10 and n(1 - p) >= 10 apply to inference about proportions; for a mean, the Normality condition is met by a large sample or a roughly symmetric distribution."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -36140,8 +36140,8 @@
       "answerIndex": 2,
       "rationale": "The standard error is SE = s / sqrt(n) = 6.0 / 6 = 1.0 hour, giving t = (97.5 - 100) / 1.0 = -2.50 with df = n - 1 = 36 - 1 = 35.",
       "choiceRationales": [
-        "-0.42 = (97.5 - 100) / 6.0 forgets to divide s by sqrt(36) = 6 to get the standard error of x-bar.",
-        "For a one-sample t-test, degrees of freedom equal n - 1 = 35, not n = 36.",
+        "-0.42 = (97.5 - 100) / 6.0 divides by s, the spread of individual bulbs; the test statistic for a mean needs the standard error of x-bar, which divides s by sqrt(36) = 6.",
+        "Degrees of freedom for a one-sample t procedure are n - 1, not n, because one degree of freedom is used up when s is computed around the sample mean; df = 36 picks the wrong t-distribution.",
         "Best answer. SE = s / sqrt(n) = 6.0 / 6 = 1.0 hour. Thus t = (97.5 - 100) / 1.0 = -2.50 with df = n - 1 = 36 - 1 = 35.",
         "Because x-bar = 97.5 is below mu0 = 100, the test statistic (x-bar - mu0) / SE must be negative (-2.50)."
       ],
@@ -36245,9 +36245,9 @@
       "rationale": "For the 9 paired differences, SE = 0.45 / sqrt(9) = 0.45 / 3 = 0.15 s, giving t = (-0.30 - 0) / 0.15 = -2.00 with df = n - 1 = 8.",
       "choiceRationales": [
         "Best answer. SE = 0.45 / sqrt(9) = 0.45 / 3 = 0.15 s, giving t = (-0.30 - 0) / 0.15 = -2.00 with df = n - 1 = 8.",
-        "A matched-pairs t-test has n = 9 difference scores, so df = 9 - 1 = 8, not 2(9) - 2 = 16.",
-        "-0.67 = -0.30 / 0.45 uses the sample SD of differences directly instead of dividing by sqrt(9) = 3.",
-        "-6.00 uses 0.45 / 9 = 0.05 in the denominator rather than 0.45 / sqrt(9) = 0.15."
+        "A matched-pairs test analyzes one list of 9 differences, so df = 9 - 1 = 8; treating the runs as 18 independent observations ignores that each athlete serves as their own control.",
+        "-0.67 = -0.30 / 0.45 divides by the SD of individual differences; the test statistic needs the standard error of d-bar, which divides s_d by sqrt(9) = 3.",
+        "-6.00 uses 0.45 / 9 = 0.05 as the standard error, which overstates the evidence; the standard error of a mean difference divides s_d by the square root of n, not by n."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -36759,15 +36759,15 @@
         "(-1.39, 11.39) min, adding the two individual SEs (1 + 2 = 3) before multiplying",
         "(0.23, 9.77) min, computed as (64 - 59) +/- 2.131 * sqrt(36/36 + 64/16)",
         "(2.87, 7.13) min, using only Brand A's standard error of 1.0 min",
-        "(1.39, 8.61) min, subtracting the smaller variance 1 from the larger variance 4"
+        "(1.31, 8.69) min, subtracting the smaller variance 1 from the larger variance 4"
       ],
       "answerIndex": 1,
       "rationale": "Point estimate is 64 - 59 = 5.0 min. SE = sqrt(6^2/36 + 8^2/16) = sqrt(1 + 4) = sqrt(5) = 2.2361 min. Margin of error is 2.131 * 2.2361 = 4.765 min, giving 5.0 +/- 4.77 = (0.23, 9.77) min.",
       "choiceRationales": [
         "(-1.39, 11.39) uses SE = 1 + 2 = 3 instead of sqrt(1^2 + 2^2) = 2.236, which overstates the margin of error.",
         "Best answer. Point estimate is 64 - 59 = 5.0 min. SE = sqrt(6^2/36 + 8^2/16) = sqrt(1 + 4) = sqrt(5) = 2.2361 min. Margin of error is 2.131 * 2.2361 = 4.765 min, giving 5.0 +/- 4.77 = (0.23, 9.77) min.",
-        "(2.87, 7.13) uses SE = 1.0 from Brand A alone and completely omits Brand B's sampling variability.",
-        "(1.39, 8.61) uses sqrt(4 - 1) = 1.732 instead of adding variances (1 + 4 = 5) under the square root."
+        "(2.87, 7.13) uses Brand A's standard error of 1.0 alone and leaves out Brand B's sampling variability; both sample means are uncertain, so both variances belong under the square root.",
+        "(1.31, 8.69) uses SE = sqrt(4 - 1) = 1.732, so the margin is 2.131 * 1.732 = 3.69; variances of independent sample means add, giving SE = sqrt(1 + 4) = 2.236."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -36868,7 +36868,7 @@
       "answerIndex": 3,
       "rationale": "Unpooled two-sample t-procedures do not require the risky assumption sigma1 = sigma2, and df = min(n1 - 1, n2 - 1) is always <= Welch's df, giving a slightly wider interval with at least the stated confidence level.",
       "choiceRationales": [
-        "Pooling variances depends on assuming sigma1 = sigma2, not on the sign of the sample means.",
+        "Whether variances can be pooled depends on assuming the two population standard deviations are equal; the signs of the sample means play no role in that choice.",
         "Even a pooled two-sample t-procedure still uses a t-distribution (with df = n1 + n2 - 2), not a z-distribution.",
         "Because min(n1 - 1, n2 - 1) is smaller than Welch's df, t* is larger and the conservative interval is wider (not narrower) than Welch's interval.",
         "Best answer. Unpooled two-sample t-procedures do not require the risky assumption sigma1 = sigma2, and df = min(n1 - 1, n2 - 1) is always <= Welch's df, giving a slightly wider interval with at least the stated confidence level."
@@ -36973,8 +36973,8 @@
       "rationale": "The conservative degrees of freedom for an unpooled two-sample t-procedure is min(n1 - 1, n2 - 1) = min(18, 27) = 18.",
       "choiceRationales": [
         "df = n1 + n2 - 2 = 45 applies only to a pooled two-sample t-procedure assuming equal population variances.",
-        "Using the larger group's df = 27 yields too small a critical value t* and fails to be conservative.",
-        "You must subtract 1 from the smaller sample size (19 - 1 = 18), not use n1 = 19 directly.",
+        "Using the larger group's df = 27 gives a smaller critical value t* and a narrower interval than the conservative rule allows, so the stated confidence level is no longer guaranteed.",
+        "Degrees of freedom for a sample are its size minus one, because one is used up in computing the sample mean; using n1 = 19 directly skips that subtraction and gives a slightly smaller t*.",
         "Best answer. The conservative degrees of freedom for an unpooled two-sample t-procedure is min(n1 - 1, n2 - 1) = min(18, 27) = 18."
       ],
       "references": [
@@ -37183,7 +37183,7 @@
         "Best answer. Because 0 lies inside (-2.3, 6.9), no difference (mu1 = mu2) remains plausible at the 95% confidence level, so there is not convincing evidence of a difference in mean scores.",
         "Containing 0 means 0 is one plausible value among many (from -2.3 to 6.9), not that mu1 - mu2 is proven equal to 0.",
         "Even though the point estimate is +2.3 and the interval leans positive, values down to -2.3 (including 0) remain plausible at 95% confidence.",
-        "Two-sample t-intervals are completely valid for randomized experiments comparing two treatment groups."
+        "Random assignment is what makes a two-sample comparison of treatment means appropriate; a confidence interval for mu1 - mu2 is a standard and valid summary of a randomized experiment."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -37286,7 +37286,7 @@
       "choiceRationales": [
         "Rounding 3.4 up to 4 is mathematically invalid and contradicts the interval's upper bound of 3.4 points.",
         "Lying above 0 supports mu_A - mu_B > 0, not the much stronger claim that the difference is at least 4 points.",
-        "Confidence intervals evaluate any claimed parameter value (here 4), not solely the value 0.",
+        "A confidence interval lets you judge any claimed value, not only 0: a claimed difference is plausible if it falls inside the interval, so a value of 4 can be compared with (0.8, 3.4).",
         "Best answer. Every plausible value for mu_A - mu_B at the 90% confidence level lies between 0.8 and 3.4 points; because 4 lies entirely above the interval, the data do not support a difference of at least 4 points."
       ],
       "references": [
@@ -37390,7 +37390,7 @@
       "choiceRationales": [
         "Because individuals are deliberately paired by baseline typing speed, the two groups are dependent rather than two independent random samples.",
         "Best answer. Matching subjects into pairs by baseline typing speed links the observations within each pair; analyzing the 12 within-pair differences with a matched-pairs t-test accounts for pairing and removes baseline speed variation.",
-        "Typing speed is a quantitative response variable, whereas chi-square tests analyze counts of categorical outcomes.",
+        "Typing speed is a quantitative response, while chi-square tests compare counts of categorical outcomes; having two layouts as groups does not make the measured speeds categorical.",
         "Reducing quantitative typing speeds to binary win/loss counts discards magnitude information that a matched-pairs t-test uses."
       ],
       "references": [
@@ -37596,10 +37596,10 @@
       "answerIndex": 2,
       "rationale": "SE = sqrt(s1^2/n1 + s2^2/n2) = sqrt(81/9 + 256/16) = sqrt(9 + 16) = sqrt(25) = 5.0. Thus t = (82 - 74 - 0) / 5.0 = 8 / 5 = 1.60.",
       "choiceRationales": [
-        "0.32 = 8 / 25 divides by the variance sum (9 + 16 = 25) instead of its square root (5).",
+        "0.32 = 8 / 25 divides by the sum of the variances of the two sample means, 9 + 16 = 25; the standard error is the square root of that sum, so the denominator should be 5.",
         "1.14 = 8 / 7 adds the two standard errors (3 + 4) directly instead of combining variances under a square root.",
         "Best answer. SE = sqrt(s1^2/n1 + s2^2/n2) = sqrt(81/9 + 256/16) = sqrt(9 + 16) = sqrt(25) = 5.0. Thus t = (82 - 74 - 0) / 5.0 = 8 / 5 = 1.60.",
-        "2.67 = 8 / 3 uses only Group 1's SE = 3 and ignores Group 2's sampling variability."
+        "2.67 = 8 / 3 uses only Group 1's standard error and ignores Group 2's sampling variability; both samples contribute variance to the difference, so their variances must be combined."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -37804,7 +37804,7 @@
       "answerIndex": 3,
       "rationale": "Whenever a test rejects H0, the only possible decision error is a Type I error (rejecting a true null hypothesis). A Type II error can only occur when failing to reject H0.",
       "choiceRationales": [
-        "A Type II error occurs only when failing to reject a false H0; here the team rejected H0.",
+        "A Type II error means failing to reject a false H0, but this team did reject H0; once a test rejects, missing a real difference is no longer a possible mistake for that decision.",
         "For any single test decision, only one error type is possible: rejecting H0 risks Type I, while failing to reject risks Type II.",
         "Even a small p-value like 0.008 provides strong evidence rather than mathematical proof; a rare chance outcome under a true H0 remains possible.",
         "Best answer. Whenever a test rejects H0, the only possible decision error is a Type I error (rejecting a true null hypothesis). A Type II error can only occur when failing to reject H0."
@@ -38117,7 +38117,7 @@
       "rationale": "Combining distinct subgroups that differ in baseline level (large cool city vs. small warm city) can reverse the apparent trend in the combined scatterplot (a confounding/Simpson-like clustering effect).",
       "choiceRationales": [
         "Extrapolation involves predicting outside the observed x-range, whereas here the issue is pooling two distinct city clusters with different baselines.",
-        "Having more than 20 points is beneficial for seeing patterns and never introduces sampling bias.",
+        "The number of points plotted has nothing to do with sampling bias, which comes from how cases are selected; the reversal described here comes from the structure of the combined data, not the point count.",
         "Changing temperature units linearly between Celsius and Fahrenheit never reverses the direction or creates subgroup clustering.",
         "Best answer. Combining distinct subgroups that differ in baseline level (large cool city vs. small warm city) can reverse the apparent trend in the combined scatterplot (a confounding/Simpson-like clustering effect)."
       ],
@@ -38223,7 +38223,7 @@
         "Wider vertical scatter around the line means weaker linear strength and larger residuals, not stronger association.",
         "Best answer. Strength of a linear association reflects how closely points follow a straight line (smaller vertical scatter around the line), not the steepness of the slope; thus Plot A is stronger.",
         "Slope depends on measurement units and does not measure strength; two plots with equal slopes can have very different correlations and strengths.",
-        "Small residuals around a straight line indicate a strong linear relationship, not nonlinearity."
+        "Small residuals around a straight line are the sign of a strong linear relationship; nonlinearity shows up as a curved pattern in the scatterplot or residual plot, not as tight clustering."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -38326,7 +38326,7 @@
       "choiceRationales": [
         "Deleting valid observations from later hours throws away critical data and distorts the true growth relationship.",
         "Least-squares regression only finds the best straight line; it cannot straighten or eliminate genuine exponential curvature.",
-        "Swapping x and y turns an exponential curve into a logarithmic curve, which is still nonlinear.",
+        "Swapping the axes turns an exponential curve into a logarithmic one, which is still curved; changing which variable is explanatory does not linearize the relationship and also changes the question.",
         "Best answer. When y grows exponentially with x (y = a * b^x), taking log(y) or ln(y) linearizes the relationship into log(y) = log(a) + x * log(b), which can then be checked with a scatterplot and residual plot."
       ],
       "references": [
@@ -38428,10 +38428,10 @@
       "answerIndex": 2,
       "rationale": "Because r^2 = 0.64, |r| = sqrt(0.64) = 0.80. The sign of r always matches the sign of the regression slope b = -3.4 < 0, so r = -0.80.",
       "choiceRationales": [
-        "Squaring 0.64 gives r^4 = 0.4096 instead of taking the square root of r^2.",
+        "Squaring 0.64 gives 0.4096, which is r to the fourth power; r-squared is already the square of the correlation, so squaring it again moves further from r instead of undoing the square.",
         "r = +0.80 contradicts the negative slope b = -3.4; correlation and least-squares slope always share the same sign.",
         "Best answer. Because r^2 = 0.64, |r| = sqrt(0.64) = 0.80. The sign of r always matches the sign of the regression slope b = -3.4 < 0, so r = -0.80.",
-        "Dividing r^2 by 2 confuses square root with halving; sqrt(0.64) = 0.80, not 0.32."
+        "Halving 0.64 confuses taking a square root with dividing by 2; the two operations agree only for 0 and 4, so halving r-squared does not recover the size of the correlation r."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -38534,8 +38534,8 @@
       "choiceRationales": [
         "A strong deterministic parabolic relationship exists between height and time; r = 0 only indicates the absence of a linear trend, not absence of any relationship.",
         "Best answer. Correlation r measures only the strength and direction of a linear association. A perfectly symmetric parabolic relationship can have r = 0 despite an exact curved pattern.",
-        "Symmetric nonlinear data sets routinely produce r = 0 without any calculation error.",
-        "Points lying cleanly along a symmetric arch have r = 0 without being randomly scattered."
+        "Real data can have r = 0 whenever the linear trend is absent; a symmetric arch rises and then falls, so the positive and negative products of z-scores cancel exactly.",
+        "r = 0 does not imply random scatter; points lying exactly on a symmetric arch have r = 0 because correlation detects only straight-line trends, not curved patterns."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -38639,7 +38639,7 @@
         "Best answer. Correlation r is computed from standardized z-scores (z_x * z_y), so it has no units, is unchanged by positive linear unit conversions, and is completely symmetric when x and y are swapped.",
         "Correlation always satisfies -1 <= r <= 1 (1.18 is impossible) and is symmetric rather than inverted when x and y are swapped.",
         "Because correlation uses standardized z-scores, dividing y by 1,000 does not change z_y and leaves r unchanged at 0.85.",
-        "Swapping x and y preserves the product z_x * z_y, so the sign remains positive (+0.85)."
+        "Swapping x and y leaves every product z_x * z_y unchanged, so the sign of r cannot flip; correlation treats the two variables symmetrically, unlike the regression slope, whose value depends on which variable is the response."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -38846,7 +38846,7 @@
       "choiceRationales": [
         "Best answer. The sum of products is (-1)(-1) + (0)(0) + (1)(1) = 1 + 0 + 1 = 2. Dividing by n - 1 = 3 - 1 = 2 gives r = 2 / 2 = 1.00 (a perfect positive linear fit).",
         "Although individual z-scores sum to 0, the products (-1)(-1) = +1 and (1)(1) = +1 are both positive and do not cancel.",
-        "Correlation can never exceed 1.00; you must divide the sum of z-score products (2) by n - 1 = 2.",
+        "Correlation always lies between -1 and 1, so 2.00 is impossible; summing the z-score products is only the first step, and the sum must then be averaged by dividing by n - 1.",
         "0.67 divides by n = 3 instead of n - 1 = 2; when z-scores use sample SDs (denominator n - 1), r also divides by n - 1."
       ],
       "references": [
@@ -38949,7 +38949,7 @@
       "rationale": "The LSRL slope is b = r * (s_y / s_x) = 0.80 * (10 / 2) = 4.0. Since the line passes through (x-bar, y-bar) = (6, 78), the intercept is a = 78 - 4.0(6) = 54.0.",
       "choiceRationales": [
         "b = 10 / 2 = 5.0 omits multiplying by r = 0.80, which gives the SD-line slope rather than the least-squares regression slope.",
-        "b = 0.80 * (2 / 10) = 0.16 reverses the ratio to s_x / s_y instead of s_y / s_x (rise over run).",
+        "0.16 = 0.80(2 / 10) puts s_x over s_y; the slope converts a change in hours into points, so the response SD belongs in the numerator, and the intercept 77.04 inherits the same error.",
         "The y-intercept is the predicted y when x = 0, not when x = x-bar = 6; setting a = y-bar ignores subtracting b * x-bar.",
         "Best answer. The LSRL slope is b = r * (s_y / s_x) = 0.80 * (10 / 2) = 4.0. Since the line passes through (x-bar, y-bar) = (6, 78), the intercept is a = 78 - 4.0(6) = 54.0."
       ],
@@ -39052,9 +39052,9 @@
       "answerIndex": 1,
       "rationale": "Because a = y-bar - b*x-bar, the point (x-bar, y-bar) always lies exactly on the least-squares regression line. Substituting x = 12 gives y-bar = 15 + 2.5(12) = 15 + 30 = 45.",
       "choiceRationales": [
-        "15 is the predicted y at x = 0 (the y-intercept), whereas y-bar occurs at x = x-bar = 12.",
+        "15 is the predicted y at x = 0, the y-intercept; the mean of y pairs with the mean of x, not with x = 0, and a least-squares line does not center vertically on its intercept.",
         "Best answer. Because a = y-bar - b*x-bar, the point (x-bar, y-bar) always lies exactly on the least-squares regression line. Substituting x = 12 gives y-bar = 15 + 2.5(12) = 15 + 30 = 45.",
-        "30 = 2.5(12) forgets to add the intercept 15.",
+        "30 = 2.5(12) is only the slope term; any value on the line y-hat = 15 + 2.5x must include the intercept 15, so leaving it out drops part of the prediction.",
         "The identity y-bar = a + b*x-bar holds for every least-squares regression line regardless of r or n."
       ],
       "references": [
@@ -39263,7 +39263,7 @@
         "A positive linear trend can easily have a negative y-intercept without any inconsistency with its positive slope +0.165.",
         "Meaningfulness of the y-intercept depends on whether x = 0 makes sense in context and lies near observed data, not on whether r-squared = 1.",
         "Best answer. The y-intercept predicts foot length at Height = 0 cm, which is physically impossible for an adult and represents extreme extrapolation below 150 cm.",
-        "Least-squares lines pass through (x-bar, y-bar), not necessarily through (0, 0)."
+        "Least-squares lines are not forced through (0, 0); they always pass through the point of means (x-bar, y-bar), and the intercept is whatever value makes that happen."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -39572,7 +39572,7 @@
       "answerIndex": 3,
       "rationale": "First compute y-hat = 14.0 - 0.08(50) = 14.0 - 4.0 = 10.0 hours. Then residual = actual - predicted = y - y-hat = 8.5 - 10.0 = -1.5 hours (the model overpredicted by 1.5 hours).",
       "choiceRationales": [
-        "-5.5 hours compares 8.5 to the y-intercept 14.0 instead of the predicted value 10.0 at x = 50%.",
+        "-5.5 hours compares 8.5 to the y-intercept 14.0, which is the prediction at 0% brightness; a residual compares the observed value with the prediction at the laptop's own brightness of 50%.",
         "+1.5 hours computes predicted minus actual (y-hat - y), reversing the required definition residual = actual - predicted.",
         "10.0 hours is the predicted value y-hat at 50% brightness, before subtracting it from the actual value 8.5 hours.",
         "Best answer. First compute y-hat = 14.0 - 0.08(50) = 14.0 - 4.0 = 10.0 hours. Then residual = actual - predicted = y - y-hat = 8.5 - 10.0 = -1.5 hours (the model overpredicted by 1.5 hours)."
@@ -39677,9 +39677,9 @@
       "rationale": "The standard deviation of the residuals s (reported as S) measures the typical size of the prediction errors (y - y-hat): actual rents typically deviate from the LSRL predicted rents by about $115.",
       "choiceRationales": [
         "The average change in rent per additional square foot is the regression slope b, not the residual standard deviation S.",
-        "S is measured in response units (dollars of prediction error), not explanatory units (square feet).",
+        "S is measured in the units of the response, dollars of rent, because it summarizes the residuals; the spread of floor areas would be reported in square feet and describes x, not prediction error.",
         "Best answer. The standard deviation of the residuals s (reported as S) measures the typical size of the prediction errors (y - y-hat): actual rents typically deviate from the LSRL predicted rents by about $115.",
-        "Explained variation percentage is R-Sq (which is always between 0% and 100%), not S."
+        "The share of variation explained is r-squared, which can never exceed 100%; S is a different quantity, the typical size of a residual, measured in dollars."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -39990,8 +39990,8 @@
       "choiceRationales": [
         "3.00 is the predicted log10(y), not the predicted value of y in original units; you must compute 10^3.00.",
         "Best answer. At x = 6, log10(y-hat) = 1.20 + 0.30(6) = 1.20 + 1.80 = 3.00. Back-transforming from base-10 logarithm gives y-hat = 10^3.00 = 1,000.",
-        "20.09 = e^3.00 applies the natural exponential when the model explicitly uses base-10 logarithm log10(y-hat).",
-        "The inverse of log10(y) = 3 is y = 10^3 = 1,000, not 10 * 3 = 30."
+        "20.09 = e^3.00 undoes a natural logarithm, but this model uses log10, so the back-transformation must use base 10; mixing the two bases gives a prediction that is off by a large factor.",
+        "30.0 multiplies 10 by 3, but undoing a base-10 logarithm means raising 10 to the power 3.00; a logarithm is an exponent, so the inverse operation is exponentiation, not multiplication."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -40199,7 +40199,7 @@
         "Simple linear regression estimates two parameters (intercept and slope), so df = n - 2 = 20, not n - 1 = 21.",
         "0.25 = 1.05 / 4.20 inverts the test statistic formula; t divides the slope estimate by its standard error.",
         "Best answer. For inference on a regression slope, t = (b - 0) / SE_b = 4.20 / 1.05 = 4.00, and degrees of freedom equal n - 2 = 22 - 2 = 20 (estimating both intercept and slope).",
-        "4.41 = 4.20 * 1.05 multiplies rather than divides by the standard error."
+        "4.41 = 4.20 * 1.05 multiplies the slope by its standard error; a t statistic counts how many standard errors the estimate lies from 0, so the slope must be divided by SE Coef."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -40300,7 +40300,7 @@
       "answerIndex": 1,
       "rationale": "The confidence interval for true slope beta1 is b +/- t* * SE_b = 2.60 +/- 2.120(0.40) = 2.60 +/- 0.848 = (1.752, 3.448), or (1.75, 3.45).",
       "choiceRationales": [
-        "(2.20, 3.00) uses +/- 1 * SE_b instead of multiplying SE_b by t* = 2.120 for 95% confidence.",
+        "(2.20, 3.00) adds and subtracts only one standard error, which gives roughly 68% confidence; a 95% interval for the slope multiplies SE_b by the critical value t* = 2.120.",
         "Best answer. The confidence interval for true slope beta1 is b +/- t* * SE_b = 2.60 +/- 2.120(0.40) = 2.60 +/- 0.848 = (1.752, 3.448), or (1.75, 3.45).",
         "SE_b from regression output already incorporates sample size n; dividing by sqrt(18) again is an error.",
         "(1.82, 3.38) uses z* = 1.96 rather than the t-distribution critical value t* = 2.120 at df = n - 2 = 16."
@@ -41240,7 +41240,7 @@
       "answerIndex": 2,
       "rationale": "A stemplot preserves every individual numerical observation while displaying shape, center, spread, and gaps; splitting stems when n = 28 prevents overcrowding and reveals fine structure without binning away raw values.",
       "choiceRationales": [
-        "A boxplot summarizes only five positional statistics and outliers, concealing individual values and potential multimodality.",
+        "A boxplot shows only the five-number summary and any outliers, so the 28 exact nitrate readings cannot be read from it, and features such as two separate peaks can be hidden.",
         "A histogram groups observations into bins, so exact individual nitrate readings cannot be recovered from the bars.",
         "Best answer. A stemplot retains every individual data value while showing the shape and spread of a small quantitative dataset.",
         "Pie charts display parts of a categorical whole rather than the shape and exact values of a quantitative distribution."
@@ -41452,7 +41452,7 @@
       "choiceRationales": [
         "Leaving the standard deviation at 4.0 F ignores that multiplying every observation by 1.8 stretches distances from the mean by 1.8.",
         "Adding 32 to the standard deviation is invalid because shifting every temperature up by a constant does not change spread.",
-        "47.0 F adds 32 to 15 without first multiplying the Celsius mean by the scale factor 1.8.",
+        "47.0 F adds 32 to 15 without first multiplying by 1.8; a linear conversion applies both the scale factor and the shift to the mean, so the multiplication cannot be skipped.",
         "Best answer. Adding 32 shifts the mean to 1.8(15) + 32 = 59.0 F, while standard deviation scales only by 1.8 to 7.2 F."
       ],
       "references": [
@@ -41558,7 +41558,7 @@
         "82.0 reverses the weights by applying 30 to Section A and 20 to Section B: (30*78 + 20*88) / 50 = 82.0.",
         "83.0 is the unweighted average of 78 and 88, which falsely treats the two unequal sections as having equal size.",
         "Best answer. Weighting by class size yields (20*78 + 30*88) / 50 = 4,200 / 50 = 84.0 points.",
-        "85.0 overweights Section B beyond its 60 percent share of the combined 50-student enrollment."
+        "85.0 gives Section B more weight than its 30 of 50 students; a combined mean weights each section mean by its share of students, 40% for Section A and 60% for Section B."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -41661,7 +41661,7 @@
       "rationale": "First find IQR = Q3 - Q1 = 1,620 - 1,240 = 380, so 1.5 x IQR = 570. The lower fence is 1,240 - 570 = 670 and the upper fence is 1,620 + 570 = 2,190. Because 2,350 > 2,190, the maximum value is a high outlier.",
       "choiceRationales": [
         "Best answer. IQR = 380 gives 1.5 x IQR = 570, yielding fences 670 and 2,190, so 2,350 exceeds the upper fence.",
-        "860 and 2,000 subtract and add only 1.0 x IQR (380) instead of multiplying the IQR by 1.5.",
+        "860 and 2,000 move only 1.0 x IQR = 380 beyond the quartiles; the outlier rule uses 1.5 x IQR, so these fences sit too close to the box and would flag too many values.",
         "The fences 670 and 2,190 are computed accurately, but 2,350 clearly exceeds 2,190 and therefore qualifies as an outlier.",
         "790 and 2,420 misuse the median or wrong quartile spread rather than Q1 - 1.5(IQR) and Q3 + 1.5(IQR)."
       ],
@@ -41765,8 +41765,8 @@
       "answerIndex": 3,
       "rationale": "Standardizing each score gives z_Maya = (86 - 72) / 8 = 14 / 8 = 1.75 and z_Liam = (82 - 64) / 10 = 18 / 10 = 1.80. Although Maya earned a higher raw score, Liam placed slightly further above his exam mean in standard deviation units.",
       "choiceRationales": [
-        "Their z-scores differ by 0.05 standard deviations (1.80 versus 1.75) rather than being identical.",
-        "Raw score comparisons ignore differing exam means and spreads; standardized z-scores show 1.80 > 1.75.",
+        "The z-scores are not identical: Maya's is 14 / 8 = 1.75, but Liam's is 18 / 10, a different value; each score must be standardized with its own exam's mean and SD.",
+        "A higher raw score does not mean a higher standing when the exams have different means and SDs; comparing z-scores, 1.75 is below 1.80, so the raw-score ranking reverses.",
         "Neither z-score equals 2.00 or 1.60; dividing 14 by 8 yields 1.75 and dividing 18 by 10 yields 1.80.",
         "Best answer. Liam sits at z = (82 - 64)/10 = 1.80, edging out Maya at z = (86 - 72)/8 = 1.75."
       ],
@@ -42503,7 +42503,7 @@
         "Best answer. Substantially different conditional rail proportions across zones demonstrate an association between zone and mode.",
         "Every bar in a segmented bar chart sums to 100 percent by construction; independence would require identical segment heights across zones.",
         "Segmented bar charts display conditional percentages rather than raw group counts, so total commuter counts cannot be read from bar heights.",
-        "Observational association in a contingency display cannot by itself establish a causal mechanism."
+        "These data come from observation and show only that mode shares differ by zone; they cannot show that commuting choices cause people to move, since rail access, housing costs, or other factors fit equally well."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -42710,7 +42710,7 @@
       "answerIndex": 1,
       "rationale": "This is Simpson paradox: because severe cases have lower recovery rates overall, if Clinic X handles a much higher proportion of severe cases than Clinic Y, Clinic X aggregate recovery rate is weighted down despite outperforming Clinic Y in every severity subgroup.",
       "choiceRationales": [
-        "Simpson paradox arises mathematically from weighted averaging across unbalanced subgroups, not from arithmetic mistakes.",
+        "No arithmetic error is needed: an overall rate is a weighted average of subgroup rates, and when two clinics have different case mixes the combined comparison can reverse (Simpson's paradox).",
         "Best answer. Unequal case-mix weights pull Clinic X overall rate down because severe cases dominate its caseload.",
         "If severity and recovery were independent, changing the severe-case mix would not alter overall recovery rates.",
         "If Clinic Y treated mostly severe cases, Clinic Y overall recovery rate would be pulled downward rather than upward."
@@ -42923,7 +42923,7 @@
         "0.03 fails to subtract the 0.23 overlap, double-counting students enrolled in both math and lab science.",
         "0.74 is the probability of taking at least one of the two courses rather than taking neither course.",
         "Best answer. P(M or S) = 0.55 + 0.42 - 0.23 = 0.74, so the complement P(neither) = 1 - 0.74 = 0.26.",
-        "0.20 subtracts an incorrect overlap of 0.17 instead of the given 0.23 intersection probability."
+        "0.20 subtracts 0.17 as the overlap, but the problem gives P(M and S) = 0.23; the addition rule must use the stated intersection, so substituting a different number changes the union."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -43027,8 +43027,8 @@
       "choiceRationales": [
         "Best answer. Disjoint events have P(E and F) = 0, which differs from P(E)P(F) = 0.12, proving they are dependent.",
         "0.12 applies the independence multiplication rule, which contradicts the condition that E and F are mutually exclusive.",
-        "For mutually exclusive events, P(E or F) = 0.30 + 0.40 = 0.70 rather than 0.58.",
-        "If F occurs, E cannot occur, so P(E | F) = 0 rather than 0.30."
+        "0.58 subtracts an overlap of 0.12, but mutually exclusive events have no overlap at all; for disjoint events P(E or F) is simply the sum 0.30 + 0.40 = 0.70.",
+        "If F occurs, E cannot also occur, so P(E | F) is 0, not 0.30; knowing that F happened rules E out completely, so F does change the likelihood of E."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -43235,9 +43235,9 @@
       "answerIndex": 1,
       "rationale": "Because the generators operate independently, P(both fail) = 0.15(0.20) = 0.03. Thus P(at least one fails) = 0.15 + 0.20 - 0.03 = 0.32 (equivalently 1 - 0.85 x 0.80 = 1 - 0.68 = 0.32).",
       "choiceRationales": [
-        "0.35 omits subtracting the 0.03 probability that both generators fail simultaneously.",
+        "Adding 0.15 + 0.20 counts the case where both generators fail twice; for independent events that overlap has probability 0.15(0.20) = 0.03 and must be subtracted once.",
         "Best answer. Independence gives P(A and B) = 0.03, so P(A or B) = 0.15 + 0.20 - 0.03 = 0.32.",
-        "0.03 is the probability that both generators fail together rather than at least one failing.",
+        "0.03 is the probability that both generators fail together; the event asked about, at least one failure, also includes the cases where only Generator A or only Generator B fails.",
         "0.68 is the probability that neither generator fails (both stay operational), the complement of the target event."
       ],
       "references": [
@@ -43655,8 +43655,8 @@
       "answerIndex": 3,
       "rationale": "Here X ~ Binomial(n = 6, p = 0.20). Computing P(X = 0) = (0.8)^6 = 0.262144 and P(X = 1) = 6(0.2)(0.8)^5 = 0.393216, their sum is P(X <= 1) = 0.262144 + 0.393216 = 0.65536, or approximately 0.6554.",
       "choiceRationales": [
-        "0.3446 = 1 - 0.6554 is the complement probability that at least 2 microchips have cosmetic marks.",
-        "0.3932 is only P(X = 1) and omits the probability P(X = 0) = 0.2621 that zero chips have marks.",
+        "0.3446 = 1 - 0.6554 is P(X >= 2), the complement of the requested event; at most 1 marked chip means 0 or 1 marked chips, so this value answers the opposite question.",
+        "0.3932 is P(X = 1) only; the phrase at most 1 also covers the case of zero marked chips, so the probability that no chip is marked must be included as well.",
         "0.2621 is only P(X = 0) and omits the probability P(X = 1) = 0.3932 that exactly one chip has a mark.",
         "Best answer. P(X <= 1) = (0.8)^6 + 6(0.2)(0.8)^5 = 0.26214 + 0.39322 = 0.6554."
       ],
@@ -43865,9 +43865,9 @@
       "answerIndex": 3,
       "rationale": "Standardizing 42 hours yields z = (42 - 36) / 4 = +1.50. The standard normal area below z = 1.50 is 0.9332, so the upper-tail probability of lasting longer than 42 hours is 1 - 0.9332 = 0.0668.",
       "choiceRationales": [
-        "0.0228 corresponds to z = +2.00 (44 hours), overestimating the z-score for 42 hours.",
-        "0.9332 is the lower-tail proportion lasting less than 42 hours rather than longer than 42 hours.",
-        "0.1587 corresponds to z = +1.00 (40 hours), underestimating how far 42 hours lies above the mean.",
+        "0.0228 is the upper-tail area above z = 2.00, which corresponds to 44 hours; 42 hours is only 6 hours, or 1.5 SDs, above the mean of 36, so the wrong z-value was used.",
+        "0.9332 is the proportion of batteries lasting less than 42 hours, the area to the left of z = 1.50; the question asks for longer than 42 hours, which is the upper tail.",
+        "0.1587 is the upper-tail area above z = 1.00, which corresponds to 40 hours; 42 hours lies farther above the mean, so fewer batteries outlast it and its tail area is smaller.",
         "Best answer. z = (42 - 36)/4 = 1.50 gives upper-tail area 1 - 0.9332 = 0.0668."
       ],
       "references": [
@@ -43970,10 +43970,10 @@
       "answerIndex": 2,
       "rationale": "The top 10 percent corresponds to the 90th percentile, where z = +1.282. Converting back to raw score units gives x = mu + z(sigma) = 500 + 1.282(60) = 500 + 76.92 = 576.92, or approximately 577 points.",
       "choiceRationales": [
-        "423 subtracts 1.282(60), yielding the 10th percentile cutoff instead of the top 10 percent cutoff.",
+        "423 = 500 - 1.282(60) is the 10th percentile, the cutoff for the bottom 10 percent; the top 10 percent lies above the mean, so the z-value must be added rather than subtracted.",
         "599 uses z = 1.645, which marks the 95th percentile (top 5 percent) rather than the 90th percentile.",
         "Best answer. The 90th percentile uses z = 1.282, giving 500 + 1.282(60) = 576.9, or about 577 points.",
-        "560 uses z = 1.000, which marks roughly the top 16 percent rather than the top 10 percent."
+        "560 uses z = 1.00, the cutoff for roughly the top 16 percent; admitting only the top 10 percent requires a higher cutoff, set by the stated value z* = 1.282."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -44075,9 +44075,9 @@
       "answerIndex": 1,
       "rationale": "Because n = 64 >= 30, the Central Limit Theorem ensures x-bar is approximately normal with mean $48 and standard error SE = 16 / sqrt(64) = 16 / 8 = $2. Thus z = (51 - 48) / 2 = +1.50, giving P(x-bar > 51) = 1 - 0.9332 = 0.0668.",
       "choiceRationales": [
-        "Using sigma = 16 forgets to divide by sqrt(64) = 8 when finding the variability of the sample mean.",
+        "0.4256 uses sigma = $16, the spread of single checkout totals; a mean of 64 customers varies far less, so its standard error is 16 divided by sqrt(64) before standardizing.",
         "Best answer. By the CLT (n = 64 >= 30), SE = 16/8 = 2, z = (51 - 48)/2 = 1.50, and upper tail = 0.0668.",
-        "Using SE = 1 incorrectly divides 16 by 16 instead of sqrt(64) = 8, doubling the true z-score.",
+        "0.0013 uses a standard error of $1, which comes from dividing 16 by 16 instead of by sqrt(64) = 8; halving the SE doubles z and makes the tail probability far too small.",
         "Even for right-skewed populations, n = 64 is large enough for the Central Limit Theorem to make x-bar approximately normal."
       ],
       "references": [
@@ -44182,7 +44182,7 @@
       "choiceRationales": [
         "Lower sampling variability improves precision around theta and does not introduce bias when the distribution remains centered at theta.",
         "Estimator A is centered at theta so it is unbiased; its weakness is larger variability rather than systematic bias.",
-        "Equal means establish equal unbiasedness, not equal precision; precision is governed by sampling distribution spread.",
+        "Being centered on theta makes both estimators unbiased, but precision is about spread: Estimator A's SD of 0.14 is almost three times Estimator B's 0.05, so their precision differs.",
         "Best answer. Both center at theta (unbiased), and B smaller SD (0.05 vs. 0.14) gives tighter precision around theta."
       ],
       "references": [
@@ -44286,9 +44286,9 @@
       "rationale": "Checking Large Counts: np = 400(0.36) = 144 >= 10 and n(1 - p) = 400(0.64) = 256 >= 10, so p-hat is approximately normal. Its standard deviation is sqrt(0.36 * 0.64 / 400) = sqrt(0.2304 / 400) = 0.48 / 20 = 0.024.",
       "choiceRationales": [
         "The 10 percent condition compares sample size n to the statewide voter population, not np to sample size n.",
-        "0.048 divides 0.48 by 10 instead of sqrt(400) = 20, doubling the true standard deviation of p-hat.",
+        "0.048 divides 0.48 by 10 instead of sqrt(400) = 20, which is the standard deviation for a sample of 100 rather than 400; it doubles the true spread of p-hat.",
         "Best answer. Both expected counts exceed 10, and SD(p-hat) = sqrt(0.36 * 0.64 / 400) = 0.024.",
-        "0.000576 is the variance of p-hat before taking the square root to obtain the standard deviation."
+        "0.000576 is p(1 - p)/n, the variance of p-hat; a standard deviation is the square root of the variance, so this value is in squared units and far too small."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -44392,8 +44392,8 @@
       "choiceRationales": [
         "Best answer. SE = sqrt(0.24/250) = 0.03098, ME = 1.96 * 0.03098 = 0.0607, giving (0.5393, 0.6607).",
         "0.0310 is one standard error alone and omits multiplying by the 95 percent critical value z* = 1.96.",
-        "0.0509 uses the 90 percent critical value z* = 1.645 instead of the 95 percent critical value 1.96.",
-        "0.0798 uses the 99 percent critical value z* = 2.576 instead of the requested 95 percent level."
+        "0.0509 multiplies the standard error by z* = 1.645, the 90 percent critical value; a 95 percent interval needs z* = 1.96, so this margin of error is too small.",
+        "0.0798 multiplies the standard error by z* = 2.576, the 99 percent critical value; the requested 95 percent level uses z* = 1.96, so this interval is wider than needed."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -44495,9 +44495,9 @@
       "answerIndex": 3,
       "rationale": "Solving 1.96 * sqrt(0.25 / n) <= 0.04 gives n >= (1.96 / 0.04)^2 * 0.25 = 49^2 * 0.25 = 2,401 * 0.25 = 600.25. To guarantee the margin of error does not exceed 0.04, always round up to n = 601 households.",
       "choiceRationales": [
-        "1,068 corresponds to a tighter 0.03 margin of error rather than the specified 0.04 bound.",
-        "Rounding down to 600 leaves ME = 0.040008, which slightly exceeds the strict 0.04 ceiling.",
-        "423 applies the 90 percent critical value 1.645 instead of the 95 percent critical value 1.96.",
+        "1,068 is the sample size for a 0.03 margin of error; a smaller margin requires a larger sample, so this value answers a stricter requirement than the stated 0.04 bound.",
+        "At n = 600 the margin of error is about 0.040008, just above the 0.04 limit; when a sample size must guarantee a maximum error, rounding down leaves the requirement unmet.",
+        "423 uses z* = 1.645, the 90 percent critical value; the stated 95 percent confidence requires z* = 1.96, and a larger critical value calls for a larger sample.",
         "Best answer. n >= (1.96/0.04)^2 * 0.25 = 600.25, which must be rounded up to 601 to keep ME <= 0.04."
       ],
       "references": [
@@ -44600,7 +44600,7 @@
       "answerIndex": 1,
       "rationale": "A confidence interval supplies a range of plausible values for the true parameter p. Because values at or below 0.50 (from 0.47 to 0.50) lie inside (0.47, 0.55), the data do not provide convincing evidence of a majority above 0.50.",
       "choiceRationales": [
-        "The point estimate 0.51 alone ignores sampling variability captured by the full confidence interval.",
+        "The midpoint 0.51 is only the point estimate; a claim about p must account for sampling variability, which is exactly what the full interval (0.47, 0.55) expresses.",
         "Best answer. Values like 0.47 to 0.50 remain plausible within the interval, so majority support is not convincingly established.",
         "Having more interval width above 0.50 does not eliminate 0.50 or lower values as plausible population proportions.",
         "Because values up to 0.55 are also plausible, the interval does not prove support is below 50 percent either."
@@ -44811,9 +44811,9 @@
       "rationale": "A p-value is a conditional probability computed assuming H0 is true: if the true defect proportion really were 0.30, the probability of observing a sample proportion of 0.35 or larger purely from random sampling variation is 0.018.",
       "choiceRationales": [
         "1 minus the p-value does not equal the probability that the population proportion equals the sample statistic 0.35.",
-        "A p-value is P(data | H0), never the posterior probability P(H0 is true | data).",
+        "A p-value is calculated assuming H0 is true, so it cannot be the probability that H0 is true; it describes how surprising the data would be if p really were 0.30.",
         "Best answer. The p-value measures how likely p-hat >= 0.35 is under random sampling if H0: p = 0.30 holds.",
-        "0.018 is a sampling-distribution tail probability, not the observed or true proportion of defective rivets."
+        "0.018 is a tail probability from the sampling distribution of p-hat, not a defect rate; the sample defect proportion here is 0.35, and the p-value says nothing directly about the true rate."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -44918,7 +44918,7 @@
         "Best answer. Null SE = 0.05 yields z = 2.00, and doubling the 0.02275 tail gives two-sided p-value = 0.0455 < 0.05.",
         "0.0228 is only the one-sided upper tail and forgets to double the tail area for the two-sided alternative p != 0.50.",
         "Using p-hat = 0.60 in the denominator belongs to confidence intervals; significance tests use p0 = 0.50 under H0.",
-        "z = 1.00 miscomputes the standard error as 0.10 instead of sqrt(0.25/100) = 0.05."
+        "z = 1.00 uses a standard error of 0.10, twice the null value sqrt(0.50 x 0.50 / 100) = 0.05; overstating the SE halves z and makes strong evidence look weak."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -45020,9 +45020,9 @@
       "answerIndex": 3,
       "rationale": "Power equals 1 - beta = 1 - 0.18 = 0.82, the probability of correctly rejecting H0 when p = 0.62. Increasing sample size n shrinks the standard error, separating the null and alternative distributions and raising power.",
       "choiceRationales": [
-        "Lowering alpha makes rejecting H0 stricter, which increases beta and therefore decreases power.",
+        "Power = 1 - beta = 0.82 here, but lowering alpha from 0.05 to 0.01 makes rejection harder, which raises beta and lowers power; a stricter level trades fewer Type I errors for more Type II errors.",
         "0.95 equals 1 - alpha (not 1 - beta), and larger samples increase rather than decrease statistical power.",
-        "Power is 1 - beta rather than beta - alpha, and power depends strongly on sample size n.",
+        "0.13 = 0.18 - 0.05 mixes the two error probabilities, but power is defined from beta alone as 1 - beta; sample size also matters, since it controls how precisely a test can detect a real difference.",
         "Best answer. Power = 1 - beta = 0.82, and larger sample sizes reduce SE and make true effects easier to detect."
       ],
       "references": [
@@ -45125,9 +45125,9 @@
       "answerIndex": 1,
       "rationale": "For independent samples, the variance of p-hat1 - p-hat2 is the sum of the two variances: (0.60)(0.40)/100 + (0.40)(0.60)/200 = 0.0024 + 0.0012 = 0.0036. Taking the square root gives SD = sqrt(0.0036) = 0.060.",
       "choiceRationales": [
-        "Variances always add—never subtract—for the difference between two independent sample proportions.",
+        "0.035 is sqrt(0.0024 - 0.0012), but the variability of a difference grows rather than shrinks: each independent sample adds its own random error, so the two variances must be added.",
         "Best answer. Adding variances gives 0.0024 + 0.0012 = 0.0036, whose square root is exactly 0.060.",
-        "Adding individual SDs (0.049 + 0.035 = 0.084) ignores that variances, not standard deviations, add.",
+        "0.084 = 0.049 + 0.035 adds the standard deviations directly; independent random errors combine through their variances, so the SDs are squared, added, and then square-rooted.",
         "0.0036 is the variance of the difference; taking the square root yields the standard deviation of 0.060."
       ],
       "references": [
@@ -45230,9 +45230,9 @@
       "answerIndex": 3,
       "rationale": "The unpooled standard error is SE = sqrt(0.45*0.55/200 + 0.35*0.65/200) = sqrt(0.0012375 + 0.0011375) = sqrt(0.002375) = 0.048734. Multiplying by 1.96 gives ME = 0.09552, so the 95 percent CI is (0.0045, 0.1955).",
       "choiceRationales": [
-        "0.1255 applies z* = 2.576 (99 percent confidence) instead of the requested 95 percent level.",
+        "0.1255 multiplies the standard error by z* = 2.576, the critical value for 99 percent confidence; the stated 95 percent level calls for z* = 1.96, which gives a narrower interval.",
         "0.0487 is the standard error alone without multiplying by z* = 1.96 for a 95 percent confidence level.",
-        "0.0802 applies z* = 1.645 (90 percent confidence) instead of z* = 1.96 (95 percent confidence).",
+        "0.0802 multiplies the standard error by z* = 1.645, the critical value for 90 percent confidence; a 95 percent interval needs the larger critical value 1.96 to capture p_A - p_B more often.",
         "Best answer. SE = 0.04873 and ME = 1.96 * 0.04873 = 0.0955, yielding (0.0045, 0.1955)."
       ],
       "references": [
@@ -45440,10 +45440,10 @@
       "answerIndex": 1,
       "rationale": "A significance test assumes H0 is true—that both populations share one common proportion p. Combining all successes across both samples yields p_c, the best single estimate of that shared null proportion for computing the null standard error.",
       "choiceRationales": [
-        "Pooling works for unequal or equal sample sizes and does not alter either n1 or n2.",
+        "Pooling combines the successes and trials from both samples into one estimate of p; it works with equal or unequal sample sizes and never changes n1 or n2.",
         "Best answer. Under H0, both populations share a single true p, so combining both samples gives the best estimate p_c.",
         "Confidence intervals do not assume p1 = p2, so two-proportion confidence intervals use unpooled p-hat1 and p-hat2.",
-        "The sign of z depends solely on p-hat1 - p-hat2, not on whether the denominator uses p_c."
+        "The sign of z comes from the numerator p-hat1 - p-hat2, which can be negative; the pooled proportion appears only in the standard error, which is positive whether or not pooling is used."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -45547,8 +45547,8 @@
       "choiceRationales": [
         "Best answer. p_c = 0.50 yields pooled SE = sqrt(0.005) = 0.07071 and z = 0.20 / 0.07071 = 2.83 (p = 0.0047).",
         "z = 2.00 uses SE = 0.10, which incorrectly adds the standard errors instead of adding the variances.",
-        "p_c must combine successes and trials from both groups ((60+40)/200 = 0.50), not just App X.",
-        "z = 1.41 halves the true z-statistic by mistaking the variance factor 2/100 for 4/100."
+        "0.60 is App X's own success rate; under H0 both apps share one proportion, so the pooled estimate must combine the successes and trials from both groups, (60 + 40) / 200.",
+        "1.41 is exactly half the correct statistic, which means the standard error used was twice as large as it should be; the pooled SE is sqrt(p_c(1 - p_c)(1/100 + 1/100)), with no extra factors."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -45653,7 +45653,7 @@
         "df = rc - 1 = 11 applies to goodness-of-fit across 12 single-variable categories, not a 3 x 4 contingency table.",
         "A chi-square test for homogeneity requires separate independent samples from distinct populations (or randomized treatment groups).",
         "Best answer. One sample measured on two categorical variables requires a chi-square test for independence with df = (3-1)(4-1) = 6.",
-        "Goodness-of-fit compares one categorical variable against hypothesized proportions rather than testing two-variable association."
+        "Goodness-of-fit compares one categorical variable with hypothesized proportions, but this study records two variables on each adult and asks whether they are associated, so it would ignore one variable."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -45755,10 +45755,10 @@
       "answerIndex": 1,
       "rationale": "The expected cell count under H0 is E = (row total x column total) / grand total = (120 x 75) / 300 = 9,000 / 300 = 30. Its chi-square contribution is (O - E)^2 / E = (42 - 30)^2 / 30 = 144 / 30 = 4.80.",
       "choiceRationales": [
-        "0.40 = (42 - 30) / 30 forgets to square the difference (O - E) in the numerator.",
+        "0.40 = (42 - 30) / 30 leaves the difference unsquared; chi-square contributions use (O - E)^2 / E so that deviations in either direction add up instead of canceling.",
         "Best answer. E = (120 * 75)/300 = 30, and the cell contribution is (42 - 30)^2 / 30 = 144 / 30 = 4.80.",
-        "36 miscomputes the expected count; (120 x 75) / 300 equals exactly 30.",
-        "3.43 = 144 / 42 divides by the observed count O instead of the expected count E."
+        "36 is not the expected count: under H0 a cell's expected count is (row total x column total) / grand total, which here is 9,000 / 300; the contribution then follows from that value.",
+        "3.43 = 144 / 42 divides the squared deviation by the observed count; each chi-square contribution is scaled by the expected count E, the count predicted under the null hypothesis."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -45861,8 +45861,8 @@
       "rationale": "Because individual bolt lengths are normal, x-bar is exactly normal with mean 50.0 mm and standard deviation sigma / sqrt(n) = 0.60 / sqrt(36) = 0.10 mm. Standardizing 49.85 gives z = (49.85 - 50.0) / 0.10 = -1.50, with lower-tail area 0.0668.",
       "choiceRationales": [
         "Dividing 0.60 by 12 instead of sqrt(36) = 6 halves the true standard error and doubles the magnitude of z.",
-        "Using 0.60 mm computes the probability for one individual bolt rather than the mean of 36 bolts.",
-        "0.9332 is the probability that the sample mean exceeds 49.85 mm rather than falling below it.",
+        "0.4013 uses the SD of individual bolts, 0.60 mm, which describes one bolt; the mean of 36 bolts varies much less, so its standard deviation is 0.60 divided by sqrt(36).",
+        "0.9332 flips the sign of z: 49.85 mm is below the mean, so its z-score is negative, and 0.9332 is the chance the sample mean lands above 49.85 mm rather than below it.",
         "Best answer. SE = 0.60 / 6 = 0.10 mm yields z = -1.50, and the lower normal tail P(Z < -1.50) equals 0.0668."
       ],
       "references": [
@@ -45967,8 +45967,8 @@
       "choiceRationales": [
         "Using z* = 1.96 ignores the extra uncertainty from estimating unknown sigma with sample standard deviation s.",
         "Best answer. SE = 8.0/5 = 1.60 mg and ME = 2.064 * 1.60 = 3.30 mg, producing (90.70, 97.30) mg.",
-        "1.60 mg is one standard error alone and omits multiplying by the critical value t* = 2.064.",
-        "16.51 mg multiplies t* by s directly without dividing s by sqrt(25) = 5."
+        "1.60 mg is one standard error, not a margin of error; a 95 percent interval must reach about two standard errors from the estimate, so the SE is multiplied by t* = 2.064.",
+        "16.51 = 2.064 x 8.0 uses the SD of individual pods as if it were the standard error; the uncertainty in a sample mean is s divided by sqrt(25), which is much smaller."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -46385,9 +46385,9 @@
       "answerIndex": 3,
       "rationale": "Because each athlete provides both measurements, the two sets of times are paired rather than independent. Analyzing the 18 within-athlete differences (Insole A minus Insole B) calls for a matched-pairs (one-sample) t-test with df = 18 - 1 = 17.",
       "choiceRationales": [
-        "Chi-square tests analyze counts in categorical tables, not quantitative differences in paired mile times.",
-        "A two-sample t-test requires two independent groups and ignores the strong within-athlete pairing.",
-        "Mile times are quantitative measurements rather than binary categorical outcomes for a proportion test.",
+        "Mile times are quantitative measurements, while chi-square tests analyze counts in categories; turning times into a table would discard the paired differences the design was built to produce.",
+        "A two-sample t-test assumes two independent groups, but each athlete ran in both insoles; treating the 36 runs as independent ignores that runner-to-runner differences cancel within each pair.",
+        "Mile times are quantitative, so reducing them to which run was faster throws away how much faster; a proportion test fits yes/no outcomes, not measured times.",
         "Best answer. Within-subject repeated measures form paired data analyzed by a one-sample t-test on differences with df = 17."
       ],
       "references": [
@@ -46490,10 +46490,10 @@
       "answerIndex": 1,
       "rationale": "For matched pairs, SE = s_d / sqrt(n) = 6.0 / sqrt(16) = 1.50 bpm, so t = (4.5 - 0) / 1.50 = 3.00 on df = n - 1 = 15. Since P(t_15 >= 3.00) = 0.0045 < 0.005, there is strong evidence of a heart-rate reduction.",
       "choiceRationales": [
-        "0.75 = 4.5 / 6.0 forgets to divide s_d by sqrt(16) = 4 to obtain the standard error of d-bar.",
+        "0.75 = 4.5 / 6.0 divides by the SD of individual differences; the test statistic needs the standard error of d-bar, s_d / sqrt(16), which measures how much a mean of 16 differences varies.",
         "Best answer. SE = 6.0/4 = 1.50 gives t = 4.5/1.50 = 3.00 with df = 16 - 1 = 15 (p = 0.0045 < 0.005).",
-        "A matched-pairs test operates on 16 difference scores, so df = 16 - 1 = 15 rather than 30.",
-        "t = 12.00 divides s_d by 16 instead of sqrt(16) = 4 and misstates df as n rather than n - 1."
+        "df = 30 treats the before and after readings as two independent samples; a matched-pairs test works on one list of 16 differences, so its degrees of freedom come from that single list.",
+        "12.00 divides s_d by 16 rather than sqrt(16) and also uses df = n; both errors overstate the evidence, since the SE of a mean shrinks with sqrt(n) and df for one sample is n - 1."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -46596,7 +46596,7 @@
       "rationale": "A two-sided test rejects H0: mu = 120 at significance level alpha if and only if the (1 - alpha) confidence interval excludes 120. Because 0.01 < 0.032 < 0.05, H0 is rejected at alpha = 0.05 (95% CI excludes 120) but not at alpha = 0.01 (99% CI includes 120).",
       "choiceRationales": [
         "Because p = 0.032 < 0.05 rejects H0 at the 5 percent level, 120 cannot lie inside the 95 percent CI.",
-        "At alpha = 0.01, p = 0.032 > 0.01 fails to reject H0, so 120 must remain inside the 99 percent CI.",
+        "A 99 percent interval excludes 120 only if the two-sided p-value is below 0.01; here p = 0.032 is above 0.01, so the wider 99 percent interval must still contain 120.",
         "A 99 percent CI is always wider than a 95 percent CI from the same data, so it can never exclude a value the 95 percent CI keeps.",
         "Best answer. Since 0.01 < p = 0.032 < 0.05, 120 lies outside the 95 percent CI but inside the wider 99 percent CI."
       ],
@@ -46703,7 +46703,7 @@
         "Variances add rather than subtract when finding the spread of a difference between independent sample means.",
         "Adding the individual standard errors (1.0 + 1.0 = 2.0) fails to combine them in quadrature via variances.",
         "Best answer. SE = sqrt(36/36 + 25/25) = sqrt(1 + 1) = sqrt(2) = 1.414 mpg.",
-        "7.810 = sqrt(36 + 25) forgets to divide each sample variance by its respective sample size."
+        "7.810 = sqrt(36 + 25) adds the sample variances without dividing each by its sample size; the standard error of a mean shrinks as n grows, so each variance is divided by its own n first."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -46805,10 +46805,10 @@
       "answerIndex": 1,
       "rationale": "Compute SE = sqrt(36/30 + 64/30) = sqrt(100/30) = sqrt(3.3333) = 1.8257. Multiplying by t* = 2.005 yields ME = 2.005(1.8257) = 3.6606, so the 95 percent confidence interval is 5.0 +/- 3.66, or (1.34, 8.66) points.",
       "choiceRationales": [
-        "1.83 points is one standard error alone and omits the 95 percent critical value t* = 2.005.",
+        "1.83 points is one standard error, not a margin of error; a 95 percent interval multiplies the SE by the critical value t* = 2.005, roughly doubling its width.",
         "Best answer. SE = sqrt(100/30) = 1.826 and ME = 2.005 * 1.826 = 3.66, giving (1.34, 8.66) points.",
         "5.14 adds the two individual standard errors (1.095 + 1.461) before multiplying by t*, inflating the width.",
-        "20.05 uses sqrt(36 + 64) = 10 without dividing the sample variances by n = 30."
+        "20.05 = 2.005 x 10 uses sqrt(36 + 64), the spread of individual scores, without dividing each variance by n = 30; the SE of a difference in means is far smaller than that."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -46912,8 +46912,8 @@
       "choiceRationales": [
         "Best answer. Unpooled Welch t-procedures avoid the risky equal-variance assumption while remaining accurate across unequal spreads.",
         "Welch degrees of freedom are at most n1 + n2 - 2 (the pooled df), so Welch is not automatically narrower than pooling.",
-        "Independence between the two samples remains strictly required for any two-sample t-procedure.",
-        "Welch uses a t-distribution with fractional degrees of freedom, not the standard normal z-distribution."
+        "Independence between the two samples is still required for any two-sample t-procedure; Welch's adjustment concerns how the standard error and df are computed, not whether the samples may be linked.",
+        "Welch's procedure uses a t-distribution with an estimated, often fractional, df, and even that is an approximation; no two-sample t-procedure makes the statistic exactly standard normal."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -47015,7 +47015,7 @@
       "answerIndex": 2,
       "rationale": "While (2.1, 6.9) gives convincing evidence that Brand A lasts longer than Brand B (since the entire interval is above 0), values between 2.1 and 5.0 thousand miles are plausible. Thus the interval does NOT prove an advantage of at least 5,000 miles.",
       "choiceRationales": [
-        "Containing 5.0 means 5.0 is one plausible value, not a lower bound on all plausible differences.",
+        "5.0 lying inside the interval makes it plausible, but so are values from 2.1 to 4.9 thousand miles; supporting at least 5,000 would require every plausible value to be 5.0 or more.",
         "Excluding 0 establishes a difference above 0, not a difference exceeding an arbitrary higher benchmark like 5,000 miles.",
         "Best answer. Plausible values from 2.1 to 4.99 thousand miles fall below 5,000, so the >= 5,000-mile claim is not established.",
         "The midpoint is always below the upper endpoint; the relevant benchmark is whether the entire interval lies above 5.0."
@@ -47123,7 +47123,7 @@
         "The interval (0.4, 0.8) clearly excludes 0 and p < 0.0001, so the difference is definitely statistically significant.",
         "Best answer. Huge n makes a 0.6-point effect statistically significant, but effect size determines practical value.",
         "A tiny p-value measures strength of evidence against H0 = 0, not the real-world magnitude or cost-effectiveness of the gain.",
-        "Large sample sizes shrink—rather than inflate—the standard error, increasing precision."
+        "Larger samples shrink the standard error, because SE involves dividing by sqrt(n); a sample of 40,000 makes the estimate more precise, which is why even a tiny gain shows up clearly."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -47330,10 +47330,10 @@
       "answerIndex": 2,
       "rationale": "Compute SE = sqrt(12^2 / 16 + 20^2 / 25) = sqrt(9 + 16) = sqrt(25) = 5.0 ms. Thus t = (240 - 250) / 5.0 = -2.00. The conservative degrees of freedom take the smaller of n1 - 1 and n2 - 1: min(15, 24) = 15.",
       "choiceRationales": [
-        "t = -1.43 incorrectly adds the individual SEs (3 + 4 = 7) instead of computing sqrt(3^2 + 4^2) = 5.",
-        "Conservative df uses min(n1 - 1, n2 - 1) = 15 rather than the larger group df = 24.",
+        "-1.43 = -10 / 7 adds the two standard errors, 3 + 4; for independent samples the variances add, so the SE is sqrt(3^2 + 4^2) = 5, not the sum of the SEs.",
+        "df = 24 uses the larger group; the conservative rule takes the smaller of n1 - 1 and n2 - 1 so the critical value is never too small and the stated confidence or significance level is protected.",
         "Best answer. SE = sqrt(9 + 16) = 5.0 yields t = -10/5 = -2.00, and conservative df = min(16 - 1, 25 - 1) = 15.",
-        "df = 39 = n1 + n2 - 2 applies only to the pooled equal-variance t-test, not the conservative bound."
+        "df = 39 = n1 + n2 - 2 belongs to the pooled test that assumes equal variances; with s1 = 12 and s2 = 20, the unpooled test with a conservative df is the appropriate choice."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -47436,9 +47436,9 @@
       "rationale": "Here SE = sqrt(25/30 + 25/30) = 1.291 and t = (18.4 - 15.2) / 1.291 = 2.479, with p = 0.016 < 0.05. Rejecting H0 supports a causal advantage of Plan A for cyclists like these volunteers, without generalizing to all adults.",
       "choiceRationales": [
         "Best answer. Because p = 0.016 < 0.05 in a randomized experiment, Plan A causes higher mean gain among similar cyclists.",
-        "The stated significance level is alpha = 0.05, and 0.016 < 0.05 clearly leads to rejecting H0.",
+        "The test is run at the stated alpha = 0.05, not 0.01; switching to a stricter level after seeing the p-value changes the rules, and 0.016 is below the stated 0.05.",
         "Because subjects were volunteer cyclists rather than a random sample of all adults, broad population generalization is unsupported.",
-        "A p-value of 0.016 is not the probability that the null hypothesis is true."
+        "A p-value is computed assuming H0 is true: it is the chance of results this extreme if the plans were equal, not the probability that the plans are equal."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -47540,7 +47540,7 @@
       "answerIndex": 2,
       "rationale": "A complete scatterplot description covers direction (positive), form (curved/nonlinear), strength (strong because points hug the curve tightly), and unusual features (the cold-holiday outlier breaking the overall pattern).",
       "choiceRationales": [
-        "A tight curved band represents a strong nonlinear relationship, not a weak linear one.",
+        "Strength describes how tightly points follow the pattern, not how steep it is; a tight curved band is a strong nonlinear relationship, and this description also omits the holiday outlier.",
         "Upward-sloping sales with traffic is positive rather than negative, and a parabolic band is nonlinear rather than linear.",
         "Best answer. It accurately reports strength (strong), direction (positive), form (curved nonlinear), and the outlier.",
         "A parabolic trend is nonlinear, and a point with low sales despite high traffic departs sharply from the curve rather than confirming it."
@@ -47646,7 +47646,7 @@
       "rationale": "A megaphone or fan shape in a residual plot indicates that the spread of residuals grows with x, violating the equal-variance condition for linear regression inference and reducing prediction precision at high truck weights.",
       "choiceRationales": [
         "Best answer. Fanning residuals show unequal vertical spread across x, violating the constant-variance condition.",
-        "A fan pattern signals changing spread rather than a systematic U-shaped or curved mean departure.",
+        "A fan shape means the spread of residuals changes with x; curvature would show up as a systematic U or arch in the residuals, and the usual remedy for curvature is a transformation.",
         "Residuals from any least-squares line always sum to zero even when variance or linearity assumptions fail badly.",
         "Residuals naturally take values beyond +/- 1 SD; the violation here is unequal spread across x, not a calculation bug."
       ],
@@ -47750,9 +47750,9 @@
       "answerIndex": 3,
       "rationale": "By convention, the explanatory (predictor) variable—here ocean surface temperature—is plotted on the horizontal x-axis to predict or explain changes in the response variable (bleaching severity) on the vertical y-axis.",
       "choiceRationales": [
-        "The response (outcome) variable belongs on the vertical y-axis, not the horizontal x-axis.",
+        "Outcomes go on the vertical axis: the response variable is plotted as y so the graph shows how it changes as the explanatory variable on the horizontal axis changes.",
         "Axis assignment is governed by explanatory versus response roles, never by which variable has a wider numerical range.",
-        "Unlike correlation r, the least-squares regression line changes when x and y are swapped.",
+        "Correlation is symmetric in x and y, but the least-squares line is not; swapping the variables gives a different line, because the line minimizes vertical distances for whichever variable is plotted as y.",
         "Best answer. The explanatory variable (ocean surface temperature) belongs on the horizontal x-axis."
       ],
       "references": [
@@ -47857,8 +47857,8 @@
       "choiceRationales": [
         "A positive r contradicts the negative regression slope (-0.045), which proves retention decreases as cycles increase.",
         "Best answer. Taking sqrt(0.8464) = 0.92 and matching the negative slope (-0.045) gives r = -0.92.",
-        "Negating r^2 forgets to take the square root; r^2 = 0.8464 corresponds to |r| = 0.92.",
-        "The slope b1 = -0.045 depends on measurement units and does not equal the unitless correlation r."
+        "-0.8464 is minus r-squared, not r; r-squared is the square of the correlation, so r has the size of its square root and the sign of the regression slope.",
+        "-0.045 is the slope, which is measured in percent per cycle and depends on units; r is unitless, always between -1 and 1, and equals the slope only when both variables have the same SD."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -47962,7 +47962,7 @@
       "choiceRationales": [
         "Multiplying by a positive constant (0.0929 > 0) preserves direction; only multiplying one variable by a negative flips r.",
         "Unlike regression slope b1, correlation r is unitless and does not multiply by conversion factor 0.0929.",
-        "Adding a flat $25 surcharge shifts every y-value equally and has zero effect on correlation.",
+        "Adding $25 to every bill moves all the y-values up together, so each bill's distance from the mean bill is unchanged; z-scores, and therefore r, stay exactly the same.",
         "Best answer. Positive linear unit conversions and additive shifts leave z-scores—and thus correlation r—strictly unchanged."
       ],
       "references": [
@@ -48065,10 +48065,10 @@
       "answerIndex": 2,
       "rationale": "Because r averages products of z-scores, one point with very large z_x and z_y dominates the sum and can create an illusory r near 1 even when the main cloud has virtually no linear trend, demonstrating that r is non-resistant.",
       "choiceRationales": [
-        "Just like the mean and SD, correlation r is strongly sensitive—not resistant—to outliers.",
+        "Correlation is not resistant: one point far from the cloud has very large z-scores in both directions, so its product dominates the sum and can push r from near 0 to near 1.",
         "An extreme point creates an artificial two-cluster line rather than proving a genuine linear law across the domain.",
         "Best answer. A single point far from the cloud can inflate r dramatically, proving correlation is not resistant to outliers.",
-        "Always plot the scatterplot: r = 0.94 here masks an uncorrelated cloud plus one extreme outlier."
+        "r = 0.94 here is created by a single point; the cloud of 20 points has r near 0, so a high correlation says nothing certain about the shape of most of the data. Always look at the plot."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -48170,10 +48170,10 @@
       "answerIndex": 1,
       "rationale": "The slope is b1 = r(s_y / s_x) = -0.80(4 / 5) = -0.64 min/mi. Since the LSRL always passes through (x-bar, y-bar) = (25, 46), the y-intercept is b0 = y-bar - b1(x-bar) = 46 - (-0.64)(25) = 46 + 16 = 62.0, giving y-hat = 62.0 - 0.64x.",
       "choiceRationales": [
-        "Computing -0.80(5/4) = -1.00 inverts the ratio s_y / s_x into s_x / s_y.",
+        "-1.00 = -0.80(5/4) puts s_x over s_y; the slope converts a change in miles into minutes, so it must be r times s_y / s_x, and the intercept then changes as well.",
         "Best answer. b1 = -0.80(4/5) = -0.64 and b0 = 46 - (-0.64)(25) = 62.0, yielding y-hat = 62.0 - 0.64x.",
         "Dropping the negative sign on r predicts slower finish times for higher mileage, contradicting r = -0.80.",
-        "The y-intercept is y-bar - b1(x-bar), not y-bar itself, unless x-bar happens to equal 0."
+        "Setting the intercept to 46 makes the line pass through (0, 46) instead of (25, 46); the least-squares line goes through the point of means, so the intercept is y-bar minus the slope times x-bar."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -48276,9 +48276,9 @@
       "rationale": "First compute predicted bill y-hat = -65 + 2.8(80) = -65 + 224 = $159. The residual is e = y - y-hat = 148 - 159 = -$11. Because predicted ($159) exceeded actual ($148), the model overpredicted the electricity bill by $11.",
       "choiceRationales": [
         "Best answer. y-hat = $159 gives residual e = 148 - 159 = -$11, meaning the line overpredicted by $11.",
-        "+$11 reverses the residual formula into y-hat - y instead of actual minus predicted (y - y-hat).",
-        "A negative residual means actual < predicted, which corresponds to overprediction rather than underprediction.",
-        "The predicted value at x = 80 is $159, not $0, so the residual is -$11 rather than +$148."
+        "+$11 computes predicted minus actual; a residual is actual minus predicted, so when the line's prediction is larger than the actual bill the residual must be negative.",
+        "A negative residual means the actual bill fell below the predicted bill, so the line guessed too high; calling that underprediction reverses what the sign of a residual tells you.",
+        "+$148 treats the prediction as $0; the residual compares the actual bill with the line's prediction at x = 80, which is -65 + 2.8(80), not zero."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -48380,7 +48380,7 @@
       "answerIndex": 2,
       "rationale": "Predicting at x = 120 months goes far beyond the observed data domain of 2 to 14 months (extrapolation). Tree growth rates typically slow and curve over ten years, so linear trends observed in early months rarely persist that far out.",
       "choiceRationales": [
-        "Regression equations accept any continuous x-value within the observed domain, not just integers.",
+        "A regression line accepts any x-value, whole or fractional; restricting x to integers is not a rule of regression, so it cannot explain why this particular prediction is untrustworthy.",
         "Even a high r inside 2 to 14 months does not justify extrapolating far outside the observed x-values.",
         "Best answer. Extrapolating to 120 months assumes a linear pattern holds far outside the observed 2-to-14-month range.",
         "A nonzero y-intercept does not cause the issue; predicting far beyond the sampled x-range is the core flaw."
@@ -48488,7 +48488,7 @@
         "Regression models describe average trends, not exact deterministic drops or proven causation for every single vehicle.",
         "Best answer. It correctly uses predicted/average language and pairs a 1,000-mile increase in x with a $215 drop in y-hat.",
         "This reverses x and y; slope measures change in predicted y per 1-unit increase in x, not vice versa.",
-        "The y-intercept $28,400 (not the slope -215) corresponds to x = 0 miles."
+        "The value of y-hat at x = 0 is the intercept, $28,400, not the slope; the slope describes a change in predicted price, not a price at any single mileage."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -48590,8 +48590,8 @@
       "answerIndex": 3,
       "rationale": "The coefficient of determination is r^2 = 1 - SSE / SST = 1 - 1,440 / 8,000 = 1 - 0.18 = 0.82. This means 82 percent of the variability in daily bakery revenue is accounted for by the linear relationship with foot traffic.",
       "choiceRationales": [
-        "r^2 quantifies explained variation in the response variable y, not causal determination of x by y.",
-        "0.18 = SSE / SST is the unexplained fraction of variability rather than r^2.",
+        "r^2 describes the share of variation in the response, revenue, explained by the linear model; it says nothing about causation, and this wording also reverses the roles of the two variables.",
+        "0.18 = SSE / SST is the fraction of revenue variability left unexplained by the line; the explained fraction is what remains after removing that share from the whole.",
         "0.906 = sqrt(0.82) is |r|, and neither r nor r^2 measures the percentage of data points lying on the line.",
         "Best answer. r^2 = 1 - 1,440/8,000 = 0.82, meaning 82 percent of revenue variation is explained by the linear model."
       ],
@@ -48696,9 +48696,9 @@
       "rationale": "The standard deviation of residuals s measures the typical size of a prediction error (y - y-hat): actual apartment utility costs typically deviate from the least-squares regression line predictions by approximately $14.50.",
       "choiceRationales": [
         "Unexplained variation percentage is (1 - r^2) * 100 = 26 percent, whereas s is measured in response units (dollars).",
-        "Change in predicted y per unit x is the regression slope b1, not the residual standard deviation s.",
+        "The change in predicted cost per extra square foot is the slope b1; s is the typical size of a residual, so it describes prediction error, not a rate of change.",
         "Best answer. Residual standard deviation s = $14.50 gives the typical magnitude of prediction errors around the LSRL.",
-        "The mean of all least-squares residuals is always 0, never +$14.50."
+        "Least-squares residuals always average exactly 0, because the line balances points above and below it; s instead measures the typical size of residuals, ignoring their signs."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -48803,7 +48803,7 @@
         "Best answer. An extreme x-value far off the existing line has high leverage and pulls the regression slope downward.",
         "A high-leverage point leaves the slope unchanged only when it lies directly along the existing line, not far below it.",
         "Because x = 28 is far from x-bar, Student K primarily tilts the slope rather than acting as a central vertical outlier.",
-        "Falling far below the linear trend weakens linear fit and lowers r^2 rather than raising it."
+        "A point far below the trend weakens the linear fit and pulls the line toward itself, so it lowers r^2 and changes the slope; a wider x-range helps only when the new point follows the pattern."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -48905,9 +48905,9 @@
       "answerIndex": 3,
       "rationale": "The test statistic for population slope is t = (b1 - 0) / SE(b1) = 18.6 / 6.2 = 3.00. Simple linear regression estimates two parameters (b0 and b1), leaving df = n - 2 = 22 - 2 = 20; P(|t_20| >= 3.00) = 0.007 < 0.05, so reject H0.",
       "choiceRationales": [
-        "The hypothesis tests population slope beta1 = 0 using b1 = 18.6, not the intercept b0 = 120.",
+        "19.35 = 120 / 6.2 uses the intercept b0; the hypothesis concerns the slope beta1, so the statistic must be built from the slope estimate b1 and its own standard error.",
         "Linear regression slope inference uses df = n - 2 = 20 rather than n - 1 = 21 because both slope and intercept are estimated.",
-        "0.33 divides SE(b1) by b1 instead of dividing b1 by SE(b1).",
+        "0.33 = 6.2 / 18.6 inverts the statistic; t counts how many standard errors the slope estimate lies from 0, so b1 goes in the numerator and SE(b1) in the denominator.",
         "Best answer. t = 18.6 / 6.2 = 3.00 with df = n - 2 = 20, giving two-sided p = 0.007 < 0.05."
       ],
       "references": [
@@ -49005,7 +49005,7 @@
         "3.40 plus or minus 0.980, using z* = 1.96 instead of t*.",
         "3.40 plus or minus 1.066, or (2.334, 4.466) mm per gram.",
         "3.40 plus or minus 0.258, dividing SE(b1) by sqrt(17) again.",
-        "3.40 plus or minus 1.055, using df = 16 (t* = 2.120)."
+        "3.40 plus or minus 1.060, using df = 16 (t* = 2.120)."
       ],
       "answerIndex": 1,
       "rationale": "Because SE(b1) = 0.50 already incorporates sample size, the 95 percent CI for beta1 is b1 +/- t* * SE(b1) with df = n - 2 = 15: 3.40 +/- 2.131(0.50) = 3.40 +/- 1.0655, giving (2.334, 4.466) mm per gram.",
@@ -49013,7 +49013,7 @@
         "Slope intervals require the t-distribution with df = n - 2 rather than the standard normal critical value z* = 1.96.",
         "Best answer. With df = 17 - 2 = 15 and t* = 2.131, ME = 2.131(0.50) = 1.066, yielding (2.334, 4.466).",
         "SE(b1) from regression output is already a standard error and must never be divided by sqrt(n) a second time.",
-        "Simple linear regression has df = n - 2 = 15 (t* = 2.131), not df = n - 1 = 16."
+        "1.060 = 2.120(0.50) uses df = n - 1 = 16; a regression slope interval has df = n - 2 = 15 because two parameters are estimated, so t* = 2.131 and ME = 1.066."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
@@ -49118,7 +49118,7 @@
         "Best answer. Straightening y against x via ln(y) indicates an exponential model ln(y-hat) = a + bx.",
         "Linearity in ln(y) versus x proves the raw (x, y) relationship is curved exponentially rather than linearly.",
         "A power model requires both variables to be log-transformed (ln(y) vs. ln(x)), whereas here x was left untransformed.",
-        "Constant multiplicative growth per hour defines an exponential curve rather than a quadratic polynomial."
+        "A quadratic model describes growth whose rate changes by a steady amount, while constant multiplicative growth per hour, confirmed by a straight x versus ln(y) plot, is the signature of a different model."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",

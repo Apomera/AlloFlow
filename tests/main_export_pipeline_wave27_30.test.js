@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const { parse } = require('@babel/parser');
@@ -1050,7 +1051,7 @@ describe('Wave 30 · Submission Inbox & 4-Mirror Runtime Bundle Parity', () => {
       'view_submission_inbox_module.js',
       'doc_pipeline_module.js',
     ];
-    const dirs = ['.', 'desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'];
+    const dirs = presentCopies(['.', 'desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']);
     const sha = (rel) => createHash('sha256').update(readFileSync(resolve(ROOT, rel))).digest('hex');
 
     for (const b of bundles) {

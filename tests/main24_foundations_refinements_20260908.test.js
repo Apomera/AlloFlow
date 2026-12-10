@@ -34,11 +34,12 @@ const faq=(overrides={})=>({
   audioRef:{current:null},playbackSessionRef:{current:null},setVoiceSpeed:noop,setIsPlaying:noop,setPlayingContentId:noop,
   handleToggleIsEditingFaq:noop,handleFaqChange:noop,handleSpeak:noop,getRows:()=>1,splitTextToSentences:split,formatInteractiveText:s=>s,...overrides
 });
+// f52629f8cb added an sr-only action-notice status ahead of the visible audio notice (a <p role=status>).
 describe('FAQ audio request ownership and recovery',()=>{
   it('reports unavailable audio tools and allows retry after they load',async()=>{
     mount('FaqView',faq());click(byText('Save audio'));expect(host.textContent).toContain('still loading');
     window.__alloPrepareReadAloud=vi.fn(async()=>({ok:true}));
-    click(byText('Save audio'));await settle();expect(host.querySelector('[role=status]').textContent).toContain('saved for all');
+    click(byText('Save audio'));await settle();expect(host.querySelector('p[role=status]').textContent).toContain('saved for all');
   });
   it('catches save failures and retries without duplicate submissions',async()=>{
     const pending=deferred();window.__alloPrepareReadAloud=vi.fn(()=>pending.promise);
@@ -56,7 +57,7 @@ describe('FAQ audio request ownership and recovery',()=>{
   it('announces partial preparation rather than claiming everything is saved',async()=>{
     window.__alloPrepareReadAloud=vi.fn(async()=>({ok:false,remaining:1}));
     mount('FaqView',faq());click(byText('Save audio'));await settle();
-    expect(host.querySelector('[role=status]').textContent).toContain('still missing');
+    expect(host.querySelector('p[role=status]').textContent).toContain('still missing');
   });
   it('stops its own save through an AbortSignal',async()=>{
     const pending=deferred();window.__alloPrepareReadAloud=vi.fn(()=>pending.promise);
@@ -64,7 +65,7 @@ describe('FAQ audio request ownership and recovery',()=>{
     const signal=window.__alloPrepareReadAloud.mock.calls[0][2].signal;
     click(host.querySelector('button[aria-busy=true]'));expect(signal.aborted).toBe(true);
     await act(async()=>pending.resolve({ok:false,remaining:1}));
-    expect(host.querySelector('[role=status]').textContent).toContain('stopped');
+    expect(host.querySelector('p[role=status]').textContent).toContain('stopped');
   });
   it('ignores old progress and completion after navigating to another FAQ',async()=>{
     const old=deferred(),next=deferred();window.__alloPrepareReadAloud=vi.fn().mockReturnValueOnce(old.promise).mockReturnValueOnce(next.promise);

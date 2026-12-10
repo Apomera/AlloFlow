@@ -10812,7 +10812,8 @@
     "mailbox_script_copied_with_key": "コピーしました！専用の管理者トークンがスクリプトに組み込まれ、下欄にも事前入力されています。",
     "auto_captured_snapshots": "📸 教具スナップショットを {count} 件自動キャプチャしました",
     "create_adapted_copy_first": "原文の表現を変更するには、先に調整版コピーを作成してください。",
-    "citation_safe_retained": "調整により出典引用が変更されたため、引用が安全な元のバージョンを保持しました。"
+    "citation_safe_retained": "調整により出典引用が変更されたため、引用が安全な元のバージョンを保持しました。",
+    "project_file_too_large_64mb": "このプロジェクトファイルは64 MBの安全上限を超えています。"
   },
   "settings": {
     "immersive_options": "イマーシブオプション",
@@ -13779,7 +13780,10 @@
     "worksheet_no_words": "ワークシートに使える語彙がありません。",
     "open_in_glossary": "用語集で表示",
     "vocab_tier_label": "語彙レベル",
-    "example_label": "例文"
+    "example_label": "例文",
+    "edit_tier_core": "基本（日常）語彙",
+    "label_tier1": "基本",
+    "tier_badge_core": "日常語彙"
   },
   "glossary_health": {
     "composite_accuracy": "複合精度",
@@ -16996,7 +17000,7 @@
     "keyboard_reorder": "並べ替えるには Alt キーと上矢印または下矢印キーを使います。",
     "position": "位置",
     "share_pack_not_ready": "共有機能を準備中です — 少し待ってからもう一度お試しください。",
-    "visualize_unit_tooltip": "ラーニングウェブ：単元パスでこの単元を開く",
+    "visualize_unit_tooltip": "Learning Web：単元パスでこの単元を開く",
     "move_all_label": "{count} 件すべてを移動先:",
     "move_shown_label": "表示中の {count} 件を移動先:",
     "move_all_choose": "ユニットを選択",
@@ -21839,6 +21843,8 @@
     "take_home_player_progress_all": "ぜんぶで {total}もん中 {n}もんめ",
     "take_home_player_tools_choices": "もんだいが ひらいたら 選択肢を よみあげる",
     "take_home_player_tools_choices_hint": "選択肢が じゅんばんに 再生・読み上げされます。とめるには「とめる」をおすか、答えを えらびます。",
+    "take_home_player_tools_fewer": "ことばを すくなく",
+    "take_home_player_how_to_play": "あそびかた",
     "take_home_player_hear_all": "ぜんぶ きく",
     "take_home_player_hear_all_name": "選択肢を ひとつずつ ぜんぶ きく",
     "take_home_player_hear_all_stop": "とめる",
@@ -25532,8 +25538,8 @@
     "professional_dev_title": "専門研修",
     "research_suite_desc": "名前付き研究を運用します：IRB追跡、同意の出所管理、リッカート尺度ツール、実施忠実度ログ、研究バンドルのエクスポートに対応します。",
     "research_suite_title": "リサーチスイート",
-    "throughline_desc": "授業を指導可能な順序に並べ、共有ラーニングウェブで関連する学習基準と根拠を確認します。",
-    "throughline_title": "ラーニングウェブ：単元パス",
+    "throughline_desc": "授業を指導可能な順序に並べ、共有Learning Webで関連する学習基準と根拠を確認します。",
+    "throughline_title": "Learning Web：単元パス",
     "video_studio_desc": "短い動画を録画、トリミング、字幕追加してエクスポートでき、NotebookLMなどのAI動画ツール用プロンプト機能も備えています。",
     "video_studio_title": "ビデオスタジオ",
     "whiteboard_desc": "グラフィックオーガナイザーとワンクリック画像エクスポートで、アイデアのスケッチ、図の作成、思考の整理を行えます。",
@@ -25588,7 +25594,7 @@
       "edited": "・編集済み",
       "help_me_build_a_lesson": "：授業づくりをサポート",
       "leadership_hub": "：リーダーシップハブ",
-      "learning_web_unit_path": "：ラーニングウェブ：単元パス",
+      "learning_web_unit_path": "：Learning Web：単元パス",
       "lumen": "：Lumen",
       "page_designer": "：ページデザイナー",
       "pdf_accessibility": "：PDF アクセシビリティ",
@@ -26434,7 +26440,7 @@
     "poettree_title": "PoetTree",
     "poettree_desc": "形式スキャフォールド、韻律分析、AIフィードバックで詩を書く",
     "throughline_desc": "レッスンを単元の道筋として並べ、共有の学びのウェブでつながったスタンダードと根拠を見渡します",
-    "throughline_title": "ラーニングウェブ：単元パス",
+    "throughline_title": "Learning Web：単元パス",
     "open_groove_desc": "ビートを作り、シンセを形づくり、パターンを本格的な作曲や記譜につなげます。",
     "open_groove_title": "オープングルーブスタジオ",
     "reading_library_desc": "絵本、長めの読み物、教科書、一次資料を見てみよう",
@@ -26456,7 +26462,7 @@
     "allohaven_desc": "集中と振り返りで育てていく居心地のよい空間です。ポモドーロ＋日記＋AI デコレーション。順位表も連続記録のプレッシャーもありません。",
     "allohaven_title": "AlloHaven",
     "learning_web_explorer_desc": "学習基準・概念・授業・根拠・語句のつながりを 1 つのアクセシブルなマップで探索します。",
-    "learning_web_explorer_title": "ラーニングウェブ：探索",
+    "learning_web_explorer_title": "Learning Web：探索",
     "lingua_desc": "語彙を増やし、スピーキングを練習し、実践的な会話をリハーサルします",
     "lingua_title": "リンガプラクティス",
     "lumen_desc": "質問を投げかけ、裏付けとなる正確な本文箇所を確認し、出典に基づくメモを保存します。",
@@ -26467,7 +26473,7 @@
     "text_inquiry_popup_blocked": "テキスト探究スタジオのウィンドウがブロックされました。このサイトのポップアップを許可してからもう一度お試しください。",
     "text_inquiry_title": "テキスト探究スタジオ",
     "ui": {
-      "learning_web_explore": "：ラーニングウェブ：探索",
+      "learning_web_explore": "：Learning Web：探索",
       "lingua_practice": "：リンガプラクティス",
       "litlab": "：LitLab",
       "lumen_study": "：Lumen Study",
@@ -26577,7 +26583,8 @@
     "share_policy_ai_off": "教師が用意した教材は、AI生成を無効にした状態で生徒に開かれます。",
     "share_policy_byok": "教師が用意した教材は、任意の個人用AIとともに開かれます。生徒は自分のプロバイダーを入力してテストします。",
     "shared_links": "投票、申込み、共有リンク",
-    "document_builder_subtitle": "すべての形式を編集・装飾・プレビュー"
+    "document_builder_subtitle": "すべての形式を編集・装飾・プレビュー",
+    "share_with_students": "児童・生徒と共有"
   },
   "student": {
     "save_banner_title": "進捗を保存",
@@ -34113,7 +34120,7 @@
         "tip": "個人作業の時間に、短い集中のまとまりとして AlloHaven を使いましょう。生徒はクラスメートと比べることなく、自分の進歩を確かめられます。"
       },
       "learning_web": {
-        "title": "ラーニングウェブ",
+        "title": "Learning Web",
         "desc": "学習基準、概念、授業、根拠をつなぐアクセシブルな地図です。つながりを探ったり、授業を単元の流れに並べたりできます。",
         "inputs_1": "トピック、学習基準、または授業",
         "inputs_2": "教師向け：順番に並べる授業",
@@ -36835,8 +36842,8 @@
     "open_live_session_center": "ライブセッションセンターを開く",
     "open_live_session_center_done": "ライブセッションセンターを開きました。",
     "open_live_session_center_hint": "投票、グループ、ピクショナリー、セッション管理",
-    "open_mind_map": "ラーニングウェブ：単元パスを開く",
-    "open_mind_map_done": "ラーニングウェブ：単元パスを開きました。",
+    "open_mind_map": "Learning Web：単元パスを開く",
+    "open_mind_map_done": "Learning Web：単元パスを開きました。",
     "open_mind_map_hint": "授業を整理し、関連する基準や根拠、単元のつながりを確認します",
     "open_pictionary_host": "コンセプト・ピクショナリーを開始",
     "open_pictionary_host_done": "コンセプト・ピクショナリーを開きました。概念を選んでラウンドを開始してください。",
@@ -37245,8 +37252,8 @@
       "here_cinematic_studio": "現在地 — シネマティックスタジオ",
       "here_educator_hub": "現在地 — 教員ハブ",
       "here_learning_hub": "現在地 — 学習ハブ",
-      "here_learning_web_explore": "現在地 — ラーニングウェブ：探索",
-      "here_learning_web_unit_path": "現在地 — ラーニングウェブ：単元パス",
+      "here_learning_web_explore": "現在地 — Learning Web：探索",
+      "here_learning_web_unit_path": "現在地 — Learning Web：単元パス",
       "here_lingua_practice": "現在地 — リンガプラクティス",
       "here_lit_lab": "現在地 — Lit Lab",
       "here_live_session": "現在地 — ライブセッション",
@@ -46293,7 +46300,7 @@
     "alignment_graph": "基準グラフ",
     "alignment_graph_3d": "基準と根拠の3Dグラフ",
     "alignment_graph_3d_controls": "ドラッグで回転 · スクロールで拡大縮小 · ノードを選ぶと詳細が表示されます。同じ読み順は、WebGLがなくても使えます。",
-    "alignment_graph_3d_title": "保存した基準、根拠、結果を、空間的なラーニングウェブとして探究",
+    "alignment_graph_3d_title": "保存した基準、根拠、結果を、空間的なLearning Webとして探究",
     "alignment_graph_intro": "書き出した監査グラフの、読み取り専用の背景情報です。明示的に保存された関係だけを表示します。フィルターで、基準との整合を主張することはありません。",
     "alignment_graph_invalid": "基準と根拠のグラフは使えません。",
     "alignment_graph_panel": "基準の知識グラフ",
@@ -46437,7 +46444,7 @@
     "lanes": "レーン",
     "lanes_arranged": "レーンに整理しました",
     "lanes_title": "授業をストランド / 段階 (スイムレーン) にグループ分け",
-    "learning_web_alignment_title": "ラーニングウェブ — 基準と根拠",
+    "learning_web_alignment_title": "Learning Web — 基準と根拠",
     "lesson_label": "授業",
     "lesson_missing": "この授業は、単元のファイルにありません。",
     "lesson_missing_short": "授業が見つかりません",
@@ -50901,7 +50908,7 @@
       "implication": "影響・帰結の確認",
       "pilot": "小規模な試行・パイロット",
       "pre-mortem": "事前検証：失敗した理由を想像する",
-      "prototype": "試作品またはモデルの確認",
+      "prototype_build": "試作品またはモデルの確認",
       "source-audit": "出典と根拠の点検",
       "stakeholder-check": "関係者への影響確認",
       "stakeholder-response": "関係者の反応確認",
@@ -52422,7 +52429,10 @@
     "memory_aid": "記憶サポートスタジオ",
     "note_taking": "ノート作成テンプレート",
     "outline": "ビジュアル整理図",
-    "words_help_memory_aid": "1 リストにつき 1 言語、最大 40 語まで入力できます。AI が入力した語句に合わせて記憶のヒントを作成します。共有前に確認してください。"
+    "words_help_memory_aid": "1 リストにつき 1 言語、最大 40 語まで入力できます。AI が入力した語句に合わせて記憶のヒントを作成します。共有前に確認してください。",
+    "blank_note_template_label": "テンプレート",
+    "blank_outline_layout_label": "オーガナイザーのレイアウト",
+    "blank_frame_type_label": "ライティング支援の形式"
   },
   "studio": {
     "recovery_close_failed": "最新の変更をこの端末に保存できませんでした。ページを離れる前にプロジェクトのコピーをダウンロードしてください。",
@@ -54409,27 +54419,27 @@
     "all_node_types": "すべてのノード種別",
     "all_relationships": "すべての関係",
     "callback": {
-      "close_failed": "ラーニングウェブエクスプローラーを閉じられませんでした。",
+      "close_failed": "Learning Webエクスプローラーを閉じられませんでした。",
       "open_failed": "リソースを開けませんでした。",
       "selection_failed": "選択内容を共有できませんでした。"
     },
-    "close": "ラーニングウェブエクスプローラーを閉じる",
+    "close": "Learning Webエクスプローラーを閉じる",
     "counts": "ノード {totalNodes} 件中 {nodes} 件、関係 {totalEdges} 件中 {edges} 件。",
     "current_resource": "現在のリソース",
     "description": "学習基準・概念・学習体験・根拠・所見がどうつながっているかを探索します。図とアクセシブル表示は同じ読み取り専用グラフを表しています。",
     "diagram": {
       "description": "{nodes} 個のノードと {edges} 件の型付き関係があります。図の下にあるアウトラインと関係表から項目を選び、根拠を確認できます。",
       "sampled": "見やすさのため、図には全 {total} 件の関係のうち {shown} 件を表示しています。下の関係表には表示対象の全件が含まれます。",
-      "title": "ラーニングウェブ関係図"
+      "title": "Learning Web関係図"
     },
-    "diagram_scroll": "ラーニングウェブ図",
+    "diagram_scroll": "Learning Web図",
     "empty": {
-      "default": "利用可能なラーニングウェブのつながりはまだありません。",
-      "filtered": "これらのフィルターに一致するラーニングウェブ項目はありません。"
+      "default": "利用可能なLearning Webのつながりはまだありません。",
+      "filtered": "これらのフィルターに一致するLearning Web項目はありません。"
     },
     "evidence": "根拠：",
     "explanation": "解説：",
-    "filters": "ラーニングウェブのフィルター",
+    "filters": "Learning Webのフィルター",
     "focus_connections": "つながりにフォーカス",
     "focus_status": "{label} に図をフォーカス中：ノード {nodes} 件、関係 {edges} 件。完全なアウトラインと表は下にそのまま表示されます。",
     "graph_source": "グラフソース",
@@ -54466,7 +54476,7 @@
       "source": "根拠の出典",
       "to": "終点"
     },
-    "title": "ラーニングウェブエクスプローラー",
+    "title": "Learning Webエクスプローラー",
     "warning": {
       "bounded": "パフォーマンス上限に収めるためグラフ表示を制限しました。",
       "invalid": "コンセプトグラフ形式が無効です（acg/v1 グラフではありません）。"
@@ -55795,8 +55805,8 @@
       "join_a_class_session": "クラスセッションに参加",
       "leadership_hub_is_open_with_administrative": "リーダーシップハブが開いています。管理計画、コーチング、プログラムツールを利用できます。",
       "learning_hub_is_open_browse_learner": "学習ハブが開いています。学習者向けツールとリソースを閲覧できます。",
-      "learning_web_explore_is_open_for": "ラーニングウェブ：探索が開いています。学習基準、概念、授業、根拠、語句のつながりを確認できます。",
-      "learning_web_unit_path_is_open": "ラーニングウェブ：単元パスが開いています。つながりのある授業、学習基準、根拠を確認できます。",
+      "learning_web_explore_is_open_for": "Learning Web：探索が開いています。学習基準、概念、授業、根拠、語句のつながりを確認できます。",
+      "learning_web_unit_path_is_open": "Learning Web：単元パスが開いています。つながりのある授業、学習基準、根拠を確認できます。",
       "lesson_revision_is_unavailable": "レッスン改訂は利用できません。",
       "lesson_revision_is_unavailable_reload_the": "レッスン改訂は利用できません。アプリを再読み込みしてください。",
       "lingua_practice_is_open_for_language": "リンガプラクティスが開いています。語学の学習と練習を行えます。",

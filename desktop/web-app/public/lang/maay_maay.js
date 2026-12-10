@@ -8721,6 +8721,8 @@
     "take_home_player_tools_button": "Qalabka akhriska",
     "take_home_player_tools_choices": "Akhri doorashooyinka marka su'aal furanto",
     "take_home_player_tools_choices_hint": "Doorasho jawaab kasta waa la daaraa ama kor yaa loo akhriyaa markeed. Riix Jooji, ama dooro jawaab, si aad u joojiso.",
+    "take_home_player_tools_fewer": "Ereyo yar",
+    "take_home_player_how_to_play": "Sidii loo dheelo",
     "take_home_player_tools_close": "Xir",
     "take_home_player_tools_colors": "Midabbada",
     "take_home_player_tools_colors_0": "Caadi",
@@ -10834,7 +10836,8 @@
     "mailbox_script_copied_with_key": "Wa la koobiyeeyi! Sumaddaada maamulka ee gaarka eh wa lagu dari qoraalka, hoosna wa ki buuxsan tahay.",
     "auto_captured_snapshots": "📸 Si toos eh aa loo qaadi {count} sawir oo qalabki waxbarashada eh",
     "create_adapted_copy_first": "Hori u samee nuqul la habeeyi si aad u beddesho ereyadi qoraalka asalka eh.",
-    "citation_safe_retained": "Hagaajinti may beddeli tixraaci isha, saas darteed nuqulki asalka ahaa oo tixraaciisa badbaado eh aa la hayyi."
+    "citation_safe_retained": "Hagaajinti may beddeli tixraaci isha, saas darteed nuqulki asalka ahaa oo tixraaciisa badbaado eh aa la hayyi.",
+    "project_file_too_large_64mb": "This project file is larger than the 64 MB browser safety limit."
   },
   "large_file": {
     "modal_title": "Import Large Audio fayl",
@@ -11294,7 +11297,7 @@
     "keyboard_reorder": "Adeegso Alt iyo Fallaadha Kor ama Hoos si aad dib ugu kala horreyso.",
     "position": "Boos",
     "share_pack_not_ready": "Wadaagistu weli way kululaanaysaa — mar kale isku day daqiiqad kadib.",
-    "visualize_unit_tooltip": "Ka fur cutubkan Shabakadda Barashada: Waddada Cutubka",
+    "visualize_unit_tooltip": "Ka fur cutubkan Learning Web: Waddada Cutubka",
     "move_all_label": "Move {count} dhammaan ku",
     "move_shown_label": "Move {count} muuqda ku",
     "move_all_choose": "Dooro unit",
@@ -13440,7 +13443,10 @@
     "worksheet_no_words": "Erayo qaamuus eh oo warqadda shaqada loo hayo ma jiraan.",
     "open_in_glossary": "Tusiy qaamuuskey",
     "vocab_tier_label": "Heerka ereyada",
-    "example_label": "Example"
+    "example_label": "Example",
+    "edit_tier_core": "Core (everyday) vocabulary",
+    "label_tier1": "Core",
+    "tier_badge_core": "Everyday vocabulary"
   },
   "text_tools": {
     "click_to_add": "Riix ku ku dar ku glossary",
@@ -19021,7 +19027,8 @@
     "share_policy_ai_off": "Khayraadka macallinku diyaariyey way u furmaan ardayda iyadoo samaynta AI dansan tahay.",
     "share_policy_byok": "Khayraadka macallinku diyaariyey way furmaan iyadoo AI gaar ahi ikhtiyaari yahay. Ardaydu waxay keenaan oo tijaabiyaan adeeg-bixiyahooda.",
     "shared_links": "Codbixinno, isqorid iyo xiriirro la wadaagay",
-    "document_builder_subtitle": "Tafatir, qaabee i hori u eeg kulligii qaabal"
+    "document_builder_subtitle": "Tafatir, qaabee i hori u eeg kulligii qaabal",
+    "share_with_students": "Share with students"
   },
   "export": {
     "resources": {
@@ -27721,8 +27728,8 @@
     "professional_dev_title": "Horumarinta Xirfadeed",
     "research_suite_desc": "Orod daraasad magacaaban: dabagalka IRB, asalka oggolaanshaha, qalabka Likert, diiwaannada daacadnimada, iyo dhoofinta xirmada daraasadda.",
     "research_suite_title": "Xirmada Cilmi-baarista",
-    "throughline_desc": "U habeey casharrada taxane la bari karo, dabadeed baar heerarka isku xiran iyo caddeynta gudaha Shabakadda Barashada ee la wadaago.",
-    "throughline_title": "Shabakadda Barashada: Jidka Cutubka",
+    "throughline_desc": "U habeey casharrada taxane la bari karo, dabadeed baar heerarka isku xiran iyo caddeynta gudaha Learning Web ee la wadaago.",
+    "throughline_title": "Learning Web: Jidka Cutubka",
     "video_studio_desc": "Duub, jar, qoraal hoose ku dar, oo dhoofi fiidiyowyo gaagaaban, iyadoo leh qalab amar oo loogu talagalay NotebookLM iyo qalabka kale ee fiidiyowga AI.",
     "video_studio_title": "Istuudiyaha Fiidiyowga",
     "whiteboard_desc": "Sawir fikrado, dhis jaantusyo, oo khariidad u samee fikirka adigoo adeegsanaya habeyayaal muuqaal iyo dhoofin sawir hal-guji ah.",
@@ -28494,8 +28501,8 @@
     "litlab_desc": "Bring stories ku life la character voices & literary analysis",
     "poettree_title": "PoetTree",
     "poettree_desc": "Qor poems la form scaffolds, rhyme & meter analysis, AI feedback",
-    "throughline_title": "Shabakadda Barashada: Waddada Cutubka",
-    "throughline_desc": "U habee casharrada sidii waddo cutub, dabadeed ka sahmi heerarka iyo caddeynta ku xiran Shabakadda Barashada ee la wadaago",
+    "throughline_title": "Learning Web: Waddada Cutubka",
+    "throughline_desc": "U habee casharrada sidii waddo cutub, dabadeed ka sahmi heerarka iyo caddeynta ku xiran Learning Web ee la wadaago",
     "open_groove_desc": "Samee garaacyo, qaabee codadka, oo ku xir qaababka curinta dhabta ah iyo qorista muusikada.",
     "open_groove_title": "Istuudiyaha Muusigga Open Groove",
     "reading_library_desc": "Real picture books in 10 languages — read along, listen, and practice",
@@ -30136,8 +30143,8 @@
     "open_live_session_center": "Fur Xarunta Fadhiga Tooska ah",
     "open_live_session_center_done": "Xarunta Fadhiga Tooska ah waa la furay.",
     "open_live_session_center_hint": "Codbixinno, kooxo, Pictionary, iyo kontaroollada fadhiga",
-    "open_mind_map": "Fur Shabagga Barashada: Wadada Cutubka",
-    "open_mind_map_done": "Shabagga Barashada: Wadada Cutubka waa la furay.",
+    "open_mind_map": "Fur Learning Web: Wadada Cutubka",
+    "open_mind_map_done": "Learning Web: Wadada Cutubka waa la furay.",
     "open_mind_map_hint": "Khariidee casharrada oo sahami heerarka isku xiran, caddaynta, iyo xiriirka cutubka",
     "open_pictionary_host": "Bilow Concept Pictionary",
     "open_pictionary_host_done": "Concept Pictionary waa la furay. Dooro fikrad oo halkaas ka bilow wareegga.",
@@ -36840,7 +36847,7 @@
     "lanes": "Waddooyin",
     "lanes_arranged": "Loo habeeyay waddooyin",
     "lanes_title": "U kooxee casharrada xariiqyo / marxalado (waddooyin)",
-    "learning_web_alignment_title": "Shabakadda Barashada — halbeegyada iyo caddeynta",
+    "learning_web_alignment_title": "Learning Web — halbeegyada iyo caddeynta",
     "lesson_label": "Cashar",
     "lesson_missing": "Casharkani kuma jiro faylka cutubka.",
     "lesson_missing_short": "Cashar maqan",
@@ -38662,7 +38669,7 @@
       "implication": "Hubinta cawaaqibka",
       "pilot": "Tijaabo yar oo horudhac ah",
       "pre-mortem": "Ka-hor-eegis: qiyaas sababta ay u fashilantay",
-      "prototype": "Hubinta tusaalaha hore ama moodeelka",
+      "prototype_build": "Hubinta tusaalaha hore ama moodeelka",
       "source-audit": "Hubinta isha iyo caddeynta",
       "stakeholder-check": "Hubinta saameynta daneeyayaasha",
       "stakeholder-response": "Hubinta jawaabta daneeyayaasha",

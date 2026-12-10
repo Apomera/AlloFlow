@@ -142,7 +142,9 @@ describe('modules treat a blocked AI function as absent', () => {
     const lab = readFileSync('stem_lab/stem_lab_module.js', 'utf8');
     // One blocked/policy-aware answer per kind gates every derived ctx fn.
     for (const line of [
-      "return typeof fn === 'function' && !fn._alloQrBlocked && !(typeof window !== 'undefined' && window.__alloStudentAiDisabled === true);",
+      // 07ab565373 widened _stemAiUsable into a fail-closed gate; these two lines keep the blocked-fn and student-off checks.
+      "if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;",
+      "if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true) return false;",
       "var _stemAiText = _stemAiUsable('text', callGemini);",
       'callGemini: _stemAiText ? callGemini : null,',
       'ai: _stemAiText ? (ai || null) : null,',

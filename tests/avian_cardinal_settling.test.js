@@ -19,7 +19,8 @@ function fixture(height = () => 0) {
   const create = scope.AvianWoodlandBirds.create;
   scope.AvianWoodlandBirds.create = (...args) => {
     const result = create(...args), update = result.update;
-    if (args[1] === 'northernCardinal') { model = result; result.update = next => { pose = { ...next }; update(next); }; }
+    // The resident cardinal: the spring rival is created after it, from the same model.
+    if (args[1] === 'northernCardinal' && !model) { model = result; result.update = next => { pose = { ...next }; update(next); }; }
     return result;
   };
   Function('window', behavior)(scope);

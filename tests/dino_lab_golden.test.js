@@ -165,7 +165,8 @@ describe('Dino Lab — render invariants (the science a student actually sees)',
     d.query = 'dimetrodon';
     const html = renderTab(d);
     expect(html).toMatch(/Permian/);
-    expect(html).not.toMatch(/Triassic · /);
+    // The global Mesozoic era strip (1f75aef80a) names all three periods; judge only the rest.
+    expect(html.replace(/Triassic · Jurassic · Cretaceous/g, '')).not.toMatch(/Triassic · /);
   });
 
   it('the Bird Link tab teaches that birds are dinosaurs and lists feathered species', () => {
@@ -206,8 +207,9 @@ describe('Dino Lab — render invariants (the science a student actually sees)',
     expect(html).toMatch(/Human scale/);
     expect(html).toMatch(/Inference boundary/);
     expect(html).toMatch(/Reconstruction challenge/);
-    expect(html).toMatch(/Length 12.3 m/);
-    expect(html).toMatch(/Mass 8.4 t/);
+    // The catalog dimensions render as a <dl> (dt label, dd value).
+    expect(html).toMatch(/Length<\/dt>\s*<dd[^>]*>12\.3 m<\/dd>/);
+    expect(html).toMatch(/Mass<\/dt>\s*<dd[^>]*>8\.4 t<\/dd>/);
     expect(html).toMatch(/Case 1\/3/);
     expect(html).toMatch(/Full model/);
     expect(html).toMatch(/Fossil anchors/);

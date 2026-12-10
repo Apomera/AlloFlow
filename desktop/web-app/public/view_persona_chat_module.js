@@ -485,7 +485,7 @@ function PersonaRoleSwap(props) {
       return ent.evidence;
     });
     var checkSummary = [checks.inCharacter === true ? 'In character' : null, checks.usesEvidence === true ? 'Used evidence' : null, checks.accurate === true ? 'Checked accuracy' : null].filter(Boolean);
-    var activeTheme = typeof document !== 'undefined' && document.documentElement ? document.documentElement.getAttribute('data-reading-theme') || (document.documentElement.classList.contains('theme-contrast') || document.body && document.body.classList.contains('theme-contrast') ? 'highContrast' : document.documentElement.classList.contains('theme-dark') || document.documentElement.classList.contains('dark') || document.body && document.body.classList.contains('theme-dark') ? 'dark' : 'default') : 'default';
+    var activeTheme = typeof document !== 'undefined' && document.documentElement ? typeof window !== 'undefined' && window.__alloActiveReadingTheme && window.__alloActiveReadingTheme() || document.documentElement.getAttribute('data-reading-theme') || (document.documentElement.classList.contains('theme-contrast') || document.body && document.body.classList.contains('theme-contrast') ? 'highContrast' : document.documentElement.classList.contains('theme-dark') || document.documentElement.classList.contains('dark') || document.body && document.body.classList.contains('theme-dark') ? 'dark' : 'default') : 'default';
     var html = rigorApi.buildInquiryPortfolioHtml({
       studentName: typeof props.studentName === 'string' && props.studentName.trim() ? props.studentName.trim() : 'Student',
       subjectName: 'Role Swap: ' + subject,
@@ -2560,7 +2560,7 @@ function PersonaChatView(props) {
     var subject = reflectionFeedbackSubject || (personaState.mode === 'panel' ? (personaState.selectedCharacters || []).map(function (c) {
       return c && c.name;
     }).filter(Boolean).join(' & ') : personaState.selectedCharacter?.name) || 'Persona Interview';
-    var activeTheme = typeof document !== 'undefined' && document.documentElement ? document.documentElement.getAttribute('data-reading-theme') || (document.documentElement.classList.contains('theme-contrast') || document.body && document.body.classList.contains('theme-contrast') ? 'highContrast' : document.documentElement.classList.contains('theme-dark') || document.documentElement.classList.contains('dark') || document.body && document.body.classList.contains('theme-dark') ? 'dark' : 'default') : 'default';
+    var activeTheme = typeof document !== 'undefined' && document.documentElement ? typeof window !== 'undefined' && window.__alloActiveReadingTheme && window.__alloActiveReadingTheme() || document.documentElement.getAttribute('data-reading-theme') || (document.documentElement.classList.contains('theme-contrast') || document.body && document.body.classList.contains('theme-contrast') ? 'highContrast' : document.documentElement.classList.contains('theme-dark') || document.documentElement.classList.contains('dark') || document.body && document.body.classList.contains('theme-dark') ? 'dark' : 'default') : 'default';
     var html = rigorApi.buildInquiryPortfolioHtml({
       studentName: typeof studentNickname === 'string' && studentNickname.trim() ? studentNickname.trim() : 'Student',
       subjectName: subject,
@@ -2817,11 +2817,13 @@ function PersonaChatView(props) {
   var topicSparkRemaining = Math.max(0, 2 - topicSparkCount);
   var _personaRs = typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' ? window.__alloReadingSettings.get() : null;
   var _personaReadingTheme = _personaRs && _personaRs.readingTheme && _personaRs.readingTheme !== 'default' ? _personaRs.readingTheme : undefined;
+  // A light reading theme owns this whole window, so the app's dark or high-contrast wrapper must not repaint parts of it.
+  var _personaShellTheme = _personaReadingTheme && _personaReadingTheme !== 'dark' && _personaReadingTheme !== 'highContrast' ? 'light' : theme;
   var _personaFontClass = _personaRs && typeof _personaRs.fontClass === 'string' ? _personaRs.fontClass : '';
   return /*#__PURE__*/React.createElement(ErrorBoundary, {
     fallbackMessage: t('persona.interface_error')
   }, /*#__PURE__*/React.createElement("div", {
-    className: `theme-${theme} fixed inset-0 z-[9999]`,
+    className: `theme-${_personaShellTheme} fixed inset-0 z-[9999]`,
     style: {
       position: 'fixed',
       top: 0,
@@ -3498,7 +3500,7 @@ function PersonaChatView(props) {
         toggleEliminatedChoice(elimKey);
       },
       disabled: panelChoicePending || personaState.isLoading,
-      className: `flex-1 text-left px-3 py-2 text-xs font-medium rounded-lg border-2 transition-all motion-reduce:transition-none duration-300 shadow-sm hover:scale-[1.01] active:scale-[0.99] ${isElim ? 'bg-slate-100 text-slate-500 border-slate-200 line-through opacity-65' : 'bg-indigo-50 text-indigo-900 border-indigo-200 hover:bg-indigo-100 hover:border-indigo-300'}`
+      className: `flex-1 text-left px-3 py-2 text-xs font-medium rounded-lg border-2 transition-all motion-reduce:transition-none duration-300 shadow-sm hover:scale-[1.01] active:scale-[0.99] ${isElim ? 'bg-slate-100 text-slate-600 border-slate-200 line-through opacity-65' : 'bg-indigo-50 text-indigo-900 border-indigo-200 hover:bg-indigo-100 hover:border-indigo-300'}`
     }, /*#__PURE__*/React.createElement("span", {
       className: "opacity-50 mr-2"
     }, String.fromCharCode(65 + i), "."), opt.text), !isPersonaFreeResponse && /*#__PURE__*/React.createElement("button", {
@@ -3508,7 +3510,7 @@ function PersonaChatView(props) {
       "aria-label": (isElim ? 'Restore' : 'Cross out') + ' option ' + String.fromCharCode(65 + i),
       title: isElim ? 'Restore option' : 'Cross out option',
       onClick: () => toggleEliminatedChoice(elimKey),
-      className: 'shrink-0 px-2 rounded-lg border text-xs font-bold transition-colors motion-reduce:transition-none ' + (isElim ? 'bg-slate-200 text-slate-700 border-slate-300' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-100')
+      className: 'shrink-0 px-2 rounded-lg border text-xs font-bold transition-colors motion-reduce:transition-none ' + (isElim ? 'bg-slate-200 text-slate-700 border-slate-300' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100')
     }, isElim ? '↺' : '✕'));
   })), renderTeacherTierInspector(personaState.panelSuggestions), !isPersonaFreeResponse && (personaState.panelSuggestions || []).length < 6 && /*#__PURE__*/React.createElement("div", {
     className: "mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-600",
@@ -4317,9 +4319,9 @@ function PersonaChatView(props) {
           toggleEliminatedChoice(elimKey);
         }
       },
-      className: `flex-1 whitespace-normal text-left px-3 py-2 text-xs font-bold rounded-xl border transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed ${isPersonaFreeResponse ? 'bg-yellow-50 text-yellow-800 border-yellow-200 hover:bg-yellow-100 [overflow-wrap:anywhere]' : isElim ? 'bg-slate-100 text-slate-500 border-slate-200 line-through opacity-65 py-3 text-sm' : 'bg-indigo-50 text-indigo-900 border-indigo-200 hover:bg-indigo-100 py-3 text-sm'}`
+      className: `flex-1 whitespace-normal text-left px-3 py-2 text-xs font-bold rounded-xl border transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed ${isPersonaFreeResponse ? 'bg-yellow-50 text-yellow-800 border-yellow-200 hover:bg-yellow-100 [overflow-wrap:anywhere]' : isElim ? 'bg-slate-100 text-slate-600 border-slate-200 line-through opacity-65 py-3 text-sm' : 'bg-indigo-50 text-indigo-900 border-indigo-200 hover:bg-indigo-100 py-3 text-sm'}`
     }, !isPersonaFreeResponse && /*#__PURE__*/React.createElement("span", {
-      className: "mr-2 opacity-50"
+      className: "mr-2 opacity-80"
     }, String.fromCharCode(65 + i), "."), typeof q === 'string' ? q : q.text), !isPersonaFreeResponse && /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-persona-eliminate-choice": elimKey,
@@ -4327,7 +4329,7 @@ function PersonaChatView(props) {
       "aria-label": (isElim ? 'Restore' : 'Cross out') + ' option ' + String.fromCharCode(65 + i),
       title: isElim ? 'Restore option' : 'Cross out option',
       onClick: () => toggleEliminatedChoice(elimKey),
-      className: 'shrink-0 px-2 rounded-xl border text-xs font-bold transition-colors motion-reduce:transition-none ' + (isElim ? 'bg-slate-200 text-slate-700 border-slate-300' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-100')
+      className: 'shrink-0 px-2 rounded-xl border text-xs font-bold transition-colors motion-reduce:transition-none ' + (isElim ? 'bg-slate-200 text-slate-700 border-slate-300' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100')
     }, isElim ? '↺' : '✕'));
   })), !isPersonaFreeResponse && (personaState.suggestions || []).length > 0 && !personaState.isLoading && renderTeacherTierInspector(personaState.suggestions), !isPersonaFreeResponse && (personaState.suggestions || []).length > 0 && (personaState.suggestions || []).length < 6 && !personaState.isLoading && /*#__PURE__*/React.createElement("div", {
     className: "px-4 pb-3 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-600",

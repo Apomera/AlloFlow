@@ -8858,6 +8858,8 @@
     "take_home_player_progress_all": "Toplam {total} sorudan {n}. soru",
     "take_home_player_tools_choices": "Soru açıldığında seçenekleri sesli oku",
     "take_home_player_tools_choices_hint": "Her cevap seçeneği sırayla çalınır veya sesli okunur. Durdurmak için Durdur düğmesine bas veya bir cevap seç.",
+    "take_home_player_tools_fewer": "Daha az kelime",
+    "take_home_player_how_to_play": "Nasıl oynanır",
     "take_home_player_hear_all": "Tümünü dinle",
     "take_home_player_hear_all_name": "Tüm seçenekleri tek tek dinle",
     "take_home_player_hear_all_stop": "Durdur",
@@ -10962,7 +10964,8 @@
     "mailbox_script_copied_with_key": "Kopyalandı! Özel yönetici belirteciniz betiğe eklendi ve aşağıda önceden dolduruldu.",
     "auto_captured_snapshots": "📸 {count} etkileşimli araç anlık görüntüsü otomatik yakalandı",
     "create_adapted_copy_first": "Özgün bir metnin ifadelerini değiştirmek için uyarlanmış bir kopya oluşturun.",
-    "citation_safe_retained": "Ayarlama bir kaynak alıntısını değiştirdiğinden alıntısı korunan özgün sürüm tutuldu."
+    "citation_safe_retained": "Ayarlama bir kaynak alıntısını değiştirdiğinden alıntısı korunan özgün sürüm tutuldu.",
+    "project_file_too_large_64mb": "Bu proje dosyası, tarayıcının 64 MB güvenlik sınırından büyük."
   },
   "large_file": {
     "modal_title": "Büyük Ses Dosyası İçe Aktar",
@@ -11435,7 +11438,7 @@
     "keyboard_reorder": "Yeniden sıralamak için Alt ile Yukarı veya Aşağı Ok tuşlarını kullanın.",
     "position": "Konum",
     "share_pack_not_ready": "Paylaşım hâlâ hazırlanıyor — biraz sonra yeniden deneyin.",
-    "visualize_unit_tooltip": "Bu üniteyi Öğrenme Ağı: Ünite Yolu içinde aç",
+    "visualize_unit_tooltip": "Bu üniteyi Learning Web: Ünite Yolu içinde aç",
     "move_all_label": "{count} kaynağın tümünü şuraya taşı:",
     "move_shown_label": "Gösterilen {count} kaynağı şuraya taşı:",
     "move_all_choose": "Bir ünite seçin",
@@ -13740,7 +13743,10 @@
     "worksheet_no_words": "Çalışma kağıdı için kullanılabilir sözcük bulunmuyor.",
     "open_in_glossary": "Sözlükte göster",
     "vocab_tier_label": "Kelime düzeyi",
-    "example_label": "Örnek"
+    "example_label": "Örnek",
+    "edit_tier_core": "Temel (günlük) kelimeler",
+    "label_tier1": "Temel",
+    "tier_badge_core": "Günlük kelime"
   },
   "text_tools": {
     "click_to_add": "Sözlüğe eklemek için tıklayın",
@@ -19785,7 +19791,8 @@
     "share_policy_ai_off": "Öğretmen tarafından hazırlanan kaynaklar, yapay zekâ üretimi kapalı olarak öğrencilere açılır.",
     "share_policy_byok": "Öğretmen tarafından hazırlanan kaynaklar, isteğe bağlı kişisel yapay zekâ ile açılır. Öğrenciler kendi sağlayıcılarını belirtip test eder.",
     "shared_links": "Anketler, kayıtlar ve paylaşılan bağlantılar",
-    "document_builder_subtitle": "Tüm biçimleri düzenle, stillendir ve önizle"
+    "document_builder_subtitle": "Tüm biçimleri düzenle, stillendir ve önizle",
+    "share_with_students": "Öğrencilerle paylaş"
   },
   "export": {
     "district_resource": "AlloFlow Bölge Kaynağı",
@@ -25494,7 +25501,7 @@
         "tip": "Bağımsız çalışma sırasında kısa odak blokları için AlloHaven'ı kullanın. Öğrenciler kendilerini sınıf arkadaşlarıyla karşılaştırmadan kendi ilerlemelerini görür."
       },
       "learning_web": {
-        "title": "Öğrenme Ağı",
+        "title": "Learning Web",
         "desc": "Standartlar, kavramlar, dersler ve kanıtlardan oluşan erişilebilir bir harita. Bağlantıları keşfedin veya dersleri bir ünite yoluna yerleştirin.",
         "inputs_1": "Bir konu, standart veya ders",
         "inputs_2": "Öğretmenler için: sıraya konacak dersler",
@@ -28731,8 +28738,8 @@
     "professional_dev_title": "Mesleki Gelişim",
     "research_suite_desc": "Adlandırılmış bir çalışma yürütün: IRB takibi, onam kaynağı, Likert ölçekleri, uygulama bağlılığı günlükleri ve çalışma paketi dışa aktarımı.",
     "research_suite_title": "Araştırma Paketi",
-    "throughline_desc": "Dersleri öğretilebilir bir sıraya dizin, ardından paylaşılan Öğrenme Ağında bağlantılı standartları ve kanıtları inceleyin.",
-    "throughline_title": "Öğrenme Ağı: Ünite Yolu",
+    "throughline_desc": "Dersleri öğretilebilir bir sıraya dizin, ardından paylaşılan Learning Webnda bağlantılı standartları ve kanıtları inceleyin.",
+    "throughline_title": "Learning Web: Ünite Yolu",
     "video_studio_desc": "NotebookLM ve diğer yapay zeka video araçları için istem araçlarıyla kısa videolar kaydedin, kırpın, altyazı ekleyin ve dışa aktarın.",
     "video_studio_title": "Video Stüdyosu",
     "whiteboard_desc": "Grafik düzenleyiciler ve tek tıkla görsel dışa aktarımıyla fikirleri taslaklaştırın, diyagramlar oluşturun ve düşünce haritaları çıkarın.",
@@ -28787,7 +28794,7 @@
       "edited": "· düzenlendi",
       "help_me_build_a_lesson": ": Ders oluşturmama yardım et",
       "leadership_hub": ": Liderlik Merkezi",
-      "learning_web_unit_path": ": Öğrenme Ağı: Ünite Yolu",
+      "learning_web_unit_path": ": Learning Web: Ünite Yolu",
       "lumen": ": Lumen",
       "page_designer": ": Sayfa Tasarımcısı",
       "pdf_accessibility": ": PDF Erişilebilirliği",
@@ -29501,8 +29508,8 @@
     "close_aria": "Öğrenme merkezini kapat",
     "litlab_title": "LitLab",
     "litlab_desc": "Karakter sesleri ve edebî analizle hikâyeleri canlandırın",
-    "throughline_title": "Öğrenme Ağı: Ünite Yolu",
-    "throughline_desc": "Dersleri bir ünite patikası olarak dizin, ardından ortak Öğrenme Ağı'nda bağlantılı kazanımları ve kanıtları inceleyin",
+    "throughline_title": "Learning Web: Ünite Yolu",
+    "throughline_desc": "Dersleri bir ünite patikası olarak dizin, ardından ortak Learning Web'nda bağlantılı kazanımları ve kanıtları inceleyin",
     "poettree_title": "PoetTree",
     "poettree_desc": "Biçim iskeleleri, kafiye ve ölçü analizi ve AI geri bildirimiyle şiirler yazın",
     "open_groove_desc": "Ritimler oluştur, sentezleyicileri şekillendir ve kalıpları gerçek besteleme ile notasyona bağla.",
@@ -31081,8 +31088,8 @@
     "open_live_session_center": "Canlı Oturum Merkezini Aç",
     "open_live_session_center_done": "Canlı Oturum Merkezi açıldı.",
     "open_live_session_center_hint": "Anketler, gruplar, Pictionary ve oturum kontrolleri",
-    "open_mind_map": "Öğrenme Ağı: Ünite Yolunu Aç",
-    "open_mind_map_done": "Öğrenme Ağı: Ünite Yolu açıldı.",
+    "open_mind_map": "Learning Web: Ünite Yolunu Aç",
+    "open_mind_map_done": "Learning Web: Ünite Yolu açıldı.",
     "open_mind_map_hint": "Dersleri haritalayın ve bağlantılı standartları, kanıtları ve ünite ilişkilerini keşfedin",
     "open_pictionary_host": "Kavram Pictionary'yi Başlat",
     "open_pictionary_host_done": "Kavram Pictionary açıldı. Bir kavram seçin ve turu oradan başlatın.",
@@ -37074,7 +37081,7 @@
     "alignment_graph": "Standart grafiği",
     "alignment_graph_3d": "3B standart ve kanıt grafiği",
     "alignment_graph_3d_controls": "Yörüngede döndürmek için sürükleyin · yakınlaştırmak için kaydırın · ayrıntılar için bir düğüm seçin. Aynı okuma sırası WebGL olmadan da kullanılabilir.",
-    "alignment_graph_3d_title": "Kayıtlı standartları, kanıtları ve bulguları uzamsal bir Öğrenme Ağı olarak keşfedin",
+    "alignment_graph_3d_title": "Kayıtlı standartları, kanıtları ve bulguları uzamsal bir Learning Web olarak keşfedin",
     "alignment_graph_intro": "Dışa aktarılan denetim grafiğinden salt okunur bağlam. Yalnızca açıkça kaydedilmiş ilişkiler gösterilir; filtreler uyum iddiaları oluşturmaz.",
     "alignment_graph_invalid": "Standart ve kanıt grafiği kullanılamıyor.",
     "alignment_graph_panel": "Standartlar bilgi grafiği",
@@ -37218,7 +37225,7 @@
     "lanes": "Şeritler",
     "lanes_arranged": "Kulvarlara dizildi",
     "lanes_title": "Dersleri iplikler / aşamalar halinde gruplayın (kulvarlar)",
-    "learning_web_alignment_title": "Öğrenme Ağı — standartlar ve kanıt",
+    "learning_web_alignment_title": "Learning Web — standartlar ve kanıt",
     "lesson_label": "Ders",
     "lesson_missing": "Bu ders ünite dosyasında yok.",
     "lesson_missing_short": "Ders yok",
@@ -41336,7 +41343,7 @@
       "implication": "Sonuç kontrolü",
       "pilot": "Küçük pilot veya deneme",
       "pre-mortem": "Ön otopsi: neden başarısız olduğunu hayal et",
-      "prototype": "Prototip veya model kontrolü",
+      "prototype_build": "Prototip veya model kontrolü",
       "source-audit": "Kaynak ve kanıt denetimi",
       "stakeholder-check": "Paydaş etkisi kontrolü",
       "stakeholder-response": "Paydaş tepkisi kontrolü",
@@ -42730,7 +42737,10 @@
     "memory_aid": "Hafıza Destek Stüdyosu",
     "note_taking": "Not Alma Şablonu",
     "outline": "Görsel Düzenleyici",
-    "words_help_memory_aid": "Liste başına tek dil, en fazla 40 terim kullanın. Yapay zeka tam olarak yazdığınız terimler için hatırlatma ipuçları oluşturur. Paylaşmadan önce kontrol edin."
+    "words_help_memory_aid": "Liste başına tek dil, en fazla 40 terim kullanın. Yapay zeka tam olarak yazdığınız terimler için hatırlatma ipuçları oluşturur. Paylaşmadan önce kontrol edin.",
+    "blank_note_template_label": "Şablon",
+    "blank_outline_layout_label": "Düzenleyici yerleşimi",
+    "blank_frame_type_label": "Yazma desteği biçimi"
   },
   "studio": {
     "recovery_close_failed": "Son değişiklikleriniz bu cihaza kaydedilemedi. Ayrılmadan önce projenin bir kopyasını indirin.",

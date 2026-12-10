@@ -15,11 +15,11 @@ const COMP_GOV_ITEMS_DEEPENING_U1_U3 = [
   // ===================== UNIT 1: SYSTEMS, REGIMES & LEGITIMACY (+20 items) =====================
   item(1, '1.1', 'DP3', 'moderate', 'calculate', ['China', 'Nigeria'],
     'A comparative dataset reports Country X nominal GDP of $480 billion across a population of 240 million, while Country Y has nominal GDP of $1.80 trillion across 150 million people. What is the ratio of Country Y GDP per capita to Country X GDP per capita?',
-    '6.0 to 1 ($12,000 vs $2,000)',
+    '6.0 to 1',
     [
-      '3.75 to 1 (compares total nominal GDP only)',
-      '2.40 to 1 (ignores population difference)',
-      '0.17 to 1 (inverts Country X and Country Y)',
+      '3.75 to 1',
+      '2.40 to 1',
+      '0.17 to 1',
     ],
     'Dividing total GDP by population gives Country X $480B / 240M = $2,000 per capita and Country Y $1,800B / 150M = $12,000 per capita, yielding a 6.0 to 1 per-capita ratio.',
     [
@@ -31,9 +31,9 @@ const COMP_GOV_ITEMS_DEEPENING_U1_U3 = [
     'A researcher tracks income distribution where the richest 10% earn 45% of national income and the poorest 40% earn 15% of national income. What is the country Palma ratio (top 10% share divided by bottom 40% share)?',
     '3.0',
     [
-      '0.33 (inverts bottom 40% over top 10%)',
-      '30.0 (subtracts shares instead of dividing)',
-      '1.13 (divides top 10% by population 40%)',
+      '0.33',
+      '30.0',
+      '1.13',
     ],
     'The Palma ratio compares the income share of the richest 10% directly against the poorest 40%, giving 45% / 15% = 3.0—indicating pronounced inequality sensitive to income extremes.',
     [
@@ -253,11 +253,11 @@ const COMP_GOV_ITEMS_DEEPENING_U1_U3 = [
     ]),
   item(1, '1.9', 'DP3', 'moderate', 'calculate', ['Russia', 'China'],
     'A comparative governance survey finds public trust in the central executive rose from 48% to 66% in Country A after economic stabilization, while trust in local courts stayed flat at 30%. By how many percentage points did the gap between executive trust and judicial trust widen?',
-    '18 percentage points (gap grew from 18 to 36 points)',
+    '18 percentage points',
     [
-      '36 percentage points (reports final gap alone)',
-      '37.5 percentage points (uses relative % increase)',
-      '12 percentage points (subtracts 48 minus 36)',
+      '36 percentage points',
+      '37.5 percentage points',
+      '12 percentage points',
     ],
     'Initially the trust gap was 48% - 30% = 18 percentage points; afterward it reached 66% - 30% = 36 percentage points, so the gap widened by 36 - 18 = 18 percentage points.',
     [
@@ -281,11 +281,11 @@ const COMP_GOV_ITEMS_DEEPENING_U1_U3 = [
     ]),
   item(1, '1.10', 'DP3', 'moderate', 'calculate', ['Nigeria', 'Iran'],
     'In a Fragile States-style index (0 = most stable, 120 = most fragile across 12 indicators scored 0-10 each), State M scores 96 total while State N scores 36 total. What is the difference in their AVERAGE indicator score per indicator?',
-    '5.0 points per indicator (8.0 vs 3.0)',
+    '5.0 points per indicator',
     [
-      '60.0 points per indicator (forgets to divide by 12)',
-      '2.67 points per indicator (divides 96 by 36)',
-      '11.0 points per indicator (adds averages instead)',
+      '60.0 points per indicator',
+      '2.67 points per indicator',
+      '11.0 points per indicator',
     ],
     'Dividing each total across 12 indicators gives State M mean 96 / 12 = 8.0 and State N mean 36 / 12 = 3.0, a difference of 8.0 - 3.0 = 5.0 points per indicator.',
     [
@@ -325,11 +325,11 @@ const COMP_GOV_ITEMS_DEEPENING_U1_U3 = [
     ]),
   item(2, '2.1', 'DP3', 'moderate', 'calculate', ['Russia', 'Nigeria'],
     'In a two-round presidential election (used in Russia and Iran), Candidate A wins 46% of 50 million valid votes, Candidate B wins 31%, and Candidate C wins 23% in Round 1. How many additional votes did Candidate A need in Round 1 to win outright (> 50%) and avoid a runoff?',
-    '2,000,001 votes (just over 4% of 50 million)',
+    '2,000,001 votes',
     [
-      '7,500,000 votes (computes margin over B only)',
-      '2,000,000 votes (reaches exact 50.0% tie)',
-      '4,000,000 votes (doubles the 4% shortfall)',
+      '7,500,000 votes',
+      '2,000,000 votes',
+      '4,000,000 votes',
     ],
     'Outright victory requires strictly more than 50% of 50,000,000 = 25,000,001 votes; Candidate A won 46% = 23,000,000 votes, falling short by 25,000,001 - 23,000,000 = 2,000,001 votes.',
     [
@@ -507,11 +507,11 @@ const COMP_GOV_ITEMS_DEEPENING_U1_U3 = [
     ]),
   item(2, '2.6', 'DP3', 'moderate', 'calculate', ['Mexico', 'Nigeria'],
     'Nigeria bicameral National Assembly consists of a 109-seat Senate (3 per state across 36 states + 1 FCT) and a 360-seat House of Representatives. What percentage of total National Assembly seats belongs to the House of Representatives?',
-    '76.8% (360 of 469 seats)',
+    '76.8%',
     [
-      '69.7% (divides 360 by 516 erroneously)',
-      '23.2% (reports Senate share instead)',
-      '75.0% (assumes 120 Senate seats)',
+      '69.7%',
+      '23.2%',
+      '75.0%',
     ],
     'Total National Assembly seats equal 109 + 360 = 469 seats; dividing 360 / 469 gives 0.76759, or 76.8% in the lower House (and 23.2% in the Senate).',
     [
@@ -705,11 +705,11 @@ const COMP_GOV_ITEMS_DEEPENING_U1_U3 = [
     ]),
   item(3, '3.4', 'DP3', 'moderate', 'calculate', ['United Kingdom', 'Nigeria'],
     'In a World Values Survey sample of 2,000 respondents in Country U (high income), 1,160 prioritize post-materialist values (free speech, climate) over materialist survival values, compared to 340 of 2,000 respondents in Country N (lower income). What is the percentage-point difference in post-materialist share between Country U and Country N?',
-    '41 percentage points (58% vs 17%)',
+    '41 percentage points',
     [
-      '82 percentage points (divides difference by 1,000)',
-      '29 percentage points (uses half of Country U)',
-      '241 percent (computes relative ratio instead)',
+      '82 percentage points',
+      '29 percentage points',
+      '241 percent',
     ],
     'Country U post-materialist share is 1,160 / 2,000 = 58.0% and Country N share is 340 / 2,000 = 17.0%, yielding a difference of 58.0 - 17.0 = 41.0 percentage points—illustrating Ronald Inglehart thesis linking economic security to post-materialism.',
     [
@@ -747,11 +747,11 @@ const COMP_GOV_ITEMS_DEEPENING_U1_U3 = [
     ]),
   item(3, '3.5', 'DP3', 'moderate', 'calculate', ['Mexico', 'Iran'],
     'In a national election with 80 million registered voters, 52 million cast ballots (65.0% turnout). In the subsequent election, registered voters grow to 90 million while ballots cast fall to 45 million (50.0% turnout). By how many percentage points did voter turnout decline?',
-    '15.0 percentage points (from 65% to 50%)',
+    '15.0 percentage points',
     [
-      '23.1 percentage points (uses relative % drop)',
-      '7.0 percentage points (uses raw 7M ballot drop)',
-      '10.0 percentage points (uses 10M registry rise)',
+      '23.1 percentage points',
+      '7.0 percentage points',
+      '10.0 percentage points',
     ],
     'Turnout declined from 52/80 = 65.0% to 45/90 = 50.0%, an exact drop of 65.0 - 50.0 = 15.0 percentage points (reflecting both 7 million fewer ballots and a larger registered electorate).',
     [

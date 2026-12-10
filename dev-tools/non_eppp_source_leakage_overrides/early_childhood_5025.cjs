@@ -80,9 +80,11 @@ module.exports = {
     answer: 'Morpheme analysis builds word recognition, spelling accuracy, vocabulary growth, and meaning links.',
   },
   'ec5025-b2-022': {
+    prompt: 'During explicit early-grades decoding and word-analysis instruction, how do readers establish rapid access to a word after successful encounters?',
     answer: 'They bond a word\u2019s phonemes, graphemes, and meaning in memory through accurate reading and retrieval.',
   },
   'ec5025-b2-023': {
+    prompt: 'During explicit early-grades decoding and word-analysis instruction, why should encoding be included in a decoding intervention?',
     answer: 'Encoding requires phoneme\u2013grapheme and morpheme mapping, strengthening representations used in reading.',
   },
   'ec5025-b2-024': {

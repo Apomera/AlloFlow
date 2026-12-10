@@ -4267,6 +4267,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
                 cv._ceInit = true;
                 var g = cv.getContext('2d');
                 if (!g) return;
+                // One frame request at a time: resume and re-renders start a loop only when none is queued.
+                cv._ceRafId = 0;
                 // Read LIVE, not once at init. This ref callback runs a single time
                 // per canvas (cv._ceInit guards re-entry), so a captured value left
                 // the hero animating after a learner turned reduced motion ON, and
@@ -4301,6 +4303,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
                 }
                 function lerpCh(a, b, f) { return Math.round(a + (b - a) * f); }
                 function heroDraw() {
+                  cv._ceRafId = 0;
                   if (!cv.isConnected || cv._cePaused) return;
                   var W = cv.clientWidth || 600, H = cv.clientHeight || 130;
                   if (cv.width !== W * 2) { cv.width = W * 2; cv.height = H * 2; }
@@ -4604,9 +4607,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
                     }
                     g.globalAlpha = 1;
                   }
-                  if (!heroReduced() && !cv._cePaused) requestAnimationFrame(heroDraw);
+                  if (!heroReduced() && !cv._cePaused) cv._ceRafId = requestAnimationFrame(heroDraw);
                 }
-                cv._ceResume = function() { cv._cePaused = false; heroDraw(); };
+                cv._ceResume = function() { cv._cePaused = false; if (!cv._ceRafId) heroDraw(); };
                 // Turning the preference OFF has to RESTART the loop: by then it has
                 // already stopped rescheduling itself, so a live read alone would
                 // leave the hero frozen. Turning it ON needs nothing here -- the next
@@ -4622,7 +4625,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
                       } catch (eRM2) {}
                       return;
                     }
-                    if (!heroReduced() && !cv._cePaused) heroDraw();
+                    if (!heroReduced() && !cv._cePaused && !cv._ceRafId) heroDraw();
                   };
                   try {
                     if (typeof heroMQ.addEventListener === 'function') heroMQ.addEventListener('change', onHeroMotionChange);

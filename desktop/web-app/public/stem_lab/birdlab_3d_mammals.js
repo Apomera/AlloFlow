@@ -325,8 +325,41 @@
     ellipsoid(kernelData, [0, 0, 0], [.006, .008, .006], color('#77583b'));
     ellipsoid(kernelData, [0, .005, 0], [.0065, .0033, .0065], color('#554c3b'));
     var kernel = mesh(kernelData, 'squirrel-foraged-seed', animal); kernel.visible = false;
+    // Gray squirrels scatter-hoard: in autumn many nuts are buried one at a time
+    // around the clearing, and in winter dug up again (Jacobs & Liman 1991,
+    // Animal Behaviour 41:103-110). Turned soil marks the last few caches.
+    var season = 'summer', cacheState = 0, digHole = new THREE.Vector3(), nextMark = 0;
+    // Soil patches are ground marks, not part of the animal: one mesh (a single draw
+    // call) in its own group, shown with the squirrel. Each patch is uneven, dark damp
+    // soil in the middle and looser lighter soil at the rim, and follows the ground.
+    var MARK_SLOTS = 6, markRim = high ? 24 : 14, markVerts = markRim + 1, markCenter = color('#17110c'), markEdge = color('#33261b'), markShape = [0];
+    for (var rim = 0; rim < markRim; rim++) { var rimAngle = rim / markRim * TAU; markShape.push(.05 * (1 + .10 * Math.sin(rimAngle * 3 + 1.3) + .05 * Math.sin(rimAngle * 5 + .4))); }
+    var markData = data(), markSlots = [], growingMark = null;
+    for (var slot = 0; slot < MARK_SLOTS; slot++) {
+      for (var mv = 0; mv < markVerts; mv++) vertex(markData, 0, 0, 0, mv ? markEdge : markCenter, .5, .5);
+      for (var mt = 0; mt < markRim; mt++) markData.indices.push(slot * markVerts, slot * markVerts + 1 + (mt + 1) % markRim, slot * markVerts + 1 + mt);
+      markSlots.push({ visible: false, position: new THREE.Vector3(), turn: 0, stretch: 1, size: 0 });
+    }
+    var markGeometry = keep(new THREE.BufferGeometry());
+    markGeometry.setAttribute('position', new THREE.Float32BufferAttribute(markData.positions, 3)); markGeometry.setAttribute('color', new THREE.Float32BufferAttribute(markData.colors, 3));
+    markGeometry.setAttribute('normal', new THREE.Float32BufferAttribute(markData.positions.map(function (value, index) { return index % 3 === 1 ? 1 : 0; }), 3));
+    markGeometry.setIndex(markData.indices);
+    var markMaterial = keep(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    var caches = new THREE.Group(); caches.name = 'birdlab-squirrel-caches'; caches.visible = false; caches.userData.patches = markSlots;
+    var markMesh = new THREE.Mesh(markGeometry, markMaterial); markMesh.name = 'squirrel-cache-soil'; markMesh.receiveShadow = true; markMesh.frustumCulled = false; caches.add(markMesh);
+    if (scene && typeof scene.add === 'function') scene.add(caches);
+    // Rebuilds one patch in place; a hidden patch collapses to a point and draws nothing.
+    function drawMark(index) {
+      var patch = markSlots[index], array = markGeometry.attributes.position.array, base = index * markVerts * 3;
+      for (var v = 0; v < markVerts; v++) {
+        var angleAt = v ? (v - 1) / markRim * TAU + patch.turn : 0, radius = patch.visible ? markShape[v] * (.3 + .7 * patch.size) : 0;
+        var px = patch.position.x + Math.cos(angleAt) * radius * patch.stretch, pz = patch.position.z + Math.sin(angleAt) * radius;
+        array[base + v * 3] = px; array[base + v * 3 + 1] = ground(px, pz) + .002; array[base + v * 3 + 2] = pz;
+      }
+      markGeometry.attributes.position.needsUpdate = true;
+    }
 
-    var seed = (Number(options.seed) >>> 0) || 5171, randomState = seed, clock = 0, accumulator = 0;
+    var baseSeed = (Number(options.seed) >>> 0) || 5171, seed = baseSeed, randomState = seed, clock = 0, accumulator = 0;
     var x = -2.4, z = -.4, heading = .8, initialX = x, initialZ = z, safe = false;
     var action = null, elapsed = 0, gaitDistance = 0, speed = 0, upright = 0, sniff = 0, headYaw = 0, handling = 0, seedConsumed = true;
     var alertness = 0, cooldown = 0, observerRange = null, observerYaw = 0, previousObserverRange = null;
@@ -334,6 +367,8 @@
     // never changes the established route, footfall, or food-choice sequence.
     var detailState = 0, attentionMode = '', attentionDeadline = 0, inspecting = false, inspectionDepth = 0;
     var gazeYaw = 0, gazeRoll = 0, headRoll = 0, headYawVelocity = 0, eatingPose = .5, watchingObserver = true;
+    // The hawk over the clearing and the latest bird alarm, set by the engine.
+    var threatHawk = null, threatAlarm = null, heardAlarm = 0;
     var posture = { value: 0, velocity: 0 }, inspection = { value: 0, velocity: 0 };
     var inspectionShoulders = { value: 0, velocity: 0 }, gazeTilt = { value: 0, velocity: 0 };
     var nextFlick = 0, flickStart = -1, flickDuration = 0, flickAmplitude = 0, lastTailFlex = NaN, lastTailSweep = NaN;
@@ -349,6 +384,7 @@
       state.velocity = (state.velocity - frequency * advance) * decay;
     }
     function random() { randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0; return randomState / 4294967296; }
+    function cacheRandom() { cacheState = (Math.imul(cacheState, 1664525) + 1013904223) >>> 0; return cacheState / 4294967296; }
     function detailRandom() { detailState = (Math.imul(detailState, 1664525) + 1013904223) >>> 0; return detailState / 4294967296; }
     function ground(xAt, zAt) { var result = height(xAt, zAt); return Number.isFinite(result) ? result : 0; }
     function available(xAt, zAt) { return Math.hypot(xAt, zAt) < 6.8 && !blocked(xAt, zAt, .11); }
@@ -375,6 +411,25 @@
     function begin(kind, duration) {
       action = { kind: kind, duration: duration }; elapsed = 0;
       if (kind === 'handle') seedConsumed = false;
+    }
+    function beginDig(retrieve) {
+      begin('dig', 2.1 + cacheRandom() * 1.2); action.retrieve = retrieve;
+      footToWorld(0, .128, digHole); legs.forEach(function (leg) { leg.digBlend = 0; });
+      growingMark = leaveMark(); growMark(0);
+    }
+    function leaveMark() {
+      var index = nextMark, patch = markSlots[index]; nextMark = (nextMark + 1) % MARK_SLOTS;
+      patch.position.set(digHole.x, ground(digHole.x, digHole.z) + .002, digHole.z);
+      patch.turn = cacheRandom() * TAU; patch.stretch = .8 + cacheRandom() * .4; patch.visible = true; patch.size = 0;
+      return index;
+    }
+    function growMark(size) {
+      if (growingMark !== null) { markSlots[growingMark].size = size; drawMark(growingMark); }
+    }
+    // A kept nut is carried in the mouth to a new spot, then buried there.
+    function carryNut(observer) {
+      if (chooseRoute(false, observer)) action.carrying = true;
+      else beginDig(false);
     }
     function chooseRoute(escape, observer) {
       var validObserver = hasObserverPos(observer);
@@ -404,8 +459,11 @@
       if (alertness > .72 && hasObserverPos(observer)) { chooseRoute(true, observer); return; }
       if (alertness > .30) { begin('watch', 1.2 + random() * 1.2); return; }
       var choice = random();
-      if (choice < .37) chooseRoute(false, observer);
-      else begin(choice < .69 ? 'search' : 'handle', 1.5 + random() * 2.9);
+      if (choice < .37) { chooseRoute(false, observer); return; }
+      var kind = choice < .69 ? 'search' : 'handle', duration = 1.5 + random() * 2.9;
+      if (kind === 'handle' && season === 'autumn' && cacheRandom() < .5) { begin('handle', duration); action.cache = true; return; }
+      if (kind === 'search' && season === 'winter' && cacheRandom() < .35) { beginDig(true); return; }
+      begin(kind, duration);
     }
     function reset() {
       randomState = seed; clock = 0; accumulator = 0; x = initialX; z = initialZ; heading = .8;
@@ -422,7 +480,19 @@
         footToWorld(leg.side * (leg.front ? .029 : .039), leg.front ? .087 : -.065, leg.world);
         leg.anchor.copy(leg.world); leg.worldYaw = heading;
       });
+      heardAlarm = threatAlarm ? threatAlarm.id : 0;
+      cacheState = (seed ^ 0x2c1b3c6d) >>> 0; nextMark = 0; growingMark = null; markSlots.forEach(function (patch, index) { patch.visible = false; drawMark(index); });
       begin('search', 2.4); pose(0);
+    }
+    function hawkOverhead() {
+      var hawk = threatHawk;
+      return !!(hawk && hawk.flying !== false && Math.hypot(hawk.x - x, hawk.z - z) < 9 && hawk.y - ground(x, z) < 10);
+    }
+    function alarmHeard() {
+      var alarm = threatAlarm;
+      if (!alarm || alarm.id === heardAlarm) return false;
+      heardAlarm = alarm.id;
+      return Math.hypot(alarm.x - x, alarm.z - z) < 6;
     }
     function alert(observer, dt) {
       var targetAlert = 0; observerRange = null;
@@ -444,8 +514,17 @@
       if (action.kind !== 'scurry' && action.kind !== 'escape' && cooldown === 0 && alertness > .72 && hasObserverPos(observer)) {
         if (upright > .22 || action.kind === 'watch') chooseRoute(true, observer);
         else if (action.kind !== 'watch') begin('watch', .48);
-      } else if ((action.kind === 'search' || action.kind === 'handle') && alertness > .33 && cooldown === 0) begin('watch', 1.3);
+      } else if ((action.kind === 'search' || action.kind === 'handle' || action.kind === 'dig') && alertness > .33 && cooldown === 0) begin('watch', 1.3);
+      // A hawk low over the clearing: freeze flat until it has passed, as the small birds do.
+      if (hawkOverhead() && action.kind !== 'escape' && action.kind !== 'scurry') {
+        if (action.kind !== 'freeze') begin('freeze', 1.4); else action.duration = Math.max(action.duration, elapsed + 1.4);
+      } else if ((action.kind === 'search' || action.kind === 'handle' || action.kind === 'dig' || (action.kind === 'watch' && !action.eavesdrop)) && alarmHeard()) {
+        // Gray squirrels listen in on songbird alarms and sit up to look; one heard
+        // mid-run is answered on stopping, while the woodland still reports it.
+        begin('watch', 3.2); action.eavesdrop = true;
+      }
       elapsed = Math.min(action.duration, elapsed + dt);
+      if (growingMark !== null) { if (action.kind === 'dig') growMark(smooth(elapsed / 1.4)); else growingMark = null; }
       var oldX = x, oldZ = z;
       if (action.kind === 'scurry' || action.kind === 'escape') {
         heading = action.fromHeading + action.turn * smooth((elapsed - action.lower) / action.turnTime);
@@ -456,6 +535,9 @@
       pose(dt);
       if (elapsed >= action.duration - 1e-9) {
         if (action.kind === 'escape') { cooldown = 5 + random() * 2; begin('recover', cooldown); }
+        else if (action.kind === 'handle' && action.cache) carryNut(observer);
+        else if (action.kind === 'scurry' && action.carrying) beginDig(false);
+        else if (action.kind === 'dig') { growMark(1); growingMark = null; if (action.retrieve) begin('handle', 1.8 + random() * 1.6); else select(observer); }
         else select(observer);
       }
     }
@@ -496,7 +578,7 @@
     }
     function attend(dt, moving) {
       if (dt <= 0) return;
-      var nextMode = action.kind === 'search' && alertness < .30 ? 'search' : moving ? 'moving' : action.kind === 'handle' ? 'feeding' : action.kind === 'recover' ? 'recovering' : 'watching';
+      var nextMode = action.kind === 'freeze' ? 'freezing' : action.kind === 'search' && alertness < .30 ? 'search' : moving ? 'moving' : action.kind === 'handle' || action.kind === 'dig' ? 'feeding' : action.kind === 'recover' ? 'recovering' : 'watching';
       if (nextMode !== attentionMode) {
         attentionMode = nextMode; inspecting = false; watchingObserver = true;
         attentionDeadline = clock + (nextMode === 'recovering' ? .8 : .18) + detailRandom() * .35;
@@ -512,6 +594,8 @@
             inspectionDepth = .50 + detailRandom() * .45;
             attentionDeadline = clock + .40 + detailRandom() * .70;
           } else attentionDeadline = clock + .45 + detailRandom() * .95;
+        } else if (nextMode === 'freezing') {
+          attentionDeadline = clock + 60;
         } else if (nextMode === 'recovering') {
           // After reaching cover, alternate retained checks of the observer
           // with quieter looks around the new patch. Neither is a sine scan.
@@ -528,7 +612,7 @@
         }
       }
       if (flickStart >= 0 && clock - flickStart >= flickDuration) flickStart = -1;
-      if (!moving && alertness > .35 && flickStart < 0 && clock >= nextFlick) {
+      if (!moving && nextMode !== 'freezing' && alertness > .35 && flickStart < 0 && clock >= nextFlick) {
         flickStart = clock; flickDuration = .44 + detailRandom() * .24;
         flickAmplitude = (.12 + alertness * .12 + detailRandom() * .035) * (detailRandom() < .5 ? -1 : 1);
         nextFlick = clock + flickDuration + 1.8 + detailRandom() * 2.7;
@@ -546,7 +630,7 @@
       // jumping from the final mouth contact to a different oscillation phase.
       if (action.kind === 'handle' && dt > 0) eatingPose += (eat - eatingPose) * (1 - Math.exp(-dt * 12));
       eat = eatingPose;
-      var targetSniff = attentionMode === 'search' && inspecting ? inspectionDepth : 0;
+      var targetSniff = action.kind === 'dig' ? .9 : attentionMode === 'search' && inspecting ? inspectionDepth : 0;
       if (dt > 0) {
         // Route readiness still uses the established upright clock. The
         // visible spine retains velocity when vigilance, food or departure
@@ -683,7 +767,19 @@
             target.lerpVectors(leg.anchor, target, smooth(upright));
             leg.world.lerp(target, dt ? 1 - Math.exp(-dt * 20) : 1); leg.worldYaw = heading;
             leg.planted = false;
+          } else if (leg.front && action.kind === 'dig' && leg.stepDuration === 0 && leg.state === 'rest') {
+            leg.digBlend = Math.min(1, (leg.digBlend || 0) + dt / .3);
+            // Once fully digging, the paw finishes at its resting stance, not where the run ended.
+            if (leg.digBlend >= 1) footToWorld(localX, localZ, leg.anchor);
+            var digWeight = smooth(leg.digBlend) * (1 - smooth((elapsed - action.duration + .25) / .25)), tamp = smooth((elapsed - action.duration + .7) / .15);
+            var scratch = (elapsed * 4.2 + (leg.side > 0 ? .5 : 0)) % 1, pull = scratch < .62 ? scratch / .62 : 1 - (scratch - .62) / .38;
+            // Alternate scratches, then both paws pat the soil down over the nut.
+            var pat = Math.pow(Math.sin(Math.max(0, elapsed - action.duration + .7) * 9), 2);
+            var reachZ = (.030 - .030 * pull) * (1 - tamp) + .022 * tamp, lift = (scratch < .62 ? 0 : .008 * Math.sin(Math.PI * (scratch - .62) / .38)) * (1 - tamp) + .006 * pat * tamp;
+            footToWorld(localX, localZ + reachZ, desiredFoot); desiredFoot.y += lift;
+            leg.world.lerpVectors(leg.anchor, desiredFoot, digWeight); leg.worldYaw = heading; leg.planted = digWeight < .001;
           } else {
+            leg.digBlend = 0;
             if (leg.state !== 'rest') {
               leg.anchor.copy(leg.world); leg.state = 'rest'; leg.cycle = -1;
               if (Math.abs(leg.world.y - ground(leg.world.x, leg.world.z) - .0045) > .0003) startPlacement(leg, desiredFoot, .18);
@@ -766,12 +862,18 @@
         rod(leg.upper, hips, knee, leg.front ? 0.02 : 0.03); rod(leg.lower, knee, target, leg.front ? 0.0092 : 0.0112);
         leg.paw.position.copy(target); leg.paw.rotation.set((leg.front ? pawPitch : 0) + swingFlex, angle(leg.worldYaw - heading), 0);
       }
-      if (action.kind === 'handle' && elapsed > action.duration - .10) seedConsumed = true;
-      kernel.visible = !seedConsumed && handling > .70 && upright > .65 && legs[0].paw.position.distanceTo(legs[1].paw.position) < .027;
+      if (action.kind === 'handle' && !action.cache && elapsed > action.duration - .10) seedConsumed = true;
+      var mouthNut = (action.kind === 'scurry' && action.carrying) || (action.kind === 'dig' && !action.retrieve && elapsed < action.duration - .9);
+      var holeNut = action.kind === 'dig' && !action.retrieve && elapsed >= action.duration - .9 && elapsed < action.duration - .5;
+      kernel.visible = mouthNut || holeNut || (!seedConsumed && handling > .70 && upright > .65 && legs[0].paw.position.distanceTo(legs[1].paw.position) < .027);
       // The retained seed follows the actual palms, including their transition
       // lag, rather than a separate oscillating point between moving hands.
+      if (mouthNut) { kernel.position.copy(mouth); kernel.position.y -= .004; kernel.position.z += .004; }
+      else if (holeNut) { footToLocal(digHole, kernel.position); kernel.position.y += .003; }
+      else {
       kernel.position.copy(legs[0].paw.position).add(legs[1].paw.position).multiplyScalar(.5);
       kernel.position.y += gripY; kernel.position.z += gripZ;
+      }
       kernel.rotation.set(.15 * Math.sin(clock * 4), 0, handling * .12 * Math.sin(clock * 5));
       var flickAge = flickStart >= 0 ? clock - flickStart : -1;
       var flick = flickAge < 0 ? 0 : flickAmplitude * (smooth(flickAge / .14) - smooth((flickAge - .14) / (flickDuration - .14)));
@@ -803,12 +905,13 @@
         tail.geometry.attributes.position.needsUpdate = true; tail.geometry.computeVertexNormals(); smoothNormals(tail.geometry);
       }
     }
-    function setMode(value) {
+    // visitSeed, when given, makes this free-roam visit a different day.
+    function setMode(value, visitSeed) {
       if (disposed) return;
       var next = value === 'free' ? 'free' : 'guided';
       if (next === mode) return;
-      mode = next; root.visible = mode === 'free' && safe;
-      if (mode === 'free') reset();
+      mode = next; root.visible = caches.visible = mode === 'free' && safe;
+      if (mode === 'free') { seed = Number.isFinite(visitSeed) && visitSeed > 0 ? visitSeed >>> 0 : baseSeed; reset(); }
     }
     function update(time, dt, observer) {
       if (disposed || mode !== 'free' || !safe || !Number.isFinite(dt) || dt <= 0) return;
@@ -817,9 +920,11 @@
     }
     function behavior() {
       if (action.kind === 'escape') return elapsed < action.prepare ? 'Alert — preparing to move away' : 'Scurrying to cover';
-      if (action.kind === 'scurry') return elapsed < action.prepare ? 'Choosing a route' : 'Scurrying';
+      if (action.kind === 'scurry') return elapsed < action.prepare ? 'Choosing a route' : action.carrying ? 'Carrying a nut to bury' : 'Scurrying';
+      if (action.kind === 'dig') return action.retrieve ? 'Digging up a buried nut' : 'Burying a nut for winter';
       if (action.kind === 'recover') return 'Watching after escape';
-      if (action.kind === 'watch') return observerRange !== null && alertness > .3 ? 'Watching the observer' : 'Upright vigilance';
+      if (action.kind === 'freeze') return 'Freezing as the hawk passes';
+      if (action.kind === 'watch') return observerRange !== null && alertness > .3 ? 'Watching the observer' : action.eavesdrop ? 'Upright vigilance — the birds sounded an alarm' : 'Upright vigilance';
       return action.kind === 'handle' ? 'Handling a seed' : 'Sniffing and searching';
     }
     function snapshot() {
@@ -832,14 +937,21 @@
       animal.updateMatrixWorld(true); head.getWorldPosition(focus);
       return out ? out.copy(focus) : focus.clone();
     }
+    function setSeason(value) { season = ['spring', 'summer', 'autumn', 'winter'].indexOf(value) >= 0 ? value : 'summer'; }
+    function setThreats(value) {
+      var hawk = value && value.hawk, alarm = value && value.alarm;
+      threatHawk = hawk && Number.isFinite(hawk.x) && Number.isFinite(hawk.y) && Number.isFinite(hawk.z) ? hawk : null;
+      threatAlarm = alarm && Number.isFinite(alarm.x) && Number.isFinite(alarm.z) ? alarm : null;
+    }
     function dispose() {
       if (disposed) return; disposed = true;
       if (root.parent) root.parent.remove(root);
       else if (scene && typeof scene.remove === 'function') scene.remove(root);
+      if (caches.parent) caches.parent.remove(caches);
       resources.forEach(function (resource) { resource.dispose(); }); resources.length = 0;
     }
     reset();
-    return { root: root, setMode: setMode, update: update, snapshot: snapshot, getFocus: getFocus, dispose: dispose };
+    return { root: root, caches: caches, setMode: setMode, update: update, setThreats: setThreats, setSeason: setSeason, snapshot: snapshot, getFocus: getFocus, dispose: dispose };
   }
   global.BirdLab3DMammals = { create: create };
 })(typeof window !== 'undefined' && window && typeof window === 'object' ? window : (typeof globalThis !== 'undefined' ? globalThis : null));

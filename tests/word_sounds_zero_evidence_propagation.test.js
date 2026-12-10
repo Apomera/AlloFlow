@@ -10,15 +10,16 @@ const phase=readFileSync('phase_k_helpers_source.jsx','utf8');
 const section=(source,start,end)=>{const a=source.indexOf(start),b=source.indexOf(end,a+start.length);if(a<0||b<0)throw Error(start);return source.slice(a,b);};
 // The insight engine and the research export read per-student lists with the module's own-key reader,
 // and the learner report escapes text with the module's report helpers: the real definitions, cut from the module.
-const ownArr=section(analytics,'  function _saOwnArr(obj, key) {','  function _saIsPlainObj(val) {')+';';
-const reportHelpers=section(analytics,'  function saEscapeReportText(value) {','  function _saOpenOrDownloadReport(html, fallbackFilename, opts) {')+';';
+const quizHelpers=section(analytics,'  function saHasQuizData(stats) {','  function saEscapeReportText(value) {')+';';
+const ownArr=quizHelpers+section(analytics,'  function _saOwnArr(obj, key) {','  function _saIsPlainObj(val) {')+';';
+const reportHelpers=quizHelpers+section(analytics,'  function saEscapeReportText(value) {','  function _saOpenOrDownloadReport(html, fallbackFilename, opts) {')+';';
 function insightEngine(snapshots) {
   return new Function('rosterKey','probeHistory','interventionLogs',ownArr+section(analytics,'const computeCorrelation =','const generateClassInsights =')+';return {get:generateStudentInsights,DOMAIN_LABELS};')(
     {progressHistory:{Learner:snapshots}},{},{});
 }
 function insightMarkup(snapshots) {
   const engine=insightEngine(snapshots);
-  const render=new Function('React','generateStudentInsights','DOMAIN_LABELS',section(analytics,'const renderInsightsPanel =','const renderClassInsights =')+';return renderInsightsPanel;')(
+  const render=new Function('React','generateStudentInsights','DOMAIN_LABELS',quizHelpers+section(analytics,'const renderInsightsPanel =','const renderClassInsights =')+';return renderInsightsPanel;')(
     React,engine.get,engine.DOMAIN_LABELS);
   return ReactDOMServer.renderToStaticMarkup(render('Learner'));
 }

@@ -109,7 +109,8 @@ describe('Wave 17 polish — SpotlightTourView, InfoModal, CanvasRecoveryDialogV
     expect(dialog).toBeTruthy();
     expect(dialog.querySelectorAll('button')).toHaveLength(2);
     expect(dialog.textContent).toContain('Esc');
-    expect(dialog.textContent).toContain('to close');
+    // The close hint was shortened from "Esc to close" to "Esc close".
+    expect(dialog.textContent).toMatch(/Escs*close/);
 
     const status = dialog.querySelector('[data-spotlight-tts-status]');
     expect(status?.getAttribute('role')).toBe('status');

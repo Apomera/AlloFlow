@@ -180,9 +180,17 @@ describe('authoring rules (the ones that bite)', () => {
     expect(hp).toContain('{itemMeta && <span>');
   });
   it('whole-pack translate repoints directions goal tethers and isolates per-item failures (source pins)', () => {
-    const host=readFileSync(resolve(process.cwd(),'host_handlers_module.js'),'utf8').replace(/\s+/g,'');
-    expect(host).toContain('_translatedIdMap[item.id]=newItem.id;');
-    expect(host).toContain("objectives:(Array.isArray(newItem.data.objectives)?newItem.data.objectives:[]).map(o=>o&&o.resourceRef&&_translatedIdMap[o.resourceRef]?{...o,resourceRef:_translatedIdMap[o.resourceRef]}:o)");
-    expect(host).toContain('_translateFailures.push(item.title||item.type);');
+    // 8ba708d10a replaced the inline _translatedIdMap with a source-id -> copy-id Map and the shared
+    // _alloRemapTranslatedResourceLinks pass; failures are now the attempts that did not finish.
+    const raw=readFileSync(resolve(process.cwd(),'host_handlers_module.js'),'utf8');
+    const host=raw.replace(/\s+/g,'');
+    expect(host).toContain('if(entry.id!=null)newCopyIds.set(String(entry.id),item.id);');
+    expect(host).toContain('constnewCopies=completedCopies.map(item=>_alloRemapTranslatedResourceLinks(item,copyIds,true));');
+    const remapStart=raw.indexOf('function _alloRemapTranslatedResourceLinks(');
+    expect(remapStart).toBeGreaterThan(-1);
+    const remap=new Function(raw.slice(remapStart,raw.indexOf('function createHostHandlers(',remapStart))+'\nreturn _alloRemapTranslatedResourceLinks;')();
+    const directions={id:'d1',type:'directions',data:{objectives:[{text:'Goal A',resourceRef:'src-a'},{text:'Goal B',resourceRef:'not-translated'},null]}};
+    expect(remap(directions,new Map([['src-a','copy-a']]),true).data.objectives).toEqual([{text:'Goal A',resourceRef:'copy-a'},{text:'Goal B',resourceRef:'not-translated'},null]);
+    expect(host).toContain("const_translateFailures=attempts.filter(entry=>entry.status!=='done').map(entry=>entry.title);");
   });
 });

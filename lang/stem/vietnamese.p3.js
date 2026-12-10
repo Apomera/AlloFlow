@@ -22027,7 +22027,6 @@
       "ships_sunk": "Tàu bị chìm",
       "naval_coordinates_work_the_same_way_as": "Tọa độ hải quân hoạt động giống tọa độ toán học. Chữ + số = một điểm trên lưới.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron ở đây!",
       "new_york_ny": "New York, bang NY",
       "london_uk": "Luân Đôn, Anh",
       "cairo_egypt": "Cairo, Ai Cập",

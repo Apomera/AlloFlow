@@ -60,8 +60,9 @@ async function render(role) {
 const buttonText = () => [...host.querySelectorAll('button')].map((b) => b.textContent);
 const controls = () => ({
   mathStudio: !!host.querySelector('[aria-label="Create moved: open Math Studio"]'),
-  aiSetup: !!host.querySelector('[aria-label^="AI extras are off"]'),
-  createStation: !!host.querySelector('[aria-label="Toggle station builder"]'),
+  // 34e0cbbf36 renamed both labels.
+  aiSetup: !!host.querySelector('[aria-label^="AI extras: off — "]'),
+  createStation: !!host.querySelector('[aria-label="Create Station — toggle station builder"]'),
   forge: buttonText().some((text) => text.includes('Tool Forge')),
 });
 
@@ -106,7 +107,7 @@ describe('STEM Lab teacher-only controls', () => {
 
   it('an open Station Builder closes when the view stops being a teacher view', async () => {
     await render({ isTeacherMode: true });
-    await act(async () => { host.querySelector('[aria-label="Toggle station builder"]').click(); });
+    await act(async () => { host.querySelector('[aria-label="Create Station — toggle station builder"]').click(); });
     const builderOpen = () => [...host.querySelectorAll('h3')].some((h) => h.textContent.includes('Station Builder'));
     expect(builderOpen()).toBe(true);
     await act(async () => api.setRole({ isTeacherMode: false }));

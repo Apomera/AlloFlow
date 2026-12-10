@@ -319,11 +319,15 @@ describe('Phase 16 Wave 3 — Final views, Arcade modes & Connected Escape Room'
     expect(pd).toContain('window.getComputedStyle(cur)');
 
     const an = read('view_analysis_source.jsx');
-    expect(an).toContain('const canUseGemini = !analysisAiOff');
+    // fec534c0da: canUseGemini now comes from _analysisAiPolicyAllowed, which starts with the analysisAiOff check.
+    expect(an).toContain('if (analysisAiOff) return false;');
+    expect(an).toContain("const canUseGemini = _analysisAiPolicyAllowed && typeof callGemini === 'function' && !callGemini._alloQrBlocked;");
     expect(an).toContain('aria-pressed={!!isEditingAnalysis}');
 
     const tl = read('view_timeline_source.jsx');
-    expect(tl).toContain('window.__alloAiSecretsLocked !== true');
+    // fec534c0da: the fail-closed _timelineAiReady gate returns false when secrets are locked.
+    expect(tl).toContain('var _timelineAiReady = function (kind) {');
+    expect(tl).toContain('window.__alloAiSecretsLocked === true || window._alloQrBlocked === true');
     expect(tl).toContain('aria-pressed={!!isEditingTimeline}');
     expect(tl).toContain('!isGeneratingTimelineImage[idx] && timelineImageAiUsable');
 

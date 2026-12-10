@@ -14768,17 +14768,17 @@
     }
     function buildReportText() {
       var lines = [
-        title + ' — Coral Reef Survey Lab',
-        'Species identified: ' + species.found + ' of ' + species.total,
-        'Saved transects: ' + surveys.log.length + ' across ' + surveys.reefs.length + (surveys.reefs.length === 1 ? ' reef' : ' reefs'),
-        'Predictions tested: ' + (model.items.filter(function (it) { return it.ran && !it.lost; }).length + labs.heat.runs.length + (labs.seaweed && labs.seaweed.ran ? 1 : 0) + (labs.build && labs.build.ran ? 1 : 0) + extra.length)
+        title + ': ' + __alloT('stem.coralreef.rep_txt_lab', 'Coral Reef Survey Lab'),
+        __alloFill(__alloT('stem.coralreef.rep_txt_species', 'Species identified: {n} of {total}'), { n: species.found, total: species.total }),
+        __alloFill(surveys.reefs.length === 1 ? __alloT('stem.coralreef.rep_txt_transects_one', 'Saved transects: {n} across {r} reef') : __alloT('stem.coralreef.rep_txt_transects', 'Saved transects: {n} across {r} reefs'), { n: surveys.log.length, r: surveys.reefs.length }),
+        __alloFill(__alloT('stem.coralreef.rep_txt_predictions', 'Predictions tested: {n}'), { n: model.items.filter(function (it) { return it.ran && !it.lost; }).length + labs.heat.runs.length + (labs.seaweed && labs.seaweed.ran ? 1 : 0) + (labs.build && labs.build.ran ? 1 : 0) + extra.length })
       ];
       if (fieldNotes.length) {
-        lines.push('', 'FIELD NOTES:');
+        lines.push('', __alloT('stem.coralreef.rep_txt_notes', 'FIELD NOTES:'));
         fieldNotes.forEach(function (n) { lines.push('- ' + spName(n.id) + ': ' + n.text); });
       }
-      if (claim && claim.reasoning) lines.push('', 'REASONING:', claim.reasoning);
-      if (mine && mine.questions && mine.questions.trim()) lines.push('', 'QUESTIONS:', mine.questions.trim());
+      if (claim && claim.reasoning) lines.push('', __alloT('stem.coralreef.rep_txt_reasoning', 'REASONING:'), claim.reasoning);
+      if (mine && mine.questions && mine.questions.trim()) lines.push('', __alloT('stem.coralreef.rep_txt_questions', 'QUESTIONS:'), mine.questions.trim());
       return lines.join('\n');
     }
     function listenIt() {

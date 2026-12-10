@@ -35,7 +35,9 @@ describe('Live Session presenter controls reuse existing capabilities', () => {
   it('keeps the session modal as the one join-code and QR projection surface', () => {
     expect(dock).toContain("setShowSessionModal(true);");
     expect(dock).toContain('Show session code and projection screen');
-    expect(sessionModal).toContain("aria-label={isProjectionMode ? 'Exit projection mode' : 'Open projection mode'}");
+    // The label is translated now (same English fallbacks) and the toggle reports aria-pressed.
+    expect(sessionModal).toContain('aria-label={isProjectionMode ? _alloS2T("session_modal.ui.exit_projection_mode", "Exit projection mode") : _alloS2T("session_modal.ui.open_projection_mode", "Open projection mode")}');
+    expect(sessionModal).toContain('aria-pressed={isProjectionMode}');
   });
 
   it('does not offer focus display without a current rendered resource', () => {

@@ -16058,19 +16058,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "informs statecraft"
+            "label": "informs statecraft",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "finances fleets"
+            "label": "finances fleets",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "reshapes economy"
+            "label": "reshapes economy",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow"
       },
       "accessibility": {
         "altText": "Renaissance to Atlantic Expansion Flow (c. 1450-1648): four-stage historical synthesis flow from 1. Humanism & Print through 4. Global Shift.",
@@ -16081,7 +16086,16 @@
           "4. Global Shift: Columbian Exchange, coerced labor, and Price Revolution move wealth to Atlantic ports."
         ],
         "fallbackMode": "ordered-text-equivalent",
-        "requiredForComprehension": false
+        "requiredForComprehension": false,
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Renaissance to Atlantic Expansion Flow (c. 1450-1648): four-stage historical synthesis flow from 1. Humanism & Print through 4. Global Shift.",
+        "longDescription": "Renaissance to Atlantic Expansion Flow (c. 1450-1648): four-stage historical synthesis flow from 1. Humanism & Print through 4. Global Shift.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-european-history-course-and-exam-description.pdf",
@@ -16130,19 +16144,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "provokes renewal"
+            "label": "provokes renewal",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "escalates into war"
+            "label": "escalates into war",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "yields sovereignty"
+            "label": "yields sovereignty",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow"
       },
       "accessibility": {
         "altText": "Reformation Fracture to Westphalian Sovereignty (1517-1648): four-stage historical synthesis flow from 1. Protestant Splits through 4. Westphalia (1648).",
@@ -16153,7 +16172,16 @@
           "4. Westphalia (1648): Secular sovereign states and religious pluralism among realms replace papal hegemony."
         ],
         "fallbackMode": "ordered-text-equivalent",
-        "requiredForComprehension": false
+        "requiredForComprehension": false,
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Reformation Fracture to Westphalian Sovereignty (1517-1648): four-stage historical synthesis flow from 1. Protestant Splits through 4. Westphalia (1648).",
+        "longDescription": "Reformation Fracture to Westphalian Sovereignty (1517-1648): four-stage historical synthesis flow from 1. Protestant Splits through 4. Westphalia (1648).",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-european-history-course-and-exam-description.pdf",
@@ -16202,19 +16230,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "parliamentary credit"
+            "label": "parliamentary credit",
+            "id": "e1"
           },
           {
             "from": "n1",
             "to": "n3",
-            "label": "centralized crowns"
+            "label": "centralized crowns",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "checked by coalitions"
+            "label": "checked by coalitions",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow"
       },
       "accessibility": {
         "altText": "Divergent State Building: Constitutional vs. Absolutist (1648-1815): four-stage historical synthesis flow from 1. War & Fiscal Crisis through 4. Balance of Power.",
@@ -16225,7 +16258,16 @@
           "4. Balance of Power: Mercantilist competition and Peace of Utrecht (1713) check continental hegemony."
         ],
         "fallbackMode": "ordered-text-equivalent",
-        "requiredForComprehension": false
+        "requiredForComprehension": false,
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Divergent State Building: Constitutional vs. Absolutist (1648-1815): four-stage historical synthesis flow from 1. War & Fiscal Crisis through 4. Balance of Power.",
+        "longDescription": "Divergent State Building: Constitutional vs. Absolutist (1648-1815): four-stage historical synthesis flow from 1. War & Fiscal Crisis through 4. Balance of Power.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-european-history-course-and-exam-description.pdf",
@@ -16274,19 +16316,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "inspires rationalism"
+            "label": "inspires rationalism",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "circulates reform"
+            "label": "circulates reform",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "tested by power"
+            "label": "tested by power",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow"
       },
       "accessibility": {
         "altText": "Scientific Method to Enlightenment Reform & Limits: four-stage historical synthesis flow from 1. Empirical Science through 4. Despot Limits.",
@@ -16297,7 +16344,16 @@
           "4. Despot Limits: Frederick II, Catherine II, and Joseph II modernize administration yet guard autocracy."
         ],
         "fallbackMode": "ordered-text-equivalent",
-        "requiredForComprehension": false
+        "requiredForComprehension": false,
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Scientific Method to Enlightenment Reform & Limits: four-stage historical synthesis flow from 1. Empirical Science through 4. Despot Limits.",
+        "longDescription": "Scientific Method to Enlightenment Reform & Limits: four-stage historical synthesis flow from 1. Empirical Science through 4. Despot Limits.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-european-history-course-and-exam-description.pdf",
@@ -16346,19 +16402,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "war escalates crisis"
+            "label": "war escalates crisis",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "stabilized by empire"
+            "label": "stabilized by empire",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "triggers reaction"
+            "label": "triggers reaction",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow"
       },
       "accessibility": {
         "altText": "French Revolutionary Arc to Vienna & Romanticism (1789-1815): four-stage historical synthesis flow from 1. Debt & 1789 Liberal Phase through 4. Vienna & Romanticism.",
@@ -16369,7 +16430,16 @@
           "4. Vienna & Romanticism: Concert of Europe restores balance while Romantics exalt passion and folk identity."
         ],
         "fallbackMode": "ordered-text-equivalent",
-        "requiredForComprehension": false
+        "requiredForComprehension": false,
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "French Revolutionary Arc to Vienna & Romanticism (1789-1815): four-stage historical synthesis flow from 1. Debt & 1789 Liberal Phase through 4. Vienna & Romanticism.",
+        "longDescription": "French Revolutionary Arc to Vienna & Romanticism (1789-1815): four-stage historical synthesis flow from 1. Debt & 1789 Liberal Phase through 4. Vienna & Romanticism.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-european-history-course-and-exam-description.pdf",
@@ -16418,19 +16488,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "reshapes society"
+            "label": "reshapes society",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "sparks movements"
+            "label": "sparks movements",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "pressures reform"
+            "label": "pressures reform",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow"
       },
       "accessibility": {
         "altText": "Industrial Transformation: Tech, Ideologies & Social Reform (1815-1914): four-stage historical synthesis flow from 1. Two Industrial Waves through 4. State & Civic Reform.",
@@ -16441,7 +16516,16 @@
           "4. State & Civic Reform: Factory acts, sanitation, schooling, unions, and Bismarckian insurance stabilize states."
         ],
         "fallbackMode": "ordered-text-equivalent",
-        "requiredForComprehension": false
+        "requiredForComprehension": false,
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Industrial Transformation: Tech, Ideologies & Social Reform (1815-1914): four-stage historical synthesis flow from 1. Two Industrial Waves through 4. State & Civic Reform.",
+        "longDescription": "Industrial Transformation: Tech, Ideologies & Social Reform (1815-1914): four-stage historical synthesis flow from 1. Two Industrial Waves through 4. State & Civic Reform.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-european-history-course-and-exam-description.pdf",
@@ -16490,19 +16574,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "modernizes societies"
+            "label": "modernizes societies",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "arms & rationalizes empire"
+            "label": "arms & rationalizes empire",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "hardens rival blocs"
+            "label": "hardens rival blocs",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow"
       },
       "accessibility": {
         "altText": "Realpolitik Unification, Modernity & New Imperialism (1850-1914): four-stage historical synthesis flow from 1. Realpolitik States through 4. Alliance Tension.",
@@ -16513,7 +16602,16 @@
           "4. Alliance Tension: Weltpolitik, naval races, and Moroccan/Balkan crises polarize Europe by 1914."
         ],
         "fallbackMode": "ordered-text-equivalent",
-        "requiredForComprehension": false
+        "requiredForComprehension": false,
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Realpolitik Unification, Modernity & New Imperialism (1850-1914): four-stage historical synthesis flow from 1. Realpolitik States through 4. Alliance Tension.",
+        "longDescription": "Realpolitik Unification, Modernity & New Imperialism (1850-1914): four-stage historical synthesis flow from 1. Realpolitik States through 4. Alliance Tension.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-european-history-course-and-exam-description.pdf",
@@ -16562,19 +16660,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "leaves fragile peace"
+            "label": "leaves fragile peace",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "unleashes aggression"
+            "label": "unleashes aggression",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "ends European primacy"
+            "label": "ends European primacy",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow"
       },
       "accessibility": {
         "altText": "Europe's Thirty Years' Crisis: WWI to Holocaust & Superpower Shift (1914-1945): four-stage historical synthesis flow from 1. WWI & 1917 Russia through 4. Reckoning & Decline.",
@@ -16585,7 +16688,16 @@
           "4. Reckoning & Decline: Nuremberg law and existentialism confront ruin as U.S. and USSR eclipse Europe."
         ],
         "fallbackMode": "ordered-text-equivalent",
-        "requiredForComprehension": false
+        "requiredForComprehension": false,
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Europe's Thirty Years' Crisis: WWI to Holocaust & Superpower Shift (1914-1945): four-stage historical synthesis flow from 1. WWI & 1917 Russia through 4. Reckoning & Decline.",
+        "longDescription": "Europe's Thirty Years' Crisis: WWI to Holocaust & Superpower Shift (1914-1945): four-stage historical synthesis flow from 1. WWI & 1917 Russia through 4. Reckoning & Decline.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-european-history-course-and-exam-description.pdf",
@@ -16634,19 +16746,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "rebuilds societies"
+            "label": "rebuilds societies",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "erodes Soviet bloc"
+            "label": "erodes Soviet bloc",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "expands integration"
+            "label": "expands integration",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow"
       },
       "accessibility": {
         "altText": "Cold War Partition to European Integration & Globalization (1945-Present): four-stage historical synthesis flow from 1. Bipolar Division through 4. EU & Global Strains.",
@@ -16657,7 +16774,16 @@
           "4. EU & Global Strains: Maastricht EU integration confronts globalization, aging demographics, and populism."
         ],
         "fallbackMode": "ordered-text-equivalent",
-        "requiredForComprehension": false
+        "requiredForComprehension": false,
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Cold War Partition to European Integration & Globalization (1945-Present): four-stage historical synthesis flow from 1. Bipolar Division through 4. EU & Global Strains.",
+        "longDescription": "Cold War Partition to European Integration & Globalization (1945-Present): four-stage historical synthesis flow from 1. Bipolar Division through 4. EU & Global Strains.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-european-history-course-and-exam-description.pdf",
@@ -17776,7 +17902,29 @@
         "https://whc.unesco.org/en/list/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "civic humanism"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-01",
+            "chapterTitle": "Unit 1: Renaissance and Exploration (c. 1450-c. 1648)",
+            "domainId": "renaissance-and-exploration",
+            "domain": "Unit 1: Renaissance & Exploration",
+            "sectionId": "ap-euro-ch-01-section-01",
+            "sectionHeading": "Italian and Northern Humanism and the Printing Revolution",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-02",
@@ -17793,7 +17941,29 @@
         "https://whc.unesco.org/en/list/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "christian humanism"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-euro-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-01",
+            "chapterTitle": "Unit 1: Renaissance and Exploration (c. 1450-c. 1648)",
+            "domainId": "renaissance-and-exploration",
+            "domain": "Unit 1: Renaissance & Exploration",
+            "sectionId": "ap-euro-ch-01-section-01",
+            "sectionHeading": "Italian and Northern Humanism and the Printing Revolution",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-03",
@@ -17810,7 +17980,29 @@
         "https://whc.unesco.org/en/list/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "new monarchies"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-01",
+            "chapterTitle": "Unit 1: Renaissance and Exploration (c. 1450-c. 1648)",
+            "domainId": "renaissance-and-exploration",
+            "domain": "Unit 1: Renaissance & Exploration",
+            "sectionId": "ap-euro-ch-01-section-02",
+            "sectionHeading": "New Monarchies and Maritime Exploration Rivalries",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-04",
@@ -17827,7 +18019,29 @@
         "https://whc.unesco.org/en/list/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "price revolution"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-01",
+            "chapterTitle": "Unit 1: Renaissance and Exploration (c. 1450-c. 1648)",
+            "domainId": "renaissance-and-exploration",
+            "domain": "Unit 1: Renaissance & Exploration",
+            "sectionId": "ap-euro-ch-01-section-03",
+            "sectionHeading": "Columbian Exchange, Coerced Labor, and the Commercial Revolution",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-05",
@@ -17861,7 +18075,31 @@
         "https://whc.unesco.org/en/list/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "peace of augsburg (1555)",
+          "peace of augsburg",
+          "1555"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-02",
+            "chapterTitle": "Unit 2: Age of Reformation (c. 1450-c. 1648)",
+            "domainId": "age-of-reformation",
+            "domain": "Unit 2: Age of Reformation",
+            "sectionId": "ap-euro-ch-02-section-01",
+            "sectionHeading": "Luther, Calvin, Henry VIII, and Radical Reform Movements",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-07",
@@ -17878,7 +18116,31 @@
         "https://whc.unesco.org/en/list/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "council of trent (1545-1563)",
+          "council of trent",
+          "1545-1563"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-02",
+            "chapterTitle": "Unit 2: Age of Reformation (c. 1450-c. 1648)",
+            "domainId": "age-of-reformation",
+            "domain": "Unit 2: Age of Reformation",
+            "sectionId": "ap-euro-ch-02-section-02",
+            "sectionHeading": "The Catholic Reformation and Europe's Wars of Religion",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-08",
@@ -17895,7 +18157,29 @@
         "https://whc.unesco.org/en/list/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "politique"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-02",
+            "chapterTitle": "Unit 2: Age of Reformation (c. 1450-c. 1648)",
+            "domainId": "age-of-reformation",
+            "domain": "Unit 2: Age of Reformation",
+            "sectionId": "ap-euro-ch-02-section-02",
+            "sectionHeading": "The Catholic Reformation and Europe's Wars of Religion",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-09",
@@ -17912,7 +18196,31 @@
         "https://whc.unesco.org/en/list/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "glorious revolution (1688)",
+          "glorious revolution",
+          "1688"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-03",
+            "chapterTitle": "Unit 3: Absolutism and Constitutionalism (c. 1648-c. 1815)",
+            "domainId": "absolutism-and-constitutionalism",
+            "domain": "Unit 3: Absolutism & Constitutionalism",
+            "sectionId": "ap-euro-ch-03-section-01",
+            "sectionHeading": "Constitutionalism in England and the Dutch Golden Age",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-10",
@@ -17929,7 +18237,39 @@
         "https://whc.unesco.org/en/list/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "mercantilism"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-euro-ch-03",
+          "ap-euro-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-03",
+            "chapterTitle": "Unit 3: Absolutism and Constitutionalism (c. 1648-c. 1815)",
+            "domainId": "absolutism-and-constitutionalism",
+            "domain": "Unit 3: Absolutism & Constitutionalism",
+            "sectionId": "ap-euro-ch-03-section-02",
+            "sectionHeading": "Agricultural Innovation, East-West Divergence, and Mercantilism",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "ap-euro-ch-04",
+            "chapterTitle": "Unit 4: Scientific, Philosophical, and Political Developments (c. 1648-c. 1815)",
+            "domainId": "scientific-philosophical-and-political-developments",
+            "domain": "Unit 4: Scientific Rev. & Enlightenment",
+            "sectionId": "ap-euro-ch-04-section-02",
+            "sectionHeading": "Enlightenment Philosophy, Public Sphere, and Neoclassical Culture",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-11",
@@ -17946,7 +18286,29 @@
         "https://whc.unesco.org/en/list/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "intendants"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-03",
+            "chapterTitle": "Unit 3: Absolutism and Constitutionalism (c. 1648-c. 1815)",
+            "domainId": "absolutism-and-constitutionalism",
+            "domain": "Unit 3: Absolutism & Constitutionalism",
+            "sectionId": "ap-euro-ch-03-section-03",
+            "sectionHeading": "Absolutist State Building and European Balance of Power",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-12",
@@ -17963,7 +18325,31 @@
         "https://whc.unesco.org/en/list/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "peace of utrecht (1713)",
+          "peace of utrecht",
+          "1713"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-03",
+            "chapterTitle": "Unit 3: Absolutism and Constitutionalism (c. 1648-c. 1815)",
+            "domainId": "absolutism-and-constitutionalism",
+            "domain": "Unit 3: Absolutism & Constitutionalism",
+            "sectionId": "ap-euro-ch-03-section-03",
+            "sectionHeading": "Absolutist State Building and European Balance of Power",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-13",
@@ -17980,7 +18366,29 @@
         "https://www.si.edu/explore/history"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "heliocentrism"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-euro-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-04",
+            "chapterTitle": "Unit 4: Scientific, Philosophical, and Political Developments (c. 1648-c. 1815)",
+            "domainId": "scientific-philosophical-and-political-developments",
+            "domain": "Unit 4: Scientific Rev. & Enlightenment",
+            "sectionId": "ap-euro-ch-04-section-01",
+            "sectionHeading": "The Scientific Revolution: Cosmos, Method, and Medicine",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-14",
@@ -17997,7 +18405,29 @@
         "https://www.si.edu/explore/history"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "public sphere"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-04",
+            "chapterTitle": "Unit 4: Scientific, Philosophical, and Political Developments (c. 1648-c. 1815)",
+            "domainId": "scientific-philosophical-and-political-developments",
+            "domain": "Unit 4: Scientific Rev. & Enlightenment",
+            "sectionId": "ap-euro-ch-04-section-02",
+            "sectionHeading": "Enlightenment Philosophy, Public Sphere, and Neoclassical Culture",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-15",
@@ -18014,7 +18444,29 @@
         "https://www.si.edu/explore/history"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "laissez-faire capitalism"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-euro-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-04",
+            "chapterTitle": "Unit 4: Scientific, Philosophical, and Political Developments (c. 1648-c. 1815)",
+            "domainId": "scientific-philosophical-and-political-developments",
+            "domain": "Unit 4: Scientific Rev. & Enlightenment",
+            "sectionId": "ap-euro-ch-04-section-02",
+            "sectionHeading": "Enlightenment Philosophy, Public Sphere, and Neoclassical Culture",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-16",
@@ -18031,7 +18483,29 @@
         "https://www.si.edu/explore/history"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "enlightened absolutism"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-04",
+            "chapterTitle": "Unit 4: Scientific, Philosophical, and Political Developments (c. 1648-c. 1815)",
+            "domainId": "scientific-philosophical-and-political-developments",
+            "domain": "Unit 4: Scientific Rev. & Enlightenment",
+            "sectionId": "ap-euro-ch-04-section-03",
+            "sectionHeading": "18th-Century Demographics, Consumer Change, and Enlightened Absolutism",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-17",
@@ -18048,7 +18522,31 @@
         "https://www.si.edu/explore/history"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "levee en masse (1793)",
+          "levee en masse",
+          "1793"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-05",
+            "chapterTitle": "Unit 5: Conflict, Crisis, and Reaction in the Late 18th Century (c. 1648-c. 1815)",
+            "domainId": "conflict-crisis-and-reaction",
+            "domain": "Unit 5: French Rev. & Napoleon",
+            "sectionId": "ap-euro-ch-05-section-02",
+            "sectionHeading": "The French Revolution and Napoleon's Continental Empire",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-18",
@@ -18065,7 +18563,31 @@
         "https://www.si.edu/explore/history"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "napoleonic code (1804)",
+          "napoleonic code",
+          "1804"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-05",
+            "chapterTitle": "Unit 5: Conflict, Crisis, and Reaction in the Late 18th Century (c. 1648-c. 1815)",
+            "domainId": "conflict-crisis-and-reaction",
+            "domain": "Unit 5: French Rev. & Napoleon",
+            "sectionId": "ap-euro-ch-05-section-02",
+            "sectionHeading": "The French Revolution and Napoleon's Continental Empire",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-19",
@@ -18082,7 +18604,29 @@
         "https://www.si.edu/explore/history"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "concert of europe"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-euro-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-05",
+            "chapterTitle": "Unit 5: Conflict, Crisis, and Reaction in the Late 18th Century (c. 1648-c. 1815)",
+            "domainId": "conflict-crisis-and-reaction",
+            "domain": "Unit 5: French Rev. & Napoleon",
+            "sectionId": "ap-euro-ch-05-section-03",
+            "sectionHeading": "The Congress of Vienna and the Romantic Cultural Revolt",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-20",
@@ -18099,7 +18643,29 @@
         "https://www.si.edu/explore/history"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "romanticism"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-05",
+            "chapterTitle": "Unit 5: Conflict, Crisis, and Reaction in the Late 18th Century (c. 1648-c. 1815)",
+            "domainId": "conflict-crisis-and-reaction",
+            "domain": "Unit 5: French Rev. & Napoleon",
+            "sectionId": "ap-euro-ch-05-section-03",
+            "sectionHeading": "The Congress of Vienna and the Romantic Cultural Revolt",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-21",
@@ -18116,7 +18682,31 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "zollverein (1834)",
+          "zollverein",
+          "1834"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-06",
+            "chapterTitle": "Unit 6: Industrialization and Its Effects (c. 1815-c. 1914)",
+            "domainId": "industrialization-and-its-effects",
+            "domain": "Unit 6: Industrialization & Reform",
+            "sectionId": "ap-euro-ch-06-section-01",
+            "sectionHeading": "First and Second Industrial Revolutions and Uneven Spread",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-22",
@@ -18133,7 +18723,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "second industrial revolution"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-06",
+            "chapterTitle": "Unit 6: Industrialization and Its Effects (c. 1815-c. 1914)",
+            "domainId": "industrialization-and-its-effects",
+            "domain": "Unit 6: Industrialization & Reform",
+            "sectionId": "ap-euro-ch-06-section-01",
+            "sectionHeading": "First and Second Industrial Revolutions and Uneven Spread",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-23",
@@ -18150,7 +18762,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "revisionist socialism"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-euro-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-06",
+            "chapterTitle": "Unit 6: Industrialization and Its Effects (c. 1815-c. 1914)",
+            "domainId": "industrialization-and-its-effects",
+            "domain": "Unit 6: Industrialization & Reform",
+            "sectionId": "ap-euro-ch-06-section-02",
+            "sectionHeading": "Conservatism, Liberalism, Socialism, and 1830/1848 Revolutions",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-24",
@@ -18167,7 +18801,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "bismarckian social insurance"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-euro-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-06",
+            "chapterTitle": "Unit 6: Industrialization and Its Effects (c. 1815-c. 1914)",
+            "domainId": "industrialization-and-its-effects",
+            "domain": "Unit 6: Industrialization & Reform",
+            "sectionId": "ap-euro-ch-06-section-03",
+            "sectionHeading": "Social Reform, Women's Suffrage, Urban Renewal, and Welfare States",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-25",
@@ -18184,7 +18840,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "realpolitik"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-euro-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-07",
+            "chapterTitle": "Unit 7: 19th-Century Perspectives and Political Developments (c. 1815-c. 1914)",
+            "domainId": "nineteenth-century-perspectives-and-politics",
+            "domain": "Unit 7: Nationalism & Imperialism",
+            "sectionId": "ap-euro-ch-07-section-01",
+            "sectionHeading": "Realpolitik Nationalism, Italian and German Unification, and Exclusionary Politics",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-26",
@@ -18201,7 +18879,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "social darwinism"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-euro-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-07",
+            "chapterTitle": "Unit 7: 19th-Century Perspectives and Political Developments (c. 1815-c. 1914)",
+            "domainId": "nineteenth-century-perspectives-and-politics",
+            "domain": "Unit 7: Nationalism & Imperialism",
+            "sectionId": "ap-euro-ch-07-section-02",
+            "sectionHeading": "Darwinism, Modern Physics and Psychology, and Visual Modernism",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-27",
@@ -18218,7 +18918,31 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "berlin conference (1884-1885)",
+          "berlin conference",
+          "1884-1885"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-07",
+            "chapterTitle": "Unit 7: 19th-Century Perspectives and Political Developments (c. 1815-c. 1914)",
+            "domainId": "nineteenth-century-perspectives-and-politics",
+            "domain": "Unit 7: Nationalism & Imperialism",
+            "sectionId": "ap-euro-ch-07-section-03",
+            "sectionHeading": "New Imperialism: Motives, Methods, and Global Backlash",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-28",
@@ -18235,7 +18959,31 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dreyfus affair (1894-1906)",
+          "dreyfus affair",
+          "1894-1906"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-07",
+            "chapterTitle": "Unit 7: 19th-Century Perspectives and Political Developments (c. 1815-c. 1914)",
+            "domainId": "nineteenth-century-perspectives-and-politics",
+            "domain": "Unit 7: Nationalism & Imperialism",
+            "sectionId": "ap-euro-ch-07-section-01",
+            "sectionHeading": "Realpolitik Nationalism, Italian and German Unification, and Exclusionary Politics",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-29",
@@ -18252,7 +19000,31 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "new economic policy (nep)",
+          "new economic policy",
+          "nep"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-08",
+            "chapterTitle": "Unit 8: 20th-Century Global Conflicts (c. 1914-present)",
+            "domainId": "twentieth-century-global-conflicts",
+            "domain": "Unit 8: 20th-Century Global Conflicts",
+            "sectionId": "ap-euro-ch-08-section-01",
+            "sectionHeading": "World War I, the Russian Revolution, and the Versailles Settlement",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-30",
@@ -18269,7 +19041,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "totalitarianism"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-08",
+            "chapterTitle": "Unit 8: 20th-Century Global Conflicts (c. 1914-present)",
+            "domainId": "twentieth-century-global-conflicts",
+            "domain": "Unit 8: 20th-Century Global Conflicts",
+            "sectionId": "ap-euro-ch-08-section-02",
+            "sectionHeading": "Great Depression, Fascism, Totalitarianism, and Interwar Appeasement",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-31",
@@ -18286,7 +19080,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "appeasement"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-euro-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-08",
+            "chapterTitle": "Unit 8: 20th-Century Global Conflicts (c. 1914-present)",
+            "domainId": "twentieth-century-global-conflicts",
+            "domain": "Unit 8: 20th-Century Global Conflicts",
+            "sectionId": "ap-euro-ch-08-section-02",
+            "sectionHeading": "Great Depression, Fascism, Totalitarianism, and Interwar Appeasement",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-32",
@@ -18303,7 +19119,31 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "nuremberg trials (1945-1946)",
+          "nuremberg trials",
+          "1945-1946"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-08",
+            "chapterTitle": "Unit 8: 20th-Century Global Conflicts (c. 1914-present)",
+            "domainId": "twentieth-century-global-conflicts",
+            "domain": "Unit 8: 20th-Century Global Conflicts",
+            "sectionId": "ap-euro-ch-08-section-03",
+            "sectionHeading": "World War II, the Holocaust, and 20th-Century Cultural Trauma",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-33",
@@ -18320,7 +19160,31 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "marshall plan (1948-1951)",
+          "marshall plan",
+          "1948-1951"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-09"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-09",
+            "chapterTitle": "Unit 9: Cold War and Contemporary Europe (c. 1914-present)",
+            "domainId": "cold-war-and-contemporary-europe",
+            "domain": "Unit 9: Cold War & Contemporary Europe",
+            "sectionId": "ap-euro-ch-09-section-01",
+            "sectionHeading": "Cold War Division, Economic Recovery, and Postwar Ethnic Conflict",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-34",
@@ -18337,7 +19201,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ostpolitik"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-euro-ch-09"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-09",
+            "chapterTitle": "Unit 9: Cold War and Contemporary Europe (c. 1914-present)",
+            "domainId": "cold-war-and-contemporary-europe",
+            "domain": "Unit 9: Cold War & Contemporary Europe",
+            "sectionId": "ap-euro-ch-09-section-01",
+            "sectionHeading": "Cold War Division, Economic Recovery, and Postwar Ethnic Conflict",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-35",
@@ -18354,7 +19240,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "perestroika and glasnost"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-euro-ch-09"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-09",
+            "chapterTitle": "Unit 9: Cold War and Contemporary Europe (c. 1914-present)",
+            "domainId": "cold-war-and-contemporary-europe",
+            "domain": "Unit 9: Cold War & Contemporary Europe",
+            "sectionId": "ap-euro-ch-09-section-02",
+            "sectionHeading": "Western Democracies, Decolonization, Feminism, Fall of Communism, and the EU",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-euro-gloss-36",
@@ -18371,7 +19279,31 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending."
+      "reviewNote": "Original AP European History glossary entry; independent subject-expert review remains pending.",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "maastricht treaty (1992-1993)",
+          "maastricht treaty",
+          "1992-1993"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-euro-ch-09"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-euro-ch-09",
+            "chapterTitle": "Unit 9: Cold War and Contemporary Europe (c. 1914-present)",
+            "domainId": "cold-war-and-contemporary-europe",
+            "domain": "Unit 9: Cold War & Contemporary Europe",
+            "sectionId": "ap-euro-ch-09-section-02",
+            "sectionHeading": "Western Democracies, Decolonization, Feminism, Fall of Communism, and the EU",
+            "occurrences": 1
+          }
+        ]
+      }
     }
   ],
   "misconceptionFamilies": [

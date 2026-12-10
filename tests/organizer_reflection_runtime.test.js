@@ -46,5 +46,10 @@ describe('targeted live activity remounting',()=>{
 });
 
 describe('older KWL drafts',()=>{
- it('offers explicit import without automatically attributing shared-device notes to a learner',()=>{const resource=kwl();const seed=[resource.data.main,...resource.data.branches.map(b=>b.title)].join('|');let hash=0;for(let i=0;i<seed.length;i++)hash=((hash<<5)-hash+seed.charCodeAt(i))|0;localStorage.setItem('alloflow_kwl_notes_'+Math.abs(hash),JSON.stringify(['Earlier note','','']));const m=board();expect(m.container.querySelector('textarea').value).toBe('');const importButton=[...m.container.querySelectorAll('button')].find(b=>b.textContent==='Import my earlier KWL notes');expect(importButton).toBeTruthy();act(()=>importButton.click());expect(m.container.querySelector('textarea').value).toBe('Earlier note');});
+ it('offers explicit import without automatically attributing shared-device notes to a learner',()=>{const resource=kwl();const seed=[resource.data.main,...resource.data.branches.map(b=>b.title)].join('|');let hash=0;for(let i=0;i<seed.length;i++)hash=((hash<<5)-hash+seed.charCodeAt(i))|0;
+  // 07ab565373: notes are scoped to the learner (base key + '_u_' + hash(learnerId)) and the unscoped
+  // shared-device key is never read, so another learner's notes there must not be offered.
+  let scopeHash=0;for(const ch of 's1')scopeHash=((scopeHash<<5)-scopeHash+ch.charCodeAt(0))|0;
+  localStorage.setItem('alloflow_kwl_notes_'+Math.abs(hash),JSON.stringify(['Other learner note','','']));
+  localStorage.setItem('alloflow_kwl_notes_'+Math.abs(hash)+'_u_'+Math.abs(scopeHash),JSON.stringify(['Earlier note','','']));const m=board();expect(m.container.querySelector('textarea').value).toBe('');const importButton=[...m.container.querySelectorAll('button')].find(b=>b.textContent==='Import my earlier KWL notes');expect(importButton).toBeTruthy();act(()=>importButton.click());expect(m.container.querySelector('textarea').value).toBe('Earlier note');});
 });

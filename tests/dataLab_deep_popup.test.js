@@ -215,7 +215,7 @@ function bootPage(query = '?v=2&theme=dark&lang=es') {
   const opener = { closed: false, postMessage: (d, target) => toOpener.push({ d, target }) };
   Object.defineProperty(w, 'opener', { configurable: true, value: opener });
   inlineScripts(page).forEach((code) => w.eval(code));
-  const fromOpener = (data) => w.dispatchEvent(new w.MessageEvent('message', { data, source: opener, origin: 'https://alloflow.test' }));
+  const fromOpener = (data) => w.dispatchEvent(new w.MessageEvent('message', { data, source: opener, origin: 'https://alloflow.org' }));
   return { w, d: w.document, opener, toOpener, fromOpener, sent: (type) => toOpener.map((x) => x.d).filter((m) => m.type === type) };
 }
 function readyPayload(extra = {}) {
@@ -262,7 +262,7 @@ describe('companion page behaviour', () => {
 
   it('opens CODAP in the student language through the pinned build', () => {
     const env = bootPage('?v=2&lang=pt');
-    expect(env.d.getElementById('codapFrame').getAttribute('src')).toBe('https://codap.concord.org/app/version/3.1.2/index.html?di=' + encodeURIComponent('https://data-lab.test/data_lab/tutor_plugin.html') + '&lang=pt-BR');
+    expect(env.d.getElementById('codapFrame').getAttribute('src')).toBe('https://codap.concord.org/app/version/3.1.2/index.html?di=' + encodeURIComponent('https://data-lab.test/data_lab/tutor_plugin.html?host=' + encodeURIComponent('https://data-lab.test')) + '&lang=pt-BR'); // fec534c0da: the plugin learns its host origin
   });
 
   it('reports a no-AI question to the launcher so the Ask quests can count it', () => {

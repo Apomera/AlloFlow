@@ -17243,7 +17243,39 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "exigence"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ap-el-ch-01",
+          "ap-el-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-01",
+            "chapterTitle": "Unit 1: Rhetorical Situation & Claims",
+            "domainId": "rhetorical-situation-and-claims",
+            "domain": "Unit 1: Rhetorical Situation",
+            "sectionId": "ap-el-ch-01-section-01",
+            "sectionHeading": "Exigence, Context, Persona, and Purpose in Nonfiction",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "ap-el-ch-04",
+            "chapterTitle": "Unit 4: Introductions, Conclusions & Thesis Refinement",
+            "domainId": "introductions-conclusions-and-thesis",
+            "domain": "Unit 4: Intros, Conclusions & Thesis",
+            "sectionId": "ap-el-ch-04-section-01",
+            "sectionHeading": "Rhetorical Functions of Introductions and Conclusions",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-02",
@@ -17259,7 +17291,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rhetorical situation"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-el-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-01",
+            "chapterTitle": "Unit 1: Rhetorical Situation & Claims",
+            "domainId": "rhetorical-situation-and-claims",
+            "domain": "Unit 1: Rhetorical Situation",
+            "sectionId": "ap-el-ch-01-section-01",
+            "sectionHeading": "Exigence, Context, Persona, and Purpose in Nonfiction",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-03",
@@ -17275,7 +17329,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "speaker persona"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-el-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-01",
+            "chapterTitle": "Unit 1: Rhetorical Situation & Claims",
+            "domainId": "rhetorical-situation-and-claims",
+            "domain": "Unit 1: Rhetorical Situation",
+            "sectionId": "ap-el-ch-01-section-01",
+            "sectionHeading": "Exigence, Context, Persona, and Purpose in Nonfiction",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-04",
@@ -17291,7 +17367,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "paragraph unity"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-el-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-01",
+            "chapterTitle": "Unit 1: Rhetorical Situation & Claims",
+            "domainId": "rhetorical-situation-and-claims",
+            "domain": "Unit 1: Rhetorical Situation",
+            "sectionId": "ap-el-ch-01-section-03",
+            "sectionHeading": "Drafting Focused Claim-Evidence Paragraphs (Revision Craft)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-05",
@@ -17307,7 +17405,49 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ethos"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "ap-el-ch-02",
+          "ap-el-ch-04",
+          "ap-el-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-02",
+            "chapterTitle": "Unit 2: Audience Appeals & Organizing Evidence",
+            "domainId": "audience-appeals-and-evidence",
+            "domain": "Unit 2: Audience & Evidence",
+            "sectionId": "ap-el-ch-02-section-01",
+            "sectionHeading": "Audience Beliefs, Values, Needs, and Strategic Appeals",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "ap-el-ch-04",
+            "chapterTitle": "Unit 4: Introductions, Conclusions & Thesis Refinement",
+            "domainId": "introductions-conclusions-and-thesis",
+            "domain": "Unit 4: Intros, Conclusions & Thesis",
+            "sectionId": "ap-el-ch-04-section-01",
+            "sectionHeading": "Rhetorical Functions of Introductions and Conclusions",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-el-ch-07",
+            "chapterTitle": "Unit 7: Nuance, Syntax & Counterarguments",
+            "domainId": "nuance-syntax-and-counterarguments",
+            "domain": "Unit 7: Syntax & Counterarguments",
+            "sectionId": "ap-el-ch-07-section-01",
+            "sectionHeading": "Qualifying Claims with Modifiers and Counterarguments",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-06",
@@ -17323,7 +17463,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pathos"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-el-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-02",
+            "chapterTitle": "Unit 2: Audience Appeals & Organizing Evidence",
+            "domainId": "audience-appeals-and-evidence",
+            "domain": "Unit 2: Audience & Evidence",
+            "sectionId": "ap-el-ch-02-section-01",
+            "sectionHeading": "Audience Beliefs, Values, Needs, and Strategic Appeals",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-07",
@@ -17339,7 +17501,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "hasty generalization"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-el-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-02",
+            "chapterTitle": "Unit 2: Audience Appeals & Organizing Evidence",
+            "domainId": "audience-appeals-and-evidence",
+            "domain": "Unit 2: Audience & Evidence",
+            "sectionId": "ap-el-ch-02-section-02",
+            "sectionHeading": "Evaluating Sufficiency, Relevance, and Credibility of Evidence",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-08",
@@ -17355,7 +17539,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "defensible thesis"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-el-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-02",
+            "chapterTitle": "Unit 2: Audience Appeals & Organizing Evidence",
+            "domainId": "audience-appeals-and-evidence",
+            "domain": "Unit 2: Audience & Evidence",
+            "sectionId": "ap-el-ch-02-section-03",
+            "sectionHeading": "Drafting Defensible Thesis Statements and Evidence Plans",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-09",
@@ -17370,7 +17576,69 @@
         "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "line of reasoning"
+        ],
+        "occurrenceCount": 8,
+        "chapterIds": [
+          "ap-el-ch-02",
+          "ap-el-ch-03",
+          "ap-el-ch-04",
+          "ap-el-ch-05",
+          "ap-el-ch-09"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-02",
+            "chapterTitle": "Unit 2: Audience Appeals & Organizing Evidence",
+            "domainId": "audience-appeals-and-evidence",
+            "domain": "Unit 2: Audience & Evidence",
+            "sectionId": "ap-el-ch-02-section-03",
+            "sectionHeading": "Drafting Defensible Thesis Statements and Evidence Plans",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-el-ch-03",
+            "chapterTitle": "Unit 3: Line of Reasoning & Methods of Development",
+            "domainId": "line-of-reasoning-and-development",
+            "domain": "Unit 3: Reasoning & Development",
+            "sectionId": "ap-el-ch-03-section-01",
+            "sectionHeading": "Tracing a Line of Reasoning and Commentary",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "ap-el-ch-04",
+            "chapterTitle": "Unit 4: Introductions, Conclusions & Thesis Refinement",
+            "domainId": "introductions-conclusions-and-thesis",
+            "domain": "Unit 4: Intros, Conclusions & Thesis",
+            "sectionId": "ap-el-ch-04-section-01",
+            "sectionHeading": "Rhetorical Functions of Introductions and Conclusions",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-el-ch-05",
+            "chapterTitle": "Unit 5: Sustaining Reasoning, Commentary & Word Choice",
+            "domainId": "sustaining-reasoning-and-word-choice",
+            "domain": "Unit 5: Commentary & Diction",
+            "sectionId": "ap-el-ch-05-section-01",
+            "sectionHeading": "Sustaining Coherence and Unity Across Body Paragraphs",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-el-ch-09",
+            "chapterTitle": "Unit 9: Complex Synthesis, Concession & Refutation",
+            "domainId": "complex-synthesis-concession-and-refutation",
+            "domain": "Unit 9: Synthesis & Refutation",
+            "sectionId": "ap-el-ch-09-section-03",
+            "sectionHeading": "Holistic Argument Revision for Complexity and Public Debates",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-10",
@@ -17385,7 +17653,39 @@
         "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "commentary"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ap-el-ch-01",
+          "ap-el-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-01",
+            "chapterTitle": "Unit 1: Rhetorical Situation & Claims",
+            "domainId": "rhetorical-situation-and-claims",
+            "domain": "Unit 1: Rhetorical Situation",
+            "sectionId": "ap-el-ch-01-section-03",
+            "sectionHeading": "Drafting Focused Claim-Evidence Paragraphs (Revision Craft)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-el-ch-03",
+            "chapterTitle": "Unit 3: Line of Reasoning & Methods of Development",
+            "domainId": "line-of-reasoning-and-development",
+            "domain": "Unit 3: Reasoning & Development",
+            "sectionId": "ap-el-ch-03-section-01",
+            "sectionHeading": "Tracing a Line of Reasoning and Commentary",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-11",
@@ -17415,7 +17715,29 @@
         "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "stipulative definition"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-el-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-03",
+            "chapterTitle": "Unit 3: Line of Reasoning & Methods of Development",
+            "domainId": "line-of-reasoning-and-development",
+            "domain": "Unit 3: Reasoning & Development",
+            "sectionId": "ap-el-ch-03-section-03",
+            "sectionHeading": "Revising with Comparison-Contrast and Definition",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-13",
@@ -17430,7 +17752,29 @@
         "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "concluding synthesis"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-el-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-04",
+            "chapterTitle": "Unit 4: Introductions, Conclusions & Thesis Refinement",
+            "domainId": "introductions-conclusions-and-thesis",
+            "domain": "Unit 4: Intros, Conclusions & Thesis",
+            "sectionId": "ap-el-ch-04-section-01",
+            "sectionHeading": "Rhetorical Functions of Introductions and Conclusions",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-14",
@@ -17445,7 +17789,29 @@
         "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "subordinate concession"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-el-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-04",
+            "chapterTitle": "Unit 4: Introductions, Conclusions & Thesis Refinement",
+            "domainId": "introductions-conclusions-and-thesis",
+            "domain": "Unit 4: Intros, Conclusions & Thesis",
+            "sectionId": "ap-el-ch-04-section-02",
+            "sectionHeading": "Refining Thesis Statements to Preview Structure",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-15",
@@ -17460,7 +17826,39 @@
         "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "exemplification"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-el-ch-04",
+          "ap-el-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-04",
+            "chapterTitle": "Unit 4: Introductions, Conclusions & Thesis Refinement",
+            "domainId": "introductions-conclusions-and-thesis",
+            "domain": "Unit 4: Intros, Conclusions & Thesis",
+            "sectionId": "ap-el-ch-04-section-03",
+            "sectionHeading": "Exemplification and Classification/Division Development",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "ap-el-ch-05",
+            "chapterTitle": "Unit 5: Sustaining Reasoning, Commentary & Word Choice",
+            "domainId": "sustaining-reasoning-and-word-choice",
+            "domain": "Unit 5: Commentary & Diction",
+            "sectionId": "ap-el-ch-05-section-02",
+            "sectionHeading": "Strategic Transitions and Organizational Shifts",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-16",
@@ -17475,7 +17873,29 @@
         "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "classification and division"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-el-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-04",
+            "chapterTitle": "Unit 4: Introductions, Conclusions & Thesis Refinement",
+            "domainId": "introductions-conclusions-and-thesis",
+            "domain": "Unit 4: Intros, Conclusions & Thesis",
+            "sectionId": "ap-el-ch-04-section-03",
+            "sectionHeading": "Exemplification and Classification/Division Development",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-17",
@@ -17490,7 +17910,29 @@
         "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "coherence"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-el-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-05",
+            "chapterTitle": "Unit 5: Sustaining Reasoning, Commentary & Word Choice",
+            "domainId": "sustaining-reasoning-and-word-choice",
+            "domain": "Unit 5: Commentary & Diction",
+            "sectionId": "ap-el-ch-05-section-01",
+            "sectionHeading": "Sustaining Coherence and Unity Across Body Paragraphs",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-18",
@@ -17505,7 +17947,29 @@
         "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "connotation"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-el-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-05",
+            "chapterTitle": "Unit 5: Sustaining Reasoning, Commentary & Word Choice",
+            "domainId": "sustaining-reasoning-and-word-choice",
+            "domain": "Unit 5: Commentary & Diction",
+            "sectionId": "ap-el-ch-05-section-03",
+            "sectionHeading": "Connotation, Diction, Tone, and Register Precision",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-19",
@@ -17520,7 +17984,29 @@
         "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "register"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-el-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-05",
+            "chapterTitle": "Unit 5: Sustaining Reasoning, Commentary & Word Choice",
+            "domainId": "sustaining-reasoning-and-word-choice",
+            "domain": "Unit 5: Commentary & Diction",
+            "sectionId": "ap-el-ch-05-section-03",
+            "sectionHeading": "Connotation, Diction, Tone, and Register Precision",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-20",
@@ -17535,7 +18021,29 @@
         "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rhetorical shift"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-el-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-05",
+            "chapterTitle": "Unit 5: Sustaining Reasoning, Commentary & Word Choice",
+            "domainId": "sustaining-reasoning-and-word-choice",
+            "domain": "Unit 5: Commentary & Diction",
+            "sectionId": "ap-el-ch-05-section-02",
+            "sectionHeading": "Strategic Transitions and Organizational Shifts",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-21",
@@ -17551,7 +18059,29 @@
         "https://www.archives.gov/research/catalog"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "syntactic integration"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-el-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-06",
+            "chapterTitle": "Unit 6: Qualifying Claims, Source Integration & Tone",
+            "domainId": "qualifying-claims-sources-and-tone",
+            "domain": "Unit 6: Sources, Claims & Tone",
+            "sectionId": "ap-el-ch-06-section-01",
+            "sectionHeading": "Source Credibility, Bias, Integration, and Attribution",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-22",
@@ -17567,7 +18097,29 @@
         "https://www.archives.gov/research/catalog"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "patchwriting"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-el-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-06",
+            "chapterTitle": "Unit 6: Qualifying Claims, Source Integration & Tone",
+            "domainId": "qualifying-claims-sources-and-tone",
+            "domain": "Unit 6: Sources, Claims & Tone",
+            "sectionId": "ap-el-ch-06-section-01",
+            "sectionHeading": "Source Credibility, Bias, Integration, and Attribution",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-23",
@@ -17583,7 +18135,29 @@
         "https://www.archives.gov/research/catalog"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "verbal irony"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-el-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-06",
+            "chapterTitle": "Unit 6: Qualifying Claims, Source Integration & Tone",
+            "domainId": "qualifying-claims-sources-and-tone",
+            "domain": "Unit 6: Sources, Claims & Tone",
+            "sectionId": "ap-el-ch-06-section-03",
+            "sectionHeading": "Analyzing Tone Shifts, Irony, and Rhetorical Attitude",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-24",
@@ -17599,7 +18173,29 @@
         "https://www.archives.gov/research/catalog"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "understatement"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-el-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-06",
+            "chapterTitle": "Unit 6: Qualifying Claims, Source Integration & Tone",
+            "domainId": "qualifying-claims-sources-and-tone",
+            "domain": "Unit 6: Sources, Claims & Tone",
+            "sectionId": "ap-el-ch-06-section-03",
+            "sectionHeading": "Analyzing Tone Shifts, Irony, and Rhetorical Attitude",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-25",
@@ -17615,7 +18211,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "qualifier"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-el-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-07",
+            "chapterTitle": "Unit 7: Nuance, Syntax & Counterarguments",
+            "domainId": "nuance-syntax-and-counterarguments",
+            "domain": "Unit 7: Syntax & Counterarguments",
+            "sectionId": "ap-el-ch-07-section-01",
+            "sectionHeading": "Qualifying Claims with Modifiers and Counterarguments",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-26",
@@ -17631,7 +18249,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "subordination"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-el-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-07",
+            "chapterTitle": "Unit 7: Nuance, Syntax & Counterarguments",
+            "domainId": "nuance-syntax-and-counterarguments",
+            "domain": "Unit 7: Syntax & Counterarguments",
+            "sectionId": "ap-el-ch-07-section-02",
+            "sectionHeading": "Clause Coordination, Subordination, and Rhetorical Emphasis",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-27",
@@ -17647,7 +18287,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "periodic sentence"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-el-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-07",
+            "chapterTitle": "Unit 7: Nuance, Syntax & Counterarguments",
+            "domainId": "nuance-syntax-and-counterarguments",
+            "domain": "Unit 7: Syntax & Counterarguments",
+            "sectionId": "ap-el-ch-07-section-02",
+            "sectionHeading": "Clause Coordination, Subordination, and Rhetorical Emphasis",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-28",
@@ -17663,7 +18325,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dangling modifier"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-el-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-07",
+            "chapterTitle": "Unit 7: Nuance, Syntax & Counterarguments",
+            "domainId": "nuance-syntax-and-counterarguments",
+            "domain": "Unit 7: Syntax & Counterarguments",
+            "sectionId": "ap-el-ch-07-section-03",
+            "sectionHeading": "Punctuation, Mechanics, and Syntactic Clarity",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-29",
@@ -17679,7 +18363,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "visual rhetoric"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-el-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-08",
+            "chapterTitle": "Unit 8: Audience Adaptation, Visual/Quantitative Rhetoric & Style",
+            "domainId": "audience-adaptation-visual-rhetoric-and-style",
+            "domain": "Unit 8: Visual Rhetoric & Style",
+            "sectionId": "ap-el-ch-08-section-02",
+            "sectionHeading": "Analyzing Visual, Chart, and Quantitative Rhetoric",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-30",
@@ -17695,7 +18401,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "truncated axis"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-el-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-08",
+            "chapterTitle": "Unit 8: Audience Adaptation, Visual/Quantitative Rhetoric & Style",
+            "domainId": "audience-adaptation-visual-rhetoric-and-style",
+            "domain": "Unit 8: Visual Rhetoric & Style",
+            "sectionId": "ap-el-ch-08-section-02",
+            "sectionHeading": "Analyzing Visual, Chart, and Quantitative Rhetoric",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-31",
@@ -17711,7 +18439,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "antithesis"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-el-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-08",
+            "chapterTitle": "Unit 8: Audience Adaptation, Visual/Quantitative Rhetoric & Style",
+            "domainId": "audience-adaptation-visual-rhetoric-and-style",
+            "domain": "Unit 8: Visual Rhetoric & Style",
+            "sectionId": "ap-el-ch-08-section-03",
+            "sectionHeading": "Rhetorical Comparisons, Parallelism, and Syntactic Rhythm",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-32",
@@ -17727,7 +18477,29 @@
         "https://www.loc.gov/collections/"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "anaphora"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-el-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-08",
+            "chapterTitle": "Unit 8: Audience Adaptation, Visual/Quantitative Rhetoric & Style",
+            "domainId": "audience-adaptation-visual-rhetoric-and-style",
+            "domain": "Unit 8: Visual Rhetoric & Style",
+            "sectionId": "ap-el-ch-08-section-03",
+            "sectionHeading": "Rhetorical Comparisons, Parallelism, and Syntactic Rhythm",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-33",
@@ -17743,7 +18515,29 @@
         "https://www.archives.gov/research/catalog"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "source dialogue"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-el-ch-09"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-09",
+            "chapterTitle": "Unit 9: Complex Synthesis, Concession & Refutation",
+            "domainId": "complex-synthesis-concession-and-refutation",
+            "domain": "Unit 9: Synthesis & Refutation",
+            "sectionId": "ap-el-ch-09-section-01",
+            "sectionHeading": "Weighing Competing Evidence Across Multiple Sources",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-34",
@@ -17759,7 +18553,29 @@
         "https://www.archives.gov/research/catalog"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "steel-manning"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-el-ch-09"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-09",
+            "chapterTitle": "Unit 9: Complex Synthesis, Concession & Refutation",
+            "domainId": "complex-synthesis-concession-and-refutation",
+            "domain": "Unit 9: Synthesis & Refutation",
+            "sectionId": "ap-el-ch-09-section-02",
+            "sectionHeading": "Strategic Concession and Evidence-Based Refutation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-el-gloss-35",
@@ -17791,7 +18607,29 @@
         "https://www.archives.gov/research/catalog"
       ],
       "reviewStatus": "editorial-reviewed-source-pending",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "global revision"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-el-ch-09"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-el-ch-09",
+            "chapterTitle": "Unit 9: Complex Synthesis, Concession & Refutation",
+            "domainId": "complex-synthesis-concession-and-refutation",
+            "domain": "Unit 9: Synthesis & Refutation",
+            "sectionId": "ap-el-ch-09-section-03",
+            "sectionHeading": "Holistic Argument Revision for Complexity and Public Debates",
+            "occurrences": 1
+          }
+        ]
+      }
     }
   ],
   "misconceptionFamilies": [

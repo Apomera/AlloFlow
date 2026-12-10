@@ -4797,152 +4797,582 @@
     {
       "term": "GCP Resource Hierarchy",
       "definition": "Four-tier containment tree (Organization -> Folders -> Projects -> Resources) governing additive IAM allow inheritance, Organization Policies, quotas, and billing boundaries.",
-      "unitId": "ace-d1-environment-iam-billing"
+      "unitId": "ace-d1-environment-iam-billing",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-45229b4f5d6379fe",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "gcp resource hierarchy"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ace-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ace-ch-01",
+            "chapterTitle": "Chapter 1: Setting Up a Cloud Solution Environment (Resource Hierarchy, IAM, Billing, gcloud & Governance)",
+            "sectionId": "ace-ch-01-sec-01",
+            "sectionHeading": "GCP Resource Hierarchy — Organization, Folders, Projects & Policy Inheritance",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Project ID vs. Project Name vs. Project Number",
       "definition": "Project Name is a mutable display label, whereas Project ID (globally unique) and Project Number (Google-assigned) remain permanently immutable after project creation.",
-      "unitId": "ace-d1-environment-iam-billing"
+      "unitId": "ace-d1-environment-iam-billing",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-a17078229a691d67"
     },
     {
       "term": "Predefined vs. Custom vs. Basic IAM Roles",
       "definition": "Predefined roles are Google-managed least-privilege bundles (preferred); Custom roles fill narrow permission gaps with customer upkeep; Basic roles (Owner/Editor/Viewer) are coarse legacy roles avoided in production.",
-      "unitId": "ace-d1-environment-iam-billing"
+      "unitId": "ace-d1-environment-iam-billing",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-881dfc1939e23c52"
     },
     {
       "term": "Workload Identity Federation (WIF)",
       "definition": "Keyless authentication mechanism letting external AWS, Azure, GitHub Actions, or OIDC/SAML workloads exchange native tokens for short-lived GCP credentials without JSON key files.",
-      "unitId": "ace-d1-environment-iam-billing"
+      "unitId": "ace-d1-environment-iam-billing",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-57c533da645a11d0",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "workload identity federation (wif)",
+          "workload identity federation",
+          "wif"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ace-ch-01",
+          "ace-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ace-ch-01",
+            "chapterTitle": "Chapter 1: Setting Up a Cloud Solution Environment (Resource Hierarchy, IAM, Billing, gcloud & Governance)",
+            "sectionId": "ace-ch-01-sec-02",
+            "sectionHeading": "IAM Predefined vs Custom vs Basic Roles, Service Accounts, Impersonation & Workload Identity Federation",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "ace-ch-02",
+            "chapterTitle": "Chapter 2: Planning & Configuring Compute, Storage & Data Solutions (VMs, GKE, Serverless, GCS & Databases)",
+            "sectionId": "ace-ch-02-sec-02",
+            "sectionHeading": "Google Kubernetes Engine (GKE) Autopilot vs Standard, Node Pools & Workload Identity",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Service Account Impersonation",
       "definition": "Temporary privilege elevation (`--impersonate-service-account` via `roles/iam.serviceAccountTokenCreator`) issuing audited 1-hour tokens rather than downloading static service account keys.",
-      "unitId": "ace-d1-environment-iam-billing"
+      "unitId": "ace-d1-environment-iam-billing",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-d8c72af2386b5e52",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "service account impersonation"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ace-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ace-ch-01",
+            "chapterTitle": "Chapter 1: Setting Up a Cloud Solution Environment (Resource Hierarchy, IAM, Billing, gcloud & Governance)",
+            "sectionId": "ace-ch-01-sec-02",
+            "sectionHeading": "IAM Predefined vs Custom vs Basic Roles, Service Accounts, Impersonation & Workload Identity Federation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Cloud Billing Budget & Pub/Sub Trigger",
       "definition": "Spend monitoring rule emitting actual or forecasted threshold alerts to email or Pub/Sub; never halts resources alone unless wired to Cloud Functions or Cloud Run.",
-      "unitId": "ace-d1-environment-iam-billing"
+      "unitId": "ace-d1-environment-iam-billing",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-2ea040d05d5cf518"
     },
     {
       "term": "Resource Labels vs. Network Tags",
       "definition": "Key-value Labels propagate to BigQuery Billing Exports for FinOps chargeback, whereas simple string Network Tags target VPC firewall rules and custom routes.",
-      "unitId": "ace-d1-environment-iam-billing"
+      "unitId": "ace-d1-environment-iam-billing",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-503d7472baf9a70b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "resource labels vs. network tags",
+          "resource labels",
+          "network tags"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ace-ch-01",
+          "ace-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ace-ch-01",
+            "chapterTitle": "Chapter 1: Setting Up a Cloud Solution Environment (Resource Hierarchy, IAM, Billing, gcloud & Governance)",
+            "sectionId": "ace-ch-01-sec-03",
+            "sectionHeading": "Cloud Billing Accounts, Budgets/Alerts, Labels & BigQuery Billing Exports",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ace-ch-03",
+            "chapterTitle": "Chapter 3: Deploying & Implementing Networking, Load Balancing & CI/CD (VPC, Firewalls, Hybrid, LB, MIGs & Pipelines)",
+            "sectionId": "ace-ch-03-sec-02",
+            "sectionHeading": "VPC Firewall Rules Priority (0-65535), Tags/Service Accounts, Routes, Cloud NAT & Private Google Access",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Organization Policy Service",
       "definition": "Centralized guardrail enforcing Boolean or List constraints (such as restricting regions or disabling JSON key creation) across Organizations, Folders, and Projects—even overriding Project Owners.",
-      "unitId": "ace-d1-environment-iam-billing"
+      "unitId": "ace-d1-environment-iam-billing",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-6f49094e4f8c17e6",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "organization policy service"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ace-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ace-ch-01",
+            "chapterTitle": "Chapter 1: Setting Up a Cloud Solution Environment (Resource Hierarchy, IAM, Billing, gcloud & Governance)",
+            "sectionId": "ace-ch-01-sec-05",
+            "sectionHeading": "Organization Policies, Project Liens & Audit Logging Admin Activity vs Data Access",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Project Lien",
       "definition": "Safeguard attached to critical projects (such as a Shared VPC Host Project) blocking accidental project deletion until an authorized admin explicitly removes the lien.",
-      "unitId": "ace-d1-environment-iam-billing"
+      "unitId": "ace-d1-environment-iam-billing",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-b5687885877dec67",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "project lien"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ace-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ace-ch-01",
+            "chapterTitle": "Chapter 1: Setting Up a Cloud Solution Environment (Resource Hierarchy, IAM, Billing, gcloud & Governance)",
+            "sectionId": "ace-ch-01-sec-05",
+            "sectionHeading": "Organization Policies, Project Liens & Audit Logging Admin Activity vs Data Access",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Admin Activity vs. Data Access Audit Logs",
       "definition": "Admin Activity logs are always on, free, and kept 400 days for config/IAM writes; Data Access logs are opt-in (except BigQuery), billable, and kept 30 days by default for data reads/writes.",
-      "unitId": "ace-d1-environment-iam-billing"
+      "unitId": "ace-d1-environment-iam-billing",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-36f604137b4a0603",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "admin activity vs. data access audit logs",
+          "admin activity",
+          "data access audit logs"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ace-ch-01",
+          "ace-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ace-ch-01",
+            "chapterTitle": "Chapter 1: Setting Up a Cloud Solution Environment (Resource Hierarchy, IAM, Billing, gcloud & Governance)",
+            "sectionId": "ace-ch-01-sec-05",
+            "sectionHeading": "Organization Policies, Project Liens & Audit Logging Admin Activity vs Data Access",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "ace-ch-04",
+            "chapterTitle": "Chapter 4: Ensuring Successful Operations, Monitoring & Security (Observability, DR, Encryption & Perimeter Defense)",
+            "sectionId": "ace-ch-04-sec-02",
+            "sectionHeading": "Cloud Logging Log Router Sinks, Log-Based Metrics, Exclusion Filters & Cloud Trace/Profiler",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Spot VMs & Committed Use Discounts (CUDs)",
       "definition": "Spot VMs offer 60-91% discounts with 30-second preemption notice and no 24-hour cap for fault-tolerant jobs; 1-year (~37%) and 3-year (~55%) CUDs discount predictable steady-state compute.",
-      "unitId": "ace-d2-planning-compute-data"
+      "unitId": "ace-d2-planning-compute-data",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-9534f34349bf2ab2",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "spot vms & committed use discounts (cuds)",
+          "spot vms & committed use discounts",
+          "cuds"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ace-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ace-ch-02",
+            "chapterTitle": "Chapter 2: Planning & Configuring Compute, Storage & Data Solutions (VMs, GKE, Serverless, GCS & Databases)",
+            "sectionId": "ace-ch-02-sec-01",
+            "sectionHeading": "Compute Engine Machine Families (E2/N2/C2/M2), Spot VMs, Committed Use Discounts & Disks",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Local SSD vs. Persistent Disk",
       "definition": "Local SSD provides ultra-low-latency ephemeral NVMe scratch storage lost on VM stop/termination, whereas Persistent Disk (`pd-balanced`, `pd-ssd`, Hyperdisk) delivers durable network-attached block storage.",
-      "unitId": "ace-d2-planning-compute-data"
+      "unitId": "ace-d2-planning-compute-data",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-1b062b4295b5ed61",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "local ssd vs. persistent disk",
+          "local ssd",
+          "persistent disk"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ace-ch-02",
+          "ace-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ace-ch-02",
+            "chapterTitle": "Chapter 2: Planning & Configuring Compute, Storage & Data Solutions (VMs, GKE, Serverless, GCS & Databases)",
+            "sectionId": "ace-ch-02-sec-01",
+            "sectionHeading": "Compute Engine Machine Families (E2/N2/C2/M2), Spot VMs, Committed Use Discounts & Disks",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ace-ch-04",
+            "chapterTitle": "Chapter 4: Ensuring Successful Operations, Monitoring & Security (Observability, DR, Encryption & Perimeter Defense)",
+            "sectionId": "ace-ch-04-sec-03",
+            "sectionHeading": "Backup, Snapshots, Regional Persistent Disks, Disaster Recovery & MIG Rolling Updates",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "GKE Autopilot vs. GKE Standard",
       "definition": "Autopilot manages nodes and security automatically with per-Pod billing; Standard exposes full node pool, Spot VM, GPU, and OS kernel configuration billed per underlying VM node.",
-      "unitId": "ace-d2-planning-compute-data"
+      "unitId": "ace-d2-planning-compute-data",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-3029bb438446dbc2",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "gke autopilot vs. gke standard",
+          "gke autopilot",
+          "gke standard"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ace-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ace-ch-02",
+            "chapterTitle": "Chapter 2: Planning & Configuring Compute, Storage & Data Solutions (VMs, GKE, Serverless, GCS & Databases)",
+            "sectionId": "ace-ch-02-sec-02",
+            "sectionHeading": "Google Kubernetes Engine (GKE) Autopilot vs Standard, Node Pools & Workload Identity",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Workload Identity for GKE",
       "definition": "Recommended keyless Pod authentication binding a Kubernetes ServiceAccount (KSA) to a Google IAM ServiceAccount (GSA) via `roles/iam.workloadIdentityUser`.",
-      "unitId": "ace-d2-planning-compute-data"
+      "unitId": "ace-d2-planning-compute-data",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-fe5499ebec7ba08a"
     },
     {
       "term": "Cloud Run & Cloud Run Functions (2nd Gen)",
       "definition": "Serverless container platform (`Cloud Run`) and Eventarc-backed event-driven functions (`2nd Gen`) offering request concurrency, traffic splitting, and automatic scale-to-zero.",
-      "unitId": "ace-d2-planning-compute-data"
+      "unitId": "ace-d2-planning-compute-data",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-13c2234fdbd16c83",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cloud run & cloud run functions (2nd gen)",
+          "cloud run & cloud run functions",
+          "2nd gen"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ace-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ace-ch-02",
+            "chapterTitle": "Chapter 2: Planning & Configuring Compute, Storage & Data Solutions (VMs, GKE, Serverless, GCS & Databases)",
+            "sectionId": "ace-ch-02-sec-03",
+            "sectionHeading": "Serverless Compute — Cloud Run, Cloud Functions 2nd Gen, App Engine Standard vs Flexible & Pub/Sub Triggers",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Cloud Storage Classes & Early Deletion",
       "definition": "Four millisecond-access classes—Standard (0d), Nearline (30d), Coldline (90d), Archive (365d)—where deleting or overwriting before minimum duration bills remaining days (`Autoclass` automates tiering).",
-      "unitId": "ace-d2-planning-compute-data"
+      "unitId": "ace-d2-planning-compute-data",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-0757070927bec13e"
     },
     {
       "term": "Cloud Spanner vs. Cloud SQL",
       "definition": "Cloud SQL runs managed regional MySQL/PostgreSQL/SQL Server with vertical scale, whereas Cloud Spanner delivers globally distributed, horizontally scalable, strongly consistent ACID SQL.",
-      "unitId": "ace-d2-planning-compute-data"
+      "unitId": "ace-d2-planning-compute-data",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-30b379e3a9447c1c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cloud spanner vs. cloud sql",
+          "cloud spanner",
+          "cloud sql"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ace-ch-02",
+          "ace-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ace-ch-02",
+            "chapterTitle": "Chapter 2: Planning & Configuring Compute, Storage & Data Solutions (VMs, GKE, Serverless, GCS & Databases)",
+            "sectionId": "ace-ch-02-sec-05",
+            "sectionHeading": "Managed Databases & Analytics — Cloud SQL, Cloud Spanner, Firestore, Bigtable, Memorystore & BigQuery Partitioning/Clustering",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "ace-ch-04",
+            "chapterTitle": "Chapter 4: Ensuring Successful Operations, Monitoring & Security (Observability, DR, Encryption & Perimeter Defense)",
+            "sectionId": "ace-ch-04-sec-04",
+            "sectionHeading": "Data Encryption — Default Google-Managed, CMEK with Cloud KMS, CSEK & Secret Manager",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "BigQuery Partitioning & Clustering",
       "definition": "Cost and latency optimizations that prune unqueried date/range partitions and sort rows by up to 4 clustering columns to slash `$6.25/TiB` on-demand scan costs.",
-      "unitId": "ace-d2-planning-compute-data"
+      "unitId": "ace-d2-planning-compute-data",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-7869e75be84b86c9"
     },
     {
       "term": "GCP Regional Subnet 4-IP Reservation",
       "definition": "Google Cloud reserves 4 IPs per primary subnet (network, gateway `.1`, second-to-last, broadcast), giving `2^(32-p) - 4` usable VM IPs; subnets expand in-place without downtime.",
-      "unitId": "ace-d3-deploying-networking-cicd"
+      "unitId": "ace-d3-deploying-networking-cicd",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-389e3be5d9f80786"
     },
     {
       "term": "VPC Firewall Rule Priority",
       "definition": "Stateful VPC-wide rules evaluated from priority `0` to `65535` (lowest number wins; equal priority favors `DENY`), sitting above implied `65535` allow-egress and deny-ingress rules.",
-      "unitId": "ace-d3-deploying-networking-cicd"
+      "unitId": "ace-d3-deploying-networking-cicd",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-b1707d94cd474621"
     },
     {
       "term": "Private Google Access vs. Cloud NAT",
       "definition": "Private Google Access (per-subnet flag) lets private VMs reach Google APIs internally, whereas Cloud NAT (regional Cloud Router gateway) provides outbound-only SNAT to the public internet.",
-      "unitId": "ace-d3-deploying-networking-cicd"
+      "unitId": "ace-d3-deploying-networking-cicd",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-73aa55dce9ea10b4",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "private google access vs. cloud nat",
+          "private google access",
+          "cloud nat"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ace-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ace-ch-03",
+            "chapterTitle": "Chapter 3: Deploying & Implementing Networking, Load Balancing & CI/CD (VPC, Firewalls, Hybrid, LB, MIGs & Pipelines)",
+            "sectionId": "ace-ch-03-sec-02",
+            "sectionHeading": "VPC Firewall Rules Priority (0-65535), Tags/Service Accounts, Routes, Cloud NAT & Private Google Access",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Shared VPC vs. VPC Network Peering",
       "definition": "Shared VPC centralizes Host Project subnets for Service Projects within one Organization; VPC Network Peering links independent or cross-Org VPCs privately but is strictly non-transitive.",
-      "unitId": "ace-d3-deploying-networking-cicd"
+      "unitId": "ace-d3-deploying-networking-cicd",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-f25b7409d938e740",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "shared vpc vs. vpc network peering",
+          "shared vpc",
+          "vpc network peering"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ace-ch-01",
+          "ace-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ace-ch-01",
+            "chapterTitle": "Chapter 1: Setting Up a Cloud Solution Environment (Resource Hierarchy, IAM, Billing, gcloud & Governance)",
+            "sectionId": "ace-ch-01-sec-05",
+            "sectionHeading": "Organization Policies, Project Liens & Audit Logging Admin Activity vs Data Access",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ace-ch-03",
+            "chapterTitle": "Chapter 3: Deploying & Implementing Networking, Load Balancing & CI/CD (VPC, Firewalls, Hybrid, LB, MIGs & Pipelines)",
+            "sectionId": "ace-ch-03-sec-03",
+            "sectionHeading": "Hybrid & Multi-VPC Connectivity — VPC Peering, Shared VPC, Cloud VPN & Cloud Interconnect",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Dedicated vs. Partner Cloud Interconnect",
       "definition": "Dedicated Interconnect provides 10/100 Gbps direct fiber at a Google PoP; Partner Interconnect provides 50 Mbps-50 Gbps via a carrier when not co-located; neither adds IPSec by default.",
-      "unitId": "ace-d3-deploying-networking-cicd"
+      "unitId": "ace-d3-deploying-networking-cicd",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-9084eaa9ac1a52e6",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dedicated vs. partner cloud interconnect",
+          "dedicated",
+          "partner cloud interconnect"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ace-ch-03",
+          "ace-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ace-ch-03",
+            "chapterTitle": "Chapter 3: Deploying & Implementing Networking, Load Balancing & CI/CD (VPC, Firewalls, Hybrid, LB, MIGs & Pipelines)",
+            "sectionId": "ace-ch-03-sec-03",
+            "sectionHeading": "Hybrid & Multi-VPC Connectivity — VPC Peering, Shared VPC, Cloud VPN & Cloud Interconnect",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ace-ch-04",
+            "chapterTitle": "Chapter 4: Ensuring Successful Operations, Monitoring & Security (Observability, DR, Encryption & Perimeter Defense)",
+            "sectionId": "ace-ch-04-sec-01",
+            "sectionHeading": "Cloud Monitoring Metrics, Dashboards, Alerting Policies, Uptime Checks & SLO Error Budgets",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Global External Application LB & Cloud Armor",
       "definition": "Single Global Anycast IP (Premium Tier) Layer 7 HTTP(S) proxy integrating edge caching (`Cloud CDN`) and OWASP WAF/DDoS protection (`Cloud Armor`), probed by `35.191.0.0/16` and `130.211.0.0/22`.",
-      "unitId": "ace-d3-deploying-networking-cicd"
+      "unitId": "ace-d3-deploying-networking-cicd",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-82e665f39436d5a3"
     },
     {
       "term": "Managed Instance Group (MIG) & Immutable Template",
       "definition": "Autoscaled, autohealed fleet of identical VMs (Regional MIG spans 3 zones) built from an immutable Instance Template and updated via rolling `maxSurge`/`maxUnavailable` waves.",
-      "unitId": "ace-d3-deploying-networking-cicd"
+      "unitId": "ace-d3-deploying-networking-cicd",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-e4ad2d9f5258874b"
     },
     {
       "term": "Ops Agent & Metrics Scope",
       "definition": "Unified VM telemetry agent collecting guest OS memory/disk metrics and structured logs into Cloud Monitoring, aggregated across projects via a central Metrics Scope project.",
-      "unitId": "ace-d4-operations-monitoring-security"
+      "unitId": "ace-d4-operations-monitoring-security",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-1d5fd8e76ef8d7f8"
     },
     {
       "term": "SLO Error Budget & Burn Rate",
       "definition": "Permitted unreliability window (`30d`: `99.9% = 43.2m`, `99.95% = 21.6m`, `99.99% = 4.32m`) monitored via burn-rate alerts to balance release velocity against user reliability.",
-      "unitId": "ace-d4-operations-monitoring-security"
+      "unitId": "ace-d4-operations-monitoring-security",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-d0496aaf01f39592"
     },
     {
       "term": "Cloud Logging Log Router Sinks & Exclusions",
       "definition": "Routing pipeline forwarding logs to GCS, BigQuery, Pub/Sub, or Log Buckets while Exclusion Filters drop noisy logs before billing (and before Log-Based Metric extraction).",
-      "unitId": "ace-d4-operations-monitoring-security"
+      "unitId": "ace-d4-operations-monitoring-security",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-f580c080ccf30632"
     },
     {
       "term": "Regional Persistent Disk & Incremental Snapshots",
       "definition": "Regional PDs synchronously replicate block storage across 2 zones (`RPO=0`, 2x storage cost); Standard Snapshots store incremental global backups safely consolidated if older snapshots are deleted.",
-      "unitId": "ace-d4-operations-monitoring-security"
+      "unitId": "ace-d4-operations-monitoring-security",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-377cc95bcf356b88"
     },
     {
       "term": "VPC Service Controls & Identity-Aware Proxy (IAP)",
       "definition": "VPC-SC creates API-level data-exfiltration perimeters around GCS/BigQuery/Secret Manager; IAP enables Zero-Trust web auth and private SSH/RDP via `35.235.240.0/20` without external VM IPs.",
-      "unitId": "ace-d4-operations-monitoring-security"
+      "unitId": "ace-d4-operations-monitoring-security",
+      "id": "gcp-ace-cloud-engineer-foundation-pilot-term-6be05e69c14c9834",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "vpc service controls & identity-aware proxy (iap)",
+          "vpc service controls & identity-aware proxy",
+          "iap"
+        ],
+        "occurrenceCount": 8,
+        "chapterIds": [
+          "ace-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ace-ch-04",
+            "chapterTitle": "Chapter 4: Ensuring Successful Operations, Monitoring & Security (Observability, DR, Encryption & Perimeter Defense)",
+            "sectionId": "ace-ch-04-sec-05",
+            "sectionHeading": "Network & Perimeter Security — VPC Service Controls, Identity-Aware Proxy (IAP), Cloud IDS & OS Patch Management",
+            "occurrences": 8
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7125,5 +7555,1553 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ace-diag-01-environment-iam-billing",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ace-diag-01-environment-iam-billing@ace-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/gcp_ace_cloud_engineer_foundation_pilot_learning_library.json#diagrams/ace-diag-01-environment-iam-billing",
+      "title": "GCP ACE D1: Resource Hierarchy, IAM & WIF, Billing FinOps, gcloud CLI & Org Governance",
+      "caption": "Visual blueprint linking the 4-level GCP Resource Hierarchy, additive IAM inheritance and keyless Workload Identity Federation, Billing Budgets and BigQuery exports, gcloud configurations, and Organization Policies with Audit Logs.",
+      "description": "Diagram summarizing Google Cloud Resource Hierarchy from Organization to Folders to Projects to Resources with mutable Project Name and immutable Project ID and Number; additive IAM policy inheritance preferring Predefined roles, Service Account Impersonation, and Workload Identity Federation; Cloud Billing Accounts, Budgets via Pub/Sub to Cloud Functions, Labels, and BigQuery Billing Exports; gcloud named configurations, 5 GB Cloud Shell home directory, API enablement, and quotas; and Organization Policies, Project Liens, and always-on Admin Activity versus opt-in Data Access Audit Logs.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D1: Cloud Environment, IAM, Billing & Governance"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Hierarchy, IAM & Keyless Auth"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Org -> Folders (10 deep) -> Projects -> Resources"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Project Name (Mutable) · ID & Number (Immutable)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "IAM Allow = Strictly Additive Downward Union"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Predefined First · Custom for Gaps · Avoid Basic"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "SA Impersonation (1h) · Workload Identity Fed (OIDC)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Never export static JSON Service Account keys"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Billing, gcloud CLI, Org Policies & Audit"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Budget -> Pub/Sub -> Cloud Function (Auto Cap)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Labels (key:value) + BigQuery Billing Export"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "gcloud config configurations activate · 5GB Shell"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Org Policies (Regions/No-Keys) + Project Liens"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Admin Activity (Always On, 400d, Free)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Data Access Logs (Opt-In except BQ, 30d, Paid)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D1: Cloud Environment, IAM, Billing & Governance"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Hierarchy, IAM & Keyless Auth"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Org -> Folders (10 deep) -> Projects -> Resources"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Project Name (Mutable) · ID & Number (Immutable)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "IAM Allow = Strictly Additive Downward Union"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Predefined First · Custom for Gaps · Avoid Basic"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "SA Impersonation (1h) · Workload Identity Fed (OIDC)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Never export static JSON Service Account keys"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Billing, gcloud CLI, Org Policies & Audit"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Budget -> Pub/Sub -> Cloud Function (Auto Cap)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Labels (key:value) + BigQuery Billing Export"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "gcloud config configurations activate · 5GB Shell"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Org Policies (Regions/No-Keys) + Project Liens"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Admin Activity (Always On, 400d, Free)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Data Access Logs (Opt-In except BQ, 30d, Paid)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "GCP ACE D1: Resource Hierarchy, IAM & WIF, Billing FinOps, gcloud CLI & Org Governance",
+        "caption": "Visual blueprint linking the 4-level GCP Resource Hierarchy, additive IAM inheritance and keyless Workload Identity Federation, Billing Budgets and BigQuery exports, gcloud configurations, and Organization Policies with Audit Logs.",
+        "description": "Diagram summarizing Google Cloud Resource Hierarchy from Organization to Folders to Projects to Resources with mutable Project Name and immutable Project ID and Number; additive IAM policy inheritance preferring Predefined roles, Service Account Impersonation, and Workload Identity Federation; Cloud Billing Accounts, Budgets via Pub/Sub to Cloud Functions, Labels, and BigQuery Billing Exports; gcloud named configurations, 5 GB Cloud Shell home directory, API enablement, and quotas; and Organization Policies, Project Liens, and always-on Admin Activity versus opt-in Data Access Audit Logs.",
+        "orderedLabels": [
+          "D1: Cloud Environment, IAM, Billing & Governance",
+          "Hierarchy, IAM & Keyless Auth",
+          "Org -> Folders (10 deep) -> Projects -> Resources",
+          "Project Name (Mutable) · ID & Number (Immutable)",
+          "IAM Allow = Strictly Additive Downward Union",
+          "Predefined First · Custom for Gaps · Avoid Basic",
+          "SA Impersonation (1h) · Workload Identity Fed (OIDC)",
+          "Never export static JSON Service Account keys",
+          "Billing, gcloud CLI, Org Policies & Audit",
+          "Budget -> Pub/Sub -> Cloud Function (Auto Cap)",
+          "Labels (key:value) + BigQuery Billing Export",
+          "gcloud config configurations activate · 5GB Shell",
+          "Org Policies (Regions/No-Keys) + Project Liens",
+          "Admin Activity (Always On, 400d, Free)",
+          "Data Access Logs (Opt-In except BQ, 30d, Paid)"
+        ],
+        "orderedText": "Title: GCP ACE D1: Resource Hierarchy, IAM & WIF, Billing FinOps, gcloud CLI & Org Governance\n\nCaption: Visual blueprint linking the 4-level GCP Resource Hierarchy, additive IAM inheritance and keyless Workload Identity Federation, Billing Budgets and BigQuery exports, gcloud configurations, and Organization Policies with Audit Logs.\n\nDescription: Diagram summarizing Google Cloud Resource Hierarchy from Organization to Folders to Projects to Resources with mutable Project Name and immutable Project ID and Number; additive IAM policy inheritance preferring Predefined roles, Service Account Impersonation, and Workload Identity Federation; Cloud Billing Accounts, Budgets via Pub/Sub to Cloud Functions, Labels, and BigQuery Billing Exports; gcloud named configurations, 5 GB Cloud Shell home directory, API enablement, and quotas; and Organization Policies, Project Liens, and always-on Admin Activity versus opt-in Data Access Audit Logs.\n\nDiagram labels in source reading order:\n1. D1: Cloud Environment, IAM, Billing & Governance\n2. Hierarchy, IAM & Keyless Auth\n3. Org -> Folders (10 deep) -> Projects -> Resources\n4. Project Name (Mutable) · ID & Number (Immutable)\n5. IAM Allow = Strictly Additive Downward Union\n6. Predefined First · Custom for Gaps · Avoid Basic\n7. SA Impersonation (1h) · Workload Identity Fed (OIDC)\n8. Never export static JSON Service Account keys\n9. Billing, gcloud CLI, Org Policies & Audit\n10. Budget -> Pub/Sub -> Cloud Function (Auto Cap)\n11. Labels (key:value) + BigQuery Billing Export\n12. gcloud config configurations activate · 5GB Shell\n13. Org Policies (Regions/No-Keys) + Project Liens\n14. Admin Activity (Always On, 400d, Free)\n15. Data Access Logs (Opt-In except BQ, 30d, Paid)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "25dd845026a4ef8eff7c30bfb272d5a7aef05eed092383725a6ad33f60ed6553",
+        "legacyMetadata": "38034f1baebc4cecbd8484a586810dce593b72c4d21a093aaff6083f3b22ae29",
+        "nativeVector": "2905c5ddcfbfe1671ff6b5d6ea8a9bf775006ff4cb5988a427050df1dd8d83f6",
+        "orderedLabels": "06e11f9358be69b6dcb53852e0fa23229e0a283ed9583466dd80f3856f6b5494",
+        "completeTextAlternative": "53b786a13f9ecd80999f92412b82e775893fc9b74bc49fd9bc13b042cb7fd34b"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ace-diag-02-planning-compute-data",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ace-diag-02-planning-compute-data@ace-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/gcp_ace_cloud_engineer_foundation_pilot_learning_library.json#diagrams/ace-diag-02-planning-compute-data",
+      "title": "GCP ACE D2: Compute Engine, GKE, Serverless, Cloud Storage Classes & Managed Databases",
+      "caption": "Visual decision map covering GCE machine families/Spot/CUDs, GKE Autopilot vs Standard and Pod CIDR math, Cloud Run/Functions/App Engine, Cloud Storage 0/30/90/365-day classes, and GCP relational/NoSQL/BigQuery services.",
+      "description": "Diagram organizing Compute Engine machine families E2, N2, C2, M2, Spot VMs with 30-second notice, 1-year 37 percent and 3-year 55 percent CUDs, and Local SSD ephemeral NVMe; GKE Autopilot versus Standard, Workload Identity KSA to GSA, and Pod CIDR sizing; serverless Cloud Run, Cloud Functions 2nd Gen, App Engine Standard scale-to-zero versus Flexible min-1 VM; Cloud Storage Standard 0d, Nearline 30d, Coldline 90d, Archive 365d, Autoclass, and 7-day Signed URLs; and Cloud SQL, Cloud Spanner, Firestore, Bigtable, Memorystore, and BigQuery partitioning and clustering.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D2: Compute, GKE, Serverless, Storage & Data"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Compute Engine · GKE · Serverless"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "E2 (Cost) · N2 (Bal) · C2 (HPC) · M2 (SAP RAM)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Spot (60-91%, 30s) · CUD (1y 37% / 3y 55%)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "GKE Autopilot (Per-Pod) vs Standard (Node Pools)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Pod Block: 110=>/24 · 64=>/25 · 32=>/26 + WIF"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Cloud Run (Containers, 0) · Functions 2nd (Events)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "App Engine: Standard (Scale 0) vs Flex (Min 1 VM)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Cloud Storage & Managed Databases"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "GCS: Std(0d) · Near(30d) · Cold(90d) · Arch(365d)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Autoclass · Lifecycle Rules · V4 Signed URL (7d)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "SQL: Cloud SQL (Regional) · Spanner (Global ACID)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "NoSQL: Firestore (Docs) · Bigtable (Petabyte IoT)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Cache: Memorystore (Redis) · OLAP: BigQuery"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "BQ $6.25/TiB -> Partition + Cluster + 90d 50% Off"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D2: Compute, GKE, Serverless, Storage & Data"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Compute Engine · GKE · Serverless"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "E2 (Cost) · N2 (Bal) · C2 (HPC) · M2 (SAP RAM)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Spot (60-91%, 30s) · CUD (1y 37% / 3y 55%)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "GKE Autopilot (Per-Pod) vs Standard (Node Pools)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Pod Block: 110=>/24 · 64=>/25 · 32=>/26 + WIF"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Cloud Run (Containers, 0) · Functions 2nd (Events)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "App Engine: Standard (Scale 0) vs Flex (Min 1 VM)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Cloud Storage & Managed Databases"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "GCS: Std(0d) · Near(30d) · Cold(90d) · Arch(365d)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Autoclass · Lifecycle Rules · V4 Signed URL (7d)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "SQL: Cloud SQL (Regional) · Spanner (Global ACID)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "NoSQL: Firestore (Docs) · Bigtable (Petabyte IoT)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Cache: Memorystore (Redis) · OLAP: BigQuery"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "BQ $6.25/TiB -> Partition + Cluster + 90d 50% Off"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "GCP ACE D2: Compute Engine, GKE, Serverless, Cloud Storage Classes & Managed Databases",
+        "caption": "Visual decision map covering GCE machine families/Spot/CUDs, GKE Autopilot vs Standard and Pod CIDR math, Cloud Run/Functions/App Engine, Cloud Storage 0/30/90/365-day classes, and GCP relational/NoSQL/BigQuery services.",
+        "description": "Diagram organizing Compute Engine machine families E2, N2, C2, M2, Spot VMs with 30-second notice, 1-year 37 percent and 3-year 55 percent CUDs, and Local SSD ephemeral NVMe; GKE Autopilot versus Standard, Workload Identity KSA to GSA, and Pod CIDR sizing; serverless Cloud Run, Cloud Functions 2nd Gen, App Engine Standard scale-to-zero versus Flexible min-1 VM; Cloud Storage Standard 0d, Nearline 30d, Coldline 90d, Archive 365d, Autoclass, and 7-day Signed URLs; and Cloud SQL, Cloud Spanner, Firestore, Bigtable, Memorystore, and BigQuery partitioning and clustering.",
+        "orderedLabels": [
+          "D2: Compute, GKE, Serverless, Storage & Data",
+          "Compute Engine · GKE · Serverless",
+          "E2 (Cost) · N2 (Bal) · C2 (HPC) · M2 (SAP RAM)",
+          "Spot (60-91%, 30s) · CUD (1y 37% / 3y 55%)",
+          "GKE Autopilot (Per-Pod) vs Standard (Node Pools)",
+          "Pod Block: 110=>/24 · 64=>/25 · 32=>/26 + WIF",
+          "Cloud Run (Containers, 0) · Functions 2nd (Events)",
+          "App Engine: Standard (Scale 0) vs Flex (Min 1 VM)",
+          "Cloud Storage & Managed Databases",
+          "GCS: Std(0d) · Near(30d) · Cold(90d) · Arch(365d)",
+          "Autoclass · Lifecycle Rules · V4 Signed URL (7d)",
+          "SQL: Cloud SQL (Regional) · Spanner (Global ACID)",
+          "NoSQL: Firestore (Docs) · Bigtable (Petabyte IoT)",
+          "Cache: Memorystore (Redis) · OLAP: BigQuery",
+          "BQ $6.25/TiB -> Partition + Cluster + 90d 50% Off"
+        ],
+        "orderedText": "Title: GCP ACE D2: Compute Engine, GKE, Serverless, Cloud Storage Classes & Managed Databases\n\nCaption: Visual decision map covering GCE machine families/Spot/CUDs, GKE Autopilot vs Standard and Pod CIDR math, Cloud Run/Functions/App Engine, Cloud Storage 0/30/90/365-day classes, and GCP relational/NoSQL/BigQuery services.\n\nDescription: Diagram organizing Compute Engine machine families E2, N2, C2, M2, Spot VMs with 30-second notice, 1-year 37 percent and 3-year 55 percent CUDs, and Local SSD ephemeral NVMe; GKE Autopilot versus Standard, Workload Identity KSA to GSA, and Pod CIDR sizing; serverless Cloud Run, Cloud Functions 2nd Gen, App Engine Standard scale-to-zero versus Flexible min-1 VM; Cloud Storage Standard 0d, Nearline 30d, Coldline 90d, Archive 365d, Autoclass, and 7-day Signed URLs; and Cloud SQL, Cloud Spanner, Firestore, Bigtable, Memorystore, and BigQuery partitioning and clustering.\n\nDiagram labels in source reading order:\n1. D2: Compute, GKE, Serverless, Storage & Data\n2. Compute Engine · GKE · Serverless\n3. E2 (Cost) · N2 (Bal) · C2 (HPC) · M2 (SAP RAM)\n4. Spot (60-91%, 30s) · CUD (1y 37% / 3y 55%)\n5. GKE Autopilot (Per-Pod) vs Standard (Node Pools)\n6. Pod Block: 110=>/24 · 64=>/25 · 32=>/26 + WIF\n7. Cloud Run (Containers, 0) · Functions 2nd (Events)\n8. App Engine: Standard (Scale 0) vs Flex (Min 1 VM)\n9. Cloud Storage & Managed Databases\n10. GCS: Std(0d) · Near(30d) · Cold(90d) · Arch(365d)\n11. Autoclass · Lifecycle Rules · V4 Signed URL (7d)\n12. SQL: Cloud SQL (Regional) · Spanner (Global ACID)\n13. NoSQL: Firestore (Docs) · Bigtable (Petabyte IoT)\n14. Cache: Memorystore (Redis) · OLAP: BigQuery\n15. BQ $6.25/TiB -> Partition + Cluster + 90d 50% Off"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "4b878ee97ace70d5c55552d248381c7d3c2f84ea8556f0c809d983ce49529577",
+        "legacyMetadata": "f84a47e105b8014ea9d0ffceba87c4c2c76d68b2be4a111fe06013c7e6e45e93",
+        "nativeVector": "f402a38959b4e2d04043aac45b7d898967f8d9d58c7de68ecb311602321d98e5",
+        "orderedLabels": "bb39033054dc015464b37546b0165861ba5323df1969255f563047daecdc86bb",
+        "completeTextAlternative": "3c551aaa1c2442162de143726fb70ba90558f9f677b75aefacad71d494963f28"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ace-diag-03-deploying-networking-cicd",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ace-diag-03-deploying-networking-cicd@ace-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/gcp_ace_cloud_engineer_foundation_pilot_learning_library.json#diagrams/ace-diag-03-deploying-networking-cicd",
+      "title": "GCP ACE D3: VPC Networking, Firewalls, Hybrid Links, Cloud Load Balancing & CI/CD",
+      "caption": "Visual networking and delivery reference uniting global VPC/regional subnet 4-IP math, firewall priority rules, Cloud NAT vs Private Google Access, Shared VPC/Peering/VPN/Interconnect, Load Balancing + Cloud Armor, and MIG/Cloud Build/Artifact Registry.",
+      "description": "Diagram detailing global VPC networks with regional subnets using 2^(32-p)-4 usable IPs, non-disruptive expansion, and secondary alias ranges; stateful VPC firewall priority 0 to 65535 where lowest number wins and DENY breaks ties; Private Google Access versus Cloud NAT; Shared VPC Host and Service Projects, non-transitive VPC Peering, HA Cloud VPN 99.99 percent SLA, Dedicated 10/100 Gbps and Partner 50 Mbps to 50 Gbps Interconnect; Global External Application HTTP(S) LB with Cloud Armor and CDN versus Regional Passthrough Network LB; and immutable Instance Templates, Regional MIGs, Cloud Build, Artifact Registry, and Terraform GCS backend.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D3: Networking, Load Balancing & CI/CD Delivery"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "VPC Subnets · Firewalls · Hybrid Links"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Global VPC · Regional Subnets · 2^(32-p)-4 IPs"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Expand CIDR In-Place (No Shrink) · Custom Mode"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Firewall 0-65535: Lowest Wins · Tie => DENY"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Private Google Access (APIs) · Cloud NAT (Internet)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Shared VPC (1 Org) · Peering (Non-Transitive)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "HA VPN (99.99%) · Dedicated (10/100G) · Partner"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Load Balancing · MIGs · Cloud CI/CD"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Global Ext App LB (Anycast) + Cloud Armor + CDN"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Ext Passthrough Net LB (Regional TCP/UDP, Src IP)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Health Probes: 35.191.0.0/16 & 130.211.0.0/22"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Regional MIG + Immutable Template + ceil(L/T)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Cloud Build (yaml) -> Artifact Registry (*.pkg.dev)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Terraform on GCP (GCS Remote State Backend)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D3: Networking, Load Balancing & CI/CD Delivery"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "VPC Subnets · Firewalls · Hybrid Links"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Global VPC · Regional Subnets · 2^(32-p)-4 IPs"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Expand CIDR In-Place (No Shrink) · Custom Mode"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Firewall 0-65535: Lowest Wins · Tie => DENY"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Private Google Access (APIs) · Cloud NAT (Internet)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Shared VPC (1 Org) · Peering (Non-Transitive)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "HA VPN (99.99%) · Dedicated (10/100G) · Partner"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Load Balancing · MIGs · Cloud CI/CD"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Global Ext App LB (Anycast) + Cloud Armor + CDN"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Ext Passthrough Net LB (Regional TCP/UDP, Src IP)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Health Probes: 35.191.0.0/16 & 130.211.0.0/22"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Regional MIG + Immutable Template + ceil(L/T)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Cloud Build (yaml) -> Artifact Registry (*.pkg.dev)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Terraform on GCP (GCS Remote State Backend)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "GCP ACE D3: VPC Networking, Firewalls, Hybrid Links, Cloud Load Balancing & CI/CD",
+        "caption": "Visual networking and delivery reference uniting global VPC/regional subnet 4-IP math, firewall priority rules, Cloud NAT vs Private Google Access, Shared VPC/Peering/VPN/Interconnect, Load Balancing + Cloud Armor, and MIG/Cloud Build/Artifact Registry.",
+        "description": "Diagram detailing global VPC networks with regional subnets using 2^(32-p)-4 usable IPs, non-disruptive expansion, and secondary alias ranges; stateful VPC firewall priority 0 to 65535 where lowest number wins and DENY breaks ties; Private Google Access versus Cloud NAT; Shared VPC Host and Service Projects, non-transitive VPC Peering, HA Cloud VPN 99.99 percent SLA, Dedicated 10/100 Gbps and Partner 50 Mbps to 50 Gbps Interconnect; Global External Application HTTP(S) LB with Cloud Armor and CDN versus Regional Passthrough Network LB; and immutable Instance Templates, Regional MIGs, Cloud Build, Artifact Registry, and Terraform GCS backend.",
+        "orderedLabels": [
+          "D3: Networking, Load Balancing & CI/CD Delivery",
+          "VPC Subnets · Firewalls · Hybrid Links",
+          "Global VPC · Regional Subnets · 2^(32-p)-4 IPs",
+          "Expand CIDR In-Place (No Shrink) · Custom Mode",
+          "Firewall 0-65535: Lowest Wins · Tie => DENY",
+          "Private Google Access (APIs) · Cloud NAT (Internet)",
+          "Shared VPC (1 Org) · Peering (Non-Transitive)",
+          "HA VPN (99.99%) · Dedicated (10/100G) · Partner",
+          "Load Balancing · MIGs · Cloud CI/CD",
+          "Global Ext App LB (Anycast) + Cloud Armor + CDN",
+          "Ext Passthrough Net LB (Regional TCP/UDP, Src IP)",
+          "Health Probes: 35.191.0.0/16 & 130.211.0.0/22",
+          "Regional MIG + Immutable Template + ceil(L/T)",
+          "Cloud Build (yaml) -> Artifact Registry (*.pkg.dev)",
+          "Terraform on GCP (GCS Remote State Backend)"
+        ],
+        "orderedText": "Title: GCP ACE D3: VPC Networking, Firewalls, Hybrid Links, Cloud Load Balancing & CI/CD\n\nCaption: Visual networking and delivery reference uniting global VPC/regional subnet 4-IP math, firewall priority rules, Cloud NAT vs Private Google Access, Shared VPC/Peering/VPN/Interconnect, Load Balancing + Cloud Armor, and MIG/Cloud Build/Artifact Registry.\n\nDescription: Diagram detailing global VPC networks with regional subnets using 2^(32-p)-4 usable IPs, non-disruptive expansion, and secondary alias ranges; stateful VPC firewall priority 0 to 65535 where lowest number wins and DENY breaks ties; Private Google Access versus Cloud NAT; Shared VPC Host and Service Projects, non-transitive VPC Peering, HA Cloud VPN 99.99 percent SLA, Dedicated 10/100 Gbps and Partner 50 Mbps to 50 Gbps Interconnect; Global External Application HTTP(S) LB with Cloud Armor and CDN versus Regional Passthrough Network LB; and immutable Instance Templates, Regional MIGs, Cloud Build, Artifact Registry, and Terraform GCS backend.\n\nDiagram labels in source reading order:\n1. D3: Networking, Load Balancing & CI/CD Delivery\n2. VPC Subnets · Firewalls · Hybrid Links\n3. Global VPC · Regional Subnets · 2^(32-p)-4 IPs\n4. Expand CIDR In-Place (No Shrink) · Custom Mode\n5. Firewall 0-65535: Lowest Wins · Tie => DENY\n6. Private Google Access (APIs) · Cloud NAT (Internet)\n7. Shared VPC (1 Org) · Peering (Non-Transitive)\n8. HA VPN (99.99%) · Dedicated (10/100G) · Partner\n9. Load Balancing · MIGs · Cloud CI/CD\n10. Global Ext App LB (Anycast) + Cloud Armor + CDN\n11. Ext Passthrough Net LB (Regional TCP/UDP, Src IP)\n12. Health Probes: 35.191.0.0/16 & 130.211.0.0/22\n13. Regional MIG + Immutable Template + ceil(L/T)\n14. Cloud Build (yaml) -> Artifact Registry (*.pkg.dev)\n15. Terraform on GCP (GCS Remote State Backend)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "f06d32709d2ddfdc69afc044062a88ec1426f68ccf43f07abf6ac93ac85b281d",
+        "legacyMetadata": "566c6d65f774cdf5333ff218078b3f4f30295d08ae3521058cfdad50d30f93db",
+        "nativeVector": "e3759c16720d2115c19f392acfc8463369b858bd9d3bdb474a17f1607a156538",
+        "orderedLabels": "ed251d043b964ec41bc3c9f300bcdc8048579a31e37b3fe16a41e7d12f1387e2",
+        "completeTextAlternative": "c89394ef0ee75654cff00e5d97345d081f5d2da454743862bb49adf758f29725"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ace-diag-04-operations-monitoring-security",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ace-diag-04-operations-monitoring-security@ace-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/gcp_ace_cloud_engineer_foundation_pilot_learning_library.json#diagrams/ace-diag-04-operations-monitoring-security",
+      "title": "GCP ACE D4: Cloud Monitoring & SLOs, Logging Sinks, DR & Snapshots, KMS & Perimeter Security",
+      "caption": "Visual operations and security blueprint uniting Ops Agent and SLO error budgets, Log Router sinks/Trace/Profiler, Regional PDs and MIG rolling updates, GMEK/CMEK/CSEK/Secret Manager, and VPC Service Controls/IAP/Cloud IDS/VM Manager.",
+      "description": "Diagram covering Cloud Monitoring Metrics Scope, Ops Agent for guest RAM and disk metrics, Uptime Checks, and 30-day SLO error budgets 99.9 percent 43.2 minutes, 99.95 percent 21.6 minutes, and 99.99 percent 4.32 minutes; Cloud Logging Log Router sinks to Cloud Storage, BigQuery, and Pub/Sub, Exclusion Filters, Log-Based Metrics, Cloud Trace, and Cloud Profiler; incremental Standard Snapshots, local Instant Snapshots, synchronous 2-zone Regional Persistent Disks, and MIG rolling update waves; Google-managed encryption, Cloud KMS CMEK/HSM/EKM, GCE/GCS CSEK, and Secret Manager; and VPC Service Controls, IAP TCP forwarding 35.235.240.0/20, Cloud IDS, and VM Manager OS Patch Management.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D4: Operations, Observability, DR & Security"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Monitoring, Logging, APM & DR"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Ops Agent (RAM/Disk) · Central Metrics Scope"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "30d SLO: 99.9%=43.2m · 99.95%=21.6m · 99.99%=4.32m"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Log Sinks: GCS (Arch) · BQ (SQL) · Pub/Sub (SIEM)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Cloud Trace (Latency) · Cloud Profiler (CPU/Heap)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Incremental Snapshots · Regional PD (2-Zone RPO=0)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "MIG Rolling: ceil(N / (maxSurge + maxUnavailable))"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Encryption & Zero-Trust Perimeter Security"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "GMEK (Def) · CMEK (KMS/HSM/EKM) · CSEK (GCE/GCS)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Secret Manager: Versioned DB Passwords & API Keys"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "VPC Service Controls: Stop GCS/BQ Exfiltration"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "IAP SSH/RDP (No Pub IP): Allow 35.235.240.0/20"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Cloud IDS (Traffic Detection) · Cloud Armor (WAF)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "VM Manager OS Patch Management (Fleet Jobs)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D4: Operations, Observability, DR & Security"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Monitoring, Logging, APM & DR"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Ops Agent (RAM/Disk) · Central Metrics Scope"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "30d SLO: 99.9%=43.2m · 99.95%=21.6m · 99.99%=4.32m"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Log Sinks: GCS (Arch) · BQ (SQL) · Pub/Sub (SIEM)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Cloud Trace (Latency) · Cloud Profiler (CPU/Heap)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Incremental Snapshots · Regional PD (2-Zone RPO=0)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "MIG Rolling: ceil(N / (maxSurge + maxUnavailable))"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Encryption & Zero-Trust Perimeter Security"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "GMEK (Def) · CMEK (KMS/HSM/EKM) · CSEK (GCE/GCS)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Secret Manager: Versioned DB Passwords & API Keys"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "VPC Service Controls: Stop GCS/BQ Exfiltration"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "IAP SSH/RDP (No Pub IP): Allow 35.235.240.0/20"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Cloud IDS (Traffic Detection) · Cloud Armor (WAF)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "VM Manager OS Patch Management (Fleet Jobs)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "GCP ACE D4: Cloud Monitoring & SLOs, Logging Sinks, DR & Snapshots, KMS & Perimeter Security",
+        "caption": "Visual operations and security blueprint uniting Ops Agent and SLO error budgets, Log Router sinks/Trace/Profiler, Regional PDs and MIG rolling updates, GMEK/CMEK/CSEK/Secret Manager, and VPC Service Controls/IAP/Cloud IDS/VM Manager.",
+        "description": "Diagram covering Cloud Monitoring Metrics Scope, Ops Agent for guest RAM and disk metrics, Uptime Checks, and 30-day SLO error budgets 99.9 percent 43.2 minutes, 99.95 percent 21.6 minutes, and 99.99 percent 4.32 minutes; Cloud Logging Log Router sinks to Cloud Storage, BigQuery, and Pub/Sub, Exclusion Filters, Log-Based Metrics, Cloud Trace, and Cloud Profiler; incremental Standard Snapshots, local Instant Snapshots, synchronous 2-zone Regional Persistent Disks, and MIG rolling update waves; Google-managed encryption, Cloud KMS CMEK/HSM/EKM, GCE/GCS CSEK, and Secret Manager; and VPC Service Controls, IAP TCP forwarding 35.235.240.0/20, Cloud IDS, and VM Manager OS Patch Management.",
+        "orderedLabels": [
+          "D4: Operations, Observability, DR & Security",
+          "Monitoring, Logging, APM & DR",
+          "Ops Agent (RAM/Disk) · Central Metrics Scope",
+          "30d SLO: 99.9%=43.2m · 99.95%=21.6m · 99.99%=4.32m",
+          "Log Sinks: GCS (Arch) · BQ (SQL) · Pub/Sub (SIEM)",
+          "Cloud Trace (Latency) · Cloud Profiler (CPU/Heap)",
+          "Incremental Snapshots · Regional PD (2-Zone RPO=0)",
+          "MIG Rolling: ceil(N / (maxSurge + maxUnavailable))",
+          "Encryption & Zero-Trust Perimeter Security",
+          "GMEK (Def) · CMEK (KMS/HSM/EKM) · CSEK (GCE/GCS)",
+          "Secret Manager: Versioned DB Passwords & API Keys",
+          "VPC Service Controls: Stop GCS/BQ Exfiltration",
+          "IAP SSH/RDP (No Pub IP): Allow 35.235.240.0/20",
+          "Cloud IDS (Traffic Detection) · Cloud Armor (WAF)",
+          "VM Manager OS Patch Management (Fleet Jobs)"
+        ],
+        "orderedText": "Title: GCP ACE D4: Cloud Monitoring & SLOs, Logging Sinks, DR & Snapshots, KMS & Perimeter Security\n\nCaption: Visual operations and security blueprint uniting Ops Agent and SLO error budgets, Log Router sinks/Trace/Profiler, Regional PDs and MIG rolling updates, GMEK/CMEK/CSEK/Secret Manager, and VPC Service Controls/IAP/Cloud IDS/VM Manager.\n\nDescription: Diagram covering Cloud Monitoring Metrics Scope, Ops Agent for guest RAM and disk metrics, Uptime Checks, and 30-day SLO error budgets 99.9 percent 43.2 minutes, 99.95 percent 21.6 minutes, and 99.99 percent 4.32 minutes; Cloud Logging Log Router sinks to Cloud Storage, BigQuery, and Pub/Sub, Exclusion Filters, Log-Based Metrics, Cloud Trace, and Cloud Profiler; incremental Standard Snapshots, local Instant Snapshots, synchronous 2-zone Regional Persistent Disks, and MIG rolling update waves; Google-managed encryption, Cloud KMS CMEK/HSM/EKM, GCE/GCS CSEK, and Secret Manager; and VPC Service Controls, IAP TCP forwarding 35.235.240.0/20, Cloud IDS, and VM Manager OS Patch Management.\n\nDiagram labels in source reading order:\n1. D4: Operations, Observability, DR & Security\n2. Monitoring, Logging, APM & DR\n3. Ops Agent (RAM/Disk) · Central Metrics Scope\n4. 30d SLO: 99.9%=43.2m · 99.95%=21.6m · 99.99%=4.32m\n5. Log Sinks: GCS (Arch) · BQ (SQL) · Pub/Sub (SIEM)\n6. Cloud Trace (Latency) · Cloud Profiler (CPU/Heap)\n7. Incremental Snapshots · Regional PD (2-Zone RPO=0)\n8. MIG Rolling: ceil(N / (maxSurge + maxUnavailable))\n9. Encryption & Zero-Trust Perimeter Security\n10. GMEK (Def) · CMEK (KMS/HSM/EKM) · CSEK (GCE/GCS)\n11. Secret Manager: Versioned DB Passwords & API Keys\n12. VPC Service Controls: Stop GCS/BQ Exfiltration\n13. IAP SSH/RDP (No Pub IP): Allow 35.235.240.0/20\n14. Cloud IDS (Traffic Detection) · Cloud Armor (WAF)\n15. VM Manager OS Patch Management (Fleet Jobs)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "3291da4cd02f5aa3d679fdb1202d5c14b9a39b4e7025a615736b62f193b6a5d4",
+        "legacyMetadata": "d4ab0a11f4682eb329cb6326cb2f19b01a396218effa480800416c7ebd4be3ef",
+        "nativeVector": "b14b93c6dd6f9a03f6db5a664776412300c94f0fd1ed379ac91b709014aa452d",
+        "orderedLabels": "10de79f2a4847a37719ca39341e7eb59507c44b57c85574cb72f8a81a2006f69",
+        "completeTextAlternative": "91c3bcb4f3fd98424b321566124ec01d38cc315ea174f845a50bcb2814a3a783"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

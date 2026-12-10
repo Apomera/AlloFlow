@@ -183,7 +183,7 @@ describe('Listen inside the open tool', () => {
   it('the tool grid is not a reading area, and closing the tool stops listening', async () => {
     localStorage.setItem('alloflow_stem_listen', 'on');
     await render({});
-    const card = host.querySelector('[data-stem-tool-id] h4, [data-stem-tool-id] p');
+    const card = host.querySelector('[data-stem-tool-id] h4, [data-stem-tool-id] p, [data-stem-tool-id] .stem-tool-card-title, [data-stem-tool-id] .stem-tool-card-desc');
     expect(card, 'no tool card text to click').not.toBeNull();
     await click(card);
     expect(tts).not.toHaveBeenCalled();

@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { TextDecoder } from 'node:util';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const read = (rel) => readFileSync(resolve(process.cwd(), rel), 'utf8');
@@ -619,7 +620,7 @@ describe('Wave 163 Workstream C — DOCX, Present, Read-Along, Compile, Makers &
       'packets_docx.js', 'packets-present-export.js', 'packets-read-along.js', 'packets-compile.js',
       'packets-vocab.js', 'packets-print-cards.js', 'packets-make.js', 'word_practice_ui.js',
     ];
-    const roots = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const roots = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const file of deliverables) {
       const want = sha256(file);
       for (const dir of roots) {

@@ -116,7 +116,12 @@ describe('offline file: pictures', () => {
     vi.unstubAllGlobals();
     const data = dataOf(html);
     expect(Object.values(data.images).every((v) => /^data:image\//.test(v))).toBe(true);
-    expect(html).not.toMatch(/blob:|https?:\/\//);
+    // 674ad195a5's CSP allows the file's own runtime blob: URLs (img-src/media-src data: blob:) and still
+    // blocks the network; outside that policy the file must not reference any blob: or web address.
+    const cspMeta = (html.match(/<meta http-equiv="Content-Security-Policy"[^>]*>/) || [''])[0];
+    expect(cspMeta).toContain("connect-src 'none'");
+    expect(cspMeta).not.toMatch(/https?:\/\//);
+    expect(html.replace(cspMeta, '')).not.toMatch(/blob:|https?:\/\//);
     const seg = data.activities.find((a) => a.id === 'segmentation').items;
     expect(data.images[seg[0].answer.image]).toBe(png);
     expect(data.images[seg[1].answer.image]).toMatch(/^data:image\/png;base64,/);

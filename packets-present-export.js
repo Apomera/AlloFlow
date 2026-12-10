@@ -378,7 +378,7 @@
           cols.slice(1).forEach(function (pair) {
             var m = /^([a-z]{2,3}(?:[-_][a-z0-9]{2,8})?)\s*[:=]\s*(.+)$/i.exec(pair);
             var code = m ? m[1].toLowerCase().split(/[-_]/)[0] : '';
-            if (m && /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(code)) {
+            if (m && /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(code)) {
               var val = m[2].trim().slice(0, 180);
               if (val) map[code] = val;
             }
@@ -390,7 +390,7 @@
           trimmed.slice(idx + 1).split(/[;,]+/).forEach(function (seg) {
             var m = /^([a-z]{2,3}(?:[-_][a-z0-9]{2,8})?)\s*[:=]\s*(.+)$/i.exec(seg.trim());
             var code = m ? m[1].toLowerCase().split(/[-_]/)[0] : '';
-            if (m && /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(code)) {
+            if (m && /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(code)) {
               var val = m[2].trim().slice(0, 180);
               if (val) map[code] = val;
             }
@@ -412,7 +412,7 @@
       Object.keys(map).forEach(function (code) {
         if (!code || isProto(code)) return;
         var c = String(code || '').trim().toLowerCase().split(/[-_]/)[0];
-        if (!isProto(c) && /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c) && typeof map[code] === 'string' && map[code].trim()) {
+        if (!isProto(c) && /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c) && typeof map[code] === 'string' && map[code].trim()) {
           kept[c] = map[code].trim().slice(0, 180);
         }
       });
@@ -425,7 +425,7 @@
     var seen = Object.create(null), out = [];
     raw.forEach(function (code) {
       var c = String(code || '').trim().toLowerCase().split(/[-_]/)[0];
-      if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c) && !seen[c]) { seen[c] = true; out.push(c); }
+      if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c) && !seen[c]) { seen[c] = true; out.push(c); }
     });
     return out;
   }
@@ -445,7 +445,7 @@
       if (!codes.length) codes = Object.keys(map);
       if (!codes.length) return;
       var vals = codes.map(function (c) {
-        var rtl = (c === 'ar' || c === 'fa') ? ' dir="rtl"' : '';
+        var rtl = (c === 'ar' || c === 'fa' || c === 'ps') ? ' dir="rtl"' : '';
         return '<span lang="' + esc(c) + '"' + rtl + '>' + esc(map[c]) + '</span>';
       }).join(' / ');
       items.push('<li class="paper-glossary-item"><strong>' + esc(term) + '</strong> \u2014 ' + vals + '</li>');
@@ -589,7 +589,7 @@
     }).then(function () {
       if (myRun !== sourceLoadRun) return false;
       var data = readWordSoundsMakerSaved();
-      if (!data || !data.words || !data.words.length) { if (!quiet) say('No saved Word Sounds maker words found in this browser yet.'); return false; }
+      if (!data || !data.words || !data.words.length) { if (!quiet) say('No saved phonics and sound maker words found in this browser yet.'); return false; }
       return mergeMyWordsEntries(data.words.map(function (w) { return w.word; })).then(function (savedByWord) {
         if (myRun !== sourceLoadRun) return false;
         var list = data.words.map(function (item) {
@@ -610,7 +610,7 @@
           homeLanguages: data.homeLanguages,
           options: { mode: 'vocabulary', packetMode: data.packetMode || 'practice', includePictures: true, wsActivities: data.activities || null, wsTracing: data.tracing || 'both', bilingualGlossary: data.bilingualGlossary, homeLanguages: data.homeLanguages },
         });
-        syncWordSource('saved:word-sounds'); say('Loaded ' + enriched.length + ' words from Word Sounds maker.');
+        syncWordSource('saved:word-sounds'); say('Loaded ' + enriched.length + ' words from the phonics and sound maker.');
         return matchBuiltInPictures({ quiet: true }).then(function () { return myRun === sourceLoadRun; });
       });
     });
@@ -652,6 +652,10 @@
     ht: { dir: 'ltr', heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Swiv chak seksyon nan l\u00f2d, ekri repons ou yo pw\u00f2p, epi tcheke chak kare pandan ou ap fini.' },
     sw: { dir: 'ltr', heading: 'Maelekezo (Kiswahili)', text: 'Fuata kila sehemu kwa mpangilio, andika majibu yako kwa unadhifu, na weka alama kwenye kila kisanduku ukimaliza.' },
     fa: { dir: 'rtl', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0647\u0631 \u0628\u062e\u0634 \u0631\u0627 \u0628\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0627\u0646\u062c\u0627\u0645 \u062f\u0647\u06cc\u062f\u060c \u067e\u0627\u0633\u062e\u200c\u0647\u0627\u06cc \u062e\u0648\u062f \u0631\u0627 \u062e\u0648\u0627\u0646\u0627 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f \u0648 \u067e\u0633 \u0627\u0632 \u067e\u0627\u06cc\u0627\u0646 \u0647\u0631 \u0642\u0633\u0645\u062a \u0622\u0646 \u0631\u0627 \u062a\u06cc\u06a9 \u0628\u0632\u0646\u06cc\u062f.' },
+    ln: { dir: 'ltr', heading: 'Malako (Ling\u00e1la)', text: 'Land\u00e1 eteni mokomoko na mol\u0254ng\u0254, kom\u00e1 biyano na yo polele, mpe ty\u00e1 elembo na kare mokomoko soki osilisi yango.' },
+    rw: { dir: 'ltr', heading: 'Amabwiriza (Ikinyarwanda)', text: 'Kurikiza buri gice ukurikije uko bikurikirana, wandike ibisubizo byawe neza, kandi ushyire akamenyetso muri buri gasanduku urangije.' },
+    rn: { dir: 'ltr', heading: 'Amabwirizwa (Ikirundi)', text: 'Kurikiza igice cose ukurikije urutonde, wandike inyishu zawe neza, kandi ushire akamenyetso mu gasandugu kose uhejeje.' },
+    ps: { dir: 'rtl', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0647\u0631\u0647 \u0628\u0631\u062e\u0647 \u067e\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0633\u0631\u0647 \u062a\u0631\u0633\u0631\u0647 \u06a9\u0693\u0626\u060c \u062e\u067e\u0644 \u0681\u0648\u0627\u0628\u0648\u0646\u0647 \u067e\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0689\u0648\u0644 \u0648\u0644\u06cc\u06a9\u0626\u060c \u0627\u0648 \u06a9\u0644\u0647 \u0686\u06d0 \u0647\u0631\u0647 \u0628\u0631\u062e\u0647 \u0628\u0634\u067e\u0693\u0647 \u06a9\u0693\u0626\u060c \u062e\u0627\u0646\u0647 \u06cc\u06d0 \u0646\u069a\u0647 \u06a9\u0693\u0626.' },
   };
 
   function applyPresentHtmlUdl(rawHtml, pack, extraOpts) {
@@ -873,7 +877,7 @@
       var w = String((it && it.word) || '').trim(), k = w.toLowerCase();
       if (/^[A-Za-z0-9]{1,20}$/.test(w) && !seen[k] && sw.length < 30) { seen[k] = true; sw.push(w); }
     });
-    if (sw.length < 2) { say('Need at least 2 words (1 to 20 letters or digits, no spaces) to open in Symbol Runner.'); return false; }
+    if (sw.length < 2) { say('Need at least 2 words (1 to 20 letters or digits, no spaces) to open in Quick Naming.'); return false; }
     var a = doc.createElement('a'); a.href = 'packets-symbol-runner.html#symbols=' + encodeURIComponent(sw.join(',')); a.hidden = true;
     doc.body.appendChild(a); a.click(); doc.body.removeChild(a); return true;
   }
@@ -941,7 +945,7 @@
       if (!codes.length) codes = Object.keys(map);
       if (!codes.length) return;
       var vals = codes.map(function (c) {
-        var rtl = (c === 'ar' || c === 'fa') ? ' dir="rtl"' : '';
+        var rtl = (c === 'ar' || c === 'fa' || c === 'ps') ? ' dir="rtl"' : '';
         return '<span lang="' + esc(c) + '"' + rtl + '>' + esc(map[c]) + '</span>';
       }).join(' / ');
       items.push('<li class="paper-glossary-item"><strong>' + esc(term) + '</strong> \u2014 ' + vals + '</li>');

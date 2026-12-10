@@ -48,10 +48,12 @@
     "crossPackOverlaps": 0,
     "scannedPeerPacks": [
       "aws_cloud_practitioner_foundation_pilot.json",
+      "azure_az_104_foundation_pilot.json",
       "azure_fundamentals_foundation_pilot.json",
       "cisco_ccna_foundation_pilot.json",
       "comptia_network_plus_foundation_pilot.json",
       "comptia_security_plus_foundation_pilot.json",
+      "gcp_ace_cloud_engineer_foundation_pilot.json",
       "gcp_cdl_foundation_pilot.json",
       "shrm_cp_foundation_pilot.json"
     ],
@@ -120,7 +122,7 @@
     "testWiseness": {
       "keyedItemCount": 300,
       "keyCycleSharePercent": 20.1,
-      "keyLongestSharePercent": 33.7,
+      "keyLongestSharePercent": 33.3,
       "keyLongerByQuarterSharePercent": 0,
       "distractorRationaleCount": 900,
       "distinctDistractorRationaleCount": 900,
@@ -257,13 +259,13 @@
     {
       "asset": "pack",
       "status": "pass",
-      "sha256": "a9a88f10d67d257047123bd220ce40042898644e8b26c407e18156664f9f178b",
+      "sha256": "baaa9af19244319f01f8009abfd832440f4ffdc64017140e128984b006c67f0c",
       "blocking": false
     },
     {
       "asset": "learning-library",
       "status": "pass",
-      "sha256": "4fa7d1e50f3ac24d619201dfe719a520864267961901e00b43022a0f8d4c7f32",
+      "sha256": "4a13123aca003f1071444571d695ec9d0bc7cd3400f3ce6f674cfc548668adb7",
       "blocking": false
     }
   ],

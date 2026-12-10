@@ -818,11 +818,12 @@
         }
       }).catch(function (err) {
         cleanup();
-        var msg = (err && err.name === 'NotAllowedError')
+        var msg = (err && err.name === 'NotAllowedError' && !err.alloMicLeftOff)
           ? 'Microphone access denied. Enable it in your browser settings to use voice input.'
           : (err && err.message) || 'Could not start microphone';
         var wrapped = new Error(msg);
         wrapped.original = err;
+        if (err && err.alloMicLeftOff) wrapped.alloMicLeftOff = true;
         if (typeof opts.onError === 'function') opts.onError(wrapped);
         rejectResult(wrapped);
       });
@@ -2401,7 +2402,8 @@
     }
 
     function emitError(error, detail) {
-      var err = error instanceof Error ? error : new Error(String(error && error.error || error || 'Speech recognition failed.'));
+      // alloMicLeftOff: the person chose "Not now" in the Canvas microphone dialog. Nothing was denied or blocked.
+      var err = error instanceof Error ? error : new Error(String(error && error.alloMicLeftOff && error.message || error && error.error || error || 'Speech recognition failed.'));
       var errorDetail = Object.assign({ fatal: false }, detail || {});
       _recordHandsFreeError(errorDetail.engine || engineMeta.engine || (engineChoice && engineChoice.resolved), err, errorDetail);
       if (typeof opts.onError === 'function') {
@@ -2663,7 +2665,7 @@
             active = false;
             generation += 1;
             cleanupCapture();
-            var fatalMessage = code === 'not-allowed' || code === 'service-not-allowed'
+            var fatalMessage = error && error.alloMicLeftOff ? error.message : code === 'not-allowed' || code === 'service-not-allowed'
               ? translateVoiceText('voice.microphone_permission_denied', 'Microphone permission was not granted.')
               : code === 'audio-capture'
                 ? translateVoiceText('voice.microphone_not_detected', 'No microphone was detected. Check your microphone or headset connection, then try Voice Access again.')
@@ -2957,7 +2959,8 @@
           fire('onerror', {
             error: name === 'NotAllowedError' || name === 'SecurityError' ? 'not-allowed'
               : (name === 'NotFoundError' || name === 'NotReadableError' ? 'audio-capture' : 'service-not-allowed'),
-            message: error && error.message || ''
+            message: error && error.message || '',
+            alloMicLeftOff: !!(error && error.alloMicLeftOff)
           });
         },
         onEnd: function (detail) {
@@ -3280,11 +3283,14 @@
       });
     }
     function fail(error, fallbackMessage) {
+      var leftOff = !!(error && error.alloMicLeftOff);
+      if (leftOff) fallbackMessage = error.message;
       var err = error instanceof Error ? error : new Error((error && error.error) || fallbackMessage || 'Dictation unavailable');
       releaseActive();
-      setState('error', {
+      // Choosing "Not now" is not a failure: the controls go back to rest, with one line saying the microphone is off.
+      setState(leftOff ? 'idle' : 'error', {
         message: fallbackMessage || err.message || translateVoiceText('voice.dictation_unavailable', 'Dictation unavailable.'),
-        reason: (error && error.error) || 'error',
+        reason: leftOff ? 'mic-left-off' : (error && error.error) || 'error',
         error: err
       });
       if (typeof opts.onError === 'function') {

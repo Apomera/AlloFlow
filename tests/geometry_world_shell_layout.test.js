@@ -60,9 +60,12 @@ describe('Oratory fits its graph canvases to the phone', () => {
   it('sizes every HiDPI canvas from the parent content box, not its 600 px attribute', () => {
     for (const file of ['stem_lab/stem_tool_oratory.js', 'desktop/web-app/public/stem_lab/stem_tool_oratory.js']) {
       const source = readFileSync(file, 'utf8');
-      expect(source).toContain('function fitCanvasWidth(canvas) {');
+      // 4486e116ec: fitCanvasWidth gained a fillContainer flag (every call passes true); the
+      // width is still capped by the parent's content box.
+      expect(source).toContain('function fitCanvasWidth(canvas, fillContainer) {');
       expect(source).toContain("var avail = parent.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);");
-      expect(source.split('window.StemLab.setupHiDPI(canvas, fitCanvasWidth(canvas), canvas._logicalH || canvas.height);').length - 1).toBe(9);
+      expect(source).toContain('return fillContainer ? Math.min(Math.max(base, 960), Math.floor(avail)) : Math.min(base, Math.floor(avail));');
+      expect(source.split('window.StemLab.setupHiDPI(canvas, fitCanvasWidth(canvas, true), canvas._logicalH || canvas.height);').length - 1).toBe(9);
       expect(source).not.toContain('setupHiDPI(canvas, canvas._logicalW || canvas.width');
     }
     // the host still pins style.width, which is why the tool must pass a fitted width

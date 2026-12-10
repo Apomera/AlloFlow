@@ -821,9 +821,11 @@ describe('Wave 10 · Full Pack Delivery Actions, Assignment Center & Class Mailb
     const select = host.querySelector('[data-testid="full-pack-add-resource-select"]');
     expect(select).not.toBeNull();
     const values = Array.from(select.querySelectorAll('option')).map((o) => o.value);
-    for (const typeName of ['venn', 'dbq', 'timeline', 'concept-sort', 'sentence-frames', 'outline', 'math']) {
+    for (const typeName of ['dbq', 'timeline', 'concept-sort', 'sentence-frames', 'outline', 'math']) {
       expect(values).toContain(typeName);
     }
+    // 674ad195a5 dropped the standalone 'venn' type from the add-resource list (Venn is an outline structure).
+    expect(values).not.toContain('venn');
   });
 
   it('disables Assignment Center creation for empty availability/signup options and wires Submission Inbox opener', () => {

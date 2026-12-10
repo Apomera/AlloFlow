@@ -129,7 +129,8 @@ describe('Phase 27: Apps Script Portals & Class Mailbox Security/Reliability Har
     const admin = 'A'.repeat(40);
     const mb = makeMailboxVm({ admin });
 
-    expect(mb.ctx.VERSION).toBe(32);
+    // 337223909b: Class Mailbox script is v34; the guards below are unchanged.
+    expect(mb.ctx.VERSION).toBe(34);
     expect(mb.ctx.LIVE_HOST_LEASE_TTL_MS).toBe(90000);
 
     // Non-object JSON rejected

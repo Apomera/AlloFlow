@@ -687,7 +687,7 @@ describe('9. Timed 1-minute Symbol Naming Check lifecycle, reopen, results reade
     });
 
     const reopenedMeta = reopen.read(built.html, { verify: verifier, codeName: builder.codeName });
-    expect(reopenedMeta).toMatchObject({ ok: false, kind: 'symbol', page: { href: 'packets-symbol-runner.html', name: 'Make Symbol Runner practice' } });
+    expect(reopenedMeta).toMatchObject({ ok: false, kind: 'symbol', page: { href: 'packets-symbol-runner.html', name: 'Make quick-naming practice' } }); // 2026-12-09: plain wording (owner)
 
     // Reopen inside packets-symbol-runner.html via #open-file handoff (teacherCode stays cleared)
     const makerDom = trackDom(new JSDOM(read('packets-symbol-runner.html'), {
@@ -1098,7 +1098,7 @@ describe('13. Wave 3: Word Sounds Maker -> Present & Export (#from-word-sounds) 
 
     const doc = w.document;
     expect(doc.getElementById('pe-load-ws-words').hidden).toBe(false);
-    expect(doc.getElementById('pe-status').textContent).toContain('Loaded 4 words from Word Sounds maker.');
+    expect(doc.getElementById('pe-status').textContent).toContain('Loaded 4 words from the phonics and sound maker.'); // 2026-12-09: plain wording (owner)
 
     const samplePack = {
       title: 'Phonics Review Pack',
@@ -1228,7 +1228,7 @@ describe('14. Wave 3: Symbol Runner bimodal audio anchors, confusion pairs, Resu
 
     const rehearseAnchor = [...rd.querySelectorAll('#learner-body a.nav-new-tab')].find((b) => /packets-symbol-runner\.html#rehearse=/i.test(b.getAttribute('href') || ''));
     expect(rehearseAnchor).toBeTruthy();
-    expect(rehearseAnchor.textContent).toBe('Practice missed symbols in Symbol Runner (opens in a new tab)');
+    expect(rehearseAnchor.textContent).toBe('Practice missed symbols in Quick Naming (opens in a new tab)'); // 2026-12-09: plain wording (owner)
     expect(decodeURIComponent(rehearseAnchor.getAttribute('href').split('#rehearse=')[1])).toBe('b,d');
 
     // Open packets-symbol-runner.html directly with that hash.
@@ -1262,7 +1262,7 @@ describe('14. Wave 3: Symbol Runner bimodal audio anchors, confusion pairs, Resu
     expect(hubHtml).toContain('1-minute naming check');
     // 2026-11-23 (owner, front-door review): the cards lost their feet ("Three steps. Works offline."); the one line of
     // file sizes says it for every file, Symbol Runner's by name. The check is the "Check" button of the Quick naming box.
-    expect(hubHtml).toContain('Math and Symbol Runner files are about 150 to 400 KB. Works with no internet.');
+    expect(hubHtml).toContain('Math and quick-naming files are about 150 to 400 KB. Works with no internet.'); // 2026-12-09: plain wording (owner)
     expect(hubHtml).toContain('<a class="goal-pack" href="packets-symbol-runner.html#check-mode">Open 1-minute naming check</a>');
   });
 });
@@ -2414,15 +2414,15 @@ describe('29. Wave 7: Early-numeracy quantity_discrimination & missing_number ->
     expect(rd.querySelectorAll('#group-table table.data-group-table').length).toBeLessThanOrEqual(2);
     expect(rd.getElementById('group-table').textContent).not.toContain('Most missed across the group');
     const groupButtons = [...rd.querySelectorAll('#group-missed a.nav-new-tab')].map((b) => ({ text: b.textContent.replace(' (opens in a new tab)', ''), href: b.getAttribute('href') }));
-    expect(groupButtons.some((b) => b.text === 'Practice group number comparison in Symbol Runner' && b.href === 'packets-symbol-runner.html#mode=number_size_stroop')).toBe(true);
-    expect(groupButtons.some((b) => b.text === 'Practice group teen and decade numbers in Symbol Runner' && b.href === 'packets-symbol-runner.html#mode=digits_teen_decade')).toBe(true);
+    expect(groupButtons.some((b) => b.text === 'Practice group number comparison in Quick Naming' && b.href === 'packets-symbol-runner.html#mode=number_size_stroop')).toBe(true);
+    expect(groupButtons.some((b) => b.text === 'Practice group teen and decade numbers in Quick Naming' && b.href === 'packets-symbol-runner.html#mode=digits_teen_decade')).toBe(true);
 
     const learnerRadio = rd.querySelector('input[name="view"][value="learner"]');
     learnerRadio.checked = true;
     learnerRadio.dispatchEvent(new rw.Event('change', { bubbles: true }));
     const learnerButtons = [...rd.querySelectorAll('#learner-body a.nav-new-tab')].map((b) => ({ text: b.textContent.replace(' (opens in a new tab)', ''), href: b.getAttribute('href') }));
-    expect(learnerButtons.some((b) => b.text === 'Practice number comparison in Symbol Runner' && b.href === 'packets-symbol-runner.html#mode=number_size_stroop')).toBe(true);
-    expect(learnerButtons.some((b) => b.text === 'Practice teen and decade numbers in Symbol Runner' && b.href === 'packets-symbol-runner.html#mode=digits_teen_decade')).toBe(true);
+    expect(learnerButtons.some((b) => b.text === 'Practice number comparison in Quick Naming' && b.href === 'packets-symbol-runner.html#mode=number_size_stroop')).toBe(true);
+    expect(learnerButtons.some((b) => b.text === 'Practice teen and decade numbers in Quick Naming' && b.href === 'packets-symbol-runner.html#mode=digits_teen_decade')).toBe(true);
 
     // Open packets-symbol-runner.html#mode=number_size_stroop
     const modeDom = trackDom(new JSDOM(read('packets-symbol-runner.html'), {

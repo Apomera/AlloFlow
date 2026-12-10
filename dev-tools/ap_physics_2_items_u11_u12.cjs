@@ -14,9 +14,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'A steady direct current of 2.5 A flows through a copper heating coil for 2.0 minutes. How much total electric charge passes through a cross-section of the wire during this interval?',
     '300 C',
     [
-      '5.0 C (keeps time in minutes)',
-      '48 C (divides 120 s by 2.5 A)',
-      '150 C (uses one minute only)',
+      '5.0 C',
+      '48 C',
+      '150 C',
     ],
     'Converting 2.0 minutes to 120 s and applying Q = I t gives (2.5 A)(120 s) = 300 C of net charge passing the cross section.',
     [
@@ -84,9 +84,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'A real battery with ideal emf 12.0 V and internal resistance r = 0.50 ohm supplies 2.0 A to an external load resistor. What is the terminal voltage across the battery?',
     '11.0 V',
     [
-      '12.0 V (ignores internal resistance drop)',
-      '13.0 V (adds Ir drop instead of subtracting)',
-      '10.0 V (doubles the internal voltage drop)',
+      '12.0 V',
+      '13.0 V',
+      '10.0 V',
     ],
     'Terminal voltage across a discharging real battery equals V_term = emf - I r = 12.0 V - (2.0 A)(0.50 ohm) = 11.0 V.',
     [
@@ -126,9 +126,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'A cylindrical nichrome wire has resistance 12 ohms. A second nichrome wire is twice as long and has twice the radius. What is the resistance of the second wire?',
     '6.0 ohms',
     [
-      '12 ohms (assumes length and radius cancel)',
-      '24 ohms (applies length doubling only)',
-      '3.0 ohms (applies area quadrupling only)',
+      '12 ohms',
+      '24 ohms',
+      '3.0 ohms',
     ],
     'Using R = rho L / (pi r^2), doubling length multiplies resistance by 2 while doubling radius quadruples area by 4, giving R_new = 12 * (2 / 4) = 6.0 ohms.',
     [
@@ -140,9 +140,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'A uniform metal wire of resistance R_0 is drawn through a die so that it stretches to 3 times its original length while its total volume remains constant. What is its new resistance?',
     '9 R_0',
     [
-      '3 R_0 (accounts for tripled length only)',
-      'R_0 / 3 (reduces resistance on stretching)',
-      '6 R_0 (adds length and area factors)',
+      '3 R_0',
+      'R_0 / 3',
+      '6 R_0',
     ],
     'Constant volume V = A L forces cross-sectional area A to shrink to A / 3 when length triples to 3 L; substituting into R = rho L / A gives rho (3L) / (A/3) = 9 R_0.',
     [
@@ -182,9 +182,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'A 12 ohm resistor is connected directly across an ideal 24 V power supply. What electrical power is dissipated as thermal energy in the resistor?',
     '48 W',
     [
-      '2.0 W (computes current I instead of power)',
-      '288 W (multiplies V by R directly)',
-      '24 W (uses V^2 / (2 R) erroneously)',
+      '2.0 W',
+      '288 W',
+      '24 W',
     ],
     'Dissipated power across a known voltage is P = V^2 / R = (24 V)^2 / 12 ohm = 576 / 12 = 48 W (confirmable via I = 2.0 A -> I V = 48 W).',
     [
@@ -210,9 +210,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'Two identical resistive heating elements dissipate total power P_0 when wired in series across a fixed 120 V outlet. What total power do the same two elements dissipate when rewired in parallel across 120 V?',
     '4 P_0',
     [
-      '2 P_0 (accounts for voltage doubling only)',
-      'P_0 / 4 (inverts series and parallel ratio)',
-      'P_0 (same two resistors across same outlet)',
+      '2 P_0',
+      'P_0 / 4',
+      'P_0',
     ],
     'In series R_eq = 2R giving P_0 = V^2 / (2R), whereas in parallel R_eq = R/2 gives P_par = V^2 / (R/2) = 2 V^2 / R = 4 P_0.',
     [
@@ -238,9 +238,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'A 6.0 ohm resistor and a 3.0 ohm resistor are connected in parallel, and this parallel pair is wired in series with a 4.0 ohm resistor. What is the equivalent resistance of the three-resistor network?',
     '6.0 ohms',
     [
-      '13.0 ohms (adds all three resistors in series)',
-      '1.33 ohms (treats all three as parallel)',
-      '5.0 ohms (averages 6 and 3 then adds 4)',
+      '13.0 ohms',
+      '1.33 ohms',
+      '5.0 ohms',
     ],
     'The parallel pair has R_p = (6.0 * 3.0) / (6.0 + 3.0) = 2.0 ohms; adding the series 4.0 ohm resistor yields R_eq = 2.0 + 4.0 = 6.0 ohms.',
     [
@@ -252,9 +252,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'In the network of a 4.0 ohm series resistor feeding a parallel pair of 6.0 ohms and 3.0 ohms connected to an 18 V ideal battery, what is the voltage drop across the 4.0 ohm resistor?',
     '12.0 V',
     [
-      '6.0 V (reports voltage across parallel pair)',
-      '18.0 V (assigns full battery emf to 4 ohm)',
-      '9.0 V (splits battery voltage evenly)',
+      '6.0 V',
+      '18.0 V',
+      '9.0 V',
     ],
     'With R_eq = 4.0 + 2.0 = 6.0 ohms, total current is I = 18 V / 6.0 ohm = 3.0 A, so the 4.0 ohm series resistor drops V = I R = (3.0 A)(4.0 ohm) = 12.0 V.',
     [
@@ -280,9 +280,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'Four identical 12 ohm resistors are connected in parallel across an ideal 24 V source. What is the total current drawn from the power supply?',
     '8.0 A',
     [
-      '0.50 A (treats four resistors as series)',
-      '2.0 A (reports current of one branch only)',
-      '4.0 A (halves total branch current)',
+      '0.50 A',
+      '2.0 A',
+      '4.0 A',
     ],
     'Four identical 12 ohm resistors in parallel have R_eq = 12 / 4 = 3.0 ohms, drawing total current I = 24 V / 3.0 ohm = 8.0 A (equivalently 2.0 A per branch times 4 branches).',
     [
@@ -294,9 +294,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'A voltage divider consists of a 200 ohm resistor and a 600 ohm resistor in series across a 16 V ideal battery. What voltage appears across the 600 ohm resistor?',
     '12 V',
     [
-      '4.0 V (reports voltage across 200 ohm resistor)',
-      '8.0 V (splits battery voltage equally)',
-      '16 V (assigns full source voltage)',
+      '4.0 V',
+      '8.0 V',
+      '16 V',
     ],
     'By the series voltage-divider rule across total resistance 800 ohms, V_600 = 16 V * (600 / 800) = 16 * (3/4) = 12 V.',
     [
@@ -322,9 +322,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'A single closed loop contains two ideal batteries opposing each other (18 V and 6.0 V) in series with a 2.0 ohm resistor and a 4.0 ohm resistor. What is the magnitude of the loop current?',
     '2.0 A',
     [
-      '4.0 A (adds battery emfs instead of subtracting)',
-      '3.0 A (ignores the 6.0 V opposing battery)',
-      '1.0 A (uses 6.0 V battery alone)',
+      '4.0 A',
+      '3.0 A',
+      '1.0 A',
     ],
     'Tracing around the loop by Kirchhoff Loop Rule gives +18 V - 6.0 V - I(2.0 + 4.0) = 0 -> 12 V = 6.0 I -> I = 2.0 A.',
     [
@@ -336,9 +336,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'In a single-loop circuit carrying 2.0 A clockwise, Node A sits at potential +10 V. Moving clockwise from A to B crosses a 3.0 ohm resistor in the direction of current, followed by a 5.0 V battery going from its negative terminal to its positive terminal. What is the potential at Node B?',
     '+9.0 V',
     [
-      '+21 V (treats resistor drop as voltage rise)',
-      '-1.0 V (reverses the battery polarity step)',
-      '+11 V (subtracts battery and adds resistor)',
+      '+21 V',
+      '-1.0 V',
+      '+11 V',
     ],
     'Starting at V_A = +10 V, crossing a 3.0 ohm resistor WITH current drops potential by -(2.0)(3.0) = -6.0 V (to +4.0 V), and crossing the 5.0 V battery from - to + adds +5.0 V, reaching V_B = +9.0 V.',
     [
@@ -364,9 +364,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'At a circuit junction, Branch 1 brings 4.5 A INTO the junction, Branch 2 brings 1.8 A INTO the junction, and Branch 3 carries 2.3 A OUT of the junction. What current flows in Branch 4?',
     '4.0 A leaving the junction',
     [
-      '4.0 A entering the junction (violates charge sum)',
-      '8.6 A leaving the junction (adds Branch 3 inward)',
-      '0.4 A leaving the junction (subtracts Branch 2)',
+      '4.0 A entering the junction',
+      '8.6 A leaving the junction',
+      '0.4 A leaving the junction',
     ],
     'By Kirchhoff Junction Rule, sum I_in = sum I_out: 4.5 + 1.8 = 2.3 + I_4 -> 6.3 = 2.3 + I_4 -> I_4 = 4.0 A leaving the junction.',
     [
@@ -378,9 +378,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'A total current of 3.0 A enters a parallel junction splitting into a 6.0 ohm branch and a 3.0 ohm branch. How much current flows through the 3.0 ohm branch?',
     '2.0 A',
     [
-      '1.0 A (assigns smaller current to smaller R)',
-      '1.5 A (splits total current equally)',
-      '3.0 A (sends full current through one branch)',
+      '1.0 A',
+      '1.5 A',
+      '3.0 A',
     ],
     'Both parallel branches share voltage V = I R_p = 3.0 * 2.0 = 6.0 V, so I_3 = 6.0 V / 3.0 ohm = 2.0 A (twice the 1.0 A flowing through the 6.0 ohm branch, summing to 3.0 A).',
     [
@@ -434,9 +434,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'A 5.0 k-ohm resistor is connected in series with a 40 uF capacitor. What is the RC time constant tau of this circuit?',
     '0.20 s',
     [
-      '200 s (forgets micro-to-farad conversion)',
-      '0.0080 s (divides C by R instead)',
-      '0.00020 s (drops kilo-ohm factor of 1000)',
+      '200 s',
+      '0.0080 s',
+      '0.00020 s',
     ],
     'The characteristic RC time constant equals the product of resistance and capacitance: tau = R C = (5000 ohms)(40e-6 F) = 0.20 s.',
     [
@@ -448,9 +448,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'A 40 uF capacitor initially charged to 20 V discharges through a 5.0 k-ohm resistor (tau = 0.20 s). Approximately what voltage remains across the capacitor at t = 0.20 s?',
     '7.36 V',
     [
-      '12.6 V (uses charging curve 1 - 1/e)',
-      '10.0 V (assumes linear half-life at tau)',
-      '0.0 V (assumes full discharge in one tau)',
+      '12.6 V',
+      '10.0 V',
+      '0.0 V',
     ],
     'During exponential RC discharge, V(t) = V_0 e^(-t / tau); after one time constant t = tau = 0.20 s, V(tau) = 20 e^(-1) = 7.36 V.',
     [
@@ -460,11 +460,11 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     ]),
   item(11, '11.8', 'SP1', 'moderate', 'interpret',
     'An uncharged capacitor C is wired in series with resistor R_1 and a battery emf E; resistor R_2 sits in parallel with capacitor C. What is the voltage across capacitor C after the switch has been closed for a very long time (steady state)?',
-    'E * R_2 / (R_1 + R_2)',
+    'E * R_2 /',
     [
-      'E (ignores voltage drop across R_1)',
-      '0 V (treats capacitor as permanent short)',
-      'E * R_1 / (R_1 + R_2) (reverses divider resistors)',
+      'E',
+      '0 V',
+      'E * R_1 / (R_1 + R_2)',
     ],
     'In DC steady state, current into the capacitor branch is zero (open switch), so steady current I = E / (R_1 + R_2) flows through R_1 and R_2 in series; the capacitor matches the parallel node voltage V_2 = E R_2 / (R_1 + R_2).',
     [
@@ -576,9 +576,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'A charge q = +2.0 uC moves at 5.0e4 m/s through a uniform 0.40 T magnetic field at a 30-degree angle to the field vector. What is the magnetic force magnitude on the charge?',
     '0.020 N',
     [
-      '0.040 N (omits sin 30 deg factor)',
-      '0.035 N (uses cos 30 deg instead)',
-      '0.010 N (squares sin 30 deg)',
+      '0.040 N',
+      '0.035 N',
+      '0.010 N',
     ],
     'Magnetic Lorentz force magnitude equals F_B = |q| v B sin(theta) = (2.0e-6 C)(5.0e4 m/s)(0.40 T)(sin 30 deg) = 0.020 N.',
     [
@@ -604,9 +604,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'A proton (m = 1.67e-27 kg, q = 1.6e-19 C) enters perpendicular to a uniform 0.20 T magnetic field at speed 4.0e5 m/s. What is the radius of its circular orbit?',
     '2.09 cm',
     [
-      '4.18 cm (doubles the mass-velocity product)',
-      '1.04 cm (halves the cyclotron radius)',
-      '0.42 cm (multiplies by B instead of dividing)',
+      '4.18 cm',
+      '1.04 cm',
+      '0.42 cm',
     ],
     'Equating magnetic force to centripetal force q v B = m v^2 / r gives r = m v / (q B) = (1.67e-27)(4.0e5) / ((1.6e-19)(0.20)) = 0.020875 m = 2.09 cm.',
     [
@@ -632,9 +632,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'A velocity selector uses perpendicular electric field E = 4500 N/C and magnetic field B = 0.15 T. At what speed v do charged ions pass straight through undeflected?',
     '30,000 m/s',
     [
-      '675 m/s (multiplies E by B directly)',
-      '3.3e-5 m/s (computes B / E inverted)',
-      '15,000 m/s (inserts spurious factor of 1/2)',
+      '675 m/s',
+      '3.3e-5 m/s',
+      '15,000 m/s',
     ],
     'Undeflected straight motion balances electric and magnetic forces q E = q v B, canceling q and giving v = E / B = 4500 / 0.15 = 30,000 m/s.',
     [
@@ -688,9 +688,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'A straight 0.50 m wire carries 4.0 A perpendicular to a uniform 0.35 T magnetic field. What is the magnitude of the magnetic force on the wire segment?',
     '0.70 N',
     [
-      '1.40 N (omits the 0.50 m wire length)',
-      '0.35 N (divides by an extra factor of 2)',
-      '2.80 N (divides by 0.50 m instead)',
+      '1.40 N',
+      '0.35 N',
+      '2.80 N',
     ],
     'Magnetic force on a straight wire segment perpendicular to B equals F = I L B sin(90 deg) = (4.0 A)(0.50 m)(0.35 T) = 0.70 N.',
     [
@@ -702,9 +702,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'What is the magnitude of the magnetic field at a perpendicular distance of 5.0 cm from a long straight wire carrying a steady 15 A current (mu_0 = 4 pi e-7 T m / A)?',
     '6.0e-5 T',
     [
-      '3.0e-5 T (divides by 4 pi instead of 2 pi)',
-      '1.2e-4 T (drops the factor of 2 in 2 pi)',
-      '6.0e-7 T (forgets centimeter-to-meter conversion)',
+      '3.0e-5 T',
+      '1.2e-4 T',
+      '6.0e-7 T',
     ],
     'By the long-wire magnetic field law, B = mu_0 I / (2 pi r) = (4 pi e-7)(15) / (2 pi * 0.050) = (2e-7)(15) / 0.050 = 6.0e-5 T.',
     [
@@ -730,9 +730,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'Two long parallel wires separated by 12 cm carry currents I_1 = 2.0 A and I_2 = 6.0 A in the SAME direction. At what distance from the 2.0 A wire (between the wires) is the net magnetic field zero?',
     '3.0 cm',
     [
-      '6.0 cm (places zero point at midpoint)',
-      '9.0 cm (places closer to the stronger wire)',
-      '4.0 cm (divides 12 cm by ratio 3 directly)',
+      '6.0 cm',
+      '9.0 cm',
+      '4.0 cm',
     ],
     'Between same-direction currents, the two wire fields point in opposite directions and cancel when mu_0(2)/(2 pi x) = mu_0(6)/(2 pi (12 - x)) -> 12 - x = 3x -> 4x = 12 -> x = 3.0 cm from the 2.0 A wire.',
     [
@@ -758,9 +758,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'A horizontal 0.40 m copper rod of mass 0.080 kg rests on frictionless supports perpendicular to a horizontal 0.50 T magnetic field (g = 10 m/s^2). What minimum current I lifts the rod off its supports?',
     '4.0 A',
     [
-      '0.40 A (uses mass directly without g)',
-      '2.0 A (halves gravitational weight)',
-      '8.0 A (doubles required lifting current)',
+      '0.40 A',
+      '2.0 A',
+      '8.0 A',
     ],
     'Magnetic lift balances weight when I L B = m g -> I = m g / (L B) = (0.080)(10) / ((0.40)(0.50)) = 0.80 / 0.20 = 4.0 A.',
     [
@@ -786,9 +786,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'A flat loop of area 0.25 m^2 sits in a uniform 0.40 T magnetic field whose vector makes a 60-degree angle with the area NORMAL vector. What is the magnetic flux through the loop?',
     '0.050 Wb',
     [
-      '0.10 Wb (omits cos 60 deg projection)',
-      '0.087 Wb (uses sin 60 deg instead)',
-      '0.025 Wb (halves flux a second time)',
+      '0.10 Wb',
+      '0.087 Wb',
+      '0.025 Wb',
     ],
     'Magnetic flux uses the angle from the loop normal: Phi_B = B A cos(theta) = (0.40 T)(0.25 m^2) cos(60 deg) = 0.050 Wb.',
     [
@@ -800,9 +800,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'The magnetic flux through a 50-turn coil drops uniformly from 0.080 Wb to 0.020 Wb in 0.15 s. What is the magnitude of the average induced emf?',
     '20 V',
     [
-      '0.40 V (omits the 50 coil turns N)',
-      '33 V (uses initial flux 0.080 Wb only)',
-      '6.7 V (uses final flux 0.020 Wb only)',
+      '0.40 V',
+      '33 V',
+      '6.7 V',
     ],
     'By Faraday Law of electromagnetic induction, average |emf| = N |dPhi_B / dt| = 50 * |0.020 - 0.080| / 0.15 = 50 * 0.40 = 20 V.',
     [
@@ -814,9 +814,9 @@ const PHYSICS_2_ITEMS_U11_U12 = [
     'A conducting rod of length 0.40 m slides at 6.0 m/s along frictionless parallel rails connected by a 3.0 ohm resistor inside a perpendicular 0.50 T magnetic field. What induced current flows around the loop?',
     '0.40 A',
     [
-      '1.2 A (reports motional emf without dividing by R)',
-      '3.6 A (multiplies motional emf by R)',
-      '0.20 A (inserts spurious factor of 1/2)',
+      '1.2 A',
+      '3.6 A',
+      '0.20 A',
     ],
     'Motional emf equals B L v = (0.50)(0.40)(6.0) = 1.2 V; by Ohm Law, induced current is I = emf / R = 1.2 V / 3.0 ohm = 0.40 A.',
     [

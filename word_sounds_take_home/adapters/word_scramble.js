@@ -132,14 +132,22 @@ module.exports = {
     var byKey = function (e) { return !e || e.detail === 0; };
 
     var drag = null, dragEndedAt = 0;
+    var noNative = function (ev) { if (drag) ev.preventDefault(); };
     var dragged = function () { return Date.now() - dragEndedAt < 400; };
     var dragStart = function (e, ti, from, bi) {
       if (locked() || e.isPrimary === false || (e.pointerType === 'mouse' && e.button !== 0)) return;
       drag = { ti: ti, from: from, bi: bi, x: e.clientX, y: e.clientY, src: e.currentTarget, ghost: null };
+      Array.prototype.forEach.call(doc.querySelectorAll('[data-drag-ghost]'), function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
       try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
       e.currentTarget.addEventListener('pointermove', dragMove);
       e.currentTarget.addEventListener('pointerup', dragEnd);
       e.currentTarget.addEventListener('pointercancel', dragEnd);
+      // 2026-12-09: if the tile stops hearing the press (Safari on a Mac can take it over), the page still ends the drag,
+      // so its copy never stays on screen into the next activity.
+      e.currentTarget.addEventListener('lostpointercapture', dragEnd);
+      doc.addEventListener('pointerup', dragEnd, true);
+      doc.addEventListener('pointercancel', dragEnd, true);
+      doc.addEventListener('dragstart', noNative, true);
     };
     var dragMove = function (e) {
       if (!drag) return;
@@ -149,6 +157,7 @@ module.exports = {
         var g = drag.src.cloneNode(true);
         ['data-ws-tile', 'data-ws-box', 'aria-label', 'aria-pressed'].forEach(function (a) { g.removeAttribute(a); });
         g.setAttribute('aria-hidden', 'true');
+        g.setAttribute('data-drag-ghost', '');
         var r = drag.src.getBoundingClientRect();
         g.style.cssText += ';position:fixed;margin:0;z-index:60;pointer-events:none;opacity:.92;width:' + r.width + 'px;height:' + r.height + 'px';
         doc.body.appendChild(g);
@@ -168,10 +177,14 @@ module.exports = {
       d.src.removeEventListener('pointermove', dragMove);
       d.src.removeEventListener('pointerup', dragEnd);
       d.src.removeEventListener('pointercancel', dragEnd);
+      d.src.removeEventListener('lostpointercapture', dragEnd);
+      doc.removeEventListener('pointerup', dragEnd, true);
+      doc.removeEventListener('pointercancel', dragEnd, true);
+      doc.removeEventListener('dragstart', noNative, true);
       if (!d.ghost) return;
       if (d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
       dragEndedAt = Date.now();
-      var at = e.type === 'pointercancel' ? null : (typeof doc.elementFromPoint === 'function' ? doc.elementFromPoint(e.clientX, e.clientY) : null);
+      var at = (e.type !== 'pointerup' || !ctx.root.contains(d.src)) ? null : (typeof doc.elementFromPoint === 'function' ? doc.elementFromPoint(e.clientX, e.clientY) : null);
       var boxNode = at && at.closest ? at.closest('[data-ws-box]') : null;
       var trayNode = at && at.closest ? at.closest('[data-ws-tray]') : null;
       if (boxNode && ctx.root.contains(boxNode)) {
@@ -204,7 +217,7 @@ module.exports = {
     var tiles = item.letters.map(function (letter, ti) {
       var btn = ctx.el('button', { type: 'button', class: 'primary', 'aria-pressed': 'false', 'data-ws-tile': String(ti), 'aria-label': ctx.fmt(L.word_scramble_pick, { letter: up(ti) }),
         style: 'min-width:var(--ws-tile,56px);min-height:var(--ws-tile,56px);font-size:1.5rem;font-weight:700;touch-action:none',
-        on: { click: function (e) { if (dragged()) return; onTile(ti, e); }, pointerdown: function (e) { dragStart(e, ti, 'tray', -1); } } }, [up(ti)]);
+        on: { click: function (e) { if (dragged()) return; onTile(ti, e); }, contextmenu: function (e) { e.preventDefault(); }, pointerdown: function (e) { dragStart(e, ti, 'tray', -1); } } }, [up(ti)]);
       var li = ctx.el('li', {}, [btn]);
       tray.appendChild(li);
       return { li: li, btn: btn };
@@ -227,7 +240,7 @@ module.exports = {
       if (fixed(ch)) { boxList.appendChild(ctx.el('li', { 'aria-hidden': 'true', 'data-fixed': '', style: 'display:flex;align-items:center;font-size:1.5rem;font-weight:700' }, [written[i] === ' ' ? ' ' : written[i]])); return; }
       var bi = boxEls.length;
       var btn = ctx.el('button', { type: 'button', class: 'slot', 'data-ws-box': String(bi), 'data-box-n': String(bi + 1), style: 'min-width:var(--ws-box-w,60px);min-height:var(--ws-box-h,64px);font-size:1.5rem;font-weight:700',
-        on: { click: function (e) { if (dragged()) return; onBox(bi, e); }, pointerdown: function (e) { if (boxes[bi] != null) dragStart(e, boxes[bi], 'box', bi); } } });
+        on: { click: function (e) { if (dragged()) return; onBox(bi, e); }, contextmenu: function (e) { e.preventDefault(); }, pointerdown: function (e) { if (boxes[bi] != null) dragStart(e, boxes[bi], 'box', bi); } } });
       boxList.appendChild(ctx.el('li', {}, [btn]));
       boxEls.push(btn);
     });
@@ -429,7 +442,7 @@ module.exports = {
     }
 
     ctx.root.appendChild(ctx.el('p', { class: 'letters', text: L.word_scramble_question }));
-    ctx.root.appendChild(ctx.el('p', { class: 'muted', text: howText }));
+    ctx.root.appendChild(typeof ctx.howTo === 'function' ? ctx.howTo(howText) : ctx.el('p', { class: 'muted', text: howText }));
     ctx.root.appendChild(ctx.el('div', { class: 'row' }, [
       ctx.el('button', { type: 'button', on: { click: function () { ctx.support('questionReplays'); ctx.play(item.promptAudio); } }, text: L.hear_question }),
       ctx.el('button', { type: 'button', on: { click: function () { ctx.support('wordReplays'); ctx.play(item.wordAudio); } }, text: L.hear_word }),

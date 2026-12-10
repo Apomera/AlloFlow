@@ -10,7 +10,7 @@ const digest = data => crypto.createHash('sha256').update(data).digest('hex');
 function extractWatershed() {
   const source = fs.readFileSync(path.join(root, sourcePath), 'utf8').replace(/\r\n/g, '\n');
   const ast = parser.parse(source, { sourceType: 'script' });
-  const functions = ['wcWatershedCopy','localizeWatershedComponents','wcStewardCopy','applyStewardCopy',
+  const functions = ['_wcTBox','wcWatershedCopy','localizeWatershedComponents','wcStewardCopy','applyStewardCopy',
     'defaultStewardState','watershedComponents','getWatershedComponent','stewardRng','stewardClamp',
     'startStewardCampaign','applyStewardTech','endStewardYear','advanceFromStewardReview'];
   const variables = ['MAINE_WATERSHED_COMPONENTS','STEWARD_TECHNIQUES','STEWARD_EVENTS','_wcById',

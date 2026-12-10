@@ -305,6 +305,8 @@ describe('2. A clip the file does not hold is a sound that did not play', () => 
     activityItems: { isolation: { position, correctSound: correct, options } } });
   const open = (change) => {
     const lesson = loader.lessonFromPack([word('cat', 0, 'k', ['k', 'a', 't', 'm']), word('map', 2, 'p', ['m', 'a', 'p', 's'])], { core, banks: BANKS, title: 'Short a', lessonId: 'L-round2-' + (change ? 'gone' : 'whole') }).lesson;
+    // 2026-12-09: letters hidden starts Read the choices On; here a clip plays only when a button is pressed.
+    lesson.defaultTools = { choices: 0 };
     if (change) change(lesson);
     const dom = new JSDOM(loader.buildHtml(lesson, { core }), { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://take-home.test/', beforeParse(w) {
       // Every clip that is in the file plays and ends at once.

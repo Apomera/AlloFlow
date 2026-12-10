@@ -4795,152 +4795,631 @@
     {
       "term": "Project Charter",
       "definition": "Sponsor-signed initiation document formally authorizing a project’s existence, assigning the Project Manager, defining measurable success criteria, and granting budget and resource authority.",
-      "unitId": "projp-d1-concepts-methodologies"
+      "unitId": "projp-d1-concepts-methodologies",
+      "id": "comptia-project-plus-foundation-pilot-term-3890f264e0f96abc",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "project charter"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "projp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "projp-ch-01",
+            "chapterTitle": "Chapter 1: Project Management Concepts, Lifecycles, Methodologies & Business Cases",
+            "sectionId": "projp-ch-01-sec-02",
+            "sectionHeading": "Project Lifecycle Phases (Discovery/Initiation, Planning, Execution, Closure) & Phase Gates",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "projp-ch-01",
+            "chapterTitle": "Chapter 1: Project Management Concepts, Lifecycles, Methodologies & Business Cases",
+            "sectionId": "projp-ch-01-sec-05",
+            "sectionHeading": "Business Case Analysis, Feasibility, Chartering, Success Criteria & Benefit Realization",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Phase Gate (Stage Gate)",
       "definition": "Structured governance review checkpoint between project phases where leadership verifies exit criteria and issues a Go, Hold, Rework, or Kill/No-Go funding decision.",
-      "unitId": "projp-d1-concepts-methodologies"
+      "unitId": "projp-d1-concepts-methodologies",
+      "id": "comptia-project-plus-foundation-pilot-term-560be2afb031263b"
     },
     {
       "term": "Program vs. Portfolio",
       "definition": "A program coordinates interrelated projects for combined benefits unavailable individually, whereas a portfolio prioritizes related and unrelated investments to fulfill enterprise strategy.",
-      "unitId": "projp-d1-concepts-methodologies"
+      "unitId": "projp-d1-concepts-methodologies",
+      "id": "comptia-project-plus-foundation-pilot-term-7eae3de2c7448448",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "program vs. portfolio",
+          "program",
+          "portfolio"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "projp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "projp-ch-01",
+            "chapterTitle": "Chapter 1: Project Management Concepts, Lifecycles, Methodologies & Business Cases",
+            "sectionId": "projp-ch-01-sec-01",
+            "sectionHeading": "Project vs. Operations, Programs & Portfolios",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Progressive Elaboration",
       "definition": "Iterative refinement of high-level project plans, WBS components, and estimates into detailed work packages as discovery yields clearer technical information.",
-      "unitId": "projp-d1-concepts-methodologies"
+      "unitId": "projp-d1-concepts-methodologies",
+      "id": "comptia-project-plus-foundation-pilot-term-13f5c3e63e07818e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "progressive elaboration"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "projp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "projp-ch-01",
+            "chapterTitle": "Chapter 1: Project Management Concepts, Lifecycles, Methodologies & Business Cases",
+            "sectionId": "projp-ch-01-sec-01",
+            "sectionHeading": "Project vs. Operations, Programs & Portfolios",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Hybrid Methodology",
       "definition": "Tailored delivery approach combining predictive Waterfall phase gates (e.g., hardware procurement or regulatory compliance) with iterative Agile/Scrum sprints for evolving software.",
-      "unitId": "projp-d1-concepts-methodologies"
+      "unitId": "projp-d1-concepts-methodologies",
+      "id": "comptia-project-plus-foundation-pilot-term-04ae64cc9a52b3a1"
     },
     {
       "term": "Kanban WIP Limit",
       "definition": "Explicit cap on the maximum number of concurrent tasks allowed inside a Kanban workflow column to expose bottlenecks, curb multitasking, and accelerate cycle time.",
-      "unitId": "projp-d1-concepts-methodologies"
+      "unitId": "projp-d1-concepts-methodologies",
+      "id": "comptia-project-plus-foundation-pilot-term-c323f0e903021323"
     },
     {
       "term": "Strong Matrix Organization",
       "definition": "Hybrid organizational structure employing full-time Project Managers who hold primary authority over project budgets and schedules while borrowing specialists from functional departments.",
-      "unitId": "projp-d1-concepts-methodologies"
+      "unitId": "projp-d1-concepts-methodologies",
+      "id": "comptia-project-plus-foundation-pilot-term-85e9c75f33aef468"
     },
     {
       "term": "Total Cost of Ownership (TCO)",
       "definition": "Comprehensive financial analysis summing acquisition, migration, integration, licensing, operations, training, cloud egress, and decommissioning costs across an IT asset’s full lifecycle.",
-      "unitId": "projp-d1-concepts-methodologies"
+      "unitId": "projp-d1-concepts-methodologies",
+      "id": "comptia-project-plus-foundation-pilot-term-4c433e720d828123",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "total cost of ownership (tco)",
+          "total cost of ownership",
+          "tco"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "projp-ch-01",
+          "projp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "projp-ch-01",
+            "chapterTitle": "Chapter 1: Project Management Concepts, Lifecycles, Methodologies & Business Cases",
+            "sectionId": "projp-ch-01-sec-05",
+            "sectionHeading": "Business Case Analysis, Feasibility, Chartering, Success Criteria & Benefit Realization",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "projp-ch-04",
+            "chapterTitle": "Chapter 4: IT Environments, Change Control, Compliance, Quality & Operational Handover",
+            "sectionId": "projp-ch-04-sec-05",
+            "sectionHeading": "Operational Readiness, Knowledge Transfer, Support Runbooks, Hypercare & Post-Implementation Audits",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Iron Triangle (Triple Constraint)",
       "definition": "Interdependent constraint model linking Scope, Schedule, and Cost around Quality (expanded with Resources and Risk), where altering any dimension requires balancing trade-offs.",
-      "unitId": "projp-d2-constraints-risk-comms"
+      "unitId": "projp-d2-constraints-risk-comms",
+      "id": "comptia-project-plus-foundation-pilot-term-31b011edf4a783bf",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "iron triangle (triple constraint)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "projp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "projp-ch-02",
+            "chapterTitle": "Chapter 2: Constraints, Risk Management, Issue Resolution, Communication & Stakeholders",
+            "sectionId": "projp-ch-02-sec-01",
+            "sectionHeading": "Iron Triangle & Competing Constraints + Scope Creep vs. Gold Plating",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Scope Creep vs. Gold Plating",
       "definition": "Scope Creep is unapproved feature expansion pushed by stakeholders without change control, whereas Gold Plating is the unauthorized addition of unrequested extras by the project team.",
-      "unitId": "projp-d2-constraints-risk-comms"
+      "unitId": "projp-d2-constraints-risk-comms",
+      "id": "comptia-project-plus-foundation-pilot-term-38126a6e822ac414",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "scope creep vs. gold plating",
+          "scope creep",
+          "gold plating"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "projp-ch-02",
+          "projp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "projp-ch-02",
+            "chapterTitle": "Chapter 2: Constraints, Risk Management, Issue Resolution, Communication & Stakeholders",
+            "sectionId": "projp-ch-02-sec-01",
+            "sectionHeading": "Iron Triangle & Competing Constraints + Scope Creep vs. Gold Plating",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "projp-ch-03",
+            "chapterTitle": "Chapter 3: Project Tools, WBS, Network Schedules, Earned Value, Procurement & Closure",
+            "sectionId": "projp-ch-03-sec-01",
+            "sectionHeading": "Scope Definition & Work Breakdown Structure (WBS, WBS Dictionary, 100% Rule & RTM)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Expected Monetary Value (EMV)",
       "definition": "Quantitative risk calculation multiplying event probability by monetary impact (negative for threats, positive for opportunities) to size contingency reserves and decision trees.",
-      "unitId": "projp-d2-constraints-risk-comms"
+      "unitId": "projp-d2-constraints-risk-comms",
+      "id": "comptia-project-plus-foundation-pilot-term-85c56d4c102990d2",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "expected monetary value (emv)",
+          "expected monetary value",
+          "emv"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "projp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "projp-ch-02",
+            "chapterTitle": "Chapter 2: Constraints, Risk Management, Issue Resolution, Communication & Stakeholders",
+            "sectionId": "projp-ch-02-sec-02",
+            "sectionHeading": "Risk Management Lifecycle (Risk Register, P-I Matrix, EMV, Responses, Triggers & Fallbacks)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Residual & Secondary Risk",
       "definition": "Residual risk is exposure remaining after executing a risk response; secondary risk is a new threat directly created by implementing that response strategy.",
-      "unitId": "projp-d2-constraints-risk-comms"
+      "unitId": "projp-d2-constraints-risk-comms",
+      "id": "comptia-project-plus-foundation-pilot-term-e81216e526eef3e9"
     },
     {
       "term": "Ishikawa (Fishbone) Diagram",
       "definition": "Structured root-cause brainstorming chart categorizing contributing factors (People, Process, Technology, Environment, Materials, Measurement) leading to an observed problem statement.",
-      "unitId": "projp-d2-constraints-risk-comms"
+      "unitId": "projp-d2-constraints-risk-comms",
+      "id": "comptia-project-plus-foundation-pilot-term-e72d55c3c9d55a25"
     },
     {
       "term": "Pareto Chart (80/20 Rule)",
       "definition": "Descending frequency bar chart paired with a cumulative percentage line isolating the vital few defect categories responsible for roughly 80% of operational failures.",
-      "unitId": "projp-d2-constraints-risk-comms"
+      "unitId": "projp-d2-constraints-risk-comms",
+      "id": "comptia-project-plus-foundation-pilot-term-c454e4ac2cbc7bd7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pareto chart (80/20 rule)",
+          "pareto chart",
+          "80/20 rule"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "projp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "projp-ch-02",
+            "chapterTitle": "Chapter 2: Constraints, Risk Management, Issue Resolution, Communication & Stakeholders",
+            "sectionId": "projp-ch-02-sec-03",
+            "sectionHeading": "Issue Logs, Defect Tracking, Escalation Paths & Root Cause Analysis (Ishikawa, 5 Whys & Pareto)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "RACI Matrix",
       "definition": "Responsibility Assignment Matrix mapping Responsible, Accountable (strictly one per row), Consulted (two-way SME input), and Informed (one-way updates) roles across deliverables.",
-      "unitId": "projp-d2-constraints-risk-comms"
+      "unitId": "projp-d2-constraints-risk-comms",
+      "id": "comptia-project-plus-foundation-pilot-term-7ab47465340552f7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "raci matrix"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "projp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "projp-ch-02",
+            "chapterTitle": "Chapter 2: Constraints, Risk Management, Issue Resolution, Communication & Stakeholders",
+            "sectionId": "projp-ch-02-sec-05",
+            "sectionHeading": "Stakeholder Analysis, RACI Matrix, Conflict Resolution & Tuckman Team Development",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Tuckman Team Stages",
       "definition": "Five-stage group development model spanning Forming, Storming, Norming, Performing, and Adjourning, where turnover or major pivots can trigger temporary stage regression.",
-      "unitId": "projp-d2-constraints-risk-comms"
+      "unitId": "projp-d2-constraints-risk-comms",
+      "id": "comptia-project-plus-foundation-pilot-term-011840172b145679",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tuckman team stages"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "projp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "projp-ch-02",
+            "chapterTitle": "Chapter 2: Constraints, Risk Management, Issue Resolution, Communication & Stakeholders",
+            "sectionId": "projp-ch-02-sec-05",
+            "sectionHeading": "Stakeholder Analysis, RACI Matrix, Conflict Resolution & Tuckman Team Development",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "WBS 100% Rule",
       "definition": "Core Work Breakdown Structure standard mandating that deliverable child nodes capture 100% of authorized project scope (including PM and QA work) and zero out-of-scope additions.",
-      "unitId": "projp-d3-tools-docs-schedules"
+      "unitId": "projp-d3-tools-docs-schedules",
+      "id": "comptia-project-plus-foundation-pilot-term-b6348ba938629966"
     },
     {
       "term": "Requirements Traceability Matrix (RTM)",
       "definition": "Bi-directional tracking grid connecting business objectives to approved requirements, WBS work packages, and UAT test cases so every requirement is delivered and validated.",
-      "unitId": "projp-d3-tools-docs-schedules"
+      "unitId": "projp-d3-tools-docs-schedules",
+      "id": "comptia-project-plus-foundation-pilot-term-285357fe9aa4cd08",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "requirements traceability matrix (rtm)",
+          "requirements traceability matrix",
+          "rtm"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "projp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "projp-ch-03",
+            "chapterTitle": "Chapter 3: Project Tools, WBS, Network Schedules, Earned Value, Procurement & Closure",
+            "sectionId": "projp-ch-03-sec-01",
+            "sectionHeading": "Scope Definition & Work Breakdown Structure (WBS, WBS Dictionary, 100% Rule & RTM)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Critical Path & Total Float",
       "definition": "The longest duration sequence of dependent activities defining minimum project duration with zero Total Float (LS - ES = 0); any slip delays project completion day-for-day.",
-      "unitId": "projp-d3-tools-docs-schedules"
+      "unitId": "projp-d3-tools-docs-schedules",
+      "id": "comptia-project-plus-foundation-pilot-term-b69ff7db18bb3e3e"
     },
     {
       "term": "PERT Three-Point Estimate",
       "definition": "Beta-weighted estimating formula E = (O + 4M + P) / 6 with standard deviation SD = (P - O) / 6 used to quantify duration or cost uncertainty across optimistic, likely, and pessimistic bounds.",
-      "unitId": "projp-d3-tools-docs-schedules"
+      "unitId": "projp-d3-tools-docs-schedules",
+      "id": "comptia-project-plus-foundation-pilot-term-65342473b66e2c16"
     },
     {
       "term": "Crashing vs. Fast-Tracking",
       "definition": "Critical-path compression techniques where Crashing adds labor/cost to shorten tasks while Fast-Tracking overlaps normally sequential tasks in parallel at higher rework risk.",
-      "unitId": "projp-d3-tools-docs-schedules"
+      "unitId": "projp-d3-tools-docs-schedules",
+      "id": "comptia-project-plus-foundation-pilot-term-bf9f3decd513349c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "crashing vs. fast-tracking",
+          "crashing",
+          "fast-tracking"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "projp-ch-02",
+          "projp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "projp-ch-02",
+            "chapterTitle": "Chapter 2: Constraints, Risk Management, Issue Resolution, Communication & Stakeholders",
+            "sectionId": "projp-ch-02-sec-01",
+            "sectionHeading": "Iron Triangle & Competing Constraints + Scope Creep vs. Gold Plating",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "projp-ch-03",
+            "chapterTitle": "Chapter 3: Project Tools, WBS, Network Schedules, Earned Value, Procurement & Closure",
+            "sectionId": "projp-ch-03-sec-03",
+            "sectionHeading": "Resource Optimization & Schedule Compression (Leveling, Smoothing, Crashing, Fast-Tracking & Velocity)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Earned Value Management (EVM)",
       "definition": "Integrated scope-schedule-cost tracking system comparing Planned Value (PV), Earned Value (EV), and Actual Cost (AC) via CPI, SPI, EAC, ETC, and VAC.",
-      "unitId": "projp-d3-tools-docs-schedules"
+      "unitId": "projp-d3-tools-docs-schedules",
+      "id": "comptia-project-plus-foundation-pilot-term-b1d673fc47f34938",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "earned value management (evm)",
+          "earned value management",
+          "evm"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "projp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "projp-ch-03",
+            "chapterTitle": "Chapter 3: Project Tools, WBS, Network Schedules, Earned Value, Procurement & Closure",
+            "sectionId": "projp-ch-03-sec-04",
+            "sectionHeading": "Cost Estimation, Budgeting & Earned Value Management (Estimating, Reserves, CPI/SPI & EAC/ETC/VAC)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Contingency vs. Management Reserve",
       "definition": "Contingency Reserve sits inside the Cost Baseline under PM control for identified known-unknown risks; Management Reserve sits outside the baseline under Sponsor control for unknown-unknowns.",
-      "unitId": "projp-d3-tools-docs-schedules"
+      "unitId": "projp-d3-tools-docs-schedules",
+      "id": "comptia-project-plus-foundation-pilot-term-f874e3113d96a7c3",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "contingency vs. management reserve",
+          "contingency",
+          "management reserve"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "projp-ch-02",
+          "projp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "projp-ch-02",
+            "chapterTitle": "Chapter 2: Constraints, Risk Management, Issue Resolution, Communication & Stakeholders",
+            "sectionId": "projp-ch-02-sec-02",
+            "sectionHeading": "Risk Management Lifecycle (Risk Register, P-I Matrix, EMV, Responses, Triggers & Fallbacks)",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "projp-ch-03",
+            "chapterTitle": "Chapter 3: Project Tools, WBS, Network Schedules, Earned Value, Procurement & Closure",
+            "sectionId": "projp-ch-03-sec-04",
+            "sectionHeading": "Cost Estimation, Budgeting & Earned Value Management (Estimating, Reserves, CPI/SPI & EAC/ETC/VAC)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "MSA, SOW & SLA",
       "definition": "Procurement hierarchy where the Master Services Agreement sets overarching legal terms, the Statement of Work defines exact project deliverables, and the Service Level Agreement enforces measurable uptime.",
-      "unitId": "projp-d3-tools-docs-schedules"
+      "unitId": "projp-d3-tools-docs-schedules",
+      "id": "comptia-project-plus-foundation-pilot-term-14efbcb106453928"
     },
     {
       "term": "Staging / UAT Environment",
       "definition": "Pre-production infrastructure closely mirroring Production hardware, network security, and configuration settings for final deployment dry runs, load tests, and business user acceptance.",
-      "unitId": "projp-d4-it-governance-change"
+      "unitId": "projp-d4-it-governance-change",
+      "id": "comptia-project-plus-foundation-pilot-term-f953295dd90bdb74"
     },
     {
       "term": "Change Control Board (CCB)",
       "definition": "Authorized governance body that reviews impact-assessed Change Requests and issues formal Approve, Reject, or Defer decisions before project baselines may change.",
-      "unitId": "projp-d4-it-governance-change"
+      "unitId": "projp-d4-it-governance-change",
+      "id": "comptia-project-plus-foundation-pilot-term-5dd4ad8465119c82",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "change control board (ccb)",
+          "change control board",
+          "ccb"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "projp-ch-01",
+          "projp-ch-03",
+          "projp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "projp-ch-01",
+            "chapterTitle": "Chapter 1: Project Management Concepts, Lifecycles, Methodologies & Business Cases",
+            "sectionId": "projp-ch-01-sec-04",
+            "sectionHeading": "Project Roles & Organizational Structures (Functional, Matrix, Projectized, Sponsor, PM, PO, SM, PMO & CCB)",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "projp-ch-03",
+            "chapterTitle": "Chapter 3: Project Tools, WBS, Network Schedules, Earned Value, Procurement & Closure",
+            "sectionId": "projp-ch-03-sec-04",
+            "sectionHeading": "Cost Estimation, Budgeting & Earned Value Management (Estimating, Reserves, CPI/SPI & EAC/ETC/VAC)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "projp-ch-04",
+            "chapterTitle": "Chapter 4: IT Environments, Change Control, Compliance, Quality & Operational Handover",
+            "sectionId": "projp-ch-04-sec-02",
+            "sectionHeading": "IT Change Control Process (Change Request, Impact Assessment, CCB/CAB, Emergency & Config Mgmt)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Configuration Management Database (CMDB)",
       "definition": "Centralized IT inventory tracking Configuration Items (servers, apps, schemas), version baselines, and upstream/downstream dependency links to assess change blast radius.",
-      "unitId": "projp-d4-it-governance-change"
+      "unitId": "projp-d4-it-governance-change",
+      "id": "comptia-project-plus-foundation-pilot-term-4bff762f93800b93",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "configuration management database (cmdb)",
+          "configuration management database",
+          "cmdb"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "projp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "projp-ch-04",
+            "chapterTitle": "Chapter 4: IT Environments, Change Control, Compliance, Quality & Operational Handover",
+            "sectionId": "projp-ch-04-sec-02",
+            "sectionHeading": "IT Change Control Process (Change Request, Impact Assessment, CCB/CAB, Emergency & Config Mgmt)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Separation of Duties (SoD)",
       "definition": "Internal security control dividing critical privileges (such as code authoring, change approval, and production deployment) across distinct roles to prevent fraud and unreviewed errors.",
-      "unitId": "projp-d4-it-governance-change"
+      "unitId": "projp-d4-it-governance-change",
+      "id": "comptia-project-plus-foundation-pilot-term-ab29925b688a3a11",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "separation of duties (sod)",
+          "separation of duties",
+          "sod"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "projp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "projp-ch-04",
+            "chapterTitle": "Chapter 4: IT Environments, Change Control, Compliance, Quality & Operational Handover",
+            "sectionId": "projp-ch-04-sec-03",
+            "sectionHeading": "Data Privacy, Security & ESG/Compliance Constraints (PII/PHI/PCI-DSS, GDPR/HIPAA, Access & Sustainability)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Quality Assurance vs. Quality Control",
       "definition": "QA proactively audits and improves processes to prevent defects from occurring, whereas QC reactively inspects and tests completed deliverables to detect and correct defects.",
-      "unitId": "projp-d4-it-governance-change"
+      "unitId": "projp-d4-it-governance-change",
+      "id": "comptia-project-plus-foundation-pilot-term-388ecfc35dd75a3e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "quality assurance vs. quality control",
+          "quality assurance",
+          "quality control"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "projp-ch-01",
+          "projp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "projp-ch-01",
+            "chapterTitle": "Chapter 1: Project Management Concepts, Lifecycles, Methodologies & Business Cases",
+            "sectionId": "projp-ch-01-sec-02",
+            "sectionHeading": "Project Lifecycle Phases (Discovery/Initiation, Planning, Execution, Closure) & Phase Gates",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "projp-ch-04",
+            "chapterTitle": "Chapter 4: IT Environments, Change Control, Compliance, Quality & Operational Handover",
+            "sectionId": "projp-ch-04-sec-04",
+            "sectionHeading": "Quality Assurance vs. Quality Control (UAT, Testing Types, Defect Density, Control Charts & Cost of Quality)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Hypercare Period",
       "definition": "Time-boxed elevated stabilization window immediately after IT go-live during which project builders partner with operations to resolve early defects prior to formal operational handover.",
-      "unitId": "projp-d4-it-governance-change"
+      "unitId": "projp-d4-it-governance-change",
+      "id": "comptia-project-plus-foundation-pilot-term-876c5b8caddf7db1"
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7209,5 +7688,1552 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "projp-diag-01-lifecycle-methodologies-org",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "projp-diag-01-lifecycle-methodologies-org@projp-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/comptia_project_plus_foundation_pilot_learning_library.json#diagrams/projp-diag-01-lifecycle-methodologies-org",
+      "title": "IT Project Lifecycle Gates, Methodology Matrix, Org Structures & Business Case Math",
+      "caption": "Visual governance map pairing lifecycle phase gates and Waterfall/Agile/Kanban/Hybrid selection with organizational authority structures and ROI/Payback/NPV financial formulas.",
+      "description": "Diagram displaying project lifecycle phases with Go or Kill phase gates, Waterfall versus Scrum, Kanban, and Hybrid methodologies, organizational authority from Functional to Projectized, and ROI, Payback, and NPV business case formulas.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Lifecycle Phase Gates, Methodologies & Business Case Math"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Lifecycle Gates & Delivery Frameworks"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Init -> [Gate] -> Plan -> [Gate] -> Exec -> Close"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Waterfall: Fixed Scope · Sequential Gates"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Scrum: 1-4 wk Sprints · PO + SM + Devs"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Kanban: Continuous Flow + Strict WIP Limits"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Hybrid · PRINCE2 · DevOps CI/CD · ITIL"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Program = related projects · Portfolio = strategic mix"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Authority Structures & Financial Selection"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "PM Power: Functional < Matrix < Projectized"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "PMO: Supportive < Controlling < Directive"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "ROI = (Net Benefit / Cost) x 100%"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Payback = Cost / Periodic Savings · NPV > 0"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "196"
+            },
+            "text": "TCO = Build + Run + Retire · Ignore Sunk Cost"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Sponsor signs Charter and authorizes PM budget power"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Lifecycle Phase Gates, Methodologies & Business Case Math"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Lifecycle Gates & Delivery Frameworks"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Init -> [Gate] -> Plan -> [Gate] -> Exec -> Close"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Waterfall: Fixed Scope · Sequential Gates"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Scrum: 1-4 wk Sprints · PO + SM + Devs"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Kanban: Continuous Flow + Strict WIP Limits"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Hybrid · PRINCE2 · DevOps CI/CD · ITIL"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Program = related projects · Portfolio = strategic mix"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Authority Structures & Financial Selection"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "PM Power: Functional < Matrix < Projectized"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "PMO: Supportive < Controlling < Directive"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "ROI = (Net Benefit / Cost) x 100%"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Payback = Cost / Periodic Savings · NPV > 0"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "TCO = Build + Run + Retire · Ignore Sunk Cost"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Sponsor signs Charter and authorizes PM budget power"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "IT Project Lifecycle Gates, Methodology Matrix, Org Structures & Business Case Math",
+        "caption": "Visual governance map pairing lifecycle phase gates and Waterfall/Agile/Kanban/Hybrid selection with organizational authority structures and ROI/Payback/NPV financial formulas.",
+        "description": "Diagram displaying project lifecycle phases with Go or Kill phase gates, Waterfall versus Scrum, Kanban, and Hybrid methodologies, organizational authority from Functional to Projectized, and ROI, Payback, and NPV business case formulas.",
+        "orderedLabels": [
+          "Lifecycle Phase Gates, Methodologies & Business Case Math",
+          "Lifecycle Gates & Delivery Frameworks",
+          "Init -> [Gate] -> Plan -> [Gate] -> Exec -> Close",
+          "Waterfall: Fixed Scope · Sequential Gates",
+          "Scrum: 1-4 wk Sprints · PO + SM + Devs",
+          "Kanban: Continuous Flow + Strict WIP Limits",
+          "Hybrid · PRINCE2 · DevOps CI/CD · ITIL",
+          "Program = related projects · Portfolio = strategic mix",
+          "Authority Structures & Financial Selection",
+          "PM Power: Functional < Matrix < Projectized",
+          "PMO: Supportive < Controlling < Directive",
+          "ROI = (Net Benefit / Cost) x 100%",
+          "Payback = Cost / Periodic Savings · NPV > 0",
+          "TCO = Build + Run + Retire · Ignore Sunk Cost",
+          "Sponsor signs Charter and authorizes PM budget power"
+        ],
+        "orderedText": "Title: IT Project Lifecycle Gates, Methodology Matrix, Org Structures & Business Case Math\n\nCaption: Visual governance map pairing lifecycle phase gates and Waterfall/Agile/Kanban/Hybrid selection with organizational authority structures and ROI/Payback/NPV financial formulas.\n\nDescription: Diagram displaying project lifecycle phases with Go or Kill phase gates, Waterfall versus Scrum, Kanban, and Hybrid methodologies, organizational authority from Functional to Projectized, and ROI, Payback, and NPV business case formulas.\n\nDiagram labels in source reading order:\n1. Lifecycle Phase Gates, Methodologies & Business Case Math\n2. Lifecycle Gates & Delivery Frameworks\n3. Init -> [Gate] -> Plan -> [Gate] -> Exec -> Close\n4. Waterfall: Fixed Scope · Sequential Gates\n5. Scrum: 1-4 wk Sprints · PO + SM + Devs\n6. Kanban: Continuous Flow + Strict WIP Limits\n7. Hybrid · PRINCE2 · DevOps CI/CD · ITIL\n8. Program = related projects · Portfolio = strategic mix\n9. Authority Structures & Financial Selection\n10. PM Power: Functional < Matrix < Projectized\n11. PMO: Supportive < Controlling < Directive\n12. ROI = (Net Benefit / Cost) x 100%\n13. Payback = Cost / Periodic Savings · NPV > 0\n14. TCO = Build + Run + Retire · Ignore Sunk Cost\n15. Sponsor signs Charter and authorizes PM budget power"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "c35864f3fbf5110f02cd00e5b5988b21081b950a2eb49971505d98621878e8b9",
+        "legacyMetadata": "41019ca825823e718c00cdc5712c83446adcfdf30b7e15f275a0cb734dd1dcd8",
+        "nativeVector": "acf7200a4dff26e2c086636b0abfd3999a850c39af39f31e3a929b1de9ff9e37",
+        "orderedLabels": "f02a28bb511abca014623fe283456692f0a59a052695cdf88b80ffbf475b226b",
+        "completeTextAlternative": "2f0c548308e88dac34106fcf7baf6c9e682eeafa5e554bc07e81aeeb223d2e24"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "projp-diag-02-constraints-risk-comms",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "projp-diag-02-constraints-risk-comms@projp-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/comptia_project_plus_foundation_pilot_learning_library.json#diagrams/projp-diag-02-constraints-risk-comms",
+      "title": "Iron Triangle, Risk EMV & Response Playbook, RCA Tools, Comms Math & RACI/Tuckman",
+      "caption": "Visual decision reference integrating Iron Triangle constraints, threat vs. opportunity risk responses, Ishikawa/5 Whys/Pareto RCA, n(n-1)/2 channels math, RACI, and Tuckman stages.",
+      "description": "Diagram covering Iron Triangle constraints and Scope Creep versus Gold Plating, EMV risk formula and threat versus opportunity responses, Ishikawa, 5 Whys, and Pareto root cause tools, n(n-1)/2 communication channels, RACI single accountability, and Tuckman stages.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Constraints, Risk Lifecycle, RCA & Stakeholder Alignment"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Constraints, Risk EMV & RCA Tools"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Iron Triangle: Scope · Schedule · Cost · Quality"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Scope Creep (client) vs. Gold Plating (team)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "EMV = Probability x Impact (+Opp / -Threat)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Threats: Avoid · Transfer · Mitigate · Accept"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Opps: Exploit · Share · Enhance · Accept"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "RCA: Ishikawa Fishbone · 5 Whys · Pareto 80/20"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Communications, RACI & Team Dynamics"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Channels = n(n - 1) / 2 (include PM in n!)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Modes: Interactive (Sync) · Push · Pull (Repo)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Grid: Manage Closely · Satisfied · Informed"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "RACI: Exactly ONE Accountable (A) per row"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Conflict: Collaborate (best) · Force (urgent)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Tuckman: Form -> Storm -> Norm -> Perform -> Adjourn"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Constraints, Risk Lifecycle, RCA & Stakeholder Alignment"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Constraints, Risk EMV & RCA Tools"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Iron Triangle: Scope · Schedule · Cost · Quality"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Scope Creep (client) vs. Gold Plating (team)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "EMV = Probability x Impact (+Opp / -Threat)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Threats: Avoid · Transfer · Mitigate · Accept"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Opps: Exploit · Share · Enhance · Accept"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "RCA: Ishikawa Fishbone · 5 Whys · Pareto 80/20"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Communications, RACI & Team Dynamics"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Channels = n(n - 1) / 2 (include PM in n!)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Modes: Interactive (Sync) · Push · Pull (Repo)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Grid: Manage Closely · Satisfied · Informed"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "RACI: Exactly ONE Accountable (A) per row"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Conflict: Collaborate (best) · Force (urgent)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Tuckman: Form -> Storm -> Norm -> Perform -> Adjourn"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Iron Triangle, Risk EMV & Response Playbook, RCA Tools, Comms Math & RACI/Tuckman",
+        "caption": "Visual decision reference integrating Iron Triangle constraints, threat vs. opportunity risk responses, Ishikawa/5 Whys/Pareto RCA, n(n-1)/2 channels math, RACI, and Tuckman stages.",
+        "description": "Diagram covering Iron Triangle constraints and Scope Creep versus Gold Plating, EMV risk formula and threat versus opportunity responses, Ishikawa, 5 Whys, and Pareto root cause tools, n(n-1)/2 communication channels, RACI single accountability, and Tuckman stages.",
+        "orderedLabels": [
+          "Constraints, Risk Lifecycle, RCA & Stakeholder Alignment",
+          "Constraints, Risk EMV & RCA Tools",
+          "Iron Triangle: Scope · Schedule · Cost · Quality",
+          "Scope Creep (client) vs. Gold Plating (team)",
+          "EMV = Probability x Impact (+Opp / -Threat)",
+          "Threats: Avoid · Transfer · Mitigate · Accept",
+          "Opps: Exploit · Share · Enhance · Accept",
+          "RCA: Ishikawa Fishbone · 5 Whys · Pareto 80/20",
+          "Communications, RACI & Team Dynamics",
+          "Channels = n(n - 1) / 2 (include PM in n!)",
+          "Modes: Interactive (Sync) · Push · Pull (Repo)",
+          "Grid: Manage Closely · Satisfied · Informed",
+          "RACI: Exactly ONE Accountable (A) per row",
+          "Conflict: Collaborate (best) · Force (urgent)",
+          "Tuckman: Form -> Storm -> Norm -> Perform -> Adjourn"
+        ],
+        "orderedText": "Title: Iron Triangle, Risk EMV & Response Playbook, RCA Tools, Comms Math & RACI/Tuckman\n\nCaption: Visual decision reference integrating Iron Triangle constraints, threat vs. opportunity risk responses, Ishikawa/5 Whys/Pareto RCA, n(n-1)/2 channels math, RACI, and Tuckman stages.\n\nDescription: Diagram covering Iron Triangle constraints and Scope Creep versus Gold Plating, EMV risk formula and threat versus opportunity responses, Ishikawa, 5 Whys, and Pareto root cause tools, n(n-1)/2 communication channels, RACI single accountability, and Tuckman stages.\n\nDiagram labels in source reading order:\n1. Constraints, Risk Lifecycle, RCA & Stakeholder Alignment\n2. Constraints, Risk EMV & RCA Tools\n3. Iron Triangle: Scope · Schedule · Cost · Quality\n4. Scope Creep (client) vs. Gold Plating (team)\n5. EMV = Probability x Impact (+Opp / -Threat)\n6. Threats: Avoid · Transfer · Mitigate · Accept\n7. Opps: Exploit · Share · Enhance · Accept\n8. RCA: Ishikawa Fishbone · 5 Whys · Pareto 80/20\n9. Communications, RACI & Team Dynamics\n10. Channels = n(n - 1) / 2 (include PM in n!)\n11. Modes: Interactive (Sync) · Push · Pull (Repo)\n12. Grid: Manage Closely · Satisfied · Informed\n13. RACI: Exactly ONE Accountable (A) per row\n14. Conflict: Collaborate (best) · Force (urgent)\n15. Tuckman: Form -> Storm -> Norm -> Perform -> Adjourn"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "418172c5678ae828dc68b9eb7a5e998d46f76a8ad3b3c3bbf977e5657e196110",
+        "legacyMetadata": "29297f7509b70934778b60d569482f625a0f5454be75ce0df3d942c48a674943",
+        "nativeVector": "8591fc673eb5c8d34947c1ef6a4ef8588802c9f0f10a187758f224ca7af94691",
+        "orderedLabels": "cd6d73f846a2232f29ffbcfebfb43c69b886d8a6819bad70cda28b84598a812d",
+        "completeTextAlternative": "5975d608ef5ae05a5d8e790fec0985467d89f19aae820957555ebe7f4fbc3ef2"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "projp-diag-03-wbs-cpm-evm-procurement",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "projp-diag-03-wbs-cpm-evm-procurement@projp-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/comptia_project_plus_foundation_pilot_learning_library.json#diagrams/projp-diag-03-wbs-cpm-evm-procurement",
+      "title": "WBS 100% Rule, CPM/PERT Scheduling, Compression, EVM Formulas & Procurement Risk",
+      "caption": "Visual quantitative planning map connecting WBS decomposition, CPM critical path and PERT formulas, Crashing/Fast-Tracking trade-offs, Earned Value indices, and contract risk allocation.",
+      "description": "Diagram detailing WBS 100 percent rule and RTM, CPM total float and PERT three-point formulas, Crashing versus Fast-Tracking, Resource Leveling versus Smoothing, Earned Value CPI, SPI, EAC, and ETC equations, and FFP versus T&M and Cost-Plus contract risk.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "WBS, CPM/PERT Schedules, Earned Value & Contracts"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Scope, CPM Network & Optimization"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "WBS: Deliverable Nouns · 100% Rule · RTM"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "PERT E = (O + 4M + P) / 6 · SD = (P - O) / 6"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "CPM: Longest Path (TF = LS - ES = 0)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Crashing (Cost+) vs. Fast-Tracking (Risk+)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Leveling (end shifts) vs. Smoothing (in float)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Agile Forecast: ceil(Remaining Pts / Avg Velocity)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Earned Value (EVM) & Procurement"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "EV FIRST: CV=EV-AC · SV=EV-PV (<0 Bad)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "CPI = EV / AC · SPI = EV / PV (<1.0 Bad)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "EAC = BAC/CPI · ETC = EAC-AC · VAC = BAC-EAC"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Budget = Baseline (+Contingency) + Mgmt Res"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "RFI (info) · RFP (proposal) · RFQ (price)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Risk: FFP (Seller) <-> T&M (NTE) <-> Cost+ (Buyer)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "WBS, CPM/PERT Schedules, Earned Value & Contracts"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Scope, CPM Network & Optimization"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "WBS: Deliverable Nouns · 100% Rule · RTM"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "PERT E = (O + 4M + P) / 6 · SD = (P - O) / 6"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "CPM: Longest Path (TF = LS - ES = 0)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Crashing (Cost+) vs. Fast-Tracking (Risk+)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Leveling (end shifts) vs. Smoothing (in float)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Agile Forecast: ceil(Remaining Pts / Avg Velocity)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Earned Value (EVM) & Procurement"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "EV FIRST: CV=EV-AC · SV=EV-PV (<0 Bad)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "CPI = EV / AC · SPI = EV / PV (<1.0 Bad)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "EAC = BAC/CPI · ETC = EAC-AC · VAC = BAC-EAC"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Budget = Baseline (+Contingency) + Mgmt Res"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "RFI (info) · RFP (proposal) · RFQ (price)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Risk: FFP (Seller) <-> T&M (NTE) <-> Cost+ (Buyer)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "WBS 100% Rule, CPM/PERT Scheduling, Compression, EVM Formulas & Procurement Risk",
+        "caption": "Visual quantitative planning map connecting WBS decomposition, CPM critical path and PERT formulas, Crashing/Fast-Tracking trade-offs, Earned Value indices, and contract risk allocation.",
+        "description": "Diagram detailing WBS 100 percent rule and RTM, CPM total float and PERT three-point formulas, Crashing versus Fast-Tracking, Resource Leveling versus Smoothing, Earned Value CPI, SPI, EAC, and ETC equations, and FFP versus T&M and Cost-Plus contract risk.",
+        "orderedLabels": [
+          "WBS, CPM/PERT Schedules, Earned Value & Contracts",
+          "Scope, CPM Network & Optimization",
+          "WBS: Deliverable Nouns · 100% Rule · RTM",
+          "PERT E = (O + 4M + P) / 6 · SD = (P - O) / 6",
+          "CPM: Longest Path (TF = LS - ES = 0)",
+          "Crashing (Cost+) vs. Fast-Tracking (Risk+)",
+          "Leveling (end shifts) vs. Smoothing (in float)",
+          "Agile Forecast: ceil(Remaining Pts / Avg Velocity)",
+          "Earned Value (EVM) & Procurement",
+          "EV FIRST: CV=EV-AC · SV=EV-PV (<0 Bad)",
+          "CPI = EV / AC · SPI = EV / PV (<1.0 Bad)",
+          "EAC = BAC/CPI · ETC = EAC-AC · VAC = BAC-EAC",
+          "Budget = Baseline (+Contingency) + Mgmt Res",
+          "RFI (info) · RFP (proposal) · RFQ (price)",
+          "Risk: FFP (Seller) <-> T&M (NTE) <-> Cost+ (Buyer)"
+        ],
+        "orderedText": "Title: WBS 100% Rule, CPM/PERT Scheduling, Compression, EVM Formulas & Procurement Risk\n\nCaption: Visual quantitative planning map connecting WBS decomposition, CPM critical path and PERT formulas, Crashing/Fast-Tracking trade-offs, Earned Value indices, and contract risk allocation.\n\nDescription: Diagram detailing WBS 100 percent rule and RTM, CPM total float and PERT three-point formulas, Crashing versus Fast-Tracking, Resource Leveling versus Smoothing, Earned Value CPI, SPI, EAC, and ETC equations, and FFP versus T&M and Cost-Plus contract risk.\n\nDiagram labels in source reading order:\n1. WBS, CPM/PERT Schedules, Earned Value & Contracts\n2. Scope, CPM Network & Optimization\n3. WBS: Deliverable Nouns · 100% Rule · RTM\n4. PERT E = (O + 4M + P) / 6 · SD = (P - O) / 6\n5. CPM: Longest Path (TF = LS - ES = 0)\n6. Crashing (Cost+) vs. Fast-Tracking (Risk+)\n7. Leveling (end shifts) vs. Smoothing (in float)\n8. Agile Forecast: ceil(Remaining Pts / Avg Velocity)\n9. Earned Value (EVM) & Procurement\n10. EV FIRST: CV=EV-AC · SV=EV-PV (<0 Bad)\n11. CPI = EV / AC · SPI = EV / PV (<1.0 Bad)\n12. EAC = BAC/CPI · ETC = EAC-AC · VAC = BAC-EAC\n13. Budget = Baseline (+Contingency) + Mgmt Res\n14. RFI (info) · RFP (proposal) · RFQ (price)\n15. Risk: FFP (Seller) <-> T&M (NTE) <-> Cost+ (Buyer)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "5b350fa0e6d25b4f6762e0ff59cd9915acf54fe486e765c67041eb191ba574dd",
+        "legacyMetadata": "26539eb72b5cc87eeb5a688c8a30634b179c0b24b8cdca63d2d44250e6829f24",
+        "nativeVector": "36eb17ff861a43e476df6ac0acd117cf6702b7853962d480ddb6366324de9267",
+        "orderedLabels": "f5b99a0bd7deb425b386375da9b7e6e6957503c2721d830f97c1af2d0875fea2",
+        "completeTextAlternative": "93047f01ed875e42c32ab75800b515b1343b8ebcdf7186de18b91765f54609a3"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "projp-diag-04-it-env-change-qa-handover",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "projp-diag-04-it-env-change-qa-handover@projp-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/comptia_project_plus_foundation_pilot_learning_library.json#diagrams/projp-diag-04-it-env-change-qa-handover",
+      "title": "IT Environments, CCB/CAB Change Control, Privacy/Security, QA vs. QC & Operational Handover",
+      "caption": "Visual IT governance blueprint connecting Dev/QA/Staging/Prod promotion and cutover models with CCB change workflow, GDPR/HIPAA/PCI security, QA vs. QC testing, and Hypercare handover.",
+      "description": "Diagram mapping Dev, QA, Staging, and Production promotion, cutover strategies, five-step CCB/CAB change control workflow, PII, PHI, PCI-DSS, GDPR, and ESG safeguards, QA versus QC testing tiers, and Operational Readiness, Runbooks, Hypercare, and Post-Implementation Audits.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "IT Governance: Environments, Change Control, QA & Handover"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Environments & Change Control"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Sandbox -> Dev -> QA -> Staging/UAT -> Prod"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Cutover: Parallel · Phased · Pilot · Direct"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "CR -> Impact Analysis -> CCB/CAB -> Baselines"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Changes: Standard · Normal · Emergency (e-CAB)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Config: Git Version Control + CMDB Baselines"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Pre-test Rollback Plan before every Maintenance Window"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Compliance, Quality & Transition"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Privacy: PII · PHI (HIPAA) · PCI-DSS · GDPR"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Security: Least Privilege · SoD · ESG E-Waste"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "QA (Process/Prevent) vs. QC (Product/Test)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Tests: Smoke · Regression · Load · UAT (Users)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Handover: ORR -> Runbooks -> Hypercare -> PIR"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Rule of 7 on Control Chart signals assignable drift"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "IT Governance: Environments, Change Control, QA & Handover"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Environments & Change Control"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Sandbox -> Dev -> QA -> Staging/UAT -> Prod"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Cutover: Parallel · Phased · Pilot · Direct"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "CR -> Impact Analysis -> CCB/CAB -> Baselines"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Changes: Standard · Normal · Emergency (e-CAB)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Config: Git Version Control + CMDB Baselines"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Pre-test Rollback Plan before every Maintenance Window"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Compliance, Quality & Transition"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Privacy: PII · PHI (HIPAA) · PCI-DSS · GDPR"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Security: Least Privilege · SoD · ESG E-Waste"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "QA (Process/Prevent) vs. QC (Product/Test)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Tests: Smoke · Regression · Load · UAT (Users)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Handover: ORR -> Runbooks -> Hypercare -> PIR"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Rule of 7 on Control Chart signals assignable drift"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "IT Environments, CCB/CAB Change Control, Privacy/Security, QA vs. QC & Operational Handover",
+        "caption": "Visual IT governance blueprint connecting Dev/QA/Staging/Prod promotion and cutover models with CCB change workflow, GDPR/HIPAA/PCI security, QA vs. QC testing, and Hypercare handover.",
+        "description": "Diagram mapping Dev, QA, Staging, and Production promotion, cutover strategies, five-step CCB/CAB change control workflow, PII, PHI, PCI-DSS, GDPR, and ESG safeguards, QA versus QC testing tiers, and Operational Readiness, Runbooks, Hypercare, and Post-Implementation Audits.",
+        "orderedLabels": [
+          "IT Governance: Environments, Change Control, QA & Handover",
+          "Environments & Change Control",
+          "Sandbox -> Dev -> QA -> Staging/UAT -> Prod",
+          "Cutover: Parallel · Phased · Pilot · Direct",
+          "CR -> Impact Analysis -> CCB/CAB -> Baselines",
+          "Changes: Standard · Normal · Emergency (e-CAB)",
+          "Config: Git Version Control + CMDB Baselines",
+          "Pre-test Rollback Plan before every Maintenance Window",
+          "Compliance, Quality & Transition",
+          "Privacy: PII · PHI (HIPAA) · PCI-DSS · GDPR",
+          "Security: Least Privilege · SoD · ESG E-Waste",
+          "QA (Process/Prevent) vs. QC (Product/Test)",
+          "Tests: Smoke · Regression · Load · UAT (Users)",
+          "Handover: ORR -> Runbooks -> Hypercare -> PIR",
+          "Rule of 7 on Control Chart signals assignable drift"
+        ],
+        "orderedText": "Title: IT Environments, CCB/CAB Change Control, Privacy/Security, QA vs. QC & Operational Handover\n\nCaption: Visual IT governance blueprint connecting Dev/QA/Staging/Prod promotion and cutover models with CCB change workflow, GDPR/HIPAA/PCI security, QA vs. QC testing, and Hypercare handover.\n\nDescription: Diagram mapping Dev, QA, Staging, and Production promotion, cutover strategies, five-step CCB/CAB change control workflow, PII, PHI, PCI-DSS, GDPR, and ESG safeguards, QA versus QC testing tiers, and Operational Readiness, Runbooks, Hypercare, and Post-Implementation Audits.\n\nDiagram labels in source reading order:\n1. IT Governance: Environments, Change Control, QA & Handover\n2. Environments & Change Control\n3. Sandbox -> Dev -> QA -> Staging/UAT -> Prod\n4. Cutover: Parallel · Phased · Pilot · Direct\n5. CR -> Impact Analysis -> CCB/CAB -> Baselines\n6. Changes: Standard · Normal · Emergency (e-CAB)\n7. Config: Git Version Control + CMDB Baselines\n8. Pre-test Rollback Plan before every Maintenance Window\n9. Compliance, Quality & Transition\n10. Privacy: PII · PHI (HIPAA) · PCI-DSS · GDPR\n11. Security: Least Privilege · SoD · ESG E-Waste\n12. QA (Process/Prevent) vs. QC (Product/Test)\n13. Tests: Smoke · Regression · Load · UAT (Users)\n14. Handover: ORR -> Runbooks -> Hypercare -> PIR\n15. Rule of 7 on Control Chart signals assignable drift"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "ed134852397ac586e8affc14d746175f03d721bdcbc2ce53f96bce7116d6cc5a",
+        "legacyMetadata": "1d8810c4369918a70f016a2c3d9bb70209b85c7aeb961b409410cc9abd005a97",
+        "nativeVector": "a76ac190602612614fe169a1e74f0a871df4eee9e867c4d607fdd40c9e9507c9",
+        "orderedLabels": "b0fcdac4fc911e6fd06c47e81ef2b9852ff736bcda0fe09e3cf345545abfcd3a",
+        "completeTextAlternative": "d2cb4019217284d7f7e91f1466bdd740608094ca5019c56842d29a407f911fc4"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

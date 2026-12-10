@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -29,7 +30,7 @@ describe('Phase 21: Storage Bridge, Entry Pages & Standalone Providers Hardening
 
     // Mirror parity across all 3 desktop shells
     const rootBuf = fs.readFileSync(path.join(ROOT, 'launch.html'));
-    for (const mirror of ['desktop/web-app/public/launch.html', 'desktop/web-app/build/launch.html', 'desktop/app-build/launch.html']) {
+    for (const mirror of presentCopies(['desktop/web-app/public/launch.html', 'desktop/web-app/build/launch.html', 'desktop/app-build/launch.html'])) {
       expect(fs.readFileSync(path.join(ROOT, mirror)).equals(rootBuf), `${mirror} mismatch`).toBe(true);
     }
   });
@@ -59,7 +60,7 @@ describe('Phase 21: Storage Bridge, Entry Pages & Standalone Providers Hardening
     expect(src).toContain("t.onabort = function () { reject(t.error || new Error('tx aborted')); };");
 
     const rootBuf = fs.readFileSync(path.join(ROOT, 'storage_bridge.html'));
-    for (const mirror of ['desktop/web-app/public/storage_bridge.html', 'desktop/web-app/build/storage_bridge.html', 'desktop/app-build/storage_bridge.html']) {
+    for (const mirror of presentCopies(['desktop/web-app/public/storage_bridge.html', 'desktop/web-app/build/storage_bridge.html', 'desktop/app-build/storage_bridge.html'])) {
       expect(fs.readFileSync(path.join(ROOT, mirror)).equals(rootBuf), `${mirror} mismatch`).toBe(true);
     }
   });

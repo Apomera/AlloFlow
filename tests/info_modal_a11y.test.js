@@ -19,10 +19,10 @@ describe('Info modal accessibility', () => {
   });
 
   it('lets populated modal searches consume Escape before the dialog closes', () => {
-    expect(source.match(/data-info-modal-escape-clears="true"\r?\n/g)).toHaveLength(2);
+    expect(source.match(/data-info-modal-escape-clears="true"\r?\n/g)).toHaveLength(3);
     expect(source).toContain(`event.target?.closest?.('[data-info-modal-escape-clears="true"]')`);
     expect(source).toContain('if (escapeClearTarget?.value) return');
-    expect(source.match(/if \(event.key === 'Escape' && (atlasQuery|featureQuery)\)/g)).toHaveLength(2);
+    expect(source.match(/if \(event.key === 'Escape' && (atlasQuery|featureQuery|libQuery)\)/g)).toHaveLength(3);
     expect(source.match(/event\.stopPropagation\(\)/g).length).toBeGreaterThanOrEqual(2);
   });
 
@@ -89,20 +89,20 @@ describe('Info modal accessibility', () => {
   });
 
   it('allows long open-source names and license badges to reflow at 320px', () => {
-    expect(source).toContain('min-w-0 flex flex-col sm:flex-row sm:items-start sm:justify-between');
     expect(source).toContain('min-w-0 break-words font-bold text-slate-800');
-    expect(source).toContain('max-w-full self-start sm:self-auto');
-    expect(source).toContain('whitespace-normal break-words');
+    // The license badge has its own line, so a long license never squeezes the name.
+    expect(source).toContain('inline-block max-w-full break-words text-xs font-semibold text-indigo-700');
     expect(source).not.toContain('whitespace-nowrap">{item.license}');
   });
 
   it('keeps clipped metadata, footnotes, and search placeholders at readable contrast', () => {
-    expect(source).toContain('text-[11px] text-slate-600 font-medium mb-2">{item.owner}');
+    expect(source).toContain('text-xs text-slate-600 font-medium mt-0.5">{item.owner}');
     expect(source).toContain("tracking-[0.2em] text-slate-600\">{t('about.atlas_journeys_eyebrow') || 'Cross-hub connections'}");
-    expect(source.match(/text-\[10px\] text-slate-600 leading-relaxed pt-1 border-t/g)).toHaveLength(3);
+    expect(source.match(/text-xs text-slate-600 leading-relaxed pt-3 border-t/g)).toHaveLength(2);
+    expect(source).not.toMatch(/text-\[10px\] text-slate-600 leading-relaxed/);
     // The accessibility footnote sits beside its "Report a barrier" button.
     expect(source).toContain('<p className="text-xs text-slate-600 leading-relaxed">\n          {t(\'about.a11y_footer\')');
-    expect(source.match(/placeholder:text-slate-600/g)).toHaveLength(2);
+    expect(source.match(/placeholder:text-slate-600/g)).toHaveLength(3);
     expect(source).not.toContain('placeholder:text-slate-400');
   });
 });

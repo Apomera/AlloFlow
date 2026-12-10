@@ -4,6 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve('.');
@@ -35,12 +36,12 @@ const REBUILT_BUNDLES = [
 
 const ALL_DELIVERABLES = [...CORE_MODULES, ...REBUILT_BUNDLES];
 
-const MIRROR_DIRS = [
+const MIRROR_DIRS = presentCopies([
   '.',
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build'
-];
+]);
 
 function sha256(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');

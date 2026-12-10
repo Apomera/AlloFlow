@@ -4795,152 +4795,759 @@
     {
       "term": "Sinoatrial (SA) Node",
       "definition": "Primary natural pacemaker located in the upper right atrium firing intrinsically at 60–100 bpm to initiate each normal sinus cardiac cycle.",
-      "unitId": "cet-d1-safety-anatomy-prep"
+      "unitId": "cet-d1-safety-anatomy-prep",
+      "id": "nha-cet-ekg-foundation-pilot-term-f40e24147587d089",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sinoatrial (sa) node"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cet-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-01",
+            "chapterTitle": "Chapter 1: Cardiac Anatomy, Conduction System, Patient Safety, Skin Prep & EKG Calibration",
+            "sectionId": "cet-ch-01-sec-02",
+            "sectionHeading": "Electrical Conduction System (SA/AV/His-Purkinje), Intrinsic Rates & Polarity",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Atrioventricular (AV) Node",
       "definition": "Conduction relay at the lower atrial septum that briefly slows impulses to permit complete ventricular filling and serves as a 40–60 bpm backup pacemaker.",
-      "unitId": "cet-d1-safety-anatomy-prep"
+      "unitId": "cet-d1-safety-anatomy-prep",
+      "id": "nha-cet-ekg-foundation-pilot-term-cf0de85e7ebcab19",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "atrioventricular (av) node"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cet-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-01",
+            "chapterTitle": "Chapter 1: Cardiac Anatomy, Conduction System, Patient Safety, Skin Prep & EKG Calibration",
+            "sectionId": "cet-ch-01-sec-02",
+            "sectionHeading": "Electrical Conduction System (SA/AV/His-Purkinje), Intrinsic Rates & Polarity",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Purkinje Fibers",
       "definition": "Specialized subendocardial conducting network distributing rapid excitation across both ventricles with an intrinsic tertiary escape rate of 20–40 bpm.",
-      "unitId": "cet-d1-safety-anatomy-prep"
+      "unitId": "cet-d1-safety-anatomy-prep",
+      "id": "nha-cet-ekg-foundation-pilot-term-86d732cc37a324b0",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "purkinje fibers"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cet-ch-01",
+          "cet-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-01",
+            "chapterTitle": "Chapter 1: Cardiac Anatomy, Conduction System, Patient Safety, Skin Prep & EKG Calibration",
+            "sectionId": "cet-ch-01-sec-02",
+            "sectionHeading": "Electrical Conduction System (SA/AV/His-Purkinje), Intrinsic Rates & Polarity",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cet-ch-04",
+            "chapterTitle": "Chapter 4: Ventricular & Lethal Arrhythmias, Acute Coronary Syndromes, Pacemakers & Clinical Pharmacology",
+            "sectionId": "cet-ch-04-sec-04",
+            "sectionHeading": "Cardiac Pacemakers & ICDs (Single/Dual-Chamber Spikes, Failure to Pace, Capture & Sense)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Depolarization & Repolarization",
       "definition": "Depolarization is the rapid sodium-driven reversal of resting membrane polarity initiating contraction; repolarization restores the negative resting electrical state via potassium efflux.",
-      "unitId": "cet-d1-safety-anatomy-prep"
+      "unitId": "cet-d1-safety-anatomy-prep",
+      "id": "nha-cet-ekg-foundation-pilot-term-10fa00d369b6c0ed"
     },
     {
       "term": "Relative Refractory Period",
       "definition": "Vulnerable window along the downslope of the T wave when cardiac cells are partially repolarized and a strong premature beat (R-on-T) can trigger ventricular fibrillation.",
-      "unitId": "cet-d1-safety-anatomy-prep"
+      "unitId": "cet-d1-safety-anatomy-prep",
+      "id": "nha-cet-ekg-foundation-pilot-term-e781ba3a13afab17",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "relative refractory period"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cet-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-01",
+            "chapterTitle": "Chapter 1: Cardiac Anatomy, Conduction System, Patient Safety, Skin Prep & EKG Calibration",
+            "sectionId": "cet-ch-01-sec-02",
+            "sectionHeading": "Electrical Conduction System (SA/AV/His-Purkinje), Intrinsic Rates & Polarity",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Standardization Calibration Mark",
       "definition": "Rectangular reference pulse on the EKG printout measuring 10 mm high (1.0 mV at 10 mm/mV) and 5 mm wide (0.20 s at 25 mm/s) verifying accurate machine calibration.",
-      "unitId": "cet-d1-safety-anatomy-prep"
+      "unitId": "cet-d1-safety-anatomy-prep",
+      "id": "nha-cet-ekg-foundation-pilot-term-8e4aa0a3afe05231"
     },
     {
       "term": "Semi-Fowler Position",
       "definition": "Elevated head-of-bed posture at 30°–45° used instead of flat supine positioning for EKG patients experiencing dyspnea, COPD, or orthopnea.",
-      "unitId": "cet-d1-safety-anatomy-prep"
+      "unitId": "cet-d1-safety-anatomy-prep",
+      "id": "nha-cet-ekg-foundation-pilot-term-05c7435cc513a960",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "semi-fowler position"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cet-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-01",
+            "chapterTitle": "Chapter 1: Cardiac Anatomy, Conduction System, Patient Safety, Skin Prep & EKG Calibration",
+            "sectionId": "cet-ch-01-sec-04",
+            "sectionHeading": "Baseline Vital Signs, Skin Preparation (Alcohol, Dry Abrasion, Clipping) & Positioning",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Einthoven Triangle",
       "definition": "Imaginary equilateral electrical triangle formed by bipolar limb leads I (RA–LA), II (RA–LL), and III (LA–LL) across the frontal plane of the body.",
-      "unitId": "cet-d2-acquisition-leads-testing"
+      "unitId": "cet-d2-acquisition-leads-testing",
+      "id": "nha-cet-ekg-foundation-pilot-term-efa6d2db5e304405",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "einthoven triangle"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cet-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-02",
+            "chapterTitle": "Chapter 2: 12-Lead & Modified Placements, Artifacts, Ambulatory Monitoring & Stress Testing",
+            "sectionId": "cet-ch-02-sec-01",
+            "sectionHeading": "Standard 12-Lead Placement (Einthoven Bipolar, Augmented Unipolar & Precordial V1–V6)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Precordial Leads (V1–V6)",
       "definition": "Six unipolar chest leads viewing the heart across the horizontal plane from the fourth and fifth intercostal spaces across the anterior and left lateral chest wall.",
-      "unitId": "cet-d2-acquisition-leads-testing"
+      "unitId": "cet-d2-acquisition-leads-testing",
+      "id": "nha-cet-ekg-foundation-pilot-term-8c26a5be93dbbe9d"
     },
     {
       "term": "Dextrocardia",
       "definition": "Rare congenital mirror-image placement of the heart in the right hemithorax requiring right-sided precordial leads (V1R–V6R) and reversed RA/LA limb leads.",
-      "unitId": "cet-d2-acquisition-leads-testing"
+      "unitId": "cet-d2-acquisition-leads-testing",
+      "id": "nha-cet-ekg-foundation-pilot-term-268b08a9ccfbf82c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dextrocardia"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cet-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-02",
+            "chapterTitle": "Chapter 2: 12-Lead & Modified Placements, Artifacts, Ambulatory Monitoring & Stress Testing",
+            "sectionId": "cet-ch-02-sec-02",
+            "sectionHeading": "Modified Placements (Dextrocardia V1R–V6R, Posterior V7–V9, Pediatric, Amputee & Mastectomy)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Somatic Tremor Artifact",
       "definition": "Irregular, jagged, uneven baseline deflections produced by skeletal muscle movement such as shivering, anxiety, talking, or Parkinsonian tremor.",
-      "unitId": "cet-d2-acquisition-leads-testing"
+      "unitId": "cet-d2-acquisition-leads-testing",
+      "id": "nha-cet-ekg-foundation-pilot-term-c9c0119dc7a3b013",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "somatic tremor artifact"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cet-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-02",
+            "chapterTitle": "Chapter 2: 12-Lead & Modified Placements, Artifacts, Ambulatory Monitoring & Stress Testing",
+            "sectionId": "cet-ch-02-sec-03",
+            "sectionHeading": "Artifact Identification & Resolution (Somatic Tremor, Wandering Baseline, 60-Hz AC & Lead Reversal)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Wandering Baseline",
       "definition": "Slow undulating upward and downward drift of the isoelectric tracing caused by poor skin preparation, lotions, loose electrodes, cable tension, or deep respiration.",
-      "unitId": "cet-d2-acquisition-leads-testing"
+      "unitId": "cet-d2-acquisition-leads-testing",
+      "id": "nha-cet-ekg-foundation-pilot-term-3e3d6828ce24bfc5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "wandering baseline"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cet-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-02",
+            "chapterTitle": "Chapter 2: 12-Lead & Modified Placements, Artifacts, Ambulatory Monitoring & Stress Testing",
+            "sectionId": "cet-ch-02-sec-03",
+            "sectionHeading": "Artifact Identification & Resolution (Somatic Tremor, Wandering Baseline, 60-Hz AC & Lead Reversal)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "60-Hz AC Interference",
       "definition": "Uniform, regular, dense fuzzy baseline oscillation caused by nearby ungrounded electrical devices, wall outlets, bed motors, or power cables crossing lead wires.",
-      "unitId": "cet-d2-acquisition-leads-testing"
+      "unitId": "cet-d2-acquisition-leads-testing",
+      "id": "nha-cet-ekg-foundation-pilot-term-819e5fd1a0d12691"
     },
     {
       "term": "Holter Monitor",
       "definition": "Portable 5-lead continuous ambulatory EKG recorder worn for 24–48 hours paired with a patient symptom diary and event marker to detect intermittent arrhythmias.",
-      "unitId": "cet-d2-acquisition-leads-testing"
+      "unitId": "cet-d2-acquisition-leads-testing",
+      "id": "nha-cet-ekg-foundation-pilot-term-f42414bfe2ee35d7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "holter monitor"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cet-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-02",
+            "chapterTitle": "Chapter 2: 12-Lead & Modified Placements, Artifacts, Ambulatory Monitoring & Stress Testing",
+            "sectionId": "cet-ch-02-sec-04",
+            "sectionHeading": "Ambulatory Monitoring (Holter 24–48 hr 5-Lead, Event/Loop Recorders, Telemetry & Diary Rules)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Bruce Protocol",
       "definition": "Standard graded treadmill exercise stress test advancing speed and incline every 3 minutes toward 85% of age-predicted maximum heart rate (220 − Age).",
-      "unitId": "cet-d2-acquisition-leads-testing"
+      "unitId": "cet-d2-acquisition-leads-testing",
+      "id": "nha-cet-ekg-foundation-pilot-term-e4a438e133657b28",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "bruce protocol"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cet-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-02",
+            "chapterTitle": "Chapter 2: 12-Lead & Modified Placements, Artifacts, Ambulatory Monitoring & Stress Testing",
+            "sectionId": "cet-ch-02-sec-05",
+            "sectionHeading": "Exercise & Pharmacologic Stress Testing (Bruce Protocol, Target HR, Contraindications & Stop Criteria)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "PR Interval",
       "definition": "Horizontal duration from the onset of the P wave to the onset of the QRS complex representing atrial depolarization plus AV nodal delay; normal adult range is 0.12–0.20 seconds.",
-      "unitId": "cet-d3-waveforms-supraventricular"
+      "unitId": "cet-d3-waveforms-supraventricular",
+      "id": "nha-cet-ekg-foundation-pilot-term-888a32435ed5a8af",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pr interval"
+        ],
+        "occurrenceCount": 8,
+        "chapterIds": [
+          "cet-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-03",
+            "chapterTitle": "Chapter 3: Systematic Rhythm Analysis, Sinus, Atrial, Junctional Rhythms & AV Heart Blocks",
+            "sectionId": "cet-ch-03-sec-01",
+            "sectionHeading": "Systematic 5-Step Rhythm Analysis, Normal Intervals (PR/QRS/QT/ST/T/U) & Heart Rate Methods",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "cet-ch-03",
+            "chapterTitle": "Chapter 3: Systematic Rhythm Analysis, Sinus, Atrial, Junctional Rhythms & AV Heart Blocks",
+            "sectionId": "cet-ch-03-sec-02",
+            "sectionHeading": "Sinus Rhythms (NSR, Sinus Bradycardia, Tachycardia, Arrhythmia, Arrest/Pause & Sick Sinus)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cet-ch-03",
+            "chapterTitle": "Chapter 3: Systematic Rhythm Analysis, Sinus, Atrial, Junctional Rhythms & AV Heart Blocks",
+            "sectionId": "cet-ch-03-sec-04",
+            "sectionHeading": "Junctional Rhythms (PJC, Junctional Escape 40–60, Accelerated 60–100 & Junctional Tachycardia)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cet-ch-03",
+            "chapterTitle": "Chapter 3: Systematic Rhythm Analysis, Sinus, Atrial, Junctional Rhythms & AV Heart Blocks",
+            "sectionId": "cet-ch-03-sec-05",
+            "sectionHeading": "Atrioventricular (AV) Heart Blocks (1st-Degree, 2nd-Degree Type I/II & 3rd-Degree Complete)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "QRS Complex",
       "definition": "Waveform representing rapid ventricular depolarization (normal adult width 0.06–0.10 seconds); widening >= 0.12 seconds indicates bundle branch block or ventricular origin.",
-      "unitId": "cet-d3-waveforms-supraventricular"
+      "unitId": "cet-d3-waveforms-supraventricular",
+      "id": "nha-cet-ekg-foundation-pilot-term-bac7502afe4a3717",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "qrs complex"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "cet-ch-03",
+          "cet-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-03",
+            "chapterTitle": "Chapter 3: Systematic Rhythm Analysis, Sinus, Atrial, Junctional Rhythms & AV Heart Blocks",
+            "sectionId": "cet-ch-03-sec-01",
+            "sectionHeading": "Systematic 5-Step Rhythm Analysis, Normal Intervals (PR/QRS/QT/ST/T/U) & Heart Rate Methods",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cet-ch-03",
+            "chapterTitle": "Chapter 3: Systematic Rhythm Analysis, Sinus, Atrial, Junctional Rhythms & AV Heart Blocks",
+            "sectionId": "cet-ch-03-sec-04",
+            "sectionHeading": "Junctional Rhythms (PJC, Junctional Escape 40–60, Accelerated 60–100 & Junctional Tachycardia)",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "cet-ch-04",
+            "chapterTitle": "Chapter 4: Ventricular & Lethal Arrhythmias, Acute Coronary Syndromes, Pacemakers & Clinical Pharmacology",
+            "sectionId": "cet-ch-04-sec-04",
+            "sectionHeading": "Cardiac Pacemakers & ICDs (Single/Dual-Chamber Spikes, Failure to Pace, Capture & Sense)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cet-ch-04",
+            "chapterTitle": "Chapter 4: Ventricular & Lethal Arrhythmias, Acute Coronary Syndromes, Pacemakers & Clinical Pharmacology",
+            "sectionId": "cet-ch-04-sec-05",
+            "sectionHeading": "Cardiac Medications (Digoxin, Beta/CCB, QT Drugs), Electrolytes (K+) & Emergency Escalation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Bazett QTc Interval",
       "definition": "Heart-rate-corrected QT interval computed as QT / sqrt(RR) assessing total ventricular electrical systole; prolongation > 0.47–0.50 s elevates risk of Torsades de Pointes.",
-      "unitId": "cet-d3-waveforms-supraventricular"
+      "unitId": "cet-d3-waveforms-supraventricular",
+      "id": "nha-cet-ekg-foundation-pilot-term-022d3b6a6b504db4"
     },
     {
       "term": "Atrial Flutter",
       "definition": "Macro-reentrant atrial tachyarrhythmia firing regularly at 250–350 bpm with classic uniform sawtooth F-waves and fixed or variable AV conduction ratios.",
-      "unitId": "cet-d3-waveforms-supraventricular"
+      "unitId": "cet-d3-waveforms-supraventricular",
+      "id": "nha-cet-ekg-foundation-pilot-term-465ea2309d026c77",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "atrial flutter"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cet-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-03",
+            "chapterTitle": "Chapter 3: Systematic Rhythm Analysis, Sinus, Atrial, Junctional Rhythms & AV Heart Blocks",
+            "sectionId": "cet-ch-03-sec-03",
+            "sectionHeading": "Atrial Arrhythmias (PACs, WAP, MAT, SVT, Atrial Flutter Sawtooth & Atrial Fibrillation)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Atrial Fibrillation (A-Fib)",
       "definition": "Chaotic atrial rhythm featuring absent P waves, wavy fibrillatory baseline undulations, and an irregularly irregular ventricular R–R rhythm predisposing to thromboembolic stroke.",
-      "unitId": "cet-d3-waveforms-supraventricular"
+      "unitId": "cet-d3-waveforms-supraventricular",
+      "id": "nha-cet-ekg-foundation-pilot-term-8304f6e512b11aec",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "atrial fibrillation (a-fib)",
+          "atrial fibrillation",
+          "a-fib"
+        ],
+        "occurrenceCount": 7,
+        "chapterIds": [
+          "cet-ch-02",
+          "cet-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-02",
+            "chapterTitle": "Chapter 2: 12-Lead & Modified Placements, Artifacts, Ambulatory Monitoring & Stress Testing",
+            "sectionId": "cet-ch-02-sec-03",
+            "sectionHeading": "Artifact Identification & Resolution (Somatic Tremor, Wandering Baseline, 60-Hz AC & Lead Reversal)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cet-ch-02",
+            "chapterTitle": "Chapter 2: 12-Lead & Modified Placements, Artifacts, Ambulatory Monitoring & Stress Testing",
+            "sectionId": "cet-ch-02-sec-04",
+            "sectionHeading": "Ambulatory Monitoring (Holter 24–48 hr 5-Lead, Event/Loop Recorders, Telemetry & Diary Rules)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cet-ch-03",
+            "chapterTitle": "Chapter 3: Systematic Rhythm Analysis, Sinus, Atrial, Junctional Rhythms & AV Heart Blocks",
+            "sectionId": "cet-ch-03-sec-01",
+            "sectionHeading": "Systematic 5-Step Rhythm Analysis, Normal Intervals (PR/QRS/QT/ST/T/U) & Heart Rate Methods",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cet-ch-03",
+            "chapterTitle": "Chapter 3: Systematic Rhythm Analysis, Sinus, Atrial, Junctional Rhythms & AV Heart Blocks",
+            "sectionId": "cet-ch-03-sec-02",
+            "sectionHeading": "Sinus Rhythms (NSR, Sinus Bradycardia, Tachycardia, Arrhythmia, Arrest/Pause & Sick Sinus)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cet-ch-03",
+            "chapterTitle": "Chapter 3: Systematic Rhythm Analysis, Sinus, Atrial, Junctional Rhythms & AV Heart Blocks",
+            "sectionId": "cet-ch-03-sec-03",
+            "sectionHeading": "Atrial Arrhythmias (PACs, WAP, MAT, SVT, Atrial Flutter Sawtooth & Atrial Fibrillation)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Multifocal Atrial Tachycardia (MAT)",
       "definition": "Irregular narrow-complex tachycardia (>100 bpm) showing at least three distinct P-wave morphologies on the same tracing, strongly associated with severe COPD.",
-      "unitId": "cet-d3-waveforms-supraventricular"
+      "unitId": "cet-d3-waveforms-supraventricular",
+      "id": "nha-cet-ekg-foundation-pilot-term-839b7d28e263f8cb",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "multifocal atrial tachycardia (mat)",
+          "multifocal atrial tachycardia",
+          "mat"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cet-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-03",
+            "chapterTitle": "Chapter 3: Systematic Rhythm Analysis, Sinus, Atrial, Junctional Rhythms & AV Heart Blocks",
+            "sectionId": "cet-ch-03-sec-03",
+            "sectionHeading": "Atrial Arrhythmias (PACs, WAP, MAT, SVT, Atrial Flutter Sawtooth & Atrial Fibrillation)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Mobitz Type I (Wenckebach)",
       "definition": "Second-degree AV heart block showing progressive beat-to-beat PR interval prolongation culminating in a non-conducted P wave (dropped QRS) and irregular grouped beating.",
-      "unitId": "cet-d3-waveforms-supraventricular"
+      "unitId": "cet-d3-waveforms-supraventricular",
+      "id": "nha-cet-ekg-foundation-pilot-term-807186f081cb9bf8",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "mobitz type i (wenckebach)",
+          "mobitz type i",
+          "wenckebach"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cet-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-03",
+            "chapterTitle": "Chapter 3: Systematic Rhythm Analysis, Sinus, Atrial, Junctional Rhythms & AV Heart Blocks",
+            "sectionId": "cet-ch-03-sec-05",
+            "sectionHeading": "Atrioventricular (AV) Heart Blocks (1st-Degree, 2nd-Degree Type I/II & 3rd-Degree Complete)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Mobitz Type II AV Block",
       "definition": "High-grade infranodal second-degree AV block characterized by strictly constant PR intervals on conducted beats punctuated by abrupt dropped QRS complexes.",
-      "unitId": "cet-d3-waveforms-supraventricular"
+      "unitId": "cet-d3-waveforms-supraventricular",
+      "id": "nha-cet-ekg-foundation-pilot-term-e768f010fe7d8018"
     },
     {
       "term": "Third-Degree (Complete) AV Block",
       "definition": "Total failure of atrial-to-ventricular impulse transmission producing complete AV dissociation with independent regular P–P waves and a slow regular escape R–R rhythm.",
-      "unitId": "cet-d3-waveforms-supraventricular"
+      "unitId": "cet-d3-waveforms-supraventricular",
+      "id": "nha-cet-ekg-foundation-pilot-term-1979a190f1d964fb",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "third-degree (complete) av block"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cet-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-03",
+            "chapterTitle": "Chapter 3: Systematic Rhythm Analysis, Sinus, Atrial, Junctional Rhythms & AV Heart Blocks",
+            "sectionId": "cet-ch-03-sec-05",
+            "sectionHeading": "Atrioventricular (AV) Heart Blocks (1st-Degree, 2nd-Degree Type I/II & 3rd-Degree Complete)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "R-on-T Phenomenon",
       "definition": "Dangerous premature ventricular contraction landing directly upon the vulnerable relative refractory downslope of the preceding T wave, risking immediate ventricular fibrillation.",
-      "unitId": "cet-d4-ventricular-ischemia-pacers"
+      "unitId": "cet-d4-ventricular-ischemia-pacers",
+      "id": "nha-cet-ekg-foundation-pilot-term-b9e52a1886cd23aa",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "r-on-t phenomenon"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cet-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-04",
+            "chapterTitle": "Chapter 4: Ventricular & Lethal Arrhythmias, Acute Coronary Syndromes, Pacemakers & Clinical Pharmacology",
+            "sectionId": "cet-ch-04-sec-01",
+            "sectionHeading": "Ventricular Arrhythmias (Unifocal/Multifocal PVCs, Bigeminy, Couplets, R-on-T, IVR & AIVR)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Torsades de Pointes",
       "definition": "Life-threatening polymorphic ventricular tachycardia whose wide QRS axes twist smoothly around the isoelectric baseline, classically linked to prolonged QT interval or hypomagnesemia.",
-      "unitId": "cet-d4-ventricular-ischemia-pacers"
+      "unitId": "cet-d4-ventricular-ischemia-pacers",
+      "id": "nha-cet-ekg-foundation-pilot-term-cf751e55a5a9633f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "torsades de pointes"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "cet-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-04",
+            "chapterTitle": "Chapter 4: Ventricular & Lethal Arrhythmias, Acute Coronary Syndromes, Pacemakers & Clinical Pharmacology",
+            "sectionId": "cet-ch-04-sec-02",
+            "sectionHeading": "Lethal & Life-Threatening Arrhythmias (VT, Torsades de Pointes, V-Fib, Asystole & PEA)",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "cet-ch-04",
+            "chapterTitle": "Chapter 4: Ventricular & Lethal Arrhythmias, Acute Coronary Syndromes, Pacemakers & Clinical Pharmacology",
+            "sectionId": "cet-ch-04-sec-05",
+            "sectionHeading": "Cardiac Medications (Digoxin, Beta/CCB, QT Drugs), Electrolytes (K+) & Emergency Escalation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Pulseless Electrical Activity (PEA)",
       "definition": "Non-shockable cardiac arrest state displaying an organized electrical rhythm on the EKG monitor despite complete absence of a palpable pulse or effective mechanical perfusion.",
-      "unitId": "cet-d4-ventricular-ischemia-pacers"
+      "unitId": "cet-d4-ventricular-ischemia-pacers",
+      "id": "nha-cet-ekg-foundation-pilot-term-df73f002fc35b383",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pulseless electrical activity (pea)",
+          "pulseless electrical activity",
+          "pea"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "cet-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-04",
+            "chapterTitle": "Chapter 4: Ventricular & Lethal Arrhythmias, Acute Coronary Syndromes, Pacemakers & Clinical Pharmacology",
+            "sectionId": "cet-ch-04-sec-02",
+            "sectionHeading": "Lethal & Life-Threatening Arrhythmias (VT, Torsades de Pointes, V-Fib, Asystole & PEA)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Pathologic Q Wave",
       "definition": "Abnormally wide (>= 0.04 s) and/or deep (>= 25%–33% of R wave height) negative initial QRS deflection signifying transmural myocardial necrosis or prior infarction.",
-      "unitId": "cet-d4-ventricular-ischemia-pacers"
+      "unitId": "cet-d4-ventricular-ischemia-pacers",
+      "id": "nha-cet-ekg-foundation-pilot-term-c7208e3f7a586905",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pathologic q wave"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cet-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-04",
+            "chapterTitle": "Chapter 4: Ventricular & Lethal Arrhythmias, Acute Coronary Syndromes, Pacemakers & Clinical Pharmacology",
+            "sectionId": "cet-ch-04-sec-03",
+            "sectionHeading": "Acute Coronary Syndromes (Ischemia, Injury ST Elevation, Infarction Q Waves & Contiguous Walls)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Failure to Capture",
       "definition": "Pacemaker malfunction in which sharp vertical electrical pacing spikes appear on the EKG tracing without triggering any subsequent atrial P wave or ventricular QRS depolarization.",
-      "unitId": "cet-d4-ventricular-ischemia-pacers"
+      "unitId": "cet-d4-ventricular-ischemia-pacers",
+      "id": "nha-cet-ekg-foundation-pilot-term-873f7d7db1b33cb2",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "failure to capture"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cet-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-04",
+            "chapterTitle": "Chapter 4: Ventricular & Lethal Arrhythmias, Acute Coronary Syndromes, Pacemakers & Clinical Pharmacology",
+            "sectionId": "cet-ch-04-sec-04",
+            "sectionHeading": "Cardiac Pacemakers & ICDs (Single/Dual-Chamber Spikes, Failure to Pace, Capture & Sense)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Failure to Sense (Undersensing)",
       "definition": "Pacemaker malfunction in which the device fails to detect native cardiac complexes and discharges extraneous pacing spikes directly onto intrinsic QRS complexes or vulnerable T waves.",
-      "unitId": "cet-d4-ventricular-ischemia-pacers"
+      "unitId": "cet-d4-ventricular-ischemia-pacers",
+      "id": "nha-cet-ekg-foundation-pilot-term-711e4556d0cb7ee2",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "failure to sense (undersensing)",
+          "failure to sense",
+          "undersensing"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cet-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cet-ch-04",
+            "chapterTitle": "Chapter 4: Ventricular & Lethal Arrhythmias, Acute Coronary Syndromes, Pacemakers & Clinical Pharmacology",
+            "sectionId": "cet-ch-04-sec-04",
+            "sectionHeading": "Cardiac Pacemakers & ICDs (Single/Dual-Chamber Spikes, Failure to Pace, Capture & Sense)",
+            "occurrences": 2
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7223,5 +7830,1400 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cet-diag-01-conduction-calibration",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cet-diag-01-conduction-calibration@cet-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/nha_cet_ekg_foundation_pilot_learning_library.json#diagrams/cet-diag-01-conduction-calibration",
+      "title": "Cardiac Conduction Hierarchy (SA/AV/Purkinje) & EKG Grid Calibration",
+      "caption": "Visual reference linking intrinsic pacemaker rates (SA 60–100, AV 40–60, Purkinje 20–40 bpm) with standard 25 mm/s and 10 mm/mV EKG paper box measurements.",
+      "description": "Diagram summarizing the cardiac conduction pathway from the SA node at 60 to 100 bpm through the AV junction at 40 to 60 bpm and Purkinje fibers at 20 to 40 bpm, paired with standard 25 mm/s time boxes (0.04 s small, 0.20 s large) and 10 mm/mV calibration mark dimensions.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Cardiac Conduction Hierarchy & Standard EKG Calibration"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Intrinsic Pacemaker Ladder"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "102"
+            },
+            "text": "1. SA Node (Primary): 60–100 bpm"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "128"
+            },
+            "text": "2. AV Junction (Backup): 40–60 bpm"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "154"
+            },
+            "text": "3. Bundle of His -> L/R Bundle Branches"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "180"
+            },
+            "text": "4. Purkinje Fibers (Escape): 20–40 bpm"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "212"
+            },
+            "text": "S1 = AV Valve Closure · S2 = Semilunar Closure"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Standard EKG Grid (25 mm/s · 10 mm/mV)"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "102"
+            },
+            "text": "Calibration Mark: 10 mm Tall x 5 mm Wide"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "128"
+            },
+            "text": "Small Box (1 mm): 0.04 s · 0.1 mV"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "154"
+            },
+            "text": "Large Box (5 mm): 0.20 s · 0.5 mV"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "180"
+            },
+            "text": "50 mm/s = 0.02 s/sb · 5 mm/mV = Half Gain"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "212"
+            },
+            "text": "Skin Prep: 70% Alcohol -> Dry -> Gauze -> Clip Hair"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Cardiac Conduction Hierarchy & Standard EKG Calibration"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Intrinsic Pacemaker Ladder"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "1. SA Node (Primary): 60–100 bpm"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "2. AV Junction (Backup): 40–60 bpm"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "3. Bundle of His -> L/R Bundle Branches"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "4. Purkinje Fibers (Escape): 20–40 bpm"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "S1 = AV Valve Closure · S2 = Semilunar Closure"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Standard EKG Grid (25 mm/s · 10 mm/mV)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Calibration Mark: 10 mm Tall x 5 mm Wide"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Small Box (1 mm): 0.04 s · 0.1 mV"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Large Box (5 mm): 0.20 s · 0.5 mV"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "50 mm/s = 0.02 s/sb · 5 mm/mV = Half Gain"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Skin Prep: 70% Alcohol -> Dry -> Gauze -> Clip Hair"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Cardiac Conduction Hierarchy (SA/AV/Purkinje) & EKG Grid Calibration",
+        "caption": "Visual reference linking intrinsic pacemaker rates (SA 60–100, AV 40–60, Purkinje 20–40 bpm) with standard 25 mm/s and 10 mm/mV EKG paper box measurements.",
+        "description": "Diagram summarizing the cardiac conduction pathway from the SA node at 60 to 100 bpm through the AV junction at 40 to 60 bpm and Purkinje fibers at 20 to 40 bpm, paired with standard 25 mm/s time boxes (0.04 s small, 0.20 s large) and 10 mm/mV calibration mark dimensions.",
+        "orderedLabels": [
+          "Cardiac Conduction Hierarchy & Standard EKG Calibration",
+          "Intrinsic Pacemaker Ladder",
+          "1. SA Node (Primary): 60–100 bpm",
+          "2. AV Junction (Backup): 40–60 bpm",
+          "3. Bundle of His -> L/R Bundle Branches",
+          "4. Purkinje Fibers (Escape): 20–40 bpm",
+          "S1 = AV Valve Closure · S2 = Semilunar Closure",
+          "Standard EKG Grid (25 mm/s · 10 mm/mV)",
+          "Calibration Mark: 10 mm Tall x 5 mm Wide",
+          "Small Box (1 mm): 0.04 s · 0.1 mV",
+          "Large Box (5 mm): 0.20 s · 0.5 mV",
+          "50 mm/s = 0.02 s/sb · 5 mm/mV = Half Gain",
+          "Skin Prep: 70% Alcohol -> Dry -> Gauze -> Clip Hair"
+        ],
+        "orderedText": "Title: Cardiac Conduction Hierarchy (SA/AV/Purkinje) & EKG Grid Calibration\n\nCaption: Visual reference linking intrinsic pacemaker rates (SA 60–100, AV 40–60, Purkinje 20–40 bpm) with standard 25 mm/s and 10 mm/mV EKG paper box measurements.\n\nDescription: Diagram summarizing the cardiac conduction pathway from the SA node at 60 to 100 bpm through the AV junction at 40 to 60 bpm and Purkinje fibers at 20 to 40 bpm, paired with standard 25 mm/s time boxes (0.04 s small, 0.20 s large) and 10 mm/mV calibration mark dimensions.\n\nDiagram labels in source reading order:\n1. Cardiac Conduction Hierarchy & Standard EKG Calibration\n2. Intrinsic Pacemaker Ladder\n3. 1. SA Node (Primary): 60–100 bpm\n4. 2. AV Junction (Backup): 40–60 bpm\n5. 3. Bundle of His -> L/R Bundle Branches\n6. 4. Purkinje Fibers (Escape): 20–40 bpm\n7. S1 = AV Valve Closure · S2 = Semilunar Closure\n8. Standard EKG Grid (25 mm/s · 10 mm/mV)\n9. Calibration Mark: 10 mm Tall x 5 mm Wide\n10. Small Box (1 mm): 0.04 s · 0.1 mV\n11. Large Box (5 mm): 0.20 s · 0.5 mV\n12. 50 mm/s = 0.02 s/sb · 5 mm/mV = Half Gain\n13. Skin Prep: 70% Alcohol -> Dry -> Gauze -> Clip Hair"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "de3f98d110f05a63046bc9b17234bb2ea2d7cba27415b0279575efdf4117a604",
+        "legacyMetadata": "5dcc76a3f5352c9cbdd232b32c92fab15a3d3fa2863dc9cfe0b51d55946782f4",
+        "nativeVector": "d85ac7242ff29626239d2d0bf9c2d25449343124df8d67c3fac31d1ca15ee013",
+        "orderedLabels": "f7ae1b74b4024c8947dd6db1639182e91c734512c4c882bfb016c7e1a97409b5",
+        "completeTextAlternative": "dd27b2a50041d3138235fed7d21880896f650232d435d62ecd9c45b7ccbe8557"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cet-diag-02-leads-artifacts-stress",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cet-diag-02-leads-artifacts-stress@cet-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/nha_cet_ekg_foundation_pilot_learning_library.json#diagrams/cet-diag-02-leads-artifacts-stress",
+      "title": "12-Lead Precordial Landmarks, Artifact Resolution & Stress Test Limits",
+      "caption": "Visual acquisition guide mapping V1–V6 intercostal landmarks, modified leads, artifact troubleshooting, and Bruce stress testing target HR and stop triggers.",
+      "description": "Diagram detailing precordial electrode positions V1 through V6 across the fourth and fifth intercostal spaces, somatic versus wandering baseline versus 60-Hz AC artifacts, and stress test target heart rate and termination criteria.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "12-Lead Placement, Artifacts & Stress Testing"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Precordial V1–V6 & Modified Leads"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "V1: 4th ICS RSB · V2: 4th ICS LSB"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "V3: Midway V2–V4 · V4: 5th ICS MCL"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "V5: 5th ICS AAL · V6: 5th ICS MAL"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "176"
+            },
+            "text": "Dextrocardia: V1R–V6R · Posterior: V7–V9"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "206"
+            },
+            "text": "RA/LA Swap = Neg Lead I + Pos aVR (Normal V1–V6)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Artifacts, Holter & Stress Testing"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Somatic = Jagged · Wandering = Drift · AC = Fuzz"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Holter: 24–48h · Diary · No Shower/Magnets"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Target HR = (220 - Age) x 85% · Bruce 3 min"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "176"
+            },
+            "text": "STOP: ST Elev, SBP Drop >10, VT, Angina"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "206"
+            },
+            "text": "Adenosine/Regadenoson Stress: No Caffeine 12–24h"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "12-Lead Placement, Artifacts & Stress Testing"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Precordial V1–V6 & Modified Leads"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "V1: 4th ICS RSB · V2: 4th ICS LSB"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "V3: Midway V2–V4 · V4: 5th ICS MCL"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "V5: 5th ICS AAL · V6: 5th ICS MAL"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Dextrocardia: V1R–V6R · Posterior: V7–V9"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "RA/LA Swap = Neg Lead I + Pos aVR (Normal V1–V6)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Artifacts, Holter & Stress Testing"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Somatic = Jagged · Wandering = Drift · AC = Fuzz"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Holter: 24–48h · Diary · No Shower/Magnets"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Target HR = (220 - Age) x 85% · Bruce 3 min"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "STOP: ST Elev, SBP Drop >10, VT, Angina"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Adenosine/Regadenoson Stress: No Caffeine 12–24h"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "12-Lead Precordial Landmarks, Artifact Resolution & Stress Test Limits",
+        "caption": "Visual acquisition guide mapping V1–V6 intercostal landmarks, modified leads, artifact troubleshooting, and Bruce stress testing target HR and stop triggers.",
+        "description": "Diagram detailing precordial electrode positions V1 through V6 across the fourth and fifth intercostal spaces, somatic versus wandering baseline versus 60-Hz AC artifacts, and stress test target heart rate and termination criteria.",
+        "orderedLabels": [
+          "12-Lead Placement, Artifacts & Stress Testing",
+          "Precordial V1–V6 & Modified Leads",
+          "V1: 4th ICS RSB · V2: 4th ICS LSB",
+          "V3: Midway V2–V4 · V4: 5th ICS MCL",
+          "V5: 5th ICS AAL · V6: 5th ICS MAL",
+          "Dextrocardia: V1R–V6R · Posterior: V7–V9",
+          "RA/LA Swap = Neg Lead I + Pos aVR (Normal V1–V6)",
+          "Artifacts, Holter & Stress Testing",
+          "Somatic = Jagged · Wandering = Drift · AC = Fuzz",
+          "Holter: 24–48h · Diary · No Shower/Magnets",
+          "Target HR = (220 - Age) x 85% · Bruce 3 min",
+          "STOP: ST Elev, SBP Drop >10, VT, Angina",
+          "Adenosine/Regadenoson Stress: No Caffeine 12–24h"
+        ],
+        "orderedText": "Title: 12-Lead Precordial Landmarks, Artifact Resolution & Stress Test Limits\n\nCaption: Visual acquisition guide mapping V1–V6 intercostal landmarks, modified leads, artifact troubleshooting, and Bruce stress testing target HR and stop triggers.\n\nDescription: Diagram detailing precordial electrode positions V1 through V6 across the fourth and fifth intercostal spaces, somatic versus wandering baseline versus 60-Hz AC artifacts, and stress test target heart rate and termination criteria.\n\nDiagram labels in source reading order:\n1. 12-Lead Placement, Artifacts & Stress Testing\n2. Precordial V1–V6 & Modified Leads\n3. V1: 4th ICS RSB · V2: 4th ICS LSB\n4. V3: Midway V2–V4 · V4: 5th ICS MCL\n5. V5: 5th ICS AAL · V6: 5th ICS MAL\n6. Dextrocardia: V1R–V6R · Posterior: V7–V9\n7. RA/LA Swap = Neg Lead I + Pos aVR (Normal V1–V6)\n8. Artifacts, Holter & Stress Testing\n9. Somatic = Jagged · Wandering = Drift · AC = Fuzz\n10. Holter: 24–48h · Diary · No Shower/Magnets\n11. Target HR = (220 - Age) x 85% · Bruce 3 min\n12. STOP: ST Elev, SBP Drop >10, VT, Angina\n13. Adenosine/Regadenoson Stress: No Caffeine 12–24h"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "2b96bc6c5d37e0d0ada36a49b5fccd2aeeec68a0f69b15978fb7d7c37d201cda",
+        "legacyMetadata": "ad8252b9bcf4f4f72191bd9f2cc7a7c0d127e6c7740ad91c4ac3114d91ab1dea",
+        "nativeVector": "edc1b3d339cc66afc6d4531cf774c255f4847b6d04e21d613faf4d69ecb09db4",
+        "orderedLabels": "2e096c3e2152709946e5f349e8e7b10648ba0464137ac58748d65a774731b9da",
+        "completeTextAlternative": "fcf8918ed841072c167c8dad62e82c665843e39bfc536d7c062129f8078fbfdb"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cet-diag-03-intervals-supraventricular-avb",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cet-diag-03-intervals-supraventricular-avb@cet-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/nha_cet_ekg_foundation_pilot_learning_library.json#diagrams/cet-diag-03-intervals-supraventricular-avb",
+      "title": "5-Step Rhythm Analysis, Normal Intervals & AV Heart Block Decision Matrix",
+      "caption": "Visual decision guide pairing PR/QRS/QT normal boundaries and heart-rate formulas with atrial, junctional, and 1st-, 2nd-, and 3rd-degree AV block signatures.",
+      "description": "Diagram listing normal PR interval 0.12 to 0.20 s, normal QRS 0.06 to 0.10 s, heart rate formulas (1500/small, 300/large, 6-second times 10), atrial flutter versus atrial fibrillation, junctional rate tiers, and all four AV heart block criteria.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Normal Intervals, Supraventricular Rhythms & AV Blocks"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Intervals, Rate & Atrial/Junctional"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "PR: 0.12–0.20 s · QRS: 0.06–0.10 s"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Regular: 1500/sb or 300/lb · Irreg: 6-s x 10"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "A-Flutter: Sawtooth 250–350 · A-Fib: No P, Irreg"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "174"
+            },
+            "text": "WAP <=100 vs MAT >100 (>=3 P shapes)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Junctional: Inv/Absent P · Esc 40–60 · Acc 60–100"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Atrioventricular (AV) Heart Blocks"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "1st-Degree: Constant PR > 0.20 s (1:1)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "126"
+            },
+            "text": "2nd-Deg Type I: PR lengthens -> Drop (Irreg)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "152"
+            },
+            "text": "2nd-Deg Type II: CONSTANT PR -> Drop!"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "178"
+            },
+            "text": "3rd-Degree: Total AV Dissociation"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "204"
+            },
+            "text": "Regular P-P + Regular Slow R-R + Random PR"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Normal Intervals, Supraventricular Rhythms & AV Blocks"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Intervals, Rate & Atrial/Junctional"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "PR: 0.12–0.20 s · QRS: 0.06–0.10 s"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Regular: 1500/sb or 300/lb · Irreg: 6-s x 10"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "A-Flutter: Sawtooth 250–350 · A-Fib: No P, Irreg"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "WAP <=100 vs MAT >100 (>=3 P shapes)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Junctional: Inv/Absent P · Esc 40–60 · Acc 60–100"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Atrioventricular (AV) Heart Blocks"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "1st-Degree: Constant PR > 0.20 s (1:1)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "2nd-Deg Type I: PR lengthens -> Drop (Irreg)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "2nd-Deg Type II: CONSTANT PR -> Drop!"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "3rd-Degree: Total AV Dissociation"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Regular P-P + Regular Slow R-R + Random PR"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "5-Step Rhythm Analysis, Normal Intervals & AV Heart Block Decision Matrix",
+        "caption": "Visual decision guide pairing PR/QRS/QT normal boundaries and heart-rate formulas with atrial, junctional, and 1st-, 2nd-, and 3rd-degree AV block signatures.",
+        "description": "Diagram listing normal PR interval 0.12 to 0.20 s, normal QRS 0.06 to 0.10 s, heart rate formulas (1500/small, 300/large, 6-second times 10), atrial flutter versus atrial fibrillation, junctional rate tiers, and all four AV heart block criteria.",
+        "orderedLabels": [
+          "Normal Intervals, Supraventricular Rhythms & AV Blocks",
+          "Intervals, Rate & Atrial/Junctional",
+          "PR: 0.12–0.20 s · QRS: 0.06–0.10 s",
+          "Regular: 1500/sb or 300/lb · Irreg: 6-s x 10",
+          "A-Flutter: Sawtooth 250–350 · A-Fib: No P, Irreg",
+          "WAP <=100 vs MAT >100 (>=3 P shapes)",
+          "Junctional: Inv/Absent P · Esc 40–60 · Acc 60–100",
+          "Atrioventricular (AV) Heart Blocks",
+          "1st-Degree: Constant PR > 0.20 s (1:1)",
+          "2nd-Deg Type I: PR lengthens -> Drop (Irreg)",
+          "2nd-Deg Type II: CONSTANT PR -> Drop!",
+          "3rd-Degree: Total AV Dissociation",
+          "Regular P-P + Regular Slow R-R + Random PR"
+        ],
+        "orderedText": "Title: 5-Step Rhythm Analysis, Normal Intervals & AV Heart Block Decision Matrix\n\nCaption: Visual decision guide pairing PR/QRS/QT normal boundaries and heart-rate formulas with atrial, junctional, and 1st-, 2nd-, and 3rd-degree AV block signatures.\n\nDescription: Diagram listing normal PR interval 0.12 to 0.20 s, normal QRS 0.06 to 0.10 s, heart rate formulas (1500/small, 300/large, 6-second times 10), atrial flutter versus atrial fibrillation, junctional rate tiers, and all four AV heart block criteria.\n\nDiagram labels in source reading order:\n1. Normal Intervals, Supraventricular Rhythms & AV Blocks\n2. Intervals, Rate & Atrial/Junctional\n3. PR: 0.12–0.20 s · QRS: 0.06–0.10 s\n4. Regular: 1500/sb or 300/lb · Irreg: 6-s x 10\n5. A-Flutter: Sawtooth 250–350 · A-Fib: No P, Irreg\n6. WAP <=100 vs MAT >100 (>=3 P shapes)\n7. Junctional: Inv/Absent P · Esc 40–60 · Acc 60–100\n8. Atrioventricular (AV) Heart Blocks\n9. 1st-Degree: Constant PR > 0.20 s (1:1)\n10. 2nd-Deg Type I: PR lengthens -> Drop (Irreg)\n11. 2nd-Deg Type II: CONSTANT PR -> Drop!\n12. 3rd-Degree: Total AV Dissociation\n13. Regular P-P + Regular Slow R-R + Random PR"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "8062c28179afe31331f6e05abdd8079cfd79eeabadc8e609f8035fa97a305a92",
+        "legacyMetadata": "db5ae5c70a282c1f86abf4a61d771a2af6ec395c910a164189d82b66a79bfe88",
+        "nativeVector": "93da114f4a0a6e67502a5db5a736ccdd79ffa346a282633c0b5e6ab8f7801f5b",
+        "orderedLabels": "e8f7b8437032b7f4fad2b383b4a65edc5274e381d13eb4380d34d8786c5fd13b",
+        "completeTextAlternative": "c03f0ec567735e5c053ece2590ca1420bdb8193e5dbf8f5b5089cff54fb48f46"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cet-diag-04-lethal-acs-pacers-electrolytes",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cet-diag-04-lethal-acs-pacers-electrolytes@cet-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/nha_cet_ekg_foundation_pilot_learning_library.json#diagrams/cet-diag-04-lethal-acs-pacers-electrolytes",
+      "title": "Lethal Arrhythmias, ACS Contiguous Lead Walls, Pacemakers & K+ Patterns",
+      "caption": "Visual emergency matrix contrasting shockable versus non-shockable arrest strips, contiguous STEMI wall groups, pacemaker malfunctions, and hyper/hypokalemia.",
+      "description": "Diagram contrasting shockable V-Fib and pulseless VT with non-shockable Asystole and PEA, contiguous STEMI territories (Inferior II/III/aVF, Septal V1-V2, Anterior V3-V4, Lateral I/aVL/V5-V6), pacemaker failure modes, and potassium electrolyte waves.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Lethal Rhythms, ACS Lead Walls, Pacemakers & Electrolytes"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Lethal Rhythms & ACS Territories"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Shockable: V-Fib & Pulseless VT / Torsades"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Non-Shockable: Asystole (2 Leads) & PEA"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "150"
+            },
+            "text": "Inferior: II, III, aVF (RCA) · Septal: V1–V2"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "174"
+            },
+            "text": "Anterior: V3–V4 (LAD) · Lateral: I, aVL, V5–V6"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "204"
+            },
+            "text": "Ischemia=ST Depr · Injury=ST Elev · Infarct=Path Q"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Pacemakers, Drugs & Electrolytes"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Fail to Pace: No Spike · Capture: Spike, No Beat"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Fail to Sense: Spike on Native QRS / T Wave"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "150"
+            },
+            "text": "High K+: Peaked T, Wide QRS · Low K+: U Wave"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "174"
+            },
+            "text": "Digoxin: Scooped ST · Class III: Prolonged QT"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "204"
+            },
+            "text": "Critical Finding: Stay with Patient + Alert STAT!"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Lethal Rhythms, ACS Lead Walls, Pacemakers & Electrolytes"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Lethal Rhythms & ACS Territories"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Shockable: V-Fib & Pulseless VT / Torsades"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Non-Shockable: Asystole (2 Leads) & PEA"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Inferior: II, III, aVF (RCA) · Septal: V1–V2"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Anterior: V3–V4 (LAD) · Lateral: I, aVL, V5–V6"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Ischemia=ST Depr · Injury=ST Elev · Infarct=Path Q"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Pacemakers, Drugs & Electrolytes"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Fail to Pace: No Spike · Capture: Spike, No Beat"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Fail to Sense: Spike on Native QRS / T Wave"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "High K+: Peaked T, Wide QRS · Low K+: U Wave"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Digoxin: Scooped ST · Class III: Prolonged QT"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Critical Finding: Stay with Patient + Alert STAT!"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Lethal Arrhythmias, ACS Contiguous Lead Walls, Pacemakers & K+ Patterns",
+        "caption": "Visual emergency matrix contrasting shockable versus non-shockable arrest strips, contiguous STEMI wall groups, pacemaker malfunctions, and hyper/hypokalemia.",
+        "description": "Diagram contrasting shockable V-Fib and pulseless VT with non-shockable Asystole and PEA, contiguous STEMI territories (Inferior II/III/aVF, Septal V1-V2, Anterior V3-V4, Lateral I/aVL/V5-V6), pacemaker failure modes, and potassium electrolyte waves.",
+        "orderedLabels": [
+          "Lethal Rhythms, ACS Lead Walls, Pacemakers & Electrolytes",
+          "Lethal Rhythms & ACS Territories",
+          "Shockable: V-Fib & Pulseless VT / Torsades",
+          "Non-Shockable: Asystole (2 Leads) & PEA",
+          "Inferior: II, III, aVF (RCA) · Septal: V1–V2",
+          "Anterior: V3–V4 (LAD) · Lateral: I, aVL, V5–V6",
+          "Ischemia=ST Depr · Injury=ST Elev · Infarct=Path Q",
+          "Pacemakers, Drugs & Electrolytes",
+          "Fail to Pace: No Spike · Capture: Spike, No Beat",
+          "Fail to Sense: Spike on Native QRS / T Wave",
+          "High K+: Peaked T, Wide QRS · Low K+: U Wave",
+          "Digoxin: Scooped ST · Class III: Prolonged QT",
+          "Critical Finding: Stay with Patient + Alert STAT!"
+        ],
+        "orderedText": "Title: Lethal Arrhythmias, ACS Contiguous Lead Walls, Pacemakers & K+ Patterns\n\nCaption: Visual emergency matrix contrasting shockable versus non-shockable arrest strips, contiguous STEMI wall groups, pacemaker malfunctions, and hyper/hypokalemia.\n\nDescription: Diagram contrasting shockable V-Fib and pulseless VT with non-shockable Asystole and PEA, contiguous STEMI territories (Inferior II/III/aVF, Septal V1-V2, Anterior V3-V4, Lateral I/aVL/V5-V6), pacemaker failure modes, and potassium electrolyte waves.\n\nDiagram labels in source reading order:\n1. Lethal Rhythms, ACS Lead Walls, Pacemakers & Electrolytes\n2. Lethal Rhythms & ACS Territories\n3. Shockable: V-Fib & Pulseless VT / Torsades\n4. Non-Shockable: Asystole (2 Leads) & PEA\n5. Inferior: II, III, aVF (RCA) · Septal: V1–V2\n6. Anterior: V3–V4 (LAD) · Lateral: I, aVL, V5–V6\n7. Ischemia=ST Depr · Injury=ST Elev · Infarct=Path Q\n8. Pacemakers, Drugs & Electrolytes\n9. Fail to Pace: No Spike · Capture: Spike, No Beat\n10. Fail to Sense: Spike on Native QRS / T Wave\n11. High K+: Peaked T, Wide QRS · Low K+: U Wave\n12. Digoxin: Scooped ST · Class III: Prolonged QT\n13. Critical Finding: Stay with Patient + Alert STAT!"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "7db812e7dbd9bfad3257af012f4f7890c4d7e48fd9efa7ba2cf3863f36de618d",
+        "legacyMetadata": "5adef82749f8c167715708acc2e8fc588df3a63560135ccdff5759eb129dffea",
+        "nativeVector": "f4f60e3f9f9bbc3948c79a650c5e927e69f08f07928ea35ce8d043517a62337e",
+        "orderedLabels": "e78852785e8bcdaf3d6c16e139459427fa523591902fafbe5a2ac43c1b0baa2d",
+        "completeTextAlternative": "a799bb0d3a342e3e7bed7715caf32808793c2e3502fba3a6e9c386a0c33add14"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

@@ -64,7 +64,7 @@
       if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
       var entry = {};
       parts.slice(1).forEach(function (seg) {
-        var m = /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)\s*:\s*(.+)$/i.exec(seg);
+        var m = /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)\s*:\s*(.+)$/i.exec(seg);
         if (m) entry[m[1].toLowerCase()] = m[2].trim();
       });
       if (Object.keys(entry).length) out[term] = entry;
@@ -190,7 +190,7 @@
         });
       }
       if (Array.isArray(parsed.homeLanguages)) {
-        base.homeLanguages = parsed.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c); });
+        base.homeLanguages = parsed.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c); });
       }
       if (typeof parsed.glossaryText === 'string') base.glossaryText = parsed.glossaryText;
       base.stationMode = !!parsed.stationMode;
@@ -269,7 +269,7 @@
     var box = $('bilingual-langs');
     if (!box) return;
     box.textContent = '';
-    var langs = (bilingualMod && bilingualMod.SUPPORTED_LANGUAGES) || ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa'];
+    var langs = (bilingualMod && bilingualMod.SUPPORTED_LANGUAGES) || ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
     var packs = (bilingualMod && bilingualMod.LANGUAGES) || {};
     langs.forEach(function (code) {
       var pack = packs[code] || { name: code.toUpperCase(), nativeName: code.toUpperCase() };
@@ -481,7 +481,7 @@
     opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif', docx: 'OpenDyslexic' },
     andika: { id: 'andika', label: 'Andika (SIL)', css: 'Andika, Verdana, sans-serif', docx: 'Andika' }
   };
-  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa'];
+  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
   var WS_BILINGUAL_FALLBACK = {
     es: { code: 'es', name: 'Spanish', nativeName: 'Espa\u00f1ol', dir: 'ltr', directionsHeading: 'Instrucciones (Espa\u00f1ol)', directionsText: 'Usa los modelos visuales para resolver cada problema. Puedes tomar tu tiempo y revisar tu trabajo.', familyNoteHeading: 'Nota para la familia', familyNote: 'Practiquen juntos en casa usando bloques, dibujos o la recta num\u00e9rica.' },
     fr: { code: 'fr', name: 'French', nativeName: 'Fran\u00e7ais', dir: 'ltr', directionsHeading: 'Consignes (Fran\u00e7ais)', directionsText: 'Utilise les mod\u00e8les visuels pour r\u00e9soudre chaque probl\u00e8me. Tu peux prendre ton temps et v\u00e9rifier ton travail.', familyNoteHeading: 'Note pour la famille', familyNote: 'Pratiquez ensemble \u00e0 la maison avec des dessins ou la droite num\u00e9rique.' },
@@ -492,7 +492,11 @@
     so: { code: 'so', name: 'Somali', nativeName: 'Soomaali', dir: 'ltr', directionsHeading: 'Tilmaamaha (Soomaali)', directionsText: 'Isticmaal moodooyinka muuqaalka si aad u xalliso xisaab kasta. Waqti qaado oo dib u eeg shaqadaada.', familyNoteHeading: 'Qoraal loogu talagalay qoyska', familyNote: 'Guriga ku wada tababarta idinkoo adeegsanaya sawirro ama khadka tirooyinka.' },
     ht: { code: 'ht', name: 'Haitian Creole', nativeName: 'Krey\u00f2l Ayisyen', dir: 'ltr', directionsHeading: 'Enstriksyon (Krey\u00f2l Ayisyen)', directionsText: 'S\u00e8vi ak mod\u00e8l vizy\u00e8l yo pou rezoud chak pwobl\u00e8m. Ou ka pran tan ou epi verifye travay ou.', familyNoteHeading: 'N\u00f2t pou fanmi an', familyNote: 'Pratike ansanm lakay ou ak desen oswa liy nimewo a.' },
     sw: { code: 'sw', name: 'Swahili', nativeName: 'Kiswahili', dir: 'ltr', directionsHeading: 'Maelekezo (Kiswahili)', directionsText: 'Tumia mifano ya kuona kutatua kila swali la hisabati. Unaweza kuchukua muda wako na kukagua kazi yako.', familyNoteHeading: 'Ujumbe kwa familia', familyNote: 'Fanyeni mazoezi pamoja nyumbani kwa michoro au mstari wa nambari.' },
-    fa: { code: 'fa', name: 'Farsi / Dari', nativeName: '\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc', dir: 'rtl', directionsHeading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', directionsText: '\u0627\u0632 \u0645\u062f\u0644\u200c\u0647\u0627\u06cc \u062a\u0635\u0648\u06cc\u0631\u06cc \u0628\u0631\u0627\u06cc \u062d\u0644 \u0647\u0631 \u0645\u0633\u0626\u0644\u0647 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u06a9\u0646\u06cc\u062f. \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u06cc\u062f \u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u06a9\u0627\u0631 \u06a9\u0646\u06cc\u062f \u0648 \u06a9\u0627\u0631 \u062e\u0648\u062f \u0631\u0627 \u0628\u0631\u0631\u0633\u06cc \u06a9\u0646\u06cc\u062f.', familyNoteHeading: '\u06cc\u0627\u062f\u062f\u0627\u0634\u062a \u0628\u0631\u0627\u06cc \u062e\u0627\u0646\u0648\u0627\u062f\u0647', familyNote: '\u062f\u0631 \u062e\u0627\u0646\u0647 \u0628\u0627 \u0647\u0645 \u0628\u0627 \u0646\u0642\u0627\u0634\u06cc \u06cc\u0627 \u0645\u062d\u0648\u0631 \u0627\u0639\u062f\u0627\u062f \u062a\u0645\u0631\u06cc\u0646 \u06a9\u0646\u06cc\u062f.' }
+    fa: { code: 'fa', name: 'Farsi / Dari', nativeName: '\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc', dir: 'rtl', directionsHeading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', directionsText: '\u0627\u0632 \u0645\u062f\u0644\u200c\u0647\u0627\u06cc \u062a\u0635\u0648\u06cc\u0631\u06cc \u0628\u0631\u0627\u06cc \u062d\u0644 \u0647\u0631 \u0645\u0633\u0626\u0644\u0647 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u06a9\u0646\u06cc\u062f. \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u06cc\u062f \u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u06a9\u0627\u0631 \u06a9\u0646\u06cc\u062f \u0648 \u06a9\u0627\u0631 \u062e\u0648\u062f \u0631\u0627 \u0628\u0631\u0631\u0633\u06cc \u06a9\u0646\u06cc\u062f.', familyNoteHeading: '\u06cc\u0627\u062f\u062f\u0627\u0634\u062a \u0628\u0631\u0627\u06cc \u062e\u0627\u0646\u0648\u0627\u062f\u0647', familyNote: '\u062f\u0631 \u062e\u0627\u0646\u0647 \u0628\u0627 \u0647\u0645 \u0628\u0627 \u0646\u0642\u0627\u0634\u06cc \u06cc\u0627 \u0645\u062d\u0648\u0631 \u0627\u0639\u062f\u0627\u062f \u062a\u0645\u0631\u06cc\u0646 \u06a9\u0646\u06cc\u062f.' },
+    ln: { code: 'ln', name: 'Lingala', nativeName: 'Ling\u00e1la', dir: 'ltr', directionsHeading: 'Malako (Ling\u00e1la)', directionsText: 'Salel\u00e1 bililingi mpo na koyanola motuna mokomoko ya matematiki. Okoki kozwa nt\u00e1ngo na yo mpe kotala mosala na yo lisusu.', familyNoteHeading: 'Maloba mpo na libota', familyNote: 'B\u00f3mesana elongo na nd\u00e1ko na bililingi to na mol\u0254ng\u0254 ya mit\u00e1ngo.' },
+    rw: { code: 'rw', name: 'Kinyarwanda', nativeName: 'Ikinyarwanda', dir: 'ltr', directionsHeading: 'Amabwiriza (Ikinyarwanda)', directionsText: 'Koresha amashusho n\'ibishushanyo kugira ngo ukemure buri kibazo. Ushobora gufata umwanya wawe no gusubiramo umukoro wawe.', familyNoteHeading: 'Ubutumwa bugenewe umuryango', familyNote: 'Mwitoze hamwe mu rugo mukoresheje uduce two kubakisha, ibishushanyo cyangwa umurongo w\'imibare.' },
+    rn: { code: 'rn', name: 'Kirundi', nativeName: 'Ikirundi', dir: 'ltr', directionsHeading: 'Amabwirizwa (Ikirundi)', directionsText: 'Koresha amashusho n\'ibishushanyo kugira ngo utorere umuti ikibazo cose. Urashobora gufata umwanya wawe no gusubiramwo igikorwa cawe.', familyNoteHeading: 'Ubutumwa bwagenewe umuryango', familyNote: 'Mwimenyereze hamwe muhira mukoresheje uduce two kwubakisha, ibishushanyo canke umurongo w\'imibare.' },
+    ps: { code: 'ps', name: 'Pashto', nativeName: '\u067e\u069a\u062a\u0648', dir: 'rtl', directionsHeading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', directionsText: '\u062f \u0647\u0631\u06d0 \u0645\u0633\u0626\u0644\u06d0 \u062f \u062d\u0644 \u0644\u067e\u0627\u0631\u0647 \u0627\u0646\u0681\u0648\u0631\u06cc\u0632 \u0645\u0627\u0689\u0644\u0648\u0646\u0647 \u0648\u06a9\u0627\u0631\u0648\u0626. \u062a\u0627\u0633\u0648 \u06a9\u0648\u0644\u06cc \u0634\u0626 \u062e\u067e\u0644 \u0648\u062e\u062a \u0648\u0627\u062e\u0644\u0626 \u0627\u0648 \u062e\u067e\u0644 \u06a9\u0627\u0631 \u0628\u06cc\u0627 \u0648\u06ab\u0648\u0631\u0626.', familyNoteHeading: '\u06a9\u0648\u0631\u0646\u06cd \u062a\u0647 \u06cc\u0627\u062f\u069a\u062a', familyNote: '\u067e\u0647 \u06a9\u0648\u0631 \u06a9\u06d0 \u062f \u0628\u0644\u0627\u06a9\u0648\u0646\u0648\u060c \u0627\u0646\u0681\u0648\u0631\u0648\u0646\u0648 \u06cc\u0627 \u062f \u0634\u0645\u06d0\u0631\u0648 \u062f \u06a9\u0631\u069a\u06d0 \u067e\u0647 \u0645\u0631\u0633\u062a\u0647 \u06cc\u0648\u0681\u0627\u06cc \u062a\u0645\u0631\u06cc\u0646 \u0648\u06a9\u0693\u0626.' }
   };
   var FRACTION_COMPARE_CHOICES = [
     { sym: '<', label: 'Less than (<)' },

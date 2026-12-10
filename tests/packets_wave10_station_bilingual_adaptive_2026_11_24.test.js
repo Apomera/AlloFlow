@@ -173,8 +173,9 @@ describe('Wave 1B — Standard packet parity and zero-bloat guarantees', () => {
     // Standard math practice packets stay bounded (Re-pinned 2026-12-01 Wave 66/67 from 200000 -> 230000: ~216 KB after unified Aa tabs, Reading Ruler, extended switch scan, and shared Sound Check/CAT runtime exports).
     const ccc = MP.buildMathPracticePacket({ lesson: MP.lessonFromMathPractice({ loader: TH, mode: 'ccc', factSet: 'mul-7' }), loader: TH });
     const reh = MP.buildMathPracticePacket({ lesson: MP.lessonFromMathPractice({ loader: TH, mode: 'rehearsal', factSet: 'mul-7' }), loader: TH });
-    expect(Buffer.byteLength(ccc.html, 'utf8')).toBeLessThan(230000);
-    expect(Buffer.byteLength(reh.html, 'utf8')).toBeLessThan(230000);
+    // Re-pinned 2026-12-09 from 230000 (math practice file ~253 KB, as in packets_math_practice.test.js): growth from the 12-02 to 12-07 releases plus about 7-8 KB of 12-08/09 Packets loader work.
+    expect(Buffer.byteLength(ccc.html, 'utf8')).toBeLessThan(265000);
+    expect(Buffer.byteLength(reh.html, 'utf8')).toBeLessThan(265000);
     await expectClosedVerified(ccc.html);
     await expectClosedVerified(reh.html);
   });
@@ -767,12 +768,14 @@ describe('Wave 1B — Rule-Based Mastery Scaffolding (Adaptive Without AI)', () 
 describe('Wave 1B — Bilingual / Home-Language Bridge (Zero-AI Curated Lexicons + RTL)', () => {
   it('provides curated static directions and Family Note in all 6 languages with Arabic RTL and allowlisted bundling', () => {
     // 2026-12-01 (Wave 67): Aligned home-language packs with all 10 L1 phonology profiles (added so, ht, sw, fa).
-    expect(SB.SUPPORTED_LANGUAGES).toEqual(['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa']);
+    // 2026-12-09: Lingala (ln), then Kinyarwanda (rw), Kirundi (rn) and Pashto (ps) added as written packs.
+    expect(SB.SUPPORTED_LANGUAGES).toEqual(['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps']);
     for (const code of SB.SUPPORTED_LANGUAGES) {
       const pack = SB.LANGUAGES[code];
       expect(pack.nativeName.length).toBeGreaterThan(0);
       // 2026-12-01 (Wave 67): Both Arabic (ar) and Farsi/Dari (fa) are right-to-left.
-      expect(pack.dir).toBe((code === 'ar' || code === 'fa') ? 'rtl' : 'ltr');
+      // 2026-12-09: Pashto (ps) is right-to-left too.
+      expect(pack.dir).toBe((code === 'ar' || code === 'fa' || code === 'ps') ? 'rtl' : 'ltr');
       expect(pack.strings.intro.length).toBeGreaterThan(10);
       expect(pack.strings.family_note.length).toBeGreaterThan(20);
       expect(pack.strings.save_work.length).toBeGreaterThan(1);
@@ -868,13 +871,14 @@ describe('Wave 1B — Bilingual / Home-Language Bridge (Zero-AI Curated Lexicons
     const btns = t.qa('[data-bilingual-bar] button');
     expect(btns).toHaveLength(1);
     expect(btns[0].getAttribute('data-bilingual-lang')).toBe('es');
-    expect(btns[0].getAttribute('aria-pressed')).toBe('false');
-    btns[0].click();
+    // 2026-12-09, deliberately: a file made with one home language opens in it; the student can press it off and on.
     expect(btns[0].getAttribute('aria-pressed')).toBe('true');
-    expect(t.q('[data-bilingual-banner="start"]').getAttribute('lang')).toBe('es');
     btns[0].click();
     expect(btns[0].getAttribute('aria-pressed')).toBe('false');
     expect(t.q('[data-bilingual-region="start"]').hidden).toBe(true);
+    btns[0].click();
+    expect(btns[0].getAttribute('aria-pressed')).toBe('true');
+    expect(t.q('[data-bilingual-banner="start"]').getAttribute('lang')).toBe('es');
     t.dom.window.close();
 
     // Reusable maker DOM helpers

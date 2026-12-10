@@ -418,6 +418,8 @@ describe('Mystery Rock focus and error recovery', () => {
   const mystery = () => ({ rockId: 'granite', clues: ['First observation.', 'Second observation.', 'Third observation.'], cluesShown: 1, offline: true });
   const start = (host) => [...host.querySelectorAll('[data-rk-mystery-panel] button')].find((button) => /Start Challenge/.test(button.textContent));
   const tick = () => act(() => vi.advanceTimersByTime(10));
+  // 674ad195a5 starts the AI call inside Promise.resolve().then(...), so it runs a few microtasks after the click.
+  const settle = async () => { for (let i = 0; i < 6; i += 1) await Promise.resolve(); };
 
   it('focuses the first clue when Start Challenge removes its own button', () => {
     const { host, store } = mount({ mode: 'mystery' });
@@ -473,7 +475,7 @@ describe('Mystery Rock focus and error recovery', () => {
     const destination = host.querySelector('[data-rocks-mode="compare"]');
     destination.focus();
     click(destination);
-    await act(async () => { finish('First remote clue.|||Second remote clue.'); await Promise.resolve(); });
+    await act(async () => { await settle(); finish('First remote clue.|||Second remote clue.'); await settle(); });
     tick();
     expect(store.rocks.mode).toBe('compare');
     expect(document.activeElement).toBe(destination);
@@ -485,7 +487,7 @@ describe('Mystery Rock focus and error recovery', () => {
     const { host, store } = mount({ mode: 'mystery' }, { callGemini });
     click(start(host));
     tick();
-    await act(async () => { fail(new Error('offline')); await Promise.resolve(); });
+    await act(async () => { await settle(); fail(new Error('offline')); await settle(); });
     tick();
     const error = host.querySelector('[data-rk-mystery-error]');
     expect(error).toBeTruthy();

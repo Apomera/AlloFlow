@@ -91,7 +91,8 @@ describe('state SLD rule search', () => {
   });
 
   it('serves each state query at the Worker boundary', async () => {
-    const fetch = vi.fn(async () => ({ ok: true, json: async () => ({ organic: [] }) }));
+    // The Worker reads the upstream body with a size cap (readBoundedResponseText), so it needs a real Response.
+    const fetch = vi.fn(async () => new Response(JSON.stringify({ organic: [] }), { status: 200, headers: { 'content-type': 'application/json' } }));
     const match = vi.fn(async () => null), put = vi.fn(async () => {});
     vi.stubGlobal('fetch', fetch);
     vi.stubGlobal('caches', { default: { match, put } });

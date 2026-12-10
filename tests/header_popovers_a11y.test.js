@@ -36,7 +36,11 @@ describe('Header popover semantics and dismissal', () => {
     const documents = source.slice(start, end);
     expect(documents).toContain('fixed top-4 right-4 max-h-[calc(100vh-2rem)]');
     expect(documents).toContain('overflow-y-auto overscroll-contain');
+    // Link length lives in the separate "Share with students" dialog, not the Documents list.
     expect(documents).not.toContain('id="homework-qr-expiry"');
+    const shareAt = source.indexOf('aria-labelledby="header-share-students-title"');
+    expect(shareAt).toBeGreaterThan(end);
+    expect(source.slice(shareAt, source.indexOf('onClick={closeShareStudents}></div>', shareAt))).toContain('id="homework-qr-expiry"');
     expect(documents).not.toContain('role="menuitem"');
     expect(source).not.toContain('aria-haspopup="menu"');
     expect(source).not.toContain('role="menu"');

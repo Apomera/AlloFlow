@@ -10764,7 +10764,29 @@
         "https://www.ahrq.gov/patient-safety/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "focused data collection"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nclexpn-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclexpn-ch-01",
+            "chapterTitle": "Chapter 1: Safe & Effective Care — Coordinated Care & Infection Control",
+            "domainId": "pn-safe-effective-care",
+            "domain": "Coordinated Care & Safety",
+            "sectionId": "nclexpn-ch-01-section-01",
+            "sectionHeading": "LPN/LVN Scope of Practice, Focused Data Collection, and UAP Delegation",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "nclexpn-gloss-02",
@@ -10833,7 +10855,29 @@
         "https://www.ahrq.gov/patient-safety/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "teaching reinforcement"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nclexpn-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclexpn-ch-01",
+            "chapterTitle": "Chapter 1: Safe & Effective Care — Coordinated Care & Infection Control",
+            "domainId": "pn-safe-effective-care",
+            "domain": "Coordinated Care & Safety",
+            "sectionId": "nclexpn-ch-01-section-02",
+            "sectionHeading": "Teaching Reinforcement, SBAR Escalation, HIPAA Privacy, and Client Rights",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "nclexpn-gloss-05",
@@ -10856,7 +10900,31 @@
         "https://www.ahrq.gov/patient-safety/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "airborne infection isolation room (aiir)",
+          "airborne infection isolation room",
+          "aiir"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nclexpn-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclexpn-ch-01",
+            "chapterTitle": "Chapter 1: Safe & Effective Care — Coordinated Care & Infection Control",
+            "domainId": "pn-safe-effective-care",
+            "domain": "Coordinated Care & Safety",
+            "sectionId": "nclexpn-ch-01-section-03",
+            "sectionHeading": "Standard and Transmission-Based Precautions, PPE Sequence, and Sterile Technique",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "nclexpn-gloss-06",
@@ -10948,7 +11016,29 @@
         "https://medlineplus.gov/lab-tests/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "naegele rule"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nclexpn-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclexpn-ch-02",
+            "chapterTitle": "Chapter 2: Health Promotion and Maintenance",
+            "domainId": "pn-health-promotion",
+            "domain": "Health Promotion",
+            "sectionId": "nclexpn-ch-02-section-01",
+            "sectionHeading": "Prenatal, Intrapartum, and Postpartum Data Collection and Warning Signs",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "nclexpn-gloss-10",
@@ -10971,7 +11061,29 @@
         "https://medlineplus.gov/lab-tests/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "bubble-he postpartum check"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nclexpn-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclexpn-ch-02",
+            "chapterTitle": "Chapter 2: Health Promotion and Maintenance",
+            "domainId": "pn-health-promotion",
+            "domain": "Health Promotion",
+            "sectionId": "nclexpn-ch-02-section-01",
+            "sectionHeading": "Prenatal, Intrapartum, and Postpartum Data Collection and Warning Signs",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "nclexpn-gloss-11",
@@ -11063,7 +11175,29 @@
         "https://medlineplus.gov/druginformation.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "therapeutic communication"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nclexpn-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclexpn-ch-03",
+            "chapterTitle": "Chapter 3: Psychosocial Integrity",
+            "domainId": "pn-psychosocial-integrity",
+            "domain": "Psychosocial Integrity",
+            "sectionId": "nclexpn-ch-03-section-01",
+            "sectionHeading": "Therapeutic Communication, Active Listening, and Professional Boundaries",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "nclexpn-gloss-15",
@@ -11132,7 +11266,31 @@
         "https://medlineplus.gov/druginformation.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "acute delirium vs dementia",
+          "acute delirium",
+          "dementia"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "nclexpn-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclexpn-ch-03",
+            "chapterTitle": "Chapter 3: Psychosocial Integrity",
+            "domainId": "pn-psychosocial-integrity",
+            "domain": "Psychosocial Integrity",
+            "sectionId": "nclexpn-ch-03-section-03",
+            "sectionHeading": "Dementia Care, Delirium Recognition, Sundowning, and Long-Term Care Safety",
+            "occurrences": 6
+          }
+        ]
+      }
     },
     {
       "id": "nclexpn-gloss-18",
@@ -11385,7 +11543,31 @@
         "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "wound dehiscence vs evisceration",
+          "wound dehiscence",
+          "evisceration"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nclexpn-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclexpn-ch-05",
+            "chapterTitle": "Chapter 5: Physiological Integrity II — Risk Reduction & Adaptation",
+            "domainId": "pn-physiological-integrity",
+            "domain": "Risk Reduction & Adaptation",
+            "sectionId": "nclexpn-ch-05-section-04",
+            "sectionHeading": "Sterile Wound Care, Tracheostomy Suctioning, Oxygen Delivery, and Fluid Balance",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "nclexpn-gloss-29",
@@ -14385,5 +14567,1337 @@
     "richLessonPrototypes": 5,
     "status": "foundation-prototype",
     "note": "All five NCLEX-PN chapters across the four official NCSBN NCLEX-PN Client Needs categories ship with four navigable sections, practical-nursing examples, scope traps, quick-scan matrices, retrieval prompts, and transfer moves; independent nursing review remains pending."
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nclexpn-diag-01",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nclexpn-diag-01-placement"
+      ],
+      "legacySource": "test_prep/nclex_pn_foundation_pilot_learning_library.json#diagrams/nclexpn-diag-01",
+      "title": "LPN/LVN Scope, Delegation, and CDC Isolation Decision Map",
+      "caption": "",
+      "description": "Flow diagram distinguishing RN-exclusive tasks, LPN/LVN stable care and data collection, UAP non-invasive duties, and CDC Contact, Droplet, and Airborne isolation safeguards.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 688,
+          "height": 104
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ffffff",
+              "height": "104",
+              "rx": "12",
+              "stroke": "#cbd5e1",
+              "stroke-width": "1.5",
+              "width": "688"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "60",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "148",
+              "x": "16",
+              "y": "22"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "system-ui,sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "90",
+              "y": "57"
+            },
+            "text": "1. Screen Stability"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "line",
+            "attributes": {
+              "stroke": "#047857",
+              "stroke-width": "2.5",
+              "x1": "164",
+              "x2": "182",
+              "y1": "52",
+              "y2": "52"
+            }
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "polygon",
+            "attributes": {
+              "fill": "#047857",
+              "points": "182,52 174,47 174,57"
+            }
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "60",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "148",
+              "x": "184",
+              "y": "22"
+            }
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "system-ui,sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "258",
+              "y": "57"
+            },
+            "text": "2. LPN Stable Scope"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "line",
+            "attributes": {
+              "stroke": "#047857",
+              "stroke-width": "2.5",
+              "x1": "332",
+              "x2": "350",
+              "y1": "52",
+              "y2": "52"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "polygon",
+            "attributes": {
+              "fill": "#047857",
+              "points": "350,52 342,47 342,57"
+            }
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "60",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "148",
+              "x": "352",
+              "y": "22"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "system-ui,sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "426",
+              "y": "57"
+            },
+            "text": "3. UAP Routine ADLs"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "line",
+            "attributes": {
+              "stroke": "#047857",
+              "stroke-width": "2.5",
+              "x1": "500",
+              "x2": "518",
+              "y1": "52",
+              "y2": "52"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "polygon",
+            "attributes": {
+              "fill": "#047857",
+              "points": "518,52 510,47 510,57"
+            }
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "60",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "148",
+              "x": "520",
+              "y": "22"
+            }
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "system-ui,sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "594",
+              "y": "57"
+            },
+            "text": "4. Escalate RN + PPE"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "1. Screen Stability"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0007",
+          "text": "2. LPN Stable Scope"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0011",
+          "text": "3. UAP Routine ADLs"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0015",
+          "text": "4. Escalate RN + PPE"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "LPN/LVN Scope, Delegation, and CDC Isolation Decision Map",
+        "caption": "",
+        "description": "Flow diagram distinguishing RN-exclusive tasks, LPN/LVN stable care and data collection, UAP non-invasive duties, and CDC Contact, Droplet, and Airborne isolation safeguards.",
+        "orderedLabels": [
+          "1. Screen Stability",
+          "2. LPN Stable Scope",
+          "3. UAP Routine ADLs",
+          "4. Escalate RN + PPE"
+        ],
+        "orderedText": "Title: LPN/LVN Scope, Delegation, and CDC Isolation Decision Map\n\nDescription: Flow diagram distinguishing RN-exclusive tasks, LPN/LVN stable care and data collection, UAP non-invasive duties, and CDC Contact, Droplet, and Airborne isolation safeguards.\n\nDiagram labels in source reading order:\n1. 1. Screen Stability\n2. 2. LPN Stable Scope\n3. 3. UAP Routine ADLs\n4. 4. Escalate RN + PPE"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "d93bc85fdc9c3c796baec88032fb0c7d0ff571644d290958b4d1fa229d732a1e",
+        "legacyMetadata": "e641f41c0c6a07c196e7e2fdc145f9147bfa70e4d5734d0183f52f305fe95aa7",
+        "nativeVector": "31bd04bc7921448ac794f4180141a2e15ece822e5a6fcab88cd3518ceeeff60b",
+        "orderedLabels": "2a887d39e14e6561b3ec425caf85a002770a8efe3622ec2f53328d1f40266e92",
+        "completeTextAlternative": "75f77d5a5be5d8e4981c19bb30bf36f50ddc5538e937cd8d8c54628577c1dceb"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 15,
+        "projectedNodes": 15,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nclexpn-diag-02",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nclexpn-diag-02-placement"
+      ],
+      "legacySource": "test_prep/nclex_pn_foundation_pilot_learning_library.json#diagrams/nclexpn-diag-02",
+      "title": "Maternal-Newborn Data Collection & Lifespan Safety Flow",
+      "caption": "",
+      "description": "Linear clinical pathway linking prenatal warning cues, BUBBLE-HE postpartum checks, newborn warmth and safe sleep, and CDC immunization reinforcement.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 688,
+          "height": 104
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ffffff",
+              "height": "104",
+              "rx": "12",
+              "stroke": "#cbd5e1",
+              "stroke-width": "1.5",
+              "width": "688"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "60",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "148",
+              "x": "16",
+              "y": "22"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "system-ui,sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "90",
+              "y": "57"
+            },
+            "text": "1. Prenatal Cues"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "line",
+            "attributes": {
+              "stroke": "#1d4ed8",
+              "stroke-width": "2.5",
+              "x1": "164",
+              "x2": "182",
+              "y1": "52",
+              "y2": "52"
+            }
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "polygon",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "points": "182,52 174,47 174,57"
+            }
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "60",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "148",
+              "x": "184",
+              "y": "22"
+            }
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "system-ui,sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "258",
+              "y": "57"
+            },
+            "text": "2. BUBBLE-HE Check"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "line",
+            "attributes": {
+              "stroke": "#1d4ed8",
+              "stroke-width": "2.5",
+              "x1": "332",
+              "x2": "350",
+              "y1": "52",
+              "y2": "52"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "polygon",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "points": "350,52 342,47 342,57"
+            }
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "60",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "148",
+              "x": "352",
+              "y": "22"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "system-ui,sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "426",
+              "y": "57"
+            },
+            "text": "3. Back-to-Sleep"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "line",
+            "attributes": {
+              "stroke": "#1d4ed8",
+              "stroke-width": "2.5",
+              "x1": "500",
+              "x2": "518",
+              "y1": "52",
+              "y2": "52"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "polygon",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "points": "518,52 510,47 510,57"
+            }
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "60",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "148",
+              "x": "520",
+              "y": "22"
+            }
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "system-ui,sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "594",
+              "y": "57"
+            },
+            "text": "4. Vaccine Screen"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "1. Prenatal Cues"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0007",
+          "text": "2. BUBBLE-HE Check"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0011",
+          "text": "3. Back-to-Sleep"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0015",
+          "text": "4. Vaccine Screen"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Maternal-Newborn Data Collection & Lifespan Safety Flow",
+        "caption": "",
+        "description": "Linear clinical pathway linking prenatal warning cues, BUBBLE-HE postpartum checks, newborn warmth and safe sleep, and CDC immunization reinforcement.",
+        "orderedLabels": [
+          "1. Prenatal Cues",
+          "2. BUBBLE-HE Check",
+          "3. Back-to-Sleep",
+          "4. Vaccine Screen"
+        ],
+        "orderedText": "Title: Maternal-Newborn Data Collection & Lifespan Safety Flow\n\nDescription: Linear clinical pathway linking prenatal warning cues, BUBBLE-HE postpartum checks, newborn warmth and safe sleep, and CDC immunization reinforcement.\n\nDiagram labels in source reading order:\n1. 1. Prenatal Cues\n2. 2. BUBBLE-HE Check\n3. 3. Back-to-Sleep\n4. 4. Vaccine Screen"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "2037300ceb61767204758380fe26263d579132c44bd23039030053f2637f80b3",
+        "legacyMetadata": "1a787dbbb2ea51ccaf6d6c4311ab3a611c873225933953af3e2f2ba31cf185d5",
+        "nativeVector": "d4e84cac35383c26a351e9d1a1cf97ce8790ee8fb458720bcdb35dcd015bc76f",
+        "orderedLabels": "343c139a4e566983c01724a2dbc75989b3492e66c7b48732b762a792100a2228",
+        "completeTextAlternative": "bd39f363dcf29e975409f86aac4a03223039ccbac1a0679d9d8fadde05e267b3"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 15,
+        "projectedNodes": 15,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nclexpn-diag-03",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nclexpn-diag-03-placement"
+      ],
+      "legacySource": "test_prep/nclex_pn_foundation_pilot_learning_library.json#diagrams/nclexpn-diag-03",
+      "title": "Therapeutic Communication, Delirium Triage & Crisis Safety Map",
+      "caption": "",
+      "description": "Decision map contrasting acute reversible delirium versus chronic dementia, therapeutic reflection versus non-therapeutic blocks, and 1:1 suicide crisis safety.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 688,
+          "height": 104
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ffffff",
+              "height": "104",
+              "rx": "12",
+              "stroke": "#cbd5e1",
+              "stroke-width": "1.5",
+              "width": "688"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "60",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "148",
+              "x": "16",
+              "y": "22"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "system-ui,sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "90",
+              "y": "57"
+            },
+            "text": "1. Reflect Feelings"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "line",
+            "attributes": {
+              "stroke": "#6d28d9",
+              "stroke-width": "2.5",
+              "x1": "164",
+              "x2": "182",
+              "y1": "52",
+              "y2": "52"
+            }
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "polygon",
+            "attributes": {
+              "fill": "#6d28d9",
+              "points": "182,52 174,47 174,57"
+            }
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "60",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "148",
+              "x": "184",
+              "y": "22"
+            }
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "system-ui,sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "258",
+              "y": "57"
+            },
+            "text": "2. Acute Delirium?"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "line",
+            "attributes": {
+              "stroke": "#6d28d9",
+              "stroke-width": "2.5",
+              "x1": "332",
+              "x2": "350",
+              "y1": "52",
+              "y2": "52"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "polygon",
+            "attributes": {
+              "fill": "#6d28d9",
+              "points": "350,52 342,47 342,57"
+            }
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "60",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "148",
+              "x": "352",
+              "y": "22"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "system-ui,sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "426",
+              "y": "57"
+            },
+            "text": "3. Validate & Redirect"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "line",
+            "attributes": {
+              "stroke": "#6d28d9",
+              "stroke-width": "2.5",
+              "x1": "500",
+              "x2": "518",
+              "y1": "52",
+              "y2": "52"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "polygon",
+            "attributes": {
+              "fill": "#6d28d9",
+              "points": "518,52 510,47 510,57"
+            }
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "60",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "148",
+              "x": "520",
+              "y": "22"
+            }
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "system-ui,sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "594",
+              "y": "57"
+            },
+            "text": "4. 1:1 Crisis Safety"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "1. Reflect Feelings"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0007",
+          "text": "2. Acute Delirium?"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0011",
+          "text": "3. Validate & Redirect"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0015",
+          "text": "4. 1:1 Crisis Safety"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Therapeutic Communication, Delirium Triage & Crisis Safety Map",
+        "caption": "",
+        "description": "Decision map contrasting acute reversible delirium versus chronic dementia, therapeutic reflection versus non-therapeutic blocks, and 1:1 suicide crisis safety.",
+        "orderedLabels": [
+          "1. Reflect Feelings",
+          "2. Acute Delirium?",
+          "3. Validate & Redirect",
+          "4. 1:1 Crisis Safety"
+        ],
+        "orderedText": "Title: Therapeutic Communication, Delirium Triage & Crisis Safety Map\n\nDescription: Decision map contrasting acute reversible delirium versus chronic dementia, therapeutic reflection versus non-therapeutic blocks, and 1:1 suicide crisis safety.\n\nDiagram labels in source reading order:\n1. 1. Reflect Feelings\n2. 2. Acute Delirium?\n3. 3. Validate & Redirect\n4. 4. 1:1 Crisis Safety"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "7ef7f6f09a4c2732b98d734b39422a629d560cdce739ef6e3845f23a5432f15f",
+        "legacyMetadata": "4e033abb2e689cdd6a337499ee213fb50aec71e4532d36a0d4cb34d3a9ddbd5e",
+        "nativeVector": "4954526b0b905126cc331cabd42dfbec235603cebf04d2141f68184f26032a96",
+        "orderedLabels": "2602d8308a29804af4aa3631b648fe877631c97b427eda16029d36d17ddb0827",
+        "completeTextAlternative": "9fffa53a40a83d7966f6b5234edc02e2502c30f657a9bc32b4bcee9ab9369f75"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 15,
+        "projectedNodes": 15,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nclexpn-diag-04",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nclexpn-diag-04-placement"
+      ],
+      "legacySource": "test_prep/nclex_pn_foundation_pilot_learning_library.json#diagrams/nclexpn-diag-04",
+      "title": "LPN Safe Medication Pass, Insulin Timing & Dosage Math Sequence",
+      "caption": "",
+      "description": "Four-step practical nursing medication workflow covering Six Rights verification, route safeguards, Clear-before-Cloudy insulin mixing, and dosage verification.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 688,
+          "height": 104
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ffffff",
+              "height": "104",
+              "rx": "12",
+              "stroke": "#cbd5e1",
+              "stroke-width": "1.5",
+              "width": "688"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fffbeb",
+              "height": "60",
+              "rx": "10",
+              "stroke": "#b45309",
+              "stroke-width": "2",
+              "width": "148",
+              "x": "16",
+              "y": "22"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "system-ui,sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "90",
+              "y": "57"
+            },
+            "text": "1. Six Rights + IDs"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "line",
+            "attributes": {
+              "stroke": "#b45309",
+              "stroke-width": "2.5",
+              "x1": "164",
+              "x2": "182",
+              "y1": "52",
+              "y2": "52"
+            }
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "polygon",
+            "attributes": {
+              "fill": "#b45309",
+              "points": "182,52 174,47 174,57"
+            }
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fffbeb",
+              "height": "60",
+              "rx": "10",
+              "stroke": "#b45309",
+              "stroke-width": "2",
+              "width": "148",
+              "x": "184",
+              "y": "22"
+            }
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "system-ui,sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "258",
+              "y": "57"
+            },
+            "text": "2. Route Safety"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "line",
+            "attributes": {
+              "stroke": "#b45309",
+              "stroke-width": "2.5",
+              "x1": "332",
+              "x2": "350",
+              "y1": "52",
+              "y2": "52"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "polygon",
+            "attributes": {
+              "fill": "#b45309",
+              "points": "350,52 342,47 342,57"
+            }
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fffbeb",
+              "height": "60",
+              "rx": "10",
+              "stroke": "#b45309",
+              "stroke-width": "2",
+              "width": "148",
+              "x": "352",
+              "y": "22"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "system-ui,sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "426",
+              "y": "57"
+            },
+            "text": "3. Clear -> Cloudy"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "line",
+            "attributes": {
+              "stroke": "#b45309",
+              "stroke-width": "2.5",
+              "x1": "500",
+              "x2": "518",
+              "y1": "52",
+              "y2": "52"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "polygon",
+            "attributes": {
+              "fill": "#b45309",
+              "points": "518,52 510,47 510,57"
+            }
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fffbeb",
+              "height": "60",
+              "rx": "10",
+              "stroke": "#b45309",
+              "stroke-width": "2",
+              "width": "148",
+              "x": "520",
+              "y": "22"
+            }
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "system-ui,sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "594",
+              "y": "57"
+            },
+            "text": "4. Math + Hold Cues"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "1. Six Rights + IDs"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0007",
+          "text": "2. Route Safety"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0011",
+          "text": "3. Clear -> Cloudy"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0015",
+          "text": "4. Math + Hold Cues"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "LPN Safe Medication Pass, Insulin Timing & Dosage Math Sequence",
+        "caption": "",
+        "description": "Four-step practical nursing medication workflow covering Six Rights verification, route safeguards, Clear-before-Cloudy insulin mixing, and dosage verification.",
+        "orderedLabels": [
+          "1. Six Rights + IDs",
+          "2. Route Safety",
+          "3. Clear -> Cloudy",
+          "4. Math + Hold Cues"
+        ],
+        "orderedText": "Title: LPN Safe Medication Pass, Insulin Timing & Dosage Math Sequence\n\nDescription: Four-step practical nursing medication workflow covering Six Rights verification, route safeguards, Clear-before-Cloudy insulin mixing, and dosage verification.\n\nDiagram labels in source reading order:\n1. 1. Six Rights + IDs\n2. 2. Route Safety\n3. 3. Clear -> Cloudy\n4. 4. Math + Hold Cues"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "8ca04de1dc5ff562f28a4ccb2c9841ecab55ec1610a8c1c0164a858118599b6f",
+        "legacyMetadata": "1f9ed31977948b2b9e0b08dfcaf01c7d7c85dc695e98d731620a93fab1c119f8",
+        "nativeVector": "d760be3c34d7ab79c471a40c4337674d26420e72371ea77bf31bea34c847670d",
+        "orderedLabels": "4777c8a08ed2a6d5e3e97c649db487982429fcf0d06963941a65a0723934f364",
+        "completeTextAlternative": "abbdbfc142e8d592b0fb7f434103cf84bfc3e287ba73345a21411e49442c75a0"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 15,
+        "projectedNodes": 15,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nclexpn-diag-05",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nclexpn-diag-05-placement"
+      ],
+      "legacySource": "test_prep/nclex_pn_foundation_pilot_learning_library.json#diagrams/nclexpn-diag-05",
+      "title": "Bedside Deterioration, Critical Labs & Airway/Fluid Escalation Map",
+      "caption": "",
+      "description": "Clinical escalation diagram integrating vital-sign and glucose thresholds, critical potassium and INR labs, heart-failure daily weights, and sterile suctioning/I&O checks.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 688,
+          "height": 104
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ffffff",
+              "height": "104",
+              "rx": "12",
+              "stroke": "#cbd5e1",
+              "stroke-width": "1.5",
+              "width": "688"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "60",
+              "rx": "10",
+              "stroke": "#b91c1c",
+              "stroke-width": "2",
+              "width": "148",
+              "x": "16",
+              "y": "22"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "system-ui,sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "90",
+              "y": "57"
+            },
+            "text": "1. Vitals & 15-15"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "line",
+            "attributes": {
+              "stroke": "#b91c1c",
+              "stroke-width": "2.5",
+              "x1": "164",
+              "x2": "182",
+              "y1": "52",
+              "y2": "52"
+            }
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "polygon",
+            "attributes": {
+              "fill": "#b91c1c",
+              "points": "182,52 174,47 174,57"
+            }
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "60",
+              "rx": "10",
+              "stroke": "#b91c1c",
+              "stroke-width": "2",
+              "width": "148",
+              "x": "184",
+              "y": "22"
+            }
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "system-ui,sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "258",
+              "y": "57"
+            },
+            "text": "2. Critical Labs"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "line",
+            "attributes": {
+              "stroke": "#b91c1c",
+              "stroke-width": "2.5",
+              "x1": "332",
+              "x2": "350",
+              "y1": "52",
+              "y2": "52"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "polygon",
+            "attributes": {
+              "fill": "#b91c1c",
+              "points": "350,52 342,47 342,57"
+            }
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "60",
+              "rx": "10",
+              "stroke": "#b91c1c",
+              "stroke-width": "2",
+              "width": "148",
+              "x": "352",
+              "y": "22"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "system-ui,sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "426",
+              "y": "57"
+            },
+            "text": "3. HF / COPD Cues"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "line",
+            "attributes": {
+              "stroke": "#b91c1c",
+              "stroke-width": "2.5",
+              "x1": "500",
+              "x2": "518",
+              "y1": "52",
+              "y2": "52"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "polygon",
+            "attributes": {
+              "fill": "#b91c1c",
+              "points": "518,52 510,47 510,57"
+            }
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "60",
+              "rx": "10",
+              "stroke": "#b91c1c",
+              "stroke-width": "2",
+              "width": "148",
+              "x": "520",
+              "y": "22"
+            }
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "system-ui,sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "594",
+              "y": "57"
+            },
+            "text": "4. Airway & UOP>=30"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "1. Vitals & 15-15"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0007",
+          "text": "2. Critical Labs"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0011",
+          "text": "3. HF / COPD Cues"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0015",
+          "text": "4. Airway & UOP>=30"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Bedside Deterioration, Critical Labs & Airway/Fluid Escalation Map",
+        "caption": "",
+        "description": "Clinical escalation diagram integrating vital-sign and glucose thresholds, critical potassium and INR labs, heart-failure daily weights, and sterile suctioning/I&O checks.",
+        "orderedLabels": [
+          "1. Vitals & 15-15",
+          "2. Critical Labs",
+          "3. HF / COPD Cues",
+          "4. Airway & UOP>=30"
+        ],
+        "orderedText": "Title: Bedside Deterioration, Critical Labs & Airway/Fluid Escalation Map\n\nDescription: Clinical escalation diagram integrating vital-sign and glucose thresholds, critical potassium and INR labs, heart-failure daily weights, and sterile suctioning/I&O checks.\n\nDiagram labels in source reading order:\n1. 1. Vitals & 15-15\n2. 2. Critical Labs\n3. 3. HF / COPD Cues\n4. 4. Airway & UOP>=30"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "c5481cdce5bab1fe8a7b9288d1b816cdf51b08775f1f5beb6bd9a7aefaf924bc",
+        "legacyMetadata": "33be9f517ad94b0abbd027a2ed0c32151ca7c353a3f4a4fd2e6064b53e6f86d0",
+        "nativeVector": "b77651b6e1ec95acc7ff9fbb142ced237bbefc482fb368206a1354a1405df188",
+        "orderedLabels": "f459d17f3eb071b538fd25bfe0c648db952f7b65959a2f06a2007c9b1ff5537f",
+        "completeTextAlternative": "db472b2e17df5d4b359e2f9f273ea00b487e29f84c4a01d36115afa3ffb4052e"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 15,
+        "projectedNodes": 15,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

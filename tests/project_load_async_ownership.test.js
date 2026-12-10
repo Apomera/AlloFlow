@@ -42,7 +42,9 @@ const makeRuntime = () => {
     'AbortController',
     'localStorage',
     'CustomEvent',
-    source.slice(runtimeStart, runtimeEnd)
+    // 07ab565373: the runtime calls module-level helpers defined above it (_miscStudentStorage and friends),
+    // so evaluate the module's helper prelude with it.
+    source.slice(0, runtimeEnd)
       + '\nreturn { handleLoadProject, cancelProjectLoad, createManager: _createProjectLoadOperationManager };'
   )(window, ControlledFileReader, AbortController, localStorage, CustomEvent);
   return { ...runtime, readers };
@@ -59,6 +61,8 @@ const makeDeps = (label, restoreBuilderDraft, state) => {
   const lifecycle = [];
   const toasts = [];
   const deps = {
+    // 3886848bbf: a load with no saved nickname clears the student nickname.
+    setStudentNickname: vi.fn(),
     setStudentProjectSettings: vi.fn(),
     setHistory: (history) => { state.history = history; },
     hydrateHistory: (history) => history.map((item) => ({ ...item, hydrated: true })),

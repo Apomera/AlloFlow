@@ -1234,7 +1234,8 @@
     "recording_awards_from_the_alloflow_file_iu8yzn": "Registrando los premios del archivo de AlloFlow…",
     "token_15735ma": "ficha",
     "some_students_were_already_awarded_from_this_file_with_dif_1klvg4f": "A algunos estudiantes ya se les otorgó desde este archivo con otros puntos o con otra explicación. No se otorgó nada dos veces.",
-    "roster_csv_exceeds_the_2_mb_safety_limit_16c6kxc": "El archivo CSV de la lista supera el límite de seguridad de 2 MB."
+    "roster_csv_exceeds_the_2_mb_safety_limit_16c6kxc": "El archivo CSV de la lista supera el límite de seguridad de 2 MB.",
+    "printing_was_blocked_or_unavailable_in_this_browser_l9zl59": "La impresión se bloqueó o no está disponible en este navegador."
   },
   "patterns": {
     "1_available_16n661b": "{1} disponibles",

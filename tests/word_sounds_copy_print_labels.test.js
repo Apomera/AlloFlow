@@ -100,15 +100,30 @@ describe('the lesson script', () => {
     expect(html.includes('/k/ /or/ /n/'), 'the word list with its sounds').toBe(true);
     expect(html.includes('Correction procedure'), 'the teaching sections').toBe(true);
     expect(html.includes('.border-l-4{'), 'plain CSS: the window has no Tailwind').toBe(true);
-    expect(html.includes('onclick="window.print()"'), 'a Print button in case the dialog is refused').toBe(true);
+    // The Print button carries no inline handler; the window's own script listens for it.
+    expect(/<button type="button" data-ws-print-now>[^<]+<\/button>/.test(html), 'a Print button in case the dialog is refused').toBe(true);
+    expect(html.includes("t.closest('[data-ws-print-now]');if(pr){window.print();}"), 'and it prints').toBe(true);
     expect(win.print).toHaveBeenCalledOnce();
     expect(appPrint, 'window.print() on the app is what Canvas ignores').not.toHaveBeenCalled();
   });
 
-  it('says printing is blocked when no window opens and the app cannot print', async () => {
+  it('downloads a printable file, and says so, when no window opens and the app cannot print', async () => {
     vi.spyOn(window, 'open').mockReturnValue(null);
     vi.spyOn(window, 'print').mockImplementation(() => {}); // refused: no beforeprint
     const toasts = [];
+    await openScript({ addToast: (message, kind) => toasts.push({ message, kind }) });
+    const names = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () { names.push(this.download); });
+    await click(printButton());
+    expect(names).toEqual(['word-sounds-lesson-script.html']);
+    expect(toasts).toEqual([{ kind: 'info', message: expect.stringMatching(/Printing was blocked here/) }]);
+  });
+
+  it('says printing is blocked when no window opens, the app cannot print and the download fails too', async () => {
+    vi.spyOn(window, 'open').mockReturnValue(null);
+    vi.spyOn(window, 'print').mockImplementation(() => {}); // refused: no beforeprint
+    const toasts = [];
+    vi.stubGlobal('Blob', function () { throw new Error('refused'); });
     await openScript({ addToast: (message, kind) => toasts.push({ message, kind }) });
     await click(printButton());
     expect(toasts.some((x) => x.kind === 'error' && /Printing is blocked here/.test(x.message)), JSON.stringify(toasts)).toBe(true);

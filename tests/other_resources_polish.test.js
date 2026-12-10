@@ -340,8 +340,9 @@ describe('Timeline polish: self-test mask modes, sequence audio, and student pre
 
     act(() => el.querySelector('[data-timeline-listen-all]').click());
     expect(player.calls).toHaveLength(1);
-    expect(player.calls[0].text).toContain('Step 1: Water evaporates');
-    expect(player.calls[0].text).toContain('Step 2: Vapor condenses');
+    // 87e4562163: each spoken step is "n. <label>. <event>" (visibleStepSpeech, honours the mask).
+    expect(player.calls[0].text).toContain('1. Step 1. Water evaporates');
+    expect(player.calls[0].text).toContain('2. Step 2. Vapor condenses');
   });
 
   it('shows step count, progression label, and listen button on the student launch card', () => {

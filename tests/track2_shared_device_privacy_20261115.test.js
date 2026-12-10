@@ -159,7 +159,8 @@ describe('Track 2 shared-device privacy defaults and Model UN copy', () => {
     // Invoke Download text copy button handler and confirm my-safety-plan.txt download triggers
     downloadBtns[0].props.onClick();
     expect(createdLinks.length).toBe(1);
-    expect(createdLinks[0].download).toBe('my-safety-plan.txt');
+    // 674ad195a5 prefixes the download name with CONFIDENTIAL-.
+    expect(createdLinks[0].download).toBe('CONFIDENTIAL-my-safety-plan.txt');
     expect(createdLinks[0].clickCalled).toBe(true);
 
     // Scoped learner identity re-enables persistent localStorage without polluting ::student
@@ -190,41 +191,43 @@ describe('Track 2 shared-device privacy defaults and Model UN copy', () => {
     expect(code).toMatch(/function lsSet\(key, val\)[^\n]*localStorage/);
   });
 
-  it('SelHub routes snapshots and artifacts to sessionStorage in unauthenticated Student Mode', () => {
+  it('SelHub routes snapshots and artifacts to sessionStorage in every non-teacher session', () => {
     const hubCode = fs.readFileSync(path.join(ROOT, 'sel_hub/sel_hub_module.js'), 'utf8');
-    expect(hubCode).toContain('var _selUnauthStudentEphemeral = !selTeacherView && !activeSessionCode && (!studentCodename || studentCodename === \'student\') && !_selLearnerKey;');
+    // 674ad195a5 (12-06) widened this from unauthenticated students to every
+    // non-teacher session, so a signed-in learner leaves nothing behind either.
+    expect(hubCode).toContain('var _selUseSessionStorage = !selTeacherView;');
+    expect(hubCode).toMatch(/var selTeacherView = [^\n]*!props\.isIndependentMode && !props\.isParentMode && [^\n]*__alloStudentView === true[^\n]*__alloQrStudentMode/);
     expect(hubCode).toContain('function _selTargetStorage(key)');
     expect(hubCode).toContain("key === 'alloflow_sel_snapshots' || key === 'alloflow_student_artifacts'");
+    // No read or write of these keys may go around the router.
+    expect(hubCode).not.toMatch(/localStorage\s*\.\s*(?:getItem|setItem)\(\s*'alloflow_(?:sel_snapshots|student_artifacts|sel_station_progress|sel_tool_usage|sel_streak|sel_active_station)'/);
 
-    const m = hubCode.match(/var _selUnauthStudentEphemeral =[^;]+;\s*function _selTargetStorage\(key\)\s*\{[\s\S]*?\n      \}/);
+    const m = hubCode.match(/var _selUseSessionStorage =[^;]+;\s*function _selTargetStorage\(key\)\s*\{[\s\S]*?\n      \}/);
     expect(m).toBeTruthy();
 
-    const makeHarness = ({ selTeacherView, activeSessionCode, studentCodename, learnerKey }) => {
+    const makeHarness = ({ selTeacherView }) => {
       const local = makeMemoryStorage();
       const session = makeMemoryStorage();
       const fn = new Function(
-        'selTeacherView', 'activeSessionCode', 'studentCodename', '_selLearnerKey', 'localStorage', 'sessionStorage',
-        `${m[0]}; return { _selUnauthStudentEphemeral, _selTargetStorage };`
+        'selTeacherView', 'localStorage', 'sessionStorage',
+        `${m[0]}; return { _selUseSessionStorage, _selTargetStorage };`
       );
-      return { local, session, ...fn(selTeacherView, activeSessionCode, studentCodename, learnerKey, local, session) };
+      return { local, session, ...fn(selTeacherView, local, session) };
     };
 
-    const unauthStudent = makeHarness({ selTeacherView: false, activeSessionCode: null, studentCodename: 'student', learnerKey: '' });
-    expect(unauthStudent._selUnauthStudentEphemeral).toBe(true);
-    expect(unauthStudent._selTargetStorage('alloflow_sel_snapshots')).toBe(unauthStudent.session);
-    expect(unauthStudent._selTargetStorage('alloflow_student_artifacts')).toBe(unauthStudent.session);
+    const learner = makeHarness({ selTeacherView: false });
+    expect(learner._selUseSessionStorage).toBe(true);
+    for (const key of ['alloflow_sel_snapshots', 'alloflow_student_artifacts', 'alloflow_sel_station_progress', 'alloflow_sel_tool_usage', 'alloflow_sel_streak', 'alloflow_sel_active_station']) {
+      expect(learner._selTargetStorage(key), key).toBe(learner.session);
+    }
 
-    const signedInStudent = makeHarness({ selTeacherView: false, activeSessionCode: null, studentCodename: 'student', learnerKey: 'uid_abc' });
-    expect(signedInStudent._selUnauthStudentEphemeral).toBe(false);
-    expect(signedInStudent._selTargetStorage('alloflow_sel_snapshots')).toBe(signedInStudent.local);
-    expect(signedInStudent._selTargetStorage('alloflow_student_artifacts')).toBe(signedInStudent.local);
-
-    const teacherMode = makeHarness({ selTeacherView: true, activeSessionCode: null, studentCodename: 'student', learnerKey: '' });
-    expect(teacherMode._selUnauthStudentEphemeral).toBe(false);
+    const teacherMode = makeHarness({ selTeacherView: true });
+    expect(teacherMode._selUseSessionStorage).toBe(false);
+    expect(teacherMode._selTargetStorage('alloflow_sel_snapshots')).toBe(teacherMode.local);
     expect(teacherMode._selTargetStorage('alloflow_student_artifacts')).toBe(teacherMode.local);
   });
 
-  it('VoiceDetective uses sessionStorage and purges unauthenticated localStorage in Student Mode, and scopes by learnerKey when signed in', () => {
+  it('VoiceDetective uses sessionStorage and purges shared localStorage in Student Mode, and scopes by learnerKey when signed in', () => {
     const vdCode = fs.readFileSync(path.join(ROOT, 'sel_hub/sel_tool_voicedetective.js'), 'utf8');
     const fnMatch = vdCode.match(/var STORAGE_KEY = 'alloSelVoiceDetective';\s*function _vdActiveScope\(\)[\s\S]*?function saveData\(data\)[\s\S]*?\n  \}/);
     expect(fnMatch).toBeTruthy();
@@ -260,9 +263,22 @@ describe('Track 2 shared-device privacy defaults and Model UN copy', () => {
       learnerKey: 'stu_99',
       preLocal: { alloSelVoiceDetective: JSON.stringify({ entries: ['migrated'] }) }
     });
+    // Scoped to the learner AND kept off the device: a signed-in student view
+    // now uses sessionStorage too.
     expect(scopedStudent.loadData()).toEqual({ entries: ['migrated'] });
     expect(scopedStudent.local.getItem('alloSelVoiceDetective')).toBeNull();
-    expect(JSON.parse(scopedStudent.local.getItem('alloSelVoiceDetective::stu_99'))).toEqual({ entries: ['migrated'] });
+    expect(scopedStudent.local.getItem('alloSelVoiceDetective::stu_99')).toBeNull();
+    expect(JSON.parse(scopedStudent.session.getItem('alloSelVoiceDetective::stu_99'))).toEqual({ entries: ['migrated'] });
+
+    // Outside student view the learner scope still persists on the device.
+    const scopedTeacher = runVdHarness({
+      studentView: false,
+      learnerKey: 'stu_99',
+      preLocal: { alloSelVoiceDetective: JSON.stringify({ entries: ['migrated'] }) }
+    });
+    expect(scopedTeacher.loadData()).toEqual({ entries: ['migrated'] });
+    expect(scopedTeacher.local.getItem('alloSelVoiceDetective')).toBeNull();
+    expect(JSON.parse(scopedTeacher.local.getItem('alloSelVoiceDetective::stu_99'))).toEqual({ entries: ['migrated'] });
   });
 
   it('Model UN BackchannelPanel uses accurate moderated committee-session copy', () => {

@@ -34,8 +34,16 @@ const byId = (tree, id) => walk(tree, (n) => n.props.id === id)[0];
 
 function harness(seed, extra = {}) {
   const store = { toolData: seed || {}, xp: [], prompts: [] };
+  // render() is called outside React, but the tool now calls hooks in its body
+  // (mpLabelsRef etc.), so give it inert hook stand-ins.
+  const hookShim = Object.assign({}, React, {
+    useRef: (v) => ({ current: v === undefined ? null : v }),
+    useState: (v) => [typeof v === 'function' ? v() : v, () => {}],
+    useEffect: () => {}, useLayoutEffect: () => {},
+    useMemo: (f) => f(), useCallback: (f) => f,
+  });
   const ctx = Object.assign({
-    React,
+    React: hookShim,
     get toolData() { return store.toolData; },
     setToolData(fn) { store.toolData = typeof fn === 'function' ? fn(store.toolData) : fn; },
     setStemLabTool() {}, addToast() {}, t: (key, fallback) => fallback,

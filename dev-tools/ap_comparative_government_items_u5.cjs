@@ -447,11 +447,11 @@ const COMP_GOV_ITEMS_U5 = [
     ]),
   item(5, '5.9', 'DP3', 'moderate', 'calculate', ['Nigeria', 'Iran'],
     'A rentier state derives 75.0% of its $40.0 billion national fiscal budget from crude oil exports ($30.0 billion) and 25.0% from non-oil taxes ($10.0 billion). If global crude oil prices drop by 40.0% (at constant export volume), by what exact percentage does TOTAL government revenue fall?',
-    '30.0% drop in total government revenue (down to $28.0 billion)',
+    '30.0% drop in total government revenue',
     [
-      '40.0% drop in total government revenue (ignores the 25% non-oil tax base)',
-      '15.0% drop in total government revenue (halves the oil shock improperly)',
-      '75.0% drop in total government revenue (assumes oil revenue drops to zero)',
+      '40.0% drop in total government revenue',
+      '15.0% drop in total government revenue',
+      '75.0% drop in total government revenue',
     ],
     'Oil revenue falls by 40% of $30.0B = $12.0B (down to $18.0B); adding steady $10.0B non-oil revenue gives $28.0B total—a revenue crash of ($12.0B / $40.0B) = 30.0% (equivalently 0.75 * 40% = 30.0%)!',
     [

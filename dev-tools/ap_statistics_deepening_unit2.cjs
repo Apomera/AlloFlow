@@ -67,7 +67,7 @@ const UNIT2_ITEMS = [
     choiceRationales: [
       'Best answer. When group sizes differ substantially (120 vs. 900), raw counts reflect group size as much as rate; conditional percentages put all three cities on a common 0% to 100% scale.',
       'Raw counts can be plotted in side-by-side bar charts, but doing so makes rate comparisons misleading when group totals differ greatly.',
-      'Graphical displays show association in the observed data, never causal proof by themselves.',
+      'Any graph of observational data, segmented or not, shows association only; smoking differences across cities could reflect age, income, or other confounding variables, so no display proves causation.',
       'Conditional percentages sum to 100% within each conditioning group (e.g., each city column), not simultaneously across every row and column.',
     ],
   },
@@ -90,7 +90,7 @@ const UNIT2_ITEMS = [
     choiceRationales: [
       '63 / 90 = 0.700 is the conditional relative frequency of arriving on time given that a commuter takes rail, not the joint relative frequency.',
       '63 / 129 = 0.488 is the conditional relative frequency of taking rail given that a commuter arrived on time.',
-      '90 / 200 = 0.450 is the marginal relative frequency of taking rail regardless of arrival status.',
+      '90 / 200 = 0.450 is the marginal relative frequency of taking rail regardless of arrival status; a joint relative frequency must use the single cell where both conditions hold at once.',
       'Best answer. A joint relative frequency divides the single cell count (rail and on time = 63) by the grand total (200), giving 63 / 200 = 0.315.',
     ],
     mathCheck: () => {
@@ -118,10 +118,10 @@ const UNIT2_ITEMS = [
     answerIndex: 1,
     rationale: 'Summing AP students across both rows gives 60 + 90 = 150 out of 250 total students, so the marginal relative frequency is 150 / 250 = 0.60.',
     choiceRationales: [
-      '100 / 250 = 0.40 is the marginal relative frequency of playing a sport, not of taking AP classes.',
+      '100 / 250 = 0.40 is the marginal relative frequency of playing a sport; the question asks about the AP-class variable, whose total must combine AP students from both rows of the table.',
       'Best answer. Summing AP students across both rows gives 60 + 90 = 150 out of 250 total students, so the marginal relative frequency is 150 / 250 = 0.60.',
-      '60 / 250 = 0.24 is the joint relative frequency of both playing a sport and taking AP classes.',
-      '90 / 250 = 0.36 is the joint relative frequency of not playing a sport while taking AP classes.',
+      '60 / 250 = 0.24 is the joint relative frequency of playing a sport and taking AP classes; a marginal frequency for AP classes must also include the 90 non-athletes who take AP classes.',
+      '90 / 250 = 0.36 is the joint relative frequency of not playing a sport while taking AP classes; it leaves out the 60 athletes who also take AP classes, so it undercounts the margin.',
     ],
     mathCheck: () => {
       const marg = (60 + 90) / 250;
@@ -192,7 +192,7 @@ const UNIT2_ITEMS = [
       'Adding 0.10 + 0.10 + 0.10 = 0.300 ignores the overlap where two or three supplies fail simultaneously; events here are independent, not mutually exclusive.',
       'Best answer. Using the complement rule, P(at least one fails) = 1 - P(none fail) = 1 - (0.90)^3 = 1 - 0.729 = 0.271.',
       '0.10^3 = 0.001 is the probability that all three supplies fail at once, not the probability that at least one fails.',
-      '0.90^3 = 0.729 is the probability that zero supplies fail (the complement of the event requested).',
+      '0.90^3 = 0.729 is the probability that no supply fails, the complement of the requested event; the question asks for at least one failure, so this value answers the opposite question.',
     ],
     mathCheck: () => {
       const p = 1 - Math.pow(0.9, 3);
@@ -208,15 +208,15 @@ const UNIT2_ITEMS = [
     choices: [
       '0.16, found by subtracting 0.48 and 0.36 from 1 without overlap',
       '0.70, found as the probability of touring at least one of the exhibits',
-      '0.44, found by adding 0.14 back after subtracting both exhibits from 1',
+      '0.44, found by subtracting only the 0.56 who tour exactly one exhibit from 1',
       '0.30, found by subtracting P(dinosaur or planetarium) = 0.70 from 1',
     ],
     answerIndex: 3,
     rationale: 'By the general addition rule, P(D or P) = 0.48 + 0.36 - 0.14 = 0.70, so the complement probability P(neither) = 1 - 0.70 = 0.30.',
     choiceRationales: [
-      '1 - 0.48 - 0.36 = 0.16 double-subtracts the 14% who toured both exhibits.',
+      '1 - 0.48 - 0.36 = 0.16 removes the 14% who tour both exhibits twice, once with each exhibit; adding that overlap back gives P(D or P) = 0.70 and P(neither) = 0.30.',
       '0.70 is P(dinosaur hall or planetarium), the probability of touring at least one exhibit rather than neither.',
-      '0.44 adds 0.14 twice or misapplies the complement after computing P(D or P); 1 - 0.70 equals 0.30, not 0.44.',
+      'Exactly one exhibit is 0.34 + 0.22 = 0.56, and 1 - 0.56 = 0.44 still includes the 14% who tour both exhibits; neither means subtracting everyone who tours at least one, 0.70.',
       'Best answer. By the general addition rule, P(D or P) = 0.48 + 0.36 - 0.14 = 0.70. Therefore, P(neither) = 1 - 0.70 = 0.30.',
     ],
     mathCheck: () => {
@@ -224,6 +224,10 @@ const UNIT2_ITEMS = [
       const pNeither = 1 - pUnion;
       if (Math.abs(pUnion - 0.70) > 1e-12 || Math.abs(pNeither - 0.30) > 1e-12) {
         throw new Error('U2-2.4b neither mismatch');
+      }
+      const pExactlyOne = (0.48 - 0.14) + (0.36 - 0.14);
+      if (Math.abs(1 - pExactlyOne - 0.44) > 1e-12 || Math.abs(1 - 0.48 - 0.36 - 0.16) > 1e-12) {
+        throw new Error('U2-2.4b distractor mismatch');
       }
     },
   },
@@ -244,7 +248,7 @@ const UNIT2_ITEMS = [
     answerIndex: 2 - 1, // 1 -> wait let's check our pattern! Pattern pos 8 is 2, wait let's track indices cleanly!
     rationale: 'Two events are mutually exclusive only if they share no outcomes (P(H and K) = 0). Because the king of hearts satisfies both H and K, P(H and K) = 1/52 > 0, so they are not mutually exclusive.',
     choiceRationales: [
-      'Unchanged probability describes independence (which holds here: P(K|H) = 1/13 = P(K)), not mutual exclusivity.',
+      'An unchanged probability describes independence, which does hold here because P(K | H) = 1/13 = P(K); mutual exclusivity is a different property that asks whether the two events can occur together at all.',
       'Best answer. Two events are mutually exclusive only if they share no outcomes (P(H and K) = 0). Because the king of hearts satisfies both H and K, P(H and K) = 1/52 > 0, so they are not mutually exclusive.',
       'Having P(H) + P(K) < 1 does not prevent overlap; mutually exclusive events can also have probabilities summing to less than 1.',
       'Different attributes can occur together on the same card (the king of hearts), so distinct attributes do not make events disjoint.',
@@ -293,8 +297,8 @@ const UNIT2_ITEMS = [
     choiceRationales: [
       '0.020 is the unconditional joint probability P(B and defective), before conditioning on the bolt being defective.',
       'Best answer. P(A and D) = 0.60(0.02) = 0.012 and P(B and D) = 0.40(0.05) = 0.020, so P(D) = 0.032. By Bayes\' rule, P(B | D) = 0.020 / 0.032 = 0.625.',
-      '0.012 / 0.032 = 0.375 is P(Machine A | defective), the complement of the probability requested.',
-      '0.050 is P(defective | Machine B), reversing the conditioning direction from P(Machine B | defective).',
+      '0.012 / 0.032 = 0.375 is P(Machine A | defective), the complement of the probability requested; it uses the right Bayes structure but puts Machine A\'s joint probability in the numerator.',
+      '0.050 is P(defective | Machine B), the defect rate within Machine B; it reverses the conditioning, because the question fixes the bolt as defective and asks which machine produced it.',
     ],
     mathCheck: () => {
       const pAD = 0.60 * 0.02;
@@ -323,7 +327,7 @@ const UNIT2_ITEMS = [
     choiceRationales: [
       'Best answer. By the general multiplication rule, P(first red and second red) = P(R1) * P(R2 | R1) = (4/10) * (3/9) = 12/90 = 2/15.',
       '4/25 = 0.16 applies only when sampling with replacement; without replacement, only 3 red marbles remain among 9 marbles for the second draw.',
-      'There is only one way to get (red, red), so multiplying by 2 double-counts the outcome.',
+      'There is only one ordering that produces (red, red), so multiplying by 2 double-counts the outcome; a factor of 2 is needed only when the two draws can differ, as in one red and one blue.',
       'Probabilities of sequential events occurring together are multiplied, not added; adding does not give a valid joint probability here.',
     ],
     mathCheck: () => {
@@ -346,7 +350,7 @@ const UNIT2_ITEMS = [
     answerIndex: 3,
     rationale: 'By the Law of Total Probability, P(delay) = P(rain)P(delay | rain) + P(dry)P(delay | dry) = 0.30(0.75) + 0.70(0.20) = 0.225 + 0.140 = 0.365.',
     choiceRationales: [
-      'Averaging 0.75 and 0.20 equally assumes rainy and dry days occur 50% each instead of 30% and 70%.',
+      'Averaging 0.75 and 0.20 equally assumes rainy and dry days each occur half the time; an overall probability must weight each conditional delay rate by how often its condition occurs, 30% and 70%.',
       '0.225 = 0.30(0.75) includes only delays on rainy days and omits the 0.70(0.20) = 0.140 probability of delays on dry days.',
       'Adding conditional probabilities directly ignores the base rates (0.30 and 0.70) of rainy and dry days.',
       'Best answer. By the Law of Total Probability, P(delay) = P(rain)P(delay | rain) + P(dry)P(delay | dry) = 0.30(0.75) + 0.70(0.20) = 0.225 + 0.140 = 0.365.',
@@ -374,7 +378,7 @@ const UNIT2_ITEMS = [
     rationale: 'P(calculus) = 25/50 = 0.50, while P(calculus | senior) = 12/20 = 0.60 (equivalently, P(S)*P(C) = 0.40*0.50 = 0.20 != 12/50 = 0.24). Because these differ, the events are not independent.',
     choiceRationales: [
       'Overlapping events can be either independent or dependent; independence requires P(S and C) to equal P(S)*P(C) = 0.20, not merely to be positive.',
-      'Individual probabilities being at most 0.50 has no bearing on whether two events are independent.',
+      'Individual probabilities being below 0.50 have no bearing on independence; independence is checked by comparing a conditional probability with the unconditional one, or P(S and C) with P(S)P(C).',
       'Best answer. P(calculus) = 25/50 = 0.50, while P(calculus | senior) = 12/20 = 0.60 (equivalently, P(S)*P(C) = 0.40*0.50 = 0.20 != 12/50 = 0.24). Because these differ, the events are not independent.',
       'Sharing no outcomes defines mutually exclusive events, not independent events; positive-probability independent events must actually overlap.',
     ],
@@ -403,10 +407,10 @@ const UNIT2_ITEMS = [
     answerIndex: 1,
     rationale: 'Because E and F are independent, P(E and F) = 0.35 * 0.40 = 0.14. By the general addition rule, P(E or F) = 0.35 + 0.40 - 0.14 = 0.61.',
     choiceRationales: [
-      'Adding 0.35 + 0.40 = 0.75 treats E and F as mutually exclusive, double-counting P(E and F) = 0.14.',
+      'Adding 0.35 + 0.40 = 0.75 treats E and F as mutually exclusive, but independent events with positive probabilities must overlap, so this double-counts P(E and F) = 0.14.',
       'Best answer. Because E and F are independent, P(E and F) = 0.35 * 0.40 = 0.14. By the general addition rule, P(E or F) = 0.35 + 0.40 - 0.14 = 0.61.',
-      '0.14 is the intersection probability P(E and F), not the union probability P(E or F).',
-      'The general addition rule subtracts the intersection P(E and F) rather than adding it.',
+      '0.14 is the intersection probability P(E and F), which independence lets you find by multiplying; the question asks for the union, the chance that at least one of the two events occurs.',
+      'Adding the product onto the sum counts the overlap three times; the general addition rule subtracts the intersection P(E and F) once, because P(E) + P(F) already counts it twice.',
     ],
     mathCheck: () => {
       const pAnd = 0.35 * 0.40;
@@ -433,9 +437,9 @@ const UNIT2_ITEMS = [
     answerIndex: 3,
     rationale: 'Probabilities must sum to 1, so k = 1 - (0.12 + 0.28 + 0.25) = 0.35. Then P(X <= 2) = 0.12 + 0.28 + 0.35 = 0.75 (equivalently 1 - P(X=3) = 1 - 0.25).',
     choiceRationales: [
-      '0.35 is P(X = 2) alone rather than the cumulative probability P(X <= 2).',
-      '0.40 is P(X <= 1) = P(X < 2), which omits the outcome X = 2.',
-      '1 - 0.35 = 0.65 computes P(X != 2) rather than P(X <= 2).',
+      '0.35 is the missing probability k = P(X = 2) alone; the event X <= 2 is cumulative, so it must also include the outcomes X = 0 and X = 1 from the distribution table.',
+      '0.40 is P(X <= 1), the same as P(X < 2), which omits the outcome X = 2; the symbol <= includes the boundary value, so the probability k must be counted too.',
+      '1 - 0.35 = 0.65 computes the probability that X is not 2, which wrongly includes X = 3 and excludes X = 2; the event X <= 2 keeps the value 2 and leaves out only the value 3.',
       'Best answer. Probabilities must sum to 1, so k = 1 - (0.12 + 0.28 + 0.25) = 0.35. Then P(X <= 2) = 0.12 + 0.28 + 0.35 = 0.75 (equivalently 1 - P(X=3) = 1 - 0.25).',
     ],
     mathCheck: () => {
@@ -487,7 +491,7 @@ const UNIT2_ITEMS = [
       '2.00 is the variance Var(X) (and also E(X)); taking the square root is required to obtain the standard deviation SD(X) = sqrt(2) = 1.41.',
       '1.00 uses the mean absolute deviation 0.25(2) + 0.50(0) + 0.25(2) = 1.00 instead of the root-mean-square deviation.',
       'Best answer. First E(X) = 0(0.25) + 2(0.50) + 4(0.25) = 2. Then Var(X) = (0-2)^2(0.25) + (2-2)^2(0.50) + (4-2)^2(0.25) = 1 + 0 + 1 = 2, so SD(X) = sqrt(2) = 1.414.',
-      '2.45 is sqrt(E(X^2)) = sqrt(6), which omits subtracting [E(X)]^2 = 4 before taking the square root.',
+      '2.45 is sqrt(E(X^2)) = sqrt(6), which skips subtracting [E(X)]^2 = 4; variance averages squared deviations from the mean, not squared distances from zero.',
     ],
     mathCheck: () => {
       const vals = [0, 2, 4], probs = [0.25, 0.50, 0.25];
@@ -542,7 +546,7 @@ const UNIT2_ITEMS = [
     choiceRationales: [
       'Adding the constant $15 fee increases every session\'s revenue by $15 equally, so it increases the mean by $15 but leaves the standard deviation unchanged at $16.',
       'Best answer. Under R = 15 + 40H, E(R) = 15 + 40(1.5) = $75 and SD(R) = |40|(0.4) = $16 because adding a constant $15 shifts the mean without altering spread.',
-      '$60 = 40(1.5) forgets to include the $15 base fee in expected revenue.',
+      '$60 = 40(1.5) leaves out the $15 base fee; adding a constant to every outcome shifts the mean by that constant, even though it leaves the standard deviation unchanged.',
       'Multiplying a single random variable by 40 scales its standard deviation by 40 (not sqrt(40)); sqrt(40) would apply only to summing 40 independent copies of H.',
     ],
     mathCheck: () => {
@@ -570,7 +574,7 @@ const UNIT2_ITEMS = [
     choiceRationales: [
       'Best answer. For X ~ Binomial(n = 4, p = 0.8), P(X = 3) = C(4, 3)(0.8)^3(0.2)^1 = 4(0.512)(0.2) = 0.4096.',
       '0.1024 gives the probability of one specific ordering (such as MMM-miss) and omits multiplying by C(4, 3) = 4 possible positions for the miss.',
-      '0.8192 = 0.4096 + 0.4096 is P(X >= 3) = P(X = 3) + P(X = 4), rather than P(X = 3) alone.',
+      '0.8192 = 0.4096 + 0.4096 is P(X >= 3) = P(X = 3) + P(X = 4); the question asks for exactly 3 makes, so the probability of making all 4 shots must not be added.',
       '0.5120 is the probability of making 3 shots in 3 attempts, ignoring the fourth attempt that must be missed.',
     ],
     mathCheck: () => {
@@ -599,7 +603,7 @@ const UNIT2_ITEMS = [
       '9.60 is the binomial variance np(1 - p); you must take its square root to obtain the standard deviation of 3.10 defects.',
       '3.16 = sqrt(10) omits the (1 - p) = 0.96 factor in the binomial standard deviation formula sqrt(np(1 - p)).',
       'Best answer. For X ~ Binomial(250, 0.04), mean mu = np = 250(0.04) = 10.0 and SD = sqrt(np(1 - p)) = sqrt(250 * 0.04 * 0.96) = sqrt(9.6) = 3.098, or 3.10 defects.',
-      '9.6 is the variance np(1 - p); the binomial mean is simply np = 10.0.',
+      '9.6 is the binomial variance np(1 - p), not the mean; the expected count of defects is simply np, the number of chips inspected times the defect probability for each chip.',
     ],
     mathCheck: () => {
       const mu = 250 * 0.04;
@@ -626,7 +630,7 @@ const UNIT2_ITEMS = [
     choiceRationales: [
       'Having a fixed number of trials n = 8 actually satisfies the binomial trial-count condition rather than violating it.',
       'Best answer. Sampling without replacement makes draws dependent; the binomial approximation is acceptable only when n <= 10% of N, and here 8/20 = 40% greatly exceeds 10%.',
-      'Each card is clearly binary (wildcard vs. non-wildcard), regardless of how common wildcards are.',
+      'Each card is still binary, wildcard or not, and rarity affects only the value of p, which can be any number between 0 and 1; how common a success is never decides whether a trial has two outcomes.',
       'Any fixed probability p between 0 and 1 is valid in a binomial model; p does not need to equal 0.50.',
     ],
     mathCheck: () => {
@@ -651,9 +655,9 @@ const UNIT2_ITEMS = [
     rationale: '108 mmHg has z = (108 - 120)/12 = -1, giving 68%/2 = 34% between 108 and 120. 144 mmHg has z = (144 - 120)/12 = +2, giving 95%/2 = 47.5% between 120 and 144. Together: 34% + 47.5% = 81.5%.',
     choiceRationales: [
       'Best answer. 108 mmHg has z = (108 - 120)/12 = -1, giving 68%/2 = 34% between 108 and 120. 144 mmHg has z = (144 - 120)/12 = +2, giving 95%/2 = 47.5% between 120 and 144. Together: 34% + 47.5% = 81.5%.',
-      '68% covers z from -1 to +1 (108 to 132 mmHg), stopping short of 144 mmHg (z = +2).',
-      '95% covers z from -2 to +2 (96 to 144 mmHg), whereas the lower bound here is 108 mmHg (z = -1).',
-      '84% is the area below z = +1 (below 132 mmHg), not the area between z = -1 and z = +2.',
+      '68% covers only z = -1 to z = +1, which is 108 to 132 mmHg; the upper bound 144 mmHg is two SDs above the mean, so the interval is not symmetric about 120.',
+      '95% covers z = -2 to z = +2, which is 96 to 144 mmHg; the lower bound here is 108 mmHg, only one SD below the mean, so the area between 96 and 108 must be left out.',
+      '84% is the whole area below z = +1 (below 132 mmHg); it includes everything under 108 mmHg and stops short of 144 mmHg, so it does not match the interval asked about.',
     ],
     mathCheck: () => {
       const z1 = (108 - 120) / 12;
@@ -681,8 +685,8 @@ const UNIT2_ITEMS = [
     rationale: 'Converting z back to raw units gives x = mu + z * sigma = 50.0 + 1.282(0.4) = 50.5128 mm, which rounds to 50.51 mm.',
     choiceRationales: [
       '49.49 mm = 50.0 - 1.282(0.4) corresponds to z = -1.282, which is the 10th percentile rather than the 90th percentile.',
-      'Adding z = 1.282 directly to 50.0 omits multiplying by the standard deviation sigma = 0.4 mm.',
-      'Multiplying the percentile area 0.90 by sigma confuses a cumulative probability with a z-score.',
+      'Adding z = 1.282 directly to 50.0 treats the z-score as if it were in millimeters; a z-score counts standard deviations, so it must be multiplied by sigma = 0.4 mm before adding.',
+      'Multiplying the area 0.90 by sigma confuses a cumulative probability with a z-score; the percentile\'s area must first be converted to its z-value before rescaling to millimeters.',
       'Best answer. Converting z back to raw units gives x = mu + z * sigma = 50.0 + 1.282(0.4) = 50.5128 mm, which rounds to 50.51 mm.',
     ],
     mathCheck: () => {
@@ -709,8 +713,8 @@ const UNIT2_ITEMS = [
     choiceRationales: [
       '0.9332 is P(Z < 1.50), the probability that demand is at most 96 loaves rather than exceeding 96 loaves.',
       'Best answer. Standardizing gives z = (96 - 84) / 8 = 1.50. The standard Normal upper-tail probability P(Z > 1.50) = 1 - 0.9332 = 0.0668.',
-      '0.1587 corresponds to z = 1.00 (92 loaves), not z = 1.50 (96 loaves).',
-      '0.0228 corresponds to z = 2.00 (100 loaves), not z = 1.50 (96 loaves).',
+      '0.1587 is the upper-tail area above z = 1.00, which corresponds to 92 loaves, one SD above the mean; 96 loaves lies farther out in the tail, so its upper-tail area must be smaller.',
+      '0.0228 is the upper-tail area above z = 2.00, which corresponds to 100 loaves; 96 loaves is only 12 loaves, or 1.5 SDs, above the mean of 84, so the wrong z-value was used.',
     ],
     mathCheck: () => {
       const z = (96 - 84) / 8;
@@ -732,15 +736,15 @@ const UNIT2_ITEMS = [
       '0.3446, dividing by sigma = 10 instead of the sampling SD = 2',
       '0.9772, reporting the upper-tail area above z = -2.00 instead',
       '0.0228, using z = (496 - 500) / (10 / sqrt(25)) = -2.00',
-      '0.0013, dividing by n = 25 instead of sqrt(25) = 5',
+      '0.0000, dividing by n = 25 instead of sqrt(25) = 5',
     ],
     answerIndex: 2,
     rationale: 'The sampling distribution of x-bar has mean 500 mL and SD = 10 / sqrt(25) = 2 mL. Thus z = (496 - 500) / 2 = -2.00, and P(Z < -2.00) = 0.0228.',
     choiceRationales: [
       '0.3446 comes from z = (496 - 500) / 10 = -0.40, which finds the probability for a single bottle rather than a sample mean of 25 bottles.',
-      '0.9772 is P(x-bar > 496), the complement of the lower-tail probability requested.',
+      '0.9772 is P(x-bar > 496), the complement of the lower-tail probability requested; with z = -2.00, the area to the left is the small tail, not the large remaining area.',
       'Best answer. The sampling distribution of x-bar has mean 500 mL and SD = 10 / sqrt(25) = 2 mL. Thus z = (496 - 500) / 2 = -2.00, and P(Z < -2.00) = 0.0228.',
-      'Dividing sigma by n = 25 instead of sqrt(25) gives SD = 0.4 and z = -10, which drastically understates the sampling spread.',
+      'Dividing sigma by n = 25 instead of sqrt(25) gives SD = 0.4 and z = -10, so the tail area rounds to 0.0000; this drastically understates the sampling spread.',
     ],
     mathCheck: () => {
       const se = 10 / Math.sqrt(25);
@@ -748,6 +752,9 @@ const UNIT2_ITEMS = [
       const p = normCdf(z);
       if (Math.abs(se - 2) > 1e-12 || Math.abs(z - (-2)) > 1e-12 || Math.abs(p - 0.02275) > 1e-4) {
         throw new Error('U2-2.12a sampling dist prob mismatch');
+      }
+      if (normCdf((496 - 500) / (10 / 25)) >= 0.00005 || Math.abs(normCdf((496 - 500) / 10) - 0.3446) > 1e-4) {
+        throw new Error('U2-2.12a distractor mismatch');
       }
     },
   },

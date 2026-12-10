@@ -409,7 +409,7 @@
   },
   "artifactBinding": {
     "algorithm": "sha256",
-    "sha256": "57e9899513906a45ae868a74ee99bd5dc13e7cf0b61708d725f944768fb8e5ef"
+    "sha256": "4d091f53fedb8aab2e294d3c715e406dc318da6ddf8f0b2b5fbaaa11c1c29812"
   },
   "integration": {
     "packId": "praxis-school-counselor-5422",
@@ -429,7 +429,7 @@
       ]
     }
   },
-  "sourceSha256": "57e9899513906a45ae868a74ee99bd5dc13e7cf0b61708d725f944768fb8e5ef",
+  "sourceSha256": "4d091f53fedb8aab2e294d3c715e406dc318da6ddf8f0b2b5fbaaa11c1c29812",
   "remediation": [
     {
       "at": "2026-11-21",

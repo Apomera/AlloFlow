@@ -215,12 +215,14 @@ describe('the host search filter while editing', () => {
 
 describe('game worksheets print from their own window', () => {
   const words = ['Leaf:A plant part', 'Root:Under the ground', 'Stem:Holds the plant up', 'Seed:Grows into a plant', 'Flower:Makes seeds'].map((pair) => { const [term, def] = pair.split(':'); return { term, def }; });
+  // e35c2905db: printGlossarySheet builds the print window with DOM calls (head/body,
+  // importNode) instead of document.write, so the fake window carries a real document.
   function printWindow() {
-    const written = [];
-    const win = { document: { open() {}, write: (html) => written.push(html), close() {}, readyState: 'complete' }, focus: vi.fn(), print: vi.fn(), addEventListener: vi.fn() };
+    const doc = document.implementation.createHTMLDocument('');
+    const win = { document: doc, focus: vi.fn(), print: vi.fn(), addEventListener: vi.fn() };
     vi.spyOn(window, 'open').mockReturnValue(win);
     const appPrint = vi.spyOn(window, 'print').mockImplementation(() => {});
-    return { html: () => written.join(''), win, appPrint };
+    return { html: () => doc.documentElement.outerHTML, win, appPrint };
   }
   function mount(name, props) {
     const game = mountGame(name, props);
@@ -263,8 +265,17 @@ describe('game worksheets print from their own window', () => {
     window.AlloFlowUX = { toast };
     cleanups.push(() => { delete window.AlloFlowUX; });
     const container = mount('MatchingGame', { data: words, onClose: vi.fn() });
+    // e35c2905db: with no window and no app print, the sheet downloads as HTML and says so.
     act(() => container.querySelector('[data-help-key="matching_print_btn"]').click());
-    expect(toast).toHaveBeenCalledWith('toasts.pop_up_blocked_allow_pop', 'error');
+    expect(toast).toHaveBeenCalledWith('Printing was blocked here — downloaded printable HTML sheet instead.', 'info');
+    // When even the download cannot be made, the blocked-pop-up message still speaks up.
+    const createObjectURL = URL.createObjectURL;
+    URL.createObjectURL = undefined;
+    try {
+      toast.mockClear();
+      act(() => container.querySelector('[data-help-key="matching_print_btn"]').click());
+      expect(toast).toHaveBeenCalledWith('toasts.pop_up_blocked_allow_pop', 'error');
+    } finally { URL.createObjectURL = createObjectURL; }
   });
 });
 
@@ -321,6 +332,9 @@ describe('flashcard HTML export', () => {
     const { html, revoked } = exportCards(data, 'language');
     expect(revoked).toEqual([]);
     vi.advanceTimersByTime(1000);
+    // 07ab565373: the link is revoked after 1.5 s (export_source.jsx:6777).
+    expect(revoked).toEqual([]);
+    vi.advanceTimersByTime(500);
     expect(revoked).toEqual(['blob:cards']);
     expect(html.includes('<title>Flashcards -'), 'the English-only title').toBe(false);
   });

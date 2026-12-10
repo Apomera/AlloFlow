@@ -88,7 +88,9 @@ describe('explicit Assess skips remain explicit after navigation and submission'
 describe('partial work and confidence survive teacher snapshots', () => {
   it.each([
     [questions[2], { answerIdx: 0, confidence: 'guessed' }, { answerText: 'A' }],
-    [questions[7], { verifyAnswer: 'no', clickedIdx: 0, orderAnswer: [0, 1, 2], confidence: 'no-idea' }, { verifyAnswer: 'no', clickedIdx: 0, orderAnswer: [0, 1, 2] }],
+    // d33626fc49: the ordering principle is an optional bonus and an unchanged order is valid, so verify+diagnose
+    // is already complete; the unfinished state is a "no" verdict before choosing the misplaced item.
+    [questions[7], { verifyAnswer: 'no', confidence: 'no-idea' }, { verifyAnswer: 'no' }],
     [questions[8], { clickedPairIdx: 0 }, { clickedPairIdx: 0 }],
   ])('keeps the unfinished parts of $0.type without claiming completion', (q, item, answer) => {
     const snapshot = api.snapshot({ questions: [q] }, { 'q-0': item }, { status: 'submitted' });

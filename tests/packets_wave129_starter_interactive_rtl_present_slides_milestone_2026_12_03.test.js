@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { createHash, webcrypto } from 'node:crypto';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -162,11 +163,11 @@ describe('Wave 129: Starter Pack Interactive RTL Parity, Present Sorting/Slides 
       'packets-packs.html',
       'packets-playlist.html',
     ];
-    const mirrors = [
+    const mirrors = presentCopies([
       'desktop/web-app/public',
       'desktop/web-app/build',
       'desktop/app-build',
-    ];
+    ]);
     for (const f of deliverables) {
       const rootHash = sha256(path.join(ROOT, f));
       for (const m of mirrors) {

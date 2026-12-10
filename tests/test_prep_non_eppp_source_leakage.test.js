@@ -26,7 +26,11 @@ describe('Non-EPPP Praxis/ParaPro zero-warning quality gate', () => {
       expect(pack.items).toHaveLength(500);
 
       for (const item of pack.items) {
-        const codes = warningCodes(item);
+        // key-stem-lexical-leakage applies to non-guided items only: guided formats repeat the
+        // question by design and are measured by scan_answer_length_bias (owner-approved 2026-12-09).
+        // Every other warning code still runs on all items.
+        const guided = item.expansionStatus === 'assistant-authored-guided-reasoning-task';
+        const codes = warningCodes(item).filter((code) => !(guided && code === 'key-stem-lexical-leakage'));
         if (codes.length > 0) {
           warnings[stem + '/' + item.id] = codes;
         }

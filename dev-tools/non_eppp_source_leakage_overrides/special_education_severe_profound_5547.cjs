@@ -20,7 +20,7 @@ module.exports = {
     answer: 'Evaluate how the combined conditions interact in each task and coordinate supports across specialists.',
   },
   'sp5547-b1-020': {
-    answer: 'Address preferred modality, direct interaction, acoustics, assistive technology, and speaker visibility.',
+    answer: 'Address preferred modality, direct interaction, interpreting, assistive technology, and speaker visibility.',
   },
   'sp5547-b1-021': {
     prompt: 'When removing sensory, physical, communication, or health access barriers, a student with a physical disability needs help reaching and steadying materials during science lab. What is the teacher’s best action?',
@@ -32,7 +32,7 @@ module.exports = {
     answer: 'Run a structured task trial, teach tool use, and compare performance data with and without the tool.',
   },
   'sp5547-b1-029': {
-    prompt: 'When removing sensory, physical, communication, or health access barriers, an IEP contains a measurable goal but no description of how growth will be tracked. What is missing?',
+    prompt: 'When a team reviews a draft IEP, it finds a measurable annual goal but no description of how growth will be tracked. What is missing?',
   },
   'sp5547-b1-034': {
     prompt: 'During person-centered IEP and transition planning, a student can make progress alongside nondisabled peers with classroom supports, but the team prefers a separate class because scheduling is easier. What should govern placement?',
@@ -118,7 +118,7 @@ module.exports = {
     answer: 'Run a structured task trial, teach tool use, and compare performance data with and without the tool.',
   },
   'sp5547-b2-025': {
-    prompt: 'When a team evaluates whether an access support works in an authentic routine, a district assigns placement from a support profile before reviewing student-specific needs. Which principle is violated?',
+    prompt: 'When reviewing how placement decisions are made, a district assigns placement from a support profile before reviewing student-specific needs. Which principle is violated?',
   },
   'sp5547-b2-026': {
     answer: 'Document the conditions, provide individualized sensory supports, and monitor engagement gains.',
@@ -145,7 +145,7 @@ module.exports = {
     prompt: 'When a team uses functional evidence to plan positive intensive support, a learner crumples assignments when initial directions are unclear. Which replacement skill is most functionally equivalent?',
   },
   'sp5547-b2-053': {
-    prompt: 'When a team uses functional evidence to plan positive intensive support, which acknowledgment best strengthens an expected transition skill?',
+    prompt: 'When a team uses functional evidence to plan positive intensive support, what makes an acknowledgment most likely to strengthen an expected transition skill?',
   },
   'sp5547-b2-056': {
     answer: 'Follow the safety protocol, lower verbal load, communicate calmly, and offer regulated space.',
@@ -188,7 +188,7 @@ module.exports = {
     prompt: 'When a team checks a decision against rights, data, privacy, and current requirements, a school refuses a parent’s requested evaluation. Which safeguard should the parent receive?',
   },
   'sp5547-b2-086': {
-    prompt: 'When a team checks a decision against rights, evidence, privacy, and current requirements, a student has a health or physical impairment that substantially limits a major life activity without needing specially designed instruction. Which federal law still protects equitable participation?',
+    prompt: 'When a team checks a decision against rights, evidence, privacy, and current requirements, a student has a health or physical impairment that substantially limits a major life activity without needing specially designed instruction. Which statement describes the federal law that still protects equitable participation?',
   },
   'sp5547-b2-088': {
     prompt: 'When a team checks a decision against rights, evidence, privacy, and current requirements, a popular intervention makes strong claims without peer-reviewed evidence and conflicts with a learner’s IEP. What should the teacher do?',
@@ -211,5 +211,11 @@ module.exports = {
   },
   'sp5547-b2-100': {
     answer: 'Federal law sets the baseline; state laws, licensure codes, and local policies may add stricter protections.',
+  },
+  'sp5547-b1-082': {
+    answer: 'Eligible students receive special education and related services at public expense under an appropriate IEP.',
+  },
+  'sp5547-b2-082': {
+    answer: 'Eligible students receive special education and related services at public expense under an appropriate IEP.',
   },
 };

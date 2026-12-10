@@ -12901,19 +12901,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Sabiduría práctica cortesana"
+            "label": "Sabiduría práctica cortesana",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Oralidad y memoria popular"
+            "label": "Oralidad y memoria popular",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Sintetiza valores medievales"
+            "label": "Sintetiza valores medievales",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -12922,7 +12927,16 @@
           "2. Relato Enmarcado: El Conde Lucanor: dilema -> exemplum de Patronio -> consejo -> pareado.",
           "3. Romancero Tradicional: Octosílabos con rima asonante en pares, in medias res y estribillo elegíaco.",
           "4. Memoria y Didactismo: Enseñar prudencia moral y transmitir historia fronteriza por vía oral."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Cómo la convivencia de tres culturas moldeó el didactismo enmarcado y el romancero oral.",
+        "longDescription": "Cómo la convivencia de tres culturas moldeó el didactismo enmarcado y el romancero oral.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-spanish-literature-and-culture-course-and-exam-description.pdf",
@@ -12971,19 +12985,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Idealismo frente a realidad social"
+            "label": "Idealismo frente a realidad social",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Retórica e ironía epistolar"
+            "label": "Retórica e ironía epistolar",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Choque de perspectivas en 1520"
+            "label": "Choque de perspectivas en 1520",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -12992,7 +13011,16 @@
           "2. Sátira Picaresca: Lazarillo (1554): epístola irónica del antihéroe ante hambre y falsa honra.",
           "3. Discurso Imperial: Cortés: retórica persuasiva y comparaciones urbanas ante Carlos V.",
           "4. Visión de los Vencidos: Presagios funestos y elegía náhuatl testifican la pérdida mexica."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Contraste entre armonía petrarquista, sátira picaresca y miradas opuestas sobre la conquista.",
+        "longDescription": "Contraste entre armonía petrarquista, sátira picaresca y miradas opuestas sobre la conquista.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-spanish-literature-and-culture-course-and-exam-description.pdf",
@@ -13041,19 +13069,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Ilusión y desengaño barroco"
+            "label": "Ilusión y desengaño barroco",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Honor y apariencia en escena"
+            "label": "Honor y apariencia en escena",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Ingenio retórico contra hipocresía"
+            "label": "Ingenio retórico contra hipocresía",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -13062,7 +13095,16 @@
           "2. Metaficción (Quijote): Cervantes funde parodia, perspectivismo y personajes conscientes del libro.",
           "3. Teatro del Siglo de Oro: Tirso de Molina: polimetría, gracioso y código del honor ante Don Juan.",
           "4. Sor Juana en América: Redondillas con quiasmo y antítesis desmontan la doble moral patriarcal."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Tensiones entre apariencia y desengaño en poesía, novela moderna, teatro y América.",
+        "longDescription": "Tensiones entre apariencia y desengaño en poesía, novela moderna, teatro y América.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-spanish-literature-and-culture-course-and-exam-description.pdf",
@@ -13111,19 +13153,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Reacción hacia observación social"
+            "label": "Reacción hacia observación social",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Rigor determinista y denuncia"
+            "label": "Rigor determinista y denuncia",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Conciencia cívica continental"
+            "label": "Conciencia cívica continental",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -13132,7 +13179,16 @@
           "2. Realismo Social: Pardo Bazán retrata pobreza rural y violencia patriarcal con sobriedad.",
           "3. Naturalismo Obrero: Baldomero Lillo expone determinismo ambiental y económico en minas.",
           "4. Ensayo Americano: José Martí (\"Nuestra América\") convoca unidad, raíces y anticolonialismo."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Evolución estética e ideológica del siglo XIX en España y América Latina.",
+        "longDescription": "Evolución estética e ideológica del siglo XIX en España y América Latina.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-spanish-literature-and-culture-course-and-exam-description.pdf",
@@ -13181,19 +13237,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "1898 transforma ambas orillas"
+            "label": "1898 transforma ambas orillas",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Introspección filosófica y sobriedad"
+            "label": "Introspección filosófica y sobriedad",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Tensión psicológica moderna"
+            "label": "Tensión psicológica moderna",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -13202,7 +13263,16 @@
           "2. Crisis del 98 (Unamuno): San Manuel Bueno, mártir dramatiza duda íntima frente a fe pública.",
           "3. Paisaje Ético (Machado): Sencillez sobria, símbolo del camino e intrahistoria castellana.",
           "4. Cuento Moderno (Quiroga): Selva implacable, presagios y focalización limitada en \"El hijo\"."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Dos respuestas literarias complementarias ante la crisis finisecular y la modernidad.",
+        "longDescription": "Dos respuestas literarias complementarias ante la crisis finisecular y la modernidad.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-spanish-literature-and-culture-course-and-exam-description.pdf",
@@ -13251,19 +13321,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Escena como crítica del poder"
+            "label": "Escena como crítica del poder",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Innovación formal contra alienación"
+            "label": "Innovación formal contra alienación",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Expande identidades y agencia"
+            "label": "Expande identidades y agencia",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -13272,7 +13347,16 @@
           "2. Teatro del Absurdo: Dragún denuncia la deshumanización económica con sátira minimalista.",
           "3. Vanguardia y Ritmo: Verso libre surrealista (Neruda) y musicalidad afroantillana (Guillén).",
           "4. Autonomía Femenina: Storni, Burgos y Morejón reivindican voz, cuerpo e historia propia."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Ruptura formal y compromiso social en el drama y la lírica hispánica del siglo XX.",
+        "longDescription": "Ruptura formal y compromiso social en el drama y la lírica hispánica del siglo XX.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-spanish-literature-and-culture-course-and-exam-description.pdf",
@@ -13321,19 +13405,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Ruptura de la causalidad lineal"
+            "label": "Ruptura de la causalidad lineal",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Mito y paisaje latinoamericano"
+            "label": "Mito y paisaje latinoamericano",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Lector activo y memoria histórica"
+            "label": "Lector activo y memoria histórica",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -13342,7 +13431,16 @@
           "2. Lo Fantástico Urbano: Cortázar y Fuentes quiebran la vigilia moderna con pasado mítico.",
           "3. Realismo Mágico y Rulfo: Hipérbole mítica (García Márquez) frente a oralidad austera (Rulfo).",
           "4. Palabra y Memoria: Allende y técnicas fragmentadas empoderan voces frente a la violencia."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Metaficción, lo fantástico urbano, realismo mágico y poder de la palabra.",
+        "longDescription": "Metaficción, lo fantástico urbano, realismo mágico y poder de la palabra.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-spanish-literature-and-culture-course-and-exam-description.pdf",
@@ -13391,19 +13489,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Identidad hispana en EE. UU."
+            "label": "Identidad hispana en EE. UU.",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Cruces con modernidad española"
+            "label": "Cruces con modernidad española",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Síntesis literaria transatlántica"
+            "label": "Síntesis literaria transatlántica",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -13412,7 +13515,16 @@
           "2. Memoria Fronteriza: Sabine Ulibarrí une lirismo, mito e iniciación en Nuevo México.",
           "3. Posmodernismo Español: Rosa Montero usa el \"tú\" irónico para exponer la prisa urbana moderna.",
           "4. Diálogo Intertextual: Seis temas AP enlazan textos clásicos y contemporáneos en FRQ 2 y 4."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Migración chicana, ironía posmoderna española e intertextualidad a través de los siglos.",
+        "longDescription": "Migración chicana, ironía posmoderna española e intertextualidad a través de los siglos.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-spanish-literature-and-culture-course-and-exam-description.pdf",
@@ -14396,7 +14508,29 @@
         "https://cvc.cervantes.es/",
         "https://www.rae.es/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "relato enmarcado"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-slit-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-01",
+            "chapterTitle": "Unit 1: La época medieval",
+            "domainId": "la-epoca-medieval",
+            "domain": "Unit 1: La época medieval",
+            "sectionId": "ap-slit-ch-01-section-02",
+            "sectionHeading": "Prosa didáctica y estructura enmarcada: El Conde Lucanor (Topic 1.2)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-02",
@@ -14413,7 +14547,31 @@
         "https://cvc.cervantes.es/",
         "https://www.rae.es/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "exemplum (apólogo)",
+          "exemplum",
+          "apólogo"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-slit-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-01",
+            "chapterTitle": "Unit 1: La época medieval",
+            "domainId": "la-epoca-medieval",
+            "domain": "Unit 1: La época medieval",
+            "sectionId": "ap-slit-ch-01-section-02",
+            "sectionHeading": "Prosa didáctica y estructura enmarcada: El Conde Lucanor (Topic 1.2)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-03",
@@ -14447,7 +14605,29 @@
         "https://cvc.cervantes.es/",
         "https://www.rae.es/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "in medias res"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-slit-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-01",
+            "chapterTitle": "Unit 1: La época medieval",
+            "domainId": "la-epoca-medieval",
+            "domain": "Unit 1: La época medieval",
+            "sectionId": "ap-slit-ch-01-section-03",
+            "sectionHeading": "Romancero tradicional, métrica octosílaba y voz fronteriza (Topic 1.3)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-05",
@@ -14464,7 +14644,29 @@
         "https://cvc.cervantes.es/",
         "https://www.rae.es/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "soneto petrarquista"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-slit-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-02",
+            "chapterTitle": "Unit 2: El siglo XVI",
+            "domainId": "el-siglo-xvi",
+            "domain": "Unit 2: El siglo XVI",
+            "sectionId": "ap-slit-ch-02-section-01",
+            "sectionHeading": "Renacimiento español, soneto endecasílabo y carpe diem (Topic 2.1)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-06",
@@ -14498,7 +14700,29 @@
         "https://cvc.cervantes.es/",
         "https://www.rae.es/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "novela picaresca"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-slit-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-02",
+            "chapterTitle": "Unit 2: El siglo XVI",
+            "domainId": "el-siglo-xvi",
+            "domain": "Unit 2: El siglo XVI",
+            "sectionId": "ap-slit-ch-02-section-02",
+            "sectionHeading": "Novela picaresca, antihéroe y sátira social: Lazarillo de Tormes (Topic 2.2)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-08",
@@ -14515,7 +14739,29 @@
         "https://cvc.cervantes.es/",
         "https://www.rae.es/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "elegía"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-slit-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-02",
+            "chapterTitle": "Unit 2: El siglo XVI",
+            "domainId": "el-siglo-xvi",
+            "domain": "Unit 2: El siglo XVI",
+            "sectionId": "ap-slit-ch-02-section-03",
+            "sectionHeading": "Crónicas de Indias, visión de los vencidos y choque imperial (Topics 2.3-2.4)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-09",
@@ -14532,7 +14778,29 @@
         "https://cvc.cervantes.es/",
         "https://www.rae.es/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "culteranismo"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-slit-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-03",
+            "chapterTitle": "Unit 3: El siglo XVII",
+            "domainId": "el-siglo-xvii",
+            "domain": "Unit 3: El siglo XVII",
+            "sectionId": "ap-slit-ch-03-section-01",
+            "sectionHeading": "Estética barroca: culteranismo, conceptismo y desengaño (Topics 3.1, 3.5)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-10",
@@ -14549,7 +14817,38 @@
         "https://cvc.cervantes.es/",
         "https://www.rae.es/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "conceptismo"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-slit-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-03",
+            "chapterTitle": "Unit 3: El siglo XVII",
+            "domainId": "el-siglo-xvii",
+            "domain": "Unit 3: El siglo XVII",
+            "sectionId": "ap-slit-ch-03-section-01",
+            "sectionHeading": "Estética barroca: culteranismo, conceptismo y desengaño (Topics 3.1, 3.5)",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "ap-slit-ch-03",
+            "chapterTitle": "Unit 3: El siglo XVII",
+            "domainId": "el-siglo-xvii",
+            "domain": "Unit 3: El siglo XVII",
+            "sectionId": "ap-slit-ch-03-section-03",
+            "sectionHeading": "Barroco americano y crítica de género en Sor Juana Inés de la Cruz (Topic 3.4)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-11",
@@ -14566,7 +14865,29 @@
         "https://cvc.cervantes.es/",
         "https://www.rae.es/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "metaficción"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-slit-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-03",
+            "chapterTitle": "Unit 3: El siglo XVII",
+            "domainId": "el-siglo-xvii",
+            "domain": "Unit 3: El siglo XVII",
+            "sectionId": "ap-slit-ch-03-section-02",
+            "sectionHeading": "Metaficción en Don Quijote y drama del Siglo de Oro (Topics 3.2-3.3)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-12",
@@ -14583,7 +14904,29 @@
         "https://cvc.cervantes.es/",
         "https://www.rae.es/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "quiasmo"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-slit-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-03",
+            "chapterTitle": "Unit 3: El siglo XVII",
+            "domainId": "el-siglo-xvii",
+            "domain": "Unit 3: El siglo XVII",
+            "sectionId": "ap-slit-ch-03-section-03",
+            "sectionHeading": "Barroco americano y crítica de género en Sor Juana Inés de la Cruz (Topic 3.4)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-13",
@@ -14600,7 +14943,29 @@
         "https://cvc.cervantes.es/",
         "https://www.rae.es/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "silva"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-slit-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-04",
+            "chapterTitle": "Unit 4: La literatura romántica, realista y naturalista",
+            "domainId": "romanticismo-realismo-naturalismo",
+            "domain": "Unit 4: Romanticismo, Realismo y Naturalismo",
+            "sectionId": "ap-slit-ch-04-section-01",
+            "sectionHeading": "Romanticismo hispánico: subjetividad, naturaleza y exilio (Topic 4.1)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-14",
@@ -14617,7 +14982,39 @@
         "https://cvc.cervantes.es/",
         "https://www.rae.es/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "apóstrofe"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-slit-ch-04",
+          "ap-slit-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-04",
+            "chapterTitle": "Unit 4: La literatura romántica, realista y naturalista",
+            "domainId": "romanticismo-realismo-naturalismo",
+            "domain": "Unit 4: Romanticismo, Realismo y Naturalismo",
+            "sectionId": "ap-slit-ch-04-section-01",
+            "sectionHeading": "Romanticismo hispánico: subjetividad, naturaleza y exilio (Topic 4.1)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-slit-ch-05",
+            "chapterTitle": "Unit 5: La Generación del 98 y el Modernismo",
+            "domainId": "generacion-del-98-y-modernismo",
+            "domain": "Unit 5: Generación del 98 y Modernismo",
+            "sectionId": "ap-slit-ch-05-section-01",
+            "sectionHeading": "Modernismo hispanoamericano: simbolismo, música verbal y crítica (Topics 5.1, 5.5)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-15",
@@ -14634,7 +15031,29 @@
         "https://cvc.cervantes.es/",
         "https://www.rae.es/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "determinismo naturalista"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-slit-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-04",
+            "chapterTitle": "Unit 4: La literatura romántica, realista y naturalista",
+            "domainId": "romanticismo-realismo-naturalismo",
+            "domain": "Unit 4: Romanticismo, Realismo y Naturalismo",
+            "sectionId": "ap-slit-ch-04-section-02",
+            "sectionHeading": "Realismo social, psicología y determinismo naturalista (Topics 4.2-4.3)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-16",
@@ -14668,7 +15087,29 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "verso alejandrino"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-slit-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-05",
+            "chapterTitle": "Unit 5: La Generación del 98 y el Modernismo",
+            "domainId": "generacion-del-98-y-modernismo",
+            "domain": "Unit 5: Generación del 98 y Modernismo",
+            "sectionId": "ap-slit-ch-05-section-01",
+            "sectionHeading": "Modernismo hispanoamericano: simbolismo, música verbal y crítica (Topics 5.1, 5.5)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-18",
@@ -14685,7 +15126,29 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sinestesia"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-slit-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-05",
+            "chapterTitle": "Unit 5: La Generación del 98 y el Modernismo",
+            "domainId": "generacion-del-98-y-modernismo",
+            "domain": "Unit 5: Generación del 98 y Modernismo",
+            "sectionId": "ap-slit-ch-05-section-01",
+            "sectionHeading": "Modernismo hispanoamericano: simbolismo, música verbal y crítica (Topics 5.1, 5.5)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-19",
@@ -14702,7 +15165,29 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "intrahistoria"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-slit-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-05",
+            "chapterTitle": "Unit 5: La Generación del 98 y el Modernismo",
+            "domainId": "generacion-del-98-y-modernismo",
+            "domain": "Unit 5: Generación del 98 y Modernismo",
+            "sectionId": "ap-slit-ch-05-section-02",
+            "sectionHeading": "Generación del 98: crisis existencial, nivola y paisaje castellano (Topics 5.2-5.3)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-20",
@@ -14753,7 +15238,29 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "teatro del absurdo"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-slit-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-06",
+            "chapterTitle": "Unit 6: Teatro y poesía del siglo XX",
+            "domainId": "teatro-y-poesia-del-siglo-xx",
+            "domain": "Unit 6: Teatro y poesía del siglo XX",
+            "sectionId": "ap-slit-ch-06-section-01",
+            "sectionHeading": "Tragedia rural simbólica y teatro hispanoamericano del absurdo (Topics 6.1-6.2)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-23",
@@ -14770,7 +15277,29 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "enumeración caótica"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-slit-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-06",
+            "chapterTitle": "Unit 6: Teatro y poesía del siglo XX",
+            "domainId": "teatro-y-poesia-del-siglo-xx",
+            "domain": "Unit 6: Teatro y poesía del siglo XX",
+            "sectionId": "ap-slit-ch-06-section-02",
+            "sectionHeading": "Vanguardia, verso libre y poesía social del siglo XX (Topics 6.3, 6.5)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-24",
@@ -14787,7 +15316,29 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "desdoblamiento del yo"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-slit-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-06",
+            "chapterTitle": "Unit 6: Teatro y poesía del siglo XX",
+            "domainId": "teatro-y-poesia-del-siglo-xx",
+            "domain": "Unit 6: Teatro y poesía del siglo XX",
+            "sectionId": "ap-slit-ch-06-section-03",
+            "sectionHeading": "Voz poética femenina, cuerpo y autonomía en el siglo XX (Topic 6.4)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-25",
@@ -14804,7 +15355,29 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "lo fantástico"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-slit-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-07",
+            "chapterTitle": "Unit 7: El Boom latinoamericano",
+            "domainId": "el-boom-latinoamericano",
+            "domain": "Unit 7: El Boom latinoamericano",
+            "sectionId": "ap-slit-ch-07-section-01",
+            "sectionHeading": "Borges, Cortázar y Fuentes: laberintos, tiempo circular y lo fantástico (Topics 7.1-7.2)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-26",
@@ -14821,7 +15394,29 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "realismo mágico"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-slit-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-07",
+            "chapterTitle": "Unit 7: El Boom latinoamericano",
+            "domainId": "el-boom-latinoamericano",
+            "domain": "Unit 7: El Boom latinoamericano",
+            "sectionId": "ap-slit-ch-07-section-02",
+            "sectionHeading": "Realismo mágico y oralidad rural en García Márquez y Rulfo (Topic 7.3)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-27",
@@ -14838,7 +15433,31 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "analepsis (flashback)",
+          "analepsis",
+          "flashback"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-slit-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-07",
+            "chapterTitle": "Unit 7: El Boom latinoamericano",
+            "domainId": "el-boom-latinoamericano",
+            "domain": "Unit 7: El Boom latinoamericano",
+            "sectionId": "ap-slit-ch-07-section-03",
+            "sectionHeading": "Memoria política, voces femeninas y técnicas del Boom (Topics 7.4-7.5)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-28",
@@ -14855,7 +15474,29 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "narrador no fiable"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-slit-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-07",
+            "chapterTitle": "Unit 7: El Boom latinoamericano",
+            "domainId": "el-boom-latinoamericano",
+            "domain": "Unit 7: El Boom latinoamericano",
+            "sectionId": "ap-slit-ch-07-section-03",
+            "sectionHeading": "Memoria política, voces femeninas y técnicas del Boom (Topics 7.4-7.5)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-29",
@@ -14872,7 +15513,29 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "monólogo interior"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-slit-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-08",
+            "chapterTitle": "Unit 8: Escritores contemporáneos de Estados Unidos y España",
+            "domainId": "escritores-contemporaneos-eeuu-espana",
+            "domain": "Unit 8: Escritores contemporáneos (EE. UU. y España)",
+            "sectionId": "ap-slit-ch-08-section-01",
+            "sectionHeading": "Literatura chicana, migración laboral e infancia bicultural (Topics 8.1-8.2)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-30",
@@ -14906,7 +15569,48 @@
         "https://cvc.cervantes.es/",
         "https://www.loc.gov/research-centers/hispanic/about-this-research-center/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "intertextualidad"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-slit-ch-07",
+          "ap-slit-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-slit-ch-07",
+            "chapterTitle": "Unit 7: El Boom latinoamericano",
+            "domainId": "el-boom-latinoamericano",
+            "domain": "Unit 7: El Boom latinoamericano",
+            "sectionId": "ap-slit-ch-07-section-01",
+            "sectionHeading": "Borges, Cortázar y Fuentes: laberintos, tiempo circular y lo fantástico (Topics 7.1-7.2)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-slit-ch-07",
+            "chapterTitle": "Unit 7: El Boom latinoamericano",
+            "domainId": "el-boom-latinoamericano",
+            "domain": "Unit 7: El Boom latinoamericano",
+            "sectionId": "ap-slit-ch-07-section-03",
+            "sectionHeading": "Memoria política, voces femeninas y técnicas del Boom (Topics 7.4-7.5)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-slit-ch-08",
+            "chapterTitle": "Unit 8: Escritores contemporáneos de Estados Unidos y España",
+            "domainId": "escritores-contemporaneos-eeuu-espana",
+            "domain": "Unit 8: Escritores contemporáneos (EE. UU. y España)",
+            "sectionId": "ap-slit-ch-08-section-03",
+            "sectionHeading": "Diálogo intertextual transatlántico y comparaciones contemporáneas (Topic 8.5)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-slit-gloss-32",

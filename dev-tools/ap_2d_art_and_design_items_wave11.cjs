@@ -223,11 +223,11 @@ const AP2D_ITEMS_WAVE11 = [
   {
     unit: 1, topicId: '1.4', practiceId: 'ART2D3', difficulty: 'standard', cognitiveProcess: 'apply',
     prompt: 'A student designs a 12-inch by 18-inch poster and wants to sketch miniature proportional thumbnails at an exact 1:6 linear scale. What are the thumbnail dimensions?',
-    answer: '2 inches by 3 inches (preserving the exact 2:3 poster aspect ratio)',
+    answer: '2 inches by 3 inches',
     distractors: [
-      '2 inches by 4 inches (distorting the poster into a 1:2 rectangle)',
-      '3 inches by 4 inches (shifting proportions to a wider 3:4 format)',
-      '4 inches by 6 inches (using a 1:3 scale instead of 1:6)',
+      '2 inches by 4 inches',
+      '3 inches by 4 inches',
+      '4 inches by 6 inches',
     ],
     rationale: 'Dividing both poster dimensions by 6 gives 12/6 = 2 inches wide by 18/6 = 3 inches tall, ensuring compositional margins, grids, and diagonals transfer accurately without distortion.',
     wrongReasons: [
@@ -958,11 +958,11 @@ const AP2D_ITEMS_WAVE11 = [
   {
     unit: 3, topicId: '3.5', practiceId: 'ART2D3', difficulty: 'standard', cognitiveProcess: 'apply',
     prompt: 'A student prepares an 8 in x 10 in editorial poster for full-bleed commercial printing with a standard 0.125-inch bleed on all four sides at 300 PPI. What exact pixel dimensions must the print-ready bleed canvas have?',
-    answer: '2,475 x 3,075 pixels (8.25 in x 10.25 in at 300 PPI)',
+    answer: '2,475 x 3,075 pixels',
     distractors: [
-      '2,400 x 3,000 pixels (omitting the 0.125-inch bleed margins on all sides)',
-      '594 x 738 pixels (exporting at 72 PPI web resolution instead of 300 PPI)',
-      '2,438 x 3,038 pixels (adding bleed on only two edges instead of all four)',
+      '2,400 x 3,000 pixels',
+      '594 x 738 pixels',
+      '2,438 x 3,038 pixels',
     ],
     rationale: 'Adding 0.125 in to both left/right and top/bottom yields 8.25 in x 10.25 in; multiplying by 300 PPI gives 8.25 x 300 = 2,475 px wide by 10.25 x 300 = 3,075 px tall so trimming leaves zero white slivers.',
     wrongReasons: [
@@ -993,11 +993,11 @@ const AP2D_ITEMS_WAVE11 = [
   {
     unit: 4, topicId: '4.1', practiceId: 'ART2D3', difficulty: 'foundation', cognitiveProcess: 'apply',
     prompt: 'A graphic designer lays out a 1,200-pixel-wide magazine spread on a 12-column grid with 20-pixel gutters between columns and 40-pixel outer margins on both left and right edges. What exact pixel width is each column?',
-    answer: '75 pixels per column (900 px across 12 columns + 220 px gutters + 80 px margins)',
+    answer: '75 pixels per column',
     distractors: [
-      '100 pixels per column (ignoring both outer margins and all eleven gutters)',
-      '80 pixels per column (exceeding the 1,200-pixel spread width by 60 pixels)',
-      '60 pixels per column (leaving 180 pixels of unaccounted dead space)',
+      '100 pixels per column',
+      '80 pixels per column',
+      '60 pixels per column',
     ],
     rationale: 'Subtracting two 40 px margins (80 px) and eleven 20 px gutters (220 px) from 1,200 px leaves 900 px; dividing evenly across 12 columns yields 900 / 12 = 75 px per column.',
     wrongReasons: [

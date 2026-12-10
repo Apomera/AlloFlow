@@ -32,7 +32,7 @@ describe('auto-veraPDF only warms for PDF inputs', () => {
 describe('anti-drift: warm-at-gesture + validate-at-end is wired', () => {
   it('defines the warm + validate-on-warm-window helpers (no second popup)', () => {
     expect(viewSrc).toMatch(/const warmVeraPdfWindow = \(\) =>/);
-    expect(viewSrc).toMatch(/const validateOnWarmWindow = \(handle, bytes\) =>/);
+    expect(viewSrc).toMatch(/const validateOnWarmWindow = \(handle, bytes, profile\) =>/); // fec534c0da added an optional validation profile
     expect(viewSrc).toMatch(/win = window\.open\(VERAPDF_VALIDATOR_URL/);
   });
   it('the Make Accessible click warms the validator (gated on the pref + PDF input), iframe-first with popup fallback', () => {

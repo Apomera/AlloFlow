@@ -87,16 +87,24 @@ describe('the Packets Present page uses the shared setup', () => {
 
   it('has no sheet builders of its own: each of the seven hands the work to word_practice_media.js', () => {
     const media = read('word_practice_media.js');
+    // 2026-12-09: since 12-03/12-06 each wrapper is (p, extraOpts) and reaches the shared builder through bSheet(),
+    // then adds the home-language glossary, worked examples (practice only) and the page's UDL options. Still no
+    // markup of its own: a wrapper may remove a shared section (the check-mode word bank), never write one.
+    const bSheetBody = sliceBetween(SCRIPT, '  function bSheet(p, t, m) {', '}\n', { file: 'packets-present-export.js', label: 'bSheet' });
+    expect(bSheetBody).toContain('return root.AlloWordPracticeMedia[m](a[0], a[1]);');
     for (const name of SHEETS) {
       expect(media, name).toContain('function ' + name + '(input, rawOptions = {}) {');
-      const body = sliceBetween(SCRIPT, '  function ' + name + '(packArg) {', '\n  }\n', { file: 'packets-present-export.js', label: name });
-      expect(body, name).toContain('return root.AlloWordPracticeMedia.' + name + '(');
-      expect(body.split('\n').length, name + ' is a thin wrapper').toBeLessThan(14);
-      expect(body, name).not.toMatch(/<article|<section|<!doctype|<style/i);
+      const body = sliceBetween(SCRIPT, '  function ' + name + '(p, extraOpts) {', '\n  }\n', { file: 'packets-present-export.js', label: name });
+      expect(body, name).toContain("'" + name + "');");
+      expect(body, name).toMatch(new RegExp("bSheet\\([^;]*'" + name + "'\\);"));
+      expect(body.split('\n').length, name + ' is a thin wrapper').toBeLessThan(18);
+      expect(body, name).not.toMatch(/['"`]\s*<(?:article|section|!doctype|style)/i);
     }
     // The helpers only the removed copies used are gone with them.
     for (const helper of ['phonemeBoxesOf', 'blankedExample', 'safeDataImg', 'sortingOrder']) expect(SCRIPT, helper).not.toContain('function ' + helper + '(');
-    expect(Buffer.byteLength(SCRIPT)).toBeLessThan(55000);
+    // Re-pinned 2026-12-09 from 55000 (Aaron): 104,045 B. The growth is features, not builder copies: sheet .docx export
+    // (~16.6 KB), presentation + UDL options (~12.6 KB), home-language glossary (~5 KB), maker words (~5 KB), built-in pictures (~4.7 KB).
+    expect(Buffer.byteLength(SCRIPT)).toBeLessThan(115000);
   });
 });
 
@@ -186,6 +194,11 @@ describe('the presenter lets the teacher edit a meaning and a sentence', () => {
     w.eval(read('packets_word_starters.js'));
     w.eval(SCRIPT);
     await w.AlloPacketsPresentExport.loadVocabMakerWords({ quiet: true });
+    // 07ab565373: the page's own #from-vocab boot load runs too and the newest run wins (sourceLoadRun), so
+    // this call can resolve false while the page's load is still finishing; wait for the saved words to land.
+    for (let i = 0; i < 100 && !((mountedPack && mountedPack.words) || []).some((it) => it.word === 'badword'); i++) {
+      await new Promise((r) => w.setTimeout(r, 10));
+    }
     const badItem = (mountedPack.words || []).find((it) => it.word === 'badword');
     const goodItem = (mountedPack.words || []).find((it) => it.word === 'goodword');
     expect(badItem && badItem.word).toBe('badword');

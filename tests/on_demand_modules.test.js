@@ -137,6 +137,33 @@ describe('on-demand module loader', () => {
   });
 });
 
+describe('opening a resource page loads its module now', () => {
+  const keys = Function(section('const _ALLO_VIEW_MODULE_KEYS = ', 'const _ALLO_WINDOWED_RESOURCE_TYPES') + '\nreturn { keys: _ALLO_VIEW_MODULE_KEYS, missing: _alloMissingViewKey };');
+  it('finds the name each page is loaded under, and jumps the background queue', () => {
+    const { keys: views } = keys();
+    for (const key of [...Object.values(views), 'StudioResponse']) {
+      const host = makeHost();
+      const name = host.window.__alloModuleOwnerForKey(key);
+      expect(source, key).toContain(`loadModule('${name}', `);
+      host.loadModule(name, 'view.js');
+      host.endBoot();
+      expect(host.loaded, key).toEqual([]);
+      expect(host.window.__alloPromoteModuleForKey(key), key).toBe(true);
+      expect(host.loaded, key).toEqual([[name, 'view.js']]);
+    }
+  });
+  it('waits for both modules when a page needs two', () => {
+    window.AlloModules = {};
+    const { missing } = keys();
+    expect(missing('anchor-chart')).toBe('AnchorChartView');
+    window.AlloModules.AnchorChartView = () => null;
+    expect(missing('anchor-chart')).toBe('StudioResponse');
+    window.AlloModules.StudioResponse = {};
+    expect(missing('anchor-chart')).toBeUndefined();
+    expect(missing('directions')).toBeUndefined();
+  });
+});
+
 describe('CDNModuleGate asks the host for its module', () => {
   const watchCode = section('// MODULE_GATE_WATCH_START', '// MODULE_GATE_WATCH_END');
   const gateJs = transformSync(watchCode + section('const CDNModuleGate =', '// Thin host adapters'), { configFile: false, babelrc: false, presets: [require.resolve(resolve('desktop/web-app/node_modules/@babel/preset-react'))] }).code;
@@ -167,6 +194,23 @@ describe('CDNModuleGate asks the host for its module', () => {
     render(React.createElement(Gate, { moduleKey: 'AccessibilityLab', isOpen: true, size: 'inline' }, View => React.createElement(View)));
     act(() => vi.advanceTimersByTime(600));
     expect(promote.mock.calls.length).toBeGreaterThan(2);
+  });
+  it('says a page could not load, stops hammering it, and retries on request', () => {
+    vi.useFakeTimers();
+    const promote = vi.fn(() => true);
+    window.__alloPromoteModuleForKey = promote;
+    window.__alloModuleOwnerForKey = (key) => 'View' + key;
+    window.__alloModuleRegistry = { ViewAudit: { status: 'pending' } };
+    const host = render(React.createElement(Gate, { moduleKey: 'Audit', isOpen: true, size: 'inline', displayName: 'Audit' }, () => null));
+    expect(host.querySelector('button')).toBeNull();
+    act(() => { window.__alloModuleRegistry.ViewAudit.status = 'failed'; vi.advanceTimersByTime(200); });
+    expect(host.textContent).toContain('could not load');
+    const calls = promote.mock.calls.length;
+    act(() => vi.advanceTimersByTime(2000));
+    expect(promote.mock.calls.length).toBe(calls);
+    act(() => host.querySelector('button').click());
+    expect(promote.mock.calls.length).toBe(calls + 1);
+    delete window.__alloModuleOwnerForKey; delete window.__alloModuleRegistry;
   });
   it('a gate with its own loader does not use the host promote', () => {
     const promote = vi.fn();

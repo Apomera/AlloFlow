@@ -1148,9 +1148,9 @@ function buildAlloCommands(ctx, opts = {}) {
       const value = c.repeatLastResponse();
       return typeof value === "string" && value.trim() ? value : t("cmd.repeat_last_response_done", "Repeated the last response.");
     } },
-    { id: "open_educator_hub", opensPanel: "educatorHub", icon: "\u{1F3EB}", roles: "teacher", label: t("cmd.open_educator_hub", "Open the Educator Hub"), aliases: ["educator hub", "teacher hub", "hub", "document pipeline", "remediation pipeline", "make a document accessible", "fix a pdf"], hint: t("cmd.open_educator_hub_hint", "Lesson tools + the Document Pipeline card"), run: (c) => {
+    { id: "open_educator_hub", opensPanel: "educatorHub", icon: "\u{1F3EB}", roles: "teacher", label: t("cmd.open_educator_hub", "Open Educator Tools"), aliases: ["educator tools", "open the educator tools", "educator hub", "open the educator hub", "teacher hub", "hub", "document pipeline", "remediation pipeline", "make a document accessible", "fix a pdf"], hint: t("cmd.open_educator_hub_hint", "Lesson tools + the Document Pipeline card"), run: (c) => {
       c.setShowEducatorHub(true);
-      return t("cmd.open_educator_hub_done", "Educator Hub opened \u2014 the Document Pipeline card is near the top.");
+      return t("cmd.open_educator_hub_done", "Educator Tools opened. The Document Pipeline card is near the top.");
     } },
     { id: "open_learning_hub", opensPanel: "learningHub", icon: "\u{1F393}", roles: "all", label: t("cmd.open_learning_hub", "Open the Learning Hub"), aliases: ["learning hub", "student hub", "games"], hint: t("cmd.open_learning_hub_hint", "Games, practice, and study tools"), run: (c) => {
       c.setShowLearningHub(true);
@@ -1689,8 +1689,12 @@ function buildAlloCommands(ctx, opts = {}) {
       c.toggleQuizAnswers();
       return t("cmd.toggle_quiz_answers_done", "Quiz answer key toggled.");
     } },
-    { id: "toggle_side_by_side", icon: "\u{1F4D1}", roles: "all", when: (c) => !!c.contentIsSimplified && typeof c.toggleSideBySide === "function", label: t("cmd.toggle_side_by_side", "Compare with the original"), aliases: ["side by side", "compare original", "original next to adapted"], hint: t("cmd.toggle_side_by_side_hint", "Shows the adapted text next to the original source"), run: (c) => {
-      c.toggleSideBySide();
+    { id: "toggle_side_by_side", icon: "\u{1F4D1}", roles: "all", when: (c) => !!c.contentIsSimplified && (typeof c.compareWithOriginal === "function" || typeof c.toggleSideBySide === "function"), label: t("cmd.toggle_side_by_side", "Compare with the original"), aliases: ["side by side", "compare original", "original next to adapted"], hint: t("cmd.toggle_side_by_side_hint", "Shows the adapted text next to the original source"), run: (c) => {
+      if (typeof c.compareWithOriginal !== "function") {
+        c.toggleSideBySide();
+        return t("cmd.toggle_side_by_side_done", "Side-by-side comparison toggled.");
+      }
+      if (c.compareWithOriginal() === "unavailable") return { ok: false, narration: t("palette.unavailable", "This command is not available in the current context.") };
       return t("cmd.toggle_side_by_side_done", "Side-by-side comparison toggled.");
     } },
     { id: "toggle_voice_replies", icon: "\u{1F50A}", roles: "all", when: (c) => c.voiceAvailable, label: t("cmd.toggle_voice_replies", "Toggle spoken replies"), aliases: ["spoken replies", "speak replies", "voice replies", "talk back"], hint: t("cmd.toggle_voice_replies_hint", "Voice control speaks its answers out loud (on by default)"), run: () => {
@@ -9687,7 +9691,9 @@ function createVoiceLoop(getCtx, opts = {}) {
       if (typeof window !== "undefined") {
         if (typeof window.__alloIsTtsOff === "function" && window.__alloIsTtsOff()) return true;
         try {
-          if (JSON.parse(window.localStorage.getItem("alloflow_ai_config") || "{}").ttsProvider === "off") return true;
+          if (JSON.parse(window.localStorage.getItem("alloflow_ai_config") || "{}", function(k, v) {
+            return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+          }).ttsProvider === "off") return true;
         } catch (_) {
         }
       }
@@ -10850,6 +10856,10 @@ function createVoiceLoop(getCtx, opts = {}) {
       };
       rec.onerror = (ev) => {
         errStreak++;
+        if (ev && ev.alloMicLeftOff) {
+          stop(ev.message);
+          return;
+        }
         if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed")) {
           stop(tx(getCtx(), "voice.microphone_permission_denied", "Microphone permission was denied \u2014 voice control stopped."));
           return;
@@ -11690,7 +11700,7 @@ const CONTEXT_LABEL_FALLBACK = { get sourceSetup() {
 }, get pipeline() {
   return _alloS2T("cmd.ui.here_pipeline_results", "Here \u2014 Pipeline results");
 }, get educatorHub() {
-  return _alloS2T("cmd.ui.here_educator_hub", "Here \u2014 Educator Hub");
+  return _alloS2T("cmd.ui.here_educator_hub", "Here \u2014 Educator Tools");
 }, get learningHub() {
   return _alloS2T("cmd.ui.here_learning_hub", "Here \u2014 Learning Hub");
 }, get symbolStudio() {

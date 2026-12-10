@@ -70,7 +70,8 @@ describe('StoryForge persistent Project menu', () => {
     expect(source).toContain('data-sf-draft-save');
     expect(source).toContain('data-sf-draft-save-live');
     expect(source).toContain('aria-live="polite" data-sf-draft-save-live');
-    expect(snippet(projectMenu)).toContain("storyTitle.trim() || `Untitled ${artifactType === 'comic' ? 'comic' : 'story'}`");
+    // 0a7ad5f051 wrapped the fallback title.
+    expect(snippet(projectMenu)).toContain(`storyTitle.trim() || _alloE2T("story_forge.ui.untitled", "Untitled {v1}", { v1: artifactType === 'comic' ? 'comic' : 'story' })`);
     // The badge text now flows through the artifactLabel binding (i18n wave).
     expect(snippet(projectMenu)).toContain("ta(artifactType === 'comic' ? 'a11y.storyforge_ui_comic' : 'a11y.storyforge_ui_story')");
     expect(snippet(projectMenu)).toContain('{draftSaveLabel}');

@@ -4803,152 +4803,706 @@
     {
       "term": "Operational Definition",
       "definition": "Objective, clear, and complete description of a target behavior’s observable topography, onset/offset boundaries, and examples/non-examples so independent observers score identically.",
-      "unitId": "rbt-d1-measurement-data"
+      "unitId": "rbt-d1-measurement-data",
+      "id": "bacb-rbt-foundation-pilot-term-06730e629000c341",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "operational definition"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "rbt-ch-01",
+          "rbt-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rbt-ch-01",
+            "chapterTitle": "Chapter 1: Measurement & Data Collection",
+            "sectionId": "rbt-ch-01-sec-05",
+            "sectionHeading": "Interobserver Agreement (IOA), Operational Definitions & Objective Behavioral Descriptions",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "rbt-ch-02",
+            "chapterTitle": "Chapter 2: Assessment & Skill Acquisition",
+            "sectionId": "rbt-ch-02-sec-03",
+            "sectionHeading": "Essential Skill Acquisition Plan Components, Discrete Trial Training (DTT) & Naturalistic Teaching (NET)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Rate vs. Frequency",
       "definition": "Frequency is a raw event count of discrete responses, whereas Rate divides frequency by observation duration (responses per minute or hour) to compare unequal sessions fairly.",
-      "unitId": "rbt-d1-measurement-data"
+      "unitId": "rbt-d1-measurement-data",
+      "id": "bacb-rbt-foundation-pilot-term-12bb3089744351cc",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rate vs. frequency",
+          "rate",
+          "frequency"
+        ],
+        "occurrenceCount": 13,
+        "chapterIds": [
+          "rbt-ch-01",
+          "rbt-ch-02",
+          "rbt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rbt-ch-01",
+            "chapterTitle": "Chapter 1: Measurement & Data Collection",
+            "sectionId": "rbt-ch-01-sec-01",
+            "sectionHeading": "Session Preparation & Continuous Measurement — Frequency, Rate, Duration, Latency & Interresponse Time (IRT)",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "rbt-ch-01",
+            "chapterTitle": "Chapter 1: Measurement & Data Collection",
+            "sectionId": "rbt-ch-01-sec-02",
+            "sectionHeading": "Discontinuous Measurement — Partial Interval Recording, Whole Interval Recording & Momentary Time Sampling (MTS) + Over/Underestimation Bias",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "rbt-ch-01",
+            "chapterTitle": "Chapter 1: Measurement & Data Collection",
+            "sectionId": "rbt-ch-01-sec-04",
+            "sectionHeading": "Visual Graphing — Equal-Interval Line Graphs, X/Y Axes, Phase-Change Lines, Level, Trend & Variability",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "rbt-ch-01",
+            "chapterTitle": "Chapter 1: Measurement & Data Collection",
+            "sectionId": "rbt-ch-01-sec-05",
+            "sectionHeading": "Interobserver Agreement (IOA), Operational Definitions & Objective Behavioral Descriptions",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "rbt-ch-02",
+            "chapterTitle": "Chapter 2: Assessment & Skill Acquisition",
+            "sectionId": "rbt-ch-02-sec-01",
+            "sectionHeading": "Preference Assessments — Free Operant, Single Stimulus, Paired Stimulus, MSWO & MSW",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "rbt-ch-03",
+            "chapterTitle": "Chapter 3: Behavior Reduction & Reinforcement Systems",
+            "sectionId": "rbt-ch-03-sec-03",
+            "sectionHeading": "Schedules of Reinforcement — Continuous (CRF), Fixed/Variable Ratio (FR/VR), Fixed/Variable Interval (FI/VI) & Token Economies",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "rbt-ch-03",
+            "chapterTitle": "Chapter 3: Behavior Reduction & Reinforcement Systems",
+            "sectionId": "rbt-ch-03-sec-04",
+            "sectionHeading": "Differential Reinforcement Procedures — DRA, DRI, DRO, DRL & Functional Communication Training (FCT)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "rbt-ch-03",
+            "chapterTitle": "Chapter 3: Behavior Reduction & Reinforcement Systems",
+            "sectionId": "rbt-ch-03-sec-05",
+            "sectionHeading": "Extinction Procedures, Extinction Bursts, Spontaneous Recovery, Punishment Side Effects & Crisis/Emergency Safety Protocols",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Latency",
       "definition": "Continuous temporal-locus metric measuring elapsed time from presentation of a discriminative stimulus (SD) or instruction until the learner initiates the target response.",
-      "unitId": "rbt-d1-measurement-data"
+      "unitId": "rbt-d1-measurement-data",
+      "id": "bacb-rbt-foundation-pilot-term-3fdb7e873db12844",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "latency"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "rbt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rbt-ch-01",
+            "chapterTitle": "Chapter 1: Measurement & Data Collection",
+            "sectionId": "rbt-ch-01-sec-01",
+            "sectionHeading": "Session Preparation & Continuous Measurement — Frequency, Rate, Duration, Latency & Interresponse Time (IRT)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Interresponse Time (IRT)",
       "definition": "Continuous metric measuring elapsed time between the offset of one response and the onset of the next consecutive response in the same class; inversely related to response rate.",
-      "unitId": "rbt-d1-measurement-data"
+      "unitId": "rbt-d1-measurement-data",
+      "id": "bacb-rbt-foundation-pilot-term-0528e852d4e8f2f5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "interresponse time (irt)",
+          "interresponse time",
+          "irt"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "rbt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rbt-ch-01",
+            "chapterTitle": "Chapter 1: Measurement & Data Collection",
+            "sectionId": "rbt-ch-01-sec-01",
+            "sectionHeading": "Session Preparation & Continuous Measurement — Frequency, Rate, Duration, Latency & Interresponse Time (IRT)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Partial Interval Recording (PIR)",
       "definition": "Discontinuous sampling scoring occurrence if behavior happens at ANY point during an interval; systematically overestimates total duration and fits behaviors targeted for decrease.",
-      "unitId": "rbt-d1-measurement-data"
+      "unitId": "rbt-d1-measurement-data",
+      "id": "bacb-rbt-foundation-pilot-term-a21345d31a6fbea8",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "partial interval recording (pir)",
+          "partial interval recording",
+          "pir"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "rbt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rbt-ch-01",
+            "chapterTitle": "Chapter 1: Measurement & Data Collection",
+            "sectionId": "rbt-ch-01-sec-02",
+            "sectionHeading": "Discontinuous Measurement — Partial Interval Recording, Whole Interval Recording & Momentary Time Sampling (MTS) + Over/Underestimation Bias",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Whole Interval Recording (WIR)",
       "definition": "Discontinuous sampling scoring occurrence ONLY if behavior persists continuously across the entire interval; systematically underestimates duration and fits behaviors targeted for increase.",
-      "unitId": "rbt-d1-measurement-data"
+      "unitId": "rbt-d1-measurement-data",
+      "id": "bacb-rbt-foundation-pilot-term-3fdb964d4e109bef",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "whole interval recording (wir)",
+          "whole interval recording",
+          "wir"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "rbt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rbt-ch-01",
+            "chapterTitle": "Chapter 1: Measurement & Data Collection",
+            "sectionId": "rbt-ch-01-sec-02",
+            "sectionHeading": "Discontinuous Measurement — Partial Interval Recording, Whole Interval Recording & Momentary Time Sampling (MTS) + Over/Underestimation Bias",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Momentary Time Sampling (MTS)",
       "definition": "Discontinuous recording checking whether behavior is occurring strictly at the exact instant an interval ends; unbiased for duration and highly practical in group settings.",
-      "unitId": "rbt-d1-measurement-data"
+      "unitId": "rbt-d1-measurement-data",
+      "id": "bacb-rbt-foundation-pilot-term-d828754227b4b47b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "momentary time sampling (mts)",
+          "momentary time sampling",
+          "mts"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "rbt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rbt-ch-01",
+            "chapterTitle": "Chapter 1: Measurement & Data Collection",
+            "sectionId": "rbt-ch-01-sec-02",
+            "sectionHeading": "Discontinuous Measurement — Partial Interval Recording, Whole Interval Recording & Momentary Time Sampling (MTS) + Over/Underestimation Bias",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Permanent Product Recording",
       "definition": "Ex post facto measurement evaluating lasting tangible environmental outcomes left after behavior concludes (e.g., completed worksheets, folded clothes) without live observation.",
-      "unitId": "rbt-d1-measurement-data"
+      "unitId": "rbt-d1-measurement-data",
+      "id": "bacb-rbt-foundation-pilot-term-b21e4375f993acad",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "permanent product recording"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "rbt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rbt-ch-01",
+            "chapterTitle": "Chapter 1: Measurement & Data Collection",
+            "sectionId": "rbt-ch-01-sec-03",
+            "sectionHeading": "Permanent Product Recording, Percentage of Opportunities & Trials-to-Criterion",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Phase-Change Line",
       "definition": "Vertical line drawn on an equal-interval line graph to separate distinct clinical conditions (such as Baseline and Intervention); data paths must never connect across it.",
-      "unitId": "rbt-d1-measurement-data"
+      "unitId": "rbt-d1-measurement-data",
+      "id": "bacb-rbt-foundation-pilot-term-6e0129f803883a8c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "phase-change line"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "rbt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rbt-ch-01",
+            "chapterTitle": "Chapter 1: Measurement & Data Collection",
+            "sectionId": "rbt-ch-01-sec-04",
+            "sectionHeading": "Visual Graphing — Equal-Interval Line Graphs, X/Y Axes, Phase-Change Lines, Level, Trend & Variability",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Interobserver Agreement (IOA)",
       "definition": "Percentage measure quantifying scoring consistency between two independent simultaneous observers (e.g., Total-Count smaller/larger x 100; target >= 80% reliability).",
-      "unitId": "rbt-d1-measurement-data"
+      "unitId": "rbt-d1-measurement-data",
+      "id": "bacb-rbt-foundation-pilot-term-c7ef4cf65311e739",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "interobserver agreement (ioa)",
+          "interobserver agreement",
+          "ioa"
+        ],
+        "occurrenceCount": 13,
+        "chapterIds": [
+          "rbt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rbt-ch-01",
+            "chapterTitle": "Chapter 1: Measurement & Data Collection",
+            "sectionId": "rbt-ch-01-sec-05",
+            "sectionHeading": "Interobserver Agreement (IOA), Operational Definitions & Objective Behavioral Descriptions",
+            "occurrences": 13
+          }
+        ]
+      }
     },
     {
       "term": "MSWO vs. MSW Preference Assessment",
       "definition": "Multiple Stimulus Without Replacement removes each chosen item to generate a fast rank hierarchy, whereas Multiple Stimulus With Replacement keeps the chosen item and swaps unchosen ones.",
-      "unitId": "rbt-d2-assessment-skill-acquisition"
+      "unitId": "rbt-d2-assessment-skill-acquisition",
+      "id": "bacb-rbt-foundation-pilot-term-2c85adbd29e5416a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "mswo vs. msw preference assessment",
+          "mswo",
+          "msw preference assessment"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "rbt-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rbt-ch-02",
+            "chapterTitle": "Chapter 2: Assessment & Skill Acquisition",
+            "sectionId": "rbt-ch-02-sec-01",
+            "sectionHeading": "Preference Assessments — Free Operant, Single Stimulus, Paired Stimulus, MSWO & MSW",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Paired Stimulus (Forced Choice)",
       "definition": "Preference assessment presenting two items simultaneously until every item pairs with every other item (n(n-1)/2 pairs), producing a highly precise preference hierarchy.",
-      "unitId": "rbt-d2-assessment-skill-acquisition"
+      "unitId": "rbt-d2-assessment-skill-acquisition",
+      "id": "bacb-rbt-foundation-pilot-term-51ce6fffff47a197",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "paired stimulus (forced choice)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "rbt-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rbt-ch-02",
+            "chapterTitle": "Chapter 2: Assessment & Skill Acquisition",
+            "sectionId": "rbt-ch-02-sec-01",
+            "sectionHeading": "Preference Assessments — Free Operant, Single Stimulus, Paired Stimulus, MSWO & MSW",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "ABC Descriptive Data",
       "definition": "Direct natural-environment recording of immediate Antecedents, observable Behavior, and immediate Consequences to identify recurring correlations and form FBA hypotheses.",
-      "unitId": "rbt-d2-assessment-skill-acquisition"
+      "unitId": "rbt-d2-assessment-skill-acquisition",
+      "id": "bacb-rbt-foundation-pilot-term-b247e209e7cafac6"
     },
     {
       "term": "Discrete Trial Training (DTT)",
       "definition": "Structured, adult-directed instructional format cycling cleanly through Discriminative Stimulus (SD), optional Prompt, Response, Consequence, and brief Intertrial Interval (ITI).",
-      "unitId": "rbt-d2-assessment-skill-acquisition"
+      "unitId": "rbt-d2-assessment-skill-acquisition",
+      "id": "bacb-rbt-foundation-pilot-term-9e08a026b2284cc5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "discrete trial training (dtt)",
+          "discrete trial training",
+          "dtt"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "rbt-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rbt-ch-02",
+            "chapterTitle": "Chapter 2: Assessment & Skill Acquisition",
+            "sectionId": "rbt-ch-02-sec-03",
+            "sectionHeading": "Essential Skill Acquisition Plan Components, Discrete Trial Training (DTT) & Naturalistic Teaching (NET)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Natural Environment Teaching (NET)",
       "definition": "Learner-initiated ABA teaching embedded into natural play and daily routines that captures current motivation and delivers direct functional reinforcers for stronger generalization.",
-      "unitId": "rbt-d2-assessment-skill-acquisition"
+      "unitId": "rbt-d2-assessment-skill-acquisition",
+      "id": "bacb-rbt-foundation-pilot-term-63f85bd6ae8d9a1d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "natural environment teaching (net)",
+          "natural environment teaching",
+          "net"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "rbt-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rbt-ch-02",
+            "chapterTitle": "Chapter 2: Assessment & Skill Acquisition",
+            "sectionId": "rbt-ch-02-sec-03",
+            "sectionHeading": "Essential Skill Acquisition Plan Components, Discrete Trial Training (DTT) & Naturalistic Teaching (NET)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Task Analysis & Chaining",
       "definition": "Breaking a multi-step routine into ordered teachable steps and instructing them via Forward (1st step), Backward (final step for natural payoff), or Total-Task (all steps) chaining.",
-      "unitId": "rbt-d2-assessment-skill-acquisition"
+      "unitId": "rbt-d2-assessment-skill-acquisition",
+      "id": "bacb-rbt-foundation-pilot-term-3d704beb4d20d3b7"
     },
     {
       "term": "Shaping",
       "definition": "Building a new single topography by systematically reinforcing progressively closer successive approximations toward a terminal behavior while extinguishing earlier approximations.",
-      "unitId": "rbt-d2-assessment-skill-acquisition"
+      "unitId": "rbt-d2-assessment-skill-acquisition",
+      "id": "bacb-rbt-foundation-pilot-term-ef35596f0e7d1e6e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "shaping"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "rbt-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rbt-ch-02",
+            "chapterTitle": "Chapter 2: Assessment & Skill Acquisition",
+            "sectionId": "rbt-ch-02-sec-04",
+            "sectionHeading": "Task Analysis, Forward/Backward/Total-Task Chaining & Shaping Differential Approximation",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Stimulus Control Transfer & Prompt Fading",
       "definition": "Systematically removing supplementary prompts (via most-to-least, least-to-most, or time delay) so control shifts cleanly from the prompt to the natural discriminative stimulus.",
-      "unitId": "rbt-d2-assessment-skill-acquisition"
+      "unitId": "rbt-d2-assessment-skill-acquisition",
+      "id": "bacb-rbt-foundation-pilot-term-ae3ad021c7829ea1"
     },
     {
       "term": "Stimulus vs. Response Generalization",
       "definition": "Stimulus generalization performs the same learned skill across untrained people, settings, or materials; response generalization emits untrained functionally equivalent response variations.",
-      "unitId": "rbt-d2-assessment-skill-acquisition"
+      "unitId": "rbt-d2-assessment-skill-acquisition",
+      "id": "bacb-rbt-foundation-pilot-term-20974f1062d6bef0",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "stimulus vs. response generalization",
+          "stimulus",
+          "response generalization"
+        ],
+        "occurrenceCount": 20,
+        "chapterIds": [
+          "rbt-ch-01",
+          "rbt-ch-02",
+          "rbt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rbt-ch-01",
+            "chapterTitle": "Chapter 1: Measurement & Data Collection",
+            "sectionId": "rbt-ch-01-sec-01",
+            "sectionHeading": "Session Preparation & Continuous Measurement — Frequency, Rate, Duration, Latency & Interresponse Time (IRT)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "rbt-ch-02",
+            "chapterTitle": "Chapter 2: Assessment & Skill Acquisition",
+            "sectionId": "rbt-ch-02-sec-01",
+            "sectionHeading": "Preference Assessments — Free Operant, Single Stimulus, Paired Stimulus, MSWO & MSW",
+            "occurrences": 8
+          },
+          {
+            "chapterId": "rbt-ch-02",
+            "chapterTitle": "Chapter 2: Assessment & Skill Acquisition",
+            "sectionId": "rbt-ch-02-sec-03",
+            "sectionHeading": "Essential Skill Acquisition Plan Components, Discrete Trial Training (DTT) & Naturalistic Teaching (NET)",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "rbt-ch-02",
+            "chapterTitle": "Chapter 2: Assessment & Skill Acquisition",
+            "sectionId": "rbt-ch-02-sec-05",
+            "sectionHeading": "Prompting Hierarchies (Most-to-Least/Least-to-Most/Time Delay), Prompt Fading, Discrimination Training, Stimulus Control Transfer, Generalization & Maintenance",
+            "occurrences": 6
+          },
+          {
+            "chapterId": "rbt-ch-03",
+            "chapterTitle": "Chapter 3: Behavior Reduction & Reinforcement Systems",
+            "sectionId": "rbt-ch-03-sec-01",
+            "sectionHeading": "Four Functions of Behavior — Social Positive (Attention/Tangible), Social Negative (Escape) & Automatic Reinforcement",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "rbt-ch-03",
+            "chapterTitle": "Chapter 3: Behavior Reduction & Reinforcement Systems",
+            "sectionId": "rbt-ch-03-sec-05",
+            "sectionHeading": "Extinction Procedures, Extinction Bursts, Spontaneous Recovery, Punishment Side Effects & Crisis/Emergency Safety Protocols",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Four Functions of Behavior (SEAT)",
       "definition": "Operant consequences maintaining behavior: Sensory/Automatic (self-generated), Escape (social negative), Attention (social positive), and Tangible access (social positive).",
-      "unitId": "rbt-d3-behavior-reduction-reinforcement"
+      "unitId": "rbt-d3-behavior-reduction-reinforcement",
+      "id": "bacb-rbt-foundation-pilot-term-5aae197da3c7acf7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "four functions of behavior (seat)",
+          "four functions of behavior",
+          "seat"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "rbt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rbt-ch-03",
+            "chapterTitle": "Chapter 3: Behavior Reduction & Reinforcement Systems",
+            "sectionId": "rbt-ch-03-sec-01",
+            "sectionHeading": "Four Functions of Behavior — Social Positive (Attention/Tangible), Social Negative (Escape) & Automatic Reinforcement",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Motivating Operation (EO / AO)",
       "definition": "Environmental variable altering current reinforcer value and behavior frequency: Establishing Operations (EO) increase value/evoke behavior, whereas Abolishing Operations (AO) decrease value/abate.",
-      "unitId": "rbt-d3-behavior-reduction-reinforcement"
+      "unitId": "rbt-d3-behavior-reduction-reinforcement",
+      "id": "bacb-rbt-foundation-pilot-term-0d3246a6796182ec"
     },
     {
       "term": "Noncontingent Reinforcement (NCR)",
       "definition": "Proactive antecedent intervention delivering a known functional reinforcer on a response-independent Fixed-Time or Variable-Time schedule to abolish motivation for problem behavior.",
-      "unitId": "rbt-d3-behavior-reduction-reinforcement"
+      "unitId": "rbt-d3-behavior-reduction-reinforcement",
+      "id": "bacb-rbt-foundation-pilot-term-9ee4ddc0e7e90f74",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "noncontingent reinforcement (ncr)",
+          "noncontingent reinforcement",
+          "ncr"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "rbt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rbt-ch-03",
+            "chapterTitle": "Chapter 3: Behavior Reduction & Reinforcement Systems",
+            "sectionId": "rbt-ch-03-sec-02",
+            "sectionHeading": "Antecedent Interventions — Motivating Operations (EO/AO), Noncontingent Reinforcement (NCR), High-Probability Request Sequence & Premack Principle",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "High-p Sequence & Premack Principle",
       "definition": "High-p presents 3–5 quick easy requests before a difficult task to build momentum; Premack (\"First-Then\") makes a preferred high-probability activity contingent on completing a low-p task.",
-      "unitId": "rbt-d3-behavior-reduction-reinforcement"
+      "unitId": "rbt-d3-behavior-reduction-reinforcement",
+      "id": "bacb-rbt-foundation-pilot-term-caf75b0785282a70"
     },
     {
       "term": "Token Economy & Ratio Strain",
       "definition": "System awarding conditioned tokens traded later for backup reinforcers; thinning token or ratio requirements too rapidly triggers ratio strain (abrupt responding collapse or outbursts).",
-      "unitId": "rbt-d3-behavior-reduction-reinforcement"
+      "unitId": "rbt-d3-behavior-reduction-reinforcement",
+      "id": "bacb-rbt-foundation-pilot-term-c593e6cc37a5b188"
     },
     {
       "term": "DRA, DRI, DRO, DRL & FCT",
       "definition": "Differential reinforcement procedures reinforcing appropriate alternatives (DRA), communicative mands (FCT), physically incompatible acts (DRI), zero occurrences (DRO), or lower pacing (DRL).",
-      "unitId": "rbt-d3-behavior-reduction-reinforcement"
+      "unitId": "rbt-d3-behavior-reduction-reinforcement",
+      "id": "bacb-rbt-foundation-pilot-term-0b91169ef2c7f4d0"
     },
     {
       "term": "Extinction Burst & Spontaneous Recovery",
       "definition": "Expected temporary escalation in frequency/intensity shortly after withholding maintaining reinforcement (burst), and brief reappearance weeks after reaching zero (spontaneous recovery).",
-      "unitId": "rbt-d3-behavior-reduction-reinforcement"
+      "unitId": "rbt-d3-behavior-reduction-reinforcement",
+      "id": "bacb-rbt-foundation-pilot-term-48bc03388210f758"
     },
     {
       "term": "Objective Session Note vs. Mentalism",
       "definition": "Accurate clinical documentation stating observable actions, counts, and BIP fidelity while strictly excluding inferred internal emotions or character labels (\"lazy,\" \"manipulative\").",
-      "unitId": "rbt-d4-documentation-ethics-supervision"
+      "unitId": "rbt-d4-documentation-ethics-supervision",
+      "id": "bacb-rbt-foundation-pilot-term-d02cd8d86f408aa6",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "objective session note vs. mentalism",
+          "objective session note",
+          "mentalism"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "rbt-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rbt-ch-04",
+            "chapterTitle": "Chapter 4: Documentation, Reporting & Professional Conduct / RBT Ethics Code",
+            "sectionId": "rbt-ch-04-sec-01",
+            "sectionHeading": "Objective Session Notes vs. Subjective Mentalisms, Data Integrity & Timely Supervisor Reporting",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "BACB 5% Ongoing Supervision",
       "definition": "Mandatory RBT standard requiring supervision for >= 5% of monthly service hours across >= 2 synchronous face-to-face contacts (>= 1 individual, >= 1 live client observation) with 7-year log retention.",
-      "unitId": "rbt-d4-documentation-ethics-supervision"
+      "unitId": "rbt-d4-documentation-ethics-supervision",
+      "id": "bacb-rbt-foundation-pilot-term-e2642ac1576d474d"
     },
     {
       "term": "Client Assent vs. Informed Consent",
       "definition": "Informed Consent is legal authorization signed by a guardian or adult client, whereas Assent is the client’s ongoing vocal or behavioral willingness to participate in session activities.",
-      "unitId": "rbt-d4-documentation-ethics-supervision"
+      "unitId": "rbt-d4-documentation-ethics-supervision",
+      "id": "bacb-rbt-foundation-pilot-term-dcced89c824001e1",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "client assent vs. informed consent",
+          "client assent",
+          "informed consent"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "rbt-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "rbt-ch-04",
+            "chapterTitle": "Chapter 4: Documentation, Reporting & Professional Conduct / RBT Ethics Code",
+            "sectionId": "rbt-ch-04-sec-03",
+            "sectionHeading": "Client Dignity, Assent/Consent, Cultural Responsiveness & Least Restrictive Environment",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Multiple Relationships & 30-Day Self-Report",
       "definition": "RBT Ethics Code (2.0) prohibitions against blending clinical and personal/financial roles (plus $10 occasional gift ceiling and 2-yr romantic wait) and mandatory 30-day BACB reporting.",
-      "unitId": "rbt-d4-documentation-ethics-supervision"
+      "unitId": "rbt-d4-documentation-ethics-supervision",
+      "id": "bacb-rbt-foundation-pilot-term-31ad4d32147e59fe"
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7274,5 +7828,1399 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "rbt-diag-01-measurement-graphing-ioa",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "rbt-diag-01-measurement-graphing-ioa@rbt-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/bacb_rbt_foundation_pilot_learning_library.json#diagrams/rbt-diag-01-measurement-graphing-ioa",
+      "title": "Continuous & Discontinuous Measurement, Visual Graphing & IOA Decision Matrix",
+      "caption": "Visual ABA measurement blueprint contrasting continuous metrics (rate, duration, latency, IRT), discontinuous interval bias (PIR vs. WIR vs. MTS), equal-interval graphing rules, and IOA formulas.",
+      "description": "Diagram mapping continuous measurement including frequency, rate per minute or hour, duration, latency from SD to onset, and interresponse time; discontinuous sampling showing partial interval overestimating duration, whole interval underestimating duration, and momentary time sampling at exact interval end; equal-interval line graph axes and broken phase-change lines; and Total-Count and Interval IOA formulas targeting at least 80 percent.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "ABA Measurement, Discontinuous Bias, Graphing & IOA"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Continuous & Discontinuous Metrics"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Rate = Count/Time · Latency = SD->Start · IRT = R->R"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "PIR (Any Time) -> OVERestimates (Target Decrease)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "WIR (Full Interval) -> UNDERestimates (Target Increase)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "MTS (Exact End Moment) -> Practical for Groups"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Permanent Product = Tangible Outcome · TTC = Total Trials"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Visual Graphs & IOA Formulas"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "X-Axis = Sessions/Time · Y-Axis = Behavior Metric"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "NEVER Connect Data Paths Across Phase-Change Lines"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Visual Properties: Level · Trend · Variability"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Total-Count IOA = (Smaller / Larger) x 100 (>=80%)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Scored-Interval (Low-Rate) · Unscored (High-Rate)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "ABA Measurement, Discontinuous Bias, Graphing & IOA"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Continuous & Discontinuous Metrics"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Rate = Count/Time · Latency = SD->Start · IRT = R->R"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "PIR (Any Time) -> OVERestimates (Target Decrease)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "WIR (Full Interval) -> UNDERestimates (Target Increase)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "MTS (Exact End Moment) -> Practical for Groups"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Permanent Product = Tangible Outcome · TTC = Total Trials"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Visual Graphs & IOA Formulas"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "X-Axis = Sessions/Time · Y-Axis = Behavior Metric"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "NEVER Connect Data Paths Across Phase-Change Lines"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Visual Properties: Level · Trend · Variability"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Total-Count IOA = (Smaller / Larger) x 100 (>=80%)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Scored-Interval (Low-Rate) · Unscored (High-Rate)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Continuous & Discontinuous Measurement, Visual Graphing & IOA Decision Matrix",
+        "caption": "Visual ABA measurement blueprint contrasting continuous metrics (rate, duration, latency, IRT), discontinuous interval bias (PIR vs. WIR vs. MTS), equal-interval graphing rules, and IOA formulas.",
+        "description": "Diagram mapping continuous measurement including frequency, rate per minute or hour, duration, latency from SD to onset, and interresponse time; discontinuous sampling showing partial interval overestimating duration, whole interval underestimating duration, and momentary time sampling at exact interval end; equal-interval line graph axes and broken phase-change lines; and Total-Count and Interval IOA formulas targeting at least 80 percent.",
+        "orderedLabels": [
+          "ABA Measurement, Discontinuous Bias, Graphing & IOA",
+          "Continuous & Discontinuous Metrics",
+          "Rate = Count/Time · Latency = SD->Start · IRT = R->R",
+          "PIR (Any Time) -> OVERestimates (Target Decrease)",
+          "WIR (Full Interval) -> UNDERestimates (Target Increase)",
+          "MTS (Exact End Moment) -> Practical for Groups",
+          "Permanent Product = Tangible Outcome · TTC = Total Trials",
+          "Visual Graphs & IOA Formulas",
+          "X-Axis = Sessions/Time · Y-Axis = Behavior Metric",
+          "NEVER Connect Data Paths Across Phase-Change Lines",
+          "Visual Properties: Level · Trend · Variability",
+          "Total-Count IOA = (Smaller / Larger) x 100 (>=80%)",
+          "Scored-Interval (Low-Rate) · Unscored (High-Rate)"
+        ],
+        "orderedText": "Title: Continuous & Discontinuous Measurement, Visual Graphing & IOA Decision Matrix\n\nCaption: Visual ABA measurement blueprint contrasting continuous metrics (rate, duration, latency, IRT), discontinuous interval bias (PIR vs. WIR vs. MTS), equal-interval graphing rules, and IOA formulas.\n\nDescription: Diagram mapping continuous measurement including frequency, rate per minute or hour, duration, latency from SD to onset, and interresponse time; discontinuous sampling showing partial interval overestimating duration, whole interval underestimating duration, and momentary time sampling at exact interval end; equal-interval line graph axes and broken phase-change lines; and Total-Count and Interval IOA formulas targeting at least 80 percent.\n\nDiagram labels in source reading order:\n1. ABA Measurement, Discontinuous Bias, Graphing & IOA\n2. Continuous & Discontinuous Metrics\n3. Rate = Count/Time · Latency = SD->Start · IRT = R->R\n4. PIR (Any Time) -> OVERestimates (Target Decrease)\n5. WIR (Full Interval) -> UNDERestimates (Target Increase)\n6. MTS (Exact End Moment) -> Practical for Groups\n7. Permanent Product = Tangible Outcome · TTC = Total Trials\n8. Visual Graphs & IOA Formulas\n9. X-Axis = Sessions/Time · Y-Axis = Behavior Metric\n10. NEVER Connect Data Paths Across Phase-Change Lines\n11. Visual Properties: Level · Trend · Variability\n12. Total-Count IOA = (Smaller / Larger) x 100 (>=80%)\n13. Scored-Interval (Low-Rate) · Unscored (High-Rate)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "a60767ec3a4c95ff5060abd15201e59ea86ab254913835f7e069ab86f7fd30cf",
+        "legacyMetadata": "1a5af32f1f0368671287694721141a8d5fc95a796235f8ab4672709a091e12aa",
+        "nativeVector": "66065e00b093033540dbf477931b338c4cca82354f8bc8823127b1d988cc8550",
+        "orderedLabels": "997e50decfc3ffe62ba2911fcbbd9e42160021304371dc8b0a28b7037df2eb32",
+        "completeTextAlternative": "9859bd015ce0dfdaea5d70ce9955d03d041dbfa0be6ed995e04ab6f1ca233f42"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "rbt-diag-02-assessment-skill-acquisition",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "rbt-diag-02-assessment-skill-acquisition@rbt-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/bacb_rbt_foundation_pilot_learning_library.json#diagrams/rbt-diag-02-assessment-skill-acquisition",
+      "title": "Preference Assessments, ABC/FBA, DTT vs. NET, Chaining & Prompting Hierarchies",
+      "caption": "Visual skill-acquisition roadmap pairing formal preference assessments, ABC data, DTT/NET cycles, chaining vs. shaping, and prompt-fading generalization pathways.",
+      "description": "Diagram detailing Free Operant, Single Stimulus, Paired Stimulus n times n minus 1 over 2 pairs, MSWO without replacement, and MSW with replacement; descriptive ABC data versus BCBA-led functional analysis; DTT five-part cycle versus learner-led NET; Forward, Backward, and Total-Task chaining versus shaping; and Most-to-Least, Least-to-Most, Time Delay, stimulus generalization, response generalization, and maintenance.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Preference Assessments, ABC Support & Skill Acquisition"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Preference Assessments & FBA Support"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Free Operant (No Removal) · Single (1 at a Time)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Paired Stimulus: 2/Trial · n(n-1)/2 Pairs · Precision"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "MSWO: Remove Chosen (Fast Rank) · MSW: Keep Chosen"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "ABC Descriptive = Hypotheses · BCBA FA = Causation"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Preference != Confirmed Reinforcer Until Behavior Rises"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "DTT/NET, Chaining, Prompts & Generalization"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "DTT: SD->Prompt->R->Sr+->ITI · NET: Learner MO"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Chaining: Forward (1st) · Backward (Last) · Total-Task"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Shaping: Reinforce Closer + Extinguish Earlier Steps"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Prompt Fade: MTL (Errorless) · LTM · Time Delay"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Stimulus Gen (Settings/People) · Response Gen (Forms)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Preference Assessments, ABC Support & Skill Acquisition"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Preference Assessments & FBA Support"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Free Operant (No Removal) · Single (1 at a Time)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Paired Stimulus: 2/Trial · n(n-1)/2 Pairs · Precision"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "MSWO: Remove Chosen (Fast Rank) · MSW: Keep Chosen"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "ABC Descriptive = Hypotheses · BCBA FA = Causation"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Preference != Confirmed Reinforcer Until Behavior Rises"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "DTT/NET, Chaining, Prompts & Generalization"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "DTT: SD->Prompt->R->Sr+->ITI · NET: Learner MO"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Chaining: Forward (1st) · Backward (Last) · Total-Task"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Shaping: Reinforce Closer + Extinguish Earlier Steps"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Prompt Fade: MTL (Errorless) · LTM · Time Delay"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Stimulus Gen (Settings/People) · Response Gen (Forms)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Preference Assessments, ABC/FBA, DTT vs. NET, Chaining & Prompting Hierarchies",
+        "caption": "Visual skill-acquisition roadmap pairing formal preference assessments, ABC data, DTT/NET cycles, chaining vs. shaping, and prompt-fading generalization pathways.",
+        "description": "Diagram detailing Free Operant, Single Stimulus, Paired Stimulus n times n minus 1 over 2 pairs, MSWO without replacement, and MSW with replacement; descriptive ABC data versus BCBA-led functional analysis; DTT five-part cycle versus learner-led NET; Forward, Backward, and Total-Task chaining versus shaping; and Most-to-Least, Least-to-Most, Time Delay, stimulus generalization, response generalization, and maintenance.",
+        "orderedLabels": [
+          "Preference Assessments, ABC Support & Skill Acquisition",
+          "Preference Assessments & FBA Support",
+          "Free Operant (No Removal) · Single (1 at a Time)",
+          "Paired Stimulus: 2/Trial · n(n-1)/2 Pairs · Precision",
+          "MSWO: Remove Chosen (Fast Rank) · MSW: Keep Chosen",
+          "ABC Descriptive = Hypotheses · BCBA FA = Causation",
+          "Preference != Confirmed Reinforcer Until Behavior Rises",
+          "DTT/NET, Chaining, Prompts & Generalization",
+          "DTT: SD->Prompt->R->Sr+->ITI · NET: Learner MO",
+          "Chaining: Forward (1st) · Backward (Last) · Total-Task",
+          "Shaping: Reinforce Closer + Extinguish Earlier Steps",
+          "Prompt Fade: MTL (Errorless) · LTM · Time Delay",
+          "Stimulus Gen (Settings/People) · Response Gen (Forms)"
+        ],
+        "orderedText": "Title: Preference Assessments, ABC/FBA, DTT vs. NET, Chaining & Prompting Hierarchies\n\nCaption: Visual skill-acquisition roadmap pairing formal preference assessments, ABC data, DTT/NET cycles, chaining vs. shaping, and prompt-fading generalization pathways.\n\nDescription: Diagram detailing Free Operant, Single Stimulus, Paired Stimulus n times n minus 1 over 2 pairs, MSWO without replacement, and MSW with replacement; descriptive ABC data versus BCBA-led functional analysis; DTT five-part cycle versus learner-led NET; Forward, Backward, and Total-Task chaining versus shaping; and Most-to-Least, Least-to-Most, Time Delay, stimulus generalization, response generalization, and maintenance.\n\nDiagram labels in source reading order:\n1. Preference Assessments, ABC Support & Skill Acquisition\n2. Preference Assessments & FBA Support\n3. Free Operant (No Removal) · Single (1 at a Time)\n4. Paired Stimulus: 2/Trial · n(n-1)/2 Pairs · Precision\n5. MSWO: Remove Chosen (Fast Rank) · MSW: Keep Chosen\n6. ABC Descriptive = Hypotheses · BCBA FA = Causation\n7. Preference != Confirmed Reinforcer Until Behavior Rises\n8. DTT/NET, Chaining, Prompts & Generalization\n9. DTT: SD->Prompt->R->Sr+->ITI · NET: Learner MO\n10. Chaining: Forward (1st) · Backward (Last) · Total-Task\n11. Shaping: Reinforce Closer + Extinguish Earlier Steps\n12. Prompt Fade: MTL (Errorless) · LTM · Time Delay\n13. Stimulus Gen (Settings/People) · Response Gen (Forms)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "54c62b342d5536fecef61a948701ce1abc7d64484207bf2773de309cc85b4266",
+        "legacyMetadata": "fd0604734923ad3b56f3c6ba730dcfcb6e91d70654a1367bfacad860366772b6",
+        "nativeVector": "13d765f93d229db8ba21e5cd9247573bd31ed472031e96aecaabc8b470033a6c",
+        "orderedLabels": "879a89231891bced61ff8766cf0021fe0c83891dc671f7c9cae79500cc492c07",
+        "completeTextAlternative": "203760bc10318b81ea0271fcbf80232858250afc4ec14287224d7ce3c17eb313"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "rbt-diag-03-behavior-reduction-reinforcement",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "rbt-diag-03-behavior-reduction-reinforcement@rbt-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/bacb_rbt_foundation_pilot_learning_library.json#diagrams/rbt-diag-03-behavior-reduction-reinforcement",
+      "title": "Four Functions, Antecedent Tools, Reinforcement Schedules, Differential Reinforcement & Extinction",
+      "caption": "Visual behavior-reduction framework mapping SEAT functions, EO/AO antecedent tools, CRF/FR/VR/FI/VI schedules, DRA/DRI/DRO/DRL/FCT, and function-matched extinction safety.",
+      "description": "Diagram organizing the four behavioral functions Sensory, Escape, Attention, and Tangible; antecedent interventions including EO and AO motivating operations, response-independent NCR, high-p sequence, and Premack principle; schedules CRF, FR, VR, FI, VI, and token economies; differential reinforcement DRA, DRI, DRO, DRL, and FCT; and function-matched extinction, extinction bursts, spontaneous recovery, punishment risks, and emergency safety protocols.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Functions, Antecedents, Schedules, DR & Extinction"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Functions, Antecedents & Schedules"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "SEAT: Sensory · Escape (-) · Attention (+) · Tangible (+)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "MO: EO = Value Up · AO = Value Down · NCR = FT/VT"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "High-p = 3-5 Easy -> 1 Hard · Premack = First/Then"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "CRF (Acquire) · VR (Highest Rate) · FI (Scallop)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Token Economy = Conditioned Tokens -> Backup Reinforcer"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Differential Reinforcement, Extinction & Safety"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "DRA (Alt) · FCT (Comm) · DRI (Physically Impossible)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "DRO = Zero Occurrences · DRL = Lower Rate / Pacing"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Extinction MUST Match Function (Not Always Ignore!)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Expect Early Extinction Burst & Spontaneous Recovery"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Imminent Safety Risk -> Crisis Safety Protocol FIRST"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Functions, Antecedents, Schedules, DR & Extinction"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Functions, Antecedents & Schedules"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "SEAT: Sensory · Escape (-) · Attention (+) · Tangible (+)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "MO: EO = Value Up · AO = Value Down · NCR = FT/VT"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "High-p = 3-5 Easy -> 1 Hard · Premack = First/Then"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "CRF (Acquire) · VR (Highest Rate) · FI (Scallop)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Token Economy = Conditioned Tokens -> Backup Reinforcer"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Differential Reinforcement, Extinction & Safety"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "DRA (Alt) · FCT (Comm) · DRI (Physically Impossible)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "DRO = Zero Occurrences · DRL = Lower Rate / Pacing"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Extinction MUST Match Function (Not Always Ignore!)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Expect Early Extinction Burst & Spontaneous Recovery"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Imminent Safety Risk -> Crisis Safety Protocol FIRST"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Four Functions, Antecedent Tools, Reinforcement Schedules, Differential Reinforcement & Extinction",
+        "caption": "Visual behavior-reduction framework mapping SEAT functions, EO/AO antecedent tools, CRF/FR/VR/FI/VI schedules, DRA/DRI/DRO/DRL/FCT, and function-matched extinction safety.",
+        "description": "Diagram organizing the four behavioral functions Sensory, Escape, Attention, and Tangible; antecedent interventions including EO and AO motivating operations, response-independent NCR, high-p sequence, and Premack principle; schedules CRF, FR, VR, FI, VI, and token economies; differential reinforcement DRA, DRI, DRO, DRL, and FCT; and function-matched extinction, extinction bursts, spontaneous recovery, punishment risks, and emergency safety protocols.",
+        "orderedLabels": [
+          "Functions, Antecedents, Schedules, DR & Extinction",
+          "Functions, Antecedents & Schedules",
+          "SEAT: Sensory · Escape (-) · Attention (+) · Tangible (+)",
+          "MO: EO = Value Up · AO = Value Down · NCR = FT/VT",
+          "High-p = 3-5 Easy -> 1 Hard · Premack = First/Then",
+          "CRF (Acquire) · VR (Highest Rate) · FI (Scallop)",
+          "Token Economy = Conditioned Tokens -> Backup Reinforcer",
+          "Differential Reinforcement, Extinction & Safety",
+          "DRA (Alt) · FCT (Comm) · DRI (Physically Impossible)",
+          "DRO = Zero Occurrences · DRL = Lower Rate / Pacing",
+          "Extinction MUST Match Function (Not Always Ignore!)",
+          "Expect Early Extinction Burst & Spontaneous Recovery",
+          "Imminent Safety Risk -> Crisis Safety Protocol FIRST"
+        ],
+        "orderedText": "Title: Four Functions, Antecedent Tools, Reinforcement Schedules, Differential Reinforcement & Extinction\n\nCaption: Visual behavior-reduction framework mapping SEAT functions, EO/AO antecedent tools, CRF/FR/VR/FI/VI schedules, DRA/DRI/DRO/DRL/FCT, and function-matched extinction safety.\n\nDescription: Diagram organizing the four behavioral functions Sensory, Escape, Attention, and Tangible; antecedent interventions including EO and AO motivating operations, response-independent NCR, high-p sequence, and Premack principle; schedules CRF, FR, VR, FI, VI, and token economies; differential reinforcement DRA, DRI, DRO, DRL, and FCT; and function-matched extinction, extinction bursts, spontaneous recovery, punishment risks, and emergency safety protocols.\n\nDiagram labels in source reading order:\n1. Functions, Antecedents, Schedules, DR & Extinction\n2. Functions, Antecedents & Schedules\n3. SEAT: Sensory · Escape (-) · Attention (+) · Tangible (+)\n4. MO: EO = Value Up · AO = Value Down · NCR = FT/VT\n5. High-p = 3-5 Easy -> 1 Hard · Premack = First/Then\n6. CRF (Acquire) · VR (Highest Rate) · FI (Scallop)\n7. Token Economy = Conditioned Tokens -> Backup Reinforcer\n8. Differential Reinforcement, Extinction & Safety\n9. DRA (Alt) · FCT (Comm) · DRI (Physically Impossible)\n10. DRO = Zero Occurrences · DRL = Lower Rate / Pacing\n11. Extinction MUST Match Function (Not Always Ignore!)\n12. Expect Early Extinction Burst & Spontaneous Recovery\n13. Imminent Safety Risk -> Crisis Safety Protocol FIRST"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "96ef289b856370c97b236b7a4350bb66884b413e1953c7321d6726c8fca93888",
+        "legacyMetadata": "81dc72053683e035d234384916404d05bd76d91e2e263ec6dff1bf446ed36a3d",
+        "nativeVector": "fc22a541daafc5c7ebbc9cdbd04a273b2eccf3f7d0cb865ea94e7ae4c9f2f5c6",
+        "orderedLabels": "e4038aec5f7c433d4c79044ae8a8770bc15e47809d6ec815bce4f4c5a97f9f0e",
+        "completeTextAlternative": "48aab65383607f8694217563b11f2fc6134a261695db70f980c428cf4ca47b85"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "rbt-diag-04-documentation-supervision-ethics",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "rbt-diag-04-documentation-supervision-ethics@rbt-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/bacb_rbt_foundation_pilot_learning_library.json#diagrams/rbt-diag-04-documentation-supervision-ethics",
+      "title": "Objective Notes, BACB 5% Supervision Math, Confidentiality & RBT Ethics Code (2.0)",
+      "caption": "Visual professional-conduct summary detailing objective session notes, BACB 5% monthly supervision and 2-contact standards, client assent/dignity, HIPAA/FERPA/CPS reporting, and Ethics Code 2.0 thresholds.",
+      "description": "Diagram covering objective behavioral session notes without mentalisms, BACB ongoing 5 percent monthly supervision hours, minimum two face-to-face synchronous contacts with at least one individual and one live client observation, client dignity and assent withdrawal versus legal consent, HIPAA and FERPA confidentiality and zero social media posts, mandatory CPS or APS abuse reporting, multiple relationship bans, 10-dollar gift ceiling, and 30-day BACB self-reporting window.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Documentation, BACB Supervision & RBT Ethics Code (2.0)"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Notes, Supervision & Client Dignity"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Notes: Observable + Measurable (ZERO Mentalisms)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "BACB Supervision: >= 5% of ALL Monthly RBT Hours"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": ">= 2 Face-to-Face Contacts (>=1 Indiv + >=1 Client Obs)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Keep Logs >= 7 Yrs · Never Practice Independently"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Legal Consent != Ongoing Client Assent · Honor LRE"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Privacy, Boundaries & 30-Day Self-Report"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "HIPAA/FERPA: Encrypted Devices · Zero Social Posts"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Suspected Abuse -> Mandatory CPS/APS + Notify BCBA"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Multiple Relationships: No Babysitting / 2-Yr Romantic"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Gifts (Code 1.11): Decline > $10 or Recurring Tokens"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "BACB Self-Reporting Window: Within 30 Calendar Days"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Documentation, BACB Supervision & RBT Ethics Code (2.0)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Notes, Supervision & Client Dignity"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Notes: Observable + Measurable (ZERO Mentalisms)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "BACB Supervision: >= 5% of ALL Monthly RBT Hours"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": ">= 2 Face-to-Face Contacts (>=1 Indiv + >=1 Client Obs)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Keep Logs >= 7 Yrs · Never Practice Independently"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Legal Consent != Ongoing Client Assent · Honor LRE"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Privacy, Boundaries & 30-Day Self-Report"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "HIPAA/FERPA: Encrypted Devices · Zero Social Posts"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Suspected Abuse -> Mandatory CPS/APS + Notify BCBA"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Multiple Relationships: No Babysitting / 2-Yr Romantic"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Gifts (Code 1.11): Decline > $10 or Recurring Tokens"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "BACB Self-Reporting Window: Within 30 Calendar Days"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Objective Notes, BACB 5% Supervision Math, Confidentiality & RBT Ethics Code (2.0)",
+        "caption": "Visual professional-conduct summary detailing objective session notes, BACB 5% monthly supervision and 2-contact standards, client assent/dignity, HIPAA/FERPA/CPS reporting, and Ethics Code 2.0 thresholds.",
+        "description": "Diagram covering objective behavioral session notes without mentalisms, BACB ongoing 5 percent monthly supervision hours, minimum two face-to-face synchronous contacts with at least one individual and one live client observation, client dignity and assent withdrawal versus legal consent, HIPAA and FERPA confidentiality and zero social media posts, mandatory CPS or APS abuse reporting, multiple relationship bans, 10-dollar gift ceiling, and 30-day BACB self-reporting window.",
+        "orderedLabels": [
+          "Documentation, BACB Supervision & RBT Ethics Code (2.0)",
+          "Notes, Supervision & Client Dignity",
+          "Notes: Observable + Measurable (ZERO Mentalisms)",
+          "BACB Supervision: >= 5% of ALL Monthly RBT Hours",
+          ">= 2 Face-to-Face Contacts (>=1 Indiv + >=1 Client Obs)",
+          "Keep Logs >= 7 Yrs · Never Practice Independently",
+          "Legal Consent != Ongoing Client Assent · Honor LRE",
+          "Privacy, Boundaries & 30-Day Self-Report",
+          "HIPAA/FERPA: Encrypted Devices · Zero Social Posts",
+          "Suspected Abuse -> Mandatory CPS/APS + Notify BCBA",
+          "Multiple Relationships: No Babysitting / 2-Yr Romantic",
+          "Gifts (Code 1.11): Decline > $10 or Recurring Tokens",
+          "BACB Self-Reporting Window: Within 30 Calendar Days"
+        ],
+        "orderedText": "Title: Objective Notes, BACB 5% Supervision Math, Confidentiality & RBT Ethics Code (2.0)\n\nCaption: Visual professional-conduct summary detailing objective session notes, BACB 5% monthly supervision and 2-contact standards, client assent/dignity, HIPAA/FERPA/CPS reporting, and Ethics Code 2.0 thresholds.\n\nDescription: Diagram covering objective behavioral session notes without mentalisms, BACB ongoing 5 percent monthly supervision hours, minimum two face-to-face synchronous contacts with at least one individual and one live client observation, client dignity and assent withdrawal versus legal consent, HIPAA and FERPA confidentiality and zero social media posts, mandatory CPS or APS abuse reporting, multiple relationship bans, 10-dollar gift ceiling, and 30-day BACB self-reporting window.\n\nDiagram labels in source reading order:\n1. Documentation, BACB Supervision & RBT Ethics Code (2.0)\n2. Notes, Supervision & Client Dignity\n3. Notes: Observable + Measurable (ZERO Mentalisms)\n4. BACB Supervision: >= 5% of ALL Monthly RBT Hours\n5. >= 2 Face-to-Face Contacts (>=1 Indiv + >=1 Client Obs)\n6. Keep Logs >= 7 Yrs · Never Practice Independently\n7. Legal Consent != Ongoing Client Assent · Honor LRE\n8. Privacy, Boundaries & 30-Day Self-Report\n9. HIPAA/FERPA: Encrypted Devices · Zero Social Posts\n10. Suspected Abuse -> Mandatory CPS/APS + Notify BCBA\n11. Multiple Relationships: No Babysitting / 2-Yr Romantic\n12. Gifts (Code 1.11): Decline > $10 or Recurring Tokens\n13. BACB Self-Reporting Window: Within 30 Calendar Days"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "12e1911bc87eb07c56b6249c380500ef65b1104d5ce71b7535c8c0788b183737",
+        "legacyMetadata": "b3845e2ca92c9ed1455f90411c6b598df18b62cf4753d8b068698008dd236339",
+        "nativeVector": "f4cc445466eddaebcedb14ea04324e9b2be0976e940f82e4decfcc8831458e14",
+        "orderedLabels": "9361ab25deefb7116f8128d87c72856fd1a03268c0f265308344a0ab7212830b",
+        "completeTextAlternative": "c403e049c1b77508106bef1487f8de0e927fe41667aa9edc7a8fddf8080bdb71"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

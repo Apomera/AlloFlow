@@ -1234,7 +1234,8 @@
     "the_awards_were_not_confirmed_92k7lf": "Les attributions n'ont pas été confirmées.",
     "token_15735ma": "jeton",
     "some_students_were_already_awarded_from_this_file_with_dif_1klvg4f": "Certains élèves avaient déjà reçu des points depuis ce fichier avec des points ou un libellé différents. Rien n'a été attribué deux fois.",
-    "roster_csv_exceeds_the_2_mb_safety_limit_16c6kxc": "Le fichier CSV de la liste dépasse la limite de sécurité de 2 MB."
+    "roster_csv_exceeds_the_2_mb_safety_limit_16c6kxc": "Le fichier CSV de la liste dépasse la limite de sécurité de 2 MB.",
+    "printing_was_blocked_or_unavailable_in_this_browser_l9zl59": "L'impression a été bloquée ou n'est pas disponible dans ce navigateur."
   },
   "patterns": {
     "1_available_16n661b": "{1} disponibles",

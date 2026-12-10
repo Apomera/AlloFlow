@@ -49,7 +49,8 @@ describe('Video Studio transcript handoff into Source', () => {
   it('sends Video Studio transcripts to history and opens Source for the teacher', () => {
     expect(bridgeSource).toContain('onSendTranscriptToFlow: (resource) =>');
     expect(bridgeSource).toContain("type: 'video-transcript'");
-    expect(bridgeSource).toContain('setHistory(prev => [...prev, item])');
+    // 6f07776b4d guards a non-array history before appending.
+    expect(bridgeSource).toContain('setHistory(prev => [...(Array.isArray(prev) ? prev : []), item])');
     expect(bridgeSource).toContain("Transcript sent to Source");
     expect(bridgeModule).toContain("type: 'video-transcript'");
     expect(bridgeModule).toContain("Transcript sent to Source");

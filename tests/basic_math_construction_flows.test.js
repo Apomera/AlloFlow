@@ -83,9 +83,12 @@ describe('elapsed-time prediction and jump progression', () => {
     await mount('timeschedule', 'timeSchedule', { _timeSchedule: { tab: 'elapsed', elapsedStart: start, elapsedDuration: duration, elapsedDirection: direction, elapsedStepMode: true } });
     expect(document.querySelector('[data-elapsed-result]').textContent).toBe('?');
     expect(document.querySelector('#ts-jump-desc').textContent).not.toContain(answer);
-    expect(document.querySelectorAll('[aria-labelledby="ts-jump-title ts-jump-desc"] circle')).toHaveLength(1);
+    // 3886848bbf added decorative beacon/highlight circles (no stroke) around start/end waypoints;
+    // each waypoint marker is the one stroked circle per shown point.
+    const waypoints = () => document.querySelectorAll('[aria-labelledby="ts-jump-title ts-jump-desc"] circle[stroke]');
+    expect(waypoints()).toHaveLength(1);
     await click('Show next jump');
-    expect(document.querySelectorAll('[aria-labelledby="ts-jump-title ts-jump-desc"] circle')).toHaveLength(2);
+    expect(waypoints()).toHaveLength(2);
     for (let i=0;i<15;i++) { const next=[...document.querySelectorAll('button')].find(el => el.textContent==='Show next jump'); if(next.disabled)break; await click('Show next jump'); }
     expect(document.querySelector('[data-elapsed-result]').textContent).toBe(answer);
     await click('Restart jumps');

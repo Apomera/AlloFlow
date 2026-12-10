@@ -247,7 +247,7 @@
   function isMarkerLbl(e) {
     if (!e || typeof e !== 'object' || e.role !== 'Lbl') return false;
     var t = String(e.actualText || '').replace(/^[(/]|\)$/g, '').trim();
-    return /^(["'•◦▪‣·*–-]|\d{1,3}[.)])$/.test(t);
+    return /^(["'•◦▪‣·*–-]|\d{1,3}[.)]|[A-Za-z][.)])$/.test(t); // "b.": a lettered list (2026-12-09)
   }
 
   // ── Reading notes (2026-11-04, RSU 57 budget_v5) ── veraPDF and every rule below passed a tagged PDF whose tree read
@@ -709,7 +709,10 @@
     pass('Document title set in metadata (/Info /Title)', !!docTitle, docTitle ? String(docTitle).slice(0, 80) : '');
     pass('ViewerPreferences /DisplayDocTitle = true', String(displayDocTitle) === 'true', displayDocTitle ? String(displayDocTitle) : '(missing)');
     pass('All page fonts embedded', fontsTotal === 0 || fontsEmbedded === fontsTotal, fontsEmbedded + '/' + fontsTotal + ' fonts embedded');
-    pass('Document outline (bookmarks) present', !!outlines, outlines ? '(navigation aid)' : '(none)');
+    // Bookmarks come from headings, so a page with none (a letter) has none to list. (2026-12-10: since the AI-written title
+    // stopped becoming a bookmark, every such document failed here and its tagged PDF was never delivered.)
+    if (!outlines && noPrintedHeadings && docTitle) pass('Document outline (bookmarks) present', true, 'not applicable: the printed page has no headings');
+    else pass('Document outline (bookmarks) present', !!outlines, outlines ? '(navigation aid)' : '(none)');
     pass('No orphaned semantic leaves', orphanedLeaves.length === 0,
       orphanedLeaves.length + '/' + leaves.length + ' orphaned' + (markerLblCount ? ' (' + markerLblCount + ' pure-marker Lbl exempted — see in-code rationale)' : ''));
     // ── Parity rules (2026-06-12): the gate/veraPDF contracts, verified from

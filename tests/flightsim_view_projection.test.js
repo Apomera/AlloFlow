@@ -8,6 +8,8 @@ runInNewContext(readFileSync('vendor/three-r128/three.min.js', 'utf8'), vendorCo
 const Three = vendorContext.THREE;
 const helpers = () => window.__RR_TEST_EXPORTS__.flightSim;
 const radians = degrees => degrees * Math.PI / 180;
+// 1f75aef80a paints the attitude sky with a gradient (first stop #0a225c); #1e40af is the fallback.
+const isAttitudeSky = fill => fill === '#1e40af' || !!(fill && fill.stops && fill.stops[0] === '#0a225c');
 const vector = value => new Three.Vector3(value.x, value.y, value.z);
 
 beforeEach(() => {
@@ -227,7 +229,8 @@ function captureCanvas() {
   };
   const target = {
     measureText: text => ({ width: String(text).length * 6 }),
-    createLinearGradient: () => ({ addColorStop() {} }),
+    // Gradients keep their colour stops so the gradient attitude sky can be identified.
+    createLinearGradient: () => ({ stops: [], addColorStop(offset, color) { this.stops.push(color); } }),
     createRadialGradient: () => ({ addColorStop() {} }),
     createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
   };
@@ -358,7 +361,8 @@ describe('SkySchool mounted flight cues and Canvas world', () => {
     expect(worldStart).toBeGreaterThanOrEqual(0);
     expect(commands[worldStart+1].method).toBe('rotate');
     expect(Math.abs(commands[worldStart+1].args[0])).toBe(0);
-    const horizon = commands.find(c => c.method === 'moveTo' && c.stroke === 'rgba(255,255,255,0.3)' && c.args[0] === 0);
+    // 1f75aef80a: the world horizon cue is stroked at rgba(255,255,255,0.34).
+    const horizon = commands.find(c => c.method === 'moveTo' && c.stroke === 'rgba(255,255,255,0.34)' && c.args[0] === 0);
     expect(horizon.args[1]).toBeCloseTo(381.5, 8);
     expect(commands.some(c => c.method === 'arc' && c.stroke === '#4ade80' && c.args[2] === 6)).toBe(false);
     expect(errors).not.toHaveBeenCalled();
@@ -468,7 +472,7 @@ describe('SkySchool screen-space discovery notices', () => {
       expect(crossing).toBeTruthy(); expectUntransformed(crossing);
       expect(commands.some(command => command.method === 'roundRect' && command.fill === 'rgba(2,6,23,0.85)')).toBe(false);
       expect(commands.some(command => command.method === 'fillText' && String(command.args[0]).includes('Discovered:'))).toBe(false);
-      const attitudeSky = commands.find(command => command.method === 'fillRect' && command.fill === '#1e40af');
+      const attitudeSky = commands.find(command => command.method === 'fillRect' && isAttitudeSky(command.fill));
       expect(attitudeSky).toBeTruthy(); expect(attitudeSky.alpha).toBe(1);
       const fpv = commands.find(command => command.method === 'arc' && command.stroke === '#4ade80' && command.args[2] === 6);
       expect(fpv).toBeTruthy(); expect(fpv.alpha).toBe(1);
@@ -498,7 +502,7 @@ it('does not let an active fading discovery notice dim the cockpit when the shor
   resize(320, 501); await frame();
   expect(commands.some(command => command.method === 'fillText' && String(command.args[0]).includes('Discovered:'))).toBe(false);
   expect(commands.some(command => command.method === 'roundRect' && command.fill === 'rgba(2,6,23,0.85)')).toBe(false);
-  const attitudeSky = commands.find(command => command.method === 'fillRect' && command.fill === '#1e40af');
+  const attitudeSky = commands.find(command => command.method === 'fillRect' && isAttitudeSky(command.fill));
   expect(attitudeSky).toBeTruthy();
   expect(attitudeSky.alpha).toBe(1);
   expect(errors).not.toHaveBeenCalled();

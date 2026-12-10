@@ -907,10 +907,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "The UNDP calculates the Human Development Index (HDI) as the geometric mean (I_health * I_education * I_income)^(1/3). If a country scores 0.90 in health, 0.80 in education, and 0.85 in income, what is its composite HDI?",
       "choices": [
-        "0.850 (computes simple arithmetic mean instead of geometric mean)",
-        "0.612 (multiplies the three sub-indices without taking cube root)",
+        "0.850",
+        "0.612",
         "0.849",
-        "0.900 (reports only the highest of the three component scores)"
+        "0.900"
       ],
       "answerIndex": 2,
       "rationale": "Multiplying the three sub-indices gives 0.90 * 0.80 * 0.85 = 0.612, and taking the cube root (0.612)^(1/3) yields an exact UNDP HDI score of 0.849.",
@@ -996,10 +996,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A country records a total Gross Domestic Product (GDP) of $1.50 trillion and a total population of 125 million people. What is its GDP per capita?",
       "choices": [
-        "$1,200 per person (misplaces decimal point by one order of magnitude)",
+        "$1,200 per person",
         "$12,000 per person",
-        "$120,000 per person (divides trillion by ten million instead of 125 million)",
-        "$8,333 per person (inverts population and output figures improperly)"
+        "$120,000 per person",
+        "$8,333 per person"
       ],
       "answerIndex": 1,
       "rationale": "Dividing total economic output ($1.50 x 10^12) by total population (1.25 x 10^8) gives $12,000 per person, allowing standardized cross-country economic comparison across differently sized states.",
@@ -7203,9 +7203,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "The UK House of Commons consists of 650 single-member seats. What is the minimum number of seats a single party must hold to command an absolute working majority (assuming all 650 MPs vote)?",
       "choices": [
-        "325 seats (produces an exact 50/50 tie rather than a majority)",
-        "434 seats (applies a two-thirds constitutional supermajority rule)",
-        "500 seats (confuses UK Commons size with Mexico Chamber of Deputies)",
+        "325 seats",
+        "434 seats",
+        "500 seats",
         "326 seats"
       ],
       "answerIndex": 3,
@@ -7291,10 +7291,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Nigeria bicameral National Assembly mirrors federal equal state representation in its Senate: each of Nigeria 36 states elects 3 senators, plus 1 senator from the Federal Capital Territory (Abuja). How many total seats are in the Nigerian Senate?",
       "choices": [
-        "73 seats (allocates 2 senators per state instead of 3)",
+        "73 seats",
         "109 seats",
-        "360 seats (reports the size of the House of Representatives instead)",
-        "128 seats (confuses Nigeria Senate with Mexico Senate)"
+        "360 seats",
+        "128 seats"
       ],
       "answerIndex": 1,
       "rationale": "Computing 3 senators * 36 states = 108 senators plus 1 Federal Capital Territory senator yields exactly 109 Nigerian Senate seats—balancing populous and smaller states equally across Nigeria federation.",
@@ -7379,10 +7379,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Russia lower legislative chamber, the State Duma, has 450 seats (225 SMD + 225 PR). Passing constitutional amendments or overriding a presidential veto requires a two-thirds supermajority in the Duma. How many Duma seats constitute this two-thirds supermajority?",
       "choices": [
-        "226 seats (reports simple majority threshold instead of two-thirds)",
-        "338 seats (applies a three-fourths supermajority threshold)",
+        "226 seats",
+        "338 seats",
         "300 seats",
-        "225 seats (reports only the proportional representation half of seats)"
+        "225 seats"
       ],
       "answerIndex": 2,
       "rationale": "Two-thirds of 450 Duma seats equals (2/3) * 450 = 300 seats—a constitutional supermajority repeatedly captured by Putin United Russia party (e.g., 324 seats in 2021), enabling effortless constitutional revisions.",
@@ -10926,10 +10926,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "If a country enforces a mandatory 40% gender quota across 200 proportional representation (PR) party-list seats, what is the MINIMUM number of legislative seats guaranteed to women from the PR tier?",
       "choices": [
-        "40 seats (reads 40% directly as 40 raw seats out of 200)",
-        "120 seats (computes the remaining 60% male maximum instead)",
+        "40 seats",
+        "120 seats",
         "80 seats",
-        "100 seats (assumes a 50% parity quota instead of 40%)"
+        "100 seats"
       ],
       "answerIndex": 2,
       "rationale": "Multiplying 40% (0.40) by 200 PR seats yields exactly 80 guaranteed seats for women legislators—illustrating how zipper/alternating PR quotas rapidly transform legislative demographics (as in Mexico).",
@@ -12343,9 +12343,9 @@
       "prompt": "In a UK House of Commons election (650 seats, SMD Plurality), Party L wins 34.0% of the national popular vote and captures 412 seats (63.4%). What is Party L percentage-point seat bonus (seat share minus vote share)?",
       "choices": [
         "+29.4 percentage points",
-        "+63.4 percentage points (reports total seat share without subtracting vote share)",
-        "+17.0 percentage points (divides vote share in half improperly)",
-        "+86.0 percentage points (subtracts seats from 650 improperly)"
+        "+63.4 percentage points",
+        "+17.0 percentage points",
+        "+86.0 percentage points"
       ],
       "answerIndex": 0,
       "rationale": "Converting 412 / 650 = 63.38% and subtracting Party L 34.0% vote share yields an exact +29.38 (+29.4) percentage-point seat bonus—a dramatic demonstration of UK FPTP majority manufacturing!",
@@ -12430,10 +12430,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "The Gallagher Disproportionality Index is LSq = sqrt(0.5 * sum((v_i - s_i)^2)). In an SMD election, four parties win vote shares [40%, 30%, 20%, 10%] and seat shares [60%, 25%, 10%, 5%]. What is the Gallagher Index for this election?",
       "choices": [
-        "1.0 (matches a nearly exact proportional representation election)",
-        "275.0 (forgets taking the square root of the weighted sum)",
-        "16.6 (high disproportionality)",
-        "550.0 (omits both the 0.5 factor and the square root)"
+        "1.0",
+        "275.0",
+        "16.6",
+        "550.0"
       ],
       "answerIndex": 2,
       "rationale": "Squared differences are (40-60)^2 = 400, (30-25)^2 = 25, (20-10)^2 = 100, (10-5)^2 = 25, summing to 550; multiplying by 0.5 gives 275 and sqrt(275) = 16.58 (~16.6), signaling steep SMD disproportionality.",
@@ -12519,9 +12519,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "The Laakso-Taagepera Effective Number of Parties is ENP = 1 / sum(s_i^2). Compare a two-party legislature with seat shares [0.52, 0.48] against a fragmented five-party PR legislature with seat shares [0.30, 0.25, 0.20, 0.15, 0.10]. What are their respective ENP values?",
       "choices": [
-        "Two-party ENP = 0.50; Five-party PR ENP = 0.23 (forgets inverting sum(s_i^2))",
-        "Two-party ENP = 2.00; Five-party PR ENP = 5.00 (ignores unequal party weights)",
-        "Two-party ENP = 1.00; Five-party PR ENP = 2.50 (divides seat count by 2)",
+        "Two-party ENP = 0.50; Five-party PR ENP = 0.23",
+        "Two-party ENP = 2.00; Five-party PR ENP = 5.00",
+        "Two-party ENP = 1.00; Five-party PR ENP = 2.50",
         "Two-party ENP = 2.00; Five-party PR ENP = 4.44"
       ],
       "answerIndex": 3,
@@ -12607,10 +12607,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Mexico lower legislative chamber, the Chamber of Deputies, uses a mixed-member electoral system totaling 500 seats: 300 elected in single-member districts (SMD) and 200 elected from regional proportional representation (PR) party lists. What percentage of Chamber seats are elected via SMD plurality?",
       "choices": [
-        "50.0% SMD (confuses Mexico 300/200 split with Russia 225/225 Duma)",
-        "60.0% SMD (and 40.0% PR)",
-        "40.0% SMD (swaps the SMD and PR chamber seat allocations)",
-        "100.0% SMD (confuses Mexico with UK pure FPTP Commons)"
+        "50.0% SMD",
+        "60.0% SMD",
+        "40.0% SMD",
+        "100.0% SMD"
       ],
       "answerIndex": 1,
       "rationale": "Dividing 300 SMD seats by 500 total Chamber seats equals 60.0% SMD, balanced by 200 / 500 = 40.0% PR seats designed to guarantee minority-party voices.",
@@ -12695,10 +12695,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "To win Nigeria presidential election on the first ballot, a candidate must win the most votes nationwide AND capture at least 25% of votes cast in at least TWO-THIRDS of Nigeria 36 states. What is the minimum number of states in which a winning candidate must cross the 25% threshold?",
       "choices": [
-        "18 states (uses simple half of 36 states instead of two-thirds)",
-        "27 states (applies a three-fourths threshold instead of two-thirds)",
+        "18 states",
+        "27 states",
         "24 states",
-        "12 states (computes one-third of Nigeria 36 states)"
+        "12 states"
       ],
       "answerIndex": 2,
       "rationale": "Two-thirds of 36 states equals (2/3) * 36 = 24 states—a deliberate federal constitutional rule forcing presidential winners to forge cross-regional, multi-ethnic support across both northern and southern Nigeria.",
@@ -13050,7 +13050,7 @@
       "prompt": "Suppose a country allocates its 225 proportional representation (PR) seats using a 5.0% national threshold. Six parties win PR vote shares of [42.0%, 28.0%, 18.0%, 4.5%, 4.0%, 3.5%]. What share of PR votes are \"wasted\" below the threshold, and what renormalized percentage of the 225 PR seats does Party 1 (42.0%) receive?",
       "choices": [
         "4.5% wasted votes; Party 1 receives exactly 42.0% of the PR seats",
-        "12.0% wasted votes; Party 1 receives 54.0% of the PR seats (adds all wasted votes to Party 1)",
+        "12.0% wasted votes; Party 1 receives 54.0% of the PR seats",
         "12.0% wasted votes; Party 1 receives 47.7% of the PR seats",
         "0.0% wasted votes; all six parties receive exact proportional PR seats"
       ],
@@ -13137,10 +13137,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Mexico constitution limits single-party over-representation in the 500-seat Chamber of Deputies so that no single party may hold more than 300 seats (60%) OR exceed its national vote share by more than 8 percentage points. If a single party wins 42.0% of the national vote, what is the MAXIMUM percentage of Chamber seats it may legally hold?",
       "choices": [
-        "60.0% of Chamber seats (ignores the +8 percentage-point cap)",
-        "50.0% of Chamber seats (250 seats)",
-        "42.0% of Chamber seats (ignores the allowed +8 percentage-point margin)",
-        "34.0% of Chamber seats (subtracts 8 points instead of adding)"
+        "60.0% of Chamber seats",
+        "50.0% of Chamber seats",
+        "42.0% of Chamber seats",
+        "34.0% of Chamber seats"
       ],
       "answerIndex": 1,
       "rationale": "Applying the +8 percentage-point ceiling to a 42.0% vote share caps the single party at 42.0% + 8.0% = 50.0% (250 of 500 seats)—a rule designed after PRI dominance to restrain single-party supermajorities (though allied party coalitions can still combine for larger totals!).",
@@ -13226,7 +13226,7 @@
       "prompt": "In a 100-seat PR parliament (majority = 51 seats), five parties hold [38, 26, 18, 12, 6] seats. If the 38-seat party tries to form a two-party coalition with the 12-seat party, how many seats short of a majority are they, and which smallest two-party partner yields a minimum winning coalition?",
       "choices": [
         "Short by 1 seat (50 vs. 51); 38 + 18 = 56 forms a minimum winning coalition",
-        "Short by 0 seats (50 seats already equals a working majority)",
+        "Short by 0 seats",
         "Short by 1 seat; pairing 38 + 6 = 44 seats achieves a working majority",
         "Short by 11 seats; all five parties must merge to pass ordinary budgets"
       ],
@@ -18401,10 +18401,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A rentier state derives 75.0% of its $40.0 billion national fiscal budget from crude oil exports ($30.0 billion) and 25.0% from non-oil taxes ($10.0 billion). If global crude oil prices drop by 40.0% (at constant export volume), by what exact percentage does TOTAL government revenue fall?",
       "choices": [
-        "30.0% drop in total government revenue (down to $28.0 billion)",
-        "40.0% drop in total government revenue (ignores the 25% non-oil tax base)",
-        "15.0% drop in total government revenue (halves the oil shock improperly)",
-        "75.0% drop in total government revenue (assumes oil revenue drops to zero)"
+        "30.0% drop in total government revenue",
+        "40.0% drop in total government revenue",
+        "15.0% drop in total government revenue",
+        "75.0% drop in total government revenue"
       ],
       "answerIndex": 0,
       "rationale": "Oil revenue falls by 40% of $30.0B = $12.0B (down to $18.0B); adding steady $10.0B non-oil revenue gives $28.0B total—a revenue crash of ($12.0B / $40.0B) = 30.0% (equivalently 0.75 * 40% = 30.0%)!",
@@ -18785,10 +18785,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A comparative dataset reports Country X nominal GDP of $480 billion across a population of 240 million, while Country Y has nominal GDP of $1.80 trillion across 150 million people. What is the ratio of Country Y GDP per capita to Country X GDP per capita?",
       "choices": [
-        "6.0 to 1 ($12,000 vs $2,000)",
-        "3.75 to 1 (compares total nominal GDP only)",
-        "2.40 to 1 (ignores population difference)",
-        "0.17 to 1 (inverts Country X and Country Y)"
+        "6.0 to 1",
+        "3.75 to 1",
+        "2.40 to 1",
+        "0.17 to 1"
       ],
       "answerIndex": 0,
       "rationale": "Dividing total GDP by population gives Country X $480B / 240M = $2,000 per capita and Country Y $1,800B / 150M = $12,000 per capita, yielding a 6.0 to 1 per-capita ratio.",
@@ -18874,10 +18874,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A researcher tracks income distribution where the richest 10% earn 45% of national income and the poorest 40% earn 15% of national income. What is the country Palma ratio (top 10% share divided by bottom 40% share)?",
       "choices": [
-        "0.33 (inverts bottom 40% over top 10%)",
-        "30.0 (subtracts shares instead of dividing)",
+        "0.33",
+        "30.0",
         "3.0",
-        "1.13 (divides top 10% by population 40%)"
+        "1.13"
       ],
       "answerIndex": 2,
       "rationale": "The Palma ratio compares the income share of the richest 10% directly against the poorest 40%, giving 45% / 15% = 3.0—indicating pronounced inequality sensitive to income extremes.",
@@ -20298,10 +20298,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A comparative governance survey finds public trust in the central executive rose from 48% to 66% in Country A after economic stabilization, while trust in local courts stayed flat at 30%. By how many percentage points did the gap between executive trust and judicial trust widen?",
       "choices": [
-        "36 percentage points (reports final gap alone)",
-        "37.5 percentage points (uses relative % increase)",
-        "12 percentage points (subtracts 48 minus 36)",
-        "18 percentage points (gap grew from 18 to 36 points)"
+        "36 percentage points",
+        "37.5 percentage points",
+        "12 percentage points",
+        "18 percentage points"
       ],
       "answerIndex": 3,
       "rationale": "Initially the trust gap was 48% - 30% = 18 percentage points; afterward it reached 66% - 30% = 36 percentage points, so the gap widened by 36 - 18 = 18 percentage points.",
@@ -20476,10 +20476,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "In a Fragile States-style index (0 = most stable, 120 = most fragile across 12 indicators scored 0-10 each), State M scores 96 total while State N scores 36 total. What is the difference in their AVERAGE indicator score per indicator?",
       "choices": [
-        "60.0 points per indicator (forgets to divide by 12)",
-        "5.0 points per indicator (8.0 vs 3.0)",
-        "2.67 points per indicator (divides 96 by 36)",
-        "11.0 points per indicator (adds averages instead)"
+        "60.0 points per indicator",
+        "5.0 points per indicator",
+        "2.67 points per indicator",
+        "11.0 points per indicator"
       ],
       "answerIndex": 1,
       "rationale": "Dividing each total across 12 indicators gives State M mean 96 / 12 = 8.0 and State N mean 36 / 12 = 3.0, a difference of 8.0 - 3.0 = 5.0 points per indicator.",
@@ -20743,10 +20743,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "In a two-round presidential election (used in Russia and Iran), Candidate A wins 46% of 50 million valid votes, Candidate B wins 31%, and Candidate C wins 23% in Round 1. How many additional votes did Candidate A need in Round 1 to win outright (> 50%) and avoid a runoff?",
       "choices": [
-        "7,500,000 votes (computes margin over B only)",
-        "2,000,001 votes (just over 4% of 50 million)",
-        "2,000,000 votes (reaches exact 50.0% tie)",
-        "4,000,000 votes (doubles the 4% shortfall)"
+        "7,500,000 votes",
+        "2,000,001 votes",
+        "2,000,000 votes",
+        "4,000,000 votes"
       ],
       "answerIndex": 1,
       "rationale": "Outright victory requires strictly more than 50% of 50,000,000 = 25,000,001 votes; Candidate A won 46% = 23,000,000 votes, falling short by 25,000,001 - 23,000,000 = 2,000,001 votes.",
@@ -21900,10 +21900,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Nigeria bicameral National Assembly consists of a 109-seat Senate (3 per state across 36 states + 1 FCT) and a 360-seat House of Representatives. What percentage of total National Assembly seats belongs to the House of Representatives?",
       "choices": [
-        "76.8% (360 of 469 seats)",
-        "69.7% (divides 360 by 516 erroneously)",
-        "23.2% (reports Senate share instead)",
-        "75.0% (assumes 120 Senate seats)"
+        "76.8%",
+        "69.7%",
+        "23.2%",
+        "75.0%"
       ],
       "answerIndex": 0,
       "rationale": "Total National Assembly seats equal 109 + 360 = 469 seats; dividing 360 / 469 gives 0.76759, or 76.8% in the lower House (and 23.2% in the Senate).",
@@ -23146,10 +23146,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "In a World Values Survey sample of 2,000 respondents in Country U (high income), 1,160 prioritize post-materialist values (free speech, climate) over materialist survival values, compared to 340 of 2,000 respondents in Country N (lower income). What is the percentage-point difference in post-materialist share between Country U and Country N?",
       "choices": [
-        "82 percentage points (divides difference by 1,000)",
-        "29 percentage points (uses half of Country U)",
-        "241 percent (computes relative ratio instead)",
-        "41 percentage points (58% vs 17%)"
+        "82 percentage points",
+        "29 percentage points",
+        "241 percent",
+        "41 percentage points"
       ],
       "answerIndex": 3,
       "rationale": "Country U post-materialist share is 1,160 / 2,000 = 58.0% and Country N share is 340 / 2,000 = 17.0%, yielding a difference of 58.0 - 17.0 = 41.0 percentage points—illustrating Ronald Inglehart thesis linking economic security to post-materialism.",
@@ -23413,10 +23413,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "In a national election with 80 million registered voters, 52 million cast ballots (65.0% turnout). In the subsequent election, registered voters grow to 90 million while ballots cast fall to 45 million (50.0% turnout). By how many percentage points did voter turnout decline?",
       "choices": [
-        "23.1 percentage points (uses relative % drop)",
-        "7.0 percentage points (uses raw 7M ballot drop)",
-        "10.0 percentage points (uses 10M registry rise)",
-        "15.0 percentage points (from 65% to 50%)"
+        "23.1 percentage points",
+        "7.0 percentage points",
+        "10.0 percentage points",
+        "15.0 percentage points"
       ],
       "answerIndex": 3,
       "rationale": "Turnout declined from 52/80 = 65.0% to 45/90 = 50.0%, an exact drop of 65.0 - 50.0 = 15.0 percentage points (reflecting both 7 million fewer ballots and a larger registered electorate).",
@@ -24126,9 +24126,9 @@
       "prompt": "In a legislative election, three parties win vote shares [45%, 35%, 20%] and seat shares [65%, 25%, 10%]. What is the Loosemore-Hanby disproportionality index D = (1/2) sum(|v_i - s_i|)?",
       "choices": [
         "20.0 percentage points",
-        "40.0 percentage points (forgets factor 1/2)",
-        "10.0 percentage points (uses only third party)",
-        "15.8 percentage points (reports Gallagher index)"
+        "40.0 percentage points",
+        "10.0 percentage points",
+        "15.8 percentage points"
       ],
       "answerIndex": 0,
       "rationale": "Absolute seat-vote gaps are |45 - 65| = 20, |35 - 25| = 10, and |20 - 10| = 10; summing gives 40 and dividing by 2 yields Loosemore-Hanby disproportionality D = 20.0 percentage points.",
@@ -24392,10 +24392,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "In a mixed-member legislature electing 225 proportional list seats with a 5% legal threshold, five parties win PR vote shares [52%, 18%, 10%, 10%, 4%] plus smaller parties totaling 6%. After eliminating all parties below 5%, what exact percentage of the 225 PR seats does the 52%-vote party win?",
       "choices": [
-        "52.0% (117 seats; forgets threshold reallocation)",
-        "62.0% (adds 10% wasted votes directly to 52%)",
-        "46.8% (shrinks share by multiplying by 0.90)",
-        "57.8% (130 of 225 seats)"
+        "52.0%",
+        "62.0%",
+        "46.8%",
+        "57.8%"
       ],
       "answerIndex": 3,
       "rationale": "Qualifying parties account for 52 + 18 + 10 + 10 = 90% of votes (10% wasted below 5%); renormalizing yields 52 / 90 = 57.78%, which awards 0.5778 * 225 = 130 PR seats.",
@@ -24659,10 +24659,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Using the Laakso-Taagepera Effective Number of Parties formula ENP = 1 / sum(s_i^2), a legislature splits seats among four parties with shares [0.50, 0.30, 0.10, 0.10]. What is its exact ENP?",
       "choices": [
-        "4.00 (counts raw number of parties equally)",
-        "1.85 (omits the two 0.10 minor parties)",
-        "2.00 (uses only dominant party 0.50)",
-        "2.78 (1 / 0.36)"
+        "4.00",
+        "1.85",
+        "2.00",
+        "2.78"
       ],
       "answerIndex": 3,
       "rationale": "Summing squared seat shares yields 0.50^2 + 0.30^2 + 0.10^2 + 0.10^2 = 0.25 + 0.09 + 0.01 + 0.01 = 0.36; taking the reciprocal gives ENP = 1 / 0.36 = 2.78 effective parties.",
@@ -25556,10 +25556,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Country C records exports of $420 billion and imports of $330 billion on a nominal GDP of $1.50 trillion. What is its trade openness ratio ((Exports + Imports) / GDP) expressed as a percentage?",
       "choices": [
-        "50.0% ($750B / $1,500B)",
-        "6.0% (uses net trade balance $90B / GDP)",
-        "28.0% (includes exports only, omits imports)",
-        "22.0% (includes imports only, omits exports)"
+        "50.0%",
+        "6.0%",
+        "28.0%",
+        "22.0%"
       ],
       "answerIndex": 0,
       "rationale": "Standard trade openness sums total merchandise trade ($420B + $330B = $750B) and divides by GDP ($1,500B), yielding 750 / 1,500 = 50.0%—measuring total exposure to global markets.",
@@ -25940,10 +25940,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Between 1990 and 2020, Country K nominal GDP per capita rose from $1,000 to $10,000 (+900%), while its Gini coefficient simultaneously rose from 0.32 to 0.48. By what exact percentage did its Gini inequality index increase over those three decades?",
       "choices": [
-        "50.0% relative increase (+0.16 Gini points)",
-        "16.0% relative increase (reports raw point gap)",
-        "33.3% relative increase (divides by final 0.48)",
-        "150.0% relative increase (reports ratio 0.48/0.32)"
+        "50.0% relative increase",
+        "16.0% relative increase",
+        "33.3% relative increase",
+        "150.0% relative increase"
       ],
       "answerIndex": 0,
       "rationale": "Relative percentage change is ((0.48 - 0.32) / 0.32) * 100 = (0.16 / 0.32) * 100 = 50.0%—illustrating how rapid market-led growth (as in China post-1978) can dramatically raise average income while sharply widening inequality.",
@@ -26420,10 +26420,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "In 1980, State-Owned Enterprises (SOEs) produced 76% of Country M industrial output; after gradual market liberalization, SOEs produced 28% while private and foreign firms produced 72%. By how many percentage points did the private/foreign share of industrial output expand?",
       "choices": [
-        "48 percentage points (from 24% to 72%)",
-        "28 percentage points (reports remaining SOE share)",
-        "72 percentage points (reports final private share)",
-        "200 percentage points (uses relative tripling %)"
+        "48 percentage points",
+        "28 percentage points",
+        "72 percentage points",
+        "200 percentage points"
       ],
       "answerIndex": 0,
       "rationale": "Initially the non-SOE private share was 100% - 76% = 24%; expanding to 72% equals a gain of 72 - 24 = 48 percentage points (matching the exact 76 - 28 = 48-point decline in SOE share).",
@@ -27572,10 +27572,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A rentier state derives 80% of its $50 billion national budget from crude oil exports ($40B oil + $10B non-oil). If oil prices jump 25% in Year 1 and then crash 50% from that peak in Year 2 (while non-oil revenue stays $10B), what is total government revenue in Year 2?",
       "choices": [
-        "$30.0 billion (forgets $10B non-oil baseline)",
-        "$25.0 billion (halves entire $50B budget)",
-        "$37.5 billion (subtracts 25% from $50B)",
-        "$35.0 billion (30% below baseline $50B)"
+        "$30.0 billion",
+        "$25.0 billion",
+        "$37.5 billion",
+        "$35.0 billion"
       ],
       "answerIndex": 3,
       "rationale": "In Year 1 oil rises from $40B to $40B * 1.25 = $50B; in Year 2 a 50% crash cuts oil to $25B; adding steady $10B non-oil taxes gives $25B + $10B = $35.0B—illustrating severe boom-bust fiscal volatility in rentier states.",

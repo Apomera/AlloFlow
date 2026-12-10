@@ -760,6 +760,10 @@ function HeaderBar(props) {
   const _liveSignalCurrent = liveStatus && liveStatus.signals && liveStatus.signals.current && Array.isArray(liveStatus.signals.options) ? liveStatus.signals.options.find((opt) => opt.id === liveStatus.signals.current) || null : null;
   const _liveAiLabel = liveStatus && liveStatus.aiConfigured ? t("header.personal_ai_connected") || "Personal AI connected" : liveStatus && liveStatus.aiSetupAllowed ? "Personal AI available" : "AI tools off";
   _headerUseFocusTrap(_exportDialogRef, showExportMenu, handleSetShowExportMenuToFalse);
+  const _shareStudentsRef = React.useRef(null);
+  const [showShareStudents, setShowShareStudents] = React.useState(false);
+  const closeShareStudents = React.useCallback(() => setShowShareStudents(false), []);
+  _headerUseFocusTrap(_shareStudentsRef, showShareStudents, closeShareStudents);
   const _docsTriggerRef = React.useRef(null);
   const _settingsToggleRef = React.useRef(null);
   const _compactHelpRef = React.useRef(null);
@@ -2102,7 +2106,22 @@ function HeaderBar(props) {
       },
       /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1.5 text-sm" }, "\u{1F6E0}\uFE0F", " ", t("export_menu.document_builder") || "Document Builder"),
       /* @__PURE__ */ React.createElement("span", { className: `text-xs font-medium ${theme === "contrast" ? "text-black" : "text-indigo-100"}` }, t("export_menu.pdf_slash_print", { print: t("export_menu.print") }) || `PDF / ${t("export_menu.print")}`, " \xB7 ", t("export_menu.document_builder_subtitle") || "Edit, style & preview all formats")
-    ), customExportCSS && /* @__PURE__ */ React.createElement("div", { className: `text-xs font-medium px-2 mb-1 ${theme === "dark" ? "text-emerald-300" : theme === "contrast" ? "text-yellow-400" : "text-green-700"}` }, "\u2713 ", t("export_menu.custom_style_active") || "Custom style active"), /* @__PURE__ */ React.createElement("div", { className: `text-xs font-bold uppercase tracking-widest px-2 pt-2 pb-1 border-t mt-1 ${_skin.divider} ${_skin.muted}` }, "\u{1F4C4}", " ", t("export_menu.section_print") || "Print & PDF"), /* @__PURE__ */ React.createElement(
+    ), customExportCSS && /* @__PURE__ */ React.createElement("div", { className: `text-xs font-medium px-2 mb-1 ${theme === "dark" ? "text-emerald-300" : theme === "contrast" ? "text-yellow-400" : "text-green-700"}` }, "\u2713 ", t("export_menu.custom_style_active") || "Custom style active"), !isIndependentMode && !isParentMode && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => {
+          setShowExportMenu(false);
+          setShowShareStudents(true);
+        },
+        "aria-haspopup": "dialog",
+        className: `flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === "light" ? "hover:bg-cyan-50 text-cyan-700" : _skin.ghost}`,
+        "data-help-key": "homework_qr"
+      },
+      /* @__PURE__ */ React.createElement(Share2, { size: 14, "aria-hidden": "true" }),
+      " ",
+      t("export_menu.share_with_students") || "Share with students"
+    ), /* @__PURE__ */ React.createElement("div", { className: `text-xs font-bold uppercase tracking-widest px-2 pt-2 pb-1 border-t mt-1 ${_skin.divider} ${_skin.muted}` }, "\u{1F4C4}", " ", t("export_menu.section_print") || "Print & PDF"), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -2165,6 +2184,26 @@ function HeaderBar(props) {
       " ",
       t("export_menu.ims")
     )), /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "fixed inset-0 z-[10000]", onClick: handleSetShowExportMenuToFalse }))
+  ), isTeacherMode && showShareStudents && !isIndependentMode && !isParentMode && _headerPortal(
+    /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { ref: _shareStudentsRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "header-share-students-title", style: popoverPos.docs, className: `fixed top-4 right-4 max-h-[calc(100vh-2rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl shadow-2xl p-3 border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none flex flex-col gap-1 ${_skin.panel}` }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 px-1 pb-1" }, /* @__PURE__ */ React.createElement("h2", { id: "header-share-students-title", className: `text-sm font-black flex items-center gap-1.5 ${_skin.label}` }, /* @__PURE__ */ React.createElement(Share2, { size: 14, "aria-hidden": "true" }), " ", t("export_menu.share_with_students") || "Share with students"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: closeShareStudents, className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`, "aria-label": t("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 18, "aria-hidden": "true" }))), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => {
+          if (typeof createHomeworkAssignmentLink === "function") createHomeworkAssignmentLink();
+          closeShareStudents();
+        },
+        className: `flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === "light" ? "hover:bg-cyan-50 text-cyan-700" : _skin.ghost}`
+      },
+      /* @__PURE__ */ React.createElement(Share2, { size: 14, "aria-hidden": "true" }),
+      " ",
+      t("export_menu.homework_qr") || "Homework QR"
+    ), /* @__PURE__ */ React.createElement("div", { className: "px-3 pb-2" }, /* @__PURE__ */ React.createElement("label", { className: `block text-xs font-bold ${_skin.label}`, htmlFor: "homework-qr-expiry" }, t("export_menu.homework_link_length") || "Homework link length"), /* @__PURE__ */ React.createElement("select", { id: "homework-qr-expiry", value: homeworkExpiryDays || 14, onChange: (event) => {
+      if (typeof setHomeworkExpiryDays === "function") setHomeworkExpiryDays(Number(event.target.value) || 14);
+    }, className: `mt-1 min-h-11 w-full rounded-md border px-2 py-1.5 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cyan-500 ${_skin.field}` }, /* @__PURE__ */ React.createElement("option", { value: 1 }, t("export_menu.expiry_1_day") || "1 day"), /* @__PURE__ */ React.createElement("option", { value: 7 }, t("export_menu.expiry_1_week") || "1 week"), /* @__PURE__ */ React.createElement("option", { value: 14 }, t("export_menu.expiry_2_weeks") || "2 weeks"), /* @__PURE__ */ React.createElement("option", { value: 30 }, t("export_menu.expiry_30_days") || "30 days"), /* @__PURE__ */ React.createElement("option", { value: 90 }, t("export_menu.expiry_90_days") || "90 days (quarter)"), /* @__PURE__ */ React.createElement("option", { value: 180 }, t("export_menu.expiry_180_days") || "180 days (semester)"), /* @__PURE__ */ React.createElement("option", { value: 365 }, t("export_menu.expiry_365_days") || "365 days (school year)")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+      if (typeof openRecentQrShares === "function") openRecentQrShares();
+      closeShareStudents();
+    }, title: t("export_menu.setup_activity") || "Set up a poll, sign-up sheet or class activity", className: `mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold ${theme === "light" ? "border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100" : _skin.surface}` }, /* @__PURE__ */ React.createElement(History, { size: 14, "aria-hidden": "true" }), " ", t("export_menu.shared_links") || "Polls, sign-ups & shared links", recentQrShareCount ? ` (${recentQrShareCount})` : "")), /* @__PURE__ */ React.createElement("p", { className: `px-3 pb-2 text-xs leading-snug ${theme === "light" ? "text-slate-600" : _skin.muted}` }, studentAiPolicyForShare === "student-byok" ? t("export_menu.share_policy_byok") || "Teacher-prepared resources open with optional personal AI. Students supply and test their own provider." : t("export_menu.share_policy_ai_off") || "Teacher-prepared resources open for students with AI generation off.")), /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "fixed inset-0 z-[10000]", onClick: closeShareStudents }))
   ), headerCollapsed && /* @__PURE__ */ React.createElement("div", { className: "allo-premium-compact-cluster ml-auto min-w-0 flex flex-wrap items-center justify-end gap-1.5 sm:gap-2" }, /* @__PURE__ */ React.createElement("nav", { "aria-label": t("common.content_tabs") || "Primary navigation", className: "allo-premium-compact-nav flex min-w-0 items-center gap-1 overflow-x-auto overscroll-x-contain" }, latestLessonPlan && /* @__PURE__ */ React.createElement(
     "button",
     {

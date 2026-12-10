@@ -139,7 +139,8 @@ describe('Word Sounds setup modal lifecycle and controls', () => {
     expect(list).toContain('<button');
     expect(list).toContain('type="button"');
     expect(list).toContain('aria-pressed={isSelected}');
-    expect(list).toContain("aria-label={String(word) + ': ' + (isSelected ? 'selected' : 'not selected')}");
+    // 0a7ad5f051 routed the state words through the translator; same English.
+    expect(list).toContain(`aria-label={String(word) + ': ' + (isSelected ? _alloW2DT("word_sounds.ui.selected", "selected") : _alloW2DT("word_sounds.ui.not_selected", "not selected"))}`);
     expect(list).not.toMatch(/<div\s+\n?\s*key=\{i\}\s+\n?\s*onClick=\{\(\) => toggleSelection/);
   });
 });
@@ -156,8 +157,9 @@ describe('Word Sounds review and preview integration', () => {
   });
 
   it('keeps the review surface modal, named, keyboard-contained, and responsive', () => {
-    expect(reviewSource).toContain(
-      'role="dialog" aria-modal="true" aria-labelledby="word-sounds-review-title"',
+    // 7a763f7390 added a data-ws-review-dialog hook between the dialog attributes.
+    expect(reviewSource).toMatch(
+      /role="dialog" aria-modal="true" (?:data-ws-review-dialog="true" )?aria-labelledby="word-sounds-review-title"/,
     );
     expect(reviewSource).toContain('trapReviewFocus(event, reviewDialogRef.current, requestBackToSetup)');
     expect(reviewSource).toContain('max-h-[calc(100dvh-1rem)]');

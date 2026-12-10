@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { createHash, webcrypto } from 'node:crypto';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -148,7 +149,7 @@ describe('Wave 133: Live MTSS Huddle, Timed-Check Medians, & Button Cues Filtere
     expect(d.getElementById('export-all-student-docx').textContent).toBe('All student conference handouts (.zip)');
 
     // 5. Verify SHA-256 mirror coherence across all 3 desktop targets for Wave 133 deliverables
-    const targets = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const targets = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     ['packets_followup.js', 'packets-results.js'].forEach((f) => {
       const rootHash = sha256(path.join(ROOT, f));
       targets.forEach((dir) => {

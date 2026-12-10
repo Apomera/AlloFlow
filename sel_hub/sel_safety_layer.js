@@ -578,6 +578,17 @@
   //
   // Also fires onSafetyFlag (the same on-device pipeline as safeCoach; no
   // flag reaches a teacher, see _inLiveSession).
+  // Callers across the app read a hit under several names (.blocked, .crisis, .isCrisis,
+  // .flagged, .safe === false). Give a hit all of them; non-enumerable, so the documented
+  // shape is what equality checks and saved data still see.
+  function _markCrisis(target, category) {
+    var v = { blocked: true, crisis: true, isCrisis: true, flagged: true, safe: false, category: category };
+    Object.keys(v).forEach(function(k) {
+      try { Object.defineProperty(target, k, { value: v[k], enumerable: false, configurable: true, writable: true }); } catch (_) {}
+    });
+    return target;
+  }
+
   window.SelHub.safeRehearseCheck = function(message, opts) {
     opts = opts || {};
     var result = { action: 'continue', severity: 'none', flag: null };
@@ -624,6 +635,7 @@
     // Map severity to action.
     if (top.severity === 'critical') {
       result.action = 'block';
+      _markCrisis(result, top.category === 'crisis_scan' ? 'self_harm' : top.category);
     } else if (top.severity === 'high') {
       result.action = 'nudge';
     } else {
@@ -1030,7 +1042,7 @@
     if (!m) return out;
     out.triggered = true;
     out.matchedTerm = m[0];
-    return out;
+    return _markCrisis(out, 'self_harm');
   };
 
   // ══════════════════════════════════════════════════════════════

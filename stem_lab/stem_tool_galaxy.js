@@ -2860,7 +2860,7 @@ if (!window._galaxyHasLoadedOnce) {
             if (mass < CLASS_MAX_F) return __alloT('stem.galaxy.masscat_yellow_f', 'Yellow-white F-type star');
             if (mass < CLASS_MAX_A) return __alloT('stem.galaxy.masscat_white_a', 'White A-type star');
             if (mass < 8) return __alloT('stem.galaxy.masscat_hot_b', 'Hot B-type star');
-            if (mass < 25) return __alloT('stem.galaxy.masscat_massive', 'Massive star');
+            if (mass < 25) return __alloT('stem.galaxy.masscat_massive_plain', 'Massive star');
             return __alloT('stem.galaxy.masscat_very_massive_o', 'Very massive O-type star');
           }
 
@@ -14756,8 +14756,8 @@ if (!window._galaxyHasLoadedOnce) {
                   React.createElement("p", { className: "font-black" }, previousObserve.icon + " " + previousObserve.label + " -> " + activeObserve.icon + " " + activeObserve.label),
                   React.createElement("p", { className: "mt-0.5 leading-relaxed" }, activeObserveGuide.change)
                 ),
-                React.createElement("label", { htmlFor: "galaxy-evidence-note", className: "mt-2 block text-xs font-black text-slate-700" }, __alloT('stem.galaxy.evidence_note_label', 'Evidence note - what changed, and what does it suggest?')),
-                React.createElement("textarea", { id: "galaxy-evidence-note", rows: 2, value: galaxyEvidenceNote, onChange: function (e) { upd('galaxyEvidenceNote', e.target.value); }, placeholder: __alloT('stem.galaxy.evidence_note_placeholder', 'I notice... This suggests... because...'), className: "mt-1 w-full resize-y rounded-lg border border-slate-500 bg-white px-2.5 py-2 text-xs leading-relaxed text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" })
+                React.createElement("label", { htmlFor: "galaxy-evidence-note", className: "mt-2 block text-xs font-black text-slate-700" }, __alloT('stem.galaxy.evidence_note_change_label', 'Evidence note - what changed, and what does it suggest?')),
+                React.createElement("textarea", { id: "galaxy-evidence-note", rows: 2, value: galaxyEvidenceNote, onChange: function (e) { upd('galaxyEvidenceNote', e.target.value); }, placeholder: __alloT('stem.galaxy.evidence_note_change_placeholder', 'I notice... This suggests... because...'), className: "mt-1 w-full resize-y rounded-lg border border-slate-500 bg-white px-2.5 py-2 text-xs leading-relaxed text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" })
               ),
                   ),
                   galaxyControlPanel === 'motion' && React.createElement("div", { className: "space-y-3", role: "tabpanel", id: "galaxy-panel-motion", "aria-labelledby": "galaxy-tab-motion" },              // ── Galaxy rotation & the dark matter mystery ──
@@ -16109,8 +16109,8 @@ if (!window._galaxyHasLoadedOnce) {
                               .replace('{previous}', previousRealSkySurvey.label)
                           )
                         ) : React.createElement("p", { className: "mt-2 rounded-lg border border-dashed border-violet-200 bg-white px-2.5 py-3 text-xs leading-relaxed text-slate-600" }, __alloT('stem.galaxy.real_sky_compare_hint', 'Switch Survey Light to compare what each wavelength reveals.')),
-                        React.createElement("label", { htmlFor: "galaxy-real-sky-evidence-note", className: "mt-3 block text-xs font-black text-slate-700" }, __alloT('stem.galaxy.evidence_note_label', 'Evidence note - what changed, and what does it suggest?')),
-                        React.createElement("textarea", { id: "galaxy-real-sky-evidence-note", rows: 3, maxLength: REAL_SKY_NOTE_MAX_LENGTH, value: realSkyEvidenceNote, onChange: function (e) { patchGalaxy({ realSkyEvidenceNote: e.target.value.slice(0, REAL_SKY_NOTE_MAX_LENGTH) }); }, placeholder: __alloT('stem.galaxy.evidence_note_placeholder', 'I notice... This suggests... because...'), "aria-describedby": realSkyNotebookFull ? "galaxy-real-sky-note-help galaxy-real-sky-notebook-full" : "galaxy-real-sky-note-help", className: "mt-1 w-full resize-y rounded-lg border border-slate-500 bg-white px-2.5 py-2 text-xs leading-relaxed text-slate-800 focus:border-violet-600 focus:outline-none focus:ring-2 focus:ring-violet-200" }),
+                        React.createElement("label", { htmlFor: "galaxy-real-sky-evidence-note", className: "mt-3 block text-xs font-black text-slate-700" }, __alloT('stem.galaxy.evidence_note_change_label', 'Evidence note - what changed, and what does it suggest?')),
+                        React.createElement("textarea", { id: "galaxy-real-sky-evidence-note", rows: 3, maxLength: REAL_SKY_NOTE_MAX_LENGTH, value: realSkyEvidenceNote, onChange: function (e) { patchGalaxy({ realSkyEvidenceNote: e.target.value.slice(0, REAL_SKY_NOTE_MAX_LENGTH) }); }, placeholder: __alloT('stem.galaxy.evidence_note_change_placeholder', 'I notice... This suggests... because...'), "aria-describedby": realSkyNotebookFull ? "galaxy-real-sky-note-help galaxy-real-sky-notebook-full" : "galaxy-real-sky-note-help", className: "mt-1 w-full resize-y rounded-lg border border-slate-500 bg-white px-2.5 py-2 text-xs leading-relaxed text-slate-800 focus:border-violet-600 focus:outline-none focus:ring-2 focus:ring-violet-200" }),
                         realSkyNotebookFull && React.createElement("p", { id: "galaxy-real-sky-notebook-full", "data-galaxy-real-sky-notebook-full": "true", role: "status", "aria-live": "polite", "aria-atomic": "true", className: "mt-2 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-2 text-xs font-semibold leading-relaxed text-amber-950" }, realSkyNotebookFullMessage),
                         React.createElement("div", { className: "mt-2 flex flex-wrap items-center gap-2" },
                           React.createElement("p", { id: "galaxy-real-sky-note-help", className: "min-w-[12rem] flex-1 text-xs leading-relaxed text-slate-500" },

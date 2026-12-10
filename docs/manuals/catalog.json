@@ -301,6 +301,51 @@
       "tryItHref": "https://alloflow-cdn.pages.dev/coaster-lab",
       "status": "available",
       "lastVerified": "2026-09-20"
+    },
+    {
+      "id": "illustrated-tour",
+      "title": "26-Slide Illustrated Tour",
+      "href": "tour.html",
+      "format": "interactive slide tour",
+      "audiences": [
+        "educators",
+        "families",
+        "multilingual",
+        "specialists",
+        "leaders"
+      ],
+      "canonicalSource": "tour.html",
+      "status": "available",
+      "lastVerified": "2026-12-07"
+    },
+    {
+      "id": "packets-it-guide",
+      "title": "Packets Guide for School IT",
+      "href": "packets-it.html",
+      "format": "HTML IT guide",
+      "audiences": [
+        "leaders",
+        "educators"
+      ],
+      "canonicalSource": "packets-it.html",
+      "status": "available",
+      "lastVerified": "2026-12-08"
+    },
+    {
+      "id": "principles-rationale",
+      "title": "How AlloFlow Is Designed",
+      "href": "principles.html",
+      "format": "principles page",
+      "audiences": [
+        "educators",
+        "families",
+        "multilingual",
+        "specialists",
+        "leaders"
+      ],
+      "canonicalSource": "principles.html",
+      "status": "available",
+      "lastVerified": "2026-12-07"
     }
   ]
 }

@@ -11626,7 +11626,6 @@
       "ships_sunk": "ເຮືອຈົມ",
       "naval_coordinates_work_the_same_way_as": "ພິກັດທາງເຮືອເຮັດວຽກຄືພິກັດຄະນິດສາດ. ຕົວອັກສອນ + ເລກ = ຈຸດໜຶ່ງເທິງຕາຕະລາງ.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron ຢູ່ນີ້!",
       "new_york_ny": "New York, NY",
       "london_uk": "London, ອັງກິດ",
       "cairo_egypt": "Cairo, ອີຍິບ",

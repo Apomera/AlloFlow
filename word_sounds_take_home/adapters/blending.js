@@ -172,7 +172,9 @@ module.exports = {
       var shownWord = choice.text;
       var listen = ctx.el('button', { type: 'button',
         'aria-label': ctx.showLetters ? ctx.fmt(ctx.L.blending_listen_word, { word: shownWord }) : ctx.fmt(ctx.L.blending_listen_option, { n: n }),
-        on: { click: function () { halt(); ctx.support('optionListens'); ctx.play(choice.audio); } } }, ['▶ ', ctx.L.blending_listen]);
+        on: { click: function () { halt(); ctx.support('optionListens'); ctx.play(choice.audio); } } }, ctx.showLetters ? ['▶ ', ctx.L.blending_listen]
+        // "Fewer words" (the player's CSS) shows the speaker and the big number in place of these words.
+        : [ctx.el('span', { class: 'fw-tx' }, ['▶ ', ctx.L.blending_listen]), ctx.el('span', { class: 'fw-ic fw-spk', 'aria-hidden': 'true' })]);
       var choose = ctx.el('button', { type: 'button', class: 'primary',
         'aria-label': ctx.showLetters ? ctx.fmt(ctx.L.blending_choose_word, { word: shownWord }) : ctx.fmt(ctx.L.blending_choose_option, { n: n }),
         on: { click: function () {
@@ -195,7 +197,8 @@ module.exports = {
               if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
             }
           }
-        } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: shownWord }) : ctx.fmt(ctx.L.blending_option_n, { n: n })]);
+        } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: shownWord }) : ctx.el('span', { class: 'fw-tx', text: ctx.fmt(ctx.L.blending_option_n, { n: n }) }),
+        ctx.showLetters ? null : ctx.el('span', { class: 'fw-ic fw-num', 'data-n': String(n), 'aria-hidden': 'true' })]);
       var box = ctx.el('li', { class: 'choice' }, [listen, choose]);
       cards.push({ box: box, choose: choose, right: String(choice.text).toLowerCase() === String(item.target).toLowerCase() });
       list.appendChild(box);

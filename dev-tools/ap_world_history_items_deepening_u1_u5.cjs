@@ -333,7 +333,7 @@ const APWH_DEEPENING_U1_U5 = [
   },
   {
     unit: 2, topicId: '2.5', practiceId: 'HTS2', cognitiveProcess: 'compare', difficulty: 'moderate',
-    prompt: 'How do the fourteenth-century travel accounts of Ibn Battuta and Marco Polo reflect the cultural geography of Afro-Eurasian exchange networks?',
+    prompt: 'How do the travel accounts of Marco Polo (late thirteenth century) and Ibn Battuta (fourteenth century) reflect the cultural geography of Afro-Eurasian exchange networks?',
     answer: 'Both reveal how shared legal, commercial, or imperial networks enabled safe travel across vast distances.',
     distractors: [
       'Both travelers sailed exclusively across the Atlantic Ocean searching for American silver.',
@@ -342,7 +342,7 @@ const APWH_DEEPENING_U1_U5 = [
     ],
     rationale: 'Ibn Battuta leveraged shared Dar al-Islam sharia courts from Morocco to Kilwa and Delhi, while Marco Polo traveled across Pax Mongolica routes—both documenting cosmopolitan markets and occasional cultural bias.',
     wrongReasons: [
-      'both fourteenth-century travelers journeyed strictly across Afro-Eurasia well before 1492 Atlantic crossings.',
+      'both travelers journeyed across Afro-Eurasia long before the 1492 Atlantic crossings.',
       'their accounts vividly describe thriving cosmopolitan metropolises such as Cairo, Kilwa, Quanzhou, and Hangzhou.',
       'Mediterranean and Indian Ocean ports regularly hosted multifaith merchant communities conducting cross-cultural trade.',
     ],

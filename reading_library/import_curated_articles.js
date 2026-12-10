@@ -647,8 +647,16 @@ for (const book of ENTRIES) {
     pages: book.pages.length,
     words: book.pages.reduce((sum, page) => sum + String(page.text || "").trim().split(/\s+/).filter(Boolean).length, 0),
   };
-  fs.writeFileSync(path.join(ROOT, file), JSON.stringify(book));
-  wrote++;
+  // A full-text importer may have replaced this excerpt with the whole work
+  // (it records itself in mirror.importer); never turn that back into an excerpt.
+  const target = path.join(ROOT, file);
+  const existing = fs.existsSync(target) ? JSON.parse(fs.readFileSync(target, "utf8")) : null;
+  if (existing && existing.mirror && existing.mirror.importer) {
+    console.log("Kept full text: " + book.slug + " (" + existing.mirror.importer + ")");
+  } else {
+    fs.writeFileSync(target, JSON.stringify(book));
+    wrote++;
+  }
   if (!have.has(book.slug)) {
     catalog.items.push({ slug: book.slug, file });
     have.add(book.slug);

@@ -2,14 +2,14 @@
   "schema": "allo-reading-book@1",
   "slug": "usgs-volcanoes-affect-climate-excerpt",
   "title": "Volcanoes Can Affect Climate",
-  "description": "A public-domain USGS excerpt about volcanic gases, sulfate aerosols, cooling, and carbon dioxide comparisons.",
+  "description": "The full text of the USGS article on how volcanoes affect climate: sulfate aerosols, cooling, the ozone layer, and why volcanoes emit far less carbon dioxide than human activities.",
   "language": "English",
   "langCode": "en",
   "isRtl": false,
-  "level": "5",
+  "level": "6",
   "orientation": "portrait",
   "sourceId": "usgs",
-  "contentType": "nonfiction-excerpt",
+  "contentType": "science-article",
   "subjects": [
     "Volcanoes",
     "Climate",
@@ -22,34 +22,69 @@
   "illustrators": [],
   "originalAuthors": [],
   "publisher": "U.S. Geological Survey",
-  "license": "Public Domain",
-  "licenseUrl": "https://www.usgs.gov/programs/VHP/volcanoes-can-affect-climate",
+  "license": "Public Domain (U.S. government work)",
+  "licenseUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
   "source": {
     "id": "usgs",
     "name": "U.S. Geological Survey",
     "url": "https://www.usgs.gov/programs/VHP/volcanoes-can-affect-climate"
   },
+  "usagePolicy": {
+    "access": "mirrored",
+    "mirror": true,
+    "adapt": true,
+    "ai": true,
+    "commercial": true,
+    "attributionRequired": true,
+    "shareAlike": false,
+    "auditedAt": "2026-12-08",
+    "auditSource": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+    "reason": "The U.S. Geological Survey states: \"USGS-authored or produced data and information are considered to be in the U.S. Public Domain.\" Credit is requested; page 1 and the footer give it. Images are left out."
+  },
+  "mirror": {
+    "mirroredAt": "2026-12-10T03:28:48.736Z",
+    "importer": "reading_library/import_government_full_texts.js",
+    "pages": [
+      {
+        "url": "https://www.usgs.gov/programs/VHP/volcanoes-can-affect-climate",
+        "title": "Volcanoes Can Affect Climate",
+        "sha256": "e5d5379b5b88624494a4ca3b6a2ff4684d480875369a72bf98f954dae01e0145"
+      }
+    ],
+    "rightsStatement": {
+      "url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+      "text": "USGS-authored or produced data and information are considered to be in the U.S. Public Domain."
+    },
+    "omitted": {
+      "images": 2
+    },
+    "contentDigest": "sha256:28830063f154599fa56021093870e0c52125f646af3605121b53dab66eedc4c0"
+  },
+  "readingGrade": 14.6,
   "cover": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Volcanoes_Can_Affect_Climate.png/960px-Volcanoes_Can_Affect_Climate.png",
   "audio": null,
   "pages": [
     {
       "n": 1,
       "img": null,
-      "text": "Volcanoes can affect climate when major explosive eruptions inject volcanic gas, aerosol droplets, and ash into the stratosphere. Ash usually falls out quickly, but sulfur dioxide can form sulfate aerosols."
+      "text": "Source note: this is the full text of \"Volcanoes Can Affect Climate\" by the U.S. Geological Survey, copied on 2026-12-08 from its web page. The U.S. Geological Survey states: \"USGS-authored or produced data and information are considered to be in the U.S. Public Domain.\" Images, diagrams, and captions were left out because some have their own credits. Use Open original to see them. Facts and figures are as of the copy date; Open original shows the current version.",
+      "sourceUrl": "https://www.usgs.gov/programs/VHP/volcanoes-can-affect-climate"
     },
     {
       "n": 2,
       "img": null,
-      "text": "Sulfate aerosols reflect some incoming sunlight back to space, which can cool the lower atmosphere for a limited time. The 1991 eruption of Mount Pinatubo is a key example."
+      "text": "Volcanoes Can Affect Climate\n\nVolcanoes can impact climate change. During major explosive eruptions huge amounts of volcanic gas, aerosol droplets, and ash are injected into the stratosphere. Injected ash falls rapidly from the stratosphere -- most of it is removed within several days to weeks -- and has little impact on climate change. But volcanic gases like sulfur dioxide can cause global cooling, while volcanic carbon dioxide, a greenhouse gas, has the potential to promote global warming.\n\nSulfate aerosols can cool the climate and deplete Earth's ozone layer\n\nThe most significant climate impacts from volcanic injections into the stratosphere come from the conversion of sulfur dioxide to sulfuric acid, which condenses rapidly in the stratosphere to form fine sulfate aerosols. The aerosols increase the reflection of radiation from the Sun back into space, cooling the Earth's lower atmosphere or troposphere.\n\nSeveral eruptions during the past century have caused a decline in the average temperature at the Earth's surface of up to half a degree (Fahrenheit scale) for periods of one to three years. The climactic eruption of Mount Pinatubo on June 15, 1991, was one of the largest eruptions of the twentieth century and injected a 20-million ton (metric scale) sulfur dioxide cloud into the stratosphere at an altitude of more than 20 miles. The Pinatubo cloud was the largest sulfur dioxide cloud ever observed in the stratosphere since the beginning of such observations by satellites in 1978. It caused what is believed to be the largest aerosol disturbance of the stratosphere in the twentieth century, though probably smaller than the disturbances from eruptions of Krakatau in 1883 and Tambora in 1815. Consequently, it was a standout in its climate impact and cooled the Earth's surface for three years following the eruption, by as much as 1.3 degrees F at the height of the impact.\n\nThe large 1783-1784 Laki fissure eruption in Iceland released a staggering amount more sulfur dioxide than Pinatubo (approximately 120-million ton vs. 20). Although the two eruptions were significantly different in length and style, the added atmospheric SO₂ caused regional cooling of Europe and North America by similar amounts for similar periods of time.\n\nDo the Earth's volcanoes emit more CO₂ than human activities? No.\n\nCarbon dioxide (CO₂) is a greenhouse gas and is the primary gas blamed for climate change. While sulfur dioxide released in contemporary volcanic eruptions has occasionally caused detectable global cooling of the lower atmosphere, the carbon dioxide released in contemporary volcanic eruptions has never caused detectable global warming of the atmosphere. In 2010, human activities were responsible for a projected 35 billion metric tons (gigatons) of CO₂ emissions. All studies to date of global volcanic carbon dioxide emissions indicate that present-day subaerial and submarine volcanoes release less than a percent of the carbon dioxide released currently by human activities. While it has been proposed that intense volcanic release of carbon dioxide in the deep geologic past did cause global warming, and possibly some mass extinctions, this is a topic of scientific debate at present.\n\nPublished scientific estimates of the global CO₂ emission rate for all degassing subaerial (on land) and submarine volcanoes lie in a range from 0.13 gigaton to 0.44 gigaton per year. The 35-gigaton projected anthropogenic CO₂ emission for 2010 is about 80 to 270 times larger than the respective maximum and minimum annual global volcanic CO₂ emission estimates.\n\nThere is no question that very large volcanic eruptions can inject significant amounts of carbon dioxide into the atmosphere. The 1980 eruption of Mount St. Helens vented approximately 10 million tons of CO₂ into the atmosphere in only 9 hours. However, it currently takes humanity only 2.5 hours to put out the same amount. While large explosive eruptions like this are rare and only occur globally every 10 years or so, humanity's emissions are ceaseless and increasing every year.\n\nThere continues to be efforts to reduce uncertainties and improve estimates of present-day global volcanic CO₂ emissions, but there is little doubt among volcanic gas scientists that the anthropogenic CO₂ emissions dwarf global volcanic CO₂ emissions.\n\nFor additional information about this subject, please read the American Geophysical Union's Eos article \"Volcanic Versus Anthropogenic Carbon Dioxide\" written by USGS scientist Terrence M. Gerlach.",
+      "sourceUrl": "https://www.usgs.gov/programs/VHP/volcanoes-can-affect-climate"
     },
     {
       "n": 3,
       "img": null,
-      "text": "USGS also distinguishes volcanic carbon dioxide from human emissions. Present-day volcanoes release far less carbon dioxide than human activity, so volcanoes do not explain modern warming."
+      "text": "Yearly CO₂ emitters | Billion metric tons per year (Gt/y)\nGlobal volcanic emissions (highest preferred estimate) | 0.26\nAnthropogenic CO₂ from fuel combustion 2015+ | 32.3\nWorldwide Road Transportation 2015+ | 5.8\nApproximately 24 1000-megawatt coal-fired power stations * | 0.22\nArgentina 2015+ | 0.19\nPoland 2015+ | 0.28\nUnited States 2015+ | 4.99\n\nCO₂ emission events\nMount St. Helens, 18 May 1980 | 0.01 Gt\nMount Pinatubo, 15 June 1991 | 0.05 Gt\nNumber of Pinatubo-equivalent eruptions equal to 2010 global anthropogenic CO₂ | 700\nNumber of Mount St. Helens-equivalent eruptions equal to 2010 global anthropogenic CO₂ | 3500\n\n2010 global anthropogenic CO₂ multiplier (ACM)** | 135\n1950 ACM | 38\n1900 ACM | 18\nNumber of days for anthropogenic CO₂ to equal a year's worth of global volcanism | 2.7\n\n* Equal to 2% of the world's coal-fired electricity-generating capacity. **Ratio of annual anthropogenic CO₂ (approximately 35 Gt) to maximum preferred estimate for annual volcanic CO₂. +2015 data from IEA CO2 Emissions From Fuel Combustion 2017 edition. For additional information about climate change, visit the USGS Climate and Land Use Change Mission Area website.",
+      "sourceUrl": "https://www.usgs.gov/programs/VHP/volcanoes-can-affect-climate"
     }
   ],
   "stats": {
     "pages": 3,
-    "words": 85
+    "words": 965
   }
 }

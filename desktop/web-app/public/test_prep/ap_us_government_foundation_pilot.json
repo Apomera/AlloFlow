@@ -27969,8 +27969,8 @@
       "answerIndex": 2,
       "rationale": "The Articles of Confederation denied Congress direct taxing power and interstate commerce regulation, left revenue dependent on state requisitions, and required unanimous approval of all thirteen states to amend those defects.",
       "choiceRationales": [
-        "There was no separate national executive or presidential veto power under the Articles of Confederation.",
-        "The Articles of Confederation established no independent national judiciary or Supreme Court to invalidate statutes.",
+        "The Articles created no separate national executive and no presidential veto; Congress itself was the only national institution, so its failures came from its own limited powers, not an outside check.",
+        "The Articles established no national judiciary or Supreme Court, so no federal court existed to strike down statutes; the national government's weakness lay in what Congress was allowed to do.",
         "The Articles of Confederation denied Congress direct taxing power and interstate commerce regulation, left revenue dependent on state requisitions, and required unanimous approval of all thirteen states to amend those defects.",
         "States actually retained broad independent powers, including issuing their own currencies and maintaining militias, which aggravated economic fragmentation."
       ],
@@ -28172,7 +28172,7 @@
       "rationale": "The Great Compromise combined a population-based House with an equal-state Senate, and the Electoral College allocated electors equal to each state's combined House and Senate seats, blending population and state equality.",
       "choiceRationales": [
         "The Great Compromise combined a population-based House with an equal-state Senate, and the Electoral College allocated electors equal to each state's combined House and Senate seats, blending population and state equality.",
-        "Both mechanisms deliberately preserved state-based representation rather than creating a purely national electorate.",
+        "Both arrangements deliberately kept states at the center: the Senate gives each state equal seats, and electors are allocated state by state, so neither created a single nationwide electorate.",
         "Neither mechanism gave lawmaking power to state governors; legislative authority remained vested in the bicameral Congress.",
         "Article V requires supermajorities in both Congress (or a convention) and three-fourths of the states to ratify amendments, not a simple House majority."
       ],
@@ -28275,7 +28275,7 @@
       "choiceRationales": [
         "A bare national majority cannot amend the Constitution under Article V because ratification also requires approval by three-fourths of the states.",
         "Because Article V blends national proposal thresholds with three-fourths state ratification, constitutional revision demands wide national and cross-state consensus, producing institutional stability and rare formal amendments.",
-        "The Supremacy Clause establishes that the U.S. Constitution overrides conflicting state statutes, not the reverse.",
+        "The Supremacy Clause makes the Constitution supreme over conflicting state laws, so ordinary state statutes cannot override it; changing constitutional text requires the Article V amendment process.",
         "Neither Congress nor the president can formally amend the Constitution by executive order; Article V mandates supermajority proposal and state ratification."
       ],
       "references": [
@@ -28377,7 +28377,7 @@
       "rationale": "Madison reasoned in Federalist No. 51 that written prohibitions alone cannot stop power grabs; giving each branch constitutional checks and distinct constituencies channels officials' ambition to defend their own branch against encroachment.",
       "choiceRationales": [
         "Concentrating budgetary and appointment authority in one chamber would undermine the very bicameral and interbranch checks Madison defended.",
-        "Federalist No. 51 relies on structural checks among institutions rather than outlawing political parties.",
+        "Federalist No. 51 relies on structural checks among institutions, not on banning parties; Madison expected factions to exist and designed the system to control their effects rather than prevent them.",
         "Madison reasoned in Federalist No. 51 that written prohibitions alone cannot stop power grabs; giving each branch constitutional checks and distinct constituencies channels officials' ambition to defend their own branch against encroachment.",
         "Madison supported an independent judiciary with constitutional footing rather than subjecting federal court decisions to direct popular reversal."
       ],
@@ -28684,7 +28684,7 @@
         "A 35 percent rise in federal transfers indicates increased fiscal interdependence rather than complete state fiscal independence.",
         "A sharp rise in transfers overwhelmingly structured as conditional categorical grants illustrates how Congress uses fiscal federalism and conditions of aid to shape state policy priorities.",
         "The Supreme Court has generally permitted Congress to attach reasonable, unambiguous conditions to federal grants under the Spending Clause rather than barring them under the Tenth Amendment.",
-        "The data explicitly show growing grant-in-aid transfers rather than their replacement by unfunded mandates."
+        "The data show grant-in-aid transfers growing by 35 percent, the opposite of being replaced; unfunded mandates impose requirements without money, while these transfers send money with conditions attached."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -29882,8 +29882,8 @@
       "rationale": "When Congress adjourns within ten days (excluding Sundays) of sending a bill to the president and the president does not sign it, the measure fails by pocket veto and cannot be overridden without restarting the legislative process.",
       "choiceRationales": [
         "A bill becomes law without signature after ten days only if Congress remains in session, not when adjournment prevents its return.",
-        "The Supreme Court plays no role in enacting or breaking ties on unsigned legislation.",
-        "Pocket vetoes cannot be overridden; the next Congress must draft, pass, and present the bill anew.",
+        "The Supreme Court has no role in enacting legislation or breaking ties over unsigned bills; under Article I, an unsigned bill's fate depends on whether Congress is in session when the ten-day window ends.",
+        "No automatic override vote exists: an override applies only to a bill the president returns with objections, and a bill that was never returned cannot carry over to be voted on by the next Congress.",
         "When Congress adjourns within ten days (excluding Sundays) of sending a bill to the president and the president does not sign it, the measure fails by pocket veto and cannot be overridden without restarting the legislative process."
       ],
       "references": [
@@ -29986,7 +29986,7 @@
         "Article II requires Senate confirmation for federal judges—whose lifetime tenure amplifies the stakes of confirmation—whereas personal White House Office advisers like the chief of staff serve at the president's pleasure without Senate confirmation.",
         "The House does not confirm judges, and White House Office aides do not require a three-fourths vote of Congress.",
         "This reverses tenure: Article III federal judges hold office during good behavior (effectively life), while White House staff serve at the president's discretion.",
-        "The president—not senators—nominates cabinet officers and appoints White House aides."
+        "The president, not the Senate, chooses nominees; senators only confirm or reject certain nominees after the president names them, and nothing requires selection before the president takes office."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -30085,10 +30085,10 @@
       "answerIndex": 1,
       "rationale": "Although the high two-thirds Senate conviction bar makes removal rare, the impeachment process still operates as an ultimate constitutional sanction with severe reputational and political consequences, working alongside judicial review, congressional oversight, and electoral accountability.",
       "choiceRationales": [
-        "The Supreme Court has no constitutional authority to remove a sitting president from office.",
+        "No court can remove a president; the Constitution gives removal power only to Congress, through House impeachment followed by conviction by two-thirds of the Senate.",
         "Although the high two-thirds Senate conviction bar makes removal rare, the impeachment process still operates as an ultimate constitutional sanction with severe reputational and political consequences, working alongside judicial review, congressional oversight, and electoral accountability.",
         "A House majority only impeaches (formally charges) an official; removal requires conviction by two-thirds of the Senate.",
-        "State governors have no constitutional authority to remove federal executive officials."
+        "State governors have no constitutional power to remove federal officials; the only route to removing a president for misconduct is House impeachment followed by Senate conviction."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -30185,10 +30185,10 @@
       "answerIndex": 2,
       "rationale": "Hamilton argued in Federalist No. 70 that a unitary executive delivers decision, activity, secrecy, and dispatch, while preventing officials from hiding responsibility behind a divided council.",
       "choiceRationales": [
-        "Hamilton did not claim a single executive bypasses Congress's power of the purse under Article I.",
-        "Executive actions remain subject to statutory and constitutional review by the federal judiciary.",
+        "Hamilton's case for energy in the executive never freed the president from Congress's power of the purse; under Article I, money is spent only through appropriations made by law.",
+        "A unitary executive does not shield executive actions from the courts; orders and regulations can be challenged and struck down when they exceed statutory or constitutional limits.",
         "Hamilton argued in Federalist No. 70 that a unitary executive delivers decision, activity, secrecy, and dispatch, while preventing officials from hiding responsibility behind a divided council.",
-        "Separated elections routinely produce divided government even with a single president."
+        "Presidents and members of Congress are elected separately, so divided government is common; having one executive cannot guarantee a friendly majority in either chamber."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -30286,8 +30286,8 @@
       "rationale": "While executive orders allow presidents to direct federal administration without waiting for new statutes, they remain bound by existing law and the Constitution, subject to judicial review, congressional override, and unilateral repeal by future presidents.",
       "choiceRationales": [
         "Executive orders do not carry an automatic thirty-day expiration clause; they remain in force until revoked, superseded, or invalidated.",
-        "State governors have no constitutional role in ratifying federal executive orders.",
-        "Federal courts routinely review executive orders to determine whether they exceed statutory or constitutional limits.",
+        "State governors have no constitutional role in approving federal executive orders, which take effect on presidential authority; ratification by states applies to constitutional amendments, not presidential directives.",
+        "Federal courts routinely review executive orders and can block those that exceed the president's statutory or constitutional authority, as in Youngstown Sheet & Tube Co. v. Sawyer (1952).",
         "While executive orders allow presidents to direct federal administration without waiting for new statutes, they remain bound by existing law and the Constitution, subject to judicial review, congressional override, and unilateral repeal by future presidents."
       ],
       "references": [
@@ -30386,7 +30386,7 @@
       "rationale": "Although digital tools let presidents bypass traditional gatekeepers and mobilize supporters rapidly, selective media exposure and high polarization mean presidential appeals rarely shift opposition partisans enough to force rival lawmakers to switch votes.",
       "choiceRationales": [
         "Although digital tools let presidents bypass traditional gatekeepers and mobilize supporters rapidly, selective media exposure and high polarization mean presidential appeals rarely shift opposition partisans enough to force rival lawmakers to switch votes.",
-        "Presidents routinely advocate for pending legislation in speeches, interviews, and online posts without statutory prohibition.",
+        "No statute stops presidents from discussing pending bills; going public to pressure Congress is a standard presidential strategy, so the limits on its success come from the audience, not the law.",
         "Opposition parties regularly deliver televised responses to the State of the Union and publicly contest presidential messaging.",
         "Social media reach is shaped by user choices and algorithms rather than geographic bans tied to Electoral College outcomes."
       ],
@@ -30488,7 +30488,7 @@
         "Presidents communicate publicly more frequently than ever; the data show a shift in channels rather than a retreat to congressional reports.",
         "As cable and digital platforms fragmented the national audience, presidents lost the near-universal live broadcast reach of the mid-twentieth century and adapted by targeting narrower groups across streaming, podcasts, and short-form social media.",
         "A drop from 65 percent to 22 percent demonstrates erosion—not growth—of broadcast networks' monopoly over presidential audiences.",
-        "Neither the Constitution nor the FCC requires prior clearance of presidential communications."
+        "Neither the Constitution nor any FCC rule requires prior approval of presidential messages; such a rule would raise prior-restraint concerns, and the data describe audience changes, not new legal limits."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -30588,7 +30588,7 @@
       "rationale": "Hamilton argued in Federalist No. 78 that courts must uphold the supreme Constitution over contrary statutes; Marshall applied that principle in Marbury v. Madison by striking down a section of the Judiciary Act of 1789 that conflicted with Article III.",
       "choiceRationales": [
         "Both Hamilton and Marshall explicitly rejected legislative supremacy over the Constitution, placing constitutional interpretation within the judiciary's duty.",
-        "Hamilton specifically defended tenure during good behavior—insulation from recall or electoral swings—to preserve judicial independence.",
+        "Hamilton defended tenure during good behavior in Federalist No. 78 precisely to insulate judges from popular pressure, and Marshall's Court never proposed recall elections for federal judges.",
         "Hamilton argued in Federalist No. 78 that courts must uphold the supreme Constitution over contrary statutes; Marshall applied that principle in Marbury v. Madison by striking down a section of the Judiciary Act of 1789 that conflicted with Article III.",
         "Marshall actually ruled the opposite in Marbury: Congress could not expand the Supreme Court's original jurisdiction beyond Article III's text."
       ],
@@ -30891,7 +30891,7 @@
       "choiceRationales": [
         "Senate cloture rules govern legislative floor debate rather than judicial adherence to or departure from legal precedent.",
         "In Brown v. Board of Education, the Supreme Court explicitly rejected the long-standing Plessy v. Ferguson precedent, demonstrating that stare decisis can yield when a prior constitutional interpretation is fundamentally unjust and incompatible with the Fourteenth Amendment.",
-        "The War Powers Resolution reflects legislative-executive conflict over military authority rather than judicial stare decisis.",
+        "The War Powers Resolution (1973) was a law passed over Nixon's veto to limit presidential war-making; it reflects a legislative-executive conflict, not a court abandoning its own earlier precedent.",
         "A constitutional amendment alters the constitutional text through Article V rather than a judicial decision overturning precedent."
       ],
       "references": [
@@ -31089,9 +31089,9 @@
       "answerIndex": 3,
       "rationale": "As Hamilton noted in Federalist No. 78, the judiciary lacks direct enforcement power; therefore, durable compliance with controversial rulings depends heavily on perceived legitimacy and support from executive officials, legislatures, and the public.",
       "choiceRationales": [
-        "Supreme Court decisions bind federal and state officials immediately without consent from state attorneys general.",
+        "Supreme Court rulings bind state officials under the Supremacy Clause without any state consent; the difficulty lies in practical compliance, not in a legal requirement of approval from the states.",
         "The Court has no independent police or military force; enforcement relies on the executive branch and lower courts.",
-        "Constitutional rulings do not expire after two years or depend on congressional reauthorization.",
+        "Constitutional rulings remain in force until the Court itself overrules them or the Constitution is amended; nothing makes a ruling lapse or depend on congressional reauthorization.",
         "As Hamilton noted in Federalist No. 78, the judiciary lacks direct enforcement power; therefore, durable compliance with controversial rulings depends heavily on perceived legitimacy and support from executive officials, legislatures, and the public."
       ],
       "references": [
@@ -31192,7 +31192,7 @@
       "choiceRationales": [
         "Although ordinary statutes cannot simply cancel a constitutional interpretation, Congress can draft a modified law meeting constitutional standards, propose an Article V amendment with three-fourths state ratification, or reshape future jurisprudence through Senate confirmation of nominees.",
         "A nonbinding House resolution has no legal force and cannot override a Supreme Court constitutional ruling.",
-        "Article III protects federal judges during good behavior; presidents cannot fire justices over unpopular decisions.",
+        "Article III gives federal judges tenure during good behavior, so a president cannot fire a justice over a decision; justices can be removed only through impeachment and Senate conviction.",
         "Article III directly establishes one Supreme Court, and state governors have no authority to abolish it."
       ],
       "references": [
@@ -31293,8 +31293,8 @@
       "choiceRationales": [
         "Impeachment targets official misconduct rather than ordinary disagreements over statutory interpretation, and no justices were removed.",
         "When a court bases its ruling on statutory interpretation rather than the Constitution, Congress can directly respond by passing clarifying legislation that amends the statute's text.",
-        "Congress changed the underlying environmental law rather than removing federal courts' appellate jurisdiction.",
-        "The scenario shows legislative amendment of a statute, not executive refusal to obey a court order."
+        "Congress here rewrote the environmental statute itself; jurisdiction stripping would instead limit which cases federal courts may hear, and Congress did not abolish or restrict any courts.",
+        "Nothing in the scenario involves the president defying the Court; the response came from Congress passing new statutory language, a legislative action rather than an executive refusal to comply."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -31389,10 +31389,10 @@
       "answerIndex": 2,
       "rationale": "The Pendleton Act launched the modern merit-based civil service, replacing political patronage with competitive examinations and professional qualifications to build technical competence and continuity in federal administration.",
       "choiceRationales": [
-        "Federal agency heads remain appointed rather than popularly elected.",
+        "Agency heads are still appointed by the president, often with Senate confirmation; the Pendleton Act changed how many lower-level federal employees were hired, not how leaders are chosen.",
         "Cabinet departments remained central to federal administration; the Pendleton Act reformed hiring practices within the bureaucracy rather than privatizing it.",
         "The Pendleton Act launched the modern merit-based civil service, replacing political patronage with competitive examinations and professional qualifications to build technical competence and continuity in federal administration.",
-        "Congress retained its constitutional power of the purse over federal agencies after the Pendleton Act."
+        "The Pendleton Act did nothing to Congress's power of the purse, which Article I keeps; agencies still depend on annual appropriations, not on self-funding through fines."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -31487,8 +31487,8 @@
       "answerIndex": 3,
       "rationale": "An iron triangle consists of a stable, mutually beneficial alliance among a congressional committee or subcommittee, an executive agency, and an organized interest group working closely on a specialized policy domain.",
       "choiceRationales": [
-        "Constitutional conventions propose constitutional amendments under Article V rather than coordinating routine regulatory licensing.",
-        "The scenario depicts close, durable cooperation among the three institutional actors rather than partisan gridlock.",
+        "A constitutional convention would propose amendments under Article V, while this scenario shows ongoing policy coordination among legislators, regulators, and lobbyists over spectrum licensing.",
+        "Gridlock means the actors cannot agree, but this scenario describes years of close, quiet cooperation; divided government also refers to party control of institutions, which the scenario never mentions.",
         "No federal court or constitutional litigation is involved; the interaction occurs among legislators, regulators, and lobbyists.",
         "An iron triangle consists of a stable, mutually beneficial alliance among a congressional committee or subcommittee, an executive agency, and an organized interest group working closely on a specialized policy domain."
       ],
@@ -31685,7 +31685,7 @@
       "choiceRationales": [
         "Treaty ratification belongs exclusively to the Senate under Article II and concerns international agreements, not domestic EPA water standards.",
         "When Congress sets broad statutory objectives and an agency conducts notice-and-comment rulemaking to establish binding numerical standards, the agency is exercising delegated discretionary and rulemaking authority.",
-        "Original jurisdiction over state-versus-state disputes belongs to the U.S. Supreme Court, not an executive agency.",
+        "Original jurisdiction over disputes between states belongs to the U.S. Supreme Court, not to an executive agency, and no state-versus-state dispute appears in this rulemaking scenario.",
         "Executive clemency is a presidential pardon power for federal offenses and is unrelated to setting environmental health standards."
       ],
       "references": [
@@ -31782,9 +31782,9 @@
       "rationale": "Congress controls funding, statutory authority, confirmation, and oversight hearings, whereas presidents shape direction through appointments and OMB budget review—though staggered terms and for-cause removal protections insulate independent regulatory commissions from abrupt firing.",
       "choiceRationales": [
         "Presidents generally face statutory \"for-cause\" removal restrictions on independent commissions, and Congress directly controls agency appropriations.",
-        "This reverses branch tools: presidents issue executive orders, while congressional committees hold subpoena-backed oversight hearings.",
+        "This swaps the branches' tools: only presidents issue executive orders, and Congress cannot remove agency leaders that way, while subpoena-backed hearings are a congressional committee power, not a presidential one.",
         "Congress controls funding, statutory authority, confirmation, and oversight hearings, whereas presidents shape direction through appointments and OMB budget review—though staggered terms and for-cause removal protections insulate independent regulatory commissions from abrupt firing.",
-        "Independent commissions remain subject to congressional budgets, oversight hearings, presidential nominations, and judicial review."
+        "Creating an independent commission does not end accountability: Congress still writes its statute, sets its budget and holds hearings, the president nominates its members, and courts review its rules."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -31880,7 +31880,7 @@
       "rationale": "Subpoenaing agency officials for public testimony and conditioning appropriations on corrective action exemplify congressional oversight and the power of the purse used to hold the federal bureaucracy accountable.",
       "choiceRationales": [
         "The action is taken by a House committee rather than a court and addresses administrative delays rather than judicial precedent.",
-        "Investigating performance failures and conditioning agency funds is oversight, not distributing political patronage jobs.",
+        "Patronage means handing government jobs to political supporters; here the committee is investigating claim delays and attaching funding conditions, which is oversight and the power of the purse, not hiring.",
         "The House does not have a filibuster, and the committee is actively using hearings and funding levers to improve performance.",
         "Subpoenaing agency officials for public testimony and conditioning appropriations on corrective action exemplify congressional oversight and the power of the purse used to hold the federal bureaucracy accountable."
       ],
@@ -31981,8 +31981,8 @@
       "rationale": "Under divided government, Madison's overlapping checks make sweeping legislation harder to pass without bipartisan compromise, encouraging presidents to use executive actions that then face scrutiny through congressional oversight and federal lawsuits.",
       "choiceRationales": [
         "Under divided government, Madison's overlapping checks make sweeping legislation harder to pass without bipartisan compromise, encouraging presidents to use executive actions that then face scrutiny through congressional oversight and federal lawsuits.",
-        "Congress continues legislating throughout divided government; nothing in the Constitution suspends its authority.",
-        "Bureaucratic agencies continue executing duly enacted statutes regardless of whether government is unified or divided.",
+        "No constitutional rule pauses Congress under divided government; it keeps meeting and passing laws, though sweeping bills become harder to pass without compromise between the chambers and the president.",
+        "Agencies keep carrying out existing statutes no matter which party controls each branch; divided government slows new legislation but does not switch off enforcement of laws already on the books.",
         "Only Congress holds the constitutional power to appropriate federal funds; the Supreme Court never drafts or enacts budgets."
       ],
       "references": [
@@ -32083,8 +32083,8 @@
       "choiceRationales": [
         "The Supreme Court does not pre-approve agency rules; courts review regulations only when challenged in actual legal disputes.",
         "Even with substantial bureaucratic discretion, Congress remains central to policymaking because every agency operates under congressional statutes and appropriations and remains subject to oversight hearings, confirmation checks, and statutory override.",
-        "Cabinet secretaries routinely testify before congressional committees on budgets, policy execution, and oversight inquiries.",
-        "Presidents may remove cabinet secretaries unilaterally without needing a joint resolution from Congress."
+        "Confirmation does not end a secretary's duty to Congress; confirmed cabinet secretaries regularly testify before committees on budgets and policy, which is one of the oversight tools that keeps Congress central.",
+        "Presidents can fire cabinet secretaries on their own, with no vote of Congress; the rebuttal to the critic rests on Congress's statutes, funding, confirmation and oversight, not on a removal veto."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -32282,9 +32282,9 @@
       "rationale": "Civil liberties jurisprudence continually balances individual constitutional freedoms—such as speech and assembly—against government interests in public safety and order, permitting reasonable, content-neutral time, place, and manner limits while rejecting excessive restrictions.",
       "choiceRationales": [
         "The dispute concerns local regulation of public assembly rather than federal treaties or interstate railroad taxes.",
-        "Neither impeachment nor executive privilege is implicated in a municipal ordinance governing outdoor rallies.",
+        "Impeachment and executive privilege are disputes between Congress and the president; a city ordinance on evening rallies raises a First Amendment question about assembly and speech versus local public order.",
         "Civil liberties jurisprudence continually balances individual constitutional freedoms—such as speech and assembly—against government interests in public safety and order, permitting reasonable, content-neutral time, place, and manner limits while rejecting excessive restrictions.",
-        "The dispute involves First Amendment assembly rights rather than federal election apportionment formulas."
+        "Electoral College allocation and House apportionment concern how votes become seats; a city's evening rally ban instead tests freedom of assembly and expression against the government's interest in public order."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -32382,7 +32382,7 @@
       "rationale": "Engel v. Vitale held that state-composed prayer in public schools violates the Establishment Clause even when voluntary, whereas Wisconsin v. Yoder held that compelling Amish children to attend high school violated their sincere religious beliefs under the Free Exercise Clause.",
       "choiceRationales": [
         "This gets both holdings backward: Engel struck down state-sponsored school prayer, and Yoder protected Amish parents' religious exemption.",
-        "Engel explicitly struck down a nondenominational state-written prayer rather than permitting mandatory school devotionals.",
+        "Neither case allowed mandated devotionals: Engel struck down a state-written nondenominational prayer, and Yoder was about Amish families' free exercise exemption from compulsory schooling, not school funding.",
         "Engel v. Vitale held that state-composed prayer in public schools violates the Establishment Clause even when voluntary, whereas Wisconsin v. Yoder held that compelling Amish children to attend high school violated their sincere religious beliefs under the Free Exercise Clause.",
         "Engel applied the Establishment Clause directly to state public schools, and Yoder recognized that a generally applicable compulsory-attendance law can unconstitutionally burden free exercise."
       ],
@@ -32483,7 +32483,7 @@
       "choiceRationales": [
         "Engel v. Vitale specifically rejected the argument that an opt-out option cures unconstitutional state sponsorship of an official school prayer.",
         "The Establishment Clause has been incorporated against state and local governments, including public school districts, through the Fourteenth Amendment.",
-        "State educational authority under the Tenth Amendment cannot override First Amendment Establishment Clause prohibitions.",
+        "The Tenth Amendment reserves powers to the states, but those powers stay bound by the incorporated Establishment Clause, so a district has no discretion to compose and broadcast an official prayer.",
         "In Engel v. Vitale, the Supreme Court ruled that even a brief, nondenominational, opt-out prayer written and sponsored by public school officials violates the Establishment Clause by placing government authority behind a religious exercise."
       ],
       "references": [
@@ -33083,8 +33083,8 @@
       "choiceRationales": [
         "United States v. Lopez invalidated a federal statute under the Commerce Clause rather than incorporating the Second Amendment against cities.",
         "McDonald v. Chicago directly rejected the claim that cities are exempt from the Second Amendment, selectively incorporating the right to keep a handgun in the home for self-defense against state and local governments.",
-        "Baker v. Carr addressed unequal voting district populations under Equal Protection, not firearms regulation.",
-        "Citizens United addressed First Amendment campaign-finance rules rather than Second Amendment incorporation."
+        "Baker v. Carr let federal courts hear challenges to unequal legislative districts under Equal Protection; it says nothing about guns or about whether the Second Amendment binds cities and states.",
+        "Citizens United protected independent corporate election spending under the First Amendment; it did not address handguns or whether the Second Amendment applies to state and local governments."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -33182,7 +33182,7 @@
       "rationale": "Modern digital metadata and cell-site tracking test Fourth Amendment boundaries between legitimate public-safety investigations and individuals' reasonable expectations of privacy against warrantless searches.",
       "choiceRationales": [
         "Federal courts have extended Fourth Amendment privacy analysis to modern electronic and cell-phone data rather than limiting it to paper mail.",
-        "Law enforcement routinely obtains judicial warrants—including specialized foreign-intelligence warrants—under the Fourth Amendment.",
+        "The Fourth Amendment's Warrant Clause is how searches are authorized, not forbidden; officers obtain warrants, including foreign-intelligence warrants, and the tension is over bulk collection without one.",
         "Modern digital metadata and cell-site tracking test Fourth Amendment boundaries between legitimate public-safety investigations and individuals' reasonable expectations of privacy against warrantless searches.",
         "The Eighth Amendment governs excessive bail and cruel and unusual punishment, not pre-trial digital search warrants."
       ],
@@ -33282,8 +33282,8 @@
       "rationale": "Supreme Court rulings restricting capital punishment for juveniles and individuals with intellectual disabilities show how Eighth Amendment analysis incorporates evolving standards of decency while balancing public safety and punishment.",
       "choiceRationales": [
         "The Court actively reviews criminal punishments under the Eighth Amendment rather than granting Congress unchecked sentencing discretion.",
-        "State trial courts continue to conduct criminal sentencing within constitutional boundaries.",
-        "The Sixth Amendment continues to guarantee jury trials in serious criminal prosecutions.",
+        "No ruling moved sentencing to the executive branch; judges still impose sentences, and the evolving-standards argument rests on the Court narrowing which punishments are allowed, such as death for juveniles.",
+        "The jury-trial right still applies to serious crimes and binds the states; besides, it is a Sixth Amendment question, not evidence about how Eighth Amendment limits on punishment have changed.",
         "Supreme Court rulings restricting capital punishment for juveniles and individuals with intellectual disabilities show how Eighth Amendment analysis incorporates evolving standards of decency while balancing public safety and punishment."
       ],
       "references": [
@@ -33481,7 +33481,7 @@
       "answerIndex": 1,
       "rationale": "Gideon incorporated the Sixth Amendment right to counsel in state felony trials, and McDonald incorporated the Second Amendment right to keep and bear arms against states and cities—both using selective incorporation via the Fourteenth Amendment.",
       "choiceRationales": [
-        "Neither case concerned congressional taxation of municipal bonds or Article I taxing authority.",
+        "Neither case involved taxes or Article I; Gideon applied the Sixth Amendment right to counsel, and McDonald the Second Amendment right to bear arms, to the states through the Fourteenth Amendment.",
         "Gideon incorporated the Sixth Amendment right to counsel in state felony trials, and McDonald incorporated the Second Amendment right to keep and bear arms against states and cities—both using selective incorporation via the Fourteenth Amendment.",
         "The Third Amendment (quartering of soldiers) was not at issue in either Gideon (Sixth Amendment) or McDonald (Second Amendment).",
         "Both cases strengthened federal judicial enforcement of individual rights over state laws rather than deferring to governors."
@@ -33681,7 +33681,7 @@
       "answerIndex": 3,
       "rationale": "Under Miranda v. Arizona, custodial interrogation requires advising suspects of their Fifth Amendment protection against self-incrimination and Sixth Amendment right to counsel; unwarned statements are generally inadmissible in the prosecution's case-in-chief absent narrow exceptions like public safety.",
       "choiceRationales": [
-        "Miranda warnings bind state and local police departments as well as federal law enforcement officers.",
+        "Miranda v. Arizona itself reviewed state police interrogations, and the Fifth Amendment is incorporated, so local police must give the warnings too; an unwarned custodial confession is generally excluded.",
         "Suppressing an unwarned confession excludes that statement from the prosecution's case-in-chief, but prosecutors may still proceed using valid independent evidence.",
         "Signing a property lease has no bearing on Fifth Amendment protections against compelled self-incrimination during custodial interrogation.",
         "Under Miranda v. Arizona, custodial interrogation requires advising suspects of their Fifth Amendment protection against self-incrimination and Sixth Amendment right to counsel; unwarned statements are generally inadmissible in the prosecution's case-in-chief absent narrow exceptions like public safety."
@@ -33782,9 +33782,9 @@
       "rationale": "In cases such as Griswold v. Connecticut and later substantive due process rulings, justices rooted personal privacy in the liberty guarantee of the Fourteenth Amendment Due Process Clause and penumbras of the First, Third, Fourth, Fifth, and Ninth Amendments—while later rulings have also contested how far substantive due process extends.",
       "choiceRationales": [
         "In cases such as Griswold v. Connecticut and later substantive due process rulings, justices rooted personal privacy in the liberty guarantee of the Fourteenth Amendment Due Process Clause and penumbras of the First, Third, Fourth, Fifth, and Ninth Amendments—while later rulings have also contested how far substantive due process extends.",
-        "The Commerce Clause governs economic regulation across state lines rather than unenumerated personal privacy rights.",
+        "The Commerce Clause lets Congress regulate interstate economic activity; the privacy cases, starting with Griswold, rest on due process liberty and Bill of Rights penumbras, and they limit government rather than empower Congress.",
         "The Third Amendment was cited as one of several privacy-related provisions in Griswold, never as the sole source of personal autonomy.",
-        "Executive orders cannot amend the Constitution or create permanent constitutional privacy rights."
+        "An executive order directs the executive branch and can be revoked by the next president; it cannot amend the Constitution, which takes the Article V process, so it cannot be the source of a constitutional right."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -33883,8 +33883,8 @@
       "choiceRationales": [
         "The Origination Clause involves interchamber legislative procedure in Congress rather than substantive due process privacy rights.",
         "Debates over substantive due process pit judicial protection of unenumerated personal autonomy against arguments that rights not explicitly rooted in text or history should be decided through democratic legislation in the states or Congress.",
-        "Treaty supremacy over local traffic rules does not address substantive due process or unenumerated liberties.",
-        "Line-item vetoes concern executive-legislative budget power rather than privacy jurisprudence."
+        "Treaty supremacy over local rules is a Supremacy Clause question about federal versus local law; it has nothing to do with whether courts or legislatures should decide unenumerated privacy rights.",
+        "The line-item veto is a budget-power dispute between Congress and the president, struck down in Clinton v. City of New York; it does not concern returning privacy questions to elected legislatures."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -33985,7 +33985,7 @@
       "rationale": "Dr. King reasoned in Letter from a Birmingham Jail that unjust laws degrading human personality lack moral authority, and that breaking them openly, lovingly, and with willingness to accept legal penalties exposes injustice and forces constructive negotiation.",
       "choiceRationales": [
         "King explicitly rejected the call to \"wait,\" observing that justice too long delayed is justice denied and that marginalized citizens must create constructive tension.",
-        "King's entire strategy rested strictly on disciplined nonviolent direct action, explicitly rejecting violence.",
+        "King's letter defends disciplined nonviolence and the open acceptance of legal penalties; he never calls for violence, and his target was unjust segregation laws, not governors' criticism of amendments.",
         "Dr. King reasoned in Letter from a Birmingham Jail that unjust laws degrading human personality lack moral authority, and that breaking them openly, lovingly, and with willingness to accept legal penalties exposes injustice and forces constructive negotiation.",
         "The Fourteenth Amendment directly restricts states from denying equal protection, which formed the constitutional anchor of the civil rights struggle."
       ],
@@ -34087,7 +34087,7 @@
       "answerIndex": 3,
       "rationale": "The Emancipation Proclamation made abolition a central Union war aim and the Gettysburg Address rededicated the nation to the proposition that all are created equal, helping propel the Thirteenth and Fourteenth Amendments that later movements invoked to demand equal protection.",
       "choiceRationales": [
-        "Both documents challenged rather than defended permanent racial hierarchy and bondage.",
+        "Both documents pushed against racial hierarchy: the Proclamation declared enslaved people in rebelling states free, and the Gettysburg Address recalled that all men are created equal, so neither defended separate legal castes.",
         "Neither document proposed abolishing the Bill of Rights; Lincoln framed the Union cause around preserving constitutional self-government and expanding freedom.",
         "The Gettysburg Address appealed to universal founding equality rather than restricting rights to northern property owners.",
         "The Emancipation Proclamation made abolition a central Union war aim and the Gettysburg Address rededicated the nation to the proposition that all are created equal, helping propel the Thirteenth and Fourteenth Amendments that later movements invoked to demand equal protection."
@@ -34190,9 +34190,9 @@
       "rationale": "Because courts depend on other branches for implementation and many states resisted Brown for a decade, landmark congressional statutes—backed by executive enforcement and federal funding conditions—were essential to desegregate schools, public accommodations, and voting.",
       "choiceRationales": [
         "Because courts depend on other branches for implementation and many states resisted Brown for a decade, landmark congressional statutes—backed by executive enforcement and federal funding conditions—were essential to desegregate schools, public accommodations, and voting.",
-        "Brown v. Board of Education directly struck down de jure racial segregation in public K-12 schools.",
+        "Brown struck down state-required racial segregation in public elementary and secondary schools; the statutes were needed because many states resisted that ruling, not because it left public schools untouched.",
         "Congress possessed enforcement authority under both the Commerce Clause and the enforcement sections of the Fourteenth and Fifteenth Amendments.",
-        "The Voting Rights Act of 1965 enforced rather than repealed Reconstruction constitutional guarantees."
+        "A statute cannot repeal a constitutional amendment; only Article V can do that, and the Voting Rights Act instead enforced the Fifteenth Amendment by banning literacy tests and adding federal oversight of elections."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -34293,7 +34293,7 @@
       "choiceRationales": [
         "A 6.7 percent registration rate in 1964 demonstrates that entrenched barriers persisted until federal intervention in 1965.",
         "Nearly a century after the Fifteenth Amendment was ratified, state barriers kept Black registration minimal until the Voting Rights Act of 1965 outlawed literacy tests and deployed federal oversight, producing rapid gains in registration.",
-        "The Electoral College was not abolished; the surge reflects removal of discriminatory voter registration barriers.",
+        "The Electoral College still exists and has never been abolished; the jump from 6.7 to 59.8 percent followed the Voting Rights Act's ban on literacy tests and federal oversight of registration.",
         "The data actually show the opposite: the Fifteenth Amendment (1870) required vigorous congressional enforcement in 1965 to become widely effective."
       ],
       "references": [
@@ -34394,10 +34394,10 @@
       "answerIndex": 2,
       "rationale": "In Brown v. Board of Education, a unanimous Court overruled Plessy's \"separate but equal\" rule in public education, affirming that the Equal Protection Clause bars state majorities from imposing racially segregated public schools.",
       "choiceRationales": [
-        "Brown held that majority-approved state segregation laws still violate the Equal Protection Clause.",
+        "Brown held that state-mandated segregated schools violate Equal Protection whatever their popular support; a majority vote in a referendum cannot make an unconstitutional racial classification lawful.",
         "The plaintiffs prevailed specifically under the Fourteenth Amendment of the U.S. Constitution, not merely local charters.",
         "In Brown v. Board of Education, a unanimous Court overruled Plessy's \"separate but equal\" rule in public education, affirming that the Equal Protection Clause bars state majorities from imposing racially segregated public schools.",
-        "Brown invalidated legal segregation without shifting school funding to the Department of Defense."
+        "Brown changed no school funding arrangements and gave no role to the Department of Defense; it declared state-required school segregation unconstitutional under the Equal Protection Clause of the Fourteenth Amendment."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -34498,8 +34498,8 @@
       "rationale": "In a constitutional republic, majority votes cannot override constitutional equality guarantees; federal courts apply heightened scrutiny under the Equal Protection Clause to guard minority groups against discriminatory state enactments.",
       "choiceRationales": [
         "The Commerce Clause regulates interstate trade and does not block state ballot initiatives from the ballot.",
-        "The Senate filibuster applies only to U.S. Senate floor debate and cannot veto state referenda.",
-        "The Twenty-Fifth Amendment governs presidential succession and disability, not state ballot measures.",
+        "The filibuster is a Senate floor rule for delaying federal bills; it gives senators no power over state referenda, which are checked instead by courts applying the Equal Protection Clause.",
+        "The Twenty-Fifth Amendment covers presidential succession and disability; the vice president has no power to void state laws, and discriminatory ballot measures are challenged in court under Equal Protection.",
         "In a constitutional republic, majority votes cannot override constitutional equality guarantees; federal courts apply heightened scrutiny under the Equal Protection Clause to guard minority groups against discriminatory state enactments."
       ],
       "references": [
@@ -34598,8 +34598,8 @@
       "rationale": "Because the Fourteenth Amendment treats racial classifications as inherently suspect, courts apply strict scrutiny—demanding a compelling interest and narrow tailoring—which led the Court first to outlaw rigid quotas and more recently to reject race-conscious college admissions programs.",
       "choiceRationales": [
         "Because the Fourteenth Amendment treats racial classifications as inherently suspect, courts apply strict scrutiny—demanding a compelling interest and narrow tailoring—which led the Court first to outlaw rigid quotas and more recently to reject race-conscious college admissions programs.",
-        "Universities continue to use holistic academic, experiential, and socioeconomic criteria rather than random lotteries.",
-        "Strict scrutiny is the most demanding—not the most lenient—tier of constitutional review.",
+        "The Equal Protection Clause sets no admissions method; strict scrutiny asks whether a racial classification serves a compelling interest by narrow means, and universities may still use holistic, race-neutral criteria.",
+        "Strict scrutiny is the most demanding tier of review, which is why race-based policies usually fail it; the most lenient tier is rational basis review, which covers ordinary economic classifications.",
         "The Fourteenth Amendment applies directly to public universities, and Title VI extends nondiscrimination rules to private institutions receiving federal funds."
       ],
       "references": [
@@ -34697,10 +34697,10 @@
       "answerIndex": 1,
       "rationale": "Top-percentage plans and individualized adversity essays are race-neutral tools universities adopt to promote broad opportunity and diverse perspectives without using prohibited racial preferences or quotas under Equal Protection doctrine.",
       "choiceRationales": [
-        "Inviting applicants to write about individual adversity expands rather than restricts personal expression.",
+        "Adversity essays invite applicants to describe personal experience rather than ban it, so no speech is restricted; the change is a race-neutral admissions tool, not a First Amendment problem.",
         "Top-percentage plans and individualized adversity essays are race-neutral tools universities adopt to promote broad opportunity and diverse perspectives without using prohibited racial preferences or quotas under Equal Protection doctrine.",
-        "Automatic top-ten-percent admission is tied to high school class rank, not a demographic racial quota.",
-        "Public universities remain accountable to state lawmakers and constitutional review regardless of their admissions formula."
+        "Admission rests on class rank at each high school, a race-neutral criterion; a racial quota would reserve seats by race, which Bakke already forbade, and the plan guarantees no demographic mix by major.",
+        "Changing an admissions formula does not change who oversees a public university; state legislatures still fund and govern it, and federal courts can still review its policies under the Constitution."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -34899,7 +34899,7 @@
       "choiceRationales": [
         "Debating competing education policies operates peacefully within constitutional law rather than rejecting the rule of law.",
         "American political culture features wide agreement on abstract ideals like equality of opportunity and liberty, alongside sharp ideological disagreement over whether government intervention or market choice best fulfills them.",
-        "Free-enterprise beliefs routinely shape debates over market-based tools like vouchers and competition in education.",
+        "No constitutional rule keeps free-enterprise ideas out of education debates; the voucher and lower-tax side openly draws on market competition, showing shared values pursued through different policies.",
         "Clear policy contrasts between public funding expansion and tax-cut/voucher models actually help voters distinguish ideological approaches."
       ],
       "references": [
@@ -34996,7 +34996,7 @@
       "rationale": "Because family shapes a person's earliest worldview through sustained everyday cues, shared social environment, and trusted relationships, parental partisanship and values strongly influence initial political orientation.",
       "choiceRationales": [
         "Voters are completely free to register with any party or as independents regardless of their parents' affiliation.",
-        "State and local education authorities—not individual families—set public school curricula and assessments.",
+        "State and local school authorities, not parents, set curricula and write state tests; the family's power comes from early, daily, trusted conversation that shapes a child's first party leanings.",
         "Because family shapes a person's earliest worldview through sustained everyday cues, shared social environment, and trusted relationships, parental partisanship and values strongly influence initial political orientation.",
         "Young people routinely encounter political content from peers, schools, and digital media well before age twenty-one."
       ],
@@ -35094,7 +35094,7 @@
       "rationale": "Although family exerts strong early influence, political socialization continues across the life course as higher education, peer groups, civic participation, media exposure, and major events cultivate or reshape political identities.",
       "choiceRationales": [
         "The student's development of new partisan commitments in college directly disproves the claim that attitudes freeze at age ten.",
-        "The student's active engagement in a local ballot measure shows local civic groups remain influential.",
+        "The student's views changed through a campus group and a local ballot campaign, so local civic organizations clearly mattered; globalization does not erase them, and socialization continues across life.",
         "In a politically inactive household, external agents like campus peers and media clearly played the decisive role here.",
         "Although family exerts strong early influence, political socialization continues across the life course as higher education, peer groups, civic participation, media exposure, and major events cultivate or reshape political identities."
       ],
@@ -35192,9 +35192,9 @@
       "rationale": "Generational effects reflect enduring imprints left by major historical crises or cultural shifts during a cohort's youth (such as a major recession or war), whereas lifecycle effects reflect changes tied to aging, career, homeownership, or retirement.",
       "choiceRationales": [
         "Generational effects reflect enduring imprints left by major historical crises or cultural shifts during a cohort's youth (such as a major recession or war), whereas lifecycle effects reflect changes tied to aging, career, homeownership, or retirement.",
-        "Both generational and lifecycle influences operate continuously across all election types and non-election periods.",
-        "Neither effect guarantees uniform leftward movement or eliminates cohort differences; both interact in complex ways.",
-        "Both generational and lifecycle dynamics affect voters across urban, suburban, and rural communities alike."
+        "Neither effect is tied to a type of election; both explain why age groups differ in attitudes, with generational effects coming from formative events and lifecycle effects from growing older.",
+        "Neither effect pushes everyone in one direction or erases cohort gaps; a lifecycle effect is change linked to life stage, and a generational effect is a lasting imprint that keeps cohorts apart.",
+        "Neither concept is defined by where people live; generational effects follow birth cohorts shaped by shared events, and lifecycle effects follow life stages such as work, family and retirement, in any community."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -35289,7 +35289,7 @@
       "answerIndex": 1,
       "rationale": "When a major historical event during young adulthood produces an attitudinal difference that persists decades later even as the cohort ages, political scientists classify it as a generational (cohort) effect.",
       "choiceRationales": [
-        "The prompt describes longitudinal polling comparing cohorts over twenty years rather than surveying only retirees.",
+        "The study follows cohorts over twenty years and compares them with older groups, so it did not survey only retirees; a gap that persists as a cohort ages points to a generational effect.",
         "When a major historical event during young adulthood produces an attitudinal difference that persists decades later even as the cohort ages, political scientists classify it as a generational (cohort) effect.",
         "Because the gap persisted twenty years later rather than disappearing with aging, it exemplifies a generational imprint rather than a temporary lifecycle stage.",
         "The bandwagon effect refers to voters shifting toward a perceived front-runner during a campaign, not a twenty-year cohort attitude on unemployment insurance."
@@ -35388,9 +35388,9 @@
       "rationale": "High-salience events like the Great Depression, Watergate, or 9/11 vividly test government capacity and integrity, altering public trust and shifting ideological attitudes toward security, regulation, and social safety nets for decades.",
       "choiceRationales": [
         "Crises may inspire legislation or political realignments, but formal constitutional amendments still require Article V ratification.",
-        "Two-party competition persists through national crises, often realigning coalitions rather than merging parties.",
+        "Crises have not merged the two major parties; they often reshuffle party coalitions instead, as the Great Depression built the New Deal coalition, while two-party competition continues.",
         "High-salience events like the Great Depression, Watergate, or 9/11 vividly test government capacity and integrity, altering public trust and shifting ideological attitudes toward security, regulation, and social safety nets for decades.",
-        "National shocks reshape attitudes across the broader public, especially younger citizens forming initial political judgments."
+        "Crises like the Great Depression, Watergate or 9/11 changed trust and attitudes across the whole public, especially among young people forming their first views, not just among federal employees."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -35584,7 +35584,7 @@
       "rationale": "Scientific polling depends on random probability sampling and weighting so every member of the target population has a known chance of selection; massive opt-in viewer polls remain badly biased because partisan audiences self-select.",
       "choiceRationales": [
         "Scientific national polls achieve high precision with roughly 1,000 to 1,500 random respondents; the flaw here is bias, not insufficient size.",
-        "Opt-in media polls are completely legal under the First Amendment; their defect is methodological unreliability.",
+        "The First Amendment protects such polls rather than banning them; the real problem is method, because viewers who choose to text in are a self-selected group, not a random sample.",
         "Interviewing the entire population is a census, not a poll; random sampling allows accurate inference from a much smaller group.",
         "Scientific polling depends on random probability sampling and weighting so every member of the target population has a known chance of selection; massive opt-in viewer polls remain badly biased because partisan audiences self-select."
       ],
@@ -35684,7 +35684,7 @@
         "Exit polls interview voters right after casting ballots to analyze who voted and why, whereas tracking polls conduct rolling daily surveys over weeks to monitor short-term trends and reactions to campaign events.",
         "Exit polls measure Election Day voters rather than decade-ahead turnout, and tracking polls are surveys rather than official ballot counts.",
         "Both exit and tracking polls are routinely conducted by news organizations, research firms, and campaigns rather than congressional committees or FEC bans.",
-        "Using loaded wording to persuade voters describes a push poll, not a legitimate exit poll."
+        "Loaded wording meant to persuade marks a push poll, which is campaigning disguised as research; legitimate exit polls interview actual voters, and tracking polls do use random samples each day."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -35782,7 +35782,7 @@
         "Poll shares rarely sum to 100 percent when undecided or third-party respondents exist (and never 120 percent), and bar charts routinely display percentages.",
         "With a +/-3.5-point margin of error, 49% versus 47% overlaps statistically and cannot establish a clear lead; truncating the vertical axis at 46% distorts visual proportions and misleads readers about the size of the difference.",
         "A +/-3.5-point margin of error is typical for a legitimate random sample of roughly 800 respondents, and undecided respondents are normal in surveys.",
-        "Transparent reporting of sampling error is essential to evaluating poll accuracy; hiding it worsens distortion."
+        "Hiding the margin of error would make the misleading chart worse, since readers need it to see that a two-point gap inside plus or minus 3.5 points is a statistical tie."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -35880,7 +35880,7 @@
         "Interviewing the same households would make results closer unless question wording differed; the clear variable here is the phrasing.",
         "A 28-point split within the same week on a standing policy question stems from phrasing effects rather than an overnight ideological reversal.",
         "Question wording heavily affects survey results: positive framing (\"assistance to low-income families\") typically elicits much higher approval than politically loaded terms (\"welfare\"), even when describing similar policies.",
-        "Pollsters regularly and lawfully survey voters on social spending and fiscal policy."
+        "No federal law bars pollsters from asking about social programs, and both firms did ask; the 28-point gap tracks the wording, since the word welfare draws far less support than assistance to low-income families."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -35978,7 +35978,7 @@
       "rationale": "Adam Smith's critique of mercantilism and defense of competitive free markets and limited government economic interference deeply inform modern American conservative and libertarian arguments for deregulation, tax restraint, and private market allocation.",
       "choiceRationales": [
         "Democratic socialism prioritizes collective or public direction of major economic sectors rather than Smith's market-driven self-regulation.",
-        "Broad price controls conflict directly with Smith's emphasis on market price signals and voluntary exchange.",
+        "Broad federal price controls override the market price signals that Smith said guide self-interest toward prosperity, so a price-control platform departs from his reasoning rather than drawing on it.",
         "Adam Smith wrote The Wealth of Nations explicitly to critique mercantilist state monopolies and heavy trade restrictions.",
         "Adam Smith's critique of mercantilism and defense of competitive free markets and limited government economic interference deeply inform modern American conservative and libertarian arguments for deregulation, tax restraint, and private market allocation."
       ],
@@ -36179,7 +36179,7 @@
       "choiceRationales": [
         "The Supreme Court reviews laws only in post-enactment litigation and never pre-edits bills before presidential signature.",
         "Because American policymaking passes through multiple veto points—House, Senate filibuster rules, presidential approval, courts, and state implementation—ideological agendas typically require coalition-building and incremental compromise.",
-        "National party platforms routinely feature detailed economic, fiscal, and social policy proposals.",
+        "Parties are free to put economic plans in their platforms and do so every cycle; compromise comes from veto points such as bicameralism, the filibuster and party factions, not from platform limits.",
         "Presidents frequently achieve their most consequential legislative wins during their first two years, especially under unified party control."
       ],
       "references": [
@@ -36277,7 +36277,7 @@
       "answerIndex": 2,
       "rationale": "The tug-of-war and seesaw imagery visually symbolize ideological competition over regulatory policy—liberals favoring stronger federal oversight to protect consumers and conservatives favoring deregulation to reduce compliance burdens on markets and businesses.",
       "choiceRationales": [
-        "The cartoon depicts sharp ideological tug-of-war competition rather than unanimous consensus to abolish agencies.",
+        "The cartoon shows two sides pulling in opposite directions, which is conflict, not consensus; neither the liberal nor the conservative figure is trying to abolish the agency, only to steer its rules.",
         "Small business owners can submit rulemaking comments, but no constitutional rule requires them to ratify agency regulations by referendum.",
         "The tug-of-war and seesaw imagery visually symbolize ideological competition over regulatory policy—liberals favoring stronger federal oversight to protect consumers and conservatives favoring deregulation to reduce compliance burdens on markets and businesses.",
         "The Electoral College selects the president and has nothing to do with allocating seats to regulatory agencies."
@@ -36676,7 +36676,7 @@
         "Social Security is a federal program funded primarily through federal FICA payroll taxes, not state property taxes.",
         "Only Congress and the president through legislation—not the Supreme Court—can alter Social Security tax caps or retirement ages.",
         "Demographic pressures on Social Security force value-laden choices: lifting the payroll tax cap on higher earners aligns with liberal priorities to protect benefits via progressive revenue, while raising eligibility ages or slowing benefit growth aligns with conservative goals to curb long-term outlays and taxes.",
-        "Demographic funding gaps sharpen rather than erase ideological disagreements over revenue versus benefit adjustments."
+        "The cap-versus-retirement-age debate shows the opposite: demographic pressure forces a choice between raising revenue and trimming benefits, and liberals and conservatives split over which to choose."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -36774,8 +36774,8 @@
       "rationale": "Retrospective voting rewards or punishes incumbents based on their recent track record in office, while prospective voting evaluates competing candidates based on their future platforms and expected policy direction.",
       "choiceRationales": [
         "Voters of any age can weigh either past performance or future policy promises when casting a ballot.",
-        "Both voting models describe decision criteria used across primary, midterm, and presidential elections.",
-        "Blind straight-ticket loyalty reflects party-line voting rather than retrospective evaluation of recent incumbent performance.",
+        "Neither model is tied to a type of election; retrospective and prospective voting describe how a voter judges candidates, by past record or by future promises, in any primary or general election.",
+        "Straight-ticket voting regardless of results is party loyalty, not retrospective judgment, which weighs an incumbent's actual record; and no law bars prospective voters from joining a party.",
         "Retrospective voting rewards or punishes incumbents based on their recent track record in office, while prospective voting evaluates competing candidates based on their future platforms and expected policy direction."
       ],
       "references": [
@@ -36873,9 +36873,9 @@
       "answerIndex": 1,
       "rationale": "Across American constitutional history, the Fifteenth, Nineteenth, Twenty-Fourth, and Twenty-Sixth Amendments progressively widened suffrage by prohibiting states and the federal government from denying ballots based on race, sex, poll taxes, or ages eighteen to twenty.",
       "choiceRationales": [
-        "States continue to administer voter registration and elections within federal constitutional and statutory limits.",
+        "None of these amendments moved election administration to federal courts; states still run registration and elections, but the amendments forbid them to deny the vote on the listed grounds.",
         "Across American constitutional history, the Fifteenth, Nineteenth, Twenty-Fourth, and Twenty-Sixth Amendments progressively widened suffrage by prohibiting states and the federal government from denying ballots based on race, sex, poll taxes, or ages eighteen to twenty.",
-        "The Seventeenth Amendment actually moved in the opposite direction—expanding direct popular election to U.S. senators.",
+        "House members have been elected directly by the people since 1789, and no amendment changed that; the related Seventeenth Amendment moved the other way, giving voters direct election of senators.",
         "The Voting Rights Act outlawed discriminatory literacy and civics tests rather than mandating a national voting exam."
       ],
       "references": [
@@ -36971,7 +36971,7 @@
       "answerIndex": 2,
       "rationale": "Turnout consistently rises with age, education, and residential stability and surges in high-salience presidential elections compared with lower-visibility midterm contests, reflecting both demographic and structural participation barriers.",
       "choiceRationales": [
-        "A 23-point age gap and a 15-point presidential-to-midterm drop demonstrate strong demographic and election-type effects.",
+        "The data show large effects: a 23-point gap between voters 65 and older and those 18 to 29, and a turnout drop of about 15 points from the presidential year to the midterm.",
         "The data clearly show the opposite—a 15-point drop in the midterm election relative to the presidential election.",
         "Turnout consistently rises with age, education, and residential stability and surges in high-salience presidential elections compared with lower-visibility midterm contests, reflecting both demographic and structural participation barriers.",
         "Under the Twenty-Sixth Amendment, all eligible citizens aged 18 and older have full voting rights in midterm as well as presidential elections."
@@ -37069,8 +37069,8 @@
       "answerIndex": 3,
       "rationale": "Because voter-registration deadlines and single-day weekday voting raise the time and administrative costs of voting, reforms like automatic registration and extended early voting aim to reduce structural barriers to turnout.",
       "choiceRationales": [
-        "Registration deadlines and early voting govern ballot access rather than executive or legislative term limits.",
-        "Campaign-finance jurisprudence under the First Amendment does not determine state registration deadlines.",
+        "Registration deadlines and early voting days control how easy it is to vote, not how long officials serve; term limits do not change the time and paperwork costs a voter faces.",
+        "Court rulings on independent campaign spending shape how groups spend money in elections; they do not set registration deadlines or early voting periods, which are state election rules.",
         "Electoral College allocation rules affect how statewide votes convert into electors, not how citizens register or cast ballots early.",
         "Because voter-registration deadlines and single-day weekday voting raise the time and administrative costs of voting, reforms like automatic registration and extended early voting aim to reduce structural barriers to turnout."
       ],
@@ -37170,8 +37170,8 @@
       "rationale": "As linkage institutions, political parties channel public preferences into government by recruiting candidates, structuring voter choices with recognizable policy labels, mobilizing voters, and coordinating lawmakers inside legislatures.",
       "choiceRationales": [
         "As linkage institutions, political parties channel public preferences into government by recruiting candidates, structuring voter choices with recognizable policy labels, mobilizing voters, and coordinating lawmakers inside legislatures.",
-        "Issuing binding constitutional rulings is exclusively a function of the federal judiciary, not political parties.",
-        "Tax collection and regulatory enforcement belong to career bureaucratic agencies rather than party committees.",
+        "Only courts issue binding rulings on what the Constitution means; parties link citizens to government by recruiting candidates, offering platforms, mobilizing voters and organizing lawmakers.",
+        "Taxes are collected by the IRS and environmental rules are enforced by agencies such as the EPA; parties do not run government programs but connect voters to the officials who oversee them.",
         "Interest groups and news media operate alongside political parties as independent linkage institutions protected by the First Amendment."
       ],
       "references": [
@@ -37269,10 +37269,10 @@
       "answerIndex": 1,
       "rationale": "Echoing Madison's extended-republic logic, catch-all American political parties must assemble broad geographic and demographic coalitions to win elections, compelling narrower factions to bargain and temper extreme demands.",
       "choiceRationales": [
-        "Citizens retain full First Amendment rights to form interest groups and contribute within legal limits.",
+        "Parties have no legal power to stop citizens from forming groups or donating; the First Amendment protects both, and the moderating effect comes from parties needing broad coalitions to win.",
         "Echoing Madison's extended-republic logic, catch-all American political parties must assemble broad geographic and demographic coalitions to win elections, compelling narrower factions to bargain and temper extreme demands.",
         "The Constitution does not mention political parties at all, and Federalist No. 10 warned against factions rather than mandating two parties.",
-        "Party affiliation is voluntary; parties cannot expel voters from a state or strip voting rights."
+        "Party membership is voluntary, and parties cannot remove anyone from a state or take away the vote; parties temper factions because they need broad coalitions to win national majorities."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -37368,7 +37368,7 @@
       "rationale": "When primary voters rather than party leaders select nominees, candidates rely less on party machines for nomination and instead build personal brands, independent fundraising networks, and direct appeals to primary electorates.",
       "choiceRationales": [
         "Direct primaries actually expanded candidate reliance on media advertising and individual fundraising rather than banning them.",
-        "Voters—not state governors—choose party nominees in direct primary elections.",
+        "In a direct primary the party's own voters choose its nominee by ballot; governors gain no power to pick nominees, and that shift away from insiders is exactly what weakened party bosses.",
         "When primary voters rather than party leaders select nominees, candidates rely less on party machines for nomination and instead build personal brands, independent fundraising networks, and direct appeals to primary electorates.",
         "Primaries choose each party's nominee, who then competes against rival nominees in the November general election."
       ],
@@ -37466,8 +37466,8 @@
       "rationale": "A party realignment occurs when major demographic or regional blocs durably switch party allegiances, transforming the coalitional foundations and ideological focus of the two major parties.",
       "choiceRationales": [
         "Judicial incorporation applies Bill of Rights protections to states and has nothing to do with voters switching party coalitions.",
-        "A pocket veto is a presidential legislative action rather than a shift in voter coalitions.",
-        "Patronage involves awarding government jobs for political support, not large-scale demographic shifts in voter loyalties.",
+        "A pocket veto is a bill dying unsigned because Congress adjourned within ten days of sending it to the president; it has nothing to do with voter rolls or with voter blocs durably switching parties.",
+        "Patronage is handing government jobs to political supporters; the scenario describes whole voter groups switching parties for good over two elections, which reshapes coalitions rather than staffing.",
         "A party realignment occurs when major demographic or regional blocs durably switch party allegiances, transforming the coalitional foundations and ideological focus of the two major parties."
       ],
       "references": [
@@ -37661,10 +37661,10 @@
       "answerIndex": 1,
       "rationale": "Even without winning office, third parties shape politics by spotlighting overlooked issues (such as deficit reduction or labor reform), incentivizing major parties to co-opt their agenda, and affecting close general-election margins.",
       "choiceRationales": [
-        "The House Rules Committee is controlled by the House majority party, not third-party leaders.",
+        "The House Rules Committee is run by the majority party, and third parties hold no veto there; their real influence is pushing issues the major parties later adopt and affecting close races.",
         "Even without winning office, third parties shape politics by spotlighting overlooked issues (such as deficit reduction or labor reform), incentivizing major parties to co-opt their agenda, and affecting close general-election margins.",
-        "Senate seats are won only through statewide popular elections, never through ballot-access signature counts.",
-        "Only the president nominates federal judges, subject to Senate confirmation."
+        "Signatures only get a candidate onto the ballot; a Senate seat still has to be won in a statewide election, which is why third parties rarely win and work through issues and spoiler effects instead.",
+        "Federal district judges are nominated by the president and confirmed by the Senate; no party appoints judges, and third parties hold almost no seats in either branch involved."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -37763,8 +37763,8 @@
       "answerIndex": 2,
       "rationale": "When a group pursues a non-excludable collective good, rational individuals can enjoy the benefit without joining (\"free riding\"), forcing mass organizations to provide selective material or solidary incentives, whereas small industry groups have high per-firm stakes that motivate participation.",
       "choiceRationales": [
-        "Public-interest groups regularly collect voluntary dues and grassroots donations under First Amendment associational rights.",
-        "Trade associations actively lobby Congress and file technical comments during executive agency rulemaking.",
+        "No law stops public-interest groups from collecting dues or small gifts; their problem is that people enjoy clean air whether or not they pay, so many choose to free ride instead of joining.",
+        "Trade associations lobby Congress and comment on agency rules all the time; their edge is that a few firms with large stakes each have strong reason to pay, so free riding is less tempting.",
         "When a group pursues a non-excludable collective good, rational individuals can enjoy the benefit without joining (\"free riding\"), forcing mass organizations to provide selective material or solidary incentives, whereas small industry groups have high per-firm stakes that motivate participation.",
         "Interest groups do not run candidates for the Electoral College; they seek to influence policymakers directly and indirectly."
       ],
@@ -37866,7 +37866,7 @@
       "rationale": "Smith's warning against trade cartels capturing state regulations foreshadows modern political-science concerns about unequal lobbying clout, where well-resourced, concentrated economic groups shape policy more easily than diffuse consumer publics.",
       "choiceRationales": [
         "Smith warned precisely that business groups actively seek favorable public rules, not that they abstain from politics.",
-        "Smith's economic argument addressed market competition and regulatory capture rather than abolishing judicial review.",
+        "Smith's warning concerns merchants seeking rules that favor their trade over the public; it says nothing about courts, and ending judicial review would not limit lobbying by concentrated interests.",
         "Concentrated business and industry groups typically outspend diffuse consumer groups because each firm has a much larger financial stake.",
         "Smith's warning against trade cartels capturing state regulations foreshadows modern political-science concerns about unequal lobbying clout, where well-resourced, concentrated economic groups shape policy more easily than diffuse consumer publics."
       ],
@@ -38065,10 +38065,10 @@
       "answerIndex": 1,
       "rationale": "Unlike narrow, stable iron triangles, issue networks are fluid, open webs of competing interest groups, legislators, bureaucrats, journalists, and policy specialists who converge on a complex policy debate and shift as issues evolve.",
       "choiceRationales": [
-        "The presence of competing hospitals, insurers, patient groups, and researchers demonstrates pluralistic contention, not dictatorship.",
+        "The scenario names hospitals, insurers, patient groups, staff and analysts all debating, so many competing voices took part; nothing about a passing coalition around one bill suggests one-party rule.",
         "Unlike narrow, stable iron triangles, issue networks are fluid, open webs of competing interest groups, legislators, bureaucrats, journalists, and policy specialists who converge on a complex policy debate and shift as issues evolve.",
-        "The group debated statutory health-care reimbursement rules rather than amending the Constitution.",
-        "The prompt states the law passed after intense debate rather than being blocked by a filibuster."
+        "The coalition argued over reimbursement rules in a statute and amended nothing; constitutional amendments need the Article V process, and this cluster only shaped ordinary legislation before disbanding.",
+        "The bill passed after intense debate, so nothing blocked it; a filibuster is a Senate delaying tactic used by senators, not a coalition of outside groups, experts and staff that forms around one issue."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -38163,7 +38163,7 @@
       "answerIndex": 2,
       "rationale": "Because almost all states allocate electors winner-take-all, additional votes in strongly Democratic or Republican states rarely change electoral outcomes, steering campaigns to focus time and advertising heavily on closely divided swing states.",
       "choiceRationales": [
-        "Candidates may campaign freely in every state regardless of population size.",
+        "No federal law limits where nominees campaign; candidates skip large safe states like California because winner-take-all electors make extra votes there count for little, not because of a population rule.",
         "All fifty states hold primaries or caucuses during the nomination season; the swing-state focus arises from general-election Electoral College incentives.",
         "Because almost all states allocate electors winner-take-all, additional votes in strongly Democratic or Republican states rarely change electoral outcomes, steering campaigns to focus time and advertising heavily on closely divided swing states.",
         "Every state counts its popular votes to determine its slate of electors; safe states simply have predictable winner-take-all outcomes."
@@ -38263,7 +38263,7 @@
       "choiceRationales": [
         "All U.S. primaries are restricted to eligible U.S. citizen voters, and ordinary registered voters—not just members of Congress—participate in closed primaries.",
         "Both open and closed primaries award convention delegates to select party nominees for the general election.",
-        "Primaries precede national nominating conventions and the November general election on a four-year presidential cycle.",
+        "Presidential primaries are held before the party conventions and the November election in a four-year cycle; the real difference is who may vote, unaffiliated voters or party members only.",
         "Closed primaries limit participation to registered party voters, giving ideological party bases stronger sway over nominations, whereas open primaries allow unaffiliated voters (and sometimes crossover voters) to participate, which can broaden candidate appeal."
       ],
       "references": [
@@ -38361,7 +38361,7 @@
       "choiceRationales": [
         "Both chambers display incumbency advantages, but House seats are frequently safer partisan districts where incumbents face less visible challengers, whereas statewide Senate contests draw prominent, well-funded opponents and sharper media scrutiny.",
         "House members must win reelection every two years and face primary and general challengers rather than automatic retention.",
-        "Senate candidates routinely raise substantial contributions from PACs and nationwide individual donors.",
+        "Senate candidates may and do raise money from PACs and from donors in other states; their lower reelection rate comes from statewide races drawing stronger, better-funded challengers than many House districts.",
         "House members serve two-year terms and face every midterm election, while senators serve staggered six-year terms."
       ],
       "references": [
@@ -38555,10 +38555,10 @@
       "answerIndex": 2,
       "rationale": "Modern campaigns rely heavily on paid strategists, voter-file analytics, and tailored digital outreach across prolonged election cycles, dramatically raising campaign costs and shifting operations toward candidate-centered teams.",
       "choiceRationales": [
-        "Professionalized, multi-platform campaigns have driven election spending sharply upward rather than eliminating fundraising needs.",
-        "Paid consultants and candidate committees—alongside outside Super PACs—often overshadow traditional local party committees.",
+        "Consultants, voter data and nonstop digital ads have made campaigns far more expensive, not cheaper, so candidates now spend more of their time raising money than they did before.",
+        "Messages now come mainly from candidate teams, paid consultants and outside groups such as Super PACs; local party committees play a smaller role than before campaigns became candidate-centered.",
         "Modern campaigns rely heavily on paid strategists, voter-file analytics, and tailored digital outreach across prolonged election cycles, dramatically raising campaign costs and shifting operations toward candidate-centered teams.",
-        "Debates and rallies continue alongside digital microtargeting, and polls never legally replace elections."
+        "Debates and rallies still happen alongside digital ads, and online polls bind no one; only elections choose officeholders, so polls are tools for campaigns, not a substitute for voting."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -38654,8 +38654,8 @@
       "rationale": "Microtargeting combines voter files, demographic attributes, and digital platforms to deliver customized policy messages to specific voter subgroups rather than relying solely on broad one-size-fits-all broadcasts.",
       "choiceRationales": [
         "The franking privilege covers official constituent mailings by sitting members of Congress, not targeted paid digital campaign advertisements.",
-        "Closed caucuses are party nomination meetings, unrelated to tailored digital ad delivery.",
-        "Apportionment allocates House seats among states after the census rather than customizing online campaign ads.",
+        "A caucus is a party meeting that picks nominees or delegates; the campaign here sends different online ads to different voter groups based on their data, which is not a nomination step at all.",
+        "Apportionment divides House seats among states after the census, and redistricting draws district lines; neither involves a campaign tailoring online ads to retirees and college towns.",
         "Microtargeting combines voter files, demographic attributes, and digital platforms to deliver customized policy messages to specific voter subgroups rather than relying solely on broad one-size-fits-all broadcasts."
       ],
       "references": [
@@ -38852,7 +38852,7 @@
         "The $5,000 limit applies to traditional PAC direct contributions to a candidate per election, not independent Super PAC expenditures.",
         "Post-Citizens United doctrine permits independent-expenditure-only committees (Super PACs) to raise and spend unlimited sums advocating for or against candidates so long as they disclose donors as required and do not coordinate directly with campaigns.",
         "Neither federal campaign-finance law nor the repealed Fairness Doctrine requires transferring campaign funds to an opponent.",
-        "Citizens United specifically invalidated that pre-election broadcast restriction on independent corporate and union speech."
+        "That pre-election ban on independent corporate and union ads is the very rule Citizens United struck down; independent committees may now name candidates in ads right up to Election Day."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -38947,10 +38947,10 @@
       "answerIndex": 2,
       "rationale": "Horse-race journalism treats elections like sporting contests—focusing heavily on who is ahead, fundraising scores, and gaffes—which captures attention but often crowds out substantive coverage of policy proposals and qualifications.",
       "choiceRationales": [
-        "Horse-race coverage emphasizes polling and tactical momentum rather than deep policy or legislative analysis.",
-        "Far from restricting poll reporting, horse-race journalism centers heavily on frequent poll standings.",
+        "Horse-race coverage does the opposite, centering on polls, momentum and who is ahead; detailed policy analysis is what it tends to crowd out, leaving voters less informed on governing plans.",
+        "No rule stops outlets from reporting poll margins before the election; horse-race journalism is built around constant poll standings, which is why it is compared to a race.",
         "Horse-race journalism treats elections like sporting contests—focusing heavily on who is ahead, fundraising scores, and gaffes—which captures attention but often crowds out substantive coverage of policy proposals and qualifications.",
-        "Horse-race reporting focuses on competitive momentum and front-runner narratives rather than endorsing trailing candidates."
+        "No rule makes journalists endorse anyone; horse-race coverage tracks who leads and who trails, often feeding the front-runner's momentum story rather than helping the candidate who is behind."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -39045,8 +39045,8 @@
       "answerIndex": 3,
       "rationale": "By uncovering institutional failures (the watchdog role) and focusing sustained public attention on them (agenda setting), news media link citizen awareness directly to legislative oversight and policymaking.",
       "choiceRationales": [
-        "Confirming federal judges is solely a Senate responsibility, not a media function.",
-        "State legislatures or redistricting commissions—not newspapers—draw congressional district lines.",
+        "Reporters do not vote on anything; only the Senate confirms federal judges, and the scenario shows the press exposing a problem that pushed Congress to hold hearings and voters to care.",
+        "Newspapers cannot draw district lines; state legislatures or commissions do that, and the scenario shows news coverage raising an issue's priority and prompting congressional oversight hearings.",
         "Only authorized government agencies can issue binding safety regulations and penalties; reporters expose problems and spur official action.",
         "By uncovering institutional failures (the watchdog role) and focusing sustained public attention on them (agenda setting), news media link citizen awareness directly to legislative oversight and policymaking."
       ],
@@ -39146,7 +39146,7 @@
         "High-choice digital and cable media expand access and voices, but they also enable ideologically oriented programming and algorithmic echo chambers that encourage selective exposure and deepen partisan polarization.",
         "The era of shared nightly broadcasts on three networks has been fragmented rather than strengthened by cable and social media.",
         "Modern cable and digital outlets feature more—not less—ideologically oriented commentary, especially after the end of the broadcast Fairness Doctrine.",
-        "Digital platforms have dramatically accelerated the speed of political news cycles and grassroots fundraising."
+        "Digital platforms make news and fundraising appeals spread faster, not slower, with alerts and donation links reaching voters within minutes; that speed and choice also feed selective exposure."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -39441,10 +39441,10 @@
       "answerIndex": 2,
       "rationale": "Limited government restricts official power through constitutional boundaries and independent courts, while republicanism ensures representative accountability through regular elections; suspending both destroys constitutional restraint.",
       "choiceRationales": [
-        "Confederal sovereignty describes loose alliances of sovereign states rather than safeguards against indefinite election suspension.",
+        "Confederal sovereignty describes a loose league of independent states; it does not address a statute that cancels elections and blocks the courts, which attacks the core checks on government power.",
         "Elite democracy favors filtered representation by experienced leaders, not the abolition of elections and constitutional review.",
         "Limited government restricts official power through constitutional boundaries and independent courts, while republicanism ensures representative accountability through regular elections; suspending both destroys constitutional restraint.",
-        "Unitary administration concerns vertical consolidation of regional governments rather than checks on emergency legislative abuse."
+        "How police departments are organized is a question of administrative structure; the statute's real problem is that it removes elections and judicial review, which keep officials accountable and limited."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -40141,7 +40141,7 @@
       "difficulty": "intermediate",
       "cognitiveDemand": "analysis",
       "cognitiveProcess": "Verify Article V constitutional amendment thresholds quantitatively",
-      "prompt": "Under Article V of the U.S. Constitution, proposing a constitutional amendment through Congress requires a two-thirds vote in both chambers (at least 290 of 435 House members and 67 of 100 Senators) followed by ratification by three-fourths of the states (38 of 50). What principle does this two-stage supermajority uphold?",
+      "prompt": "Under Article V of the U.S. Constitution, proposing a constitutional amendment through Congress requires a two-thirds vote in both chambers (two-thirds of the members present and voting, with a quorum present) followed by ratification by three-fourths of the states (38 of 50). What principle does this two-stage supermajority uphold?",
       "choices": [
         "Federalism and broad national consensus before altering supreme law.",
         "Simple majoritarianism allowing narrow partisan coalitions to rewrite rights.",
@@ -40149,11 +40149,11 @@
         "Judicial activism empowering five Supreme Court justices to amend Article I."
       ],
       "answerIndex": 0,
-      "rationale": "Requiring 2/3 of both chambers (290/435 House and 67/100 Senate) to propose and 3/4 of the states (38/50) to ratify ensures that constitutional change reflects durable national and state-level consensus rather than transient simple majorities.",
+      "rationale": "Requiring two-thirds of both chambers (two-thirds of the members present and voting, with a quorum present) to propose and three-fourths of the states (38 of 50) to ratify ensures that constitutional change reflects durable national and state-level consensus rather than transient simple majorities.",
       "choiceRationales": [
-        "Requiring 2/3 of both chambers (290/435 House and 67/100 Senate) to propose and 3/4 of the states (38/50) to ratify ensures that constitutional change reflects durable national and state-level consensus rather than transient simple majorities.",
-        "Simple majoritarianism requires only 50 percent plus one, far below Article V double-supermajority barriers.",
-        "Presidents have no formal veto role in the Article V constitutional amendment process.",
+        "Requiring two-thirds of both chambers (two-thirds of the members present and voting, with a quorum present) to propose and three-fourths of the states (38 of 50) to ratify ensures that constitutional change reflects durable national and state-level consensus rather than transient simple majorities.",
+        "Simple majority rule needs only half plus one, but Article V demands two-thirds of both chambers and three-fourths of the states, so it is designed to block narrow partisan majorities.",
+        "Presidents have no formal role in Article V; amendments proposed by Congress go straight to the states for ratification without any presidential signature or veto.",
         "Supreme Court justices interpret the Constitution through judicial review but hold no power to amend its text."
       ],
       "references": [
@@ -40664,7 +40664,7 @@
         "Powers shared by both levels (taxing, courts) are concurrent powers; powers retained by states under the Tenth Amendment (driver licensing, public education) are reserved powers; and powers delegated exclusively to Congress (coining money) are enumerated powers.",
         "Executive privilege and Full Faith and Credit do not classify the vertical division of taxing, licensing, and currency powers.",
         "This scrambles the order: taxing and courts are concurrent (not solely reserved), and licensing is reserved (not enumerated to Congress).",
-        "Block grants and interstate compacts are policy instruments rather than the three constitutional power categories."
+        "Block grants are federal funding tools and interstate compacts are agreements between states; neither names how the Constitution divides shared, state-only and Congress-only powers."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -40863,7 +40863,7 @@
       "answerIndex": 1,
       "rationale": "In United States v. Lopez (1995), the Court rejected an attenuated \"costs of crime\" chain linking non-economic local conduct to interstate commerce, holding that allowing such reasoning would convert the Commerce Clause into a general federal police power reserved to states.",
       "choiceRationales": [
-        "McCulloch v. Maryland actually barred states from taxing federal institutions and expanded implied congressional power.",
+        "McCulloch v. Maryland held the opposite: states may not tax federal institutions, and Congress has broad implied powers, so the case would help defend the federal law rather than challenge it.",
         "In United States v. Lopez (1995), the Court rejected an attenuated \"costs of crime\" chain linking non-economic local conduct to interstate commerce, holding that allowing such reasoning would convert the Commerce Clause into a general federal police power reserved to states.",
         "Marbury v. Madison established federal judicial review over acts of Congress rather than restricting review to state courts.",
         "Baker v. Carr addressed equal-population legislative apportionment under the Equal Protection Clause, not Commerce Clause limits."
@@ -41267,7 +41267,7 @@
         "In the House of Representatives, if a committee bottles up a bill for at least 30 legislative days, a discharge petition signed by an absolute majority of members (218 of 435) forces the measure out of committee directly to the House floor.",
         "Unanimous consent agreements are Senate floor scheduling tools managed by Senate leadership, not House committee-bypass mechanisms.",
         "Cloture ends extended floor debate in the Senate and is not a House procedure for pulling bills out of standing committees.",
-        "Pocket vetoes occur after congressional adjournment and cannot be overridden by any Speaker resolution."
+        "A pocket veto happens when a president leaves a bill unsigned after Congress adjourns, and no Speaker can override anything alone; a bill stuck in committee needs a House majority to free it."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -41466,7 +41466,7 @@
         "A pure trustee would rely on independent judgment across the board rather than tracking district polling on routine grants.",
         "A pure delegate would vote in favor of the popular local tax credit regardless of personal fiscal reservations.",
         "The politico model captures how lawmakers alternate between acting as a delegate (following constituent wishes on salient local matters) and as a trustee (exercising independent judgment on complex or long-term national questions).",
-        "Descriptive representation focuses on shared demographic traits between representatives and voters, not voting-decision styles."
+        "Descriptive representation is about lawmakers sharing voters' demographic traits; it says nothing about how she decides votes, and her mix of following polls and using her own judgment is a voting style."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -41563,7 +41563,7 @@
       "choiceRationales": [
         "Baker v. Carr established federal justiciability for malapportionment (unequal district populations), which is already satisfied in this scenario.",
         "While Baker v. Carr established \"one person, one vote\" population equality, Shaw v. Reno (1993) held that redistricting maps drawn predominantly on the basis of race—evidenced by bizarre, non-compact shapes—violate the Equal Protection Clause unless narrowly tailored to a compelling state interest.",
-        "McCulloch v. Maryland addressed implied congressional power and federal supremacy, not congressional redistricting maps.",
+        "McCulloch v. Maryland upheld the national bank and barred states from taxing it; it says nothing about redistricting, and states do draw congressional maps, subject to Equal Protection limits.",
         "Citizens United v. FEC addressed independent political expenditures under the First Amendment rather than redistricting criteria."
       ],
       "references": [
@@ -41761,7 +41761,7 @@
       "answerIndex": 2,
       "rationale": "In Federalist No. 70, Alexander Hamilton argued that \"energy in the executive\" requires unity for decisive action in crises, while a plural executive breeds internal dissension and lets officials hide responsibility for bad decisions from voters.",
       "choiceRationales": [
-        "Article I preserves congressional two-thirds veto overrides even under a single president.",
+        "Federalist No. 70 argues for unity and energy in the executive; it makes no claim about overrides, and Congress keeps its two-thirds veto override power whether the executive is one person or a council.",
         "Hamilton focus in Federalist No. 70 was executive vigor and clear accountability, not altering Senate confirmation procedures.",
         "In Federalist No. 70, Alexander Hamilton argued that \"energy in the executive\" requires unity for decisive action in crises, while a plural executive breeds internal dissension and lets officials hide responsibility for bad decisions from voters.",
         "The Twenty-Second Amendment was ratified in 1951 to cap presidential terms and had nothing to do with Hamilton 1788 essay."
@@ -41863,7 +41863,7 @@
       "answerIndex": 1,
       "rationale": "Article I, Section 7 requires two-thirds of members voting (assuming a quorum) in each house to override a presidential veto: 2/3 of 435 = 290 House votes and 2/3 of 96 present = 64 Senate votes.",
       "choiceRationales": [
-        "Simple majorities (218 and 49) pass ordinary legislation initially but cannot override a presidential veto.",
+        "218 and 49 are simple majorities, which are enough to pass an ordinary bill; overriding a veto needs two-thirds of the members present and voting in each chamber, a much higher bar than half plus one.",
         "Article I, Section 7 requires two-thirds of members voting (assuming a quorum) in each house to override a presidential veto: 2/3 of 435 = 290 House votes and 2/3 of 96 present = 64 Senate votes.",
         "Veto overrides are calculated from two-thirds of members present and voting (64 of 96), not two-thirds of all 100 seats.",
         "Three-fourths is the state-ratification threshold for constitutional amendments under Article V, not the legislative veto-override rule."
@@ -42068,7 +42068,7 @@
         "A pocket veto occurs when the president takes no action and Congress adjourns within ten days; here the president signed the bill.",
         "The Supreme Court struck down the statutory line-item veto in Clinton v. City of New York (1998) as violating the Presentment Clause.",
         "Presidential signing statements accompany enacted laws to announce how the executive branch interprets contested provisions or intends to enforce them, expanding unilateral executive influence without exercising a full veto.",
-        "Executive privilege shields confidential executive branch communications rather than interpreting newly enacted statutory text."
+        "Executive privilege lets a president withhold confidential executive communications from Congress or courts; here the president is signing a law while announcing how its provisions will be read and enforced."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -42267,7 +42267,7 @@
       "choiceRationales": [
         "No legal rule restricts presidents to official hearings; direct public communication is a core informal leadership tool.",
         "Broadcast viewership shares for presidential speeches have declined sharply as viewers disperse across hundreds of channels and digital platforms.",
-        "Public persuasion may pressure lawmakers but never replaces Article I bicameral legislative approval.",
+        "Even a viral post cannot pass a law; Article I still requires both chambers to approve bills, so new media change how presidents pressure Congress, not whether Congress must vote.",
         "Digital platforms let presidents communicate rapidly and directly with supporters without relying on traditional print or network editors, but media fragmentation and partisan self-selection make it harder to command a unified national audience like three-network TV once did."
       ],
       "references": [
@@ -42367,8 +42367,8 @@
       "choiceRationales": [
         "An opposition party newly empowered in the House typically resists an unpopular president agenda rather than rallying behind it.",
         "A 17-percentage-point drop in approval (58% to 41%) paired with divided government weakens presidential bargaining leverage on Capitol Hill, prompting presidents to shift from sweeping legislative initiatives toward defensive vetoes and unilateral executive actions.",
-        "Congressional committees control legislative calendars; falling approval reduces rather than grants fast-track floor access.",
-        "Unlike parliamentary systems, the U.S. Constitution establishes fixed four-year presidential terms with no vote-of-no-confidence mechanism."
+        "No approval level lets a president skip House committees; the House majority controls committees and the floor, and a new opposing majority makes the president's agenda harder, not easier, to move.",
+        "The Constitution sets fixed four-year presidential terms and has no vote of no confidence, which belongs to parliamentary systems; removal requires impeachment and conviction, not low approval."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -42468,8 +42468,8 @@
       "rationale": "In Federalist No. 78, Hamilton observed that the judiciary controls neither the sword (executive force) nor the purse (legislative funding), possessing only judgment; life tenure protects judges from political retaliation when enforcing constitutional limits.",
       "choiceRationales": [
         "In Federalist No. 78, Hamilton observed that the judiciary controls neither the sword (executive force) nor the purse (legislative funding), possessing only judgment; life tenure protects judges from political retaliation when enforcing constitutional limits.",
-        "Taxation and appropriations belong to Congress (the purse), not the federal judiciary.",
-        "Command of armed forces belongs to the executive branch (the sword), not federal courts.",
+        "Courts do not write tax laws; Hamilton called the judiciary least dangerous precisely because it controls neither the purse, which belongs to Congress, nor the sword, and has only judgment.",
+        "The president, not the courts, commands the armed forces and any militia called into service; Hamilton's point was that courts lack both sword and purse, so they depend on others to enforce their rulings.",
         "Hamilton explicitly defended the courts independent duty to declare unconstitutional statutes void without awaiting state approval."
       ],
       "references": [
@@ -42671,8 +42671,8 @@
       "choiceRationales": [
         "Stare decisis (\"let the decision stand\") encourages courts to adhere to established precedents, promoting predictability, fairness, and public trust that decisions rest on enduring legal principles rather than shifting partisan preferences.",
         "The Supreme Court can and does overrule flawed precedents (such as Plessy v. Ferguson in Brown v. Board of Education) when compelling reasons exist.",
-        "Stare decisis anchors rulings in legal precedent rather than tracking fluctuating public opinion surveys.",
-        "Stare decisis is an internal judicial doctrine and does not shift appellate authority to Congress."
+        "Stare decisis means following earlier rulings, not public polls; its value for legitimacy is that decisions look rooted in stable legal principle rather than in shifting opinion or the views of new justices.",
+        "Stare decisis is a court's own practice of following precedent; it moves no jurisdiction anywhere, and the Senate has no appellate role over the Supreme Court's decisions."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -42771,7 +42771,7 @@
       "choiceRationales": [
         "The Rule of Four grants a writ of certiorari to hear an appeal; it does not vacate or overturn existing precedent.",
         "Under vertical stare decisis, lower federal courts are strictly bound to follow controlling Supreme Court precedent.",
-        "Brown overturned Plessy through constitutional reinterpretation without requiring a new constitutional amendment.",
+        "Brown overturned Plessy by reinterpreting the Equal Protection Clause, with no new amendment; the Court can overrule its own precedents, and an amendment is only one way to undo a ruling.",
         "While stare decisis guides normal adjudication, the Supreme Court retains authority to overturn its own constitutional precedents—as it did in Brown—when prior rulings prove unworkable or irreconcilable with constitutional guarantees like equal protection."
       ],
       "references": [
@@ -42969,7 +42969,7 @@
       "answerIndex": 3,
       "rationale": "Under the Rule of Four, at least four justices must vote to issue a writ of certiorari; a direct split between federal circuit courts plus wide amicus participation signals a recurring national legal conflict needing uniform resolution.",
       "choiceRationales": [
-        "Statutory appeals from federal circuit courts arrive via appellate jurisdiction, not Article III original jurisdiction.",
+        "Original jurisdiction covers a narrow set of cases, such as disputes between states; a circuit split over a federal statute reaches the Court on appeal through a petition for certiorari, which the justices may grant.",
         "Certiorari review is discretionary; no threshold number of amicus briefs legally forces the Supreme Court to accept an appeal.",
         "The Solicitor General represents the federal government and carries strong persuasive weight, but holds no veto over certiorari.",
         "Under the Rule of Four, at least four justices must vote to issue a writ of certiorari; a direct split between federal circuit courts plus wide amicus participation signals a recurring national legal conflict needing uniform resolution."
@@ -43071,7 +43071,7 @@
       "rationale": "When the Supreme Court bases a ruling on statutory interpretation rather than constitutional invalidation, Congress can pass ordinary legislation revising the statute text to restore its preferred policy.",
       "choiceRationales": [
         "Pardon power belongs exclusively to the President for federal offenses, not to Congress for civil statutory decisions.",
-        "Article III explicitly forbids Congress from diminishing federal judges salaries during their continuance in office.",
+        "Article III bars Congress from cutting judges' pay while they serve, and Congress cannot force a rehearing; because the ruling read a statute, Congress can simply amend that statute by ordinary legislation.",
         "When the Supreme Court bases a ruling on statutory interpretation rather than constitutional invalidation, Congress can pass ordinary legislation revising the statute text to restore its preferred policy.",
         "Removing a federal judge requires impeachment by the House AND conviction by a two-thirds vote of the Senate for high crimes or misdemeanors."
       ],
@@ -43171,10 +43171,10 @@
       "answerIndex": 1,
       "rationale": "Because the Constitution is supreme over ordinary statutes, Congress cannot overturn a constitutional holding with a regular bill; formal checks include proposing an Article V constitutional amendment, altering judicial appointments over time, or modifying non-constitutional appellate jurisdiction.",
       "choiceRationales": [
-        "Executive orders cannot override Supreme Court interpretations of the U.S. Constitution.",
+        "An executive order directs executive officials and cannot override the Supreme Court's reading of the Constitution; only a constitutional amendment or a later Court decision can displace such a holding.",
         "Because the Constitution is supreme over ordinary statutes, Congress cannot overturn a constitutional holding with a regular bill; formal checks include proposing an Article V constitutional amendment, altering judicial appointments over time, or modifying non-constitutional appellate jurisdiction.",
-        "Under the Supremacy Clause, state governors cannot nullify or overturn federal constitutional precedents.",
-        "A unilateral House resolution has no legal power to suspend Supreme Court constitutional decisions."
+        "The Supremacy Clause makes the Constitution, as the Court interprets it, binding on the states, so governors cannot overturn or nullify a ruling by proclamation, whether acting jointly or alone.",
+        "A one-chamber resolution has no force of law, and the Speaker has no power over court rulings; Congress's real options are proposing an amendment or using its checks over the courts' size and jurisdiction."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -43271,8 +43271,8 @@
       "choiceRationales": [
         "Following President Garfield assassination by a disappointed office-seeker, the Pendleton Act replaced the nineteenth-century spoils (patronage) system with a professional merit-based civil service selected by exams and insulated from arbitrary partisan firing.",
         "Senate confirmation applies to senior presidential appointees (such as secretaries and commissioners), not rank-and-file civil servants.",
-        "Independent regulatory commissions remain insulated from direct day-to-day House management.",
-        "Cabinet departments expanded rather than disappeared after merit reform professionalized their career workforce."
+        "The Pendleton Act said nothing about regulatory commissions, which mostly came later; it created a merit-based civil service with competitive exams, replacing jobs handed out for political loyalty.",
+        "The Pendleton Act kept every cabinet department and changed how their employees were hired, using merit exams in place of patronage; the federal workforce became more professional, not privatized."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -43367,7 +43367,7 @@
       "answerIndex": 3,
       "rationale": "Unlike a rigid three-sided iron triangle (agency, congressional committee, and one dominant interest group), an issue network is a broader, more fluid coalition of policy specialists, advocates, journalists, and officials who mobilize around contested issues.",
       "choiceRationales": [
-        "Judicial conferences address court administration and never draft constitutional amendments or environmental rules.",
+        "Judicial conferences handle court administration, and no court drafts constitutional amendments; the shifting mix of scientists, advocates, lobbyists, journalists and subcommittees around one rule is an open policy network.",
         "An iron triangle describes a tight, closed three-way alliance insulated from outside challengers rather than wide, fluid stakeholder competition.",
         "A patronage machine allocates government jobs for political loyalty rather than convening technical experts and advocacy groups on rulemaking.",
         "Unlike a rigid three-sided iron triangle (agency, congressional committee, and one dominant interest group), an issue network is a broader, more fluid coalition of policy specialists, advocates, journalists, and officials who mobilize around contested issues."
@@ -43468,7 +43468,7 @@
         "Under the Administrative Procedure Act, agency rules require public notice-and-comment and remain subject to federal judicial review.",
         "Congress is constitutionally free to write detailed numeric standards whenever it chooses; delegation is a practical choice, not a ban.",
         "Because lawmakers lack specialized technical capacity across thousands of regulatory fields, Congress delegates discretionary rulemaking authority so career agency experts can translate broad statutory mandates into detailed, updatable standards through notice-and-comment procedures.",
-        "Agencies cannot levy taxes; taxing power remains constitutionally vested in Congress under Article I."
+        "Delegation lets agencies write detailed technical rules under a statute; it does not hand over the taxing power, which the Constitution gives to Congress, and agency rules must stay within the statute."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -43566,7 +43566,7 @@
         "The Supreme Court hears legal appeals challenging commission rules but does not manage or operate regulatory commissions.",
         "Independent regulatory commissions use bipartisan membership requirements, staggered fixed terms, and for-cause removal protections to shield technical economic and market oversight from sudden partisan White House interference.",
         "Presidents can dismiss cabinet secretaries at will, whereas independent commissioners enjoy statutory protection against arbitrary dismissal.",
-        "Most independent regulatory commissions remain accountable to Congress through oversight hearings and appropriations."
+        "Most independent commissions still depend on annual appropriations and face oversight hearings; staggered terms and bipartisan seats insulate their decisions from sudden partisan pressure, not their budgets from Congress."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -43663,8 +43663,8 @@
       "choiceRationales": [
         "Congress holds the federal bureaucracy accountable through committee oversight hearings, subpoenas, Government Accountability Office audits, statutory rewrites, and appropriations conditions (power of the purse).",
         "Executive privilege is invoked by presidents to resist disclosure, not exercised by congressional committees investigating agency performance.",
-        "Judicial review is exercised by federal courts, not by congressional committees holding oversight hearings.",
-        "Congressional oversight uses hearings, budgets, and statutory controls rather than unilateral impeachment of career staff."
+        "Judicial review is the courts' power to strike down laws in actual cases; Congress holding subpoena hearings and attaching budget riders is legislative oversight, not a court ruling on a statute.",
+        "Impeachment by the House only charges an official, and removal requires conviction in a Senate trial; the committees here are using hearings, subpoenas and funding riders to oversee the agency, not to remove anyone."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -43762,7 +43762,7 @@
         "Veto overrides apply to presidential vetoes of congressional bills; Congress checks agency rules through new statutes or the Congressional Review Act.",
         "OMB reviews proposed rules and prepares executive budgets for the president, but holds zero impeachment power.",
         "Under the Administrative Procedure Act and judicial review, federal courts examine whether agency rules stay within statutory authority and reasoned decision-making; rules violating explicit statutory mandates can be struck down.",
-        "Interstate compacts cannot amend federal statutes enacted by Congress under the Supremacy Clause."
+        "Interstate compacts are agreements among states and cannot change a federal statute; a claim that a rule breaks the Clean Air Act's requirements is decided by federal courts reviewing the agency's action."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -43860,10 +43860,10 @@
       "answerIndex": 1,
       "rationale": "American policymaking moves through sequential interbranch checks: Congress enacts statutory frameworks, the President approves or vetoes them, executive agencies implement rules, and federal courts adjudicate statutory and constitutional legality.",
       "choiceRationales": [
-        "All three branches plus the bureaucracy participate actively in this sequence, disproving unchecked legislative supremacy.",
+        "The sequence shows each branch acting in turn: Congress passes, the president signs, the agency implements and a court hears the challenge, which is shared power, not one branch ruling alone.",
         "American policymaking moves through sequential interbranch checks: Congress enacts statutory frameworks, the President approves or vetoes them, executive agencies implement rules, and federal courts adjudicate statutory and constitutional legality.",
         "The agency acts only to implement rules under Congress enacted statute and remains subject to federal judicial review.",
-        "Federal healthcare programs and statutory pricing rules exemplify cooperative/national authority rather than pure dual federalism."
+        "Dual federalism describes separate state and federal spheres; here every actor is federal, and the sequence shows interaction among the national branches, not a ban on federal health regulation."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -43961,9 +43961,9 @@
       "answerIndex": 3,
       "rationale": "In Federalist No. 51, Madison emphasized that dividing power across bicameral chambers, an independent executive, and an independent judiciary creates deliberate institutional friction so major policies require durable broad consensus rather than impulsive faction.",
       "choiceRationales": [
-        "Federal courts resolve legal cases and controversies and never draft or pass annual federal budgets.",
+        "Courts decide cases and never draft budgets, which Congress passes; the Framers accepted slower lawmaking so that separated branches would check one another and major laws would need broad agreement.",
         "The Framers did not design the Constitution around permanent single-party rule and were deeply skeptical of organized factions.",
-        "Article I vests domestic taxing and spending exclusively in Congress, not in unilateral presidential decrees.",
+        "Article I gives the taxing power to Congress, and revenue bills must start in the House; the Framers deliberately denied presidents unilateral lawmaking so that the branches would check each other.",
         "In Federalist No. 51, Madison emphasized that dividing power across bicameral chambers, an independent executive, and an independent judiciary creates deliberate institutional friction so major policies require durable broad consensus rather than impulsive faction."
       ],
       "references": [
@@ -44363,8 +44363,8 @@
       "choiceRationales": [
         "Tinker occurred in public schools (not private malls), while Schenck involved wartime mailing of anti-conscription circulars to draftees.",
         "In Tinker, students wore black armbands peacefully without materially disrupting schoolwork, so silent symbolic protest was protected; in Schenck, Justice Holmes ruled that wartime leaflets urging draft resistance created a \"clear and present danger\" Congress could prevent.",
-        "Tinker involved peaceful, non-violent symbolic armbands, whereas Schenck did not involve silent classroom badges.",
-        "The Court consistently upholds content-neutral time, place, and manner regulations alongside narrow speech limits."
+        "Tinker protected peaceful black armbands that caused no material disruption, and Schenck upheld convictions for leaflets opposing the wartime draft; neither case fits this description of threats or badges.",
+        "Neither case removed limits on speech; Schenck actually upheld punishment for speech, and courts continue to allow reasonable content-neutral time, place and manner rules."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -44463,7 +44463,7 @@
       "choiceRationales": [
         "Under Tinker v. Des Moines, public school students retain First Amendment symbolic speech rights at school; administrators may not censor expression based on mere discomfort or desire to avoid controversy absent evidence of material and substantial disruption.",
         "Schenck upheld wartime restrictions on obstructing military conscription and does not justify censoring peaceful civic ribbons.",
-        "Green ribbons protesting a park closure are political expression rather than state-sponsored religious prayer.",
+        "Engel v. Vitale concerns government-sponsored prayer under the Establishment Clause; students quietly wearing ribbons about a park closure is their own political expression, not a religious exercise.",
         "Gideon v. Wainwright guarantees appointed counsel for indigent criminal defendants in felony trials, not school suspension hearings."
       ],
       "references": [
@@ -44662,7 +44662,7 @@
       "rationale": "While Heller applied the individual right to keep a handgun at home for self-defense against the federal enclave of Washington, D.C., McDonald v. Chicago selectively incorporated that right through the Fourteenth Amendment Due Process Clause so it binds state and local governments.",
       "choiceRationales": [
         "While Heller applied the individual right to keep a handgun at home for self-defense against the federal enclave of Washington, D.C., McDonald v. Chicago selectively incorporated that right through the Fourteenth Amendment Due Process Clause so it binds state and local governments.",
-        "McDonald invalidated Chicago handgun ban rather than upholding municipal bans under the Tenth Amendment.",
+        "McDonald struck down Chicago's handgun ban rather than upholding it; it applied the Second Amendment right recognized in Heller to state and local governments, so the Tenth Amendment could not shield the ban.",
         "The Court explicitly noted that incorporation does not eliminate longstanding regulatory measures such as prohibitions on felons or commercial conditions.",
         "Both Heller and McDonald recognized an individual self-defense right rather than restricting the amendment solely to organized militias."
       ],
@@ -44761,7 +44761,7 @@
       "answerIndex": 3,
       "rationale": "Surveillance statutes like metadata collection highlight the enduring constitutional balance in Unit 3 between safeguarding individual privacy and Fourth Amendment protections against unreasonable searches versus empowering government to maintain public order and security.",
       "choiceRationales": [
-        "Article III provides appointed life-tenured federal judges regardless of national-security surveillance debates.",
+        "Federal judges are appointed by the president and confirmed by the Senate, and surveillance debates do not change that; the tension here is between national security and Fourth Amendment privacy.",
         "Bicameralism versus unicameralism is a structural legislative question from Unit 1 and Unit 2, unrelated to Fourth Amendment surveillance.",
         "Article I, Section 10 explicitly bars states from coining money and has no relation to warrantless telecommunications metadata.",
         "Surveillance statutes like metadata collection highlight the enduring constitutional balance in Unit 3 between safeguarding individual privacy and Fourth Amendment protections against unreasonable searches versus empowering government to maintain public order and security."
@@ -44961,7 +44961,7 @@
       "answerIndex": 3,
       "rationale": "In Gideon v. Wainwright (1963), the Supreme Court unanimously incorporated the Sixth Amendment right to counsel through the Fourteenth Amendment, holding that states must appoint defense attorneys for indigent defendants facing felony charges—not merely capital offenses.",
       "choiceRationales": [
-        "Wisconsin v. Yoder addressed Free Exercise exemptions from compulsory schooling rather than criminal procedure.",
+        "Wisconsin v. Yoder granted Amish families a religious exemption from compulsory schooling; it says nothing about criminal trials or a defendant's right to a lawyer, which is a Sixth Amendment question.",
         "McDonald v. Chicago incorporated the Second Amendment right to keep and bear arms rather than Sixth Amendment trial counsel.",
         "New York Times Co. v. United States addressed prior restraint on newspaper publication rather than indigent criminal defense.",
         "In Gideon v. Wainwright (1963), the Supreme Court unanimously incorporated the Sixth Amendment right to counsel through the Fourteenth Amendment, holding that states must appoint defense attorneys for indigent defendants facing felony charges—not merely capital offenses."
@@ -45269,8 +45269,8 @@
       "choiceRationales": [
         "By freeing enslaved people in rebelling states as a wartime executive measure and rededicating the nation at Gettysburg to the Declaration proposition that \"all men are created equal,\" Lincoln framed the constitutional foundation later codified in the Thirteenth, Fourteenth, and Fifteenth Amendments.",
         "Neither document altered the Electoral College; direct election of Senators arrived much later via the Seventeenth Amendment in 1913.",
-        "The Fourteenth Amendment extended citizenship and equal protection across all states, not merely federal territories.",
-        "Lincoln forcefully rejected state nullification and secession, asserting the perpetual Union and national constitutional supremacy."
+        "Both documents came in 1863, five years before the Fourteenth Amendment was ratified in 1868, and that amendment applies to every state; Lincoln's words pointed toward broader equality, not territorial limits.",
+        "Lincoln rejected nullification and secession and fought to preserve the Union; in 1863 there was not yet any federal civil rights act to nullify, since the first ones came during Reconstruction."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -45370,7 +45370,7 @@
       "rationale": "Because courts lack the power of the purse and executive enforcement agencies, many states resisted Brown with \"massive resistance.\" Congress used its Commerce Clause, spending, and Fifteenth Amendment enforcement powers in 1964 and 1965 to outlaw public-accommodations bias, withhold federal funds from segregated schools, and ban discriminatory voting tests.",
       "choiceRationales": [
         "The First Amendment took effect upon ratification in 1791, over a century before the 1960s civil rights statutes.",
-        "Brown struck down state-mandated segregation in public elementary and secondary schools, not solely private universities.",
+        "Brown struck down state-required segregation in public elementary and secondary schools, not private universities; the later statutes were needed because many states resisted Brown and courts could not enforce it alone.",
         "The Supreme Court never repealed Brown; instead it reaffirmed desegregation orders in cases like Cooper v. Aaron (1958).",
         "Because courts lack the power of the purse and executive enforcement agencies, many states resisted Brown with \"massive resistance.\" Congress used its Commerce Clause, spending, and Fifteenth Amendment enforcement powers in 1964 and 1965 to outlaw public-accommodations bias, withhold federal funds from segregated schools, and ban discriminatory voting tests."
       ],
@@ -45473,7 +45473,7 @@
       "rationale": "Counter-majoritarian judicial review enables federal courts to invalidate state statutes and popular referendums that violate incorporated First Amendment religious freedom or Fourteenth Amendment equal protection guarantees.",
       "choiceRationales": [
         "The House Rules Committee manages floor debate on federal bills and cannot review local zoning referendums.",
-        "Under the Supremacy Clause, state referendums cannot override individual rights incorporated through the Fourteenth Amendment.",
+        "The Tenth Amendment reserves powers to the states but cannot let them override rights the Fourteenth Amendment applies to the states; a referendum is state action and must respect religious freedom like any statute.",
         "Counter-majoritarian judicial review enables federal courts to invalidate state statutes and popular referendums that violate incorporated First Amendment religious freedom or Fourteenth Amendment equal protection guarantees.",
         "Presidents—not the Vice President—issue signing statements, and only on federal legislation rather than state ballot measures."
       ],
@@ -45575,7 +45575,7 @@
         "Routine university rules (such as GPA or residency fees) trigger rational-basis review rather than strict scrutiny.",
         "Because race is a suspect classification under the Equal Protection Clause, any government program using racial criteria faces strict scrutiny—the highest judicial standard—requiring proof of a compelling governmental interest and narrowly tailored means.",
         "Strict scrutiny is the most demanding standard of review and frequently invalidates challenged classifications rather than deferring automatically.",
-        "Economic regulations on corporations generally receive deferential rational-basis review, not strict scrutiny."
+        "Strict scrutiny is the most demanding test and is reserved for suspect classifications like race and for fundamental rights; ordinary economic regulations get the deferential rational basis test instead."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -45675,7 +45675,7 @@
         "Americans broadly share core values—individualism, equality of opportunity, free enterprise, rule of law, and limited government—but liberals and conservatives interpret how best to balance government action versus market freedom to realize those ideals.",
         "Disagreeing over tuition subsidies versus tax cuts reflects differing ideological priorities within—not rejection of—constitutional rule of law.",
         "Survey research shows wide American consensus on core democratic values even amid strong partisan polarization over policy methods.",
-        "Core political values directly shape domestic debates over taxation, education, healthcare, and regulation."
+        "Core values such as equality of opportunity and individualism shape domestic fights over taxes, schools and health care; the disagreement here is about which policies best serve values both voters share."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -45870,7 +45870,7 @@
       "choiceRationales": [
         "This reverses the two concepts: age-linked shifts across all cohorts are lifecycle effects, while permanent cohort differences are generational effects.",
         "Lifecycle effects occur as individuals change attitudes when passing through shared life stages (such as retirement and Medicare eligibility), whereas generational effects leave a lasting ideological imprint on a specific cohort shaped by a defining historical era.",
-        "Systematic, replicated patterns across longitudinal cohorts reflect real demographic dynamics rather than random sampling error.",
+        "Sampling error is random and would not produce the same pattern in survey after survey; consistent shifts at age 60 and a lasting Depression-era imprint are real lifecycle and generational patterns.",
         "Here cohorts differ durably by birth era and age stage rather than moving identically in one election cycle."
       ],
       "references": [
@@ -45966,7 +45966,7 @@
       "answerIndex": 3,
       "rationale": "Major political crises—such as the Great Depression, Vietnam, Watergate, 9/11, and the 2008 financial crisis—act as formative political events that leave durable shifts in citizens ideological views and institutional trust.",
       "choiceRationales": [
-        "Severe economic downturns typically erode rather than boost public confidence in incumbent political institutions.",
+        "Recessions usually lower trust in incumbents and institutions rather than raise it, and the question describes a lasting drop after Vietnam and Watergate, showing how major crises can depress trust for decades.",
         "While brief \"rally around the flag\" spikes fade, systemic scandals like Watergate produced multi-decade declines in political trust.",
         "Constitutional structure stayed unchanged between 1964 and 1976 while political trust plunged sharply in response to real-world events.",
         "Major political crises—such as the Great Depression, Vietnam, Watergate, 9/11, and the 2008 financial crisis—act as formative political events that leave durable shifts in citizens ideological views and institutional trust."
@@ -46360,8 +46360,8 @@
       "choiceRationales": [
         "The higher uncertainty comes mathematically from smaller subgroup sample size (n = 100), not from subgroup dishonesty.",
         "Because approximate 95 percent margin of error scales inversely with sqrt(n) (1/sqrt(1600) = 0.025 = 2.5% versus 1/sqrt(100) = 0.10 = 10.0%), cutting sample size by a factor of 16 quadruples the margin of error, making narrow subgroup differences statistically unreliable.",
-        "Margin of error grows larger—not smaller—when sample size decreases.",
-        "The FCC does not prohibit news organizations from reporting demographic crosstabs from public opinion surveys."
+        "Margin of error grows as the sample gets smaller, because it scales with one over the square root of n; going from 1,600 to 100 respondents widens it from about 2.5 to about 10 points.",
+        "The FCC does not regulate which poll results news outlets may report, and subgroup crosstabs are published all the time; the real issue is that a subgroup of 100 carries a much larger margin of error."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -46558,10 +46558,10 @@
       "answerIndex": 2,
       "rationale": "In The Wealth of Nations, Adam Smith argued that competitive markets, division of labor, and voluntary exchange guided by the \"invisible hand\" allocate resources more efficiently than heavy mercantilist controls and state monopolies.",
       "choiceRationales": [
-        "Smith argued for freer trade and specialization rather than high mercantilist tariff barriers.",
-        "Smith criticized state-directed mercantilist monopolies and price controls as less efficient than decentralized market competition.",
+        "Smith attacked mercantilist tariffs and trade barriers and argued that freer trade and specialization increase national wealth; high tariffs that halt foreign trade are the policy he criticized.",
+        "Smith argued that wages and prices set through competition and voluntary exchange allocate resources better than state direction; he criticized government-granted monopolies and controls, not markets.",
         "In The Wealth of Nations, Adam Smith argued that competitive markets, division of labor, and voluntary exchange guided by the \"invisible hand\" allocate resources more efficiently than heavy mercantilist controls and state monopolies.",
-        "Countercyclical federal deficit spending is a twentieth-century Keynesian concept rather than Adam Smith 1776 thesis."
+        "Using deficit spending to drive output is a twentieth-century Keynesian idea, not Smith's 1776 argument; Smith located the source of national wealth in the division of labor and competitive markets."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -46659,8 +46659,8 @@
       "rationale": "Ideological sorting and polarization reduce the pool of moderate swing lawmakers needed for bipartisan compromise, increasing legislative gridlock during divided government and pushing leaders toward simple-majority reconciliation bills or unilateral executive actions.",
       "choiceRationales": [
         "Ideological sorting and polarization reduce the pool of moderate swing lawmakers needed for bipartisan compromise, increasing legislative gridlock during divided government and pushing leaders toward simple-majority reconciliation bills or unilateral executive actions.",
-        "Disappearing moderate overlap makes building two-thirds bipartisan veto-override coalitions far harder rather than more frequent.",
-        "Party-line unity scores on roll-call votes have risen to historic highs as ideological overlap declined.",
+        "Veto overrides need two-thirds of both chambers, which depends on cross-party votes; as moderates disappear those coalitions become rarer, so overrides grow less common, not routine.",
+        "Party-line voting has risen, not fallen, as the parties sorted ideologically; with few members left in the middle, most major floor votes now split largely along party lines.",
         "Minority parties have used the Senate filibuster more frequently, not voluntarily abolished it across legislative bills."
       ],
       "references": [
@@ -46758,8 +46758,8 @@
       "answerIndex": 3,
       "rationale": "Modern liberals typically view federal regulation and public investment as necessary to correct market failures like pollution, whereas conservatives emphasize limiting regulatory burdens and relying on private-sector market innovation and tax relief.",
       "choiceRationales": [
-        "Neither traditional American liberal nor conservative frameworks call for states to nationalize all private utilities.",
-        "Congress regularly enacts energy tax credits under its Article I taxing and spending power.",
+        "Neither mainstream liberals nor conservatives propose that states nationalize all utilities, and the two lawmakers clearly disagree; their plans differ over federal caps and subsidies versus deregulation and tax credits.",
+        "No constitutional rule bars tax credits; Congress grants them through its Article I taxing power, and the conservative proposal itself relies on them, so the difference is ideological, not legal.",
         "The Supreme Court limits agency overreach beyond statutory text but has not abolished EPA authority under the Clean Air Act.",
         "Modern liberals typically view federal regulation and public investment as necessary to correct market failures like pollution, whereas conservatives emphasize limiting regulatory burdens and relying on private-sector market innovation and tax relief."
       ],
@@ -46860,8 +46860,8 @@
       "choiceRationales": [
         "Congress holds constitutional fiscal authority over budgets and taxes, while the Federal Reserve conducts independent monetary policy.",
         "Keynesian fiscal policy uses congressional and presidential taxing and spending tools (stimulus spending or targeted tax cuts) to boost aggregate demand, while independent Federal Reserve monetary policy lowers interest rates and expands credit supply to stimulate borrowing and investment.",
-        "Raising taxes and interest rates are contractionary anti-inflation steps that would deepen—not alleviate—a recession.",
-        "Eliminating unemployment insurance cuts automatic fiscal stabilizers during a downturn, contradicting Keynesian demand support."
+        "Raising taxes and raising interest rates both cool the economy and are used against inflation; in a recession they would deepen the slump, the opposite of the Keynesian and Federal Reserve responses.",
+        "The Federal Reserve has no power over unemployment insurance, and cutting it in a recession would remove an automatic stabilizer that supports spending, the opposite of a Keynesian response."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -46960,7 +46960,7 @@
       "choiceRationales": [
         "Mercantilism relied on state monopolies and trade restrictions rather than tax-rate cuts to spur private domestic investment.",
         "Keynesian economics focuses primarily on stimulating consumer and government aggregate demand during recessions rather than deregulation.",
-        "Command planning replaces private investment decisions with state production mandates, the opposite of supply-side deregulation.",
+        "Command planning has government set production quotas in place of private decisions; the senator wants lower taxes and lighter rules so that private firms choose to invest more, which is the reverse.",
         "Supply-side economics contends that cutting marginal tax rates and regulatory barriers boosts incentives to work, save, and invest, expanding aggregate supply and overall economic output."
       ],
       "references": [
@@ -47154,7 +47154,7 @@
       "answerIndex": 1,
       "rationale": "Conservatives emphasize market competition (vouchers, charter choice) and decentralized state control (block grants), whereas liberals emphasize federal equity funding (Title I) to narrow resource gaps across public school districts.",
       "choiceRationales": [
-        "Neither party advocates letting federal courts manage local school calendars.",
+        "Neither side proposes that courts set school calendars, which are local decisions; the real divide is between market choice with local control and targeted federal funding for public schools.",
         "Conservatives emphasize market competition (vouchers, charter choice) and decentralized state control (block grants), whereas liberals emphasize federal equity funding (Title I) to narrow resource gaps across public school districts.",
         "Public education is a core reserved state power under the Tenth Amendment with no constitutional ban.",
         "Both states and localities rely heavily on state income/sales taxes and local property taxes to finance public K-12 schools."
@@ -47256,7 +47256,7 @@
       "choiceRationales": [
         "Voting access expanded constitutionally across the Fifteenth Amendment (prohibiting racial denial, 1870), Nineteenth Amendment (women suffrage, 1920), Twenty-Fourth Amendment (banning federal poll taxes, 1964), and Twenty-Sixth Amendment (lowering voting age to 18, 1971).",
         "Direct election of Senators was established by the Seventeenth Amendment (1913), not the Twenty-Sixth, and the other pairings are scrambled.",
-        "Presidential two-term limits belong to the Twenty-Second Amendment (1951), not the Twenty-Sixth Amendment.",
+        "This mixes up the amendments: the Fifteenth barred racial denial, the Nineteenth denial based on sex, the Twenty-Sixth set the voting age at eighteen, and presidential term limits come from the Twenty-Second.",
         "D.C. electoral votes belong to the Twenty-Third Amendment (1961), while literacy tests were outlawed by the Voting Rights Act of 1965."
       ],
       "references": [
@@ -47354,8 +47354,8 @@
       "answerIndex": 3,
       "rationale": "Retrospective voters evaluate incumbents based on past economic and governance outcomes—rewarding perceived success with reelection and punishing downturns by voting for the challenger.",
       "choiceRationales": [
-        "The prompt states the decision rests on unemployment and infrastructure outcomes, not shared demographic traits.",
-        "The voter explicitly holds no party affiliation, ruling out habitual party-line voting.",
+        "Descriptive voting means choosing a candidate who shares your background; this voter decided based on rising unemployment and failing bridges, which is a judgment about the governor's performance.",
+        "The voter has no party affiliation, so habitual party loyalty cannot explain the choice; the vote was a reaction to unemployment and road conditions during the governor's term.",
         "Prospective voting centers on comparing candidates future promises rather than penalizing an incumbent past performance record.",
         "Retrospective voters evaluate incumbents based on past economic and governance outcomes—rewarding perceived success with reelection and punishing downturns by voting for the challenger."
       ],
@@ -47452,10 +47452,10 @@
       "answerIndex": 2,
       "rationale": "Dividing 2.7 million ballots by 5.0 million VAP yields 54.0 percent, whereas dividing 2.7 million by 4.5 million VEP yields 60.0 percent. Political scientists prefer VEP because excluding ineligible residents avoids artificially understating actual turnout.",
       "choiceRationales": [
-        "2.7 million divided by 4.5 million equals exactly 0.60 (60.0 percent), not 50.0 percent.",
+        "The VAP figure is right, but 2.7 million divided by the 4.5 million eligible voters is 0.60, so VEP turnout is 60.0 percent; 50 percent would need only 2.25 million ballots.",
         "Because VEP is smaller than VAP, VEP turnout (60.0 percent) is always higher than VAP turnout (54.0 percent), not lower.",
         "Dividing 2.7 million ballots by 5.0 million VAP yields 54.0 percent, whereas dividing 2.7 million by 4.5 million VEP yields 60.0 percent. Political scientists prefer VEP because excluding ineligible residents avoids artificially understating actual turnout.",
-        "2.7 million divided by 5.0 million equals 54.0 percent rather than 45.0 percent."
+        "The VEP figure is right, but 2.7 million divided by the 5.0 million voting-age residents is 0.54, so VAP turnout is 54.0 percent; 45 percent would need only 2.25 million ballots."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -47550,10 +47550,10 @@
       "answerIndex": 1,
       "rationale": "Presidential elections generate far greater media coverage, campaign spending, voter-registration drives, and perceived national stakes, motivating occasional voters who often stay home during lower-salience midterm elections.",
       "choiceRationales": [
-        "All eligible registered voters may vote in midterm elections without any donor requirement.",
+        "No law limits midterm voting to donors; every eligible registered voter may vote, and turnout falls because midterms draw less media attention, mobilization and sense of national stakes.",
         "Presidential elections generate far greater media coverage, campaign spending, voter-registration drives, and perceived national stakes, motivating occasional voters who often stay home during lower-salience midterm elections.",
-        "The Electoral College operates solely in presidential elections and never awards bonus ballots in midterms.",
-        "States apply their early and mail-in voting statutes across both midterm and presidential election cycles."
+        "The Electoral College is used only to choose the president and gives no extra ballots to anyone; midterm turnout is lower because those contests are less visible, not because of electoral rules.",
+        "States offer early and mail voting in midterm years too; the turnout gap comes from lower media salience and weaker campaign mobilization when no presidential race is on the ballot."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -47651,9 +47651,9 @@
       "rationale": "Political parties serve as core linkage institutions by recruiting and nominating candidates, aggregating diverse citizen preferences into coherent policy platforms, mobilizing voters, and organizing legislative committees and majorities once in office.",
       "choiceRationales": [
         "Political parties serve as core linkage institutions by recruiting and nominating candidates, aggregating diverse citizen preferences into coherent policy platforms, mobilizing voters, and organizing legislative committees and majorities once in office.",
-        "Binding constitutional interpretation is performed by federal courts rather than political parties.",
+        "Interpreting the Constitution in binding rulings is the work of federal courts; a party links citizens to policy by nominating candidates, offering platforms, turning out voters and organizing majorities.",
         "Tax collection is an official government function carried out by the Internal Revenue Service, not political parties.",
-        "Criminal law enforcement is executed by public police and prosecutors, not private political party committees."
+        "Police and prosecutors enforce criminal warrants; parties are private political organizations, and their linkage role is connecting voters to officials through nominations, platforms and campaigns."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -47750,10 +47750,10 @@
       "answerIndex": 2,
       "rationale": "In an open primary, voters do not need prior party registration to choose a party ballot on primary day, enabling independent and crossover voters to participate and often incentivizing candidates to broaden appeals beyond the narrowest partisan base.",
       "choiceRationales": [
-        "Open primaries expand secret-ballot voter access rather than replacing elections with closed official conventions.",
+        "Switching to an open primary keeps the ballot and widens who may cast it; replacing voting with conventions of officials would narrow participation, the opposite of what the change does.",
         "Restricting primary ballots strictly to registered party members describes a closed primary, the system this state just replaced.",
         "In an open primary, voters do not need prior party registration to choose a party ballot on primary day, enabling independent and crossover voters to participate and often incentivizing candidates to broaden appeals beyond the narrowest partisan base.",
-        "Primaries select party nominees who still compete against rival nominees in the November general election."
+        "A primary only chooses each party's nominee; the winners still face each other on the November general election ballot, whether the primary was open or closed."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -47848,10 +47848,10 @@
       "answerIndex": 1,
       "rationale": "Expanding binding state primaries and caucuses shifted nomination power from party leaders to primary voters, encouraging candidate-centered campaigns driven by personal fundraising, polling, and media operations rather than party-boss patronage.",
       "choiceRationales": [
-        "Post-1968 McGovern-Fraser reforms broke—rather than strengthened—party boss control over convention delegates.",
+        "The post-1968 reforms did the opposite: binding primaries and caucuses took nominations away from party leaders bargaining at conventions and handed them to primary voters.",
         "Expanding binding state primaries and caucuses shifted nomination power from party leaders to primary voters, encouraging candidate-centered campaigns driven by personal fundraising, polling, and media operations rather than party-boss patronage.",
-        "Superdelegates account for only a minority of Democratic delegates and never eliminated state primary elections.",
-        "Candidates routinely raise their own campaign funds through individual donors and allied committees."
+        "Superdelegates are a minority of Democratic convention delegates, added in the 1980s, and they never replaced primaries; every state still holds a primary or caucus to award most delegates.",
+        "No party rule stops candidates from raising their own money; the reforms pushed candidates to build personal fundraising and media operations, which weakened the bosses' hold."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -47948,7 +47948,7 @@
       "choiceRationales": [
         "House seats are awarded district by district by voters, independent of which party wins the presidency.",
         "The Constitution never mentions political parties and places no legal cap on how many parties may form.",
-        "The U.S. House uses single-member plurality districts rather than proportional representation.",
+        "The House does not use proportional representation, and the 40 percent rule is invented; single-member plurality districts give the seat only to the top vote-getter, so minor parties usually win nothing.",
         "In single-member plurality districts, only the top vote-getter wins representation; minor parties finishing with 10 to 20 percent earn zero seats, creating strategic \"wasted vote\" incentives for voters and donors to coalesce around two major parties (Duverger law)."
       ],
       "references": [
@@ -48051,7 +48051,7 @@
         "Interest group membership is strictly voluntary and protected by First Amendment freedom of association; courts never fine non-members.",
         "Clean air is a non-excludable collective good; non-members cannot physically or legally be barred from enjoying cleaner air.",
         "Because public goods like clean air benefit everyone whether or not they contribute (the free-rider problem), interest groups attract dues-paying members through selective material benefits (discounts, insurance, publications) and purposive or solidary incentives.",
-        "Waiting for 100 percent participation would paralyze public-interest lobbying permanently."
+        "Waiting for every beneficiary to pay would mean never lobbying, since free riders can enjoy clean air without paying; groups instead offer member-only benefits to make joining worthwhile."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -48151,8 +48151,8 @@
       "rationale": "Committee testimony and drafting bill language for lawmakers represent direct \"insider\" lobbying, whereas media campaigns rallying constituents to contact legislators represent \"outsider\" grassroots lobbying.",
       "choiceRationales": [
         "Committee testimony and drafting bill language for lawmakers represent direct \"insider\" lobbying, whereas media campaigns rallying constituents to contact legislators represent \"outsider\" grassroots lobbying.",
-        "Neither federal lawsuits nor agency rulemaking is described in this congressional-advocacy scenario.",
-        "Redistricting and primary registration rules are state electoral procedures rather than interest-group lobbying tactics.",
+        "The group testified before a subcommittee and ran ads urging calls to senators; no lawsuit or agency rule appears, and interest groups cannot issue executive rules themselves.",
+        "Redistricting and primary voter rolls are state election processes run by officials; the group's testimony and ads are lobbying tactics aimed at Congress, inside and outside the Capitol.",
         "Amicus briefs target appellate courts and cloture votes are cast exclusively by U.S. Senators, not trade associations."
       ],
       "references": [
@@ -48250,9 +48250,9 @@
       "answerIndex": 3,
       "rationale": "When well-funded corporate interests enjoy advantages in campaign donations and congressional lobbying, resource-constrained groups leverage the judiciary—filing test cases and amicus briefs—to win binding constitutional or statutory interpretations.",
       "choiceRationales": [
-        "Federal courts still require actual plaintiffs with concrete Article III standing before hearing a lawsuit.",
-        "Courts decide cases on legal and constitutional merits rather than automatically favoring smaller-budget organizations.",
-        "Public-interest groups legally lobby Congress alongside business associations; litigation is a complementary strategic venue.",
+        "An amicus brief is filed by a non-party to argue a point in an existing case; the lawsuit still needs a plaintiff with Article III standing, so briefs add to a case rather than replace standing.",
+        "Courts decide cases on law and evidence, not on which side has less money; groups litigate because one well-argued case can secure rights that a small lobbying budget cannot win in Congress.",
+        "Public-interest groups may and do hire lobbyists; they turn to courts because litigation can cost less than matching industry's lobbying and campaign spending, not because lobbying is banned.",
         "When well-funded corporate interests enjoy advantages in campaign donations and congressional lobbying, resource-constrained groups leverage the judiciary—filing test cases and amicus briefs—to win binding constitutional or statutory interpretations."
       ],
       "references": [
@@ -48545,9 +48545,9 @@
       "rationale": "Incumbents enjoy high visibility, district staff performing constituent casework, official communications (franking), credit-claiming for local grants, often favorable district lines, and early PAC and donor fundraising that deter strong challengers.",
       "choiceRationales": [
         "Rival party and independent challengers regularly qualify for ballots; incumbents win because of structural advantages, not ballot bans.",
-        "House members face competitive election every two years with no constitutional ban on challengers.",
+        "House members face election every two years and any eligible candidate may challenge them; incumbents win mostly because of name recognition, casework, franking and fundraising edges.",
         "Incumbents enjoy high visibility, district staff performing constituent casework, official communications (franking), credit-claiming for local grants, often favorable district lines, and early PAC and donor fundraising that deter strong challengers.",
-        "Congressional races are privately financed rather than using mandatory public financing that eliminates challengers."
+        "Congressional campaigns are privately financed and no system shuts out challengers; incumbents win so often because they raise more money and are better known to voters."
       ],
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
@@ -48740,7 +48740,7 @@
       "answerIndex": 3,
       "rationale": "Modern candidate-centered campaigns rely heavily on professional data consultants and microtargeting to segment voter files and deliver customized issue appeals via digital platforms, raising campaign costs and narrowing shared public debate.",
       "choiceRationales": [
-        "Microtargeting relies on sophisticated digital analytics and paid media rather than nineteenth-century whistle-stop rallies.",
+        "Whistle-stop tours were train-based rallies of earlier eras, and conventions do not replace ads; this campaign buys data to send different digital ads to different voter groups.",
         "The FCC repealed the broadcast Fairness Doctrine in 1987, and it never regulated targeted online political advertising.",
         "Congressional candidates do not use federal public matching grants, and no federal law prohibits targeted online campaign messaging.",
         "Modern candidate-centered campaigns rely heavily on professional data consultants and microtargeting to segment voter files and deliver customized issue appeals via digital platforms, raising campaign costs and narrowing shared public debate."
@@ -48838,7 +48838,7 @@
       "answerIndex": 1,
       "rationale": "In Citizens United v. FEC, the Court struck down federal bans on independent political expenditures by corporations and unions as First Amendment political speech, catalyzing Super PACs that may raise and spend unlimited sums so long as they do not coordinate directly with candidates.",
       "choiceRationales": [
-        "Direct corporate treasury contributions to federal candidate committees remain strictly prohibited under federal campaign-finance law.",
+        "Citizens United dealt with independent spending, not contributions; corporations still may not give money directly from their treasuries to federal candidates' campaigns.",
         "In Citizens United v. FEC, the Court struck down federal bans on independent political expenditures by corporations and unions as First Amendment political speech, catalyzing Super PACs that may raise and spend unlimited sums so long as they do not coordinate directly with candidates.",
         "Striking down the 30- and 60-day BCRA electioneering-communications ban was the exact holding of Citizens United.",
         "Super PACs must disclose their donors to the FEC (unlike certain 501(c)(4) \"dark money\" social-welfare groups)."
@@ -48938,7 +48938,7 @@
       "choiceRationales": [
         "Combined primary and general direct PAC limits total $10,000 (giving 120x, not 240x), and Super PAC independent spending has no statutory ceiling.",
         "$1,200,000 / $10,000 = 120 (not 12), and Super PACs are legally forbidden from transferring funds directly into candidate campaign accounts.",
-        "Traditional PACs are explicitly permitted to make limited hard-money contributions directly to federal candidates.",
+        "The ratio is right, but traditional PACs may give candidates limited direct contributions, like the $5,000 per election here; the legal line concerns contribution caps and coordination, not a ban on giving.",
         "Dividing $1,200,000 by $10,000 equals 120 times the traditional PAC combined primary-and-general limit. Under FECA and Citizens United, traditional PACs face strict hard-money direct-contribution caps, whereas Super PACs may spend unlimited amounts independently provided they do not coordinate with the candidate."
       ],
       "references": [
@@ -49034,8 +49034,8 @@
       "answerIndex": 2,
       "rationale": "Horse-race (scorekeeper) journalism treats elections like sporting contests—highlighting who is ahead in polls, cash raised, and tactical stumbles—often crowding out in-depth analysis of policy platforms and governance records.",
       "choiceRationales": [
-        "The FEC regulates campaign finance disclosures rather than dictating how journalists allocate news airtime.",
-        "Watchdog journalism investigates official wrongdoing, abuse of power, or corruption rather than daily polling margins.",
+        "The FEC oversees campaign finance and disclosure, not news content, and no agency requires civic education coverage; the 70 percent focus on polls and gaffes is a newsroom choice.",
+        "Watchdog reporting investigates wrongdoing by officials; coverage built on daily poll margins, fundraising totals and gaffes treats the race as a contest instead of uncovering corruption.",
         "Horse-race (scorekeeper) journalism treats elections like sporting contests—highlighting who is ahead in polls, cash raised, and tactical stumbles—often crowding out in-depth analysis of policy platforms and governance records.",
         "Coverage of polling margins is a media framing choice rather than a partisan realignment toward third parties."
       ],
@@ -49132,7 +49132,7 @@
       "answerIndex": 1,
       "rationale": "High-choice digital and cable media environments enable ideologically oriented news consumption (selective exposure), reinforcing existing partisan beliefs inside echo chambers while deepening partisan divergence in trust toward mainstream journalism.",
       "choiceRationales": [
-        "Engagement-driven algorithms typically amplify emotionally resonant or ideologically confirming content rather than balanced counterarguments.",
+        "Engagement-driven algorithms tend to show users more of what they already click on, not balanced viewpoints, and no platform guarantees equal exposure; that is one reason selective exposure has grown.",
         "High-choice digital and cable media environments enable ideologically oriented news consumption (selective exposure), reinforcing existing partisan beliefs inside echo chambers while deepening partisan divergence in trust toward mainstream journalism.",
         "Survey data document widening partisan gaps and historically low overall confidence in national news media rather than unanimous trust.",
         "Congress has not nationalized local newspapers; private consolidation and digital disruption have instead shrunk many local newsrooms."

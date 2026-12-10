@@ -10,6 +10,8 @@ const units = [
   require('./unit3.cjs'),
   require('./unit4.cjs'),
   require('./unit5.cjs'),
+  // Items 261-480, read from the expander's deepening specs.
+  require('./expansion.cjs'),
 ];
 
 const enrichmentParts = [

@@ -140,7 +140,7 @@ describe('3. blending Stop audio + ok===false chain guards + read_passage isConn
     document.body.appendChild(root);
     try {
       const L = Object.assign({}, TH.DEFAULT_LABELS, TH.ADAPTERS.blending.labels);
-      let stops = 0, plays = 0;
+      let stops = 0, plays = 0, keyHandler = null;
       const item = {
         id: 'blending-1', word: 'cat', target: 'cat', instruction: 'i0', question: 'q0',
         sounds: ['s1', 's2', 's3'],
@@ -151,14 +151,17 @@ describe('3. blending Stop audio + ok===false chain guards + read_passage isConn
         soundGap: () => 0,
         play: () => { plays++; return Promise.resolve(false); },
         stop: () => { stops++; }, support: () => {}, announce: () => {}, isDone: () => false, attempts: () => 0,
+        keys: (fn) => { keyHandler = fn; },
         answer: () => 'correct',
       });
       await new Promise((r) => setTimeout(r, 30));
       // Opening failed on its very first clip -> halted instead of firing all 6 clips.
       expect(plays).toBe(1);
-      const stopBtn = root.querySelector('[data-stop-audio]');
-      expect(stopBtn).toBeTruthy();
-      stopBtn.click();
+      // 7a763f7390: the activity's own Stop audio button moved to the player's shared [data-player-stop-audio]
+      // button; inside the activity, Escape halts the sequence and calls ctx.stop().
+      expect(root.querySelector('[data-stop-audio]')).toBeNull();
+      expect(typeof keyHandler).toBe('function');
+      keyHandler('Escape');
       expect(stops).toBe(1);
     } finally {
       root.remove();

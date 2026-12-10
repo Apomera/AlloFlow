@@ -288,7 +288,7 @@ describe('live-session reward transport source contract', () => {
       liveDock.indexOf('// Students: delivery status'),
     );
     expect(panel).toContain('role="switch"');
-    expect(panel).toContain('aria-checked={havenRecognitionConfig.enabled}');
+    expect(panel).toContain('aria-checked={Boolean(havenRecognitionConfig.enabled)}'); // 07ab565373 coerces to a real boolean
     expect(panel).toContain("aria-label={t('allohaven.token_cap_aria') || 'AlloHaven per-student session token cap'}");
     expect(panel).toContain('It remains off by default.');
     expect(panel).toContain('skipped at session cap');

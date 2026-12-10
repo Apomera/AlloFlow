@@ -123,7 +123,14 @@ details.strand > :last-child { margin-bottom: 0.75rem; }
 .count-home .count-field { max-width: 22rem; }
 
 .paper { margin-top: 1.5rem; }
-.paper h3 { font-size: 1rem; }
+/* 2026-12-10: step 3 has two named groups under the ready file (What is in the file, How your class uses it). Paper and screen
+   opens the second group: its two card buttons on show, the rest in one fold. */
+.step-group { margin: 2rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: 1.0625rem; }
+.step-group + .summary-more { margin-top: 0.25rem; padding-top: 0; border-top: 0; }
+.step-group + .more { margin-top: 0.75rem; }
+.step-group + .paper { margin-top: 0.9rem; }
+.paper > .more { margin-top: 0.75rem; }
+.paper h3, .paper h4 { font-size: 1rem; }
 .paper-row { margin-top: 0.5rem; }
 .summary-more { margin-top: 1rem; }
 
@@ -353,3 +360,7 @@ details.strand > :last-child { margin-bottom: 0.75rem; }
   .batch, .more, details.strand, .quick, .group, .ws-ie-section, .ws-ie-item, .ws-ie-dist-chip, .math-mode-tab, #lit-cbm-timer-display[data-timer-state] { border-color: CanvasText; }
   .pill.is-on, .math-mode-tab.is-active, .quick-recipes .btn[aria-pressed="true"], .readiness-chip.is-accent { border: 2px solid Highlight; }
 }
+
+/* 2026-12-09: "More help choices", the fold under the three help choices in view (step 1). */
+.more-help > summary { cursor: pointer; padding: 0.6rem 0.2rem; font-weight: 600; color: var(--accent); }
+.more-help > .radio { display: flex; margin-top: 0.5rem; }

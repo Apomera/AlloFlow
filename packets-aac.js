@@ -292,7 +292,7 @@
     host.textContent = '';
     var codes = bilingual && Array.isArray(bilingual.SUPPORTED_LANGUAGES)
       ? bilingual.SUPPORTED_LANGUAGES
-      : ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa'];
+      : ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
     var map = (bilingual && bilingual.LANGUAGES) || {};
     codes.forEach(function (code) {
       var info = map[code] || { code: code, name: code.toUpperCase(), nativeName: '' };
@@ -502,7 +502,7 @@
     };
   }
 
-  var AAC_RTL_LANGS = { ar: 1, fa: 1, he: 1, ur: 1 };
+  var AAC_RTL_LANGS = { ar: 1, fa: 1, he: 1, ur: 1, ps: 1 };
   function aacTileTranslations(label, glossMap, homeLanguages) {
     if (!label || !glossMap || typeof glossMap !== 'object') return [];
     var target = String(label).replace(/\s+/g, ' ').trim().toLowerCase();
@@ -727,7 +727,7 @@
     body.push('</main>');
 
     var docLang = String((state && state.lang) || 'en').trim().toLowerCase() || 'en';
-    var docRtl = /^(ar|fa|he|ur)(?:-|$)/i.test(docLang);
+    var docRtl = /^(ar|fa|he|ur|ps)(?:-|$)/i.test(docLang);
     return '<!doctype html>\n<html lang="' + htmlEsc(docLang) + '"' + (docRtl ? ' dir="rtl"' : '') + '>\n<head>\n<meta charset="utf-8">\n'
       + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
       + '<meta name="referrer" content="no-referrer">\n'
@@ -1187,7 +1187,7 @@
           var glossN = Object.keys(parseGlossaryText(state.glossaryText)).length;
           lines.push('Family directions: ' + langs + (glossN ? (' \u00b7 Glossary: ' + glossN + (glossN === 1 ? ' term' : ' terms')) : '') + ' \u00b7 Non-scored communication support');
           lines.push('Printable support: includes paper communication backup and How-to-Use modeling guide.');
-          lines.push('Runs offline without generated text or network connections.');
+          lines.push('Runs offline on this device, with no network connections.');
           return lines.join('\n');
         },
       });
@@ -1450,7 +1450,7 @@
       ? draft.tokenReward.trim().slice(0, 60)
       : ((st && typeof st.tokenReward === 'string' && st.tokenReward.trim()) ? st.tokenReward.trim().slice(0, 60) : '');
     if (Array.isArray(draft.homeLanguages)) {
-      state.homeLanguages = draft.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c); });
+      state.homeLanguages = draft.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c); });
     } else {
       state.homeLanguages = (st && Array.isArray(st.defaultHomeLanguages)) ? st.defaultHomeLanguages.slice() : [];
     }

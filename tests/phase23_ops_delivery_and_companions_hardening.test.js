@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(process.cwd());
@@ -106,13 +107,13 @@ describe('Phase 23 — Track 1: Remote MCP Pilot Operational Scripts Hardening',
 
 describe('Phase 23 — Track 2: Core Delivery, Service Worker, Postbuild & Dev-Tools Hardening', () => {
   it('all 5 sw.js copies allow type==="default" (redirected shell precaching) and guard Vary:*, HTML fallbacks, and /api/', () => {
-    const swFiles = [
+    const swFiles = presentCopies([
       'desktop/web-app/public/sw.js',
       'app/sw.js',
       'desktop/web-app/public/app/sw.js',
       'desktop/web-app/build/sw.js',
       'desktop/app-build/sw.js',
-    ];
+    ]);
     for (const rel of swFiles) {
       const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
       expect(src, rel).toContain("response.type === 'default'");
@@ -162,11 +163,11 @@ describe('Phase 23 — Track 3: Companions, EdgeTTS Server & Packets Hardening',
       'classroom_import_app.js',
       'packets-results.js',
     ];
-    const targets = [
+    const targets = presentCopies([
       path.join(ROOT, 'desktop', 'web-app', 'public'),
       path.join(ROOT, 'desktop', 'web-app', 'build'),
       path.join(ROOT, 'desktop', 'app-build'),
-    ];
+    ]);
     for (const rel of mirrored) {
       const rootHash = sha256File(path.join(ROOT, rel));
       for (const t of targets) {

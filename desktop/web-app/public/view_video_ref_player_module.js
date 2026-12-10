@@ -330,23 +330,6 @@ function VideoRefPlayerOverlay({
       }
     };
   }, []);
-  React.useEffect(() => {
-    const input = rootRef.current && rootRef.current.querySelector('input[type=file]');
-    const picker = input && input.parentElement;
-    if (!input || !picker) return undefined;
-    picker.tabIndex = 0;
-    picker.setAttribute('role', 'button');
-    const activate = event => {
-      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      event.preventDefault();
-      try {
-        input.click();
-      } catch (_) {}
-    };
-    picker.addEventListener('keydown', activate);
-    return () => picker.removeEventListener('keydown', activate);
-  }, []);
   const loadStudioHelpers = () => new Promise((resolve, reject) => {
     try {
       if (window.__alloLazyVideoStudio) window.__alloLazyVideoStudio();
@@ -891,9 +874,8 @@ function VideoRefPlayerOverlay({
     }
   }, /*#__PURE__*/React.createElement("p", {
     className: "mb-2"
-  }, busy ? tr('video_ref.attach_busy') || 'Opening the file…' : tr('video_ref.attach_hint') || 'Have the downloaded file? Drop the .webm/.mp4 or .allopack here to play it on this device — nothing is uploaded.'), /*#__PURE__*/React.createElement("span", {
-    role: "button",
-    tabIndex: 0,
+  }, busy ? tr('video_ref.attach_busy') || 'Opening the file…' : tr('video_ref.attach_hint') || 'Have the downloaded file? Drop the .webm/.mp4 or .allopack here to play it on this device — nothing is uploaded.'), /*#__PURE__*/React.createElement("button", {
+    type: "button",
     "data-video-ref-choose-file": "true",
     className: "inline-flex items-center min-h-11 px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
     onClick: () => {
@@ -901,7 +883,7 @@ function VideoRefPlayerOverlay({
         attachInputRef.current?.click();
       } catch (_) {}
     }
-  }, tr('video_ref.attach_btn') || 'Choose file…', /*#__PURE__*/React.createElement("input", {
+  }, tr('video_ref.attach_btn') || 'Choose file…'), /*#__PURE__*/React.createElement("input", {
     ref: attachInputRef,
     type: "file",
     accept: "video/*,.webm,.mp4,.mov,.m4v,.mkv,.allopack",
@@ -911,7 +893,7 @@ function VideoRefPlayerOverlay({
       handleFile(event.target.files && event.target.files[0]);
       event.target.value = '';
     }
-  }))), !hostedUrl && !videoUrl && /*#__PURE__*/React.createElement("p", {
+  })), !hostedUrl && !videoUrl && /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-slate-600 mt-3"
   }, tr('video_ref.no_hosted_hint') || 'Tip: in Video Studio’s gallery you can paste a hosted link (YouTube/Drive/LMS) so colleagues can watch without the file.'))));
 }

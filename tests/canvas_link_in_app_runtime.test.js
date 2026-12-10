@@ -108,6 +108,6 @@ describe('in-app Canvas button reads release.json', () => {
   it('compiles in no share link, so a link change never alters this pinned module', () => {
     const literals = SOURCE.match(/https:\/\/share\.gemini\.google\/[A-Za-z0-9_-]+/g) || [];
     expect(literals).toEqual([]);
-    expect(SOURCE).toContain("window.open(canvasShareUrl, '_blank', 'noopener')");
+    expect(SOURCE).toContain("window.open(canvasShareUrl, '_blank', 'noopener,noreferrer')"); // 4486e116ec added noreferrer
   });
 });

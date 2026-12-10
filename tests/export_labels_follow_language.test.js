@@ -76,7 +76,10 @@ describe('export labels follow the app language', () => {
     ctrl.setAttribute('data-cs-copy-score', 'Bien: {correct}/{total}');
     ctrl.setAttribute('data-cs-copy-placed', '{item} → {category}');
     const strips = [...doc.querySelectorAll('.alloflow-cs-strip')];
-    strips[0].click();
+    // 4e4a4bf41b presents student strips in a stable hashed order, so pick the Fern strip by its text.
+    const fern = strips.find((strip) => strip.textContent.includes('Fern'));
+    expect(fern).toBeTruthy();
+    fern.click();
     doc.querySelector('.alloflow-cs-place-btn[data-place-for="a"]').click();
     const results = doc.querySelector('.alloflow-cs-results');
     expect(results.textContent).toBe('Fern → Plants');

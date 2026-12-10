@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -148,7 +149,7 @@ describe('Export Parity Wave 30 (Phase 16) — ODF 1.2 Code Whitespace, Read-Alo
     expect(readRepo('remediation_modules/view/05_pdf_audit_view_core.jsx')).toContain('_buildMoNavXhtml(title, epubLang, rtl, headings)');
     for (const rel of ['view_pdf_audit_module.js', 'document_narration_text_module.js', 'view_export_preview_module.js']) {
       const rootHash = sha256(rel);
-      for (const prefix of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+      for (const prefix of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
         expect(sha256(`${prefix}/${rel}`), `${prefix}/${rel} must match root SHA-256`).toBe(rootHash);
       }
     }

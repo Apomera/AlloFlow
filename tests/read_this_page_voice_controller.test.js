@@ -71,16 +71,18 @@ describe('Read This Page hands-free controller', () => {
 
     const panel = section('{/* @section READ_THIS_PAGE_PANEL', '{/* Footer Stats */}');
     expect(panel).toContain('ref={rtpPanelRef} tabIndex={-1}');
-    expect(panel).toContain("aria-busy={rtpPlaybackState === 'reading'}");
+    // 1f75aef80a: the panel is also busy while a selection is being read.
+    expect(panel).toContain("aria-busy={rtpPlaybackState === 'reading' || readingSelection}");
     expect(panel).toContain('onClick={closeReadThisPage}');
     expect(panel).toContain("aria-label={(t('common.close') || 'Close')");
   });
 
   it('routes panel controls and item activation through the shared controller', () => {
     const panel = section('{/* @section READ_THIS_PAGE_PANEL', '{/* Footer Stats */}');
-    expect(panel).toContain('const handleReadAll = () => readAllReadThisPage()');
-    expect(panel).toContain('const handleStop = () => stopReadThisPage()');
-    expect(panel).toContain('const handleItemClick = (idx) => _readThisPageItemAt(idx)');
+    // 1f75aef80a: each handler first cancels a running "read selection", then calls the same shared controller.
+    expect(panel).toMatch(/const handleReadAll = \(\) => \{[^}]*?setReadingSelection\(false\);\s*readAllReadThisPage\(\);\s*\};/);
+    expect(panel).toMatch(/const handleStop = \(\) => \{[\s\S]*?stopReadThisPage\(\);\s*\};/);
+    expect(panel).toMatch(/const handleItemClick = \(idx\) => \{[^}]*?setReadingSelection\(false\);\s*_readThisPageItemAt\(idx\);\s*\};/);
     expect(panel).not.toContain('handleReadAllLegacy');
     expect(panel).not.toContain('handleStopLegacy');
     expect(panel).not.toContain('handleItemClickLegacy');

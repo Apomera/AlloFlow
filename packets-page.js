@@ -27,73 +27,93 @@
   };
   openNamed();
   if (window.addEventListener) window.addEventListener('hashchange', openNamed);
-  // 5. Canonical "Switch maker" menu hydration + keyboard/outside-click/clamp behavior (2026-12-01).
-  //    Keeps every maker page's navigation in sync (including Literacy CBM and Collect by sealed QR)
+  // 5. Canonical "All tools" menu hydration + keyboard/outside-click/clamp behavior (2026-12-01).
+  //    Keeps every maker page's navigation in sync (including Reading Fluency Checks and Collect results by QR code)
   //    while leaving the static HTML <nav> intact as a <noscript> fallback.
+  //    2026-12-10: grouped by subject. The front door (packets.html) uses the same subject names for
+  //    its folds, so a tool sits under one heading wherever a teacher looks for it.
   var TOP_MENU_GROUPS = [
     {
-      label: 'Core Practice & Checks',
+      label: 'Reading & sounds',
       links: [
-        ['packets-make.html', 'Word Sounds'],
+        ['packets-make.html', 'Phonics & Sounds'],
         ['packets-sound-check.html', 'Sound Skills Check'],
-        ['packets-cat.html', 'Word Reading CAT'],
-        ['packets-literacy-cbm.html', 'Literacy CBM Checks'],
-        ['packets-vocab.html', 'Vocabulary'],
-        ['packets-math-practice.html', 'Math Fact Practice'],
-        ['packets-check.html', 'Math Check'],
+        ['packets-cat.html', 'Word Reading Check'],
+        ['packets-literacy-cbm.html', 'Reading Fluency Checks'],
+        ['packets-symbol-runner.html', 'Quick Naming'],
+        ['packets-maze.html', 'Maze Reading'],
         ['packets-read-along.html', 'Read-Along'],
-        ['packets-symbol-runner.html', 'Symbol Runner'],
       ],
     },
     {
-      label: 'Choice, Reading & STEM',
+      label: 'Vocabulary & writing',
       links: [
+        ['packets-vocab.html', 'Vocabulary'],
         ['packets-choice.html', 'Choice, Sort & Write'],
-        ['packets-maze.html', 'Maze Reading'],
+        ['packets-present-export.html', 'Present & print'],
+      ],
+    },
+    {
+      label: 'Math & STEM',
+      links: [
+        ['packets-math-practice.html', 'Math Fact Practice'],
+        ['packets-check.html', 'Math Check'],
         ['packets-manipulatives.html', 'Visual Math Manipulatives'],
         ['packets-stem-lab.html', 'STEM Quick Checks'],
       ],
     },
     {
-      label: 'Access, Life Skills & SEL',
+      label: 'Life skills, communication & focus',
       links: [
         ['packets-life-skills.html', 'Life Skills & Transition'],
         ['packets-aac.html', 'AAC Boards'],
-        ['packets-sel.html', 'Focus & UDL Toolkits'],
+        ['packets-sel.html', 'Focus & Calm-Down Tools'],
       ],
     },
     {
-      label: 'Playlists, Library & Results',
+      label: 'Packs & playlists',
       links: [
-        ['packets-playlist.html', 'Unit Playlists'],
         ['packets-packs.html', 'Starter Pack Library'],
-        ['packets-compile.html', 'Compile Activity'],
-        ['packets-present-export.html', 'Present & print'],
+        ['packets-playlist.html', 'Unit Playlists'],
+        ['packets-compile.html', 'Bring In from AlloFlow'],
+      ],
+    },
+    {
+      label: 'Results',
+      links: [
         ['packets-results.html', 'Add up results'],
-        ['packets-qr.html', 'Collect by sealed QR'],
+        ['packets-qr.html', 'Collect results by QR code'],
       ],
     },
   ];
   var currentFile = String((at && at.pathname) || '').split('/').pop().toLowerCase();
-  Array.prototype.forEach.call(document.querySelectorAll('details.top-menu > nav'), function (nav) {
+  // 2026-12-10: each subject is a real group (role="group", named by its label), so a screen reader says the subject a link
+  // belongs to. The label was hidden from assistive technology before, which left 22 links in one unbroken list.
+  Array.prototype.forEach.call(document.querySelectorAll('details.top-menu > nav'), function (nav, navIndex) {
     if (!nav || nav.hasAttribute('data-static-menu')) return;
     var existingCurrent = nav.querySelector('a[aria-current="page"]');
     var activeHref = (existingCurrent && existingCurrent.getAttribute('href')) || currentFile;
     if (activeHref) activeHref = String(activeHref).split('#')[0].split('?')[0].split('/').pop().toLowerCase();
     var frag = document.createDocumentFragment();
-    TOP_MENU_GROUPS.forEach(function (grp) {
+    TOP_MENU_GROUPS.forEach(function (grp, groupIndex) {
+      var box = document.createElement('div');
       var lbl = document.createElement('span');
+      var id = 'top-menu-g' + (navIndex ? navIndex + '-' : '') + (groupIndex + 1);
+      box.className = 'top-menu-group';
+      box.setAttribute('role', 'group');
+      box.setAttribute('aria-labelledby', id);
       lbl.className = 'top-menu-label';
-      lbl.setAttribute('aria-hidden', 'true');
+      lbl.id = id;
       lbl.textContent = grp.label;
-      frag.appendChild(lbl);
+      box.appendChild(lbl);
       grp.links.forEach(function (pair) {
         var a = document.createElement('a');
         a.href = pair[0];
         a.textContent = pair[1];
         if (activeHref && pair[0].toLowerCase() === activeHref) a.setAttribute('aria-current', 'page');
-        frag.appendChild(a);
+        box.appendChild(a);
       });
+      frag.appendChild(box);
     });
     nav.textContent = '';
     nav.appendChild(frag);

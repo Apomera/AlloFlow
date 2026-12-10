@@ -178,7 +178,8 @@ describe('Bug Sweep Wave 7 (2026-11-20) — 55 Fixes Regression Suite', () => {
         () => [],
         () => '',
         () => ({ tasks: [], cases: [], vignettes: [] }),
-        () => ({ topicRoutes: [], playbooks: [], sessions: [], sources: [] }),
+        // 6f07776b4d: search also indexes study-plan unit routes.
+        () => ({ topicRoutes: [], unitRoutes: [], playbooks: [], sessions: [], sources: [] }),
         () => ({ records: [] })
       );
       const pack = {

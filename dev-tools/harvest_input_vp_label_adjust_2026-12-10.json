@@ -1,0 +1,20 @@
+{
+  "export_preview.vp_adjust_dialog": "Adjust picture labels",
+  "export_preview.vp_adjust_instructions": "Drag a label or its anchor dot. Arrow keys move the focused one; hold Shift for bigger steps. Apply updates this document and saves the positions to the resource.",
+  "export_preview.vp_adjust_status_anchor": "Anchor for “{label}”: {x}% across, {y}% down",
+  "export_preview.vp_adjust_status_label": "Label “{label}”: {x}% across, {y}% down",
+  "export_preview.vp_adjust_anchor_aria": "Anchor point for “{label}”. Use the arrow keys to move it.",
+  "export_preview.vp_adjust_unnamed": "Label",
+  "export_preview.vp_adjust_label_aria": "Label “{label}”. Use the arrow keys to move it.",
+  "export_preview.vp_adjust_load_failed": "The picture failed to load. Close this and try again.",
+  "export_preview.vp_adjust_apply": "Apply",
+  "export_preview.vp_adjust_add_anchor": "Add anchor point",
+  "export_preview.vp_adjust_reset": "Reset",
+  "export_preview.vp_adjust_cancel": "Cancel",
+  "export_preview.vp_adjust_anchor_added": "Anchor point added for “{label}”. Drag it onto the part it names.",
+  "export_preview.vp_adjust_reset_done": "Labels are back where they were when this opened.",
+  "export_preview.vp_adjust_saved": "Label positions saved to this resource.",
+  "export_preview.vp_adjust_document_only": "Labels moved in this document only. They were not saved to the resource.",
+  "export_preview.vp_adjust_button": "Adjust labels",
+  "export_preview.vp_adjust_button_title": "Move the labels and anchor points on this picture"
+}

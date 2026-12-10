@@ -124,9 +124,9 @@ const OSS_CREDITS = [
   {
     group: 'Documents, PDF & accessibility',
     items: [
-      { name: 'mathml2omml', use: 'math in Word (.docx) export (MathML → OMML) — Fidus Writer', license: 'LGPL-3.0-or-later', url: 'https://github.com/fiduswriter/mathml2omml' },
+      { name: 'mathml2omml', use: 'math in Word (.docx) export (MathML → OMML), by Fidus Writer', license: 'LGPL-3.0-or-later', url: 'https://github.com/fiduswriter/mathml2omml' },
       { name: 'SheetJS Community Edition', use: 'reading spreadsheets (.xlsx/.xls/.csv) for import', license: 'Apache-2.0', url: 'https://sheetjs.com' },
-      { name: 'OpenMoji', use: 'second offline picture set (glossary, Word Sounds, Math Fluency, word practice) — HfG Schwäbisch Gmünd', license: 'CC BY-SA 4.0', url: 'https://openmoji.org' },
+      { name: 'OpenMoji', use: 'second offline picture set (glossary, Word Sounds, Math Fluency, word practice), by HfG Schwäbisch Gmünd', license: 'CC BY-SA 4.0', url: 'https://openmoji.org' },
       { name: 'pdf.js', use: 'reading & rendering PDFs', license: 'Apache-2.0', url: 'https://mozilla.github.io/pdf.js/' },
       { name: 'pdf-lib', use: 'building accessible PDFs', license: 'MIT', url: 'https://pdf-lib.js.org' },
       { name: 'fontkit', use: 'embedding fonts in PDFs', license: 'MIT', url: 'https://github.com/foliojs/fontkit' },
@@ -136,43 +136,43 @@ const OSS_CREDITS = [
         blurb: 'Can validate PDF output against PDF/UA-1 (ISO 14289-1). AlloFlow reports the available results and withholds a conformance claim when the checks do not support one.',
         site: 'https://verapdf.org', repo: 'https://github.com/veraPDF/veraPDF-library' },
       { name: 'Apache PDFBox', use: 'PDF parsing inside veraPDF', license: 'Apache-2.0', url: 'https://pdfbox.apache.org' },
-      { name: 'CheerpJ', use: 'runs the veraPDF engine in the browser — loaded from LeaningTech’s CDN, not shipped. Built with CheerpJ', license: 'Proprietary (LeaningTech) — not open source; free tier for non-commercial open-source projects', url: 'https://cheerpj.com' },
+      { name: 'CheerpJ', use: 'runs the veraPDF engine in the browser; loaded from LeaningTech’s CDN, not shipped. Built with CheerpJ', license: 'Proprietary (LeaningTech), not open source; free tier for non-commercial open-source projects', url: 'https://cheerpj.com' },
       { name: 'axe-core', use: 'accessibility rule checks', license: 'MPL-2.0', url: 'https://github.com/dequelabs/axe-core' },
       { name: 'IBM Equal Access (accessibility-checker-engine)', use: 'second accessibility checker', license: 'Apache-2.0', url: 'https://github.com/IBMa/equal-access' },
       { name: 'DOMPurify', use: 'HTML sanitizing (safety)', license: 'Apache-2.0 / MPL-2.0', url: 'https://github.com/cure53/DOMPurify' },
       { name: 'Harper', use: 'grammar & spelling checks', license: 'Apache-2.0', url: 'https://writewithharper.com' },
-      { name: 'Free Dictionary API (dictionaryapi.dev)', use: 'independent dictionary definitions, pronunciation & synonyms shown beside the AI in the Define popup — a non-AI second source, cached so looked-up words keep working offline', license: 'API free / no key; data CC BY-SA (Wiktionary)', url: 'https://dictionaryapi.dev',
+      { name: 'Free Dictionary API (dictionaryapi.dev)', use: 'independent dictionary definitions, pronunciation & synonyms shown beside the AI in the Define popup: a non-AI second source, cached so looked-up words keep working offline', license: 'API free / no key; data CC BY-SA (Wiktionary)', url: 'https://dictionaryapi.dev',
         featured: 6, owner: 'meetDeveloper · data from Wiktionary',
-        blurb: 'Puts a real dictionary entry — definition, pronunciation, and synonyms drawn from Wiktionary — right next to AlloFlow’s AI explanation, so a grade-leveled definition can be triangulated against an authoritative one. Words a class looks up are cached and keep working offline.',
+        blurb: 'Puts a real dictionary entry (definition, pronunciation, and synonyms drawn from Wiktionary) right next to AlloFlow’s AI explanation, so a grade-leveled definition can be triangulated against an authoritative one. Words a class looks up are cached and keep working offline.',
         site: 'https://dictionaryapi.dev', repo: 'https://github.com/meetDeveloper/freeDictionaryAPI' },
       { name: 'liblouis', use: 'UEB Grade 2 braille (.brf) translation', license: 'LGPL-2.1+ (library & tables) / GPL-3.0 (liblouis-js wrapper)', url: 'https://liblouis.io',
         featured: 9,
         blurb: 'Translates text into contracted UEB Grade-2 braille for .brf export, drawing on its library of 200+ language tables.',
         site: 'https://liblouis.io', repo: 'https://github.com/liblouis/liblouis' },
-      { name: 'Open Board Format (OBF/OBZ)', use: 'AAC board interchange with Cboard & other AAC apps (Symbol Studio import/export) — Open AAC / CoughDrop', license: 'open specification', url: 'https://www.openboardformat.org',
+      { name: 'Open Board Format (OBF/OBZ)', use: 'AAC board interchange with Cboard & other AAC apps (Symbol Studio import/export), by Open AAC / CoughDrop', license: 'open specification', url: 'https://www.openboardformat.org',
         featured: 7, owner: 'Open AAC',
-        blurb: 'The open standard that lets Symbol Studio communication boards move in and out of Cboard and other AAC apps — so a board built here is never locked to one device.',
+        blurb: 'The open standard that lets Symbol Studio communication boards move in and out of Cboard and other AAC apps, so a board built here is never locked to one device.',
         site: 'https://www.openboardformat.org', repo: 'https://github.com/open-aac/openboardformat' },
-      { name: 'Mulberry Symbols', use: 'validated AAC symbol set — Symbol Studio’s "Find validated symbol" (an alternative to AI-generated symbols) — Steve Lee / Open AAC', license: 'CC BY-SA 4.0', url: 'https://mulberrysymbols.org',
+      { name: 'Mulberry Symbols', use: 'validated AAC symbol set: Symbol Studio’s "Find validated symbol" (an alternative to AI-generated symbols), by Steve Lee / Open AAC', license: 'CC BY-SA 4.0', url: 'https://mulberrysymbols.org',
         featured: 8, owner: 'Open AAC',
-        blurb: 'A hand-designed, validated library of communication symbols — searchable inside Symbol Studio as a trustworthy alternative to AI-generated ones, free to use with credit.',
+        blurb: 'A hand-designed, validated library of communication symbols, searchable inside Symbol Studio as a trustworthy alternative to AI-generated ones, free to use with credit.',
         site: 'https://mulberrysymbols.org', repo: 'https://github.com/mulberrysymbols/mulberry-symbols' },
       { name: 'Global Symbols', use: 'open symbol-search service that serves Mulberry to Symbol Studio', license: 'platform free; symbols under their own open licenses', url: 'https://globalsymbols.com' },
       { name: 'KaTeX', use: 'math typesetting', license: 'MIT', url: 'https://katex.org' },
       { name: 'Temml', use: 'LaTeX → MathML', license: 'MIT', url: 'https://temml.org' },
-      { name: 'Speech Rule Engine', use: 'spoken math (read-aloud, equation alt text, export captions) — Volker Sorge / MathJax', license: 'Apache-2.0', url: 'https://github.com/Speech-Rule-Engine/speech-rule-engine',
+      { name: 'Speech Rule Engine', use: 'spoken math (read-aloud, equation alt text, export captions), by Volker Sorge / MathJax', license: 'Apache-2.0', url: 'https://github.com/Speech-Rule-Engine/speech-rule-engine',
         featured: 6, owner: 'Volker Sorge / MathJax',
-        blurb: 'Reads mathematics aloud — turning equations into clear spoken English for read-aloud, screen-reader alt text, and export captions, in several languages.',
+        blurb: 'Reads mathematics aloud, turning equations into clear spoken English for read-aloud, screen-reader alt text, and export captions, in several languages.',
         site: 'https://speechruleengine.org', repo: 'https://github.com/Speech-Rule-Engine/speech-rule-engine' },
-      { name: 'MathLive', use: 'accessible equation editor (author math with a virtual keyboard; exports MathML/LaTeX/spoken) — Arno Gourdol', license: 'MIT', url: 'https://mathlive.io',
+      { name: 'MathLive', use: 'accessible equation editor (author math with a virtual keyboard; exports MathML/LaTeX/spoken), by Arno Gourdol', license: 'MIT', url: 'https://mathlive.io',
         featured: 6, owner: 'Arno Gourdol',
-        blurb: 'A WYSIWYG equation editor so teachers and students can type math with an on-screen keyboard — inserted as accessible MathML that the same engines read aloud and turn into braille.',
+        blurb: 'A WYSIWYG equation editor so teachers and students can type math with an on-screen keyboard, inserted as accessible MathML that the same engines read aloud and turn into braille.',
         site: 'https://mathlive.io', repo: 'https://github.com/arnog/mathlive' },
       { name: 'Prism', use: 'code syntax highlighting', license: 'MIT', url: 'https://prismjs.com' },
       { name: 'mammoth.js', use: 'importing Word documents', license: 'BSD-2-Clause', url: 'https://github.com/mwilliamson/mammoth.js' },
       { name: 'docx', use: 'Word (.docx) export', license: 'MIT', url: 'https://docx.js.org' },
       { name: 'PptxGenJS', use: 'PowerPoint (.pptx) export', license: 'MIT', url: 'https://gitbrent.github.io/PptxGenJS/' },
-      { name: 'H5P', use: 'export to the H5P open content format (quizzes, flashcards, glossaries); the destination H5P site provides the official libraries — AlloFlow does not bundle them — Joubel AS & the H5P community', license: 'open content format (H5P libraries MIT)', url: 'https://h5p.org' },
+      { name: 'H5P', use: 'export to the H5P open content format (quizzes, flashcards, glossaries); the destination H5P site provides the official libraries (AlloFlow does not bundle them), by Joubel AS & the H5P community', license: 'open content format (H5P libraries MIT)', url: 'https://h5p.org' },
       { name: 'JSZip', use: 'packaging multi-file exports', license: 'MIT / GPLv3', url: 'https://stuk.github.io/jszip/' },
       { name: 'pako', use: 'zlib compression', license: 'MIT', url: 'https://github.com/nodeca/pako' },
     ],
@@ -180,37 +180,37 @@ const OSS_CREDITS = [
   {
     group: 'Math, science & simulations',
     items: [
-      { name: 'Human Reference Atlas brain', use: 'bundled 3D brain for Brain Atlas — HRA / NIH 3D (3DPX-020960)', license: 'CC BY 4.0', url: 'https://3d.nih.gov/entries/3DPX-020960' },
-      { name: 'HYG Database', use: 'naked-eye star catalog for the 3D Observatory — David Nash (astronexus)', license: 'CC BY-SA 4.0', url: 'https://codeberg.org/astronexus/hyg' },
+      { name: 'Human Reference Atlas brain', use: 'bundled 3D brain for Brain Atlas, from HRA / NIH 3D (3DPX-020960)', license: 'CC BY 4.0', url: 'https://3d.nih.gov/entries/3DPX-020960' },
+      { name: 'HYG Database', use: 'naked-eye star catalog for the 3D Observatory, by David Nash (astronexus)', license: 'CC BY-SA 4.0', url: 'https://codeberg.org/astronexus/hyg' },
       { name: 'NASA Scientific Visualization Studio & Earth Observatory imagery', use: 'Blue/Black Marble, Moon and Jupiter maps in Scale Explorer, Moon Mission & Observatory', license: 'Public domain (NASA media guidelines)', url: 'https://svs.gsfc.nasa.gov' },
       { name: 'math.js', use: 'math engine', license: 'Apache-2.0', url: 'https://mathjs.org' },
       { name: 'jStat', use: 'statistics library', license: 'MIT', url: 'https://github.com/jstat/jstat' },
       { name: 'DuckDB-Wasm', use: 'local analytical SQL over Data Studio tables', license: 'MIT', url: 'https://duckdb.org/docs/stable/clients/wasm/overview' },
       { name: 'Apache Arrow', use: 'columnar data protocol bundled with DuckDB-Wasm', license: 'Apache-2.0', url: 'https://arrow.apache.org' },
       { name: 'Acorn', use: 'JavaScript parser (code sandbox)', license: 'MIT', url: 'https://github.com/acornjs/acorn' },
-      { name: 'CircuitJS1', use: 'electronic-circuit simulator (Circuit Shelf) — Paul Falstad & Iain Sharp', license: 'GPLv2', url: 'https://github.com/pfalstad/circuitjs1',
+      { name: 'CircuitJS1', use: 'electronic-circuit simulator (Circuit Shelf), by Paul Falstad & Iain Sharp', license: 'GPLv2', url: 'https://github.com/pfalstad/circuitjs1',
         featured: 4, owner: 'Paul Falstad & Iain Sharp',
-        blurb: 'The circuit simulator in the Circuit Shelf, where students build and test working electronic circuits against Predict–Explore–Explain challenges.',
+        blurb: 'The circuit simulator in the Circuit Shelf, where students build and test working electronic circuits against Predict-Explore-Explain challenges.',
         site: 'https://www.falstad.com/circuit/', repo: 'https://github.com/pfalstad/circuitjs1' },
-      { name: 'Mol*', use: '3D molecular-structure viewer (Molecule Shelf) — RCSB PDB & PDBe', license: 'MIT', url: 'https://molstar.org',
+      { name: 'Mol*', use: '3D molecular-structure viewer (Molecule Shelf), by RCSB PDB & PDBe', license: 'MIT', url: 'https://molstar.org',
         featured: 3, owner: 'RCSB PDB & PDBe',
-        blurb: 'Renders the interactive 3-D molecules in the Molecule Shelf — from crambin to hemoglobin — paired with a Notice-and-Wonder coach.',
+        blurb: 'Renders the interactive 3-D molecules in the Molecule Shelf, from crambin to hemoglobin, paired with a Notice-and-Wonder coach.',
         site: 'https://molstar.org', repo: 'https://github.com/molstar/molstar' },
-      { name: 'CODAP', use: 'data-science workspace (Data Lab) — Concord Consortium', license: 'MIT', url: 'https://codap.concord.org',
+      { name: 'CODAP', use: 'data-science workspace (Data Lab), by Concord Consortium', license: 'MIT', url: 'https://codap.concord.org',
         featured: 1, owner: 'Concord Consortium',
-        blurb: 'The engine behind the Data Lab. Students explore real datasets by dragging, graphing, and filtering — while a Socratic tutor asks guiding questions instead of handing over the answer.',
+        blurb: 'The engine behind the Data Lab. Students explore real datasets by dragging, graphing, and filtering, while a Socratic tutor asks guiding questions instead of handing over the answer.',
         site: 'https://codap.concord.org', repo: 'https://github.com/concord-consortium/codap' },
-      { name: 'PhET Interactive Simulations', use: 'science & math sims (Sim Shelf) — Univ. of Colorado Boulder', license: 'GPLv3 (code) / CC-BY (content)', url: 'https://phet.colorado.edu',
+      { name: 'PhET Interactive Simulations', use: 'science & math sims (Sim Shelf), by Univ. of Colorado Boulder', license: 'GPLv3 (code) / CC-BY (content)', url: 'https://phet.colorado.edu',
         featured: 2, owner: 'University of Colorado Boulder',
         blurb: 'Powers the Sim Shelf. Students lock in a prediction, explore an interactive science or math simulation, then an AI coach debriefs what they actually observed.',
         site: 'https://phet.colorado.edu', repo: 'https://github.com/phetsims' },
       { name: 'Human Reference Atlas kidney v1.3', use: 'bundled female-left 3D reference organ and ontology crosswalk for Anatomy Clinical Atlas - Kristen Browne & Heidi Schlehlein / HuBMAP; derived from the NLM Visible Human Dataset', license: 'CC BY 4.0', url: 'https://cdn.humanatlas.io/digital-objects/ref-organ/kidney-female-left/v1.3/' },
       { name: 'Human Reference Atlas heart v1.3', use: 'bundled female-heart 3D reference organ, ontology crosswalk, and pinned metadata for Anatomy Clinical Atlas - Kristen Browne & Heidi Schlehlein / HuBMAP; derived from the NLM Visible Human Dataset', license: 'CC BY 4.0', url: 'https://lod.humanatlas.io/ref-organ/heart-female/v1.3/' },
       { name: 'Human Reference Atlas renal corpuscle FTU v1.4', use: 'bundled 2D renal-corpuscle illustration and Cell Ontology crosswalk for the Anatomy kidney Scale Bridge - Rachel Bajema / HuBMAP', license: 'CC BY 4.0', url: 'https://lod.humanatlas.io/2d-ftu/kidney-renal-corpuscle/v1.4/' },
-      { name: 'iframe-phone', use: 'bridge to the CODAP window — Concord Consortium', license: 'MIT', url: 'https://github.com/concord-consortium/iframe-phone' },
+      { name: 'iframe-phone', use: 'bridge to the CODAP window, by Concord Consortium', license: 'MIT', url: 'https://github.com/concord-consortium/iframe-phone' },
       { name: 'OpenSeadragon', use: 'deep-zoom image viewer (Zoom Gallery)', license: 'BSD-3-Clause', url: 'https://openseadragon.github.io',
         featured: 5,
-        blurb: 'Drives the Zoom Gallery, letting students pan and magnify high-resolution NASA and Smithsonian images — including true deep-zoom on the tiled museum scans.',
+        blurb: 'Drives the Zoom Gallery, letting students pan and magnify high-resolution NASA and Smithsonian images, including true deep-zoom on the tiled museum scans.',
         site: 'https://openseadragon.github.io', repo: 'https://github.com/openseadragon/openseadragon' },
       { name: 'Smithsonian Open Access', use: 'CC0 museum images in the Zoom Gallery (deep-zoom IIIF)', license: 'CC0 1.0', url: 'https://www.si.edu/openaccess' },
       { name: 'NASA Image and Video Library', use: 'public-domain space photographs in the Zoom Gallery', license: 'Public domain (NASA media guidelines)', url: 'https://images.nasa.gov' },
@@ -220,14 +220,14 @@ const OSS_CREDITS = [
     group: '3D, graphics, maps & media',
     items: [
       { name: 'MapLibre GL JS', use: '3D geographic map (Weather Systems)', license: 'BSD-3-Clause', url: 'https://maplibre.org' },
-      { name: 'OpenStreetMap', use: 'building & road data (SkySchool city pack; OpenFreeMap tiles) — © OpenStreetMap contributors', license: 'ODbL 1.0', url: 'https://www.openstreetmap.org/copyright' },
-      { name: 'three-globe example textures', use: 'Earth, cloud and star images on the Geo tool globe — NASA-derived Earth imagery', license: 'MIT (repo); NASA imagery public domain', url: 'https://github.com/vasturiano/three-globe' },
-      { name: 'meshoptimizer', use: 'decoding the compressed Brain Atlas model — Arseny Kapoulkine', license: 'MIT', url: 'https://github.com/zeux/meshoptimizer' },
-      { name: 'TimelineJS', use: 'Timeline Studio viewer — Northwestern University Knight Lab', license: 'MPL-2.0', url: 'https://timeline.knightlab.com' },
+      { name: 'OpenStreetMap', use: 'building & road data (SkySchool city pack; OpenFreeMap tiles), © OpenStreetMap contributors', license: 'ODbL 1.0', url: 'https://www.openstreetmap.org/copyright' },
+      { name: 'three-globe example textures', use: 'Earth, cloud and star images on the Geo tool globe, from NASA-derived Earth imagery', license: 'MIT (repo); NASA imagery public domain', url: 'https://github.com/vasturiano/three-globe' },
+      { name: 'meshoptimizer', use: 'decoding the compressed Brain Atlas model, by Arseny Kapoulkine', license: 'MIT', url: 'https://github.com/zeux/meshoptimizer' },
+      { name: 'TimelineJS', use: 'Timeline Studio viewer, by Northwestern University Knight Lab', license: 'MPL-2.0', url: 'https://timeline.knightlab.com' },
       { name: 'three.js', use: '3D graphics (Memory Palace, STEM tools)', license: 'MIT', url: 'https://threejs.org' },
       { name: 'moon-rover (REGOLITH — The Silence at Anaxagoras)', use: 'technical inspiration for selected lunar-rover simulation techniques independently adapted for Moon Mission and Solar System Drone Mode', license: 'MIT', url: 'https://github.com/winchxyz/moon-rover' },
-      { name: 'Excalidraw', use: 'the Whiteboard — freehand sketch & diagram canvas with graphic-organizer templates', license: 'MIT', url: 'https://excalidraw.com' },
-      { name: 'KayKit Dungeon Remastered', use: '3D decoration models (Memory Palace collectibles) — Kay Lousberg', license: 'CC0 (credit appreciated, not required)', url: 'https://kaylousberg.itch.io/kaykit-dungeon-remastered' },
+      { name: 'Excalidraw', use: 'the Whiteboard: freehand sketch & diagram canvas with graphic-organizer templates', license: 'MIT', url: 'https://excalidraw.com' },
+      { name: 'KayKit Dungeon Remastered', use: '3D decoration models (Memory Palace collectibles), by Kay Lousberg', license: 'CC0 (credit appreciated, not required)', url: 'https://kaylousberg.itch.io/kaykit-dungeon-remastered' },
       { name: 'globe.gl', use: 'interactive 3D globe', license: 'MIT', url: 'https://github.com/vasturiano/globe.gl' },
       { name: 'Leaflet', use: 'interactive maps', license: 'BSD-2-Clause', url: 'https://leafletjs.com' },
       { name: 'world-atlas', use: 'country-boundary map data (from Natural Earth, public domain)', license: 'ISC', url: 'https://github.com/topojson/world-atlas' },
@@ -242,21 +242,21 @@ const OSS_CREDITS = [
     items: [
       { name: 'Kokoro', use: 'neural text-to-speech (primary)', license: 'Apache-2.0', url: 'https://github.com/hexgrad/kokoro',
         featured: 11,
-        blurb: 'The primary on-device neural text-to-speech voice — natural narration that runs right in the browser with no cloud round-trip, and the offline fallback in the School Box.',
+        blurb: 'The primary on-device neural text-to-speech voice: natural narration that runs right in the browser with no cloud round-trip, and the offline fallback in the School Box.',
         repo: 'https://github.com/hexgrad/kokoro' },
       { name: 'Piper', use: 'neural text-to-speech (40+ languages) via piper-tts-web (Mintplex Labs) and the piper-wasm phonemizer', license: 'MIT (bundled eSpeak NG phonemizer GPL-3.0+; voices per model card)', url: 'https://github.com/rhasspy/piper',
         featured: 12,
         blurb: 'Fast neural text-to-speech across 40+ languages, used for on-device narration in the School Box.',
         repo: 'https://github.com/Mintplex-Labs/piper-tts-web' },
-      { name: 'eSpeak NG', use: 'offline grapheme→phoneme (Word Sounds phonics) — sounds a word breaks into, in IPA', license: 'GPLv3', url: 'https://github.com/espeak-ng/espeak-ng',
+      { name: 'eSpeak NG', use: 'offline grapheme→phoneme (Word Sounds phonics): the sounds a word breaks into, in IPA', license: 'GPLv3', url: 'https://github.com/espeak-ng/espeak-ng',
         featured: 13, owner: 'Reece Dunn & contributors',
-        blurb: 'A dictionary-backed engine that breaks a word into its exact sounds (in IPA) for the phonics tools — deterministic and fully offline, in 100+ languages.',
+        blurb: 'A dictionary-backed engine that breaks a word into its exact sounds (in IPA) for the phonics tools: deterministic and fully offline, in 100+ languages.',
         repo: 'https://github.com/espeak-ng/espeak-ng' },
       { name: 'Transformers.js', use: 'in-browser ML (Whisper transcription, on-device translation, image gen)', license: 'Apache-2.0', url: 'https://github.com/huggingface/transformers.js' },
-      { name: 'Helsinki-NLP OPUS-MT', use: 'on-device translation models for Bridge private mode (nothing sent out) — University of Helsinki', license: 'CC BY-4.0', url: 'https://github.com/Helsinki-NLP/OPUS-MT', featured: 14, owner: 'University of Helsinki / OPUS',
-        blurb: 'Neural translation models that run fully on the device, so a teacher↔family Bridge conversation can be translated with nothing ever sent to the cloud — offline-capable in the School Box.',
+      { name: 'Helsinki-NLP OPUS-MT', use: 'on-device translation models for Bridge private mode (nothing sent out), by University of Helsinki', license: 'CC BY-4.0', url: 'https://github.com/Helsinki-NLP/OPUS-MT', featured: 14, owner: 'University of Helsinki / OPUS',
+        blurb: 'Neural translation models that run fully on the device, so a teacher↔family Bridge conversation can be translated with nothing ever sent to the cloud. Offline-capable in the School Box.',
         repo: 'https://github.com/Helsinki-NLP/OPUS-MT' },
-      { name: 'whisper.cpp', use: 'on-device speech-to-text for oral-reading-fluency practice (School Box) — Georgi Gerganov', license: 'MIT', url: 'https://github.com/ggml-org/whisper.cpp',
+      { name: 'whisper.cpp', use: 'on-device speech-to-text for oral-reading-fluency practice (School Box), by Georgi Gerganov', license: 'MIT', url: 'https://github.com/ggml-org/whisper.cpp',
         featured: 10, owner: 'Georgi Gerganov',
         blurb: 'Runs speech-to-text fully on-device in the School Box desktop app, so oral-reading-fluency practice works offline with no student audio ever leaving the machine.',
         repo: 'https://github.com/ggml-org/whisper.cpp' },
@@ -268,11 +268,11 @@ const OSS_CREDITS = [
     group: 'Utilities',
     items: [
       { name: 'jsQR', use: 'reading student QR codes (Packets "Collect by sealed QR")', license: 'Apache-2.0', url: 'https://github.com/cozmo/jsQR' },
-      { name: 'CYP-LEX', use: 'children’s-book word frequency for Word Sounds & Packets — Korochkina, Marelli, Brysbaert & Rastle (2024)', license: 'CC BY 4.0', url: 'https://osf.io/squ49/' },
+      { name: 'CYP-LEX', use: 'children’s-book word frequency for Word Sounds & Packets, by Korochkina, Marelli, Brysbaert & Rastle (2024)', license: 'CC BY 4.0', url: 'https://osf.io/squ49/' },
       { name: 'Open English WordNet', use: 'word senses for the Packets vocabulary bank & offline picture matching (with Princeton WordNet 3.1)', license: 'CC BY 4.0 + WordNet License', url: 'https://en-word.net' },
       { name: 'Wiktionary', use: 'definitions & examples in the Packets vocabulary bank (kaikki.org extracts)', license: 'CC BY-SA 4.0', url: 'https://kaikki.org' },
-      { name: 'New Academic Word List (NAWL)', use: 'academic headwords in the Packets vocabulary bank — Browne, Culligan & Phillips', license: 'CC BY-SA 4.0', url: 'https://www.newgeneralservicelist.com' },
-      { name: 'compromise', use: 'sentence splitting in Text Inquiry — Spencer Kelly', license: 'MIT', url: 'https://github.com/spencermountain/compromise' },
+      { name: 'New Academic Word List (NAWL)', use: 'academic headwords in the Packets vocabulary bank, by Browne, Culligan & Phillips', license: 'CC BY-SA 4.0', url: 'https://www.newgeneralservicelist.com' },
+      { name: 'compromise', use: 'sentence splitting in Text Inquiry, by Spencer Kelly', license: 'MIT', url: 'https://github.com/spencermountain/compromise' },
       { name: 'Chart.js', use: 'charts in Student Analytics', license: 'MIT', url: 'https://www.chartjs.org' },
       { name: 'QR Code Generator (Kazuhiko Arase)', use: 'generating class-join & resource-share QR codes', license: 'MIT', url: 'https://github.com/kazuhikoarase/qrcode-generator' },
       { name: 'lz-string', use: 'compressing saved work', license: 'MIT', url: 'https://github.com/pieroxy/lz-string' },
@@ -293,7 +293,7 @@ const OSS_CREDITS = [
       { name: 'loglevel', use: 'logging (inside OpenSheetMusicDisplay)', license: 'MIT', url: 'https://github.com/pimterry/loglevel' },
       { name: 'typescript-collections', use: 'data structures (inside OpenSheetMusicDisplay)', license: 'MIT', url: 'https://github.com/basarat/typescript-collections' },
       { name: 'OpenScore Lieder Corpus', use: 'art-song scores in the Song Library', license: 'CC0 1.0', url: 'https://github.com/OpenScore/Lieder' },
-      { name: 'PDMX', use: 'folk songs, spirituals and choir pieces in the Song Library — Long, Novack, Berg-Kirkpatrick & McAuley', license: 'CC BY 4.0', url: 'https://zenodo.org/records/15571083' },
+      { name: 'PDMX', use: 'folk songs, spirituals and choir pieces in the Song Library, by Long, Novack, Berg-Kirkpatrick & McAuley', license: 'CC BY 4.0', url: 'https://zenodo.org/records/15571083' },
     ],
   },
   {
@@ -301,11 +301,11 @@ const OSS_CREDITS = [
     items: [
       { name: 'Tinos', use: 'Times-compatible font embedded in remediated PDFs', license: 'SIL OFL-1.1', url: 'https://github.com/googlefonts/tinos' },
       { name: 'OpenDyslexic', use: 'dyslexia-friendly reading font', license: 'SIL OFL-1.1', url: 'https://opendyslexic.org' },
-      { name: 'Atkinson Hyperlegible', use: 'low-vision font — Braille Institute', license: 'free (Atkinson Hyperlegible Font License)', url: 'https://brailleinstitute.org/freefont' },
+      { name: 'Atkinson Hyperlegible', use: 'low-vision font, by Braille Institute', license: 'free (Atkinson Hyperlegible Font License)', url: 'https://brailleinstitute.org/freefont' },
       { name: 'Inter & Lexend', use: 'interface fonts', license: 'SIL OFL-1.1', url: 'https://fonts.google.com' },
-      { name: 'Outfit', use: 'display / heading font — Rodrigo Fuenzalida', license: 'SIL OFL-1.1', url: 'https://fonts.google.com/specimen/Outfit' },
-      { name: 'Plus Jakarta Sans', use: 'interface font — Tokotype', license: 'SIL OFL-1.1', url: 'https://fonts.google.com/specimen/Plus+Jakarta+Sans' },
-      { name: 'Noto', use: 'Unicode & CJK text in PDFs — Google', license: 'SIL OFL-1.1', url: 'https://fonts.google.com/noto' },
+      { name: 'Outfit', use: 'display / heading font, by Rodrigo Fuenzalida', license: 'SIL OFL-1.1', url: 'https://fonts.google.com/specimen/Outfit' },
+      { name: 'Plus Jakarta Sans', use: 'interface font, by Tokotype', license: 'SIL OFL-1.1', url: 'https://fonts.google.com/specimen/Plus+Jakarta+Sans' },
+      { name: 'Noto', use: 'Unicode & CJK text in PDFs, by Google', license: 'SIL OFL-1.1', url: 'https://fonts.google.com/noto' },
       { name: 'DejaVu', use: 'PDF fallback font', license: 'Bitstream Vera / public domain', url: 'https://dejavu-fonts.github.io' },
     ],
   },
@@ -408,93 +408,198 @@ function ossSlug(value) {
   return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 }
 
-// A featured project: name, license badge, owner, a plain-language blurb, and
-// separate Website / Source links (each rendered only if it exists).
+// Screen-reader-only "(opens in a new tab)" for outbound credit links.
+function NewTabNote({ t }) {
+  return <span className="sr-only"> ({t('common.opens_new_tab') || 'opens in a new tab'})</span>;
+}
+
+// A featured project: name, owner, license, a plain-language blurb, and
+// separate Website / Source links (each rendered only if it exists). The
+// license sits on its own line so a long one never squeezes the name.
 function FeaturedCard({ item, t }) {
   const noop = () => null;
   const ExternalLink = window.ExternalLink || noop;
   const Code = window.Code || noop;
+  const linkBase = 'min-h-11 inline-flex items-center gap-1 text-xs font-bold rounded-lg px-3 py-2 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600';
   return (
-    <div className="min-w-0 bg-white rounded-xl border border-slate-200 p-4 flex flex-col shadow-sm hover:shadow-md hover:border-indigo-200 transition-all motion-reduce:transition-none">
-      <div className="min-w-0 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-1">
-        <h5 className="min-w-0 break-words font-bold text-slate-800 text-sm leading-tight">{item.name}</h5>
-        <span className="max-w-full self-start sm:self-auto text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-full px-2 py-0.5 whitespace-normal break-words">{item.license}</span>
-      </div>
-      {item.owner && <p className="text-[11px] text-slate-600 font-medium mb-2">{item.owner}</p>}
-      <p className="text-xs text-slate-600 leading-relaxed flex-1">{(t && t('about.oss_blurb.' + ossSlug(item.name))) || item.blurb}</p>
+    <li data-oss-featured={ossSlug(item.name)} className="min-w-0 bg-white rounded-xl border border-slate-200 p-4 flex flex-col shadow-sm hover:border-indigo-200 transition-colors motion-reduce:transition-none">
+      <h6 className="min-w-0 break-words font-bold text-slate-800 text-sm leading-tight">{item.name}</h6>
+      {item.owner && <p className="text-xs text-slate-600 font-medium mt-0.5">{item.owner}</p>}
+      <p className="mt-2">
+        <span className="inline-block max-w-full break-words text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-full px-2 py-0.5">
+          <span className="sr-only">{t('about.oss_license_sr') || 'License:'} </span>{item.license}
+        </span>
+      </p>
+      <p className="text-xs text-slate-600 leading-relaxed flex-1 mt-2">{(t && t('about.oss_blurb.' + ossSlug(item.name))) || item.blurb}</p>
       <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-slate-100">
         {item.site && (
-          <a href={item.site} target="_blank" rel="noopener noreferrer" className="min-h-11 inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 rounded-lg px-3 py-2 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
-            <ExternalLink size={12} aria-hidden="true" /> {t('about.oss_website') || 'Website'}
+          <a href={item.site} target="_blank" rel="noopener noreferrer" className={linkBase + ' text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100'}>
+            <ExternalLink size={12} aria-hidden="true" /> <span className="sr-only">{item.name} </span>{t('about.oss_website') || 'Website'}<NewTabNote t={t} />
           </a>
         )}
         {item.repo && (
-          <a href={item.repo} target="_blank" rel="noopener noreferrer" className="min-h-11 inline-flex items-center gap-1 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg px-3 py-2 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
-            <Code size={12} aria-hidden="true" /> {t('about.oss_source') || 'Source'}
+          <a href={item.repo} target="_blank" rel="noopener noreferrer" className={linkBase + ' text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200'}>
+            <Code size={12} aria-hidden="true" /> <span className="sr-only">{item.name} </span>{t('about.oss_source') || 'Source'}<NewTabNote t={t} />
           </a>
         )}
       </div>
-    </div>
+    </li>
   );
 }
 
-// The full Open Source tab: intro, featured cards, and the complete dependency
-// list (collapsed) that is also our license-attribution surface.
-function OpenSourceTab({ t }) {
+// Does a credit match the library filter? Name, use, license and group all count.
+function ossCreditMatches(item, groupLabel, query) {
+  if (!query) return true;
+  return [item.name, item.use, item.license, groupLabel].join(' ').toLowerCase().includes(query);
+}
+
+// The full Open Source tab. Order follows what a reader comes for: the tools
+// they can use, then the complete library list (searchable, also our
+// license-attribution surface), then reading-catalog rights, then the media
+// rules that matter only to Video Studio creators.
+function OpenSourceTab({ t, onReportProblem }) {
+  const [libsOpen, setLibsOpen] = React.useState(false);
+  const [readingOpen, setReadingOpen] = React.useState(false);
+  const [libQuery, setLibQuery] = React.useState('');
+  const featuredHeadingRef = React.useRef(null);
+  const libsSummaryRef = React.useRef(null);
+  const readingSummaryRef = React.useRef(null);
+
+  const jumpTo = (key) => {
+    if (key === 'libs') setLibsOpen(true);
+    if (key === 'reading') setReadingOpen(true);
+    const target = key === 'featured' ? featuredHeadingRef.current : key === 'libs' ? libsSummaryRef.current : readingSummaryRef.current;
+    if (target && typeof target.focus === 'function') target.focus();
+  };
+
+  const query = libQuery.trim().toLowerCase();
+  const libGroups = OSS_CREDITS
+    .map((section) => {
+      const label = t('about.oss_group.' + ossSlug(section.group)) || section.group;
+      return { section, label, items: section.items.filter((item) => ossCreditMatches(item, label, query)) };
+    })
+    .filter((group) => group.items.length > 0);
+  const libShown = libGroups.reduce((n, group) => n + group.items.length, 0);
+
+  const chipClass = 'min-h-11 inline-flex items-center gap-1 rounded-full bg-white border border-indigo-200 px-3 py-1.5 text-xs font-bold text-indigo-900 hover:bg-indigo-100 hover:border-indigo-300 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600';
+  const summaryClass = 'min-h-11 cursor-pointer select-none px-4 py-3 font-bold text-sm flex items-center gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset';
+
   return (
-    <div className="space-y-5 text-slate-700">
-      <div className="bg-indigo-50 p-4 rounded-lg border border-indigo-100">
-        <h4 className="font-bold text-indigo-900 mb-1 flex items-center gap-2">
+    <div className="space-y-6 text-slate-700" data-oss-home="true">
+      <section className="bg-indigo-50 p-4 sm:p-5 rounded-xl border border-indigo-100" aria-labelledby="oss-intro-heading">
+        <h4 id="oss-intro-heading" className="font-bold text-indigo-900 mb-1 flex items-center gap-2">
           <span aria-hidden="true">💛</span>
           {t('about.oss_credits_title') || 'Built on open source'}
         </h4>
         <p className="text-sm leading-relaxed text-slate-700">
-          {t('about.oss_credits_intro') || 'AlloFlow is free and open source (AGPL-3.0), built on the generous work of the projects below. Thank you to their authors and communities. The projects highlighted first are ones you can explore directly inside AlloFlow.'}
+          {t('about.oss_credits_intro_v2') || 'AlloFlow is free and open source (AGPL-3.0-or-later), built on the generous work of the projects below. Thank you to their authors and communities. The projects highlighted first power specific AlloFlow features, from the Data Lab to braille export.'}
         </p>
-        <div role="group" className="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-indigo-900" aria-label={t('about.oss_summary_aria') || 'Open-source attribution summary'}>
-          <span className="inline-flex items-center rounded-full bg-white/90 border border-indigo-200 px-2.5 py-1">
-            {fmtInfo(t('about.oss_count_featured') || '{count} featured projects', { count: FEATURED_OSS.length })}
-          </span>
-          <span className="inline-flex items-center rounded-full bg-white/90 border border-indigo-200 px-2.5 py-1">
-            {fmtInfo(t('about.oss_count_libraries') || '{count} credited libraries', { count: OSS_TOTAL })}
-          </span>
-          <span className="inline-flex items-center rounded-full bg-white/90 border border-indigo-200 px-2.5 py-1">
-            {fmtInfo(t('about.oss_count_reading') || '{count} reading catalog sources', { count: READING_SOURCE_TOTAL })}
-          </span>
-        </div>
-      </div>
-
-      <div className="bg-emerald-50 p-4 rounded-lg border border-emerald-100">
-        <h5 className="font-bold text-emerald-900 text-sm mb-1">
-          {t('about.media_guardrails_title') || 'Open/free media guardrails'}
-        </h5>
-        <p className="text-xs text-slate-700 leading-relaxed mb-3">
-          {t('about.media_guardrails_intro') || 'Video Studio can track stock/open media credits in each project. We do not treat every free-stock site as open source: each asset needs its own license, source URL, and attribution record before sharing.'}
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {MEDIA_SOURCE_GUIDE.map((item) => (
-            <a key={item.name} href={item.url} target="_blank" rel="noopener noreferrer" className="block rounded-lg border border-emerald-100 bg-white p-3 hover:border-emerald-300 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">
-              <span className="flex items-start justify-between gap-2">
-                <strong className="text-xs text-slate-800">{item.name}</strong>
-                <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-full px-2 py-0.5">{t('about.oss_media.' + ossSlug(item.name) + '.status') || item.status}</span>
-              </span>
-              <span className="block text-xs font-medium text-slate-600 mt-1">{t('about.oss_media.' + ossSlug(item.name) + '.license') || item.license}</span>
-              <span className="block text-xs text-slate-600 leading-relaxed mt-1">{t('about.oss_media.' + ossSlug(item.name) + '.guidance') || item.guidance}</span>
-            </a>
+        <ul className="mt-3 flex flex-wrap gap-2 list-none" aria-label={t('about.oss_summary_aria') || 'Open-source attribution summary'}>
+          {[
+            ['featured', fmtInfo(t('about.oss_count_featured') || '{count} featured projects', { count: FEATURED_OSS.length })],
+            ['libs', fmtInfo(t('about.oss_count_libraries') || '{count} credited libraries', { count: OSS_TOTAL })],
+            ['reading', fmtInfo(t('about.oss_count_reading') || '{count} reading catalog sources', { count: READING_SOURCE_TOTAL })],
+          ].map(([key, label]) => (
+            <li key={key}>
+              <button type="button" data-oss-jump={key} onClick={() => jumpTo(key)} className={chipClass}>
+                {label} <span aria-hidden="true" className="text-indigo-500">↓</span>
+              </button>
+            </li>
           ))}
-        </div>
-      </div>
+        </ul>
+      </section>
 
-      <div className="bg-amber-50 p-4 rounded-lg border border-amber-200">
-        <h5 className="font-bold text-amber-950 text-sm mb-1">
+      <section aria-labelledby="oss-featured-heading">
+        <h5 id="oss-featured-heading" ref={featuredHeadingRef} tabIndex={-1} className="font-bold text-xs uppercase tracking-wider text-slate-600 mb-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+          {t('about.oss_featured_header_v2') || 'Projects behind AlloFlow features'}
+        </h5>
+        <p className="text-xs text-slate-600 mb-3">{t('about.oss_featured_hint') || 'Each card says which AlloFlow feature the project powers.'}</p>
+        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 list-none">
+          {FEATURED_OSS.map((item) => (
+            <FeaturedCard key={item.name} item={item} t={t} />
+          ))}
+        </ul>
+      </section>
+
+      <details data-oss-section="libraries" className="bg-slate-50 rounded-xl border border-slate-200 group" open={libsOpen} onToggle={(event) => setLibsOpen(event.currentTarget.open)}>
+        <summary ref={libsSummaryRef} className={summaryClass + ' text-slate-800 hover:text-indigo-700 focus-visible:ring-indigo-600'}>
+          <span aria-hidden="true" className="text-slate-600 group-open:rotate-90 transition-transform motion-reduce:transition-none">▸</span>
+          {t('about.oss_full_list_header') || 'Libraries and open resources we integrate'} ({OSS_TOTAL})
+        </summary>
+        <div className="px-4 pb-4 pt-1 space-y-4">
+          <div>
+            <label htmlFor="oss-library-filter" className="block text-xs font-bold text-slate-700 mb-1.5">{t('about.oss_filter_label') || 'Filter the libraries'}</label>
+            <div className="flex items-center gap-2">
+              <input
+                id="oss-library-filter"
+                type="search"
+                data-info-modal-escape-clears="true"
+                value={libQuery}
+                onChange={(event) => setLibQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape' && libQuery) {
+                    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setLibQuery('');
+                  }
+                }}
+                placeholder={t('about.oss_filter_placeholder') || 'Name, use, or license (for example: braille, MIT)'}
+                className="w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              {libQuery && (
+                <button type="button" onClick={() => setLibQuery('')} className="min-h-11 shrink-0 rounded-lg px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                  {t('about.fg_clear') || 'Clear'}
+                </button>
+              )}
+            </div>
+            <p role="status" aria-live="polite" className="text-xs text-slate-600 mt-1.5">
+              {fmtInfo(t('about.oss_filter_status') || 'Showing {shown} of {total} libraries', { shown: libShown, total: OSS_TOTAL })}
+            </p>
+          </div>
+          {libGroups.map(({ section, label, items }) => (
+            <div key={section.group}>
+              <h6 className="font-bold text-xs uppercase tracking-wider text-slate-600 mb-1.5">{label}</h6>
+              <ul className="space-y-2 list-none">
+                {items.map((item) => (
+                  <li key={item.name} className="text-xs text-slate-700 leading-snug">
+                    <a
+                      href={item.site || item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold text-indigo-700 hover:text-indigo-900 hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                    >
+                      {item.name}<NewTabNote t={t} />
+                    </a>
+                    <span className="block text-slate-600">
+                      {item.use}<span aria-hidden="true"> · </span><span className="sr-only">. {t('about.oss_license_sr') || 'License:'} </span><span className="font-semibold">{item.license}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          {libShown === 0 && (
+            <div className="rounded-lg border border-dashed border-slate-300 bg-white p-4 text-center">
+              <p className="text-sm font-bold text-slate-700">{fmtInfo(t('about.oss_filter_empty') || 'No libraries match “{query}”.', { query: libQuery.trim() })}</p>
+              <button type="button" onClick={() => setLibQuery('')} className="min-h-11 mt-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">
+                {t('about.clear_search') || 'Clear search'}
+              </button>
+            </div>
+          )}
+        </div>
+      </details>
+
+      <section className="bg-amber-50 p-4 rounded-xl border border-amber-200" aria-labelledby="oss-reading-heading">
+        <h5 id="oss-reading-heading" className="font-bold text-amber-950 text-sm mb-1">
           {t('about.oss_reading_title') || 'Reading catalog acknowledgements'}
         </h5>
         <p className="text-xs text-slate-700 leading-relaxed">
           {t('about.oss_reading_body') || 'Reading works and catalog records are not covered by AlloFlow’s AGPL license. Every readable title keeps its creators, publisher, source link, exact item-level license, and applicable restrictions. Collections with mixed or unclear rights stay link-only until a title-level audit approves more.'}
         </p>
-        <details className="mt-3 rounded-lg border border-amber-200 bg-white group">
-          <summary className="min-h-11 cursor-pointer select-none px-3 py-2.5 font-bold text-amber-900 text-xs flex items-center gap-2 hover:text-amber-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-700">
-            <span aria-hidden="true" className="text-amber-600 group-open:rotate-90 transition-transform motion-reduce:transition-none">▸</span>
+        <details data-oss-section="reading" className="mt-3 rounded-lg border border-amber-200 bg-white group" open={readingOpen} onToggle={(event) => setReadingOpen(event.currentTarget.open)}>
+          <summary ref={readingSummaryRef} className="min-h-11 cursor-pointer select-none px-3 py-2.5 font-bold text-amber-900 text-xs flex items-center gap-2 rounded-lg hover:text-amber-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-700">
+            <span aria-hidden="true" className="text-amber-700 group-open:rotate-90 transition-transform motion-reduce:transition-none">▸</span>
             {fmtInfo(t('about.oss_reading_toggle') || 'View recognized reading sources ({count})', { count: READING_SOURCE_TOTAL })}
           </summary>
           <div className="px-3 pb-3 pt-1 space-y-4">
@@ -505,9 +610,9 @@ function OpenSourceTab({ t }) {
                   {section.items.map((item) => (
                     <li key={item.sourceId} className="text-xs text-slate-700 leading-relaxed">
                       <a href={item.url} target="_blank" rel="noopener noreferrer" className="font-bold text-indigo-700 hover:text-indigo-900 hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
-                        {item.name}
+                        {item.name}<NewTabNote t={t} />
                       </a>
-                      <span className="text-slate-600"> — {item.scope}</span>
+                      <span className="block text-slate-600">{item.scope}</span>
                       <span className="block text-slate-600"><span className="font-semibold">{t('about.oss_rights') || 'Rights:'}</span> {item.license}</span>
                     </li>
                   ))}
@@ -516,53 +621,46 @@ function OpenSourceTab({ t }) {
             ))}
           </div>
         </details>
-      </div>
+      </section>
 
-      <div>
-        <h5 className="font-bold text-xs uppercase tracking-wider text-slate-600 mb-2">
-          {t('about.oss_featured_header') || 'Learning tools we integrate'}
+      <section className="bg-emerald-50 p-4 rounded-xl border border-emerald-100" aria-labelledby="oss-media-heading">
+        <h5 id="oss-media-heading" className="font-bold text-emerald-900 text-sm mb-1">
+          {t('about.media_guardrails_title') || 'Open/free media guardrails'}
         </h5>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {FEATURED_OSS.map((item) => (
-            <FeaturedCard key={item.name} item={item} t={t} />
+        <p className="text-xs text-slate-700 leading-relaxed mb-3">
+          {t('about.media_guardrails_intro') || 'Video Studio can track stock/open media credits in each project. We do not treat every free-stock site as open source: each asset needs its own license, source URL, and attribution record before sharing.'}
+        </p>
+        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 list-none">
+          {MEDIA_SOURCE_GUIDE.map((item) => (
+            <li key={item.name} className="rounded-lg border border-emerald-100 bg-white p-3">
+              <span className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
+                <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-emerald-900 underline decoration-emerald-300 underline-offset-2 hover:decoration-emerald-700 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">
+                  {item.name}<NewTabNote t={t} />
+                </a>
+                <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-full px-2 py-0.5">{t('about.oss_media.' + ossSlug(item.name) + '.status') || item.status}</span>
+              </span>
+              <span className="block text-xs font-medium text-slate-600 mt-1">{t('about.oss_media.' + ossSlug(item.name) + '.license') || item.license}</span>
+              <span className="block text-xs text-slate-600 leading-relaxed mt-1">{t('about.oss_media.' + ossSlug(item.name) + '.guidance') || item.guidance}</span>
+            </li>
           ))}
-        </div>
+        </ul>
+      </section>
+
+      <div className="flex flex-col sm:flex-row sm:items-start gap-2 pt-3 border-t border-slate-200">
+        <p className="flex-1 text-xs text-slate-600 leading-relaxed">
+          {t('about.oss_footer') || 'Hosted AI features use the provider chosen in AI settings (such as Gemini, OpenAI, Claude, or an OpenAI-compatible endpoint); those services are not bundled software. Each library above is credited with its copyright notice in THIRD_PARTY_LICENSES.md, and the full license texts ship with the source in the licenses/ folder and inside the desktop app. Reading works keep their title-level attribution, source, and rights notices in the catalog and reader. Spot something we should credit or correct? Let us know.'}
+        </p>
+        {typeof onReportProblem === 'function' && (
+          <button
+            type="button"
+            data-oss-report="true"
+            onClick={onReportProblem}
+            className="min-h-11 shrink-0 self-start rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+          >
+            {t('about.oss_report_button') || 'Report a missing credit'}
+          </button>
+        )}
       </div>
-
-      <details className="bg-slate-50 rounded-xl border border-slate-200 group">
-        <summary className="min-h-11 cursor-pointer select-none px-4 py-3 font-bold text-slate-700 text-sm flex items-center gap-2 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600">
-          <span aria-hidden="true" className="text-slate-600 group-open:rotate-90 transition-transform motion-reduce:transition-none">▸</span>
-          {t('about.oss_full_list_header') || 'Libraries and open resources we integrate'} ({OSS_TOTAL})
-        </summary>
-        <div className="px-4 pb-4 pt-1 space-y-4">
-          {OSS_CREDITS.map((section) => (
-            <div key={section.group}>
-              <h5 className="font-bold text-xs uppercase tracking-wider text-slate-600 mb-1.5">{t('about.oss_group.' + ossSlug(section.group)) || section.group}</h5>
-              <ul className="space-y-1.5 list-none">
-                {section.items.map((item) => (
-                  <li key={item.name} className="text-xs text-slate-700 leading-snug flex flex-col sm:flex-row sm:items-baseline sm:gap-2">
-                    <a
-                      href={item.site || item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-bold text-indigo-600 hover:text-indigo-800 hover:underline shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-                    >
-                      {item.name}
-                    </a>
-                    <span className="text-slate-600">
-                      — {item.use} <span className="text-slate-600">·</span> <span className="font-medium text-slate-600">{item.license}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </details>
-
-      <p className="text-[10px] text-slate-600 leading-relaxed pt-1 border-t border-slate-200">
-        {t('about.oss_footer') || 'Hosted AI features use the provider chosen in AI settings (such as Gemini, OpenAI, Claude, or an OpenAI-compatible endpoint); those services are not bundled software. Each library above is credited with its copyright notice in THIRD_PARTY_LICENSES.md, and the full license texts ship with the source in the licenses/ folder and inside the desktop app. Reading works keep their title-level attribution, source, and rights notices in the catalog and reader. Spot something we should credit or correct? Let us know.'}
-      </p>
     </div>
   );
 }
@@ -577,9 +675,9 @@ const ATLAS_HUBS = [
     "id": "documents",
     "hub": "Documents & Literacy",
     "icon": "📄",
-    "total": 8,
+    "total": 33,
     "sourceKind": "curated",
-    "sourceLabel": "Curated index of core literacy surfaces",
+    "sourceLabel": "Curated index of core literacy surfaces and lesson tools",
     "categories": [
       {
         "id": "core-literacy",
@@ -604,6 +702,80 @@ const ATLAS_HUBS = [
           "about.atlas_docs.reading_library",
           "about.atlas_docs.accessible_pdf_export"
         ]
+      },
+      {
+        "id": "lesson-building",
+        "name": "Plan and build lessons",
+        "tools": [
+          "Lesson Map",
+          "Analyze Source",
+          "Lesson Plan",
+          "Full Resource Pack",
+          "Lesson Images",
+          "Anchor Chart",
+          "Note-Taking Templates",
+          "FAQ Generator",
+          "Memory Aid Studio",
+          "Applied Challenge Studio",
+          "Document-Based Questions",
+          "Writing Scaffolds"
+        ],
+        "toolKeys": [
+          "about.fg.lesson_map.title",
+          "about.fg.analyze_source.title",
+          "about.fg.lesson_plan.title",
+          "about.fg.full_resource_pack.title",
+          "about.fg.lesson_images.title",
+          "about.fg.anchor_chart.title",
+          "about.fg.note_taking_templates.title",
+          "about.fg.faq_generator.title",
+          "about.fg.memory_aid_studio.title",
+          "about.fg.applied_challenge_studio.title",
+          "about.fg.document_based_questions.title",
+          "about.fg.writing_scaffolds.title"
+        ]
+      },
+      {
+        "id": "practice-play",
+        "name": "Practice and play",
+        "tools": [
+          "Activities",
+          "Quiz Games",
+          "Adventure Mode",
+          "Concept Sort",
+          "Sequence Builder",
+          "Socratic Tutor",
+          "Annotate"
+        ],
+        "toolKeys": [
+          "about.fg.activities.title",
+          "about.fg.quiz_games.title",
+          "about.fg.adventure_mode.title",
+          "about.fg.concept_sort.title",
+          "about.fg.sequence_builder.title",
+          "about.fg.socratic_tutor.title",
+          "about.fg.annotate.title"
+        ]
+      },
+      {
+        "id": "assess-share",
+        "name": "Assess, share, and teach live",
+        "tools": [
+          "Assessment Center",
+          "Teacher Grading Dashboard",
+          "Curriculum Audit",
+          "Live Sessions",
+          "Homework Links & QR",
+          "Packets"
+        ],
+        "toolKeys": [
+          "about.fg.assessment_center.title",
+          "about.fg.teacher_grading_dashboard.title",
+          "about.fg.curriculum_audit.title",
+          "about.fg.live_sessions.title",
+          "about.fg.student_links.title",
+          "about.fg.packets.title"
+        ]
       }
     ]
   },
@@ -613,7 +785,7 @@ const ATLAS_HUBS = [
     "icon": "🔬",
     "sourceKind": "registry",
     "sourceLabel": "Generated from the STEAM Lab registry",
-    "total": 148,
+    "total": 147,
     "categories": [
       {
         "id": "_cat_MathFundamentals",
@@ -806,7 +978,6 @@ const ATLAS_HUBS = [
         "nameKey": "stem.tools_menu.earth_space_science",
         "tools": [
           "Rocks & Minerals",
-          "Rock Cycle",
           "Water Cycle",
           "Weather Systems & Forecasting",
           "Plate Tectonics",
@@ -824,7 +995,6 @@ const ATLAS_HUBS = [
         ],
         "toolKeys": [
           "stem.tools_menu.rocks_minerals",
-          "stem.tools_menu.rock_cycle",
           "stem.tools_menu.water_cycle",
           "stem.tools_menu.weather_systems_forecasting",
           "stem.platetectonics.plate_tectonics",
@@ -1304,9 +1474,9 @@ const ATLAS_HUBS = [
         "id": "inquiry-lanes",
         "name": "Inquiry lanes",
         "tools": [
-          "Scientific Inquiry — Phenomenon Workbench",
-          "Engineering Design — Design Studio",
-          "Humanities & Social Research — Inquiry Studio"
+          "Scientific Inquiry: Phenomenon Workbench",
+          "Engineering Design: Design Studio",
+          "Humanities & Social Research: Inquiry Studio"
         ]
       }
     ]
@@ -1315,7 +1485,7 @@ const ATLAS_HUBS = [
     "id": "studios",
     "hub": "Studios & Surfaces",
     "icon": "🎬",
-    "total": 37,
+    "total": 39,
     "sourceKind": "mixed",
     "sourceLabel": "Command palette plus curated top-level launchers",
     "categories": [
@@ -1328,14 +1498,16 @@ const ATLAS_HUBS = [
           "AlloStudio",
           "Behavior Lens",
           "Cinematic Studio",
+          "Communications Studio",
           "Community Catalog",
           "Document Builder",
           "Dynamic Assessment",
-          "Educator Hub",
+          "Educator Tools",
           "Family Bridge",
           "Free Forms",
           "Guided Mode",
           "Interview Mode",
+          "Leadership Hub",
           "Learning Hub",
           "Learning Web: Explore",
           "Learning Web: Unit Path",
@@ -1428,7 +1600,6 @@ const ATLAS_STEAM_DIRECT_LINKS = {
   "Science of Pets Lab": "https://alloflow-cdn.pages.dev/pets-lab",
   "Decomposer": "https://alloflow-cdn.pages.dev/decomposer",
   "Rocks & Minerals": "https://alloflow-cdn.pages.dev/rocks",
-  "Rock Cycle": "https://alloflow-cdn.pages.dev/rock-cycle",
   "Water Cycle": "https://alloflow-cdn.pages.dev/water-cycle",
   "Weather Systems & Forecasting": "https://alloflow-cdn.pages.dev/weather-systems",
   "Plate Tectonics": "https://alloflow-cdn.pages.dev/plate-tectonics",
@@ -1529,7 +1700,7 @@ const ATLAS_HUB_VISUALS = {
   steam: { eyebrow: 'Exploration constellation', description: 'Move among math, science, technology, engineering, and arts experiences.', route: 'Math | Science | Technology | Engineering | Arts', surface: 'from-sky-50 to-cyan-50', border: 'border-sky-200', accent: 'bg-sky-700', text: 'text-sky-900', launchLabel: 'Find STEAM Lab', launchQuery: 'stem lab' },
   sel: { eyebrow: 'Growth map', description: 'Connect understanding yourself with caring for others and community.', route: 'Self | Regulate | Relate | Contribute', surface: 'from-rose-50 to-orange-50', border: 'border-rose-200', accent: 'bg-rose-600', text: 'text-rose-900', launchLabel: 'Find SEL Hub', launchQuery: 'sel hub' },
   research: { eyebrow: 'Inquiry cycle', description: 'Follow an idea from a strong question to evidence-based communication.', route: 'Question | Investigate | Make sense | Share', surface: 'from-amber-50 to-yellow-50', border: 'border-amber-200', accent: 'bg-amber-700', text: 'text-amber-900', launchLabel: 'Find Research Hub', launchQuery: 'research hub' },
-  studios: { eyebrow: 'Creative toolkit', description: 'Open flexible spaces for making, organizing, presenting, and reflecting.', route: 'Create | Organize | Present | Reflect', surface: 'from-fuchsia-50 to-purple-50', border: 'border-fuchsia-200', accent: 'bg-fuchsia-600', text: 'text-fuchsia-900', launchLabel: 'Find Educator Hub', launchQuery: 'educator hub', teacherOnly: true },
+  studios: { eyebrow: 'Creative toolkit', description: 'Open flexible spaces for making, organizing, presenting, and reflecting.', route: 'Create | Organize | Present | Reflect', surface: 'from-fuchsia-50 to-purple-50', border: 'border-fuchsia-200', accent: 'bg-fuchsia-600', text: 'text-fuchsia-900', launchLabel: 'Find Educator Tools', launchQuery: 'educator hub', teacherOnly: true },
 };
 
 const ATLAS_DEFAULT_VISUAL = {
@@ -1546,6 +1717,9 @@ const ATLAS_DEFAULT_VISUAL = {
 // "_cat_" dropped). A renamed area keeps its text; a new one gets the generic line.
 const ATLAS_AREA_TEXT = {
   core_literacy: ['Read, adapt, scaffold, and publish classroom-ready material.', 'Read | Understand | Adapt | Publish'],
+  lesson_building: ['Turn one source into a lesson plan, visuals, and supports, starting from the Lesson Map.', 'Source | Plan | Build | Review'],
+  practice_play: ['Practice with games, sorting, sequencing, stories, and guided discussion.', 'Recall | Sort | Discuss | Play'],
+  assess_share: ['Check understanding, share work with students, and run live or offline sessions.', 'Check | Share | Teach | Review'],
   mathfundamentals: ['Make number sense and foundational math visible.', 'Model | Practice | Explain | Apply'],
   advancedmath: ['Explore patterns, proofs, models, and complex mathematical systems.', 'Explore | Prove | Visualize | Generalize'],
   geometrymeasurement: ['Measure, construct, and reason about shapes, space, and units.', 'Measure | Construct | Compare | Reason'],
@@ -1576,7 +1750,7 @@ const ATLAS_AREA_TEXT = {
 };
 
 // Fixed English area names for the hand-made areas (registry areas carry a nameKey).
-const ATLAS_AREA_NAMES = { core_literacy: 'Core literacy tools', inquiry_lanes: 'Inquiry lanes', studios: 'Open from anywhere' };
+const ATLAS_AREA_NAMES = { core_literacy: 'Core literacy tools', lesson_building: 'Plan and build lessons', practice_play: 'Practice and play', assess_share: 'Assess, share, and teach live', inquiry_lanes: 'Inquiry lanes', studios: 'Open from anywhere' };
 
 function atlasSlug(id) {
   return String(id || '').replace(/^_cat_/, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').toLowerCase();
@@ -1743,7 +1917,7 @@ function copyAtlasLinkFallback(value) {
   }
 }
 
-function AtlasAreaCard({ cat, index, visual, forceOpen, query, t }) {
+function AtlasAreaCard({ cat, index, visual, forceOpen, query, t, hubId, guides }) {
   const [selectedTool, setSelectedTool] = React.useState('');
   const [showAllLinks, setShowAllLinks] = React.useState(false);
   const [copiedTool, setCopiedTool] = React.useState('');
@@ -1792,8 +1966,8 @@ function AtlasAreaCard({ cat, index, visual, forceOpen, query, t }) {
   };
 
   return (
-    <details open={forceOpen || undefined} className="rounded-xl border border-slate-200 bg-slate-50/70 shadow-sm">
-      <summary className="min-h-11 cursor-pointer p-3 hover:bg-white/70 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600">
+    <details open={forceOpen || undefined} className="group/area rounded-xl border border-slate-200 bg-slate-50/70 shadow-sm">
+      <summary className="min-h-11 cursor-pointer list-none [&::-webkit-details-marker]:hidden p-3 hover:bg-white/70 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600">
         <span className="flex items-start gap-2.5">
           <span aria-hidden="true" className={'w-7 h-7 shrink-0 rounded-lg ' + visual.accent + ' text-white flex items-center justify-center text-xs font-black shadow-sm'}>
             {index + 1}
@@ -1802,7 +1976,7 @@ function AtlasAreaCard({ cat, index, visual, forceOpen, query, t }) {
             <span className="font-bold text-xs leading-tight text-slate-800 block"><AtlasHighlight text={area.name} query={query} /></span>
             <span className="text-xs leading-relaxed text-slate-600 block mt-0.5"><AtlasHighlight text={area.description} query={query} /></span>
             <span className="block mt-2">
-              <span className="text-[9px] font-black uppercase tracking-wider text-slate-600 block mb-1">{t('about.atlas_area_focus') || 'Area focus'}</span>
+              <span className="text-[11px] font-black uppercase tracking-wider text-slate-600 block mb-1">{t('about.atlas_area_focus') || 'Area focus'}</span>
               <span role="list" aria-label={fmtInfo(t('about.atlas_area_focus_aria') || '{area} focus', { area: area.name })} className="flex flex-wrap gap-1">
                 {area.lens.map((focus, i) => (
                   <span role="listitem" key={focus + i} className={'inline-flex items-center gap-1 rounded-full border ' + visual.border + ' bg-white px-1.5 py-0.5 text-xs font-bold text-slate-600'}>
@@ -1820,11 +1994,12 @@ function AtlasAreaCard({ cat, index, visual, forceOpen, query, t }) {
           <span className="shrink-0 text-xs font-bold text-slate-600 bg-white border border-slate-200 rounded-full px-1.5 py-0.5">
             {countText}
           </span>
+          <span aria-hidden="true" className="shrink-0 mt-0.5 text-slate-600 group-open/area:rotate-90 transition-transform motion-reduce:transition-none">▸</span>
         </span>
       </summary>
       <div className="px-3 pb-3 pt-1 border-t border-slate-200/80">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <p className="text-[9px] font-black uppercase tracking-wider text-slate-600 mb-2">{t('about.atlas_area_entries') || 'Catalog entries in this area'}</p>
+          <p className="text-[11px] font-black uppercase tracking-wider text-slate-600 mb-2">{t('about.atlas_area_entries') || 'Catalog entries in this area'}</p>
           {linkedTools.length > 0 && (
             <button
               type="button"
@@ -1840,6 +2015,11 @@ function AtlasAreaCard({ cat, index, visual, forceOpen, query, t }) {
             </button>
           )}
         </div>
+        {guides && (cat.toolKeys || []).some((key) => { const m = /^about.fg.([a-z0-9_]+).title$/.exec(key || ''); return m && guides.has(m[1].replace(/_/g, '-')); }) && (
+          <p className="text-xs text-slate-600 mb-2">
+            {t('about.atlas_guides_hint') || 'Select a tool to read its guide.'}
+          </p>
+        )}
         {linkedTools.length > 0 && (
           <p className="text-xs text-slate-600 mb-2">
             {t('about.atlas_links_hint') || 'Select a tool to see or copy its direct link. It opens on its own, with no account.'}
@@ -1851,6 +2031,23 @@ function AtlasAreaCard({ cat, index, visual, forceOpen, query, t }) {
             const directUrl = Object.prototype.hasOwnProperty.call(ATLAS_STEAM_DIRECT_LINKS, tool)
               ? ATLAS_STEAM_DIRECT_LINKS[tool]
               : '';
+            const guideMatch = /^about.fg.([a-z0-9_]+).title$/.exec((cat.toolKeys && cat.toolKeys[i]) || '');
+            const guideId = guideMatch ? guideMatch[1].replace(/_/g, '-') : '';
+            if (!directUrl && guideId && guides && guides.has(guideId)) {
+              return (
+                <span role="listitem" key={tool + i} className="inline-flex">
+                  <button
+                    type="button"
+                    data-atlas-guide={guideId}
+                    onClick={() => guides.open(guideId, hubId)}
+                    className="min-h-11 inline-flex items-center gap-1.5 text-xs font-medium rounded-full px-3 py-1.5 border bg-white text-slate-700 border-indigo-200 hover:border-indigo-500 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
+                  >
+                    <AtlasHighlight text={label} query={query} />
+                    <span className="sr-only">{t('about.atlas_guide_sr') || '(opens its guide)'}</span>
+                  </button>
+                </span>
+              );
+            }
             if (!directUrl) {
               return (
                 <span role="listitem" key={tool + i} className="text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-full px-2 py-0.5">
@@ -1971,7 +2168,7 @@ function AtlasAreaCard({ cat, index, visual, forceOpen, query, t }) {
 
 // One hub: its semantic route followed by richer area cards and the generated
 // catalog directory. Large hubs remain collapsed until requested.
-function AtlasHubCard({ hub, isOpen, onToggle, cardRef, isFiltered, query, onLaunch, canLaunchTeacherTools, t }) {
+function AtlasHubCard({ hub, isOpen, onToggle, cardRef, isFiltered, query, onLaunch, canLaunchTeacherTools, t, guides }) {
   const catCount = hub.categories ? hub.categories.length : 0;
   const visual = atlasHubVisual(hub, t);
   const resultLabel = fmtInfo(hub.total === 1 ? (t('about.atlas_match_one') || '{count} matching entry') : (t('about.atlas_match_many') || '{count} matching entries'), { count: hub.total });
@@ -2047,6 +2244,8 @@ function AtlasHubCard({ hub, isOpen, onToggle, cardRef, isFiltered, query, onLau
                 forceOpen={isFiltered}
                 query={query}
                 t={t}
+                hubId={hub.id}
+                guides={guides}
               />
             );
           })}
@@ -2163,7 +2362,8 @@ function AtlasJourneys({ onChooseHub, t }) {
 
 // The Atlas tab combines a compact visual landscape with the canonical,
 // generated directory. The map never becomes the only way to reach content.
-function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId }) {
+// guides: { has(id), open(id, hubId) } for entries that have a Feature Guide page.
+function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId, initialGuideId, guides }) {
   const firstHub = ATLAS_HUBS[0]?.hub;
   const [openHubs, setOpenHubs] = React.useState(() => new Set(firstHub ? [firstHub] : []));
   const [atlasQuery, setAtlasQuery] = React.useState('');
@@ -2204,7 +2404,8 @@ function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId }) {
     });
   };
 
-  const chooseHub = (hubName) => {
+  // focusGuideId: back from a guide, reopen its area and focus that entry.
+  const chooseHub = (hubName, focusGuideId) => {
     setAtlasView('directory');
     setAtlasQuery('');
     setOpenHubs((current) => {
@@ -2219,15 +2420,22 @@ function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId }) {
         if (!target || target.isConnected === false) return;
         const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
         target.scrollIntoView?.({ behavior: motionQuery?.matches ? 'auto' : 'smooth', block: 'start' });
-        target.querySelector('summary')?.focus();
+        const entry = focusGuideId && /^[a-z0-9-]+$/.test(focusGuideId) ? target.querySelector('[data-atlas-guide="' + focusGuideId + '"]') : null;
+        if (entry) {
+          const area = entry.closest('details');
+          if (area && !area.open) area.open = true;
+          entry.focus();
+        } else {
+          target.querySelector('summary')?.focus();
+        }
       });
     });
   };
 
-  // Opened from an About tile: go straight to that hub, once.
+  // Opened from an About tile or Back from a guide: go straight to that hub, once.
   React.useEffect(() => {
     const hub = initialHubId && ATLAS_HUBS.find((item) => item.id === initialHubId);
-    if (hub) chooseHub(hub.hub);
+    if (hub) chooseHub(hub.hub, initialGuideId);
   }, []);
 
   const openDirectory = () => {
@@ -2372,7 +2580,7 @@ function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId }) {
           </section>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
-            <h5 id="atlas-directory-title" className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-600">{t('about.atlas_directory_title') || 'Catalog directory'}</h5>
+            <h5 id="atlas-directory-title" className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-600">{t('about.atlas_directory_title') || 'Catalog directory'}</h5>
             <div role="group" aria-label={t('about.atlas_visibility_aria') || 'Atlas hub visibility'} className="flex flex-wrap gap-1.5">
               <button
                 type="button"
@@ -2408,6 +2616,7 @@ function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId }) {
                     onLaunch={launchHub}
                     canLaunchTeacherTools={canLaunchTeacherTools}
                     t={t}
+                    guides={guides}
                   />
                 ))}
               </div>
@@ -2429,7 +2638,7 @@ function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId }) {
         </>
       )}
 
-      <p className="text-[10px] text-slate-600 leading-relaxed pt-1 border-t border-slate-200">
+      <p className="text-xs text-slate-600 leading-relaxed pt-3 border-t border-slate-200">
         {t('about.atlas_note') || 'Counts are entries in each catalog, and a few tools appear in more than one hub. STEAM Lab, SEL Hub, and Research Hub are read from the app’s own catalogs; the other hubs are hand-picked.'}
       </p>
     </div>
@@ -2578,7 +2787,7 @@ function PrivacyTab({ t, onReportProblem }) {
         )}
       </div>
 
-      <p className="text-[10px] text-slate-600 leading-relaxed pt-1 border-t border-slate-200">
+      <p className="text-xs text-slate-600 leading-relaxed pt-3 border-t border-slate-200">
         {t('about.privacy_footer') || 'This is a plain-language product summary, not legal advice or a compliance certification. Your institution remains responsible for its FERPA and privacy determinations, provider agreements, configuration, consent, retention, and deletion practices. Provider terms can change; review the linked current policies.'}
       </p>
     </div>
@@ -2699,15 +2908,19 @@ function InfoModal({
   // A guide opened from the About tab waits here through the tab switch,
   // which would otherwise clear it.
   const pendingFeatureRef = React.useRef(null);
+  // Previous/next moves focus to the new guide's title, not back to the top.
+  const featureTitleRef = React.useRef(null);
+  const featureSteppedRef = React.useRef(false);
 
   // Hub an About tile asked the Atlas to open; cleared once the Atlas is left.
   const [atlasStartHub, setAtlasStartHub] = React.useState(null);
+  const [atlasStartGuide, setAtlasStartGuide] = React.useState(null);
 
   React.useEffect(() => {
     const pending = pendingFeatureRef.current;
     pendingFeatureRef.current = null;
     setSelectedFeature(pending && infoModalTab === 'features' ? pending : null);
-    if (infoModalTab !== 'atlas') setAtlasStartHub(null);
+    if (infoModalTab !== 'atlas') { setAtlasStartHub(null); setAtlasStartGuide(null); }
   }, [infoModalTab]);
 
   const openFeatureDetails = (feature, categoryName, trigger) => {
@@ -2719,6 +2932,7 @@ function InfoModal({
   // Back from a guide opened on the About tab returns to About.
   const closeFeatureDetails = () => {
     if (selectedFeature?.origin === 'about') handleSetInfoModalTabToAbout();
+    else if (selectedFeature?.origin === 'atlas') { setAtlasStartGuide(selectedFeature.id); openAtlasAtHub(selectedFeature.originHub || null); }
     else setSelectedFeature(null);
   };
 
@@ -2782,7 +2996,9 @@ function InfoModal({
   React.useEffect(() => {
     if (selectedFeature) {
       featureDetailsWereOpenRef.current = true;
-      const frame = window.requestAnimationFrame(() => featureBackRef.current?.focus());
+      const stepped = featureSteppedRef.current;
+      featureSteppedRef.current = false;
+      const frame = window.requestAnimationFrame(() => (stepped ? featureTitleRef.current : featureBackRef.current)?.focus());
   return () => window.cancelAnimationFrame(frame);
     }
     if (!featureDetailsWereOpenRef.current) return undefined;
@@ -3013,10 +3229,37 @@ function InfoModal({
     pendingFeatureRef.current = { ...feature, categoryName: featureCategoryNames[feature.category] || '', origin: 'about' };
     handleSetInfoModalTabToFeatures();
   };
+  // Previous/next guide, in the order the grid shows them (current filters
+  // included, unless the open guide is filtered out).
+  const orderGuides = (items) => FEATURE_GUIDE_CATEGORY_ORDER.flatMap((cat) => items.filter((item) => item.category === cat));
+  const featureSequence = selectedFeature
+    ? (visibleFeatureItems.some((item) => item.id === selectedFeature.id) ? orderGuides(visibleFeatureItems) : orderGuides(featureCatalogItems))
+    : [];
+  const featureIndex = selectedFeature ? featureSequence.findIndex((item) => item.id === selectedFeature.id) : -1;
+  const prevFeature = featureIndex > 0 ? featureSequence[featureIndex - 1] : null;
+  const nextFeature = featureIndex >= 0 && featureIndex < featureSequence.length - 1 ? featureSequence[featureIndex + 1] : null;
+  const stepToFeature = (feature) => {
+    featureSteppedRef.current = true;
+    featureReturnFocusRef.current = null;
+    featureReturnFocusKeyRef.current = feature.id;
+    setSelectedFeature({ ...feature, categoryName: featureCategoryNames[feature.category] || '' });
+  };
   // At-a-glance counts come from the generated Atlas catalog and the guides
   // this role can see, so they cannot drift from what the other tabs show.
   // Each tile opens where those items are listed.
   const openAtlasAtHub = (hubId) => { setAtlasStartHub(hubId); handleSetInfoModalTabToAtlas(); };
+  // Atlas entries with a guide open it; Back returns to the Atlas at that hub.
+  const atlasGuides = {
+    has: (id) => !!featureById(id),
+    open: (id, hubId) => {
+      const feature = featureById(id);
+      if (!feature) return;
+      featureReturnFocusRef.current = null;
+      featureReturnFocusKeyRef.current = id;
+      pendingFeatureRef.current = { ...feature, categoryName: featureCategoryNames[feature.category] || '', origin: 'atlas', originHub: hubId || '' };
+      handleSetInfoModalTabToFeatures();
+    },
+  };
   const glanceAtlasSr = t('about.glance_open_atlas_sr') || 'opens in the Atlas';
   const aboutGlance = [
     { id: 'steam', value: stemCatalogCount, label: t('about.glance_steam') || 'STEAM Lab tools', onOpen: () => openAtlasAtHub('steam'), sr: glanceAtlasSr },
@@ -3308,11 +3551,11 @@ function InfoModal({
               </div>
             </div>
           ) : infoModalTab === 'atlas' ? (
-            <AtlasTab t={t} onRequestClose={handleSetShowInfoModalToFalse} canLaunchTeacherTools={isTeacherView} initialHubId={atlasStartHub} />
+            <AtlasTab t={t} onRequestClose={handleSetShowInfoModalToFalse} canLaunchTeacherTools={isTeacherView} initialHubId={atlasStartHub} initialGuideId={atlasStartGuide} guides={atlasGuides} />
           ) : infoModalTab === 'privacy' ? (
             <PrivacyTab t={t} onReportProblem={openReportFromInfo} />
           ) : infoModalTab === 'opensource' ? (
-            <OpenSourceTab t={t} />
+            <OpenSourceTab t={t} onReportProblem={openReportFromInfo} />
           ) : selectedFeature ? (
             <div className="space-y-6 motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:slide-in-from-left motion-safe:duration-200 text-slate-700">
               {/* Back Button */}
@@ -3322,7 +3565,7 @@ function InfoModal({
                 onClick={closeFeatureDetails}
                 className="min-h-11 flex items-center gap-2 text-indigo-600 hover:text-indigo-800 font-bold text-sm transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600 rounded px-3 py-2 cursor-pointer"
               >
-                <ArrowLeft size={16} aria-hidden="true" /> {selectedFeature.origin === 'about' ? (t('about.fg_back_about') || 'Back to About') : (t('about.fg_back') || 'Back to Feature Guide')}
+                <ArrowLeft size={16} aria-hidden="true" /> {selectedFeature.origin === 'about' ? (t('about.fg_back_about') || 'Back to About') : selectedFeature.origin === 'atlas' ? (t('about.fg_back_atlas') || 'Back to the Atlas') : (t('about.fg_back') || 'Back to Feature Guide')}
               </button>
 
               {/* Header Info */}
@@ -3335,7 +3578,7 @@ function InfoModal({
                     <span className="text-xs font-bold uppercase tracking-wider block">
                       {selectedFeature.categoryName}
                     </span>
-                    <h4 className="font-extrabold text-xl leading-none mt-1">{selectedFeature.title}</h4>
+                    <h4 ref={featureTitleRef} tabIndex={-1} data-feature-guide-title="true" className="font-extrabold text-xl leading-tight mt-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{selectedFeature.title}</h4>
                   </div>
                 </div>
                 <p className="text-sm leading-relaxed opacity-95 mt-2">{selectedFeature.desc}</p>
@@ -3396,11 +3639,11 @@ function InfoModal({
                           <h6 className={'font-bold text-xs uppercase tracking-wider mb-2 flex items-center gap-1.5 ' + heading}>
                             <span aria-hidden="true">{emoji}</span> {label}
                           </h6>
-                          <ul className={'space-y-1.5 text-xs list-disc pl-4 ' + body}>
-                            {(selectedFeature[field] || []).map((item, idx) => (
-                              <li key={idx} className="leading-snug">{item}</li>
-                            ))}
-                          </ul>
+                          {React.createElement(field === 'steps' ? 'ol' : 'ul', {
+                            className: 'space-y-1.5 text-xs pl-4 ' + (field === 'steps' ? 'list-decimal ' : 'list-disc ') + body,
+                          }, (selectedFeature[field] || []).map((item, idx) => (
+                            <li key={idx} className="leading-snug">{item}</li>
+                          )))}
                         </div>
                       </React.Fragment>
                     ))}
@@ -3414,7 +3657,7 @@ function InfoModal({
                       <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 list-none pl-1">
                         {selectedFeature.options.map((item, idx) => (
                           <li key={idx} className="flex items-start gap-2 leading-tight">
-                            <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full shrink-0 mt-1.5"/>
+                            <span aria-hidden="true" className="w-1.5 h-1.5 bg-indigo-500 rounded-full shrink-0 mt-1.5"/>
                             <span>{item}</span>
                           </li>
                         ))}
@@ -3433,6 +3676,39 @@ function InfoModal({
                   )}
                 </div>
               </div>
+
+              {(prevFeature || nextFeature) && (
+                <nav aria-label={t('about.fg_more_guides_aria') || 'More guides'} className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-4 border-t border-slate-200">
+                  {prevFeature ? (
+                    <button
+                      type="button"
+                      data-feature-step="prev"
+                      onClick={() => stepToFeature(prevFeature)}
+                      className="min-h-11 flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left hover:border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                    >
+                      <ArrowLeft size={16} className="shrink-0 text-indigo-600" aria-hidden="true" />
+                      <span className="min-w-0">
+                        <span className="block text-xs text-slate-600">{t('about.fg_prev') || 'Previous guide'}<span className="sr-only">:</span></span>
+                        <span className="block text-sm font-bold text-slate-800 break-words">{prevFeature.title}</span>
+                      </span>
+                    </button>
+                  ) : <span className="hidden sm:block" aria-hidden="true" />}
+                  {nextFeature && (
+                    <button
+                      type="button"
+                      data-feature-step="next"
+                      onClick={() => stepToFeature(nextFeature)}
+                      className="min-h-11 flex items-center justify-end gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-right hover:border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                    >
+                      <span className="min-w-0">
+                        <span className="block text-xs text-slate-600">{t('about.fg_next') || 'Next guide'}<span className="sr-only">:</span></span>
+                        <span className="block text-sm font-bold text-slate-800 break-words">{nextFeature.title}</span>
+                      </span>
+                      <ArrowRight size={16} className="shrink-0 text-indigo-600" aria-hidden="true" />
+                    </button>
+                  )}
+                </nav>
+              )}
             </div>
           ) : (
             <div className="space-y-6">
@@ -3518,9 +3794,9 @@ function InfoModal({
                 if (categoryItems.length === 0) return null;
                 return (
                   <div key={catKey}>
-                    <h4 className="font-black text-slate-600 uppercase tracking-widest text-xs mb-3 border-b border-slate-200 pb-1">
+                    <h5 className="font-black text-slate-600 uppercase tracking-widest text-xs mb-3 border-b border-slate-200 pb-1">
                       {categoryTitle}
-                    </h4>
+                    </h5>
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                       {categoryItems.map((feature) => {
                         const IconComponent = featureIcon(feature.icon);
@@ -3934,11 +4210,14 @@ const FEATURE_GUIDE = [
       "Fill-in worksheet visuals"
     ],
     "options": [
-      "Layout: single, comparison, sequence or labeled diagram",
+      "Layout: auto, single, before and after, comparison, sequence or diagram",
       "Art style, such as line art or watercolor",
       "Text-reduced images with no labels"
     ],
-    "tip": "Choose the sequence layout with line art to make printable step-by-step guides."
+    "tip": "Choose the sequence layout with line art to make printable step-by-step guides.",
+    "rekeyed": [
+      "options_1"
+    ]
   },
   {
     "id": "faq-generator",
@@ -4095,13 +4374,16 @@ const FEATURE_GUIDE = [
     ],
     "outputs": [
       "A realistic task for students",
-      "Checklist support when you want it"
+      "Supports that fade: an example, a starter, then coaching"
     ],
     "options": [
       "Investigate, Design, Decide, Propose or Explore",
       "How much structure the task gives"
     ],
-    "tip": "Start with more structure, then lower the framing level as students get used to open-ended tasks."
+    "tip": "Start with more structure, then lower the framing level as students get used to open-ended tasks.",
+    "rekeyed": [
+      "outputs_2"
+    ]
   },
   {
     "id": "document-based-questions",
@@ -4122,7 +4404,7 @@ const FEATURE_GUIDE = [
       "Grade level and standards"
     ],
     "steps": [
-      "Selects short primary and secondary excerpts",
+      "Pulls short excerpts and marks each as quoted, adapted or AI-written",
       "Writes questions from sourcing to corroboration"
     ],
     "outputs": [
@@ -4130,10 +4412,15 @@ const FEATURE_GUIDE = [
       "An essay prompt and scoring rubric"
     ],
     "options": [
-      "Choose what the packet includes",
-      "Pair with sentence frames or a glossary"
+      "Source mode: your text, web sources, your links or your documents",
+      "Competing Perspectives mode for two viewpoints"
     ],
-    "tip": "Check every excerpt and its source before you use the packet. Add sentence frames so developing writers can cite evidence with confidence."
+    "tip": "Check every excerpt and its source before you use the packet. Add sentence frames so developing writers can cite evidence with confidence.",
+    "rekeyed": [
+      "steps_1",
+      "options_1",
+      "options_2"
+    ]
   },
   {
     "id": "page-designer",
@@ -4358,7 +4645,7 @@ const FEATURE_GUIDE = [
     "color": "indigo",
     "audience": "all",
     "title": "Immersive Reader",
-    "desc": "Read adapted text your way: a focus reader that shows one word or a short group, karaoke read-aloud, grammar colors and syllables.",
+    "desc": "Read adapted text your way: Word Pacer (1 to 6 words at your pace), Sentence stepper, Audio Read-Along, Teleprompter, grammar highlights, and synced Reading settings.",
     "find": "",
     "aliases": [
       "Focus Reader",
@@ -4375,9 +4662,9 @@ const FEATURE_GUIDE = [
       "Shows words at the pace you choose"
     ],
     "outputs": [
-      "A focus reader from 100 to 900 words per minute",
+      "Word Pacer from 100 to 900 words per minute",
       "Grammar colors for nouns, verbs and adjectives",
-      "Syllable breaks and line focus"
+      "Syllable breaks, Wide spacing, and global Reading Ruler"
     ],
     "options": [
       "Fonts such as Lexend and Atkinson Hyperlegible",
@@ -4449,11 +4736,16 @@ const FEATURE_GUIDE = [
       "An illustrated storybook export"
     ],
     "options": [
-      "Multiple choice, debate or system simulation",
-      "Difficulty: Story, Normal, Hard or Hardcore",
+      "Standard, Debate or Systems (Sim) mode",
+      "Energy and rewards: Story, Normal, Hard or Hardcore",
       "Democracy Mode for whole-class voting"
     ],
-    "tip": "Use System Simulation to teach economics, civics or ecology through resource decisions."
+    "tip": "Use Systems (Sim) mode to teach economics, civics or ecology through resource decisions.",
+    "rekeyed": [
+      "options_1",
+      "options_2",
+      "tip"
+    ]
   },
   {
     "id": "concept-sort",
@@ -4479,13 +4771,16 @@ const FEATURE_GUIDE = [
     ],
     "outputs": [
       "An interactive sorting board",
-      "A printable cut-and-paste worksheet"
+      "A printable cut-and-sort worksheet"
     ],
     "options": [
       "How many items to sort",
       "Picture cards for younger readers"
     ],
-    "tip": "Use picture cards when you introduce new vocabulary to younger learners or multilingual learners."
+    "tip": "Use picture cards when you introduce new vocabulary to younger learners or multilingual learners.",
+    "rekeyed": [
+      "outputs_2"
+    ]
   },
   {
     "id": "sequence-builder",
@@ -4617,9 +4912,12 @@ const FEATURE_GUIDE = [
     ],
     "options": [
       "Choose a tool by skill area",
-      "Role-play transcripts are not kept"
+      "Some role-play tools let students save a transcript"
     ],
-    "tip": "SEL Hub does not send you alerts. If a student shares something worrying, follow your school's safety steps and check in directly."
+    "tip": "SEL Hub does not send you alerts. If a student shares something worrying, follow your school's safety steps and check in directly.",
+    "rekeyed": [
+      "options_2"
+    ]
   },
   {
     "id": "research-hub",
@@ -4652,9 +4950,12 @@ const FEATURE_GUIDE = [
     ],
     "options": [
       "Scientific, engineering or humanities lane",
-      "Methods: observation, experiment, modeling or comparison"
+      "Science methods: observation, experiment, modeling or comparison"
     ],
-    "tip": "In the humanities lane, spend time on the question first. A question people can reasonably disagree about makes the rest of the inquiry work."
+    "tip": "In the humanities lane, spend time on the question first. A question people can reasonably disagree about makes the rest of the inquiry work.",
+    "rekeyed": [
+      "options_2"
+    ]
   },
   {
     "id": "learning-hub",
@@ -4713,21 +5014,27 @@ const FEATURE_GUIDE = [
     ],
     "inputs": [
       "The language you are learning",
-      "A word set or topic"
+      "A practice set or topic"
     ],
     "steps": [
       "Practices words and phrases",
       "Rehearses everyday conversations"
     ],
     "outputs": [
-      "Saved word sets",
+      "Saved words and practice sets",
       "Progress you can return to"
     ],
     "options": [
-      "Choose or build word sets",
+      "Choose or build practice sets",
       "Practice plans"
     ],
-    "tip": "Build a word set from this week's lesson, so language practice and content learning use the same words."
+    "tip": "Build a practice set from this week's lesson, so language practice and content learning use the same words.",
+    "rekeyed": [
+      "inputs_2",
+      "outputs_1",
+      "options_1",
+      "tip"
+    ]
   },
   {
     "id": "allohaven",
@@ -4869,7 +5176,7 @@ const FEATURE_GUIDE = [
     "color": "emerald",
     "audience": "all",
     "title": "Assess",
-    "desc": "Make a quiz for a clear purpose: exit ticket, pre-check, formative check, spaced review or student-voice poll. Present it or play it.",
+    "desc": "Make a quiz for a clear purpose: exit ticket, pre-check, formative check, summative quiz, spaced review or student-voice poll. Present it or play it.",
     "find": "make a quiz",
     "aliases": [
       "Exit Ticket",
@@ -4898,7 +5205,10 @@ const FEATURE_GUIDE = [
       "Time presets, from 2 minutes to extended reasoning",
       "Show or hide answers"
     ],
-    "tip": "Use Pre-Check before teaching. Misconceptions appear as concept cards, and you can explain each one to the class in one step."
+    "tip": "Use Pre-Check before teaching. Misconceptions appear as concept cards, and you can explain each one to the class in one step.",
+    "rekeyed": [
+      "desc"
+    ]
   },
   {
     "id": "oral-fluency",
@@ -4957,19 +5267,25 @@ const FEATURE_GUIDE = [
     ],
     "steps": [
       "Writes frames for the task",
-      "Builds a rubric and a self-check list",
+      "Builds a rubric or a self-checklist",
       "Gives glow and grow feedback on drafts"
     ],
     "outputs": [
       "Sentence starters and paragraph frames",
-      "A rubric and student checklist",
+      "A rubric, or a checklist for students",
       "Feedback students can revise from"
     ],
     "options": [
       "Custom functions, such as agreeing and disagreeing",
-      "Normal or fit-to-page rubric"
+      "Normal or Fit Table rubric view"
     ],
-    "tip": "Have students revise from the feedback and resubmit, so each round of feedback leads to a better draft."
+    "tip": "Paste each revised draft into the grader again, so each round of feedback leads to a better draft.",
+    "rekeyed": [
+      "steps_2",
+      "outputs_2",
+      "options_2",
+      "tip"
+    ]
   },
   {
     "id": "teacher-grading-dashboard",
@@ -4988,7 +5304,7 @@ const FEATURE_GUIDE = [
     ],
     "inputs": [
       "Work files that students saved",
-      "A rubric, for grading pasted work"
+      "Your comments on each student's work"
     ],
     "steps": [
       "Combines the files into one class view",
@@ -4999,10 +5315,14 @@ const FEATURE_GUIDE = [
       "A gradebook spreadsheet (CSV)"
     ],
     "options": [
-      "Grade pasted work against a rubric",
+      "Mark students as graded in bulk",
       "Clear the dashboard when you finish"
     ],
-    "tip": "Ask students to save their work file at the end of class, then import all the files at once."
+    "tip": "Ask students to save their work file at the end of class, then import all the files at once.",
+    "rekeyed": [
+      "inputs_2",
+      "options_1"
+    ]
   },
   {
     "id": "assessment-center",
@@ -5054,7 +5374,7 @@ const FEATURE_GUIDE = [
     ],
     "inputs": [
       "Your lesson resources",
-      "At least one target standard"
+      "Target standards, if you have them"
     ],
     "steps": [
       "Reviews content focus and cognitive demand",
@@ -5068,7 +5388,10 @@ const FEATURE_GUIDE = [
       "Common Core, NGSS and state frameworks",
       "Find standards by topic with AI"
     ],
-    "tip": "Run the audit after your quiz is ready, so it can check the depth of knowledge of your questions."
+    "tip": "Run the audit after your quiz is ready, so it can check the depth of knowledge of your questions.",
+    "rekeyed": [
+      "inputs_2"
+    ]
   },
   {
     "id": "symbol-studio",
@@ -5238,13 +5561,16 @@ const FEATURE_GUIDE = [
     ],
     "outputs": [
       "An audit report",
-      "Simulated color-vision, low-vision and dyslexia views"
+      "Simulated color-vision and low-vision views, plus a spacing stress test"
     ],
     "options": [
       "Keyboard-only tour",
       "Choose which simulation to run"
     ],
-    "tip": "Run the color-vision and low-vision simulations on a finished handout before you assign it."
+    "tip": "Run the color-vision and low-vision simulations on a finished handout before you assign it.",
+    "rekeyed": [
+      "outputs_2"
+    ]
   },
   {
     "id": "document-accessibility",
@@ -5264,7 +5590,7 @@ const FEATURE_GUIDE = [
     ],
     "inputs": [
       "A PDF, Word or PowerPoint file",
-      "Several files at once, from the Educator Hub"
+      "Several files at once, from Educator Tools"
     ],
     "steps": [
       "Checks headings, reading order, tables and alt text",
@@ -5280,7 +5606,10 @@ const FEATURE_GUIDE = [
       "Run Audit first, or Make Accessible",
       "Plain-language or translated copies"
     ],
-    "tip": "Review the results summary and the exported file before sharing. Automated checks do not replace a keyboard and screen-reader review."
+    "tip": "Review the results summary and the exported file before sharing. Automated checks do not replace a keyboard and screen-reader review.",
+    "rekeyed": [
+      "inputs_2"
+    ]
   },
   {
     "id": "educator-hub",
@@ -5288,7 +5617,7 @@ const FEATURE_GUIDE = [
     "icon": "Layers",
     "color": "slate",
     "audience": "teacher",
-    "title": "Educator Hub",
+    "title": "Educator Tools",
     "desc": "The teacher home for planning, assessment, accessibility and leadership tools, with a search box, favorites and sections for your role.",
     "find": "educator hub",
     "aliases": [
@@ -5297,7 +5626,8 @@ const FEATURE_GUIDE = [
       "Whiteboard",
       "AlloSheet",
       "Research Suite",
-      "Polls & Sign-ups"
+      "Polls & Sign-ups",
+      "Educator Hub"
     ],
     "inputs": [
       "Your role, so the right tools show",
@@ -5316,7 +5646,10 @@ const FEATURE_GUIDE = [
       "Favorite the tools you use most",
       "AlloSheet pilot for exploring educator data"
     ],
-    "tip": "Use the search box to find a tool by name or task, such as rubric or PDF."
+    "tip": "Use the search box to find a tool by name or task, such as rubric or PDF.",
+    "rekeyed": [
+      "title"
+    ]
   },
   {
     "id": "command-palette",
@@ -5387,7 +5720,10 @@ const FEATURE_GUIDE = [
       "Show or hide AlloBot",
       "Rebuild one step without redoing the pack"
     ],
-    "tip": "Add or generate a source before you run a plan. Most steps need source material, or they produce nothing."
+    "tip": "Add or generate a source before you run a plan. Some steps need source material, or they may not generate.",
+    "rekeyed": [
+      "tip"
+    ]
   },
   {
     "id": "live-sessions",
@@ -5424,7 +5760,10 @@ const FEATURE_GUIDE = [
       "Quick check, live poll or Concept Pictionary",
       "Group versions by language or level"
     ],
-    "tip": "Run a quick check in the middle of a lesson. Students tap ready or confused, so you know when to slow down."
+    "tip": "Run a quick check in the middle of a lesson. Students tap Confused, Okay or Ready, so you know when to slow down.",
+    "rekeyed": [
+      "tip"
+    ]
   },
   {
     "id": "student-links",
@@ -5530,7 +5869,10 @@ const FEATURE_GUIDE = [
       "Projection mode for the whole class",
       "Reading level of the message"
     ],
-    "tip": "Conversations are not saved. When your language pair supports it, choose on-device translation so nothing is sent out."
+    "tip": "Conversations are not saved. When your language pair supports it, choose on-device translation so the translation stays on this device.",
+    "rekeyed": [
+      "tip"
+    ]
   },
   {
     "id": "translate",
@@ -5623,7 +5965,7 @@ const FEATURE_GUIDE = [
     ],
     "steps": [
       "Changes text, spacing and colors right away",
-      "Hides distractions in focus view"
+      "Hides the header and sidebar in Full-page reading"
     ],
     "outputs": [
       "Light, dark or high-contrast theme",
@@ -5631,7 +5973,7 @@ const FEATURE_GUIDE = [
     ],
     "options": [
       "Color overlay tints",
-      "Reading ruler or line focus",
+      "Reading ruler or Paragraph spotlight",
       "Animations off"
     ],
     "tip": "Show students where these settings are on the first day, so they can adjust the screen themselves."
@@ -5814,7 +6156,7 @@ const FEATURE_GUIDE = [
     "color": "violet",
     "audience": "teacher",
     "title": "Professional Development",
-    "desc": "Ten short, self-paced modules in three learning paths on UDL, evidence-based teaching and responsive communication, each with a knowledge check.",
+    "desc": "Ten short, self-paced modules in three learning paths on UDL, evidence-based teaching and responsive communication. Most end with a knowledge check.",
     "find": "",
     "aliases": [
       "PD",
@@ -5828,18 +6170,24 @@ const FEATURE_GUIDE = [
     ],
     "steps": [
       "Teaches one practice per module",
-      "Unlocks the next part when you pass the check",
-      "Includes live role-play practice in some modules"
+      "Marks the module complete when you pass the check",
+      "Includes role-play and scenario practice in some modules"
     ],
     "outputs": [
       "A downloadable completion record",
       "Practice you can repeat"
     ],
     "options": [
-      "Evidence-Based Teaching, UDL Foundations or Responsive Communication",
+      "Evidence-Based Teaching Essentials, UDL Foundations or Responsive Communication",
       "Go at your own pace"
     ],
-    "tip": "The completion record is self-paced, not an accredited credential. Check with your district before counting it for hours."
+    "tip": "The completion record is self-paced, not an accredited credential. Check with your district before counting it for hours.",
+    "rekeyed": [
+      "desc",
+      "steps_2",
+      "steps_3",
+      "options_1"
+    ]
   },
   {
     "id": "leadership-hub",
@@ -5863,7 +6211,7 @@ const FEATURE_GUIDE = [
       "Walkthrough observations"
     ],
     "steps": [
-      "Keeps the data on this device",
+      "Saves data in this browser unless you back it up",
       "Organizes walkthroughs, triage and timelines"
     ],
     "outputs": [
@@ -5874,7 +6222,10 @@ const FEATURE_GUIDE = [
       "School Rewards & Store with a school-owned ledger",
       "Back up the hub to a file"
     ],
-    "tip": "Use aggregate or de-identified data. The reports describe patterns, so review them with your team before acting."
+    "tip": "Use aggregate or de-identified data. The reports describe patterns, so review them with your team before acting.",
+    "rekeyed": [
+      "steps_1"
+    ]
   },
   {
     "id": "communications-studio",
@@ -5918,10 +6269,15 @@ function featureGuideKey(id) {
 }
 
 // The entry in the reader's language. {stemCount} / {selCount} in a string are
-// filled from the live Atlas totals.
+// filled from the live Atlas totals. A field listed in item.rekeyed (e.g. 'desc',
+// 'steps_2') was corrected, so it reads <field>_v2 and old translations of the
+// wrong text fall back to English instead of showing.
+function featureGuideFieldKey(item, field) {
+  return Array.isArray(item.rekeyed) && item.rekeyed.includes(field) ? field + '_v2' : field;
+}
 function localizeFeatureGuideItem(item, t, counts) {
   const base = featureGuideKey(item.id);
-  const text = (field, english) => fmtInfo((typeof t === 'function' && t(base + '.' + field)) || english, counts);
+  const text = (field, english) => fmtInfo((typeof t === 'function' && t(base + '.' + featureGuideFieldKey(item, field))) || english, counts);
   const list = (field) => (item[field] || []).map((english, i) => text(field + '_' + (i + 1), english));
   return {
     ...item,

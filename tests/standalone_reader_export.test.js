@@ -53,14 +53,14 @@ describe('standalone accessible HTML reader', () => {
     // still the last step, so the reading-control bar is present in every
     // exported file; only the input to it got safer.
     expect(source).toContain('_viewSanitizeMarkupForExport(pdfFixResult._translation.html, _docPipeline)');
-    expect(source).toContain("new Blob([_wrapAsReaderApp(_translatedReaderHtml)], { type: 'text/html' })");
+    expect(source).toContain("new Blob([_wrapAsReaderApp(_translatedReaderHtml)], { type: 'text/html;charset=utf-8' })");
     expect(source).toContain('_viewSanitizeMarkupForExport(pdfFixResult._plainLanguage.html, _docPipeline)');
-    expect(source).toContain("new Blob([_wrapAsReaderApp(_plainReaderHtml)], { type: 'text/html' })");
+    expect(source).toContain("new Blob([_wrapAsReaderApp(_plainReaderHtml)], { type: 'text/html;charset=utf-8' })");
     // Same sanitise-then-wrap change in the edited-preview lane: the result is
     // still committed as the edited html, but the DOWNLOADED file is built from
     // the sanitised copy rather than the raw preview markup.
     // (the commit now also re-binds verification to the edited html, 2026-11-19)
     expect(source).toMatch(/setPdfFixResult\(prev => prev \? _withHtmlVerificationBinding\(\{ \.\.\.prev, accessibleHtml: html \}, 'preview-edited-modified-html'\) : prev\);\s+let _editedReaderHtml;\s+try \{ _editedReaderHtml = _viewSanitizeMarkupForExport\(html, _docPipeline\); \}/);
-    expect(source).toContain("const blob = new Blob([_wrapAsReaderApp(_editedReaderHtml)], { type: 'text/html' });");
+    expect(source).toContain("const blob = new Blob([_wrapAsReaderApp(_editedReaderHtml)], { type: 'text/html;charset=utf-8' });");
   });
 });

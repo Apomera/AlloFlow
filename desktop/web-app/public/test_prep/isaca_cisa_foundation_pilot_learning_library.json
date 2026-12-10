@@ -4799,152 +4799,533 @@
     {
       "term": "ISACA ITAF (Standards vs. Guidelines)",
       "definition": "IT Audit Framework distinguishing mandatory Standards (disclose non-compliance) from advisory Guidelines (justify departures) and practical Tools/Techniques.",
-      "unitId": "cisa-d1-audit-process-governance"
+      "unitId": "cisa-d1-audit-process-governance",
+      "id": "isaca-cisa-foundation-pilot-term-96dca23d241ddf1a"
     },
     {
       "term": "Audit Charter & Organizational Independence",
       "definition": "Formal document approved by the Board or Audit Committee granting internal IT audit unrestricted access and functional reporting independent of IT management.",
-      "unitId": "cisa-d1-audit-process-governance"
+      "unitId": "cisa-d1-audit-process-governance",
+      "id": "isaca-cisa-foundation-pilot-term-c2686ac8d42a6265"
     },
     {
       "term": "Audit Risk Model (AR = IR x CR x DR)",
       "definition": "Relationship linking Inherent Risk, Control Risk, and auditor-controlled Detection Risk; higher IR or CR forces lower DR and expanded substantive testing.",
-      "unitId": "cisa-d1-audit-process-governance"
+      "unitId": "cisa-d1-audit-process-governance",
+      "id": "isaca-cisa-foundation-pilot-term-5291f25fe74448e6"
     },
     {
       "term": "Compliance vs. Substantive Testing",
       "definition": "Compliance tests verify whether controls operate consistently over time (attribute sampling); substantive tests validate dollar accuracy and completeness of balances.",
-      "unitId": "cisa-d1-audit-process-governance"
+      "unitId": "cisa-d1-audit-process-governance",
+      "id": "isaca-cisa-foundation-pilot-term-4996290a3299bdef",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "compliance vs. substantive testing",
+          "compliance",
+          "substantive testing"
+        ],
+        "occurrenceCount": 8,
+        "chapterIds": [
+          "cisa-ch-01",
+          "cisa-ch-03",
+          "cisa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cisa-ch-01",
+            "chapterTitle": "Chapter 1: Information Systems Auditing Process & IT Governance",
+            "sectionId": "cisa-ch-01-sec-01",
+            "sectionHeading": "ISACA Audit Standards & Guidelines (ITAF), Audit Charter, Independence, Objectivity & Materiality",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cisa-ch-01",
+            "chapterTitle": "Chapter 1: Information Systems Auditing Process & IT Governance",
+            "sectionId": "cisa-ch-01-sec-02",
+            "sectionHeading": "Risk-Based Audit Planning, Audit Risk Model (Inherent/Control/Detection Risk) & Compliance vs. Substantive Testing",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "cisa-ch-01",
+            "chapterTitle": "Chapter 1: Information Systems Auditing Process & IT Governance",
+            "sectionId": "cisa-ch-01-sec-03",
+            "sectionHeading": "Audit Sampling — Statistical vs. Non-Statistical, Attribute, Stop-or-Go, Discovery & Variable/MUS Sampling",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "cisa-ch-03",
+            "chapterTitle": "Chapter 3: Information Systems Operations & Business Resilience",
+            "sectionId": "cisa-ch-03-sec-03",
+            "sectionHeading": "Capacity, Performance, Job Scheduling, Log Monitoring & Automated Patch/Endpoint Management",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cisa-ch-04",
+            "chapterTitle": "Chapter 4: Protection of Information Assets",
+            "sectionId": "cisa-ch-04-sec-01",
+            "sectionHeading": "Information Asset Classification, Data Ownership, Privacy Principles (GDPR/HIPAA/PCI-DSS) & Record Retention",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Stop-or-Go vs. Discovery Sampling",
       "definition": "Stop-or-Go stops early when very few compliance errors are expected; Discovery targets high-impact fraud or irregularities where finding even one error escalates.",
-      "unitId": "cisa-d1-audit-process-governance"
+      "unitId": "cisa-d1-audit-process-governance",
+      "id": "isaca-cisa-foundation-pilot-term-16f9c4aea67ec538",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "stop-or-go vs. discovery sampling",
+          "stop-or-go",
+          "discovery sampling"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cisa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cisa-ch-01",
+            "chapterTitle": "Chapter 1: Information Systems Auditing Process & IT Governance",
+            "sectionId": "cisa-ch-01-sec-03",
+            "sectionHeading": "Audit Sampling — Statistical vs. Non-Statistical, Attribute, Stop-or-Go, Discovery & Variable/MUS Sampling",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Monetary Unit Sampling (MUS)",
       "definition": "Probability-proportional-to-size substantive sampling giving every dollar equal selection odds, optimizing detection of overstated balances via Tainting % x Interval.",
-      "unitId": "cisa-d1-audit-process-governance"
+      "unitId": "cisa-d1-audit-process-governance",
+      "id": "isaca-cisa-foundation-pilot-term-ad78dd8687375bce",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "monetary unit sampling (mus)",
+          "monetary unit sampling",
+          "mus"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "cisa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cisa-ch-01",
+            "chapterTitle": "Chapter 1: Information Systems Auditing Process & IT Governance",
+            "sectionId": "cisa-ch-01-sec-03",
+            "sectionHeading": "Audit Sampling — Statistical vs. Non-Statistical, Attribute, Stop-or-Go, Discovery & Variable/MUS Sampling",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Generalized Audit Software (GAS) & ITF/SCARF",
       "definition": "CAATs allowing auditors to analyze 100% of data files independently; ITF injects dummy test records in production while SCARF embeds continuous exception monitors.",
-      "unitId": "cisa-d1-audit-process-governance"
+      "unitId": "cisa-d1-audit-process-governance",
+      "id": "isaca-cisa-foundation-pilot-term-982a238b00d566fe"
     },
     {
       "term": "Control Self-Assessment (CSA)",
       "definition": "Facilitated workshops engaging business process owners to spot control gaps early, strengthening risk ownership while complementing—never replacing—independent audits.",
-      "unitId": "cisa-d1-audit-process-governance"
+      "unitId": "cisa-d1-audit-process-governance",
+      "id": "isaca-cisa-foundation-pilot-term-9e243d9e01104635",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "control self-assessment (csa)",
+          "control self-assessment",
+          "csa"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cisa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cisa-ch-01",
+            "chapterTitle": "Chapter 1: Information Systems Auditing Process & IT Governance",
+            "sectionId": "cisa-ch-01-sec-04",
+            "sectionHeading": "Audit Evidence Reliability, CAATs/Generalized Audit Software, Continuous Auditing, CSA & Audit Reporting/Follow-Up",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "COBIT Governance (EDM) vs. Management",
       "definition": "COBIT 2019 separation between Board-level Evaluate/Direct/Monitor (EDM) governance and operational APO, BAI, DSS, and MEA management domains.",
-      "unitId": "cisa-d1-audit-process-governance"
+      "unitId": "cisa-d1-audit-process-governance",
+      "id": "isaca-cisa-foundation-pilot-term-ce5d05d226350052",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cobit governance (edm) vs. management",
+          "cobit governance (edm)",
+          "management"
+        ],
+        "occurrenceCount": 26,
+        "chapterIds": [
+          "cisa-ch-01",
+          "cisa-ch-02",
+          "cisa-ch-03",
+          "cisa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cisa-ch-01",
+            "chapterTitle": "Chapter 1: Information Systems Auditing Process & IT Governance",
+            "sectionId": "cisa-ch-01-sec-01",
+            "sectionHeading": "ISACA Audit Standards & Guidelines (ITAF), Audit Charter, Independence, Objectivity & Materiality",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cisa-ch-01",
+            "chapterTitle": "Chapter 1: Information Systems Auditing Process & IT Governance",
+            "sectionId": "cisa-ch-01-sec-04",
+            "sectionHeading": "Audit Evidence Reliability, CAATs/Generalized Audit Software, Continuous Auditing, CSA & Audit Reporting/Follow-Up",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "cisa-ch-01",
+            "chapterTitle": "Chapter 1: Information Systems Auditing Process & IT Governance",
+            "sectionId": "cisa-ch-01-sec-05",
+            "sectionHeading": "IT Governance — COBIT, IT Steering Committee, Enterprise Architecture, IT Balanced Scorecard, SoD & Third-Party Governance",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "cisa-ch-02",
+            "chapterTitle": "Chapter 2: Information Systems Acquisition, Development & Implementation",
+            "sectionId": "cisa-ch-02-sec-01",
+            "sectionHeading": "Business Case, Feasibility Study, Benefit Realization, Portfolio Management & Project Risk/EVM",
+            "occurrences": 5
+          },
+          {
+            "chapterId": "cisa-ch-02",
+            "chapterTitle": "Chapter 2: Information Systems Acquisition, Development & Implementation",
+            "sectionId": "cisa-ch-02-sec-02",
+            "sectionHeading": "SDLC Methodologies — Waterfall, Agile/Scrum, DevSecOps, Prototyping & Vendor RFP/Escrow Selection",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cisa-ch-02",
+            "chapterTitle": "Chapter 2: Information Systems Acquisition, Development & Implementation",
+            "sectionId": "cisa-ch-02-sec-05",
+            "sectionHeading": "System Implementation — Direct Cutover, Parallel, Pilot, Phased Rollout, Data Conversion Validation & PIR",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cisa-ch-03",
+            "chapterTitle": "Chapter 3: Information Systems Operations & Business Resilience",
+            "sectionId": "cisa-ch-03-sec-01",
+            "sectionHeading": "IT Service Management (ITIL) — Incident, Problem, Change, Emergency Change, Release & CMDB + SLAs",
+            "occurrences": 8
+          },
+          {
+            "chapterId": "cisa-ch-03",
+            "chapterTitle": "Chapter 3: Information Systems Operations & Business Resilience",
+            "sectionId": "cisa-ch-03-sec-03",
+            "sectionHeading": "Capacity, Performance, Job Scheduling, Log Monitoring & Automated Patch/Endpoint Management",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "cisa-ch-04",
+            "chapterTitle": "Chapter 4: Protection of Information Assets",
+            "sectionId": "cisa-ch-04-sec-02",
+            "sectionHeading": "Logical Access Controls — IAM, RBAC/ABAC, Least Privilege, MFA, PAM, Access Recertification & Biometrics (FAR/FRR/CER)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Segregation of Duties (SoD) & Compensating Controls",
       "definition": "Splitting incompatible functions (custody, authorization, recording, verification; Dev vs. Prod Ops) or mitigating small-team conflicts via independent log reviews.",
-      "unitId": "cisa-d1-audit-process-governance"
+      "unitId": "cisa-d1-audit-process-governance",
+      "id": "isaca-cisa-foundation-pilot-term-beda7cbf3a5cbb32"
     },
     {
       "term": "Earned Value Management (CPI, SPI, EAC)",
       "definition": "Objective project audit metrics measuring cost efficiency (EV/AC), schedule efficiency (EV/PV), and forecasted completion cost (BAC/CPI); values under 1.0 flag trouble.",
-      "unitId": "cisa-d2-acquisition-development-impl"
+      "unitId": "cisa-d2-acquisition-development-impl",
+      "id": "isaca-cisa-foundation-pilot-term-49d55ce904b8afb6"
     },
     {
       "term": "Benefit Realization & Post-Implementation Review (PIR)",
       "definition": "Evaluating a deployed system 3–6 months post-stabilization to confirm projected business-case value materialized and application controls operate as designed.",
-      "unitId": "cisa-d2-acquisition-development-impl"
+      "unitId": "cisa-d2-acquisition-development-impl",
+      "id": "isaca-cisa-foundation-pilot-term-a2685a91f266edb2",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "benefit realization & post-implementation review (pir)",
+          "benefit realization & post-implementation review",
+          "pir"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cisa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cisa-ch-02",
+            "chapterTitle": "Chapter 2: Information Systems Acquisition, Development & Implementation",
+            "sectionId": "cisa-ch-02-sec-05",
+            "sectionHeading": "System Implementation — Direct Cutover, Parallel, Pilot, Phased Rollout, Data Conversion Validation & PIR",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Software Source-Code Escrow",
       "definition": "Contractual deposit of updated, compilation-verified source code and build documentation with a neutral agent protecting buyers if a proprietary vendor fails.",
-      "unitId": "cisa-d2-acquisition-development-impl"
+      "unitId": "cisa-d2-acquisition-development-impl",
+      "id": "isaca-cisa-foundation-pilot-term-2790d64e1f3de726",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "software source-code escrow"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cisa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cisa-ch-02",
+            "chapterTitle": "Chapter 2: Information Systems Acquisition, Development & Implementation",
+            "sectionId": "cisa-ch-02-sec-02",
+            "sectionHeading": "SDLC Methodologies — Waterfall, Agile/Scrum, DevSecOps, Prototyping & Vendor RFP/Escrow Selection",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Input Edit Checks & Check Digits",
       "definition": "Automated application controls (Range, Limit, Existence, Completeness, and Mod-10/Mod-11 Check Digits catching transposed digits) blocking erroneous input at entry.",
-      "unitId": "cisa-d2-acquisition-development-impl"
+      "unitId": "cisa-d2-acquisition-development-impl",
+      "id": "isaca-cisa-foundation-pilot-term-175b7c93920e33fc"
     },
     {
       "term": "Batch Control Totals (Financial, Record, Hash)",
       "definition": "Reconciliation sums checking completeness across batch runs; Hash Totals sum non-monetary numeric IDs (like account numbers) to catch dropped or altered rows.",
-      "unitId": "cisa-d2-acquisition-development-impl"
+      "unitId": "cisa-d2-acquisition-development-impl",
+      "id": "isaca-cisa-foundation-pilot-term-f3e2691d6474fa8f"
     },
     {
       "term": "Regression vs. Sociability Testing",
       "definition": "Regression verifies patches did not break existing app functions; Sociability verifies a new or updated app coexists peacefully with other apps on shared infrastructure.",
-      "unitId": "cisa-d2-acquisition-development-impl"
+      "unitId": "cisa-d2-acquisition-development-impl",
+      "id": "isaca-cisa-foundation-pilot-term-e9b607467f5c6803",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "regression vs. sociability testing",
+          "regression",
+          "sociability testing"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cisa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cisa-ch-02",
+            "chapterTitle": "Chapter 2: Information Systems Acquisition, Development & Implementation",
+            "sectionId": "cisa-ch-02-sec-04",
+            "sectionHeading": "Testing & Quality Assurance — Unit, Integration, System, Regression, Performance, UAT & Parallel/Sociability Testing",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "User Acceptance Testing (UAT)",
       "definition": "Final pre-launch validation performed and signed off strictly by business end users (never developers) using sanitized test data to confirm operational readiness.",
-      "unitId": "cisa-d2-acquisition-development-impl"
+      "unitId": "cisa-d2-acquisition-development-impl",
+      "id": "isaca-cisa-foundation-pilot-term-dd8bb7fffadde5e1",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "user acceptance testing (uat)",
+          "user acceptance testing",
+          "uat"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cisa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cisa-ch-02",
+            "chapterTitle": "Chapter 2: Information Systems Acquisition, Development & Implementation",
+            "sectionId": "cisa-ch-02-sec-04",
+            "sectionHeading": "Testing & Quality Assurance — Unit, Integration, System, Regression, Performance, UAT & Parallel/Sociability Testing",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Certification vs. Accreditation",
       "definition": "Certification is the technical evaluation of a system’s security controls; Accreditation is senior management’s formal decision accepting residual risk to run live.",
-      "unitId": "cisa-d2-acquisition-development-impl"
+      "unitId": "cisa-d2-acquisition-development-impl",
+      "id": "isaca-cisa-foundation-pilot-term-aaaff556e43e25c5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "certification vs. accreditation",
+          "certification",
+          "accreditation"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cisa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cisa-ch-02",
+            "chapterTitle": "Chapter 2: Information Systems Acquisition, Development & Implementation",
+            "sectionId": "cisa-ch-02-sec-05",
+            "sectionHeading": "System Implementation — Direct Cutover, Parallel, Pilot, Phased Rollout, Data Conversion Validation & PIR",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "ITIL Incident vs. Problem & Emergency Change",
       "definition": "Incident restores service quickly; Problem removes underlying root causes; Emergency Change bypasses pre-CAB scheduling but requires mandatory retroactive approval.",
-      "unitId": "cisa-d3-operations-business-resilience"
+      "unitId": "cisa-d3-operations-business-resilience",
+      "id": "isaca-cisa-foundation-pilot-term-7eeef998c2384e8e"
     },
     {
       "term": "Database Normalization (3NF) & ACID",
       "definition": "3NF removes transitive dependencies and update anomalies in OLTP databases; ACID enforces Atomicity, Consistency, Isolation (concurrency locks), and Durability.",
-      "unitId": "cisa-d3-operations-business-resilience"
+      "unitId": "cisa-d3-operations-business-resilience",
+      "id": "isaca-cisa-foundation-pilot-term-cbab6a4f73bc56f2"
     },
     {
       "term": "Availability (MTBF / (MTBF + MTTR))",
       "definition": "Reliability metric expressing operational uptime from Mean Time Between Failures and Mean Time To Repair; reducing MTTR accelerates availability gains.",
-      "unitId": "cisa-d3-operations-business-resilience"
+      "unitId": "cisa-d3-operations-business-resilience",
+      "id": "isaca-cisa-foundation-pilot-term-e5afd8254df56fec"
     },
     {
       "term": "Incremental vs. Differential Backup & 3-2-1-1",
       "definition": "Incremental clears the archive bit (fast backup, slow 1+k restore); Differential keeps the archive bit set (always 2-set restore); 3-2-1-1 adds offsite and immutable copies.",
-      "unitId": "cisa-d3-operations-business-resilience"
+      "unitId": "cisa-d3-operations-business-resilience",
+      "id": "isaca-cisa-foundation-pilot-term-67cbff8bcd1f2342",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "incremental vs. differential backup & 3-2-1-1",
+          "incremental",
+          "differential backup & 3-2-1-1"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cisa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cisa-ch-03",
+            "chapterTitle": "Chapter 3: Information Systems Operations & Business Resilience",
+            "sectionId": "cisa-ch-03-sec-04",
+            "sectionHeading": "Backup & Recovery Controls — Full, Incremental, Differential Backups, 3-2-1 Strategy, Offsite Vaulting & Restore Verification",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Business Impact Analysis (BIA) & RTO+WRT<=MTD",
       "definition": "Criticality assessment quantifying downtime costs and setting MTD, RTO, WRT, and RPO targets so technical plus business recovery never exceeds tolerable outage.",
-      "unitId": "cisa-d3-operations-business-resilience"
+      "unitId": "cisa-d3-operations-business-resilience",
+      "id": "isaca-cisa-foundation-pilot-term-1143b78031b30ef1"
     },
     {
       "term": "Hot, Warm, Cold Sites & Parallel BCDR Testing",
       "definition": "Recovery facilities spanning live Hot sites to empty Cold shells (avoiding unreliable Reciprocal pacts); Parallel testing proves alternate-site execution without halting prod.",
-      "unitId": "cisa-d3-operations-business-resilience"
+      "unitId": "cisa-d3-operations-business-resilience",
+      "id": "isaca-cisa-foundation-pilot-term-69cf7393bb1209a5"
     },
     {
       "term": "Data Owner vs. Data Custodian & Legal Hold",
       "definition": "Business executives act as Data Owners setting classification and access; IT acts as Custodian implementing controls; Legal Hold immediately suspends scheduled purging.",
-      "unitId": "cisa-d4-protection-information-assets"
+      "unitId": "cisa-d4-protection-information-assets",
+      "id": "isaca-cisa-foundation-pilot-term-e23851691571f1e8",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "data owner vs. data custodian & legal hold",
+          "data owner",
+          "data custodian & legal hold"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cisa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cisa-ch-04",
+            "chapterTitle": "Chapter 4: Protection of Information Assets",
+            "sectionId": "cisa-ch-04-sec-01",
+            "sectionHeading": "Information Asset Classification, Data Ownership, Privacy Principles (GDPR/HIPAA/PCI-DSS) & Record Retention",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Privileged Access Management (PAM) & Access Recertification",
       "definition": "Vaulting, Just-in-Time elevation, and session recording for admin roles (banning shared root), paired with periodic manager reviews removing privilege creep.",
-      "unitId": "cisa-d4-protection-information-assets"
+      "unitId": "cisa-d4-protection-information-assets",
+      "id": "isaca-cisa-foundation-pilot-term-d7b90a9d1d6a4de1"
     },
     {
       "term": "Biometrics — FAR (Type II), FRR (Type I) & CER",
       "definition": "FAR admits impostors (critical security risk); FRR rejects valid users (usability friction); Crossover Error Rate (where FAR=FRR) measures accuracy (lower is better).",
-      "unitId": "cisa-d4-protection-information-assets"
+      "unitId": "cisa-d4-protection-information-assets",
+      "id": "isaca-cisa-foundation-pilot-term-6106a32c437a61f4"
     },
     {
       "term": "Digital Signature & PKI Revocation (CRL/OCSP)",
       "definition": "Encrypting a message hash with the sender’s private key guarantees integrity, authentication, and non-repudiation; CRL and OCSP check revoked certificates.",
-      "unitId": "cisa-d4-protection-information-assets"
+      "unitId": "cisa-d4-protection-information-assets",
+      "id": "isaca-cisa-foundation-pilot-term-079f35710c9becb0"
     },
     {
       "term": "Mantrap, UPS/Generator, HVAC & Clean-Agent/Pre-Action",
       "definition": "Physical defenses blocking tailgating (Mantrap), bridging power (UPS + Generator), preventing ESD/corrosion (40-55% RH), and suppressing IT fires safely.",
-      "unitId": "cisa-d4-protection-information-assets"
+      "unitId": "cisa-d4-protection-information-assets",
+      "id": "isaca-cisa-foundation-pilot-term-456c3752cd59def1"
     },
     {
       "term": "Order of Volatility, Write-Blocker & Chain of Custody",
       "definition": "Forensic protocols requiring RAM capture before power-off, write-blocked bit-stream imaging, SHA-256 hashing, and unbroken custody logs for legal admissibility.",
-      "unitId": "cisa-d4-protection-information-assets"
+      "unitId": "cisa-d4-protection-information-assets",
+      "id": "isaca-cisa-foundation-pilot-term-54d5038dfaf63acb"
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7134,5 +7515,1558 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cisa-diag-01-audit-process-governance",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cisa-diag-01-audit-process-governance@cisa-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/isaca_cisa_foundation_pilot_learning_library.json#diagrams/cisa-diag-01-audit-process-governance",
+      "title": "ISACA CISA D1: ITAF Standards, Audit Risk Model, Sampling, CAATs & IT Governance",
+      "caption": "Visual IT audit process and governance blueprint connecting ISACA ITAF standards and Audit Committee charter independence, Audit Risk Model (AR = IR*CR*DR), statistical sampling (Attribute/Stop-or-Go/Discovery/MUS), evidence hierarchy & CAATs/GAS, and COBIT/SoD governance.",
+      "description": "Diagram summarizing ISACA ITAF mandatory Standards versus advisory Guidelines, Audit Charter approved by the Audit Committee, independence versus objectivity, and Audit Risk Model AR equals IR times CR times DR where Detection Risk is auditor-controlled; paired with Compliance versus Substantive testing, Attribute, Stop-or-Go, Discovery, and Monetary Unit Sampling, audit evidence reliability hierarchy, Generalized Audit Software CAATs, Continuous Auditing ITF and SCARF, CSA, COBIT EDM governance versus management, IT Steering Committee, IT Balanced Scorecard, and Segregation of Duties with compensating controls.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D1: IS Auditing Process & IT Governance"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "ITAF · Audit Risk Model · Sampling"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Standards (Mandatory) · Guidelines (Advisory)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Audit Charter -> Approved by Audit Committee"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "AR = IR x CR x DR | DR = AR / (IR x CR)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Compliance (Controls) vs Substantive (Balances)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Attribute · Stop-or-Go · Discovery · MUS (Overstate)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "High Control Risk -> Lower DR -> More Testing"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Evidence · CAATs · COBIT & SoD Governance"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Evidence: 3rd-Party > System Logs > Oral"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "GAS (100% Independent) · ITF / SCARF · CSA"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Exit Conference -> Report -> Mandatory Follow-Up"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "COBIT: Governance (EDM) vs Mgmt (APO/BAI/DSS/MEA)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "IT Steering Committee · Enterprise Arch · IT BSC"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Segregation of Duties -> Compensating Log Review"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D1: IS Auditing Process & IT Governance"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "ITAF · Audit Risk Model · Sampling"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Standards (Mandatory) · Guidelines (Advisory)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Audit Charter -> Approved by Audit Committee"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "AR = IR x CR x DR | DR = AR / (IR x CR)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Compliance (Controls) vs Substantive (Balances)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Attribute · Stop-or-Go · Discovery · MUS (Overstate)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "High Control Risk -> Lower DR -> More Testing"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Evidence · CAATs · COBIT & SoD Governance"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Evidence: 3rd-Party > System Logs > Oral"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "GAS (100% Independent) · ITF / SCARF · CSA"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Exit Conference -> Report -> Mandatory Follow-Up"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "COBIT: Governance (EDM) vs Mgmt (APO/BAI/DSS/MEA)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "IT Steering Committee · Enterprise Arch · IT BSC"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Segregation of Duties -> Compensating Log Review"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "ISACA CISA D1: ITAF Standards, Audit Risk Model, Sampling, CAATs & IT Governance",
+        "caption": "Visual IT audit process and governance blueprint connecting ISACA ITAF standards and Audit Committee charter independence, Audit Risk Model (AR = IR*CR*DR), statistical sampling (Attribute/Stop-or-Go/Discovery/MUS), evidence hierarchy & CAATs/GAS, and COBIT/SoD governance.",
+        "description": "Diagram summarizing ISACA ITAF mandatory Standards versus advisory Guidelines, Audit Charter approved by the Audit Committee, independence versus objectivity, and Audit Risk Model AR equals IR times CR times DR where Detection Risk is auditor-controlled; paired with Compliance versus Substantive testing, Attribute, Stop-or-Go, Discovery, and Monetary Unit Sampling, audit evidence reliability hierarchy, Generalized Audit Software CAATs, Continuous Auditing ITF and SCARF, CSA, COBIT EDM governance versus management, IT Steering Committee, IT Balanced Scorecard, and Segregation of Duties with compensating controls.",
+        "orderedLabels": [
+          "D1: IS Auditing Process & IT Governance",
+          "ITAF · Audit Risk Model · Sampling",
+          "Standards (Mandatory) · Guidelines (Advisory)",
+          "Audit Charter -> Approved by Audit Committee",
+          "AR = IR x CR x DR | DR = AR / (IR x CR)",
+          "Compliance (Controls) vs Substantive (Balances)",
+          "Attribute · Stop-or-Go · Discovery · MUS (Overstate)",
+          "High Control Risk -> Lower DR -> More Testing",
+          "Evidence · CAATs · COBIT & SoD Governance",
+          "Evidence: 3rd-Party > System Logs > Oral",
+          "GAS (100% Independent) · ITF / SCARF · CSA",
+          "Exit Conference -> Report -> Mandatory Follow-Up",
+          "COBIT: Governance (EDM) vs Mgmt (APO/BAI/DSS/MEA)",
+          "IT Steering Committee · Enterprise Arch · IT BSC",
+          "Segregation of Duties -> Compensating Log Review"
+        ],
+        "orderedText": "Title: ISACA CISA D1: ITAF Standards, Audit Risk Model, Sampling, CAATs & IT Governance\n\nCaption: Visual IT audit process and governance blueprint connecting ISACA ITAF standards and Audit Committee charter independence, Audit Risk Model (AR = IR*CR*DR), statistical sampling (Attribute/Stop-or-Go/Discovery/MUS), evidence hierarchy & CAATs/GAS, and COBIT/SoD governance.\n\nDescription: Diagram summarizing ISACA ITAF mandatory Standards versus advisory Guidelines, Audit Charter approved by the Audit Committee, independence versus objectivity, and Audit Risk Model AR equals IR times CR times DR where Detection Risk is auditor-controlled; paired with Compliance versus Substantive testing, Attribute, Stop-or-Go, Discovery, and Monetary Unit Sampling, audit evidence reliability hierarchy, Generalized Audit Software CAATs, Continuous Auditing ITF and SCARF, CSA, COBIT EDM governance versus management, IT Steering Committee, IT Balanced Scorecard, and Segregation of Duties with compensating controls.\n\nDiagram labels in source reading order:\n1. D1: IS Auditing Process & IT Governance\n2. ITAF · Audit Risk Model · Sampling\n3. Standards (Mandatory) · Guidelines (Advisory)\n4. Audit Charter -> Approved by Audit Committee\n5. AR = IR x CR x DR | DR = AR / (IR x CR)\n6. Compliance (Controls) vs Substantive (Balances)\n7. Attribute · Stop-or-Go · Discovery · MUS (Overstate)\n8. High Control Risk -> Lower DR -> More Testing\n9. Evidence · CAATs · COBIT & SoD Governance\n10. Evidence: 3rd-Party > System Logs > Oral\n11. GAS (100% Independent) · ITF / SCARF · CSA\n12. Exit Conference -> Report -> Mandatory Follow-Up\n13. COBIT: Governance (EDM) vs Mgmt (APO/BAI/DSS/MEA)\n14. IT Steering Committee · Enterprise Arch · IT BSC\n15. Segregation of Duties -> Compensating Log Review"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "fff13a59ff9509f3b401e3f11d0276056356eac5d7f2fdc42397ebdc6d22a59d",
+        "legacyMetadata": "7e5d2c1c13009919407ae211aba13c9dbbbfd8174e53655ac6829ae52f374f64",
+        "nativeVector": "396ada9a4ab4da3ec5856160105998ed802ee63fd9f57ab03b1f27fbf107b2ef",
+        "orderedLabels": "233c0e8cab84ae779ff26205c04f9eb1731801dc275736f34f04e63ef9dde47b",
+        "completeTextAlternative": "0a47892e2aa6e6e4a840fa4342b47ddfb911f8673f6822df024f20dddb4e5cda"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cisa-diag-02-acquisition-development-impl",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cisa-diag-02-acquisition-development-impl@cisa-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/isaca_cisa_foundation_pilot_learning_library.json#diagrams/cisa-diag-02-acquisition-development-impl",
+      "title": "ISACA CISA D2: Business Case/EVM, SDLC/Escrow, Application Controls, QA Testing & Go-Live PIR",
+      "caption": "Visual systems acquisition and implementation map spanning Feasibility/Business Case/EVM (CPI/SPI/EAC), Waterfall/Agile/DevSecOps/Prototyping/Escrow, Input/Processing/Output application controls, Unit-to-UAT/Regression/Sociability testing, and Cutover/Migration/PIR.",
+      "description": "Diagram detailing Feasibility Study, Business Case, Benefit Realization, Critical Path, and Earned Value Management CPI equals EV over AC, SPI equals EV over PV, and EAC equals BAC over CPI; Waterfall, Agile Scrum, DevSecOps, Prototyping production risk, weighted RFP scoring, and verified Source-Code Escrow; Application Input edit checks including check digits, range, limit, and batch hash/record/financial totals, run-to-run processing, and output reconciliation; Unit, Integration, System, Regression, Sociability, Parallel, and Business User Acceptance Testing; and Direct, Parallel, Pilot, and Phased cutover, data conversion reconciliation, Certification versus Accreditation, and Post-Implementation Review.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D2: Systems Acquisition, Development & Implementation"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Business Case · EVM · SDLC · Vendor Escrow"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "CPI = EV/AC · SPI = EV/PV · EAC = BAC/CPI"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Feasibility -> Business Case -> Benefit Realization"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Waterfall · Agile/Scrum · DevSecOps CI/CD Gates"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Prototyping Risk: Unhardened Code in Production"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Weighted RFP Criteria · Verified Source-Code Escrow"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Zero-Float Critical Path Controls Launch Date"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "App Controls · QA Testing · Go-Live & PIR"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Input: Check Digit · Range/Limit · Hash/Batch Totals"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Process: Run-to-Run Totals · Exception Clearance"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Unit -> Integration -> System -> Regression / Sociability"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "UAT Signed by Business Users · No Prod PII in Test"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Parallel (Safest) · Direct (Riskiest) · Pilot · Phased"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Certification -> Accreditation -> Post-Impl Review (PIR)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D2: Systems Acquisition, Development & Implementation"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Business Case · EVM · SDLC · Vendor Escrow"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "CPI = EV/AC · SPI = EV/PV · EAC = BAC/CPI"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Feasibility -> Business Case -> Benefit Realization"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Waterfall · Agile/Scrum · DevSecOps CI/CD Gates"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Prototyping Risk: Unhardened Code in Production"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Weighted RFP Criteria · Verified Source-Code Escrow"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Zero-Float Critical Path Controls Launch Date"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "App Controls · QA Testing · Go-Live & PIR"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Input: Check Digit · Range/Limit · Hash/Batch Totals"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Process: Run-to-Run Totals · Exception Clearance"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Unit -> Integration -> System -> Regression / Sociability"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "UAT Signed by Business Users · No Prod PII in Test"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Parallel (Safest) · Direct (Riskiest) · Pilot · Phased"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Certification -> Accreditation -> Post-Impl Review (PIR)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "ISACA CISA D2: Business Case/EVM, SDLC/Escrow, Application Controls, QA Testing & Go-Live PIR",
+        "caption": "Visual systems acquisition and implementation map spanning Feasibility/Business Case/EVM (CPI/SPI/EAC), Waterfall/Agile/DevSecOps/Prototyping/Escrow, Input/Processing/Output application controls, Unit-to-UAT/Regression/Sociability testing, and Cutover/Migration/PIR.",
+        "description": "Diagram detailing Feasibility Study, Business Case, Benefit Realization, Critical Path, and Earned Value Management CPI equals EV over AC, SPI equals EV over PV, and EAC equals BAC over CPI; Waterfall, Agile Scrum, DevSecOps, Prototyping production risk, weighted RFP scoring, and verified Source-Code Escrow; Application Input edit checks including check digits, range, limit, and batch hash/record/financial totals, run-to-run processing, and output reconciliation; Unit, Integration, System, Regression, Sociability, Parallel, and Business User Acceptance Testing; and Direct, Parallel, Pilot, and Phased cutover, data conversion reconciliation, Certification versus Accreditation, and Post-Implementation Review.",
+        "orderedLabels": [
+          "D2: Systems Acquisition, Development & Implementation",
+          "Business Case · EVM · SDLC · Vendor Escrow",
+          "CPI = EV/AC · SPI = EV/PV · EAC = BAC/CPI",
+          "Feasibility -> Business Case -> Benefit Realization",
+          "Waterfall · Agile/Scrum · DevSecOps CI/CD Gates",
+          "Prototyping Risk: Unhardened Code in Production",
+          "Weighted RFP Criteria · Verified Source-Code Escrow",
+          "Zero-Float Critical Path Controls Launch Date",
+          "App Controls · QA Testing · Go-Live & PIR",
+          "Input: Check Digit · Range/Limit · Hash/Batch Totals",
+          "Process: Run-to-Run Totals · Exception Clearance",
+          "Unit -> Integration -> System -> Regression / Sociability",
+          "UAT Signed by Business Users · No Prod PII in Test",
+          "Parallel (Safest) · Direct (Riskiest) · Pilot · Phased",
+          "Certification -> Accreditation -> Post-Impl Review (PIR)"
+        ],
+        "orderedText": "Title: ISACA CISA D2: Business Case/EVM, SDLC/Escrow, Application Controls, QA Testing & Go-Live PIR\n\nCaption: Visual systems acquisition and implementation map spanning Feasibility/Business Case/EVM (CPI/SPI/EAC), Waterfall/Agile/DevSecOps/Prototyping/Escrow, Input/Processing/Output application controls, Unit-to-UAT/Regression/Sociability testing, and Cutover/Migration/PIR.\n\nDescription: Diagram detailing Feasibility Study, Business Case, Benefit Realization, Critical Path, and Earned Value Management CPI equals EV over AC, SPI equals EV over PV, and EAC equals BAC over CPI; Waterfall, Agile Scrum, DevSecOps, Prototyping production risk, weighted RFP scoring, and verified Source-Code Escrow; Application Input edit checks including check digits, range, limit, and batch hash/record/financial totals, run-to-run processing, and output reconciliation; Unit, Integration, System, Regression, Sociability, Parallel, and Business User Acceptance Testing; and Direct, Parallel, Pilot, and Phased cutover, data conversion reconciliation, Certification versus Accreditation, and Post-Implementation Review.\n\nDiagram labels in source reading order:\n1. D2: Systems Acquisition, Development & Implementation\n2. Business Case · EVM · SDLC · Vendor Escrow\n3. CPI = EV/AC · SPI = EV/PV · EAC = BAC/CPI\n4. Feasibility -> Business Case -> Benefit Realization\n5. Waterfall · Agile/Scrum · DevSecOps CI/CD Gates\n6. Prototyping Risk: Unhardened Code in Production\n7. Weighted RFP Criteria · Verified Source-Code Escrow\n8. Zero-Float Critical Path Controls Launch Date\n9. App Controls · QA Testing · Go-Live & PIR\n10. Input: Check Digit · Range/Limit · Hash/Batch Totals\n11. Process: Run-to-Run Totals · Exception Clearance\n12. Unit -> Integration -> System -> Regression / Sociability\n13. UAT Signed by Business Users · No Prod PII in Test\n14. Parallel (Safest) · Direct (Riskiest) · Pilot · Phased\n15. Certification -> Accreditation -> Post-Impl Review (PIR)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "bd749f56cf7d1794b240f63fb78685358a467f009684a1eeba102b46430c8e01",
+        "legacyMetadata": "eee4b727067a53ab970796d48eec8dd9189c13a943ef9238f13043b9724cd125",
+        "nativeVector": "531d436e9e8fe6143dcac65e00731ff103df38486acfafcccf360af2c58ece4c",
+        "orderedLabels": "aa0e6ac2b6d1a5ace962f3ed630a63cc341416bde1a3bd475aadee476b8a8241",
+        "completeTextAlternative": "457e78ff85aac3ab7f0b5b0dde1696c72923b4c94d5056425dd31dd467f4be67"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cisa-diag-03-operations-business-resilience",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cisa-diag-03-operations-business-resilience@cisa-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/isaca_cisa_foundation_pilot_learning_library.json#diagrams/cisa-diag-03-operations-business-resilience",
+      "title": "ISACA CISA D3: ITIL Change/CMDB, DB ACID/3NF, Capacity/Availability, Backups & BCDR",
+      "caption": "Visual operations and resilience blueprint uniting ITIL Incident/Problem/Emergency Change/CMDB, OS hardening and DB 3NF/ACID/concurrency, Availability MTBF/(MTBF+MTTR) and job scheduling, Incremental vs. Differential backups & 3-2-1 vaulting, and BIA/RTO+WRT<=MTD/BCDR testing.",
+      "description": "Diagram covering ITIL Incident restoration versus Problem root cause, Normal versus Emergency Change retroactive approval, CMDB, and independent SLA verification; OS hardening, database 3NF normalization versus denormalization, ACID properties, concurrency locks, and VM sprawl; Capacity planning, Availability MTBF over MTBF plus MTTR, automated job scheduling, NTP-synced immutable SIEM logs, and staged patching; Full, Incremental 1 plus k restore sets, Differential 2 restore sets, 3-2-1 offsite immutable backups, and mandatory restore testing; and BIA, RTO plus WRT less than or equal to MTD, RPO, Hot Warm Cold Cloud sites, and Parallel versus Full-Interruption testing.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D3: IS Operations & Business Resilience"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "ITIL Ops · DB ACID/3NF · Capacity & Logs"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Incident (Restore) vs Problem (Root Cause)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Emergency Change -> Retroactive CAB & Log Audit"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "CMDB Asset Map · Independent SLA Measurement"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "DB: 3NF Integrity · ACID (Atomicity/Isolation/Locks)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Availability = MTBF / (MTBF + MTTR)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Automated Job Scheduling · Off-Host SIEM · Staged Patch"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Backups (3-2-1) · BIA & BCDR Readiness"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Incremental (1+k sets) vs Differential (2 sets)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "3-2-1-1: 3 Copies · 2 Media · 1 Offsite · 1 Immutable"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Periodic Restore Verification Tests Are Mandatory"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "BIA First -> RTO + WRT <= MTD · RPO = Max Loss"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Sites: Hot · Warm · Cold · Cloud (Avoid Reciprocal)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Tests: Checklist -> Tabletop -> Parallel -> Full"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D3: IS Operations & Business Resilience"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "ITIL Ops · DB ACID/3NF · Capacity & Logs"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Incident (Restore) vs Problem (Root Cause)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Emergency Change -> Retroactive CAB & Log Audit"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "CMDB Asset Map · Independent SLA Measurement"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "DB: 3NF Integrity · ACID (Atomicity/Isolation/Locks)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Availability = MTBF / (MTBF + MTTR)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Automated Job Scheduling · Off-Host SIEM · Staged Patch"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Backups (3-2-1) · BIA & BCDR Readiness"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Incremental (1+k sets) vs Differential (2 sets)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "3-2-1-1: 3 Copies · 2 Media · 1 Offsite · 1 Immutable"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Periodic Restore Verification Tests Are Mandatory"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "BIA First -> RTO + WRT <= MTD · RPO = Max Loss"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Sites: Hot · Warm · Cold · Cloud (Avoid Reciprocal)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Tests: Checklist -> Tabletop -> Parallel -> Full"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "ISACA CISA D3: ITIL Change/CMDB, DB ACID/3NF, Capacity/Availability, Backups & BCDR",
+        "caption": "Visual operations and resilience blueprint uniting ITIL Incident/Problem/Emergency Change/CMDB, OS hardening and DB 3NF/ACID/concurrency, Availability MTBF/(MTBF+MTTR) and job scheduling, Incremental vs. Differential backups & 3-2-1 vaulting, and BIA/RTO+WRT<=MTD/BCDR testing.",
+        "description": "Diagram covering ITIL Incident restoration versus Problem root cause, Normal versus Emergency Change retroactive approval, CMDB, and independent SLA verification; OS hardening, database 3NF normalization versus denormalization, ACID properties, concurrency locks, and VM sprawl; Capacity planning, Availability MTBF over MTBF plus MTTR, automated job scheduling, NTP-synced immutable SIEM logs, and staged patching; Full, Incremental 1 plus k restore sets, Differential 2 restore sets, 3-2-1 offsite immutable backups, and mandatory restore testing; and BIA, RTO plus WRT less than or equal to MTD, RPO, Hot Warm Cold Cloud sites, and Parallel versus Full-Interruption testing.",
+        "orderedLabels": [
+          "D3: IS Operations & Business Resilience",
+          "ITIL Ops · DB ACID/3NF · Capacity & Logs",
+          "Incident (Restore) vs Problem (Root Cause)",
+          "Emergency Change -> Retroactive CAB & Log Audit",
+          "CMDB Asset Map · Independent SLA Measurement",
+          "DB: 3NF Integrity · ACID (Atomicity/Isolation/Locks)",
+          "Availability = MTBF / (MTBF + MTTR)",
+          "Automated Job Scheduling · Off-Host SIEM · Staged Patch",
+          "Backups (3-2-1) · BIA & BCDR Readiness",
+          "Incremental (1+k sets) vs Differential (2 sets)",
+          "3-2-1-1: 3 Copies · 2 Media · 1 Offsite · 1 Immutable",
+          "Periodic Restore Verification Tests Are Mandatory",
+          "BIA First -> RTO + WRT <= MTD · RPO = Max Loss",
+          "Sites: Hot · Warm · Cold · Cloud (Avoid Reciprocal)",
+          "Tests: Checklist -> Tabletop -> Parallel -> Full"
+        ],
+        "orderedText": "Title: ISACA CISA D3: ITIL Change/CMDB, DB ACID/3NF, Capacity/Availability, Backups & BCDR\n\nCaption: Visual operations and resilience blueprint uniting ITIL Incident/Problem/Emergency Change/CMDB, OS hardening and DB 3NF/ACID/concurrency, Availability MTBF/(MTBF+MTTR) and job scheduling, Incremental vs. Differential backups & 3-2-1 vaulting, and BIA/RTO+WRT<=MTD/BCDR testing.\n\nDescription: Diagram covering ITIL Incident restoration versus Problem root cause, Normal versus Emergency Change retroactive approval, CMDB, and independent SLA verification; OS hardening, database 3NF normalization versus denormalization, ACID properties, concurrency locks, and VM sprawl; Capacity planning, Availability MTBF over MTBF plus MTTR, automated job scheduling, NTP-synced immutable SIEM logs, and staged patching; Full, Incremental 1 plus k restore sets, Differential 2 restore sets, 3-2-1 offsite immutable backups, and mandatory restore testing; and BIA, RTO plus WRT less than or equal to MTD, RPO, Hot Warm Cold Cloud sites, and Parallel versus Full-Interruption testing.\n\nDiagram labels in source reading order:\n1. D3: IS Operations & Business Resilience\n2. ITIL Ops · DB ACID/3NF · Capacity & Logs\n3. Incident (Restore) vs Problem (Root Cause)\n4. Emergency Change -> Retroactive CAB & Log Audit\n5. CMDB Asset Map · Independent SLA Measurement\n6. DB: 3NF Integrity · ACID (Atomicity/Isolation/Locks)\n7. Availability = MTBF / (MTBF + MTTR)\n8. Automated Job Scheduling · Off-Host SIEM · Staged Patch\n9. Backups (3-2-1) · BIA & BCDR Readiness\n10. Incremental (1+k sets) vs Differential (2 sets)\n11. 3-2-1-1: 3 Copies · 2 Media · 1 Offsite · 1 Immutable\n12. Periodic Restore Verification Tests Are Mandatory\n13. BIA First -> RTO + WRT <= MTD · RPO = Max Loss\n14. Sites: Hot · Warm · Cold · Cloud (Avoid Reciprocal)\n15. Tests: Checklist -> Tabletop -> Parallel -> Full"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "c86c521f30465faa66049e875a5b766e7d8cc50461b4cde004edcb67148b8f3b",
+        "legacyMetadata": "84bbf36c9a2862bedd7f217aed98291d11818a17e2451c866cd5f23d42117194",
+        "nativeVector": "a34e82b1c8b7297a433845e4ab8e1e6032dcd0bc81707763ffe0b1593d59a39e",
+        "orderedLabels": "533b1b13b92c5c5747f337f3f874af4a2d85bb11d051873b4c4563600e75a505",
+        "completeTextAlternative": "134dce392faf6a4a2af53ea3ba26bf8003c0faee23c37945db989e72b98f3c13"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cisa-diag-04-protection-information-assets",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cisa-diag-04-protection-information-assets@cisa-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/isaca_cisa_foundation_pilot_learning_library.json#diagrams/cisa-diag-04-protection-information-assets",
+      "title": "ISACA CISA D4: Data Ownership/Privacy, IAM/Biometrics, Network/PKI, Physical & Forensics",
+      "caption": "Visual information asset protection reference covering Data Owner vs. Custodian and GDPR/HIPAA/PCI-DSS, IAM/PAM/MFA and Biometrics FAR/FRR/CER, Firewalls/IDS-IPS/DMZ/PKI digital signatures, Mantraps/UPS/HVAC/Fire/Water sensors, and Pen-Testing/IR/Forensics Chain of Custody.",
+      "description": "Diagram detailing Data Owner business accountability versus Data Custodian technical implementation, GDPR, HIPAA BAA, PCI-DSS no post-auth CVV, and Legal Hold; IAM lifecycle, HR termination sync, RBAC/ABAC, MFA, JIT PAM, access recertification, and Biometric Type I FRR, Type II FAR security risk, and lower CER accuracy; Default-deny Firewalls, DMZ, IDS passive versus IPS inline, WPA3-Enterprise, Symmetric AES versus Asymmetric RSA/ECC, Digital Signature using sender private key, and PKI CRL/OCSP; Mantraps against tailgating, UPS plus Generators, ASHRAE humidity stopping ESD and corrosion, Clean-Agent and Pre-Action fire suppression, and water sensors beneath raised floors; and Vulnerability Scanning versus Authorized Pen-Testing, NIST IR Containment before Eradication, Order of Volatility RAM capture, Write-Blocker imaging, SHA-256 hashes, and Chain of Custody.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D4: Protection of Information Assets"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Ownership · Privacy · IAM & Biometrics"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Owner (Business) vs Custodian (IT) · Legal Hold"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "GDPR (72h/Minimization) · HIPAA BAA · PCI (No CVV)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "HR Termination Sync · RBAC/ABAC · MFA · JIT PAM"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Biometrics: Type II FAR (Risk) · Lower CER = Best"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Default-Deny FW · DMZ · IDS (Alert) vs IPS (Block)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Digital Sig = Hash + Sender Priv Key · PKI CRL/OCSP"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Physical · Environmental · Testing & Forensics"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Mantrap (Tailgating) · UPS (Bridge) + Generator"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "HVAC Humidity: Low -> ESD | High -> Corrosion"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Clean-Agent / Pre-Action Fire · Under-Floor Water"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Vuln Scan vs Pen-Test (Signed Written RoE First)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "NIST IR: Detect -> Contain -> Eradicate -> Recover"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Forensics: RAM First · Write-Blocker · Chain of Custody"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D4: Protection of Information Assets"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Ownership · Privacy · IAM & Biometrics"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Owner (Business) vs Custodian (IT) · Legal Hold"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "GDPR (72h/Minimization) · HIPAA BAA · PCI (No CVV)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "HR Termination Sync · RBAC/ABAC · MFA · JIT PAM"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Biometrics: Type II FAR (Risk) · Lower CER = Best"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Default-Deny FW · DMZ · IDS (Alert) vs IPS (Block)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Digital Sig = Hash + Sender Priv Key · PKI CRL/OCSP"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Physical · Environmental · Testing & Forensics"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Mantrap (Tailgating) · UPS (Bridge) + Generator"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "HVAC Humidity: Low -> ESD | High -> Corrosion"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Clean-Agent / Pre-Action Fire · Under-Floor Water"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Vuln Scan vs Pen-Test (Signed Written RoE First)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "NIST IR: Detect -> Contain -> Eradicate -> Recover"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Forensics: RAM First · Write-Blocker · Chain of Custody"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "ISACA CISA D4: Data Ownership/Privacy, IAM/Biometrics, Network/PKI, Physical & Forensics",
+        "caption": "Visual information asset protection reference covering Data Owner vs. Custodian and GDPR/HIPAA/PCI-DSS, IAM/PAM/MFA and Biometrics FAR/FRR/CER, Firewalls/IDS-IPS/DMZ/PKI digital signatures, Mantraps/UPS/HVAC/Fire/Water sensors, and Pen-Testing/IR/Forensics Chain of Custody.",
+        "description": "Diagram detailing Data Owner business accountability versus Data Custodian technical implementation, GDPR, HIPAA BAA, PCI-DSS no post-auth CVV, and Legal Hold; IAM lifecycle, HR termination sync, RBAC/ABAC, MFA, JIT PAM, access recertification, and Biometric Type I FRR, Type II FAR security risk, and lower CER accuracy; Default-deny Firewalls, DMZ, IDS passive versus IPS inline, WPA3-Enterprise, Symmetric AES versus Asymmetric RSA/ECC, Digital Signature using sender private key, and PKI CRL/OCSP; Mantraps against tailgating, UPS plus Generators, ASHRAE humidity stopping ESD and corrosion, Clean-Agent and Pre-Action fire suppression, and water sensors beneath raised floors; and Vulnerability Scanning versus Authorized Pen-Testing, NIST IR Containment before Eradication, Order of Volatility RAM capture, Write-Blocker imaging, SHA-256 hashes, and Chain of Custody.",
+        "orderedLabels": [
+          "D4: Protection of Information Assets",
+          "Ownership · Privacy · IAM & Biometrics",
+          "Owner (Business) vs Custodian (IT) · Legal Hold",
+          "GDPR (72h/Minimization) · HIPAA BAA · PCI (No CVV)",
+          "HR Termination Sync · RBAC/ABAC · MFA · JIT PAM",
+          "Biometrics: Type II FAR (Risk) · Lower CER = Best",
+          "Default-Deny FW · DMZ · IDS (Alert) vs IPS (Block)",
+          "Digital Sig = Hash + Sender Priv Key · PKI CRL/OCSP",
+          "Physical · Environmental · Testing & Forensics",
+          "Mantrap (Tailgating) · UPS (Bridge) + Generator",
+          "HVAC Humidity: Low -> ESD | High -> Corrosion",
+          "Clean-Agent / Pre-Action Fire · Under-Floor Water",
+          "Vuln Scan vs Pen-Test (Signed Written RoE First)",
+          "NIST IR: Detect -> Contain -> Eradicate -> Recover",
+          "Forensics: RAM First · Write-Blocker · Chain of Custody"
+        ],
+        "orderedText": "Title: ISACA CISA D4: Data Ownership/Privacy, IAM/Biometrics, Network/PKI, Physical & Forensics\n\nCaption: Visual information asset protection reference covering Data Owner vs. Custodian and GDPR/HIPAA/PCI-DSS, IAM/PAM/MFA and Biometrics FAR/FRR/CER, Firewalls/IDS-IPS/DMZ/PKI digital signatures, Mantraps/UPS/HVAC/Fire/Water sensors, and Pen-Testing/IR/Forensics Chain of Custody.\n\nDescription: Diagram detailing Data Owner business accountability versus Data Custodian technical implementation, GDPR, HIPAA BAA, PCI-DSS no post-auth CVV, and Legal Hold; IAM lifecycle, HR termination sync, RBAC/ABAC, MFA, JIT PAM, access recertification, and Biometric Type I FRR, Type II FAR security risk, and lower CER accuracy; Default-deny Firewalls, DMZ, IDS passive versus IPS inline, WPA3-Enterprise, Symmetric AES versus Asymmetric RSA/ECC, Digital Signature using sender private key, and PKI CRL/OCSP; Mantraps against tailgating, UPS plus Generators, ASHRAE humidity stopping ESD and corrosion, Clean-Agent and Pre-Action fire suppression, and water sensors beneath raised floors; and Vulnerability Scanning versus Authorized Pen-Testing, NIST IR Containment before Eradication, Order of Volatility RAM capture, Write-Blocker imaging, SHA-256 hashes, and Chain of Custody.\n\nDiagram labels in source reading order:\n1. D4: Protection of Information Assets\n2. Ownership · Privacy · IAM & Biometrics\n3. Owner (Business) vs Custodian (IT) · Legal Hold\n4. GDPR (72h/Minimization) · HIPAA BAA · PCI (No CVV)\n5. HR Termination Sync · RBAC/ABAC · MFA · JIT PAM\n6. Biometrics: Type II FAR (Risk) · Lower CER = Best\n7. Default-Deny FW · DMZ · IDS (Alert) vs IPS (Block)\n8. Digital Sig = Hash + Sender Priv Key · PKI CRL/OCSP\n9. Physical · Environmental · Testing & Forensics\n10. Mantrap (Tailgating) · UPS (Bridge) + Generator\n11. HVAC Humidity: Low -> ESD | High -> Corrosion\n12. Clean-Agent / Pre-Action Fire · Under-Floor Water\n13. Vuln Scan vs Pen-Test (Signed Written RoE First)\n14. NIST IR: Detect -> Contain -> Eradicate -> Recover\n15. Forensics: RAM First · Write-Blocker · Chain of Custody"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "ab8923b82d4c1b2aa4bc94c24d3f074caee957d8ba6150c9310a37c4cf87eb59",
+        "legacyMetadata": "014503a27a4a246a9627d264d71dc2bdd230771e9ab62cf897a672eba3019704",
+        "nativeVector": "1d1fa0a7b908b1a729caa0f75aab9584a41c10583275dbf89f72ee096a016588",
+        "orderedLabels": "da7d6e27bdbd78ceab6a6300dcf64ea511266dab2355e0d0d642f6bbc5f23aca",
+        "completeTextAlternative": "9d583e59dad1a071c4586b700c0c65eb6367848f83be8d1f2d35ba2d83e72ef5"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

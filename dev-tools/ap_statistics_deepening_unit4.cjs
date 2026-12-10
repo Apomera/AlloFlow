@@ -35,7 +35,7 @@ const UNIT4_ITEMS = [
       '0.3085 uses z = (366 - 360) / 12 = 0.50, which computes the probability for a single box rather than the sample mean of 16 boxes.',
       'Best answer. Because box weights are Normal, x-bar ~ N(360, 12 / sqrt(16) = 3). Thus z = (366 - 360) / 3 = 2.00, and P(Z > 2.00) = 1 - 0.9772 = 0.0228.',
       '0.9772 is P(x-bar < 366), the probability that the sample mean is below 366 g rather than exceeding 366 g.',
-      '0.0455 doubles the upper tail, which would give P(|x-bar - 360| > 6) instead of P(x-bar > 366).',
+      'Doubling the tail gives P(|x-bar - 360| > 6), a two-sided probability; the question asks only whether x-bar exceeds 366 g, so only the upper tail beyond z = 2.00 belongs in the answer.',
     ],
     mathCheck: () => {
       const se = 12 / Math.sqrt(16);
@@ -61,8 +61,8 @@ const UNIT4_ITEMS = [
     answerIndex: 2,
     rationale: 'Since SD(x-bar) = sigma / sqrt(n), dividing SD(x-bar) by 3 requires sqrt(n_new) = 3 * sqrt(n_old), so n_new = 9 * n_old.',
     choiceRationales: [
-      'Tripling n only reduces SD(x-bar) by a factor of 1 / sqrt(3) = 0.577, not by 1/3.',
-      'Multiplying n by 6 reduces SD(x-bar) by 1 / sqrt(6) = 0.408 rather than 1/3.',
+      'Tripling n divides SD(x-bar) only by sqrt(3), about 1.73, leaving 0.577 of its old value; this treats the standard deviation as if it fell in direct proportion to sample size.',
+      'Multiplying n by 6 divides SD(x-bar) by sqrt(6), about 2.45, so it falls to about 0.41 of its old value; spread shrinks with the square root of n, not with any simple multiple of n.',
       'Best answer. Since SD(x-bar) = sigma / sqrt(n), dividing SD(x-bar) by 3 requires sqrt(n_new) = 3 * sqrt(n_old), so n_new = 9 * n_old.',
       'Multiplying n by 27 reduces SD(x-bar) by 1 / sqrt(27) = 0.192, far beyond the factor of 1/3 requested.',
     ],
@@ -90,8 +90,8 @@ const UNIT4_ITEMS = [
     choiceRationales: [
       'Best answer. Standard error is SE = s / sqrt(n) = 6.0 / 5 = 1.20 g. The margin of error is 2.064 * 1.20 = 2.4768 g, producing 340.0 +/- 2.48 = (337.52, 342.48) g.',
       '(337.65, 342.35) uses z* = 1.96, which ignores extra uncertainty from estimating sigma with sample SD s.',
-      '(327.62, 352.38) uses 2.064 * 6.0 = 12.38 g, failing to divide s by sqrt(25) = 5.',
-      '(339.50, 340.50) divides s by n = 25 (giving 0.24) instead of sqrt(25) = 5.',
+      '(327.62, 352.38) uses a margin of 2.064 * 6.0 = 12.38 g, treating the spread of individual bags as the spread of the sample mean; the standard error divides s by sqrt(25) = 5.',
+      '(339.50, 340.50) divides s by n = 25, giving 0.24 g, which makes the interval far too narrow; the standard error of a mean shrinks with the square root of n, so s is divided by 5.',
     ],
     mathCheck: () => {
       const se = 6.0 / Math.sqrt(25);
@@ -117,10 +117,10 @@ const UNIT4_ITEMS = [
     answerIndex: 1,
     rationale: 'Every t-distribution is unimodal and symmetric around 0, but because estimating sigma with s adds variability, a t-distribution with small df has heavier tails and a slightly lower peak than N(0, 1), approaching N(0, 1) as df grows.',
     choiceRationales: [
-      'A t-distribution is always symmetric around 0; chi-square distributions are right-skewed, not t-distributions.',
+      'Every t-distribution is symmetric and centered at 0, just like the standard Normal; right skew describes distributions such as chi-square, which take only positive values.',
       'Best answer. Every t-distribution is unimodal and symmetric around 0, but because estimating sigma with s adds variability, a t-distribution with small df has heavier tails and a slightly lower peak than N(0, 1), approaching N(0, 1) as df grows.',
       'Having thinner tails would mean smaller critical values than z*, whereas t* is always larger than z* at the same confidence level because t-tails are heavier.',
-      'The mean of any t-distribution (for df > 1) is always 0, not equal to its degrees of freedom.',
+      'The mean of a t-distribution is 0, not its degrees of freedom, and its variance is larger than 1 (df/(df - 2) = 8/6 here) because estimating sigma with s adds variability.',
     ],
   },
   {
@@ -138,8 +138,8 @@ const UNIT4_ITEMS = [
     answerIndex: 3,
     rationale: 'For paired differences, SE = s_d / sqrt(n) = 0.80 / 4 = 0.20 mpg. Margin of error is 2.131 * 0.20 = 0.4262 mpg, giving 1.40 +/- 0.43 = (0.97, 1.83) mpg.',
     choiceRationales: [
-      '(1.29, 1.51) uses 0.80 / 16 = 0.05 for the standard error instead of 0.80 / sqrt(16) = 0.20.',
-      '(1.01, 1.79) uses z* = 1.96 (margin of error 0.392) instead of t* = 2.131 for df = 15.',
+      '(1.29, 1.51) uses 0.80 / 16 = 0.05 as the standard error, which makes the interval far too narrow; the standard error of a mean difference divides s_d by the square root of n.',
+      '(1.01, 1.79) uses z* = 1.96 for a margin of 0.392 mpg; with sigma estimated by s_d from only 16 differences, the critical value must come from the t-distribution with df = 15.',
       'A matched-pairs design analyzes a single list of 16 differences (one-sample t-interval on differences), so no sqrt(2) two-sample factor applies.',
       'Best answer. For paired differences, SE = s_d / sqrt(n) = 0.80 / 4 = 0.20 mpg. Margin of error is 2.131 * 0.20 = 0.4262 mpg, giving 1.40 +/- 0.43 = (0.97, 1.83) mpg.',
     ],
@@ -171,8 +171,8 @@ const UNIT4_ITEMS = [
     choiceRationales: [
       'Best answer. A symmetric t-interval is centered at x-bar = (4.16 + 5.24) / 2 = 4.70 hours, and its margin of error is half the total width: ME = (5.24 - 4.16) / 2 = 1.08 / 2 = 0.54 hours.',
       '1.08 hours is the full width of the interval (2 * ME), not the margin of error from the center to each endpoint.',
-      '4.16 hours is the lower bound of the interval rather than the sample mean at the center.',
-      '0.27 hours divides the full width by 4 instead of by 2, giving half of the actual margin of error.',
+      '4.16 hours is the lower endpoint of the interval, not its center; a t-interval is built as estimate plus or minus margin, so the sample mean sits midway between the endpoints.',
+      '0.27 hours is a quarter of the interval\'s width; the margin of error runs from the center to either endpoint, so it is half the width, and dividing by 4 understates it by half.',
     ],
     mathCheck: () => {
       const xbar = (4.16 + 5.24) / 2;
@@ -262,7 +262,7 @@ const UNIT4_ITEMS = [
     choiceRationales: [
       'Best answer. If the supplement lowers blood pressure, After values are smaller than Before values, so d = After - Before is negative. Thus H0: mu_d = 0 vs. Ha: mu_d < 0.',
       'With d = After - Before, mu_d > 0 would test whether the supplement raises blood pressure rather than lowers it.',
-      'Hypotheses must be expressed using the population parameter mu_d, never the sample statistic d-bar.',
+      'Hypotheses describe the unknown population mean difference mu_d, never the sample statistic d-bar, which is already known once the data are collected and so cannot be tested.',
       'Because measurements come from the same 20 patients before and after, observations are paired (not two independent samples), and "lowers" specifies a one-sided alternative.',
     ],
   },
@@ -283,8 +283,8 @@ const UNIT4_ITEMS = [
     choiceRationales: [
       'Best answer. Random sampling is given, 40 <= 0.10(5,000) = 500 satisfies the 10% condition for independence, and n = 40 >= 30 lets the Central Limit Theorem ensure x-bar is approximately Normal.',
       'Sample data skewness does not disappear at n > 15; rather, the sampling distribution of x-bar becomes approximately Normal for n >= 30 by the CLT.',
-      'A population of 5,000 still produces sampling variability when taking samples of size 40.',
-      'Large Counts (np >= 10) applies to categorical proportions, not quantitative sample means.',
+      'Any sample of 40 from 5,000 invoices would vary from one sample to the next, so sampling variability exists; population size matters here only for the 10% condition on independence.',
+      'The Large Counts checks np >= 10 and n(1 - p) >= 10 apply to inference about proportions; for a mean, the Normality condition is met by a large sample or a roughly symmetric distribution.',
     ],
     mathCheck: () => {
       if (!(40 >= 30 && 40 <= 0.10 * 5000)) throw new Error('U4-4.4c conditions check');
@@ -307,8 +307,8 @@ const UNIT4_ITEMS = [
     answerIndex: 3,
     rationale: 'The standard error is SE = s / sqrt(n) = 6.0 / 6 = 1.0 hour, giving t = (97.5 - 100) / 1.0 = -2.50 with df = n - 1 = 36 - 1 = 35.',
     choiceRationales: [
-      '-0.42 = (97.5 - 100) / 6.0 forgets to divide s by sqrt(36) = 6 to get the standard error of x-bar.',
-      'For a one-sample t-test, degrees of freedom equal n - 1 = 35, not n = 36.',
+      '-0.42 = (97.5 - 100) / 6.0 divides by s, the spread of individual bulbs; the test statistic for a mean needs the standard error of x-bar, which divides s by sqrt(36) = 6.',
+      'Degrees of freedom for a one-sample t procedure are n - 1, not n, because one degree of freedom is used up when s is computed around the sample mean; df = 36 picks the wrong t-distribution.',
       'Because x-bar = 97.5 is below mu0 = 100, the test statistic (x-bar - mu0) / SE must be negative (-2.50).',
       'Best answer. SE = s / sqrt(n) = 6.0 / 6 = 1.0 hour. Thus t = (97.5 - 100) / 1.0 = -2.50 with df = n - 1 = 36 - 1 = 35.',
     ],
@@ -337,9 +337,9 @@ const UNIT4_ITEMS = [
     rationale: 'For the 9 paired differences, SE = 0.45 / sqrt(9) = 0.45 / 3 = 0.15 s, giving t = (-0.30 - 0) / 0.15 = -2.00 with df = n - 1 = 8.',
     choiceRationales: [
       'Best answer. SE = 0.45 / sqrt(9) = 0.45 / 3 = 0.15 s, giving t = (-0.30 - 0) / 0.15 = -2.00 with df = n - 1 = 8.',
-      'A matched-pairs t-test has n = 9 difference scores, so df = 9 - 1 = 8, not 2(9) - 2 = 16.',
-      '-0.67 = -0.30 / 0.45 uses the sample SD of differences directly instead of dividing by sqrt(9) = 3.',
-      '-6.00 uses 0.45 / 9 = 0.05 in the denominator rather than 0.45 / sqrt(9) = 0.15.',
+      'A matched-pairs test analyzes one list of 9 differences, so df = 9 - 1 = 8; treating the runs as 18 independent observations ignores that each athlete serves as their own control.',
+      '-0.67 = -0.30 / 0.45 divides by the SD of individual differences; the test statistic needs the standard error of d-bar, which divides s_d by sqrt(9) = 3.',
+      '-6.00 uses 0.45 / 9 = 0.05 as the standard error, which overstates the evidence; the standard error of a mean difference divides s_d by the square root of n, not by n.',
     ],
     mathCheck: () => {
       const se = 0.45 / Math.sqrt(9);
@@ -458,15 +458,15 @@ const UNIT4_ITEMS = [
       '(0.23, 9.77) min, computed as (64 - 59) +/- 2.131 * sqrt(36/36 + 64/16)',
       '(-1.39, 11.39) min, adding the two individual SEs (1 + 2 = 3) before multiplying',
       '(2.87, 7.13) min, using only Brand A\'s standard error of 1.0 min',
-      '(1.39, 8.61) min, subtracting the smaller variance 1 from the larger variance 4',
+      '(1.31, 8.69) min, subtracting the smaller variance 1 from the larger variance 4',
     ],
     answerIndex: 0,
     rationale: 'Point estimate is 64 - 59 = 5.0 min. SE = sqrt(6^2/36 + 8^2/16) = sqrt(1 + 4) = sqrt(5) = 2.2361 min. Margin of error is 2.131 * 2.2361 = 4.765 min, giving 5.0 +/- 4.77 = (0.23, 9.77) min.',
     choiceRationales: [
       'Best answer. Point estimate is 64 - 59 = 5.0 min. SE = sqrt(6^2/36 + 8^2/16) = sqrt(1 + 4) = sqrt(5) = 2.2361 min. Margin of error is 2.131 * 2.2361 = 4.765 min, giving 5.0 +/- 4.77 = (0.23, 9.77) min.',
       '(-1.39, 11.39) uses SE = 1 + 2 = 3 instead of sqrt(1^2 + 2^2) = 2.236, which overstates the margin of error.',
-      '(2.87, 7.13) uses SE = 1.0 from Brand A alone and completely omits Brand B\'s sampling variability.',
-      '(1.39, 8.61) uses sqrt(4 - 1) = 1.732 instead of adding variances (1 + 4 = 5) under the square root.',
+      '(2.87, 7.13) uses Brand A\'s standard error of 1.0 alone and leaves out Brand B\'s sampling variability; both sample means are uncertain, so both variances belong under the square root.',
+      '(1.31, 8.69) uses SE = sqrt(4 - 1) = 1.732, so the margin is 2.131 * 1.732 = 3.69; variances of independent sample means add, giving SE = sqrt(1 + 4) = 2.236.',
     ],
     mathCheck: () => {
       const se = Math.sqrt(36 / 36 + 64 / 16);
@@ -474,6 +474,10 @@ const UNIT4_ITEMS = [
       const lo = 5 - me, hi = 5 + me;
       if (Math.abs(se - Math.sqrt(5)) > 1e-12 || Math.abs(lo - 0.2349) > 0.01 || Math.abs(hi - 9.7651) > 0.01) {
         throw new Error('U4-4.7a 2-sample t CI mismatch');
+      }
+      const meSub = 2.131 * Math.sqrt(4 - 1), meAdd = 2.131 * 3, meA = 2.131 * 1;
+      if (Math.abs(5 - meSub - 1.31) > 0.005 || Math.abs(5 + meSub - 8.69) > 0.005 || Math.abs(5 - meAdd + 1.39) > 0.005 || Math.abs(5 - meA - 2.87) > 0.005) {
+        throw new Error('U4-4.7a distractor mismatch');
       }
     },
   },
@@ -492,7 +496,7 @@ const UNIT4_ITEMS = [
     answerIndex: 1,
     rationale: 'Unpooled two-sample t-procedures do not require the risky assumption sigma1 = sigma2, and df = min(n1 - 1, n2 - 1) is always <= Welch\'s df, giving a slightly wider interval with at least the stated confidence level.',
     choiceRationales: [
-      'Pooling variances depends on assuming sigma1 = sigma2, not on the sign of the sample means.',
+      'Whether variances can be pooled depends on assuming the two population standard deviations are equal; the signs of the sample means play no role in that choice.',
       'Best answer. Unpooled two-sample t-procedures do not require the risky assumption sigma1 = sigma2, and df = min(n1 - 1, n2 - 1) is always <= Welch\'s df, giving a slightly wider interval with at least the stated confidence level.',
       'Because min(n1 - 1, n2 - 1) is smaller than Welch\'s df, t* is larger and the conservative interval is wider (not narrower) than Welch\'s interval.',
       'Even a pooled two-sample t-procedure still uses a t-distribution (with df = n1 + n2 - 2), not a z-distribution.',
@@ -514,8 +518,8 @@ const UNIT4_ITEMS = [
     rationale: 'The conservative degrees of freedom for an unpooled two-sample t-procedure is min(n1 - 1, n2 - 1) = min(18, 27) = 18.',
     choiceRationales: [
       'df = n1 + n2 - 2 = 45 applies only to a pooled two-sample t-procedure assuming equal population variances.',
-      'Using the larger group\'s df = 27 yields too small a critical value t* and fails to be conservative.',
-      'You must subtract 1 from the smaller sample size (19 - 1 = 18), not use n1 = 19 directly.',
+      'Using the larger group\'s df = 27 gives a smaller critical value t* and a narrower interval than the conservative rule allows, so the stated confidence level is no longer guaranteed.',
+      'Degrees of freedom for a sample are its size minus one, because one is used up in computing the sample mean; using n1 = 19 directly skips that subtraction and gives a slightly smaller t*.',
       'Best answer. The conservative degrees of freedom for an unpooled two-sample t-procedure is min(n1 - 1, n2 - 1) = min(18, 27) = 18.',
     ],
     mathCheck: () => {
@@ -564,7 +568,7 @@ const UNIT4_ITEMS = [
       'Even though the point estimate is +2.3 and the interval leans positive, values down to -2.3 (including 0) remain plausible at 95% confidence.',
       'Containing 0 means 0 is one plausible value among many (from -2.3 to 6.9), not that mu1 - mu2 is proven equal to 0.',
       'Best answer. Because 0 lies inside (-2.3, 6.9), no difference (mu1 = mu2) remains plausible at the 95% confidence level, so there is not convincing evidence of a difference in mean scores.',
-      'Two-sample t-intervals are completely valid for randomized experiments comparing two treatment groups.',
+      'Random assignment is what makes a two-sample comparison of treatment means appropriate; a confidence interval for mu1 - mu2 is a standard and valid summary of a randomized experiment.',
     ],
   },
   {
@@ -584,7 +588,7 @@ const UNIT4_ITEMS = [
     choiceRationales: [
       'Best answer. Every plausible value for mu_A - mu_B at the 90% confidence level lies between 0.8 and 3.4 points; because 4 lies entirely above the interval, the data do not support a difference of at least 4 points.',
       'Lying above 0 supports mu_A - mu_B > 0, not the much stronger claim that the difference is at least 4 points.',
-      'Confidence intervals evaluate any claimed parameter value (here 4), not solely the value 0.',
+      'A confidence interval lets you judge any claimed value, not only 0: a claimed difference is plausible if it falls inside the interval, so a value of 4 can be compared with (0.8, 3.4).',
       'Rounding 3.4 up to 4 is mathematically invalid and contradicts the interval\'s upper bound of 3.4 points.',
     ],
   },
@@ -606,7 +610,7 @@ const UNIT4_ITEMS = [
     rationale: 'Matching subjects into pairs by baseline typing speed links the observations within each pair; analyzing the 12 within-pair differences with a matched-pairs t-test accounts for pairing and removes baseline speed variation.',
     choiceRationales: [
       'Because individuals are deliberately paired by baseline typing speed, the two groups are dependent rather than two independent random samples.',
-      'Typing speed is a quantitative response variable, whereas chi-square tests analyze counts of categorical outcomes.',
+      'Typing speed is a quantitative response, while chi-square tests compare counts of categorical outcomes; having two layouts as groups does not make the measured speeds categorical.',
       'Best answer. Matching subjects into pairs by baseline typing speed links the observations within each pair; analyzing the 12 within-pair differences with a matched-pairs t-test accounts for pairing and removes baseline speed variation.',
       'Reducing quantitative typing speeds to binary win/loss counts discards magnitude information that a matched-pairs t-test uses.',
     ],
@@ -651,8 +655,8 @@ const UNIT4_ITEMS = [
     choiceRationales: [
       'Best answer. SE = sqrt(s1^2/n1 + s2^2/n2) = sqrt(81/9 + 256/16) = sqrt(9 + 16) = sqrt(25) = 5.0. Thus t = (82 - 74 - 0) / 5.0 = 8 / 5 = 1.60.',
       '1.14 = 8 / 7 adds the two standard errors (3 + 4) directly instead of combining variances under a square root.',
-      '0.32 = 8 / 25 divides by the variance sum (9 + 16 = 25) instead of its square root (5).',
-      '2.67 = 8 / 3 uses only Group 1\'s SE = 3 and ignores Group 2\'s sampling variability.',
+      '0.32 = 8 / 25 divides by the sum of the variances of the two sample means, 9 + 16 = 25; the standard error is the square root of that sum, so the denominator should be 5.',
+      '2.67 = 8 / 3 uses only Group 1\'s standard error and ignores Group 2\'s sampling variability; both samples contribute variance to the difference, so their variances must be combined.',
     ],
     mathCheck: () => {
       const se = Math.sqrt(81 / 9 + 256 / 16);
@@ -696,7 +700,7 @@ const UNIT4_ITEMS = [
     answerIndex: 3,
     rationale: 'Whenever a test rejects H0, the only possible decision error is a Type I error (rejecting a true null hypothesis). A Type II error can only occur when failing to reject H0.',
     choiceRationales: [
-      'A Type II error occurs only when failing to reject a false H0; here the team rejected H0.',
+      'A Type II error means failing to reject a false H0, but this team did reject H0; once a test rejects, missing a real difference is no longer a possible mistake for that decision.',
       'For any single test decision, only one error type is possible: rejecting H0 risks Type I, while failing to reject risks Type II.',
       'Even a small p-value like 0.008 provides strong evidence rather than mathematical proof; a rare chance outcome under a true H0 remains possible.',
       'Best answer. Whenever a test rejects H0, the only possible decision error is a Type I error (rejecting a true null hypothesis). A Type II error can only occur when failing to reject H0.',

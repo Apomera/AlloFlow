@@ -11626,7 +11626,6 @@
       "ships_sunk": "Masuwa ezindi",
       "naval_coordinates_work_the_same_way_as": "Bisika ya basoda ya mai esalaka lokóla bisika ya mituya. Lɛtrɛ + motuya = esika na grid.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron azali awa!",
       "new_york_ny": "New York, NY",
       "london_uk": "London, UK",
       "cairo_egypt": "Cairo, Ejipito",

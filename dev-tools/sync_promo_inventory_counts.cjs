@@ -84,13 +84,13 @@ const RULES = [
     [/(?<=SEL Hub \()\d+(?= tools\))/g, 'selTools'],
     // The homepage counter renders the number twice — once as the animation target, once as the
     // no-JavaScript text — and both must move together or the figure changes as the page settles.
-    [/(?<=data-target=")\d+(?=">\d+<\/div>\s*<div class="stat-label">Registered STEM IDs)/g, 'stemTools'],
-    [/(?<=data-target="\d{1,4}">)\d+(?=<\/div>\s*<div class="stat-label">Registered STEM IDs)/g, 'stemTools'],
+    [/(?<=data-target=")\d+(?=">\d+<\/div>\s*<div class="stat-label">STEM Tools)/g, 'stemTools'],
+    [/(?<=data-target="\d{1,4}">)\d+(?=<\/div>\s*<div class="stat-label">STEM Tools)/g, 'stemTools'],
     [/(?<=data-target=")\d+(?=">\d+<\/div>\s*<div class="stat-label">SEL Tools)/g, 'selTools'],
     [/(?<=data-target="\d{1,4}">)\d+(?=<\/div>\s*<div class="stat-label">SEL Tools)/g, 'selTools']
 ];
 
-const TARGETS = ['index.html', 'tour.html', 'tools.html', 'features.html', 'for-districts.html', 'students.html', 'about.html', 'README.md'];
+const TARGETS = ['index.html', 'tour.html', 'tools.html', 'features.html', 'for-districts.html', 'students.html', 'about.html', 'README.md', 'AdminBrief.md'];
 
 // ── apply ─────────────────────────────────────────────────────────────────────
 let drift = 0;

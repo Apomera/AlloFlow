@@ -4274,7 +4274,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introduction-political-science",
         "https://hdr.undp.org/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Empirical Indicators",
+            "detail": "Separate testable facts from normative claims; read GDP/cap, Gini (higher = unequal), HDI."
+          },
+          {
+            "id": "n2",
+            "label": "2. State / Regime / Gov",
+            "detail": "State = sovereign territory; Regime = enduring rules; Gov = current officeholders."
+          },
+          {
+            "id": "n3",
+            "label": "3. Regime Spectrum",
+            "detail": "Liberal (UK) -> Transitioning (Mexico, Nigeria) -> Authoritarian/Hybrid (China, Iran, Russia)."
+          },
+          {
+            "id": "n4",
+            "label": "4. Territory & Legitimacy",
+            "detail": "Unitary (China, Iran, UK devolution) vs. Federal (Mexico, Nigeria, Russia); 3 Weber pillars."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "classify core political units",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "place rules on regime spectrum",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "anchor power via territory & legitimacy",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 1 diagram connecting empirical quantitative indicators and state-regime-government boundaries through democratic versus authoritarian regimes to unitary devolution, federalism, and legitimacy.",
+        "longDescription": "Comparative Foundations: State/Regime/Government, Regime Types & Legitimacy: 1. Empirical Indicators — Separate testable facts from normative claims; read GDP/cap, Gini (higher = unequal), HDI. 2. State / Regime / Gov — State = sovereign territory; Regime = enduring rules; Gov = current officeholders. 3. Regime Spectrum — Liberal (UK) -> Transitioning (Mexico, Nigeria) -> Authoritarian/Hybrid (China, Iran, Russia). 4. Territory & Legitimacy — Unitary (China, Iran, UK devolution) vs. Federal (Mexico, Nigeria, Russia); 3 Weber pillars.",
+        "textEquivalent": [
+          "1. Empirical Indicators: Separate testable facts from normative claims; read GDP/cap, Gini (higher = unequal), HDI.",
+          "2. State / Regime / Gov: State = sovereign territory; Regime = enduring rules; Gov = current officeholders.",
+          "3. Regime Spectrum: Liberal (UK) -> Transitioning (Mexico, Nigeria) -> Authoritarian/Hybrid (China, Iran, Russia).",
+          "4. Territory & Legitimacy: Unitary (China, Iran, UK devolution) vs. Federal (Mexico, Nigeria, Russia); 3 Weber pillars.",
+          "1. Empirical Indicators -> 2. State / Regime / Gov: classify core political units",
+          "2. State / Regime / Gov -> 3. Regime Spectrum: place rules on regime spectrum",
+          "3. Regime Spectrum -> 4. Territory & Legitimacy: anchor power via territory & legitimacy"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-comp-gov-diag-u2-matrix",
@@ -4330,7 +4397,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introduction-political-science",
         "https://apstudents.collegeboard.org/courses/ap-comparative-government-and-politics"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. UK (Parliamentary)",
+            "detail": "Monarch (HoS) + PM (HoG) fused in Bicameral Parliament (Commons/Lords); independent common-law SC (no statute strike-down)."
+          },
+          {
+            "id": "n2",
+            "label": "2. Mexico & Nigeria (Presidential)",
+            "detail": "Directly elected Pres (HoS+HoG; 1x6yr Mex, 2x4yr Nig); Bicameral Congress/Nat Assembly; formal judicial review."
+          },
+          {
+            "id": "n3",
+            "label": "3. Russia (Semi-Presidential)",
+            "detail": "Dominant elected Pres + PM; Bicameral Federal Assembly (Duma/Fed Council); Kremlin-captured courts."
+          },
+          {
+            "id": "n4",
+            "label": "4. China & Iran (Unicameral Authoritarian)",
+            "detail": "China: CCP GenSec + Premier, Unicameral NPC; Iran: Supreme Leader + Pres, Unicameral Majles + Guardian Council Sharia veto."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "contrast fusion vs. separation",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "examine hybrid executive dominance",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "compare single-party & theocratic checks",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 2 6-Country Institutional Matrix grouping parliamentary UK, presidential Mexico and Nigeria, semi-presidential Russia, and party-theocratic China and Iran alongside judicial independence.",
+        "longDescription": "6-Country Institutional Matrix: Executives, Legislatures & Courts: 1. UK (Parliamentary) — Monarch (HoS) + PM (HoG) fused in Bicameral Parliament (Commons/Lords); independent common-law SC (no statute strike-down). 2. Mexico & Nigeria (Presidential) — Directly elected Pres (HoS+HoG; 1x6yr Mex, 2x4yr Nig); Bicameral Congress/Nat Assembly; formal judicial review. 3. Russia (Semi-Presidential) — Dominant elected Pres + PM; Bicameral Federal Assembly (Duma/Fed Council); Kremlin-captured courts. 4. China & Iran (Unicameral Authoritarian) — China: CCP GenSec + Premier, Unicameral NPC; Iran: Supreme Leader + Pres, Unicameral Majles + Guardian Council Sharia veto.",
+        "textEquivalent": [
+          "1. UK (Parliamentary): Monarch (HoS) + PM (HoG) fused in Bicameral Parliament (Commons/Lords); independent common-law SC (no statute strike-down).",
+          "2. Mexico & Nigeria (Presidential): Directly elected Pres (HoS+HoG; 1x6yr Mex, 2x4yr Nig); Bicameral Congress/Nat Assembly; formal judicial review.",
+          "3. Russia (Semi-Presidential): Dominant elected Pres + PM; Bicameral Federal Assembly (Duma/Fed Council); Kremlin-captured courts.",
+          "4. China & Iran (Unicameral Authoritarian): China: CCP GenSec + Premier, Unicameral NPC; Iran: Supreme Leader + Pres, Unicameral Majles + Guardian Council Sharia veto.",
+          "1. UK (Parliamentary) -> 2. Mexico & Nigeria (Presidential): contrast fusion vs. separation",
+          "2. Mexico & Nigeria (Presidential) -> 3. Russia (Semi-Presidential): examine hybrid executive dominance",
+          "3. Russia (Semi-Presidential) -> 4. China & Iran (Unicameral Authoritarian): compare single-party & theocratic checks"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-comp-gov-diag-u3-culture",
@@ -4386,7 +4520,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introduction-political-science",
         "https://data.worldbank.org/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Civil Society & Media",
+            "detail": "Voluntary non-state NGOs (UK/Mex/Nig) vs. foreign-agent laws (Russia) & Great Firewall (China)."
+          },
+          {
+            "id": "n2",
+            "label": "2. Participation Channels",
+            "detail": "Conventional (voting, parity quotas in Mexico) vs. Unconventional (#EndSARS, Woman Life Freedom)."
+          },
+          {
+            "id": "n3",
+            "label": "3. Coinciding Cleavages",
+            "detail": "Stacked ethnicity + religion + region + poverty (Nigeria North-South) amplifies instability."
+          },
+          {
+            "id": "n4",
+            "label": "4. Cross-Cutting & Responses",
+            "detail": "Overlapping identities moderate conflict; states use devolution (UK), federalism (Nigeria), or coercion (China)."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "channel or repress mobilization",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "activate underlying social divides",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "compare institutional management",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 3 diagram linking civil society restrictions and socialization through conventional and unconventional participation to coinciding versus cross-cutting social cleavages.",
+        "longDescription": "Political Culture, Civil Society, Participation & Cleavage Dynamics: 1. Civil Society & Media — Voluntary non-state NGOs (UK/Mex/Nig) vs. foreign-agent laws (Russia) & Great Firewall (China). 2. Participation Channels — Conventional (voting, parity quotas in Mexico) vs. Unconventional (#EndSARS, Woman Life Freedom). 3. Coinciding Cleavages — Stacked ethnicity + religion + region + poverty (Nigeria North-South) amplifies instability. 4. Cross-Cutting & Responses — Overlapping identities moderate conflict; states use devolution (UK), federalism (Nigeria), or coercion (China).",
+        "textEquivalent": [
+          "1. Civil Society & Media: Voluntary non-state NGOs (UK/Mex/Nig) vs. foreign-agent laws (Russia) & Great Firewall (China).",
+          "2. Participation Channels: Conventional (voting, parity quotas in Mexico) vs. Unconventional (#EndSARS, Woman Life Freedom).",
+          "3. Coinciding Cleavages: Stacked ethnicity + religion + region + poverty (Nigeria North-South) amplifies instability.",
+          "4. Cross-Cutting & Responses: Overlapping identities moderate conflict; states use devolution (UK), federalism (Nigeria), or coercion (China).",
+          "1. Civil Society & Media -> 2. Participation Channels: channel or repress mobilization",
+          "2. Participation Channels -> 3. Coinciding Cleavages: activate underlying social divides",
+          "3. Coinciding Cleavages -> 4. Cross-Cutting & Responses: compare institutional management"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-comp-gov-diag-u4-electoral",
@@ -4442,7 +4643,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introduction-political-science",
         "https://apcentral.collegeboard.org/courses/ap-comparative-government-and-politics/exam"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. SMD vs. PR vs. Mixed",
+            "detail": "UK/Nigeria FPTP boosts majorities (high Gallagher); Mexico (300/200) & Russia (225/225) mix SMD + PR."
+          },
+          {
+            "id": "n2",
+            "label": "2. Thresholds & Vetting",
+            "detail": "Russia 5% PR threshold filters small parties; Nigeria 25%-in-24-states rule; Iran Guardian Council vetting."
+          },
+          {
+            "id": "n3",
+            "label": "3. Party Systems",
+            "detail": "One-party (China), Dominant (Russia), Multiparty (UK, Mexico, Nigeria), Factional non-party (Iran)."
+          },
+          {
+            "id": "n4",
+            "label": "4. Pluralism vs. Corporatism",
+            "detail": "UK autonomous pluralist groups vs. China ACFTU state-corporatist monopoly & Nigerian patron-clientelism."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "apply filtering rules & caps",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "shape party count & competition",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "link organized groups to state",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 4 diagram connecting SMD plurality, mixed-member, and vetted election rules through party-system types to pluralist versus state-corporatist interest groups.",
+        "longDescription": "Electoral Rules, Seat-Vote Disproportionality, Party Systems & Corporatism: 1. SMD vs. PR vs. Mixed — UK/Nigeria FPTP boosts majorities (high Gallagher); Mexico (300/200) & Russia (225/225) mix SMD + PR. 2. Thresholds & Vetting — Russia 5% PR threshold filters small parties; Nigeria 25%-in-24-states rule; Iran Guardian Council vetting. 3. Party Systems — One-party (China), Dominant (Russia), Multiparty (UK, Mexico, Nigeria), Factional non-party (Iran). 4. Pluralism vs. Corporatism — UK autonomous pluralist groups vs. China ACFTU state-corporatist monopoly & Nigerian patron-clientelism.",
+        "textEquivalent": [
+          "1. SMD vs. PR vs. Mixed: UK/Nigeria FPTP boosts majorities (high Gallagher); Mexico (300/200) & Russia (225/225) mix SMD + PR.",
+          "2. Thresholds & Vetting: Russia 5% PR threshold filters small parties; Nigeria 25%-in-24-states rule; Iran Guardian Council vetting.",
+          "3. Party Systems: One-party (China), Dominant (Russia), Multiparty (UK, Mexico, Nigeria), Factional non-party (Iran).",
+          "4. Pluralism vs. Corporatism: UK autonomous pluralist groups vs. China ACFTU state-corporatist monopoly & Nigerian patron-clientelism.",
+          "1. SMD vs. PR vs. Mixed -> 2. Thresholds & Vetting: apply filtering rules & caps",
+          "2. Thresholds & Vetting -> 3. Party Systems: shape party count & competition",
+          "3. Party Systems -> 4. Pluralism vs. Corporatism: link organized groups to state"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-comp-gov-diag-u5-economy",
@@ -4499,7 +4767,74 @@
         "https://openstax.org/details/books/introduction-political-science",
         "https://data.worldbank.org/",
         "https://hdr.undp.org/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Liberalization Paths",
+            "detail": "China SEZs + state capitalism; Mexico ISI -> USMCA; UK Thatcherism; Russia shock therapy -> oligarchs."
+          },
+          {
+            "id": "n2",
+            "label": "2. Supranational Trade-Offs",
+            "detail": "Brexit reclaimed UK sovereignty over EU market access; IMF SAPs forced Nigerian subsidy cuts."
+          },
+          {
+            "id": "n3",
+            "label": "3. Demographic Divergence",
+            "detail": "Aging/shrinking (China, Russia, UK pensions/NHS) vs. massive youth bulge (Nigeria jobs/schools)."
+          },
+          {
+            "id": "n4",
+            "label": "4. Rentier Resource Curse",
+            "detail": "Iran, Nigeria, Russia oil rents weaken tax accountability, fuel Dutch Disease, and expose budgets to price shocks."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "negotiate global institutional rules",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "adapt welfare to population shifts",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "evaluate fiscal & resource vulnerability",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 5 diagram connecting economic liberalization and supranational sovereignty trade-offs through demographic divergence to rentier-state oil dependence and the resource curse.",
+        "longDescription": "Globalization, Liberalization, Demographics & the Rentier Resource Curse: 1. Liberalization Paths — China SEZs + state capitalism; Mexico ISI -> USMCA; UK Thatcherism; Russia shock therapy -> oligarchs. 2. Supranational Trade-Offs — Brexit reclaimed UK sovereignty over EU market access; IMF SAPs forced Nigerian subsidy cuts. 3. Demographic Divergence — Aging/shrinking (China, Russia, UK pensions/NHS) vs. massive youth bulge (Nigeria jobs/schools). 4. Rentier Resource Curse — Iran, Nigeria, Russia oil rents weaken tax accountability, fuel Dutch Disease, and expose budgets to price shocks.",
+        "textEquivalent": [
+          "1. Liberalization Paths: China SEZs + state capitalism; Mexico ISI -> USMCA; UK Thatcherism; Russia shock therapy -> oligarchs.",
+          "2. Supranational Trade-Offs: Brexit reclaimed UK sovereignty over EU market access; IMF SAPs forced Nigerian subsidy cuts.",
+          "3. Demographic Divergence: Aging/shrinking (China, Russia, UK pensions/NHS) vs. massive youth bulge (Nigeria jobs/schools).",
+          "4. Rentier Resource Curse: Iran, Nigeria, Russia oil rents weaken tax accountability, fuel Dutch Disease, and expose budgets to price shocks.",
+          "1. Liberalization Paths -> 2. Supranational Trade-Offs: negotiate global institutional rules",
+          "2. Supranational Trade-Offs -> 3. Demographic Divergence: adapt welfare to population shifts",
+          "3. Demographic Divergence -> 4. Rentier Resource Curse: evaluate fiscal & resource vulnerability"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     }
   ],
   "diagramPlacements": [
@@ -4668,7 +5003,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introduction-political-science",
         "https://hdr.undp.org/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "empirical vs. normative statement",
+          "empirical",
+          "normative statement"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-comp-gov-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-comp-gov-ch-01",
+            "chapterTitle": "Unit 1: Political Systems, Regimes, and Governments",
+            "domainId": "political-systems-regimes-and-governments",
+            "sectionId": "ap-comp-gov-ch-01-sec-01",
+            "sectionHeading": "Political Science Methods, Quantitative Indicators, and State vs. Regime vs. Government",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-comp-gov-gloss-02",
@@ -4680,7 +5038,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introduction-political-science",
         "https://hdr.undp.org/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "political regime"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-comp-gov-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-comp-gov-ch-01",
+            "chapterTitle": "Unit 1: Political Systems, Regimes, and Governments",
+            "domainId": "political-systems-regimes-and-governments",
+            "sectionId": "ap-comp-gov-ch-01-sec-01",
+            "sectionHeading": "Political Science Methods, Quantitative Indicators, and State vs. Regime vs. Government",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-comp-gov-gloss-03",
@@ -4692,7 +5071,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introduction-political-science",
         "https://hdr.undp.org/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "gini coefficient"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-comp-gov-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-comp-gov-ch-01",
+            "chapterTitle": "Unit 1: Political Systems, Regimes, and Governments",
+            "domainId": "political-systems-regimes-and-governments",
+            "sectionId": "ap-comp-gov-ch-01-sec-01",
+            "sectionHeading": "Political Science Methods, Quantitative Indicators, and State vs. Regime vs. Government",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-comp-gov-gloss-04",
@@ -4704,7 +5104,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introduction-political-science",
         "https://hdr.undp.org/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "asymmetric devolution"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-comp-gov-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-comp-gov-ch-01",
+            "chapterTitle": "Unit 1: Political Systems, Regimes, and Governments",
+            "domainId": "political-systems-regimes-and-governments",
+            "sectionId": "ap-comp-gov-ch-01-sec-03",
+            "sectionHeading": "Federal vs. Unitary Systems, Devolution, Legitimacy, and State Stability",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-comp-gov-gloss-05",
@@ -4716,7 +5137,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introduction-political-science",
         "https://hdr.undp.org/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rational-legal legitimacy"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-comp-gov-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-comp-gov-ch-01",
+            "chapterTitle": "Unit 1: Political Systems, Regimes, and Governments",
+            "domainId": "political-systems-regimes-and-governments",
+            "sectionId": "ap-comp-gov-ch-01-sec-03",
+            "sectionHeading": "Federal vs. Unitary Systems, Devolution, Legitimacy, and State Stability",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-comp-gov-gloss-06",
@@ -4728,7 +5170,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introduction-political-science",
         "https://apstudents.collegeboard.org/courses/ap-comparative-government-and-politics"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "fusion of powers"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-comp-gov-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-comp-gov-ch-02",
+            "chapterTitle": "Unit 2: Political Institutions",
+            "domainId": "political-institutions",
+            "sectionId": "ap-comp-gov-ch-02-sec-01",
+            "sectionHeading": "Parliamentary, Presidential, Semi-Presidential & Dual Executives Across All 6 Countries",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-comp-gov-gloss-07",
@@ -4740,7 +5203,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introduction-political-science",
         "https://apstudents.collegeboard.org/courses/ap-comparative-government-and-politics"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "semi-presidential system"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-comp-gov-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-comp-gov-ch-02",
+            "chapterTitle": "Unit 2: Political Institutions",
+            "domainId": "political-institutions",
+            "sectionId": "ap-comp-gov-ch-02-sec-01",
+            "sectionHeading": "Parliamentary, Presidential, Semi-Presidential & Dual Executives Across All 6 Countries",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-comp-gov-gloss-08",
@@ -4752,7 +5236,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introduction-political-science",
         "https://apstudents.collegeboard.org/courses/ap-comparative-government-and-politics"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sexenio"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-comp-gov-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-comp-gov-ch-02",
+            "chapterTitle": "Unit 2: Political Institutions",
+            "domainId": "political-institutions",
+            "sectionId": "ap-comp-gov-ch-02-sec-02",
+            "sectionHeading": "Executive Term Limits, Removal Mechanisms, and Legislative Structures & Autonomy",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-comp-gov-gloss-09",
@@ -4764,7 +5269,122 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introduction-political-science",
         "https://apstudents.collegeboard.org/courses/ap-comparative-government-and-politics"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "guardian council (iran)",
+          "guardian council",
+          "iran"
+        ],
+        "occurrenceCount": 15,
+        "chapterIds": [
+          "ap-comp-gov-ch-01",
+          "ap-comp-gov-ch-02",
+          "ap-comp-gov-ch-03",
+          "ap-comp-gov-ch-04",
+          "ap-comp-gov-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-comp-gov-ch-01",
+            "chapterTitle": "Unit 1: Political Systems, Regimes, and Governments",
+            "domainId": "political-systems-regimes-and-governments",
+            "sectionId": "ap-comp-gov-ch-01-sec-02",
+            "sectionHeading": "Democratic, Illiberal/Hybrid, and Authoritarian Regimes, Democratization & Sources of Authority",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-comp-gov-ch-01",
+            "chapterTitle": "Unit 1: Political Systems, Regimes, and Governments",
+            "domainId": "political-systems-regimes-and-governments",
+            "sectionId": "ap-comp-gov-ch-01-sec-03",
+            "sectionHeading": "Federal vs. Unitary Systems, Devolution, Legitimacy, and State Stability",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-comp-gov-ch-02",
+            "chapterTitle": "Unit 2: Political Institutions",
+            "domainId": "political-institutions",
+            "sectionId": "ap-comp-gov-ch-02-sec-01",
+            "sectionHeading": "Parliamentary, Presidential, Semi-Presidential & Dual Executives Across All 6 Countries",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-comp-gov-ch-02",
+            "chapterTitle": "Unit 2: Political Institutions",
+            "domainId": "political-institutions",
+            "sectionId": "ap-comp-gov-ch-02-sec-02",
+            "sectionHeading": "Executive Term Limits, Removal Mechanisms, and Legislative Structures & Autonomy",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-comp-gov-ch-02",
+            "chapterTitle": "Unit 2: Political Institutions",
+            "domainId": "political-institutions",
+            "sectionId": "ap-comp-gov-ch-02-sec-03",
+            "sectionHeading": "Judicial Systems, Rule of Law vs. Rule by Law, and Judicial Independence",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-comp-gov-ch-03",
+            "chapterTitle": "Unit 3: Political Culture and Participation",
+            "domainId": "political-culture-and-participation",
+            "sectionId": "ap-comp-gov-ch-03-sec-01",
+            "sectionHeading": "Civil Society, Political Culture, Socialization, and Competing Ideologies",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-comp-gov-ch-03",
+            "chapterTitle": "Unit 3: Political Culture and Participation",
+            "domainId": "political-culture-and-participation",
+            "sectionId": "ap-comp-gov-ch-03-sec-02",
+            "sectionHeading": "Political Participation, Media Control, Civil Liberties, and Gender Quotas",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-comp-gov-ch-03",
+            "chapterTitle": "Unit 3: Political Culture and Participation",
+            "domainId": "political-culture-and-participation",
+            "sectionId": "ap-comp-gov-ch-03-sec-03",
+            "sectionHeading": "Political and Social Cleavages: Coinciding vs. Cross-Cutting Divisions",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-comp-gov-ch-04",
+            "chapterTitle": "Unit 4: Party and Electoral Systems and Citizen Organizations",
+            "domainId": "party-and-electoral-systems-and-citizen-organizations",
+            "sectionId": "ap-comp-gov-ch-04-sec-01",
+            "sectionHeading": "Electoral Systems, Seat-Vote Disproportionality, Thresholds, and Candidate Vetting",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-comp-gov-ch-04",
+            "chapterTitle": "Unit 4: Party and Electoral Systems and Citizen Organizations",
+            "domainId": "party-and-electoral-systems-and-citizen-organizations",
+            "sectionId": "ap-comp-gov-ch-04-sec-02",
+            "sectionHeading": "Political Party Systems Across All Six Core Countries",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-comp-gov-ch-04",
+            "chapterTitle": "Unit 4: Party and Electoral Systems and Citizen Organizations",
+            "domainId": "party-and-electoral-systems-and-citizen-organizations",
+            "sectionId": "ap-comp-gov-ch-04-sec-03",
+            "sectionHeading": "Interest Groups, Pluralism vs. Corporatism, and Social Movements",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-comp-gov-ch-05",
+            "chapterTitle": "Unit 5: Political and Economic Changes and Development",
+            "domainId": "political-and-economic-changes-and-development",
+            "sectionId": "ap-comp-gov-ch-05-sec-03",
+            "sectionHeading": "Natural Resources, Rentier States, and the Political-Economic Resource Curse",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-comp-gov-gloss-10",
@@ -4776,7 +5396,47 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introduction-political-science",
         "https://apstudents.collegeboard.org/courses/ap-comparative-government-and-politics"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rule of law vs. rule by law",
+          "rule of law",
+          "rule by law"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "ap-comp-gov-ch-01",
+          "ap-comp-gov-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-comp-gov-ch-01",
+            "chapterTitle": "Unit 1: Political Systems, Regimes, and Governments",
+            "domainId": "political-systems-regimes-and-governments",
+            "sectionId": "ap-comp-gov-ch-01-sec-02",
+            "sectionHeading": "Democratic, Illiberal/Hybrid, and Authoritarian Regimes, Democratization & Sources of Authority",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-comp-gov-ch-01",
+            "chapterTitle": "Unit 1: Political Systems, Regimes, and Governments",
+            "domainId": "political-systems-regimes-and-governments",
+            "sectionId": "ap-comp-gov-ch-01-sec-03",
+            "sectionHeading": "Federal vs. Unitary Systems, Devolution, Legitimacy, and State Stability",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-comp-gov-ch-02",
+            "chapterTitle": "Unit 2: Political Institutions",
+            "domainId": "political-institutions",
+            "sectionId": "ap-comp-gov-ch-02-sec-03",
+            "sectionHeading": "Judicial Systems, Rule of Law vs. Rule by Law, and Judicial Independence",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-comp-gov-gloss-11",
@@ -4788,7 +5448,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introduction-political-science",
         "https://data.worldbank.org/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "civil society"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ap-comp-gov-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-comp-gov-ch-03",
+            "chapterTitle": "Unit 3: Political Culture and Participation",
+            "domainId": "political-culture-and-participation",
+            "sectionId": "ap-comp-gov-ch-03-sec-01",
+            "sectionHeading": "Civil Society, Political Culture, Socialization, and Competing Ideologies",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "id": "ap-comp-gov-gloss-12",
@@ -4800,7 +5481,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introduction-political-science",
         "https://data.worldbank.org/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "political efficacy"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-comp-gov-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-comp-gov-ch-03",
+            "chapterTitle": "Unit 3: Political Culture and Participation",
+            "domainId": "political-culture-and-participation",
+            "sectionId": "ap-comp-gov-ch-03-sec-01",
+            "sectionHeading": "Civil Society, Political Culture, Socialization, and Competing Ideologies",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-comp-gov-gloss-13",
@@ -4812,7 +5514,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introduction-political-science",
         "https://data.worldbank.org/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "digital authoritarianism"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-comp-gov-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-comp-gov-ch-03",
+            "chapterTitle": "Unit 3: Political Culture and Participation",
+            "domainId": "political-culture-and-participation",
+            "sectionId": "ap-comp-gov-ch-03-sec-02",
+            "sectionHeading": "Political Participation, Media Control, Civil Liberties, and Gender Quotas",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-comp-gov-gloss-14",
@@ -4824,7 +5547,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introduction-political-science",
         "https://data.worldbank.org/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "coinciding cleavages"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-comp-gov-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-comp-gov-ch-03",
+            "chapterTitle": "Unit 3: Political Culture and Participation",
+            "domainId": "political-culture-and-participation",
+            "sectionId": "ap-comp-gov-ch-03-sec-03",
+            "sectionHeading": "Political and Social Cleavages: Coinciding vs. Cross-Cutting Divisions",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-comp-gov-gloss-15",
@@ -4836,7 +5580,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introduction-political-science",
         "https://data.worldbank.org/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cross-cutting cleavages"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-comp-gov-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-comp-gov-ch-03",
+            "chapterTitle": "Unit 3: Political Culture and Participation",
+            "domainId": "political-culture-and-participation",
+            "sectionId": "ap-comp-gov-ch-03-sec-03",
+            "sectionHeading": "Political and Social Cleavages: Coinciding vs. Cross-Cutting Divisions",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-comp-gov-gloss-16",
@@ -4872,7 +5637,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introduction-political-science",
         "https://apcentral.collegeboard.org/courses/ap-comparative-government-and-politics/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dominant-party system"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-comp-gov-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-comp-gov-ch-04",
+            "chapterTitle": "Unit 4: Party and Electoral Systems and Citizen Organizations",
+            "domainId": "party-and-electoral-systems-and-citizen-organizations",
+            "sectionId": "ap-comp-gov-ch-04-sec-02",
+            "sectionHeading": "Political Party Systems Across All Six Core Countries",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-comp-gov-gloss-19",
@@ -4884,7 +5670,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introduction-political-science",
         "https://apcentral.collegeboard.org/courses/ap-comparative-government-and-politics/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "state corporatism"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-comp-gov-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-comp-gov-ch-04",
+            "chapterTitle": "Unit 4: Party and Electoral Systems and Citizen Organizations",
+            "domainId": "party-and-electoral-systems-and-citizen-organizations",
+            "sectionId": "ap-comp-gov-ch-04-sec-03",
+            "sectionHeading": "Interest Groups, Pluralism vs. Corporatism, and Social Movements",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-comp-gov-gloss-20",
@@ -4896,7 +5703,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introduction-political-science",
         "https://apcentral.collegeboard.org/courses/ap-comparative-government-and-politics/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "prebendalism"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-comp-gov-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-comp-gov-ch-04",
+            "chapterTitle": "Unit 4: Party and Electoral Systems and Citizen Organizations",
+            "domainId": "party-and-electoral-systems-and-citizen-organizations",
+            "sectionId": "ap-comp-gov-ch-04-sec-03",
+            "sectionHeading": "Interest Groups, Pluralism vs. Corporatism, and Social Movements",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-comp-gov-gloss-21",
@@ -4909,7 +5737,30 @@
         "https://openstax.org/details/books/introduction-political-science",
         "https://data.worldbank.org/",
         "https://hdr.undp.org/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "import substitution industrialization (isi)",
+          "import substitution industrialization",
+          "isi"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-comp-gov-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-comp-gov-ch-05",
+            "chapterTitle": "Unit 5: Political and Economic Changes and Development",
+            "domainId": "political-and-economic-changes-and-development",
+            "sectionId": "ap-comp-gov-ch-05-sec-01",
+            "sectionHeading": "Globalization, Neoliberal Economic Liberalization, and Supranational Organizations",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-comp-gov-gloss-22",
@@ -4922,7 +5773,30 @@
         "https://openstax.org/details/books/introduction-political-science",
         "https://data.worldbank.org/",
         "https://hdr.undp.org/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "special economic zones (sezs)",
+          "special economic zones",
+          "sezs"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-comp-gov-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-comp-gov-ch-05",
+            "chapterTitle": "Unit 5: Political and Economic Changes and Development",
+            "domainId": "political-and-economic-changes-and-development",
+            "sectionId": "ap-comp-gov-ch-05-sec-01",
+            "sectionHeading": "Globalization, Neoliberal Economic Liberalization, and Supranational Organizations",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-comp-gov-gloss-23",
@@ -4948,7 +5822,28 @@
         "https://openstax.org/details/books/introduction-political-science",
         "https://data.worldbank.org/",
         "https://hdr.undp.org/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rentier state"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-comp-gov-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-comp-gov-ch-05",
+            "chapterTitle": "Unit 5: Political and Economic Changes and Development",
+            "domainId": "political-and-economic-changes-and-development",
+            "sectionId": "ap-comp-gov-ch-05-sec-03",
+            "sectionHeading": "Natural Resources, Rentier States, and the Political-Economic Resource Curse",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-comp-gov-gloss-25",
@@ -4961,7 +5856,28 @@
         "https://openstax.org/details/books/introduction-political-science",
         "https://data.worldbank.org/",
         "https://hdr.undp.org/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dutch disease"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-comp-gov-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-comp-gov-ch-05",
+            "chapterTitle": "Unit 5: Political and Economic Changes and Development",
+            "domainId": "political-and-economic-changes-and-development",
+            "sectionId": "ap-comp-gov-ch-05-sec-03",
+            "sectionHeading": "Natural Resources, Rentier States, and the Political-Economic Resource Curse",
+            "occurrences": 2
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [

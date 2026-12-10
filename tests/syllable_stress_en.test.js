@@ -11,13 +11,14 @@ import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { createRequire } from 'node:module';
 import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const REPO = process.cwd().replace(/\\/g, '/');
 const require = createRequire(import.meta.url);
 const generator = require(REPO + '/dev-tools/build_syllable_stress_en.cjs');
 const { glossaryMediaProps } = require(REPO + '/tests/helpers/glossary_media_fixture.cjs');
 const FILE = 'syllable_stress_en.js';
-const COPIES = [FILE, 'desktop/web-app/public/' + FILE, 'desktop/app-build/' + FILE, 'desktop/web-app/build/' + FILE];
+const COPIES = presentCopies([FILE, 'desktop/web-app/public/' + FILE, 'desktop/app-build/' + FILE, 'desktop/web-app/build/' + FILE]);
 const stressSource = readFileSync(REPO + '/' + FILE, 'utf8');
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 

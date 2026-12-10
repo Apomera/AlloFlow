@@ -38,7 +38,7 @@ function exportCards(lane, mode, item) {
 }
 const contentFields = (doc, mode) => [...doc.querySelectorAll(mode === 'standard'
   ? '.primary-text, .secondary-text, .def-text > span, .def-text > q, .def-trans > span'
-  : '.primary-text, .def-text')];
+  : '.primary-text, .def-text.fc-field-def, .def-text > q')];
 
 describe.each(['source', 'runtime'])('unknown glossary card languages (%s)', lane => {
   describe.each(['standard', 'language'])('%s deck', mode => {
@@ -49,7 +49,7 @@ describe.each(['source', 'runtime'])('unknown glossary card languages (%s)', lan
       const doc = exportCards(lane, mode, item), fields = contentFields(doc, mode);
       expect(doc.documentElement.lang).toBe('ar');
       expect(doc.documentElement.dir).toBe('rtl');
-      expect(fields).toHaveLength(mode === 'standard' ? 5 : 4);
+      expect(fields).toHaveLength(5);
       for (const field of fields) {
         expect(field.closest('[lang]').getAttribute('lang'), field.textContent + ' must not inherit Arabic').toBe('');
         expect(field.getAttribute('lang')).toBe('');
@@ -57,7 +57,7 @@ describe.each(['source', 'runtime'])('unknown glossary card languages (%s)', lan
       }
       expect(fields.map(field => field.textContent)).toEqual(mode === 'standard'
         ? ['Nibi', 'Local word', item.def, 'A localized meaning.', item.contextSentence]
-        : ['Nibi', item.def, 'Local word', 'A localized meaning.']);
+        : ['Nibi', item.def, 'Local word', 'A localized meaning.', item.contextSentence]);
       expect(doc.querySelector('.set-header').closest('[lang]').lang).toBe('ar');
       expect(doc.querySelector('.card-container [onclick], .card-container script')).toBeNull();
       expect([...doc.querySelectorAll('[lang]')].some(node => node.lang.includes('onclick'))).toBe(false);
@@ -80,7 +80,7 @@ describe.each(['source', 'runtime'])('unknown glossary card languages (%s)', lan
       const actual = contentFields(doc, mode).map(field => [field.lang, field.dir]);
       expect(actual).toEqual(mode === 'standard'
         ? [['az-Arab', 'rtl'], ['sr-Latn-RS', 'ltr'], ['fr-CA', 'ltr'], ['sr-Latn-RS', 'ltr'], ['ar-Latn', 'ltr']]
-        : [['az-Arab', 'rtl'], ['fr-CA', 'ltr'], ['sr-Latn-RS', 'ltr'], ['sr-Latn-RS', 'ltr']]);
+        : [['az-Arab', 'rtl'], ['fr-CA', 'ltr'], ['sr-Latn-RS', 'ltr'], ['sr-Latn-RS', 'ltr'], ['ar-Latn', 'ltr']]);
     });
   });
 });

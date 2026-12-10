@@ -180,7 +180,8 @@ describe('source pins', () => {
   const mod = readFileSync(resolve(process.cwd(), 'phase_k_helpers_module.js'), 'utf8');
 
   it('the t() result always has a raw-text fallback', () => {
-    expect(src).toContain('const effectiveText = (_looksLikeTranslationKey ? t(text) : text) || text;');
+    // c81f628fba added array (sequence) input; string input keeps the raw-text fallback.
+    expect(src).toContain("const effectiveText = _textIsArray ? '' : ((_looksLikeTranslationKey ? t(text) : text) || text);");
     // the unguarded original must not creep back
     expect(src).not.toMatch(/const effectiveText = \(!text\.includes\(' '\) && text\.length < 100\) \? t\(text\) : text;/);
     expect(mod).toContain('(_looksLikeTranslationKey ? t(text) : text) || text');

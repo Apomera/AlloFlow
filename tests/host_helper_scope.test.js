@@ -30,7 +30,9 @@ function bilingualFixture(modules = {}) {
     AlloModules: modules, __alloModuleRegistry: {},
     __alloEnsureLazyModule: vi.fn(), __alloPromoteModule: vi.fn(),
   };
-  const ctx = { window, addToast: vi.fn() };
+  // 0a7ad5f051: the waiting toast is t('toasts.getting_ready', { name }) ("Getting {name} ready…" in ui_strings).
+  const t = vi.fn((key, vars) => (key === 'toasts.getting_ready' ? 'Getting ' + vars.name + ' ready…' : key));
+  const ctx = { window, addToast: vi.fn(), t };
   vm.createContext(ctx);
   const generate = vm.runInContext('(function () {\n' + moduleWaitSource + '\n' + bilingualSource + '\nreturn generateBilingualText;\n})()', ctx);
   return { ctx, window, generate };
@@ -91,6 +93,7 @@ describe('the bilingual host wrapper shares its scoped module waiter', () => {
     expect(window.__alloPromoteModule).toHaveBeenCalledWith('TextPipelineHelpersModule');
     expect(helper).toHaveBeenCalledTimes(1);
     expect(helper).toHaveBeenCalledWith('Passage', 'French', request, policy);
+    expect(ctx.t).toHaveBeenCalledWith('toasts.getting_ready', { name: 'this tool' });
     expect(ctx.addToast).toHaveBeenCalledWith('Getting this tool ready…', 'info');
     expect(window.__alloModuleWaitToasts).toEqual({});
   });

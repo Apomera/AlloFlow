@@ -154,9 +154,9 @@ const PHYSICS_2_ITEMS_U13_U14 = [
     'A ray of light in air (n_1 = 1.00) strikes a flat glass slab (n_2 = 1.50) at an incidence angle of 30 degrees from the normal. What is the angle of refraction inside the glass?',
     '19.5 degrees',
     [
-      '48.6 degrees (bends away from normal)',
-      '20.0 degrees (divides angle linearly by 1.5)',
-      '45.0 degrees (multiplies angle linearly by 1.5)',
+      '48.6 degrees',
+      '20.0 degrees',
+      '45.0 degrees',
     ],
     'By Snell Law, 1.00 sin(30 deg) = 1.50 sin(theta_2) -> sin(theta_2) = 0.50 / 1.50 = 1/3 -> theta_2 = arcsin(1/3) = 19.47 degrees (bending toward the normal).',
     [
@@ -168,8 +168,8 @@ const PHYSICS_2_ITEMS_U13_U14 = [
     'Light travels through dense flint glass (n_1 = 1.60) toward an interface with air (n_2 = 1.00). What is the critical angle theta_c for total internal reflection?',
     '38.7 degrees',
     [
-      '51.3 degrees (measures from glass surface)',
-      '32.0 degrees (divides 51.3 by index)',
+      '51.3 degrees',
+      '32.0 degrees',
       'No critical angle exists at this boundary',
     ],
     'Since light moves from higher n_1 = 1.60 to lower n_2 = 1.00, total internal reflection begins at theta_c = arcsin(n_2 / n_1) = arcsin(1.00 / 1.60) = arcsin(0.625) = 38.68 degrees.',
@@ -196,9 +196,9 @@ const PHYSICS_2_ITEMS_U13_U14 = [
     'Green light of vacuum wavelength 540 nm enters water (n = 1.35). What are the speed and wavelength of this light inside the water?',
     'v = 2.22e8 m/s and lambda = 400 nm',
     [
-      'v = 3.00e8 m/s and lambda = 400 nm (keeps speed c)',
-      'v = 2.22e8 m/s and lambda = 540 nm (keeps lambda constant)',
-      'v = 2.22e8 m/s and lambda = 729 nm (multiplies by n)',
+      'v = 3.00e8 m/s and lambda = 400 nm',
+      'v = 2.22e8 m/s and lambda = 540 nm',
+      'v = 2.22e8 m/s and lambda = 729 nm',
     ],
     'Inside water, wave speed divides by n: v = c / n = 3.00e8 / 1.35 = 2.22e8 m/s, and because frequency stays constant, wavelength also divides by n: lambda = 540 / 1.35 = 400 nm.',
     [
@@ -320,11 +320,11 @@ const PHYSICS_2_ITEMS_U13_U14 = [
     ]),
   item(13, '13.4', 'SP2', 'hard', 'calculate',
     'A real object sits 20 cm left of Converging Lens 1 (f_1 = +10 cm). Converging Lens 2 (f_2 = +10 cm) sits 35 cm to the right of Lens 1. Where does the final image form relative to Lens 2?',
-    '30 cm to the right of Lens 2 (real, upright overall)',
+    '30 cm to the right of Lens 2',
     [
-      '15 cm to the right of Lens 2 (real, inverted overall)',
-      '30 cm to the left of Lens 2 (virtual, upright overall)',
-      '10 cm to the right of Lens 2 (at the second focal point)',
+      '15 cm to the right of Lens 2',
+      '30 cm to the left of Lens 2',
+      '10 cm to the right of Lens 2',
     ],
     'Lens 1 (s_o1 = 20 = 2 f_1) forms an inverted real intermediate image at s_i1 = +20 cm right of Lens 1, which sits s_o2 = 35 - 20 = 15 cm left of Lens 2; Lens 2 yields 1/s_i2 = 1/10 - 1/15 = 1/30 -> s_i2 = +30 cm right of Lens 2 (m_tot = (-1)(-2) = +2, upright).',
     [
@@ -380,9 +380,9 @@ const PHYSICS_2_ITEMS_U13_U14 = [
     'A taut guitar string of linear mass density mu = 0.0050 kg/m is stretched under tension T = 80 N. What is the speed of transverse wave pulses traveling along this string?',
     '126.5 m/s',
     [
-      '16,000 m/s (forgets to take square root)',
-      '63.2 m/s (halves the wave speed)',
-      '0.63 m/s (multiplies T by mu instead)',
+      '16,000 m/s',
+      '63.2 m/s',
+      '0.63 m/s',
     ],
     'Transverse mechanical wave speed on a taut string equals v = sqrt(T / mu) = sqrt(80 N / 0.0050 kg/m) = sqrt(16,000) = 126.5 m/s.',
     [
@@ -408,9 +408,9 @@ const PHYSICS_2_ITEMS_U13_U14 = [
     'A loudspeaker emits a pure 680 Hz musical tone into room air where the speed of sound is 340 m/s. What is the wavelength of this sound wave?',
     '0.50 m',
     [
-      '2.0 m (divides frequency by wave speed)',
-      '231,200 m (multiplies speed by frequency)',
-      '0.25 m (halves the wavelength erroneously)',
+      '2.0 m',
+      '231,200 m',
+      '0.25 m',
     ],
     'Using the periodic wave equation v = f lambda yields exact sound wavelength lambda = v / f = 340 m/s / 680 Hz = 0.50 m.',
     [
@@ -436,9 +436,9 @@ const PHYSICS_2_ITEMS_U13_U14 = [
     'A snapshot graph (displacement y vs. position x at t = 0) of a sinusoidal wave shows 3 complete cycles spanning 1.20 m, while a history graph (y vs. time t at x = 0) shows each cycle taking 0.020 s. What is the wave speed?',
     '20.0 m/s',
     [
-      '60.0 m/s (uses full 1.20 m as one wavelength)',
-      '0.0080 m/s (multiplies wavelength by period)',
-      '8.0 m/s (multiplies 0.40 m by 20 Hz wrong)',
+      '60.0 m/s',
+      '0.0080 m/s',
+      '8.0 m/s',
     ],
     'From the snapshot graph, wavelength is lambda = 1.20 m / 3 = 0.40 m; from the history graph, period T = 0.020 s (f = 50 Hz), giving wave speed v = lambda / T = 0.40 / 0.020 = 20.0 m/s.',
     [
@@ -464,9 +464,9 @@ const PHYSICS_2_ITEMS_U13_U14 = [
     'Unpolarized sunlight of intensity I_0 = 200 W/m^2 passes first through a vertical polarizer and then through a second polarizer tilted 60 degrees from vertical. What intensity emerges after the second polarizer?',
     '25 W/m^2',
     [
-      '50 W/m^2 (omits initial 1/2 unpolarized drop)',
-      '100 W/m^2 (applies first polarizer only)',
-      '75 W/m^2 (uses sin^2 60 deg instead of cos^2)',
+      '50 W/m^2',
+      '100 W/m^2',
+      '75 W/m^2',
     ],
     'Unpolarized light drops to I_1 = I_0 / 2 = 100 W/m^2 through the first polarizer; Malus Law through the second filter then gives I_2 = 100 cos^2(60 deg) = 100(0.25) = 25 W/m^2.',
     [
@@ -534,9 +534,9 @@ const PHYSICS_2_ITEMS_U13_U14 = [
     'An FM radio station broadcasts electromagnetic waves at a frequency of 100 MHz (1.00e8 Hz). What is the vacuum wavelength of these radio waves (c = 3.00e8 m/s)?',
     '3.00 m',
     [
-      '0.33 m (divides frequency by speed of light)',
-      '300 m (misplaces megahertz exponent)',
-      '3.00e16 m (multiplies c by frequency)',
+      '0.33 m',
+      '300 m',
+      '3.00e16 m',
     ],
     'From the electromagnetic wave relation c = f lambda in vacuum, radio wavelength equals lambda = 3.00e8 m/s / 1.00e8 Hz = 3.00 m.',
     [
@@ -548,9 +548,9 @@ const PHYSICS_2_ITEMS_U13_U14 = [
     'An ambulance siren emits a constant 500 Hz tone while speeding at 34 m/s directly toward a stationary pedestrian (speed of sound v = 340 m/s). What frequency does the pedestrian hear?',
     '556 Hz',
     [
-      '455 Hz (uses receding source sign +v_s)',
-      '550 Hz (uses moving-observer approximation)',
-      '500 Hz (assumes siren pitch stays fixed)',
+      '455 Hz',
+      '550 Hz',
+      '500 Hz',
     ],
     'For an approaching source, compressed wavefronts yield f_obs = f_s * v / (v - v_s) = 500 * 340 / (340 - 34) = 500 * (340 / 306) = 555.6 Hz (~556 Hz).',
     [
@@ -590,9 +590,9 @@ const PHYSICS_2_ITEMS_U13_U14 = [
     'A taut violin string of length L = 0.75 m carries transverse waves at v = 120 m/s. What is the frequency of its third harmonic (n = 3)?',
     '240 Hz',
     [
-      '80 Hz (reports fundamental mode n = 1)',
-      '160 Hz (reports second harmonic n = 2)',
-      '120 Hz (divides v by L erroneously)',
+      '80 Hz',
+      '160 Hz',
+      '120 Hz',
     ],
     'For a standing wave on a string fixed at both ends, f_n = n v / (2 L), so the third harmonic is f_3 = 3(120) / (2 * 0.75) = 240 Hz.',
     [
@@ -604,9 +604,9 @@ const PHYSICS_2_ITEMS_U13_U14 = [
     'An organ pipe of length L = 0.85 m is open at one end and closed at the other (speed of sound 340 m/s). What are its fundamental frequency and its next higher resonant frequency?',
     '100 Hz and 300 Hz',
     [
-      '100 Hz and 200 Hz (includes forbidden even harmonic)',
-      '200 Hz and 400 Hz (uses open-open pipe formula)',
-      '200 Hz and 600 Hz (doubles fundamental mode)',
+      '100 Hz and 200 Hz',
+      '200 Hz and 400 Hz',
+      '200 Hz and 600 Hz',
     ],
     'An open-closed pipe fits odd quarter-wavelengths L = n lambda / 4 -> f_n = n v / (4 L) for odd n = 1, 3, 5...; thus f_1 = 340 / (4 * 0.85) = 100 Hz and next resonance is f_3 = 300 Hz.',
     [
@@ -618,9 +618,9 @@ const PHYSICS_2_ITEMS_U13_U14 = [
     'A piano tuner strikes a 440 Hz reference tuning fork alongside a slightly mistuned piano string and hears 4 loud beats every second. What are the two possible frequencies of the piano string?',
     '436 Hz or 444 Hz',
     [
-      '438 Hz or 442 Hz (halves the beat difference)',
-      '110 Hz or 1760 Hz (divides/multiplies by 4)',
-      '444 Hz only (beats only occur above reference)',
+      '438 Hz or 442 Hz',
+      '110 Hz or 1760 Hz',
+      '444 Hz only',
     ],
     'Beat frequency equals f_beat = |f_1 - f_2| = 4 Hz, so f_string can lie either 4 Hz below (436 Hz) or 4 Hz above (444 Hz) the 440 Hz reference.',
     [
@@ -688,9 +688,9 @@ const PHYSICS_2_ITEMS_U13_U14 = [
     'Laser light of wavelength 600 nm passes through two narrow slits separated by d = 0.20 mm onto a screen located L = 2.0 m away. What is the spacing dy between adjacent bright fringes near the center?',
     '6.0 mm',
     [
-      '0.60 mm (misplaces nanometer prefix)',
-      '12.0 mm (doubles fringe spacing)',
-      '3.0 mm (inserts spurious factor of 1/2)',
+      '0.60 mm',
+      '12.0 mm',
+      '3.0 mm',
     ],
     'In the small-angle approximation for Young double-slit interference, dy = lambda L / d = (600e-9 m)(2.0 m) / (0.20e-3 m) = 1.2e-6 / 2.0e-4 = 0.0060 m = 6.0 mm.',
     [
@@ -730,9 +730,9 @@ const PHYSICS_2_ITEMS_U13_U14 = [
     'Monochromatic light of wavelength 500 nm strikes a diffraction grating with slit spacing d = 2.0 um (2000 nm). What is the highest order m of bright principal maximum observable on either side of the central maximum?',
     'm = 3',
     [
-      'm = 4 (includes unobservable 90-degree edge)',
-      'm = 2 (undercounts sin theta < 1)',
-      'm = 5 (exceeds sin theta = 1 limit)',
+      'm = 4',
+      'm = 2',
+      'm = 5',
     ],
     'From d sin(theta) = m lambda, sin(theta) = m (500 / 2000) = m / 4; since physical screen angles require sin(theta) < 1 (strictly less than 90 degrees parallel to the grating), m = 4 hits 90 degrees and the highest observable order is m = 3.',
     [
@@ -744,9 +744,9 @@ const PHYSICS_2_ITEMS_U13_U14 = [
     'Light of vacuum wavelength 520 nm hits a soap film (n = 1.30) in air at normal incidence. What is the minimum nonzero thickness t of the soap film that produces bright constructive reflection?',
     '100 nm',
     [
-      '200 nm (ignores the single boundary phase flip)',
-      '130 nm (forgets to divide by film index 1.30)',
-      '260 nm (uses lambda / 2 in vacuum)',
+      '200 nm',
+      '130 nm',
+      '260 nm',
     ],
     'Air (1.00) -> soap (1.30) gives ONE 180-deg phase flip while soap (1.30) -> air (1.00) gives ZERO flips; constructive reflection therefore needs 2 n t = (m + 1/2) lambda_0, yielding min t = 520 / (4 * 1.30) = 100 nm.',
     [
@@ -758,9 +758,9 @@ const PHYSICS_2_ITEMS_U13_U14 = [
     'An optical lens (n_glass = 1.52) is coated with a thin antireflective layer of MgF2 (n_coat = 1.38) in air (n = 1.00). What minimum nonzero coating thickness cancels reflected 552 nm green light?',
     '100 nm',
     [
-      '200 nm (gives constructive green reflection)',
-      '138 nm (forgets dividing by n_coat)',
-      '91 nm (divides by glass index 1.52 instead)',
+      '200 nm',
+      '138 nm',
+      '91 nm',
     ],
     'Both air -> coating (1.00 -> 1.38) and coating -> glass (1.38 -> 1.52) step UP in refractive index, giving TWO phase flips (zero relative flip); destructive cancellation therefore requires 2 n_coat t = (1/2) lambda_0 -> t = 552 / (4 * 1.38) = 100 nm.',
     [

@@ -5,6 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const root = process.cwd();
@@ -163,7 +164,7 @@ describe('Report Writer Practice Mode (Priority 4.1)', () => {
     expect(typeof window.AlloModules.ReportWriterPractice).toBe('function');
 
     const expected = sha256('report_writer_module.js');
-    for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+    for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
       const target = `${dir}/report_writer_module.js`;
       expect(existsSync(resolve(root, target)), target).toBe(true);
       expect(sha256(target), target).toBe(expected);

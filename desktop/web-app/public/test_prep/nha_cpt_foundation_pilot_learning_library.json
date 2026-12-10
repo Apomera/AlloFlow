@@ -4837,123 +4837,763 @@
   "glossary": [
     {
       "term": "Standard Precautions",
-      "definition": "CDC baseline infection-control practices treating all blood and body fluids as potentially infectious regardless of diagnosis."
+      "definition": "CDC baseline infection-control practices treating all blood and body fluids as potentially infectious regardless of diagnosis.",
+      "id": "nha-cpt-foundation-pilot-term-d0fc78b89895edb1",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "standard precautions"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nha-cpt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-01",
+            "chapterTitle": "Chapter 1: Safety & Compliance — OSHA Bloodborne Pathogens, Infection Control, PPE & HIPAA",
+            "sectionId": "nha-cpt-ch-01-sec-02",
+            "sectionHeading": "Standard & Transmission-Based Precautions, Hand Hygiene & PPE Donning/Doffing Order",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Exposure Control Plan",
-      "definition": "Annual OSHA-mandated facility plan detailing bloodborne pathogen engineering controls, PPE, HBV vaccines, and post-exposure response."
+      "definition": "Annual OSHA-mandated facility plan detailing bloodborne pathogen engineering controls, PPE, HBV vaccines, and post-exposure response.",
+      "id": "nha-cpt-foundation-pilot-term-8ca119917a53f023",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "exposure control plan"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nha-cpt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-01",
+            "chapterTitle": "Chapter 1: Safety & Compliance — OSHA Bloodborne Pathogens, Infection Control, PPE & HIPAA",
+            "sectionId": "nha-cpt-ch-01-sec-01",
+            "sectionHeading": "OSHA Bloodborne Pathogens Standard, Exposure Control & Post-Exposure Protocol",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Engineering Control",
-      "definition": "Physical safety devices—such as self-sheathing needles and rigid sharps bins—that isolate or remove sharps hazards."
+      "definition": "Physical safety devices—such as self-sheathing needles and rigid sharps bins—that isolate or remove sharps hazards.",
+      "id": "nha-cpt-foundation-pilot-term-155e3345cc833c66",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "engineering control"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nha-cpt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-01",
+            "chapterTitle": "Chapter 1: Safety & Compliance — OSHA Bloodborne Pathogens, Infection Control, PPE & HIPAA",
+            "sectionId": "nha-cpt-ch-01-sec-03",
+            "sectionHeading": "Sharps Engineering Controls, Biohazard Spill Cleanup (1:10 Bleach) & SDS Safety",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "1:10 Bleach Dilution",
-      "definition": "Freshly mixed 1 part household sodium hypochlorite to 9 parts water (remade every 24h) used to disinfect blood spills."
+      "definition": "Freshly mixed 1 part household sodium hypochlorite to 9 parts water (remade every 24h) used to disinfect blood spills.",
+      "id": "nha-cpt-foundation-pilot-term-78d8b4b4b3d6c881",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "1:10 bleach dilution"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nha-cpt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-01",
+            "chapterTitle": "Chapter 1: Safety & Compliance — OSHA Bloodborne Pathogens, Infection Control, PPE & HIPAA",
+            "sectionId": "nha-cpt-ch-01-sec-03",
+            "sectionHeading": "Sharps Engineering Controls, Biohazard Spill Cleanup (1:10 Bleach) & SDS Safety",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Minimum Necessary Rule",
-      "definition": "HIPAA Privacy requirement restricting staff PHI access strictly to data needed for assigned clinical duties."
+      "definition": "HIPAA Privacy requirement restricting staff PHI access strictly to data needed for assigned clinical duties.",
+      "id": "nha-cpt-foundation-pilot-term-c3861b1a1ec82225",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "minimum necessary rule"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nha-cpt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-01",
+            "chapterTitle": "Chapter 1: Safety & Compliance — OSHA Bloodborne Pathogens, Infection Control, PPE & HIPAA",
+            "sectionId": "nha-cpt-ch-01-sec-04",
+            "sectionHeading": "HIPAA Privacy/Minimum Necessary, CLIA Quality Assurance & Scope of Practice",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Two-Identifier Verification",
-      "definition": "Matching at least two independent identifiers (full legal name plus DOB or MRN) before every specimen draw."
+      "definition": "Matching at least two independent identifiers (full legal name plus DOB or MRN) before every specimen draw.",
+      "id": "nha-cpt-foundation-pilot-term-e24098b1dcc53cac"
     },
     {
       "term": "Implied Consent",
-      "definition": "Voluntary nonverbal agreement demonstrated when a patient extends their arm after the phlebotomist explains the procedure."
+      "definition": "Voluntary nonverbal agreement demonstrated when a patient extends their arm after the phlebotomist explains the procedure.",
+      "id": "nha-cpt-foundation-pilot-term-9565e7dbb50a7bba",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "implied consent"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nha-cpt-ch-01",
+          "nha-cpt-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-01",
+            "chapterTitle": "Chapter 1: Safety & Compliance — OSHA Bloodborne Pathogens, Infection Control, PPE & HIPAA",
+            "sectionId": "nha-cpt-ch-01-sec-04",
+            "sectionHeading": "HIPAA Privacy/Minimum Necessary, CLIA Quality Assurance & Scope of Practice",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "nha-cpt-ch-02",
+            "chapterTitle": "Chapter 2: Patient Preparation — ID Verification, Fasting, Vein Anatomy & Complication Prevention",
+            "sectionId": "nha-cpt-ch-02-sec-02",
+            "sectionHeading": "Informed Consent, Patient Refusal, Fasting/Dietary Checks & Basal-State Variables",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Basal State",
-      "definition": "Early-morning resting, fasting physiological baseline used to minimize dietary, exercise, and diurnal lab variation."
+      "definition": "Early-morning resting, fasting physiological baseline used to minimize dietary, exercise, and diurnal lab variation.",
+      "id": "nha-cpt-foundation-pilot-term-a3c9dd26893419ce",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "basal state"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nha-cpt-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-02",
+            "chapterTitle": "Chapter 2: Patient Preparation — ID Verification, Fasting, Vein Anatomy & Complication Prevention",
+            "sectionId": "nha-cpt-ch-02-sec-02",
+            "sectionHeading": "Informed Consent, Patient Refusal, Fasting/Dietary Checks & Basal-State Variables",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Median Cubital Vein",
-      "definition": "First-choice antecubital vein because it is large, well-anchored, less painful, and farthest from major arteries and nerves."
+      "definition": "First-choice antecubital vein because it is large, well-anchored, less painful, and farthest from major arteries and nerves.",
+      "id": "nha-cpt-foundation-pilot-term-ffa933b213ba2354",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "median cubital vein"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nha-cpt-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-02",
+            "chapterTitle": "Chapter 2: Patient Preparation — ID Verification, Fasting, Vein Anatomy & Complication Prevention",
+            "sectionId": "nha-cpt-ch-02-sec-03",
+            "sectionHeading": "Antecubital Vein Anatomy (Median Cubital, Cephalic, Basilic) & Restricted Sites",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Arteriovenous Fistula",
-      "definition": "Surgically created dialysis vascular access; blood draws, tourniquets, and blood-pressure cuffs are strictly forbidden on that arm."
+      "definition": "Surgically created dialysis vascular access; blood draws, tourniquets, and blood-pressure cuffs are strictly forbidden on that arm.",
+      "id": "nha-cpt-foundation-pilot-term-c371a730d1aa48dc",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "arteriovenous fistula"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nha-cpt-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-02",
+            "chapterTitle": "Chapter 2: Patient Preparation — ID Verification, Fasting, Vein Anatomy & Complication Prevention",
+            "sectionId": "nha-cpt-ch-02-sec-03",
+            "sectionHeading": "Antecubital Vein Anatomy (Median Cubital, Cephalic, Basilic) & Restricted Sites",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Hemoconcentration",
-      "definition": "Increase in concentration of cells and large molecules caused by prolonged tourniquet stasis (> 60 sec) or dehydration."
+      "definition": "Increase in concentration of cells and large molecules caused by prolonged tourniquet stasis (> 60 sec) or dehydration.",
+      "id": "nha-cpt-foundation-pilot-term-9a51fc47fc07f5cc",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "hemoconcentration"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nha-cpt-ch-02",
+          "nha-cpt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-02",
+            "chapterTitle": "Chapter 2: Patient Preparation — ID Verification, Fasting, Vein Anatomy & Complication Prevention",
+            "sectionId": "nha-cpt-ch-02-sec-02",
+            "sectionHeading": "Informed Consent, Patient Refusal, Fasting/Dietary Checks & Basal-State Variables",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "nha-cpt-ch-02",
+            "chapterTitle": "Chapter 2: Patient Preparation — ID Verification, Fasting, Vein Anatomy & Complication Prevention",
+            "sectionId": "nha-cpt-ch-02-sec-04",
+            "sectionHeading": "Patient Positioning, Pediatric/Geriatric Considerations & Syncope/Hematoma Prevention",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "nha-cpt-ch-03",
+            "chapterTitle": "Chapter 3: Routine Blood Collections — CLSI Order of Draw, Additives, Venipuncture & Dermal Puncture",
+            "sectionId": "nha-cpt-ch-03-sec-03",
+            "sectionHeading": "Venipuncture Execution: Evacuated Tube, Butterfly & Syringe Mechanics",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Vasovagal Syncope",
-      "definition": "Temporary loss of consciousness triggered by anxiety or autonomic drop in heart rate/blood pressure during venipuncture."
+      "definition": "Temporary loss of consciousness triggered by anxiety or autonomic drop in heart rate/blood pressure during venipuncture.",
+      "id": "nha-cpt-foundation-pilot-term-da984aaf484bf6ed",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "vasovagal syncope"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nha-cpt-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-02",
+            "chapterTitle": "Chapter 2: Patient Preparation — ID Verification, Fasting, Vein Anatomy & Complication Prevention",
+            "sectionId": "nha-cpt-ch-02-sec-04",
+            "sectionHeading": "Patient Positioning, Pediatric/Geriatric Considerations & Syncope/Hematoma Prevention",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "CLSI Order of Draw",
-      "definition": "Standardized tube-collection sequence preventing additive carryover across sterile, citrate, serum, heparin, EDTA, and fluoride tubes."
+      "definition": "Standardized tube-collection sequence preventing additive carryover across sterile, citrate, serum, heparin, EDTA, and fluoride tubes.",
+      "id": "nha-cpt-foundation-pilot-term-d9db6b10159d8195",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "clsi order of draw"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nha-cpt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-03",
+            "chapterTitle": "Chapter 3: Routine Blood Collections — CLSI Order of Draw, Additives, Venipuncture & Dermal Puncture",
+            "sectionId": "nha-cpt-ch-03-sec-01",
+            "sectionHeading": "CLSI Order of Draw & Additive Cross-Contamination Prevention",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Sodium Citrate (Light Blue)",
-      "definition": "Reversible calcium-binding anticoagulant for coagulation testing requiring an exact 9:1 blood-to-additive ratio and 3–4 inversions."
+      "definition": "Reversible calcium-binding anticoagulant for coagulation testing requiring an exact 9:1 blood-to-additive ratio and 3–4 inversions.",
+      "id": "nha-cpt-foundation-pilot-term-5c95d6d063ed46cb",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sodium citrate (light blue)",
+          "sodium citrate",
+          "light blue"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nha-cpt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-03",
+            "chapterTitle": "Chapter 3: Routine Blood Collections — CLSI Order of Draw, Additives, Venipuncture & Dermal Puncture",
+            "sectionId": "nha-cpt-ch-03-sec-01",
+            "sectionHeading": "CLSI Order of Draw & Additive Cross-Contamination Prevention",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "nha-cpt-ch-03",
+            "chapterTitle": "Chapter 3: Routine Blood Collections — CLSI Order of Draw, Additives, Venipuncture & Dermal Puncture",
+            "sectionId": "nha-cpt-ch-03-sec-02",
+            "sectionHeading": "Tube Additives, Anticoagulant Mechanisms, 9:1 Fill Ratios & Inversion Counts",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "K2EDTA (Lavender/Pink)",
-      "definition": "Calcium-chelating anticoagulant preserving blood-cell morphology for CBC, HbA1c, and blood bank typing; causes high K+/low Ca2+ if carried over."
+      "definition": "Calcium-chelating anticoagulant preserving blood-cell morphology for CBC, HbA1c, and blood bank typing; causes high K+/low Ca2+ if carried over.",
+      "id": "nha-cpt-foundation-pilot-term-19479a36293372c8"
     },
     {
       "term": "Sodium Fluoride (Gray)",
-      "definition": "Antiglycolytic glucose preservative paired with potassium oxalate anticoagulant in gray-top tubes."
+      "definition": "Antiglycolytic glucose preservative paired with potassium oxalate anticoagulant in gray-top tubes.",
+      "id": "nha-cpt-foundation-pilot-term-fb60f28da1bb17dc",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sodium fluoride (gray)",
+          "sodium fluoride",
+          "gray"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "nha-cpt-ch-03",
+          "nha-cpt-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-03",
+            "chapterTitle": "Chapter 3: Routine Blood Collections — CLSI Order of Draw, Additives, Venipuncture & Dermal Puncture",
+            "sectionId": "nha-cpt-ch-03-sec-01",
+            "sectionHeading": "CLSI Order of Draw & Additive Cross-Contamination Prevention",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "nha-cpt-ch-03",
+            "chapterTitle": "Chapter 3: Routine Blood Collections — CLSI Order of Draw, Additives, Venipuncture & Dermal Puncture",
+            "sectionId": "nha-cpt-ch-03-sec-02",
+            "sectionHeading": "Tube Additives, Anticoagulant Mechanisms, 9:1 Fill Ratios & Inversion Counts",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "nha-cpt-ch-03",
+            "chapterTitle": "Chapter 3: Routine Blood Collections — CLSI Order of Draw, Additives, Venipuncture & Dermal Puncture",
+            "sectionId": "nha-cpt-ch-03-sec-04",
+            "sectionHeading": "Capillary/Dermal Puncture Sites, Depth Limits & Microcollection Order of Draw",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "nha-cpt-ch-04",
+            "chapterTitle": "Chapter 4: Special Collections — Blood Cultures, Chain of Custody, Timed Draws & POCT",
+            "sectionId": "nha-cpt-ch-04-sec-02",
+            "sectionHeading": "Forensic Chain of Custody, Legal Blood Alcohol & Donor/Paternity Protocols",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Discard Tube",
-      "definition": "Plain non-additive tube drawn first on a butterfly coagulation draw solely to purge tubing dead-space air for a full 9:1 citrate fill."
+      "definition": "Plain non-additive tube drawn first on a butterfly coagulation draw solely to purge tubing dead-space air for a full 9:1 citrate fill.",
+      "id": "nha-cpt-foundation-pilot-term-6e57dd6e70c22556",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "discard tube"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nha-cpt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-03",
+            "chapterTitle": "Chapter 3: Routine Blood Collections — CLSI Order of Draw, Additives, Venipuncture & Dermal Puncture",
+            "sectionId": "nha-cpt-ch-03-sec-01",
+            "sectionHeading": "CLSI Order of Draw & Additive Cross-Contamination Prevention",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Dermal Puncture",
-      "definition": "Capillary blood collection via infant medial/lateral heel (<= 2.0 mm) or 3rd/4th finger pad (<= 2.4 mm) wiping away the first drop."
+      "definition": "Capillary blood collection via infant medial/lateral heel (<= 2.0 mm) or 3rd/4th finger pad (<= 2.4 mm) wiping away the first drop.",
+      "id": "nha-cpt-foundation-pilot-term-e4c8f0aed27c1a79",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dermal puncture"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nha-cpt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-03",
+            "chapterTitle": "Chapter 3: Routine Blood Collections — CLSI Order of Draw, Additives, Venipuncture & Dermal Puncture",
+            "sectionId": "nha-cpt-ch-03-sec-04",
+            "sectionHeading": "Capillary/Dermal Puncture Sites, Depth Limits & Microcollection Order of Draw",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Osteomyelitis",
-      "definition": "Serious bone infection caused by puncturing too deeply (> 2.0 mm) or into the central infant heel hitting the calcaneus."
+      "definition": "Serious bone infection caused by puncturing too deeply (> 2.0 mm) or into the central infant heel hitting the calcaneus.",
+      "id": "nha-cpt-foundation-pilot-term-1b5f71b98824912a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "osteomyelitis"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nha-cpt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-03",
+            "chapterTitle": "Chapter 3: Routine Blood Collections — CLSI Order of Draw, Additives, Venipuncture & Dermal Puncture",
+            "sectionId": "nha-cpt-ch-03-sec-04",
+            "sectionHeading": "Capillary/Dermal Puncture Sites, Depth Limits & Microcollection Order of Draw",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Aerobic Blood Culture Bottle",
-      "definition": "Oxygen-containing culture broth inoculated FIRST during winged butterfly draws so tubing air enters safely."
+      "definition": "Oxygen-containing culture broth inoculated FIRST during winged butterfly draws so tubing air enters safely.",
+      "id": "nha-cpt-foundation-pilot-term-c1313a94853c8733"
     },
     {
       "term": "Chain of Custody",
-      "definition": "Unbroken signed, dated, tamper-evident documentation trail proving forensic specimen integrity for legal admissibility."
+      "definition": "Unbroken signed, dated, tamper-evident documentation trail proving forensic specimen integrity for legal admissibility.",
+      "id": "nha-cpt-foundation-pilot-term-5a77bdc97e1a5cdb",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "chain of custody"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nha-cpt-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-04",
+            "chapterTitle": "Chapter 4: Special Collections — Blood Cultures, Chain of Custody, Timed Draws & POCT",
+            "sectionId": "nha-cpt-ch-04-sec-02",
+            "sectionHeading": "Forensic Chain of Custody, Legal Blood Alcohol & Donor/Paternity Protocols",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Glucose Tolerance Test (GTT)",
-      "definition": "Timed series of glucose draws following a standardized oral glucose load consumed within 5 minutes (Time 0)."
+      "definition": "Timed series of glucose draws following a standardized oral glucose load consumed within 5 minutes (Time 0).",
+      "id": "nha-cpt-foundation-pilot-term-95870a86e90e1454",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "glucose tolerance test (gtt)",
+          "glucose tolerance test",
+          "gtt"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nha-cpt-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-04",
+            "chapterTitle": "Chapter 4: Special Collections — Blood Cultures, Chain of Custody, Timed Draws & POCT",
+            "sectionId": "nha-cpt-ch-04-sec-03",
+            "sectionHeading": "Timed Draws (GTT, Peak/Trough), Cold Agglutinins, Chilled & Light-Sensitive Analytes",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Trough Drug Level",
-      "definition": "Lowest circulating medication concentration drawn 15–30 minutes immediately BEFORE the next scheduled dose."
+      "definition": "Lowest circulating medication concentration drawn 15–30 minutes immediately BEFORE the next scheduled dose.",
+      "id": "nha-cpt-foundation-pilot-term-59a423875131849d"
     },
     {
       "term": "Cold Agglutinins",
-      "definition": "Autoantibodies that clump RBCs below body temperature, requiring pre-warmed tubes maintained at 37°C during draw and transport."
+      "definition": "Autoantibodies that clump RBCs below body temperature, requiring pre-warmed tubes maintained at 37°C during draw and transport.",
+      "id": "nha-cpt-foundation-pilot-term-2737ae32e7851109",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cold agglutinins"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nha-cpt-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-04",
+            "chapterTitle": "Chapter 4: Special Collections — Blood Cultures, Chain of Custody, Timed Draws & POCT",
+            "sectionId": "nha-cpt-ch-04-sec-03",
+            "sectionHeading": "Timed Draws (GTT, Peak/Trough), Cold Agglutinins, Chilled & Light-Sensitive Analytes",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Modified Allen Test",
-      "definition": "Pre-ABG test releasing ulnar artery pressure while compressing the radial artery to verify collateral hand perfusion within 5–15 seconds."
+      "definition": "Pre-ABG test releasing ulnar artery pressure while compressing the radial artery to verify collateral hand perfusion within 5–15 seconds.",
+      "id": "nha-cpt-foundation-pilot-term-c20cf3bf383b462e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "modified allen test"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nha-cpt-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-04",
+            "chapterTitle": "Chapter 4: Special Collections — Blood Cultures, Chain of Custody, Timed Draws & POCT",
+            "sectionId": "nha-cpt-ch-04-sec-04",
+            "sectionHeading": "Therapeutic Phlebotomy, Arterial Blood Gas (Modified Allen Test) & POCT Quality Control",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Therapeutic Phlebotomy",
-      "definition": "Controlled removal of ~450–500 mL whole blood to treat polycythemia vera or hereditary hemochromatosis."
+      "definition": "Controlled removal of ~450–500 mL whole blood to treat polycythemia vera or hereditary hemochromatosis.",
+      "id": "nha-cpt-foundation-pilot-term-c4349d0485420f65",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "therapeutic phlebotomy"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nha-cpt-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-04",
+            "chapterTitle": "Chapter 4: Special Collections — Blood Cultures, Chain of Custody, Timed Draws & POCT",
+            "sectionId": "nha-cpt-ch-04-sec-04",
+            "sectionHeading": "Therapeutic Phlebotomy, Arterial Blood Gas (Modified Allen Test) & POCT Quality Control",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Relative Centrifugal Force (RCF)",
-      "definition": "True gravitational separation force (× g) calculated as 1.118 × 10⁻⁵ × r(cm) × RPM², unaffected by centrifuge model differences."
+      "definition": "True gravitational separation force (× g) calculated as 1.118 × 10⁻⁵ × r(cm) × RPM², unaffected by centrifuge model differences.",
+      "id": "nha-cpt-foundation-pilot-term-e98d285ce778f01b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "relative centrifugal force (rcf)",
+          "relative centrifugal force",
+          "rcf"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "nha-cpt-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-05",
+            "chapterTitle": "Chapter 5: Processing & Specimen Handling — Centrifugation, Aliquoting, Rejection & Lab Math",
+            "sectionId": "nha-cpt-ch-05-sec-02",
+            "sectionHeading": "Centrifugation Physics (RCF g-Force, RPM, Balancing) & Re-Spinning Hazards",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Hemolysis",
-      "definition": "Rupture of red blood cells producing pink/red serum and falsely elevated potassium, LD, and AST."
+      "definition": "Rupture of red blood cells producing pink/red serum and falsely elevated potassium, LD, and AST.",
+      "id": "nha-cpt-foundation-pilot-term-a150f16c5b634eb7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "hemolysis"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "nha-cpt-ch-03",
+          "nha-cpt-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-03",
+            "chapterTitle": "Chapter 3: Routine Blood Collections — CLSI Order of Draw, Additives, Venipuncture & Dermal Puncture",
+            "sectionId": "nha-cpt-ch-03-sec-02",
+            "sectionHeading": "Tube Additives, Anticoagulant Mechanisms, 9:1 Fill Ratios & Inversion Counts",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "nha-cpt-ch-03",
+            "chapterTitle": "Chapter 3: Routine Blood Collections — CLSI Order of Draw, Additives, Venipuncture & Dermal Puncture",
+            "sectionId": "nha-cpt-ch-03-sec-03",
+            "sectionHeading": "Venipuncture Execution: Evacuated Tube, Butterfly & Syringe Mechanics",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "nha-cpt-ch-03",
+            "chapterTitle": "Chapter 3: Routine Blood Collections — CLSI Order of Draw, Additives, Venipuncture & Dermal Puncture",
+            "sectionId": "nha-cpt-ch-03-sec-04",
+            "sectionHeading": "Capillary/Dermal Puncture Sites, Depth Limits & Microcollection Order of Draw",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "nha-cpt-ch-05",
+            "chapterTitle": "Chapter 5: Processing & Specimen Handling — Centrifugation, Aliquoting, Rejection & Lab Math",
+            "sectionId": "nha-cpt-ch-05-sec-04",
+            "sectionHeading": "Specimen Rejection Criteria & Pediatric Blood-Volume Safety Math",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Lipemia",
-      "definition": "Milky, turbid serum or plasma caused by elevated postprandial triglycerides that interferes with optical spectrophotometry."
+      "definition": "Milky, turbid serum or plasma caused by elevated postprandial triglycerides that interferes with optical spectrophotometry.",
+      "id": "nha-cpt-foundation-pilot-term-db5603466bcf5b80",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "lipemia"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "nha-cpt-ch-02",
+          "nha-cpt-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-02",
+            "chapterTitle": "Chapter 2: Patient Preparation — ID Verification, Fasting, Vein Anatomy & Complication Prevention",
+            "sectionId": "nha-cpt-ch-02-sec-02",
+            "sectionHeading": "Informed Consent, Patient Refusal, Fasting/Dietary Checks & Basal-State Variables",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "nha-cpt-ch-05",
+            "chapterTitle": "Chapter 5: Processing & Specimen Handling — Centrifugation, Aliquoting, Rejection & Lab Math",
+            "sectionId": "nha-cpt-ch-05-sec-04",
+            "sectionHeading": "Specimen Rejection Criteria & Pediatric Blood-Volume Safety Math",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "QNS (Quantity Not Sufficient)",
-      "definition": "Rejection code for specimens lacking adequate volume or proper blood-to-additive ratio (such as < 90% filled citrate tubes)."
+      "definition": "Rejection code for specimens lacking adequate volume or proper blood-to-additive ratio (such as < 90% filled citrate tubes).",
+      "id": "nha-cpt-foundation-pilot-term-ba576f533890d3a5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "qns (quantity not sufficient)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nha-cpt-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nha-cpt-ch-05",
+            "chapterTitle": "Chapter 5: Processing & Specimen Handling — Centrifugation, Aliquoting, Rejection & Lab Math",
+            "sectionId": "nha-cpt-ch-05-sec-04",
+            "sectionHeading": "Specimen Rejection Criteria & Pediatric Blood-Volume Safety Math",
+            "occurrences": 1
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7247,5 +7887,1865 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nha-cpt-diag-01",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nha-cpt-diag-01@nha-cpt-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/nha_cpt_foundation_pilot_learning_library.json#diagrams/nha-cpt-diag-01",
+      "title": "CDC PPE Donning & Doffing Sequence & OSHA Post-Exposure Flow",
+      "caption": "Visual quick-check of PPE barrier order (Gloves ON last, OFF first) and immediate post-exposure steps.",
+      "description": "Two-track diagram: Donning flows Gown to Mask/N95 to Goggles/Shield to Gloves; Doffing flows Gloves to Goggles/Shield to Gown to Mask/N95 to Hand Hygiene; Post-Exposure flows Wash with Soap and Water to Report Immediately to Confidential Medical Evaluation and PEP.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "700",
+              "x": "24",
+              "y": "34"
+            },
+            "text": "CDC PPE Barrier Sequence (Gloves ON Last, OFF First)"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dbeafe",
+              "height": "44",
+              "rx": "8",
+              "stroke": "#1d4ed8",
+              "width": "140",
+              "x": "24",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "600",
+              "text-anchor": "middle",
+              "x": "94",
+              "y": "81"
+            },
+            "text": "1. Gown"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dbeafe",
+              "height": "44",
+              "rx": "8",
+              "stroke": "#1d4ed8",
+              "width": "140",
+              "x": "190",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "600",
+              "text-anchor": "middle",
+              "x": "260",
+              "y": "81"
+            },
+            "text": "2. Mask / N95"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dbeafe",
+              "height": "44",
+              "rx": "8",
+              "stroke": "#1d4ed8",
+              "width": "150",
+              "x": "356",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "600",
+              "text-anchor": "middle",
+              "x": "431",
+              "y": "81"
+            },
+            "text": "3. Goggles/Shield"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "rect",
+            "attributes": {
+              "fill": "#bfdbfe",
+              "height": "44",
+              "rx": "8",
+              "stroke": "#1e40af",
+              "width": "160",
+              "x": "532",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "612",
+              "y": "81"
+            },
+            "text": "4. Gloves (DON)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fee2e2",
+              "height": "48",
+              "rx": "8",
+              "stroke": "#b91c1c",
+              "width": "130",
+              "x": "24",
+              "y": "132"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "89",
+              "y": "160"
+            },
+            "text": "1. Gloves (DOFF)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "48",
+              "rx": "8",
+              "stroke": "#b45309",
+              "width": "130",
+              "x": "172",
+              "y": "132"
+            }
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "600",
+              "text-anchor": "middle",
+              "x": "237",
+              "y": "160"
+            },
+            "text": "2. Goggles"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "48",
+              "rx": "8",
+              "stroke": "#b45309",
+              "width": "120",
+              "x": "320",
+              "y": "132"
+            }
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "600",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "160"
+            },
+            "text": "3. Gown"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "48",
+              "rx": "8",
+              "stroke": "#b45309",
+              "width": "110",
+              "x": "458",
+              "y": "132"
+            }
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "600",
+              "text-anchor": "middle",
+              "x": "513",
+              "y": "160"
+            },
+            "text": "4. Mask/N95"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "48",
+              "rx": "8",
+              "stroke": "#15803d",
+              "width": "112",
+              "x": "584",
+              "y": "132"
+            }
+          },
+          {
+            "nodeId": "vector-node-0020",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "640",
+              "y": "160"
+            },
+            "text": "5. Hand Wash"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "CDC PPE Barrier Sequence (Gloves ON Last, OFF First)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "1. Gown"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0006",
+          "text": "2. Mask / N95"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0008",
+          "text": "3. Goggles/Shield"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0010",
+          "text": "4. Gloves (DON)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0012",
+          "text": "1. Gloves (DOFF)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0014",
+          "text": "2. Goggles"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0016",
+          "text": "3. Gown"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0018",
+          "text": "4. Mask/N95"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0020",
+          "text": "5. Hand Wash"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "CDC PPE Donning & Doffing Sequence & OSHA Post-Exposure Flow",
+        "caption": "Visual quick-check of PPE barrier order (Gloves ON last, OFF first) and immediate post-exposure steps.",
+        "description": "Two-track diagram: Donning flows Gown to Mask/N95 to Goggles/Shield to Gloves; Doffing flows Gloves to Goggles/Shield to Gown to Mask/N95 to Hand Hygiene; Post-Exposure flows Wash with Soap and Water to Report Immediately to Confidential Medical Evaluation and PEP.",
+        "orderedLabels": [
+          "CDC PPE Barrier Sequence (Gloves ON Last, OFF First)",
+          "1. Gown",
+          "2. Mask / N95",
+          "3. Goggles/Shield",
+          "4. Gloves (DON)",
+          "1. Gloves (DOFF)",
+          "2. Goggles",
+          "3. Gown",
+          "4. Mask/N95",
+          "5. Hand Wash"
+        ],
+        "orderedText": "Title: CDC PPE Donning & Doffing Sequence & OSHA Post-Exposure Flow\n\nCaption: Visual quick-check of PPE barrier order (Gloves ON last, OFF first) and immediate post-exposure steps.\n\nDescription: Two-track diagram: Donning flows Gown to Mask/N95 to Goggles/Shield to Gloves; Doffing flows Gloves to Goggles/Shield to Gown to Mask/N95 to Hand Hygiene; Post-Exposure flows Wash with Soap and Water to Report Immediately to Confidential Medical Evaluation and PEP.\n\nDiagram labels in source reading order:\n1. CDC PPE Barrier Sequence (Gloves ON Last, OFF First)\n2. 1. Gown\n3. 2. Mask / N95\n4. 3. Goggles/Shield\n5. 4. Gloves (DON)\n6. 1. Gloves (DOFF)\n7. 2. Goggles\n8. 3. Gown\n9. 4. Mask/N95\n10. 5. Hand Wash"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "2f1df3f1e459947e7d3769f61e92ad2adf402961d5ebd042923e1cfabd6d0942",
+        "legacyMetadata": "b2d7a05b46e6788772a775da04bb9468d9b99ae28a6594f2ea61909a3bd4255c",
+        "nativeVector": "408f92a6a7f64c34d86fd90af1a4434d87b3ee538f0af6c905f67453fae7a4a6",
+        "orderedLabels": "fbf24ff6134fa32665bb19c965c21ea24b17a284c7e1b1af8cb43beac8990af9",
+        "completeTextAlternative": "7bda549f516fde5083ab1ff4a05bed294bcdd357afe0ca1851c629a2cec2f08a"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 20,
+        "projectedNodes": 20,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nha-cpt-diag-02",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nha-cpt-diag-02@nha-cpt-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/nha_cpt_foundation_pilot_learning_library.json#diagrams/nha-cpt-diag-02",
+      "title": "Antecubital Vein Priority & Restricted Venipuncture Site Map",
+      "caption": "Rank antecubital veins (1st Median Cubital, 2nd Cephalic, 3rd Basilic) and avoid AV fistulas, mastectomy sides, and proximal IV sites.",
+      "description": "Anatomical decision diagram comparing first-choice Median Cubital vein (center, anchored), second-choice Cephalic vein (lateral thumb side), and last-choice Basilic vein (medial pinky side near brachial artery and median nerve), plus a red warning box listing AV fistula, mastectomy side, and above active IV as restricted sites.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "700",
+              "x": "24",
+              "y": "34"
+            },
+            "text": "Antecubital Vein Selection Priority & Restricted Sites"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "72",
+              "rx": "8",
+              "stroke": "#15803d",
+              "width": "205",
+              "x": "24",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "14",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "126",
+              "y": "80"
+            },
+            "text": "1st: Median Cubital"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "text-anchor": "middle",
+              "x": "126",
+              "y": "104"
+            },
+            "text": "Center · Large · Anchored"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "height": "72",
+              "rx": "8",
+              "stroke": "#0369a1",
+              "width": "205",
+              "x": "256",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#0c4a6e",
+              "font-family": "sans-serif",
+              "font-size": "14",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "358",
+              "y": "80"
+            },
+            "text": "2nd: Cephalic Vein"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#075985",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "text-anchor": "middle",
+              "x": "358",
+              "y": "104"
+            },
+            "text": "Lateral (Thumb Side)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "72",
+              "rx": "8",
+              "stroke": "#b45309",
+              "width": "208",
+              "x": "488",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-family": "sans-serif",
+              "font-size": "14",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "592",
+              "y": "80"
+            },
+            "text": "3rd: Basilic (Last)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "text-anchor": "middle",
+              "x": "592",
+              "y": "104"
+            },
+            "text": "Near Artery & Median Nerve"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fee2e2",
+              "height": "54",
+              "rx": "8",
+              "stroke": "#b91c1c",
+              "width": "672",
+              "x": "24",
+              "y": "144"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "176"
+            },
+            "text": "AVOID: Dialysis AV Fistula · Mastectomy Arm (No MD Order) · Proximal (Above) Active IV · Hematoma/Burn"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Antecubital Vein Selection Priority & Restricted Sites"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "1st: Median Cubital"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Center · Large · Anchored"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0007",
+          "text": "2nd: Cephalic Vein"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "Lateral (Thumb Side)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0010",
+          "text": "3rd: Basilic (Last)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0011",
+          "text": "Near Artery & Median Nerve"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0013",
+          "text": "AVOID: Dialysis AV Fistula · Mastectomy Arm (No MD Order) · Proximal (Above) Active IV · Hematoma/Burn"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Antecubital Vein Priority & Restricted Venipuncture Site Map",
+        "caption": "Rank antecubital veins (1st Median Cubital, 2nd Cephalic, 3rd Basilic) and avoid AV fistulas, mastectomy sides, and proximal IV sites.",
+        "description": "Anatomical decision diagram comparing first-choice Median Cubital vein (center, anchored), second-choice Cephalic vein (lateral thumb side), and last-choice Basilic vein (medial pinky side near brachial artery and median nerve), plus a red warning box listing AV fistula, mastectomy side, and above active IV as restricted sites.",
+        "orderedLabels": [
+          "Antecubital Vein Selection Priority & Restricted Sites",
+          "1st: Median Cubital",
+          "Center · Large · Anchored",
+          "2nd: Cephalic Vein",
+          "Lateral (Thumb Side)",
+          "3rd: Basilic (Last)",
+          "Near Artery & Median Nerve",
+          "AVOID: Dialysis AV Fistula · Mastectomy Arm (No MD Order) · Proximal (Above) Active IV · Hematoma/Burn"
+        ],
+        "orderedText": "Title: Antecubital Vein Priority & Restricted Venipuncture Site Map\n\nCaption: Rank antecubital veins (1st Median Cubital, 2nd Cephalic, 3rd Basilic) and avoid AV fistulas, mastectomy sides, and proximal IV sites.\n\nDescription: Anatomical decision diagram comparing first-choice Median Cubital vein (center, anchored), second-choice Cephalic vein (lateral thumb side), and last-choice Basilic vein (medial pinky side near brachial artery and median nerve), plus a red warning box listing AV fistula, mastectomy side, and above active IV as restricted sites.\n\nDiagram labels in source reading order:\n1. Antecubital Vein Selection Priority & Restricted Sites\n2. 1st: Median Cubital\n3. Center · Large · Anchored\n4. 2nd: Cephalic Vein\n5. Lateral (Thumb Side)\n6. 3rd: Basilic (Last)\n7. Near Artery & Median Nerve\n8. AVOID: Dialysis AV Fistula · Mastectomy Arm (No MD Order) · Proximal (Above) Active IV · Hematoma/Burn"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "2f2c8b65cb37cb2c2c31681cbc5fc2c34dc3951f60314d448d9dd1508a648b18",
+        "legacyMetadata": "f8238d2b40859a723ce97b3b4eb62082e6e6f01399c82b361b7b96bef2c48e42",
+        "nativeVector": "90cfb3fcc023adb7a2550e09762a90c87c30d416f07751d176b96f3a394e79be",
+        "orderedLabels": "061e16cce60a5a4638b7eb747034bbc4f742b7f2d307202a03606ea589458431",
+        "completeTextAlternative": "248bcf732b60545918ce37ba38393396e722c6817b4329ebe3f8a6b65693fb3b"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 13,
+        "projectedNodes": 13,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nha-cpt-diag-03",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nha-cpt-diag-03@nha-cpt-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/nha_cpt_foundation_pilot_learning_library.json#diagrams/nha-cpt-diag-03",
+      "title": "CLSI Venipuncture Order of Draw & Inversion Count Strip",
+      "caption": "Six-step CLSI stopper order with additive names and gentle inversion counts to eliminate chemical carryover.",
+      "description": "Six-box horizontal chart showing CLSI Venipuncture Order of Draw: 1 Yellow SPS Blood Cultures (8-10x), 2 Light Blue Sodium Citrate 9:1 (3-4x), 3 Red/Gold SST Clot Activator (5x), 4 Green Heparin (8-10x), 5 Lavender K2EDTA (8-10x), 6 Gray NaF/K-Oxalate (8-10x).",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "700",
+              "x": "24",
+              "y": "34"
+            },
+            "text": "CLSI Venipuncture Order of Draw & Gentle Inversions"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef9c3",
+              "height": "128",
+              "rx": "8",
+              "stroke": "#ca8a04",
+              "width": "106",
+              "x": "20",
+              "y": "56"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "73",
+              "y": "84"
+            },
+            "text": "1. Sterile"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "73",
+              "y": "110"
+            },
+            "text": "Blood Culture"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "73",
+              "y": "140"
+            },
+            "text": "SPS · 8-10x"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "height": "128",
+              "rx": "8",
+              "stroke": "#0284c7",
+              "width": "106",
+              "x": "135",
+              "y": "56"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#0c4a6e",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "188",
+              "y": "84"
+            },
+            "text": "2. Lt Blue"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#075985",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "188",
+              "y": "110"
+            },
+            "text": "Na Citrate 9:1"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#0c4a6e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "188",
+              "y": "140"
+            },
+            "text": "3-4x Invert"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fee2e2",
+              "height": "128",
+              "rx": "8",
+              "stroke": "#dc2626",
+              "width": "106",
+              "x": "250",
+              "y": "56"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "303",
+              "y": "84"
+            },
+            "text": "3. Red/SST"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "303",
+              "y": "110"
+            },
+            "text": "Clot Act/Gel"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "303",
+              "y": "140"
+            },
+            "text": "5x (0 Glass)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "128",
+              "rx": "8",
+              "stroke": "#16a34a",
+              "width": "106",
+              "x": "365",
+              "y": "56"
+            }
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "418",
+              "y": "84"
+            },
+            "text": "4. Green"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "418",
+              "y": "110"
+            },
+            "text": "Heparin PST"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "418",
+              "y": "140"
+            },
+            "text": "8-10x Invert"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f3e8ff",
+              "height": "128",
+              "rx": "8",
+              "stroke": "#9333ea",
+              "width": "106",
+              "x": "480",
+              "y": "56"
+            }
+          },
+          {
+            "nodeId": "vector-node-0020",
+            "type": "text",
+            "attributes": {
+              "fill": "#581c87",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "84"
+            },
+            "text": "5. Lavender"
+          },
+          {
+            "nodeId": "vector-node-0021",
+            "type": "text",
+            "attributes": {
+              "fill": "#6b21a8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "110"
+            },
+            "text": "K2EDTA"
+          },
+          {
+            "nodeId": "vector-node-0022",
+            "type": "text",
+            "attributes": {
+              "fill": "#581c87",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "140"
+            },
+            "text": "8-10x Invert"
+          },
+          {
+            "nodeId": "vector-node-0023",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e2e8f0",
+              "height": "128",
+              "rx": "8",
+              "stroke": "#475569",
+              "width": "106",
+              "x": "595",
+              "y": "56"
+            }
+          },
+          {
+            "nodeId": "vector-node-0024",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "648",
+              "y": "84"
+            },
+            "text": "6. Gray"
+          },
+          {
+            "nodeId": "vector-node-0025",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "648",
+              "y": "110"
+            },
+            "text": "NaF / K-Ox"
+          },
+          {
+            "nodeId": "vector-node-0026",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "648",
+              "y": "140"
+            },
+            "text": "8-10x Invert"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "CLSI Venipuncture Order of Draw & Gentle Inversions"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "1. Sterile"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Blood Culture"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "SPS · 8-10x"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "2. Lt Blue"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "Na Citrate 9:1"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "3-4x Invert"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0012",
+          "text": "3. Red/SST"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0013",
+          "text": "Clot Act/Gel"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "5x (0 Glass)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0016",
+          "text": "4. Green"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0017",
+          "text": "Heparin PST"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0018",
+          "text": "8-10x Invert"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0020",
+          "text": "5. Lavender"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0021",
+          "text": "K2EDTA"
+        },
+        {
+          "order": 16,
+          "nodeId": "vector-node-0022",
+          "text": "8-10x Invert"
+        },
+        {
+          "order": 17,
+          "nodeId": "vector-node-0024",
+          "text": "6. Gray"
+        },
+        {
+          "order": 18,
+          "nodeId": "vector-node-0025",
+          "text": "NaF / K-Ox"
+        },
+        {
+          "order": 19,
+          "nodeId": "vector-node-0026",
+          "text": "8-10x Invert"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "CLSI Venipuncture Order of Draw & Inversion Count Strip",
+        "caption": "Six-step CLSI stopper order with additive names and gentle inversion counts to eliminate chemical carryover.",
+        "description": "Six-box horizontal chart showing CLSI Venipuncture Order of Draw: 1 Yellow SPS Blood Cultures (8-10x), 2 Light Blue Sodium Citrate 9:1 (3-4x), 3 Red/Gold SST Clot Activator (5x), 4 Green Heparin (8-10x), 5 Lavender K2EDTA (8-10x), 6 Gray NaF/K-Oxalate (8-10x).",
+        "orderedLabels": [
+          "CLSI Venipuncture Order of Draw & Gentle Inversions",
+          "1. Sterile",
+          "Blood Culture",
+          "SPS · 8-10x",
+          "2. Lt Blue",
+          "Na Citrate 9:1",
+          "3-4x Invert",
+          "3. Red/SST",
+          "Clot Act/Gel",
+          "5x (0 Glass)",
+          "4. Green",
+          "Heparin PST",
+          "8-10x Invert",
+          "5. Lavender",
+          "K2EDTA",
+          "8-10x Invert",
+          "6. Gray",
+          "NaF / K-Ox",
+          "8-10x Invert"
+        ],
+        "orderedText": "Title: CLSI Venipuncture Order of Draw & Inversion Count Strip\n\nCaption: Six-step CLSI stopper order with additive names and gentle inversion counts to eliminate chemical carryover.\n\nDescription: Six-box horizontal chart showing CLSI Venipuncture Order of Draw: 1 Yellow SPS Blood Cultures (8-10x), 2 Light Blue Sodium Citrate 9:1 (3-4x), 3 Red/Gold SST Clot Activator (5x), 4 Green Heparin (8-10x), 5 Lavender K2EDTA (8-10x), 6 Gray NaF/K-Oxalate (8-10x).\n\nDiagram labels in source reading order:\n1. CLSI Venipuncture Order of Draw & Gentle Inversions\n2. 1. Sterile\n3. Blood Culture\n4. SPS · 8-10x\n5. 2. Lt Blue\n6. Na Citrate 9:1\n7. 3-4x Invert\n8. 3. Red/SST\n9. Clot Act/Gel\n10. 5x (0 Glass)\n11. 4. Green\n12. Heparin PST\n13. 8-10x Invert\n14. 5. Lavender\n15. K2EDTA\n16. 8-10x Invert\n17. 6. Gray\n18. NaF / K-Ox\n19. 8-10x Invert"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "44c40919ddfdb27af604f19b33f9cad73996d9720062956699d2afb7aef36c5c",
+        "legacyMetadata": "bb3d7da0ad25369384f06622ae21e102372ed1b91b09fd88a92e98b38afaee9c",
+        "nativeVector": "7fff0b1d55a0261c91a8267329c5e13ad58198548ae1e2b7a13b562f943a172e",
+        "orderedLabels": "78e76699561efaba79ae11987d082eddfc6d8c25fd86b84043c70df00ce3fabe",
+        "completeTextAlternative": "3cab661f8dd7cfe985d3d53db02670d86549236641ee6645a35c86797036485d"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 26,
+        "projectedNodes": 26,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nha-cpt-diag-04",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nha-cpt-diag-04@nha-cpt-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/nha_cpt_foundation_pilot_learning_library.json#diagrams/nha-cpt-diag-04",
+      "title": "Special Specimen Handling Buckets: Chilled, Warmed 37°C & Light-Protected",
+      "caption": "Instant visual reference separating ice-slurry, warmed 37°C, and amber/foil-protected analytes.",
+      "description": "Three-column thermal and light handling chart: Ice-Water Slurry lists Ammonia, Lactic Acid, ABG, PTH, Gastrin; Warm 37C (98.6F) lists Cold Agglutinins and Cryoglobulins; Protect From Light (Foil/Amber) lists Bilirubin, Vitamin B6/B12/A, Folate, and Porphyrins.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "700",
+              "x": "24",
+              "y": "34"
+            },
+            "text": "Special Collection Thermal & Light Handling Buckets"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "height": "140",
+              "rx": "8",
+              "stroke": "#0284c7",
+              "width": "212",
+              "x": "24",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#0c4a6e",
+              "font-family": "sans-serif",
+              "font-size": "14",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "130",
+              "y": "82"
+            },
+            "text": "CHILL (Ice Slurry)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#075985",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "text-anchor": "middle",
+              "x": "130",
+              "y": "112"
+            },
+            "text": "Ammonia · Lactic Acid"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#075985",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "text-anchor": "middle",
+              "x": "130",
+              "y": "136"
+            },
+            "text": "ABG · PTH · Gastrin"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#0c4a6e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "130",
+              "y": "164"
+            },
+            "text": "Never freeze whole blood"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ffedd5",
+              "height": "140",
+              "rx": "8",
+              "stroke": "#ea580c",
+              "width": "212",
+              "x": "254",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "14",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "82"
+            },
+            "text": "WARM (37°C / 98.6°F)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "118"
+            },
+            "text": "Cold Agglutinins"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "142"
+            },
+            "text": "Cryoglobulins"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "168"
+            },
+            "text": "Pre-warmed tube/heel pad"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "140",
+              "rx": "8",
+              "stroke": "#ca8a04",
+              "width": "212",
+              "x": "484",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "14",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "590",
+              "y": "82"
+            },
+            "text": "PROTECT FROM LIGHT"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "text-anchor": "middle",
+              "x": "590",
+              "y": "112"
+            },
+            "text": "Bilirubin · Folate"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "text-anchor": "middle",
+              "x": "590",
+              "y": "136"
+            },
+            "text": "Vitamins A/B6/B12"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "590",
+              "y": "164"
+            },
+            "text": "Amber tube or foil wrap"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Special Collection Thermal & Light Handling Buckets"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "CHILL (Ice Slurry)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Ammonia · Lactic Acid"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "ABG · PTH · Gastrin"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Never freeze whole blood"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "WARM (37°C / 98.6°F)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Cold Agglutinins"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Cryoglobulins"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Pre-warmed tube/heel pad"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "PROTECT FROM LIGHT"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "Bilirubin · Folate"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Vitamins A/B6/B12"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0017",
+          "text": "Amber tube or foil wrap"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Special Specimen Handling Buckets: Chilled, Warmed 37°C & Light-Protected",
+        "caption": "Instant visual reference separating ice-slurry, warmed 37°C, and amber/foil-protected analytes.",
+        "description": "Three-column thermal and light handling chart: Ice-Water Slurry lists Ammonia, Lactic Acid, ABG, PTH, Gastrin; Warm 37C (98.6F) lists Cold Agglutinins and Cryoglobulins; Protect From Light (Foil/Amber) lists Bilirubin, Vitamin B6/B12/A, Folate, and Porphyrins.",
+        "orderedLabels": [
+          "Special Collection Thermal & Light Handling Buckets",
+          "CHILL (Ice Slurry)",
+          "Ammonia · Lactic Acid",
+          "ABG · PTH · Gastrin",
+          "Never freeze whole blood",
+          "WARM (37°C / 98.6°F)",
+          "Cold Agglutinins",
+          "Cryoglobulins",
+          "Pre-warmed tube/heel pad",
+          "PROTECT FROM LIGHT",
+          "Bilirubin · Folate",
+          "Vitamins A/B6/B12",
+          "Amber tube or foil wrap"
+        ],
+        "orderedText": "Title: Special Specimen Handling Buckets: Chilled, Warmed 37°C & Light-Protected\n\nCaption: Instant visual reference separating ice-slurry, warmed 37°C, and amber/foil-protected analytes.\n\nDescription: Three-column thermal and light handling chart: Ice-Water Slurry lists Ammonia, Lactic Acid, ABG, PTH, Gastrin; Warm 37C (98.6F) lists Cold Agglutinins and Cryoglobulins; Protect From Light (Foil/Amber) lists Bilirubin, Vitamin B6/B12/A, Folate, and Porphyrins.\n\nDiagram labels in source reading order:\n1. Special Collection Thermal & Light Handling Buckets\n2. CHILL (Ice Slurry)\n3. Ammonia · Lactic Acid\n4. ABG · PTH · Gastrin\n5. Never freeze whole blood\n6. WARM (37°C / 98.6°F)\n7. Cold Agglutinins\n8. Cryoglobulins\n9. Pre-warmed tube/heel pad\n10. PROTECT FROM LIGHT\n11. Bilirubin · Folate\n12. Vitamins A/B6/B12\n13. Amber tube or foil wrap"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "7f5ee1c22a033519e1c3237e53e3d9a492b7bc261e9701ab70f622bd3b75356b",
+        "legacyMetadata": "21cab954b49f4bc55bbd2fae1c963c57c085f455b0c7672a001908a52c575fbd",
+        "nativeVector": "1b2db29038feb60620e31352a1cb8f6ac799621cbbc646a8e3f23dc96cdeabb2",
+        "orderedLabels": "a71d26557d9ca7174c7bcdff49082def0aeed3a13e3e33377dc52243c4abc180",
+        "completeTextAlternative": "80f542e268fcb60e05f95cede187487b5be6b299c9ae270505703c6032543588"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 17,
+        "projectedNodes": 17,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nha-cpt-diag-05",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nha-cpt-diag-05@nha-cpt-ch-05-sec-01"
+      ],
+      "legacySource": "test_prep/nha_cpt_foundation_pilot_learning_library.json#diagrams/nha-cpt-diag-05",
+      "title": "Pre-Analytical Processing Workflow & Specimen Rejection Gates",
+      "caption": "End-to-end bedside labeling, clotting, RCF centrifugation, 2-hour aliquoting, and mandatory rejection triggers.",
+      "description": "Process flowchart from Bedside 5-Element Labeling to Upright Clotting (30-60 min SST / 0 min Plasma) to Balanced Capped RCF Spin to Aliquot Within 2 Hours (2-8C refrig or -20C frozen), with a Rejection Gate box listing Unlabeled, QNS (<90% citrate), Clotted EDTA, and Gross Hemolysis.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "700",
+              "x": "24",
+              "y": "34"
+            },
+            "text": "Pre-Analytical Processing Pipeline & Rejection Gates"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dbeafe",
+              "height": "62",
+              "rx": "8",
+              "stroke": "#1d4ed8",
+              "width": "152",
+              "x": "24",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "100",
+              "y": "80"
+            },
+            "text": "1. Bedside Label"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e40af",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "100",
+              "y": "100"
+            },
+            "text": "5 Elements Post-Draw"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0e7ff",
+              "height": "62",
+              "rx": "8",
+              "stroke": "#4338ca",
+              "width": "152",
+              "x": "196",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "272",
+              "y": "80"
+            },
+            "text": "2. Clot / Hold"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#3730a3",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "272",
+              "y": "100"
+            },
+            "text": "SST 30-60m · Plasma 0m"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "62",
+              "rx": "8",
+              "stroke": "#15803d",
+              "width": "152",
+              "x": "368",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "444",
+              "y": "80"
+            },
+            "text": "3. Balanced Spin"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "444",
+              "y": "100"
+            },
+            "text": "RCF g · Never Re-Spin"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f3e8ff",
+              "height": "62",
+              "rx": "8",
+              "stroke": "#7e22ce",
+              "width": "156",
+              "x": "540",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#581c87",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "618",
+              "y": "80"
+            },
+            "text": "4. Aliquot <=2h"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#6b21a8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "618",
+              "y": "100"
+            },
+            "text": "2-8°C / -20°C Labeled"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fee2e2",
+              "height": "56",
+              "rx": "8",
+              "stroke": "#b91c1c",
+              "width": "672",
+              "x": "24",
+              "y": "140"
+            }
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "173"
+            },
+            "text": "REJECT & RECOLLECT: Unlabeled/Mislabeled · QNS (<90% Blue Citrate) · Clotted EDTA · Gross Hemolysis"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Pre-Analytical Processing Pipeline & Rejection Gates"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "1. Bedside Label"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "5 Elements Post-Draw"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0007",
+          "text": "2. Clot / Hold"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "SST 30-60m · Plasma 0m"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0010",
+          "text": "3. Balanced Spin"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0011",
+          "text": "RCF g · Never Re-Spin"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0013",
+          "text": "4. Aliquot <=2h"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0014",
+          "text": "2-8°C / -20°C Labeled"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0016",
+          "text": "REJECT & RECOLLECT: Unlabeled/Mislabeled · QNS (<90% Blue Citrate) · Clotted EDTA · Gross Hemolysis"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Pre-Analytical Processing Workflow & Specimen Rejection Gates",
+        "caption": "End-to-end bedside labeling, clotting, RCF centrifugation, 2-hour aliquoting, and mandatory rejection triggers.",
+        "description": "Process flowchart from Bedside 5-Element Labeling to Upright Clotting (30-60 min SST / 0 min Plasma) to Balanced Capped RCF Spin to Aliquot Within 2 Hours (2-8C refrig or -20C frozen), with a Rejection Gate box listing Unlabeled, QNS (<90% citrate), Clotted EDTA, and Gross Hemolysis.",
+        "orderedLabels": [
+          "Pre-Analytical Processing Pipeline & Rejection Gates",
+          "1. Bedside Label",
+          "5 Elements Post-Draw",
+          "2. Clot / Hold",
+          "SST 30-60m · Plasma 0m",
+          "3. Balanced Spin",
+          "RCF g · Never Re-Spin",
+          "4. Aliquot <=2h",
+          "2-8°C / -20°C Labeled",
+          "REJECT & RECOLLECT: Unlabeled/Mislabeled · QNS (<90% Blue Citrate) · Clotted EDTA · Gross Hemolysis"
+        ],
+        "orderedText": "Title: Pre-Analytical Processing Workflow & Specimen Rejection Gates\n\nCaption: End-to-end bedside labeling, clotting, RCF centrifugation, 2-hour aliquoting, and mandatory rejection triggers.\n\nDescription: Process flowchart from Bedside 5-Element Labeling to Upright Clotting (30-60 min SST / 0 min Plasma) to Balanced Capped RCF Spin to Aliquot Within 2 Hours (2-8C refrig or -20C frozen), with a Rejection Gate box listing Unlabeled, QNS (<90% citrate), Clotted EDTA, and Gross Hemolysis.\n\nDiagram labels in source reading order:\n1. Pre-Analytical Processing Pipeline & Rejection Gates\n2. 1. Bedside Label\n3. 5 Elements Post-Draw\n4. 2. Clot / Hold\n5. SST 30-60m · Plasma 0m\n6. 3. Balanced Spin\n7. RCF g · Never Re-Spin\n8. 4. Aliquot <=2h\n9. 2-8°C / -20°C Labeled\n10. REJECT & RECOLLECT: Unlabeled/Mislabeled · QNS (<90% Blue Citrate) · Clotted EDTA · Gross Hemolysis"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "069e550fa3136e8780cb6d20e6d20193720bd3eb94b95e037262d8b53e02e826",
+        "legacyMetadata": "bef29d83858835ccc7b07556f22a1e6a8cb1689322e81689135a3d70ac0f403b",
+        "nativeVector": "7d595ca2e73231be65ca2bcb9be49f2dcbac950960c2fc07cb3f6b1a9cddc16b",
+        "orderedLabels": "56161cbd04bc641e6adc36afff352aaf2ac8a7ada308a43f4882db7f3e5ed8b3",
+        "completeTextAlternative": "8fb4f2a569b5acc51435e3d6804e73ec2a66aec6e696d319efa2834f7379ff64"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

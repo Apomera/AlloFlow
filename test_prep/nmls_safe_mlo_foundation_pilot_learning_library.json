@@ -4795,152 +4795,706 @@
     {
       "term": "Annual Percentage Rate (APR)",
       "definition": "Standardized TILA Regulation Z measure of the true yearly cost of borrowing combining note interest with amortized prepaid finance charges (0.125% regular / 0.250% irregular tolerance).",
-      "unitId": "mlo-d1-federal-mortgage-laws"
+      "unitId": "mlo-d1-federal-mortgage-laws",
+      "id": "nmls-safe-mlo-foundation-pilot-term-e5aca1a41283451e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "annual percentage rate (apr)",
+          "annual percentage rate",
+          "apr"
+        ],
+        "occurrenceCount": 11,
+        "chapterIds": [
+          "mlo-ch-01",
+          "mlo-ch-03",
+          "mlo-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mlo-ch-01",
+            "chapterTitle": "Chapter 1: Federal Mortgage-Related Laws",
+            "sectionId": "mlo-ch-01-sec-01",
+            "sectionHeading": "TILA / Reg Z: APR, Right of Rescission, HOEPA/HPML & LO Compensation Rule",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "mlo-ch-01",
+            "chapterTitle": "Chapter 1: Federal Mortgage-Related Laws",
+            "sectionId": "mlo-ch-01-sec-03",
+            "sectionHeading": "TRID Integrated Disclosures: 6-Item Application, LE/CD Timelines & 0%/10%/Unlimited Tolerances",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "mlo-ch-03",
+            "chapterTitle": "Chapter 3: Mortgage Loan Origination & Underwriting",
+            "sectionId": "mlo-ch-03-sec-05",
+            "sectionHeading": "ATR / QM Standards, Closing Prorations, Per-Diem Prepaid Interest, Cash-to-Close & Settlement",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "mlo-ch-04",
+            "chapterTitle": "Chapter 4: Ethics, Fraud Prevention & Uniform State Content / SAFE Act",
+            "sectionId": "mlo-ch-04-sec-05",
+            "sectionHeading": "Record Retention, Advertising Trigger Terms & Cybersecurity / Information Safeguards",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "term": "Right of Rescission",
       "definition": "TILA three-specific-business-day cancellation privilege granted to homeowners on non-purchase-money loans (refinances/HELOANs) secured by a primary residence, extending up to 3 years if omitted.",
-      "unitId": "mlo-d1-federal-mortgage-laws"
+      "unitId": "mlo-d1-federal-mortgage-laws",
+      "id": "nmls-safe-mlo-foundation-pilot-term-69b3052211477d13",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "right of rescission"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "mlo-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mlo-ch-01",
+            "chapterTitle": "Chapter 1: Federal Mortgage-Related Laws",
+            "sectionId": "mlo-ch-01-sec-01",
+            "sectionHeading": "TILA / Reg Z: APR, Right of Rescission, HOEPA/HPML & LO Compensation Rule",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "HOEPA (Section 32 High-Cost Mortgage)",
       "definition": "TILA protection triggered when first-lien APR exceeds APOR by >6.5% (8.5% subordinate) or points and fees exceed 5%, mandating HUD counseling and banning balloon/prepayment penalties.",
-      "unitId": "mlo-d1-federal-mortgage-laws"
+      "unitId": "mlo-d1-federal-mortgage-laws",
+      "id": "nmls-safe-mlo-foundation-pilot-term-d07174bbada64f65"
     },
     {
       "term": "Higher-Priced Mortgage Loan (HPML)",
       "definition": "Closed-end principal-dwelling mortgage exceeding APOR by >1.5% (conforming first), >2.5% (jumbo), or >3.5% (subordinate), requiring 5-year escrow accounts and free second flip appraisals.",
-      "unitId": "mlo-d1-federal-mortgage-laws"
+      "unitId": "mlo-d1-federal-mortgage-laws",
+      "id": "nmls-safe-mlo-foundation-pilot-term-9038c225c8d9b211",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "higher-priced mortgage loan (hpml)",
+          "higher-priced mortgage loan",
+          "hpml"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "mlo-ch-01",
+          "mlo-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mlo-ch-01",
+            "chapterTitle": "Chapter 1: Federal Mortgage-Related Laws",
+            "sectionId": "mlo-ch-01-sec-01",
+            "sectionHeading": "TILA / Reg Z: APR, Right of Rescission, HOEPA/HPML & LO Compensation Rule",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "mlo-ch-02",
+            "chapterTitle": "Chapter 2: General Mortgage Knowledge",
+            "sectionId": "mlo-ch-02-sec-04",
+            "sectionHeading": "Loan Terms, Amortization, Discount Points, Origination Fees & Prepayment Rules",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Affiliated Business Arrangement (AfBA)",
       "definition": "RESPA Section 8 disclosure mandatory whenever a referring party or associate holds >1% ownership in a settlement provider, disclosing the tie, estimated charges, and non-required use.",
-      "unitId": "mlo-d1-federal-mortgage-laws"
+      "unitId": "mlo-d1-federal-mortgage-laws",
+      "id": "nmls-safe-mlo-foundation-pilot-term-1b48ff09c652a326",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "affiliated business arrangement (afba)",
+          "affiliated business arrangement",
+          "afba"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "mlo-ch-01",
+          "mlo-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mlo-ch-01",
+            "chapterTitle": "Chapter 1: Federal Mortgage-Related Laws",
+            "sectionId": "mlo-ch-01-sec-02",
+            "sectionHeading": "RESPA / Reg X: Section 8 Kickbacks, AfBA, Servicing Transfers & Escrow 2-Month Cushion",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "mlo-ch-04",
+            "chapterTitle": "Chapter 4: Ethics, Fraud Prevention & Uniform State Content / SAFE Act",
+            "sectionId": "mlo-ch-04-sec-03",
+            "sectionHeading": "Ethical Lending, Steering Prohibition, Dual Compensation Bans & Consumer Protection",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "mlo-ch-04",
+            "chapterTitle": "Chapter 4: Ethics, Fraud Prevention & Uniform State Content / SAFE Act",
+            "sectionId": "mlo-ch-04-sec-05",
+            "sectionHeading": "Record Retention, Advertising Trigger Terms & Cybersecurity / Information Safeguards",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "TRID Six-Item Application (ALIENS)",
       "definition": "Exact six data points triggering the 3-business-day Loan Estimate clock: property Address, Loan amount, monthly Income, Estimated value, consumer Name, and Social Security Number.",
-      "unitId": "mlo-d1-federal-mortgage-laws"
+      "unitId": "mlo-d1-federal-mortgage-laws",
+      "id": "nmls-safe-mlo-foundation-pilot-term-91b185800b68a24c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "trid six-item application (aliens)",
+          "trid six-item application",
+          "aliens"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "mlo-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mlo-ch-01",
+            "chapterTitle": "Chapter 1: Federal Mortgage-Related Laws",
+            "sectionId": "mlo-ch-01-sec-03",
+            "sectionHeading": "TRID Integrated Disclosures: 6-Item Application, LE/CD Timelines & 0%/10%/Unlimited Tolerances",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Disparate Impact",
       "definition": "Fair-lending violation occurring when a facially neutral mortgage policy disproportionately harms a protected class without a legitimate, less-discriminatory business necessity.",
-      "unitId": "mlo-d1-federal-mortgage-laws"
+      "unitId": "mlo-d1-federal-mortgage-laws",
+      "id": "nmls-safe-mlo-foundation-pilot-term-856eee91ab07a007"
     },
     {
       "term": "Suspicious Activity Report (SAR)",
       "definition": "Confidential FinCEN BSA/AML filing required within 30 calendar days by non-bank mortgage entities for suspected fraud or money laundering >=$5,000, retained 5 years with zero borrower tip-off.",
-      "unitId": "mlo-d1-federal-mortgage-laws"
+      "unitId": "mlo-d1-federal-mortgage-laws",
+      "id": "nmls-safe-mlo-foundation-pilot-term-04b2a4b9a74b1e22",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "suspicious activity report (sar)",
+          "suspicious activity report",
+          "sar"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "mlo-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mlo-ch-01",
+            "chapterTitle": "Chapter 1: Federal Mortgage-Related Laws",
+            "sectionId": "mlo-ch-01-sec-05",
+            "sectionHeading": "FCRA / FACTA, GLBA Privacy, BSA/AML SARs & E-SIGN / MAP Rule",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "MAP Rule (Regulation N)",
       "definition": "FTC/CFPB Mortgage Acts and Practices Advertising Rule banning 19 categories of deceptive commercial mortgage claims (such as fake government seals) and requiring 24-month ad retention.",
-      "unitId": "mlo-d1-federal-mortgage-laws"
+      "unitId": "mlo-d1-federal-mortgage-laws",
+      "id": "nmls-safe-mlo-foundation-pilot-term-fd0df125baf6f006",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "map rule (regulation n)",
+          "map rule",
+          "regulation n"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "mlo-ch-01",
+          "mlo-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mlo-ch-01",
+            "chapterTitle": "Chapter 1: Federal Mortgage-Related Laws",
+            "sectionId": "mlo-ch-01-sec-05",
+            "sectionHeading": "FCRA / FACTA, GLBA Privacy, BSA/AML SARs & E-SIGN / MAP Rule",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "mlo-ch-04",
+            "chapterTitle": "Chapter 4: Ethics, Fraud Prevention & Uniform State Content / SAFE Act",
+            "sectionId": "mlo-ch-04-sec-05",
+            "sectionHeading": "Record Retention, Advertising Trigger Terms & Cybersecurity / Information Safeguards",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Ginnie Mae (GNMA)",
       "definition": "Wholly owned HUD government corporation guaranteeing timely P&I on mortgage-backed securities pooled exclusively from FHA, VA, and USDA loans backed by explicit U.S. full faith and credit.",
-      "unitId": "mlo-d2-general-mortgage-knowledge"
+      "unitId": "mlo-d2-general-mortgage-knowledge",
+      "id": "nmls-safe-mlo-foundation-pilot-term-9e9a56a117ff02e3",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ginnie mae (gnma)",
+          "ginnie mae",
+          "gnma"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "mlo-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mlo-ch-02",
+            "chapterTitle": "Chapter 2: General Mortgage Knowledge",
+            "sectionId": "mlo-ch-02-sec-01",
+            "sectionHeading": "Conventional Conforming vs. Non-Conforming/Jumbo & Fannie Mae / Freddie Mac Secondary Market",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Upfront Mortgage Insurance Premium (UFMIP)",
       "definition": "Mandatory FHA upfront insurance charge equal to 1.75% of the base loan amount (financeable on top of base principal), paired with annual MIP lasting loan life when initial LTV exceeds 90%.",
-      "unitId": "mlo-d2-general-mortgage-knowledge"
+      "unitId": "mlo-d2-general-mortgage-knowledge",
+      "id": "nmls-safe-mlo-foundation-pilot-term-375c6c448c249b18",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "upfront mortgage insurance premium (ufmip)",
+          "upfront mortgage insurance premium",
+          "ufmip"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "mlo-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mlo-ch-02",
+            "chapterTitle": "Chapter 2: General Mortgage Knowledge",
+            "sectionId": "mlo-ch-02-sec-02",
+            "sectionHeading": "FHA, VA & USDA Government Loan Programs, UFMIP, Funding Fees & Occupancy Rules",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "VA Residual Income",
       "definition": "Distinctive VA underwriting metric measuring monthly discretionary cash remaining after taxes, PITI, maintenance/utilities, and recurring debts calibrated by U.S. region and family size.",
-      "unitId": "mlo-d2-general-mortgage-knowledge"
+      "unitId": "mlo-d2-general-mortgage-knowledge",
+      "id": "nmls-safe-mlo-foundation-pilot-term-cc6da3d0727167b5"
     },
     {
       "term": "Fully Indexed Rate (FIR)",
       "definition": "Adjustable-rate mortgage benchmark rate computed by adding the fluctuating market Index (e.g., SOFR or CMT) to the constant fixed lender Margin written into the promissory note.",
-      "unitId": "mlo-d2-general-mortgage-knowledge"
+      "unitId": "mlo-d2-general-mortgage-knowledge",
+      "id": "nmls-safe-mlo-foundation-pilot-term-41c327252dc52073",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "fully indexed rate (fir)",
+          "fully indexed rate",
+          "fir"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "mlo-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mlo-ch-02",
+            "chapterTitle": "Chapter 2: General Mortgage Knowledge",
+            "sectionId": "mlo-ch-02-sec-03",
+            "sectionHeading": "Fixed-Rate vs. ARM Index/Margin/Caps, Balloon, Interest-Only, Buydowns & HECM Reverse Mortgages",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "HECM (Reverse Mortgage)",
       "definition": "FHA-insured non-recourse Home Equity Conversion Mortgage for primary-residence seniors aged 62+ requiring HUD counseling, offering Tenure, Term, lump-sum, or growing credit-line payouts.",
-      "unitId": "mlo-d2-general-mortgage-knowledge"
+      "unitId": "mlo-d2-general-mortgage-knowledge",
+      "id": "nmls-safe-mlo-foundation-pilot-term-782f78020667d345"
     },
     {
       "term": "Discount Points",
       "definition": "Prepaid interest paid voluntarily at closing (1 point = 1% of loan amount) to permanently lower the promissory note interest rate, evaluated via breakeven months (cost / monthly savings).",
-      "unitId": "mlo-d2-general-mortgage-knowledge"
+      "unitId": "mlo-d2-general-mortgage-knowledge",
+      "id": "nmls-safe-mlo-foundation-pilot-term-dd9a3a073e7a67c0",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "discount points"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "mlo-ch-01",
+          "mlo-ch-02",
+          "mlo-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mlo-ch-01",
+            "chapterTitle": "Chapter 1: Federal Mortgage-Related Laws",
+            "sectionId": "mlo-ch-01-sec-01",
+            "sectionHeading": "TILA / Reg Z: APR, Right of Rescission, HOEPA/HPML & LO Compensation Rule",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "mlo-ch-02",
+            "chapterTitle": "Chapter 2: General Mortgage Knowledge",
+            "sectionId": "mlo-ch-02-sec-04",
+            "sectionHeading": "Loan Terms, Amortization, Discount Points, Origination Fees & Prepayment Rules",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "mlo-ch-04",
+            "chapterTitle": "Chapter 4: Ethics, Fraud Prevention & Uniform State Content / SAFE Act",
+            "sectionId": "mlo-ch-04-sec-03",
+            "sectionHeading": "Ethical Lending, Steering Prohibition, Dual Compensation Bans & Consumer Protection",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Alienation (Due-on-Sale) Clause",
       "definition": "Security instrument covenant authorizing the lender to call the entire unpaid loan balance immediately due if the borrower transfers property title without prior lender consent.",
-      "unitId": "mlo-d2-general-mortgage-knowledge"
+      "unitId": "mlo-d2-general-mortgage-knowledge",
+      "id": "nmls-safe-mlo-foundation-pilot-term-918fa25435236730"
     },
     {
       "term": "Homeowners Protection Act (HPA)",
       "definition": "Federal statute mandating conventional PMI cancellation upon written request at 80% LTV, automatic termination at 78% scheduled LTV, and midpoint final termination based on original lesser value.",
-      "unitId": "mlo-d2-general-mortgage-knowledge"
+      "unitId": "mlo-d2-general-mortgage-knowledge",
+      "id": "nmls-safe-mlo-foundation-pilot-term-7cbcee7d055b9d8c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "homeowners protection act (hpa)",
+          "homeowners protection act",
+          "hpa"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "mlo-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mlo-ch-02",
+            "chapterTitle": "Chapter 2: General Mortgage Knowledge",
+            "sectionId": "mlo-ch-02-sec-05",
+            "sectionHeading": "PMI, HPA Automatic 78% / Borrower-Requested 80% Cancellation & Title / Lien Priority",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "term": "Subordination Agreement",
       "definition": "Written recorded contract in which an existing junior lienholder (such as an open HELOC lender) agrees to remain in second-lien priority behind a newly originated first-mortgage refinance.",
-      "unitId": "mlo-d2-general-mortgage-knowledge"
+      "unitId": "mlo-d2-general-mortgage-knowledge",
+      "id": "nmls-safe-mlo-foundation-pilot-term-5ea062c350599e46"
     },
     {
       "term": "URLA (Form 1003)",
       "definition": "Uniform Residential Loan Application (Fannie Mae Form 1003 / Freddie Mac Form 65) capturing borrower identity, employment, income, assets, liabilities, legal declarations, and HMDA demographics.",
-      "unitId": "mlo-d3-origination-underwriting"
+      "unitId": "mlo-d3-origination-underwriting",
+      "id": "nmls-safe-mlo-foundation-pilot-term-c9983aeaf6c5312f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "urla (form 1003)",
+          "urla",
+          "form 1003"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "mlo-ch-01",
+          "mlo-ch-03",
+          "mlo-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mlo-ch-01",
+            "chapterTitle": "Chapter 1: Federal Mortgage-Related Laws",
+            "sectionId": "mlo-ch-01-sec-04",
+            "sectionHeading": "ECOA / Reg B, Fair Housing Act & HMDA / Reg C Data Reporting",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "mlo-ch-03",
+            "chapterTitle": "Chapter 3: Mortgage Loan Origination & Underwriting",
+            "sectionId": "mlo-ch-03-sec-01",
+            "sectionHeading": "URLA (Form 1003) Application Intake, Tri-Merge Credit Analysis & Underwriting Red Flags",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "mlo-ch-04",
+            "chapterTitle": "Chapter 4: Ethics, Fraud Prevention & Uniform State Content / SAFE Act",
+            "sectionId": "mlo-ch-04-sec-03",
+            "sectionHeading": "Ethical Lending, Steering Prohibition, Dual Compensation Bans & Consumer Protection",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "HCLTV (Home Equity Combined LTV)",
       "definition": "Collateral equity ratio dividing the first mortgage plus the ENTIRE maximum credit limit of an open subordinate HELOC (drawn and undrawn) by property value.",
-      "unitId": "mlo-d3-origination-underwriting"
+      "unitId": "mlo-d3-origination-underwriting",
+      "id": "nmls-safe-mlo-foundation-pilot-term-a0f4dbf40bc4be2b"
     },
     {
       "term": "PITIA (Monthly Housing Expense)",
       "definition": "Total proposed monthly housing obligation used in front-end DTI combining Principal, Interest, Property Taxes, Hazard/Flood Insurance, Mortgage Insurance, and mandatory HOA/Condo Association dues.",
-      "unitId": "mlo-d3-origination-underwriting"
+      "unitId": "mlo-d3-origination-underwriting",
+      "id": "nmls-safe-mlo-foundation-pilot-term-2a2d7e87dd3ed3e7"
     },
     {
       "term": "Appraiser Independence Requirements (AIR)",
       "definition": "Federal/GSE valuation firewall (successor to HVCC) barring commissioned MLOs, brokers, and agents from selecting appraisers or coercing target values while permitting factual reconsiderations.",
-      "unitId": "mlo-d3-origination-underwriting"
+      "unitId": "mlo-d3-origination-underwriting",
+      "id": "nmls-safe-mlo-foundation-pilot-term-6f382b43e60a00d0",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "appraiser independence requirements (air)",
+          "appraiser independence requirements",
+          "air"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "mlo-ch-03",
+          "mlo-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mlo-ch-03",
+            "chapterTitle": "Chapter 3: Mortgage Loan Origination & Underwriting",
+            "sectionId": "mlo-ch-03-sec-04",
+            "sectionHeading": "Property Appraisal Approaches (Sales Comparison, Cost, Income) & HVCC / AIR Independence",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "mlo-ch-04",
+            "chapterTitle": "Chapter 4: Ethics, Fraud Prevention & Uniform State Content / SAFE Act",
+            "sectionId": "mlo-ch-04-sec-04",
+            "sectionHeading": "Mortgage Fraud Schemes: Straw Buyers, Occupancy/Income/Appraisal Fraud, Air Loans & Property Flipping",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "External (Economic) Obsolescence",
       "definition": "Incurable appraisal depreciation caused by negative off-site forces outside property boundaries—such as adjacent highways, airports, or industrial plants—reducing market desirability.",
-      "unitId": "mlo-d3-origination-underwriting"
+      "unitId": "mlo-d3-origination-underwriting",
+      "id": "nmls-safe-mlo-foundation-pilot-term-653d6d9e72f783d7"
     },
     {
       "term": "Ability-to-Repay (ATR) / General QM",
       "definition": "Dodd-Frank Regulation Z mandate requiring good-faith verification of eight borrower repayment factors; General QMs cap points and fees at 3%, ban toxic features, and confer Safe Harbor <1.5% APOR.",
-      "unitId": "mlo-d3-origination-underwriting"
+      "unitId": "mlo-d3-origination-underwriting",
+      "id": "nmls-safe-mlo-foundation-pilot-term-fa40f2665e4ecb0f"
     },
     {
       "term": "Per-Diem Prepaid Interest",
       "definition": "Daily interim mortgage interest collected at closing from funding through month-end—calculated as (Loan × Annual Rate) / 365 × Days—setting the first full payment on the 1st of the second following month.",
-      "unitId": "mlo-d3-origination-underwriting"
+      "unitId": "mlo-d3-origination-underwriting",
+      "id": "nmls-safe-mlo-foundation-pilot-term-9703b023bc325b37",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "per-diem prepaid interest"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "mlo-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mlo-ch-03",
+            "chapterTitle": "Chapter 3: Mortgage Loan Origination & Underwriting",
+            "sectionId": "mlo-ch-03-sec-05",
+            "sectionHeading": "ATR / QM Standards, Closing Prorations, Per-Diem Prepaid Interest, Cash-to-Close & Settlement",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "SAFE Act Temporary Authority (TA)",
       "definition": "Federal Section 106 transition window granting eligible bank-registered (>=1 yr) or out-of-state licensed (>=30 d) MLOs up to 120 days to originate while a new state license application processes.",
-      "unitId": "mlo-d4-ethics-safe-act-uniform"
+      "unitId": "mlo-d4-ethics-safe-act-uniform",
+      "id": "nmls-safe-mlo-foundation-pilot-term-4d00d82ceba4626c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "safe act temporary authority (ta)",
+          "safe act temporary authority",
+          "ta"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "mlo-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mlo-ch-04",
+            "chapterTitle": "Chapter 4: Ethics, Fraud Prevention & Uniform State Content / SAFE Act",
+            "sectionId": "mlo-ch-04-sec-02",
+            "sectionHeading": "State Regulatory Authority, Examinations, Surety Bonds, Temporary Authority & Enforcement",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Mortgage Call Report (MCR)",
       "definition": "Mandatory quarterly NMLS regulatory filing submitted by state-licensed mortgage companies detailing residential loan origination activity (RMLA) and company financial condition (FC).",
-      "unitId": "mlo-d4-ethics-safe-act-uniform"
+      "unitId": "mlo-d4-ethics-safe-act-uniform",
+      "id": "nmls-safe-mlo-foundation-pilot-term-6b65c93dc62b2aa6",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "mortgage call report (mcr)",
+          "mortgage call report",
+          "mcr"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "mlo-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mlo-ch-04",
+            "chapterTitle": "Chapter 4: Ethics, Fraud Prevention & Uniform State Content / SAFE Act",
+            "sectionId": "mlo-ch-04-sec-02",
+            "sectionHeading": "State Regulatory Authority, Examinations, Surety Bonds, Temporary Authority & Enforcement",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Anti-Steering Safe Harbor",
       "definition": "Regulation Z protection shielding an MLO who presents three loan options per requested product type: lowest interest rate, lowest rate without risky features, and lowest total points and origination fees.",
-      "unitId": "mlo-d4-ethics-safe-act-uniform"
+      "unitId": "mlo-d4-ethics-safe-act-uniform",
+      "id": "nmls-safe-mlo-foundation-pilot-term-750f050a0d56833d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "anti-steering safe harbor"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "mlo-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mlo-ch-04",
+            "chapterTitle": "Chapter 4: Ethics, Fraud Prevention & Uniform State Content / SAFE Act",
+            "sectionId": "mlo-ch-04-sec-03",
+            "sectionHeading": "Ethical Lending, Steering Prohibition, Dual Compensation Bans & Consumer Protection",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Straw Buyer vs. Air Loan",
       "definition": "Two major mortgage fraud felonies: a Straw Buyer lends real credit/identity to buy a real property for a hidden buyer, whereas an Air Loan fabricates a completely nonexistent home and phantom borrower.",
-      "unitId": "mlo-d4-ethics-safe-act-uniform"
+      "unitId": "mlo-d4-ethics-safe-act-uniform",
+      "id": "nmls-safe-mlo-foundation-pilot-term-949d0a9d18323710",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "straw buyer vs. air loan",
+          "straw buyer",
+          "air loan"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "mlo-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mlo-ch-04",
+            "chapterTitle": "Chapter 4: Ethics, Fraud Prevention & Uniform State Content / SAFE Act",
+            "sectionId": "mlo-ch-04-sec-04",
+            "sectionHeading": "Mortgage Fraud Schemes: Straw Buyers, Occupancy/Income/Appraisal Fraud, Air Loans & Property Flipping",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Business Email Compromise (BEC) Wire Fraud",
       "definition": "Cybersecurity attack spoofing title or agent emails with altered closing wire instructions—prevented solely by confirming wire routing numbers verbally using an independently verified trusted phone number.",
-      "unitId": "mlo-d4-ethics-safe-act-uniform"
+      "unitId": "mlo-d4-ethics-safe-act-uniform",
+      "id": "nmls-safe-mlo-foundation-pilot-term-b3ecb0c035c4355f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "business email compromise (bec) wire fraud"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "mlo-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mlo-ch-04",
+            "chapterTitle": "Chapter 4: Ethics, Fraud Prevention & Uniform State Content / SAFE Act",
+            "sectionId": "mlo-ch-04-sec-05",
+            "sectionHeading": "Record Retention, Advertising Trigger Terms & Cybersecurity / Information Safeguards",
+            "occurrences": 1
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7266,5 +7820,1551 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "mlo-diag-01-federal-laws-trid",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "mlo-diag-01-federal-laws-trid@mlo-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/nmls_safe_mlo_foundation_pilot_learning_library.json#diagrams/mlo-diag-01-federal-laws-trid",
+      "title": "TRID Disclosure Timeline, Tolerance Buckets & Federal Compliance Matrix",
+      "caption": "Visual reference mapping the 6-item TRID application trigger, 3/7/3 LE-to-CD clocks, 0%/10%/Unlimited tolerances, and core TILA/RESPA/ECOA/BSA numbers.",
+      "description": "Diagram summarizing the six TRID application items (ALIENS), three-business-day Loan Estimate, seven-business-day waiting period, three-business-day Closing Disclosure, 0 percent, 10 percent cumulative, and unlimited fee tolerance buckets, plus TILA APR tolerances, RESPA 2-month escrow cushion, ECOA 30-day action notice, and BSA $5,000 SAR threshold.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "TRID Timelines, Tolerance Buckets & Federal Mortgage Laws"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "TRID Clocks & Tolerance Buckets"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "6 Items (ALIENS) -> 3 bd LE -> 7 bd Wait -> 3 bd CD"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "0% Bucket: Lender/Affil, Non-Shop, Transfer Taxes"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "10% Bucket: Recording + On-List Shoppable Providers"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Unlimited: Prepaids, Escrow, Off-List Providers"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "3 CD Resets: APR > Tol · Product Change · Prepay Added"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Cure Tolerance Errors Within 60 Calendar Days"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "TILA, RESPA, ECOA, HMDA & BSA"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "TILA APR: 0.125% Reg / 0.250% Irreg · 3d Refi Rescind"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "HOEPA >6.5%/5% (Counsel) · HPML >1.5% (5-yr Escrow)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "RESPA: Sec 8 $10k/1yr · AfBA >1% · Cushion 1/6 (2 mo)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "ECOA: 30d Action / 3bd Appraisal · HMDA: March 1 LAR"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "BSA SAR >=$5,000 (30d, 5yr, NO Tip-Off) · FCRA 7/10 yr"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "E-SIGN Affirmative Consent · MAP Ads 24 mo"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "TRID Timelines, Tolerance Buckets & Federal Mortgage Laws"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "TRID Clocks & Tolerance Buckets"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "6 Items (ALIENS) -> 3 bd LE -> 7 bd Wait -> 3 bd CD"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "0% Bucket: Lender/Affil, Non-Shop, Transfer Taxes"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "10% Bucket: Recording + On-List Shoppable Providers"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Unlimited: Prepaids, Escrow, Off-List Providers"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "3 CD Resets: APR > Tol · Product Change · Prepay Added"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Cure Tolerance Errors Within 60 Calendar Days"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "TILA, RESPA, ECOA, HMDA & BSA"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "TILA APR: 0.125% Reg / 0.250% Irreg · 3d Refi Rescind"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "HOEPA >6.5%/5% (Counsel) · HPML >1.5% (5-yr Escrow)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "RESPA: Sec 8 $10k/1yr · AfBA >1% · Cushion 1/6 (2 mo)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "ECOA: 30d Action / 3bd Appraisal · HMDA: March 1 LAR"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "BSA SAR >=$5,000 (30d, 5yr, NO Tip-Off) · FCRA 7/10 yr"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "E-SIGN Affirmative Consent · MAP Ads 24 mo"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "TRID Disclosure Timeline, Tolerance Buckets & Federal Compliance Matrix",
+        "caption": "Visual reference mapping the 6-item TRID application trigger, 3/7/3 LE-to-CD clocks, 0%/10%/Unlimited tolerances, and core TILA/RESPA/ECOA/BSA numbers.",
+        "description": "Diagram summarizing the six TRID application items (ALIENS), three-business-day Loan Estimate, seven-business-day waiting period, three-business-day Closing Disclosure, 0 percent, 10 percent cumulative, and unlimited fee tolerance buckets, plus TILA APR tolerances, RESPA 2-month escrow cushion, ECOA 30-day action notice, and BSA $5,000 SAR threshold.",
+        "orderedLabels": [
+          "TRID Timelines, Tolerance Buckets & Federal Mortgage Laws",
+          "TRID Clocks & Tolerance Buckets",
+          "6 Items (ALIENS) -> 3 bd LE -> 7 bd Wait -> 3 bd CD",
+          "0% Bucket: Lender/Affil, Non-Shop, Transfer Taxes",
+          "10% Bucket: Recording + On-List Shoppable Providers",
+          "Unlimited: Prepaids, Escrow, Off-List Providers",
+          "3 CD Resets: APR > Tol · Product Change · Prepay Added",
+          "Cure Tolerance Errors Within 60 Calendar Days",
+          "TILA, RESPA, ECOA, HMDA & BSA",
+          "TILA APR: 0.125% Reg / 0.250% Irreg · 3d Refi Rescind",
+          "HOEPA >6.5%/5% (Counsel) · HPML >1.5% (5-yr Escrow)",
+          "RESPA: Sec 8 $10k/1yr · AfBA >1% · Cushion 1/6 (2 mo)",
+          "ECOA: 30d Action / 3bd Appraisal · HMDA: March 1 LAR",
+          "BSA SAR >=$5,000 (30d, 5yr, NO Tip-Off) · FCRA 7/10 yr",
+          "E-SIGN Affirmative Consent · MAP Ads 24 mo"
+        ],
+        "orderedText": "Title: TRID Disclosure Timeline, Tolerance Buckets & Federal Compliance Matrix\n\nCaption: Visual reference mapping the 6-item TRID application trigger, 3/7/3 LE-to-CD clocks, 0%/10%/Unlimited tolerances, and core TILA/RESPA/ECOA/BSA numbers.\n\nDescription: Diagram summarizing the six TRID application items (ALIENS), three-business-day Loan Estimate, seven-business-day waiting period, three-business-day Closing Disclosure, 0 percent, 10 percent cumulative, and unlimited fee tolerance buckets, plus TILA APR tolerances, RESPA 2-month escrow cushion, ECOA 30-day action notice, and BSA $5,000 SAR threshold.\n\nDiagram labels in source reading order:\n1. TRID Timelines, Tolerance Buckets & Federal Mortgage Laws\n2. TRID Clocks & Tolerance Buckets\n3. 6 Items (ALIENS) -> 3 bd LE -> 7 bd Wait -> 3 bd CD\n4. 0% Bucket: Lender/Affil, Non-Shop, Transfer Taxes\n5. 10% Bucket: Recording + On-List Shoppable Providers\n6. Unlimited: Prepaids, Escrow, Off-List Providers\n7. 3 CD Resets: APR > Tol · Product Change · Prepay Added\n8. Cure Tolerance Errors Within 60 Calendar Days\n9. TILA, RESPA, ECOA, HMDA & BSA\n10. TILA APR: 0.125% Reg / 0.250% Irreg · 3d Refi Rescind\n11. HOEPA >6.5%/5% (Counsel) · HPML >1.5% (5-yr Escrow)\n12. RESPA: Sec 8 $10k/1yr · AfBA >1% · Cushion 1/6 (2 mo)\n13. ECOA: 30d Action / 3bd Appraisal · HMDA: March 1 LAR\n14. BSA SAR >=$5,000 (30d, 5yr, NO Tip-Off) · FCRA 7/10 yr\n15. E-SIGN Affirmative Consent · MAP Ads 24 mo"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "6d2f445dd7810eac6742954fa814a38bc7b8be799c8e735781d7672840a60229",
+        "legacyMetadata": "fd866dcd26e9a73a7f560325bc00d1d2d6dc86c7b91fa25dc0c4e73e2b5e8ebb",
+        "nativeVector": "64abfe98fc3e9a48123d3ec211a15c93d5f34038b83117472e0d044ba8f37ffb",
+        "orderedLabels": "54d65b37a429aefbc3e97fe03ea0b6ff35f0320bacc8cbc3197e48621d56e6c5",
+        "completeTextAlternative": "1afc0a951a3980d213281c12ab8336166802f0bafc87b7fa2fb0924f0dcb7c25"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "mlo-diag-02-loan-programs-arm-hpa",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "mlo-diag-02-loan-programs-arm-hpa@mlo-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/nmls_safe_mlo_foundation_pilot_learning_library.json#diagrams/mlo-diag-02-loan-programs-arm-hpa",
+      "title": "Loan Programs (Conv/FHA/VA/USDA), ARM Caps & HPA PMI Matrix",
+      "caption": "Visual product guide contrasting Conventional, FHA, VA, and USDA parameters alongside ARM Fully Indexed Rate caps, amortization splits, and HPA 80%/78% PMI rules.",
+      "description": "Diagram comparing Conventional (28/36 DTI, 3/6/9/2% IPC), FHA (3.5% down, 1.75% UFMIP, 31/43, 6% IPC), VA (0% down, COE, 41% plus Residual Income, 4% concessions), and USDA (0% down, rural, 29/41), plus ARM Index plus Margin and Initial/Periodic/Lifetime caps, discount points, and HPA 80 percent request and 78 percent automatic PMI cancellation.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Loan Programs, ARM Rate Caps & HPA PMI Standards"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Conventional vs. FHA, VA & USDA"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Conv: 3–20% Dn · DU/LPA · 28/36 · IPC 3/6/9% (Inv 2%)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "FHA: 3.5% (>=580) · 1.75% UFMIP · 31/43 · 6% IPC"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "VA: 0% Dn · COE · No PMI · 41%+Residual · 4% Concess"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "USDA: 0% Dn · Rural <=115% AMI · 1% Fee · 29/41"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "Ginnie Mae = Govt MBS (Full U.S. Faith & Credit)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "FHA/VA/USDA Purchase = Primary Residence Only"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "ARMs, Points, HPA PMI & Priority"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "ARM FIR = Index + Margin · Caps = Init / Per / Life"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "ARM Notices: CHARM <=3bd · 1st 210–240d · Next 60–120d"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "1 Pt = 1% Loan · Breakeven = Cost / Monthly Savings"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "HPA PMI (Conv): 80% Req · 78% Auto · Mo 180 Midpoint"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "HECM Reverse: Age >=62 · Counseling · Non-Recourse"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "Property Taxes = Super-Priority · Subordination = 2nd"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Loan Programs, ARM Rate Caps & HPA PMI Standards"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Conventional vs. FHA, VA & USDA"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Conv: 3–20% Dn · DU/LPA · 28/36 · IPC 3/6/9% (Inv 2%)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "FHA: 3.5% (>=580) · 1.75% UFMIP · 31/43 · 6% IPC"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "VA: 0% Dn · COE · No PMI · 41%+Residual · 4% Concess"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "USDA: 0% Dn · Rural <=115% AMI · 1% Fee · 29/41"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Ginnie Mae = Govt MBS (Full U.S. Faith & Credit)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "FHA/VA/USDA Purchase = Primary Residence Only"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "ARMs, Points, HPA PMI & Priority"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "ARM FIR = Index + Margin · Caps = Init / Per / Life"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "ARM Notices: CHARM <=3bd · 1st 210–240d · Next 60–120d"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "1 Pt = 1% Loan · Breakeven = Cost / Monthly Savings"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "HPA PMI (Conv): 80% Req · 78% Auto · Mo 180 Midpoint"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "HECM Reverse: Age >=62 · Counseling · Non-Recourse"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Property Taxes = Super-Priority · Subordination = 2nd"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Loan Programs (Conv/FHA/VA/USDA), ARM Caps & HPA PMI Matrix",
+        "caption": "Visual product guide contrasting Conventional, FHA, VA, and USDA parameters alongside ARM Fully Indexed Rate caps, amortization splits, and HPA 80%/78% PMI rules.",
+        "description": "Diagram comparing Conventional (28/36 DTI, 3/6/9/2% IPC), FHA (3.5% down, 1.75% UFMIP, 31/43, 6% IPC), VA (0% down, COE, 41% plus Residual Income, 4% concessions), and USDA (0% down, rural, 29/41), plus ARM Index plus Margin and Initial/Periodic/Lifetime caps, discount points, and HPA 80 percent request and 78 percent automatic PMI cancellation.",
+        "orderedLabels": [
+          "Loan Programs, ARM Rate Caps & HPA PMI Standards",
+          "Conventional vs. FHA, VA & USDA",
+          "Conv: 3–20% Dn · DU/LPA · 28/36 · IPC 3/6/9% (Inv 2%)",
+          "FHA: 3.5% (>=580) · 1.75% UFMIP · 31/43 · 6% IPC",
+          "VA: 0% Dn · COE · No PMI · 41%+Residual · 4% Concess",
+          "USDA: 0% Dn · Rural <=115% AMI · 1% Fee · 29/41",
+          "Ginnie Mae = Govt MBS (Full U.S. Faith & Credit)",
+          "FHA/VA/USDA Purchase = Primary Residence Only",
+          "ARMs, Points, HPA PMI & Priority",
+          "ARM FIR = Index + Margin · Caps = Init / Per / Life",
+          "ARM Notices: CHARM <=3bd · 1st 210–240d · Next 60–120d",
+          "1 Pt = 1% Loan · Breakeven = Cost / Monthly Savings",
+          "HPA PMI (Conv): 80% Req · 78% Auto · Mo 180 Midpoint",
+          "HECM Reverse: Age >=62 · Counseling · Non-Recourse",
+          "Property Taxes = Super-Priority · Subordination = 2nd"
+        ],
+        "orderedText": "Title: Loan Programs (Conv/FHA/VA/USDA), ARM Caps & HPA PMI Matrix\n\nCaption: Visual product guide contrasting Conventional, FHA, VA, and USDA parameters alongside ARM Fully Indexed Rate caps, amortization splits, and HPA 80%/78% PMI rules.\n\nDescription: Diagram comparing Conventional (28/36 DTI, 3/6/9/2% IPC), FHA (3.5% down, 1.75% UFMIP, 31/43, 6% IPC), VA (0% down, COE, 41% plus Residual Income, 4% concessions), and USDA (0% down, rural, 29/41), plus ARM Index plus Margin and Initial/Periodic/Lifetime caps, discount points, and HPA 80 percent request and 78 percent automatic PMI cancellation.\n\nDiagram labels in source reading order:\n1. Loan Programs, ARM Rate Caps & HPA PMI Standards\n2. Conventional vs. FHA, VA & USDA\n3. Conv: 3–20% Dn · DU/LPA · 28/36 · IPC 3/6/9% (Inv 2%)\n4. FHA: 3.5% (>=580) · 1.75% UFMIP · 31/43 · 6% IPC\n5. VA: 0% Dn · COE · No PMI · 41%+Residual · 4% Concess\n6. USDA: 0% Dn · Rural <=115% AMI · 1% Fee · 29/41\n7. Ginnie Mae = Govt MBS (Full U.S. Faith & Credit)\n8. FHA/VA/USDA Purchase = Primary Residence Only\n9. ARMs, Points, HPA PMI & Priority\n10. ARM FIR = Index + Margin · Caps = Init / Per / Life\n11. ARM Notices: CHARM <=3bd · 1st 210–240d · Next 60–120d\n12. 1 Pt = 1% Loan · Breakeven = Cost / Monthly Savings\n13. HPA PMI (Conv): 80% Req · 78% Auto · Mo 180 Midpoint\n14. HECM Reverse: Age >=62 · Counseling · Non-Recourse\n15. Property Taxes = Super-Priority · Subordination = 2nd"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "9bc21068bf1a9823d9a608fd9e788978811b540b0730065deab7ad47ea05e7dd",
+        "legacyMetadata": "2b0eb45951666589d2cc705df43cb9bfd158b91736e879b8cfccae20380cf2bc",
+        "nativeVector": "41fd0996d69e162b27829e6f581a4a26291b79fa7b30df48a364062a444b0b56",
+        "orderedLabels": "e58bf42ac2dd281311a81efc2666817b2869bf38d00637a1c873b3346f803d7c",
+        "completeTextAlternative": "b90acf966715ba5ba60a072016c22dcc260454ac62c364d3c60c20dc717a127f"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "mlo-diag-03-underwriting-appraisal-closing",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "mlo-diag-03-underwriting-appraisal-closing@mlo-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/nmls_safe_mlo_foundation_pilot_learning_library.json#diagrams/mlo-diag-03-underwriting-appraisal-closing",
+      "title": "Underwriting Ratios, Appraisal Approaches & Settlement Math Matrix",
+      "caption": "Visual origination cheat sheet covering URLA/FICO scoring, income formulas, DTI/LTV/CLTV/HCLTV, appraisal CBS/CIA adjustments, ATR/QM, and closing prorations.",
+      "description": "Diagram detailing tri-merge lower middle FICO selection, biweekly and hourly income formulas, 75 percent rental income, front-end and back-end DTI, LTV, CLTV, and HCLTV using lesser of purchase price or appraisal, Sales Comparison CBS/CIA, Cost Approach, Income GRM, General QM 3 percent points cap, per-diem interest divided by 365, and arrears versus prepaid tax prorations.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Underwriting Math, Appraisal Approaches & Settlement Rules"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Income, DTI & LTV/CLTV/HCLTV"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Biweekly = x26/12 · Hourly = x40x52/12 · Rent = 75%"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Declining Income = Lower Year · Non-Taxable = +25%"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Front = PITIA/Gross · Back = (PITIA+Debts)/Gross"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Purchase LTV = Lesser of Price or Appraisal"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "CLTV = 1st + Drawn 2nd · HCLTV = 1st + Full HELOC"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Joint FICO = Lower Middle · Always Include Auto Leases"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Appraisal, ATR/QM & Closing Math"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Sales Comp: CBS / CIA (NEVER Adjust Subject!)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Cost = New - Depr + Land · Income = Rent x GRM"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "ATR = 8 Factors · QM = <=3% Fees, <1.5% Safe Harbor"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#c2410c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Per-Diem = (Loan x Rate) / 365 x Remaining Days"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "Arrears Tax = Dr Seller / Cr Buyer · Prepaid = Reversed"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "Cash to Close = Down + Costs - EMD - Seller Credits"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Underwriting Math, Appraisal Approaches & Settlement Rules"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Income, DTI & LTV/CLTV/HCLTV"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Biweekly = x26/12 · Hourly = x40x52/12 · Rent = 75%"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Declining Income = Lower Year · Non-Taxable = +25%"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Front = PITIA/Gross · Back = (PITIA+Debts)/Gross"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Purchase LTV = Lesser of Price or Appraisal"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "CLTV = 1st + Drawn 2nd · HCLTV = 1st + Full HELOC"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Joint FICO = Lower Middle · Always Include Auto Leases"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Appraisal, ATR/QM & Closing Math"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Sales Comp: CBS / CIA (NEVER Adjust Subject!)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Cost = New - Depr + Land · Income = Rent x GRM"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "ATR = 8 Factors · QM = <=3% Fees, <1.5% Safe Harbor"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Per-Diem = (Loan x Rate) / 365 x Remaining Days"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Arrears Tax = Dr Seller / Cr Buyer · Prepaid = Reversed"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Cash to Close = Down + Costs - EMD - Seller Credits"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Underwriting Ratios, Appraisal Approaches & Settlement Math Matrix",
+        "caption": "Visual origination cheat sheet covering URLA/FICO scoring, income formulas, DTI/LTV/CLTV/HCLTV, appraisal CBS/CIA adjustments, ATR/QM, and closing prorations.",
+        "description": "Diagram detailing tri-merge lower middle FICO selection, biweekly and hourly income formulas, 75 percent rental income, front-end and back-end DTI, LTV, CLTV, and HCLTV using lesser of purchase price or appraisal, Sales Comparison CBS/CIA, Cost Approach, Income GRM, General QM 3 percent points cap, per-diem interest divided by 365, and arrears versus prepaid tax prorations.",
+        "orderedLabels": [
+          "Underwriting Math, Appraisal Approaches & Settlement Rules",
+          "Income, DTI & LTV/CLTV/HCLTV",
+          "Biweekly = x26/12 · Hourly = x40x52/12 · Rent = 75%",
+          "Declining Income = Lower Year · Non-Taxable = +25%",
+          "Front = PITIA/Gross · Back = (PITIA+Debts)/Gross",
+          "Purchase LTV = Lesser of Price or Appraisal",
+          "CLTV = 1st + Drawn 2nd · HCLTV = 1st + Full HELOC",
+          "Joint FICO = Lower Middle · Always Include Auto Leases",
+          "Appraisal, ATR/QM & Closing Math",
+          "Sales Comp: CBS / CIA (NEVER Adjust Subject!)",
+          "Cost = New - Depr + Land · Income = Rent x GRM",
+          "ATR = 8 Factors · QM = <=3% Fees, <1.5% Safe Harbor",
+          "Per-Diem = (Loan x Rate) / 365 x Remaining Days",
+          "Arrears Tax = Dr Seller / Cr Buyer · Prepaid = Reversed",
+          "Cash to Close = Down + Costs - EMD - Seller Credits"
+        ],
+        "orderedText": "Title: Underwriting Ratios, Appraisal Approaches & Settlement Math Matrix\n\nCaption: Visual origination cheat sheet covering URLA/FICO scoring, income formulas, DTI/LTV/CLTV/HCLTV, appraisal CBS/CIA adjustments, ATR/QM, and closing prorations.\n\nDescription: Diagram detailing tri-merge lower middle FICO selection, biweekly and hourly income formulas, 75 percent rental income, front-end and back-end DTI, LTV, CLTV, and HCLTV using lesser of purchase price or appraisal, Sales Comparison CBS/CIA, Cost Approach, Income GRM, General QM 3 percent points cap, per-diem interest divided by 365, and arrears versus prepaid tax prorations.\n\nDiagram labels in source reading order:\n1. Underwriting Math, Appraisal Approaches & Settlement Rules\n2. Income, DTI & LTV/CLTV/HCLTV\n3. Biweekly = x26/12 · Hourly = x40x52/12 · Rent = 75%\n4. Declining Income = Lower Year · Non-Taxable = +25%\n5. Front = PITIA/Gross · Back = (PITIA+Debts)/Gross\n6. Purchase LTV = Lesser of Price or Appraisal\n7. CLTV = 1st + Drawn 2nd · HCLTV = 1st + Full HELOC\n8. Joint FICO = Lower Middle · Always Include Auto Leases\n9. Appraisal, ATR/QM & Closing Math\n10. Sales Comp: CBS / CIA (NEVER Adjust Subject!)\n11. Cost = New - Depr + Land · Income = Rent x GRM\n12. ATR = 8 Factors · QM = <=3% Fees, <1.5% Safe Harbor\n13. Per-Diem = (Loan x Rate) / 365 x Remaining Days\n14. Arrears Tax = Dr Seller / Cr Buyer · Prepaid = Reversed\n15. Cash to Close = Down + Costs - EMD - Seller Credits"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "4d63b9d614a3fd96a114224909b6630463bcc49963531aa93ddd64fd614cd97a",
+        "legacyMetadata": "93931693e8c683cebe0401a2558f70d17e3957c66692606e2e3f2432b160ba7b",
+        "nativeVector": "da10753ea76e2a12a80f111833e40a4215d3140b364ff892e1e5a39530edfade",
+        "orderedLabels": "5cc2f5613534665297910ce0e55f479333d0ca08e1c6019a4490485de3f11ce3",
+        "completeTextAlternative": "cd093e4236e1a4e50260bbadfbc9b758aac396fc8308c02ee43091ac0b42d11f"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "mlo-diag-04-safe-act-ethics-fraud",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "mlo-diag-04-safe-act-ethics-fraud@mlo-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/nmls_safe_mlo_foundation_pilot_learning_library.json#diagrams/mlo-diag-04-safe-act-ethics-fraud",
+      "title": "SAFE Act Licensing, Anti-Steering, Fraud Red Flags & Retention Ladder",
+      "caption": "Visual Uniform State Content & Ethics blueprint unifying 20-hr PE/8-hr CE, Temporary Authority, Anti-Steering Safe Harbor, fraud schemes, and retention/cybersecurity rules.",
+      "description": "Diagram summarizing SAFE Act 20-hour pre-licensing, 8-hour annual CE, 75 percent exam pass score, 30/30/180 retake waits, 120-day Temporary Authority, $25,000 state penalty, Anti-Steering three options, 18 USC 1014 $1M and 30-year fraud penalties, and the 24-month, 25-month, 3-year, and 5-year federal record retention ladder plus GLBA Safeguards MFA and BEC wire verification.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "SAFE Act Licensing, Fraud Prevention & Compliance Ladder"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "SAFE Act, NMLS & State Authority"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "PE 20h (3-3-2-12) · CE 8h (3-2-2-1) · Renew Nov 1–Dec 31"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Test >=75% · Fail Waits: 30d / 30d / 180d · 5-Yr Lapse"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Felony: NO <=7 yrs · NO Lifetime Fraud/Dishonesty"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Temporary Authority: Max 120d (1yr Bank / 30d State)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "State Fine <=$25k/violation · Quarterly MCR · Surety Bond"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "MU1 Co · MU2 Control · MU3 Branch · MU4 MLO"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Ethics, Fraud, Ads & Retention"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "18 USC 1014 Fraud: Up to $1,000,000 & 30 Years Prison"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Schemes: Straw · Air Loan · Silent 2nd · Dual Contract"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Anti-Steering: Low Rate / Low Clean Rate / Low Points"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Retain: 24m MAP · 25m ECOA · 3y LE/HMDA · 5y CD/SAR"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "Triggers -> Down + Terms + APR · Simple Rate = Equal APR"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "Safeguards: MFA + 30d Breach · BEC Wire = Verify by Phone"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "SAFE Act Licensing, Fraud Prevention & Compliance Ladder"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "SAFE Act, NMLS & State Authority"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "PE 20h (3-3-2-12) · CE 8h (3-2-2-1) · Renew Nov 1–Dec 31"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Test >=75% · Fail Waits: 30d / 30d / 180d · 5-Yr Lapse"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Felony: NO <=7 yrs · NO Lifetime Fraud/Dishonesty"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Temporary Authority: Max 120d (1yr Bank / 30d State)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "State Fine <=$25k/violation · Quarterly MCR · Surety Bond"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "MU1 Co · MU2 Control · MU3 Branch · MU4 MLO"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Ethics, Fraud, Ads & Retention"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "18 USC 1014 Fraud: Up to $1,000,000 & 30 Years Prison"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Schemes: Straw · Air Loan · Silent 2nd · Dual Contract"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Anti-Steering: Low Rate / Low Clean Rate / Low Points"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Retain: 24m MAP · 25m ECOA · 3y LE/HMDA · 5y CD/SAR"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Triggers -> Down + Terms + APR · Simple Rate = Equal APR"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Safeguards: MFA + 30d Breach · BEC Wire = Verify by Phone"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "SAFE Act Licensing, Anti-Steering, Fraud Red Flags & Retention Ladder",
+        "caption": "Visual Uniform State Content & Ethics blueprint unifying 20-hr PE/8-hr CE, Temporary Authority, Anti-Steering Safe Harbor, fraud schemes, and retention/cybersecurity rules.",
+        "description": "Diagram summarizing SAFE Act 20-hour pre-licensing, 8-hour annual CE, 75 percent exam pass score, 30/30/180 retake waits, 120-day Temporary Authority, $25,000 state penalty, Anti-Steering three options, 18 USC 1014 $1M and 30-year fraud penalties, and the 24-month, 25-month, 3-year, and 5-year federal record retention ladder plus GLBA Safeguards MFA and BEC wire verification.",
+        "orderedLabels": [
+          "SAFE Act Licensing, Fraud Prevention & Compliance Ladder",
+          "SAFE Act, NMLS & State Authority",
+          "PE 20h (3-3-2-12) · CE 8h (3-2-2-1) · Renew Nov 1–Dec 31",
+          "Test >=75% · Fail Waits: 30d / 30d / 180d · 5-Yr Lapse",
+          "Felony: NO <=7 yrs · NO Lifetime Fraud/Dishonesty",
+          "Temporary Authority: Max 120d (1yr Bank / 30d State)",
+          "State Fine <=$25k/violation · Quarterly MCR · Surety Bond",
+          "MU1 Co · MU2 Control · MU3 Branch · MU4 MLO",
+          "Ethics, Fraud, Ads & Retention",
+          "18 USC 1014 Fraud: Up to $1,000,000 & 30 Years Prison",
+          "Schemes: Straw · Air Loan · Silent 2nd · Dual Contract",
+          "Anti-Steering: Low Rate / Low Clean Rate / Low Points",
+          "Retain: 24m MAP · 25m ECOA · 3y LE/HMDA · 5y CD/SAR",
+          "Triggers -> Down + Terms + APR · Simple Rate = Equal APR",
+          "Safeguards: MFA + 30d Breach · BEC Wire = Verify by Phone"
+        ],
+        "orderedText": "Title: SAFE Act Licensing, Anti-Steering, Fraud Red Flags & Retention Ladder\n\nCaption: Visual Uniform State Content & Ethics blueprint unifying 20-hr PE/8-hr CE, Temporary Authority, Anti-Steering Safe Harbor, fraud schemes, and retention/cybersecurity rules.\n\nDescription: Diagram summarizing SAFE Act 20-hour pre-licensing, 8-hour annual CE, 75 percent exam pass score, 30/30/180 retake waits, 120-day Temporary Authority, $25,000 state penalty, Anti-Steering three options, 18 USC 1014 $1M and 30-year fraud penalties, and the 24-month, 25-month, 3-year, and 5-year federal record retention ladder plus GLBA Safeguards MFA and BEC wire verification.\n\nDiagram labels in source reading order:\n1. SAFE Act Licensing, Fraud Prevention & Compliance Ladder\n2. SAFE Act, NMLS & State Authority\n3. PE 20h (3-3-2-12) · CE 8h (3-2-2-1) · Renew Nov 1–Dec 31\n4. Test >=75% · Fail Waits: 30d / 30d / 180d · 5-Yr Lapse\n5. Felony: NO <=7 yrs · NO Lifetime Fraud/Dishonesty\n6. Temporary Authority: Max 120d (1yr Bank / 30d State)\n7. State Fine <=$25k/violation · Quarterly MCR · Surety Bond\n8. MU1 Co · MU2 Control · MU3 Branch · MU4 MLO\n9. Ethics, Fraud, Ads & Retention\n10. 18 USC 1014 Fraud: Up to $1,000,000 & 30 Years Prison\n11. Schemes: Straw · Air Loan · Silent 2nd · Dual Contract\n12. Anti-Steering: Low Rate / Low Clean Rate / Low Points\n13. Retain: 24m MAP · 25m ECOA · 3y LE/HMDA · 5y CD/SAR\n14. Triggers -> Down + Terms + APR · Simple Rate = Equal APR\n15. Safeguards: MFA + 30d Breach · BEC Wire = Verify by Phone"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "6854008f9f33664a5af4c2d13f3e6f50c579b5b1b13a45e3cad72cb37536f5e2",
+        "legacyMetadata": "35dec35750d31ed26215771e83646d21169409d26327d8e84239d4bab16de9a6",
+        "nativeVector": "f9648cb6b4ffcd6cf2580c8d8882c359309d9bf97669f0015721972345845fd9",
+        "orderedLabels": "a27ba057ffe9d89fe0252076c782363e13aabc43eb45071a0a2b26b44446ab7e",
+        "completeTextAlternative": "564fd4cd7d73326b333dab2005d44232f821c50aa80b9449e3eec596f93db811"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

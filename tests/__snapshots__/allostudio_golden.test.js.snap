@@ -70,9 +70,9 @@ exports[`AlloStudio golden exports > pins the linear worksheet bridge export con
   "h2": 0,
   "hidden": 0,
   "images": 0,
-  "length": 1218,
+  "length": 1559,
   "paragraphs": 3,
-  "sha": "5c797ca9b26edeeb",
+  "sha": "d2bc3203551c28b2",
 }
 `;
 
@@ -84,9 +84,9 @@ exports[`AlloStudio golden exports > pins the pixel-faithful accessible HTML exp
   "h2": 1,
   "hidden": 2,
   "images": 1,
-  "length": 2332,
+  "length": 2644,
   "paragraphs": 2,
-  "sha": "71022d4d280b117e",
+  "sha": "d103dd5c76fdb35c",
 }
 `;
 

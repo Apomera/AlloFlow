@@ -9,6 +9,8 @@ const parts = [
   require('./part1.cjs'),
   require('./part2.cjs'),
   require('./part3.cjs'),
+  // Items 241-460, read from the expander's deepening specs.
+  require('./expansion.cjs'),
 ];
 
 const enrichmentParts = [

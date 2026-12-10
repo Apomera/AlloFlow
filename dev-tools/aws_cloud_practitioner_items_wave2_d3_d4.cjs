@@ -250,8 +250,8 @@ const AWS_D3_D4_WAVE2 = [
   // ---- 4.1 Compute Purchasing Models (On-Demand, Savings Plans, Reserved, Spot, Dedicated) (+3 items; ALL 3 with mathCheck) ----
   mk(4, '4.1', 'AW4', 'foundational', 'apply',
     'A startup runs a stateless, fault-tolerant nightly video-transcoding batch job that can safely pause and resume if interrupted with a 2-minute warning. If On-Demand costs $2.40/hr and Amazon EC2 Spot offers an 85% discount, what is the hourly Spot price?',
-    '$0.36/hr (using Amazon EC2 Spot Instances)',
-    ['$2.04/hr (applying only a 15% discount)', '$1.20/hr (50% discount on Dedicated Hosts)', '$0.85/hr (confusing 85% discount with $0.85 rate)'],
+    '$0.36/hr',
+    ['$2.04/hr', '$1.20/hr', '$0.85/hr'],
     'EC2 Spot Instances leverage spare AWS compute capacity at up to 90% off for stateless/interruptible workloads: $2.40 × (1 - 0.85) = $2.40 × 0.15 = $0.36/hr.',
     ['$2.04/hr applies a 15% discount ($2.40 × 0.85) instead of an 85% discount ($2.40 × 0.15).', '$1.20/hr applies 50% off, and Dedicated Hosts are costly single-tenant compliance hosts rather than cheap Spot capacity.', '$0.85/hr confuses the 85% discount percentage with the resulting dollar price per hour.'],
     () => assertClose(2.40 * (1 - 0.85), 0.36, 1e-9, 'aws-w2-4.1-1')),

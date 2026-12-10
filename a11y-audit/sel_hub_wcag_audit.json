@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T12:14:47.063Z",
+  "generatedAt": "2026-12-09T05:16:56.929Z",
   "scope": [
     "SEL Hub shell/catalog",
     "Recent SEL work entry point",
@@ -39,7 +39,7 @@
     {
       "view": "sel-hub-catalog",
       "theme": "light",
-      "renderedBytes": 235406,
+      "renderedBytes": 238040,
       "issueCount": 0,
       "errorCount": 0,
       "warningCount": 0,
@@ -54,7 +54,7 @@
     {
       "view": "sel-hub-catalog",
       "theme": "dark",
-      "renderedBytes": 235416,
+      "renderedBytes": 238050,
       "issueCount": 0,
       "errorCount": 0,
       "warningCount": 0,
@@ -69,7 +69,7 @@
     {
       "view": "sel-hub-catalog",
       "theme": "high-contrast",
-      "renderedBytes": 236234,
+      "renderedBytes": 238868,
       "issueCount": 0,
       "errorCount": 0,
       "warningCount": 0,
@@ -84,7 +84,7 @@
     {
       "view": "sel-hub-catalog",
       "theme": "mobile-high-contrast",
-      "renderedBytes": 236047,
+      "renderedBytes": 238681,
       "issueCount": 0,
       "errorCount": 0,
       "warningCount": 0,

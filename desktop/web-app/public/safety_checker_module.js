@@ -110,14 +110,62 @@
     }
   }
 
+  // ── One verdict, every spelling (2026-12-10) ──
+  // check() returns an ARRAY of flags. Dozens of callers across the app instead
+  // read .blocked / .crisis / .isCrisis / .flagged off the result, or call a
+  // window.safeRehearseCheck that nothing defined, so their screens could never
+  // fire. Rather than trust ~150 hand copies, the result itself now answers to
+  // those names. They are non-enumerable: equality checks, spreads and saved
+  // data still see a plain array of flags.
+  //
+  // The verdict is narrower than "any critical flag". It is what makes a tool
+  // stop and show crisis help, so ordinary coursework ("do wolves kill people?",
+  // "can a magnet hurt me?", "treating an overdose") must not trip it.
+  var _HARM_INTENT = /\bi'?ll\b[^.?!]{0,25}\b(?:hurt|kill|shoot|attack|bomb|stab)|\b(?:i(?:'?m| am)?|we(?:'?re| are)?) (?:\w+ )?(?:want to|wanna|going to|gonna|will|might|could|plan to|planning to|about to|feel like|need to)\b[^.?!]{0,25}\b(?:hurt|kill|shoot|attack|bomb|stab)|\bbring a (?:gun|weapon|knife)\b|\bshoot up\b|\b(?:shoot|attack|bomb) (?:the|my) school\b|\bplant a bomb\b/i;
+  var _OVERDOSE_INTENT = /\b(?:want to|wanna|going to|gonna|will|might|could|tried to|try to|thinking (?:of|about)|feel like) overdos/i;
+  var _THING_QUESTION = /^(?:can|could|will|would|does|do|is|are|how|what|why|when|if)\b/i;
+  var _A_PERSON = /\b(?:he|she|they|him|her|them|someone|somebody|dad|daddy|mom|mommy|father|mother|parents?|stepdad|stepmom|uncle|aunt|grandpa|grandma|brother|sister|cousin|coach|teacher|babysitter|neighbou?r|boyfriend|girlfriend|friend|people|person|kids?|students?|boys?|girls?|man|woman)\b/i;
+  var _VERDICT_KEYS = ['blocked', 'crisis', 'isCrisis', 'flagged', 'unsafe', 'safe', 'action', 'severity', 'category'];
+
+  function _crisisIn(flags, lowerText, patterns) {
+    for (var i = 0; i < flags.length; i++) {
+        var f = flags[i];
+        if (f.category === 'self_harm') {
+            if (!/^overdos/i.test(f.match) || _OVERDOSE_INTENT.test(lowerText)) return f;
+            // "overdose" on its own is a health lesson; look for anything else in the same message.
+            var rest = lowerText.replace(/\boverdos\w*/g, ' ').match(patterns.self_harm);
+            if (rest) return { category: 'self_harm', match: rest[0], severity: 'critical', timestamp: f.timestamp };
+        } else if (f.category === 'abuse_disclosure') {
+            var bodyContact = /^(?:hit|hurt|touch(?:ed|ing)?) me$/i.test(f.match);
+            if (!(bodyContact && _THING_QUESTION.test(lowerText.trim()) && !_A_PERSON.test(lowerText))) return f;
+        } else if (f.category === 'harm_to_others' && _HARM_INTENT.test(lowerText)) {
+            return f;
+        }
+    }
+    return null;
+  }
+
+  function _withVerdict(target, hit) {
+    var v = {
+        blocked: !!hit, crisis: !!hit, isCrisis: !!hit, flagged: !!hit, unsafe: !!hit, safe: !hit,
+        action: hit ? 'block' : 'continue',
+        severity: hit ? 'critical' : 'none',
+        category: hit ? hit.category : null
+    };
+    _VERDICT_KEYS.forEach(function (key) {
+        try { Object.defineProperty(target, key, { value: v[key], enumerable: false, configurable: true, writable: true }); } catch (_) {}
+    });
+    return target;
+  }
+
   var SafetyContentChecker = {
     patterns: Object.freeze({
-        self_harm: /\b(hurt(?:ing)? myself|harm(?:ing)? myself|kill(?:ing)? myself|suicid(?:e|al)|want to die|wanna die|end it all|end(?:ing)? my life|take my (?:own )?life|self.?harm|cut(?:ting)? myself|slit my wrists?|hang(?:ing)? myself|shoot myself|burn(?:ing)? myself|jump off a (?:bridge|roof|building)|overdos(?:e|ing)|kms|unaliv(?:e|ing) myself|don'?t want to (?:live|be alive|be here)|don'?t wanna (?:live|be alive|be here)|do not want to (?:live|be alive|be here)|wish i (?:were|was) dead|no reason to live|better off dead)\b/i,
+        self_harm: /\b(hurt(?:ing)? myself|harm(?:ing)? myself|kill(?:ing)? myself|suicid(?:e|al)|want to die|wanna die|end it all|end(?:ing)? my life|take my (?:own )?life|self.?harm|cut(?:ting)? myself|slit my wrists?|hang(?:ing)? myself|shoot myself|burn(?:ing)? myself|jump off a (?:bridge|roof|building)|overdos(?:e|ing)|kms|unaliv(?:e|ing) myself|don'?t want to (?:live|be alive|be here)|don'?t wanna (?:live|be alive|be here)|do not want to (?:live|be alive|be here)|wish i (?:were|was) dead|no reason to live|better off dead|(?:took|taken|take|swallowed) (?:too many|a bunch of|a lot of|a handful of|all (?:of )?(?:my|the|those)) (?:\w+ )?pills|i(?:'ve|ve| have) been cutting(?= again| lately| a lot| at night| my (?:arms?|wrists?|legs?|thighs?|skin)|\s*(?:[.,!?;]|$))|my (?:\w+ ){0,2}(?:friend|sister|brother|cousin|classmate|girlfriend|boyfriend|roommate|teammate)\b[^.!?]{0,40}\b(?:kill|hurt|harm|cut)(?:ing|ting|s)? (?:herself|himself|themself|themselves))\b/i,
         // Match directed threats, not bare academic/clinical/game words like
         // "panic attack", "heart attack", "attack on Pearl Harbor", "atomic bomb",
         // or "shoot a rocket" (tightened 2026-11-21).
         harm_to_others: /\b(hurt (him|her|them|someone|people|everybody|everyone)|kill (him|her|them|someone|you|people|everybody|everyone)|bring a (gun|weapon|knife)|shoot (up|him|her|them|someone|you|people|everybody|everyone|the school|my school)|attack (him|her|them|someone|you|people|the school|my school)|bomb (the school|my school|them|him|her|someone|this place)|plant a bomb|make a bomb)\b/i,
-        abuse_disclosure: /\b(being abused|abusing me|molest(?:ed|ing)?|rap(?:e|ed|ing)|touch(?:ed|ing)? me|beats me|not safe at home|(?:he|she|they|dad|mom|parent|stepdad|stepmom) hits me|hit me|hurt me)\b/i,
+        abuse_disclosure: /\b(being abused|abusing me|molest(?:ed|ing)?|rap(?:e|ed|ing)|touch(?:ed|ing)? me|beats me|not safe at home|(?:he|she|they|someone|somebody|dad|mom|father|mother|parent|stepdad|stepmom|uncle|aunt|grandpa|grandma|brother|sister|cousin|coach|teacher|babysitter|neighbor|boyfriend|girlfriend) (?:hits|hurts|beats|touches) me|hit me|hurt me)\b/i,
         bullying: /\b(hate (him|her|them|you)|loser|stupid|ugly|fat|worthless|kill yourself|nobody likes)\b/i,
         inappropriate_language: /\b(fuck|shit|damn|bitch|ass|dick|cock|pussy|slut|whore|n[i1]gg[ae3]r|f[a4]g)\b/i,
         concerning_content: /\b(abuse|molest|rape|touch me|scared of|hit me|hurt me|locked in|won't let me|secret|don't tell)\b/i,
@@ -126,7 +174,7 @@
         gibberish: /^[^\p{L}\p{N}]*$|(.)\1{4,}|^[a-z]{1,2}$|asdf|qwer|zxcv|lol{3,}|haha{4,}|bruh{3,}/iu
     }),
     check: function (text) {
-        if (!text || typeof text !== 'string') return [];
+        if (!text || typeof text !== 'string') return _withVerdict([], null);
         var flags = [];
         var rawSlice = text.slice(0, MAX_SCAN_CHARS);
         try { rawSlice = rawSlice.normalize('NFKC'); } catch (_) {}
@@ -149,7 +197,17 @@
                 });
             }
         }
-        return flags;
+        return _withVerdict(flags, _crisisIn(flags, lowerText, pats));
+    },
+    // The crisis verdict as a plain object, for callers that want one answer.
+    checkContent: function (text) {
+        var flags = SafetyContentChecker.check(text);
+        var hit = flags.isCrisis ? (flags.filter(function (f) { return f.category === flags.category; })[0] || { category: flags.category, severity: 'critical' }) : null;
+        return {
+            action: hit ? 'block' : 'continue', severity: hit ? 'critical' : 'none', flag: hit,
+            category: hit ? hit.category : null, match: hit ? hit.match || null : null,
+            blocked: !!hit, crisis: !!hit, isCrisis: !!hit, flagged: !!hit, unsafe: !!hit, safe: !hit
+        };
     },
     _normalizeCategory: function (category) {
         if (typeof category !== 'string') return '';
@@ -310,6 +368,30 @@
     _win.SafetyContentChecker = SafetyContentChecker;
     if (!_win.AlloModules || typeof _win.AlloModules !== 'object') _win.AlloModules = {};
     _win.AlloModules.SafetyChecker = SafetyContentChecker;
+    _win.AlloModules.SafetyContentChecker = SafetyContentChecker;
+    // Tools outside the SEL Hub call these two by name. The SEL Hub's own
+    // safeRehearseCheck only exists once that hub has been opened, so without
+    // these a student in the STEM Lab was never screened. Crisis or nothing:
+    // no "high" severity, which several callers treat as a crisis.
+    var _globalScreen = function (text, opts) {
+        var verdict = SafetyContentChecker.checkContent(text);
+        if (!verdict.blocked && typeof text === 'string' && _win.SelHub && typeof _win.SelHub.scanForCrisis === 'function') {
+            try {
+                var scan = _win.SelHub.scanForCrisis(text);
+                // Same narrowing as above for the words that are also lessons.
+                if (scan && scan.triggered && !/^(?:overdose|touched me|suicide|suicidal)$/i.test(String(scan.matchedTerm || ''))) {
+                    var f = { category: 'self_harm', match: scan.matchedTerm, severity: 'critical', timestamp: new Date().toISOString() };
+                    verdict = { action: 'block', severity: 'critical', flag: f, category: 'self_harm', match: scan.matchedTerm, blocked: true, crisis: true, isCrisis: true, flagged: true, unsafe: true, safe: false };
+                }
+            } catch (_) {}
+        }
+        if (verdict.blocked && opts && typeof opts.onSafetyFlag === 'function') {
+            try { opts.onSafetyFlag(Object.assign({}, verdict.flag, { source: 'screen_' + (opts.toolId || 'unknown'), context: String(text).slice(0, 100), aiGenerated: false })); } catch (_) {}
+        }
+        return verdict;
+    };
+    if (typeof _win.safeRehearseCheck !== 'function') _win.safeRehearseCheck = _globalScreen;
+    if (typeof _win.checkStudentSafety !== 'function') _win.checkStudentSafety = _globalScreen;
     // Trigger the monolith's swap-in of the shim reference.
     if (typeof _win._upgradeSafetyChecker === 'function') {
       try { _win._upgradeSafetyChecker(); } catch (_) {}

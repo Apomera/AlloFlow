@@ -199,7 +199,9 @@ module.exports = {
       var right = choice.text.toLowerCase() === String(item.target).toLowerCase();
       var listen = ctx.el('button', { type: 'button',
         'aria-label': ctx.showLetters ? ctx.fmt(ctx.L.manipulation_listen_word, { word: choice.text }) : ctx.fmt(ctx.L.manipulation_listen_option, { n: n }),
-        on: { click: function () { halt(); ctx.support('optionListens'); ctx.play(choice.audio); } } }, ['▶ ', ctx.L.manipulation_listen]);
+        on: { click: function () { halt(); ctx.support('optionListens'); ctx.play(choice.audio); } } }, ctx.showLetters ? ['▶ ', ctx.L.manipulation_listen]
+        // "Fewer words" (the player's CSS) shows the speaker and the big number in place of these words.
+        : [ctx.el('span', { class: 'fw-tx' }, ['▶ ', ctx.L.manipulation_listen]), ctx.el('span', { class: 'fw-ic fw-spk', 'aria-hidden': 'true' })]);
       var choose = ctx.el('button', { type: 'button', class: 'primary',
         'aria-label': ctx.showLetters ? ctx.fmt(ctx.L.manipulation_choose_word, { word: choice.text }) : ctx.fmt(ctx.L.manipulation_choose_option, { n: n }),
         on: { click: function () {
@@ -220,17 +222,16 @@ module.exports = {
               if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
             }
           }
-        } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: choice.text }) : ctx.fmt(ctx.L.manipulation_option_n, { n: n })]);
+        } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: choice.text }) : ctx.el('span', { class: 'fw-tx', text: ctx.fmt(ctx.L.manipulation_option_n, { n: n }) }),
+        ctx.showLetters ? null : ctx.el('span', { class: 'fw-ic fw-num', 'data-n': String(n), 'aria-hidden': 'true' })]);
       var box = ctx.el('li', { class: 'choice' }, [listen, choose]);
       cards.push({ box: box, choose: choose, right: right });
       list.appendChild(box);
     });
-    ctx.root.appendChild(ctx.el('p', { text: ctx.L.manipulation_prompt }));
-    // The app prints the task card (type + instruction) for every learner.
-    ctx.root.appendChild(ctx.el('p', { class: 'muted', text: item.type === 'deletion' ? ctx.L.manipulation_type_deletion : ctx.L.manipulation_type_substitution }));
-    var cueLine = !ctx.showLetters ? ctx.el('p', { class: 'muted', 'data-manipulation-audio-cue': '', text: 'Listen to the instruction, then choose the new word.' }) : null;
+    // 2026-12-09: one direction line (three said the same thing): taking a sound away, or swapping one.
+    ctx.root.appendChild(ctx.el('p', { 'data-manipulation-direction': '', text: item.type === 'deletion' ? ctx.L.manipulation_type_deletion : ctx.L.manipulation_prompt }));
+    // The app prints the instruction itself too; here it is shown with letters on, else after the answer.
     var instLine = ctx.el('p', { class: 'letters', lang: 'en', hidden: !ctx.showLetters, text: item.instructionText });
-    if (cueLine) ctx.root.appendChild(cueLine);
     ctx.root.appendChild(instLine);
     // Hear all (the player's ctx.hearAll): each choice in turn, marked with its number. The opening already plays them.
     var hear = typeof ctx.hearAll === 'function' ? ctx.hearAll({ before: halt, auto: false,
@@ -265,7 +266,6 @@ module.exports = {
       replay: function () { run(instructionSteps(0)); },
       reveal: function () {
         halt();
-        if (cueLine) cueLine.hidden = true;
         instLine.hidden = false;
         cards.forEach(function (c) {
           c.choose.setAttribute('aria-disabled', 'true');

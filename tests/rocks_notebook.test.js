@@ -46,7 +46,9 @@ function session(rocks = {}, overrides = {}) {
     async file(text, opts = {}) {
       const target = { value: 'chosen.json', files: [{ size: opts.size ?? text.length, text: opts.text || (() => Promise.resolve(text)) }] };
       find('id', 'rk-nb-file').props.onChange({ target });
-      await Promise.resolve(); await Promise.resolve();
+      // 674ad195a5 defers file.text() behind Promise.resolve().then(...) (sync-throw safety), so the
+      // read settles a few microtasks later than the two this helper used to wait.
+      for (let i = 0; i < 8; i++) await Promise.resolve();
       return target;
     },
     backup() {

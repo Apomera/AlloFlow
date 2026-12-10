@@ -194,7 +194,10 @@ describe('the button and the panel', () => {
       // 2026-12-01: unified duplicate Audio speed into Voice speed (0.75x) and organized the 13 groups under 3 tabs (Look | Read | Access).
       ['focus', 'Reading focus', ['Off=true', '1 line=false', '3 lines=false', 'Ruler=false', 'Yellow=true', 'Sky=false', 'Rose=false', 'Mint=false', 'Line=false', 'Slim=true', 'Tall=false']],
       ['speed', 'Voice speed', ['Normal=true', 'Slower (0.75x)=false', 'Very slow=false', 'Faster=false', 'Fastest=false']],
-      ['choices', 'Read the choices when a question opens', ['Off=true', 'On=false']],
+      // 2026-12-09, deliberately: this file hides letters, so Read the choices starts On (its choices show nothing to read).
+      ['choices', 'Read the choices when a question opens', ['Off=false', 'On=true']],
+      // 2026-12-09: Fewer words on screen (owner). Off here: this file was made without the setting.
+      ['fewer', 'Fewer words', ['Off=true', 'On=false']],
       ['directions', 'Spoken directions', ['Every question=true', 'First question only=false']],
       ['sounds', 'Space between sounds', ['Some=true', 'More=false', 'Less=false']],
       ['bold', 'Bold start', ['Off=true', 'On=false']],

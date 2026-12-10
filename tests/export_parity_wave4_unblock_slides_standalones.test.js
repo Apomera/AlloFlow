@@ -166,9 +166,9 @@ describe('Wave 4: Unblock word-sounds, reconcile silent drops & PPTX SKIPPED_TYP
     expect(wsProfile.canExportIms).toBe(true);
     expect(getProfile('word_sounds').canExportHtml).toBe(true);
 
-    // Existing adventure / persona contract untouched
-    expect(getProfile('adventure').canExportHtml).toBe(false);
-    expect(getProfile('adventure').status).toBe('adapter-needed');
+    // Existing persona contract untouched. 2026-12-09: adventure exports a static HTML portfolio.
+    expect(getProfile('adventure').canExportHtml).toBe(true);
+    expect(getProfile('adventure').status).toBe('partial');
     expect(getProfile('persona').canExportHtml).toBe(false);
     expect(getProfile('persona').status).toBe('unsupported');
 

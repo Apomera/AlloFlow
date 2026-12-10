@@ -143,7 +143,9 @@ describe('EPPP legacy retirement contract', () => {
     const libraryBuilder = readWorkspace('dev-tools/build_eppp_learning_library.cjs');
     // Since 2026-08-16 the compatibility entry point is a delegator: every build forwards to the
     // release builder, which verifies the archive before regenerating the EPPP learning library.
-    expect(compatibilityBuilder).toMatch(/\nrun\('build_test_prep_hub_release\.cjs', forwarded\);\s*$/);
+    // The last step is always the release builder: --check (read-only, added 2026-12-09) passes its exit code on,
+    // every real build runs it directly. There is no third path.
+    expect(compatibilityBuilder).toMatch(/\nif \(checkOnly\) \{[^{}]*try \{ run\('build_test_prep_hub_release\.cjs', forwarded\); \} catch \(error\) \{\s*process\.exit\([^\n]+\);\s*\}\s*\} else \{\s*run\('build_test_prep_hub_release\.cjs', forwarded\);\s*\}\s*$/);
     expect(compatibilityBuilder).not.toMatch(/eppp_legacy/i);
     expect(releaseBuilder).toContain('build_eppp_migration_source_archive.cjs');
     expect(releaseBuilder).toContain("'--verify'");

@@ -32,7 +32,8 @@ describe('Wave 38: Step 2-3 Touch Targets, Reading Tools Active Pill Polish, Con
     const mpBuilt = MP.buildMathPracticePacket({ loader: TH, lesson: mpLesson });
     expect(mpBuilt.html).toContain('.lt-panel [aria-pressed=true]:not(:focus-visible){outline:none}');
     expect(mpBuilt.html).toContain('@media (forced-colors:active){[data-tool-group=colors]{display:none!important}.lt-line,.lt-panel [aria-pressed=true]{outline:3px solid Highlight}');
-    expect(Buffer.byteLength(mpBuilt.html, 'utf8')).toBeLessThan(196000);
+    // Re-pinned 2026-12-09 from 196000 (252,918 B; same file as packets_math_practice.test.js): growth from the 12-02 to 12-07 releases (over the old cap on CI too) plus about 7-8 KB of 12-08/09 Packets loader work.
+    expect(Buffer.byteLength(mpBuilt.html, 'utf8')).toBeLessThan(265000);
     expect((await V.verifyPacket(mpBuilt.html)).result).toBe('closed');
   });
 

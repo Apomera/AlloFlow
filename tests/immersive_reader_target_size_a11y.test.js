@@ -10,7 +10,9 @@ describe('immersive reader WCAG 2.5.8 target sizes', () => {
   });
 
   it('uses 24 pixel native background and text color inputs', () => {
-    expect(source.match(/className="w-6 h-6 rounded-full border border-slate-400/g)?.length).toBe(2);
+    // 87e4562163 replaced the two free color pickers with the reading-theme select; if a native
+    // color input comes back it must be re-sized and pinned here again.
+    expect(source).not.toContain('type="color"');
     expect(source).not.toContain('w-5 h-5');
   });
 

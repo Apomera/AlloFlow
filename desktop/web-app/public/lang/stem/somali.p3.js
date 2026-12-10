@@ -22027,7 +22027,6 @@
       "ships_sunk": "Markabyada quustay",
       "naval_coordinates_work_the_same_way_as": "Isuduwayaasha ciidanka badda waxay u shaqeeyaan si la mid ah isuduwayaasha xisaabta. Xaraf + tiro = bar shabakadda ku taal.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron halkan ayuu joogaa!",
       "new_york_ny": "Magaalada New York, NY",
       "london_uk": "London, Boqortooyada Midowday",
       "cairo_egypt": "Qaahira, Masar",

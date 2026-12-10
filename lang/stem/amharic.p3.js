@@ -11626,7 +11626,6 @@
       "ships_sunk": "የሰጠሙ መርከቦች",
       "naval_coordinates_work_the_same_way_as": "የባህር ኃይል መጋጠሚያዎች እንደ የሂሳብ መጋጠሚያዎች ይሰራሉ። ፊደል + ቁጥር = በፍርግርግ ላይ ነጥብ።",
       "portland_me": "ፖርትላንድ፣ ME",
-      "aaron_is_here": "አሮን እዚህ አለ!",
       "new_york_ny": "ኒው ዮርክ፣ NY",
       "london_uk": "ለንደን፣ UK",
       "cairo_egypt": "ካይሮ፣ ግብጽ",

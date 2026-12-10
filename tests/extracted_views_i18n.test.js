@@ -36,11 +36,14 @@ describe('extracted view localization catalog', () => {
     )].sort();
 
     // 119 since the Assignment Center dropped one share_collect call site (catalog follows it).
-    expect(assignmentKeys).toHaveLength(119);
-    expect(directionKeys).toHaveLength(32);
+    // 139 after the 11-14..11-22 Assignment Center passes (274914f9d6..1f75aef80a: 131,
+    // 3886848bbf: 137, 0a7ad5f051: 139); the catalog still equals the call sites below.
+    expect(assignmentKeys).toHaveLength(139);
+    // 40 since 1f75aef80a (11-21) added eight Directions call sites (catalog follows them).
+    expect(directionKeys).toHaveLength(40);
     expect(catalog.ASSIGNMENT_KEYS).toEqual(assignmentKeys);
     expect(catalog.DIRECTION_KEYS).toEqual(directionKeys);
-    expect(catalog.EXTRACTED_VIEW_KEYS).toHaveLength(151);
+    expect(catalog.EXTRACTED_VIEW_KEYS).toHaveLength(179);
     expect(flatten(manifest.ENGLISH_ADDITIONS)).toEqual(expect.objectContaining(english));
   });
 

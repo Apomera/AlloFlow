@@ -33,7 +33,8 @@ describe('AP Calculus AB distractor feedback module', () => {
         seen.add(note);
       });
     });
-    expect(seen.size).toBe(480);
+    // 7a763f7390 grew the pack 160 -> 400 items (1200 distractors).
+    expect(seen.size).toBe(1200);
   }, SLOW);
 
   it('expands short ids and normalizes apostrophe and minus-sign styles', () => {
@@ -48,7 +49,7 @@ describe('AP Calculus AB distractor feedback module', () => {
     expect(feedback.distractorFeedbackFor(feedback.PACK_ID + '-item-009', "Some c in (1,4) has f'(c)=0 instead.")).toBe(curly);
   });
 
-  it('ships in the pack with 480/480 distinct distractor rationales and a QA gate', () => {
+  it('ships in the pack with 1200/1200 distinct distractor rationales and a QA gate', () => {
     const pack = readPack();
     pack.items.forEach((item) => {
       const notes = item.choiceRationales.filter((_, index) => index !== item.answerIndex);
@@ -59,7 +60,7 @@ describe('AP Calculus AB distractor feedback module', () => {
     });
     expect(pack.capabilities.optionLevelFeedback).toBe('authored-per-distractor');
     const coverage = buildApBlueprintCoverage({ pack, library: {} }).testWiseness;
-    expect(coverage.distinctDistractorRationaleCount).toBe(480);
+    expect(coverage.distinctDistractorRationaleCount).toBe(1200);
     expect(coverage.distinctDistractorRationaleCount).toBe(coverage.distractorRationaleCount);
     expect(coverage.advisories).not.toContain('distractor-rationales-repeated');
     expect(fs.readFileSync(qaScriptPath, 'utf8')).toContain("'feedback-specificity'");

@@ -6057,7 +6057,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design/portfolio"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "u1-n1",
+            "label": "Spatial Guiding Question",
+            "detail": "Open 3-D tension driving all 15 digital images (60%)."
+          },
+          {
+            "id": "u1-n2",
+            "label": "Maquettes & Material Tests",
+            "detail": "1:10 prototypes, glaze tiles, and joinery experiments."
+          },
+          {
+            "id": "u1-n3",
+            "label": "Multi-Angle Sequencing",
+            "detail": "3/4 views + crisp details tracing inquiry growth."
+          },
+          {
+            "id": "u1-n4",
+            "label": "Written Evidence (<=1,200c)",
+            "detail": "Links named structural pivots directly to inquiry."
+          }
+        ],
+        "edges": [
+          {
+            "from": "u1-n1",
+            "to": "u1-n2",
+            "label": "tested via",
+            "id": "e1"
+          },
+          {
+            "from": "u1-n2",
+            "to": "u1-n3",
+            "label": "documented in",
+            "id": "e2"
+          },
+          {
+            "from": "u1-n3",
+            "to": "u1-n4",
+            "label": "articulated by",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "u1-n1",
+          "u1-n2",
+          "u1-n3",
+          "u1-n4"
+        ],
+        "shortAlt": "Connects open spatial guiding questions, rapid maquette prototyping, multi-angle process documentation, and concise <=1,200-character written evidence.",
+        "longDescription": "Connects open spatial guiding questions, rapid maquette prototyping, multi-angle process documentation, and concise <=1,200-character written evidence.",
+        "textEquivalent": [
+          "Spatial Guiding Question: Open 3-D tension driving all 15 digital images (60%).",
+          "Maquettes & Material Tests: 1:10 prototypes, glaze tiles, and joinery experiments.",
+          "Multi-Angle Sequencing: 3/4 views + crisp details tracing inquiry growth.",
+          "Written Evidence (<=1,200c): Links named structural pivots directly to inquiry.",
+          "Spatial Guiding Question -> Maquettes & Material Tests: tested via",
+          "Maquettes & Material Tests -> Multi-Angle Sequencing: documented in",
+          "Multi-Angle Sequencing -> Written Evidence (<=1,200c): articulated by"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-3d-diag-02",
@@ -6109,7 +6176,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://www.si.edu/museums/hirshhorn-museum-and-sculpture-garden",
         "https://www.nga.gov/collection/sculpture.html"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "u2-n1",
+            "label": "Mass, Volume & Void",
+            "detail": "Occupied positive bulk vs. pierced negative space."
+          },
+          {
+            "id": "u2-n2",
+            "label": "4 Form Processes & Planes",
+            "detail": "Additive, subtractive, replacement, assemblage; 360° rhythm."
+          },
+          {
+            "id": "u2-n3",
+            "label": "Balance & Kinetics",
+            "detail": "Center of gravity, counterweights (F1d1=F2d2), site fit."
+          },
+          {
+            "id": "u2-n4",
+            "label": "Scale Ratios & Raking Light",
+            "detail": "Linear s -> Area s² -> Volume s³; 45° light models depth."
+          }
+        ],
+        "edges": [
+          {
+            "from": "u2-n1",
+            "to": "u2-n2",
+            "label": "shaped through",
+            "id": "e1"
+          },
+          {
+            "from": "u2-n2",
+            "to": "u2-n3",
+            "label": "stabilized by",
+            "id": "e2"
+          },
+          {
+            "from": "u2-n3",
+            "to": "u2-n4",
+            "label": "scaled & lit via",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "u2-n1",
+          "u2-n2",
+          "u2-n3",
+          "u2-n4"
+        ],
+        "shortAlt": "Maps occupied mass and unoccupied void across additive/subtractive/cast/assemblage forms, asymmetrical balance, square-cube scaling, and raking light.",
+        "longDescription": "Maps occupied mass and unoccupied void across additive/subtractive/cast/assemblage forms, asymmetrical balance, square-cube scaling, and raking light.",
+        "textEquivalent": [
+          "Mass, Volume & Void: Occupied positive bulk vs. pierced negative space.",
+          "4 Form Processes & Planes: Additive, subtractive, replacement, assemblage; 360° rhythm.",
+          "Balance & Kinetics: Center of gravity, counterweights (F1d1=F2d2), site fit.",
+          "Scale Ratios & Raking Light: Linear s -> Area s² -> Volume s³; 45° light models depth.",
+          "Mass, Volume & Void -> 4 Form Processes & Planes: shaped through",
+          "4 Form Processes & Planes -> Balance & Kinetics: stabilized by",
+          "Balance & Kinetics -> Scale Ratios & Raking Light: scaled & lit via"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-3d-diag-03",
@@ -6161,7 +6295,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://www.nga.gov/collection/sculpture.html",
         "https://www.metmuseum.org/toah/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "u3-n1",
+            "label": "Ceramics & Kiln Cones",
+            "detail": "Leather-hard joins, 10-14% shrinkage, Cone 06 < Cone 6 < 10."
+          },
+          {
+            "id": "u3-n2",
+            "label": "Wood, Metal & Armatures",
+            "detail": "Mortise-tenon, annealing; remove steel before firing."
+          },
+          {
+            "id": "u3-n3",
+            "label": "Molds & Lost-Wax Casting",
+            "detail": "Piece/silicone+mother molds, 100:70 plaster, sprues/vents."
+          },
+          {
+            "id": "u3-n4",
+            "label": "Fiber, Models & Wearables",
+            "detail": "Unified assemblage, 1:24 maquettes, ergonomic wearables."
+          }
+        ],
+        "edges": [
+          {
+            "from": "u3-n1",
+            "to": "u3-n2",
+            "label": "contrasts rigid",
+            "id": "e1"
+          },
+          {
+            "from": "u3-n2",
+            "to": "u3-n3",
+            "label": "reproduced via",
+            "id": "e2"
+          },
+          {
+            "from": "u3-n3",
+            "to": "u3-n4",
+            "label": "expands into",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "u3-n1",
+          "u3-n2",
+          "u3-n3",
+          "u3-n4"
+        ],
+        "shortAlt": "Organizes 3-D fabrication across ceramic shrinkage/cones, wood joinery/annealing, undercut piece molds/lost-wax, soft/assemblage unity, and human-scale architecture/wearables.",
+        "longDescription": "Organizes 3-D fabrication across ceramic shrinkage/cones, wood joinery/annealing, undercut piece molds/lost-wax, soft/assemblage unity, and human-scale architecture/wearables.",
+        "textEquivalent": [
+          "Ceramics & Kiln Cones: Leather-hard joins, 10-14% shrinkage, Cone 06 < Cone 6 < 10.",
+          "Wood, Metal & Armatures: Mortise-tenon, annealing; remove steel before firing.",
+          "Molds & Lost-Wax Casting: Piece/silicone+mother molds, 100:70 plaster, sprues/vents.",
+          "Fiber, Models & Wearables: Unified assemblage, 1:24 maquettes, ergonomic wearables.",
+          "Ceramics & Kiln Cones -> Wood, Metal & Armatures: contrasts rigid",
+          "Wood, Metal & Armatures -> Molds & Lost-Wax Casting: reproduced via",
+          "Molds & Lost-Wax Casting -> Fiber, Models & Wearables: expands into"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-3d-diag-04",
@@ -6213,7 +6414,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://www.cdc.gov/niosh/",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design/portfolio"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "u4-n1",
+            "label": "Load Paths & Cantilevers",
+            "detail": "Triangulated bracing, pinned plinths, torque equilibrium."
+          },
+          {
+            "id": "u4-n2",
+            "label": "Surface, Texture & Patina",
+            "detail": "Darkened recesses + satin/burnished ridges clarify planes."
+          },
+          {
+            "id": "u4-n3",
+            "label": "Studio Safety & Disposal",
+            "detail": "Wet-sponge silica control, exhaust hoods, zero sink plaster."
+          },
+          {
+            "id": "u4-n4",
+            "label": "Photo & Originality Ethics",
+            "detail": "Seamless sweep, f/8-f/11, student-authored 3-D forms."
+          }
+        ],
+        "edges": [
+          {
+            "from": "u4-n1",
+            "to": "u4-n2",
+            "label": "finished with",
+            "id": "e1"
+          },
+          {
+            "from": "u4-n2",
+            "to": "u4-n3",
+            "label": "safeguarded by",
+            "id": "e2"
+          },
+          {
+            "from": "u4-n3",
+            "to": "u4-n4",
+            "label": "presented with",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "u4-n1",
+          "u4-n2",
+          "u4-n3",
+          "u4-n4"
+        ],
+        "shortAlt": "Links structural load paths and cantilever balance with expressive patina finishes, wet-method silica/fume safety, seamless multi-angle photography, and originality ethics.",
+        "longDescription": "Links structural load paths and cantilever balance with expressive patina finishes, wet-method silica/fume safety, seamless multi-angle photography, and originality ethics.",
+        "textEquivalent": [
+          "Load Paths & Cantilevers: Triangulated bracing, pinned plinths, torque equilibrium.",
+          "Surface, Texture & Patina: Darkened recesses + satin/burnished ridges clarify planes.",
+          "Studio Safety & Disposal: Wet-sponge silica control, exhaust hoods, zero sink plaster.",
+          "Photo & Originality Ethics: Seamless sweep, f/8-f/11, student-authored 3-D forms.",
+          "Load Paths & Cantilevers -> Surface, Texture & Patina: finished with",
+          "Surface, Texture & Patina -> Studio Safety & Disposal: safeguarded by",
+          "Studio Safety & Disposal -> Photo & Originality Ethics: presented with"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-3d-diag-05",
@@ -6265,7 +6533,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design/portfolio",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "u5-n1",
+            "label": "Studio Critique Diagnosis",
+            "detail": "Audit 360° silhouette, voids, seams, and concept fit."
+          },
+          {
+            "id": "u5-n2",
+            "label": "Intentional 3-D Revision",
+            "detail": "Refine structure, balance, and surface finish purposefully."
+          },
+          {
+            "id": "u5-n3",
+            "label": "Selected Works (5×2 = 10)",
+            "detail": "Digital-only curation pairing 3/4 view + detail/alt view."
+          },
+          {
+            "id": "u5-n4",
+            "label": "H×W×D & <=100c Metadata",
+            "detail": "Precise dimensions, materials, processes, and ideas."
+          }
+        ],
+        "edges": [
+          {
+            "from": "u5-n1",
+            "to": "u5-n2",
+            "label": "drives focused",
+            "id": "e1"
+          },
+          {
+            "from": "u5-n2",
+            "to": "u5-n3",
+            "label": "culminates in",
+            "id": "e2"
+          },
+          {
+            "from": "u5-n3",
+            "to": "u5-n4",
+            "label": "anchored by",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "u5-n1",
+          "u5-n2",
+          "u5-n3",
+          "u5-n4"
+        ],
+        "shortAlt": "Integrates descriptive studio critique and targeted structural revision into 5 standout Selected Works (2 views each = 10 digital images) with crisp H×W×D and <=100c metadata.",
+        "longDescription": "Integrates descriptive studio critique and targeted structural revision into 5 standout Selected Works (2 views each = 10 digital images) with crisp H×W×D and <=100c metadata.",
+        "textEquivalent": [
+          "Studio Critique Diagnosis: Audit 360° silhouette, voids, seams, and concept fit.",
+          "Intentional 3-D Revision: Refine structure, balance, and surface finish purposefully.",
+          "Selected Works (5×2 = 10): Digital-only curation pairing 3/4 view + detail/alt view.",
+          "H×W×D & <=100c Metadata: Precise dimensions, materials, processes, and ideas.",
+          "Studio Critique Diagnosis -> Intentional 3-D Revision: drives focused",
+          "Intentional 3-D Revision -> Selected Works (5×2 = 10): culminates in",
+          "Selected Works (5×2 = 10) -> H×W×D & <=100c Metadata: anchored by"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     }
   ],
   "diagramPlacements": [
@@ -6428,7 +6763,97 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design/portfolio"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sustained investigation (ap 3-d)",
+          "sustained investigation",
+          "ap 3-d"
+        ],
+        "occurrenceCount": 10,
+        "chapterIds": [
+          "ap-3d-ch-01",
+          "ap-3d-ch-03",
+          "ap-3d-ch-04",
+          "ap-3d-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-3d-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation in 3-D — Spatial Inquiry, Iteration & Documentation",
+            "domainId": "ap-3d-u1",
+            "sectionId": "ap-3d-ch-01-sec-01",
+            "sectionHeading": "1.1-1.2 Guiding Spatial Questions, 15-Image Scope & Iterative Maquettes",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-3d-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation in 3-D — Spatial Inquiry, Iteration & Documentation",
+            "domainId": "ap-3d-u1",
+            "sectionId": "ap-3d-ch-01-sec-02",
+            "sectionHeading": "1.3 Written Evidence Strategy Within the 1,200-Character Limit",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-3d-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation in 3-D — Spatial Inquiry, Iteration & Documentation",
+            "domainId": "ap-3d-u1",
+            "sectionId": "ap-3d-ch-01-sec-03",
+            "sectionHeading": "1.4 Sequencing 3-D Progression, Multi-Angle Views & Process Clarity",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-3d-ch-03",
+            "chapterTitle": "Unit 3: Sculptural, Ceramic, Architectural & Wearable/Industrial Materials & Craft",
+            "domainId": "ap-3d-u3",
+            "sectionId": "ap-3d-ch-03-sec-04",
+            "sectionHeading": "3.5 Architectural Maquettes, Spatial Circulation, Jewelry & Industrial Ergonomics",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-3d-ch-04",
+            "chapterTitle": "Unit 4: Surface, Structural Integrity, Safety & Ethical Attribution",
+            "domainId": "ap-3d-u4",
+            "sectionId": "ap-3d-ch-04-sec-03",
+            "sectionHeading": "4.4 Multi-Angle Studio Photography, Raking Light & Neutral Backdrops",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-3d-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & 3-D Selected Works Curation",
+            "domainId": "ap-3d-u5",
+            "sectionId": "ap-3d-ch-05-sec-01",
+            "sectionHeading": "5.1-5.2 3-D Selected Works (5 Works × 2 Views = 10 Images) & Material-Process-Idea Synthesis",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-3d-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & 3-D Selected Works Curation",
+            "domainId": "ap-3d-u5",
+            "sectionId": "ap-3d-ch-05-sec-02",
+            "sectionHeading": "5.3 Holistic Rubric Alignment & 3-D vs. 2-D Portfolio Distinction",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-3d-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & 3-D Selected Works Curation",
+            "domainId": "ap-3d-u5",
+            "sectionId": "ap-3d-ch-05-sec-03",
+            "sectionHeading": "5.4 Structured Studio Critique, Structural Revision & Risk-Taking Refinement",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-3d-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & 3-D Selected Works Curation",
+            "domainId": "ap-3d-u5",
+            "sectionId": "ap-3d-ch-05-sec-04",
+            "sectionHeading": "5.5 Concise Written Commentary: Dimensions (H×W×D), Materials, Processes & Ideas",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-3d-gloss-02",
@@ -6440,7 +6865,37 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design/portfolio"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "maquette"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-3d-ch-01",
+          "ap-3d-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-3d-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation in 3-D — Spatial Inquiry, Iteration & Documentation",
+            "domainId": "ap-3d-u1",
+            "sectionId": "ap-3d-ch-01-sec-01",
+            "sectionHeading": "1.1-1.2 Guiding Spatial Questions, 15-Image Scope & Iterative Maquettes",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-3d-ch-03",
+            "chapterTitle": "Unit 3: Sculptural, Ceramic, Architectural & Wearable/Industrial Materials & Craft",
+            "domainId": "ap-3d-u3",
+            "sectionId": "ap-3d-ch-03-sec-04",
+            "sectionHeading": "3.5 Architectural Maquettes, Spatial Circulation, Jewelry & Industrial Ergonomics",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-3d-gloss-03",
@@ -6452,7 +6907,37 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design/portfolio"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "guiding question"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-3d-ch-01",
+          "ap-3d-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-3d-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation in 3-D — Spatial Inquiry, Iteration & Documentation",
+            "domainId": "ap-3d-u1",
+            "sectionId": "ap-3d-ch-01-sec-01",
+            "sectionHeading": "1.1-1.2 Guiding Spatial Questions, 15-Image Scope & Iterative Maquettes",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-3d-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & 3-D Selected Works Curation",
+            "domainId": "ap-3d-u5",
+            "sectionId": "ap-3d-ch-05-sec-03",
+            "sectionHeading": "5.4 Structured Studio Critique, Structural Revision & Risk-Taking Refinement",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-3d-gloss-04",
@@ -6464,7 +6949,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design/portfolio"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "process documentation"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-3d-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-3d-ch-04",
+            "chapterTitle": "Unit 4: Surface, Structural Integrity, Safety & Ethical Attribution",
+            "domainId": "ap-3d-u4",
+            "sectionId": "ap-3d-ch-04-sec-04",
+            "sectionHeading": "4.5 Originality, Appropriation Boundaries & Ethical Attribution in 3-D Portfolios",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-3d-gloss-05",
@@ -6500,7 +7006,72 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://www.si.edu/museums/hirshhorn-museum-and-sculpture-garden",
         "https://www.nga.gov/collection/sculpture.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "mass vs. volume",
+          "mass",
+          "volume"
+        ],
+        "occurrenceCount": 12,
+        "chapterIds": [
+          "ap-3d-ch-02",
+          "ap-3d-ch-04",
+          "ap-3d-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-3d-ch-02",
+            "chapterTitle": "Unit 2: 3-D Design Principles — Mass, Volume, Void, Space, Plane & Scale",
+            "domainId": "ap-3d-u2",
+            "sectionId": "ap-3d-ch-02-sec-01",
+            "sectionHeading": "2.1-2.2 Mass, Volume, Void & Additive, Subtractive, Replacement & Assemblage Methods",
+            "occurrences": 5
+          },
+          {
+            "chapterId": "ap-3d-ch-02",
+            "chapterTitle": "Unit 2: 3-D Design Principles — Mass, Volume, Void, Space, Plane & Scale",
+            "domainId": "ap-3d-u2",
+            "sectionId": "ap-3d-ch-02-sec-03",
+            "sectionHeading": "2.4 Balance, Kinetic Articulation & Site-Specific Installation",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-3d-ch-02",
+            "chapterTitle": "Unit 2: 3-D Design Principles — Mass, Volume, Void, Space, Plane & Scale",
+            "domainId": "ap-3d-u2",
+            "sectionId": "ap-3d-ch-02-sec-04",
+            "sectionHeading": "2.5 Proportion, Human Scale, Ratio Scaling & Light-Shadow Modeling",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-3d-ch-04",
+            "chapterTitle": "Unit 4: Surface, Structural Integrity, Safety & Ethical Attribution",
+            "domainId": "ap-3d-u4",
+            "sectionId": "ap-3d-ch-04-sec-04",
+            "sectionHeading": "4.5 Originality, Appropriation Boundaries & Ethical Attribution in 3-D Portfolios",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-3d-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & 3-D Selected Works Curation",
+            "domainId": "ap-3d-u5",
+            "sectionId": "ap-3d-ch-05-sec-02",
+            "sectionHeading": "5.3 Holistic Rubric Alignment & 3-D vs. 2-D Portfolio Distinction",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-3d-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & 3-D Selected Works Curation",
+            "domainId": "ap-3d-u5",
+            "sectionId": "ap-3d-ch-05-sec-03",
+            "sectionHeading": "5.4 Structured Studio Critique, Structural Revision & Risk-Taking Refinement",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-3d-gloss-08",
@@ -6512,7 +7083,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://www.si.edu/museums/hirshhorn-museum-and-sculpture-garden",
         "https://www.nga.gov/collection/sculpture.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "void (negative space)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-3d-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-3d-ch-02",
+            "chapterTitle": "Unit 2: 3-D Design Principles — Mass, Volume, Void, Space, Plane & Scale",
+            "domainId": "ap-3d-u2",
+            "sectionId": "ap-3d-ch-02-sec-01",
+            "sectionHeading": "2.1-2.2 Mass, Volume, Void & Additive, Subtractive, Replacement & Assemblage Methods",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-3d-gloss-09",
@@ -6536,7 +7128,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://www.si.edu/museums/hirshhorn-museum-and-sculpture-garden",
         "https://www.nga.gov/collection/sculpture.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "high relief (haut-relief)",
+          "high relief",
+          "haut-relief"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-3d-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-3d-ch-02",
+            "chapterTitle": "Unit 2: 3-D Design Principles — Mass, Volume, Void, Space, Plane & Scale",
+            "domainId": "ap-3d-u2",
+            "sectionId": "ap-3d-ch-02-sec-02",
+            "sectionHeading": "2.3 Planes, Linear Elements in Space, Relief Depth & Rhythmic Movement",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-3d-gloss-11",
@@ -6548,7 +7163,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://www.si.edu/museums/hirshhorn-museum-and-sculpture-garden",
         "https://www.nga.gov/collection/sculpture.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "kinetic sculpture"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-3d-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-3d-ch-02",
+            "chapterTitle": "Unit 2: 3-D Design Principles — Mass, Volume, Void, Space, Plane & Scale",
+            "domainId": "ap-3d-u2",
+            "sectionId": "ap-3d-ch-02-sec-03",
+            "sectionHeading": "2.4 Balance, Kinetic Articulation & Site-Specific Installation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-3d-gloss-12",
@@ -6608,7 +7244,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://www.nga.gov/collection/sculpture.html",
         "https://www.metmuseum.org/toah/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "annealing"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-3d-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-3d-ch-03",
+            "chapterTitle": "Unit 3: Sculptural, Ceramic, Architectural & Wearable/Industrial Materials & Craft",
+            "domainId": "ap-3d-u3",
+            "sectionId": "ap-3d-ch-03-sec-01",
+            "sectionHeading": "3.1-3.2 Ceramics (Shrinkage, Cones, Glaze) & Wood/Metal Joinery and Armatures",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-3d-gloss-17",
@@ -6632,7 +7289,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://www.nga.gov/collection/sculpture.html",
         "https://www.metmuseum.org/toah/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "lost-wax casting (cire perdue)",
+          "lost-wax casting",
+          "cire perdue"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-3d-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-3d-ch-03",
+            "chapterTitle": "Unit 3: Sculptural, Ceramic, Architectural & Wearable/Industrial Materials & Craft",
+            "domainId": "ap-3d-u3",
+            "sectionId": "ap-3d-ch-03-sec-02",
+            "sectionHeading": "3.3 Mold-Making, Plaster/Resin/Lost-Wax Casting & Undercut Strategy",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-3d-gloss-19",
@@ -6656,7 +7336,45 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://www.cdc.gov/niosh/",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design/portfolio"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "patina"
+        ],
+        "occurrenceCount": 7,
+        "chapterIds": [
+          "ap-3d-ch-01",
+          "ap-3d-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-3d-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation in 3-D — Spatial Inquiry, Iteration & Documentation",
+            "domainId": "ap-3d-u1",
+            "sectionId": "ap-3d-ch-01-sec-03",
+            "sectionHeading": "1.4 Sequencing 3-D Progression, Multi-Angle Views & Process Clarity",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-3d-ch-04",
+            "chapterTitle": "Unit 4: Surface, Structural Integrity, Safety & Ethical Attribution",
+            "domainId": "ap-3d-u4",
+            "sectionId": "ap-3d-ch-04-sec-01",
+            "sectionHeading": "4.1-4.2 Structural Integrity, Cantilevers & Expressive Surface/Patina Craft",
+            "occurrences": 5
+          },
+          {
+            "chapterId": "ap-3d-ch-04",
+            "chapterTitle": "Unit 4: Surface, Structural Integrity, Safety & Ethical Attribution",
+            "domainId": "ap-3d-u4",
+            "sectionId": "ap-3d-ch-04-sec-02",
+            "sectionHeading": "4.3 3-D Studio Safety, Silica/Fume Ventilation, PPE & Hazardous Disposal",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-3d-gloss-21",
@@ -6668,7 +7386,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://www.cdc.gov/niosh/",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design/portfolio"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "respirable crystalline silica"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-3d-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-3d-ch-04",
+            "chapterTitle": "Unit 4: Surface, Structural Integrity, Safety & Ethical Attribution",
+            "domainId": "ap-3d-u4",
+            "sectionId": "ap-3d-ch-04-sec-02",
+            "sectionHeading": "4.3 3-D Studio Safety, Silica/Fume Ventilation, PPE & Hazardous Disposal",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-3d-gloss-22",
@@ -6680,7 +7419,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://www.cdc.gov/niosh/",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design/portfolio"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "exothermic resin cure"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-3d-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-3d-ch-04",
+            "chapterTitle": "Unit 4: Surface, Structural Integrity, Safety & Ethical Attribution",
+            "domainId": "ap-3d-u4",
+            "sectionId": "ap-3d-ch-04-sec-02",
+            "sectionHeading": "4.3 3-D Studio Safety, Silica/Fume Ventilation, PPE & Hazardous Disposal",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-3d-gloss-23",
@@ -6716,7 +7476,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design/portfolio",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "3-d selected works (10 images)",
+          "3-d selected works",
+          "10 images"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-3d-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-3d-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & 3-D Selected Works Curation",
+            "domainId": "ap-3d-u5",
+            "sectionId": "ap-3d-ch-05-sec-01",
+            "sectionHeading": "5.1-5.2 3-D Selected Works (5 Works × 2 Views = 10 Images) & Material-Process-Idea Synthesis",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-3d-gloss-26",
@@ -6728,7 +7511,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design/portfolio",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "materials-processes-ideas synthesis"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-3d-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-3d-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & 3-D Selected Works Curation",
+            "domainId": "ap-3d-u5",
+            "sectionId": "ap-3d-ch-05-sec-01",
+            "sectionHeading": "5.1-5.2 3-D Selected Works (5 Works × 2 Views = 10 Images) & Material-Process-Idea Synthesis",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-3d-gloss-27",
@@ -6752,7 +7556,36 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design/portfolio",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "intentional revision"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-3d-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-3d-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & 3-D Selected Works Curation",
+            "domainId": "ap-3d-u5",
+            "sectionId": "ap-3d-ch-05-sec-02",
+            "sectionHeading": "5.3 Holistic Rubric Alignment & 3-D vs. 2-D Portfolio Distinction",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-3d-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & 3-D Selected Works Curation",
+            "domainId": "ap-3d-u5",
+            "sectionId": "ap-3d-ch-05-sec-03",
+            "sectionHeading": "5.4 Structured Studio Critique, Structural Revision & Risk-Taking Refinement",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-3d-gloss-29",
@@ -6776,7 +7609,162 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design/portfolio",
         "https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "3-d vs. 2-d portfolio fit",
+          "3-d",
+          "2-d portfolio fit"
+        ],
+        "occurrenceCount": 36,
+        "chapterIds": [
+          "ap-3d-ch-01",
+          "ap-3d-ch-02",
+          "ap-3d-ch-03",
+          "ap-3d-ch-04",
+          "ap-3d-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-3d-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation in 3-D — Spatial Inquiry, Iteration & Documentation",
+            "domainId": "ap-3d-u1",
+            "sectionId": "ap-3d-ch-01-sec-01",
+            "sectionHeading": "1.1-1.2 Guiding Spatial Questions, 15-Image Scope & Iterative Maquettes",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-3d-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation in 3-D — Spatial Inquiry, Iteration & Documentation",
+            "domainId": "ap-3d-u1",
+            "sectionId": "ap-3d-ch-01-sec-02",
+            "sectionHeading": "1.3 Written Evidence Strategy Within the 1,200-Character Limit",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-3d-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation in 3-D — Spatial Inquiry, Iteration & Documentation",
+            "domainId": "ap-3d-u1",
+            "sectionId": "ap-3d-ch-01-sec-03",
+            "sectionHeading": "1.4 Sequencing 3-D Progression, Multi-Angle Views & Process Clarity",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-3d-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation in 3-D — Spatial Inquiry, Iteration & Documentation",
+            "domainId": "ap-3d-u1",
+            "sectionId": "ap-3d-ch-01-sec-04",
+            "sectionHeading": "1.5 Visual Research, Cultural Context & Originality in 3-D Inquiry",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "ap-3d-ch-02",
+            "chapterTitle": "Unit 2: 3-D Design Principles — Mass, Volume, Void, Space, Plane & Scale",
+            "domainId": "ap-3d-u2",
+            "sectionId": "ap-3d-ch-02-sec-01",
+            "sectionHeading": "2.1-2.2 Mass, Volume, Void & Additive, Subtractive, Replacement & Assemblage Methods",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-3d-ch-02",
+            "chapterTitle": "Unit 2: 3-D Design Principles — Mass, Volume, Void, Space, Plane & Scale",
+            "domainId": "ap-3d-u2",
+            "sectionId": "ap-3d-ch-02-sec-02",
+            "sectionHeading": "2.3 Planes, Linear Elements in Space, Relief Depth & Rhythmic Movement",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-3d-ch-02",
+            "chapterTitle": "Unit 2: 3-D Design Principles — Mass, Volume, Void, Space, Plane & Scale",
+            "domainId": "ap-3d-u2",
+            "sectionId": "ap-3d-ch-02-sec-04",
+            "sectionHeading": "2.5 Proportion, Human Scale, Ratio Scaling & Light-Shadow Modeling",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-3d-ch-03",
+            "chapterTitle": "Unit 3: Sculptural, Ceramic, Architectural & Wearable/Industrial Materials & Craft",
+            "domainId": "ap-3d-u3",
+            "sectionId": "ap-3d-ch-03-sec-03",
+            "sectionHeading": "3.4 Fiber Sculpture, Soft Form, Found-Object Assemblage & Sustainability",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-3d-ch-03",
+            "chapterTitle": "Unit 3: Sculptural, Ceramic, Architectural & Wearable/Industrial Materials & Craft",
+            "domainId": "ap-3d-u3",
+            "sectionId": "ap-3d-ch-03-sec-04",
+            "sectionHeading": "3.5 Architectural Maquettes, Spatial Circulation, Jewelry & Industrial Ergonomics",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-3d-ch-04",
+            "chapterTitle": "Unit 4: Surface, Structural Integrity, Safety & Ethical Attribution",
+            "domainId": "ap-3d-u4",
+            "sectionId": "ap-3d-ch-04-sec-01",
+            "sectionHeading": "4.1-4.2 Structural Integrity, Cantilevers & Expressive Surface/Patina Craft",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-3d-ch-04",
+            "chapterTitle": "Unit 4: Surface, Structural Integrity, Safety & Ethical Attribution",
+            "domainId": "ap-3d-u4",
+            "sectionId": "ap-3d-ch-04-sec-02",
+            "sectionHeading": "4.3 3-D Studio Safety, Silica/Fume Ventilation, PPE & Hazardous Disposal",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "ap-3d-ch-04",
+            "chapterTitle": "Unit 4: Surface, Structural Integrity, Safety & Ethical Attribution",
+            "domainId": "ap-3d-u4",
+            "sectionId": "ap-3d-ch-04-sec-03",
+            "sectionHeading": "4.4 Multi-Angle Studio Photography, Raking Light & Neutral Backdrops",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-3d-ch-04",
+            "chapterTitle": "Unit 4: Surface, Structural Integrity, Safety & Ethical Attribution",
+            "domainId": "ap-3d-u4",
+            "sectionId": "ap-3d-ch-04-sec-04",
+            "sectionHeading": "4.5 Originality, Appropriation Boundaries & Ethical Attribution in 3-D Portfolios",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "ap-3d-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & 3-D Selected Works Curation",
+            "domainId": "ap-3d-u5",
+            "sectionId": "ap-3d-ch-05-sec-01",
+            "sectionHeading": "5.1-5.2 3-D Selected Works (5 Works × 2 Views = 10 Images) & Material-Process-Idea Synthesis",
+            "occurrences": 5
+          },
+          {
+            "chapterId": "ap-3d-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & 3-D Selected Works Curation",
+            "domainId": "ap-3d-u5",
+            "sectionId": "ap-3d-ch-05-sec-02",
+            "sectionHeading": "5.3 Holistic Rubric Alignment & 3-D vs. 2-D Portfolio Distinction",
+            "occurrences": 6
+          },
+          {
+            "chapterId": "ap-3d-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & 3-D Selected Works Curation",
+            "domainId": "ap-3d-u5",
+            "sectionId": "ap-3d-ch-05-sec-03",
+            "sectionHeading": "5.4 Structured Studio Critique, Structural Revision & Risk-Taking Refinement",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-3d-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & 3-D Selected Works Curation",
+            "domainId": "ap-3d-u5",
+            "sectionId": "ap-3d-ch-05-sec-04",
+            "sectionHeading": "5.5 Concise Written Commentary: Dimensions (H×W×D), Materials, Processes & Ideas",
+            "occurrences": 1
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [

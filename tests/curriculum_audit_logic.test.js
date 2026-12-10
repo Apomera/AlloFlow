@@ -203,7 +203,9 @@ describe('curriculum audit audio, language, scope, and standards', () => {
       { type: 'analysis', data: { originalText: 'La fotosíntesis transforma energía para las plantas.' } }
     ], '5', 'es');
     expect(result.auditedTextWords).toBeGreaterThan(0);
-    expect(result.status).toBe('Not evaluated');
+    // Left out of the score (since 2026-12-09), so it no longer makes every non-English audit provisional.
+    expect(result.status).toBe('Not applicable');
+    expect(result.notApplicable).toBe(true);
     expect(result.notEvaluated).toBe(true);
     expect(result.tier2Count).toBeNull();
   });
@@ -333,14 +335,15 @@ describe('curriculum audit report WCAG regressions', () => {
     expect(reportSource).toContain('el.focus({ preventScroll: true })');
     expect(reportSource).toContain("prefers-reduced-motion: reduce");
     expect(reportSource).toContain('Provisional curriculum readiness score:');
-    expect(reportSource).toContain('role="img" aria-label={\'Quiz DOK distribution:');
+    // 0a7ad5f051 routed these strings through _alloW2T.
+    expect(reportSource).toContain('role="img" aria-label={(_alloW2T("alignment_report.ui.quiz_dok_distribution_level_1_recall", "Quiz DOK distribution: Level 1 recall")');
     expect(reportSource).toContain('not a WCAG conformance assessment');
     expect(reportSource).toContain('function AudioCoverageSummary');
     expect(reportSource).toContain('App-wide read aloud');
     expect(reportSource).toContain('Dedicated read-aloud controls');
     expect(reportSource).toContain('How scoring works');
     expect(reportSource).toContain('aria-label={label + \': \' + status');
-    expect(reportSource).toContain('Selection: ');
+    expect(reportSource).toContain('_alloW2T("alignment_report.ui.selection", "· Selection:") + " ") + c.auditScope.selectionMode');
     expect(reportSource).toContain('print:h-auto');
     expect(reportSource).toContain('var seenRecommendations = new Set()');
     expect(dispatcherSource).toContain('schemaVersion: 5');
@@ -387,7 +390,7 @@ describe('curriculum audit text measurement is fair to structured artifacts and 
 
   it('does not measure a lesson plan as one unbroken passage', () => {
     const result = helpers.computeContentAccessibility([lessonPlan], {}, '5th Grade');
-    expect(result.longestUnbrokenPassage).toBe(70);
+    expect(result.longestUnbrokenPassage).toBe(0); // teacher material
     expect(result.recommendations.some(r => /Longest unbroken passage/.test(r))).toBe(false);
   });
 
@@ -476,10 +479,11 @@ describe('vocabulary fit measures student-facing text fairly', () => {
     expect(result.auditedTextWords).toBe(result.sourceWords);
   });
 
-  it('scales tier expectations from the stated 500-word norm', () => {
-    const result = helpers.computeVocabularyFit([{ id: 's1', type: 'simplified', data: Array.from({ length: 1000 }, () => 'sleep').join(' ') }], '5th Grade', 'English');
-    expect(result.expected.scale).toBe(2);
-    expect(result.expected.tier2).toBe(16);
+  it('never asks for more vocabulary because the lesson is longer', () => {
+    const long = helpers.computeVocabularyFit([{ id: 's1', type: 'simplified', data: Array.from({ length: 9000 }, () => 'sleep').join(' ') }], '5th Grade', 'English');
+    expect(long.status).toBe('Aligned');
+    expect(long.recommendations).toEqual([]);
+    expect(long.expected).toEqual({ band: '3-5', gradeBand: '3-5', maxWords: 10 });
   });
 });
 

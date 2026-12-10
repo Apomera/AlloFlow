@@ -17,7 +17,10 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const LOADER = path.join(ROOT, 'word_sounds_take_home_loader.js');
-const MIRRORS = ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'];
+// app-build and web-app/build are git-ignored build outputs (absent on a fresh CI
+// checkout): check and write them only when built, so --check passes on CI and a
+// plain build never creates a partial mirror. The tracked public copy is required.
+const MIRRORS = ['desktop/web-app/public'].concat(['desktop/app-build', 'desktop/web-app/build'].filter(m => fs.existsSync(path.join(ROOT, m))));
 // Check adapters are not Word Sounds activities: they go into CHECK_ADAPTERS,
 // which the app's take-home dialog never lists.
 const GROUPS = [

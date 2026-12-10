@@ -12,6 +12,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -143,8 +144,10 @@ describe('walkthrough + host wiring pins', () => {
 
   it('ANTI exposes the opener and both ANTI copies carry the bumped module pin', () => {
     expect(ANTI).toContain('window.__alloOpenPdCatalog = (intent)');
-    expect(ANTI).toContain('udl_walkthrough_module.js?v=uw080307');
-    expect(DESKTOP_APP).toContain('udl_walkthrough_module.js?v=uw080307');
+    // The loader pin is the first 8 hex of the built module's sha256, so it changes whenever the module does.
+    const builtPin = createHash('sha256').update(WALKTHROUGH_MODULE.replace(/\r\n/g, '\n')).digest('hex').slice(0, 8);
+    expect(ANTI).toContain('udl_walkthrough_module.js?v=' + builtPin);
+    expect(DESKTOP_APP).toContain('udl_walkthrough_module.js?v=' + builtPin);
     expect(ANTI).not.toContain('uw080306');
     expect(DESKTOP_APP).not.toContain('uw080306');
   });

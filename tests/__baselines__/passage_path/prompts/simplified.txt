@@ -21,9 +21,12 @@
               
               
               
+              
+              
               - Do not use emojis.
               - Remove all hyperlinks and citations.
               - DO NOT emit any "Sources", "References", "Bibliography", "Verified Sources", "Références", "Sources du texte", "Referencias", "Quellen", or equivalent section. The references list is appended automatically by the app — any references section you produce will be discarded and may cause duplicates.
+              
               
               
               

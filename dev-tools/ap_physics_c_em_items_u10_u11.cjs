@@ -30,9 +30,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'A point charge +3q is placed inside a spherical cavity hollowed out of an isolated conducting shell that carries a NET charge of -q. In electrostatic equilibrium, what charges reside on the inner cavity surface and the outer surface of the shell?',
     'Inner surface: -3q; Outer surface: +2q',
     [
-      'Inner surface: -3q; Outer surface: -q (forgets charge conservation)',
-      'Inner surface: +3q; Outer surface: -4q (reverses induced polarity)',
-      'Inner surface: -q; Outer surface: zero (ignores enclosed +3q)',
+      'Inner surface: -3q; Outer surface: -q',
+      'Inner surface: +3q; Outer surface: -4q',
+      'Inner surface: -q; Outer surface: zero',
     ],
     'A Gaussian sphere inside the metal wall has E = 0 -> Q_enc = 0, locking q_inner = -3q; charge conservation on the isolated shell (q_inner + q_outer = -q) then forces q_outer = -q - (-3q) = +2q.',
     [
@@ -114,9 +114,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'A conducting sphere of radius R_1 = 2R carrying initial charge +Q_0 is connected by a long thin wire to a distant initially uncharged conducting sphere of radius R_2 = R. What are their final equilibrium charges Q_1 and Q_2?',
     'Q_1 = (2/3) Q_0 and Q_2 = (1/3) Q_0',
     [
-      'Q_1 = (1/2) Q_0 and Q_2 = (1/2) Q_0 (splits charge equally)',
-      'Q_1 = (4/5) Q_0 and Q_2 = (1/5) Q_0 (scales charge with surface area R^2)',
-      'Q_1 = (1/3) Q_0 and Q_2 = (2/3) Q_0 (assigns more charge to smaller sphere)',
+      'Q_1 = (1/2) Q_0 and Q_2 = (1/2) Q_0',
+      'Q_1 = (4/5) Q_0 and Q_2 = (1/5) Q_0',
+      'Q_1 = (1/3) Q_0 and Q_2 = (2/3) Q_0',
     ],
     'At equilibrium the connected spheres share equal potential k Q_1 / (2R) = k Q_2 / R -> Q_1 = 2 Q_2; combining with Q_1 + Q_2 = Q_0 yields Q_1 = (2/3) Q_0 and Q_2 = (1/3) Q_0.',
     [
@@ -126,11 +126,11 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     ]),
   item(10, '10.2', 'SP2', 'moderate', 'calculate',
     'In the previous equilibrium of two distant wire-connected conducting spheres of radii R_1 = 2R and R_2 = R, what is the ratio of their surface charge densities sigma_2 / sigma_1 (smaller sphere to larger sphere)?',
-    '2 (smaller sphere has twice the surface charge density)',
+    '2',
     [
-      '1/2 (assumes larger charge produces higher surface density)',
-      '1 (assumes equal potential produces equal surface charge density)',
-      '4 (uses inverse area ratio R_1^2 / R_2^2 without charge ratio)',
+      '1/2',
+      '1',
+      '4',
     ],
     'Since E_surf = sigma / eps_0 = V / R and both spheres share equal potential V, sigma scales inversely with radius (sigma ~ 1/R); hence sigma_2 / sigma_1 = R_1 / R_2 = (2R) / R = 2.',
     [
@@ -182,11 +182,11 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     ]),
   item(10, '10.3', 'SP2', 'easy', 'calculate',
     'A parallel-plate air capacitor has plate area A = 0.20 m^2 and separation d = 2.0 mm (eps_0 = 8.85 x 10^-12 F/m). What is its capacitance C?',
-    '8.85 x 10^-10 F (0.885 nF)',
+    '8.85 x 10^-10 F',
     [
-      '8.85 x 10^-13 F (forgets converting 2.0 mm into meters)',
-      '1.77 x 10^-9 F (multiplies by 2 instead of dividing by d)',
-      '3.54 x 10^-12 F (multiplies A and d instead of dividing A / d)',
+      '8.85 x 10^-13 F',
+      '1.77 x 10^-9 F',
+      '3.54 x 10^-12 F',
     ],
     'Applying C = eps_0 A / d = (8.85 x 10^-12 F/m)(0.20 m^2) / (2.0 x 10^-3 m) = 8.85 x 10^-12 * 100 = 8.85 x 10^-10 F = 0.885 nF.',
     [
@@ -198,9 +198,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'A concentric spherical capacitor consists of an inner conducting sphere of radius a = R and an outer conducting shell of radius b = 2R separated by vacuum. What is its capacitance C?',
     '8 pi eps_0 R',
     [
-      '4 pi eps_0 R (reports isolated single-sphere capacitance only)',
-      '2 pi eps_0 R (inverts the factor a b / (b - a))',
-      '16 pi eps_0 R (squares the outer radius factor 2R)',
+      '4 pi eps_0 R',
+      '2 pi eps_0 R',
+      '16 pi eps_0 R',
     ],
     'Integrating E = Q / (4 pi eps_0 r^2) from R to 2R gives Delta V = Q / (8 pi eps_0 R), so C = Q / Delta V = 4 pi eps_0 a b / (b - a) = 4 pi eps_0 (R)(2R) / (2R - R) = 8 pi eps_0 R.',
     [
@@ -212,9 +212,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'A coaxial cylindrical capacitor of length L has inner conductor radius a and outer shell radius b = e * a (where e = 2.718...). What is its capacitance per unit length C / L?',
     '2 pi eps_0',
     [
-      '4 pi eps_0 (uses spherical prefactor instead of cylindrical 2 pi)',
-      '2 pi eps_0 / e (divides by b/a instead of ln(b/a))',
-      'pi eps_0 (omits factor of 2 from cylindrical Gaussian area)',
+      '4 pi eps_0',
+      '2 pi eps_0 / e',
+      'pi eps_0',
     ],
     'Integrating E = lambda / (2 pi eps_0 r) from a to b gives Delta V = (lambda / (2 pi eps_0)) ln(b / a); thus C / L = 2 pi eps_0 / ln(e) = 2 pi eps_0 / 1 = 2 pi eps_0.',
     [
@@ -224,11 +224,11 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     ]),
   item(10, '10.3', 'SP2', 'moderate', 'calculate',
     'A 6.0 uF capacitor and a 3.0 uF capacitor are connected first in SERIES and then in PARALLEL across a 12 V battery. What is the ratio of total energy stored in parallel to total energy stored in series (U_par / U_ser)?',
-    '4.5 (parallel stores 4.5 times more energy)',
+    '4.5',
     [
-      '1.5 (divides larger individual capacitor by smaller)',
-      '2.0 (assumes parallel capacitance is always double series)',
-      '9.0 (squares the capacitance ratio improperly)',
+      '1.5',
+      '2.0',
+      '9.0',
     ],
     'Series capacitance is C_ser = (6 * 3)/(6 + 3) = 2.0 uF and parallel capacitance is C_par = 6 + 3 = 9.0 uF; at the same battery voltage V, U = (1/2) C V^2 scales linearly with C, giving U_par / U_ser = 9.0 / 2.0 = 4.5.',
     [
@@ -240,9 +240,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'A 6.0 uF capacitor and a 3.0 uF capacitor are connected in SERIES across a 12 V battery. What is the potential difference across the 3.0 uF capacitor?',
     '8.0 V',
     [
-      '4.0 V (assigns smaller voltage to smaller capacitance)',
-      '6.0 V (splits battery voltage equally between unequal capacitors)',
-      '12.0 V (treats series capacitors as parallel branches)',
+      '4.0 V',
+      '6.0 V',
+      '12.0 V',
     ],
     'Series capacitors carry identical charge Q = C_eq V = (2.0 uF)(12 V) = 24 uC, so the smaller 3.0 uF capacitor takes the LARGER voltage share V_2 = Q / C_2 = 24 uC / 3.0 uF = 8.0 V.',
     [
@@ -296,9 +296,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'A 4.0 uF capacitor charged to 10 V is disconnected and wired in parallel (positive plate to positive plate) with a 6.0 uF capacitor initially charged to 20 V. What is the final common voltage V_f across both capacitors?',
     '16 V',
     [
-      '15 V (takes simple unweighted average of 10 V and 20 V)',
-      '30 V (adds the two initial voltages like series batteries)',
-      '14 V (weights voltages with reversed capacitance values)',
+      '15 V',
+      '30 V',
+      '14 V',
     ],
     'Conserving total positive-plate charge gives Q_tot = (4.0)(10) + (6.0)(20) = 40 + 120 = 160 uC across C_tot = 4.0 + 6.0 = 10.0 uF, so V_f = 160 uC / 10.0 uF = 16 V.',
     [
@@ -310,9 +310,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'A 4.0 uF capacitor charged to 10 V is wired in parallel with OPPOSITE polarity (positive plate of one to negative plate of the other) to a 6.0 uF capacitor charged to 20 V. What is the final voltage magnitude |V_f| across the pair?',
     '8.0 V',
     [
-      '16 V (adds charges instead of subtracting opposite polarities)',
-      '10 V (subtracts initial voltages without weighting by C)',
-      '5.0 V (takes half of the raw voltage difference)',
+      '16 V',
+      '10 V',
+      '5.0 V',
     ],
     'Connecting opposite plates cancels opposite charges, leaving net charge |Q_net| = |(6.0)(20) - (4.0)(10)| = |120 - 40| = 80 uC across C_tot = 10.0 uF, yielding |V_f| = 80 uC / 10.0 uF = 8.0 V.',
     [
@@ -322,11 +322,11 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     ]),
   item(10, '10.3', 'SP2', 'hard', 'calculate',
     'In vacuum, an electric field has magnitude E = 1.0 x 10^6 V/m inside a volume of 2.0 x 10^-3 m^3 (eps_0 = 8.85 x 10^-12 F/m). Using u_E = (1/2) eps_0 E^2, how much total electrostatic energy is stored in this volume?',
-    '8.85 x 10^-3 J (8.85 mJ)',
+    '8.85 x 10^-3 J',
     [
-      '1.77 x 10^-2 J (omits the 1/2 factor in field energy density)',
-      '4.43 x 10^-3 J (forgets multiplying by the 2.0 x 10^-3 m^3 volume)',
-      '8.85 x 10^-9 J (forgets to square E = 10^6 V/m)',
+      '1.77 x 10^-2 J',
+      '4.43 x 10^-3 J',
+      '8.85 x 10^-9 J',
     ],
     'Energy density is u_E = (1/2)(8.85 x 10^-12)(10^6)^2 = 4.425 J/m^3; multiplying by volume 2.0 x 10^-3 m^3 yields U = 8.85 x 10^-3 J = 8.85 mJ.',
     [
@@ -366,9 +366,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'A parallel-plate capacitor of initial vacuum capacitance C_0 has half its plate AREA filled with a dielectric of constant kappa = 3 and the other half left air (kappa = 1). What is its equivalent capacitance C_eq?',
     '2.0 C_0',
     [
-      '1.5 C_0 (combines side-by-side halves as series capacitors)',
-      '4.0 C_0 (forgets each half covers only area A / 2)',
-      '3.0 C_0 (applies kappa = 3 across the entire plate area)',
+      '1.5 C_0',
+      '4.0 C_0',
+      '3.0 C_0',
     ],
     'Side-by-side dielectric regions share the exact same potential difference Delta V and act as two parallel capacitors of area A/2: C_eq = (1/2) C_0 + (1/2)(3 C_0) = 2.0 C_0.',
     [
@@ -380,9 +380,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'A parallel-plate capacitor with gap d and base capacitance C_0 has a kappa = 3 dielectric slab inserted into half its gap THICKNESS (d/2), leaving the other d/2 air. What is C_eq?',
     '1.5 C_0',
     [
-      '2.0 C_0 (combines stacked layers as parallel capacitors)',
-      '0.75 C_0 (forgets each half-thickness layer doubles base C to 2 C_0)',
-      '3.0 C_0 (ignores the remaining air gap thickness d/2)',
+      '2.0 C_0',
+      '0.75 C_0',
+      '3.0 C_0',
     ],
     'Stacked layers carry equal charge Q and act in series: air layer C_1 = eps_0 A / (d/2) = 2 C_0 and dielectric layer C_2 = 3(2 C_0) = 6 C_0, combining to C_eq = (2 * 6)/(2 + 6) C_0 = 1.5 C_0.',
     [
@@ -406,11 +406,11 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     ]),
   item(10, '10.4', 'SP2', 'hard', 'calculate',
     'A parallel-plate capacitor holds free charge density sigma_f on its plates while filled with a dielectric of constant kappa = 5. What is the ratio of induced bound surface charge density to free charge density (|sigma_b| / sigma_f)?',
-    '4/5 (0.80)',
+    '4/5',
     [
-      '1/5 (0.20 — reports reduced net field ratio E / E_0 instead)',
-      '1 (1.00 — describes a perfect metallic conductor, kappa -> inf)',
-      '5/4 (1.25 — exceeds free charge density unphysically)',
+      '1/5',
+      '1',
+      '5/4',
     ],
     'Since E_net = (sigma_f - |sigma_b|) / eps_0 = sigma_f / (kappa eps_0), solving gives |sigma_b| / sigma_f = 1 - 1 / kappa = 1 - 1/5 = 4/5 = 0.80.',
     [
@@ -422,9 +422,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'Two identical capacitors C_1 = C_2 = C are wired in SERIES across a battery of voltage V_0. A dielectric of constant kappa = 3 is then inserted completely into C_1 while the battery remains connected. What is the new voltage across C_2 (the air capacitor)?',
     '(3/4) V_0',
     [
-      '(1/4) V_0 (reports voltage across dielectric-filled C_1 instead)',
-      '(1/2) V_0 (assumes battery keeps voltages split 50/50)',
-      '(2/3) V_0 (uses ratio 2/3 instead of 3/(3 + 1))',
+      '(1/4) V_0',
+      '(1/2) V_0',
+      '(2/3) V_0',
     ],
     'With C_1 = 3C and C_2 = C in series, both carry identical charge Q = C_eq V_0 = (3/4) C V_0; therefore V_2 = Q / C_2 = (3/4) V_0 (while V_1 drops to V_0 / 4).',
     [
@@ -436,9 +436,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'A parallel-plate capacitor (width w, length L, gap d) has a dielectric slab of constant kappa partially inserted a distance x into the plates (0 < x < L). What is its capacitance C(x) as a function of x?',
     '(eps_0 w / d) [L + (kappa - 1) x]',
     [
-      '(eps_0 w / d) [L + kappa x] (double-counts the air region of length x)',
-      '(eps_0 w / d) [kappa L - x] (assigns kappa to the unfilled air region)',
-      '(eps_0 w L / d) / [1 + (kappa - 1) x / L] (uses series instead of parallel)',
+      '(eps_0 w / d) [L + kappa x]',
+      '(eps_0 w / d) [kappa L - x]',
+      '(eps_0 w L / d) / [1 + (kappa - 1) x / L]',
     ],
     'The filled strip (length x, kappa) and unfilled strip (length L - x, air) sit in parallel: C(x) = (eps_0 w / d)[kappa x + (L - x)] = (eps_0 w / d)[L + (kappa - 1) x], checking C(0) = C_0 and C(L) = kappa C_0 cleanly!',
     [
@@ -464,9 +464,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'Inside a parallel-plate capacitor filled with a uniform dielectric of constant kappa and electric field E, what is the electrostatic field energy density u_E?',
     '(1/2) kappa eps_0 E^2',
     [
-      '(1/2) eps_0 E^2 (omits dielectric polarization energy factor kappa)',
-      '(1/2) eps_0 E^2 / kappa (divides by kappa instead of multiplying)',
-      'kappa eps_0 E^2 (omits the 1/2 prefactor)',
+      '(1/2) eps_0 E^2',
+      '(1/2) eps_0 E^2 / kappa',
+      'kappa eps_0 E^2',
     ],
     'Stored energy U = (1/2) C V^2 = (1/2)(kappa eps_0 A / d)(E d)^2 = [(1/2) kappa eps_0 E^2](A d), proving volumetric energy density inside a linear dielectric equals u_E = (1/2) kappa eps_0 E^2.',
     [
@@ -476,11 +476,11 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     ]),
   item(10, '10.4', 'SP2', 'hard', 'calculate',
     'A spherical capacitor (radii a and b) has a dielectric material whose constant varies radially as kappa(r) = c / r between a and b, so permittivity is eps(r) = eps_0 c / r. What is the radial electric field E(r) between the shells for charge +Q on the inner sphere?',
-    'Q / (4 pi eps_0 c r) (decays as 1 / r instead of 1 / r^2)',
+    'Q / (4 pi eps_0 c r)',
     [
-      'Q / (4 pi eps_0 c r^2) (ignores radial factor in kappa(r) = c / r)',
-      'Q / (4 pi eps_0 c r^3) (multiplies by 1/r instead of dividing)',
-      'Q / (4 pi eps_0 c) (cancels both powers of r improperly)',
+      'Q / (4 pi eps_0 c r^2)',
+      'Q / (4 pi eps_0 c r^3)',
+      'Q / (4 pi eps_0 c)',
     ],
     'Gauss law in a linear dielectric gives oint kappa(r) eps_0 E dot dA = Q_free, so (c / r) eps_0 E (4 pi r^2) = Q, simplifying to 4 pi eps_0 c r E = Q -> E(r) = Q / (4 pi eps_0 c r).',
     [
@@ -508,9 +508,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'Charge passes through a wire cross section according to q(t) = 3 t^3 - 2 t^2 + 5 t (in coulombs, t in seconds). What is the instantaneous electric current I at t = 2.0 s?',
     '33 A',
     [
-      '26 A (evaluates total charge q(2) instead of dq/dt)',
-      '13 A (computes average current q(2) / 2 instead of instantaneous)',
-      '32 A (evaluates second derivative d^2q/dt^2 incorrectly)',
+      '26 A',
+      '13 A',
+      '32 A',
     ],
     'Instantaneous current is I(t) = dq/dt = 9 t^2 - 4 t + 5; substituting t = 2.0 s gives I(2) = 9(4) - 4(2) + 5 = 36 - 8 + 5 = 33 A.',
     [
@@ -522,9 +522,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'A copper wire of cross-sectional area A = 2.0 x 10^-6 m^2 and free electron density n = 8.0 x 10^28 m^-3 carries steady current I = 8.0 A (e = 1.6 x 10^-19 C). What is the electron drift speed v_d?',
     '3.13 x 10^-4 m/s',
     [
-      '3.13 x 10^2 m/s (forgets area exponent 10^-6 in denominator)',
-      '6.25 x 10^-4 m/s (drops area factor 2.0 from denominator)',
-      '1.25 x 10^-3 m/s (multiplies by A instead of dividing properly)',
+      '3.13 x 10^2 m/s',
+      '6.25 x 10^-4 m/s',
+      '1.25 x 10^-3 m/s',
     ],
     'From I = n e A v_d, drift speed is v_d = I / (n e A) = 8.0 / [(8.0 x 10^28)(1.6 x 10^-19)(2.0 x 10^-6)] = 8.0 / 25600 = 3.125 x 10^-4 m/s.',
     [
@@ -536,9 +536,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'A cylindrical conductor of radius R carries axial current with non-uniform current density J(r) = J_0 (1 - r / R) for 0 <= r <= R. What is the total current I carried by the conductor?',
     '(1/3) pi R^2 J_0',
     [
-      '(1/2) pi R^2 J_0 (uses linear midpoint average of J without 2 pi r)',
-      '(2/3) pi R^2 J_0 (corresponds to J(r) = J_0 (r / R) instead)',
-      'pi R^2 J_0 (treats peak axis density J_0 as uniform)',
+      '(1/2) pi R^2 J_0',
+      '(2/3) pi R^2 J_0',
+      'pi R^2 J_0',
     ],
     'Integrating concentric rings gives I = int_0^R J_0 (1 - r/R)(2 pi r dr) = 2 pi J_0 [r^2/2 - r^3/(3R)]_0^R = 2 pi J_0 R^2 (1/2 - 1/3) = (1/3) pi R^2 J_0.',
     [
@@ -578,9 +578,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'A battery of ideal emf = 12.0 V and internal resistance r = 1.5 ohm connects across an external resistor R = 4.5 ohm. What is the terminal potential difference V_term measured across the battery?',
     '9.0 V',
     [
-      '12.0 V (ignores internal voltage drop I r under load)',
-      '3.0 V (reports internal voltage drop I r instead of terminal V)',
-      '6.0 V (splits emf equally regardless of R vs. r ratio)',
+      '12.0 V',
+      '3.0 V',
+      '6.0 V',
     ],
     'Circuit current is I = emf / (R + r) = 12.0 / 6.0 = 2.0 A, so terminal voltage is V_term = emf - I r = 12.0 - (2.0)(1.5) = 9.0 V (matching I R = 2.0 * 4.5 = 9.0 V).',
     [
@@ -590,11 +590,11 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     ]),
   item(11, '11.2', 'SP1', 'moderate', 'interpret',
     'A real battery (emf = 12 V, internal resistance r = 0.5 ohm) is being RECHARGED by a stronger external charger driving current I = 4.0 A backward INTO its positive terminal. What is the terminal voltage across the battery while charging?',
-    '14.0 V (higher than its open-circuit emf)',
+    '14.0 V',
     [
-      '10.0 V (subtracts I r instead of adding during charging)',
-      '12.0 V (remains clamped at ideal emf during charging)',
-      '2.0 V (reports I r voltage drop alone)',
+      '10.0 V',
+      '12.0 V',
+      '2.0 V',
     ],
     'When charging current enters the positive terminal, the external charger must overcome both emf and internal resistance drop, giving V_term = emf + I r = 12 + (4.0)(0.5) = 14.0 V.',
     [
@@ -606,9 +606,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'A student plots measured terminal voltage V_term (vertical axis) against load current I (horizontal axis) for an unknown real battery, obtaining a straight line with y-intercept 9.6 V and slope -0.80 V/A. What are the battery ideal emf and internal resistance r?',
     'emf = 9.6 V and r = 0.80 ohm',
     [
-      'emf = 9.6 V and r = 1.25 ohm (inverts the slope magnitude)',
-      'emf = 12.0 V and r = 0.80 ohm (reports x-intercept as emf)',
-      'emf = 0.80 V and r = 9.6 ohm (swaps intercept and slope)',
+      'emf = 9.6 V and r = 1.25 ohm',
+      'emf = 12.0 V and r = 0.80 ohm',
+      'emf = 0.80 V and r = 9.6 ohm',
     ],
     'Comparing V_term = -r I + emf directly to y = m x + b identifies the vertical intercept (I = 0) as ideal emf = 9.6 V and negative slope -r = -0.80 V/A -> internal resistance r = 0.80 ohm.',
     [
@@ -620,9 +620,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'Three identical resistors R are wired into a triangle (delta), and a battery of voltage V_0 is connected across two of the triangle vertices. What is the equivalent resistance between those two vertices?',
     '(2/3) R',
     [
-      '(3/2) R (inverts parallel combination of R and 2R)',
-      '3 R (adds all three resistors as if purely in series)',
-      'R / 3 (treats all three resistors as purely in parallel)',
+      '(3/2) R',
+      '3 R',
+      'R / 3',
     ],
     'Between any two vertices, one direct resistor R sits in PARALLEL with the other two resistors in series (2R); hence R_eq = (R * 2R) / (R + 2R) = (2/3) R.',
     [
@@ -634,9 +634,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'A uniform cylindrical wire of resistance R_0 is stretched plastically at constant volume until its length triples (L_f = 3 L_0). What is its new electrical resistance?',
     '9 R_0',
     [
-      '3 R_0 (ignores the simultaneous 1/3 reduction in cross-sectional area)',
-      '6 R_0 (adds length factor 3 and area factor 3 instead of multiplying)',
-      'R_0 / 3 (divides resistance by the stretch factor)',
+      '3 R_0',
+      '6 R_0',
+      'R_0 / 3',
     ],
     'Constant metal volume V = A L requires area to shrink to A_0 / 3 when length triples to 3 L_0, so R_f = rho (3 L_0) / (A_0 / 3) = 9 (rho L_0 / A_0) = 9 R_0.',
     [
@@ -662,9 +662,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'Two concentric conducting cylindrical shells of radii a and b (length L) are separated by a weakly conducting ohmic material of resistivity rho. Integrating concentric cylindrical shells in series, what is the radial resistance R between the inner and outer conductors?',
     '(rho / (2 pi L)) ln(b / a)',
     [
-      'rho (b - a) / (2 pi a L) (treats shell area as constant 2 pi a L)',
-      '(rho / (2 pi L)) (1 / a - 1 / b) (uses spherical shell area 4 pi r^2)',
-      '(rho L / (2 pi)) ln(b / a) (places length L in numerator)',
+      'rho (b - a) / (2 pi a L)',
+      '(rho / (2 pi L)) (1 / a - 1 / b)',
+      '(rho L / (2 pi)) ln(b / a)',
     ],
     'Each thin coaxial shell of thickness dr has area 2 pi r L and resistance dR = rho dr / (2 pi r L); integrating from r = a to r = b yields R = (rho / (2 pi L)) ln(b / a).',
     [
@@ -676,9 +676,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'A uniform cylindrical rod of length L and constant cross-sectional area A has resistivity increasing linearly along its length as rho(x) = rho_0 (1 + x / L) from x = 0 to x = L. What is its total resistance R?',
     '(3/2) rho_0 L / A',
     [
-      '2 rho_0 L / A (uses maximum resistivity 2 rho_0 everywhere)',
-      'rho_0 L / A (ignores spatial growth of resistivity)',
-      '(1/2) rho_0 L / A (integrates x / L term without leading 1)',
+      '2 rho_0 L / A',
+      'rho_0 L / A',
+      '(1/2) rho_0 L / A',
     ],
     'Integrating series slices dR = rho(x) dx / A from 0 to L yields R = (rho_0 / A)[x + x^2 / (2 L)]_0^L = (3/2) rho_0 L / A.',
     [
@@ -716,11 +716,11 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     ]),
   item(11, '11.4', 'SP2', 'moderate', 'calculate',
     'A real battery (emf = 12 V, internal resistance r = 3.0 ohm) drives a variable load resistor R. What is the MAXIMUM possible power P_max that can be dissipated in the external load R?',
-    '12 W (at R = 3.0 ohm)',
+    '12 W',
     [
-      '48 W (computes emf^2 / r short-circuit power instead)',
-      '24 W (includes power dissipated inside internal resistance r)',
-      '6.0 W (divides maximum load power by an extra factor of 2)',
+      '48 W',
+      '24 W',
+      '6.0 W',
     ],
     'Maximum power transfer occurs at R = r = 3.0 ohm, where I = 12 / 6 = 2.0 A and P_load = I^2 R = 4 * 3 = 12 W = emf^2 / (4 r) (while another 12 W heats internal r).',
     [
@@ -732,9 +732,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'In a two-loop circuit, a 12 V battery connects through a 4.0 ohm resistor to Node A, a 6.0 V battery connects through a 2.0 ohm resistor to Node A, and a 2.0 ohm resistor runs from Node A to ground (0 V). What is the voltage V_A at Node A?',
     '4.8 V',
     [
-      '6.0 V (sets node voltage equal to the weaker battery voltage)',
-      '9.0 V (takes unweighted average of 12 V and 6 V)',
-      '4.0 V (omits the 12 V branch contribution to KCL)',
+      '6.0 V',
+      '9.0 V',
+      '4.0 V',
     ],
     'Applying Kirchhoff Junction Rule at Node A: (V_A - 12)/4 + (V_A - 6)/2 + V_A/2 = 0 -> (0.25 + 0.5 + 0.5) V_A = 3 + 3 -> 1.25 V_A = 6 -> V_A = 4.8 V.',
     [
@@ -816,9 +816,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'A loop contains two ideal batteries facing each other: emf_1 = 18 V and emf_2 = 6.0 V, in series with resistors R_1 = 2.0 ohm and R_2 = 4.0 ohm. What is the magnitude of the loop current and the power dissipated in R_2?',
     'I = 2.0 A and P_2 = 16 W',
     [
-      'I = 4.0 A and P_2 = 64 W (adds opposing battery emfs to 24 V)',
-      'I = 2.0 A and P_2 = 8.0 W (uses R_1 instead of R_2 for power)',
-      'I = 3.0 A and P_2 = 36 W (omits opposing 6.0 V battery)',
+      'I = 4.0 A and P_2 = 64 W',
+      'I = 2.0 A and P_2 = 8.0 W',
+      'I = 3.0 A and P_2 = 36 W',
     ],
     'Opposing emfs give net driving voltage 18 - 6 = 12 V across total resistance 2 + 4 = 6.0 ohm -> I = 12 / 6 = 2.0 A; power in R_2 is I^2 R_2 = (2.0)^2 (4.0) = 16 W.',
     [
@@ -830,9 +830,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'An uncharged 40 uF capacitor is connected in series with a 50 kOhm resistor and a 10 V ideal battery at t = 0. What is the RC time constant tau and the initial current I(0+)?',
     'tau = 2.0 s and I(0+) = 0.20 mA',
     [
-      'tau = 2.0 ms and I(0+) = 0.20 A (drops kilo/micro unit prefixes)',
-      'tau = 2.0 s and I(0+) = 0 A (treats uncharged C as open circuit)',
-      'tau = 0.80 s and I(0+) = 0.20 mA (divides C by R instead of R C)',
+      'tau = 2.0 ms and I(0+) = 0.20 A',
+      'tau = 2.0 s and I(0+) = 0 A',
+      'tau = 0.80 s and I(0+) = 0.20 mA',
     ],
     'Multiplying tau = R C = (50 x 10^3 ohm)(40 x 10^-6 F) = 2.0 s; at t = 0+ the uncharged capacitor has V_C = 0 (acts as a short wire), so I(0+) = 10 V / 50 kOhm = 0.20 mA.',
     [
@@ -842,11 +842,11 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     ]),
   item(11, '11.5', 'SP2', 'moderate', 'calculate',
     'A charged capacitor discharges through a resistor R with time constant tau = 2.0 s. At what exact time t_1/2 does its stored CHARGE drop to half its initial value Q_0 / 2?',
-    '2.0 ln(2) s (~ 1.39 s)',
+    '2.0 ln(2) s',
     [
-      '1.0 s (assumes linear decay reaches half at tau / 2)',
-      '2.0 s (confuses half-life with 1/e time constant tau)',
-      '2.0 ln(4) s (~ 2.77 s — time to reach quarter charge)',
+      '1.0 s',
+      '2.0 s',
+      '2.0 ln(4) s',
     ],
     'Solving Q_0 e^(-t / tau) = Q_0 / 2 takes natural logarithms: -t / tau = -ln(2) -> t_1/2 = tau ln(2) = 2.0 * 0.693 = 1.39 s.',
     [
@@ -872,9 +872,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'An ideal 10 V battery connects through switch S and series resistor R_1 = 4.0 ohm to a parallel branch containing R_2 = 4.0 ohm and an initially uncharged capacitor C. What is the battery current immediately after closing S (t = 0+) and at steady state (t -> infinity)?',
     'I(0+) = 2.5 A and I(inf) = 1.25 A',
     [
-      'I(0+) = 1.25 A and I(inf) = 2.5 A (swaps t = 0+ and steady state)',
-      'I(0+) = 2.5 A and I(inf) = 0 A (forgets parallel bypass R_2)',
-      'I(0+) = 1.25 A and I(inf) = 1.25 A (ignores capacitor completely)',
+      'I(0+) = 1.25 A and I(inf) = 2.5 A',
+      'I(0+) = 2.5 A and I(inf) = 0 A',
+      'I(0+) = 1.25 A and I(inf) = 1.25 A',
     ],
     'At t = 0+, uncharged C acts as a short circuit across R_2, leaving only R_1 = 4.0 ohm so I(0+) = 10 / 4.0 = 2.5 A; at t -> inf, C acts as an open circuit leaving R_1 + R_2 = 8.0 ohm so I(inf) = 10 / 8.0 = 1.25 A.',
     [
@@ -886,9 +886,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'In the previous circuit (10 V battery, series R_1 = 4.0 ohm, parallel R_2 = 4.0 ohm || C), what is the CHARGING time constant tau_on while switch S is closed, and what is the DISCHARGING time constant tau_off after S is reopened at steady state?',
     'tau_on = (2.0 ohm) C and tau_off = (4.0 ohm) C',
     [
-      'tau_on = (8.0 ohm) C and tau_off = (4.0 ohm) C (adds R_1 + R_2)',
-      'tau_on = (4.0 ohm) C and tau_off = (4.0 ohm) C (ignores R_1 in tau_on)',
-      'tau_on = (2.0 ohm) C and tau_off = (8.0 ohm) C (keeps R_1 after opening S)',
+      'tau_on = (8.0 ohm) C and tau_off = (4.0 ohm) C',
+      'tau_on = (4.0 ohm) C and tau_off = (4.0 ohm) C',
+      'tau_on = (2.0 ohm) C and tau_off = (8.0 ohm) C',
     ],
     'With S closed, zeroing the ideal 10 V battery puts R_1 and R_2 in PARALLEL across C so R_th = 4 || 4 = 2.0 ohm -> tau_on = 2.0 C; after opening S, R_1 disconnects so C discharges through R_2 alone -> tau_off = 4.0 C.',
     [
@@ -900,9 +900,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'In the same circuit (10 V battery, series R_1 = 4.0 ohm, parallel R_2 = 4.0 ohm || C = 6.0 uF), after reaching steady state, switch S is opened. What is the TOTAL thermal energy dissipated in R_2 after S is opened?',
     '75 uJ',
     [
-      '300 uJ (uses full battery 10 V instead of steady V_C = 5.0 V)',
-      '150 uJ (omits the 1/2 factor in U_C = (1/2) C V_C^2)',
-      '37.5 uJ (divides stored capacitor energy by 2 during discharge)',
+      '300 uJ',
+      '150 uJ',
+      '37.5 uJ',
     ],
     'At steady state, voltage divider R_1 = R_2 = 4.0 ohm charges C to V_C = 5.0 V, storing U_C = (1/2)(6.0 uF)(5.0 V)^2 = 75 uJ; after S opens, 100% of this stored 75 uJ dissipates as heat in R_2!',
     [
@@ -942,9 +942,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'A charged 4.0 uF capacitor (initial voltage V_0 = 20 V) discharges through a parallel combination of R_1 = 6.0 ohm and R_2 = 3.0 ohm. What fraction of the initial stored capacitor energy dissipates as heat in the 3.0 ohm resistor?',
     '2/3 of the initial energy',
     [
-      '1/3 of the initial energy (assigns larger heat share to larger R)',
-      '1/2 of the initial energy (splits heat equally between branches)',
-      '4/9 of the initial energy (squares the resistance ratio)',
+      '1/3 of the initial energy',
+      '1/2 of the initial energy',
+      '4/9 of the initial energy',
     ],
     'Both parallel resistors share identical voltage V(t) at every instant, so instantaneous power P = V^2 / R splits INVERSELY with R: P_2 / P_1 = R_1 / R_2 = 6 / 3 = 2, giving the 3.0 ohm resistor 2 / (2 + 1) = 2/3 of total energy!',
     [
@@ -970,9 +970,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'An uncharged capacitor C is charged through resistor R by a 12.0 V battery. At the instant t = tau = R C, what are the voltage across the capacitor V_C(tau) and the voltage across the resistor V_R(tau)?',
     'V_C = 7.59 V and V_R = 4.41 V',
     [
-      'V_C = 4.41 V and V_R = 7.59 V (swaps charging and decaying curves)',
-      'V_C = 6.00 V and V_R = 6.00 V (assumes 50% at one time constant)',
-      'V_C = 12.0 V and V_R = 0 V (assumes complete charging by t = tau)',
+      'V_C = 4.41 V and V_R = 7.59 V',
+      'V_C = 6.00 V and V_R = 6.00 V',
+      'V_C = 12.0 V and V_R = 0 V',
     ],
     'At t = tau, V_C = 12.0(1 - e^-1) = 12.0(0.6321) = 7.59 V, while V_R = 12.0 e^-1 = 12.0(0.3679) = 4.41 V, summing cleanly to V_C + V_R = 12.0 V.',
     [
@@ -984,9 +984,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'During an RC charging experiment, a student records capacitor current I(t) vs. t and plots ln(I(t)) on the vertical axis against t on the horizontal axis, getting a straight line of slope -0.25 s^-1. If R = 20 kOhm, what is the capacitance C?',
     '200 uF',
     [
-      '12.5 uF (multiplies slope by R instead of inverting -1 / (R * slope))',
-      '50 uF (multiplies 0.25 by 200 instead of dividing by 0.25)',
-      '400 uF (includes an extra factor of 2 in the exponential slope)',
+      '12.5 uF',
+      '50 uF',
+      '400 uF',
     ],
     'From I(t) = I_0 e^(-t / (R C)), ln(I) = ln(I_0) - t / (R C) has slope m = -1 / (R C) = -0.25 s^-1 -> tau = R C = 4.0 s, so C = 4.0 s / (20 x 10^3 ohm) = 2.0 x 10^-4 F = 200 uF.',
     [
@@ -998,9 +998,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'A charged capacitor C_1 (initial voltage V_0) is connected at t = 0 through a resistor R to an uncharged identical capacitor C_2 = C_1 = C. What is the exponential time constant tau of charge transfer between the two capacitors?',
     '(1/2) R C',
     [
-      '2 R C (adds the two capacitors in parallel instead of series)',
-      'R C (ignores the back-voltage rising on the second capacitor)',
-      '(1/4) R C (halves capacitance twice improperly)',
+      '2 R C',
+      'R C',
+      '(1/4) R C',
     ],
     'Writing the loop equation q_1 / C - i R - q_2 / C = 0 with q_1 + q_2 = Q_0 yields R (dq_2/dt) + (2 / C) q_2 = Q_0 / C; two identical capacitors in series have C_eq = C / 2, fixing tau = R C_eq = (1/2) R C!',
     [
@@ -1012,9 +1012,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'Two resistors R_1 = 6.0 ohm and R_2 = 6.0 ohm sit in series across an ideal 12 V battery, and an uncharged capacitor C is connected between their midpoint and the negative battery terminal (in parallel with R_2). What is the initial voltage V_C(0+) and final steady-state voltage V_C(inf) across C immediately after closing the battery switch?',
     'V_C(0+) = 0 V and V_C(inf) = 6.0 V',
     [
-      'V_C(0+) = 0 V and V_C(inf) = 12.0 V (ignores parallel resistor R_2)',
-      'V_C(0+) = 6.0 V and V_C(inf) = 0 V (describes an inductor instead)',
-      'V_C(0+) = 12.0 V and V_C(inf) = 6.0 V (allows discontinuous jump in V_C)',
+      'V_C(0+) = 0 V and V_C(inf) = 12.0 V',
+      'V_C(0+) = 6.0 V and V_C(inf) = 0 V',
+      'V_C(0+) = 12.0 V and V_C(inf) = 6.0 V',
     ],
     'Capacitor voltage cannot jump discontinuously, so V_C(0+) = 0 V; at steady state (I_C = 0), equal resistors R_1 = R_2 = 6.0 ohm divide 12 V evenly, setting steady V_C(inf) = 6.0 V.',
     [
@@ -1054,9 +1054,9 @@ const PHYS_C_EM_ITEMS_U10_U11 = [
     'A series circuit has a 12 V battery, resistor R = 100 ohm, and capacitor C = 10 uF initially charged to V_C(0) = 4.0 V (same polarity as battery). At t = 0 the switch closes. What is the initial current I(0+) and the time constant tau?',
     'I(0+) = 0.080 A and tau = 1.0 ms',
     [
-      'I(0+) = 0.120 A and tau = 1.0 ms (ignores initial 4.0 V on capacitor)',
-      'I(0+) = 0.160 A and tau = 1.0 ms (adds 4.0 V instead of subtracting)',
-      'I(0+) = 0.080 A and tau = 0.67 ms (scales tau by residual voltage)',
+      'I(0+) = 0.120 A and tau = 1.0 ms',
+      'I(0+) = 0.160 A and tau = 1.0 ms',
+      'I(0+) = 0.080 A and tau = 0.67 ms',
     ],
     'Initial voltage across R equals V_batt - V_C(0) = 12 - 4.0 = 8.0 V, giving I(0+) = 8.0 / 100 = 0.080 A; time constant tau = R C = (100)(10 uF) = 1.0 ms is strictly independent of initial charge!',
     [

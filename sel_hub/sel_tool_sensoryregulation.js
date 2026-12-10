@@ -236,28 +236,13 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sensoryRegulatio
           { id: 'print', label: 'Print', icon: '🖨' },
           { id: 'about', label: 'About', icon: 'ℹ' }
         ];
-        function onTabKeyDown(e, idx) {
-          if (isImeComposing(e)) return;
-          var nextIdx = null;
-          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % tabs.length;
-          else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + tabs.length) % tabs.length;
-          else if (e.key === 'Home') nextIdx = 0;
-          else if (e.key === 'End') nextIdx = tabs.length - 1;
-          if (nextIdx === null) return;
-          e.preventDefault();
-          var target = tabs[nextIdx];
-          goto(target.id);
-          setTimeout(function() {
-            var el = typeof document !== 'undefined' ? document.getElementById('sens-tab-' + target.id) : null;
-            if (el && typeof el.focus === 'function') el.focus();
-          }, 0);
-        }
+        // Arrow keys come from the SEL shell (_tablistKeyNav): they move focus
+        // only; Enter/Space selects (manual activation).
         return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Sensory Regulation sections',
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
             return h('button', { key: t.id, type: 'button', id: 'sens-tab-' + t.id, 'aria-controls': 'sens-panel-' + t.id, tabIndex: active ? 0 : -1, onClick: function() { goto(t.id); },
-              onKeyDown: function(e) { onTabKeyDown(e, idx); },
               role: 'tab', 'aria-selected': active,
               style: { padding: '10px 14px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid ' + (active ? _senBd('#f97316') : _senBd('#334155')),
                 background: active ? (_senHC ? '#000000' : 'rgba(249,115,22,0.18)') : _senBg('#1e293b'),

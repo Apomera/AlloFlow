@@ -1685,7 +1685,7 @@
     } else if (/[#&]from=vocab(?:&|$)/.test(rawHash)) {
       backHref = 'packets-vocab.html'; backLabel = 'Back to Make vocabulary practice';
     } else if (/[#&]from=symbol-runner(?:&|$)/.test(rawHash)) {
-      backHref = 'packets-symbol-runner.html'; backLabel = 'Back to Make Symbol Runner practice';
+      backHref = 'packets-symbol-runner.html'; backLabel = 'Back to Make quick-naming practice';
     } else if (/[#&]from=read-along(?:&|$)/.test(rawHash)) {
       backHref = 'packets-read-along.html'; backLabel = 'Back to Make a read-along';
     } else if (/[#&]from=make(?:&|$)/.test(rawHash)) {

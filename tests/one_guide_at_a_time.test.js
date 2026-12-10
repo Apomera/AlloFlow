@@ -41,7 +41,8 @@ describe('the host derives the one guide on screen', () => {
     expect(ANTI).not.toContain('}, [hasSelectedRole, isGateOpen]);');
   });
   it('the AlloBot intro waits for a clear screen and for the Help tip', () => {
-    expect(ANTI).toContain('canPlayIntro={canPlayBotIntro && isBotVisible && hasSelectedRole && !guidedMode && !_alloGuideOnScreen && _alloHelpTipSettled}');
+    // 674ad195a5: the intro also waits while the Lesson Map is open.
+    expect(ANTI).toContain('canPlayIntro={canPlayBotIntro && isBotVisible && hasSelectedRole && !guidedMode && !lessonMapMode && !_alloGuideOnScreen && _alloHelpTipSettled}');
     // The tip has had its turn: not showing now, and shown at least once (on this visit or an earlier one).
     expect(ANTI).toContain("const _alloHelpTipSettled = !showHelpOnboarding && safeGetItem('allo_help_onboarded') === 'true';");
   });

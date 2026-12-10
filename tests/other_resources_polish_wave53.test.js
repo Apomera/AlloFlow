@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import axe from 'axe-core';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const React = require(resolve(process.cwd(), 'desktop/web-app/node_modules/react'));
@@ -23,7 +24,7 @@ function readRepoFile(relPath) {
 
 function assertMirrorsMatch(relPath) {
   const src = readRepoFile(relPath);
-  for (const prefix of ['desktop/web-app/public/', 'desktop/web-app/build/', 'desktop/app-build/']) {
+  for (const prefix of presentCopies(['desktop/web-app/public/', 'desktop/web-app/build/', 'desktop/app-build/'])) {
     expect(readRepoFile(prefix + relPath), prefix + relPath).toBe(src);
   }
   return src;
@@ -90,7 +91,8 @@ describe('Other resources polish wave 53 (Timeline, FAQ, Launch Pad, DBQ)', () =
     const src = assertMirrorsMatch('view_timeline_module.js');
     expect(src).toContain('data-timeline-view');
     expect(src).toContain('touch-action:manipulation;box-sizing:border-box');
-    expect(src).toContain('.theme-contrast [data-timeline-view="true"] :focus-visible');
+    // The high-contrast ring also covers the reading theme now, so the selector grew; the yellow ring itself is the contract.
+    expect(src).toMatch(/theme-contrast[^{}]*data-timeline-view[^{}]*:focus-visible\s*\{\s*outline:\s*3px solid #ffff00\s*!important/);
     expect(src).toContain('@media(prefers-reduced-motion:reduce)');
     expect(src).not.toContain('useLayoutEffect');
     expect(src).not.toContain('text-amber-600');
@@ -213,10 +215,10 @@ describe('Other resources polish wave 53 (Timeline, FAQ, Launch Pad, DBQ)', () =
 
   it('polishes view_faq_module.js across mirrors (expanded scoped CSS, 44px speed slider, IME-safe search Escape, polite SR announcements, non-empty fallbacks, 0 React warnings & 0 axe violations)', async () => {
     const src = assertMirrorsMatch('view_faq_module.js');
-    expect(src).toContain('touch-action: manipulation; box-sizing: border-box;');
-    expect(src).toContain('.theme-contrast [data-faq-view] :focus-visible');
-    expect(src).toContain('@media (forced-colors: active)');
-    expect(src).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(src).toMatch(/data-faq-view\][^{}]*\{\s*touch-action:\s*manipulation;\s*box-sizing:\s*border-box/);
+    expect(src).toMatch(/theme-contrast[^{}]*data-faq-view[^{}]*:focus-visible\s*\{\s*outline:\s*3px solid #ffff00\s*!important/);
+    expect(src).toMatch(/@media\s*\(forced-colors:\s*active\)\s*\{\s*\[data-faq-view\] :focus-visible/);
+    expect(src).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)/);
 
     const FaqView = loadViewModule('view_faq_module.js', 'FaqView');
     const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -307,7 +309,7 @@ describe('Other resources polish wave 53 (Timeline, FAQ, Launch Pad, DBQ)', () =
   it('polishes view_launch_pad_module.js across mirrors (AA+ #cbd5e1 contrast, touch-action, .theme-contrast, forced-colors focus/borders, IME-safe Escape in student panel & language menu, 0 React warnings & 0 axe violations)', async () => {
     const src = assertMirrorsMatch('view_launch_pad_module.js');
     expect(src).toContain('.lp-root button, .lp-root input, .lp-root summary { touch-action: manipulation; }');
-    expect(src).toContain('.theme-contrast .lp-root :focus-visible');
+    expect(src).toMatch(/theme-contrast[^{}]*\.lp-root[^{}]*:focus-visible\s*\{\s*outline:\s*3px solid #ffff00\s*!important/);
     expect(src).toContain('.lp-root :focus-visible { outline: 3px solid Highlight !important; outline-offset: 3px !important; }');
     expect(src).toContain('event.nativeEvent.keyCode === 229');
 

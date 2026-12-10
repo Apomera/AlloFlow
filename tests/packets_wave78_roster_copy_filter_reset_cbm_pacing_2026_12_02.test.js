@@ -242,6 +242,6 @@ describe('Wave 78 Task 3: Literacy CBM Live Pacing Meter & Copy Score Summary', 
     // Switch to RAN -> pacing meter updates to untimed stopwatch
     kindSel.value = 'RAN';
     kindSel.dispatchEvent(new w.Event('change', { bubbles: true }));
-    expect(pacing.textContent).toContain('untimed stopwatch');
+    expect(pacing.textContent).toContain('stopwatch (scored in seconds');
   });
 });

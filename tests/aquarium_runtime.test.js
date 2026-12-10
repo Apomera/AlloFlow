@@ -1263,7 +1263,8 @@ expect(source).toContain('requestedHabitatInteractionId');
     expect(source).toContain("var csvHeader = ['tick','day','hour','phase'");
     expect(source).toContain('baseline: ecosystemBaseline');
     expect(source).toContain('tutorialNotebook: tutorialNotebook');
-    expect(source).toContain("new Blob([fileBody]");
+    // 07ab565373: CSV now gets a UTF-8 BOM so spreadsheets read accented names.
+    expect(source).toContain("new Blob([safeFormat === 'json' ? fileBody : '\\uFEFF' + fileBody]");
     expect(source).toContain("downloadEcosystemEvidence('csv')");
     expect(source).toContain("downloadEcosystemEvidence('json')");
     expect(source).toContain('Export CSV');

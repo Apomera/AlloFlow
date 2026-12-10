@@ -268,7 +268,11 @@
     { code: 'so', label: 'Somali (Soomaali)' },
     { code: 'ht', label: 'Haitian Creole (Krey\u00f2l Ayisyen)' },
     { code: 'sw', label: 'Swahili (Kiswahili)' },
-    { code: 'fa', label: 'Farsi / Dari (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)' }
+    { code: 'fa', label: 'Farsi / Dari (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)' },
+    { code: 'ln', label: 'Lingala (Ling\u00e1la)' },
+    { code: 'rw', label: 'Kinyarwanda (Ikinyarwanda)' },
+    { code: 'rn', label: 'Kirundi (Ikirundi)' },
+    { code: 'ps', label: 'Pashto (\u067e\u069a\u062a\u0648)' }
   ];
   function syncStationBilingualUi() {
     var box = $('f-station-mode');
@@ -349,7 +353,7 @@
       host.appendChild(picker && picker.node ? picker.node : picker);
     } else {
       var fs = el('fieldset', 'block');
-      fs.appendChild(el('legend', '', 'Optional home-language bridge (curated offline directions)'));
+      fs.appendChild(el('legend', '', 'Optional home-language bridge (ready-made offline directions)'));
       var row = el('div', 'radios');
       FALLBACK_BI_LANGS.forEach(function (lang) {
         var lbl = el('label', 'radio');
@@ -2591,7 +2595,7 @@
       : 'On' + (state.mode === 'check' ? ' (accommodation)' : '') + ', where the device has a voice that runs on it.')
       + (missingMeanings.length ? ' ' + capital(count(missingMeanings.length, 'meaning')) + (missingMeanings.length === 1 ? ' has' : ' have') + ' no recording yet: More options has a link to make them with the computer voice.' : '')]);
     if (pictureIds.length) data.push(['Pictures', (!state.diagrams && !hasCustomPictures())
-      ? capital(count(pictureIds.length, 'picture')) + ' from the Word Sounds picture set, about ' + fileSize(pictureBytes) + ' of the file. Their credits are under About this file.'
+      ? capital(count(pictureIds.length, 'picture')) + ' from the phonics and sound practice picture set, about ' + fileSize(pictureBytes) + ' of the file. Their credits are under About this file.'
       : capital(count(pictureIds.length, 'picture')) + ', about ' + fileSize(pictureBytes) + ' of the file. Their credits are under About this file.']);
     if (notes && notes.length) data.push(['Note', notes.join(' ')]);
     setText('voices-line', !readOn ? 'Read aloud is off, so the file has no recordings.' : !state.voices ? 'Off: the device voice reads every word.'

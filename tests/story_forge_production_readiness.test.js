@@ -18,7 +18,7 @@ describe('Story Forge production readiness', () => {
   it('surfaces comic alt-text coverage in export preflight', () => {
     expect(source).toContain("const comicAltCoverageLabel = layoutMode === 'comic'");
     expect(source).toContain('grid grid-cols-2 sm:grid-cols-5 gap-x-4 gap-y-1 text-[10px] font-bold text-slate-600');
-    expect(source).toContain('<span>Alt <strong className="text-slate-900">{comicAltCoverageLabel}</strong></span>');
+    expect(source).toContain('<span>{_alloE2T("story_forge.ui.alt", "Alt")} <strong className="text-slate-900">{comicAltCoverageLabel}</strong></span>'); // 0a7ad5f051 i18n wrap
     expect(deployed).toBe(built);
   });
 });

@@ -11948,7 +11948,8 @@
     "mailbox_script_copied_with_key": "کاپي شو! ستاسو شخصي اداري ټوکن په سکرېپټ کې ځای پر ځای شوی او لاندې مخکې ډک شوی دی.",
     "auto_captured_snapshots": "📸 د ښوونیزو وسایلو {count} انځور(ونه) په اتومات ډول واخیستل شول",
     "create_adapted_copy_first": "د اصلي متن د الفاظو بدلولو لپاره لومړی یوه برابره شوې کاپي جوړه کړئ.",
-    "citation_safe_retained": "تعدیل د سرچینې حواله بدله کړه، نو ځکه د حوالې له پلوه خوندي اصلي بڼه وساتل شوه."
+    "citation_safe_retained": "تعدیل د سرچینې حواله بدله کړه، نو ځکه د حوالې له پلوه خوندي اصلي بڼه وساتل شوه.",
+    "project_file_too_large_64mb": "دا د پروژې فایل له 64 MB خوندیتوب حد څخه لوی دی."
   },
   "process": {
     "source_missing": "لطفاً تپهانا متن منبع یالًا.",
@@ -14552,7 +14553,10 @@
     "worksheet_no_words": "د دې کاري پاڼې لپاره کوم لغتونه شتون نلري.",
     "open_in_glossary": "په لغتنامه کې ښکاره کول",
     "vocab_tier_label": "د لغتونو کچه",
-    "example_label": "بېلګه"
+    "example_label": "بېلګه",
+    "edit_tier_core": "بنسټیز (ورځني) لغتونه",
+    "label_tier1": "بنسټیز",
+    "tier_badge_core": "ورځني لغتونه"
   },
   "lesson_plan": {
     "toast_drafting_plan": "د درس پلان چمتو کیږي...",
@@ -18081,7 +18085,7 @@
     "keyboard_reorder": "د بیا ترتیبولو لپاره Alt او پورته یا ښکته غشی وکاروئ.",
     "position": "ځای",
     "share_pack_not_ready": "شریکول لا چمتو کېږي — لږ وروسته بیا هڅه وکړئ.",
-    "visualize_unit_tooltip": "دا واحد په «د زده کړې جال: د واحد لار» کې پرانیزئ",
+    "visualize_unit_tooltip": "دا واحد په «Learning Web: د واحد لار» کې پرانیزئ",
     "move_all_label": "ټول {count} ته انتقال کړئ",
     "move_shown_label": "ښودل شوي {count} ته انتقال کړئ",
     "move_all_choose": "یو واحد غوره کړئ",
@@ -25716,6 +25720,8 @@
     "take_home_player_progress_all": "پوښتنه {n} له ټولو {total} څخه",
     "take_home_player_tools_choices": "کله چې پوښتنه خلاصه شي نو ټاکنې ولوله",
     "take_home_player_tools_choices_hint": "هره ټاکنه په نوبت غږول کېږي یا په لوړ غږ لوستل کېږي. د بندولو لپاره «ودروه» کېکاږه یا یو ځواب وټاکه.",
+    "take_home_player_tools_fewer": "لږې کلمې",
+    "take_home_player_how_to_play": "څنګه لوبه وکړو",
     "take_home_player_hear_all": "ټول واوره",
     "take_home_player_hear_all_name": "ټولې ټاکنې یو پر بل پسې واوره",
     "take_home_player_hear_all_stop": "ودروه",
@@ -27522,7 +27528,8 @@
     "share_policy_ai_off": "د ښوونکي چمتو شوي سرچینې د AI جوړونه بنده ساتي او زده‌کوونکو ته پرانېستل کېږي.",
     "share_policy_byok": "د ښوونکي چمتو شوي سرچینې له اختیاري شخصي AI سره پرانېستل کېږي. زده‌کوونکي خپل وړاندې‌کوونکی ورکوي او ازمېیي.",
     "shared_links": "رایه‌اچونې، نوم‌لیکنې او شریک لینکونه",
-    "document_builder_subtitle": "ټول فارمټونه سم، سینګار او مخکتنه کړئ"
+    "document_builder_subtitle": "ټول فارمټونه سم، سینګار او مخکتنه کړئ",
+    "share_with_students": "له زده‌کوونکو سره شریک کړئ"
   },
   "export": {
     "district_resource": "د AlloFlow ولسوالۍ سرچینه",
@@ -30559,7 +30566,7 @@
         "tip": "د خپلواک کار پر مهال د لنډو تمرکز دورو لپاره AlloHaven وکاروه. زده کوونکي له ټولګیوالو سره له پرتله کولو پرته خپل پرمختګ ویني."
       },
       "learning_web": {
-        "title": "د زده کړې جال",
+        "title": "Learning Web",
         "desc": "د معیارونو، مفاهیمو، درسونو او شواهدو یوه د لاسرسي وړ نقشه. اړیکې وپلټئ یا درسونه د یوې واحدې لارې په بڼه تنظیم کړئ.",
         "inputs_1": "یوه موضوع، معیار یا درس",
         "inputs_2": "د ښوونکو لپاره: د ترتیبولو لپاره درسونه",
@@ -31967,8 +31974,8 @@
     "professional_dev_title": "مسلکي پرمختیا",
     "research_suite_desc": "نومول شوې څېړنه ترسره کړئ: د IRB تعقیب، د رضایت اصل، د لیکرټ وسایل، د وفادارۍ یادښتونه، او د څېړنې بسته صادرول.",
     "research_suite_title": "د څېړنې ټولګه",
-    "throughline_desc": "درسونه په یوه تدریسي تسلسل کې ترتیب کړئ، بیا په ګډ د زده کړې جال کې تړلي معیارونه او شواهد وګورئ.",
-    "throughline_title": "د زده کړې جال: د واحد لار",
+    "throughline_desc": "درسونه په یوه تدریسي تسلسل کې ترتیب کړئ، بیا په ګډ Learning Web کې تړلي معیارونه او شواهد وګورئ.",
+    "throughline_title": "Learning Web: د واحد لار",
     "video_studio_desc": "لنډې ویډیوګانې ثبت، پرې، سرلیک، او صادر کړئ، د NotebookLM او نورو AI ویډیو وسایلو لپاره له لارښوونو سره.",
     "video_studio_title": "د ویډیو سټوډیو",
     "whiteboard_desc": "نظرونه انځور کړئ، ډیاګرامونه جوړ کړئ، او فکر د انځوریزو تنظیموونکو او په یو کلیک د انځور صادرولو سره نقشه کړئ.",
@@ -32796,7 +32803,7 @@
     "poettree_title": "PoetTree",
     "poettree_desc": "اکتب قصائد بسقانهت شهر اوتحلیل قافیه اوانهوزن اوڅخهہیںحظات هوښیارتیا مصنوعی",
     "throughline_desc": "درسونه د یوې څانګې د لارې په توګه ترتیب کړئ، بیا په ګډ زده‌کړې جال کې تړلي معیارونه او شواهد وګورئ",
-    "throughline_title": "د زده کړې جال: د واحد لار",
+    "throughline_title": "Learning Web: د واحد لار",
     "open_groove_desc": "تکرارونه جوړ کړئ، سینتونه تنظیم کړئ، او بېلګې له ریښتینې موسیقۍ جوړونې او نوټیشن سره وتړئ.",
     "open_groove_title": "Open Groove سټوډیو",
     "reading_library_desc": "انځوريز کتابونه، اوږدې لوستنې، درسي کتابونه او لومړنۍ سرچینې وګوره",
@@ -32818,7 +32825,7 @@
     "allohaven_desc": "یوه ارامه خونه چې ته یې په تمرکز او تامل جوړوې. پومودورو + کتابچه + د AI ښکلا توکي. هېڅ سیالي لېست او هېڅ د لړۍ ماتېدو فشار نشته.",
     "allohaven_title": "AlloHaven",
     "learning_web_explorer_desc": "معیارونه، مفاهیم، درسونه، شواهد او د کلمو اړیکې په یوه د لاسرسي وړ نقشه کې وپلټئ.",
-    "learning_web_explorer_title": "د زده کړې جال: پلټنه",
+    "learning_web_explorer_title": "Learning Web: پلټنه",
     "lingua_desc": "لغتونه زده کړئ، خبرې کول تمرین کړئ، او رښتینې مکالمې تکرار کړئ",
     "lingua_title": "د ژبې تمرین",
     "lumen_desc": "پوښتنې وکړئ، دقیقې ملاتړ کوونکې برخې وګورئ، او پر سرچینه ولاړ یادښتونه خوندي کړئ.",
@@ -32829,7 +32836,7 @@
     "text_inquiry_popup_blocked": "د متن پلټنې سټوډیو کړکۍ بنده شوه. د دې سایټ لپاره پاپ‌اپونو ته اجازه ورکړئ، بیا هڅه وکړئ.",
     "text_inquiry_title": "د متن پلټنې سټوډیو",
     "ui": {
-      "learning_web_explore": ": د زده کړې جال: پلټنه",
+      "learning_web_explore": ": Learning Web: پلټنه",
       "lingua_practice": ": د ژبې تمرین",
       "litlab": ": LitLab",
       "lumen_study": ": Lumen Study",
@@ -36983,8 +36990,8 @@
     "open_live_session_center": "د ژوندۍ ناستې مرکز پرانیزئ",
     "open_live_session_center_done": "د ژوندۍ ناستې مرکز پرانیستل شو.",
     "open_live_session_center_hint": "نظرپوښتنې، ډلې، انځوریزه لوبه او د ناستې کنټرولونه",
-    "open_mind_map": "د زده کړې شبکه: د واحد لار پرانیزئ",
-    "open_mind_map_done": "د زده کړې شبکه: د واحد لار پرانیستل شوه.",
+    "open_mind_map": "Learning Web: د واحد لار پرانیزئ",
+    "open_mind_map_done": "Learning Web: د واحد لار پرانیستل شوه.",
     "open_mind_map_hint": "درسونه نقشه کړئ او تړلي معیارونه، شواهد او د واحد اړیکې وپلټئ",
     "open_pictionary_host": "د مفاهیمو انځوریزه لوبه پیل کړئ",
     "open_pictionary_host_done": "د مفاهیمو انځوریزه لوبه پرانیستل شوه. یو مفهوم وټاکئ او پړاو له هماغه ځایه پیل کړئ.",
@@ -37393,8 +37400,8 @@
       "here_cinematic_studio": "دلته — سینیمایي سټوډیو",
       "here_educator_hub": "دلته — د ښوونکو مرکز",
       "here_learning_hub": "دلته — د زده کړې مرکز",
-      "here_learning_web_explore": "دلته — د زده کړې جال: پلټنه",
-      "here_learning_web_unit_path": "دلته — د زده کړې جال: د واحد لاره",
+      "here_learning_web_explore": "دلته — Learning Web: پلټنه",
+      "here_learning_web_unit_path": "دلته — Learning Web: د واحد لاره",
       "here_lingua_practice": "دلته — د ژبې تمرین",
       "here_lit_lab": "دلته — د ادبیاتو لابراتوار",
       "here_live_session": "دلته — ژوندۍ ناسته",
@@ -46441,7 +46448,7 @@
     "alignment_graph": "د معیارونو ګراف",
     "alignment_graph_3d": "د معیارونو او شواهدو ګراف په 3D کې",
     "alignment_graph_3d_controls": "د څرخولو لپاره راکاږئ · د لوی/کوچنی کولو لپاره سکرول کړئ · د جزئیاتو لپاره یو نوډ وټاکئ. د لوستلو ورته ترتیب پرته له WebGL هم شتون لري.",
-    "alignment_graph_3d_title": "خوندي شوي معیارونه، شواهد او موندنې د فضايي «د زده کړې جال» په توګه وپلټئ",
+    "alignment_graph_3d_title": "خوندي شوي معیارونه، شواهد او موندنې د فضايي «Learning Web» په توګه وپلټئ",
     "alignment_graph_intro": "د صادر شوي پلټنې ګراف څخه یوازې د لوستلو شالید. یوازې په څرګنده توګه خوندي شوي اړیکې ښودل کېږي؛ فلټرونه د همغږۍ هېڅ ادعا نه جوړوي.",
     "alignment_graph_invalid": "د معیارونو او شواهدو ګراف شتون نه لري.",
     "alignment_graph_panel": "د معیارونو د پوهې ګراف",
@@ -46585,7 +46592,7 @@
     "lanes": "لارې",
     "lanes_arranged": "په لیکو کې ترتیب شو",
     "lanes_title": "درسونه په لړیو / پړاوونو (لامبو-لیکو) کې ډله کړئ",
-    "learning_web_alignment_title": "د زده کړې جال — معیارونه او شواهد",
+    "learning_web_alignment_title": "Learning Web — معیارونه او شواهد",
     "lesson_label": "درس",
     "lesson_missing": "دا درس د واحد په فایل کې نشته.",
     "lesson_missing_short": "درس نشته",
@@ -51049,7 +51056,7 @@
       "implication": "د پایلو ارزونه",
       "pilot": "وړه ازمایښتي یا تجربي هڅه",
       "pre-mortem": "مخکینۍ تحلیل: تصور وکړئ ولې ناکام شو",
-      "prototype": "د نمونې یا ماډل ارزونه",
+      "prototype_build": "د نمونې یا ماډل ارزونه",
       "source-audit": "د سرچینې او شواهدو پلټنه",
       "stakeholder-check": "پر ذیدخلو کسانو د اغېز ارزونه",
       "stakeholder-response": "د ذیدخلو کسانو د غبرګون ارزونه",
@@ -52570,7 +52577,10 @@
     "memory_aid": "د حافظې مرستندوی سټوډیو",
     "note_taking": "د یادښت اخیستلو قالب",
     "outline": "لیدنیز تنظیموونکی",
-    "words_help_memory_aid": "په هر لېست کې یوه ژبه وکاروئ، تر 40 وییو پورې. AI ستاسو د همدغو کره وییو لپاره د یادونې نښې جوړوي. تر شریکولو مخکې یې وګورئ."
+    "words_help_memory_aid": "په هر لېست کې یوه ژبه وکاروئ، تر 40 وییو پورې. AI ستاسو د همدغو کره وییو لپاره د یادونې نښې جوړوي. تر شریکولو مخکې یې وګورئ.",
+    "blank_note_template_label": "کينډۍ",
+    "blank_outline_layout_label": "د تنظیموونکي بڼه",
+    "blank_frame_type_label": "د مرستندوی چوکاټ بڼه"
   },
   "studio": {
     "recovery_close_failed": "ستاسو وروستي بدلونونه پر دې وسیله خوندي نه شول. د وتلو مخکې د پروژې یوه کاپي ډاونلوډ کړئ.",
@@ -54557,27 +54567,27 @@
     "all_node_types": "د غوټو ټول ډولونه",
     "all_relationships": "ټولې اړیکې",
     "callback": {
-      "close_failed": "د زده کړې جال پلټونکی وتړل نشو.",
+      "close_failed": "Learning Web پلټونکی وتړل نشو.",
       "open_failed": "سرچینه پرانیستل نشوه.",
       "selection_failed": "انتخاب شریک نشو."
     },
-    "close": "د زده کړې جال پلټونکی تړل",
+    "close": "Learning Web پلټونکی تړل",
     "counts": "له {totalNodes} غوټو څخه {nodes}؛ له {totalEdges} اړیکو څخه {edges}.",
     "current_resource": "اوسنۍ سرچینه",
     "description": "وپلټئ چې معیارونه، مفاهیم، د زده کړې تجربې، شواهد او موندنې څنګه سره تړلې دي. ډیاګرام او د لاسرسي وړ لیدونه هماغه یوازې د لوستلو وړ ګراف تشریح کوي.",
     "diagram": {
       "description": "{nodes} غوټې او {edges} ډول‌بندي شوې اړیکې. له ډیاګرام وروسته طرحه او د اړیکو جدول وکاروئ ترڅو توکي وټاکئ او شواهد یې وګورئ.",
       "sampled": "ډیاګرام د لوستلو اسانتیا لپاره له {total} اړیکو څخه {shown} ښيي. لاندې د اړیکو جدول بشپړه ښودل شوې ټولګه لري.",
-      "title": "د زده کړې جال د اړیکو ډیاګرام"
+      "title": "Learning Web د اړیکو ډیاګرام"
     },
-    "diagram_scroll": "د زده کړې جال ډیاګرام",
+    "diagram_scroll": "Learning Web ډیاګرام",
     "empty": {
-      "default": "لا تر اوسه د زده کړې جال هېڅ اړیکې شتون نه لري.",
-      "filtered": "د زده کړې جال هېڅ توکی له دې فلټرونو سره سمون نه خوري."
+      "default": "لا تر اوسه Learning Web هېڅ اړیکې شتون نه لري.",
+      "filtered": "Learning Web هېڅ توکی له دې فلټرونو سره سمون نه خوري."
     },
     "evidence": "شواهد: ",
     "explanation": "تشریح: ",
-    "filters": "د زده کړې جال فلټرونه",
+    "filters": "Learning Web فلټرونه",
     "focus_connections": "پر اړیکو تمرکز",
     "focus_status": "ډیاګرام پر {label} متمرکز شو: {nodes} غوټې او {edges} اړیکې. بشپړه طرحه او جدول لاندې پاتې دي.",
     "graph_source": "د ګراف سرچینه",
@@ -54614,7 +54624,7 @@
       "source": "د شواهدو سرچینه",
       "to": "تر"
     },
-    "title": "د زده کړې جال پلټونکی",
+    "title": "Learning Web پلټونکی",
     "warning": {
       "bounded": "د ګراف ښودنه د فعالیت حدودو سره د سمون لپاره محدوده شوه.",
       "invalid": "د مفاهیمو ګراف بڼه سمه نه ده (acg/v1 ګراف نه دی)."
@@ -55943,8 +55953,8 @@
       "join_a_class_session": "په یوه ټولګي ناسته کې ګډون وکړئ",
       "leadership_hub_is_open_with_administrative": "د مشرتابه مرکز له اداري پلانولو، روزنې او د پروګرام وسایلو سره پرانیستی دی.",
       "learning_hub_is_open_browse_learner": "د زده کړې مرکز پرانیستی دی. د زده کوونکي وسایل او سرچینې وګورئ.",
-      "learning_web_explore_is_open_for": "د زده کړې جال: پلټنه د معیارونو، مفاهیمو، درسونو، شواهدو او د کلمو اړیکو لپاره پرانیستې ده.",
-      "learning_web_unit_path_is_open": "د زده کړې جال: د واحد لاره د تړلو درسونو، معیارونو او شواهدو لپاره پرانیستې ده.",
+      "learning_web_explore_is_open_for": "Learning Web: پلټنه د معیارونو، مفاهیمو، درسونو، شواهدو او د کلمو اړیکو لپاره پرانیستې ده.",
+      "learning_web_unit_path_is_open": "Learning Web: د واحد لاره د تړلو درسونو، معیارونو او شواهدو لپاره پرانیستې ده.",
       "lesson_revision_is_unavailable": "د درس بیاکتنه شتون نه لري.",
       "lesson_revision_is_unavailable_reload_the": "د درس بیاکتنه شتون نه لري. اپلیکیشن بیا بار کړئ.",
       "lingua_practice_is_open_for_language": "د ژبې تمرین د ژبې زده کړې او تمرین لپاره پرانیستی دی.",

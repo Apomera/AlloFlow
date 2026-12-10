@@ -135,7 +135,7 @@
     life_kitchen: ['Kitchen & Home Routines', 'life_skills'],
     sound_check: ['Sound Skills Check', 'hearing_sounds'],
     sound_skills_check: ['Sound Skills Check', 'hearing_sounds'],
-    word_reading_cat: ['Adaptive Word Reading Check', 'hearing_sounds'],
+    word_reading_cat: ['Word Reading Check', 'hearing_sounds'],
     life_laundry: ['Laundry & Care Sorting', 'life_skills'],
     life_signs: ['Community & Emergency Signs', 'life_skills'],
     life_calendar: ['Calendar & Appointment Planning', 'life_skills'],
@@ -190,6 +190,7 @@
     cbm_nwf_cls: 'Nonsense Word Fluency (NWF)',
     cbm_lnf_lpm: 'Letter Naming Fluency (LNF)',
     cbm_ran_sec: 'Rapid Automatized Naming (RAN)',
+    cbm_ran_ipm: 'Rapid Automatized Naming (RAN), stopped early',
     cbm_orf_wcpm: 'Oral Reading Fluency (ORF)',
   };
   var EXTENDED_MEASURE_UNITS = {
@@ -206,6 +207,7 @@
     cbm_nwf_cls: 'cls_per_min',
     cbm_lnf_lpm: 'lpm',
     cbm_ran_sec: 'seconds',
+    cbm_ran_ipm: 'items_per_min',
     cbm_orf_wcpm: 'wcpm',
   };
   var EXTENDED_UNITS = {
@@ -213,10 +215,11 @@
     cls_per_min: 'correct letter sounds per minute',
     lpm: 'letters per minute',
     seconds: 'seconds',
+    items_per_min: 'items named correctly per minute',
     tier_1_to_8: 'decoding step (1–8)',
     levels_solid: 'sound items right',
   };
-  var LITERACY_CBM_MEASURES = { nwf: true, nwf_cls: true, lnf: true, ran: true, orf: true, cbm_nwf_cls: true, cbm_lnf_lpm: true, cbm_ran_sec: true, cbm_orf_wcpm: true };
+  var LITERACY_CBM_MEASURES = { nwf: true, nwf_cls: true, lnf: true, ran: true, orf: true, cbm_nwf_cls: true, cbm_lnf_lpm: true, cbm_ran_sec: true, cbm_ran_ipm: true, cbm_orf_wcpm: true };
   // Every group a practice result is counted in, in the order they are shown.
   var GROUPS = STRANDS.concat(MATH_STRANDS, VOCAB_STRANDS, SYMBOL_STRANDS, READ_ALONG_STRANDS, EXTENDED_STRANDS, [OTHER_STRAND]);
   // The check measures and their units, named as the check files name them (packet_check_builder.js
@@ -1492,15 +1495,25 @@
 
   // A check's results over time belong together when the measure and the packet are the same
   // (forms A, B and C of one packet are one line). A group is compared on one form only.
+  // 2026-12-09: RAN scores go together by what was named (pictures, letters or numbers), so one kind can be followed from grade to
+  // grade. Letters and numbers keep the ids the Grade 1 and Grade 2 files have always had, so older scores and goals still match.
+  // 'cbm-ran-gk' is the older Kindergarten sheet, which printed color words: it stays on its own.
+  var RAN_SERIES_IDS = { letters: 'cbm-ran-g1', numbers: 'cbm-ran-g2', pictures: 'cbm-ran-pictures' };
+  function ranSeriesId(packetId) {
+    var m = /^cbm-ran-(pictures|letters|numbers)-g/i.exec(String(packetId || ''));
+    return m ? RAN_SERIES_IDS[m[1].toLowerCase()] : packetId;
+  }
   function seriesKey(s) {
     var pid = (s.measure === 'sound_skills_check' || s.measure === 'sound_check')
       ? String(s.packetId || '').replace(/^sound-skills-check-[a-z]$/i, 'sound-skills-check')
-      : s.packetId;
+      : ranSeriesId(s.packetId);
     return 'check\t' + s.measure + '\t' + pid + (s.untimed ? '\tuntimed' : '');
   }
   function formKey(s) { return seriesKey(s) + '\t' + s.form; }
   function setName(packetId, title) {
     if (/^sound-skills-check(?:-[a-z])?$/i.test(packetId)) return 'Sound Skills Check';
+    var ran = /^cbm-ran-(?:(pictures|letters|numbers)-g|g([12k])$)/i.exec(packetId);
+    if (ran) return ran[1] ? ran[1].toLowerCase() : ({ '1': 'letters', '2': 'numbers', k: 'color words' })[ran[2].toLowerCase()];
     if (/-hilo-6-12$/i.test(packetId)) return 'grades 6-12, easier reading';
     var band = /-g([0-9]{1,2}-[0-9]{1,2})$/i.exec(packetId);
     if (band) return 'grades ' + band[1];
@@ -2201,8 +2214,8 @@
   };
 
   // 2026-12-07 (Packets direct-instruction review A1-A3, B3, B5, B9, D). One name per thing, as a teacher reads it.
-  var HELP_MODE_NAMES = { dynamic: 'Dynamic practice', practice: 'Guided practice', guided: 'Guided practice', custom: 'Choose myself' };
-  var HELP_FORMAT_NAMES = { graduated: 'Help as they go', sandwich: 'Test, teach, retest' };
+  var HELP_MODE_NAMES = { dynamic: 'Dynamic check', practice: 'Guided practice', guided: 'Guided practice', custom: 'Choose myself' };
+  var HELP_FORMAT_NAMES = { graduated: 'Help as they go', sandwich: 'Try, teach, try again' };
   // What kind of word a follow-up item used. "posttest" is an ordinary later item of the list that asked for the taught sound.
   var FOLLOWUP_KIND_LABELS = { near: 'a close word', farther: 'a different word', 'made-up': 'made-up word', posttest: 'a later list word' };
   var OUTCOME_LABELS = { held: 'Held', partly: 'Partly', not_yet: 'Not yet', no_followup: 'Taught, not checked' };
@@ -2296,7 +2309,7 @@
   // 2026-12-07 (round 4), beside all of the above (no field was renamed or removed):
   // Before and after, for one taught sound in one session. "Before" reads only the packet's own questions (never a
   //   follow-up item, a teaching row or an unscored item) answered before the sound's first teaching moment in that
-  //   session: the rows above its first teaching row. In Test, teach, retest every first-pass question was answered
+  //   session: the rows above its first teaching row. In Try, teach, try again every first-pass question was answered
   //   before any teaching, so all of them count wherever an older file saved the teaching row.
   //     Find Sounds asks for one sound: its questions for the sound are counted, and how many were right alone.
   //     Any other activity asks for a whole word, so a right answer is not about one sound: only a question that
@@ -2316,7 +2329,7 @@
     var soundOrder = [];
     var hasDynamic = false;
     var afterTeachingRightAlone = 0, afterTeachingTotal = 0;
-    // Test, teach, retest sessions are counted apart from the others: their two numbers are different item sets.
+    // Try, teach, try again sessions are counted apart from the others: their two numbers are different item sets.
     var sandwichSessions = 0, sandwichTaught = 0, beforeRight = 0, beforeTotal = 0, afterRight = 0, afterTotal = 0;
     var otherFollowRight = 0, otherFollowTotal = 0, otherTaught = 0;
     var modeLabels = [], adultFlags = 0, sessionLogs = [];
@@ -2412,7 +2425,7 @@
       var hasPosttestRows = rows.some(function (it) { return it.part === 'posttest'; });
       var hasTransferRows = rows.some(function (it) { return it.part === 'transfer'; });
       var hasFollowRows = hasPosttestRows || hasTransferRows;
-      // Which format the session was. Test, teach, retest gives no help on an item, so no item has a help step or a
+      // Which format the session was. Try, teach, try again gives no help on an item, so no item has a help step or a
       // teaching moment of its own; Help as they go teaches on the item that was missed.
       var isDynamicMode = rows.some(function (it) { return it.helpMode === 'dynamic'; });
       var helpOnItems = rows.some(function (it) {
@@ -2894,11 +2907,11 @@
     var pretestRight = parts.pretest.filter(function (p) { return p && p.correct === true && (p.helpLevel === 0 || (p.helpLevel == null && p.firstTry === true)); }).length;
     var posttestRight = parts.posttest.filter(function (p) { return p && p.correct === true && (p.helpLevel === 0 || (p.helpLevel == null && p.firstTry === true)); }).length;
 
-    // The counts under the headline. In Test, teach, retest the two numbers are different sets of items, and each is
+    // The counts under the headline. In Try, teach, try again the two numbers are different sets of items, and each is
     // said for what it is: they are never put side by side as one score that moved.
     var summaryParts = [];
     if (sandwichSessions > 0) {
-      var swLead = sandwichSessions > 1 ? 'Test, teach, retest, ' + sandwichSessions + ' sessions added up. ' : '';
+      var swLead = sandwichSessions > 1 ? 'Try, teach, try again, ' + sandwichSessions + ' sessions added up. ' : '';
       var swAfter = afterTotal > 0
         ? 'After teaching, on new words for the taught sounds: ' + afterRight + ' of ' + afterTotal + ' right alone. These are different words, so the two counts are not one score.'
         : (sandwichTaught > 0 ? 'No follow-up item was answered after teaching.' : 'No teaching moment followed.');

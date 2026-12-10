@@ -11909,17 +11909,20 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "next"
+            "label": "next",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "verify"
+            "label": "verify",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "confirm"
+            "label": "confirm",
+            "id": "e3"
           }
         ]
       },
@@ -11931,7 +11934,15 @@
           "2. Predict in Plain Words: State a simple 1-3 word synonym or functional verb before reading the answer choices.",
           "3. Check Tone & Scope: Verify that the matching choice fits academic register and neither exaggerates nor narrows the claim.",
           "4. Eliminate Half-Right Traps: Reject choices that accurately describe Text 1 or one detail while misstating the target clause."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-step sequence for solving Craft and Structure questions without falling for topic-word traps.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://satsuite.collegeboard.org/sat/whats-on-the-test",
@@ -11980,17 +11991,20 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "next"
+            "label": "next",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "verify"
+            "label": "verify",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "confirm"
+            "label": "confirm",
+            "id": "e3"
           }
         ]
       },
@@ -12002,7 +12016,15 @@
           "2. Audit Data Accuracy: Verify every quoted number or detail directly against the table or passage text.",
           "3. Verify Logical Relevance: Confirm the accurate fact actually supports, weakens, or links the stated premises.",
           "4. Reject Unsupported Leaps: Eliminate choices adding outside causes, extreme absolutes, or unmentioned populations."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Decision flow aligning claims with textual quotations, tables, and tightly warranted inferences.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://satsuite.collegeboard.org/sat/whats-on-the-test",
@@ -12051,17 +12073,20 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "next"
+            "label": "next",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "verify"
+            "label": "verify",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "confirm"
+            "label": "confirm",
+            "id": "e3"
           }
         ]
       },
@@ -12073,7 +12098,15 @@
           "2. Match Legal Boundary: Join IC + IC with period, semicolon, comma + FANBOYS, or explanatory colon—never a bare comma.",
           "3. Strip Intervening Phrases: Bracket prepositional and nonessential phrases to pair the true subject with a finite verb.",
           "4. Check Modifier & Apostrophe: Confirm introductory modifiers touch their target noun and distinguish its vs. it's."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Step-by-step punctuation and grammar check for Boundaries and Form, Structure, and Sense.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://satsuite.collegeboard.org/sat/whats-on-the-test",
@@ -12122,17 +12155,20 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "next"
+            "label": "next",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "verify"
+            "label": "verify",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "confirm"
+            "label": "confirm",
+            "id": "e3"
           }
         ]
       },
@@ -12144,7 +12180,15 @@
           "2. Map Logical Arrow: For transitions, label the sentence link as contrast, cause, addition, example, or sequence.",
           "3. Filter True-but-Off-Goal: Eliminate factually accurate options that miss one half of the stated rhetorical goal.",
           "4. Verify Concise Cohesion: Confirm smooth old-to-new flow without redundant wording or register clashes."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Workflow for matching student research notes and transitions directly to rhetorical goals.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://satsuite.collegeboard.org/sat/whats-on-the-test",
@@ -12193,17 +12237,20 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "next"
+            "label": "next",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "verify"
+            "label": "verify",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "confirm"
+            "label": "confirm",
+            "id": "e3"
           }
         ]
       },
@@ -12215,7 +12262,15 @@
           "2. Translate Units & Form: Attach y-units per x-unit to slope m and starting value at x = 0 to intercept b.",
           "3. Apply Shortcut or Ratio: Use direct elimination for x + y, or coefficient ratios a1/a2 = b1/b2 for special system cases.",
           "4. Check Sign & Boundary: Flip inequalities when dividing by negatives and test (0, 0) to confirm shading."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Pathway from verbal or algebraic prompt to slope, intercept, system solution, or inequality check.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://satsuite.collegeboard.org/sat/whats-on-the-test",
@@ -12264,17 +12319,20 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "next"
+            "label": "next",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "verify"
+            "label": "verify",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "confirm"
+            "label": "confirm",
+            "id": "e3"
           }
         ]
       },
@@ -12286,7 +12344,15 @@
           "2. Run Discriminant or Sum: Use b^2 - 4ac for real-root counts and -b/a or c/a for root sums and products.",
           "3. Rewrite Exponential Base: Express b as 1 + r or 1 - r and inspect any denominator in the exponent t/k.",
           "4. Screen Extraneous Roots: Substitute solutions back into original radical or rational equations to verify validity."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Choosing standard, factored, vertex, or scaled exponential form to expose the requested constant.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://satsuite.collegeboard.org/sat/whats-on-the-test",
@@ -12335,17 +12401,20 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "next"
+            "label": "next",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "verify"
+            "label": "verify",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "confirm"
+            "label": "confirm",
+            "id": "e3"
           }
         ]
       },
@@ -12357,7 +12426,15 @@
           "2. Multiply Percent Factors: Apply (1 + r) or (1 - r) sequentially; divide to invert a percent change.",
           "3. Fix Conditional Denominator: Circle the subgroup named after \"given\" or \"of those\" in any two-way table.",
           "4. Audit Sample & Assignment: Verify random sampling for population scope and random assignment for causal claims."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Structured pipeline for unit conversions, percent factors, two-way tables, and study design.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://satsuite.collegeboard.org/sat/whats-on-the-test",
@@ -12406,17 +12483,20 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "next"
+            "label": "next",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "verify"
+            "label": "verify",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "confirm"
+            "label": "confirm",
+            "id": "e3"
           }
         ]
       },
@@ -12428,7 +12508,15 @@
           "2. Scale by Dimension Power: Scale lengths by k, areas by k^2, and volumes by k^3 for similar figures.",
           "3. Spot Triples & Cofunctions: Check 3-4-5, 5-12-13, 30-60-90, 45-45-90, and sin(A) = cos(90 - A) shortcuts.",
           "4. Complete Square for Circles: Convert x^2 + dx + y^2 + ey = f into (x - h)^2 + (y - k)^2 = r^2 and take sqrt(r^2)."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Ordered checklist for scaling solids, right-triangle ratios, radians, and standard circle equations.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://satsuite.collegeboard.org/sat/whats-on-the-test",
@@ -13752,7 +13840,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://owl.purdue.edu/owl/general_writing/grammar/index.html"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "context clue"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dsat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-01",
+            "chapterTitle": "Domain 1 (RW): Craft and Structure",
+            "domainId": "craft-and-structure",
+            "domain": "RW: Craft & Structure",
+            "sectionId": "dsat-ch-01-section-01",
+            "sectionHeading": "Precision Vocabulary in Micro-Passages",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "dsat-gloss-02",
@@ -13767,7 +13877,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://owl.purdue.edu/owl/general_writing/grammar/index.html"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "connotation"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dsat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-01",
+            "chapterTitle": "Domain 1 (RW): Craft and Structure",
+            "domainId": "craft-and-structure",
+            "domain": "RW: Craft & Structure",
+            "sectionId": "dsat-ch-01-section-01",
+            "sectionHeading": "Precision Vocabulary in Micro-Passages",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "dsat-gloss-03",
@@ -13782,7 +13914,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://owl.purdue.edu/owl/general_writing/grammar/index.html"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rhetorical purpose"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dsat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-01",
+            "chapterTitle": "Domain 1 (RW): Craft and Structure",
+            "domainId": "craft-and-structure",
+            "domain": "RW: Craft & Structure",
+            "sectionId": "dsat-ch-01-section-02",
+            "sectionHeading": "Passage Architecture and Rhetorical Function",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "dsat-gloss-04",
@@ -13797,7 +13951,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://owl.purdue.edu/owl/general_writing/grammar/index.html"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cross-text synthesis"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dsat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-01",
+            "chapterTitle": "Domain 1 (RW): Craft and Structure",
+            "domainId": "craft-and-structure",
+            "domain": "RW: Craft & Structure",
+            "sectionId": "dsat-ch-01-section-03",
+            "sectionHeading": "Synthesizing Paired Short Texts",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "dsat-gloss-05",
@@ -13812,7 +13988,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://owl.purdue.edu/owl/general_writing/grammar/index.html"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "central idea"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dsat-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-02",
+            "chapterTitle": "Domain 2 (RW): Information and Ideas",
+            "domainId": "information-and-ideas",
+            "domain": "RW: Information & Ideas",
+            "sectionId": "dsat-ch-02-section-01",
+            "sectionHeading": "Distilling Main Claims and Explicit Details",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "dsat-gloss-06",
@@ -13827,7 +14025,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://owl.purdue.edu/owl/general_writing/grammar/index.html"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "command of evidence"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dsat-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-02",
+            "chapterTitle": "Domain 2 (RW): Information and Ideas",
+            "domainId": "information-and-ideas",
+            "domain": "RW: Information & Ideas",
+            "sectionId": "dsat-ch-02-section-02",
+            "sectionHeading": "Evaluating Textual and Quantitative Evidence",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "dsat-gloss-07",
@@ -13842,7 +14062,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://owl.purdue.edu/owl/general_writing/grammar/index.html"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "warranted inference"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dsat-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-02",
+            "chapterTitle": "Domain 2 (RW): Information and Ideas",
+            "domainId": "information-and-ideas",
+            "domain": "RW: Information & Ideas",
+            "sectionId": "dsat-ch-02-section-03",
+            "sectionHeading": "Completing Text-Anchored Logical Inferences",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "dsat-gloss-08",
@@ -13857,7 +14099,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://owl.purdue.edu/owl/general_writing/grammar/index.html"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "control baseline"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dsat-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-02",
+            "chapterTitle": "Domain 2 (RW): Information and Ideas",
+            "domainId": "information-and-ideas",
+            "domain": "RW: Information & Ideas",
+            "sectionId": "dsat-ch-02-section-02",
+            "sectionHeading": "Evaluating Textual and Quantitative Evidence",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "dsat-gloss-09",
@@ -13872,7 +14136,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://owl.purdue.edu/owl/general_writing/grammar/index.html"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "independent clause"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dsat-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-03",
+            "chapterTitle": "Domain 3 (RW): Standard English Conventions",
+            "domainId": "standard-english-conventions",
+            "domain": "RW: Standard English Conventions",
+            "sectionId": "dsat-ch-03-section-01",
+            "sectionHeading": "Clause Boundaries, Semicolons, Colons, and Dashes",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "dsat-gloss-10",
@@ -13887,7 +14173,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://owl.purdue.edu/owl/general_writing/grammar/index.html"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "comma splice"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "dsat-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-03",
+            "chapterTitle": "Domain 3 (RW): Standard English Conventions",
+            "domainId": "standard-english-conventions",
+            "domain": "RW: Standard English Conventions",
+            "sectionId": "dsat-ch-03-section-01",
+            "sectionHeading": "Clause Boundaries, Semicolons, Colons, and Dashes",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "dsat-gloss-11",
@@ -13917,7 +14225,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://owl.purdue.edu/owl/general_writing/grammar/index.html"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dangling modifier"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "dsat-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-03",
+            "chapterTitle": "Domain 3 (RW): Standard English Conventions",
+            "domainId": "standard-english-conventions",
+            "domain": "RW: Standard English Conventions",
+            "sectionId": "dsat-ch-03-section-03",
+            "sectionHeading": "Modifiers, Parallelism, and Possessive Forms",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "dsat-gloss-13",
@@ -13932,7 +14262,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://owl.purdue.edu/owl/general_writing/grammar/index.html"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rhetorical synthesis"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "dsat-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-04",
+            "chapterTitle": "Domain 4 (RW): Expression of Ideas",
+            "domainId": "expression-of-ideas",
+            "domain": "RW: Expression of Ideas",
+            "sectionId": "dsat-ch-04-section-01",
+            "sectionHeading": "Goal-Driven Rhetorical Synthesis from Notes",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "dsat-gloss-14",
@@ -13977,7 +14329,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://owl.purdue.edu/owl/general_writing/grammar/index.html"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "old-to-new cohesion"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dsat-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-04",
+            "chapterTitle": "Domain 4 (RW): Expression of Ideas",
+            "domainId": "expression-of-ideas",
+            "domain": "RW: Expression of Ideas",
+            "sectionId": "dsat-ch-04-section-03",
+            "sectionHeading": "Concision, Tone, and Sentence Cohesion",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "dsat-gloss-17",
@@ -14052,7 +14426,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://openstax.org/subjects/math"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "discriminant"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "dsat-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-06",
+            "chapterTitle": "Domain 6 (Math): Advanced Math",
+            "domainId": "advanced-math",
+            "domain": "Math: Advanced Math",
+            "sectionId": "dsat-ch-06-section-02",
+            "sectionHeading": "Quadratics, Vertex Form, and Discriminant Analysis",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "dsat-gloss-22",
@@ -14067,7 +14463,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://openstax.org/subjects/math"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "vertex form"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "dsat-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-06",
+            "chapterTitle": "Domain 6 (Math): Advanced Math",
+            "domainId": "advanced-math",
+            "domain": "Math: Advanced Math",
+            "sectionId": "dsat-ch-06-section-02",
+            "sectionHeading": "Quadratics, Vertex Form, and Discriminant Analysis",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "dsat-gloss-23",
@@ -14097,7 +14515,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://openstax.org/subjects/math"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "extraneous solution"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dsat-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-06",
+            "chapterTitle": "Domain 6 (Math): Advanced Math",
+            "domainId": "advanced-math",
+            "domain": "Math: Advanced Math",
+            "sectionId": "dsat-ch-06-section-03",
+            "sectionHeading": "Exponential Growth/Decay, Radicals, and Nonlinear Graphs",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "dsat-gloss-25",
@@ -14112,7 +14552,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://openstax.org/subjects/math"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dimensional analysis"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dsat-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-07",
+            "chapterTitle": "Domain 7 (Math): Problem-Solving and Data Analysis",
+            "domainId": "problem-solving-and-data-analysis",
+            "domain": "Math: Problem-Solving & Data",
+            "sectionId": "dsat-ch-07-section-01",
+            "sectionHeading": "Proportional Reasoning, Unit Rates, and Dimensional Conversion",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "dsat-gloss-26",
@@ -14127,7 +14589,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://openstax.org/subjects/math"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "conditional probability"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "dsat-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-07",
+            "chapterTitle": "Domain 7 (Math): Problem-Solving and Data Analysis",
+            "domainId": "problem-solving-and-data-analysis",
+            "domain": "Math: Problem-Solving & Data",
+            "sectionId": "dsat-ch-07-section-02",
+            "sectionHeading": "Percent Change, Two-Way Tables, and Conditional Probability",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "dsat-gloss-27",
@@ -14142,7 +14626,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://openstax.org/subjects/math"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "standard deviation"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "dsat-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-07",
+            "chapterTitle": "Domain 7 (Math): Problem-Solving and Data Analysis",
+            "domainId": "problem-solving-and-data-analysis",
+            "domain": "Math: Problem-Solving & Data",
+            "sectionId": "dsat-ch-07-section-03",
+            "sectionHeading": "Mean, Median, Spread, Margin of Error, and Study Design",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "dsat-gloss-28",
@@ -14157,7 +14663,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://openstax.org/subjects/math"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "margin of error"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "dsat-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-07",
+            "chapterTitle": "Domain 7 (Math): Problem-Solving and Data Analysis",
+            "domainId": "problem-solving-and-data-analysis",
+            "domain": "Math: Problem-Solving & Data",
+            "sectionId": "dsat-ch-07-section-03",
+            "sectionHeading": "Mean, Median, Spread, Margin of Error, and Study Design",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "dsat-gloss-29",
@@ -14187,7 +14715,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://openstax.org/subjects/math"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pythagorean triple"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dsat-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-08",
+            "chapterTitle": "Domain 8 (Math): Geometry and Trigonometry",
+            "domainId": "geometry-and-trigonometry",
+            "domain": "Math: Geometry & Trig",
+            "sectionId": "dsat-ch-08-section-02",
+            "sectionHeading": "Parallel Lines, Triangle Similarity, and Pythagorean Relations",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "dsat-gloss-31",
@@ -14202,7 +14752,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://openstax.org/subjects/math"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cofunction identity"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "dsat-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-08",
+            "chapterTitle": "Domain 8 (Math): Geometry and Trigonometry",
+            "domainId": "geometry-and-trigonometry",
+            "domain": "Math: Geometry & Trig",
+            "sectionId": "dsat-ch-08-section-03",
+            "sectionHeading": "Right-Triangle Trigonometry, Radians, and Circle Equations",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "dsat-gloss-32",
@@ -14217,7 +14789,29 @@
         "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
         "https://openstax.org/subjects/math"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "circle standard form"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dsat-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dsat-ch-08",
+            "chapterTitle": "Domain 8 (Math): Geometry and Trigonometry",
+            "domainId": "geometry-and-trigonometry",
+            "domain": "Math: Geometry & Trig",
+            "sectionId": "dsat-ch-08-section-03",
+            "sectionHeading": "Right-Triangle Trigonometry, Radians, and Circle Equations",
+            "occurrences": 1
+          }
+        ]
+      }
     }
   ],
   "misconceptionFamilies": [

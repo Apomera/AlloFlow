@@ -335,7 +335,7 @@
   },
   "inputs": {
     "packSha256": "072bb310e7061c8d10cfeb55d835809df858bfd3b9d88f04747b0c46802d4dbc",
-    "learningLibrarySha256": "7985b1bd62c5ed6d1baf368d198e6f157990e26d8729a9bb6cb48c676d8ea718",
+    "learningLibrarySha256": "cc89b7e3f683c55c7c87b8ed71931b57986aa69ea086064f99a21dc1262306ae",
     "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-english-literature-and-composition-course-and-exam-description.pdf",
     "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-english-literature-and-composition",
     "officialExamUrl": "https://apcentral.collegeboard.org/courses/ap-english-literature-and-composition/exam"
@@ -352,8 +352,8 @@
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "7985b1bd62c5ed6d1baf368d198e6f157990e26d8729a9bb6cb48c676d8ea718",
-      "deploySha256": "7985b1bd62c5ed6d1baf368d198e6f157990e26d8729a9bb6cb48c676d8ea718"
+      "sourceSha256": "cc89b7e3f683c55c7c87b8ed71931b57986aa69ea086064f99a21dc1262306ae",
+      "deploySha256": "cc89b7e3f683c55c7c87b8ed71931b57986aa69ea086064f99a21dc1262306ae"
     }
   ],
   "releaseBlockers": [

@@ -4123,7 +4123,7 @@ function AdventureView(props) {
                 return prev.concat([idx]);
               });
             },
-            className: 'w-full min-h-11 rounded-lg border px-3 py-2 text-left font-semibold flex items-center gap-2 transition-colors motion-reduce:transition-none ' + (isPicked ? 'border-teal-600 bg-teal-600 text-white' : isDark ? 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700' : 'border-slate-300 bg-slate-50 text-slate-900 hover:bg-teal-50')
+            className: 'w-full min-h-11 rounded-lg border px-3 py-2 text-left font-semibold flex items-center gap-2 transition-colors motion-reduce:transition-none ' + (isPicked ? 'border-teal-700 bg-teal-700 text-white' : isDark ? 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700' : 'border-slate-300 bg-slate-50 text-slate-900 hover:bg-teal-50')
           }, /*#__PURE__*/React.createElement("span", {
             className: 'inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-[11px] font-black ' + (isPicked ? 'bg-white text-teal-800' : 'bg-slate-200 text-slate-700')
           }, isPicked ? '#' + (rankIdx + 1) : idx + 1), /*#__PURE__*/React.createElement("span", {

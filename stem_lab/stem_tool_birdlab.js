@@ -328,10 +328,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       { id: 'freezing', label: t('stem.birdlab.w3d_freezing', 'Freezing'), definition: t('stem.birdlab.w3d_holding_perfectly_still_while_a_predator_passes_overhead', 'Holding perfectly still while a predator passes overhead.'), tip: t('stem.birdlab.w3d_wait_for_the_hawk_to_glide_low_over_the_clearing', 'Wait for the hawk to glide low over the clearing.'), match: /Freezing as the hawk/ },
       { id: 'mobbing', label: t('stem.birdlab.w3d_mobbing', 'Mobbing'), definition: t('stem.birdlab.w3d_gathering_close_to_a_perched_predator_and_scolding_it', 'Gathering close to a perched predator and scolding it.'), tip: t('stem.birdlab.w3d_watch_jays_and_chickadees_after_the_hawk_lands_nearby', 'Watch jays and chickadees after the hawk lands nearby.'), match: /Mobbing the perched hawk|mob the hawk/ },
       { id: 'sheltering', label: t('stem.birdlab.w3d_sitting_tight', 'Sitting tight'), definition: t('stem.birdlab.w3d_staying_put_through_bad_weather_to_save_energy', 'Staying put through bad weather to save energy.'), tip: t('stem.birdlab.w3d_choose_light_rain_light_snow_in_winter', 'Choose Light rain (Light snow in winter).'), match: /Sitting tight in the (rain|snow)/ },
-      { id: 'preening', label: t('stem.birdlab.w3d_preening', 'Preening'), definition: t('stem.birdlab.w3d_cleaning_and_arranging_feathers_with_the_bill', 'Cleaning and arranging feathers with the bill.'), tip: t('stem.birdlab.w3d_watch_a_calm_bird_for_a_while_rain_makes_it_more_common', 'Watch a calm bird for a while; rain makes it more common.'), match: /Preening/ },
+      { id: 'preening', label: t('stem.birdlab.w3d_preening', 'Preening'), definition: t('stem.birdlab.w3d_cleaning_and_arranging_feathers_with_the_bill', 'Cleaning and arranging feathers with the bill.'), tip: t('stem.birdlab.w3d_watch_a_calm_bird_for_a_while_rain_makes_it_more_common', 'Watch a calm bird for a while; rain makes it more common.'), match: /Preening|^Dust bathing|^Bathing|^Shaking off/ },
       { id: 'calling', label: t('stem.birdlab.w3d_calling', 'Calling'), definition: t('stem.birdlab.w3d_making_sounds_that_carry_information_to_other_birds', 'Making sounds that carry information to other birds.'), tip: t('stem.birdlab.w3d_turn_on_woodland_sounds_then_watch_for_a_lifted_head_and', 'Turn on woodland sounds, then watch for a lifted head and open bill.'), match: /^Calling|^Drumming/ },
-      { id: 'foraging', label: t('stem.birdlab.w3d_foraging', 'Foraging'), definition: t('stem.birdlab.w3d_searching_for_and_taking_food', 'Searching for and taking food.'), tip: t('stem.birdlab.w3d_watch_birds_on_the_ground_or_add_food_sources', 'Watch birds on the ground, or add food sources.'), match: /Foraging|Searching for food|searching|^Eating|^Pulling|^Scratching|^Taking acorns/ },
-      { id: 'moving', label: t('stem.birdlab.w3d_moving', 'Moving'), definition: t('stem.birdlab.w3d_walking_hopping_or_flying_from_place_to_place', 'Walking, hopping or flying from place to place.'), tip: t('stem.birdlab.w3d_most_birds_move_every_few_seconds', 'Most birds move every few seconds.'), match: /flight|Flying|Hopping|Walking|Scurrying|Alighting|Moving|Turning to move|Settling wings|^Displaced/ },
+      { id: 'foraging', label: t('stem.birdlab.w3d_foraging', 'Foraging'), definition: t('stem.birdlab.w3d_searching_for_and_taking_food', 'Searching for and taking food.'), tip: t('stem.birdlab.w3d_watch_birds_on_the_ground_or_add_food_sources', 'Watch birds on the ground, or add food sources.'), match: /Foraging|Searching for food|searching|^Eating|^Pulling|^Scratching|^Taking acorns|^Hiding an acorn|^Tucking a seed|^Pouncing on|^Catching an insect/ },
+      { id: 'moving', label: t('stem.birdlab.w3d_moving', 'Moving'), definition: t('stem.birdlab.w3d_walking_hopping_or_flying_from_place_to_place', 'Walking, hopping or flying from place to place.'), tip: t('stem.birdlab.w3d_most_birds_move_every_few_seconds', 'Most birds move every few seconds.'), match: /flight|Flying|Hopping|Walking|Scurrying|^Running|Alighting|Moving|Turning to move|Settling wings|^Displaced/ },
       { id: 'vigilance', label: t('stem.birdlab.w3d_vigilance', 'Vigilance'), definition: t('stem.birdlab.w3d_watching_for_danger_head_up_and_looking_around', 'Watching for danger, head up and looking around.'), tip: t('stem.birdlab.w3d_approach_slowly_a_bird_will_look_up_at_you', 'Approach slowly; a bird will look up at you.'), match: /^Scanning|Watching the observer|Alert|^Settling after/ }
     ];
     function ethogramCategory(behavior) { return ETHOGRAM.filter(function(entry) { return entry.match.test(String(behavior || '')); })[0] || null; }
@@ -423,7 +423,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     }, []);
     React.useEffect(function() {
       if (!soundOn || !soundRef.current) return;
-      var next = {}, voices = 0, began = Date.now(), alarmed = {};
+      var next = {}, voices = 0, began = Date.now(), alarmed = {}, proclaimed = {};
       var timer = window.setInterval(function() {
         if (_birdIsGlobalMuted() || (typeof document !== 'undefined' && document.hidden)) return;
         var current = liveState.current, now = (Date.now() - began) / 1000;
@@ -442,11 +442,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             setHeard({ id: row.id, name: row.name, words: heading.words, distance: heading.distance, label: alarm.sketch.label, alarm: true });
             return;
           }
-          if (row.alarm) return;
+          if (row.alarm || row.roosting) return;
           var entry = WOODLAND_CALLS[row.id];
           if (!entry) return;
           // Winter woods are quieter: mostly calls, little song.
           var every = birdLabCallInterval(entry, current.lighting, current.weather) * (current.season === 'winter' ? 1.8 : current.season === 'spring' ? .7 : 1);
+          // In the breeding season a bird on a song perch sings far more often.
+          if (row.perched && (current.season === 'spring' || current.season === 'summer')) every *= .5;
+          // A male that has just chased off a rival sings at once to claim his patch.
+          if (row.proclaiming != null && proclaimed[row.id] !== row.proclaiming) { proclaimed[row.id] = row.proclaiming; next[row.id] = now; }
           if (next[row.id] == null) next[row.id] = now + 1 + Math.random() * every;
           if (now < next[row.id] || voices >= (current.lighting === 'dawn' ? 3 : 2)) return;
           next[row.id] = now + every * (.6 + Math.random() * .8);
@@ -467,7 +471,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       loadBirdlab3D().then(function() {
         if (!alive || !canvasRef.current) return;
         instance = window.BirdLab3D.mount(canvasRef.current, {
-          reducedMotion:reduced.current,
+          reducedMotion:reduced.current, freshVisits:true,
           onState:function(next) { if (alive) setState(function(previous) { return Object.assign({}, previous, next); }); },
           onError:function(message) { if (alive) { setError(message || t('stem.birdlab.w3d_this_device_could_not_start_the_3d_scene', 'This device could not start the 3D scene.')); if (controllerRef.current) { controllerRef.current.dispose(); controllerRef.current = null; } } }
         });
@@ -475,6 +479,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       }).catch(function(loadError) { if (alive) setError(loadError.message || t('stem.birdlab.w3d_this_device_could_not_start_the_3d_scene', 'This device could not start the 3D scene.')); });
       return function() { alive = false; if (instance) instance.dispose(); controllerRef.current = null; };
     }, [retry]);
+    // Reopen in the mode the student last chose; first visits start in Guided study.
+    React.useEffect(function() { if (state.ready && woodlandRef.current.lastMode === 'free' && liveState.current.mode !== 'free') command('setMode', 'free'); }, [state.ready]);
     React.useEffect(function() {
       if (titleRef.current) titleRef.current.focus({preventScroll:true});
       var preference = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -1006,7 +1012,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('li',null,t('stem.birdlab.w3d_predict_then_observe_how_weather_and_seasons_change_what', 'Predict, then observe, how weather and seasons change what birds do and which birds are present. '),h('small',null,t('stem.birdlab.w3d_ngss_3_ls4_3_in_a_habitat_some_organisms_survive_well_some', 'NGSS 3-LS4-3: in a habitat, some organisms survive well, some less well, some not at all.'))),
             h('li',null,t('stem.birdlab.w3d_explain_how_alarm_calls_and_mobbing_help_a_group_of_birds', 'Explain how alarm calls and mobbing help a group of birds survive a hawk. '),h('small',null,t('stem.birdlab.w3d_ngss_3_ls2_1_groups_help_members_survive', 'NGSS 3-LS2-1: groups help members survive.'))),
             h('li',null,t('stem.birdlab.w3d_use_the_feeding_study_to_connect_the_food_supply_with_which', 'Use the feeding study to connect the food supply with which birds feed where. '),h('small',null,t('stem.birdlab.w3d_ngss_ms_ls2_1_effects_of_resource_availability_on_organisms', 'NGSS MS-LS2-1: effects of resource availability on organisms.'))))),
-        h('div',{className:'birdlab-3d-mode',role:'group','aria-label':t('stem.birdlab.a11y_observation_mode', 'Observation mode')},[{id:'guided',label:t('stem.birdlab.w3d_guided_study', 'Guided study')},{id:'free',label:t('stem.birdlab.w3d_free_roam', 'Free roam')}].map(function(choice){return h('button',{key:choice.id,type:'button',disabled:disabled,'aria-pressed':String((state.mode||'guided')===choice.id),onClick:function(){command('setMode',choice.id);}},choice.label);})),
+        h('div',{className:'birdlab-3d-mode',role:'group','aria-label':t('stem.birdlab.a11y_observation_mode', 'Observation mode')},[{id:'guided',label:t('stem.birdlab.w3d_guided_study', 'Guided study')},{id:'free',label:t('stem.birdlab.w3d_free_roam', 'Free roam')}].map(function(choice){return h('button',{key:choice.id,type:'button',disabled:disabled,'aria-pressed':String((state.mode||'guided')===choice.id),onClick:function(){command('setMode',choice.id);saveWoodland(function(w){return w.lastMode===choice.id?w:Object.assign({},w,{lastMode:choice.id});});}},choice.label);})),
         h('div', {className:'birdlab-3d-layout'},
           h('section', {'aria-label':t('stem.birdlab.a11y_interactive_3d_woodland', 'Interactive 3D woodland')},
             h('div', {className:'birdlab-3d-stage'},

@@ -978,9 +978,6 @@ function VocabularySection(p) {
   var tier2Count = finiteReportNumber(v.tier2Count) !== null ? finiteReportNumber(v.tier2Count) : 0;
   var tier3Count = finiteReportNumber(v.tier3Count) !== null ? finiteReportNumber(v.tier3Count) : 0;
   var glossaryTermsCount = finiteReportNumber(v.glossaryTermsCount) !== null ? finiteReportNumber(v.glossaryTermsCount) : 0;
-  var expectedTier2 = v.expected && v.expected.tier2 != null ? v.expected.tier2 : 'n/a';
-  var expectedTier3 = v.expected && v.expected.tier3 != null ? v.expected.tier3 : 'n/a';
-  var scaleNote = v.expected && finiteReportNumber(v.expected.scale) !== null && v.expected.scale > 1.5 ? '(rescaled ×' + v.expected.scale + ' for bundle size)' : '';
   return /*#__PURE__*/React.createElement(ComprehensiveSection, {
     id: "audit-vocabulary",
     icon: "📚",
@@ -1007,17 +1004,13 @@ function VocabularySection(p) {
     className: "text-2xl font-bold text-blue-800"
   }, tier2Count), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-blue-700"
-  }, _alloW2T("alignment_report.ui.tier_2_academic", "Tier 2 (academic)")), /*#__PURE__*/React.createElement("div", {
-    className: "text-xs text-slate-600 mt-1"
-  }, _alloW2T("alignment_report.ui.expected", "expected ~") + expectedTier2 + (scaleNote ? ' ' + scaleNote : ''))), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.tier_2_academic", "Tier 2 (academic)"))), /*#__PURE__*/React.createElement("div", {
     className: "p-3 bg-purple-50 rounded text-center"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-bold text-purple-800"
   }, tier3Count), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-purple-700"
-  }, _alloW2T("alignment_report.ui.tier_3_domain", "Tier 3 (domain)")), /*#__PURE__*/React.createElement("div", {
-    className: "text-xs text-slate-600 mt-1"
-  }, _alloW2T("alignment_report.ui.expected", "expected ~") + expectedTier3 + (scaleNote ? ' ' + scaleNote : ''))), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.tier_3_domain", "Tier 3 (domain)"))), /*#__PURE__*/React.createElement("div", {
     className: "p-3 bg-slate-50 rounded text-center"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-bold text-slate-800"
@@ -1686,7 +1679,7 @@ function DifferentiationSection(p) {
     className: "text-xs font-semibold text-blue-950 mb-1"
   }, _alloW2T("alignment_report.ui.primary_text_access_evidence", "Primary-text access evidence")), /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-blue-950"
-  }, d.textAccess.hasPrimary ? _alloW2T("alignment_report.ui.a_designated_primary_text_is_present", "A designated primary text is present.") : d.textAccess.hasLegacySource ? _alloW2T("alignment_report.ui.an_analyzed_source_is_available_but", "An analyzed source is available, but its instructional role has not been confirmed.") : _alloW2T("alignment_report.ui.no_primary_text_is_identified_in", "No primary text is identified in this audit scope.")), /*#__PURE__*/React.createElement("p", {
+  }, auditText(d.textAccess.primaryNote) ? auditText(d.textAccess.primaryNote) : d.textAccess.hasPrimary ? _alloW2T("alignment_report.ui.a_designated_primary_text_is_present", "A designated primary text is present.") : d.textAccess.hasLegacySource ? _alloW2T("alignment_report.ui.an_analyzed_source_is_available_but", "An analyzed source is available, but its instructional role has not been confirmed.") : _alloW2T("alignment_report.ui.no_primary_text_is_identified_in", "No primary text is identified in this audit scope.")), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-xs text-blue-900"
   }, _alloW2T("alignment_report.ui.supplemental_adapted", "Supplemental adapted:") + " " + (d.textAccess.supplementalArtifactIds || []).length + (" " + _alloW2T("alignment_report.ui.same_text_supported_primary", "· Same-text supported primary:") + " ") + (d.textAccess.supportedPrimaryArtifactIds || []).length + (" " + _alloW2T("alignment_report.ui.explicit_educator_authorized_replacement", "· Explicit educator-authorized replacement:") + " ") + (d.textAccess.authorizedModifiedArtifactIds || []).length + (" " + _alloW2T("alignment_report.ui.current_level_evidence", "· Current level evidence:") + " ") + (d.textAccess.primaryWithCurrentComplexityEvidenceIds || []).length + (" " + _alloW2T("alignment_report.ui.stale_level_evidence", "· Stale level evidence:") + " ") + (d.textAccess.stalePrimaryComplexityEvidenceIds || []).length)), d.recommendations && d.recommendations.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "p-3 bg-amber-50 border border-amber-200 rounded mb-3"
@@ -1737,7 +1730,7 @@ function CognitiveLoadSection(p) {
   var ratioNum = finiteReportNumber(c.ratio);
   var claimedMin = finiteReportNumber(c.claimedTotalMinutes);
   var estimatedMin = finiteReportNumber(c.estimatedTotalMinutes);
-  var ratioTone = ratioNum === null ? 'slate' : ratioNum >= 0.7 && ratioNum <= 1.4 ? 'emerald' : ratioNum >= 0.4 && ratioNum <= 2.0 ? 'amber' : 'rose';
+  var ratioTone = ratioNum === null ? 'slate' : ratioNum >= 0.5 && ratioNum <= 1.4 ? 'emerald' : 'amber';
   var ratioToneStyles = {
     slate: {
       card: 'bg-slate-50 border border-slate-200',
@@ -1753,11 +1746,6 @@ function CognitiveLoadSection(p) {
       card: 'bg-amber-50 border border-amber-200',
       value: 'text-amber-800',
       label: 'text-amber-700'
-    },
-    rose: {
-      card: 'bg-rose-50 border border-rose-200',
-      value: 'text-rose-800',
-      label: 'text-rose-700'
     }
   }[ratioTone];
   return /*#__PURE__*/React.createElement(ComprehensiveSection, {
@@ -1789,7 +1777,7 @@ function CognitiveLoadSection(p) {
     className: "p-3 bg-slate-50 rounded text-center"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-bold text-slate-800 leading-tight pt-1"
-  }, 'R: ' + boundedReportCount(b.reading, 0) + 'm · Q: ' + boundedReportCount(b.quiz, 0) + 'm · A: ' + boundedReportCount(b.activities, 0) + 'm'), /*#__PURE__*/React.createElement("div", {
+  }, (b.teaching > 0 ? 'T: ' + boundedReportCount(b.teaching, 0) + 'm · ' : '') + 'R: ' + boundedReportCount(b.reading, 0) + 'm · Q: ' + boundedReportCount(b.quiz, 0) + 'm · A: ' + boundedReportCount(b.activities, 0) + 'm'), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600 mt-1"
   }, _alloW2T("alignment_report.ui.reading_at", "Reading at") + " " + boundedReportCount(b.wpmAssumption, 0) + ' wpm'))),
   // Per-segment breakdown
@@ -2396,7 +2384,7 @@ function ExecutiveSummary(p) {
       try {
         var rootEl = typeof document !== 'undefined' ? document.documentElement : null;
         var bodyEl = typeof document !== 'undefined' ? document.body : null;
-        var rt = rootEl && rootEl.getAttribute ? rootEl.getAttribute('data-reading-theme') : '';
+        var rt = typeof window !== 'undefined' && window.__alloActiveReadingTheme && window.__alloActiveReadingTheme() || (rootEl && rootEl.getAttribute ? rootEl.getAttribute('data-reading-theme') : '');
         if (rt && rt !== 'default') activeReadingTheme = rt;else if (rootEl && rootEl.classList.contains('theme-contrast') || bodyEl && bodyEl.classList.contains('theme-contrast')) activeReadingTheme = 'highContrast';else if (rootEl && (rootEl.classList.contains('theme-dark') || rootEl.classList.contains('dark')) || bodyEl && (bodyEl.classList.contains('theme-dark') || bodyEl.classList.contains('dark'))) activeReadingTheme = 'dark';
       } catch (_) {}
       var html = alignmentBuildReportHtml(c, {
@@ -2996,6 +2984,10 @@ function ComprehensiveBlock(p) {
     id: "audit-vocabulary",
     data: c.vocabulary,
     label: dimLabel('vocabulary')
+  }) : c.vocabulary.notApplicable ? /*#__PURE__*/React.createElement(NotApplicableCard, {
+    id: "audit-vocabulary",
+    data: c.vocabulary,
+    label: dimLabel('vocabulary')
   }) : c.vocabulary.notEvaluated ? /*#__PURE__*/React.createElement(NotEvaluatedCard, {
     id: "audit-vocabulary",
     data: c.vocabulary,
@@ -3064,7 +3056,7 @@ function ComprehensiveBlock(p) {
     id: "audit-accuracy",
     data: c.accuracy,
     label: dimLabel('accuracy')
-  }) : c.accuracy.notEvaluated ? /*#__PURE__*/React.createElement(NotEvaluatedCard, {
+  }) : c.accuracy.notEvaluated && !(c.accuracy.totalAnalyses > 0) ? /*#__PURE__*/React.createElement(NotEvaluatedCard, {
     id: "audit-accuracy",
     data: c.accuracy,
     label: dimLabel('accuracy')
@@ -3463,7 +3455,9 @@ function alignmentAuditSummary(comp, opts) {
     var entry = c[key];
     if (!entry || typeof entry !== 'object') return;
     var status = String(entry.status || entry.rating || '').trim();
-    var summary = auditText(entry.overallNarrative || entry.narrative || entry.notes || entry.summary || entry.reason || entry.overview || '');
+    // When the AI review set the rating, its reason says more than the scoring note.
+    var reviewReason = entry.loweredByReview && entry.llmReview ? entry.llmReview.narrative : '';
+    var summary = auditText(entry.overallNarrative || entry.narrative || reviewReason || entry.notes || entry.summary || entry.reason || entry.overview || '');
     dims.push({
       key: key,
       label: dimLabel(key),

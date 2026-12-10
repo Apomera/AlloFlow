@@ -96,8 +96,11 @@ describe('Round 6 Wave 21 — P0 Crashes, Security/FERPA & Interactive Classroom
 
   it('persona_ui fails closed when AI is unavailable/QR-blocked and avoids mutating blueprint items in place', () => {
     const src = readFileSync(resolve(process.cwd(), 'persona_ui_source.jsx'), 'utf8');
-    expect(src).not.toContain('window._alloQrBlocked');
-    expect(src).toContain('window.__alloQrStudentMode === true');
+    // fec534c0da re-added window._alloQrBlocked as one extra fail-closed flag in the shared gate; the
+    // real QR block lives on the AI functions, so those checks must stay.
+    expect(src).toContain('if (window.callGemini && window.callGemini._alloQrBlocked === true) return false;');
+    expect(src).toContain("if (kind === 'images' && window.callImagen && window.callImagen._alloQrBlocked === true) return false;");
+    expect(src).toMatch(/var qm = window\.__alloQrStudentMode;\s*if \(qm === true \|\|/); // fec534c0da
     expect(src).toContain('const newItems = items.map((item, i) => i !== index ? item : {');
     expect(src).toContain('onToggle={(e) => setFocusDetailsOpen(e.currentTarget.open)}');
     expect(src).toContain('onToggle={(e) => setPlanDetailsOpen(e.currentTarget.open)}');

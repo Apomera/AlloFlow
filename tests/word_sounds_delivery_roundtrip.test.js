@@ -399,15 +399,17 @@ describe('real project backup Blob and FileReader import route', () => {
     const original = resource();
     const backup = projectFile([original]);
     expect(backup.name).toBe('synthetic-practice-project.json');
-    expect(backup.blob.type).toBe('application/json');
+    // fec534c0da labels the backup as UTF-8 JSON.
+    expect(backup.blob.type).toBe('application/json;charset=utf-8');
     const h = importer(win);
     await h.load(backup.blob);
     expect(h.state.history).toEqual([original]);
-    expect(h.state.generated).toEqual(original);
+    // 1f75aef80a made word-sounds an overlay-only type: loading reopens no content pane, the full resource lives in history.
+    expect(h.state.generated).toBeNull();
     expect(h.dep.onProjectLoadComplete).toHaveBeenCalledWith({ success: true });
     expect(h.dep.projectFileInputRef.current.value).toBe('');
     const { pack } = services();
-    assertContentAndBytes(pack(h.state.generated), original);
+    assertContentAndBytes(pack(h.state.history[0]), original);
   });
   it('restores progress and prepared audio from a teacher project envelope, then preserves them on retry', async () => {
     const { win, pack } = services();

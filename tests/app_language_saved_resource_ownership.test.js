@@ -55,7 +55,9 @@ describe.each(files)('%s saved language ownership', file => {
     expect(h.getSavedReadingSentenceSegments(item, split, paired)).toEqual([
       { text: 'Bonjour.', language: 'French' }, { text: 'مرحبا.', language: 'Arabic' }
     ]);
-    expect(h.source).toContain('sentenceSegments[chunkReaderIdx]?.language || getSavedResourceLanguage(generatedContent)');
+    // fec534c0da added the synced stepper's language as a middle fallback; the sentence's own saved
+    // language still wins and the saved resource language is still the last resort.
+    expect(h.source).toContain('sentenceSegments[chunkReaderIdx]?.language || _syncedStepper?.language || getSavedResourceLanguage(generatedContent)');
   });
 
   it('uses the argument resource rather than the currently open resource for FAQ narration', () => {

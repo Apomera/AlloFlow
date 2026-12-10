@@ -1,15 +1,15 @@
 {
   "schema": "allo-reading-book@1",
   "slug": "noaa-tides-and-water-levels-card",
-  "title": "NOAA Tides and Water Levels",
-  "description": "A NOAA source card about tides, water-level observations, coasts, and sea-level context.",
+  "title": "Tides and Water Levels Tutorial",
+  "description": "The full NOAA Tides and Water Levels Tutorial in 12 chapters: what causes tides, why they vary, and how tides are measured.",
   "language": "English",
   "langCode": "en",
   "isRtl": false,
-  "level": "5",
+  "level": "6",
   "orientation": "portrait",
   "sourceId": "noaa",
-  "contentType": "source-card",
+  "contentType": "science-article",
   "subjects": [
     "Ocean science",
     "Tides",
@@ -17,39 +17,189 @@
     "Data literacy"
   ],
   "authors": [
-    "NOAA Education"
+    "NOAA National Ocean Service"
   ],
   "illustrators": [],
   "originalAuthors": [],
-  "publisher": "National Oceanic and Atmospheric Administration",
-  "license": "U.S. Government Work / item-level rights vary",
-  "licenseUrl": "https://oceanservice.noaa.gov/education/tutorial_tides/",
+  "publisher": "NOAA National Ocean Service",
+  "license": "Public Domain (U.S. government work)",
+  "licenseUrl": "https://oceanservice.noaa.gov/disclaimer.html",
   "source": {
     "id": "noaa",
     "name": "NOAA Ocean Service",
-    "url": "https://oceanservice.noaa.gov/education/tutorial_tides/"
+    "url": "https://oceanservice.noaa.gov/education/tutorial_tides/tides01_intro.html"
   },
+  "usagePolicy": {
+    "access": "mirrored",
+    "mirror": true,
+    "adapt": true,
+    "ai": true,
+    "commercial": true,
+    "attributionRequired": true,
+    "shareAlike": false,
+    "auditedAt": "2026-12-09",
+    "auditSource": "https://oceanservice.noaa.gov/disclaimer.html",
+    "reason": "The NOAA National Ocean Service states: \"Information presented on this website is considered public information and may be distributed or copied, unless specifically noted otherwise.\" Credit is requested; page 1 and the footer give it. Images are left out."
+  },
+  "mirror": {
+    "mirroredAt": "2026-12-10T03:28:49.838Z",
+    "importer": "reading_library/import_government_full_texts.js",
+    "pages": [
+      {
+        "url": "https://oceanservice.noaa.gov/education/tutorial_tides/tides01_intro.html",
+        "title": "What Are Tides?",
+        "sha256": "862abc9ce0fe3f89f3fe4db38e5678aadf3aca6f4013b53c3ab019cd223f31f6"
+      },
+      {
+        "url": "https://oceanservice.noaa.gov/education/tutorial_tides/tides02_cause.html",
+        "title": "What Causes Tides?",
+        "sha256": "61d15cd6beb7350f52b5c9dcbabdc350789411f23f389d386c48445e132d08ca"
+      },
+      {
+        "url": "https://oceanservice.noaa.gov/education/tutorial_tides/tides03_gravity.html",
+        "title": "Gravity, Inertia, and Bulges",
+        "sha256": "52195939571c6f060ef7dc618810193b12d6a256665f1adabe5eecd6a795302d"
+      },
+      {
+        "url": "https://oceanservice.noaa.gov/education/tutorial_tides/tides04_angle.html",
+        "title": "Changing Angles and Tides",
+        "sha256": "a7b223e4c6b12f3895a0f916091b3bbd8acaf288accb8095466acc6b4b2817f5"
+      },
+      {
+        "url": "https://oceanservice.noaa.gov/education/tutorial_tides/tides05_lunarday.html",
+        "title": "The Frequency of Tides",
+        "sha256": "e749e5426eb90b845ab92351c60879548a8f2f0b44789e3e5875cff3d176b951"
+      },
+      {
+        "url": "https://oceanservice.noaa.gov/education/tutorial_tides/tides06_variations.html",
+        "title": "Tidal Variations",
+        "sha256": "64442aabca2241b2c8f0e05b984d08fc9963a7a6e5684e49d520c7c74702dc54"
+      },
+      {
+        "url": "https://oceanservice.noaa.gov/education/tutorial_tides/tides07_cycles.html",
+        "title": "Types and Causes of Tidal Cycles",
+        "sha256": "20d2d0ef5f521e4944a3ae324de5833a6299cd3087f98c3ced2c4707cc05c5f8"
+      },
+      {
+        "url": "https://oceanservice.noaa.gov/education/tutorial_tides/tides08_othereffects.html",
+        "title": "What Else Affects Tides?",
+        "sha256": "bbec6027982c62da854e3b956aaf889fe874a1b508b092cd14e8fe29d9dfa675"
+      },
+      {
+        "url": "https://oceanservice.noaa.gov/education/tutorial_tides/tides09_monitor.html",
+        "title": "Monitoring the Tides",
+        "sha256": "25d218f9de2c2e16d5624b1badea7c62cdf7b81ab92a90649ddace01c753be57"
+      },
+      {
+        "url": "https://oceanservice.noaa.gov/education/tutorial_tides/tides10_oldmeasure.html",
+        "title": "Measuring Tides: The Old System",
+        "sha256": "acc6c200700110912973b13d9dc1705e8e21478ec076151767e62894ce99a981"
+      },
+      {
+        "url": "https://oceanservice.noaa.gov/education/tutorial_tides/tides11_newmeasure.html",
+        "title": "Measuring Tides: The New System",
+        "sha256": "5aed575ffe81911119679e736076f8efc764fdf2832cc67ff017e51e012e3b12"
+      },
+      {
+        "url": "https://oceanservice.noaa.gov/education/tutorial_tides/tides12_references.html",
+        "title": "References",
+        "sha256": "3c5ec2c91680399f4df31eac66073a85f20ddcf1c34880a0ec1e92b50d8f8ef6"
+      }
+    ],
+    "rightsStatement": {
+      "url": "https://oceanservice.noaa.gov/disclaimer.html",
+      "text": "Information presented on this website is considered public information and may be distributed or copied, unless specifically noted otherwise."
+    },
+    "omitted": {
+      "images": 19
+    },
+    "contentDigest": "sha256:22fbc05e7e51060f3ae987eb51a2c58d2efef0829fbccb22b59972ca37b72210"
+  },
+  "readingGrade": 10,
   "cover": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Jetty_with_the_ladders_in_last_light_of_the_day.jpg/960px-Jetty_with_the_ladders_in_last_light_of_the_day.jpg",
   "audio": null,
   "pages": [
     {
       "n": 1,
       "img": null,
-      "text": "NOAA tide resources explain gravitational forces, tide cycles, coastal water-level observations, and why tides matter for navigation and shoreline communities."
+      "text": "Source note: this is the full text of \"Tides and Water Levels Tutorial\" by the NOAA National Ocean Service, copied on 2026-12-09 from its 12 web pages. The NOAA National Ocean Service states: \"Information presented on this website is considered public information and may be distributed or copied, unless specifically noted otherwise.\" Images, diagrams, and captions were left out because some have their own credits. Use Open original to see them. Facts and figures are as of the copy date; Open original shows the current version.",
+      "sourceUrl": "https://oceanservice.noaa.gov/education/tutorial_tides/tides01_intro.html"
     },
     {
       "n": 2,
       "img": null,
-      "text": "Use this source for reading graphs, making predictions, and connecting astronomy concepts with coastal data."
+      "text": "Chapter 1: What Are Tides?\n\nTides are one of the most reliable phenomena in the world. As the sun rises in the east and the stars come out at night, we are confident that the ocean waters will regularly rise and fall along our shores. The following pages describe the tremendous forces that cause the world’s tides, and why it is important for us to understand how they work.\n\nBasically, tides are very long-period waves that move through the oceans in response to the forces exerted by the moon and sun. Tides originate in the oceans and progress toward the coastlines where they appear as the regular rise and fall of the sea surface. When the highest part, or crest of the wave reaches a particular location, high tide occurs; low tide corresponds to the lowest part of the wave, or its trough. The difference in height between the high tide and the low tide is called the tidal range.\n\nA horizontal movement of water often accompanies the rising and falling of the tide. This is called the tidal current. The incoming tide along the coast and into the bays and estuaries is called a flood current; the outgoing tide is called an ebb current. The strongest flood and ebb currents usually occur before or near the time of the high and low tides. The weakest currents occur between the flood and ebb currents and are called \"slack water\" or \"slack current\". In the open ocean tidal currents are relatively weak. Near estuary entrances, narrow straits and inlets, the speed of tidal currents can reach up to several kilometers per hour.",
+      "sourceUrl": "https://oceanservice.noaa.gov/education/tutorial_tides/tides01_intro.html"
     },
     {
       "n": 3,
       "img": null,
-      "text": "NOAA materials are generally U.S. government work, but resource collections may link to partners or offsite materials. Check item-level rights before mirroring linked resources."
+      "text": "Chapter 2: What Causes Tides?\n\nGravity is one major force that creates tides. In 1687, Sir Isaac Newton explained that ocean tides result from the gravitational attraction of the sun and moon on the oceans of the earth (Sumich, J.L., 1996).\n\nNewton’s law of universal gravitation states that the gravitational attraction between two bodies is directly proportional to their masses, and inversely proportional to the square of the distance between the bodies (Sumich, J.L., 1996; Thurman, H.V., 1994). Therefore, the greater the mass of the objects and the closer they are to each other, the greater the gravitational attraction between them (Ross, D.A. 1995).\n\nTidal forces are based on the gravitational attractive force. With regard to tidal forces on the Earth, the distance between two objects usually is more critical than their masses. Tidal generating forces vary inversely as the cube of the distance from the tide generating object. Gravitational attractive forces only vary inversely to the square of the distance between the objects (Thurman, H.V., 1994). The effect of distance on tidal forces is seen in the relationship between the sun, the moon, and the Earth’s waters.\n\nOur sun is 27 million times larger than our moon. Based on its mass, the sun's gravitational attraction to the Earth is more than 177 times greater than that of the moon to the Earth. If tidal forces were based solely on comparative masses, the sun should have a tide-generating force that is 27 million times greater than that of the moon. However, the sun is 390 times further from the Earth than is the moon. Thus, its tide-generating force is reduced by 390³, or about 59 million times less than the moon. Because of these conditions, the sun’s tide-generating force is about half that of the moon (Thurman, H.V., 1994).",
+      "sourceUrl": "https://oceanservice.noaa.gov/education/tutorial_tides/tides02_cause.html"
+    },
+    {
+      "n": 4,
+      "img": null,
+      "text": "Chapter 3: Gravity, Inertia, and Bulges\n\nThe gravitational attraction between the Earth and the moon is strongest on the side of the Earth that happens to be facing the moon, simply because it is closer. This attraction causes the water on this “near side” of Earth to be pulled toward the moon. As gravitational force acts to draw the water closer to the moon, inertia attempts to keep the water in place. But the gravitational force exceeds it and the water is pulled toward the moon, causing a “bulge” of water on the near side toward the moon (Ross, D.A., 1995).\n\nOn the opposite side of the Earth, or the “far side,” the gravitational attraction of the moon is less because it is farther away. Here, inertia exceeds the gravitational force, and the water tries to keep going in a straight line, moving away from the Earth, also forming a bulge (Ross, D.A., 1995).\n\nIn this way the combination of gravity and inertia create two bulges of water. One forms where the Earth and moon are closest, and the other forms where they are furthest apart. Over the rest of the globe gravity and inertia are in relative balance. Because water is fluid, the two bulges stay aligned with the moon as the Earth rotates (Ross, D.A., 1995).\n\nThe sun also plays a major role, affecting the size and position of the two tidal bulges. The interaction of the forces generated by the moon and the sun can be quite complex. As this is an introduction to the subject of tides and water levels we will focus most of our attention on the effects of the stronger celestial influence, the moon.",
+      "sourceUrl": "https://oceanservice.noaa.gov/education/tutorial_tides/tides03_gravity.html"
+    },
+    {
+      "n": 5,
+      "img": null,
+      "text": "Chapter 4: Changing Angles and Tides\n\nAs we’ve just seen, the Earth's two tidal bulges are aligned with the positions of the moon and the sun. Over time, the positions of these celestial bodies change relative to the Earth’s equator. The changes in their relative positions have a direct effect on daily tidal heights and tidal current intensity.\n\nAs the moon revolves around the Earth, its angle increases and decreases in relation to the equator. This is known as its declination. The two tidal bulges track the changes in lunar declination, also increasing or decreasing their angles to the equator. Similarly, the sun’s relative position to the equator changes over the course of a year as the Earth rotates around it. The sun’s declination affects the seasons as well as the tides. During the vernal and autumnal equinoxes—March 21 and September 23, respectively—the sun is at its minimum declination because it is positioned directly above the equator. On June 21 and December 22—the summer and winter solstices, respectively—the sun is at its maximum declination, i.e., its largest angle to the equator (Sumich, J.L., 1996).",
+      "sourceUrl": "https://oceanservice.noaa.gov/education/tutorial_tides/tides04_angle.html"
+    },
+    {
+      "n": 6,
+      "img": null,
+      "text": "Chapter 5: The Frequency of Tides\n\nMost coastal areas, with some exceptions, experience two high tides and two low tides every day. Almost everyone is familiar with the concept of a 24-hour solar day, which is the time that it takes for a specific site on the Earth to rotate from an exact point under the sun to the same point under the sun.\n\nSimilarly, a lunar day (also known as a \"tidal day\") is the time it takes for a specific site on the Earth to rotate from an exact point under the moon to the same point under the moon. Unlike a solar day, however, a lunar day is 24 hours and 50 minutes. The lunar day is 50 minutes longer than a solar day because the moon revolves around the Earth in the same direction that the Earth rotates around its axis. So, it takes the Earth an extra 50 minutes to “catch up” to the moon.\n\nBecause the Earth rotates through two tidal “bulges” every lunar day, coastal areas experience two high and two low tides every 24 hours and 50 minutes. High tides occur 12 hours and 25 minutes apart. It takes six hours and 12.5 minutes for the water at the shore to go from high to low, or from low to high.",
+      "sourceUrl": "https://oceanservice.noaa.gov/education/tutorial_tides/tides05_lunarday.html"
+    },
+    {
+      "n": 7,
+      "img": null,
+      "text": "Chapter 6: Tidal Variations\n\nThe moon is a major influence on the Earth’s tides, but the sun also generates considerable tidal forces. Solar tides are about half as large as lunar tides and are expressed as a variation of lunar tidal patterns, not as a separate set of tides. When the sun, moon, and Earth are in alignment (at the time of the new or full moon), the solar tide has an additive effect on the lunar tide, creating extra-high high tides, and very low, low tides—both commonly called spring tides. One week later, when the sun and moon are at right angles to each other, the solar tide partially cancels out the lunar tide and produces moderate tides known as neap tides. During each lunar month, two sets of spring tides and two sets of neap tides occur (Sumich, J.L., 1996).\n\nJust as the angles of the sun, moon and Earth affect tidal heights over the course of a lunar month, so do their distances to one another. Because the moon follows an elliptical path around the Earth, the distance between them varies by about 31,000 miles over the course of a month. Once a month, when the moon is closest to the Earth (at perigee), tide-generating forces are higher than usual, producing above-average ranges in the tides. About two weeks later, when the moon is farthest from the Earth (at apogee), the lunar tide-raising force is smaller, and the tidal ranges are less than average. A similar situation occurs between the Earth and the sun. When the Earth is closest to the sun (perihelion), which occurs about January 2 of each calendar year, the tidal ranges are enhanced. When the Earth is furthest from the sun (aphelion), around July 2, the tidal ranges are reduced (Sumich, J.L., 1996; Thurman, H.V., 1994).",
+      "sourceUrl": "https://oceanservice.noaa.gov/education/tutorial_tides/tides06_variations.html"
+    },
+    {
+      "n": 8,
+      "img": null,
+      "text": "Chapter 7: Types and Causes of Tidal Cycles\n\nIf the Earth were a perfect sphere without large continents, all areas on the planet would experience two equally proportioned high and low tides every lunar day. The large continents on the planet, however, block the westward passage of the tidal bulges as the Earth rotates. Unable to move freely around the globe, these tides establish complex patterns within each ocean basin that often differ greatly from tidal patterns of adjacent ocean basins or other regions of the same ocean basin (Sumich, J.L., 1996).\n\nThree basic tidal patterns occur along the Earth’s major shorelines. In general, most areas have two high tides and two low tides each day. When the two highs and the two lows are about the same height, the pattern is called a semi-daily or semidiurnal tide. If the high and low tides differ in height, the pattern is called a mixed semidiurnal tide.\n\nSome areas, such as the Gulf of Mexico, have only one high and one low tide each day. This is called a diurnal tide. The U.S. West Coast tends to have mixed semidiurnal tides, whereas a semidiurnal pattern is more typical of the East Coast (Sumich, J.L., 1996; Thurman, H.V., 1994; Ross, D.A., 1995).",
+      "sourceUrl": "https://oceanservice.noaa.gov/education/tutorial_tides/tides07_cycles.html"
+    },
+    {
+      "n": 9,
+      "img": null,
+      "text": "Chapter 8: What Else Affects Tides?\n\nThe relative distances and positions of the sun, moon and Earth all affect the size and magnitude of the Earth’s two tidal bulges. At a smaller scale, the magnitude of tides can be strongly influenced by the shape of the shoreline. When oceanic tidal bulges hit wide continental margins, the height of the tides can be magnified. Conversely, mid-oceanic islands not near continental margins typically experience very small tides of 1 meter or less (Thurman, H.V., 1994).\n\nThe shape of bays and estuaries also can magnify the intensity of tides. Funnel-shaped bays in particular can dramatically alter tidal magnitude. The Bay of Fundy in Nova Scotia is the classic example of this effect, and has the highest tides in the world – over 15 meters (Thurman, H.V., 1994). Narrow inlets and shallow water also tend to dissipate incoming tides. Inland bays such as Laguna Madre, Texas, and Pamlico Sound, North Carolina, have areas classified as non-tidal even though they have ocean inlets. In estuaries with strong tidal rivers, such as the Delaware River and Columbia River, powerful seasonal river flows in the spring can severely alter or mask the incoming tide.\n\nLocal wind and weather patterns also can affect tides. Strong offshore winds can move water away from coastlines, exaggerating low tide exposures. Onshore winds may act to pile up water onto the shoreline, virtually eliminating low tide exposures. High – pressure systems can depress sea levels, leading to clear sunny days with exceptionally low tides. Conversely, low-pressure systems that contribute to cloudy, rainy conditions typically are associated with tides than are much higher than predicted.",
+      "sourceUrl": "https://oceanservice.noaa.gov/education/tutorial_tides/tides08_othereffects.html"
+    },
+    {
+      "n": 10,
+      "img": null,
+      "text": "Chapter 9: Monitoring the Tides\n\nPredicting tides has always been important to people who look to the sea for their livelihood. Commercial and recreational fishermen use their knowledge of the tides and tidal currents to help them improve their catches. Depending on the species and water depth in a particular area, fish may concentrate during ebb or flood tidal currents. In some areas, strong tidal currents concentrate bait and smaller fish, attracting larger fish. In addition, knowledge of the tides has also been of interest to recreational beachgoers and surfers.\n\nNavigating ships through shallow water ports, intracoastal waterways and estuaries requires knowledge of the time and height of the tides as well as the speed and direction of the tidal currents. This was particularly critical to sailing ships because they had to take advantage of the tides and currents to maneuver correctly. Knowledge of tides and currents is still critical because today’s vessels are much larger than the old sailing ships. The depths and widths of the channels in which they sail, and the increased marine traffic leaves very little room for error. Real-time water level, water current, and weather measurement systems now are being used in many major ports to provide mariners and port operators with the latest conditions.\n\nCoastal zone engineering projects, including the construction of bridges, docks, etc., require engineers to monitor fluctuating tide levels. Projects involving the construction, demolition or movement of large structures must be scheduled far in advance if an area experiences wide fluctuations in water levels during its tidal cycle. Habitat restoration projects also require accurate knowledge of tide and current conditions.\n\nScientists are concerned with tides, water levels and tidal currents as well. Ecologists may focus on the tidal mixing of near-shore waters, where pollutants are removed and nutrients are recirculated. Tidal currents also move floating animals and plants to and from breeding areas in estuaries to deeper waters. Oceanographers or atmospheric scientists may study tidal fluctuations to better understand the circulation of the ocean and its relationship to world climatic changes.",
+      "sourceUrl": "https://oceanservice.noaa.gov/education/tutorial_tides/tides09_monitor.html"
+    },
+    {
+      "n": 11,
+      "img": null,
+      "text": "Chapter 10: Measuring Tides: The Old System\n\nSince the early 1800s, NOAA and its predecessor organizations have been measuring, describing and predicting tides along the coasts of the United States. The longest continuous sea level records exists for the Presidio, in San Francisco, California. Records for the area date back to June 30, 1854. Today, the Center for Operational Oceanographic Products and Services (CO-OPS), which is part of NOAA’s National Ocean Service (NOS), is responsible for recording and disseminating water level data.\n\nIn the past, most water level measuring systems used a recorder driven by a float in a “stilling” well. A stilling well calms the waters around the water level sensor. A typical stilling well consisted of a 12-inch wide pipe. Inside the stilling well, an 8-inch diameter float was hung by wire from the recording unit above.\n\nBefore computers were used, water level data was recorded on a continuously running pen and ink strip chart. These records were collected by observers once a month and mailed to headquarters for manual processing. In the 1960s, data were recorded onto mechanically punched paper tape that were read into a computer for processing. Water levels were recorded at 6-minute intervals. Observers maintained and adjusted the clocks, and calibrated the gauges with the tide readings. Tide stations were visited annually to maintain the tide houses and clean biological fouling from the underwater surfaces. During these annual visits, the components and support structures also were checked for stability.\n\nAlthough these systems worked well, they had their limitations. Stations were subject to recording errors and marine fouling, and were constantly in need of maintenance. In addition, the measurement and data processing equipment could not provide users with information until weeks after the data was collected.",
+      "sourceUrl": "https://oceanservice.noaa.gov/education/tutorial_tides/tides10_oldmeasure.html"
+    },
+    {
+      "n": 12,
+      "img": null,
+      "text": "Chapter 11: Measuring Tides: The New System\n\nAdvances in technology have helped solve many of the problems associated with the old tidal recording systems. Microprocessor-based technologies allow for customized data collection and have improved measurement accuracy. While older tidal measuring stations used mechanical floats and recorders, a new generation of monitoring stations uses advanced acoustics and electronics. Today's recorders send an audio signal down a half-inch-wide sounding tube and measure the time it takes for the reflected signal to travel back from the water's surface. The sounding tube is mounted inside a 6-inch diameter protective well, which is similar to the old stilling well.\n\nIn addition to measuring tidal heights more accurately, the new system also records 11 different oceanographic and meteorological parameters. These include wind speed and direction, water current speed and direction, air and water temperature, and barometric pressure.\n\nLike the old recorders, the new measuring stations collect data every six minutes. However, whereas the old recording stations used mechanical timers to tell them when to take a reading, timing is controlled on the new stations by a Geostationary Operational Environmental Satellite (GOES). The stations also use these satellites to transmit their data hourly to NOAA headquarters. In the event of a storm, the stations can be programmed to transmit their data every six minutes. Field teams can quickly check and maintain the systems using laptop computers. In addition, all of the raw and processed data are available over the Internet.",
+      "sourceUrl": "https://oceanservice.noaa.gov/education/tutorial_tides/tides11_newmeasure.html"
+    },
+    {
+      "n": 13,
+      "img": null,
+      "text": "Chapter 12: References\n\nRoss, D.A. 1995. Introduction to Oceanography. New York, NY: HarperCollins. pp. 236-242.\n\nSumich, J.L. 1996. An Introduction to the Biology of Marine Life, sixth edition. Dubuque, IA: Wm. C. Brown. pp. 30-35.\n\nThurman, H.V. 1994. Introductory Oceanography, seventh edition. New York, NY: Macmillan. pp. 252-276.",
+      "sourceUrl": "https://oceanservice.noaa.gov/education/tutorial_tides/tides12_references.html"
     }
   ],
   "stats": {
-    "pages": 3,
-    "words": 59
+    "pages": 13,
+    "words": 3046
   }
 }

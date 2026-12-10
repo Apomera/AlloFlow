@@ -473,7 +473,8 @@ describe('desktop MCP durable-job source contracts', () => {
     expectInOrder(written, [
       'const v = await withPdfUaSlot(',
       'signal,',
-      '() => validatePdfUaLocally(files.taggedPdf, onLog, signal)',
+      // 07ab565373 added the PDF/UA profile (ua1/ua2) as a fourth argument; the signal is still passed.
+      '() => validatePdfUaLocally(files.taggedPdf, onLog, signal, uaProfile)',
     ]);
     expect(written).toContain('if (signal && signal.aborted) throw e;');
 

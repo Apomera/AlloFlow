@@ -12811,19 +12811,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "I valori domestici animano le feste del borgo"
+            "label": "I valori domestici animano le feste del borgo",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "L’appartenenza locale ispira il volontariato"
+            "label": "L’appartenenza locale ispira il volontariato",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "I giovani progettano nuove reti solidali"
+            "label": "I giovani progettano nuove reti solidali",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -12832,7 +12837,16 @@
           "2. Tradizioni Regionali: Sagre, contrade e feste patronali uniscono memoria agricola e coesione.",
           "3. Scuola e Civismo: Classi quinquennali, PCTO e Servizio Civile coltivano cittadinanza attiva.",
           "4. Nuove Demografie: Denatalità e coabitazione solidale rinnovano il sostegno tra generazioni."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Dal pranzo domenicale e dalle sagre regionali al volontariato giovanile e alla coabitazione solidale.",
+        "longDescription": "Dal pranzo domenicale e dalle sagre regionali al volontariato giovanile e alla coabitazione solidale.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-italian-language-and-culture-course-and-exam-description.pdf",
@@ -12881,19 +12895,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "La pluralità linguistica si apre alle nuove generazioni"
+            "label": "La pluralità linguistica si apre alle nuove generazioni",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Storia locale e repubblicana legano le differenze"
+            "label": "Storia locale e repubblicana legano le differenze",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "I valori culturali orientano il registro quotidiano"
+            "label": "I valori culturali orientano il registro quotidiano",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -12902,7 +12921,16 @@
           "2. Plurilinguismo Vivo: Articolo 6, Legge 482/1999 e nuovi italiani arricchiscono scuola e cultura.",
           "3. Memoria e Campanilismo: Orgoglio locale, Risorgimento (1861) e Costituzione fondano l’identità.",
           "4. Registro e Bella Figura: Coerenza Lei/tu, garbo relazionale e tutela digitale guidano il dialogo."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Come italiano standard, dialetti regionali, minoranze tutelate e registro Lei/tu costruiscono appartenenza.",
+        "longDescription": "Come italiano standard, dialetti regionali, minoranze tutelate e registro Lei/tu costruiscono appartenenza.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-italian-language-and-culture-course-and-exam-description.pdf",
@@ -12951,19 +12979,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Il patrimonio ispira narrazione, musica e cinema"
+            "label": "Il patrimonio ispira narrazione, musica e cinema",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "La sensibilità estetica guida il design quotidiano"
+            "label": "La sensibilità estetica guida il design quotidiano",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Innovazione e tutela aprono l’arte a tutti"
+            "label": "Innovazione e tutela aprono l’arte a tutti",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -12972,7 +13005,16 @@
           "2. Parola e Musica: Dante, Calvino, opera lirica UNESCO e Neorealismo fondono estetica ed etica.",
           "3. Botteghe e Design: Made in Italy abbina artigianato locale, funzionalità e moda circolare.",
           "4. Restauro e Accesso: ICR, Museo Tattile Omero e street art rendono l’arte bene condiviso."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Connessione tra Articolo 9, letteratura, opera/cinema, botteghe artigiane e restauro accessibile.",
+        "longDescription": "Connessione tra Articolo 9, letteratura, opera/cinema, botteghe artigiane e restauro accessibile.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-italian-language-and-culture-course-and-exam-description.pdf",
@@ -13021,19 +13063,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "La rete diffusa abilita servizi sanitari equi"
+            "label": "La rete diffusa abilita servizi sanitari equi",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Diritti e privacy guidano l’etica tecnica"
+            "label": "Diritti e privacy guidano l’etica tecnica",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Ricerca responsabile accelera la transizione verde"
+            "label": "Ricerca responsabile accelera la transizione verde",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -13042,7 +13089,16 @@
           "2. Salute e Privacy: Telemedicina nel SSN e Garante GDPR tutelano cure e dati clinici.",
           "3. Etica e Persona: Bioetica e riqualificazione mantengono supervisione umana nell’automazione.",
           "4. Energia e Mobilità: Geotermia, CER e Alta Velocità ferroviaria riducono le emissioni."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Come l’innovazione italiana bilancia accesso territoriale, privacy GDPR, supervisione umana e sostenibilità.",
+        "longDescription": "Come l’innovazione italiana bilancia accesso territoriale, privacy GDPR, supervisione umana e sostenibilità.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-italian-language-and-culture-course-and-exam-description.pdf",
@@ -13091,19 +13147,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Il tempo liberato valorizza spazi pubblici e studio"
+            "label": "Il tempo liberato valorizza spazi pubblici e studio",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Comunità vitali curano alimentazione e benessere"
+            "label": "Comunità vitali curano alimentazione e benessere",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Qualità locale rafforza lavoro e mobilità sociale"
+            "label": "Qualità locale rafforza lavoro e mobilità sociale",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -13112,7 +13173,16 @@
           "2. Piazza, Borghi e Studio: Università pubbliche (ISEE), ITS Academy e cura dei borghi aprono percorsi.",
           "3. Dieta Mediterranea: Stagionalità, Slow Food, marchi DOP/IGP e sport diffuso nutrono salute.",
           "4. Economia dei Territori: PMI artigiane, cooperative etiche e turismo lento sostengono i giovani."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Interazione tra equilibrio vita-lavoro, piazze e università pubbliche, Dieta Mediterranea e PMI sostenibili.",
+        "longDescription": "Interazione tra equilibrio vita-lavoro, piazze e università pubbliche, Dieta Mediterranea e PMI sostenibili.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-italian-language-and-culture-course-and-exam-description.pdf",
@@ -13161,19 +13231,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Crisi climatiche e sociali richiedono solidarietà"
+            "label": "Crisi climatiche e sociali richiedono solidarietà",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Inclusione e informazione veritiera proteggono i diritti"
+            "label": "Inclusione e informazione veritiera proteggono i diritti",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Cittadinanza attiva sostiene l’impegno europeo"
+            "label": "Cittadinanza attiva sostiene l’impegno europeo",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -13182,7 +13257,16 @@
           "2. Accoglienza Diffusa: Memoria migratoria e rete SAI integrano lingua, scuola e lavoro.",
           "3. Diritti e Media: Scuola inclusiva (1977) e verifica delle fonti rafforzano la democrazia.",
           "4. Cooperazione Europea: Trattati di Roma, Erasmus+ e accordi mediterranei uniscono locale e globale."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Sintesi tra tutela climatica, accoglienza diffusa, alfabetizzazione mediatica e progetti europei.",
+        "longDescription": "Sintesi tra tutela climatica, accoglienza diffusa, alfabetizzazione mediatica e progetti europei.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-italian-language-and-culture-course-and-exam-description.pdf",
@@ -14032,7 +14116,29 @@
         "https://www.istat.it/",
         "https://www.treccani.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "famiglia allargata"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-itl-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-01",
+            "chapterTitle": "Unit 1: Families in Different Societies",
+            "domainId": "families-in-different-societies",
+            "domain": "Unit 1: Families in Different Societies",
+            "sectionId": "ap-itl-ch-01-section-01",
+            "sectionHeading": "Famiglia allargata, convivenza e ruoli generazionali (Topics 1.1-1.2)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-02",
@@ -14049,7 +14155,29 @@
         "https://www.istat.it/",
         "https://www.treccani.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sagra paesana"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-itl-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-01",
+            "chapterTitle": "Unit 1: Families in Different Societies",
+            "domainId": "families-in-different-societies",
+            "domain": "Unit 1: Families in Different Societies",
+            "sectionId": "ap-itl-ch-01-section-02",
+            "sectionHeading": "Tradizioni regionali, feste e valori comunitari (Topic 1.3)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-03",
@@ -14066,7 +14194,29 @@
         "https://www.istat.it/",
         "https://www.treccani.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "servizio civile universale"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-itl-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-01",
+            "chapterTitle": "Unit 1: Families in Different Societies",
+            "domainId": "families-in-different-societies",
+            "domain": "Unit 1: Families in Different Societies",
+            "sectionId": "ap-itl-ch-01-section-03",
+            "sectionHeading": "Scuola, giovani, volontariato e cittadinanza attiva (Topics 1.4-1.5)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-04",
@@ -14083,7 +14233,29 @@
         "https://www.istat.it/",
         "https://www.treccani.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "denatalità"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-itl-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-01",
+            "chapterTitle": "Unit 1: Families in Different Societies",
+            "domainId": "families-in-different-societies",
+            "domain": "Unit 1: Families in Different Societies",
+            "sectionId": "ap-itl-ch-01-section-04",
+            "sectionHeading": "Trasformazioni demografiche e nuove forme familiari (Topic 1.6)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-05",
@@ -14100,7 +14272,29 @@
         "https://www.istat.it/",
         "https://www.treccani.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "coabitazione solidale"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-itl-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-01",
+            "chapterTitle": "Unit 1: Families in Different Societies",
+            "domainId": "families-in-different-societies",
+            "domain": "Unit 1: Families in Different Societies",
+            "sectionId": "ap-itl-ch-01-section-04",
+            "sectionHeading": "Trasformazioni demografiche e nuove forme familiari (Topic 1.6)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-06",
@@ -14134,7 +14328,31 @@
         "https://www.treccani.it/",
         "https://cultura.gov.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "registro formale (lei)",
+          "registro formale",
+          "lei"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-itl-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-02",
+            "chapterTitle": "Unit 2: The Influence of Language and Culture on Identity",
+            "domainId": "language-and-culture-on-identity",
+            "domain": "Unit 2: Language, Culture & Identity",
+            "sectionId": "ap-itl-ch-02-section-01",
+            "sectionHeading": "Identità linguistica, italiano standard e dialetti regionali (Topics 2.1-2.2)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-08",
@@ -14151,7 +14369,29 @@
         "https://www.treccani.it/",
         "https://cultura.gov.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "campanilismo"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-itl-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-02",
+            "chapterTitle": "Unit 2: The Influence of Language and Culture on Identity",
+            "domainId": "language-and-culture-on-identity",
+            "domain": "Unit 2: Language, Culture & Identity",
+            "sectionId": "ap-itl-ch-02-section-03",
+            "sectionHeading": "Campanilismo, identità nazionale e memoria storica (Topics 2.4-2.5)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-09",
@@ -14168,7 +14408,29 @@
         "https://www.treccani.it/",
         "https://cultura.gov.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "legge 482/1999"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-itl-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-02",
+            "chapterTitle": "Unit 2: The Influence of Language and Culture on Identity",
+            "domainId": "language-and-culture-on-identity",
+            "domain": "Unit 2: Language, Culture & Identity",
+            "sectionId": "ap-itl-ch-02-section-02",
+            "sectionHeading": "Plurilinguismo, minoranze storiche e nuove generazioni (Topic 2.3)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-10",
@@ -14185,7 +14447,29 @@
         "https://www.treccani.it/",
         "https://cultura.gov.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "la bella figura"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-itl-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-02",
+            "chapterTitle": "Unit 2: The Influence of Language and Culture on Identity",
+            "domainId": "language-and-culture-on-identity",
+            "domain": "Unit 2: Language, Culture & Identity",
+            "sectionId": "ap-itl-ch-02-section-04",
+            "sectionHeading": "Valori personali, immagine pubblica e reti digitali (Topic 2.6)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-11",
@@ -14202,7 +14486,29 @@
         "https://www.treccani.it/",
         "https://cultura.gov.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "articolo 9 della costituzione"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-itl-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-03",
+            "chapterTitle": "Unit 3: Influences of Beauty and Art",
+            "domainId": "influences-of-beauty-and-art",
+            "domain": "Unit 3: Influences of Beauty & Art",
+            "sectionId": "ap-itl-ch-03-section-01",
+            "sectionHeading": "Estetica, patrimonio architettonico e tutela artistica (Topics 3.1-3.2)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-12",
@@ -14219,7 +14525,29 @@
         "https://www.treccani.it/",
         "https://cultura.gov.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "neorealismo"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-itl-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-03",
+            "chapterTitle": "Unit 3: Influences of Beauty and Art",
+            "domainId": "influences-of-beauty-and-art",
+            "domain": "Unit 3: Influences of Beauty & Art",
+            "sectionId": "ap-itl-ch-03-section-03",
+            "sectionHeading": "Opera lirica, cinema, moda e design del Made in Italy (Topics 3.4-3.5)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-13",
@@ -14236,7 +14564,29 @@
         "https://www.treccani.it/",
         "https://cultura.gov.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "made in italy"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-itl-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-03",
+            "chapterTitle": "Unit 3: Influences of Beauty and Art",
+            "domainId": "influences-of-beauty-and-art",
+            "domain": "Unit 3: Influences of Beauty & Art",
+            "sectionId": "ap-itl-ch-03-section-03",
+            "sectionHeading": "Opera lirica, cinema, moda e design del Made in Italy (Topics 3.4-3.5)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-14",
@@ -14253,7 +14603,29 @@
         "https://www.treccani.it/",
         "https://cultura.gov.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "restauro conservativo"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-itl-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-03",
+            "chapterTitle": "Unit 3: Influences of Beauty and Art",
+            "domainId": "influences-of-beauty-and-art",
+            "domain": "Unit 3: Influences of Beauty & Art",
+            "sectionId": "ap-itl-ch-03-section-04",
+            "sectionHeading": "L’arte come impegno civile, restauro e memoria pubblica (Topic 3.6)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-15",
@@ -14287,7 +14659,29 @@
         "https://www.istat.it/",
         "https://cultura.gov.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "divario digitale"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-itl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-04",
+            "chapterTitle": "Unit 4: How Science and Technology Affect Our Lives",
+            "domainId": "science-and-technology-in-our-lives",
+            "domain": "Unit 4: Science & Technology",
+            "sectionId": "ap-itl-ch-04-section-01",
+            "sectionHeading": "Accesso digitale, banda ultralarga e divario territoriale (Topic 4.1)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-17",
@@ -14304,7 +14698,29 @@
         "https://www.istat.it/",
         "https://cultura.gov.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "telemedicina"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-itl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-04",
+            "chapterTitle": "Unit 4: How Science and Technology Affect Our Lives",
+            "domainId": "science-and-technology-in-our-lives",
+            "domain": "Unit 4: Science & Technology",
+            "sectionId": "ap-itl-ch-04-section-02",
+            "sectionHeading": "Ricerca biomedica, telemedicina e tutela della privacy (Topics 4.2-4.3)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-18",
@@ -14338,7 +14754,31 @@
         "https://www.istat.it/",
         "https://cultura.gov.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "comunità energetica rinnovabile (cer)",
+          "comunità energetica rinnovabile",
+          "cer"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-itl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-04",
+            "chapterTitle": "Unit 4: How Science and Technology Affect Our Lives",
+            "domainId": "science-and-technology-in-our-lives",
+            "domain": "Unit 4: Science & Technology",
+            "sectionId": "ap-itl-ch-04-section-04",
+            "sectionHeading": "Energie rinnovabili, mobilità sostenibile e didattica digitale (Topics 4.5-4.6)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-20",
@@ -14355,7 +14795,29 @@
         "https://www.istat.it/",
         "https://cultura.gov.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "alta velocità ferroviaria"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-itl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-04",
+            "chapterTitle": "Unit 4: How Science and Technology Affect Our Lives",
+            "domainId": "science-and-technology-in-our-lives",
+            "domain": "Unit 4: Science & Technology",
+            "sectionId": "ap-itl-ch-04-section-04",
+            "sectionHeading": "Energie rinnovabili, mobilità sostenibile e didattica digitale (Topics 4.5-4.6)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-21",
@@ -14372,7 +14834,29 @@
         "https://www.istat.it/",
         "https://www.treccani.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "lavoro agile (smart working)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-itl-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-05",
+            "chapterTitle": "Unit 5: Factors That Impact the Quality of Life",
+            "domainId": "factors-impacting-quality-of-life",
+            "domain": "Unit 5: Quality of Life",
+            "sectionId": "ap-itl-ch-05-section-01",
+            "sectionHeading": "Ritmi quotidiani, lavoro agile ed equilibrio vita-lavoro (Topic 5.1)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-22",
@@ -14389,7 +14873,29 @@
         "https://www.istat.it/",
         "https://www.treccani.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "la passeggiata"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-itl-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-05",
+            "chapterTitle": "Unit 5: Factors That Impact the Quality of Life",
+            "domainId": "factors-impacting-quality-of-life",
+            "domain": "Unit 5: Quality of Life",
+            "sectionId": "ap-itl-ch-05-section-01",
+            "sectionHeading": "Ritmi quotidiani, lavoro agile ed equilibrio vita-lavoro (Topic 5.1)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-23",
@@ -14406,7 +14912,29 @@
         "https://www.istat.it/",
         "https://www.treccani.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "fuga dei cervelli"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-itl-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-05",
+            "chapterTitle": "Unit 5: Factors That Impact the Quality of Life",
+            "domainId": "factors-impacting-quality-of-life",
+            "domain": "Unit 5: Quality of Life",
+            "sectionId": "ap-itl-ch-05-section-02",
+            "sectionHeading": "La piazza, i borghi storici, l’università e il lavoro (Topics 5.2-5.3)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-24",
@@ -14423,7 +14951,29 @@
         "https://www.istat.it/",
         "https://www.treccani.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dieta mediterranea"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-itl-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-05",
+            "chapterTitle": "Unit 5: Factors That Impact the Quality of Life",
+            "domainId": "factors-impacting-quality-of-life",
+            "domain": "Unit 5: Quality of Life",
+            "sectionId": "ap-itl-ch-05-section-03",
+            "sectionHeading": "Dieta mediterranea, enogastronomia e benessere collettivo (Topics 5.4-5.5)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-25",
@@ -14440,7 +14990,29 @@
         "https://www.istat.it/",
         "https://www.treccani.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "certificazioni dop e igp"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-itl-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-05",
+            "chapterTitle": "Unit 5: Factors That Impact the Quality of Life",
+            "domainId": "factors-impacting-quality-of-life",
+            "domain": "Unit 5: Quality of Life",
+            "sectionId": "ap-itl-ch-05-section-03",
+            "sectionHeading": "Dieta mediterranea, enogastronomia e benessere collettivo (Topics 5.4-5.5)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-26",
@@ -14457,7 +15029,29 @@
         "https://www.istat.it/",
         "https://www.treccani.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dissesto idrogeologico"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-itl-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-06",
+            "chapterTitle": "Unit 6: Environmental, Political, and Societal Challenges",
+            "domainId": "environmental-political-societal-challenges",
+            "domain": "Unit 6: Global Challenges",
+            "sectionId": "ap-itl-ch-06-section-01",
+            "sectionHeading": "Crisi climatica nel Mediterraneo, acqua e tutela del territorio (Topics 6.1-6.2)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-27",
@@ -14474,7 +15068,31 @@
         "https://www.istat.it/",
         "https://www.treccani.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "accoglienza diffusa (sai)",
+          "accoglienza diffusa",
+          "sai"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-itl-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-06",
+            "chapterTitle": "Unit 6: Environmental, Political, and Societal Challenges",
+            "domainId": "environmental-political-societal-challenges",
+            "domain": "Unit 6: Global Challenges",
+            "sectionId": "ap-itl-ch-06-section-02",
+            "sectionHeading": "Migrazioni, accoglienza e cooperazione nel Mediterraneo (Topic 6.3)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-28",
@@ -14491,7 +15109,29 @@
         "https://www.istat.it/",
         "https://www.treccani.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "scuola inclusiva (legge 517/1977)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-itl-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-06",
+            "chapterTitle": "Unit 6: Environmental, Political, and Societal Challenges",
+            "domainId": "environmental-political-societal-challenges",
+            "domain": "Unit 6: Global Challenges",
+            "sectionId": "ap-itl-ch-06-section-03",
+            "sectionHeading": "Diritti civili, parità di genere e alfabetizzazione mediatica (Topics 6.4-6.5)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-29",
@@ -14508,7 +15148,29 @@
         "https://www.istat.it/",
         "https://www.treccani.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "alfabetizzazione mediatica"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-itl-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-06",
+            "chapterTitle": "Unit 6: Environmental, Political, and Societal Challenges",
+            "domainId": "environmental-political-societal-challenges",
+            "domain": "Unit 6: Global Challenges",
+            "sectionId": "ap-itl-ch-06-section-03",
+            "sectionHeading": "Diritti civili, parità di genere e alfabetizzazione mediatica (Topics 6.4-6.5)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-itl-glossary-30",
@@ -14525,7 +15187,29 @@
         "https://www.istat.it/",
         "https://www.treccani.it/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "programma erasmus+"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-itl-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-itl-ch-06",
+            "chapterTitle": "Unit 6: Environmental, Political, and Societal Challenges",
+            "domainId": "environmental-political-societal-challenges",
+            "domain": "Unit 6: Global Challenges",
+            "sectionId": "ap-itl-ch-06-section-04",
+            "sectionHeading": "Cooperazione europea, transizione ecologica e sostenibilità (Topic 6.6)",
+            "occurrences": 1
+          }
+        ]
+      }
     }
   ],
   "misconceptionFamilies": [

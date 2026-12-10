@@ -128,9 +128,15 @@ describe('1b. Notebook Print / PDF prints the full notes in its own window', () 
   });
   it('a blocked pop-up or a failure tells the student instead of failing silently', () => {
     let r = printWith(() => null);
-    expect(r.addToast).toHaveBeenCalledWith(expect.stringContaining('blocked'), 'error');
+    // 674ad195a5: a blocked pop-up now downloads the printable notebook and says so.
+    expect(r.addToast).toHaveBeenCalledWith('Pop-up blocked — downloaded printable notebook HTML instead.', 'info');
     act(() => root.unmount()); root = null; host.remove();
     r = printWith(() => { throw new Error('denied'); });
+    // A throwing window.open is now treated as a blocked pop-up (same download fallback).
+    expect(r.addToast).toHaveBeenCalledWith('Pop-up blocked — downloaded printable notebook HTML instead.', 'info');
+    act(() => root.unmount()); root = null; host.remove();
+    // A failure while writing the print window still reports the error.
+    r = printWith(() => ({ document: { open: vi.fn(), write: () => { throw new Error('denied'); }, close: vi.fn() } }));
     expect(r.addToast).toHaveBeenCalledWith(expect.stringContaining('could not be printed'), 'error');
   });
 });

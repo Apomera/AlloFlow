@@ -23,6 +23,7 @@
       "PORTAL-ESCAPE|document.body": 2
     },
     "app_styles_source.jsx": {
+      "CSS-LITERAL-VS-VAR|/* Portaled glossary tooltips follow the active reading them": 1,
       "DARK-ONLY-DEF|.allo-docsuite": 1,
       "DARK-ONLY-DEF|.allo-docsuite [class*=\"bg-gradient\"]": 1,
       "DARK-ONLY-DEF|.allo-docsuite [data-reading-options] button:disabled, .theme-contrast": 1,
@@ -40,23 +41,48 @@
       "DARK-ONLY-DEF|.ring-1.ring-slate-300:not([data-stem-tool-surface] *)": 1,
       "DARK-ONLY-DEF|.sort-card:not([data-stem-tool-surface] *)": 1,
       "DARK-ONLY-DEF|[class*=\"bg-\"]": 1,
+      "DARK-ONLY-DEF|[class*=\"bg-amber-100/\"]:not([data-stem-tool-surface] *)": 1,
       "DARK-ONLY-DEF|[class*=\"bg-amber-50/\"]:not([data-stem-tool-surface] *)": 1,
+      "DARK-ONLY-DEF|[class*=\"bg-blue-100/\"]:not([data-stem-tool-surface] *)": 1,
       "DARK-ONLY-DEF|[class*=\"bg-blue-50/\"]:not([data-stem-tool-surface] *)": 1,
+      "DARK-ONLY-DEF|[class*=\"bg-cyan-100/\"]:not([data-stem-tool-surface] *)": 1,
       "DARK-ONLY-DEF|[class*=\"bg-cyan-50/\"]:not([data-stem-tool-surface] *)": 1,
+      "DARK-ONLY-DEF|[class*=\"bg-emerald-100/\"]:not([data-stem-tool-surface] *)": 1,
       "DARK-ONLY-DEF|[class*=\"bg-emerald-50/\"]:not([data-stem-tool-surface] *)": 1,
       "DARK-ONLY-DEF|[class*=\"bg-fuchsia-50/\"]:not([data-stem-tool-surface] *)": 1,
       "DARK-ONLY-DEF|[class*=\"bg-green-50/\"]:not([data-stem-tool-surface] *)": 1,
+      "DARK-ONLY-DEF|[class*=\"bg-indigo-100/\"]:not([data-stem-tool-surface] *)": 1,
       "DARK-ONLY-DEF|[class*=\"bg-indigo-50/\"]:not([data-stem-tool-surface] *)": 1,
+      "DARK-ONLY-DEF|[class*=\"bg-orange-100/\"]:not([data-stem-tool-surface] *)": 1,
       "DARK-ONLY-DEF|[class*=\"bg-orange-50/\"]:not([data-stem-tool-surface] *)": 1,
       "DARK-ONLY-DEF|[class*=\"bg-pink-50/\"]:not([data-stem-tool-surface] *)": 1,
+      "DARK-ONLY-DEF|[class*=\"bg-purple-100/\"]:not([data-stem-tool-surface] *)": 1,
       "DARK-ONLY-DEF|[class*=\"bg-purple-50/\"]:not([data-stem-tool-surface] *)": 1,
       "DARK-ONLY-DEF|[class*=\"bg-red-50/\"]:not([data-stem-tool-surface] *)": 1,
+      "DARK-ONLY-DEF|[class*=\"bg-rose-100/\"]:not([data-stem-tool-surface] *)": 1,
+      "DARK-ONLY-DEF|[class*=\"bg-rose-50/\"]:not([data-stem-tool-surface] *)": 1,
+      "DARK-ONLY-DEF|[class*=\"bg-sky-100/\"]:not([data-stem-tool-surface] *)": 1,
       "DARK-ONLY-DEF|[class*=\"bg-sky-50/\"]:not([data-stem-tool-surface] *)": 1,
+      "DARK-ONLY-DEF|[class*=\"bg-slate-100/\"]:not([data-stem-tool-surface] *)": 1,
+      "DARK-ONLY-DEF|[class*=\"bg-slate-50/\"]:not([data-stem-tool-surface] *)": 1,
       "DARK-ONLY-DEF|[class*=\"bg-teal-50/\"]:not([data-stem-tool-surface] *)": 1,
       "DARK-ONLY-DEF|[class*=\"bg-violet-50/\"]:not([data-stem-tool-surface] *)": 1,
+      "DARK-ONLY-DEF|[class*=\"bg-yellow-100/\"]:not([data-stem-tool-surface] *)": 1,
       "DARK-ONLY-DEF|[class*=\"bg-yellow-50/\"]:not([data-stem-tool-surface] *)": 1,
-      "DARK-ONLY-DEF|[class*=\"from-\"][class*=\"-50\"]:not(button):not([data-stem-tool-surface": 3,
+      "DARK-ONLY-DEF|[class*=\"from-\"][class*=\"-50\"]:not(button):not([data-stem-tool-surface": 2,
+      "DARK-ONLY-DEF|[class*=\"hover:bg-blue-50\"]:not([data-stem-tool-surface] *):hover, .th": 1,
+      "DARK-ONLY-DEF|[class*=\"hover:bg-cyan-50\"]:not([data-stem-tool-surface] *):hover, .th": 1,
+      "DARK-ONLY-DEF|[class*=\"hover:bg-emerald-50\"]:not([data-stem-tool-surface] *):hover, ": 1,
+      "DARK-ONLY-DEF|[class*=\"hover:bg-indigo-50\"]:not([data-stem-tool-surface] *):hover, .": 1,
+      "DARK-ONLY-DEF|[class*=\"hover:bg-purple-50\"]:not([data-stem-tool-surface] *):hover, .": 1,
+      "DARK-ONLY-DEF|[class*=\"hover:bg-rose-50\"]:not([data-stem-tool-surface] *):hover, .th": 1,
+      "DARK-ONLY-DEF|[class*=\"hover:bg-slate-50\"]:not([data-stem-tool-surface] *):hover, .t": 1,
+      "DARK-ONLY-DEF|[class*=\"hover:bg-yellow-50\"]:not([data-stem-tool-surface] *):hover, .": 1,
+      "DARK-ONLY-DEF|[data-allo-qr-preserve=\"true\"], .theme-contrast [data-allo-qr-preserve": 1,
+      "DARK-ONLY-DEF|[data-glossary-tooltip=\"true\"]:not([data-reading-theme]) [data-glossar": 5,
+      "DARK-ONLY-DEF|[data-glossary-tooltip=\"true\"]:not([data-reading-theme]), [data-glossa": 1,
       "DARK-ONLY-DEF|[data-live-lesson-run], .theme-contrast [data-live-lesson-run] *:not(s": 1,
+      "DARK-ONLY-DEF|[data-sel-tool-shell] button:is([aria-selected=\"true\"], [aria-pressed=": 1,
       "DARK-ONLY-DEF|[data-stem-tool-shell] .leaflet-bar a:hover:not(#hc-h):not(#hc-h):not(": 1,
       "DARK-ONLY-DEF|[data-stem-tool-shell] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):n": 3,
       "DARK-ONLY-DEF|[data-stem-tool-shell] button[aria-current]:not([aria-current=\"false\"]": 1,
@@ -69,8 +95,21 @@
       "DARK-ONLY-DEF|a[href]:not([class*=\"bg-\"]):not([data-stem-tool-surface] *)": 1,
       "DARK-ONLY-DEF|h1, .theme-contrast h2, .theme-contrast h3, .theme-contrast h4, .theme": 1
     },
+    "applied_challenge_source.jsx": {
+      "CSS-LITERAL-VS-VAR|[data-reading-theme]:not([data-reading-theme=\"\"]):not([data-": 2
+    },
+    "story_forge_source.jsx": {
+      "CSS-LITERAL-VS-VAR|.sf-modal-root[data-reading-theme]:not([data-reading-theme=\"": 1
+    },
+    "view_guided_mode_banner_source.jsx": {
+      "CSS-LITERAL-VS-VAR|:is([data-reading-theme=\"warm\"],[data-reading-theme=\"sepia\"]": 1
+    },
     "view_header_source.jsx": {
+      "HALF-PAIR-FG|text-emerald-100": 1,
       "HALF-PAIR-FG|text-indigo-100": 1,
+      "HALF-PAIR-FG|text-sky-100": 1,
+      "HALF-PAIR-FG|text-slate-200": 1,
+      "HALF-PAIR-FG|text-slate-300": 2,
       "PORTAL-ESCAPE|document.body": 1
     },
     "view_misc_panels_source.jsx": {
@@ -78,6 +117,26 @@
     },
     "view_simplified_source.jsx": {
       "STYLE-LITERAL-VS-VAR| backgroundColor: 'var(--adapted-paper, #ffffff)', color: 'v": 1
+    },
+    "visual_panel_source.jsx": {
+      "STYLE-LITERAL-VS-VAR| ...pos, zIndex: 4, background: 'var(--allo-rt-surface, rgba": 1,
+      "STYLE-LITERAL-VS-VAR| background: 'var(--allo-rt-surface, white)', borderRadius: ": 1,
+      "STYLE-LITERAL-VS-VAR| cursor: 'pointer', fontSize: '14px', lineHeight: 1, color: ": 1,
+      "STYLE-LITERAL-VS-VAR| display: \"flex\", alignItems: \"center\", gap: \"3px\", padding:": 1,
+      "STYLE-LITERAL-VS-VAR| display: \"flex\", alignItems: \"center\", gap: \"5px\", padding:": 2,
+      "STYLE-LITERAL-VS-VAR| display: \"inline-flex\", alignItems: \"center\", gap: \"5px\", f": 2,
+      "STYLE-LITERAL-VS-VAR| display: 'flex', alignItems: 'center', gap: '5px', padding:": 2,
+      "STYLE-LITERAL-VS-VAR| flexShrink: 0, display: 'inline-flex', alignItems: 'center'": 1,
+      "STYLE-LITERAL-VS-VAR| marginTop: \"8px\", textAlign: \"left\", background: \"var(--all": 1,
+      "STYLE-LITERAL-VS-VAR| minHeight: \"32px\", padding: \"4px 8px\", borderRadius: \"6px\",": 1,
+      "STYLE-LITERAL-VS-VAR| minHeight: 28, padding: '2px 8px', borderRadius: 6, border:": 2,
+      "STYLE-LITERAL-VS-VAR| minHeight: 44, padding: '10px 24px', borderRadius: '10px', ": 1,
+      "STYLE-LITERAL-VS-VAR| minHeight: 44, padding: '6px 12px', borderRadius: 8, border": 1,
+      "STYLE-LITERAL-VS-VAR| padding: '4px 8px', borderRadius: '6px', border: '1px solid": 2,
+      "STYLE-LITERAL-VS-VAR| padding: '4px 8px', borderRadius: '6px', border: confirmCle": 1,
+      "STYLE-LITERAL-VS-VAR| padding: '4px 8px', borderRadius: '6px', border: drawingMod": 4,
+      "STYLE-LITERAL-VS-VAR| position: 'absolute', left: `${uLabel.x}%`, top: `${uLabel.": 1,
+      "STYLE-LITERAL-VS-VAR| position: 'absolute', top: 6, right: 6, zIndex: 9, display:": 1
     }
   }
 }

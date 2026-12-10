@@ -155,7 +155,8 @@ describe('Immersive Reader word help text-size responsiveness', () => {
     expect(defDialog.getAttribute('data-immersive-scaled-popup')).toBe('true');
     expect(defDialog.style.fontSize).toBe('30px');
     expect(defDialog.className).toContain('w-80');
-    expect(defDialog.querySelector('[aria-label="glossary.popups.reading_level_explanation"]').innerHTML).toContain('text-base');
+    // 7a763f7390: _simplifiedSafeT shows the English fallback when t() returns the key.
+    expect(defDialog.querySelector('[aria-label="Reading-level explanation"]').innerHTML).toContain('text-base');
     expect(defDialog.querySelector('.rotate-45')).toBeNull();
 
     const phonicsDialog = host.querySelector('[aria-labelledby*="phonics-popup-title"]');

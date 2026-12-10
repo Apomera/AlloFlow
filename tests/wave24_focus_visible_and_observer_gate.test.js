@@ -108,7 +108,9 @@ describe('Wave 24: WCAG 2.4.7 focus-visible, observer/matchMedia cleanup & ancho
       const lines = fs.readFileSync(path.join(ROOT, f), 'utf8').split(/\r?\n/);
       lines.forEach((line, i) => {
         if (/^\s*\/\//.test(line)) return;
-        if (/<a\b[^>]*href\s*=\s*["']\s*(?:#|javascript:)/i.test(line) && !/skip|main-content|content|top/i.test(line)) {
+        // href="#' + id + '" builds an in-page link to a real target id in an exported page; it is not a dead anchor.
+        const dynamicFragment = /<a\b[^>]*href\s*=\s*"#'\s*\+\s*\S/.test(line);
+        if (/<a\b[^>]*href\s*=\s*["']\s*(?:#|javascript:)/i.test(line) && !dynamicFragment && !/skip|main-content|content|top/i.test(line)) {
           badAnchors.push(`${f}:${i + 1}`);
         }
       });

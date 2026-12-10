@@ -115,7 +115,8 @@ describe('host render gates (AlloFlowANTI.txt)', () => {
     const at = ANTI.indexOf('<CDNModuleGate moduleKey="BehaviorLens"');
     const props = ANTI.slice(at, at + 1200);
     expect(props).toContain('familyOnly: isParentMode');
-    expect(props).toContain("key: isParentMode ? 'family' : 'staff'");
+    // The key also carries the initial mode now; family vs staff still forces a remount.
+    expect(props).toContain("key: (isParentMode ? 'family' : 'staff') + '-' + (behaviorLensInitialMode || 'clinical'),");
     expect(props).toContain('dashboardData: isParentMode ? [] : dashboardData');
     expect(props).toContain('isTeacherMode: isTeacherMode && !isParentMode');
   });

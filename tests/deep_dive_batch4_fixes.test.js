@@ -113,14 +113,16 @@ describe('M7 — the 12-min dead-man is heartbeat-aware', () => {
 
 describe('M10 — settings honesty', () => {
   it('the Target Score label matches the real default (95)', () => {
-    expect(view).toContain('<span>95 (default)</span>');
+    // 0a7ad5f051 wrapped the scale labels in __t(); the English fallback is the pinned text.
+    expect(view).toContain('<span>{__t("pdf_audit.ui.95_default", "95 (default)")}</span>');
     expect(view).not.toContain('<span>90 (default)</span>');
+    expect(view).not.toContain('"90 (default)")}</span>');
   });
   // f5b045fc9 (2026-09-20) replaced the "applies to the NEXT run" notice with a real lock: the
   // settings fieldsets are disabled while any run is busy, under a standing note.
   it('the settings-lock disclosure renders while a run is active', () => {
     const panel = sliceBetween(view, '<details data-help-key="pdf_audit_view_settings_panel"', null, { file: 'view_pdf_audit_source.jsx', label: 'settings panel' });
-    expect(panel.slice(0, 600)).toContain('<p>Settings are kept for the current run. Saved batches resume with their original pacing choice.</p>');
+    expect(panel.slice(0, 600)).toContain('<p>{__t("pdf_audit.ui.settings_are_kept_for_the_current", "Settings are kept for the current run. Saved batches resume with their original pacing choice.")}</p>');
     expect(panel.slice(0, 900)).toContain('<fieldset disabled={_modalDismissBusy || pdfAuditLoading}>');
     expect(view).toContain('const _modalDismissBusy = _modalWorkBusy || pdfAuditLoading;');
     expect(view).toContain('const _remediationBusy = pdfFixLoading || pipelineRunActive;');
@@ -132,7 +134,7 @@ describe('M21/M22 — fidelity panel honesty', () => {
   it('M21: quality-only notes get a quality lead, not a text-loss warning', () => {
     // 2026-07-13: ocrColumnOrder joined the quality set (column-aware OCR reorders are
     // quality flags, not text loss) — the pin tracks the current list.
-    expect(view).toContain('const _qualityKinds = { altQuality: 1, activeContent: 1, lowOcrAccuracy: 1, lowOcrConfidence: 1, ocrDupeCollapse: 1, pageEdge: 1, ocrColumnOrder: 1 };');
+    expect(view).toContain('const _qualityKinds = { altQuality: 1, activeContent: 1, lowOcrAccuracy: 1, lowOcrConfidence: 1, ocrDupeCollapse: 1, pageEdge: 1, ocrColumnOrder: 1, addedLinkText: 1, addedCaptionText: 1 };');
     expect(view).toContain('the notes below are QUALITY flags');
     // text-loss concern still uses the original warning copy
     expect(view).toContain('some source text may not have carried over');

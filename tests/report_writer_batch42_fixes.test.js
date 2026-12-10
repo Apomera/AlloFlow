@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { loadAlloModule } from './setup.js';
 import { installReportWriterWorkspaceFixture } from './helpers/report_writer_workspace_fixture.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const root = process.cwd();
@@ -323,12 +324,12 @@ describe('Report Writer Priority 4.2 small fixes', () => {
   it('keeps 4-way mirrors byte-identical for report_writer_module.js, ui_strings.js, and ui_strings_core.js', () => {
     for (const file of ['report_writer_module.js', 'ui_strings.js', 'ui_strings_core.js']) {
       const expected = sha256(file);
-      for (const rel of [
+      for (const rel of presentCopies([
         file,
         `desktop/web-app/public/${file}`,
         `desktop/web-app/build/${file}`,
         `desktop/app-build/${file}`,
-      ]) {
+      ])) {
         expect(existsSync(resolve(root, rel)), `${rel} exists`).toBe(true);
         expect(sha256(rel), `${rel} matches root`).toBe(expected);
       }

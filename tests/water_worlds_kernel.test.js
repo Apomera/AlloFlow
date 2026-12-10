@@ -92,7 +92,8 @@ describe('Water Worlds conserved watershed',()=>{
 
 describe('Water Cycle science refinements',()=>{
   it('does not turn refrozen rain into a snow crystal',()=>{
-    const src=readFileSync('stem_lab/stem_tool_watercycle.js','utf8'),start=src.indexOf('  var WC_PILOT_UNIT_M ='),exportAt=src.indexOf('  window.WaterCyclePilotKernel = {'),end=src.indexOf('\n  };',exportAt),host={};
+    // 3886848bbf guarded the export with if (typeof window !== 'undefined').
+    const src=readFileSync('stem_lab/stem_tool_watercycle.js','utf8'),start=src.indexOf('  var WC_PILOT_UNIT_M ='),exportAt=src.indexOf("  if (typeof window !== 'undefined') window.WaterCyclePilotKernel = {"),end=src.indexOf('\n  };',exportAt),host={};
     new Function('window',src.slice(start,end+5))(host);
     const P=host.WaterCyclePilotKernel,env=P.environment('mountainWinter');
     expect(P.nextForm({...P.initialState('mountainWinter'),form:'rain',altitudeM:env.freezingM+100},env)).toBe('');

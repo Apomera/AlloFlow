@@ -93,8 +93,8 @@ describe('retained creation after closing its measurement inspector', () => {
     expect(app.host.querySelector('[aria-label="Selected build summary"]').textContent).toContain('2Blocks selected');
     expect(app.host.textContent).toContain('Showcase creation');
     expect(app.host.textContent).toContain('Explore measurements');
-    expect(app.host.querySelector('[aria-label="Print Lab block envelope"]')).toBeTruthy();
-    expect(app.host.querySelector('[aria-label="Send selected build to Print Lab"]')).toBeTruthy();
+    expect(app.host.querySelector('#gwe-print-preparation[aria-labelledby="gwe-print-title"]')).toBeTruthy();
+    expect(app.host.querySelector('[data-gwe-send="print"]')).toBeTruthy();
     const reads = app.engine.measureStructure.mock.calls.length;
     for (let i = 0; i < 5; i += 1) app.refresh({ selectedBlock: i });
     expect(app.engine.measureStructure).toHaveBeenCalledTimes(reads);
@@ -136,7 +136,7 @@ describe('retained creation after closing its measurement inspector', () => {
     expect(app.host.querySelector('[data-builder-panel="build"]')).toBeTruthy();
     app.click('Expand Free Build Studio');
     expect(app.host.querySelector('[aria-label="Selected build summary"]').textContent).toContain('3Blocks selected');
-    expect(app.host.querySelector('[aria-label="Print Lab block envelope"]')).toBeTruthy();
+    expect(app.host.querySelector('#gwe-print-preparation[aria-labelledby="gwe-print-title"]')).toBeTruthy();
     expect(app.engine._builderSelection.blocks).toHaveLength(3);
     app.click('Explore measurements');
     expect(app.state().measureResult.count).toBe(3);
@@ -160,7 +160,7 @@ describe('retained creation after closing its measurement inspector', () => {
     app.engine.blocks['1,1,0'].userData.rotation = 2;
     app.refresh();
     expect(app.engine.measureStructure).toHaveBeenCalledTimes(afterShape + 1);
-    expect(app.host.querySelector('[aria-label="Print Lab block envelope"]')).toBeTruthy();
+    expect(app.host.querySelector('#gwe-print-preparation[aria-labelledby="gwe-print-title"]')).toBeTruthy();
     expect(app.state().measureResult).toBeNull();
   });
 
@@ -251,6 +251,6 @@ describe('retained creation after closing its measurement inspector', () => {
     expect(app.host.querySelector('[aria-label="Build summary"]').textContent).toContain('—Selected');
     expect(app.host.textContent).not.toContain('Showcase creation');
     expect(app.host.textContent).not.toContain('Explore measurements');
-    expect(app.host.querySelector('[aria-label="Print Lab block envelope"]')).toBeNull();
+    expect(app.host.querySelector('#gwe-print-preparation[aria-labelledby="gwe-print-title"]')).toBeNull();
   });
 });

@@ -141,7 +141,8 @@ describe('RoadReady driving-view refinements', () => {
     const trafficCollisionBranch = src.slice(trafficCollisionStart,
       src.indexOf('// Following distance check', trafficCollisionStart));
     expect(trafficCollisionBranch).toContain(
-      'var trafficImpactState = roadUserImpactClosingState(car, t)');
+      // 7a763f7390 renamed the loop item t to _rrItem.
+      'var trafficImpactState = roadUserImpactClosingState(car, _rrItem)');
     expect(trafficCollisionBranch).toContain(
       'trafficImpactState.closingSpeed > 0.5');
     expect(trafficCollisionBranch).toContain("trafficImpactAttribution === 'road_user'");
@@ -259,11 +260,12 @@ describe('RoadReady driving-view refinements', () => {
     expect(src).toContain('var lightningSceneLive = function()');
     expect(src).toContain('if (!lightningSceneLive() || pausedRef.current ||');
     expect(src).toContain('if (audioUnlockCleanupRef.current) audioUnlockCleanupRef.current()');
-    expect(src).toContain('if (!drivingRef.current || coachRef.current.requestId !== coachRequestId) return');
+    // 7a763f7390 also drops a coach reply that lands after unmount.
+    expect(src).toContain('if (!_rrMountedRef.current || !drivingRef.current || coachRef.current.requestId !== coachRequestId) return');
     expect(src).toContain("if (view !== 'reactionTrainer' || !trainerState ||");
     expect(src).toContain('Math.max(0, trainerGreenAt - Date.now())');
     expect(src).not.toContain('el._timerSet');
-    expect(src).toContain('if (reflectionRef.current.requestId !== reflectionRequestId) return');
+    expect(src).toContain('if (!_rrMountedRef.current || reflectionRef.current.requestId !== reflectionRequestId) return');
     expect(src).toContain('lastCallAt: 0, inFlight: false, lastTip: null');
     expect(src).toContain('var nowCo = timeRef.current');
     expect(src).toContain('nowCo - coachRef.current.lastCallAt > 35');

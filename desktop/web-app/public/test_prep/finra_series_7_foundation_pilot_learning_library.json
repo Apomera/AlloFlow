@@ -4798,152 +4798,675 @@
     {
       "term": "Regulation Best Interest (Reg BI)",
       "definition": "SEC rule requiring broker-dealers making recommendations to retail customers to satisfy Disclosure, Care, Conflict of Interest, and Compliance obligations without putting firm interests ahead of the client.",
-      "unitId": "s7-d1-suitability-accounts"
+      "unitId": "s7-d1-suitability-accounts",
+      "id": "finra-series-7-foundation-pilot-term-ad0c8b15265a0ebe",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "regulation best interest (reg bi)",
+          "regulation best interest",
+          "reg bi"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "s7-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s7-ch-01",
+            "chapterTitle": "Chapter 1: Suitability, Customer Accounts, Communications, Portfolio Theory & Retirement Plans",
+            "sectionId": "s7-ch-01-sec-01",
+            "sectionHeading": "Customer Profiling, Reg BI Four Obligations & Retail vs. Institutional Suitability",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "term": "Form CRS (Client Relationship Summary)",
       "definition": "Concise disclosure document delivered to retail investors summarizing brokerage/advisory services, fees, conflicts of interest, standard of conduct, and disciplinary history.",
-      "unitId": "s7-d1-suitability-accounts"
+      "unitId": "s7-d1-suitability-accounts",
+      "id": "finra-series-7-foundation-pilot-term-92b623a03f8b29ff"
     },
     {
       "term": "FINRA Rule 3260 (Discretionary Accounts)",
       "definition": "Rule mandating prior written customer authorization and principal acceptance whenever a representative chooses Action, Asset, or Amount, with a one-day verbal exception for Time and Price.",
-      "unitId": "s7-d1-suitability-accounts"
+      "unitId": "s7-d1-suitability-accounts",
+      "id": "finra-series-7-foundation-pilot-term-7cac85dcbd53780f"
     },
     {
       "term": "Durable Power of Attorney",
       "definition": "Written third-party authorization that remains effective if the grantor becomes mentally incapacitated, yet terminates immediately upon the grantor’s death.",
-      "unitId": "s7-d1-suitability-accounts"
+      "unitId": "s7-d1-suitability-accounts",
+      "id": "finra-series-7-foundation-pilot-term-7edff61135662aa6",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "durable power of attorney"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "s7-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s7-ch-01",
+            "chapterTitle": "Chapter 1: Suitability, Customer Accounts, Communications, Portfolio Theory & Retirement Plans",
+            "sectionId": "s7-ch-01-sec-02",
+            "sectionHeading": "Account Opening, Discretionary Authority (Rule 3260), POA & Fiduciary/Entity Accounts",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "FINRA Rule 2210 (Public Communications)",
       "definition": "Supervisory standard dividing communications into Correspondence (<=25 retail/30d), Retail Communications (>25 retail/30d requiring pre-use principal approval), and Institutional Communications.",
-      "unitId": "s7-d1-suitability-accounts"
+      "unitId": "s7-d1-suitability-accounts",
+      "id": "finra-series-7-foundation-pilot-term-f850bcbb01dda438"
     },
     {
       "term": "Sharpe Ratio",
       "definition": "Risk-adjusted performance metric dividing portfolio excess return over the risk-free rate by total portfolio standard deviation; higher values indicate better return per unit of total risk.",
-      "unitId": "s7-d1-suitability-accounts"
+      "unitId": "s7-d1-suitability-accounts",
+      "id": "finra-series-7-foundation-pilot-term-cd4ca2095702a4ed",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sharpe ratio"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "s7-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s7-ch-01",
+            "chapterTitle": "Chapter 1: Suitability, Customer Accounts, Communications, Portfolio Theory & Retirement Plans",
+            "sectionId": "s7-ch-01-sec-04",
+            "sectionHeading": "Investment Policy Statements, Asset Allocation, Diversification & MPT (Beta, Alpha, Sharpe)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "CAPM Alpha",
       "definition": "Measure of active portfolio performance equal to actual portfolio return minus the return predicted by the Capital Asset Pricing Model given the portfolio’s systematic Beta.",
-      "unitId": "s7-d1-suitability-accounts"
+      "unitId": "s7-d1-suitability-accounts",
+      "id": "finra-series-7-foundation-pilot-term-c793dc683cfb1628",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "capm alpha"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "s7-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s7-ch-01",
+            "chapterTitle": "Chapter 1: Suitability, Customer Accounts, Communications, Portfolio Theory & Retirement Plans",
+            "sectionId": "s7-ch-01-sec-04",
+            "sectionHeading": "Investment Policy Statements, Asset Allocation, Diversification & MPT (Beta, Alpha, Sharpe)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Section 72(t) SEPP",
       "definition": "Substantially Equal Periodic Payments exception waiving the 10% early IRA/plan penalty if unchanged payments continue for the later of 5 full years or attaining age 59.5.",
-      "unitId": "s7-d1-suitability-accounts"
+      "unitId": "s7-d1-suitability-accounts",
+      "id": "finra-series-7-foundation-pilot-term-27414d04ee93f0c3"
     },
     {
       "term": "Debt Service Coverage Ratio (DSCR)",
       "definition": "Municipal revenue bond safety metric computed as Net Revenues divided by total annual principal and interest debt service; ratios above 1.25x–2.0x signal strong credit coverage.",
-      "unitId": "s7-d2-debt-municipal-margin"
+      "unitId": "s7-d2-debt-municipal-margin",
+      "id": "finra-series-7-foundation-pilot-term-40b50f56d3356836",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "debt service coverage ratio (dscr)",
+          "debt service coverage ratio",
+          "dscr"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "s7-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s7-ch-02",
+            "chapterTitle": "Chapter 2: Municipal & Corporate Debt, MBS/CMOs, Bond Taxation & Advanced Margin Accounts",
+            "sectionId": "s7-ch-02-sec-01",
+            "sectionHeading": "Municipal Securities & MSRB Rules (GO vs. Revenue, DSCR, Official Statement, Syndicate & G-17/G-20/G-37)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "MSRB Rule G-37 (Pay-to-Play)",
       "definition": "Municipal rule capping Municipal Finance Professional donations at $250 per election only for issuer officials the MFP can vote for, imposing a 2-year negotiated underwriting ban on violations.",
-      "unitId": "s7-d2-debt-municipal-margin"
+      "unitId": "s7-d2-debt-municipal-margin",
+      "id": "finra-series-7-foundation-pilot-term-45f6e53f698ca25b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "msrb rule g-37 (pay-to-play)",
+          "msrb rule g-37",
+          "pay-to-play"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "s7-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s7-ch-02",
+            "chapterTitle": "Chapter 2: Municipal & Corporate Debt, MBS/CMOs, Bond Taxation & Advanced Margin Accounts",
+            "sectionId": "s7-ch-02-sec-01",
+            "sectionHeading": "Municipal Securities & MSRB Rules (GO vs. Revenue, DSCR, Official Statement, Syndicate & G-17/G-20/G-37)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Convertible Bond Parity",
       "definition": "Equivalence relationship where Stock Parity equals Bond Market Price divided by Conversion Ratio ($1,000 / Conversion Price) and Bond Parity equals Stock Price multiplied by Conversion Ratio.",
-      "unitId": "s7-d2-debt-municipal-margin"
+      "unitId": "s7-d2-debt-municipal-margin",
+      "id": "finra-series-7-foundation-pilot-term-d23a9aa2fb9b597e"
     },
     {
       "term": "Planned Amortization Class (PAC) CMO",
       "definition": "Mortgage-backed CMO tranche offering the most predictable principal repayment schedule because Companion (Support) tranches absorb excess prepayment and extension fluctuations.",
-      "unitId": "s7-d2-debt-municipal-margin"
+      "unitId": "s7-d2-debt-municipal-margin",
+      "id": "finra-series-7-foundation-pilot-term-373ae1de669188ce"
     },
     {
       "term": "Tax-Equivalent Yield (TEY)",
       "definition": "Yield a taxable corporate bond would need to equal a tax-exempt municipal bond’s after-tax return, calculated as Municipal Yield divided by (1 minus Marginal Federal Tax Rate).",
-      "unitId": "s7-d2-debt-municipal-margin"
+      "unitId": "s7-d2-debt-municipal-margin",
+      "id": "finra-series-7-foundation-pilot-term-8977ce402e3c8f03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tax-equivalent yield (tey)",
+          "tax-equivalent yield",
+          "tey"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "s7-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s7-ch-02",
+            "chapterTitle": "Chapter 2: Municipal & Corporate Debt, MBS/CMOs, Bond Taxation & Advanced Margin Accounts",
+            "sectionId": "s7-ch-02-sec-04",
+            "sectionHeading": "Bond Taxation (OID Amortization, Market Discount, Premium Amortization, AMT & Tax-Equivalent Yield)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Special Memorandum Account (SMA)",
       "definition": "High-water line of credit inside a margin account capturing excess equity above 50% Reg T; never decreases from stock price declines and generates 2× SMA buying power.",
-      "unitId": "s7-d2-debt-municipal-margin"
+      "unitId": "s7-d2-debt-municipal-margin",
+      "id": "finra-series-7-foundation-pilot-term-67bded96af024c43",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "special memorandum account (sma)",
+          "special memorandum account",
+          "sma"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "s7-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s7-ch-02",
+            "chapterTitle": "Chapter 2: Municipal & Corporate Debt, MBS/CMOs, Bond Taxation & Advanced Margin Accounts",
+            "sectionId": "s7-ch-02-sec-05",
+            "sectionHeading": "Advanced Margin Math (Long/Short Equity, Reg T 50%, SMA, Restricted Retention, Maintenance & PDT $25k)",
+            "occurrences": 6
+          }
+        ]
+      }
     },
     {
       "term": "FINRA Rule 4210 Maintenance Call",
       "definition": "Minimum equity threshold requiring at least 25% equity on long margin accounts (call at Debit / 0.75) and 30% equity on short margin accounts (call at Credit / 1.30).",
-      "unitId": "s7-d2-debt-municipal-margin"
+      "unitId": "s7-d2-debt-municipal-margin",
+      "id": "finra-series-7-foundation-pilot-term-d5b00f59d9714ff1"
     },
     {
       "term": "Pattern Day Trader (PDT)",
       "definition": "Margin customer executing 4 or more day trades within 5 business days (>6% of total trades), required to maintain at least $25,000 minimum equity before day trading.",
-      "unitId": "s7-d2-debt-municipal-margin"
+      "unitId": "s7-d2-debt-municipal-margin",
+      "id": "finra-series-7-foundation-pilot-term-163798b365a0200b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pattern day trader (pdt)",
+          "pattern day trader",
+          "pdt"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "s7-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s7-ch-02",
+            "chapterTitle": "Chapter 2: Municipal & Corporate Debt, MBS/CMOs, Bond Taxation & Advanced Margin Accounts",
+            "sectionId": "s7-ch-02-sec-05",
+            "sectionHeading": "Advanced Margin Math (Long/Short Equity, Reg T 50%, SMA, Restricted Retention, Maintenance & PDT $25k)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "OCC Options Disclosure Document (ODD)",
       "definition": "Mandatory risk disclosure booklet (\"Characteristics and Risks of Standardized Options\") that must be delivered to every options customer at or before account approval.",
-      "unitId": "s7-d3-options-strategies"
+      "unitId": "s7-d3-options-strategies",
+      "id": "finra-series-7-foundation-pilot-term-99ac9e0fb545a7eb",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "occ options disclosure document (odd)",
+          "occ options disclosure document",
+          "odd"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "s7-ch-01",
+          "s7-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s7-ch-01",
+            "chapterTitle": "Chapter 1: Suitability, Customer Accounts, Communications, Portfolio Theory & Retirement Plans",
+            "sectionId": "s7-ch-01-sec-03",
+            "sectionHeading": "Public Communications (Rule 2210), Options Ads (Rule 2220) & Municipal Ads (MSRB G-21)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "s7-ch-03",
+            "chapterTitle": "Chapter 3: Equity & Non-Equity Options — Mechanics, Greeks, Hedging, Spreads, Straddles & Compliance",
+            "sectionId": "s7-ch-03-sec-01",
+            "sectionHeading": "Equity Options Mechanics, OCC ODD, Exercise/Assignment, Intrinsic/Time Value & Option Greeks",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Option Greeks (Delta, Gamma, Theta, Vega)",
       "definition": "Risk metrics measuring option sensitivity to underlying price (Delta), Delta acceleration (Gamma), daily time decay (Theta), and 1% implied volatility shifts (Vega).",
-      "unitId": "s7-d3-options-strategies"
+      "unitId": "s7-d3-options-strategies",
+      "id": "finra-series-7-foundation-pilot-term-ef6d24d65de72c59"
     },
     {
       "term": "Covered Call vs. Protective Put",
       "definition": "Covered Call (long stock + short call) generates income with BE = Stock - Prem; Protective Put (long stock + long put) creates a downside floor with BE = Stock + Prem.",
-      "unitId": "s7-d3-options-strategies"
+      "unitId": "s7-d3-options-strategies",
+      "id": "finra-series-7-foundation-pilot-term-3b0e04851be3e94a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "covered call vs. protective put",
+          "covered call",
+          "protective put"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "s7-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s7-ch-03",
+            "chapterTitle": "Chapter 3: Equity & Non-Equity Options — Mechanics, Greeks, Hedging, Spreads, Straddles & Compliance",
+            "sectionId": "s7-ch-03-sec-02",
+            "sectionHeading": "Hedging & Income Strategies (Covered Calls, Protective Puts, Collars & Short Stock Hedges)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Vertical Debit vs. Credit Spread",
       "definition": "Same-expiration, different-strike same-class option spread where Debit spreads profit when the spread widens and Credit spreads profit when the spread narrows; Gain + Loss = Width × 100.",
-      "unitId": "s7-d3-options-strategies"
+      "unitId": "s7-d3-options-strategies",
+      "id": "finra-series-7-foundation-pilot-term-e5eab3e1ab894a10",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "vertical debit vs. credit spread",
+          "vertical debit",
+          "credit spread"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "s7-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s7-ch-03",
+            "chapterTitle": "Chapter 3: Equity & Non-Equity Options — Mechanics, Greeks, Hedging, Spreads, Straddles & Compliance",
+            "sectionId": "s7-ch-03-sec-03",
+            "sectionHeading": "Vertical Option Spreads (Bull Call, Bear Call, Bull Put & Bear Put — Debit/Credit, BE & Max Risk)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Long vs. Short Straddle",
       "definition": "Simultaneous Call and Put at the exact same strike and expiration with dual breakevens (Strike ± Total Premium); Long profits outside (high volatility), Short profits inside (flat market) with unlimited risk.",
-      "unitId": "s7-d3-options-strategies"
+      "unitId": "s7-d3-options-strategies",
+      "id": "finra-series-7-foundation-pilot-term-c53d786edcddd5b7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "long vs. short straddle",
+          "long",
+          "short straddle"
+        ],
+        "occurrenceCount": 36,
+        "chapterIds": [
+          "s7-ch-01",
+          "s7-ch-02",
+          "s7-ch-03",
+          "s7-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s7-ch-01",
+            "chapterTitle": "Chapter 1: Suitability, Customer Accounts, Communications, Portfolio Theory & Retirement Plans",
+            "sectionId": "s7-ch-01-sec-04",
+            "sectionHeading": "Investment Policy Statements, Asset Allocation, Diversification & MPT (Beta, Alpha, Sharpe)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "s7-ch-02",
+            "chapterTitle": "Chapter 2: Municipal & Corporate Debt, MBS/CMOs, Bond Taxation & Advanced Margin Accounts",
+            "sectionId": "s7-ch-02-sec-05",
+            "sectionHeading": "Advanced Margin Math (Long/Short Equity, Reg T 50%, SMA, Restricted Retention, Maintenance & PDT $25k)",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "s7-ch-03",
+            "chapterTitle": "Chapter 3: Equity & Non-Equity Options — Mechanics, Greeks, Hedging, Spreads, Straddles & Compliance",
+            "sectionId": "s7-ch-03-sec-02",
+            "sectionHeading": "Hedging & Income Strategies (Covered Calls, Protective Puts, Collars & Short Stock Hedges)",
+            "occurrences": 7
+          },
+          {
+            "chapterId": "s7-ch-03",
+            "chapterTitle": "Chapter 3: Equity & Non-Equity Options — Mechanics, Greeks, Hedging, Spreads, Straddles & Compliance",
+            "sectionId": "s7-ch-03-sec-03",
+            "sectionHeading": "Vertical Option Spreads (Bull Call, Bear Call, Bull Put & Bear Put — Debit/Credit, BE & Max Risk)",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "s7-ch-03",
+            "chapterTitle": "Chapter 3: Equity & Non-Equity Options — Mechanics, Greeks, Hedging, Spreads, Straddles & Compliance",
+            "sectionId": "s7-ch-03-sec-04",
+            "sectionHeading": "Straddles & Combinations (Long/Short Straddles & Strangles — Volatility, Dual Breakevens & Risk)",
+            "occurrences": 11
+          },
+          {
+            "chapterId": "s7-ch-03",
+            "chapterTitle": "Chapter 3: Equity & Non-Equity Options — Mechanics, Greeks, Hedging, Spreads, Straddles & Compliance",
+            "sectionId": "s7-ch-03-sec-05",
+            "sectionHeading": "Non-Equity Options (Index Cash-Settled European, Currency, VIX), Options Tax, Limits & Approval Levels",
+            "occurrences": 5
+          },
+          {
+            "chapterId": "s7-ch-04",
+            "chapterTitle": "Chapter 4: Packaged Products, Variable Annuities, DPPs/Alternatives, Execution & Investment Analysis",
+            "sectionId": "s7-ch-04-sec-01",
+            "sectionHeading": "Mutual Fund Share Classes (A/B/C), ROA, 13-Month LOI, Breakpoints, NAV/POP & Expense Ratios",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "s7-ch-04",
+            "chapterTitle": "Chapter 4: Packaged Products, Variable Annuities, DPPs/Alternatives, Execution & Investment Analysis",
+            "sectionId": "s7-ch-04-sec-04",
+            "sectionHeading": "Order Execution, Market Making, CAT, Reg SHO Short Sales, Circuit Breakers, Rule 10b-10, T+1 & ACATS",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "s7-ch-04",
+            "chapterTitle": "Chapter 4: Packaged Products, Variable Annuities, DPPs/Alternatives, Execution & Investment Analysis",
+            "sectionId": "s7-ch-04-sec-05",
+            "sectionHeading": "Fundamental & Technical Analysis (Working Capital, Current/Quick, D/E, EPS, P/E, Chart Patterns) & Tax",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "IRC Section 1256 Contracts",
       "definition": "Broad-based index and VIX options marked to market annually and taxed at a favorable hybrid 60% long-term and 40% short-term capital gain/loss rate regardless of holding period.",
-      "unitId": "s7-d3-options-strategies"
+      "unitId": "s7-d3-options-strategies",
+      "id": "finra-series-7-foundation-pilot-term-beb0cb2e89032d1d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "irc section 1256 contracts"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "s7-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s7-ch-03",
+            "chapterTitle": "Chapter 3: Equity & Non-Equity Options — Mechanics, Greeks, Hedging, Spreads, Straddles & Compliance",
+            "sectionId": "s7-ch-03-sec-05",
+            "sectionHeading": "Non-Equity Options (Index Cash-Settled European, Currency, VIX), Options Tax, Limits & Approval Levels",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Rights of Accumulation (ROA) vs. LOI",
       "definition": "ROA combines current market value (including appreciation) of family funds with new purchases for breakpoints; a 13-month LOI (90-day backdate) counts cash purchases only.",
-      "unitId": "s7-d4-packaged-trading-tax"
+      "unitId": "s7-d4-packaged-trading-tax",
+      "id": "finra-series-7-foundation-pilot-term-ffe1f42312a8a3ba",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rights of accumulation (roa) vs. loi",
+          "rights of accumulation (roa)",
+          "loi"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "s7-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s7-ch-04",
+            "chapterTitle": "Chapter 4: Packaged Products, Variable Annuities, DPPs/Alternatives, Execution & Investment Analysis",
+            "sectionId": "s7-ch-04-sec-01",
+            "sectionHeading": "Mutual Fund Share Classes (A/B/C), ROA, 13-Month LOI, Breakpoints, NAV/POP & Expense Ratios",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Assumed Interest Rate (AIR)",
       "definition": "Benchmark conservative return used to calculate variable annuity monthly payouts; payouts rise when net separate-account return exceeds AIR and fall when net return trails AIR.",
-      "unitId": "s7-d4-packaged-trading-tax"
+      "unitId": "s7-d4-packaged-trading-tax",
+      "id": "finra-series-7-foundation-pilot-term-e25c525033862ad0",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "assumed interest rate (air)",
+          "assumed interest rate",
+          "air"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "s7-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s7-ch-04",
+            "chapterTitle": "Chapter 4: Packaged Products, Variable Annuities, DPPs/Alternatives, Execution & Investment Analysis",
+            "sectionId": "s7-ch-04-sec-02",
+            "sectionHeading": "Variable Annuities & Variable Life (Accumulation/Annuity Units, AIR, M&E, 1035 Exchanges & LIFO Tax)",
+            "occurrences": 6
+          }
+        ]
+      }
     },
     {
       "term": "IRC Section 1035 Exchange",
       "definition": "Tax-free insurance swap permitting Life-to-Life, Life-to-Annuity, and Annuity-to-Annuity exchanges while strictly prohibiting tax-free exchanges from an Annuity into Life Insurance.",
-      "unitId": "s7-d4-packaged-trading-tax"
+      "unitId": "s7-d4-packaged-trading-tax",
+      "id": "finra-series-7-foundation-pilot-term-5a5d4ac68756b804",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "irc section 1035 exchange"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "s7-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s7-ch-04",
+            "chapterTitle": "Chapter 4: Packaged Products, Variable Annuities, DPPs/Alternatives, Execution & Investment Analysis",
+            "sectionId": "s7-ch-04-sec-02",
+            "sectionHeading": "Variable Annuities & Variable Life (Accumulation/Annuity Units, AIR, M&E, 1035 Exchanges & LIFO Tax)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Direct Participation Program (DPP)",
       "definition": "Pass-through limited partnership (real estate, oil/gas, equipment leasing) offering K-1 deductions alongside high illiquidity and passive-only loss limitations under IRC §469.",
-      "unitId": "s7-d4-packaged-trading-tax"
+      "unitId": "s7-d4-packaged-trading-tax",
+      "id": "finra-series-7-foundation-pilot-term-1b317cc8239935bd",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "direct participation program (dpp)",
+          "direct participation program",
+          "dpp"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "s7-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s7-ch-04",
+            "chapterTitle": "Chapter 4: Packaged Products, Variable Annuities, DPPs/Alternatives, Execution & Investment Analysis",
+            "sectionId": "s7-ch-04-sec-03",
+            "sectionHeading": "Direct Participation Programs (Limited Partnerships, Oil & Gas IDC/Depletion, Basis), REITs, Hedge Funds & Notes",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "SEC Regulation SHO",
       "definition": "Short-sale rule requiring affirmative share locate prior to shorting, mandatory fail-to-deliver close-outs, and the Rule 201 Alternative Uptick circuit breaker after a 10% intraday drop.",
-      "unitId": "s7-d4-packaged-trading-tax"
+      "unitId": "s7-d4-packaged-trading-tax",
+      "id": "finra-series-7-foundation-pilot-term-a700eebcd72d36ae",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sec regulation sho"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "s7-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s7-ch-04",
+            "chapterTitle": "Chapter 4: Packaged Products, Variable Annuities, DPPs/Alternatives, Execution & Investment Analysis",
+            "sectionId": "s7-ch-04-sec-04",
+            "sectionHeading": "Order Execution, Market Making, CAT, Reg SHO Short Sales, Circuit Breakers, Rule 10b-10, T+1 & ACATS",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "SEC Rule 10b-10 Trade Confirmation",
       "definition": "Post-trade disclosure sent at or before T+1 settlement detailing broker capacity (agent commission vs. principal markup), price, yield-to-worst on callable bonds, and material call features.",
-      "unitId": "s7-d4-packaged-trading-tax"
+      "unitId": "s7-d4-packaged-trading-tax",
+      "id": "finra-series-7-foundation-pilot-term-1d59af46f57fab17"
     },
     {
       "term": "ACATS (FINRA Rule 11870)",
       "definition": "Automated Customer Account Transfer Service requiring delivering broker-dealers to validate transfer instructions within 1 business day and complete standard asset delivery within 3 business days.",
-      "unitId": "s7-d4-packaged-trading-tax"
+      "unitId": "s7-d4-packaged-trading-tax",
+      "id": "finra-series-7-foundation-pilot-term-e164c233bd528ee4"
     },
     {
       "term": "Quick (Acid-Test) Ratio",
       "definition": "Strict corporate liquidity ratio equal to (Current Assets minus Inventory) divided by Current Liabilities, measuring ability to meet short-term obligations without liquidating inventory.",
-      "unitId": "s7-d4-packaged-trading-tax"
+      "unitId": "s7-d4-packaged-trading-tax",
+      "id": "finra-series-7-foundation-pilot-term-53fb3d6e86d08cca",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "quick (acid-test) ratio"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "s7-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "s7-ch-04",
+            "chapterTitle": "Chapter 4: Packaged Products, Variable Annuities, DPPs/Alternatives, Execution & Investment Analysis",
+            "sectionId": "s7-ch-04-sec-05",
+            "sectionHeading": "Fundamental & Technical Analysis (Working Capital, Current/Quick, D/E, EPS, P/E, Chart Patterns) & Tax",
+            "occurrences": 1
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7262,5 +7785,1553 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "s7-diag-01-suitability-accounts-comms",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "s7-diag-01-suitability-accounts-comms@s7-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/finra_series_7_foundation_pilot_learning_library.json#diagrams/s7-diag-01-suitability-accounts-comms",
+      "title": "Reg BI 4 Obligations, Account Authority (Rule 3260/POA), Communications (2210/2220) & MPT",
+      "caption": "Visual decision guide linking SEC Reg BI obligations and FINRA Rule 2111 institutional thresholds with discretionary/POA rules, Rule 2210/2220 communications, CAPM Alpha/Sharpe, and retirement suitability.",
+      "description": "Diagram outlining Reg BI Disclosure, Care, Conflict, and Compliance obligations, FINRA 3260 three-A discretion, Durable POA death termination, Rule 2210 25-retail correspondence limit, Sharpe and CAPM Alpha formulas, and 457b/72t retirement rules.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Reg BI Suitability, Accounts, Communications & MPT (Domain 1)"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Reg BI & Account Governance"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Reg BI: Disclosure · Care · Conflict · Compliance"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Instit Exemption: >=$50M + Independent Judgment"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Rule 3260: Action/Asset/Amount = Written POA"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Time/Price = 1 Day Verbal · All POAs End at Death"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Senior Hold (Rule 2165): 15 + 10 + 30 Biz Days"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Rule 2210: <=25 Retail/30d = Corr · >25 = Pre-Use Prin"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Comms, MPT Metrics & Retirement"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Options Ads (2220): ROP + 10 Cal Days Pre-Use"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "CAPM: Rf + Beta(Rm - Rf) · Alpha = Act - CAPM"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Sharpe Ratio = (Rp - Rf) / Standard Deviation"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "403(b): Funds/Annuities · 457(b): No 10% Penalty"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "72(t) SEPP: Later of 5 Yrs or Age 59.5"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "Indirect 401(k) Rollover: 20% Mandatory WH (60d)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Reg BI Suitability, Accounts, Communications & MPT (Domain 1)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Reg BI & Account Governance"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Reg BI: Disclosure · Care · Conflict · Compliance"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Instit Exemption: >=$50M + Independent Judgment"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Rule 3260: Action/Asset/Amount = Written POA"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Time/Price = 1 Day Verbal · All POAs End at Death"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Senior Hold (Rule 2165): 15 + 10 + 30 Biz Days"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Rule 2210: <=25 Retail/30d = Corr · >25 = Pre-Use Prin"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Comms, MPT Metrics & Retirement"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Options Ads (2220): ROP + 10 Cal Days Pre-Use"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "CAPM: Rf + Beta(Rm - Rf) · Alpha = Act - CAPM"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Sharpe Ratio = (Rp - Rf) / Standard Deviation"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "403(b): Funds/Annuities · 457(b): No 10% Penalty"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "72(t) SEPP: Later of 5 Yrs or Age 59.5"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Indirect 401(k) Rollover: 20% Mandatory WH (60d)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Reg BI 4 Obligations, Account Authority (Rule 3260/POA), Communications (2210/2220) & MPT",
+        "caption": "Visual decision guide linking SEC Reg BI obligations and FINRA Rule 2111 institutional thresholds with discretionary/POA rules, Rule 2210/2220 communications, CAPM Alpha/Sharpe, and retirement suitability.",
+        "description": "Diagram outlining Reg BI Disclosure, Care, Conflict, and Compliance obligations, FINRA 3260 three-A discretion, Durable POA death termination, Rule 2210 25-retail correspondence limit, Sharpe and CAPM Alpha formulas, and 457b/72t retirement rules.",
+        "orderedLabels": [
+          "Reg BI Suitability, Accounts, Communications & MPT (Domain 1)",
+          "Reg BI & Account Governance",
+          "Reg BI: Disclosure · Care · Conflict · Compliance",
+          "Instit Exemption: >=$50M + Independent Judgment",
+          "Rule 3260: Action/Asset/Amount = Written POA",
+          "Time/Price = 1 Day Verbal · All POAs End at Death",
+          "Senior Hold (Rule 2165): 15 + 10 + 30 Biz Days",
+          "Rule 2210: <=25 Retail/30d = Corr · >25 = Pre-Use Prin",
+          "Comms, MPT Metrics & Retirement",
+          "Options Ads (2220): ROP + 10 Cal Days Pre-Use",
+          "CAPM: Rf + Beta(Rm - Rf) · Alpha = Act - CAPM",
+          "Sharpe Ratio = (Rp - Rf) / Standard Deviation",
+          "403(b): Funds/Annuities · 457(b): No 10% Penalty",
+          "72(t) SEPP: Later of 5 Yrs or Age 59.5",
+          "Indirect 401(k) Rollover: 20% Mandatory WH (60d)"
+        ],
+        "orderedText": "Title: Reg BI 4 Obligations, Account Authority (Rule 3260/POA), Communications (2210/2220) & MPT\n\nCaption: Visual decision guide linking SEC Reg BI obligations and FINRA Rule 2111 institutional thresholds with discretionary/POA rules, Rule 2210/2220 communications, CAPM Alpha/Sharpe, and retirement suitability.\n\nDescription: Diagram outlining Reg BI Disclosure, Care, Conflict, and Compliance obligations, FINRA 3260 three-A discretion, Durable POA death termination, Rule 2210 25-retail correspondence limit, Sharpe and CAPM Alpha formulas, and 457b/72t retirement rules.\n\nDiagram labels in source reading order:\n1. Reg BI Suitability, Accounts, Communications & MPT (Domain 1)\n2. Reg BI & Account Governance\n3. Reg BI: Disclosure · Care · Conflict · Compliance\n4. Instit Exemption: >=$50M + Independent Judgment\n5. Rule 3260: Action/Asset/Amount = Written POA\n6. Time/Price = 1 Day Verbal · All POAs End at Death\n7. Senior Hold (Rule 2165): 15 + 10 + 30 Biz Days\n8. Rule 2210: <=25 Retail/30d = Corr · >25 = Pre-Use Prin\n9. Comms, MPT Metrics & Retirement\n10. Options Ads (2220): ROP + 10 Cal Days Pre-Use\n11. CAPM: Rf + Beta(Rm - Rf) · Alpha = Act - CAPM\n12. Sharpe Ratio = (Rp - Rf) / Standard Deviation\n13. 403(b): Funds/Annuities · 457(b): No 10% Penalty\n14. 72(t) SEPP: Later of 5 Yrs or Age 59.5\n15. Indirect 401(k) Rollover: 20% Mandatory WH (60d)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "7b76a1fc9f334e36a89ac72c38db87c6c3371ec2a2c0754dd1b60da08c311640",
+        "legacyMetadata": "0d2217dea8ecab3efc7e7705e97d21797ef23ebe14a124fbee308168a1e408d9",
+        "nativeVector": "3537c441dbe105c09ea8b3423a566f3d0d3055cc9f7abea8af7ffee729ac9e99",
+        "orderedLabels": "b3a994d06d9b8d0cd537e09274f18106aec4fdc01f0e6d26ac457094fb574f37",
+        "completeTextAlternative": "30803825b16694ae14bd817a1f0b49c28baba87252dd5b4304e2ca8ce6e5f3bb"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "s7-diag-02-debt-muni-margin-engine",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "s7-diag-02-debt-muni-margin-engine@s7-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/finra_series_7_foundation_pilot_learning_library.json#diagrams/s7-diag-02-debt-muni-margin-engine",
+      "title": "Municipal & Corporate Debt Valuation, Bond Taxation Matrix & Long/Short Margin Engine",
+      "caption": "Side-by-side framework pairing municipal GO/Revenue DSCR, MSRB G-37, convertible parity, accrued interest, and bond taxation with Long/Short Reg T, SMA, retention, and maintenance call formulas.",
+      "description": "Diagram displaying municipal syndicate priority P-G-D-M, convertible ratio and parity, 30/360 vs Actual accrued interest, TEY and OID/premium tax rules, long maintenance call Debit over 0.75, short maintenance call Credit over 1.30, and 25,000 dollar PDT equity.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Municipal/Corporate Debt, Bond Tax & Margin Engine (Domain 2)"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Munis, Convertibles, MBS & Bond Tax"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Syndicate: Presale -> Group Net -> Desig -> Member"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "G-37: <=$250 IF Vote Else 2-Yr Negotiated Ban"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Conv Ratio = $1,000 / Conv Price · 30/360 Corp/Muni"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "GNMA = Full Faith (Taxable) · CMO PAC = Most Stable"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "TEY = Muni / (1 - Tax Rate) · Muni Prem = Mand Amort"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Muni OID = Tax-Free · Secondary Mkt Disc = Ord Inc"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Advanced Long & Short Margin Math"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Long: LMV - DR = EQ · Reg T = 50% · BP = 2 × SMA"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#c2410c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Long Maint Call (25%): LMV = Debit / 0.75"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Short: CR - SMV = EQ · Min Deposit ALWAYS $2,000"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#c2410c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Short Maint Call (30%): SMV = Credit / 1.30"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "SMA Never Falls w/ Market · Restricted = 50% Ret"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "PDT: 4 Day Trades / 5 Biz Days -> $25,000 Min Equity"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Municipal/Corporate Debt, Bond Tax & Margin Engine (Domain 2)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Munis, Convertibles, MBS & Bond Tax"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Syndicate: Presale -> Group Net -> Desig -> Member"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "G-37: <=$250 IF Vote Else 2-Yr Negotiated Ban"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Conv Ratio = $1,000 / Conv Price · 30/360 Corp/Muni"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "GNMA = Full Faith (Taxable) · CMO PAC = Most Stable"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "TEY = Muni / (1 - Tax Rate) · Muni Prem = Mand Amort"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Muni OID = Tax-Free · Secondary Mkt Disc = Ord Inc"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Advanced Long & Short Margin Math"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Long: LMV - DR = EQ · Reg T = 50% · BP = 2 × SMA"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Long Maint Call (25%): LMV = Debit / 0.75"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Short: CR - SMV = EQ · Min Deposit ALWAYS $2,000"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Short Maint Call (30%): SMV = Credit / 1.30"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "SMA Never Falls w/ Market · Restricted = 50% Ret"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "PDT: 4 Day Trades / 5 Biz Days -> $25,000 Min Equity"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Municipal & Corporate Debt Valuation, Bond Taxation Matrix & Long/Short Margin Engine",
+        "caption": "Side-by-side framework pairing municipal GO/Revenue DSCR, MSRB G-37, convertible parity, accrued interest, and bond taxation with Long/Short Reg T, SMA, retention, and maintenance call formulas.",
+        "description": "Diagram displaying municipal syndicate priority P-G-D-M, convertible ratio and parity, 30/360 vs Actual accrued interest, TEY and OID/premium tax rules, long maintenance call Debit over 0.75, short maintenance call Credit over 1.30, and 25,000 dollar PDT equity.",
+        "orderedLabels": [
+          "Municipal/Corporate Debt, Bond Tax & Margin Engine (Domain 2)",
+          "Munis, Convertibles, MBS & Bond Tax",
+          "Syndicate: Presale -> Group Net -> Desig -> Member",
+          "G-37: <=$250 IF Vote Else 2-Yr Negotiated Ban",
+          "Conv Ratio = $1,000 / Conv Price · 30/360 Corp/Muni",
+          "GNMA = Full Faith (Taxable) · CMO PAC = Most Stable",
+          "TEY = Muni / (1 - Tax Rate) · Muni Prem = Mand Amort",
+          "Muni OID = Tax-Free · Secondary Mkt Disc = Ord Inc",
+          "Advanced Long & Short Margin Math",
+          "Long: LMV - DR = EQ · Reg T = 50% · BP = 2 × SMA",
+          "Long Maint Call (25%): LMV = Debit / 0.75",
+          "Short: CR - SMV = EQ · Min Deposit ALWAYS $2,000",
+          "Short Maint Call (30%): SMV = Credit / 1.30",
+          "SMA Never Falls w/ Market · Restricted = 50% Ret",
+          "PDT: 4 Day Trades / 5 Biz Days -> $25,000 Min Equity"
+        ],
+        "orderedText": "Title: Municipal & Corporate Debt Valuation, Bond Taxation Matrix & Long/Short Margin Engine\n\nCaption: Side-by-side framework pairing municipal GO/Revenue DSCR, MSRB G-37, convertible parity, accrued interest, and bond taxation with Long/Short Reg T, SMA, retention, and maintenance call formulas.\n\nDescription: Diagram displaying municipal syndicate priority P-G-D-M, convertible ratio and parity, 30/360 vs Actual accrued interest, TEY and OID/premium tax rules, long maintenance call Debit over 0.75, short maintenance call Credit over 1.30, and 25,000 dollar PDT equity.\n\nDiagram labels in source reading order:\n1. Municipal/Corporate Debt, Bond Tax & Margin Engine (Domain 2)\n2. Munis, Convertibles, MBS & Bond Tax\n3. Syndicate: Presale -> Group Net -> Desig -> Member\n4. G-37: <=$250 IF Vote Else 2-Yr Negotiated Ban\n5. Conv Ratio = $1,000 / Conv Price · 30/360 Corp/Muni\n6. GNMA = Full Faith (Taxable) · CMO PAC = Most Stable\n7. TEY = Muni / (1 - Tax Rate) · Muni Prem = Mand Amort\n8. Muni OID = Tax-Free · Secondary Mkt Disc = Ord Inc\n9. Advanced Long & Short Margin Math\n10. Long: LMV - DR = EQ · Reg T = 50% · BP = 2 × SMA\n11. Long Maint Call (25%): LMV = Debit / 0.75\n12. Short: CR - SMV = EQ · Min Deposit ALWAYS $2,000\n13. Short Maint Call (30%): SMV = Credit / 1.30\n14. SMA Never Falls w/ Market · Restricted = 50% Ret\n15. PDT: 4 Day Trades / 5 Biz Days -> $25,000 Min Equity"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "36171b09ff089cdcd1deb7d223a047b095b6e291c83a1c3f37e7d2de9a61bf9a",
+        "legacyMetadata": "f0f372272f91f686d69e4e94120945233986eca82d208f4afc1535dc205ea419",
+        "nativeVector": "a96fa45451092a976d1c46509013890c6de22e34b71918c66f9de83baffa0089",
+        "orderedLabels": "d5e89713f9a77834ba316b9c3bf07b5a1282062109505fa155dbba7deda30fdb",
+        "completeTextAlternative": "a6a25218a20d09880db2700251ec58bef8beb7e6fabee9bb4dbe1f8b79d72c77"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "s7-diag-03-options-payoff-matrix",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "s7-diag-03-options-payoff-matrix@s7-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/finra_series_7_foundation_pilot_learning_library.json#diagrams/s7-diag-03-options-payoff-matrix",
+      "title": "Options Master Matrix: Hedging, Vertical Spreads (CAL/PSH), Straddles (SILO) & §1256 Rules",
+      "caption": "Unified options strategy reference combining Greeks, covered/protective hedges, all four vertical spreads (CAL/PSH), straddles/strangles (SILO), same-side limits, and Section 1256 index rules.",
+      "description": "Diagram detailing Covered Call and Protective Put breakevens, CAL and PSH vertical spread breakeven formulas, SILO straddle profit zones, Option Greeks, same-side position limits, and 60/40 Section 1256 index option tax.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Options Strategies, Spreads, Straddles & Non-Equity Rules (Domain 3)"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Hedging & Vertical Spreads"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Covered Call (Income): BE = Stock - Call Prem"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Protective Put (Floor): BE = Stock + Put Prem"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Short Stock + Long Call: BE = Short - Call Prem"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#6d28d9",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Call Spreads (CAL): BE = Low Strike + Net Prem"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#6d28d9",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Put Spreads (PSH): BE = High Strike - Net Prem"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "All Verticals: Max Gain + Max Loss = Width × 100"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfeff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#0e7490",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#155e75",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Straddles, Greeks & Non-Equity"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#0e7490",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Straddle BE = Strike ± (Call + Put) · SILO Rule"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Greeks: Delta ($1) · Theta (Time) · Vega (Vol)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "ODD <= Approval · Signed Agreement <= 15 Cal Days"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "SPX/VIX: Cash T+1 · European · §1256 60/40 Tax"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "FX (EPIC): Exporters Puts · Importers Calls"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#155e75",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "Limits: Bull (LC+SP) vs Bear (LP+SC) Same-Side"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Options Strategies, Spreads, Straddles & Non-Equity Rules (Domain 3)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Hedging & Vertical Spreads"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Covered Call (Income): BE = Stock - Call Prem"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Protective Put (Floor): BE = Stock + Put Prem"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Short Stock + Long Call: BE = Short - Call Prem"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Call Spreads (CAL): BE = Low Strike + Net Prem"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Put Spreads (PSH): BE = High Strike - Net Prem"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "All Verticals: Max Gain + Max Loss = Width × 100"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Straddles, Greeks & Non-Equity"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Straddle BE = Strike ± (Call + Put) · SILO Rule"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Greeks: Delta ($1) · Theta (Time) · Vega (Vol)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "ODD <= Approval · Signed Agreement <= 15 Cal Days"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "SPX/VIX: Cash T+1 · European · §1256 60/40 Tax"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "FX (EPIC): Exporters Puts · Importers Calls"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Limits: Bull (LC+SP) vs Bear (LP+SC) Same-Side"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Options Master Matrix: Hedging, Vertical Spreads (CAL/PSH), Straddles (SILO) & §1256 Rules",
+        "caption": "Unified options strategy reference combining Greeks, covered/protective hedges, all four vertical spreads (CAL/PSH), straddles/strangles (SILO), same-side limits, and Section 1256 index rules.",
+        "description": "Diagram detailing Covered Call and Protective Put breakevens, CAL and PSH vertical spread breakeven formulas, SILO straddle profit zones, Option Greeks, same-side position limits, and 60/40 Section 1256 index option tax.",
+        "orderedLabels": [
+          "Options Strategies, Spreads, Straddles & Non-Equity Rules (Domain 3)",
+          "Hedging & Vertical Spreads",
+          "Covered Call (Income): BE = Stock - Call Prem",
+          "Protective Put (Floor): BE = Stock + Put Prem",
+          "Short Stock + Long Call: BE = Short - Call Prem",
+          "Call Spreads (CAL): BE = Low Strike + Net Prem",
+          "Put Spreads (PSH): BE = High Strike - Net Prem",
+          "All Verticals: Max Gain + Max Loss = Width × 100",
+          "Straddles, Greeks & Non-Equity",
+          "Straddle BE = Strike ± (Call + Put) · SILO Rule",
+          "Greeks: Delta ($1) · Theta (Time) · Vega (Vol)",
+          "ODD <= Approval · Signed Agreement <= 15 Cal Days",
+          "SPX/VIX: Cash T+1 · European · §1256 60/40 Tax",
+          "FX (EPIC): Exporters Puts · Importers Calls",
+          "Limits: Bull (LC+SP) vs Bear (LP+SC) Same-Side"
+        ],
+        "orderedText": "Title: Options Master Matrix: Hedging, Vertical Spreads (CAL/PSH), Straddles (SILO) & §1256 Rules\n\nCaption: Unified options strategy reference combining Greeks, covered/protective hedges, all four vertical spreads (CAL/PSH), straddles/strangles (SILO), same-side limits, and Section 1256 index rules.\n\nDescription: Diagram detailing Covered Call and Protective Put breakevens, CAL and PSH vertical spread breakeven formulas, SILO straddle profit zones, Option Greeks, same-side position limits, and 60/40 Section 1256 index option tax.\n\nDiagram labels in source reading order:\n1. Options Strategies, Spreads, Straddles & Non-Equity Rules (Domain 3)\n2. Hedging & Vertical Spreads\n3. Covered Call (Income): BE = Stock - Call Prem\n4. Protective Put (Floor): BE = Stock + Put Prem\n5. Short Stock + Long Call: BE = Short - Call Prem\n6. Call Spreads (CAL): BE = Low Strike + Net Prem\n7. Put Spreads (PSH): BE = High Strike - Net Prem\n8. All Verticals: Max Gain + Max Loss = Width × 100\n9. Straddles, Greeks & Non-Equity\n10. Straddle BE = Strike ± (Call + Put) · SILO Rule\n11. Greeks: Delta ($1) · Theta (Time) · Vega (Vol)\n12. ODD <= Approval · Signed Agreement <= 15 Cal Days\n13. SPX/VIX: Cash T+1 · European · §1256 60/40 Tax\n14. FX (EPIC): Exporters Puts · Importers Calls\n15. Limits: Bull (LC+SP) vs Bear (LP+SC) Same-Side"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "5ad2de5732dc3a27dec4882abf9b44dacb289d92896ebfb16062a050b6d9e0de",
+        "legacyMetadata": "9fef42f154baaae67549ce2d9de772fce870400ab216bfb7fb1403272366bcc9",
+        "nativeVector": "d18f890b0c1342aee7c985e69cfea4cca1251976826c461583e37bd009b6a8de",
+        "orderedLabels": "58f3baa48f59c5a50ab044477c1d66d8d5ca1baadd1535cdabb0921d77eee49a",
+        "completeTextAlternative": "c38e0e54ec88dfa32ca9fd5f51c2d4cbb38eb4e298e4cdbd01f9adafe21217d8"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "s7-diag-04-packaged-execution-analysis",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "s7-diag-04-packaged-execution-analysis@s7-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/finra_series_7_foundation_pilot_learning_library.json#diagrams/s7-diag-04-packaged-execution-analysis",
+      "title": "Packaged Products, Order Execution (SLoBS/BLiSS, Reg SHO, ACATS) & Fundamental/Tax Playbook",
+      "caption": "End-to-end Domain 4 blueprint uniting mutual funds, variable annuities, DPPs/REITs, market execution/settlement rules, and financial ratio plus wash-sale/NIIT tax mechanics.",
+      "description": "Diagram covering mutual fund POP and LOI, variable annuity AIR and Section 1035 rules, DPP basis and REIT 90 percent payout, SLoBS/BLiSS order placement, circuit breakers, ACATS 1+3 days, Quick Ratio, EPS, and wash sale rules.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Packaged Products, Execution & Financial Analysis (Domain 4)"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Funds, Variable Annuities & DPPs"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "POP = NAV / (1 - SC%) · Max Load 8.5% · LOI 13m/90d"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "VA Payout: Return vs AIR · Nonqual = LIFO Ord Inc"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "§1035 Tax-Free: Never Annuity -> Life Insurance"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "DPP Basis: Cash + Recourse (+ RE Qual Nonrecourse)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "REIT: >=75% RE Assets · >=90% Inc Dist · No Losses"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Structured Notes: Unsecured Bank Issuer Credit Risk"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f0fdf4",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#15803d",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Execution, Ratios & Investment Tax"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "SLoBS (Above: SL/BS) · BLiSS (Below: BL/SS)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Reg SHO: Locate + Rule 201 (-10%) · T+1 / Reg T T+3"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Breakers: -7%/-13% (15m) / -20% · ACATS: 1d + 3d"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#15803d",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Quick = (CA - Inv)/CL · EPS = (NI - Pref)/Sh"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "High Short Interest = Bullish · H&S Top = Bearish"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "FIFO vs Specific ID · Wash Sale ±30d · NIIT 3.8%"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Packaged Products, Execution & Financial Analysis (Domain 4)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Funds, Variable Annuities & DPPs"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "POP = NAV / (1 - SC%) · Max Load 8.5% · LOI 13m/90d"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "VA Payout: Return vs AIR · Nonqual = LIFO Ord Inc"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "§1035 Tax-Free: Never Annuity -> Life Insurance"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "DPP Basis: Cash + Recourse (+ RE Qual Nonrecourse)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "REIT: >=75% RE Assets · >=90% Inc Dist · No Losses"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Structured Notes: Unsecured Bank Issuer Credit Risk"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Execution, Ratios & Investment Tax"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "SLoBS (Above: SL/BS) · BLiSS (Below: BL/SS)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Reg SHO: Locate + Rule 201 (-10%) · T+1 / Reg T T+3"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Breakers: -7%/-13% (15m) / -20% · ACATS: 1d + 3d"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Quick = (CA - Inv)/CL · EPS = (NI - Pref)/Sh"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "High Short Interest = Bullish · H&S Top = Bearish"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "FIFO vs Specific ID · Wash Sale ±30d · NIIT 3.8%"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Packaged Products, Order Execution (SLoBS/BLiSS, Reg SHO, ACATS) & Fundamental/Tax Playbook",
+        "caption": "End-to-end Domain 4 blueprint uniting mutual funds, variable annuities, DPPs/REITs, market execution/settlement rules, and financial ratio plus wash-sale/NIIT tax mechanics.",
+        "description": "Diagram covering mutual fund POP and LOI, variable annuity AIR and Section 1035 rules, DPP basis and REIT 90 percent payout, SLoBS/BLiSS order placement, circuit breakers, ACATS 1+3 days, Quick Ratio, EPS, and wash sale rules.",
+        "orderedLabels": [
+          "Packaged Products, Execution & Financial Analysis (Domain 4)",
+          "Funds, Variable Annuities & DPPs",
+          "POP = NAV / (1 - SC%) · Max Load 8.5% · LOI 13m/90d",
+          "VA Payout: Return vs AIR · Nonqual = LIFO Ord Inc",
+          "§1035 Tax-Free: Never Annuity -> Life Insurance",
+          "DPP Basis: Cash + Recourse (+ RE Qual Nonrecourse)",
+          "REIT: >=75% RE Assets · >=90% Inc Dist · No Losses",
+          "Structured Notes: Unsecured Bank Issuer Credit Risk",
+          "Execution, Ratios & Investment Tax",
+          "SLoBS (Above: SL/BS) · BLiSS (Below: BL/SS)",
+          "Reg SHO: Locate + Rule 201 (-10%) · T+1 / Reg T T+3",
+          "Breakers: -7%/-13% (15m) / -20% · ACATS: 1d + 3d",
+          "Quick = (CA - Inv)/CL · EPS = (NI - Pref)/Sh",
+          "High Short Interest = Bullish · H&S Top = Bearish",
+          "FIFO vs Specific ID · Wash Sale ±30d · NIIT 3.8%"
+        ],
+        "orderedText": "Title: Packaged Products, Order Execution (SLoBS/BLiSS, Reg SHO, ACATS) & Fundamental/Tax Playbook\n\nCaption: End-to-end Domain 4 blueprint uniting mutual funds, variable annuities, DPPs/REITs, market execution/settlement rules, and financial ratio plus wash-sale/NIIT tax mechanics.\n\nDescription: Diagram covering mutual fund POP and LOI, variable annuity AIR and Section 1035 rules, DPP basis and REIT 90 percent payout, SLoBS/BLiSS order placement, circuit breakers, ACATS 1+3 days, Quick Ratio, EPS, and wash sale rules.\n\nDiagram labels in source reading order:\n1. Packaged Products, Execution & Financial Analysis (Domain 4)\n2. Funds, Variable Annuities & DPPs\n3. POP = NAV / (1 - SC%) · Max Load 8.5% · LOI 13m/90d\n4. VA Payout: Return vs AIR · Nonqual = LIFO Ord Inc\n5. §1035 Tax-Free: Never Annuity -> Life Insurance\n6. DPP Basis: Cash + Recourse (+ RE Qual Nonrecourse)\n7. REIT: >=75% RE Assets · >=90% Inc Dist · No Losses\n8. Structured Notes: Unsecured Bank Issuer Credit Risk\n9. Execution, Ratios & Investment Tax\n10. SLoBS (Above: SL/BS) · BLiSS (Below: BL/SS)\n11. Reg SHO: Locate + Rule 201 (-10%) · T+1 / Reg T T+3\n12. Breakers: -7%/-13% (15m) / -20% · ACATS: 1d + 3d\n13. Quick = (CA - Inv)/CL · EPS = (NI - Pref)/Sh\n14. High Short Interest = Bullish · H&S Top = Bearish\n15. FIFO vs Specific ID · Wash Sale ±30d · NIIT 3.8%"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "87f9b6bbeeedc6a8b1396b9853e9243aac496e2dac6231e92c730886d8e6d038",
+        "legacyMetadata": "9007d7d7ee9264898383a515efc96853ae719ddfa96b12927644915c0dcabae3",
+        "nativeVector": "51e1717b115626c2c423d0153c5f0903c7150b7870574581142dd1c4786f9c0b",
+        "orderedLabels": "55effc05df1dda26ce4237afff39bbf7a27f85bee926f161842de5a34726a614",
+        "completeTextAlternative": "3716f6dd0c8159cb23425edcf5ab38a551f335f2b46906381b4a984f204e1c7c"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

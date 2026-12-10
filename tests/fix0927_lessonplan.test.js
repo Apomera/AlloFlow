@@ -178,8 +178,16 @@ describe('C3 + C4: print/HTML and copy carry success criteria, STEAM tools and t
     const t = key => ({ 'lesson_headers.parent.hook': 'Family starter', 'lesson_headers.teacher.hook': 'Teacher hook' }[key] || key);
     await EH.handleCopyToClipboard({ generatedContent: plan(), t, addToast: () => {}, warnLog: () => {}, isParentMode: false, isIndependentMode: false });
     const text = clipboard.mock.calls[0][0];
-    for (const s of ['I can explain why tides happen.', 'I can read a tide chart.', 'Astronomy Lab', 'Shows the moon pulling on the oceans.', 'Family starter']) expect(text).toContain(s);
-    expect(text).not.toContain('Teacher hook');
+    // 1f75aef80a: copy follows the saved audience. A family plan copies as a Family Guide without the
+    // teacher-only STEAM tool recommendations; a teacher plan still copies them.
+    for (const s of ['Family Guide', 'I can explain why tides happen.', 'I can read a tide chart.', 'Family starter']) expect(text).toContain(s);
+    for (const s of ['Teacher hook', 'Astronomy Lab', 'Shows the moon pulling on the oceans.']) expect(text).not.toContain(s);
+    // assessmentIdeas is supplied: since 674ad195a5 a teacher copy of a plan WITHOUT it throws (reported separately).
+    const teacherPlan = plan(); teacherPlan.config.generationInputs.mode = 'teacher'; teacherPlan.data.assessmentIdeas = ['Exit ticket'];
+    await EH.handleCopyToClipboard({ generatedContent: teacherPlan, t, addToast: () => {}, warnLog: () => {}, isParentMode: false, isIndependentMode: false });
+    const teacherText = clipboard.mock.calls[1][0];
+    for (const s of ['I can explain why tides happen.', 'I can read a tide chart.', 'Astronomy Lab', 'Shows the moon pulling on the oceans.', 'Model a spring tide.', 'Teacher hook']) expect(teacherText).toContain(s);
+    expect(teacherText).not.toContain('Family starter');
     delete window.STEM_TOOL_REGISTRY;
   });
 });

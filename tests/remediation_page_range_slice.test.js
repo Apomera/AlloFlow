@@ -240,7 +240,11 @@ describe('the fixer is skipped when only Equal Access reminders are left', () =>
 describe('an alt carried into the editor handlers round-trips exactly', () => {
   const RENDERER = readFileSync(resolve(process.cwd(), 'doc_builder_renderer_source.jsx'), 'utf8');
   const pipeLine = sliceBetween(PIPE, '            const _altSafe = ', '\n', { ...F, includeStart: true });
-  const rendLine = sliceBetween(RENDERER, '              const _imgAltSafe = ', '\n', { file: 'doc_builder_renderer_source.jsx', includeStart: true });
+  // eba3c09ede dropped the renderer's inline handlers: the alt now rides in data-allo-placeholder-alt via _attr.
+  const RF = { file: 'doc_builder_renderer_source.jsx', includeStart: true };
+  const rendLine = sliceBetween(RENDERER, '              const _imgDesc = ', '\n', RF)
+    + '\n' + sliceBetween(RENDERER, '              const _attr = ', '\n', RF);
+  const REND_SINK = 'data-allo-placeholder-alt="${_attr(_imgDesc)}"';
   const roundTrip = async (safe) => {
     const { JSDOM } = await import('jsdom');
     const el = new JSDOM('<button onclick="window.__got=\'' + safe + '\';">x</button>').window.document.querySelector('button');
@@ -253,9 +257,12 @@ describe('an alt carried into the editor handlers round-trips exactly', () => {
     expect(await roundTrip(safe)).toBe(alt);
   });
   it('renderer placeholder handlers', async () => {
-    const safe = new Function('block', rendLine + '\nreturn _imgAltSafe;')({ description: alt });
-    expect(safe).not.toMatch(/["'<>&]/);
-    expect(await roundTrip(safe)).toBe(alt);
+    expect(RENDERER).toContain(REND_SINK);
+    const safe = new Function('block', rendLine + '\nreturn _attr(_imgDesc);')({ description: alt });
+    expect(safe).not.toMatch(/["'<>]|&(?!(?:amp|lt|gt|quot|#39);)/);
+    const { JSDOM } = await import('jsdom');
+    const fig = new JSDOM('<figure data-allo-placeholder-alt="' + safe + '"></figure>').window.document.querySelector('figure');
+    expect(fig.getAttribute('data-allo-placeholder-alt')).toBe(alt);
   });
   it('a backslash still cannot escape the string delimiter', async () => {
     const safe = new Function('imgAlt', pipeLine + '\nreturn _altSafe;')('trailing backslash \\');

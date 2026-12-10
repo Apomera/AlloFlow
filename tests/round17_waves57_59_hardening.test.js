@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const root = process.cwd();
@@ -41,11 +42,11 @@ const ROUND17_MIRRORED_DELIVERABLES = [
   'stem_lab/stem_tool_anatomy.js',
 ];
 
-const MIRROR_ROOTS = [
+const MIRROR_ROOTS = presentCopies([
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build',
-];
+]);
 
 describe('Round 17 — Wave 57: Desktop Managers & Core Helpers Hardening', () => {
   it('local-image-manager.cjs rejects UNC/control-char paths, tolerates missing arg objects, and validates model id', async () => {
@@ -131,7 +132,12 @@ describe('Round 17 — Wave 57: Desktop Managers & Core Helpers Hardening', () =
     }
 
     const src = read('utils_pure_source.jsx');
-    expect(src).toContain("key === 'alloflow_reading_places_v1'");
+    // Reading places stay on this device: run the real key predicate, and check that both the snapshot and the restore use it.
+    const keyStart = src.indexOf('const _isPrivateClassroomStorageKey = (key) =>');
+    const isPrivateKey = new Function(src.slice(keyStart, src.indexOf('const _isProtectedClinicalStorageKey', keyStart)) + 'return _isPrivateClassroomStorageKey;')();
+    expect(isPrivateKey('alloflow_reading_places_v1')).toBe(true);
+    expect(isPrivateKey('alloflow_theme')).toBe(false);
+    expect(src.split('_isPrivateClassroomStorageKey(').length - 1).toBeGreaterThanOrEqual(2);
     expect(src).toContain('if (geminiCaller && cloudAiOk)');
   });
 

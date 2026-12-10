@@ -55,7 +55,7 @@ function bootPage(query = '?v=2&theme=dark&lang=en') {
   inlineScripts(page).forEach((code) => w.eval(code));
   return {
     w, d: w.document, toOpener,
-    fromOpener: (data, source = opener) => w.dispatchEvent(new w.MessageEvent('message', { data, source, origin: 'https://alloflow.test' })),
+    fromOpener: (data, source = opener) => w.dispatchEvent(new w.MessageEvent('message', { data, source, origin: 'https://alloflow.org' })),
     done: () => toOpener.filter((m) => m.type === 'allodatalab-progress' && m.event === 'investigation-done').map((m) => m.investigationId),
     el: (id) => w.document.getElementById(id),
   };

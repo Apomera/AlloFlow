@@ -29,7 +29,8 @@ const SLOW = 30_000;
 describe('AP Calculus AB choice-length parity', () => {
   it('keeps every key within a quarter of its longest distractor', () => {
     const pack = readPack();
-    expect(pack.items.length).toBe(160);
+    // 7a763f7390 expanded the pack from 160 to 400 items.
+    expect(pack.items.length).toBe(400);
     pack.items.forEach((item) => {
       const { key, others } = lengths(item);
       expect(others, item.id).toHaveLength(3);

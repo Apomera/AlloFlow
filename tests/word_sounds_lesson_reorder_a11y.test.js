@@ -5,7 +5,8 @@ const source = readFileSync('word_sounds_setup_source.jsx', 'utf8');
 
 describe('Word Sounds lesson-plan pointer-independent reordering', () => {
   it('exposes the activity order as a named semantic list', () => {
-    expect(source).toContain('role="list" aria-label="Lesson plan activity order"');
+    // 0a7ad5f051 routed the list name through the translator; English text unchanged.
+    expect(source).toContain('role="list" aria-label={_alloW2DT("word_sounds.ui.lesson_plan_activity_order", "Lesson plan activity order")}');
     expect(source).toContain('role="listitem"');
     expect(source).toContain('Drag activities or use the Move up and Move down buttons to reorder.');
   });

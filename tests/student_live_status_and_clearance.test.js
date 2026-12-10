@@ -43,7 +43,8 @@ describe('student live-session status lives in the header', () => {
     expect(header.slice(header.lastIndexOf('<div', start), start)).toContain('role="dialog" aria-modal="true"');
     const dialog = header.slice(start, end);
     for (const label of ['Codename', 'Connection', '_liveAiLabel', '_liveConnectionLabel']) expect(dialog).toContain(label);
-    expect(dialog).toContain("liveStatus.nickname ? 'Change codename' : 'Set codename'");
+    // c48977d92c routed the labels through the header.* keys 0a7ad5f051 registered.
+    expect(dialog).toContain("liveStatus.nickname ? (t('header.change_codename') || 'Change codename') : (t('header.set_codename') || 'Set codename')");
     expect(dialog).toContain('!_liveConnected && liveStatus && typeof liveStatus.retryConnection === \'function\'');
     expect(dialog).toContain('liveStatus.leave()');
   });
@@ -55,8 +56,11 @@ describe('student live-session status lives in the header', () => {
   });
 
   it('calls only registered header.* keys for the new labels', () => {
+    // 0a7ad5f051 registered change_codename / set_codename, and c48977d92c started
+    // calling them: a call is fine only when the key exists in ui_strings.js.
+    const registered = JSON.parse(read('ui_strings.js')).header || {};
     for (const key of ['live_status_tooltip', 'live_status_title', 'codename', 'change_codename', 'set_codename', 'ai_tools_off']) {
-      expect(header).not.toContain(`t('header.${key}')`);
+      if (header.includes(`t('header.${key}')`)) expect(typeof registered[key], `header.${key}`).toBe('string');
     }
   });
 
@@ -194,7 +198,7 @@ describe('homework-mode students get the same header status control (2026-09-14)
     expect(header).toContain("bg-violet-700 border-violet-300/60");
     // (the row labels moved to the themed _liveLabel token, 2026-09-15)
     expect(header).toContain("{!_isHomeworkStatus && <div className=\"flex items-baseline justify-between gap-3\"><span className={`font-bold ${_liveLabel}`}>{t('session.code') || 'Class code'}</span>");
-    expect(header).toContain("{!_isHomeworkStatus && <div className=\"flex items-baseline justify-between gap-3\"><span className={`font-bold ${_liveLabel}`}>{'Connection'}</span>");
+    expect(header).toContain("{!_isHomeworkStatus && <div className=\"flex items-baseline justify-between gap-3\"><span className={`font-bold ${_liveLabel}`}>{t('header.connection_label') || 'Connection'}</span>");
     expect(read('desktop/web-app/public/view_header_module.js')).toBe(read('view_header_module.js'));
   });
 });

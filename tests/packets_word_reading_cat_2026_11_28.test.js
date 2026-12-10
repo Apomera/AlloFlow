@@ -324,7 +324,7 @@ describe('Adaptive Word Reading Check (CAT) — Pre-Loaded Mixed-Tier Pools + Of
     expect(files.json.items[0].supports.correctSlot).toBeGreaterThanOrEqual(1);
     expect(read('packets-cat.js')).not.toContain('Math.min(2000');
     expect(read('packets-cat.js')).toContain('Audio check (practice — not scored)');
-    expect(read('packets-cat.html')).toContain('Adaptive Word Reading Check (uncalibrated)');
+    expect(read('packets-cat.html')).toContain('<h1>Word Reading Check</h1>'); // 2026-12-09: plain wording (owner)
     expect(read('packets.html')).toContain('class="goal-btn" href="packets-cat.html"');
   });
 

@@ -11626,7 +11626,6 @@
       "ships_sunk": "撃沈した船",
       "naval_coordinates_work_the_same_way_as": "海軍の座標は数学の座標と同じように機能する。文字 + 数字 = グリッド上の点。",
       "portland_me": "ポートランド、ME",
-      "aaron_is_here": "アーロンはここ！",
       "new_york_ny": "ニューヨーク、NY",
       "london_uk": "ロンドン、英国",
       "cairo_egypt": "カイロ、エジプト",

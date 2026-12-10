@@ -164,6 +164,6 @@ describe('Fraction Lab teacher generators', () => {
     expect(src).toContain('count: Math.min(50, parseInt(e.target.value) || 10)');
     expect(src).toContain('probeCount: Math.min(50, parseInt(e.target.value) || 30)');
     expect(src).toContain('var probeCount = Math.min(50, _f.probeCount || 30);');
-    expect(src).toContain('if (ws.count > 50) ws = Object.assign({}, ws, { count: 50 });');
+    expect(src).toContain('if (ws.count > 50) ws = _safeMerge(ws, { count: 50 });'); // 7a763f7390: prototype-safe merge
   });
 });

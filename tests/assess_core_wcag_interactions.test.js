@@ -94,7 +94,8 @@ describe('Assess response errors and feedback are accessible', () => {
 
   it('keeps the completed fill-answer action named', async () => {
     await render(api.FreeformItemCard, props({ type: 'fill-blank', question: 'Plants need ___.', expectedFill: 'water' }));
-    await fill(host.querySelector('input'), 'water'); await click(button('Grade my answer'));
+    // No callGemini in these props: since 1f75aef80a the AI-off label is "Check my answer".
+    await fill(host.querySelector('input'), 'water'); await click(button('Check my answer'));
     expect(button('Response checked').disabled).toBe(true);
     expect([...host.querySelectorAll('button')].every(el => el.textContent.trim() || el.getAttribute('aria-label'))).toBe(true);
   });
@@ -102,7 +103,7 @@ describe('Assess response errors and feedback are accessible', () => {
   it.each(['fill-blank', 'short-answer', 'self-explanation'])('names the skipped %s action and restores its action on retry', async type => {
     await render(api.FreeformItemCard, props({ type, question: 'Your response?', expectedFill: 'water' }));
     await click(button("I don't know")); expect(button('Response skipped').disabled).toBe(true);
-    await click(button('Try again')); expect(button('Grade my answer')).toBeTruthy(); expect(button('Response skipped')).toBeUndefined();
+    await click(button('Try again')); expect(button('Check my answer')).toBeTruthy(); expect(button('Response skipped')).toBeUndefined();
   });
 });
 
@@ -111,15 +112,16 @@ describe('Staged Assess activities preserve keyboard position', () => {
     const p = props(sequence); await render(api.SequenceSenseCard, p);
     const status = host.querySelector('[data-assessment-step-status]');
     await click(button('No, something is off'));
-    const firstItem = host.querySelector('[role="button"]');
-    expect(document.activeElement).toBe(firstItem); expect(status.textContent).toContain('Step 2 of 4');
-    await key(firstItem, ' ');
-    expect(document.activeElement.getAttribute('aria-label')).toBe('Move down: Shoot'); expect(status.textContent).toContain('Step 3 of 4');
+    // d33626fc49: three numbered steps plus an optional bonus; displayed items are native buttons.
+    const firstItem = host.querySelector('ol li button');
+    expect(document.activeElement).toBe(firstItem); expect(status.textContent).toContain('Step 2 of 3');
+    await click(firstItem);
+    expect(document.activeElement.getAttribute('aria-label')).toBe('Move down: Shoot'); expect(status.textContent).toContain('Step 3 of 3');
     await click(button('Done arranging'));
-    expect(document.activeElement).toBe(button('growth')); expect(status.textContent).toContain('Step 4 of 4');
+    expect(document.activeElement).toBe(button('growth')); expect(status.textContent).toContain('Optional bonus point');
     await click(button('growth')); expect(document.activeElement).toBe(host.querySelector('[data-assessment-stage-result]'));
     expect(host.querySelector('[data-assessment-step-status]')).toBe(status);
-    await click(button('Try again')); expect(document.activeElement).toBe(button('Yes, correct')); expect(status.textContent).toContain('Step 1 of 4');
+    await click(button('Try again')); expect(document.activeElement).toBe(button('Yes, correct')); expect(status.textContent).toContain('Step 1 of 3');
   });
 
   it('handles Yes bypassing diagnosis without focusing stale choices', async () => {
@@ -136,10 +138,11 @@ describe('Staged Assess activities preserve keyboard position', () => {
     const up = host.querySelector('[aria-label="Move up: Shoot"]'); await click(up);
     expect(up.disabled).toBe(true); expect(document.activeElement).toBe(down); expect(api.read(p.draftNamespace).items['q-0'].orderAnswer).toEqual([1, 0, 2]);
     await click(button('Done arranging')); expect(document.activeElement).toBe(button('growth'));
-    expect(host.querySelector('[data-assessment-step-status]').textContent).toContain('Step 2 of 2');
+    // d33626fc49: the compact path announces the bonus step and an unnumbered arrange step.
+    expect(host.querySelector('[data-assessment-step-status]').textContent).toContain('Optional bonus point');
     await click(button('growth')); await click(button('Try again'));
     expect(document.activeElement.getAttribute('aria-label')).toBe('Move down: Shoot');
-    expect(host.querySelector('[data-assessment-step-status]').textContent).toContain('Step 1 of 2');
+    expect(host.querySelector('[data-assessment-step-status]').textContent).toContain('Arrange the items using the Move up and Move down buttons');
   });
 
   it('focuses Done arranging for a single-item sequence instead of a disabled move control', async () => {

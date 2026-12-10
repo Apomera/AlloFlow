@@ -68,7 +68,8 @@ describe('Adventure standard and immersive toolbar accessibility', () => {
     expect(source).toContain('aria-pressed={isSidebarCollapsed}');
     const hostSource = fs.readFileSync('AlloFlowANTI.txt', 'utf8');
     expect(hostSource).toContain('enableFactionResources, isZenMode, isFullscreen, showNewGameSetup,');
-    expect(hostSource).toContain('handleToggleIsFullscreen: () => { setIsOutputHeaderCollapsed(!isFullscreen); handleToggleIsFullscreen(); }');
+    // 21b28ef641 withholds the toggle while a teacher is in Lesson Map mode.
+    expect(hostSource).toContain('handleToggleIsFullscreen: (isTeacherMode && lessonMapMode) ? null : (() => { setIsOutputHeaderCollapsed(!isFullscreen); handleToggleIsFullscreen(); }),');
   });
 
   it('keeps the generated deployment module synchronized', () => {

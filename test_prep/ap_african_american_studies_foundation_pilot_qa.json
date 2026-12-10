@@ -330,7 +330,7 @@
   },
   "inputs": {
     "packSha256": "79f640404d80ec36f7e9f3daffde2a6b283d8c06f857e0d2997c05afa1962940",
-    "learningLibrarySha256": "7e9ff1c1c4ae482a15ade96b247cc4655da896943189151bf581de65b576d31f",
+    "learningLibrarySha256": "c7eaa3b1daed4ce8c28d1488670c1b629ecbc47fe3d6197aaa80b4bad198f513",
     "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-african-american-studies-course-and-exam-description.pdf",
     "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-african-american-studies",
     "officialExamUrl": "https://apcentral.collegeboard.org/courses/ap-african-american-studies/exam"
@@ -347,8 +347,8 @@
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "7e9ff1c1c4ae482a15ade96b247cc4655da896943189151bf581de65b576d31f",
-      "deploySha256": "7e9ff1c1c4ae482a15ade96b247cc4655da896943189151bf581de65b576d31f"
+      "sourceSha256": "c7eaa3b1daed4ce8c28d1488670c1b629ecbc47fe3d6197aaa80b4bad198f513",
+      "deploySha256": "c7eaa3b1daed4ce8c28d1488670c1b629ecbc47fe3d6197aaa80b4bad198f513"
     }
   ],
   "releaseBlockers": [

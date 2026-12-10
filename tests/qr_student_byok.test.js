@@ -202,9 +202,11 @@ describe('student AI setup source wiring', () => {
   });
 
   it('exposes setup while AI features remain locked and never inherits the active teacher provider', () => {
-    expect(headerSource).toContain('window.__alloStudentAiSetupAllowed');
+    // 4486e116ec reads these through the guarded `win` (typeof window check) as win?.__alloStudentAi*.
+    expect(headerSource).toContain("const win = typeof window !== 'undefined' ? window : null;");
+    expect(headerSource).toContain('win?.__alloStudentAiSetupAllowed');
     // Labels are i18n'd now; the configured-state toggle is what matters.
-    expect(headerSource).toContain('window.__alloStudentAiConfigured ? personalAIReadyLabel : personalAIConnectLabel');
+    expect(headerSource).toContain('win?.__alloStudentAiConfigured ? personalAIReadyLabel : personalAIConnectLabel');
     expect(headerSource).toContain("t('header.personal_ai_ready') || 'AI ready'");
     expect(headerSource).toContain('header_student_ai_disconnect');
     expect(modalSource).toContain('const canInheritActiveProvider = !isStudentAiSetup');

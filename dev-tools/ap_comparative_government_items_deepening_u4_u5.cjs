@@ -16,9 +16,9 @@ const COMP_GOV_ITEMS_DEEPENING_U4_U5 = [
     'In a legislative election, three parties win vote shares [45%, 35%, 20%] and seat shares [65%, 25%, 10%]. What is the Loosemore-Hanby disproportionality index D = (1/2) sum(|v_i - s_i|)?',
     '20.0 percentage points',
     [
-      '40.0 percentage points (forgets factor 1/2)',
-      '10.0 percentage points (uses only third party)',
-      '15.8 percentage points (reports Gallagher index)',
+      '40.0 percentage points',
+      '10.0 percentage points',
+      '15.8 percentage points',
     ],
     'Absolute seat-vote gaps are |45 - 65| = 20, |35 - 25| = 10, and |20 - 10| = 10; summing gives 40 and dividing by 2 yields Loosemore-Hanby disproportionality D = 20.0 percentage points.',
     [
@@ -56,11 +56,11 @@ const COMP_GOV_ITEMS_DEEPENING_U4_U5 = [
     ]),
   item(4, '4.2', 'DP3', 'moderate', 'calculate', ['Russia', 'Mexico'],
     'In a mixed-member legislature electing 225 proportional list seats with a 5% legal threshold, five parties win PR vote shares [52%, 18%, 10%, 10%, 4%] plus smaller parties totaling 6%. After eliminating all parties below 5%, what exact percentage of the 225 PR seats does the 52%-vote party win?',
-    '57.8% (130 of 225 seats)',
+    '57.8%',
     [
-      '52.0% (117 seats; forgets threshold reallocation)',
-      '62.0% (adds 10% wasted votes directly to 52%)',
-      '46.8% (shrinks share by multiplying by 0.90)',
+      '52.0%',
+      '62.0%',
+      '46.8%',
     ],
     'Qualifying parties account for 52 + 18 + 10 + 10 = 90% of votes (10% wasted below 5%); renormalizing yields 52 / 90 = 57.78%, which awards 0.5778 * 225 = 130 PR seats.',
     [
@@ -98,11 +98,11 @@ const COMP_GOV_ITEMS_DEEPENING_U4_U5 = [
     ]),
   item(4, '4.3', 'DP3', 'moderate', 'calculate', ['Mexico', 'Nigeria'],
     'Using the Laakso-Taagepera Effective Number of Parties formula ENP = 1 / sum(s_i^2), a legislature splits seats among four parties with shares [0.50, 0.30, 0.10, 0.10]. What is its exact ENP?',
-    '2.78 (1 / 0.36)',
+    '2.78',
     [
-      '4.00 (counts raw number of parties equally)',
-      '1.85 (omits the two 0.10 minor parties)',
-      '2.00 (uses only dominant party 0.50)',
+      '4.00',
+      '1.85',
+      '2.00',
     ],
     'Summing squared seat shares yields 0.50^2 + 0.30^2 + 0.10^2 + 0.10^2 = 0.25 + 0.09 + 0.01 + 0.01 = 0.36; taking the reciprocal gives ENP = 1 / 0.36 = 2.78 effective parties.',
     [
@@ -240,11 +240,11 @@ const COMP_GOV_ITEMS_DEEPENING_U4_U5 = [
     ]),
   item(5, '5.1', 'DP3', 'moderate', 'calculate', ['China', 'Mexico'],
     'Country C records exports of $420 billion and imports of $330 billion on a nominal GDP of $1.50 trillion. What is its trade openness ratio ((Exports + Imports) / GDP) expressed as a percentage?',
-    '50.0% ($750B / $1,500B)',
+    '50.0%',
     [
-      '6.0% (uses net trade balance $90B / GDP)',
-      '28.0% (includes exports only, omits imports)',
-      '22.0% (includes imports only, omits exports)',
+      '6.0%',
+      '28.0%',
+      '22.0%',
     ],
     'Standard trade openness sums total merchandise trade ($420B + $330B = $750B) and divides by GDP ($1,500B), yielding 750 / 1,500 = 50.0%—measuring total exposure to global markets.',
     [
@@ -296,11 +296,11 @@ const COMP_GOV_ITEMS_DEEPENING_U4_U5 = [
     ]),
   item(5, '5.3', 'DP3', 'moderate', 'calculate', ['China', 'Mexico'],
     'Between 1990 and 2020, Country K nominal GDP per capita rose from $1,000 to $10,000 (+900%), while its Gini coefficient simultaneously rose from 0.32 to 0.48. By what exact percentage did its Gini inequality index increase over those three decades?',
-    '50.0% relative increase (+0.16 Gini points)',
+    '50.0% relative increase',
     [
-      '16.0% relative increase (reports raw point gap)',
-      '33.3% relative increase (divides by final 0.48)',
-      '150.0% relative increase (reports ratio 0.48/0.32)',
+      '16.0% relative increase',
+      '33.3% relative increase',
+      '150.0% relative increase',
     ],
     'Relative percentage change is ((0.48 - 0.32) / 0.32) * 100 = (0.16 / 0.32) * 100 = 50.0%—illustrating how rapid market-led growth (as in China post-1978) can dramatically raise average income while sharply widening inequality.',
     [
@@ -366,11 +366,11 @@ const COMP_GOV_ITEMS_DEEPENING_U4_U5 = [
     ]),
   item(5, '5.4', 'DP3', 'moderate', 'calculate', ['China', 'Mexico'],
     'In 1980, State-Owned Enterprises (SOEs) produced 76% of Country M industrial output; after gradual market liberalization, SOEs produced 28% while private and foreign firms produced 72%. By how many percentage points did the private/foreign share of industrial output expand?',
-    '48 percentage points (from 24% to 72%)',
+    '48 percentage points',
     [
-      '28 percentage points (reports remaining SOE share)',
-      '72 percentage points (reports final private share)',
-      '200 percentage points (uses relative tripling %)',
+      '28 percentage points',
+      '72 percentage points',
+      '200 percentage points',
     ],
     'Initially the non-SOE private share was 100% - 76% = 24%; expanding to 72% equals a gain of 72 - 24 = 48 percentage points (matching the exact 76 - 28 = 48-point decline in SOE share).',
     [
@@ -534,11 +534,11 @@ const COMP_GOV_ITEMS_DEEPENING_U4_U5 = [
     ]),
   item(5, '5.9', 'DP3', 'moderate', 'calculate', ['Nigeria', 'Russia'],
     'A rentier state derives 80% of its $50 billion national budget from crude oil exports ($40B oil + $10B non-oil). If oil prices jump 25% in Year 1 and then crash 50% from that peak in Year 2 (while non-oil revenue stays $10B), what is total government revenue in Year 2?',
-    '$35.0 billion (30% below baseline $50B)',
+    '$35.0 billion',
     [
-      '$30.0 billion (forgets $10B non-oil baseline)',
-      '$25.0 billion (halves entire $50B budget)',
-      '$37.5 billion (subtracts 25% from $50B)',
+      '$30.0 billion',
+      '$25.0 billion',
+      '$37.5 billion',
     ],
     'In Year 1 oil rises from $40B to $40B * 1.25 = $50B; in Year 2 a 50% crash cuts oil to $25B; adding steady $10B non-oil taxes gives $25B + $10B = $35.0B—illustrating severe boom-bust fiscal volatility in rentier states.',
     [

@@ -92,7 +92,7 @@ describe('mineral investigation portfolio', () => {
     expect(downloaded).toContain('Next time I would bracket the hardness.');
     expect(click).toHaveBeenCalledOnce();
     expect(document.querySelector('a[download="investigation-1-calcite.txt"]')).toBeNull();
-    vi.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(1500); // 07ab565373: revoke delay is 1500 ms
     expect(revokeURL).toHaveBeenCalledWith('blob:report');
     delete URL.createObjectURL;
     delete URL.revokeObjectURL;

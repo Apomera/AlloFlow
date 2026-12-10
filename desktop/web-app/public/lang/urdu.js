@@ -11948,7 +11948,8 @@
     "mailbox_script_copied_with_key": "کاپی ہو گیا! آپ کا نجی ایڈمن ٹوکن اسکرپٹ میں شامل کر دیا گیا ہے اور نیچے پہلے سے بھرا ہوا ہے۔",
     "auto_captured_snapshots": "📸 تعلیمی آلات کی {count} تصویر(یں) خودکار طور پر محفوظ ہو گئیں",
     "create_adapted_copy_first": "اصل متن کی عبارت بدلنے کے لیے پہلے موافق نقل بنائیں۔",
-    "citation_safe_retained": "تبدیلی سے ماخذ کا حوالہ متاثر ہوا، اس لیے محفوظ حوالہ والا اصل نسخہ برقرار رکھا گیا۔"
+    "citation_safe_retained": "تبدیلی سے ماخذ کا حوالہ متاثر ہوا، اس لیے محفوظ حوالہ والا اصل نسخہ برقرار رکھا گیا۔",
+    "project_file_too_large_64mb": "یہ پراجیکٹ فائل 64 MB کی حفاظتی حد سے بڑی ہے۔"
   },
   "process": {
     "source_missing": "براہ کرم تپرانا متن منبع یالًا.",
@@ -14552,7 +14553,10 @@
     "worksheet_no_words": "ورک شیٹ کے لیے کوئی ذخیرۂ الفاظ دستیاب نہیں ہے۔",
     "open_in_glossary": "فرہنگ میں دکھائیں",
     "vocab_tier_label": "ذخیرۂ الفاظ کی سطح",
-    "example_label": "مثال"
+    "example_label": "مثال",
+    "edit_tier_core": "بنیادی (روزمرہ) الفاظ",
+    "label_tier1": "بنیادی",
+    "tier_badge_core": "روزمرہ کے الفاظ"
   },
   "lesson_plan": {
     "toast_drafting_plan": "سبق کا منصوبہ تیار کیا جا رہا ہے...",
@@ -18081,7 +18085,7 @@
     "keyboard_reorder": "ترتیب بدلنے کے لیے Alt اور اوپر یا نیچے تیر استعمال کریں۔",
     "position": "مقام",
     "share_pack_not_ready": "شیئرنگ ابھی تیار ہو رہی ہے — ایک لمحے بعد دوبارہ کوشش کریں۔",
-    "visualize_unit_tooltip": "اس یونٹ کو «تعلیمی جال: یونٹ راستہ» میں کھولیں",
+    "visualize_unit_tooltip": "اس یونٹ کو «Learning Web: یونٹ راستہ» میں کھولیں",
     "move_all_label": "تمام {count} کو منتقل کریں",
     "move_shown_label": "دکھائے گئے {count} کو منتقل کریں",
     "move_all_choose": "اکائی منتخب کریں",
@@ -25716,6 +25720,8 @@
     "take_home_player_progress_all": "کل {total} میں سے سوال {n}",
     "take_home_player_tools_choices": "سوال کھلتے ہی اختیارات پڑھ کر سنائیں",
     "take_home_player_tools_choices_hint": "ہر جواب باری باری چلایا یا بلند آواز سے پڑھا جاتا ہے۔ روکنے کے لیے «روکیں» دبائیں یا کوئی جواب چن لیں۔",
+    "take_home_player_tools_fewer": "کم الفاظ",
+    "take_home_player_how_to_play": "کیسے کھیلیں",
     "take_home_player_hear_all": "سب سنیں",
     "take_home_player_hear_all_name": "سارے اختیارات ایک ایک کر کے سنیں",
     "take_home_player_hear_all_stop": "روکیں",
@@ -27522,7 +27528,8 @@
     "share_policy_ai_off": "استاد کے تیار کردہ وسائل طلبہ کے لیے کھلتے ہیں جبکہ AI تخلیق بند رہتی ہے۔",
     "share_policy_byok": "استاد کے تیار کردہ وسائل اختیاری ذاتی AI کے ساتھ کھلتے ہیں۔ طلبہ اپنا فراہم کنندہ خود مہیا اور جانچتے ہیں۔",
     "shared_links": "رائے شماریاں، اندراج اور مشترکہ لنکس",
-    "document_builder_subtitle": "تمام فارمیٹس میں ترمیم، اسٹائل اور پیش نظارہ کریں"
+    "document_builder_subtitle": "تمام فارمیٹس میں ترمیم، اسٹائل اور پیش نظارہ کریں",
+    "share_with_students": "طلبہ کے ساتھ شیئر کریں"
   },
   "export": {
     "district_resource": "AlloFlow ضلعی وسائل",
@@ -30558,7 +30565,7 @@
         "tip": "آزادانہ کام کے دوران مختصر فوکس وقفوں کے لیے AlloHaven استعمال کریں۔ طلبہ ہم جماعتوں سے موازنے کے بغیر اپنی پیش رفت دیکھتے ہیں۔"
       },
       "learning_web": {
-        "title": "تعلیمی جال",
+        "title": "Learning Web",
         "desc": "معیارات، تصورات، اسباق اور شواہد کا قابلِ رسائی نقشہ۔ روابط کی کھوج کریں، یا اسباق کو ایک یونٹ کے راستے میں ترتیب دیں۔",
         "inputs_1": "کوئی موضوع، معیار یا سبق",
         "inputs_2": "اساتذہ کے لیے: ترتیب دینے کے لیے اسباق",
@@ -31966,8 +31973,8 @@
     "professional_dev_title": "پیشہ ورانہ ترقی",
     "research_suite_desc": "نامزد تحقیق چلائیں: IRB ٹریکنگ، رضامندی کا ماخذ، لیکرٹ آلات، وفاداری لاگز، اور تحقیقی بنڈل برآمد۔",
     "research_suite_title": "تحقیقی سوٹ",
-    "throughline_desc": "اسباق کو قابلِ تدریس ترتیب میں رکھیں، پھر مشترکہ تعلیمی جال میں منسلک معیارات اور شواہد کا معائنہ کریں۔",
-    "throughline_title": "تعلیمی جال: یونٹ راستہ",
+    "throughline_desc": "اسباق کو قابلِ تدریس ترتیب میں رکھیں، پھر مشترکہ Learning Web میں منسلک معیارات اور شواہد کا معائنہ کریں۔",
+    "throughline_title": "Learning Web: یونٹ راستہ",
     "video_studio_desc": "مختصر ویڈیوز ریکارڈ، تراش، کیپشن، اور برآمد کریں، NotebookLM اور دیگر AI ویڈیو ٹولز کے لیے پرامپٹ ٹولز کے ساتھ۔",
     "video_studio_title": "ویڈیو اسٹوڈیو",
     "whiteboard_desc": "گرافک آرگنائزرز اور ایک کلک تصویری برآمد کے ساتھ خیالات کے خاکے بنائیں، ڈایاگرام تیار کریں، اور سوچ کا نقشہ بنائیں۔",
@@ -32022,7 +32029,7 @@
       "edited": "· ترمیم شدہ",
       "help_me_build_a_lesson": ": سبق تیار کرنے میں مدد کریں",
       "leadership_hub": ": قیادت ہب",
-      "learning_web_unit_path": ": لرننگ ویب: یونٹ راستہ",
+      "learning_web_unit_path": ": Learning Web: یونٹ راستہ",
       "lumen": ": Lumen",
       "page_designer": ": پیج ڈیزائنر",
       "pdf_accessibility": ": PDF رسائی",
@@ -32795,7 +32802,7 @@
     "poettree_title": "PoetTree",
     "poettree_desc": "اکتب قصائد بسقانہیںت شہر اورتجزیہ قافیہ اورانہیںورزن اورسےہیںحظات ذہانت انہیںصطناعی",
     "throughline_desc": "اسباق کو ایک یونٹ راستے کے طور پر ترتیب دیں، پھر مشترکہ سیکھنے کے جال میں جڑے معیارات اور شواہد دیکھیں",
-    "throughline_title": "تعلیمی جال: یونٹ راستہ",
+    "throughline_title": "Learning Web: یونٹ راستہ",
     "open_groove_desc": "تال بنائیں، سنتھ ترتیب دیں، اور نمونوں کو حقیقی موسیقی کی ترتیب اور نوٹیشن سے جوڑیں۔",
     "open_groove_title": "Open Groove اسٹوڈیو",
     "reading_library_desc": "تصویری کتابیں، طویل مطالعے، نصابی کتابیں اور بنیادی ماخذ دیکھو",
@@ -32817,7 +32824,7 @@
     "allohaven_desc": "ایک پُرسکون کمرہ جو آپ توجہ اور غور و فکر سے بناتے ہیں۔ پومودورو + ڈائری + AI سجاوٹیں۔ کوئی لیڈر بورڈ نہیں، کوئی مسلسل دباؤ نہیں۔",
     "allohaven_title": "AlloHaven",
     "learning_web_explorer_desc": "ایک قابلِ رسائی نقشے میں معیارات، تصورات، اسباق، شواہد، اور الفاظ کے روابط دریافت کریں۔",
-    "learning_web_explorer_title": "لرننگ ویب: کھوج",
+    "learning_web_explorer_title": "Learning Web: کھوج",
     "lingua_desc": "ذخیرۂ الفاظ بڑھائیں، بولنے کی مشق کریں، اور حقیقی گفتگو کی ریہرسل کریں",
     "lingua_title": "لنگوا مشق",
     "lumen_desc": "سوالات پوچھیں، درست معاون اقتباسات کا معائنہ کریں، اور ماخذ پر مبنی نوٹس محفوظ کریں۔",
@@ -32828,7 +32835,7 @@
     "text_inquiry_popup_blocked": "متن تحقیق اسٹوڈیو ونڈو مسدود ہو گئی۔ اس سائٹ کے لیے پاپ اپس کی اجازت دیں، پھر دوبارہ کوشش کریں۔",
     "text_inquiry_title": "متن تحقیق اسٹوڈیو",
     "ui": {
-      "learning_web_explore": ": لرننگ ویب: کھوج",
+      "learning_web_explore": ": Learning Web: کھوج",
       "lingua_practice": ": لنگوا مشق",
       "litlab": ": لٹ لیب",
       "lumen_study": ": Lumen مطالعہ",
@@ -36982,8 +36989,8 @@
     "open_live_session_center": "براہِ راست سیشن مرکز کھولیں",
     "open_live_session_center_done": "براہِ راست سیشن مرکز کھل گیا۔",
     "open_live_session_center_hint": "پولز، گروپس، تصویری کھیل اور سیشن کنٹرولز",
-    "open_mind_map": "تعلیمی جال: یونٹ کا راستہ کھولیں",
-    "open_mind_map_done": "تعلیمی جال: یونٹ کا راستہ کھل گیا۔",
+    "open_mind_map": "Learning Web: یونٹ کا راستہ کھولیں",
+    "open_mind_map_done": "Learning Web: یونٹ کا راستہ کھل گیا۔",
     "open_mind_map_hint": "اسباق کی نقشہ سازی کریں اور مربوط معیارات، شواہد اور یونٹ روابط دریافت کریں",
     "open_pictionary_host": "تصوراتی تصویری کھیل شروع کریں",
     "open_pictionary_host_done": "تصوراتی تصویری کھیل کھل گیا۔ کوئی تصور چنیں اور وہیں سے راؤنڈ شروع کریں۔",
@@ -37392,8 +37399,8 @@
       "here_cinematic_studio": "یہاں — سنیماٹک اسٹوڈیو",
       "here_educator_hub": "یہاں — اساتذہ ہب",
       "here_learning_hub": "یہاں — تعلیمی ہب",
-      "here_learning_web_explore": "یہاں — لرننگ ویب: کھوج",
-      "here_learning_web_unit_path": "یہاں — لرننگ ویب: یونٹ راستہ",
+      "here_learning_web_explore": "یہاں — Learning Web: کھوج",
+      "here_learning_web_unit_path": "یہاں — Learning Web: یونٹ راستہ",
       "here_lingua_practice": "یہاں — لنگوا مشق",
       "here_lit_lab": "یہاں — لٹ لیب",
       "here_live_session": "یہاں — لائیو سیشن",
@@ -46440,7 +46447,7 @@
     "alignment_graph": "معیارات کا گراف",
     "alignment_graph_3d": "معیارات اور ثبوت کا 3D گراف",
     "alignment_graph_3d_controls": "مدار میں گھمانے کے لیے گھسیٹیں · زوم کے لیے اسکرول کریں · تفصیل کے لیے کوئی نوڈ چنیں۔ WebGL کے بغیر بھی پڑھنے کی یہی ترتیب دستیاب رہتی ہے۔",
-    "alignment_graph_3d_title": "محفوظ شدہ معیارات، ثبوت اور نتائج کو ایک مکانی لرننگ ویب کی صورت میں دیکھیں",
+    "alignment_graph_3d_title": "محفوظ شدہ معیارات، ثبوت اور نتائج کو ایک مکانی Learning Web کی صورت میں دیکھیں",
     "alignment_graph_intro": "برآمد شدہ آڈٹ گراف سے صرف پڑھنے کے لیے سیاق۔ صرف واضح طور پر محفوظ کیے گئے تعلقات دکھائے جاتے ہیں؛ فلٹرز ہم آہنگی کے دعوے نہیں بناتے۔",
     "alignment_graph_invalid": "معیارات اور ثبوت کا گراف دستیاب نہیں۔",
     "alignment_graph_panel": "معیارات کا علمی گراف",
@@ -46584,7 +46591,7 @@
     "lanes": "راستے",
     "lanes_arranged": "لینز میں ترتیب دے دیا گیا",
     "lanes_title": "اسباق کو دھاروں / مراحل (لینز) میں گروپ کریں",
-    "learning_web_alignment_title": "لرننگ ویب — معیارات اور ثبوت",
+    "learning_web_alignment_title": "Learning Web — معیارات اور ثبوت",
     "lesson_label": "سبق",
     "lesson_missing": "یہ سبق یونٹ کی فائل میں موجود نہیں۔",
     "lesson_missing_short": "سبق غائب ہے",
@@ -51048,7 +51055,7 @@
       "implication": "مضمرات کی جانچ",
       "pilot": "مختصر تجربہ یا آزمائش",
       "pre-mortem": "پیشگی تجزیہ: تصور کریں یہ کیوں ناکام ہوا",
-      "prototype": "پروٹوٹائپ یا ماڈل کی جانچ",
+      "prototype_build": "پروٹوٹائپ یا ماڈل کی جانچ",
       "source-audit": "ماخذ اور شواہد کا آڈٹ",
       "stakeholder-check": "متعلقین پر اثر کی جانچ",
       "stakeholder-response": "متعلقین کے ردعمل کی جانچ",
@@ -52569,7 +52576,10 @@
     "memory_aid": "یادداشت معاون اسٹوڈیو",
     "note_taking": "نوٹس لینے کا ٹیمپلیٹ",
     "outline": "بصری آرگنائزر",
-    "words_help_memory_aid": "فی فہرست ایک زبان استعمال کریں، زیادہ سے زیادہ 40 اصطلاحات۔ AI عین انہی اصطلاحات کے لیے یاد دہانی کے اشارے بناتا ہے۔ شیئر کرنے سے پہلے انہیں چیک کر لیں۔"
+    "words_help_memory_aid": "فی فہرست ایک زبان استعمال کریں، زیادہ سے زیادہ 40 اصطلاحات۔ AI عین انہی اصطلاحات کے لیے یاد دہانی کے اشارے بناتا ہے۔ شیئر کرنے سے پہلے انہیں چیک کر لیں۔",
+    "blank_note_template_label": "سانچہ",
+    "blank_outline_layout_label": "آرگنائزر کا لے آؤٹ",
+    "blank_frame_type_label": "معاون فریم فارمیٹ"
   },
   "studio": {
     "recovery_close_failed": "آپ کی تازہ ترین تبدیلیاں اس ڈیوائس پر محفوظ نہیں ہو سکیں۔ جانے سے پہلے پروجیکٹ کی ایک کاپی ڈاؤن لوڈ کر لیں۔",
@@ -54556,27 +54566,27 @@
     "all_node_types": "تمام نوڈ اقسام",
     "all_relationships": "تمام روابط",
     "callback": {
-      "close_failed": "لرننگ ویب ایکسپلورر بند نہیں ہو سکا۔",
+      "close_failed": "Learning Web ایکسپلورر بند نہیں ہو سکا۔",
       "open_failed": "وسیلہ کھولا نہیں جا سکا۔",
       "selection_failed": "انتخاب شیئر نہیں کیا جا سکا۔"
     },
-    "close": "لرننگ ویب ایکسپلورر بند کریں",
+    "close": "Learning Web ایکسپلورر بند کریں",
     "counts": "{totalNodes} میں سے {nodes} نوڈز؛ {totalEdges} میں سے {edges} روابط۔",
     "current_resource": "موجودہ وسیلہ",
     "description": "دیکھیں کہ معیارات، تصورات، تعلیمی تجربات، شواہد، اور نتائج آپس میں کیسے جڑتے ہیں۔ خاکہ اور قابلِ رسائی مناظر ایک ہی صرف مطالعہ گراف بیان کرتے ہیں۔",
     "diagram": {
       "description": "{nodes} نوڈز اور {edges} اقسام کے روابط۔ آئٹمز منتخب کرنے اور ان کے شواہد دیکھنے کے لیے خاکے کے بعد موجود خاکہ فہرست اور روابط کا جدول استعمال کریں۔",
       "sampled": "پڑھنے کی آسانی کے لیے خاکہ کل {total} میں سے {shown} روابط دکھاتا ہے۔ نیچے روابط کے جدول میں مکمل دکھایا گیا سیٹ موجود ہے۔",
-      "title": "لرننگ ویب روابط کا خاکہ"
+      "title": "Learning Web روابط کا خاکہ"
     },
-    "diagram_scroll": "لرننگ ویب خاکہ",
+    "diagram_scroll": "Learning Web خاکہ",
     "empty": {
-      "default": "ابھی تک کوئی لرننگ ویب روابط دستیاب نہیں ہیں۔",
-      "filtered": "ان فلٹرز سے کوئی لرننگ ویب آئٹم مطابقت نہیں رکھتا۔"
+      "default": "ابھی تک کوئی Learning Web روابط دستیاب نہیں ہیں۔",
+      "filtered": "ان فلٹرز سے کوئی Learning Web آئٹم مطابقت نہیں رکھتا۔"
     },
     "evidence": "شواہد: ",
     "explanation": "وضاحت: ",
-    "filters": "لرننگ ویب فلٹرز",
+    "filters": "Learning Web فلٹرز",
     "focus_connections": "روابط پر توجہ مرکوز کریں",
     "focus_status": "خاکہ {label} پر مرکوز ہے: {nodes} نوڈز اور {edges} روابط۔ مکمل فہرست اور جدول نیچے موجود ہیں۔",
     "graph_source": "گراف ماخذ",
@@ -54613,7 +54623,7 @@
       "source": "شواہد کا ماخذ",
       "to": "تک"
     },
-    "title": "لرننگ ویب ایکسپلورر",
+    "title": "Learning Web ایکسپلورر",
     "warning": {
       "bounded": "کارکردگی کی حدود کے مطابق گراف ڈسپلے کو محدود رکھا گیا۔",
       "invalid": "تصوراتی گراف فارمیٹ درست نہیں ہے (acg/v1 گراف نہیں)۔"
@@ -55942,8 +55952,8 @@
       "join_a_class_session": "کلاس سیشن میں شامل ہوں",
       "leadership_hub_is_open_with_administrative": "لیڈرشپ ہب انتظامی منصوبہ بندی، کوچنگ، اور پروگرام ٹولز کے ساتھ کھلا ہے۔",
       "learning_hub_is_open_browse_learner": "تعلیمی ہب کھلا ہے۔ سیکھنے کے ٹولز اور وسائل دیکھیں۔",
-      "learning_web_explore_is_open_for": "لرننگ ویب: کھوج معیارات، تصورات، اسباق، شواہد، اور الفاظ کے روابط کے لیے کھلا ہے۔",
-      "learning_web_unit_path_is_open": "لرننگ ویب: یونٹ راستہ مربوط اسباق، معیارات، اور شواہد کے لیے کھلا ہے۔",
+      "learning_web_explore_is_open_for": "Learning Web: کھوج معیارات، تصورات، اسباق، شواہد، اور الفاظ کے روابط کے لیے کھلا ہے۔",
+      "learning_web_unit_path_is_open": "Learning Web: یونٹ راستہ مربوط اسباق، معیارات، اور شواہد کے لیے کھلا ہے۔",
       "lesson_revision_is_unavailable": "سبق کی نظرثانی دستیاب نہیں ہے۔",
       "lesson_revision_is_unavailable_reload_the": "سبق کی نظرثانی دستیاب نہیں ہے۔ ایپ دوبارہ لوڈ کریں۔",
       "lingua_practice_is_open_for_language": "لنگوا مشق زبان سیکھنے اور مشق کے لیے کھلی ہے۔",

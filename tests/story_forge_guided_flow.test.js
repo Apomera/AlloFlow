@@ -257,7 +257,7 @@ describe('StoryForge guided information architecture', () => {
     const planStart = source.indexOf("{phase === 'configure'");
     const draftStart = source.indexOf("{phase === 'write'");
     const planSlice = source.slice(planStart, draftStart);
-    const optionalStart = planSlice.indexOf('Optional setup &amp; assignment');
+    const optionalStart = planSlice.indexOf('"Optional setup & assignment"'); // 0a7ad5f051 i18n wrap (_alloE2T)
     expect(optionalStart).toBeGreaterThan(planSlice.indexOf('Vocabulary Goals'));
     expect(planSlice.indexOf('Story Shape')).toBeGreaterThan(optionalStart);
     expect(planSlice.indexOf('Save as Assignment')).toBeGreaterThan(optionalStart);
@@ -267,7 +267,7 @@ describe('StoryForge guided information architecture', () => {
     expect(source).toContain("aria-label={ta('a11y.storyforge_attr_expanded_writing_tools')}");
     expect(source).toContain('Writing setup');
     expect(source).toContain('Comic helpers');
-    expect(source).toContain('Focus &amp; feedback');
+    expect(source).toContain('"Focus & feedback"'); // 0a7ad5f051 i18n wrap (_alloE2T)
   });
 
   it('separates Audio creation from settings and makes microphone failures recoverable', () => {
@@ -313,12 +313,13 @@ describe('StoryForge publish readiness', () => {
     expect(source).toContain("if (!isCurrentDraftReviewed) {\n      const message = ta('a11y.storyforge_review_before_publishing');");
     expect(source).toContain('const publishBlocked = !isCurrentDraftReviewed || projectReadiness.blockers.length > 0;');
     expect(source).toContain('const exportStorybook = async () => {\n    if (!ensureReadyToPublish()) return;');
-    expect(source).toContain('const exportSlideshow = () => {\n    if (!ensureReadyToPublish()) return;');
+    expect(source).toContain('const exportSlideshow = async () => {\n    if (!ensureReadyToPublish()) return;'); // 1f75aef80a: async (export consent)
     expect(source).toContain("const exportComicScript = async () => {\n    if (layoutMode !== 'comic') return;\n    if (!ensureReadyToPublish()) return;");
     expect(source).toContain("const exportComicProductionPack = async () => {\n    if (layoutMode !== 'comic') return;\n    if (!ensureReadyToPublish()) return;");
     expect(source).not.toContain('const shareToSession = async () => {');
     expect(source).not.toContain('data-sf-publish-action="gallery"');
-    expect(source).toContain('const saveAsSubmission = () => {\n    if (!onSaveSubmission) return;\n    if (!ensureReadyToPublish()) return;');
+    // 07ab565373 screens the draft for crisis language before the publish guard.
+    expect(source).toContain("const saveAsSubmission = () => {\n    if (!onSaveSubmission) return;\n    if (_sfScreenCrisis(_sfCollectDraftText(), 'story_forge_submission')) return;\n    if (!ensureReadyToPublish()) return;");
     expect(source).toContain('data-sf-publish-action="artifact"');
     expect(source).toContain('data-sf-publish-action="comic-script"');
     expect(source).toContain('data-sf-publish-action="production-pack"');

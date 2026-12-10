@@ -72,7 +72,8 @@ describe('visual-organizer activity/readiness pairing', () => {
   });
 
   it('every structure type the picker offers is accounted for', () => {
-    const picker = sliceBetween(sidebar, '<option value="Venn Diagram">', '</select>');
+    // 674ad195a5 added a smaller blank-outline layout select earlier in the file; anchor on the organizer picker itself.
+    const picker = sliceBetween(sidebar, 'data-help-key="outline_structure"', '</select>');
     const offered = [...picker.matchAll(/value="([^"]+)"/g)].map(m => m[1]);
     expect(offered.length).toBeGreaterThanOrEqual(14);
     const map = sliceBetween(renderers, 'const activityTypeByStructure = {', '};');

@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '..');
 const release = JSON.parse(fs.readFileSync(path.join(root, 'release.json'), 'utf8'));
 if (!/^\d+\.\d+(?:\.\d+)?$/.test(release.version)) throw new Error('Invalid release version');
 const check = process.argv.includes('--check');
-const files = ['index.html','about.html','features.html','tools.html','remediation.html','ways-to-use.html','for-districts.html','students.html','library.html','calculator.html','accessibility_demo.html','whitepaper.html','feedback.html','manuals.html','launch.html'];
+const files = ['index.html','about.html','features.html','tools.html','remediation.html','ways-to-use.html','for-districts.html','students.html','library.html','calculator.html','accessibility_demo.html','whitepaper.html','feedback.html','manuals.html','launch.html','llms.txt'];
 let drift = 0;
 for (const file of files) {
     const absolute = path.join(root,file);
@@ -18,6 +18,9 @@ for (const file of files) {
     if (file === 'about.html') {
         after = after.replace(/(Current release<\/th><td>Version )[\d.]+/g, (_,a)=>a+release.version)
             .replace(/(current maintained release is version )[\d.]+(?=\.)/g, (_,a)=>a+release.version);
+    }
+    if (file === 'llms.txt') {
+        after = after.replace(/(Canonical name: AlloFlow \(Version )[\d.]+/, (_,a)=>a+release.version);
     }
     if (file === 'launch.html') {
         after = after.replace(/(const FALLBACK_VERSION = ")[^"]+/, (_,a)=>a+release.version)

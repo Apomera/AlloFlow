@@ -78,9 +78,10 @@ describe('Social Stories: Print Story', () => {
     // A sandboxed document's print() returns without firing beforeprint.
     vi.spyOn(window, 'print').mockImplementation(() => {});
     await settle(() => control('Print Story').click());
+    // 674ad195a5: before giving up it saves the printable page as an HTML file and says so.
     expect(toasts).toHaveLength(1);
-    expect(toasts[0].k).toBe('error');
-    expect(toasts[0].m).toContain('Allow pop-ups');
+    expect(toasts[0].k).toBe('info');
+    expect(toasts[0].m).toContain('downloaded printable HTML file instead');
   });
 
   it('stays quiet when the in-place print fallback really prints', async () => {
@@ -115,8 +116,10 @@ describe('the other print buttons print from their own window too', () => {
   it('no app-level print call is left anywhere in the module', () => {
     // Only the print window's own button and the deliberate in-place fallback may call it.
     const calls = source.match(/window\.print\(\)/g) || [];
-    expect(calls.length).toBe(4); // two comments, the window's onclick, the fallback
-    expect(source).toContain('onclick="window.print()"');
+    // 674ad195a5 replaced the window's inline onclick with #ss-print-now and a listener that calls win.print().
+    expect(calls.length).toBe(3); // two comments, the fallback
+    expect(source).not.toContain('onclick="window.print()"');
+    expect(source).toContain("if (btn) btn.addEventListener('click', function () { try { win.print(); } catch (_) {} });");
     expect(source).toContain('try { window.print(); } catch (_) {}');
     expect(source).not.toMatch(/onClick: function \(\) \{ window\.print\(\); \}/);
     expect(source).not.toContain('contentWindow.print()');

@@ -8,9 +8,10 @@ const deployed = readFileSync('desktop/web-app/public/teacher_module.js', 'utf8'
 describe('Teacher offline-submission setup errors', () => {
   it('routes both setup failures into the focus-managed submission alert dialog', () => {
     expect(source.match(/setSubmissionDialog\(\{ kind: 'error', message:/g) || []).toHaveLength(2);
-    expect(source).toContain("submissionDialog.kind === 'error' ? 'Offline submission setup failed'");
+    // 0a7ad5f051 wrapped the dialog strings.
+    expect(source).toContain("submissionDialog.kind === 'error' ? _alloW2DT(\"teacher.ui.offline_submission_setup_failed\", \"Offline submission setup failed\")");
     expect(source).toContain('{submissionDialog.message}');
-    expect(source).toContain("submissionDialog.kind === 'error' ? 'Close' : 'Done'");
+    expect(source).toContain("submissionDialog.kind === 'error' ? _alloW2DT(\"teacher.ui.close\", \"Close\") : _alloW2DT(\"teacher.ui.done\", \"Done\")");
   });
 
   it('does not fall back to blocking native alerts for crypto failures', () => {

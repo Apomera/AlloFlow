@@ -14,9 +14,10 @@ describe('Glossary flashcard read-aloud headings', () => {
 
   it('relies on native keyboard activation instead of duplicate key handlers', () => {
     expect(source.match(/handleGlossarySpeak\(generatedContent\?\.data\[flashcardIndex\], 'term',[^\n]+ 'fc-front'/g)).toHaveLength(1);
-    expect(source.match(/handleUncachedGlossarySpeak\(term, `fc-front-\$\{standardDeckLang\}`, glossaryHasBaseMetadata\(generatedContent, generatedContent\.data\[flashcardIndex\]\) \? [^;]+ : undefined\);/g)).toHaveLength(1);
+    // 1f75aef80a: the speak calls now pass the card's language directly instead of the metadata test.
+    expect(source.split('handleUncachedGlossarySpeak(term, `fc-front-${standardDeckLang}`, standardDeckLang);').length - 1).toBe(1);
     expect(source.match(/handleGlossarySpeak\(generatedContent\?\.data\[flashcardIndex\], 'term',[^\n]+ 'fc-front-term'/g)).toHaveLength(1);
-    expect(source.match(/handleUncachedGlossarySpeak\(transTerm, 'fc-back-term', glossaryHasBaseMetadata\(generatedContent, generatedContent\.data\[flashcardIndex\]\) \? [^;]+ : undefined\);/g)).toHaveLength(1);
+    expect(source.split("handleUncachedGlossarySpeak(transTerm, 'fc-back-term', flashcardLang);").length - 1).toBe(1);
   });
 
   it('provides large visible-focus targets and suppresses empty translated actions', () => {

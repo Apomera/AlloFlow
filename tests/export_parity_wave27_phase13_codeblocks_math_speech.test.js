@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 const readRepo = (rel) => readFileSync(resolve(ROOT, rel), 'utf8');
@@ -146,7 +147,7 @@ describe('Wave 27 — Phase 13: Cross-Format <pre> Code Blocks (DOCX/ODT/PPTX), 
     expect(feat).toContain('<button type="button" class="back-to-top"');
     expect(feat.match(/<button\b(?![^>]*\btype\s*=)[^>]*>/gi) || []).toEqual([]);
 
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const rel of PHASE13_DELIVERABLES) {
       const rootHash = sha256(readRepo(rel));
       for (const m of mirrors) {

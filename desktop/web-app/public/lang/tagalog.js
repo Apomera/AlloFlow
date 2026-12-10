@@ -9381,6 +9381,8 @@
     "take_home_player_progress_all": "Tanong {n} sa {total} lahat",
     "take_home_player_tools_choices": "Basahin ang mga pagpipilian kapag nagbukas ang tanong",
     "take_home_player_tools_choices_hint": "Bawat pagpipiliang sagot ay pinatutugtog o binabasa nang malakas nang salitan. Pindutin ang Ihinto o pumili ng sagot para tumigil.",
+    "take_home_player_tools_fewer": "Mas kaunting salita",
+    "take_home_player_how_to_play": "Paano maglaro",
     "take_home_player_hear_all": "Pakinggan lahat",
     "take_home_player_hear_all_name": "Pakinggan ang lahat ng pagpipilian, isa-isa",
     "take_home_player_hear_all_stop": "Ihinto",
@@ -11768,7 +11770,8 @@
     "mailbox_script_copied_with_key": "Nakopya na! Nakapaloob na ang iyong pribadong admin token sa script at nakalagay na sa ibaba.",
     "auto_captured_snapshots": "📸 Awtomatikong nakunan ang {count} snapshot ng gamit-panturo",
     "create_adapted_copy_first": "Gumawa muna ng inangkop na kopya bago baguhin ang mga salita sa orihinal.",
-    "citation_safe_retained": "Binago ng pagsasaayos ang sipi ng pinagmulan, kaya pinanatili ang orihinal na bersyong ligtas ang sipi."
+    "citation_safe_retained": "Binago ng pagsasaayos ang sipi ng pinagmulan, kaya pinanatili ang orihinal na bersyong ligtas ang sipi.",
+    "project_file_too_large_64mb": "Mas malaki ang file ng proyektong ito sa limitasyong pangkaligtasan na 64 MB."
   },
   "large_file": {
     "modal_title": "I-import Large audio file",
@@ -14656,7 +14659,10 @@
     "worksheet_no_words": "Walang magagamit na mga salita sa bokabularyo para sa worksheet.",
     "open_in_glossary": "Ipakita sa talasalitaan",
     "vocab_tier_label": "Antas ng bokabularyo",
-    "example_label": "Halimbawa"
+    "example_label": "Halimbawa",
+    "edit_tier_core": "Batayang (pang-araw-araw na) bokabularyo",
+    "label_tier1": "Batayan",
+    "tier_badge_core": "Pang-araw-araw na bokabularyo"
   },
   "text_tools": {
     "click_to_add": "I-click sa magdagdag sa glosaryo",
@@ -22949,7 +22955,8 @@
     "share_policy_ai_off": "Ang mga materyal na inihanda ng guro ay bubukas para sa mga mag-aaral nang naka-off ang pagbuo gamit ang AI.",
     "share_policy_byok": "Ang mga materyal na inihanda ng guro ay bubukas na may opsyonal na personal na AI. Ang mga mag-aaral ang magbibigay at susubok ng sarili nilang provider.",
     "shared_links": "Mga poll, pagpaparehistro, at nakabahaging link",
-    "document_builder_subtitle": "I-edit, istiluhan at i-preview ang lahat ng format"
+    "document_builder_subtitle": "I-edit, istiluhan at i-preview ang lahat ng format",
+    "share_with_students": "Ibahagi sa mga mag-aaral"
   },
   "export": {
     "district_resource": "AlloFlow District mga mapagkukunan",
@@ -51037,7 +51044,7 @@
       "implication": "Pagsusuri sa implikasyon",
       "pilot": "Maliit na paunang pagsubok",
       "pre-mortem": "Paunang pagsusuri: isipin kung bakit ito mabibigo",
-      "prototype": "Pagsusuri ng prototipo o modelo",
+      "prototype_build": "Pagsusuri ng prototipo o modelo",
       "source-audit": "Pagsusuri sa pinagmulan at ebidensya",
       "stakeholder-check": "Pagsusuri sa epekto sa mga apektadong panig",
       "stakeholder-response": "Pagsusuri sa tugon ng mga apektadong panig",
@@ -52558,7 +52565,10 @@
     "memory_aid": "Studio ng Tulong sa Pagmememorya",
     "note_taking": "Template sa Pagtatala",
     "outline": "Biswal na Organizer",
-    "words_help_memory_aid": "Gumamit ng isang wika bawat listahan, hanggang 40 termino. Gumagawa ang AI ng mga palatandaan sa pagmememorya para sa iyong eksaktong mga termino. Suriin ang mga ito bago ibahagi."
+    "words_help_memory_aid": "Gumamit ng isang wika bawat listahan, hanggang 40 termino. Gumagawa ang AI ng mga palatandaan sa pagmememorya para sa iyong eksaktong mga termino. Suriin ang mga ito bago ibahagi.",
+    "blank_note_template_label": "Huwaran",
+    "blank_outline_layout_label": "Pagkakaayos ng organizer",
+    "blank_frame_type_label": "Format ng gabay sa pagsulat"
   },
   "studio": {
     "recovery_close_failed": "Hindi ma-save sa device na ito ang iyong mga pinakabagong pagbabago. Mag-download ng kopya ng proyekto bago umalis.",

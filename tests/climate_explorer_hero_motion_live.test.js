@@ -175,6 +175,6 @@ describe('Climate Explorer hero canvas follows reduced motion live', () => {
   it('no longer captures the preference at init', () => {
     expect(SOURCE, 'the captured flag must be gone').not.toContain('heroRM');
     expect(SOURCE, 'the gates must call the live reader').toContain('if (!heroReduced()) heroTick++;');
-    expect(SOURCE).toContain('if (!heroReduced() && !cv._cePaused) requestAnimationFrame(heroDraw);');
+    expect(SOURCE).toContain('if (!heroReduced() && !cv._cePaused) cv._ceRafId = requestAnimationFrame(heroDraw);');
   });
 });

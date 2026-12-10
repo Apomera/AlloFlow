@@ -203,9 +203,11 @@ describe('Wave 8 — Export Fidelity, Submission Inbox UX & UDL Read-Aloud / Dic
       expect(html).toContain('(Practice Packet)');
       expect(html).toContain('2 / 3');
       expect(html).toContain('ship');
-      expect(html).toContain('Print / Save PDF');
-      expect(html).toContain('window.print()');
-      expect(html).toContain("script-src 'unsafe-inline'");
+      // 674ad195a5: the feedback file runs no script (CSP default-src 'none'); the print button became a Ctrl+P hint.
+      expect(html).toContain('Print / Save PDF: press Ctrl+P');
+      expect(html).not.toContain('window.print()');
+      expect(html).not.toContain('script-src');
+      expect(html).toContain(`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';`);
 
       const src = fs.readFileSync(path.join(ROOT, 'view_submission_inbox_module.js'), 'utf8');
       expect(src).toContain('data-si-queue-search');

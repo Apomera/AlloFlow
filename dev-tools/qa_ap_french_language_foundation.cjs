@@ -498,6 +498,7 @@ function main() {
       packSha256: packAsset.sha256,
       librarySha256: libraryAsset.sha256,
     },
+    blueprintCoverage: coverageCore,
     deploymentParity,
     signals: signalStatus,
     findings,

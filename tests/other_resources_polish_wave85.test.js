@@ -4,6 +4,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -14,7 +15,7 @@ const { act } = React;
 const acorn = require(path.resolve(MODULES_DIR, 'acorn'));
 const axe = require(path.resolve(MODULES_DIR, 'axe-core'));
 
-const MIRROR_DIRS = ['.', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+const MIRROR_DIRS = presentCopies(['.', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
 
 function sha256(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
@@ -166,7 +167,7 @@ describe('Other Resources Polish — Wave 85 (LumenStudy, WaterWorldsView, Conce
   it('2. stem_lab/water_worlds_view.js: 4-way mirror, 2/2 range sliders with aria-valuetext, canvas IME/modifier guard, WCAG CSS, and 0 axe violations', async () => {
     assertFourWayParity('stem_lab/water_worlds_view.js');
     const audit = auditModuleAst('stem_lab/water_worlds_view.js');
-    expect(audit.totalReactBtn).toBe(12);
+    expect(audit.totalReactBtn).toBe(13); // goal picks + section jumps (dd19abc8d8)
     expect(audit.untypedNonForm).toBe(0);
     expect(audit.dupType).toBe(0);
     expect(audit.rangesTotal).toBe(2);

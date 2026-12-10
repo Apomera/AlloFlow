@@ -22,7 +22,7 @@ var RefreshCw = _lazyIcon('RefreshCw');
 (function (root, factory) {
   if (root && root.window) root = root.window;
   var existing = root && root.AlloModules && root.AlloModules.WordSoundsReadiness;
-  var api = existing && existing.VERSION === 9 && typeof existing.portable === 'function' ? existing : factory(root || {});
+  var api = existing && existing.VERSION === 10 && typeof existing.portable === 'function' ? existing : factory(root || {});
   if (root) { root.AlloModules = root.AlloModules || {}; root.AlloModules.WordSoundsReadiness = api; }
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (host) {
@@ -926,7 +926,7 @@ function createWordSoundsCore(options = {}) {
   // player tries them. Mirrors handleAudio's specialMap + phonemeMatches;
   // tests/word_sounds_take_home.test.js pins both tables to the player's.
   const PHONEME_BANK_SPECIAL = {au:'aw','ā':'ay','ē':'ee','ī':'ie','ō':'oa','ū':'oo','ă':'a','ĕ':'e','ĭ':'i','ŏ':'o','ŭ':'u',ae:'ay',ai:'ay',a_e:'ay',ei:'ay',ea:'ee',ey:'ee',e_e:'ee',i_e:'ie',igh:'ie',y:'ee',o_e:'oa',ow:'ow',ew:'oo',u_e:'oo',ue:'oo',ui:'oo','long u':'oo','short u':'u','ə':'schwa',schwa:'schwa'};
-  const PHONEME_BANK_MATCHES = {'ā':'ay','ē':'ee','ī':'ie','ō':'oa','ū':'oo','ă':'a','ĕ':'e','ĭ':'i','ŏ':'o','ŭ':'u',kn:'n',wr:'r',gn:'n',mb:'m',gh:'g',qu:'k',igh:'ie',tch:'ch',dge:'j',ai:'ay',a_e:'ay',ae:'ay',ei:'ay',ea:'ee',ey:'ee',e_e:'ee',i_e:'ie',y:'ee',o_e:'oa',ue:'oo',ew:'oo',u_e:'oo',ui:'oo',oi:'oy',au:'aw',ou:'ow',ir:'er',ur:'er',c:'k',q:'k',x:'s',ph:'f',ck:'k',ce:'s',ci:'s',cy:'s',ge:'j',gi:'j',gy:'j','ə':'schwa','ɔɪ':'oy','aʊ':'ow','əʊ':'oa','eɪ':'ay','aɪ':'ie','iː':'ee','uː':'oo','ɑː':'ar','ɔː':'or','ɜː':'er','æ':'a','ɛ':'e','ɪ':'i','ɒ':'o','ʌ':'u','ʊ':'oo','θ':'th','ð':'th','ʃ':'sh','ʒ':'sh','ŋ':'ng','tʃ':'ch','dʒ':'j','ɪə':'ear','eə':'air','ʊə':'oo'};
+  const PHONEME_BANK_MATCHES = {'ā':'ay','ē':'ee','ī':'ie','ō':'oa','ū':'oo','ă':'a','ĕ':'e','ĭ':'i','ŏ':'o','ŭ':'u',kn:'n',wr:'r',gn:'n',mb:'m',gh:'g',qu:'k',igh:'ie',tch:'ch',dge:'j',ai:'ay',a_e:'ay',ae:'ay',ei:'ay',ea:'ee',ey:'ee',e_e:'ee',i_e:'ie',y:'ee',o_e:'oa',ue:'oo',ew:'oo',u_e:'oo',ui:'oo',oi:'oy',au:'aw',ou:'ow',ir:'er',ur:'er',c:'k',q:'k',x:'s',ph:'f',ck:'k',ce:'s',ci:'s',cy:'s',ge:'j',gi:'j',gy:'j','ə':'schwa','ɔɪ':'oy','aʊ':'ow','əʊ':'oa','eɪ':'ay','aɪ':'ie','iː':'ee','uː':'oo','ɑː':'ar','ɔː':'or','ɜː':'er','æ':'a','ɛ':'e','ɪ':'i','ɒ':'o','ʌ':'u','ʊ':'oo_short','θ':'th','ð':'dh','ʃ':'sh','ʒ':'zh','ŋ':'ng','tʃ':'ch','dʒ':'j','ɪə':'ear','eə':'air','ʊə':'oo'};
   const phonemeBankCandidates = text => {
     const lower = String(text == null ? '' : text).toLowerCase();
     let key = lower.trim();
@@ -1420,9 +1420,11 @@ function createWordSoundsCore(options = {}) {
     const targetWord = normalize(word);
     const count = resolveSyllableCount(targetWord, { language });
     const hints = isSyllableLanguageSupported(language) && Object.prototype.hasOwnProperty.call(SYLLABLE_RECORDING_HINTS, targetWord) && SYLLABLE_RECORDING_HINTS[targetWord];
-    return { targetWord, reviewRequired: true, syllables: hints ? [...hints] : [],
-      count: count.count || hints?.length || null, stressPatterns: count.stressPatterns,
-      source: hints ? 'recording_hints' : count.source };
+    const ortho = !hints && isSyllableLanguageSupported(language) ? syllableOrthoParts(targetWord) : null;
+    const orthoMatches = ortho && ortho.length >= 2 && (!count.count || ortho.length === count.count) ? ortho : null;
+    return { targetWord, reviewRequired: true, syllables: hints ? [...hints] : (orthoMatches ? [...orthoMatches] : []),
+      count: count.count || hints?.length || orthoMatches?.length || null, stressPatterns: count.stressPatterns,
+      source: hints ? 'recording_hints' : (orthoMatches ? 'syllable_table' : count.source) };
   };
   const syllableAssetSource = asset => {
     if (!asset || !/^audio\/(?:wav|x-wav|wave|mpeg|mp3|ogg|webm|mp4|x-m4a|aac)$/i.test(asset.mime || '') ||
@@ -1504,13 +1506,17 @@ function createWordSoundsCore(options = {}) {
     'p_l', 'p_r', 'b_l', 'b_r', 't_r', 't_w', 'd_r', 'd_w', 'k_l', 'k_r', 'k_w', 'g_l', 'g_r', 'g_w', 'f_l', 'f_r',
     'th_r', 'th_w', 'sh_r', 's_p', 's_t', 's_k', 's_f', 's_m', 's_n', 's_l', 's_w', 's_p_l', 's_p_r', 's_t_r', 's_k_l', 's_k_r', 's_k_w',
   ]);
-  const syllableOrthoParts = word => {
+  const syllableOrthoInfo = word => {
     const root = typeof globalThis !== 'undefined' ? globalThis : null;
     const table = root?.AlloModules?.SyllableTableEn;
     if (!table || typeof table.lookup !== 'function') return null;
     const entry = table.lookup(normalize(word));
-    return entry && Array.isArray(entry.parts) && entry.parts.length >= 2 ? entry.parts : null;
+    if (!entry) return null;
+    const parts = Array.isArray(entry.parts) && entry.parts.length >= 2 ? entry.parts : null;
+    const count = Number.isInteger(entry.count) ? entry.count : (Array.isArray(entry.parts) ? entry.parts.length : null);
+    return { count, parts };
   };
+  const syllableOrthoParts = word => syllableOrthoInfo(word)?.parts || null;
   const syllableBankKeySet = explicit => {
     if (explicit instanceof Set) return explicit;
     if (Array.isArray(explicit)) return new Set(explicit.filter(k => typeof k === 'string' && k));
@@ -1592,12 +1598,15 @@ function createWordSoundsCore(options = {}) {
   };
   const resolveSyllableBankTask = (word, options = {}) => {
     const targetWord = normalize(word);
-    if (!targetWord || !isSyllableLanguageSupported(options.language)) return null;
+    if (!targetWord || !/[aeiouy]/.test(targetWord) || !isSyllableLanguageSupported(options.language)) return null;
     const sylSet = syllableBankKeySet(options.syllableBank);
     if (!sylSet || !sylSet.size) return null;
     const phSet = options.phonemeBank instanceof Set ? options.phonemeBank
       : Array.isArray(options.phonemeBank) ? new Set(options.phonemeBank) : PURE_VOWEL_PHONEME_KEYS;
-    const orthoParts = Array.isArray(options.orthoParts) ? options.orthoParts : syllableOrthoParts(targetWord);
+    const orthoInfo = !Array.isArray(options.orthoParts) ? syllableOrthoInfo(targetWord) : null;
+    if (orthoInfo && orthoInfo.count === 1) return null;
+    const orthoParts = Array.isArray(options.orthoParts) ? options.orthoParts : (orthoInfo?.parts || null);
+    if (Array.isArray(options.orthoParts) && options.orthoParts.length === 1) return null;
     const dictEntry = !Array.isArray(options.phonemes) ? dictionarySounds(targetWord) : null;
     const forms = Array.isArray(options.phonemes) ? [options.phonemes]
       : dictEntry ? [dictEntry.sounds, ...(dictEntry.alternates || [])] : [];
@@ -1854,7 +1863,7 @@ function createWordSoundsCore(options = {}) {
             add('What is the ' + (index + 1) + (index === 0 ? 'st' : index === 1 ? 'nd' : index === 2 ? 'rd' : 'th') + ' sound?');
           });
         }
-        if (id === 'manipulation' && board.task) String(board.task.instruction || '').split(/(\/[^\s/]{1,4}\/)/g).map(s => s.trim()).filter(s => s && /[a-z0-9]/i.test(s) && !/^\/[^/]+\/$/.test(s)).forEach(add);
+        if (id === 'manipulation' && board.task) String(board.task.instruction || '').split(/(\/[^\s/]{1,4}\/)/g).map(s => s.trim()).filter(s => s && /[\p{L}\p{N}]/u.test(s) && !/^\/[^/]+\/$/.test(s)).forEach(add);
       });
     });
     list(canonicalEntries).forEach(entry => { if (entry && entry.category === 'speech' && (!fragmentKeys.has(packAudioKey(entry.key)) || required.has(packAudioKey(entry.key)))) add(entry.label || entry.key); });
@@ -1961,7 +1970,7 @@ function createWordSoundsCore(options = {}) {
         'blendingDistractors', 'orthographyDistractors', 'syllableBlendingOptions']
         .forEach(field => protect(item[field]));
       String(item.manipulationTask?.instruction || '').split(/(\/[^\s/]{1,4}\/)/g)
-        .map(part => part.trim()).filter(part => part && /[a-z0-9]/i.test(part) && !/^\/[^/]+\/$/.test(part))
+        .map(part => part.trim()).filter(part => part && /[\p{L}\p{N}]/u.test(part) && !/^\/[^/]+\/$/.test(part))
         .forEach(protect);
     });
     words.forEach(item => Object.entries(item && item.activityItems || {}).forEach(([activity, board]) => {
@@ -2288,9 +2297,27 @@ function createWordSoundsCore(options = {}) {
   const RTL_LANGUAGES = ['ar', 'he', 'fa', 'prs', 'ur', 'ps', 'sd', 'ug', 'dv', 'ku'];
   const ENGLISH_ONLY_ACTIVITIES = ['sound_sort', 'word_families', 'letter_tracing', 'read_sentence', 'read_passage', 'sentence_match'];
   const LETTER_TILE_ACTIVITIES = ['orthography', 'spelling_bee', 'word_scramble', 'missing_letter'];
+  const ACTIVITY_EXTRA_LANGUAGE_NAMES = {
+    tibetan: 'bo', dzongkha: 'dz', uyghur: 'ug', uighur: 'ug', sindhi: 'sd', dhivehi: 'dv', divehi: 'dv',
+    assamese: 'as', odia: 'or', oriya: 'or', arabic: 'ar', hebrew: 'he', persian: 'fa', farsi: 'fa',
+    dari: 'prs', urdu: 'ur', pashto: 'ps', kurdish: 'ku', hindi: 'hi', bengali: 'bn', marathi: 'mr',
+    nepali: 'ne', gujarati: 'gu', punjabi: 'pa', tamil: 'ta', telugu: 'te', kannada: 'kn', malayalam: 'ml',
+    sinhala: 'si', thai: 'th', lao: 'lo', khmer: 'km', burmese: 'my', myanmar: 'my', chinese: 'zh',
+    mandarin: 'zh', cantonese: 'yue', japanese: 'ja', korean: 'ko', amharic: 'am', tigrinya: 'ti',
+  };
   const activityRunsInLanguage = (id, language) => {
-    if (!language || String(language).toLowerCase().indexOf('en') === 0) return true;
-    const primary = String(language).toLowerCase().split(/[-_]/)[0];
+    if (!language) return true;
+    const rawTrimmed = String(language).trim().toLowerCase();
+    if (!rawTrimmed || rawTrimmed === 'en' || rawTrimmed === 'english' || /^en[-_]/.test(rawTrimmed)) return true;
+    const key = packAudioLanguageKey(language);
+    let primary = '';
+    if (key && !key.startsWith('name:')) {
+      primary = key.split(/[-_\u241f]/)[0];
+    } else {
+      const bare = rawTrimmed.replace(/\s*\([^()]*\)\s*$/, '').trim();
+      primary = ACTIVITY_EXTRA_LANGUAGE_NAMES[bare] || bare.split(/[-_\s]/)[0];
+    }
+    if (!primary || primary === 'en') return true;
     if (ENGLISH_ONLY_ACTIVITIES.includes(id)) return false;
     if (LETTER_TILE_ACTIVITIES.includes(id)) return !NON_LETTER_TILE_LANGUAGES.includes(primary);
     if (id === 'mapping') return !NON_LETTER_TILE_LANGUAGES.includes(primary) && !RTL_LANGUAGES.includes(primary);
@@ -2805,10 +2832,10 @@ function createWordSoundsCore(options = {}) {
 }
 const WS_CORE = createWordSoundsCore();
 // END GENERATED WORD SOUNDS CORE
-  var VERSION = 9, MAX_TARGETS = 1024, MAX_WORDS = 200, MAX_CLIP_CHARS = 512 * 1024;
+  var VERSION = 10, MAX_TARGETS = 1024, MAX_WORDS = 200, MAX_CLIP_CHARS = 512 * 1024;
   var INST = { decoding: 'decoding', orthography: 'inst_spelling_bee', spelling_bee: 'inst_spelling_bee', word_scramble: 'inst_word_scramble', missing_letter: 'inst_missing_letter', counting: 'inst_counting', blending: 'inst_blending', segmentation: 'inst_segmentation', mapping: 'mapping', syllable_blending: 'inst_syllable_blending', syllable_counting: 'inst_syllable_counting' };
   var FEEDBACK = ['fb_try_again_listen', 'fb_almost', 'fb_amazing', 'fb_on_fire', 'fb_excellent', 'fb_wow', 'fb_you_got_it', 'fb_great_job', 'fb_nice', 'fb_keep_going', 'fb_way_to_go', 'fb_perfect', 'fb_correct'];
-  var BANKS = { phoneme: '__ALLO_PHONEME_AUDIO_BANK', instruction: '__ALLO_INSTRUCTION_AUDIO', feedback: '__ALLO_INSTRUCTION_AUDIO', isolation: '__ALLO_ISOLATION_AUDIO', 'letter-name': '__ALLO_LETTER_NAME_AUDIO_BANK' };
+  var BANKS = { phoneme: '__ALLO_PHONEME_AUDIO_BANK', instruction: '__ALLO_INSTRUCTION_AUDIO', feedback: '__ALLO_INSTRUCTION_AUDIO', isolation: '__ALLO_ISOLATION_AUDIO', 'letter-name': '__ALLO_LETTER_NAME_AUDIO_BANK', syllable: '__ALLO_SYLLABLE_AUDIO_BANK' };
   var receipts = new Map(), activeRuns = new Map(), serial = 0;
   var keyOf = function (value) { return typeof value === 'string' ? value.trim().toLowerCase().replace(/\s+/g, ' ') : ''; };
   var wordOf = function (item) { return keyOf(item && (item.targetWord || item.word || item.term || item.singleWord || item.displayWord)); };
@@ -3084,7 +3111,18 @@ function sanitizeWordSoundsAudioProvenance(value) {
         if (activity === 'syllable_blending') {
           if (keyOf(board.targetWord) !== wordOf(item) || !WS_CORE.validSyllableBoard(board) || !WS_CORE.resolveSyllableTask(wordOf(item), board, config.wordSoundsLanguage || resource.wordSoundsLanguage || resource.language || board.language).supported) {
             blendIssues.push('Syllable blending for ' + wordOf(item) + ' needs checked syllable audio and answer choices; use the syllable bank or add reviewed word-specific recordings.');
-          } else { blendReady += 1; if (board.contentStatus !== 'teacher_recorded') board.audioUnits.forEach(function (unit) { add(unit.key, 'speech'); }); }
+          } else {
+            blendReady += 1;
+            if (board.contentStatus === 'syllable_bank') {
+              board.audioUnits.forEach(function (unit) {
+                var sylKey = unit && typeof unit.sylKey === 'string' ? unit.sylKey : String(unit && unit.key || '').replace(/^syl:/, '');
+                if (!sylKey) return;
+                add(sylKey, unit.bankSource === 'phonemes' ? 'phoneme' : 'syllable');
+              });
+            } else if (board.contentStatus !== 'teacher_recorded') {
+              board.audioUnits.forEach(function (unit) { add(unit.key, 'speech'); });
+            }
+          }
         }
         if (['blending', 'segmentation', 'isolation', 'counting', 'mapping'].indexOf(activity) !== -1) (Array.isArray(item.phonemes) ? item.phonemes : []).forEach(sound);
         if (activity === 'isolation') {
@@ -3161,7 +3199,9 @@ function sanitizeWordSoundsAudioProvenance(value) {
       }
       else {
         var bankKey = Object.prototype.hasOwnProperty.call(BANKS, target.category) ? BANKS[target.category] : '';
-        var bank = (options.banks && Object.prototype.hasOwnProperty.call(options.banks, target.category) ? options.banks[target.category] : null) || (bankKey ? host[bankKey] : null);
+        var bank = (options.banks && Object.prototype.hasOwnProperty.call(options.banks, target.category) ? options.banks[target.category] : null)
+          || (bankKey ? host[bankKey] : null)
+          || (target.category === 'syllable' ? host._CACHE_SYLLABLE_AUDIO_BANK : null);
         var raw = bank && Object.prototype.hasOwnProperty.call(bank, target.key) ? bank[target.key] : null;
         if (!raw && target.category === 'letter-name') raw = host.__ALLO_INSTRUCTION_AUDIO && Object.prototype.hasOwnProperty.call(host.__ALLO_INSTRUCTION_AUDIO, 'letter_' + target.key) ? host.__ALLO_INSTRUCTION_AUDIO['letter_' + target.key] : null;
         asset = raw ? descriptor(raw) : { status: 'online-fetch' };

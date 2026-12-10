@@ -14,6 +14,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
 import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const manifestTool = require(resolve('dev-tools/build_browser_delivery_manifest.cjs'));
@@ -438,11 +439,11 @@ describe('Wave 44: Mirror & 3-Host Browser Delivery Manifest Parity', () => {
     'view_lesson_map_module.js',
     'ui_strings.js',
   ];
-  const mirrorDirs = [
+  const mirrorDirs = presentCopies([
     'desktop/web-app/public',
     'desktop/web-app/build',
     'desktop/app-build',
-  ];
+  ]);
 
   it('keeps root deliverables SHA-256 identical across all 3 desktop mirrors', () => {
     const sha = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');

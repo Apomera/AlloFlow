@@ -13,13 +13,15 @@ describe('Glossary flashcard definition read-aloud controls', () => {
   it('relies on native keyboard activation instead of duplicate key handlers', () => {
     expect(source.match(/handleGlossarySpeak\(generatedContent\?\.data\[flashcardIndex\], 'definition',[^\n]+ 'fc-front-def'/g)).toHaveLength(1);
     expect(source.match(/handleGlossarySpeak\(generatedContent\?\.data\[flashcardIndex\], 'definition',[^\n]+ 'fc-back-def'/g)).toHaveLength(1);
-    expect(source.match(/handleUncachedGlossarySpeak\(def, `fc-back-def-\$\{standardDeckLang\}`, glossaryHasBaseMetadata\(generatedContent, generatedContent\.data\[flashcardIndex\]\) \? [^;]+ : undefined\);/g)).toHaveLength(1);
+    // 21b28ef641 / 1f75aef80a: the speak calls pass the card's language directly (spokenDef is the cleaned definition).
+    expect(source.split('handleUncachedGlossarySpeak(spokenDef, `fc-back-def-${standardDeckLang}`, standardDeckLang);').length - 1).toBe(1);
     expect(source.match(/handleUncachedGlossarySpeak\(currentFlashcardOrigin\.text, 'fc-back-etym', currentFlashcardOrigin\.language\);/g)).toHaveLength(1);
-    expect(source.match(/handleUncachedGlossarySpeak\(transDef, 'fc-back-def', glossaryHasBaseMetadata\(generatedContent, generatedContent\.data\[flashcardIndex\]\) \? [^;]+ : undefined\);/g)).toHaveLength(1);
+    expect(source.split("handleUncachedGlossarySpeak(transDef, 'fc-back-def', flashcardLang);").length - 1).toBe(1);
   });
 
   it('provides contextual names, large targets, and high-contrast focus', () => {
-    expect(source).toContain("${t('common.click_read_aloud')}: ${generatedContent?.data[flashcardIndex].term} definition");
+    // 0a7ad5f051: the definition button name is localized through glossaryText.
+    expect(source.split("aria-label={glossaryText('glossary.read_definition_aria', '{action}: {term} definition', { action: t('common.click_read_aloud') || 'Click to read aloud', term: generatedContent?.data[flashcardIndex].term || '' })}").length - 1).toBe(2);
     // The language is shown by its display name (glossaryLanguageLabel) since 2026-10-29.
     expect(source).toContain("${t('common.read_translated_definition')}: ${glossaryLanguageLabel(standardDeckLang)}");
     expect(source).toContain("${t('common.read_translated_definition')}: ${glossaryLanguageLabel(flashcardLang)}");

@@ -15,16 +15,32 @@ import { createRequire } from 'node:module';
 const ROOT = process.cwd();
 const SEL = resolve(ROOT, 'sel_hub');
 
+// 7a763f7390 (11-29 release) moved 14 more tools onto the helper and gave 22 of them a standalone
+// fallback for when the hub helper is absent: alloCopyText, then a guarded Clipboard API call that
+// falls back to execCommand. That fallback is allowed only behind a SelHub.copyText branch that
+// returns first, and only behind an existence check, so the hub path still wins whenever it exists.
 describe('SEL Hub · no tool calls the clipboard directly', () => {
   const tools = readdirSync(SEL).filter((f) => /^sel_tool_.*\.js$/.test(f));
   it.each(tools)('%s', (f) => {
     const src = readFileSync(join(SEL, f), 'utf8');
-    expect(src).not.toMatch(/navigator\.clipboard/);
+    const uses = [...src.matchAll(/navigator\.clipboard/g)].length;
+    const calls = [...src.matchAll(/navigator\.clipboard\.writeText\(/g)];
+    const guards = [...src.matchAll(/navigator\.clipboard && typeof navigator\.clipboard\.writeText === 'function'/g)].length;
+    // Every reference is one guarded writeText fallback (guard = 2 references + 1 call); nothing else.
+    expect(uses, f).toBe(calls.length * 3);
+    expect(guards, f).toBe(calls.length);
+    for (const m of calls) {
+      const hub = src.lastIndexOf('window.SelHub.copyText(', m.index);
+      expect(hub, f + ': Clipboard API used without a SelHub.copyText branch first').toBeGreaterThan(-1);
+      const between = src.slice(hub, m.index);
+      expect(m.index - hub, f).toBeLessThan(1500);
+      expect(between, f + ': the hub branch must return before the fallback').toMatch(/return;/);
+    }
   });
-  it('twelve tools route through the helper and tell the student when it fails', () => {
+  it('the tools route through the helper and tell the student when it fails', () => {
     const users = tools.filter((f) => /window\.SelHub\.copyText\(/.test(readFileSync(join(SEL, f), 'utf8')));
-    expect(users.length).toBe(12);
-    for (const f of users) expect(readFileSync(join(SEL, f), 'utf8'), f).toMatch(/COPY_UNAVAILABLE|fallbackCopy/);
+    expect(users.length).toBe(26);
+    for (const f of users) expect(readFileSync(join(SEL, f), 'utf8'), f).toMatch(/COPY_UNAVAILABLE|fallbackCopy|Copy failed/);
   });
 });
 

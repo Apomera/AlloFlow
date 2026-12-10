@@ -1170,9 +1170,9 @@
       "prompt": "Which partition filesystem format and mount point store UEFI bootloaders such as `shimx64.efi` and `grubx64.efi` on modern Linux servers?",
       "choices": [
         "XFS root logical volume mounted /",
-        "Encrypted LUKS swap volume (/swap)",
+        "Encrypted LUKS swap volume",
         "ISO9660 optical read-only volume",
-        "FAT32 EFI System Partition (/boot/efi)"
+        "FAT32 EFI System Partition"
       ],
       "answerIndex": 3,
       "rationale": "UEFI firmware natively reads a FAT32-formatted EFI System Partition (ESP) typically mounted at /boot/efi to locate and launch signed EFI bootloader binaries.",
@@ -4523,9 +4523,9 @@
       "cognitiveProcess": "apply",
       "prompt": "A Linux host has TWO default gateways for `0.0.0.0/0`: `eth0` with `metric 100` and `eth1` with `metric 200`. Which interface carries outbound Internet traffic?",
       "choices": [
-        "eth1 (higher metric 200 preferred)",
-        "Neither (kernel drops both routes)",
-        "eth0 (lower metric 100 preferred)",
+        "eth1",
+        "Neither",
+        "eth0",
         "Alternates packets randomly 50/50"
       ],
       "answerIndex": 2,

@@ -13,4 +13,5 @@ Generated: 2026-11-21T15:38:23.033Z
 
 > This is not ETS approval, independent expert validation, field testing, psychometric calibration, a scaled-score model, or legal advice.
 
-- Independent-batch audit: 200 original source questions plus 0 assistant-authored independent practice questions produce 109 distinct independent content kernels. 300 additional activities remain guided review only. 391 new independent questions remain to reach 500.
+
+- Independent-batch audit: 200 original source questions plus 0 assistant-authored independent practice questions produce 198 distinct independent content kernels. 300 additional activities remain guided review only. 302 new independent questions remain to reach 500.

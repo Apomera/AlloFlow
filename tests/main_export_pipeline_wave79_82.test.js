@@ -45,9 +45,11 @@ function popupContexts(source) {
 }
 
 describe('Wave 79: transient popup opener isolation', () => {
+  // 674ad195a5: student_analytics and symbol_studio route their report windows through one
+  // opener-severing helper each, so fewer literal popups; the helper call sites are pinned below.
   const isolated = [
-    ['student_analytics_module.js', 4],
-    ['symbol_studio_module.js', 4],
+    ['student_analytics_module.js', 1],
+    ['symbol_studio_module.js', 2],
     ['word_sounds_module.js', 2],
     ['math_fluency_module.js', 1],
     ['reading_library_module.js', 1],
@@ -61,6 +63,19 @@ describe('Wave 79: transient popup opener isolation', () => {
     const contexts = popupContexts(read(file));
     expect(contexts.length).toBeGreaterThanOrEqual(minimum);
     for (const ctx of contexts) expect(ctx, `${file}: ${ctx.slice(0, 90)}`).toMatch(/\.opener\s*=\s*null/);
+  });
+
+  it.each([
+    ['student_analytics_module.js', 'function _saOpenOrDownloadReport(', '_saOpenOrDownloadReport(', 4],
+    ['symbol_studio_module.js', 'function _ssOpenPrintHtmlOrDownload(', '_ssOpenPrintHtmlOrDownload(', 3],
+  ])('%s report windows go through the opener-severing helper', (file, def, call, minCalls) => {
+    const src = read(file);
+    const at = src.indexOf(def);
+    expect(at).toBeGreaterThan(-1);
+    const body = src.slice(at, at + 400);
+    expect(body).toMatch(/window\.open\('', '_blank'\)/);
+    expect(body).toMatch(/\.opener\s*=\s*null/);
+    expect(src.split(call).length - 1 - 1).toBeGreaterThanOrEqual(minCalls);
   });
 
   it('PDF audit isolates report/summary windows but keeps the compare broker bridge', () => {
@@ -93,13 +108,27 @@ describe('Wave 79: transient popup opener isolation', () => {
   });
 
   it('lesson summary and learner progress popups stay compatible with minimal popup documents (no document.open requirement)', () => {
-    for (const [file, marker] of [['view_lesson_plan_source.jsx', 'var printLessonSummary'], ['teacher_source.jsx', "Print This Report"]]) {
+    for (const [file, marker] of [['view_lesson_plan_source.jsx', 'var printLessonSummary']]) {
       const src = read(file);
       const at = src.indexOf(marker);
       const segment = src.slice(at, at + 1200);
       expect(segment, file).toMatch(/\.opener\s*=\s*null/);
       expect(segment, file).not.toMatch(/(?:popup|w)\.document\.open\(\)/);
     }
+    // 07ab565373: the learner progress report prints through a hidden srcdoc iframe (no popup,
+    // so no opener), and the report HTML blocks script with a default-src 'none' CSP.
+    const teacher = read('teacher_source.jsx');
+    const printAt = teacher.indexOf('data-help-key="learner_progress_print_report_btn"');
+    expect(printAt).toBeGreaterThan(-1);
+    const printSeg = teacher.slice(Math.max(0, printAt - 600), printAt);
+    expect(printSeg).toContain('_tdPrintHtmlViaIframe(html);');
+    expect(printSeg).not.toContain('window.open(');
+    const builderAt = teacher.indexOf('const buildLearnerProgressReportHtml = () => {');
+    expect(builderAt).toBeGreaterThan(-1);
+    expect(teacher.slice(builderAt, builderAt + 2000)).toContain(`<meta http-equiv="Content-Security-Policy" content="default-src 'none';`);
+    const helperAt = teacher.indexOf('function _tdPrintHtmlViaIframe(html)');
+    expect(helperAt).toBeGreaterThan(-1);
+    expect(teacher.slice(helperAt, helperAt + 1400)).not.toMatch(/document\.open\(\)/);
   });
 });
 

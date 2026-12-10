@@ -193,6 +193,7 @@ describe('AP Psychology learning-library diagram runtime adapter', () => {
     expect(source).not.toContain(' released memory aids</p>');
     expect(source).toContain("Search this pack's available content");
     expect(source).toContain('search all available content in this pack');
-    expect(source).toContain('source-reviewed memory aids</p>');
+    // 7a763f7390 wrapped the count label in _alloE2T; the English fallback is unchanged.
+    expect(source).toContain('_alloE2T("test_prep.ui.source_reviewed_memory_aids", "source-reviewed memory aids")}</p>');
   });
 });

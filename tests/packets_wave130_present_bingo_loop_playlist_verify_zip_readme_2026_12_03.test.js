@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { createHash, webcrypto } from 'node:crypto';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -224,7 +225,7 @@ describe('Wave 130: Present 8/8 Parity, All-Check Playlist Integrity in Verify &
     expect(readme).toMatch(/Matched maker-only starter drafts[\s\S]*\[AR \+ ES \(RTL\)\]/);
 
     // Verify 100% SHA-256 mirror coherence across all 3 desktop targets for Wave 130 deliverables
-    const targets = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const targets = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     const deliverables = [
       'packets-present-export.js',
       'packet_playlist_builder.js',

@@ -115,7 +115,11 @@ function auditSvgInk() {
     let fg = parse(cs.fill);
     if (!fg) { skipped.push(s + ' fill=' + cs.fill); continue; }
     fg[3] *= Number(cs.fillOpacity || 1) * alphaOf(cs);
-    const bg = below(tx, r.left + r.width / 2, r.top + r.height / 2);
+    // An opaque halo painted under the glyphs (paint-order: stroke, >= 2px) is
+    // what the label is read against, whatever lies beneath it (12-09).
+    const halo = /^stroke/.test(cs.paintOrder || '') ? parse(cs.stroke) : null;
+    const bg = halo && halo[3] >= 1 && Number(cs.strokeOpacity || 1) >= 1 && parseFloat(cs.strokeWidth) >= 2 ? halo
+      : below(tx, r.left + r.width / 2, r.top + r.height / 2);
     if (bg === 'gradient') { skipped.push(s + ' on a gradient'); continue; }
     const ctm = tx.getScreenCTM();
     const px = parseFloat(cs.fontSize) * (ctm ? Math.abs(ctm.a) : 1);
@@ -130,6 +134,8 @@ function auditSvgInk() {
     const pc = parse(getComputedStyle(panel).fill);
     if (!pc || pc[3] < 1) continue;
     for (const el of svg.querySelectorAll('line, path, polyline, polygon, circle, ellipse')) {
+      // A decorative specular glint (hidden from AT, carries no information) is exempt from 1.4.11.
+      if (el.matches('.allo-ang-sheen[aria-hidden="true"]')) continue;
       const cs = getComputedStyle(el);
       if (cs.stroke === 'none' || Number(cs.strokeWidth) === 0) continue;
       let sc = parse(cs.stroke);

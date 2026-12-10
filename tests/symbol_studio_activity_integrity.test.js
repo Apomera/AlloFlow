@@ -36,7 +36,8 @@ function extractedScope(entries=[]){
   }
   return scope;
 }
-function csvMetrics(scope){scope.exportGardenCSV([]);const rows=scope.csv.split('\n'),i=rows.indexOf('--- AGGREGATE METRICS ---');const names=rows[i+1].split(','),values=rows[i+2].split(',');expect(names).toHaveLength(values.length);return Object.fromEntries(names.map((name,i)=>[name,values[i]]));}
+// 674ad195a5 routes section labels through csvCell (formula guard + quoting).
+function csvMetrics(scope){scope.exportGardenCSV([]);const rows=scope.csv.split('\n'),i=rows.indexOf(`"'--- AGGREGATE METRICS ---"`);expect(i).toBeGreaterThan(-1);const names=rows[i+1].split(','),values=rows[i+2].split(',');expect(names).toHaveLength(values.length);return Object.fromEntries(names.map((name,i)=>[name,values[i]]));}
 
 describe('Review-aware automatic reuse',()=>{
   it('ranks approval before every preference and rejects assets without images',()=>{

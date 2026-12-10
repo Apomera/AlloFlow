@@ -11626,7 +11626,6 @@
       "ships_sunk": "Ụgbọ mmiri riri",
       "naval_coordinates_work_the_same_way_as": "Ihe nhazi agha mmiri na-arụ ọrụ dịka ihe nhazi mgbakọ na mwepụ. Mkpụrụedemede + ọnụọgụ = akara na grid.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron nọ ebe a!",
       "new_york_ny": "New York, NY",
       "london_uk": "London, UK",
       "cairo_egypt": "Cairo, Egypt",

@@ -22,6 +22,10 @@ const OWN_FALLBACK = {
   'stem_tool_fisherlab.js': 'useTheaterFallback',
   'stem_tool_brainatlas.js': '__brainAtlasFullscreenFallback',
   'stem_tool_galaxy.js': 'function galaxyFsEnterCss()',
+  // e9c873328c: the dive view falls back to a window-filling 'fill' mode.
+  'stem_tool_coralreef.js': "if (!req) { setMode('fill'); return; }",
+  // 05426f677a: the score keeps its window-filling layout when native fullscreen is refused.
+  'stem_tool_singing.js': 'el.requestFullscreen().catch(function () { /* the window-filling layout still applies */ })',
 };
 
 const toolFiles = readdirSync(STEM_DIR).filter((f) => /^stem_tool_.*\.js$/.test(f));

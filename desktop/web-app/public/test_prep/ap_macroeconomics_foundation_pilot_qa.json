@@ -295,7 +295,7 @@
     "brokenPunctCount": 0
   },
   "inputs": {
-    "packSha256": "96372aa0b83411e90cccc66c1cb3a0de60a21e05f7b502e34a85ef579cf1e2d7",
+    "packSha256": "066e47bb30a7d7022ead937106fa5928f5dcb1a55aa905255164065bf4494380",
     "learningLibrarySha256": "1cf3fec74c080b3f1a5daa1e128e0988b7e211580578080ecfafecc2c46025b2",
     "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-macroeconomics-course-and-exam-description.pdf",
     "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-macroeconomics",
@@ -306,8 +306,8 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "96372aa0b83411e90cccc66c1cb3a0de60a21e05f7b502e34a85ef579cf1e2d7",
-      "deploySha256": "96372aa0b83411e90cccc66c1cb3a0de60a21e05f7b502e34a85ef579cf1e2d7"
+      "sourceSha256": "066e47bb30a7d7022ead937106fa5928f5dcb1a55aa905255164065bf4494380",
+      "deploySha256": "066e47bb30a7d7022ead937106fa5928f5dcb1a55aa905255164065bf4494380"
     },
     {
       "asset": "learning-library",

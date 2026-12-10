@@ -951,23 +951,8 @@
               role: 'tab', 'aria-selected': isActive, 'aria-controls': 'sel-journal-content',
               tabIndex: isActive ? 0 : -1,
               onClick: function() { upd('activeTab', t.id); if (soundEnabled) sfxClick(); },
-              onKeyDown: function(e) {
-                if (isImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
-                var next = null;
-                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (ti + 1) % TABS.length;
-                else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (ti - 1 + TABS.length) % TABS.length;
-                else if (e.key === 'Home') next = 0;
-                else if (e.key === 'End') next = TABS.length - 1;
-                if (next === null) return;
-                e.preventDefault();
-                var targetId = TABS[next].id;
-                upd('activeTab', targetId);
-                if (soundEnabled) sfxClick();
-                setTimeout(function() {
-                  var el = typeof document !== 'undefined' && document.getElementById('journal-tab-' + targetId);
-                  if (el && el.focus) el.focus();
-                }, 0);
-              },
+              // Arrow keys come from the SEL shell (_tablistKeyNav): they move focus
+              // only; Enter/Space selects (manual activation).
               onFocus: function(ev) { if (ev.currentTarget && ev.currentTarget.scrollIntoView) ev.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); },
               style: {
                 padding: '10px 14px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderTop: 'none', borderRight: 'none', borderLeft: 'none', cursor: 'pointer', fontSize: 12, fontWeight: isActive ? 700 : 500,

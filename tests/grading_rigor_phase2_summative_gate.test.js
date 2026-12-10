@@ -96,7 +96,9 @@ describe('Grading Rigor Phase 2 — Summative mode, passage-gated EBSR, shared r
   it('UI & Dispatcher contracts: Summative option, Conventions selector, editable Exemplar editor, and student key-stripping', () => {
     const sidebar = fs.readFileSync(path.resolve(process.cwd(), 'view_sidebar_panels_source.jsx'), 'utf8');
     expect(sidebar).toContain('value="summative"');
-    expect(sidebar).toContain('id="quiz-conventions-policy"');
+    // 674ad195a5: ids carry the panel prefix (pfx) so an embedded copy does not duplicate them.
+    expect(sidebar).toContain("id={pfx + 'quiz-conventions-policy'}");
+    expect(sidebar).toContain("htmlFor={pfx + 'quiz-conventions-policy'}");
     expect(sidebar).toContain('Coaching only (0% — UDL default)');
     expect(sidebar).toContain('setScoringPolicy(_defaultScoringForMode(nextMode))');
 

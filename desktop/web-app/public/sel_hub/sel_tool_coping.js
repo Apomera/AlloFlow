@@ -27585,22 +27585,7 @@ if (typeof window !== 'undefined') {
             role: 'tab', 'aria-selected': isActive, 'aria-controls': 'cop-panel-' + tab.id,
             tabIndex: isActive ? 0 : -1,
             onClick: function() { selectCopTab(tab.id); },
-            onKeyDown: function(e) {
-              if (isImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
-              var next = null;
-              if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (tabIdx + 1) % tabs.length;
-              else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (tabIdx - 1 + tabs.length) % tabs.length;
-              else if (e.key === 'Home') next = 0;
-              else if (e.key === 'End') next = tabs.length - 1;
-              if (next === null) return;
-              e.preventDefault();
-              var targetId = tabs[next].id;
-              selectCopTab(targetId);
-              _copSched(function() {
-                var el = typeof document !== 'undefined' && document.getElementById('cop-tab-' + targetId);
-                if (el && el.focus) el.focus();
-              }, 0, 'focus');
-            },
+            // Arrows: SEL shell (_tablistKeyNav) moves focus; Enter/Space selects.
             style: {
               padding: '10px 14px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: 'none', cursor: 'pointer',
               background: isActive ? _copBg('#14b8a6') : 'transparent',
@@ -30119,23 +30104,7 @@ if (typeof window !== 'undefined') {
             var sel = learnSection === t.id;
             return h('button', { type: 'button', key: t.id, id: 'cop-learn-tab-' + t.id, role: 'tab', 'aria-selected': sel, 'aria-controls': 'cop-learn-panel', tabIndex: sel ? 0 : -1,
               onClick: function() { upd({ learnSection: t.id }); if (soundEnabled) sfxClick(); },
-              onKeyDown: function(e) {
-                if (isImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
-                var next = null;
-                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (tIdx + 1) % learnTabs.length;
-                else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (tIdx - 1 + learnTabs.length) % learnTabs.length;
-                else if (e.key === 'Home') next = 0;
-                else if (e.key === 'End') next = learnTabs.length - 1;
-                if (next === null) return;
-                e.preventDefault();
-                var targetId = learnTabs[next].id;
-                upd({ learnSection: targetId });
-                if (soundEnabled) sfxClick();
-                _copSched(function() {
-                  var el = typeof document !== 'undefined' && document.getElementById('cop-learn-tab-' + targetId);
-                  if (el && el.focus) el.focus();
-                }, 0, 'focus');
-              },
+              // Arrows: SEL shell (_tablistKeyNav) moves focus; Enter/Space selects.
               style: { padding: '8px 12px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid ' + (sel ? '#14b8a6' : _copBg('#334155')), background: sel ? '#14b8a633' : _copBg('#1e293b'), color: sel ? _copFg('#5eead4') : _copFg('#cbd5e1'), fontSize: 12, fontWeight: sel ? 700 : 500, cursor: 'pointer' }
             }, t.icon + ' ' + t.label);
           })
@@ -30392,23 +30361,7 @@ if (typeof window !== 'undefined') {
             var sel = scSection === t.id;
             return h('button', { type: 'button', key: t.id, id: 'cop-sc-tab-' + t.id, role: 'tab', 'aria-selected': sel, 'aria-controls': 'cop-sc-panel', tabIndex: sel ? 0 : -1,
               onClick: function() { upd({ scSection: t.id }); if (soundEnabled) sfxClick(); },
-              onKeyDown: function(e) {
-                if (isImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
-                var next = null;
-                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (tIdx + 1) % scTabs.length;
-                else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (tIdx - 1 + scTabs.length) % scTabs.length;
-                else if (e.key === 'Home') next = 0;
-                else if (e.key === 'End') next = scTabs.length - 1;
-                if (next === null) return;
-                e.preventDefault();
-                var targetId = scTabs[next].id;
-                upd({ scSection: targetId });
-                if (soundEnabled) sfxClick();
-                _copSched(function() {
-                  var el = typeof document !== 'undefined' && document.getElementById('cop-sc-tab-' + targetId);
-                  if (el && el.focus) el.focus();
-                }, 0, 'focus');
-              },
+              // Arrows: SEL shell (_tablistKeyNav) moves focus; Enter/Space selects.
               style: { padding: '8px 12px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid ' + (sel ? '#14b8a6' : _copBg('#334155')), background: sel ? '#14b8a633' : _copBg('#1e293b'), color: sel ? _copFg('#5eead4') : _copFg('#cbd5e1'), fontSize: 12, fontWeight: sel ? 700 : 500, cursor: 'pointer' }
             }, t.icon + ' ' + t.label);
           })

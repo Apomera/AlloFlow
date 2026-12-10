@@ -4,20 +4,21 @@ import { resolve } from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 import { React, ReactDOMClient, loadTool, renderTool, resetStemLab, makeCtx } from './helpers/stem_widgets_smoke_harness.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
-const LIFESKILLS_PATHS = [
+const LIFESKILLS_PATHS = presentCopies([
   'stem_lab/stem_tool_lifeskills.js',
   'desktop/web-app/public/stem_lab/stem_tool_lifeskills.js',
   'desktop/app-build/stem_lab/stem_tool_lifeskills.js',
   'desktop/web-app/build/stem_lab/stem_tool_lifeskills.js',
-];
-const CAPSTONE_PATHS = [
+]);
+const CAPSTONE_PATHS = presentCopies([
   'life_skills_capstone/life_skills_capstone.html',
   'desktop/web-app/public/life_skills_capstone/life_skills_capstone.html',
   'desktop/app-build/life_skills_capstone/life_skills_capstone.html',
   'desktop/web-app/build/life_skills_capstone/life_skills_capstone.html',
-];
+]);
 const FOUNDATION_3D_LABS = ['safety', 'repair', 'kitchen', 'laundry', 'transit'];
 
 function read(relPath) {
@@ -335,7 +336,7 @@ describe('Life Skills deep STEAM & UDL enhancements', () => {
     for (const lab of FOUNDATION_3D_LABS) {
       const base = `life_skills_${lab}/life_skills_${lab}.html`;
       const primary = read(base);
-      for (const prefix of ['desktop/web-app/public/', 'desktop/app-build/', 'desktop/web-app/build/']) {
+      for (const prefix of presentCopies(['desktop/web-app/public/', 'desktop/app-build/', 'desktop/web-app/build/'])) {
         expect(read(prefix + base)).toBe(primary);
       }
       expect(primary).toContain('function adaptRoleCopy(text)');
@@ -1113,7 +1114,7 @@ describe('Wave 5 — Inline 3D STEM Bays & Companion 3D STEM Lens', () => {
       dom.window.close();
 
       // 4-copy mirror parity
-      for (const mirrorPrefix of ['', 'desktop/web-app/public/', 'desktop/app-build/', 'desktop/web-app/build/']) {
+      for (const mirrorPrefix of presentCopies(['', 'desktop/web-app/public/', 'desktop/app-build/', 'desktop/web-app/build/'])) {
         expect(read(mirrorPrefix + rel)).toBe(html);
       }
     }

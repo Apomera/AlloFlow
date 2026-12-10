@@ -231,14 +231,17 @@ describe('Phase 14 Wave 3 — Remaining views a11y, contrast, IME & ancestor vis
     const hdr = read('view_header_source.jsx');
     expect(hdr).toContain("aria-label={t('header.translate_button')}");
     expect(hdr).toContain('aria-label={headerAnalyticsLabel}');
-    expect(hdr).toContain("aria-pressed={colorOverlay !== 'none'}");
+    // dd19abc8d8 replaced the overlay on/off toggle with a radio group; each radio carries its checked state.
+    expect(hdr).toContain('<input type="radio" name="header-color-overlay" value={id} checked={colorOverlay === id}');
     expect(hdr).toContain("aria-current={activeView === 'dashboard' ? 'page' : undefined}");
 
     const dbq = read('view_dbq_source.jsx');
     expect(dbq).toContain('<th scope="col"');
     expect(dbq).toContain('<th scope="row"');
     expect(dbq).toContain('aria-pressed={dbqActiveDoc === doc.id}');
-    expect(dbq).toContain('aria-pressed={speakingDocId === activeDoc.id}');
+    // c81f628fba (karaoke read-aloud): the Listen button's pressed state also covers karaoke playback.
+    expect(dbq).toContain('const docListenActive = useKaraokeListen ? docKaraokePlaying : speakingDocId === activeDoc.id;');
+    expect(dbq).toContain('data-dbq-listen aria-pressed={docListenActive}');
 
     expect(read('view_sentence_frames_source.jsx')).toContain('aria-pressed={isEditingScaffolds}');
     expect(read('view_fab_stack_source.jsx')).toContain("if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;");

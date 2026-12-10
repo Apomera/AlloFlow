@@ -11,8 +11,8 @@
 // live browser session. Click/async handlers (Add observation, dial, Generate
 // AI, Export, sign-off) run inside handlers and are NOT exercised here; their
 // RESULTING render is pinned by feeding the equivalent state in via toolData
-// (e.g. aiHyps, sourceRefs, showTable). ctx.callGemini is intentionally omitted
-// so the AI affordances are inert and the render stays deterministic.
+// (e.g. aiHyps, sourceRefs, showTable). ctx.callGemini is omitted by default, so
+// no AI surface renders; AI-content cases opt in with renderState(d, { callGemini: aiStub() }).
 
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -42,17 +42,30 @@ export function setupLumen() {
   return _cfg;
 }
 
-function ctxFor(d) {
-  // No ctx.callGemini -> the AI dial's network path is inert (deterministic render).
-  return { React, toolData: { lumen: Object.assign({ mode: 'data' }, d || {}) }, update: noop, setToolData: noop, announceToSR: noop };
+function ctxFor(d, opts) {
+  // Default: no ctx.callGemini, so no AI surface renders (the tool shows AI only when
+  // callGemini exists). AI cases pass opts.callGemini = aiStub().
+  const ctx = { React, toolData: { lumen: Object.assign({ mode: 'data' }, d || {}) }, update: noop, setToolData: noop, announceToSR: noop };
+  if (opts && opts.callGemini) ctx.callGemini = opts.callGemini;
+  return ctx;
+}
+
+/** A callGemini stand-in that makes AI available but must never be called during
+ *  render: it records the call and throws. Assert stub.calls.length === 0. */
+export function aiStub() {
+  const calls = [];
+  const fn = function () { calls.push(Array.from(arguments)); throw new Error('Lumen harness: callGemini was called during render'); };
+  fn.calls = calls;
+  return fn;
 }
 
 function scrub(html) { return html.split('><').join('>\n<'); } // one tag per line -> readable diffs
 
-/** SSR-render the tool under a given toolData.lumen state. Returns scrubbed HTML. */
-export function renderState(d) {
+/** SSR-render the tool under a given toolData.lumen state. Returns scrubbed HTML.
+ *  opts.callGemini (e.g. aiStub()) makes AI available for AI-content cases. */
+export function renderState(d, opts) {
   setupLumen();
-  return scrub(ReactDOMServer.renderToStaticMarkup(_cfg.render(ctxFor(d))));
+  return scrub(ReactDOMServer.renderToStaticMarkup(_cfg.render(ctxFor(d, opts))));
 }
 
 /** Registration metadata (sans the render fn), for the contract test. */

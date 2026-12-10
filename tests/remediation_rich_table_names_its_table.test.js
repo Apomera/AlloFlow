@@ -22,6 +22,8 @@ function block(anchor) {
   return SRC.slice(at, end + 5);
 }
 const pieces = [
+  // _reextractAsRichTable parses with the module's top-level reviver (07ab565373).
+  (SRC.match(/^const _dpSafeJsonReviver = [^\r\n]+/m) || [''])[0] || (() => { throw new Error('Missing source anchor: _dpSafeJsonReviver'); })(),
   block('function _validateTableGrid(grid) {'),
   block('function _untrustedPromptDataBlock(label, value) {'),
   block('const _isSuspectExtraction = '),

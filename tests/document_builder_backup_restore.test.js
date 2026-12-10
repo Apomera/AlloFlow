@@ -38,8 +38,12 @@ describe('HTML backup reader', () => {
     expect(doc.querySelector('img').hasAttribute('src')).toBe(false);
     expect(result.html).not.toContain('evil.css');
     expect(result.html).not.toContain('example.org/log');
-    expect(doc.querySelectorAll('meta')).toHaveLength(1);
-    expect(doc.querySelector('meta').content).toContain("default-src 'none'");
+    // 07ab565373 added a no-referrer meta after the CSP; no meta from the imported file survives.
+    const metas = [...doc.querySelectorAll('meta')];
+    expect(metas).toHaveLength(2);
+    expect(metas[0].content).toContain("default-src 'none'");
+    expect(metas[1].getAttribute('name')).toBe('referrer');
+    expect(metas[1].content).toBe('no-referrer');
   });
   it('sanitizes deferred review snapshots before later Accept or Reject can apply them', () => {
     const doc = new DOMParser().parseFromString(html('<p data-allo-change-id="r1" data-allo-change-kind="format">Current text</p>'), 'text/html');

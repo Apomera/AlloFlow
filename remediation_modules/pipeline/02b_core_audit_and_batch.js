@@ -15,7 +15,7 @@
   // identity extension — the version had sat at 20260524-1 through six weeks of scoring/honesty
   // changes, so cache hits could replay results produced by superseded logic).
   // 2026-09-09: strict source values, link/figure associations, and bounded metadata additions.
-  const _PIPELINE_PROMPT_VERSION = '20261024-1';
+  const _PIPELINE_PROMPT_VERSION = '20261210-2';
   // Cache identity must include the AI backend/model — a result produced by a local Ollama model is
   // not interchangeable with a Gemini one for the SAME bytes and settings. Best-effort, stable id.
   const _cacheBackendId = () => {
@@ -1604,6 +1604,16 @@
           const _sdoc = await _NSs.PDFDocument.load(_auditB64ToBytes(base64Data), { ignoreEncryption: true, updateMetadata: false });
           _activeContent = _alloScanActiveContent(_sdoc, _NSs);
           if (_activeContent && _activeContent.any) warnLog('[Doc Safety] active content in source PDF: ' + _activeContent.findings.map(f => f.count + '× ' + f.type).join(', '));
+          // (2026-12-10) Said before any model call, not after 17 of them: what a fillable form keeps and loses.
+          try {
+            const _acro = _sdoc.catalog && _NSs.PDFName ? _sdoc.catalog.lookup(_NSs.PDFName.of('AcroForm')) : null;
+            const _formFieldCount = _acro ? _sdoc.getForm().getFields().length : 0;
+            if (_formFieldCount > 0) {
+              warnLog('[Doc Safety] fillable form: ' + _formFieldCount + ' field(s). The accessible HTML can be read but not filled in. A tagged PDF in the original layout keeps the fields'
+                + (_activeContent && _activeContent.any ? ', but this file has active content (' + _activeContent.findings.map(f => f.count + '× ' + f.type).join(', ') + '), so the tagged PDF is held for review' : '')
+                + '. For a fillable HTML copy, run detect_form_fields and apply_form_fields on the output.');
+            }
+          } catch (_) {}
         }
       } catch (_) { _activeContent = null; }
     }

@@ -1689,7 +1689,7 @@
                 item.triggered === true || item.blocked === true || item.flagged === true ||
                 item.unsafe === true || item.safe === false || item.crisis === true ||
                 item.hasCrisis === true || item.isCrisis === true || item.action === 'block' ||
-                Number(item.tier) >= 3 || /(critical|high|crisis|self_harm|self-harm|suicid)/.test(sv) ||
+                Number(item.tier) >= 3 || /(critical|crisis|self_harm|self-harm|suicid)/.test(sv) ||
                 (Array.isArray(item.flags) && item.flags.some(isBkSafetyHit))
               );
             }
@@ -3881,7 +3881,8 @@
             if (!AC) return;
             var a = window.__alloBakingAudioCtx;
             if (!a || a.state === 'closed') {
-              a = new AC();
+              // The lab's shared context first: Safari refuses a fifth live one.
+              a = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new AC());
               window.__alloBakingAudioCtx = a;
             } else if (a.state === 'suspended' && !isGlobalMuted() && typeof a.resume === 'function') {
               a.resume().catch(function() {});

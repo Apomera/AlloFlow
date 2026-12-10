@@ -27,8 +27,11 @@ function harness(host, options = {}) {
   }
   const window = { AlloModules: {}, dispatchEvent() {} };
   // Run the shipped importer, including its real per-file ownership/lifecycle manager.
+  // Plus its top-of-file helpers (_miscStudentStorage is called unguarded since fec534c0da): the real lines.
+  const importerText = read(options.compiled === false ? 'misc_handlers_source.jsx' : 'misc_handlers_module.js');
   const importer = new Function('window', 'FileReader', 'AbortController', 'localStorage', 'CustomEvent',
-    section(read(options.compiled === false ? 'misc_handlers_source.jsx' : 'misc_handlers_module.js'), 'function _createProjectLoadOperationManager', 'function handleRestoreView')
+    section(importerText, 'const _miscIsBlockedKey = ', 'const _MISC_MIB = ')
+    + section(importerText, 'function _createProjectLoadOperationManager', 'function handleRestoreView')
     + '\nreturn { handleLoadProject, cancelProjectLoad };')(
       window, ControlledReader, AbortController, { setItem() {} }, class CustomEvent {});
   window.AlloModules.MiscHandlers = importer;

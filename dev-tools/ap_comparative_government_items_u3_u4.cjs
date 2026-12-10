@@ -282,9 +282,9 @@ const COMP_GOV_ITEMS_U3_U4 = [
     'If a country enforces a mandatory 40% gender quota across 200 proportional representation (PR) party-list seats, what is the MINIMUM number of legislative seats guaranteed to women from the PR tier?',
     '80 seats',
     [
-      '40 seats (reads 40% directly as 40 raw seats out of 200)',
-      '120 seats (computes the remaining 60% male maximum instead)',
-      '100 seats (assumes a 50% parity quota instead of 40%)',
+      '40 seats',
+      '120 seats',
+      '100 seats',
     ],
     'Multiplying 40% (0.40) by 200 PR seats yields exactly 80 guaranteed seats for women legislators—illustrating how zipper/alternating PR quotas rapidly transform legislative demographics (as in Mexico).',
     [
@@ -508,9 +508,9 @@ const COMP_GOV_ITEMS_U3_U4 = [
     'In a UK House of Commons election (650 seats, SMD Plurality), Party L wins 34.0% of the national popular vote and captures 412 seats (63.4%). What is Party L percentage-point seat bonus (seat share minus vote share)?',
     '+29.4 percentage points',
     [
-      '+63.4 percentage points (reports total seat share without subtracting vote share)',
-      '+17.0 percentage points (divides vote share in half improperly)',
-      '+86.0 percentage points (subtracts seats from 650 improperly)',
+      '+63.4 percentage points',
+      '+17.0 percentage points',
+      '+86.0 percentage points',
     ],
     'Converting 412 / 650 = 63.38% and subtracting Party L 34.0% vote share yields an exact +29.38 (+29.4) percentage-point seat bonus—a dramatic demonstration of UK FPTP majority manufacturing!',
     [
@@ -520,11 +520,11 @@ const COMP_GOV_ITEMS_U3_U4 = [
     ]),
   item(4, '4.1', 'DP3', 'hard', 'calculate', ['United Kingdom'],
     'The Gallagher Disproportionality Index is LSq = sqrt(0.5 * sum((v_i - s_i)^2)). In an SMD election, four parties win vote shares [40%, 30%, 20%, 10%] and seat shares [60%, 25%, 10%, 5%]. What is the Gallagher Index for this election?',
-    '16.6 (high disproportionality)',
+    '16.6',
     [
-      '1.0 (matches a nearly exact proportional representation election)',
-      '275.0 (forgets taking the square root of the weighted sum)',
-      '550.0 (omits both the 0.5 factor and the square root)',
+      '1.0',
+      '275.0',
+      '550.0',
     ],
     'Squared differences are (40-60)^2 = 400, (30-25)^2 = 25, (20-10)^2 = 100, (10-5)^2 = 25, summing to 550; multiplying by 0.5 gives 275 and sqrt(275) = 16.58 (~16.6), signaling steep SMD disproportionality.',
     [
@@ -536,9 +536,9 @@ const COMP_GOV_ITEMS_U3_U4 = [
     'The Laakso-Taagepera Effective Number of Parties is ENP = 1 / sum(s_i^2). Compare a two-party legislature with seat shares [0.52, 0.48] against a fragmented five-party PR legislature with seat shares [0.30, 0.25, 0.20, 0.15, 0.10]. What are their respective ENP values?',
     'Two-party ENP = 2.00; Five-party PR ENP = 4.44',
     [
-      'Two-party ENP = 0.50; Five-party PR ENP = 0.23 (forgets inverting sum(s_i^2))',
-      'Two-party ENP = 2.00; Five-party PR ENP = 5.00 (ignores unequal party weights)',
-      'Two-party ENP = 1.00; Five-party PR ENP = 2.50 (divides seat count by 2)',
+      'Two-party ENP = 0.50; Five-party PR ENP = 0.23',
+      'Two-party ENP = 2.00; Five-party PR ENP = 5.00',
+      'Two-party ENP = 1.00; Five-party PR ENP = 2.50',
     ],
     'For [0.52, 0.48], sum(s^2) = 0.2704 + 0.2304 = 0.5008 -> ENP = 1 / 0.5008 = 2.00; for [0.30, 0.25, 0.20, 0.15, 0.10], sum(s^2) = 0.09 + 0.0625 + 0.04 + 0.0225 + 0.01 = 0.225 -> ENP = 1 / 0.225 = 4.44.',
     [
@@ -548,11 +548,11 @@ const COMP_GOV_ITEMS_U3_U4 = [
     ]),
   item(4, '4.1', 'DP3', 'easy', 'calculate', ['Mexico'],
     'Mexico lower legislative chamber, the Chamber of Deputies, uses a mixed-member electoral system totaling 500 seats: 300 elected in single-member districts (SMD) and 200 elected from regional proportional representation (PR) party lists. What percentage of Chamber seats are elected via SMD plurality?',
-    '60.0% SMD (and 40.0% PR)',
+    '60.0% SMD',
     [
-      '50.0% SMD (confuses Mexico 300/200 split with Russia 225/225 Duma)',
-      '40.0% SMD (swaps the SMD and PR chamber seat allocations)',
-      '100.0% SMD (confuses Mexico with UK pure FPTP Commons)',
+      '50.0% SMD',
+      '40.0% SMD',
+      '100.0% SMD',
     ],
     'Dividing 300 SMD seats by 500 total Chamber seats equals 60.0% SMD, balanced by 200 / 500 = 40.0% PR seats designed to guarantee minority-party voices.',
     [
@@ -564,9 +564,9 @@ const COMP_GOV_ITEMS_U3_U4 = [
     'To win Nigeria presidential election on the first ballot, a candidate must win the most votes nationwide AND capture at least 25% of votes cast in at least TWO-THIRDS of Nigeria 36 states. What is the minimum number of states in which a winning candidate must cross the 25% threshold?',
     '24 states',
     [
-      '18 states (uses simple half of 36 states instead of two-thirds)',
-      '27 states (applies a three-fourths threshold instead of two-thirds)',
-      '12 states (computes one-third of Nigeria 36 states)',
+      '18 states',
+      '27 states',
+      '12 states',
     ],
     'Two-thirds of 36 states equals (2/3) * 36 = 24 states—a deliberate federal constitutional rule forcing presidential winners to forge cross-regional, multi-ethnic support across both northern and southern Nigeria.',
     [
@@ -621,7 +621,7 @@ const COMP_GOV_ITEMS_U3_U4 = [
     '12.0% wasted votes; Party 1 receives 47.7% of the PR seats',
     [
       '4.5% wasted votes; Party 1 receives exactly 42.0% of the PR seats',
-      '12.0% wasted votes; Party 1 receives 54.0% of the PR seats (adds all wasted votes to Party 1)',
+      '12.0% wasted votes; Party 1 receives 54.0% of the PR seats',
       '0.0% wasted votes; all six parties receive exact proportional PR seats',
     ],
     'The three parties below 5.0% sum to 4.5% + 4.0% + 3.5% = 12.0% wasted votes, leaving 88.0% qualifying votes; renormalizing Party 1 share gives 42.0 / 88.0 = 47.73% (~47.7%) of PR seats.',
@@ -632,11 +632,11 @@ const COMP_GOV_ITEMS_U3_U4 = [
     ]),
   item(4, '4.2', 'DP3', 'moderate', 'calculate', ['Mexico'],
     'Mexico constitution limits single-party over-representation in the 500-seat Chamber of Deputies so that no single party may hold more than 300 seats (60%) OR exceed its national vote share by more than 8 percentage points. If a single party wins 42.0% of the national vote, what is the MAXIMUM percentage of Chamber seats it may legally hold?',
-    '50.0% of Chamber seats (250 seats)',
+    '50.0% of Chamber seats',
     [
-      '60.0% of Chamber seats (ignores the +8 percentage-point cap)',
-      '42.0% of Chamber seats (ignores the allowed +8 percentage-point margin)',
-      '34.0% of Chamber seats (subtracts 8 points instead of adding)',
+      '60.0% of Chamber seats',
+      '42.0% of Chamber seats',
+      '34.0% of Chamber seats',
     ],
     'Applying the +8 percentage-point ceiling to a 42.0% vote share caps the single party at 42.0% + 8.0% = 50.0% (250 of 500 seats)—a rule designed after PRI dominance to restrain single-party supermajorities (though allied party coalitions can still combine for larger totals!).',
     [
@@ -648,7 +648,7 @@ const COMP_GOV_ITEMS_U3_U4 = [
     'In a 100-seat PR parliament (majority = 51 seats), five parties hold [38, 26, 18, 12, 6] seats. If the 38-seat party tries to form a two-party coalition with the 12-seat party, how many seats short of a majority are they, and which smallest two-party partner yields a minimum winning coalition?',
     'Short by 1 seat (50 vs. 51); 38 + 18 = 56 forms a minimum winning coalition',
     [
-      'Short by 0 seats (50 seats already equals a working majority)',
+      'Short by 0 seats',
       'Short by 1 seat; pairing 38 + 6 = 44 seats achieves a working majority',
       'Short by 11 seats; all five parties must merge to pass ordinary budgets',
     ],

@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { setupBehaviorLens, React, ReactDOMServer } from './helpers/behavior_lens_harness.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const root = process.cwd();
@@ -132,7 +133,7 @@ describe('BehaviorLens lazy learning module split', () => {
     // 4-way mirror parity for both modules
     for (const file of ['behavior_lens_learning_module.js', 'behavior_lens_module.js']) {
       const expected = sha256(file);
-      for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+      for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
         const target = `${dir}/${file}`;
         expect(existsSync(resolve(root, target)), target).toBe(true);
         expect(sha256(target), target).toBe(expected);

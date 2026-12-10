@@ -70,27 +70,26 @@ const _miscStudentStorage = () => {
 
 const _alloStudentFileId = (nickname, adopt) => {
     const valid = (v) => typeof v === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(v);
+    const blocked = (key) => key === '__proto__' || key === 'constructor' || key === 'prototype';
     let h = 5381; const n = String(nickname || '').trim().toLowerCase();
     for (let i = 0; i < n.length; i++) h = ((h * 33) ^ n.charCodeAt(i)) >>> 0;
     const k = 'n' + h.toString(36);
     const hasWin = typeof window !== 'undefined';
     const mem = hasWin ? (window.__alloStudentFileIds = window.__alloStudentFileIds || Object.create(null)) : Object.create(null);
     const map = Object.create(null);
-    const store = _miscStudentStorage();
+    // Student, QR and shared devices keep the ID for this session only.
+    let store = null;
+    try { store = hasWin && (Boolean(window.__alloQrStudentMode) || window.__alloStudentView === true || window.__alloSharedDevice === true || window.__alloStudentAiDisabled === true) ? window.sessionStorage : (typeof localStorage !== 'undefined' ? localStorage : null); } catch (_) {}
     try {
-        if (store) {
-            const parsed = _miscSafeJsonParse(store.getItem('allo_student_file_ids') || '{}', null);
-            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-                Object.keys(parsed).forEach((key) => {
-                    if (!_miscIsBlockedKey(key) && valid(parsed[key])) map[key] = parsed[key];
-                });
-            }
+        const parsed = store ? JSON.parse(store.getItem('allo_student_file_ids') || '{}', (key, v) => (blocked(key) ? undefined : v)) : null;
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            Object.keys(parsed).forEach((key) => { if (!blocked(key) && valid(parsed[key])) map[key] = parsed[key]; });
         }
     } catch (_) {}
     if (valid(adopt)) map[k] = adopt;
     else if (!valid(map[k])) map[k] = valid(mem[k]) ? mem[k] : ((hasWin && window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : 'sf-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
     mem[k] = map[k];
-    try { if (store) store.setItem('allo_student_file_ids', _miscSafeStringify(map, '{}')); } catch (_) {}
+    try { if (store) store.setItem('allo_student_file_ids', JSON.stringify(map)); } catch (_) {}
     return map[k];
 };
 

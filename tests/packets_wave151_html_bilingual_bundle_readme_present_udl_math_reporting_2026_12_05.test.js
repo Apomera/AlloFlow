@@ -17,6 +17,7 @@ import { createHash, webcrypto } from 'node:crypto';
 import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -662,11 +663,11 @@ describe('Wave 151: HTML Bilingual Banners, Bundle README, Present UDL & Timed M
       'packets-check.html', 'packets-literacy-cbm.html', 'packets-math-practice.html',
       'packets-results.html', 'packets-stem-lab.html',
     ];
-    const mirrorDirs = [
+    const mirrorDirs = presentCopies([
       path.join(ROOT, 'desktop', 'web-app', 'public'),
       path.join(ROOT, 'desktop', 'web-app', 'build'),
       path.join(ROOT, 'desktop', 'app-build'),
-    ];
+    ]);
     let verified = 0;
     for (const file of modifiedFiles) {
       const rootHash = sha256(path.join(ROOT, file));
@@ -677,6 +678,6 @@ describe('Wave 151: HTML Bilingual Banners, Bundle README, Present UDL & Timed M
         verified++;
       }
     }
-    expect(verified).toBe(modifiedFiles.length * 3);
+    expect(verified).toBe(modifiedFiles.length * mirrorDirs.length);
   });
 });

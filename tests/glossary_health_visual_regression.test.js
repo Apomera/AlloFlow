@@ -22,7 +22,8 @@ describe('glossary health-check visual regressions', () => {
   it('lets the add-term controls wrap without text collisions', () => {
     const source = read('view_glossary_source.jsx');
     expect(source).toContain('flex flex-col sm:flex-row gap-2');
-    expect(source).toContain('w-full sm:w-1/3 min-w-0');
+    // 674ad195a5 moved the image-style box from a 1/3 column to its own full-width wrapping row.
+    expect(source).toContain('data-add-term-style-box="true" className="w-full min-w-0 flex flex-wrap');
     expect(source).toContain('w-full min-w-0 flex-1');
     expect(source).toContain('w-full sm:w-auto shrink-0 justify-center');
   });

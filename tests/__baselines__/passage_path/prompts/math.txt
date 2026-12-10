@@ -4,9 +4,13 @@
                 Topic/Skill: "tides and the Moon"
                 Source Context: "The Moon orbits Earth about once every 27 days. Its gravity pulls on the oceans and creates tides. Long ago, people used the phases of the Moon to keep track of time and to plan planting and harvests...."
 Grade Level: 5th Grade
-Interests: 
-                Instruction: Create EXACTLY the number and types of problems described in the Topic/Skill above. Match the count, types, and difficulty the user specified. If no specific count is given, create 5 problems.
+                Instruction: Create EXACTLY 5 problems matching the skill, types, and difficulty requested above.
                 Context Usage: Frame the word problems using characters, settings, or themes from the Source Context.
+                MANIPULATIVE INTEGRATION (REQUIRED when toggle is ON):
+                Include "manipulativeSupport" and/or "manipulativeResponse" objects for problems where a visual manipulative aids understanding. Supported tools: "base10", "coordinate", "numberline", "fractions", "volume", "protractor", "funcGrapher", "physics", "chemBalance", "punnett", "circuit", "dataPlot", "inequality", "molecule", "calculus", "wave", "cell".
+                "manipulativeSupport" pre-loads the tool as a visual scaffold alongside the problem; "manipulativeResponse" grades the student's configured state.
+                
+                
                 
                 
                 
@@ -21,6 +25,8 @@ Interests:
                       "answer": "Answer 1",
                       "steps": [{ "explanation": "...", "latex": "..." }],
                       "realWorld": "1-2 sentence real-life connection — name a specific career or everyday situation where this skill is used. Do NOT restate the problem as a word problem.",
+                      "manipulativeSupport": null,
+                      "manipulativeResponse": null
                     }
                   ],
                   "graphData": null

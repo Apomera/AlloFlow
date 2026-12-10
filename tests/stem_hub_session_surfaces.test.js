@@ -54,7 +54,9 @@ describe('station saves report failure', () => {
       console: { warn: (...a) => warned.push(a.join(' ')) },
       JSON
     };
-    runInNewContext(extractFunction(source(), '_persistStations') + '\nthis.persist=_persistStations;', sandbox);
+    // fec534c0da: saves go through _stemStudentStorage() (window.localStorage for a teacher).
+    sandbox.window = { localStorage: sandbox.localStorage };
+    runInNewContext(extractFunction(source(), '_stemStudentStorage') + '\n' + extractFunction(source(), '_persistStations') + '\nthis.persist=_persistStations;', sandbox);
     return { sandbox, toasts, announced, warned };
   }
 
@@ -89,9 +91,10 @@ describe('station saves report failure', () => {
     const unguarded = src
       .split('\n')
       .map((line, i) => ({ line: line.trim(), n: i + 1 }))
-      .filter(({ line }) => line.includes("localStorage.setItem('alloflow_stem_stations'"));
+      .filter(({ line }) => line.includes(".setItem('alloflow_stem_stations'"));
     // Every remaining direct write must be inside _persistStations itself.
     expect(unguarded).toHaveLength(1);
+    expect(extractFunction(src, '_persistStations')).toContain(unguarded[0].line);
   });
 
   it('only closes the builder after a successful write', () => {
@@ -169,7 +172,8 @@ describe('XP panel contrast in every theme', () => {
 describe('Escape closes the innermost layer', () => {
   const escapeBlock = () => {
     const src = source();
-    const at = src.indexOf("if (e.key === 'Escape') {");
+    // 4486e116ec added the modifier-key guard.
+    const at = src.indexOf("if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) {");
     expect(at).toBeGreaterThanOrEqual(0);
     return src.slice(at, src.indexOf("if (e.key === 'Tab')", at));
   };

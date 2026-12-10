@@ -27,13 +27,13 @@
   'use strict';
 
   var PAGES = {
-    words: { href: 'packets-make.html', name: 'Make Word Sounds practice' },
-    sound_check: { href: 'packets-sound-check.html', name: 'Adaptive Sound Skills Check' },
-    word_reading_cat: { href: 'packets-cat.html', name: 'Adaptive Word Reading Check' },
+    words: { href: 'packets-make.html', name: 'Make phonics and sound practice' },
+    sound_check: { href: 'packets-sound-check.html', name: 'Sound Skills Check' },
+    word_reading_cat: { href: 'packets-cat.html', name: 'Word Reading Check' },
     check: { href: 'packets-check.html', name: 'Make a math check' },
     math: { href: 'packets-math-practice.html', name: 'Make math fact practice' },
     vocab: { href: 'packets-vocab.html', name: 'Make vocabulary practice' },
-    symbol: { href: 'packets-symbol-runner.html', name: 'Make Symbol Runner practice' },
+    symbol: { href: 'packets-symbol-runner.html', name: 'Make quick-naming practice' },
     read: { href: 'packets-read-along.html', name: 'Make a read-along' },
     choice: { href: 'packets-choice.html', name: 'Choice, Sort & Write' },
     maze: { href: 'packets-maze.html', name: 'CBM-Maze Reading' },
@@ -41,7 +41,7 @@
     stem: { href: 'packets-stem-lab.html', name: 'STEM Labs' },
     life: { href: 'packets-life-skills.html', name: 'Life Skills & Transition' },
     aac: { href: 'packets-aac.html', name: 'AAC Boards' },
-    sel: { href: 'packets-sel.html', name: 'Focus & UDL Toolkits' },
+    sel: { href: 'packets-sel.html', name: 'Focus & Calm-Down Tools' },
     playlist: { href: 'packets-playlist.html', name: 'Unit Playlists' },
     compile: { href: 'packets-compile.html', name: 'Compile Activity' },
     results: { href: 'packets-results.html', name: 'Add up results' },
@@ -159,6 +159,16 @@
     });
     return order;
   }
+  // A file with different words in each activity: the first word of each activity in turn, then the second of each, and
+  // so on (the order the builder dealt them in). A word two activities share comes once, where it first appears.
+  function dealtOrder(blocks) {
+    var lists = blocks.map(function (block) {
+      return list(block.items).map(function (item) { return isObject(item) ? String(item.word || '').trim().toLowerCase() : ''; }).filter(function (word) { return WORD.test(word); });
+    });
+    var order = [], longest = lists.reduce(function (n, words) { return Math.max(n, words.length); }, 0);
+    for (var i = 0; i < longest; i++) lists.forEach(function (words) { if (i < words.length && order.indexOf(words[i]) < 0) order.push(words[i]); });
+    return order;
+  }
 
   function itemsOf(blocks, activity, word) {
     var out = [];
@@ -244,7 +254,7 @@
     if (ext) return elsewhere(ext, out);
     // Vocabulary practice and vocabulary checks (packet_vocab_builder.js) are made, and opened again, on their own page.
     if (blocks.length && blocks.every(function (block) { return /^vocab_/.test(block.activity); })) return no('vocab', 'This is vocabulary ' + (packet.mode === 'check' || lesson.mode === 'probe' ? 'check' : 'practice') + '. Make vocabulary practice makes it, and can open it again.', PAGES.vocab);
-    if (blocks.length && blocks.every(function (block) { return block.activity === 'symbol_runner'; })) return no('symbol', 'This is Symbol Runner ' + (packet.mode === 'check' || lesson.mode === 'probe' ? 'check' : 'practice') + '. Make Symbol Runner practice makes it, and can open it again.', PAGES.symbol);
+    if (blocks.length && blocks.every(function (block) { return block.activity === 'symbol_runner'; })) return no('symbol', 'This is quick-naming ' + (packet.mode === 'check' || lesson.mode === 'probe' ? 'check' : 'practice') + ' (Symbol Runner). Make quick-naming practice makes it, and can open it again.', PAGES.symbol);
     if (blocks.length && blocks.every(function (block) { return block.activity === 'read_along'; })) return no('read', READ_ALONG, PAGES.read);
     if (packet.mode === 'check' || packet.mode === 'probe' || lesson.mode === 'probe') {
       out.teacherCode = isObject(lesson.check) && isObject(lesson.check.lock);
@@ -253,7 +263,7 @@
     if (blocks.length && blocks.every(function (block) { return /^math_/.test(block.activity); })) return no('math', 'This is math fact practice. Make math fact practice makes it.', PAGES.math);
     var wordSounds = list(e.wordSounds), offered = list(e.activities);
     var inFile = blocks.map(function (block) { return block.activity; }).filter(function (id, i, all) { return all.indexOf(id) === i; });
-    if (!inFile.some(function (id) { return wordSounds.indexOf(id) >= 0; })) return no('other', 'This file has no Word Sounds activity this page can make.');
+    if (!inFile.some(function (id) { return wordSounds.indexOf(id) >= 0; })) return no('other', 'This file has no phonics and sound activity this page can make.');
 
     out.ok = true;
     out.kind = 'words';
@@ -264,7 +274,25 @@
     var name = function (id) { return isObject(lesson.activityTitles) && typeof lesson.activityTitles[id] === 'string' ? lesson.activityTitles[id] : id; };
     if (left.length) out.notes.push(listed(left.map(name)) + (left.length === 1 ? ' is' : ' are') + ' not offered on this page now, so ' + (left.length === 1 ? 'it was' : 'they were') + ' left out.');
     var kept = blocks.filter(function (block) { return out.activities.indexOf(block.activity) >= 0; });
-    out.words = wordOrder(kept.length ? kept : blocks);
+    // 2026-12-09: different words in each activity, and how many each had (builder.splitWords); 0 = the words were shared.
+    // Such a file's words are read in the order they were dealt (one from each activity in turn), so making it again
+    // deals each activity the same words.
+    var splitMade = isObject(m.builder) ? m.builder.splitWords : null;
+    out.splitWords = typeof splitMade === 'number' && splitMade >= 1 && splitMade <= 40 && Math.floor(splitMade) === splitMade ? splitMade : 0;
+    out.words = out.splitWords ? dealtOrder(kept.length ? kept : blocks) : wordOrder(kept.length ? kept : blocks);
+    // The list as the builder was given it (builder.splitOrder), when it names exactly the file's words: making it again
+    // then hands each activity the same words, whatever chose them.
+    var givenOrder = out.splitWords && isObject(m.builder) && Array.isArray(m.builder.splitOrder) ? m.builder.splitOrder.map(function (w) { return typeof w === 'string' ? w.trim().toLowerCase() : ''; }) : null;
+    if (givenOrder) {
+      var inFileWords = givenOrder.filter(function (w, i) { return WORD.test(w) && givenOrder.indexOf(w) === i && out.words.indexOf(w) >= 0; });
+      if (inFileWords.length === out.words.length) out.words = inFileWords;
+    }
+    // Each word's group (1 or 2) when the file was made from more than one group of words (builder.splitGroups).
+    out.splitGroups = {};
+    if (out.splitWords && isObject(m.builder) && isObject(m.builder.splitGroups)) Object.keys(m.builder.splitGroups).forEach(function (w) {
+      var g = m.builder.splitGroups[w];
+      if (out.words.indexOf(w) >= 0 && (g === 1 || g === 2)) out.splitGroups[w] = g;
+    });
     out.items = kept.reduce(function (n, block) { return n + block.items.length; }, 0);
     if (out.words.length > 40) { out.notes.push('The file has ' + out.words.length + ' words. A file made here has at most 40, so the first 40 are used.'); out.words = out.words.slice(0, 40); }
 
@@ -297,6 +325,8 @@
     var madeWith = isObject(m.builder) ? m.builder : {};
     var chipsMade = [lesson.segExtraChips, madeWith.segExtraChips].filter(function (n) { return n === 1 || n === 2 || n === 3 || n === 5; });
     out.hideEndScore = lesson.hideEndScore === true || madeWith.hideEndScore === true;
+    // 2026-12-09: Fewer words on screen: on, as in a new file, unless the file was made with it off.
+    out.fewerWords = !(lesson.fewerWords === false || madeWith.fewerWords === false);
     out.segExtraChips = chipsMade.length ? chipsMade[0] : 0;
     out.matchedRetest = lesson.matchedRetest === true || madeWith.matchedRetest === true;
     // 2026-12-08 (round 6): the follow-up words the teacher did not want ("Use another word" in step 3), as the
@@ -406,7 +436,7 @@
     var langs = [];
     rawLangs.forEach(function (c) {
       var code = String(c || '').trim().toLowerCase();
-      if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(code) && langs.indexOf(code) < 0) langs.push(code);
+      if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(code) && langs.indexOf(code) < 0) langs.push(code);
     });
     var rawGloss = (isObject(l.bilingual) && isObject(l.bilingual.glossary)) ? l.bilingual.glossary
       : (isObject(m.bilingualGlossary) ? m.bilingualGlossary : null);
@@ -422,7 +452,7 @@
         Object.keys(entry).forEach(function (lc) {
           var code = String(lc || '').trim().toLowerCase();
           var val = String(entry[lc] || '').replace(/\s+/g, ' ').trim().slice(0, 120);
-          if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(code) && val) map[code] = val;
+          if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(code) && val) map[code] = val;
         });
         if (Object.keys(map).length) gloss[tClean] = map;
       });
@@ -464,12 +494,12 @@
   function elsewhere(kind, out) {
     var said = {
       vocab: 'This is vocabulary practice or a vocabulary check. Make vocabulary practice makes it, and can open it again.',
-      symbol: 'This is Symbol Runner practice or a Symbol Runner check. Make Symbol Runner practice makes it, and can open it again.',
+      symbol: 'This is quick-naming practice or a quick-naming check (Symbol Runner). Make quick-naming practice makes it, and can open it again.',
       check: 'This is a math check. Make a math check makes it, and can open it again.',
       math: 'This is math fact practice. Make math fact practice makes it, and can open it again.',
-      words: 'This is Word Sounds practice. Make Word Sounds practice makes it, and can open it again.',
-      sound_check: 'This is an Adaptive Sound Skills Check file. Adaptive Sound Skills Check makes it, and can open it again.',
-      word_reading_cat: 'This is an Adaptive Word Reading Check (CAT) file. Adaptive Word Reading Check makes it, and can open it again.',
+      words: 'This is phonics and sound practice. Make phonics and sound practice makes it, and can open it again.',
+      sound_check: 'This is a Sound Skills Check file. Sound Skills Check makes it, and can open it again.',
+      word_reading_cat: 'This is a Word Reading Check file. Word Reading Check makes it, and can open it again.',
       read: READ_ALONG,
       choice: 'This is a Choice, Sort & Write file. Choice, Sort & Write makes it, and can open it again.',
       maze: 'This is a CBM-Maze reading file. CBM-Maze Reading makes it, and can open it again.',
@@ -477,7 +507,7 @@
       stem: 'This is a STEM Lab file. STEM Labs makes it, and can open it again.',
       life: 'This is a Life Skills & Transition file. Life Skills & Transition makes it, and can open it again.',
       aac: 'This is an AAC communication board. AAC Boards makes it, and can open it again.',
-      sel: 'This is a Focus & UDL toolkit. Focus & UDL Toolkits makes it, and can open it again.',
+      sel: 'This is a Focus & UDL toolkit. Focus & Calm-Down Tools makes it, and can open it again.',
       playlist: 'This is a Unit Playlist file. Unit Playlists makes it, and can open it again.',
       compile: 'This is a compiled activity file. Compile Activity makes it, and can open it again.',
     };

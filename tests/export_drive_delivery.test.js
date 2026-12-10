@@ -124,8 +124,9 @@ describe('quiz -> Google Form items', () => {
 describe('UI wiring pins', () => {
     it('renders the Google Drive group with a setup fallback, and the sink-aware Office export', () => {
         expect(source).toContain('>Google Drive</div>');
-        expect(source).toContain("'Google Doc (send to my Drive)'");
-        expect(source).toContain("'Google Form (quiz, send to my Drive)'");
+        // 0a7ad5f051 i18n: the button labels come from builderText.
+        expect(source).toContain('builderText("export_preview.ui.google_doc_send_to_my_drive", "Google Doc (send to my Drive)")');
+        expect(source).toContain('builderText("export_preview.ui.google_form_quiz_send_to_my", "Google Form (quiz, send to my Drive)")');
         expect(source).toContain('Connect your Class Mailbox to send documents to your Drive');
         expect(source).toContain('const runOfficeExport = React.useCallback(async (format, sink) => {');
         expect(source).toContain("await runOfficeExport('docx', async (result) => {");

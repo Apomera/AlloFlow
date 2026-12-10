@@ -44,7 +44,7 @@ describe('protected recovery app workflow', () => {
     expect(anti).toContain('Protect Gemini Canvas recovery workspaces');
     expect(anti).toContain('Preferences, legacy offline caches, speech models, downloads, and other Canvas storage are not encrypted');
     expect(anti).toContain('Export encrypted backup');
-    expect(anti).toContain("'Export readable copy'");
+    expect(anti).toContain('_alloS2T("canvas_recovery.ui.export_readable_copy", "Export readable copy")'); // 0a7ad5f051 i18n wrap
     expect(anti).toContain('it does not encrypt data and is not a server authorization boundary');
   });
 

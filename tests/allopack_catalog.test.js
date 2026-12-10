@@ -15,7 +15,10 @@ const Contracts = require_(resolve(process.cwd(), 'agent_core_contracts_module.j
 // REAL directions normalizer, eval-sliced from the app.
 const _s = anti.indexOf('function _alloNormalizeDirectionsData(');
 const _e = anti.indexOf('let globalAudioCtx');
-const { normalize } = new Function('t', anti.slice(_s, _e) + '\nreturn { normalize: _alloNormalizeDirectionsData };')(() => undefined);
+const { normalize, goalOptions } = new Function('t', anti.slice(_s, _e) + '\nreturn { normalize: _alloNormalizeDirectionsData, goalOptions: _alloGoalOptionsForResource };')(() => undefined);
+// Resource-backed goal kinds (visited/responded/completed/time, app support since b7c6a655f2)
+// are legal only when the referenced item can emit them, per the app's own goal composer.
+const RESOURCE_GOAL_KINDS = new Set(['visited', 'responded', 'completed', 'time']);
 
 const TEACHER_ONLY = anti.slice(anti.indexOf('const TEACHER_ONLY_TYPES = ['), anti.indexOf('const TEACHER_ONLY_TYPES = [') + 600);
 const REGISTERED = new Set(['simplified', 'glossary', 'concept-sort', 'quiz', 'sentence-frames', 'faq', 'directions', 'timeline', 'outline', 'math', 'note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge',
@@ -91,7 +94,13 @@ describe.each(files.filter(file => !draftFiles.includes(file)))('AlloPack: %s', 
     const authored = (d[0].data && d[0].data.objectives) || [];
     expect(norm.objectives).toHaveLength(authored.length);
     for (const o of authored) {
-      expect(['xp', 'game', 'manual']).toContain(o.kind);
+      if (RESOURCE_GOAL_KINDS.has(o.kind)) {
+        const target = byId[o.resourceRef];
+        expect(target, 'unresolvable ' + o.kind + ' resourceRef ' + o.resourceRef).toBeTruthy();
+        expect(goalOptions(target).map((opt) => opt.kind), o.kind + ' goal on ' + target.type + ' ' + o.resourceRef).toContain(o.kind);
+      } else {
+        expect(['xp', 'game', 'manual']).toContain(o.kind);
+      }
       if (o.kind === 'game') {
         expect(LEGAL_GAMES.has(o.gameType), 'illegal gameType ' + o.gameType).toBe(true);
         if (o.resourceRef) expect(byId[o.resourceRef], 'unresolvable resourceRef ' + o.resourceRef).toBeTruthy();
@@ -116,7 +125,8 @@ describe.each(files.filter(file => !draftFiles.includes(file)))('AlloPack: %s', 
         for (const g of r.data) {
           expect(typeof g.term).toBe('string');
           expect(typeof g.def).toBe('string');
-          expect(['Academic', 'Domain-Specific']).toContain(g.tier);
+          // 'Core' = Tier 1 everyday words (K-5 packs); the glossary view knows it since 2026-12-09.
+          expect(['Academic', 'Domain-Specific', 'Core']).toContain(g.tier);
         }
       }
       if (r.type === 'concept-sort') {

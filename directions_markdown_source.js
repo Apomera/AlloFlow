@@ -20,7 +20,7 @@ function _alloParsePreviewMarkdown(text) {
         }
         return rendered;
     };
-    const lines = String(text).replace(/\\n(?![a-zA-Z])/g, '\n').replace(/\r\n?/g, '\n').split('\n');
+    const lines = String(text).replace(/\\n(?![a-z])/g, '\n').replace(/\r\n?/g, '\n').split('\n');
     let html = '';
     const lists = [];
     const closeList = () => {
@@ -39,7 +39,7 @@ function _alloParsePreviewMarkdown(text) {
             if (lists.length && indent === lists[lists.length - 1].indent && kind !== lists[lists.length - 1].kind) closeList();
             let list = lists[lists.length - 1];
             if (!list || indent > list.indent) {
-                html += '<' + kind + (match[3] ? ' start="' + Number(match[3]) + '"' : '') + ' style="margin: 5px 0; padding-left: 20px; list-style-type: ' + (match[3] ? 'decimal' : 'disc') + ';">';
+                html += '<' + kind + (match[3] ? ' start="' + Number(match[3]) + '"' : '') + ' style="margin: 5px 0; padding-inline-start: 20px; list-style-type: ' + (match[3] ? 'decimal' : 'disc') + ';">';
                 list = { kind, indent, itemOpen: false };
                 lists.push(list);
             }

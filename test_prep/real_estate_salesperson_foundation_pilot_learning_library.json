@@ -4789,152 +4789,721 @@
     {
       "term": "Fixture (MARIA Test)",
       "definition": "Personal property permanently attached so it becomes real property, evaluated by Method, Adaptability, Relationship, Intention, and Written Agreement.",
-      "unitId": "re-d1-ownership-land-valuation"
+      "unitId": "re-d1-ownership-land-valuation",
+      "id": "real-estate-salesperson-foundation-pilot-term-d5e18c21c68272bf",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "fixture (maria test)",
+          "fixture",
+          "maria test"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "re-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-01",
+            "chapterTitle": "Chapter 1: Property Ownership, Land Use Controls & Valuation/Appraisal",
+            "sectionId": "re-ch-01-sec-01",
+            "sectionHeading": "Real vs. Personal Property (MARIA Fixtures), Estates in Land & Co-Ownership",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Trade Fixture",
       "definition": "Business equipment bolted by a commercial tenant that remains personal property and may be removed before lease expiration if damage is repaired.",
-      "unitId": "re-d1-ownership-land-valuation"
+      "unitId": "re-d1-ownership-land-valuation",
+      "id": "real-estate-salesperson-foundation-pilot-term-3f34e7d2044925a9"
     },
     {
       "term": "Fee Simple Absolute",
       "definition": "Highest, most complete form of inheritable freehold real property ownership, unlimited in duration and free of defeasible conditions.",
-      "unitId": "re-d1-ownership-land-valuation"
+      "unitId": "re-d1-ownership-land-valuation",
+      "id": "real-estate-salesperson-foundation-pilot-term-6b7a3943096512d7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "fee simple absolute"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "re-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-01",
+            "chapterTitle": "Chapter 1: Property Ownership, Land Use Controls & Valuation/Appraisal",
+            "sectionId": "re-ch-01-sec-01",
+            "sectionHeading": "Real vs. Personal Property (MARIA Fixtures), Estates in Land & Co-Ownership",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Joint Tenancy (PITT)",
       "definition": "Co-ownership requiring four unities (Possession, Interest, Time, Title) with automatic right of survivorship superseding wills.",
-      "unitId": "re-d1-ownership-land-valuation"
+      "unitId": "re-d1-ownership-land-valuation",
+      "id": "real-estate-salesperson-foundation-pilot-term-a3dd173a73ea73e0",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "joint tenancy (pitt)",
+          "joint tenancy",
+          "pitt"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "re-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-01",
+            "chapterTitle": "Chapter 1: Property Ownership, Land Use Controls & Valuation/Appraisal",
+            "sectionId": "re-ch-01-sec-01",
+            "sectionHeading": "Real vs. Personal Property (MARIA Fixtures), Estates in Land & Co-Ownership",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Tenancy in Common (TIC)",
       "definition": "Co-ownership requiring unity of possession only; co-owners may hold unequal shares acquired separately and leave shares to heirs.",
-      "unitId": "re-d1-ownership-land-valuation"
+      "unitId": "re-d1-ownership-land-valuation",
+      "id": "real-estate-salesperson-foundation-pilot-term-f4cd28c6671e4994",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tenancy in common (tic)",
+          "tenancy in common",
+          "tic"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "re-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-01",
+            "chapterTitle": "Chapter 1: Property Ownership, Land Use Controls & Valuation/Appraisal",
+            "sectionId": "re-ch-01-sec-01",
+            "sectionHeading": "Real vs. Personal Property (MARIA Fixtures), Estates in Land & Co-Ownership",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Easement Appurtenant",
       "definition": "Non-possessory right of one parcel (dominant tenement) to cross an adjacent parcel (servient tenement) that runs automatically with the land.",
-      "unitId": "re-d1-ownership-land-valuation"
+      "unitId": "re-d1-ownership-land-valuation",
+      "id": "real-estate-salesperson-foundation-pilot-term-de2e5951c7ba3ef0",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "easement appurtenant"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "re-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-01",
+            "chapterTitle": "Chapter 1: Property Ownership, Land Use Controls & Valuation/Appraisal",
+            "sectionId": "re-ch-01-sec-02",
+            "sectionHeading": "Encumbrances: Liens, Easements, Deed Restrictions & Encroachments",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Easement in Gross",
       "definition": "Personal or commercial right to use another’s land (such as utility power lines) with a servient parcel and no adjacent dominant parcel.",
-      "unitId": "re-d1-ownership-land-valuation"
+      "unitId": "re-d1-ownership-land-valuation",
+      "id": "real-estate-salesperson-foundation-pilot-term-cc9d6e6d5f5cecd5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "easement in gross"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "re-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-01",
+            "chapterTitle": "Chapter 1: Property Ownership, Land Use Controls & Valuation/Appraisal",
+            "sectionId": "re-ch-01-sec-02",
+            "sectionHeading": "Encumbrances: Liens, Easements, Deed Restrictions & Encroachments",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Eminent Domain / Condemnation",
       "definition": "Sovereign government right (eminent domain) exercised via judicial process (condemnation) to take private property for public use with just compensation.",
-      "unitId": "re-d1-ownership-land-valuation"
+      "unitId": "re-d1-ownership-land-valuation",
+      "id": "real-estate-salesperson-foundation-pilot-term-6789c37f025906e2"
     },
     {
       "term": "Escheat",
       "definition": "Reversion of real estate to the state when a sole owner dies intestate (without a valid will) and leaves no traceable legal heirs.",
-      "unitId": "re-d1-ownership-land-valuation"
+      "unitId": "re-d1-ownership-land-valuation",
+      "id": "real-estate-salesperson-foundation-pilot-term-82ab4199dcdd8f02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "escheat"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "re-ch-01",
+          "re-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-01",
+            "chapterTitle": "Chapter 1: Property Ownership, Land Use Controls & Valuation/Appraisal",
+            "sectionId": "re-ch-01-sec-03",
+            "sectionHeading": "Public & Private Land Use Controls (PETE), Zoning, Variances & CC&Rs",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "re-ch-04",
+            "chapterTitle": "Chapter 4: Contracts, Leases, Transfer of Title & Property Management",
+            "sectionId": "re-ch-04-sec-04",
+            "sectionHeading": "Transfer of Title: Deeds, Recording, Adverse Possession & Title Insurance",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "External Obsolescence",
       "definition": "Loss in property value caused by negative off-site external forces (such as an adjacent noisy highway), considered almost always incurable.",
-      "unitId": "re-d1-ownership-land-valuation"
+      "unitId": "re-d1-ownership-land-valuation",
+      "id": "real-estate-salesperson-foundation-pilot-term-0f8badd97d3ea6e7"
     },
     {
       "term": "Hypothecation",
       "definition": "Pledging real property as loan collateral while the borrower retains physical possession and occupancy during repayment.",
-      "unitId": "re-d2-financing-lending-math"
+      "unitId": "re-d2-financing-lending-math",
+      "id": "real-estate-salesperson-foundation-pilot-term-a23b402c246fac6f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "hypothecation"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "re-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-02",
+            "chapterTitle": "Chapter 2: Financing, Lending Regulations & Real Estate Math",
+            "sectionId": "re-ch-02-sec-01",
+            "sectionHeading": "Promissory Notes, Mortgages vs. Deeds of Trust & Key Mortgage Clauses",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Alienation (Due-on-Sale) Clause",
       "definition": "Mortgage clause empowering the lender to demand full loan payoff immediately if the borrower sells or transfers title without lender consent.",
-      "unitId": "re-d2-financing-lending-math"
+      "unitId": "re-d2-financing-lending-math",
+      "id": "real-estate-salesperson-foundation-pilot-term-918fa25435236730"
     },
     {
       "term": "Defeasance Clause",
       "definition": "Mortgage clause voiding the lender’s lien and requiring a satisfaction of mortgage or deed of reconveyance once the debt is fully repaid.",
-      "unitId": "re-d2-financing-lending-math"
+      "unitId": "re-d2-financing-lending-math",
+      "id": "real-estate-salesperson-foundation-pilot-term-61eab52223b1c43d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "defeasance clause"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "re-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-02",
+            "chapterTitle": "Chapter 2: Financing, Lending Regulations & Real Estate Math",
+            "sectionId": "re-ch-02-sec-01",
+            "sectionHeading": "Promissory Notes, Mortgages vs. Deeds of Trust & Key Mortgage Clauses",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Private Mortgage Insurance (PMI)",
       "definition": "Insurance protecting a conventional lender against default on loans exceeding 80% LTV; automatically terminates at 78% of original value under HPA.",
-      "unitId": "re-d2-financing-lending-math"
+      "unitId": "re-d2-financing-lending-math",
+      "id": "real-estate-salesperson-foundation-pilot-term-9859bc88cf74792b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "private mortgage insurance (pmi)",
+          "private mortgage insurance",
+          "pmi"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "re-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-02",
+            "chapterTitle": "Chapter 2: Financing, Lending Regulations & Real Estate Math",
+            "sectionId": "re-ch-02-sec-02",
+            "sectionHeading": "Loan Types (Conventional/PMI, FHA, VA, ARM, Reverse) & Secondary Market",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Discount Points",
       "definition": "Prepaid interest equal to 1% of the loan amount per point paid at closing to buy down the borrower’s mortgage interest rate.",
-      "unitId": "re-d2-financing-lending-math"
+      "unitId": "re-d2-financing-lending-math",
+      "id": "real-estate-salesperson-foundation-pilot-term-dd9a3a073e7a67c0",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "discount points"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "re-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-02",
+            "chapterTitle": "Chapter 2: Financing, Lending Regulations & Real Estate Math",
+            "sectionId": "re-ch-02-sec-04",
+            "sectionHeading": "Financing & Amortization Math: LTV, Points, DTI & Monthly P&I Splits",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "TRID (LE & CD)",
       "definition": "TILA-RESPA Integrated Disclosures requiring a Loan Estimate within 3 business days of application and a Closing Disclosure 3 business days before closing.",
-      "unitId": "re-d2-financing-lending-math"
+      "unitId": "re-d2-financing-lending-math",
+      "id": "real-estate-salesperson-foundation-pilot-term-406242c07931d906",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "trid (le & cd)",
+          "trid",
+          "le & cd"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "re-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-02",
+            "chapterTitle": "Chapter 2: Financing, Lending Regulations & Real Estate Math",
+            "sectionId": "re-ch-02-sec-03",
+            "sectionHeading": "Federal Lending Compliance: TILA/Reg Z, RESPA, TRID, ECOA & MAP Rule",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "RESPA Section 8",
       "definition": "Federal rule strictly prohibiting unearned referral kickbacks, fee-splitting, and referral bonuses among real estate settlement service providers.",
-      "unitId": "re-d2-financing-lending-math"
+      "unitId": "re-d2-financing-lending-math",
+      "id": "real-estate-salesperson-foundation-pilot-term-a7420b56ff2e840a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "respa section 8"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "re-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-02",
+            "chapterTitle": "Chapter 2: Financing, Lending Regulations & Real Estate Math",
+            "sectionId": "re-ch-02-sec-03",
+            "sectionHeading": "Federal Lending Compliance: TILA/Reg Z, RESPA, TRID, ECOA & MAP Rule",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Special Agent",
       "definition": "Agent authorized to represent a principal in a single specific transaction (such as a listing broker) without authority to bind the principal.",
-      "unitId": "re-d3-agency-fair-housing-ethics"
+      "unitId": "re-d3-agency-fair-housing-ethics",
+      "id": "real-estate-salesperson-foundation-pilot-term-8a2d35adcb4d104a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "special agent"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "re-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-03",
+            "chapterTitle": "Chapter 3: Agency Law, Fiduciary Duties, Fair Housing & Ethics",
+            "sectionId": "re-ch-03-sec-01",
+            "sectionHeading": "Agency Creation, Types (Single, Dual, Designated) & Termination",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Fiduciary Duties (OLD CAR)",
       "definition": "Six legal duties owed to a client: Obedience (lawful), Loyalty, Disclosure, Confidentiality, Accounting, and Reasonable Skill & Care.",
-      "unitId": "re-d3-agency-fair-housing-ethics"
+      "unitId": "re-d3-agency-fair-housing-ethics",
+      "id": "real-estate-salesperson-foundation-pilot-term-d5eb284696c2a4d4",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "fiduciary duties (old car)",
+          "fiduciary duties",
+          "old car"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "re-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-03",
+            "chapterTitle": "Chapter 3: Agency Law, Fiduciary Duties, Fair Housing & Ethics",
+            "sectionId": "re-ch-03-sec-02",
+            "sectionHeading": "Fiduciary Duties (OLD CAR), Customer Duties & Material Fact Disclosures",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Latent Defect",
       "definition": "Hidden material physical defect not discoverable through ordinary visual inspection that must be disclosed to all parties regardless of agency.",
-      "unitId": "re-d3-agency-fair-housing-ethics"
+      "unitId": "re-d3-agency-fair-housing-ethics",
+      "id": "real-estate-salesperson-foundation-pilot-term-343644bc5423519a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "latent defect"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "re-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-03",
+            "chapterTitle": "Chapter 3: Agency Law, Fiduciary Duties, Fair Housing & Ethics",
+            "sectionId": "re-ch-03-sec-02",
+            "sectionHeading": "Fiduciary Duties (OLD CAR), Customer Duties & Material Fact Disclosures",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Steering",
       "definition": "Illegal Fair Housing practice of channeling homebuyers or renters toward or away from specific neighborhoods based on protected-class traits.",
-      "unitId": "re-d3-agency-fair-housing-ethics"
+      "unitId": "re-d3-agency-fair-housing-ethics",
+      "id": "real-estate-salesperson-foundation-pilot-term-01f542f9e3cd2bc3",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "steering"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "re-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-03",
+            "chapterTitle": "Chapter 3: Agency Law, Fiduciary Duties, Fair Housing & Ethics",
+            "sectionId": "re-ch-03-sec-04",
+            "sectionHeading": "Federal Fair Housing Act, Civil Rights Act of 1866 & ADA Compliance",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Blockbusting (Panic Peddling)",
       "definition": "Illegal Fair Housing practice of inducing owners to sell cheaply by claiming members of a protected class are moving into the neighborhood.",
-      "unitId": "re-d3-agency-fair-housing-ethics"
+      "unitId": "re-d3-agency-fair-housing-ethics",
+      "id": "real-estate-salesperson-foundation-pilot-term-027d1c2a400d5d49"
     },
     {
       "term": "Redlining",
       "definition": "Illegal discriminatory refusal by lenders or insurers to issue mortgages or policies within specific geographic neighborhoods based on demographics.",
-      "unitId": "re-d3-agency-fair-housing-ethics"
+      "unitId": "re-d3-agency-fair-housing-ethics",
+      "id": "real-estate-salesperson-foundation-pilot-term-3fb56e37e3bba831",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "redlining"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "re-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-03",
+            "chapterTitle": "Chapter 3: Agency Law, Fiduciary Duties, Fair Housing & Ethics",
+            "sectionId": "re-ch-03-sec-04",
+            "sectionHeading": "Federal Fair Housing Act, Civil Rights Act of 1866 & ADA Compliance",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Commingling vs. Conversion",
       "definition": "Commingling illegally mixes client trust funds with personal/operating funds; conversion illegally spends or misappropriates client escrow funds.",
-      "unitId": "re-d3-agency-fair-housing-ethics"
+      "unitId": "re-d3-agency-fair-housing-ethics",
+      "id": "real-estate-salesperson-foundation-pilot-term-c6c4c44f349dca21",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "commingling vs. conversion",
+          "commingling",
+          "conversion"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "re-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-03",
+            "chapterTitle": "Chapter 3: Agency Law, Fiduciary Duties, Fair Housing & Ethics",
+            "sectionId": "re-ch-03-sec-02",
+            "sectionHeading": "Fiduciary Duties (OLD CAR), Customer Duties & Material Fact Disclosures",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "re-ch-03",
+            "chapterTitle": "Chapter 3: Agency Law, Fiduciary Duties, Fair Housing & Ethics",
+            "sectionId": "re-ch-03-sec-05",
+            "sectionHeading": "Environmental Hazards (1978 Lead Rule), Antitrust & Trust Account Rules",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Statute of Frauds",
       "definition": "State law requiring real estate sale contracts and leases lasting longer than one year to be in writing and signed to be legally enforceable.",
-      "unitId": "re-d4-contracts-title-mgmt"
+      "unitId": "re-d4-contracts-title-mgmt",
+      "id": "real-estate-salesperson-foundation-pilot-term-fdc9f6a26e29475d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "statute of frauds"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "re-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-04",
+            "chapterTitle": "Chapter 4: Contracts, Leases, Transfer of Title & Property Management",
+            "sectionId": "re-ch-04-sec-01",
+            "sectionHeading": "Contract Law Essentials (COLIC), Validity, Statute of Frauds & Counteroffers",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Equitable Title",
       "definition": "Interest acquired by a buyer upon execution of a binding purchase contract granting the right to receive legal title upon full performance at closing.",
-      "unitId": "re-d4-contracts-title-mgmt"
+      "unitId": "re-d4-contracts-title-mgmt",
+      "id": "real-estate-salesperson-foundation-pilot-term-de728be85f8af993",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "equitable title"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "re-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-04",
+            "chapterTitle": "Chapter 4: Contracts, Leases, Transfer of Title & Property Management",
+            "sectionId": "re-ch-04-sec-02",
+            "sectionHeading": "Purchase Contracts, Contingencies, Options, Equitable Title & Remedies",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Novation",
       "definition": "Substituting a new party or new contract with mutual consent that completely releases the original party from further legal liability.",
-      "unitId": "re-d4-contracts-title-mgmt"
+      "unitId": "re-d4-contracts-title-mgmt",
+      "id": "real-estate-salesperson-foundation-pilot-term-00170c24f8724a47",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "novation"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "re-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-04",
+            "chapterTitle": "Chapter 4: Contracts, Leases, Transfer of Title & Property Management",
+            "sectionId": "re-ch-04-sec-02",
+            "sectionHeading": "Purchase Contracts, Contingencies, Options, Equitable Title & Remedies",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Specific Performance",
       "definition": "Equitable court remedy compelling a breaching party to perform the exact contracted real estate conveyance due to the uniqueness of land.",
-      "unitId": "re-d4-contracts-title-mgmt"
+      "unitId": "re-d4-contracts-title-mgmt",
+      "id": "real-estate-salesperson-foundation-pilot-term-858b410b3b01e1e0",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "specific performance"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "re-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-04",
+            "chapterTitle": "Chapter 4: Contracts, Leases, Transfer of Title & Property Management",
+            "sectionId": "re-ch-04-sec-02",
+            "sectionHeading": "Purchase Contracts, Contingencies, Options, Equitable Title & Remedies",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "General Warranty Deed",
       "definition": "Strongest deed conveying title with full covenants warranting against defects arising throughout the entire history of the property.",
-      "unitId": "re-d4-contracts-title-mgmt"
+      "unitId": "re-d4-contracts-title-mgmt",
+      "id": "real-estate-salesperson-foundation-pilot-term-f7f411c06059b83c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "general warranty deed"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "re-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-04",
+            "chapterTitle": "Chapter 4: Contracts, Leases, Transfer of Title & Property Management",
+            "sectionId": "re-ch-04-sec-04",
+            "sectionHeading": "Transfer of Title: Deeds, Recording, Adverse Possession & Title Insurance",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Net Operating Income (NOI)",
       "definition": "Effective Gross Income minus Operating Expenses (strictly excluding mortgage debt service and income taxes), used to capitalize commercial value.",
-      "unitId": "re-d4-contracts-title-mgmt"
+      "unitId": "re-d4-contracts-title-mgmt",
+      "id": "real-estate-salesperson-foundation-pilot-term-bad227dc68482e91",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "net operating income (noi)",
+          "net operating income",
+          "noi"
+        ],
+        "occurrenceCount": 10,
+        "chapterIds": [
+          "re-ch-01",
+          "re-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "re-ch-01",
+            "chapterTitle": "Chapter 1: Property Ownership, Land Use Controls & Valuation/Appraisal",
+            "sectionId": "re-ch-01-sec-05",
+            "sectionHeading": "Appraisal Principles & Three Approaches (Sales Comparison, Cost & Income)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "re-ch-04",
+            "chapterTitle": "Chapter 4: Contracts, Leases, Transfer of Title & Property Management",
+            "sectionId": "re-ch-04-sec-05",
+            "sectionHeading": "Property Management & Income Investment Math (PGI, EGI, NOI, Cap Rate & 1031)",
+            "occurrences": 9
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7721,5 +8290,1642 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "re-diag-01-appraisal-triad",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "re-diag-01-appraisal-triad@re-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/real_estate_salesperson_foundation_pilot_learning_library.json#diagrams/re-diag-01-appraisal-triad",
+      "title": "Three Real Estate Appraisal Approaches & CBS/CIA Rule",
+      "caption": "Visual decision guide mapping property type to Sales Comparison (CBS/CIA), Cost Approach (Land + Repl - Dep), and Income Approach (GRM / IRV Cap Rate).",
+      "description": "Diagram showing three appraisal boxes: Sales Comparison for single-family homes adjusting comps via CBS subtract and CIA add; Cost Approach for special-use buildings summing land plus replacement minus depreciation; Income Approach for commercial properties computing Value equals NOI divided by Cap Rate.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "30"
+            },
+            "text": "Three Appraisal Approaches & Valuation Formulas"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "178",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "212",
+              "x": "24",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "130",
+              "y": "80"
+            },
+            "text": "1. Sales Comparison"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "130",
+              "y": "106"
+            },
+            "text": "Best: Homes & Vacant Land"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "130",
+              "y": "132"
+            },
+            "text": "Adjust COMP Only!"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "130",
+              "y": "158"
+            },
+            "text": "CBS: Comp Better = Subtract"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "130",
+              "y": "180"
+            },
+            "text": "CIA: Comp Inferior = Add"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#475569",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "130",
+              "y": "210"
+            },
+            "text": "Principle of Substitution"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f0fdf4",
+              "height": "178",
+              "rx": "10",
+              "stroke": "#15803d",
+              "stroke-width": "2",
+              "width": "212",
+              "x": "254",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "80"
+            },
+            "text": "2. Cost Approach"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "106"
+            },
+            "text": "Best: New / Public / Churches"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#15803d",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "132"
+            },
+            "text": "Land + (Repl - Dep)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "158"
+            },
+            "text": "NEVER depreciate land"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "180"
+            },
+            "text": "Physical / Func / External"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#475569",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "210"
+            },
+            "text": "External = Always Incurable"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "178",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "212",
+              "x": "484",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "590",
+              "y": "80"
+            },
+            "text": "3. Income Approach"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "590",
+              "y": "106"
+            },
+            "text": "Best: Rentals & Commercial"
+          },
+          {
+            "nodeId": "vector-node-0020",
+            "type": "text",
+            "attributes": {
+              "fill": "#a16207",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "590",
+              "y": "132"
+            },
+            "text": "Value = NOI / Cap Rate"
+          },
+          {
+            "nodeId": "vector-node-0021",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "590",
+              "y": "158"
+            },
+            "text": "1-4 Units: GRM x Mo. Rent"
+          },
+          {
+            "nodeId": "vector-node-0022",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "590",
+              "y": "180"
+            },
+            "text": "Lower Cap Rate = Higher Val"
+          },
+          {
+            "nodeId": "vector-node-0023",
+            "type": "text",
+            "attributes": {
+              "fill": "#475569",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "590",
+              "y": "210"
+            },
+            "text": "Exclude Debt Service in NOI"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Three Appraisal Approaches & Valuation Formulas"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "1. Sales Comparison"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Best: Homes & Vacant Land"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Adjust COMP Only!"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "CBS: Comp Better = Subtract"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "CIA: Comp Inferior = Add"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Principle of Substitution"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "2. Cost Approach"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Best: New / Public / Churches"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Land + (Repl - Dep)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "NEVER depreciate land"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Physical / Func / External"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "External = Always Incurable"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0018",
+          "text": "3. Income Approach"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0019",
+          "text": "Best: Rentals & Commercial"
+        },
+        {
+          "order": 16,
+          "nodeId": "vector-node-0020",
+          "text": "Value = NOI / Cap Rate"
+        },
+        {
+          "order": 17,
+          "nodeId": "vector-node-0021",
+          "text": "1-4 Units: GRM x Mo. Rent"
+        },
+        {
+          "order": 18,
+          "nodeId": "vector-node-0022",
+          "text": "Lower Cap Rate = Higher Val"
+        },
+        {
+          "order": 19,
+          "nodeId": "vector-node-0023",
+          "text": "Exclude Debt Service in NOI"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Three Real Estate Appraisal Approaches & CBS/CIA Rule",
+        "caption": "Visual decision guide mapping property type to Sales Comparison (CBS/CIA), Cost Approach (Land + Repl - Dep), and Income Approach (GRM / IRV Cap Rate).",
+        "description": "Diagram showing three appraisal boxes: Sales Comparison for single-family homes adjusting comps via CBS subtract and CIA add; Cost Approach for special-use buildings summing land plus replacement minus depreciation; Income Approach for commercial properties computing Value equals NOI divided by Cap Rate.",
+        "orderedLabels": [
+          "Three Appraisal Approaches & Valuation Formulas",
+          "1. Sales Comparison",
+          "Best: Homes & Vacant Land",
+          "Adjust COMP Only!",
+          "CBS: Comp Better = Subtract",
+          "CIA: Comp Inferior = Add",
+          "Principle of Substitution",
+          "2. Cost Approach",
+          "Best: New / Public / Churches",
+          "Land + (Repl - Dep)",
+          "NEVER depreciate land",
+          "Physical / Func / External",
+          "External = Always Incurable",
+          "3. Income Approach",
+          "Best: Rentals & Commercial",
+          "Value = NOI / Cap Rate",
+          "1-4 Units: GRM x Mo. Rent",
+          "Lower Cap Rate = Higher Val",
+          "Exclude Debt Service in NOI"
+        ],
+        "orderedText": "Title: Three Real Estate Appraisal Approaches & CBS/CIA Rule\n\nCaption: Visual decision guide mapping property type to Sales Comparison (CBS/CIA), Cost Approach (Land + Repl - Dep), and Income Approach (GRM / IRV Cap Rate).\n\nDescription: Diagram showing three appraisal boxes: Sales Comparison for single-family homes adjusting comps via CBS subtract and CIA add; Cost Approach for special-use buildings summing land plus replacement minus depreciation; Income Approach for commercial properties computing Value equals NOI divided by Cap Rate.\n\nDiagram labels in source reading order:\n1. Three Appraisal Approaches & Valuation Formulas\n2. 1. Sales Comparison\n3. Best: Homes & Vacant Land\n4. Adjust COMP Only!\n5. CBS: Comp Better = Subtract\n6. CIA: Comp Inferior = Add\n7. Principle of Substitution\n8. 2. Cost Approach\n9. Best: New / Public / Churches\n10. Land + (Repl - Dep)\n11. NEVER depreciate land\n12. Physical / Func / External\n13. External = Always Incurable\n14. 3. Income Approach\n15. Best: Rentals & Commercial\n16. Value = NOI / Cap Rate\n17. 1-4 Units: GRM x Mo. Rent\n18. Lower Cap Rate = Higher Val\n19. Exclude Debt Service in NOI"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "69ca4bc705e18b56b691eaa1ccff0f2be257c6173b840ac1d61d19bc6566287c",
+        "legacyMetadata": "2281c1a21fdc7711f6283a53186181ccc4d9f7038a14b30c357385ef06a63d7e",
+        "nativeVector": "62493a39dc560e36fb394f1a91a9d916df62f55a411c1a64024bd122804ffd51",
+        "orderedLabels": "64fca2e822e3466035c4399bb5f1da685c2b2d8bf6eeed27342de6ada398bd76",
+        "completeTextAlternative": "44891a3d4f1a10139e40809b07b4da2c666782a5ecc56629cda6e5d2f9afc019"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 23,
+        "projectedNodes": 23,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "re-diag-02-trid-closing-math",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "re-diag-02-trid-closing-math@re-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/real_estate_salesperson_foundation_pilot_learning_library.json#diagrams/re-diag-02-trid-closing-math",
+      "title": "TRID 3-Day Windows, LTV Base & Seller Net / Proration Flow",
+      "caption": "Timeline and calculation reference for TRID Loan Estimate (3 business days), Closing Disclosure (3 business days pre-close), LTV lower-of-two rule, Seller Net, and Arrears vs. Prepaid prorations.",
+      "description": "Diagram showing TRID 3-day Loan Estimate and Closing Disclosure checkpoints alongside core closing formulas: LTV on lower of price or appraisal, Discount Points equals 1% of loan, Seller Net Price equals Net plus Costs divided by 1 minus Commission Rate, and Arrears Debit Seller Credit Buyer.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "TRID Timelines & Real Estate Financing / Settlement Math"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "62",
+              "rx": "8",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "672",
+              "x": "24",
+              "y": "46"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "135",
+              "y": "72"
+            },
+            "text": "Loan Application"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "135",
+              "y": "92"
+            },
+            "text": "6 TRID Items Received"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "72"
+            },
+            "text": "Loan Estimate (LE)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "92"
+            },
+            "text": "<= 3 Business Days Post-App"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "585",
+              "y": "72"
+            },
+            "text": "Closing Disclosure (CD)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "585",
+              "y": "92"
+            },
+            "text": ">= 3 Business Days Pre-Close"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "114",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "124"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "LTV, Points & Amortization"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "LTV Base = LOWER(Price, Appraisal)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "1 Discount Point = 1% of LOAN Amount"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "216"
+            },
+            "text": "Mo. Int = (Current Bal x Rate) / 12"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "114",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "124"
+            }
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Seller Net & Prorations"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Price = (Net + Costs) / (1 - Comm%)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Arrears Tax: Debit Seller / Credit Buyer"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "216"
+            },
+            "text": "Prepaid Tax: Credit Seller / Debit Buyer"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "TRID Timelines & Real Estate Financing / Settlement Math"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Loan Application"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "6 TRID Items Received"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Loan Estimate (LE)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "<= 3 Business Days Post-App"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Closing Disclosure (CD)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": ">= 3 Business Days Pre-Close"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "LTV, Points & Amortization"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "LTV Base = LOWER(Price, Appraisal)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "1 Discount Point = 1% of LOAN Amount"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Mo. Int = (Current Bal x Rate) / 12"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Seller Net & Prorations"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0017",
+          "text": "Price = (Net + Costs) / (1 - Comm%)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0018",
+          "text": "Arrears Tax: Debit Seller / Credit Buyer"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0019",
+          "text": "Prepaid Tax: Credit Seller / Debit Buyer"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "TRID 3-Day Windows, LTV Base & Seller Net / Proration Flow",
+        "caption": "Timeline and calculation reference for TRID Loan Estimate (3 business days), Closing Disclosure (3 business days pre-close), LTV lower-of-two rule, Seller Net, and Arrears vs. Prepaid prorations.",
+        "description": "Diagram showing TRID 3-day Loan Estimate and Closing Disclosure checkpoints alongside core closing formulas: LTV on lower of price or appraisal, Discount Points equals 1% of loan, Seller Net Price equals Net plus Costs divided by 1 minus Commission Rate, and Arrears Debit Seller Credit Buyer.",
+        "orderedLabels": [
+          "TRID Timelines & Real Estate Financing / Settlement Math",
+          "Loan Application",
+          "6 TRID Items Received",
+          "Loan Estimate (LE)",
+          "<= 3 Business Days Post-App",
+          "Closing Disclosure (CD)",
+          ">= 3 Business Days Pre-Close",
+          "LTV, Points & Amortization",
+          "LTV Base = LOWER(Price, Appraisal)",
+          "1 Discount Point = 1% of LOAN Amount",
+          "Mo. Int = (Current Bal x Rate) / 12",
+          "Seller Net & Prorations",
+          "Price = (Net + Costs) / (1 - Comm%)",
+          "Arrears Tax: Debit Seller / Credit Buyer",
+          "Prepaid Tax: Credit Seller / Debit Buyer"
+        ],
+        "orderedText": "Title: TRID 3-Day Windows, LTV Base & Seller Net / Proration Flow\n\nCaption: Timeline and calculation reference for TRID Loan Estimate (3 business days), Closing Disclosure (3 business days pre-close), LTV lower-of-two rule, Seller Net, and Arrears vs. Prepaid prorations.\n\nDescription: Diagram showing TRID 3-day Loan Estimate and Closing Disclosure checkpoints alongside core closing formulas: LTV on lower of price or appraisal, Discount Points equals 1% of loan, Seller Net Price equals Net plus Costs divided by 1 minus Commission Rate, and Arrears Debit Seller Credit Buyer.\n\nDiagram labels in source reading order:\n1. TRID Timelines & Real Estate Financing / Settlement Math\n2. Loan Application\n3. 6 TRID Items Received\n4. Loan Estimate (LE)\n5. <= 3 Business Days Post-App\n6. Closing Disclosure (CD)\n7. >= 3 Business Days Pre-Close\n8. LTV, Points & Amortization\n9. LTV Base = LOWER(Price, Appraisal)\n10. 1 Discount Point = 1% of LOAN Amount\n11. Mo. Int = (Current Bal x Rate) / 12\n12. Seller Net & Prorations\n13. Price = (Net + Costs) / (1 - Comm%)\n14. Arrears Tax: Debit Seller / Credit Buyer\n15. Prepaid Tax: Credit Seller / Debit Buyer"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "3b0379414f44f8f2a264001e27cb0198f74802ab0575cda6f0f59704ac7083ea",
+        "legacyMetadata": "4613703286521cc90b780c598fb3e9b5a8d04b9454c8be800de3c898733c336e",
+        "nativeVector": "427f96a1f3d250099fad0882758ae00113e75685adc50da876214cd98c9cae76",
+        "orderedLabels": "58a08e6fc09bf1b80cf8bf17da70f9a4d736bd8f1b50fe4283263f75facee405",
+        "completeTextAlternative": "2b2e3704112f9071743ea4b1350ea9bce46655f5c55cc0438c7327ce08d47560"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 19,
+        "projectedNodes": 19,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "re-diag-03-agency-fair-housing",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "re-diag-03-agency-fair-housing@re-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/real_estate_salesperson_foundation_pilot_learning_library.json#diagrams/re-diag-03-agency-fair-housing",
+      "title": "Agency Fiduciary Matrix (OLD CAR) & Federal Fair Housing Map",
+      "caption": "Side-by-side matrix separating Client fiduciary duties (OLD CAR) from Customer honesty/latent-defect duties alongside the 7 Federal Fair Housing classes and 1866 zero-exemption rule.",
+      "description": "Diagram pairing Client OLD CAR duties (Obedience, Loyalty, Disclosure, Confidentiality, Accounting, Reasonable Care) and Customer duties (Honesty, Fairness, Latent Defects) with the 7 Federal Fair Housing classes (Race, Color, Religion, National Origin, Sex, Disability, Familial Status) plus Civil Rights Act of 1866 zero exemptions for race.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Agency Duties (OLD CAR) & Federal Fair Housing Protections"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "74"
+            },
+            "text": "Client vs. Customer Duties"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "CLIENT: OLD CAR"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Obedience (lawful) · Loyalty · Disclosure"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "144"
+            },
+            "text": "Confidentiality (survives!) · Accounting · Care"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "176"
+            },
+            "text": "CUSTOMER (3rd Party)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "Honesty · Fairness · Material/Latent Defects"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#475569",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Dual Agency requires WRITTEN consent of both"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#b91c1c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "74"
+            },
+            "text": "Federal Fair Housing & 1866 Act"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "102"
+            },
+            "text": "7 Protected Classes (1968/1974/1988)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Race · Color · Religion · National Origin"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Sex · Disability · Familial Status (<18)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "176"
+            },
+            "text": "Civil Rights Act of 1866"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "ZERO Exemptions for Race Discrimination"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#475569",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "Banned: Steering · Blockbusting · Redlining"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Agency Duties (OLD CAR) & Federal Fair Housing Protections"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Client vs. Customer Duties"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "CLIENT: OLD CAR"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Obedience (lawful) · Loyalty · Disclosure"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Confidentiality (survives!) · Accounting · Care"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "CUSTOMER (3rd Party)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Honesty · Fairness · Material/Latent Defects"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Dual Agency requires WRITTEN consent of both"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Federal Fair Housing & 1866 Act"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "7 Protected Classes (1968/1974/1988)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Race · Color · Religion · National Origin"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Sex · Disability · Familial Status (<18)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Civil Rights Act of 1866"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "ZERO Exemptions for Race Discrimination"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Banned: Steering · Blockbusting · Redlining"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Agency Fiduciary Matrix (OLD CAR) & Federal Fair Housing Map",
+        "caption": "Side-by-side matrix separating Client fiduciary duties (OLD CAR) from Customer honesty/latent-defect duties alongside the 7 Federal Fair Housing classes and 1866 zero-exemption rule.",
+        "description": "Diagram pairing Client OLD CAR duties (Obedience, Loyalty, Disclosure, Confidentiality, Accounting, Reasonable Care) and Customer duties (Honesty, Fairness, Latent Defects) with the 7 Federal Fair Housing classes (Race, Color, Religion, National Origin, Sex, Disability, Familial Status) plus Civil Rights Act of 1866 zero exemptions for race.",
+        "orderedLabels": [
+          "Agency Duties (OLD CAR) & Federal Fair Housing Protections",
+          "Client vs. Customer Duties",
+          "CLIENT: OLD CAR",
+          "Obedience (lawful) · Loyalty · Disclosure",
+          "Confidentiality (survives!) · Accounting · Care",
+          "CUSTOMER (3rd Party)",
+          "Honesty · Fairness · Material/Latent Defects",
+          "Dual Agency requires WRITTEN consent of both",
+          "Federal Fair Housing & 1866 Act",
+          "7 Protected Classes (1968/1974/1988)",
+          "Race · Color · Religion · National Origin",
+          "Sex · Disability · Familial Status (<18)",
+          "Civil Rights Act of 1866",
+          "ZERO Exemptions for Race Discrimination",
+          "Banned: Steering · Blockbusting · Redlining"
+        ],
+        "orderedText": "Title: Agency Fiduciary Matrix (OLD CAR) & Federal Fair Housing Map\n\nCaption: Side-by-side matrix separating Client fiduciary duties (OLD CAR) from Customer honesty/latent-defect duties alongside the 7 Federal Fair Housing classes and 1866 zero-exemption rule.\n\nDescription: Diagram pairing Client OLD CAR duties (Obedience, Loyalty, Disclosure, Confidentiality, Accounting, Reasonable Care) and Customer duties (Honesty, Fairness, Latent Defects) with the 7 Federal Fair Housing classes (Race, Color, Religion, National Origin, Sex, Disability, Familial Status) plus Civil Rights Act of 1866 zero exemptions for race.\n\nDiagram labels in source reading order:\n1. Agency Duties (OLD CAR) & Federal Fair Housing Protections\n2. Client vs. Customer Duties\n3. CLIENT: OLD CAR\n4. Obedience (lawful) · Loyalty · Disclosure\n5. Confidentiality (survives!) · Accounting · Care\n6. CUSTOMER (3rd Party)\n7. Honesty · Fairness · Material/Latent Defects\n8. Dual Agency requires WRITTEN consent of both\n9. Federal Fair Housing & 1866 Act\n10. 7 Protected Classes (1968/1974/1988)\n11. Race · Color · Religion · National Origin\n12. Sex · Disability · Familial Status (<18)\n13. Civil Rights Act of 1866\n14. ZERO Exemptions for Race Discrimination\n15. Banned: Steering · Blockbusting · Redlining"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "2a9d1a07a477b73b81b0381b85bc142d28e995c919fb73dc0f4200f24f288ddc",
+        "legacyMetadata": "326470e915235b672223091f8477916b9d55943e300c0ef98ba3711642a27649",
+        "nativeVector": "c02fdbfcac55012dd9d81e6e0c8228cc10bdf516a2376ac69f259925af99e7c5",
+        "orderedLabels": "a10b20e60f5f5f5e98ee605012fdf5cc01e4f4b6bb9712962badd247ad21e68a",
+        "completeTextAlternative": "f733f3851ddd639f0afacb2c7ad3f6d5ea2807e5252c2c01ff69a655607623a6"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "re-diag-04-deeds-noi-waterfall",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "re-diag-04-deeds-noi-waterfall@re-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/real_estate_salesperson_foundation_pilot_learning_library.json#diagrams/re-diag-04-deeds-noi-waterfall",
+      "title": "Deed Warranty Ladder & Commercial NOI Income Waterfall",
+      "caption": "Visual comparison ranking the four primary deeds by warranty strength alongside the PGI-to-EGI-to-NOI-to-Value commercial income waterfall.",
+      "description": "Diagram showing Deed Warranty Ladder from General Warranty (strongest, all history) down through Special Warranty (grantor tenure), Bargain and Sale, to Quitclaim (zero warranties), alongside the Income Waterfall: PGI minus Vacancy plus Other equals EGI, minus Operating Expenses (no debt service) equals NOI, divided by Cap Rate equals Value.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Deed Warranty Ladder & Commercial NOI Waterfall"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "74"
+            },
+            "text": "Deed Protection (High to Low)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "102"
+            },
+            "text": "1. General Warranty (All History)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "130"
+            },
+            "text": "2. Special Warranty (Grantor Tenure Only)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "158"
+            },
+            "text": "3. Bargain & Sale (Implies Ownership)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "186"
+            },
+            "text": "4. Quitclaim (Zero Warranties / Clouds)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#475569",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Transfers at Delivery & Acceptance; Record = Notice"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "74"
+            },
+            "text": "Commercial Income Waterfall"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "102"
+            },
+            "text": "PGI (100% Occupancy Rent)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "126"
+            },
+            "text": "- Vacancy/Loss + Other Income = EGI"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "150"
+            },
+            "text": "- Operating Expenses (NO Mortgage!)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "176"
+            },
+            "text": "= Net Operating Income (NOI)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Value = NOI / Cap Rate"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#475569",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "224"
+            },
+            "text": "Cash Flow = NOI - Debt Service"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Deed Warranty Ladder & Commercial NOI Waterfall"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Deed Protection (High to Low)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "1. General Warranty (All History)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "2. Special Warranty (Grantor Tenure Only)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "3. Bargain & Sale (Implies Ownership)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "4. Quitclaim (Zero Warranties / Clouds)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Transfers at Delivery & Acceptance; Record = Notice"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Commercial Income Waterfall"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "PGI (100% Occupancy Rent)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "- Vacancy/Loss + Other Income = EGI"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "- Operating Expenses (NO Mortgage!)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "= Net Operating Income (NOI)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Value = NOI / Cap Rate"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Cash Flow = NOI - Debt Service"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Deed Warranty Ladder & Commercial NOI Income Waterfall",
+        "caption": "Visual comparison ranking the four primary deeds by warranty strength alongside the PGI-to-EGI-to-NOI-to-Value commercial income waterfall.",
+        "description": "Diagram showing Deed Warranty Ladder from General Warranty (strongest, all history) down through Special Warranty (grantor tenure), Bargain and Sale, to Quitclaim (zero warranties), alongside the Income Waterfall: PGI minus Vacancy plus Other equals EGI, minus Operating Expenses (no debt service) equals NOI, divided by Cap Rate equals Value.",
+        "orderedLabels": [
+          "Deed Warranty Ladder & Commercial NOI Waterfall",
+          "Deed Protection (High to Low)",
+          "1. General Warranty (All History)",
+          "2. Special Warranty (Grantor Tenure Only)",
+          "3. Bargain & Sale (Implies Ownership)",
+          "4. Quitclaim (Zero Warranties / Clouds)",
+          "Transfers at Delivery & Acceptance; Record = Notice",
+          "Commercial Income Waterfall",
+          "PGI (100% Occupancy Rent)",
+          "- Vacancy/Loss + Other Income = EGI",
+          "- Operating Expenses (NO Mortgage!)",
+          "= Net Operating Income (NOI)",
+          "Value = NOI / Cap Rate",
+          "Cash Flow = NOI - Debt Service"
+        ],
+        "orderedText": "Title: Deed Warranty Ladder & Commercial NOI Income Waterfall\n\nCaption: Visual comparison ranking the four primary deeds by warranty strength alongside the PGI-to-EGI-to-NOI-to-Value commercial income waterfall.\n\nDescription: Diagram showing Deed Warranty Ladder from General Warranty (strongest, all history) down through Special Warranty (grantor tenure), Bargain and Sale, to Quitclaim (zero warranties), alongside the Income Waterfall: PGI minus Vacancy plus Other equals EGI, minus Operating Expenses (no debt service) equals NOI, divided by Cap Rate equals Value.\n\nDiagram labels in source reading order:\n1. Deed Warranty Ladder & Commercial NOI Waterfall\n2. Deed Protection (High to Low)\n3. 1. General Warranty (All History)\n4. 2. Special Warranty (Grantor Tenure Only)\n5. 3. Bargain & Sale (Implies Ownership)\n6. 4. Quitclaim (Zero Warranties / Clouds)\n7. Transfers at Delivery & Acceptance; Record = Notice\n8. Commercial Income Waterfall\n9. PGI (100% Occupancy Rent)\n10. - Vacancy/Loss + Other Income = EGI\n11. - Operating Expenses (NO Mortgage!)\n12. = Net Operating Income (NOI)\n13. Value = NOI / Cap Rate\n14. Cash Flow = NOI - Debt Service"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "f5c7687aa4421d9f23137942f207496c0943a5910514c56f00674bddf2143ae3",
+        "legacyMetadata": "2b38a303b31b1f4e9e43edb86996c010171f3d7f259585c95edb5bcdc5376c73",
+        "nativeVector": "fed5cf3fbc9c49bed4cf843c38fdcd80e6f1475f0eb41e7f03467b566ea5f352",
+        "orderedLabels": "1c6e02aa268e600d6f46719ed5594dec430f8678502b81d45fe299f725331eb9",
+        "completeTextAlternative": "33b9c62a36dba84280d0c8ccc5e2bc14d6547b2da193372aa7beb2dcd7017665"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 17,
+        "projectedNodes": 17,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

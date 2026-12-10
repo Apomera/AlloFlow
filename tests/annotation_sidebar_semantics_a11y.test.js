@@ -56,8 +56,9 @@ describe('Annotation Suite sidebar accessibility', () => {
   it('names the panel and makes its scrollable list keyboard reachable', () => {
     expect(source).toContain('aria-labelledby="annotation-list-title"');
     expect(source).toContain('<h2 id="annotation-list-title"');
-    expect(source).toContain('role="group" aria-label="Filter annotations"');
-    expect(source).toContain('role="list" aria-label="Annotations" tabIndex={0}');
+    // 0a7ad5f051 routed these labels through tr() for translation.
+    expect(source).toContain('role="group" aria-label={tr("annotation.ui.filter_annotations", "Filter annotations")}');
+    expect(source).toContain('role="list" aria-label={tr("annotation.ui.annotations", "Annotations")} tabIndex={0}');
   });
 
   it('uses 24px minimums for the formerly undersized sidebar and editor controls', () => {

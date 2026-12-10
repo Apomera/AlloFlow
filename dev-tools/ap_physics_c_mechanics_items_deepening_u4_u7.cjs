@@ -18,9 +18,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A 60 kg astronaut stands at rest on the left end of a stationary 180 kg uniform platform of length 8.0 m floating in free space. If the astronaut walks smoothly to the right end, how far and in which direction does the platform shift?',
     '2.0 m to the left',
     [
-      '2.67 m to the left (divides by 180 only)',
-      '6.0 m to the left (swaps the two masses)',
-      '2.0 m to the right (matches walk direction)',
+      '2.67 m to the left',
+      '6.0 m to the left',
+      '2.0 m to the right',
     ],
     'With zero external force, the system center of mass stays fixed: m_a (L - d) = m_p d -> 60(8 - d) = 180 d -> 480 = 240 d -> d = 2.0 m to the left.',
     [
@@ -30,11 +30,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     ]),
   item(4, '4.1', 'SP2', 'hard', 'calculate',
     'A 2.0 kg shell is launched at 30 m/s at 53.1 degrees (sin = 0.8, cos = 0.6, g = 10 m/s^2). At its apex it explodes into two equal 1.0 kg halves; one half drops straight down from rest. Where does the other half land relative to the launch point?',
-    '129.6 m from launch (1.5 times full range)',
+    '129.6 m from launch',
     [
-      '86.4 m from launch (original landing point)',
-      '172.8 m from launch (2.0 times full range)',
-      '64.8 m from launch (0.75 times full range)',
+      '86.4 m from launch',
+      '172.8 m from launch',
+      '64.8 m from launch',
     ],
     'Full range of the intact center of mass is R = v_x (2 v_y / g) = 18 * 4.8 = 86.4 m; one half lands at R/2 = 43.2 m, so by (43.2 + x_2)/2 = 86.4, the second half lands at x_2 = 129.6 m = 1.5 R.',
     [
@@ -46,9 +46,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A 0.50 kg puck initially moving at -4.0 m/s receives a variable impulse F(t) = 15 t^2 - 10 t N from t = 0 to t = 2.0 s. What is the puck final velocity at t = 2.0 s?',
     'positive 36.0 m/s',
     [
-      'positive 40.0 m/s (drops initial velocity)',
-      'positive 20.0 m/s (forgets to divide by m)',
-      'positive 44.0 m/s (adds +4 instead of -4)',
+      'positive 40.0 m/s',
+      'positive 20.0 m/s',
+      'positive 44.0 m/s',
     ],
     'Impulse is J = int_0^2 (15 t^2 - 10 t) dt = [5 t^3 - 5 t^2]_0^2 = 40 - 20 = +20 N s; velocity change is dv = J / m = 20 / 0.50 = +40 m/s, so v_f = -4.0 + 40.0 = +36.0 m/s.',
     [
@@ -60,9 +60,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A damped impact bumper exerts force F(t) = 40 e^(-5 t) N for t >= 0 on a 2.0 kg cart initially at rest. What total momentum impulse does the bumper impart as t approaches infinity?',
     '8.0 N s',
     [
-      '200 N s (multiplies 40 by decay rate 5)',
-      '4.0 N s (divides impulse by mass 2 kg)',
-      '16.0 N s (doubles the exponential area)',
+      '200 N s',
+      '4.0 N s',
+      '16.0 N s',
     ],
     'Evaluating the improper integral gives J = int_0^inf 40 e^(-5 t) dt = 40 / 5 = 8.0 N s (accelerating the 2.0 kg cart asymptotically to 4.0 m/s).',
     [
@@ -74,9 +74,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A compressed spring of stiffness k = 600 N/m is compressed by 0.20 m between a 1.0 kg cart and a 3.0 kg cart at rest on a frictionless track. After release, what kinetic energy does the lighter 1.0 kg cart carry away?',
     '9.0 J',
     [
-      '6.0 J (splits spring energy 50/50)',
-      '3.0 J (assigns smaller share to 1 kg)',
-      '12.0 J (gives 100% of spring energy)',
+      '6.0 J',
+      '3.0 J',
+      '12.0 J',
     ],
     'Stored spring energy is U = (1/2)(600)(0.04) = 12.0 J; with equal opposite momenta p_1 = p_2, kinetic energy splits inversely with mass: K_1 = (m_2 / (m_1 + m_2)) U = (3/4)(12.0) = 9.0 J.',
     [
@@ -88,9 +88,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A rocket in deep space burns fuel at constant exhaust speed v_ex = 2500 m/s relative to the rocket. If its initial mass is m_0 = e^2 m_f (about 7.39 times dry mass m_f), what total speed gain dv does it achieve starting from rest?',
     '5000 m/s',
     [
-      '2500 m/s (assumes ln(m_0/m_f) equals 1)',
-      '1250 m/s (divides v_ex by exponent 2)',
-      '18470 m/s (uses m_0/m_f without log)',
+      '2500 m/s',
+      '1250 m/s',
+      '18470 m/s',
     ],
     'By the Tsiolkovsky rocket equation derived from m dv = -v_ex dm, Delta v = v_ex ln(m_0 / m_f) = 2500 ln(e^2) = 2500 * 2 = 5000 m/s.',
     [
@@ -102,9 +102,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'Sand drops vertically at steady mass rate dm/dt = 0.50 kg/s onto a horizontal conveyor belt maintained at constant speed v = 4.0 m/s. What horizontal driving force F must the belt motor supply (ignoring bearing friction)?',
     '2.0 N',
     [
-      '1.0 N (uses kinetic energy rate / v)',
-      '4.0 N (doubles momentum transfer rate)',
-      '0.0 N (belt speed stays constant)',
+      '1.0 N',
+      '4.0 N',
+      '0.0 N',
     ],
     'Each kilogram of falling sand enters with zero horizontal velocity and is accelerated to v = 4.0 m/s, requiring horizontal force F = dP_x/dt = v (dm/dt) = (4.0)(0.50) = 2.0 N (half of motor power F v = 8 W heats the sand via friction).',
     [
@@ -116,9 +116,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'In a 1D head-on elastic collision, a 3.0 kg glider moving at +8.0 m/s strikes a 1.0 kg glider moving at -4.0 m/s. What is the post-collision velocity of the 1.0 kg glider?',
     'positive 14.0 m/s',
     [
-      'positive 10.0 m/s (adds speeds directly)',
-      'positive 2.0 m/s (uses final 3 kg speed)',
-      'positive 5.0 m/s (uses center-of-mass v)',
+      'positive 10.0 m/s',
+      'positive 2.0 m/s',
+      'positive 5.0 m/s',
     ],
     'Center-of-mass velocity is v_cm = (3*8 + 1*(-4)) / 4 = +5.0 m/s; in any 1D elastic collision each body reflects across v_cm: v_2f = 2 v_cm - v_2i = 2(5.0) - (-4.0) = +14.0 m/s (and v_1f = +2.0 m/s).',
     [
@@ -130,9 +130,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A 2.0 kg clay sphere traveling east at 6.0 m/s collides and sticks to a 3.0 kg clay sphere traveling north at 3.0 m/s on a frictionless air table. What is the speed of the combined 5.0 kg lump?',
     '3.0 m/s',
     [
-      '4.2 m/s (averages scalar momenta)',
-      '15.0 m/s (reports total momentum magnitude)',
-      '1.8 m/s (keeps north component only)',
+      '4.2 m/s',
+      '15.0 m/s',
+      '1.8 m/s',
     ],
     'Orthogonal momentum components are p_x = 12 kg m/s and p_y = 9 kg m/s, so |P_tot| = sqrt(12^2 + 9^2) = 15 kg m/s and combined speed is 15 / 5.0 = 3.0 m/s.',
     [
@@ -142,11 +142,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     ]),
   item(4, '4.4', 'SP2', 'hard', 'calculate',
     'A 1.0 kg block moving at 10 m/s collides head-on with an initially stationary 4.0 kg block attached to a relaxed horizontal spring (k = 400 N/m) on a frictionless table. What maximum spring compression occurs during the interaction?',
-    '0.447 m (1/sqrt(5) m)',
+    '0.447 m',
     [
-      '0.500 m (converts 100% of initial KE)',
-      '0.224 m (drops factor 2 in spring U)',
-      '0.200 m (forgets final square root)',
+      '0.500 m',
+      '0.224 m',
+      '0.200 m',
     ],
     'At maximum compression both blocks share v_cm = 10 / 5 = 2.0 m/s; internal KE converted to spring energy is (1/2)(1)(100) - (1/2)(5)(4) = 50 - 10 = 40 J, so (1/2)(400) x^2 = 40 -> x^2 = 0.20 -> x = 1/sqrt(5) ~ 0.447 m.',
     [
@@ -160,9 +160,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A centrifuge rotor starts from rest at theta = 0 with angular acceleration alpha(t) = 6 t - 1.5 t^2 rad/s^2 for 0 <= t <= 4.0 s. What is its angular speed omega at t = 4.0 s?',
     '16.0 rad/s',
     [
-      '48.0 rad/s (drops negative cubic term)',
-      '0.0 rad/s (evaluates alpha(4) instead)',
-      '32.0 rad/s (forgets 1/3 integral factor)',
+      '48.0 rad/s',
+      '0.0 rad/s',
+      '32.0 rad/s',
     ],
     'Integrating from rest yields omega(t) = int_0^t (6 u - 1.5 u^2) du = 3 t^2 - 0.5 t^3; evaluating at t = 4.0 s gives 3(16) - 0.5(64) = 48 - 32 = 16.0 rad/s.',
     [
@@ -174,9 +174,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A precision flywheel decelerates according to omega(t) = 20 e^(-0.4 t) rad/s for t >= 0. What total angular displacement Delta theta does the flywheel sweep out before asymptotically stopping?',
     '50 rad',
     [
-      '8.0 rad (multiplies 20 by decay 0.4)',
-      '25 rad (inserts spurious factor 1/2)',
-      '100 rad (doubles exponential integral)',
+      '8.0 rad',
+      '25 rad',
+      '100 rad',
     ],
     'Integrating angular velocity to infinity yields Delta theta = int_0^inf 20 e^(-0.4 t) dt = 20 / 0.4 = 50 rad (about 7.96 revolutions).',
     [
@@ -200,11 +200,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     ]),
   item(5, '5.2', 'SP2', 'moderate', 'calculate',
     'A belt drives two connected pulleys without slipping: Pulley A has radius 0.15 m and angular speed 24 rad/s, while Pulley B has radius 0.45 m. What is the ratio of rim centripetal acceleration a_{c,A} / a_{c,B}?',
-    '3.0 (smaller pulley has 3x larger a_c)',
+    '3.0',
     [
-      '1/3 (scales directly with radius r)',
-      '9.0 (squares the radius ratio 3:1)',
-      '1.0 (equal belt speed means equal a_c)',
+      '1/3',
+      '9.0',
+      '1.0',
     ],
     'Both rims share identical belt speed v = 3.6 m/s; since a_c = v^2 / r, rim centripetal acceleration scales inversely with radius, giving a_{c,A} / a_{c,B} = r_B / r_A = 0.45 / 0.15 = 3.0.',
     [
@@ -230,9 +230,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A wrench handle lies along the +x-axis from the bolt at (0, 0) to (0.40, 0) m, where a mechanic pulls with 50 N at 150 degrees counterclockwise from +x (sin 150 = 0.50, cos 150 = -0.866). What is the torque magnitude about the bolt?',
     '10.0 N m',
     [
-      '17.3 N m (uses cosine instead of sine)',
-      '20.0 N m (ignores 150-degree angle)',
-      '5.0 N m (halves the lever arm twice)',
+      '17.3 N m',
+      '20.0 N m',
+      '5.0 N m',
     ],
     'Only the perpendicular component F sin(150) = 50(0.50) = 25 N creates torque about the bolt, yielding tau = r F sin(150) = (0.40 m)(25 N) = 10.0 N m.',
     [
@@ -244,9 +244,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A thin rod lies along [0, L] with quadratic linear mass density lambda(x) = c x^2 and total mass M. What is its rotational inertia I_0 about an axis perpendicular to the rod at x = 0?',
     '(3/5) M L^2',
     [
-      '(1/3) M L^2 (uses uniform-rod formula)',
-      '(1/2) M L^2 (uses linear density c x)',
-      '(3/4) M L^2 (computes x_cm / L instead)',
+      '(1/3) M L^2',
+      '(1/2) M L^2',
+      '(3/4) M L^2',
     ],
     'Total mass is M = int_0^L c x^2 dx = c L^3 / 3 -> c = 3 M / L^3; rotational inertia is I_0 = int_0^L c x^4 dx = c L^5 / 5 = (3 M / L^3)(L^5 / 5) = (3/5) M L^2.',
     [
@@ -258,9 +258,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A flat annular washer of uniform areal density sigma has inner radius a, outer radius b = 2 a, and total mass M. What is its rotational inertia about its central symmetry axis?',
     '(5/2) M a^2',
     [
-      '(3/2) M a^2 (subtracts b^2 - a^2 instead)',
-      '(2) M a^2 (treats as solid disk radius 2a)',
-      '(5/4) M a^2 (divides by 4 instead of 2)',
+      '(3/2) M a^2',
+      '(2) M a^2',
+      '(5/4) M a^2',
     ],
     'For a uniform annulus I = (1/2) M (a^2 + b^2); substituting b = 2 a gives I = (1/2) M (a^2 + 4 a^2) = (5/2) M a^2 (which equals (5/8) M b^2).',
     [
@@ -272,9 +272,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A uniform thin square plate of mass M and side L has rotational inertia I_cm = (1/6) M L^2 about an axis perpendicular to the plate through its center. By the Parallel-Axis Theorem, what is I about a perpendicular axis through one corner?',
     '(2/3) M L^2',
     [
-      '(5/12) M L^2 (shifts by L/2 to an edge)',
-      '(7/6) M L^2 (uses full side L as shift d)',
-      '(1/3) M L^2 (omits one half-side squared)',
+      '(5/12) M L^2',
+      '(7/6) M L^2',
+      '(1/3) M L^2',
     ],
     'Distance squared from center to a corner is d^2 = (L/2)^2 + (L/2)^2 = L^2 / 2; shifting via I = I_cm + M d^2 yields (1/6 + 1/2) M L^2 = (4/6) M L^2 = (2/3) M L^2.',
     [
@@ -286,9 +286,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A uniform 6.0 m horizontal beam of weight 200 N rests on two supports: Support A at the left end (x = 0) and Support B at x = 4.0 m. A 100 N crate sits at the overhanging right tip (x = 6.0 m). What is the upward normal force at Support B?',
     '300 N',
     [
-      '150 N (splits 300 N weight equally)',
-      '200 N (ignores the overhanging crate)',
-      '400 N (uses wrong lever arm for beam)',
+      '150 N',
+      '200 N',
+      '400 N',
     ],
     'Taking torques about Support A (x = 0): 4.0 N_B = 200(3.0) + 100(6.0) = 600 + 600 = 1200 N m -> N_B = 300 N (leaving N_A = 0 N, right at the tipping threshold!).',
     [
@@ -298,11 +298,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     ]),
   item(5, '5.5', 'SP2', 'hard', 'calculate',
     'A uniform ladder of mass M and length L leans at angle 45 degrees against a frictionless vertical wall on a rough horizontal floor (tan 45 = 1). What minimum static friction coefficient mu_s at the floor prevents the ladder from slipping?',
-    '0.50 (1/2)',
+    '0.50',
     [
-      '1.00 (places weight at top tip of ladder)',
-      '0.25 (halves the horizontal wall reaction)',
-      '0.71 (uses sin 45 instead of 1/(2 tan 45))',
+      '1.00',
+      '0.25',
+      '0.71',
     ],
     'Torques about the floor contact give N_wall L sin(45) = M g (L/2) cos(45) -> N_wall = M g / (2 tan 45) = 0.50 M g; horizontal balance requires f_s = N_wall <= mu_s M g -> mu_s >= 0.50.',
     [
@@ -314,9 +314,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A solid uniform cylindrical reel of mass M = 4.0 kg and radius R = 0.20 m is mounted on a fixed frictionless horizontal axle (I = (1/2) M R^2). A rope wrapped around its rim is pulled with constant tension T = 12 N. What is its angular acceleration alpha?',
     '30 rad/s^2',
     [
-      '15 rad/s^2 (uses hoop inertia M R^2)',
-      '60 rad/s^2 (drops radius factor R)',
-      '6.0 rad/s^2 (reports rim linear a = T/M)',
+      '15 rad/s^2',
+      '60 rad/s^2',
+      '6.0 rad/s^2',
     ],
     'Rotational Newton second law gives alpha = tau / I = (T R) / ((1/2) M R^2) = 2 T / (M R) = 2(12) / (4.0 * 0.20) = 24 / 0.80 = 30 rad/s^2.',
     [
@@ -328,9 +328,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A hanging 4.0 kg block pulls a rope unwound from a fixed-axle solid cylindrical flywheel of mass M = 8.0 kg and radius R (I = (1/2) M R^2, g = 10 m/s^2). What is the downward acceleration of the 4.0 kg block?',
     '5.0 m/s^2',
     [
-      '3.33 m/s^2 (uses full 8 kg in denominator)',
-      '10.0 m/s^2 (ignores flywheel inertia)',
-      '2.50 m/s^2 (uses 2 M for flywheel term)',
+      '3.33 m/s^2',
+      '10.0 m/s^2',
+      '2.50 m/s^2',
     ],
     'Solving m g - T = m a and T R = ((1/2) M R^2)(a / R) -> T = (M / 2) a yields a = m g / (m + M / 2) = 40 / (4 + 4) = 5.0 m/s^2.',
     [
@@ -342,9 +342,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A uniform yo-yo modeled as a solid disk (I_cm = (1/2) M R^2) unwinds vertically downward from a string wrapped around its outer rim R (g = 10 m/s^2). What is the string tension T as a fraction of weight M g?',
     '(1/3) M g',
     [
-      '(2/3) M g (confuses T with M a_cm)',
-      '(1/2) M g (uses hoop inertia beta = 1)',
-      '(1/4) M g (uses sphere beta = 2/5 wrong)',
+      '(2/3) M g',
+      '(1/2) M g',
+      '(1/4) M g',
     ],
     'Unwinding acceleration is a = g / (1 + beta) = g / (1 + 1/2) = (2/3) g; substituting into M g - T = M a gives T = M g - (2/3) M g = (1/3) M g.',
     [
@@ -354,11 +354,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     ]),
   item(5, '5.6', 'SP3', 'moderate', 'argue',
     'A uniform horizontal bar of mass M and length L is pivoted at its left end and released from rest. At the instant of release, what is the upward vertical hinge force F_y exerted by the pivot on the bar?',
-    '(1/4) M g (strictly less than M g)',
+    '(1/4) M g',
     [
-      '1.00 M g (supports full static weight)',
-      '0.00 M g (bar falls freely at release)',
-      '(3/4) M g (confuses F_y with M a_cm)',
+      '1.00 M g',
+      '0.00 M g',
+      '(3/4) M g',
     ],
     'Initial angular acceleration is alpha = (M g L / 2) / (M L^2 / 3) = 3 g / (2 L), so the center of mass accelerates downward at a_cm = (L/2) alpha = (3/4) g; Newton second law M g - F_y = M a_cm gives F_y = (1/4) M g.',
     [
@@ -370,11 +370,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
   // ===================== UNIT 6: ENERGY & MOMENTUM OF ROTATING SYSTEMS (+10 items, Topics 6.1-6.6) =====================
   item(6, '6.1', 'SP2', 'moderate', 'calculate',
     'A uniform thin rod of mass M = 3.0 kg and length L = 2.0 m hangs vertically at rest from a frictionless ceiling hinge (I_hinge = M L^2 / 3, g = 10 m/s^2). What minimum angular speed omega_0 at the bottom lets its center of mass barely reach directly above the hinge (180 degrees)?',
-    'sqrt(30) rad/s (about 5.48 rad/s)',
+    'sqrt(30) rad/s',
     [
-      'sqrt(15) rad/s (lifts COM by L instead of 2L/2)',
-      'sqrt(60) rad/s (uses full tip rise 2L = 4 m)',
-      'sqrt(20) rad/s (uses rod COM inertia ML^2/12)',
+      'sqrt(15) rad/s',
+      'sqrt(60) rad/s',
+      'sqrt(20) rad/s',
     ],
     'Rotating 180 degrees raises the center of mass by Delta h = L = 2.0 m; setting (1/2)(M L^2 / 3) omega_0^2 = M g L gives omega_0^2 = 6 g / L = 60 / 2 = 30 -> omega_0 = sqrt(30) rad/s.',
     [
@@ -384,11 +384,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     ]),
   item(6, '6.2', 'SP2', 'moderate', 'calculate',
     'A robotic arm joint exerts angle-dependent torque tau(theta) = 8 + 6 theta N m from theta = 0 to theta = 3.0 rad on a flywheel (I = 2.0 kg m^2) starting from rest. What is its angular speed at theta = 3.0 rad?',
-    'sqrt(51) rad/s (about 7.14 rad/s)',
+    'sqrt(51) rad/s',
     [
-      'sqrt(25.5) rad/s (omits factor 2 in K_rot)',
-      'sqrt(78) rad/s (misintegrates 6 theta)',
-      '51 rad/s (reports rotational work in J)',
+      'sqrt(25.5) rad/s',
+      'sqrt(78) rad/s',
+      '51 rad/s',
     ],
     'Rotational work is W = int_0^3 (8 + 6 theta) dtheta = [8 theta + 3 theta^2]_0^3 = 24 + 27 = 51 J; setting (1/2)(2.0) omega^2 = 51 J gives omega = sqrt(51) rad/s.',
     [
@@ -400,9 +400,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A motor drives a constant load torque of 15 N m against a rotating shaft spinning at steady 40 rad/s. What mechanical power is the motor delivering to the shaft?',
     '600 W',
     [
-      '300 W (inserts spurious 1/2 KE prefactor)',
-      '1200 W (doubles torque-velocity product)',
-      '0.375 W (divides torque by angular speed)',
+      '300 W',
+      '1200 W',
+      '0.375 W',
     ],
     'Instantaneous rotational mechanical power delivered by a steady torque along the spin axis equals the product P = tau omega = (15 N m)(40 rad/s) = 600 W.',
     [
@@ -414,9 +414,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A flywheel (I = 4.0 kg m^2) initially spins at 2.0 rad/s when a variable motor torque tau(t) = 12 t - 3 t^2 N m acts from t = 0 to t = 4.0 s. What is the flywheel angular speed at t = 4.0 s?',
     '10.0 rad/s',
     [
-      '8.0 rad/s (drops initial 2.0 rad/s spin)',
-      '32.0 rad/s (forgets to divide by I = 4)',
-      '18.0 rad/s (drops negative cubic term)',
+      '8.0 rad/s',
+      '32.0 rad/s',
+      '18.0 rad/s',
     ],
     'Angular impulse is Delta L = int_0^4 (12 t - 3 t^2) dt = [6 t^2 - t^3]_0^4 = 96 - 64 = 32 N m s; thus Delta omega = 32 / 4.0 = 8.0 rad/s, giving omega_f = 2.0 + 8.0 = 10.0 rad/s.',
     [
@@ -428,9 +428,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A horizontal turntable disk (I_1 = 6.0 kg m^2) spins freely at 5.0 rad/s when a second stationary concentric disk (I_2 = 4.0 kg m^2) drops vertically onto it and locks in rotation. How much rotational kinetic energy is lost to friction?',
     '30.0 J',
     [
-      '45.0 J (reports final kinetic energy)',
-      '75.0 J (reports initial kinetic energy)',
-      '0.0 J (claims energy stays conserved)',
+      '45.0 J',
+      '75.0 J',
+      '0.0 J',
     ],
     'Conserving angular momentum gives omega_f = (6*5) / (6 + 4) = 3.0 rad/s; initial K_i = (1/2)(6)(25) = 75 J and final K_f = (1/2)(10)(9) = 45 J, so thermal loss is 75 - 45 = 30.0 J.',
     [
@@ -442,9 +442,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A uniform rod of mass M = 4.0 kg and length L = 2.0 m floats free in space (no pivot, I_cm = M L^2 / 12). A 1.0 kg putty ball moving perpendicular to the rod at v_0 = 5.0 m/s strikes and sticks to its tip. What is the linear speed v_cm of the combined system center of mass?',
     '1.0 m/s',
     [
-      '1.25 m/s (divides by rod mass 4 kg only)',
-      '0.0 m/s (assumes rod stays pinned in place)',
-      '2.50 m/s (halves initial ball velocity)',
+      '1.25 m/s',
+      '0.0 m/s',
+      '2.50 m/s',
     ],
     'Because the rod is completely UNPIVOTED in free space, linear momentum IS strictly conserved: v_cm = m v_0 / (m + M) = (1.0 * 5.0) / (1.0 + 4.0) = 1.0 m/s (while angular momentum about the combined COM simultaneously sets omega).',
     [
@@ -456,9 +456,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A uniform hollow spherical shell (beta = 2/3) rolls without slipping down a 30-degree incline (sin 30 = 0.50, g = 10 m/s^2). What is its center-of-mass linear acceleration?',
     '3.0 m/s^2',
     [
-      '5.0 m/s^2 (ignores rotational inertia)',
-      '3.57 m/s^2 (uses solid sphere beta = 2/5)',
-      '2.50 m/s^2 (uses thin hoop beta = 1)',
+      '5.0 m/s^2',
+      '3.57 m/s^2',
+      '2.50 m/s^2',
     ],
     'For pure rolling without slipping down an incline, center-of-mass acceleration obeys a = g sin(theta) / (1 + beta) = (10 * 0.50) / (1 + 2/3) = 5.0 / (5/3) = 3.0 m/s^2.',
     [
@@ -470,9 +470,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A uniform solid sphere (beta = 2/5) is launched along a rough horizontal bowling lane with initial sliding speed v_0 = 14 m/s and zero initial spin (omega_0 = 0). What is its center-of-mass speed once pure rolling begins?',
     '10.0 m/s',
     [
-      '9.33 m/s (uses solid-disk beta = 1/2)',
-      '7.00 m/s (uses hollow-hoop beta = 1)',
-      '14.0 m/s (assumes friction preserves v)',
+      '9.33 m/s',
+      '7.00 m/s',
+      '14.0 m/s',
     ],
     'Kinetic friction along the lane exerts zero torque about any point on the floor, conserving L_floor: M v_0 R = M v_f R + (2/5) M R^2 (v_f / R) -> v_f = v_0 / (1 + 2/5) = (5/7)(14) = 10.0 m/s.',
     [
@@ -482,11 +482,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     ]),
   item(6, '6.6', 'SP2', 'moderate', 'calculate',
     'A comet orbits the Sun in an ellipse with perihelion distance r_p = 0.5 AU and aphelion distance r_a = 3.5 AU. What is the ratio of its kinetic energy at perihelion to its kinetic energy at aphelion (K_p / K_a)?',
-    '49 (scales as (r_a / r_p)^2)',
+    '49',
     [
-      '7 (reports speed ratio v_p / v_a)',
-      '1/49 (inverts perihelion and aphelion)',
-      '14 (doubles distance ratio 7)',
+      '7',
+      '1/49',
+      '14',
     ],
     'Angular momentum conservation fixes v_p / v_a = r_a / r_p = 3.5 / 0.5 = 7; because kinetic energy scales with v^2, K_p / K_a = 7^2 = 49.',
     [
@@ -498,9 +498,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'Two moons orbit the same gas giant: Moon 1 orbits in a circle of radius R with period T_1 = 4.0 days, while Moon 2 orbits in an ellipse with periapsis R and apoapsis 7 R. What is the orbital period T_2 of Moon 2?',
     '32.0 days',
     [
-      '16.0 days (uses a = 4 R squared only)',
-      '74.1 days (uses apoapsis 7 R as a)',
-      '8.0 days (scales period linearly with a)',
+      '16.0 days',
+      '74.1 days',
+      '8.0 days',
     ],
     'Moon 2 semi-major axis is a_2 = (r_p + r_a) / 2 = (R + 7 R) / 2 = 4 R; by Kepler third law T_2 / T_1 = (a_2 / a_1)^(3/2) = 4^(3/2) = 8, so T_2 = 8 * 4.0 = 32.0 days.',
     [
@@ -512,11 +512,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
   // ===================== UNIT 7: OSCILLATIONS (+10 items, Topics 7.1-7.5) =====================
   item(7, '7.1', 'SP2', 'moderate', 'calculate',
     'A generalized coordinate q(t) satisfies the differential equation 4 (d^2q / dt^2) + 36 q = 0. What is the exact oscillation period T of this harmonic system?',
-    '2 pi / 3 s (about 2.09 s)',
+    '2 pi / 3 s',
     [
-      'pi / 3 s (uses omega = 6 instead of 3)',
-      '2 pi / 9 s (forgets square root on 9)',
-      '6 pi s (inverts omega into numerator)',
+      'pi / 3 s',
+      '2 pi / 9 s',
+      '6 pi s',
     ],
     'Rewriting as d^2q / dt^2 = -9 q identifies omega^2 = 9 -> omega = 3.0 rad/s, so the period is T = 2 pi / omega = 2 pi / 3 s.',
     [
@@ -528,9 +528,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A 2.0 kg particle oscillates with small amplitude near the stable minimum x = 0 of the potential well U(x) = 9 x^2 + 5 x^4 joules (x in meters). What is its small-oscillation angular frequency omega?',
     '3.0 rad/s',
     [
-      '2.12 rad/s (reads k_eff as 9 instead of 18)',
-      '9.0 rad/s (omits square root on omega^2)',
-      '4.5 rad/s (divides 9 by mass 2 without root)',
+      '2.12 rad/s',
+      '9.0 rad/s',
+      '4.5 rad/s',
     ],
     'Effective spring constant at the minimum is k_eff = d^2U/dx^2|_{x=0} = 18 N/m (not 9!); therefore omega = sqrt(k_eff / m) = sqrt(18 / 2.0) = 3.0 rad/s.',
     [
@@ -540,11 +540,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     ]),
   item(7, '7.2', 'SP2', 'moderate', 'calculate',
     'A 2.0 kg block attached to a spring (k = 50 N/m) oscillates on a frictionless table with amplitude A = 0.40 m. Right as it passes x = 0, a 6.0 kg clay brick drops vertically onto it and sticks. What is the new oscillation period T_new?',
-    '4 pi / 5 s (doubles original period)',
+    '4 pi / 5 s',
     [
-      '2 pi / 5 s (period stays unchanged)',
-      '8 pi / 5 s (scales period linearly with m)',
-      '2 pi sqrt(3) / 5 s (uses brick mass 6 kg)',
+      '2 pi / 5 s',
+      '8 pi / 5 s',
+      '2 pi sqrt(3) / 5 s',
     ],
     'Original mass 2.0 kg quadruples to M_new = 8.0 kg while k = 50 N/m stays fixed; thus T_new = 2 pi sqrt(8 / 50) = 2 pi (2/5) = 4 pi / 5 s (exact double of original 2 pi / 5 s).',
     [
@@ -568,11 +568,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     ]),
   item(7, '7.3', 'SP2', 'moderate', 'calculate',
     'A simple harmonic oscillator follows x(t) = 0.25 cos(4 t + pi / 3) meters. What is its velocity at t = 0 s?',
-    'negative sqrt(3) / 2 m/s (-0.866 m/s)',
+    'negative sqrt(3) / 2 m/s',
     [
-      'positive sqrt(3) / 2 m/s (+0.866 m/s)',
-      'negative 0.50 m/s (uses cos(pi/3) = 0.5)',
-      'negative 0.25 m/s (drops omega factor 4)',
+      'positive sqrt(3) / 2 m/s',
+      'negative 0.50 m/s',
+      'negative 0.25 m/s',
     ],
     'Differentiating yields v(t) = -0.25(4) sin(4 t + pi / 3) = -1.0 sin(4 t + pi / 3); at t = 0, v(0) = -sin(pi / 3) = -sqrt(3)/2 ~ -0.866 m/s.',
     [
@@ -582,11 +582,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     ]),
   item(7, '7.3', 'SP2', 'moderate', 'calculate',
     'A mass-spring oscillator with period T = 1.2 s is released from rest at x = +A at t = 0. What is the shortest positive time required for it to travel from x = +A to x = +A / 2?',
-    '0.20 s (T / 6)',
+    '0.20 s',
     [
-      '0.15 s (assumes constant speed T / 8)',
-      '0.30 s (time to reach equilibrium T / 4)',
-      '0.10 s (time from x = 0 to x = A / 2)',
+      '0.15 s',
+      '0.30 s',
+      '0.10 s',
     ],
     'Solving A cos(2 pi t / T) = A / 2 gives 2 pi t / T = pi / 3 -> t = T / 6 = 1.2 / 6 = 0.20 s (slower near the turning point than the T/12 = 0.10 s spent from 0 to A/2!).',
     [
@@ -596,11 +596,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     ]),
   item(7, '7.4', 'SP2', 'moderate', 'calculate',
     'In the clay-drop collision where a 2.0 kg block (k = 50 N/m, A_0 = 0.40 m) absorbs a vertical 6.0 kg brick right at x = 0, what is the NEW oscillation amplitude A_new?',
-    '0.20 m (halves original amplitude)',
+    '0.20 m',
     [
-      '0.40 m (amplitude stays unchanged)',
-      '0.10 m (divides amplitude by mass ratio 4)',
-      '0.283 m (divides by sqrt(2) instead)',
+      '0.40 m',
+      '0.10 m',
+      '0.283 m',
     ],
     'Horizontal momentum at x = 0 cuts speed to v_new = (2/8) v_max = v_max / 4, cutting mechanical energy to K_new = (1/2)(8)(v_max/4)^2 = E_0 / 4; since E = (1/2) k A^2, A_new = A_0 / sqrt(4) = 0.20 m.',
     [
@@ -612,9 +612,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     'A horizontal mass-spring oscillator has total mechanical energy E = 16.0 J and amplitude A = 0.40 m. What is the magnitude of the restoring spring force at the position where kinetic energy equals 12.0 J?',
     '40.0 N',
     [
-      '80.0 N (reports maximum force k A)',
-      '20.0 N (uses energy fraction 1/4 for x/A)',
-      '69.3 N (uses kinetic fraction sqrt(3/4))',
+      '80.0 N',
+      '20.0 N',
+      '69.3 N',
     ],
     'From E = (1/2) k A^2 = 16 we get k = 32 / 0.16 = 200 N/m; where K = 12 J, potential energy is U = 4.0 J = E / 4 -> |x| = A / 2 = 0.20 m, so |F| = k |x| = 200(0.20) = 40.0 N.',
     [
@@ -624,11 +624,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     ]),
   item(7, '7.5', 'SP2', 'hard', 'calculate',
     'A uniform thin rod of length L = 1.2 m swings as a small-angle physical pendulum pivoted at distance d = L / 4 from its center of mass. What is its effective simple-pendulum length L_eff = I_pivot / (M d)?',
-    '0.70 m (7 L / 12)',
+    '0.70 m',
     [
-      '0.80 m (uses end-pivoted rod 2 L / 3)',
-      '0.40 m (omits Parallel-Axis M d^2 term)',
-      '0.30 m (reports pivot distance d alone)',
+      '0.80 m',
+      '0.40 m',
+      '0.30 m',
     ],
     'Parallel-Axis Theorem gives I_pivot = (1/12 + 1/16) M L^2 = (7/48) M L^2; dividing by M (L/4) yields L_eff = (7/12) L = (7/12)(1.2) = 0.70 m.',
     [
@@ -638,11 +638,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U4_U7 = [
     ]),
   item(7, '7.5', 'SP2', 'hard', 'calculate',
     'A uniform solid sphere of radius R = 0.50 m is hung from a thin knife-edge tangent to its outer surface (d = R) and oscillates at small amplitude (g = 10 m/s^2). What is its effective pendulum length L_eff?',
-    '0.70 m (7 R / 5)',
+    '0.70 m',
     [
-      '0.20 m (uses I_cm = 2/5 M R^2 without shift)',
-      '0.75 m (uses solid-disk tangent 3 R / 2)',
-      '1.00 m (uses hollow-hoop rim pivot 2 R)',
+      '0.20 m',
+      '0.75 m',
+      '1.00 m',
     ],
     'Shifting inertia to the tangent pivot gives I_pivot = (2/5 + 1) M R^2 = (7/5) M R^2; dividing by M d = M R yields L_eff = (7/5) R = 1.4(0.50) = 0.70 m.',
     [

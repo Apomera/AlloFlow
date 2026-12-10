@@ -6209,7 +6209,7 @@
     "prompt": "Which revision corrects the misplaced modifier? Covered in bright paint, the students displayed the mural in the hallway.",
     "choices": [
       "Covered in bright paint, the hallway displayed the students’ large mural.",
-      "The students displayed the bright painted mural in the hallway.",
+      "The students displayed the brightly painted mural in the hallway.",
       "The brightly painted students displayed the hallway mural after art class.",
       "Displaying in the hallway, bright paint covered the students’ class mural."
     ],
@@ -6227,7 +6227,7 @@
     "qaReviewedAt": "2026-07-13",
     "choiceRationales": [
       "This option does not fit because the revision illogically makes the hallway the painted object and actor.",
-      "The relative clause which was covered in bright paint clearly and logically modifies mural. It is the only option that satisfies every part of the prompt.",
+      "Moving the description next to mural (\"the brightly painted mural\") makes clear that the paint is on the mural, not on the students. It is the only option that satisfies every part of the prompt.",
       "This option does not fit because bright now incorrectly describes the students rather than the paint.",
       "This option does not fit because the opening phrase illogically suggests that paint performed the displaying."
     ],

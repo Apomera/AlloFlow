@@ -2,14 +2,14 @@
   "schema": "allo-reading-book@1",
   "slug": "wikisource-emancipation-proclamation-source-card",
   "title": "Emancipation Proclamation",
-  "description": "A Wikisource source card for the Emancipation Proclamation and Civil War history.",
+  "description": "The full text of the Emancipation Proclamation, which Abraham Lincoln issued on January 1, 1863, declaring enslaved people in the Confederate states free.",
   "language": "English",
   "langCode": "en",
   "isRtl": false,
   "level": "6",
   "orientation": "portrait",
   "sourceId": "wikisource",
-  "contentType": "public-domain-source-card",
+  "contentType": "public-domain-full-text",
   "subjects": [
     "Civil War",
     "Abolition",
@@ -22,34 +22,66 @@
   "illustrators": [],
   "originalAuthors": [],
   "publisher": "Wikisource",
-  "license": "Public Domain / Wikisource item-level license",
-  "licenseUrl": "https://en.wikisource.org/wiki/Emancipation_Proclamation",
+  "license": "Public Domain",
+  "licenseUrl": "https://en.wikisource.org/w/index.php?title=Proclamation_95_(1863)&oldid=16045546",
   "source": {
     "id": "wikisource",
     "name": "Wikisource",
-    "url": "https://en.wikisource.org/wiki/Emancipation_Proclamation"
+    "url": "https://en.wikisource.org/w/index.php?title=Proclamation_95_(1863)&oldid=16045546",
+    "host": "Wikisource"
   },
+  "usagePolicy": {
+    "access": "mirrored",
+    "mirror": true,
+    "adapt": true,
+    "ai": true,
+    "commercial": true,
+    "attributionRequired": true,
+    "shareAlike": false,
+    "auditedAt": "2026-12-09",
+    "auditSource": "https://en.wikisource.org/wiki/Wikisource:Copyright_policy",
+    "reason": "Wikisource marks this work as public domain (PD-USGov on Proclamation 95 (1863)). No credit is legally required, but AlloFlow credits Wikisource and links to the pinned page it was copied from.",
+    "pinnedRevision": "16045546"
+  },
+  "mirror": {
+    "mirroredAt": "2026-12-10T03:28:46.483Z",
+    "importer": "reading_library/import_wikisource_full_texts.js",
+    "page": "Proclamation 95 (1863)",
+    "revid": 16045546,
+    "licenseCheckedOn": {
+      "title": "Proclamation 95 (1863)",
+      "revid": 16045546,
+      "templates": [
+        "Template:PD-USGov"
+      ]
+    },
+    "omitted": {
+      "images": 1,
+      "editorFootnotes": 0
+    },
+    "contentDigest": "sha256:0c7e58dfa6bec4c8ef52a0044788d7ec0bdeddc6c2ee212269961ed025f81bc0"
+  },
+  "externalRecordId": "599888",
+  "pinnedRevision": "16045546",
   "cover": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Emancipation_Proclamation%2C_01-01-1863_%28Page_5_of_5%29_%283695345254%29.jpg/960px-Emancipation_Proclamation%2C_01-01-1863_%28Page_5_of_5%29_%283695345254%29.jpg",
   "audio": null,
+  "readingGrade": 20.8,
   "pages": [
     {
       "n": 1,
       "img": null,
-      "text": "The Emancipation Proclamation is a central Civil War document for studying executive power, slavery, military policy, and constitutional change."
+      "text": "Source note: this is the full text of \"Emancipation Proclamation\" from Wikisource, copied on 2026-12-09 from one page pinned to its revision. It is the final proclamation of January 1, 1863 (Proclamation 95), from the original manuscript. Wikisource marks it as public domain: it is a work of the United States federal government. Wikisource headers, page-scan numbers, and editor notes were left out. Use Open original to see them. Historical texts can preserve dated language, assumptions, and viewpoints. Preview before assigning.",
+      "sourceUrl": "https://en.wikisource.org/w/index.php?title=Proclamation_95_(1863)&oldid=16045546"
     },
     {
       "n": 2,
       "img": null,
-      "text": "Use this source for precise reading of legal language, historical geography, audience, limits, and consequences."
-    },
-    {
-      "n": 3,
-      "img": null,
-      "text": "Wikisource hosts public-domain and freely licensed texts. Check the linked work page for its specific license and source notes before assigning or mirroring."
+      "text": "Emancipation Proclamation\n\nBy the President of the United States of America:\n\nWhereas, on the twenty-second day of September, in the year of our Lord one thousand eight hundred and sixty-two, a proclamation was issued by the President of the United States, containing, among other things, the following, to wit:\n\n‘‘That on the first day of January, in the year of our Lord one thousand eight hundred and sixty-three, all persons held as slaves within any State or designated part of a State, the people whereof shall then be in rebellion against the United States, shall be then, thenceforward, and forever free; and the Executive Government of the United States, including the military and naval authority thereof, will recognize and maintain the freedom of such persons, and will do no act or acts to repress such persons, or any of them, in any efforts they may make for their actual freedom.\n\n‘‘That the Executive will, on the first day of January aforesaid, by proclamation, designate the States and parts of States, if any, in which the people thereof, respectively, shall then be in rebellion against the United States; and the fact that any State, or the people thereof, shall on that day be, in good faith, represented in the Congress of the United States by members chosen thereto at elections wherein a majority of the qualified voters of such State shall have participated, shall, in the absence of strong countervailing testimony, be deemed conclusive evidence that such State, and the people thereof, are not then in rebellion against the United States.’’\n\nNow, Therefore, I, Abraham Lincoln, President of the United States, by virtue of the power in me vested as Commander-in-Chief, of the Army and Navy of the United States in time of actual armed rebellion against the authority and government of the United States, and as a fit and necessary war measure for suppressing said rebellion, do, on this first day of January, in the year of our Lord one thousand eight hundred and sixty-three, and in accordance with my purpose so to do publicly proclaimed for the full period of one hundred days, from the day first above mentioned, order and designate as the States and parts of States wherein the people thereof respectively, are this day in rebellion against the United States, the following, to wit:\n\nArkansas, Texas, Louisiana (except the parishes of St. Bernard, Plaquemines, Jefferson, St. John, St. Charles, St. James, Ascension, Assumption, Terrebone, Lafourche, St. Mary, St. Martin, and Orleans, including the city of New Orleans), Mississippi, Alabama, Florida, Georgia, South Carolina, North Carolina, and Virginia (except the forty-eight counties designated as West Virginia, and also the counties of Berkeley, Accomac, Northhampton, Elizabeth City, York, Princess Anne, and Norfolk, including the cities of Norfolk and Portsmouth), and which excepted parts, are for the present, left precisely as if this proclamation were not issued.\n\nAnd by virtue of the power, and for the purpose aforesaid, I do order and declare that all persons held as slaves within said designated States, and parts of States, are, and henceforward shall be free; and that the Executive government of the United States, including the military and naval authorities thereof, will recognize and maintain the freedom of said persons.\n\nAnd I hereby enjoin upon the people so declared to be free to abstain from all violence, unless in necessary self-defence; and I recommend to them that, in all cases when allowed, they labor faithfully for reasonable wages.\n\nAnd I further declare and make known, that such persons of suitable condition, will be received into the armed service of the United States to garrison forts, positions, stations, and other places, and to man vessels of all sorts in said service.\n\nAnd upon this act, sincerely believed to be an act of justice, warranted by the Constitution, upon military necessity, I invoke the considerate judgment of mankind, and the gracious favor of Almighty God.\n\nIn Witness Whereof, I have hereunto set my hand and caused the seal of the United States to be affixed.\n\nDone at the City of Washington, this first day of January, in the year of our Lord one thousand eight hundred and sixty three, and of the Independence of the United States of America the eighty-seventh.\n\n[SEAL.]\n\nAbraham Lincoln\n\nBy the President:\n\nWilliam H. Seward,\n\nSecretary of State.",
+      "sourceUrl": "https://en.wikisource.org/w/index.php?title=Proclamation_95_(1863)&oldid=16045546"
     }
   ],
   "stats": {
-    "pages": 3,
-    "words": 57
+    "pages": 2,
+    "words": 801
   }
 }

@@ -1083,7 +1083,10 @@ describe('Document Builder export recommendations', () => {
   it('exposes the tested Office builders through a narrow shared API', () => {
     expect(pdfSource).toContain('async function _buildAccessibleOfficeExport');
     expect(pdfSource).toContain('_buildDocxBlobFromSpec(spec, d, DOC_MODES.standard)');
-    expect(pdfSource).toContain('_htmlToOdtPackageParts(html)');
-    expect(pdfCompiled).toContain('window.AlloModules.AccessibleOfficeExport = { build: _buildAccessibleOfficeExport }');
+    // fec534c0da: the shared ODT path now rasterizes inline SVG and passes brand options first.
+    expect(pdfSource).toContain("const preparedOdtHtml = typeof _rasterizeInlineSvgsInHtmlForOffice === 'function' ? await _rasterizeInlineSvgsInHtmlForOffice(html) : html;");
+    expect(pdfSource).toContain('const odtParts = _htmlToOdtPackageParts(preparedOdtHtml, Object.keys(odtOpts).length ? odtOpts : undefined);');
+    // 07ab565373 widened the shared object with four Office helpers; pin the exact member list.
+    expect(pdfCompiled).toContain('window.AlloModules.AccessibleOfficeExport = {\n  build: _buildAccessibleOfficeExport,\n  mathmlToOmml: _mathmlToOmmlXml,\n  rasterizeSvgToPng: _rasterizeSvgToPngDataUrl,\n  resolveBrand: _resolveActiveBrandForOffice,\n  htmlToDocxSpec: _htmlToDocxSpec,\n};');
   });
 });

@@ -15,6 +15,7 @@ import { createHash, webcrypto } from 'node:crypto';
 import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -455,7 +456,7 @@ describe('Wave 150: Playlist & AAC Integrity, Station Mode Resets, Reopen Parity
       'packet_sort_write_adapters.js', 'packets_main_app_compiler.js',
       'packet_life_skills_builder.js', 'packet_manipulative_builder.js', 'packet_stem_lab_builder.js',
     ];
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     let verified = 0;
     for (const f of modified) {
       const rootHash = sha256(path.join(ROOT, f));
@@ -466,6 +467,6 @@ describe('Wave 150: Playlist & AAC Integrity, Station Mode Resets, Reopen Parity
         verified++;
       }
     }
-    expect(verified).toBe(54);
+    expect(verified).toBe(18 * mirrors.length);
   });
 });

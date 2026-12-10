@@ -8858,6 +8858,8 @@
     "take_home_player_progress_all": "Pytanie {n} z {total} łącznie",
     "take_home_player_tools_choices": "Czytaj odpowiedzi po otwarciu pytania",
     "take_home_player_tools_choices_hint": "Każda odpowiedź jest po kolei odtwarzana lub czytana na głos. Naciśnij Stop albo wybierz odpowiedź, aby zatrzymać.",
+    "take_home_player_tools_fewer": "Mniej słów",
+    "take_home_player_how_to_play": "Jak grać",
     "take_home_player_hear_all": "Posłuchaj wszystkich",
     "take_home_player_hear_all_name": "Posłuchaj wszystkich odpowiedzi po kolei",
     "take_home_player_hear_all_stop": "Zatrzymaj",
@@ -10962,7 +10964,8 @@
     "mailbox_script_copied_with_key": "Skopiowano! Twój prywatny token administratora został umieszczony w skrypcie i wstępnie wpisany poniżej.",
     "auto_captured_snapshots": "📸 Automatycznie zapisano {count} zrzut(ów) pomocy dydaktycznych",
     "create_adapted_copy_first": "Utwórz kopię dostosowaną, aby zmienić treść oryginału.",
-    "citation_safe_retained": "Dostosowanie zmieniło cytat ze źródła, więc zachowano oryginalną wersję z nienaruszonym cytatem."
+    "citation_safe_retained": "Dostosowanie zmieniło cytat ze źródła, więc zachowano oryginalną wersję z nienaruszonym cytatem.",
+    "project_file_too_large_64mb": "Ten plik projektu przekracza limit bezpieczeństwa przeglądarki wynoszący 64 MB."
   },
   "large_file": {
     "modal_title": "Importuj duży plik audio",
@@ -13568,7 +13571,10 @@
     "worksheet_no_words": "Brak słówek dostępnych dla tej karty pracy.",
     "open_in_glossary": "Pokaż w słowniczku",
     "vocab_tier_label": "Poziom słownictwa",
-    "example_label": "Przykład"
+    "example_label": "Przykład",
+    "edit_tier_core": "Słownictwo podstawowe (codzienne)",
+    "label_tier1": "Podstawowe",
+    "tier_badge_core": "Słownictwo codzienne"
   },
   "text_tools": {
     "click_to_add": "Kliknij, aby dodać do słowniczka",
@@ -19144,7 +19150,8 @@
     "share_policy_ai_off": "Materiały przygotowane przez nauczyciela są dostępne dla uczniów przy wyłączonym generowaniu przez AI.",
     "share_policy_byok": "Materiały przygotowane przez nauczyciela są dostępne z opcjonalną osobistą AI. Uczniowie podają i testują własnego dostawcę.",
     "shared_links": "Ankiety, zapisy i udostępnione linki",
-    "document_builder_subtitle": "Edytuj, stylizuj i przeglądaj wszystkie formaty"
+    "document_builder_subtitle": "Edytuj, stylizuj i przeglądaj wszystkie formaty",
+    "share_with_students": "Udostępnij uczniom"
   },
   "export": {
     "district_resource": "Zasób okręgu AlloFlow",
@@ -28105,7 +28112,7 @@
     "research_suite_desc": "Prowadź nazwane badanie: śledzenie IRB, pochodzenie zgód, narzędzia Likerta, dzienniki wierności realizacji oraz eksport pakietu badawczego.",
     "research_suite_title": "Pakiet badawczy",
     "throughline_desc": "Ułóż lekcje w spójną sekwencję nauczania, a następnie sprawdź powiązane standardy i dowody we wspólnej Sieci uczenia się.",
-    "throughline_title": "Sieć uczenia się: Ścieżka działu",
+    "throughline_title": "Learning Web: Ścieżka działu",
     "video_studio_desc": "Nagrywaj, przycinaj, dodawaj napisy i eksportuj krótkie filmy, korzystając z narzędzi do promptów dla NotebookLM i innych narzędzi wideo AI.",
     "video_studio_title": "Studio wideo",
     "whiteboard_desc": "Szkicuj pomysły, buduj diagramy i porządkuj myśli za pomocą schematów graficznych oraz eksportu obrazu jednym kliknięciem.",
@@ -28877,7 +28884,7 @@
     "poettree_title": "PoetTree",
     "poettree_desc": "Pisz wiersze ze wsparciem formy, analizą rymu i metrum oraz informacją zwrotną AI",
     "throughline_desc": "Ułóż lekcje jako ścieżkę działu, a potem przeglądaj powiązane standardy i dowody we wspólnej Sieci Uczenia",
-    "throughline_title": "Sieć uczenia się: Ścieżka działu",
+    "throughline_title": "Learning Web: Ścieżka działu",
     "open_groove_desc": "Twórz beaty, kształtuj brzmienia syntezatorów i łącz wzorce z prawdziwą kompozycją i zapisem nutowym.",
     "open_groove_title": "Studio Open Groove",
     "reading_library_desc": "Przeglądaj książki obrazkowe, dłuższe lektury, podręczniki i źródła pierwotne",
@@ -30715,8 +30722,8 @@
     "open_live_session_center": "Otwórz Centrum sesji na żywo",
     "open_live_session_center_done": "Otwarto Centrum sesji na żywo.",
     "open_live_session_center_hint": "Ankiety, grupy, Kalambury i sterowanie sesją",
-    "open_mind_map": "Otwórz Sieć uczenia się: Ścieżka działu",
-    "open_mind_map_done": "Otwarto Sieć uczenia się: Ścieżka działu.",
+    "open_mind_map": "Otwórz Learning Web: Ścieżka działu",
+    "open_mind_map_done": "Otwarto Learning Web: Ścieżka działu.",
     "open_mind_map_hint": "Mapuj lekcje i przeglądaj powiązane standardy, dowody i połączenia",
     "open_pictionary_host": "Rozpocznij Kalambury pojęciowe",
     "open_pictionary_host_done": "Otwarto Kalambury pojęciowe. Wybierz pojęcie i rozpocznij rundę stamtąd.",
@@ -41559,7 +41566,7 @@
       "implication": "Sprawdzenie konsekwencji",
       "pilot": "Mały pilotaż lub próba",
       "pre-mortem": "Pre-mortem: wyobraź sobie, dlaczego się nie udało",
-      "prototype": "Sprawdzenie prototypu lub modelu",
+      "prototype_build": "Sprawdzenie prototypu lub modelu",
       "source-audit": "Audyt źródeł i dowodów",
       "stakeholder-check": "Sprawdzenie wpływu na interesariuszy",
       "stakeholder-response": "Sprawdzenie reakcji interesariuszy",
@@ -42953,7 +42960,10 @@
     "memory_aid": "Studio Technik Pamięciowych",
     "note_taking": "Szablon notatek",
     "outline": "Organizer graficzny",
-    "words_help_memory_aid": "Używaj jednego języka na listę, maksymalnie 40 terminów. AI tworzy skojarzenia dokładnie dla Twoich słów. Sprawdź je przed udostępnieniem."
+    "words_help_memory_aid": "Używaj jednego języka na listę, maksymalnie 40 terminów. AI tworzy skojarzenia dokładnie dla Twoich słów. Sprawdź je przed udostępnieniem.",
+    "blank_note_template_label": "Szablon",
+    "blank_outline_layout_label": "Układ schematu",
+    "blank_frame_type_label": "Format wsparcia pisania"
   },
   "studio": {
     "recovery_close_failed": "Nie udało się zapisać ostatnich zmian na tym urządzeniu. Pobierz kopię projektu, zanim wyjdziesz.",

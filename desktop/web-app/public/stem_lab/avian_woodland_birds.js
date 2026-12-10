@@ -244,6 +244,22 @@
   function smoothHop(v) { v = clamp(v, 0, 1); return v * v * v * (10 + v * (-15 + 6 * v)); }
   function hopPulse(v) { return v > 0 && v < 1 ? Math.pow(Math.sin(PI * v), 4) : 0; }
   function noise(a, b) { var n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); }
+  // Songbirds stand low: belly feathers hide most of the leg and the exposed
+  // tarsus is short (chickadee ~16 mm, bluebird ~21, robin ~32; Pyle 1997).
+  // The profiles were drawn tall, so a songbird's body, head, tail and neck sit
+  // 40% of that clearance lower on a leg shortened to match. Grouse and dove keep theirs.
+  function standing(id) {
+    var p = SPECIES[id], q = {}, drop = id === 'grouse' || id === 'mourningDove' ? 0 : .4 * (p.bodyY - p.body[1]);
+    if (!drop) return { p: p, drop: 0 };
+    Object.keys(p).forEach(function (key) { q[key] = p[key]; });
+    q.bodyY = p.bodyY - drop; q.headY = p.headY - drop; q.tailY = p.tailY - drop; q.leg = p.leg - drop;
+    q.shoulder = [p.shoulder[0], p.shoulder[1] - drop, p.shoulder[2]]; q.neckBase = [p.neckBase[0] - drop, p.neckBase[1]];
+    if (p.tune) {
+      q.tune = {}; Object.keys(p.tune).forEach(function (key) { q.tune[key] = p.tune[key]; });
+      q.tune.peckDrop = p.tune.peckDrop - drop; q.tune.upperLeg = p.tune.upperLeg - drop * .5;
+    }
+    return { p: q, drop: drop };
+  }
   function supports(id) { return typeof id === 'string' && Object.prototype.hasOwnProperty.call(SPECIES, id); }
 
   function create(THREE, id, options) {
@@ -254,7 +270,8 @@
     }
     if (!THREE || typeof THREE.Group !== 'function') throw new TypeError('AvianWoodlandBirds.create requires THREE');
     options = options && typeof options === 'object' ? options : {};
-    var p = SPECIES[id], grouse = id === 'grouse', jay = id === 'blueJay', cardinal = id === 'northernCardinal', high = options.quality !== 'low';
+    var stance = standing(id), legDrop = stance.drop;
+    var p = stance.p, grouse = id === 'grouse', jay = id === 'blueJay', cardinal = id === 'northernCardinal', high = options.quality !== 'low';
     var dove = id === 'mourningDove', tune = p.tune || null;
     var junco = id === 'darkEyedJunco', titmouse = id === 'tuftedTitmouse', towhee = id === 'easternTowhee';
     var robin = id === 'americanRobin', chickadee = id === 'blackCappedChickadee';
@@ -324,9 +341,11 @@
       if (streaked) {
         // Long dark mantle streaks run toward the tail over a warm brown back.
         // Gray, unstreaked adult underparts stay outside this dorsal mask.
-        c = mix(back, breast, sparrowKin ? Math.max(smooth((down + .22) / .44), smooth((front - .30) / .30)) : smooth((down + .22) / .44));
+        // Gray breast reaches up to the throat; the brown, streaked mantle stays behind it.
+        var streakBreast = Math.max(smooth((down + .22) / .44), smooth((front - .30) / .30));
+        c = mix(back, breast, streakBreast);
         var mantleStreak = smooth((Math.cos(side * 28 + front * .7) - .18) / .54) *
-          (1 - smooth((down + .06) / .26)) * smooth((.97 - Math.abs(front)) / .22);
+          (1 - smooth((down + .06) / .26)) * smooth((.97 - Math.abs(front)) / .22) * (1 - streakBreast);
         c = mix(c, dark, mantleStreak * .76);
         // The tree sparrow's single dark central breast spot.
         if (treeSparrow) {
@@ -1321,9 +1340,30 @@
     // follows a peck or head turn without allocating geometry or loose meshes.
     var neckData = data(), neckRings = high ? 14 : 8, neckSegments = high ? 24 : 16;
     var neckCoordinates = [];
+    // Torso color where each side of the resting neck leaves the body, so the
+    // lowest neck feathers continue the breast, flank or mantle beneath them.
+    var junctionY = p.neckBase[0] - .006, junctionZ = p.neckBase[1] - .005;
+    var junctionDy = p.headY - p.head[1] * .25 - junctionY, junctionDz = p.headZ - p.head[2] * .20 - junctionZ;
+    var junctionLength = Math.sqrt(junctionDy * junctionDy + junctionDz * junctionDz) || 1;
+    function junctionColor(angle) {
+      var radius = p.neckWidth * 1.05, across = Math.sin(angle) * radius;
+      var ux = Math.cos(angle) * radius * (!grouse && !dove ? 1.3 : 1) / p.body[0];
+      var uy = (junctionY + junctionDy * .12 - across * junctionDz / junctionLength - p.bodyY) / p.body[1];
+      var uz = (junctionZ + junctionDz * .12 + across * junctionDy / junctionLength - p.bodyZ) / p.body[2];
+      var reach = Math.sqrt(ux * ux + uy * uy + uz * uz) || 1;
+      var zr = uz / reach, radial = Math.sqrt(Math.max(1e-6, 1 - zr * zr));
+      var nx = ux / reach / radial, ny = uy / reach / radial;
+      var front = smooth((zr - .74) / .26), colorNy = ny * (1 - front + front * radial);
+      var c = frontBreastTint(mix(back, breast, smooth((.35 - colorNy) * .9)), zr);
+      return tinted ? songbirdTint(c, -ny * radial, zr, Math.abs(nx) * radial) : c;
+    }
     function neckColor(t, angle) {
+      return mix(junctionColor(angle), ownNeckColor(t, angle), smooth((t - .04) / .30));
+    }
+    function ownNeckColor(t, angle) {
       var throat = .5 + Math.sin(angle) * .5;
-      var base = hooded ? back : mix(back, breast, throat * .72);
+      // Full breast color where the crop meets the torso; the duller mix higher up.
+      var base = hooded ? back : mix(back, breast, throat * (.72 + .28 * (1 - smooth(t / .3))));
       var top = mix(headCrown, headCheek, throat * .80);
       var c = mix(base, top, smooth((t - .18) / .82));
       if (grouse) c = mix(c, dark, Math.pow(Math.cos(angle), 2) * smooth((t - .45) / .50) * .18);
@@ -1388,6 +1428,36 @@
       }
     }
     var neckProfile = new Float32Array(neckCoordinates);
+    var neckBlendIndex = [], neckBlendWeight = [];
+    for (var nbi = 0; nbi < neckProfile.length; nbi += 7) {
+      var nbw = 1 - smooth(neckProfile[nbi] / .4);
+      if (nbw > 0) { neckBlendIndex.push(nbi / 7 * 3); neckBlendWeight.push(nbw); }
+    }
+    neckBlendIndex = new Int32Array(neckBlendIndex); neckBlendWeight = new Float32Array(neckBlendWeight);
+    var neckTuck = new Float32Array(neckProfile.length / 7);
+    for (var nti = 0; nti < neckTuck.length; nti++) neckTuck[nti] = 1 - .2 * (1 - smooth(neckProfile[nti * 7] / .3));
+    function blendNeckNormals(neckPos, neckNormals) {
+      var q = body.quaternion;
+      var qx = q.x, qy = q.y, qz = q.z, qw = q.w;
+      var r00 = 1 - 2 * (qy * qy + qz * qz), r01 = 2 * (qx * qy - qz * qw), r02 = 2 * (qx * qz + qy * qw);
+      var r10 = 2 * (qx * qy + qz * qw), r11 = 1 - 2 * (qx * qx + qz * qz), r12 = 2 * (qy * qz - qx * qw);
+      var r20 = 2 * (qx * qz - qy * qw), r21 = 2 * (qy * qz + qx * qw), r22 = 1 - 2 * (qx * qx + qy * qy);
+      var ix = 1 / (body.scale.x * body.scale.x * p.body[0] * p.body[0]), iy = 1 / (body.scale.y * body.scale.y * p.body[1] * p.body[1]);
+      var iz = 1 / (body.scale.z * body.scale.z * p.body[2] * p.body[2]), bx = body.position.x, by = body.position.y, bz = body.position.z;
+      for (var blendAt = 0; blendAt < neckBlendIndex.length; blendAt++) {
+        var bo = neckBlendIndex[blendAt], blend = neckBlendWeight[blendAt];
+        var ddx = neckPos[bo] - bx, ddy = neckPos[bo + 1] - by, ddz = neckPos[bo + 2] - bz;
+        // Body-space gradient of the torso ellipsoid, turned back into model space.
+        var gx = (r00 * ddx + r10 * ddy + r20 * ddz) * ix, gy = (r01 * ddx + r11 * ddy + r21 * ddz) * iy, gz = (r02 * ddx + r12 * ddy + r22 * ddz) * iz;
+        var wx = r00 * gx + r01 * gy + r02 * gz, wy = r10 * gx + r11 * gy + r12 * gz, wz = r20 * gx + r21 * gy + r22 * gz;
+        var wl = Math.sqrt(wx * wx + wy * wy + wz * wz) || 1;
+        var bnx = neckNormals[bo] + (wx / wl - neckNormals[bo]) * blend;
+        var bny = neckNormals[bo + 1] + (wy / wl - neckNormals[bo + 1]) * blend;
+        var bnz = neckNormals[bo + 2] + (wz / wl - neckNormals[bo + 2]) * blend;
+        var bnLength = Math.sqrt(bnx * bnx + bny * bny + bnz * bnz) || 1;
+        neckNormals[bo] = bnx / bnLength; neckNormals[bo + 1] = bny / bnLength; neckNormals[bo + 2] = bnz / bnLength;
+      }
+    }
     var neckMesh = mesh(root, 'woodland-neck-plumage', neckData, plumage, true);
 
     function featherColor(kind, index) {
@@ -1916,7 +1986,7 @@
       body.position.set(walkX, p.bodyY - peck * .004 + walkY, p.bodyZ);
       body.rotation.set(.08 * unfold - transition * .07 + peck * .09, 0, -Math.sin(bank) * unfold * .015);
       if (tune) body.scale.set(1 - .08 * unfold, 1 - .13 * unfold, 1 + .05 * unfold);
-      head.position.set(Math.sin(yaw) * (grouse ? .004 : .0025), p.headY - peck * (tune ? tune.peckDrop : grouse ? .153 : jay ? .100 : cardinal ? .0765 : .0937) - flight * .013,
+      head.position.set(Math.sin(yaw) * (grouse ? .004 : .0025), p.headY - peck * (tune ? tune.peckDrop : (grouse ? .153 : jay ? .100 : cardinal ? .0765 : .0937) - legDrop) - flight * .013,
         p.headZ + peck * (tune ? tune.peckForward : grouse ? .068 : cardinal ? .034 : .048) + flight * .013);
       head.rotation.set(pitch * (1 - peck) + peck * 1.16 - flight * .05, yaw, -Math.sin(bank) * flight * .07);
       if (restLean !== 0) {
@@ -2004,6 +2074,8 @@
         if (snugFold) radius *= 1 + 0.55 * Math.max(0, -neckProfile[neckIndex + 2]) * eased * (1 - flight * .4) * (1 - preen);
         if (snugFold) radius *= 1 + 0.3 * eased * (1 - preen);
         if (preen > 0) radius *= 1 - preen * .17 * sine;
+        // Keep the base ring inside the torso so it cannot stand out as a collar.
+        radius *= neckTuck[no / 3 | 0];
         var ncy = lowerY + ndy * nt + archY * sine, ncz = lowerZ + ndz * nt + archZ * sine;
         var tangentY = ndy + archY * PI * cosine, tangentZ = ndz + archZ * PI * cosine;
         var tangentLength = Math.sqrt(Math.max(1e-12, tangentY * tangentY + tangentZ * tangentZ));
@@ -2013,7 +2085,12 @@
         neckPos[no + 1] = ncy - transverse * tangentZ / tangentLength;
         neckPos[no + 2] = ncz + transverse * tangentY / tangentLength;
       }
-      if (neckChanged) refresh(neckMesh.geometry);
+      if (neckChanged) {
+        refresh(neckMesh.geometry);
+        // Light the lower neck like the torso it rises from; a separate normal
+        // field there shows the join as a shaded rim across the breast.
+        blendNeckNormals(neckPos, neckMesh.geometry.attributes.normal.array);
+      }
       for (var wing = 0; wing < 2; wing++) {
         var sign = wing === 0 ? -1 : 1, state = wingStates[wing], group = wings[wing];
         var spread = unfold;
@@ -2382,7 +2459,7 @@
             var legDx = -hipX, legDy = ankleY - hipY, legDz = ankleZ - hipZ;
             var legDistance = Math.max(1e-6, Math.hypot(legDx, legDy, legDz));
             var lowerLength = Math.sqrt((p.leg + .006) * (p.leg + .006) + .006 * .006);
-            var upperLength = tune ? tune.upperLeg : grouse ? .066 : jay ? .044 : cardinal ? .034 : .042;
+            var upperLength = tune ? tune.upperLeg : (grouse ? .066 : jay ? .044 : cardinal ? .034 : .042) - legDrop * .5;
             var legUx = legDx / legDistance, legUy = legDy / legDistance, legUz = legDz / legDistance;
             var kneeAlong = (upperLength * upperLength - lowerLength * lowerLength + legDistance * legDistance) / (2 * legDistance);
             kneeAlong = clamp(kneeAlong, 0, legDistance);

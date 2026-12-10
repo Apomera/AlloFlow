@@ -11626,7 +11626,6 @@
       "ships_sunk": "Navi affondate",
       "naval_coordinates_work_the_same_way_as": "Le coordinate navali funzionano allo stesso modo delle coordinate matematiche. Lettera + numero = un punto sulla griglia.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron è qui!",
       "new_york_ny": "New York, NY",
       "london_uk": "Londra, RU",
       "cairo_egypt": "Il Cairo, Egitto",

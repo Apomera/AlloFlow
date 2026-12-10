@@ -118,7 +118,8 @@ describe('visual organizer schema repair and flow topology', () => {
   it('normalizes both initial and AI-repaired generation output', () => {
     expect(generator).toContain('const _normalizeGeneratedOrganizer');
     expect(generator).toContain('content = _normalizeGeneratedOrganizer(usesLocalTextBackend');
-    expect(generator).toContain('content = _normalizeGeneratedOrganizer(JSON.parse(cleanJson(repairResult)))');
+    // 07ab565373 added the prototype-key-stripping reviver to the repair parse.
+    expect(generator).toContain('content = _normalizeGeneratedOrganizer(JSON.parse(cleanJson(repairResult), _GD_SAFE_JSON_REVIVER))');
     expect(generator).toContain("'connections':[{'target':1,'label':'Yes'}");
     expect(generator).toContain('optional concise route labels');
   });

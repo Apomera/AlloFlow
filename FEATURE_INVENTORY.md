@@ -64,7 +64,6 @@ This document is the project's first comprehensive feature inventory in a single
 
 | Document | Date | Scope |
 |---|---|---|
-| [REFLECTIVE_JOURNAL.md](REFLECTIVE_JOURNAL.md) | Feb 8 – Apr 2, 2026 | Reflective narrative of 16 entries from 5 AI agents; Entry 5 (Feb 22) references "the feature audit" but is reflexive, not structured |
 | [tool_conformance_ledger.md](tool_conformance_ledger.md) | Apr 26, 2026 | WCAG 2.1 AA per-tool compliance ledger (~80 STEM tools + sidebar) |
 | [AXE_AUDIT.md](AXE_AUDIT.md) | Apr 27, 2026 | axe-core 4.10.3 testing across 7 scenarios |
 | [VPAT-2.5-WCAG-AlloFlow.md](VPAT-2.5-WCAG-AlloFlow.md) | Apr 28, 2026 | Full VPAT 2.5 conformance documentation |
@@ -1476,7 +1475,6 @@ Five latent bugs surfaced by extraction work and fixed:
 
 | Document | Use it for |
 |---|---|
-| [REFLECTIVE_JOURNAL.md](REFLECTIVE_JOURNAL.md) | Reflexive history of the project (16 entries, 5 AI authors); Entry 5 references "the feature audit" |
 | [tool_conformance_ledger.md](tool_conformance_ledger.md) | WCAG 2.1 AA conformance status per STEM Lab tool |
 | [AXE_AUDIT.md](AXE_AUDIT.md) | axe-core scenario testing results |
 | [VPAT-2.5-WCAG-AlloFlow.md](VPAT-2.5-WCAG-AlloFlow.md) | Full VPAT 2.5 WCAG conformance documentation |

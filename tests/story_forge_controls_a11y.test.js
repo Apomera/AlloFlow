@@ -82,7 +82,8 @@ describe('Story Forge draft recovery controls', () => {
   });
 
   it('uses the centralized sanitizer for browser restore and file import', () => {
-    expect(source).toContain('legacyProject = sanitizeStoryForgeProject(JSON.parse(saved));');
+    // 07ab565373 added a reviver that drops __proto__/constructor/prototype keys.
+    expect(source).toContain("legacyProject = sanitizeStoryForgeProject(JSON.parse(saved, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));");
     expect(source).toContain('const draft = applySanitizedProject(savedDraftRef.current);');
     expect(source).toContain('applySanitizedProject({');
     expect(source).toContain('comicFlowReport: validated.comicFlowReport,');

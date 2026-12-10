@@ -78,7 +78,8 @@ describe('workshop normalizer', () => {
     expect(u.stimulus).toBe('An original classroom scenario.');
     expect(u.successCriteria).toEqual(['Names a precise context.']);
     expect(Hub.normalizeWorkshop(null).id).toBe('');
-    expect(Hub.normalizeWorkshop({ id: 'x', references: ['javascript:alert(1)', 'https://ok.example'] }).references).toEqual(['https://ok.example']);
+    // 1f75aef80a routes references through testPrepSafeHttpsUrl, which returns the parsed href.
+    expect(Hub.normalizeWorkshop({ id: 'x', references: ['javascript:alert(1)', 'https://ok.example'] }).references).toEqual(['https://ok.example/']);
   });
 
   it('gives every shipped AP workshop task parts or criteria to show, and a prompt', () => {
@@ -95,8 +96,8 @@ describe('workshop normalizer', () => {
         expect(w.taskParts.length + w.successCriteria.length, file + ' ' + w.id + ' renders nothing to do').toBeGreaterThan(0);
       });
     });
-    // 35 authored before this session plus 8 Biology and 9 Chemistry.
-    expect(total).toBe(52);
+    // 35 authored before this session plus 8 Biology and 9 Chemistry (52); 7a763f7390 grew the AP libraries to 221.
+    expect(total).toBe(221);
   }, SLOW);
 
   it('ships Biology and Chemistry workshops at Government depth', () => {

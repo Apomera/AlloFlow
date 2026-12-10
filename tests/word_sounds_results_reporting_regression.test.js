@@ -92,7 +92,7 @@ describe('Word Sounds zero accuracy remains measured evidence', () => {
       const helper = (name, next) => analytics.slice(analytics.indexOf('  function ' + name + '('), analytics.indexOf(next, analytics.indexOf('  function ' + name + '(')));
       const csvCell = Function(helper('_acCsvCell', '  function _acDownloadCsv(') + ';return _acCsvCell;')();
       const localDate = Function(helper('_acLocalDate', '  // Rows saved before Word Sounds keyed mastery') + ';return _acLocalDate;')();
-      Function('importedStudents', 't', '_acCsvCell', '_acLocalDate', 'return (' + initializer(analytics, 'handleExportCSV') + ')')(importedStudents, key => key, csvCell, localDate)();
+      Function('importedStudents', 't', '_acCsvCell', '_acLocalDate', helper('saHasQuizData', '  function saEscapeReportText(') + ';return (' + initializer(analytics, 'handleExportCSV') + ')')(importedStudents, key => key, csvCell, localDate)();
       const csv = await blobs[0].text(), rows = csv.split('\n');
       const cells = line => line.replace(/\r$/, '').split(',').map(cell => cell.replace(/^﻿/, '').replace(/^"|"$/g, '').replace(/""/g, '"'));
       const column = cells(rows[0]).indexOf('Word Sounds %');

@@ -8329,10 +8329,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Trace: `int cnt = 0; int s = 0; for (int i = 2; i <= 20; i += 3) { cnt++; s += i; }`. What are the final values of `cnt` and `s`?",
       "choices": [
-        "`cnt` is `6` and `s` is `57` (stopping before 20).",
-        "`cnt` is `7` and `s` is `70` (omitting the first value 2).",
-        "`cnt` is `8` and `s` is `100` (including 23).",
-        "`cnt` is `7` and `s` is `77` (summing 2 + 5 + 8 + 11 + 14 + 17 + 20)."
+        "`cnt` is `6` and `s` is `57`.",
+        "`cnt` is `7` and `s` is `70`.",
+        "`cnt` is `8` and `s` is `100`.",
+        "`cnt` is `7` and `s` is `77`."
       ],
       "answerIndex": 3,
       "rationale": "The loop variable `i` visits `2, 5, 8, 11, 14, 17, 20` (7 values because `<= 20` includes `20`), and their sum is `2 + 5 + 8 + 11 + 14 + 17 + 20 = 77`.",
@@ -9659,10 +9659,10 @@
       "cognitiveProcess": "apply",
       "prompt": "How many total `#` characters are printed by `for (int r = 0; r < 4; r++) { for (int c = 0; c < 6; c++) { System.out.print(\"#\"); } }`?",
       "choices": [
-        "10 characters (4 outer iterations added to 6 inner iterations).",
-        "6 characters (the inner loop executes only once for `r = 0`).",
-        "20 characters (4 outer iterations multiplied by 5 inner iterations).",
-        "24 characters (4 outer iterations multiplied by 6 inner iterations)."
+        "10 characters.",
+        "6 characters.",
+        "20 characters.",
+        "24 characters."
       ],
       "answerIndex": 3,
       "rationale": "Because the inner bounds (` to `, 6 passes) do not depend on `r`, each of the 4 outer passes prints 6 symbols, giving `4 * 6 = 24`.",
@@ -20677,19 +20677,19 @@
       "difficulty": "challenging",
       "cognitiveDemand": "application",
       "cognitiveProcess": "analyze",
-      "prompt": "Consider `int n = 6; n *= 2 + 3;`. What value does `n` hold after execution?",
+      "prompt": "Consider `int n = 17; n %= 2 + 3;`. What value does `n` hold after execution?",
       "choices": [
-        "`15` because `n *= 2 + 3` expands to `n = n * 2 + 3` (`12 + 3`).",
-        "`11` because `*=` adds `2` and `3` to `6` directly.",
-        "`30` because Java evaluates the entire right-hand side (`5`) before multiplying.",
+        "`4` because `n %= 2 + 3` expands to `n = n % 2 + 3` (`1 + 3`).",
+        "`22` because `%=` adds `2` and `3` to `17` directly.",
+        "`2` because Java evaluates the entire right-hand side (`5`) before applying `%`.",
         "Compile error because compound operators forbid `+` on the right side."
       ],
       "answerIndex": 2,
-      "rationale": "Java treats `n *= expr` as `n = (int) (n * (expr))`, automatically parenthesizing the right-hand side so `2 + 3 = 5` is evaluated first and `6 * 5 = 30`.",
+      "rationale": "Java treats `n %= expr` as `n = (int) (n % (expr))`, automatically parenthesizing the right-hand side so `2 + 3 = 5` is evaluated first and `17 % 5 = 2`.",
       "choiceRationales": [
-        "This option is not the best answer because compound assignment always groups the entire right-hand expression in implicit parentheses, not `n * 2 + 3`.",
-        "This option is not the best answer because `*=` multiplies `n` by the right-hand result (`6 * 5 = 30`), never adding `2 + 3` to `6`.",
-        "Java treats `n *= expr` as `n = (int) (n * (expr))`, automatically parenthesizing the right-hand side so `2 + 3 = 5` is evaluated first and `6 * 5 = 30`.",
+        "This option is not the best answer because compound assignment always groups the entire right-hand expression in implicit parentheses, not `n % 2 + 3`.",
+        "This option is not the best answer because `%=` replaces `n` with the remainder of `n` divided by the right-hand result (`17 % 5 = 2`), never adding `2 + 3` to `17`.",
+        "Java treats `n %= expr` as `n = (int) (n % (expr))`, automatically parenthesizing the right-hand side so `2 + 3 = 5` is evaluated first and `17 % 5 = 2`.",
         "This option is not the best answer because arbitrary arithmetic expressions are completely legal on the right side of compound assignments."
       ],
       "references": [
@@ -21249,10 +21249,10 @@
       "cognitiveProcess": "apply",
       "prompt": "What does `Math.abs(-14) + (int) Math.pow(2, 4) - (int) Math.sqrt(81)` evaluate to in Java?",
       "choices": [
-        "`13` (`14 + 8 - 9` by multiplying `2 * 4` instead of raising `2^4`).",
-        "`-7` (`-14 + 16 - 9` by leaving `-14` negative).",
-        "`21` (`14 + 16 - 9 = 21`).",
-        "`39` (`14 + 16 + 9` by adding `Math.sqrt(81)` instead of subtracting)."
+        "`13`.",
+        "`-7`.",
+        "`21`.",
+        "`39`."
       ],
       "answerIndex": 2,
       "rationale": "`Math.abs(-14)` returns `14`, `(int) Math.pow(2, 4)` returns `(int) 16.0 = 16`, and `(int) Math.sqrt(81)` returns `(int) 9.0 = 9`; computing `14 + 16 - 9` yields `21`.",
@@ -21914,10 +21914,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Given `String w = \"PROGRAMMING\";`, what is the value of `w.substring(3, 7) + w.substring(9)`?",
       "choices": [
-        "`\"GRAMING\"` (including index `7` in `substring(3, 7)` and index `8` in `substring(9)`).",
-        "`\"OGRAMNG\"` (using 1-based indexing so `3` starts at `O` instead of `G`).",
-        "`\"GRAMNG\"` (`\"GRAM\"` from indices `3` through `6` plus `\"NG\"` from index `9`).",
-        "`\"GRAMN\"` (dropping the final character at index `10` from `substring(9)`)."
+        "`\"GRAMING\"`.",
+        "`\"OGRAMNG\"`.",
+        "`\"GRAMNG\"`.",
+        "`\"GRAMN\"`."
       ],
       "answerIndex": 2,
       "rationale": "In 0-based `\"PROGRAMMING\"` (`0:P 1:R 2:O 3:G 4:R 5:A 6:M 7:M 8:I 9:N 10:G`), `substring(3, 7)` extracts indices `3,4,5,6` (`\"GRAM\"`) and `substring(9)` extracts through the end (`\"NG\"`), giving `\"GRAMNG\"`.",
@@ -22104,10 +22104,10 @@
       "cognitiveProcess": "analyze",
       "prompt": "Given `String s = \"level\";`, what does `s.indexOf(\"e\") + s.indexOf(\"el\") + s.indexOf(\"x\")` evaluate to?",
       "choices": [
-        "`4` (treating missing `\"x\"` as `0` instead of `-1`).",
-        "`5` (summing both occurrences of `\"e\"` as `1 + 3 + 1`).",
+        "`4`.",
+        "`5`.",
         "Throws `StringIndexOutOfBoundsException` because `\"x\"` is not inside `\"level\"`.",
-        "`3` (`1 + 3 + (-1) = 3`)."
+        "`3`."
       ],
       "answerIndex": 3,
       "rationale": "`s.indexOf(\"e\")` finds the first `\"e\"` at index `1`, `s.indexOf(\"el\")` matches at index `3`, and `s.indexOf(\"x\")` returns `-1` when not found; `1 + 3 + (-1) = 3`.",
@@ -24289,10 +24289,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Trace `int prod = 1; for (int k = 1; k <= 5; k++) { if (k % 2 == 1) prod *= k; }`. What is `prod` afterward?",
       "choices": [
-        "`120` (multiplying all values `1` through `5` regardless of parity).",
-        "`9` (adding `1 + 3 + 5` instead of multiplying them).",
-        "`8` (multiplying even values `2 * 4` instead of odd values).",
-        "`15` (`1 * 1 * 3 * 5 = 15`)."
+        "`120`.",
+        "`9`.",
+        "`8`.",
+        "`15`."
       ],
       "answerIndex": 3,
       "rationale": "The `if (k % 2 == 1)` guard selects odd `k` values `1`, `3`, and `5`; multiplying into `prod = 1` produces `1 * 1 * 3 * 5 = 15`.",
@@ -24479,10 +24479,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A method counts divisors of `int n = 24` using `int cnt = 0; for (int d = 1; d <= n; d++) { if (n % d == 0) cnt++; }`. What value is returned?",
       "choices": [
-        "`6` (omitting trivial divisors `1` and `24`).",
-        "`7` (using strict `d < n` and missing `24`).",
-        "`8` (divisors `1, 2, 3, 4, 6, 8, 12, 24`).",
-        "`12` (counting every even integer up to `24`)."
+        "`6`.",
+        "`7`.",
+        "`8`.",
+        "`12`."
       ],
       "answerIndex": 2,
       "rationale": "Checking `24 % d == 0` for `d = 1` through `24` inclusive matches `1, 2, 3, 4, 6, 8, 12, 24`, giving `cnt = 8` divisors.",
@@ -25049,10 +25049,10 @@
       "cognitiveProcess": "apply",
       "prompt": "How many asterisks `*` are printed by `for (int r = 1; r <= 5; r++) { for (int c = r; c <= 5; c++) { System.out.print(\"*\"); } }`?",
       "choices": [
-        "`25` asterisks (`5 * 5` as if `c` started at `1` every row).",
-        "`10` asterisks (`4 + 3 + 2 + 1` omitting row `1`).",
-        "`15` asterisks (`5 + 4 + 3 + 2 + 1 = 15`).",
-        "`20` asterisks (`5 * 4` assuming `c < 5` instead of `c <= 5`)."
+        "`25` asterisks.",
+        "`10` asterisks.",
+        "`15` asterisks.",
+        "`20` asterisks."
       ],
       "answerIndex": 2,
       "rationale": "Because `c` starts at `r` and runs through `5` inclusive, rows `1` through `5` print `5, 4, 3, 2, 1` asterisks respectively, summing to `15`.",
@@ -25144,10 +25144,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Trace `int sum = 0; for (int i = 1; i <= 3; i++) { for (int j = 1; j <= 4; j += 2) { sum += i * j; } }`. What is `sum`?",
       "choices": [
-        "`24` (`(1*1+1*3) + (2*1+2*3) + (3*1+3*3) = 4 + 8 + 12 = 24`).",
-        "`60` (running `j = 1, 2, 3, 4` instead of stepping `j += 2`).",
-        "`16` (skipping even outer value `i = 2` as if `i` also stepped by `2`).",
-        "`12` (running the outer loop only for `i = 1` and `i = 2`)."
+        "`24`.",
+        "`60`.",
+        "`16`.",
+        "`12`."
       ],
       "answerIndex": 0,
       "rationale": "Inner `j` takes only `1` and `3` (`1 + 3 = 4`), so each row adds `i * 4`; across `i = 1, 2, 3`, `sum` accumulates `4 + 8 + 12 = 24`.",
@@ -25334,10 +25334,10 @@
       "cognitiveProcess": "apply",
       "prompt": "How many times does the inner statement execute in `for (int i = 0; i < 6; i++) { for (int j = 0; j < 8; j += 2) { ops++; } }`?",
       "choices": [
-        "`24` executions (`6` outer iterations * `4` inner iterations).",
-        "`48` executions (`6 * 8` ignoring the `j += 2` step size).",
-        "`10` executions (`6 + 4` adding loop counts instead of multiplying).",
-        "`18` executions (`6 * 3` assuming `j = 6` fails `j < 8`)."
+        "`24` executions.",
+        "`48` executions.",
+        "`10` executions.",
+        "`18` executions."
       ],
       "answerIndex": 0,
       "rationale": "Independent nested loops multiply their iteration counts: outer `i = 0` through `5` runs `6` times and inner `j = 0, 2, 4, 6` runs `4` times, giving `6 * 4 = 24` executions.",
@@ -25524,10 +25524,10 @@
       "cognitiveProcess": "analyze",
       "prompt": "In `for (int i = 0; i < n; i++) { for (int j = i + 1; j < n; j++) { compare(i, j); } }` with `n = 8`, how many distinct unordered pairs are compared?",
       "choices": [
-        "`36` comparisons (`n * (n + 1) / 2`, as if `j` started at `i` instead of `i + 1`).",
-        "`28` comparisons (`n * (n - 1) / 2 = 8 * 7 / 2 = 28`).",
-        "`64` comparisons (`n * n`, comparing every element with itself and twice per pair).",
-        "`16` comparisons (`2 * n`, growing linearly with `n`)."
+        "`36` comparisons.",
+        "`28` comparisons.",
+        "`64` comparisons.",
+        "`16` comparisons."
       ],
       "answerIndex": 1,
       "rationale": "Starting `j` at `i + 1` compares `7 + 6 + 5 + 4 + 3 + 2 + 1 + 0 = 28` strictly ordered pairs (`i < j`), matching the handshake formula `n(n - 1)/2`.",
@@ -28184,10 +28184,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Trace this left-shift algorithm on `int[] d = {10, 20, 30, 40};`: `int first = d[0]; for (int i = 0; i < d.length - 1; i++) { d[i] = d[i + 1]; } d[d.length - 1] = first;`. What is `d`?",
       "choices": [
-        "`{40, 10, 20, 30}` (a right-rotation instead of a left-rotation).",
-        "`{10, 10, 10, 10}` (overwriting every slot with `first`).",
-        "`{20, 30, 40, 10}` (each element shifts left by `1`, wrapping `10` to the end).",
-        "`{20, 30, 40, 40}` (forgetting to place saved `first` at index `3`)."
+        "`{40, 10, 20, 30}`.",
+        "`{10, 10, 10, 10}`.",
+        "`{20, 30, 40, 10}`.",
+        "`{20, 30, 40, 40}`."
       ],
       "answerIndex": 2,
       "rationale": "Saving `first = 10`, copying `d[0]=20`, `d[1]=30`, `d[2]=40`, and writing `d[3] = 10` rotates `d` one position left to `{20, 30, 40, 10}`.",
@@ -28374,10 +28374,10 @@
       "cognitiveProcess": "analyze",
       "prompt": "A student writes a palindrome-reversing loop `for (int i = 0; i < a.length; i++) { swap(a, i, a.length - 1 - i); }` on `{1, 2, 3, 4}`. What happens to `a` after the loop ends?",
       "choices": [
-        "`{4, 3, 2, 1}` (fully reversed because running to `a.length` is harmless).",
-        "`{4, 2, 3, 1}` (swapping only the outer endpoints and leaving the middle).",
+        "`{4, 3, 2, 1}`.",
+        "`{4, 2, 3, 1}`.",
         "Throws `ArrayIndexOutOfBoundsException` when `i` equals `2`.",
-        "`{1, 2, 3, 4}` (unchanged because swapping past the midpoint undoes every swap)."
+        "`{1, 2, 3, 4}`."
       ],
       "answerIndex": 3,
       "rationale": "Iterating `i = 0, 1` reverses `{1,2,3,4}` into `{4,3,2,1}`, and then `i = 2, 3` swaps the exact same pairs right back to `{1,2,3,4}`; reversing in place must stop at `i < a.length / 2`.",
@@ -28564,10 +28564,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A text file `scores.csv` contains lines `\"Ava,92\"`, `\"Ben,78\"`, `\"Cam,85\"`, and `\"Gia,95\"`. A `Scanner` loop splits each line with `line.split(\",\")`, parses column `1` with `Integer.parseInt`, and computes the average of all four scores. What value results?",
       "choices": [
-        "`87` (truncating `350 / 4` via integer division instead of `double`).",
-        "`87.5` (`(92 + 78 + 85 + 95) / 4.0 = 350 / 4.0 = 87.5`).",
-        "`88.5` (mis-summing the four scores to `354`).",
-        "`90.0` (dropping `\"Ben,78\"` from the sum accidentally)."
+        "`87`.",
+        "`87.5`.",
+        "`88.5`.",
+        "`90.0`."
       ],
       "answerIndex": 1,
       "rationale": "Splitting each comma-separated row and parsing index `1` yields `92 + 78 + 85 + 95 = 350`; dividing `350` by `4.0` preserves floating-point precision to yield `87.5`.",
@@ -29514,9 +29514,9 @@
       "cognitiveProcess": "apply",
       "prompt": "Trace this sorted-insertion routine inserting `val = 14` into `ArrayList<Integer> s = [5, 10, 18, 25]`: `int idx = 0; while (idx < s.size() && s.get(idx) < val) { idx++; } s.add(idx, val);`. What is `s` afterward?",
       "choices": [
-        "`[5, 10, 18, 14, 25]` (inserting after `18` at index `3`).",
-        "`[5, 10, 14, 25]` (overwriting `18` instead of shifting elements right).",
-        "`[5, 10, 14, 18, 25]` (`idx` stops at `2`, inserting `14` before `18`).",
+        "`[5, 10, 18, 14, 25]`.",
+        "`[5, 10, 14, 25]`.",
+        "`[5, 10, 14, 18, 25]`.",
         "Throws `IndexOutOfBoundsException` whenever `val` exceeds `25`."
       ],
       "answerIndex": 2,
@@ -29894,10 +29894,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Given `int[][] m = {{2, 4, 6}, {8, 10, 12}, {14, 16, 18}};`, what is `m[2][0] + m[0][2]`?",
       "choices": [
-        "`20` (`m[2][0] = 14` and `m[0][2] = 6`).",
-        "`16` (`m[1][0] + m[0][1] = 8 + 4` miscounting 1-based rows).",
-        "`28` (reading `m[2][0]` twice as `14 + 14`).",
-        "`12` (reading `m[0][2]` twice as `6 + 6`)."
+        "`20`.",
+        "`16`.",
+        "`28`.",
+        "`12`."
       ],
       "answerIndex": 0,
       "rationale": "With 0-based `[row][col]`, `m[2][0]` is row `2` col `0` (`14`) and `m[0][2]` is row `0` col `2` (`6`), giving `14 + 6 = 20`.",
@@ -30084,10 +30084,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Trace this column-major traversal on `String[][] grid = {{\"A\", \"B\", \"C\"}, {\"D\", \"E\", \"F\"}};`: `String s = \"\"; for (int c = grid[0].length - 1; c >= 0; c--) { for (int r = 0; r < grid.length; r++) { s += grid[r][c]; } }`. What is `s`?",
       "choices": [
-        "`\"CBADFE\"` (traversing row-major right-to-left instead of column-major).",
-        "`\"ADBEFC\"` (traversing columns left-to-right `0, 1, 2` instead of `2, 1, 0`).",
-        "`\"CFBEAD\"` (columns `2`, `1`, then `0`, reading top to bottom).",
-        "`\"FCDABE\"` (reading each column bottom-to-top instead of top-to-bottom)."
+        "`\"CBADFE\"`.",
+        "`\"ADBEFC\"`.",
+        "`\"CFBEAD\"`.",
+        "`\"FCDABE\"`."
       ],
       "answerIndex": 2,
       "rationale": "Outer `c` counts down `2, 1, 0` while inner `r` runs `0, 1`: col `2` gives `\"CF\"`, col `1` gives `\"BE\"`, and col `0` gives `\"AD\"`, concatenating to `\"CFBEAD\"`.",
@@ -30559,10 +30559,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Trace binary search (`mid = (lo + hi) / 2`) on sorted `int[] a = {3, 8, 15, 22, 30, 41, 56}` searching for absent target `25`. Which values of `a[mid]` are checked before returning `-1`?",
       "choices": [
-        "`22`, `30`, then `41` (checking index `4` before index `5`).",
-        "`15`, `22`, then `30` (starting at midpoint index `2` instead of `3`).",
-        "`22`, `41`, `30`, then `25` (returning index `4` even though `25` is absent).",
-        "`22`, `41`, then `30` (`3` probes before `lo > hi`)."
+        "`22`, `30`, then `41`.",
+        "`15`, `22`, then `30`.",
+        "`22`, `41`, `30`, then `25`.",
+        "`22`, `41`, then `30`."
       ],
       "answerIndex": 3,
       "rationale": "Pass 1: `lo=0, hi=6, mid=3 -> a[3]=22 < 25` so `lo=4`. Pass 2: `lo=4, hi=6, mid=5 -> a[5]=41 > 25` so `hi=4`. Pass 3: `lo=4, hi=4, mid=4 -> a[4]=30 > 25` so `hi=3 < lo`, returning `-1`.",
@@ -30939,9 +30939,9 @@
       "cognitiveProcess": "apply",
       "prompt": "Trace this recursive method: `public static int calc(int n) { if (n <= 1) return 2; return 3 + calc(n - 2); }`. What does `calc(6)` return?",
       "choices": [
-        "`8` (stopping at `calc(2)` instead of recursing down to `calc(0)`).",
-        "`14` (running four recursive steps instead of three).",
-        "`11` (`calc(6) -> 3 + calc(4) -> 6 + calc(2) -> 9 + calc(0) = 9 + 2 = 11`).",
+        "`8`.",
+        "`14`.",
+        "`11`.",
         "Infinite recursion because `6` is even and never equals `1`."
       ],
       "answerIndex": 2,

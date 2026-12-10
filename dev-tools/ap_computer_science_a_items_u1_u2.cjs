@@ -1621,11 +1621,11 @@ const CSA_ITEMS_U1_U2 = [
     difficulty: 'foundational',
     cognitiveProcess: 'apply',
     prompt: 'Trace: `int cnt = 0; int s = 0; for (int i = 2; i <= 20; i += 3) { cnt++; s += i; }`. What are the final values of `cnt` and `s`?',
-    answer: '`cnt` is `7` and `s` is `77` (summing 2 + 5 + 8 + 11 + 14 + 17 + 20).',
+    answer: '`cnt` is `7` and `s` is `77`.',
     distractors: [
-      '`cnt` is `6` and `s` is `57` (stopping before 20).',
-      '`cnt` is `7` and `s` is `70` (omitting the first value 2).',
-      '`cnt` is `8` and `s` is `100` (including 23).',
+      '`cnt` is `6` and `s` is `57`.',
+      '`cnt` is `7` and `s` is `70`.',
+      '`cnt` is `8` and `s` is `100`.',
     ],
     rationale: 'The loop variable `i` visits `2, 5, 8, 11, 14, 17, 20` (7 values because `<= 20` includes `20`), and their sum is `2 + 5 + 8 + 11 + 14 + 17 + 20 = 77`.',
     wrongReasons: [
@@ -1907,11 +1907,11 @@ const CSA_ITEMS_U1_U2 = [
     difficulty: 'foundational',
     cognitiveProcess: 'apply',
     prompt: 'How many total `#` characters are printed by `for (int r = 0; r < 4; r++) { for (int c = 0; c < 6; c++) { System.out.print("#"); } }`?',
-    answer: '24 characters (4 outer iterations multiplied by 6 inner iterations).',
+    answer: '24 characters.',
     distractors: [
-      '10 characters (4 outer iterations added to 6 inner iterations).',
-      '6 characters (the inner loop executes only once for `r = 0`).',
-      '20 characters (4 outer iterations multiplied by 5 inner iterations).',
+      '10 characters.',
+      '6 characters.',
+      '20 characters.',
     ],
     rationale: 'Because the inner bounds (` to `, 6 passes) do not depend on `r`, each of the 4 outer passes prints 6 symbols, giving `4 * 6 = 24`.',
     wrongReasons: [

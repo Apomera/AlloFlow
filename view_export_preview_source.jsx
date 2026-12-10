@@ -6120,6 +6120,7 @@ function ExportPreviewView(props) {
     if (!iframe) return;
     iframe.__alloPendingLiveState = { mode: exportPreviewMode, theme: exportTheme, config: exportConfig };
     iframe.__alloInteractivePreviewMode = !!(exportPreviewMode === 'html' && interactivePreviewMode);
+    iframe.__alloOnUpdateResource = typeof props.onUpdateResource === 'function' ? props.onUpdateResource : null;
     iframe.__alloKeepEditsRollback = (lastState) => {
       if (!lastState || typeof lastState !== 'object') return;
       const rb = {
@@ -13392,7 +13393,7 @@ const _downloadBRF = (brf) => {
                         type="button"
                         onClick={dismissBrandTip}
                         aria-label={t("export_preview.accessibility.dismiss_brand_tip") || "Dismiss school brand tip"}
-                        title={t("export_preview.accessibility.dismiss_brand_tip") || "Dismiss"}
+                        title={t("export_preview.accessibility.dismiss_brand_tip") || "Dismiss school brand tip"}
                         className="shrink-0 w-8 h-8 mt-0.5 mr-0.5 inline-flex items-center justify-center rounded-md text-xs font-bold text-rose-700 hover:bg-rose-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
                       >×</button>
                     </div>
@@ -16295,6 +16296,49 @@ function GuidedStudentDocumentReview({ request, currentKey, frameRef, getClean, 
   </dialog>;
 }
 
+// Label positions moved in the Document Builder, merged into an image resource's saved
+// annotations: the same fields the Visual Panel writes, so the app and later exports agree.
+// labelSyncRev tells a mounted Visual Panel to adopt positions it did not set itself.
+function _applyVisualLabelChange(item, change) {
+  if (!item || item.type !== 'image' || !item.data || !change || !Array.isArray(change.labels) || !Array.isArray(change.panels)) return item;
+  const num = (value) => (typeof value === 'number' && Number.isFinite(value) ? Math.round(value * 10) / 10 : null);
+  const planPanels = Array.isArray(item.data.visualPlan?.panels) ? item.data.visualPlan.panels : [];
+  const annotations = item.data.annotations && typeof item.data.annotations === 'object' ? item.data.annotations : {};
+  const aiLabelPositions = { ...(annotations.aiLabelPositions || {}) };
+  const aiLabelAnchors = { ...(annotations.aiLabelAnchors || {}) };
+  const userLabels = { ...(annotations.userLabels || {}) };
+  let changed = false;
+  change.panels.forEach((panelIdx) => {
+    if (!Number.isInteger(panelIdx) || panelIdx < 0) return;
+    change.labels.forEach((label) => {
+      if (!label) return;
+      const x = num(label.x), y = num(label.y), ax = num(label.anchorX), ay = num(label.anchorY);
+      const placed = x !== null && y !== null, anchored = ax !== null && ay !== null;
+      if (!placed && !anchored) return;
+      if (label.kind === 'user') {
+        if (!Array.isArray(userLabels[panelIdx])) return;
+        let hit = false;
+        const next = userLabels[panelIdx].map((entry) => {
+          if (!entry || String(entry.id) !== String(label.key)) return entry;
+          hit = true;
+          return { ...entry, ...(placed ? { x, y } : {}), ...(anchored ? { anchorX: ax, anchorY: ay } : {}) };
+        });
+        if (hit) { userLabels[panelIdx] = next; changed = true; }
+        return;
+      }
+      if (!/^\d+$/.test(String(label.key))) return;
+      const planLabels = planPanels[panelIdx] && Array.isArray(planPanels[panelIdx].labels) ? planPanels[panelIdx].labels : [];
+      if (Number(label.key) >= planLabels.length) return;
+      const key = panelIdx + '-' + label.key;
+      if (placed) aiLabelPositions[key] = { left: x + '%', top: y + '%' };
+      if (anchored) aiLabelAnchors[key] = { x: ax, y: ay };
+      changed = true;
+    });
+  });
+  if (!changed) return item;
+  return { ...item, data: { ...item.data, annotations: { ...annotations, aiLabelPositions, aiLabelAnchors, userLabels, labelSyncRev: Date.now() } } };
+}
+
 // ─── updateExportPreview (extracted from AlloFlowANTI.txt 2026-07-20) ───────
 // The Document Builder preview writer: renders getExportPreviewHTML() into the
 // preview iframe, arms designMode editing with the edit-loss guard, wires
@@ -16325,6 +16369,14 @@ async function updateExportPreview(deps) {
         delete iframe.__alloRollingBackState;
         return;
       }
+    }
+    const _vs = iframe.__alloVpSyncState;
+    if (_vs) {
+      if (_vs.until >= Date.now()) {
+        const _cur = _snapshotRenderState();
+        if (_cur.mode === _vs.mode && _cur.theme === _vs.theme && JSON.stringify(_cur.config ?? null) === JSON.stringify(_vs.config ?? null)) return;
+      }
+      delete iframe.__alloVpSyncState;
     }
     const _triggerKeepEditsRollback = () => {
       const _rollback = typeof deps.onKeepEditsRollback === 'function' ? deps.onKeepEditsRollback : iframe.__alloKeepEditsRollback;
@@ -17020,11 +17072,340 @@ async function updateExportPreview(deps) {
         _bgState.forEach((item) => { item.el.setAttribute('inert', ''); item.el.setAttribute('aria-hidden', 'true'); });
         try { applyBtn.focus(); } catch (_) {}
       };
+      // ── Picture label adjust ── Click a labelled picture → "Adjust labels" →
+      // drag a label or its anchor dot (arrow keys work too). Apply moves them
+      // in this document. When the host supplies onUpdateResource the same
+      // positions are saved to the resource, so the app and later exports agree;
+      // without it the move stays a manual edit of this document. All chrome is
+      // tagged data-allo-crop-ui so every serialization seam already strips it.
+      const _vpT = (key, english, params) => _builderSafeT(t, key, english, params);
+      const _vpNum = (value) => { const n = parseFloat(value); return Number.isFinite(n) ? n : null; };
+      const _vpRound = (n) => Math.round(n * 10) / 10;
+      const _vpSvgNs = 'http://www.w3.org/2000/svg';
+      const _vpLabelEls = (panel) => {
+        const wrap = panel && panel.querySelector ? panel.querySelector('.vp-image-wrap') : null;
+        return wrap ? Array.from(wrap.children).filter((el) => el.classList && el.classList.contains('vp-label') && el.hasAttribute('data-vp-label')) : [];
+      };
+      const _vpAdjustablePanel = (node) => {
+        const panel = node && node.closest ? node.closest('figure.vp-panel[data-vp-item]') : null;
+        return panel && _vpLabelEls(panel).length ? panel : null;
+      };
+      // Redraw one label's leader line (same rule as the export: only when the anchor is 5+ units away).
+      const _vpSyncLeader = (panel, labelEl) => {
+        const wrap = panel.querySelector('.vp-image-wrap');
+        if (!wrap) return;
+        const kind = labelEl.getAttribute('data-vp-label') === 'user' ? 'user' : 'ai';
+        const key = labelEl.getAttribute('data-vp-key') || '';
+        let svg = Array.from(wrap.children).find((el) => el.classList && el.classList.contains('vp-leader')) || null;
+        if (svg) Array.from(svg.children).forEach((node) => { if ((node.getAttribute('data-vp-label') || '') === kind && (node.getAttribute('data-vp-key') || '') === key) node.remove(); });
+        const x = _vpNum(labelEl.style.left), y = _vpNum(labelEl.style.top);
+        const ax = _vpNum(labelEl.getAttribute('data-vp-ax')), ay = _vpNum(labelEl.getAttribute('data-vp-ay'));
+        if (x !== null && y !== null && ax !== null && ay !== null && Math.sqrt(Math.pow(x - ax, 2) + Math.pow(y - ay, 2)) >= 5) {
+          if (!svg) {
+            svg = doc.createElementNS(_vpSvgNs, 'svg');
+            svg.setAttribute('class', 'vp-leader');
+            svg.setAttribute('viewBox', '0 0 100 100');
+            svg.setAttribute('preserveAspectRatio', 'none');
+            svg.setAttribute('aria-hidden', 'true');
+            svg.setAttribute('style', 'position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2;');
+            const img = Array.from(wrap.children).find((el) => (el.tagName || '').toUpperCase() === 'IMG');
+            if (img && img.nextSibling) wrap.insertBefore(svg, img.nextSibling); else wrap.appendChild(svg);
+          }
+          const color = kind === 'user' ? '#10b981' : '#6366f1';
+          const line = doc.createElementNS(_vpSvgNs, 'line');
+          [['data-vp-label', kind], ['data-vp-key', key], ['x1', x], ['y1', y], ['x2', ax], ['y2', ay], ['stroke', color], ['stroke-width', '0.5'], ['stroke-dasharray', '2 1.5'], ['opacity', kind === 'user' ? '0.7' : '0.6']].forEach((pair) => line.setAttribute(pair[0], String(pair[1])));
+          const dot = doc.createElementNS(_vpSvgNs, 'circle');
+          [['data-vp-label', kind], ['data-vp-key', key], ['cx', ax], ['cy', ay], ['r', '1.4'], ['fill', color], ['stroke', 'white'], ['stroke-width', '0.4']].forEach((pair) => dot.setAttribute(pair[0], String(pair[1])));
+          svg.appendChild(line);
+          svg.appendChild(dot);
+        }
+        if (svg && !svg.children.length) svg.remove();
+      };
+      // Same adaptive whitespace as the export, so edge and off-picture labels are not clipped.
+      const _vpSyncPadding = (panel) => {
+        const pts = _vpLabelEls(panel).filter((el) => (el.textContent || '').trim()).map((el) => ({ x: _vpNum(el.style.left), y: _vpNum(el.style.top) })).filter((p) => p.x !== null && p.y !== null);
+        let padL = 0, padR = 0, padT = 0, padB = 0;
+        if (pts.length) {
+          const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+          padL = Math.min(45, Math.max(0, 15 - Math.min.apply(null, xs)));
+          padR = Math.min(45, Math.max(0, Math.max.apply(null, xs) - 85));
+          padT = Math.min(45, Math.max(0, 7 - Math.min.apply(null, ys)));
+          padB = Math.min(45, Math.max(0, Math.max.apply(null, ys) - 93));
+        }
+        if (padL || padR || padT || padB) panel.style.padding = padT + '% ' + padR + '% ' + padB + '% ' + padL + '%';
+        else panel.style.removeProperty('padding');
+      };
+      const _openVisualLabelAdjust = (panel) => {
+        try { const _old = doc.getElementById('allo-vp-adjust-overlay'); if (_old) { if (typeof _old.__alloClose === 'function') _old.__alloClose(false); else _old.remove(); } } catch (_) {}
+        const wrap = panel && panel.querySelector ? panel.querySelector('.vp-image-wrap') : null;
+        const srcImg = wrap ? Array.from(wrap.children).find((el) => (el.tagName || '').toUpperCase() === 'IMG') : null;
+        if (!wrap || !srcImg) return;
+        const items = _vpLabelEls(panel).map((el) => {
+          const ax = _vpNum(el.getAttribute('data-vp-ax')), ay = _vpNum(el.getAttribute('data-vp-ay'));
+          const start = { x: _vpNum(el.style.left), y: _vpNum(el.style.top), ax: ax !== null && ay !== null ? ax : null, ay: ax !== null && ay !== null ? ay : null };
+          if (start.x === null) start.x = 50;
+          if (start.y === null) start.y = 50;
+          return { el, kind: el.getAttribute('data-vp-label') === 'user' ? 'user' : 'ai', key: el.getAttribute('data-vp-key') || '', text: (el.textContent || '').trim(), start, cur: Object.assign({}, start), labelBtn: null, anchorBtn: null };
+        });
+        if (!items.length) return;
+        const returnFocus = srcImg;
+        const overlay = doc.createElement('div');
+        overlay.id = 'allo-vp-adjust-overlay';
+        overlay.setAttribute('data-allo-crop-ui', '1');
+        overlay.setAttribute('contenteditable', 'false');
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', _vpT('export_preview.vp_adjust_dialog', 'Adjust picture labels'));
+        overlay.setAttribute('aria-describedby', 'allo-vp-adjust-instructions');
+        overlay.setAttribute('tabindex', '-1');
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,0.82);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem;font-family:system-ui,sans-serif';
+        const header = doc.createElement('div');
+        header.id = 'allo-vp-adjust-instructions';
+        header.style.cssText = 'color:#fff;font-size:13px;font-weight:700;margin-bottom:8px;text-align:center;max-width:86vw';
+        header.textContent = _vpT('export_preview.vp_adjust_instructions', 'Drag a label or its anchor dot. Arrow keys move the focused one; hold Shift for bigger steps. Apply updates this document and saves the positions to the resource.');
+        overlay.appendChild(header);
+        const stage = doc.createElement('div');
+        stage.style.cssText = 'position:relative;max-width:92vw;max-height:68vh;overflow:auto;background:#1e293b;border-radius:8px;border:2px solid #64748b;touch-action:none;padding:40px 64px;box-sizing:border-box';
+        overlay.appendChild(stage);
+        const box = doc.createElement('div');
+        box.style.cssText = 'position:relative;display:inline-block;line-height:0;vertical-align:top';
+        stage.appendChild(box);
+        const pic = doc.createElement('img');
+        pic.alt = '';
+        pic.draggable = false;
+        pic.style.cssText = 'display:block;max-width:min(70vw,880px);max-height:48vh;user-select:none;-webkit-user-drag:none';
+        pic.src = srcImg.currentSrc || srcImg.src;
+        box.appendChild(pic);
+        const lines = doc.createElementNS(_vpSvgNs, 'svg');
+        lines.setAttribute('viewBox', '0 0 100 100');
+        lines.setAttribute('preserveAspectRatio', 'none');
+        lines.setAttribute('aria-hidden', 'true');
+        lines.setAttribute('style', 'position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible;pointer-events:none');
+        box.appendChild(lines);
+        const statusEl = doc.createElement('div');
+        statusEl.setAttribute('role', 'status');
+        statusEl.style.cssText = 'color:#fde68a;font-size:12px;font-weight:600;min-height:16px;margin-top:6px;text-align:center;max-width:86vw';
+        const _status = (msg) => { statusEl.textContent = msg || ''; };
+        // Labels may sit a little outside the picture (the export adds whitespace for them); anchors stay on it.
+        const _clampLabel = (n) => Math.max(-15, Math.min(115, _vpRound(n)));
+        const _clampAnchor = (n) => Math.max(0, Math.min(100, _vpRound(n)));
+        let activeItem = items[0];
+        const _drawLines = () => {
+          while (lines.firstChild) lines.removeChild(lines.firstChild);
+          items.forEach((item) => {
+            if (item.cur.ax === null) return;
+            const line = doc.createElementNS(_vpSvgNs, 'line');
+            [['x1', item.cur.x], ['y1', item.cur.y], ['x2', item.cur.ax], ['y2', item.cur.ay], ['stroke', item.kind === 'user' ? '#34d399' : '#a5b4fc'], ['stroke-width', '2'], ['stroke-dasharray', '6 4'], ['vector-effect', 'non-scaling-stroke']].forEach((pair) => line.setAttribute(pair[0], String(pair[1])));
+            lines.appendChild(line);
+          });
+        };
+        const _place = (item) => {
+          item.labelBtn.style.left = item.cur.x + '%';
+          item.labelBtn.style.top = item.cur.y + '%';
+          if (item.anchorBtn) {
+            item.anchorBtn.style.left = item.cur.ax + '%';
+            item.anchorBtn.style.top = item.cur.ay + '%';
+          }
+          _drawLines();
+        };
+        const _setPos = (item, target, x, y) => {
+          if (target === 'anchor') { item.cur.ax = _clampAnchor(x); item.cur.ay = _clampAnchor(y); }
+          else { item.cur.x = _clampLabel(x); item.cur.y = _clampLabel(y); }
+          _place(item);
+          const shownX = target === 'anchor' ? item.cur.ax : item.cur.x, shownY = target === 'anchor' ? item.cur.ay : item.cur.y;
+          _status(target === 'anchor'
+            ? _vpT('export_preview.vp_adjust_status_anchor', 'Anchor for “{label}”: {x}% across, {y}% down', { label: item.text, x: shownX, y: shownY })
+            : _vpT('export_preview.vp_adjust_status_label', 'Label “{label}”: {x}% across, {y}% down', { label: item.text, x: shownX, y: shownY }));
+        };
+        const _wireHandle = (item, target, btn) => {
+          btn.addEventListener('focus', () => { activeItem = item; _syncAddAnchor(); });
+          btn.addEventListener('pointerdown', (e) => {
+            if (e.button !== undefined && e.button !== 0) return;
+            const r = pic.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            e.preventDefault();
+            try { btn.focus(); } catch (_) {}
+            const curX = target === 'anchor' ? item.cur.ax : item.cur.x, curY = target === 'anchor' ? item.cur.ay : item.cur.y;
+            const offX = (e.clientX - r.left) / r.width * 100 - curX, offY = (e.clientY - r.top) / r.height * 100 - curY;
+            const move = (ev) => {
+              const rect = pic.getBoundingClientRect();
+              if (!rect.width || !rect.height) return;
+              _setPos(item, target, (ev.clientX - rect.left) / rect.width * 100 - offX, (ev.clientY - rect.top) / rect.height * 100 - offY);
+            };
+            const end = () => {
+              btn.removeEventListener('pointermove', move);
+              btn.removeEventListener('pointerup', end);
+              btn.removeEventListener('pointercancel', end);
+              try { btn.releasePointerCapture(e.pointerId); } catch (_) {}
+            };
+            try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+            btn.addEventListener('pointermove', move);
+            btn.addEventListener('pointerup', end);
+            btn.addEventListener('pointercancel', end);
+          });
+          btn.addEventListener('keydown', (e) => {
+            if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+            const steps = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+            const d = steps[e.key];
+            if (!d) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const k = e.shiftKey ? 5 : 1;
+            const curX = target === 'anchor' ? item.cur.ax : item.cur.x, curY = target === 'anchor' ? item.cur.ay : item.cur.y;
+            _setPos(item, target, curX + d[0] * k, curY + d[1] * k);
+          });
+        };
+        const _makeAnchorBtn = (item) => {
+          const dot = doc.createElement('button');
+          dot.type = 'button';
+          dot.setAttribute('aria-label', _vpT('export_preview.vp_adjust_anchor_aria', 'Anchor point for “{label}”. Use the arrow keys to move it.', { label: item.text }));
+          dot.style.cssText = 'position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;padding:0;background:' + (item.kind === 'user' ? '#10b981' : '#6366f1') + ';border:3px solid #fff;box-shadow:0 0 0 1px #0f172a;cursor:grab;touch-action:none;z-index:2';
+          item.anchorBtn = dot;
+          box.appendChild(dot);
+          _wireHandle(item, 'anchor', dot);
+          return dot;
+        };
+        items.forEach((item) => {
+          const chip = doc.createElement('button');
+          chip.type = 'button';
+          chip.textContent = item.text || _vpT('export_preview.vp_adjust_unnamed', 'Label');
+          chip.setAttribute('aria-label', _vpT('export_preview.vp_adjust_label_aria', 'Label “{label}”. Use the arrow keys to move it.', { label: item.text }));
+          chip.style.cssText = 'position:absolute;transform:translate(-50%,-50%);min-height:24px;line-height:1.3;padding:3px 8px;font:600 12px system-ui,sans-serif;background:#fff;color:#1e293b;border:2px solid ' + (item.kind === 'user' ? '#10b981' : '#6366f1') + ';border-radius:4px;white-space:nowrap;cursor:grab;touch-action:none;z-index:3';
+          item.labelBtn = chip;
+          box.appendChild(chip);
+          _wireHandle(item, 'label', chip);
+          if (item.cur.ax !== null) _makeAnchorBtn(item);
+        });
+        const _fitStage = () => {
+          // Room around the picture for labels that sit a little outside it.
+          if (pic.clientWidth && pic.clientHeight) stage.style.padding = Math.round(pic.clientHeight * 0.17 + 18) + 'px ' + Math.round(pic.clientWidth * 0.17 + 18) + 'px';
+        };
+        pic.onload = _fitStage;
+        pic.onerror = () => { _status(_vpT('export_preview.vp_adjust_load_failed', 'The picture failed to load. Close this and try again.')); };
+        let _closed = false;
+        let _bgState = [];
+        const _close = (restore = true) => {
+          if (_closed) return;
+          _closed = true;
+          _bgState.forEach((entry) => {
+            if (!entry.inert) entry.el.removeAttribute('inert');
+            if (entry.ariaHidden === null) entry.el.removeAttribute('aria-hidden');
+            else entry.el.setAttribute('aria-hidden', entry.ariaHidden);
+          });
+          try { overlay.remove(); } catch (_) {}
+          if (restore !== false) {
+            try { if (returnFocus && returnFocus.isConnected && returnFocus.focus) returnFocus.focus(); else if (doc.body && doc.body.focus) doc.body.focus(); } catch (_) {}
+          }
+        };
+        overlay.__alloClose = _close;
+        overlay.addEventListener('keydown', (e) => {
+          if (e.defaultPrevented) return;
+          if (e.key === 'Escape') {
+            if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+            e.preventDefault(); e.stopPropagation(); _close(); return;
+          }
+          if (e.key !== 'Tab') return;
+          const controls = Array.from(overlay.querySelectorAll('button:not([disabled])')).filter((el) => !el.hidden && el.style.display !== 'none');
+          if (!controls.length) { e.preventDefault(); overlay.focus(); return; }
+          const first = controls[0], last = controls[controls.length - 1];
+          if (controls.indexOf(doc.activeElement) === -1) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return; }
+          if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus(); return; }
+          if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus(); }
+        });
+        const btnRow = doc.createElement('div');
+        btnRow.style.cssText = 'display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center';
+        const _mkBtn = (label, bg, border) => {
+          const b = doc.createElement('button');
+          b.type = 'button';
+          b.textContent = label;
+          b.style.cssText = 'min-height:44px;padding:8px 20px;background:' + bg + ';color:#fff;border:1px solid ' + border + ';border-radius:8px;font-weight:700;font-size:13px;cursor:pointer';
+          btnRow.appendChild(b);
+          return b;
+        };
+        const applyBtn = _mkBtn(_vpT('export_preview.vp_adjust_apply', 'Apply'), '#2563eb', '#1e3a8a');
+        const addAnchorBtn = _mkBtn(_vpT('export_preview.vp_adjust_add_anchor', 'Add anchor point'), '#0f766e', '#134e4a');
+        const resetBtn = _mkBtn(_vpT('export_preview.vp_adjust_reset', 'Reset'), '#475569', '#334155');
+        const cancelBtn = _mkBtn(_vpT('export_preview.vp_adjust_cancel', 'Cancel'), '#64748b', '#475569');
+        function _syncAddAnchor() { addAnchorBtn.disabled = !activeItem || activeItem.cur.ax !== null; addAnchorBtn.style.opacity = addAnchorBtn.disabled ? '0.55' : '1'; }
+        addAnchorBtn.onclick = () => {
+          const item = activeItem;
+          if (!item || item.cur.ax !== null) return;
+          item.cur.ax = _clampAnchor(item.cur.x);
+          item.cur.ay = _clampAnchor(item.cur.y > 80 ? item.cur.y - 14 : item.cur.y + 14);
+          const dot = _makeAnchorBtn(item);
+          _place(item);
+          _syncAddAnchor();
+          _status(_vpT('export_preview.vp_adjust_anchor_added', 'Anchor point added for “{label}”. Drag it onto the part it names.', { label: item.text }));
+          try { dot.focus(); } catch (_) {}
+        };
+        resetBtn.onclick = () => {
+          items.forEach((item) => {
+            item.cur = Object.assign({}, item.start);
+            if (item.cur.ax === null && item.anchorBtn) { item.anchorBtn.remove(); item.anchorBtn = null; }
+            _place(item);
+          });
+          _syncAddAnchor();
+          _status(_vpT('export_preview.vp_adjust_reset_done', 'Labels are back where they were when this opened.'));
+        };
+        cancelBtn.onclick = () => _close();
+        applyBtn.onclick = () => {
+          const moved = items.filter((item) => item.cur.x !== item.start.x || item.cur.y !== item.start.y || item.cur.ax !== item.start.ax || item.cur.ay !== item.start.ay);
+          if (!moved.length) { _close(); return; }
+          moved.forEach((item) => {
+            item.el.style.left = item.cur.x + '%';
+            item.el.style.top = item.cur.y + '%';
+            item.el.style.removeProperty('--vp-dx');
+            if (item.cur.ax !== null) { item.el.setAttribute('data-vp-ax', String(item.cur.ax)); item.el.setAttribute('data-vp-ay', String(item.cur.ay)); }
+            _vpSyncLeader(panel, item.el);
+          });
+          _vpSyncPadding(panel);
+          try { const win = doc.defaultView; if (win) win.dispatchEvent(new win.Event('resize')); } catch (_) {}
+          const itemId = panel.getAttribute('data-vp-item') || '';
+          const panels = [panel.getAttribute('data-vp-panel')].concat((panel.getAttribute('data-vp-also') || '').split(',')).map((v) => parseInt(v, 10)).filter((n) => Number.isInteger(n) && n >= 0);
+          const save = typeof deps.onUpdateResource === 'function' ? deps.onUpdateResource : (typeof iframe.__alloOnUpdateResource === 'function' ? iframe.__alloOnUpdateResource : null);
+          const wasEdited = !!(doc.body && doc.body.getAttribute('data-allo-user-edited') === '1');
+          let saved = false;
+          if (save && itemId && panels.length) {
+            // The document already shows the new positions: the refresh that this save triggers would only redraw the same thing (and ask to discard manual edits).
+            iframe.__alloVpSyncState = Object.assign({ until: Date.now() + 1500 }, _snapshotRenderState());
+            // Send only what moved, so an untouched label keeps its default placement in the app.
+            const change = { panels, labels: moved.map((item) => {
+              const placed = item.cur.x !== item.start.x || item.cur.y !== item.start.y, anchored = item.cur.ax !== item.start.ax || item.cur.ay !== item.start.ay;
+              return { kind: item.kind, key: item.key, x: placed ? item.cur.x : null, y: placed ? item.cur.y : null, anchorX: anchored ? item.cur.ax : null, anchorY: anchored ? item.cur.ay : null };
+            }) };
+            try { saved = save(itemId, (resource) => _applyVisualLabelChange(resource, change)) === true; } catch (_) { saved = false; }
+            if (!saved) delete iframe.__alloVpSyncState;
+          }
+          if (!saved || wasEdited) _builderDispatchSuggestionInput(doc);
+          addToast && addToast(saved
+            ? _vpT('export_preview.vp_adjust_saved', 'Label positions saved to this resource.')
+            : _vpT('export_preview.vp_adjust_document_only', 'Labels moved in this document only. They were not saved to the resource.'), saved ? 'success' : 'info');
+          _close();
+        };
+        overlay.appendChild(btnRow);
+        overlay.appendChild(statusEl);
+        doc.body.appendChild(overlay);
+        _bgState = Array.from(doc.body.children).filter((el) => el !== overlay && !/^(SCRIPT|STYLE)$/i.test(el.tagName || '')).map((el) => ({
+          el,
+          inert: el.hasAttribute('inert'),
+          ariaHidden: el.hasAttribute('aria-hidden') ? el.getAttribute('aria-hidden') : null,
+        }));
+        _bgState.forEach((entry) => { entry.el.setAttribute('inert', ''); entry.el.setAttribute('aria-hidden', 'true'); });
+        items.forEach(_place);
+        _syncAddAnchor();
+        if (pic.complete) _fitStage();
+        try { items[0].labelBtn.focus(); } catch (_) {}
+      };
+      doc.addEventListener('alloflow-builder-adjust-labels', (event) => {
+        const target = event.detail && (event.detail.panel || event.detail.image);
+        const panel = target && target.ownerDocument === doc && doc.body && doc.body.contains(target) ? _vpAdjustablePanel(target) : null;
+        if (panel) _openVisualLabelAdjust(panel);
+      });
       doc.addEventListener('alloflow-builder-crop-image', event => {
         const image = event.detail?.image;
         if (image?.tagName === 'IMG' && image.ownerDocument === doc && doc.body?.contains(image)) _openBuilderCropModal(image);
       });
-      const _dismissCropBtn = () => { try { const b = doc.getElementById('allo-crop-btn'); if (b) b.remove(); } catch (_) {} };
+      const _dismissCropBtn = () => { ['allo-crop-btn', 'allo-vp-adjust-btn'].forEach((id) => { try { const b = doc.getElementById(id); if (b) b.remove(); } catch (_) {} }); };
       doc.addEventListener('scroll', _dismissCropBtn, true); // scrolled = the absolute-positioned button no longer hugs its image
       doc.addEventListener('click', (ev) => {
         try {
@@ -17049,6 +17430,21 @@ async function updateExportPreview(deps) {
           // it parked. Each button removes only ITSELF (a fresh button on
           // another image must not be reaped by a stale timer).
           setTimeout(() => { try { if (btn.parentNode) btn.remove(); } catch (_) {} }, 10000);
+          const _vpPanel = _vpAdjustablePanel(el);
+          if (_vpPanel) {
+            const adjust = doc.createElement('button');
+            adjust.id = 'allo-vp-adjust-btn';
+            adjust.type = 'button';
+            adjust.setAttribute('data-allo-crop-ui', '1');
+            adjust.setAttribute('contenteditable', 'false');
+            adjust.textContent = _vpT('export_preview.vp_adjust_button', 'Adjust labels');
+            adjust.title = _vpT('export_preview.vp_adjust_button_title', 'Move the labels and anchor points on this picture');
+            adjust.style.cssText = btn.style.cssText;
+            adjust.style.left = Math.round((parseFloat(btn.style.left) || 0) + (btn.getBoundingClientRect().width || 70) + 6) + 'px';
+            adjust.onclick = (e) => { e.preventDefault(); e.stopPropagation(); _dismissCropBtn(); _openVisualLabelAdjust(_vpPanel); };
+            doc.body.appendChild(adjust);
+            setTimeout(() => { try { if (adjust.parentNode) adjust.remove(); } catch (_) {} }, 10000);
+          }
         } catch (_) {}
       });
     } catch (_editorErr) {

@@ -132,10 +132,14 @@ describe('Allele Discovery controls, prompts and saved inquiry', () => {
     for (const [id, min, max] of [['fd-p', '1', '99'], ['fd-selection', '-50', '50'], ['fd-mutation', '0', '20']]) {
       const range = query('#' + id); expect(range.type).toBe('range'); expect(range.min).toBe(min); expect(range.max).toBe(max); expect(range.labels).toHaveLength(1); expect(range.labels[0].htmlFor).toBe(id);
     }
-    await input(query('#fd-selection'), 20); expect(live.textContent).toMatch(/strong selection/i); expect(activity('freqDyn').textContent).toMatch(/Δp\s*≈\s*10\.00%/);
+    // 1f75aef80a: selection is now normalized by mean fitness: p' = p(1-s)/w̄, w̄ = p(1-s)+q. At p=0.5, s=0.2:
+    // p' = 0.4/0.9 = 0.4444, so Δp = 0.0556 (5.56%), not the old unnormalized 10%.
+    await input(query('#fd-selection'), 20); expect(live.textContent).toMatch(/strong selection/i); expect(activity('freqDyn').textContent).toMatch(/Δp\s*≈\s*5\.56%/);
     await input(query('#fd-selection'), 0); await input(query('#fd-mutation'), 20); expect(live.textContent).toMatch(/mutation-driven/i); expect(activity('freqDyn').textContent).toMatch(/Δp\s*≈\s*1\.00%/);
-    await input(query('#fd-mutation'), 0); await input(query('#fd-p'), 60); await input(query('#fd-selection'), 1);
-    expect(live.textContent).toMatch(/drift potential/i); expect(activity('freqDyn').textContent).toMatch(/Δp\s*≈\s*0\.60%/); expect(query('#punnett-discovery-state')).toBe(live);
+    // With the normalized model, s = 1% at p = 0.6 moves p by only 0.24% (below the 0.5% equilibrium line), so the
+    // weak-selection (drift potential) case uses s = 3%: p' = 0.582/0.982 = 0.59267, Δp = 0.73%.
+    await input(query('#fd-mutation'), 0); await input(query('#fd-p'), 60); await input(query('#fd-selection'), 3);
+    expect(live.textContent).toMatch(/drift potential/i); expect(activity('freqDyn').textContent).toMatch(/Δp\s*≈\s*0\.73%/); expect(query('#punnett-discovery-state')).toBe(live);
     expect(tts).not.toHaveBeenCalled(); preserved();
   });
 

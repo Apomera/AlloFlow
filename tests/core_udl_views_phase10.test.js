@@ -6,6 +6,7 @@ import vm from 'node:vm';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const React = require(path.resolve('desktop/web-app/node_modules/react'));
@@ -15,7 +16,7 @@ const act = React.act || require(path.resolve('desktop/web-app/node_modules/reac
 globalThis.React = window.React = React;
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-const MIRRORS = ['.', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+const MIRRORS = presentCopies(['.', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
 const HOST_FILES = ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx'];
 const PHASE10_MODULES = [
   'view_full_pack_run_module.js',

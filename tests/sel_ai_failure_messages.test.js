@@ -45,7 +45,14 @@ function catchesThatClearLoading() {
       const toast = TOAST.test(body);
       // substitute content: a quoted sentence (has an internal space) that is not
       // just an identifier-ish token
-      const fallback = (body.match(/'((?:\\.|[^'\\]){12,})'/g) || []).some((s) => /[a-z] [a-z]/i.test(s));
+      const isSentence = (text) => (text.match(/'((?:\\.|[^'\\]){12,})'/g) || []).some((s) => /[a-z] [a-z]/i.test(s));
+      // ...or a coach line held in a variable (`text: fallbackMsg`) that the file
+      // assigns a quoted sentence just before the call.
+      const viaVariable = [...body.matchAll(/text:\s*([A-Za-z_$][\w$]*)\s*\}/g)].some(([, name]) => {
+        const at = src.slice(0, m.index).lastIndexOf('var ' + name + ' =');
+        return at >= 0 && isSentence(src.slice(at, at + 400));
+      });
+      const fallback = isSentence(body) || viaVariable;
       out.push({ file: f, line, toast, fallback, body: body.replace(/\s+/g, ' ').slice(0, 100) });
     }
   }

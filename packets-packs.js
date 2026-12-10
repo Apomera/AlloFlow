@@ -11,6 +11,9 @@
   var activePreviewSession = null;
   var activePreviewUrl = '';
   var highlightedPackId = '';
+  // 2026-12-10: which packs have More options open. It survives a change of filter, "Show all details" fills it,
+  // and a pack reached by its own link starts in it.
+  var openPackIds = Object.create(null);
 
   var PRINT_FONTS = {
     arial: { id: 'arial', label: 'Default Arial', css: 'Arial, Helvetica, sans-serif', docx: 'Arial' },
@@ -20,7 +23,7 @@
     andika: { id: 'andika', label: 'Andika', css: 'Andika, Verdana, sans-serif', docx: 'Andika' },
   };
 
-  var BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa'];
+  var BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
 
   var BILINGUAL_FALLBACK = {
     es: {
@@ -92,6 +95,46 @@
       directionsText: '\u0628\u0627 \u062f\u0642\u062a \u06af\u0648\u0634 \u062f\u0647\u06cc\u062f \u06cc\u0627 \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u0648 \u0628\u0647 \u0647\u0631 \u0633\u0648\u0627\u0644 \u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f. \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u06cc\u062f \u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u06a9\u0627\u0631 \u06a9\u0646\u06cc\u062f \u0648 \u06a9\u0627\u0631 \u062e\u0648\u062f \u0631\u0627 \u0628\u0631\u0631\u0633\u06cc \u06a9\u0646\u06cc\u062f.',
       familyNoteHeading: '\u06cc\u0627\u062f\u062f\u0627\u0634\u062a \u0628\u0631\u0627\u06cc \u062e\u0627\u0646\u0648\u0627\u062f\u0647',
       familyNote: '\u062f\u0631 \u062e\u0627\u0646\u0647 \u0628\u0627 \u0647\u0645 \u0628\u0627 \u0635\u062f\u0627\u06cc \u0628\u0644\u0646\u062f \u062e\u0648\u0627\u0646\u062f\u0646 \u0648\u0627\u0698\u0647\u200c\u0647\u0627 \u062a\u0645\u0631\u06cc\u0646 \u06a9\u0646\u06cc\u062f. \u0641\u0631\u0632\u0646\u062f \u0634\u0645\u0627 \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u062f \u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u067e\u06cc\u0634 \u0628\u0631\u0648\u062f.',
+    },
+    ln: {
+      code: 'ln',
+      name: 'Lingala',
+      nativeName: 'Ling\u00e1la',
+      dir: 'ltr',
+      directionsHeading: 'Malako (Ling\u00e1la)',
+      directionsText: 'Yok\u00e1 to t\u00e1ng\u00e1 mal\u00e1mu mpe yanol\u00e1 motuna mokomoko. Okoki kozwa nt\u00e1ngo na yo mpe kotala mosala na yo lisusu.',
+      familyNoteHeading: 'Maloba mpo na libota',
+      familyNote: 'B\u00f3mesana elongo na nd\u00e1ko na kot\u00e1ngaka to na kolobaka maloba na mongongo makasi. Mwana na yo akoki kosala mal\u025bmb\u025b na ye.'
+    },
+    rw: {
+      code: 'rw',
+      name: 'Kinyarwanda',
+      nativeName: 'Ikinyarwanda',
+      dir: 'ltr',
+      directionsHeading: 'Amabwiriza (Ikinyarwanda)',
+      directionsText: 'Umva cyangwa usome witonze, maze usubize buri kibazo. Ushobora gufata umwanya wawe no gusubiramo umukoro wawe.',
+      familyNoteHeading: 'Ubutumwa bugenewe umuryango',
+      familyNote: 'Mwitoze hamwe mu rugo musoma cyangwa muvuga amagambo mu ijwi riranguruye. Umwana wanyu ashobora gufata umwanya we no kongera kugerageza.'
+    },
+    rn: {
+      code: 'rn',
+      name: 'Kirundi',
+      nativeName: 'Ikirundi',
+      dir: 'ltr',
+      directionsHeading: 'Amabwirizwa (Ikirundi)',
+      directionsText: 'Umviriza canke usome witonze, maze wishure ikibazo cose. Urashobora gufata umwanya wawe no gusubiramwo igikorwa cawe.',
+      familyNoteHeading: 'Ubutumwa bwagenewe umuryango',
+      familyNote: 'Mwimenyereze hamwe muhira musoma canke muvuga amajambo n\'ijwi rirenga. Umwana wanyu arashobora gufata umwanya wiwe no kongera kugerageza.'
+    },
+    ps: {
+      code: 'ps',
+      name: 'Pashto',
+      nativeName: '\u067e\u069a\u062a\u0648',
+      dir: 'rtl',
+      directionsHeading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)',
+      directionsText: '\u067e\u0647 \u067e\u0627\u0645 \u0633\u0631\u0647 \u0648\u0627\u0648\u0631\u0626 \u06cc\u0627 \u0648\u0644\u0648\u0644\u0626 \u0627\u0648 \u0647\u0631\u06d0 \u067e\u0648\u069a\u062a\u0646\u06d0 \u062a\u0647 \u0681\u0648\u0627\u0628 \u0648\u0631\u06a9\u0693\u0626. \u062a\u0627\u0633\u0648 \u06a9\u0648\u0644\u06cc \u0634\u0626 \u062e\u067e\u0644 \u0648\u062e\u062a \u0648\u0627\u062e\u0644\u0626 \u0627\u0648 \u062e\u067e\u0644 \u06a9\u0627\u0631 \u0628\u06cc\u0627 \u0648\u06ab\u0648\u0631\u0626.',
+      familyNoteHeading: '\u06a9\u0648\u0631\u0646\u06cd \u062a\u0647 \u06cc\u0627\u062f\u069a\u062a',
+      familyNote: '\u067e\u0647 \u06a9\u0648\u0631 \u06a9\u06d0 \u06cc\u0648\u0681\u0627\u06cc \u062a\u0645\u0631\u06cc\u0646 \u0648\u06a9\u0693\u0626: \u06a9\u0644\u0645\u06d0 \u0648\u0644\u0648\u0644\u0626 \u06cc\u0627 \u06cc\u06d0 \u067e\u0647 \u0644\u0648\u0693 \u063a\u0696 \u0648\u0648\u0627\u06cc\u0627\u0633\u062a. \u0633\u062a\u0627\u0633\u0648 \u0645\u0627\u0634\u0648\u0645 \u06a9\u0648\u0644\u06cc \u0634\u064a \u062e\u067e\u0644 \u0648\u062e\u062a \u0648\u0627\u062e\u0644\u064a \u0627\u0648 \u0628\u06cc\u0627 \u0647\u0685\u0647 \u0648\u06a9\u0693\u064a.'
     },
   };
 
@@ -1676,6 +1719,7 @@
     if (!applied) return false;
     highlightedPackId = nextPack;
     if (nextPack) {
+      openPackIds[nextPack] = true;
       nextSubject = 'All';
       nextGrade = 'All';
       nextFeatures = [];
@@ -1865,7 +1909,7 @@
         info.langs.forEach(function (c) { if (c && langs.indexOf(c) < 0) langs.push(c); });
       }
       if (!langs.length) return '';
-      var hasRtl = langs.some(function (c) { return c === 'ar' || c === 'fa'; });
+      var hasRtl = langs.some(function (c) { return c === 'ar' || c === 'fa' || c === 'ps'; });
       return (langs.length <= 3
         ? langs.map(function (c) { return c.toUpperCase(); }).join(' + ')
         : (langs.length + ' home languages')) + (hasRtl ? ' (RTL)' : '');
@@ -2015,7 +2059,7 @@
       if (code && packLangs.indexOf(code) < 0) packLangs.push(code);
     });
     if (!packLangs.length) return null;
-    var hasRtl = packLangs.some(function (c) { return c === 'ar' || c === 'fa'; });
+    var hasRtl = packLangs.some(function (c) { return c === 'ar' || c === 'fa' || c === 'ps'; });
     var label = packLangs.length <= 3
       ? (packLangs.map(function (c) { return c.toUpperCase(); }).join(' + ') + (hasRtl ? ' (RTL)' : ''))
       : (packLangs.length + ' home languages' + (hasRtl ? ' (RTL)' : ''));
@@ -2065,6 +2109,29 @@
     return btn;
   }
 
+  var PACK_MORE_LABEL = 'More options';
+  var PACK_LESS_LABEL = 'Fewer options';
+  function syncDetailsButton() {
+    var btn = $('btn-toggle-details');
+    if (!btn) return;
+    var cards = document.querySelectorAll('#packs-grid .pack-card');
+    var open = document.querySelectorAll('#packs-grid .pack-card[data-pack-open="true"]').length;
+    var all = cards.length > 0 && open === cards.length;
+    btn.disabled = cards.length === 0;
+    btn.setAttribute('aria-pressed', all ? 'true' : 'false');
+    btn.textContent = all ? 'Hide all details' : 'Show all details';
+  }
+  function toggleAllDetails() {
+    var cards = Array.prototype.slice.call(document.querySelectorAll('#packs-grid .pack-card'));
+    var open = cards.filter(function (card) { return card.getAttribute('data-pack-open') === 'true'; }).length;
+    var openAll = !(cards.length > 0 && open === cards.length);
+    cards.forEach(function (card) {
+      var id = card.getAttribute('data-pack-id');
+      if (openAll) openPackIds[id] = true; else delete openPackIds[id];
+    });
+    drawGrid();
+  }
+
   function drawGrid() {
     syncQuickGoals();
     syncDropdownCounts();
@@ -2095,6 +2162,12 @@
     }
     if (copyBtn) copyBtn.disabled = !active;
     if (copyListBtn) copyListBtn.disabled = matches.length === 0;
+    var bulkNow = $('packs-bulk-now');
+    if (bulkNow) {
+      bulkNow.textContent = directCount
+        ? ('Download ' + directCount + ' ' + (directCount === 1 ? 'pack' : 'packs') + ' as one .zip, seal with QR, copy a link or the list')
+        : (matches.length ? 'Copy a link or the list' : 'Nothing in the list yet');
+    }
     if (clearBtn) {
       var hadFocus = document.activeElement === clearBtn;
       clearBtn.disabled = !active;
@@ -2140,6 +2213,17 @@
       card.appendChild(el('h3', 'pack-title', pack.title));
       card.appendChild(el('p', 'pack-summary', pack.summary));
 
+      // 2026-12-10: a pack starts as a short card: what it is, its main button, and "More options". The features, the
+      // note and the other buttons are all still here, in the part that More options opens. Sixty-seven full cards
+      // ran to about 58 screens on a phone.
+      var isOpen = openPackIds[pack.id] === true;
+      card.setAttribute('data-pack-open', isOpen ? 'true' : 'false');
+      var actions = el('div', 'pack-actions');
+      var more = el('div', 'pack-more-body');
+      more.id = 'pack-more-' + pack.id;
+      more.hidden = !isOpen;
+      var moreActions = el('div', 'pack-actions');
+
       var featUl = el('ul', 'pack-features');
       featUl.setAttribute('aria-label', 'Included features');
       pack.features.forEach(function (ft) {
@@ -2159,13 +2243,12 @@
         if (langInfo.hasRtl) lLi.setAttribute('data-pack-rtl', '1');
         featUl.appendChild(lLi);
       }
-      card.appendChild(featUl);
+      more.appendChild(featUl);
 
       if (!pack.directDownload && pack.handoffReason) {
-        card.appendChild(el('p', 'pack-note', pack.handoffReason));
+        more.appendChild(el('p', 'pack-note', pack.handoffReason));
       }
 
-      var actions = el('div', 'pack-actions');
       if (pack.directDownload) {
         var dlBtn = el('button', 'btn btn-primary btn-small', 'Download Student File (.html)');
         dlBtn.type = 'button';
@@ -2184,7 +2267,7 @@
           plBtn.type = 'button';
           plBtn.setAttribute('data-pack-playlist', pack.id);
           plBtn.addEventListener('click', function () { sendPackToPlaylist(pack); });
-          actions.appendChild(plBtn);
+          moreActions.appendChild(plBtn);
         }
       }
 
@@ -2192,20 +2275,22 @@
       wsBtn.type = 'button';
       wsBtn.setAttribute('data-pack-worksheet', pack.id);
       wsBtn.addEventListener('click', function () { downloadPackWorksheet(pack); });
-      actions.appendChild(wsBtn);
+      moreActions.appendChild(wsBtn);
 
       var docxBtn = el('button', 'btn btn-small', 'Word worksheet (.docx)');
       docxBtn.type = 'button';
       docxBtn.setAttribute('data-pack-docx', pack.id);
       docxBtn.addEventListener('click', function () { downloadPackDocx(pack); });
-      actions.appendChild(docxBtn);
+      moreActions.appendChild(docxBtn);
 
+      // A pack that opens in its maker has Customize as its main button; a pack that downloads has it under More options.
+      var customizeHome = pack.directDownload ? moreActions : actions;
       if (pack.draft) {
         var custBtn = el('button', pack.directDownload ? 'btn btn-small' : 'btn btn-primary btn-small', 'Customize in ' + pack.makerName);
         custBtn.type = 'button';
         custBtn.setAttribute('data-pack-customize', pack.id);
         custBtn.addEventListener('click', function () { customizePack(pack); });
-        actions.appendChild(custBtn);
+        customizeHome.appendChild(custBtn);
       } else {
         var link = el('a', 'btn btn-small', 'Customize in ' + pack.makerName);
         link.href = pack.makerHref;
@@ -2213,7 +2298,7 @@
         if (pack.directDownload) {
           link.addEventListener('click', function (ev) { customizePack(pack, ev); });
         }
-        actions.appendChild(link);
+        customizeHome.appendChild(link);
       }
 
       var deeperUrl = (pack.goDeeper && pack.goDeeper.url) || pack.appHome || '';
@@ -2223,7 +2308,7 @@
         deepLink.target = '_blank';
         deepLink.rel = 'noopener noreferrer';
         deepLink.setAttribute('data-pack-go-deeper', pack.id);
-        actions.appendChild(deepLink);
+        moreActions.appendChild(deepLink);
       }
 
       var copyLinkBtn = el('button', 'btn btn-text btn-small', 'Copy link');
@@ -2231,13 +2316,34 @@
       copyLinkBtn.setAttribute('data-pack-copy-link', pack.id);
       copyLinkBtn.setAttribute('aria-label', 'Copy direct link for ' + pack.title);
       copyLinkBtn.addEventListener('click', function () { copyPackLink(pack); });
-      actions.appendChild(copyLinkBtn);
+      moreActions.appendChild(copyLinkBtn);
 
+      var toggle = el('button', 'btn btn-text btn-small pack-toggle', isOpen ? PACK_LESS_LABEL : PACK_MORE_LABEL);
+      toggle.type = 'button';
+      toggle.setAttribute('data-pack-toggle', pack.id);
+      toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      toggle.setAttribute('aria-controls', more.id);
+      toggle.setAttribute('aria-label', (isOpen ? PACK_LESS_LABEL : PACK_MORE_LABEL) + ' for ' + pack.title);
+      toggle.addEventListener('click', function () {
+        var open = card.getAttribute('data-pack-open') !== 'true';
+        if (open) openPackIds[pack.id] = true; else delete openPackIds[pack.id];
+        card.setAttribute('data-pack-open', open ? 'true' : 'false');
+        more.hidden = !open;
+        toggle.textContent = open ? PACK_LESS_LABEL : PACK_MORE_LABEL;
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggle.setAttribute('aria-label', (open ? PACK_LESS_LABEL : PACK_MORE_LABEL) + ' for ' + pack.title);
+        syncDetailsButton();
+      });
+      actions.appendChild(toggle);
+
+      more.appendChild(moreActions);
       card.appendChild(actions);
+      card.appendChild(more);
       grid.appendChild(card);
     };
 
     matches.forEach(renderPackCard);
+    syncDetailsButton();
 
     if (highlightedNode && highlightedPack) {
       showStatus('Linked starter pack: "' + highlightedPack.title + '". Download it right away or customize it in ' + highlightedPack.makerName + '.');
@@ -2357,6 +2463,8 @@
     $('btn-clear-filters').addEventListener('click', function () {
       clearAllFilters(false);
     });
+    var detailsBtn = $('btn-toggle-details');
+    if (detailsBtn) detailsBtn.addEventListener('click', toggleAllDetails);
     window.addEventListener('hashchange', function () {
       if (applyHashFilters()) {
         drawFeaturePills();

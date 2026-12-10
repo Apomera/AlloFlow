@@ -524,7 +524,7 @@
           var _afMuted = typeof window !== 'undefined' && (
             (typeof window.__alloIsGlobalMuted === 'function' ? !!window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloGlobalMute || window.__alloGlobalMuted))
             || (typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff())
-            || (function () { try { return JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}').ttsProvider === 'off'; } catch (_) { return false; } })()
+            || (function () { try { return JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }).ttsProvider === 'off'; } catch (_) { return false; } })()
           );
           if (_afMuted) { done(); return; }
           if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {

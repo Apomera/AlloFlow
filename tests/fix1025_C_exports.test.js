@@ -50,7 +50,10 @@ describe('1 note-taking worksheets', () => {
     expect(ws.body.textContent).toContain('What is density?');
     expect(ws.body.textContent).not.toContain('MODEL ANSWER SECRET');
     expect(ws.body.textContent).not.toContain('MODEL TWO');
-    expect(ws.querySelectorAll('[data-note-writing-space] .alloflow-ruled-response')).toHaveLength(2);
+    // 674ad195a5 added one cross-template "Connections & Memory Hooks" writing space.
+    expect([...ws.querySelectorAll('[data-note-writing-space] .alloflow-ruled-response')]
+      .map(n => n.closest('[data-note-writing-space]').firstElementChild.textContent))
+      .toEqual(['Q1. Why does ice float?', 'Q2. What is density?', 'Connections & Memory Hooks']);
     // The on-screen (non-worksheet) copy still shows the student's own notes.
     expect(text(p.generateResourceHTML(item, false, {}, { isWorksheet: false }))).toContain('MODEL ANSWER SECRET');
   });
@@ -59,15 +62,16 @@ describe('1 note-taking worksheets', () => {
     const p = makePipeline();
     const lab = doc(p.generateResourceHTML(note({ templateType: 'lab-report' }), false, {}, { isWorksheet: true }));
     const labLabels = [...lab.querySelectorAll('[data-note-writing-space]')].map(n => n.firstElementChild.textContent);
-    expect(labLabels).toEqual(['Research Question', 'Hypothesis', 'Materials', 'Procedure', 'Data / Observations', 'Analysis (CER)', 'Conclusion']);
+    // Each template now ends with the cross-template connections space (674ad195a5).
+    expect(labLabels).toEqual(['Research Question', 'Hypothesis', 'Materials', 'Procedure', 'Data / Observations', 'Analysis (CER)', 'Conclusion', 'Connections & Memory Hooks']);
     expect([...lab.querySelectorAll('[data-note-writing-space]')].every(n => n.querySelector('.alloflow-ruled-line'))).toBe(true);
     const rr = doc(p.generateResourceHTML(note({ templateType: 'reading-response', connection: { type: '<b>x</b>' } }), false, {}, { isWorksheet: true }));
-    expect(rr.querySelectorAll('[data-note-writing-space]')).toHaveLength(4);
+    expect(rr.querySelectorAll('[data-note-writing-space]')).toHaveLength(5);
     expect(rr.querySelector('b')).toBeNull();
     // A filled section prints its text, not lines; non-worksheet copies stay compact.
     const filled = doc(p.generateResourceHTML(note({ templateType: 'lab-report', question: 'Does salt melt ice?' }), false, {}, { isWorksheet: true }));
     expect(filled.body.textContent).toContain('Does salt melt ice?');
-    expect(filled.querySelectorAll('[data-note-writing-space]')).toHaveLength(6);
+    expect(filled.querySelectorAll('[data-note-writing-space]')).toHaveLength(7);
     expect(doc(p.generateResourceHTML(note({ templateType: 'lab-report' }), false, {}, { isWorksheet: false })).querySelector('[data-note-writing-space]')).toBeNull();
   });
 

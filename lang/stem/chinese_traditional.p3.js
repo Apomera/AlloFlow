@@ -11626,7 +11626,6 @@
       "ships_sunk": "擊沉船數",
       "naval_coordinates_work_the_same_way_as": "海軍座標與數學座標的工作方式相同。字母 + 數字 = 格子上的一個點。",
       "portland_me": "波特蘭，ME",
-      "aaron_is_here": "亞倫在這裡！",
       "new_york_ny": "紐約，NY",
       "london_uk": "倫敦，英國",
       "cairo_egypt": "開羅，埃及",

@@ -199,3 +199,118 @@ describe('About tab redesign', () => {
     expect(text).not.toContain(strings.about.reset_wizard);
   });
 });
+
+// Round 3 (same day): the Open Source tab leads with the tools people use,
+// its summary chips jump to their sections, the 112-library list can be
+// filtered, and Feature Guide pages step to the previous / next guide.
+describe('Open Source tab and Feature Guide paging', () => {
+  async function openTab(dialog, id) {
+    await act(async () => { dialog.querySelector('#info-tab-' + id).click(); });
+    await frame();
+  }
+
+  it('renders registered strings in reading order with no squeezed names', async () => {
+    const dialog = mountModal();
+    await openTab(dialog, 'opensource');
+    const home = dialog.querySelector('[data-oss-home="true"]');
+    expect(home.textContent).not.toMatch(/\babout\.[a-z0-9_]+/);
+    // Dashes only inside one project's own title, which must match the NOTICES file.
+    expect(home.textContent.replace('REGOLITH — The Silence', '')).not.toMatch(/[–—]/);
+    // Featured projects come first, then the library list, reading rights, media rules.
+    const order = Array.from(home.querySelectorAll('#oss-featured-heading, [data-oss-section="libraries"], #oss-reading-heading, #oss-media-heading'))
+      .map((node) => node.id || node.getAttribute('data-oss-section'));
+    expect(order).toEqual(['oss-featured-heading', 'libraries', 'oss-reading-heading', 'oss-media-heading']);
+    // Featured cards are a real list, each named by a heading.
+    const cards = home.querySelectorAll('ul > li[data-oss-featured]');
+    expect(cards.length).toBeGreaterThan(10);
+    cards.forEach((card) => expect(card.querySelector('h6').textContent.length).toBeGreaterThan(1));
+    // Every "Website" link says which project it belongs to.
+    const website = home.querySelector('[data-oss-featured="codap"] a');
+    expect(website.textContent).toContain('CODAP');
+    expect(website.textContent).toContain(strings.common.opens_new_tab);
+    await act(async () => {
+      const result = await axe.run(dialog, { rules: { 'color-contrast': { enabled: false }, region: { enabled: false } } });
+      expect(result.violations, JSON.stringify(result.violations, null, 2)).toEqual([]);
+    });
+  }, 20000); // axe over the 112-library tab takes ~4 s on this laptop
+
+  it('summary chips jump to their section, and the library filter narrows the list', async () => {
+    const dialog = mountModal();
+    await openTab(dialog, 'opensource');
+    const libs = dialog.querySelector('[data-oss-section="libraries"]');
+    expect(libs.open).toBe(false);
+    await act(async () => { dialog.querySelector('[data-oss-jump="libs"]').click(); });
+    expect(libs.open).toBe(true);
+    expect(document.activeElement).toBe(libs.querySelector('summary'));
+
+    await act(async () => { dialog.querySelector('[data-oss-jump="reading"]').click(); });
+    expect(dialog.querySelector('[data-oss-section="reading"]').open).toBe(true);
+
+    const input = libs.querySelector('#oss-library-filter');
+    const type = async (value) => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      await act(async () => { setter.call(input, value); input.dispatchEvent(new window.Event('input', { bubbles: true })); });
+    };
+    await type('braille');
+    const names = Array.from(libs.querySelectorAll('li a')).map((a) => a.textContent);
+    expect(names.some((name) => name.startsWith('liblouis'))).toBe(true);
+    expect(names.length).toBeLessThan(10);
+    expect(libs.querySelector('[role="status"]').textContent).toMatch(new RegExp('Showing ' + names.length + ' of \\d+ libraries'));
+
+    await type('zzzz-no-match');
+    expect(libs.textContent).toContain('No libraries match');
+    await act(async () => { Array.from(libs.querySelectorAll('button')).find((b) => b.textContent === strings.about.clear_search).click(); });
+    expect(input.value).toBe('');
+    expect(libs.querySelectorAll('li a').length).toBeGreaterThan(100);
+  });
+
+  it('lists lesson tools in the Atlas; an entry opens its guide and Back returns to that entry', async () => {
+    const dialog = mountModal();
+    await act(async () => { dialog.querySelector('[data-about-glance="steam"]').click(); });
+    await frame();
+    await frame();
+    // The documents hub now carries the lesson tools the Lesson Map makes.
+    const entry = dialog.querySelector('[data-atlas-guide="quiz-games"]');
+    expect(entry).toBeTruthy();
+    expect(entry.textContent).toContain(strings.about.fg.quiz_games.title);
+    expect(entry.textContent).toContain(strings.about.atlas_guide_sr);
+    expect(dialog.querySelectorAll('[data-atlas-guide]').length).toBeGreaterThanOrEqual(25);
+
+    await act(async () => { entry.click(); });
+    await frame();
+    expect(dialog.querySelector('#info-tab-features').getAttribute('aria-selected')).toBe('true');
+    expect(dialog.querySelector('[data-feature-guide-title="true"]').textContent).toBe(strings.about.fg.quiz_games.title);
+    const back = dialog.querySelector('#info-modal-panel button');
+    expect(back.textContent).toContain(strings.about.fg_back_atlas);
+
+    await act(async () => { back.click(); });
+    await frame();
+    await frame();
+    expect(dialog.querySelector('#info-tab-atlas').getAttribute('aria-selected')).toBe('true');
+    const returned = dialog.querySelector('[data-atlas-guide="quiz-games"]');
+    expect(document.activeElement).toBe(returned);
+    expect(returned.closest('details').open).toBe(true);
+  });
+
+  it('pages to the next and previous guide with focus on the new title', async () => {
+    const dialog = mountModal();
+    await openTab(dialog, 'features');
+    const keys = Array.from(dialog.querySelectorAll('[data-feature-guide-key]')).map((b) => b.getAttribute('data-feature-guide-key'));
+    await act(async () => { dialog.querySelector('[data-feature-guide-key="lesson-map"]').click(); });
+    await frame();
+    expect(dialog.querySelector('[data-feature-step="prev"]')).toBeNull();
+    // Steps are a sequence, so they are an ordered list.
+    expect(dialog.querySelector('#info-modal-panel ol li')).toBeTruthy();
+
+    await act(async () => { dialog.querySelector('[data-feature-step="next"]').click(); });
+    await frame();
+    const title = dialog.querySelector('[data-feature-guide-title="true"]');
+    expect(document.activeElement).toBe(title);
+    const second = keys[1];
+    expect(dialog.querySelector('[data-feature-step="prev"]').textContent).toContain(strings.about.fg.lesson_map.title);
+    // Back still returns to the grid, with focus on the guide being read.
+    await act(async () => { dialog.querySelector('#info-modal-panel button').click(); });
+    await frame();
+    expect(document.activeElement).toBe(dialog.querySelector('[data-feature-guide-key="' + second + '"]'));
+  });
+});

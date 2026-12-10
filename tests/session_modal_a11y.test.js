@@ -38,10 +38,10 @@ describe('Live session modal accessibility', () => {
   it('exposes accurate QR readiness and connection updates', () => {
     expect(source).toContain("const qrStatusText = liveQrSvg ? 'QR validated' : liveQrError ? 'QR unavailable' : 'QR loading';");
     expect(source).toContain('<ul className="mb-3 grid');
-    expect(source).toContain('aria-label="Live session readiness"');
+    expect(source).toContain('aria-label={_alloS2T("session_modal.ui.live_session_readiness", "Live session readiness")}');
     expect(source).toContain('role="status" aria-live="polite" aria-atomic="true">{qrStatusText}');
     expect(source).toContain('connectedStudentCount > 0');
-    expect(source).toContain('role="img" aria-label="AlloFlow student join QR"');
+    expect(source).toContain('role="img" aria-label={_alloS2T("session_modal.ui.alloflow_student_join_qr", "AlloFlow student join QR")}');
   });
 
   it('preserves visible names and exposes pacing as a switch', () => {

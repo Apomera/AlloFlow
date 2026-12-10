@@ -2130,10 +2130,10 @@ const AZ104_ITEMS_D3_D4 = [
   {
     unit: 4, topicId: '4.4', practiceId: 'az104-p4-networking-resilience', difficulty: 'easy', cognitiveProcess: 'understand',
     prompt: 'An administrator configures an **Azure Application Gateway WAF_v2** for a newly migrated legacy web app and wants to inspect OWASP rule triggers in Log Analytics for 7 days WITHOUT accidentally blocking legitimate customer requests first. Which WAF mode should be selected initially?',
-    answer: 'Detection mode (logs alerts passively)',
+    answer: 'Detection mode',
     distractors: [
-      'Prevention mode (actively drops matching requests)',
-      'Disabled mode (skips all WAF inspection and logs)',
+      'Prevention mode',
+      'Disabled mode',
       'AuditIfNotExists Azure Policy compliance mode',
     ],
     rationale: 'Application Gateway WAF supports **Detection mode** (evaluates OWASP rules and logs every matched alert to diagnostics while letting traffic pass so teams can tune false positives) before switching to **Prevention mode** (blocks threats with HTTP 403).',

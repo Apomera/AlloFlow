@@ -16,6 +16,8 @@ const glossary = { id: 'wall', type: 'glossary', title: 'Science', data: Array.f
 beforeAll(() => {
   window.React ||= createRequire(import.meta.url)(resolve('desktop/web-app/node_modules/react'));
   loadAlloModule('brand_profile_module.js');
+  // The module freezes its API; the export reads it at call time, so an unfrozen copy lets vi.spyOn patch it.
+  window.AlloModules.BrandProfile = { ...window.AlloModules.BrandProfile };
   loadAlloModule('doc_pipeline_module.js');
   pipeline = window.AlloModules.createDocPipeline({ callGemini: async () => '{}', callGeminiVision: async () => '{}', callImagen: async () => null,
     addToast: () => {}, t: key => key, isRtlLang: () => false, updateExportPreview: () => {}, getDefaultTitle: () => 'Vocabulary', state: {} });

@@ -466,9 +466,15 @@ describe('session evidence report contract', () => {
     const patches = [];
     const toasts = [];
     const docPaths = [];
+    // The i18n wrap (0a7ad5f051) routes the toasts through the host module's own _alloW2T; load the real one.
+    const hostHandlers = readFileSync(resolve(process.cwd(), 'host_handlers_source.jsx'), 'utf8');
+    const w2tStart = hostHandlers.indexOf('function _alloW2T(');
+    const w2tEnd = hostHandlers.indexOf('\n}\n', w2tStart) + 3;
+    expect(w2tStart).toBeGreaterThanOrEqual(0);
+    const alloW2T = new Function(hostHandlers.slice(w2tStart, w2tEnd) + '\nreturn _alloW2T;')();
     const sender = new Function(
       'activeSessionCode', 'sessionData', 'doc', 'db', 'appId', 'activeSessionAppId', 'updateDoc',
-      'addToast', 't', 'warnLog', 'buildStudentResourcePatchBatches', 'generatedContent', 'history', 'requestWordSoundsAudioConfirmation',
+      'addToast', 't', 'warnLog', 'buildStudentResourcePatchBatches', 'generatedContent', 'history', 'requestWordSoundsAudioConfirmation', '_alloW2T',
       senderSource + '\nreturn handleSetStudentsResource;'
     )(
       'SESSION', { roster }, (...parts) => { docPaths.push(parts); return { path: 'session' }; }, {}, 'default-app', 'resumed-host-app',
@@ -477,7 +483,7 @@ describe('session evidence report contract', () => {
         if (patches.length === 2) throw new Error('second batch failed');
       },
       (message, tone) => toasts.push({ message, tone }),
-      () => '', () => {}, helpers.buildStudentResourcePatchBatches, null, [], () => false
+      () => '', () => {}, helpers.buildStudentResourcePatchBatches, null, [], () => false, alloW2T
     );
 
     await expect(sender(uids, 'support-resource')).resolves.toEqual({ sent: 25, failed: 7 });
@@ -580,8 +586,8 @@ describe('session evidence report contract', () => {
   });
 
   it('renders saved cohorts and exposes the CSV builder from the roster-history surface', () => {
-    expect(teacher).toContain('aria-label="Download this privacy-safe session evidence report as CSV"');
-    expect(teacher).toContain('aria-label="Saved evidence cohorts"');
+    expect(teacher).toContain('aria-label={_alloW2DT("teacher.ui.download_this_privacy_safe_session_evidence", "Download this privacy-safe session evidence report as CSV")}');
+    expect(teacher).toContain('aria-label={_alloW2DT("teacher.ui.saved_evidence_cohorts", "Saved evidence cohorts")}');
     expect(teacher).toContain('session.insightBrief.evidenceCohorts.map');
     expect(teacher).toContain('downloadRosterSessionEvidenceCsv(session)');
     expect(teacher).toContain('window.AlloModules.buildRosterSessionEvidenceCsv = buildRosterSessionEvidenceCsv');

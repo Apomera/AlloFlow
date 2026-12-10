@@ -11626,7 +11626,6 @@
       "ships_sunk": "ਡੁੱਬੇ ਜਹਾਜ਼",
       "naval_coordinates_work_the_same_way_as": "ਜਲ ਸੈਨਾ ਨਿਰਦੇਸ਼ਾਂਕ ਗਣਿਤਕ ਨਿਰਦੇਸ਼ਾਂਕਾਂ ਵਾਂਗ ਹੀ ਕੰਮ ਕਰਦੇ ਹਨ। ਅੱਖਰ + ਸੰਖਿਆ = ਗ੍ਰਿੱਡ 'ਤੇ ਇੱਕ ਬਿੰਦੂ।",
       "portland_me": "ਪੋਰਟਲੈਂਡ, ME",
-      "aaron_is_here": "ਐਰਨ ਇੱਥੇ ਹੈ!",
       "new_york_ny": "ਨਿਊਯਾਰਕ, NY",
       "london_uk": "ਲੰਡਨ, ਯੂਕੇ",
       "cairo_egypt": "ਕਾਇਰੋ, ਮਿਸਰ",

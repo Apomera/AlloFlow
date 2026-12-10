@@ -288,10 +288,11 @@ describe('on the setup screen', () => {
 describe('placement (2026-11-08)', () => {
   it('sits at the top of the Lesson Plan section, after the word sources, since it turns lesson-plan activities on', () => {
     const src = readFileSync('word_sounds_setup_source.jsx', 'utf8');
-    const lessonPlan = src.indexOf("📋 {tf('word_sounds.lesson_plan_heading', 'Lesson plan')}</label>");
+    // 1f75aef80a made the heading an <h3>; a3b44396b9 added motion-reduce:transition-none to the AI topic card.
+    const lessonPlan = src.indexOf("📋 {tf('word_sounds.lesson_plan_heading', 'Lesson plan')}</h3>");
     expect(lessonPlan).toBeGreaterThan(0);
     const card = src.indexOf('data-ws-goal-plan="true"');
-    const aiTopic = src.indexOf('<div className={`p-3 rounded-xl border-2 transition-all ${includeAI');
+    const aiTopic = src.indexOf('<div className={`p-3 rounded-xl border-2 transition-all motion-reduce:transition-none ${includeAI');
     expect(aiTopic).toBeGreaterThan(0);
     expect(aiTopic).toBeLessThan(lessonPlan);
     expect(card).toBeGreaterThan(lessonPlan);

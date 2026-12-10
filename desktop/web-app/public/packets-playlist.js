@@ -53,7 +53,7 @@
       if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
       var entry = {};
       parts.slice(1).forEach(function (seg) {
-        var m = /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)\s*:\s*(.+)$/i.exec(seg);
+        var m = /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)\s*:\s*(.+)$/i.exec(seg);
         if (m) entry[m[1].toLowerCase()] = m[2].trim();
       });
       if (Object.keys(entry).length) out[term] = entry;
@@ -179,7 +179,7 @@
       }
       if (typeof parsed.adaptiveScaffold === 'boolean') base.adaptiveScaffold = parsed.adaptiveScaffold;
       if (Array.isArray(parsed.homeLanguages)) {
-        base.homeLanguages = parsed.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c); });
+        base.homeLanguages = parsed.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c); });
       }
       if (typeof parsed.glossaryText === 'string') base.glossaryText = parsed.glossaryText;
       base.stationMode = !!parsed.stationMode;
@@ -336,7 +336,7 @@
     var box = $('bilingual-langs');
     if (!box) return;
     box.textContent = '';
-    var langs = (bilingualMod && bilingualMod.SUPPORTED_LANGUAGES) || ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa'];
+    var langs = (bilingualMod && bilingualMod.SUPPORTED_LANGUAGES) || ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
     var packs = (bilingualMod && bilingualMod.LANGUAGES) || {};
     langs.forEach(function (code) {
       var pack = packs[code] || { name: code.toUpperCase(), nativeName: code.toUpperCase() };
@@ -815,7 +815,7 @@
         ? ov.homeLanguages
         : (ov.bilingualLang ? [ov.bilingualLang] : ((state && Array.isArray(state.homeLanguages) && state.homeLanguages.length) ? state.homeLanguages : [])));
     var plBiLangs = rawPlLangs.map(function (c) { return String(c || '').trim().toLowerCase().split(/[-_]/)[0]; })
-      .filter(function (c, i, arr) { return /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa)$/.test(c) && arr.indexOf(c) === i; });
+      .filter(function (c, i, arr) { return /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c) && arr.indexOf(c) === i; });
     var plBiBannerHtml = (!allCheck && plBiLangs.length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderBilingualDirectionsHtml === 'function')
       ? window.AlloPacketHandoff.renderBilingualDirectionsHtml(plBiLangs, 'playlist', { allCheck: allCheck })
       : '';
@@ -1400,7 +1400,7 @@
       });
       if (subjList.length) addRow('Subjects', subjList.join(', '));
       addRow('Total items', String(result.itemCount));
-      addRow('Mastery branching', allCheckBuild ? 'Off (Check mode)' : (state.adaptiveScaffold ? 'On (deterministic hints & stretch items)' : 'Off'));
+      addRow('Mastery branching', allCheckBuild ? 'Off (Check mode)' : (state.adaptiveScaffold ? 'On (hints & stretch items)' : 'Off'));
       addRow('File size', fileSize(result.bytes));
       addRow('Home languages', state.homeLanguages.length ? state.homeLanguages.join(', ') : 'English only');
       addRow('Station Mode', state.stationMode ? 'On (shared-device reset)' : 'Off');
@@ -1596,7 +1596,7 @@
     }
     if (typeof draft.adaptiveScaffold === 'boolean') state.adaptiveScaffold = draft.adaptiveScaffold;
     if (Array.isArray(draft.homeLanguages)) {
-      state.homeLanguages = draft.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c); });
+      state.homeLanguages = draft.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c); });
     } else {
       state.homeLanguages = [];
     }

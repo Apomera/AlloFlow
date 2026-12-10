@@ -159,7 +159,7 @@
     "testWiseness": {
       "keyedItemCount": 360,
       "keyCycleSharePercent": 18.4,
-      "keyLongestSharePercent": 29.7,
+      "keyLongestSharePercent": 28.3,
       "keyLongerByQuarterSharePercent": 0,
       "distractorRationaleCount": 1080,
       "distinctDistractorRationaleCount": 1080,
@@ -372,8 +372,8 @@
     "brokenPunctCount": 0
   },
   "inputs": {
-    "packSha256": "0d4b949e4b7054085a60d535b44df139c38b81eaaba8e229e26e0c38003452af",
-    "learningLibrarySha256": "ec3cd6aed2864f923c3f9cab6538308d592e12ae5bfbcf9e0973bdbbea48d57a",
+    "packSha256": "49b46ff934be1798da436fb9569253070c1163bfa8d1540bfd549fc2332c1dd8",
+    "learningLibrarySha256": "4813e095ba671f5465ea0bfc6957f6ceadf5ba46ef15bab947435109911d03bb",
     "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
     "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-calculus-bc",
     "officialExamUrl": "https://apcentral.collegeboard.org/courses/ap-calculus-bc/exam"
@@ -383,15 +383,15 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "0d4b949e4b7054085a60d535b44df139c38b81eaaba8e229e26e0c38003452af",
-      "deploySha256": "0d4b949e4b7054085a60d535b44df139c38b81eaaba8e229e26e0c38003452af"
+      "sourceSha256": "49b46ff934be1798da436fb9569253070c1163bfa8d1540bfd549fc2332c1dd8",
+      "deploySha256": "49b46ff934be1798da436fb9569253070c1163bfa8d1540bfd549fc2332c1dd8"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "ec3cd6aed2864f923c3f9cab6538308d592e12ae5bfbcf9e0973bdbbea48d57a",
-      "deploySha256": "ec3cd6aed2864f923c3f9cab6538308d592e12ae5bfbcf9e0973bdbbea48d57a"
+      "sourceSha256": "4813e095ba671f5465ea0bfc6957f6ceadf5ba46ef15bab947435109911d03bb",
+      "deploySha256": "4813e095ba671f5465ea0bfc6957f6ceadf5ba46ef15bab947435109911d03bb"
     }
   ],
   "releaseBlockers": [

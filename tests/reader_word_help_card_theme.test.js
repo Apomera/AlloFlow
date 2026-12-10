@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 // themes, and the reader's own surface rule matched only aria-modal dialogs, so
 // in the dark theme the card was near-white text on white (explanation 1.05:1,
 // measured in a real browser, 2026-09-27). The reader rules now name the card.
-const RULE = '.allo-docsuite [data-reading-theme] [data-adapted-reader] :is([role="dialog"][aria-modal="true"], [data-word-help-card])';
+// fec534c0da: the dialog half now skips the Immersive Reader dialog, which themes itself.
+const RULE = '.allo-docsuite [data-reading-theme] [data-adapted-reader] :is([role="dialog"][aria-modal="true"]:not([data-immersive-reader="true"]), [data-word-help-card])';
 
 describe('word-help card theme', () => {
   it.each(['app_styles_source.jsx', 'app_styles_module.js', 'desktop/web-app/public/app_styles_module.js'])('%s gives the card the reader surface and ink', file => {

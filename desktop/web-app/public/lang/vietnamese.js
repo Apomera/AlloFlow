@@ -9384,6 +9384,8 @@
     "take_home_player_progress_all": "Câu {n} trên tổng số {total}",
     "take_home_player_tools_choices": "Đọc các lựa chọn khi mở câu hỏi",
     "take_home_player_tools_choices_hint": "Mỗi lựa chọn trả lời sẽ lần lượt được phát hoặc đọc to. Nhấn Dừng hoặc chọn một đáp án để dừng lại.",
+    "take_home_player_tools_fewer": "Ít chữ hơn",
+    "take_home_player_how_to_play": "Cách chơi",
     "take_home_player_hear_all": "Nghe tất cả",
     "take_home_player_hear_all_name": "Nghe lần lượt tất cả các lựa chọn",
     "take_home_player_hear_all_stop": "Dừng",
@@ -11771,7 +11773,8 @@
     "mailbox_script_copied_with_key": "Đã sao chép! Mã thông báo quản trị riêng tư của bạn đã được nhúng vào tập lệnh và điền sẵn bên dưới.",
     "auto_captured_snapshots": "📸 Đã tự động chụp {count} ảnh học cụ trực quan",
     "create_adapted_copy_first": "Hãy tạo bản sao điều chỉnh trước khi thay đổi câu chữ của bản gốc.",
-    "citation_safe_retained": "Thao tác điều chỉnh đã làm thay đổi trích dẫn nguồn, nên bản gốc an toàn về trích dẫn đã được giữ lại."
+    "citation_safe_retained": "Thao tác điều chỉnh đã làm thay đổi trích dẫn nguồn, nên bản gốc an toàn về trích dẫn đã được giữ lại.",
+    "project_file_too_large_64mb": "Tệp dự án này vượt quá giới hạn an toàn 64 MB."
   },
   "large_file": {
     "modal_title": "Nhập tệp âm thanh lớn",
@@ -12312,7 +12315,7 @@
     "keyboard_reorder": "Dùng phím Alt cùng mũi tên Lên hoặc Xuống để sắp xếp lại.",
     "position": "Vị trí",
     "share_pack_not_ready": "Tính năng chia sẻ đang khởi động — hãy thử lại sau giây lát.",
-    "visualize_unit_tooltip": "Mở đơn vị này trong Mạng lưới Học tập: Lộ trình Đơn vị",
+    "visualize_unit_tooltip": "Mở đơn vị này trong Learning Web: Lộ trình Đơn vị",
     "move_all_label": "Chuyển tất cả {count} mục đến",
     "move_shown_label": "Chuyển {count} mục đang hiển thị đến",
     "move_all_choose": "Chọn một đơn vị",
@@ -14659,7 +14662,10 @@
     "worksheet_no_words": "Không có từ vựng nào cho phiếu bài tập.",
     "open_in_glossary": "Hiển thị trong bảng thuật ngữ",
     "vocab_tier_label": "Cấp độ từ vựng",
-    "example_label": "Ví dụ"
+    "example_label": "Ví dụ",
+    "edit_tier_core": "Từ vựng cơ bản (hằng ngày)",
+    "label_tier1": "Cơ bản",
+    "tier_badge_core": "Từ vựng hằng ngày"
   },
   "text_tools": {
     "click_to_add": "Nhấp để thêm vào từ vựng",
@@ -22952,7 +22958,8 @@
     "share_policy_ai_off": "Tài nguyên do giáo viên chuẩn bị sẽ mở cho học sinh khi tính năng tạo bằng AI đang tắt.",
     "share_policy_byok": "Tài nguyên do giáo viên chuẩn bị sẽ mở cùng AI cá nhân tùy chọn. Học sinh tự cung cấp và kiểm tra nhà cung cấp của mình.",
     "shared_links": "Thăm dò, đăng ký và liên kết được chia sẻ",
-    "document_builder_subtitle": "Chỉnh sửa, trình bày & xem trước mọi định dạng"
+    "document_builder_subtitle": "Chỉnh sửa, trình bày & xem trước mọi định dạng",
+    "share_with_students": "Chia sẻ với học sinh"
   },
   "export": {
     "district_resource": "Tài nguyên Học khu AlloFlow",
@@ -27723,7 +27730,7 @@
         "tip": "Dùng AlloHaven cho những khoảng tập trung ngắn khi làm việc độc lập. Học sinh thấy tiến bộ của chính mình mà không so sánh với bạn cùng lớp."
       },
       "learning_web": {
-        "title": "Mạng lưới Học tập",
+        "title": "Learning Web",
         "desc": "Bản đồ dễ tiếp cận về chuẩn, khái niệm, bài học và bằng chứng. Khám phá các mối liên kết, hoặc sắp xếp bài học thành lộ trình chủ đề.",
         "inputs_1": "Một chủ đề, chuẩn hoặc bài học",
         "inputs_2": "Với giáo viên: các bài học cần sắp xếp thứ tự",
@@ -31819,8 +31826,8 @@
     "professional_dev_title": "Bồi dưỡng Chuyên môn",
     "research_suite_desc": "Thực hiện một nghiên cứu có đặt tên: theo dõi IRB, xuất xứ đồng thuận, thang đo Likert, nhật ký trung thực thực thi và xuất gói nghiên cứu.",
     "research_suite_title": "Bộ công cụ Nghiên cứu",
-    "throughline_desc": "Sắp xếp bài học theo trình tự dễ giảng dạy, rồi kiểm tra các chuẩn học thuật và minh chứng liên kết trong Mạng lưới Học tập chung.",
-    "throughline_title": "Mạng lưới Học tập: Lộ trình Đơn vị",
+    "throughline_desc": "Sắp xếp bài học theo trình tự dễ giảng dạy, rồi kiểm tra các chuẩn học thuật và minh chứng liên kết trong Learning Web chung.",
+    "throughline_title": "Learning Web: Lộ trình Đơn vị",
     "video_studio_desc": "Ghi hình, cắt gọn, thêm phụ đề và xuất video ngắn, kèm công cụ tạo lời nhắc cho NotebookLM và các công cụ video AI khác.",
     "video_studio_title": "Xưởng Video",
     "whiteboard_desc": "Phác thảo ý tưởng, dựng sơ đồ và hệ thống tư duy với sơ đồ tổ chức đồ họa cùng nút xuất ảnh một lần nhấp.",
@@ -31875,7 +31882,7 @@
       "edited": "· đã chỉnh sửa",
       "help_me_build_a_lesson": ": Giúp tôi xây dựng bài học",
       "leadership_hub": ": Trung tâm Lãnh đạo",
-      "learning_web_unit_path": ": Mạng lưới Học tập: Lộ trình Đơn vị",
+      "learning_web_unit_path": ": Learning Web: Lộ trình Đơn vị",
       "lumen": ": Lumen",
       "page_designer": ": Thiết kế Trang",
       "pdf_accessibility": ": Trợ năng PDF",
@@ -32648,7 +32655,7 @@
     "poettree_title": "PoetTree",
     "poettree_desc": "Viết thơ với khung dạng, phân tích vần & nhịp điệu, phản hồi AI",
     "throughline_desc": "Sắp xếp các bài học thành một lộ trình chủ đề, rồi khám phá chuẩn và minh chứng liên kết trong Mạng Học tập dùng chung",
-    "throughline_title": "Mạng lưới Học tập: Lộ trình Đơn vị",
+    "throughline_title": "Learning Web: Lộ trình Đơn vị",
     "open_groove_desc": "Tạo nhịp điệu, tinh chỉnh âm thanh tổng hợp và kết nối mẫu tiết tấu với sáng tác và ký âm thực thụ.",
     "open_groove_title": "Xưởng Âm nhạc Open Groove",
     "reading_library_desc": "Xem sách tranh, sách đọc dài hơn, sách giáo khoa và nguồn tư liệu gốc",
@@ -32670,7 +32677,7 @@
     "allohaven_desc": "Căn phòng ấm cúng em tự xây dựng qua tập trung và suy ngẫm. Pomodoro + nhật ký + đồ trang trí AI. Không bảng xếp hạng, không áp lực chuỗi ngày.",
     "allohaven_title": "AlloHaven",
     "learning_web_explorer_desc": "Khám phá chuẩn kiến thức, khái niệm, bài học, bằng chứng và mối liên hệ từ vựng trên cùng một bản đồ dễ tiếp cận.",
-    "learning_web_explorer_title": "Mạng lưới Học tập: Khám phá",
+    "learning_web_explorer_title": "Learning Web: Khám phá",
     "lingua_desc": "Mở rộng từ vựng, luyện nói và thực hành hội thoại thực tế",
     "lingua_title": "Thực hành Lingua",
     "lumen_desc": "Đặt câu hỏi, kiểm tra đúng đoạn dẫn chứng và lưu ghi chú gắn chặt với nguồn.",
@@ -32681,7 +32688,7 @@
     "text_inquiry_popup_blocked": "Cửa sổ Studio Khảo sát Văn bản đã bị chặn. Hãy cho phép cửa sổ bật lên cho trang này rồi thử lại.",
     "text_inquiry_title": "Studio Khảo sát Văn bản",
     "ui": {
-      "learning_web_explore": ": Mạng lưới Học tập: Khám phá",
+      "learning_web_explore": ": Learning Web: Khám phá",
       "lingua_practice": ": Thực hành Lingua",
       "litlab": ": LitLab",
       "lumen_study": ": Học cùng Lumen",
@@ -36794,8 +36801,8 @@
     "open_live_session_center": "Mở Trung tâm Phiên trực tiếp",
     "open_live_session_center_done": "Đã mở Trung tâm Phiên trực tiếp.",
     "open_live_session_center_hint": "Bình chọn, nhóm, Pictionary và điều khiển phiên",
-    "open_mind_map": "Mở Mạng lưới Học tập: Lộ trình Bài học",
-    "open_mind_map_done": "Đã mở Mạng lưới Học tập: Lộ trình Bài học.",
+    "open_mind_map": "Mở Learning Web: Lộ trình Bài học",
+    "open_mind_map_done": "Đã mở Learning Web: Lộ trình Bài học.",
     "open_mind_map_hint": "Lập bản đồ bài học và khám phá các chuẩn kiến thức, minh chứng và kết nối đơn vị học liên quan",
     "open_pictionary_host": "Bắt đầu Vẽ đoán Khái niệm",
     "open_pictionary_host_done": "Đã mở Vẽ đoán Khái niệm. Chọn một khái niệm và bắt đầu lượt chơi từ đó.",
@@ -37204,8 +37211,8 @@
       "here_cinematic_studio": "Ở đây — Xưởng Điện ảnh",
       "here_educator_hub": "Ở đây — Trung tâm Giáo viên",
       "here_learning_hub": "Ở đây — Trung tâm Học tập",
-      "here_learning_web_explore": "Ở đây — Mạng lưới Học tập: Khám phá",
-      "here_learning_web_unit_path": "Ở đây — Mạng lưới Học tập: Lộ trình Đơn vị",
+      "here_learning_web_explore": "Ở đây — Learning Web: Khám phá",
+      "here_learning_web_unit_path": "Ở đây — Learning Web: Lộ trình Đơn vị",
       "here_lingua_practice": "Ở đây — Luyện tập Ngôn ngữ",
       "here_lit_lab": "Ở đây — Lit Lab",
       "here_live_session": "Ở đây — Phiên trực tiếp",
@@ -50860,7 +50867,7 @@
       "implication": "Kiểm tra hệ quả",
       "pilot": "Thử nghiệm nhỏ hoặc chạy thử",
       "pre-mortem": "Phân tích rủi ro trước: hình dung vì sao thất bại",
-      "prototype": "Kiểm tra nguyên mẫu hoặc mô hình",
+      "prototype_build": "Kiểm tra nguyên mẫu hoặc mô hình",
       "source-audit": "Rà soát nguồn và bằng chứng",
       "stakeholder-check": "Kiểm tra tác động tới các bên liên quan",
       "stakeholder-response": "Kiểm tra phản ứng của các bên liên quan",
@@ -52381,7 +52388,10 @@
     "memory_aid": "Xưởng hỗ trợ ghi nhớ",
     "note_taking": "Mẫu ghi chép",
     "outline": "Sơ đồ tư duy trực quan",
-    "words_help_memory_aid": "Dùng một ngôn ngữ cho mỗi danh sách, tối đa 40 thuật ngữ. AI sẽ tạo gợi ý ghi nhớ đúng với các thuật ngữ của bạn. Hãy kiểm tra lại trước khi chia sẻ."
+    "words_help_memory_aid": "Dùng một ngôn ngữ cho mỗi danh sách, tối đa 40 thuật ngữ. AI sẽ tạo gợi ý ghi nhớ đúng với các thuật ngữ của bạn. Hãy kiểm tra lại trước khi chia sẻ.",
+    "blank_note_template_label": "Mẫu",
+    "blank_outline_layout_label": "Bố cục sơ đồ",
+    "blank_frame_type_label": "Định dạng giàn giáo viết"
   },
   "studio": {
     "recovery_close_failed": "Không thể lưu các thay đổi mới nhất trên thiết bị này. Hãy tải xuống bản sao dự án trước khi rời đi.",
@@ -55522,8 +55532,8 @@
       "join_a_class_session": "tham gia phiên lớp học",
       "leadership_hub_is_open_with_administrative": "Trung tâm Lãnh đạo đang mở với các công cụ lập kế hoạch quản lý, cố vấn và chương trình.",
       "learning_hub_is_open_browse_learner": "Trung tâm Học tập đang mở. Duyệt các công cụ và tài nguyên học tập.",
-      "learning_web_explore_is_open_for": "Mạng lưới Học tập: Khám phá đang mở cho các chuẩn, khái niệm, bài học, bằng chứng và liên kết từ vựng.",
-      "learning_web_unit_path_is_open": "Mạng lưới Học tập: Lộ trình Đơn vị đang mở cho các bài học, chuẩn và bằng chứng liên kết.",
+      "learning_web_explore_is_open_for": "Learning Web: Khám phá đang mở cho các chuẩn, khái niệm, bài học, bằng chứng và liên kết từ vựng.",
+      "learning_web_unit_path_is_open": "Learning Web: Lộ trình Đơn vị đang mở cho các bài học, chuẩn và bằng chứng liên kết.",
       "lesson_revision_is_unavailable": "Tính năng chỉnh sửa bài học không khả dụng.",
       "lesson_revision_is_unavailable_reload_the": "Tính năng chỉnh sửa bài học không khả dụng. Hãy tải lại ứng dụng.",
       "lingua_practice_is_open_for_language": "Luyện tập Ngôn ngữ đang mở cho việc học và thực hành ngôn ngữ.",
@@ -56140,27 +56150,27 @@
     "all_node_types": "Tất cả loại nút",
     "all_relationships": "Tất cả mối quan hệ",
     "callback": {
-      "close_failed": "Không thể đóng Trình khám phá Mạng lưới Học tập.",
+      "close_failed": "Không thể đóng Trình khám phá Learning Web.",
       "open_failed": "Không thể mở tài nguyên.",
       "selection_failed": "Không thể chia sẻ lựa chọn."
     },
-    "close": "Đóng Trình khám phá Mạng lưới Học tập",
+    "close": "Đóng Trình khám phá Learning Web",
     "counts": "{nodes} trên {totalNodes} nút; {edges} trên {totalEdges} mối quan hệ.",
     "current_resource": "Tài nguyên hiện tại",
     "description": "Khám phá cách các tiêu chuẩn, khái niệm, trải nghiệm học tập, minh chứng và kết quả kết nối với nhau. Sơ đồ và các chế độ xem hỗ trợ tiếp cận đều mô tả cùng một đồ thị chỉ đọc.",
     "diagram": {
       "description": "{nodes} nút và {edges} mối quan hệ phân loại. Hãy dùng đề cương và bảng quan hệ ngay dưới sơ đồ để chọn mục và kiểm tra minh chứng.",
       "sampled": "Sơ đồ hiển thị {shown} trên {total} mối quan hệ để dễ đọc. Bảng mối quan hệ bên dưới chứa đầy đủ tập dữ liệu đang hiển thị.",
-      "title": "Sơ đồ mối quan hệ Mạng lưới Học tập"
+      "title": "Sơ đồ mối quan hệ Learning Web"
     },
-    "diagram_scroll": "Sơ đồ Mạng lưới Học tập",
+    "diagram_scroll": "Sơ đồ Learning Web",
     "empty": {
-      "default": "Chưa có kết nối Mạng lưới Học tập nào.",
-      "filtered": "Không có mục Mạng lưới Học tập nào khớp với bộ lọc này."
+      "default": "Chưa có kết nối Learning Web nào.",
+      "filtered": "Không có mục Learning Web nào khớp với bộ lọc này."
     },
     "evidence": "Minh chứng: ",
     "explanation": "Giải thích: ",
-    "filters": "Bộ lọc Mạng lưới Học tập",
+    "filters": "Bộ lọc Learning Web",
     "focus_connections": "Tập trung vào các kết nối",
     "focus_status": "Sơ đồ đang tập trung vào {label}: {nodes} nút và {edges} mối quan hệ. Đề cương và bảng đầy đủ vẫn ở bên dưới.",
     "graph_source": "Nguồn đồ thị",
@@ -56197,7 +56207,7 @@
       "source": "Nguồn minh chứng",
       "to": "Đến"
     },
-    "title": "Trình khám phá Mạng lưới Học tập",
+    "title": "Trình khám phá Learning Web",
     "warning": {
       "bounded": "Hiển thị đồ thị đã được giới hạn để phù hợp hiệu năng.",
       "invalid": "Định dạng đồ thị khái niệm không hợp lệ (không phải đồ thị acg/v1)."

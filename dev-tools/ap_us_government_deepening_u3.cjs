@@ -51,9 +51,9 @@ module.exports = [
     rationale: 'Civil liberties jurisprudence continually balances individual constitutional freedoms—such as speech and assembly—against government interests in public safety and order, permitting reasonable, content-neutral time, place, and manner limits while rejecting excessive restrictions.',
     choiceRationales: [
       'The dispute concerns local regulation of public assembly rather than federal treaties or interstate railroad taxes.',
-      'Neither impeachment nor executive privilege is implicated in a municipal ordinance governing outdoor rallies.',
+      'Impeachment and executive privilege are disputes between Congress and the president; a city ordinance on evening rallies raises a First Amendment question about assembly and speech versus local public order.',
       'Civil liberties jurisprudence continually balances individual constitutional freedoms—such as speech and assembly—against government interests in public safety and order, permitting reasonable, content-neutral time, place, and manner limits while rejecting excessive restrictions.',
-      'The dispute involves First Amendment assembly rights rather than federal election apportionment formulas.'
+      'Electoral College allocation and House apportionment concern how votes become seats; a city\'s evening rally ban instead tests freedom of assembly and expression against the government\'s interest in public order.'
     ]
   },
 
@@ -78,7 +78,7 @@ module.exports = [
     rationale: 'Engel v. Vitale held that state-composed prayer in public schools violates the Establishment Clause even when voluntary, whereas Wisconsin v. Yoder held that compelling Amish children to attend high school violated their sincere religious beliefs under the Free Exercise Clause.',
     choiceRationales: [
       'This gets both holdings backward: Engel struck down state-sponsored school prayer, and Yoder protected Amish parents\' religious exemption.',
-      'Engel explicitly struck down a nondenominational state-written prayer rather than permitting mandatory school devotionals.',
+      'Neither case allowed mandated devotionals: Engel struck down a state-written nondenominational prayer, and Yoder was about Amish families\' free exercise exemption from compulsory schooling, not school funding.',
       'Engel v. Vitale held that state-composed prayer in public schools violates the Establishment Clause even when voluntary, whereas Wisconsin v. Yoder held that compelling Amish children to attend high school violated their sincere religious beliefs under the Free Exercise Clause.',
       'Engel applied the Establishment Clause directly to state public schools, and Yoder recognized that a generally applicable compulsory-attendance law can unconstitutionally burden free exercise.'
     ]
@@ -104,7 +104,7 @@ module.exports = [
     choiceRationales: [
       'Engel v. Vitale specifically rejected the argument that an opt-out option cures unconstitutional state sponsorship of an official school prayer.',
       'The Establishment Clause has been incorporated against state and local governments, including public school districts, through the Fourteenth Amendment.',
-      'State educational authority under the Tenth Amendment cannot override First Amendment Establishment Clause prohibitions.',
+      'The Tenth Amendment reserves powers to the states, but those powers stay bound by the incorporated Establishment Clause, so a district has no discretion to compose and broadcast an official prayer.',
       'In Engel v. Vitale, the Supreme Court ruled that even a brief, nondenominational, opt-out prayer written and sponsored by public school officials violates the Establishment Clause by placing government authority behind a religious exercise.'
     ]
   },
@@ -260,8 +260,8 @@ module.exports = [
     choiceRationales: [
       'United States v. Lopez invalidated a federal statute under the Commerce Clause rather than incorporating the Second Amendment against cities.',
       'McDonald v. Chicago directly rejected the claim that cities are exempt from the Second Amendment, selectively incorporating the right to keep a handgun in the home for self-defense against state and local governments.',
-      'Baker v. Carr addressed unequal voting district populations under Equal Protection, not firearms regulation.',
-      'Citizens United addressed First Amendment campaign-finance rules rather than Second Amendment incorporation.'
+      'Baker v. Carr let federal courts hear challenges to unequal legislative districts under Equal Protection; it says nothing about guns or about whether the Second Amendment binds cities and states.',
+      'Citizens United protected independent corporate election spending under the First Amendment; it did not address handguns or whether the Second Amendment applies to state and local governments.'
     ]
   },
 
@@ -286,7 +286,7 @@ module.exports = [
     rationale: 'Modern digital metadata and cell-site tracking test Fourth Amendment boundaries between legitimate public-safety investigations and individuals\' reasonable expectations of privacy against warrantless searches.',
     choiceRationales: [
       'Federal courts have extended Fourth Amendment privacy analysis to modern electronic and cell-phone data rather than limiting it to paper mail.',
-      'Law enforcement routinely obtains judicial warrants—including specialized foreign-intelligence warrants—under the Fourth Amendment.',
+      'The Fourth Amendment\'s Warrant Clause is how searches are authorized, not forbidden; officers obtain warrants, including foreign-intelligence warrants, and the tension is over bulk collection without one.',
       'Modern digital metadata and cell-site tracking test Fourth Amendment boundaries between legitimate public-safety investigations and individuals\' reasonable expectations of privacy against warrantless searches.',
       'The Eighth Amendment governs excessive bail and cruel and unusual punishment, not pre-trial digital search warrants.'
     ]
@@ -311,8 +311,8 @@ module.exports = [
     rationale: 'Supreme Court rulings restricting capital punishment for juveniles and individuals with intellectual disabilities show how Eighth Amendment analysis incorporates evolving standards of decency while balancing public safety and punishment.',
     choiceRationales: [
       'The Court actively reviews criminal punishments under the Eighth Amendment rather than granting Congress unchecked sentencing discretion.',
-      'State trial courts continue to conduct criminal sentencing within constitutional boundaries.',
-      'The Sixth Amendment continues to guarantee jury trials in serious criminal prosecutions.',
+      'No ruling moved sentencing to the executive branch; judges still impose sentences, and the evolving-standards argument rests on the Court narrowing which punishments are allowed, such as death for juveniles.',
+      'The jury-trial right still applies to serious crimes and binds the states; besides, it is a Sixth Amendment question, not evidence about how Eighth Amendment limits on punishment have changed.',
       'Supreme Court rulings restricting capital punishment for juveniles and individuals with intellectual disabilities show how Eighth Amendment analysis incorporates evolving standards of decency while balancing public safety and punishment.'
     ]
   },
@@ -362,7 +362,7 @@ module.exports = [
     answerIndex: 1,
     rationale: 'Gideon incorporated the Sixth Amendment right to counsel in state felony trials, and McDonald incorporated the Second Amendment right to keep and bear arms against states and cities—both using selective incorporation via the Fourteenth Amendment.',
     choiceRationales: [
-      'Neither case concerned congressional taxation of municipal bonds or Article I taxing authority.',
+      'Neither case involved taxes or Article I; Gideon applied the Sixth Amendment right to counsel, and McDonald the Second Amendment right to bear arms, to the states through the Fourteenth Amendment.',
       'Gideon incorporated the Sixth Amendment right to counsel in state felony trials, and McDonald incorporated the Second Amendment right to keep and bear arms against states and cities—both using selective incorporation via the Fourteenth Amendment.',
       'The Third Amendment (quartering of soldiers) was not at issue in either Gideon (Sixth Amendment) or McDonald (Second Amendment).',
       'Both cases strengthened federal judicial enforcement of individual rights over state laws rather than deferring to governors.'
@@ -414,7 +414,7 @@ module.exports = [
     answerIndex: 3,
     rationale: 'Under Miranda v. Arizona, custodial interrogation requires advising suspects of their Fifth Amendment protection against self-incrimination and Sixth Amendment right to counsel; unwarned statements are generally inadmissible in the prosecution\'s case-in-chief absent narrow exceptions like public safety.',
     choiceRationales: [
-      'Miranda warnings bind state and local police departments as well as federal law enforcement officers.',
+      'Miranda v. Arizona itself reviewed state police interrogations, and the Fifth Amendment is incorporated, so local police must give the warnings too; an unwarned custodial confession is generally excluded.',
       'Suppressing an unwarned confession excludes that statement from the prosecution\'s case-in-chief, but prosecutors may still proceed using valid independent evidence.',
       'Signing a property lease has no bearing on Fifth Amendment protections against compelled self-incrimination during custodial interrogation.',
       'Under Miranda v. Arizona, custodial interrogation requires advising suspects of their Fifth Amendment protection against self-incrimination and Sixth Amendment right to counsel; unwarned statements are generally inadmissible in the prosecution\'s case-in-chief absent narrow exceptions like public safety.'
@@ -442,9 +442,9 @@ module.exports = [
     rationale: 'In cases such as Griswold v. Connecticut and later substantive due process rulings, justices rooted personal privacy in the liberty guarantee of the Fourteenth Amendment Due Process Clause and penumbras of the First, Third, Fourth, Fifth, and Ninth Amendments—while later rulings have also contested how far substantive due process extends.',
     choiceRationales: [
       'In cases such as Griswold v. Connecticut and later substantive due process rulings, justices rooted personal privacy in the liberty guarantee of the Fourteenth Amendment Due Process Clause and penumbras of the First, Third, Fourth, Fifth, and Ninth Amendments—while later rulings have also contested how far substantive due process extends.',
-      'The Commerce Clause governs economic regulation across state lines rather than unenumerated personal privacy rights.',
+      'The Commerce Clause lets Congress regulate interstate economic activity; the privacy cases, starting with Griswold, rest on due process liberty and Bill of Rights penumbras, and they limit government rather than empower Congress.',
       'The Third Amendment was cited as one of several privacy-related provisions in Griswold, never as the sole source of personal autonomy.',
-      'Executive orders cannot amend the Constitution or create permanent constitutional privacy rights.'
+      'An executive order directs the executive branch and can be revoked by the next president; it cannot amend the Constitution, which takes the Article V process, so it cannot be the source of a constitutional right.'
     ]
   },
   {
@@ -468,8 +468,8 @@ module.exports = [
     choiceRationales: [
       'The Origination Clause involves interchamber legislative procedure in Congress rather than substantive due process privacy rights.',
       'Debates over substantive due process pit judicial protection of unenumerated personal autonomy against arguments that rights not explicitly rooted in text or history should be decided through democratic legislation in the states or Congress.',
-      'Treaty supremacy over local traffic rules does not address substantive due process or unenumerated liberties.',
-      'Line-item vetoes concern executive-legislative budget power rather than privacy jurisprudence.'
+      'Treaty supremacy over local rules is a Supremacy Clause question about federal versus local law; it has nothing to do with whether courts or legislatures should decide unenumerated privacy rights.',
+      'The line-item veto is a budget-power dispute between Congress and the president, struck down in Clinton v. City of New York; it does not concern returning privacy questions to elected legislatures.'
     ]
   },
 
@@ -494,7 +494,7 @@ module.exports = [
     rationale: 'Dr. King reasoned in Letter from a Birmingham Jail that unjust laws degrading human personality lack moral authority, and that breaking them openly, lovingly, and with willingness to accept legal penalties exposes injustice and forces constructive negotiation.',
     choiceRationales: [
       'King explicitly rejected the call to "wait," observing that justice too long delayed is justice denied and that marginalized citizens must create constructive tension.',
-      'King\'s entire strategy rested strictly on disciplined nonviolent direct action, explicitly rejecting violence.',
+      'King\'s letter defends disciplined nonviolence and the open acceptance of legal penalties; he never calls for violence, and his target was unjust segregation laws, not governors\' criticism of amendments.',
       'Dr. King reasoned in Letter from a Birmingham Jail that unjust laws degrading human personality lack moral authority, and that breaking them openly, lovingly, and with willingness to accept legal penalties exposes injustice and forces constructive negotiation.',
       'The Fourteenth Amendment directly restricts states from denying equal protection, which formed the constitutional anchor of the civil rights struggle.'
     ]
@@ -518,7 +518,7 @@ module.exports = [
     answerIndex: 3,
     rationale: 'The Emancipation Proclamation made abolition a central Union war aim and the Gettysburg Address rededicated the nation to the proposition that all are created equal, helping propel the Thirteenth and Fourteenth Amendments that later movements invoked to demand equal protection.',
     choiceRationales: [
-      'Both documents challenged rather than defended permanent racial hierarchy and bondage.',
+      'Both documents pushed against racial hierarchy: the Proclamation declared enslaved people in rebelling states free, and the Gettysburg Address recalled that all men are created equal, so neither defended separate legal castes.',
       'Neither document proposed abolishing the Bill of Rights; Lincoln framed the Union cause around preserving constitutional self-government and expanding freedom.',
       'The Gettysburg Address appealed to universal founding equality rather than restricting rights to northern property owners.',
       'The Emancipation Proclamation made abolition a central Union war aim and the Gettysburg Address rededicated the nation to the proposition that all are created equal, helping propel the Thirteenth and Fourteenth Amendments that later movements invoked to demand equal protection.'
@@ -546,9 +546,9 @@ module.exports = [
     rationale: 'Because courts depend on other branches for implementation and many states resisted Brown for a decade, landmark congressional statutes—backed by executive enforcement and federal funding conditions—were essential to desegregate schools, public accommodations, and voting.',
     choiceRationales: [
       'Because courts depend on other branches for implementation and many states resisted Brown for a decade, landmark congressional statutes—backed by executive enforcement and federal funding conditions—were essential to desegregate schools, public accommodations, and voting.',
-      'Brown v. Board of Education directly struck down de jure racial segregation in public K-12 schools.',
+      'Brown struck down state-required racial segregation in public elementary and secondary schools; the statutes were needed because many states resisted that ruling, not because it left public schools untouched.',
       'Congress possessed enforcement authority under both the Commerce Clause and the enforcement sections of the Fourteenth and Fifteenth Amendments.',
-      'The Voting Rights Act of 1965 enforced rather than repealed Reconstruction constitutional guarantees.'
+      'A statute cannot repeal a constitutional amendment; only Article V can do that, and the Voting Rights Act instead enforced the Fifteenth Amendment by banning literacy tests and adding federal oversight of elections.'
     ]
   },
   {
@@ -572,7 +572,7 @@ module.exports = [
     choiceRationales: [
       'A 6.7 percent registration rate in 1964 demonstrates that entrenched barriers persisted until federal intervention in 1965.',
       'Nearly a century after the Fifteenth Amendment was ratified, state barriers kept Black registration minimal until the Voting Rights Act of 1965 outlawed literacy tests and deployed federal oversight, producing rapid gains in registration.',
-      'The Electoral College was not abolished; the surge reflects removal of discriminatory voter registration barriers.',
+      'The Electoral College still exists and has never been abolished; the jump from 6.7 to 59.8 percent followed the Voting Rights Act\'s ban on literacy tests and federal oversight of registration.',
       'The data actually show the opposite: the Fifteenth Amendment (1870) required vigorous congressional enforcement in 1965 to become widely effective.'
     ]
   },
@@ -597,10 +597,10 @@ module.exports = [
     answerIndex: 2,
     rationale: 'In Brown v. Board of Education, a unanimous Court overruled Plessy\'s "separate but equal" rule in public education, affirming that the Equal Protection Clause bars state majorities from imposing racially segregated public schools.',
     choiceRationales: [
-      'Brown held that majority-approved state segregation laws still violate the Equal Protection Clause.',
+      'Brown held that state-mandated segregated schools violate Equal Protection whatever their popular support; a majority vote in a referendum cannot make an unconstitutional racial classification lawful.',
       'The plaintiffs prevailed specifically under the Fourteenth Amendment of the U.S. Constitution, not merely local charters.',
       'In Brown v. Board of Education, a unanimous Court overruled Plessy\'s "separate but equal" rule in public education, affirming that the Equal Protection Clause bars state majorities from imposing racially segregated public schools.',
-      'Brown invalidated legal segregation without shifting school funding to the Department of Defense.'
+      'Brown changed no school funding arrangements and gave no role to the Department of Defense; it declared state-required school segregation unconstitutional under the Equal Protection Clause of the Fourteenth Amendment.'
     ]
   },
   {
@@ -623,8 +623,8 @@ module.exports = [
     rationale: 'In a constitutional republic, majority votes cannot override constitutional equality guarantees; federal courts apply heightened scrutiny under the Equal Protection Clause to guard minority groups against discriminatory state enactments.',
     choiceRationales: [
       'The Commerce Clause regulates interstate trade and does not block state ballot initiatives from the ballot.',
-      'The Senate filibuster applies only to U.S. Senate floor debate and cannot veto state referenda.',
-      'The Twenty-Fifth Amendment governs presidential succession and disability, not state ballot measures.',
+      'The filibuster is a Senate floor rule for delaying federal bills; it gives senators no power over state referenda, which are checked instead by courts applying the Equal Protection Clause.',
+      'The Twenty-Fifth Amendment covers presidential succession and disability; the vice president has no power to void state laws, and discriminatory ballot measures are challenged in court under Equal Protection.',
       'In a constitutional republic, majority votes cannot override constitutional equality guarantees; federal courts apply heightened scrutiny under the Equal Protection Clause to guard minority groups against discriminatory state enactments.'
     ]
   },
@@ -650,8 +650,8 @@ module.exports = [
     rationale: 'Because the Fourteenth Amendment treats racial classifications as inherently suspect, courts apply strict scrutiny—demanding a compelling interest and narrow tailoring—which led the Court first to outlaw rigid quotas and more recently to reject race-conscious college admissions programs.',
     choiceRationales: [
       'Because the Fourteenth Amendment treats racial classifications as inherently suspect, courts apply strict scrutiny—demanding a compelling interest and narrow tailoring—which led the Court first to outlaw rigid quotas and more recently to reject race-conscious college admissions programs.',
-      'Universities continue to use holistic academic, experiential, and socioeconomic criteria rather than random lotteries.',
-      'Strict scrutiny is the most demanding—not the most lenient—tier of constitutional review.',
+      'The Equal Protection Clause sets no admissions method; strict scrutiny asks whether a racial classification serves a compelling interest by narrow means, and universities may still use holistic, race-neutral criteria.',
+      'Strict scrutiny is the most demanding tier of review, which is why race-based policies usually fail it; the most lenient tier is rational basis review, which covers ordinary economic classifications.',
       'The Fourteenth Amendment applies directly to public universities, and Title VI extends nondiscrimination rules to private institutions receiving federal funds.'
     ]
   },
@@ -674,10 +674,10 @@ module.exports = [
     answerIndex: 1,
     rationale: 'Top-percentage plans and individualized adversity essays are race-neutral tools universities adopt to promote broad opportunity and diverse perspectives without using prohibited racial preferences or quotas under Equal Protection doctrine.',
     choiceRationales: [
-      'Inviting applicants to write about individual adversity expands rather than restricts personal expression.',
+      'Adversity essays invite applicants to describe personal experience rather than ban it, so no speech is restricted; the change is a race-neutral admissions tool, not a First Amendment problem.',
       'Top-percentage plans and individualized adversity essays are race-neutral tools universities adopt to promote broad opportunity and diverse perspectives without using prohibited racial preferences or quotas under Equal Protection doctrine.',
-      'Automatic top-ten-percent admission is tied to high school class rank, not a demographic racial quota.',
-      'Public universities remain accountable to state lawmakers and constitutional review regardless of their admissions formula.'
+      'Admission rests on class rank at each high school, a race-neutral criterion; a racial quota would reserve seats by race, which Bakke already forbade, and the plan guarantees no demographic mix by major.',
+      'Changing an admissions formula does not change who oversees a public university; state legislatures still fund and govern it, and federal courts can still review its policies under the Constitution.'
     ]
   }
 ];

@@ -66,8 +66,12 @@ describe('Round 8 Wave 30 — Electron Security & MCP Runtime Hardening (12 modu
     expect(mainSrc).toContain("knownAlloSheetSessionCookies.add('electron_key');");
     expect(mainSrc).toContain('.slice(0, maxLength || 180)\n    .replace(/[. ]+$/, \'\')');
     expect(mainSrc).toContain("if (openError) return { error: String(openError) };");
-    expect(preloadSrc).toContain('else if (isTrustedLoopbackFrame)');
-    expect(preloadSrc).toContain('if (isMainFrame || isTrustedLoopbackFrame)');
+    // 3886848bbf tightened this: the full bridge needs a loopback MAIN frame, and only a direct
+    // loopback child of top gets the coach-only bridge / alloAPI.
+    expect(preloadSrc).toContain('return !isMainFrame && typeof window !== \'undefined\' && window.parent === window.top && isTrustedLoopbackFrame;');
+    expect(preloadSrc).toContain('if (isMainFrame && isTrustedLoopbackFrame) {');
+    expect(preloadSrc).toContain('} else if (isDirectAppSubframe) {');
+    expect(preloadSrc).toContain('if ((isMainFrame && isTrustedLoopbackFrame) || isDirectAppSubframe) {');
   });
 
   it('5. desktop/mcp/zip_writer.cjs: rejects ZipSlip, case collisions, file/dir conflicts, and ZIP64 boundary off-by-one', () => {

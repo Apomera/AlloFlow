@@ -192,7 +192,9 @@ describe('Wave 11 polish: Brand Profile Editor, Speech Setup, Leadership Hub, Li
 
   it('AdminHubPanel filters tools by category and query, shows live local backup count, and passes axe', async () => {
     localStorage.setItem('allo_udlwalk_sessions_v1', '[{"id":"w1"}]');
+    // 674ad195a5: vault-protected keys (MTSS etc.) are never in the backup, so they are not counted.
     localStorage.setItem('allo_mtss_datasets_v1', '[{"id":"m1"}]');
+    localStorage.setItem('allo_dispro_analyses_v1', '[{"id":"d1"}]');
     const onClose = vi.fn();
 
     const host = mountEl(React.createElement(AdminHubPanel, {

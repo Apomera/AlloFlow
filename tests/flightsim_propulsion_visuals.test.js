@@ -199,7 +199,10 @@ describe('own high-altitude jet trails in both production renderers', () => {
   it.each([{ width: 320, height: 763 }, { width: 1280, height: 720 }])(
     'attaches Canvas trails behind the sprite and paints them before primary instruments at $width×$height', async ({ width, height }) => {
       await mountFlight({ webgl: false, width, height }); await frame(); const trails = canvasTrails(); expect(trails.length).toBeGreaterThan(0);
-      const bodyIndex = commands.findIndex(command => command.method === 'fill' && command.fill === '#d1d5db' && atSprite(command));
+      // 1f75aef80a paints the fuselage with a sunlit gradient when the context supports one (#d1d5db is the fallback).
+      const fuselageStops = JSON.stringify([[0, '#ffffff'], [0.45, '#e2e8f0'], [1, '#94a3b8']]);
+      const bodyIndex = commands.findIndex(command => command.method === 'fill' && atSprite(command)
+        && command.fill && command.fill.kind === 'linear' && JSON.stringify(command.fill.stops) === fuselageStops);
       const instrumentIndex = commands.findIndex(command => (command.method === 'fillRect' && command.fill === '#1e40af')
         || (command.method === 'fillText' && command.args[0] === 'IAS'));
       expect(bodyIndex).toBeGreaterThan(0); expect(instrumentIndex).toBeGreaterThan(bodyIndex);

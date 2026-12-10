@@ -6934,7 +6934,7 @@ function EducatorEvaluationPanel(props) {
       + '<h1>Your evaluation</h1>'
       + '<p><strong>' + aeEsc(who) + '</strong> · ' + aeEsc(packet.config.organization) + ' · ' + aeEsc(packet.config.academicYear) + '</p>'
       + '<div class="card notice"><p><strong>This is a released, educator-visible copy.</strong> It excludes private walkthrough drafts, unpublished observation evidence, unsigned ratings, unsubmitted reflections, mutable SPM drafts, internal receipts, and organization-wide records.</p><p>If you respond below, this page creates a response file on your device. Nothing is uploaded from this page and no account is needed.</p></div>'
-      + '<p class="card warning">' + nameNoticeHtml + ' ' + aeEsc(t("educator_evaluation.review_this_attachment_and_use_only_a_district_authorized__q8bcbp", 'Review this attachment and use only a district-authorized channel.')) + '</p>'
+      + '<p class="card warning">' + nameNoticeHtml + ' ' + aeEsc(String(t("educator_evaluation.review_this_attachment_and_use_only_a_district_authorized__q8bcbp", 'Review this attachment and use only a district-authorized channel.')).replace(/<\/p>\s*$/i, '').trim()) + '</p>'
       + annualRatings
       + '<h2>Published walkthrough evidence</h2>' + (walkthroughRows || '<p class="card">No published walkthroughs were included.</p>')
       + '<h2>Formal-observation records</h2>' + (observationRows || '<p class="card">No formal-observation records were included.</p>')

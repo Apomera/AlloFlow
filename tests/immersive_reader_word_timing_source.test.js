@@ -34,7 +34,8 @@ describe('Immersive Reader word-level read-along regressions', () => {
       expect(entry.source, entry.file).toContain('const fallbackRate = Math.max(0.5, Math.min(2, 0.95 * (Number(voiceSpeed) || 1)))');
       // Saved text owns its speech language even when the app/default changes.
       expect(entry.source, entry.file).toContain('selectedVoice, voiceSpeed, getSavedResourceLanguage(generatedContent)]');
-      expect(entry.source, entry.file).toContain('const speechLanguage = sentenceSegments[chunkReaderIdx]?.language || getSavedResourceLanguage(generatedContent);');
+      // fec534c0da: a synced Immersive stepper's own sentence language sits between segment and saved language.
+      expect(entry.source, entry.file).toContain('const speechLanguage = sentenceSegments[chunkReaderIdx]?.language || _syncedStepper?.language || getSavedResourceLanguage(generatedContent);');
       expect(entry.source, entry.file).toContain('language: speechLanguage,');
     }
   });

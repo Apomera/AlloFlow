@@ -134,8 +134,11 @@ describe('teacher audio readiness', () => {
     await act(async () => { store.clear(); }); expect(row().textContent).toContain('0 of 2');
   });
   it('rechecks a mutation between render and subscription and batches synchronous mutations', async () => {
-    const { store, save } = liveStore(); const subscribe = store.subscribe.bind(store);
-    vi.spyOn(store, 'subscribe').mockImplementationOnce(listener => { store.clear(); return subscribe(listener); });
+    const { KS, store, save } = liveStore(); const subscribe = store.subscribe.bind(store);
+    // The store object is frozen (Object.freeze in createStore since 6f07776b4d), so it cannot be spied on in place: hand the view
+    // an unfrozen copy whose first subscribe clears the store before subscribing (a mutation between render and subscription).
+    let firstSubscribe = true;
+    KS.current = { ...store, subscribe(listener) { if (firstSubscribe) { firstSubscribe = false; store.clear(); } return subscribe(listener); } };
     await act(async () => { mount(); }); expect(row().textContent).toContain('0 of 2');
     const resolver = window.__alloGetReadAloudAudioSummary; const before = resolver.mock.calls.length;
     await act(async () => { save(); }); expect(row().textContent).toContain('Audio prepared');

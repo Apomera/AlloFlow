@@ -121,7 +121,9 @@ describe('builder honesty + editor safety (review A2/A4)', () => {
     expect(ve).toMatch(/doc\.__alloPasteGuard = true;/);
     expect(ve).toMatch(/querySelectorAll\('script,style,iframe,object,embed,link,meta,base,form(?:,[^']*)?'\)/);
     expect(ve).toMatch(/n\.startsWith\('on'\)/);
-    expect(ve).toMatch(/\['http', 'https', 'mailto', 'tel'\]\.includes\(_schemeMatch\[1\]\.toLowerCase\(\)\)/);
+    // 7a763f7390 moved the allowlist into _isSafeBuilderLinkUrl, which createLink now calls.
+    expect(ve).toMatch(/\['http', 'https', 'mailto', 'tel'\]\.includes\(schemeMatch\[1\]\.toLowerCase\(\)\)/);
+    expect(ve).toContain('if (!_isSafeBuilderLinkUrl(_u)) return;');
   });
 });
 
@@ -302,7 +304,8 @@ describe('assessment mode + answer-key toggle + auto-recovery (Aaron decisions 2
     expect(epNow).toMatch(/assessmentMode: e\.target\.checked/);
   });
   it('C28: NotebookLM answer key follows the visible Teacher Answer Key toggle; assessment mode wins', () => {
-    expect(epNow).toMatch(/const _nlmForceStudent = .*exportConfig\?\.assessmentMode === true;/);
+    // 674ad195a5 added more student-forcing conditions after assessment mode (view filter, student audience).
+    expect(epNow).toMatch(/const _nlmForceStudent = .*\|\| exportConfig\?\.assessmentMode === true(?: \|\||;)/);
     expect(epNow).toMatch(/const _showKey = !!\(!_nlmForceStudent && exportConfig && \(exportConfig\.includeAnswerKey === true \|\| exportConfig\.includeTeacherKey === true\)\);/);
   });
   it('C29: tagged-PDF export auto-runs deterministic restoration (capped, adopt-only-if-not-worse, revertable)', () => {

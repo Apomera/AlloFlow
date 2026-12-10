@@ -1058,6 +1058,14 @@ function HistoryPanel(props) {
     const itemMeta = getHistoryDisplayMeta(itemType, rawMeta);
     return [itemTitle, itemMeta, itemType, getResourceTypeLabel(itemType)].join(" ").toLocaleLowerCase().includes(normalizedResourceSearch);
   });
+  const latestAudit = isTeacherMode && !isIndependentMode && !isParentMode ? safeHistory.filter((item) => item && getSafeArtifactField(item, "type") === "alignment-report").reduce((latest, item) => {
+    const time = (value) => getSafeRowDate(getSafeArtifactField(value, "timestamp"))?.getTime() || 0;
+    return !latest || time(item) >= time(latest) ? item : latest;
+  }, null) : null;
+  const latestAuditOverall = getSafeArtifactField(getSafeArtifactField(getSafeArtifactField(latestAudit, "data"), "comprehensive"), "overall");
+  const latestAuditFinal = getSafeArtifactField(latestAuditOverall, "score");
+  const latestAuditProvisional = getSafeArtifactField(latestAuditOverall, "provisionalScore");
+  const latestAuditScore = Number.isFinite(latestAuditFinal) ? latestAuditFinal + "/100" : Number.isFinite(latestAuditProvisional) ? latestAuditProvisional + "/100*" : "";
   const legacyRowIdentityRef = React.useRef({ ids: /* @__PURE__ */ new WeakMap(), sequence: 0 });
   const getPersistedArtifactInstanceId = (item) => {
     try {
@@ -1787,6 +1795,27 @@ function HistoryPanel(props) {
           )
         );
       })));
+    })(),
+    latestAudit && !isSyncMode && (() => {
+      const auditTitle = getSafeRowText(getSafeArtifactField(latestAudit, "title"), getResourceTypeLabel("alignment-report"), 240);
+      const auditDate = getSafeRowDate(getSafeArtifactField(latestAudit, "timestamp"));
+      const auditMeta = [auditDate ? formatHistoryDate(auditDate) : "", latestAuditScore].filter(Boolean).join(" \xB7 ");
+      const auditIsOpen = !!generatedContent && getSafePublicArtifactId(generatedContent) === getSafePublicArtifactId(latestAudit);
+      return /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-history-latest-audit": true,
+          "aria-current": auditIsOpen ? "true" : void 0,
+          onClick: () => {
+            if (!auditIsOpen) handleRestoreView(latestAudit);
+          },
+          className: "mb-3 flex min-h-11 w-full items-center gap-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-start hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        },
+        /* @__PURE__ */ React.createElement("span", { className: "shrink-0 text-indigo-700", "aria-hidden": "true" }, getIconForType("alignment-report")),
+        /* @__PURE__ */ React.createElement("span", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("span", { className: "block break-words text-sm font-bold text-slate-900" }, auditTitle), auditMeta && /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-700" }, auditMeta)),
+        /* @__PURE__ */ React.createElement("span", { className: "shrink-0 text-xs font-bold text-indigo-700" }, auditIsOpen ? t("launch_pad.current_language") || "Current" : t("common.open") || "Open")
+      );
     })(),
     /* @__PURE__ */ React.createElement(
       "div",

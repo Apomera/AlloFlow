@@ -900,21 +900,24 @@ const _alloSerializeResourceForStudentPack = (item, deps = {}) => {
     };
     const { karaokeStudentAudio, ...safe } = cleaned || {};
     const packedResource = stripUndefined(withholdGradedQuizKeys(stripTeacherOnlyFields(safe)));
-    if (item.type === 'word-sounds') {
+    // Runs on the final pack: stripUndefined drops "__proto__"/"constructor" keys, so a word with that name would lose its audio.
+    const restorePrototypeNamedWordAudio = (packed) => {
+        if (item.type !== 'word-sounds' || !packed) return packed;
         ['wsPreloadedWords', 'data'].forEach(layout => {
-            if (!Array.isArray(cleaned?.[layout]) || !Array.isArray(packedResource?.[layout])) return;
+            if (!Array.isArray(cleaned?.[layout]) || !Array.isArray(packed?.[layout])) return;
             cleaned[layout].forEach((word, index) => {
                 const assets = word?._ttsAssets;
-                const target = packedResource[layout][index];
+                const target = packed[layout][index];
                 if (!assets || !target || typeof target !== 'object') return;
-                ['__proto__', 'constructor', 'prototype'].forEach(key => {
+                Object.keys(assets).filter(key => key === '__proto__' || key === 'constructor' || key === 'prototype').forEach(key => {
                     if (!Object.prototype.hasOwnProperty.call(assets, key)) return;
                     if (!target._ttsAssets || typeof target._ttsAssets !== 'object' || Array.isArray(target._ttsAssets)) target._ttsAssets = Object.create(null);
                     Object.defineProperty(target._ttsAssets, key, { value: { mime: assets[key].mime, base64: assets[key].base64, ...(sanitizeWordSoundsAudioProvenance(assets[key].provenance) ? { provenance: sanitizeWordSoundsAudioProvenance(assets[key].provenance) } : {}) }, enumerable: true, configurable: true, writable: true });
                 });
             });
         });
-    }
+        return packed;
+    };
     // Independent fail-closed research gate for offline packs. The shared
     // sanitizer may not be loaded, and earlier image/audio restoration must
     // never reintroduce a teacher's full evidence report or private appendix.
@@ -983,7 +986,7 @@ const _alloSerializeResourceForStudentPack = (item, deps = {}) => {
         return typeof window?.normalizeReadingPreservation === 'function'
             ? window.normalizeReadingPreservation(out, 'student-research-privacy') : out;
     };
-    return stripUndefined(sanitizeResearch(packedResource));
+    return restorePrototypeNamedWordAudio(stripUndefined(sanitizeResearch(packedResource)));
 };
 
 // Every image leaf a resource can carry. The session sanitizer nulls data:

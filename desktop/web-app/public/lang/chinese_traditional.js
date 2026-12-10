@@ -11938,7 +11938,8 @@
     "mailbox_script_copied_with_key": "已複製！您的私人管理員權杖已內嵌至指令碼並預填於下方。",
     "auto_captured_snapshots": "📸 已自動擷取 {count} 張教具快照",
     "create_adapted_copy_first": "請先建立改寫複本，再變更原文用字。",
-    "citation_safe_retained": "此調整變更了來源引註，因此已保留原本符合引註規範的版本。"
+    "citation_safe_retained": "此調整變更了來源引註，因此已保留原本符合引註規範的版本。",
+    "project_file_too_large_64mb": "此專案檔案超過 64 MB 的安全上限。"
   },
   "wizard": {
     "title": "快速開始",
@@ -14542,7 +14543,10 @@
     "worksheet_no_words": "沒有可用於學習單的詞彙。",
     "open_in_glossary": "在詞彙表中顯示",
     "vocab_tier_label": "詞彙層級",
-    "example_label": "範例"
+    "example_label": "範例",
+    "edit_tier_core": "基礎（日常）詞彙",
+    "label_tier1": "基礎詞彙",
+    "tier_badge_core": "日常詞彙"
   },
   "lesson_plan": {
     "toast_drafting_plan": "正在起草教案...",
@@ -22116,7 +22120,8 @@
     "share_policy_ai_off": "教師準備的資源對學生開放，人工智慧已關閉。",
     "share_policy_byok": "教師準備的資源透過可選的個人人工智慧開放。學生提供並測試自己的提供者。",
     "shared_links": "民意調查、註冊和分享鏈接",
-    "document_builder_subtitle": "編輯、設定樣式並預覽所有格式"
+    "document_builder_subtitle": "編輯、設定樣式並預覽所有格式",
+    "share_with_students": "與學生分享"
   },
   "student": {
     "save_banner_title": "儲存你的進度",
@@ -22265,8 +22270,8 @@
     "litlab_desc": "用角色配音和文學分析讓故事鮮活起來",
     "poettree_title": "PoetTree 詩樹",
     "poettree_desc": "用形式支架、押韵和韵律分析、AI 回饋寫诗",
-    "throughline_desc": "把課程排成一條單元路徑，然後在共享的學習網中查看關聯的課綱與證據",
-    "throughline_title": "學習網：單元路徑",
+    "throughline_desc": "把課程排成一條單元路徑，然後在共享的Learning Web中查看關聯的課綱與證據",
+    "throughline_title": "Learning Web：單元路徑",
     "open_groove_desc": "創作節拍、塑造合成器音色，並將節奏型與真實作曲和記譜連結起來。",
     "open_groove_title": "Open Groove 音樂工作室",
     "reading_library_desc": "瀏覽繪本、較長的讀物、教科書和原始資料",
@@ -22288,7 +22293,7 @@
     "allohaven_desc": "透過專注學習與反思親手打造的溫馨小屋。結合番茄鐘、日誌與 AI 佈置——沒有排行榜，也沒有連勝中斷壓力。",
     "allohaven_title": "AlloHaven",
     "learning_web_explorer_desc": "在一張無障礙地圖中探索課綱標準、概念、課程、證據與詞彙之間的連結。",
-    "learning_web_explorer_title": "學習網：探索",
+    "learning_web_explorer_title": "Learning Web：探索",
     "lingua_desc": "累積詞彙、練習口說並演練真實情境對話",
     "lingua_title": "語言練習室",
     "lumen_desc": "提出問題、檢視確切佐證段落，並儲存具來源依據的筆記。",
@@ -22299,7 +22304,7 @@
     "text_inquiry_popup_blocked": "文本探究工作室視窗遭封鎖。請允許此網站顯示彈出式視窗後再試一次。",
     "text_inquiry_title": "文本探究工作室",
     "ui": {
-      "learning_web_explore": "：學習網：探索",
+      "learning_web_explore": "：Learning Web：探索",
       "lingua_practice": "：語言練習室",
       "litlab": "：文學實驗室",
       "lumen_study": "：Lumen 研讀室",
@@ -22628,8 +22633,8 @@
     "professional_dev_title": "專業發展",
     "research_suite_desc": "執行具名研究：IRB 追蹤、同意書溯源、李克特（Likert）量表、實施忠實度日誌及研究資料包匯出。",
     "research_suite_title": "研究套件",
-    "throughline_desc": "將各堂課排成適合教學的順序，再於共享學習網中檢視連結的課綱標準與佐證。",
-    "throughline_title": "學習網：單元路徑",
+    "throughline_desc": "將各堂課排成適合教學的順序，再於共享Learning Web中檢視連結的課綱標準與佐證。",
+    "throughline_title": "Learning Web：單元路徑",
     "video_studio_desc": "錄製、剪輯、加上字幕並匯出短影片，內建適用於 NotebookLM 及其他 AI 影片工具的提示詞工具。",
     "video_studio_title": "Video Studio 影片工坊",
     "whiteboard_desc": "草繪靈感、繪製圖表，並透過圖像組織工具整理思緒，支援一鍵匯出圖片。",
@@ -22684,7 +22689,7 @@
       "edited": "· 已編輯",
       "help_me_build_a_lesson": "：協助我規劃課程",
       "leadership_hub": "：行政領導中心",
-      "learning_web_unit_path": "：學習網路：單元路徑",
+      "learning_web_unit_path": "：Learning Web路：單元路徑",
       "lumen": "：Lumen",
       "page_designer": "：頁面設計器",
       "pdf_accessibility": "：PDF 無障礙",
@@ -24442,7 +24447,7 @@
     "keyboard_reorder": "使用 Alt 鍵加上或下方向鍵來重新排序。",
     "position": "位置",
     "share_pack_not_ready": "分享功能仍在準備中——請稍後再試。",
-    "visualize_unit_tooltip": "在「學習網：單元路徑」中開啟此單元",
+    "visualize_unit_tooltip": "在「Learning Web：單元路徑」中開啟此單元",
     "move_all_label": "將全部 {count} 項移到",
     "move_shown_label": "將顯示的 {count} 項移到",
     "move_all_choose": "選擇單元",
@@ -26944,7 +26949,7 @@
         "tip": "在獨立學習時段用 AlloHaven 進行短時專注。學生能看到自己的進步，而不用和同學比較。"
       },
       "learning_web": {
-        "title": "學習網",
+        "title": "Learning Web",
         "desc": "一張關於課程標準、概念、課程和證據的無障礙地圖。可以探索其中的連結，或把課程排成單元路徑。",
         "inputs_1": "一個主題、課程標準或課程",
         "inputs_2": "教師使用：要排序的課程",
@@ -31323,6 +31328,8 @@
     "take_home_player_progress_all": "總第 {n} 題，共 {total} 題",
     "take_home_player_tools_choices": "開啟題目時朗讀各個選項",
     "take_home_player_tools_choices_hint": "每個答案選項會依序播放或朗讀。按「停止」或選擇一個答案即可停下。",
+    "take_home_player_tools_fewer": "少一些文字",
+    "take_home_player_how_to_play": "玩法說明",
     "take_home_player_hear_all": "全部聽一遍",
     "take_home_player_hear_all_name": "依序聽所有選項",
     "take_home_player_hear_all_stop": "停止",
@@ -36763,8 +36770,8 @@
     "open_live_session_center": "開啟即時課堂中心",
     "open_live_session_center_done": "已開啟即時課堂中心。",
     "open_live_session_center_hint": "投票、分組、概念你畫我猜與課堂控制",
-    "open_mind_map": "開啟學習網路：單元路徑",
-    "open_mind_map_done": "已開啟學習網路：單元路徑。",
+    "open_mind_map": "開啟Learning Web路：單元路徑",
+    "open_mind_map_done": "已開啟Learning Web路：單元路徑。",
     "open_mind_map_hint": "規劃課程地圖，探索關聯課綱標準、學習證據與單元連結",
     "open_pictionary_host": "開始概念你畫我猜",
     "open_pictionary_host_done": "已開啟概念你畫我猜。選取一個概念即可開始本回合。",
@@ -37173,8 +37180,8 @@
       "here_cinematic_studio": "目前位置 — 影像工作室",
       "here_educator_hub": "目前位置 — 教師中心",
       "here_learning_hub": "目前位置 — 學習中心",
-      "here_learning_web_explore": "目前位置 — 學習網：探索",
-      "here_learning_web_unit_path": "目前位置 — 學習網：單元路徑",
+      "here_learning_web_explore": "目前位置 — Learning Web：探索",
+      "here_learning_web_unit_path": "目前位置 — Learning Web：單元路徑",
       "here_lingua_practice": "目前位置 — 語言練習室",
       "here_lit_lab": "目前位置 — 文學實驗室",
       "here_live_session": "目前位置 — 即時課堂",
@@ -46221,7 +46228,7 @@
     "alignment_graph": "課程標準圖",
     "alignment_graph_3d": "3D 課程標準與證據圖",
     "alignment_graph_3d_controls": "拖曳可環繞檢視 · 捲動可縮放 · 選擇節點可查看詳細資料。沒有 WebGL 時，仍可使用相同的閱讀順序。",
-    "alignment_graph_3d_title": "把已儲存的課程標準、證據和發現，當作立體的學習網來探索",
+    "alignment_graph_3d_title": "把已儲存的課程標準、證據和發現，當作立體的Learning Web來探索",
     "alignment_graph_intro": "這是來自已匯出稽核圖的唯讀內容。只會顯示明確儲存的關係；篩選不會產生任何對應的說法。",
     "alignment_graph_invalid": "課程標準與證據圖無法使用。",
     "alignment_graph_panel": "課程標準知識圖",
@@ -46365,7 +46372,7 @@
     "lanes": "軌道",
     "lanes_arranged": "已排列到泳道",
     "lanes_title": "把課程分組為主線 / 階段（泳道）",
-    "learning_web_alignment_title": "學習網——課程標準與證據",
+    "learning_web_alignment_title": "Learning Web——課程標準與證據",
     "lesson_label": "課程",
     "lesson_missing": "單元檔案中沒有這堂課。",
     "lesson_missing_short": "缺少課程",
@@ -50829,7 +50836,7 @@
       "implication": "延伸影響推演檢核",
       "pilot": "小規模試行或試辦",
       "pre-mortem": "事前驗屍：設想為何會失敗",
-      "prototype": "原型或模型檢核",
+      "prototype_build": "原型或模型檢核",
       "source-audit": "來源與證據審查",
       "stakeholder-check": "利害關係人影響檢核",
       "stakeholder-response": "利害關係人回應檢核",
@@ -52350,7 +52357,10 @@
     "memory_aid": "記憶輔助工作坊",
     "note_taking": "筆記範本",
     "outline": "視覺組織圖",
-    "words_help_memory_aid": "每份清單請使用單一語言，最多 40 個詞彙。AI 會完全依據您的詞彙產生記憶線索，分享前請先檢查。"
+    "words_help_memory_aid": "每份清單請使用單一語言，最多 40 個詞彙。AI 會完全依據您的詞彙產生記憶線索，分享前請先檢查。",
+    "blank_note_template_label": "範本",
+    "blank_outline_layout_label": "組織工具版面",
+    "blank_frame_type_label": "寫作鷹架格式"
   },
   "studio": {
     "recovery_close_failed": "無法將你的最新變更儲存在這部裝置上。離開前請先下載一份專案副本。",
@@ -54337,27 +54347,27 @@
     "all_node_types": "所有節點類型",
     "all_relationships": "所有關聯類型",
     "callback": {
-      "close_failed": "無法關閉學習網探索器。",
+      "close_failed": "無法關閉Learning Web探索器。",
       "open_failed": "無法開啟此資源。",
       "selection_failed": "無法分享此選取項目。"
     },
-    "close": "關閉學習網探索器",
+    "close": "關閉Learning Web探索器",
     "counts": "{nodes} / {totalNodes} 個節點；{edges} / {totalEdges} 條關聯。",
     "current_resource": "目前資源",
     "description": "探索課綱標準、概念、學習體驗、證據與發現彼此的連結。圖表與無障礙檢視呈現的是同一份唯讀圖譜。",
     "diagram": {
       "description": "共 {nodes} 個節點與 {edges} 條具類型關聯。請使用圖表下方的大綱與關聯表選取項目並檢視佐證證據。",
       "sampled": "為維持清晰易讀，圖表僅繪製 {shown} / {total} 條關聯。下方關聯表包含完整顯示集合。",
-      "title": "學習網關聯圖"
+      "title": "Learning Web關聯圖"
     },
-    "diagram_scroll": "學習網圖表",
+    "diagram_scroll": "Learning Web圖表",
     "empty": {
-      "default": "目前尚無可用的學習網連結。",
-      "filtered": "沒有符合這些篩選條件的學習網項目。"
+      "default": "目前尚無可用的Learning Web連結。",
+      "filtered": "沒有符合這些篩選條件的Learning Web項目。"
     },
     "evidence": "證據：",
     "explanation": "說明：",
-    "filters": "學習網篩選器",
+    "filters": "Learning Web篩選器",
     "focus_connections": "聚焦關聯",
     "focus_status": "圖表已聚焦於「{label}」：{nodes} 個節點與 {edges} 條關聯。完整大綱與表格仍保留於下方。",
     "graph_source": "圖譜來源",
@@ -54394,7 +54404,7 @@
       "source": "證據來源",
       "to": "終點"
     },
-    "title": "學習網探索器",
+    "title": "Learning Web探索器",
     "warning": {
       "bounded": "為維持效能，圖表顯示已套用上限。",
       "invalid": "概念圖格式無效（非 acg/v1 圖譜）。"
@@ -55723,8 +55733,8 @@
       "join_a_class_session": "加入課堂工作階段",
       "leadership_hub_is_open_with_administrative": "領導中心已開啟，包含行政規劃、教學輔導與方案工具。",
       "learning_hub_is_open_browse_learner": "學習中心已開啟。請瀏覽學習者工具與資源。",
-      "learning_web_explore_is_open_for": "「學習網：探索」已開啟，可供探索課綱標準、概念、課程、證據與詞彙連結。",
-      "learning_web_unit_path_is_open": "「學習網：單元路徑」已開啟，顯示相互串聯的課程、標準與證據。",
+      "learning_web_explore_is_open_for": "「Learning Web：探索」已開啟，可供探索課綱標準、概念、課程、證據與詞彙連結。",
+      "learning_web_unit_path_is_open": "「Learning Web：單元路徑」已開啟，顯示相互串聯的課程、標準與證據。",
       "lesson_revision_is_unavailable": "目前無法使用課程修訂功能。",
       "lesson_revision_is_unavailable_reload_the": "目前無法使用課程修訂功能，請重新載入應用程式。",
       "lingua_practice_is_open_for_language": "語言練習室已開啟，可供進行語言學習與練習。",

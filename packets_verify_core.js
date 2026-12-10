@@ -48,6 +48,10 @@
     ht: 'Haitian Creole',
     sw: 'Swahili',
     fa: 'Farsi / Dari',
+    ln: 'Lingala',
+    rw: 'Kinyarwanda',
+    rn: 'Kirundi',
+    ps: 'Pashto',
   };
   function emptyAbout() {
     return {

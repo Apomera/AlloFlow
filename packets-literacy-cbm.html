@@ -6,8 +6,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
-<title>Literacy CBM Checks (ORF, NWF, LNF, RAN)</title>
-<meta name="description" content="Print 1-minute literacy fluency sheets (ORF, NWF, LNF, RAN), score live on screen with a 60-second timer, and open signed results in Add up results. Runs without AI. No accounts.">
+<title>Short reading fluency checks (CBM)</title>
+<meta name="description" content="Print short literacy fluency sheets (ORF, NWF, LNF, RAN), score live on screen with a 60-second timer or a stopwatch, and open results in Add up results. Runs without AI. No accounts.">
 <link rel="icon" type="image/svg+xml" href="packets-mark.svg">
 <link rel="stylesheet" href="packets.css">
 <link rel="stylesheet" href="packets-make.css">
@@ -31,34 +31,48 @@
       <span id="product-name">AlloFlow Packets</span>
     </a>
     <details class="top-menu">
-      <summary>Switch maker</summary>
+      <summary>All tools</summary>
       <nav aria-label="Other Packets tools">
-        <span class="top-menu-label" aria-hidden="true">Core Practice &amp; Checks</span>
-        <a href="packets-make.html">Word Sounds</a>
-        <a href="packets-sound-check.html">Sound Skills Check</a>
-        <a href="packets-cat.html">Word Reading CAT</a>
-        <a href="packets-literacy-cbm.html" aria-current="page">Literacy CBM Checks</a>
-        <a href="packets-vocab.html">Vocabulary</a>
-        <a href="packets-math-practice.html">Math Fact Practice</a>
-        <a href="packets-check.html">Math Check</a>
-        <a href="packets-read-along.html">Read-Along</a>
-        <a href="packets-symbol-runner.html">Symbol Runner</a>
-        <span class="top-menu-label" aria-hidden="true">Choice, Reading &amp; STEM</span>
-        <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-        <a href="packets-maze.html">Maze Reading</a>
-        <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-        <a href="packets-stem-lab.html">STEM Quick Checks</a>
-        <span class="top-menu-label" aria-hidden="true">Access, Life Skills &amp; SEL</span>
-        <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
-        <a href="packets-aac.html">AAC Boards</a>
-        <a href="packets-sel.html">Focus &amp; UDL Toolkits</a>
-        <span class="top-menu-label" aria-hidden="true">Playlists, Library &amp; Results</span>
-        <a href="packets-playlist.html">Unit Playlists</a>
-        <a href="packets-packs.html">Starter Pack Library</a>
-        <a href="packets-compile.html">Compile Activity</a>
-        <a href="packets-present-export.html">Present &amp; print</a>
-        <a href="packets-results.html">Add up results</a>
-        <a href="packets-qr.html">Collect by sealed QR</a>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+          <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+          <a href="packets-make.html">Phonics &amp; Sounds</a>
+          <a href="packets-sound-check.html">Sound Skills Check</a>
+          <a href="packets-cat.html">Word Reading Check</a>
+          <a href="packets-literacy-cbm.html" aria-current="page">Reading Fluency Checks</a>
+          <a href="packets-symbol-runner.html">Quick Naming</a>
+          <a href="packets-maze.html">Maze Reading</a>
+          <a href="packets-read-along.html">Read-Along</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+          <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+          <a href="packets-vocab.html">Vocabulary</a>
+          <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+          <a href="packets-present-export.html">Present &amp; print</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+          <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+          <a href="packets-math-practice.html">Math Fact Practice</a>
+          <a href="packets-check.html">Math Check</a>
+          <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+          <a href="packets-stem-lab.html">STEM Quick Checks</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+          <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+          <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+          <a href="packets-aac.html">AAC Boards</a>
+          <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+          <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+          <a href="packets-packs.html">Starter Pack Library</a>
+          <a href="packets-playlist.html">Unit Playlists</a>
+          <a href="packets-compile.html">Bring In from AlloFlow</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+          <span class="top-menu-label" id="top-menu-g6">Results</span>
+          <a href="packets-results.html">Add up results</a>
+          <a href="packets-qr.html">Collect results by QR code</a>
+        </div>
       </nav>
     </details>
     <a class="top-link" href="packets-results.html">Add up results</a>
@@ -86,8 +100,8 @@
 
 <main id="main" tabindex="-1" class="maker">
   <div class="wrap wrap-narrow">
-    <h1>Literacy CBM checks (ORF, NWF, LNF, RAN)</h1>
-    <p class="scope">Print a monochrome student page and teacher scoring sheet, or score live on screen with a 60-second timer and miscue tallies. Informal progress checks, not a standardized test.</p>
+    <h1>Short reading fluency checks (CBM)</h1>
+    <p class="scope">Print a monochrome student page and teacher scoring sheet, or score live on screen with a 60-second timer (a stopwatch for RAN) and miscue tallies. Four measures: oral reading fluency (ORF), nonsense word fluency (NWF), letter naming fluency (LNF) and rapid automatized naming (RAN). Informal progress checks (curriculum-based measurement, CBM), not a standardized test.</p>
 
     <noscript><p class="note note-problem">This page needs JavaScript to build examiner sheets and run the live timer. Nothing is sent anywhere.</p></noscript>
 
@@ -106,10 +120,24 @@
         <div class="starter-row block">
           <label for="f-lit-kind">Measure</label>
           <select id="f-lit-kind">
-            <option value="ORF" selected>Oral Reading Fluency (ORF — WCPM)</option>
-            <option value="NWF">Nonsense Word Fluency (NWF — CLS / WWR)</option>
-            <option value="LNF">Letter Naming Fluency (LNF — LPM)</option>
-            <option value="RAN">Rapid Automatized Naming (RAN — seconds, lower = faster)</option>
+            <option value="ORF" selected>Oral Reading Fluency (ORF): words read correctly per minute (WCPM)</option>
+            <option value="NWF">Nonsense Word Fluency (NWF): correct letter sounds (CLS) and whole words read (WWR) in 1 minute</option>
+            <option value="LNF">Letter Naming Fluency (LNF): letters named correctly per minute (LPM)</option>
+            <option value="RAN">Rapid Automatized Naming (RAN): seconds to name the whole grid (lower = faster)</option>
+          </select>
+          <!-- 2026-12-09: RAN only (packets-literacy-cbm.js syncLitRanStopUi). -->
+          <label for="f-lit-ran-type" id="f-lit-ran-type-label" hidden>What to name</label>
+          <select id="f-lit-ran-type" hidden>
+            <option value="pictures">Pictures (fish, house, key, star, tree)</option>
+            <option value="letters">Letters (a, d, o, p, s)</option>
+            <option value="numbers">Numbers (2, 3, 4, 7, 9)</option>
+          </select>
+          <label for="f-lit-ran-stop" id="f-lit-ran-stop-label" hidden>RAN timing</label>
+          <select id="f-lit-ran-stop" hidden>
+            <option value="" selected>Until the grid is done (standard, scored in seconds)</option>
+            <option value="60">Stop at 1 minute if not done</option>
+            <option value="120">Stop at 2 minutes if not done</option>
+            <option value="180">Stop at 3 minutes if not done</option>
           </select>
           <label for="f-lit-grade">Grade</label>
           <select id="f-lit-grade"></select>
@@ -129,6 +157,8 @@
             <option value="andika">Andika</option>
           </select>
         </div>
+        <p class="hint" id="f-lit-ran-type-hint" hidden>Name the same kind of thing each time you check a student. Add up results keeps pictures, letters and numbers apart.</p>
+        <p class="hint" id="f-lit-ran-stop-hint" hidden>If the clock stops before the end of the grid, the score is items named correctly per minute. Add up results keeps those scores apart from scores timed to the end.</p>
 
         <p id="lit-cbm-info" class="result-sub" role="status"></p>
         <p class="row batch-row">
@@ -228,9 +258,9 @@
         <p>Only your mute-chime preference is kept in this browser so the timer opens the way you left it. Student names, scores, and miscues are never stored in browser storage &mdash; they stay in tab memory only until you download a JSON result file or press Open in Add up results.</p>
         <h2 id="sources-title">Where the forms come from</h2>
         <ul>
-          <li>ORF passages (Kindergarten to Grade 8, Forms A, B, and C) and NWF, LNF, and RAN stimulus sheets come from the offline open-source probe banks bundled with this site.</li>
+          <li>ORF passages (Kindergarten to Grade 8, Forms A, B, and C) and NWF, LNF, and RAN stimulus sheets come from the offline open-source passage and sheet banks bundled with this site.</li>
           <li>NWF forms use unique, classroom-screened decodable pseudowords (CVC in Kindergarten, CCVC in Grade 1) scored by Correct Letter Sounds (CLS) and Whole Words Read (WWR).</li>
-          <li>Each exported JSON result carries a SHA-256 check value and opens directly in <a href="packets-results.html">Add up results</a>.</li>
+          <li>Each exported JSON result carries a check value that shows accidental changes, and opens directly in <a href="packets-results.html">Add up results</a>.</li>
         </ul>
       </div>
     </details>

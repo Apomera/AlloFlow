@@ -136,7 +136,8 @@ describe('no module-scope component renders raw i18n keys', () => {
     );
     // The strip itself (Letter Trace's own play button passes a key through
     // this harness's t(), which is not what this test is about).
-    const at = html.indexOf('role="region" aria-label="Anchor');
+    // e35c2905db added a data-ws-anchor-strip hook between role and aria-label.
+    const at = html.search(/role="region" (?:data-ws-anchor-strip="(?:compact|full)" )?aria-label="Anchor/);
     expect(at, 'the anchor strip is on screen').toBeGreaterThan(-1);
     const strip = html.slice(at, html.indexOf('Key word:', at) + 400);
     const leaked = [...new Set(strip.match(/word_sounds\.[a-z_]+/g) || [])];

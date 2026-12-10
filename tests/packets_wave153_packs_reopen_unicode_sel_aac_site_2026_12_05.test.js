@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = resolve(process.cwd());
@@ -538,7 +539,7 @@ describe('Wave 153: Starter Packs UDL/print/DOCX, Reopen & Read-Along Unicode, S
       'packet_sel_builder.js',
       'packet_aac_builder.js',
     ];
-    const mirrorRoots = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrorRoots = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const f of mirrored) {
       const rootHash = sha256(f);
       for (const mr of mirrorRoots) {

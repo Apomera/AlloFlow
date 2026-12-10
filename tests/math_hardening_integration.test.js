@@ -84,7 +84,7 @@ describe('MathView stable and privacy-safe contracts', () => {
   });
 
   it('copies answers only while a teacher has explicitly revealed them', () => {
-    const copyStart = viewSource.indexOf('aria-label={t(\'common.copy\')}');
+    const copyStart = viewSource.indexOf('aria-label={t(\'common.copy\') || \'Copy math problems\'}'); // 6f07776b4d fallback label
     const copyBlock = viewSource.slice(copyStart, copyStart + 1100);
     expect(copyStart).toBeGreaterThan(-1);
     expect(copyBlock).toContain('isTeacherMode && showMathAnswers');

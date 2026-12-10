@@ -142,7 +142,7 @@ const WAVE7_UNIT1_ITEMS = [
     choiceRationales: [
       'Best answer. A stemplot retains every individual data value while showing the shape and spread of a small quantitative dataset.',
       'A histogram groups observations into bins, so exact individual nitrate readings cannot be recovered from the bars.',
-      'A boxplot summarizes only five positional statistics and outliers, concealing individual values and potential multimodality.',
+      'A boxplot shows only the five-number summary and any outliers, so the 28 exact nitrate readings cannot be read from it, and features such as two separate peaks can be hidden.',
       'Pie charts display parts of a categorical whole rather than the shape and exact values of a quantitative distribution.',
     ],
   },
@@ -186,7 +186,7 @@ const WAVE7_UNIT1_ITEMS = [
     choiceRationales: [
       'Best answer. Adding 32 shifts the mean to 1.8(15) + 32 = 59.0 F, while standard deviation scales only by 1.8 to 7.2 F.',
       'Adding 32 to the standard deviation is invalid because shifting every temperature up by a constant does not change spread.',
-      '47.0 F adds 32 to 15 without first multiplying the Celsius mean by the scale factor 1.8.',
+      '47.0 F adds 32 to 15 without first multiplying by 1.8; a linear conversion applies both the scale factor and the shift to the mean, so the multiplication cannot be skipped.',
       'Leaving the standard deviation at 4.0 F ignores that multiplying every observation by 1.8 stretches distances from the mean by 1.8.',
     ],
     mathCheck: () => {
@@ -213,7 +213,7 @@ const WAVE7_UNIT1_ITEMS = [
       'Best answer. Weighting by class size yields (20*78 + 30*88) / 50 = 4,200 / 50 = 84.0 points.',
       '83.0 is the unweighted average of 78 and 88, which falsely treats the two unequal sections as having equal size.',
       '82.0 reverses the weights by applying 30 to Section A and 20 to Section B: (30*78 + 20*88) / 50 = 82.0.',
-      '85.0 overweights Section B beyond its 60 percent share of the combined 50-student enrollment.',
+      '85.0 gives Section B more weight than its 30 of 50 students; a combined mean weights each section mean by its share of students, 40% for Section A and 60% for Section B.',
     ],
     mathCheck: () => {
       assertClose((20 * 78 + 30 * 88) / 50, 84.0, 1e-9, 'u1-1.7 weighted mean');
@@ -236,7 +236,7 @@ const WAVE7_UNIT1_ITEMS = [
     rationale: 'First find IQR = Q3 - Q1 = 1,620 - 1,240 = 380, so 1.5 x IQR = 570. The lower fence is 1,240 - 570 = 670 and the upper fence is 1,620 + 570 = 2,190. Because 2,350 > 2,190, the maximum value is a high outlier.',
     choiceRationales: [
       'Best answer. IQR = 380 gives 1.5 x IQR = 570, yielding fences 670 and 2,190, so 2,350 exceeds the upper fence.',
-      '860 and 2,000 subtract and add only 1.0 x IQR (380) instead of multiplying the IQR by 1.5.',
+      '860 and 2,000 move only 1.0 x IQR = 380 beyond the quartiles; the outlier rule uses 1.5 x IQR, so these fences sit too close to the box and would flag too many values.',
       'The fences 670 and 2,190 are computed accurately, but 2,350 clearly exceeds 2,190 and therefore qualifies as an outlier.',
       '790 and 2,420 misuse the median or wrong quartile spread rather than Q1 - 1.5(IQR) and Q3 + 1.5(IQR).',
     ],
@@ -267,9 +267,9 @@ const WAVE7_UNIT1_ITEMS = [
     rationale: 'Standardizing each score gives z_Maya = (86 - 72) / 8 = 14 / 8 = 1.75 and z_Liam = (82 - 64) / 10 = 18 / 10 = 1.80. Although Maya earned a higher raw score, Liam placed slightly further above his exam mean in standard deviation units.',
     choiceRationales: [
       'Best answer. Liam sits at z = (82 - 64)/10 = 1.80, edging out Maya at z = (86 - 72)/8 = 1.75.',
-      'Raw score comparisons ignore differing exam means and spreads; standardized z-scores show 1.80 > 1.75.',
+      'A higher raw score does not mean a higher standing when the exams have different means and SDs; comparing z-scores, 1.75 is below 1.80, so the raw-score ranking reverses.',
       'Neither z-score equals 2.00 or 1.60; dividing 14 by 8 yields 1.75 and dividing 18 by 10 yields 1.80.',
-      'Their z-scores differ by 0.05 standard deviations (1.80 versus 1.75) rather than being identical.',
+      'The z-scores are not identical: Maya\'s is 14 / 8 = 1.75, but Liam\'s is 18 / 10, a different value; each score must be standardized with its own exam\'s mean and SD.',
     ],
     mathCheck: () => {
       const zMaya = (86 - 72) / 8;
@@ -455,7 +455,7 @@ const WAVE7_UNIT2_ITEMS = [
       'Best answer. Substantially different conditional rail proportions across zones demonstrate an association between zone and mode.',
       'Every bar in a segmented bar chart sums to 100 percent by construction; independence would require identical segment heights across zones.',
       'Segmented bar charts display conditional percentages rather than raw group counts, so total commuter counts cannot be read from bar heights.',
-      'Observational association in a contingency display cannot by itself establish a causal mechanism.',
+      'These data come from observation and show only that mode shares differ by zone; they cannot show that commuting choices cause people to move, since rail access, housing costs, or other factors fit equally well.',
     ],
   },
   // 2.2 depth (mathCheck #9)
@@ -500,7 +500,7 @@ const WAVE7_UNIT2_ITEMS = [
     rationale: 'This is Simpson paradox: because severe cases have lower recovery rates overall, if Clinic X handles a much higher proportion of severe cases than Clinic Y, Clinic X aggregate recovery rate is weighted down despite outperforming Clinic Y in every severity subgroup.',
     choiceRationales: [
       'Best answer. Unequal case-mix weights pull Clinic X overall rate down because severe cases dominate its caseload.',
-      'Simpson paradox arises mathematically from weighted averaging across unbalanced subgroups, not from arithmetic mistakes.',
+      'No arithmetic error is needed: an overall rate is a weighted average of subgroup rates, and when two clinics have different case mixes the combined comparison can reverse (Simpson\'s paradox).',
       'If severity and recovery were independent, changing the severe-case mix would not alter overall recovery rates.',
       'If Clinic Y treated mostly severe cases, Clinic Y overall recovery rate would be pulled downward rather than upward.',
     ],
@@ -546,7 +546,7 @@ const WAVE7_UNIT2_ITEMS = [
       'Best answer. P(M or S) = 0.55 + 0.42 - 0.23 = 0.74, so the complement P(neither) = 1 - 0.74 = 0.26.',
       '0.74 is the probability of taking at least one of the two courses rather than taking neither course.',
       '0.03 fails to subtract the 0.23 overlap, double-counting students enrolled in both math and lab science.',
-      '0.20 subtracts an incorrect overlap of 0.17 instead of the given 0.23 intersection probability.',
+      '0.20 subtracts 0.17 as the overlap, but the problem gives P(M and S) = 0.23; the addition rule must use the stated intersection, so substituting a different number changes the union.',
     ],
     mathCheck: () => {
       const union = 0.55 + 0.42 - 0.23;
@@ -572,8 +572,8 @@ const WAVE7_UNIT2_ITEMS = [
     choiceRationales: [
       'Best answer. Disjoint events have P(E and F) = 0, which differs from P(E)P(F) = 0.12, proving they are dependent.',
       '0.12 applies the independence multiplication rule, which contradicts the condition that E and F are mutually exclusive.',
-      'For mutually exclusive events, P(E or F) = 0.30 + 0.40 = 0.70 rather than 0.58.',
-      'If F occurs, E cannot occur, so P(E | F) = 0 rather than 0.30.',
+      '0.58 subtracts an overlap of 0.12, but mutually exclusive events have no overlap at all; for disjoint events P(E or F) is simply the sum 0.30 + 0.40 = 0.70.',
+      'If F occurs, E cannot also occur, so P(E | F) is 0, not 0.30; knowing that F happened rules E out completely, so F does change the likelihood of E.',
     ],
   },
   // 2.6 transfer (mathCheck #11)
@@ -622,8 +622,8 @@ const WAVE7_UNIT2_ITEMS = [
     rationale: 'Because the generators operate independently, P(both fail) = 0.15(0.20) = 0.03. Thus P(at least one fails) = 0.15 + 0.20 - 0.03 = 0.32 (equivalently 1 - 0.85 x 0.80 = 1 - 0.68 = 0.32).',
     choiceRationales: [
       'Best answer. Independence gives P(A and B) = 0.03, so P(A or B) = 0.15 + 0.20 - 0.03 = 0.32.',
-      '0.35 omits subtracting the 0.03 probability that both generators fail simultaneously.',
-      '0.03 is the probability that both generators fail together rather than at least one failing.',
+      'Adding 0.15 + 0.20 counts the case where both generators fail twice; for independent events that overlap has probability 0.15(0.20) = 0.03 and must be subtracted once.',
+      '0.03 is the probability that both generators fail together; the event asked about, at least one failure, also includes the cases where only Generator A or only Generator B fails.',
       '0.68 is the probability that neither generator fails (both stay operational), the complement of the target event.',
     ],
     mathCheck: () => {
@@ -731,9 +731,9 @@ const WAVE7_UNIT2_ITEMS = [
     rationale: 'Here X ~ Binomial(n = 6, p = 0.20). Computing P(X = 0) = (0.8)^6 = 0.262144 and P(X = 1) = 6(0.2)(0.8)^5 = 0.393216, their sum is P(X <= 1) = 0.262144 + 0.393216 = 0.65536, or approximately 0.6554.',
     choiceRationales: [
       'Best answer. P(X <= 1) = (0.8)^6 + 6(0.2)(0.8)^5 = 0.26214 + 0.39322 = 0.6554.',
-      '0.3932 is only P(X = 1) and omits the probability P(X = 0) = 0.2621 that zero chips have marks.',
+      '0.3932 is P(X = 1) only; the phrase at most 1 also covers the case of zero marked chips, so the probability that no chip is marked must be included as well.',
       '0.2621 is only P(X = 0) and omits the probability P(X = 1) = 0.3932 that exactly one chip has a mark.',
-      '0.3446 = 1 - 0.6554 is the complement probability that at least 2 microchips have cosmetic marks.',
+      '0.3446 = 1 - 0.6554 is P(X >= 2), the complement of the requested event; at most 1 marked chip means 0 or 1 marked chips, so this value answers the opposite question.',
     ],
     mathCheck: () => {
       const p0 = comb(6, 0) * (0.2 ** 0) * (0.8 ** 6);
@@ -783,9 +783,9 @@ const WAVE7_UNIT2_ITEMS = [
     rationale: 'Standardizing 42 hours yields z = (42 - 36) / 4 = +1.50. The standard normal area below z = 1.50 is 0.9332, so the upper-tail probability of lasting longer than 42 hours is 1 - 0.9332 = 0.0668.',
     choiceRationales: [
       'Best answer. z = (42 - 36)/4 = 1.50 gives upper-tail area 1 - 0.9332 = 0.0668.',
-      '0.9332 is the lower-tail proportion lasting less than 42 hours rather than longer than 42 hours.',
-      '0.1587 corresponds to z = +1.00 (40 hours), underestimating how far 42 hours lies above the mean.',
-      '0.0228 corresponds to z = +2.00 (44 hours), overestimating the z-score for 42 hours.',
+      '0.9332 is the proportion of batteries lasting less than 42 hours, the area to the left of z = 1.50; the question asks for longer than 42 hours, which is the upper tail.',
+      '0.1587 is the upper-tail area above z = 1.00, which corresponds to 40 hours; 42 hours lies farther above the mean, so fewer batteries outlast it and its tail area is smaller.',
+      '0.0228 is the upper-tail area above z = 2.00, which corresponds to 44 hours; 42 hours is only 6 hours, or 1.5 SDs, above the mean of 36, so the wrong z-value was used.',
     ],
     mathCheck: () => {
       const z = (42 - 36) / 4;
@@ -811,8 +811,8 @@ const WAVE7_UNIT2_ITEMS = [
     choiceRationales: [
       'Best answer. The 90th percentile uses z = 1.282, giving 500 + 1.282(60) = 576.9, or about 577 points.',
       '599 uses z = 1.645, which marks the 95th percentile (top 5 percent) rather than the 90th percentile.',
-      '423 subtracts 1.282(60), yielding the 10th percentile cutoff instead of the top 10 percent cutoff.',
-      '560 uses z = 1.000, which marks roughly the top 16 percent rather than the top 10 percent.',
+      '423 = 500 - 1.282(60) is the 10th percentile, the cutoff for the bottom 10 percent; the top 10 percent lies above the mean, so the z-value must be added rather than subtracted.',
+      '560 uses z = 1.00, the cutoff for roughly the top 16 percent; admitting only the top 10 percent requires a higher cutoff, set by the stated value z* = 1.282.',
     ],
     mathCheck: () => {
       assertClose(500 + 1.282 * 60, 576.92, 1e-2, 'u2-2.11 quantile');
@@ -835,8 +835,8 @@ const WAVE7_UNIT2_ITEMS = [
     rationale: 'Because n = 64 >= 30, the Central Limit Theorem ensures x-bar is approximately normal with mean $48 and standard error SE = 16 / sqrt(64) = 16 / 8 = $2. Thus z = (51 - 48) / 2 = +1.50, giving P(x-bar > 51) = 1 - 0.9332 = 0.0668.',
     choiceRationales: [
       'Best answer. By the CLT (n = 64 >= 30), SE = 16/8 = 2, z = (51 - 48)/2 = 1.50, and upper tail = 0.0668.',
-      'Using sigma = 16 forgets to divide by sqrt(64) = 8 when finding the variability of the sample mean.',
-      'Using SE = 1 incorrectly divides 16 by 16 instead of sqrt(64) = 8, doubling the true z-score.',
+      '0.4256 uses sigma = $16, the spread of single checkout totals; a mean of 64 customers varies far less, so its standard error is 16 divided by sqrt(64) before standardizing.',
+      '0.0013 uses a standard error of $1, which comes from dividing 16 by 16 instead of by sqrt(64) = 8; halving the SE doubles z and makes the tail probability far too small.',
       'Even for right-skewed populations, n = 64 is large enough for the Central Limit Theorem to make x-bar approximately normal.',
     ],
     mathCheck: () => {
@@ -868,7 +868,7 @@ const WAVE7_UNIT3_ITEMS = [
     choiceRationales: [
       'Best answer. Both center at theta (unbiased), and B smaller SD (0.05 vs. 0.14) gives tighter precision around theta.',
       'Estimator A is centered at theta so it is unbiased; its weakness is larger variability rather than systematic bias.',
-      'Equal means establish equal unbiasedness, not equal precision; precision is governed by sampling distribution spread.',
+      'Being centered on theta makes both estimators unbiased, but precision is about spread: Estimator A\'s SD of 0.14 is almost three times Estimator B\'s 0.05, so their precision differs.',
       'Lower sampling variability improves precision around theta and does not introduce bias when the distribution remains centered at theta.',
     ],
   },
@@ -889,9 +889,9 @@ const WAVE7_UNIT3_ITEMS = [
     rationale: 'Checking Large Counts: np = 400(0.36) = 144 >= 10 and n(1 - p) = 400(0.64) = 256 >= 10, so p-hat is approximately normal. Its standard deviation is sqrt(0.36 * 0.64 / 400) = sqrt(0.2304 / 400) = 0.48 / 20 = 0.024.',
     choiceRationales: [
       'Best answer. Both expected counts exceed 10, and SD(p-hat) = sqrt(0.36 * 0.64 / 400) = 0.024.',
-      '0.048 divides 0.48 by 10 instead of sqrt(400) = 20, doubling the true standard deviation of p-hat.',
+      '0.048 divides 0.48 by 10 instead of sqrt(400) = 20, which is the standard deviation for a sample of 100 rather than 400; it doubles the true spread of p-hat.',
       'The 10 percent condition compares sample size n to the statewide voter population, not np to sample size n.',
-      '0.000576 is the variance of p-hat before taking the square root to obtain the standard deviation.',
+      '0.000576 is p(1 - p)/n, the variance of p-hat; a standard deviation is the square root of the variance, so this value is in squared units and far too small.',
     ],
     mathCheck: () => {
       const sd = Math.sqrt((0.36 * 0.64) / 400);
@@ -917,8 +917,8 @@ const WAVE7_UNIT3_ITEMS = [
     choiceRationales: [
       'Best answer. SE = sqrt(0.24/250) = 0.03098, ME = 1.96 * 0.03098 = 0.0607, giving (0.5393, 0.6607).',
       '0.0310 is one standard error alone and omits multiplying by the 95 percent critical value z* = 1.96.',
-      '0.0509 uses the 90 percent critical value z* = 1.645 instead of the 95 percent critical value 1.96.',
-      '0.0798 uses the 99 percent critical value z* = 2.576 instead of the requested 95 percent level.',
+      '0.0509 multiplies the standard error by z* = 1.645, the 90 percent critical value; a 95 percent interval needs z* = 1.96, so this margin of error is too small.',
+      '0.0798 multiplies the standard error by z* = 2.576, the 99 percent critical value; the requested 95 percent level uses z* = 1.96, so this interval is wider than needed.',
     ],
     mathCheck: () => {
       const se = Math.sqrt((0.6 * 0.4) / 250);
@@ -944,9 +944,9 @@ const WAVE7_UNIT3_ITEMS = [
     rationale: 'Solving 1.96 * sqrt(0.25 / n) <= 0.04 gives n >= (1.96 / 0.04)^2 * 0.25 = 49^2 * 0.25 = 2,401 * 0.25 = 600.25. To guarantee the margin of error does not exceed 0.04, always round up to n = 601 households.',
     choiceRationales: [
       'Best answer. n >= (1.96/0.04)^2 * 0.25 = 600.25, which must be rounded up to 601 to keep ME <= 0.04.',
-      'Rounding down to 600 leaves ME = 0.040008, which slightly exceeds the strict 0.04 ceiling.',
-      '423 applies the 90 percent critical value 1.645 instead of the 95 percent critical value 1.96.',
-      '1,068 corresponds to a tighter 0.03 margin of error rather than the specified 0.04 bound.',
+      'At n = 600 the margin of error is about 0.040008, just above the 0.04 limit; when a sample size must guarantee a maximum error, rounding down leaves the requirement unmet.',
+      '423 uses z* = 1.645, the 90 percent critical value; the stated 95 percent confidence requires z* = 1.96, and a larger critical value calls for a larger sample.',
+      '1,068 is the sample size for a 0.03 margin of error; a smaller margin requires a larger sample, so this value answers a stricter requirement than the stated 0.04 bound.',
     ],
     mathCheck: () => {
       const nExact = ((1.96 / 0.04) ** 2) * 0.25;
@@ -971,7 +971,7 @@ const WAVE7_UNIT3_ITEMS = [
     rationale: 'A confidence interval supplies a range of plausible values for the true parameter p. Because values at or below 0.50 (from 0.47 to 0.50) lie inside (0.47, 0.55), the data do not provide convincing evidence of a majority above 0.50.',
     choiceRationales: [
       'Best answer. Values like 0.47 to 0.50 remain plausible within the interval, so majority support is not convincingly established.',
-      'The point estimate 0.51 alone ignores sampling variability captured by the full confidence interval.',
+      'The midpoint 0.51 is only the point estimate; a claim about p must account for sampling variability, which is exactly what the full interval (0.47, 0.55) expresses.',
       'Having more interval width above 0.50 does not eliminate 0.50 or lower values as plausible population proportions.',
       'Because values up to 0.55 are also plausible, the interval does not prove support is below 50 percent either.',
     ],
@@ -1015,9 +1015,9 @@ const WAVE7_UNIT3_ITEMS = [
     rationale: 'A p-value is a conditional probability computed assuming H0 is true: if the true defect proportion really were 0.30, the probability of observing a sample proportion of 0.35 or larger purely from random sampling variation is 0.018.',
     choiceRationales: [
       'Best answer. The p-value measures how likely p-hat >= 0.35 is under random sampling if H0: p = 0.30 holds.',
-      'A p-value is P(data | H0), never the posterior probability P(H0 is true | data).',
+      'A p-value is calculated assuming H0 is true, so it cannot be the probability that H0 is true; it describes how surprising the data would be if p really were 0.30.',
       '1 minus the p-value does not equal the probability that the population proportion equals the sample statistic 0.35.',
-      '0.018 is a sampling-distribution tail probability, not the observed or true proportion of defective rivets.',
+      '0.018 is a tail probability from the sampling distribution of p-hat, not a defect rate; the sample defect proportion here is 0.35, and the p-value says nothing directly about the true rate.',
     ],
   },
   // 3.7 transfer (mathCheck #24)
@@ -1039,7 +1039,7 @@ const WAVE7_UNIT3_ITEMS = [
       'Best answer. Null SE = 0.05 yields z = 2.00, and doubling the 0.02275 tail gives two-sided p-value = 0.0455 < 0.05.',
       '0.0228 is only the one-sided upper tail and forgets to double the tail area for the two-sided alternative p != 0.50.',
       'Using p-hat = 0.60 in the denominator belongs to confidence intervals; significance tests use p0 = 0.50 under H0.',
-      'z = 1.00 miscomputes the standard error as 0.10 instead of sqrt(0.25/100) = 0.05.',
+      'z = 1.00 uses a standard error of 0.10, twice the null value sqrt(0.50 x 0.50 / 100) = 0.05; overstating the SE halves z and makes strong evidence look weak.',
     ],
     mathCheck: () => {
       const se0 = Math.sqrt((0.5 * 0.5) / 100);
@@ -1067,8 +1067,8 @@ const WAVE7_UNIT3_ITEMS = [
     choiceRationales: [
       'Best answer. Power = 1 - beta = 0.82, and larger sample sizes reduce SE and make true effects easier to detect.',
       '0.95 equals 1 - alpha (not 1 - beta), and larger samples increase rather than decrease statistical power.',
-      'Power is 1 - beta rather than beta - alpha, and power depends strongly on sample size n.',
-      'Lowering alpha makes rejecting H0 stricter, which increases beta and therefore decreases power.',
+      '0.13 = 0.18 - 0.05 mixes the two error probabilities, but power is defined from beta alone as 1 - beta; sample size also matters, since it controls how precisely a test can detect a real difference.',
+      'Power = 1 - beta = 0.82 here, but lowering alpha from 0.05 to 0.01 makes rejection harder, which raises beta and lowers power; a stricter level trades fewer Type I errors for more Type II errors.',
     ],
     mathCheck: () => {
       assertClose(1 - 0.18, 0.82, 1e-9, 'u3-3.8 power');
@@ -1091,8 +1091,8 @@ const WAVE7_UNIT3_ITEMS = [
     rationale: 'For independent samples, the variance of p-hat1 - p-hat2 is the sum of the two variances: (0.60)(0.40)/100 + (0.40)(0.60)/200 = 0.0024 + 0.0012 = 0.0036. Taking the square root gives SD = sqrt(0.0036) = 0.060.',
     choiceRationales: [
       'Best answer. Adding variances gives 0.0024 + 0.0012 = 0.0036, whose square root is exactly 0.060.',
-      'Variances always add—never subtract—for the difference between two independent sample proportions.',
-      'Adding individual SDs (0.049 + 0.035 = 0.084) ignores that variances, not standard deviations, add.',
+      '0.035 is sqrt(0.0024 - 0.0012), but the variability of a difference grows rather than shrinks: each independent sample adds its own random error, so the two variances must be added.',
+      '0.084 = 0.049 + 0.035 adds the standard deviations directly; independent random errors combine through their variances, so the SDs are squared, added, and then square-rooted.',
       '0.0036 is the variance of the difference; taking the square root yields the standard deviation of 0.060.',
     ],
     mathCheck: () => {
@@ -1118,8 +1118,8 @@ const WAVE7_UNIT3_ITEMS = [
     choiceRationales: [
       'Best answer. SE = 0.04873 and ME = 1.96 * 0.04873 = 0.0955, yielding (0.0045, 0.1955).',
       '0.0487 is the standard error alone without multiplying by z* = 1.96 for a 95 percent confidence level.',
-      '0.0802 applies z* = 1.645 (90 percent confidence) instead of z* = 1.96 (95 percent confidence).',
-      '0.1255 applies z* = 2.576 (99 percent confidence) instead of the requested 95 percent level.',
+      '0.0802 multiplies the standard error by z* = 1.645, the critical value for 90 percent confidence; a 95 percent interval needs the larger critical value 1.96 to capture p_A - p_B more often.',
+      '0.1255 multiplies the standard error by z* = 2.576, the critical value for 99 percent confidence; the stated 95 percent level calls for z* = 1.96, which gives a narrower interval.',
     ],
     mathCheck: () => {
       const se = Math.sqrt((0.45 * 0.55) / 200 + (0.35 * 0.65) / 200);
@@ -1167,9 +1167,9 @@ const WAVE7_UNIT3_ITEMS = [
     rationale: 'A significance test assumes H0 is true—that both populations share one common proportion p. Combining all successes across both samples yields p_c, the best single estimate of that shared null proportion for computing the null standard error.',
     choiceRationales: [
       'Best answer. Under H0, both populations share a single true p, so combining both samples gives the best estimate p_c.',
-      'Pooling works for unequal or equal sample sizes and does not alter either n1 or n2.',
+      'Pooling combines the successes and trials from both samples into one estimate of p; it works with equal or unequal sample sizes and never changes n1 or n2.',
       'Confidence intervals do not assume p1 = p2, so two-proportion confidence intervals use unpooled p-hat1 and p-hat2.',
-      'The sign of z depends solely on p-hat1 - p-hat2, not on whether the denominator uses p_c.',
+      'The sign of z comes from the numerator p-hat1 - p-hat2, which can be negative; the pooled proportion appears only in the standard error, which is positive whether or not pooling is used.',
     ],
   },
   // 3.13 transfer (mathCheck #28)
@@ -1190,8 +1190,8 @@ const WAVE7_UNIT3_ITEMS = [
     choiceRationales: [
       'Best answer. p_c = 0.50 yields pooled SE = sqrt(0.005) = 0.07071 and z = 0.20 / 0.07071 = 2.83 (p = 0.0047).',
       'z = 2.00 uses SE = 0.10, which incorrectly adds the standard errors instead of adding the variances.',
-      'p_c must combine successes and trials from both groups ((60+40)/200 = 0.50), not just App X.',
-      'z = 1.41 halves the true z-statistic by mistaking the variance factor 2/100 for 4/100.',
+      '0.60 is App X\'s own success rate; under H0 both apps share one proportion, so the pooled estimate must combine the successes and trials from both groups, (60 + 40) / 200.',
+      '1.41 is exactly half the correct statistic, which means the standard error used was twice as large as it should be; the pooled SE is sqrt(p_c(1 - p_c)(1/100 + 1/100)), with no extra factors.',
     ],
     mathCheck: () => {
       const pc = (60 + 40) / 200;
@@ -1222,7 +1222,7 @@ const WAVE7_UNIT3_ITEMS = [
       'Best answer. One sample measured on two categorical variables requires a chi-square test for independence with df = (3-1)(4-1) = 6.',
       'A chi-square test for homogeneity requires separate independent samples from distinct populations (or randomized treatment groups).',
       'df = rc - 1 = 11 applies to goodness-of-fit across 12 single-variable categories, not a 3 x 4 contingency table.',
-      'Goodness-of-fit compares one categorical variable against hypothesized proportions rather than testing two-variable association.',
+      'Goodness-of-fit compares one categorical variable with hypothesized proportions, but this study records two variables on each adult and asks whether they are associated, so it would ignore one variable.',
     ],
   },
   // 3.15 transfer (mathCheck #29)
@@ -1242,9 +1242,9 @@ const WAVE7_UNIT3_ITEMS = [
     rationale: 'The expected cell count under H0 is E = (row total x column total) / grand total = (120 x 75) / 300 = 9,000 / 300 = 30. Its chi-square contribution is (O - E)^2 / E = (42 - 30)^2 / 30 = 144 / 30 = 4.80.',
     choiceRationales: [
       'Best answer. E = (120 * 75)/300 = 30, and the cell contribution is (42 - 30)^2 / 30 = 144 / 30 = 4.80.',
-      '0.40 = (42 - 30) / 30 forgets to square the difference (O - E) in the numerator.',
-      '36 miscomputes the expected count; (120 x 75) / 300 equals exactly 30.',
-      '3.43 = 144 / 42 divides by the observed count O instead of the expected count E.',
+      '0.40 = (42 - 30) / 30 leaves the difference unsquared; chi-square contributions use (O - E)^2 / E so that deviations in either direction add up instead of canceling.',
+      '36 is not the expected count: under H0 a cell\'s expected count is (row total x column total) / grand total, which here is 9,000 / 300; the contribution then follows from that value.',
+      '3.43 = 144 / 42 divides the squared deviation by the observed count; each chi-square contribution is scaled by the expected count E, the count predicted under the null hypothesis.',
     ],
     mathCheck: () => {
       const e = (120 * 75) / 300;

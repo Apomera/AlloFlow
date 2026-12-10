@@ -1234,7 +1234,8 @@
     "the_awards_were_not_confirmed_92k7lf": "奖励未获确认。",
     "token_15735ma": "枚代币",
     "some_students_were_already_awarded_from_this_file_with_dif_1klvg4f": "部分学生此前已通过此文件获得过不同积分或说明的奖励。没有任何人被重复发分。",
-    "roster_csv_exceeds_the_2_mb_safety_limit_16c6kxc": "名册 CSV 超出 2 MB 安全大小限制。"
+    "roster_csv_exceeds_the_2_mb_safety_limit_16c6kxc": "名册 CSV 超出 2 MB 安全大小限制。",
+    "printing_was_blocked_or_unavailable_in_this_browser_l9zl59": "此浏览器阻止了打印，或无法在此浏览器中打印。"
   },
   "patterns": {
     "1_available_16n661b": "{1} 可用",

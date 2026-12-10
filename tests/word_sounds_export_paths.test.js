@@ -162,7 +162,8 @@ describe('the probe results CSV', () => {
     const io = captureDownloads();
     openResults(shownAt.getTime() - 60000, { probeHiddenMs: () => 2500 }).download();
     const name = io.downloads.at(-1).download;
-    expect(name).toBe(`Probe_K_segmentation_A_${localStamp(shownAt)}_${pad(shownAt.getHours())}${pad(shownAt.getMinutes())}.csv`);
+    // 674ad195a5 marks student-data exports with a CONFIDENTIAL_ prefix.
+    expect(name).toBe(`CONFIDENTIAL_Probe_K_segmentation_A_${localStamp(shownAt)}_${pad(shownAt.getHours())}${pad(shownAt.getMinutes())}.csv`);
     const text = io.text();
     expect(text.charCodeAt(0), 'a byte-order mark so Excel opens it as UTF-8').toBe(0xfeff);
     const [head, row] = csvRows(text.slice(1));
@@ -176,7 +177,10 @@ describe('the probe results CSV', () => {
     const io = captureDownloads();
     openResults(Date.now() - 60000).download();
     expect(io.revoked, 'revoking in the same tick can cancel the download').toEqual([]);
+    // 674ad195a5 lengthened the delay to 1500 ms (and removes the link at the same time).
     vi.advanceTimersByTime(1000);
+    expect(io.revoked, 'still alive one second after the click').toEqual([]);
+    vi.advanceTimersByTime(500);
     expect(io.revoked).toEqual(['blob:test-1']);
   });
 

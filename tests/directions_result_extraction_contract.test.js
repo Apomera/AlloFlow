@@ -127,7 +127,8 @@ describe('Directions Result safe view extraction', () => {
     ]) {
       expect(executable, forbiddenIdentifier).not.toMatch(new RegExp(`\\b${forbiddenIdentifier}\\b`));
     }
-    expect(executable).not.toMatch(/\bset[A-Z][A-Za-z0-9_]*\b/);
+    // setTimeout is the browser timer that releases the checklist download, not a state setter.
+    expect(executable).not.toMatch(/\bset(?!Timeout\b)[A-Z][A-Za-z0-9_]*\b/);
     expect(executable).not.toMatch(/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|loadModule)\b/);
   });
 

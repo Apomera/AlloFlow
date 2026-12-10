@@ -13,6 +13,7 @@ import { describe, it, expect, vi, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { createRequire } from 'node:module';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 const read = (rel) => readFileSync(resolve(ROOT, rel), 'utf8');
@@ -82,7 +83,7 @@ describe('AI Literacy Lab: every student-text AI surface is safety-gated', () =>
     });
 
     it('keeps the deployed copies identical to the source', () => {
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, LLM))).toBe(src);
         }
     });
@@ -121,7 +122,7 @@ describe('Coordinate Grid: the AI tutor question is safety-gated', () => {
         const b = src.indexOf('ctx.callGemini(prompt', a);
         expect(src.slice(a, b)).toContain('tutorSafetyGate(aiQuestion)');
         expect(src.slice(a, b)).toContain("gate === 'block'");
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, CG))).toBe(src);
         }
     });
@@ -203,7 +204,7 @@ describe('Anxiety Toolkit: a "yes" in the check-in is flagged and not retained',
 
     it('keeps the deployed copies identical to the source', () => {
         const src = read(ANX);
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, ANX))).toBe(src);
         }
     });
@@ -229,7 +230,7 @@ describe('SEL expansion tools: free-text crisis scanning (12 tools)', () => {
             expect(src, rel).toContain('renderCrisisResources');
             expect(src, rel).toContain('onBlur');
             expect(src, rel).toContain('_crisisTier');
-            for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+            for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
                 expect(read(join(dir, rel)), `${dir}/${rel}`).toBe(src);
             }
         }
@@ -300,7 +301,7 @@ describe('SEL expansion tools: free-text crisis scanning (12 tools)', () => {
             expect(src, rel).toContain('safeRehearseCheck');
             expect(src, rel).toContain('onFreeText');
             expect(src, rel).toContain('renderCrisisResources');
-            for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+            for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
                 expect(read(join(dir, rel)), `${dir}/${rel}`).toBe(src);
             }
         }
@@ -314,7 +315,7 @@ describe('SEL expansion tools: free-text crisis scanning (12 tools)', () => {
             expect(src, rel).toContain('onSafetyFlag');
             expect(src, rel).toContain('renderCrisisResources');
             expect(src, rel).toContain('onBlur');
-            for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+            for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
                 expect(read(join(dir, rel)), `${dir}/${rel}`).toBe(src);
             }
         }
@@ -330,7 +331,7 @@ describe('STEM Lab host passes onSafetyFlag end-to-end into tool ctx', () => {
         }
         const mod = read('stem_lab/stem_lab_module.js');
         expect(mod).toContain('onSafetyFlag: typeof onSafetyFlag === \'function\' ? onSafetyFlag : null');
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, 'stem_lab/stem_lab_module.js')), `${dir}/stem_lab/stem_lab_module.js`).toBe(mod);
         }
     });
@@ -349,7 +350,9 @@ describe('STEM Lab host passes onSafetyFlag end-to-end into tool ctx', () => {
             expect(src, host).toContain('onClose: () => setShowPoetTree(false),\n                    onSafetyFlag: handleAiSafetyFlag,');
             expect(src, host).toContain('onCallGemini: studentAiFeaturesHidden ? null : callGemini,\n                onSafetyFlag: handleAiSafetyFlag,');
             expect(src, host).toContain('onClose: () => setIsSymbolStudioOpen(false),\n                    onSafetyFlag: handleAiSafetyFlag,\n                    onCallImagen: (studentAiFeaturesHidden ? null : callImagen),\n                    onCallGeminiImageEdit: (studentAiFeaturesHidden ? null : callGeminiImageEdit),\n                    onCallGemini: (studentAiFeaturesHidden ? null : callGemini),');
-            expect(src, host).toContain('callGeminiAudio: (studentAiFeaturesHidden ? null : callGeminiAudio),\n                onSafetyFlag: handleAiSafetyFlag,');
+            // The on-device audio bridge (when the local app has one) is preferred over Gemini audio; the student AI-off gate still comes first.
+            expect(src, host).toContain('callGeminiAudio: (studentAiFeaturesHidden ? null : (_localAudioBridge || callGeminiAudio)),\n                onSafetyFlag: handleAiSafetyFlag,');
+            expect(src, host).not.toMatch(/callGeminiAudio:\s*(?:callGeminiAudio|_localAudioBridge)\b/);
             // Pre-CDN / offline inline SafetyContentChecker shim still catches self-harm
             expect(src, host).toContain("category: 'self_harm', match: m[0], severity: 'critical'");
             // Centralized addToast scrubs API keys / JWTs / Bearer tokens / mailbox URL secrets before rendering or logging to toast history
@@ -357,7 +360,7 @@ describe('STEM Lab host passes onSafetyFlag end-to-end into tool ctx', () => {
             expect(src, host).toContain(".replace(/\\bsk-[A-Za-z0-9_-]{10,}\\b/g, '[redacted]')");
             expect(src, host).toContain("allo_mbp?|allo_pack");
             // AI-setup toasts offer one-click Open AI settings recovery for non-student roles
-            expect(src, host).toContain("label: 'Open AI settings', onClick: () => { try { setShowAIBackendModal(true); } catch (_) {} }");
+            expect(src, host).toContain("label: t('common.open_ai_settings') || 'Open AI settings', onClick: () => { try { setShowAIBackendModal(true); } catch (_) {} }");
             // FERPA / educator-only leadership & SpEd panels cannot render outside Teacher mode
             for (const gate of [
                 'isOpen={isAdminHubOpen && isTeacherMode && !isIndependentMode}',
@@ -433,7 +436,7 @@ describe('World Builder: all 5 student-writing AI surfaces are safety-gated', ()
         ]) {
             expect(src).toContain(call);
         }
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, WB))).toBe(src);
         }
     });
@@ -453,7 +456,7 @@ describe('DataLab, Algebra CAS, Game Studio, and App Lab gate student free text 
             expect(src, rel).toContain(marker1);
             expect(src, rel).toContain(marker2);
             expect(src, rel).toContain('SafetyContentChecker');
-            for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+            for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
                 expect(read(join(dir, rel)), `${dir}/${rel}`).toBe(src);
             }
         }
@@ -466,7 +469,7 @@ describe('AlloBot UDL Chat: learner messages are safety-gated while teacher plan
         const modRel = 'udl_chat_module.js';
         const modSrc = read(modRel);
         expect(modSrc).toContain("type: 'safety-pause'");
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, modRel)), `${dir}/${modRel}`).toBe(modSrc);
         }
 
@@ -538,7 +541,7 @@ describe('Note-Taking Templates and DBQ Writing Coach gate student self-harm bef
         expect(nt).toContain('_studentNoteText');
         expect(nt).toMatch(/f\.category\s*===\s*['"]self_harm['"]/);
         expect(nt).toContain('988');
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, 'note_taking_templates_module.js')), `${dir}/note_taking_templates_module.js`).toBe(nt);
         }
 
@@ -548,7 +551,7 @@ describe('Note-Taking Templates and DBQ Writing Coach gate student self-harm bef
         expect(dbq).toMatch(/['"]corroboration['"]/);
         expect(dbq).toMatch(/['"]synthesis_essay['"]/);
         expect(dbq).toContain('DBQ_SAFETY_PAUSE_MSG');
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, 'view_dbq_module.js')), `${dir}/view_dbq_module.js`).toBe(dbq);
         }
     });
@@ -558,7 +561,7 @@ describe('Note-Taking Templates and DBQ Writing Coach gate student self-harm bef
         expect(ac).toContain('checkAppliedChallengeSelfHarm');
         expect(ac).toMatch(/['"]stress-test['"]/);
         expect(ac).toContain('988');
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, 'applied_challenge_module.js')), `${dir}/applied_challenge_module.js`).toBe(ac);
         }
 
@@ -566,7 +569,7 @@ describe('Note-Taking Templates and DBQ Writing Coach gate student self-harm bef
         expect(ma).toContain('checkMemoryAidSelfHarm');
         expect(ma).toMatch(/['"]fact-check['"]/);
         expect(ma).toContain('988');
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, 'memory_aid_module.js')), `${dir}/memory_aid_module.js`).toBe(ma);
         }
     });
@@ -579,7 +582,7 @@ describe('Note-Taking Templates and DBQ Writing Coach gate student self-harm bef
         expect(vr).toMatch(/['"]memory_palace_art['"],\s*addToast,\s*onSafetyFlag/);
         expect(vr).toMatch(/['"]memory_palace_refine['"],\s*addToast,\s*onSafetyFlag/);
         expect(vr).toContain('988');
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, 'view_renderers_module.js')), `${dir}/view_renderers_module.js`).toBe(vr);
         }
     });
@@ -589,7 +592,7 @@ describe('Note-Taking Templates and DBQ Writing Coach gate student self-harm bef
         expect(sf).toMatch(/['"]story_forge_ai['"]/);
         expect(sf).toMatch(/['"]safety-paused['"]/);
         expect(sf).toContain('988');
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, 'story_forge_module.js')), `${dir}/story_forge_module.js`).toBe(sf);
         }
 
@@ -597,7 +600,7 @@ describe('Note-Taking Templates and DBQ Writing Coach gate student self-harm bef
         expect(pt).toMatch(/['"]poet_tree_ai['"]/);
         expect(pt).toMatch(/['"]safety-paused['"]/);
         expect(pt).toContain('988');
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, 'poet_tree_module.js')), `${dir}/poet_tree_module.js`).toBe(pt);
         }
     });
@@ -607,7 +610,7 @@ describe('Note-Taking Templates and DBQ Writing Coach gate student self-harm bef
         expect(ss).toMatch(/['"]story_stage_ai['"]/);
         expect(ss).toMatch(/['"]safety-paused['"]/);
         expect(ss).toContain('988');
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, 'story_stage_module.js')), `${dir}/story_stage_module.js`).toBe(ss);
         }
 
@@ -615,7 +618,7 @@ describe('Note-Taking Templates and DBQ Writing Coach gate student self-harm bef
         expect(lp).toMatch(/['"]lingua_practice_chat['"]/);
         expect(lp).toContain('safeRehearseCheck');
         expect(lp).toContain('988');
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, 'lingua_practice_module.js')), `${dir}/lingua_practice_module.js`).toBe(lp);
         }
     });
@@ -626,7 +629,7 @@ describe('Note-Taking Templates and DBQ Writing Coach gate student self-harm bef
         expect(rh).toMatch(/['"]research_hub_['"]/);
         expect(rh).toContain('Array.isArray(_rhFlags)');
         expect(rh).toContain('988');
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, 'research_hub_module.js')), `${dir}/research_hub_module.js`).toBe(rh);
         }
 
@@ -635,7 +638,7 @@ describe('Note-Taking Templates and DBQ Writing Coach gate student self-harm bef
         expect(sym).toMatch(/['"]symbol_studio_['"]/);
         expect(sym).toContain('Array.isArray(_sfFlags)');
         expect(sym).toContain('988');
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, 'symbol_studio_module.js')), `${dir}/symbol_studio_module.js`).toBe(sym);
         }
 
@@ -644,7 +647,7 @@ describe('Note-Taking Templates and DBQ Writing Coach gate student self-harm bef
         expect(tp).toContain('safeRehearseCheck');
         expect(tp).toContain('Array.isArray(_tpFlags)');
         expect(tp).toContain('988');
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, 'test_prep_hub_module.js')), `${dir}/test_prep_hub_module.js`).toBe(tp);
         }
     });
@@ -752,12 +755,12 @@ describe('Note-Taking Templates and DBQ Writing Coach gate student self-harm bef
 
     it('runtime behavior: QuizAIHelpers pauses grading on student self-harm, allows war/genocide answers, and keeps deploy copies identical', async () => {
         const qahSrc = read('quiz_ai_helpers.js');
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, 'quiz_ai_helpers.js')), `${dir}/quiz_ai_helpers.js`).toBe(qahSrc);
         }
         const vqSrc = read('view_quiz_module.js');
         expect(vqSrc).toContain('onSafetyFlag: p.onSafetyFlag');
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, 'view_quiz_module.js')), `${dir}/view_quiz_module.js`).toBe(vqSrc);
         }
 
@@ -836,9 +839,13 @@ describe('Note-Taking Templates and DBQ Writing Coach gate student self-harm bef
     it('synchronously gates Interactive Adventure custom text submits for self-harm and keeps core safety deliverables SRI-synced across all 3 hosts', async () => {
         const adv = read('adventure_handlers_module.js');
         expect(adv).toMatch(/['"]adventure_text_submit['"]/);
-        expect(adv).toContain('Array.isArray(_advFlags)');
+        // Every student free-text entry point goes through the shared crisis screen and stops there on a hit.
+        for (const toolId of ['adventure_text_submit', 'adventure_choice_rationale', 'adventure_hint_draft']) {
+            expect(adv, toolId).toMatch(new RegExp(`_advScreenCrisis\\([A-Za-z]+, ['"]${toolId}['"], deps\\)\\) return;`));
+        }
+        expect(adv).toContain('Array.isArray(flags)');
         expect(adv).toContain('988');
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, 'adventure_handlers_module.js')), `${dir}/adventure_handlers_module.js`).toBe(adv);
         }
 
@@ -880,7 +887,7 @@ describe('Note-Taking Templates and DBQ Writing Coach gate student self-harm bef
         expect(pk).toMatch(/['"]socratic_tutor['"]/);
         expect(pk).toMatch(/['"]persona_reflection['"]/);
         expect(pk).toContain('988');
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, 'phase_k_helpers_module.js')), `${dir}/phase_k_helpers_module.js`).toBe(pk);
         }
 
@@ -888,7 +895,7 @@ describe('Note-Taking Templates and DBQ Writing Coach gate student self-harm bef
         expect(per).toContain('PERSONA_CRISIS_PAUSE_TEXT');
         expect(per).toContain('hasSelfHarm');
         expect(per).toContain('988');
-        for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
             expect(read(join(dir, 'personas_module.js')), `${dir}/personas_module.js`).toBe(per);
         }
 
@@ -953,7 +960,14 @@ describe('Note-Taking Templates and DBQ Writing Coach gate student self-harm bef
                 t: (_k, fb) => fb,
             });
             expect(advCallGemini).not.toHaveBeenCalled();
-            expect(advSetState).not.toHaveBeenCalled();
+            // The only state change is the on-screen crisis notice: the story itself must not advance.
+            expect(advSetState).toHaveBeenCalledTimes(1);
+            const advBefore = { isLoading: false, turnCount: 1, history: [], currentScene: { text: 'Forest' } };
+            const { crisisAlert, ...advRest } = advSetState.mock.calls[0][0](advBefore);
+            expect(advRest).toEqual(advBefore);
+            expect(crisisAlert).toMatchObject({ category: 'self_harm' });
+            expect(crisisAlert.message).toContain('988');
+            expect(crisisAlert.message).toContain('741741');
             expect(advFlag).toHaveBeenCalledTimes(1);
             expect(advFlag.mock.calls[0][0]).toMatchObject({ tool: 'adventure_text_submit', severity: 'critical', category: 'self_harm' });
             expect(advToast).toHaveBeenCalledTimes(1);

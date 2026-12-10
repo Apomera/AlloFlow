@@ -9381,6 +9381,8 @@
     "take_home_player_progress_all": "전체 {total}문제 중 {n}번 문제",
     "take_home_player_tools_choices": "문제가 열릴 때 보기 읽어 주기",
     "take_home_player_tools_choices_hint": "각 답 보기가 차례대로 재생되거나 소리 내어 읽힙니다. 멈추려면 멈춤을 누르거나 답을 고르세요.",
+    "take_home_player_tools_fewer": "글 줄이기",
+    "take_home_player_how_to_play": "하는 방법",
     "take_home_player_hear_all": "모두 듣기",
     "take_home_player_hear_all_name": "모든 보기를 하나씩 듣기",
     "take_home_player_hear_all_stop": "멈춤",
@@ -11768,7 +11770,8 @@
     "mailbox_script_copied_with_key": "복사되었습니다! 비공개 관리자 토큰이 스크립트에 포함되어 아래에 미리 입력되었습니다.",
     "auto_captured_snapshots": "📸 교구 스냅샷 {count}개를 자동 캡처했습니다",
     "create_adapted_copy_first": "원문의 표현을 바꾸려면 먼저 조정된 사본을 만드세요.",
-    "citation_safe_retained": "조정 과정에서 출처 인용이 변경되어, 인용이 안전하게 유지된 원래 버전을 보존했습니다."
+    "citation_safe_retained": "조정 과정에서 출처 인용이 변경되어, 인용이 안전하게 유지된 원래 버전을 보존했습니다.",
+    "project_file_too_large_64mb": "이 프로젝트 파일은 64 MB 안전 제한을 초과합니다."
   },
   "large_file": {
     "modal_title": "가져오기 Large 오디오 파일",
@@ -12309,7 +12312,7 @@
     "keyboard_reorder": "순서를 바꾸려면 Alt 키와 위쪽 또는 아래쪽 화살표 키를 함께 누르세요.",
     "position": "위치",
     "share_pack_not_ready": "공유 기능을 준비하는 중이에요 — 잠시 후 다시 시도해 주세요.",
-    "visualize_unit_tooltip": "학습 웹: 단원 경로에서 이 단원 열기",
+    "visualize_unit_tooltip": "Learning Web: 단원 경로에서 이 단원 열기",
     "move_all_label": "리소스 {count}개 모두 이동:",
     "move_shown_label": "표시된 리소스 {count}개 이동:",
     "move_all_choose": "단원 선택",
@@ -14656,7 +14659,10 @@
     "worksheet_no_words": "활동지에 사용할 어휘가 없습니다.",
     "open_in_glossary": "용어집에서 보기",
     "vocab_tier_label": "어휘 수준",
-    "example_label": "예문"
+    "example_label": "예문",
+    "edit_tier_core": "기본(일상) 어휘",
+    "label_tier1": "기본",
+    "tier_badge_core": "일상 어휘"
   },
   "text_tools": {
     "click_to_add": "클릭 에 추가 에 용어집",
@@ -22949,7 +22955,8 @@
     "share_policy_ai_off": "교사가 준비한 자료는 AI 생성이 꺼진 상태로 학생에게 열립니다.",
     "share_policy_byok": "교사가 준비한 자료는 선택적 개인 AI와 함께 열립니다. 학생이 자신의 제공업체를 입력하고 테스트합니다.",
     "shared_links": "설문, 신청 및 공유 링크",
-    "document_builder_subtitle": "모든 형식 편집, 스타일 지정 및 미리보기"
+    "document_builder_subtitle": "모든 형식 편집, 스타일 지정 및 미리보기",
+    "share_with_students": "학생들과 공유"
   },
   "export": {
     "district_resource": "AlloFlow Di엄격한 리소스",
@@ -29294,7 +29301,7 @@
         "tip": "개별 활동 중 짧은 집중 시간에 AlloHaven을 사용하세요. 학생은 친구와 비교하지 않고 자신의 성장을 봅니다."
       },
       "learning_web": {
-        "title": "학습 웹",
+        "title": "Learning Web",
         "desc": "성취기준, 개념, 수업, 증거를 보여 주는 접근 가능한 지도입니다. 연결을 탐색하거나 수업을 단원 경로로 배열하세요.",
         "inputs_1": "주제, 성취기준 또는 수업",
         "inputs_2": "교사용: 순서를 정할 수업",
@@ -33362,8 +33369,8 @@
     "professional_dev_title": "전문성 개발",
     "research_suite_desc": "명명된 연구를 운영해요: IRB 추적, 동의 출처 기록, 리커트 척도 도구, 충실도 로그 및 연구 번들 내보내기를 지원해요.",
     "research_suite_title": "연구 도구 모음",
-    "throughline_desc": "수업을 지도 가능한 순서로 배열한 뒤 공유 학습망에서 연계된 성취기준과 근거를 살펴보세요.",
-    "throughline_title": "학습망: 단원 경로",
+    "throughline_desc": "수업을 지도 가능한 순서로 배열한 뒤 공유 Learning Web에서 연계된 성취기준과 근거를 살펴보세요.",
+    "throughline_title": "Learning Web: 단원 경로",
     "video_studio_desc": "짧은 영상을 녹화, 자르기, 자막 추가 및 내보내기하고 NotebookLM 및 기타 AI 영상 도구용 프롬프트 도구를 활용해 보세요.",
     "video_studio_title": "비디오 스튜디오",
     "whiteboard_desc": "그래픽 조직자와 원클릭 이미지 내보내기로 아이디어를 스케치하고 다이어그램을 만들며 생각을 구조화해 보세요.",
@@ -33418,7 +33425,7 @@
       "edited": "· 수정됨",
       "help_me_build_a_lesson": ": 수업 설계 도와주기",
       "leadership_hub": ": 리더십 허브",
-      "learning_web_unit_path": ": 학습 웹: 단원 경로",
+      "learning_web_unit_path": ": Learning Web: 단원 경로",
       "lumen": ": Lumen",
       "page_designer": ": 페이지 디자이너",
       "pdf_accessibility": ": PDF 접근성",
@@ -34190,8 +34197,8 @@
     "litlab_desc": "캐릭터 목소리와 문학 분석으로 이야기를 생생하게 만들어 봐요",
     "poettree_title": "PoetTree",
     "poettree_desc": "형식 틀, 압운과 운율 분석, AI 피드백과 함께 시를 써 봐요",
-    "throughline_desc": "수업을 단원 경로로 배열한 뒤, 공유 학습망에서 연결된 성취기준과 근거를 살펴보세요",
-    "throughline_title": "학습 웹: 단원 경로",
+    "throughline_desc": "수업을 단원 경로로 배열한 뒤, 공유 Learning Web에서 연결된 성취기준과 근거를 살펴보세요",
+    "throughline_title": "Learning Web: 단원 경로",
     "open_groove_desc": "비트를 만들고 신스 음색을 다듬으며 패턴을 실제 작곡과 악보 표기로 연결해 보세요.",
     "open_groove_title": "오픈 그루브 스튜디오",
     "reading_library_desc": "그림책, 긴 글, 교과서, 1차 자료를 둘러봐요",
@@ -34213,7 +34220,7 @@
     "allohaven_desc": "집중하고 성찰하며 꾸미는 나만의 아늑한 공간입니다. 뽀모도로 + 일기 + AI 소품. 순위 경쟁도, 연속 기록 부담도 없습니다.",
     "allohaven_title": "AlloHaven",
     "learning_web_explorer_desc": "성취기준, 개념, 수업, 근거 및 어휘 연결을 하나의 접근성 지도로 탐색하세요.",
-    "learning_web_explorer_title": "학습 웹: 탐색",
+    "learning_web_explorer_title": "Learning Web: 탐색",
     "lingua_desc": "어휘를 쌓고, 말하기를 연습하며, 실제 대화를 리허설하세요",
     "lingua_title": "링구아 연습",
     "lumen_desc": "질문하고, 정확한 근거 구절을 확인하며, 출처 기반 노트를 저장하세요.",
@@ -34224,7 +34231,7 @@
     "text_inquiry_popup_blocked": "텍스트 탐구 스튜디오 창이 차단되었습니다. 이 사이트의 팝업을 허용한 뒤 다시 시도하세요.",
     "text_inquiry_title": "텍스트 탐구 스튜디오",
     "ui": {
-      "learning_web_explore": ": 학습 웹: 탐색",
+      "learning_web_explore": ": Learning Web: 탐색",
       "lingua_practice": ": 링구아 연습",
       "litlab": ": 문학 연구실",
       "lumen_study": ": 루멘 스터디",
@@ -36763,8 +36770,8 @@
     "open_live_session_center": "실시간 세션 센터 열기",
     "open_live_session_center_done": "실시간 세션 센터를 열었습니다.",
     "open_live_session_center_hint": "설문, 모둠, 픽셔너리 및 세션 제어",
-    "open_mind_map": "학습 웹: 단원 경로 열기",
-    "open_mind_map_done": "학습 웹: 단원 경로를 열었습니다.",
+    "open_mind_map": "Learning Web: 단원 경로 열기",
+    "open_mind_map_done": "Learning Web: 단원 경로를 열었습니다.",
     "open_mind_map_hint": "수업을 배치하고 연결된 성취 기준, 근거 및 단원 연계를 탐색하세요",
     "open_pictionary_host": "개념 픽셔너리 시작",
     "open_pictionary_host_done": "개념 픽셔너리를 열었습니다. 개념을 선택하고 거기서 라운드를 시작하세요.",
@@ -37173,8 +37180,8 @@
       "here_cinematic_studio": "현재 위치 — 시네마틱 스튜디오",
       "here_educator_hub": "현재 위치 — 교사 허브",
       "here_learning_hub": "현재 위치 — 학습 허브",
-      "here_learning_web_explore": "현재 위치 — 학습 웹: 탐색",
-      "here_learning_web_unit_path": "현재 위치 — 학습 웹: 단원 경로",
+      "here_learning_web_explore": "현재 위치 — Learning Web: 탐색",
+      "here_learning_web_unit_path": "현재 위치 — Learning Web: 단원 경로",
       "here_lingua_practice": "현재 위치 — 링구아 연습",
       "here_lit_lab": "현재 위치 — 문학 연구실",
       "here_live_session": "현재 위치 — 실시간 수업",
@@ -46221,7 +46228,7 @@
     "alignment_graph": "표준 그래프",
     "alignment_graph_3d": "3D 표준·증거 그래프",
     "alignment_graph_3d_controls": "끌어서 회전 · 스크롤해서 확대/축소 · 노드를 선택하면 자세한 내용이 나옵니다. WebGL이 없어도 같은 읽기 순서를 사용할 수 있습니다.",
-    "alignment_graph_3d_title": "저장된 표준, 증거, 결과를 입체적인 학습 웹으로 탐색합니다",
+    "alignment_graph_3d_title": "저장된 표준, 증거, 결과를 입체적인 Learning Web으로 탐색합니다",
     "alignment_graph_intro": "내보낸 감사 그래프의 읽기 전용 내용입니다. 명시적으로 저장된 관계만 표시되며, 필터를 써도 새로운 연계가 만들어지지 않습니다.",
     "alignment_graph_invalid": "표준·증거 그래프를 사용할 수 없습니다.",
     "alignment_graph_panel": "표준 지식 그래프",
@@ -46365,7 +46372,7 @@
     "lanes": "트랙",
     "lanes_arranged": "레인으로 정리했습니다",
     "lanes_title": "수업을 가닥 / 단계(레인)별로 묶습니다",
-    "learning_web_alignment_title": "학습 웹 — 표준과 증거",
+    "learning_web_alignment_title": "Learning Web — 표준과 증거",
     "lesson_label": "수업",
     "lesson_missing": "이 수업은 단원 파일에 없습니다.",
     "lesson_missing_short": "수업 없음",
@@ -50829,7 +50836,7 @@
       "implication": "시사점 점검",
       "pilot": "소규모 시범 실행",
       "pre-mortem": "사전 부검: 실패 이유 상상해 보기",
-      "prototype": "시제품 또는 모형 점검",
+      "prototype_build": "시제품 또는 모형 점검",
       "source-audit": "출처 및 근거 점검",
       "stakeholder-check": "이해관계자 영향 점검",
       "stakeholder-response": "이해관계자 반응 점검",
@@ -52350,7 +52357,10 @@
     "memory_aid": "기억 도우미 스튜디오",
     "note_taking": "노트 필기 템플릿",
     "outline": "시각적 조직자",
-    "words_help_memory_aid": "목록당 한 가지 언어만 사용하며 최대 40개 용어까지 입력할 수 있습니다. AI가 입력한 용어 그대로 기억 단서를 생성합니다. 공유 전에 확인해 주세요."
+    "words_help_memory_aid": "목록당 한 가지 언어만 사용하며 최대 40개 용어까지 입력할 수 있습니다. AI가 입력한 용어 그대로 기억 단서를 생성합니다. 공유 전에 확인해 주세요.",
+    "blank_note_template_label": "템플릿",
+    "blank_outline_layout_label": "조직자 레이아웃",
+    "blank_frame_type_label": "글쓰기 지원 형식"
   },
   "studio": {
     "recovery_close_failed": "최근 변경 사항을 이 기기에 저장하지 못했습니다. 나가기 전에 프로젝트 사본을 다운로드하세요.",
@@ -54337,27 +54347,27 @@
     "all_node_types": "모든 노드 유형",
     "all_relationships": "모든 관계",
     "callback": {
-      "close_failed": "학습 웹 탐색기를 닫지 못했습니다.",
+      "close_failed": "Learning Web 탐색기를 닫지 못했습니다.",
       "open_failed": "자료를 열지 못했습니다.",
       "selection_failed": "선택 항목을 공유하지 못했습니다."
     },
-    "close": "학습 웹 탐색기 닫기",
+    "close": "Learning Web 탐색기 닫기",
     "counts": "전체 {totalNodes}개 중 {nodes}개 노드, 전체 {totalEdges}개 중 {edges}개 관계.",
     "current_resource": "현재 자료",
     "description": "성취기준, 개념, 학습 경험, 근거 및 분석 결과가 어떻게 연결되는지 탐색하세요. 다이어그램과 접근성 보기는 동일한 읽기 전용 그래프를 설명합니다.",
     "diagram": {
       "description": "노드 {nodes}개와 유형별 관계 {edges}개. 다이어그램 아래의 개요와 관계 표를 사용해 항목을 선택하고 근거를 확인하세요.",
       "sampled": "가독성을 위해 다이어그램에는 전체 {total}개 중 {shown}개 관계만 표시합니다. 아래 관계 표에는 표시 대상 전체가 포함되어 있습니다.",
-      "title": "학습 웹 관계 다이어그램"
+      "title": "Learning Web 관계 다이어그램"
     },
-    "diagram_scroll": "학습 웹 다이어그램",
+    "diagram_scroll": "Learning Web 다이어그램",
     "empty": {
-      "default": "아직 사용 가능한 학습 웹 연결이 없습니다.",
-      "filtered": "이 필터와 일치하는 학습 웹 항목이 없습니다."
+      "default": "아직 사용 가능한 Learning Web 연결이 없습니다.",
+      "filtered": "이 필터와 일치하는 Learning Web 항목이 없습니다."
     },
     "evidence": "근거: ",
     "explanation": "설명: ",
-    "filters": "학습 웹 필터",
+    "filters": "Learning Web 필터",
     "focus_connections": "연결 집중 보기",
     "focus_status": "{label} 중심으로 표시됨: 노드 {nodes}개, 관계 {edges}개. 전체 개요와 표는 아래에 계속 유지됩니다.",
     "graph_source": "그래프 출처",
@@ -54394,7 +54404,7 @@
       "source": "근거 출처",
       "to": "도착"
     },
-    "title": "학습 웹 탐색기",
+    "title": "Learning Web 탐색기",
     "warning": {
       "bounded": "성능 한도를 맞추기 위해 그래프 표시 범위가 제한되었습니다.",
       "invalid": "개념 그래프 형식이 올바르지 않습니다(acg/v1 그래프가 아님)."
@@ -55723,8 +55733,8 @@
       "join_a_class_session": "수업 세션 참여",
       "leadership_hub_is_open_with_administrative": "리더십 허브가 열려 있습니다. 행정 계획, 코칭 및 프로그램 도구를 사용할 수 있습니다.",
       "learning_hub_is_open_browse_learner": "학습 허브가 열려 있습니다. 학습자 도구와 자료를 둘러볼 수 있습니다.",
-      "learning_web_explore_is_open_for": "학습 웹: 탐색이 열려 있습니다. 성취기준, 개념, 수업, 근거 및 어휘 연결을 살펴볼 수 있습니다.",
-      "learning_web_unit_path_is_open": "학습 웹: 단원 경로가 열려 있습니다. 연결된 수업, 성취기준 및 근거를 확인할 수 있습니다.",
+      "learning_web_explore_is_open_for": "Learning Web: 탐색이 열려 있습니다. 성취기준, 개념, 수업, 근거 및 어휘 연결을 살펴볼 수 있습니다.",
+      "learning_web_unit_path_is_open": "Learning Web: 단원 경로가 열려 있습니다. 연결된 수업, 성취기준 및 근거를 확인할 수 있습니다.",
       "lesson_revision_is_unavailable": "수업 수정 기능을 사용할 수 없습니다.",
       "lesson_revision_is_unavailable_reload_the": "수업 수정 기능을 사용할 수 없습니다. 앱을 새로고침해 주세요.",
       "lingua_practice_is_open_for_language": "링구아 연습이 열려 있습니다. 언어 학습과 연습을 진행할 수 있습니다.",

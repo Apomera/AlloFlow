@@ -167,7 +167,8 @@ describe('Behavior Lens improvement contracts', () => {
     // Since 2026-09-24 the export panel uses the shared csvCell, which also neutralises a
     // leading tab or carriage return and quotes every cell (its own escaper did neither).
     expect(source).toContain('const csvEscape = csvCell;');
-    expect(source).toContain("/^(?:[\\t\\r\\n ]*[=+\\-@|]|[\\t\\r\\n])/.test(s)) s = \"'\" + s;");
+    // 674ad195a5 widened the formula-injection guard to vertical tab, form feed, NBSP and BOM.
+    expect(source).toContain("typeof value !== 'number' && /^(?:[\\t\\r\\n\\v\\f\\u00A0\\uFEFF ]*[=+\\-@|]|[\\t\\r\\n])/.test(s)) s = \"'\" + s;");
     expect(source).toContain("return '\"' + s.replace(/\"/g, '\"\"') + '\"';");
     expect(source).toContain('runtime.summarizeIntensity');
     expect(source).toContain('intensityN');

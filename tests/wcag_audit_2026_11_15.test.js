@@ -120,7 +120,9 @@ describe('WCAG 2.2 AA Nov 15, 2026 audit remediations (Phase 1 + Batch 2)', () =
     expect(src).toContain('flex max-w-full flex-wrap md:flex-nowrap items-center justify-end gap-1.5 sm:gap-2');
     expect(src).toContain('bg-indigo-700');
     expect(src).toContain("t('common.dismiss') || 'Dismiss help tip'");
-    expect(src).toContain('text-yellow-100');
+    // d33626fc49 moved the XP numbers into the .allo-expanded-xp-pill CSS class; its pale-yellow ink replaces text-yellow-100.
+    expect(src).toContain('<span className="allo-expanded-xp-nums"><AnimatedNumber value={currentLevelXP} />/{globalXPNext}</span>');
+    expect(src).toMatch(/\.allo-expanded-xp-pill \{[^}]*background: rgba\(251,191,36,\.14\); color: #fef3c7;/);
     expect(src).toContain('text-white');
     expect(src).not.toContain('aria-label={t(\'common.dismiss\') || \'Dismiss help tip\'}');
   });
@@ -155,6 +157,8 @@ describe('WCAG 2.2 AA Nov 15, 2026 audit remediations (Phase 1 + Batch 2)', () =
     const w = dom.window;
     windows.push(w);
     w.fetch = vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({ ok: true }) }));
+    // The badge is for educators only (students and families never see it).
+    w.__alloPendingCoachPosture = 'educator';
     w.eval(reporterSrc);
 
     w.console.error('Test failure for WCAG 2.5.3 badge verification');

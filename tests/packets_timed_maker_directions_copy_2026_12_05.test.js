@@ -79,7 +79,7 @@ describe('Phase 2 Pillar 2: Copy examiner directions parity in Maze Reading and 
     btn.click();
     await new Promise((r) => setTimeout(r, 0));
     expect(copied).toHaveLength(1);
-    expect(copied[0]).toContain('Symbol Runner — Examiner Directions');
+    expect(copied[0]).toContain('Quick naming — Examiner Directions'); // 2026-12-09: plain wording (owner)
     expect(copied[0]).toContain('60-second timed check');
     expect(copied[0]).not.toMatch(BANNED);
     expect(d.getElementById('sr-status').textContent).toContain('Copied examiner directions');

@@ -127,10 +127,13 @@ describe('Dino Lab anatomy callout coherence', () => {
     const h = harness();
     try {
       const label = h.add();
-      for (const [x, y] of [[-8, 0], [8, 0], [0, 3.4], [0, -3.3]]) {
+      // 7d9bda5674 moved the viewer actions, camera readout and status out of the canvas into
+      // .dinolab-viewer-footer, so the bottom reserve shrank from 72 px to the 12 px edge margin.
+      for (const [x, y] of [[-8, 0], [8, 0], [0, 3.4], [0, -4.0]]) {
         label.position.set(0, 0, 0); h.layoutSceneLabels(); paired(label, true);
         label.position.set(x, y, 0); h.layoutSceneLabels(); paired(label, false);
       }
+      label.position.set(0, -3.3, 0); h.layoutSceneLabels(); paired(label, true);
       label.position.set(0, 0, 0); h.layoutSceneLabels(); paired(label, true);
     } finally {h.dispose();}
   });

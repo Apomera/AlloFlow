@@ -3579,7 +3579,8 @@
     "mailbox_script_copied_with_key": "Copy tuah cang! Na pumpak uktu hmelchunhnak cu script chungah khumh cia a si i a tangah ṭial cia a si.",
     "auto_captured_snapshots": "📸 Cawnnak thilri hmanthlak {count} amah tein a thlak cang",
     "create_adapted_copy_first": "Hramthawk ca biafang thlen dingin remhmi copy pakhat ser hmasa.",
-    "citation_safe_retained": "Remhnak nih hram chimnak a thlen caah, hram chimnak a himmi hramthawk copy kha chiah than a si."
+    "citation_safe_retained": "Remhnak nih hram chimnak a thlen caah, hram chimnak a himmi hramthawk copy kha chiah than a si.",
+    "project_file_too_large_64mb": "This project file is larger than the 64 MB browser safety limit."
   },
   "large_file": {
     "modal_title": "Import Large Audio file",
@@ -5838,7 +5839,10 @@
     "worksheet_no_words": "Rianṭuannak catlap caah biafang zeihmanh a um lo.",
     "open_in_glossary": "Biafang cazin ah langhter",
     "vocab_tier_label": "Biafang dirhmun",
-    "example_label": "Example"
+    "example_label": "Example",
+    "edit_tier_core": "Core (everyday) vocabulary",
+    "label_tier1": "Core",
+    "tier_badge_core": "Everyday vocabulary"
   },
   "text_tools": {
     "click_to_add": "Hnen ah tel ah glossary",
@@ -9756,7 +9760,8 @@
     "share_policy_ai_off": "AI chuahnak a phihmi siangngakchia caah saya/mah nih an timhtuah mi thilri pawl an on.",
     "share_policy_byok": "Cawnpiaktu nih a timhtuah mi thilri hna cu pumpak AI in on a si. Siangngakchia nih anmah tein bawmchantu kha an pek i an hneksak.",
     "shared_links": "Thimnak, min cazin & i hrawmmi pehtlaihnak",
-    "document_builder_subtitle": "Pungsan dihlak remh, ṭamh le zohcia"
+    "document_builder_subtitle": "Pungsan dihlak remh, ṭamh le zohcia",
+    "share_with_students": "Share with students"
   },
   "export": {
     "district_resource": "AlloFlow District Resource",
@@ -16203,8 +16208,8 @@
     "professional_dev_title": "Rian Thiamnak Ṭhanchonak",
     "research_suite_desc": "Min ngei hlathlainak tuah: IRB zohnak, lungtlinnak hram, Likert hriamnam, diknak cazin le hlathlainak bu chuahnak.",
     "research_suite_title": "Hlathlainak Bu",
-    "throughline_desc": "Cawnnak pawl kha cawnpiak ding lamtluan in remh law hrawmhmi Cawnnak Pehzomhnak ah pehzomhmi phung le tehte zoh.",
-    "throughline_title": "Cawnnak Pehzomhnak: Cawnmi Lamtluan",
+    "throughline_desc": "Cawnnak pawl kha cawnpiak ding lamtluan in remh law hrawmhmi Learning Web ah pehzomhmi phung le tehte zoh.",
+    "throughline_title": "Learning Web: Cawnmi Lamtluan",
     "video_studio_desc": "Video tawite khumh, tan, cafang chap le chuah, NotebookLM le AI video hriamnam dang caah biahalnak hriamnam he.",
     "video_studio_title": "Video Serhmun",
     "whiteboard_desc": "Ruahnak suai, hmanthlak ser le hmeh veikhat in hmanthlak chuah khawhmi graphic remhtu he ruahnak langhter.",
@@ -16298,8 +16303,8 @@
     "litlab_desc": "Bring stories ah life he character voices & literary analysis",
     "poettree_title": "PoetTree",
     "poettree_desc": "Tial poems he form scaffolds, rhyme & meter analysis, AI feedback",
-    "throughline_title": "Cawnnak Pehzomhnak: Cawnmi Lamtluan",
-    "throughline_desc": "Cawnnak pawl kha cawnmi lamtluan in remh law hrawmhmi Cawnnak Pehzomhnak ah pehzomhmi phung le tehte hlathlai",
+    "throughline_title": "Learning Web: Cawnmi Lamtluan",
+    "throughline_desc": "Cawnnak pawl kha cawnmi lamtluan in remh law hrawmhmi Learning Web ah pehzomhmi phung le tehte hlathlai",
     "open_groove_desc": "Hla thawm ser, synth aw remh le hla phuahnak taktak he pehzomh.",
     "open_groove_title": "Open Groove Hla Serhmun",
     "reading_library_desc": "Real picture books in 10 languages — read along, listen, and practice",

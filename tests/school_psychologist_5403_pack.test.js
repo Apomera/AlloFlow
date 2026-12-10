@@ -185,7 +185,8 @@ describe('Praxis School Psychologist 5403 diagnostic bank', () => {
     const selfHarm = pack.items
       .find((item) => item.prompt.includes('specific suicide plan'));
     const iee = pack.items
-      .find((item) => item.prompt.includes('independent educational evaluation'));
+      // 3886848bbf reworded the prompt to avoid key-stem leakage ("publicly funded independent review").
+      .find((item) => item.prompt.includes('requests a publicly funded independent review'));
     const evaluation = pack.items
       .find((item) => item.prompt.includes('IDEA require of evaluation procedures'));
     expect(selfHarm.choices[selfHarm.answerIndex]).toContain('Maintain supervision');
@@ -209,7 +210,8 @@ describe('Praxis School Psychologist 5403 diagnostic bank', () => {
       assistantAuthoredIndependentItems: 100,
       independentPracticeItems: 300,
       guidedReasoningItems: 200,
-      newIndependentItemsNeeded: 300,
+      // 3886848bbf regenerated QA after remediation: 201 distinct independent kernels, so 299 still needed.
+      newIndependentItemsNeeded: 299,
       findings: 0,
       status: 'pass',
     });

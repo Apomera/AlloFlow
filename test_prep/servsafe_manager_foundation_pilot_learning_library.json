@@ -4793,152 +4793,769 @@
     {
       "term": "TCS Food",
       "definition": "Food requiring Time and Temperature Control for Safety (such as meat, poultry, dairy, cooked rice, cut melons, and cut leafy greens) to limit pathogen growth or toxin formation.",
-      "unitId": "servsafe-d1-pathogens-hygiene"
+      "unitId": "servsafe-d1-pathogens-hygiene",
+      "id": "servsafe-manager-foundation-pilot-term-060d0f2c99b8bf69",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tcs food"
+        ],
+        "occurrenceCount": 12,
+        "chapterIds": [
+          "ss-ch-02",
+          "ss-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-02",
+            "chapterTitle": "Chapter 2: Purchasing, Receiving, Storage, FIFO & Cold-Chain Controls",
+            "sectionId": "ss-ch-02-sec-02",
+            "sectionHeading": "Receiving Temperatures (41°F / 45°F / 135°F / Frozen) & Rejection Criteria",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ss-ch-02",
+            "chapterTitle": "Chapter 2: Purchasing, Receiving, Storage, FIFO & Cold-Chain Controls",
+            "sectionId": "ss-ch-02-sec-05",
+            "sectionHeading": "FIFO Rotation, 7-Day TCS Date Marking & Chemical/Dry Storage Controls",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ss-ch-03",
+            "chapterTitle": "Chapter 3: Cooking Temperatures, Cooling, Reheating & Holding (TCS / TPHC)",
+            "sectionId": "ss-ch-03-sec-01",
+            "sectionHeading": "Approved Thawing Methods & Cross-Contamination Prep Controls",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ss-ch-03",
+            "chapterTitle": "Chapter 3: Cooking Temperatures, Cooling, Reheating & Holding (TCS / TPHC)",
+            "sectionId": "ss-ch-03-sec-03",
+            "sectionHeading": "Two-Stage Cooling (135°F->70°F <=2h, 70°F->41°F <=4h) & Rapid Cooling",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ss-ch-03",
+            "chapterTitle": "Chapter 3: Cooking Temperatures, Cooling, Reheating & Holding (TCS / TPHC)",
+            "sectionId": "ss-ch-03-sec-04",
+            "sectionHeading": "Reheating (165°F within 2h), Hot Holding (>=135°F) & Cold Holding (<=41°F)",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "ss-ch-03",
+            "chapterTitle": "Chapter 3: Cooking Temperatures, Cooling, Reheating & Holding (TCS / TPHC)",
+            "sectionId": "ss-ch-03-sec-05",
+            "sectionHeading": "Time as a Public Health Control (TPHC 4h / 6h), Buffets & Off-Site Service",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "FATTOM",
       "definition": "Mnemonic for the six conditions supporting bacterial growth: Food, Acidity (pH 4.6–7.5), Temperature (41°F–135°F), Time, Oxygen, and Moisture (aW > 0.85).",
-      "unitId": "servsafe-d1-pathogens-hygiene"
+      "unitId": "servsafe-d1-pathogens-hygiene",
+      "id": "servsafe-manager-foundation-pilot-term-e68f424b404b0c35",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "fattom"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ss-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-01",
+            "chapterTitle": "Chapter 1: Pathogens (Big 6), Allergens (Big 9) & Personal Hygiene",
+            "sectionId": "ss-ch-01-sec-01",
+            "sectionHeading": "Big 6 Pathogens, TCS Foods & FATTOM Growth Conditions",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Temperature Danger Zone (TDZ)",
       "definition": "The temperature band from 41°F to 135°F (5°C to 57°C) where pathogens grow, with most rapid proliferation occurring between 70°F and 125°F.",
-      "unitId": "servsafe-d1-pathogens-hygiene"
+      "unitId": "servsafe-d1-pathogens-hygiene",
+      "id": "servsafe-manager-foundation-pilot-term-f1bad1af78f77ec5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "temperature danger zone (tdz)",
+          "temperature danger zone",
+          "tdz"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ss-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-01",
+            "chapterTitle": "Chapter 1: Pathogens (Big 6), Allergens (Big 9) & Personal Hygiene",
+            "sectionId": "ss-ch-01-sec-01",
+            "sectionHeading": "Big 6 Pathogens, TCS Foods & FATTOM Growth Conditions",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "FDA Big 6 Pathogens",
       "definition": "Six highly contagious foodborne pathogens requiring mandatory reporting and employee exclusion: Norovirus, Hepatitis A, Salmonella Typhi, Nontyphoidal Salmonella, Shigella spp., and STEC E. coli.",
-      "unitId": "servsafe-d1-pathogens-hygiene"
+      "unitId": "servsafe-d1-pathogens-hygiene",
+      "id": "servsafe-manager-foundation-pilot-term-f0105860d070a85e"
     },
     {
       "term": "Big 9 Food Allergens",
       "definition": "Major allergens identified under federal law (including the FASTER Act): Milk, Eggs, Fish, Crustacean Shellfish, Tree Nuts, Peanuts, Wheat, Soybeans, and Sesame.",
-      "unitId": "servsafe-d1-pathogens-hygiene"
+      "unitId": "servsafe-d1-pathogens-hygiene",
+      "id": "servsafe-manager-foundation-pilot-term-d87acc9adbc9c287",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "big 9 food allergens"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ss-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-01",
+            "chapterTitle": "Chapter 1: Pathogens (Big 6), Allergens (Big 9) & Personal Hygiene",
+            "sectionId": "ss-ch-01-sec-03",
+            "sectionHeading": "Big 9 Food Allergens (FASTER Act), Symptoms & Cross-Contact Prevention",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Cross-Contact",
       "definition": "Transfer of an allergen protein from an allergen-containing food or surface to a food served to an allergic guest; cooking heat does not eliminate cross-contact.",
-      "unitId": "servsafe-d1-pathogens-hygiene"
+      "unitId": "servsafe-d1-pathogens-hygiene",
+      "id": "servsafe-manager-foundation-pilot-term-ed253fb0e0181278",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cross-contact"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ss-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-01",
+            "chapterTitle": "Chapter 1: Pathogens (Big 6), Allergens (Big 9) & Personal Hygiene",
+            "sectionId": "ss-ch-01-sec-03",
+            "sectionHeading": "Big 9 Food Allergens (FASTER Act), Symptoms & Cross-Contact Prevention",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Scombroid (Histamine) Poisoning",
       "definition": "Heat-stable biological toxin illness caused by time-temperature abuse of dark-flesh fish such as tuna, bonito, mackerel, and mahi-mahi.",
-      "unitId": "servsafe-d1-pathogens-hygiene"
+      "unitId": "servsafe-d1-pathogens-hygiene",
+      "id": "servsafe-manager-foundation-pilot-term-0a7df48a8d6e1af7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "scombroid (histamine) poisoning"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ss-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-01",
+            "chapterTitle": "Chapter 1: Pathogens (Big 6), Allergens (Big 9) & Personal Hygiene",
+            "sectionId": "ss-ch-01-sec-02",
+            "sectionHeading": "Biological Toxins, Chemical/Physical Hazards & ALERT Food Defense",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Ciguatera Toxin",
       "definition": "Heat-stable marine toxin accumulated in predatory tropical reef fish (barracuda, grouper, jacks, snapper) that cannot be destroyed by cooking or freezing.",
-      "unitId": "servsafe-d1-pathogens-hygiene"
+      "unitId": "servsafe-d1-pathogens-hygiene",
+      "id": "servsafe-manager-foundation-pilot-term-289b9780940fe98a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ciguatera toxin"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ss-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-01",
+            "chapterTitle": "Chapter 1: Pathogens (Big 6), Allergens (Big 9) & Personal Hygiene",
+            "sectionId": "ss-ch-01-sec-02",
+            "sectionHeading": "Biological Toxins, Chemical/Physical Hazards & ALERT Food Defense",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "FDA ALERT Tool",
       "definition": "Food defense framework protecting against intentional contamination: Assure, Look, Employees, Reports, and Threat.",
-      "unitId": "servsafe-d1-pathogens-hygiene"
+      "unitId": "servsafe-d1-pathogens-hygiene",
+      "id": "servsafe-manager-foundation-pilot-term-b931eee12a23549c"
     },
     {
       "term": "Exclude vs. Restrict",
       "definition": "Excluding removes an ill food handler completely from the establishment, whereas Restricting keeps them away from exposed food, utensils, and equipment while allowing non-food duties.",
-      "unitId": "servsafe-d1-pathogens-hygiene"
+      "unitId": "servsafe-d1-pathogens-hygiene",
+      "id": "servsafe-manager-foundation-pilot-term-2a32300b473f91f3",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "exclude vs. restrict",
+          "exclude",
+          "restrict"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "ss-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-01",
+            "chapterTitle": "Chapter 1: Pathogens (Big 6), Allergens (Big 9) & Personal Hygiene",
+            "sectionId": "ss-ch-01-sec-05",
+            "sectionHeading": "Employee Illness Reporting, Exclusion vs. Restriction & Return-to-Work",
+            "occurrences": 6
+          }
+        ]
+      }
     },
     {
       "term": "Shellstock Identification Tag",
       "definition": "Mandatory supplier label on live molluscan shellfish containers recording harvest date and water source; retained on file for 90 days after the last shellfish is sold or served.",
-      "unitId": "servsafe-d2-purchasing-storage"
+      "unitId": "servsafe-d2-purchasing-storage",
+      "id": "servsafe-manager-foundation-pilot-term-bf136720824ba47d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "shellstock identification tag"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ss-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-02",
+            "chapterTitle": "Chapter 2: Purchasing, Receiving, Storage, FIFO & Cold-Chain Controls",
+            "sectionId": "ss-ch-02-sec-01",
+            "sectionHeading": "Approved Suppliers, USDA/FDA Inspection Marks & 90-Day Shellstock Tags",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Ice-Point Calibration Method",
       "definition": "Preferred thermometer calibration technique immersing the sensing stem into a 50/50 crushed-ice-and-water slurry and adjusting the readout to 32°F (0°C).",
-      "unitId": "servsafe-d2-purchasing-storage"
+      "unitId": "servsafe-d2-purchasing-storage",
+      "id": "servsafe-manager-foundation-pilot-term-644780b6905bb8f4"
     },
     {
       "term": "Thermocouple / Thermistor",
       "definition": "Fast digital thermometer sensing temperature right at its tip with interchangeable penetration, immersion, surface, and air probes suitable for thin foods.",
-      "unitId": "servsafe-d2-purchasing-storage"
+      "unitId": "servsafe-d2-purchasing-storage",
+      "id": "servsafe-manager-foundation-pilot-term-0c85ceb9e18bebf7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "thermocouple / thermistor"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ss-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-02",
+            "chapterTitle": "Chapter 2: Purchasing, Receiving, Storage, FIFO & Cold-Chain Controls",
+            "sectionId": "ss-ch-02-sec-03",
+            "sectionHeading": "Thermometer Types, Probe Placement & Ice-Point (32°F) Calibration",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Bimetallic Stemmed Thermometer",
       "definition": "Analog dial thermometer sensing average temperature along a 2-inch span from tip to dimple, suited for thick roasts and large pots rather than thin patties.",
-      "unitId": "servsafe-d2-purchasing-storage"
+      "unitId": "servsafe-d2-purchasing-storage",
+      "id": "servsafe-manager-foundation-pilot-term-ff02d6b756b1e326",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "bimetallic stemmed thermometer"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ss-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-02",
+            "chapterTitle": "Chapter 2: Purchasing, Receiving, Storage, FIFO & Cold-Chain Controls",
+            "sectionId": "ss-ch-02-sec-03",
+            "sectionHeading": "Thermometer Types, Probe Placement & Ice-Point (32°F) Calibration",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "FIFO (First-In, First-Out)",
       "definition": "Inventory rotation practice placing items with earlier expiration or use-by dates in front of newer deliveries so older stock is always used first.",
-      "unitId": "servsafe-d2-purchasing-storage"
+      "unitId": "servsafe-d2-purchasing-storage",
+      "id": "servsafe-manager-foundation-pilot-term-6814da0a75a011a7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "fifo (first-in, first-out)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ss-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-02",
+            "chapterTitle": "Chapter 2: Purchasing, Receiving, Storage, FIFO & Cold-Chain Controls",
+            "sectionId": "ss-ch-02-sec-05",
+            "sectionHeading": "FIFO Rotation, 7-Day TCS Date Marking & Chemical/Dry Storage Controls",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "7-Day TCS Date Marking",
       "definition": "FDA Food Code rule limiting ready-to-eat TCS food held at <= 41°F for more than 24 hours to a maximum of 7 inclusive calendar days (Prep Day = Day 1).",
-      "unitId": "servsafe-d2-purchasing-storage"
+      "unitId": "servsafe-d2-purchasing-storage",
+      "id": "servsafe-manager-foundation-pilot-term-89aa34adea5bbbed",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "7-day tcs date marking"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ss-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-02",
+            "chapterTitle": "Chapter 2: Purchasing, Receiving, Storage, FIFO & Cold-Chain Controls",
+            "sectionId": "ss-ch-02-sec-05",
+            "sectionHeading": "FIFO Rotation, 7-Day TCS Date Marking & Chemical/Dry Storage Controls",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Safety Data Sheet (SDS)",
       "definition": "OSHA-mandated chemical hazard document kept accessible on-site for every cleaning and sanitizing product detailing safe handling, PPE, and first-aid procedures.",
-      "unitId": "servsafe-d2-purchasing-storage"
+      "unitId": "servsafe-d2-purchasing-storage",
+      "id": "servsafe-manager-foundation-pilot-term-785a289ef4bcb5a2",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "safety data sheet (sds)",
+          "safety data sheet",
+          "sds"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ss-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-02",
+            "chapterTitle": "Chapter 2: Purchasing, Receiving, Storage, FIFO & Cold-Chain Controls",
+            "sectionId": "ss-ch-02-sec-05",
+            "sectionHeading": "FIFO Rotation, 7-Day TCS Date Marking & Chemical/Dry Storage Controls",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Reduced-Oxygen Packaging (ROP)",
       "definition": "Packaging methods (vacuum sealing, MAP, sous-vide) that reduce oxygen inside sealed food, creating anaerobic Clostridium botulinum hazards unless strictly controlled.",
-      "unitId": "servsafe-d3-prep-cooking-holding"
+      "unitId": "servsafe-d3-prep-cooking-holding",
+      "id": "servsafe-manager-foundation-pilot-term-6bdd45f19f81f492",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "reduced-oxygen packaging (rop)",
+          "reduced-oxygen packaging",
+          "rop"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ss-ch-03",
+          "ss-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-03",
+            "chapterTitle": "Chapter 3: Cooking Temperatures, Cooling, Reheating & Holding (TCS / TPHC)",
+            "sectionId": "ss-ch-03-sec-01",
+            "sectionHeading": "Approved Thawing Methods & Cross-Contamination Prep Controls",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ss-ch-04",
+            "chapterTitle": "Chapter 4: Cleaning & Sanitizing, IPM, Facility Design & HACCP",
+            "sectionId": "ss-ch-04-sec-05",
+            "sectionHeading": "Active Managerial Control, 7 HACCP Principles, Variances & Crisis Response",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Two-Stage Cooling",
       "definition": "Mandatory cooling schedule moving hot TCS food from 135°F to 70°F within 2 hours and from 70°F to <= 41°F within the next 4 hours (6 total hours maximum).",
-      "unitId": "servsafe-d3-prep-cooking-holding"
+      "unitId": "servsafe-d3-prep-cooking-holding",
+      "id": "servsafe-manager-foundation-pilot-term-499052212147c3e8",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "two-stage cooling"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ss-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-03",
+            "chapterTitle": "Chapter 3: Cooking Temperatures, Cooling, Reheating & Holding (TCS / TPHC)",
+            "sectionId": "ss-ch-03-sec-03",
+            "sectionHeading": "Two-Stage Cooling (135°F->70°F <=2h, 70°F->41°F <=4h) & Rapid Cooling",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Time as a Public Health Control (TPHC)",
       "definition": "Written food-safety protocol holding TCS food without temperature control for up to 4 hours hot (starting >= 135°F) or 6 hours cold (starting <= 41°F and never exceeding 70°F), followed by mandatory disposal.",
-      "unitId": "servsafe-d3-prep-cooking-holding"
+      "unitId": "servsafe-d3-prep-cooking-holding",
+      "id": "servsafe-manager-foundation-pilot-term-c8a74c6744c3aa4a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "time as a public health control (tphc)",
+          "time as a public health control",
+          "tphc"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "ss-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-03",
+            "chapterTitle": "Chapter 3: Cooking Temperatures, Cooling, Reheating & Holding (TCS / TPHC)",
+            "sectionId": "ss-ch-03-sec-05",
+            "sectionHeading": "Time as a Public Health Control (TPHC 4h / 6h), Buffets & Off-Site Service",
+            "occurrences": 6
+          }
+        ]
+      }
     },
     {
       "term": "Consumer Advisory",
       "definition": "Two-part written notice (Disclosure + Reminder) required on menus whenever raw or undercooked animal foods are offered to general retail guests.",
-      "unitId": "servsafe-d3-prep-cooking-holding"
+      "unitId": "servsafe-d3-prep-cooking-holding",
+      "id": "servsafe-manager-foundation-pilot-term-d8d027ecfa8a33d0"
     },
     {
       "term": "Blast Chiller",
       "definition": "Specialized rapid-cooling cabinet blowing sub-zero high-velocity cold air across shallow pans to cool cooked TCS foods safely through the 70°F–125°F rapid-growth zone.",
-      "unitId": "servsafe-d3-prep-cooking-holding"
+      "unitId": "servsafe-d3-prep-cooking-holding",
+      "id": "servsafe-manager-foundation-pilot-term-0d99a175a7d4686a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "blast chiller"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ss-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-03",
+            "chapterTitle": "Chapter 3: Cooking Temperatures, Cooling, Reheating & Holding (TCS / TPHC)",
+            "sectionId": "ss-ch-03-sec-03",
+            "sectionHeading": "Two-Stage Cooling (135°F->70°F <=2h, 70°F->41°F <=4h) & Rapid Cooling",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Sanitizing",
       "definition": "Reducing pathogenic microorganisms on a previously cleaned and rinsed food-contact surface to safe public-health levels via heat or approved chemical solutions.",
-      "unitId": "servsafe-d4-sanitizing-haccp"
+      "unitId": "servsafe-d4-sanitizing-haccp",
+      "id": "servsafe-manager-foundation-pilot-term-17e3116f0a9e517c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sanitizing"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ss-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-04",
+            "chapterTitle": "Chapter 4: Cleaning & Sanitizing, IPM, Facility Design & HACCP",
+            "sectionId": "ss-ch-04-sec-01",
+            "sectionHeading": "3-Compartment Sink Protocol (110°F Wash, Air-Dry) & High-Temp Dishmachines",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "ss-ch-04",
+            "chapterTitle": "Chapter 4: Cleaning & Sanitizing, IPM, Facility Design & HACCP",
+            "sectionId": "ss-ch-04-sec-02",
+            "sectionHeading": "Chemical Sanitizers (Chlorine, Iodine, Quats ppm / Temp / Contact) & 4-Hour Rule",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Quaternary Ammonium (Quats)",
       "definition": "Approved chemical sanitizer operating typically at 200–400 ppm, water temperature >= 75°F, and >= 30 seconds of contact time per manufacturer instructions.",
-      "unitId": "servsafe-d4-sanitizing-haccp"
+      "unitId": "servsafe-d4-sanitizing-haccp",
+      "id": "servsafe-manager-foundation-pilot-term-87b019a7c638da4f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "quaternary ammonium (quats)",
+          "quaternary ammonium",
+          "quats"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ss-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-04",
+            "chapterTitle": "Chapter 4: Cleaning & Sanitizing, IPM, Facility Design & HACCP",
+            "sectionId": "ss-ch-04-sec-02",
+            "sectionHeading": "Chemical Sanitizers (Chlorine, Iodine, Quats ppm / Temp / Contact) & 4-Hour Rule",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Integrated Pest Management (IPM)",
       "definition": "Preventive pest control strategy combining three pillars: denying pest access, denying food/water/shelter, and partnering with a licensed Pest Control Operator (PCO).",
-      "unitId": "servsafe-d4-sanitizing-haccp"
+      "unitId": "servsafe-d4-sanitizing-haccp",
+      "id": "servsafe-manager-foundation-pilot-term-da2bdc8d11690312",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "integrated pest management (ipm)",
+          "integrated pest management",
+          "ipm"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ss-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-04",
+            "chapterTitle": "Chapter 4: Cleaning & Sanitizing, IPM, Facility Design & HACCP",
+            "sectionId": "ss-ch-04-sec-03",
+            "sectionHeading": "Integrated Pest Management (IPM), PCO Partnership & Infestation Signs",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Cross-Connection",
       "definition": "Any physical link through which potable drinking water can be contaminated by non-potable wastewater or chemicals via backsiphonage or backpressure.",
-      "unitId": "servsafe-d4-sanitizing-haccp"
+      "unitId": "servsafe-d4-sanitizing-haccp",
+      "id": "servsafe-manager-foundation-pilot-term-7141138863fe5bcf",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cross-connection"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ss-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-04",
+            "chapterTitle": "Chapter 4: Cleaning & Sanitizing, IPM, Facility Design & HACCP",
+            "sectionId": "ss-ch-04-sec-04",
+            "sectionHeading": "Facility Design, NSF/ANSI Equipment, Lighting, Plumbing & Backflow Prevention",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Air Gap",
       "definition": "Unobstructed vertical air separation (at least twice pipe diameter, minimum 1 inch) between a water outlet or indirect drain and the flood rim—the single surest backflow preventer.",
-      "unitId": "servsafe-d4-sanitizing-haccp"
+      "unitId": "servsafe-d4-sanitizing-haccp",
+      "id": "servsafe-manager-foundation-pilot-term-5a771e984965c72d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "air gap"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ss-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-04",
+            "chapterTitle": "Chapter 4: Cleaning & Sanitizing, IPM, Facility Design & HACCP",
+            "sectionId": "ss-ch-04-sec-04",
+            "sectionHeading": "Facility Design, NSF/ANSI Equipment, Lighting, Plumbing & Backflow Prevention",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Coving",
       "definition": "Curved, sealed tile edge joining floors and walls in foodservice facilities to eliminate sharp 90-degree corners where grease, moisture, and pests accumulate.",
-      "unitId": "servsafe-d4-sanitizing-haccp"
+      "unitId": "servsafe-d4-sanitizing-haccp",
+      "id": "servsafe-manager-foundation-pilot-term-46a9ed34afe6b48c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "coving"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ss-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-04",
+            "chapterTitle": "Chapter 4: Cleaning & Sanitizing, IPM, Facility Design & HACCP",
+            "sectionId": "ss-ch-04-sec-04",
+            "sectionHeading": "Facility Design, NSF/ANSI Equipment, Lighting, Plumbing & Backflow Prevention",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Critical Control Point (CCP)",
       "definition": "A specific step in a food’s flow (such as cooking poultry to 165°F) where control can be applied to prevent, eliminate, or reduce a food-safety hazard to safe levels.",
-      "unitId": "servsafe-d4-sanitizing-haccp"
+      "unitId": "servsafe-d4-sanitizing-haccp",
+      "id": "servsafe-manager-foundation-pilot-term-d05fbd443178b31e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "critical control point (ccp)",
+          "critical control point",
+          "ccp"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ss-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-04",
+            "chapterTitle": "Chapter 4: Cleaning & Sanitizing, IPM, Facility Design & HACCP",
+            "sectionId": "ss-ch-04-sec-05",
+            "sectionHeading": "Active Managerial Control, 7 HACCP Principles, Variances & Crisis Response",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Imminent Health Hazard",
       "definition": "A severe threat to public health—such as potable water loss, extended power outage, fire, flood, or sewage backup—requiring immediate cessation of service and regulatory notice.",
-      "unitId": "servsafe-d4-sanitizing-haccp"
+      "unitId": "servsafe-d4-sanitizing-haccp",
+      "id": "servsafe-manager-foundation-pilot-term-8f569041a29db06f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "imminent health hazard"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ss-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ss-ch-04",
+            "chapterTitle": "Chapter 4: Cleaning & Sanitizing, IPM, Facility Design & HACCP",
+            "sectionId": "ss-ch-04-sec-05",
+            "sectionHeading": "Active Managerial Control, 7 HACCP Principles, Variances & Crisis Response",
+            "occurrences": 1
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7200,5 +7817,1440 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ss-diag-01-tdz-big6-allergens",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ss-diag-01-tdz-big6-allergens@ss-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/servsafe_manager_foundation_pilot_learning_library.json#diagrams/ss-diag-01-tdz-big6-allergens",
+      "title": "Temperature Danger Zone (41°F–135°F), FDA Big 6 & Big 9 Allergens",
+      "caption": "Visual reference highlighting the 41°F–135°F Danger Zone, 70°F–125°F rapid-growth zone, Big 6 exclusion pathogens, Big 9 FASTER Act allergens, and 20-second handwashing.",
+      "description": "Diagram displaying the Temperature Danger Zone from 41 to 135 degrees Fahrenheit with rapid bacterial growth from 70 to 125 degrees, paired with the FDA Big 6 pathogens, Big 9 food allergens including sesame, and employee illness exclusion rules.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Temperature Danger Zone, FDA Big 6 & Big 9 Allergens"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "74"
+            },
+            "text": "TDZ & FDA Big 6 Pathogens"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "102"
+            },
+            "text": "Danger Zone: 41°F – 135°F (5°C – 57°C)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Rapid Bacterial Growth: 70°F – 125°F"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "152"
+            },
+            "text": "Viruses: Norovirus · Hepatitis A"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "174"
+            },
+            "text": "Bacteria: S. Typhi · NTS · Shigella · STEC"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "206"
+            },
+            "text": "Vomit/Diarrhea: Exclude >=24h · Jaundice/Big 6: Exclude+Report"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "74"
+            },
+            "text": "Big 9 Allergens & Hand Hygiene"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "102"
+            },
+            "text": "Milk · Eggs · Fish · Crustacean Shellfish"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Tree Nuts · Peanuts · Wheat · Soy · SESAME (#9)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "152"
+            },
+            "text": "Handwash: 20s Total (10–15s Scrub)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "174"
+            },
+            "text": "Dedicated Sink Only · No Bare-Hand RTE"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "206"
+            },
+            "text": "Change Single-Use Gloves Every 4h or Task Switch"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Temperature Danger Zone, FDA Big 6 & Big 9 Allergens"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "TDZ & FDA Big 6 Pathogens"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Danger Zone: 41°F – 135°F (5°C – 57°C)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Rapid Bacterial Growth: 70°F – 125°F"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Viruses: Norovirus · Hepatitis A"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Bacteria: S. Typhi · NTS · Shigella · STEC"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Vomit/Diarrhea: Exclude >=24h · Jaundice/Big 6: Exclude+Report"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Big 9 Allergens & Hand Hygiene"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Milk · Eggs · Fish · Crustacean Shellfish"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Tree Nuts · Peanuts · Wheat · Soy · SESAME (#9)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Handwash: 20s Total (10–15s Scrub)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Dedicated Sink Only · No Bare-Hand RTE"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Change Single-Use Gloves Every 4h or Task Switch"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Temperature Danger Zone (41°F–135°F), FDA Big 6 & Big 9 Allergens",
+        "caption": "Visual reference highlighting the 41°F–135°F Danger Zone, 70°F–125°F rapid-growth zone, Big 6 exclusion pathogens, Big 9 FASTER Act allergens, and 20-second handwashing.",
+        "description": "Diagram displaying the Temperature Danger Zone from 41 to 135 degrees Fahrenheit with rapid bacterial growth from 70 to 125 degrees, paired with the FDA Big 6 pathogens, Big 9 food allergens including sesame, and employee illness exclusion rules.",
+        "orderedLabels": [
+          "Temperature Danger Zone, FDA Big 6 & Big 9 Allergens",
+          "TDZ & FDA Big 6 Pathogens",
+          "Danger Zone: 41°F – 135°F (5°C – 57°C)",
+          "Rapid Bacterial Growth: 70°F – 125°F",
+          "Viruses: Norovirus · Hepatitis A",
+          "Bacteria: S. Typhi · NTS · Shigella · STEC",
+          "Vomit/Diarrhea: Exclude >=24h · Jaundice/Big 6: Exclude+Report",
+          "Big 9 Allergens & Hand Hygiene",
+          "Milk · Eggs · Fish · Crustacean Shellfish",
+          "Tree Nuts · Peanuts · Wheat · Soy · SESAME (#9)",
+          "Handwash: 20s Total (10–15s Scrub)",
+          "Dedicated Sink Only · No Bare-Hand RTE",
+          "Change Single-Use Gloves Every 4h or Task Switch"
+        ],
+        "orderedText": "Title: Temperature Danger Zone (41°F–135°F), FDA Big 6 & Big 9 Allergens\n\nCaption: Visual reference highlighting the 41°F–135°F Danger Zone, 70°F–125°F rapid-growth zone, Big 6 exclusion pathogens, Big 9 FASTER Act allergens, and 20-second handwashing.\n\nDescription: Diagram displaying the Temperature Danger Zone from 41 to 135 degrees Fahrenheit with rapid bacterial growth from 70 to 125 degrees, paired with the FDA Big 6 pathogens, Big 9 food allergens including sesame, and employee illness exclusion rules.\n\nDiagram labels in source reading order:\n1. Temperature Danger Zone, FDA Big 6 & Big 9 Allergens\n2. TDZ & FDA Big 6 Pathogens\n3. Danger Zone: 41°F – 135°F (5°C – 57°C)\n4. Rapid Bacterial Growth: 70°F – 125°F\n5. Viruses: Norovirus · Hepatitis A\n6. Bacteria: S. Typhi · NTS · Shigella · STEC\n7. Vomit/Diarrhea: Exclude >=24h · Jaundice/Big 6: Exclude+Report\n8. Big 9 Allergens & Hand Hygiene\n9. Milk · Eggs · Fish · Crustacean Shellfish\n10. Tree Nuts · Peanuts · Wheat · Soy · SESAME (#9)\n11. Handwash: 20s Total (10–15s Scrub)\n12. Dedicated Sink Only · No Bare-Hand RTE\n13. Change Single-Use Gloves Every 4h or Task Switch"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "1c0a4d207efeb87c190c9915e1bdcc23d3ef0ef1cbc0409549f210dfdfa78dfe",
+        "legacyMetadata": "66ee6fd516113468597e8691eb29707bd45f6117bbb3fa697d11370af6b3be1a",
+        "nativeVector": "fbd898ddc5b95c075f6e30e1bde153b831ee2af8b0379f4b94069155a35d4c91",
+        "orderedLabels": "db1e968a59770c9f0a19a95a2c7b72c0207e2972081300fc75ce8dce6f07e776",
+        "completeTextAlternative": "6174c04a7b5ab597a07b69ea5742cac2a1eeba91a38446048a10616a49c23645"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ss-diag-02-receiving-storage-order",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ss-diag-02-receiving-storage-order@ss-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/servsafe_manager_foundation_pilot_learning_library.json#diagrams/ss-diag-02-receiving-storage-order",
+      "title": "Receiving Thresholds, 7-Day Date Marking & Vertical Cooler Storage Order",
+      "caption": "Visual cold-chain chart mapping top-to-bottom cooler shelf order (RTE -> Seafood -> Whole Meat -> Ground -> Poultry), receiving limits (41°F/45°F/135°F), and 7-day date marking.",
+      "description": "Diagram showing the five-tier vertical cooler storage order from Ready-to-Eat on top down to Poultry on the bottom shelf, alongside receiving temperature rules, 90-day shellstock tags, and 7-day inclusive date marking.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Vertical Cooler Storage Order & Receiving Controls"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Top-to-Bottom Cooler Shelves"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "1. TOP: Ready-to-Eat (RTE) Foods"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "2. Seafood (145°F)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "3. Whole Beef & Pork Cuts (145°F)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "4. Ground Meat & Ground Fish (155°F)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "196"
+            },
+            "text": "5. BOTTOM: Whole & Ground Poultry (165°F)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "222"
+            },
+            "text": "Keep >= 6 in off floor · Thermometer in warmest spot"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Receiving, Calibration & 7-Day Rule"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Cold TCS: <= 41°F · Hot TCS: >= 135°F"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Milk/Eggs/Shellfish: <= 45°F (Cool -> 41°F/4h)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Ice-Point Calibration: 32°F (0°C) ±2°F"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Shellstock Tags: Retain 90 Days After Last Used"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "200"
+            },
+            "text": "7-Day Date Mark: Prep Day = Day 1 (+6 Days)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "222"
+            },
+            "text": "Combined dishes inherit the OLDEST component date"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Vertical Cooler Storage Order & Receiving Controls"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Top-to-Bottom Cooler Shelves"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "1. TOP: Ready-to-Eat (RTE) Foods"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "2. Seafood (145°F)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "3. Whole Beef & Pork Cuts (145°F)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "4. Ground Meat & Ground Fish (155°F)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "5. BOTTOM: Whole & Ground Poultry (165°F)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Keep >= 6 in off floor · Thermometer in warmest spot"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Receiving, Calibration & 7-Day Rule"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Cold TCS: <= 41°F · Hot TCS: >= 135°F"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Milk/Eggs/Shellfish: <= 45°F (Cool -> 41°F/4h)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Ice-Point Calibration: 32°F (0°C) ±2°F"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Shellstock Tags: Retain 90 Days After Last Used"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "7-Day Date Mark: Prep Day = Day 1 (+6 Days)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Combined dishes inherit the OLDEST component date"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Receiving Thresholds, 7-Day Date Marking & Vertical Cooler Storage Order",
+        "caption": "Visual cold-chain chart mapping top-to-bottom cooler shelf order (RTE -> Seafood -> Whole Meat -> Ground -> Poultry), receiving limits (41°F/45°F/135°F), and 7-day date marking.",
+        "description": "Diagram showing the five-tier vertical cooler storage order from Ready-to-Eat on top down to Poultry on the bottom shelf, alongside receiving temperature rules, 90-day shellstock tags, and 7-day inclusive date marking.",
+        "orderedLabels": [
+          "Vertical Cooler Storage Order & Receiving Controls",
+          "Top-to-Bottom Cooler Shelves",
+          "1. TOP: Ready-to-Eat (RTE) Foods",
+          "2. Seafood (145°F)",
+          "3. Whole Beef & Pork Cuts (145°F)",
+          "4. Ground Meat & Ground Fish (155°F)",
+          "5. BOTTOM: Whole & Ground Poultry (165°F)",
+          "Keep >= 6 in off floor · Thermometer in warmest spot",
+          "Receiving, Calibration & 7-Day Rule",
+          "Cold TCS: <= 41°F · Hot TCS: >= 135°F",
+          "Milk/Eggs/Shellfish: <= 45°F (Cool -> 41°F/4h)",
+          "Ice-Point Calibration: 32°F (0°C) ±2°F",
+          "Shellstock Tags: Retain 90 Days After Last Used",
+          "7-Day Date Mark: Prep Day = Day 1 (+6 Days)",
+          "Combined dishes inherit the OLDEST component date"
+        ],
+        "orderedText": "Title: Receiving Thresholds, 7-Day Date Marking & Vertical Cooler Storage Order\n\nCaption: Visual cold-chain chart mapping top-to-bottom cooler shelf order (RTE -> Seafood -> Whole Meat -> Ground -> Poultry), receiving limits (41°F/45°F/135°F), and 7-day date marking.\n\nDescription: Diagram showing the five-tier vertical cooler storage order from Ready-to-Eat on top down to Poultry on the bottom shelf, alongside receiving temperature rules, 90-day shellstock tags, and 7-day inclusive date marking.\n\nDiagram labels in source reading order:\n1. Vertical Cooler Storage Order & Receiving Controls\n2. Top-to-Bottom Cooler Shelves\n3. 1. TOP: Ready-to-Eat (RTE) Foods\n4. 2. Seafood (145°F)\n5. 3. Whole Beef & Pork Cuts (145°F)\n6. 4. Ground Meat & Ground Fish (155°F)\n7. 5. BOTTOM: Whole & Ground Poultry (165°F)\n8. Keep >= 6 in off floor · Thermometer in warmest spot\n9. Receiving, Calibration & 7-Day Rule\n10. Cold TCS: <= 41°F · Hot TCS: >= 135°F\n11. Milk/Eggs/Shellfish: <= 45°F (Cool -> 41°F/4h)\n12. Ice-Point Calibration: 32°F (0°C) ±2°F\n13. Shellstock Tags: Retain 90 Days After Last Used\n14. 7-Day Date Mark: Prep Day = Day 1 (+6 Days)\n15. Combined dishes inherit the OLDEST component date"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "90aad2662cfd0dae6fea65fc2de105d0b1d63113b3094966c2c8542bb3f841c1",
+        "legacyMetadata": "b4fc91dd381db01c6674c8453ea55ada6c8dab9e6157b1b6425a93fe26cf1701",
+        "nativeVector": "669b0df160e8feb3d6befc1de0ec44c2f696b859dba2e59c7fa110cd0cf2c0df",
+        "orderedLabels": "7e74228807e2aa21a23da7f93ce54fcf6125ffc38a54dc3f3d3835f37d22071f",
+        "completeTextAlternative": "1f8457eafbf2795799ba0af3c0cfbacb4619f0e055d09c0e21993087790ba2a8"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ss-diag-03-cooking-cooling-tphc",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ss-diag-03-cooking-cooling-tphc@ss-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/servsafe_manager_foundation_pilot_learning_library.json#diagrams/ss-diag-03-cooking-cooling-tphc",
+      "title": "Minimum Internal Cooking Ladder, Two-Stage Cooling & TPHC Windows",
+      "caption": "Visual decision ladder pairing all 4 minimum internal cooking temperatures (135/145/155/165°F) with two-stage cooling (2h+4h=6h), reheating (165°F/2h), and TPHC (4h hot / 6h cold).",
+      "description": "Diagram mapping minimum internal cooking temperatures 165, 155, 145, and 135 degrees Fahrenheit alongside the 2-hour plus 4-hour two-stage cooling timeline, 165-degree 2-hour reheating, and 4-hour hot / 6-hour cold TPHC rules.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Cooking Ladder, Two-Stage Cooling & TPHC Controls"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Minimum Internal Cooking Temps"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "102"
+            },
+            "text": "165°F (<1s): Poultry, Stuffed, Reheat TCS"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#c2410c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "128"
+            },
+            "text": "155°F (17s): Ground/Injected Meat, Hot Eggs"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "154"
+            },
+            "text": "145°F (15s): Seafood, Steaks, Immed. Eggs"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "178"
+            },
+            "text": "145°F (4 min): Beef, Pork, Veal, Lamb Roasts"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "204"
+            },
+            "text": "135°F: Plant Foods & Comm. RTE Hot-Hold"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Cooling, Reheating & TPHC Rules"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "102"
+            },
+            "text": "Cool Stage 1: 135°F -> 70°F within 2 Hours"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "126"
+            },
+            "text": "Cool Stage 2: 70°F -> 41°F within 4 Hours (6h)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "152"
+            },
+            "text": "Reheat Hot Hold: 165°F (15s) within 2 Hours"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "178"
+            },
+            "text": "TPHC Hot: 4h (>=135°F start) -> Discard"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "204"
+            },
+            "text": "TPHC Cold: 6h (<=41°F start, NEVER >70°F)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Cooking Ladder, Two-Stage Cooling & TPHC Controls"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Minimum Internal Cooking Temps"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "165°F (<1s): Poultry, Stuffed, Reheat TCS"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "155°F (17s): Ground/Injected Meat, Hot Eggs"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "145°F (15s): Seafood, Steaks, Immed. Eggs"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "145°F (4 min): Beef, Pork, Veal, Lamb Roasts"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "135°F: Plant Foods & Comm. RTE Hot-Hold"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Cooling, Reheating & TPHC Rules"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Cool Stage 1: 135°F -> 70°F within 2 Hours"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Cool Stage 2: 70°F -> 41°F within 4 Hours (6h)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Reheat Hot Hold: 165°F (15s) within 2 Hours"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "TPHC Hot: 4h (>=135°F start) -> Discard"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "TPHC Cold: 6h (<=41°F start, NEVER >70°F)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Minimum Internal Cooking Ladder, Two-Stage Cooling & TPHC Windows",
+        "caption": "Visual decision ladder pairing all 4 minimum internal cooking temperatures (135/145/155/165°F) with two-stage cooling (2h+4h=6h), reheating (165°F/2h), and TPHC (4h hot / 6h cold).",
+        "description": "Diagram mapping minimum internal cooking temperatures 165, 155, 145, and 135 degrees Fahrenheit alongside the 2-hour plus 4-hour two-stage cooling timeline, 165-degree 2-hour reheating, and 4-hour hot / 6-hour cold TPHC rules.",
+        "orderedLabels": [
+          "Cooking Ladder, Two-Stage Cooling & TPHC Controls",
+          "Minimum Internal Cooking Temps",
+          "165°F (<1s): Poultry, Stuffed, Reheat TCS",
+          "155°F (17s): Ground/Injected Meat, Hot Eggs",
+          "145°F (15s): Seafood, Steaks, Immed. Eggs",
+          "145°F (4 min): Beef, Pork, Veal, Lamb Roasts",
+          "135°F: Plant Foods & Comm. RTE Hot-Hold",
+          "Cooling, Reheating & TPHC Rules",
+          "Cool Stage 1: 135°F -> 70°F within 2 Hours",
+          "Cool Stage 2: 70°F -> 41°F within 4 Hours (6h)",
+          "Reheat Hot Hold: 165°F (15s) within 2 Hours",
+          "TPHC Hot: 4h (>=135°F start) -> Discard",
+          "TPHC Cold: 6h (<=41°F start, NEVER >70°F)"
+        ],
+        "orderedText": "Title: Minimum Internal Cooking Ladder, Two-Stage Cooling & TPHC Windows\n\nCaption: Visual decision ladder pairing all 4 minimum internal cooking temperatures (135/145/155/165°F) with two-stage cooling (2h+4h=6h), reheating (165°F/2h), and TPHC (4h hot / 6h cold).\n\nDescription: Diagram mapping minimum internal cooking temperatures 165, 155, 145, and 135 degrees Fahrenheit alongside the 2-hour plus 4-hour two-stage cooling timeline, 165-degree 2-hour reheating, and 4-hour hot / 6-hour cold TPHC rules.\n\nDiagram labels in source reading order:\n1. Cooking Ladder, Two-Stage Cooling & TPHC Controls\n2. Minimum Internal Cooking Temps\n3. 165°F (<1s): Poultry, Stuffed, Reheat TCS\n4. 155°F (17s): Ground/Injected Meat, Hot Eggs\n5. 145°F (15s): Seafood, Steaks, Immed. Eggs\n6. 145°F (4 min): Beef, Pork, Veal, Lamb Roasts\n7. 135°F: Plant Foods & Comm. RTE Hot-Hold\n8. Cooling, Reheating & TPHC Rules\n9. Cool Stage 1: 135°F -> 70°F within 2 Hours\n10. Cool Stage 2: 70°F -> 41°F within 4 Hours (6h)\n11. Reheat Hot Hold: 165°F (15s) within 2 Hours\n12. TPHC Hot: 4h (>=135°F start) -> Discard\n13. TPHC Cold: 6h (<=41°F start, NEVER >70°F)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "0ff4ccb675793c58089386c5c818fe307b9ba49acd0416dcd0b1476f92c95e6c",
+        "legacyMetadata": "39b5d6498d60f7c2f7053897f2ebe7d8fad2b6ef17bd664715b949a380c2ea17",
+        "nativeVector": "29722800d1540ed5f159f1112ab9e41170f4de64d9f2b26d2089310478a6b81a",
+        "orderedLabels": "09b690db2dd8cc8bf4f1fa04007b2aeeda2063d868526d2c1f755beb9472f071",
+        "completeTextAlternative": "a0638eb9e1480d172e76c3708ca1351d23743f21af0561d81fd013de4ec7e3d8"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ss-diag-04-sanitizing-haccp-ipm",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ss-diag-04-sanitizing-haccp-ipm@ss-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/servsafe_manager_foundation_pilot_learning_library.json#diagrams/ss-diag-04-sanitizing-haccp-ipm",
+      "title": "Sanitizer Matrix, 3-Compartment Sink, Air Gaps & 7 HACCP Principles",
+      "caption": "Visual operations guide detailing Chlorine/Iodine/Quats ppm & contact times, high-temp 180°F/160°F dishmachines, Air Gap backflow defense, IPM, and the 7 HACCP principles.",
+      "description": "Diagram listing sanitizer specifications for Chlorine 50-99 ppm 7s, Iodine 12.5-25 ppm 30s, Quats 200-400 ppm 30s, high-temp 180 degree rinse and 160 degree utensil surface, Air Gap backflow defense, IPM pillars, and the 7 HACCP principles.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Sanitizing Parameters, IPM, Plumbing & 7 HACCP Steps"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Chemical & Thermal Sanitizing"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Chlorine: 50–99 ppm · >=75°F · >=7s"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Iodine: 12.5–25 ppm · >=68°F · >=30s"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Quats: 200–400 ppm · >=75°F · >=30s"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "174"
+            },
+            "text": "3-Comp Wash >=110°F · High-Temp 180°F/160°F"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Air-Dry Inverted · Sanitize Continuous Gear Every 4h"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "IPM, Facility & 7 HACCP Principles"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "1. Hazard Analysis · 2. CCPs · 3. Critical Limits"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "4. Monitor · 5. Corrective Action · 6. Verify"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "7. Recordkeeping & Documentation"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "174"
+            },
+            "text": "Air Gap = Best Backflow Block · 50/20/10 fc"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "IPM: Deny Access · Deny Food/Shelter · Licensed PCO"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Sanitizing Parameters, IPM, Plumbing & 7 HACCP Steps"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Chemical & Thermal Sanitizing"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Chlorine: 50–99 ppm · >=75°F · >=7s"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Iodine: 12.5–25 ppm · >=68°F · >=30s"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Quats: 200–400 ppm · >=75°F · >=30s"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "3-Comp Wash >=110°F · High-Temp 180°F/160°F"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Air-Dry Inverted · Sanitize Continuous Gear Every 4h"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "IPM, Facility & 7 HACCP Principles"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "1. Hazard Analysis · 2. CCPs · 3. Critical Limits"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "4. Monitor · 5. Corrective Action · 6. Verify"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "7. Recordkeeping & Documentation"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Air Gap = Best Backflow Block · 50/20/10 fc"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "IPM: Deny Access · Deny Food/Shelter · Licensed PCO"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Sanitizer Matrix, 3-Compartment Sink, Air Gaps & 7 HACCP Principles",
+        "caption": "Visual operations guide detailing Chlorine/Iodine/Quats ppm & contact times, high-temp 180°F/160°F dishmachines, Air Gap backflow defense, IPM, and the 7 HACCP principles.",
+        "description": "Diagram listing sanitizer specifications for Chlorine 50-99 ppm 7s, Iodine 12.5-25 ppm 30s, Quats 200-400 ppm 30s, high-temp 180 degree rinse and 160 degree utensil surface, Air Gap backflow defense, IPM pillars, and the 7 HACCP principles.",
+        "orderedLabels": [
+          "Sanitizing Parameters, IPM, Plumbing & 7 HACCP Steps",
+          "Chemical & Thermal Sanitizing",
+          "Chlorine: 50–99 ppm · >=75°F · >=7s",
+          "Iodine: 12.5–25 ppm · >=68°F · >=30s",
+          "Quats: 200–400 ppm · >=75°F · >=30s",
+          "3-Comp Wash >=110°F · High-Temp 180°F/160°F",
+          "Air-Dry Inverted · Sanitize Continuous Gear Every 4h",
+          "IPM, Facility & 7 HACCP Principles",
+          "1. Hazard Analysis · 2. CCPs · 3. Critical Limits",
+          "4. Monitor · 5. Corrective Action · 6. Verify",
+          "7. Recordkeeping & Documentation",
+          "Air Gap = Best Backflow Block · 50/20/10 fc",
+          "IPM: Deny Access · Deny Food/Shelter · Licensed PCO"
+        ],
+        "orderedText": "Title: Sanitizer Matrix, 3-Compartment Sink, Air Gaps & 7 HACCP Principles\n\nCaption: Visual operations guide detailing Chlorine/Iodine/Quats ppm & contact times, high-temp 180°F/160°F dishmachines, Air Gap backflow defense, IPM, and the 7 HACCP principles.\n\nDescription: Diagram listing sanitizer specifications for Chlorine 50-99 ppm 7s, Iodine 12.5-25 ppm 30s, Quats 200-400 ppm 30s, high-temp 180 degree rinse and 160 degree utensil surface, Air Gap backflow defense, IPM pillars, and the 7 HACCP principles.\n\nDiagram labels in source reading order:\n1. Sanitizing Parameters, IPM, Plumbing & 7 HACCP Steps\n2. Chemical & Thermal Sanitizing\n3. Chlorine: 50–99 ppm · >=75°F · >=7s\n4. Iodine: 12.5–25 ppm · >=68°F · >=30s\n5. Quats: 200–400 ppm · >=75°F · >=30s\n6. 3-Comp Wash >=110°F · High-Temp 180°F/160°F\n7. Air-Dry Inverted · Sanitize Continuous Gear Every 4h\n8. IPM, Facility & 7 HACCP Principles\n9. 1. Hazard Analysis · 2. CCPs · 3. Critical Limits\n10. 4. Monitor · 5. Corrective Action · 6. Verify\n11. 7. Recordkeeping & Documentation\n12. Air Gap = Best Backflow Block · 50/20/10 fc\n13. IPM: Deny Access · Deny Food/Shelter · Licensed PCO"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "e9ce188c68218c00abcc71d0e49a311b45eedba09ff685aa91f720bf4a9253d7",
+        "legacyMetadata": "4582f0534502d9e907284e37863b89f138b71ad609eb231ef3af4bb7ae2923c6",
+        "nativeVector": "3fc773cbe6c997a9e3d6547b8125418e2f38f263cb00ff7f128dfa1c3ea7dd6e",
+        "orderedLabels": "3dd5559af1b48a81dfde3f2e7b6e39d31aafe705a7702502cc912c0c3dc1ddb9",
+        "completeTextAlternative": "c4d87006d15446da165cd5ebe437cd74b919f45fbd24a73a3877748a060d427d"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

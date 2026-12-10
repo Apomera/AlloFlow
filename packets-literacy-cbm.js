@@ -118,6 +118,29 @@
     var btn = $('lit-cbm-undo');
     if (btn) btn.disabled = !litLive.undoStack.length;
   }
+  // 2026-12-09: RAN timing (#f-lit-ran-stop): '' runs to the end of the grid; 60/120/180 stops the stopwatch then.
+  function ranStopNow() {
+    if (litKindNow() !== 'RAN') return 0;
+    var v = Number(($('f-lit-ran-stop') && $('f-lit-ran-stop').value) || 0);
+    return isFinite(v) && v > 0 ? v : 0;
+  }
+  // Why a check has no score, in a few words.
+  function noScoreText(reason) {
+    return reason === 'needs_last_item' ? 'No score yet (tap the last item the student named)'
+      : reason === 'stopped_early' ? 'No score (the grid was not finished)' : 'No score (under 20 seconds)';
+  }
+  function litStopLimit(fd) {
+    if (!fd) return null;
+    if (fd.kind === 'RAN') return ranStopNow() || null;
+    return fd.timeLimitS || null;
+  }
+  function ranStopWords(sec) {
+    return sec % 60 === 0 ? ((sec / 60) + (sec === 60 ? ' minute' : ' minutes')) : (sec + ' seconds');
+  }
+  // 2026-12-09: what the student names in RAN (#f-lit-ran-type). It follows the grade until the teacher picks one.
+  var ranTypePicked = false;
+  var RAN_CAUTION = 'Caution: more than 1 in 10 were named wrong, so read this score with care.';
+  function ranTypeNow() { return litKindNow() === 'RAN' && $('f-lit-ran-type') ? $('f-lit-ran-type').value : ''; }
   function currentLitLiveScore() {
     var fd = litLive.formData;
     if (!fd || !builder || typeof builder.scoreLiteracyCbmTapState !== 'function') return null;
@@ -128,6 +151,7 @@
       missedMap: litLive.missedMap,
       lastAttemptedIndex: litLive.lastAttemptedIndex >= 0 ? litLive.lastAttemptedIndex : undefined,
       elapsedSec: secForScore,
+      stopAtS: ranStopNow(),
     });
   }
   function litKindNow() { return ($('f-lit-kind') && $('f-lit-kind').value) || 'ORF'; }
@@ -152,13 +176,14 @@
   function drawLitTimerDisplay() {
     var fd = litLive.formData;
     var limit = fd && fd.timeLimitS ? fd.timeLimitS : null;
+    var stopAt = litStopLimit(fd);
     var shownSec = limit ? Math.max(0, limit - litLive.elapsedSec) : litLive.elapsedSec;
     var disp = $('lit-cbm-timer-display');
     setText('lit-cbm-timer-display', formatClockSec(shownSec));
     if (disp) {
       var tState = 'ready';
-      if (limit && litLive.elapsedSec >= limit) tState = 'done';
-      else if (litLive.running) tState = (limit && shownSec <= 10) ? 'warning' : 'running';
+      if (stopAt && litLive.elapsedSec >= stopAt) tState = 'done';
+      else if (litLive.running) tState = (stopAt && (stopAt - litLive.elapsedSec) <= 10) ? 'warning' : 'running';
       else if (litLive.elapsedSec > 0) tState = 'paused';
       disp.setAttribute('data-timer-state', tState);
     }
@@ -209,13 +234,15 @@
     var maxCount = Number(fd.totalCount) || totalItems;
     var base = '';
     if (fd.kind === 'ORF') {
-      base = 'Probe: ' + totalItems + ' words across ' + totalLines + ' lines \u00b7 60s fluency target (prorated if finished in 20\u201359s).';
+      base = 'This sheet: ' + totalItems + ' words across ' + totalLines + ' lines \u00b7 60s fluency target (prorated if finished in 20\u201359s).';
     } else if (fd.kind === 'NWF') {
-      base = 'Probe: ' + totalItems + ' pseudowords (' + maxCount + ' max CLS) across ' + totalLines + ' lines \u00b7 60s target.';
+      base = 'This sheet: ' + totalItems + ' pseudowords (' + maxCount + ' max CLS) across ' + totalLines + ' lines \u00b7 60s target.';
     } else if (fd.kind === 'LNF') {
-      base = 'Probe: ' + totalItems + ' letters across ' + totalLines + ' lines \u00b7 60s target.';
+      base = 'This sheet: ' + totalItems + ' letters across ' + totalLines + ' lines \u00b7 60s target.';
     } else {
-      base = 'Probe: ' + totalItems + ' items across ' + totalLines + ' lines \u00b7 untimed stopwatch (scored in seconds \u2014 lower is faster).';
+      base = 'This sheet: ' + totalItems + ' items across ' + totalLines + ' lines \u00b7 ' + (ranStopNow()
+        ? ('stopwatch, stops at ' + ranStopWords(ranStopNow()) + ' if not done (seconds if done, items per minute if stopped).')
+        : 'stopwatch (scored in seconds \u2014 lower is faster).');
     }
     var reached = fd.kind === 'NWF'
       ? (scored && typeof scored.wordsAttempted === 'number' ? scored.wordsAttempted : 0)
@@ -245,7 +272,7 @@
     if (syncInputs) syncLitLiveToInputs(scored, !!isReset);
     if (!host) return;
     host.textContent = '';
-    var rateText = scored.rate != null ? (scored.rate + ' ' + scored.unitLabel) : 'No score (under 20 seconds)';
+    var rateText = scored.rate != null ? (scored.rate + ' ' + scored.unitLabel) : noScoreText(scored.noScoreReason);
     var mainLine = 'Live score: ' + rateText + ' \u00b7 ' + scored.accuracyPct + '% accuracy (' + scored.correct + ' of ' + scored.attempted + ')';
     if (fd.kind === 'ORF') {
       mainLine += ' \u00b7 Sub ' + scored.miscues.sub + ', Om ' + scored.miscues.om + ', Ins ' + scored.miscues.ins + ', Told ' + scored.miscues.told + ', SC ' + scored.miscues.sc;
@@ -253,6 +280,7 @@
       mainLine += ' \u00b7 ' + scored.wordsAttempted + ' words reached \u00b7 ' + (scored.wwr || 0) + ' WWR';
     }
     host.appendChild(el('span', 'count-line', mainLine + '.'));
+    if (scored.manyErrors) host.appendChild(el('span', 'hint', ' ' + RAN_CAUTION));
     if (fd.instructionalReference && fd.instructionalReference.displayText) {
       host.appendChild(el('span', 'hint', fd.instructionalReference.displayText));
     }
@@ -438,7 +466,7 @@
       } else if (fd.kind === 'NWF') {
         setText('lit-cbm-timer-hint', 'Start the 60-second timer when the student begins. Use Whole Word Missed, Partial CLS (tap to cycle 1 to 3 missed sounds), WWR for whole words read, or Set Last Item.');
       } else if (fd.kind === 'RAN') {
-        setText('lit-cbm-timer-hint', 'Stopwatch counts up from 00:00. Stop when the student finishes item 50. Click any missed item, or use Set Last Item (or right-click).');
+        setText('lit-cbm-timer-hint', 'Do the practice row first. If the student cannot name all five, stop and do not score this check. Then start the stopwatch, and stop it when the student finishes item 50.' + (ranStopNow() ? (' If they are not done at ' + ranStopWords(ranStopNow()) + ', the stopwatch stops: tap the last item named.') : '') + ' Click any missed item, or use Set Last Item (or right-click).');
       } else {
         setText('lit-cbm-timer-hint', 'Start the 60-second timer when the student begins. Click any missed item, or use Set Last Item (or right-click) to record the last item reached.');
       }
@@ -452,7 +480,7 @@
     if (!builder || typeof builder.getLiteracyCbmFormData !== 'function') return;
     var kind = litKindNow(), grade = litGradeNow(), form = litFormNow();
     if (!grade || !form) { litLive.formData = null; return; }
-    try { litLive.formData = builder.getLiteracyCbmFormData({ kind: kind, grade: grade, form: form }); }
+    try { litLive.formData = builder.getLiteracyCbmFormData({ kind: kind, grade: grade, form: form, ranType: ranTypeNow() }); }
     catch (_) { litLive.formData = null; }
     resetLitLiveCompanion(!!resetInputs);
   }
@@ -460,14 +488,14 @@
     if (!litLive.running) return;
     litLive.elapsedSec += 1;
     var fd = litLive.formData;
-    var limit = fd && fd.timeLimitS;
+    var limit = litStopLimit(fd);
     if (limit && litLive.elapsedSec >= limit) {
       litLive.elapsedSec = limit;
       stopLitTimer();
       clearLitHesitation();
       litLive.mode = 'last';
       drawLitModeBar();
-      setText('lit-cbm-timer-alert', 'Time is up (' + limit + ' seconds). Tap the last item the student read.');
+      setText('lit-cbm-timer-alert', 'Time is up (' + limit + ' seconds). Tap the last item the student ' + (fd.kind === 'RAN' ? 'named' : 'read') + '.');
       show('lit-cbm-timer-alert', true);
       playLitEndChime();
     } else if (fd && fd.kind === 'ORF') {
@@ -484,7 +512,7 @@
     if (litLive.running) return;
     clearLitTimerAlert();
     clearLitHesitation();
-    var limit = litLive.formData && litLive.formData.timeLimitS;
+    var limit = litStopLimit(litLive.formData);
     if (limit && litLive.elapsedSec >= limit) litLive.elapsedSec = 0;
     litLive.running = true;
     litLive.timerId = window.setInterval(onLitClockStep, 1000);
@@ -564,12 +592,14 @@
       kind: kind,
       grade: grade,
       form: form,
+      ranType: ranTypeNow(),
       learner: ($('f-lit-learner') && $('f-lit-learner').value) || '',
       examiner: ($('f-lit-examiner') && $('f-lit-examiner').value) || '',
       date: ($('f-lit-date') && $('f-lit-date').value) || '',
       attempted: Number(($('f-lit-attempted') && $('f-lit-attempted').value) || 0),
       errors: Math.max(typedErrors, miscueSum),
       elapsedS: elapsedS,
+      stopAtS: ranStopNow(),
       substitutions: subVal,
       omissions: omVal,
       insertions: insVal,
@@ -585,11 +615,21 @@
     try {
       var res = buildCurrentResultJson();
       var sm = res.summary;
-      var scoreText = sm.score != null ? (sm.score + ' ' + sm.unitLabel) : 'No score (under 20 seconds)';
-      setText('lit-cbm-score-preview', 'Score: ' + scoreText + ' \u00b7 ' + sm.correct + ' correct of ' + sm.attempted + ' (' + sm.accuracyPct + '% accuracy)' + (sm.prorated ? ' \u00b7 prorated' : '') + '.');
+      var scoreText = sm.score != null ? (sm.score + ' ' + sm.unitLabel) : noScoreText(sm.noScoreReason);
+      setText('lit-cbm-score-preview', 'Score: ' + scoreText + ' \u00b7 ' + sm.correct + ' correct of ' + sm.attempted + ' (' + sm.accuracyPct + '% accuracy)' + (sm.prorated ? ' \u00b7 prorated' : '') + '.' + (sm.manyErrors ? ' ' + RAN_CAUTION : ''));
     } catch (err) {
-      setText('lit-cbm-score-preview', err && err.message === 'Enter completion seconds to score RAN.' ? err.message : '');
+      setText('lit-cbm-score-preview', err && /to score RAN\.$/.test(err.message) ? err.message : '');
     }
+  }
+  function syncLitRanStopUi(kind) {
+    var isRan = kind === 'RAN';
+    ['f-lit-ran-stop-label', 'f-lit-ran-stop', 'f-lit-ran-type-label', 'f-lit-ran-type', 'f-lit-ran-type-hint'].forEach(function (id) { if ($(id)) $(id).hidden = !isRan; });
+    // 2026-12-09: these five count reading errors, and only ORF uses them.
+    ['f-lit-sub', 'f-lit-om', 'f-lit-ins', 'f-lit-sc', 'f-lit-told'].forEach(function (id) {
+      var box = $(id) && $(id).closest('.field');
+      if (box) box.hidden = kind !== 'ORF';
+    });
+    if ($('f-lit-ran-stop-hint')) $('f-lit-ran-stop-hint').hidden = !(isRan && ranStopNow());
   }
   function syncLitCbmControls(keepGrade, resetInputs) {
     if (!litCatalog) return;
@@ -605,7 +645,12 @@
     var forms = litFormsFor(kind, grade);
     var form = fillSelect($('f-lit-form'), forms.map(function (f) { return [f.form, 'Form ' + f.form]; }), true);
     var chosen = forms.filter(function (f) { return f.form === form; })[0] || forms[0];
-    if (chosen) {
+    var ranTypeSel = $('f-lit-ran-type');
+    if (kind === 'RAN' && ranTypeSel && !ranTypePicked) ranTypeSel.value = (builder.RAN_TYPE_FOR_GRADE && builder.RAN_TYPE_FOR_GRADE[grade]) || 'letters';
+    syncLitRanStopUi(kind);
+    if (chosen && kind === 'RAN') {
+      setText('lit-cbm-info', 'RAN form ' + form + ': ' + chosen.totalCount + ' ' + (ranTypeNow() || 'items') + '. Stopwatch' + (ranStopNow() ? ', stops at ' + ranStopWords(ranStopNow()) + ' if not done' : ', scored in seconds') + '.');
+    } else if (chosen) {
       var timeNote = chosen.timeLimitS ? (chosen.timeLimitS + ' seconds') : 'Untimed (record total seconds)';
       setText('lit-cbm-info', chosen.title + ' \u00b7 ' + chosen.totalCount + ' max (' + chosen.unitLabel + ') \u00b7 ' + timeNote + '.');
     } else {
@@ -618,7 +663,7 @@
     if (fuBtn) {
       fuBtn.textContent = kind === 'ORF'
         ? 'Make Read-Along practice'
-        : (kind === 'NWF' ? 'Make Word Sounds practice' : 'Make Symbol Runner practice');
+        : (kind === 'NWF' ? 'Make phonics and sound practice' : 'Make quick-naming practice');
     }
     loadLitLiveForm(!!resetInputs);
     updateLitScorePreview();
@@ -633,6 +678,8 @@
         learner: ($('f-lit-learner') && $('f-lit-learner').value) || '',
         examiner: ($('f-lit-examiner') && $('f-lit-examiner').value) || '',
         date: ($('f-lit-date') && $('f-lit-date').value) || '',
+        stopAtS: ranStopNow(),
+        ranType: ranTypeNow(),
       });
       var styledHtml = applyLitHtmlFont(sheet.html, fontEntry.id);
       var url = URL.createObjectURL(new Blob([styledHtml], { type: 'text/html;charset=utf-8' }));
@@ -652,12 +699,13 @@
     }
     try {
       var kind = litKindNow(), grade = litGradeNow(), form = litFormNow(), pageSize = litPageSizeNow(), fontEntry = printFontEntry(litFontNow());
-      var formData = typeof builder.getLiteracyCbmFormData === 'function' ? builder.getLiteracyCbmFormData({ kind: kind, grade: grade, form: form }) : null;
+      var formData = typeof builder.getLiteracyCbmFormData === 'function' ? builder.getLiteracyCbmFormData({ kind: kind, grade: grade, form: form, ranType: ranTypeNow() }) : null;
       var result = docxMod.buildLiteracyCbmDocx({
         kind: kind,
         grade: grade,
         form: form,
         formData: formData,
+        stopAtS: ranStopNow(),
         pageSize: pageSize,
         fontFamily: fontEntry.docx,
         learner: ($('f-lit-learner') && $('f-lit-learner').value) || '',
@@ -779,11 +827,12 @@
     if (examiner) meta.push('Examiner: ' + examiner);
     if (dt) meta.push('Date: ' + dt);
     if (meta.length) lines.push(meta.join(' \u00b7 '));
-    var scoreText = sm.score != null ? (sm.score + ' ' + sm.unitLabel) : 'No score (under 20 seconds)';
+    var scoreText = sm.score != null ? (sm.score + ' ' + sm.unitLabel) : noScoreText(sm.noScoreReason);
     var elapsedS = (res && res.payload && res.payload.score && res.payload.score.elapsedS != null)
       ? res.payload.score.elapsedS
       : (sm.elapsedS != null ? sm.elapsedS : readLitElapsedSeconds(kind));
     lines.push('Score: ' + scoreText + ' \u00b7 ' + sm.correct + ' of ' + sm.attempted + ' correct (' + sm.accuracyPct + '% accuracy) \u00b7 ' + elapsedS + 's' + (sm.prorated ? ' (prorated)' : ''));
+    if (sm.manyErrors) lines.push(RAN_CAUTION);
     if (kind === 'ORF') {
       lines.push('Miscues: Sub ' + Number(($('f-lit-sub') && $('f-lit-sub').value) || 0)
         + ', Om ' + Number(($('f-lit-om') && $('f-lit-om').value) || 0)
@@ -846,6 +895,10 @@
     ['ht', 'Family note: Haitian Creole / Krey\u00f2l Ayisyen'],
     ['sw', 'Family note: Swahili / Kiswahili'],
     ['fa', 'Family note: Farsi / \u0641\u0627\u0631\u0633\u06cc'],
+    ['ln', 'Family note: Lingala / Ling\u00e1la'],
+    ['rw', 'Family note: Kinyarwanda / Ikinyarwanda'],
+    ['rn', 'Family note: Kirundi / Ikirundi'],
+    ['ps', 'Family note: Pashto / \u067e\u069a\u062a\u0648'],
   ];
   function buildLitConferenceDocxModel() {
     var kind = litKindNow(), grade = litGradeNow(), form = litFormNow();
@@ -861,7 +914,7 @@
     var elapsedS = (res && res.payload && res.payload.score && res.payload.score.elapsedS != null)
       ? res.payload.score.elapsedS
       : (sm.elapsedS != null ? sm.elapsedS : readLitElapsedSeconds(kind));
-    var scoreText = sm.score != null ? (sm.score + ' ' + sm.unitLabel) : 'No score (under 20 seconds)';
+    var scoreText = sm.score != null ? (sm.score + ' ' + sm.unitLabel) : noScoreText(sm.noScoreReason);
     var measureTitle = ((fd && fd.name) || kind) + ' \u2014 ' + ((fd && fd.title) || ('Grade ' + grade)) + ' (Form ' + form + ')';
     var rowNotes = [];
     if (kind === 'ORF') {
@@ -873,6 +926,7 @@
     } else if (kind === 'NWF' && liveScore && typeof liveScore.wwr === 'number') {
       rowNotes.push('Whole words read (WWR): ' + liveScore.wwr);
     }
+    if (sm.manyErrors) rowNotes.push(RAN_CAUTION);
     if (sm.prorated) rowNotes.push('Prorated from ' + elapsedS + 's');
     var missedLabels = (liveScore && Array.isArray(liveScore.missedItems) ? liveScore.missedItems : [])
       .slice(0, 12)
@@ -915,7 +969,7 @@
       }],
       summary: { students: 1, files: 1, dateRange: dt },
       notesPrompt: true,
-      credits: ['Informal classroom CBM progress check generated offline without AI.'],
+      credits: ['Informal classroom CBM progress check, made offline on this device.'],
     };
   }
   function downloadLitConferenceDocx() {
@@ -1114,7 +1168,7 @@
     }
     var kind = litKindNow(), grade = litGradeNow(), form = litFormNow();
     var fd = litLive.formData || (builder && typeof builder.getLiteracyCbmFormData === 'function'
-      ? builder.getLiteracyCbmFormData({ kind: kind, grade: grade, form: form }) : null);
+      ? builder.getLiteracyCbmFormData({ kind: kind, grade: grade, form: form, ranType: ranTypeNow() }) : null);
     var learner = String(($('f-lit-learner') && $('f-lit-learner').value) || '').replace(/\s+/g, ' ').trim().slice(0, 40);
     var studentCodes = learner ? [learner] : [];
     var liveScore = fd ? currentLitLiveScore() : null;
@@ -1162,7 +1216,7 @@
         studentCodes: studentCodes,
         focusSummary: 'Blending and sound mapping practice after ' + ((fd && fd.title) || 'NWF check'),
       }, 'packets-make.html').catch(function (err) {
-        setText('lit-cbm-problem', 'Could not open Word Sounds (' + said(err) + ').');
+        setText('lit-cbm-problem', 'Could not open phonics and sound practice (' + said(err) + ').');
       });
       return;
     }
@@ -1172,8 +1226,10 @@
       var s = String(v || '').trim();
       if (s && syms.indexOf(s) < 0 && syms.length < 24) syms.push(s);
     };
-    missed.forEach(function (m) { pushSym(typeof m === 'string' ? m : (m && (m.item || m.label || m.letter || m.word))); });
-    if (syms.length < 4 && fd && Array.isArray(fd.items)) {
+    // 2026-12-09: a picture's name is a word to read, so it is not sent as a symbol to name.
+    var namesPictures = !!(fd && fd.ranType === 'pictures');
+    if (!namesPictures) missed.forEach(function (m) { pushSym(typeof m === 'string' ? m : (m && (m.item || m.label || m.letter || m.word))); });
+    if (!namesPictures && syms.length < 4 && fd && Array.isArray(fd.items)) {
       fd.items.forEach(function (it) { if (syms.length < 16) pushSym(it.label || it.letter); });
     }
     handoff.redirectDraft({
@@ -1184,7 +1240,7 @@
       studentCodes: studentCodes,
       focusSummary: kind + ' rapid naming practice' + (missed.length ? (' (' + missed.length + ' flagged items)') : ''),
     }, 'packets-symbol-runner.html').catch(function (err) {
-      setText('lit-cbm-problem', 'Could not open Symbol Runner (' + said(err) + ').');
+      setText('lit-cbm-problem', 'Could not open quick-naming practice (' + said(err) + ').');
     });
   }
   function applyHashSelection() {
@@ -1236,6 +1292,8 @@
     }
     if ($('f-lit-kind')) $('f-lit-kind').addEventListener('change', function () { syncLitCbmControls(false, true); });
     if ($('f-lit-grade')) $('f-lit-grade').addEventListener('change', function () { syncLitCbmControls(true, true); });
+    if ($('f-lit-ran-type')) $('f-lit-ran-type').addEventListener('change', function () { ranTypePicked = true; syncLitCbmControls(true, true); });
+    if ($('f-lit-ran-stop')) $('f-lit-ran-stop').addEventListener('change', function () { syncLitCbmControls(true, true); });
     if ($('f-lit-form')) $('f-lit-form').addEventListener('change', function () { syncLitCbmControls(true, true); });
     if ($('lit-cbm-download')) $('lit-cbm-download').addEventListener('click', downloadLitExaminerSheet);
     if ($('lit-cbm-download-docx')) $('lit-cbm-download-docx').addEventListener('click', downloadLitExaminerDocx);

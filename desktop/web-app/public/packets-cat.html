@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
-<title>Adaptive Word Reading Check</title>
+<title>Word Reading Check</title>
 <meta name="description" content="A short adaptive word reading check across eight decoding steps, drawing from 960 words, spoken by a computer voice, across ten pre-loaded mixed-level audio pools. Runs without AI. No account.">
 <link rel="icon" type="image/svg+xml" href="packets-mark.svg">
 <link rel="stylesheet" href="packets.css">
@@ -32,33 +32,47 @@
       <span id="product-name">AlloFlow Packets</span>
     </a>
     <details class="top-menu">
-      <summary>Switch maker</summary>
+      <summary>All tools</summary>
       <nav aria-label="Other Packets tools">
-        <span class="top-menu-label" aria-hidden="true">Core Practice &amp; Checks</span>
-        <a href="packets-make.html">Word Sounds</a>
-        <a href="packets-sound-check.html">Sound Skills Check</a>
-        <a href="packets-cat.html" aria-current="page">Word Reading CAT</a>
-        <a href="packets-vocab.html">Vocabulary</a>
-        <a href="packets-math-practice.html">Math Fact Practice</a>
-        <a href="packets-check.html">Math Check</a>
-        <a href="packets-read-along.html">Read-Along</a>
-        <a href="packets-symbol-runner.html">Symbol Runner</a>
-        <span class="top-menu-label" aria-hidden="true">Choice, Reading &amp; STEM</span>
-        <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-        <a href="packets-maze.html">Maze Reading</a>
-        <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-        <a href="packets-stem-lab.html">STEM quick checks</a>
-        <span class="top-menu-label" aria-hidden="true">Access, Life Skills &amp; SEL</span>
-        <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
-        <a href="packets-aac.html">AAC Boards</a>
-        <a href="packets-sel.html">Focus &amp; UDL Toolkits</a>
-        <span class="top-menu-label" aria-hidden="true">Playlists, Library &amp; Results</span>
-        <a href="packets-playlist.html">Unit Playlists</a>
-        <a href="packets-packs.html">Starter Pack Library</a>
-        <a href="packets-compile.html">Compile Activity</a>
-        <a href="packets-present-export.html">Present &amp; print</a>
-        <a href="packets-results.html">Add up results</a>
-        <a href="packets-qr.html">Collect by sealed QR</a>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+          <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+          <a href="packets-make.html">Phonics &amp; Sounds</a>
+          <a href="packets-sound-check.html">Sound Skills Check</a>
+          <a href="packets-cat.html" aria-current="page">Word Reading Check</a>
+          <a href="packets-symbol-runner.html">Quick Naming</a>
+          <a href="packets-maze.html">Maze Reading</a>
+          <a href="packets-read-along.html">Read-Along</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+          <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+          <a href="packets-vocab.html">Vocabulary</a>
+          <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+          <a href="packets-present-export.html">Present &amp; print</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+          <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+          <a href="packets-math-practice.html">Math Fact Practice</a>
+          <a href="packets-check.html">Math Check</a>
+          <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+          <a href="packets-stem-lab.html">STEM quick checks</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+          <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+          <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+          <a href="packets-aac.html">AAC Boards</a>
+          <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+          <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+          <a href="packets-packs.html">Starter Pack Library</a>
+          <a href="packets-playlist.html">Unit Playlists</a>
+          <a href="packets-compile.html">Bring In from AlloFlow</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+          <span class="top-menu-label" id="top-menu-g6">Results</span>
+          <a href="packets-results.html">Add up results</a>
+          <a href="packets-qr.html">Collect results by QR code</a>
+        </div>
       </nav>
     </details>
     <a class="top-link" href="packets-sound-skills-guide.html">How sound skills grow</a>
@@ -85,9 +99,9 @@
 <main id="main" tabindex="-1" class="maker">
   <div class="wrap wrap-narrow">
     <p class="kicker">Informal adaptive decoding check (uncalibrated)</p>
-    <h1>Adaptive Word Reading Check (uncalibrated)</h1>
-    <p class="lead">Find which decoding patterns are already quick and which pattern to teach next in up to 18 words (the check stops sooner when the easiest words are missed), drawing from 960 words, spoken by a computer voice, across ten mixed-level audio pools.</p>
-    <p class="standards-tag">8 developmental decoding steps · CCSS RF.K.3–RF.3.3 · Informal adaptive skill finder, no published scores · <a href="packets-sound-skills-guide.html">Read: How sound skills grow</a></p>
+    <h1>Word Reading Check</h1>
+    <p class="lead">Find which decoding patterns are already quick and which pattern to teach next in up to 18 words (the check stops sooner when the easiest words are missed), drawing from 960 words, spoken by a computer voice, across ten mixed-level word sets. It is not a standardized check.</p>
+    <p class="standards-tag">8 developmental decoding steps · CCSS RF.K.3–RF.3.3 · An informal check that finds where to start; it gives no published scores · <a href="packets-sound-skills-guide.html">Read: How sound skills grow</a></p>
 
     <section id="cat-setup" class="sheet" aria-labelledby="cat-setup-title">
       <h2 id="cat-setup-title">Set up this adaptive check</h2>
@@ -103,22 +117,22 @@
       </div>
       <div class="sc-grid">
         <div class="field">
-          <label for="cat-pool">Audio pool (10 disjoint mixed-level sets)</label>
+          <label for="cat-pool">Word set (10 sets; use a different one next time)</label>
           <select id="cat-pool">
-            <option value="pool-01">Pool 1 (96 words)</option>
-            <option value="pool-02">Pool 2 (96 words)</option>
-            <option value="pool-03">Pool 3 (96 words)</option>
-            <option value="pool-04">Pool 4 (96 words)</option>
-            <option value="pool-05">Pool 5 (96 words)</option>
-            <option value="pool-06">Pool 6 (96 words)</option>
-            <option value="pool-07">Pool 7 (96 words)</option>
-            <option value="pool-08">Pool 8 (96 words)</option>
-            <option value="pool-09">Pool 9 (96 words)</option>
-            <option value="pool-10">Pool 10 (96 words)</option>
+            <option value="pool-01">Set 1 (96 words)</option>
+            <option value="pool-02">Set 2 (96 words)</option>
+            <option value="pool-03">Set 3 (96 words)</option>
+            <option value="pool-04">Set 4 (96 words)</option>
+            <option value="pool-05">Set 5 (96 words)</option>
+            <option value="pool-06">Set 6 (96 words)</option>
+            <option value="pool-07">Set 7 (96 words)</option>
+            <option value="pool-08">Set 8 (96 words)</option>
+            <option value="pool-09">Set 9 (96 words)</option>
+            <option value="pool-10">Set 10 (96 words)</option>
           </select>
         </div>
         <div class="field">
-          <label for="cat-start">Starting decoding step</label>
+          <label for="cat-start">Where to start</label>
           <select id="cat-start">
             <option value="1">Step 1 — Short vowel CVC words</option>
             <option value="2">Step 2 — Consonant digraphs and doubled endings</option>
@@ -156,6 +170,10 @@
           <option value="ht">Kreyòl Ayisyen (Haitian Creole)</option>
           <option value="sw">Kiswahili (Swahili)</option>
           <option value="fa">فارسی / دری (Farsi / Dari)</option>
+          <option value="ln">Lingála (Lingala)</option>
+          <option value="rw">Ikinyarwanda (Kinyarwanda)</option>
+          <option value="rn">Ikirundi (Kirundi)</option>
+          <option value="ps">پښتو (Pashto)</option>
         </select>
         <p class="hint">Adds direction notes for families and students; English decoding words and audio stay in English.</p>
       </div>
@@ -259,7 +277,7 @@
         <button type="button" class="btn btn-primary" id="cat-save-json">Save my results</button>
         <button type="button" class="btn" id="cat-save-csv">Save as spreadsheet (CSV)</button>
         <button type="button" class="btn" id="cat-print-summary">Print summary</button>
-        <a class="btn" href="packets-make.html" id="cat-make-practice">Make Word Sounds practice</a>
+        <a class="btn" href="packets-make.html" id="cat-make-practice">Make phonics and sound practice</a>
         <button type="button" class="btn btn-text" id="cat-restart">Check another student</button>
       </div>
       <p id="cat-done-said" class="hint" role="status"></p>

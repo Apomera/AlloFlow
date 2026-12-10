@@ -40,7 +40,7 @@ describe('image provider "Off"', () => {
 
   it('is wired into the Gemini install, callImagen and the header image route', () => {
     expect(anti).toContain('callGeminiImageEdit = _alloGateImageEditForProviderOff(api.callGeminiImageEdit);');
-    const imagen = slice('  const callImagen = async (prompt, width = 300', '    if (!imageAllowed()) return null;');
+    const imagen = slice('  async function callImagen(prompt, width = 300', '    if (!imageAllowed()) return null;');
     expect(imagen).toContain('if (_alloImageProviderOff()) return false;');
     const route = slice('  const _alloImageRoute = () => {', '  if (typeof window !== \'undefined\') window.__alloImageRoute = _alloImageRoute;');
     expect(route).toContain('_alloImageProviderOff()');

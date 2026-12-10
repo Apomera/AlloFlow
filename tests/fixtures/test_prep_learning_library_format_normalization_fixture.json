@@ -1,0 +1,505 @@
+{
+  "_comment": "Pre-normalization excerpts (HEAD 2026-12-09) of real learning libraries, one diagram per shape, for tests/test_prep_learning_library_format_normalization.test.js. Chapters and unlinked glossary records come from aapc_cpc_foundation_pilot; one id-bearing record from act_foundation_pilot and one X vs. Y record from teas_7_foundation_pilot.",
+  "diagramShapes": {
+    "aapc-cpc-diag-01": "svgMarkup",
+    "clep-diag-01": "svg",
+    "act-diag-s1-english": "top-level nodes/edges",
+    "ap-2d-diagram-01": "spec without format",
+    "gre-diagram-01": "v1 without readingOrder",
+    "aws-diag-01": "asciiDiagram",
+    "sie-diag-01-regulators-macro": "textVisual"
+  },
+  "library": {
+    "schemaVersion": 1,
+    "libraryId": "format-normalization-fixture",
+    "chapters": [
+      {
+        "id": "aapc-cpc-ch-01",
+        "unitId": "aapc-cpc-d1-icd10-guidelines",
+        "title": "Chapter 1: ICD-10-CM Diagnosis Coding Guidelines, Conventions & Sequencing Rules",
+        "sections": [
+          {
+            "id": "aapc-cpc-ch-01-sec-01",
+            "heading": "ICD-10-CM Structure, 7th-Character Placeholders (X), Excludes1 vs. Excludes2 & \"With\" Convention",
+            "keyTerms": [
+              "ICD-10-CM convention",
+              "placeholder X",
+              "Excludes1",
+              "Excludes2",
+              "with presumed linkage"
+            ],
+            "content": "ICD-10-CM codes span 3 to 7 alphanumeric characters (starting with a letter, decimal after character 3). Always code to the highest level of specificity documented; when a code requires a 7th character (such as injury encounter A/D/S) but has fewer than 6 characters, insert the dummy placeholder \"X\" in empty positions (e.g., 5-character base + X + A = 7 characters). Excludes1 means \"NOT CODED HERE!\"—the two conditions are mutually exclusive and generally cannot be reported together (unless proven clinically unrelated). Excludes2 means \"Not included here\"—the patient may have BOTH conditions simultaneously, so report BOTH codes when documented. Under the ICD-10-CM \"with\" convention, conditions linked by \"with\" or \"in\" in the Alphabetic Index (such as diabetes with neuropathy, or hypertension with CKD) are presumed causally related unless the provider explicitly states they are unrelated."
+          },
+          {
+            "id": "aapc-cpc-ch-01-sec-02",
+            "heading": "Outpatient vs. Inpatient Coding Rules: Uncertain Diagnoses, First-Listed & Signs/Symptoms",
+            "keyTerms": [
+              "first-listed diagnosis",
+              "principal diagnosis",
+              "uncertain diagnosis rule",
+              "signs and symptoms",
+              "code first"
+            ],
+            "content": "A core CPC exam boundary separates Outpatient (physician office, clinic, ED, ASC) coding from Inpatient hospital coding. In OUTPATIENT encounters, NEVER code unconfirmed, \"probable,\" \"suspected,\" \"rule out,\" or \"working\" diagnoses as if established—instead, code the confirmed signs, symptoms, or abnormal test findings that prompted the visit to the highest degree of certainty. By contrast, in INPATIENT hospital coding, uncertain diagnoses documented at discharge as \"probable,\" \"suspected,\" or \"likely\" ARE coded as established (except HIV and certain infectious diseases like Zika/COVID-19, which always require confirmation). Never code routine integral signs/symptoms alongside a confirmed definitive diagnosis (e.g., do not separately code cough/fever once confirmed pneumonia explains them), though unrelated symptoms not routinely associated with the disease ARE coded."
+          },
+          {
+            "id": "aapc-cpc-ch-01-sec-03",
+            "heading": "Infectious Disease (Sepsis/HIV), Neoplasms & Endocrine/Diabetes Guidelines",
+            "keyTerms": [
+              "sepsis sequencing",
+              "confirmed HIV",
+              "neoplasm table",
+              "personal history Z85",
+              "diabetes mellitus"
+            ],
+            "content": "Chapter-specific sequencing rules drive high-yield CPC questions. For SEPSIS, sequence the systemic infection code first; if Severe Sepsis (sepsis with acute organ dysfunction) is present, sequence systemic infection -> severe sepsis code -> specific acute organ dysfunction(s) (minimum 2–3 codes). For HIV, code ONLY confirmed cases; if admitted for an HIV-related illness, sequence symptomatic HIV first followed by the related condition, whereas if treated for an unrelated injury (e.g., fractured wrist), sequence the injury first and HIV second. For NEOPLASMS, consult the Neoplasm Table (Primary, Secondary/Metastatic, Ca in Situ, Benign, Uncertain, Unspecified) AFTER verifying morphology in the Alphabetic Index; if treatment targets strictly a metastatic site, sequence secondary malignancy first; once a primary tumor is completely excised with NO ongoing directed treatment, use a Personal History of Malignancy Z-code instead of active cancer. For DIABETES, default to Type 2 when type is unspecified, and add long-term insulin/oral hypoglycemic Z-codes for Type 2 (never add insulin Z-code for Type 1, which inherently requires insulin)."
+          },
+          {
+            "id": "aapc-cpc-ch-01-sec-04",
+            "heading": "Circulatory (Hypertension/CKD/HF, Acute MI), Respiratory & Obstetrics Guidelines",
+            "keyTerms": [
+              "hypertensive CKD",
+              "acute myocardial infarction",
+              "4-week MI window",
+              "trimester specificity",
+              "chapter 15 priority"
+            ],
+            "content": "In Circulatory coding, ICD-10-CM presumes a causal relationship (\"with\" convention) between Hypertension and Chronic Kidney Disease (CKD) and/or Heart Failure (HF), requiring combination hypertensive heart/CKD codes PLUS additional codes for specific CKD stage (1–5/ESRD) and specific type of heart failure. An Acute Myocardial Infarction (AMI) remains coded as acute for 4 weeks (28 days) from onset (subsequent MI code if a new MI strikes within those 4 weeks; old/healed MI after 4 weeks without ongoing acute care). In Respiratory coding, distinguish acute exacerbation of COPD/asthma and code tobacco dependence/exposure when documented. In Obstetrics (Chapter 15), pregnancy codes ALWAYS take sequencing priority on the maternal record (unless the provider explicitly states the treated condition is completely incidental and does not affect pregnancy), use final-character trimester digits (1st: <14 wks, 2nd: 14–27w6d, 3rd: >=28 wks), and pair with weeks-of-gestation Z-codes."
+          },
+          {
+            "id": "aapc-cpc-ch-01-sec-05",
+            "heading": "Injury/Poisoning (7th Char A/D/S), Burns (Rule of Nines), External Causes & Z-Codes",
+            "keyTerms": [
+              "7th character A/D/S",
+              "adverse effect vs poisoning",
+              "Rule of Nines",
+              "TBSA burn",
+              "sequela coding"
+            ],
+            "content": "Injury codes require exact 7th characters: \"A\" (Initial encounter = receiving ACTIVE treatment like ED reduction, surgery, or initial evaluation—NOT strictly the first visit!), \"D\" (Subsequent encounter = routine healing/recovery care like cast check or suture removal), and \"S\" (Sequela = late complication directly caused by an earlier injury, sequenced as Specific Residual Condition FIRST -> Original Injury with 7th char S SECOND). For drugs, distinguish Adverse Effect (drug taken PROPERLY as prescribed -> code clinical manifestation FIRST, then adverse-effect drug code) from Poisoning (overdose, wrong drug, or mixed with alcohol -> code poisoning FIRST, then clinical manifestations). For Burns, sequence the highest-degree burn first and calculate Total Body Surface Area (TBSA) using the Adult Rule of Nines (Head 9%, Each Arm 9%, Anterior Trunk 18%, Posterior Trunk 18%, Each Leg 18%, Perineum 1% = 100%)."
+          }
+        ]
+      },
+      {
+        "id": "aapc-cpc-ch-02",
+        "unitId": "aapc-cpc-d2-em-anesthesia-mods",
+        "title": "Chapter 2: CPT E/M (2023/2024 MDM & Time), Anesthesia & High-Yield Modifiers",
+        "sections": [
+          {
+            "id": "aapc-cpc-ch-02-sec-01",
+            "heading": "CPT E/M Foundations: New vs. Established (3-Year Rule), Place of Service & Split/Shared",
+            "keyTerms": [
+              "new patient 3-year rule",
+              "established patient",
+              "same specialty and subspecialty",
+              "Place of Service",
+              "split/shared visit"
+            ],
+            "content": "In CPT E/M coding, a NEW patient is one who has NOT received any face-to-face professional services from the physician/qualified healthcare professional (QHP)—OR another physician/QHP of the EXACT SAME specialty and subspecialty in the same group practice—within the past 3 years (36 months). If a patient saw an orthopedic hand specialist in the group 2 years ago and returns to a general orthopedist (different subspecialty) in the same group, they qualify as NEW; if they saw an internist in the group 30 months ago and see another internist in the same group today, they are ESTABLISHED (note: interpretation of an X-ray or lab without face-to-face service does NOT establish a patient!). Place of Service (POS) codes match claim location (11 = Office, 21 = Inpatient Hospital, 22 = On-Campus Outpatient Hospital, 23 = Emergency Department, 02/10 = Telehealth). Under CMS 2024 rules, Split/Shared facility E/M visits shared by a physician and NPP are billed by whoever performed the \"substantive portion\" (more than half of total time OR substantive MDM)."
+          },
+          {
+            "id": "aapc-cpc-ch-02-sec-02",
+            "heading": "2023/2024 E/M Selection: Medical Decision Making (2-of-3 Table) & Total Time",
+            "keyTerms": [
+              "Medical Decision Making",
+              "2-of-3 elements",
+              "total encounter time",
+              "prescription drug management",
+              "independent historian"
+            ],
+            "content": "Since the 2021 (office) and 2023/2024 (hospital/ED/consult) CPT E/M overhaul, history and physical examination are performed strictly as \"medically appropriate\" and NO LONGER determine code level! Instead, E/M level is chosen by EITHER Medical Decision Making (MDM) OR Total Time on the date of the encounter (whichever supports the higher accurate code—note: Emergency Department E/M uses MDM ONLY, never time!). MDM evaluates THREE elements: (1) Number & Complexity of Problems Addressed, (2) Amount & Complexity of Data Reviewed/Analyzed, and (3) Risk of Complications/Morbidity/Mortality. To qualify for a given MDM level (Straightforward, Low, Moderate, High), AT LEAST TWO OF THE THREE elements must meet or exceed that level. Total Time sums ALL physician/QHP work on the encounter date (pre-chart review, exam, counseling, ordering, documenting, coordinating care—excluding separately billed procedure time)."
+          },
+          {
+            "id": "aapc-cpc-ch-02-sec-03",
+            "heading": "Hospital Inpatient/Observation, ED, Critical Care (30-Min Rule) & Preventive Visits",
+            "keyTerms": [
+              "critical care 30 minutes",
+              "bundled critical care services",
+              "inpatient observation merge",
+              "preventive medicine",
+              "prolonged services"
+            ],
+            "content": "Since 2023, CPT merged Hospital Inpatient and Observation E/M into one unified family (Initial, Subsequent, Discharge, and Same-Day Admit/Discharge). CRITICAL CARE is strictly time-based for an acutely unstable patient with high probability of life-threatening organ failure requiring direct physician/QHP constant attention: the FIRST hour code requires at least 30 minutes (30–74 min); less than 30 minutes is coded as standard E/M, NOT critical care! Each additional 30-minute critical-care add-on applies beyond 74 minutes (CPT requires >15 min past 74 -> >= 90–104 min per payer; CMS requires full 30 min past 74 -> >= 104 min). Critical care BUNDLES routine chest X-rays, pulse oximetry, ABG interpretation, vascular access, and temporary pacing—do NOT bill bundled services separately! Preventive medicine visits are selected by patient AGE and New vs. Established status; if a significant separate problem is also evaluated at a well visit, add an office E/M code with modifier -25."
+          },
+          {
+            "id": "aapc-cpc-ch-02-sec-04",
+            "heading": "Anesthesia Coding: Base + Time Units, Physical Status (P1–P6) & Qualifying Circumstances",
+            "keyTerms": [
+              "anesthesia base units",
+              "15-minute time unit",
+              "physical status modifier",
+              "qualifying circumstances",
+              "medical direction"
+            ],
+            "content": "Anesthesia reimbursement uses a clean additive formula: Total Anesthesia Units = Base Units (by anatomical surgical code; if multiple surgeries occur in one session, use ONLY the SINGLE HIGHEST base-unit code, NEVER add base units together!) + Time Units (continuous minutes from anesthesia start to handoff in PACU, typically 1 unit per 15 minutes) + Modifying Units (Physical Status & Qualifying Circumstances where payer allows), multiplied by the Anesthesia Conversion Factor ($/unit). ASA Physical Status modifiers: P1 (healthy, 0 units), P2 (mild systemic disease, 0 units), P3 (severe systemic disease, +1 unit), P4 (constant threat to life, +2 units), P5 (moribund not expected to survive without surgery, +3 units), P6 (brain-dead organ donor, 0 units). Qualifying Circumstances add-on codes capture extreme age (<1 yr or >70 yrs = +1 unit), emergency conditions (+2 units), controlled hypotension (+5 units), and total-body hypothermia (+5 units)."
+          },
+          {
+            "id": "aapc-cpc-ch-02-sec-05",
+            "heading": "High-Yield CPT Modifiers (-24, -25, -26, -50, -51, -52, -53, -57, -58, -59/X, -78, -79, -TC)",
+            "keyTerms": [
+              "modifier -25",
+              "modifier -57",
+              "modifier -50 bilateral",
+              "modifier -59 and X-modifiers",
+              "global period modifiers"
+            ],
+            "content": "Modifiers communicate vital payment and clinical context without changing the base CPT definition. E/M Modifiers: -25 (Significant, separately identifiable E/M on same day as a minor 0/10-day procedure), -57 (E/M resulting in initial decision for MAJOR 90-day surgery), -24 (Unrelated E/M during a postoperative global period). Surgical/Global Modifiers: -50 (Bilateral procedure -> typically paid at 150%), -51 (Multiple procedures same session -> 2nd/3rd paid at 50%; NEVER use on add-on codes!), -52 (Reduced services), -53 (Discontinued procedure due to patient risk after anesthesia/start), -58 (Staged/planned/more extensive return to OR during global), -78 (Unplanned return to OR for complication during global), -79 (Unrelated procedure during global -> resets new global clock!), -59 and CMS X-modifiers (-XE separate encounter, -XS separate structure, -XP separate practitioner, -XU unusual non-overlapping) unbundle distinct NCCI pairs. Component Modifiers: -26 (Professional physician interpretation) and -TC (Technical facility equipment/staff)."
+          }
+        ]
+      }
+    ],
+    "diagrams": [
+      {
+        "id": "aapc-cpc-diag-01",
+        "chapterId": "aapc-cpc-ch-01",
+        "title": "ICD-10-CM Decision Tree: Outpatient vs. Inpatient, Excludes1/2 & 7th-Character Rules",
+        "caption": "Visual decision map for uncertain diagnoses, Excludes1 vs. Excludes2, Adverse Effect vs. Poisoning, and 7th-character A/D/S.",
+        "altText": "Four-panel ICD-10-CM diagram: Panel 1 Outpatient vs Inpatient Uncertain Diagnosis (Outpatient = Symptoms only; Inpatient = Code probable at discharge except HIV/COVID); Panel 2 Excludes1 (1 code only) vs Excludes2 (2 codes allowed); Panel 3 Adverse Effect (Manifestation first) vs Poisoning (Drug first); Panel 4 7th Char A (Active), D (Healing), S (Residual first + Injury S).",
+        "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 220\" role=\"img\" aria-label=\"ICD-10-CM Coding Decision Tree\"><rect width=\"720\" height=\"220\" fill=\"#f8fafc\" rx=\"12\"/><text x=\"24\" y=\"34\" font-family=\"sans-serif\" font-size=\"16\" font-weight=\"700\" fill=\"#0f172a\">ICD-10-CM Core Conventions &amp; Sequencing Rules</text><rect x=\"20\" y=\"52\" width=\"164\" height=\"144\" rx=\"8\" fill=\"#dbeafe\" stroke=\"#1d4ed8\"/><text x=\"102\" y=\"78\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1e3a8a\">Uncertain Dx</text><text x=\"102\" y=\"108\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#1e40af\">Outpt: Symptoms ONLY</text><text x=\"102\" y=\"136\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#1e40af\">Inpt: Code Probable</text><text x=\"102\" y=\"164\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#1e3a8a\">(Except HIV/COVID)</text><rect x=\"194\" y=\"52\" width=\"164\" height=\"144\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#15803d\"/><text x=\"276\" y=\"78\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#14532d\">Excludes1 vs 2</text><text x=\"276\" y=\"108\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#166534\">Excludes1: 1 Code Only</text><text x=\"276\" y=\"136\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#166534\">Excludes2: 2 Codes OK</text><text x=\"276\" y=\"164\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#14532d\">\"With\" = Presumed Link</text><rect x=\"368\" y=\"52\" width=\"164\" height=\"144\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#b45309\"/><text x=\"450\" y=\"78\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#78350f\">Drug Reactions</text><text x=\"450\" y=\"108\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#92400e\">Adverse: Manifest 1st</text><text x=\"450\" y=\"136\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#92400e\">Poisoning: Drug 1st</text><text x=\"450\" y=\"164\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#78350f\">Underdosing: Manifest</text><rect x=\"542\" y=\"52\" width=\"158\" height=\"144\" rx=\"8\" fill=\"#f3e8ff\" stroke=\"#7e22ce\"/><text x=\"621\" y=\"78\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#581c87\">7th Char A/D/S</text><text x=\"621\" y=\"108\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#6b21a8\">A = Active Treatment</text><text x=\"621\" y=\"136\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#6b21a8\">D = Routine Healing</text><text x=\"621\" y=\"164\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#581c87\">S = Residual 1st + S</text></svg>"
+      },
+      {
+        "id": "clep-diag-01",
+        "chapterId": "clep-ch-01",
+        "domainId": "clep-d1-comp-conventions",
+        "title": "CLEP Sentence Boundary & Modifier Diagnostic Map",
+        "altText": "Flow diagram pairing independent clauses with semicolon, period, or comma plus FANBOYS, verifying subject-verb agreement across prepositional phrases, and linking opening modifiers directly to the acting subject.",
+        "caption": "Use this three-gate editing screen to eliminate comma splices, agreement traps, and dangling modifiers rapidly.",
+        "svg": "<svg viewBox=\"0 0 640 200\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"640\" height=\"200\" fill=\"#f8fafc\"/><rect x=\"18\" y=\"34\" width=\"185\" height=\"132\" rx=\"8\" fill=\"#dbeafe\" stroke=\"#1d4ed8\"/><text x=\"110\" y=\"64\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#1e3a8a\">1. Clause Boundary</text><text x=\"110\" y=\"92\" text-anchor=\"middle\" font-size=\"11\" fill=\"#1e293b\">IC ; IC  or  IC, FANBOYS IC</text><text x=\"110\" y=\"116\" text-anchor=\"middle\" font-size=\"11\" fill=\"#1e293b\">IC; however, IC</text><text x=\"110\" y=\"140\" text-anchor=\"middle\" font-size=\"11\" fill=\"#b91c1c\">Fix comma splices</text><rect x=\"228\" y=\"34\" width=\"185\" height=\"132\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#15803d\"/><text x=\"320\" y=\"64\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#14532d\">2. Core Agreement</text><text x=\"320\" y=\"92\" text-anchor=\"middle\" font-size=\"11\" fill=\"#1e293b\">Strip prepositional phrases</text><text x=\"320\" y=\"116\" text-anchor=\"middle\" font-size=\"11\" fill=\"#1e293b\">Each/Neither -> Singular</text><text x=\"320\" y=\"140\" text-anchor=\"middle\" font-size=\"11\" fill=\"#1e293b\">Match pronoun case</text><rect x=\"438\" y=\"34\" width=\"184\" height=\"132\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#b45309\"/><text x=\"530\" y=\"64\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#78350f\">3. Modifiers &amp; Parallel</text><text x=\"530\" y=\"92\" text-anchor=\"middle\" font-size=\"11\" fill=\"#1e293b\">Actor right after comma</text><text x=\"530\" y=\"116\" text-anchor=\"middle\" font-size=\"11\" fill=\"#1e293b\">Match list verb forms</text><text x=\"530\" y=\"140\" text-anchor=\"middle\" font-size=\"11\" fill=\"#1e293b\">Trim wordy fillers</text></svg>",
+        "decorative": false,
+        "requiredForComprehension": false,
+        "textAlternativeComplete": true
+      },
+      {
+        "id": "act-diag-s1-english",
+        "domainId": "act-english",
+        "chapterId": "act-ch-01",
+        "sectionId": "act-ch-01-sec-01",
+        "type": "concept-flow",
+        "title": "ACT English Four-Pass Editing Workflow: Clauses, Agreement, Concision & Flow",
+        "caption": "Guides rapid, systematic editing from sentence-boundary grammar checks through concise diction and paragraph transitions.",
+        "altText": "Four-node ACT English workflow moving from clause boundary punctuation through modifier and verb agreement to concision and logical transitions.",
+        "textAlternative": "ACT English Four-Pass Editing Workflow: Clauses, Agreement, Concision & Flow: 1. Clause Boundaries — Classify independent vs. dependent clauses; fix comma splices with periods, semicolons, or comma + FANBOYS. 2. Agreement & Modifiers — Cross out prepositional phrases for verb agreement; anchor introductory participles to the immediate noun. 3. Concision & Register — Cut redundant doublets; test the shortest grammatically complete option matching passage tone. 4. Rhetorical Transitions — Bridge preceding and following sentences explicitly (addition, contrast, cause) and audit paragraph focus.",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Clause Boundaries",
+            "detail": "Classify independent vs. dependent clauses; fix comma splices with periods, semicolons, or comma + FANBOYS."
+          },
+          {
+            "id": "n2",
+            "label": "2. Agreement & Modifiers",
+            "detail": "Cross out prepositional phrases for verb agreement; anchor introductory participles to the immediate noun."
+          },
+          {
+            "id": "n3",
+            "label": "3. Concision & Register",
+            "detail": "Cut redundant doublets; test the shortest grammatically complete option matching passage tone."
+          },
+          {
+            "id": "n4",
+            "label": "4. Rhetorical Transitions",
+            "detail": "Bridge preceding and following sentences explicitly (addition, contrast, cause) and audit paragraph focus."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "verify internal clause syntax"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "trim padding and match tone"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "align sentence with passage logic"
+          }
+        ],
+        "essentialForComprehension": false,
+        "references": [
+          "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
+          "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
+          "https://openstax.org/details/books/writing-guide"
+        ]
+      },
+      {
+        "id": "ap-2d-diagram-01",
+        "chapterId": "ap-2d-ch-01",
+        "domainId": "sustained-investigation-inquiry-process",
+        "title": "Sustained Investigation Cycle: Inquiry to 15-Image Sequence",
+        "caption": "How an open-ended guiding question evolves through thumbnails, documented experimentation, and concise 1,200-character commentary.",
+        "diagramType": "structured-concept-flow",
+        "spec": {
+          "nodes": [
+            {
+              "id": "n1",
+              "label": "Guiding Question",
+              "detail": "Open-ended \"how\" inquiry linking conceptual tension with 2-D visual variables."
+            },
+            {
+              "id": "n2",
+              "label": "Thumbnail & Tests",
+              "detail": "Rapid small studies, swatches, and contact sheets exploring alternatives."
+            },
+            {
+              "id": "n3",
+              "label": "Iterative Evolution",
+              "detail": "Mid-series pivots refine layout, color, or media while preserving cohesion."
+            },
+            {
+              "id": "n4",
+              "label": "15-Slide Evidence",
+              "detail": "Curated finished + process slides paired with <= 1,200-char written evidence."
+            }
+          ],
+          "edges": [
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "Question drives rapid visual trials"
+            },
+            {
+              "from": "n2",
+              "to": "n3",
+              "label": "Test findings spark deliberate revisions"
+            },
+            {
+              "from": "n3",
+              "to": "n4",
+              "label": "Sequence and text make growth unmistakable"
+            }
+          ]
+        },
+        "accessibility": {
+          "fallbackMode": "ordered-text-equivalent",
+          "textEquivalent": [
+            "1. Guiding Question: Open-ended \"how\" inquiry linking conceptual tension with 2-D visual variables.",
+            "2. Thumbnail & Tests: Rapid small studies, swatches, and contact sheets exploring alternatives.",
+            "3. Iterative Evolution: Mid-series pivots refine layout, color, or media while preserving cohesion.",
+            "4. 15-Slide Evidence: Curated finished + process slides paired with <= 1,200-char written evidence."
+          ]
+        },
+        "references": [
+          "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
+          "https://apstudents.collegeboard.org/courses/ap-2-d-art-and-design",
+          "https://apcentral.collegeboard.org/courses/ap-2-d-art-and-design/portfolio",
+          "https://www.getty.edu/education/teachers/building_lessons/formal_analysis.html",
+          "https://www.copyright.gov/fair-use/"
+        ],
+        "unscored": true,
+        "officialItem": false,
+        "releaseEligible": false,
+        "reviewStatus": "source-reviewed-editorial-pass"
+      },
+      {
+        "id": "gre-diagram-01",
+        "chapterId": "gre-ch-01",
+        "domainId": "verbal-text-completion",
+        "title": "Text Completion Signal & Blank-Order Flow",
+        "caption": "Four-step sequence for solving single-, double-, and triple-blank GRE Text Completion items cleanly.",
+        "diagramType": "reasoning-flow",
+        "spec": {
+          "format": "alloflow-diagram-v1",
+          "layout": "linear-flow",
+          "nodes": [
+            {
+              "id": "n1",
+              "label": "1. Map Discourse Arc",
+              "detail": "Read the full sentence or paragraph to identify claim, contrast pivots, and backward-pointing cues."
+            },
+            {
+              "id": "n2",
+              "label": "2. Pick the Anchor Blank",
+              "detail": "Start with whichever blank has the clearest semantic definition or contrast signal, not always Blank (i)."
+            },
+            {
+              "id": "n3",
+              "label": "3. Predict Plain Charge",
+              "detail": "Supply a simple English target word and polarity (+/-/0), checking for double negators."
+            },
+            {
+              "id": "n4",
+              "label": "4. Audit Global Cohesion",
+              "detail": "Match choices to predictions and re-read the completed paragraph for register and logical fit."
+            }
+          ],
+          "edges": [
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "next"
+            },
+            {
+              "from": "n2",
+              "to": "n3",
+              "label": "verify"
+            },
+            {
+              "from": "n3",
+              "to": "n4",
+              "label": "confirm"
+            }
+          ]
+        },
+        "accessibility": {
+          "fallbackMode": "ordered-text-equivalent",
+          "longDescription": "Text Completion Signal & Blank-Order Flow: Four-step sequence for solving single-, double-, and triple-blank GRE Text Completion items cleanly.",
+          "textEquivalent": [
+            "1. Map Discourse Arc: Read the full sentence or paragraph to identify claim, contrast pivots, and backward-pointing cues.",
+            "2. Pick the Anchor Blank: Start with whichever blank has the clearest semantic definition or contrast signal, not always Blank (i).",
+            "3. Predict Plain Charge: Supply a simple English target word and polarity (+/-/0), checking for double negators.",
+            "4. Audit Global Cohesion: Match choices to predictions and re-read the completed paragraph for register and logical fit."
+          ]
+        },
+        "references": [
+          "https://www.ets.org/gre/test-takers/general-test/prepare/content.html",
+          "https://www.ets.org/gre/test-takers/general-test/prepare/content/verbal-reasoning.html",
+          "https://www.ets.org/gre/test-takers/general-test/prepare/content/analytical-writing.html",
+          "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
+        ],
+        "unscored": true,
+        "officialItem": false,
+        "releaseEligible": false,
+        "reviewStatus": "source-reviewed-editorial-pass"
+      },
+      {
+        "id": "aws-diag-01",
+        "domainId": "aws-d1-cloud-concepts",
+        "chapterId": "aws-ch-01",
+        "sectionId": "aws-ch-01-sec-04",
+        "title": "AWS Cloud Migration 7 Rs & Well-Architected Alignment Map",
+        "caption": "Decision guide matching legacy workload urgency and modernization goals across all 7 Rs of cloud migration.",
+        "format": "text-diagram",
+        "asciiDiagram": "[Legacy On-Premises Application Portfolio]\n   +--> No longer needed? -------------------> 1. RETIRE (Immediate savings)\n   +--> Must stay on-prem for now? ----------> 2. RETAIN (Revisit later)\n   +--> Replace with commercial SaaS? -------> 3. REPURCHASE (Drop & Shop)\n   +--> VMware hypervisor move as-is? -------> 4. RELOCATE (VMware Cloud on AWS)\n   +--> Fast lift-and-shift to EC2? ---------> 5. REHOST (Fastest migration)\n   +--> Minor cloud optimization (e.g. RDS)? -> 6. REPLATFORM (Lift & Reshape)\n   +--> Full cloud-native Lambda/DynamoDB? --> 7. REFACTOR (Max agility/scale)",
+        "altText": "Text-accessible decision tree routing legacy applications to Retire, Retain, Repurchase, Relocate, Rehost, Replatform, or Refactor based on business urgency and modernization scope.",
+        "requiredForComprehension": false,
+        "keyTakeaways": [
+          "Rehost delivers the fastest migration; Replatform adopts managed services like RDS without rewriting code.",
+          "Refactor yields the highest cloud-native agility and elasticity at the highest upfront engineering effort."
+        ],
+        "references": [
+          "https://aws.amazon.com/certification/certified-cloud-practitioner/",
+          "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html"
+        ]
+      },
+      {
+        "id": "sie-diag-01-regulators-macro",
+        "chapterId": "sie-ch-01",
+        "sectionId": "sie-ch-01-sec-01",
+        "title": "Capital Markets Regulatory Map, SIPC/FDIC Limits & Fed OMO Transmission",
+        "caption": "Quick reference pairing U.S. regulatory jurisdiction, insolvency caps, and FOMC monetary-policy direction.",
+        "accessibilityDescription": "Structured text reference showing SEC/FINRA/MSRB/CFTC roles, SIPC $500k/$250k vs FDIC $250k limits, and Federal Reserve Buy-vs-Sell open-market interest rate transmission.",
+        "textVisual": "REGULATORS: SEC (1933/1934 Acts) | FINRA (Broker SRO) | MSRB (Muni rules ONLY -> FINRA/SEC enforce)\nPROTECTION: SIPC = $500k ($250k cash) Broker Insolvency (NO market loss) | FDIC = $250k Bank Deposits\nFOMC OMO:   BUY Treasuries  -> Bank Reserves UP   -> Rates DOWN -> Economic Expansion (Easy)\n            SELL Treasuries -> Bank Reserves DOWN -> Rates UP   -> Cool Inflation (Tight)\nINDICATORS: Leading (S&P 500, Permits) -> Coincident (GDP) -> Lagging (CPI, Profits, Unemp Duration)"
+      }
+    ],
+    "diagramPlacements": [
+      {
+        "diagramId": "aapc-cpc-diag-01",
+        "chapterId": "aapc-cpc-ch-01",
+        "sectionId": "aapc-cpc-ch-01-sec-01",
+        "placement": "after-overview"
+      },
+      {
+        "id": "clep-place-01",
+        "diagramId": "clep-diag-01",
+        "chapterId": "clep-ch-01",
+        "sectionId": "clep-ch-01-sec-01",
+        "position": "after-intro"
+      },
+      {
+        "id": "act-diag-s1-english-placement",
+        "diagramId": "act-diag-s1-english",
+        "chapterId": "act-ch-01",
+        "sectionId": "act-ch-01-sec-01",
+        "position": "after-content"
+      },
+      {
+        "id": "ap-2d-placement-01",
+        "diagramId": "ap-2d-diagram-01",
+        "chapterId": "ap-2d-ch-01",
+        "sectionId": "ap-2d-ch-01-section-01",
+        "position": "after-core-content",
+        "fallbackMode": "diagram-text-equivalent",
+        "requiredForComprehension": false,
+        "releaseEligible": false
+      },
+      {
+        "id": "gre-placement-01",
+        "diagramId": "gre-diagram-01",
+        "chapterId": "gre-ch-01",
+        "sectionId": "gre-ch-01-section-01",
+        "sectionHeading": "Single-Blank Context Signals and Lexical Precision",
+        "fallbackMode": "diagram-text-equivalent",
+        "requiredForComprehension": false,
+        "releaseEligible": false,
+        "reviewStatus": "source-reviewed-editorial-pass"
+      },
+      {
+        "diagramId": "aws-diag-01",
+        "chapterId": "aws-ch-01",
+        "sectionId": "aws-ch-01-sec-04",
+        "position": "after-table",
+        "optionalVisual": true
+      },
+      {
+        "id": "sie-diag-place-01",
+        "diagramId": "sie-diag-01-regulators-macro",
+        "chapterId": "sie-ch-01",
+        "sectionId": "sie-ch-01-sec-01",
+        "placement": "after-worked-examples"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Excludes1 Note",
+        "definition": "ICD-10-CM convention meaning \"Not Coded Here\"—two mutually exclusive conditions generally cannot be billed together."
+      },
+      {
+        "term": "Excludes2 Note",
+        "definition": "ICD-10-CM convention meaning \"Not Included Here\"—both distinct conditions may be coded together if documented."
+      },
+      {
+        "term": "Placeholder X",
+        "definition": "Dummy character inserted into empty ICD-10-CM positions 4–6 so required 7th characters always sit in position 7."
+      },
+      {
+        "term": "Outpatient Uncertain Rule",
+        "definition": "Guideline barring coding \"probable,\" \"suspected,\" or \"rule out\" conditions in outpatient encounters—code confirmed symptoms instead."
+      },
+      {
+        "term": "7th Character A/D/S",
+        "definition": "Injury encounter phase digits: A = active treatment, D = routine healing/follow-up, S = late sequela (sequenced after residual)."
+      },
+      {
+        "term": "Rule of Nines",
+        "definition": "Adult burn TBSA estimation tool: Head 9%, each Arm 9%, Ant Trunk 18%, Post Trunk 18%, each Leg 18%, Perineum 1%."
+      },
+      {
+        "id": "act-gloss-01",
+        "domainId": "act-english",
+        "chapterId": "act-ch-01",
+        "term": "Comma Splice",
+        "definition": "Grammatical error joining two complete independent clauses with only a comma and no coordinating conjunction.",
+        "references": [
+          "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
+          "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
+          "https://openstax.org/details/books/writing-guide"
+        ]
+      },
+      {
+        "id": "teas7-gl-01",
+        "domainId": "teas7-d1-reading",
+        "chapterId": "teas7-ch-01",
+        "term": "Main Idea vs. Topic",
+        "definition": "Topic names the broad 1-3 word subject, whereas Main Idea states the author's full central claim supported across the passage.",
+        "references": [
+          "https://www.atitesting.com/teas/teas-exam",
+          "https://medlineplus.gov/anatomy.html"
+        ]
+      }
+    ]
+  }
+}

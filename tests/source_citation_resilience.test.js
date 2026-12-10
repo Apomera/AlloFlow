@@ -33,7 +33,7 @@ const supportHelpers = new Function(`
 `)();
 
 const fallbackHelpers = new Function(`
-  ${sourceSlice('  var stripUngroundedCitationArtifacts', '  // Filter non-educational sources')}
+  ${sourceSlice('  var RESEARCH_BRIEF_TAG_RE', '  // Filter non-educational sources')}
   return { stripUngroundedCitationArtifacts, sanitizeResearchBriefContext };
 `)();
 
@@ -486,6 +486,8 @@ describe('selection revision citation conservation', () => {
     });
     const addToast = vi.fn();
     installContentState({
+      // Rewording the passage is teacher-only (content_engine: "Only teachers can revise the passage text").
+      isTeacherMode: true,
       generatedContent: { data: original },
       selectionMenu: { text: original, x: 10, y: 20 },
       setRevisionData,

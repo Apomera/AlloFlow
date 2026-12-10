@@ -31,7 +31,8 @@ function slice(startMarker, endMarker) {
   if (a < 0 || b < a) throw Error('Missing source markers ' + startMarker);
   return source.slice(a, b);
 }
-const progress = new Function(slice('  var LESSON_ORDER =[', '  var MAX_BLOCKS = 1500;') +
+// geometryReadStored parses through the module-level prototype-safe _gwSafeJsonParse.
+const progress = new Function(slice('  function _gwSafeJsonParse(text) {', '  // ── 5-signal fail-closed AI gate') + slice('  var LESSON_ORDER =[', '  var MAX_BLOCKS = 1500;') +
   '\nreturn {LESSON_ORDER, GW_COMPLETED_LESSONS_KEY, geometryProgressKey, geometryResumableProgress, geometryLessonJourney, geometryLessonCompleted};')();
 const badges = new Function(slice('  function geometryPerfectLessonInLog(', '  var SAMPLE_LESSONS = {') + '\nreturn {ACHIEVEMENTS, checkAchievements};')();
 

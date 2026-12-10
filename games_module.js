@@ -5554,6 +5554,8 @@ const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onG
     crosswordTouchInputRef.current?.focus();
     if (selectedCell?.r === r && selectedCell?.c === c) {
       const newDir = direction === "across" ? "down" : "across";
+      const runsNewDir = newDir === "down" ? Boolean(grid[r - 1]?.[c] || grid[r + 1]?.[c]) : Boolean(grid[r][c - 1] || grid[r][c + 1]);
+      if (!runsNewDir) return;
       setDirection(newDir);
       setAnnouncement(t("games.crossword.direction_toggle", { dir: newDir }));
     } else {

@@ -118,7 +118,8 @@ describe('first-party accessibility engines', () => {
       const temml = between(src, 'const _ensureTemml = () => {', 'const _applyImageIntel = ');
       expect(temml).toContain('temml load timeout after 20s');
       expect(temml).toMatch(/s\.onload = \(\) => \{ if \(window\.temml\) \{ clearTimeout\(_deadline\); resolve\(\); \}/);
-      const subtree = between(src, 'const auditSubtreeIsolated = async (subtreeHtml) => {', 'const iframeAxe = iframe.contentWindow.axe;');
+      // 674ad195a5: added the docStyleCss parameter
+      const subtree = between(src, 'const auditSubtreeIsolated = async (subtreeHtml, docStyleCss) => {','const iframeAxe = iframe.contentWindow.axe;');
       expect(subtree).toContain('axe inject timeout after 20s (subtree audit)');
       // Prefer the engine source runAxeAudit already fetched: no network per subtree.
       expect(subtree).toContain('if (_axeSourceCache) {');
@@ -172,8 +173,18 @@ describe('first-party accessibility engines', () => {
       expect(at, dir).toBeGreaterThanOrEqual(0);
       expect(headers.slice(at, at + 200)).toContain('Access-Control-Allow-Origin: *');
     }
-    // Scoped: nothing in this file touches the app shell or the modules.
-    expect(headers).not.toMatch(/^\/\*\s*$/m);
-    expect(headers).not.toMatch(/^\/app\//m);
+    // Scoped: the engine CORS + immutable caching never reach the site-wide rule or the
+    // app shell. _headers became the site-wide file: a security-only /* rule (4e4a4bf41b) and
+    // no-cache /app/ shell rules (aafddd3c9a) are deliberate.
+    const rules = {};
+    let current = null;
+    for (const line of headers.split(/\r?\n/)) {
+      if (/^\S/.test(line) && !line.startsWith('#')) { current = line.trim(); rules[current] = rules[current] || ''; }
+      else if (current && /^\s+\S/.test(line)) rules[current] += line.trim() + '\n';
+    }
+    for (const path of ['/*', '/app/*', '/app/', '/app/index.html', '/app/sw.js']) {
+      expect(rules[path] || '', path).not.toMatch(/Access-Control-Allow-Origin/i);
+      expect(rules[path] || '', path).not.toMatch(/Cache-Control:[^\n]*(immutable|max-age=[1-9])/i);
+    }
   });
 });

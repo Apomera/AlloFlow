@@ -1,12 +1,15 @@
 // Every pack names the reader's two buttons the same way everywhere a teacher or student reads them.
 import { describe, expect, it } from 'vitest';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import path from 'node:path';
+import { readFullLangPack } from './helpers/read_lang_pack.js';
 
 const HELD = new Set(['maay_maay', 'lingala', 'acholi', 'karen', 'marshallese', 'chin_hakha', 'chin_falam']);
 const LANG = path.resolve('lang');
 const packs = readdirSync(LANG).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).filter(p => !HELD.has(p));
-const load = p => JSON.parse(readFileSync(path.join(LANG, p + '.js'), 'utf8'));
+// Core pack plus its lazy STEAM shards (lang/stem/<pack>.p1-3.js, split out in 75502ef63b):
+// stem.allobotsage.immersive_reader now lives in a shard, not in lang/<pack>.js.
+const load = p => readFullLangPack(p);
 const get = (o, k) => k.split('.').reduce((a, s) => (a && typeof a === 'object' ? a[s] : undefined), o);
 
 // Wrong meanings and garbled names found in the packs on 2026-11-06.

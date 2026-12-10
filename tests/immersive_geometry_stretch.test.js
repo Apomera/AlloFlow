@@ -283,7 +283,12 @@ describe('Immersive Geometry stretch mechanics', () => {
   it('offers a confirmed fresh start distinct from reset', () => {
     expect(source).toContain('id="uiFresh"');
     expect(source).toContain('function startOver()');
-    expect(source).toContain("window.confirm('Start over? This clears the saved geometry, mission, preferences, and undo history.')");
+    // The native confirm() became an in-page alertdialog (Cancel focused first) that still gates the reset.
+    expect(source).toContain('showStartOverDialog(performStartOver);');
+    expect(source).toContain("box.setAttribute('role', 'alertdialog');");
+    expect(source).toContain("heading.textContent = 'Start over?';");
+    expect(source).toContain("desc.textContent = 'This clears the saved geometry, mission, preferences, and undo history.';");
+    expect(source).toContain("okBtn.addEventListener('click', function () { close(); onConfirm(); });");
     expect(source).toContain("case 'r': case 'R': if (e.shiftKey) startOver(); else doReset()");
     expect(source).toContain('<kbd>Shift</kbd>+<kbd>R</kbd> start over');
   });
@@ -292,7 +297,8 @@ describe('Immersive Geometry stretch mechanics', () => {
     expect(source).toContain('freshStart: function ()');
     expect(source).toContain('this.nudgeTimer = null; this.nudgeStart = null; this.resizeStart = null; this.history = []');
     expect(source).toContain("missionIndex = 0; missionComplete = false; showTarget = true; showBoundary = false; completedMask = 0; viewScaleIndex = 1; focusMode = 'explore'; MATH_PRECISION = 2; stickMode = 'geometry'; renderQuality = 'auto'; instructorMode = false; workspaceMode = 'free'; backdrop = 'midnight'; showGroundGrid = true; showMeasureCard = false; presentation = normalizePresentation(); LAUNCH_STATE = null; SAVED_STATE = null");
-    expect(source).toContain('localStorage.removeItem(STORAGE_KEY)');
+    expect(source).toContain('if (st) st.removeItem(STORAGE_KEY);'); // st = _igStorage() (localStorage when available)
+    expect(source).toContain("if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(STORAGE_KEY);");
     expect(source).toContain('if (suppressNextSave) { suppressNextSave = false; return; }');
     expect(source).toContain("this.apply(false, 'Started over with a fresh point and first mission.')");
   });

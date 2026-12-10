@@ -174,8 +174,18 @@ describe('Water Cycle stated science figures across translations', () => {
 
     const wrong = [];
     let compared = 0;
+    // 75502ef63b moved STEM strings into lang/stem/<lang>.p1-3.js shards; read each
+    // language's core pack together with its shards.
+    const stemDir = resolve(directory, 'stem');
+    const shards = readdirSync(stemDir).filter((file) => file.endsWith('.js'));
     for (const file of packs) {
       const flat = flatten(JSON.parse(readFileSync(resolve(directory, file), 'utf8')), '', {});
+      const lang = file.replace(/\.js$/, '');
+      for (const shard of shards.filter((name) => name.startsWith(lang + '.p'))) {
+        const text = readFileSync(resolve(stemDir, shard), 'utf8');
+        // Only the shard that carries stem.watercycle can hold a rainbow sentence.
+        if (text.includes('"watercycle"')) flatten(JSON.parse(text), '', flat);
+      }
       for (const row of sentences) {
         const translated = flat[row.key];
         if (typeof translated !== 'string' || !translated) continue;

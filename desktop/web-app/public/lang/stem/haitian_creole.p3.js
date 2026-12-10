@@ -22027,7 +22027,6 @@
       "ships_sunk": "Bato koule",
       "naval_coordinates_work_the_same_way_as": "Kowòdone naval yo fonksyone menm jan ak kowòdone matematik. Lèt + nimewo = yon pwen sou kadriyaj la.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron isit la!",
       "new_york_ny": "New York, NY",
       "london_uk": "Lond, RU",
       "cairo_egypt": "Kair, Ejip",

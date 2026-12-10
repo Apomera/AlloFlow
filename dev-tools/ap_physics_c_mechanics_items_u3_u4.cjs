@@ -14,9 +14,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A 2.0 kg particle moves in 3D with velocity vector v = <3, -4, 12> m/s. What is its translational kinetic energy?',
     '169 J',
     [
-      '338 J (forgets the 1/2 prefactor in KE)',
-      '19.0 J (adds component speeds linearly)',
-      '121 J (subtracts negative y-component)',
+      '338 J',
+      '19.0 J',
+      '121 J',
     ],
     'Speed squared is v dot v = 3^2 + (-4)^2 + 12^2 = 9 + 16 + 144 = 169 m^2/s^2; therefore translational kinetic energy is K = (1/2)(2.0)(169) = 169 J.',
     [
@@ -28,9 +28,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'Two particles have masses m and 4 m and carry identical linear momentum magnitudes p. What is the ratio of their kinetic energies K_m / K_(4m)?',
     '4.0',
     [
-      '0.25 (gives heavier particle larger KE)',
-      '1.0 (equal momenta imply equal KE)',
-      '2.0 (applies square-root mass scaling)',
+      '0.25',
+      '1.0',
+      '2.0',
     ],
     'Writing kinetic energy in terms of momentum K = p^2 / (2 m) shows that at equal momentum p, kinetic energy is inversely proportional to mass: K_m / K_(4m) = 4m / m = 4.0.',
     [
@@ -42,9 +42,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A 3.0 kg glider moving along the x-axis has position x(t) = 2t^2 - 4t meters. What is the net work done on the glider between t = 1.0 s and t = 3.0 s?',
     '96 J',
     [
-      '48 J (forgets squaring speed cleanly)',
-      '192 J (omits 1/2 prefactor in K)',
-      '64 J (uses final velocity v(3) = 8 wrong)',
+      '48 J',
+      '192 J',
+      '64 J',
     ],
     'Differentiating gives v(t) = 4t - 4 m/s, so v(1) = 0 m/s and v(3) = 8.0 m/s; by the Work-Energy Theorem, W_net = dK = (1/2)(3.0)(8^2 - 0^2) = 96 J.',
     [
@@ -70,9 +70,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A 4.0 kg block moving at 5.0 m/s receives net work W_net = -32 J from braking friction. What is the block final speed?',
     '3.0 m/s',
     [
-      '4.0 m/s (subtracts 1 m/s per 32 J wrong)',
-      '1.0 m/s (subtracts work from speed directly)',
-      'sqrt(17) m/s (forgets dividing by mass 4.0)',
+      '4.0 m/s',
+      '1.0 m/s',
+      'sqrt(17) m/s',
     ],
     'Initial kinetic energy is K_i = (1/2)(4.0)(25) = 50 J; final kinetic energy is K_f = 50 - 32 = 18 J = (1/2)(4.0) v_f^2 -> v_f^2 = 9 -> v_f = 3.0 m/s.',
     [
@@ -84,9 +84,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A variable horizontal force F(x) = 4x^2 - 2x + 3 newtons pushes a particle along the x-axis from x = 0 to x = 3.0 m. How much work does this force perform?',
     '36.0 J',
     [
-      '99.0 J (multiplies final force F(3) by 3 m)',
-      '33.0 J (reports final force F(3) alone)',
-      '18.0 J (halves the integrated work)',
+      '99.0 J',
+      '33.0 J',
+      '18.0 J',
     ],
     'Integrating variable force along the path yields W = int_0^3 (4x^2 - 2x + 3) dx = [(4/3) x^3 - x^2 + 3x]_0^3 = 36 - 9 + 9 = 36.0 J.',
     [
@@ -98,9 +98,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A constant 3D force vector F = <5, -3, 2> N moves an object through displacement dr = <4, 2, -1> m. What is the mechanical work done by this force?',
     '12.0 J',
     [
-      '28.0 J (adds all component products positively)',
-      '16.0 J (omits the negative z product)',
-      '24.0 J (doubles the true dot product)',
+      '28.0 J',
+      '16.0 J',
+      '24.0 J',
     ],
     'Mechanical work by a constant vector force equals the dot product W = F dot dr = (5)(4) + (-3)(2) + (2)(-1) = 20 - 6 - 2 = 12.0 J.',
     [
@@ -112,9 +112,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A nonlinear elastic cord exerts restoring force F_x(x) = -8 x^3 newtons when stretched by x meters. How much external work must a hand do to stretch this cord slowly from x = 0 to x = 2.0 m?',
     '32.0 J',
     [
-      '64.0 J (evaluates peak force at x = 2 m)',
-      '128 J (multiplies peak force 64 N by 2 m)',
-      '16.0 J (uses Hooke 1/2 factor on x^2 wrong)',
+      '64.0 J',
+      '128 J',
+      '16.0 J',
     ],
     'External force matches +8 x^3 N slowly, so W_ext = int_0^2 8 x^3 dx = [2 x^4]_0^2 = 2(16) = 32.0 J (stored as U = (1/4) k x^4).',
     [
@@ -140,9 +140,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A 2.0 kg block compresses a 200 N/m horizontal spring by 0.50 m and is released onto a rough flat floor with mu_k = 0.25 (g = 10 m/s^2). What total distance d from release does the block slide before stopping?',
     '5.0 m',
     [
-      '10.0 m (forgets 1/2 factor in spring energy)',
-      '2.5 m (halves the stopping distance)',
-      '20.0 m (uses mu_k = 0.25 without mass 2 kg)',
+      '10.0 m',
+      '2.5 m',
+      '20.0 m',
     ],
     'Initial stored elastic energy (1/2)(200)(0.50)^2 = 25.0 J dissipates entirely against kinetic friction f_k = mu_k m g = (0.25)(2.0)(10) = 5.0 N, giving total slide distance d = 25.0 / 5.0 = 5.0 m.',
     [
@@ -154,9 +154,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A force-versus-position graph F_x(x) is positive (+10 N) from x = 0 to x = 4 m and drops linearly from +10 N at x = 4 m to -10 N at x = 8 m. At what position x on [0, 8 m] is the particle kinetic energy MAXIMUM?',
     'x = 6.0 m',
     [
-      'x = 4.0 m (where force starts decreasing)',
-      'x = 8.0 m (at the end of the interval)',
-      'x = 0.0 m (before work begins)',
+      'x = 4.0 m',
+      'x = 8.0 m',
+      'x = 0.0 m',
     ],
     'Kinetic energy rises whenever F_x > 0 (positive work added); F_x crosses zero from positive to negative at x = 6.0 m, so cumulative integral area int_0^x F dx peaks strictly at x = 6.0 m (50 J) before negative work on [6, 8] reduces K.',
     [
@@ -210,9 +210,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A particle of mass 3.0 kg sits near the stable equilibrium x = +2.0 m of potential energy U(x) = x^3 - 12x (SI units). What is the angular frequency omega of small oscillations around x = +2.0 m?',
     '2.0 rad/s',
     [
-      '4.0 rad/s (forgets square root in sqrt(k_eff / m))',
-      'sqrt(2) rad/s (uses d^2U/dx^2 = 6 instead of 12)',
-      '1.0 rad/s (divides effective stiffness by 2)',
+      '4.0 rad/s',
+      'sqrt(2) rad/s',
+      '1.0 rad/s',
     ],
     'Effective spring constant near a stable minimum equals curvature k_eff = d^2U/dx^2|_2 = 6(2) = 12 N/m; therefore small-oscillation frequency is omega = sqrt(k_eff / m) = sqrt(12 / 3.0) = 2.0 rad/s.',
     [
@@ -224,9 +224,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A particle sits inside the potential well U(x) = 2x^2 - x^4 / 4 joules (stable well U(0) = 0 flanked by barriers at x = +-2 m). What minimum total mechanical energy E lets the particle escape to infinity from x = 0?',
     '4.0 J',
     [
-      '8.0 J (omits subtracting the x^4/4 term)',
-      '2.0 J (evaluates well at x = 1 m instead)',
-      '16.0 J (evaluates x^4 at x = 2 directly)',
+      '8.0 J',
+      '2.0 J',
+      '16.0 J',
     ],
     'Barrier peaks occur where dU/dx = 4x - x^3 = 0 -> x = +-2 m, with barrier height U(+-2) = 2(4) - 16/4 = 8 - 4 = 4.0 J; any E > 4.0 J clears the barrier and escapes.',
     [
@@ -294,9 +294,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A planet of mass M and radius R has circular surface orbital speed v_circ = sqrt(G M / R). What is the escape speed v_esc from the surface of the exact same planet (neglecting air drag)?',
     'sqrt(2) v_circ',
     [
-      '2 v_circ (doubles speed instead of kinetic energy)',
-      'v_circ / sqrt(2) (makes escape slower than orbit)',
-      '4 v_circ (quadruples orbital speed)',
+      '2 v_circ',
+      'v_circ / sqrt(2)',
+      '4 v_circ',
     ],
     'Setting E = (1/2) m v_esc^2 - G M m / R = 0 gives v_esc = sqrt(2 G M / R) = sqrt(2) v_circ (requiring exactly twice the kinetic energy of a surface circular orbit).',
     [
@@ -336,9 +336,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A small block of mass m slides from rest down a frictionless track of height H and enters a circular vertical loop of radius R. What is the minimum release height H so the block just clears the top of the loop without losing contact?',
     'H = 2.5 R',
     [
-      'H = 2.0 R (ignores kinetic energy needed at top)',
-      'H = 3.0 R (adds extra 0.5 R beyond threshold)',
-      'H = 1.5 R (places start below top of loop)',
+      'H = 2.0 R',
+      'H = 3.0 R',
+      'H = 1.5 R',
     ],
     'Clearing the top (height 2 R) requires v_top >= sqrt(g R), so K_top = (1/2) m g R; conservation m g H = m g (2 R) + (1/2) m g R yields H = 2.5 R.',
     [
@@ -364,9 +364,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'Two identical asteroids of mass m are released from rest very far apart in empty space and accelerate straight toward each other under mutual gravity. When their centers are distance d apart, what is the speed v of EACH asteroid?',
     'v = sqrt(G m / d)',
     [
-      'v = sqrt(2 G m / d) (gives all released U to one mass)',
-      'v = sqrt(G m / (2 d)) (halves potential energy twice)',
-      'v = sqrt(4 G m / d) (double-counts mutual gravity)',
+      'v = sqrt(2 G m / d)',
+      'v = sqrt(G m / (2 d))',
+      'v = sqrt(4 G m / d)',
     ],
     'Both equal-mass asteroids move symmetrically with equal speed v, so total kinetic energy is 2 * (1/2) m v^2 = m v^2; setting m v^2 = G m^2 / d solves cleanly to v = sqrt(G m / d).',
     [
@@ -392,9 +392,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A 2.0 kg cart moves along a straight track with position x(t) = t^3 meters. What is the instantaneous power delivered by the net force at t = 2.0 s?',
     '288 W',
     [
-      '144 W (computes kinetic energy K(2) instead)',
-      '72 W (computes average power on [0, 2] instead)',
-      '48 W (computes force times time instead)',
+      '144 W',
+      '72 W',
+      '48 W',
     ],
     'Differentiating gives v(t) = 3t^2 -> v(2) = 12 m/s and a(t) = 6t -> a(2) = 12 m/s^2; net force F = m a = 24 N delivers instantaneous power P = F v = (24)(12) = 288 W.',
     [
@@ -418,11 +418,11 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     ]),
   item(3, '3.5', 'SP2', 'hard', 'apply',
     'A sports car of mass m starts from rest and accelerates on a flat road with strictly CONSTANT engine power P_0 (neglecting drag). How does its speed v(t) scale with time t?',
-    'v(t) = sqrt(2 P_0 t / m) (proportional to sqrt(t))',
+    'v(t) = sqrt(2 P_0 t / m)',
     [
-      'v(t) = (P_0 / m) t (proportional linearly to t)',
-      'v(t) = (P_0 / m) t^2 (proportional to t^2)',
-      'v(t) = sqrt(P_0 / (m t)) (decreases with time)',
+      'v(t) = (P_0 / m) t',
+      'v(t) = (P_0 / m) t^2',
+      'v(t) = sqrt(P_0 / (m t))',
     ],
     'Constant net power means dK / dt = P_0, integrating directly to (1/2) m v^2 = P_0 t -> v(t) = sqrt(2 P_0 t / m) (acceleration a = P_0 / (m v) decreases as speed grows).',
     [
@@ -434,9 +434,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A freight elevator of mass 1000 kg rises at constant speed 2.5 m/s against a steady 1000 N guide-rail friction force (g = 10 m/s^2). What constant power must the hoist motor deliver?',
     '27.5 kW',
     [
-      '25.0 kW (omits guide-rail friction force)',
-      '22.5 kW (subtracts friction instead of adding)',
-      '11.0 kW (reports cable tension in kN alone)',
+      '25.0 kW',
+      '22.5 kW',
+      '11.0 kW',
     ],
     'At constant upward speed, motor tension balances both weight and downward friction: T = m g + f = 10,000 + 1000 = 11,000 N; motor power is P = T v = (11,000 N)(2.5 m/s) = 27,500 W = 27.5 kW.',
     [
@@ -448,9 +448,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A motorboat overcomes quadratic water drag F_d = c v^2 at constant cruising speed v_0 using engine power P_0. What engine power is required to cruise at TWICE the speed (2 v_0)?',
     '8 P_0',
     [
-      '4 P_0 (accounts only for drag force scaling v^2)',
-      '2 P_0 (scales power linearly with cruising speed)',
-      '16 P_0 (scales power with fourth power v^4)',
+      '4 P_0',
+      '2 P_0',
+      '16 P_0',
     ],
     'Steady cruising power equals P = F_d v = (c v^2) v = c v^3; doubling cruising speed therefore multiplies required power by 2^3 = 8 P_0.',
     [
@@ -548,9 +548,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A rocket of mass M in deep space ejects exhaust gas at constant relative exhaust speed v_ex = 2000 m/s until its mass drops to M / e (where e = 2.718). Starting from rest, what final speed does the rocket achieve?',
     '2000 m/s',
     [
-      '5436 m/s (multiplies v_ex by e instead of ln e)',
-      '736 m/s (divides v_ex by e instead)',
-      '1000 m/s (halves exhaust speed erroneously)',
+      '5436 m/s',
+      '736 m/s',
+      '1000 m/s',
     ],
     'By Tsiolkovsky ideal rocket equation derived from dP = 0, dv = v_ex ln(M_i / M_f) = 2000 ln(e) = 2000(1) = 2000 m/s.',
     [
@@ -562,9 +562,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A 3.0 kg block slides on a frictionless floor under a single time-varying force whose momentum-versus-time graph p(t) is a parabola p(t) = 4t^2 kg m/s. What is the net force acting on the block at t = 2.0 s?',
     '16.0 N',
     [
-      '8.0 N (computes average force p(2)/2 instead)',
-      '5.33 N (divides force by mass 3.0 kg)',
-      '32.0 N (doubles derivative 8t erroneously)',
+      '8.0 N',
+      '5.33 N',
+      '32.0 N',
     ],
     'By Newton Second Law F_net = dp / dt, differentiating p(t) = 4t^2 gives F(t) = 8t; at t = 2.0 s, instantaneous force is F(2) = 16.0 N (independent of mass 3.0 kg!).',
     [
@@ -574,11 +574,11 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     ]),
   item(4, '4.2', 'SP2', 'moderate', 'calculate',
     'A variable force F(t) = 6t - t^2 newtons pushes a glider from t = 0 to t = 4.0 s. What is the exact impulse J delivered to the glider?',
-    '80/3 N s (~26.7 N s)',
+    '80/3 N s',
     [
-      '32.0 N s (multiplies final force F(4) by 4 s)',
-      '36.0 N s (uses peak force 9 N times 4 s)',
-      '48.0 N s (drops the -t^2 term in integration)',
+      '32.0 N s',
+      '36.0 N s',
+      '48.0 N s',
     ],
     'Integrating force over time gives J = int_0^4 (6t - t^2) dt = [3t^2 - t^3 / 3]_0^4 = 48 - 64/3 = (144 - 64)/3 = 80/3 = 26.67 N s.',
     [
@@ -590,9 +590,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A 0.20 kg rubber ball hits a solid brick wall perpendicularly at +15 m/s and rebounds directly backward at -12 m/s during a 0.010 s contact. What is the magnitude of the average force exerted by the wall on the ball?',
     '540 N',
     [
-      '60 N (subtracts speeds 15 - 12 instead of adding)',
-      '300 N (ignores rebound momentum -12 m/s)',
-      '5.4 N (reports impulse J without dividing by dt)',
+      '60 N',
+      '300 N',
+      '5.4 N',
     ],
     'Impulse magnitude is |dp| = m |v_f - v_i| = (0.20)|-12 - 15| = 5.4 N s; dividing by contact duration 0.010 s yields average wall force F_avg = 5.4 / 0.010 = 540 N.',
     [
@@ -616,11 +616,11 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     ]),
   item(4, '4.2', 'SP2', 'moderate', 'calculate',
     'A variable thrust pulse F(t) = 20 sin(2t) newtons acts from t = 0 to t = pi / 2 seconds. What is the time-averaged force F_avg during this pulse?',
-    '40 / pi N (~12.7 N)',
+    '40 / pi N',
     [
-      '10.0 N (averages peak 20 N and zero linearly)',
-      '20.0 N (reports peak thrust amplitude alone)',
-      '20 / pi N (halves the sinusoidal integral)',
+      '10.0 N',
+      '20.0 N',
+      '20 / pi N',
     ],
     'Total impulse is J = int_0^(pi/2) 20 sin(2t) dt = [-10 cos(2t)]_0^(pi/2) = 20 N s; dividing by duration dt = pi / 2 s gives F_avg = 20 / (pi/2) = 40 / pi = 12.73 N (which is (2/pi) F_max).',
     [
@@ -646,9 +646,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A 0.020 kg bullet embeds into a 1.98 kg wooden ballistic pendulum block initially at rest, causing the combined block to swing upward by vertical height 0.20 m (g = 10 m/s^2). What was the initial speed of the bullet?',
     '200 m/s',
     [
-      '20.0 m/s (equates initial bullet KE directly to mgh)',
-      '100 m/s (omits factor of 2 in sqrt(2gh))',
-      '198 m/s (uses M / m instead of (m + M) / m)',
+      '20.0 m/s',
+      '100 m/s',
+      '198 m/s',
     ],
     'Phase 2 (energy during swing): v_comb = sqrt(2 g h) = sqrt(4.0) = 2.0 m/s. Phase 1 (momentum during impact): v_bullet = ((m + M) / m) v_comb = (2.00 / 0.020)(2.0) = 200 m/s.',
     [
@@ -674,9 +674,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A stationary 12 kg bomb explodes into three equal 4.0 kg fragments in a horizontal plane. Fragment 1 flies due east at 3.0 m/s and Fragment 2 flies due north at 4.0 m/s. What is the speed of Fragment 3?',
     '5.0 m/s',
     [
-      '7.0 m/s (adds east and north speeds linearly)',
-      '1.0 m/s (subtracts east and north speeds)',
-      '20.0 m/s (reports momentum magnitude instead)',
+      '7.0 m/s',
+      '1.0 m/s',
+      '20.0 m/s',
     ],
     'Conserving zero total 2D momentum gives p_3 = -(p_1 + p_2) = <-12, -16> kg m/s; magnitude |p_3| = 20 kg m/s divided by m_3 = 4.0 kg gives speed 5.0 m/s (southwest).',
     [
@@ -688,9 +688,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'An open railroad flatcar of mass 4000 kg coasts frictionlessly at 10.0 m/s when 1000 kg of vertical rain falls straight down into the car and collects inside. What is the new speed of the flatcar?',
     '8.0 m/s',
     [
-      '10.0 m/s (assumes vertical rain never slows car)',
-      '12.5 m/s (multiplies by 5/4 instead of 4/5)',
-      '7.5 m/s (uses wrong denominator mass)',
+      '10.0 m/s',
+      '12.5 m/s',
+      '7.5 m/s',
     ],
     'Vertical rain carries zero initial horizontal momentum; conserving horizontal momentum gives (4000)(10.0) = (4000 + 1000) v_f -> v_f = 40,000 / 5000 = 8.0 m/s.',
     [
@@ -699,11 +699,11 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
       'total final mass is 4000 + 1000 = 5000 kg, giving exactly 40,000 / 5000 = 8.0 m/s',
     ]),
   item(4, '4.3', 'SP3', 'hard', 'predict',
-    'Later, a small drain hole opens in the bottom of the 5000 kg wet flatcar moving at 8.0 m/s on frictionless rails, letting 1000 kg of water leak gently straight downward relative to the car. How does the flatcar speed change as the water leaks out?',
+    'A 5000 kg flatcar, including 1000 kg of water in its tank, rolls at 8.0 m/s on frictionless rails. A small drain hole opens in the bottom, letting the 1000 kg of water leak gently straight downward relative to the car. How does the flatcar speed change as the water leaks out?',
     'It remains strictly constant at 8.0 m/s',
     [
-      'It speeds back up to 10.0 m/s as mass decreases',
-      'It slows down further to 6.4 m/s as water exits',
+      'It speeds up to 10.0 m/s as mass decreases',
+      'It slows down to 6.4 m/s as water exits',
       'It oscillates around 8.0 m/s until empty',
     ],
     'Water dripping straight down relative to the car leaves with the SAME forward horizontal velocity 8.0 m/s as the car, exerting zero horizontal thrust (v_rel,x = 0) and leaving flatcar speed strictly constant at 8.0 m/s!',
@@ -716,9 +716,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A stationary radioactive nucleus of mass 5 M decays into an alpha-like fragment of mass M and a heavy daughter nucleus of mass 4 M, releasing total kinetic energy Q. What kinetic energy does the light fragment M receive?',
     '(4 / 5) Q',
     [
-      '(1 / 5) Q (gives light mass the smaller fraction)',
-      '(1 / 2) Q (splits decay energy evenly)',
-      '(16 / 17) Q (squares mass ratio erroneously)',
+      '(1 / 5) Q',
+      '(1 / 2) Q',
+      '(16 / 17) Q',
     ],
     'Zero initial momentum requires equal opposite momentum magnitudes p; since K = p^2 / (2 m), K_M / K_(4M) = 4M / M = 4:1, so the lighter fragment takes 4 / (4 + 1) = (4/5) Q.',
     [
@@ -730,9 +730,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A 60 kg astronaut floats at rest holding a 4.0 kg wrench. She throws the wrench forward at speed 16 m/s RELATIVE TO HERSELF (after the throw). What is her recoil speed relative to the stationary spaceship?',
     '1.0 m/s',
     [
-      '1.07 m/s (treats 16 m/s as speed relative to ship)',
-      '16.0 m/s (equates astronaut and wrench speeds)',
-      '0.94 m/s (uses wrong denominator mass)',
+      '1.07 m/s',
+      '16.0 m/s',
+      '0.94 m/s',
     ],
     'Let v_a be astronaut backward speed; wrench forward speed relative to ship is v_w = 16 - v_a. Conserving P = 0: 60 v_a = 4.0(16 - v_a) -> 64 v_a = 64 -> v_a = 1.0 m/s.',
     [
@@ -758,9 +758,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A 2.0 kg glider moving at +9.0 m/s collides head-on ELASTICALLY with a stationary 4.0 kg glider on a frictionless air track. What are the final velocities of the 2.0 kg and 4.0 kg gliders?',
     'v_1f = -3.0 m/s and v_2f = +6.0 m/s',
     [
-      'v_1f = +3.0 m/s and v_2f = +3.0 m/s (perfectly inelastic)',
-      'v_1f = 0.0 m/s and v_2f = +4.5 m/s (assumes full stop)',
-      'v_1f = -6.0 m/s and v_2f = +7.5 m/s (violates KE)',
+      'v_1f = +3.0 m/s and v_2f = +3.0 m/s',
+      'v_1f = 0.0 m/s and v_2f = +4.5 m/s',
+      'v_1f = -6.0 m/s and v_2f = +7.5 m/s',
     ],
     'Using the 1D elastic formulas for stationary m_2: v_1f = ((2 - 4)/6)(9) = -3.0 m/s and v_2f = (2*2/6)(9) = +6.0 m/s (check: P = -6 + 24 = 18 and K = 9 + 72 = 81 J conserved!).',
     [
@@ -770,11 +770,11 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     ]),
   item(4, '4.4', 'SP2', 'easy', 'calculate',
     'A 2.0 kg clay ball moving at 8.0 m/s strikes and sticks to a stationary 6.0 kg wooden cart on a frictionless track. What fraction of the initial kinetic energy is LOST (converted to heat and sound) during the collision?',
-    '75% (3/4 lost)',
+    '75%',
     [
-      '25% (reports fraction RETAINED instead)',
-      '100% (assumes combined cart comes to rest)',
-      '50% (assumes half of KE is always lost)',
+      '25%',
+      '100%',
+      '50%',
     ],
     'For a perfectly inelastic impact on a stationary target, retained fraction is K_f / K_i = m_1 / (m_1 + m_2) = 2 / 8 = 25%, so the fraction LOST equals m_2 / (m_1 + m_2) = 6 / 8 = 75%.',
     [
@@ -842,9 +842,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A very light ping-pong ball (mass m << M) moving at speed v_0 hits a massive oncoming bowling ball (mass M) moving toward it at speed V_0 in a 1D head-on elastic collision. Approximately what speed does the ping-pong ball rebound backward with?',
     'v_0 + 2 V_0',
     [
-      'v_0 + V_0 (forgets factor of 2 in relative speed)',
-      'v_0 (rebounds at original speed as off stationary wall)',
-      '2 v_0 + V_0 (doubles light-ball speed instead)',
+      'v_0 + V_0',
+      'v_0',
+      '2 v_0 + V_0',
     ],
     'In the massive bowling ball rest frame, the ping-pong ball approaches at v_0 + V_0 and bounces elastically backward at v_0 + V_0; transforming back to the lab frame adds another V_0 to give v_f = v_0 + 2 V_0!',
     [
@@ -872,7 +872,7 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     [
       'Total linear momentum is not conserved between before and after',
       'Two identical carts can never have opposite velocities after colliding',
-      'Relative separation speed (6 m/s) is smaller than approach speed (4 m/s)',
+      'Relative separation speed (6 m/s) is smaller than approach speed',
     ],
     'Momentum matches (+4m = -m + 5m), yet initial KE is (1/2)m(16) = 8m while final KE is (1/2)m(1 + 25) = 13m; a passive collision without stored internal energy cannot create +5m of extra kinetic energy.',
     [
@@ -884,9 +884,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A 2.0 kg block at +4.0 m/s collides elastically head-on with a 2.0 kg block at rest that is attached to a 200 N/m horizontal spring fixed to a wall. What is the maximum compression x_max of the spring?',
     '0.40 m',
     [
-      '0.20 m (splits kinetic energy evenly between blocks)',
-      '0.28 m (uses inelastic sticking speed v_cm = 2 m/s)',
-      '0.16 m (forgets taking square root of x^2)',
+      '0.20 m',
+      '0.28 m',
+      '0.16 m',
     ],
     'In an equal-mass elastic impact, the first block stops completely and transfers 100% of its kinetic energy K = (1/2)(2.0)(16) = 16.0 J to the second block; setting (1/2)(200) x_max^2 = 16.0 gives x_max^2 = 0.16 and x_max = 0.40 m.',
     [
@@ -912,9 +912,9 @@ const PHYS_C_MECH_ITEMS_U3_U4 = [
     'A 1.0 kg ball moving at +6.0 m/s strikes a stationary 2.0 kg ball head-on. If the coefficient of restitution (ratio of separation speed to approach speed) is e = 0.50, what is the final velocity of the 2.0 kg ball?',
     '+3.0 m/s',
     [
-      '+4.0 m/s (assumes perfectly elastic e = 1.0)',
-      '+2.0 m/s (assumes perfectly inelastic e = 0.0)',
-      '+6.0 m/s (transfers full speed to heavier ball)',
+      '+4.0 m/s',
+      '+2.0 m/s',
+      '+6.0 m/s',
     ],
     'Momentum conservation gives v_1 + 2 v_2 = 6.0 and restitution gives v_2 - v_1 = 0.50(6.0) = 3.0; adding both equations yields 3 v_2 = 9.0 -> v_2 = +3.0 m/s (and v_1 = 0.0 m/s).',
     [

@@ -30,7 +30,16 @@ beforeAll(() => {
   new Function('recordPassageBuild', source.replace(marker, '$&recordPassageBuild();') + '\n//# sourceURL=' + modulePath.replace(/\\/g, '/'))(() => { passageBuilds++; });
   pure = window.AlloModules.PureHelpers; phase = window.AlloModules.PhaseNHelpers; View = window.AlloModules.SimplifiedView;
 });
-afterEach(() => { if (root) act(() => root.unmount()); host?.remove(); root = null; vi.restoreAllMocks(); });
+// 6f07776b4d froze the InstructionalContext API, so vi.spyOn cannot redefine its methods. Tests that spy install an
+// unfrozen copy where the view reads it, and the original is put back after each test.
+let restoreContract = null;
+function spyableContract() {
+  const frozen = window.AlloModules.InstructionalContext, copy = { ...frozen };
+  window.AlloModules.InstructionalContext = copy;
+  restoreContract = () => { window.AlloModules.InstructionalContext = frozen; };
+  return copy;
+}
+afterEach(() => { if (root) act(() => root.unmount()); host?.remove(); root = null; vi.restoreAllMocks(); if (restoreContract) { restoreContract(); restoreContract = null; } });
 
 const DATA = 'Plants need light. Roots take in water.\n\nLeaves make food. Energy moves on.';
 function setup() {
@@ -119,7 +128,7 @@ describe('reader performance keeps exact ownership', () => {
     expect(host.querySelector('[data-simplified-reading-body]').textContent).not.toContain('Roots take in water');
   });
   it('reuses validation but detects an in-place support edit', () => {
-    const api = window.AlloModules.InstructionalContext;
+    const api = spyableContract();
     const validate = vi.spyOn(api, 'validateAdaptedReadingSupports');
     const { render, base } = setup();
     const content = { ...base.generatedContent, instructionalText: { form: 'adapted', role: 'supplemental' } };
@@ -175,7 +184,7 @@ describe('render-local source identity reuse', () => {
   }
 
   it('reads the current source once per unchanged immersive frame, without caching it across renders', () => {
-    const { render, base } = setup(), { api, item } = readingPair(base);
+    const { render, base } = setup(), { item } = readingPair(base), api = spyableContract();
     const read = vi.spyOn(api, 'getSourceSnapshot');
     const props = { generatedContent: item, isImmersiveReaderActive: true };
     render(props);

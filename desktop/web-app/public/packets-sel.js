@@ -81,7 +81,7 @@
       if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
       var entry = {};
       parts.slice(1).forEach(function (seg) {
-        var m = /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)\s*:\s*(.+)$/i.exec(seg);
+        var m = /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)\s*:\s*(.+)$/i.exec(seg);
         if (m) entry[m[1].toLowerCase()] = m[2].trim();
       });
       if (Object.keys(entry).length) out[term] = entry;
@@ -254,7 +254,7 @@
       if (parsed.calm && typeof parsed.calm === 'object') Object.assign(base.calm, parsed.calm);
       if (parsed.reflect && typeof parsed.reflect === 'object') Object.assign(base.reflect, parsed.reflect);
       if (Array.isArray(parsed.homeLanguages)) {
-        base.homeLanguages = parsed.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c); });
+        base.homeLanguages = parsed.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c); });
       }
       if (typeof parsed.glossaryText === 'string') base.glossaryText = parsed.glossaryText;
       base.wsFont = normalizePrintFont(parsed.wsFont);
@@ -368,7 +368,7 @@
     var box = $('bilingual-langs');
     if (!box) return;
     box.textContent = '';
-    var langs = (bilingualMod && bilingualMod.SUPPORTED_LANGUAGES) || ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa'];
+    var langs = (bilingualMod && bilingualMod.SUPPORTED_LANGUAGES) || ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
     var packs = (bilingualMod && bilingualMod.LANGUAGES) || {};
     langs.forEach(function (code) {
       var pack = packs[code] || { name: code.toUpperCase(), nativeName: code.toUpperCase() };
@@ -738,6 +738,10 @@
     ht: { dir: 'ltr', heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Swiv chak seksyon nan pw\u00f2p ritm ou, tcheke chak etap ou fini, epi pran yon ti poz kalm l\u00e8 ou bezwen. N\u00f2t ou yo rete prive.' },
     sw: { dir: 'ltr', heading: 'Maelekezo (Kiswahili)', text: 'Fuata kila sehemu kwa kasi yako, weka alama kwa kila hatua iliyokamilika, na chagua mapumziko ya utulivu unapohitaji. Maelezo yako ni ya faragha.' },
     fa: { dir: 'rtl', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0647\u0631 \u0628\u062e\u0634 \u0631\u0627 \u0628\u0627 \u0633\u0631\u0639\u062a \u0645\u0646\u0627\u0633\u0628 \u062e\u0648\u062f \u0627\u0646\u062c\u0627\u0645 \u062f\u0647\u06cc\u062f\u060c \u0647\u0631 \u06af\u0627\u0645 \u062a\u06a9\u0645\u06cc\u0644\u200c\u0634\u062f\u0647 \u0631\u0627 \u062a\u06cc\u06a9 \u0628\u0632\u0646\u06cc\u062f \u0648 \u062f\u0631 \u0635\u0648\u0631\u062a \u0646\u06cc\u0627\u0632 \u0627\u0633\u062a\u0631\u0627\u062d\u062a \u0622\u0631\u0627\u0645 \u0627\u0646\u062a\u062e\u0627\u0628 \u06a9\u0646\u06cc\u062f. \u06cc\u0627\u062f\u062f\u0627\u0634\u062a\u200c\u0647\u0627\u06cc \u0634\u0645\u0627 \u062e\u0635\u0648\u0635\u06cc \u0627\u0633\u062a.' },
+    ln: { dir: 'ltr', heading: 'Malako (Ling\u00e1la)', text: 'Land\u00e1 eteni mokomoko mal\u025bmb\u025b na yo, ty\u00e1 elembo na litambe mokomoko oyo osilisi, mpe zw\u00e1 nt\u00e1ngo ya kopema na kimya soki osengeli. Makambo okomi etikali kaka mpo na yo.' },
+    rw: { dir: 'ltr', heading: 'Amabwiriza (Ikinyarwanda)', text: 'Kurikiza buri gice ku muvuduko wawe, ushyire akamenyetso kuri buri ntambwe warangije, kandi uhitemo akaruhuko gatuje igihe ugakeneye. Ibyo wanditse ni ibanga ryawe.' },
+    rn: { dir: 'ltr', heading: 'Amabwirizwa (Ikirundi)', text: 'Kurikiza igice cose ku muvuduko wawe, ushire akamenyetso ku ntambwe yose wahejeje, kandi uhitemo akaruhuko gatekanye igihe ugakeneye. Ivyo wanditse ni ibanga ryawe.' },
+    ps: { dir: 'rtl', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0647\u0631\u0647 \u0628\u0631\u062e\u0647 \u067e\u0647 \u062e\u067e\u0644 \u0631\u0641\u062a\u0627\u0631 \u062a\u0631\u0633\u0631\u0647 \u06a9\u0693\u0626\u060c \u0647\u0631 \u0628\u0634\u067e\u0693 \u0634\u0648\u06cc \u06ab\u0627\u0645 \u0646\u069a\u0647 \u06a9\u0693\u0626\u060c \u0627\u0648 \u06a9\u0644\u0647 \u0686\u06d0 \u0627\u0693\u062a\u06cc\u0627 \u0648\u064a \u06cc\u0648\u0647 \u0627\u0631\u0627\u0645\u0647 \u062f\u0645\u0647 \u063a\u0648\u0631\u0647 \u06a9\u0693\u0626. \u0633\u062a\u0627\u0633\u0648 \u06cc\u0627\u062f\u069a\u062a\u0648\u0646\u0647 \u0634\u062e\u0635\u064a \u062f\u064a.' },
   };
 
   function selBilingualDirectionPacks(langs) {
@@ -754,7 +758,7 @@
       var str = mp && mp.strings ? mp.strings : null;
       out.push({
         code: code,
-        dir: (mp && mp.dir) || fb.dir || ((code === 'ar' || code === 'fa') ? 'rtl' : 'ltr'),
+        dir: (mp && mp.dir) || fb.dir || ((code === 'ar' || code === 'fa' || code === 'ps') ? 'rtl' : 'ltr'),
         directionsHeading: (str && str.directions_heading) || fb.heading,
         directionsText: fb.text || (str && str.intro) || '',
       });
@@ -1815,7 +1819,7 @@
     if (typeof draft.title === 'string' && draft.title.trim()) state.title = draft.title.trim().slice(0, 80);
     else if (st && st.title) state.title = st.title;
     if (Array.isArray(draft.homeLanguages)) {
-      state.homeLanguages = draft.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c); });
+      state.homeLanguages = draft.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c); });
     }
     if (draft.bilingualGlossary && typeof draft.bilingualGlossary === 'object' && !Array.isArray(draft.bilingualGlossary)) {
       state.glossaryText = formatGlossaryText(draft.bilingualGlossary);

@@ -194,7 +194,9 @@ describe('reading theme palette', () => {
     const bridge = APP_STYLES.slice(bridgeStart);
     expect(bridge).toContain(':is(.theme-dark, .theme-contrast) .allo-docsuite [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"])');
     expect(bridge).toMatch(/:where\(\*\) \{\s*color: inherit !important;/);
-    expect(bridge).toMatch(/:where\(button, \[role="button"\]\) \{[\s\S]*?background-color: var\(--allo-rt-control\) !important;/);
+    // fec534c0da keeps immersive words, karaoke sentences and the focus/crawl stages out of the control rule.
+    // The stage ids sit inside :where(): bare :not(#id) gave the rule id weight, which boxed every word in a passage.
+    expect(bridge).toMatch(/:where\(button, \[role="button"\]\):where\(:not\(\[data-immersive-word\], \[data-karaoke-sentence\], #focus-reader-stage, #perspective-crawl-stage\)\) \{[\s\S]*?background-color: var\(--allo-rt-control\) !important;/);
     // Generated docsuite field selectors include three :not([type]) clauses;
     // :is() deliberately retains the field selector specificity needed to beat
     // those earlier rules, while :where() would zero it and lose by one point.
@@ -209,7 +211,7 @@ describe('reading theme palette', () => {
     const bridgeStart = APP_STYLES.indexOf('App-theme / reading-theme compatibility bridge');
     const layer = APP_STYLES.slice(layerStart, bridgeStart);
 
-    expect(layer).toMatch(/:where\(button, \[role="button"\]\) \{[\s\S]*?background-color: var\(--allo-rt-control\) !important;/);
+    expect(layer).toMatch(/:where\(button, \[role="button"\]\):where\(:not\(\[data-immersive-word\], \[data-karaoke-sentence\], #focus-reader-stage, #perspective-crawl-stage\)\) \{[\s\S]*?background-color: var\(--allo-rt-control\) !important;/);
     expect(layer).not.toMatch(/:where\(button:not\(\[class\*="bg-"\]\)/);
 
     expect(HEADER).toContain('allo-reading-theme-swatch');

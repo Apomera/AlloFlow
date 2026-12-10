@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { webcrypto } from 'node:crypto';
 import { TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const read = (file) => readFileSync(file, 'utf8');
@@ -232,7 +233,7 @@ describe('packets-results.html Classroom/Drive .zip batch tip', () => {
     expect(html).toContain("connect-src 'none'");
     expect(html).toContain('Google Classroom or a shared Drive folder');
     expect(html).toContain('.zip');
-    for (const mirror of ['desktop/web-app/public/packets-results.html', 'desktop/app-build/packets-results.html', 'desktop/web-app/build/packets-results.html']) {
+    for (const mirror of presentCopies(['desktop/web-app/public/packets-results.html', 'desktop/app-build/packets-results.html', 'desktop/web-app/build/packets-results.html'])) {
       expect(read(mirror), mirror).toBe(html);
     }
   });

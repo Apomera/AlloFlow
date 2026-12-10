@@ -191,7 +191,8 @@ describe('W2-C2 & W2-C3: AcroForm /TU parity, indirect /AcroForm, and createType
       'window', 'document', 'DOMParser', '_alloDetectScript', '_loadCdnScript', '_withTimeout',
       '_ALLO_CJK_URL', '_ALLO_NOTO_URL', '_ALLO_SCRIPT_FONT', '_ALLO_CJK_BOLD_URL', '_ALLO_NOTO_BOLD_URL',
       '_REMEDIATION_IMAGE_MAX_BYTES', 'warnLog', 'createTaggedPdf',
-      fnSrc + '\nreturn createTypesetTaggedPdf;'
+      DP_SRC.slice(DP_SRC.indexOf('var _alloOrderedLabel = function'), DP_SRC.indexOf('\n};\n', DP_SRC.indexOf('var _alloOrderedLabel = function')) + 4) // list-label helper (2026-12-09)
+      + fnSrc + '\nreturn createTypesetTaggedPdf;'
     )(
       { PDFLib }, globalThis.document, globalThis.DOMParser,
       () => null, async () => false, (p) => p,

@@ -389,8 +389,8 @@ const ASQ_CSSGB_ITEMS_D3_D4 = [
   {
     unit: 3, topicId: '3.3', practiceId: 'cssgb-p3-analyze-hypothesis-fmea', difficulty: 'medium', cognitiveProcess: 'apply',
     prompt: 'A curing oven study finds a Pearson correlation of r = −0.90 between dwell time and adhesive moisture content. What is the Coefficient of Determination (R²), and how is it interpreted?',
-    answer: 'R² = 0.81 (81% of moisture variation explained linearly)',
-    distractors: ['R² = -0.81 (81% negative unexplained residual error)', 'R² = 0.90 (90% of variation proved causal by correlation)', 'R² = 0.45 (45% of moisture variation explained linearly)'],
+    answer: 'R² = 0.81',
+    distractors: ['R² = -0.81', 'R² = 0.90', 'R² = 0.45'],
     rationale: 'In simple linear regression, R² = r² = (−0.90)² = 0.81, meaning 81% of the total variation in moisture content is accounted for by the linear relationship with dwell time (leaving 19% unexplained).',
     wrongReasons: [
       'Squaring a negative correlation always produces a non-negative R² between 0 and 1, never a negative percentage.',

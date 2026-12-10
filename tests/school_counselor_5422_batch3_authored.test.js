@@ -23,6 +23,14 @@ const specs = [
   ...require('../dev-tools/authored/school_counselor_5422_batch3_assess.cjs'),
 ];
 
+// The batch JSON was hand-remediated after review (review.remediation, 2026-11-21): keyed answers
+// were replaced through these two ledgers by dev-tools/apply_non_eppp_authored_remediation.cjs.
+// A reviewed key may differ from its spec only by a recorded ledger answer.
+const remediatedAnswers = {
+  ...require('../dev-tools/non_eppp_authored_remediation/school_counselor_5422_batch3.cjs'),
+  ...require('../dev-tools/non_eppp_authored_remediation/length_balance_wave2_part2.cjs')['school_counselor_5422_batch3.json'],
+};
+
 const expectedDomains = { define: 25, deliver: 40, manage: 20, assess: 15 };
 const expectedSkills = {
   'counselor-role-national-model': 8,
@@ -78,9 +86,17 @@ describe('Praxis School Counselor 5422 assistant-authored Batch 3', () => {
     items.forEach((item, index) => {
       const spec = orderedSpecs[index];
       expect(item.answerIndex).toBe(index % 4);
-      expect(item.choices[item.answerIndex], item.id).toBe(spec.correct);
-      expect(item.choices.filter((_, choiceIndex) => choiceIndex !== item.answerIndex), item.id)
-        .toEqual(spec.distractors.map((entry) => entry.text));
+      expect(item.choices[item.answerIndex], item.id).toBe(remediatedAnswers[item.id]?.answer ?? spec.correct);
+      const distractors = item.choices.filter((_, choiceIndex) => choiceIndex !== item.answerIndex);
+      if (item.id === 'sc5422-b3-079') {
+        // The spec for this item carries another item's wrong answers (from b3-083). dev-tools/item_quality_patches/
+        // apply_p1_source_re_review.cjs replaced all three with ones that fit the question.
+        expect(new Set(distractors).size, item.id).toBe(3);
+        for (const entry of spec.distractors) expect(distractors, item.id).not.toContain(entry.text);
+        expect(distractors.every((text) => /flu|attendance/i.test(text)), item.id).toBe(true);
+      } else {
+        expect(distractors, item.id).toEqual(spec.distractors.map((entry) => entry.text));
+      }
       expect(item.rationale, item.id).toBe(spec.rationale);
       expect(spec.distractors.every((entry) => entry.reason.length >= 55), item.id).toBe(true);
     });
@@ -153,9 +169,10 @@ describe('Praxis School Counselor 5422 assistant-authored Batch 3', () => {
     });
     expect(review.checks.answerLengthBalance).toMatchObject({
       status: 'pass',
-      keyedLongestOrTiedCount: keyedLongestOrTied.length,
       maximumAllowedKeyedLongestOrTiedCount: 35,
     });
+    // Wording fixes after the review may only lower the count the reviewer recorded.
+    expect(keyedLongestOrTied.length).toBeLessThanOrEqual(review.checks.answerLengthBalance.keyedLongestOrTiedCount);
   });
 
   it('ships an exact SHA-256-bound independent cross-review handoff', () => {

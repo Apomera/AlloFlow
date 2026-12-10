@@ -241,9 +241,26 @@ describe('GIS Studio output sanity', () => {
 
     const english = [];
     let total = 0;
+    // The `announce` helper hands its own parameter to ctx.announceToSR. That
+    // text was already checked where announce() was called.
+    const passThrough = new Set();
     (function walk(node) {
       if (!node || typeof node.type !== 'string') return;
-      if (node.type === 'CallExpression') {
+      if (node.type === 'VariableDeclarator' && node.id.name === 'announce'
+        && node.init && /Function/.test(node.init.type) && node.init.params[0]) {
+        const param = node.init.params[0].name;
+        (function inner(n) {
+          if (!n || typeof n.type !== 'string') return;
+          if (n.type === 'CallExpression' && n.callee.property && n.callee.property.name === 'announceToSR'
+            && n.arguments[0] && n.arguments[0].type === 'Identifier' && n.arguments[0].name === param) passThrough.add(n);
+          for (const key of Object.keys(n)) {
+            const value = n[key];
+            if (Array.isArray(value)) value.forEach(inner);
+            else if (value && typeof value.type === 'string') inner(value);
+          }
+        })(node.init.body);
+      }
+      if (node.type === 'CallExpression' && !passThrough.has(node)) {
         const callee = node.callee;
         const name = callee.type === 'Identifier' ? callee.name
           : (callee.type === 'MemberExpression' && callee.property ? callee.property.name : null);

@@ -262,9 +262,10 @@ describe('main host registration contract', () => {
     expect(block).toContain('setValue: (next) => setPersonaInput(next)');
     expect(block).toContain("id: 'dbq-synthesis-essay'");
     expect(block).toContain("setDbqResponse('_essayText', next)");
-    expect(block).toContain("label: 'Sourcing question '");
-    expect(block).toContain("label: 'Analysis question '");
-    expect(block).toContain("label: 'Source reliability reasoning for '");
+    // 0a7ad5f051 wrapped these labels in _alloS2T(key, English).
+    expect(block).toContain('label: (_alloS2T("cmd.ui.sourcing_question", "Sourcing question") + " ")');
+    expect(block).toContain('label: (_alloS2T("cmd.ui.analysis_question", "Analysis question") + " ")');
+    expect(block).toContain('label: (_alloS2T("cmd.ui.source_reliability_reasoning_for", "Source reliability reasoning for") + " ")');
     expect(block).toContain("id: 'notes-' + id");
     for (const template of ['cornell-notes', 'lab-report', 'reading-response', 'double-entry', 'guided-notes', 'q-and-a']) {
       expect(block).toContain("template === '" + template + "'");

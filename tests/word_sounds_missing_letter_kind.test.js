@@ -9,6 +9,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const tool = require('../dev-tools/make_word_sounds_packet.cjs');
@@ -74,7 +75,7 @@ describe('Missing Letter: the wrong letters', () => {
     const line = "? (vowelLetter ? 'aeiou' : 'bcdfghjklmnprstvwz').split('').sort((a, b) => (word.includes(a) - word.includes(b)) || (letterRank(a) - letterRank(b)))";
     expect(builderSource).toContain(line);
     expect(readFileSync('word_sounds_setup_source.jsx', 'utf8')).toContain(line);
-    for (const file of ['word_sounds_setup_module.js', 'desktop/web-app/public/word_sounds_setup_module.js', 'desktop/app-build/word_sounds_setup_module.js', 'desktop/web-app/build/word_sounds_setup_module.js']) {
+    for (const file of presentCopies(['word_sounds_setup_module.js', 'desktop/web-app/public/word_sounds_setup_module.js', 'desktop/app-build/word_sounds_setup_module.js', 'desktop/web-app/build/word_sounds_setup_module.js'])) {
       const shipped = readFileSync(file, 'utf8');
       expect(shipped, file).toContain('(vowelLetter ? "aeiou" : "bcdfghjklmnprstvwz").split("").sort(');
       expect(shipped, file).not.toContain('packIsEnglish ? "abcdefghijklmnopqrstuvwxyz".split("") : shuffleForPack(allPackLetters)');

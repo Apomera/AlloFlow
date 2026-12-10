@@ -5567,7 +5567,63 @@
         "https://www.osha.gov/training/outreach",
         "https://www.osha.gov/laws-regs/regulations/standardnumber/1926",
         "https://www.osha.gov/laws-regs/regulations/standardnumber/1910"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "flowchart",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1–3: Elimination -> Substitution -> Engineering Controls (Most Effective — Remove/Isolate Hazard)"
+          },
+          {
+            "id": "n2",
+            "label": "4–5: Administrative Controls -> PPE (Least Effective — Last Line of Defense!)"
+          },
+          {
+            "id": "n3",
+            "label": "Severe Incident Reporting (ALL Employers): 8 hrs Fatality | 24 hrs Hospitalization / Amputation / Eye Loss"
+          },
+          {
+            "id": "n4",
+            "label": "Recordkeeping & Metrics (>10 Emp): 300/300A (Feb 1–Apr 30)/301 (5 yrs) | TRIR/DART = Cases×200,000 / Hours"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "Only after higher tiers exhausted",
+            "id": "e1"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "Log recordables & benchmark safety rates",
+            "id": "e2"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Text-accessible decision table ranking the 5 Hierarchy of Controls alongside OSHA 8-hour/24-hour reporting rules and TRIR/DART formulas.",
+        "longDescription": "1–3: Elimination -> Substitution -> Engineering Controls (Most Effective — Remove/Isolate Hazard) | 4–5: Administrative Controls -> PPE (Least Effective — Last Line of Defense!) | Severe Incident Reporting (ALL Employers): 8 hrs Fatality | 24 hrs Hospitalization / Amputation / Eye Loss | Recordkeeping & Metrics (>10 Emp): 300/300A (Feb 1–Apr 30)/301 (5 yrs) | TRIR/DART = Cases×200,000 / Hours",
+        "textEquivalent": [
+          "1–3: Elimination -> Substitution -> Engineering Controls (Most Effective — Remove/Isolate Hazard)",
+          "4–5: Administrative Controls -> PPE (Least Effective — Last Line of Defense!)",
+          "Severe Incident Reporting (ALL Employers): 8 hrs Fatality | 24 hrs Hospitalization / Amputation / Eye Loss",
+          "Recordkeeping & Metrics (>10 Emp): 300/300A (Feb 1–Apr 30)/301 (5 yrs) | TRIR/DART = Cases×200,000 / Hours",
+          "1–3: Elimination -> Substitution -> Engineering Controls (Most Effective — Remove/Isolate Hazard) -> 4–5: Administrative Controls -> PPE (Least Effective — Last Line of Defense!): Only after higher tiers exhausted",
+          "Severe Incident Reporting (ALL Employers): 8 hrs Fatality | 24 hrs Hospitalization / Amputation / Eye Loss -> Recordkeeping & Metrics (>10 Emp): 300/300A (Feb 1–Apr 30)/301 (5 yrs) | TRIR/DART = Cases×200,000 / Hours: Log recordables & benchmark safety rates"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "osha-diag-focus-four",
@@ -5613,7 +5669,63 @@
         "https://www.osha.gov/laws-regs/regulations/standardnumber/1926",
         "https://www.osha.gov/fall-protection",
         "https://www.osha.gov/trenching-excavation"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "matrix",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "f1",
+            "label": "Falls: 4 ft GI | 6 ft Const | 10 ft Scaff | 15 ft Steel | Guardrail 42±3 in (200 lb) | PFAS 5,000 lb / ~18.5 ft Clear | Ladder 4:1 & 3 ft"
+          },
+          {
+            "id": "f2",
+            "label": "Struck-By: 3.5 in Toeboards (50 lb) | Compressed Air <30 psi + Chip Guard | High-Vis Vests | Never Under Suspended Loads"
+          },
+          {
+            "id": "f3",
+            "label": "Caught-In/Trench: 4 ft Ladder (<=25 ft) | 5 ft Protection | 2 ft Spoil | >20 ft PE | A=0.75:1, B=1:1, C=1.5:1 (NO Bench C!)"
+          },
+          {
+            "id": "f4",
+            "label": "Electrocution: GFCI 4–6 mA (People!) vs. Breaker Amps (Wires) | 10 ft Overhead <=50 kV (20 ft Crane) | 36 in Panel Clear"
+          }
+        ],
+        "edges": [
+          {
+            "from": "f1",
+            "to": "f3",
+            "label": "Daily Competent Person site audits",
+            "id": "e1"
+          },
+          {
+            "from": "f2",
+            "to": "f4",
+            "label": "Zero-contact barricades & power clearances",
+            "id": "e2"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "f1",
+          "f2",
+          "f3",
+          "f4"
+        ],
+        "shortAlt": "Text-accessible engineering matrix summarizing OSHA fall triggers, PFAS total clearance, trench soil slopes, and 10-ft power line/GFCI protection.",
+        "longDescription": "Falls: 4 ft GI | 6 ft Const | 10 ft Scaff | 15 ft Steel | Guardrail 42±3 in (200 lb) | PFAS 5,000 lb / ~18.5 ft Clear | Ladder 4:1 & 3 ft | Struck-By: 3.5 in Toeboards (50 lb) | Compressed Air <30 psi + Chip Guard | High-Vis Vests | Never Under Suspended Loads | Caught-In/Trench: 4 ft Ladder (<=25 ft) | 5 ft Protection | 2 ft Spoil | >20 ft PE | A=0.75:1, B=1:1, C=1.5:1 (NO Bench C!) | Electrocution: GFCI 4–6 mA (People!) vs. Breaker Amps (Wires) | 10 ft Overhead <=50 kV (20 ft Crane) | 36 in Panel Clear",
+        "textEquivalent": [
+          "Falls: 4 ft GI | 6 ft Const | 10 ft Scaff | 15 ft Steel | Guardrail 42±3 in (200 lb) | PFAS 5,000 lb / ~18.5 ft Clear | Ladder 4:1 & 3 ft",
+          "Struck-By: 3.5 in Toeboards (50 lb) | Compressed Air <30 psi + Chip Guard | High-Vis Vests | Never Under Suspended Loads",
+          "Caught-In/Trench: 4 ft Ladder (<=25 ft) | 5 ft Protection | 2 ft Spoil | >20 ft PE | A=0.75:1, B=1:1, C=1.5:1 (NO Bench C!)",
+          "Electrocution: GFCI 4–6 mA (People!) vs. Breaker Amps (Wires) | 10 ft Overhead <=50 kV (20 ft Crane) | 36 in Panel Clear",
+          "Falls: 4 ft GI | 6 ft Const | 10 ft Scaff | 15 ft Steel | Guardrail 42±3 in (200 lb) | PFAS 5,000 lb / ~18.5 ft Clear | Ladder 4:1 & 3 ft -> Caught-In/Trench: 4 ft Ladder (<=25 ft) | 5 ft Protection | 2 ft Spoil | >20 ft PE | A=0.75:1, B=1:1, C=1.5:1 (NO Bench C!): Daily Competent Person site audits",
+          "Struck-By: 3.5 in Toeboards (50 lb) | Compressed Air <30 psi + Chip Guard | High-Vis Vests | Never Under Suspended Loads -> Electrocution: GFCI 4–6 mA (People!) vs. Breaker Amps (Wires) | 10 ft Overhead <=50 kV (20 ft Crane) | 36 in Panel Clear: Zero-contact barricades & power clearances"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "osha-diag-ih-noise-ghs",
@@ -5659,7 +5771,63 @@
         "https://www.osha.gov/laws-regs/regulations/standardnumber/1910",
         "https://www.osha.gov/laws-regs/regulations/standardnumber/1926",
         "https://www.osha.gov/hazcom"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "comparison",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "h1",
+            "label": "PPE & Hard Hats: Employer Pays! | Z87.1 Eye | Hard Hats: Class E (20kV), Class G (2.2kV), Class C (Conductive = 0V)"
+          },
+          {
+            "id": "h2",
+            "label": "Respirators (1910.134): Med Eval -> Annual Fit Test (No Beard) -> Seal Check | APR NEVER for IDLH/<19.5% O2 (Use SCBA!)"
+          },
+          {
+            "id": "h3",
+            "label": "Noise (1910.95): 85 dBA Action (HCP) | 90 dBA PEL (8h) | 95=4h | 100=2h | 105=1h | Dose = sum(C/T)×100 | STS >=10 dB"
+          },
+          {
+            "id": "h4",
+            "label": "GHS HazCom: 6 Label Elements | Danger > Warning | 16-Section SDS Every Shift | Silica PEL 50 µg/m³ | Hep B Free <=10d"
+          }
+        ],
+        "edges": [
+          {
+            "from": "h2",
+            "to": "h3",
+            "label": "Medical surveillance & annual monitoring",
+            "id": "e1"
+          },
+          {
+            "from": "h1",
+            "to": "h4",
+            "label": "Hazard assessment & SDS PPE Section 8",
+            "id": "e2"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "h1",
+          "h2",
+          "h3",
+          "h4"
+        ],
+        "shortAlt": "Text-accessible chart linking OSHA 5-dB noise PEL table, 1910.134 respirator sequence, and GHS 6-element labels / 16-section SDS.",
+        "longDescription": "PPE & Hard Hats: Employer Pays! | Z87.1 Eye | Hard Hats: Class E (20kV), Class G (2.2kV), Class C (Conductive = 0V) | Respirators (1910.134): Med Eval -> Annual Fit Test (No Beard) -> Seal Check | APR NEVER for IDLH/<19.5% O2 (Use SCBA!) | Noise (1910.95): 85 dBA Action (HCP) | 90 dBA PEL (8h) | 95=4h | 100=2h | 105=1h | Dose = sum(C/T)×100 | STS >=10 dB | GHS HazCom: 6 Label Elements | Danger > Warning | 16-Section SDS Every Shift | Silica PEL 50 µg/m³ | Hep B Free <=10d",
+        "textEquivalent": [
+          "PPE & Hard Hats: Employer Pays! | Z87.1 Eye | Hard Hats: Class E (20kV), Class G (2.2kV), Class C (Conductive = 0V)",
+          "Respirators (1910.134): Med Eval -> Annual Fit Test (No Beard) -> Seal Check | APR NEVER for IDLH/<19.5% O2 (Use SCBA!)",
+          "Noise (1910.95): 85 dBA Action (HCP) | 90 dBA PEL (8h) | 95=4h | 100=2h | 105=1h | Dose = sum(C/T)×100 | STS >=10 dB",
+          "GHS HazCom: 6 Label Elements | Danger > Warning | 16-Section SDS Every Shift | Silica PEL 50 µg/m³ | Hep B Free <=10d",
+          "Respirators (1910.134): Med Eval -> Annual Fit Test (No Beard) -> Seal Check | APR NEVER for IDLH/<19.5% O2 (Use SCBA!) -> Noise (1910.95): 85 dBA Action (HCP) | 90 dBA PEL (8h) | 95=4h | 100=2h | 105=1h | Dose = sum(C/T)×100 | STS >=10 dB: Medical surveillance & annual monitoring",
+          "PPE & Hard Hats: Employer Pays! | Z87.1 Eye | Hard Hats: Class E (20kV), Class G (2.2kV), Class C (Conductive = 0V) -> GHS HazCom: 6 Label Elements | Danger > Warning | 16-Section SDS Every Shift | Silica PEL 50 µg/m³ | Hep B Free <=10d: Hazard assessment & SDS PPE Section 8"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "osha-diag-loto-rigging-cs",
@@ -5705,7 +5873,63 @@
         "https://www.osha.gov/laws-regs/regulations/standardnumber/1910",
         "https://www.osha.gov/laws-regs/regulations/standardnumber/1926",
         "https://www.osha.gov/fall-protection"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "flowchart",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "m1",
+            "label": "Machine Guarding & Grinders: Point of Operation + Nip Points | Work Rest <=1/8\" | Tongue Guard <=1/4\" | Ring Test"
+          },
+          {
+            "id": "m2",
+            "label": "LOTO (1910.147): Notify -> Shut Down -> Isolate -> Personal Lock -> Bleed Stored -> VERIFY (\"Try\"!) | E-Stop is NOT LOTO"
+          },
+          {
+            "id": "m3",
+            "label": "Scaffolds & Rigging: 10 ft Fall / 4× Load / 4:1 Tie-In | Sling T = W/(2·sin θ): 60°=0.58W, 45°=0.71W, 30°=1.0W per leg!"
+          },
+          {
+            "id": "m4",
+            "label": "Confined Space (1910.146): Test O2 (19.5–23.5%) -> LEL (<10%) -> Toxics | Attendant STAYS OUTSIDE | Tripod Non-Entry Rescue"
+          }
+        ],
+        "edges": [
+          {
+            "from": "m1",
+            "to": "m2",
+            "label": "Isolate before removing guards",
+            "id": "e1"
+          },
+          {
+            "from": "m3",
+            "to": "m4",
+            "label": "Permit authorization & competent oversight",
+            "id": "e2"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "m1",
+          "m2",
+          "m3",
+          "m4"
+        ],
+        "shortAlt": "Text-accessible step sequence for 6-step LOTO, sling-angle tension math, scaffold ratios, and confined-space atmospheric test order.",
+        "longDescription": "Machine Guarding & Grinders: Point of Operation + Nip Points | Work Rest <=1/8\" | Tongue Guard <=1/4\" | Ring Test | LOTO (1910.147): Notify -> Shut Down -> Isolate -> Personal Lock -> Bleed Stored -> VERIFY (\"Try\"!) | E-Stop is NOT LOTO | Scaffolds & Rigging: 10 ft Fall / 4× Load / 4:1 Tie-In | Sling T = W/(2·sin θ): 60°=0.58W, 45°=0.71W, 30°=1.0W per leg! | Confined Space (1910.146): Test O2 (19.5–23.5%) -> LEL (<10%) -> Toxics | Attendant STAYS OUTSIDE | Tripod Non-Entry Rescue",
+        "textEquivalent": [
+          "Machine Guarding & Grinders: Point of Operation + Nip Points | Work Rest <=1/8\" | Tongue Guard <=1/4\" | Ring Test",
+          "LOTO (1910.147): Notify -> Shut Down -> Isolate -> Personal Lock -> Bleed Stored -> VERIFY (\"Try\"!) | E-Stop is NOT LOTO",
+          "Scaffolds & Rigging: 10 ft Fall / 4× Load / 4:1 Tie-In | Sling T = W/(2·sin θ): 60°=0.58W, 45°=0.71W, 30°=1.0W per leg!",
+          "Confined Space (1910.146): Test O2 (19.5–23.5%) -> LEL (<10%) -> Toxics | Attendant STAYS OUTSIDE | Tripod Non-Entry Rescue",
+          "Machine Guarding & Grinders: Point of Operation + Nip Points | Work Rest <=1/8\" | Tongue Guard <=1/4\" | Ring Test -> LOTO (1910.147): Notify -> Shut Down -> Isolate -> Personal Lock -> Bleed Stored -> VERIFY (\"Try\"!) | E-Stop is NOT LOTO: Isolate before removing guards",
+          "Scaffolds & Rigging: 10 ft Fall / 4× Load / 4:1 Tie-In | Sling T = W/(2·sin θ): 60°=0.58W, 45°=0.71W, 30°=1.0W per leg! -> Confined Space (1910.146): Test O2 (19.5–23.5%) -> LEL (<10%) -> Toxics | Attendant STAYS OUTSIDE | Tripod Non-Entry Rescue: Permit authorization & competent oversight"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "osha-diag-fire-forklift-eap",
@@ -5751,7 +5975,63 @@
         "https://www.osha.gov/laws-regs/regulations/standardnumber/1910",
         "https://www.osha.gov/laws-regs/regulations/standardnumber/1926",
         "https://www.osha.gov/training/outreach"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "matrix",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "e1",
+            "label": "Fire Classes & Hot Work: A(Wood 75ft) | B(Liquid 50ft) | C(Live Elec) | D(Metal) | K(Kitchen 30ft) | Hot Work 35ft + 30-min Watch"
+          },
+          {
+            "id": "e2",
+            "label": "Forklifts (1910.178): Age 18+, Pre-Shift Check, 3-Yr Eval | Load UPHILL on Ramps | Tip-Over = Stay Seated & Lean Away"
+          },
+          {
+            "id": "e3",
+            "label": "Ergo & Heat: Power Zone Lifting | Water/Rest/Shade + 20% Acclimatization | Confusion/Slurred Speech = HEAT STROKE (911 + Cool!)"
+          },
+          {
+            "id": "e4",
+            "label": "EAP & Egress (1910.36/.38): Written >10 Emp | Exits Unlocked Inside, >=28\" Wide, >=7.5' High | Eyewash <=10 sec / 15 min Flush"
+          }
+        ],
+        "edges": [
+          {
+            "from": "e1",
+            "to": "e4",
+            "label": "Alarm activation & unobstructed egress",
+            "id": "e1"
+          },
+          {
+            "from": "e2",
+            "to": "e3",
+            "label": "Safe mechanical handling & operator wellness",
+            "id": "e2"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "e1",
+          "e2",
+          "e3",
+          "e4"
+        ],
+        "shortAlt": "Text-accessible facility emergency grid covering Fire Classes A/B/C/D/K, forklift ramp/tip rules, heat stroke response, and 1910.36 egress.",
+        "longDescription": "Fire Classes & Hot Work: A(Wood 75ft) | B(Liquid 50ft) | C(Live Elec) | D(Metal) | K(Kitchen 30ft) | Hot Work 35ft + 30-min Watch | Forklifts (1910.178): Age 18+, Pre-Shift Check, 3-Yr Eval | Load UPHILL on Ramps | Tip-Over = Stay Seated & Lean Away | Ergo & Heat: Power Zone Lifting | Water/Rest/Shade + 20% Acclimatization | Confusion/Slurred Speech = HEAT STROKE (911 + Cool!) | EAP & Egress (1910.36/.38): Written >10 Emp | Exits Unlocked Inside, >=28\" Wide, >=7.5' High | Eyewash <=10 sec / 15 min Flush",
+        "textEquivalent": [
+          "Fire Classes & Hot Work: A(Wood 75ft) | B(Liquid 50ft) | C(Live Elec) | D(Metal) | K(Kitchen 30ft) | Hot Work 35ft + 30-min Watch",
+          "Forklifts (1910.178): Age 18+, Pre-Shift Check, 3-Yr Eval | Load UPHILL on Ramps | Tip-Over = Stay Seated & Lean Away",
+          "Ergo & Heat: Power Zone Lifting | Water/Rest/Shade + 20% Acclimatization | Confusion/Slurred Speech = HEAT STROKE (911 + Cool!)",
+          "EAP & Egress (1910.36/.38): Written >10 Emp | Exits Unlocked Inside, >=28\" Wide, >=7.5' High | Eyewash <=10 sec / 15 min Flush",
+          "Fire Classes & Hot Work: A(Wood 75ft) | B(Liquid 50ft) | C(Live Elec) | D(Metal) | K(Kitchen 30ft) | Hot Work 35ft + 30-min Watch -> EAP & Egress (1910.36/.38): Written >10 Emp | Exits Unlocked Inside, >=28\" Wide, >=7.5' High | Eyewash <=10 sec / 15 min Flush: Alarm activation & unobstructed egress",
+          "Forklifts (1910.178): Age 18+, Pre-Shift Check, 3-Yr Eval | Load UPHILL on Ramps | Tip-Over = Stay Seated & Lean Away -> Ergo & Heat: Power Zone Lifting | Water/Rest/Shade + 20% Acclimatization | Confusion/Slurred Speech = HEAT STROKE (911 + Cool!): Safe mechanical handling & operator wellness"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     }
   ],
   "diagramPlacements": [
@@ -5902,152 +6182,555 @@
     {
       "term": "General Duty Clause — Section 5(a)(1)",
       "domainId": "osha-d1-act-rights-mgmt",
-      "definition": "OSH Act mandate requiring employers to keep workplaces free from recognized serious hazards even where no specific CFR rule exists."
+      "definition": "OSH Act mandate requiring employers to keep workplaces free from recognized serious hazards even where no specific CFR rule exists.",
+      "id": "osha-30-safety-foundation-pilot-term-b73e84d3ca8cdaad"
     },
     {
       "term": "Section 11(c) Whistleblower Protection",
       "domainId": "osha-d1-act-rights-mgmt",
-      "definition": "Statutory bar against employer retaliation for reporting injuries or hazards; workers have 30 calendar days to file an OSHA complaint."
+      "definition": "Statutory bar against employer retaliation for reporting injuries or hazards; workers have 30 calendar days to file an OSHA complaint.",
+      "id": "osha-30-safety-foundation-pilot-term-38fbaab9cf0c1ea5"
     },
     {
       "term": "Imminent Danger",
       "domainId": "osha-d1-act-rights-mgmt",
-      "definition": "Any workplace condition reasonably expected to cause death or serious physical harm immediately; OSHA's #1 inspection priority."
+      "definition": "Any workplace condition reasonably expected to cause death or serious physical harm immediately; OSHA's #1 inspection priority.",
+      "id": "osha-30-safety-foundation-pilot-term-c2925901c1451f3a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "imminent danger"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "osha-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "osha-ch-01",
+            "chapterTitle": "Domain 1: OSHA Act, Workers' Rights, Inspections, Recordkeeping & Safety Management",
+            "domainId": "osha-d1-act-rights-mgmt",
+            "sectionId": "osha-ch-01-sec-02",
+            "sectionHeading": "1.2 OSHA Inspection Priorities, Citation Types & Multi-Employer Worksites",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Willful Violation",
       "domainId": "osha-d1-act-rights-mgmt",
-      "definition": "OSHA's highest-penalty citation category issued when an employer acts with intentional disregard or plain indifference to worker safety."
+      "definition": "OSHA's highest-penalty citation category issued when an employer acts with intentional disregard or plain indifference to worker safety.",
+      "id": "osha-30-safety-foundation-pilot-term-a0d0fa6f3296c954"
     },
     {
       "term": "TRIR (Total Recordable Incident Rate)",
       "domainId": "osha-d1-act-rights-mgmt",
-      "definition": "Standardized safety benchmark calculated as (Total Recordable Cases × 200,000) / Total Employee Hours Worked."
+      "definition": "Standardized safety benchmark calculated as (Total Recordable Cases × 200,000) / Total Employee Hours Worked.",
+      "id": "osha-30-safety-foundation-pilot-term-65422306595f4e30"
     },
     {
       "term": "DART Rate",
       "domainId": "osha-d1-act-rights-mgmt",
-      "definition": "Injury severity metric counting cases involving Days Away, Restricted duty, or job Transfer per 200,000 employee hours worked."
+      "definition": "Injury severity metric counting cases involving Days Away, Restricted duty, or job Transfer per 200,000 employee hours worked.",
+      "id": "osha-30-safety-foundation-pilot-term-d63d5fdf4e84cbf4"
     },
     {
       "term": "Hierarchy of Controls",
       "domainId": "osha-d1-act-rights-mgmt",
-      "definition": "Five-tier hazard-control framework ranked most to least effective: Elimination, Substitution, Engineering, Administrative, and PPE."
+      "definition": "Five-tier hazard-control framework ranked most to least effective: Elimination, Substitution, Engineering, Administrative, and PPE.",
+      "id": "osha-30-safety-foundation-pilot-term-9cf324c2c0c5bef6",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "hierarchy of controls"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "osha-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "osha-ch-01",
+            "chapterTitle": "Domain 1: OSHA Act, Workers' Rights, Inspections, Recordkeeping & Safety Management",
+            "domainId": "osha-d1-act-rights-mgmt",
+            "sectionId": "osha-ch-01-sec-04",
+            "sectionHeading": "1.4 Safety Management, Job Hazard Analysis (JHA), Hierarchy of Controls & Competent Person",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Competent Person",
       "domainId": "osha-d1-act-rights-mgmt",
-      "definition": "Individual capable of identifying existing and predictable hazards who ALSO holds employer authority to take prompt corrective action."
+      "definition": "Individual capable of identifying existing and predictable hazards who ALSO holds employer authority to take prompt corrective action.",
+      "id": "osha-30-safety-foundation-pilot-term-a98ccd4e2e6b9810",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "competent person"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "osha-ch-01",
+          "osha-ch-02",
+          "osha-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "osha-ch-01",
+            "chapterTitle": "Domain 1: OSHA Act, Workers' Rights, Inspections, Recordkeeping & Safety Management",
+            "domainId": "osha-d1-act-rights-mgmt",
+            "sectionId": "osha-ch-01-sec-04",
+            "sectionHeading": "1.4 Safety Management, Job Hazard Analysis (JHA), Hierarchy of Controls & Competent Person",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "osha-ch-02",
+            "chapterTitle": "Domain 2: Construction & Industrial Focus Four (Falls, Struck-By, Caught-In & Electrocution)",
+            "domainId": "osha-d2-focus-four-hazards",
+            "sectionId": "osha-ch-02-sec-03",
+            "sectionHeading": "2.3 Caught-In/Between Hazards, Trenching/Excavations & Soil Slope Math (Types A/B/C)",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "osha-ch-04",
+            "chapterTitle": "Domain 4: Machine Guarding, LOTO, Cranes, Rigging, Scaffolds & Permit Confined Spaces",
+            "domainId": "osha-d4-machinery-scaffolds-confined",
+            "sectionId": "osha-ch-04-sec-03",
+            "sectionHeading": "4.3 Scaffolds (10 ft / 4x / 4:1), Cranes (Subpart CC) & Sling-Angle Rigging Engineering",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Qualified Person",
       "domainId": "osha-d1-act-rights-mgmt",
-      "definition": "Professional holding a recognized degree, certificate, or extensive experience capable of designing engineered safety systems (e.g., >20 ft shoring)."
+      "definition": "Professional holding a recognized degree, certificate, or extensive experience capable of designing engineered safety systems (e.g., >20 ft shoring).",
+      "id": "osha-30-safety-foundation-pilot-term-a4dceb1a0cfac657",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "qualified person"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "osha-ch-01",
+          "osha-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "osha-ch-01",
+            "chapterTitle": "Domain 1: OSHA Act, Workers' Rights, Inspections, Recordkeeping & Safety Management",
+            "domainId": "osha-d1-act-rights-mgmt",
+            "sectionId": "osha-ch-01-sec-04",
+            "sectionHeading": "1.4 Safety Management, Job Hazard Analysis (JHA), Hierarchy of Controls & Competent Person",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "osha-ch-02",
+            "chapterTitle": "Domain 2: Construction & Industrial Focus Four (Falls, Struck-By, Caught-In & Electrocution)",
+            "domainId": "osha-d2-focus-four-hazards",
+            "sectionId": "osha-ch-02-sec-01",
+            "sectionHeading": "2.1 Fall Protection Triggers (4/6/10/15 ft), Guardrails, PFAS Clearance & Ladders",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Personal Fall Arrest System (PFAS)",
       "domainId": "osha-d2-focus-four-hazards",
-      "definition": "Full-body harness, shock-absorbing lanyard/SRL, and 5,000-lb anchorage capping fall arrest force at 1,800 lbs and requiring ~18.5 ft clearance."
+      "definition": "Full-body harness, shock-absorbing lanyard/SRL, and 5,000-lb anchorage capping fall arrest force at 1,800 lbs and requiring ~18.5 ft clearance.",
+      "id": "osha-30-safety-foundation-pilot-term-4ffcd1b19c78eabf",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "personal fall arrest system (pfas)",
+          "personal fall arrest system",
+          "pfas"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "osha-ch-01",
+          "osha-ch-02",
+          "osha-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "osha-ch-01",
+            "chapterTitle": "Domain 1: OSHA Act, Workers' Rights, Inspections, Recordkeeping & Safety Management",
+            "domainId": "osha-d1-act-rights-mgmt",
+            "sectionId": "osha-ch-01-sec-04",
+            "sectionHeading": "1.4 Safety Management, Job Hazard Analysis (JHA), Hierarchy of Controls & Competent Person",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "osha-ch-02",
+            "chapterTitle": "Domain 2: Construction & Industrial Focus Four (Falls, Struck-By, Caught-In & Electrocution)",
+            "domainId": "osha-d2-focus-four-hazards",
+            "sectionId": "osha-ch-02-sec-01",
+            "sectionHeading": "2.1 Fall Protection Triggers (4/6/10/15 ft), Guardrails, PFAS Clearance & Ladders",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "osha-ch-04",
+            "chapterTitle": "Domain 4: Machine Guarding, LOTO, Cranes, Rigging, Scaffolds & Permit Confined Spaces",
+            "domainId": "osha-d4-machinery-scaffolds-confined",
+            "sectionId": "osha-ch-04-sec-03",
+            "sectionHeading": "4.3 Scaffolds (10 ft / 4x / 4:1), Cranes (Subpart CC) & Sling-Angle Rigging Engineering",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "4:1 Ladder Ratio",
       "domainId": "osha-d2-focus-four-hazards",
-      "definition": "OSHA non-self-supporting extension ladder angle rule setting base setback at 1/4 of working height plus >=3 ft extension above landing."
+      "definition": "OSHA non-self-supporting extension ladder angle rule setting base setback at 1/4 of working height plus >=3 ft extension above landing.",
+      "id": "osha-30-safety-foundation-pilot-term-f2576bc61479673a"
     },
     {
       "term": "Type C Soil",
       "domainId": "osha-d2-focus-four-hazards",
-      "definition": "Least stable granular, sandy, or submerged trench soil requiring 1.5:1 sloping (34°), shoring, or a trench box—never permitted to be benched."
+      "definition": "Least stable granular, sandy, or submerged trench soil requiring 1.5:1 sloping (34°), shoring, or a trench box—never permitted to be benched.",
+      "id": "osha-30-safety-foundation-pilot-term-4ccb70340b4b2a90"
     },
     {
       "term": "Spoil Pile Setback (2 Feet)",
       "domainId": "osha-d2-focus-four-hazards",
-      "definition": "Mandatory minimum 2-foot horizontal distance separating excavated soil, tools, and equipment from the edge of any trench."
+      "definition": "Mandatory minimum 2-foot horizontal distance separating excavated soil, tools, and equipment from the edge of any trench.",
+      "id": "osha-30-safety-foundation-pilot-term-b132d22faa297b47",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "spoil pile setback (2 feet)",
+          "spoil pile setback",
+          "2 feet"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "osha-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "osha-ch-02",
+            "chapterTitle": "Domain 2: Construction & Industrial Focus Four (Falls, Struck-By, Caught-In & Electrocution)",
+            "domainId": "osha-d2-focus-four-hazards",
+            "sectionId": "osha-ch-02-sec-03",
+            "sectionHeading": "2.3 Caught-In/Between Hazards, Trenching/Excavations & Soil Slope Math (Types A/B/C)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "GFCI (Ground-Fault Circuit Interrupter)",
       "domainId": "osha-d2-focus-four-hazards",
-      "definition": "Fast-acting electrical safety device tripping in ~1/40 second at 4–6 mA current leakage to prevent fatal worker electrocution."
+      "definition": "Fast-acting electrical safety device tripping in ~1/40 second at 4–6 mA current leakage to prevent fatal worker electrocution.",
+      "id": "osha-30-safety-foundation-pilot-term-00316a082b491847"
     },
     {
       "term": "AEGCP (Assured Equipment Grounding)",
       "domainId": "osha-d2-focus-four-hazards",
-      "definition": "OSHA construction alternative to GFCIs requiring written quarterly continuity testing and color-coded inspection of all cords and receptacles."
+      "definition": "OSHA construction alternative to GFCIs requiring written quarterly continuity testing and color-coded inspection of all cords and receptacles.",
+      "id": "osha-30-safety-foundation-pilot-term-dd6ff9a586d12da7"
     },
     {
       "term": "Class E vs. Class C Hard Hat",
       "domainId": "osha-d3-ppe-respiratory-ih",
-      "definition": "ANSI Z89.1 classes: Class E protects to 20,000 V electrical contact, Class G to 2,200 V, and Class C is conductive with 0 V protection."
+      "definition": "ANSI Z89.1 classes: Class E protects to 20,000 V electrical contact, Class G to 2,200 V, and Class C is conductive with 0 V protection.",
+      "id": "osha-30-safety-foundation-pilot-term-421aa6f21cd39dff",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "class e vs. class c hard hat",
+          "class e",
+          "class c hard hat"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "osha-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "osha-ch-03",
+            "chapterTitle": "Domain 3: PPE, Respiratory Protection, Noise Conservation & GHS HazCom Industrial Hygiene",
+            "domainId": "osha-d3-ppe-respiratory-ih",
+            "sectionId": "osha-ch-03-sec-01",
+            "sectionHeading": "3.1 PPE Hazard Assessment, Employer Payment Rule & Head/Eye/Foot/Hand Protection",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Assigned Protection Factor (APF)",
       "domainId": "osha-d3-ppe-respiratory-ih",
-      "definition": "Workplace respiratory protection level (N95/Half-Mask=10, Full-Face=50, SCBA=10,000) used to compute Maximum Use Concentration (APF × PEL)."
+      "definition": "Workplace respiratory protection level (N95/Half-Mask=10, Full-Face=50, SCBA=10,000) used to compute Maximum Use Concentration (APF × PEL).",
+      "id": "osha-30-safety-foundation-pilot-term-61e7639bcbbf139b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "assigned protection factor (apf)",
+          "assigned protection factor",
+          "apf"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "osha-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "osha-ch-03",
+            "chapterTitle": "Domain 3: PPE, Respiratory Protection, Noise Conservation & GHS HazCom Industrial Hygiene",
+            "domainId": "osha-d3-ppe-respiratory-ih",
+            "sectionId": "osha-ch-03-sec-02",
+            "sectionHeading": "3.2 Respiratory Protection (29 CFR 1910.134), Medical Evaluation, Fit Testing & IDLH",
+            "occurrences": 6
+          }
+        ]
+      }
     },
     {
       "term": "IDLH Atmosphere",
       "domainId": "osha-d3-ppe-respiratory-ih",
-      "definition": "Immediately Dangerous to Life or Health environment (including <19.5% O2) requiring positive-pressure SCBA or SAR with escape bottle."
+      "definition": "Immediately Dangerous to Life or Health environment (including <19.5% O2) requiring positive-pressure SCBA or SAR with escape bottle.",
+      "id": "osha-30-safety-foundation-pilot-term-60a2c6ae0fe818a1"
     },
     {
       "term": "5-dB Noise Exchange Rate",
       "domainId": "osha-d3-ppe-respiratory-ih",
-      "definition": "OSHA 1910.95 schedule halving allowable noise duration for every +5 dBA above 90 dBA (90=8h, 95=4h, 100=2h, 105=1h)."
+      "definition": "OSHA 1910.95 schedule halving allowable noise duration for every +5 dBA above 90 dBA (90=8h, 95=4h, 100=2h, 105=1h).",
+      "id": "osha-30-safety-foundation-pilot-term-e293f614f188cb81"
     },
     {
       "term": "Standard Threshold Shift (STS)",
       "domainId": "osha-d3-ppe-respiratory-ih",
-      "definition": "Average audiometric hearing loss of >=10 dB at 2000, 3000, and 4000 Hz in either ear compared with a worker's baseline audiogram."
+      "definition": "Average audiometric hearing loss of >=10 dB at 2000, 3000, and 4000 Hz in either ear compared with a worker's baseline audiogram.",
+      "id": "osha-30-safety-foundation-pilot-term-0bcbf1cd6c29131e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "standard threshold shift (sts)",
+          "standard threshold shift",
+          "sts"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "osha-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "osha-ch-03",
+            "chapterTitle": "Domain 3: PPE, Respiratory Protection, Noise Conservation & GHS HazCom Industrial Hygiene",
+            "domainId": "osha-d3-ppe-respiratory-ih",
+            "sectionId": "osha-ch-03-sec-03",
+            "sectionHeading": "3.3 Occupational Noise Exposure (85 dBA Action / 90 dBA PEL) & 5-dB Exchange Rate Math",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Safety Data Sheet (16-Section SDS)",
       "domainId": "osha-d3-ppe-respiratory-ih",
-      "definition": "Standardized GHS chemical reference detailing hazards, PPE, first aid, and firefighting—required to be accessible to workers on every shift."
+      "definition": "Standardized GHS chemical reference detailing hazards, PPE, first aid, and firefighting—required to be accessible to workers on every shift.",
+      "id": "osha-30-safety-foundation-pilot-term-2312bbb53f6364ed"
     },
     {
       "term": "Point of Operation",
       "domainId": "osha-d4-machinery-scaffolds-confined",
-      "definition": "Exact area on a machine where cutting, shaping, boring, or forming work is performed on stock—requiring physical or interlocked guarding."
+      "definition": "Exact area on a machine where cutting, shaping, boring, or forming work is performed on stock—requiring physical or interlocked guarding.",
+      "id": "osha-30-safety-foundation-pilot-term-d15b4cf08f324111",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "point of operation"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "osha-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "osha-ch-04",
+            "chapterTitle": "Domain 4: Machine Guarding, LOTO, Cranes, Rigging, Scaffolds & Permit Confined Spaces",
+            "domainId": "osha-d4-machinery-scaffolds-confined",
+            "sectionId": "osha-ch-04-sec-01",
+            "sectionHeading": "4.1 Machine Guarding (Point of Operation, Nip Points, Grinders) & Hand/Power Tools",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Abrasive Wheel Ring Test",
       "domainId": "osha-d4-machinery-scaffolds-confined",
-      "definition": "Pre-mounting tap inspection with a non-metallic handle verifying an intact grinding wheel (clear ring) versus a cracked wheel (dull thud)."
+      "definition": "Pre-mounting tap inspection with a non-metallic handle verifying an intact grinding wheel (clear ring) versus a cracked wheel (dull thud).",
+      "id": "osha-30-safety-foundation-pilot-term-bc51c7415e5e14e2",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "abrasive wheel ring test"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "osha-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "osha-ch-04",
+            "chapterTitle": "Domain 4: Machine Guarding, LOTO, Cranes, Rigging, Scaffolds & Permit Confined Spaces",
+            "domainId": "osha-d4-machinery-scaffolds-confined",
+            "sectionId": "osha-ch-04-sec-01",
+            "sectionHeading": "4.1 Machine Guarding (Point of Operation, Nip Points, Grinders) & Hand/Power Tools",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Lockout/Tagout (29 CFR 1910.147)",
       "domainId": "osha-d4-machinery-scaffolds-confined",
-      "definition": "Six-step hazardous-energy control procedure isolating machinery with personal locks (\"One Person, One Lock\") and verifying zero energy before service."
+      "definition": "Six-step hazardous-energy control procedure isolating machinery with personal locks (\"One Person, One Lock\") and verifying zero energy before service.",
+      "id": "osha-30-safety-foundation-pilot-term-67bc661afe748c33"
     },
     {
       "term": "4:1 Scaffold Tie-In Rule",
       "domainId": "osha-d4-machinery-scaffolds-confined",
-      "definition": "OSHA 1926.451 rule requiring supported scaffolds taller than 4 times their minimum base width to be tied, guyed, or braced against tipping."
+      "definition": "OSHA 1926.451 rule requiring supported scaffolds taller than 4 times their minimum base width to be tied, guyed, or braced against tipping.",
+      "id": "osha-30-safety-foundation-pilot-term-2614a033d3011682"
     },
     {
       "term": "Permit-Required Confined Space (PRCS)",
       "domainId": "osha-d4-machinery-scaffolds-confined",
-      "definition": "Confined space with hazardous air, engulfment, entrapment, or serious hazard requiring atmospheric test (O2->LEL->Toxic), permit, and outside Attendant."
+      "definition": "Confined space with hazardous air, engulfment, entrapment, or serious hazard requiring atmospheric test (O2->LEL->Toxic), permit, and outside Attendant.",
+      "id": "osha-30-safety-foundation-pilot-term-a902dab44e4b983f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "permit-required confined space (prcs)",
+          "permit-required confined space",
+          "prcs"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "osha-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "osha-ch-04",
+            "chapterTitle": "Domain 4: Machine Guarding, LOTO, Cranes, Rigging, Scaffolds & Permit Confined Spaces",
+            "domainId": "osha-d4-machinery-scaffolds-confined",
+            "sectionId": "osha-ch-04-sec-04",
+            "sectionHeading": "4.4 Permit-Required Confined Spaces (29 CFR 1910.146 & 1926 Subpart AA)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Fire Classes A, B, C, D & K",
       "domainId": "osha-d5-fire-materials-ergo-eap",
-      "definition": "Fuel classification matching extinguishers: A=wood/paper, B=liquids, C=energized electrical, D=combustible metals, and K=commercial cooking oils."
+      "definition": "Fuel classification matching extinguishers: A=wood/paper, B=liquids, C=energized electrical, D=combustible metals, and K=commercial cooking oils.",
+      "id": "osha-30-safety-foundation-pilot-term-d9782e4c506fc7a5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "fire classes a, b, c, d & k"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "osha-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "osha-ch-05",
+            "chapterTitle": "Domain 5: Fire Protection, Powered Trucks, Materials Handling, Ergonomics & Emergency Action",
+            "domainId": "osha-d5-fire-materials-ergo-eap",
+            "sectionId": "osha-ch-05-sec-01",
+            "sectionHeading": "5.1 Fire Protection, Fire Classes (A/B/C/D/K), Extinguisher Distances & Hot Work",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Forklift Stability Triangle",
       "domainId": "osha-d5-fire-materials-ergo-eap",
-      "definition": "Three-point suspension zone (two front wheels + rear steering pivot) inside which the combined truck/load center of gravity must stay to prevent tip-overs."
+      "definition": "Three-point suspension zone (two front wheels + rear steering pivot) inside which the combined truck/load center of gravity must stay to prevent tip-overs.",
+      "id": "osha-30-safety-foundation-pilot-term-75ff2f4c3af5e8e7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "forklift stability triangle"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "osha-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "osha-ch-05",
+            "chapterTitle": "Domain 5: Fire Protection, Powered Trucks, Materials Handling, Ergonomics & Emergency Action",
+            "domainId": "osha-d5-fire-materials-ergo-eap",
+            "sectionId": "osha-ch-05-sec-02",
+            "sectionHeading": "5.2 Materials Handling, Powered Industrial Trucks (Forklifts) & Safe Stacking",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Heat Acclimatization (20% Rule)",
       "domainId": "osha-d5-fire-materials-ergo-eap",
-      "definition": "Gradual 5-day heat-exposure ramp starting new/returning workers at 20% workload on Day 1 and adding <=20% daily to prevent heat stroke."
+      "definition": "Gradual 5-day heat-exposure ramp starting new/returning workers at 20% workload on Day 1 and adding <=20% daily to prevent heat stroke.",
+      "id": "osha-30-safety-foundation-pilot-term-5371095526d2d527",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "heat acclimatization (20% rule)",
+          "heat acclimatization"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "osha-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "osha-ch-05",
+            "chapterTitle": "Domain 5: Fire Protection, Powered Trucks, Materials Handling, Ergonomics & Emergency Action",
+            "domainId": "osha-d5-fire-materials-ergo-eap",
+            "sectionId": "osha-ch-05-sec-03",
+            "sectionHeading": "5.3 Ergonomics, Musculoskeletal Disorders (MSDs), Heat Illness & Cold Stress",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Emergency Action Plan (29 CFR 1910.38)",
       "domainId": "osha-d5-fire-materials-ergo-eap",
-      "definition": "Required written workplace evacuation plan (>10 employees) specifying alarms, exit routes, critical shutdowns, and post-evacuation headcount."
+      "definition": "Required written workplace evacuation plan (>10 employees) specifying alarms, exit routes, critical shutdowns, and post-evacuation headcount.",
+      "id": "osha-30-safety-foundation-pilot-term-a2b884df04b2130f"
     }
   ],
   "misconceptionRemediationPlaybooks": [

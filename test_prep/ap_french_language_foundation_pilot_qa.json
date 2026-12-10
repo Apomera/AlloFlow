@@ -31,7 +31,129 @@
   },
   "assets": {
     "packSha256": "459c59de8523dc8141cb0d60c767edac7d736b0f80303c3134427476c6724800",
-    "librarySha256": "3b7535cb705880fc4f392f686ab3443dedef9c6b675ca6b94c332d9129929461"
+    "librarySha256": "baf6bd29df264ed671724ed64800751db4896ed7d73240501b9be06a0c73d685"
+  },
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "ap-french-language-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "",
+    "itemCount": 340,
+    "units": {
+      "declaredCount": 6,
+      "representedCount": 6,
+      "missing": [],
+      "itemsPerUnit": {
+        "ap-fr-u1": 57,
+        "ap-fr-u2": 57,
+        "ap-fr-u3": 57,
+        "ap-fr-u4": 57,
+        "ap-fr-u5": 56,
+        "ap-fr-u6": 56
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 36,
+      "representedCount": 36,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 36,
+      "minItemsPerDeclaredTopic": 9,
+      "medianItemsPerDeclaredTopic": 9,
+      "itemsPerTopic": {
+        "1.1": 10,
+        "1.2": 9,
+        "1.3": 9,
+        "1.4": 10,
+        "1.5": 9,
+        "1.6": 10,
+        "2.1": 10,
+        "2.2": 9,
+        "2.3": 9,
+        "2.4": 10,
+        "2.5": 9,
+        "2.6": 10,
+        "3.1": 10,
+        "3.2": 9,
+        "3.3": 9,
+        "3.4": 10,
+        "3.5": 9,
+        "3.6": 10,
+        "4.1": 10,
+        "4.2": 9,
+        "4.3": 9,
+        "4.4": 10,
+        "4.5": 9,
+        "4.6": 10,
+        "5.1": 10,
+        "5.2": 9,
+        "5.3": 10,
+        "5.4": 9,
+        "5.5": 9,
+        "5.6": 9,
+        "6.1": 10,
+        "6.2": 9,
+        "6.3": 10,
+        "6.4": 9,
+        "6.5": 9,
+        "6.6": 9
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 340,
+      "counts": {
+        "0": 85,
+        "1": 85,
+        "2": 85,
+        "3": 85
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 340,
+      "keyCycleSharePercent": 15,
+      "keyLongestSharePercent": 30.6,
+      "keyLongerByQuarterSharePercent": 0,
+      "distractorRationaleCount": 1020,
+      "distinctDistractorRationaleCount": 1020,
+      "repeatedDistractorRationaleSharePercent": 0.1,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 6,
+      "sections": 24,
+      "knowledgeChecks": 24,
+      "flashcards": 24,
+      "memoryAids": 6,
+      "diagrams": 6,
+      "diagramPlacements": 6,
+      "glossaryTerms": 30,
+      "constructedResponseWorkshops": 4,
+      "topicDiagnosticRoutes": 24,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 10,
+      "spacedReviewPlans": 6,
+      "sourceCatalog": 6
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 6,
+      "sectionCount": 24,
+      "sectionsPerChapter": 4
+    },
+    "crossReferences": {
+      "checked": 1179,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
   },
   "deploymentParity": [
     {
@@ -45,8 +167,8 @@
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "3b7535cb705880fc4f392f686ab3443dedef9c6b675ca6b94c332d9129929461",
-      "deploySha256": "3b7535cb705880fc4f392f686ab3443dedef9c6b675ca6b94c332d9129929461"
+      "sourceSha256": "baf6bd29df264ed671724ed64800751db4896ed7d73240501b9be06a0c73d685",
+      "deploySha256": "baf6bd29df264ed671724ed64800751db4896ed7d73240501b9be06a0c73d685"
     }
   ],
   "signals": [

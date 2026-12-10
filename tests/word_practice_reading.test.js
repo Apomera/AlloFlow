@@ -11,7 +11,10 @@ const REPO = process.cwd().replace(/\\/g, '/');
 const { JSDOM, VirtualConsole } = createRequire(REPO + '/package.json')('jsdom');
 const MODULE = readFileSync(DIR + '/word_practice_module.js', 'utf8');
 const FONT_LIBRARY = readFileSync(REPO + '/ui_font_library_module.js', 'utf8');
-const STRICT_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src data: blob:; img-src data:";
+const BASE_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src data: blob:; img-src data:";
+// The offline file also locks base, form and object (they follow font-src when a font is embedded).
+const LOCKDOWN = "; base-uri 'none'; form-action 'none'; object-src 'none'";
+const STRICT_CSP = BASE_CSP + LOCKDOWN;
 const FONTS = [
   { id: 'default', label: 'Default (System)', family: '', cssClass: '' },
   { id: 'verdana', label: 'Verdana', family: 'Verdana, Geneva, sans-serif', cssClass: 'font-verdana' },
@@ -251,7 +254,7 @@ describe('"Use my reading settings" in the offline HTML', () => {
     expect(doc.querySelector('.awp-status').textContent).toBe('HTML downloaded. Open the file in a browser to practice offline.');
     expect(calls.length, 'the font files were fetched to embed').toBeGreaterThan(0);
     const html = await blobs[0].text();
-    expect(cspOf(html)).toBe(STRICT_CSP + '; font-src data:');
+    expect(cspOf(html)).toBe(BASE_CSP + '; font-src data:' + LOCKDOWN);
     const offline = runOffline(html);
     const style = offline.document.querySelector('style').textContent;
     expect(style.includes("@font-face{font-family:'OpenDyslexic';src:url(data:font/woff;base64,AQID)"), 'embedded @font-face').toBe(true);

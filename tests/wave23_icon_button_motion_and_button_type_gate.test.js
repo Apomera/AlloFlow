@@ -156,7 +156,11 @@ describe('Wave 23: Icon-only button naming, 100% explicit button type, reduced-m
         if (/tabIndex\s*=\s*(?:\{\s*[1-9]\d*\s*\}|["'][1-9]\d*["'])/.test(line)) {
           posTab.push(`${f}:${i + 1}`);
         }
-        if (/\bautoPlay\b/.test(line)) {
+        // 674ad195a5 added a walkthrough voice-command parameter named autoPlay
+        // (params: { autoPlay: true }, p.autoPlay). Flag only media autoplay: a JSX
+        // attribute, or an autoPlay prop on a video/audio element.
+        if (/(?:^|\s)autoPlay(?=\s*\/?>|=\{|=["']|\s+[A-Za-z_]|\s*$)/.test(line)
+          || /\b(?:video|audio)\b[^\n]*\bautoPlay\s*:\s*(?!false\b)|['"]?autoPlay['"]?\s*:\s*(?:true|!0)\b[^\n]*\b(?:video|audio)\b/.test(line)) {
           autoPlay.push(`${f}:${i + 1}`);
         }
       });

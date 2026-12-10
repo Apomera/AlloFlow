@@ -6739,7 +6739,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://apcentral.collegeboard.org/courses/ap-music-theory"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Four-Clef C4 Anchor",
+            "detail": "Treble (G4 line 2), Bass (F3 line 4), Alto (C4 line 3), Tenor (C4 line 4)."
+          },
+          {
+            "id": "n2",
+            "label": "2. Major Tetrachords",
+            "detail": "W-W-H + W + W-W-H across 7 unique letters; half steps strictly at 3-4 and 7-8."
+          },
+          {
+            "id": "n3",
+            "label": "3. Key Signatures",
+            "detail": "Sharps FCGDAEB (last # + m2 = tonic); Flats BEADGCF (penultimate b = tonic)."
+          },
+          {
+            "id": "n4",
+            "label": "4. Meter Division",
+            "detail": "Simple (2,3,4) splits beat by 2; Compound (6,9,12) splits dotted beat by 3."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "assemble diatonic pitch steps",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "collect accidentals by fifths",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "organize pitch in metric pulse",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 1 diagram linking clef C4 reading through major tetrachord construction and Circle-of-Fifths key signatures to simple versus compound meter division.",
+        "longDescription": "Fundamentals I Pipeline: Clef Anchor -> Tetrachords -> Key Signature -> Meter: 1. Four-Clef C4 Anchor -- Treble (G4 line 2), Bass (F3 line 4), Alto (C4 line 3), Tenor (C4 line 4). 2. Major Tetrachords -- W-W-H + W + W-W-H across 7 unique letters; half steps strictly at 3-4 and 7-8. 3. Key Signatures -- Sharps FCGDAEB (last # + m2 = tonic); Flats BEADGCF (penultimate b = tonic). 4. Meter Division -- Simple (2,3,4) splits beat by 2; Compound (6,9,12) splits dotted beat by 3.",
+        "textEquivalent": [
+          "1. Four-Clef C4 Anchor: Treble (G4 line 2), Bass (F3 line 4), Alto (C4 line 3), Tenor (C4 line 4).",
+          "2. Major Tetrachords: W-W-H + W + W-W-H across 7 unique letters; half steps strictly at 3-4 and 7-8.",
+          "3. Key Signatures: Sharps FCGDAEB (last # + m2 = tonic); Flats BEADGCF (penultimate b = tonic).",
+          "4. Meter Division: Simple (2,3,4) splits beat by 2; Compound (6,9,12) splits dotted beat by 3.",
+          "1. Four-Clef C4 Anchor -> 2. Major Tetrachords: assemble diatonic pitch steps",
+          "2. Major Tetrachords -> 3. Key Signatures: collect accidentals by fifths",
+          "3. Key Signatures -> 4. Meter Division: organize pitch in metric pulse"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-mt-diag-u2-minor-intervals",
@@ -6795,7 +6862,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://apcentral.collegeboard.org/courses/ap-music-theory"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Three Minor Forms",
+            "detail": "Natural (b3,b6,b7), Harmonic (#7 -> A2), Melodic Up (#6,#7) / Down (natural)."
+          },
+          {
+            "id": "n2",
+            "label": "2. Key Relationships",
+            "detail": "Relative (-m3, same sig); Parallel (same tonic, +-3 acc); Closely Related (+-1 acc)."
+          },
+          {
+            "id": "n3",
+            "label": "3. Intervals & Rule of 9",
+            "detail": "Letters FIRST, semitones SECOND; inversion sums to 9 (M<->m, A<->d, P<->P)."
+          },
+          {
+            "id": "n4",
+            "label": "4. Transposition & Texture",
+            "detail": "Written C sounds instrument name (Bb->Bb); Mono/Homo/Poly/Heterophony."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "map minor to major keys",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "quantify exact pitch spans",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "layer voices in ensemble texture",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 2 diagram moving from the three minor scale forms through relative and closely related keys to interval inversion and musical texture.",
+        "longDescription": "Fundamentals II Matrix: Minor Forms, Key Distance, Interval Math & Texture: 1. Three Minor Forms -- Natural (b3,b6,b7), Harmonic (#7 -> A2), Melodic Up (#6,#7) / Down (natural). 2. Key Relationships -- Relative (-m3, same sig); Parallel (same tonic, +-3 acc); Closely Related (+-1 acc). 3. Intervals & Rule of 9 -- Letters FIRST, semitones SECOND; inversion sums to 9 (M<->m, A<->d, P<->P). 4. Transposition & Texture -- Written C sounds instrument name (Bb->Bb); Mono/Homo/Poly/Heterophony.",
+        "textEquivalent": [
+          "1. Three Minor Forms: Natural (b3,b6,b7), Harmonic (#7 -> A2), Melodic Up (#6,#7) / Down (natural).",
+          "2. Key Relationships: Relative (-m3, same sig); Parallel (same tonic, +-3 acc); Closely Related (+-1 acc).",
+          "3. Intervals & Rule of 9: Letters FIRST, semitones SECOND; inversion sums to 9 (M<->m, A<->d, P<->P).",
+          "4. Transposition & Texture: Written C sounds instrument name (Bb->Bb); Mono/Homo/Poly/Heterophony.",
+          "1. Three Minor Forms -> 2. Key Relationships: map minor to major keys",
+          "2. Key Relationships -> 3. Intervals & Rule of 9: quantify exact pitch spans",
+          "3. Intervals & Rule of 9 -> 4. Transposition & Texture: layer voices in ensemble texture"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-mt-diag-u3-chords",
@@ -6851,7 +6985,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://apcentral.collegeboard.org/courses/ap-music-theory/exam"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Four Triad Qualities",
+            "detail": "Major (4+3), Minor (3+4), Diminished (3+3), Augmented (4+4) semitones."
+          },
+          {
+            "id": "n2",
+            "label": "2. Five Seventh Chords",
+            "detail": "MM7, Mm7 (dominant), mm7, half-dim7 (d+m7), fully-dim7 (d+d7)."
+          },
+          {
+            "id": "n3",
+            "label": "3. Diatonic Numerals",
+            "detail": "Major: I-ii-iii-IV-V-vi-viio; Minor functional: i-iio-III-iv-V-VI-viio."
+          },
+          {
+            "id": "n4",
+            "label": "4. Figured Bass Codes",
+            "detail": "Triads: blank/6/6-4; Sevenths: 7/6-5/4-3/4-2; lone accidental alters 3rd."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "stack a third above the fifth",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "place chords on scale degrees",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "invert bass and encode figures",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 3 diagram showing triad semitone stacks, five seventh-chord qualities, diatonic Roman numerals, and figured-bass inversion codes.",
+        "longDescription": "Chord Architecture: Triads -> Seventh Chords -> Figured-Bass Inversions: 1. Four Triad Qualities -- Major (4+3), Minor (3+4), Diminished (3+3), Augmented (4+4) semitones. 2. Five Seventh Chords -- MM7, Mm7 (dominant), mm7, half-dim7 (d+m7), fully-dim7 (d+d7). 3. Diatonic Numerals -- Major: I-ii-iii-IV-V-vi-viio; Minor functional: i-iio-III-iv-V-VI-viio. 4. Figured Bass Codes -- Triads: blank/6/6-4; Sevenths: 7/6-5/4-3/4-2; lone accidental alters 3rd.",
+        "textEquivalent": [
+          "1. Four Triad Qualities: Major (4+3), Minor (3+4), Diminished (3+3), Augmented (4+4) semitones.",
+          "2. Five Seventh Chords: MM7, Mm7 (dominant), mm7, half-dim7 (d+m7), fully-dim7 (d+d7).",
+          "3. Diatonic Numerals: Major: I-ii-iii-IV-V-vi-viio; Minor functional: i-iio-III-iv-V-VI-viio.",
+          "4. Figured Bass Codes: Triads: blank/6/6-4; Sevenths: 7/6-5/4-3/4-2; lone accidental alters 3rd.",
+          "1. Four Triad Qualities -> 2. Five Seventh Chords: stack a third above the fifth",
+          "2. Five Seventh Chords -> 3. Diatonic Numerals: place chords on scale degrees",
+          "3. Diatonic Numerals -> 4. Figured Bass Codes: invert bass and encode figures"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-mt-diag-u4-voice-leading",
@@ -6907,7 +7108,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://apcentral.collegeboard.org/courses/ap-music-theory/exam"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. SATB Core Rules",
+            "detail": "S-A & A-T <= P8; NO parallel P5/P8 in any pair; NO voice crossing or overlap."
+          },
+          {
+            "id": "n2",
+            "label": "2. Tendency Tones",
+            "detail": "Leading tone 7 steps UP to 1; chordal 7th steps DOWN (V4/2 -> I6 only)."
+          },
+          {
+            "id": "n3",
+            "label": "3. Five Cadence Types",
+            "detail": "PAC (root V-I, S on 1), IAC, HC (ends V), PC (IV-I), DC (V-vi double 3rd)."
+          },
+          {
+            "id": "n4",
+            "label": "4. Period Architecture",
+            "detail": "Antecedent (weak) + Consequent (strong): Parallel (same open) vs. Contrasting."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "resolve active dissonances",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "punctuate phrases with cadences",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "pair phrases into periods",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 4 diagram connecting SATB spacing and parallel-motion checks through V7 tendency-tone resolution to cadences and parallel or contrasting periods.",
+        "longDescription": "SATB Voice-Leading Audit: Counterpoint -> Tendency Tones -> Cadences -> Periods: 1. SATB Core Rules -- S-A & A-T <= P8; NO parallel P5/P8 in any pair; NO voice crossing or overlap. 2. Tendency Tones -- Leading tone 7 steps UP to 1; chordal 7th steps DOWN (V4/2 -> I6 only). 3. Five Cadence Types -- PAC (root V-I, S on 1), IAC, HC (ends V), PC (IV-I), DC (V-vi double 3rd). 4. Period Architecture -- Antecedent (weak) + Consequent (strong): Parallel (same open) vs. Contrasting.",
+        "textEquivalent": [
+          "1. SATB Core Rules: S-A & A-T <= P8; NO parallel P5/P8 in any pair; NO voice crossing or overlap.",
+          "2. Tendency Tones: Leading tone 7 steps UP to 1; chordal 7th steps DOWN (V4/2 -> I6 only).",
+          "3. Five Cadence Types: PAC (root V-I, S on 1), IAC, HC (ends V), PC (IV-I), DC (V-vi double 3rd).",
+          "4. Period Architecture: Antecedent (weak) + Consequent (strong): Parallel (same open) vs. Contrasting.",
+          "1. SATB Core Rules -> 2. Tendency Tones: resolve active dissonances",
+          "2. Tendency Tones -> 3. Five Cadence Types: punctuate phrases with cadences",
+          "3. Five Cadence Types -> 4. Period Architecture: pair phrases into periods"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-mt-diag-u5-predominants",
@@ -6963,7 +7231,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://apcentral.collegeboard.org/courses/ap-music-theory/exam"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Predominant Drive",
+            "detail": "IV, iv, ii6, ii6/5 place scale degree 4 in bass stepping up to V (5)."
+          },
+          {
+            "id": "n2",
+            "label": "2. vi/iii & Phrygian HC",
+            "detail": "vi bridges T->PD or receives DC; minor iv6->V drops bass b6->5 by half step."
+          },
+          {
+            "id": "n3",
+            "label": "3. Cadential 6/4",
+            "detail": "Strong beat over bass 5 (double bass): 6->5 and 4->3 into V5/3."
+          },
+          {
+            "id": "n4",
+            "label": "4. Passing & Pedal 6/4",
+            "detail": "Passing = weak stepwise bass (I-V6/4-I6); Pedal = held bass (I-IV6/4-I)."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "expand intermediate progressions",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "embellish dominant arrival",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "contrast linear 6/4 contexts",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 5 diagram tracing functional harmony from tonic through predominant ii6/5 and Phrygian iv6-V to cadential, passing, and pedal six-four chords.",
+        "longDescription": "Functional Syntax & Six-Four Map: T -> PD -> V6/4-5/3 -> T: 1. Predominant Drive -- IV, iv, ii6, ii6/5 place scale degree 4 in bass stepping up to V (5). 2. vi/iii & Phrygian HC -- vi bridges T->PD or receives DC; minor iv6->V drops bass b6->5 by half step. 3. Cadential 6/4 -- Strong beat over bass 5 (double bass): 6->5 and 4->3 into V5/3. 4. Passing & Pedal 6/4 -- Passing = weak stepwise bass (I-V6/4-I6); Pedal = held bass (I-IV6/4-I).",
+        "textEquivalent": [
+          "1. Predominant Drive: IV, iv, ii6, ii6/5 place scale degree 4 in bass stepping up to V (5).",
+          "2. vi/iii & Phrygian HC: vi bridges T->PD or receives DC; minor iv6->V drops bass b6->5 by half step.",
+          "3. Cadential 6/4: Strong beat over bass 5 (double bass): 6->5 and 4->3 into V5/3.",
+          "4. Passing & Pedal 6/4: Passing = weak stepwise bass (I-V6/4-I6); Pedal = held bass (I-IV6/4-I).",
+          "1. Predominant Drive -> 2. vi/iii & Phrygian HC: expand intermediate progressions",
+          "2. vi/iii & Phrygian HC -> 3. Cadential 6/4: embellish dominant arrival",
+          "3. Cadential 6/4 -> 4. Passing & Pedal 6/4: contrast linear 6/4 contexts"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-mt-diag-u6-embellishments",
@@ -7019,7 +7354,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://www.loc.gov/research-centers/performing-arts/about-this-research-center/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Stepwise NCTs",
+            "detail": "Passing (step same dir); Neighbor (step & return); Double Neighbor (UN+LN)."
+          },
+          {
+            "id": "n2",
+            "label": "2. Leap & Rhythm NCTs",
+            "detail": "Appoggiatura (leap-step); Escape (step-leap); Anticipation (early); Pedal."
+          },
+          {
+            "id": "n3",
+            "label": "3. Suspensions & Ret.",
+            "detail": "Prep-Sus-Res DOWN (4-3, 7-6, 9-8, bass 2-3); Retardation resolves UP."
+          },
+          {
+            "id": "n4",
+            "label": "4. Motives & Sequences",
+            "detail": "Inversion/Retrograde/Aug/Dim; Real vs. Tonal; Descending-Fifths circle."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "add leaps and metric offset",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "prepare tied strong-beat dissonance",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "repeat patterns across phrases",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 6 diagram sorting passing/neighbor tones, leap embellishments, 3-part suspensions, and motivic or harmonic sequences.",
+        "longDescription": "Embellishment & Sequence Decision Tree: Approach -> Departure -> Transformation: 1. Stepwise NCTs -- Passing (step same dir); Neighbor (step & return); Double Neighbor (UN+LN). 2. Leap & Rhythm NCTs -- Appoggiatura (leap-step); Escape (step-leap); Anticipation (early); Pedal. 3. Suspensions & Ret. -- Prep-Sus-Res DOWN (4-3, 7-6, 9-8, bass 2-3); Retardation resolves UP. 4. Motives & Sequences -- Inversion/Retrograde/Aug/Dim; Real vs. Tonal; Descending-Fifths circle.",
+        "textEquivalent": [
+          "1. Stepwise NCTs: Passing (step same dir); Neighbor (step & return); Double Neighbor (UN+LN).",
+          "2. Leap & Rhythm NCTs: Appoggiatura (leap-step); Escape (step-leap); Anticipation (early); Pedal.",
+          "3. Suspensions & Ret.: Prep-Sus-Res DOWN (4-3, 7-6, 9-8, bass 2-3); Retardation resolves UP.",
+          "4. Motives & Sequences: Inversion/Retrograde/Aug/Dim; Real vs. Tonal; Descending-Fifths circle.",
+          "1. Stepwise NCTs -> 2. Leap & Rhythm NCTs: add leaps and metric offset",
+          "2. Leap & Rhythm NCTs -> 3. Suspensions & Ret.: prepare tied strong-beat dissonance",
+          "3. Suspensions & Ret. -> 4. Motives & Sequences: repeat patterns across phrases"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-mt-diag-u7-secondary",
@@ -7075,7 +7477,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://www.loc.gov/research-centers/performing-arts/about-this-research-center/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Secondary V/x & V7/x",
+            "detail": "#4=V/V, #1=V/ii, #5=V/vi, b7=V7/IV; targets major/minor triads ONLY."
+          },
+          {
+            "id": "n2",
+            "label": "2. Secondary viio/x",
+            "detail": "Root = m2 below target; viio7->M/m, viihalf-dim7->Major only; never double LT."
+          },
+          {
+            "id": "n3",
+            "label": "3. Tonicization Test",
+            "detail": "1-3 chords returning home without new cadence = tonicization (use slash)."
+          },
+          {
+            "id": "n4",
+            "label": "4. Modulation Confirmation",
+            "detail": "Pivot chord (diatonic in BOTH keys) + cadence in new key; or Direct at phrase."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "substitute leading-tone pull",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "evaluate scope of chromaticism",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "establish new tonic by cadence",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 7 diagram connecting secondary dominant V/x accidentals and secondary leading-tone viio7/x chords to pivot-chord versus direct modulation.",
+        "longDescription": "Chromatic Harmony Flow: Secondary Dominants -> viio/x -> Pivot Modulation: 1. Secondary V/x & V7/x -- #4=V/V, #1=V/ii, #5=V/vi, b7=V7/IV; targets major/minor triads ONLY. 2. Secondary viio/x -- Root = m2 below target; viio7->M/m, viihalf-dim7->Major only; never double LT. 3. Tonicization Test -- 1-3 chords returning home without new cadence = tonicization (use slash). 4. Modulation Confirmation -- Pivot chord (diatonic in BOTH keys) + cadence in new key; or Direct at phrase.",
+        "textEquivalent": [
+          "1. Secondary V/x & V7/x: #4=V/V, #1=V/ii, #5=V/vi, b7=V7/IV; targets major/minor triads ONLY.",
+          "2. Secondary viio/x: Root = m2 below target; viio7->M/m, viihalf-dim7->Major only; never double LT.",
+          "3. Tonicization Test: 1-3 chords returning home without new cadence = tonicization (use slash).",
+          "4. Modulation Confirmation: Pivot chord (diatonic in BOTH keys) + cadence in new key; or Direct at phrase.",
+          "1. Secondary V/x & V7/x -> 2. Secondary viio/x: substitute leading-tone pull",
+          "2. Secondary viio/x -> 3. Tonicization Test: evaluate scope of chromaticism",
+          "3. Tonicization Test -> 4. Modulation Confirmation: establish new tonic by cadence"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-mt-diag-u8-modes-form",
@@ -7131,7 +7600,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://www.loc.gov/research-centers/performing-arts/about-this-research-center/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Bright-to-Dark Modes",
+            "detail": "Lyd(#4), Ion, Mix(b7) [Major]; Dor(nat6), Aeo, Phr(b2) [Minor]; Loc(b2,b5)."
+          },
+          {
+            "id": "n2",
+            "label": "2. Period vs. Sentence",
+            "detail": "Period = weak->strong cadences; Sentence = 2+2 presentation + 4m continuation."
+          },
+          {
+            "id": "n3",
+            "label": "3. Binary Variants",
+            "detail": "Sectional vs. Continuous (A ending); Simple, Rounded (B A'), Balanced (cadence)."
+          },
+          {
+            "id": "n4",
+            "label": "4. Ternary & Vocal",
+            "detail": "Ternary (closed A + independent B + A); Strophic vs. Through-Composed."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "shape melodic phrase units",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "assemble multi-phrase reprises",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "classify complete movement form",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 8 diagram linking church mode identification through musical sentence and period analysis to binary, ternary, and vocal forms.",
+        "longDescription": "Modes & Musical Form Map: Characteristic Degree -> Phrase Type -> Full Form: 1. Bright-to-Dark Modes -- Lyd(#4), Ion, Mix(b7) [Major]; Dor(nat6), Aeo, Phr(b2) [Minor]; Loc(b2,b5). 2. Period vs. Sentence -- Period = weak->strong cadences; Sentence = 2+2 presentation + 4m continuation. 3. Binary Variants -- Sectional vs. Continuous (A ending); Simple, Rounded (B A'), Balanced (cadence). 4. Ternary & Vocal -- Ternary (closed A + independent B + A); Strophic vs. Through-Composed.",
+        "textEquivalent": [
+          "1. Bright-to-Dark Modes: Lyd(#4), Ion, Mix(b7) [Major]; Dor(nat6), Aeo, Phr(b2) [Minor]; Loc(b2,b5).",
+          "2. Period vs. Sentence: Period = weak->strong cadences; Sentence = 2+2 presentation + 4m continuation.",
+          "3. Binary Variants: Sectional vs. Continuous (A ending); Simple, Rounded (B A'), Balanced (cadence).",
+          "4. Ternary & Vocal: Ternary (closed A + independent B + A); Strophic vs. Through-Composed.",
+          "1. Bright-to-Dark Modes -> 2. Period vs. Sentence: shape melodic phrase units",
+          "2. Period vs. Sentence -> 3. Binary Variants: assemble multi-phrase reprises",
+          "3. Binary Variants -> 4. Ternary & Vocal: classify complete movement form"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     }
   ],
   "diagramPlacements": [
@@ -7401,7 +7937,82 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://apcentral.collegeboard.org/courses/ap-music-theory"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "chromatic vs. diatonic semitone",
+          "chromatic",
+          "diatonic semitone"
+        ],
+        "occurrenceCount": 13,
+        "chapterIds": [
+          "ap-mt-ch-01",
+          "ap-mt-ch-02",
+          "ap-mt-ch-03",
+          "ap-mt-ch-06",
+          "ap-mt-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-mt-ch-01",
+            "chapterTitle": "Unit 1: Music Fundamentals I — Pitch, Major Scales and Key Signatures, Rhythm, Meter, and Expressive Elements",
+            "domainId": "ap-mt-u1",
+            "sectionId": "ap-mt-ch-01-sec-02",
+            "sectionHeading": "Half Steps, Whole Steps, Major Scales, Scale Degrees, and Solfege",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-mt-ch-02",
+            "chapterTitle": "Unit 2: Music Fundamentals II — Minor Scales and Key Signatures, Melody, Timbre, and Texture",
+            "domainId": "ap-mt-u2",
+            "sectionId": "ap-mt-ch-02-sec-01",
+            "sectionHeading": "Natural, Harmonic, and Melodic Minor Scales and Key Relationships",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-mt-ch-02",
+            "chapterTitle": "Unit 2: Music Fundamentals II — Minor Scales and Key Signatures, Melody, Timbre, and Texture",
+            "domainId": "ap-mt-u2",
+            "sectionId": "ap-mt-ch-02-sec-02",
+            "sectionHeading": "Non-Diatonic Scales, Interval Size and Quality, Inversion, and Compound Intervals",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-mt-ch-03",
+            "chapterTitle": "Unit 3: Music Fundamentals III — Triads and Seventh Chords",
+            "domainId": "ap-mt-u3",
+            "sectionId": "ap-mt-ch-03-sec-02",
+            "sectionHeading": "Triad Inversions, Lead-Sheet Slash Chords, and Baroque Figured Bass",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-mt-ch-06",
+            "chapterTitle": "Unit 6: Harmony and Voice Leading III — Embellishments, Motives, and Melodic Devices",
+            "domainId": "ap-mt-u6",
+            "sectionId": "ap-mt-ch-06-sec-01",
+            "sectionHeading": "Stepwise Embellishing Tones: Passing Tones and Neighbor Tones",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-mt-ch-06",
+            "chapterTitle": "Unit 6: Harmony and Voice Leading III — Embellishments, Motives, and Melodic Devices",
+            "domainId": "ap-mt-u6",
+            "sectionId": "ap-mt-ch-06-sec-03",
+            "sectionHeading": "Motive, Motivic Transformation, Melodic Sequences, and Harmonic Sequences",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-mt-ch-07",
+            "chapterTitle": "Unit 7: Harmony and Voice Leading IV — Secondary Function",
+            "domainId": "ap-mt-u7",
+            "sectionId": "ap-mt-ch-07-sec-01",
+            "sectionHeading": "Secondary Dominant Chords (V/x, V7/x) and Chromatic Part-Writing Rules",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "id": "ap-mt-gloss-03",
@@ -7413,7 +8024,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://apcentral.collegeboard.org/courses/ap-music-theory"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "compound meter"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-mt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-mt-ch-01",
+            "chapterTitle": "Unit 1: Music Fundamentals I — Pitch, Major Scales and Key Signatures, Rhythm, Meter, and Expressive Elements",
+            "domainId": "ap-mt-u1",
+            "sectionId": "ap-mt-ch-01-sec-03",
+            "sectionHeading": "Major Key Signatures, Simple vs. Compound Meter, Asymmetrical Meter, and Expressive Marks",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-mt-gloss-04",
@@ -7425,7 +8057,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://apcentral.collegeboard.org/courses/ap-music-theory"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "asymmetrical meter"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-mt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-mt-ch-01",
+            "chapterTitle": "Unit 1: Music Fundamentals I — Pitch, Major Scales and Key Signatures, Rhythm, Meter, and Expressive Elements",
+            "domainId": "ap-mt-u1",
+            "sectionId": "ap-mt-ch-01-sec-03",
+            "sectionHeading": "Major Key Signatures, Simple vs. Compound Meter, Asymmetrical Meter, and Expressive Marks",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-mt-gloss-05",
@@ -7449,7 +8102,66 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://apcentral.collegeboard.org/courses/ap-music-theory"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "relative vs. parallel keys",
+          "relative",
+          "parallel keys"
+        ],
+        "occurrenceCount": 7,
+        "chapterIds": [
+          "ap-mt-ch-02",
+          "ap-mt-ch-03",
+          "ap-mt-ch-05",
+          "ap-mt-ch-07",
+          "ap-mt-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-mt-ch-02",
+            "chapterTitle": "Unit 2: Music Fundamentals II — Minor Scales and Key Signatures, Melody, Timbre, and Texture",
+            "domainId": "ap-mt-u2",
+            "sectionId": "ap-mt-ch-02-sec-01",
+            "sectionHeading": "Natural, Harmonic, and Melodic Minor Scales and Key Relationships",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-mt-ch-03",
+            "chapterTitle": "Unit 3: Music Fundamentals III — Triads and Seventh Chords",
+            "domainId": "ap-mt-u3",
+            "sectionId": "ap-mt-ch-03-sec-02",
+            "sectionHeading": "Triad Inversions, Lead-Sheet Slash Chords, and Baroque Figured Bass",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-mt-ch-05",
+            "chapterTitle": "Unit 5: Harmony and Voice Leading II — Chord Progressions and Predominant Function",
+            "domainId": "ap-mt-u5",
+            "sectionId": "ap-mt-ch-05-sec-02",
+            "sectionHeading": "Mediant iii (III) Function and the Minor-Key Phrygian Half Cadence (iv6 -> V)",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-mt-ch-07",
+            "chapterTitle": "Unit 7: Harmony and Voice Leading IV — Secondary Function",
+            "domainId": "ap-mt-u7",
+            "sectionId": "ap-mt-ch-07-sec-03",
+            "sectionHeading": "Modulation to Closely Related Keys: Pivot-Chord vs. Direct (Phrase) Modulation",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-mt-ch-08",
+            "chapterTitle": "Unit 8: Modes and Form",
+            "domainId": "ap-mt-u8",
+            "sectionId": "ap-mt-ch-08-sec-01",
+            "sectionHeading": "The Seven Diatonic Church Modes and Characteristic Scale-Degree Identification",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-mt-gloss-07",
@@ -7461,7 +8173,37 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://apcentral.collegeboard.org/courses/ap-music-theory"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tritone"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-mt-ch-02",
+          "ap-mt-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-mt-ch-02",
+            "chapterTitle": "Unit 2: Music Fundamentals II — Minor Scales and Key Signatures, Melody, Timbre, and Texture",
+            "domainId": "ap-mt-u2",
+            "sectionId": "ap-mt-ch-02-sec-02",
+            "sectionHeading": "Non-Diatonic Scales, Interval Size and Quality, Inversion, and Compound Intervals",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-mt-ch-07",
+            "chapterTitle": "Unit 7: Harmony and Voice Leading IV — Secondary Function",
+            "domainId": "ap-mt-u7",
+            "sectionId": "ap-mt-ch-07-sec-02",
+            "sectionHeading": "Secondary Leading-Tone Chords (viio/x, viio7/x, viihalf-dim7/x) and Voice Leading",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-mt-gloss-08",
@@ -7473,7 +8215,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://apcentral.collegeboard.org/courses/ap-music-theory"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "heterophony"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-mt-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-mt-ch-02",
+            "chapterTitle": "Unit 2: Music Fundamentals II — Minor Scales and Key Signatures, Melody, Timbre, and Texture",
+            "domainId": "ap-mt-u2",
+            "sectionId": "ap-mt-ch-02-sec-03",
+            "sectionHeading": "Transposing Instruments, Melodic Features, Rhythmic Devices, Timbre, and Texture",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-mt-gloss-09",
@@ -7485,7 +8248,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://apcentral.collegeboard.org/courses/ap-music-theory/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "figured bass"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-mt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-mt-ch-03",
+            "chapterTitle": "Unit 3: Music Fundamentals III — Triads and Seventh Chords",
+            "domainId": "ap-mt-u3",
+            "sectionId": "ap-mt-ch-03-sec-02",
+            "sectionHeading": "Triad Inversions, Lead-Sheet Slash Chords, and Baroque Figured Bass",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-mt-gloss-10",
@@ -7545,7 +8329,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://apcentral.collegeboard.org/courses/ap-music-theory/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "voice crossing vs. voice overlap",
+          "voice crossing",
+          "voice overlap"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-mt-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-mt-ch-04",
+            "chapterTitle": "Unit 4: Harmony and Voice Leading I — Chord Function, Cadence, and Phrase",
+            "domainId": "ap-mt-u4",
+            "sectionId": "ap-mt-ch-04-sec-01",
+            "sectionHeading": "Soprano-Bass Counterpoint and Four-Part SATB Voice-Leading Invariants",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-mt-gloss-15",
@@ -7557,7 +8364,47 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://apcentral.collegeboard.org/courses/ap-music-theory/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "perfect authentic cadence (pac)",
+          "perfect authentic cadence",
+          "pac"
+        ],
+        "occurrenceCount": 7,
+        "chapterIds": [
+          "ap-mt-ch-04",
+          "ap-mt-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-mt-ch-04",
+            "chapterTitle": "Unit 4: Harmony and Voice Leading I — Chord Function, Cadence, and Phrase",
+            "domainId": "ap-mt-u4",
+            "sectionId": "ap-mt-ch-04-sec-02",
+            "sectionHeading": "Harmonic Function, Cadence Classification, and V7 / Inverted-V7 Voice Leading",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-mt-ch-04",
+            "chapterTitle": "Unit 4: Harmony and Voice Leading I — Chord Function, Cadence, and Phrase",
+            "domainId": "ap-mt-u4",
+            "sectionId": "ap-mt-ch-04-sec-03",
+            "sectionHeading": "Harmonizing a Melody, Harmonic Rhythm, and Period Structures",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "ap-mt-ch-07",
+            "chapterTitle": "Unit 7: Harmony and Voice Leading IV — Secondary Function",
+            "domainId": "ap-mt-u7",
+            "sectionId": "ap-mt-ch-07-sec-03",
+            "sectionHeading": "Modulation to Closely Related Keys: Pivot-Chord vs. Direct (Phrase) Modulation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-mt-gloss-16",
@@ -7569,7 +8416,39 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://apcentral.collegeboard.org/courses/ap-music-theory/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "deceptive cadence (dc)",
+          "deceptive cadence",
+          "dc"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-mt-ch-04",
+          "ap-mt-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-mt-ch-04",
+            "chapterTitle": "Unit 4: Harmony and Voice Leading I — Chord Function, Cadence, and Phrase",
+            "domainId": "ap-mt-u4",
+            "sectionId": "ap-mt-ch-04-sec-02",
+            "sectionHeading": "Harmonic Function, Cadence Classification, and V7 / Inverted-V7 Voice Leading",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-mt-ch-08",
+            "chapterTitle": "Unit 8: Modes and Form",
+            "domainId": "ap-mt-u8",
+            "sectionId": "ap-mt-ch-08-sec-02",
+            "sectionHeading": "Phrase Relationships: Musical Sentences, Period Variants, Phrase Elision, and Extension",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-mt-gloss-17",
@@ -7581,7 +8460,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://apcentral.collegeboard.org/courses/ap-music-theory/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "predominant function"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-mt-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-mt-ch-05",
+            "chapterTitle": "Unit 5: Harmony and Voice Leading II — Chord Progressions and Predominant Function",
+            "domainId": "ap-mt-u5",
+            "sectionId": "ap-mt-ch-05-sec-01",
+            "sectionHeading": "Predominant Function (IV, ii, ii6), Predominant Sevenths (ii7, ii6/5, IV7), and Submediant vi",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-mt-gloss-18",
@@ -7593,7 +8493,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://apcentral.collegeboard.org/courses/ap-music-theory/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "phrygian half cadence"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-mt-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-mt-ch-05",
+            "chapterTitle": "Unit 5: Harmony and Voice Leading II — Chord Progressions and Predominant Function",
+            "domainId": "ap-mt-u5",
+            "sectionId": "ap-mt-ch-05-sec-02",
+            "sectionHeading": "Mediant iii (III) Function and the Minor-Key Phrygian Half Cadence (iv6 -> V)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-mt-gloss-19",
@@ -7605,7 +8526,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://apcentral.collegeboard.org/courses/ap-music-theory/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cadential six-four"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-mt-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-mt-ch-05",
+            "chapterTitle": "Unit 5: Harmony and Voice Leading II — Chord Progressions and Predominant Function",
+            "domainId": "ap-mt-u5",
+            "sectionId": "ap-mt-ch-05-sec-03",
+            "sectionHeading": "The Four Six-Four Chords: Cadential, Passing, Pedal (Neighbor), and Arpeggiating",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-mt-gloss-20",
@@ -7629,7 +8571,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://www.loc.gov/research-centers/performing-arts/about-this-research-center/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "suspension"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "ap-mt-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-mt-ch-06",
+            "chapterTitle": "Unit 6: Harmony and Voice Leading III — Embellishments, Motives, and Melodic Devices",
+            "domainId": "ap-mt-u6",
+            "sectionId": "ap-mt-ch-06-sec-02",
+            "sectionHeading": "Leap Embellishments, Anticipations, Pedal Points, Suspensions, and Retardations",
+            "occurrences": 6
+          }
+        ]
+      }
     },
     {
       "id": "ap-mt-gloss-22",
@@ -7641,7 +8604,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://www.loc.gov/research-centers/performing-arts/about-this-research-center/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "appoggiatura vs. escape tone",
+          "appoggiatura",
+          "escape tone"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-mt-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-mt-ch-06",
+            "chapterTitle": "Unit 6: Harmony and Voice Leading III — Embellishments, Motives, and Melodic Devices",
+            "domainId": "ap-mt-u6",
+            "sectionId": "ap-mt-ch-06-sec-02",
+            "sectionHeading": "Leap Embellishments, Anticipations, Pedal Points, Suspensions, and Retardations",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-mt-gloss-23",
@@ -7677,7 +8663,44 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://www.loc.gov/research-centers/performing-arts/about-this-research-center/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tonicization"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-mt-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-mt-ch-07",
+            "chapterTitle": "Unit 7: Harmony and Voice Leading IV — Secondary Function",
+            "domainId": "ap-mt-u7",
+            "sectionId": "ap-mt-ch-07-sec-01",
+            "sectionHeading": "Secondary Dominant Chords (V/x, V7/x) and Chromatic Part-Writing Rules",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-mt-ch-07",
+            "chapterTitle": "Unit 7: Harmony and Voice Leading IV — Secondary Function",
+            "domainId": "ap-mt-u7",
+            "sectionId": "ap-mt-ch-07-sec-02",
+            "sectionHeading": "Secondary Leading-Tone Chords (viio/x, viio7/x, viihalf-dim7/x) and Voice Leading",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-mt-ch-07",
+            "chapterTitle": "Unit 7: Harmony and Voice Leading IV — Secondary Function",
+            "domainId": "ap-mt-u7",
+            "sectionId": "ap-mt-ch-07-sec-03",
+            "sectionHeading": "Modulation to Closely Related Keys: Pivot-Chord vs. Direct (Phrase) Modulation",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-mt-gloss-26",
@@ -7689,7 +8712,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://www.loc.gov/research-centers/performing-arts/about-this-research-center/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "secondary dominant"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-mt-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-mt-ch-07",
+            "chapterTitle": "Unit 7: Harmony and Voice Leading IV — Secondary Function",
+            "domainId": "ap-mt-u7",
+            "sectionId": "ap-mt-ch-07-sec-01",
+            "sectionHeading": "Secondary Dominant Chords (V/x, V7/x) and Chromatic Part-Writing Rules",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-mt-gloss-27",
@@ -7713,7 +8757,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://www.loc.gov/research-centers/performing-arts/about-this-research-center/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "direct (phrase) modulation"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-mt-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-mt-ch-07",
+            "chapterTitle": "Unit 7: Harmony and Voice Leading IV — Secondary Function",
+            "domainId": "ap-mt-u7",
+            "sectionId": "ap-mt-ch-07-sec-03",
+            "sectionHeading": "Modulation to Closely Related Keys: Pivot-Chord vs. Direct (Phrase) Modulation",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-mt-gloss-29",
@@ -7749,7 +8814,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
         "https://viva.pressbooks.pub/openmusictheory/",
         "https://www.loc.gov/research-centers/performing-arts/about-this-research-center/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "musical sentence"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-mt-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-mt-ch-08",
+            "chapterTitle": "Unit 8: Modes and Form",
+            "domainId": "ap-mt-u8",
+            "sectionId": "ap-mt-ch-08-sec-02",
+            "sectionHeading": "Phrase Relationships: Musical Sentences, Period Variants, Phrase Elision, and Extension",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-mt-gloss-32",

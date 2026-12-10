@@ -101,8 +101,8 @@ const AZURE_WAVE2_CONCEPTS_ARCH = [
     }),
   mk(1, '1.2', 'AZ1', 'intermediate', 'apply',
     'An Azure Functions Consumption Plan includes 1,000,000 free executions and 400,000 free GB-seconds per month. If an event-driven billing function runs 600,000 times per month at 0.5 GB memory for 0.4 seconds per invocation, what is its monthly GB-second usage?',
-    '120,000 GB-seconds (staying completely inside the 400,000 GB-s free grant)',
-    ['240,000 GB-seconds (forgetting to multiply by 0.5 GB memory allocation)', '600,000 GB-seconds (exceeding the monthly free grant by 200,000 GB-s)', '300,000 GB-seconds (forgetting to multiply by 0.4 second duration)'],
+    '120,000 GB-seconds',
+    ['240,000 GB-seconds', '600,000 GB-seconds', '300,000 GB-seconds'],
     'GB-seconds = Invocations × Memory (GB) × Duration (s) = 600,000 × 0.5 × 0.4 = 120,000 GB-seconds. Because both 600,000 executions (< 1M) and 120,000 GB-s (< 400k) stay inside the monthly free grant, execution compute cost is $0.',
     ['240,000 GB-seconds multiplies 600,000 × 0.4 s while omitting the 0.5 GB memory factor.', '600,000 equals the invocation count alone rather than GB-seconds (120,000).', '300,000 multiplies 600,000 × 0.5 GB while omitting the 0.4-second execution duration.'],
     () => {
@@ -124,8 +124,8 @@ const AZURE_WAVE2_CONCEPTS_ARCH = [
     ['Serverless explicitly removes host OS and hypervisor management from the customer.', 'Consumption-based serverless bills strictly per execution rather than requiring fixed 3-year idle leases.', 'Triggers such as HTTP requests, Blob events, and Service Bus queues are the core activation model of Azure Functions.']),
   mk(1, '1.2', 'AZ1', 'advanced', 'analyze',
     'A seasonal tax-filing app needs 2 VMs for 10 quiet months and 22 VMs for 2 peak months (12 months total). Compared with buying 22 physical on-premises servers year-round (264 server-months), how many VM-months does elastic Azure consumption consume?',
-    '64 VM-months (75.8% less provisioned capacity than 264 static server-months)',
-    ['264 VM-months (requiring peak 22 VMs to stay provisioned all 12 months)', '44 VM-months (counting only the 2 peak months and ignoring 10 baseline months)', '144 VM-months (averaging 12 VMs across every month of the year)'],
+    '64 VM-months',
+    ['264 VM-months', '44 VM-months', '144 VM-months'],
     'Elastic Azure usage = (2 VMs × 10 months) + (22 VMs × 2 months) = 20 + 44 = 64 VM-months. Compared with 22 × 12 = 264 static server-months, consumption elasticity eliminates 200 idle server-months (75.76% reduction).',
     ['264 VM-months reflects rigid peak over-provisioning rather than elastic consumption scaling.', '44 VM-months counts only the 2 peak months while omitting the 20 baseline VM-months.', '144 VM-months assumes a flat 12-VM average instead of scaling down to 2 VMs during the 10 quiet months.'],
     () => {

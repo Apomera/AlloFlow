@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(__dirname, '..');
@@ -223,7 +224,8 @@ describe('Round 18 (Waves 60–62) Security, FERPA, AI-Gating & Correctness Hard
     // Static checks across Wave 61 packets
     expect(readRepo('packets-symbol-runner.js')).toContain('function isAllowedPictureUri(uri)');
     expect(readRepo('packets-symbol-runner.js')).toContain("back.control === 'direct' || back.control === 'lockon'");
-    expect(Buffer.byteLength(readRepo('packets-present-export.js'))).toBeLessThan(55000);
+    // Re-pinned 2026-12-09 from 55000 (Aaron; same cap as packets_present tests): features, not builder copies.
+    expect(Buffer.byteLength(readRepo('packets-present-export.js'))).toBeLessThan(115000);
     expect(readRepo('packets-present-export.js')).toContain('function isAudioUri(u)');
     expect(readRepo('packets-voice.js')).toContain('refreshRun');
     expect(readRepo('packets_voice_engine.js')).toContain('if (added[src]) return added[src];');
@@ -324,7 +326,7 @@ describe('Round 18 (Waves 60–62) Security, FERPA, AI-Gating & Correctness Hard
       'view_adventure_module.js',
       'view_sidebar_panels_module.js',
     ];
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const rel of deliverables) {
       const rootHash = sha256File(path.join(ROOT, rel));
       for (const m of mirrors) {

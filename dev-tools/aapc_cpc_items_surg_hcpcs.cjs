@@ -225,8 +225,8 @@ const AAPC_CPC_ITEMS_PART2 = [
 
   mk(3, '3.2', 'CPC3', 'hard', 'apply',
     'A spine surgeon performs posterior lumbar instrumentation spanning vertebrae L3, L4, and L5 (3 vertebral segments = 2 interspaces). Under CPT spinal arthrodesis/instrumentation rules, how is "segment" counted for posterior segmental instrumentation?',
-    '3 vertebral segments (L3, L4, L5)',
-    ['2 interspaces only (ignore vertebrae)', '5 lumbar levels across the whole spine', '1 single global lumbar spine unit'],
+    '3 vertebral segments',
+    ['2 interspaces only', '5 lumbar levels across the whole spine', '1 single global lumbar spine unit'],
     'CPT defines a vertebral SEGMENT as a single complete vertebral bone (e.g., L3, L4, L5 = 3 segments) and a vertebral INTERSPACE as the non-bony disc space between two adjacent vertebrae (L3–L4 and L4–L5 = 2 interspaces).',
     ['Interspaces count the disc gaps between bones (2 here), whereas posterior instrumentation codes count vertebral bony segments (3).', 'Coding uninstrumented levels L1 and L2 misrepresents surgical scope and fails operative-report verification.', 'Spinal instrumentation codes stratify explicitly by segment span (e.g., 3–6 vertebral segments) rather than one flat unit.'],
     () => assertEqual(3 - 1, 2, 'd3-spine-seg-vs-interspace')),
@@ -370,7 +370,7 @@ const AAPC_CPC_ITEMS_PART2 = [
   mk(3, '3.4', 'CPC3', 'medium', 'apply',
     'An asymptomatic 52-year-old arrives for a routine SCREENING colonoscopy. During the exam, the gastroenterologist finds a 6 mm sigmoid polyp and removes it via snare polypectomy. How are the CPT and ICD-10-CM codes sequenced?',
     'CPT snare polypectomy + Z-screening ICD first',
-    ['CPT screening only; ignore polyp removal', 'CPT biopsy + polyp ICD first (drop Z-code)', 'Bill both screening and polypectomy CPTs'],
+    ['CPT screening only; ignore polyp removal', 'CPT biopsy + polyp ICD first', 'Bill both screening and polypectomy CPTs'],
     'When a screening colonoscopy converts to therapeutic polypectomy, report the surgical snare polypectomy CPT (with payer preventive modifier -PT or -33), while sequencing the screening Z-code FIRST followed by the polyp diagnosis per ICD-10-CM guidelines.',
     ['Reporting only a screening CPT fails to capture the therapeutic snare polypectomy actually performed.', 'Dropping the screening Z-code as primary diagnosis violates ICD-10-CM preventive-conversion sequencing and may trigger patient cost-sharing improperly.', 'Never bill both a diagnostic/screening colonoscopy CPT and a therapeutic polypectomy CPT for the same scope insertion.']),
 
@@ -543,7 +543,7 @@ const AAPC_CPC_ITEMS_PART2 = [
   mk(3, '3.5', 'CPC3', 'medium', 'apply',
     'A 6-year-old receives TWO intramuscular vaccines (DTaP and inactivated polio) with documented physician face-to-face counseling on vaccine risks and benefits for both. How are immunization codes structured?',
     'Vaccine product codes + pediatric counseling',
-    ['Vaccine product codes only (drop admin)', 'Single adult admin code without counseling', 'E/M level 4 visit replacing all vaccines'],
+    ['Vaccine product codes only', 'Single adult admin code without counseling', 'E/M level 4 visit replacing all vaccines'],
     'Immunization billing pairs EACH vaccine product CPT code with dedicated vaccine administration codes—and for patients <= 18 years with documented physician/QHP counseling, pediatric counseling administration codes (counted per component) apply.',
     ['Omitting administration codes fails to bill the clinical staff labor, injection delivery, and physician counseling work.', 'Adult non-counseling administration codes undercode documented pediatric counseling for a 6-year-old child.', 'An E/M visit never replaces required vaccine product and administration CPT codes for registry and payer tracking.']),
 

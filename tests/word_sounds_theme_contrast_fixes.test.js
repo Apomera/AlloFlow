@@ -16,7 +16,7 @@ describe('Word Sounds stays readable in light, dark and high contrast', () => {
   });
   it('practice: activity group labels, the teacher note and the anchor sound chip', () => {
     expect(WS).toContain('"text-[0.625rem] font-bold uppercase tracking-wide text-slate-700 px-1 self-center whitespace-nowrap"');
-    expect(WS).toContain('"inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-700 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-800 transition-colors"');
+    expect(WS).toContain('"inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[0.6875rem] font-semibold text-slate-700 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-800 transition-colors"');
     expect(WS).toContain('"mt-2 rounded-xl border border-slate-200 bg-slate-50/90 px-3 py-2 text-left text-xs text-slate-700"');
     expect(WS).toContain('rounded-full bg-amber-100 hover:ring-2 hover:ring-amber-400 text-amber-800');
     expect(WS).not.toContain('rounded-full bg-amber-200 hover:bg-amber-300 text-amber-800');

@@ -9,12 +9,12 @@
 
 Teachers are juggling 5-7 different edtech subscriptions:
 
-- Text leveling: Newsela, Diffit
-- Gamified quizzes: Kahoot, Quizizz
-- Interactive lessons: Nearpod, Pear Deck
-- Accessibility tools: Read&Write, Immersive Reader
-- Reading assessment: Amira, Literably
-- AI content generation: MagicSchool, SchoolAI
+- Text leveling
+- Gamified quizzes
+- Interactive lessons
+- Accessibility tools
+- Reading assessment
+- AI content generation
 
 The combined cost varies substantially by enrollment, contract tier, negotiated pricing, and which products a district already licenses. Districts should compare current written quotes rather than rely on a generic savings estimate.
 
@@ -26,17 +26,17 @@ Each tool requires separate logins, separate training, separate data-sharing agr
 
 **AlloFlow** is a single, open-source platform that combines those core categories with specialty accessibility, clinical, STEM, SEL, and local-first tools that districts often cannot afford separately.
 
-| Capability | Products a district might compare | AlloFlow scope |
-|---|---|---|
-| Text leveling | Diffit, Newsela | Included |
-| Gamification | Kahoot, Quizizz | Included |
-| Interactive lessons | Nearpod, Pear Deck | Included |
-| Reading and accessibility support | Read&Write, Immersive Reader | Included, with workflow-specific verification still required |
-| Oral fluency workflows | Amira, Literably | Included |
-| AI content generation | MagicSchool, SchoolAI | Included when a configured AI provider is available |
-| AAC / symbol boards | Boardmaker and other AAC tools | Symbol Studio included; not a substitute for an individualized AAC evaluation |
-| PDF accessibility remediation | Software and specialist services | Audit/remediation pipeline plus expert-review path |
-| Psychoeducational report workflows | Assessment-platform reporting tools | Report Writer included; licensed test content is not bundled |
+| Capability | AlloFlow scope |
+|---|---|
+| Text leveling | Included |
+| Gamification | Included |
+| Interactive lessons | Included |
+| Reading and accessibility support | Included, with workflow-specific verification still required |
+| Oral fluency workflows | Included |
+| AI content generation | Included when a configured AI provider is available |
+| AAC / symbol boards | Symbol Studio included; not a substitute for an individualized AAC evaluation |
+| PDF accessibility remediation | Audit/remediation pipeline plus expert-review path |
+| Psychoeducational report workflows | Report Writer included; licensed test content is not bundled |
 
 AlloFlow can reduce category overlap, but it is not a drop-in replacement for every licensed content library, assessment instrument, clinical service, or specialist review. Use the [Cost Planner](calculator.html) with current district quotes and local assumptions.
 
@@ -87,8 +87,8 @@ For school psychologists:
 
 Curriculum depth:
 
-- **STEM Lab**: 126 tool files / 127 registered plugin IDs across math, life science, earth/space, physics/chemistry, CS, design, and applied simulations
-- **SEL Hub**: 70 tools aligned to CASEL and expanded AlloFlow categories such as self-direction, inner work, care of self, and stewardship
+- **STEM Lab**: 152 STEM plugin files / 154 registered STEM IDs across math, life science, earth/space, physics/chemistry, CS, design, and applied simulations
+- **SEL Hub**: 72 SEL tools aligned to CASEL and expanded AlloFlow categories such as self-direction, inner work, care of self, and stewardship
 
 ---
 

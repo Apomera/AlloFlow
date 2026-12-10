@@ -19,11 +19,12 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import axe from 'axe-core';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
 const MODULES_DIR = path.resolve(ROOT, 'desktop/web-app/node_modules');
-const MIRRORS = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+const MIRRORS = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
 
 const React = require(path.resolve(MODULES_DIR, 'react'));
 const ReactDOM = require(path.resolve(MODULES_DIR, 'react-dom'));

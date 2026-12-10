@@ -8,14 +8,23 @@ function block(name) {
   if (start < 0 || end < 0) throw new Error('Missing helper: ' + name);
   return source.slice(start, end);
 }
+// 07ab565373: the saver reaches storage through the hub's _stemStudentStorage() (defined above the
+// autosave block; sessionStorage on shared/student devices, else window.localStorage).
+function studentStorage() {
+  const start = source.indexOf('function _stemStudentStorage() {');
+  const end = source.indexOf('function _stemIsCanvasHost()', start);
+  if (start < 0 || end < 0) throw new Error('Missing helper: _stemStudentStorage');
+  return source.slice(start, end);
+}
 function harness(saved = null) {
   vi.useFakeTimers();
   const win = new EventTarget(), doc = new EventTarget();
   doc.hidden = false;
   const storage = { getItem: vi.fn(() => saved), setItem: vi.fn() };
+  win.localStorage = storage;
   const json = { stringify: vi.fn(JSON.stringify) };
   const saver = Function('window', 'document', 'localStorage', 'JSON',
-    block('BEEHIVE_PERSISTENCE_HELPER') + block('STEM_AUTOSAVE') + '\nreturn _createStemAutosave();'
+    studentStorage() + block('BEEHIVE_PERSISTENCE_HELPER') + block('STEM_AUTOSAVE') + '\nreturn _createStemAutosave();'
   )(win, doc, storage, json);
   return { saver, win, doc, storage, json };
 }

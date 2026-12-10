@@ -16,6 +16,9 @@ const library = JSON.parse(fs.readFileSync(path.join(root, 'test_prep', 'school_
 const catalog = JSON.parse(fs.readFileSync(path.join(root, 'test_prep', 'reference_catalog.json'), 'utf8'));
 const { canonical, tokenSet, warningCodes } = require('../dev-tools/non_eppp_warning_checks.cjs');
 const corrections = require('../dev-tools/authored/school_librarian_5312_batch3/review_corrections.cjs');
+// review.remediation (2026-11-21) hand-replaced keyed answers through this ledger
+// (dev-tools/apply_non_eppp_authored_remediation.cjs); a key may differ from its spec only by it.
+const remediatedAnswers = require('../dev-tools/non_eppp_authored_remediation/length_balance_wave2_part1.cjs')['school_librarian_5312_batch3.json'];
 const specs = [
   ...require('../dev-tools/authored/school_librarian_5312_batch3/program_administration.cjs'),
   ...require('../dev-tools/authored/school_librarian_5312_batch3/organization_access.cjs'),
@@ -83,7 +86,7 @@ describe('Praxis School Librarian 5312 assistant-authored Batch 3', () => {
     items.forEach((item, index) => {
       const spec = specs[index];
       expect(item.answerIndex).toBe(index % 4);
-      expect(item.choices[item.answerIndex], item.id).toBe(spec.correct);
+      expect(item.choices[item.answerIndex], item.id).toBe(remediatedAnswers[item.id]?.answer ?? spec.correct);
       expect(item.choices.filter((_, choiceIndex) => choiceIndex !== item.answerIndex), item.id)
         .toEqual(spec.distractors);
       expect(item.choiceRationales[item.answerIndex], item.id).toBe(`Correct. ${spec.rationale}`);

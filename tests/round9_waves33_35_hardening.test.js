@@ -226,7 +226,8 @@ describe('Round 9 Wave 35 — AlloSheet, Access Lens, Data Lab & Text Inquiry Ha
     expect(accessSrc).toBe(accessMirror);
     expect(accessSrc).toContain('function cancelPendingSend()');
     expect(accessSrc).toContain('if (!verifiedOrigin) return;');
-    expect(accessSrc).toContain('role="button"');
+    // 4486e116ec changed the keyboard-operable camera preview from role="button" to role="application".
+    expect(accessSrc).toContain('role="application" tabindex="0" aria-label="Live camera preview. Press Space or Enter to snap a photo."');
     expect(accessSrc).toContain('border: 1px solid #64748b;');
 
     const tutorSrc = readFileSync(resolve(ROOT, 'data_lab/tutor_plugin.html'), 'utf8');

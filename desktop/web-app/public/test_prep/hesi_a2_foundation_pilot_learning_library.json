@@ -6379,7 +6379,29 @@
       "term": "Military Time",
       "definition": "24-hour clock notation (0000 to 2359) eliminating a.m./p.m. ambiguity in clinical charting; midnight is 0000 and afternoon hours add 1200.",
       "domainId": "hesi-d1-math",
-      "chapterId": "hesi-a2-ch-01"
+      "chapterId": "hesi-a2-ch-01",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "military time"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "hesi-a2-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "hesi-a2-ch-01",
+            "chapterTitle": "Mathematics (Conversions, Ratios, Dosage Foundations & Algebra)",
+            "domainId": "hesi-d1-math",
+            "domain": "Mathematics",
+            "sectionId": "hesi-a2-ch-01-sec-02",
+            "sectionHeading": "24-Hour Military Time, Roman Numerals & Celsius-Fahrenheit Scales",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "hesi-a2-gloss-03",
@@ -6393,21 +6415,87 @@
       "term": "Drop Factor",
       "definition": "Tubing calibration constant (gtt/mL, such as 10, 15, or 20 macrodrip and 60 microdrip) used to calculate gravity IV flow rates in gtt/min.",
       "domainId": "hesi-d1-math",
-      "chapterId": "hesi-a2-ch-01"
+      "chapterId": "hesi-a2-ch-01",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "drop factor"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "hesi-a2-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "hesi-a2-ch-01",
+            "chapterTitle": "Mathematics (Conversions, Ratios, Dosage Foundations & Algebra)",
+            "domainId": "hesi-d1-math",
+            "domain": "Mathematics",
+            "sectionId": "hesi-a2-ch-01-sec-04",
+            "sectionHeading": "Ratios, Proportions, Safe Dosage Foundations (`D/H × V`, `mL/hr`, `gtt/min`) & Algebra",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "hesi-a2-gloss-05",
       "term": "Implied Main Idea",
       "definition": "Central thesis of a passage synthesized across all paragraphs when no single sentence states the complete overarching claim.",
       "domainId": "hesi-d2-reading",
-      "chapterId": "hesi-a2-ch-02"
+      "chapterId": "hesi-a2-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "implied main idea"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "hesi-a2-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "hesi-a2-ch-02",
+            "chapterTitle": "Reading Comprehension (Health-Science Passages, Inference & Purpose)",
+            "domainId": "hesi-d2-reading",
+            "domain": "Reading Comprehension",
+            "sectionId": "hesi-a2-ch-02-sec-01",
+            "sectionHeading": "Main Idea, Topic Sentence & Best Summary in Health-Science Passages",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "hesi-a2-gloss-06",
       "term": "Evidence-Bound Inference",
       "definition": "Unstated conclusion that follows directly from explicit premises in a clinical text without outside speculation.",
       "domainId": "hesi-d2-reading",
-      "chapterId": "hesi-a2-ch-02"
+      "chapterId": "hesi-a2-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "evidence-bound inference"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "hesi-a2-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "hesi-a2-ch-02",
+            "chapterTitle": "Reading Comprehension (Health-Science Passages, Inference & Purpose)",
+            "domainId": "hesi-d2-reading",
+            "domain": "Reading Comprehension",
+            "sectionId": "hesi-a2-ch-02-sec-03",
+            "sectionHeading": "Logical Inference, Unstated Conclusions & Context Clues",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "hesi-a2-gloss-07",
@@ -6421,28 +6509,146 @@
       "term": "Patent",
       "definition": "HESI clinical vocabulary adjective meaning open, clear, and unobstructed, as in a patent airway or intravenous catheter.",
       "domainId": "hesi-d3-vocab-grammar",
-      "chapterId": "hesi-a2-ch-03"
+      "chapterId": "hesi-a2-ch-03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "patent"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "hesi-a2-ch-02",
+          "hesi-a2-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "hesi-a2-ch-02",
+            "chapterTitle": "Reading Comprehension (Health-Science Passages, Inference & Purpose)",
+            "domainId": "hesi-d2-reading",
+            "domain": "Reading Comprehension",
+            "sectionId": "hesi-a2-ch-02-sec-03",
+            "sectionHeading": "Logical Inference, Unstated Conclusions & Context Clues",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "hesi-a2-ch-03",
+            "chapterTitle": "Vocabulary & Grammar (Medical-Context Usage & Clinical Syntax)",
+            "domainId": "hesi-d3-vocab-grammar",
+            "domain": "Vocabulary & Grammar",
+            "sectionId": "hesi-a2-ch-03-sec-01",
+            "sectionHeading": "High-Frequency HESI Clinical & Academic Context Vocabulary",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "hesi-a2-gloss-09",
       "term": "Insidious",
       "definition": "Gradual, subtle disease onset that progresses with minimal early warning signs before clinical damage becomes apparent.",
       "domainId": "hesi-d3-vocab-grammar",
-      "chapterId": "hesi-a2-ch-03"
+      "chapterId": "hesi-a2-ch-03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "insidious"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "hesi-a2-ch-02",
+          "hesi-a2-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "hesi-a2-ch-02",
+            "chapterTitle": "Reading Comprehension (Health-Science Passages, Inference & Purpose)",
+            "domainId": "hesi-d2-reading",
+            "domain": "Reading Comprehension",
+            "sectionId": "hesi-a2-ch-02-sec-03",
+            "sectionHeading": "Logical Inference, Unstated Conclusions & Context Clues",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "hesi-a2-ch-03",
+            "chapterTitle": "Vocabulary & Grammar (Medical-Context Usage & Clinical Syntax)",
+            "domainId": "hesi-d3-vocab-grammar",
+            "domain": "Vocabulary & Grammar",
+            "sectionId": "hesi-a2-ch-03-sec-01",
+            "sectionHeading": "High-Frequency HESI Clinical & Academic Context Vocabulary",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "hesi-a2-gloss-10",
       "term": "Labile",
       "definition": "Rapidly fluctuating or unstable, such as labile blood pressure or labile emotional affect.",
       "domainId": "hesi-d3-vocab-grammar",
-      "chapterId": "hesi-a2-ch-03"
+      "chapterId": "hesi-a2-ch-03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "labile"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "hesi-a2-ch-02",
+          "hesi-a2-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "hesi-a2-ch-02",
+            "chapterTitle": "Reading Comprehension (Health-Science Passages, Inference & Purpose)",
+            "domainId": "hesi-d2-reading",
+            "domain": "Reading Comprehension",
+            "sectionId": "hesi-a2-ch-02-sec-03",
+            "sectionHeading": "Logical Inference, Unstated Conclusions & Context Clues",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "hesi-a2-ch-03",
+            "chapterTitle": "Vocabulary & Grammar (Medical-Context Usage & Clinical Syntax)",
+            "domainId": "hesi-d3-vocab-grammar",
+            "domain": "Vocabulary & Grammar",
+            "sectionId": "hesi-a2-ch-03-sec-01",
+            "sectionHeading": "High-Frequency HESI Clinical & Academic Context Vocabulary",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "hesi-a2-gloss-11",
       "term": "Dysphagia",
       "definition": "Difficulty or discomfort in swallowing (distinct from dysphasia, which denotes impaired speech comprehension or production).",
       "domainId": "hesi-d3-vocab-grammar",
-      "chapterId": "hesi-a2-ch-03"
+      "chapterId": "hesi-a2-ch-03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dysphagia"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "hesi-a2-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "hesi-a2-ch-03",
+            "chapterTitle": "Vocabulary & Grammar (Medical-Context Usage & Clinical Syntax)",
+            "domainId": "hesi-d3-vocab-grammar",
+            "domain": "Vocabulary & Grammar",
+            "sectionId": "hesi-a2-ch-03-sec-02",
+            "sectionHeading": "Medical Roots, Prefixes, Suffixes & Confusable Word Pairs",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "hesi-a2-gloss-12",
@@ -6456,7 +6662,29 @@
       "term": "Comma Splice",
       "definition": "Grammatical error joining two independent clauses with only a comma (or with comma + conjunctive adverb like however without a semicolon).",
       "domainId": "hesi-d3-vocab-grammar",
-      "chapterId": "hesi-a2-ch-03"
+      "chapterId": "hesi-a2-ch-03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "comma splice"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "hesi-a2-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "hesi-a2-ch-03",
+            "chapterTitle": "Vocabulary & Grammar (Medical-Context Usage & Clinical Syntax)",
+            "domainId": "hesi-d3-vocab-grammar",
+            "domain": "Vocabulary & Grammar",
+            "sectionId": "hesi-a2-ch-03-sec-04",
+            "sectionHeading": "Clause Structure, Punctuation, Misplaced Modifiers & Clear Clinical Charting",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "hesi-a2-gloss-14",
@@ -6477,21 +6705,107 @@
       "term": "Medulla Oblongata",
       "definition": "Inferior brainstem region housing vital autonomic centers governing heart rate, vasomotor blood pressure, and respiratory rhythm.",
       "domainId": "hesi-d4-anatomy-physiology",
-      "chapterId": "hesi-a2-ch-04"
+      "chapterId": "hesi-a2-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "medulla oblongata"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "hesi-a2-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "hesi-a2-ch-04",
+            "chapterTitle": "Anatomy & Physiology (Body Systems & Homeostasis)",
+            "domainId": "hesi-d4-anatomy-physiology",
+            "domain": "Anatomy & Physiology",
+            "sectionId": "hesi-a2-ch-04-sec-02",
+            "sectionHeading": "Nervous, Special Sensory & Endocrine Homeostatic Systems",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "hesi-a2-gloss-17",
       "term": "Antidiuretic Hormone (ADH)",
       "definition": "Hypothalamic hormone released from the posterior pituitary that inserts aquaporins into renal collecting ducts to conserve water.",
       "domainId": "hesi-d4-anatomy-physiology",
-      "chapterId": "hesi-a2-ch-04"
+      "chapterId": "hesi-a2-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "antidiuretic hormone (adh)",
+          "antidiuretic hormone",
+          "adh"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "hesi-a2-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "hesi-a2-ch-04",
+            "chapterTitle": "Anatomy & Physiology (Body Systems & Homeostasis)",
+            "domainId": "hesi-d4-anatomy-physiology",
+            "domain": "Anatomy & Physiology",
+            "sectionId": "hesi-a2-ch-04-sec-02",
+            "sectionHeading": "Nervous, Special Sensory & Endocrine Homeostatic Systems",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "hesi-a2-ch-04",
+            "chapterTitle": "Anatomy & Physiology (Body Systems & Homeostasis)",
+            "domainId": "hesi-d4-anatomy-physiology",
+            "domain": "Anatomy & Physiology",
+            "sectionId": "hesi-a2-ch-04-sec-04",
+            "sectionHeading": "Digestive, Renal/Urinary, Fluid-Electrolyte & Reproductive Systems",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "hesi-a2-gloss-18",
       "term": "Aldosterone",
       "definition": "Adrenal cortex mineralocorticoid activated by RAAS that increases distal-tubule sodium (and water) reabsorption while excreting potassium.",
       "domainId": "hesi-d4-anatomy-physiology",
-      "chapterId": "hesi-a2-ch-04"
+      "chapterId": "hesi-a2-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aldosterone"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "hesi-a2-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "hesi-a2-ch-04",
+            "chapterTitle": "Anatomy & Physiology (Body Systems & Homeostasis)",
+            "domainId": "hesi-d4-anatomy-physiology",
+            "domain": "Anatomy & Physiology",
+            "sectionId": "hesi-a2-ch-04-sec-02",
+            "sectionHeading": "Nervous, Special Sensory & Endocrine Homeostatic Systems",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "hesi-a2-ch-04",
+            "chapterTitle": "Anatomy & Physiology (Body Systems & Homeostasis)",
+            "domainId": "hesi-d4-anatomy-physiology",
+            "domain": "Anatomy & Physiology",
+            "sectionId": "hesi-a2-ch-04-sec-04",
+            "sectionHeading": "Digestive, Renal/Urinary, Fluid-Electrolyte & Reproductive Systems",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "hesi-a2-gloss-19",
@@ -6512,49 +6826,205 @@
       "term": "Proximal Convoluted Tubule (PCT)",
       "definition": "First tubular nephron segment after Bowman capsule that reabsorbs 100% of filtered glucose and amino acids plus ~65% of water and Na+.",
       "domainId": "hesi-d4-anatomy-physiology",
-      "chapterId": "hesi-a2-ch-04"
+      "chapterId": "hesi-a2-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "proximal convoluted tubule (pct)",
+          "proximal convoluted tubule",
+          "pct"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "hesi-a2-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "hesi-a2-ch-04",
+            "chapterTitle": "Anatomy & Physiology (Body Systems & Homeostasis)",
+            "domainId": "hesi-d4-anatomy-physiology",
+            "domain": "Anatomy & Physiology",
+            "sectionId": "hesi-a2-ch-04-sec-04",
+            "sectionHeading": "Digestive, Renal/Urinary, Fluid-Electrolyte & Reproductive Systems",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "hesi-a2-gloss-22",
       "term": "Bile",
       "definition": "Amphipathic fluid produced by the liver and stored in the gallbladder that mechanically emulsifies dietary lipids for pancreatic lipase.",
       "domainId": "hesi-d4-anatomy-physiology",
-      "chapterId": "hesi-a2-ch-04"
+      "chapterId": "hesi-a2-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "bile"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "hesi-a2-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "hesi-a2-ch-04",
+            "chapterTitle": "Anatomy & Physiology (Body Systems & Homeostasis)",
+            "domainId": "hesi-d4-anatomy-physiology",
+            "domain": "Anatomy & Physiology",
+            "sectionId": "hesi-a2-ch-04-sec-04",
+            "sectionHeading": "Digestive, Renal/Urinary, Fluid-Electrolyte & Reproductive Systems",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "hesi-a2-gloss-23",
       "term": "Osmosis",
       "definition": "Passive diffusion of water across a selectively permeable membrane from lower solute concentration toward higher solute concentration.",
       "domainId": "hesi-d5-bio-chem",
-      "chapterId": "hesi-a2-ch-05"
+      "chapterId": "hesi-a2-ch-05",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "osmosis"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "hesi-a2-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "hesi-a2-ch-05",
+            "chapterTitle": "Biology & Chemistry Foundations (Cells, Genetics, Solutions & pH)",
+            "domainId": "hesi-d5-bio-chem",
+            "domain": "Biology & Chemistry",
+            "sectionId": "hesi-a2-ch-05-sec-01",
+            "sectionHeading": "Water Polarity, Macromolecules, Cell Organelles & Membrane Transport",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "hesi-a2-gloss-24",
       "term": "Crenation",
       "definition": "Osmotic shriveling of red blood cells placed in a hypertonic extracellular solution as water exits the cytoplasm.",
       "domainId": "hesi-d5-bio-chem",
-      "chapterId": "hesi-a2-ch-05"
+      "chapterId": "hesi-a2-ch-05",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "crenation"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "hesi-a2-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "hesi-a2-ch-05",
+            "chapterTitle": "Biology & Chemistry Foundations (Cells, Genetics, Solutions & pH)",
+            "domainId": "hesi-d5-bio-chem",
+            "domain": "Biology & Chemistry",
+            "sectionId": "hesi-a2-ch-05-sec-01",
+            "sectionHeading": "Water Polarity, Macromolecules, Cell Organelles & Membrane Transport",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "hesi-a2-gloss-25",
       "term": "Oxidative Phosphorylation",
       "definition": "Inner-mitochondrial-membrane ATP synthesis coupling the electron transport chain (with O2 as final electron acceptor) to chemiosmosis.",
       "domainId": "hesi-d5-bio-chem",
-      "chapterId": "hesi-a2-ch-05"
+      "chapterId": "hesi-a2-ch-05",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "oxidative phosphorylation"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "hesi-a2-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "hesi-a2-ch-05",
+            "chapterTitle": "Biology & Chemistry Foundations (Cells, Genetics, Solutions & pH)",
+            "domainId": "hesi-d5-bio-chem",
+            "domain": "Biology & Chemistry",
+            "sectionId": "hesi-a2-ch-05-sec-02",
+            "sectionHeading": "Cellular Respiration, Cell Division (Mitosis vs. Meiosis), Gene Expression & Genetics",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "hesi-a2-gloss-26",
       "term": "Meiosis",
       "definition": "Two-stage reduction division producing four genetically distinct haploid gametes (n = 23), featuring crossing over during Prophase I.",
       "domainId": "hesi-d5-bio-chem",
-      "chapterId": "hesi-a2-ch-05"
+      "chapterId": "hesi-a2-ch-05",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "meiosis"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "hesi-a2-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "hesi-a2-ch-05",
+            "chapterTitle": "Biology & Chemistry Foundations (Cells, Genetics, Solutions & pH)",
+            "domainId": "hesi-d5-bio-chem",
+            "domain": "Biology & Chemistry",
+            "sectionId": "hesi-a2-ch-05-sec-02",
+            "sectionHeading": "Cellular Respiration, Cell Division (Mitosis vs. Meiosis), Gene Expression & Genetics",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "id": "hesi-a2-gloss-27",
       "term": "Codominance",
       "definition": "Inheritance pattern in which heterozygotes fully and simultaneously express both alleles, exemplified by human AB blood group antigens.",
       "domainId": "hesi-d5-bio-chem",
-      "chapterId": "hesi-a2-ch-05"
+      "chapterId": "hesi-a2-ch-05",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "codominance"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "hesi-a2-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "hesi-a2-ch-05",
+            "chapterTitle": "Biology & Chemistry Foundations (Cells, Genetics, Solutions & pH)",
+            "domainId": "hesi-d5-bio-chem",
+            "domain": "Biology & Chemistry",
+            "sectionId": "hesi-a2-ch-05-sec-02",
+            "sectionHeading": "Cellular Respiration, Cell Division (Mitosis vs. Meiosis), Gene Expression & Genetics",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "hesi-a2-gloss-28",
@@ -6568,7 +7038,30 @@
       "term": "Molarity (M)",
       "definition": "Solution concentration unit defined as moles of dissolved solute divided by total liters of solution (mol/L).",
       "domainId": "hesi-d5-bio-chem",
-      "chapterId": "hesi-a2-ch-05"
+      "chapterId": "hesi-a2-ch-05",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "molarity (m)",
+          "molarity"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "hesi-a2-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "hesi-a2-ch-05",
+            "chapterTitle": "Biology & Chemistry Foundations (Cells, Genetics, Solutions & pH)",
+            "domainId": "hesi-d5-bio-chem",
+            "domain": "Biology & Chemistry",
+            "sectionId": "hesi-a2-ch-05-sec-04",
+            "sectionHeading": "Solutions, Molarity/Dilutions, Acids, Bases, pH, Buffers, Redox & Nuclear Decay",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "hesi-a2-gloss-30",
@@ -8170,5 +8663,1506 @@
     "essentialVisualItems": 0,
     "diagramsRequiredForComprehension": false,
     "handsFreeContentCompatible": true
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "hesi-a2-diag-01",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "hesi-a2-diag-place-01"
+      ],
+      "legacySource": "test_prep/hesi_a2_foundation_pilot_learning_library.json#diagrams/hesi-a2-diag-01",
+      "title": "HESI A2 Clinical Conversion & Safe Dosage Ladder",
+      "caption": "Household-to-metric volume bridges, metric 1,000x steps, and the Desired-over-Have verification workflow.",
+      "description": "Diagram showing 1 tsp = 5 mL, 1 tbsp = 15 mL, 1 oz = 30 mL, 1 cup = 240 mL, kg = lb / 2.2, and D/H x V dosage calculation.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 680,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "14",
+              "stroke": "#cbd5e1",
+              "width": "680"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "172",
+              "rx": "10",
+              "stroke": "#6366f1",
+              "width": "200",
+              "x": "20",
+              "y": "24"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e1b4b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "34",
+              "y": "50"
+            },
+            "text": "1. Household Bridges"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "34",
+              "y": "76"
+            },
+            "text": "1 tsp = 5 mL | 1 tbsp = 15 mL"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "34",
+              "y": "100"
+            },
+            "text": "1 fl oz = 30 mL | 1 cup = 240 mL"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "34",
+              "y": "124"
+            },
+            "text": "1 kg = 2.2 lb (lb ÷ 2.2 = kg)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "34",
+              "y": "148"
+            },
+            "text": "1 in = 2.54 cm | 37°C = 98.6°F"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "172",
+              "rx": "10",
+              "stroke": "#10b981",
+              "width": "200",
+              "x": "240",
+              "y": "24"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "254",
+              "y": "50"
+            },
+            "text": "2. Metric 1,000x Steps"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "254",
+              "y": "78"
+            },
+            "text": "1 kg = 1,000 g"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "254",
+              "y": "104"
+            },
+            "text": "1 g = 1,000 mg"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "254",
+              "y": "130"
+            },
+            "text": "1 mg = 1,000 mcg"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "254",
+              "y": "156"
+            },
+            "text": "Leading 0.5 mg | No 5.0 mg"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fffbeb",
+              "height": "172",
+              "rx": "10",
+              "stroke": "#f59e0b",
+              "width": "200",
+              "x": "460",
+              "y": "24"
+            }
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "474",
+              "y": "50"
+            },
+            "text": "3. Safe Rate Formulas"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "474",
+              "y": "78"
+            },
+            "text": "Dose = (D ÷ H) × Vehicle"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "474",
+              "y": "104"
+            },
+            "text": "Pump mL/hr = mL ÷ hours"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "474",
+              "y": "130"
+            },
+            "text": "Drip = (mL × gtt/mL) ÷ min"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "474",
+              "y": "156"
+            },
+            "text": "Military: 0000–2359 (+1200 PM)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "1. Household Bridges"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "1 tsp = 5 mL | 1 tbsp = 15 mL"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "1 fl oz = 30 mL | 1 cup = 240 mL"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "1 kg = 2.2 lb (lb ÷ 2.2 = kg)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "1 in = 2.54 cm | 37°C = 98.6°F"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "2. Metric 1,000x Steps"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "1 kg = 1,000 g"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "1 g = 1,000 mg"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "1 mg = 1,000 mcg"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Leading 0.5 mg | No 5.0 mg"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "3. Safe Rate Formulas"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Dose = (D ÷ H) × Vehicle"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0017",
+          "text": "Pump mL/hr = mL ÷ hours"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0018",
+          "text": "Drip = (mL × gtt/mL) ÷ min"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0019",
+          "text": "Military: 0000–2359 (+1200 PM)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "HESI A2 Clinical Conversion & Safe Dosage Ladder",
+        "caption": "Household-to-metric volume bridges, metric 1,000x steps, and the Desired-over-Have verification workflow.",
+        "description": "Diagram showing 1 tsp = 5 mL, 1 tbsp = 15 mL, 1 oz = 30 mL, 1 cup = 240 mL, kg = lb / 2.2, and D/H x V dosage calculation.",
+        "orderedLabels": [
+          "1. Household Bridges",
+          "1 tsp = 5 mL | 1 tbsp = 15 mL",
+          "1 fl oz = 30 mL | 1 cup = 240 mL",
+          "1 kg = 2.2 lb (lb ÷ 2.2 = kg)",
+          "1 in = 2.54 cm | 37°C = 98.6°F",
+          "2. Metric 1,000x Steps",
+          "1 kg = 1,000 g",
+          "1 g = 1,000 mg",
+          "1 mg = 1,000 mcg",
+          "Leading 0.5 mg | No 5.0 mg",
+          "3. Safe Rate Formulas",
+          "Dose = (D ÷ H) × Vehicle",
+          "Pump mL/hr = mL ÷ hours",
+          "Drip = (mL × gtt/mL) ÷ min",
+          "Military: 0000–2359 (+1200 PM)"
+        ],
+        "orderedText": "Title: HESI A2 Clinical Conversion & Safe Dosage Ladder\n\nCaption: Household-to-metric volume bridges, metric 1,000x steps, and the Desired-over-Have verification workflow.\n\nDescription: Diagram showing 1 tsp = 5 mL, 1 tbsp = 15 mL, 1 oz = 30 mL, 1 cup = 240 mL, kg = lb / 2.2, and D/H x V dosage calculation.\n\nDiagram labels in source reading order:\n1. 1. Household Bridges\n2. 1 tsp = 5 mL | 1 tbsp = 15 mL\n3. 1 fl oz = 30 mL | 1 cup = 240 mL\n4. 1 kg = 2.2 lb (lb ÷ 2.2 = kg)\n5. 1 in = 2.54 cm | 37°C = 98.6°F\n6. 2. Metric 1,000x Steps\n7. 1 kg = 1,000 g\n8. 1 g = 1,000 mg\n9. 1 mg = 1,000 mcg\n10. Leading 0.5 mg | No 5.0 mg\n11. 3. Safe Rate Formulas\n12. Dose = (D ÷ H) × Vehicle\n13. Pump mL/hr = mL ÷ hours\n14. Drip = (mL × gtt/mL) ÷ min\n15. Military: 0000–2359 (+1200 PM)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "411c1ae07bd68a81c62b47f296e53794378a65f58e85d6a9d6205d8eaf7dd85d",
+        "legacyMetadata": "017176ea6adfbb907a6dbb5f00204f7f5068c06e3cac1934e8056e4389f520d2",
+        "nativeVector": "6b6b86afc70aa60e532def787ce93ef404c74fc0fdab2afcf246dd2b85be3cae",
+        "orderedLabels": "9a7346eb06c1760eec819c34ad7ada1e8f5b9cd8543938fe747948a63a78b44d",
+        "completeTextAlternative": "4ed739bcf1cd9fd9bb955597ffd3ea576fe42adcc70d9405c5653effbac70d66"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 19,
+        "projectedNodes": 19,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "hesi-a2-diag-02",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "hesi-a2-diag-place-02"
+      ],
+      "legacySource": "test_prep/hesi_a2_foundation_pilot_learning_library.json#diagrams/hesi-a2-diag-02",
+      "title": "Health-Science Passage Evidence & Inference Filter",
+      "caption": "Separating umbrella main ideas, verifiable facts, and strict evidence-bound inferences from common HESI A2 reading traps.",
+      "description": "Flowchart filtering passage evidence into Umbrella Main Idea, Verifiable Fact vs. Opinion, and Strict Evidence-Bound Inference.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 680,
+          "height": 200
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "200",
+              "rx": "14",
+              "stroke": "#cbd5e1",
+              "width": "680"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "height": "150",
+              "rx": "10",
+              "stroke": "#0284c7",
+              "width": "195",
+              "x": "20",
+              "y": "25"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#0c4a6e",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "34",
+              "y": "52"
+            },
+            "text": "Umbrella Main Idea"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "34",
+              "y": "78"
+            },
+            "text": "Covers ALL paragraphs"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "34",
+              "y": "102"
+            },
+            "text": "Reject 1-paragraph details"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "34",
+              "y": "126"
+            },
+            "text": "Reject sweeping absolutes"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fae8ff",
+              "height": "150",
+              "rx": "10",
+              "stroke": "#a21caf",
+              "width": "195",
+              "x": "242",
+              "y": "25"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#701a75",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "256",
+              "y": "52"
+            },
+            "text": "Fact vs. Opinion"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "256",
+              "y": "78"
+            },
+            "text": "Fact: empirically verifiable"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "256",
+              "y": "102"
+            },
+            "text": "Opinion: value adjectives"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "256",
+              "y": "126"
+            },
+            "text": "(best, unfair, should)"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "150",
+              "rx": "10",
+              "stroke": "#16a34a",
+              "width": "196",
+              "x": "464",
+              "y": "25"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "478",
+              "y": "52"
+            },
+            "text": "Strict Inference"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "478",
+              "y": "78"
+            },
+            "text": "Premise A + Premise B"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "478",
+              "y": "102"
+            },
+            "text": "Must logically follow"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "478",
+              "y": "126"
+            },
+            "text": "Tone: Objective / Cautious"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Umbrella Main Idea"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Covers ALL paragraphs"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Reject 1-paragraph details"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Reject sweeping absolutes"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "Fact vs. Opinion"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "Fact: empirically verifiable"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Opinion: value adjectives"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "(best, unfair, should)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0013",
+          "text": "Strict Inference"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "Premise A + Premise B"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "Must logically follow"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Tone: Objective / Cautious"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Health-Science Passage Evidence & Inference Filter",
+        "caption": "Separating umbrella main ideas, verifiable facts, and strict evidence-bound inferences from common HESI A2 reading traps.",
+        "description": "Flowchart filtering passage evidence into Umbrella Main Idea, Verifiable Fact vs. Opinion, and Strict Evidence-Bound Inference.",
+        "orderedLabels": [
+          "Umbrella Main Idea",
+          "Covers ALL paragraphs",
+          "Reject 1-paragraph details",
+          "Reject sweeping absolutes",
+          "Fact vs. Opinion",
+          "Fact: empirically verifiable",
+          "Opinion: value adjectives",
+          "(best, unfair, should)",
+          "Strict Inference",
+          "Premise A + Premise B",
+          "Must logically follow",
+          "Tone: Objective / Cautious"
+        ],
+        "orderedText": "Title: Health-Science Passage Evidence & Inference Filter\n\nCaption: Separating umbrella main ideas, verifiable facts, and strict evidence-bound inferences from common HESI A2 reading traps.\n\nDescription: Flowchart filtering passage evidence into Umbrella Main Idea, Verifiable Fact vs. Opinion, and Strict Evidence-Bound Inference.\n\nDiagram labels in source reading order:\n1. Umbrella Main Idea\n2. Covers ALL paragraphs\n3. Reject 1-paragraph details\n4. Reject sweeping absolutes\n5. Fact vs. Opinion\n6. Fact: empirically verifiable\n7. Opinion: value adjectives\n8. (best, unfair, should)\n9. Strict Inference\n10. Premise A + Premise B\n11. Must logically follow\n12. Tone: Objective / Cautious"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "cd4a82fecb55d6d09bfa5b9961e9a2ce95af90df0aabf07e129dd27591412585",
+        "legacyMetadata": "c67d775b83d4cbca5d1664f21da467eb8dcdd1f86d15e6319c01bf4a878482f3",
+        "nativeVector": "a0c9dfc11fd3c801e14a2e0a43a8a1c9ec165ecb855d8a94598ccdeb61abd34e",
+        "orderedLabels": "da24c8d5ed895fdda98f0deef93cb41235b370b615c55f6bf7c735e408a262bd",
+        "completeTextAlternative": "ffb4044bd0a630d2e4371dcf7b1e6a6090dff396f84e7afc2454ea2724105635"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "hesi-a2-diag-03",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "hesi-a2-diag-place-03"
+      ],
+      "legacySource": "test_prep/hesi_a2_foundation_pilot_learning_library.json#diagrams/hesi-a2-diag-03",
+      "title": "Medical Word Deconstruction & Clinical Syntax Check",
+      "caption": "Decoding Suffix -> Prefix -> Root alongside pronoun-case, modifier-placement, and clause-boundary rules.",
+      "description": "Diagram showing Suffix-Prefix-Root medical word decoding alongside pronoun case and dangling-modifier checks.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 680,
+          "height": 200
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "200",
+              "rx": "14",
+              "stroke": "#cbd5e1",
+              "width": "680"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "150",
+              "rx": "10",
+              "stroke": "#4f46e5",
+              "width": "305",
+              "x": "20",
+              "y": "25"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e1b4b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "36",
+              "y": "52"
+            },
+            "text": "Decode End-to-Start (Suffix -> Prefix -> Root)"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "36",
+              "y": "80"
+            },
+            "text": "-ectomy (remove) | -ostomy (opening) | -otomy (cut)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "36",
+              "y": "104"
+            },
+            "text": "dysphagia (swallow) vs. dysphasia (speech)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "36",
+              "y": "128"
+            },
+            "text": "nephr/o (kidney) | hepat/o (liver) | oste/o (bone)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fffbeb",
+              "height": "150",
+              "rx": "10",
+              "stroke": "#d97706",
+              "width": "305",
+              "x": "355",
+              "y": "25"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "371",
+              "y": "52"
+            },
+            "text": "High-Yield HESI Grammar Guardrails"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "371",
+              "y": "80"
+            },
+            "text": "Preposition + Object: between you and me"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "371",
+              "y": "104"
+            },
+            "text": "Lie/Lay/Lain (recline) vs. Lay/Laid (place object)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "371",
+              "y": "128"
+            },
+            "text": "Opening -ing phrase -> Doer noun right after comma!"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Decode End-to-Start (Suffix -> Prefix -> Root)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "-ectomy (remove) | -ostomy (opening) | -otomy (cut)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "dysphagia (swallow) vs. dysphasia (speech)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "nephr/o (kidney) | hepat/o (liver) | oste/o (bone)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "High-Yield HESI Grammar Guardrails"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "Preposition + Object: between you and me"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Lie/Lay/Lain (recline) vs. Lay/Laid (place object)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Opening -ing phrase -> Doer noun right after comma!"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Medical Word Deconstruction & Clinical Syntax Check",
+        "caption": "Decoding Suffix -> Prefix -> Root alongside pronoun-case, modifier-placement, and clause-boundary rules.",
+        "description": "Diagram showing Suffix-Prefix-Root medical word decoding alongside pronoun case and dangling-modifier checks.",
+        "orderedLabels": [
+          "Decode End-to-Start (Suffix -> Prefix -> Root)",
+          "-ectomy (remove) | -ostomy (opening) | -otomy (cut)",
+          "dysphagia (swallow) vs. dysphasia (speech)",
+          "nephr/o (kidney) | hepat/o (liver) | oste/o (bone)",
+          "High-Yield HESI Grammar Guardrails",
+          "Preposition + Object: between you and me",
+          "Lie/Lay/Lain (recline) vs. Lay/Laid (place object)",
+          "Opening -ing phrase -> Doer noun right after comma!"
+        ],
+        "orderedText": "Title: Medical Word Deconstruction & Clinical Syntax Check\n\nCaption: Decoding Suffix -> Prefix -> Root alongside pronoun-case, modifier-placement, and clause-boundary rules.\n\nDescription: Diagram showing Suffix-Prefix-Root medical word decoding alongside pronoun case and dangling-modifier checks.\n\nDiagram labels in source reading order:\n1. Decode End-to-Start (Suffix -> Prefix -> Root)\n2. -ectomy (remove) | -ostomy (opening) | -otomy (cut)\n3. dysphagia (swallow) vs. dysphasia (speech)\n4. nephr/o (kidney) | hepat/o (liver) | oste/o (bone)\n5. High-Yield HESI Grammar Guardrails\n6. Preposition + Object: between you and me\n7. Lie/Lay/Lain (recline) vs. Lay/Laid (place object)\n8. Opening -ing phrase -> Doer noun right after comma!"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "f2d112499b40cd083ec051df37c94e74de5bf6404d390bb4fc741b7ba96c2214",
+        "legacyMetadata": "b83fe1a5de39fe3f7d31872cc9abcd06fd6b0b8737b43c22be23e035556f145a",
+        "nativeVector": "c24647b3a2fe9c7bb5b87c55dc98f46f687b61a7b651b59ccf64a02cba260e94",
+        "orderedLabels": "dc8ced3648a5cc79c69ebea97d3c47dd68a2ce7af1be020c4f65f95781e4a5c8",
+        "completeTextAlternative": "459ca6f4bd044d0c81be0d1e2693a3f867a192193c8bfadd1240600d27ec9bae"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 11,
+        "projectedNodes": 11,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "hesi-a2-diag-04",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "hesi-a2-diag-place-04"
+      ],
+      "legacySource": "test_prep/hesi_a2_foundation_pilot_learning_library.json#diagrams/hesi-a2-diag-04",
+      "title": "Cardiopulmonary Blood Flow & Nephron Filtration Circuit",
+      "caption": "Sequential chamber-and-valve pathway through the heart/lungs paired with tubular reabsorption along the nephron.",
+      "description": "Diagram tracing Vena Cava -> RA -> Tricuspid -> RV -> Pulmonic -> Lungs -> LA -> Mitral -> LV -> Aorta and Nephron Glomerulus -> PCT -> Loop -> DCT -> CD.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 680,
+          "height": 210
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "210",
+              "rx": "14",
+              "stroke": "#cbd5e1",
+              "width": "680"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fee2e2",
+              "height": "78",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "width": "640",
+              "x": "20",
+              "y": "22"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "34",
+              "y": "46"
+            },
+            "text": "Cardiac Pathway (CO = HR × SV; SA Node -> AV Node -> His -> Purkinje)"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "34",
+              "y": "72"
+            },
+            "text": "Vena Cava -> RA -> Tricuspid -> RV -> Pulmonic -> Pulm. Arteries (Deox) -> Lungs -> Pulm. Veins (Ox) -> LA -> Mitral -> LV -> Aorta"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "height": "78",
+              "rx": "10",
+              "stroke": "#0284c7",
+              "width": "640",
+              "x": "20",
+              "y": "112"
+            }
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#0c4a6e",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "34",
+              "y": "136"
+            },
+            "text": "Nephron & Endocrine Homeostasis"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "34",
+              "y": "162"
+            },
+            "text": "Glomerulus (Filter) -> PCT (100% Glucose, 65% H2O/Na+) -> Loop of Henle -> DCT (Aldosterone Na+/K+, PTH Ca2+) -> CD (ADH H2O)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Cardiac Pathway (CO = HR × SV; SA Node -> AV Node -> His -> Purkinje)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Vena Cava -> RA -> Tricuspid -> RV -> Pulmonic -> Pulm. Arteries (Deox) -> Lungs -> Pulm. Veins (Ox) -> LA -> Mitral -> LV -> Aorta"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0006",
+          "text": "Nephron & Endocrine Homeostasis"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0007",
+          "text": "Glomerulus (Filter) -> PCT (100% Glucose, 65% H2O/Na+) -> Loop of Henle -> DCT (Aldosterone Na+/K+, PTH Ca2+) -> CD (ADH H2O)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Cardiopulmonary Blood Flow & Nephron Filtration Circuit",
+        "caption": "Sequential chamber-and-valve pathway through the heart/lungs paired with tubular reabsorption along the nephron.",
+        "description": "Diagram tracing Vena Cava -> RA -> Tricuspid -> RV -> Pulmonic -> Lungs -> LA -> Mitral -> LV -> Aorta and Nephron Glomerulus -> PCT -> Loop -> DCT -> CD.",
+        "orderedLabels": [
+          "Cardiac Pathway (CO = HR × SV; SA Node -> AV Node -> His -> Purkinje)",
+          "Vena Cava -> RA -> Tricuspid -> RV -> Pulmonic -> Pulm. Arteries (Deox) -> Lungs -> Pulm. Veins (Ox) -> LA -> Mitral -> LV -> Aorta",
+          "Nephron & Endocrine Homeostasis",
+          "Glomerulus (Filter) -> PCT (100% Glucose, 65% H2O/Na+) -> Loop of Henle -> DCT (Aldosterone Na+/K+, PTH Ca2+) -> CD (ADH H2O)"
+        ],
+        "orderedText": "Title: Cardiopulmonary Blood Flow & Nephron Filtration Circuit\n\nCaption: Sequential chamber-and-valve pathway through the heart/lungs paired with tubular reabsorption along the nephron.\n\nDescription: Diagram tracing Vena Cava -> RA -> Tricuspid -> RV -> Pulmonic -> Lungs -> LA -> Mitral -> LV -> Aorta and Nephron Glomerulus -> PCT -> Loop -> DCT -> CD.\n\nDiagram labels in source reading order:\n1. Cardiac Pathway (CO = HR × SV; SA Node -> AV Node -> His -> Purkinje)\n2. Vena Cava -> RA -> Tricuspid -> RV -> Pulmonic -> Pulm. Arteries (Deox) -> Lungs -> Pulm. Veins (Ox) -> LA -> Mitral -> LV -> Aorta\n3. Nephron & Endocrine Homeostasis\n4. Glomerulus (Filter) -> PCT (100% Glucose, 65% H2O/Na+) -> Loop of Henle -> DCT (Aldosterone Na+/K+, PTH Ca2+) -> CD (ADH H2O)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "3a784bcb2a46e3dadf77b2e4079d0b3e822a0f26f9cce8d9ad882a47dda92d78",
+        "legacyMetadata": "7853ed7ffa3f434a1da98302ccc354b69a3a8a70c03db0592e8525d86bdad862",
+        "nativeVector": "c344691c6a3f4bb693f639ed6cf6348f8918ceea6848eab0d6fc3d14bb582c58",
+        "orderedLabels": "3ff0f75d407be958a01fa1319250661550264fa17f36bb6eb2ab1afa9bbdaa81",
+        "completeTextAlternative": "940f3d4f281666650f477a575a8eef683c050f4d5caf0896ad962a3ddef16ae8"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 7,
+        "projectedNodes": 7,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "hesi-a2-diag-05",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "hesi-a2-diag-place-05"
+      ],
+      "legacySource": "test_prep/hesi_a2_foundation_pilot_learning_library.json#diagrams/hesi-a2-diag-05",
+      "title": "Cellular Energetics, Osmotic Tonicity & Acid-Base pH Scale",
+      "caption": "ATP synthesis compartments, RBC osmotic shifts around 0.9% NaCl, and logarithmic arterial blood pH buffering (7.35–7.45).",
+      "description": "Diagram summarizing Glycolysis/Krebs/ETC ATP yield, Hypotonic/Isotonic/Hypertonic RBC shifts, and pH = -log[H+] with arterial range 7.35-7.45.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 680,
+          "height": 210
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "210",
+              "rx": "14",
+              "stroke": "#cbd5e1",
+              "width": "680"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "162",
+              "rx": "10",
+              "stroke": "#059669",
+              "width": "205",
+              "x": "20",
+              "y": "24"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "32",
+              "y": "48"
+            },
+            "text": "Aerobic ATP (~30–38)"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "32",
+              "y": "76"
+            },
+            "text": "Glycolysis (Cytosol): 2 ATP"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "32",
+              "y": "100"
+            },
+            "text": "Krebs (Matrix): 2 ATP + NADH"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "32",
+              "y": "124"
+            },
+            "text": "ETC (Cristae): ~28–34 ATP"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "32",
+              "y": "148"
+            },
+            "text": "Final e- acceptor: O2 -> H2O"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "162",
+              "rx": "10",
+              "stroke": "#4f46e5",
+              "width": "205",
+              "x": "238",
+              "y": "24"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e1b4b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "250",
+              "y": "48"
+            },
+            "text": "RBC Osmotic Tonicity"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "250",
+              "y": "76"
+            },
+            "text": "Hypotonic: H2O in -> Lysis"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "250",
+              "y": "100"
+            },
+            "text": "Isotonic (0.9% NaCl): Stable"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "250",
+              "y": "124"
+            },
+            "text": "Hypertonic: H2O out -> Crenate"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "250",
+              "y": "148"
+            },
+            "text": "M1V1 = M2V2 dilutions"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fffbeb",
+              "height": "162",
+              "rx": "10",
+              "stroke": "#d97706",
+              "width": "204",
+              "x": "456",
+              "y": "24"
+            }
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "468",
+              "y": "48"
+            },
+            "text": "pH & Bicarbonate Buffer"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "468",
+              "y": "76"
+            },
+            "text": "pH = -log10[H+] (1 unit = 10x)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "468",
+              "y": "100"
+            },
+            "text": "Blood pH: 7.35–7.45"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "468",
+              "y": "124"
+            },
+            "text": "H2CO3 <-> H+ + HCO3-"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "468",
+              "y": "148"
+            },
+            "text": "Half-life: N = N0 × (1/2)^n"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Aerobic ATP (~30–38)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Glycolysis (Cytosol): 2 ATP"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Krebs (Matrix): 2 ATP + NADH"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "ETC (Cristae): ~28–34 ATP"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Final e- acceptor: O2 -> H2O"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "RBC Osmotic Tonicity"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Hypotonic: H2O in -> Lysis"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Isotonic (0.9% NaCl): Stable"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Hypertonic: H2O out -> Crenate"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "M1V1 = M2V2 dilutions"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "pH & Bicarbonate Buffer"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "pH = -log10[H+] (1 unit = 10x)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0017",
+          "text": "Blood pH: 7.35–7.45"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0018",
+          "text": "H2CO3 <-> H+ + HCO3-"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0019",
+          "text": "Half-life: N = N0 × (1/2)^n"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Cellular Energetics, Osmotic Tonicity & Acid-Base pH Scale",
+        "caption": "ATP synthesis compartments, RBC osmotic shifts around 0.9% NaCl, and logarithmic arterial blood pH buffering (7.35–7.45).",
+        "description": "Diagram summarizing Glycolysis/Krebs/ETC ATP yield, Hypotonic/Isotonic/Hypertonic RBC shifts, and pH = -log[H+] with arterial range 7.35-7.45.",
+        "orderedLabels": [
+          "Aerobic ATP (~30–38)",
+          "Glycolysis (Cytosol): 2 ATP",
+          "Krebs (Matrix): 2 ATP + NADH",
+          "ETC (Cristae): ~28–34 ATP",
+          "Final e- acceptor: O2 -> H2O",
+          "RBC Osmotic Tonicity",
+          "Hypotonic: H2O in -> Lysis",
+          "Isotonic (0.9% NaCl): Stable",
+          "Hypertonic: H2O out -> Crenate",
+          "M1V1 = M2V2 dilutions",
+          "pH & Bicarbonate Buffer",
+          "pH = -log10[H+] (1 unit = 10x)",
+          "Blood pH: 7.35–7.45",
+          "H2CO3 <-> H+ + HCO3-",
+          "Half-life: N = N0 × (1/2)^n"
+        ],
+        "orderedText": "Title: Cellular Energetics, Osmotic Tonicity & Acid-Base pH Scale\n\nCaption: ATP synthesis compartments, RBC osmotic shifts around 0.9% NaCl, and logarithmic arterial blood pH buffering (7.35–7.45).\n\nDescription: Diagram summarizing Glycolysis/Krebs/ETC ATP yield, Hypotonic/Isotonic/Hypertonic RBC shifts, and pH = -log[H+] with arterial range 7.35-7.45.\n\nDiagram labels in source reading order:\n1. Aerobic ATP (~30–38)\n2. Glycolysis (Cytosol): 2 ATP\n3. Krebs (Matrix): 2 ATP + NADH\n4. ETC (Cristae): ~28–34 ATP\n5. Final e- acceptor: O2 -> H2O\n6. RBC Osmotic Tonicity\n7. Hypotonic: H2O in -> Lysis\n8. Isotonic (0.9% NaCl): Stable\n9. Hypertonic: H2O out -> Crenate\n10. M1V1 = M2V2 dilutions\n11. pH & Bicarbonate Buffer\n12. pH = -log10[H+] (1 unit = 10x)\n13. Blood pH: 7.35–7.45\n14. H2CO3 <-> H+ + HCO3-\n15. Half-life: N = N0 × (1/2)^n"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "221c34e7b408a88c5a522efe6907191012cae68d234ee52f43b9e45733d9c2e9",
+        "legacyMetadata": "0f6b70879120cfa96346a75e4fe8156a12c77c655d33441999850d9dc43529fc",
+        "nativeVector": "1bcb482bbd028d3a1f4b152ee3293b6d608037c8ccdf7b0f004b04d86e727627",
+        "orderedLabels": "2c76afbc50149d3e67b543f2ca0e03c51764d842cb310a964e6bd4be9572d5c5",
+        "completeTextAlternative": "aa22dc35d2d55793ba2c00d30f95319dbc5efe420acd763a0c80bb52d06da65f"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 19,
+        "projectedNodes": 19,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

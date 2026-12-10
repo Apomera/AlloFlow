@@ -130,12 +130,17 @@ describe('Wave 18: Educator SPED, MTSS, Admin, Comms, Meetings, Dispro, Rewards 
   it('admin_hub, communications_studio, family_announcements & brand_profile_editor: enforce vault boundary, __alloAiSecretsLocked, and safe async/backdrop guards', () => {
     const adminSrc = readFileSync(resolve('admin_hub_source.jsx'), 'utf8');
     expect(adminSrc).toContain('ADMIN_HUB_VAULT_FEATURES');
-    expect(adminSrc).toContain('if (vault.active && _adminHubVaultFeatureFor(key)) continue;');
+    // 674ad195a5: vault-protected keys are now excluded unconditionally (not only when the vault is active).
+    expect(adminSrc).toMatch(/const vaultFeat = _adminHubVaultFeatureFor\(key\);\s*if \(vaultFeat\) \{[\s\S]{0,160}?continue;\s*\}/);
+    expect(adminSrc).not.toContain('if (vault.active && _adminHubVaultFeatureFor(key)) continue;');
     expect(adminSrc).toContain('JSON.parse(v, _safeReviver)');
     expect(adminSrc).toContain('reader.onerror =');
 
     const commsSrc = readFileSync(resolve('communications_studio_source.jsx'), 'utf8');
-    expect(commsSrc).toContain('window.__alloAiSecretsLocked !== true');
+    // fec534c0da: the AI gate is now _csAiUsable(), which refuses when secrets are locked.
+    const csGate = commsSrc.slice(commsSrc.indexOf('function _csAiUsable('), commsSrc.indexOf('function _csAiUsable(') + 600);
+    expect(csGate).toMatch(/if \([^)]*window\.__alloAiSecretsLocked === true[^)]*\) return false;/);
+    expect(commsSrc).toContain("if (!_csAiUsable('text', fn)) throw new Error(");
     expect(commsSrc).toContain('readOnly={busy === \'draft\' || busy === \'simplify\'}');
     expect(commsSrc).not.toContain('<div role="status" className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2');
 

@@ -506,7 +506,7 @@ describe('Wave 54 Task 3: Literacy CBM 2-Page Examiner Sheet DOCX Builder (NWF, 
   const cases = [
     { kind: 'NWF', grade: '1', form: 'A', metric: 'CLS / min', cum: 'Cum. CLS', timer: '60-second timer' },
     { kind: 'LNF', grade: 'K', form: 'A', metric: 'LPM', cum: 'Cum. LPM', timer: '60-second timer' },
-    { kind: 'RAN', grade: 'K', form: 'A', metric: 'Seconds', cum: 'Cum. Items', timer: 'Untimed stopwatch' },
+    { kind: 'RAN', grade: 'K', form: 'A', metric: 'Seconds', cum: 'Cum. Items', timer: 'Stopwatch.' },
     { kind: 'ORF', grade: '2', form: 'A', metric: 'WCPM', cum: 'Cum. Words', timer: '60-second timer' },
   ];
 
@@ -555,7 +555,8 @@ describe('Wave 54 Task 3: Literacy CBM 2-Page Examiner Sheet DOCX Builder (NWF, 
       expect(page2).toContain(cum);
       expect(page2).toContain(String(formData.lines[0].cumulative));
       // Miscue tally box
-      for (const code of ['Sub', 'Om', 'Ins', 'Told', 'SC']) {
+      if (kind === 'RAN') expect(page2).not.toContain('Running-Record'); // 2026-12-09: reading errors, not naming errors
+      else for (const code of ['Sub', 'Om', 'Ins', 'Told', 'SC']) {
         expect(page2).toContain(code);
       }
       // Score summary box

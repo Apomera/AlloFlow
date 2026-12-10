@@ -137,7 +137,7 @@ function makeIsolationLesson(positions, opts = {}) {
     _ttsAssets: { [w]: { mime: 'audio/wav', base64: wavBase64('word-' + w) } },
     activityItems: { isolation: { position: pos, correctSound: correct, options } },
   }));
-  return loader.lessonFromPack(words, {
+  const lesson = loader.lessonFromPack(words, {
     core,
     banks,
     activities: ['isolation'],
@@ -145,6 +145,9 @@ function makeIsolationLesson(positions, opts = {}) {
     lessonId: 'L-iso-pos',
     ...opts,
   }).lesson;
+  // 2026-12-09: letters hidden starts Read the choices On; these tests are about the directions, so it is set Off.
+  lesson.defaultTools = { choices: 0 };
+  return lesson;
 }
 
 describe('Packets: Spoken directions once per activity', () => {

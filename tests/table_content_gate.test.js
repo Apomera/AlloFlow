@@ -90,7 +90,8 @@ describe('wiring: the content check is surfaced on both refinement paths', () =>
   });
   it('view: the readback card shows the preserved/changed line', () => {
     expect(view).toContain('pdfFixResult._lastTableReadback.content && pdfFixResult._lastTableReadback.content.checked');
-    expect(view).toContain('✓ No content lost — all ');
-    expect(view).toContain('⚠ Content changed: ');
+    // i18n-wrapped in 0a7ad5f051.
+    expect(view).toContain('(__t("pdf_audit.ui.no_content_lost_all", "✓ No content lost — all") + " ") + pdfFixResult._lastTableReadback.content.afterCount');
+    expect(view).toContain('(__t("pdf_audit.ui.content_changed", "⚠ Content changed:") + " ") + pdfFixResult._lastTableReadback.content.lost.length');
   });
 });

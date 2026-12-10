@@ -15,14 +15,16 @@ describe('Glossary layered dialog accessibility', () => {
 
   it('focus-manages the full-screen flashcard dialog', () => {
     // f5b045fc9 (2026-09-20) added an inline style between the ref and the role.
-    expect(/ref=\{flashcardDialogRef\} (?:style=\{\{[^}]*\}\} )?role="dialog" aria-modal="true"/.test(source), 'flashcard dialog role').toBe(true);
+    // 21b28ef641 added a data-glossary-flashcard-dialog hook before the style.
+    expect(/ref=\{flashcardDialogRef\} (?:data-glossary-flashcard-dialog="true" )?(?:style=\{\{[^}]*\}\} )?role="dialog" aria-modal="true"/.test(source), 'flashcard dialog role').toBe(true);
     expect(source).toContain('ref={flashcardCloseRef} type="button"');
     expect(source).toContain('containModalFocus(e, flashcardDialogRef.current, closeInteractiveFlashcards)');
     expect(source).toContain('flashcardCloseRef.current.focus()');
   });
 
   it('uses a focus-managed phonics dialog instead of a fake backdrop button', () => {
-    expect(source).toContain('ref={phonicsDialogRef} role="dialog" aria-modal="true"');
+    // e35c2905db added a data-glossary-phonics-popup hook between the ref and the role.
+    expect(source).toContain('ref={phonicsDialogRef} data-glossary-phonics-popup="true" role="dialog" aria-modal="true"');
     expect(source).toContain('ref={phonicsCloseRef} type="button"');
     expect(source).toContain('containModalFocus(e, phonicsDialogRef.current, closePhonics)');
     expect(source).toContain('<div aria-hidden="true" className="fixed inset-0 z-[90]"');

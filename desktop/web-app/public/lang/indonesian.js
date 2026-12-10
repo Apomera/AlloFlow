@@ -8859,6 +8859,8 @@
     "take_home_player_progress_all": "Soal {n} dari total {total}",
     "take_home_player_tools_choices": "Bacakan pilihan saat soal terbuka",
     "take_home_player_tools_choices_hint": "Setiap pilihan jawaban diputar atau dibacakan bergantian. Tekan Berhenti atau pilih jawaban untuk menghentikannya.",
+    "take_home_player_tools_fewer": "Lebih sedikit kata",
+    "take_home_player_how_to_play": "Cara bermain",
     "take_home_player_hear_all": "Dengarkan semua",
     "take_home_player_hear_all_name": "Dengarkan semua pilihan satu per satu",
     "take_home_player_hear_all_stop": "Berhenti",
@@ -10963,7 +10965,8 @@
     "mailbox_script_copied_with_key": "Disalin! Token admin pribadi Anda sudah disematkan ke skrip dan diisi sebelumnya di bawah ini.",
     "auto_captured_snapshots": "📸 Otomatis menangkap {count} tangkapan layar alat peraga",
     "create_adapted_copy_first": "Buat salinan adaptasi terlebih dahulu untuk mengubah kata-kata pada teks asli.",
-    "citation_safe_retained": "Penyesuaian tersebut mengubah kutipan sumber, sehingga versi asli yang aman bagi kutipan dipertahankan."
+    "citation_safe_retained": "Penyesuaian tersebut mengubah kutipan sumber, sehingga versi asli yang aman bagi kutipan dipertahankan.",
+    "project_file_too_large_64mb": "Berkas proyek ini melebihi batas keamanan peramban sebesar 64 MB."
   },
   "large_file": {
     "modal_title": "Impor Large audio berkas",
@@ -11425,7 +11428,7 @@
     "keyboard_reorder": "Gunakan Alt ditambah Panah Atas atau Bawah untuk mengurutkan ulang.",
     "position": "Posisi",
     "share_pack_not_ready": "Fitur berbagi masih disiapkan — coba lagi sebentar lagi.",
-    "visualize_unit_tooltip": "Buka unit ini di Jaring Belajar: Alur Unit",
+    "visualize_unit_tooltip": "Buka unit ini di Learning Web: Alur Unit",
     "move_all_label": "Pindahkan semua {count} ke",
     "move_shown_label": "Pindahkan {count} yang ditampilkan ke",
     "move_all_choose": "Pilih unit",
@@ -13569,7 +13572,10 @@
     "worksheet_no_words": "Tidak ada kosakata yang tersedia untuk lembar kerja.",
     "open_in_glossary": "Tampilkan di glosarium",
     "vocab_tier_label": "Tingkat kosakata",
-    "example_label": "Contoh"
+    "example_label": "Contoh",
+    "edit_tier_core": "Kosakata inti (sehari-hari)",
+    "label_tier1": "Inti",
+    "tier_badge_core": "Kosakata sehari-hari"
   },
   "text_tools": {
     "click_to_add": "Klik ke tambah ke daftar istilah",
@@ -19145,7 +19151,8 @@
     "share_policy_ai_off": "Sumber daya yang disiapkan guru terbuka untuk siswa dengan pembuatan AI dinonaktifkan.",
     "share_policy_byok": "Sumber daya yang disiapkan guru terbuka dengan AI pribadi opsional. Siswa menyediakan dan menguji penyedia mereka sendiri.",
     "shared_links": "Jajak pendapat, pendaftaran & tautan bersama",
-    "document_builder_subtitle": "Sunting, atur gaya & pratinjau semua format"
+    "document_builder_subtitle": "Sunting, atur gaya & pratinjau semua format",
+    "share_with_students": "Bagikan kepada siswa"
   },
   "export": {
     "resources": {
@@ -24854,7 +24861,7 @@
         "tip": "Gunakan AlloHaven untuk blok fokus singkat selama kerja mandiri. Siswa melihat kemajuan mereka sendiri tanpa membandingkan diri dengan teman sekelas."
       },
       "learning_web": {
-        "title": "Jaring Belajar",
+        "title": "Learning Web",
         "desc": "Peta yang mudah diakses tentang standar, konsep, pelajaran, dan bukti. Jelajahi keterkaitannya, atau susun pelajaran menjadi jalur unit.",
         "inputs_1": "Topik, standar, atau pelajaran",
         "inputs_2": "Untuk guru: pelajaran yang akan diurutkan",
@@ -28090,8 +28097,8 @@
     "professional_dev_title": "Pengembangan Profesional",
     "research_suite_desc": "Jalankan studi bernama: pelacakan IRB, asal persetujuan, instrumen Likert, catatan fidelitas, dan ekspor paket studi.",
     "research_suite_title": "Paket Riset",
-    "throughline_desc": "Susun pelajaran menjadi urutan pengajaran, lalu periksa standar dan bukti tertaut di Jejaring Belajar bersama.",
-    "throughline_title": "Jejaring Belajar: Jalur Unit",
+    "throughline_desc": "Susun pelajaran menjadi urutan pengajaran, lalu periksa standar dan bukti tertaut di JeLearning Web bersama.",
+    "throughline_title": "JeLearning Web: Jalur Unit",
     "video_studio_desc": "Rekam, potong, beri takarir, dan ekspor video pendek, lengkap dengan alat perintah untuk NotebookLM dan alat video AI lainnya.",
     "video_studio_title": "Studio Video",
     "whiteboard_desc": "Buat sketsa ide, susun diagram, dan petakan pemikiran dengan pengatur grafis serta ekspor gambar satu klik.",
@@ -28146,7 +28153,7 @@
       "edited": "· disunting",
       "help_me_build_a_lesson": ": Bantu saya menyusun pelajaran",
       "leadership_hub": ": Pusat Kepemimpinan",
-      "learning_web_unit_path": ": Jaring Belajar: Alur Unit",
+      "learning_web_unit_path": ": Learning Web: Alur Unit",
       "lumen": ": Lumen",
       "page_designer": ": Desainer Halaman",
       "pdf_accessibility": ": Aksesibilitas PDF",
@@ -28862,8 +28869,8 @@
     "litlab_desc": "Hidupkan cerita dengan suara karakter & analisis sastra",
     "poettree_title": "PoetTree",
     "poettree_desc": "Tulis puisi dengan kerangka bentuk, analisis rima & irama, serta umpan balik AI",
-    "throughline_desc": "Susun pelajaran sebagai alur unit, lalu telusuri standar dan bukti yang terhubung di Jaring Belajar bersama",
-    "throughline_title": "Jaring Belajar: Alur Unit",
+    "throughline_desc": "Susun pelajaran sebagai alur unit, lalu telusuri standar dan bukti yang terhubung di Learning Web bersama",
+    "throughline_title": "Learning Web: Alur Unit",
     "open_groove_desc": "Buat ketukan, bentuk suara synth, dan hubungkan pola dengan komposisi serta notasi musik nyata.",
     "open_groove_title": "Studio Musik Open Groove",
     "reading_library_desc": "Jelajahi buku bergambar, bacaan yang lebih panjang, buku pelajaran, dan sumber primer",
@@ -30700,8 +30707,8 @@
     "open_live_session_center": "Buka Pusat Sesi Langsung",
     "open_live_session_center_done": "Pusat Sesi Langsung dibuka.",
     "open_live_session_center_hint": "Jajak pendapat, kelompok, Pictionary, dan kontrol sesi",
-    "open_mind_map": "Buka Jaring Belajar: Jalur Unit",
-    "open_mind_map_done": "Jaring Belajar: Jalur Unit dibuka.",
+    "open_mind_map": "Buka Learning Web: Jalur Unit",
+    "open_mind_map_done": "Learning Web: Jalur Unit dibuka.",
     "open_mind_map_hint": "Petakan pelajaran dan jelajahi standar terkait, bukti, serta keterkaitan unit",
     "open_pictionary_host": "Mulai Pictionary Konsep",
     "open_pictionary_host_done": "Pictionary Konsep dibuka. Pilih konsep lalu mulai putaran dari sana.",
@@ -41544,7 +41551,7 @@
       "implication": "Pemeriksaan implikasi",
       "pilot": "Uji coba kecil atau percontohan",
       "pre-mortem": "Pra-mortem: bayangkan mengapa ini gagal",
-      "prototype": "Pemeriksaan prototipe atau model",
+      "prototype_build": "Pemeriksaan prototipe atau model",
       "source-audit": "Audit sumber dan bukti",
       "stakeholder-check": "Pemeriksaan dampak pemangku kepentingan",
       "stakeholder-response": "Pemeriksaan respons pemangku kepentingan",
@@ -42938,7 +42945,10 @@
     "memory_aid": "Studio Alat Bantu Ingat",
     "note_taking": "Templat Catatan",
     "outline": "Pengatur Visual",
-    "words_help_memory_aid": "Gunakan satu bahasa per daftar, hingga 40 istilah. AI membuat petunjuk hafalan sesuai istilah persis Anda. Periksa sebelum dibagikan."
+    "words_help_memory_aid": "Gunakan satu bahasa per daftar, hingga 40 istilah. AI membuat petunjuk hafalan sesuai istilah persis Anda. Periksa sebelum dibagikan.",
+    "blank_note_template_label": "Templat",
+    "blank_outline_layout_label": "Tata letak pengatur",
+    "blank_frame_type_label": "Format bantuan menulis"
   },
   "studio": {
     "recovery_close_failed": "Perubahan terbaru Anda tidak dapat disimpan di perangkat ini. Unduh salinan proyek sebelum pergi.",

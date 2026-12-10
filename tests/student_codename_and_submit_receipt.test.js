@@ -5,10 +5,11 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = resolve(__dirname, '..');
 const read = (p) => readFileSync(resolve(ROOT, p), 'utf8');
-const MIRRORS = ['', 'desktop/web-app/public/', 'desktop/app-build/', 'desktop/web-app/build/'];
+const MIRRORS = presentCopies(['', 'desktop/web-app/public/', 'desktop/app-build/', 'desktop/web-app/build/']);
 
 describe('submit dialog', () => {
   const src = read('student_interaction_source.jsx');

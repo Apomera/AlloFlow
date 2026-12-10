@@ -300,7 +300,13 @@ describe('real hub + real Skate Lab: the header narration button (sv26)', () => 
     });
     return window.AlloModules.StemLab(props);
   }
-  const narrBtn = () => host.querySelector('[aria-label="Toggle canvas narration TTS"]');
+  // The header narration toggle moved into the hub's "More" menu as a menuitemcheckbox
+  // (aria-checked; label "TTS/Mute — toggle canvas narration"). Open the menu to reach it.
+  const narrBtn = async () => {
+    let item = host.querySelector('[data-stem-more-item="narration"]');
+    if (!item) { await click(host.querySelector('[data-stem-more-toggle]')); item = host.querySelector('[data-stem-more-item="narration"]'); }
+    return item;
+  };
   async function mountHub(initial) {
     global.React = window.React = React;
     window.AlloModules = {};
@@ -330,13 +336,13 @@ describe('real hub + real Skate Lab: the header narration button (sv26)', () => 
   it('never pressed, Narrate off (the default): header says Mute, not pressed', async () => {
     await mountHub(withResult());
     expect(host.querySelector('#sk-narrate')).not.toBeNull();
-    expect(narrBtn().getAttribute('aria-pressed')).toBe('false');
-    expect(narrBtn().textContent).toContain('Mute');
+    expect((await narrBtn()).getAttribute('aria-checked')).toBe('false');
+    expect((await narrBtn()).getAttribute('aria-label')).toContain('Mute');
   });
   it('never pressed, Narrate on: header pressed/"TTS", and the phase is spoken and played', async () => {
     await mountHub(withResult({ narrate: true }));
-    expect(narrBtn().getAttribute('aria-pressed')).toBe('true');
-    expect(narrBtn().textContent).toContain('TTS');
+    expect((await narrBtn()).getAttribute('aria-checked')).toBe('true');
+    expect((await narrBtn()).getAttribute('aria-label')).toContain('TTS');
     await click(buttonByText(host, 'Next phase →'));
     expect(spokenSteps()).toHaveLength(1);
     expect(audios).toHaveLength(1);
@@ -345,10 +351,10 @@ describe('real hub + real Skate Lab: the header narration button (sv26)', () => 
     await mountHub(withResult({ narrate: true }));
     await click(buttonByText(host, 'Next phase →'));
     expect(audios).toHaveLength(1);
-    await click(narrBtn());
+    await click(await narrBtn());
     expect(localStorage.getItem(KEY)).toBe('off');
-    expect(narrBtn().getAttribute('aria-pressed')).toBe('false');
-    expect(narrBtn().textContent).toContain('Mute');
+    expect((await narrBtn()).getAttribute('aria-checked')).toBe('false');
+    expect((await narrBtn()).getAttribute('aria-label')).toContain('Mute');
     expect(audios[0].pause).toHaveBeenCalled();
     await click(buttonByText(host, 'Next phase →'));
     expect(spokenSteps()).toHaveLength(1);
@@ -361,7 +367,7 @@ describe('real hub + real Skate Lab: the header narration button (sv26)', () => 
     await click(buttonByText(host, 'Next phase →'));
     expect(audios).toHaveLength(1);
     await click(host.querySelector('#sk-narrate'));
-    expect(narrBtn().getAttribute('aria-pressed')).toBe('false');
+    expect((await narrBtn()).getAttribute('aria-checked')).toBe('false');
     expect(audios[0].pause).toHaveBeenCalled();
   });
   it('tool closed while a line plays: the host stops it', async () => {

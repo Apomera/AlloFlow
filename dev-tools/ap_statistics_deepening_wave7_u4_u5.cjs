@@ -39,8 +39,8 @@ const WAVE7_UNIT4_ITEMS = [
     rationale: 'Because individual bolt lengths are normal, x-bar is exactly normal with mean 50.0 mm and standard deviation sigma / sqrt(n) = 0.60 / sqrt(36) = 0.10 mm. Standardizing 49.85 gives z = (49.85 - 50.0) / 0.10 = -1.50, with lower-tail area 0.0668.',
     choiceRationales: [
       'Best answer. SE = 0.60 / 6 = 0.10 mm yields z = -1.50, and the lower normal tail P(Z < -1.50) equals 0.0668.',
-      'Using 0.60 mm computes the probability for one individual bolt rather than the mean of 36 bolts.',
-      '0.9332 is the probability that the sample mean exceeds 49.85 mm rather than falling below it.',
+      '0.4013 uses the SD of individual bolts, 0.60 mm, which describes one bolt; the mean of 36 bolts varies much less, so its standard deviation is 0.60 divided by sqrt(36).',
+      '0.9332 flips the sign of z: 49.85 mm is below the mean, so its z-score is negative, and 0.9332 is the chance the sample mean lands above 49.85 mm rather than below it.',
       'Dividing 0.60 by 12 instead of sqrt(36) = 6 halves the true standard error and doubles the magnitude of z.',
     ],
     mathCheck: () => {
@@ -69,8 +69,8 @@ const WAVE7_UNIT4_ITEMS = [
     choiceRationales: [
       'Best answer. SE = 8.0/5 = 1.60 mg and ME = 2.064 * 1.60 = 3.30 mg, producing (90.70, 97.30) mg.',
       'Using z* = 1.96 ignores the extra uncertainty from estimating unknown sigma with sample standard deviation s.',
-      '1.60 mg is one standard error alone and omits multiplying by the critical value t* = 2.064.',
-      '16.51 mg multiplies t* by s directly without dividing s by sqrt(25) = 5.',
+      '1.60 mg is one standard error, not a margin of error; a 95 percent interval must reach about two standard errors from the estimate, so the SE is multiplied by t* = 2.064.',
+      '16.51 = 2.064 x 8.0 uses the SD of individual pods as if it were the standard error; the uncertainty in a sample mean is s divided by sqrt(25), which is much smaller.',
     ],
     mathCheck: () => {
       const se = 8.0 / Math.sqrt(25);
@@ -166,9 +166,9 @@ const WAVE7_UNIT4_ITEMS = [
     rationale: 'Because each athlete provides both measurements, the two sets of times are paired rather than independent. Analyzing the 18 within-athlete differences (Insole A minus Insole B) calls for a matched-pairs (one-sample) t-test with df = 18 - 1 = 17.',
     choiceRationales: [
       'Best answer. Within-subject repeated measures form paired data analyzed by a one-sample t-test on differences with df = 17.',
-      'A two-sample t-test requires two independent groups and ignores the strong within-athlete pairing.',
-      'Mile times are quantitative measurements rather than binary categorical outcomes for a proportion test.',
-      'Chi-square tests analyze counts in categorical tables, not quantitative differences in paired mile times.',
+      'A two-sample t-test assumes two independent groups, but each athlete ran in both insoles; treating the 36 runs as independent ignores that runner-to-runner differences cancel within each pair.',
+      'Mile times are quantitative, so reducing them to which run was faster throws away how much faster; a proportion test fits yes/no outcomes, not measured times.',
+      'Mile times are quantitative measurements, while chi-square tests analyze counts in categories; turning times into a table would discard the paired differences the design was built to produce.',
     ],
   },
   // 4.5 transfer (mathCheck #33)
@@ -188,9 +188,9 @@ const WAVE7_UNIT4_ITEMS = [
     rationale: 'For matched pairs, SE = s_d / sqrt(n) = 6.0 / sqrt(16) = 1.50 bpm, so t = (4.5 - 0) / 1.50 = 3.00 on df = n - 1 = 15. Since P(t_15 >= 3.00) = 0.0045 < 0.005, there is strong evidence of a heart-rate reduction.',
     choiceRationales: [
       'Best answer. SE = 6.0/4 = 1.50 gives t = 4.5/1.50 = 3.00 with df = 16 - 1 = 15 (p = 0.0045 < 0.005).',
-      '0.75 = 4.5 / 6.0 forgets to divide s_d by sqrt(16) = 4 to obtain the standard error of d-bar.',
-      'A matched-pairs test operates on 16 difference scores, so df = 16 - 1 = 15 rather than 30.',
-      't = 12.00 divides s_d by 16 instead of sqrt(16) = 4 and misstates df as n rather than n - 1.',
+      '0.75 = 4.5 / 6.0 divides by the SD of individual differences; the test statistic needs the standard error of d-bar, s_d / sqrt(16), which measures how much a mean of 16 differences varies.',
+      'df = 30 treats the before and after readings as two independent samples; a matched-pairs test works on one list of 16 differences, so its degrees of freedom come from that single list.',
+      '12.00 divides s_d by 16 rather than sqrt(16) and also uses df = n; both errors overstate the evidence, since the SE of a mean shrinks with sqrt(n) and df for one sample is n - 1.',
     ],
     mathCheck: () => {
       const se = 6.0 / Math.sqrt(16);
@@ -216,7 +216,7 @@ const WAVE7_UNIT4_ITEMS = [
     rationale: 'A two-sided test rejects H0: mu = 120 at significance level alpha if and only if the (1 - alpha) confidence interval excludes 120. Because 0.01 < 0.032 < 0.05, H0 is rejected at alpha = 0.05 (95% CI excludes 120) but not at alpha = 0.01 (99% CI includes 120).',
     choiceRationales: [
       'Best answer. Since 0.01 < p = 0.032 < 0.05, 120 lies outside the 95 percent CI but inside the wider 99 percent CI.',
-      'At alpha = 0.01, p = 0.032 > 0.01 fails to reject H0, so 120 must remain inside the 99 percent CI.',
+      'A 99 percent interval excludes 120 only if the two-sided p-value is below 0.01; here p = 0.032 is above 0.01, so the wider 99 percent interval must still contain 120.',
       'A 99 percent CI is always wider than a 95 percent CI from the same data, so it can never exclude a value the 95 percent CI keeps.',
       'Because p = 0.032 < 0.05 rejects H0 at the 5 percent level, 120 cannot lie inside the 95 percent CI.',
     ],
@@ -243,7 +243,7 @@ const WAVE7_UNIT4_ITEMS = [
       'Best answer. SE = sqrt(36/36 + 25/25) = sqrt(1 + 1) = sqrt(2) = 1.414 mpg.',
       'Adding the individual standard errors (1.0 + 1.0 = 2.0) fails to combine them in quadrature via variances.',
       'Variances add rather than subtract when finding the spread of a difference between independent sample means.',
-      '7.810 = sqrt(36 + 25) forgets to divide each sample variance by its respective sample size.',
+      '7.810 = sqrt(36 + 25) adds the sample variances without dividing each by its sample size; the standard error of a mean shrinks as n grows, so each variance is divided by its own n first.',
     ],
     mathCheck: () => {
       const se = Math.sqrt((6 * 6) / 36 + (5 * 5) / 25);
@@ -267,9 +267,9 @@ const WAVE7_UNIT4_ITEMS = [
     rationale: 'Compute SE = sqrt(36/30 + 64/30) = sqrt(100/30) = sqrt(3.3333) = 1.8257. Multiplying by t* = 2.005 yields ME = 2.005(1.8257) = 3.6606, so the 95 percent confidence interval is 5.0 +/- 3.66, or (1.34, 8.66) points.',
     choiceRationales: [
       'Best answer. SE = sqrt(100/30) = 1.826 and ME = 2.005 * 1.826 = 3.66, giving (1.34, 8.66) points.',
-      '1.83 points is one standard error alone and omits the 95 percent critical value t* = 2.005.',
+      '1.83 points is one standard error, not a margin of error; a 95 percent interval multiplies the SE by the critical value t* = 2.005, roughly doubling its width.',
       '5.14 adds the two individual standard errors (1.095 + 1.461) before multiplying by t*, inflating the width.',
-      '20.05 uses sqrt(36 + 64) = 10 without dividing the sample variances by n = 30.',
+      '20.05 = 2.005 x 10 uses sqrt(36 + 64), the spread of individual scores, without dividing each variance by n = 30; the SE of a difference in means is far smaller than that.',
     ],
     mathCheck: () => {
       const se = Math.sqrt(36 / 30 + 64 / 30);
@@ -296,8 +296,8 @@ const WAVE7_UNIT4_ITEMS = [
     choiceRationales: [
       'Best answer. Unpooled Welch t-procedures avoid the risky equal-variance assumption while remaining accurate across unequal spreads.',
       'Welch degrees of freedom are at most n1 + n2 - 2 (the pooled df), so Welch is not automatically narrower than pooling.',
-      'Independence between the two samples remains strictly required for any two-sample t-procedure.',
-      'Welch uses a t-distribution with fractional degrees of freedom, not the standard normal z-distribution.',
+      'Independence between the two samples is still required for any two-sample t-procedure; Welch\'s adjustment concerns how the standard error and df are computed, not whether the samples may be linked.',
+      'Welch\'s procedure uses a t-distribution with an estimated, often fractional, df, and even that is an approximation; no two-sample t-procedure makes the statistic exactly standard normal.',
     ],
   },
   // 4.8 depth
@@ -318,7 +318,7 @@ const WAVE7_UNIT4_ITEMS = [
     choiceRationales: [
       'Best answer. Plausible values from 2.1 to 4.99 thousand miles fall below 5,000, so the >= 5,000-mile claim is not established.',
       'Excluding 0 establishes a difference above 0, not a difference exceeding an arbitrary higher benchmark like 5,000 miles.',
-      'Containing 5.0 means 5.0 is one plausible value, not a lower bound on all plausible differences.',
+      '5.0 lying inside the interval makes it plausible, but so are values from 2.1 to 4.9 thousand miles; supporting at least 5,000 would require every plausible value to be 5.0 or more.',
       'The midpoint is always below the upper endpoint; the relevant benchmark is whether the entire interval lies above 5.0.',
     ],
   },
@@ -341,7 +341,7 @@ const WAVE7_UNIT4_ITEMS = [
       'Best answer. Huge n makes a 0.6-point effect statistically significant, but effect size determines practical value.',
       'The interval (0.4, 0.8) clearly excludes 0 and p < 0.0001, so the difference is definitely statistically significant.',
       'A tiny p-value measures strength of evidence against H0 = 0, not the real-world magnitude or cost-effectiveness of the gain.',
-      'Large sample sizes shrink—rather than inflate—the standard error, increasing precision.',
+      'Larger samples shrink the standard error, because SE involves dividing by sqrt(n); a sample of 40,000 makes the estimate more precise, which is why even a tiny gain shows up clearly.',
     ],
   },
   // 4.9 depth
@@ -383,9 +383,9 @@ const WAVE7_UNIT4_ITEMS = [
     rationale: 'Compute SE = sqrt(12^2 / 16 + 20^2 / 25) = sqrt(9 + 16) = sqrt(25) = 5.0 ms. Thus t = (240 - 250) / 5.0 = -2.00. The conservative degrees of freedom take the smaller of n1 - 1 and n2 - 1: min(15, 24) = 15.',
     choiceRationales: [
       'Best answer. SE = sqrt(9 + 16) = 5.0 yields t = -10/5 = -2.00, and conservative df = min(16 - 1, 25 - 1) = 15.',
-      'Conservative df uses min(n1 - 1, n2 - 1) = 15 rather than the larger group df = 24.',
-      't = -1.43 incorrectly adds the individual SEs (3 + 4 = 7) instead of computing sqrt(3^2 + 4^2) = 5.',
-      'df = 39 = n1 + n2 - 2 applies only to the pooled equal-variance t-test, not the conservative bound.',
+      'df = 24 uses the larger group; the conservative rule takes the smaller of n1 - 1 and n2 - 1 so the critical value is never too small and the stated confidence or significance level is protected.',
+      '-1.43 = -10 / 7 adds the two standard errors, 3 + 4; for independent samples the variances add, so the SE is sqrt(3^2 + 4^2) = 5, not the sum of the SEs.',
+      'df = 39 = n1 + n2 - 2 belongs to the pooled test that assumes equal variances; with s1 = 12 and s2 = 20, the unpooled test with a conservative df is the appropriate choice.',
     ],
     mathCheck: () => {
       const se = Math.sqrt((12 * 12) / 16 + (20 * 20) / 25);
@@ -412,9 +412,9 @@ const WAVE7_UNIT4_ITEMS = [
     rationale: 'Here SE = sqrt(25/30 + 25/30) = 1.291 and t = (18.4 - 15.2) / 1.291 = 2.479, with p = 0.016 < 0.05. Rejecting H0 supports a causal advantage of Plan A for cyclists like these volunteers, without generalizing to all adults.',
     choiceRationales: [
       'Best answer. Because p = 0.016 < 0.05 in a randomized experiment, Plan A causes higher mean gain among similar cyclists.',
-      'The stated significance level is alpha = 0.05, and 0.016 < 0.05 clearly leads to rejecting H0.',
+      'The test is run at the stated alpha = 0.05, not 0.01; switching to a stricter level after seeing the p-value changes the rules, and 0.016 is below the stated 0.05.',
       'Because subjects were volunteer cyclists rather than a random sample of all adults, broad population generalization is unsupported.',
-      'A p-value of 0.016 is not the probability that the null hypothesis is true.',
+      'A p-value is computed assuming H0 is true: it is the chance of results this extreme if the plans were equal, not the probability that the plans are equal.',
     ],
     mathCheck: () => {
       const se = Math.sqrt(25 / 30 + 25 / 30);
@@ -443,7 +443,7 @@ const WAVE7_UNIT5_ITEMS = [
     choiceRationales: [
       'Best answer. It accurately reports strength (strong), direction (positive), form (curved nonlinear), and the outlier.',
       'Upward-sloping sales with traffic is positive rather than negative, and a parabolic band is nonlinear rather than linear.',
-      'A tight curved band represents a strong nonlinear relationship, not a weak linear one.',
+      'Strength describes how tightly points follow the pattern, not how steep it is; a tight curved band is a strong nonlinear relationship, and this description also omits the holiday outlier.',
       'A parabolic trend is nonlinear, and a point with low sales despite high traffic departs sharply from the curve rather than confirming it.',
     ],
   },
@@ -464,7 +464,7 @@ const WAVE7_UNIT5_ITEMS = [
     rationale: 'A megaphone or fan shape in a residual plot indicates that the spread of residuals grows with x, violating the equal-variance condition for linear regression inference and reducing prediction precision at high truck weights.',
     choiceRationales: [
       'Best answer. Fanning residuals show unequal vertical spread across x, violating the constant-variance condition.',
-      'A fan pattern signals changing spread rather than a systematic U-shaped or curved mean departure.',
+      'A fan shape means the spread of residuals changes with x; curvature would show up as a systematic U or arch in the residuals, and the usual remedy for curvature is a transformation.',
       'Residuals from any least-squares line always sum to zero even when variance or linearity assumptions fail badly.',
       'Residuals naturally take values beyond +/- 1 SD; the violation here is unequal spread across x, not a calculation bug.',
     ],
@@ -487,8 +487,8 @@ const WAVE7_UNIT5_ITEMS = [
     choiceRationales: [
       'Best answer. The explanatory variable (ocean surface temperature) belongs on the horizontal x-axis.',
       'Axis assignment is governed by explanatory versus response roles, never by which variable has a wider numerical range.',
-      'Unlike correlation r, the least-squares regression line changes when x and y are swapped.',
-      'The response (outcome) variable belongs on the vertical y-axis, not the horizontal x-axis.',
+      'Correlation is symmetric in x and y, but the least-squares line is not; swapping the variables gives a different line, because the line minimizes vertical distances for whichever variable is plotted as y.',
+      'Outcomes go on the vertical axis: the response variable is plotted as y so the graph shows how it changes as the explanatory variable on the horizontal axis changes.',
     ],
   },
   // 5.2 depth (mathCheck #39)
@@ -509,8 +509,8 @@ const WAVE7_UNIT5_ITEMS = [
     choiceRationales: [
       'Best answer. Taking sqrt(0.8464) = 0.92 and matching the negative slope (-0.045) gives r = -0.92.',
       'A positive r contradicts the negative regression slope (-0.045), which proves retention decreases as cycles increase.',
-      'Negating r^2 forgets to take the square root; r^2 = 0.8464 corresponds to |r| = 0.92.',
-      'The slope b1 = -0.045 depends on measurement units and does not equal the unitless correlation r.',
+      '-0.8464 is minus r-squared, not r; r-squared is the square of the correlation, so r has the size of its square root and the sign of the regression slope.',
+      '-0.045 is the slope, which is measured in percent per cycle and depends on units; r is unitless, always between -1 and 1, and equals the slope only when both variables have the same SD.',
     ],
     mathCheck: () => {
       assertClose(-Math.sqrt(0.8464), -0.92, 1e-9, 'u5-5.2 r');
@@ -534,7 +534,7 @@ const WAVE7_UNIT5_ITEMS = [
     choiceRationales: [
       'Best answer. Positive linear unit conversions and additive shifts leave z-scores—and thus correlation r—strictly unchanged.',
       'Unlike regression slope b1, correlation r is unitless and does not multiply by conversion factor 0.0929.',
-      'Adding a flat $25 surcharge shifts every y-value equally and has zero effect on correlation.',
+      'Adding $25 to every bill moves all the y-values up together, so each bill\'s distance from the mean bill is unchanged; z-scores, and therefore r, stay exactly the same.',
       'Multiplying by a positive constant (0.0929 > 0) preserves direction; only multiplying one variable by a negative flips r.',
     ],
   },
@@ -556,8 +556,8 @@ const WAVE7_UNIT5_ITEMS = [
     choiceRationales: [
       'Best answer. A single point far from the cloud can inflate r dramatically, proving correlation is not resistant to outliers.',
       'An extreme point creates an artificial two-cluster line rather than proving a genuine linear law across the domain.',
-      'Just like the mean and SD, correlation r is strongly sensitive—not resistant—to outliers.',
-      'Always plot the scatterplot: r = 0.94 here masks an uncorrelated cloud plus one extreme outlier.',
+      'Correlation is not resistant: one point far from the cloud has very large z-scores in both directions, so its product dominates the sum and can push r from near 0 to near 1.',
+      'r = 0.94 here is created by a single point; the cloud of 20 points has r near 0, so a high correlation says nothing certain about the shape of most of the data. Always look at the plot.',
     ],
   },
   // 5.3 depth (mathCheck #40)
@@ -577,9 +577,9 @@ const WAVE7_UNIT5_ITEMS = [
     rationale: 'The slope is b1 = r(s_y / s_x) = -0.80(4 / 5) = -0.64 min/mi. Since the LSRL always passes through (x-bar, y-bar) = (25, 46), the y-intercept is b0 = y-bar - b1(x-bar) = 46 - (-0.64)(25) = 46 + 16 = 62.0, giving y-hat = 62.0 - 0.64x.',
     choiceRationales: [
       'Best answer. b1 = -0.80(4/5) = -0.64 and b0 = 46 - (-0.64)(25) = 62.0, yielding y-hat = 62.0 - 0.64x.',
-      'Computing -0.80(5/4) = -1.00 inverts the ratio s_y / s_x into s_x / s_y.',
+      '-1.00 = -0.80(5/4) puts s_x over s_y; the slope converts a change in miles into minutes, so it must be r times s_y / s_x, and the intercept then changes as well.',
       'Dropping the negative sign on r predicts slower finish times for higher mileage, contradicting r = -0.80.',
-      'The y-intercept is y-bar - b1(x-bar), not y-bar itself, unless x-bar happens to equal 0.',
+      'Setting the intercept to 46 makes the line pass through (0, 46) instead of (25, 46); the least-squares line goes through the point of means, so the intercept is y-bar minus the slope times x-bar.',
     ],
     mathCheck: () => {
       const b1 = -0.80 * (4 / 5);
@@ -605,9 +605,9 @@ const WAVE7_UNIT5_ITEMS = [
     rationale: 'First compute predicted bill y-hat = -65 + 2.8(80) = -65 + 224 = $159. The residual is e = y - y-hat = 148 - 159 = -$11. Because predicted ($159) exceeded actual ($148), the model overpredicted the electricity bill by $11.',
     choiceRationales: [
       'Best answer. y-hat = $159 gives residual e = 148 - 159 = -$11, meaning the line overpredicted by $11.',
-      '+$11 reverses the residual formula into y-hat - y instead of actual minus predicted (y - y-hat).',
-      'A negative residual means actual < predicted, which corresponds to overprediction rather than underprediction.',
-      'The predicted value at x = 80 is $159, not $0, so the residual is -$11 rather than +$148.',
+      '+$11 computes predicted minus actual; a residual is actual minus predicted, so when the line\'s prediction is larger than the actual bill the residual must be negative.',
+      'A negative residual means the actual bill fell below the predicted bill, so the line guessed too high; calling that underprediction reverses what the sign of a residual tells you.',
+      '+$148 treats the prediction as $0; the residual compares the actual bill with the line\'s prediction at x = 80, which is -65 + 2.8(80), not zero.',
     ],
     mathCheck: () => {
       const yhat = -65 + 2.8 * 80;
@@ -634,7 +634,7 @@ const WAVE7_UNIT5_ITEMS = [
     choiceRationales: [
       'Best answer. Extrapolating to 120 months assumes a linear pattern holds far outside the observed 2-to-14-month range.',
       'Even a high r inside 2 to 14 months does not justify extrapolating far outside the observed x-values.',
-      'Regression equations accept any continuous x-value within the observed domain, not just integers.',
+      'A regression line accepts any x-value, whole or fractional; restricting x to integers is not a rule of regression, so it cannot explain why this particular prediction is untrustworthy.',
       'A nonzero y-intercept does not cause the issue; predicting far beyond the sampled x-range is the core flaw.',
     ],
   },
@@ -657,7 +657,7 @@ const WAVE7_UNIT5_ITEMS = [
       'Best answer. It correctly uses predicted/average language and pairs a 1,000-mile increase in x with a $215 drop in y-hat.',
       'Regression models describe average trends, not exact deterministic drops or proven causation for every single vehicle.',
       'This reverses x and y; slope measures change in predicted y per 1-unit increase in x, not vice versa.',
-      'The y-intercept $28,400 (not the slope -215) corresponds to x = 0 miles.',
+      'The value of y-hat at x = 0 is the intercept, $28,400, not the slope; the slope describes a change in predicted price, not a price at any single mileage.',
     ],
   },
   // 5.4 transfer (mathCheck #42)
@@ -677,9 +677,9 @@ const WAVE7_UNIT5_ITEMS = [
     rationale: 'The coefficient of determination is r^2 = 1 - SSE / SST = 1 - 1,440 / 8,000 = 1 - 0.18 = 0.82. This means 82 percent of the variability in daily bakery revenue is accounted for by the linear relationship with foot traffic.',
     choiceRationales: [
       'Best answer. r^2 = 1 - 1,440/8,000 = 0.82, meaning 82 percent of revenue variation is explained by the linear model.',
-      '0.18 = SSE / SST is the unexplained fraction of variability rather than r^2.',
+      '0.18 = SSE / SST is the fraction of revenue variability left unexplained by the line; the explained fraction is what remains after removing that share from the whole.',
       '0.906 = sqrt(0.82) is |r|, and neither r nor r^2 measures the percentage of data points lying on the line.',
-      'r^2 quantifies explained variation in the response variable y, not causal determination of x by y.',
+      'r^2 describes the share of variation in the response, revenue, explained by the linear model; it says nothing about causation, and this wording also reverses the roles of the two variables.',
     ],
     mathCheck: () => {
       assertClose(1 - 1440 / 8000, 0.82, 1e-9, 'u5-5.4 r2');
@@ -702,9 +702,9 @@ const WAVE7_UNIT5_ITEMS = [
     rationale: 'The standard deviation of residuals s measures the typical size of a prediction error (y - y-hat): actual apartment utility costs typically deviate from the least-squares regression line predictions by approximately $14.50.',
     choiceRationales: [
       'Best answer. Residual standard deviation s = $14.50 gives the typical magnitude of prediction errors around the LSRL.',
-      'Change in predicted y per unit x is the regression slope b1, not the residual standard deviation s.',
+      'The change in predicted cost per extra square foot is the slope b1; s is the typical size of a residual, so it describes prediction error, not a rate of change.',
       'Unexplained variation percentage is (1 - r^2) * 100 = 26 percent, whereas s is measured in response units (dollars).',
-      'The mean of all least-squares residuals is always 0, never +$14.50.',
+      'Least-squares residuals always average exactly 0, because the line balances points above and below it; s instead measures the typical size of residuals, ignoring their signs.',
     ],
   },
   // 5.5 depth
@@ -726,7 +726,7 @@ const WAVE7_UNIT5_ITEMS = [
       'Best answer. An extreme x-value far off the existing line has high leverage and pulls the regression slope downward.',
       'A high-leverage point leaves the slope unchanged only when it lies directly along the existing line, not far below it.',
       'Because x = 28 is far from x-bar, Student K primarily tilts the slope rather than acting as a central vertical outlier.',
-      'Falling far below the linear trend weakens linear fit and lowers r^2 rather than raising it.',
+      'A point far below the trend weakens the linear fit and pulls the line toward itself, so it lowers r^2 and changes the slope; a wider x-range helps only when the new point follows the pattern.',
     ],
   },
   // 5.5 depth (mathCheck #43)
@@ -747,8 +747,8 @@ const WAVE7_UNIT5_ITEMS = [
     choiceRationales: [
       'Best answer. t = 18.6 / 6.2 = 3.00 with df = n - 2 = 20, giving two-sided p = 0.007 < 0.05.',
       'Linear regression slope inference uses df = n - 2 = 20 rather than n - 1 = 21 because both slope and intercept are estimated.',
-      '0.33 divides SE(b1) by b1 instead of dividing b1 by SE(b1).',
-      'The hypothesis tests population slope beta1 = 0 using b1 = 18.6, not the intercept b0 = 120.',
+      '0.33 = 6.2 / 18.6 inverts the statistic; t counts how many standard errors the slope estimate lies from 0, so b1 goes in the numerator and SE(b1) in the denominator.',
+      '19.35 = 120 / 6.2 uses the intercept b0; the hypothesis concerns the slope beta1, so the statistic must be built from the slope estimate b1 and its own standard error.',
     ],
     mathCheck: () => {
       assertClose(18.6 / 6.2, 3.0, 1e-9, 'u5-5.5 t slope');
@@ -766,7 +766,7 @@ const WAVE7_UNIT5_ITEMS = [
       '3.40 plus or minus 1.066, or (2.334, 4.466) mm per gram.',
       '3.40 plus or minus 0.980, using z* = 1.96 instead of t*.',
       '3.40 plus or minus 0.258, dividing SE(b1) by sqrt(17) again.',
-      '3.40 plus or minus 1.055, using df = 16 (t* = 2.120).',
+      '3.40 plus or minus 1.060, using df = 16 (t* = 2.120).',
     ],
     answerIndex: 0,
     rationale: 'Because SE(b1) = 0.50 already incorporates sample size, the 95 percent CI for beta1 is b1 +/- t* * SE(b1) with df = n - 2 = 15: 3.40 +/- 2.131(0.50) = 3.40 +/- 1.0655, giving (2.334, 4.466) mm per gram.',
@@ -774,12 +774,14 @@ const WAVE7_UNIT5_ITEMS = [
       'Best answer. With df = 17 - 2 = 15 and t* = 2.131, ME = 2.131(0.50) = 1.066, yielding (2.334, 4.466).',
       'Slope intervals require the t-distribution with df = n - 2 rather than the standard normal critical value z* = 1.96.',
       'SE(b1) from regression output is already a standard error and must never be divided by sqrt(n) a second time.',
-      'Simple linear regression has df = n - 2 = 15 (t* = 2.131), not df = n - 1 = 16.',
+      '1.060 = 2.120(0.50) uses df = n - 1 = 16; a regression slope interval has df = n - 2 = 15 because two parameters are estimated, so t* = 2.131 and ME = 1.066.',
     ],
     mathCheck: () => {
       const me = 2.131 * 0.50;
       assertClose(3.40 - me, 2.3345, 1e-3, 'u5-5.5 ci lo');
       assertClose(3.40 + me, 4.4655, 1e-3, 'u5-5.5 ci hi');
+      assertClose(2.120 * 0.50, 1.060, 1e-9, 'u5-5.5 df16 distractor');
+      assertClose(1.96 * 0.50, 0.980, 1e-9, 'u5-5.5 z distractor');
     },
   },
   // 5.5 transfer
@@ -801,7 +803,7 @@ const WAVE7_UNIT5_ITEMS = [
       'Best answer. Straightening y against x via ln(y) indicates an exponential model ln(y-hat) = a + bx.',
       'Linearity in ln(y) versus x proves the raw (x, y) relationship is curved exponentially rather than linearly.',
       'A power model requires both variables to be log-transformed (ln(y) vs. ln(x)), whereas here x was left untransformed.',
-      'Constant multiplicative growth per hour defines an exponential curve rather than a quadratic polynomial.',
+      'A quadratic model describes growth whose rate changes by a steady amount, while constant multiplicative growth per hour, confirmed by a straight x versus ln(y) plot, is the signature of a different model.',
     ],
   },
 ];

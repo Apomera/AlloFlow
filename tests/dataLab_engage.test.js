@@ -246,7 +246,7 @@ function bootPage(query = '?v=2&theme=dark&lang=en&start=penguins_mass') {
   const env = {
     w, d: w.document, toOpener, toPlugin,
     el: (id) => w.document.getElementById(id),
-    fromOpener: (data) => w.dispatchEvent(new w.MessageEvent('message', { data, source: opener, origin: 'https://alloflow.test' })),
+    fromOpener: (data) => w.dispatchEvent(new w.MessageEvent('message', { data, source: opener, origin: 'https://alloflow.org' })),
     fromPlugin: (data) => w.dispatchEvent(new w.MessageEvent('message', { data, source: pluginWin, origin: 'https://data-lab.test' })),
     last: (type) => toPlugin.filter((m) => m.type === type).pop(),
   };

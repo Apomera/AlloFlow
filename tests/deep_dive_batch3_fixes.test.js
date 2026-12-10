@@ -31,7 +31,10 @@ describe('M16 — un-escape only after a REAL JSON unwrap (behavioral slice)', (
   const start = dp.indexOf('const _safeStripJsonWrapper = (chunkStr, chunkIdx) => {');
   const end = dp.indexOf('// Determine chunk strategy based on page count', start);
   expect(start).toBeGreaterThan(-1);
-  const wrapper = new Function('window', dp.slice(start, end) + '\nreturn _safeStripJsonWrapper;')({ __lastVisionStripTrail: [] });
+  // JSON.parse now passes _dpSafeJsonReviver (top of file); slice the real line in.
+  const reviverLine = (dp.match(/^const _dpSafeJsonReviver = [^\r\n]+/m) || [])[0];
+  if (!reviverLine) throw new Error('Missing source anchor: _dpSafeJsonReviver');
+  const wrapper = new Function('window', reviverLine + '\n' + dp.slice(start, end) + '\nreturn _safeStripJsonWrapper;')({ __lastVisionStripTrail: [] });
 
   it('a plain-text chunk reports stripped:false and its text byte-identical (backslashes intact)', () => {
     const plain = 'The angle \\theta satisfies a \\neq b.\nSee C:\\temp\\notes.txt for details.';

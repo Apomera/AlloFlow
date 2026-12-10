@@ -59,7 +59,7 @@ const ITEM_PATCHES = {
       },
       choiceRationales: {
         0: 'Forcing an inaccessible spoken response measures the speech limitation instead of the intended construct, invalidating results.',
-        1: 'Altering the target construct turns an accommodation into an undocumented modification that misleads team decisions.',
+        1: 'Altering the target construct turns an accommodation into an undocumented modification, so the scores misrepresent mastery and mislead team decisions.',
       },
     },
     'sp5403-b2-052': {
@@ -89,7 +89,7 @@ const ITEM_PATCHES = {
         3: 'High score stability proves that the belonging survey captures fixed career-aptitude traits across settings.',
       },
       choiceRationales: {
-        1: 'Low percentiles on school belonging do not measure career aptitude and cannot support career-placement inferences.',
+        1: 'Low percentiles on school belonging do not measure career aptitude, so the scores cannot support career-placement inferences for any student.',
         3: 'Stability reflects consistency of the measured belonging construct, not evidence that it assesses an unrelated career-aptitude trait.',
       },
     },
@@ -155,12 +155,12 @@ const ITEM_PATCHES = {
   special_education_learning_disabilities_5383: {
     'ld5383-b1-064': {
       choiceRationales: {
-        0: 'Multiplying 12.5 by 0.5 yields 6.25 (or rounding down to 6), reversing the operation when finding how many 0.5-meter pieces fit into 12.5 meters requires dividing (12.5 / 0.5 = 25).',
+        0: 'Multiplying 12.5 by 0.5 gives 6.25 (about 6) and reverses the operation; counting 0.5-meter pieces in 12.5 meters requires dividing (12.5 / 0.5 = 25).',
       },
     },
     'ld5383-b2-064': {
       choiceRationales: {
-        0: 'Multiplying 12.5 by 0.5 yields 6.25 (or rounding down to 6), reversing the operation when finding how many 0.5-meter pieces fit into 12.5 meters requires dividing (12.5 / 0.5 = 25).',
+        0: 'Multiplying 7.5 by 0.3 yields 2.25 (about 2 bottles), but finding how many 0.3-liter bottles a 7.5-liter container fills requires dividing (7.5 / 0.3 = 25).',
       },
     },
     'ld5383-b1-067': {

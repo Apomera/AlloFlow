@@ -8,6 +8,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -455,6 +456,9 @@ describe('Wave 152: Security, Builder Integrity, Paper Reporting, UDL Hygiene & 
     // RAN follow-up draft -> Symbol Runner reads draft.measure + draft.missedItems
     cbm.d.getElementById('f-lit-kind').value = 'RAN';
     cbm.d.getElementById('f-lit-kind').dispatchEvent(new cbm.w.Event('change', { bubbles: true }));
+    // 2026-12-09: letters; picture names are not sent as symbols to name.
+    cbm.d.getElementById('f-lit-ran-type').value = 'letters';
+    cbm.d.getElementById('f-lit-ran-type').dispatchEvent(new cbm.w.Event('change', { bubbles: true }));
     await flush(2);
     expect(cbm.d.getElementById('lit-cbm-info').textContent).toContain('seconds');
     expect(cbm.d.getElementById('lit-cbm-info').textContent).not.toContain('items/min');
@@ -630,7 +634,7 @@ describe('Wave 152: Security, Builder Integrity, Paper Reporting, UDL Hygiene & 
     ];
     for (const f of deliverables) {
       const rootHash = sha256(f);
-      for (const mirror of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+      for (const mirror of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
         expect(sha256(path.join(mirror, f)), `${mirror}/${f}`).toBe(rootHash);
       }
     }

@@ -63,7 +63,8 @@ describe('Wave 71 Task 1: Live Bilingual Directions Preview Across Makers', () =
     expect(typeof SB.listLanguages).toBe('function');
     expect(typeof SB.renderBilingualPreview).toBe('function');
     const langs = SB.listLanguages();
-    expect(langs.map((l) => l.code)).toEqual(['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa']);
+    // 2026-12-09: Lingala (ln), then Kinyarwanda (rw), Kirundi (rn) and Pashto (ps) added as written packs.
+    expect(langs.map((l) => l.code)).toEqual(['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps']);
 
     const dom = new JSDOM('<div class="block" id="host"></div>');
     const doc = dom.window.document;
@@ -156,7 +157,8 @@ describe('Wave 71 Task 1: Live Bilingual Directions Preview Across Makers', () =
     vBRadio.dispatchEvent(new chk.w.Event('change', { bubbles: true }));
     chk.d.getElementById('next-2').click();
     const chkBoxes = chk.d.querySelectorAll('#bilingual-langs input[type="checkbox"]');
-    expect(chkBoxes.length).toBe(10);
+    // 2026-12-09: Lingala (ln), then Kinyarwanda (rw), Kirundi (rn) and Pashto (ps) added as written packs.
+    expect(chkBoxes.length).toBe(14);
     const chkPreview = chk.d.querySelector('#bilingual-langs [data-bi-preview="1"]');
     expect(chkPreview).toBeTruthy();
     expect(chkPreview.hidden).toBe(true);

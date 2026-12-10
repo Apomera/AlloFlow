@@ -100,7 +100,8 @@ describe('glossary access alongside reader actions', () => {
     term.getBoundingClientRect.mockReturnValue({ left: 32, top: 420, right: 82, bottom: 464, width: 50, height: 44 });
     act(() => document.dispatchEvent(new Event('scroll')));
     expect(document.activeElement).toBe(term); expect(tooltip()).not.toBeNull();
-    expect(tooltip().style.top).toBe('410px'); expect(tooltip().style.left).toBe('8px');
+    // 1f75aef80a: the card opens below the term when there is room (bottom 464 + 10 gap) and keeps a 12px viewport margin.
+    expect(tooltip().style.top).toBe('474px'); expect(tooltip().style.left).toBe('12px');
     key(term, 'Escape'); expect(tooltip()).toBeNull();
     act(() => document.dispatchEvent(new Event('scroll'))); expect(tooltip()).toBeNull();
     expect(document.activeElement).toBe(term); expect(props.handleSpeak).not.toHaveBeenCalled();

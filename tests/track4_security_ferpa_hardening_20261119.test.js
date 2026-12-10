@@ -7,6 +7,15 @@ import { loadAlloModule } from './setup.js';
 
 const require = createRequire(import.meta.url);
 const readRepo = (rel) => readFileSync(resolve(process.cwd(), rel), 'utf8');
+// 674ad195a5 / 07ab565373 widened the CSV formula guard's leading-whitespace class (\v, \f, NBSP, BOM).
+// Pin the exact guard text, then run it: formula starters (also after that whitespace) must be caught.
+const CSV_FORMULA_GUARD = String.raw`/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/`;
+function expectCsvFormulaGuard(src, label) {
+  expect(src, label).toContain(CSV_FORMULA_GUARD);
+  const re = new Function('return ' + CSV_FORMULA_GUARD)();
+  for (const bad of ['=SUM(A1)', '+1', '-2+3', '@cmd', '|pipe', ' =x', '\t=x', '\u00A0=x', '\uFEFF=x', '\v=x', '\n']) expect(re.test(bad), label + ' ' + JSON.stringify(bad)).toBe(true);
+  for (const ok of ['plain', '12', 'a=b']) expect(re.test(ok), label + ' ' + ok).toBe(false);
+}
 
 let AlloCrypto;
 let AlloDeviceVault;
@@ -263,7 +272,9 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
 
     const vep = readRepo('view_export_preview_module.js');
     expect(vep).toContain('vendor/harper/2.4.0');
-    expect(vep).toContain('Harper offline bundle unavailable in desktop mode.');
+    // fec534c0da: the desktop-only refusal now also covers offline/managed policy (CDN root dropped when blocked).
+    expect(vep).toContain('Harper offline bundle unavailable under current offline or managed policy.');
+    expect(vep).toContain('const roots = isDesktop ? localBase ? [localBase] : [] :');
 
     const launch = readRepo('launch.html');
     expect(launch).not.toContain('fonts.googleapis.com');
@@ -286,7 +297,8 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
     const cq = readRepo('concept_quest_solo_module.js');
     expect(cq).toContain('window.sessionStorage : window.localStorage');
     const cer = readRepo('connected_escape_room_module.js');
-    expect(cer).toContain('window.sessionStorage : window.localStorage');
+    // fec534c0da: widened from unauthenticated students to every shared-student mode.
+    expect(cer).toContain('isSharedStudent ? window.sessionStorage || null : window.localStorage');
   });
 
   it('hardens CI veraPDF SHA-256, MCPB allowed_roots, Docker Nginx/EdgeTTS, Music Studio caps, and clinical print auto-close (F-17, F-54, F-102, F-109, F-116, F-119)', () => {
@@ -459,8 +471,8 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
     expect(lumenDocs).toContain('if (names.length > 2000)');
     expect(lumenDocs).toContain('entry.internalStream');
 
-    expect(readRepo('stem_lab/stem_tool_lumen.js')).toContain("/^(?:[\\t\\r\\n ]*[=+\\-@|]|[\\t\\r\\n])/");
-    expect(readRepo('data_lab/data_lab.html')).toContain("/^(?:[\\t\\r\\n ]*[=+\\-@|]|[\\t\\r\\n])/");
+    expectCsvFormulaGuard(readRepo('stem_lab/stem_tool_lumen.js'), 'lumen');
+    expectCsvFormulaGuard(readRepo('data_lab/data_lab.html'), 'data_lab');
     expect(readRepo('apps_script/school_rewards/Portal.html')).toContain('/^#[0-9a-f]{3,8}$/i');
     expect(readRepo('school-rewards-practice.html')).toContain('/^#[0-9a-f]{3,8}$/i');
   });
@@ -637,7 +649,8 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
     expect(readRepo('behavior_lens_module.js')).toContain('if (w) { try { w.opener = null; } catch (_) {} }');
     expect(readRepo('reading_library_module.js')).toContain("'_blank', 'noopener,noreferrer'");
     expect(readRepo('sel_hub/sel_safety_layer.js')).toContain('try { w.opener = null; } catch (_) {}');
-    expect(readRepo('sel_hub/sel_tool_cultureexplorer.js')).toContain('try { w.opener = null; } catch (_) {}');
+    // 674ad195a5: the opener is now cleared inside the same try as window.open (a throw falls back to download).
+    expect(readRepo('sel_hub/sel_tool_cultureexplorer.js')).toContain("try { w = window.open('', '_blank'); if (w) w.opener = null; } catch (e) { w = null; }");
     expect(readRepo('sel_hub/sel_tool_upstander.js')).toContain('try { w.opener = null; } catch (_) {}');
   });
 
@@ -798,7 +811,8 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
     expect(readRepo('view_sidebar_panels_source.jsx')).toContain('Number(blob.size) > 20 * 1024 * 1024');
     expect(readRepo('view_misc_modals_source.jsx')).toContain("credentials: 'omit', referrerPolicy: 'no-referrer'");
     // Raised from 2 MB: shipped packs are ~13 MB (lang/malayalam.js), so 2 MB refused real packs. Still capped.
-    expect(readRepo('AlloFlowANTI.txt')).toContain("if (Number(file.size) > 32 * 1024 * 1024) {\n      if (window.AlloFlowUX) window.AlloFlowUX.toast('Language pack JSON files are limited to 32 MB.', 'error');");
+    // 0a7ad5f051 localized the message (t('language_selector.pack_size_limit') with the English fallback).
+    expect(readRepo('AlloFlowANTI.txt')).toContain("if (Number(file.size) > 32 * 1024 * 1024) {\n      if (window.AlloFlowUX) window.AlloFlowUX.toast(t('language_selector.pack_size_limit') || 'Language pack JSON files are limited to 32 MB.', 'error');");
 
     expect(readRepo('math_fluency_module.js')).toContain('/^data:image\\/(png|jpe?g|gif|webp|avif);base64,/i');
     expect(readRepo('sel_hub/sel_tool_selfadvocacy.js')).toContain('Self-Advocacy Studio export files are limited to 2 MB.');
@@ -883,7 +897,8 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
 
     const pTry = readRepo('packets-try.js');
     expect(pTry).toContain('var snapItems = Object.create(null);');
-    expect(pTry).toContain("if (!frame || event.source !== frame.contentWindow || (event.origin && event.origin !== 'null')) return;");
+    // 674ad195a5: stricter - the opaque 'null' origin is now required (an empty origin no longer passes).
+    expect(pTry).toContain("if (closed || !frame || event.source !== frame.contentWindow || event.origin !== 'null') return;");
     expect(pTry).toContain('function isSafeSnapKey(key)');
     const pOpen = readRepo('packets-open.js');
     expect(pOpen).toContain('if (Number(file.size) > 60 * 1024 * 1024)');
@@ -904,12 +919,16 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
     expect(astro).toContain("cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'");
 
     const glossImg = readRepo('glossary_image_controls_source.jsx');
-    expect(glossImg).toContain('Online Mulberry symbol search is disabled in offline Desktop mode.');
+    // fec534c0da: one gate for offline Desktop and school/QR policy; the Desktop flags are still in it.
+    expect(glossImg).toContain('Online Mulberry symbol search is disabled by your offline or school session policy.');
+    expect(glossImg).toContain('if (window._isDesktopBundledApp === true || window.__alloOfflineOnly === true');
     expect(glossImg).toContain("credentials: 'omit', referrerPolicy: 'no-referrer'");
     expect(glossImg).toContain('declaredLen > 10 * 1024 * 1024');
 
     const vep = readRepo('view_export_preview_source.jsx');
-    expect(vep).toContain('DOI lookup is disabled in offline Desktop mode.');
+    // fec534c0da: same widening as Mulberry, via _epExternalNetworkBlocked().
+    expect(vep).toContain('if (_epExternalNetworkBlocked()) {\n      setCitationImportFeedback({ tone: \'error\', message: \'DOI lookup is disabled by your offline or school session policy.');
+    expect(vep).toContain('if (window._isDesktopBundledApp === true || window.__alloOfflineOnly === true');
     expect(vep).toContain("credentials: 'omit',\n        referrerPolicy: 'no-referrer'");
 
     const fnIdx = readRepo('desktop/web-app/functions/index.js');
@@ -1110,7 +1129,8 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
 
   it('Pass 19 (F-176..F-179): CyberDefense CSV formula guard, core/Document-Suite/STEM prototype-safe JSON importers & size caps, and Text Inquiry CSP', () => {
     const cyber = readRepo('stem_lab/stem_tool_cyberdefense.js');
-    expect(cyber).toContain("/^(?:[\\t\\r\\n ]*[=+\\-@|]|[\\t\\r\\n])/.test(raw) ? \"'\" + raw : raw");
+    expect(cyber).toContain(CSV_FORMULA_GUARD + ".test(raw) ? \"'\" + raw : raw");
+    expectCsvFormulaGuard(cyber, 'cyberdefense');
 
     const hh = readRepo('host_handlers_source.jsx');
     expect(hh).toContain('File exceeds the 10 MB safety limit.');
@@ -1217,7 +1237,9 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
 
     const hh = readRepo('host_handlers_source.jsx');
     expect(hh).toContain('The project file exceeds the 50 MB limit.');
-    expect(hh).toContain("JSON.parse(String(loadEvent?.target?.result || ''), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v)");
+    // 21b28ef641 reads the text first (to route HTML lesson files) and parses it with the same reviver.
+    expect(hh).toContain("const rawRecoveryText = String(loadEvent?.target?.result || '');");
+    expect(hh).toContain("JSON.parse(rawRecoveryText, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v)");
 
     const lp = readRepo('lingua_practice_module.js');
     expect(lp).toContain('Backup file exceeds 10 MB limit.');

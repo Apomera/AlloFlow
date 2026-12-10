@@ -101,18 +101,18 @@ const CCSP_ITEMS_D1_D2 = [
   },
   {
     unit: 1, topicId: '1.1', practiceId: 'ccsp-p1-architecture-data-security', difficulty: 'medium', cognitiveProcess: 'apply',
-    prompt: 'Using a 9-layer shared responsibility model (Physical, Hypervisor, Virtual Network, Guest OS, Middleware, App, IAM, Endpoint, Data), how many layers shift from the customer to the provider when moving a workload from IaaS (6 customer layers) to PaaS (3 customer layers)?',
-    answer: '3 additional infrastructure layers shift to the provider',
+    prompt: 'A company moves an application from IaaS virtual machines to a PaaS application platform. Under the cloud shared responsibility model, which security task typically shifts from the customer to the cloud provider?',
+    answer: 'Patching the guest operating system and runtime',
     distractors: [
-      '1 additional infrastructure layer shifts to the provider',
-      '5 additional infrastructure layers shift to the provider',
-      '6 additional infrastructure layers shift to the provider',
+      'Classifying the data the application stores',
+      'Managing user identities and access permissions',
+      'Securing the application code the company writes',
     ],
-    rationale: 'Moving from IaaS (6 customer-managed layers) to PaaS (3 customer-managed layers) delegates 3 additional operational layers—Virtual Network controls, Guest OS, and Middleware/Runtime—from the customer to the provider.',
+    rationale: 'Moving from IaaS to PaaS shifts the operating system and runtime to the provider. In IaaS the customer patches the guest OS, middleware and runtime; in PaaS the provider manages that platform layer, so patching it becomes the provider’s job while data, identities and application code stay with the customer.',
     wrongReasons: [
-      'Shifting only 1 layer describes the narrower transition from PaaS (3 customer layers) to SaaS (2 customer layers) rather than the larger IaaS-to-PaaS jump.',
-      'Delegating 5 layers would exceed the 3-layer difference between IaaS and PaaS and would improperly imply transferring application or identity layers to the provider.',
-      'Transferring 6 layers would remove every customer obligation including customer data governance and user IAM, which remain with the tenant across all service models.',
+      'Data classification stays with the customer in every service model, including SaaS, because the customer owns its data.',
+      'Managing the application’s user identities and access remains a customer responsibility in IaaS, PaaS and SaaS alike.',
+      'In PaaS the customer still writes and deploys the application, so securing that code remains the customer’s job.',
     ],
     mathCheck: () => {
       if (sharedResponsibilityCounts('iaas').customer - sharedResponsibilityCounts('paas').customer !== 3) {

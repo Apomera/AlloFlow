@@ -2,13 +2,13 @@
 
 exports[`basic-math manipulatives render goldens (default state) > renders + pins a digest for areamodel 1`] = `
 {
-  "buttons": 34,
+  "buttons": 38,
   "circles": 0,
   "inputs": 3,
-  "lengthBucket": 129,
-  "rects": 4,
-  "sha": "14589cfb7aad09ca",
-  "svgs": 1,
+  "lengthBucket": 179,
+  "rects": 19,
+  "sha": "960d1eeb33db8e6a",
+  "svgs": 2,
 }
 `;
 
@@ -26,13 +26,13 @@ exports[`basic-math manipulatives render goldens (default state) > renders + pin
 
 exports[`basic-math manipulatives render goldens (default state) > renders + pins a digest for coordinate 1`] = `
 {
-  "buttons": 32,
-  "circles": 0,
+  "buttons": 36,
+  "circles": 6,
   "inputs": 4,
-  "lengthBucket": 120,
-  "rects": 0,
-  "sha": "8bf6afa83b7359f4",
-  "svgs": 1,
+  "lengthBucket": 158,
+  "rects": 2,
+  "sha": "24d6d1998a78f232",
+  "svgs": 3,
 }
 `;
 
@@ -87,24 +87,24 @@ exports[`basic-math manipulatives render goldens (default state) > renders + pin
 exports[`basic-math manipulatives render goldens (default state) > renders + pins a digest for numberline 1`] = `
 {
   "buttons": 88,
-  "circles": 5,
+  "circles": 11,
   "inputs": 13,
-  "lengthBucket": 277,
-  "rects": 111,
-  "sha": "05013a1bcb3c8173",
-  "svgs": 5,
+  "lengthBucket": 378,
+  "rects": 121,
+  "sha": "d4b1d6fc397f376c",
+  "svgs": 6,
 }
 `;
 
 exports[`basic-math manipulatives render goldens (default state) > renders + pins a digest for protractor 1`] = `
 {
   "buttons": 32,
-  "circles": 4,
+  "circles": 12,
   "inputs": 2,
-  "lengthBucket": 103,
-  "rects": 2,
-  "sha": "86826d9f02793d56",
-  "svgs": 2,
+  "lengthBucket": 170,
+  "rects": 7,
+  "sha": "cdce06dcf5650dcb",
+  "svgs": 3,
 }
 `;
 

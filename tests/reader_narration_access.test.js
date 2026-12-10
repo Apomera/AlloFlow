@@ -61,6 +61,7 @@ describe('narration access without text Edit', () => {
       expect(players().map(b => b.disabled)).toEqual([true, true, false]);
     } finally { window.AlloModules.KaraokeAudioStore = previous; }
   });
+  // 7a763f7390: _simplifiedSafeT shows the English fallback when t() returns the key ("Generate 1", "Record 1").
   it.each(['adapted', 'original'])('opens %s sentence controls without exposing or changing text', kind => {
     const changeText = vi.fn(), editText = vi.fn();
     const item = kind === 'original' ? original() : undefined;
@@ -71,7 +72,7 @@ describe('narration access without text Edit', () => {
     act(() => manage().click());
     expect(region().textContent).toContain('Plants need light.');
     expect(region().textContent).toContain('Roots take in water.');
-    expect(region().querySelector('button[aria-label="common.generate 1"]')).not.toBeNull();
+    expect(region().querySelector('button[aria-label="Generate 1"]')).not.toBeNull();
     expect(changeText).not.toHaveBeenCalled(); expect(editText).not.toHaveBeenCalled();
     if (item) {
       expect(JSON.stringify(item)).toBe(before);
@@ -140,12 +141,12 @@ describe('narration access without text Edit', () => {
     vi.stubGlobal('MediaRecorder', class { static isTypeSupported() { return true; } });
     Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: vi.fn(() => new Promise(resolve => { resolveMic = resolve; })) } });
     const view = mount(); act(() => manage().click());
-    await act(async () => region().querySelector('button[aria-label="word_sounds.voice_pack_tab_record 1"]').click());
+    await act(async () => region().querySelector('button[aria-label="Record 1"]').click());
     expect(resolveMic).toBeTypeOf('function');
     view.render({ isTeacherMode: false });
     await act(async () => resolveMic({ getTracks: () => [{ stop }] }));
     expect(stop).toHaveBeenCalled(); expect(manage()).toBeNull();
     view.render({ isTeacherMode: true }); act(() => manage().click());
-    expect(region().querySelector('button[aria-label="word_sounds.voice_pack_tab_record 1"]').disabled).toBe(false);
+    expect(region().querySelector('button[aria-label="Record 1"]').disabled).toBe(false);
   });
 });

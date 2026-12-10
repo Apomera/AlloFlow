@@ -1,17 +1,19 @@
 # Extended Reading Sources: Rights and Import Policy
 
-Last audited: 2026-07-25
+Last audited: 2026-07-25 (Wikibooks promotion: 2026-12-08)
 
 This catalog expansion stores discovery metadata and short AlloFlow-authored
 source cards. It does not mirror the linked books, chapters, images, or media.
 Every source added by `import_extended_catalog_sources.js` is explicitly
 `link-only`, has mirroring disabled, and is excluded from AI/extract-to-text
-workflows.
+workflows. The one exception is the set of featured Wikibooks promoted under
+the audit below by `import_wikibooks_full_texts.js`; rerunning
+`import_extended_catalog_sources.js` leaves those promoted files in place.
 
 | Source | Catalog treatment | Rights rationale |
 | --- | --- | --- |
 | Open Textbook Library | One title card per record from the official bulk CSV | OTL catalog records are CC0. Each linked textbook retains its title-level license. |
-| Wikibooks | 50 featured-book cards pinned to exact revisions | Wikibooks text is generally CC BY-SA 4.0/GFDL; media can have separate terms. No book text or media is copied. |
+| Wikibooks | 50 featured books pinned to exact revisions: 25 promoted to text-only in-app books (2026-12-08), 25 kept as cards | Wikibooks text is CC BY-SA 4.0 (also GFDL); media can have separate terms and are never copied. The promotion audit, per-title decisions, and reasons are in `WIKIBOOKS_RIGHTS.md`. |
 | Core Knowledge Foundation | Four collection cards | Curriculum is generally CC BY-NC-SA 4.0, but third-party images and media are excluded from that grant. Resource-level review is required before mirroring. |
 | Pressbooks Directory | Directory card | Licenses vary by title. |
 | Standard Ebooks | Library card | Editions are public-domain/CC0, but the official bulk feeds require project access. |

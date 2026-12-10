@@ -43,8 +43,8 @@ describe('glossary audio review disclosure', () => {
     expect(panel(view).querySelectorAll('article')).toHaveLength(0);
     expect(window.__alloInspectGlossaryAudio).not.toHaveBeenCalled();
     const help = view.container.querySelector('#' + toggle(view).getAttribute('aria-describedby'));
-    expect(help.textContent).toContain('terms, definitions, and translations');
-    expect(help.textContent).toContain('Search and filters');
+    // 87e4562163 rewrote the help line (view_glossary_source.jsx:4745).
+    expect(help.textContent).toBe('Listen, record, or regenerate audio for individual words. Use More tools → Prepare audio to batch-prepare all words.');
     toggle(view).focus(); await click(toggle(view));
     expect(toggle(view).getAttribute('aria-expanded')).toBe('true');
     expect(document.activeElement).toBe(toggle(view));
@@ -77,7 +77,8 @@ describe('glossary audio review disclosure', () => {
     await click(groups[1].querySelector('button'));
     expect(handleSpeak).toHaveBeenLastCalledWith('Root: Absorbs water.', 'audio-review-definition-2');
     await click(groups[2].querySelector('button'));
-    expect(handleSpeak).toHaveBeenLastCalledWith('Racine', 'audio-review-translation-2-French');
+    // A translation plays with its language hint (handleSpeak(text, contentId, 0, false, language)).
+    expect(handleSpeak).toHaveBeenLastCalledWith('Racine', 'audio-review-translation-2-French', 0, false, 'French');
   });
 
   it('stays expanded across edits and filter changes, and explains an empty result', async () => {

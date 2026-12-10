@@ -3401,7 +3401,7 @@ var createDocPipeline = function(deps) {
   };
   // The note kinds _recomputeContentFidelity can re-derive — the host replaces these per round and
   // carries every other kind forward from the original run.
-  const _RECOMPUTABLE_FIDELITY_KINDS = { links: 1, tables: 1, tablesFlattened: 1, refusal: 1, placement: 1, numeric: 1 };
+  const _RECOMPUTABLE_FIDELITY_KINDS = { links: 1, tables: 1, tablesFlattened: 1, refusal: 1, placement: 1, numeric: 1, addedLinkText: 1, addedCaptionText: 1 };
   // C1 (audit 2026-07-26): the SINGLE rule for how a follow-up pass updates fidelity notes.
   // Notes come in two flavours. Recomputable ones (links/tables/refusal/placement/numeric, plus
   // reading-order for the re-fix lanes) are a property of the CURRENT html and must be replaced.
@@ -3843,7 +3843,7 @@ var createDocPipeline = function(deps) {
         const matches = (el, selector) => Element.prototype.matches.call(el, selector);
         const nodes = (doc, selector) => Array.from((domValue(doc, 'nodeType') === 9
           ? Document.prototype.querySelectorAll : Element.prototype.querySelectorAll).call(doc, selector));
-        const hiddenContent = (doc, counts) => {
+        const hiddenContent = (doc, counts, seq) => {
           const hidden = new Set(nodes(doc, '[hidden],[inert],[aria-hidden]').filter(el => hasAttribute(el, 'hidden') || hasAttribute(el, 'inert') || String(attribute(el, 'aria-hidden')).toLowerCase() === 'true'));
           // Resolve ordinary static CSS declarations without running document scripts.
           // Unsupported selectors/conditional rules remain conservative; rendered
@@ -3919,7 +3919,9 @@ var createDocPipeline = function(deps) {
           for (const match of text.matchAll(/\S+/g)) {
             const word = match[0], count = (occurrences.get(word) || 0) + 1;
             occurrences.set(word, count);
-            if (masks.slice(match.index, match.index + word.length).some(Boolean)) result.add(JSON.stringify([word, count]));
+            const wordHidden = masks.slice(match.index, match.index + word.length).some(Boolean);
+            if (wordHidden) result.add(JSON.stringify([word, count]));
+            if (seq) seq.push([word, wordHidden]);
           }
           if (counts) for (const [word, count] of occurrences) counts.set(word, count);
           return result;
@@ -3932,12 +3934,53 @@ var createDocPipeline = function(deps) {
         const sourceHidden = hiddenContent(before), outputHidden = hiddenContent(after);
         if (Array.from(outputHidden).some(key => !sourceHidden.has(key))) {
           const perWord = keys => { const tally = new Map(); for (const key of keys) { const word = JSON.parse(key, _dpSafeJsonReviver)[0]; tally.set(word, (tally.get(word) || 0) + 1); } return tally; };
-          const sourceTotal = new Map(), outputTotal = new Map();
-          hiddenContent(before, sourceTotal); hiddenContent(after, outputTotal);
+          const sourceTotal = new Map(), outputTotal = new Map(), sourceSeq = [], outputSeq = [];
+          hiddenContent(before, sourceTotal, sourceSeq); hiddenContent(after, outputTotal, outputSeq);
           const hiddenThen = perWord(sourceHidden);
           for (const [word, hiddenNow] of perWord(outputHidden)) {
             const was = hiddenThen.get(word) || 0;
             if (hiddenNow > was && (outputTotal.get(word) || 0) - hiddenNow < (sourceTotal.get(word) || 0) - was) return rejectAt('source-visibility-changed', 'document');
+          }
+          // (2026-12-08) Equal counts still let a fix hide the required copy and reveal an archived one. Align in
+          // order the words whose hidden copies changed, other text kept as one anchor token per run (weighted LCS:
+          // same visibility 2, visibility flipped 1, ties to fewer hidings) and refuse if the best alignment hides a
+          // visible copy. Insertions and shifts align cleanly. Over 4M cells after trimming shared ends: fail closed.
+          const affected = new Set();
+          for (const key of outputHidden) if (!sourceHidden.has(key)) affected.add(JSON.parse(key, _dpSafeJsonReviver)[0]);
+          for (const key of sourceHidden) if (!outputHidden.has(key)) affected.add(JSON.parse(key, _dpSafeJsonReviver)[0]);
+          const anchored = all => {
+            const seq = []; let run = null;
+            for (const e of all) {
+              if (!affected.has(e[0])) { run = run === null ? e[0] : run + ' ' + e[0]; continue; }
+              if (run !== null) seq.push(['\0' + run, false]);
+              run = null; seq.push(e);
+            }
+            if (run !== null) seq.push(['\0' + run, false]);
+            return seq;
+          };
+          const sa = anchored(sourceSeq), oa = anchored(outputSeq);
+          const same = (x, y) => x[0] === y[0] && x[1] === y[1];
+          let lo = 0, sEnd = sa.length, oEnd = oa.length;
+          while (lo < sEnd && lo < oEnd && same(sa[lo], oa[lo])) lo++;
+          while (sEnd > lo && oEnd > lo && same(sa[sEnd - 1], oa[oEnd - 1])) { sEnd--; oEnd--; }
+          const n = sEnd - lo, m = oEnd - lo;
+          if (n && m) {
+            if (n * m > 4e6) return rejectAt('source-visibility-changed', 'document');
+            // Score x 4096 minus hidings (min(n, m) <= 2000 < 4096), so every best path hides equally many.
+            const w = (i, j) => {
+              const a = sa[lo + i], b = oa[lo + j];
+              return a[0] !== b[0] ? 0 : a[1] === b[1] ? 8192 : a[1] ? 4096 : 4095;
+            };
+            const best = new Int32Array((n + 1) * (m + 1)), at = (i, j) => best[i * (m + 1) + j];
+            for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) {
+              const s = w(i, j);
+              best[i * (m + 1) + j] = Math.max(at(i + 1, j), at(i, j + 1), s ? s + at(i + 1, j + 1) : 0);
+            }
+            for (let i = 0, j = 0; i < n && j < m;) {
+              if (at(i, j) === at(i + 1, j)) i++;
+              else if (at(i, j) === at(i, j + 1)) j++;
+              else { if (w(i, j) === 4095) return rejectAt('source-visibility-changed', 'document'); i++; j++; }
+            }
           }
         }
         const sourceTableNodes = nodes(before, 'table'), outputTableNodes = nodes(after, 'table');
@@ -6001,11 +6044,14 @@ var createDocPipeline = function(deps) {
     const out = [];
     const tableCount = blocks.filter((b) => b && b.type === 'table').length;
     let tableIndex = 0;
+    // (2026-12-10) Only a table the first reading left mostly empty is read again from the page image. The
+    // rest were kept without a second look and nothing said so (1954 Form 1040 scan: tables 6 and 8 of 8).
+    const _keptFirstReading = [];
     for (let i = 0; i < blocks.length; i++) {
       if (blocks[i] && blocks[i].type === 'table') tableIndex++;
       const block = blocks[i];
       const reason = _isSuspectExtraction(block);
-      if (!reason) { out.push(block); continue; }
+      if (!reason) { if (block && block.type === 'table') _keptFirstReading.push(tableIndex); out.push(block); continue; }
       _legendDiag({ phase: 'flagged-suspect', pageRange, reason, originalType: block.type, caption: block.caption || null });
       if (reason === 'image-structured-panel') {
         const table = await _reextractAsStructuredVisual(block, pdfBase64, pdfMimeType, pageRange, callGeminiVisionFn);
@@ -6056,6 +6102,10 @@ var createDocPipeline = function(deps) {
           out.push(block);
         }
       }
+    }
+    if (tableCount > 0 && _keptFirstReading.length > 0 && _keptFirstReading.length < tableCount) {
+      warnLog('[Legend repair] ' + (tableCount - _keptFirstReading.length) + ' of ' + tableCount + ' table(s) were read again from the page image; table(s) '
+        + _keptFirstReading.join(', ') + ' kept their first reading (not mostly empty), so they were not double-checked.');
     }
     return out;
   };

@@ -268,6 +268,8 @@ describe('2. the fold of rare choices is called "More options" on every maker th
       // 2026-12-07 round 4: step 3 lists the follow-up words of the file (shown only after a file with teaching is made).
       { id: 'follow-ups-fold', name: 'Words for the check after teaching', now: 'follow-ups-now' },
       { id: 'more-3', name: 'More options', now: 'more-3-now' },
+      // 2026-12-10: under Paper and screen, the worksheet, the Teacher script, the audio player and the bundle wait in a named fold.
+      { id: 'paper-more', name: 'More to print and download', now: 'paper-more-now' },
     ]);
   });
 

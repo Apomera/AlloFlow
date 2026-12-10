@@ -20910,8 +20910,8 @@
       "prompt": "An enterprise runs a 3-year Total Cost of Ownership (TCO) comparison: On-Premises requires $120,000 hardware + $35,000/yr power/cooling/admin; AWS requires $0 upfront + $55,000/yr all-in managed services. How much total 3-year TCO does migrating to AWS save?",
       "choices": [
         "$20,000 saved over 3 years",
-        "$60,000 saved over 3 years ($225k on-prem vs. $165k AWS)",
-        "$120,000 saved over 3 years (ignoring annual cloud fees)",
+        "$60,000 saved over 3 years",
+        "$120,000 saved over 3 years",
         "$45,000 more expensive on AWS"
       ],
       "answerIndex": 1,
@@ -26505,10 +26505,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A startup runs a stateless, fault-tolerant nightly video-transcoding batch job that can safely pause and resume if interrupted with a 2-minute warning. If On-Demand costs $2.40/hr and Amazon EC2 Spot offers an 85% discount, what is the hourly Spot price?",
       "choices": [
-        "$0.36/hr (using Amazon EC2 Spot Instances)",
-        "$2.04/hr (applying only a 15% discount)",
-        "$1.20/hr (50% discount on Dedicated Hosts)",
-        "$0.85/hr (confusing 85% discount with $0.85 rate)"
+        "$0.36/hr",
+        "$2.04/hr",
+        "$1.20/hr",
+        "$0.85/hr"
       ],
       "answerIndex": 0,
       "rationale": "EC2 Spot Instances leverage spare AWS compute capacity at up to 90% off for stateless/interruptible workloads: $2.40 × (1 - 0.85) = $2.40 × 0.15 = $0.36/hr.",

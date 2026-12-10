@@ -874,9 +874,9 @@
       "prompt": "Point charges +3.0 uC and +4.0 uC are fixed 0.30 m apart in vacuum (take k = 9.0 x 10^9 N m^2 / C^2). What is the electrostatic force magnitude between them?",
       "choices": [
         "1.2 N",
-        "0.36 N (forgets to square the 0.30 m separation distance)",
-        "3.6 N (divides by 0.30 without applying inverse-square law)",
-        "0.12 N (misplaces decimal exponent on microcoulomb product)"
+        "0.36 N",
+        "3.6 N",
+        "0.12 N"
       ],
       "answerIndex": 0,
       "rationale": "Applying Coulomb inverse-square law gives F = k |q_1 q_2| / r^2 = (9.0 x 10^9)(3.0 x 10^-6)(4.0 x 10^-6) / (0.30)^2 = 0.108 / 0.09 = 1.2 N.",
@@ -1128,9 +1128,9 @@
       "cognitiveProcess": "argue",
       "prompt": "Two small pith balls of mass m and identical charge +q hang from a common ceiling point on strings of length L, stabilizing at a small angle theta (sin theta ~ tan theta ~ theta). How does their equilibrium separation d scale with charge q?",
       "choices": [
-        "d is proportional to q^2 (ignores change in restoring angle)",
-        "d is proportional to q (omits cubic power in equilibrium)",
-        "d is proportional to q^(1/2) (uses square root of Coulomb force)",
+        "d is proportional to q^2",
+        "d is proportional to q",
+        "d is proportional to q^(1/2)",
         "d is proportional to q^(2/3)"
       ],
       "answerIndex": 3,
@@ -1299,9 +1299,9 @@
       "prompt": "Two fixed charges +Q sit at y = +a and y = -a. A negative bead of mass m and charge -q slides along the x-axis for very small oscillations (|x| << a). What is its angular oscillation frequency omega?",
       "choices": [
         "sqrt(2 k Q q / (m a^3))",
-        "sqrt(k Q q / (m a^3)) (counts restoring pull from only one +Q)",
-        "sqrt(2 k Q q / (m a^2)) (omits the projection factor x / a)",
-        "sqrt(2 k Q q / (m a)) (uses potential instead of restoring force)"
+        "sqrt(k Q q / (m a^3))",
+        "sqrt(2 k Q q / (m a^2))",
+        "sqrt(2 k Q q / (m a))"
       ],
       "answerIndex": 0,
       "rationale": "Restoring force for |x| << a is F_x = -2 k Q q x / (x^2 + a^2)^(3/2) ~ -(2 k Q q / a^3) x = -k_eff x, giving angular frequency omega = sqrt(k_eff / m) = sqrt(2 k Q q / (m a^3)).",
@@ -1383,9 +1383,9 @@
       "cognitiveProcess": "argue",
       "prompt": "Three identical isolated conducting spheres A (+6Q), B (-2Q), and C (0) are touched sequentially: first A touches B and separates, then B touches C and separates. What is the final charge on sphere C?",
       "choices": [
-        "+2Q (assumes sphere B keeps +4Q after touching sphere A)",
-        "+(4/3) Q (averages all three spheres simultaneously)",
-        "+0.5 Q (halves total charge three separate times)",
+        "+2Q",
+        "+(4/3) Q",
+        "+0.5 Q",
         "+Q"
       ],
       "answerIndex": 3,
@@ -1724,9 +1724,9 @@
       "prompt": "During an experiment, a neutral metal plate acquires a net charge of -4.8 x 10^-11 C. How many excess electrons were transferred onto the plate (e = 1.6 x 10^-19 C)?",
       "choices": [
         "3.0 x 10^8 excess electrons",
-        "3.0 x 10^7 excess electrons (shifts exponent by one power)",
-        "7.7 x 10^-30 electrons (multiplies Q and e instead of dividing)",
-        "3.3 x 10^-9 electrons (inverts the ratio e / Q)"
+        "3.0 x 10^7 excess electrons",
+        "7.7 x 10^-30 electrons",
+        "3.3 x 10^-9 electrons"
       ],
       "answerIndex": 0,
       "rationale": "Charge quantization Q = -N e gives N = |Q| / e = (4.8 x 10^-11 C) / (1.6 x 10^-19 C) = 3.0 x 10^8 excess electrons added to the plate.",
@@ -1893,10 +1893,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "An electric dipole of moment p = q d lies along the z-axis centered at the origin. How does the far-field electric field magnitude E(z) on the z-axis scale for z >> d?",
       "choices": [
-        "E(z) = k p / z^2 (inverse-square point-charge decay)",
-        "E(z) = k p / z^3 (drops the on-axis factor of 2)",
-        "E(z) = 2 k p / z^4 (over-differentiates by one extra power)",
-        "E(z) = 2 k p / z^3 (inverse-cube decay)"
+        "E(z) = k p / z^2",
+        "E(z) = k p / z^3",
+        "E(z) = 2 k p / z^4",
+        "E(z) = 2 k p / z^3"
       ],
       "answerIndex": 3,
       "rationale": "Evaluating E = kq/(z - d/2)^2 - kq/(z + d/2)^2 ~ kq (2 d / z^3) = 2 k p / z^3 shows the axial dipole field decays as 1/z^3 with coefficient 2 (twice the equatorial field k p / r^3).",
@@ -2318,9 +2318,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A thin insulating rod of length L lies along [0, L] with non-uniform linear charge density lambda(x) = c x (c > 0). What is the total charge Q on the rod?",
       "choices": [
-        "c L^2 (multiplies peak density c L by full length L)",
-        "c L^3 / 3 (integrates x^2 instead of x along the rod)",
-        "c L (forgets to integrate the variable x factor)",
+        "c L^2",
+        "c L^3 / 3",
+        "c L",
         "c L^2 / 2"
       ],
       "answerIndex": 3,
@@ -2999,9 +2999,9 @@
       "prompt": "A uniform electric field E = (3.0 i + 4.0 j) N/C passes through a flat rectangular surface of area 0.20 m^2 lying in the yz-plane with outward unit normal +i. What is the electric flux Phi_E through this surface?",
       "choices": [
         "0.60 N m^2 / C",
-        "1.0 N m^2 / C (multiplies full magnitude |E| = 5 by area)",
-        "0.80 N m^2 / C (uses parallel y-component instead of normal x)",
-        "1.4 N m^2 / C (sums both components before multiplying by area)"
+        "1.0 N m^2 / C",
+        "0.80 N m^2 / C",
+        "1.4 N m^2 / C"
       ],
       "answerIndex": 0,
       "rationale": "Flux through a flat surface in uniform E equals the dot product Phi_E = E dot A = (3.0 i + 4.0 j) dot (0.20 i) = 3.0 * 0.20 = 0.60 N m^2 / C; the 4.0 j component grazes parallel to the yz-plane.",
@@ -3338,9 +3338,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform electric field E_0 points straight upward (+z) through an open hemispherical bowl of radius R whose circular rim lies in the xy-plane. What is the upward electric flux through the curved hemispherical dome?",
       "choices": [
-        "2 pi R^2 E_0 (multiplies E_0 by curved dome surface area 2 pi R^2)",
-        "4 pi R^2 E_0 (uses full closed spherical surface area)",
-        "zero (assumes curved hemisphere is a closed surface with Q_enc = 0)",
+        "2 pi R^2 E_0",
+        "4 pi R^2 E_0",
+        "zero",
         "pi R^2 E_0"
       ],
       "answerIndex": 3,
@@ -3508,10 +3508,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A solid insulating sphere of radius R carries uniform volume charge density +rho. What is the ratio E(R / 2) / E(R) of the electric field magnitude at r = R/2 to the field magnitude at the surface r = R?",
       "choices": [
-        "1/4 (scales as square of radius instead of linear r)",
-        "1/8 (uses enclosed charge ratio without dividing by 4 pi r^2)",
+        "1/4",
+        "1/8",
         "1/2",
-        "4 (applies exterior inverse-square law inside the sphere)"
+        "4"
       ],
       "answerIndex": 2,
       "rationale": "Inside a uniformly charged insulating sphere, Q_enc(r) = Q (r / R)^3 so Gauss law gives E(r) = k Q r / R^3 (linear in r); hence E(R/2) / E(R) = (R/2) / R = 1/2.",
@@ -3934,9 +3934,9 @@
       "prompt": "A thick infinite insulating slab spans -d <= x <= +d with uniform volume charge density +rho. What is the electric field magnitude E(x) at an interior plane 0 < x < d?",
       "choices": [
         "rho x / eps_0",
-        "rho x / (2 eps_0) (counts flux through only one Gaussian endcap)",
-        "rho d / eps_0 (reports exterior constant field inside slab)",
-        "2 rho x / eps_0 (doubles enclosed thickness incorrectly)"
+        "rho x / (2 eps_0)",
+        "rho d / eps_0",
+        "2 rho x / eps_0"
       ],
       "answerIndex": 0,
       "rationale": "A symmetric Gaussian pillbox spanning [-x, +x] of face area A encloses Q_enc = rho (2 x A) and emits flux 2 E A across both endcaps, so 2 E A = 2 rho x A / eps_0 yields E(x) = rho x / eps_0.",
@@ -4018,9 +4018,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "Two large parallel non-conducting sheets carry surface charge densities +3 sigma (left) and -sigma (right). What are the electric field magnitudes in the region BETWEEN the sheets and in the region to the RIGHT of both sheets?",
       "choices": [
-        "Between: sigma / eps_0; Right: 2 sigma / eps_0 (swaps regions)",
-        "Between: 4 sigma / eps_0; Right: 2 sigma / eps_0 (drops 1/2 factor)",
-        "Between: 2 sigma / eps_0; Right: zero (assumes sheets cancel outside)",
+        "Between: sigma / eps_0; Right: 2 sigma / eps_0",
+        "Between: 4 sigma / eps_0; Right: 2 sigma / eps_0",
+        "Between: 2 sigma / eps_0; Right: zero",
         "Between: 2 sigma / eps_0; Right: sigma / eps_0"
       ],
       "answerIndex": 3,
@@ -4443,10 +4443,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "An electric field in space is purely radial and given by E(r) = C r^2 r_hat (where C is a positive constant). By Gauss law, what volume charge density rho(r) produces this field?",
       "choices": [
-        "rho(r) = 3 eps_0 C r (misses differentiating r^4 cleanly)",
+        "rho(r) = 3 eps_0 C r",
         "rho(r) = 4 eps_0 C r",
-        "rho(r) = 2 eps_0 C r (differentiates E without r^2 area factor)",
-        "rho(r) = eps_0 C r^2 (assumes density matches field exponent)"
+        "rho(r) = 2 eps_0 C r",
+        "rho(r) = eps_0 C r^2"
       ],
       "answerIndex": 1,
       "rationale": "From Gauss law, Q_enc(r) = eps_0 (4 pi r^2)(C r^2) = 4 pi eps_0 C r^4; differentiating dQ_enc / dr = 4 pi r^2 rho(r) gives 16 pi eps_0 C r^3 = 4 pi r^2 rho(r), so rho(r) = 4 eps_0 C r.",
@@ -4868,10 +4868,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Three charges +q, -2q, and +q lie along a straight line at x = -a, x = 0, and x = +a. What is the total electrostatic potential energy U_sys of the system?",
       "choices": [
-        "-4 k q^2 / a (omits repulsive interaction between outer +q charges)",
-        "-7 k q^2 / (2 a)",
-        "-3 k q^2 / a (uses distance a instead of 2a for outer pair)",
-        "-7 k q^2 / a (double-counts every pair in the sum)"
+        "-4 k q^2 / a",
+        "-7 k q^2 /",
+        "-3 k q^2 / a",
+        "-7 k q^2 / a"
       ],
       "answerIndex": 1,
       "rationale": "Summing the three unique pairs gives U = k(q)(-2q)/a + k(-2q)(q)/a + k(q)(q)/(2a) = (-2 - 2 + 1/2) k q^2 / a = -(7/2) k q^2 / a.",
@@ -5038,10 +5038,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Four equal charges +q are placed at the four corners of a square of side a. What is the total electrostatic potential energy U_sys of all four charges combined?",
       "choices": [
-        "(k q^2 / a) (4 + 2 sqrt(2)) (double-counts the two diagonals)",
-        "4 k q^2 / a (ignores both diagonal charge-charge interactions)",
-        "(k q^2 / a) (4 + 1 / sqrt(2)) (counts only one diagonal pair)",
-        "(k q^2 / a) (4 + sqrt(2))"
+        "(k q^2 / a) (4 + 2 sqrt(2))",
+        "4 k q^2 / a",
+        "(k q^2 / a) (4 + 1 / sqrt(2))",
+        "(k q^2 / a)"
       ],
       "answerIndex": 3,
       "rationale": "Four charges form 4(3)/2 = 6 unique pairs: 4 edge pairs at distance a (4 k q^2 / a) plus 2 diagonal pairs at distance a sqrt(2) (2 k q^2 / (a sqrt(2)) = sqrt(2) k q^2 / a), totaling (k q^2 / a)(4 + sqrt(2)).",
@@ -5378,10 +5378,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A region of space has one-dimensional electric field E_x(x) = 6 x^2 - 4 x (in N/C, x in meters). What is the potential difference V(2.0 m) - V(0)?",
       "choices": [
-        "Positive 8.0 V (drops the negative sign in Delta V = -int E dx)",
-        "Negative 8.0 V (potential drops by 8.0 V)",
-        "Negative 16.0 V (differentiates E_x instead of integrating)",
-        "Negative 24.0 V (evaluates 6x^2 term without subtracting 4x term)"
+        "Positive 8.0 V",
+        "Negative 8.0 V",
+        "Negative 16.0 V",
+        "Negative 24.0 V"
       ],
       "answerIndex": 1,
       "rationale": "Integrating Delta V = -int_0^2 (6 x^2 - 4 x) dx = -[2 x^3 - 2 x^2]_0^2 = -(16 - 8) = -8.0 V, showing potential decreases by 8.0 V moving in the direction of net positive E_x.",
@@ -6058,10 +6058,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform thin rod of length L lies on the x-axis from x = a to x = a + L with linear charge density +lambda. Integrating dV = k lambda dx / x, what is the electric potential V at the origin x = 0 (V = 0 at infinity)?",
       "choices": [
-        "k lambda L / (a (a + L)) (reports electric field integral 1/x^2)",
-        "k lambda L / (a + L / 2) (replaces integral with midpoint distance)",
+        "k lambda L / (a (a + L))",
+        "k lambda L / (a + L / 2)",
         "k lambda ln((a + L) / a)",
-        "k lambda (1 / a - 1 / (a + L)) (integrates 1/x^2 instead of 1/x)"
+        "k lambda (1 / a - 1 / (a + L))"
       ],
       "answerIndex": 2,
       "rationale": "Integrating scalar potential along the rod yields V(0) = int_a^(a+L) (k lambda / x) dx = k lambda [ln(x)]_a^(a+L) = k lambda ln((a + L) / a).",
@@ -6399,9 +6399,9 @@
       "prompt": "A proton (m = 1.67 x 10^-27 kg, q = +1.60 x 10^-19 C) is released from rest at V = +1000 V and accelerates across vacuum to a grounded plate at V = 0 V. What is its final speed?",
       "choices": [
         "4.38 x 10^5 m/s",
-        "1.92 x 10^11 m/s (forgets to take square root of v^2)",
-        "3.10 x 10^5 m/s (drops the factor of 2 in (1/2) m v^2)",
-        "1.88 x 10^7 m/s (uses electron mass instead of proton mass)"
+        "1.92 x 10^11 m/s",
+        "3.10 x 10^5 m/s",
+        "1.88 x 10^7 m/s"
       ],
       "answerIndex": 0,
       "rationale": "Energy conservation gives (1/2) m v^2 = q Delta V -> v = sqrt(2 q Delta V / m) = sqrt(2 * 1.60e-19 * 1000 / 1.67e-27) = sqrt(1.916e11) = 4.38 x 10^5 m/s.",
@@ -6483,9 +6483,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "An alpha particle (charge +2e) with initial kinetic energy K_0 is fired head-on from very far away directly toward a fixed heavy gold nucleus (charge +Z e). What is the distance of closest approach r_min?",
       "choices": [
-        "Z k e^2 / K_0 (forgets alpha particle carries charge +2e)",
-        "sqrt(2 Z k e^2 / K_0) (confuses inverse-square force with potential)",
-        "4 Z k e^2 / K_0 (squares the alpha charge factor 2)",
+        "Z k e^2 / K_0",
+        "sqrt(2 Z k e^2 / K_0)",
+        "4 Z k e^2 / K_0",
         "2 Z k e^2 / K_0"
       ],
       "answerIndex": 3,
@@ -6568,10 +6568,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Two identical free particles (each mass m, charge +q) are released simultaneously from rest at initial separation d in empty space. What is the final speed of EACH particle when they are infinitely far apart?",
       "choices": [
-        "sqrt(2 k q^2 / (m d)) (assigns 100% of U_i to one particle)",
+        "sqrt(2 k q^2 / (m d))",
         "sqrt(k q^2 / (m d))",
-        "sqrt(k q^2 / (2 m d)) (divides kinetic energy by 2 twice)",
-        "k q^2 / (m d) (forgets taking square root of v^2)"
+        "sqrt(k q^2 / (2 m d))",
+        "k q^2 / (m d)"
       ],
       "answerIndex": 1,
       "rationale": "By symmetry both identical particles gain equal final speed v, so total kinetic energy 2 * (1/2) m v^2 = m v^2 equals initial U_i = k q^2 / d, giving v = sqrt(k q^2 / (m d)).",
@@ -6993,9 +6993,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A fixed solid conducting sphere of radius R carries charge +Q. A small bead of mass m and charge +q is released from rest right outside the sphere surface (r = R). What is its speed when it reaches r = 3R?",
       "choices": [
-        "sqrt(2 k Q q / (3 m R)) (uses final V(3R) instead of Delta V)",
-        "sqrt(2 k Q q / (m R)) (computes final speed at infinity)",
-        "sqrt(2 k Q q / (9 m R)) (squares the radius factor 3 to 9)",
+        "sqrt(2 k Q q / (3 m R))",
+        "sqrt(2 k Q q / (m R))",
+        "sqrt(2 k Q q / (9 m R))",
         "sqrt(4 k Q q / (3 m R))"
       ],
       "answerIndex": 3,
@@ -7078,10 +7078,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A particle of mass m and charge +q is launched from infinity directly toward a uniformly charged SOLID insulating sphere of radius R and charge +Q with just enough initial kinetic energy to reach the exact CENTER of the sphere (r = 0) at rest (tunnel drilled along a diameter). What minimum initial speed v_0 is required?",
       "choices": [
-        "sqrt(2 k Q q / (m R)) (stops at the outer surface r = R only)",
+        "sqrt(2 k Q q / (m R))",
         "sqrt(3 k Q q / (m R))",
-        "sqrt(k Q q / (m R)) (forgets factor of 2 and interior potential rise)",
-        "sqrt(6 k Q q / (m R)) (doubles the kinetic energy factor)"
+        "sqrt(k Q q / (m R))",
+        "sqrt(6 k Q q / (m R))"
       ],
       "answerIndex": 1,
       "rationale": "Since central potential of a uniform solid insulating sphere is V(0) = (3/2) k Q / R, setting (1/2) m v_0^2 = q V(0) = (3/2) k Q q / R cancels the 1/2 factors to give v_0 = sqrt(3 k Q q / (m R)).",
@@ -7334,9 +7334,9 @@
       "prompt": "A point charge +3q is placed inside a spherical cavity hollowed out of an isolated conducting shell that carries a NET charge of -q. In electrostatic equilibrium, what charges reside on the inner cavity surface and the outer surface of the shell?",
       "choices": [
         "Inner surface: -3q; Outer surface: +2q",
-        "Inner surface: -3q; Outer surface: -q (forgets charge conservation)",
-        "Inner surface: +3q; Outer surface: -4q (reverses induced polarity)",
-        "Inner surface: -q; Outer surface: zero (ignores enclosed +3q)"
+        "Inner surface: -3q; Outer surface: -q",
+        "Inner surface: +3q; Outer surface: -4q",
+        "Inner surface: -q; Outer surface: zero"
       ],
       "answerIndex": 0,
       "rationale": "A Gaussian sphere inside the metal wall has E = 0 -> Q_enc = 0, locking q_inner = -3q; charge conservation on the isolated shell (q_inner + q_outer = -q) then forces q_outer = -q - (-3q) = +2q.",
@@ -7843,10 +7843,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A conducting sphere of radius R_1 = 2R carrying initial charge +Q_0 is connected by a long thin wire to a distant initially uncharged conducting sphere of radius R_2 = R. What are their final equilibrium charges Q_1 and Q_2?",
       "choices": [
-        "Q_1 = (1/2) Q_0 and Q_2 = (1/2) Q_0 (splits charge equally)",
+        "Q_1 = (1/2) Q_0 and Q_2 = (1/2) Q_0",
         "Q_1 = (2/3) Q_0 and Q_2 = (1/3) Q_0",
-        "Q_1 = (4/5) Q_0 and Q_2 = (1/5) Q_0 (scales charge with surface area R^2)",
-        "Q_1 = (1/3) Q_0 and Q_2 = (2/3) Q_0 (assigns more charge to smaller sphere)"
+        "Q_1 = (4/5) Q_0 and Q_2 = (1/5) Q_0",
+        "Q_1 = (1/3) Q_0 and Q_2 = (2/3) Q_0"
       ],
       "answerIndex": 1,
       "rationale": "At equilibrium the connected spheres share equal potential k Q_1 / (2R) = k Q_2 / R -> Q_1 = 2 Q_2; combining with Q_1 + Q_2 = Q_0 yields Q_1 = (2/3) Q_0 and Q_2 = (1/3) Q_0.",
@@ -7928,10 +7928,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "In the previous equilibrium of two distant wire-connected conducting spheres of radii R_1 = 2R and R_2 = R, what is the ratio of their surface charge densities sigma_2 / sigma_1 (smaller sphere to larger sphere)?",
       "choices": [
-        "1/2 (assumes larger charge produces higher surface density)",
-        "1 (assumes equal potential produces equal surface charge density)",
-        "4 (uses inverse area ratio R_1^2 / R_2^2 without charge ratio)",
-        "2 (smaller sphere has twice the surface charge density)"
+        "1/2",
+        "1",
+        "4",
+        "2"
       ],
       "answerIndex": 3,
       "rationale": "Since E_surf = sigma / eps_0 = V / R and both spheres share equal potential V, sigma scales inversely with radius (sigma ~ 1/R); hence sigma_2 / sigma_1 = R_1 / R_2 = (2R) / R = 2.",
@@ -8268,10 +8268,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A parallel-plate air capacitor has plate area A = 0.20 m^2 and separation d = 2.0 mm (eps_0 = 8.85 x 10^-12 F/m). What is its capacitance C?",
       "choices": [
-        "8.85 x 10^-13 F (forgets converting 2.0 mm into meters)",
-        "8.85 x 10^-10 F (0.885 nF)",
-        "1.77 x 10^-9 F (multiplies by 2 instead of dividing by d)",
-        "3.54 x 10^-12 F (multiplies A and d instead of dividing A / d)"
+        "8.85 x 10^-13 F",
+        "8.85 x 10^-10 F",
+        "1.77 x 10^-9 F",
+        "3.54 x 10^-12 F"
       ],
       "answerIndex": 1,
       "rationale": "Applying C = eps_0 A / d = (8.85 x 10^-12 F/m)(0.20 m^2) / (2.0 x 10^-3 m) = 8.85 x 10^-12 * 100 = 8.85 x 10^-10 F = 0.885 nF.",
@@ -8353,10 +8353,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A concentric spherical capacitor consists of an inner conducting sphere of radius a = R and an outer conducting shell of radius b = 2R separated by vacuum. What is its capacitance C?",
       "choices": [
-        "4 pi eps_0 R (reports isolated single-sphere capacitance only)",
+        "4 pi eps_0 R",
         "8 pi eps_0 R",
-        "2 pi eps_0 R (inverts the factor a b / (b - a))",
-        "16 pi eps_0 R (squares the outer radius factor 2R)"
+        "2 pi eps_0 R",
+        "16 pi eps_0 R"
       ],
       "answerIndex": 1,
       "rationale": "Integrating E = Q / (4 pi eps_0 r^2) from R to 2R gives Delta V = Q / (8 pi eps_0 R), so C = Q / Delta V = 4 pi eps_0 a b / (b - a) = 4 pi eps_0 (R)(2R) / (2R - R) = 8 pi eps_0 R.",
@@ -8438,9 +8438,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A coaxial cylindrical capacitor of length L has inner conductor radius a and outer shell radius b = e * a (where e = 2.718...). What is its capacitance per unit length C / L?",
       "choices": [
-        "4 pi eps_0 (uses spherical prefactor instead of cylindrical 2 pi)",
-        "2 pi eps_0 / e (divides by b/a instead of ln(b/a))",
-        "pi eps_0 (omits factor of 2 from cylindrical Gaussian area)",
+        "4 pi eps_0",
+        "2 pi eps_0 / e",
+        "pi eps_0",
         "2 pi eps_0"
       ],
       "answerIndex": 3,
@@ -8523,10 +8523,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 6.0 uF capacitor and a 3.0 uF capacitor are connected first in SERIES and then in PARALLEL across a 12 V battery. What is the ratio of total energy stored in parallel to total energy stored in series (U_par / U_ser)?",
       "choices": [
-        "4.5 (parallel stores 4.5 times more energy)",
-        "1.5 (divides larger individual capacitor by smaller)",
-        "2.0 (assumes parallel capacitance is always double series)",
-        "9.0 (squares the capacitance ratio improperly)"
+        "4.5",
+        "1.5",
+        "2.0",
+        "9.0"
       ],
       "answerIndex": 0,
       "rationale": "Series capacitance is C_ser = (6 * 3)/(6 + 3) = 2.0 uF and parallel capacitance is C_par = 6 + 3 = 9.0 uF; at the same battery voltage V, U = (1/2) C V^2 scales linearly with C, giving U_par / U_ser = 9.0 / 2.0 = 4.5.",
@@ -8608,10 +8608,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 6.0 uF capacitor and a 3.0 uF capacitor are connected in SERIES across a 12 V battery. What is the potential difference across the 3.0 uF capacitor?",
       "choices": [
-        "4.0 V (assigns smaller voltage to smaller capacitance)",
-        "6.0 V (splits battery voltage equally between unequal capacitors)",
+        "4.0 V",
+        "6.0 V",
         "8.0 V",
-        "12.0 V (treats series capacitors as parallel branches)"
+        "12.0 V"
       ],
       "answerIndex": 2,
       "rationale": "Series capacitors carry identical charge Q = C_eq V = (2.0 uF)(12 V) = 24 uC, so the smaller 3.0 uF capacitor takes the LARGER voltage share V_2 = Q / C_2 = 24 uC / 3.0 uF = 8.0 V.",
@@ -8949,9 +8949,9 @@
       "prompt": "A 4.0 uF capacitor charged to 10 V is disconnected and wired in parallel (positive plate to positive plate) with a 6.0 uF capacitor initially charged to 20 V. What is the final common voltage V_f across both capacitors?",
       "choices": [
         "16 V",
-        "15 V (takes simple unweighted average of 10 V and 20 V)",
-        "30 V (adds the two initial voltages like series batteries)",
-        "14 V (weights voltages with reversed capacitance values)"
+        "15 V",
+        "30 V",
+        "14 V"
       ],
       "answerIndex": 0,
       "rationale": "Conserving total positive-plate charge gives Q_tot = (4.0)(10) + (6.0)(20) = 40 + 120 = 160 uC across C_tot = 4.0 + 6.0 = 10.0 uF, so V_f = 160 uC / 10.0 uF = 16 V.",
@@ -9034,9 +9034,9 @@
       "prompt": "A 4.0 uF capacitor charged to 10 V is wired in parallel with OPPOSITE polarity (positive plate of one to negative plate of the other) to a 6.0 uF capacitor charged to 20 V. What is the final voltage magnitude |V_f| across the pair?",
       "choices": [
         "8.0 V",
-        "16 V (adds charges instead of subtracting opposite polarities)",
-        "10 V (subtracts initial voltages without weighting by C)",
-        "5.0 V (takes half of the raw voltage difference)"
+        "16 V",
+        "10 V",
+        "5.0 V"
       ],
       "answerIndex": 0,
       "rationale": "Connecting opposite plates cancels opposite charges, leaving net charge |Q_net| = |(6.0)(20) - (4.0)(10)| = |120 - 40| = 80 uC across C_tot = 10.0 uF, yielding |V_f| = 80 uC / 10.0 uF = 8.0 V.",
@@ -9118,10 +9118,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "In vacuum, an electric field has magnitude E = 1.0 x 10^6 V/m inside a volume of 2.0 x 10^-3 m^3 (eps_0 = 8.85 x 10^-12 F/m). Using u_E = (1/2) eps_0 E^2, how much total electrostatic energy is stored in this volume?",
       "choices": [
-        "1.77 x 10^-2 J (omits the 1/2 factor in field energy density)",
-        "4.43 x 10^-3 J (forgets multiplying by the 2.0 x 10^-3 m^3 volume)",
-        "8.85 x 10^-9 J (forgets to square E = 10^6 V/m)",
-        "8.85 x 10^-3 J (8.85 mJ)"
+        "1.77 x 10^-2 J",
+        "4.43 x 10^-3 J",
+        "8.85 x 10^-9 J",
+        "8.85 x 10^-3 J"
       ],
       "answerIndex": 3,
       "rationale": "Energy density is u_E = (1/2)(8.85 x 10^-12)(10^6)^2 = 4.425 J/m^3; multiplying by volume 2.0 x 10^-3 m^3 yields U = 8.85 x 10^-3 J = 8.85 mJ.",
@@ -9374,9 +9374,9 @@
       "prompt": "A parallel-plate capacitor of initial vacuum capacitance C_0 has half its plate AREA filled with a dielectric of constant kappa = 3 and the other half left air (kappa = 1). What is its equivalent capacitance C_eq?",
       "choices": [
         "2.0 C_0",
-        "1.5 C_0 (combines side-by-side halves as series capacitors)",
-        "4.0 C_0 (forgets each half covers only area A / 2)",
-        "3.0 C_0 (applies kappa = 3 across the entire plate area)"
+        "1.5 C_0",
+        "4.0 C_0",
+        "3.0 C_0"
       ],
       "answerIndex": 0,
       "rationale": "Side-by-side dielectric regions share the exact same potential difference Delta V and act as two parallel capacitors of area A/2: C_eq = (1/2) C_0 + (1/2)(3 C_0) = 2.0 C_0.",
@@ -9458,10 +9458,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A parallel-plate capacitor with gap d and base capacitance C_0 has a kappa = 3 dielectric slab inserted into half its gap THICKNESS (d/2), leaving the other d/2 air. What is C_eq?",
       "choices": [
-        "2.0 C_0 (combines stacked layers as parallel capacitors)",
-        "0.75 C_0 (forgets each half-thickness layer doubles base C to 2 C_0)",
+        "2.0 C_0",
+        "0.75 C_0",
         "1.5 C_0",
-        "3.0 C_0 (ignores the remaining air gap thickness d/2)"
+        "3.0 C_0"
       ],
       "answerIndex": 2,
       "rationale": "Stacked layers carry equal charge Q and act in series: air layer C_1 = eps_0 A / (d/2) = 2 C_0 and dielectric layer C_2 = 3(2 C_0) = 6 C_0, combining to C_eq = (2 * 6)/(2 + 6) C_0 = 1.5 C_0.",
@@ -9628,10 +9628,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A parallel-plate capacitor holds free charge density sigma_f on its plates while filled with a dielectric of constant kappa = 5. What is the ratio of induced bound surface charge density to free charge density (|sigma_b| / sigma_f)?",
       "choices": [
-        "1/5 (0.20 — reports reduced net field ratio E / E_0 instead)",
-        "1 (1.00 — describes a perfect metallic conductor, kappa -> inf)",
-        "5/4 (1.25 — exceeds free charge density unphysically)",
-        "4/5 (0.80)"
+        "1/5",
+        "1",
+        "5/4",
+        "4/5"
       ],
       "answerIndex": 3,
       "rationale": "Since E_net = (sigma_f - |sigma_b|) / eps_0 = sigma_f / (kappa eps_0), solving gives |sigma_b| / sigma_f = 1 - 1 / kappa = 1 - 1/5 = 4/5 = 0.80.",
@@ -9713,10 +9713,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Two identical capacitors C_1 = C_2 = C are wired in SERIES across a battery of voltage V_0. A dielectric of constant kappa = 3 is then inserted completely into C_1 while the battery remains connected. What is the new voltage across C_2 (the air capacitor)?",
       "choices": [
-        "(1/4) V_0 (reports voltage across dielectric-filled C_1 instead)",
-        "(1/2) V_0 (assumes battery keeps voltages split 50/50)",
+        "(1/4) V_0",
+        "(1/2) V_0",
         "(3/4) V_0",
-        "(2/3) V_0 (uses ratio 2/3 instead of 3/(3 + 1))"
+        "(2/3) V_0"
       ],
       "answerIndex": 2,
       "rationale": "With C_1 = 3C and C_2 = C in series, both carry identical charge Q = C_eq V_0 = (3/4) C V_0; therefore V_2 = Q / C_2 = (3/4) V_0 (while V_1 drops to V_0 / 4).",
@@ -9799,9 +9799,9 @@
       "prompt": "A parallel-plate capacitor (width w, length L, gap d) has a dielectric slab of constant kappa partially inserted a distance x into the plates (0 < x < L). What is its capacitance C(x) as a function of x?",
       "choices": [
         "(eps_0 w / d) [L + (kappa - 1) x]",
-        "(eps_0 w / d) [L + kappa x] (double-counts the air region of length x)",
-        "(eps_0 w / d) [kappa L - x] (assigns kappa to the unfilled air region)",
-        "(eps_0 w L / d) / [1 + (kappa - 1) x / L] (uses series instead of parallel)"
+        "(eps_0 w / d) [L + kappa x]",
+        "(eps_0 w / d) [kappa L - x]",
+        "(eps_0 w L / d) / [1 + (kappa - 1) x / L]"
       ],
       "answerIndex": 0,
       "rationale": "The filled strip (length x, kappa) and unfilled strip (length L - x, air) sit in parallel: C(x) = (eps_0 w / d)[kappa x + (L - x)] = (eps_0 w / d)[L + (kappa - 1) x], checking C(0) = C_0 and C(L) = kappa C_0 cleanly!",
@@ -9968,10 +9968,10 @@
       "cognitiveProcess": "argue",
       "prompt": "Inside a parallel-plate capacitor filled with a uniform dielectric of constant kappa and electric field E, what is the electrostatic field energy density u_E?",
       "choices": [
-        "(1/2) eps_0 E^2 (omits dielectric polarization energy factor kappa)",
+        "(1/2) eps_0 E^2",
         "(1/2) kappa eps_0 E^2",
-        "(1/2) eps_0 E^2 / kappa (divides by kappa instead of multiplying)",
-        "kappa eps_0 E^2 (omits the 1/2 prefactor)"
+        "(1/2) eps_0 E^2 / kappa",
+        "kappa eps_0 E^2"
       ],
       "answerIndex": 1,
       "rationale": "Stored energy U = (1/2) C V^2 = (1/2)(kappa eps_0 A / d)(E d)^2 = [(1/2) kappa eps_0 E^2](A d), proving volumetric energy density inside a linear dielectric equals u_E = (1/2) kappa eps_0 E^2.",
@@ -10053,10 +10053,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A spherical capacitor (radii a and b) has a dielectric material whose constant varies radially as kappa(r) = c / r between a and b, so permittivity is eps(r) = eps_0 c / r. What is the radial electric field E(r) between the shells for charge +Q on the inner sphere?",
       "choices": [
-        "Q / (4 pi eps_0 c r^2) (ignores radial factor in kappa(r) = c / r)",
-        "Q / (4 pi eps_0 c r) (decays as 1 / r instead of 1 / r^2)",
-        "Q / (4 pi eps_0 c r^3) (multiplies by 1/r instead of dividing)",
-        "Q / (4 pi eps_0 c) (cancels both powers of r improperly)"
+        "Q / (4 pi eps_0 c r^2)",
+        "Q / (4 pi eps_0 c r)",
+        "Q / (4 pi eps_0 c r^3)",
+        "Q / (4 pi eps_0 c)"
       ],
       "answerIndex": 1,
       "rationale": "Gauss law in a linear dielectric gives oint kappa(r) eps_0 E dot dA = Q_free, so (c / r) eps_0 E (4 pi r^2) = Q, simplifying to 4 pi eps_0 c r E = Q -> E(r) = Q / (4 pi eps_0 c r).",
@@ -10224,9 +10224,9 @@
       "prompt": "Charge passes through a wire cross section according to q(t) = 3 t^3 - 2 t^2 + 5 t (in coulombs, t in seconds). What is the instantaneous electric current I at t = 2.0 s?",
       "choices": [
         "33 A",
-        "26 A (evaluates total charge q(2) instead of dq/dt)",
-        "13 A (computes average current q(2) / 2 instead of instantaneous)",
-        "32 A (evaluates second derivative d^2q/dt^2 incorrectly)"
+        "26 A",
+        "13 A",
+        "32 A"
       ],
       "answerIndex": 0,
       "rationale": "Instantaneous current is I(t) = dq/dt = 9 t^2 - 4 t + 5; substituting t = 2.0 s gives I(2) = 9(4) - 4(2) + 5 = 36 - 8 + 5 = 33 A.",
@@ -10308,10 +10308,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A copper wire of cross-sectional area A = 2.0 x 10^-6 m^2 and free electron density n = 8.0 x 10^28 m^-3 carries steady current I = 8.0 A (e = 1.6 x 10^-19 C). What is the electron drift speed v_d?",
       "choices": [
-        "3.13 x 10^2 m/s (forgets area exponent 10^-6 in denominator)",
-        "6.25 x 10^-4 m/s (drops area factor 2.0 from denominator)",
+        "3.13 x 10^2 m/s",
+        "6.25 x 10^-4 m/s",
         "3.13 x 10^-4 m/s",
-        "1.25 x 10^-3 m/s (multiplies by A instead of dividing properly)"
+        "1.25 x 10^-3 m/s"
       ],
       "answerIndex": 2,
       "rationale": "From I = n e A v_d, drift speed is v_d = I / (n e A) = 8.0 / [(8.0 x 10^28)(1.6 x 10^-19)(2.0 x 10^-6)] = 8.0 / 25600 = 3.125 x 10^-4 m/s.",
@@ -10393,9 +10393,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A cylindrical conductor of radius R carries axial current with non-uniform current density J(r) = J_0 (1 - r / R) for 0 <= r <= R. What is the total current I carried by the conductor?",
       "choices": [
-        "(1/2) pi R^2 J_0 (uses linear midpoint average of J without 2 pi r)",
-        "(2/3) pi R^2 J_0 (corresponds to J(r) = J_0 (r / R) instead)",
-        "pi R^2 J_0 (treats peak axis density J_0 as uniform)",
+        "(1/2) pi R^2 J_0",
+        "(2/3) pi R^2 J_0",
+        "pi R^2 J_0",
         "(1/3) pi R^2 J_0"
       ],
       "answerIndex": 3,
@@ -10649,9 +10649,9 @@
       "prompt": "A battery of ideal emf = 12.0 V and internal resistance r = 1.5 ohm connects across an external resistor R = 4.5 ohm. What is the terminal potential difference V_term measured across the battery?",
       "choices": [
         "9.0 V",
-        "12.0 V (ignores internal voltage drop I r under load)",
-        "3.0 V (reports internal voltage drop I r instead of terminal V)",
-        "6.0 V (splits emf equally regardless of R vs. r ratio)"
+        "12.0 V",
+        "3.0 V",
+        "6.0 V"
       ],
       "answerIndex": 0,
       "rationale": "Circuit current is I = emf / (R + r) = 12.0 / 6.0 = 2.0 A, so terminal voltage is V_term = emf - I r = 12.0 - (2.0)(1.5) = 9.0 V (matching I R = 2.0 * 4.5 = 9.0 V).",
@@ -10733,10 +10733,10 @@
       "cognitiveProcess": "interpret",
       "prompt": "A real battery (emf = 12 V, internal resistance r = 0.5 ohm) is being RECHARGED by a stronger external charger driving current I = 4.0 A backward INTO its positive terminal. What is the terminal voltage across the battery while charging?",
       "choices": [
-        "14.0 V (higher than its open-circuit emf)",
-        "10.0 V (subtracts I r instead of adding during charging)",
-        "12.0 V (remains clamped at ideal emf during charging)",
-        "2.0 V (reports I r voltage drop alone)"
+        "14.0 V",
+        "10.0 V",
+        "12.0 V",
+        "2.0 V"
       ],
       "answerIndex": 0,
       "rationale": "When charging current enters the positive terminal, the external charger must overcome both emf and internal resistance drop, giving V_term = emf + I r = 12 + (4.0)(0.5) = 14.0 V.",
@@ -10818,9 +10818,9 @@
       "cognitiveProcess": "argue",
       "prompt": "A student plots measured terminal voltage V_term (vertical axis) against load current I (horizontal axis) for an unknown real battery, obtaining a straight line with y-intercept 9.6 V and slope -0.80 V/A. What are the battery ideal emf and internal resistance r?",
       "choices": [
-        "emf = 9.6 V and r = 1.25 ohm (inverts the slope magnitude)",
-        "emf = 12.0 V and r = 0.80 ohm (reports x-intercept as emf)",
-        "emf = 0.80 V and r = 9.6 ohm (swaps intercept and slope)",
+        "emf = 9.6 V and r = 1.25 ohm",
+        "emf = 12.0 V and r = 0.80 ohm",
+        "emf = 0.80 V and r = 9.6 ohm",
         "emf = 9.6 V and r = 0.80 ohm"
       ],
       "answerIndex": 3,
@@ -10903,10 +10903,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Three identical resistors R are wired into a triangle (delta), and a battery of voltage V_0 is connected across two of the triangle vertices. What is the equivalent resistance between those two vertices?",
       "choices": [
-        "(3/2) R (inverts parallel combination of R and 2R)",
-        "3 R (adds all three resistors as if purely in series)",
+        "(3/2) R",
+        "3 R",
         "(2/3) R",
-        "R / 3 (treats all three resistors as purely in parallel)"
+        "R / 3"
       ],
       "answerIndex": 2,
       "rationale": "Between any two vertices, one direct resistor R sits in PARALLEL with the other two resistors in series (2R); hence R_eq = (R * 2R) / (R + 2R) = (2/3) R.",
@@ -10988,10 +10988,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform cylindrical wire of resistance R_0 is stretched plastically at constant volume until its length triples (L_f = 3 L_0). What is its new electrical resistance?",
       "choices": [
-        "3 R_0 (ignores the simultaneous 1/3 reduction in cross-sectional area)",
+        "3 R_0",
         "9 R_0",
-        "6 R_0 (adds length factor 3 and area factor 3 instead of multiplying)",
-        "R_0 / 3 (divides resistance by the stretch factor)"
+        "6 R_0",
+        "R_0 / 3"
       ],
       "answerIndex": 1,
       "rationale": "Constant metal volume V = A L requires area to shrink to A_0 / 3 when length triples to 3 L_0, so R_f = rho (3 L_0) / (A_0 / 3) = 9 (rho L_0 / A_0) = 9 R_0.",
@@ -11158,10 +11158,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Two concentric conducting cylindrical shells of radii a and b (length L) are separated by a weakly conducting ohmic material of resistivity rho. Integrating concentric cylindrical shells in series, what is the radial resistance R between the inner and outer conductors?",
       "choices": [
-        "rho (b - a) / (2 pi a L) (treats shell area as constant 2 pi a L)",
-        "(rho / (2 pi L)) (1 / a - 1 / b) (uses spherical shell area 4 pi r^2)",
+        "rho (b - a) / (2 pi a L)",
+        "(rho / (2 pi L)) (1 / a - 1 / b)",
         "(rho / (2 pi L)) ln(b / a)",
-        "(rho L / (2 pi)) ln(b / a) (places length L in numerator)"
+        "(rho L / (2 pi)) ln(b / a)"
       ],
       "answerIndex": 2,
       "rationale": "Each thin coaxial shell of thickness dr has area 2 pi r L and resistance dR = rho dr / (2 pi r L); integrating from r = a to r = b yields R = (rho / (2 pi L)) ln(b / a).",
@@ -11243,10 +11243,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform cylindrical rod of length L and constant cross-sectional area A has resistivity increasing linearly along its length as rho(x) = rho_0 (1 + x / L) from x = 0 to x = L. What is its total resistance R?",
       "choices": [
-        "2 rho_0 L / A (uses maximum resistivity 2 rho_0 everywhere)",
+        "2 rho_0 L / A",
         "(3/2) rho_0 L / A",
-        "rho_0 L / A (ignores spatial growth of resistivity)",
-        "(1/2) rho_0 L / A (integrates x / L term without leading 1)"
+        "rho_0 L / A",
+        "(1/2) rho_0 L / A"
       ],
       "answerIndex": 1,
       "rationale": "Integrating series slices dR = rho(x) dx / A from 0 to L yields R = (rho_0 / A)[x + x^2 / (2 L)]_0^L = (3/2) rho_0 L / A.",
@@ -11498,10 +11498,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A real battery (emf = 12 V, internal resistance r = 3.0 ohm) drives a variable load resistor R. What is the MAXIMUM possible power P_max that can be dissipated in the external load R?",
       "choices": [
-        "12 W (at R = 3.0 ohm)",
-        "48 W (computes emf^2 / r short-circuit power instead)",
-        "24 W (includes power dissipated inside internal resistance r)",
-        "6.0 W (divides maximum load power by an extra factor of 2)"
+        "12 W",
+        "48 W",
+        "24 W",
+        "6.0 W"
       ],
       "answerIndex": 0,
       "rationale": "Maximum power transfer occurs at R = r = 3.0 ohm, where I = 12 / 6 = 2.0 A and P_load = I^2 R = 4 * 3 = 12 W = emf^2 / (4 r) (while another 12 W heats internal r).",
@@ -11583,9 +11583,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "In a two-loop circuit, a 12 V battery connects through a 4.0 ohm resistor to Node A, a 6.0 V battery connects through a 2.0 ohm resistor to Node A, and a 2.0 ohm resistor runs from Node A to ground (0 V). What is the voltage V_A at Node A?",
       "choices": [
-        "6.0 V (sets node voltage equal to the weaker battery voltage)",
-        "9.0 V (takes unweighted average of 12 V and 6 V)",
-        "4.0 V (omits the 12 V branch contribution to KCL)",
+        "6.0 V",
+        "9.0 V",
+        "4.0 V",
         "4.8 V"
       ],
       "answerIndex": 3,
@@ -12093,9 +12093,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A loop contains two ideal batteries facing each other: emf_1 = 18 V and emf_2 = 6.0 V, in series with resistors R_1 = 2.0 ohm and R_2 = 4.0 ohm. What is the magnitude of the loop current and the power dissipated in R_2?",
       "choices": [
-        "I = 4.0 A and P_2 = 64 W (adds opposing battery emfs to 24 V)",
-        "I = 2.0 A and P_2 = 8.0 W (uses R_1 instead of R_2 for power)",
-        "I = 3.0 A and P_2 = 36 W (omits opposing 6.0 V battery)",
+        "I = 4.0 A and P_2 = 64 W",
+        "I = 2.0 A and P_2 = 8.0 W",
+        "I = 3.0 A and P_2 = 36 W",
         "I = 2.0 A and P_2 = 16 W"
       ],
       "answerIndex": 3,
@@ -12178,10 +12178,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "An uncharged 40 uF capacitor is connected in series with a 50 kOhm resistor and a 10 V ideal battery at t = 0. What is the RC time constant tau and the initial current I(0+)?",
       "choices": [
-        "tau = 2.0 ms and I(0+) = 0.20 A (drops kilo/micro unit prefixes)",
+        "tau = 2.0 ms and I(0+) = 0.20 A",
         "tau = 2.0 s and I(0+) = 0.20 mA",
-        "tau = 2.0 s and I(0+) = 0 A (treats uncharged C as open circuit)",
-        "tau = 0.80 s and I(0+) = 0.20 mA (divides C by R instead of R C)"
+        "tau = 2.0 s and I(0+) = 0 A",
+        "tau = 0.80 s and I(0+) = 0.20 mA"
       ],
       "answerIndex": 1,
       "rationale": "Multiplying tau = R C = (50 x 10^3 ohm)(40 x 10^-6 F) = 2.0 s; at t = 0+ the uncharged capacitor has V_C = 0 (acts as a short wire), so I(0+) = 10 V / 50 kOhm = 0.20 mA.",
@@ -12263,10 +12263,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A charged capacitor discharges through a resistor R with time constant tau = 2.0 s. At what exact time t_1/2 does its stored CHARGE drop to half its initial value Q_0 / 2?",
       "choices": [
-        "1.0 s (assumes linear decay reaches half at tau / 2)",
-        "2.0 s (confuses half-life with 1/e time constant tau)",
-        "2.0 ln(2) s (~ 1.39 s)",
-        "2.0 ln(4) s (~ 2.77 s — time to reach quarter charge)"
+        "1.0 s",
+        "2.0 s",
+        "2.0 ln(2) s",
+        "2.0 ln(4) s"
       ],
       "answerIndex": 2,
       "rationale": "Solving Q_0 e^(-t / tau) = Q_0 / 2 takes natural logarithms: -t / tau = -ln(2) -> t_1/2 = tau ln(2) = 2.0 * 0.693 = 1.39 s.",
@@ -12434,9 +12434,9 @@
       "prompt": "An ideal 10 V battery connects through switch S and series resistor R_1 = 4.0 ohm to a parallel branch containing R_2 = 4.0 ohm and an initially uncharged capacitor C. What is the battery current immediately after closing S (t = 0+) and at steady state (t -> infinity)?",
       "choices": [
         "I(0+) = 2.5 A and I(inf) = 1.25 A",
-        "I(0+) = 1.25 A and I(inf) = 2.5 A (swaps t = 0+ and steady state)",
-        "I(0+) = 2.5 A and I(inf) = 0 A (forgets parallel bypass R_2)",
-        "I(0+) = 1.25 A and I(inf) = 1.25 A (ignores capacitor completely)"
+        "I(0+) = 1.25 A and I(inf) = 2.5 A",
+        "I(0+) = 2.5 A and I(inf) = 0 A",
+        "I(0+) = 1.25 A and I(inf) = 1.25 A"
       ],
       "answerIndex": 0,
       "rationale": "At t = 0+, uncharged C acts as a short circuit across R_2, leaving only R_1 = 4.0 ohm so I(0+) = 10 / 4.0 = 2.5 A; at t -> inf, C acts as an open circuit leaving R_1 + R_2 = 8.0 ohm so I(inf) = 10 / 8.0 = 1.25 A.",
@@ -12518,9 +12518,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "In the previous circuit (10 V battery, series R_1 = 4.0 ohm, parallel R_2 = 4.0 ohm || C), what is the CHARGING time constant tau_on while switch S is closed, and what is the DISCHARGING time constant tau_off after S is reopened at steady state?",
       "choices": [
-        "tau_on = (8.0 ohm) C and tau_off = (4.0 ohm) C (adds R_1 + R_2)",
-        "tau_on = (4.0 ohm) C and tau_off = (4.0 ohm) C (ignores R_1 in tau_on)",
-        "tau_on = (2.0 ohm) C and tau_off = (8.0 ohm) C (keeps R_1 after opening S)",
+        "tau_on = (8.0 ohm) C and tau_off = (4.0 ohm) C",
+        "tau_on = (4.0 ohm) C and tau_off = (4.0 ohm) C",
+        "tau_on = (2.0 ohm) C and tau_off = (8.0 ohm) C",
         "tau_on = (2.0 ohm) C and tau_off = (4.0 ohm) C"
       ],
       "answerIndex": 3,
@@ -12603,10 +12603,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "In the same circuit (10 V battery, series R_1 = 4.0 ohm, parallel R_2 = 4.0 ohm || C = 6.0 uF), after reaching steady state, switch S is opened. What is the TOTAL thermal energy dissipated in R_2 after S is opened?",
       "choices": [
-        "300 uJ (uses full battery 10 V instead of steady V_C = 5.0 V)",
-        "150 uJ (omits the 1/2 factor in U_C = (1/2) C V_C^2)",
+        "300 uJ",
+        "150 uJ",
         "75 uJ",
-        "37.5 uJ (divides stored capacitor energy by 2 during discharge)"
+        "37.5 uJ"
       ],
       "answerIndex": 2,
       "rationale": "At steady state, voltage divider R_1 = R_2 = 4.0 ohm charges C to V_C = 5.0 V, storing U_C = (1/2)(6.0 uF)(5.0 V)^2 = 75 uJ; after S opens, 100% of this stored 75 uJ dissipates as heat in R_2!",
@@ -12858,10 +12858,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A charged 4.0 uF capacitor (initial voltage V_0 = 20 V) discharges through a parallel combination of R_1 = 6.0 ohm and R_2 = 3.0 ohm. What fraction of the initial stored capacitor energy dissipates as heat in the 3.0 ohm resistor?",
       "choices": [
-        "1/3 of the initial energy (assigns larger heat share to larger R)",
-        "1/2 of the initial energy (splits heat equally between branches)",
+        "1/3 of the initial energy",
+        "1/2 of the initial energy",
         "2/3 of the initial energy",
-        "4/9 of the initial energy (squares the resistance ratio)"
+        "4/9 of the initial energy"
       ],
       "answerIndex": 2,
       "rationale": "Both parallel resistors share identical voltage V(t) at every instant, so instantaneous power P = V^2 / R splits INVERSELY with R: P_2 / P_1 = R_1 / R_2 = 6 / 3 = 2, giving the 3.0 ohm resistor 2 / (2 + 1) = 2/3 of total energy!",
@@ -13028,9 +13028,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "An uncharged capacitor C is charged through resistor R by a 12.0 V battery. At the instant t = tau = R C, what are the voltage across the capacitor V_C(tau) and the voltage across the resistor V_R(tau)?",
       "choices": [
-        "V_C = 4.41 V and V_R = 7.59 V (swaps charging and decaying curves)",
-        "V_C = 6.00 V and V_R = 6.00 V (assumes 50% at one time constant)",
-        "V_C = 12.0 V and V_R = 0 V (assumes complete charging by t = tau)",
+        "V_C = 4.41 V and V_R = 7.59 V",
+        "V_C = 6.00 V and V_R = 6.00 V",
+        "V_C = 12.0 V and V_R = 0 V",
         "V_C = 7.59 V and V_R = 4.41 V"
       ],
       "answerIndex": 3,
@@ -13113,10 +13113,10 @@
       "cognitiveProcess": "argue",
       "prompt": "During an RC charging experiment, a student records capacitor current I(t) vs. t and plots ln(I(t)) on the vertical axis against t on the horizontal axis, getting a straight line of slope -0.25 s^-1. If R = 20 kOhm, what is the capacitance C?",
       "choices": [
-        "12.5 uF (multiplies slope by R instead of inverting -1 / (R * slope))",
-        "50 uF (multiplies 0.25 by 200 instead of dividing by 0.25)",
+        "12.5 uF",
+        "50 uF",
         "200 uF",
-        "400 uF (includes an extra factor of 2 in the exponential slope)"
+        "400 uF"
       ],
       "answerIndex": 2,
       "rationale": "From I(t) = I_0 e^(-t / (R C)), ln(I) = ln(I_0) - t / (R C) has slope m = -1 / (R C) = -0.25 s^-1 -> tau = R C = 4.0 s, so C = 4.0 s / (20 x 10^3 ohm) = 2.0 x 10^-4 F = 200 uF.",
@@ -13199,9 +13199,9 @@
       "prompt": "A charged capacitor C_1 (initial voltage V_0) is connected at t = 0 through a resistor R to an uncharged identical capacitor C_2 = C_1 = C. What is the exponential time constant tau of charge transfer between the two capacitors?",
       "choices": [
         "(1/2) R C",
-        "2 R C (adds the two capacitors in parallel instead of series)",
-        "R C (ignores the back-voltage rising on the second capacitor)",
-        "(1/4) R C (halves capacitance twice improperly)"
+        "2 R C",
+        "R C",
+        "(1/4) R C"
       ],
       "answerIndex": 0,
       "rationale": "Writing the loop equation q_1 / C - i R - q_2 / C = 0 with q_1 + q_2 = Q_0 yields R (dq_2/dt) + (2 / C) q_2 = Q_0 / C; two identical capacitors in series have C_eq = C / 2, fixing tau = R C_eq = (1/2) R C!",
@@ -13283,9 +13283,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "Two resistors R_1 = 6.0 ohm and R_2 = 6.0 ohm sit in series across an ideal 12 V battery, and an uncharged capacitor C is connected between their midpoint and the negative battery terminal (in parallel with R_2). What is the initial voltage V_C(0+) and final steady-state voltage V_C(inf) across C immediately after closing the battery switch?",
       "choices": [
-        "V_C(0+) = 0 V and V_C(inf) = 12.0 V (ignores parallel resistor R_2)",
-        "V_C(0+) = 6.0 V and V_C(inf) = 0 V (describes an inductor instead)",
-        "V_C(0+) = 12.0 V and V_C(inf) = 6.0 V (allows discontinuous jump in V_C)",
+        "V_C(0+) = 0 V and V_C(inf) = 12.0 V",
+        "V_C(0+) = 6.0 V and V_C(inf) = 0 V",
+        "V_C(0+) = 12.0 V and V_C(inf) = 6.0 V",
         "V_C(0+) = 0 V and V_C(inf) = 6.0 V"
       ],
       "answerIndex": 3,
@@ -13538,9 +13538,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A series circuit has a 12 V battery, resistor R = 100 ohm, and capacitor C = 10 uF initially charged to V_C(0) = 4.0 V (same polarity as battery). At t = 0 the switch closes. What is the initial current I(0+) and the time constant tau?",
       "choices": [
-        "I(0+) = 0.120 A and tau = 1.0 ms (ignores initial 4.0 V on capacitor)",
-        "I(0+) = 0.160 A and tau = 1.0 ms (adds 4.0 V instead of subtracting)",
-        "I(0+) = 0.080 A and tau = 0.67 ms (scales tau by residual voltage)",
+        "I(0+) = 0.120 A and tau = 1.0 ms",
+        "I(0+) = 0.160 A and tau = 1.0 ms",
+        "I(0+) = 0.080 A and tau = 0.67 ms",
         "I(0+) = 0.080 A and tau = 1.0 ms"
       ],
       "answerIndex": 3,
@@ -13623,10 +13623,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A singly charged ion (q = +1.6 x 10^-19 C, m = 2.0 x 10^-26 kg) enters a uniform magnetic field B = 0.50 T perpendicularly at speed v = 4.0 x 10^5 m/s. What is the radius r of its circular orbit?",
       "choices": [
-        "0.10 m (10 cm)",
-        "0.20 m (forgets magnetic field factor B = 0.50 T improperly)",
-        "0.050 m (multiplies by 0.50 instead of dividing by B)",
-        "1.0 m (misplaces decimal exponent by one power of ten)"
+        "0.10 m",
+        "0.20 m",
+        "0.050 m",
+        "1.0 m"
       ],
       "answerIndex": 0,
       "rationale": "Equating centripetal force m v^2 / r = q v B yields r = m v / (q B) = (2.0 x 10^-26)(4.0 x 10^5) / [(1.6 x 10^-19)(0.50)] = 8.0 x 10^-21 / 8.0 x 10^-20 = 0.10 m.",
@@ -13708,10 +13708,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A velocity selector uses crossed uniform fields E = 6000 V/m (+y) and B = 0.030 T (+z). What launch speed v along +x allows a beam of ions to pass straight through undeflected?",
       "choices": [
-        "1.8 x 10^2 m/s (multiplies E and B instead of dividing E / B)",
-        "5.0 x 10^-6 m/s (inverts ratio B / E)",
+        "1.8 x 10^2 m/s",
+        "5.0 x 10^-6 m/s",
         "2.0 x 10^5 m/s",
-        "2.0 x 10^4 m/s (shifts decimal place on 0.030 T)"
+        "2.0 x 10^4 m/s"
       ],
       "answerIndex": 2,
       "rationale": "Zero net Lorentz force q E - q v B = 0 cancels charge q and mass m completely, selecting speed v = E / B = 6000 / 0.030 = 2.0 x 10^5 m/s.",
@@ -13963,10 +13963,10 @@
       "cognitiveProcess": "argue",
       "prompt": "A proton (+e, mass m_p) and a deuteron (+e, mass 2 m_p) are both accelerated from rest through the same potential difference Delta V and then enter the same uniform perpendicular magnetic field B. What is the ratio of their circular orbit radii r_deuteron / r_proton?",
       "choices": [
-        "2 (assumes equal speed instead of equal kinetic energy)",
-        "1 (assumes equal charge gives equal magnetic radius)",
+        "2",
+        "1",
         "sqrt(2)",
-        "1 / sqrt(2) (inverts mass ratio in r ~ sqrt(m))"
+        "1 / sqrt(2)"
       ],
       "answerIndex": 2,
       "rationale": "Accelerating across identical Delta V gives equal kinetic energy K = e Delta V, so momentum p = sqrt(2 m K) scales as sqrt(m); hence r = p / (e B) scales as sqrt(m), yielding r_d / r_p = sqrt(2 m_p / m_p) = sqrt(2).",
@@ -14388,10 +14388,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A flat rectangular coil of N = 20 turns and area A = 0.050 m^2 carries steady current I = 3.0 A inside a uniform magnetic field B = 0.40 T. When the normal vector to the coil makes a 30-degree angle with B, what is the magnetic torque magnitude tau on the coil?",
       "choices": [
-        "1.04 N m (uses cos(30) instead of sin(30) with loop normal)",
+        "1.04 N m",
         "0.60 N m",
-        "1.20 N m (assumes maximum torque at 30 degrees)",
-        "0.030 N m (forgets to multiply by N = 20 turns)"
+        "1.20 N m",
+        "0.030 N m"
       ],
       "answerIndex": 1,
       "rationale": "Magnetic dipole moment is mu = N I A = (20)(3.0)(0.050) = 3.0 A m^2; torque magnitude is tau = mu B sin(theta) = (3.0)(0.40) sin(30 deg) = 1.20 * 0.50 = 0.60 N m.",
@@ -14473,9 +14473,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A flat metallic ribbon of width w and thickness t carrying current I = 10 A along +x sits in a perpendicular magnetic field B = 0.40 T along +z (free carrier density n = 1.0 x 10^28 m^-3, t = 1.0 mm, e = 1.6 x 10^-19 C). What is the Hall voltage magnitude V_H across the width w?",
       "choices": [
-        "2.5 x 10^-6 V (2.5 uV)",
-        "2.5 x 10^-9 V (converts 1.0 mm improperly as 10^0 m)",
-        "5.0 x 10^-6 V (inserts an unwarranted factor of 2)",
+        "2.5 x 10^-6 V",
+        "2.5 x 10^-9 V",
+        "5.0 x 10^-6 V",
         "Cannot be calculated without knowing the ribbon width w"
       ],
       "answerIndex": 0,
@@ -14813,10 +14813,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A circular wire loop of radius R = 0.10 m carries steady current I = 5.0 A. What is the magnetic field magnitude B at the exact center of the loop (mu_0 = 4 pi x 10^-7 T m/A)?",
       "choices": [
-        "1.0 x 10^-5 T (uses infinite straight-wire formula mu_0 I / (2 pi R))",
-        "2 pi x 10^-5 T (omits factor of 2 in denominator of loop formula)",
-        "pi x 10^-5 T (~ 3.14 x 10^-5 T)",
-        "pi x 10^-6 T (misplaces decimal exponent on radius 0.10 m)"
+        "1.0 x 10^-5 T",
+        "2 pi x 10^-5 T",
+        "pi x 10^-5 T",
+        "pi x 10^-6 T"
       ],
       "answerIndex": 2,
       "rationale": "Biot-Savart integration around a circular loop gives B(0) = mu_0 I / (2 R) = (4 pi x 10^-7)(5.0) / (2 * 0.10) = 20 pi x 10^-7 / 0.20 = pi x 10^-5 T.",
@@ -15324,9 +15324,9 @@
       "prompt": "A flat insulating disk of radius R carries uniform surface charge density +sigma and spins about its central axis at constant angular speed omega. Integrating concentric spinning current rings dI = sigma omega r dr around the disk, what is the magnetic field magnitude B at the exact center of the disk?",
       "choices": [
         "(1/2) mu_0 sigma omega R",
-        "mu_0 sigma omega R (omits factor of 1/2 from circular loop formula)",
-        "(1/4) mu_0 sigma omega R (integrates r dr instead of canceling r)",
-        "(1/2) mu_0 sigma omega R^2 (forgets 1 / r in loop field dB)"
+        "mu_0 sigma omega R",
+        "(1/4) mu_0 sigma omega R",
+        "(1/2) mu_0 sigma omega R^2"
       ],
       "answerIndex": 0,
       "rationale": "Each spinning ring of radius r carries current dI = dq / T = (sigma 2 pi r dr)(omega / (2 pi)) = sigma omega r dr and creates central field dB = mu_0 dI / (2 r) = (1/2) mu_0 sigma omega dr; integrating 0 to R gives (1/2) mu_0 sigma omega R!",
@@ -15663,10 +15663,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A long solid cylindrical wire of radius R carries steady uniform current density across its cross section. At what two radii (one inside, one outside) is the magnetic field magnitude equal to HALF its surface value B(R)?",
       "choices": [
-        "r = R / sqrt(2) (inside) and r = 2 R (outside)",
-        "r = R / 2 (inside) and r = R sqrt(2) (outside)",
-        "r = R / 2 (inside) and r = 2 R (outside)",
-        "r = R / 4 (inside) and r = 4 R (outside)"
+        "r = R / sqrt(2) (inside) and r = 2 R",
+        "r = R / 2 (inside) and r = R sqrt(2)",
+        "r = R / 2 (inside) and r = 2 R",
+        "r = R / 4 (inside) and r = 4 R"
       ],
       "answerIndex": 2,
       "rationale": "Inside a uniform wire, Ampere law yields linear B(r) = B(R)(r / R) -> B = B(R)/2 at r = R / 2; outside, B(r) = B(R)(R / r) -> B = B(R)/2 at r = 2 R.",
@@ -15834,9 +15834,9 @@
       "prompt": "A long coaxial cable carries steady current +I out of the page along a solid inner wire of radius a and return current -I into the page along a thin cylindrical outer sheath of radius b. What is the magnetic field magnitude B(r) for r > b outside the cable?",
       "choices": [
         "Strictly zero",
-        "mu_0 I / (2 pi r) (counts only the inner core current)",
-        "mu_0 I / (pi r) (adds magnitudes of core and sheath currents)",
-        "mu_0 I / (2 pi b) (freezes field at outer sheath value)"
+        "mu_0 I / (2 pi r)",
+        "mu_0 I / (pi r)",
+        "mu_0 I / (2 pi b)"
       ],
       "answerIndex": 0,
       "rationale": "A circular Amperian loop of radius r > b encloses net current I_enc = +I + (-I) = 0, so by axial symmetry 2 pi r B(r) = 0 -> B(r) = 0 everywhere outside an ideal coaxial cable!",
@@ -16003,10 +16003,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A long ideal solenoid has 500 turns wound uniformly over length L = 0.50 m and carries steady current I = 2.5 A. What is the magnetic field magnitude B inside the solenoid (mu_0 = 4 pi x 10^-7 T m/A)?",
       "choices": [
-        "0.5 pi x 10^-3 T (forgets dividing N = 500 by L = 0.50 m)",
-        "2 pi x 10^-3 T (multiplies by 2 instead of using B = mu_0 n I)",
-        "pi x 10^-3 T (~ 3.14 mT)",
-        "pi x 10^-4 T (misplaces decimal power on turns per meter n)"
+        "0.5 pi x 10^-3 T",
+        "2 pi x 10^-3 T",
+        "pi x 10^-3 T",
+        "pi x 10^-4 T"
       ],
       "answerIndex": 2,
       "rationale": "Turns per unit length is n = N / L = 500 / 0.50 = 1000 m^-1, so B = mu_0 n I = (4 pi x 10^-7)(1000)(2.5) = 10 pi x 10^-4 = pi x 10^-3 T.",
@@ -16173,10 +16173,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "An infinitely wide flat conducting sheet in the xy-plane carries uniform surface current density K (amperes per meter of width) flowing along +x. Using a rectangular Amperian loop straddling the sheet, what is the magnetic field magnitude B above and below the sheet?",
       "choices": [
-        "mu_0 K / 2 (pointing -y above, +y below)",
-        "mu_0 K (forgets that BOTH top and bottom loop edges contribute B L)",
-        "mu_0 K / (2 pi) (inserts cylindrical factor pi improperly)",
-        "mu_0 K / (2 z) (assumes field decays with height z above sheet)"
+        "mu_0 K / 2",
+        "mu_0 K",
+        "mu_0 K / (2 pi)",
+        "mu_0 K / (2 z)"
       ],
       "answerIndex": 0,
       "rationale": "A rectangular loop of width L perpendicular to K encloses I_enc = K L and runs along B on both top and bottom faces (2 B L = mu_0 K L), yielding uniform B = mu_0 K / 2 independent of height z!",
@@ -16343,10 +16343,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Three long straight wires pierce a flat Amperian loop C oriented counterclockwise: Wire 1 carries 5.0 A out of the page, Wire 2 carries 8.0 A into the page, Wire 3 carries 1.0 A out of the page, and Wire 4 carries 10.0 A out of the page OUTSIDE the loop. What is the line integral oint_C B dot dl?",
       "choices": [
-        "Positive 8.0 mu_0 (includes external Wire 4 inside I_enc)",
-        "Negative 2.0 mu_0 (-2.0 mu_0)",
-        "Positive 14.0 mu_0 (sums absolute magnitudes of interior wires)",
-        "Positive 2.0 mu_0 (reverses right-hand-rule sign convention)"
+        "Positive 8.0 mu_0",
+        "Negative 2.0 mu_0",
+        "Positive 14.0 mu_0",
+        "Positive 2.0 mu_0"
       ],
       "answerIndex": 1,
       "rationale": "By the right-hand rule for a counterclockwise loop, currents OUT of the page are positive (+5 + 1 = +6 A) and INTO the page are negative (-8 A); external Wire 4 contributes zero net circulation, leaving I_enc = -2.0 A -> oint B dot dl = -2.0 mu_0.",
@@ -16599,9 +16599,9 @@
       "prompt": "A long straight wire carries steady current I in the plane of a rectangular loop of width w (parallel to the wire) extending radially from distance a to distance a + b = 4a from the wire. What is the magnetic flux Phi_B through the loop?",
       "choices": [
         "(mu_0 I w / (2 pi)) ln(4)",
-        "(mu_0 I w / (2 pi)) (3 / 4) (integrates 1 / r^2 instead of 1 / r)",
-        "(mu_0 I w (3a)) / (2 pi a) (treats wire B as uniform at distance a)",
-        "(mu_0 I w / (2 pi)) ln(3) (uses width b = 3a instead of outer edge 4a)"
+        "(mu_0 I w / (2 pi)) (3 / 4)",
+        "(mu_0 I w (3a)) / (2 pi a)",
+        "(mu_0 I w / (2 pi)) ln(3)"
       ],
       "answerIndex": 0,
       "rationale": "Integrating B(r) = mu_0 I / (2 pi r) over strip area dA = w dr from r = a to r = 4a yields Phi_B = (mu_0 I w / (2 pi)) int_a^(4a) dr / r = (mu_0 I w / (2 pi)) ln(4a / a) = (mu_0 I w / (2 pi)) ln(4).",
@@ -16683,9 +16683,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 10-turn flat coil of area A = 0.50 m^2 sits perpendicular to a spatially uniform magnetic field varying in time as B(t) = 0.40 t^2 - 0.20 t (in teslas, t in seconds). What is the induced emf magnitude at t = 2.0 s?",
       "choices": [
-        "6.0 V (uses B(2) instead of time derivative dB/dt)",
-        "0.70 V (forgets multiplying by N = 10 turns)",
-        "14.0 V (omits area factor A = 0.50 m^2)",
+        "6.0 V",
+        "0.70 V",
+        "14.0 V",
         "7.0 V"
       ],
       "answerIndex": 3,
@@ -17024,9 +17024,9 @@
       "prompt": "A straight conducting bar of length L = 0.40 m slides at constant speed v = 6.0 m/s along horizontal rails perpendicular to a uniform vertical magnetic field B = 0.50 T. What is the induced motional emf across the bar?",
       "choices": [
         "1.2 V",
-        "0.12 V (misplaces decimal point on B L v product)",
-        "2.4 V (doubles product B L v improperly)",
-        "0.60 V (applies rotating-rod 1/2 factor to translating bar)"
+        "0.12 V",
+        "2.4 V",
+        "0.60 V"
       ],
       "answerIndex": 0,
       "rationale": "For a straight bar translating uniformly perpendicular to B, every segment moves at identical speed v, yielding motional emf = B L v = (0.50 T)(0.40 m)(6.0 m/s) = 1.2 V.",
@@ -17108,10 +17108,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A solid conducting rod of length L = 0.50 m pivots about one end at constant angular speed omega = 10 rad/s in a plane perpendicular to a uniform magnetic field B = 0.80 T. What is the induced potential difference between the pivot and the outer tip?",
       "choices": [
-        "2.0 V (uses tip speed v = omega L without integrating 0 to L)",
-        "0.50 V (divides by 2 twice in (1/2) B omega L^2)",
+        "2.0 V",
+        "0.50 V",
         "1.0 V",
-        "4.0 V (forgets to square L = 0.50 m properly)"
+        "4.0 V"
       ],
       "answerIndex": 2,
       "rationale": "Because local speed increases linearly as v(r) = omega r along the rod, integrating d(emf) = B v(r) dr = B omega r dr from 0 to L yields emf = (1/2) B omega L^2 = (0.5)(0.80)(10)(0.25) = 1.0 V.",
@@ -17278,10 +17278,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A conducting bar of mass m = 0.10 kg, length L = 0.50 m, and resistance R = 2.0 ohm falls from rest down vertical frictionless rails in horizontal magnetic field B = 1.0 T (take g = 10 m/s^2). What is its terminal speed v_t, and what thermal power P_Joule is dissipated at terminal speed?",
       "choices": [
-        "v_t = 4.0 m/s and P_Joule = 4.0 W (forgets squaring L = 0.50 m)",
+        "v_t = 4.0 m/s and P_Joule = 4.0 W",
         "v_t = 8.0 m/s and P_Joule = 8.0 W",
-        "v_t = 8.0 m/s and P_Joule = 4.0 W (includes extra 1/2 in P = m g v_t)",
-        "v_t = 2.0 m/s and P_Joule = 2.0 W (multiplies by L^2 instead of dividing)"
+        "v_t = 8.0 m/s and P_Joule = 4.0 W",
+        "v_t = 2.0 m/s and P_Joule = 2.0 W"
       ],
       "answerIndex": 1,
       "rationale": "Terminal speed balances weight against magnetic drag: v_t = m g R / (B^2 L^2) = (0.10)(10)(2.0) / (1.0 * 0.25) = 2.0 / 0.25 = 8.0 m/s; at steady v_t, 100% of gravitational power becomes heat: P_Joule = m g v_t = (1.0 N)(8.0 m/s) = 8.0 W!",
@@ -17874,8 +17874,8 @@
       "prompt": "A horizontal conducting bar of length L and resistance R is pulled at constant speed v across frictionless rails in uniform vertical field B by an external hand force F_ext. How does the mechanical power P_mech = F_ext v compare to electrical Joule heating power P_elec = I^2 R?",
       "choices": [
         "Strictly equal: P_mech = P_elec = B^2 L^2 v^2 / R",
-        "P_mech = 2 P_elec (half of mechanical work is stored in B)",
-        "P_mech = (1/2) P_elec (magnetic field supplies the missing half)",
+        "P_mech = 2 P_elec",
+        "P_mech = (1/2) P_elec",
         "P_mech = 0 because the bar moves at constant velocity"
       ],
       "answerIndex": 0,
@@ -17958,10 +17958,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "An ideal long solenoid has turn density n = 1000 m^-1, cross-sectional area A = 0.010 m^2, and length l = 0.50 m (mu_0 = 4 pi x 10^-7 T m/A). What is its self-inductance L?",
       "choices": [
-        "2 pi x 10^-6 H (forgets squaring n = 1000 m^-1)",
-        "4 pi x 10^-3 H (forgets multiplying by length l = 0.50 m)",
-        "2 pi x 10^-3 H (~ 6.28 mH)",
-        "pi x 10^-3 H (includes an unwarranted 1/2 factor in L)"
+        "2 pi x 10^-6 H",
+        "4 pi x 10^-3 H",
+        "2 pi x 10^-3 H",
+        "pi x 10^-3 H"
       ],
       "answerIndex": 2,
       "rationale": "Solenoid self-inductance is L = mu_0 n^2 A l = (4 pi x 10^-7)(10^6)(0.010)(0.50) = (4 pi x 10^-1)(5.0 x 10^-3) = 2 pi x 10^-3 H = 6.28 mH.",
@@ -18043,10 +18043,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "An ideal inductor of self-inductance L = 0.40 H carries steady current I = 5.0 A. How much magnetic field energy U_L is stored inside the inductor?",
       "choices": [
-        "10.0 J (omits the 1/2 factor in U_L = (1/2) L I^2)",
+        "10.0 J",
         "5.0 J",
-        "1.0 J (forgets to square the 5.0 A current)",
-        "2.0 J (uses L I flux linkage instead of (1/2) L I^2)"
+        "1.0 J",
+        "2.0 J"
       ],
       "answerIndex": 1,
       "rationale": "Integrating power P = L i (di/dt) from 0 to I gives U_L = (1/2) L I^2 = (0.5)(0.40 H)(5.0 A)^2 = 0.20 * 25 = 5.0 J.",
@@ -18128,9 +18128,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A long coaxial cable of length l consists of a thin inner conductor of radius a and an outer conducting sheath of radius b carrying equal opposite currents I. Integrating B(r) = mu_0 I / (2 pi r) between a and b, what is its self-inductance per unit length L / l?",
       "choices": [
-        "(mu_0 / (2 pi)) (b - a) / a (assumes uniform field in the gap)",
-        "mu_0 ln(b / a) (omits factor of 2 pi from Ampere wire law)",
-        "(mu_0 / (4 pi)) ln(b / a) (inserts Biot-Savart 4 pi denominator)",
+        "(mu_0 / (2 pi)) (b - a) / a",
+        "mu_0 ln(b / a)",
+        "(mu_0 / (4 pi)) ln(b / a)",
         "(mu_0 / (2 pi)) ln(b / a)"
       ],
       "answerIndex": 3,
@@ -18383,10 +18383,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform magnetic field of magnitude B = 2.0 T fills a volume of 0.10 m^3 in vacuum (mu_0 = 4 pi x 10^-7 T m/A). Using magnetic field energy density u_B = B^2 / (2 mu_0), approximately how much magnetic energy is stored in this volume?",
       "choices": [
-        "3.18 x 10^5 J (omits the 1/2 factor in u_B = B^2 / (2 mu_0))",
-        "7.96 x 10^4 J (forgets squaring B = 2.0 T)",
-        "1.59 x 10^6 J (forgets multiplying by volume 0.10 m^3)",
-        "1.59 x 10^5 J (159 kJ)"
+        "3.18 x 10^5 J",
+        "7.96 x 10^4 J",
+        "1.59 x 10^6 J",
+        "1.59 x 10^5 J"
       ],
       "answerIndex": 3,
       "rationale": "Energy density is u_B = (2.0)^2 / (2 * 4 pi x 10^-7) = 4.0 / (8 pi x 10^-7) = 1.592 x 10^6 J/m^3; multiplying by volume 0.10 m^3 gives U_B = 1.59 x 10^5 J = 159 kJ!",
@@ -18468,10 +18468,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "An ideal 12 V battery, resistor R = 12 ohm, and ideal inductor L = 0.60 H are connected in series with switch S closed at t = 0. What are the LR time constant tau, initial current I(0+), and steady-state current I(inf)?",
       "choices": [
-        "tau = 7.2 s, I(0+) = 0 A, and I(inf) = 1.0 A (uses R * L instead of L / R)",
+        "tau = 7.2 s, I(0+) = 0 A, and I(inf) = 1.0 A",
         "tau = 0.050 s, I(0+) = 0 A, and I(inf) = 1.0 A",
-        "tau = 0.050 s, I(0+) = 1.0 A, and I(inf) = 0 A (treats L like capacitor C)",
-        "tau = 20 s, I(0+) = 0 A, and I(inf) = 1.0 A (inverts ratio R / L)"
+        "tau = 0.050 s, I(0+) = 1.0 A, and I(inf) = 0 A",
+        "tau = 20 s, I(0+) = 0 A, and I(inf) = 1.0 A"
       ],
       "answerIndex": 1,
       "rationale": "LR time constant is tau = L / R = 0.60 / 12 = 0.050 s; inductor current cannot jump instantaneously so I(0+) = 0 A, while at steady state (di/dt = 0) the ideal inductor acts as a wire so I(inf) = 12 / 12 = 1.0 A.",
@@ -18553,10 +18553,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "In the previous series LR circuit (12 V battery, R = 12 ohm, L = 0.60 H, tau = 0.050 s), what is the INITIAL rate of current increase di/dt right at t = 0+ immediately after closing switch S?",
       "choices": [
-        "0 A/s (assumes zero current implies zero slope di/dt)",
+        "0 A/s",
         "20 A/s",
-        "1.0 A/s (confuses steady current I_max with initial slope)",
-        "7.2 A/s (multiplies emf by L instead of dividing emf / L)"
+        "1.0 A/s",
+        "7.2 A/s"
       ],
       "answerIndex": 1,
       "rationale": "At t = 0+, I = 0 so resistor drop I R = 0 and the entire 12 V battery voltage sits across L: L (di/dt)|_0 = emf -> (di/dt)|_0 = emf / L = 12 / 0.60 = 20 A/s (matching I_max / tau = 1.0 / 0.050 = 20 A/s)!",
@@ -18638,9 +18638,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "An ideal 24 V battery connects through switch S and series resistor R_1 = 6.0 ohm to a parallel pair consisting of resistor R_2 = 6.0 ohm and an ideal unenergized inductor L. What is the battery current at t = 0+ and at steady state (t -> infinity)?",
       "choices": [
-        "I(0+) = 4.0 A and I(inf) = 2.0 A (describes a capacitor C instead)",
-        "I(0+) = 0 A and I(inf) = 4.0 A (forgets parallel resistor R_2)",
-        "I(0+) = 2.0 A and I(inf) = 2.0 A (ignores inductor shorting R_2)",
+        "I(0+) = 4.0 A and I(inf) = 2.0 A",
+        "I(0+) = 0 A and I(inf) = 4.0 A",
+        "I(0+) = 2.0 A and I(inf) = 2.0 A",
         "I(0+) = 2.0 A and I(inf) = 4.0 A"
       ],
       "answerIndex": 3,
@@ -18724,9 +18724,9 @@
       "prompt": "In the previous circuit (24 V battery, R_1 = 6.0 ohm series, R_2 = 6.0 ohm || L = 0.30 H), after steady state is reached (I_L = 4.0 A), switch S is opened. Immediately after S opens (t = 0+), what is the voltage magnitude across resistor R_2, and what is the decay time constant tau_off?",
       "choices": [
         "V_R2 = 24 V and tau_off = 0.050 s",
-        "V_R2 = 0 V and tau_off = 0.050 s (assumes current vanishes instantly)",
-        "V_R2 = 12 V and tau_off = 0.025 s (keeps R_1 inside closed loop)",
-        "V_R2 = 24 V and tau_off = 1.8 s (computes R_2 * L instead of L / R_2)"
+        "V_R2 = 0 V and tau_off = 0.050 s",
+        "V_R2 = 12 V and tau_off = 0.025 s",
+        "V_R2 = 24 V and tau_off = 1.8 s"
       ],
       "answerIndex": 0,
       "rationale": "Inductor current cannot jump instantaneously, so immediately after S opens, L forces full 4.0 A through parallel R_2 = 6.0 ohm creating V_R2 = (4.0)(6.0) = 24 V and decays with tau_off = L / R_2 = 0.30 / 6.0 = 0.050 s.",
@@ -18808,10 +18808,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "In an LR circuit (24 V battery, R_1 = 6.0 ohm, R_2 = 60 ohm in parallel with L) that has reached steady state (I_L = 4.0 A), opening switch S forces 4.0 A through the 60 ohm resistor. What peak voltage V_peak instantly appears across R_2 right after S opens?",
       "choices": [
-        "24 V (assumes circuit voltage can never exceed battery emf)",
-        "4.0 V (confuses amperes with volts)",
-        "240 V (ten times HIGHER than the 24 V battery!)",
-        "0 V (assumes opening the switch drops all voltages to zero)"
+        "24 V",
+        "4.0 V",
+        "240 V",
+        "0 V"
       ],
       "answerIndex": 2,
       "rationale": "Inductor current continuity forces I_L(0+) = 4.0 A right through R_2 = 60 ohm, generating an inductive kickback voltage V_peak = I_L R_2 = (4.0 A)(60 ohm) = 240 V—explaining why opening inductive switches causes bright sparks!",
@@ -18893,10 +18893,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "In a simple series LR growth circuit with time constant tau = L / R, what fraction of the final steady-state current I_max is reached after two time constants (t = 2 tau)?",
       "choices": [
-        "e^-2 (~ 13.5% — reports inductor voltage fraction instead)",
-        "1 - e^-1 (~ 63.2% — evaluates at t = 1 tau instead of 2 tau)",
-        "1 - e^-4 (~ 98.2% — squares the exponent improperly)",
-        "1 - e^-2 (~ 86.5%)"
+        "e^-2",
+        "1 - e^-1",
+        "1 - e^-4",
+        "1 - e^-2"
       ],
       "answerIndex": 3,
       "rationale": "Substituting t = 2 tau into i(t) = I_max (1 - e^(-t / tau)) gives i(2 tau) / I_max = 1 - e^-2 = 1 - 0.1353 = 0.8647 (86.5%).",
@@ -19063,10 +19063,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "An ideal resistanceless LC oscillator contains inductor L = 4.0 mH and capacitor C = 10 uF. What is its angular oscillation frequency omega?",
       "choices": [
-        "2.5 x 10^7 rad/s (forgets taking the square root of 1 / (L C))",
-        "796 rad/s (reports linear frequency f = omega / (2 pi) instead)",
+        "2.5 x 10^7 rad/s",
+        "796 rad/s",
         "5000 rad/s",
-        "2.0 x 10^-4 rad/s (computes sqrt(L C) instead of 1 / sqrt(L C))"
+        "2.0 x 10^-4 rad/s"
       ],
       "answerIndex": 2,
       "rationale": "Solving L d^2q/dt^2 + q / C = 0 yields omega = 1 / sqrt(L C) = 1 / sqrt((4.0 x 10^-3)(10 x 10^-6)) = 1 / sqrt(4.0 x 10^-8) = 1 / (2.0 x 10^-4) = 5000 rad/s.",
@@ -19149,9 +19149,9 @@
       "prompt": "In an ideal LC circuit with L = 4.0 mH and C = 10 uF (omega = 5000 rad/s), the capacitor starts fully charged to V_max = 10 V with zero current. What is the MAXIMUM current I_max reached during oscillations?",
       "choices": [
         "0.50 A",
-        "50 A (forgets C = 10 uF has 10^-6 exponent)",
-        "0.25 A (includes an extra 1/2 factor when equating U_C = U_L)",
-        "2.0 A (uses sqrt(L / C) instead of sqrt(C / L))"
+        "50 A",
+        "0.25 A",
+        "2.0 A"
       ],
       "answerIndex": 0,
       "rationale": "Equating peak energies (1/2) L I_max^2 = (1/2) C V_max^2 yields I_max = V_max sqrt(C / L) = 10 sqrt(10e-6 / 4e-3) = 10 sqrt(2.5e-3) = 10 * 0.050 = 0.50 A (equivalently omega Q_max = 5000 * 100 uC = 0.50 A)!",
@@ -19234,9 +19234,9 @@
       "prompt": "An ideal LC circuit oscillates with period T = 2 pi sqrt(L C), starting at t = 0 with maximum charge Q_max on the capacitor and zero current. What is the SHORTEST positive time t at which the capacitor and inductor store EQUAL amounts of energy (U_C = U_L)?",
       "choices": [
         "T / 8",
-        "T / 4 (instant when 100% of energy is in the inductor)",
-        "T / 2 (instant when 100% of energy returns to the capacitor)",
-        "T / 6 (confuses cos(pi / 4) = 1/sqrt(2) with cos(pi / 3) = 1/2)"
+        "T / 4",
+        "T / 2",
+        "T / 6"
       ],
       "answerIndex": 0,
       "rationale": "With q(t) = Q_max cos(2 pi t / T), equal energy requires cos^2(2 pi t / T) = 1/2 -> 2 pi t / T = pi / 4 -> t = T / 8 (energy oscillates at TWICE the charge frequency, hitting 50/50 every T / 4 starting at T / 8)!",
@@ -19319,9 +19319,9 @@
       "prompt": "A parallel-plate circular capacitor of capacitance C = 2.0 uF is charging so its voltage rises at a constant rate dV/dt = 500 V/s. What is the Maxwell displacement current I_d = eps_0 dPhi_E / dt passing through the empty air gap between the plates?",
       "choices": [
         "Zero because no real electrons cross the empty air gap",
-        "2.5 x 10^8 A (divides dV/dt by C instead of multiplying C dV/dt)",
-        "0.50 mA (inserts an unwarranted 1/2 prefactor)",
-        "1.0 mA (1.0 x 10^-3 A)"
+        "2.5 x 10^8 A",
+        "0.50 mA",
+        "1.0 mA"
       ],
       "answerIndex": 3,
       "rationale": "Between the capacitor plates, Phi_E = E A = (V / d) A, so I_d = eps_0 dPhi_E / dt = (eps_0 A / d)(dV/dt) = C (dV/dt) = (2.0 x 10^-6 F)(500 V/s) = 1.0 x 10^-3 A = 1.0 mA (matching conduction current in the leads!).",
@@ -19574,9 +19574,9 @@
       "prompt": "Two point charges +9q at x = 0 and +q at x = L are fixed along the x-axis. At what coordinate x between them does a free test charge q_0 experience zero net Coulomb force?",
       "choices": [
         "x = 3 L / 4",
-        "x = 9 L / 10 (uses linear charge ratio)",
-        "x = L / 4 (places null near larger +9q)",
-        "x = 3 L / 2 (places null outside both)"
+        "x = 9 L / 10",
+        "x = L / 4",
+        "x = 3 L / 2"
       ],
       "answerIndex": 0,
       "rationale": "Equating opposing repulsive forces 9 / x^2 = 1 / (L - x)^2 and taking positive roots gives 3(L - x) = x -> 4 x = 3 L -> x = 3 L / 4 (closer to the weaker +q charge).",
@@ -19658,10 +19658,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Point charges +2.0 uC at (0, 0), +3.0 uC at (0.30, 0) m, and -4.0 uC at (0, 0.40) m are held fixed (take k = 9.0 x 10^9 N m^2 / C^2). What is the net force magnitude on the +2.0 uC charge at the origin?",
       "choices": [
-        "1.05 N (adds orthogonal forces linearly)",
-        "0.60 N (keeps x-component force alone)",
+        "1.05 N",
+        "0.60 N",
         "0.75 N",
-        "0.45 N (keeps y-component force alone)"
+        "0.45 N"
       ],
       "answerIndex": 2,
       "rationale": "The +3 uC charge pushes along -x with F_x = (9e9)(2e-6)(3e-6)/0.09 = 0.60 N, and the -4 uC charge pulls along +y with F_y = (9e9)(2e-6)(4e-6)/0.16 = 0.45 N; Pythagorean sum gives sqrt(0.60^2 + 0.45^2) = 0.75 N.",
@@ -19828,9 +19828,9 @@
       "cognitiveProcess": "argue",
       "prompt": "Three identical isolated conducting spheres carry initial charges +8 q, -2 q, and +3 q. First Sphere 1 touches Sphere 2 and separates; next Sphere 2 touches Sphere 3 and separates. What is the final charge on Sphere 3?",
       "choices": [
-        "positive 4.5 q (averages all three once)",
-        "positive 0.5 q (touches 2 and 3 first)",
-        "positive 6 q (forgets to split sum by 2)",
+        "positive 4.5 q",
+        "positive 0.5 q",
+        "positive 6 q",
         "positive 3 q"
       ],
       "answerIndex": 3,
@@ -20338,9 +20338,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A thin circular arc of radius R spans 120 degrees (-60 deg to +60 deg) around the origin with uniform linear charge density +lambda. What is the electric field magnitude at the center of curvature?",
       "choices": [
-        "2 k lambda / R (uses full 180-deg arc)",
-        "k lambda / R (uses sin 30 instead of 60)",
-        "(2 pi / 3) k lambda / R (adds scalars)",
+        "2 k lambda / R",
+        "k lambda / R",
+        "(2 pi / 3) k lambda / R",
         "sqrt(3) k lambda / R"
       ],
       "answerIndex": 3,
@@ -20423,10 +20423,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A thin ring of radius R carries +lambda on its upper semicircle (0 < theta < pi) and -lambda on its lower semicircle (pi < theta < 2 pi). What is the net electric field magnitude at the center of the ring?",
       "choices": [
-        "4 k lambda / R pointing downward (-y)",
-        "2 k lambda / R pointing downward (-y)",
-        "0 N/C (claims opposite halves cancel)",
-        "2 pi k lambda / R pointing downward (-y)"
+        "4 k lambda / R pointing downward",
+        "2 k lambda / R pointing downward",
+        "0 N/C",
+        "2 pi k lambda / R pointing downward"
       ],
       "answerIndex": 0,
       "rationale": "The upper +lambda semicircle pushes downward with 2 k lambda / R, and the lower -lambda semicircle ALSO pulls downward with 2 k lambda / R, reinforcing to 4 k lambda / R along -y.",
@@ -20508,10 +20508,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniformly charged flat circular disk of radius R = 0.30 m carries surface charge density sigma. At axial height z = 0.40 m above its center, what fraction of the infinite-sheet field E_inf = sigma / (2 eps_0) is E_disk(z)?",
       "choices": [
-        "0.80 (forgets to subtract from 1)",
-        "0.60 (uses R / sqrt(z^2 + R^2) ratio)",
-        "0.20 (one-fifth of E_inf)",
-        "0.40 (divides z by R + z linearly)"
+        "0.80",
+        "0.60",
+        "0.20",
+        "0.40"
       ],
       "answerIndex": 2,
       "rationale": "With hypotenuse sqrt(0.30^2 + 0.40^2) = 0.50 m, E_disk / E_inf = 1 - z / sqrt(z^2 + R^2) = 1 - 0.40 / 0.50 = 1 - 0.80 = 0.20.",
@@ -20678,10 +20678,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A spatially varying electric field E(x, y, z) = <4 x^2, 3 y, 0> N/C permeates a cube spanning 0 <= x <= 2 m, 0 <= y <= 2 m, 0 <= z <= 2 m. What is the net outward electric flux through the closed cube?",
       "choices": [
-        "64 N m^2 / C (includes x-faces only)",
+        "64 N m^2 / C",
         "88 N m^2 / C",
-        "24 N m^2 / C (includes y-faces only)",
-        "0 N m^2 / C (claims closed flux vanishes)"
+        "24 N m^2 / C",
+        "0 N m^2 / C"
       ],
       "answerIndex": 1,
       "rationale": "Flux through x = 2 minus x = 0 is (4*4 - 0)(4) = 64; flux through y = 2 minus y = 0 is (3*2 - 0)(4) = 24; z-flux is zero; summing gives 64 + 24 = 88 N m^2 / C (matching int div(E) dV = int (8x + 3) dV = 88).",
@@ -20763,10 +20763,10 @@
       "cognitiveProcess": "interpret",
       "prompt": "A uniform electric field E_0 points along +z through an open hemispherical bowl of radius R whose flat circular rim lies in the xy-plane (normal pointing +z). What is the electric flux passing through the curved hemispherical dome?",
       "choices": [
-        "2 pi R^2 E_0 (uses curved surface area)",
-        "zero N m^2 / C (dome curves away from z)",
+        "2 pi R^2 E_0",
+        "zero N m^2 / C",
         "pi R^2 E_0",
-        "(4/3) pi R^2 E_0 (uses volume prefactor)"
+        "(4/3) pi R^2 E_0"
       ],
       "answerIndex": 2,
       "rationale": "Closing the dome with the flat disk forms a charge-free closed surface with zero net flux; thus every field line entering the flat disk (pi R^2 E_0) must exit through the curved dome, giving flux pi R^2 E_0.",
@@ -21783,9 +21783,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 1D electric field along the x-axis is E_x(x) = 12 x - 3 x^2 V/m. If electric potential at the origin is V(0) = +10 V, what is V(2.0 m)?",
       "choices": [
-        "positive 26.0 V (omits minus sign on int)",
-        "negative 16.0 V (drops initial V(0) = 10)",
-        "positive 2.0 V (uses E_x(2) instead of int)",
+        "positive 26.0 V",
+        "negative 16.0 V",
+        "positive 2.0 V",
         "negative 6.0 V"
       ],
       "answerIndex": 3,
@@ -22124,9 +22124,9 @@
       "prompt": "A uniformly charged solid insulating sphere of radius R and total charge +Q is fixed in space. A small particle of mass m and charge +q is released from rest at the exact CENTER (r = 0) and travels through a tiny radial tunnel to infinity. What is its final speed at infinity?",
       "choices": [
         "sqrt(3 k Q q / (m R))",
-        "sqrt(2 k Q q / (m R)) (uses surface V(R))",
-        "sqrt(k Q q / (m R)) (drops factor 3)",
-        "sqrt(6 k Q q / (m R)) (doubles center V)"
+        "sqrt(2 k Q q / (m R))",
+        "sqrt(k Q q / (m R))",
+        "sqrt(6 k Q q / (m R))"
       ],
       "answerIndex": 0,
       "rationale": "Center potential of a uniform solid insulating sphere is V(0) = (3/2) k Q / R; converting q V(0) into (1/2) m v^2 gives (1/2) m v^2 = (3/2) k Q q / R -> v = sqrt(3 k Q q / (m R)).",
@@ -22208,10 +22208,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Two free particles—Particle 1 (mass m, charge +q) and Particle 2 (mass 3 m, charge +q)—are released from rest at initial separation d. What is the final kinetic energy of the lighter Particle 1 at infinite separation?",
       "choices": [
-        "(1/2) k q^2 / d (splits energy equally)",
-        "(1/4) k q^2 / d (gives lighter less KE)",
+        "(1/2) k q^2 / d",
+        "(1/4) k q^2 / d",
         "(3/4) k q^2 / d",
-        "k q^2 / d (assumes heavy particle fixed)"
+        "k q^2 / d"
       ],
       "answerIndex": 2,
       "rationale": "Total available energy is U_i = k q^2 / d; momentum conservation gives equal opposite momenta p_1 = p_2, so K = p^2/(2 m) splits inversely with mass: K_1 = (3 / (1 + 3)) U_i = (3/4) k q^2 / d.",
@@ -22293,9 +22293,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform electric field points along +x with E_x = 400 V/m. A particle of charge +2.0 mC moves from (0, 0) to (0.50, 0.80) m. What is the change in electric potential energy Delta U = q Delta V?",
       "choices": [
-        "positive 0.40 J (reverses sign of Delta V)",
-        "negative 0.75 J (uses total distance 0.94 m)",
-        "negative 1.04 J (adds x and y coordinates)",
+        "positive 0.40 J",
+        "negative 0.75 J",
+        "negative 1.04 J",
         "negative 0.40 J"
       ],
       "answerIndex": 3,
@@ -22548,10 +22548,10 @@
       "cognitiveProcess": "argue",
       "prompt": "A thick spherical conducting shell (inner radius a, outer radius b) carries net charge +3 Q. A point charge -5 Q is suspended off-center inside its hollow cavity. At electrostatic equilibrium, what charges reside on the inner wall (r = a) and outer surface (r = b), and how are they distributed?",
       "choices": [
-        "Inner wall +5 Q (non-uniform); outer surface -2 Q (strictly uniform)",
-        "Inner wall +5 Q (uniform); outer surface -2 Q (non-uniform)",
-        "Inner wall -5 Q (non-uniform); outer surface +8 Q (uniform)",
-        "Inner wall +5 Q (non-uniform); outer surface +3 Q (uniform)"
+        "Inner wall +5 Q (non-uniform); outer surface -2 Q",
+        "Inner wall +5 Q (uniform); outer surface -2 Q",
+        "Inner wall -5 Q (non-uniform); outer surface +8 Q",
+        "Inner wall +5 Q (non-uniform); outer surface +3 Q"
       ],
       "answerIndex": 0,
       "rationale": "Gauss law inside the metal requires q_in = -(-5 Q) = +5 Q distributed non-uniformly near the off-center cavity charge to cancel its field; charge conservation leaves q_out = +3 Q - (+5 Q) = -2 Q, which spreads STRICTLY UNIFORMLY on the outer sphere (Faraday shielding!).",
@@ -22718,10 +22718,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Two distant conducting spheres of radii R_1 = 0.10 m and R_2 = 0.30 m carry initial charges Q_1 = +16 uC and Q_2 = 0 before being joined by a long thin wire. What is the ratio of their final surface charge densities sigma_1 / sigma_2?",
       "choices": [
-        "1/3 (scales density linearly with radius)",
-        "9.0 (squares inverse radius ratio)",
-        "1.0 (equal potential means equal sigma)",
-        "3.0 (smaller sphere has 3x higher sigma)"
+        "1/3",
+        "9.0",
+        "1.0",
+        "3.0"
       ],
       "answerIndex": 3,
       "rationale": "Equating potentials gives Q_1f / R_1 = Q_2f / R_2 (so Q_1f / Q_2f = 1/3); dividing by surface areas 4 pi R^2 yields sigma_1 / sigma_2 = (Q_1f / Q_2f)(R_2 / R_1)^2 = (1/3)(9) = R_2 / R_1 = 3.0.",
@@ -22803,10 +22803,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 4.0 uF capacitor charged to 30 V is disconnected from its battery and then connected in parallel with an uncharged 2.0 uF capacitor (positive to positive). How much electrostatic energy is dissipated during charge redistribution?",
       "choices": [
-        "1.20 mJ (reports surviving final energy)",
-        "1.80 mJ (reports full initial energy)",
+        "1.20 mJ",
+        "1.80 mJ",
         "0.60 mJ",
-        "0.00 mJ (assumes energy is conserved)"
+        "0.00 mJ"
       ],
       "answerIndex": 2,
       "rationale": "Initial Q = 120 uC and U_i = (1/2)(4 uF)(900) = 1.80 mJ; after sharing across C_eq = 6.0 uF, V_f = 120 / 6 = 20 V and U_f = (1/2)(6 uF)(400) = 1.20 mJ, so energy lost is 1.80 - 1.20 = 0.60 mJ.",
@@ -23058,10 +23058,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Three capacitors C_1 = 6 uF, C_2 = 3 uF, and C_3 = 4 uF are wired so C_1 and C_2 are in SERIES, and that series pair is in PARALLEL with C_3 across a 10 V battery. What is the total energy stored in the three-capacitor network?",
       "choices": [
-        "650 uJ (adds all three in parallel)",
-        "100 uJ (omits parallel branch C_3)",
+        "650 uJ",
+        "100 uJ",
         "300 uJ",
-        "600 uJ (forgets factor 1/2 in (1/2) C V^2)"
+        "600 uJ"
       ],
       "answerIndex": 2,
       "rationale": "Series pair gives C_{12} = (6*3)/(6+3) = 2 uF; parallel with C_3 = 4 uF yields C_eq = 6 uF; total stored energy is U = (1/2)(6 uF)(10^2) = 300 uJ.",
@@ -23143,10 +23143,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A parallel-plate air capacitor of plate separation d and initial capacitance C_0 has a neutral conducting copper slab of thickness d / 3 inserted parallel to the plates without touching either plate. What is the new capacitance C_new?",
       "choices": [
-        "3.0 C_0 (divides gap by 3 directly)",
-        "1.5 C_0 (3 C_0 / 2)",
-        "0.67 C_0 (reduces C by factor 2/3)",
-        "1.0 C_0 (claims neutral slab has no effect)"
+        "3.0 C_0",
+        "1.5 C_0",
+        "0.67 C_0",
+        "1.0 C_0"
       ],
       "answerIndex": 1,
       "rationale": "Inside the neutral conducting slab E = 0, so the effective air gap shrinks from d to d - d/3 = (2/3) d; thus C_new = eps_0 A / (2 d / 3) = (3/2) C_0 = 1.5 C_0 (equivalent to kappa -> infinity in one-third thickness).",
@@ -23228,9 +23228,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A parallel-plate capacitor (separation d, empty capacitance C_0) is filled with two stacked dielectric slabs of equal thickness d / 2: Slab 1 has kappa_1 = 2 and Slab 2 has kappa_2 = 6. What is the equivalent capacitance C_eq?",
       "choices": [
-        "4.0 C_0 (averages kappa_1 and kappa_2)",
-        "1.5 C_0 (omits factor 2 from half-gap d/2)",
-        "8.0 C_0 (adds 2 C_0 + 6 C_0 directly)",
+        "4.0 C_0",
+        "1.5 C_0",
+        "8.0 C_0",
         "3.0 C_0"
       ],
       "answerIndex": 3,
@@ -23313,10 +23313,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "An isolated parallel-plate capacitor holds charge Q_0 = 60 uC with capacitance C_0 = 5.0 uF (vacuum) when a dielectric slab with kappa = 3.0 is gently slid in to completely fill the gap. How much mechanical work W_field does the electric field do pulling the slab inward?",
       "choices": [
-        "negative 240 uJ (claims external push needed)",
-        "positive 720 uJ (uses constant-V energy rise)",
-        "positive 240 uJ (U drops from 360 to 120 uJ)",
-        "zero uJ (claims isolated Q_0 keeps U fixed)"
+        "negative 240 uJ",
+        "positive 720 uJ",
+        "positive 240 uJ",
+        "zero uJ"
       ],
       "answerIndex": 2,
       "rationale": "Initial energy is U_i = Q_0^2 / (2 C_0) = 3600 / 10 = 360 uJ; with Q_0 fixed and C_f = 3 C_0 = 15 uF, U_f = 360 / 3 = 120 uJ, so the fringing field pulls the slab inward doing positive work W_field = U_i - U_f = +240 uJ.",
@@ -23399,9 +23399,9 @@
       "prompt": "A long cylindrical copper wire of radius R carries non-uniform axial current density J(r) = J_0 (1 - r^2 / R^2) for 0 <= r <= R. What is the total current I carried by the wire?",
       "choices": [
         "(1/2) pi R^2 J_0",
-        "(2/3) pi R^2 J_0 (uses linear J_0 (r / R))",
-        "pi R^2 J_0 (multiplies J_0 by full area)",
-        "(1/4) pi R^2 J_0 (drops factor 2 in 2 pi r)"
+        "(2/3) pi R^2 J_0",
+        "pi R^2 J_0",
+        "(1/4) pi R^2 J_0"
       ],
       "answerIndex": 0,
       "rationale": "Integrating over concentric rings dA = 2 pi r dr gives I = 2 pi J_0 int_0^R (r - r^3 / R^2) dr = 2 pi J_0 [R^2 / 2 - R^2 / 4] = (1/2) pi R^2 J_0.",
@@ -23568,10 +23568,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A steady 6.0 A current flows through two joined copper wires in series: Wire A has radius 2.0 mm and Wire B has radius 1.0 mm. What is the ratio of electron drift speed in Wire B to Wire A (v_{d,B} / v_{d,A})?",
       "choices": [
-        "2.0 (scales inversely with radius r)",
-        "4.0 (scales inversely with r^2)",
-        "1/4 (assumes wider wire flows faster)",
-        "1.0 (equal current means equal v_d)"
+        "2.0",
+        "4.0",
+        "1/4",
+        "1.0"
       ],
       "answerIndex": 1,
       "rationale": "Series continuity requires equal current I = n e (pi r^2) v_d in both wires, so drift speed scales as 1 / r^2; halving radius quadruples drift speed to v_{d,B} / v_{d,A} = (2/1)^2 = 4.0.",
@@ -23653,10 +23653,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A battery of emf 18 V and internal resistance r = 1.5 ohm drives an external resistor R = 7.5 ohm. What is the terminal voltage V_term measured across the battery terminals?",
       "choices": [
-        "18.0 V (ignores internal voltage drop)",
+        "18.0 V",
         "15.0 V",
-        "3.0 V (reports internal drop I r alone)",
-        "21.0 V (adds I r instead of subtracting)"
+        "3.0 V",
+        "21.0 V"
       ],
       "answerIndex": 1,
       "rationale": "Circuit current is I = 18 / (7.5 + 1.5) = 2.0 A; terminal voltage is V_term = emf - I r = 18 - (2.0)(1.5) = 15.0 V (equal to I R = 2.0 * 7.5).",
@@ -23738,10 +23738,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A real DC source has open-circuit terminal voltage 24 V and short-circuit current 8.0 A when its terminals are shorted directly. What maximum possible power can this source deliver to any external resistor R_load?",
       "choices": [
-        "192 W (multiplies 24 V by 8.0 A)",
-        "96 W (forgets factor 4 in emf^2/(4r))",
-        "24 W (uses R_load = 6.0 ohm instead)",
-        "48 W (when R_load = 3.0 ohm)"
+        "192 W",
+        "96 W",
+        "24 W",
+        "48 W"
       ],
       "answerIndex": 3,
       "rationale": "Internal resistance is r = emf / I_sc = 24 / 8.0 = 3.0 ohm; by Maximum Power Transfer Theorem (R_load = r = 3.0 ohm), P_max = emf^2 / (4 r) = 576 / 12 = 48 W.",
@@ -23908,10 +23908,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A straight cylindrical carbon rod of length L = 2.0 m and uniform cross-sectional area A = 4.0 x 10^-4 m^2 has position-dependent resistivity rho(x) = rho_0 (1 + x / L) with rho_0 = 2.0 x 10^-3 ohm m. What is its total end-to-end resistance R?",
       "choices": [
-        "10.0 ohm (uses rho_0 constant everywhere)",
-        "20.0 ohm (uses maximum 2 rho_0 everywhere)",
+        "10.0 ohm",
+        "20.0 ohm",
         "15.0 ohm",
-        "7.5 ohm (forgets length factor L = 2.0 m)"
+        "7.5 ohm"
       ],
       "answerIndex": 2,
       "rationale": "Integrating thin slices in series yields R = (rho_0 / A) int_0^L (1 + x / L) dx = (rho_0 / A)(3 L / 2) = (2e-3 / 4e-4)(3.0) = 5 * 3.0 = 15.0 ohm.",
@@ -24078,10 +24078,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A ductile aluminum wire of initial length L and resistance 12 ohm is stretched uniformly at constant volume until its new length is 3 L. What is its new resistance?",
       "choices": [
-        "36 ohm (ignores cross-sectional thinning)",
-        "108 ohm (scales as L^2 at fixed volume)",
-        "4.0 ohm (divides resistance by 3 instead)",
-        "324 ohm (scales resistance as L^3)"
+        "36 ohm",
+        "108 ohm",
+        "4.0 ohm",
+        "324 ohm"
       ],
       "answerIndex": 1,
       "rationale": "Constant volume V = A L implies tripling L reduces cross-sectional area A to A / 3; therefore R_new = rho (3 L) / (A / 3) = 9 R_0 = 9(12) = 108 ohm.",
@@ -24163,10 +24163,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Inside a uniform ohmic wire of resistivity rho = 2.5 x 10^-8 ohm m, a steady axial electric field E = 0.050 V/m drives current. What is the current density magnitude J inside the wire?",
       "choices": [
-        "1.25 x 10^-9 A/m^2 (multiplies E by rho)",
-        "5.0 x 10^-7 A/m^2 (inverts J = E / rho)",
+        "1.25 x 10^-9 A/m^2",
+        "5.0 x 10^-7 A/m^2",
         "2.0 x 10^6 A/m^2",
-        "2.0 x 10^4 A/m^2 (misplaces power of ten)"
+        "2.0 x 10^4 A/m^2"
       ],
       "answerIndex": 2,
       "rationale": "Applying the microscopic vector Ohm relation E = rho J inside the uniform ohmic conductor solves directly to J = E / rho = 0.050 / (2.5 x 10^-8) = 2.0 x 10^6 A/m^2.",
@@ -24248,10 +24248,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A balanced Wheatstone bridge connects four resistors: top-left 4 ohm, top-right 8 ohm, bottom-left 6 ohm, bottom-right 12 ohm, with a 5 ohm bridge resistor spanning the midpoints across a 12 V supply. What current flows through the center 5 ohm bridge resistor?",
       "choices": [
-        "0.0 A (bridge midpoints share equal V)",
-        "0.8 A (treats 5 ohm in parallel with 12 V)",
-        "1.2 A (divides 6 V by 5 ohm erroneously)",
-        "0.4 A (assumes unbalanced 2 V gap)"
+        "0.0 A",
+        "0.8 A",
+        "1.2 A",
+        "0.4 A"
       ],
       "answerIndex": 0,
       "rationale": "Checking the resistance ratios gives 4 / 8 = 0.50 = 6 / 12, so both midpoints sit at identical potential 8.0 V (or 4.0 V depending on polarity) -> Delta V = 0 across the 5 ohm bridge resistor -> I = 0.0 A.",
@@ -24334,9 +24334,9 @@
       "prompt": "Two ideal batteries (15 V in series with 3.0 ohm, and 9.0 V in series with 6.0 ohm) both feed positive terminals into a common Node A connected to ground through a 6.0 ohm load resistor. Using Kirchhoff junction rule, what is the voltage V_A at Node A?",
       "choices": [
         "9.75 V",
-        "12.0 V (averages 15 V and 9 V directly)",
-        "7.50 V (drops the 9 V battery branch)",
-        "11.25 V (omits ground load branch 6 ohm)"
+        "12.0 V",
+        "7.50 V",
+        "11.25 V"
       ],
       "answerIndex": 0,
       "rationale": "Writing KCL at Node A: (V_A - 15)/3 + (V_A - 9)/6 + V_A/6 = 0 -> multiplying by 6 gives 2(V_A - 15) + (V_A - 9) + V_A = 0 -> 4 V_A = 39 -> V_A = 9.75 V.",
@@ -24418,10 +24418,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A symmetric resistor cube is wired from 12 identical 6.0 ohm resistors (one on each cube edge). By equipotential symmetry, what is the equivalent resistance between two diagonally opposite corners of the cube?",
       "choices": [
-        "6.0 ohm (claims single-edge R dominates)",
-        "18.0 ohm (adds three edges in series)",
-        "3.0 ohm (uses half of one edge R)",
-        "5.0 ohm ((5/6) R)"
+        "6.0 ohm",
+        "18.0 ohm",
+        "3.0 ohm",
+        "5.0 ohm"
       ],
       "answerIndex": 3,
       "rationale": "Current splits equally into 3 edges (R/3), then 6 middle edges in parallel (R/6), then 3 exit edges in parallel (R/3), giving R_eq = (1/3 + 1/6 + 1/3) R = (5/6)(6.0) = 5.0 ohm.",
@@ -24588,10 +24588,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "An RC charging circuit (V_0 = 20 V, R = 10 kOhm, C = 50 uF) closes its switch at t = 0 with C initially uncharged. At what time t does the instantaneous power delivered TO the capacitor P_C = i V_C reach its maximum?",
       "choices": [
-        "0.00 s (when current i(t) is largest)",
-        "0.50 ln(2) s (about 0.347 s, when V_C = 10 V)",
-        "0.50 s (exactly one time constant tau)",
-        "1.00 s (at two time constants 2 tau)"
+        "0.00 s",
+        "0.50 ln(2) s",
+        "0.50 s",
+        "1.00 s"
       ],
       "answerIndex": 1,
       "rationale": "Here tau = R C = 0.50 s and P_C(t) = (V_0^2 / R) e^(-t/tau)(1 - e^(-t/tau)); maximizing u(1 - u) occurs at u = e^(-t/tau) = 1/2 (V_C = V_0 / 2 = 10 V), giving t = tau ln(2) = 0.50 ln(2) ~ 0.347 s.",
@@ -24673,10 +24673,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A circuit has a 24 V ideal battery in series with R_1 = 4.0 ohm feeding a parallel combination of R_2 = 12 ohm and an initially uncharged C = 50 uF capacitor. What is the effective charging time constant tau after the switch closes?",
       "choices": [
-        "0.15 ms (using R_th = 3.0 ohm)",
-        "0.20 ms (uses series R_1 = 4.0 ohm alone)",
-        "0.60 ms (uses parallel R_2 = 12 ohm alone)",
-        "0.80 ms (adds R_1 + R_2 = 16 ohm)"
+        "0.15 ms",
+        "0.20 ms",
+        "0.60 ms",
+        "0.80 ms"
       ],
       "answerIndex": 0,
       "rationale": "Shorting the ideal 24 V battery places R_1 = 4 ohm and R_2 = 12 ohm IN PARALLEL across C, giving Thevenin resistance R_th = (4*12)/(4+12) = 3.0 ohm and tau = R_th C = (3.0)(50e-6) = 0.15 ms.",
@@ -24758,10 +24758,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "In the circuit above (24 V battery, series R_1 = 4.0 ohm, parallel R_2 = 12 ohm and initially uncharged C = 50 uF), what is the steady-state charge Q_inf stored on the capacitor as t approaches infinity?",
       "choices": [
-        "1200 uC (assumes V_C reaches full 24 V)",
-        "300 uC (uses R_1 voltage drop 6 V)",
-        "900 uC (V_C approaches 18 V)",
-        "0 uC (claims steady-state open C holds 0)"
+        "1200 uC",
+        "300 uC",
+        "900 uC",
+        "0 uC"
       ],
       "answerIndex": 2,
       "rationale": "At steady state no current enters C, so R_1 and R_2 form a voltage divider with V_C(inf) = 24 * (12 / (4 + 12)) = 18 V; thus Q_inf = C V_C = (50 uF)(18 V) = 900 uC.",
@@ -24843,10 +24843,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A capacitor C = 20 uF initially charged to V_0 = 100 V discharges through a 500 ohm resistor (tau = 10 ms). How much thermal energy is dissipated in the resistor during the FIRST time constant (0 <= t <= tau)?",
       "choices": [
-        "63.2 mJ (uses charge fraction 1 - e^-1)",
-        "86.5 mJ (fraction 1 - e^-2 of U_0)",
-        "13.5 mJ (reports remaining energy at tau)",
-        "100 mJ (assumes 100% dissipates by tau)"
+        "63.2 mJ",
+        "86.5 mJ",
+        "13.5 mJ",
+        "100 mJ"
       ],
       "answerIndex": 1,
       "rationale": "Initial energy is U_0 = (1/2)(20 uF)(100^2) = 100 mJ; at t = tau, V(tau) = V_0 e^-1 so remaining energy is U_0 e^-2 = 13.53 mJ, meaning 100(1 - e^-2) = 86.5 mJ has already turned to heat!",
@@ -25523,10 +25523,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A flat rectangular coil of 50 turns, area 0.020 m^2, carrying current 3.0 A rotates freely in a uniform magnetic field B = 0.50 T from stable equilibrium (theta = 0) to unstable equilibrium (theta = 180 degrees). How much external work is required?",
       "choices": [
-        "3.0 J (2 mu B)",
-        "1.5 J (reports mu B from 0 to 90 deg)",
-        "0.0 J (claims static B does zero work)",
-        "0.06 J (forgets N = 50 turns in mu)"
+        "3.0 J",
+        "1.5 J",
+        "0.0 J",
+        "0.06 J"
       ],
       "answerIndex": 0,
       "rationale": "Magnetic dipole moment is mu = N I A = 50(3.0)(0.020) = 3.0 A m^2; rotating from U(0) = -mu B = -1.5 J to U(180) = +mu B = +1.5 J requires external work Delta U = 2 mu B = 2(3.0)(0.50) = 3.0 J.",
@@ -25778,10 +25778,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A Helmholtz pair consists of two identical circular coils of radius R and N turns each carrying current I in the same sense, separated axially by distance R. What is the magnetic field magnitude at the exact midpoint (z = R / 2 from each coil)?",
       "choices": [
-        "mu_0 N I / R (uses center of both coils)",
-        "(8 / (5 sqrt(5))) (mu_0 N I / R)",
-        "(1 / (2 sqrt(2))) (mu_0 N I / R) (uses z = R)",
-        "(4 / (5 sqrt(5))) (mu_0 N I / R) (one coil)"
+        "mu_0 N I / R",
+        "(8 / (5 sqrt(5)))",
+        "(1 / (2 sqrt(2))) (mu_0 N I / R)",
+        "(4 / (5 sqrt(5))) (mu_0 N I / R)"
       ],
       "answerIndex": 1,
       "rationale": "Each coil contributes B_1 = mu_0 N I R^2 / (2 (R^2 + R^2/4)^(3/2)) = (4 / (5 sqrt(5))) mu_0 N I / R; adding both identical reinforcing coils doubles this to (8 / (5 sqrt(5))) mu_0 N I / R (~ 0.7155 mu_0 N I / R).",
@@ -25863,10 +25863,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Three long parallel wires lie in the xy-plane at x = 0 (carrying I_1 = +4 A out of page), x = 0.10 m (carrying I_2 = +2 A out of page), and x = 0.20 m (carrying I_3 = -4 A into page). What is the net magnetic force per unit length on the middle wire I_2?",
       "choices": [
-        "0.0 N/m (claims outer wires cancel)",
+        "0.0 N/m",
         "1.6 x 10^-5 N/m toward negative x",
-        "3.2 x 10^-5 N/m toward negative x (left)",
-        "3.2 x 10^-5 N/m toward positive x (right)"
+        "3.2 x 10^-5 N/m toward negative x",
+        "3.2 x 10^-5 N/m toward positive x"
       ],
       "answerIndex": 2,
       "rationale": "Left wire (+4 A, parallel) ATTRACTS middle wire (+2 A) leftward with (mu_0)(4)(2)/(2 pi * 0.10) = 1.6e-5 N/m; right wire (-4 A, antiparallel) REPELS middle wire leftward with equal 1.6e-5 N/m; total is 3.2e-5 N/m leftward!",
@@ -26033,10 +26033,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A long solid cylindrical wire of radius R carries non-uniform axial current density J(r) = J_0 (r / R)^2 for 0 <= r <= R. What is the magnetic field ratio B(R / 2) / B(R)?",
       "choices": [
-        "1/8 (0.125)",
-        "1/2 (uses uniform current density J_0)",
-        "1/4 (uses linear density J_0 (r / R))",
-        "1/16 (forgets division by 2 pi r in Ampere)"
+        "1/8",
+        "1/2",
+        "1/4",
+        "1/16"
       ],
       "answerIndex": 0,
       "rationale": "Integrating I_enc(r) = int_0^r J_0 (u/R)^2 (2 pi u du) scales strictly as r^4; dividing by 2 pi r gives B(r) proportional to r^3, so B(R/2) / B(R) = (1/2)^3 = 1/8.",
@@ -26288,10 +26288,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "An ideal toroidal coil has N = 600 turns, inner radius r_1 = 0.08 m, outer radius r_2 = 0.12 m, and current I = 2.0 A. What is the ratio of maximum magnetic field inside the toroid core to minimum magnetic field inside the core (B_max / B_min)?",
       "choices": [
-        "1.00 (assumes uniform field like solenoid)",
-        "1.50 (B_max at inner radius r_1 = 0.08 m)",
-        "2.25 (squares radius ratio (0.12/0.08)^2)",
-        "0.67 (places B_max at outer radius r_2)"
+        "1.00",
+        "1.50",
+        "2.25",
+        "0.67"
       ],
       "answerIndex": 1,
       "rationale": "Inside a toroid Ampere law gives B(r) = mu_0 N I / (2 pi r), which peaks at the smallest radius r_1 = 0.08 m and is weakest at r_2 = 0.12 m; thus B_max / B_min = r_2 / r_1 = 0.12 / 0.08 = 1.50.",
@@ -26374,9 +26374,9 @@
       "prompt": "A long straight wire carrying steady current I lies in the plane of a rectangular loop of width w and height 3 a, with its near edge parallel to the wire at distance a and far edge at 4 a. What is the magnetic flux Phi_B through the loop?",
       "choices": [
         "(mu_0 I w / (2 pi)) ln(4)",
-        "(mu_0 I w / (2 pi)) ln(3) (uses width 3 a)",
-        "(mu_0 I w / (2 pi)) (3/4) (uses uniform B)",
-        "(mu_0 I w / (2 pi)) ln(2) (halves ratio)"
+        "(mu_0 I w / (2 pi)) ln(3)",
+        "(mu_0 I w / (2 pi)) (3/4)",
+        "(mu_0 I w / (2 pi)) ln(2)"
       ],
       "answerIndex": 0,
       "rationale": "Integrating B(r) = mu_0 I / (2 pi r) across thin strips w dr from r = a to r = 4 a yields Phi_B = (mu_0 I w / (2 pi)) int_a^{4a} dr / r = (mu_0 I w / (2 pi)) ln(4).",
@@ -26458,10 +26458,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A non-uniform magnetic field B(x) = 2.0 x^2 T (+z) passes through a flat square loop spanning 0 <= x <= 0.50 m and 0 <= y <= 0.50 m in the xy-plane. What is the total magnetic flux through the square?",
       "choices": [
-        "0.125 Wb (uses peak field B(0.5) * area)",
-        "1/12 Wb (drops 1/3 integral factor)",
-        "1/24 Wb (about 0.0417 Wb)",
-        "1/16 Wb (uses midpoint B(0.25) * area)"
+        "0.125 Wb",
+        "1/12 Wb",
+        "1/24 Wb",
+        "1/16 Wb"
       ],
       "answerIndex": 2,
       "rationale": "Integrating vertical strips dA = 0.50 dx gives Phi_B = int_0^{0.5} (2.0 x^2)(0.50 dx) = [x^3 / 3]_0^{0.5} = (1/8) / 3 = 1/24 Wb ~ 0.0417 Wb.",
@@ -26543,10 +26543,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A circular loop of radius R = 0.20 m rotates at constant angular frequency omega = 25 rad/s about a diameter perpendicular to a uniform magnetic field B = 0.40 T. What is the peak induced emf magnitude in a single turn?",
       "choices": [
-        "0.050 pi V (omits angular speed omega)",
-        "0.40 pi V (about 1.26 V)",
-        "0.80 pi V (doubles area pi R^2)",
-        "0.20 pi V (inserts spurious factor 1/2)"
+        "0.050 pi V",
+        "0.40 pi V",
+        "0.80 pi V",
+        "0.20 pi V"
       ],
       "answerIndex": 1,
       "rationale": "Flux is Phi_B(t) = B (pi R^2) cos(omega t), so peak induced emf is emf_max = B A omega = (0.40)(pi * 0.04)(25) = 0.40 pi ~ 1.26 V.",
@@ -26628,9 +26628,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A single circular loop of area A = 0.25 m^2 and resistance R = 2.0 ohm sits perpendicular to a decaying magnetic field B(t) = 0.80 e^(-5 t) T for t >= 0. What total electric charge Q_tot circulates around the loop from t = 0 to infinity?",
       "choices": [
-        "0.50 C (multiplies flux by decay rate 5)",
-        "0.20 C (forgets to divide by R = 2.0 ohm)",
-        "0.02 C (divides by decay rate 5 twice)",
+        "0.50 C",
+        "0.20 C",
+        "0.02 C",
         "0.10 C"
       ],
       "answerIndex": 3,
@@ -26798,10 +26798,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A conducting rod of length L = 0.60 m pivots about one end at constant angular speed omega = 20 rad/s in a uniform perpendicular magnetic field B = 0.50 T. What potential difference exists between the center midpoint (r = L/2) and the outer tip (r = L)?",
       "choices": [
-        "1.35 V (3/4 of total 1.80 V emf)",
-        "0.90 V (assumes uniform V drop along rod)",
-        "1.80 V (reports full pivot-to-tip emf)",
-        "0.45 V (reports inner pivot-to-mid emf)"
+        "1.35 V",
+        "0.90 V",
+        "1.80 V",
+        "0.45 V"
       ],
       "answerIndex": 0,
       "rationale": "Integrating v(r) B dr = omega B r dr from L/2 to L gives (1/2) B omega (L^2 - L^2/4) = (3/8) B omega L^2 = (3/8)(0.50)(20)(0.36) = 1.35 V (three-quarters of the full 1.80 V!).",
@@ -27138,10 +27138,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform cylindrical magnetic field region of radius R = 0.30 m ramps at dB/dt = 2.0 T/s. An electron (charge -e) is momentarily at rest at r = 0.30 m on the boundary. What initial electrostatic-equivalent force magnitude F = e E acts on it?",
       "choices": [
-        "9.6 x 10^-20 N (drops factor 1/2 in E)",
-        "0.0 N (claims magnetic field pushes v=0)",
-        "2.4 x 10^-20 N (divides by 4 instead of 2)",
-        "4.8 x 10^-20 N (tangent to boundary)"
+        "9.6 x 10^-20 N",
+        "0.0 N",
+        "2.4 x 10^-20 N",
+        "4.8 x 10^-20 N"
       ],
       "answerIndex": 3,
       "rationale": "At r = R = 0.30 m, induced tangential electric field is E = (R/2)|dB/dt| = (0.15)(2.0) = 0.30 V/m, exerting force F = e E = (1.6 x 10^-19)(0.30) = 4.8 x 10^-20 N.",
@@ -27223,10 +27223,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "An ideal solenoid has self-inductance L_0. If its total number of turns N is doubled (2 N) AND its length l is doubled (2 l) while its cross-sectional area A stays fixed, what is its new self-inductance L_new?",
       "choices": [
-        "2 L_0 (doubles because L = mu_0 N^2 A / l)",
-        "4 L_0 (tracks N^2 while ignoring 2 l)",
-        "1 L_0 (claims constant n = N/l fixes L)",
-        "0.5 L_0 (inverts N^2 and l scaling)"
+        "2 L_0",
+        "4 L_0",
+        "1 L_0",
+        "0.5 L_0"
       ],
       "answerIndex": 0,
       "rationale": "Using L = mu_0 N^2 A / l = mu_0 n^2 A l, doubling both N and l keeps turn density n = N / l constant while doubling volume A l, so L_new = (2^2 / 2) L_0 = 2 L_0.",
@@ -27308,10 +27308,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A long coaxial cable of length l has inner wire radius a and outer sheath radius b, carrying opposite current I. Neglecting interior wire flux, what is its self-inductance per unit length L / l?",
       "choices": [
-        "(mu_0 / (4 pi)) ln(b / a) (adds factor 1/2)",
-        "(mu_0 / (2 pi)) (b - a) / a (skips log)",
+        "(mu_0 / (4 pi)) ln(b / a)",
+        "(mu_0 / (2 pi)) (b - a) / a",
         "(mu_0 / (2 pi)) ln(b / a)",
-        "mu_0 (b^2 - a^2) / a^2 (uses solenoid)"
+        "mu_0 (b^2 - a^2) / a^2"
       ],
       "answerIndex": 2,
       "rationale": "Magnetic flux between a and b per unit length is Phi_B / l = int_a^b (mu_0 I / (2 pi r)) dr = (mu_0 I / (2 pi)) ln(b / a), dividing by I gives L / l = (mu_0 / (2 pi)) ln(b / a).",
@@ -27648,10 +27648,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "In a simple series LR growth circuit (emf = 20 V, R = 10 ohm, L = 0.50 H), at what time t does the instantaneous rate of magnetic energy storage dU_L/dt reach its maximum value?",
       "choices": [
-        "0.050 ln(2) s (about 0.0347 s, when I = 1.0 A)",
-        "0.000 s (when V_L = 20 V is largest)",
-        "0.050 s (at one full time constant tau)",
-        "infinity (when I = 2.0 A is largest)"
+        "0.050 ln(2) s",
+        "0.000 s",
+        "0.050 s",
+        "infinity"
       ],
       "answerIndex": 0,
       "rationale": "Here tau = L / R = 0.050 s and dU_L/dt = I V_L = (emf^2 / R)(1 - e^(-t/tau)) e^(-t/tau), which peaks at e^(-t/tau) = 1/2 (I = I_max / 2 = 1.0 A), giving t = tau ln(2) = 0.050 ln(2) ~ 0.0347 s.",
@@ -27734,9 +27734,9 @@
       "prompt": "A series LR circuit has emf = 15 V, R = 5.0 ohm, and L = 0.25 H. At the instant when the circuit current is I = 1.8 A during growth, what is the current rate of change dI/dt?",
       "choices": [
         "24 A/s",
-        "60 A/s (uses full 15 V across inductor)",
-        "36 A/s (uses resistor drop 9.0 V in L)",
-        "12 A/s (divides 6.0 V by 0.50 instead)"
+        "60 A/s",
+        "36 A/s",
+        "12 A/s"
       ],
       "answerIndex": 0,
       "rationale": "Kirchhoff loop rule gives emf - I R = L dI/dt -> 15 - (1.8)(5.0) = 6.0 V = (0.25 H)(dI/dt) -> dI/dt = 6.0 / 0.25 = 24 A/s.",
@@ -27903,10 +27903,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "In an ideal oscillating LC circuit, at an instant when the capacitor holds 60% of its maximum charge (q = 0.60 Q_max), what fraction of the total circuit energy is currently stored in the INDUCTOR magnetic field?",
       "choices": [
-        "40% (subtracts 0.60 linearly from 1)",
-        "36% (reports capacitor energy fraction)",
-        "64% (0.64 U_tot)",
-        "80% (reports current fraction I / I_max)"
+        "40%",
+        "36%",
+        "64%",
+        "80%"
       ],
       "answerIndex": 2,
       "rationale": "Capacitor energy fraction is U_C / U_tot = (q / Q_max)^2 = 0.60^2 = 0.36 (36%); by conservation of LC energy, the remaining 1 - 0.36 = 0.64 (64%) resides in the inductor magnetic field.",
@@ -27988,10 +27988,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A circular parallel-plate capacitor of plate radius R = 0.10 m is being charged by a steady wire current I = 5.0 A. Inside the gap between the plates at radial distance r = R / 2 = 0.05 m from the central axis, what is the induced magnetic field magnitude B(r)?",
       "choices": [
-        "0.0 T (claims zero real current in gap)",
-        "5.0 x 10^-6 T (half of edge field B(R))",
-        "1.0 x 10^-5 T (uses full I at r = 0.05 m)",
-        "2.5 x 10^-6 T (scales B as (r / R)^2)"
+        "0.0 T",
+        "5.0 x 10^-6 T",
+        "1.0 x 10^-5 T",
+        "2.5 x 10^-6 T"
       ],
       "answerIndex": 1,
       "rationale": "Uniform displacement current density inside the gap gives enclosed I_d(r) = I (r / R)^2 = 5.0(1/4) = 1.25 A; Ampere-Maxwell law gives B(r) = mu_0 I_d(r) / (2 pi r) = (2e-7)(1.25)/(0.05) = 5.0 x 10^-6 T (scaling linearly with r).",

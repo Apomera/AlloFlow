@@ -90,8 +90,9 @@ describe('Praxis Educational Leadership 5412 diagnostic bank', () => {
     expect(correct('MTSS relate to special-education evaluation')).toContain('must not delay or deny a full individual evaluation');
     expect(correct('identifiable student records')).toContain('minimum necessary information');
     expect(correct('K-12 cybersecurity leadership responsibility')).toContain('multifactor authentication');
-    expect(correct('high-quality emergency operations plan')).toContain('emergency operations plan');
-    expect(correct('discrimination or retaliation')).toContain('protect against retaliation');
+    // 3886848bbf shortened this key (answer-length cue) to a "site-specific emergency framework".
+    expect(correct('high-quality emergency operations plan')).toContain('site-specific emergency framework covering risks, roles, access, reunification, drills, and recovery');
+    expect(correct('discrimination or retaliation')).toContain('protect against reprisal'); // same 3886848bbf rewording
     expect(correct('personal financial conflict')).toContain('Disclose the interest');
   });
 

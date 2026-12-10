@@ -10,7 +10,8 @@ describe('shared ErrorBoundary accessibility', () => {
 
   it('keeps retry operable and visibly focused without submitting a parent form', () => {
     expect(source).toContain('<button\n                type="button"');
-    expect(source).toContain('focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2');
+    // 1f75aef80a: focus-visible variants, ring darkened to red-700.
+    expect(source).toContain('focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2');
   });
 
   it('hides decorative icons and honors reduced motion', () => {

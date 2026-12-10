@@ -2604,7 +2604,8 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                 : t('stem.datastudio.mode_charts_on', 'Chart builder mode.'));
             }
           };
-          var modeSwitcher = React.createElement("div", {
+          // onHero: inside the dark hero header. Off it (regression mode) the row sits on the plain tool surface.
+          var makeModeSwitcher = function (onHero) { return React.createElement("div", {
             className: "flex items-center gap-2 flex-wrap mt-2",
             role: "group", "aria-label": t('stem.datastudio.mode_group', 'Choose a workspace')
           },
@@ -2617,14 +2618,16 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                 type: 'button',
                 style: isContrast
                   ? { minHeight: 40, whiteSpace: "normal", overflowWrap: "anywhere", background: '#000000', color: on ? '#00ff00' : '#ffff00', border: '2px solid ' + (on ? '#00ff00' : '#ffff00') }
-                  : { minHeight: 40, whiteSpace: "normal", overflowWrap: "anywhere", background: on ? '#ffffff' : 'rgba(2,6,23,0.34)', color: on ? '#0c4a6e' : '#f0fdfa', border: '1px solid ' + (on ? '#ffffff' : 'rgba(255,255,255,0.35)') },
+                  : onHero ? { minHeight: 40, whiteSpace: "normal", overflowWrap: "anywhere", background: on ? '#ffffff' : 'rgba(2,6,23,0.34)', color: on ? '#0c4a6e' : '#f0fdfa', border: '1px solid ' + (on ? '#ffffff' : 'rgba(255,255,255,0.35)') }
+                  : { minHeight: 40, whiteSpace: "normal", overflowWrap: "anywhere", background: on ? '#0e7490' : (isDark ? '#1e293b' : '#ffffff'), color: on ? '#ffffff' : (isDark ? '#f8fafc' : '#0f172a'), border: '1px solid ' + (on ? '#0e7490' : (isDark ? '#475569' : '#0e7490')) },
                 key: m.id,
                 onClick: function () { if (!on) switchMode(m.id); },
                 "aria-pressed": on,
                 className: "px-3 py-1.5 rounded-xl text-xs font-bold transition-colors"
               }, m.label);
             })
-          );
+          ); };
+          var modeSwitcher = makeModeSwitcher(true);
 
           var plHandoffActive = (d.fromTool === 'particleLab3d' || String(d.dataSource || '').indexOf('particleLab3d') === 0);
           var plHandoffKey = String(d.handoffId || (plHandoffActive ? ((d.dataSource || 'particleLab3d') + ':' + (d.chartTitle || '')) : ''));
@@ -2705,7 +2708,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                     className: "px-3 py-1.5 rounded-lg text-xs font-bold border bg-white text-slate-700 border-slate-300 hover:bg-slate-50",
                     "aria-label": t('stem.datastudio.back', 'Back')
                   }, t('stem.datastudio.back_2', '← Back')),
-                  modeSwitcher
+                  makeModeSwitcher(false)
                 ),
                 particleHandoffBanner,
                 _plotter.render(Object.assign({}, ctx, { embedded: true }))

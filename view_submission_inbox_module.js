@@ -2756,6 +2756,21 @@ function siIsKnownFreeformKey(key, suffix) {
   if (/:applied:(?!selfcheck-[^:]+:rating$)[^:]+$/.test(key)) return true;
   return false;
 }
+var SI_NOTES_AI_GRADING_KEY = "alloflow_inbox_notes_ai_grading";
+function siNotesAiGradingOn() {
+  try {
+    return localStorage.getItem(SI_NOTES_AI_GRADING_KEY) === "1";
+  } catch (e) {
+    return false;
+  }
+}
+function siSetNotesAiGrading(on) {
+  try {
+    if (on) localStorage.setItem(SI_NOTES_AI_GRADING_KEY, "1");
+    else localStorage.removeItem(SI_NOTES_AI_GRADING_KEY);
+  } catch (e) {
+  }
+}
 function siResponseRequiresManualReview(entry) {
   if (!entry) return true;
   if (entry.isSelfCheck === true || siIsSelfCheckResponse(entry.key, entry.responseType, entry.questionType)) return false;
@@ -2766,6 +2781,7 @@ function siResponseRequiresManualReview(entry) {
   var prevPart = keyParts.length ? keyParts[keyParts.length - 1] : "";
   var isAppliedField = /:applied:(?!selfcheck-[^:]+:rating$)[^:]+$/.test(key);
   var isNoteFreeform = /:note:(?:summary|connections|own-notes|hypothesis|data|analysis|conclusion|favorite-?line|thinkings?|connection|question|lab:[a-z0-9-]+|reading:(?:favorite-?line|thinkings?|connection|question)|(?:notes|response|answer|cue|quote|outline):\d+)$/.test(key);
+  if (isNoteFreeform && !siNotesAiGradingOn()) return true;
   if (key.indexOf("allo-mcq:") === 0) return true;
   if (!isAppliedField && !isNoteFreeform && SI_STRUCTURED_RESPONSE_SUFFIXES.indexOf(suffix) >= 0) return true;
   if (/^\d+$/.test(suffix) && (prevPart === "match" || prevPart === "order")) return true;
@@ -4758,6 +4774,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     standards: typeof standardsInput === "string" ? standardsInput : ""
   }));
   const [globalRubricOpen, setGlobalRubricOpen] = useState(false);
+  const [notesAiGrading, setNotesAiGrading] = useState(() => siNotesAiGradingOn());
   const [bulkGrading, setBulkGrading] = useState(false);
   const [bulkProgress, setBulkProgress] = useState({ current: 0, total: 0 });
   const [queueSearch, setQueueSearch] = useState("");
@@ -7428,6 +7445,16 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                 { style: { fontSize: "0.78rem", color: "#475569" } },
                 tr('This rubric is used by "Grade entire queue" and as the default for each per-submission Grade button. Per-submission rubrics still override the global one when set.')
               ),
+              /* @__PURE__ */ React.createElement(
+                "label",
+                { "data-si-notes-ai-grading": "true", style: { display: "flex", alignItems: "center", gap: 8, marginTop: 8, minHeight: 44, fontSize: "0.82rem", color: "#3730a3", fontWeight: 600, cursor: "pointer" } },
+                /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: notesAiGrading, onChange: (e) => {
+                  const on = !!e.target.checked;
+                  siSetNotesAiGrading(on);
+                  setNotesAiGrading(on);
+                }, style: { width: 20, height: 20, flexShrink: 0 } }),
+                _alloS2T("submission_inbox.ui.notes_ai_grading", "Include typed study notes in AI grading (off: you review notes yourself)")
+              ),
               // Named preset library — save/load named rubric+anchor sets across sessions
               /* @__PURE__ */ React.createElement(
                 "div",
@@ -7590,7 +7617,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                   style: { minHeight: 44, display: "inline-flex", alignItems: "center", gap: 8, background: "transparent", border: "none", cursor: "pointer", padding: "4px 0", fontWeight: 700, color: "#166534", fontSize: "0.9rem" }
                 },
                 tr("\u{1F4CA} Gradebook"),
-                /* @__PURE__ */ React.createElement("span", { style: { display: "inline-block", padding: "1px 8px", borderRadius: 999, background: "#bbf7d0", color: "#166534", fontSize: "0.7rem", fontWeight: 700 } }, gradebookEntries.length + " saved"),
+                /* @__PURE__ */ React.createElement("span", { style: { display: "inline-block", padding: "1px 8px", borderRadius: 999, border: "1px solid currentColor", color: "inherit", fontSize: "0.7rem", fontWeight: 700 } }, gradebookEntries.length + " saved"),
                 /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { fontSize: "0.75rem", fontWeight: 600, color: "#15803d" } }, gradebookOpen ? "\u25BE" : "\u25B8")
               ),
               gradebookEntries.length > 0 && /* @__PURE__ */ React.createElement(

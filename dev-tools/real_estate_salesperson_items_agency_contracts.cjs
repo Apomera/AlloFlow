@@ -1008,8 +1008,8 @@ const REAL_ESTATE_ITEMS_PART2 = [
 
   mk(4, '4.5', 'RE4', 'medium', 'apply',
     'A strip shopping center produces $144,000 in annual Net Operating Income (NOI) and is valued using an 8.0% market capitalization rate. If market cap rates tighten (drop) to 6.0% while NOI stays $144,000, how much does the building’s value change?',
-    'Rises by $600,000 ($1.8M -> $2.4M)',
-    ['Drops by $600,000 ($2.4M -> $1.8M)', 'Drops by $288,000 (multiplying rate)', 'Stays unchanged at $1,800,000'],
+    'Rises by $600,000',
+    ['Drops by $600,000', 'Drops by $288,000', 'Stays unchanged at $1,800,000'],
     'At 8.0%: V = $144,000 / 0.08 = $1,800,000. At 6.0%: V = $144,000 / 0.06 = $2,400,000. Lower cap rate inversely raises value by $600,000!',
     ['Cap rates and values move INVERSELY—a lower cap rate raises property value rather than reducing it.', 'Multiplying NOI by cap rate instead of dividing NOI / Cap Rate breaks the IRV valuation triangle.', 'Changing the market capitalization rate by 200 basis points dramatically alters capitalized commercial property value.'],
     () => {
@@ -1067,16 +1067,16 @@ const REAL_ESTATE_ITEMS_PART2 = [
 
   mk(4, '4.5', 'RE4', 'medium', 'apply',
     'An investor buys a residential rental fourplex for $660,000, of which $110,000 is allocated to land and $550,000 to the building improvements. Using IRS 27.5-year residential straight-line depreciation, what is the annual depreciation deduction?',
-    '$20,000 annual depreciation ($550k / 27.5)',
-    ['$24,000 (depreciated land too — illegal)', '$14,103 (used 39-yr commercial life)', '$5,500 (used 100-year schedule)'],
+    '$20,000 annual depreciation',
+    ['$24,000', '$14,103', '$5,500'],
     'NEVER depreciate land! Divide building improvement basis ($550,000) by 27.5 years (IRS residential rental recovery period): $550,000 / 27.5 = $20,000/year.',
     ['$24,000 divides the full $660,000 including $110,000 of non-depreciable raw land—strictly prohibited by IRS rules.', '$14,103 divides by 39 years, which applies strictly to COMMERCIAL/nonresidential buildings rather than a residential fourplex.', '$5,500 divides by 100 years instead of the statutory 27.5-year IRS residential depreciation period.'],
     () => assertClose(550000 / 27.5, 20000, 0.01, 'd4-dep-20k')),
 
   mk(4, '4.5', 'RE4', 'medium', 'apply',
     'An investor purchases a commercial retail plaza for $1,180,000 ($400,000 land; $780,000 building improvements). Using IRS 39-year commercial straight-line depreciation, what is the annual tax depreciation deduction?',
-    '$20,000 annual depreciation ($780k / 39)',
-    ['$28,364 (used 27.5-yr residential life)', '$30,256 (depreciated land illegally)', '$10,000 (half-year flat guess)'],
+    '$20,000 annual depreciation',
+    ['$28,364', '$30,256', '$10,000'],
     'Divide commercial building improvement basis ($780,000, excluding $400,000 land) by the IRS 39-year nonresidential recovery period: $780,000 / 39 = $20,000/year.',
     ['$28,364 uses the 27.5-year residential schedule rather than the mandatory 39-year commercial recovery life.', '$30,256 improperly includes $400,000 of non-depreciable land in the depreciation base.', '$10,000 understates the annual $780,000 / 39 = $20,000 commercial straight-line deduction by half.'],
     () => assertClose(780000 / 39, 20000, 0.01, 'd4-dep-comm-20k')),

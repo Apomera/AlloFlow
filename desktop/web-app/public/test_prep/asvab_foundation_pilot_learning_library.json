@@ -5567,7 +5567,63 @@
         "https://www.officialasvab.com/applicants/subtests/",
         "https://www.officialasvab.com/applicants/scores/",
         "https://www.todaysmilitary.com/joining-eligibility/asvab-test"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "matrix",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "a1",
+            "label": "AFQT Composite: 2×VE (WK + PC) + AR + MK (Verbal counts DOUBLE; NO calculator allowed!)"
+          },
+          {
+            "id": "a2",
+            "label": "Motion & Work: Opposite=R1+R2 | Chase=R1−R2 | Avg Speed=2AB/(A+B) | Work Pair T=(AB)/(A+B)"
+          },
+          {
+            "id": "a3",
+            "label": "Percents & Interest: %Change=(New−Old)/Old | Chain Discounts=(1−d1)(1−d2) | Simple Interest I=Prt (t in yrs)"
+          },
+          {
+            "id": "a4",
+            "label": "Unit Conversions: 1 yd=3 ft | 1 yd²=9 ft² | 1 yd³=27 ft³ | 1 mi=5,280 ft | 1 gal=4 qt=8 pt=16 cups"
+          }
+        ],
+        "edges": [
+          {
+            "from": "a1",
+            "to": "a2",
+            "label": "Core AFQT quantitative reasoning",
+            "id": "e1"
+          },
+          {
+            "from": "a3",
+            "to": "a4",
+            "label": "Applied military logistics math",
+            "id": "e2"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "shortAlt": "Text-accessible decision table linking AFQT = 2*VE + AR + MK with D=RT, combined work-rate, percent-change, and sq/cu yard conversion formulas.",
+        "longDescription": "AFQT Composite: 2×VE (WK + PC) + AR + MK (Verbal counts DOUBLE; NO calculator allowed!) | Motion & Work: Opposite=R1+R2 | Chase=R1−R2 | Avg Speed=2AB/(A+B) | Work Pair T=(AB)/(A+B) | Percents & Interest: %Change=(New−Old)/Old | Chain Discounts=(1−d1)(1−d2) | Simple Interest I=Prt (t in yrs) | Unit Conversions: 1 yd=3 ft | 1 yd²=9 ft² | 1 yd³=27 ft³ | 1 mi=5,280 ft | 1 gal=4 qt=8 pt=16 cups",
+        "textEquivalent": [
+          "AFQT Composite: 2×VE (WK + PC) + AR + MK (Verbal counts DOUBLE; NO calculator allowed!)",
+          "Motion & Work: Opposite=R1+R2 | Chase=R1−R2 | Avg Speed=2AB/(A+B) | Work Pair T=(AB)/(A+B)",
+          "Percents & Interest: %Change=(New−Old)/Old | Chain Discounts=(1−d1)(1−d2) | Simple Interest I=Prt (t in yrs)",
+          "Unit Conversions: 1 yd=3 ft | 1 yd²=9 ft² | 1 yd³=27 ft³ | 1 mi=5,280 ft | 1 gal=4 qt=8 pt=16 cups",
+          "AFQT Composite: 2×VE (WK + PC) + AR + MK (Verbal counts DOUBLE; NO calculator allowed!) -> Motion & Work: Opposite=R1+R2 | Chase=R1−R2 | Avg Speed=2AB/(A+B) | Work Pair T=(AB)/(A+B): Core AFQT quantitative reasoning",
+          "Percents & Interest: %Change=(New−Old)/Old | Chain Discounts=(1−d1)(1−d2) | Simple Interest I=Prt (t in yrs) -> Unit Conversions: 1 yd=3 ft | 1 yd²=9 ft² | 1 yd³=27 ft³ | 1 mi=5,280 ft | 1 gal=4 qt=8 pt=16 cups: Applied military logistics math"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "asvab-diag-mk-algebra-geom",
@@ -5613,7 +5669,63 @@
         "https://www.officialasvab.com/applicants/subtests/",
         "https://www.officialasvab.com/applicants/scores/",
         "https://www.todaysmilitary.com/joining-eligibility/asvab-test"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "matrix",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "m1",
+            "label": "Algebra & Exponents: Neg Multiply -> FLIP sign | (a+b)²=a²+2ab+b² | a⁰=1 | a⁻ⁿ=1/aⁿ | Cancel n!/k!"
+          },
+          {
+            "id": "m2",
+            "label": "Coordinates: m=(y2−y1)/(x2−x1) | Parallel m2=m1 | Perp m2=−1/m1 | Horiz m=0, Vert undefined"
+          },
+          {
+            "id": "m3",
+            "label": "Geometry: Comp=90°, Supp=180°, n-gon=(n−2)180° | 3-4-5 & 5-12-13 | Halve diameter -> r before πr²!"
+          },
+          {
+            "id": "m4",
+            "label": "Solids & Probability: Cyl=πr²h, Cone=(1/3)πr²h | Independent AND=multiply, Disjoint OR=add"
+          }
+        ],
+        "edges": [
+          {
+            "from": "m1",
+            "to": "m2",
+            "label": "Linear & quadratic graphing",
+            "id": "e1"
+          },
+          {
+            "from": "m3",
+            "to": "m4",
+            "label": "Spatial measurement & chance",
+            "id": "e2"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "m1",
+          "m2",
+          "m3",
+          "m4"
+        ],
+        "shortAlt": "Text-accessible summary grid covering inequality sign flips, exponent/factorial laws, slope/perpendicular rules, circles/solids, and probability.",
+        "longDescription": "Algebra & Exponents: Neg Multiply -> FLIP sign | (a+b)²=a²+2ab+b² | a⁰=1 | a⁻ⁿ=1/aⁿ | Cancel n!/k! | Coordinates: m=(y2−y1)/(x2−x1) | Parallel m2=m1 | Perp m2=−1/m1 | Horiz m=0, Vert undefined | Geometry: Comp=90°, Supp=180°, n-gon=(n−2)180° | 3-4-5 & 5-12-13 | Halve diameter -> r before πr²! | Solids & Probability: Cyl=πr²h, Cone=(1/3)πr²h | Independent AND=multiply, Disjoint OR=add",
+        "textEquivalent": [
+          "Algebra & Exponents: Neg Multiply -> FLIP sign | (a+b)²=a²+2ab+b² | a⁰=1 | a⁻ⁿ=1/aⁿ | Cancel n!/k!",
+          "Coordinates: m=(y2−y1)/(x2−x1) | Parallel m2=m1 | Perp m2=−1/m1 | Horiz m=0, Vert undefined",
+          "Geometry: Comp=90°, Supp=180°, n-gon=(n−2)180° | 3-4-5 & 5-12-13 | Halve diameter -> r before πr²!",
+          "Solids & Probability: Cyl=πr²h, Cone=(1/3)πr²h | Independent AND=multiply, Disjoint OR=add",
+          "Algebra & Exponents: Neg Multiply -> FLIP sign | (a+b)²=a²+2ab+b² | a⁰=1 | a⁻ⁿ=1/aⁿ | Cancel n!/k! -> Coordinates: m=(y2−y1)/(x2−x1) | Parallel m2=m1 | Perp m2=−1/m1 | Horiz m=0, Vert undefined: Linear & quadratic graphing",
+          "Geometry: Comp=90°, Supp=180°, n-gon=(n−2)180° | 3-4-5 & 5-12-13 | Halve diameter -> r before πr²! -> Solids & Probability: Cyl=πr²h, Cone=(1/3)πr²h | Independent AND=multiply, Disjoint OR=add: Spatial measurement & chance"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "asvab-diag-verbal-strategy",
@@ -5659,7 +5771,63 @@
         "https://www.officialasvab.com/applicants/subtests/",
         "https://www.officialasvab.com/applicants/scores/",
         "https://www.todaysmilitary.com/joining-eligibility/asvab-test"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "flowchart",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "v1",
+            "label": "WK Context: Spot contrast hinges (although/despite/yet) & predict your own word BEFORE reading choices"
+          },
+          {
+            "id": "v2",
+            "label": "WK Standalone: Split Prefix + Root + Suffix (bene/mal, ante/anti, circum+spect) & dodge false friends (enervate=weaken)"
+          },
+          {
+            "id": "v3",
+            "label": "PC Main Idea & Detail: Reject Too-Narrow (1 sentence) & Too-Broad traps; match passage qualifiers (some vs. all)"
+          },
+          {
+            "id": "v4",
+            "label": "PC Inference & Tone: Stay 1 mm from text (must-be-true step); match exact moderate tone (objective/cautionary)"
+          }
+        ],
+        "edges": [
+          {
+            "from": "v1",
+            "to": "v2",
+            "label": "Word Knowledge mastery",
+            "id": "e1"
+          },
+          {
+            "from": "v3",
+            "to": "v4",
+            "label": "Paragraph Comprehension mastery",
+            "id": "e2"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "v1",
+          "v2",
+          "v3",
+          "v4"
+        ],
+        "shortAlt": "Text-accessible workflow for context-clue prediction, Greek/Latin root decoding, main-idea scope checks, and airtight passage inference.",
+        "longDescription": "WK Context: Spot contrast hinges (although/despite/yet) & predict your own word BEFORE reading choices | WK Standalone: Split Prefix + Root + Suffix (bene/mal, ante/anti, circum+spect) & dodge false friends (enervate=weaken) | PC Main Idea & Detail: Reject Too-Narrow (1 sentence) & Too-Broad traps; match passage qualifiers (some vs. all) | PC Inference & Tone: Stay 1 mm from text (must-be-true step); match exact moderate tone (objective/cautionary)",
+        "textEquivalent": [
+          "WK Context: Spot contrast hinges (although/despite/yet) & predict your own word BEFORE reading choices",
+          "WK Standalone: Split Prefix + Root + Suffix (bene/mal, ante/anti, circum+spect) & dodge false friends (enervate=weaken)",
+          "PC Main Idea & Detail: Reject Too-Narrow (1 sentence) & Too-Broad traps; match passage qualifiers (some vs. all)",
+          "PC Inference & Tone: Stay 1 mm from text (must-be-true step); match exact moderate tone (objective/cautionary)",
+          "WK Context: Spot contrast hinges (although/despite/yet) & predict your own word BEFORE reading choices -> WK Standalone: Split Prefix + Root + Suffix (bene/mal, ante/anti, circum+spect) & dodge false friends (enervate=weaken): Word Knowledge mastery",
+          "PC Main Idea & Detail: Reject Too-Narrow (1 sentence) & Too-Broad traps; match passage qualifiers (some vs. all) -> PC Inference & Tone: Stay 1 mm from text (must-be-true step); match exact moderate tone (objective/cautionary): Paragraph Comprehension mastery"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "asvab-diag-science-circuits",
@@ -5705,7 +5873,63 @@
         "https://www.officialasvab.com/applicants/subtests/",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.todaysmilitary.com/joining-eligibility/asvab-test"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "comparison",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "e1",
+            "label": "Biology & Chem: Mitochondria=ATP, Ribosome=Protein | Artery=Away | Atomic#=Protons | pH<7 Acid (10×/unit)"
+          },
+          {
+            "id": "e2",
+            "label": "Ohm & Watt: V=I·R | P=V·I=I²R=V²/R | Ammeter=Series, Voltmeter=Parallel, Ohmmeter=Power OFF!"
+          },
+          {
+            "id": "e3",
+            "label": "Series vs. Parallel: Series=Same I (R adds) | Parallel=Same V (R_eq=R1·R2/(R1+R2) < smallest R!)"
+          },
+          {
+            "id": "e4",
+            "label": "AC Components & Colors: Cap=Farad (blocks DC) | Transformer=AC only (V2/V1=N2/N1) | Diode=AC->DC | 0–9 BBROYGBVGW"
+          }
+        ],
+        "edges": [
+          {
+            "from": "e2",
+            "to": "e3",
+            "label": "DC circuit reduction",
+            "id": "e1"
+          },
+          {
+            "from": "e3",
+            "to": "e4",
+            "label": "AC devices & resistor decoding",
+            "id": "e2"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "e1",
+          "e2",
+          "e3",
+          "e4"
+        ],
+        "shortAlt": "Text-accessible reference pairing biology/chemistry/atmosphere basics with Ohm/Watt laws, series/parallel R_eq, AC transformers, and color codes.",
+        "longDescription": "Biology & Chem: Mitochondria=ATP, Ribosome=Protein | Artery=Away | Atomic#=Protons | pH<7 Acid (10×/unit) | Ohm & Watt: V=I·R | P=V·I=I²R=V²/R | Ammeter=Series, Voltmeter=Parallel, Ohmmeter=Power OFF! | Series vs. Parallel: Series=Same I (R adds) | Parallel=Same V (R_eq=R1·R2/(R1+R2) < smallest R!) | AC Components & Colors: Cap=Farad (blocks DC) | Transformer=AC only (V2/V1=N2/N1) | Diode=AC->DC | 0–9 BBROYGBVGW",
+        "textEquivalent": [
+          "Biology & Chem: Mitochondria=ATP, Ribosome=Protein | Artery=Away | Atomic#=Protons | pH<7 Acid (10×/unit)",
+          "Ohm & Watt: V=I·R | P=V·I=I²R=V²/R | Ammeter=Series, Voltmeter=Parallel, Ohmmeter=Power OFF!",
+          "Series vs. Parallel: Series=Same I (R adds) | Parallel=Same V (R_eq=R1·R2/(R1+R2) < smallest R!)",
+          "AC Components & Colors: Cap=Farad (blocks DC) | Transformer=AC only (V2/V1=N2/N1) | Diode=AC->DC | 0–9 BBROYGBVGW",
+          "Ohm & Watt: V=I·R | P=V·I=I²R=V²/R | Ammeter=Series, Voltmeter=Parallel, Ohmmeter=Power OFF! -> Series vs. Parallel: Series=Same I (R adds) | Parallel=Same V (R_eq=R1·R2/(R1+R2) < smallest R!): DC circuit reduction",
+          "Series vs. Parallel: Series=Same I (R adds) | Parallel=Same V (R_eq=R1·R2/(R1+R2) < smallest R!) -> AC Components & Colors: Cap=Farad (blocks DC) | Transformer=AC only (V2/V1=N2/N1) | Diode=AC->DC | 0–9 BBROYGBVGW: AC devices & resistor decoding"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "asvab-diag-auto-mech",
@@ -5751,7 +5975,63 @@
         "https://www.officialasvab.com/applicants/subtests/",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.todaysmilitary.com/joining-eligibility/asvab-test"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "matrix",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "k1",
+            "label": "Auto 4-Stroke: Intake -> Compression (valves shut) -> Power -> Exhaust | Battery starts, Alternator charges"
+          },
+          {
+            "id": "k2",
+            "label": "Shop Tools: Tap=Internal / Die=External threads | Rip=With grain, Crosscut=Across | Weld melts base metal"
+          },
+          {
+            "id": "k3",
+            "label": "Simple Machines: Levers 1-2-3=F-L-E middle | Pulley MA=load-supporting strands (Fixed=1) | Ramp MA=L/H"
+          },
+          {
+            "id": "k4",
+            "label": "Gears, Torque & Pascal: T1·RPM1=T2·RPM2 (meshing reverses) | τ=r·F | F2=F1·(A2/A1) (2× diam=4× force!)"
+          }
+        ],
+        "edges": [
+          {
+            "from": "k1",
+            "to": "k2",
+            "label": "Automotive & shopcraft systems",
+            "id": "e1"
+          },
+          {
+            "from": "k3",
+            "to": "k4",
+            "label": "Mechanical advantage & fluid power",
+            "id": "e2"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "k1",
+          "k2",
+          "k3",
+          "k4"
+        ],
+        "shortAlt": "Text-accessible diagram summarizing the 4-stroke cycle, tap/die tools, F-L-E lever classes, pulley strands, gear RPM, and Pascal hydraulics.",
+        "longDescription": "Auto 4-Stroke: Intake -> Compression (valves shut) -> Power -> Exhaust | Battery starts, Alternator charges | Shop Tools: Tap=Internal / Die=External threads | Rip=With grain, Crosscut=Across | Weld melts base metal | Simple Machines: Levers 1-2-3=F-L-E middle | Pulley MA=load-supporting strands (Fixed=1) | Ramp MA=L/H | Gears, Torque & Pascal: T1·RPM1=T2·RPM2 (meshing reverses) | τ=r·F | F2=F1·(A2/A1) (2× diam=4× force!)",
+        "textEquivalent": [
+          "Auto 4-Stroke: Intake -> Compression (valves shut) -> Power -> Exhaust | Battery starts, Alternator charges",
+          "Shop Tools: Tap=Internal / Die=External threads | Rip=With grain, Crosscut=Across | Weld melts base metal",
+          "Simple Machines: Levers 1-2-3=F-L-E middle | Pulley MA=load-supporting strands (Fixed=1) | Ramp MA=L/H",
+          "Gears, Torque & Pascal: T1·RPM1=T2·RPM2 (meshing reverses) | τ=r·F | F2=F1·(A2/A1) (2× diam=4× force!)",
+          "Auto 4-Stroke: Intake -> Compression (valves shut) -> Power -> Exhaust | Battery starts, Alternator charges -> Shop Tools: Tap=Internal / Die=External threads | Rip=With grain, Crosscut=Across | Weld melts base metal: Automotive & shopcraft systems",
+          "Simple Machines: Levers 1-2-3=F-L-E middle | Pulley MA=load-supporting strands (Fixed=1) | Ramp MA=L/H -> Gears, Torque & Pascal: T1·RPM1=T2·RPM2 (meshing reverses) | τ=r·F | F2=F1·(A2/A1) (2× diam=4× force!): Mechanical advantage & fluid power"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     }
   ],
   "diagramPlacements": [
@@ -5902,152 +6182,425 @@
     {
       "term": "AFQT (Armed Forces Qualification Test)",
       "domainId": "asvab-d1-arithmetic-reasoning",
-      "definition": "Enlistment-eligibility percentile derived from 2×VE (WK+PC) + AR + MK; determines baseline military branch qualification."
+      "definition": "Enlistment-eligibility percentile derived from 2×VE (WK+PC) + AR + MK; determines baseline military branch qualification.",
+      "id": "asvab-foundation-pilot-term-c4dda889080c052d"
     },
     {
       "term": "Harmonic Average Speed",
       "domainId": "asvab-d1-arithmetic-reasoning",
-      "definition": "Exact round-trip average speed over equal-distance legs at speeds A and B: 2AB / (A + B), always lower than (A+B)/2."
+      "definition": "Exact round-trip average speed over equal-distance legs at speeds A and B: 2AB / (A + B), always lower than (A+B)/2.",
+      "id": "asvab-foundation-pilot-term-ee59af3cd8196757",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "harmonic average speed"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "asvab-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "asvab-ch-01",
+            "chapterTitle": "Domain 1: Arithmetic Reasoning (AR — AFQT Word Problems, Rates, Ratios & Percents)",
+            "domainId": "asvab-d1-arithmetic-reasoning",
+            "sectionId": "asvab-ch-01-sec-01",
+            "sectionHeading": "1.1 Distance, Rate, Time & Average-Speed Word Problems",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Combined Work-Rate Formula",
       "domainId": "asvab-d1-arithmetic-reasoning",
-      "definition": "For two workers finishing a job in A and B hours individually, combined time T = (A×B)/(A+B), always faster than min(A,B)."
+      "definition": "For two workers finishing a job in A and B hours individually, combined time T = (A×B)/(A+B), always faster than min(A,B).",
+      "id": "asvab-foundation-pilot-term-3f417a9a39db8e79"
     },
     {
       "term": "Sequential Percent Discount",
       "domainId": "asvab-d1-arithmetic-reasoning",
-      "definition": "Chained markdowns multiplying remaining factors (1−d1)(1−d2) rather than adding d1 + d2 linearly."
+      "definition": "Chained markdowns multiplying remaining factors (1−d1)(1−d2) rather than adding d1 + d2 linearly.",
+      "id": "asvab-foundation-pilot-term-7bf18fbe661ebc5c"
     },
     {
       "term": "Cubic Yard Conversion",
       "domainId": "asvab-d1-arithmetic-reasoning",
-      "definition": "Three-dimensional volume identity 1 yd³ = 3³ = 27 ft³ (and 1 yd² = 3² = 9 ft²), critical for concrete and carpet AR problems."
+      "definition": "Three-dimensional volume identity 1 yd³ = 3³ = 27 ft³ (and 1 yd² = 3² = 9 ft²), critical for concrete and carpet AR problems.",
+      "id": "asvab-foundation-pilot-term-7a73883c1f6b0288"
     },
     {
       "term": "Inequality Sign Reversal",
       "domainId": "asvab-d2-math-knowledge",
-      "definition": "Algebraic rule requiring the inequality direction (< or >) to flip whenever both sides are multiplied or divided by a negative number."
+      "definition": "Algebraic rule requiring the inequality direction (< or >) to flip whenever both sides are multiplied or divided by a negative number.",
+      "id": "asvab-foundation-pilot-term-20474b69850ed58d"
     },
     {
       "term": "Difference of Squares",
       "domainId": "asvab-d2-math-knowledge",
-      "definition": "Factoring identity a² − b² = (a − b)(a + b) enabling instant quadratic factoring on calculator-free MK items."
+      "definition": "Factoring identity a² − b² = (a − b)(a + b) enabling instant quadratic factoring on calculator-free MK items.",
+      "id": "asvab-foundation-pilot-term-ffb640c2b4d82d41",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "difference of squares"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "asvab-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "asvab-ch-02",
+            "chapterTitle": "Domain 2: Mathematics Knowledge (MK — AFQT Algebra, Exponents, Geometry & Probability)",
+            "domainId": "asvab-d2-math-knowledge",
+            "sectionId": "asvab-ch-02-sec-01",
+            "sectionHeading": "2.1 Linear Equations, Inequalities, Systems & Quadratic Factoring",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Negative Exponent Rule",
       "domainId": "asvab-d2-math-knowledge",
-      "definition": "Identity a⁻ⁿ = 1 / aⁿ producing a positive reciprocal fraction (never a negative sign) for positive base a."
+      "definition": "Identity a⁻ⁿ = 1 / aⁿ producing a positive reciprocal fraction (never a negative sign) for positive base a.",
+      "id": "asvab-foundation-pilot-term-c2f80729c3840d52"
     },
     {
       "term": "Perpendicular Slope",
       "domainId": "asvab-d2-math-knowledge",
-      "definition": "Slope of a line intersecting another at 90°, equal to the negative reciprocal m2 = −1 / m1 (product m1·m2 = −1)."
+      "definition": "Slope of a line intersecting another at 90°, equal to the negative reciprocal m2 = −1 / m1 (product m1·m2 = −1).",
+      "id": "asvab-foundation-pilot-term-5f3938aeeb8d4a5d"
     },
     {
       "term": "Complementary vs. Supplementary Angles",
       "domainId": "asvab-d2-math-knowledge",
-      "definition": "Complementary angles sum to 90° (right corner); supplementary angles sum to 180° (straight line)."
+      "definition": "Complementary angles sum to 90° (right corner); supplementary angles sum to 180° (straight line).",
+      "id": "asvab-foundation-pilot-term-6c669f307576306f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "complementary vs. supplementary angles",
+          "complementary",
+          "supplementary angles"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "asvab-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "asvab-ch-02",
+            "chapterTitle": "Domain 2: Mathematics Knowledge (MK — AFQT Algebra, Exponents, Geometry & Probability)",
+            "domainId": "asvab-d2-math-knowledge",
+            "sectionId": "asvab-ch-02-sec-04",
+            "sectionHeading": "2.4 Plane & Solid Geometry (Angles, Triangles, Circles, Volume) & Probability",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Pythagorean Triple",
       "domainId": "asvab-d2-math-knowledge",
-      "definition": "Exact integer right-triangle side sets satisfying a²+b²=c², notably 3-4-5, 5-12-13, 8-15-17, and 7-24-25."
+      "definition": "Exact integer right-triangle side sets satisfying a²+b²=c², notably 3-4-5, 5-12-13, 8-15-17, and 7-24-25.",
+      "id": "asvab-foundation-pilot-term-b6bd5e1af376cc93"
     },
     {
       "term": "Contrast Context Clue",
       "domainId": "asvab-d3-verbal-wk-pc",
-      "definition": "Sentence hinge words (although, despite, yet, whereas) signaling that an unfamiliar WK word carries the opposite polarity."
+      "definition": "Sentence hinge words (although, despite, yet, whereas) signaling that an unfamiliar WK word carries the opposite polarity.",
+      "id": "asvab-foundation-pilot-term-55640ee63096b1df"
     },
     {
       "term": "Morphology (Prefix + Root + Suffix)",
       "domainId": "asvab-d3-verbal-wk-pc",
-      "definition": "Structural word-decoding method combining Latin/Greek prefixes, roots, and suffixes to deduce standalone WK meanings."
+      "definition": "Structural word-decoding method combining Latin/Greek prefixes, roots, and suffixes to deduce standalone WK meanings.",
+      "id": "asvab-foundation-pilot-term-2ffac91ccdc79d7e"
     },
     {
       "term": "False Friend Vocabulary Trap",
       "domainId": "asvab-d3-verbal-wk-pc",
-      "definition": "Deceptive word whose spelling invites the opposite meaning (e.g., enervate = weaken, inflammable = easily ignited)."
+      "definition": "Deceptive word whose spelling invites the opposite meaning (e.g., enervate = weaken, inflammable = easily ignited).",
+      "id": "asvab-foundation-pilot-term-6307c6eba62da534"
     },
     {
       "term": "Too-Narrow Scope Distractor",
       "domainId": "asvab-d3-verbal-wk-pc",
-      "definition": "Paragraph Comprehension main-idea trap quoting a single accurate detail while missing the overarching thesis of the whole passage."
+      "definition": "Paragraph Comprehension main-idea trap quoting a single accurate detail while missing the overarching thesis of the whole passage.",
+      "id": "asvab-foundation-pilot-term-8f563b7271b39c3d"
     },
     {
       "term": "Text-Bound Inference",
       "domainId": "asvab-d3-verbal-wk-pc",
-      "definition": "A logical conclusion directly forced by combining stated passage facts without importing outside assumptions."
+      "definition": "A logical conclusion directly forced by combining stated passage facts without importing outside assumptions.",
+      "id": "asvab-foundation-pilot-term-6c276c7a8938883c"
     },
     {
       "term": "Mitochondria vs. Ribosomes",
       "domainId": "asvab-d4-science-electronics",
-      "definition": "Mitochondria generate cellular ATP energy via respiration, whereas ribosomes assemble amino acids into proteins."
+      "definition": "Mitochondria generate cellular ATP energy via respiration, whereas ribosomes assemble amino acids into proteins.",
+      "id": "asvab-foundation-pilot-term-0a1b2be95c07707a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "mitochondria vs. ribosomes",
+          "mitochondria",
+          "ribosomes"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "asvab-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "asvab-ch-04",
+            "chapterTitle": "Domain 4: General Science & Electronics Information (GS + EI — Circuits, Ohm/Watt & Science)",
+            "domainId": "asvab-d4-science-electronics",
+            "sectionId": "asvab-ch-04-sec-01",
+            "sectionHeading": "4.1 General Science: Human Biology, Cell Structure, Genetics & Ecology",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Mitosis vs. Meiosis",
       "domainId": "asvab-d4-science-electronics",
-      "definition": "Mitosis produces two genetically identical diploid (2n) body cells; meiosis produces four unique haploid (n) reproductive gametes."
+      "definition": "Mitosis produces two genetically identical diploid (2n) body cells; meiosis produces four unique haploid (n) reproductive gametes.",
+      "id": "asvab-foundation-pilot-term-b5689285bd8003e7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "mitosis vs. meiosis",
+          "mitosis",
+          "meiosis"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "asvab-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "asvab-ch-04",
+            "chapterTitle": "Domain 4: General Science & Electronics Information (GS + EI — Circuits, Ohm/Watt & Science)",
+            "domainId": "asvab-d4-science-electronics",
+            "sectionId": "asvab-ch-04-sec-01",
+            "sectionHeading": "4.1 General Science: Human Biology, Cell Structure, Genetics & Ecology",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Isotope",
       "domainId": "asvab-d4-science-electronics",
-      "definition": "Atoms of the same chemical element having identical proton counts (atomic number) but different neutron counts (mass number)."
+      "definition": "Atoms of the same chemical element having identical proton counts (atomic number) but different neutron counts (mass number).",
+      "id": "asvab-foundation-pilot-term-3baac24f680c4117"
     },
     {
       "term": "Ohm's Law & Watt's Law",
       "domainId": "asvab-d4-science-electronics",
-      "definition": "Core electrical equations linking voltage, current, resistance, and power: V = I·R and P = V·I = I²R = V²/R."
+      "definition": "Core electrical equations linking voltage, current, resistance, and power: V = I·R and P = V·I = I²R = V²/R.",
+      "id": "asvab-foundation-pilot-term-0f0f5647df7360d8"
     },
     {
       "term": "Parallel Equivalent Resistance",
       "domainId": "asvab-d4-science-electronics",
-      "definition": "Reciprocal resistance rule 1/R_eq = 1/R1 + 1/R2 (always smaller than the smallest branch resistor) with equal voltage across branches."
+      "definition": "Reciprocal resistance rule 1/R_eq = 1/R1 + 1/R2 (always smaller than the smallest branch resistor) with equal voltage across branches.",
+      "id": "asvab-foundation-pilot-term-4ef552cd1a4d2cef"
     },
     {
       "term": "Transformer Turns Ratio",
       "domainId": "asvab-d4-science-electronics",
-      "definition": "AC electromagnetic voltage scaling V_sec / V_pri = N_sec / N_pri conserving ideal power (V1·I1 = V2·I2); does not work on steady DC."
+      "definition": "AC electromagnetic voltage scaling V_sec / V_pri = N_sec / N_pri conserving ideal power (V1·I1 = V2·I2); does not work on steady DC.",
+      "id": "asvab-foundation-pilot-term-47fba5172ab599e0",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "transformer turns ratio"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "asvab-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "asvab-ch-04",
+            "chapterTitle": "Domain 4: General Science & Electronics Information (GS + EI — Circuits, Ohm/Watt & Science)",
+            "domainId": "asvab-d4-science-electronics",
+            "sectionId": "asvab-ch-04-sec-04",
+            "sectionHeading": "4.4 Electronics Information: AC/DC, Capacitors, Transformers, Diodes & Color Codes",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Diode Rectifier",
       "domainId": "asvab-d4-science-electronics",
-      "definition": "Semiconductor junction conducting electrical current in one direction only (anode to cathode), converting AC into pulsating DC."
+      "definition": "Semiconductor junction conducting electrical current in one direction only (anode to cathode), converting AC into pulsating DC.",
+      "id": "asvab-foundation-pilot-term-718bbc0c77ab8b7c"
     },
     {
       "term": "4-Band Resistor Color Code",
       "domainId": "asvab-d4-science-electronics",
-      "definition": "Standardized digit/multiplier encoding BBROYGBVGW (Black=0 through White=9; Gold=±5%, Silver=±10%)."
+      "definition": "Standardized digit/multiplier encoding BBROYGBVGW (Black=0 through White=9; Gold=±5%, Silver=±10%).",
+      "id": "asvab-foundation-pilot-term-2bf52fde29674e51",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "4-band resistor color code"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "asvab-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "asvab-ch-04",
+            "chapterTitle": "Domain 4: General Science & Electronics Information (GS + EI — Circuits, Ohm/Watt & Science)",
+            "domainId": "asvab-d4-science-electronics",
+            "sectionId": "asvab-ch-04-sec-04",
+            "sectionHeading": "4.4 Electronics Information: AC/DC, Capacitors, Transformers, Diodes & Color Codes",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Four-Stroke Engine Cycle",
       "domainId": "asvab-d5-auto-shop-mech",
-      "definition": "Sequential internal-combustion cycle: Intake -> Compression -> Power -> Exhaust, with camshaft rotating at half crankshaft speed."
+      "definition": "Sequential internal-combustion cycle: Intake -> Compression -> Power -> Exhaust, with camshaft rotating at half crankshaft speed.",
+      "id": "asvab-foundation-pilot-term-50dc0c21c9b5b475"
     },
     {
       "term": "Alternator",
       "domainId": "asvab-d5-auto-shop-mech",
-      "definition": "Belt-driven automotive AC generator with internal diodes supplying vehicle electrical power and recharging the 12V battery while running."
+      "definition": "Belt-driven automotive AC generator with internal diodes supplying vehicle electrical power and recharging the 12V battery while running.",
+      "id": "asvab-foundation-pilot-term-b13c6f1d44565d7b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "alternator"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "asvab-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "asvab-ch-05",
+            "chapterTitle": "Domain 5: Auto & Shop Information + Mechanical Comprehension (AS + MC — Engines, Tools & Machines)",
+            "domainId": "asvab-d5-auto-shop-mech",
+            "sectionId": "asvab-ch-05-sec-01",
+            "sectionHeading": "5.1 Auto Information: 4-Stroke Engine, Cooling, Braking, Electrical & Drivetrain",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Tap vs. Die",
       "domainId": "asvab-d5-auto-shop-mech",
-      "definition": "Machinist threading tools: a tap cuts internal female threads inside a drilled hole; a die cuts external male threads on a rod."
+      "definition": "Machinist threading tools: a tap cuts internal female threads inside a drilled hole; a die cuts external male threads on a rod.",
+      "id": "asvab-foundation-pilot-term-be693a8e30a0f5d8",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tap vs. die",
+          "tap",
+          "die"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "asvab-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "asvab-ch-05",
+            "chapterTitle": "Domain 5: Auto & Shop Information + Mechanical Comprehension (AS + MC — Engines, Tools & Machines)",
+            "domainId": "asvab-d5-auto-shop-mech",
+            "sectionId": "asvab-ch-05-sec-02",
+            "sectionHeading": "5.2 Shop Information: Hand/Power Tools, Fasteners, Threads & Joinery",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Lever Classes (F-L-E 1-2-3)",
       "domainId": "asvab-d5-auto-shop-mech",
-      "definition": "Classification by middle component: Class 1 = Fulcrum (crowbar), Class 2 = Load (wheelbarrow, MA>1), Class 3 = Effort (tweezers, MA<1)."
+      "definition": "Classification by middle component: Class 1 = Fulcrum (crowbar), Class 2 = Load (wheelbarrow, MA>1), Class 3 = Effort (tweezers, MA<1).",
+      "id": "asvab-foundation-pilot-term-da8abd4666116e10",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "lever classes (f-l-e 1-2-3)",
+          "lever classes",
+          "f-l-e 1-2-3"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "asvab-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "asvab-ch-05",
+            "chapterTitle": "Domain 5: Auto & Shop Information + Mechanical Comprehension (AS + MC — Engines, Tools & Machines)",
+            "domainId": "asvab-d5-auto-shop-mech",
+            "sectionId": "asvab-ch-05-sec-03",
+            "sectionHeading": "5.3 Mechanical Comprehension: Levers (Classes 1–3), Pulleys & Inclined Planes",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Gear Ratio & RPM Conservation",
       "domainId": "asvab-d5-auto-shop-mech",
-      "definition": "Meshing gears spin in opposite directions obeying T1·RPM1 = T2·RPM2 (smaller gear spins faster; larger gear delivers higher torque)."
+      "definition": "Meshing gears spin in opposite directions obeying T1·RPM1 = T2·RPM2 (smaller gear spins faster; larger gear delivers higher torque).",
+      "id": "asvab-foundation-pilot-term-7941bff2a4c91f7a"
     },
     {
       "term": "Pascal's Principle (Hydraulics)",
       "domainId": "asvab-d5-auto-shop-mech",
-      "definition": "Fluid-power law transmitting pressure P = F/A uniformly in an enclosed liquid so F2 = F1·(A2/A1) (2× diameter yields 4× force)."
+      "definition": "Fluid-power law transmitting pressure P = F/A uniformly in an enclosed liquid so F2 = F1·(A2/A1) (2× diameter yields 4× force).",
+      "id": "asvab-foundation-pilot-term-ae9585c6bb0d10c8",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pascal's principle (hydraulics)",
+          "pascal's principle",
+          "hydraulics"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "asvab-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "asvab-ch-05",
+            "chapterTitle": "Domain 5: Auto & Shop Information + Mechanical Comprehension (AS + MC — Engines, Tools & Machines)",
+            "domainId": "asvab-d5-auto-shop-mech",
+            "sectionId": "asvab-ch-05-sec-04",
+            "sectionHeading": "5.4 Mechanical Comprehension: Gear Ratios & RPM, Torque, Hydraulics & Springs",
+            "occurrences": 2
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [

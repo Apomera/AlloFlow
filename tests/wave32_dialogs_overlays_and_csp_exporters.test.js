@@ -646,16 +646,21 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
     }
   }, 150_000);
 
-  it('Wave 32C: all 15 exported CSP HTML documents across 5 Lane C exporters satisfy strict CSP, no-referrer, zero inline onclick=, opener wiring, >=4.5:1 contrast & 0 axe violations', async () => {
+  it('Wave 32C: all 16 exported CSP HTML documents across 5 Lane C exporters satisfy strict CSP, no-referrer, zero inline onclick=, opener wiring, >=4.5:1 contrast & 0 axe violations', async () => {
     const blSrc = readFileSync('behavior_lens_module.js', 'utf8');
     const flSrc = readFileSync('fluency_module.js', 'utf8');
     const ptSrc = readFileSync('poet_tree_module.js', 'utf8');
     const rlSrc = readFileSync('reading_library_module.js', 'utf8');
-    const saSrc = readFileSync('student_analytics_module.js', 'utf8');
+    // Student Analytics keeps one shared CSP constant; read it in place so the check below sees the real policy.
+    const saRaw = readFileSync('student_analytics_module.js', 'utf8');
+    const saCsp = /SA_REPORT_CSP\s*=\s*"([^"]+)"/.exec(saRaw)?.[1];
+    expect(saCsp, 'student_analytics_module.js SA_REPORT_CSP').toMatch(/^default-src 'none';/);
+    expect(saCsp).not.toMatch(/script-src|unsafe-eval|https?:|[*]/);
+    const saSrc = saRaw.replace(/'\s*\+\s*SA_REPORT_CSP\s*\+\s*'|\$\{SA_REPORT_CSP\}/g, () => saCsp);
 
-    // 1. Static real-byte security & landmark audit across ALL 15 standalone HTML document builders
+    // 1. Static real-byte security & landmark audit across ALL 16 standalone HTML document builders
     const exporterFiles = [
-      { file: 'behavior_lens_module.js', src: blSrc, expectedDocs: 6 },
+      { file: 'behavior_lens_module.js', src: blSrc, expectedDocs: 7 },
       { file: 'fluency_module.js', src: flSrc, expectedDocs: 1 },
       { file: 'poet_tree_module.js', src: ptSrc, expectedDocs: 2 },
       { file: 'reading_library_module.js', src: rlSrc, expectedDocs: 1 },
@@ -682,7 +687,7 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
         expect(block, `${entry.file} doc #${i + 1} must not have inline onclick=`).not.toMatch(/\bonclick\s*=/i);
       }
     }
-    expect(totalStaticDocs).toBe(15);
+    expect(totalStaticDocs).toBe(16);
 
     // Verify all 4 opener-bound interactive button sets exist after document.close()
     expect(blSrc).toContain("getElementById('bl-report-print-btn')");
@@ -690,7 +695,9 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
     expect(flSrc).toContain("getElementById('fluency-print-btn')");
     expect(ptSrc).toContain("getElementById('pt-print-btn')");
     expect(ptSrc).toContain("getElementById('pt-close-btn')");
-    expect(saSrc).toContain("getElementById('sa-print-report-btn')");
+    // Student Analytics binds its print button by id after document.close(), through one shared opener.
+    expect(saSrc).toContain("bindPrintBtnId: 'sa-print-report-btn'");
+    expect(saSrc).toMatch(/getElementById\(opts\.bindPrintBtnId\);\s*if \(printBtn\) printBtn\.addEventListener\('click'/);
 
     // 2. Runtime-generate real HTML from FluencyScoreSheet & verify opener click handler calls print()
     loadModuleOnce(() => window.AlloModules?.Fluency, 'fluency_module.js');
@@ -743,6 +750,7 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
           const subDoc = document.implementation.createHTMLDocument('Fluency2');
           return {
             opener: window,
+            focus: vi.fn(),
             print: printSpy2,
             document: {
               write(s) { subDoc.open(); subDoc.write(s); },
@@ -760,6 +768,17 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
 
     // 3. Slice & evaluate the exact shipped HTML templates for all remaining 14 docs directly from disk bytes
     const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    // The documents now carry the viewer's language and direction. Supply that plumbing (English, left to right)
+    // in an outer scope, so a template that declares its own copy still runs unchanged.
+    const DOC_LANG = `var ld = { lang: 'en', dir: 'ltr' }, ldPr = ld, ldFba = ld, _ldProbe = ld, _ldMeet = ld, _ldScreen = ld, _ldProg = ld, _ldJourney = ld, docLang = 'en', docDir = 'ltr';
+      var SA_REPORT_CSP = ${JSON.stringify(saCsp)};
+      var blDocLangDir = function () { return ld; }, _saReportLangDir = function () { return ld; };
+      ${saSrc.slice(saSrc.indexOf('  function saHasQuizData(stats) {'), saSrc.indexOf('  function saEscapeReportText(value) {'))}
+      var escHtml = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };`;
+    const docFn = (...args) => {
+      const body = args.pop();
+      return new Function(...args, `${DOC_LANG}\nreturn (function () {\n${body}\n})();`);
+    };
     const sliceBetween = (src, startMarker, endMarker) => {
       const s = src.indexOf(startMarker);
       expect(s, `Missing start marker: ${startMarker}`).toBeGreaterThanOrEqual(0);
@@ -769,14 +788,14 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
     };
 
     // Doc 1: BehaviorLens Review Print
-    const blReviewExpr = sliceBetween(blSrc, "popup.document.write('<!doctype html>", "popup.document.close();").replace(/^popup\.document\.write\(/, '').replace(/\);\s*$/, '');
-    const blReviewHtml = new Function('clone', `return (${blReviewExpr});`)({
+    const blReviewBody = sliceBetween(blSrc, "const reviewHtml = '<!doctype html>", "const popup = blOpenReadableWindow");
+    const blReviewHtml = docFn('clone', `${blReviewBody}\nreturn reviewHtml;`)({
       innerHTML: '<article><header><h1>Behavior observation review</h1><p>Azure Fox · On-task engagement · Last 14 calendar days</p></header><figure><h2>Session frequency</h2><svg viewBox="0 0 200 60"><rect width="200" height="60" fill="#f8fafc"/></svg><figcaption>Figure 1. Daily recorded sessions.</figcaption></figure><table><thead><tr><th>Point</th><th>Date</th><th>Phase</th><th>Count</th></tr></thead><tbody><tr><td>1</td><td>2026-04-01</td><td>Baseline</td><td>4</td></tr></tbody></table></article>',
     });
 
     // Doc 2: BehaviorLens Portfolio
-    const blPortfolioBody = sliceBetween(blSrc, "let html = `<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:\"><meta name=\"referrer\" content=\"no-referrer\"><title>BehaviorLens Portfolio", "const w = blOpenReadableWindow");
-    const blPortfolioHtml = new Function(
+    const blPortfolioBody = sliceBetween(blSrc, 'let html = `<!DOCTYPE html><html lang="${ld.lang}"', "const w = blOpenReadableWindow");
+    const blPortfolioHtml = docFn(
       'esc', 'student', 'now', 'filteredAbc', 'filteredObs', 'ratedIntensityMean', 't', 'portfolioPhaseLabel', 'fmtDate', 'observationResult', 'fmtDuration', 'hasExportBip', 'exportBip', 'exportDbr', 'exportInterviews', 'aiAnalysis', 'aiConfidenceBucket', 'aiPrintDisclaimerHtml',
       `${blPortfolioBody}\nreturn html;`
     )(
@@ -800,7 +819,7 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
 
     // Doc 3: BehaviorLens FBA Report
     const blFbaBody = sliceBetween(blSrc, "// ── Helper: horizontal bar row ──", "const w = blOpenReadableWindow");
-    const blFbaHtml = new Function(
+    const blFbaHtml = docFn(
       'esc', 'student', 'now', 'firstDate', 'lastDate', 'spanDays', 'total', 'daysWithData', 'topS', 'topSetting', 'filteredObs', 'avgInt', 'aiAnalysis', 'aiConfidenceBucket', 'aiPrintDisclaimerHtml', 't', 'topF', 'topA', 'aCount', 'topC', 'cCount', 'iDist', 'phaseData', 'timeSlots', 'days', 'temporal', 'maxTemporal', 'temporalOutside', 'temporalUntimed', 'abc',
       `${blFbaBody}\nreturn html;`
     )(
@@ -817,21 +836,21 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
 
     // Doc 4: BehaviorLens FERPA Consent
     const blConsentBody = sliceBetween(blSrc, "const printContent = `<!DOCTYPE html>", "const win = blOpenReadableWindow");
-    const blConsentHtml = new Function('esc', 'studentName', 'schoolName', 'teacherName', 'sections', 'tt', 't', `${blConsentBody}\nreturn printContent;`)(
+    const blConsentHtml = docFn('esc', 'studentName', 'schoolName', 'teacherName', 'sections', 'tt', 't', `${blConsentBody}\nreturn printContent;`)(
       esc, 'Azure Fox', 'Oakridge Elementary', 'Ms. Rivera',
       [{ title: 'Purpose of Data Exchange', content: 'Coordinate classroom behavioral supports with parent consent.' }],
       (_, fb) => fb, () => ''
     );
 
     // Doc 5: BehaviorLens ABA Graph Print
-    const blGraphExpr = sliceBetween(blSrc, "printWin.document.write(`<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:\"><meta name=\"referrer\" content=\"no-referrer\"><title>${esc(graphTitle)", "printWin.document.close();").replace(/^printWin\.document\.write\(/, '').replace(/\);\s*$/, '');
-    const blGraphHtml = new Function('esc', 'graphTitle', 'svgData', `return (${blGraphExpr});`)(
+    const blGraphBody = sliceBetween(blSrc, 'const graphHtml = `<!DOCTYPE html>', "const printWin = blOpenReadableWindow");
+    const blGraphHtml = docFn('esc', 'graphTitle', 'svgData', `${blGraphBody}\nreturn graphHtml;`)(
       esc, 'On-Task Engagement (ABAB)', '<svg viewBox="0 0 300 120" role="img" aria-label="On-task graph"><rect width="300" height="120" fill="#f8fafc"/></svg>'
     );
 
     // Doc 6: BehaviorLens Audience Progress Report
-    const blReportBody = sliceBetween(blSrc, "let html = `<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\">", "// Open in new tab");
-    const blReportHtml = new Function(
+    const blReportBody = sliceBetween(blSrc, 'let html = `<!DOCTYPE html><html lang="${ldPr.lang}"', "// Open in new tab");
+    const blReportHtml = docFn(
       'esc', 'audienceLabel', 'student', 'safeFilenameSlug', 'scopeLabel', 'sections', 'tt', 't', 'dateStr', 'rangeLabel', 'bcbaName', 'audience', 'studentProfile', 'analytics', 'trendLabel', 'buildFreqTable', 'prHasBip', 'prBip', 'prDbr', 'buildChartSVG', 'canIncludeSavedAnalysis', 'aiAnalysis', 'aiConfidenceBucket', 'blPatternText', 'aiPrintDisclaimerHtml', 'aiRecs',
       `${blReportBody}\nreturn html;`
     )(
@@ -857,25 +876,25 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
     );
 
     // Doc 7: PoetTree Broadside
-    const ptBroadsideBody = sliceBetween(ptSrc, "var html = '<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">'", "try {");
-    const ptBroadsideHtml = new Function('safeTitle', 'safeAuthor', 'safeFormName', 'safeFormIcon', 'poemHtml', 'illusHtml', `${ptBroadsideBody}\nreturn html;`)(
-      'River Stones', 'Azure Fox', 'Haiku', '🌿',
+    const ptBroadsideBody = sliceBetween(ptSrc, `var html = '<!doctype html><html lang="' + escHtml(docLang)`, "+ '</body></html>';") + "+ '</body></html>';";
+    const ptBroadsideHtml = docFn('safeTitle', 'poemTitle', 'safeAuthor', 'safeFormName', 'safeFormIcon', 'poemHtml', 'illusHtml', `${ptBroadsideBody}\nreturn html;`)(
+      'River Stones', 'River Stones', 'Azure Fox', 'Haiku', '🌿',
       '<p class="line">Cool rain meets the moss</p><p class="line">Pebbles slow the rushing stream</p><p class="line">Clear water flows on</p>', ''
     );
 
     // Doc 8: PoetTree Chapbook
     const ptChapStart = ptSrc.indexOf("var coverHtml = '<header class=\"page cover\">'");
-    const ptChapEnd = ptSrc.indexOf("try {", ptChapStart);
+    const ptChapEnd = ptSrc.indexOf("+ '</body></html>';", ptChapStart) + "+ '</body></html>';".length;
     const ptChapBody = ptSrc.slice(ptChapStart, ptChapEnd);
-    const ptChapbookHtml = new Function('coverTitle', 'safeAuthor', 'pool', 'dateStr', 'FORMS', 'esc', `${ptChapBody}\nreturn html;`)(
+    const ptChapbookHtml = docFn('coverTitle', 'safeAuthor', 'pool', 'dateStr', 'FORMS', 'esc', `${ptChapBody}\nreturn html;`)(
       'Watershed Poems', 'Azure Fox',
       [{ id: 'p1', formId: 'haiku', title: 'River Stones', text: 'Cool rain meets the moss\nPebbles slow the rushing stream\nClear water flows on' }],
       'April 12, 2026', [{ id: 'haiku', name: 'Haiku', icon: '🌿' }], esc
     );
 
     // Doc 9: ReadingLibrary Print Book
-    const rlBody = sliceBetween(rlSrc, "var _printLangMap =", "try {");
-    const rlHtml = new Function('displayLanguage', 'displayRtl', 'escapeHtml', 'displayTitle', 'attributionLine', 'book', 'aiNote', 'paras', 'srcLine', `${rlBody}\nreturn html;`)(
+    const rlBody = sliceBetween(rlSrc, "var _printLangMap =", "if (!w || !w.document)");
+    const rlHtml = docFn('displayLanguage', 'displayRtl', 'escapeHtml', 'displayTitle', 'attributionLine', 'book', 'aiNote', 'paras', 'srcLine', `${rlBody}\nreturn html;`)(
       'Spanish', false, esc, 'How Wetlands Filter Water', () => 'Adapted from OpenStax Biology (CC BY 4.0)', {},
       '<p class="ai">AI-translated into Spanish — not reviewed by the publisher.</p>',
       '<p>Wetlands slow rainwater and trap sediment among dense plant roots.</p>',
@@ -883,8 +902,8 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
     );
 
     // Doc 10: StudentAnalytics Probe Report
-    const saProbeBody = sliceBetween(saSrc, "var html = '<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src \\'none\\'; style-src \\'unsafe-inline\\'; img-src data:; font-src data:\"><meta name=\"referrer\" content=\"no-referrer\"><title>Probe Report", "var w = window.open");
-    const saProbeHtml = new Function('saEscapeReportText', 'probeLabel', 'studentName', 'dateStr', 'grade', 'formLabel', 'seasonLabel', 'interp', 'primaryScore', 'primaryLabel', 'secondaryRows', 'recsHtml', `${saProbeBody}\nreturn html;`)(
+    const saProbeBody = sliceBetween(saRaw, `var html = '<!DOCTYPE html><html lang="' + _ldProbe.lang`, "_saOpenOrDownloadReport(html");
+    const saProbeHtml = docFn('saEscapeReportText', 'probeLabel', 'studentName', 'dateStr', 'grade', 'formLabel', 'seasonLabel', 'interp', 'primaryScore', 'primaryLabel', 'secondaryRows', 'recsHtml', `${saProbeBody}\nreturn html;`)(
       esc, 'Oral Reading Fluency (ORF)', 'Azure Fox', 'April 12, 2026', '5', 'Spring', 'Spring',
       { statusColor: '#334155', status: 'At or above reference median — educator review', benchmark50: 130, pctOfBenchmark: 105, interpretation: '136 WCPM compared with the 130 WCPM reference median.' },
       136, 'Words Correct Per Minute (WCPM)',
@@ -893,8 +912,8 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
     );
 
     // Doc 11: StudentAnalytics RTI Meeting Summary
-    const saRtiBody = sliceBetween(saSrc, "var _rtiTextInk =", "var w = window.open");
-    const saRtiHtml = new Function('saEscapeReportText', 'studentName', 'dateStr', 'seasonLabel', 'tierResult', 'benchmarkRows', 'daRows', 'interventionRows', 'recommendation', `${saRtiBody}\nreturn html;`)(
+    const saRtiBody = sliceBetween(saRaw, "var _rtiTextInk =", "_saOpenOrDownloadReport(html");
+    const saRtiHtml = docFn('saEscapeReportText', 'studentName', 'dateStr', 'seasonLabel', 'tierResult', 'benchmarkRows', 'daRows', 'interventionRows', 'recommendation', `${saRtiBody}\nreturn html;`)(
       esc, 'Azure Fox', 'April 12, 2026', 'Spring',
       { bg: '#fef9c3', color: '#d97706', border: '#fcd34d', emoji: '🟡', label: 'Review group 2 — check supports' },
       '<tr><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px;font-weight:600">ORF (WCPM)</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px;text-align:center;font-weight:700;color:#334155">118</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px;text-align:center">130</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">Educator review</td></tr>',
@@ -904,8 +923,8 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
     );
 
     // Doc 12: StudentAnalytics Class Screening Report
-    const saClassBody = sliceBetween(saSrc, "var _csTextInk =", "var w=window.open");
-    const saClassHtml = new Function('studentData', 'saEscapeReportText', 'seasonLabel', 'dateStr', 'n', 'tier1', 'tier2', 'tier3', `${saClassBody}\nreturn html;`)(
+    const saClassBody = sliceBetween(saRaw, "var _csTextInk =", "_saOpenOrDownloadReport(html");
+    const saClassHtml = docFn('studentData', 'saEscapeReportText', 'seasonLabel', 'dateStr', 'n', 'tier1', 'tier2', 'tier3', `${saClassBody}\nreturn html;`)(
       [
         { name: 'Azure Fox', tier: { tier: 1, bg: '#dcfce7', color: '#16a34a', emoji: '🟢', reasons: [] }, scores: { orf: { score: 136, interp: { statusColor: '#16a34a' } } } },
         { name: 'Green Owl', tier: { tier: 3, bg: '#fee2e2', color: '#dc2626', emoji: '🔴', reasons: ['Quiz average below 50%'] }, scores: { orf: { score: 68, interp: { statusColor: '#dc2626' } } } },
@@ -914,8 +933,8 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
     );
 
     // Doc 13: StudentAnalytics Student Progress Report
-    const saProgressBody = sliceBetween(saSrc, "const tierColors = {\n        1: {\n          bg: '#dcfce7',\n          color: '#166534'", "const reportWindow = window.open");
-    const saProgressHtml = new Function('rti', 's', 'student', 'date', 'calculateRunningRecordMetrics', 'saEscapeReportText', 't', `${saProgressBody}\nreturn html;`)(
+    const saProgressBody = sliceBetween(saRaw, "const tierColors = {\n        1: {\n          bg: '#dcfce7',\n          color: '#166534'", "_saOpenOrDownloadReport(html");
+    const saProgressHtml = docFn('rti', 's', 'student', 'date', 'calculateRunningRecordMetrics', 'saEscapeReportText', 't', `${saProgressBody}\nreturn html;`)(
       { tier: 2, emoji: '🟡', reasons: ['Fluency developing'], recommendations: ['Practice repeated reading 10 minutes nightly.'] },
       { quizAvg: 84, wsAccuracy: 72, fluencyWCPM: 112, labelChallengeAvg: 90, totalActivities: 12, gamesPlayed: 5, selToolsUsed: 3, selReflectionCount: 2, selStationsCompleted: 2, selStationsTotal: 3 },
       { name: 'Azure Fox', data: { fluencyAssessments: [{ wcpm: 112, date: '2026-04-10', wordData: [{ word: 'wetlands', status: 'correct' }], insertions: [] }] } },
@@ -925,8 +944,8 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
     );
 
     // Doc 14: StudentAnalytics My Learning Journey
-    const saJourneyBody = sliceBetween(saSrc, "const growthCard = (label, startVal, endVal, unit) => {", "const blob = new Blob");
-    const saJourneyHtml = new Function('saEscapeReportText', 't', 'date', 'hasHistory', 'snapshots', 'dateRangeLabel', 'first', 'latest', 'snapshotWsAccuracy', 'level', 'xp', 'avgQuizScore', 'totalActivities', 'wsAccuracy', 'wsFirstTryAccuracy', 'badgeCount', 'badges', 'masteredPhonemes', '_acWsText', '_acWsReportTablesHtml', 'sessionData', 'wsHistory', `${saJourneyBody}\nreturn html;`)(
+    const saJourneyBody = sliceBetween(saRaw, "const growthCard = (label, startVal, endVal, unit) => {", "const blob = new Blob");
+    const saJourneyHtml = docFn('saEscapeReportText', 't', 'date', 'hasHistory', 'snapshots', 'dateRangeLabel', 'first', 'latest', 'snapshotWsAccuracy', 'level', 'xp', 'avgQuizScore', 'totalActivities', 'wsAccuracy', 'wsFirstTryAccuracy', 'badgeCount', 'badges', 'masteredPhonemes', '_acWsText', '_acWsReportTablesHtml', 'sessionData', 'wsHistory', `${saJourneyBody}\nreturn html;`)(
       esc, (k) => k === 'learner.my_learning_journey' ? 'My Learning Journey' : k,
       'April 12, 2026', true,
       [{ date: '2026-04-01', quizAvg: 75, totalActivities: 4, wsAccuracy: 78 }, { date: '2026-04-12', quizAvg: 92, totalActivities: 10, wsAccuracy: 94 }],

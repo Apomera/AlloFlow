@@ -124,8 +124,9 @@ describe('codename-only roster and printable worksheet', () => {
   it('validates imports and separates moving from deleting', () => {
     expect(teacher).toContain("new Set(['__proto__', 'prototype', 'constructor'])");
     expect(teacher).toContain('2 * 1024 * 1024');
-    expect(teacher).toContain("aria-label={'Move ' + name + ' to group'}");
-    expect(teacher).toContain("aria-label={'Delete ' + name + ' from roster'}");
+    // 0a7ad5f051 wrapped these labels in _alloW2DT for translation.
+    expect(teacher).toContain(`aria-label={(_alloW2DT("teacher.ui.move", "Move") + " ") + name + ' to group'}`);
+    expect(teacher).toContain('aria-label={(_alloW2DT("teacher.ui.delete", "Delete") + " ") + name + (" " + _alloW2DT("teacher.ui.from_roster", "from roster"))}');
     expect(teacher).toContain('maxLength={120} onChange={e => setRosterKey');
     expect(teacher).toContain('value={group.name} maxLength={80}');
     expect(teacher).toContain("field === 'leveledTextCustomInstructions' ? 500 : 120");

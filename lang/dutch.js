@@ -8858,6 +8858,8 @@
     "take_home_player_progress_all": "Vraag {n} van {total} in totaal",
     "take_home_player_tools_choices": "Lees de keuzes voor als een vraag opent",
     "take_home_player_tools_choices_hint": "Elke antwoordkeuze wordt om de beurt afgespeeld of voorgelezen. Druk op Stop of kies een antwoord om te stoppen.",
+    "take_home_player_tools_fewer": "Minder woorden",
+    "take_home_player_how_to_play": "Zo speel je",
     "take_home_player_hear_all": "Alles beluisteren",
     "take_home_player_hear_all_name": "Beluister alle keuzes, één voor één",
     "take_home_player_hear_all_stop": "Stoppen",
@@ -10962,7 +10964,8 @@
     "mailbox_script_copied_with_key": "Gekopieerd! Je privé-beheertoken is opgenomen in het script en hieronder vooraf ingevuld.",
     "auto_captured_snapshots": "📸 Automatisch {count} momentopname(n) van leermiddelen vastgelegd",
     "create_adapted_copy_first": "Maak een aangepaste kopie om de tekst van een origineel te wijzigen.",
-    "citation_safe_retained": "De aanpassing wijzigde een bronvermelding, dus is de oorspronkelijke citaatveilige versie behouden."
+    "citation_safe_retained": "De aanpassing wijzigde een bronvermelding, dus is de oorspronkelijke citaatveilige versie behouden.",
+    "project_file_too_large_64mb": "Dit projectbestand is groter dan de veiligheidslimiet van 64 MB voor de browser."
   },
   "large_file": {
     "modal_title": "Groot audiobestand importeren",
@@ -11435,7 +11438,7 @@
     "keyboard_reorder": "Gebruik Alt plus pijl-omhoog of pijl-omlaag om te herordenen.",
     "position": "Positie",
     "share_pack_not_ready": "Delen wordt nog voorbereid — probeer het zo nog eens.",
-    "visualize_unit_tooltip": "Open deze eenheid in Leerweb: Eenheidspad",
+    "visualize_unit_tooltip": "Open deze eenheid in Learning Web: Eenheidspad",
     "move_all_label": "Verplaats alle {count} naar",
     "move_shown_label": "Verplaats de {count} getoonde naar",
     "move_all_choose": "Kies een unit",
@@ -13740,7 +13743,10 @@
     "worksheet_no_words": "Er zijn geen woordenschatwoorden beschikbaar voor het werkblad.",
     "open_in_glossary": "Tonen in woordenlijst",
     "vocab_tier_label": "Woordenschatniveau",
-    "example_label": "Voorbeeld"
+    "example_label": "Voorbeeld",
+    "edit_tier_core": "Basiswoordenschat (alledaags)",
+    "label_tier1": "Basis",
+    "tier_badge_core": "Alledaagse woordenschat"
   },
   "text_tools": {
     "click_to_add": "Klik om toe te voegen aan woordenlijst",
@@ -19785,7 +19791,8 @@
     "share_policy_ai_off": "Door docenten voorbereide bronnen beschikbaar voor leerlingen met uitgeschakelde AI-generatie.",
     "share_policy_byok": "Door docenten voorbereide bronnen worden geopend met optionele persoonlijke AI. Studenten leveren en testen hun eigen aanbieder.",
     "shared_links": "Polls, aanmeldingen en gedeelde links",
-    "document_builder_subtitle": "Bewerk, vormgeef en bekijk een voorbeeld van alle formaten"
+    "document_builder_subtitle": "Bewerk, vormgeef en bekijk een voorbeeld van alle formaten",
+    "share_with_students": "Delen met leerlingen"
   },
   "export": {
     "district_resource": "AlloFlow-schooldistrictbron",
@@ -25494,7 +25501,7 @@
         "tip": "Gebruik AlloHaven voor korte focusblokken tijdens zelfstandig werken. Leerlingen zien hun eigen voortgang zonder zich met klasgenoten te vergelijken."
       },
       "learning_web": {
-        "title": "Leerweb",
+        "title": "Learning Web",
         "desc": "Een toegankelijke kaart van standaarden, begrippen, lessen en bewijs. Verken de verbanden, of zet lessen op volgorde in een route door de lessenreeks.",
         "inputs_1": "Een onderwerp, standaard of les",
         "inputs_2": "Voor leraren: lessen om op volgorde te zetten",
@@ -28730,8 +28737,8 @@
     "professional_dev_title": "Professionalisering",
     "research_suite_desc": "Voer een benoemd onderzoek uit: IRB-opvolging, herkomst van toestemming, Likert-instrumenten, uitvoeringslogboeken en export van het onderzoekspakket.",
     "research_suite_title": "Onderzoekssuite",
-    "throughline_desc": "Orden lessen in een onderwijzende volgorde en bekijk vervolgens gekoppelde standaarden en bewijs in het gedeelde Leerweb.",
-    "throughline_title": "Leerweb: Eenheidspad",
+    "throughline_desc": "Orden lessen in een onderwijzende volgorde en bekijk vervolgens gekoppelde standaarden en bewijs in het gedeelde Learning Web.",
+    "throughline_title": "Learning Web: Eenheidspad",
     "video_studio_desc": "Neem korte video's op, knip ze bij, ondertitel en exporteer ze, met prompttools voor NotebookLM en andere AI-videotools.",
     "video_studio_title": "Videostudio",
     "whiteboard_desc": "Schets ideeën, bouw diagrammen en breng denken in kaart met grafische schema's en afbeeldingsexport met één klik.",
@@ -28786,7 +28793,7 @@
       "edited": "· bewerkt",
       "help_me_build_a_lesson": ": Help mij een les te maken",
       "leadership_hub": ": Directiehub",
-      "learning_web_unit_path": ": Leerweb: Eenheidspad",
+      "learning_web_unit_path": ": Learning Web: Eenheidspad",
       "lumen": ": Lumen",
       "page_designer": ": Paginaontwerper",
       "pdf_accessibility": ": PDF-toegankelijkheid",
@@ -29500,8 +29507,8 @@
     "close_aria": "Leerhub sluiten",
     "litlab_title": "LitLab",
     "litlab_desc": "Breng verhalen tot leven met personagestemmen en literaire analyse",
-    "throughline_title": "Leerweb: Eenheidspad",
-    "throughline_desc": "Zet lessen op als een leerroute en verken daarna gekoppelde standaarden en bewijs in het gedeelde Leerweb",
+    "throughline_title": "Learning Web: Eenheidspad",
+    "throughline_desc": "Zet lessen op als een leerroute en verken daarna gekoppelde standaarden en bewijs in het gedeelde Learning Web",
     "poettree_title": "PoetTree",
     "poettree_desc": "Schrijf gedichten met vormsteigers, rijm- en metrumanalyse en AI-feedback",
     "open_groove_desc": "Maak beats, vorm synths en verbind patronen met echte compositie en notatie.",
@@ -31080,8 +31087,8 @@
     "open_live_session_center": "Livesessiecentrum openen",
     "open_live_session_center_done": "Livesessiecentrum geopend.",
     "open_live_session_center_hint": "Peilingen, groepen, Pictionary en sessiebediening",
-    "open_mind_map": "Leerweb: Modulepad openen",
-    "open_mind_map_done": "Leerweb: Modulepad geopend.",
+    "open_mind_map": "Learning Web: Modulepad openen",
+    "open_mind_map_done": "Learning Web: Modulepad geopend.",
     "open_mind_map_hint": "Orden lessen en verken gekoppelde standaarden, bewijs en samenhang",
     "open_pictionary_host": "Begrippen-Pictionary starten",
     "open_pictionary_host_done": "Begrippen-Pictionary geopend. Kies een begrip en start daar de ronde.",
@@ -37073,7 +37080,7 @@
     "alignment_graph": "Graaf met standaarden",
     "alignment_graph_3d": "Graaf met standaarden en bewijs in 3D",
     "alignment_graph_3d_controls": "Sleep om te draaien · scroll om te zoomen · kies een knooppunt voor details. Dezelfde leesvolgorde blijft beschikbaar zonder WebGL.",
-    "alignment_graph_3d_title": "Verken de opgeslagen standaarden, het bewijs en de bevindingen als ruimtelijk Leerweb",
+    "alignment_graph_3d_title": "Verken de opgeslagen standaarden, het bewijs en de bevindingen als ruimtelijk Learning Web",
     "alignment_graph_intro": "Context om alleen te lezen, uit de geëxporteerde auditgraaf. Alleen uitdrukkelijk opgeslagen verbanden worden getoond; filters maken geen nieuwe afstemmingsclaims.",
     "alignment_graph_invalid": "De graaf met standaarden en bewijs is niet beschikbaar.",
     "alignment_graph_panel": "Kennisgraaf van standaarden",
@@ -37217,7 +37224,7 @@
     "lanes": "Banen",
     "lanes_arranged": "In banen geordend",
     "lanes_title": "Lessen groeperen in leerlijnen / fasen (banen)",
-    "learning_web_alignment_title": "Leerweb — standaarden en bewijs",
+    "learning_web_alignment_title": "Learning Web — standaarden en bewijs",
     "lesson_label": "Les",
     "lesson_missing": "Deze les staat niet in het eenheidsbestand.",
     "lesson_missing_short": "Les ontbreekt",
@@ -41335,7 +41342,7 @@
       "implication": "Gevolgencontrole",
       "pilot": "Kleine proef of pilot",
       "pre-mortem": "Pre-mortem: stel je voor waarom het mislukte",
-      "prototype": "Prototype- of modelcontrole",
+      "prototype_build": "Prototype- of modelcontrole",
       "source-audit": "Bron- en bewijsaudit",
       "stakeholder-check": "Effectcontrole voor betrokkenen",
       "stakeholder-response": "Reactiecontrole van betrokkenen",
@@ -42729,7 +42736,10 @@
     "memory_aid": "Geheugensteun-studio",
     "note_taking": "Notitiesjabloon",
     "outline": "Visueel schema",
-    "words_help_memory_aid": "Gebruik één taal per lijst, maximaal 40 termen. AI maakt geheugensteunen voor exact jouw termen. Controleer ze voordat je ze deelt."
+    "words_help_memory_aid": "Gebruik één taal per lijst, maximaal 40 termen. AI maakt geheugensteunen voor exact jouw termen. Controleer ze voordat je ze deelt.",
+    "blank_note_template_label": "Sjabloon",
+    "blank_outline_layout_label": "Indeling van het schema",
+    "blank_frame_type_label": "Indeling van schrijfhulp"
   },
   "studio": {
     "recovery_close_failed": "Je laatste wijzigingen konden niet op dit apparaat worden opgeslagen. Download een kopie van het project voordat je weggaat.",

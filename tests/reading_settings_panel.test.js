@@ -18,12 +18,13 @@ const FONTS = [
 
 describe('host bridge (AlloFlowANTI.txt)', () => {
   const anti = readFileSync('AlloFlowANTI.txt', 'utf8');
-  const body = sliceBetween(anti, '  const readingSettingsRef = useRef(null);', '}, [selectedFont, baseFontSize, lineHeight, letterSpacing, colorOverlay, readingRuler, rulerLines, readingTheme, focusMode]);', { file: 'AlloFlowANTI.txt', includeEnd: true });
+  // 8ba708d10a (2026-12-01) added the read-aloud highlight colour (karaokeHighlight) to this bridge.
+  const body = sliceBetween(anti, '  const readingSettingsRef = useRef(null);', '}, [selectedFont, baseFontSize, lineHeight, letterSpacing, colorOverlay, readingRuler, rulerLines, readingTheme, focusMode, karaokeHighlight]);', { file: 'AlloFlowANTI.txt', includeEnd: true });
   const refs = [];
   let refIndex = 0;
   const THEMES = ['default', 'warm', 'dark', 'dyslexia'];
   const run = (given) => {
-    const state = { READING_THEME_IDS: THEMES, readingTheme: 'default', focusMode: false, setReadingTheme: vi.fn(), setFocusMode: vi.fn(), ...given };
+    const state = { READING_THEME_IDS: THEMES, readingTheme: 'default', focusMode: false, setReadingTheme: vi.fn(), setFocusMode: vi.fn(), KARAOKE_HIGHLIGHT_IDS: ['auto', 'yellow', 'green', 'blue', 'pink', 'underline'], karaokeHighlight: 'auto', setKaraokeHighlight: vi.fn(), ...given };
     refIndex = 0;
     const useRef = (v) => { const i = refIndex++; if (!refs[i]) refs[i] = { current: v }; return refs[i]; };
     const names = Object.keys(state);

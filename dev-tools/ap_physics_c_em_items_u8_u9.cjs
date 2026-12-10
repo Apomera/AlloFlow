@@ -16,9 +16,9 @@ const PHYS_C_EM_ITEMS_U8_U9 = [
     'Point charges +3.0 uC and +4.0 uC are fixed 0.30 m apart in vacuum (take k = 9.0 x 10^9 N m^2 / C^2). What is the electrostatic force magnitude between them?',
     '1.2 N',
     [
-      '0.36 N (forgets to square the 0.30 m separation distance)',
-      '3.6 N (divides by 0.30 without applying inverse-square law)',
-      '0.12 N (misplaces decimal exponent on microcoulomb product)',
+      '0.36 N',
+      '3.6 N',
+      '0.12 N',
     ],
     'Applying Coulomb inverse-square law gives F = k |q_1 q_2| / r^2 = (9.0 x 10^9)(3.0 x 10^-6)(4.0 x 10^-6) / (0.30)^2 = 0.108 / 0.09 = 1.2 N.',
     [
@@ -58,9 +58,9 @@ const PHYS_C_EM_ITEMS_U8_U9 = [
     'Two small pith balls of mass m and identical charge +q hang from a common ceiling point on strings of length L, stabilizing at a small angle theta (sin theta ~ tan theta ~ theta). How does their equilibrium separation d scale with charge q?',
     'd is proportional to q^(2/3)',
     [
-      'd is proportional to q^2 (ignores change in restoring angle)',
-      'd is proportional to q (omits cubic power in equilibrium)',
-      'd is proportional to q^(1/2) (uses square root of Coulomb force)',
+      'd is proportional to q^2',
+      'd is proportional to q',
+      'd is proportional to q^(1/2)',
     ],
     'Horizontal equilibrium gives k q^2 / d^2 = m g tan(theta) ~ m g (d / (2 L)), so d^3 = 2 k L q^2 / (m g), proving equilibrium separation scales strictly as q^(2/3).',
     [
@@ -86,9 +86,9 @@ const PHYS_C_EM_ITEMS_U8_U9 = [
     'Two fixed charges +Q sit at y = +a and y = -a. A negative bead of mass m and charge -q slides along the x-axis for very small oscillations (|x| << a). What is its angular oscillation frequency omega?',
     'sqrt(2 k Q q / (m a^3))',
     [
-      'sqrt(k Q q / (m a^3)) (counts restoring pull from only one +Q)',
-      'sqrt(2 k Q q / (m a^2)) (omits the projection factor x / a)',
-      'sqrt(2 k Q q / (m a)) (uses potential instead of restoring force)',
+      'sqrt(k Q q / (m a^3))',
+      'sqrt(2 k Q q / (m a^2))',
+      'sqrt(2 k Q q / (m a))',
     ],
     'Restoring force for |x| << a is F_x = -2 k Q q x / (x^2 + a^2)^(3/2) ~ -(2 k Q q / a^3) x = -k_eff x, giving angular frequency omega = sqrt(k_eff / m) = sqrt(2 k Q q / (m a^3)).',
     [
@@ -100,9 +100,9 @@ const PHYS_C_EM_ITEMS_U8_U9 = [
     'Three identical isolated conducting spheres A (+6Q), B (-2Q), and C (0) are touched sequentially: first A touches B and separates, then B touches C and separates. What is the final charge on sphere C?',
     '+Q',
     [
-      '+2Q (assumes sphere B keeps +4Q after touching sphere A)',
-      '+(4/3) Q (averages all three spheres simultaneously)',
-      '+0.5 Q (halves total charge three separate times)',
+      '+2Q',
+      '+(4/3) Q',
+      '+0.5 Q',
     ],
     'Touching identical spheres A (+6Q) and B (-2Q) splits net +4Q equally so each holds +2Q; then touching B (+2Q) and C (0) splits +2Q equally, leaving sphere C with +Q.',
     [
@@ -156,9 +156,9 @@ const PHYS_C_EM_ITEMS_U8_U9 = [
     'During an experiment, a neutral metal plate acquires a net charge of -4.8 x 10^-11 C. How many excess electrons were transferred onto the plate (e = 1.6 x 10^-19 C)?',
     '3.0 x 10^8 excess electrons',
     [
-      '3.0 x 10^7 excess electrons (shifts exponent by one power)',
-      '7.7 x 10^-30 electrons (multiplies Q and e instead of dividing)',
-      '3.3 x 10^-9 electrons (inverts the ratio e / Q)',
+      '3.0 x 10^7 excess electrons',
+      '7.7 x 10^-30 electrons',
+      '3.3 x 10^-9 electrons',
     ],
     'Charge quantization Q = -N e gives N = |Q| / e = (4.8 x 10^-11 C) / (1.6 x 10^-19 C) = 3.0 x 10^8 excess electrons added to the plate.',
     [
@@ -182,11 +182,11 @@ const PHYS_C_EM_ITEMS_U8_U9 = [
     ]),
   item(8, '8.3', 'SP2', 'hard', 'calculate',
     'An electric dipole of moment p = q d lies along the z-axis centered at the origin. How does the far-field electric field magnitude E(z) on the z-axis scale for z >> d?',
-    'E(z) = 2 k p / z^3 (inverse-cube decay)',
+    'E(z) = 2 k p / z^3',
     [
-      'E(z) = k p / z^2 (inverse-square point-charge decay)',
-      'E(z) = k p / z^3 (drops the on-axis factor of 2)',
-      'E(z) = 2 k p / z^4 (over-differentiates by one extra power)',
+      'E(z) = k p / z^2',
+      'E(z) = k p / z^3',
+      'E(z) = 2 k p / z^4',
     ],
     'Evaluating E = kq/(z - d/2)^2 - kq/(z + d/2)^2 ~ kq (2 d / z^3) = 2 k p / z^3 shows the axial dipole field decays as 1/z^3 with coefficient 2 (twice the equatorial field k p / r^3).',
     [
@@ -254,9 +254,9 @@ const PHYS_C_EM_ITEMS_U8_U9 = [
     'A thin insulating rod of length L lies along [0, L] with non-uniform linear charge density lambda(x) = c x (c > 0). What is the total charge Q on the rod?',
     'c L^2 / 2',
     [
-      'c L^2 (multiplies peak density c L by full length L)',
-      'c L^3 / 3 (integrates x^2 instead of x along the rod)',
-      'c L (forgets to integrate the variable x factor)',
+      'c L^2',
+      'c L^3 / 3',
+      'c L',
     ],
     'Integrating linear charge density along the rod gives Q = int_0^L lambda(x) dx = int_0^L c x dx = [c x^2 / 2]_0^L = c L^2 / 2.',
     [
@@ -366,9 +366,9 @@ const PHYS_C_EM_ITEMS_U8_U9 = [
     'A uniform electric field E = (3.0 i + 4.0 j) N/C passes through a flat rectangular surface of area 0.20 m^2 lying in the yz-plane with outward unit normal +i. What is the electric flux Phi_E through this surface?',
     '0.60 N m^2 / C',
     [
-      '1.0 N m^2 / C (multiplies full magnitude |E| = 5 by area)',
-      '0.80 N m^2 / C (uses parallel y-component instead of normal x)',
-      '1.4 N m^2 / C (sums both components before multiplying by area)',
+      '1.0 N m^2 / C',
+      '0.80 N m^2 / C',
+      '1.4 N m^2 / C',
     ],
     'Flux through a flat surface in uniform E equals the dot product Phi_E = E dot A = (3.0 i + 4.0 j) dot (0.20 i) = 3.0 * 0.20 = 0.60 N m^2 / C; the 4.0 j component grazes parallel to the yz-plane.',
     [
@@ -422,9 +422,9 @@ const PHYS_C_EM_ITEMS_U8_U9 = [
     'A uniform electric field E_0 points straight upward (+z) through an open hemispherical bowl of radius R whose circular rim lies in the xy-plane. What is the upward electric flux through the curved hemispherical dome?',
     'pi R^2 E_0',
     [
-      '2 pi R^2 E_0 (multiplies E_0 by curved dome surface area 2 pi R^2)',
-      '4 pi R^2 E_0 (uses full closed spherical surface area)',
-      'zero (assumes curved hemisphere is a closed surface with Q_enc = 0)',
+      '2 pi R^2 E_0',
+      '4 pi R^2 E_0',
+      'zero',
     ],
     'Because no charge lies inside the hemisphere, flux exiting the curved dome equals flux entering its flat circular base pi R^2 E_0; integrating E_0 cos(theta) dA over the hemisphere yields exact pi R^2 E_0.',
     [
@@ -450,9 +450,9 @@ const PHYS_C_EM_ITEMS_U8_U9 = [
     'A solid insulating sphere of radius R carries uniform volume charge density +rho. What is the ratio E(R / 2) / E(R) of the electric field magnitude at r = R/2 to the field magnitude at the surface r = R?',
     '1/2',
     [
-      '1/4 (scales as square of radius instead of linear r)',
-      '1/8 (uses enclosed charge ratio without dividing by 4 pi r^2)',
-      '4 (applies exterior inverse-square law inside the sphere)',
+      '1/4',
+      '1/8',
+      '4',
     ],
     'Inside a uniformly charged insulating sphere, Q_enc(r) = Q (r / R)^3 so Gauss law gives E(r) = k Q r / R^3 (linear in r); hence E(R/2) / E(R) = (R/2) / R = 1/2.',
     [
@@ -520,9 +520,9 @@ const PHYS_C_EM_ITEMS_U8_U9 = [
     'A thick infinite insulating slab spans -d <= x <= +d with uniform volume charge density +rho. What is the electric field magnitude E(x) at an interior plane 0 < x < d?',
     'rho x / eps_0',
     [
-      'rho x / (2 eps_0) (counts flux through only one Gaussian endcap)',
-      'rho d / eps_0 (reports exterior constant field inside slab)',
-      '2 rho x / eps_0 (doubles enclosed thickness incorrectly)',
+      'rho x / (2 eps_0)',
+      'rho d / eps_0',
+      '2 rho x / eps_0',
     ],
     'A symmetric Gaussian pillbox spanning [-x, +x] of face area A encloses Q_enc = rho (2 x A) and emits flux 2 E A across both endcaps, so 2 E A = 2 rho x A / eps_0 yields E(x) = rho x / eps_0.',
     [
@@ -534,9 +534,9 @@ const PHYS_C_EM_ITEMS_U8_U9 = [
     'Two large parallel non-conducting sheets carry surface charge densities +3 sigma (left) and -sigma (right). What are the electric field magnitudes in the region BETWEEN the sheets and in the region to the RIGHT of both sheets?',
     'Between: 2 sigma / eps_0; Right: sigma / eps_0',
     [
-      'Between: sigma / eps_0; Right: 2 sigma / eps_0 (swaps regions)',
-      'Between: 4 sigma / eps_0; Right: 2 sigma / eps_0 (drops 1/2 factor)',
-      'Between: 2 sigma / eps_0; Right: zero (assumes sheets cancel outside)',
+      'Between: sigma / eps_0; Right: 2 sigma / eps_0',
+      'Between: 4 sigma / eps_0; Right: 2 sigma / eps_0',
+      'Between: 2 sigma / eps_0; Right: zero',
     ],
     'Each infinite sheet produces E = |sigma_i| / (2 eps_0). Between them, both +3 sigma (rightward) and -sigma (rightward) add: (3 + 1) sigma / (2 eps_0) = 2 sigma / eps_0; to the right, they oppose: (3 - 1) sigma / (2 eps_0) = sigma / eps_0.',
     [
@@ -604,9 +604,9 @@ const PHYS_C_EM_ITEMS_U8_U9 = [
     'An electric field in space is purely radial and given by E(r) = C r^2 r_hat (where C is a positive constant). By Gauss law, what volume charge density rho(r) produces this field?',
     'rho(r) = 4 eps_0 C r',
     [
-      'rho(r) = 3 eps_0 C r (misses differentiating r^4 cleanly)',
-      'rho(r) = 2 eps_0 C r (differentiates E without r^2 area factor)',
-      'rho(r) = eps_0 C r^2 (assumes density matches field exponent)',
+      'rho(r) = 3 eps_0 C r',
+      'rho(r) = 2 eps_0 C r',
+      'rho(r) = eps_0 C r^2',
     ],
     'From Gauss law, Q_enc(r) = eps_0 (4 pi r^2)(C r^2) = 4 pi eps_0 C r^4; differentiating dQ_enc / dr = 4 pi r^2 rho(r) gives 16 pi eps_0 C r^3 = 4 pi r^2 rho(r), so rho(r) = 4 eps_0 C r.',
     [
@@ -673,11 +673,11 @@ const PHYS_C_EM_ITEMS_U8_U9 = [
     ]),
   item(9, '9.1', 'SP2', 'moderate', 'calculate',
     'Three charges +q, -2q, and +q lie along a straight line at x = -a, x = 0, and x = +a. What is the total electrostatic potential energy U_sys of the system?',
-    '-7 k q^2 / (2 a)',
+    '-7 k q^2 /',
     [
-      '-4 k q^2 / a (omits repulsive interaction between outer +q charges)',
-      '-3 k q^2 / a (uses distance a instead of 2a for outer pair)',
-      '-7 k q^2 / a (double-counts every pair in the sum)',
+      '-4 k q^2 / a',
+      '-3 k q^2 / a',
+      '-7 k q^2 / a',
     ],
     'Summing the three unique pairs gives U = k(q)(-2q)/a + k(-2q)(q)/a + k(q)(q)/(2a) = (-2 - 2 + 1/2) k q^2 / a = -(7/2) k q^2 / a.',
     [
@@ -701,11 +701,11 @@ const PHYS_C_EM_ITEMS_U8_U9 = [
     ]),
   item(9, '9.1', 'SP2', 'moderate', 'calculate',
     'Four equal charges +q are placed at the four corners of a square of side a. What is the total electrostatic potential energy U_sys of all four charges combined?',
-    '(k q^2 / a) (4 + sqrt(2))',
+    '(k q^2 / a)',
     [
-      '(k q^2 / a) (4 + 2 sqrt(2)) (double-counts the two diagonals)',
-      '4 k q^2 / a (ignores both diagonal charge-charge interactions)',
-      '(k q^2 / a) (4 + 1 / sqrt(2)) (counts only one diagonal pair)',
+      '(k q^2 / a) (4 + 2 sqrt(2))',
+      '4 k q^2 / a',
+      '(k q^2 / a) (4 + 1 / sqrt(2))',
     ],
     'Four charges form 4(3)/2 = 6 unique pairs: 4 edge pairs at distance a (4 k q^2 / a) plus 2 diagonal pairs at distance a sqrt(2) (2 k q^2 / (a sqrt(2)) = sqrt(2) k q^2 / a), totaling (k q^2 / a)(4 + sqrt(2)).',
     [
@@ -757,11 +757,11 @@ const PHYS_C_EM_ITEMS_U8_U9 = [
     ]),
   item(9, '9.2', 'SP2', 'easy', 'calculate',
     'A region of space has one-dimensional electric field E_x(x) = 6 x^2 - 4 x (in N/C, x in meters). What is the potential difference V(2.0 m) - V(0)?',
-    'Negative 8.0 V (potential drops by 8.0 V)',
+    'Negative 8.0 V',
     [
-      'Positive 8.0 V (drops the negative sign in Delta V = -int E dx)',
-      'Negative 16.0 V (differentiates E_x instead of integrating)',
-      'Negative 24.0 V (evaluates 6x^2 term without subtracting 4x term)',
+      'Positive 8.0 V',
+      'Negative 16.0 V',
+      'Negative 24.0 V',
     ],
     'Integrating Delta V = -int_0^2 (6 x^2 - 4 x) dx = -[2 x^3 - 2 x^2]_0^2 = -(16 - 8) = -8.0 V, showing potential decreases by 8.0 V moving in the direction of net positive E_x.',
     [
@@ -871,9 +871,9 @@ const PHYS_C_EM_ITEMS_U8_U9 = [
     'A uniform thin rod of length L lies on the x-axis from x = a to x = a + L with linear charge density +lambda. Integrating dV = k lambda dx / x, what is the electric potential V at the origin x = 0 (V = 0 at infinity)?',
     'k lambda ln((a + L) / a)',
     [
-      'k lambda L / (a (a + L)) (reports electric field integral 1/x^2)',
-      'k lambda L / (a + L / 2) (replaces integral with midpoint distance)',
-      'k lambda (1 / a - 1 / (a + L)) (integrates 1/x^2 instead of 1/x)',
+      'k lambda L / (a (a + L))',
+      'k lambda L / (a + L / 2)',
+      'k lambda (1 / a - 1 / (a + L))',
     ],
     'Integrating scalar potential along the rod yields V(0) = int_a^(a+L) (k lambda / x) dx = k lambda [ln(x)]_a^(a+L) = k lambda ln((a + L) / a).',
     [
@@ -927,9 +927,9 @@ const PHYS_C_EM_ITEMS_U8_U9 = [
     'A proton (m = 1.67 x 10^-27 kg, q = +1.60 x 10^-19 C) is released from rest at V = +1000 V and accelerates across vacuum to a grounded plate at V = 0 V. What is its final speed?',
     '4.38 x 10^5 m/s',
     [
-      '1.92 x 10^11 m/s (forgets to take square root of v^2)',
-      '3.10 x 10^5 m/s (drops the factor of 2 in (1/2) m v^2)',
-      '1.88 x 10^7 m/s (uses electron mass instead of proton mass)',
+      '1.92 x 10^11 m/s',
+      '3.10 x 10^5 m/s',
+      '1.88 x 10^7 m/s',
     ],
     'Energy conservation gives (1/2) m v^2 = q Delta V -> v = sqrt(2 q Delta V / m) = sqrt(2 * 1.60e-19 * 1000 / 1.67e-27) = sqrt(1.916e11) = 4.38 x 10^5 m/s.',
     [
@@ -941,9 +941,9 @@ const PHYS_C_EM_ITEMS_U8_U9 = [
     'An alpha particle (charge +2e) with initial kinetic energy K_0 is fired head-on from very far away directly toward a fixed heavy gold nucleus (charge +Z e). What is the distance of closest approach r_min?',
     '2 Z k e^2 / K_0',
     [
-      'Z k e^2 / K_0 (forgets alpha particle carries charge +2e)',
-      'sqrt(2 Z k e^2 / K_0) (confuses inverse-square force with potential)',
-      '4 Z k e^2 / K_0 (squares the alpha charge factor 2)',
+      'Z k e^2 / K_0',
+      'sqrt(2 Z k e^2 / K_0)',
+      '4 Z k e^2 / K_0',
     ],
     'At momentary turnaround K = 0, energy conservation equates K_0 = k (2e)(Z e) / r_min, solving directly to r_min = 2 Z k e^2 / K_0.',
     [
@@ -955,9 +955,9 @@ const PHYS_C_EM_ITEMS_U8_U9 = [
     'Two identical free particles (each mass m, charge +q) are released simultaneously from rest at initial separation d in empty space. What is the final speed of EACH particle when they are infinitely far apart?',
     'sqrt(k q^2 / (m d))',
     [
-      'sqrt(2 k q^2 / (m d)) (assigns 100% of U_i to one particle)',
-      'sqrt(k q^2 / (2 m d)) (divides kinetic energy by 2 twice)',
-      'k q^2 / (m d) (forgets taking square root of v^2)',
+      'sqrt(2 k q^2 / (m d))',
+      'sqrt(k q^2 / (2 m d))',
+      'k q^2 / (m d)',
     ],
     'By symmetry both identical particles gain equal final speed v, so total kinetic energy 2 * (1/2) m v^2 = m v^2 equals initial U_i = k q^2 / d, giving v = sqrt(k q^2 / (m d)).',
     [
@@ -1025,9 +1025,9 @@ const PHYS_C_EM_ITEMS_U8_U9 = [
     'A fixed solid conducting sphere of radius R carries charge +Q. A small bead of mass m and charge +q is released from rest right outside the sphere surface (r = R). What is its speed when it reaches r = 3R?',
     'sqrt(4 k Q q / (3 m R))',
     [
-      'sqrt(2 k Q q / (3 m R)) (uses final V(3R) instead of Delta V)',
-      'sqrt(2 k Q q / (m R)) (computes final speed at infinity)',
-      'sqrt(2 k Q q / (9 m R)) (squares the radius factor 3 to 9)',
+      'sqrt(2 k Q q / (3 m R))',
+      'sqrt(2 k Q q / (m R))',
+      'sqrt(2 k Q q / (9 m R))',
     ],
     'Energy conservation gives (1/2) m v^2 = k Q q (1/R - 1/(3R)) = (2/3) k Q q / R; multiplying by 2/m and taking square root yields v = sqrt(4 k Q q / (3 m R)).',
     [
@@ -1039,9 +1039,9 @@ const PHYS_C_EM_ITEMS_U8_U9 = [
     'A particle of mass m and charge +q is launched from infinity directly toward a uniformly charged SOLID insulating sphere of radius R and charge +Q with just enough initial kinetic energy to reach the exact CENTER of the sphere (r = 0) at rest (tunnel drilled along a diameter). What minimum initial speed v_0 is required?',
     'sqrt(3 k Q q / (m R))',
     [
-      'sqrt(2 k Q q / (m R)) (stops at the outer surface r = R only)',
-      'sqrt(k Q q / (m R)) (forgets factor of 2 and interior potential rise)',
-      'sqrt(6 k Q q / (m R)) (doubles the kinetic energy factor)',
+      'sqrt(2 k Q q / (m R))',
+      'sqrt(k Q q / (m R))',
+      'sqrt(6 k Q q / (m R))',
     ],
     'Since central potential of a uniform solid insulating sphere is V(0) = (3/2) k Q / R, setting (1/2) m v_0^2 = q V(0) = (3/2) k Q q / R cancels the 1/2 factors to give v_0 = sqrt(3 k Q q / (m R)).',
     [

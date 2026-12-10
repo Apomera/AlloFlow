@@ -506,7 +506,7 @@ describe('STEM dynamic active-state contrast', () => {
       ['stem_tool_ecosystem.js', 'hover:bg-emerald-800'],
       // 10-25 (7bd3c0e41) dropped ecosystem's dark: variants; the host keeps tools
       // on a light card in dark mode. Same tab pair: slate-600 on slate-200 hover.
-      ['stem_tool_ecosystem.js', 'transition-colors text-slate-600 hover:bg-slate-200'],
+      ['stem_tool_ecosystem.js', 'transition-colors motion-reduce:transition-none text-slate-600 hover:bg-slate-200'],
       ['stem_tool_ecosystem.js', 'hover:bg-teal-800'],
       ['stem_tool_ecosystem.js', 'bg-orange-100 hover:bg-orange-200 text-orange-800'],
       ['stem_tool_geologyexplorer.js', 'bg-indigo-600 border-indigo-700 text-indigo-50'],
@@ -830,9 +830,9 @@ describe('STEM dynamic active-state contrast', () => {
       ['stem_tool_companionplanting.js', 'border-dashed border-slate-400 bg-slate-50 text-slate-600'],
       ['stem_tool_companionplanting.js', 'rounded-lg bg-rose-600 px-2.5 py-1.5 text-[0.625rem] font-black text-white'],
       ['stem_tool_companionplanting.js', 'cursor-not-allowed border-slate-400 bg-slate-100 text-slate-600'],
-      ['stem_tool_companionplanting.js', 'text-red-800 transition-colors hover:bg-red-200'],
-      ['stem_tool_companionplanting.js', 'text-orange-800 transition-colors hover:bg-orange-200'],
-      ['stem_tool_companionplanting.js', 'text-yellow-800 transition-colors hover:bg-yellow-200'],
+      ['stem_tool_companionplanting.js', 'text-red-800 transition-colors motion-reduce:transition-none hover:bg-red-200'],
+      ['stem_tool_companionplanting.js', 'text-orange-800 transition-colors motion-reduce:transition-none hover:bg-orange-200'],
+      ['stem_tool_companionplanting.js', 'text-yellow-800 transition-colors motion-reduce:transition-none hover:bg-yellow-200'],
       ['stem_tool_companionplanting.js', 'cursor-not-allowed bg-slate-200 text-slate-700'],
       ['stem_tool_companionplanting.js', 'bg-slate-100 text-slate-700'],
       ['stem_tool_companionplanting.js', 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'],
@@ -879,8 +879,8 @@ describe('STEM dynamic active-state contrast', () => {
       ['stem_tool_beehive.js', 'hover:bg-indigo-700'],
       // 10-10: the amber tone helper is gone; the tutorial Next button keeps white on
       // amber-700/800. 10-16: the drone flight-record chips became plain spans.
-      ['stem_tool_beehive.js', "font-bold text-white ' + (dk ? 'transition-colors bg-amber-700"],
-      ['stem_tool_beehive.js', "'transition-colors bg-amber-700 hover:bg-amber-800')"],
+      ['stem_tool_beehive.js', "font-bold text-white ' + (dk ? 'transition-colors motion-reduce:transition-none bg-amber-700"],
+      ['stem_tool_beehive.js', "'transition-colors motion-reduce:transition-none bg-amber-700 hover:bg-amber-800')"],
       ['stem_tool_beehive.js', 'bg-emerald-700 text-white'],
       ['stem_tool_beehive.js', 'hover:bg-sky-800'],
       ['stem_tool_beehive.js', 'hover:bg-emerald-800'],

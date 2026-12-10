@@ -76,10 +76,11 @@ describe('module readiness loader', () => {
     it('renders the still-loading pill with a failed-retry affordance after splash only', () => {
         // A comment explaining why the count is aria-hidden now sits between the label and the count.
         // 2026-11-17: the count also includes queued modules and sits in an aria-hidden span after a longer comment.
-        expect(anti).toMatch(/t\('mailbox\.loading_tools'\)[\s\S]{0,800}moduleLoadInfo\.pending\.length \+ \(moduleLoadInfo\.queued \|\| \[\]\)\.length/);
+        // 674ad195a5 (12-06) dropped the "Loading tools… N left" part on purpose: after splash the pill
+        // now appears only when a module failed, as the retry affordance.
+        expect(anti).not.toContain("t('mailbox.loading_tools')");
         expect(anti).toMatch(/moduleLoadInfo\.failed\.length[\s\S]{0,80}t\('mailbox\.failed_retry'\)/);
-        // 8a233bfc6 (09-07) counts modules still QUEUED for load as pending too.
-        expect(anti).toMatch(/isAppReady && \(moduleLoadInfo\.pending\.length(?: \+ \(moduleLoadInfo\.queued \|\| \[\]\)\.length)? > 0 \|\| moduleLoadInfo\.failed\.length > 0\)/);
+        expect(anti).toContain('{isAppReady && moduleLoadInfo.failed.length > 0 && (\n        <div data-allo-module-loading-pill="" role="status" aria-live="polite"');
         expect(anti).toMatch(/window\.__alloRetryFailedModules\?\.\(\)/);
     });
 });

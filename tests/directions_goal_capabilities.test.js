@@ -83,7 +83,8 @@ describe('capability registry: the offer is derived from the resource', () => {
   it('a glossary offers its word games', () => {
     const opts = optionsFor({ id: 'g1', type: 'glossary', title: 'Terms' });
     const gameTypes = opts.filter(o => o.kind === 'game').map(o => o.gameType);
-    expect(gameTypes).toEqual(['crossword', 'memory', 'matching', 'bingo', 'wordScramble', 'definitionDetective']);
+    // dd19abc8d8 added Fill the Gap (games_source.jsx emits onGameComplete('fillTheGap')).
+    expect(gameTypes).toEqual(['crossword', 'memory', 'matching', 'bingo', 'wordScramble', 'definitionDetective', 'fillTheGap']);
   });
   it('an outline offers the ONE game its structureType actually renders', () => {
     const venn = optionsFor({ id: 'o1', type: 'outline', title: 'Compare', data: { structureType: 'Venn Diagram' } });

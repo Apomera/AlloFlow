@@ -893,18 +893,18 @@ const CCNA_ITEMS_D4_D6 = [
     ]),
 
   mk(5, 'CCNA5.3', 'CS5', 'foundational',
-    'On an access switchport serving a cubicle **Cisco IP Phone** (`Voice VLAN 20`) with a **Desktop PC** plugged into the phone (`Access VLAN 10`), what minimum `switchport port-security maximum <N>` value prevents false violation shutdowns when the phone uses one MAC on Voice VLAN and one CDP/VLAN check (typically `2` or `3`)?',
-    'At least `maximum 2` (or `3` with separate voice/data MACs; default `1` err-disables)',
+    'An access switchport has port security enabled with all default settings. A **Cisco IP Phone** on `Voice VLAN 20` is connected to the port, and a **Desktop PC** on `Access VLAN 10` is plugged into the phone. Soon after both devices power on, the port goes into the err-disabled state. What is the most likely cause?',
+    'The phone and PC present more MAC addresses than the default maximum of `1`',
     [
-      'Keep default `maximum 1` because Voice VLAN frames bypass Port Security',
-      'Set `maximum 0` to trust Cisco IP Phones automatically',
-      'Disable `switchport mode access` and use `dynamic desirable`',
+      'Port security cannot be enabled on any access port that also carries a voice VLAN',
+      'The PC’s frames arrive tagged for `VLAN 20`, which port security rejects',
+      'Port security requires the sticky MAC feature before it can learn any address',
     ],
-    'Default Port Security allows strictly **1 MAC address** (`maximum 1`); plugging both an IP Phone and a daisy-chained PC onto that port presents at least 2 distinct source MACs (up to 3 across voice + access VLANs), requiring `switchport port-security maximum 2` (or `3`)!',
+    'Port security allows only one secure MAC address by default (`maximum 1`). The PC behind the phone adds a second source MAC, and the phone can also be learned on the voice VLAN, so the limit is exceeded and the default violation mode (`shutdown`) err-disables the port. On ports that serve a phone and a PC, raise the limit, for example `switchport port-security maximum 2` or `3`.',
     [
-      'Port Security counts source MACs across both Access and Voice VLANs on the port, so `maximum 1` trips immediately!',
-      '`0` is not a valid `maximum` count (`1` is the minimum).',
-      'Port Security cannot even be enabled on `dynamic desirable` ports.',
+      'port security works on access ports with a voice VLAN; the maximum just has to allow for the phone’s and the PC’s addresses.',
+      'a PC plugged into the phone normally sends untagged frames on the access VLAN; the phone tags only its own voice traffic.',
+      'port security learns secure MAC addresses dynamically without sticky learning; sticky only saves them to the running configuration.',
     ],
     () => 2 > 1),
 

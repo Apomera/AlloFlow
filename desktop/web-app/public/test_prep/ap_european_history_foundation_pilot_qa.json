@@ -356,8 +356,8 @@
     "brokenPunctCount": 0
   },
   "inputs": {
-    "packSha256": "31dcd9b0e8888429250fe9c169f75f0150e5a45475e5d1360f01a6fef7d53385",
-    "learningLibrarySha256": "3a688a91b0c9736465afa996c3efc1bd5e2b80dc3d65345896d67607d8b144fa",
+    "packSha256": "b038d1c1b327f6a8b333971991977d13c3a2c50e6778c53936ff40790342a007",
+    "learningLibrarySha256": "64b96b506202fb99e4624b2823d6ce456485ff2dfc32b7f2f015170e93e9b719",
     "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-european-history-course-and-exam-description.pdf",
     "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-european-history",
     "officialExamUrl": "https://apcentral.collegeboard.org/courses/ap-european-history/exam"
@@ -367,15 +367,15 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "31dcd9b0e8888429250fe9c169f75f0150e5a45475e5d1360f01a6fef7d53385",
-      "deploySha256": "31dcd9b0e8888429250fe9c169f75f0150e5a45475e5d1360f01a6fef7d53385"
+      "sourceSha256": "b038d1c1b327f6a8b333971991977d13c3a2c50e6778c53936ff40790342a007",
+      "deploySha256": "b038d1c1b327f6a8b333971991977d13c3a2c50e6778c53936ff40790342a007"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "3a688a91b0c9736465afa996c3efc1bd5e2b80dc3d65345896d67607d8b144fa",
-      "deploySha256": "3a688a91b0c9736465afa996c3efc1bd5e2b80dc3d65345896d67607d8b144fa"
+      "sourceSha256": "64b96b506202fb99e4624b2823d6ce456485ff2dfc32b7f2f015170e93e9b719",
+      "deploySha256": "64b96b506202fb99e4624b2823d6ce456485ff2dfc32b7f2f015170e93e9b719"
     }
   ],
   "releaseBlockers": [

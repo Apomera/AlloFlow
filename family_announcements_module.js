@@ -250,7 +250,8 @@ function _ensureFamannA11yCss() {
     `${RT} ${R} :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) { background-color: var(--allo-rt-control, var(--allo-rt-bg, #fffaf5)) !important; color: var(--allo-rt-fg, #432714) !important; border-color: var(--allo-rt-border, #a85b2f) !important; }`,
     `${RT} ${R} button:not(${prim}) { background-color: var(--allo-rt-control, var(--allo-rt-surface, #fffaf5)) !important; color: var(--allo-rt-fg, #432714) !important; border-color: var(--allo-rt-border, #a85b2f) !important; }`,
     `${RT} ${R} button:not(${prim}) * { color: var(--allo-rt-fg, #432714) !important; }`,
-    `${RT} ${R} ${prim} { background-color: #3730a3 !important; color: #ffffff !important; border-color: #312e81 !important; }`,
+    // :not(#fa-rt) x3 outranks the app's reading-theme button rule (two :not(#id)), which repainted pressed chips under white/black text.
+    `${RT} ${R} ${prim}:not(#fa-rt):not(#fa-rt):not(#fa-rt) { background-color: #3730a3 !important; color: #ffffff !important; border-color: #312e81 !important; }`,
     `${RT} ${R} :is(.bg-green-700,.bg-green-800) { background-color: #065f46 !important; color: #ffffff !important; border-color: #064e3b !important; }`,
     `${RT} ${R} .bg-rose-600 { background-color: #9f1239 !important; color: #ffffff !important; border-color: #881337 !important; }`,
     `${RT} ${R} ${prim} * { color: #ffffff !important; }`,
@@ -262,7 +263,7 @@ function _ensureFamannA11yCss() {
     `${HC} ${R} :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea), html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }`,
     `${HC} ${R} button:not(${prim}), html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} button:not(${prim}) { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }`,
     `${HC} ${R} button:not(${prim}) *, html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} button:not(${prim}) * { color: #ffff00 !important; }`,
-    `${HC} ${R} ${prim}, html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} ${prim} { background-color: #ffff00 !important; color: #000000 !important; border: 2px solid #ffff00 !important; }`,
+    `${HC} ${R} ${prim}:not(#fa-rt):not(#fa-rt):not(#fa-rt), html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} ${prim} { background-color: #ffff00 !important; color: #000000 !important; border: 2px solid #ffff00 !important; }`,
     `${HC} ${R} ${prim} *, html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} ${prim} * { color: #000000 !important; background: transparent !important; }`,
     /* prefers-contrast: more */
     "@media (prefers-contrast: more) {",

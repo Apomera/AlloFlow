@@ -19,7 +19,9 @@ describe('Glossary game correctness improvements', () => {
     const component = source.slice(source.indexOf('const CrosswordGame ='), source.indexOf('const SyntaxScramble ='));
     expect(component).toContain('const [wasRevealed, setWasRevealed] = useState(false)');
     expect(component).toContain('if (isWon || wasRevealed) return;');
-    expect(component).toContain('currentScore = Math.max(0, currentScore - hintsUsed)');
+    // 674ad195a5: a fully hinted board now scores 0; otherwise the same hint penalty.
+    expect(component).toContain('currentScore = allHinted ? 0 : Math.max(0, currentScore - hintsUsed);');
+    expect(component).toContain('if (!hintedSet.has(cellKey)) currentScore += 2;');
     expect(component).toContain("status: wasRevealed ? 'incorrect' : 'correct'");
     expect(component).toContain('ref={crosswordTouchInputRef}');
     expect(component).toContain('inputMode="text"');

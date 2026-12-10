@@ -312,6 +312,7 @@ function AllobotSearchSettings({ t }) {
       setFailed(false);
     }
   }, [locked]);
+  const helpId = React.useId();
   if (locked) return null;
   const save = (patch) => {
     if (isLocked()) return;
@@ -330,7 +331,6 @@ function AllobotSearchSettings({ t }) {
       setSaved(false);
     }
   };
-  const helpId = React.useId();
   const focusBtn = "min-h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-800 hover:bg-slate-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed";
   return /* @__PURE__ */ React.createElement("section", { "aria-label": tx("chat_guide.search_settings", "Allobot web sources"), className: "border-t border-slate-200 pt-4 space-y-2 text-slate-800" }, managed != null && /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", className: "text-xs" }, tx("chat_guide.managed_policy", "Managed AI restrictions are active. Requests to unapproved endpoints or credentials are blocked. This policy currently permits approved text connections only; media generation is disabled. Your administrator controls external research access.")), /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-sm" }, tx("chat_guide.search_settings", "Allobot web sources")), /* @__PURE__ */ React.createElement("label", { className: "flex min-h-11 items-start gap-2 py-1 text-sm cursor-pointer" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", className: "mt-1 h-4 w-4 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600", checked: !managedSearchOff && enabled, disabled: managedSearchOff, onChange: (event) => {
     setEnabled(event.target.checked);
@@ -848,10 +848,10 @@ function UDLGuideModal(props) {
       if (chatMenuTriggerRef.current && ev.target && chatMenuTriggerRef.current.contains(ev.target)) return;
       setChatMenuOpen(false);
     };
-    document.addEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKey, true);
     document.addEventListener("mousedown", onDown);
     return () => {
-      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onKey, true);
       document.removeEventListener("mousedown", onDown);
     };
   }, [chatMenuOpen]);

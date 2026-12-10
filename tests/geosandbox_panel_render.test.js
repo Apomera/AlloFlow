@@ -233,8 +233,21 @@ describe('the unified Sculpt workspace', () => {
       expect(add).toBeTruthy();
       expect(add.disabled).toBe(false);
     });
-    expect(html).toContain('manual sculpting below still works');
+    // b3cdbac0a1: with no AI the whole AI-assisted section is hidden (manual parts above stay enabled).
+    expect(root.querySelector('details.geo-ai-disclosure')).toBeNull();
     expect(html).not.toContain('>🧊 AI Sculpt<');
+    // With AI, the AI-assisted section joins the same Sculpt studio, not a separate AI tab.
+    resetStemLab();
+    loadTool('stem_lab/stem_tool_geosandbox.js', 'geoSandbox');
+    const aiHtml = renderTool('geoSandbox', {
+      _threeLoaded: true,
+      geoSandbox: { mode: 'sculpt', buildVerb: 'stretch', stretchAxis: 'x', sculptRecipe: { name: 'tower', parts: [{ shape: 'box', size: [1, 2, 1], position: [0, 1, 0], rotation: [0, 0, 0], color: '#60a5fa' }] } },
+    }, { callGemini: () => Promise.resolve('') });
+    expect(aiHtml).toContain('Sculpt studio');
+    const aiRoot = panelDom(aiHtml);
+    expect(aiRoot.querySelector('details.geo-ai-disclosure > summary').textContent).toBe('AI-assisted creation');
+    expect(Array.from(aiRoot.querySelectorAll('[aria-label="Sculpt editor views"] [role="tab"]')).map(tab => tab.textContent)).toEqual(['Parts', 'Edit', 'Project']);
+    expect(aiHtml).not.toContain('>🧊 AI Sculpt<');
   });
 
   it('coordinates formulas with representations and labels overlap totals as upper bounds', () => {

@@ -1,7 +1,7 @@
 <div align="center">
   <img src="./rainbow-book.jpg" alt="AlloFlow open-source AI classroom assistant logo" width="150"/>
 
-  # AlloFlow (v1.2)
+  # AlloFlow
   **Adaptive Levels, Layers, & Outputs ➔ Flexible Learning Options for Whole-Student Education**
 
   [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
@@ -51,7 +51,7 @@ Start with whichever door fits your setup today:
 
 **Reading walkthrough:** [Open the original, add word supports, compare versions, and check student delivery](./docs/reading-with-supports-walkthrough.md).
 
-**Need several resources at once?** Inside Lesson Map, use **Build a Pack**, **AI Lesson Plan & Shared Focus**, or the **AlloBot planner bar** (which also previews plans offline when AI is not connected), and review every resource before sharing.
+**Need several resources at once?** Inside Lesson Map, use **Build a Pack**, **AI Blueprint & Shared Focus**, or the **AlloBot planner bar** (which also previews plans offline when AI is not connected), and review every resource before sharing.
 
 > 💡 For local-first use on a teacher laptop, see [desktop/README.md](./desktop/README.md). For school-owned server/appliance experiments, see [School Box](#-local-first-desktop-and-school-box) below.
 >
@@ -265,7 +265,7 @@ Highlights include the **Growth Mindset Workshop** (Brain Science, Reframe Engin
 
 ## 🔐 Privacy & FERPA-Aligned Deployment
 
-**AlloFlow does not require accounts or keep permanent student portfolios on its servers.** Offline Packets run 100% locally in the browser. When a teacher opts into Live Classroom Sessions, session nicknames and responses are stored temporarily in Firebase (arcade submissions expire within 31 days); when cloud AI features are used, submitted text is sent to the configured AI provider (local/on-device AI options stay on the device). Optional teacher feedback and choices-only technical reports go to AlloFlow's private intake worker with 14-day expiry. See [docs/DATA_PRIVACY_POSTURE.md](./docs/DATA_PRIVACY_POSTURE.md).
+**AlloFlow doesn't keep student work or records on its servers.** When a teacher opts into Live Classroom Sessions, session nicknames and responses go through the deployment's own Firebase project (Gemini Canvas or the school's), where arcade submissions expire within 31 days; when cloud AI features are used, submitted text is sent to the configured AI provider (local/on-device AI options stay on the device). Optional teacher feedback and choices-only technical reports go to AlloFlow's private intake worker with 14-day expiry. See [docs/DATA_PRIVACY_POSTURE.md](./docs/DATA_PRIVACY_POSTURE.md).
 
 AlloFlow is designed so schools can keep student data inside the browser, teacher device, or school-controlled infrastructure. Cloud use is explicit and deployment-dependent.
 

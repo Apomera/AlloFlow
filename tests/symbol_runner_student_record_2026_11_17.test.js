@@ -173,8 +173,9 @@ describe('4. Class Analytics shows the rounds', () => {
   });
 
   it('counts them with the games and gives them a row', () => {
-    expect(src).toContain("definitionDetective: 'definitionDetective',\n          symbolRunner: 'symbolRunner'\n        };");
-    expect(src).toContain('        definitionDetective: null,\n        symbolRunner: null,\n');
+    // dd19abc8d8 added the Fill the Gap game between the two.
+    expect(src).toContain("definitionDetective: 'definitionDetective',\n          fillTheGap: 'fillTheGap',\n          symbolRunner: 'symbolRunner'\n        };");
+    expect(src).toContain('        definitionDetective: null,\n        fillTheGap: null,\n        symbolRunner: null,\n');
     expect(src).toContain("key: 'symbolRunner',\n      label: 'Symbol Runner',");
     expect(src).toContain('_acSrRounds(React.createElement, t, selectedStudent), selectedStudent.data?.labelChallengeResults');
     for (const copy of ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']) {

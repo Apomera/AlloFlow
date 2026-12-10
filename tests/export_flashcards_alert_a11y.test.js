@@ -21,7 +21,8 @@ describe('flashcard translation export notifications', () => {
 
   it('keeps generated and deployed modules synchronized without the native alert', () => {
     expect(built).toBe(deployed);
-    expect(built).toContain("typeof addToast === 'function'");
+    // e35c2905db: the release build now emits the module compacted (no spaces around ===).
+    expect(built).toContain("if(typeof addToast==='function')addToast(message,'error');else if(window.AlloFlowUX&&typeof window.AlloFlowUX.toast==='function')window.AlloFlowUX.toast(message,'error');");
     expect(built).not.toContain("else alert(t('flashcards.no_translations'))");
   });
 });

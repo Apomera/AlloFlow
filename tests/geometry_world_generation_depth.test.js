@@ -11,7 +11,9 @@ const helpers = region('  // ── Rich lesson generation helpers', '  // ─�
 const prompts = region('  var AI_WORLD_PROMPT_BASE =', '  // Module scope, not inside the builder view')
   + region('  var AI_FOLLOWUP_PROMPT =', '  // ══════════════════════════════════════════════════════════════');
 const parser = region('      function parseAiJson(result) {', '      // ── Helper: save lesson');
-const api = new Function(helpers + prompts + parser + '\nreturn { geometryLessonDepth, geometryGenerationBrief, geometryPlanIssues, geometryGeneratedLessonIssues, runGeometryLessonGeneration };')();
+// parseAiJson calls the module-level prototype-safe JSON.parse wrapper.
+const safeJson = region('  function _gwSafeJsonParse(text) {', '  // ── 5-signal fail-closed AI gate');
+const api = new Function(safeJson + helpers + prompts + parser +'\nreturn { geometryLessonDepth, geometryGenerationBrief, geometryPlanIssues, geometryGeneratedLessonIssues, runGeometryLessonGeneration };')();
 const clone = value => JSON.parse(JSON.stringify(value));
 
 function fixtures(depth = 2) {

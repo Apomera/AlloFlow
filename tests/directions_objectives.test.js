@@ -220,7 +220,8 @@ describe('wiring pins', () => {
     // meta OBJECT preserved (the generic return would stringify derivedFrom provenance)
     expect(pk).toContain("meta: item.meta && typeof item.meta === 'object' && !Array.isArray(item.meta)");
     expect(pk).toContain('? { ...item.meta, translatedTo: primaryLanguage }');
-    expect(pk).toMatch(/\.\.\.copyBase,\s*\.\.\.copyMetadata,\s*data: _dData/);
+    // 8ba708d10a: a separate companion language now records its pair on config between the spreads and data.
+    expect(pk).toMatch(/\.\.\.copyBase,\s*\.\.\.copyMetadata,\s*\.\.\.\(hasSeparateCompanion \? \{ config: \{ \.\.\.copyMetadata\.config, contentLanguages: \[primaryLanguage, companionTarget\] \} \} : \{\}\),\s*data: _dData/);
     expect(pkm).toContain('Translate these student-facing assignment directions into');
     expect(pkm).toMatch(/translatedTo: primaryLanguage/);
     expect(pkm).toMatch(/_dLbls\[i\]/);

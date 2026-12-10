@@ -2,7 +2,7 @@
 // step 3, and two starter packs for a kindergarten-level student who speaks Brazilian Portuguese.
 //   hideEndScore  -> options.hideEndScore = true        (every help mode except Check)           link part hidescore=1
 //   segExtraChips -> options.segExtraChips = 1|2|3|5     (Break it Down chosen, never in Check)   link part chips=<n>
-//   matchedRetest -> options.matchedRetest = true        (Dynamic practice, Test, teach, retest)  link part matched=1
+//   matchedRetest -> options.matchedRetest = true        (Dynamic practice, Try, teach, try again)  link part matched=1
 // The maker's own functions are lifted from packets-make.js and run with a state of our own, on the page's own HTML.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createRequire } from 'node:module';
@@ -173,7 +173,7 @@ describe('the three choices are kept, restored and read from a link', () => {
 
   it('what step 3 and the note of an opened file say: only the choices in force for this help mode and these activities', () => {
     const all = { hideEndScore: true, segExtraChips: 3, matchedRetest: true };
-    expect(world(stateOf(Object.assign({ helpMode: 'dynamic', dynamicFormat: 'sandwich' }, all))).parts()).toEqual(['No score shown at the end', 'Break it Down: 3 extra sound chips', 'Matched retest']);
+    expect(world(stateOf(Object.assign({ helpMode: 'dynamic', dynamicFormat: 'sandwich' }, all))).parts()).toEqual(['No score shown at the end', 'Break it Down: 3 extra sound chips', 'Matched second try']);
     expect(world(stateOf(Object.assign({ helpMode: 'practice' }, all))).parts()).toEqual(['No score shown at the end', 'Break it Down: 3 extra sound chips']);
     expect(world(stateOf(Object.assign({ helpMode: 'standard', activities: ['blending'] }, all))).parts()).toEqual(['No score shown at the end']);
     expect(world(stateOf(Object.assign({ helpMode: 'standard', segExtraChips: 1 }))).parts()).toEqual(['Break it Down: 1 extra sound chip']);
@@ -214,7 +214,7 @@ describe('the controls on the page (packets-make.html, syncExtraOptionsUi)', () 
   const CONTROLS = [
     ['f-hide-score', 'hide-score-field', 'Do not show the score to the student at the end'],
     ['f-seg-chips', 'seg-chips-field', 'Break it Down: extra sound chips'],
-    ['f-matched-retest', 'matched-retest-box', 'Matched retest: check each taught sound with as many new words as before'],
+    ['f-matched-retest', 'matched-retest-box', 'Matched second try: check each taught sound with as many new words as before'],
   ];
 
   it('each control has a real label, a hint tied to it, and can be reached with the keyboard', () => {
@@ -236,7 +236,7 @@ describe('the controls on the page (packets-make.html, syncExtraOptionsUi)', () 
     expect($('seg-chips-hint').textContent).toMatch(/close to the word's own sounds.*which sounds the student mixes up.*More chips means more to look through\./);
     expect($('matched-retest-hint').textContent).toMatch(/at least 2, at most 3\..*same place in the word.*made-up word.*a little larger\./);
     // Where they sit: the score with the other end-of-file choices of step 3, the chips with step 1's More options,
-    // the matched retest under the formats of Dynamic practice.
+    // the matched second try under the formats of Dynamic practice.
     expect($('more-3').contains($('hide-score-field'))).toBe(true);
     expect($('f-repeat-missed').closest('.block').nextElementSibling.id).toBe('hide-score-field');
     expect($('more-1').contains($('seg-chips-field'))).toBe(true);
@@ -368,14 +368,14 @@ describe('step 3 shows the words for the check after teaching (result.followUps)
     expect([warn.hidden, warn.textContent]).toEqual([true, '']);
   });
 
-  it('says so when Matched retest is in force', () => {
+  it('says so when Matched second try is in force', () => {
     const p = panel(stateOf({ helpMode: 'dynamic', dynamicFormat: 'sandwich', matchedRetest: true }));
     const made = HAND_MADE();
     made.matched = true;
     p.draw(made);
     expect($('follow-ups-matched').hidden).toBe(false);
-    expect($('follow-ups-matched').textContent).toMatch(/^Matched retest is on/);
-    expect($('follow-ups-now').textContent).toBe('3 sounds, matched retest');
+    expect($('follow-ups-matched').textContent).toMatch(/^Matched second try is on/);
+    expect($('follow-ups-now').textContent).toBe('3 sounds, matched second try');
     // The builder's word decides, not the checkbox: an older builder that ignores the choice does not claim it.
     made.matched = false;
     p.draw(made);
@@ -424,12 +424,12 @@ describe('two starter packs for a kindergarten-level student who speaks Brazilia
   };
   const NUMBER_WORDS = { Eighteen: 18, 'Twenty-two': 22 };
 
-  it('both are in the catalog as Word Sounds drafts set to Dynamic practice with Portuguese as the home language', () => {
+  it('both are in the catalog as Word Sounds drafts set to Dynamic check with Portuguese as the home language', () => { // 2026-12-09: Dynamic check name (owner)
     expect(new Set(SP.PACKS.map((p) => p.id)).size).toBe(SP.PACKS.length);
     for (const id of [A, B]) {
       const pack = SP.packById(id);
       expect([id, !!pack]).toEqual([id, true]);
-      expect(pack).toMatchObject({ subject: 'Literacy', gradeBand: 'K-2', makerName: 'Word Sounds', makerHref: 'packets-make.html', directDownload: false });
+      expect(pack).toMatchObject({ subject: 'Literacy', gradeBand: 'K-2', makerName: 'Phonics & Sounds', makerHref: 'packets-make.html', directDownload: false }); // 2026-12-09: plain wording (owner)
       expect(pack.draft).toMatchObject({ kind: 'word_sounds', lang: 'en', activities: ['isolation', 'blending'], helpMode: 'dynamic', homeLanguages: ['pt'] });
       expect(pack.draft.words).toEqual(WORDS[id]);
       expect(String(pack.standards).trim()).not.toBe('');
@@ -447,7 +447,7 @@ describe('two starter packs for a kindergarten-level student who speaks Brazilia
       for (const term of Object.keys(gloss)) expect([term, Object.keys(gloss[term]), gloss[term].pt.trim().length > 1]).toEqual([term, ['pt'], true]);
       // Found by a search for the language, and by its help mode.
       expect(SP.filterPacks({ query: 'portuguese' }).map((p) => p.id)).toContain(id);
-      expect(SP.filterPacks({ query: 'dynamic practice' }).map((p) => p.id)).toContain(id);
+      expect(SP.filterPacks({ query: 'dynamic check' }).map((p) => p.id)).toContain(id); // 2026-12-09: Dynamic check name (owner)
     }
   });
 
@@ -459,7 +459,7 @@ describe('two starter packs for a kindergarten-level student who speaks Brazilia
       expect(pack.summary).toMatch(/Brazilian Portuguese/);
       expect(pack.summary).toMatch(/new for many Portuguese speakers/);
       expect(pack.summary).toMatch(/so you can compare/);
-      expect(pack.summary).toMatch(/Dynamic practice/);
+      expect(pack.summary).toMatch(/Dynamic check/); // 2026-12-09: Dynamic check name (owner)
       expect(pack.summary).toMatch(/an expected part of learning a new language/);
       expect(text).not.toMatch(/\btick|colour|practise|recognis|centre|behaviour/i);
       // What the student sees at the top of the file does not name the student's language.
@@ -559,7 +559,7 @@ describe('with the real builder: what the maker passes is what the file does, an
     + 'return drawFollowUps;')(state, $, el, show, setText, count, listed);
   const items = () => [...$('follow-ups-list').children].map((li) => li.textContent);
 
-  it('Dynamic practice, as Test, teach, retest and as Help as they go; Break it Down with extra chips; and Check', async () => {
+  it('Dynamic check, as Try, teach, try again and as Help as they go; Break it Down with extra chips; and Check', async () => { // 2026-12-09: Dynamic check name (owner)
     const tool = require('../dev-tools/make_word_sounds_packet.cjs');
     const parts = tool.loadParts();
     const banks = tool.loadBanks({ shards: false });
@@ -575,7 +575,7 @@ describe('with the real builder: what the maker passes is what the file does, an
     };
     const TWO = ['isolation', 'blending'];
 
-    // 1. Test, teach, retest with the score hidden and a matched retest.
+    // 1. Try, teach, try again with the score hidden and a matched second try.
     const allOn = stateOf({ helpMode: 'dynamic', dynamicFormat: 'sandwich', activities: TWO, hideEndScore: true, segExtraChips: 3, matchedRetest: true });
     const sandwich = await make(allOn, WORDS, TWO);
     expect(sandwich.passed).toEqual({ hideEndScore: true, segExtraChips: undefined, matchedRetest: true });
@@ -589,7 +589,7 @@ describe('with the real builder: what the maker passes is what the file does, an
     // by its "Use another word" button, or say that no other word is left.
     const CLOSE = '[a-z]+ \\(close word(, no other word is left)?\\)( Use another word)?';
     for (const text of items()) expect(text).toMatch(new RegExp('^/[a-z ()]+/: ' + CLOSE + '(, ' + CLOSE + '){1,2}$'));
-    expect($('follow-ups-now').textContent).toBe(count(items().length, 'sound') + ', matched retest');
+    expect($('follow-ups-now').textContent).toBe(count(items().length, 'sound') + ', matched second try');
     expect($('follow-ups-matched').hidden).toBe(false);
     expect(sandwich.built.followUps.missing).toEqual([]);
     expect($('follow-ups-missing').hidden).toBe(true);

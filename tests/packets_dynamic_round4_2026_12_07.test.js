@@ -283,7 +283,7 @@ describe('round 4: the follow-up words are listed for the maker', () => {
   });
 });
 
-describe('round 4: the matched retest', () => {
+describe('round 4: the matched second try', () => {
   const opts = { activities: ['segmentation'], choices: 'medium', helpPlan: SANDWICH };
 
   it('gives each sound two or three new words with the sound in the same place, and no made-up word', async () => {
@@ -315,7 +315,7 @@ describe('round 4: the matched retest', () => {
     expect(new Set(firsts).size).toBe(firsts.length);
   });
 
-  it('is only for Test, teach, retest: in any other file the option changes nothing', async () => {
+  it('is only for Try, teach, try again: in any other file the option changes nothing', async () => {
     const dynamic = { activities: ['isolation', 'segmentation'], choices: 'medium', helpPlan: DYNAMIC };
     expect((await build(Object.assign({ matchedRetest: true }, dynamic))).built.html).toBe((await build(dynamic)).built.html);
     const plain = { activities: ['isolation', 'segmentation'], choices: 'medium' };

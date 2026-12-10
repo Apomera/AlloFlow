@@ -17,6 +17,7 @@ import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -391,7 +392,7 @@ describe('Wave 62 — Student Analytics confirmation modal re-entrancy, focus re
   });
 
   it('ships identical SHA-256 hashes across all 4 mirrors for Wave 59-62 artifacts', () => {
-    const mirrors = ['.', 'desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'];
+    const mirrors = presentCopies(['.', 'desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']);
     const files = [
       'view_pdf_audit_module.js',
       'document_narration_text_module.js',

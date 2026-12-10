@@ -128,6 +128,11 @@ describe('School Rewards onboarding in the complete practice page', () => {
     app.$('#award-amount').value = '20';
     app.$('#award-reason').value = 'Included a classmate in the group.';
     app.$('#award-form').dispatchEvent(new app.w.Event('submit', { bubbles: true, cancelable: true }));
+    // fec534c0da: confirmT asks in an in-page dialog instead of window.confirm.
+    for (let i = 0; i < 100 && !app.doc.querySelector('dialog'); i++) await pause(20);
+    const review = app.doc.querySelector('dialog');
+    expect(review.textContent).toContain('Record this award?');
+    [...review.querySelectorAll('button')].find(button => button.textContent === 'Confirm').click();
     const notice = app.$('#notice');
     for (let i = 0; i < 100 && !notice.textContent.includes('Points recorded for'); i++) await pause(20);
     expect(notice.textContent).toContain('Points recorded for Avery R.');

@@ -4795,152 +4795,746 @@
     {
       "term": "Muscle Spindle",
       "definition": "Intrafusal mechanoreceptor lying parallel to skeletal muscle fibers that detects stretch length and velocity, triggering a protective myotatic contraction reflex.",
-      "unitId": "nasm-d1-exercise-science-nutrition"
+      "unitId": "nasm-d1-exercise-science-nutrition",
+      "id": "nasm-cpt-foundation-pilot-term-0deb3639aa223c3f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "muscle spindle"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nasm-ch-01",
+          "nasm-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-01",
+            "chapterTitle": "Chapter 1: Basic & Applied Exercise Science, Biomechanics & Nutrition",
+            "sectionId": "nasm-ch-01-sec-01",
+            "sectionHeading": "Human Movement System: Nervous, Muscular & Skeletal Systems",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "nasm-ch-03",
+            "chapterTitle": "Chapter 3: Program Design, OPT Model & Special Populations",
+            "sectionId": "nasm-ch-03-sec-02",
+            "sectionHeading": "Plyometric, SAQ & Cardiorespiratory Zone 1–4 Conditioning",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Golgi Tendon Organ (GTO)",
       "definition": "Mechanoreceptor at the musculotendinous junction that senses muscular tension and triggers autogenic inhibition after ~30 seconds of sustained tension to relax the muscle.",
-      "unitId": "nasm-d1-exercise-science-nutrition"
+      "unitId": "nasm-d1-exercise-science-nutrition",
+      "id": "nasm-cpt-foundation-pilot-term-433157353c1e5053",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "golgi tendon organ (gto)",
+          "golgi tendon organ",
+          "gto"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nasm-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-01",
+            "chapterTitle": "Chapter 1: Basic & Applied Exercise Science, Biomechanics & Nutrition",
+            "sectionId": "nasm-ch-01-sec-01",
+            "sectionHeading": "Human Movement System: Nervous, Muscular & Skeletal Systems",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Reciprocal Inhibition",
       "definition": "Neuromuscular phenomenon in which contracting an agonist muscle signals the central nervous system to simultaneously relax its functional antagonist.",
-      "unitId": "nasm-d1-exercise-science-nutrition"
+      "unitId": "nasm-d1-exercise-science-nutrition",
+      "id": "nasm-cpt-foundation-pilot-term-6e1948a6189a42fa",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "reciprocal inhibition"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "nasm-ch-01",
+          "nasm-ch-02",
+          "nasm-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-01",
+            "chapterTitle": "Chapter 1: Basic & Applied Exercise Science, Biomechanics & Nutrition",
+            "sectionId": "nasm-ch-01-sec-01",
+            "sectionHeading": "Human Movement System: Nervous, Muscular & Skeletal Systems",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "nasm-ch-02",
+            "chapterTitle": "Chapter 2: Client Intake, Risk Stratification & Fitness Assessments",
+            "sectionId": "nasm-ch-02-sec-03",
+            "sectionHeading": "Static Postural Assessments: Pes Planus, Lower Crossed & Upper Crossed Syndromes",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "nasm-ch-03",
+            "chapterTitle": "Chapter 3: Program Design, OPT Model & Special Populations",
+            "sectionId": "nasm-ch-03-sec-01",
+            "sectionHeading": "Integrated Flexibility, Core & Balance Training Progressions",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Sliding Filament Theory",
       "definition": "Biophysical mechanism of muscle contraction in which calcium exposes actin binding sites so myosin cross-bridges pull actin filaments across the sarcomere using ATP.",
-      "unitId": "nasm-d1-exercise-science-nutrition"
+      "unitId": "nasm-d1-exercise-science-nutrition",
+      "id": "nasm-cpt-foundation-pilot-term-6229be9cb2ada367",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sliding filament theory"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nasm-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-01",
+            "chapterTitle": "Chapter 1: Basic & Applied Exercise Science, Biomechanics & Nutrition",
+            "sectionId": "nasm-ch-01-sec-01",
+            "sectionHeading": "Human Movement System: Nervous, Muscular & Skeletal Systems",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "ATP-PC (Phosphagen) System",
       "definition": "Fastest anaerobic bioenergetic pathway using stored creatine phosphate in the cytosol to power maximal explosive efforts lasting roughly 0 to 10 seconds.",
-      "unitId": "nasm-d1-exercise-science-nutrition"
+      "unitId": "nasm-d1-exercise-science-nutrition",
+      "id": "nasm-cpt-foundation-pilot-term-cd1a7530709d9bb0",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "atp-pc (phosphagen) system"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nasm-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-01",
+            "chapterTitle": "Chapter 1: Basic & Applied Exercise Science, Biomechanics & Nutrition",
+            "sectionId": "nasm-ch-01-sec-02",
+            "sectionHeading": "Cardiorespiratory System & Metabolic Energy Pathways (ATP-PC, Glycolysis, Oxidative)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "EPOC (Excess Post-Exercise Oxygen Consumption)",
       "definition": "Elevated oxygen uptake after vigorous exercise required to replenish ATP-PC stores, clear lactate, restore oxygen stores, and return core temperature to resting baseline.",
-      "unitId": "nasm-d1-exercise-science-nutrition"
+      "unitId": "nasm-d1-exercise-science-nutrition",
+      "id": "nasm-cpt-foundation-pilot-term-7cb54143b6220b0d"
     },
     {
       "term": "Force-Couple Relationship",
       "definition": "Synergistic action of multiple muscles generating opposing or complementary rotational pulls around a joint axis, such as upper/lower trapezius and serratus anterior rotating the scapula.",
-      "unitId": "nasm-d1-exercise-science-nutrition"
+      "unitId": "nasm-d1-exercise-science-nutrition",
+      "id": "nasm-cpt-foundation-pilot-term-c11b195f310327a1"
     },
     {
       "term": "Mifflin-St Jeor Equation",
       "definition": "Validated predictive formula estimating adult Basal Metabolic Rate (BMR) from body mass in kilograms, height in centimeters, age in years, and biological sex.",
-      "unitId": "nasm-d1-exercise-science-nutrition"
+      "unitId": "nasm-d1-exercise-science-nutrition",
+      "id": "nasm-cpt-foundation-pilot-term-59ddb40a52847142",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "mifflin-st jeor equation"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nasm-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-01",
+            "chapterTitle": "Chapter 1: Basic & Applied Exercise Science, Biomechanics & Nutrition",
+            "sectionId": "nasm-ch-01-sec-04",
+            "sectionHeading": "Macronutrients, Caloric Balance, BMR/TDEE & Protein Requirements",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Exercise-Associated Hyponatremia",
       "definition": "Dangerous dilution of serum sodium caused by excessive plain water intake without electrolyte replacement during prolonged endurance exercise.",
-      "unitId": "nasm-d1-exercise-science-nutrition"
+      "unitId": "nasm-d1-exercise-science-nutrition",
+      "id": "nasm-cpt-foundation-pilot-term-5b67bf1fcd9d1982",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "exercise-associated hyponatremia"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nasm-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-01",
+            "chapterTitle": "Chapter 1: Basic & Applied Exercise Science, Biomechanics & Nutrition",
+            "sectionId": "nasm-ch-01-sec-05",
+            "sectionHeading": "Hydration, Sweat-Rate Replacement, Supplementation & Nutrition Scope of Practice",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "PAR-Q+",
       "definition": "Physical Activity Readiness Questionnaire for Everyone—an evidence-based seven-question pre-participation screen identifying health conditions requiring medical clearance before exercise.",
-      "unitId": "nasm-d2-assessments-screening"
+      "unitId": "nasm-d2-assessments-screening",
+      "id": "nasm-cpt-foundation-pilot-term-07688a95659b34ce",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "par-q+"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "nasm-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-02",
+            "chapterTitle": "Chapter 2: Client Intake, Risk Stratification & Fitness Assessments",
+            "sectionId": "nasm-ch-02-sec-01",
+            "sectionHeading": "PAR-Q+, Health History, Medications & Medical Clearance Stratification",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "term": "Waist-to-Hip Ratio (WHR)",
       "definition": "Anthropometric circumference ratio dividing narrowest waist by widest hip girth to evaluate central visceral fat risk (>0.95 men; >0.86 women indicates elevated risk).",
-      "unitId": "nasm-d2-assessments-screening"
+      "unitId": "nasm-d2-assessments-screening",
+      "id": "nasm-cpt-foundation-pilot-term-2e016ab9a5eee111",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "waist-to-hip ratio (whr)",
+          "waist-to-hip ratio",
+          "whr"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nasm-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-02",
+            "chapterTitle": "Chapter 2: Client Intake, Risk Stratification & Fitness Assessments",
+            "sectionId": "nasm-ch-02-sec-02",
+            "sectionHeading": "Resting Heart Rate, Blood Pressure, BMI, Circumferences & Body Composition",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Pes Planus Distortion Syndrome",
       "definition": "Postural distortion characterized by flat medial arches, ankle pronation/eversion, knee valgus, and internal rotation driven by tight calves/peroneals/TFL and weak tibialis/glutes.",
-      "unitId": "nasm-d2-assessments-screening"
+      "unitId": "nasm-d2-assessments-screening",
+      "id": "nasm-cpt-foundation-pilot-term-6ea4fca0ed4e4505",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pes planus distortion syndrome"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nasm-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-02",
+            "chapterTitle": "Chapter 2: Client Intake, Risk Stratification & Fitness Assessments",
+            "sectionId": "nasm-ch-02-sec-03",
+            "sectionHeading": "Static Postural Assessments: Pes Planus, Lower Crossed & Upper Crossed Syndromes",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Lower Crossed Syndrome",
       "definition": "Postural distortion displaying anterior pelvic tilt and excessive lumbar lordosis caused by overactive hip flexors/lumbar extensors and underactive gluteals/core stabilizers.",
-      "unitId": "nasm-d2-assessments-screening"
+      "unitId": "nasm-d2-assessments-screening",
+      "id": "nasm-cpt-foundation-pilot-term-5e879952e73a29ef",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "lower crossed syndrome"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nasm-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-02",
+            "chapterTitle": "Chapter 2: Client Intake, Risk Stratification & Fitness Assessments",
+            "sectionId": "nasm-ch-02-sec-03",
+            "sectionHeading": "Static Postural Assessments: Pes Planus, Lower Crossed & Upper Crossed Syndromes",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Upper Crossed Syndrome",
       "definition": "Postural distortion marked by forward head posture and rounded shoulders driven by tight pectorals/upper trapezius/levator scapulae and weak deep cervical flexors/mid-lower trapezius.",
-      "unitId": "nasm-d2-assessments-screening"
+      "unitId": "nasm-d2-assessments-screening",
+      "id": "nasm-cpt-foundation-pilot-term-ed4459c9d3158fe6",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "upper crossed syndrome"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nasm-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-02",
+            "chapterTitle": "Chapter 2: Client Intake, Risk Stratification & Fitness Assessments",
+            "sectionId": "nasm-ch-02-sec-03",
+            "sectionHeading": "Static Postural Assessments: Pes Planus, Lower Crossed & Upper Crossed Syndromes",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Overhead Squat Assessment (OHSA)",
       "definition": "Foundational NASM dynamic movement screen evaluating total-body neuromuscular efficiency and overactive/underactive compensations across anterior and lateral views.",
-      "unitId": "nasm-d2-assessments-screening"
+      "unitId": "nasm-d2-assessments-screening",
+      "id": "nasm-cpt-foundation-pilot-term-9e31725a0d94669f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "overhead squat assessment (ohsa)",
+          "overhead squat assessment",
+          "ohsa"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nasm-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-02",
+            "chapterTitle": "Chapter 2: Client Intake, Risk Stratification & Fitness Assessments",
+            "sectionId": "nasm-ch-02-sec-04",
+            "sectionHeading": "Dynamic Movement Assessments: OHSA Overactive/Underactive Compensations & Push/Pull/Single-Leg",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Ventilatory Threshold 1 (VT1)",
       "definition": "Exercise intensity inflection point where aerobic metabolism begins shifting toward increased anaerobic contribution and speaking comfortably in full sentences first becomes difficult.",
-      "unitId": "nasm-d2-assessments-screening"
+      "unitId": "nasm-d2-assessments-screening",
+      "id": "nasm-cpt-foundation-pilot-term-914935d682822d3a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ventilatory threshold 1 (vt1)",
+          "ventilatory threshold 1",
+          "vt1"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "nasm-ch-02",
+          "nasm-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-02",
+            "chapterTitle": "Chapter 2: Client Intake, Risk Stratification & Fitness Assessments",
+            "sectionId": "nasm-ch-02-sec-05",
+            "sectionHeading": "Cardiorespiratory & Performance Assessments: YMCA Step, Rockport Walk, VT1/VT2, Davies, Shark & 1RM",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "nasm-ch-03",
+            "chapterTitle": "Chapter 3: Program Design, OPT Model & Special Populations",
+            "sectionId": "nasm-ch-03-sec-02",
+            "sectionHeading": "Plyometric, SAQ & Cardiorespiratory Zone 1–4 Conditioning",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "YMCA 3-Minute Step Test",
       "definition": "Submaximal cardiorespiratory assessment using a 12-inch step at 96 bpm for 3 minutes followed immediately by a seated 60-second recovery pulse to classify aerobic readiness.",
-      "unitId": "nasm-d2-assessments-screening"
+      "unitId": "nasm-d2-assessments-screening",
+      "id": "nasm-cpt-foundation-pilot-term-9efc60e7c5e8ef6b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ymca 3-minute step test"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nasm-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-02",
+            "chapterTitle": "Chapter 2: Client Intake, Risk Stratification & Fitness Assessments",
+            "sectionId": "nasm-ch-02-sec-05",
+            "sectionHeading": "Cardiorespiratory & Performance Assessments: YMCA Step, Rockport Walk, VT1/VT2, Davies, Shark & 1RM",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Drawing-In Maneuver",
       "definition": "Gentle inward activation of the navel toward the spine that recruits deep local core stabilizers (transverse abdominis and multifidus) to maintain intervertebral stability.",
-      "unitId": "nasm-d3-program-design-opt"
+      "unitId": "nasm-d3-program-design-opt",
+      "id": "nasm-cpt-foundation-pilot-term-11e86fb7938f2a40",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "drawing-in maneuver"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nasm-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-03",
+            "chapterTitle": "Chapter 3: Program Design, OPT Model & Special Populations",
+            "sectionId": "nasm-ch-03-sec-01",
+            "sectionHeading": "Integrated Flexibility, Core & Balance Training Progressions",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Amortization Phase",
       "definition": "Brief electromechanical transition delay between eccentric loading and concentric takeoff in the stretch-shortening cycle that must be minimized to preserve elastic rebound power.",
-      "unitId": "nasm-d3-program-design-opt"
+      "unitId": "nasm-d3-program-design-opt",
+      "id": "nasm-cpt-foundation-pilot-term-80413b1e8876338f"
     },
     {
       "term": "Karvonen (HRR) Method",
       "definition": "Heart Rate Reserve target-zone formula calculating Target Heart Rate as [(HRmax − HRrest) × desired intensity percentage] + HRrest.",
-      "unitId": "nasm-d3-program-design-opt"
+      "unitId": "nasm-d3-program-design-opt",
+      "id": "nasm-cpt-foundation-pilot-term-b26550675e9ce47f"
     },
     {
       "term": "OPT Model",
       "definition": "NASM Optimum Performance Training five-phase systematic framework progressing clients across Stabilization Endurance, Strength Endurance, Muscular Development, Maximal Strength, and Power.",
-      "unitId": "nasm-d3-program-design-opt"
+      "unitId": "nasm-d3-program-design-opt",
+      "id": "nasm-cpt-foundation-pilot-term-6e1fa21541a51849",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "opt model"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nasm-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-03",
+            "chapterTitle": "Chapter 3: Program Design, OPT Model & Special Populations",
+            "sectionId": "nasm-ch-03-sec-05",
+            "sectionHeading": "Special Populations: Youth, Older Adults, Prenatal, Hypertension, Diabetes, Obesity & Osteoporosis",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "SAID Principle",
       "definition": "Specific Adaptation to Imposed Demands—the physiological law that the human body adapts specifically to the mechanical, metabolic, and neuromuscular stresses placed upon it.",
-      "unitId": "nasm-d3-program-design-opt"
+      "unitId": "nasm-d3-program-design-opt",
+      "id": "nasm-cpt-foundation-pilot-term-020afd333265be49",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "said principle"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nasm-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-03",
+            "chapterTitle": "Chapter 3: Program Design, OPT Model & Special Populations",
+            "sectionId": "nasm-ch-03-sec-04",
+            "sectionHeading": "OPT Phases 3–5 (Muscular Development, Maximal Strength, Power) & Periodization",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Undulating Periodization",
       "definition": "Nonlinear training schedule rotating OPT phases, loads, and repetition schemes daily or weekly to develop multiple fitness qualities concurrently and prevent plateaus.",
-      "unitId": "nasm-d3-program-design-opt"
+      "unitId": "nasm-d3-program-design-opt",
+      "id": "nasm-cpt-foundation-pilot-term-592619094cb41f26",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "undulating periodization"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nasm-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-03",
+            "chapterTitle": "Chapter 3: Program Design, OPT Model & Special Populations",
+            "sectionId": "nasm-ch-03-sec-04",
+            "sectionHeading": "OPT Phases 3–5 (Muscular Development, Maximal Strength, Power) & Periodization",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Valsalva Maneuver",
       "definition": "Forceful exhalation against a closed airway during exertion that spikes intrathoracic and arterial blood pressure dangerously—strictly contraindicated for hypertensive clients.",
-      "unitId": "nasm-d3-program-design-opt"
+      "unitId": "nasm-d3-program-design-opt",
+      "id": "nasm-cpt-foundation-pilot-term-24530b4c1bc3c47e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "valsalva maneuver"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nasm-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-03",
+            "chapterTitle": "Chapter 3: Program Design, OPT Model & Special Populations",
+            "sectionId": "nasm-ch-03-sec-05",
+            "sectionHeading": "Special Populations: Youth, Older Adults, Prenatal, Hypertension, Diabetes, Obesity & Osteoporosis",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Transtheoretical Model (Stages of Change)",
       "definition": "Behavioral readiness framework classifying clients across Precontemplation, Contemplation, Preparation, Action (<6 months), and Maintenance (>=6 months) to tailor coaching.",
-      "unitId": "nasm-d4-coaching-technique-ethics"
+      "unitId": "nasm-d4-coaching-technique-ethics",
+      "id": "nasm-cpt-foundation-pilot-term-0b45aefae4826c38",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "transtheoretical model (stages of change)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nasm-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-04",
+            "chapterTitle": "Chapter 4: Coaching Psychology, Exercise Technique, Business & Professional Ethics",
+            "sectionId": "nasm-ch-04-sec-01",
+            "sectionHeading": "Client Psychology, Self-Efficacy, Transtheoretical Stages of Change & Motivational Interviewing",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Motivational Interviewing (OARS)",
       "definition": "Client-centered collaborative communication approach utilizing Open-ended questions, Affirmations, Reflective listening, and Summaries to resolve ambivalence and elicit change talk.",
-      "unitId": "nasm-d4-coaching-technique-ethics"
+      "unitId": "nasm-d4-coaching-technique-ethics",
+      "id": "nasm-cpt-foundation-pilot-term-43a6c196ff1a8b90",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "motivational interviewing (oars)",
+          "motivational interviewing",
+          "oars"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nasm-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-04",
+            "chapterTitle": "Chapter 4: Coaching Psychology, Exercise Technique, Business & Professional Ethics",
+            "sectionId": "nasm-ch-04-sec-01",
+            "sectionHeading": "Client Psychology, Self-Efficacy, Transtheoretical Stages of Change & Motivational Interviewing",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Self-Determination Theory (SDT)",
       "definition": "Motivational psychology framework proposing that lasting intrinsic motivation flourishes when coaching satisfies Autonomy, Competence, and Relatedness.",
-      "unitId": "nasm-d4-coaching-technique-ethics"
+      "unitId": "nasm-d4-coaching-technique-ethics",
+      "id": "nasm-cpt-foundation-pilot-term-400ee24f51e6e33f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "self-determination theory (sdt)",
+          "self-determination theory",
+          "sdt"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nasm-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-04",
+            "chapterTitle": "Chapter 4: Coaching Psychology, Exercise Technique, Business & Professional Ethics",
+            "sectionId": "nasm-ch-04-sec-02",
+            "sectionHeading": "SMART Goals, Intrinsic vs. Extrinsic Motivation & Exercise Adherence Strategies",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "External Focus Cueing",
       "definition": "Coaching instruction directing the client’s attention toward the movement effect on the environment (such as \"push the floor away\"), enhancing motor learning and power.",
-      "unitId": "nasm-d4-coaching-technique-ethics"
+      "unitId": "nasm-d4-coaching-technique-ethics",
+      "id": "nasm-cpt-foundation-pilot-term-ceb82f460a4289e1",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "external focus cueing"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nasm-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-04",
+            "chapterTitle": "Chapter 4: Coaching Psychology, Exercise Technique, Business & Professional Ethics",
+            "sectionId": "nasm-ch-04-sec-03",
+            "sectionHeading": "Resistance & Cardio Exercise Technique, Spotting, Cueing & Regression-Progression",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Informed Consent",
       "definition": "Written intake document disclosing the structure, expected benefits, and inherent physical risks of exercise participation so the client enrolls knowingly and voluntarily.",
-      "unitId": "nasm-d4-coaching-technique-ethics"
+      "unitId": "nasm-d4-coaching-technique-ethics",
+      "id": "nasm-cpt-foundation-pilot-term-886c95199f71e027",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "informed consent"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nasm-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-04",
+            "chapterTitle": "Chapter 4: Coaching Psychology, Exercise Technique, Business & Professional Ethics",
+            "sectionId": "nasm-ch-04-sec-04",
+            "sectionHeading": "Fitness Business Operations, Marketing, Risk Management & AED/Emergency Procedures",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Vicarious Liability",
       "definition": "Legal doctrine (respondeat superior) under which a gym or employer may be held financially responsible for negligent actions committed by an employee trainer within job scope.",
-      "unitId": "nasm-d4-coaching-technique-ethics"
+      "unitId": "nasm-d4-coaching-technique-ethics",
+      "id": "nasm-cpt-foundation-pilot-term-ccf7e1ef37e02e39",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "vicarious liability"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nasm-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nasm-ch-04",
+            "chapterTitle": "Chapter 4: Coaching Psychology, Exercise Technique, Business & Professional Ethics",
+            "sectionId": "nasm-ch-04-sec-05",
+            "sectionHeading": "NASM Code of Professional Conduct, Scope of Practice, CEU Recertification & Legal Liability",
+            "occurrences": 1
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7259,5 +7853,1416 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nasm-diag-01-science-energy-nutrition",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nasm-diag-01-science-energy-nutrition@nasm-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/nasm_cpt_foundation_pilot_learning_library.json#diagrams/nasm-diag-01-science-energy-nutrition",
+      "title": "Human Movement System, Bioenergetic Continuum & Macronutrient Formulas",
+      "caption": "Visual reference linking mechanoreceptors (muscle spindle vs. GTO), ATP-PC/Glycolysis/Oxidative pathways, lever classes (FLE 1-2-3), and 4/4/9 macronutrient & hydration standards.",
+      "description": "Diagram summarizing muscle spindles and Golgi tendon organs, ATP-PC (0 to 10 s), Glycolysis (10 to 60 s), and Oxidative (over 2 min) pathways, lever classes 1 through 3, and macronutrient caloric yields (4/4/9 kcal per gram), AMDR percentages, and 16 to 24 oz per pound post-exercise fluid replacement.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Exercise Science, Bioenergetics & Nutrition Standards"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "HMS, Energy Systems & Levers"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Spindle = Length (Reflex) · GTO = Tension (Relax)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "126"
+            },
+            "text": "ATP-PC: 0–10 s · Glycolysis: 10–60 s · Ox: >2 min"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "152"
+            },
+            "text": "Planes: Sagittal · Frontal · Transverse"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "178"
+            },
+            "text": "Levers (FLE 1-2-3): 1st Neck · 2nd Calf · 3rd Curl"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "208"
+            },
+            "text": "Q = SV x HR · Eccentric Produces Highest Peak Force"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Macronutrients, Hydration & Scope"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Carbs 4 · Protein 4 · Fat 9 · Alcohol 7 kcal/g"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "126"
+            },
+            "text": "AMDR: Carbs 45–65% · Pro 10–35% · Fat 20–35%"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "152"
+            },
+            "text": "Protein: RDA 0.8 · Endur 1.2–1.4 · Str 1.6–2.2 g/kg"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "178"
+            },
+            "text": "Rehydrate: 16–24 oz/lb lost · Daily 3.7L M / 2.7L F"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "208"
+            },
+            "text": "CPT: General Guidelines Only · Refer MNT Diets to RD"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Exercise Science, Bioenergetics & Nutrition Standards"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "HMS, Energy Systems & Levers"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Spindle = Length (Reflex) · GTO = Tension (Relax)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "ATP-PC: 0–10 s · Glycolysis: 10–60 s · Ox: >2 min"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Planes: Sagittal · Frontal · Transverse"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Levers (FLE 1-2-3): 1st Neck · 2nd Calf · 3rd Curl"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Q = SV x HR · Eccentric Produces Highest Peak Force"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Macronutrients, Hydration & Scope"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Carbs 4 · Protein 4 · Fat 9 · Alcohol 7 kcal/g"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "AMDR: Carbs 45–65% · Pro 10–35% · Fat 20–35%"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Protein: RDA 0.8 · Endur 1.2–1.4 · Str 1.6–2.2 g/kg"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Rehydrate: 16–24 oz/lb lost · Daily 3.7L M / 2.7L F"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "CPT: General Guidelines Only · Refer MNT Diets to RD"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Human Movement System, Bioenergetic Continuum & Macronutrient Formulas",
+        "caption": "Visual reference linking mechanoreceptors (muscle spindle vs. GTO), ATP-PC/Glycolysis/Oxidative pathways, lever classes (FLE 1-2-3), and 4/4/9 macronutrient & hydration standards.",
+        "description": "Diagram summarizing muscle spindles and Golgi tendon organs, ATP-PC (0 to 10 s), Glycolysis (10 to 60 s), and Oxidative (over 2 min) pathways, lever classes 1 through 3, and macronutrient caloric yields (4/4/9 kcal per gram), AMDR percentages, and 16 to 24 oz per pound post-exercise fluid replacement.",
+        "orderedLabels": [
+          "Exercise Science, Bioenergetics & Nutrition Standards",
+          "HMS, Energy Systems & Levers",
+          "Spindle = Length (Reflex) · GTO = Tension (Relax)",
+          "ATP-PC: 0–10 s · Glycolysis: 10–60 s · Ox: >2 min",
+          "Planes: Sagittal · Frontal · Transverse",
+          "Levers (FLE 1-2-3): 1st Neck · 2nd Calf · 3rd Curl",
+          "Q = SV x HR · Eccentric Produces Highest Peak Force",
+          "Macronutrients, Hydration & Scope",
+          "Carbs 4 · Protein 4 · Fat 9 · Alcohol 7 kcal/g",
+          "AMDR: Carbs 45–65% · Pro 10–35% · Fat 20–35%",
+          "Protein: RDA 0.8 · Endur 1.2–1.4 · Str 1.6–2.2 g/kg",
+          "Rehydrate: 16–24 oz/lb lost · Daily 3.7L M / 2.7L F",
+          "CPT: General Guidelines Only · Refer MNT Diets to RD"
+        ],
+        "orderedText": "Title: Human Movement System, Bioenergetic Continuum & Macronutrient Formulas\n\nCaption: Visual reference linking mechanoreceptors (muscle spindle vs. GTO), ATP-PC/Glycolysis/Oxidative pathways, lever classes (FLE 1-2-3), and 4/4/9 macronutrient & hydration standards.\n\nDescription: Diagram summarizing muscle spindles and Golgi tendon organs, ATP-PC (0 to 10 s), Glycolysis (10 to 60 s), and Oxidative (over 2 min) pathways, lever classes 1 through 3, and macronutrient caloric yields (4/4/9 kcal per gram), AMDR percentages, and 16 to 24 oz per pound post-exercise fluid replacement.\n\nDiagram labels in source reading order:\n1. Exercise Science, Bioenergetics & Nutrition Standards\n2. HMS, Energy Systems & Levers\n3. Spindle = Length (Reflex) · GTO = Tension (Relax)\n4. ATP-PC: 0–10 s · Glycolysis: 10–60 s · Ox: >2 min\n5. Planes: Sagittal · Frontal · Transverse\n6. Levers (FLE 1-2-3): 1st Neck · 2nd Calf · 3rd Curl\n7. Q = SV x HR · Eccentric Produces Highest Peak Force\n8. Macronutrients, Hydration & Scope\n9. Carbs 4 · Protein 4 · Fat 9 · Alcohol 7 kcal/g\n10. AMDR: Carbs 45–65% · Pro 10–35% · Fat 20–35%\n11. Protein: RDA 0.8 · Endur 1.2–1.4 · Str 1.6–2.2 g/kg\n12. Rehydrate: 16–24 oz/lb lost · Daily 3.7L M / 2.7L F\n13. CPT: General Guidelines Only · Refer MNT Diets to RD"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "258fea10d098c336cf5e0ab458d2d86c8648e9af39909307c73a9e765f7995e6",
+        "legacyMetadata": "3d6fbcd23a1dd1c73ce5b5dd586d968f4c4c204ff32216e98e5f40b07ee81a9b",
+        "nativeVector": "1fc2bfa602b64c58ce8de9501d0a03f2d533149233db5234fdd83a2ed60fddc8",
+        "orderedLabels": "963c25eb8004a62b623ba7d844a66d320373e38365b2ea89d35e2df357a2885f",
+        "completeTextAlternative": "0d3c778f16bafac9b72c7c508e5090817d058261702df944850bcf613703f2b2"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nasm-diag-02-assessments-ohsa-matrix",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nasm-diag-02-assessments-ohsa-matrix@nasm-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/nasm_cpt_foundation_pilot_learning_library.json#diagrams/nasm-diag-02-assessments-ohsa-matrix",
+      "title": "Client Screening, Postural Syndromes & Overhead Squat Compensation Matrix",
+      "caption": "Visual clinical intake guide pairing AHA BP/BMI screening cutoffs, Upper/Lower Crossed syndromes, and OHSA overactive versus underactive muscle corrections.",
+      "description": "Diagram mapping PAR-Q+ screening, AHA blood pressure stages, BMI categories, Lower and Upper Crossed postural syndromes, and Overhead Squat Assessment compensations including knee valgus, excessive forward lean, low back arch, and arms falling forward.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Client Intake, Vitals & OHSA Compensation Matrix"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Screening, BP, BMI & Cardio Tests"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "PAR-Q+ First · Beta-Blocker -> Use RPE/Talk Test"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "126"
+            },
+            "text": "BP: Norm <120/80 · Stg1 130–139/80–89 · Stg2 >=140/90"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "152"
+            },
+            "text": "BMI: Norm 18.5–24.9 · Overwt 25–29.9 · Obese >=30"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "178"
+            },
+            "text": "YMCA Step: 12-in, 96 bpm, 3 min, 60-s Recovery HR"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "208"
+            },
+            "text": "Rockport 1-Mi Walk (Decond) · VT1/VT2 Talk Test"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "OHSA Overactive (Stretch) vs Underactive"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Knee Valgus: Over Adduct/TFL · Under Glute Med/VMO"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "126"
+            },
+            "text": "Forward Lean: Over Soleus/HipFlex · Under Ant Tib/Glute"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "152"
+            },
+            "text": "Low Back Arch: Over HipFlex/Lats · Under Glute/Core"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "178"
+            },
+            "text": "Arms Fall: Over Lats/Pecs · Under Mid/Low Trap/RTC"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "208"
+            },
+            "text": "Rule: SMR + Static Stretch Overactive -> Activate Underactive"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Client Intake, Vitals & OHSA Compensation Matrix"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Screening, BP, BMI & Cardio Tests"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "PAR-Q+ First · Beta-Blocker -> Use RPE/Talk Test"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "BP: Norm <120/80 · Stg1 130–139/80–89 · Stg2 >=140/90"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "BMI: Norm 18.5–24.9 · Overwt 25–29.9 · Obese >=30"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "YMCA Step: 12-in, 96 bpm, 3 min, 60-s Recovery HR"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Rockport 1-Mi Walk (Decond) · VT1/VT2 Talk Test"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "OHSA Overactive (Stretch) vs Underactive"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Knee Valgus: Over Adduct/TFL · Under Glute Med/VMO"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Forward Lean: Over Soleus/HipFlex · Under Ant Tib/Glute"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Low Back Arch: Over HipFlex/Lats · Under Glute/Core"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Arms Fall: Over Lats/Pecs · Under Mid/Low Trap/RTC"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Rule: SMR + Static Stretch Overactive -> Activate Underactive"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Client Screening, Postural Syndromes & Overhead Squat Compensation Matrix",
+        "caption": "Visual clinical intake guide pairing AHA BP/BMI screening cutoffs, Upper/Lower Crossed syndromes, and OHSA overactive versus underactive muscle corrections.",
+        "description": "Diagram mapping PAR-Q+ screening, AHA blood pressure stages, BMI categories, Lower and Upper Crossed postural syndromes, and Overhead Squat Assessment compensations including knee valgus, excessive forward lean, low back arch, and arms falling forward.",
+        "orderedLabels": [
+          "Client Intake, Vitals & OHSA Compensation Matrix",
+          "Screening, BP, BMI & Cardio Tests",
+          "PAR-Q+ First · Beta-Blocker -> Use RPE/Talk Test",
+          "BP: Norm <120/80 · Stg1 130–139/80–89 · Stg2 >=140/90",
+          "BMI: Norm 18.5–24.9 · Overwt 25–29.9 · Obese >=30",
+          "YMCA Step: 12-in, 96 bpm, 3 min, 60-s Recovery HR",
+          "Rockport 1-Mi Walk (Decond) · VT1/VT2 Talk Test",
+          "OHSA Overactive (Stretch) vs Underactive",
+          "Knee Valgus: Over Adduct/TFL · Under Glute Med/VMO",
+          "Forward Lean: Over Soleus/HipFlex · Under Ant Tib/Glute",
+          "Low Back Arch: Over HipFlex/Lats · Under Glute/Core",
+          "Arms Fall: Over Lats/Pecs · Under Mid/Low Trap/RTC",
+          "Rule: SMR + Static Stretch Overactive -> Activate Underactive"
+        ],
+        "orderedText": "Title: Client Screening, Postural Syndromes & Overhead Squat Compensation Matrix\n\nCaption: Visual clinical intake guide pairing AHA BP/BMI screening cutoffs, Upper/Lower Crossed syndromes, and OHSA overactive versus underactive muscle corrections.\n\nDescription: Diagram mapping PAR-Q+ screening, AHA blood pressure stages, BMI categories, Lower and Upper Crossed postural syndromes, and Overhead Squat Assessment compensations including knee valgus, excessive forward lean, low back arch, and arms falling forward.\n\nDiagram labels in source reading order:\n1. Client Intake, Vitals & OHSA Compensation Matrix\n2. Screening, BP, BMI & Cardio Tests\n3. PAR-Q+ First · Beta-Blocker -> Use RPE/Talk Test\n4. BP: Norm <120/80 · Stg1 130–139/80–89 · Stg2 >=140/90\n5. BMI: Norm 18.5–24.9 · Overwt 25–29.9 · Obese >=30\n6. YMCA Step: 12-in, 96 bpm, 3 min, 60-s Recovery HR\n7. Rockport 1-Mi Walk (Decond) · VT1/VT2 Talk Test\n8. OHSA Overactive (Stretch) vs Underactive\n9. Knee Valgus: Over Adduct/TFL · Under Glute Med/VMO\n10. Forward Lean: Over Soleus/HipFlex · Under Ant Tib/Glute\n11. Low Back Arch: Over HipFlex/Lats · Under Glute/Core\n12. Arms Fall: Over Lats/Pecs · Under Mid/Low Trap/RTC\n13. Rule: SMR + Static Stretch Overactive -> Activate Underactive"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "dbb6eae676ecd886568371b1c31f47cd4fb5097499963ff58bb227bf10b7499b",
+        "legacyMetadata": "61a3b08905b8b1119e0f3252ae58921d6dc6a616aa821b964b2e6a62e2e6a34d",
+        "nativeVector": "efa754d6f90875ada9cc3872cea93b455060bc9acb25d32cb8b84cac947f7904",
+        "orderedLabels": "cf042b067d394099fd26222137c3fb7e9da1111566907272ef6c49ba80c82469",
+        "completeTextAlternative": "26dede6089f9c9cb0dbe958a05ead88a6ddb2fa5f1f2654cf73f756e167a91aa"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nasm-diag-03-opt-model-special-pops",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nasm-diag-03-opt-model-special-pops@nasm-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/nasm_cpt_foundation_pilot_learning_library.json#diagrams/nasm-diag-03-opt-model-special-pops",
+      "title": "OPT Model 5-Phase Acute Variables & Special Populations Matrix",
+      "caption": "Visual programming matrix detailing OPT Phases 1 through 5 acute variables alongside mandatory exercise adaptations for special populations.",
+      "description": "Diagram listing acute variables for OPT Phases 1 through 5 (sets, reps, intensity, tempo, rest) and safety modifications for prenatal, hypertension, diabetes, osteoporosis, and youth clients.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "OPT Model Phases 1–5 & Special Populations Safety"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "OPT Model Acute Variables Ladder"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "P1 Stab: 1–3x12–20 · 50–70% · 4-2-1-1 · 0–90s"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "P2 Str End: 2–4x8–12 Superset · 70–80% · 2-0-2/4-2-1"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "P3 Musc Dev: 3–6x6–12 · 75–85% · 2-0-2 · 0–60s"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "P4 Max Str: 4–6x1–5 · 85–100% · Exp · 3–5 min"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "196"
+            },
+            "text": "P5 Power: 1–5 (85–100%) + 8–10 (30–45%/10% BW)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Cardio Zones: Z1 65–75 · Z2 76–85 · Z3 86–95 · Z4 >95%"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Special Populations Red Lines"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Prenatal: NO Supine after 1st Trimester / No Overheat"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "126"
+            },
+            "text": "Hypertension: NO Valsalva / Heavy Isometrics; Exhale"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "152"
+            },
+            "text": "Osteoporosis: Weight-Bearing Load; NO Spinal Flexion"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "178"
+            },
+            "text": "Diabetes: Screen Hypoglycemia · Fast Carbs · Foot Care"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "208"
+            },
+            "text": "Youth: Mechanics & Fun, NO 1RM · Obesity: Low-Impact"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "OPT Model Phases 1–5 & Special Populations Safety"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "OPT Model Acute Variables Ladder"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "P1 Stab: 1–3x12–20 · 50–70% · 4-2-1-1 · 0–90s"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "P2 Str End: 2–4x8–12 Superset · 70–80% · 2-0-2/4-2-1"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "P3 Musc Dev: 3–6x6–12 · 75–85% · 2-0-2 · 0–60s"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "P4 Max Str: 4–6x1–5 · 85–100% · Exp · 3–5 min"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "P5 Power: 1–5 (85–100%) + 8–10 (30–45%/10% BW)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Cardio Zones: Z1 65–75 · Z2 76–85 · Z3 86–95 · Z4 >95%"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Special Populations Red Lines"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Prenatal: NO Supine after 1st Trimester / No Overheat"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Hypertension: NO Valsalva / Heavy Isometrics; Exhale"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Osteoporosis: Weight-Bearing Load; NO Spinal Flexion"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Diabetes: Screen Hypoglycemia · Fast Carbs · Foot Care"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Youth: Mechanics & Fun, NO 1RM · Obesity: Low-Impact"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "OPT Model 5-Phase Acute Variables & Special Populations Matrix",
+        "caption": "Visual programming matrix detailing OPT Phases 1 through 5 acute variables alongside mandatory exercise adaptations for special populations.",
+        "description": "Diagram listing acute variables for OPT Phases 1 through 5 (sets, reps, intensity, tempo, rest) and safety modifications for prenatal, hypertension, diabetes, osteoporosis, and youth clients.",
+        "orderedLabels": [
+          "OPT Model Phases 1–5 & Special Populations Safety",
+          "OPT Model Acute Variables Ladder",
+          "P1 Stab: 1–3x12–20 · 50–70% · 4-2-1-1 · 0–90s",
+          "P2 Str End: 2–4x8–12 Superset · 70–80% · 2-0-2/4-2-1",
+          "P3 Musc Dev: 3–6x6–12 · 75–85% · 2-0-2 · 0–60s",
+          "P4 Max Str: 4–6x1–5 · 85–100% · Exp · 3–5 min",
+          "P5 Power: 1–5 (85–100%) + 8–10 (30–45%/10% BW)",
+          "Cardio Zones: Z1 65–75 · Z2 76–85 · Z3 86–95 · Z4 >95%",
+          "Special Populations Red Lines",
+          "Prenatal: NO Supine after 1st Trimester / No Overheat",
+          "Hypertension: NO Valsalva / Heavy Isometrics; Exhale",
+          "Osteoporosis: Weight-Bearing Load; NO Spinal Flexion",
+          "Diabetes: Screen Hypoglycemia · Fast Carbs · Foot Care",
+          "Youth: Mechanics & Fun, NO 1RM · Obesity: Low-Impact"
+        ],
+        "orderedText": "Title: OPT Model 5-Phase Acute Variables & Special Populations Matrix\n\nCaption: Visual programming matrix detailing OPT Phases 1 through 5 acute variables alongside mandatory exercise adaptations for special populations.\n\nDescription: Diagram listing acute variables for OPT Phases 1 through 5 (sets, reps, intensity, tempo, rest) and safety modifications for prenatal, hypertension, diabetes, osteoporosis, and youth clients.\n\nDiagram labels in source reading order:\n1. OPT Model Phases 1–5 & Special Populations Safety\n2. OPT Model Acute Variables Ladder\n3. P1 Stab: 1–3x12–20 · 50–70% · 4-2-1-1 · 0–90s\n4. P2 Str End: 2–4x8–12 Superset · 70–80% · 2-0-2/4-2-1\n5. P3 Musc Dev: 3–6x6–12 · 75–85% · 2-0-2 · 0–60s\n6. P4 Max Str: 4–6x1–5 · 85–100% · Exp · 3–5 min\n7. P5 Power: 1–5 (85–100%) + 8–10 (30–45%/10% BW)\n8. Cardio Zones: Z1 65–75 · Z2 76–85 · Z3 86–95 · Z4 >95%\n9. Special Populations Red Lines\n10. Prenatal: NO Supine after 1st Trimester / No Overheat\n11. Hypertension: NO Valsalva / Heavy Isometrics; Exhale\n12. Osteoporosis: Weight-Bearing Load; NO Spinal Flexion\n13. Diabetes: Screen Hypoglycemia · Fast Carbs · Foot Care\n14. Youth: Mechanics & Fun, NO 1RM · Obesity: Low-Impact"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "cf3677176fc710222c6945276e81dd3840d2c8878cdee6553c64966329245edd",
+        "legacyMetadata": "fe62468077e414b2ffcffb81f31822120f950b9ed237502790a357b457cde915",
+        "nativeVector": "aa029392bd60996b12918e783050daca6ad21dc6936002261327d5b81cd06e0d",
+        "orderedLabels": "8ad627652f83f1fc64bb4b0592fce1930388bf6d69d5c89675599e463c2c4e7b",
+        "completeTextAlternative": "a9ddfbcbfd8d188b3d27ab4151ff974d6a151cce62cf11bb306e2f97e6c059ba"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 17,
+        "projectedNodes": 17,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nasm-diag-04-coaching-spotting-ethics",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nasm-diag-04-coaching-spotting-ethics@nasm-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/nasm_cpt_foundation_pilot_learning_library.json#diagrams/nasm-diag-04-coaching-spotting-ethics",
+      "title": "Behavioral Coaching, Spotting Technique, AED/EAP & NASM Professional Ethics",
+      "caption": "Visual professional practice guide uniting Stages of Change, OARS/SMART coaching, spotting rules, AHA CPR/AED protocols, and biennial 2.0 CEU scope boundaries.",
+      "description": "Diagram summarizing Transtheoretical Stages of Change, Motivational Interviewing OARS, SMART process goals, dumbbell wrist spotting, adult CPR at 100 to 120 compressions per minute and 2 to 2.4 inches depth, and NASM 2.0 CEU recertification and scope of practice boundaries.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Coaching Psychology, Spotting, EAP & Professional Ethics"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Behavior Change, SMART & Spotting"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "TTM: Pre -> Contemp -> Prep -> Action (<6m) -> Maint"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "126"
+            },
+            "text": "MI OARS: Open · Affirm · Reflect · Summarize"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "152"
+            },
+            "text": "SDT: Autonomy · Competence · Relatedness + SMART"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "178"
+            },
+            "text": "Spot Dumbbells at WRISTS · Consent Before Touch"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "208"
+            },
+            "text": "External Cues Excel · Regress Stability/Load First"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "EAP/AED, Scope & NASM Recertification"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "CPR: 100–120/min · 2–2.4 in · 30:2 · Clear for AED"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "126"
+            },
+            "text": "Recert: 2.0 CEUs / 2 yrs (1.9 Ed + 0.1 CPR/AED)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "152"
+            },
+            "text": "Waiver Limits Ordinary Negligence (NEVER Gross)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "178"
+            },
+            "text": "Records Kept >=4 Yrs · Written Photo Consent"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "208"
+            },
+            "text": "NEVER Diagnose, Rehab, Prescribe MNT, or Counsel"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Coaching Psychology, Spotting, EAP & Professional Ethics"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Behavior Change, SMART & Spotting"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "TTM: Pre -> Contemp -> Prep -> Action (<6m) -> Maint"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "MI OARS: Open · Affirm · Reflect · Summarize"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "SDT: Autonomy · Competence · Relatedness + SMART"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Spot Dumbbells at WRISTS · Consent Before Touch"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "External Cues Excel · Regress Stability/Load First"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "EAP/AED, Scope & NASM Recertification"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "CPR: 100–120/min · 2–2.4 in · 30:2 · Clear for AED"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Recert: 2.0 CEUs / 2 yrs (1.9 Ed + 0.1 CPR/AED)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Waiver Limits Ordinary Negligence (NEVER Gross)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Records Kept >=4 Yrs · Written Photo Consent"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "NEVER Diagnose, Rehab, Prescribe MNT, or Counsel"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Behavioral Coaching, Spotting Technique, AED/EAP & NASM Professional Ethics",
+        "caption": "Visual professional practice guide uniting Stages of Change, OARS/SMART coaching, spotting rules, AHA CPR/AED protocols, and biennial 2.0 CEU scope boundaries.",
+        "description": "Diagram summarizing Transtheoretical Stages of Change, Motivational Interviewing OARS, SMART process goals, dumbbell wrist spotting, adult CPR at 100 to 120 compressions per minute and 2 to 2.4 inches depth, and NASM 2.0 CEU recertification and scope of practice boundaries.",
+        "orderedLabels": [
+          "Coaching Psychology, Spotting, EAP & Professional Ethics",
+          "Behavior Change, SMART & Spotting",
+          "TTM: Pre -> Contemp -> Prep -> Action (<6m) -> Maint",
+          "MI OARS: Open · Affirm · Reflect · Summarize",
+          "SDT: Autonomy · Competence · Relatedness + SMART",
+          "Spot Dumbbells at WRISTS · Consent Before Touch",
+          "External Cues Excel · Regress Stability/Load First",
+          "EAP/AED, Scope & NASM Recertification",
+          "CPR: 100–120/min · 2–2.4 in · 30:2 · Clear for AED",
+          "Recert: 2.0 CEUs / 2 yrs (1.9 Ed + 0.1 CPR/AED)",
+          "Waiver Limits Ordinary Negligence (NEVER Gross)",
+          "Records Kept >=4 Yrs · Written Photo Consent",
+          "NEVER Diagnose, Rehab, Prescribe MNT, or Counsel"
+        ],
+        "orderedText": "Title: Behavioral Coaching, Spotting Technique, AED/EAP & NASM Professional Ethics\n\nCaption: Visual professional practice guide uniting Stages of Change, OARS/SMART coaching, spotting rules, AHA CPR/AED protocols, and biennial 2.0 CEU scope boundaries.\n\nDescription: Diagram summarizing Transtheoretical Stages of Change, Motivational Interviewing OARS, SMART process goals, dumbbell wrist spotting, adult CPR at 100 to 120 compressions per minute and 2 to 2.4 inches depth, and NASM 2.0 CEU recertification and scope of practice boundaries.\n\nDiagram labels in source reading order:\n1. Coaching Psychology, Spotting, EAP & Professional Ethics\n2. Behavior Change, SMART & Spotting\n3. TTM: Pre -> Contemp -> Prep -> Action (<6m) -> Maint\n4. MI OARS: Open · Affirm · Reflect · Summarize\n5. SDT: Autonomy · Competence · Relatedness + SMART\n6. Spot Dumbbells at WRISTS · Consent Before Touch\n7. External Cues Excel · Regress Stability/Load First\n8. EAP/AED, Scope & NASM Recertification\n9. CPR: 100–120/min · 2–2.4 in · 30:2 · Clear for AED\n10. Recert: 2.0 CEUs / 2 yrs (1.9 Ed + 0.1 CPR/AED)\n11. Waiver Limits Ordinary Negligence (NEVER Gross)\n12. Records Kept >=4 Yrs · Written Photo Consent\n13. NEVER Diagnose, Rehab, Prescribe MNT, or Counsel"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "854a3734ce3f60980583466198c74f961abcacbebcf665ac100ae99d364ae15b",
+        "legacyMetadata": "a206eeb9628d44e9e3fd6d6e04f83dabb462ecbf4254c1f0799905ab6a73a9a8",
+        "nativeVector": "10f46d8f2c0f98bf7e7d5caba25256f8aa00c511447696bed38a7a0e3a38fa44",
+        "orderedLabels": "3f006c24b3a89b32f3340bf3103d3f4ea46928061bc3dd4300f2560c4029c003",
+        "completeTextAlternative": "87fd07a0ab0b561de9de2e65b036dbd4390c7fd35a344afa6e09d8e037a227d2"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

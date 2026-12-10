@@ -165,7 +165,7 @@ describe('AlloFlow Main Resources P0 Bug Fixes (2026-11-20)', () => {
     const closeBlock = mod.slice(closeIdx, closeIdx + 350);
     expect(closeBlock).not.toContain('deleteField');
     // Read Again passes speech language and disables while playing
-    expect(mod).toContain('playWithKaraoke(bridgeMessage.translated, "translated", bridgeMessage.languageName || bridgeMessage.language)');
+    expect(mod).toContain('playWithKaraoke(bridgeMessage.translated, "translated", bridgeMessage.language || bridgeMessage.languageName)');
     expect(mod).toContain('disabled: bridgeTtsPlaying');
     // Save All Terms checks actual savedCount/failedCount
     expect(mod).toContain('let savedCount = 0;');
@@ -373,7 +373,7 @@ describe('AlloFlow Main Resources P0 Bug Fixes (2026-11-20)', () => {
   it('#12b Anchor Chart PNG export forces light palette on clone and disables in offline desktop mode', () => {
     const mod = readMod('anchor_charts_module.js');
     expect(mod).toContain('onclone:');
-    expect(mod).toContain('node.classList.remove("theme-dark", "theme-contrast")');
+    expect(mod).toContain('node.classList.remove("dark", "theme-dark", "theme-contrast")'); // 674ad195a5 also strips .dark
     expect(mod).toContain('window._isDesktopBundledApp === true');
   });
 

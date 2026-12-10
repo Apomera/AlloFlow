@@ -32,7 +32,8 @@ describe('allo-plugins-changed tick is deferred out of render', () => {
     it(`${rootFile}: tick is wrapped in a microtask, not called synchronously`, () => {
       const body = pluginChangedHandler(read(rootFile));
       // The setState must be inside a Promise.resolve().then(...) microtask.
-      expect(body).toMatch(/Promise\.resolve\(\)\.then\(function\s*\(\)\s*\{\s*_setPluginProgressTick/);
+      // 1f75aef80a (SEL Hub): the deferred tick is also skipped once the effect is cleaned up (if (!cancelled)).
+      expect(body).toMatch(/Promise\.resolve\(\)\.then\(function\s*\(\)\s*\{\s*(?:if \(!cancelled\) )?_setPluginProgressTick/);
       // And NOT called bare as the handler's own statement (the old bug).
       expect(body).not.toMatch(/\n\s*_setPluginProgressTick\(function\(t\) \{ return t \+ 1; \}\);\s*\n\s*\};/);
     });

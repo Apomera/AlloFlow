@@ -182,6 +182,96 @@
     { re: /glossary|vocabulary\s+list|word\s+bank/i, type: 'glossary' },
   ];
 
+  // Missing supports the app can make, in plain words for the teacher and the generator.
+  var DIFFERENTIATION_GAPS = [
+    { flag: 'glossarySupport', type: 'glossary', detail: 'Add a glossary with student-friendly definitions.' },
+    { flag: 'sentenceFrames', type: 'sentence-frames', detail: 'Add sentence frames that help students start writing and talking.' },
+    { flag: 'visualOrganizer', type: 'outline', detail: 'Add a visual organizer that shows how the main ideas connect.' },
+    { flag: 'quizScaffold', type: 'quiz', detail: 'Add a short check for understanding.' },
+    { flag: 'interactiveOrAdventure', type: 'concept-sort', detail: 'Add a hands-on sorting activity about the main ideas.' },
+    { flag: 'visualOrImage', type: 'image', detail: 'Add a picture that explains the main idea.' },
+  ];
+
+  var DEFAULT_MAX_WORDS = 12; // audits saved before 2026-12-09 carry no limit
+  var MAX_ADDED_WORDS = 2;
+  function glossaryTermsOf(item) {
+    var data = item && item.data;
+    var list = Array.isArray(data) ? data : data && Array.isArray(data.items) ? data.items : [];
+    var seen = Object.create(null);
+    return list.map(function (entry) {
+      return _arSafeHint(_arSafeStr(entry && (entry.term || entry.word || entry.phrase)), 80).toLowerCase();
+    }).filter(function (term) {
+      if (!term || seen[term]) return false;
+      seen[term] = true;
+      return true;
+    });
+  }
+  // The generator asks for academic and subject words separately, up to 20 of each.
+  function glossaryCounts(total) {
+    var academic = Math.min(20, Math.round(total * 0.4));
+    return { glossaryTier2Count: academic, glossaryTier3Count: Math.min(20, total - academic) };
+  }
+
+  // Two fixes for the same resource become one rewrite: run one after the other, the second
+  // would replace the first. The lesson plan goes last so it can point to the new resources.
+  function mergeActionsByTarget(list) {
+    var merged = [];
+    var byKey = Object.create(null);
+    (Array.isArray(list) ? list : []).forEach(function (action) {
+      if (!action || action.target === 'manual') return;
+      var key = action.target + '|' + (action.existingItemId || '');
+      var hint = action.configHints && action.configHints.auditFixInstructions;
+      var found = byKey[key];
+      if (!found) {
+        found = Object.assign({}, action, { configHints: Object.assign({}, action.configHints), ids: [action.id] });
+        byKey[key] = found;
+        merged.push(found);
+        return;
+      }
+      found.ids.push(action.id);
+      found.configHints = Object.assign({}, action.configHints, found.configHints);
+      if (found.dimension.indexOf(action.dimension) === -1) found.dimension += ', ' + action.dimension;
+      var prior = found.configHints.auditFixInstructions || '';
+      if (hint && prior.indexOf(hint) === -1) found.configHints.auditFixInstructions = prior ? prior + '\n\n' + hint : hint;
+    });
+    var isPlan = function (a) { return a.target === 'lesson-plan'; };
+    return merged.filter(function (a) { return !isPlan(a); }).concat(merged.filter(isPlan));
+  }
+
+  // The score to show: the final one, or the provisional one when some checks could not run.
+  function readinessOf(overall) {
+    if (!overall || typeof overall !== 'object') return null;
+    var num = function (v) { return typeof v === 'number' && Number.isFinite(v) ? v : null; };
+    var score = num(overall.score);
+    var provisional = score === null && num(overall.provisionalScore) !== null;
+    return {
+      score: provisional ? num(overall.provisionalScore) : score,
+      provisional: provisional,
+      label: overall.label,
+      perDimension: overall.perDimensionPercent || {},
+    };
+  }
+
+  // Re-check the same lesson: the resources this audit named, plus anything the fixes added.
+  function reAuditConfig(comprehensive, startHistory, nowHistory) {
+    var scope = comprehensive && comprehensive.auditScope;
+    var now = Array.isArray(nowHistory) ? nowHistory : [];
+    var config = { historyOverride: now };
+    if (!scope || typeof scope !== 'object') return config;
+    if (scope.selectionMode === 'explicit artifact IDs') {
+      var keep = (Array.isArray(scope.requestedArtifactIds) && scope.requestedArtifactIds.length ? scope.requestedArtifactIds : (scope.includedArtifactIds || [])).map(String);
+      var before = (Array.isArray(startHistory) ? startHistory : []).map(function (h) { return h && h.id != null ? String(h.id) : ''; });
+      var ids = now.filter(function (h) {
+        if (!h || h.id == null || h.type === 'alignment-report') return false;
+        return keep.indexOf(String(h.id)) !== -1 || before.indexOf(String(h.id)) === -1;
+      }).map(function (h) { return String(h.id); });
+      if (ids.length) config.artifactIds = ids;
+    } else if (scope.selectionMode === 'curriculum identifier' && scope.curriculumId) {
+      config.curriculumId = String(scope.curriculumId);
+    }
+    return config;
+  }
+
   function _stableHash(str) {
     var s = _arSafeStr(str);
     var h = 5381;
@@ -228,33 +318,54 @@
     }
 
     // ---- Vocabulary ----
+    // Add only the few words the reviewer asked for, and only while the list stays short enough to
+    // learn; when it is already too long, offer to shorten it instead.
     var vocab = comprehensive.vocabulary;
-    if (vocab && vocab.llmReview) {
-      var addTerms = []
-        .concat(Array.isArray(vocab.llmReview.recommendations) ? vocab.llmReview.recommendations : [])
-        .concat(Array.isArray(vocab.llmReview.missedTier2) ? vocab.llmReview.missedTier2 : []);
-      // De-dup
-      var seen = Object.create(null);
-      addTerms = addTerms.filter(function (t) {
-        if (!t || typeof t !== 'string') return false;
-        var k = t.toLowerCase().trim();
-        if (!k || seen[k]) return false; seen[k] = true; return true;
-      }).map(function (t) { return _arSafeHint(t, 120); }).slice(0, 40);
-      if (addTerms.length > 0) {
-        var existingGlossary = findExistingItem(history, 'glossary');
+    if (vocab) {
+      var glossaryItem = (Array.isArray(history) ? history : []).filter(function (h) {
+        return h && h.type === 'glossary' && vocab.longestGlossaryId && String(h.id) === String(vocab.longestGlossaryId);
+      })[0] || findExistingItem(history, 'glossary');
+      var known = glossaryTermsOf(glossaryItem);
+      var maxWords = vocab.expected && Number.isFinite(vocab.expected.maxWords) ? vocab.expected.maxWords : DEFAULT_MAX_WORDS;
+      var taught = known.length;
+      if (taught > maxWords) {
         actions.push({
-          id: nextStableId('vocab', 'glossary:' + addTerms.join(',')),
+          id: nextStableId('vocab', 'trim:' + maxWords),
           dimension: 'Vocabulary',
-          icon: '📚',
-          label: 'Add ' + addTerms.length + ' Tier 2/3 word' + (addTerms.length === 1 ? '' : 's') + ' to glossary',
-          detail: addTerms.slice(0, 6).join(', ') + (addTerms.length > 6 ? ' …' : ''),
+          icon: '\ud83d\udcda',
+          label: 'Shorten the glossary from ' + taught + ' words to ' + maxWords,
+          detail: 'Keeps the words students need most.',
           target: 'glossary',
-          existingItemId: existingGlossary ? existingGlossary.id : null,
-          configHints: {
-            glossaryCustomInstructions: _arSafeHint('CRITICAL: include these specific terms in the glossary: ' + addTerms.join(', ') + '. Add their definitions at the appropriate grade level.', 2000),
-          },
-          source: addTerms,
+          existingItemId: glossaryItem.id,
+          configHints: Object.assign(glossaryCounts(maxWords), {
+            auditFixInstructions: _arSafeHint('CRITICAL: this glossary has too many words to learn well. Make it exactly ' + maxWords + ' terms, choosing the ones students most need to understand this lesson, only from this list: ' + known.join(', ') + '.', 2000),
+          }),
+          source: known,
         });
+      } else if (vocab.llmReview) {
+        var seen = Object.create(null);
+        known.forEach(function (w) { seen[w] = true; });
+        var addTerms = (Array.isArray(vocab.llmReview.recommendations) ? vocab.llmReview.recommendations : []).filter(function (t) {
+          if (!t || typeof t !== 'string') return false;
+          var k = t.toLowerCase().trim();
+          if (!k || seen[k]) return false; seen[k] = true; return true;
+        }).map(function (t) { return _arSafeHint(t, 120); }).slice(0, Math.max(0, Math.min(MAX_ADDED_WORDS, maxWords - taught)));
+        if (addTerms.length > 0) {
+          var keep = taught ? ' Keep these terms: ' + known.join(', ') + '.' : '';
+          actions.push({
+            id: nextStableId('vocab', 'glossary:' + addTerms.join(',')),
+            dimension: 'Vocabulary',
+            icon: '\ud83d\udcda',
+            label: 'Add ' + addTerms.length + ' word' + (addTerms.length === 1 ? '' : 's') + ' to the glossary',
+            detail: addTerms.join(', '),
+            target: 'glossary',
+            existingItemId: glossaryItem ? glossaryItem.id : null,
+            configHints: Object.assign(taught ? glossaryCounts(taught + addTerms.length) : {}, {
+              auditFixInstructions: _arSafeHint('CRITICAL: include these specific terms in the glossary: ' + addTerms.join(', ') + '.' + keep + ' Use no more than ' + maxWords + ' terms in all, with definitions at the appropriate grade level.', 2000),
+            }),
+            source: addTerms,
+          });
+        }
       }
     }
 
@@ -277,7 +388,7 @@
             detail: safeGap,
             target: artifactType,
             existingItemId: existing ? existing.id : null,
-            configHints: { customInstructions: safeGap },
+            configHints: { auditFixInstructions: safeGap },
             source: safeGap,
           });
         } else {
@@ -304,7 +415,7 @@
           detail: dok,
           target: 'quiz',
           existingItemId: existingQuiz ? existingQuiz.id : null,
-          configHints: { quizCustomInstructions: _arSafeHint('CRITICAL: include at least 2 Depth-of-Knowledge Level 3 (Strategic Thinking) questions. ' + dok, 2000) },
+          configHints: { auditFixInstructions: _arSafeHint('CRITICAL: include at least 2 Depth-of-Knowledge Level 3 (Strategic Thinking) questions. ' + dok, 2000) },
           source: dok,
         });
       }
@@ -334,7 +445,7 @@
             detail: safeFix,
             target: artifactType,
             existingItemId: existing ? existing.id : null,
-            configHints: { customInstructions: safeFix },
+            configHints: { auditFixInstructions: safeFix },
             source: safeFix,
           });
         } else {
@@ -360,7 +471,11 @@
       var missingDurations = !(cl.claimedTotalMinutes > 0);
       var clRecs = Array.isArray(cl.recommendations) ? cl.recommendations.filter(function (r) { return typeof r === 'string' && r; }) : [];
       var clNarr = (cl.llmReview && typeof cl.llmReview.narrative === 'string') ? cl.llmReview.narrative : '';
-      var clDetail = _arSafeHint(clRecs[0] || clNarr || 'Lesson pacing needs adjustment.', 1000);
+      var adjustments = (cl.llmReview && Array.isArray(cl.llmReview.specificAdjustments) ? cl.llmReview.specificAdjustments : [])
+        .filter(function (adj) { return typeof adj === 'string' && adj.trim(); }).slice(0, 5);
+      var pacingNotes = clRecs.slice(0, 3).concat(adjustments).map(function (note) { return _arSafeHint(note, 600); });
+      if (!pacingNotes.length) pacingNotes = [_arSafeHint(clNarr || 'Make the time for each part of the lesson realistic.', 1000)];
+      var clDetail = pacingNotes.join(' ');
       actions.push({
         id: nextStableId('pace', 'lesson-plan:' + clDetail),
         dimension: 'Cognitive load / pacing',
@@ -371,23 +486,74 @@
         detail: clDetail,
         target: 'lesson-plan',
         existingItemId: existingPlan ? existingPlan.id : null,
-        configHints: {},
+        configHints: {
+          auditFixInstructions: 'Fix the pacing problems a lesson audit found. '
+            + (missingDurations ? '' : 'The last plan took ' + cl.claimedTotalMinutes + ' minutes. ')
+            + 'Make these changes to the five timed segments:\n- ' + pacingNotes.join('\n- ')
+            + '\nSkip any change a lesson plan cannot make. Keep the extensions about the lesson topic, not about pacing.',
+        },
         source: clDetail,
       });
-      var adjustments = cl.llmReview && Array.isArray(cl.llmReview.specificAdjustments) ? cl.llmReview.specificAdjustments.slice(0, 40) : [];
-      adjustments.forEach(function (adj) {
-        if (typeof adj !== 'string' || !adj.trim()) return;
-        var safeAdj = _arSafeHint(adj, 1000);
+    }
+
+    // ---- Differentiation ----
+    var diff = comprehensive.differentiation;
+    if (diff && !diff.notApplicable && !diff.notEvaluated && !diff.computeFailed && diff.status && diff.status !== 'Aligned') {
+      var flags = diff.flags && typeof diff.flags === 'object' ? diff.flags : {};
+      var notes = (diff.llmReview && Array.isArray(diff.llmReview.priorityAdditions) ? diff.llmReview.priorityAdditions : [])
+        .filter(function (n) { return typeof n === 'string' && n.trim(); }).map(function (n) { return _arSafeHint(n, 600); }).slice(0, 5);
+      var covered = Object.create(null);
+      var addDiff = function (type, detail) {
+        if (covered[type]) return;
+        covered[type] = true;
+        var current = findExistingItem(history, type);
         actions.push({
-          id: nextStableId('pace', 'manual:' + adj),
-          dimension: 'Cognitive load / pacing',
-          icon: '⏱️',
-          label: 'Manual review',
-          detail: safeAdj,
-          target: 'manual',
-          source: safeAdj,
+          id: nextStableId('diff', type + ':' + detail),
+          dimension: 'Differentiation',
+          icon: '🎚️',
+          label: (current ? 'Regenerate ' : 'Generate ') + type + ' to support more learners',
+          detail: detail,
+          target: type,
+          existingItemId: current ? current.id : null,
+          configHints: { auditFixInstructions: detail },
+          source: detail,
         });
+      };
+      var addManualDiff = function (detail) {
+        actions.push({ id: nextStableId('diff', 'manual:' + detail), dimension: 'Differentiation', icon: '🎚️', label: 'Manual review', detail: detail, target: 'manual', source: detail });
+      };
+      notes.forEach(function (note) {
+        var type = parseEngagementGap(note);
+        if (type) addDiff(type, note); else addManualDiff(note);
       });
+      DIFFERENTIATION_GAPS.forEach(function (gap) {
+        if (flags[gap.flag] === false && Object.keys(covered).length < 3) addDiff(gap.type, gap.detail);
+      });
+      if (flags.sameTextSupport === false) addManualDiff('Add supports to the original reading, such as chunking, notes or guiding questions, so every student can read the same text.');
+    }
+
+    // ---- Cultural responsiveness ----
+    var culture = comprehensive.culturalResponsiveness;
+    if (culture && !culture.notApplicable && !culture.notEvaluated && !culture.computeFailed && culture.status && culture.status !== 'Aligned') {
+      var additions = (Array.isArray(culture.additions) && culture.additions.length ? culture.additions : (Array.isArray(culture.gaps) ? culture.gaps : []))
+        .filter(function (n) { return typeof n === 'string' && n.trim(); }).map(function (n) { return _arSafeHint(n, 600); }).slice(0, 3);
+      if (additions.length) {
+        var plan = findExistingItem(history, 'lesson-plan');
+        actions.push({
+          id: nextStableId('culture', 'lesson-plan:' + additions.join('|')),
+          dimension: 'Cultural responsiveness',
+          icon: '🤝',
+          label: (plan ? 'Regenerate ' : 'Generate ') + 'Lesson Plan with broader examples',
+          detail: additions.join(' '),
+          target: 'lesson-plan',
+          existingItemId: plan ? plan.id : null,
+          configHints: {
+            auditFixInstructions: 'Broaden whose experiences the lesson shows. Work these into the hook, direct instruction and practice where they fit the topic:\n- ' + additions.join('\n- ')
+              + '\nUse only accurate, widely documented examples. Do not invent people, quotes or traditions, and do not use stereotypes. Keep the extensions about the lesson topic.',
+          },
+          source: additions,
+        });
+      }
     }
 
     // ---- UDL pillars ----
@@ -409,7 +575,7 @@
             detail: rec,
             target: artifactType,
             existingItemId: existing ? existing.id : null,
-            configHints: { customInstructions: rec },
+            configHints: { auditFixInstructions: rec },
             source: rec,
           });
         } else {
@@ -580,7 +746,9 @@
     var genRet;
     try {
       // Trigger regeneration. handleGenerate adds a NEW history item (append or prepend).
-      genRet = await handleGenerate(action.target, null, false, null, action.configHints || {}, false);
+      // The caller's handleGenerate can still see the resources as they were when the button
+      // was pressed, so hand it the current list.
+      genRet = await handleGenerate(action.target, null, false, null, Object.assign({}, action.configHints, Array.isArray(p.history) ? { historyOverride: p.history } : {}), false);
     } catch (e) {
       return { ok: false, reason: 'generation-failed', error: _arScrubError(e) };
     }
@@ -701,11 +869,7 @@
     }, [comprehensive]);
 
     var initialReadiness = useMemo(function () {
-      return comprehensive && comprehensive.overall ? {
-        score: comprehensive.overall.score,
-        label: comprehensive.overall.label,
-        perDimension: comprehensive.overall.perDimensionPercent || {},
-      } : null;
+      return readinessOf(comprehensive && comprehensive.overall);
     }, [comprehensive]);
 
     var aiUsable = _arAiUsable('text', props.callGemini);
@@ -741,9 +905,12 @@
     var [progress, setProgress] = useState({ current: 0, total: 0, label: '' });
     var [verdicts, setVerdicts] = useState(null);
     var [errorMsg, setErrorMsg] = useState('');
+    var [outcome, setOutcome] = useState(null); // { readiness, applied, total }
     var beforeReadinessRef = useRef(initialReadiness);
     var historyRef = useRef(props.history);
     historyRef.current = props.history;
+    var propsRef = useRef(props);
+    propsRef.current = props;
     var phaseRef = useRef(phase);
     phaseRef.current = phase;
     var onCloseRef = useRef(props.onClose);
@@ -766,6 +933,7 @@
         setPhase('confirm');
         setVerdicts(null);
         setErrorMsg('');
+        setOutcome(null);
         setProgress({ current: 0, total: 0, label: '' });
         setFactCheckOn(initialClaims.length > 0 && _arAiUsable('text', props.callGemini));
         beforeReadinessRef.current = initialReadiness;
@@ -895,7 +1063,10 @@
       beforeReadinessRef.current = initialReadiness;
       try {
         var runFactCheck = !!(factCheckOn && initialClaims.length > 0 && _arAiUsable('text', props.callGemini));
-        var selected = initialActions.filter(function (a) { return a.target !== 'manual' && Object.prototype.hasOwnProperty.call(checked, a.id) && checked[a.id]; });
+        var selected = mergeActionsByTarget(initialActions.filter(function (a) { return a.target !== 'manual' && Object.prototype.hasOwnProperty.call(checked, a.id) && checked[a.id]; }));
+        var startComprehensive = comprehensive;
+        var startHistory = historyRef.current;
+        var applied = 0;
         var totalSteps = selected.length + (runFactCheck ? 1 : 0) + 1; // +1 for re-audit
         var step = 0;
 
@@ -925,7 +1096,7 @@
           var action = selected[i];
           setProgress({ current: step, total: totalSteps, label: 'Applying: ' + action.label });
           try {
-            var actionProps = Object.assign({}, props, { history: rollingHistory });
+            var actionProps = Object.assign({}, propsRef.current, { history: rollingHistory });
             var result = await applyArtifactAction(action, actionProps);
             if (Array.isArray(result && result.nextHistory)) {
               rollingHistory = result.nextHistory;
@@ -933,7 +1104,8 @@
               rollingHistory = historyRef.current;
             }
             if (isStale()) return;
-            if (!result.ok && props.addToast) props.addToast('Skipped: ' + action.label + ' (' + (result.reason || 'unknown') + ')', 'warning');
+            if (result.ok) applied++;
+            else if (props.addToast) props.addToast('Skipped: ' + action.label + ' (' + (result.reason || 'unknown') + ')', 'warning');
           } catch (err) {
             if (typeof console !== 'undefined' && console && typeof console.warn === 'function') console.warn('[Remediator] Action failed:', action && action.id, _arScrubError(err));
             if (!isStale() && props.addToast) props.addToast('Failed: ' + action.label, 'error');
@@ -951,7 +1123,11 @@
         setPhase('reAuditing');
         setProgress({ current: step, total: totalSteps, label: 'Re-running audit to verify fixes...' });
         try {
-          var reAuditRet = await props.handleGenerate('alignment-report', null, false, null, {}, false);
+          // Let the last resource reach the app before it is checked.
+          await new Promise(function (done) { setTimeout(done, 50); });
+          if (isStale()) return;
+          var freshHistory = Array.isArray(historyRef.current) && historyRef.current !== startHistory ? historyRef.current : rollingHistory;
+          var reAuditRet = await propsRef.current.handleGenerate('alignment-report', null, false, null, reAuditConfig(startComprehensive, startHistory, freshHistory), true);
           if (isStale()) return;
           if (reAuditRet === false || (reAuditRet && typeof reAuditRet === 'object' && reAuditRet.ok === false)) {
             setErrorMsg('Re-audit did not complete. Please re-run the audit manually.');
@@ -967,23 +1143,17 @@
           return;
         }
 
-        if (!isStale()) setPhase('done');
+        if (!isStale()) {
+          setOutcome({ readiness: readinessOf(reAuditRet && reAuditRet.data && reAuditRet.data.comprehensive && reAuditRet.data.comprehensive.overall), applied: applied, total: selected.length });
+          setPhase('done');
+        }
       } finally {
         inFlightRef.current = false;
       }
     }
 
-    var newReadiness = useMemo(function () {
-      if (phase !== 'done' && phase !== 'error') return null;
-      // After re-audit, props.generatedContent should reflect the new audit
-      var ng = props.generatedContent;
-      if (!ng || !ng.data || !ng.data.comprehensive || !ng.data.comprehensive.overall) return null;
-      return {
-        score: ng.data.comprehensive.overall.score,
-        label: ng.data.comprehensive.overall.label,
-        perDimension: ng.data.comprehensive.overall.perDimensionPercent || {},
-      };
-    }, [phase, props.generatedContent]);
+    // Only the audit this run produced: the one already open is the "Before".
+    var newReadiness = phase === 'done' && outcome ? outcome.readiness : null;
 
     if (!props.isOpen) return null;
 
@@ -1022,18 +1192,20 @@
       high: { box: 'bg-emerald-50 border-emerald-300', label: 'text-emerald-800', score: 'text-emerald-900' },
       good: { box: 'bg-teal-50 border-teal-300', label: 'text-teal-800', score: 'text-teal-900' },
       mid: { box: 'bg-amber-50 border-amber-300', label: 'text-amber-800', score: 'text-amber-900' },
+      none: { box: 'bg-slate-50 border-slate-300', label: 'text-slate-700', score: 'text-slate-800' },
       low: { box: 'bg-rose-50 border-rose-300', label: 'text-rose-800', score: 'text-rose-900' },
     };
 
     function ReadinessBlock(label, r) {
       if (!r || typeof r !== 'object') return null;
-      var score = (typeof r.score === 'number' && Number.isFinite(r.score)) ? r.score : 0;
+      var score = (typeof r.score === 'number' && Number.isFinite(r.score)) ? r.score : null;
       var scoreLabel = typeof r.label === 'string' ? r.label : '';
-      var tone = score >= 90 ? READINESS_TONES.high : score >= 70 ? READINESS_TONES.good : score >= 50 ? READINESS_TONES.mid : READINESS_TONES.low;
+      var tone = score === null ? READINESS_TONES.none : score >= 90 ? READINESS_TONES.high : score >= 70 ? READINESS_TONES.good : score >= 50 ? READINESS_TONES.mid : READINESS_TONES.low;
       return e('div', { className: 'flex-1 p-3 rounded-lg border ' + tone.box },
         e('div', { className: 'text-xs font-bold uppercase tracking-wider mb-1 ' + tone.label }, label),
-        e('div', { className: 'text-3xl font-black ' + tone.score }, score),
-        e('div', { className: 'text-xs mt-1 ' + tone.label }, scoreLabel)
+        e('div', { className: 'text-3xl font-black ' + tone.score }, score === null ? '—' : score + (r.provisional ? '*' : '')),
+        e('div', { className: 'text-xs mt-1 ' + tone.label }, scoreLabel),
+        r.provisional && e('div', { className: 'text-xs mt-1 ' + tone.label }, '* Provisional: some checks could not run.')
       );
     }
 
@@ -1065,7 +1237,7 @@
             e('h2', { id: 'audit-remediator-title', className: 'text-xl font-black text-slate-800 flex items-center gap-2' },
               e('span', { 'aria-hidden': 'true' }, '🛠️'),
               ' Apply Audit Fixes'),
-            e('p', { className: 'text-xs text-slate-600 mt-0.5' },
+            phase === 'confirm' && e('p', { className: 'text-xs text-slate-600 mt-0.5' },
               initialActions.length + ' suggestion' + (initialActions.length === 1 ? '' : 's') + ' parsed from the audit · ' + selectedCount + ' selected'
               + (manualCount > 0 ? ' · ' + manualCount + ' need manual review' : ''))
           ),
@@ -1127,7 +1299,9 @@
           phase === 'done' && e('div', null,
             e('div', { className: 'p-4 rounded-lg bg-emerald-50 border border-emerald-300 mb-4', role: 'status', 'aria-live': 'polite' },
               e('div', { className: 'text-base font-bold text-emerald-900 flex items-center gap-2' },
-                e('span', { 'aria-hidden': 'true' }, '✓'), ' Fixes applied and audit re-run')
+                e('span', { 'aria-hidden': 'true' }, '✓'), outcome && outcome.total > 0 && outcome.applied < outcome.total
+                  ? ' ' + outcome.applied + ' of ' + outcome.total + ' changes made and audit re-run'
+                  : ' Fixes applied and audit re-run')
             ),
             beforeReadiness && newReadiness && e('div', { className: 'flex items-center gap-3 mb-4' },
               ReadinessBlock('Before', beforeReadiness),
@@ -1188,6 +1362,9 @@
     parseEngagementGap: parseEngagementGap,
     parseRecommendations: parseRecommendations,
     applyArtifactAction: applyArtifactAction,
+    mergeActionsByTarget: mergeActionsByTarget,
+    readinessOf: readinessOf,
+    reAuditConfig: reAuditConfig,
     verifyClaimsBatch: verifyClaimsBatch,
     _arAiUsable: _arAiUsable,
   });

@@ -61,7 +61,10 @@ describe('HTML export read-aloud download options', () => {
 
   it('keeps ZIP audio files external and single-file exports self-contained', () => {
     expect(source).toContain('const _wantSingleFile = mode === \'html\'');
-    expect(source).toContain('href = await _alloBlobToDataUrl(combined)');
+    // 1f75aef80a: the single-file branch now validates the data URL before using it.
+    expect(source).toContain('const audioDataUrl = await _alloBlobToDataUrl(combined);');
+    expect(source).toContain("if (typeof audioDataUrl !== 'string' || audioDataUrl.indexOf('data:audio/') !== 0) continue;");
+    expect(source).toContain('href = audioDataUrl;');
     expect(source).toContain("path = 'audio/' + filename");
     expect(source).toContain('zip.file(_asset.path, _asset.blob)');
   });

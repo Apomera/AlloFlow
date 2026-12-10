@@ -138,7 +138,10 @@ describe('Wave 27 — Offline Packet Builders Security, Prototype-Safety & WCAG 
 
     const paperIdx = src.indexOf('function buildMathCheckPaperHtml');
     expect(paperIdx).toBeGreaterThan(-1);
-    const paperSlice = src.slice(paperIdx, paperIdx + 12000);
+    // 674ad195a5 grew the builder past 12000 chars (CSP now at ~+13000); slice the whole function instead.
+    const paperEnd = src.indexOf('\n  }\n', paperIdx);
+    expect(paperEnd).toBeGreaterThan(paperIdx);
+    const paperSlice = src.slice(paperIdx, paperEnd);
     expect(paperSlice).toMatch(/default-src \\?'none\\?'/);
     expect(paperSlice).toMatch(/script-src \\?'none\\?'/);
     expect(paperSlice).toContain('<meta name="referrer" content="no-referrer">');

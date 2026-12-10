@@ -31,9 +31,9 @@ const COMP_GOV_ITEMS_U1_U2 = [
     'The UNDP calculates the Human Development Index (HDI) as the geometric mean (I_health * I_education * I_income)^(1/3). If a country scores 0.90 in health, 0.80 in education, and 0.85 in income, what is its composite HDI?',
     '0.849',
     [
-      '0.850 (computes simple arithmetic mean instead of geometric mean)',
-      '0.612 (multiplies the three sub-indices without taking cube root)',
-      '0.900 (reports only the highest of the three component scores)',
+      '0.850',
+      '0.612',
+      '0.900',
     ],
     'Multiplying the three sub-indices gives 0.90 * 0.80 * 0.85 = 0.612, and taking the cube root (0.612)^(1/3) yields an exact UNDP HDI score of 0.849.',
     [
@@ -45,9 +45,9 @@ const COMP_GOV_ITEMS_U1_U2 = [
     'A country records a total Gross Domestic Product (GDP) of $1.50 trillion and a total population of 125 million people. What is its GDP per capita?',
     '$12,000 per person',
     [
-      '$1,200 per person (misplaces decimal point by one order of magnitude)',
-      '$120,000 per person (divides trillion by ten million instead of 125 million)',
-      '$8,333 per person (inverts population and output figures improperly)',
+      '$1,200 per person',
+      '$120,000 per person',
+      '$8,333 per person',
     ],
     'Dividing total economic output ($1.50 x 10^12) by total population (1.25 x 10^8) gives $12,000 per person, allowing standardized cross-country economic comparison across differently sized states.',
     [
@@ -1027,9 +1027,9 @@ const COMP_GOV_ITEMS_U1_U2 = [
     'The UK House of Commons consists of 650 single-member seats. What is the minimum number of seats a single party must hold to command an absolute working majority (assuming all 650 MPs vote)?',
     '326 seats',
     [
-      '325 seats (produces an exact 50/50 tie rather than a majority)',
-      '434 seats (applies a two-thirds constitutional supermajority rule)',
-      '500 seats (confuses UK Commons size with Mexico Chamber of Deputies)',
+      '325 seats',
+      '434 seats',
+      '500 seats',
     ],
     'An absolute majority exceeds half of 650: floor(650 / 2) + 1 = 325 + 1 = 326 seats (though in practice Sinn Fein abstentionism and the non-voting Speaker slightly lower the effective working majority).',
     [
@@ -1041,9 +1041,9 @@ const COMP_GOV_ITEMS_U1_U2 = [
     'Nigeria bicameral National Assembly mirrors federal equal state representation in its Senate: each of Nigeria 36 states elects 3 senators, plus 1 senator from the Federal Capital Territory (Abuja). How many total seats are in the Nigerian Senate?',
     '109 seats',
     [
-      '73 seats (allocates 2 senators per state instead of 3)',
-      '360 seats (reports the size of the House of Representatives instead)',
-      '128 seats (confuses Nigeria Senate with Mexico Senate)',
+      '73 seats',
+      '360 seats',
+      '128 seats',
     ],
     'Computing 3 senators * 36 states = 108 senators plus 1 Federal Capital Territory senator yields exactly 109 Nigerian Senate seats—balancing populous and smaller states equally across Nigeria federation.',
     [
@@ -1055,9 +1055,9 @@ const COMP_GOV_ITEMS_U1_U2 = [
     'Russia lower legislative chamber, the State Duma, has 450 seats (225 SMD + 225 PR). Passing constitutional amendments or overriding a presidential veto requires a two-thirds supermajority in the Duma. How many Duma seats constitute this two-thirds supermajority?',
     '300 seats',
     [
-      '226 seats (reports simple majority threshold instead of two-thirds)',
-      '338 seats (applies a three-fourths supermajority threshold)',
-      '225 seats (reports only the proportional representation half of seats)',
+      '226 seats',
+      '338 seats',
+      '225 seats',
     ],
     'Two-thirds of 450 Duma seats equals (2/3) * 450 = 300 seats—a constitutional supermajority repeatedly captured by Putin United Russia party (e.g., 324 seats in 2021), enabling effortless constitutional revisions.',
     [

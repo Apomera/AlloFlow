@@ -98,12 +98,15 @@ describe('the Aa button in the Word Sounds header', () => {
     expect(aaIn(host)).toBeNull();
     unmountAll();
     installBridge();
-    const saved = window.AlloModules.UIFontLibrary;
+    // 87e4562163: the button also works through the host-global opener the library installs
+    // (window.__alloOpenReadingSettings), so a missing library means that global is gone too.
+    const saved = window.AlloModules.UIFontLibrary, savedOpen = window.__alloOpenReadingSettings;
     delete window.AlloModules.UIFontLibrary;
+    delete window.__alloOpenReadingSettings;
     try {
       ({ host } = await mount({}));
       expect(aaIn(host)).toBeNull();
-    } finally { window.AlloModules.UIFontLibrary = saved; }
+    } finally { window.AlloModules.UIFontLibrary = saved; if (savedOpen) window.__alloOpenReadingSettings = savedOpen; }
   });
 
   it('opens the panel inside the Word Sounds dialog; Escape closes only the panel and returns focus', async () => {

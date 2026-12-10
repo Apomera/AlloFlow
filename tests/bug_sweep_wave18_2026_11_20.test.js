@@ -135,7 +135,8 @@ describe('Wave 18 Bug Sweep — Pass 2 (6 Core, AAC & Educator Modules)', () => 
     expect(src).toMatch(/kit\.getMp3\(\)\.then\([\s\S]*mp3Kit\s*=\s*null;\s*mp3Done\s*=\s*true;\s*return\s*null;/);
     expect(src).toMatch(/made\.catch\(function\s*\(\)\s*\{\s*mp3s\.delete\(uri\);\s*\}\)/);
     expect(src).toMatch(/if\s*\(!ready\)\s*matcherLoading\s*=\s*null;/);
-    expect(src).toMatch(/lastLesson\s*=\s*null;[\s\S]{0,80}drawOrder/);
+    // clearBuilt now also resets manifest/base/item edits between lastLesson and drawOrder.
+    expect(src).toMatch(/function clearBuilt\(\) \{[\s\S]{0,120}lastLesson\s*=\s*null;[\s\S]{0,500}drawOrder\(\)/);
     expect(src).toMatch(/if\s*\(mp3s\)\s*mp3s\.clear\(\)/);
     expect(src).toMatch(/myWords\.remove\(row\.word\)[\s\S]*?\.catch\(/);
     expect(src).toMatch(/myWords\.clear\(\)[\s\S]*?\.catch\(/);
@@ -256,7 +257,8 @@ describe('Wave 18 Bug Sweep — Pass 2 (6 Core, AAC & Educator Modules)', () => 
 
     const src = read('communications_studio_module.js');
     expect(src).toMatch(/mountedRef\.current\s*=\s*true/);
-    expect(src).toMatch(/props\.isOpen\s*===\s*false\s*&&\s*abortRef\.current/);
+    // 87e4562163: the close effect is now an if-block that aborts and stops speech.
+    expect(src).toMatch(/props\.isOpen\s*===\s*false\)\s*\{\s*if\s*\(abortRef\.current\)\s*abortRef\.current\.abort\(\)/);
     expect(src).toMatch(/Object\.create\(null\)/);
   });
 

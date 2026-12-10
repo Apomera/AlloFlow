@@ -322,8 +322,10 @@ describe('Wave 11 student packet end-to-end gameplay (JSDOM)', () => {
     checkApp.start('Fox9');
     checkApp.doc.querySelector('[data-check-begin]').click();
     clock.bump(500);
+    // 674ad195a5: a check file gives cards opaque ids (opaqueCheckId) so ids cannot leak the key; find each card's
+    // select by its spoken name instead.
     for (const card of tpl.item.cards) {
-      const sel = checkApp.doc.querySelector(`[data-cs-select="${card.id}"]`);
+      const sel = [...checkApp.doc.querySelectorAll('[data-cs-select]')].find((s) => s.getAttribute('aria-label') === 'Category for ' + card.text);
       sel.value = card.category;
       sel.dispatchEvent(new checkApp.win.Event('change', { bubbles: true }));
     }
@@ -409,9 +411,10 @@ describe('Wave 11 student packet end-to-end gameplay (JSDOM)', () => {
     seqApp.start('Hawk6');
     seqApp.doc.querySelector('[data-check-begin]').click();
     clock.bump(500);
+    // 674ad195a5: check-file steps carry opaque ids too; find each step's slot picker by its label.
     for (let targetIdx = 0; targetIdx < wantOrder.length; targetIdx++) {
-      const id = wantOrder[targetIdx];
-      const sel = seqApp.doc.querySelector(`[data-sq-slot="${id}"]`);
+      const step = tpl.item.steps.find((st) => st.id === wantOrder[targetIdx]);
+      const sel = [...seqApp.doc.querySelectorAll('[data-sq-slot]')].find((s) => s.getAttribute('aria-label').endsWith(' ' + step.label));
       sel.value = String(targetIdx);
       sel.dispatchEvent(new seqApp.win.Event('change', { bubbles: true }));
     }

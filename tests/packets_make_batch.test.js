@@ -97,11 +97,11 @@ describe('(b) one file for each student', () => {
     expect(page.seen('batch-making')).toBe(true);
     expect(page.$('batch-make').disabled).toBe(true);
     await page.until(() => page.downloads.length > dlBefore, 'the .zip file downloaded');
-    expect(page.$('batch-said').textContent).toMatch(/^Saved Word-Sounds-CVC-words__4-students\.zip \(4 files, [\d.]+ (?:MB|KB)\)\./);
-    expect(page.downloads.at(-1).name).toBe('Word-Sounds-CVC-words__4-students.zip');
+    expect(page.$('batch-said').textContent).toMatch(/^Saved Phonics-practice-CVC-words__4-students\.zip \(4 files, [\d.]+ (?:MB|KB)\)\./);
+    expect(page.downloads.at(-1).name).toBe('Phonics-practice-CVC-words__4-students.zip');
     const files = zipKit.readZip(zipOf(page));
-    expect(files.map((f) => f.name)).toEqual(['Word-Sounds-CVC-words-version-A__BlueHeron7.html', 'Word-Sounds-CVC-words-version-B__RedFox2.html',
-      'Word-Sounds-CVC-words-version-C__Zoë-3.html', 'Word-Sounds-CVC-words-version-A__Owl4.html']);
+    expect(files.map((f) => f.name)).toEqual(['Phonics-practice-CVC-words-version-A__BlueHeron7.html', 'Phonics-practice-CVC-words-version-B__RedFox2.html',
+      'Phonics-practice-CVC-words-version-C__Zoë-3.html', 'Phonics-practice-CVC-words-version-A__Owl4.html']);
     expect(files.every((f) => f.crcOk)).toBe(true);
     const html = files.map((f) => Buffer.from(f.bytes).toString('utf8'));
     expect(html.map((h) => manifestOf(h).learner)).toEqual(['BlueHeron7', 'RedFox2', 'Zoë 3', 'Owl4']);
@@ -126,7 +126,7 @@ describe('(b) one file for each student', () => {
       expect(made.name, plan[i].join(' ')).toBe(files[i].name);
       expect(made.html === html[i], plan[i].join(' ')).toBe(true);
     }
-  });
+  }, 60000); // 2026-12-09: several makes in a row; 5 s was too tight on a busy machine.
 
   it('a choice that changes clears a saved .zip cleanly; Stop stops; and .txt roster loader fills code names', async () => {
     const page = await openMaker();

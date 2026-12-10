@@ -170,7 +170,8 @@ describe('W4-C2 & W4-C3: _buildOutlineStructElems rich semantics & math-source e
     const fn = new Function(
       'htmlDoc', '_outlineItems', 'TAG_TO_PDF_ROLE', 'HEADING_LEVEL', 'PDFName', 'PDFString', 'PDFHexString', 'PDFNumber',
       'context', 'structRootRef', '_unifiableLeafRefs', 'idTreeEntries', 'warnLog', '_alloFigureCrop', 'meta',
-      outlineCode + '\nreturn _buildOutlineStructElems;'
+      PIPE_SRC.slice(PIPE_SRC.indexOf('var _alloOrderedLabel = function'), PIPE_SRC.indexOf('\n};\n', PIPE_SRC.indexOf('var _alloOrderedLabel = function')) + 4) // list-label helper (2026-12-09)
+      + outlineCode + '\nreturn _buildOutlineStructElems;'
     )(
       htmlDoc, [], TAG_TO_PDF_ROLE, HEADING_LEVEL,
       { of: mkName }, { of: mkStr }, { fromText: mkHex }, { of: mkNum },

@@ -8782,7 +8782,8 @@
     "mailbox_script_copied_with_key": "Kopye! Jeton administratè prive w la entegre nan skrip la epi li pre-ranpli anba a.",
     "auto_captured_snapshots": "📸 Pran {count} foto materyèl manipilatif otomatikman",
     "create_adapted_copy_first": "Kreye yon kopi adapte pou chanje fòmilasyon yon tèks orijinal.",
-    "citation_safe_retained": "Ajisteman an te chanje yon sitasyon sous, kidonk vèsyon orijinal ki pwoteje sitasyon an rete konsève."
+    "citation_safe_retained": "Ajisteman an te chanje yon sitasyon sous, kidonk vèsyon orijinal ki pwoteje sitasyon an rete konsève.",
+    "project_file_too_large_64mb": "Fichye pwojè sa a pi gwo pase limit sekirite 64 MB."
   },
   "tour": {
     "skipped_unavailable": "Sote, pa disponib nan vi sa a: {steps}",
@@ -14562,7 +14563,10 @@
     "worksheet_no_words": "Pa gen okenn mo vokabilè ki disponib pou fèy travay la.",
     "open_in_glossary": "Montre nan glosè a",
     "vocab_tier_label": "Nivo vokabilè",
-    "example_label": "Egzanp"
+    "example_label": "Egzanp",
+    "edit_tier_core": "Vokabilè de baz (chak jou)",
+    "label_tier1": "De baz",
+    "tier_badge_core": "Vokabilè chak jou"
   },
   "visuals": {
     "title": "Sipò Vizyèl",
@@ -17052,7 +17056,7 @@
     "keyboard_reorder": "Itilize Alt plis Flèch Anwo oswa Anba pou chanje lòd.",
     "position": "Pozisyon",
     "share_pack_not_ready": "Pataj la toujou ap prepare — eseye ankò nan yon ti moman.",
-    "visualize_unit_tooltip": "Ouvri inite sa a nan Rezo Aprantisaj: Pakou Inite",
+    "visualize_unit_tooltip": "Ouvri inite sa a nan Learning Web: Pakou Inite",
     "move_all_label": "Deplase tout {count} nan",
     "move_shown_label": "Deplase {count} ki parèt yo nan",
     "move_all_choose": "Chwazi yon inite",
@@ -19502,7 +19506,8 @@
     "share_policy_ai_off": "Resous prepare pwofesè yo ouvè pou elèv ki pa gen jenerasyon AI.",
     "share_policy_byok": "Resous ki prepare pwofesè a louvri ak AI pèsonèl opsyonèl. Elèv yo bay ak teste pwòp founisè yo.",
     "shared_links": "Sondaj, enskripsyon ak lyen pataje",
-    "document_builder_subtitle": "Modifye, bay stil epi gade apèsi tout fòma yo"
+    "document_builder_subtitle": "Modifye, bay stil epi gade apèsi tout fòma yo",
+    "share_with_students": "Pataje ak elèv yo"
   },
   "timer": {
     "title": "Tan Travay",
@@ -24699,6 +24704,8 @@
     "take_home_player_progress_all": "Kesyon {n} sou {total} an tou",
     "take_home_player_tools_choices": "Li chwa yo lè yon kesyon ouvri",
     "take_home_player_tools_choices_hint": "Chak chwa repons jwe oswa li awotvwa youn apre lòt. Peze Kanpe oswa chwazi yon repons pou kanpe l.",
+    "take_home_player_tools_fewer": "Mwens mo",
+    "take_home_player_how_to_play": "Kijan pou jwe",
     "take_home_player_hear_all": "Tande tout",
     "take_home_player_hear_all_name": "Tande tout chwa yo, youn pa youn",
     "take_home_player_hear_all_stop": "Kanpe",
@@ -33423,8 +33430,8 @@
     "professional_dev_title": "Devlopman Pwofesyonèl",
     "research_suite_desc": "Dirije yon etid ofisyèl: swivi IRB, trasabilite konsantman, enstriman Likert, jounal fidelite, ak ekspòtasyon pake etid la.",
     "research_suite_title": "Seri Rechèch",
-    "throughline_desc": "Òganize leson yo nan yon sekans ansèyman, epi enspekte estanda ak prèv ki lye yo nan Rezo Aprantisaj pataje a.",
-    "throughline_title": "Rezo Aprantisaj: Pakou Inite",
+    "throughline_desc": "Òganize leson yo nan yon sekans ansèyman, epi enspekte estanda ak prèv ki lye yo nan Learning Web pataje a.",
+    "throughline_title": "Learning Web: Pakou Inite",
     "video_studio_desc": "Anrejistre, koupe, mete soutit, epi ekspòte ti videyo, avèk zouti enstriksyon pou NotebookLM ak lòt zouti videyo AI.",
     "video_studio_title": "Estidyo Videyo",
     "whiteboard_desc": "Desine ide, bati dyagram, epi òganize panse ak òganizatè grafik epi ekspòtasyon imaj nan yon sèl klik.",
@@ -33479,7 +33486,7 @@
       "edited": "· modifye",
       "help_me_build_a_lesson": ": Ede m kreye yon leson",
       "leadership_hub": ": Sant Lidèchip",
-      "learning_web_unit_path": ": Rezo Aprantisaj: Pakou Inite",
+      "learning_web_unit_path": ": Learning Web: Pakou Inite",
       "lumen": ": Lumen",
       "page_designer": ": Kreyatè Paj",
       "pdf_accessibility": ": Aksesibilite PDF",
@@ -34251,8 +34258,8 @@
     "litlab_desc": "Pote istwa lavi ak vwa pèsonaj ak analiz literè",
     "poettree_title": "PoetTree",
     "poettree_desc": "Ekri powèm ak echafodaj fòm, analiz rim ak metè, komantè IA",
-    "throughline_desc": "Ranje leson yo kòm yon chemen inite, epi apre eksplore estanda ak prèv ki lye nan Rezo Aprantisaj pataje a",
-    "throughline_title": "Rezo Aprantisaj: Pakou Inite",
+    "throughline_desc": "Ranje leson yo kòm yon chemen inite, epi apre eksplore estanda ak prèv ki lye nan Learning Web pataje a",
+    "throughline_title": "Learning Web: Pakou Inite",
     "open_groove_desc": "Kreye ritm, fòme sentetizè, epi konekte modèl ak vrè konpozisyon ak notasyon mizikal.",
     "open_groove_title": "Estidyo Open Groove",
     "reading_library_desc": "Gade liv ak imaj, lekti ki pi long, liv klas ak sous prensipal",
@@ -34274,7 +34281,7 @@
     "allohaven_desc": "Yon ti espas konfòtab ou bati pandan w ap konsantre ak reflechi. Pomodoro + jounal + dekorasyon IA. Pa gen klasman, pa gen presyon seri.",
     "allohaven_title": "AlloHaven",
     "learning_web_explorer_desc": "Eksplore nòm, konsèp, leson, prèv ak lyen ant mo yo nan yon sèl kat aksesib.",
-    "learning_web_explorer_title": "Rezo Aprantisaj: Eksplore",
+    "learning_web_explorer_title": "Learning Web: Eksplore",
     "lingua_desc": "Anrichi vokabilè ou, pratike pale epi repete vrè konvèsasyon",
     "lingua_title": "Pratik Lingua",
     "lumen_desc": "Poze kesyon, egzamine pasaj egzak ki soutni repons yo epi anrejistre nòt ki baze sou sous.",
@@ -34285,7 +34292,7 @@
     "text_inquiry_popup_blocked": "Fenèt Estidyo Ankèt Tèks la te bloke. Otorize fenèt pop-up pou sit sa a, epi eseye ankò.",
     "text_inquiry_title": "Estidyo Ankèt Tèks",
     "ui": {
-      "learning_web_explore": ": Rezo Aprantisaj: Eksplore",
+      "learning_web_explore": ": Learning Web: Eksplore",
       "lingua_practice": ": Pratik Lingua",
       "litlab": ": LitLab",
       "lumen_study": ": Etid Lumen",
@@ -37412,8 +37419,8 @@
       "here_cinematic_studio": "Isit la — Estidyo Sinema",
       "here_educator_hub": "Isit la — Sant Pwofesè",
       "here_learning_hub": "Isit la — Sant Aprantisaj",
-      "here_learning_web_explore": "Isit la — Rezo Aprantisaj: Eksplore",
-      "here_learning_web_unit_path": "Isit la — Rezo Aprantisaj: Pakou Inite",
+      "here_learning_web_explore": "Isit la — Learning Web: Eksplore",
+      "here_learning_web_unit_path": "Isit la — Learning Web: Pakou Inite",
       "here_lingua_practice": "Isit la — Pratik Lang",
       "here_lit_lab": "Isit la — Laboratwa Literati",
       "here_live_session": "Isit la — Sesyon an dirèk",
@@ -51068,7 +51075,7 @@
       "implication": "Verifikasyon konsekans",
       "pilot": "Ti pilòt oswa esè",
       "pre-mortem": "Pre-mòtèm: imajine poukisa li ta echwe",
-      "prototype": "Verifikasyon pwototip oswa modèl",
+      "prototype_build": "Verifikasyon pwototip oswa modèl",
       "source-audit": "Odit sous ak prèv",
       "stakeholder-check": "Verifikasyon enpak sou pati konsène yo",
       "stakeholder-response": "Verifikasyon reyaksyon pati konsène yo",
@@ -52589,7 +52596,10 @@
     "memory_aid": "Estidyo Èd Memwa",
     "note_taking": "Modèl Pran Nòt",
     "outline": "Òganizatè Vizyèl",
-    "words_help_memory_aid": "Itilize yon sèl lang pou chak lis, jiska 40 tèm. AI kreye endis memwa pou tèm egzak ou yo. Verifye yo anvan ou pataje yo."
+    "words_help_memory_aid": "Itilize yon sèl lang pou chak lis, jiska 40 tèm. AI kreye endis memwa pou tèm egzak ou yo. Verifye yo anvan ou pataje yo.",
+    "blank_note_template_label": "Modèl",
+    "blank_outline_layout_label": "Dispozisyon òganizatè a",
+    "blank_frame_type_label": "Fòma sipò ekriti"
   },
   "studio": {
     "recovery_close_failed": "Dènye chanjman ou yo pa t ka sove sou aparèy sa a. Telechaje yon kopi pwojè a anvan ou kite.",
@@ -54822,8 +54832,8 @@
       "join_a_class_session": "antre nan yon sesyon klas",
       "leadership_hub_is_open_with_administrative": "Sant Lidèchip la louvri avèk zouti planifikasyon administratif, akonpayman ak pwogram.",
       "learning_hub_is_open_browse_learner": "Sant Aprantisaj la louvri. Eksplore zouti ak resous pou elèv yo.",
-      "learning_web_explore_is_open_for": "Rezo Aprantisaj: Eksplore louvri pou estanda, konsèp, leson, prèv ak lyen mo yo.",
-      "learning_web_unit_path_is_open": "Rezo Aprantisaj: Pakou Inite louvri pou leson konekte, estanda ak prèv.",
+      "learning_web_explore_is_open_for": "Learning Web: Eksplore louvri pou estanda, konsèp, leson, prèv ak lyen mo yo.",
+      "learning_web_unit_path_is_open": "Learning Web: Pakou Inite louvri pou leson konekte, estanda ak prèv.",
       "lesson_revision_is_unavailable": "Revizyon leson an pa disponib.",
       "lesson_revision_is_unavailable_reload_the": "Revizyon leson an pa disponib. Rechaje aplikasyon an.",
       "lingua_practice_is_open_for_language": "Pratik Lang louvri pou aprann ak pratike lang.",
@@ -56593,27 +56603,27 @@
     "all_node_types": "Tout tip ne yo",
     "all_relationships": "Tout relasyon yo",
     "callback": {
-      "close_failed": "Eksploratè Rezo Aprantisaj la pa t ka fèmen.",
+      "close_failed": "Eksploratè Learning Web la pa t ka fèmen.",
       "open_failed": "Resous la pa t ka louvri.",
       "selection_failed": "Seleksyon an pa t ka pataje."
     },
-    "close": "Fèmen Eksploratè Rezo Aprantisaj la",
+    "close": "Fèmen Eksploratè Learning Web la",
     "counts": "{nodes} sou {totalNodes} ne; {edges} sou {totalEdges} relasyon.",
     "current_resource": "Resous aktyèl",
     "description": "Eksplore kijan estanda, konsèp, eksperyans aprantisaj, prèv ak konsta konekte. Dyagram nan ak vi aksesib yo dekri menm graf lekti sèlman an.",
     "diagram": {
       "description": "{nodes} ne ak {edges} relasyon klase. Sèvi ak plan an ak tablo relasyon anba dyagram nan pou seleksyone eleman epi enspekte prèv yo.",
       "sampled": "Dyagram nan montre {shown} sou {total} relasyon pou l pi fasil pou li. Tablo relasyon ki anba a gen tout seri afiche a.",
-      "title": "Dyagram relasyon Rezo Aprantisaj la"
+      "title": "Dyagram relasyon Learning Web la"
     },
-    "diagram_scroll": "Dyagram Rezo Aprantisaj la",
+    "diagram_scroll": "Dyagram Learning Web la",
     "empty": {
-      "default": "Poko gen okenn koneksyon Rezo Aprantisaj ki disponib.",
-      "filtered": "Pa gen okenn eleman Rezo Aprantisaj ki koresponn ak filt sa yo."
+      "default": "Poko gen okenn koneksyon Learning Web ki disponib.",
+      "filtered": "Pa gen okenn eleman Learning Web ki koresponn ak filt sa yo."
     },
     "evidence": "Prèv: ",
     "explanation": "Eksplikasyon: ",
-    "filters": "Filt Rezo Aprantisaj la",
+    "filters": "Filt Learning Web la",
     "focus_connections": "Fokis sou koneksyon yo",
     "focus_status": "Dyagram fokis sou {label}: {nodes} ne ak {edges} relasyon. Plan konplè a ak tablo a rete anba a.",
     "graph_source": "Sous graf la",
@@ -56650,7 +56660,7 @@
       "source": "Sous prèv",
       "to": "Rive nan"
     },
-    "title": "Eksploratè Rezo Aprantisaj",
+    "title": "Eksploratè Learning Web",
     "warning": {
       "bounded": "Afichaj graf la te limite pou kenbe pèfòmans.",
       "invalid": "Fòma graf konsèp la pa valid (se pa yon graf acg/v1)."

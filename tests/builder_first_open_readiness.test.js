@@ -67,7 +67,9 @@ describe('exported reading tools tray collapses at every width and remembers the
   it('persists the open/closed state per device and only on a reader click', () => {
     const script = slice(pipeline, '// Reading Tools - collapsible tray.', '// Reading Tools - text size, font, line spacing, and letter spacing.');
     expect(script).toContain("var KEY = 'alloflow-reading-tools-open';");
-    expect(script).toContain("if (remember) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} }");
+    // 674ad195a5: a reader click still writes the choice, now honoring the learner workspace
+    // (persist:false writes nothing; a named learner gets a per-nickname key).
+    expect(script).toMatch(/if \(remember\) \{\s*try \{\s*var _wsT = window\.__alloflowLearnerWorkspace;\s*if \(!_wsT \|\| _wsT\.persist !== false\) \{\s*var _scKeyT = [^\n]*;\s*localStorage\.setItem\(_scKeyT, v \? '1' : '0'\);/);
     expect(script).toContain("if (saved === '1' || saved === '0') setExpanded(saved === '1', false);");
     expect(script).toContain("setExpanded(!shell.classList.contains('expanded'), true);");
   });

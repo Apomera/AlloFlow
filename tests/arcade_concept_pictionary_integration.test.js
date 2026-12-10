@@ -6,16 +6,16 @@ import { execFileSync } from 'node:child_process';
 const read = file => readFileSync(file, 'utf8');
 const hosts = ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx'];
 // deploy.sh's accepted Git pin, verified against the exact committed module bytes.
-// Re-pinned 2026-11-25: deploy 1e5fae7fe5 published updated AlloHaven + Pictionary modules.
+// Re-pinned 2026-12-09: the release pin in AlloFlowANTI.txt names commit d1c3b14371, which holds these exact bytes.
 const publishedHaven = {
-  commit: '1e5fae7fe5a75c23659736885c7204545d5371bc',
-  pin: '1e5fae7fe5',
-  sha256: '11db47213414deaf457eac709b0cfb1fa869b04e10aba34b6fff04cc963fd531',
+  commit: 'd1c3b143715bb8281325376de1bee8cf74939c5c',
+  pin: 'd1c3b143715bb8281325376de1bee8cf74939c5c',
+  sha256: '83ca1b8c28578f21cd4d0eba9e43d9f02c23ed052d785dd34aabc73eba0be550',
 };
 // The plugin is pinned by content: the first 10 hex of the exact Git LF asset's sha256.
 const publishedPlugin = {
-  pin: 'f9527aa6cd',
-  canonicalSha256: 'f9527aa6cd567b58b53e0cde72f3a0faa094a9e495c304e9305b0e8725a0a472',
+  pin: 'e40b16dabc',
+  canonicalSha256: 'e40b16dabc30e9742bcc5c50c5621b02c6de01550590317fc845588f82d8d1c2',
 };
 // Every deploy re-pins the CDN refs to its own commit (deploy.sh step 6). Pins verified against the
 // committed module bytes, so a shallow CI checkout that lacks the commit can still check them.

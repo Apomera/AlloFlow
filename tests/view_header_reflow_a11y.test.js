@@ -12,7 +12,8 @@ describe('header narrow-viewport reflow', () => {
   it('lets settings and utility groups wrap within the viewport', () => {
     expect(source).toContain('id="tour-header-settings" className={`relative z-[60] w-full sm:w-auto flex flex-wrap');
     expect(source).toContain('id="tour-header-utils" className={`relative z-[100] w-full sm:w-auto flex flex-wrap');
-    expect(source).toContain('justify-start sm:justify-end relative min-w-0');
+    // af84b4d05d added z-20 to the utility strip (header popover z-index fix); wrap classes unchanged.
+    expect(source).toContain('flex-wrap justify-start sm:justify-end relative z-20 min-w-0');
     // Re-anchored 2026-08-17 (X8): the box gained sm:w-auto sm:ml-auto; the wrap
     // behavior (w-full + flex-wrap) is unchanged.
     expect(source).toContain('id="tour-header-actions" className={`w-full sm:w-auto sm:ml-auto flex flex-wrap');

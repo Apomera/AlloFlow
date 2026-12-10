@@ -6,7 +6,15 @@
 
 import { describe, it, expect } from 'vitest';
 import * as LumenMod from '../stem_lab/stem_tool_lumen.js';
-import { renderState, meta } from './helpers/lumen_harness.js';
+import { renderState, meta, aiStub } from './helpers/lumen_harness.js';
+
+// AI cases render with AI available (a stub callGemini) and must not call it during render.
+function renderAi(d) {
+  const stub = aiStub();
+  const html = renderState(d, { callGemini: stub });
+  expect(stub.calls).toHaveLength(0);
+  return html;
+}
 
 const L = LumenMod.default || LumenMod;
 
@@ -74,7 +82,10 @@ describe('Lumen — render golden master (SSR, §15)', () => {
   });
 
   it('L3 ceiling + ranked hypothesis set + IEP-team sign-off', () => {
-    expect(renderState({ observations: REYNA, ceiling: 'L3', audience: 'iep-team', aiHyps: aiHyps })).toMatchSnapshot();
+    const html = renderAi({ observations: REYNA, ceiling: 'L3', audience: 'iep-team', aiHyps: aiHyps });
+    expect(html).toMatch(/ranked hypotheses/);
+    expect(html).toMatch(/Sign off before a formal export/);
+    expect(html).toMatchSnapshot();
   });
 
   it('a verified benchmark renders the teal reference line + citation chip', () => {
@@ -129,10 +140,23 @@ describe('Lumen — render invariants (no snapshot, just contracts)', () => {
   });
 
   it('the working render carries the L1 level word + the AI-ceiling control, no AI output', () => {
-    const html = renderState({ observations: REYNA });
+    const html = renderAi({ observations: REYNA });
     expect(html).toMatch(/Derived \(math\)/);   // the claim's level word
-    expect(html).toMatch(/AI ceiling/);          // the dial is present
+    expect(html).toMatch(/role="group" aria-label="AI involvement ceiling"/); // the dial is present
     expect(html).not.toMatch(/Generate AI|ranked hypotheses/); // no AI affordance / L3 card at the L1 default
+  });
+
+  it('with no callGemini the AI surface is absent (dial, AI bar, hypotheses, sign-off, focus gate)', () => {
+    const states = [
+      { observations: REYNA },
+      { observations: REYNA, ceiling: 'L3', audience: 'iep-team', aiHyps: aiHyps },
+      { observations: REYNA, ceiling: 'L3', focusIds: ['o1', 'o2', 'o3', 'o4', 'o5', 'o6'] },
+    ];
+    for (const s of states) {
+      const html = renderState(s);
+      expect(html).not.toMatch(/aria-label="AI involvement ceiling"|L1 · Data only|Generate AI|ranked hypotheses|Sign off before a formal export|AI is off while a focus is active/);
+      expect(html).toMatch(/Derived \(math\)/); // the data-only finding still renders
+    }
   });
 
   it('the benchmark renders in its own teal channel with the not-this-student chip', () => {
@@ -169,7 +193,7 @@ describe('Lumen — render invariants (no snapshot, just contracts)', () => {
   });
 
   it('scatter is data-only L1: no AI affordance, no export, no benchmark picker in this view', () => {
-    const html = renderState({ observations: PAIRED, chartType: 'scatter', ceiling: 'L3', audience: 'iep-team', variable2: 'Comprehension', unit2: '%' });
+    const html = renderAi({ observations: PAIRED, chartType: 'scatter', ceiling: 'L3', audience: 'iep-team', variable2: 'Comprehension', unit2: '%' });
     expect(html).not.toMatch(/Generate AI|Export this view|Add external benchmark/);
   });
 
@@ -182,7 +206,7 @@ describe('Lumen — render invariants (no snapshot, just contracts)', () => {
   });
 
   it('the multi-series pathway draws a line + points per series, names every series, no AI/export', () => {
-    const html = renderState({ observations: MULTI, chartType: 'multiSeriesLine', seriesLabels: MULTI_LABELS });
+    const html = renderAi({ observations: MULTI, chartType: 'multiSeriesLine', seriesLabels: MULTI_LABELS });
     expect(html).toMatch(/aria-label="Multi-series line \(2 series/);
     expect(html).toMatch(/Cold read/);
     expect(html).toMatch(/Practiced/);
@@ -205,7 +229,7 @@ describe('Lumen — render invariants (no snapshot, just contracts)', () => {
   });
 
   it('the grouped-bar pathway draws mean bars + a legend, names every cell, raw points in the table', () => {
-    const html = renderState({ observations: MULTI, chartType: 'groupedBar', seriesLabels: MULTI_LABELS, showTable: true });
+    const html = renderAi({ observations: MULTI, chartType: 'groupedBar', seriesLabels: MULTI_LABELS, showTable: true });
     expect(html).toMatch(/aria-label="Grouped bar \(mean per phase/);
     expect(html).toMatch(/Cold read/);                                   // legend label
     expect(html).toMatch(/<rect/);                                       // the mean bars
@@ -410,7 +434,15 @@ describe('Lumen — present mode + presentation export', () => {
 
   it('present mode preserves the honesty marks — the band + a second copy of the live chart, never an area fill', () => {
     const html = renderState({ observations: REYNA, presentMode: true });
-    expect(html).toMatch(/fill-opacity="0.1"/);                  // the uncertainty band
+    // the uncertainty band: drawn with the lumenBandGrad gradient (fill-opacity="1" on the
+    // path), so the translucency lives in the gradient stops — all faint, and graded.
+    expect(html).toMatch(/<path[^>]*fill="url\(#lumenBandGrad\)"/);
+    const grad = html.match(/<linearGradient[^>]*id="lumenBandGrad"[\s\S]*?<\/linearGradient>/);
+    expect(grad).toBeTruthy();
+    const stops = [...grad[0].matchAll(/stop-opacity="([\d.]+)"/g)].map((m) => Number(m[1]));
+    expect(stops.length).toBeGreaterThanOrEqual(2);
+    stops.forEach((o) => { expect(o).toBeGreaterThan(0); expect(o).toBeLessThan(0.5); });
+    expect(new Set(stops).size).toBeGreaterThan(1);
     expect((html.match(/id="lumen-chart-(main|present)"/g) || []).length).toBe(2); // main behind + present
   });
 
@@ -468,7 +500,8 @@ describe('Lumen — calm-by-default + editing + a11y contracts (2026-07-12)', ()
     expect(html).toMatch(/View options — Working · Trend/);   // closed toggle names the hidden state
     expect(html).not.toMatch(/id="lumen-view-options"/);      // rows not rendered
     expect(html).toMatch(/aria-expanded="false"[^>]*aria-controls="lumen-view-options"|aria-controls="lumen-view-options"[^>]*aria-expanded="false"/);
-    expect(html).toMatch(/AI ceiling/);                       // the dial STAYS persistent (design §15.1)
+    // the dial STAYS persistent (design §15.1) when AI is available
+    expect(renderAi({ observations: REYNA })).toMatch(/role="group" aria-label="AI involvement ceiling"/);
   });
 
   it('view options AUTO-OPEN when audience or chart is non-default (state is never hidden)', () => {
@@ -487,11 +520,11 @@ describe('Lumen — calm-by-default + editing + a11y contracts (2026-07-12)', ()
     REYNA.forEach((r) => L.addObservation(comp, r));
     const claimHash = L.deriveTrendClaim(comp, {})._hash;
     const staleSig = L.signoffHash(aiHyps);                   // hyps-only — earned before the data-binding fix
-    const stale = renderState({ observations: REYNA, ceiling: 'L3', audience: 'iep-team', aiHyps: aiHyps, signoff: staleSig });
+    const stale = renderAi({ observations: REYNA, ceiling: 'L3', audience: 'iep-team', aiHyps: aiHyps, signoff: staleSig });
     expect(stale).toMatch(/Sign off before a formal export/);
     expect(stale).not.toMatch(/✓ Signed off/);
     const boundSig = L.signoffHash(aiHyps, claimHash);        // bound to THIS data
-    const signed = renderState({ observations: REYNA, ceiling: 'L3', audience: 'iep-team', aiHyps: aiHyps, signoff: boundSig });
+    const signed = renderAi({ observations: REYNA, ceiling: 'L3', audience: 'iep-team', aiHyps: aiHyps, signoff: boundSig });
     expect(signed).toMatch(/✓ Signed off/);
   });
 
@@ -574,7 +607,7 @@ describe('Lumen — focus subset (anti-cherry-picking)', () => {
   });
 
   it('AI is gated off while a focus is active (the AI context reads the full dataset)', () => {
-    const html = renderState({ observations: REYNA, focusIds: FOCUS6, ceiling: 'L3' });
+    const html = renderAi({ observations: REYNA, focusIds: FOCUS6, ceiling: 'L3' });
     expect(html).not.toMatch(/Generate AI/);
     expect(html).toMatch(/AI is off while a focus is active/);
   });

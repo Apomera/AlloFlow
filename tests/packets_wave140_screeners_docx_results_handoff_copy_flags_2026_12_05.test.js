@@ -12,6 +12,7 @@ import { createHash, webcrypto } from 'node:crypto';
 import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -302,7 +303,7 @@ describe('Wave 140: Screener Conference .docx & 1-Click Results Handoff + Result
     expect(copied[1]).not.toContain('Check notes / flags:');
 
     // 3. 9/9 SHA-256 desktop mirror check for Wave 140 deliverables
-    const MIRRORS = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const MIRRORS = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const f of ['packets-sound-check.js', 'packets-cat.js', 'packets-results.js']) {
       const rootHash = sha256(path.join(ROOT, f));
       for (const dir of MIRRORS) {

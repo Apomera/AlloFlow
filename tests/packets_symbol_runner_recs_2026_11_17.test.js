@@ -212,7 +212,7 @@ describe('2. The shared maker layout', () => {
     expect(p.d.querySelector('.step-tab[aria-current="step"]').getAttribute('data-go')).toBe('2');
     p.$('sr-next-2').click();
     expect([1, 2, 3].map((n) => p.$('step-' + n).hidden)).toEqual([true, true, false]);
-    expect(p.d.title).toBe('AlloFlow Packets: Make Symbol Runner practice, step 3 of 3');
+    expect(p.d.title).toBe('AlloFlow Packets: Make quick-naming practice, step 3 of 3'); // 2026-12-09: plain wording (owner)
     expect(p.$('sr-summary').hidden).toBe(false);
     expect(p.$('sr-summary-line').textContent).toMatch(/^Letters that look alike \(b, d, p, q\)\. \d+ cards\. After a miss, the student tries again\. No clock\./);
     p.$('sr-save-html').click();

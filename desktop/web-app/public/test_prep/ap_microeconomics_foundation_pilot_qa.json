@@ -80,7 +80,7 @@
     "testWiseness": {
       "keyedItemCount": 340,
       "keyCycleSharePercent": 20.1,
-      "keyLongestSharePercent": 64.1,
+      "keyLongestSharePercent": 61.5,
       "keyLongerByQuarterSharePercent": 0,
       "distractorRationaleCount": 1020,
       "distinctDistractorRationaleCount": 1020,
@@ -289,7 +289,7 @@
     "brokenPunctCount": 0
   },
   "inputs": {
-    "packSha256": "d970e8c8f283f4853d772f2be3810d3694d51ea8f7847e5b068fcc0228ff233b",
+    "packSha256": "8a0241fa9491a0117ad3fdcca27b0560b78eb2c4d1eff91670b352a4b07ab9fe",
     "learningLibrarySha256": "becddc9ccb2d7d899a6c92c06c9e3e8d8c724d4d124574f5bc3ce2d8ca05c4ef",
     "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-microeconomics-course-and-exam-description.pdf",
     "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-microeconomics",
@@ -300,8 +300,8 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "d970e8c8f283f4853d772f2be3810d3694d51ea8f7847e5b068fcc0228ff233b",
-      "deploySha256": "d970e8c8f283f4853d772f2be3810d3694d51ea8f7847e5b068fcc0228ff233b"
+      "sourceSha256": "8a0241fa9491a0117ad3fdcca27b0560b78eb2c4d1eff91670b352a4b07ab9fe",
+      "deploySha256": "8a0241fa9491a0117ad3fdcca27b0560b78eb2c4d1eff91670b352a4b07ab9fe"
     },
     {
       "asset": "learning-library",

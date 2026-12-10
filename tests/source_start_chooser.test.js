@@ -170,7 +170,9 @@ describe('additive source starting points in the compiled source shell', () => {
     select(field(m, 'select'), type);
     expect(m.props.handleGenerate).not.toHaveBeenCalled();
     await submit(m);
-    expect(m.props.handleGenerate).toHaveBeenCalledExactlyOnceWith(type, null, false, null, { seed: { kind: 'blank' }, rethrowErrors: true });
+    // 674ad195a5: three blank types now carry their chosen layout (shown defaults) in the seed.
+    const layout = { 'note-taking': { templateType: 'cornell-notes' }, outline: { outlineType: 'Structured Outline' }, 'sentence-frames': { frameType: 'Sentence Starters' } }[type] || {};
+    expect(m.props.handleGenerate).toHaveBeenCalledExactlyOnceWith(type, null, false, null, { seed: { kind: 'blank', ...layout }, rethrowErrors: true });
     sourceUntouched(m);
   });
 
@@ -412,7 +414,8 @@ describe('a word list can start from AI word ideas the teacher then edits', () =
     const prompt = window.callGemini.mock.calls[0][0];
     expect(window.callGemini.mock.calls[0][1], 'asks for JSON').toBe(true);
     expect(prompt).toContain('<UNTRUSTED_TOPIC>the water cycle</UNTRUSTED_TOPIC>');
-    expect(prompt).toContain('5th Grade students');
+    // The grade is now fenced as untrusted data rather than spliced into the instruction.
+    expect(prompt).toContain('<UNTRUSTED_GRADE_LEVEL>5th Grade</UNTRUSTED_GRADE_LEVEL>');
     expect(prompt).toContain('<UNTRUSTED_LANGUAGE>English</UNTRUSTED_LANGUAGE>');
     expect(prompt).toContain('["evaporation","aquifer"]');
     expect(field(m, 'textarea').value, 'kept first, case-insensitive repeat dropped').toBe('evaporation\naquifer\ncondensation\nprecipitation\nrunoff');

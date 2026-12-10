@@ -10,7 +10,8 @@ function fixture(options = {}) {
   const create = scope.AvianWoodlandBirds.create;
   scope.AvianWoodlandBirds.create = (...args) => {
     const value = create(...args), update = value.update;
-    if (args[1] === id) {
+    // The first cardinal is the resident; a spring rival cardinal model is made later.
+    if (args[1] === id && !model) {
       model = value;
       value.update = next => {
         pose = { ...next, footTargets: next.footTargets?.map(target => ({ ...target })) || null };

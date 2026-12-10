@@ -259,7 +259,7 @@
   },
   "inputs": {
     "packSha256": "1835feea5ab69a73e6fe7e7ab9c4d576912e40cab19c393a15627c7b69d8ea0d",
-    "learningLibrarySha256": "fff807d6048f4c7e58e0b30005c5d7b7d0b0d40b384ed9fa6e29755f12605ef2",
+    "learningLibrarySha256": "9cebc44e23d0db93f9c9140b512d9bab046b6a61e486cab48a60a3282104e416",
     "officialBlueprintUrl": "https://www.comptia.org/certifications/security",
     "officialOverviewUrl": "https://www.comptia.org/certifications/security"
   },
@@ -275,8 +275,8 @@
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "fff807d6048f4c7e58e0b30005c5d7b7d0b0d40b384ed9fa6e29755f12605ef2",
-      "deploySha256": "fff807d6048f4c7e58e0b30005c5d7b7d0b0d40b384ed9fa6e29755f12605ef2"
+      "sourceSha256": "9cebc44e23d0db93f9c9140b512d9bab046b6a61e486cab48a60a3282104e416",
+      "deploySha256": "9cebc44e23d0db93f9c9140b512d9bab046b6a61e486cab48a60a3282104e416"
     }
   ],
   "releaseBlockers": [

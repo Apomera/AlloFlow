@@ -30,23 +30,137 @@
     "totalFindingCount": 0
   },
   "assets": {
-    "packSha256": "28b6636c97e58774d9f70c84f4e698bc9c1d5508e6acfef110f10fa0bc5da877",
-    "librarySha256": "ed936100ef5bb1529d53613a11f73234bb6d6bd8715ca7271eb8a0c3d99ac829"
+    "packSha256": "602a208af821be6fc3a4efc8690cb16c426a01b386258fbdd8390b881400b640",
+    "librarySha256": "a3ff3c4c128d8aaae6123049dd42b6e338da2a4de82dbe697ffdac540e8af073"
+  },
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "ap-physics-c-em-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "",
+    "itemCount": 320,
+    "units": {
+      "declaredCount": 6,
+      "representedCount": 6,
+      "missing": [],
+      "itemsPerUnit": {
+        "electric-charges-fields-and-gauss-law": 65,
+        "electric-potential": 45,
+        "conductors-and-capacitors": 45,
+        "electric-circuits": 60,
+        "magnetic-fields-and-electromagnetism": 50,
+        "electromagnetic-induction": 55
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 28,
+      "representedCount": 28,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 28,
+      "minItemsPerDeclaredTopic": 7,
+      "medianItemsPerDeclaredTopic": 10,
+      "itemsPerTopic": {
+        "8.1": 9,
+        "8.2": 7,
+        "8.3": 8,
+        "8.4": 13,
+        "8.5": 9,
+        "8.6": 19,
+        "9.1": 13,
+        "9.2": 17,
+        "9.3": 15,
+        "10.1": 9,
+        "10.2": 7,
+        "10.3": 15,
+        "10.4": 14,
+        "11.1": 8,
+        "11.2": 8,
+        "11.3": 9,
+        "11.4": 12,
+        "11.5": 23,
+        "12.1": 12,
+        "12.2": 9,
+        "12.3": 14,
+        "12.4": 15,
+        "13.1": 7,
+        "13.2": 11,
+        "13.3": 8,
+        "13.4": 9,
+        "13.5": 11,
+        "13.6": 9
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 320,
+      "counts": {
+        "0": 80,
+        "1": 80,
+        "2": 80,
+        "3": 80
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 320,
+      "keyCycleSharePercent": 15,
+      "keyLongestSharePercent": 9.4,
+      "keyLongerByQuarterSharePercent": 0.6,
+      "distractorRationaleCount": 960,
+      "distinctDistractorRationaleCount": 960,
+      "repeatedDistractorRationaleSharePercent": 0.1,
+      "largestSharedChoiceSet": 2,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 6,
+      "sections": 18,
+      "knowledgeChecks": 18,
+      "flashcards": 18,
+      "memoryAids": 6,
+      "diagrams": 6,
+      "diagramPlacements": 6,
+      "glossaryTerms": 24,
+      "constructedResponseWorkshops": 4,
+      "topicDiagnosticRoutes": 18,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 9,
+      "spacedReviewPlans": 6,
+      "sourceCatalog": 5
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 6,
+      "sectionCount": 18,
+      "sectionsPerChapter": 3
+    },
+    "crossReferences": {
+      "checked": 1098,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
   },
   "deploymentParity": [
     {
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "28b6636c97e58774d9f70c84f4e698bc9c1d5508e6acfef110f10fa0bc5da877",
-      "deploySha256": "28b6636c97e58774d9f70c84f4e698bc9c1d5508e6acfef110f10fa0bc5da877"
+      "sourceSha256": "602a208af821be6fc3a4efc8690cb16c426a01b386258fbdd8390b881400b640",
+      "deploySha256": "602a208af821be6fc3a4efc8690cb16c426a01b386258fbdd8390b881400b640"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "ed936100ef5bb1529d53613a11f73234bb6d6bd8715ca7271eb8a0c3d99ac829",
-      "deploySha256": "ed936100ef5bb1529d53613a11f73234bb6d6bd8715ca7271eb8a0c3d99ac829"
+      "sourceSha256": "a3ff3c4c128d8aaae6123049dd42b6e338da2a4de82dbe697ffdac540e8af073",
+      "deploySha256": "a3ff3c4c128d8aaae6123049dd42b6e338da2a4de82dbe697ffdac540e8af073"
     }
   ],
   "signals": [

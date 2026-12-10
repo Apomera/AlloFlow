@@ -301,7 +301,7 @@
   },
   "inputs": {
     "packSha256": "7eeae053a7d94f0d983218744258ea32eb7a960dbd8578b69c73e13e5e2de07a",
-    "learningLibrarySha256": "4b33fc110386e111a2b6b9088c97ceb5f4915aa5b7d524b1031cc2dd5fed88e6",
+    "learningLibrarySha256": "06f491b29b48ec2240da490dfc359cedb425a0e6d4ac9d169c1e03ea0d73dce6",
     "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-spanish-literature-and-culture-course-and-exam-description.pdf",
     "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-spanish-literature-and-culture",
     "officialExamUrl": "https://apcentral.collegeboard.org/courses/ap-spanish-literature-and-culture/exam"
@@ -318,8 +318,8 @@
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "4b33fc110386e111a2b6b9088c97ceb5f4915aa5b7d524b1031cc2dd5fed88e6",
-      "deploySha256": "4b33fc110386e111a2b6b9088c97ceb5f4915aa5b7d524b1031cc2dd5fed88e6"
+      "sourceSha256": "06f491b29b48ec2240da490dfc359cedb425a0e6d4ac9d169c1e03ea0d73dce6",
+      "deploySha256": "06f491b29b48ec2240da490dfc359cedb425a0e6d4ac9d169c1e03ea0d73dce6"
     }
   ],
   "releaseBlockers": [

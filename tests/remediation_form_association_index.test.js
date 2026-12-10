@@ -8,7 +8,7 @@ if (begin < 0 || end < 0) throw Error('Missing form-state boundaries');
 const norm = s => String(s || '').normalize('NFKC').replace(/\s+/g, ' ').trim();
 const nodes = (root, selector) => Array.from(root.querySelectorAll(selector));
 const helpersBegin = source.indexOf('        const getterCache = new Map();');
-const helpersEnd = source.indexOf('        const hiddenContent = (doc, counts) => {', helpersBegin); // (2026-11-29) gained a second parameter
+const helpersEnd = source.indexOf('        const hiddenContent = (doc, counts, seq) => {', helpersBegin); // (2026-11-29) counts, (2026-12-08) seq
 if (helpersBegin < 0 || helpersEnd < 0) throw Error('Missing native DOM helper boundaries');
 const indexed = new Function(source.slice(helpersBegin, helpersEnd) + source.slice(begin, end) + '\nreturn formState;')();
 const parse = html => new DOMParser().parseFromString(html, 'text/html');

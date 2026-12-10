@@ -29,7 +29,8 @@ function between(text, start, end) {
 }
 
 describe('automatic level check in the adapted-text pipeline', () => {
-    const block = between(dispatcher, '// --- Automatic level check (judge once, re-level only on agreement)', "addToast(`${getDefaultTitle(type)} generated!`");
+    // 0a7ad5f051 routed the success toast through _alloW2T; the block still ends at that toast.
+    const block = between(dispatcher, '// --- Automatic level check (judge once, re-level only on agreement)', 'addToast(_alloW2T("generate.ui.generated", "{v1} generated!", { v1: getDefaultTitle(type) })');
 
     it('runs as a generation step after the local measurement and before the teacher sees the text', () => {
         expect(block).toContain("setGenerationStatus(t('status_steps.checking_level') || 'Checking reading level…')");

@@ -165,7 +165,7 @@ module.exports = {
     var after = ctx.el('div', { class: 'row' });
     var picEl = picture ? ctx.el('img', { class: 'picture', src: picture, alt: 'Picture clue' }) : null;
     ctx.root.appendChild(ctx.el('p', { class: 'letters', text: ctx.L.read_passage_prompt }));
-    ctx.root.appendChild(ctx.el('p', { class: 'muted', text: picture ? ctx.L.read_passage_picture_practice : 'Choose the word that fits.' }));
+    if (picture) ctx.root.appendChild(ctx.el('p', { class: 'muted', text: ctx.L.read_passage_picture_practice }));
     if (picEl) ctx.root.appendChild(picEl);
     ctx.root.appendChild(storyBox);
     ctx.root.appendChild(ctx.el('div', { class: 'row' }, [
@@ -180,7 +180,7 @@ module.exports = {
         on: { click: function () {
           if (ctx.isDone() || choose.getAttribute('aria-disabled') === 'true') return;
           var outcome = ctx.answer(option, right, { correctText: ctx.L.read_passage_correct, missedText: ctx.fmt(ctx.L.read_passage_missed, { word: item.target }) });
-          if (outcome !== 'correct') {
+          if (outcome !== 'correct' && !(ctx.helpPlan && ctx.helpPlan.mode === 'check')) {
             box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true');
             if (outcome === 'retry' && !ctx.noFocus) {
               var nx = cards.filter(function (c) { return c.choose.getAttribute('aria-disabled') !== 'true'; })[0];

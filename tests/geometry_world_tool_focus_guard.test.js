@@ -72,7 +72,7 @@ describe('finder focus handoffs respect the current workspace',()=>{
     expect(document.activeElement.closest('.gwe-print-ready')).toBeTruthy();expect(app.engine._builderSelection).toEqual(before);
   });
   it('normally opens selection controls and focuses their summary without changing geometry',()=>{
-    const app=mount(),blocks=app.engine.blocks;selectTool(app);frame();frame();
+    const app=mount(),blocks=app.engine.blocks;selectTool(app);drainFrames();
     const controls=app.host.querySelector('.gwe-direct-controls');
     expect(controls.open).toBe(true);expect(document.activeElement).toBe(controls.querySelector('summary'));expect(app.engine.blocks).toBe(blocks);expect(app.engine._builderSelection).toBeNull();
   });

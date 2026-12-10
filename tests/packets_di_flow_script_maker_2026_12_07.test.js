@@ -180,8 +180,8 @@ describe('Teacher script: it matches the file', () => {
 
   it('uses the names the maker uses for what the file does on a miss', () => {
     const note = (extra) => section(cards.buildDirectInstructionScriptModel(SH_STATE(extra)), 'correction').notes.join(' ');
-    expect(note()).toContain('What the file does (Dynamic practice: Help as they go)');
-    expect(note({ dynamicFormat: 'sandwich' })).toContain('What the file does (Dynamic practice: Test, teach, retest)');
+    expect(note()).toContain('What the file does (Dynamic check: Help as they go)'); // 2026-12-09: Dynamic check name (owner)
+    expect(note({ dynamicFormat: 'sandwich' })).toContain('What the file does (Dynamic check: Try, teach, try again)'); // 2026-12-09: Dynamic check name (owner)
     expect(note({ helpMode: 'practice' })).toContain('What the file does (Guided practice)');
     expect(note({ helpMode: 'custom' })).toContain('What the file does (Choose myself)');
     expect(note({ helpMode: 'standard' })).toContain('What the file does (Standard practice)');
@@ -190,7 +190,7 @@ describe('Teacher script: it matches the file', () => {
     expect(section(counting, 'correction').notes.join(' ')).toContain('None of them is in this file, so the file does not teach on a miss.');
     const all = ['', { dynamicFormat: 'sandwich' }, { helpMode: 'practice' }, { helpMode: 'custom' }, { helpMode: 'standard' }, { helpMode: 'check' }]
       .map((extra) => cards.directInstructionScriptToText(cards.buildDirectInstructionScriptModel(SH_STATE(extra || {})))).join('\n');
-    expect(all).not.toMatch(/Dynamic Practice|Dynamic check|Dynamic teaching|teaching check|graduated prompts|\bsandwich\b|Practice with help|help ladder|Custom help|teaching round|transfer items|transfer checks|pretest|posttest/);
+    expect(all).not.toMatch(/Dynamic Practice|Dynamic practice|Dynamic teaching|teaching check|graduated prompts|\bsandwich\b|Practice with help|help ladder|Custom help|teaching round|transfer items|transfer checks|pretest|posttest/); // 2026-12-09: Dynamic check name (owner)
   });
 });
 
@@ -424,7 +424,7 @@ describe("Teacher script: the teacher's own sounds", () => {
 // ---------------------------------------------------------------------------------------------------------------
 // Part 2: the maker page (packets-make.html), its links from Results, its hand-offs, the bundle and the sound check.
 // ---------------------------------------------------------------------------------------------------------------
-const RETIRED_NAMES = /Dynamic Practice|Dynamic check|Dynamic teaching|teaching check|graduated prompts|\bsandwich\b|Practice with help|help ladder|Custom help|teaching round|transfer items|transfer checks|pretest|posttest/;
+const RETIRED_NAMES = /Dynamic Practice|Dynamic practice|Dynamic teaching|teaching check|graduated prompts|\bsandwich\b|Practice with help|help ladder|Custom help|teaching round|transfer items|transfer checks|pretest|posttest/; // 2026-12-09: Dynamic check name (owner)
 const handoff = require('../packets_handoff.js');
 const soundCheck = require('../packet_sound_check_builder.js');
 
@@ -501,16 +501,16 @@ describe('maker page: the help choices use one name each and say what they do', 
   const labelOf = (value) => squash(doc.querySelector('input[name="help-mode"][value="' + value + '"]').closest('label').textContent);
 
   it('names the five help modes as the contract does', () => {
-    expect(labelOf('dynamic')).toBe('Dynamic practice No help at first. On a miss the file gives help one step at a time, teaches the missed sound, then checks it with new words. Not a standardized test.');
+    expect(labelOf('dynamic')).toBe('Dynamic check Teaches, then sees what stuck. No help at first. On a miss the file gives help one step at a time, teaches the missed sound, then checks it with new words. Not a standardized test.'); // 2026-12-09: Dynamic check name (owner)
     // Guided practice says plainly that it also teaches a missed sound and adds follow-up questions.
-    expect(labelOf('practice')).toBe('Guided practice The file shows how before each word. On a miss it gives help one step at a time, teaches the missed sound, then checks it with a few new words, as Dynamic practice does.');
+    expect(labelOf('practice')).toBe('Guided practice The file shows how before each word. On a miss it gives help one step at a time, teaches the missed sound, then checks it with a few new words, as Dynamic check does.'); // 2026-12-09: Dynamic check name (owner)
     expect(labelOf('standard').startsWith('Standard practice')).toBe(true);
     expect(labelOf('check').startsWith('Check')).toBe(true);
     expect(labelOf('custom').startsWith('Choose myself')).toBe(true);
     expect(squash(doc.querySelector('#f-help-after-miss').closest('label').textContent)).toContain('The file also teaches the missed sound and checks it with a few new words.');
     const formats = [...doc.querySelectorAll('input[name="dynamic-format"]')].map((input) => squash(input.closest('label').textContent));
     expect(formats[0].startsWith('Help as they go')).toBe(true);
-    expect(formats[1].startsWith('Test, teach, retest')).toBe(true);
+    expect(formats[1].startsWith('Try, teach, try again')).toBe(true);
   });
 
   it('uses no retired name, and no em dash, anywhere in the help choices', () => {
@@ -595,7 +595,7 @@ describe('maker page: a link from Results', { timeout: 90000 }, () => {
     expect($('f-sound').value).toBe('sh');
     // The link's activities replace what was ticked, in the page's own order; ids the page does not know are dropped.
     expect(page.ticked().sort()).toEqual(['blending', 'isolation']);
-    expect($('reopen-line').textContent).toBe('Pre-selected from Results: target sound /sh/ (picked /ch/ instead) with Dynamic practice (Test, teach, retest).');
+    expect($('reopen-line').textContent).toBe('Pre-selected from Results: target sound /sh/ (picked /ch/ instead) with Dynamic check (Try, teach, try again).'); // 2026-12-09: Dynamic check name (owner)
     expect(squash($('reopen-list').textContent)).toContain('2 activities:');
     // A first visit starts at Kindergarten, first part, which has no word with /sh/. The link must not land on
     // "No words fit": the grade level is set to any, the note says so, and step 2 has words.
@@ -619,27 +619,27 @@ describe('maker page: a link from Results', { timeout: 90000 }, () => {
   it('ignores a confused sound, an activity or a script flag it cannot check', async () => {
     const page = mountMaker({ hash: '#sound=sh&help=dynamic&confused=%3Cimg%20src%3Dx%3E&activity=bogus&script=yes' });
     await page.ready();
-    expect(page.$('reopen-line').textContent).toBe('Pre-selected from Results: target sound /sh/ with Dynamic practice.');
+    expect(page.$('reopen-line').textContent).toBe('Pre-selected from Results: target sound /sh/ with Dynamic check.'); // 2026-12-09: Dynamic check name (owner)
     // No known activity in the link: what was ticked before (nothing, on a first visit) is left as it was.
     expect(page.ticked()).toEqual([]);
     expect(squash(page.$('reopen-list').textContent)).not.toMatch(/Teacher script/);
     // A confused sound that is the target sound itself is not a mix-up.
     const same = mountMaker({ hash: '#sound=sh&help=dynamic&confused=sh' });
     await same.ready();
-    expect(same.$('reopen-line').textContent).toBe('Pre-selected from Results: target sound /sh/ with Dynamic practice.');
+    expect(same.$('reopen-line').textContent).toBe('Pre-selected from Results: target sound /sh/ with Dynamic check.'); // 2026-12-09: Dynamic check name (owner)
   });
 
   it('names Results only when the link carries a target sound or the script (the hub and About links carry the help alone)', async () => {
     const hub = mountMaker({ hash: '#help=dynamic' });
     await hub.ready();
-    expect(hub.$('reopen-line').textContent).toBe('Pre-selected: Dynamic practice.');
+    expect(hub.$('reopen-line').textContent).toBe('Pre-selected: Dynamic check.'); // 2026-12-09: Dynamic check name (owner)
     expect(hub.$('step-1').hidden).toBe(false);
     const format = mountMaker({ hash: '#help=dynamic&format=sandwich' });
     await format.ready();
-    expect(format.$('reopen-line').textContent).toBe('Pre-selected: Dynamic practice (Test, teach, retest).');
+    expect(format.$('reopen-line').textContent).toBe('Pre-selected: Dynamic check (Try, teach, try again).'); // 2026-12-09: Dynamic check name (owner)
     const script = mountMaker({ hash: '#help=dynamic&script=1' });
     await script.ready();
-    expect(script.$('reopen-line').textContent).toBe('Pre-selected from Results: Dynamic practice.');
+    expect(script.$('reopen-line').textContent).toBe('Pre-selected from Results: Dynamic check.'); // 2026-12-09: Dynamic check name (owner)
   });
 
   it('with script=1 makes the file and then opens the Teacher script for that sound, once', async () => {
@@ -658,9 +658,9 @@ describe('maker page: a link from Results', { timeout: 90000 }, () => {
     expect(said).toMatch(/The file has \d+ words? for this activity\./);
     expect(said).toContain('Follow-up words. Do not pre-teach these: the file uses them to check.');
     expect(said).not.toContain('The file was not made when this script was written');
-    expect(said).toContain('What the file does (Dynamic practice: Help as they go)');
+    expect(said).toContain('What the file does (Dynamic check: Help as they go)'); // 2026-12-09: Dynamic check name (owner)
     // The summary names the mode the same way.
-    expect($('sum-help-mode').textContent).toBe('Help: Dynamic practice (Help as they go).');
+    expect($('sum-help-mode').textContent).toBe('Help: Dynamic check (Help as they go).'); // 2026-12-09: Dynamic check name (owner)
     // Closing it and making the file again does not open it a second time.
     d.dispatchEvent(new page.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     expect(d.getElementById('print-di-script-view').hidden).toBe(true);
@@ -705,17 +705,17 @@ describe('maker page: a hand-off keeps its help mode', { timeout: 90000 }, () =>
     expect(page.radio('dynamic-format')).toBe('sandwich');
     expect(page.ticked().sort()).toEqual(['blending', 'isolation']);
     const items = [...$('reopen-list').querySelectorAll('li')].map((li) => li.textContent);
-    expect(items).toContain('Help: Dynamic practice (Test, teach, retest).');
+    expect(items).toContain('Help: Dynamic check (Try, teach, try again).'); // 2026-12-09: Dynamic check name (owner)
     expect(items).toContain('Target sound: /sh/ (picked /ch/ instead).');
     await until(() => !$('summary-more').hidden && /The file is ready/.test($('making-said').textContent), 30000, 'the file to be made');
-    expect($('sum-help-mode').textContent).toBe('Help: Dynamic practice (Test, teach, retest).');
+    expect($('sum-help-mode').textContent).toBe('Help: Dynamic check (Try, teach, try again).'); // 2026-12-09: Dynamic check name (owner)
     // A hand-off does not open the script by itself; the button does.
     expect(d.getElementById('print-di-script-view')).toBeNull();
     $('print-di-script').click();
     const said = squash(d.getElementById('print-di-script-view').textContent);
     expect(said).toMatch(/The student can hear and say \/sh\/ in these \d+ words\./);
     expect(said).toContain('The student picked /ch/ last time.');
-    expect(said).toContain('What the file does (Dynamic practice: Test, teach, retest)');
+    expect(said).toContain('What the file does (Dynamic check: Try, teach, try again)'); // 2026-12-09: Dynamic check name (owner)
   });
 
   it('a draft with no help mode leaves Standard practice, and an unknown sound is dropped', async () => {
@@ -787,7 +787,7 @@ describe('maker page: a link with a home language', { timeout: 60000 }, () => {
     expect($('f-l1-bridge').disabled).toBe(false);
     const chosen = $('f-l1-lang').options[$('f-l1-lang').selectedIndex].textContent;
     expect(chosen).toMatch(/^Spanish/);
-    expect($('reopen-line').textContent).toBe('Pre-selected from Results: target sound /sh/ with Dynamic practice.');
+    expect($('reopen-line').textContent).toBe('Pre-selected from Results: target sound /sh/ with Dynamic check.'); // 2026-12-09: Dynamic check name (owner)
     expect(squash($('reopen-list').textContent)).toContain('Home language: ' + chosen + '. The home-language sound bridge is on for teaching moments. Change this in step 1.');
     // The link is used once: the address no longer carries it.
     expect(page.w.location.hash).toBe('');
@@ -809,7 +809,7 @@ describe('maker page: a link with a home language', { timeout: 60000 }, () => {
     await page.ready();
     expect(page.$('f-l1-lang').value).toBe('es');
     expect(page.$('f-l1-bridge').disabled).toBe(true);
-    expect(squash(page.$('reopen-list').textContent)).toContain('The home-language sound bridge works with Guided practice and Dynamic practice.');
+    expect(squash(page.$('reopen-list').textContent)).toContain('The home-language sound bridge works with Guided practice and Dynamic check.'); // 2026-12-09: Dynamic check name (owner)
   });
 
   it('a link with the home language alone still says where it came from', async () => {

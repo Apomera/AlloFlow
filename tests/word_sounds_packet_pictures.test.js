@@ -116,7 +116,7 @@ describe('the vendored symbols', () => {
     expect(symbolsTool.staleList({ ...made, shards: made.shards.map((s, i) => (i ? s : { ...s, text: s.text + ' ' })) })).toEqual([made.shards[0].url]);
     expect(symbolsTool.staleList({ ...made, inPlay: made.inPlay.slice(1) })[0]).toMatch(/^1 vendored symbol files match no word/);
     expect(symbolsTool.staleList({ ...made, source: { ...made.source, symbols: { ...made.source.symbols, sha256: 'x' } } })).toEqual(['data/vendor/mulberry/source.json (the symbols digest)']);
-  });
+  }, 120000); // 2026-12-09: it reads every symbol shard twice: about 5 s, but 50 s on a busy machine.
 
   it('match narrowly: one kind of symbol named exactly the word, or its plain plural; everything else waits for a person', () => {
     expect(MAP.words.length).toBe(MAP.counts.matched);
@@ -447,7 +447,18 @@ describe('the builder: pictures off', () => {
     // Re-pinned 2026-11-23 (was red since the 11-22 release: reading ruler and extra-wide spacing in the reading tools; then today's player fixes:
     // the start screen clears what the last reader kept in memory, read or played, time that adds up, three label lines): same 124 items
     // and pictures-off still embeds zero picture code. The changed lines were reviewed in tests/packet_check_mode.test.js (same day).
-    all: { sha256: '812bc76c7e7bd3f5fa46b8bbb8c47518eb39e119f7c67c5719c6b108e37a40ea', bytes: 331724, items: 124 },
+    // Re-pinned 2026-12-09 (red since the 2026-12-02 release): 134 questions, not 124, because Syllable Counting joined the
+    // builder's activities in that release (10 one-syllable words, 10 questions); the student file has since gained the
+    // worked examples and other kit parts (kit.wsWorkedExamples ...) between the kit and the player. The committed code
+    // (HEAD 2026-12-09) gives 928dd0bf.../450691; the rest (+6883 bytes) is the uncommitted Packets work of 2026-12-08/09
+    // (Check in every activity, the player's own slowing, Read the choices on where letters are hidden). Pictures off
+    // still embeds zero picture code (the checks below).
+    // Re-pinned 2026-12-09 (later): tile drags end however the press ends (Break it Down, Sound Mapping, Unscramble: the
+    // floating copy stayed on screen when Safari took the press over), +2250 bytes; the drag code only. Before: 965b7138.../457574.
+    // 2026-12-09: Fewer words on screen (owner): the reading tool and its styles, and no worked examples in a file that
+    // hides letters (as this one does), +2222 bytes; same 134 items. The loader before still gives 45cf376c.../459824.
+    // 2026-12-09 (owner): Find Sounds icons, and the help line of the end screen in For grown-ups, +354 bytes.
+    all: { sha256: '12073dc476cf38909ada6830ce563e755df08a0b4cc6c0c4f1f2ee04f1538b75', bytes: 462400, items: 134 },
     // Re-pinned 2026-11-12 (evening), as "all" above; the loader before still gives b3221d74.../71353.
     // Re-pinned 2026-11-12 (night), as "all" above; the loader before still gives 202974c1.../79452.
     // Re-pinned 2026-11-13 (polish pass, as "all" above: the R key and the end screen's practice line, +977 bytes); the loader before still gives dc61bb4c.../84670.
@@ -467,7 +478,11 @@ describe('the builder: pictures off', () => {
     // Re-pinned 2026-11-22 (Show my teacher: collapsed deskside conferencing fold on practice end screen, confer_* labels, and .confer/.confer-box CSS, +6010 bytes); same 5 items.
     // Re-pinned 2026-11-22 (Offline Sealed QR hook: 3-line opt-in kit.qr hook in takeHomeShell, +323 bytes; zero QR runtime/CSS/labels when lesson.qr is unset); same 5 items.
     // Re-pinned 2026-11-23 (as "all" above); same 5 items.
-    isolation: { sha256: '172d26a1b968ebc219318e16a214ca7077c3d085f4f2a693cbf342c3c2472b10', bytes: 173028, items: 5 },
+    // Re-pinned 2026-12-09 (as "all" above): the committed code gives b90c1a03.../241547; same 5 items.
+    // Re-pinned 2026-12-09 (later, as "all"): only the shared drag cleanup (+135 bytes). Before: d0cfb4a7.../248084.
+    // 2026-12-09: Fewer words on screen (owner), as "all", +2461 bytes. The loader before still gives c552ceb0.../248219.
+    // 2026-12-09 (owner): as "all", +354 bytes.
+    isolation: { sha256: 'fd9e9354949a08cb7c9836d595e2bbc35d6e6a0d549fd4fd37fa98e9aad1bd30', bytes: 251034, items: 5 },
   };
   const CASES = { all: {}, isolation: { words: CVC.slice(0, 5), activities: ['isolation'], title: undefined } };
 
@@ -488,7 +503,11 @@ describe('the builder: pictures off', () => {
       expect(plain.manifest).not.toHaveProperty('pictures');
       expect(plain.manifest.notices.map((n) => n.id)).toEqual(['cmudict']);
       expect(lessonOf(plain.html).images).toEqual({});
-      expect(plain.html).toContain('mailbox:null};\n(function takeHomeShell(');
+      // 2026-12-09: other kit parts (worked examples ...) may now sit between the kit and the player, never picture code.
+      const kitEnd = plain.html.indexOf('mailbox:null};\n'), shell = plain.html.indexOf('(function takeHomeShell(');
+      expect(kitEnd, name).toBeGreaterThan(0);
+      expect(shell, name).toBeGreaterThan(kitEnd);
+      expect(plain.html.slice(kitEnd, shell), name).not.toMatch(/renders=\(|takeHomePictures/);
     }
   });
 
@@ -551,7 +570,11 @@ describe('the builder: pictures on', () => {
     // The words for the picture travel only in this file.
     expect(labelsOf(on.html)).toMatchObject(loader.PICTURE_LABELS);
     expect(Object.keys(labelsOf(off.html)).filter((key) => /^picture_/.test(key))).toEqual([]);
-    expect(on.html).toContain('mailbox:null};\nrenders=(function takeHomePictures(');
+    // 2026-12-09: after the kit and its other parts (worked examples ...), before the player.
+    const kitEnd = on.html.indexOf('mailbox:null};\n'), pics = on.html.indexOf('renders=(function takeHomePictures('), shell = on.html.indexOf('(function takeHomeShell(');
+    expect(kitEnd).toBeGreaterThan(0);
+    expect(pics).toBeGreaterThan(kitEnd);
+    expect(shell).toBeGreaterThan(pics);
     // A different version of the same packet, and a little larger: the drawings and one small function.
     expect(on.lesson.lessonId).toBe(off.lesson.lessonId);
     expect(on.lesson.revision).not.toBe(off.lesson.revision);

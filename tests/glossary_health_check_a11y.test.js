@@ -7,12 +7,13 @@ describe('Glossary Health Check controls', () => {
   it('separates the disclosure from the re-analyze and dismiss actions', () => {
     expect(source).not.toContain('onClick={handleToggleShowHealthCheckPanel} className="w-full flex items-center justify-between');
     expect(source).not.toContain('role="button" tabIndex={0}><div className="flex items-center gap-2"');
-    expect(source).toContain('type="button"\n    onClick={handleToggleShowHealthCheckPanel}');
+    // e35c2905db added data-hc-* hooks between type and the handler/name.
+    expect(source).toContain('type="button"\n    data-hc-toggle="true"\n    onClick={handleToggleShowHealthCheckPanel}');
     // Visible "Re-analyze" is the name (WCAG 2.5.3); a generic aria-label must not replace it.
     expect(source).not.toContain("aria-label={t('common.re_run_analysis')}");
     expect(source.includes(`<RefreshCw size={14} aria-hidden="true" /> {glossaryText('glossary_health.reanalyze', 'Re-analyze')}</button>`), 'visible Re-analyze label').toBe(true);
     expect(JSON.parse(readFileSync('ui_strings.js', 'utf8')).glossary_health.reanalyze).toBe('Re-analyze');
-    expect(source).toContain('type="button"\n      aria-label={t(\'common.dismiss_analysis\')}');
+    expect(source).toContain('type="button"\n      data-hc-btn="dismiss"\n      aria-label={t(\'common.dismiss_analysis\')}');
   });
 
   it('exposes disclosure state and a programmatically associated details region', () => {

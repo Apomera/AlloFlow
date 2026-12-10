@@ -16,6 +16,7 @@ import { createHash, webcrypto } from 'node:crypto';
 import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -275,7 +276,8 @@ describe('Wave 146: Empty bilingualLang Fallthrough, Starter Pack RTL Boxes, Pri
 
     const langSel = d.getElementById('f-qr-family-lang');
     expect(langSel).not.toBeNull();
-    expect(langSel.options.length).toBe(11);
+    // 2026-12-09: English only + 14 home languages (Lingala, Kinyarwanda, Kirundi, Pashto added).
+    expect(langSel.options.length).toBe(15);
     expect(langSel.value).toBe('fa'); // Pre-seeded from Classroom UDL defaults
 
     let captured = null;
@@ -306,7 +308,7 @@ describe('Wave 146: Empty bilingualLang Fallthrough, Starter Pack RTL Boxes, Pri
     expect(captured.xml).toContain('<w:bidi/>');
 
     // 3. 15/15 SHA-256 desktop mirror verification for Wave 146 deliverables
-    const MIRRORS = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const MIRRORS = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const f of ['packets_docx.js', 'packets-packs.js', 'packets-print-cards.js', 'packets-print-cards.css', 'packets-qr.js']) {
       const rootHash = sha256(path.join(ROOT, f));
       for (const dir of MIRRORS) {

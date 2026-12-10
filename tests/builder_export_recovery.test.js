@@ -71,7 +71,12 @@ describe('Builder export content preservation', () => {
     const win = popup();
     win.document.write.mockImplementation(() => { throw new Error('write failed'); });
     // A failed write is now reported (popup notice) and returns false instead of throwing.
-    await expect(window.AlloModules.ExportHandlers.executeExportFromPreview(d)).resolves.toBe(false);
+    // fec534c0da added a download-a-printable-HTML fallback; take it away so the export truly fails.
+    const createObjectURL = URL.createObjectURL;
+    URL.createObjectURL = undefined;
+    try {
+      await expect(window.AlloModules.ExportHandlers.executeExportFromPreview(d)).resolves.toBe(false);
+    } finally { URL.createObjectURL = createObjectURL; }
     expect(win.document.write).toHaveBeenCalled();
     expect(d.setShowExportPreview).not.toHaveBeenCalled();
     expect(d.exportPreviewRef.current.contentDocument.designMode).toBe('off');

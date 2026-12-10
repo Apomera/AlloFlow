@@ -219,8 +219,8 @@
       line-height: 1.5;
     }
     .browser-ai-note strong { color: #f1f5f9; }
-    .browser-project-note a { color: #bae6fd; text-decoration: underline; }
-    .browser-project-note a:focus-visible { outline: 2px solid #bae6fd; outline-offset: 3px; }
+    .browser-project-note a, .browser-paths-note a { color: #bae6fd; text-decoration: underline; }
+    .browser-project-note a:focus-visible, .browser-paths-note a:focus-visible { outline: 2px solid #bae6fd; outline-offset: 3px; }
     .ai-access-details {
       margin-top: 0.65rem;
       border: 1px solid rgba(148, 163, 184, 0.24);
@@ -352,7 +352,7 @@
       .brand { -webkit-text-fill-color: CanvasText; color: CanvasText; background: none; }
       .secondary-btn, .secondary-link, .browser-app-btn, .interstitial-actions button { background: ButtonFace !important; color: ButtonText !important; border: 1px solid ButtonText !important; }
       .launch-btn, .interstitial-actions .primary { background: Highlight !important; color: HighlightText !important; border: 1px solid Highlight !important; }
-      .browser-project-note a, .ai-access-details-content a, footer a { color: LinkText !important; }
+      .browser-project-note a, .browser-paths-note a, .ai-access-details-content a, footer a { color: LinkText !important; }
       a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
     }
   </style>
@@ -371,9 +371,9 @@
     </div>
 
     <p id="tool-note" class="tool-note" hidden></p>
-    <a id="launch-btn" class="launch-btn" href="https://share.gemini.google/yOoMsI2yuOZ9"
+    <a id="launch-btn" class="launch-btn" href="https://share.gemini.google/A95sGch6ryBX"
        target="_blank" rel="noopener noreferrer"
-       aria-label="Launch AlloFlow in Gemini Canvas in a new tab">
+       aria-label="Launch in Gemini Canvas (opens in a new tab)">
       Launch in Gemini Canvas
       <span aria-hidden="true">&rarr;</span>
     </a>
@@ -390,6 +390,7 @@
         Copy Canvas link
       </button>
       <nav class="secondary-nav" aria-label="AlloFlow pages">
+        <a class="secondary-link" href="./">AlloFlow home</a>
         <a id="changelog-link" class="secondary-link" href="changelog.html"
            aria-label="View changelog for AlloFlow">
           View changelog
@@ -422,6 +423,11 @@
       <p class="browser-ai-note">
         <strong>AI is optional.</strong> Creating with AI in the browser app requires a provider key.
       </p>
+      <p class="browser-ai-note browser-paths-note">
+        <strong>Prefer a local-first setup?</strong>
+        <a href="download.html">Download AlloFlow Desktop</a>, or
+        <a href="ways-to-use.html">compare the access paths</a>.
+      </p>
       <details class="ai-access-details">
         <summary>About optional AI access for contributors</summary>
         <div class="ai-access-details-content">
@@ -444,7 +450,7 @@
     </section>
 
     <footer>
-      <span>AlloFlow <span id="version-label">v1.34</span></span>
+      <span>AlloFlow <span id="version-label">v1.35</span></span>
       <span aria-hidden="true"> &middot; </span>
       <span>Bookmark this page &mdash; the launch link stays stable across releases.</span>
     </footer>
@@ -484,8 +490,8 @@
         } catch (error) { /* the launcher must still work if this ever throws */ }
       }());
 
-      const FALLBACK_CANVAS_URL = "https://share.gemini.google/yOoMsI2yuOZ9";
-      const FALLBACK_VERSION = "1.34";
+      const FALLBACK_CANVAS_URL = "https://share.gemini.google/A95sGch6ryBX";
+      const FALLBACK_VERSION = "1.35";
       const BROWSER_APP_URL = "https://alloflow.dev/app/";
 
       const launchBtn = document.getElementById('launch-btn');

@@ -203,7 +203,7 @@ describe('KaraokeAudioStore resilience', () => {
       yieldToMain,
     });
 
-    expect(blob.type).toBe('audio/mp3');
+    expect(blob.type).toBe('audio/mpeg'); // the registered MP3 MIME type (674ad195a5)
     expect(encodeBuffer).toHaveBeenCalledTimes(3);
     expect(yieldToMain).toHaveBeenCalledTimes(2);
     expect(flush).toHaveBeenCalledTimes(1);

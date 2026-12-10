@@ -2775,6 +2775,8 @@
     "take_home_player_tools_button": "Jami tic me kwan",
     "take_home_player_tools_choices": "Kwan yero ka lapeny oyabbe",
     "take_home_player_tools_choices_hint": "Yero me lagam acel acel tukke onyo kwanne ki dwan madit i rwomgi. Diyi Juk, onyo yer lagam, me jukone.",
+    "take_home_player_tools_fewer": "Lok manok",
+    "take_home_player_how_to_play": "Kit me tuko",
     "take_home_player_tools_close": "Lor",
     "take_home_player_tools_colors": "Rangi",
     "take_home_player_tools_colors_0": "Ma jwi",
@@ -4888,7 +4890,8 @@
     "mailbox_script_copied_with_key": "Kiloko! Lanyut ni me lalo ma i mung kiketo i coc dok kipongo con piny kany.",
     "auto_captured_snapshots": "📸 Kigoyo cal jami me pwony {count} kene",
     "create_adapted_copy_first": "Yub kopi ma kiloko kong wek ilok lok me coc mukwongo.",
-    "citation_safe_retained": "Loko oloko nyutu kama coc oa iye, pi meno kopi mukwongo ma gwoko nyutu kama coc oa iye kigwoko."
+    "citation_safe_retained": "Loko oloko nyutu kama coc oa iye, pi meno kopi mukwongo ma gwoko nyutu kama coc oa iye kigwoko.",
+    "project_file_too_large_64mb": "This project file is larger than the 64 MB browser safety limit."
   },
   "large_file": {
     "modal_title": "Import Large Audio buk",
@@ -5348,7 +5351,7 @@
     "keyboard_reorder": "Tii ki Alt kacel ki Agwata Malo onyo Piny me pango rwom odoco.",
     "position": "Kabedo",
     "share_pack_not_ready": "Nywako pud tye ka yube — tem doki i nge cawa manok.",
-    "visualize_unit_tooltip": "Yab dul pwony man i Web me Pwonye: Yo me Dul Pwony",
+    "visualize_unit_tooltip": "Yab dul pwony man i Learning Web: Yo me Dul Pwony",
     "move_all_label": "Move {count} ducu i",
     "move_shown_label": "Move {count} ma nyuto i",
     "move_all_choose": "Yer unit",
@@ -7494,7 +7497,10 @@
     "worksheet_no_words": "Lok manyen peke ma nonge pi karatac tic.",
     "open_in_glossary": "Nyut i buk me nyig lok",
     "vocab_tier_label": "Rwom me nyig lok",
-    "example_label": "Example"
+    "example_label": "Example",
+    "edit_tier_core": "Core (everyday) vocabulary",
+    "label_tier1": "Core",
+    "tier_badge_core": "Everyday vocabulary"
   },
   "text_tools": {
     "click_to_add": "Dii i med i glossary",
@@ -13075,7 +13081,8 @@
     "share_policy_ai_off": "Jami ma ki yubu ki lupwonye oyabe pi lutino kwan ma tye ki AI generation off.",
     "share_policy_byok": "Jami ma lapwony oyubu oyabe ki AI ma ngat acel acel oyero. Lutino kwan gi miyo ki temo lupwonye gi.",
     "shared_links": "Poll, coyo nying & nywako lok",
-    "document_builder_subtitle": "Yub, deyo dok nen kit ducu con"
+    "document_builder_subtitle": "Yub, deyo dok nen kit ducu con",
+    "share_with_students": "Share with students"
   },
   "export": {
     "district_resource": "Jami Pwony me Distrik AlloFlow",
@@ -21767,8 +21774,8 @@
     "professional_dev_title": "Dongo i Diro me Tic",
     "research_suite_desc": "Rwak kwedo ma kilwongo nyinge: lubo IRB, kama yee a ki iye, gitic Likert, rekod me lubo cik, ki cwalo dul kwedo.",
     "research_suite_title": "Dul me Yenyo Ngec",
-    "throughline_desc": "Pang pwony i aluba ma pwonye, ci ingi rwom ma okubbe ki lanyut i Kabedo Kub Pwonye ma kinywako.",
-    "throughline_title": "Kabedo Kub Pwonye: Yoo Dul Pwony",
+    "throughline_desc": "Pang pwony i aluba ma pwonye, ci ingi rwom ma okubbe ki lanyut i Learning Web ma kinywako.",
+    "throughline_title": "Learning Web: Yoo Dul Pwony",
     "video_studio_desc": "Mak, ngol, ket coc, ci icwal vidio macek, ki gitic kwayo pi NotebookLM ki gitic vidio me AI mukene.",
     "video_studio_title": "Kabedo Vidio",
     "whiteboard_desc": "Go tam, ger cal, ci igoy mabu me tam ki layub cal ki cwalo cal ki diyo acel.",
@@ -22540,8 +22547,8 @@
     "litlab_desc": "Bring stories i life ki character voices & literary analysis",
     "poettree_title": "PoetTree",
     "poettree_desc": "Coyo poems ki form scaffolds, rhyme & meter analysis, AI feedback",
-    "throughline_title": "Web me Pwonye: Yo me Dul Pwony",
-    "throughline_desc": "Pang pwony calo yo me dul pwony, ci iyeny cik me pwony ma okubbe ki caden i Web me Pwonye ma kinywako",
+    "throughline_title": "Learning Web: Yo me Dul Pwony",
+    "throughline_desc": "Pang pwony calo yo me dul pwony, ci iyeny cik me pwony ma okubbe ki caden i Learning Web ma kinywako",
     "open_groove_desc": "Yub dwon wer, yub dwan, ci ikub kit wer ki coyo wer kikome ki lanyut wer.",
     "open_groove_title": "Stidiyo me Wer Open Groove",
     "reading_library_desc": "Real picture books in 10 languages — read along, listen, and practice",
@@ -24191,8 +24198,8 @@
     "open_live_session_center": "Yab Kabedo me Tic i Cawa Acel",
     "open_live_session_center_done": "Kabedo me Tic i Cawa Acel oyabe.",
     "open_live_session_center_hint": "Kwir, dul, Pictionary, ki jami lo cawa",
-    "open_mind_map": "Yab Bwoy me Kwan: Yoo me Dul",
-    "open_mind_map_done": "Bwoy me Kwan: Yoo me Dul oyabe.",
+    "open_mind_map": "Yab Learning Web: Yoo me Dul",
+    "open_mind_map_done": "Learning Web: Yoo me Dul oyabe.",
     "open_mind_map_hint": "Gor pwony ci iyeny cik ma kubbe, caden, ki kubo me dul",
     "open_pictionary_host": "Cak Concept Pictionary",
     "open_pictionary_host_done": "Concept Pictionary oyabe. Yer tam acel ci icak rwom ki kunu.",
@@ -32717,7 +32724,7 @@
       "implication": "Ngiyo adwogi",
       "pilot": "Tem matidi",
       "pre-mortem": "Tam con: tam pingo kono opoto",
-      "prototype": "Ngiyo cal mukwongo",
+      "prototype_build": "Ngiyo cal mukwongo",
       "source-audit": "Ngiyo jami mukwongo ki lanyut",
       "stakeholder-check": "Ngiyo adwogi i kom jo ma lok gudo",
       "stakeholder-response": "Ngiyo lagam pa jo ma lok gudo",

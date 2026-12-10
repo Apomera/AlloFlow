@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -523,7 +524,7 @@ describe('Offline Sealed QR — teacher collector page (packets-qr.html) static 
     expect(itHtml).toContain('packets_qr_crypto.js');
 
     // All 4 mirror copies match byte-for-byte for sealed-QR deliverables
-    const mirrors = ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']);
     for (const file of ['packets_qr_crypto.js', 'packets-qr.html', 'packets-qr.js', 'packets-qr.css', 'packets_verify_core.js']) {
       const rootBuf = fs.readFileSync(path.join(ROOT, file));
       for (const m of mirrors) {

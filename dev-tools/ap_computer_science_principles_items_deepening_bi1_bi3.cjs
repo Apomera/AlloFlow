@@ -836,11 +836,11 @@ const CSP_DEEPENING_BI1_BI3 = [
     difficulty: 'foundational',
     cognitiveProcess: 'apply',
     prompt: 'A warehouse inventory script executes three sequential updates: `crates <- 18`, `shipped <- 5`, `crates <- crates - shipped`, `restock <- crates * 2`, `crates <- crates + restock`. What final value does `crates` store?',
-    answer: '`39` (`crates` drops to `13`, `restock` becomes `26`, then `13 + 26 = 39`).',
+    answer: '`39`.',
     distractors: [
-      '`54` (computing `restock` from the original `18` crates before shipping).',
-      '`31` (forgetting to subtract `shipped` before adding twice `13`).',
-      '`26` (overwriting `crates` with `restock` instead of adding them).',
+      '`54`.',
+      '`31`.',
+      '`26`.',
     ],
     rationale: 'Tracing each assignment sequentially: `crates` updates from `18` to `18 - 5 = 13`, then `restock` evaluates `13 * 2 = 26`, and finally `crates` becomes `13 + 26 = 39`.',
     wrongReasons: [
@@ -982,11 +982,11 @@ const CSP_DEEPENING_BI1_BI3 = [
     difficulty: 'moderate',
     cognitiveProcess: 'apply',
     prompt: 'Using 1-based indexing where `SUBSTRING(str, start, len)` extracts `len` characters starting at position `start`, what does `SUBSTRING("ALGORITHM", 3, 4)` return?',
-    answer: '`"GORI"` (positions `3`, `4`, `5`, and `6`).',
+    answer: '`"GORI"`.',
     distractors: [
-      '`"LGOR"` (starting at position `2` instead of `3`).',
-      '`"ORIT"` (starting at 0-based index `3` instead of 1-based position `3`).',
-      '`"GOR"` (extracting only three characters instead of four).',
+      '`"LGOR"`.',
+      '`"ORIT"`.',
+      '`"GOR"`.',
     ],
     rationale: 'In 1-based indexing for `"ALGORITHM"`, position `1=A`, `2=L`, `3=G`, `4=O`, `5=R`, `6=I`; taking `4` characters beginning at position `3` produces `"GORI"`.',
     wrongReasons: [

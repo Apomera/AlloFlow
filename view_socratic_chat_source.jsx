@@ -375,7 +375,7 @@ function SocraticChat({
     try {
       const rootEl = typeof document !== 'undefined' ? document.documentElement : null;
       const bodyEl = typeof document !== 'undefined' ? document.body : null;
-      const rt = rootEl && rootEl.getAttribute ? rootEl.getAttribute('data-reading-theme') : '';
+      const rt = (typeof window !== 'undefined' && window.__alloActiveReadingTheme && window.__alloActiveReadingTheme()) || (rootEl && rootEl.getAttribute ? rootEl.getAttribute('data-reading-theme') : '');
       if (rt && rt !== 'default') activeReadingTheme = rt;
       else if ((rootEl && rootEl.classList.contains('theme-contrast')) || (bodyEl && bodyEl.classList.contains('theme-contrast'))) activeReadingTheme = 'highContrast';
       else if ((rootEl && (rootEl.classList.contains('theme-dark') || rootEl.classList.contains('dark'))) || (bodyEl && (bodyEl.classList.contains('theme-dark') || bodyEl.classList.contains('dark')))) activeReadingTheme = 'dark';
@@ -623,7 +623,7 @@ function SocraticChat({
                   data-socratic-offline-save
                   onClick={handleSaveOfflineNote}
                   disabled={!offlineNoteDraft.trim()}
-                  className="min-h-9 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-800 transition-colors motion-reduce:transition-none disabled:opacity-50"
+                  className="min-h-11 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-800 transition-colors motion-reduce:transition-none disabled:opacity-50"
                 >
                   Save Study Note
                 </button>
@@ -638,7 +638,7 @@ function SocraticChat({
                       explanation: offlineNoteDraft.trim(),
                       evidenceCheck: typeof rigorApi.verifyTeachBackEvidence === 'function' ? rigorApi.verifyTeachBackEvidence(offlineNoteDraft, socraticSourceText) : null
                     })}
-                    className="min-h-9 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-50 transition-colors motion-reduce:transition-none disabled:opacity-50"
+                    className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-50 transition-colors motion-reduce:transition-none disabled:opacity-50"
                   >
                     Download Study Sheet
                   </button>
@@ -694,7 +694,7 @@ function SocraticChat({
                       type="button"
                       onClick={() => { setSocraticInput(st); try { socraticInputRef.current?.focus(); } catch (_) {} }}
                       style={{ textAlign: 'start' }}
-                      className="min-h-9 w-full rounded-lg border border-teal-200 bg-teal-50/70 px-2 py-1 text-xs font-semibold text-teal-900 hover:bg-teal-100 transition-colors motion-reduce:transition-none"
+                      className="min-h-11 w-full rounded-lg border border-teal-200 bg-teal-50/70 px-2 py-1 text-xs font-semibold text-teal-900 hover:bg-teal-100 transition-colors motion-reduce:transition-none"
                     >
                       {st}
                     </button>
@@ -730,7 +730,7 @@ function SocraticChat({
         <section data-socratic-source-drawer aria-label="Lesson source passage" className="shrink-0 max-h-36 overflow-y-auto border-t border-teal-200 bg-teal-50/90 px-3 py-2 text-xs text-slate-800 space-y-1.5 custom-scrollbar">
           <div className="flex items-center justify-between gap-2">
             <span className="font-black uppercase tracking-wider text-teal-900">Lesson Passage (¶1–¶{indexedSource.paragraphs.length})</span>
-            <button type="button" onClick={() => setShowSourceDrawer(false)} className="min-h-9 rounded border border-teal-300 bg-white px-2.5 py-1 font-bold text-teal-900 hover:bg-teal-100">Hide</button>
+            <button type="button" onClick={() => setShowSourceDrawer(false)} className="min-h-11 rounded border border-teal-300 bg-white px-2.5 py-1 font-bold text-teal-900 hover:bg-teal-100">Hide</button>
           </div>
           {indexedSource.paragraphs.slice(0, 8).map(para => (
             <div key={para.index} className="flex items-start justify-between gap-1.5 rounded bg-white p-1.5 border border-teal-100">
@@ -743,7 +743,7 @@ function SocraticChat({
                   const cur = String(socraticInput || '').trimEnd();
                   setSocraticInput(((cur ? cur + ' ' : '') + '[' + para.tag + '] ').slice(0, 2000));
                   try { socraticInputRef.current?.focus(); } catch (_) {}
-                }} className="min-h-9 shrink-0 rounded border border-teal-200 bg-teal-50 px-2.5 py-1 font-bold text-teal-900 hover:bg-teal-100">
+                }} className="min-h-11 shrink-0 rounded border border-teal-200 bg-teal-50 px-2.5 py-1 font-bold text-teal-900 hover:bg-teal-100">
                   Cite
                 </button>
               )}
@@ -755,7 +755,7 @@ function SocraticChat({
         <section data-socratic-teachback-panel aria-label="Explain it back mastery check" className="shrink-0 max-h-72 overflow-y-auto border-t-2 border-teal-300 bg-teal-50/80 p-3 text-xs text-slate-800 space-y-2 custom-scrollbar">
           <div className="flex items-center justify-between gap-2">
             <span className="font-black uppercase tracking-wider text-teal-900">Explain It Back · Mastery Check</span>
-            <button type="button" onClick={() => setShowTeachBack(false)} className="min-h-9 rounded border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-100">Close</button>
+            <button type="button" onClick={() => setShowTeachBack(false)} className="min-h-11 rounded border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-100">Close</button>
           </div>
           {teachBackResult ? (
             <div className="space-y-2" data-socratic-teachback-result>
@@ -813,7 +813,7 @@ function SocraticChat({
                       });
                       setTeachBackResult(null);
                     }}
-                    className="min-h-9 rounded-lg border border-teal-400 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-100 transition-colors motion-reduce:transition-none"
+                    className="min-h-11 rounded-lg border border-teal-400 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-100 transition-colors motion-reduce:transition-none"
                   >
                     Revise explanation
                   </button>
@@ -835,7 +835,7 @@ function SocraticChat({
                       revisionCount: teachBackResult.revisionCount,
                       revisionDelta: teachBackResult.revisionDelta
                     })}
-                    className="min-h-9 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-800 hover:bg-slate-50 transition-colors motion-reduce:transition-none"
+                    className="min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-800 hover:bg-slate-50 transition-colors motion-reduce:transition-none"
                   >
                     Download Study Sheet
                   </button>
@@ -863,7 +863,7 @@ function SocraticChat({
                 data-socratic-teachback-submit
                 disabled={teachBackBusy || !teachBackDraft.trim() || typeof handleSocraticTeachBackCheck !== 'function'}
                 onClick={handleRunTeachBackCheck}
-                className="min-h-9 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-800 transition-colors motion-reduce:transition-none disabled:opacity-50"
+                className="min-h-11 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-800 transition-colors motion-reduce:transition-none disabled:opacity-50"
               >
                 {teachBackBusy ? 'Checking…' : 'Check my explanation'}
               </button>
@@ -878,7 +878,7 @@ function SocraticChat({
             data-socratic-action="hint"
             disabled={isSocraticThinking}
             onClick={handleRequestHintStep}
-            className="min-h-8 rounded-full border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-50 transition-colors motion-reduce:transition-none disabled:opacity-50"
+            className="min-h-11 rounded-full border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-50 transition-colors motion-reduce:transition-none disabled:opacity-50"
           >
             Smaller hint ({hintStepState}/4)
           </button>
@@ -887,7 +887,7 @@ function SocraticChat({
             data-socratic-action="source-clue"
             disabled={isSocraticThinking}
             onClick={handleRequestSourceClue}
-            className="min-h-8 rounded-full border border-sky-300 bg-white px-2.5 py-1 text-xs font-bold text-sky-900 hover:bg-sky-50 transition-colors motion-reduce:transition-none disabled:opacity-50"
+            className="min-h-11 rounded-full border border-sky-300 bg-white px-2.5 py-1 text-xs font-bold text-sky-900 hover:bg-sky-50 transition-colors motion-reduce:transition-none disabled:opacity-50"
           >
             Passage clue
           </button>
@@ -897,7 +897,7 @@ function SocraticChat({
               data-socratic-source-toggle
               aria-expanded={showSourceDrawer}
               onClick={() => setShowSourceDrawer(v => !v)}
-              className={`min-h-8 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${showSourceDrawer ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}`}
+              className={`min-h-11 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${showSourceDrawer ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}`}
             >
               ¶1–¶{indexedSource.paragraphs.length}
             </button>
@@ -908,7 +908,7 @@ function SocraticChat({
               data-socratic-action="teach-back"
               aria-expanded={showTeachBack}
               onClick={() => setShowTeachBack(v => !v)}
-              className={`min-h-8 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${showTeachBack ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100'}`}
+              className={`min-h-11 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${showTeachBack ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100'}`}
             >
               Explain it back
             </button>

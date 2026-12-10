@@ -3860,7 +3860,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   const left = ov && ov.left !== undefined ? parseFloat(ov.left) : def.left;
                   const top  = ov && ov.top  !== undefined ? parseFloat(ov.top)  : def.top;
                   const anchor = _vpAiAnchors[idx + '-' + li] || (label && typeof label === 'object' && label.anchorX != null && label.anchorY != null ? { x: label.anchorX, y: label.anchorY } : undefined);
-                  return { text, left, top, anchor };
+                  return { text, left, top, anchor, li };
               });
               // Leader-line SVG: one line from each label to its anchor
               const _lineParts = [];
@@ -3869,8 +3869,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   const dist = Math.sqrt(Math.pow(r.left - r.anchor.x, 2) + Math.pow(r.top - r.anchor.y, 2));
                   if (dist < 5) return;
                   _lineParts.push(
-                      `<line x1="${r.left}" y1="${r.top}" x2="${r.anchor.x}" y2="${r.anchor.y}" stroke="#6366f1" stroke-width="0.5" stroke-dasharray="2 1.5" opacity="0.6"/>` +
-                      `<circle cx="${r.anchor.x}" cy="${r.anchor.y}" r="1.4" fill="#6366f1" stroke="white" stroke-width="0.4"/>`
+                      `<line data-vp-label="ai" data-vp-key="${r.li}" x1="${r.left}" y1="${r.top}" x2="${r.anchor.x}" y2="${r.anchor.y}" stroke="#6366f1" stroke-width="0.5" stroke-dasharray="2 1.5" opacity="0.6"/>` +
+                      `<circle data-vp-label="ai" data-vp-key="${r.li}" cx="${r.anchor.x}" cy="${r.anchor.y}" r="1.4" fill="#6366f1" stroke="white" stroke-width="0.4"/>`
                   );
               });
               _userLs.forEach((l) => {
@@ -3878,8 +3878,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   const dist = Math.sqrt(Math.pow(l.x - l.anchorX, 2) + Math.pow(l.y - l.anchorY, 2));
                   if (dist < 5) return;
                   _lineParts.push(
-                      `<line x1="${l.x}" y1="${l.y}" x2="${l.anchorX}" y2="${l.anchorY}" stroke="#10b981" stroke-width="0.5" stroke-dasharray="2 1.5" opacity="0.7"/>` +
-                      `<circle cx="${l.anchorX}" cy="${l.anchorY}" r="1.4" fill="#10b981" stroke="white" stroke-width="0.4"/>`
+                      `<line data-vp-label="user" data-vp-key="${_vpEsc(l.id)}" x1="${l.x}" y1="${l.y}" x2="${l.anchorX}" y2="${l.anchorY}" stroke="#10b981" stroke-width="0.5" stroke-dasharray="2 1.5" opacity="0.7"/>` +
+                      `<circle data-vp-label="user" data-vp-key="${_vpEsc(l.id)}" cx="${l.anchorX}" cy="${l.anchorY}" r="1.4" fill="#10b981" stroke="white" stroke-width="0.4"/>`
                   );
               });
               const _svgHtml = _lineParts.length
@@ -3914,11 +3914,12 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                       const _pinStart = _vpKeyEntries.length;
                       _panelLabels.forEach((lbl, li) => _vpKeyEntries.push({ num: _pinStart + li + 1, panelIdx: idx, text: lbl.text }));
                   }
+                  const _vpAnchorAttrs = (x, y) => (x === undefined || x === null || !Number.isFinite(Number(x)) || !Number.isFinite(Number(y))) ? '' : ` data-vp-ax="${Number(x)}" data-vp-ay="${Number(y)}"`;
                   _aiLabelHtml = _resolved.filter(r => r.text).map(r =>
-                      `<div class="vp-label" style="left:${r.left}%;top:${r.top}%;">${_vpEsc(r.text)}</div>`
+                      `<div class="vp-label" data-vp-label="ai" data-vp-key="${r.li}"${r.anchor ? _vpAnchorAttrs(r.anchor.x, r.anchor.y) : ''} style="left:${r.left}%;top:${r.top}%;">${_vpEsc(r.text)}</div>`
                   ).join('');
                   _userLabelHtml = _userLs.filter(l => l && l.text).map(l =>
-                      `<div class="vp-label vp-label-user" style="left:${l.x}%;top:${l.y}%;">${_vpEsc(l.text)}</div>`
+                      `<div class="vp-label vp-label-user" data-vp-label="user" data-vp-key="${_vpEsc(l.id)}"${_vpAnchorAttrs(l.anchorX, l.anchorY)} style="left:${l.x}%;top:${l.y}%;">${_vpEsc(l.text)}</div>`
                   ).join('');
               }
               const _motionStepsList = _animated && Array.isArray(panel.motionSteps) ? panel.motionSteps.map(s => String(s || '').trim()).filter(Boolean) : [];
@@ -3939,7 +3940,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               }
               const _vpPad = (_vpPadL || _vpPadR || _vpPadT || _vpPadB) ? ` padding:${_vpPadT}% ${_vpPadR}% ${_vpPadB}% ${_vpPadL}%;` : '';
               return `
-                  <figure class="vp-panel" style="margin:0;background:#fff;border:1px solid #e5e7eb;border-radius:8px;overflow:visible;${_vpPad}">
+                  <figure class="vp-panel" data-vp-item="${_vpEsc(item.id)}" data-vp-panel="${idx}" style="margin:0;background:#fff;border:1px solid #e5e7eb;border-radius:8px;overflow:visible;${_vpPad}">
                       <div class="vp-image-wrap" style="position:relative;">
                           ${_imgUrl ? `<img${isWorksheet ? '' : ' loading="lazy"'} src="${_vpEsc(_imgUrl)}" alt="${_vpEsc(panel.decorative ? '' : ((_vpImageOv[idx] ? (panel.altHash && window.AlloModules?.AltText?.hashImage?.(_vpImageOv[idx]) === panel.altHash ? panel.alt : '') : panel.alt) || _cap || 'Panel ' + (idx + 1)))}"${panel.decorative ? ' role="presentation"' : ''} style="width:100%;height:auto;display:block;" />${_animated ? '<p style="margin:6px 0 0;font-size:0.85em;color:#475569;">' + _vpEsc(_animNote) + '</p>' : ''}` : '<div style="padding:32px;text-align:center;color:#64748b;">(no image)</div>'}
                           ${_svgHtml}
@@ -3968,9 +3969,10 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   const html = _vpPlan.panels[i] ? _vpRenderPanel(_vpPlan.panels[i], i) : '';
                   if (!html) return;
                   const capAt = html.indexOf('<figcaption');
-                  const head = capAt < 0 ? html.slice(0, html.lastIndexOf('</figure>')) : html.slice(0, capAt);
+                  const head = (capAt < 0 ? html.slice(0, html.lastIndexOf('</figure>')) : html.slice(0, capAt)).replace(/ data-vp-panel="\d+"/, '');
                   const seen = head.indexOf('<img ') < 0 ? -1 : _panelHeads.indexOf(head);
                   if (seen < 0) { _panelHeads.push(head); _panelList.push(html); return; }
+                  _panelList[seen] = _panelList[seen].replace(/ data-vp-panel="(\d+)"(?: data-vp-also="([\d,]+)")?/, (m, first, also) => ` data-vp-panel="${first}" data-vp-also="${also ? also + ',' : ''}${i}"`);
                   if (capAt < 0) return;
                   const cap = html.slice(capAt, html.lastIndexOf('</figcaption>'));
                   const capInner = cap.slice(cap.indexOf('>') + 1);
@@ -5812,7 +5814,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
         const _rrLevel = Number.isFinite(_accNum) ? (_accNum >= 95 ? 'Independent (≥95%)' : _accNum >= 90 ? 'Instructional (90–94%)' : 'Frustration (<90%)') : '—';
         const heatmapHtml = _wordList.map(w => {
             const wordTxt = _escTxt(w && w.word);
-            const lowFlag = w && w.lowConfidence ? `<sup aria-hidden="true" style="color:#d97706;margin-left:1px;" title="Low AI confidence">⚠</sup><span class="sr-only"> (low AI confidence)</span>` : '';
+            const lowFlag = w && w.lowConfidence ? `<sup aria-hidden="true" style="color:#92400e;margin-left:1px;" title="Low AI confidence">⚠</sup><span class="sr-only"> (low AI confidence)</span>` : '';
             const saidNote = w && typeof w.said === 'string' && w.said.trim() ? `<span class="alloflow-fluency-said" style="font-size:0.78em;color:#475569;margin-left:2px;">(said: “${_escTxt(w.said.trim())}”)</span>` : '';
             if (w && w.status === 'correct') {
                 return `<span class="alloflow-fluency-word is-correct" style="margin-right: 4px; color: #15803d; font-weight: bold;">${wordTxt}${lowFlag}</span>`;
@@ -5926,7 +5928,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                     ${heatmapHtml}
                 </div>
                 <div class="alloflow-fluency-legend" style="margin-top: 10px; font-size: max(12px, 0.75em); color: #64748b; text-align: center;">
-                    Legend: <span class="alloflow-fluency-legend-correct" style="color:#15803d; font-weight:bold;">Correct</span> | <span class="alloflow-fluency-legend-stumbled" style="color:#b45309; border-bottom: 2px dotted #f59e0b;">Hesitation [~]</span> | <span class="alloflow-fluency-legend-missed" style="color:#b91c1c; text-decoration: line-through;">Omitted [×]</span> | <span style="color:#991b1b; background:#fee2e2; padding:0 3px;">Substitution [≠]</span> | <span style="color:#1d4ed8; background:#dbeafe; padding:0 3px;">Self-Corrected [SC]</span> | <span style="color:#d97706;">Low Confidence ⚠</span>
+                    Legend: <span class="alloflow-fluency-legend-correct" style="color:#15803d; font-weight:bold;">Correct</span> | <span class="alloflow-fluency-legend-stumbled" style="color:#b45309; border-bottom: 2px dotted #f59e0b;">Hesitation [~]</span> | <span class="alloflow-fluency-legend-missed" style="color:#b91c1c; text-decoration: line-through;">Omitted [×]</span> | <span style="color:#991b1b; background:#fee2e2; padding:0 3px;">Substitution [≠]</span> | <span style="color:#1d4ed8; background:#dbeafe; padding:0 3px;">Self-Corrected [SC]</span> | <span style="color:#92400e;">Low Confidence ⚠</span>
                 </div>
                 ${reviewHtml}
             </div>
@@ -6285,8 +6287,8 @@ function projectStudentGuideData(data, mode) {
                       <table style="width:100%; font-size:0.85em; border-collapse:collapse; margin-bottom:8px;">
                           <tr>
                               <td style="padding:4px;"><strong>${_escTxt(v.totalWords)}</strong> total words</td>
-                              <td style="padding:4px;"><strong>${_escTxt(v.tier2Count)}</strong> Tier 2 (expected ~${_escTxt(v.expected && v.expected.tier2)})</td>
-                              <td style="padding:4px;"><strong>${_escTxt(v.tier3Count)}</strong> Tier 3 (expected ~${_escTxt(v.expected && v.expected.tier3)})</td>
+                              <td style="padding:4px;"><strong>${_escTxt(v.tier2Count)}</strong> Tier 2</td>
+                              <td style="padding:4px;"><strong>${_escTxt(v.tier3Count)}</strong> Tier 3</td>
                               <td style="padding:4px;"><strong>${_escTxt(v.glossaryTermsCount)}</strong> glossary terms</td>
                           </tr>
                       </table>
@@ -7506,6 +7508,9 @@ function projectStudentGuideData(data, mode) {
               const _advScenes = Array.isArray(_advData.scenes) ? _advData.scenes : (Array.isArray(_advData.offlineStory?.scenes) ? _advData.offlineStory.scenes : []);
               return `<div class="alloflow-adventure-portfolio"><h3 style="margin:0 0 6px;font-size:15px;font-weight:800;">${_escTxt(item.title || _advKindLabel)}</h3><p style="font-size:12px;color:#475569;">${_escTxt(_advKindLabel)}</p>${_advBody ? `<div style="margin:8px 0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;white-space:pre-wrap;font-size:13px;">${_escTxt(_advBody)}</div>` : ''}${_advScenes.map((sc, i) => `<div style="margin:6px 0;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;"><strong>${_escTxt(sc?.title || ('Scene ' + (i + 1)))}:</strong> ${_escTxt(sc?.text || sc?.prompt || '')}</div>`).join('')}</div>`;
           }
+          // Nothing recorded yet: leave it out rather than export an empty portfolio.
+          const _advRec = (item.data && item.data.snapshot) || item.data || {};
+          if (!(Array.isArray(_advRec.history) && _advRec.history.length)) return '';
           const _advRubricApi = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.AdventureRubric) || null;
           if (_advRubricApi && typeof _advRubricApi.renderAdventurePortfolioHtml === 'function') {
               return _advRubricApi.renderAdventurePortfolioHtml(item, { isTeacher: !!isTeacher });
@@ -10911,6 +10916,7 @@ function projectStudentGuideData(data, mode) {
                   persist: persist === true
                 });
                 window.__alloflowLearnerWorkspace = workspace;
+                try { document.dispatchEvent(new CustomEvent('alloflow-learner-workspace')); } catch (e) {}
                 return workspace;
               }
               return function () {
@@ -11202,8 +11208,19 @@ function projectStudentGuideData(data, mode) {
                   } catch (e) {}
                 }
               }
-              var saved = null;
-              try { saved = localStorage.getItem(KEY); } catch (e) {}
+              // Read the same key setExpanded writes: a named learner's choice is kept per nickname.
+              function readSaved() {
+                try {
+                  var _wsS = window.__alloflowLearnerWorkspace;
+                  if (_wsS && _wsS.persist === false) return null;
+                  return localStorage.getItem((_wsS && _wsS.nickname) ? (KEY + ':' + String(_wsS.nickname).toLowerCase().slice(0, 32)) : KEY);
+                } catch (e) { return null; }
+              }
+              document.addEventListener('alloflow-learner-workspace', function () {
+                var s = readSaved();
+                if (s === '1' || s === '0') setExpanded(s === '1', false);
+              });
+              var saved = readSaved();
               if (saved === '1' || saved === '0') setExpanded(saved === '1', false);
               else {
                 try {

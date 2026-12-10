@@ -6,8 +6,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
-<title>Make Word Sounds practice</title>
-<meta name="description" content="Make a Word Sounds practice file in three steps. The file is put together in your browser. Runs without AI. No accounts.">
+<title>Make phonics and sound practice</title>
+<meta name="description" content="Make a phonics and sound practice file in three steps. The file is put together in your browser. Runs without AI. No accounts.">
 <link rel="icon" type="image/svg+xml" href="packets-mark.svg">
 <link rel="stylesheet" href="packets.css">
 <link rel="stylesheet" href="packets-words.css">
@@ -45,33 +45,47 @@
       <span id="product-name">AlloFlow Packets</span>
     </a>
     <details class="top-menu">
-      <summary>Switch maker</summary>
+      <summary>All tools</summary>
       <nav aria-label="Other Packets tools">
-        <span class="top-menu-label" aria-hidden="true">Core Practice &amp; Checks</span>
-        <a href="packets-make.html" aria-current="page">Word Sounds</a>
-        <a href="packets-sound-check.html">Sound Skills Check</a>
-        <a href="packets-cat.html">Word Reading CAT</a>
-        <a href="packets-vocab.html">Vocabulary</a>
-        <a href="packets-math-practice.html">Math Fact Practice</a>
-        <a href="packets-check.html">Math Check</a>
-        <a href="packets-read-along.html">Read-Along</a>
-        <a href="packets-symbol-runner.html">Symbol Runner</a>
-        <span class="top-menu-label" aria-hidden="true">Choice, Reading &amp; STEM</span>
-        <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-        <a href="packets-maze.html">Maze Reading</a>
-        <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-        <a href="packets-stem-lab.html">STEM quick checks</a>
-        <span class="top-menu-label" aria-hidden="true">Access, Life Skills &amp; SEL</span>
-        <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
-        <a href="packets-aac.html">AAC Boards</a>
-        <a href="packets-sel.html">Focus &amp; UDL Toolkits</a>
-        <span class="top-menu-label" aria-hidden="true">Playlists, Library &amp; Results</span>
-        <a href="packets-playlist.html">Unit Playlists</a>
-        <a href="packets-packs.html">Starter Pack Library</a>
-        <a href="packets-compile.html">Compile Activity</a>
-        <a href="packets-present-export.html">Present &amp; print</a>
-        <a href="packets-results.html">Add up results</a>
-        <a href="packets-qr.html">Collect by sealed QR</a>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+          <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+          <a href="packets-make.html" aria-current="page">Phonics &amp; Sounds</a>
+          <a href="packets-sound-check.html">Sound Skills Check</a>
+          <a href="packets-cat.html">Word Reading Check</a>
+          <a href="packets-symbol-runner.html">Quick Naming</a>
+          <a href="packets-maze.html">Maze Reading</a>
+          <a href="packets-read-along.html">Read-Along</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+          <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+          <a href="packets-vocab.html">Vocabulary</a>
+          <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+          <a href="packets-present-export.html">Present &amp; print</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+          <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+          <a href="packets-math-practice.html">Math Fact Practice</a>
+          <a href="packets-check.html">Math Check</a>
+          <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+          <a href="packets-stem-lab.html">STEM quick checks</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+          <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+          <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+          <a href="packets-aac.html">AAC Boards</a>
+          <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+          <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+          <a href="packets-packs.html">Starter Pack Library</a>
+          <a href="packets-playlist.html">Unit Playlists</a>
+          <a href="packets-compile.html">Bring In from AlloFlow</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+          <span class="top-menu-label" id="top-menu-g6">Results</span>
+          <a href="packets-results.html">Add up results</a>
+          <a href="packets-qr.html">Collect results by QR code</a>
+        </div>
       </nav>
     </details>
     <a class="top-link" href="packets-results.html">Add up results</a>
@@ -104,9 +118,10 @@
 
 <main id="main" tabindex="-1" class="maker">
   <div class="wrap wrap-narrow">
-    <h1>Make Word Sounds practice</h1>
+    <h1>Make phonics and sound practice</h1>
+    <p class="hint">The same activities as Word Sounds in the AlloFlow app.</p>
     <p class="standards-tag">Practices CCSS RF.K.2 and RF.1.2 (phonological awareness) and RF.K.3–RF.3.3 (phonics).</p>
-    <p class="hint">Not sure which sound skill to pick? Try the 3-minute <a href="packets-sound-check.html">Adaptive Sound Skills Check</a> or read <a href="packets-sound-skills-guide.html">How sound skills grow</a>.</p>
+    <p class="hint">Not sure which sound skill to pick? Try the 3-minute <a href="packets-sound-check.html">Sound Skills Check</a> or read <a href="packets-sound-skills-guide.html">How sound skills grow</a>.</p>
 
     <div id="reopen" class="reopen" hidden>
       <p class="reopen-row">
@@ -167,34 +182,44 @@
       <div class="block mix-field" id="mix-field" hidden>
         <label class="radio"><input type="checkbox" id="f-mix" aria-describedby="mix-line"> <span>Mix the activities</span></label>
         <span class="hint" id="mix-line">The activities take turns, in a mixed order, so students switch between them. Turned off: all of one activity, then the next. To put the questions in your own order: step 3, More options.</span>
+        <!-- 2026-12-09: off by default: practice works best when the same word comes back in each activity. -->
+        <label class="radio"><input type="checkbox" id="f-split-words" aria-describedby="split-words-line"> <span>Different words in each activity</span></label>
+        <span class="hint" id="split-words-line">Each activity gets its own words, so a student meets each word once. Words the page picks: the file has as many questions, with more words. Words you type or choose are shared out, so the file is shorter. Turned off: every activity uses the same words, which helps practice.</span>
       </div>
       <fieldset class="block help-mode-box" id="help-mode-box">
         <legend>Practice or check, and how much help</legend>
         <p class="hint" id="help-mode-hint">Runs without AI. No account. Choose how much help the file gives on sound skills (Blend Sounds, Break it Down, Find Sounds, Sound Counting).</p>
         <div class="radios radios-stack" id="help-mode-radios">
           <label class="radio"><input type="radio" name="help-mode" value="standard" checked> <span>Standard practice (2 tries) <span class="radio-sub">Two tries per item, usual feedback.</span></span></label>
-          <label class="radio"><input type="radio" name="help-mode" value="practice"> <span>Guided practice <span class="radio-sub">The file shows how before each word. On a miss it gives help one step at a time, teaches the missed sound, then checks it with a few new words, as Dynamic practice does.</span></span></label>
-          <label class="radio"><input type="radio" name="help-mode" value="dynamic"> <span>Dynamic practice <span class="radio-sub">No help at first. On a miss the file gives help one step at a time, teaches the missed sound, then checks it with new words. Not a standardized test.</span></span></label>
+          <label class="radio"><input type="radio" name="help-mode" value="dynamic"> <span>Dynamic check <span class="radio-sub">Teaches, then sees what stuck. No help at first. On a miss the file gives help one step at a time, teaches the missed sound, then checks it with new words. Not a standardized test.</span></span></label>
           <label class="radio"><input type="radio" name="help-mode" value="check"> <span>Check <span class="radio-sub">No help, one try, no right or wrong shown, no letter hints. Comparable week to week.</span></span></label>
-          <label class="radio"><input type="radio" name="help-mode" value="custom"> <span>Choose myself <span class="radio-sub">Pick when help shows.</span></span></label>
+          <!-- 2026-12-09: three choices in view; the other two here (opened by itself when one of them is chosen). -->
+          <details class="more-help" id="more-help-modes">
+            <summary>More help choices</summary>
+            <label class="radio"><input type="radio" name="help-mode" value="practice"> <span>Guided practice <span class="radio-sub">The file shows how before each word. On a miss it gives help one step at a time, teaches the missed sound, then checks it with a few new words, as Dynamic check does.</span></span></label>
+            <label class="radio"><input type="radio" name="help-mode" value="custom"> <span>Choose myself <span class="radio-sub">Pick when help shows.</span></span></label>
+          </details>
         </div>
         <!-- 2026-12-07: says how many of the chosen activities the teaching on a miss works with (packets-make.js syncHelpApplies). -->
         <p class="hint help-applies" id="help-applies" aria-live="polite" hidden></p>
+        <!-- 2026-12-09: with Check and two or more activities sharing words (packets-make.js syncSplitWords). -->
+        <p class="hint" id="split-check-hint" hidden>For a check, Different words in each activity (above) gives cleaner results: a student never meets the same word twice.</p>
         <div class="block" id="help-custom-box" hidden>
           <label class="radio"><input type="checkbox" id="f-help-before"> <span>Before each word: Show how first, then the student tries.</span></label>
           <label class="radio"><input type="checkbox" id="f-help-after-miss" checked> <span>After a miss: Give help one step at a time, then try again. The file also teaches the missed sound and checks it with a few new words.</span></label>
           <label class="radio"><input type="checkbox" id="f-help-after-item" checked> <span>After each item: Show the right answer when the item ends.</span></label>
         </div>
         <div class="block" id="dynamic-format-box" hidden>
-          <p class="hint" id="dynamic-format-hint">Dynamic practice format</p>
+          <p class="hint" id="dynamic-format-hint">Two kinds of Dynamic check</p>
           <div class="radios radios-stack" id="dynamic-format-radios" role="radiogroup" aria-labelledby="dynamic-format-hint">
-            <label class="radio"><input type="radio" name="dynamic-format" value="graduated" checked> <span>Help as they go <span class="radio-sub">On any miss: help one step at a time and a short teaching moment, then a few follow-up items with new words.</span></span></label>
-            <label class="radio"><input type="radio" name="dynamic-format" value="sandwich"> <span>Test, teach, retest <span class="radio-sub">A short test with no help, then a short teaching moment on the 1 or 2 sounds missed most, then a second test with new words.</span></span></label>
+            <label class="radio"><input type="radio" name="dynamic-format" value="graduated" checked> <span>Help as they go <span class="radio-sub">On any miss: help one step at a time. If the student still needs it, a short teaching moment, then a few follow-up items with new words.</span></span></label>
+            <label class="radio"><input type="radio" name="dynamic-format" value="sandwich"> <span>Try, teach, try again <span class="radio-sub">A short round with no help, then a short teaching moment on the 1 or 2 sounds missed most, then a second round with new words.</span></span></label>
           </div>
-          <!-- 2026-12-07: only with Test, teach, retest (packets-make.js syncExtraOptionsUi). -->
+          <p class="hint" id="dynamic-format-note">Help as they go gives help right after each miss, one step at a time, and teaches the missed sound if the student still needs it. Try, teach, try again waits until the whole first round is done, so you see what the student knew before any teaching.</p>
+          <!-- 2026-12-07: only with Try, teach, try again (packets-make.js syncExtraOptionsUi). -->
           <div class="block" id="matched-retest-box" hidden>
-            <label class="radio"><input type="checkbox" id="f-matched-retest" aria-describedby="matched-retest-hint"> <span>Matched retest: check each taught sound with as many new words as before</span></label>
-            <span class="hint" id="matched-retest-hint">After teaching, each taught sound is checked with as many new words as the first test asked about it: at least 2, at most 3. Each new word has the sound in the same place in the word, and none is a made-up word. The file is a little larger.</span>
+            <label class="radio"><input type="checkbox" id="f-matched-retest" aria-describedby="matched-retest-hint"> <span>Matched second try: check each taught sound with as many new words as before</span></label>
+            <span class="hint" id="matched-retest-hint">After teaching, each taught sound is checked with as many new words as the first round asked about it: at least 2, at most 3. Each new word has the sound in the same place in the word, and none is a made-up word. The file is a little larger.</span>
           </div>
         </div>
         <div class="block" id="help-ladder-length-box" hidden>
@@ -416,7 +441,7 @@
             <p class="hint" id="l1-sound-status" role="status"></p>
             <p class="hint" id="l1-sound-guardrail"></p>
             <label class="radio" id="l1-bridge-wrap"><input type="checkbox" id="f-l1-bridge" aria-describedby="l1-bridge-hint"> <span>Include supportive home-language sound bridge in teaching moments</span></label>
-            <span class="hint" id="l1-bridge-hint">Optional. Adds calm, affirming sound-comparison tips for this language during Guided or Dynamic practice (never in Check mode).</span>
+            <span class="hint" id="l1-bridge-hint">Optional. Adds calm, affirming sound-comparison tips for this language during Guided practice or Dynamic check (never in Check mode).</span>
           </div>
         </div>
       </details>
@@ -522,6 +547,23 @@
         <input type="text" id="f-title" maxlength="80" autocomplete="off" aria-describedby="title-hint">
       </div>
 
+      <!-- 2026-12-09: the home language is its own visible block (it was inside the fold below, where teachers of
+           newcomers had no reason to look). -->
+      <div class="block" id="home-lang-block">
+        <div class="block" id="bilingual-langs"></div>
+        <span class="hint" id="home-lang-hint">Buttons and directions also show in the language you pick. With one language picked, the student's file opens in it.</span>
+        <details class="batch" id="glossary-fold">
+          <summary>Word translations for the student (optional)</summary>
+          <div class="batch-body">
+            <div class="field block">
+              <label for="f-glossary">Word translations</label>
+              <span class="hint" id="glossary-hint">One term per line: <code>English term | es:Spanish | ar:Arabic</code>. Students see these translations when a home language is on.</span>
+              <textarea id="f-glossary" rows="3" maxlength="3200" spellcheck="false" autocomplete="off" aria-describedby="glossary-hint"></textarea>
+            </div>
+          </div>
+        </details>
+      </div>
+
       <div class="actions actions-file">
         <button type="button" class="btn" id="back-3">Back</button>
         <button type="button" class="btn btn-small" id="make-second-form" hidden>Make a second form</button>
@@ -539,18 +581,8 @@
         <p class="after-phone">If the file does not open on a device (a phone, a tablet, or a school computer that will not open downloaded files), a student opens it on <a href="packets-open.html">Open a practice file or check</a>: <span data-open-address>apomera.github.io/AlloFlow/packets-open.html</span>.</p>
       </div>
 
-      <details class="more" id="ws-item-editor" hidden>
-        <summary><span class="more-name">Review &amp; customize items</span><span class="more-now" id="ws-item-editor-now"></span></summary>
-        <div class="more-body">
-          <p class="hint" id="ws-item-editor-hint">Reorder activity sections, remove or restore individual questions, or swap wrong answer choices. Saving, trying, worksheets, and bundles use your edited items.</p>
-          <div class="row ws-ie-toolbar">
-            <button type="button" class="btn btn-small" id="ws-item-reset" hidden>Reset all item edits</button>
-            <span id="ws-item-editor-said" class="hint" role="status"></span>
-          </div>
-          <div id="ws-item-list" class="ws-ie-list"></div>
-        </div>
-      </details>
-
+      <!-- 2026-12-10: under the ready file, two named groups. First what is in the file, then how the class uses it. -->
+      <h3 class="step-group" id="group-file">What is in the file</h3>
       <div id="summary-more" class="summary summary-more" hidden>
         <dl>
           <dt>Words</dt>
@@ -563,6 +595,18 @@
         <p id="sum-sounds-check" class="hint sum-sounds-check" hidden></p>
         <p id="sum-help-mode" class="hint sum-help-mode" hidden></p>
       </div>
+
+      <details class="more" id="ws-item-editor" hidden>
+        <summary><span class="more-name">Review &amp; customize items</span><span class="more-now" id="ws-item-editor-now"></span></summary>
+        <div class="more-body">
+          <p class="hint" id="ws-item-editor-hint">Reorder activity sections, remove or restore individual questions, or swap wrong answer choices. Saving, trying, worksheets, and bundles use your edited items.</p>
+          <div class="row ws-ie-toolbar">
+            <button type="button" class="btn btn-small" id="ws-item-reset" hidden>Reset all item edits</button>
+            <span id="ws-item-editor-said" class="hint" role="status"></span>
+          </div>
+          <div id="ws-item-list" class="ws-ie-list"></div>
+        </div>
+      </details>
 
       <!-- 2026-12-07: the words the file keeps for the check after teaching, and a warning for a sound with none (packets-make.js drawFollowUps). -->
       <div class="block follow-ups" id="follow-ups" hidden>
@@ -612,6 +656,12 @@
             <span class="hint" id="directions-once-line">Reads the directions on the first question of each activity, and again whenever the activity changes, then goes straight to each word. Students can still press Hear the question, or change this in Reading tools.</span>
           </div>
 
+          <!-- 2026-12-09 (owner): on unless the teacher turns it off. -->
+          <div class="block" id="fewer-words-field">
+            <label class="radio is-on"><input type="checkbox" id="f-fewer-words" checked aria-describedby="fewer-words-line"> <span>Fewer words on screen</span></label>
+            <span class="hint" id="fewer-words-line">Shorter directions and icon buttons. The first direction stays on screen and is read aloud. Students can turn more words back on in the file.</span>
+          </div>
+
           <div class="block">
             <label class="radio"><input type="checkbox" id="f-repeat-missed" aria-describedby="repeat-missed-line"> <span>At the end, go over the missed questions once more</span></label>
             <span class="hint" id="repeat-missed-line">Each question the student missed on the first try comes back once, after the others. It is practice: the results still show how the first time went.</span>
@@ -646,37 +696,42 @@
         </div>
       </details>
 
+      <h3 class="step-group" id="group-class">How your class uses it</h3>
+      <!-- 2026-12-10: the two card buttons stay on show, as before. The other paper and download buttons wait in one named fold
+           (#paper-more). packets-make.js (syncHelpUi) names the Teacher script in its closed line when the file has one, and opens
+           the fold when Guided or Dynamic practice is chosen. -->
       <div class="block paper" id="paper">
-        <h3>Paper and screen</h3>
+        <h4>Paper and screen</h4>
         <p class="hint">The same words as cards to print, or on a screen for the whole class.</p>
         <p class="row paper-row">
           <button type="button" class="btn btn-small" id="print-cards" hidden>Print word cards</button>
           <a class="btn btn-small" id="open-present-export" href="packets-present-export.html#from-word-sounds" target="_blank" rel="noopener">Present &amp; print word cards <span class="sr-only">(opens in a new tab)</span></a>
-          <a class="btn btn-small" id="open-symbol-runner" href="packets-symbol-runner.html" target="_blank" rel="noopener" hidden>Practice in Symbol Runner <span class="sr-only">(opens in a new tab)</span></a>
-          <button type="button" class="btn btn-small" id="print-worksheet" hidden>Print activity worksheet</button>
-          <button type="button" class="btn btn-small" id="print-di-script" aria-describedby="di-script-hint" hidden>Teacher script</button>
-          <button type="button" class="btn btn-small" id="worksheet-audio" hidden>Worksheet audio player</button>
-          <button type="button" class="btn btn-small" id="download-bundle" hidden>Download classroom bundle (.zip)</button>
+          <a class="btn btn-small" id="open-symbol-runner" href="packets-symbol-runner.html" target="_blank" rel="noopener" hidden>Practice in Quick Naming <span class="sr-only">(opens in a new tab)</span></a>
         </p>
-        <p class="hint" id="di-script-hint" hidden>Teacher script: a page for you. What to say and do to teach these words before students open the file. A Direct Instruction script: I do, we do, you do.</p>
-        <p class="hint" id="bundle-hint">The classroom bundle (.zip) packages the interactive file, the Teacher script (not with Check), scaffolded, independent, and answer-key worksheets (HTML and editable Word .docx), cut-out word cards (.docx), and the offline audio player when recordings are ready.</p>
+        <details class="more" id="paper-more">
+          <summary><span class="more-name">More to print and download</span><span class="more-now" id="paper-more-now">Activity worksheet, Teacher script, audio player, classroom bundle</span></summary>
+          <div class="more-body">
+            <p class="row paper-row">
+              <button type="button" class="btn btn-small" id="print-worksheet" hidden>Print activity worksheet</button>
+              <button type="button" class="btn btn-small" id="print-di-script" aria-describedby="di-script-hint" hidden>Teacher script</button>
+              <button type="button" class="btn btn-small" id="worksheet-audio" hidden>Worksheet audio player</button>
+              <button type="button" class="btn btn-small" id="download-bundle" hidden>Download classroom bundle (.zip)</button>
+            </p>
+            <p class="hint" id="di-script-hint" hidden>Teacher script: a page for you. What to say and do to teach these words before students open the file. A Direct Instruction script: I do, we do, you do.</p>
+            <p class="hint" id="bundle-hint">The classroom bundle (.zip) packages the interactive file, the Teacher script (not with Check), scaffolded, independent, and answer-key worksheets (HTML and editable Word .docx), cut-out word cards (.docx), and the offline audio player when recordings are ready.</p>
+          </div>
+        </details>
       </div>
 
       <details class="batch" id="station-bilingual-fold">
-        <summary>Home language, shared devices and QR results</summary>
+        <summary>Shared devices and footer</summary>
         <div class="batch-body">
           <div class="block">
-            <label class="radio"><input type="checkbox" id="f-station-mode" aria-describedby="station-mode-hint"> <span>Shared-Device Station Mode</span></label>
-            <span class="hint" id="station-mode-hint">15-student encrypted QR deck for shared classroom iPads/Chromebooks — clears between students with zero browser storage.</span>
+            <label class="radio"><input type="checkbox" id="f-station-mode" aria-describedby="station-mode-hint"> <span>Shared device mode</span></label>
+            <span class="hint" id="station-mode-hint">For one tablet or Chromebook that students take turns on. Between students the screen is cleared and nothing is saved on the device. Each student's results wait in the open tab as a QR code (up to 15) for you to scan before the tab is closed.</span>
           </div>
           <div class="block">
             <label class="radio is-on"><input type="checkbox" id="f-include-attribution" checked> <span>Include "Made free with AlloFlow &middot; alloflow.dev" footer</span></label>
-          </div>
-          <div class="block" id="bilingual-langs"></div>
-          <div class="field block">
-            <label for="f-glossary">Optional bilingual glossary</label>
-            <span class="hint" id="glossary-hint">One term per line: <code>English term | es:Spanish | ar:Arabic</code>. Students see these translations when a home language is on.</span>
-            <textarea id="f-glossary" rows="3" maxlength="3200" spellcheck="false" autocomplete="off" aria-describedby="glossary-hint"></textarea>
           </div>
         </div>
       </details>

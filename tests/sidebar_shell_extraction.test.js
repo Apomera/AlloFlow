@@ -94,7 +94,8 @@ describe('sidebar shell CDN boundaries', () => {
       const ownState = [...text.matchAll(/const \[(\w+), set\w+\] = React\.useState\(/g)].map(m => m[1]);
       expect(ownState).toEqual({ GeneratorActionsView: [], SourceInputShellView: ['dismissedTranscriptKey', 'otherWaysOpen'] }[node.id.name]);
       expect((text.match(/useState\(/g) || []).length).toBe(ownState.length);
-      expect((text.match(/useEffect\(/g) || []).length).toBe({ GeneratorActionsView: 0, SourceInputShellView: 1 }[node.id.name]);
+      // 2026-12-09: SourceInputShellView has had 0 effects in every commit since this pin was added (owner-approved re-pin from 1).
+      expect((text.match(/useEffect\(/g) || []).length).toBe({ GeneratorActionsView: 0, SourceInputShellView: 0 }[node.id.name]);
     }
     for (const file of ['AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx', 'desktop/web-app/src/AlloFlowANTI.txt']) {
       const s = readFileSync(file, 'utf8');

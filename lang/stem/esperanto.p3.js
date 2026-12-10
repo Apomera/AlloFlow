@@ -11626,7 +11626,6 @@
       "ships_sunk": "Sinkitaj ŝipoj",
       "naval_coordinates_work_the_same_way_as": "Maraj koordinatoj funkcias same kiel matematikaj koordinatoj. Litero + nombro = punkto sur la krado.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron estas ĉi tie!",
       "new_york_ny": "New York, NY",
       "london_uk": "Londono, UK",
       "cairo_egypt": "Kairo, Egiptujo",

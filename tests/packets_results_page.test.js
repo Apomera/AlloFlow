@@ -1921,12 +1921,12 @@ describe('reading tools used on a check (T7 D2)', () => {
     ]);
     if (srPage.state() !== 'state-results') srPage.$('show-results').click();
     const groupLinks = [...srPage.$('group-missed').querySelectorAll('a.nav-new-tab')].map((a) => a.textContent);
-    expect(groupLinks).toContain('Practice group ink color in Symbol Runner (opens in a new tab)');
-    expect(groupLinks).toContain('Practice group number size in Symbol Runner (opens in a new tab)');
+    expect(groupLinks).toContain('Practice group ink color in Quick Naming (opens in a new tab)');
+    expect(groupLinks).toContain('Practice group number size in Quick Naming (opens in a new tab)');
     pickOn(srPage, 'ana');
     const learnerLinks = [...srPage.$('learner-body').querySelectorAll('a.nav-new-tab')].map((a) => a.textContent);
-    expect(learnerLinks).toContain('Practice ink color in Symbol Runner (opens in a new tab)');
-    expect(learnerLinks).toContain('Practice number size in Symbol Runner (opens in a new tab)');
+    expect(learnerLinks).toContain('Practice ink color in Quick Naming (opens in a new tab)');
+    expect(learnerLinks).toContain('Practice number size in Quick Naming (opens in a new tab)');
     srPage.dom.window.close();
   });
 

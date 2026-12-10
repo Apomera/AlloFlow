@@ -1036,7 +1036,8 @@ describe('Galaxy Real Sky evidence workflow rendering', () => {
       expect(link).not.toBeNull();
       expect(link.getAttribute('href')).toBe(expectedUrl);
       expect(link.getAttribute('target')).toBe('_blank');
-      expect(link.getAttribute('rel')).toBe('noreferrer');
+      // fec534c0da: external links now carry noopener as well.
+      expect(link.getAttribute('rel')).toBe('noopener noreferrer');
     });
     expect(copyButton).not.toBeNull();
     expect(copyButton.tagName).toBe('BUTTON');

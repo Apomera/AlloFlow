@@ -397,7 +397,8 @@ describe('Bug Sweep Wave 5 (2026-11-20) — 28 Fixes Regression Suite', () => {
       const saveSlice = src.slice(src.indexOf('const save ='), src.indexOf('const openSaved ='));
       expect(saveSlice).toContain('valid = engine.prepareRoom(room, source)');
       expect(saveSlice).toContain('setRoom(valid)');
-      expect(saveSlice).toContain('saveLibraryRoom(localStorage, source, language, valid)');
+      // fec534c0da: the library goes through cerLibraryStorage() (sessionStorage on shared student devices).
+      expect(saveSlice).toContain('saveLibraryRoom(cerLibraryStorage(), source, language, valid)');
 
       const soloSlice = src.slice(src.indexOf('const startSolo ='), src.indexOf('const previewAction ='));
       expect(soloSlice).toContain('const valid = engine.prepareRoom(room, source)');

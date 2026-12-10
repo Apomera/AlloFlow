@@ -185,7 +185,8 @@ describe('Wave 17: Core Audio, Speech & AI Gateway Security, Mute & Lifecycle', 
     const serviceSrc = readFileSync(resolve('read_aloud_audio_service_source.jsx'), 'utf8');
     expect(serviceSrc).toContain('_isLocalTtsRequest');
     expect(serviceSrc).toContain('ArrayBuffer.isView(input)');
-    expect(serviceSrc).toContain('const unsubJoin = subscribe(\'progress\', options.onProgress)');
+    // 3886848bbf: subscribe() takes one listener; the joiner filters progress events itself.
+    expect(serviceSrc).toMatch(/const unsubJoin = subscribe\(\(event\) => \{\s*if \(event && event\.type === 'progress'\) options\.onProgress\(event\);\s*\}\);/);
     expect(serviceSrc).toContain('const prepController = typeof AbortController');
 
     const artifactSrc = readFileSync(resolve('read_aloud_artifact_audio_source.jsx'), 'utf8');

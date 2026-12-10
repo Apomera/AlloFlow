@@ -111,7 +111,8 @@ describe('Spotlight Help accessibility contract', () => {
     const shell = dialog.parentElement;
     expect(shell.style.width).toBe('288px');
     expect(shell.style.left).toBe('16px');
-    expect(shell.style.top).toBe('16px');
+    // 6f07776b4d: the popup now clears the 72px app header (floor 72, docks above/below the target).
+    expect(shell.style.top).toBe('72px');
     const backdrop = host.querySelector('[role="presentation"]');
     expect(backdrop.getAttribute('aria-hidden')).toBe('true');
 

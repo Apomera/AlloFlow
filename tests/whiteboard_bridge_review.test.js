@@ -93,7 +93,8 @@ describe('the AI buttons keep keyboard focus while busy', () => {
     expect(src).not.toContain('b.disabled = aiBusyFlag || !getSelectedImage()');
     expect(src).toContain("    if (aiBusyFlag) return;\n");
     expect(src).toContain("b.setAttribute('aria-disabled', off ? 'true' : 'false')");
-    expect(src).toContain('aria-label="Edit the selected image with AI" aria-disabled="true"');
+    // 34e0cbbf36 put the visible text first in the name (WCAG 2.5.3); the button still starts aria-disabled.
+    expect(src).toContain('aria-label="Edit selected image — Edit the selected image with AI" aria-disabled="true"');
     expect(src).toContain('button.hdr[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }');
   });
 

@@ -6,6 +6,9 @@
           Target Audience: 5th Grade students.
           Language: English.
           TONE: Standard Adventure. Balance exploration with risk and consequences.
+          INTERACTION MODE: Guided Choice. Provide exactly 4 distinct choices in "options" for what to do next.
+          
+          
           
           
           
@@ -16,7 +19,7 @@
           - Put the student in a role related to the topic.
           - The story should be engaging but educational.
           - CRITICAL: Do NOT list the choices in the 'text' narrative. Only describe the situation. The choices will be displayed as buttons.
-          - Provide exactly 4 distinct choices for what to do next.
+          
           VOICE ACTING INSTRUCTIONS:
           Return a "voices" map where the key is the character name and value is one of: [Fenrir, Kore, Leda, Orus, Charon, Zephyr, Aoede].
           Return ONLY JSON:
@@ -24,6 +27,8 @@
             "text": "The descriptive text of the opening scene...",
             "options": ["Choice 1", "Choice 2", "Choice 3", "Choice 4"],
             "inventoryUpdate": { "add": { "name": "Item Name", "type": "permanent" } } OR null,
+            
+            
             "voices": { "Character Name": "VoiceName" },
             "soundParams": {
                 "atmosphere": "One of: Tense, Calm, Ethereal, Dark, Joyful",

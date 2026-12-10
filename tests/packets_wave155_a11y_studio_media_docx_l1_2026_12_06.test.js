@@ -11,6 +11,7 @@ import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
 import { fakeIndexedDB } from './helpers/packets_fake_indexeddb.js';
 import { openMaker } from './helpers/packets_maker_page.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = resolve(process.cwd());
@@ -893,7 +894,7 @@ describe('Wave 155 Workstream C — Word Editor, Vocab Lookup, L1 Phonology & DO
       'packets-sound-check.js', 'packets-qr.js', 'packets-words.js', 'packets-vocab-lookup.js',
       'packets_l1_phonology.js', 'packets_followup.js',
     ];
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const rel of deliverables) {
       const expected = sha256(rel);
       for (const m of mirrors) {

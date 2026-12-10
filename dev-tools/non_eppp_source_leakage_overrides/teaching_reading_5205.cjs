@@ -20,7 +20,7 @@ module.exports = {
     answer: 'Gather data across languages, contexts, instruction, English development, and response to teaching first.',
   },
   'tr5205-b1-034': {
-    answer: 'Developmental, instructional, language, word-reading, spelling, fluency, and phonological data by criteria.',
+    answer: 'Developmental, instructional, language, word-reading, spelling, fluency, and phonological data judged against criteria.',
   },
   'tr5205-b1-035': {
     answer: 'Transcription, sentences, vocabulary, organization, genre, support, revision, and conditions used.',
@@ -32,7 +32,7 @@ module.exports = {
     answer: 'Set a time-bound goal from baseline, expected outcomes, benchmark guidance, and team judgment.',
   },
   'tr5205-b1-048': {
-    answer: 'Current level, growth rate and stability, remaining time, goal fit, fidelity, and diagnostic data.',
+    answer: 'Weigh current level, growth rate and stability, remaining time, goal fit, fidelity, and diagnostic data.',
   },
   'tr5205-b1-052': {
     answer: 'Investigate opportunity, curriculum, teaching, access, measure fairness, and implementation.',
@@ -41,7 +41,7 @@ module.exports = {
     answer: 'Pair achievable challenge, real choice, responsive texts, scaffolds, and feedback building agency.',
   },
   'tr5205-b1-062': {
-    answer: 'Provide the access tool for content goals while continuing direct instruction and decoding checks.',
+    answer: 'Provide access tools for content goals while continuing direct instruction and decoding checks.',
   },
   'tr5205-b1-063': {
     answer: 'Identify linguistic, cultural, and knowledge resources supporting English growth while modeling new forms.',
@@ -62,7 +62,7 @@ module.exports = {
     answer: 'Verify educational interest and policy, use an approved secure method, and send only what is needed.',
   },
   'tr5205-b1-081': {
-    answer: 'Decline or disclose the benefit, follow ethics and purchasing rules, cite objective data, and recuse.',
+    answer: 'Decline or disclose the benefit, follow ethics and purchasing rules, cite objective data, and recuse if needed.',
   },
   'tr5205-b1-087': {
     answer: 'Related texts build vocabulary and knowledge while allowing comparison of claims, evidence, and perspectives.',
@@ -74,7 +74,7 @@ module.exports = {
     answer: 'Choose relevant support, represent it accurately, explain how it backs the claim, and cite it.',
   },
   'tr5205-b1-091': {
-    answer: 'It flags risk and timely follow-up; targeted skill analysis then specifies which skills to teach.',
+    answer: 'It flags risk and prompts follow-up; targeted skill analysis then specifies which skills to teach.',
   },
   'tr5205-b1-094': {
     answer: 'The data fail to support the intended interpretation and use of the scores for this purpose.',
@@ -104,7 +104,7 @@ module.exports = {
     answer: 'Understanding how print works in books, such as directionality, spacing between words, and book parts.',
   },
   'tr5205-b2-015': {
-    answer: 'Model explicitly, moving from larger units toward blending, segmenting, and manipulating sounds using data.',
+    answer: 'Model explicitly, moving from larger units toward blending, segmenting, and manipulating sounds, guided by data.',
   },
   'tr5205-b2-018': {
     answer: 'It offers many chances to apply newly learned decoding patterns accurately while reading connected text.',
@@ -195,5 +195,10 @@ module.exports = {
   },
   'tr5205-b2-095': {
     answer: 'Correctly identifying students who need support and correctly excluding students who do not.',
+  },
+  'tr5205-b1-098': {
+    distractorReplacements: {
+      'Whether every learner who takes the test receives the same final score on the reading section.': 'Whether every learner who takes the test receives the same final score on the writing task.',
+    },
   },
 };

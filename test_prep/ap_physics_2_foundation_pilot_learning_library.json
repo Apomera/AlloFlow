@@ -5939,7 +5939,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-2-course-and-exam-description.pdf",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Kinetic Theory & Ideal Gas",
+            "detail": "T in Kelvin sets K_avg = (3/2)k_B T; PV = nRT links state variables."
+          },
+          {
+            "id": "n2",
+            "label": "2. PV Diagram Work",
+            "detail": "Work ON gas W = -P dV is negative on expansion and positive on compression."
+          },
+          {
+            "id": "n3",
+            "label": "3. First Law Ledger",
+            "detail": "Apply dU = Q + W across isobaric, isochoric, isothermal, and adiabatic steps."
+          },
+          {
+            "id": "n4",
+            "label": "4. Conduction & Entropy",
+            "detail": "Rate kA dT/L governs transfer; Second Law limits engines below 1 - T_C/T_H."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "state path on PV plane",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "combine W with dU = (3/2)d(PV)",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "macroscopic arrow of time",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 9 diagram moving from microscopic kinetic theory through PV work and First Law sign tracking to conduction and Second Law entropy limits.",
+        "longDescription": "Thermodynamics Energy-Tracking Pipeline (Kinetic Theory to Second Law): 1. Kinetic Theory & Ideal Gas — T in Kelvin sets K_avg = (3/2)k_B T; PV = nRT links state variables. 2. PV Diagram Work — Work ON gas W = -P dV is negative on expansion and positive on compression. 3. First Law Ledger — Apply dU = Q + W across isobaric, isochoric, isothermal, and adiabatic steps. 4. Conduction & Entropy — Rate kA dT/L governs transfer; Second Law limits engines below 1 - T_C/T_H.",
+        "textEquivalent": [
+          "1. Kinetic Theory & Ideal Gas: T in Kelvin sets K_avg = (3/2)k_B T; PV = nRT links state variables.",
+          "2. PV Diagram Work: Work ON gas W = -P dV is negative on expansion and positive on compression.",
+          "3. First Law Ledger: Apply dU = Q + W across isobaric, isochoric, isothermal, and adiabatic steps.",
+          "4. Conduction & Entropy: Rate kA dT/L governs transfer; Second Law limits engines below 1 - T_C/T_H.",
+          "1. Kinetic Theory & Ideal Gas -> 2. PV Diagram Work: state path on PV plane",
+          "2. PV Diagram Work -> 3. First Law Ledger: combine W with dU = (3/2)d(PV)",
+          "3. First Law Ledger -> 4. Conduction & Entropy: macroscopic arrow of time"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-phys2-diag-u10-electrostatics",
@@ -5996,7 +6063,74 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-2/exam",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Charge & Coulomb Force",
+            "detail": "Charge conserves and splits on identical conductors; F = k q1 q2 / r^2."
+          },
+          {
+            "id": "n2",
+            "label": "2. Vector E Superposition",
+            "detail": "Add E components vectorially; E = 0 inside equilibrium conductors."
+          },
+          {
+            "id": "n3",
+            "label": "3. Scalar V & Equipotentials",
+            "detail": "V = kQ/r adds algebraically; E = -dV/dr points perpendicular toward lower V."
+          },
+          {
+            "id": "n4",
+            "label": "4. Capacitors & Dielectrics",
+            "detail": "Fixed V (battery) -> U = 1/2 CV^2; Fixed Q (isolated) -> U = Q^2/(2C)."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "divide force by test charge",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "connect gradient E = -dV/dr",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "store field energy between plates",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 10 diagram tracing charge conservation and vector E fields into scalar potential maps and parallel-plate capacitor energy rules.",
+        "longDescription": "Electrostatics Vector Field vs. Scalar Potential & Capacitor Decision Map: 1. Charge & Coulomb Force — Charge conserves and splits on identical conductors; F = k q1 q2 / r^2. 2. Vector E Superposition — Add E components vectorially; E = 0 inside equilibrium conductors. 3. Scalar V & Equipotentials — V = kQ/r adds algebraically; E = -dV/dr points perpendicular toward lower V. 4. Capacitors & Dielectrics — Fixed V (battery) -> U = 1/2 CV^2; Fixed Q (isolated) -> U = Q^2/(2C).",
+        "textEquivalent": [
+          "1. Charge & Coulomb Force: Charge conserves and splits on identical conductors; F = k q1 q2 / r^2.",
+          "2. Vector E Superposition: Add E components vectorially; E = 0 inside equilibrium conductors.",
+          "3. Scalar V & Equipotentials: V = kQ/r adds algebraically; E = -dV/dr points perpendicular toward lower V.",
+          "4. Capacitors & Dielectrics: Fixed V (battery) -> U = 1/2 CV^2; Fixed Q (isolated) -> U = Q^2/(2C).",
+          "1. Charge & Coulomb Force -> 2. Vector E Superposition: divide force by test charge",
+          "2. Vector E Superposition -> 3. Scalar V & Equipotentials: connect gradient E = -dV/dr",
+          "3. Scalar V & Equipotentials -> 4. Capacitors & Dielectrics: store field energy between plates"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-phys2-diag-u11-circuits",
@@ -6053,7 +6187,74 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-2/exam",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Resistivity & Real Battery",
+            "detail": "R = rho L / A and terminal voltage V = emf - Ir."
+          },
+          {
+            "id": "n2",
+            "label": "2. Series/Parallel Power",
+            "detail": "Same I (series) -> I^2 R; same V (parallel) -> V^2 / R."
+          },
+          {
+            "id": "n3",
+            "label": "3. Kirchhoff Conservation",
+            "detail": "Junction Rule conserves charge (sum I = 0); Loop Rule conserves energy (sum dV = 0)."
+          },
+          {
+            "id": "n4",
+            "label": "4. RC Transient Limits",
+            "detail": "Uncharged C: wire at t = 0+, open switch at t -> inf, tau = RC."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "combine branch resistances",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "resolve multi-loop nodes",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "track exponential time evolution",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 11 diagram progressing from Ohm Law and internal resistance through Kirchhoff rules to RC circuit charging and discharging limits.",
+        "longDescription": "DC Network and RC Transient Analysis Workflow: 1. Resistivity & Real Battery — R = rho L / A and terminal voltage V = emf - Ir. 2. Series/Parallel Power — Same I (series) -> I^2 R; same V (parallel) -> V^2 / R. 3. Kirchhoff Conservation — Junction Rule conserves charge (sum I = 0); Loop Rule conserves energy (sum dV = 0). 4. RC Transient Limits — Uncharged C: wire at t = 0+, open switch at t -> inf, tau = RC.",
+        "textEquivalent": [
+          "1. Resistivity & Real Battery: R = rho L / A and terminal voltage V = emf - Ir.",
+          "2. Series/Parallel Power: Same I (series) -> I^2 R; same V (parallel) -> V^2 / R.",
+          "3. Kirchhoff Conservation: Junction Rule conserves charge (sum I = 0); Loop Rule conserves energy (sum dV = 0).",
+          "4. RC Transient Limits: Uncharged C: wire at t = 0+, open switch at t -> inf, tau = RC.",
+          "1. Resistivity & Real Battery -> 2. Series/Parallel Power: combine branch resistances",
+          "2. Series/Parallel Power -> 3. Kirchhoff Conservation: resolve multi-loop nodes",
+          "3. Kirchhoff Conservation -> 4. RC Transient Limits: track exponential time evolution"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-phys2-diag-u12-magnetism",
@@ -6110,7 +6311,74 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-2/exam",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Moving Charges in B",
+            "detail": "F = qvB sin(theta) does zero work; r = mv/(qB); velocity selector v = E/B."
+          },
+          {
+            "id": "n2",
+            "label": "2. Wires & Parallel Currents",
+            "detail": "B = mu_0 I / (2 pi r); same-direction wires attract with equal N3L forces."
+          },
+          {
+            "id": "n3",
+            "label": "3. Magnetic Flux Change",
+            "detail": "Phi_B = B A cos(theta); induced emf requires nonzero dPhi_B / dt."
+          },
+          {
+            "id": "n4",
+            "label": "4. Faraday & Lenz Laws",
+            "detail": "|emf| = N|dPhi/dt|; induced B_ind opposes flux change, conserving energy."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "sum forces on drift charges",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "thread B through loop area A",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "change flux over time dt",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 12 diagram linking moving-charge circular motion and wire magnetic fields to Faraday Law induced emf and Lenz opposition.",
+        "longDescription": "Magnetism, Lorentz Dynamics, and Faraday-Lenz Induction Flow: 1. Moving Charges in B — F = qvB sin(theta) does zero work; r = mv/(qB); velocity selector v = E/B. 2. Wires & Parallel Currents — B = mu_0 I / (2 pi r); same-direction wires attract with equal N3L forces. 3. Magnetic Flux Change — Phi_B = B A cos(theta); induced emf requires nonzero dPhi_B / dt. 4. Faraday & Lenz Laws — |emf| = N|dPhi/dt|; induced B_ind opposes flux change, conserving energy.",
+        "textEquivalent": [
+          "1. Moving Charges in B: F = qvB sin(theta) does zero work; r = mv/(qB); velocity selector v = E/B.",
+          "2. Wires & Parallel Currents: B = mu_0 I / (2 pi r); same-direction wires attract with equal N3L forces.",
+          "3. Magnetic Flux Change: Phi_B = B A cos(theta); induced emf requires nonzero dPhi_B / dt.",
+          "4. Faraday & Lenz Laws: |emf| = N|dPhi/dt|; induced B_ind opposes flux change, conserving energy.",
+          "1. Moving Charges in B -> 2. Wires & Parallel Currents: sum forces on drift charges",
+          "2. Wires & Parallel Currents -> 3. Magnetic Flux Change: thread B through loop area A",
+          "3. Magnetic Flux Change -> 4. Faraday & Lenz Laws: change flux over time dt"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-phys2-diag-u13-optics",
@@ -6166,7 +6434,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-2-course-and-exam-description.pdf",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Normal Angles & Mirrors",
+            "detail": "Measure theta from normal; concave f > 0, convex f < 0."
+          },
+          {
+            "id": "n2",
+            "label": "2. Snell Law & Wavelength",
+            "detail": "n1 sin(theta1) = n2 sin(theta2); f stays constant, lambda_n = lambda_0 / n."
+          },
+          {
+            "id": "n3",
+            "label": "3. Total Internal Reflection",
+            "detail": "Requires n1 > n2 and theta_1 >= arcsin(n2 / n1)."
+          },
+          {
+            "id": "n4",
+            "label": "4. Thin-Lens Imaging",
+            "detail": "1/f = 1/so + 1/si, m = -si/so; real inverted (si > 0) vs. virtual upright (si < 0)."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "transmit across dielectric boundary",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "steepen ray in denser medium",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "shape curved refracting surfaces",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 13 diagram organizing surface-normal angles, Snell Law and critical angles, and mirror versus thin-lens image sign conventions.",
+        "longDescription": "Geometric Optics: Reflection, Refraction, and Thin-Lens/Mirror Sign Map: 1. Normal Angles & Mirrors — Measure theta from normal; concave f > 0, convex f < 0. 2. Snell Law & Wavelength — n1 sin(theta1) = n2 sin(theta2); f stays constant, lambda_n = lambda_0 / n. 3. Total Internal Reflection — Requires n1 > n2 and theta_1 >= arcsin(n2 / n1). 4. Thin-Lens Imaging — 1/f = 1/so + 1/si, m = -si/so; real inverted (si > 0) vs. virtual upright (si < 0).",
+        "textEquivalent": [
+          "1. Normal Angles & Mirrors: Measure theta from normal; concave f > 0, convex f < 0.",
+          "2. Snell Law & Wavelength: n1 sin(theta1) = n2 sin(theta2); f stays constant, lambda_n = lambda_0 / n.",
+          "3. Total Internal Reflection: Requires n1 > n2 and theta_1 >= arcsin(n2 / n1).",
+          "4. Thin-Lens Imaging: 1/f = 1/so + 1/si, m = -si/so; real inverted (si > 0) vs. virtual upright (si < 0).",
+          "1. Normal Angles & Mirrors -> 2. Snell Law & Wavelength: transmit across dielectric boundary",
+          "2. Snell Law & Wavelength -> 3. Total Internal Reflection: steepen ray in denser medium",
+          "3. Total Internal Reflection -> 4. Thin-Lens Imaging: shape curved refracting surfaces"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-phys2-diag-u14-waves",
@@ -6222,7 +6557,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-2-course-and-exam-description.pdf",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Source f vs. Medium v",
+            "detail": "Medium sets v = sqrt(T/mu); source sets f; transverse waves polarize (Malus Law)."
+          },
+          {
+            "id": "n2",
+            "label": "2. Harmonics & Doppler",
+            "detail": "Open-open/string: all n (nv/2L); open-closed: odd n (nv/4L); beats |f1 - f2|."
+          },
+          {
+            "id": "n3",
+            "label": "3. Slits & Gratings",
+            "detail": "Double-slit maxima d sin(theta) = m lambda; fringe spacing dy = lambda L / d."
+          },
+          {
+            "id": "n4",
+            "label": "4. Thin-Film Phase Flips",
+            "detail": "Count reflections off higher-n boundaries (0/2 flips vs. 1 flip) in 2 n t."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "confine waves between boundaries",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "superpose coherent light paths",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "add boundary reflection phase shifts",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 14 diagram connecting medium-set wave speed and standing-wave harmonics through Doppler/polarization to slit diffraction and thin-film interference.",
+        "longDescription": "Waves, Sound Resonance, and Physical Optics Interference Architecture: 1. Source f vs. Medium v — Medium sets v = sqrt(T/mu); source sets f; transverse waves polarize (Malus Law). 2. Harmonics & Doppler — Open-open/string: all n (nv/2L); open-closed: odd n (nv/4L); beats |f1 - f2|. 3. Slits & Gratings — Double-slit maxima d sin(theta) = m lambda; fringe spacing dy = lambda L / d. 4. Thin-Film Phase Flips — Count reflections off higher-n boundaries (0/2 flips vs. 1 flip) in 2 n t.",
+        "textEquivalent": [
+          "1. Source f vs. Medium v: Medium sets v = sqrt(T/mu); source sets f; transverse waves polarize (Malus Law).",
+          "2. Harmonics & Doppler: Open-open/string: all n (nv/2L); open-closed: odd n (nv/4L); beats |f1 - f2|.",
+          "3. Slits & Gratings: Double-slit maxima d sin(theta) = m lambda; fringe spacing dy = lambda L / d.",
+          "4. Thin-Film Phase Flips: Count reflections off higher-n boundaries (0/2 flips vs. 1 flip) in 2 n t.",
+          "1. Source f vs. Medium v -> 2. Harmonics & Doppler: confine waves between boundaries",
+          "2. Harmonics & Doppler -> 3. Slits & Gratings: superpose coherent light paths",
+          "3. Slits & Gratings -> 4. Thin-Film Phase Flips: add boundary reflection phase shifts"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-phys2-diag-u15-modern",
@@ -6279,7 +6681,74 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-2/exam",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Duality & Bohr Spectra",
+            "detail": "E = hc/lambda, lambda_dB = h/p; discrete atomic transitions emit/absorb exact gaps."
+          },
+          {
+            "id": "n2",
+            "label": "2. Photoelectric Knobs",
+            "detail": "K_max = hf - phi = e V_stop; frequency sets K_max, intensity sets current."
+          },
+          {
+            "id": "n3",
+            "label": "3. Blackbody & Compton",
+            "detail": "Higher T shifts peak shorter; Compton shift proves photon momentum p = h/lambda."
+          },
+          {
+            "id": "n4",
+            "label": "4. Nuclear Mass-Energy",
+            "detail": "Exothermic fission/fusion loses rest mass (E = dm c^2); conserve A, Z, and half-life."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "eject bound electrons with photons",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "test high-energy photon collisions",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "probe nuclear binding & decay",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 15 diagram linking photon and de Broglie quantization through photoelectric/Compton experiments to nuclear binding energy and half-life decay.",
+        "longDescription": "Quantum, Atomic, and Nuclear Conservation Framework: 1. Duality & Bohr Spectra — E = hc/lambda, lambda_dB = h/p; discrete atomic transitions emit/absorb exact gaps. 2. Photoelectric Knobs — K_max = hf - phi = e V_stop; frequency sets K_max, intensity sets current. 3. Blackbody & Compton — Higher T shifts peak shorter; Compton shift proves photon momentum p = h/lambda. 4. Nuclear Mass-Energy — Exothermic fission/fusion loses rest mass (E = dm c^2); conserve A, Z, and half-life.",
+        "textEquivalent": [
+          "1. Duality & Bohr Spectra: E = hc/lambda, lambda_dB = h/p; discrete atomic transitions emit/absorb exact gaps.",
+          "2. Photoelectric Knobs: K_max = hf - phi = e V_stop; frequency sets K_max, intensity sets current.",
+          "3. Blackbody & Compton: Higher T shifts peak shorter; Compton shift proves photon momentum p = h/lambda.",
+          "4. Nuclear Mass-Energy: Exothermic fission/fusion loses rest mass (E = dm c^2); conserve A, Z, and half-life.",
+          "1. Duality & Bohr Spectra -> 2. Photoelectric Knobs: eject bound electrons with photons",
+          "2. Photoelectric Knobs -> 3. Blackbody & Compton: test high-energy photon collisions",
+          "3. Blackbody & Compton -> 4. Nuclear Mass-Energy: probe nuclear binding & decay"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     }
   ],
   "diagramPlacements": [
@@ -6511,7 +6980,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-2-course-and-exam-description.pdf",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "kinetic theory of gases"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-phys2-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-01",
+            "chapterTitle": "Unit 9: Thermodynamics",
+            "domainId": "thermodynamics",
+            "sectionId": "ap-phys2-ch-01-sec-01",
+            "sectionHeading": "Kinetic Theory of Gases, Temperature, and the Ideal Gas Law",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-phys2-gloss-02",
@@ -6535,7 +7025,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-2-course-and-exam-description.pdf",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "thermal equilibrium"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-phys2-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-01",
+            "chapterTitle": "Unit 9: Thermodynamics",
+            "domainId": "thermodynamics",
+            "sectionId": "ap-phys2-ch-01-sec-03",
+            "sectionHeading": "Thermal Equilibrium, Specific Heat, Thermal Conductivity, and Entropy",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-phys2-gloss-04",
@@ -6547,7 +7058,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-2-course-and-exam-description.pdf",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "entropy"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-phys2-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-01",
+            "chapterTitle": "Unit 9: Thermodynamics",
+            "domainId": "thermodynamics",
+            "sectionId": "ap-phys2-ch-01-sec-03",
+            "sectionHeading": "Thermal Equilibrium, Specific Heat, Thermal Conductivity, and Entropy",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-phys2-gloss-05",
@@ -6560,7 +7092,28 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-2/exam",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "charging by induction"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-phys2-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-02",
+            "chapterTitle": "Unit 10: Electric Force, Field, and Potential",
+            "domainId": "electric-force-field-and-potential",
+            "sectionId": "ap-phys2-ch-02-sec-01",
+            "sectionHeading": "Charge Conservation, Induction, Coulomb Law, and Electric Field Superposition",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-phys2-gloss-06",
@@ -6573,7 +7126,29 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-2/exam",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "electric potential (v)",
+          "electric potential"
+        ],
+        "occurrenceCount": 7,
+        "chapterIds": [
+          "ap-phys2-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-02",
+            "chapterTitle": "Unit 10: Electric Force, Field, and Potential",
+            "domainId": "electric-force-field-and-potential",
+            "sectionId": "ap-phys2-ch-02-sec-02",
+            "sectionHeading": "Electric Potential Energy, Scalar Electric Potential, and Equipotential Maps",
+            "occurrences": 7
+          }
+        ]
+      }
     },
     {
       "id": "ap-phys2-gloss-07",
@@ -6599,7 +7174,30 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-2/exam",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dielectric constant (kappa)",
+          "dielectric constant",
+          "kappa"
+        ],
+        "occurrenceCount": 7,
+        "chapterIds": [
+          "ap-phys2-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-02",
+            "chapterTitle": "Unit 10: Electric Force, Field, and Potential",
+            "domainId": "electric-force-field-and-potential",
+            "sectionId": "ap-phys2-ch-02-sec-03",
+            "sectionHeading": "Parallel-Plate Capacitors, Dielectrics, and Electric Energy Conservation",
+            "occurrences": 7
+          }
+        ]
+      }
     },
     {
       "id": "ap-phys2-gloss-09",
@@ -6612,7 +7210,39 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-2/exam",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "electromotive force (emf)",
+          "electromotive force",
+          "emf"
+        ],
+        "occurrenceCount": 10,
+        "chapterIds": [
+          "ap-phys2-ch-03",
+          "ap-phys2-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-03",
+            "chapterTitle": "Unit 11: Electric Circuits",
+            "domainId": "electric-circuits",
+            "sectionId": "ap-phys2-ch-03-sec-01",
+            "sectionHeading": "Electric Current, Resistivity, Ohm Law, and Real Batteries",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "ap-phys2-ch-04",
+            "chapterTitle": "Unit 12: Magnetism and Electromagnetism",
+            "domainId": "magnetism-and-electromagnetism",
+            "sectionId": "ap-phys2-ch-04-sec-03",
+            "sectionHeading": "Magnetic Flux, Faraday Law, Lenz Law, and Motional EMF",
+            "occurrences": 7
+          }
+        ]
+      }
     },
     {
       "id": "ap-phys2-gloss-10",
@@ -6625,7 +7255,28 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-2/exam",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "kirchhoff loop rule"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-phys2-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-03",
+            "chapterTitle": "Unit 11: Electric Circuits",
+            "domainId": "electric-circuits",
+            "sectionId": "ap-phys2-ch-03-sec-02",
+            "sectionHeading": "Electric Power, Series-Parallel DC Networks, and Kirchhoff Loop Rule",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-phys2-gloss-11",
@@ -6638,7 +7289,28 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-2/exam",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "kirchhoff junction rule"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-phys2-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-03",
+            "chapterTitle": "Unit 11: Electric Circuits",
+            "domainId": "electric-circuits",
+            "sectionId": "ap-phys2-ch-03-sec-03",
+            "sectionHeading": "Kirchhoff Junction Rule, Capacitor Combinations, and RC Circuit Transients",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-phys2-gloss-12",
@@ -6651,7 +7323,30 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-2/exam",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rc time constant (tau)",
+          "rc time constant",
+          "tau"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-phys2-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-03",
+            "chapterTitle": "Unit 11: Electric Circuits",
+            "domainId": "electric-circuits",
+            "sectionId": "ap-phys2-ch-03-sec-03",
+            "sectionHeading": "Kirchhoff Junction Rule, Capacitor Combinations, and RC Circuit Transients",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-phys2-gloss-13",
@@ -6677,7 +7372,28 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-2/exam",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "velocity selector"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-phys2-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-04",
+            "chapterTitle": "Unit 12: Magnetism and Electromagnetism",
+            "domainId": "magnetism-and-electromagnetism",
+            "sectionId": "ap-phys2-ch-04-sec-01",
+            "sectionHeading": "Magnetic Fields, Moving Charges, Cyclotron Motion, and Velocity Selectors",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-phys2-gloss-15",
@@ -6690,7 +7406,29 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-2/exam",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "magnetic flux (phi_b)",
+          "magnetic flux"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ap-phys2-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-04",
+            "chapterTitle": "Unit 12: Magnetism and Electromagnetism",
+            "domainId": "magnetism-and-electromagnetism",
+            "sectionId": "ap-phys2-ch-04-sec-03",
+            "sectionHeading": "Magnetic Flux, Faraday Law, Lenz Law, and Motional EMF",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "id": "ap-phys2-gloss-16",
@@ -6703,7 +7441,28 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-2/exam",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "lenz law"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-phys2-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-04",
+            "chapterTitle": "Unit 12: Magnetism and Electromagnetism",
+            "domainId": "magnetism-and-electromagnetism",
+            "sectionId": "ap-phys2-ch-04-sec-03",
+            "sectionHeading": "Magnetic Flux, Faraday Law, Lenz Law, and Motional EMF",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-phys2-gloss-17",
@@ -6715,7 +7474,29 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-2-course-and-exam-description.pdf",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "index of refraction (n)",
+          "index of refraction"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-phys2-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-05",
+            "chapterTitle": "Unit 13: Geometric Optics",
+            "domainId": "geometric-optics",
+            "sectionId": "ap-phys2-ch-05-sec-02",
+            "sectionHeading": "Refraction, Snell Law, Dispersion, and Total Internal Reflection (TIR)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-phys2-gloss-18",
@@ -6727,7 +7508,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-2-course-and-exam-description.pdf",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "total internal reflection (tir)",
+          "total internal reflection",
+          "tir"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-phys2-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-05",
+            "chapterTitle": "Unit 13: Geometric Optics",
+            "domainId": "geometric-optics",
+            "sectionId": "ap-phys2-ch-05-sec-02",
+            "sectionHeading": "Refraction, Snell Law, Dispersion, and Total Internal Reflection (TIR)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-phys2-gloss-19",
@@ -6739,7 +7543,47 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-2-course-and-exam-description.pdf",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "real vs. virtual image",
+          "real",
+          "virtual image"
+        ],
+        "occurrenceCount": 8,
+        "chapterIds": [
+          "ap-phys2-ch-03",
+          "ap-phys2-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-03",
+            "chapterTitle": "Unit 11: Electric Circuits",
+            "domainId": "electric-circuits",
+            "sectionId": "ap-phys2-ch-03-sec-01",
+            "sectionHeading": "Electric Current, Resistivity, Ohm Law, and Real Batteries",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "ap-phys2-ch-05",
+            "chapterTitle": "Unit 13: Geometric Optics",
+            "domainId": "geometric-optics",
+            "sectionId": "ap-phys2-ch-05-sec-01",
+            "sectionHeading": "Law of Reflection and Spherical Mirror Imaging (Concave and Convex)",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-phys2-ch-05",
+            "chapterTitle": "Unit 13: Geometric Optics",
+            "domainId": "geometric-optics",
+            "sectionId": "ap-phys2-ch-05-sec-03",
+            "sectionHeading": "Thin Lenses, Principal Ray Diagrams, and Optical Systems",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-phys2-gloss-20",
@@ -6775,7 +7619,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-2-course-and-exam-description.pdf",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "doppler effect"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-phys2-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-06",
+            "chapterTitle": "Unit 14: Waves, Sound, and Physical Optics",
+            "domainId": "waves-sound-and-physical-optics",
+            "sectionId": "ap-phys2-ch-06-sec-02",
+            "sectionHeading": "Electromagnetic Waves, Doppler Effect, Standing Waves, and Beats",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-phys2-gloss-23",
@@ -6787,7 +7652,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-2-course-and-exam-description.pdf",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "polarization (malus law)",
+          "polarization",
+          "malus law"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-phys2-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-06",
+            "chapterTitle": "Unit 14: Waves, Sound, and Physical Optics",
+            "domainId": "waves-sound-and-physical-optics",
+            "sectionId": "ap-phys2-ch-06-sec-01",
+            "sectionHeading": "Mechanical Wave Kinematics, Boundary Reflections, and Light Polarization",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-phys2-gloss-24",
@@ -6799,7 +7687,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-2-course-and-exam-description.pdf",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "thin-film interference"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-phys2-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-06",
+            "chapterTitle": "Unit 14: Waves, Sound, and Physical Optics",
+            "domainId": "waves-sound-and-physical-optics",
+            "sectionId": "ap-phys2-ch-06-sec-03",
+            "sectionHeading": "Diffraction, Double-Slit Interference, Gratings, and Thin-Film Interference",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-phys2-gloss-25",
@@ -6812,7 +7721,28 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-2/exam",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "de broglie wavelength"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-phys2-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-07",
+            "chapterTitle": "Unit 15: Modern Physics",
+            "domainId": "modern-physics",
+            "sectionId": "ap-phys2-ch-07-sec-01",
+            "sectionHeading": "Wave-Particle Duality, de Broglie Wavelength, Bohr Model, and Atomic Spectra",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-phys2-gloss-26",
@@ -6825,7 +7755,39 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-2/exam",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "photoelectric work function (phi)",
+          "photoelectric work function",
+          "phi"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ap-phys2-ch-04",
+          "ap-phys2-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-04",
+            "chapterTitle": "Unit 12: Magnetism and Electromagnetism",
+            "domainId": "magnetism-and-electromagnetism",
+            "sectionId": "ap-phys2-ch-04-sec-03",
+            "sectionHeading": "Magnetic Flux, Faraday Law, Lenz Law, and Motional EMF",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-phys2-ch-07",
+            "chapterTitle": "Unit 15: Modern Physics",
+            "domainId": "modern-physics",
+            "sectionId": "ap-phys2-ch-07-sec-02",
+            "sectionHeading": "Blackbody Radiation, Photoelectric Effect, and Compton Scattering",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-phys2-gloss-27",
@@ -6838,7 +7800,28 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-2/exam",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "compton scattering"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-phys2-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-07",
+            "chapterTitle": "Unit 15: Modern Physics",
+            "domainId": "modern-physics",
+            "sectionId": "ap-phys2-ch-07-sec-02",
+            "sectionHeading": "Blackbody Radiation, Photoelectric Effect, and Compton Scattering",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-phys2-gloss-28",
@@ -6851,7 +7834,28 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-2/exam",
         "https://openstax.org/details/books/college-physics-2e",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "mass defect"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-phys2-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-phys2-ch-07",
+            "chapterTitle": "Unit 15: Modern Physics",
+            "domainId": "modern-physics",
+            "sectionId": "ap-phys2-ch-07-sec-03",
+            "sectionHeading": "Nuclear Binding Energy, Fission, Fusion, and Radioactive Decay",
+            "occurrences": 2
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [

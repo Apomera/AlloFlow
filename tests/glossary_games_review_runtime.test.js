@@ -146,7 +146,9 @@ describe('Syntax Scramble gameplay', () => {
     click(control(game.container, 'syntax_next'));
     solve(game.container, 'Dogs like playing in the park.');
     click(control(game.container, 'syntax_next'));
-    expect(onScoreUpdate.mock.calls.map(c => c[0])).toEqual([40, 40]);
+    // 1f75aef80a: onScoreUpdate reports the running score (the host awards only the gain
+    // over the best score so far), so 40 points per sentence reads 40 then 80.
+    expect(onScoreUpdate.mock.calls.map(c => c[0])).toEqual([40, 80]);
     expect(onGameComplete).toHaveBeenCalledExactlyOnceWith('syntaxScramble', expect.objectContaining({ score: 80, sentencesCompleted: 2 }));
     game.rerender({ text, onScoreUpdate, onGameComplete, onClose: vi.fn(), playSound: vi.fn() });
     expect(onGameComplete).toHaveBeenCalledTimes(1);

@@ -130,4 +130,15 @@ describe('AI credentials remain with their selected destination', () => {
     expect(JSON.stringify(calls)).not.toContain('SYNTHETIC_STUDENT_SECRET');
     expect(JSON.stringify(calls)).not.toContain('SYNTHETIC_TEACHER_SECRET');
   });
+
+  it('student AI off: the setup test and normal calls send nothing (2026-12-09)', async () => {
+    window.__alloQrStudentMode = true; window.__alloStudentAiSetupAllowed = false;
+    const p = new window.AIProvider({ backend: 'custom', apiKey: 'k', baseUrl: 'https://student.synthetic.invalid', models: {}, debugLog() {}, warnLog() {} });
+    sent.length = 0;
+    const result = await p.testConnection().catch(error => ({ success: false, error }));
+    expect(result.success).not.toBe(true);
+    window.__alloStudentAiSetupAllowed = true;
+    await expect(p.generateText('hi', {})).rejects.toBeTruthy();
+    expect(sent.length).toBe(0);
+  });
 });

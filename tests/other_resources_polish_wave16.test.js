@@ -182,7 +182,8 @@ describe('Other resources polish — Wave 16', () => {
     act(() => { resetBtn.click(); });
     expect(host.querySelector('[data-active-tools-count]')).toBeNull();
     expect(host.querySelector('[data-fab-reset-aids]')).toBeNull();
-    expect(host.querySelector('[role="status"]').textContent).toContain('Focus aids turned off.');
+    // 87e4562163 renamed the notice (source and ui_strings) to "Reading aids turned off."
+    expect(host.querySelector('[role="status"]').textContent).toContain('Reading aids turned off.');
   });
 
   it('HistoryPanel adds one-tap Minimize button, Escape exit & search clear, and passes axe', async () => {

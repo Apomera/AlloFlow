@@ -31,6 +31,8 @@ function boot({ reporter = true } = {}) {
   w.console.log = () => {};
   w.fetch = () => { throw new Error('No network allowed in this integration test'); };
   w.AlloModules = {};
+  // The reporter panel opens only for the educator posture (1f75aef80a/7a763f7390).
+  w.__alloPendingCoachPosture = 'educator';
   w.__alloBuildStamp = { hash: '4173754e12', surface: 'canvas', hostLoaderRevision: '2026-10-21-stall-v1' };
   w.__alloModuleRegistry = {};
   w.__alloModuleSnapshot = () => {
@@ -78,8 +80,8 @@ describe('actual host loader diagnostics and reporter integration', () => {
     deliverMatrix(w); await pending;
     expect(w.__alloModuleLoadTrace.at(-1)).toMatchObject({ attemptId: slow.attemptId, outcome: 'recovered' });
     expect(w.AlloModules.ErrorReporter.getBuffer().map(e => e.level)).toEqual(['warn', 'info']);
-    expect(w.document.getElementById('aer-report-what').value).not.toContain('module-wait/recovered');
-    w.document.getElementById('aer-refresh-report').click();
+    // 7a763f7390 removed the editable "Diagnostics to include" box; the copied report reads the log directly.
+    expect(w.document.getElementById('aer-report-what')).toBeNull();
     expect(copy(w)).toContain('module-wait/recovered');
     expect(w.document.getElementById('allo-err-badge')?.style.display || 'none').toBe('none');
     await vi.advanceTimersByTimeAsync(70000);
@@ -97,9 +99,8 @@ describe('actual host loader diagnostics and reporter integration', () => {
     expect(copy(w)).toContain('group=' + parent.id);
     deliverMatrix(w); await pending; parent.finish('ready');
     expect(w.AlloModules.ErrorReporter.getBuffer().map(e => e.level)).toEqual(['warn', 'info']);
-    expect(w.document.getElementById('aer-report-what').value).not.toContain('blueprint-preflight/recovered');
-    w.document.getElementById('aer-refresh-report').click();
     expect(copy(w)).toContain('blueprint-preflight/recovered');
+    expect(w.document.getElementById('allo-err-badge')?.style.display || 'none').toBe('none');
   });
 
   it('drains a real pre-reporter slow warning and retains trace without source data', async () => {

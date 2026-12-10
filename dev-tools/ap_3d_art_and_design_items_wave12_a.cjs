@@ -589,11 +589,11 @@ const ART_3D_ITEMS_WAVE12_A = [
   {
     unit: 2, topicId: '2.5', practiceId: 'skill-2', difficulty: 'foundation', cognitiveProcess: 'apply',
     prompt: 'A student builds an architectural courtyard maquette at 1:25 scale for a proposed 500 cm (5 m) tall memorial arch. How tall should the arch measure on the maquette?',
-    answer: '20 cm (500 cm ÷ 25 = 20 cm)',
+    answer: '20 cm',
     distractors: [
-      '12.5 cm (dividing 500 cm by an unrelated 1:40 site ratio)',
-      '50 cm (using a 1:10 scale ratio instead of 1:25)',
-      '25 cm (confusing the scale denominator with the finished height)',
+      '12.5 cm',
+      '50 cm',
+      '25 cm',
     ],
     rationale: 'At 1:25 linear scale, every 25 cm in real space equals 1 cm on the maquette: 500 cm ÷ 25 = 20 cm, allowing a realistic 1:25 human scale figure (~7 cm tall) to clarify monumental presence immediately.',
     wrongReasons: [

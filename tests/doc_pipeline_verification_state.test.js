@@ -346,7 +346,8 @@ describe('verification policy source wiring', () => {
     expect(source).toContain('let _batchStatusWriteTail = Promise.resolve();');
     expect(source).toContain('await _batchStatusWriteTail.catch(() => {});');
     expect(source).toContain('await _alloRehydrateVerificationHtmlBinding(cached.result)');
-    expect(source).toContain('await _alloRehydrateVerificationHtmlBinding(JSON.parse(rec.serialized))');
+    // 07ab565373 (Wave 79B) parses persisted records with the prototype-pollution reviver.
+    expect(source).toContain('await _alloRehydrateVerificationHtmlBinding(JSON.parse(rec.serialized, _dpSafeJsonReviver))');
 
     const telemetryStart = source.indexOf('const telemetry = {');
     const telemetryEnd = source.indexOf("zip.file('telemetry.json'", telemetryStart);

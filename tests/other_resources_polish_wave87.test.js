@@ -4,11 +4,12 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
 const modulesDir = path.resolve(ROOT, 'desktop/web-app/node_modules');
-const MIRRORS = ['', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+const MIRRORS = presentCopies(['', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
 
 let React;
 let ReactDOMClient;
@@ -300,7 +301,7 @@ describe('Other Resources Polish — Wave 87 (EducatorHub, LearningHub, SchoolRe
   it('4. communications_studio_module.js: 4-way mirror, 33/33 typed buttons, scoped WCAG CSS, IME/modifier tab & Escape guards, and 0 axe violations', async () => {
     assertFourWayParity('communications_studio_module.js');
     const audit = auditModuleAst('communications_studio_module.js');
-    expect(audit.reactBtnTotal).toBe(33);
+    expect(audit.reactBtnTotal).toBe(34); // +1 typed Undo simplify (674ad195a5)
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
 

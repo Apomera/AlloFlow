@@ -78,8 +78,11 @@ pins each of these before any deploy)
 
 **Phase 1 — Contrived (roleplay) only. Ships first.**
 - Scenes are ACTED from theater cards (`conflicttheater` extension). No real conflict footage.
-- Consent = the standard classroom media norm: participants are the actors, the recording
-  stays on-device, auto-deleted after the session (and on tab close), never leaves the device.
+- Consent = the standard classroom media norm: participants are the actors. Tagging needs the
+  AI, so each take (picture and sound) is sent to the configured AI service; participants affirm
+  that on screen first, and no take is sent without it. AlloFlow itself saves nothing: the
+  on-device copy is auto-deleted after the session (and on tab close). *(Corrected 2026-12-10:
+  this line and the consent screen used to say footage never leaves the device.)*
 - This phase is the pedagogy core: act a harsh startup → watch the tagged replay → re-shoot
   with a soft startup and a received repair bid. The re-do IS the learning.
 
@@ -95,9 +98,10 @@ pins each of these before any deploy)
 - Two-party-consent audio states + district policy vary: the checklist defers to local policy
   rather than asserting legality. (Not legal advice; posture doc language reused.)
 
-**Storage table (extends docs/DATA_PRIVACY_POSTURE.md):** footage = never stored; transcript =
+**Storage table (extends docs/DATA_PRIVACY_POSTURE.md):** footage = never stored by AlloFlow
+(sent to the AI service for analysis, whose own terms govern retention); transcript =
 never stored; moment tags = device-local only, de-identified by default, explicit adult save;
-nothing session-synced; nothing cloud.
+nothing session-synced; no AlloFlow cloud storage.
 
 ---
 
@@ -188,4 +192,4 @@ proposes, the human disposes, same as pictionary guess-marking), and the Phase-2
   de-identified Speaker-A/B tags savable by explicit adult action. No artifact → no
   education record created, nothing to leak or produce.
 - (d) K-2 picture register: **deferred** (ship 3-8; pilot feedback decides).
-- (e) P4 tags-only export: **deferred** ("nothing leaves the room" stays the consent pitch).
+- (e) P4 tags-only export: **deferred**.

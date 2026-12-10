@@ -9,6 +9,7 @@ import { createHash, webcrypto } from 'node:crypto';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -204,7 +205,7 @@ describe('Wave 135: Unified Native .docx Worked Examples, Single-Render Guard, &
     expect(aacXml).toContain('\u0645\u0633\u0627\u0639\u062f\u0629');
 
     // 3. SHA-256 mirror coherence across all 3 desktop targets for Wave 135 deliverables
-    const targets = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const targets = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     ['packets-life-skills.js', 'packets-manipulatives.js', 'packets-stem-lab.js', 'packets_docx.js'].forEach((f) => {
       const rootHash = sha256(path.join(ROOT, f));
       targets.forEach((dir) => {

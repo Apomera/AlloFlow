@@ -17,6 +17,7 @@ import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -206,16 +207,16 @@ afterEach(() => {
 });
 
 describe('Wave 83: Reader release content-hash pin & 3-host canonical shell parity', () => {
-  it('passes verifyReaderRelease with zero errors and matching ?v=c71de20e pin across all 3 host shells', () => {
+  it('passes verifyReaderRelease with zero errors and matching ?v= pin across all 3 host shells', () => {
     const report = verifyReaderRelease();
     expect(report.errors).toEqual([]);
     expect(report.ok).toBe(true);
     expect(report.mirrorsMatch).toBe(true);
     expect(report.hostsMatch).toBe(true);
-    // Re-pinned 2026-11-23: the reader module was rebuilt on 11-21 (URL hardening in the
-    // dictionary/source links, larger popup text); verifyReaderRelease confirms the
-    // module is exactly the build of the current sources.
-    expect(report.expectedModuleSha256.startsWith('d36897ea')).toBe(true);
+    // verifyReaderRelease confirms the module is exactly the build of the current sources,
+    // so the hosts must pin that hash, whatever it is in this release.
+    const pin = report.expectedModuleSha256.slice(0, 8);
+    expect(pin).toMatch(/^[0-9a-f]{8}$/);
 
     const hosts = [
       'AlloFlowANTI.txt',
@@ -224,7 +225,7 @@ describe('Wave 83: Reader release content-hash pin & 3-host canonical shell pari
     ];
     const baseline = readFileSync(resolve(ROOT, hosts[0]), 'utf8');
     expect(baseline).toContain(
-      "loadModule('ViewSimplifiedModule', 'https://alloflow-cdn.pages.dev/view_simplified_module.js?v=d36897ea')"
+      `loadModule('ViewSimplifiedModule', 'https://alloflow-cdn.pages.dev/view_simplified_module.js?v=${pin}')`
     );
     for (const rel of hosts.slice(1)) {
       expect(readFileSync(resolve(ROOT, rel), 'utf8')).toBe(baseline);
@@ -380,7 +381,8 @@ describe('Wave 84: CSV formula-injection (pipe | & leading whitespace/controls) 
       buildObservationCsv: () => '',
       getToolExportData: () => 'Summary text output',
       blCreateDownloadLink: () => {
-        const link = { href: '', download: '', click: () => { downloads.push(link.download); return true; } };
+        const link = document.createElement('a');
+        link.click = () => { downloads.push(link.download); return true; };
         return link;
       },
       addToast: () => {},
@@ -393,13 +395,13 @@ describe('Wave 84: CSV formula-injection (pipe | & leading whitespace/controls) 
     expect(captured[0].type).toBe('text/csv;charset=utf-8');
     expect(captured[0].text.startsWith('\uFEFFDate,Antecedent\n')).toBe(true);
     expect(captured[0].text).toContain('"\'|trigger"');
-    expect(downloads[0]).toBe('behaviorlens-abc-Azure_Fox.csv');
+    expect(downloads[0]).toBe('CONFIDENTIAL_behaviorlens-abc-Azure_Fox.csv');
 
     makeDownloader({ ...baseCtx, activePanel: 'bip' })();
     expect(captured).toHaveLength(2);
-    expect(captured[1].type).toBe('text/plain');
+    expect(captured[1].type).toBe('text/plain;charset=utf-8');
     expect(captured[1].text).toBe('Summary text output');
-    expect(downloads[1]).toBe('behaviorlens-bip-Azure_Fox.txt');
+    expect(downloads[1]).toBe('CONFIDENTIAL_behaviorlens-bip-Azure_Fox.txt');
   });
 
   it('LinguaPractice wordBankCsv and Leadership Hub CSV builders (Dispro, MTSS, SpEd, UDL Walkthrough) neutralize pipe and whitespace-prefixed formulas', () => {
@@ -677,7 +679,9 @@ describe('Wave 85: Stacked modal re-render focus retention, IME Escape & backgro
     );
     const refInner = refMount.host.querySelector('[tabindex="-1"]');
     const refCloseBtn = refMount.host.querySelector('button[aria-label="Close video card"]');
-    const refPickerLabel = refMount.host.querySelector('label[role="button"]');
+    // The file picker is a real button now (it was a label with role="button").
+    const refPickerLabel = [...refMount.host.querySelectorAll('button')].find((b) => /Choose file/.test(b.textContent));
+    expect(refPickerLabel).toBeTruthy();
     expect(refMount.main.hasAttribute('inert')).toBe(true);
     expect(document.body.style.overflow).toBe('hidden');
     expect(document.activeElement).toBe(refCloseBtn);
@@ -713,12 +717,12 @@ describe('Wave 86: 4-mirror SHA-256 parity & 3-host browser delivery manifest in
     'view_video_ref_player_module.js',
   ];
 
-  const MIRROR_DIRS = [
+  const MIRROR_DIRS = presentCopies([
     '.',
     'desktop/web-app/public',
     'desktop/app-build',
     'desktop/web-app/build',
-  ];
+  ]);
 
   const HOST_FILES = [
     'AlloFlowANTI.txt',

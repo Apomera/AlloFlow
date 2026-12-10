@@ -1234,7 +1234,8 @@
     "the_awards_were_not_confirmed_92k7lf": "Начисления не были подтверждены.",
     "token_15735ma": "жетон",
     "some_students_were_already_awarded_from_this_file_with_dif_1klvg4f": "Некоторым ученикам уже были начислены баллы по этому файлу с другими баллами или формулировкой. Повторных начислений не выполнялось.",
-    "roster_csv_exceeds_the_2_mb_safety_limit_16c6kxc": "CSV-файл списка учеников превышает безопасный предел в 2 MB."
+    "roster_csv_exceeds_the_2_mb_safety_limit_16c6kxc": "CSV-файл списка учеников превышает безопасный предел в 2 MB.",
+    "printing_was_blocked_or_unavailable_in_this_browser_l9zl59": "Печать заблокирована или недоступна в этом браузере."
   },
   "patterns": {
     "1_available_16n661b": "Доступно: {1}",

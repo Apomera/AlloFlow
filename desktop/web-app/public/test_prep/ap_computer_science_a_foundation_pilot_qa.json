@@ -95,7 +95,7 @@
     "testWiseness": {
       "keyedItemCount": 320,
       "keyCycleSharePercent": 20.1,
-      "keyLongestSharePercent": 45.9,
+      "keyLongestSharePercent": 44.7,
       "keyLongerByQuarterSharePercent": 0,
       "distractorRationaleCount": 960,
       "distinctDistractorRationaleCount": 960,
@@ -303,8 +303,8 @@
     "brokenPunctCount": 0
   },
   "inputs": {
-    "packSha256": "1250c5f5d04055f89a9499717c1d2d0e0e94b1497c44f8177ffa648399fd28e8",
-    "learningLibrarySha256": "e219360bd8c6f71acae140acf2ffdb13b98a58eeab277e21f0fd40e99a3623e5",
+    "packSha256": "15bedc89e6601096e3f5360a46e1ec9d9ee6a4d1fbc628bea4eeeafc76873306",
+    "learningLibrarySha256": "635be8fc15d6978f4996059b8ab86335212928a84b0d022e6930ecc41a052701",
     "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-computer-science-a-course-and-exam-description.pdf",
     "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-computer-science-a",
     "officialExamUrl": "https://apcentral.collegeboard.org/courses/ap-computer-science-a/exam"
@@ -314,15 +314,15 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "1250c5f5d04055f89a9499717c1d2d0e0e94b1497c44f8177ffa648399fd28e8",
-      "deploySha256": "1250c5f5d04055f89a9499717c1d2d0e0e94b1497c44f8177ffa648399fd28e8"
+      "sourceSha256": "15bedc89e6601096e3f5360a46e1ec9d9ee6a4d1fbc628bea4eeeafc76873306",
+      "deploySha256": "15bedc89e6601096e3f5360a46e1ec9d9ee6a4d1fbc628bea4eeeafc76873306"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "e219360bd8c6f71acae140acf2ffdb13b98a58eeab277e21f0fd40e99a3623e5",
-      "deploySha256": "e219360bd8c6f71acae140acf2ffdb13b98a58eeab277e21f0fd40e99a3623e5"
+      "sourceSha256": "635be8fc15d6978f4996059b8ab86335212928a84b0d022e6930ecc41a052701",
+      "deploySha256": "635be8fc15d6978f4996059b8ab86335212928a84b0d022e6930ecc41a052701"
     }
   ],
   "releaseBlockers": [

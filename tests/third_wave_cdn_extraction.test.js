@@ -38,7 +38,8 @@ describe('third-wave CDN extraction', () => {
     }
     // The host hands each screen exactly the names the screen reads: none missing (it would be undefined in the
     // screen), none extra.
-    const names = (text) => text.split(',').map((name) => name.trim()).filter(Boolean).sort();
+    // 87e4562163 hands some props as `name: () => ...` inside the spread; the name is what counts.
+    const names = (text) => text.split(',').map((name) => name.split(':')[0].trim()).filter(Boolean).sort();
     for (const component of EXPORTS) {
       const call = host.slice(host.indexOf(`<${component}\n`), host.indexOf('/>', host.indexOf(`<${component}\n`)));
       const reads = source.slice(source.indexOf(`function ${component}(props)`));
@@ -52,7 +53,7 @@ describe('third-wave CDN extraction', () => {
       expect(handed, component).toEqual(wanted);
     }
     // The inline copies are gone: each screen's distinctive marker now lives only in its source.
-    for (const marker of ['<Terminal size={18} aria-hidden="true" />', 'id="saved-math-assessment-title"', 'onAddCharacter={(newChar)', 'id="stem-artwork-handoff-title"', "t('share_collect.start_live_session')", 'id="header-translate-dialog-title"']) {
+    for (const marker of ['<Terminal size={18} aria-hidden="true" />', 'id="saved-math-assessment-title"', 'onAddCharacter={(newChar)', 'id="stem-artwork-handoff-title"', "_alloS2T('share_collect.start_live_session'",'id="header-translate-dialog-title"']) {
       expect(host, marker).not.toContain(marker);
       expect(source, marker).toContain(marker);
     }
@@ -100,7 +101,9 @@ describe('third-wave CDN extraction', () => {
       // The hook is called on every render, before anything can return, with the dialog open for as long as it is mounted.
       expect(head, ref).toContain('  const ' + ref + ' = React.useRef(null);\n');
       expect(head, ref).toContain('  _useColdPathDialogLock(' + ref + ', props.onTrapEscape || ');
-      expect(head, ref).not.toMatch(/\breturn\b/);
+      // 6f07776b4d added an AI-policy effect above the lock; its callback's own returns are
+      // nested (4+ spaces). The component body (2 spaces) must still not return before the lock.
+      expect(head, ref).not.toMatch(/^ {2}(?! )[^\n]*\breturn\b/m);
       expect(view.slice(0, view.indexOf('\n}\n')), ref).toContain('ref={' + ref + '}');
       expect(host, component).toContain('onTrapEscape={' + close + '}');
     }

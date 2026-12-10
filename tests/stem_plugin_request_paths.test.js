@@ -48,7 +48,8 @@ describe('STEM tool entry points request their plugin', () => {
       expect(text, path + ' openFreeForms').toMatch(/openFreeForms: \(\) => \{ _alloRequestStemPlugin\('freeForms'\);/);
       // generated-content handoff into a manipulative
       // The item-handoff open branch moved to misc_handlers (2026-08-22).
-      expect(handlers).toMatch(/_alloRequestStemPlugin\(item\.toolId\);\s*[\r\n]+\s*setStemLabTool\(item\.toolId\);/);
+      // 4486e116ec validates the id first (safeToolId = String(item.toolId).trim()).
+      expect(handlers).toMatch(/_alloRequestStemPlugin\(safeToolId\);\s*[\r\n]+\s*setStemLabTool\(safeToolId\);/);
       // free-forms import handoff
       expect(text, path + ' freeForms import').toMatch(/_alloRequestStemPlugin\('freeForms'\);\s*[\r\n]+\s*setStemLabTool\('freeForms'\);/);
     }

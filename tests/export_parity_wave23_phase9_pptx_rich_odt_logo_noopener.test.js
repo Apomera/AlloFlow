@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 const readRepo = (rel) => readFileSync(resolve(ROOT, rel), 'utf8');
@@ -237,7 +238,7 @@ describe('Wave 23 — Phase 9: Rich-Run PPTX, ODT School Brand Logo & Creator Me
   }, 15000);
 
   it('maintains 4-way SHA-256 mirror parity across all 12 Phase 9 deliverables', () => {
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const rel of PHASE9_DELIVERABLES) {
       const rootHash = sha256(readRepo(rel));
       for (const m of mirrors) {

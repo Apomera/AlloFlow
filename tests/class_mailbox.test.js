@@ -98,7 +98,7 @@ describe('Code.gs protocol (real source, mocked Google services)', () => {
     it('runs the full live-session lifecycle with separated teacher and participant capabilities', () => {
         const { call } = makeGsSandbox();
         const K = 'k_secret_k_secret_20';
-        expect(call({ a: 'hello' }).v).toBe(32);
+        expect(call({ a: 'hello' }).v).toBe(34); // 337223909b: script v34
         const claim = call.setupOwner();
         expect(claim.ok).toBe(true);
         expect(claim.admin.length).toBeGreaterThanOrEqual(32);
@@ -743,7 +743,7 @@ describe('ANTI wiring pins', () => {
         expect(shareSessionSurfacesSource).toMatch(/Connect & self-test/);
         expect(anti).not.toMatch(/Push current resource to class/);
         expect(shareSessionSurfacesSource).toMatch(/Host on Class Mailbox \(small QR, images OK\)/);
-        expect(anti).toMatch(/aria-label=\{mbHandUp \? 'Lower hand' : 'Raise hand'\}/);
+        expect(anti).toMatch(/aria-label=\{mbHandUp \? \(t\('mailbox\.lower_hand'\) \|\| 'Lower hand'\) : \(t\('mailbox\.raise_hand'\) \|\| 'Raise hand'\)\}/);
         // Hosted variant renders without QR suppression and with the Drive note.
         expect(anti).toMatch(/assignment-pack-hosted/);
         expect(shareSessionSurfacesSource).toMatch(/AlloFlow Class Mailbox" Drive folder/);
@@ -868,7 +868,7 @@ describe('ANTI wiring pins', () => {
         expect(shareSessionSurfacesSource).toMatch(/Admin token \(auto-filled when you copy script code/);
         expect(anti).toMatch(/answerRtcOffer/);
         expect(anti).toMatch(/ondatachannel/);
-        expect(hostHandlersSource).toMatch(/instant, ' \+ Math\.max\(0, total - rtcCount\) \+ ' via mailbox/);
+        expect(hostHandlersSource).toMatch(/"host_handlers\.ui\.instant", "instant,"\) \+ " "\) \+ Math\.max\(0, total - rtcCount\) \+ \(" " \+ _alloW2T\("host_handlers\.ui\.via_mailbox", "via mailbox\."\)\)/);
         expect(shareSessionSurfacesSource).toMatch(/· away\?/);
         expect(shareSessionSurfacesSource).toMatch(/real-time ⚡/);
         // Student: heartbeat, visibility handling, RTC offerer with retry cap,

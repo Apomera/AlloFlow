@@ -16916,10 +16916,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A curing oven study finds a Pearson correlation of r = −0.90 between dwell time and adhesive moisture content. What is the Coefficient of Determination (R²), and how is it interpreted?",
       "choices": [
-        "R² = -0.81 (81% negative unexplained residual error)",
-        "R² = 0.90 (90% of variation proved causal by correlation)",
-        "R² = 0.45 (45% of moisture variation explained linearly)",
-        "R² = 0.81 (81% of moisture variation explained linearly)"
+        "R² = -0.81",
+        "R² = 0.90",
+        "R² = 0.45",
+        "R² = 0.81"
       ],
       "answerIndex": 3,
       "rationale": "In simple linear regression, R² = r² = (−0.90)² = 0.81, meaning 81% of the total variation in moisture content is accounted for by the linear relationship with dwell time (leaving 19% unexplained).",

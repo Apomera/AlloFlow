@@ -65,14 +65,18 @@ describe('numeric equivalence and weighting', () => {
 });
 
 describe('reasoning and shorter sequencing preserve assessment evidence', () => {
-  it('scores compact sequencing out of two while retaining old three/four-part scoring', () => {
+  // 87e4562163 made the ordering principle an optional +1 bonus outside the score: compact
+  // sequencing is now scored out of one (the arrangement), old payloads out of three/two core steps.
+  it('scores compact sequencing on the arrangement while retaining old three/two-step core scoring', () => {
     const q = { type: 'sequence-sense', items: ['Seed', 'Shoot', 'Plant'], presentedOrder: [1, 0, 2], orderingPrinciple: 'time' };
     const compact = { ...q, sequenceMode: 'arrange-explain' };
     const answer = { orderAnswer: [0, 1, 2], principleAnswer: 'size' };
-    expect(A.gradeResponseForItem({ answer }, compact)).toMatchObject({ status: 'partially-correct', score: 1, scoreFraction: 0.5 });
+    expect(A.gradeResponseForItem({ answer }, compact)).toMatchObject({ status: 'correct', score: 1, scoreFraction: 1, step3Correct: false, bonusScore: 0 });
+    expect(A.gradeResponseForItem({ answer: { ...answer, principleAnswer: 'time' } }, compact)).toMatchObject({ status: 'correct', score: 1, scoreFraction: 1, step3Correct: true, bonusScore: 1 });
+    expect(A.gradeResponseForItem({ answer: { orderAnswer: [1, 0, 2], principleAnswer: 'time' } }, compact)).toMatchObject({ status: 'incorrect', score: 0, scoreFraction: 0 });
     expect(A.assessmentResponseState({ answer }, compact).answered).toBe(true);
-    expect(A.gradeResponseForItem({ answer: { ...answer, verifyAnswer: 'no', clickedIdx: 0 } }, q)).toMatchObject({ score: 3, scoreFraction: 0.75 });
-    expect(A.gradeResponseForItem({ answer: { verifyAnswer: 'no', clickedIdx: 0, principleAnswer: 'size' } }, q).scoreFraction).toBeCloseTo(2 / 3);
+    expect(A.gradeResponseForItem({ answer: { ...answer, verifyAnswer: 'no', clickedIdx: 0 } }, q)).toMatchObject({ score: 3, scoreFraction: 1, bonusScore: 0 });
+    expect(A.gradeResponseForItem({ answer: { verifyAnswer: 'no', clickedIdx: 0, principleAnswer: 'size' } }, q)).toMatchObject({ score: 2, scoreFraction: 1, arrangeCorrect: null, bonusScore: 0 });
     expect(A.gradeResponseForItem({ answer: { orderAnswer: [0, 0, 2], principleAnswer: 'time' } }, compact).status).toBe('submitted');
   });
   it.each([

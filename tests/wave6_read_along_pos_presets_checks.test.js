@@ -73,6 +73,9 @@ async function openMakerPage() {
     'packets_reopen.js',
     'packets_handoff.js',
     'packets_zip.js',
+    // The bundle lazy-loads these (.docx parts); the real site serves them, so load them up front.
+    'packets_docx.js',
+    'packets-print-cards.js',
     'packets-read-along.js',
   ];
   for (const src of scripts) w.eval(read(src));
@@ -307,6 +310,8 @@ describe('Wave 6: Maker UI (POS Customizer, Default Tools, Local Presets, Check-
 
     // Bundle contains Student Worksheet (no answer key) + Teacher Answer Key
     page.$('download-bundle').click();
+    // The bundle now finishes after async .docx steps (674ad195a5); wait for it.
+    await until(() => page.downloads.length >= 2, 'read-along bundle download');
     expect(page.downloads).toHaveLength(2);
     const zEntries = ZIP.readZip(await blobBytes(page.downloads[1].blob));
     const dec = new TextDecoder('utf-8');

@@ -76,7 +76,7 @@ function _ensureStudentInteractionA11yCss() {
   const R = '[data-student-interaction="true"]';
   const D = ':is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"])';
   const HC = ':is(.theme-contrast,[data-theme="high-contrast"],[data-reading-theme="highContrast"])';
-  const RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])';
+  const RT = ':is(html, body *)[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])';
   const prim = ':is(.bg-indigo-600,.bg-indigo-700,.bg-emerald-600,.bg-amber-600)';
   const surf = ':is(.bg-white,.bg-slate-50,.bg-blue-50,.bg-orange-50,.bg-yellow-50,.bg-green-50,.bg-amber-50,.bg-rose-50,.bg-indigo-100,.bg-slate-200)';
   style.textContent = [
@@ -118,8 +118,8 @@ function _ensureStudentInteractionA11yCss() {
     `${HC} ${R} :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea), html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea) { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }`,
     `${HC} ${R} button:not(${prim}):not(.bg-yellow-400), html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} button:not(${prim}):not(.bg-yellow-400) { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }`,
     `${HC} ${R} button:not(${prim}):not(.bg-yellow-400) *, html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} button:not(${prim}):not(.bg-yellow-400) * { color: #ffff00 !important; }`,
-    `${HC} ${R} :is(${prim},.bg-yellow-400,button[aria-pressed="true"]), html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} :is(${prim},.bg-yellow-400,button[aria-pressed="true"]) { background-color: #ffff00 !important; color: #000000 !important; border: 2px solid #ffff00 !important; }`,
-    `${HC} ${R} :is(${prim},.bg-yellow-400,button[aria-pressed="true"]) *, html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} :is(${prim},.bg-yellow-400,button[aria-pressed="true"]) * { color: #000000 !important; background: transparent !important; }`,
+    `${HC} ${R}${R}${R} :is(${prim},.bg-yellow-400,button[aria-pressed="true"]), html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} :is(${prim},.bg-yellow-400,button[aria-pressed="true"]) { background-color: #ffff00 !important; color: #000000 !important; border: 2px solid #ffff00 !important; }`,
+    `${HC} ${R}${R}${R} :is(${prim},.bg-yellow-400,button[aria-pressed="true"]) *, html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} :is(${prim},.bg-yellow-400,button[aria-pressed="true"]) * { color: #000000 !important; background: transparent !important; }`,
     /* prefers-contrast: more */
     '@media (prefers-contrast: more) {',
     `  :root:not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) ${R} :is([role="dialog"],button,input,select,textarea) { border-width: 2px !important; border-color: #0f172a !important; }`,

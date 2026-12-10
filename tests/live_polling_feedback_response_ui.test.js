@@ -67,7 +67,11 @@ describe('Feedback Response teacher composer runtime', () => {
     expect(host.textContent).toContain('Whole class');
     expect(host.textContent).toContain('Private drafting, teacher-reviewed feedback');
     expect(host.textContent).toContain('Broadcast to 0 guests');
-    expect(host.querySelector('input[type="checkbox"]').checked).toBe(true);
+    // 87e4562163 put a "Project anonymous view" checkbox first; find the feedback toggle by its label.
+    const feedbackToggle = Array.from(host.querySelectorAll('label'))
+      .find(label => label.textContent.includes('Feedback + one revision attempt'))?.querySelector('input[type="checkbox"]');
+    expect(feedbackToggle).toBeTruthy();
+    expect(feedbackToggle.checked).toBe(true);
     const disabledBroadcast = Array.from(host.querySelectorAll('button[disabled]'))
       .find(button => button.textContent.includes('Broadcast to 0 guests'));
     expect(disabledBroadcast).toBeTruthy();

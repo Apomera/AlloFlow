@@ -109,7 +109,8 @@ describe('Teacher Report printing', () => {
     const appPrint = vi.spyOn(window, 'print').mockImplementation(() => {});
     await act(async () => { printButton(report).dispatchEvent(new MouseEvent('click', { bubbles: true })); });
     expect(appPrint).toHaveBeenCalledTimes(1);
-    expect(addToast).toHaveBeenCalledWith(expect.stringMatching(/pop-ups/i), 'error');
+    // 674ad195a5: before giving up, the report is downloaded as printable HTML and the teacher is told so.
+    expect(addToast).toHaveBeenCalledWith(expect.stringMatching(/downloaded a printable HTML report/i), 'info');
   });
 
   it('when no window opens but in-place print runs, no error is shown', async () => {

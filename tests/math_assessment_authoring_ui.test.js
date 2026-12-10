@@ -141,7 +141,22 @@ describe.each([false, true])('assessment authoring keyboard (source=%s)', fromSo
     expect(props.handleMathProblemEdit).toHaveBeenCalledExactlyOnceWith(0, field, expected, step, 'p', 'r');
   });
 
-  it.each(['resource', 'hidden', 'step-change', 'read-only', 'edit-end'])('rejects a delayed result after %s', async change => {
+  // 1f75aef80a: a teacher's open solution edit stays enabled (and visible) when answers are hidden,
+  // so hiding answers no longer cancels it; ending the edit still does.
+  it('keeps a delayed result when answers are hidden during an open teacher edit', async () => {
+    let resolvePrompt;
+    const promptEquation = vi.fn(() => new Promise(resolve => { resolvePrompt = resolve; }));
+    const { MathView } = loadMathView({ fromSource, promptEquation });
+    const props = teacherProps();
+    keyboard(MathView(props), 'Open accessible math keyboard for expression 1 of problem 1').props.onClick();
+    await flush();
+    MathView({ ...props, showMathAnswers: false });
+    resolvePrompt({ latex: 'x^2' });
+    await flush();
+    expect(props.handleMathProblemEdit).toHaveBeenCalledExactlyOnceWith(0, 'step_latex', 'x^2', 0, 'p', 'r');
+  });
+
+  it.each(['resource', 'step-change', 'read-only', 'edit-end'])('rejects a delayed result after %s', async change => {
     let resolvePrompt;
     const promptEquation = vi.fn(() => new Promise(resolve => { resolvePrompt = resolve; }));
     const { MathView } = loadMathView({ fromSource, promptEquation });
@@ -151,7 +166,6 @@ describe.each([false, true])('assessment authoring keyboard (source=%s)', fromSo
     await flush();
     const next = { ...props };
     if (change === 'resource') next.generatedContent = { ...props.generatedContent, id: 'other' };
-    if (change === 'hidden') next.showMathAnswers = false;
     if (change === 'read-only') next.isTeacherMode = false;
     if (change === 'edit-end') next.isMathEditing = () => false;
     if (change === 'step-change') props.generatedContent.data.problems[0].steps[0].explanation = 'Different step';
@@ -161,7 +175,7 @@ describe.each([false, true])('assessment authoring keyboard (source=%s)', fromSo
     expect(props.handleMathProblemEdit).not.toHaveBeenCalled();
   });
 
-  it('uses only the latest repeated keyboard result and cancels hidden-to-shown transitions', async () => {
+  it('uses only the latest repeated keyboard result and cancels edit-closed-then-reopened transitions', async () => {
     const resolvers = [];
     const { MathView } = loadMathView({ fromSource, promptEquation: () => new Promise(resolve => resolvers.push(resolve)) });
     const props = teacherProps();
@@ -176,7 +190,8 @@ describe.each([false, true])('assessment authoring keyboard (source=%s)', fromSo
     expect(props.handleMathProblemEdit).toHaveBeenCalledExactlyOnceWith(0, 'answer', '5/6', null, 'p', 'r');
     props.handleMathProblemEdit.mockClear();
     button.props.onClick(); await flush();
-    MathView({ ...props, showMathAnswers: false });
+    // 1f75aef80a: hiding answers keeps an open edit; closing the edit is the transition that cancels.
+    MathView({ ...props, isMathEditing: () => false });
     MathView(props);
     resolvers[2]({ latex: 'stale' }); await flush();
     expect(props.handleMathProblemEdit).not.toHaveBeenCalled();

@@ -51,6 +51,8 @@ async function render({ saved = null, delayedRead = false, history = [greeting],
   const props = {};
   for (const name of propNames) props[name] = /^(handle|set|generate|stop)/.test(name) ? vi.fn() : /Ref$/.test(name) ? React.createRef() : false;
   Object.assign(props, {
+    // 4486e116ec reads stopPlayback as `typeof props.stopPlayback === 'function' ? ...`, which propNames misses.
+    stopPlayback: vi.fn(),
     t, appId: 'resume-app', studentNickname: 'learner', theme: 'light', isTeacherMode: true,
     ErrorBoundary: ({ children }) => children, CharacterColumn: () => null, HarmonyMeter: () => null,
     studentProjectSettings: {}, generatedContent: { id: 'resume-resource', type: 'persona', data: people },

@@ -1234,7 +1234,8 @@
     "the_awards_were_not_confirmed_92k7lf": "The awards were not confirmed.",
     "token_15735ma": "token",
     "some_students_were_already_awarded_from_this_file_with_dif_1klvg4f": "Some students were already awarded from this file with different points or wording. Nothing was awarded twice.",
-    "roster_csv_exceeds_the_2_mb_safety_limit_16c6kxc": "Roster CSV exceeds the 2 MB safety limit."
+    "roster_csv_exceeds_the_2_mb_safety_limit_16c6kxc": "Roster CSV exceeds the 2 MB safety limit.",
+    "printing_was_blocked_or_unavailable_in_this_browser_l9zl59": "Printing was blocked or unavailable in this browser."
   },
   "patterns": {
     "1_available_16n661b": {

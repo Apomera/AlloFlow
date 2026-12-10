@@ -58,9 +58,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'An ideal gas sample initially at 27 C is heated until the root-mean-square speed of its molecules increases by a factor of 2.0. What is the final Celsius temperature of the gas?',
     '927 C',
     [
-      '54 C (doubles Celsius directly)',
-      '327 C (doubles Kelvin only)',
-      '108 C (quadruples Celsius directly)',
+      '54 C',
+      '327 C',
+      '108 C',
     ],
     'Converting 27 C gives T_1 = 300 K; doubling v_rms = sqrt(3 k_B T / m) requires quadrupling Kelvin temperature to T_2 = 1200 K, which converts back to 1200 - 273 = 927 C.',
     [
@@ -72,9 +72,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'Two separate flasks at identical Kelvin temperature hold oxygen (32 g/mol) and hydrogen (2 g/mol). What is the ratio v_rms(hydrogen) / v_rms(oxygen)?',
     '4.0',
     [
-      '16.0 (unrooted mass ratio)',
-      '2.0 (fourth-root scaling)',
-      '0.25 (inverted speed ratio)',
+      '16.0',
+      '2.0',
+      '0.25',
     ],
     'At equal temperature, v_rms scales inversely as the square root of molar mass: v_rms(H2) / v_rms(O2) = sqrt(32 / 2) = sqrt(16) = 4.0.',
     [
@@ -114,9 +114,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'A sealed tank of volume 0.025 m^3 holds 2.0 mol of an ideal gas at 300 K (using R = 8.31 J/(mol K)). What is the approximate absolute gas pressure inside the tank?',
     '199 kPa',
     [
-      '100 kPa (uses 1.0 mol only)',
-      '49.9 kPa (divides by four)',
-      '399 kPa (doubles mole count)',
+      '100 kPa',
+      '49.9 kPa',
+      '399 kPa',
     ],
     'Applying the ideal gas law P = n R T / V gives (2.0)(8.31)(300) / 0.025 = 4986 / 0.025 = 199,440 Pa, or approximately 199 kPa.',
     [
@@ -128,9 +128,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'An ideal gas initially at 120 kPa, 4.0 L, and 300 K is compressed to 2.0 L while heated to 450 K with no gas leaking. What is the new pressure?',
     '360 kPa',
     [
-      '180 kPa (applies temperature ratio only)',
-      '240 kPa (applies volume compression only)',
-      '90 kPa (inverts volume and temperature)',
+      '180 kPa',
+      '240 kPa',
+      '90 kPa',
     ],
     'From the combined gas law P_2 = P_1 (V_1 / V_2)(T_2 / T_1) = 120 kPa * (4.0 / 2.0) * (450 / 300) = 120 * 2 * 1.5 = 360 kPa.',
     [
@@ -156,9 +156,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'A monatomic ideal gas occupies 0.030 m^3 at an absolute pressure of 200 kPa. What is the total internal thermal energy U of this gas sample?',
     '9000 J',
     [
-      '6000 J (uses PV without 3/2)',
-      '4500 J (uses 3/4 PV factor)',
-      '15,000 J (uses 5/2 PV factor)',
+      '6000 J',
+      '4500 J',
+      '15,000 J',
     ],
     'For a monatomic ideal gas, internal energy equals U = (3/2) n R T = (3/2) P V = 1.5 * (200,000 Pa)(0.030 m^3) = 9000 J.',
     [
@@ -226,9 +226,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'A 0.50 kg aluminum block (c = 900 J/(kg K)) at 100 C is submerged in 1.0 kg of water (c = 4200 J/(kg K)) at 20 C inside a negligible-mass insulated calorimeter. What is the approximate equilibrium temperature?',
     '27.7 C',
     [
-      '60.0 C (unweighted temperature midpoint)',
-      '73.3 C (weights mass ratio only)',
-      '35.0 C (ignores specific heat difference)',
+      '60.0 C',
+      '73.3 C',
+      '35.0 C',
     ],
     'Setting heat lost equal to heat gained: (0.50)(900)(100 - T_f) = (1.0)(4200)(T_f - 20) -> 450(100 - T_f) = 4200(T_f - 20) -> 4650 T_f = 129,000 -> T_f = 27.7 C.',
     [
@@ -268,9 +268,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'An idealized reversible heat engine operates between a hot reservoir at 600 K and a cold reservoir at 300 K. If it absorbs 800 J from the hot reservoir per cycle, what is the maximum possible net work output per cycle?',
     '400 J',
     [
-      '800 J (assumes 100% thermal conversion)',
-      '200 J (halves the Carnot efficiency)',
-      '600 J (uses 75% efficiency ceiling)',
+      '800 J',
+      '200 J',
+      '600 J',
     ],
     'The Carnot ceiling efficiency is e_max = 1 - T_C / T_H = 1 - 300 / 600 = 0.50 (50%); therefore maximum work per cycle is W_max = 0.50 * 800 J = 400 J.',
     [
@@ -282,9 +282,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'A household refrigerator removes 500 J of thermal energy from its cold interior each cycle while requiring 200 J of electrical work input. How much thermal energy must it exhaust into the kitchen?',
     '700 J',
     [
-      '300 J (subtracts work from cold heat)',
-      '500 J (ignores electrical work input)',
-      '200 J (exhausts only electrical work)',
+      '300 J',
+      '500 J',
+      '200 J',
     ],
     'By First Law conservation over a complete cycle (dU = 0), heat exhausted to the warm room equals heat extracted from the cold interior plus external work input: Q_H = Q_C + W = 500 J + 200 J = 700 J.',
     [
@@ -310,9 +310,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'A monatomic ideal gas undergoes an isochoric (constant-volume) process in which 3600 J of thermal energy enters the gas. What are the work W done ON the gas and the change in internal energy dU?',
     'W = 0 J and dU = +3600 J',
     [
-      'W = -3600 J and dU = 0 J (treats as isothermal)',
-      'W = +3600 J and dU = +7200 J (double counts heat)',
-      'W = -1800 J and dU = +1800 J (splits heat equally)',
+      'W = -3600 J and dU = 0 J',
+      'W = +3600 J and dU = +7200 J',
+      'W = -1800 J and dU = +1800 J',
     ],
     'Because volume does not change (dV = 0), mechanical work W = -P dV = 0 J; by the First Law dU = Q + W, all 3600 J of entering thermal energy increases internal energy directly (dU = +3600 J).',
     [
@@ -392,9 +392,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     ]),
   item(9, '9.4', 'SP1', 'moderate', 'interpret',
     'Starting from the same state (P_0, V_0), identical monatomic ideal gas samples expand to 2 V_0: Sample 1 expands isothermally and Sample 2 expands adiabatically. Which sample ends at lower pressure and does less work BY the gas?',
-    'Sample 2 (adiabatic expansion)',
+    'Sample 2',
     [
-      'Sample 1 (isothermal expansion drops faster)',
+      'Sample 1',
       'Both end at the same pressure because final volume is 2 V_0',
       'Sample 2 ends at lower pressure but does more work BY the gas',
     ],
@@ -408,9 +408,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'A metal bar of thermal conductivity k = 200 W/(m K), cross-sectional area A = 0.0050 m^2, and length L = 0.40 m bridges two reservoirs differing by 80 K. What is the steady-state heat conduction rate Q / dt?',
     '200 W',
     [
-      '80 W (omits dividing by 0.40 m)',
-      '400 W (doubles area factor)',
-      '50 W (multiplies by L instead of dividing)',
+      '80 W',
+      '400 W',
+      '50 W',
     ],
     'By Fourier conduction law, steady-state thermal power equals Q / dt = k A dT / L = (200)(0.0050)(80) / 0.40 = 80 / 0.40 = 200 W.',
     [
@@ -422,9 +422,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'Two identical rods conduct heat at rate P_0 when placed side by side (in parallel) between 100 C and 0 C reservoirs. If the same two rods are joined end to end (in series) between the same reservoirs, what is the new steady-state conduction rate?',
     'P_0 / 4',
     [
-      'P_0 / 2 (accounts for length doubling only)',
-      'P_0 (unchanged total metal mass)',
-      '2 P_0 (reverses series and parallel)',
+      'P_0 / 2',
+      'P_0',
+      '2 P_0',
     ],
     'Moving from parallel (area 2A, length L -> rate ~ 2A/L) to series (area A, length 2L -> rate ~ A/(2L)) cuts the geometric factor A/L by a factor of 4, yielding P_0 / 4.',
     [
@@ -464,9 +464,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'Rod X (conductivity k) and Rod Y (conductivity 3k) have identical lengths and cross-sectional areas and are joined end-to-end in steady-state thermal contact between 100 C (free end of X) and 20 C (free end of Y). What is the temperature at the junction?',
     '40 C',
     [
-      '60 C (assumes midpoint temperature)',
-      '80 C (assigns larger drop to higher k)',
-      '50 C (uses 2-to-1 ratio instead of 3-to-1)',
+      '60 C',
+      '80 C',
+      '50 C',
     ],
     'In steady state, heat flow rate is identical through both rods: k A (100 - T_j) / L = 3k A (T_j - 20) / L -> 100 - T_j = 3 T_j - 60 -> 4 T_j = 160 -> T_j = 40 C (closer to the high-k reservoir).',
     [
@@ -492,9 +492,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'A window pane of area 1.5 m^2 and thickness 6.0 mm (k = 0.80 W/(m K)) separates a 22 C room from 2 C outdoor air. How much thermal energy conducts through the glass in 10 seconds?',
     '40,000 J',
     [
-      '4000 J (computes one-second power only)',
-      '20,000 J (uses half the temperature gap)',
-      '6670 J (divides by 6 instead of 0.006 m)',
+      '4000 J',
+      '20,000 J',
+      '6670 J',
     ],
     'Heat conduction power is P = k A dT / L = (0.80)(1.5)(20) / 0.0060 = 24 / 0.0060 = 4000 W; over 10 seconds, total energy transferred is Q = P t = 4000 * 10 = 40,000 J.',
     [
@@ -508,9 +508,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'Two small point charges q_1 = +4.0 uC and q_2 = +6.0 uC are held 0.30 m apart in air (k = 9.0e9 N m^2 / C^2). What is the magnitude of the electrostatic force between them?',
     '2.4 N',
     [
-      '0.72 N (forgets to square distance r)',
-      '7.2 N (drops micro-coulomb decimal)',
-      '0.80 N (divides by 0.90 instead of 0.09)',
+      '0.72 N',
+      '7.2 N',
+      '0.80 N',
     ],
     'By Coulomb inverse-square force law, F = k |q_1 q_2| / r^2 = (9.0e9)(4.0e-6)(6.0e-6) / (0.30)^2 = 0.216 / 0.09 = 2.4 N.',
     [
@@ -522,9 +522,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'Two point charges exert force F_0 on each other at separation d. If one charge doubles, the other triples, and their separation triples to 3d, what is the new electrostatic force magnitude?',
     '(2/3) F_0',
     [
-      '2 F_0 (forgets to square 3d separation)',
-      '(1/3) F_0 (doubles only one charge)',
-      '6 F_0 (omits separation increase)',
+      '2 F_0',
+      '(1/3) F_0',
+      '6 F_0',
     ],
     'Scaling Coulomb Law F ~ q_1 q_2 / r^2 gives (2 * 3) / 3^2 = 6 / 9 = 2/3, so the new force magnitude equals (2/3) F_0.',
     [
@@ -550,9 +550,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'Charge +q sits at x = 0 and charge +4q sits at x = 6.0 m. At what position x between them can a third charge q_3 remain in electrostatic equilibrium with zero net force?',
     'x = 2.0 m',
     [
-      'x = 1.2 m (uses linear distance ratio)',
-      'x = 3.0 m (places charge at midpoint)',
-      'x = 4.0 m (places closer to larger charge)',
+      'x = 1.2 m',
+      'x = 3.0 m',
+      'x = 4.0 m',
     ],
     'Equating opposing force magnitudes gives k q |q_3| / x^2 = k (4q) |q_3| / (6 - x)^2 -> (6 - x) / x = sqrt(4) = 2 -> 6 - x = 2x -> x = 2.0 m (closer to the smaller charge).',
     [
@@ -578,9 +578,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'Three identical isolated metal spheres initially carry +12 uC, -6 uC, and 0 uC. All three are touched together simultaneously and then separated. What is the final charge on each sphere?',
     '+2 uC',
     [
-      '+6 uC (omits dividing by three spheres)',
-      '+3 uC (divides by only two charged spheres)',
-      '0 uC (assumes grounding neutralizes spheres)',
+      '+6 uC',
+      '+3 uC',
+      '0 uC',
     ],
     'Total charge is conserved: Q_total = +12 - 6 + 0 = +6 uC. Because all three identical conducting spheres touch simultaneously, total charge splits equally into +6 / 3 = +2 uC on each sphere.',
     [
@@ -620,9 +620,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'During a triboelectric rubbing experiment, a plastic rod acquires a net charge of -3.2 nC. How many excess electrons were transferred onto the rod (e = 1.6e-19 C)?',
     '2.0e10 electrons',
     [
-      '5.1e-28 electrons (multiplies charge by e)',
-      '2.0e19 electrons (drops nano-coulomb prefix)',
-      '5.0e9 electrons (divides by 6.4e-19 C)',
+      '5.1e-28 electrons',
+      '2.0e19 electrons',
+      '5.0e9 electrons',
     ],
     'Charge quantization Q = N e yields N = |Q| / e = 3.2e-9 C / 1.6e-19 C = 2.0e10 excess electrons transferred onto the rod.',
     [
@@ -648,9 +648,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'What is the magnitude of the electric field at a distance of 0.50 m from an isolated point charge Q = +5.0 nC?',
     '180 N/C',
     [
-      '90 N/C (divides by 0.50 without squaring)',
-      '360 N/C (doubles the field numerator)',
-      '45 N/C (divides by four extra times)',
+      '90 N/C',
+      '360 N/C',
+      '45 N/C',
     ],
     'Point-charge electric field magnitude is E = k |Q| / r^2 = (9.0e9)(5.0e-9) / (0.50)^2 = 45 / 0.25 = 180 N/C, pointing radially outward.',
     [
@@ -662,9 +662,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'At point P, charge 1 produces an electric field of 300 N/C due east and charge 2 produces an electric field of 400 N/C due north. What is the magnitude of the net electric field at point P?',
     '500 N/C',
     [
-      '700 N/C (adds perpendicular magnitudes linearly)',
-      '100 N/C (subtracts perpendicular magnitudes)',
-      '350 N/C (averages the two field values)',
+      '700 N/C',
+      '100 N/C',
+      '350 N/C',
     ],
     'Because electric field is a vector, perpendicular components combine via the Pythagorean theorem: E_net = sqrt(300^2 + 400^2) = sqrt(250,000) = 500 N/C.',
     [
@@ -704,9 +704,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'Two large parallel conducting plates separated by 4.0 cm are maintained at a potential difference of 240 V. What is the magnitude of the uniform electric field between the plates?',
     '6000 V/m',
     [
-      '60 V/m (keeps separation in centimeters)',
-      '9.6 V/m (multiplies voltage by distance)',
-      '3000 V/m (divides by twice the gap)',
+      '60 V/m',
+      '9.6 V/m',
+      '3000 V/m',
     ],
     'In a uniform parallel-plate field, electric field magnitude equals E = |dV| / d = 240 V / 0.040 m = 6000 V/m (equivalently 6000 N/C).',
     [
@@ -746,9 +746,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'How much kinetic energy does a helium nucleus (charge +2e) gain when accelerated from rest through a potential difference of -400 V?',
     '800 eV',
     [
-      '400 eV (assumes single elementary charge e)',
-      '200 eV (divides voltage by charge factor 2)',
-      '1600 eV (squares charge factor to 4)',
+      '400 eV',
+      '200 eV',
+      '1600 eV',
     ],
     'By conservation of electric energy, kinetic energy gain equals dK = -dU = -q dV = -(+2e)(-400 V) = +800 eV (equivalently 1.28e-16 J).',
     [
@@ -774,9 +774,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'Three identical charges +q are assembled one by one from infinity onto the vertices of an equilateral triangle of side a. What is the total electric potential energy of the final three-charge configuration?',
     '3 k q^2 / a',
     [
-      'k q^2 / a (counts only one pair interaction)',
-      '6 k q^2 / a (double-counts every pair)',
-      '2 k q^2 / a (omits third pair edge)',
+      'k q^2 / a',
+      '6 k q^2 / a',
+      '2 k q^2 / a',
     ],
     'Summing over all distinct charge pairs in a triangle counts exactly 3 pairs (1-2, 1-3, and 2-3), each contributing k q^2 / a, for a total assembly energy of 3 k q^2 / a.',
     [
@@ -788,9 +788,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'Point P lies 0.30 m from a +6.0 nC charge and 0.30 m from a -3.0 nC charge. Taking V = 0 at infinity, what is the net electric potential V at point P?',
     '+90 V',
     [
-      '+270 V (adds magnitudes without negative sign)',
-      '+180 V (uses +6.0 nC charge alone)',
-      '+300 V (divides by r^2 instead of r)',
+      '+270 V',
+      '+180 V',
+      '+300 V',
     ],
     'Electric potential is a signed scalar that adds algebraically: V = k(q_1 + q_2) / r = (9.0e9)(6.0e-9 - 3.0e-9) / 0.30 = 27 / 0.30 = +90 V.',
     [
@@ -844,9 +844,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'A proton (m = 1.67e-27 kg, q = 1.6e-19 C) starts from rest at a +500 V plate and accelerates to a grounded 0 V plate in vacuum. What is its approximate final speed?',
     '3.1e5 m/s',
     [
-      '9.6e10 m/s (forgets to take square root)',
-      '2.2e5 m/s (omits factor of 2 in KE)',
-      '1.5e5 m/s (halves the final speed)',
+      '9.6e10 m/s',
+      '2.2e5 m/s',
+      '1.5e5 m/s',
     ],
     'Setting (1/2) m v^2 = q dV gives v = sqrt(2 q dV / m) = sqrt(2 * 1.6e-19 * 500 / 1.67e-27) = sqrt(9.58e10) = 3.10e5 m/s.',
     [
@@ -858,9 +858,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'A parallel-plate capacitor has plate area A = 0.020 m^2, plate spacing d = 1.0 mm, and is completely filled with a dielectric of constant kappa = 4.0 (eps_0 = 8.85e-12 F/m). What is its capacitance?',
     '7.08e-10 F',
     [
-      '1.77e-10 F (omits dielectric constant kappa)',
-      '4.43e-11 F (divides by kappa instead of multiplying)',
-      '7.08e-13 F (forgets millimeter-to-meter conversion)',
+      '1.77e-10 F',
+      '4.43e-11 F',
+      '7.08e-13 F',
     ],
     'Parallel-plate capacitance scales linearly with kappa and area: C = kappa eps_0 A / d = (4.0)(8.85e-12)(0.020) / 0.0010 = 7.08e-10 F (708 pF).',
     [
@@ -872,9 +872,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'A 20 uF capacitor is fully charged across a 12 V battery. How much electrical energy is stored inside the capacitor?',
     '1.44 mJ',
     [
-      '2.88 mJ (omits the 1/2 factor in energy)',
-      '0.24 mJ (forgets to square the voltage V)',
-      '0.12 mJ (computes 1/2 C V without squaring)',
+      '2.88 mJ',
+      '0.24 mJ',
+      '0.12 mJ',
     ],
     'Stored capacitor electrostatic field energy equals U_C = (1/2) C V^2 = 0.5 * (20e-6 F)(12 V)^2 = 1.44e-3 J, or 1.44 mJ.',
     [
@@ -928,9 +928,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'A tiny charged dust speck (mass 2.0e-6 kg, charge +4.0 uC) is released from rest inside a uniform 500 V/m electric field in zero gravity. What kinetic energy has it gained after moving 0.25 m along the field?',
     '5.0e-4 J',
     [
-      '2.0e-3 J (omits the 0.25 m displacement)',
-      '2.5e-4 J (includes spurious factor of 1/2)',
-      '1.25e-4 J (squares the 0.25 m distance)',
+      '2.0e-3 J',
+      '2.5e-4 J',
+      '1.25e-4 J',
     ],
     'Work done by the uniform electric field converts directly to kinetic energy: dK = q E d = (4.0e-6 C)(500 N/C)(0.25 m) = 5.0e-4 J (0.50 mJ).',
     [
@@ -956,9 +956,9 @@ const PHYSICS_2_ITEMS_U9_U10 = [
     'A proton starts far away with kinetic energy K_0 and heads straight toward a fixed nucleus of charge +Q. What is its distance of closest approach r_min?',
     'k e Q / K_0',
     [
-      'sqrt(k e Q / K_0) (takes square root from force law)',
-      'k e Q / (2 K_0) (adds spurious factor of 1/2)',
-      '2 k e Q / K_0 (doubles potential energy)',
+      'sqrt(k e Q / K_0)',
+      'k e Q / (2 K_0)',
+      '2 k e Q / K_0',
     ],
     'At closest approach the proton momentarily stops (K = 0), so conservation of energy K_0 = U_E = k e Q / r_min solves directly to r_min = k e Q / K_0.',
     [

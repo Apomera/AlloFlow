@@ -202,7 +202,7 @@ const PATCHES = {
       choices: [
         'Correct each accent difference in the learner’s speech with equal attention, including those that do not matter.',
         'Prioritize the final-consonant contrasts affecting meaning through perception and production work, respecting accent.',
-        'Ignore listener difficulty with final consonants, since accent is part of identity and should be left alone.',
+        'Ignore listener difficulty with final-consonant contrasts, since accent is part of identity and should be left alone.',
         'Assign silent tasks until the learner’s pronunciation matches a native model, avoiding listener confusion.',
       ],
       choiceRationales: [
@@ -237,7 +237,7 @@ const PATCHES = {
     },
     'esol5362-b2-069': {
       choices: [
-        'Elicit the written source-based historical argument, scoring content and academic language criteria against the target.',
+        'Elicit the written source-based historical argument, scoring content and disciplinary language criteria against the target.',
         'Use an isolated word-matching quiz on the history vocabulary that appears in the source-based argument readings.',
         'Measure silent reading speed on a textbook chapter as the main outcome for the historical argument writing task.',
         'Ask students to rate how much they enjoyed the history unit and use the ratings as evidence of argument writing.',
@@ -270,7 +270,7 @@ const PATCHES = {
       choices: {
         0: 'Compare only the selected group’s post-intervention attendance against that peak flu month and attribute all gains to counseling.',
         1: 'Keep the single flu-month cutoff but shorten the intervention window so attendance rebounds before seasonal illness shifts again.',
-        3: 'Drop students whose attendance improves early in the semester and count only remaining participants when evaluating program effects.',
+        3: 'Drop students whose attendance improves early in the semester and evaluate program effects on the participants who remain.',
       },
       choiceRationales: {
         0: 'Not the best answer. Comparing post-intervention attendance to a single extreme flu month mistakes natural regression to the mean and seasonal recovery for an intervention effect. Recheck the scenario\'s purpose, evidence, student access, professional role, and safest appropriate next step.',

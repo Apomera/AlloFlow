@@ -2402,11 +2402,27 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
             if (_w22.reflow320 && _w22.reflow320.passed === false) {
               _wcag22Entries.push({ text: `MODERATE (WCAG 2.2 1.4.10 Reflow): Page overflows horizontally by ${_w22.reflow320.overflowPx}px at 320px viewport — wrap wide tables in overflow-x:auto containers and avoid fixed pixel widths`, axeId: null, nodes: 1, nodeHtmls: [], snippet: null });
             }
+            // (2026-12-10) Each probe finding names the elements that failed, and routes to the fragment that holds
+            // them when every one is located. Before, the fixer got a bare count ("1 element(s) clip text") and
+            // had to guess which element to change (keyless pilot, three documents).
+            const _w22Entries = (line, count, samples, describe) => {
+              const list = Array.isArray(samples) ? samples.filter(Boolean) : [];
+              const named = list.map(describe).filter(Boolean);
+              const text = named.length ? `${line} Affected: ${named.join('; ')}${count > list.length ? `; and ${count - list.length} more` : ''}` : line;
+              const snippets = list.map((sm) => String((sm && sm.label) || '').trim());
+              if (!list.length || count > list.length || snippets.some((sn) => sn.length < 8)) {
+                return [{ text, axeId: null, nodes: count, nodeHtmls: [], snippet: null }];
+              }
+              return snippets.map((sn) => ({ text, axeId: null, nodes: count, nodeHtmls: [], snippet: sn }));
+            };
+            const _w22Name = (sm) => `${sm.openTag || '<' + (sm.tag || 'element') + '>'}${sm.label ? ' "' + sm.label + '"' : ''}`;
             if (_w22.textSpacing && _w22.textSpacing.passed === false) {
-              _wcag22Entries.push({ text: `MODERATE (WCAG 2.2 1.4.12 Text Spacing): ${_w22.textSpacing.clippedCount} element(s) clip text under expanded line/letter/word spacing — remove fixed heights with overflow:hidden`, axeId: null, nodes: _w22.textSpacing.clippedCount, nodeHtmls: [], snippet: null });
+              _wcag22Entries.push(..._w22Entries(`MODERATE (WCAG 2.2 1.4.12 Text Spacing): ${_w22.textSpacing.clippedCount} element(s) clip text under expanded line/letter/word spacing — remove fixed heights with overflow:hidden.`,
+                _w22.textSpacing.clippedCount, _w22.textSpacing.samples, (sm) => `${_w22Name(sm)} (clipped ${sm.axis || 'box'})`));
             }
             if (_w22.targetSize && _w22.targetSize.passed === false) {
-              _wcag22Entries.push({ text: `MODERATE (WCAG 2.2 2.5.8 Target Size): ${_w22.targetSize.undersizedCount} standalone interactive control(s) measure below 24x24px — add min-width/min-height or padding`, axeId: null, nodes: _w22.targetSize.undersizedCount, nodeHtmls: [], snippet: null });
+              _wcag22Entries.push(..._w22Entries(`MODERATE (WCAG 2.2 2.5.8 Target Size): ${_w22.targetSize.undersizedCount} standalone interactive control(s) measure below 24x24px — add min-width/min-height or padding.`,
+                _w22.targetSize.undersizedCount, _w22.targetSize.samples, (sm) => `${_w22Name(sm)} (${sm.width}x${sm.height}px)`));
             }
           }
           const _fixEntries = []
@@ -2706,7 +2722,8 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
               if (addToast) addToast(_alloW2T("doc_pipeline.ui.fix_pass_made_things_worse_reverted", "⚠️ Fix pass {v1} made things worse — reverted, stopping", { v1: fixPass + 1 }), 'info');
               break;
             }
-            warnLog(`[Auto-fix] Pass ${fixPass + 1} REGRESSED (${_why}; AI: ${bestAiScore}→${newAiScore}, axe: ${bestAxeViolations}→${newAxeViolations}, EA: ${bestEaFailures}→${newEaFailures}) — REVERTED, retrying`);
+            // (2026-12-10) "retrying" was printed on the last pass too, when nothing was left to retry.
+            warnLog(`[Auto-fix] Pass ${fixPass + 1} REGRESSED (${_why}; AI: ${bestAiScore}→${newAiScore}, axe: ${bestAxeViolations}→${newAxeViolations}, EA: ${bestEaFailures}→${newEaFailures}) — REVERTED, ${fixPass + 1 < maxFixPasses ? 'retrying' : 'no fix pass left, keeping the earlier version'}`);
             if (addToast) addToast(_alloW2T("doc_pipeline.ui.fix_pass_made_things_worse_reverted_2", "⚠️ Fix pass {v1} made things worse — reverted, retrying", { v1: fixPass + 1 }), 'info');
             continue;
           }
@@ -3525,8 +3542,11 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
                   const _ff = await extractPdfFormFieldsDeterministic(_base64, { consent: false });
                   if (_ff && Array.isArray(_ff.fields) && _ff.fields.length) {
                     const _fieldLines = _ff.fields.slice(0, 60).map((f) => `- [p${f.page || '?'}] ${f.type || 'field'}: ${f.label || f.name || 'unlabelled'}${Array.isArray(f.options) && f.options.length ? ' (' + f.options.slice(0, 8).join(', ') + ')' : ''}`);
-                    window.__alloExtractedFormFieldSummary = { count: _ff.fields.length, hasSignatures: Boolean(_ff.hasSignatures), suppressedForConsent: _ff.suppressedForConsent !== false };
-                    extractedText = extractedText + '\n\n[Interactive PDF Form Fields — preserve as labelled accessible HTML form controls (values intentionally omitted for privacy)]:\n' + _fieldLines.join('\n');
+                    // (2026-12-10) The field list is kept beside the text, not appended to it. Appended, it reached no
+                    // prompt, and every later step read it as the document's own words: the coverage check counted
+                    // "topmostsubform", "f1_01" and the bracketed instruction as text missing from the output (Form
+                    // 1040: recall 0.74, about 0.98 without it), and a text fallback would have printed it.
+                    window.__alloExtractedFormFieldSummary = { count: _ff.fields.length, hasSignatures: Boolean(_ff.hasSignatures), suppressedForConsent: _ff.suppressedForConsent !== false, fieldLines: _fieldLines };
                   }
                 }
               } catch (_) {}
@@ -5298,7 +5318,7 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
       const _sourceHeadingsDirective = (_sourceStruct && _sourceStruct.hasTags && _outlineHeadings.length > 0)
         ? (() => {
             const outline = _untrustedPromptDataBlock('SOURCE TAG TREE HEADING OUTLINE', _outlineHeadings.slice(0, 30).map(h => `  H${_outlineLevel(h)}: ${(h.text || '').slice(0, 150)}`).join('\n'));
-            return `\n\n═══ SOURCE TAG TREE — PRESERVE THESE HEADING LEVELS ═══\nThis PDF ships a logical structure tree. The headings below were extracted directly from the source's tags. When you emit h1/h2/h3 blocks, MATCH these levels exactly — do not re-infer from font size or visual weight. If a heading in the outline below is missing from your output, the document loses structure that the source explicitly encoded.\n${_outlineNote}\n${outline}\n═══════════════════════════════════════════════════\n`;
+            return `\n\n═══ SOURCE TAG TREE — PRESERVE THESE HEADING LEVELS ═══\nThis PDF ships a logical structure tree. The headings below were extracted directly from the source's tags. Use these levels as the outline — do not re-infer from font size or visual weight. Precedence when rules collide: never skip a level; if the outline skips one or goes deeper than the block types allow, move that heading up to the nearest valid level. Outline entries that are only pieces of the document title (already in the banner) are not separate headings: fold them into the banner title, and if the remaining outline would then start below h2, raise every remaining heading by the same amount so the first section is an h2. Any other heading in the outline that is missing from your output loses structure the source explicitly encoded.\n${_outlineNote}\n${outline}\n═══════════════════════════════════════════════════\n`;
           })()
         : '';
       const _inRangeFilter = (arr) => {
@@ -5361,6 +5381,7 @@ BLOCK TYPES:
 - {"type":"h1","text":"Title","id":"slug-id"} — ONE per document only (WCAG 2.4.2: page titled). If you emitted a banner with a title, do NOT repeat that title as an h1 block: the banner is the h1
 - {"type":"h2","text":"Section Title","id":"slug-id"} — major sections. Headings MUST NOT skip levels (no h1→h3)
 - {"type":"h3","text":"Subsection Title","id":"slug-id"} — subsections under h2
+- {"type":"h4","text":"Sub-subsection Title","id":"slug-id"} — only under an h3
 - {"type":"p","text":"Full paragraph text with <strong>bold</strong> and <em>italic</em> and <a href='url'>descriptive link text</a>"}
 - {"type":"ul","items":["item 1","item 2"]} — unordered lists (use for bullet points)
 - {"type":"ol","items":["step 1","step 2"]} — ordered lists (use for numbered sequences)
@@ -5373,7 +5394,7 @@ ACCESSIBILITY RULES (WCAG 2.2 AA):
 - Include EVERY piece of content from the document. Do NOT summarize or omit.
 - Preserve the LOGICAL reading order (which may differ from visual layout).
   For multi-column layouts: determine the intended reading sequence, don't just read left-to-right across columns.
-- Heading hierarchy MUST be sequential: h1 → h2 → h3. Never skip a level.
+- Heading hierarchy MUST be sequential: h1 → h2 → h3 → h4. Never skip a level.
   If a line of bold or larger text LABELS the block that follows it — a section or subsection title, a
   numbered outline heading (e.g. "1. Background", "2. Method"), or a short category label (e.g.
   "Screening", "Eligibility") standing on its own line — promote it to a real heading at the correct
@@ -5468,6 +5489,7 @@ Return ONLY a JSON array: [{"type":"...","text":"..."}, ...]`;
             if (_pl.removed.length) { _legendRepairedBlocks = _pl.blocks; warnLog('[PDF Fix] removed ' + _pl.removed.length + ' printed page label(s) transcribed as paragraphs'); }
           } catch (_plErr) { try { window.__alloPageFurniture = null; } catch (_) {} }
           bodyContent = _stripJsonWrapperArtifacts(renderJsonToHtml(_legendRepairedBlocks));
+          try { const _ll = _alloRestoreListLetters(bodyContent, extractedText); if (_ll.restored) { bodyContent = _ll.html; warnLog('[PDF Fix] restored the printed letters of ' + _ll.restored + ' lettered list(s)'); } } catch (_llErr) { warnLog('[PDF Fix] list-letter pass skipped: ' + (_llErr && _llErr.message)); }
           warnLog(`[PDF Fix] JSON pipeline: ${_legendRepairedBlocks.length} blocks rendered (${_legendRepairedBlocks.length - blocks.length === 0 ? 'no legend repairs' : 'legend repair applied'})`);
         } catch(jsonErr) {
           // Fallback: direct HTML generation if JSON parsing fails
@@ -5867,6 +5889,7 @@ Return ONLY a JSON array: [{"type":"...","text":"..."}, ...]`;
         } catch (_pfErr) { window.__alloPageFurniture = null; warnLog('[PDF Fix] page-furniture pass skipped: ' + (_pfErr && _pfErr.message)); }
 
         bodyContent = _stripJsonWrapperArtifacts(renderJsonToHtml(allBlocks));
+        try { const _ll = _alloRestoreListLetters(bodyContent, extractedText); if (_ll.restored) { bodyContent = _ll.html; warnLog('[PDF Fix] restored the printed letters of ' + _ll.restored + ' lettered list(s)'); } } catch (_llErr) { warnLog('[PDF Fix] list-letter pass skipped: ' + (_llErr && _llErr.message)); }
         warnLog(`[PDF Fix] JSON pipeline (chunked): ${allBlocks.length} blocks rendered`);
 
         // ── Chunk retry function (exposed on window) ──

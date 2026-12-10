@@ -150,6 +150,7 @@ describe('Live Class Share — URL privacy, STUN default, and district TURN', ()
     expect(parsed).toEqual({
       code: 'K7M4P',
       secret: 'AbCdEfGhIjKlMnOpQrSt1234',
+      teacherPublicKey: '', // fec534c0da: optional E2EE teacher key (tk=); none in this link
       matchmakerUrl: 'wss://match.school.edu/ws',
       pinRequired: true,
       allowFirstNames: false
@@ -307,8 +308,9 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
     expect(anti).toContain('{!hasSelectedRole && hasSelectedMode && !liveShareStudentParams && (');
     expect(anti).toContain('{isBotVisible && !_remediationMode && !liveShareStudentParams && (');
     expect(screens).toContain('data-session-start-live-share');
-    expect(screens).toContain('Live, right now');
-    expect(screens).toContain('Later, on their own');
+    // 674ad195a5 folded the "Live, right now" / "Later" sections into one "Other ways" disclosure.
+    expect(screens).toContain('data-session-start-other-ways="true"');
+    expect(screens).toContain("_alloS2T('session.other_ways_summary', 'Other ways to teach live or share')");
   });
 
   it('formats CSV response exports cleanly and neutralizes spreadsheet formula injection', () => {
@@ -1310,8 +1312,11 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
 
     // 6. Share Chooser modal includes Dark & High-Contrast CSS rules
     const coldSrc = readFileSync(resolve('view_cold_path_screens_source.jsx'), 'utf8');
-    expect(coldSrc).toContain('.theme-dark [data-session-start-dialog="true"]');
-    expect(coldSrc).toContain('.theme-contrast [data-session-start-dialog="true"]');
+    // 07ab565373: the rules are built from shared theme selectors that include .theme-dark / .theme-contrast.
+    expect(coldSrc).toContain(`const darkSel = ':is(.dark,.theme-dark,`);
+    expect(coldSrc).toContain(`const hcSel = ':is(.theme-contrast,`);
+    expect(coldSrc).toContain('html${darkSel} [data-session-start-dialog="true"]{background-color:#0f172a');
+    expect(coldSrc).toContain('html${hcSel} [data-session-start-dialog="true"]{background-color:#000000');
   });
 
   it('supports Short-Answer Exit Ticket Pulse over DTLS + CSV unwrap, prunes stale ghost peers on student refresh, recalls student codename/PIN in sessionStorage, and exposes Copy invite with PIN', async () => {

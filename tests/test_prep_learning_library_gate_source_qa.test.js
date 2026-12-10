@@ -6,7 +6,9 @@ const source = fs.readFileSync(resolve(process.cwd(), 'test_prep_hub_source.jsx'
 
 describe('Test Prep learning-library load gate source QA', () => {
   it('gates network work behind an open Learning library tab and retains successful same-identity data', () => {
-    expect(source).toContain("if (!isOpen || tab !== 'library' || !selectedPack) return undefined;");
+    // 1f75aef80a also loads the library for Practice references/feedback and Progress analytics.
+    expect(source).toContain("const needsLibraryInProgress = tab === 'progress' && progressAnalytics.attemptCount > 0;");
+    expect(source).toContain("if (!isOpen || (tab !== 'library' && !needsLibraryInPractice && !needsLibraryInProgress) || !selectedPack) return undefined;");
     expect(source).toContain("learningLibraryState.status === 'ready' && learningLibraryState.payload) return undefined;");
     expect(source).toContain("if (packManifestStatus === 'idle' || packManifestStatus === 'loading') return undefined;");
     expect(source).toContain("setLearningLibraryState({ identity: requestIdentity, status: 'ready', payload: catalog });");
@@ -22,7 +24,9 @@ describe('Test Prep learning-library load gate source QA', () => {
     expect(source).toContain('Open topic drills');
     expect(source).toContain("['quick-reference', 'Quick reference']");
     expect(source).toContain("libraryMode === 'quick-reference'");
-    expect(source).toContain('AP Statistics quick reference');
+    // 1f75aef80a titles the sheet from the selected pack instead of hardcoding AP Statistics.
+    expect(source).toContain('{(selectedPack.shortTitle || selectedPack.title || _alloE2T("test_prep.ui.pack", "Pack")) + (" " + _alloE2T("test_prep.ui.quick_reference", "quick reference"))}');
+    expect(source).not.toContain('AP Statistics quick reference');
     expect(source).toContain('Read reference aloud');
   });
 

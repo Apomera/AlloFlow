@@ -65,6 +65,9 @@ async function openReadAlongPage() {
     'packets_reopen.js',
     'packets_handoff.js',
     'packets_zip.js',
+    // The page lazy-loads these for the bundle (.docx parts); the real site serves them, so load them up front.
+    'packets_docx.js',
+    'packets-print-cards.js',
     'packets-read-along.js',
   ];
   for (const src of scripts) w.eval(read(src));
@@ -85,6 +88,8 @@ async function openVocabPage() {
     'tests/fixtures/packets_vocab_bank_fixture.js', 'word_sounds_symbols_en.js',
     'word_picture_matcher.js', 'word_sounds_packet_builder.js', 'packets_vocab_media.js',
     'packet_vocab_builder.js', 'packets-print-cards.js', 'packets_word_starters.js',
+    // Lazy-loaded by the bundle for its .docx parts on the real site.
+    'packets_docx.js',
     'packets-vocab.js',
   ];
   const dom = new JSDOM(read('packets-vocab.html'), {
@@ -239,7 +244,8 @@ describe('Wave 5: Read-Along Printable Student Worksheet (buildReadAlongWorkshee
     const teacherHtml = api.buildReadAlongWorksheetHtml(opts);
     // Strict zero-network CSP & monochrome CSS
     expect(teacherHtml).toContain('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">');
-    expect(teacherHtml).toContain('@page{margin:12mm}');
+    // A letter/A4 page-size choice was added to the rule; the 12mm margin is the pinned property.
+    expect(teacherHtml).toMatch(/@page\{size:(?:letter|A4);margin:12mm\}/);
     const styleMatch = /<style>([\s\S]*?)<\/style>/.exec(teacherHtml);
     expect(styleMatch).toBeTruthy();
     const hexColors = styleMatch[1].match(/#[0-9a-fA-F]{3,8}\b/g) || [];
@@ -263,7 +269,9 @@ describe('Wave 5: Read-Along Printable Student Worksheet (buildReadAlongWorkshee
     // Part 2 includes safe data:image/svg+xml and strips https:// URL
     const supImgs = [...doc.querySelectorAll('[data-ra-part="supports"] img')];
     expect(supImgs).toHaveLength(1);
-    expect(supImgs[0].getAttribute('src')).toBe(svgUri);
+    // Since 674ad195a5 worksheet SVGs pass the SVG safety check and are re-encoded as base64; the same picture must survive.
+    const svgMarkup = decodeURIComponent(svgUri.slice(svgUri.indexOf(',') + 1));
+    expect(supImgs[0].getAttribute('src')).toBe('data:image/svg+xml;base64,' + Buffer.from(svgMarkup, 'utf8').toString('base64'));
     expect(teacherHtml).not.toContain('evil.example');
     // Part 3 matching: 3 key words (bridge, waterfall, butterfly) with lettered meanings
     expect(doc.querySelectorAll('.ws-match-word')).toHaveLength(3);
@@ -313,6 +321,8 @@ describe('Wave 5: Read-Along Printable Student Worksheet (buildReadAlongWorkshee
 
     // 2. Classroom bundle (.zip) download
     page.$('download-bundle').click();
+    // The bundle now waits for its .docx parts before saving (async since 674ad195a5).
+    await until(() => page.downloads.length >= 2, 'read-along bundle download');
     expect(page.downloads.length).toBe(2);
     expect(page.downloads[1].name).toBe('The-Fox-classroom-bundle.zip');
     const zBytes = await blobBytes(page.downloads[1].blob);
@@ -322,6 +332,12 @@ describe('Wave 5: Read-Along Printable Student Worksheet (buildReadAlongWorkshee
       '01-Interactive-Read-Along.html',
       '02-Student-Worksheet.html',
       '03-Teacher-Answer-Key.html',
+      // Added by 7a763f7390 (.docx, Cornell notes, audio player) and 674ad195a5 (README).
+      '04-Editable-Worksheet.docx',
+      '05-Cornell-Notes.html',
+      '06-Cornell-Notes.docx',
+      '07-Worksheet-Audio-Player.html',
+      '00-README.txt',
     ]);
     expect(entries.every((e) => e.crcOk)).toBe(true);
     const dec = new TextDecoder('utf-8');
@@ -347,6 +363,8 @@ describe('Wave 5: 1-Click Classroom Bundle (.zip) on Word Sounds and Vocabulary 
     await until(() => !p.$('download-bundle').hidden, 'vocab download-bundle visible');
 
     p.$('download-bundle').click();
+    // The bundle is built after async picture/.docx steps; wait for the download.
+    await until(() => p.downloads.find((d) => d.name.endsWith('-classroom-bundle.zip')), 'classroom bundle download');
     const dl = p.downloads.find((d) => d.name.endsWith('-classroom-bundle.zip'));
     expect(dl).toBeTruthy();
     const zBytes = await blobBytes(dl.blob);
@@ -357,6 +375,14 @@ describe('Wave 5: 1-Click Classroom Bundle (.zip) on Word Sounds and Vocabulary 
       '02-Worksheet-Scaffolded.html',
       '03-Worksheet-Independent.html',
       '04-Teacher-Answer-Key.html',
+      // Added by 7a763f7390 / 87e4562163 (.docx copies, Frayer, flashcards) and 674ad195a5 (README).
+      '05-Worksheet-Scaffolded.docx',
+      '06-Worksheet-Independent.docx',
+      '07-Word-Cards.docx',
+      '10-Frayer-Model.docx',
+      '09-Frayer-Model.html',
+      '11-Study-Flashcards-2Sided.html',
+      '00-README.txt',
     ]);
     expect(entries.every((e) => e.crcOk)).toBe(true);
     const dec = new TextDecoder('utf-8');
@@ -382,16 +408,22 @@ describe('Wave 5: 1-Click Classroom Bundle (.zip) on Word Sounds and Vocabulary 
     await until(() => !p.$('save').hidden && !p.$('download-bundle').hidden, 'word sounds bundle button visible');
 
     p.$('download-bundle').click();
+    // 2026-12-09: the bundle waits for the Word copies (packets_docx.js, not loaded here: up to 8 s, then it goes on without them).
+    await until(() => p.downloads.some((d) => d.name.endsWith('-classroom-bundle.zip')), 'word sounds bundle download', 800);
     const dl = p.downloads.find((d) => d.name.endsWith('-classroom-bundle.zip'));
     expect(dl).toBeTruthy();
     const zBytes = await blobBytes(dl.blob);
     expect(Array.from(zBytes.slice(0, 4))).toEqual([0x50, 0x4b, 0x03, 0x04]);
     const entries = ZIP.readZip(zBytes);
+    // 2026-12-09: the bundle has since gained the offline audio companion, the teacher script and a README.
     expect(entries.map((e) => e.name)).toEqual([
       '01-Interactive-Packet.html',
       '02-Worksheet-Scaffolded.html',
       '03-Worksheet-Independent.html',
       '04-Teacher-Answer-Key.html',
+      '08-Offline-Audio-Companion.html',
+      '09-Teacher-Script.html',
+      '00-README.txt',
     ]);
     expect(entries.every((e) => e.crcOk)).toBe(true);
     const dec = new TextDecoder('utf-8');

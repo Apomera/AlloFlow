@@ -8858,6 +8858,8 @@
     "take_home_player_progress_all": "Frage {n} von {total} insgesamt",
     "take_home_player_tools_choices": "Antwortmöglichkeiten beim Öffnen einer Frage vorlesen",
     "take_home_player_tools_choices_hint": "Jede Antwortmöglichkeit wird der Reihe nach abgespielt oder vorgelesen. Drücke Stopp oder wähle eine Antwort, um zu beenden.",
+    "take_home_player_tools_fewer": "Weniger Wörter",
+    "take_home_player_how_to_play": "So geht's",
     "take_home_player_hear_all": "Alle anhören",
     "take_home_player_hear_all_name": "Alle Möglichkeiten nacheinander anhören",
     "take_home_player_hear_all_stop": "Stopp",
@@ -10967,7 +10969,8 @@
     "mailbox_script_copied_with_key": "Kopiert! Ihr privates Admin-Token ist im Skript eingebettet und unten vorausgefüllt.",
     "auto_captured_snapshots": "📸 {count} Schnappschuss/Schnappschüsse von Anschauungsmaterial automatisch erfasst",
     "create_adapted_copy_first": "Erstelle eine angepasste Kopie, um den Wortlaut eines Originals zu ändern.",
-    "citation_safe_retained": "Die Anpassung hat eine Quellenangabe verändert, daher wurde die ursprüngliche zitatsichere Version beibehalten."
+    "citation_safe_retained": "Die Anpassung hat eine Quellenangabe verändert, daher wurde die ursprüngliche zitatsichere Version beibehalten.",
+    "project_file_too_large_64mb": "Diese Projektdatei überschreitet die Browser-Sicherheitsgrenze von 64 MB."
   },
   "large_file": {
     "modal_title": "Importieren Groß Audio Datei",
@@ -11429,7 +11432,7 @@
     "keyboard_reorder": "Verwenden Sie Alt plus Pfeil nach oben oder unten zum Umsortieren.",
     "position": "Position",
     "share_pack_not_ready": "Die Freigabe wird noch vorbereitet – versuchen Sie es gleich noch einmal.",
-    "visualize_unit_tooltip": "Diese Einheit im Lernnetz: Einheitenpfad öffnen",
+    "visualize_unit_tooltip": "Diese Einheit im Learning Web: Einheitenpfad öffnen",
     "move_all_label": "Alle {count} verschieben nach",
     "move_shown_label": "Die {count} angezeigten verschieben nach",
     "move_all_choose": "Unit auswählen",
@@ -13573,7 +13576,10 @@
     "worksheet_no_words": "Für das Arbeitsblatt sind keine Vokabeln verfügbar.",
     "open_in_glossary": "Im Glossar anzeigen",
     "vocab_tier_label": "Wortschatzstufe",
-    "example_label": "Beispiel"
+    "example_label": "Beispiel",
+    "edit_tier_core": "Grundwortschatz (Alltagssprache)",
+    "label_tier1": "Grundwortschatz",
+    "tier_badge_core": "Alltagswortschatz"
   },
   "text_tools": {
     "click_to_add": "Klicken Sie, um hinzufügen zu Glossar",
@@ -19149,7 +19155,8 @@
     "share_policy_ai_off": "Von Lehrern vorbereitete Ressourcen stehen Schülern mit deaktivierter KI-Generierung offen.",
     "share_policy_byok": "Von Lehrern vorbereitete Ressourcen werden mit optionaler persönlicher KI geöffnet. Studierende versorgen und testen ihren eigenen Anbieter.",
     "shared_links": "Umfragen, Anmeldungen und geteilte Links",
-    "document_builder_subtitle": "Alle Formate bearbeiten, gestalten und in der Vorschau ansehen"
+    "document_builder_subtitle": "Alle Formate bearbeiten, gestalten und in der Vorschau ansehen",
+    "share_with_students": "Mit Lernenden teilen"
   },
   "export": {
     "district_resource": "AlloFlow District Ressource",
@@ -24850,7 +24857,7 @@
         "tip": "Nutze AlloHaven für kurze Fokusphasen während der Einzelarbeit. Lernende sehen ihren eigenen Fortschritt, ohne sich mit anderen in der Klasse zu vergleichen."
       },
       "learning_web": {
-        "title": "Lernnetz",
+        "title": "Learning Web",
         "desc": "Eine barrierefreie Karte von Standards, Konzepten, Lektionen und Belegen. Erkunde die Verbindungen oder ordne Lektionen zu einem Weg durch die Einheit.",
         "inputs_1": "Ein Thema, ein Standard oder eine Lektion",
         "inputs_2": "Für Lehrkräfte: Lektionen, die geordnet werden sollen",
@@ -28085,8 +28092,8 @@
     "professional_dev_title": "Fortbildung",
     "research_suite_desc": "Führen Sie eine benannte Studie durch: IRB-Verfolgung, Einwilligungsherkunft, Likert-Instrumente, Durchführungsprotokolle und Export des Studienpakets.",
     "research_suite_title": "Forschungs-Suite",
-    "throughline_desc": "Ordnen Sie Stunden in eine unterrichtbare Abfolge und prüfen Sie anschließend verknüpfte Standards und Nachweise im gemeinsamen Lernnetz.",
-    "throughline_title": "Lernnetz: Einheitenpfad",
+    "throughline_desc": "Ordnen Sie Stunden in eine unterrichtbare Abfolge und prüfen Sie anschließend verknüpfte Standards und Nachweise im gemeinsamen Learning Web.",
+    "throughline_title": "Learning Web: Einheitenpfad",
     "video_studio_desc": "Nehmen Sie kurze Videos auf, schneiden Sie sie zu, erstellen Sie Untertitel und exportieren Sie sie – inklusive Prompt-Werkzeugen für NotebookLM und andere KI-Videotools.",
     "video_studio_title": "Videostudio",
     "whiteboard_desc": "Skizzieren Sie Ideen, erstellen Sie Diagramme und strukturieren Sie Gedanken mit grafischen Strukturierungshilfen und Bildexport mit einem Klick.",
@@ -28141,7 +28148,7 @@
       "edited": "· bearbeitet",
       "help_me_build_a_lesson": ": Hilf mir, eine Stunde zu planen",
       "leadership_hub": ": Schulleitungs-Hub",
-      "learning_web_unit_path": ": Lernnetz: Einheitspfad",
+      "learning_web_unit_path": ": Learning Web: Einheitspfad",
       "lumen": ": Lumen",
       "page_designer": ": Seitendesigner",
       "pdf_accessibility": ": PDF-Barrierefreiheit",
@@ -28857,8 +28864,8 @@
     "litlab_desc": "Erwecke Geschichten mit Charakterstimmen & literarischer Analyse zum Leben",
     "poettree_title": "PoetTree",
     "poettree_desc": "Schreibe Gedichte mit Formgerüsten, Reim- und Metrumanalyse und KI-Feedback",
-    "throughline_desc": "Ordne Lektionen zu einem Einheitspfad und erkunde dann verknüpfte Standards und Belege im gemeinsamen Lernnetz",
-    "throughline_title": "Lernnetz: Einheitenpfad",
+    "throughline_desc": "Ordne Lektionen zu einem Einheitspfad und erkunde dann verknüpfte Standards und Belege im gemeinsamen Learning Web",
+    "throughline_title": "Learning Web: Einheitenpfad",
     "open_groove_desc": "Baue Beats, forme Synthesizer und verbinde Muster mit echter Komposition und Notation.",
     "open_groove_title": "Open-Groove-Studio",
     "reading_library_desc": "Stöbere in Bilderbüchern, längeren Lesetexten, Lehrbüchern und Primärquellen",
@@ -30487,8 +30494,8 @@
     "open_live_session_center": "Live-Sitzungszentrum öffnen",
     "open_live_session_center_done": "Live-Sitzungszentrum geöffnet.",
     "open_live_session_center_hint": "Umfragen, Gruppen, Pictionary und Sitzungssteuerung",
-    "open_mind_map": "Lernnetz: Einheitenpfad öffnen",
-    "open_mind_map_done": "Lernnetz: Einheitenpfad geöffnet.",
+    "open_mind_map": "Learning Web: Einheitenpfad öffnen",
+    "open_mind_map_done": "Learning Web: Einheitenpfad geöffnet.",
     "open_mind_map_hint": "Stunden planen und verknüpfte Standards, Belege und Zusammenhänge erkunden",
     "open_pictionary_host": "Begriffs-Pictionary starten",
     "open_pictionary_host_done": "Begriffs-Pictionary geöffnet. Wähle einen Begriff und starte dort die Runde.",
@@ -37069,7 +37076,7 @@
     "alignment_graph": "Lehrplanstandards-Graph",
     "alignment_graph_3d": "Graph aus Lehrplanstandards und Belegen in 3D",
     "alignment_graph_3d_controls": "Zum Drehen ziehen · zum Zoomen scrollen · für weitere Angaben einen Knoten wählen. Dieselbe Lesereihenfolge steht auch ohne WebGL zur Verfügung.",
-    "alignment_graph_3d_title": "Die gespeicherten Lehrplanstandards, Belege und Befunde als räumliches Lernnetz erkunden",
+    "alignment_graph_3d_title": "Die gespeicherten Lehrplanstandards, Belege und Befunde als räumliches Learning Web erkunden",
     "alignment_graph_intro": "Schreibgeschützter Kontext aus dem exportierten Prüfgraphen. Es werden nur ausdrücklich gespeicherte Beziehungen angezeigt; Filter erzeugen keine Aussagen zur Abstimmung.",
     "alignment_graph_invalid": "Der Graph aus Lehrplanstandards und Belegen ist nicht verfügbar.",
     "alignment_graph_panel": "Wissensgraph der Lehrplanstandards",
@@ -37213,7 +37220,7 @@
     "lanes": "Spuren",
     "lanes_arranged": "In Spuren angeordnet",
     "lanes_title": "Lektionen in Stränge / Phasen (Spuren) gruppieren",
-    "learning_web_alignment_title": "Lernnetz — Lehrplanstandards und Belege",
+    "learning_web_alignment_title": "Learning Web — Lehrplanstandards und Belege",
     "lesson_label": "Lektion",
     "lesson_missing": "Diese Lektion ist in der Einheitsdatei nicht enthalten.",
     "lesson_missing_short": "Lektion fehlt",
@@ -41331,7 +41338,7 @@
       "implication": "Folgenprüfung",
       "pilot": "Kleiner Pilot- oder Praxistest",
       "pre-mortem": "Pre-Mortem: Vorstellen, warum es gescheitert ist",
-      "prototype": "Prototyp- oder Modellprüfung",
+      "prototype_build": "Prototyp- oder Modellprüfung",
       "source-audit": "Quellen- und Belegprüfung",
       "stakeholder-check": "Prüfung der Auswirkungen auf Beteiligte",
       "stakeholder-response": "Prüfung der Reaktionen Beteiligter",
@@ -42725,7 +42732,10 @@
     "memory_aid": "Merkhilfen-Studio",
     "note_taking": "Notizvorlage",
     "outline": "Visueller Organizer",
-    "words_help_memory_aid": "Verwenden Sie eine Sprache pro Liste, bis zu 40 Begriffe. Die KI erstellt Merkhilfen für genau Ihre Begriffe. Prüfen Sie diese vor dem Teilen."
+    "words_help_memory_aid": "Verwenden Sie eine Sprache pro Liste, bis zu 40 Begriffe. Die KI erstellt Merkhilfen für genau Ihre Begriffe. Prüfen Sie diese vor dem Teilen.",
+    "blank_note_template_label": "Vorlage",
+    "blank_outline_layout_label": "Layout der Strukturierungshilfe",
+    "blank_frame_type_label": "Format der Schreibhilfe"
   },
   "studio": {
     "recovery_close_failed": "Deine letzten Änderungen konnten auf diesem Gerät nicht gespeichert werden. Lade eine Kopie des Projekts herunter, bevor du gehst.",

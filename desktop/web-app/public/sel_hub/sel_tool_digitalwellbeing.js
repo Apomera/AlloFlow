@@ -6891,7 +6891,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
           _dwToast('Downloaded sel-digital-wellbeing.txt', 'success'); _dwAnn('Digital wellbeing summary downloaded.');
         } catch (_) { _dwToast('Could not download file', 'warning'); }
       };
-      var _dwUdlBtn = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + _dwC('#cbd5e1'), background: _dwC('#ffffff'), color: _dwC('#0f172a'), fontSize: 12, fontWeight: 700, cursor: 'pointer' };
+      var _dwUdlBtn = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + _dwC('#cbd5e1'), background: _dwC('#fff'), color: _dwC('#0f172a'), fontSize: 12, fontWeight: 700, cursor: 'pointer' };
       return h('div', { className: 'dw-root', style: { fontFamily: 'system-ui, -apple-system, sans-serif', color: _dwC('#0f172a') } },
         renderHeader(),
         (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('digitalWellbeing', h, ctx) : null),

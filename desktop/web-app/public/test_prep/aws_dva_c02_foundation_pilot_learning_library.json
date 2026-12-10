@@ -4796,152 +4796,487 @@
     {
       "term": "Lambda Provisioned Concurrency",
       "definition": "Pre-initialized pool of warm Lambda execution environments bound to a published version or alias to eliminate INIT cold-start latency during traffic spikes.",
-      "unitId": "dva-d1-development-aws-services"
+      "unitId": "dva-d1-development-aws-services",
+      "id": "aws-dva-c02-foundation-pilot-term-6e92ffe8f8d9ed20"
     },
     {
       "term": "Lambda Event Source Mapping",
       "definition": "AWS-managed poller reading batches from SQS, Kinesis, DynamoDB Streams, or MSK and synchronously invoking Lambda with partial-batch (`ReportBatchItemFailures`) and bisection controls.",
-      "unitId": "dva-d1-development-aws-services"
+      "unitId": "dva-d1-development-aws-services",
+      "id": "aws-dva-c02-foundation-pilot-term-ddc2d4611ac505e4"
     },
     {
       "term": "API Gateway Stage Variables",
       "definition": "Key-value deployment parameters scoped to an API Gateway stage (`${stageVariables.lambdaAlias}`) enabling one API definition to target separate dev, qa, and prod backend aliases.",
-      "unitId": "dva-d1-development-aws-services"
+      "unitId": "dva-d1-development-aws-services",
+      "id": "aws-dva-c02-foundation-pilot-term-238d75b87cf2300e"
     },
     {
       "term": "VTL Mapping Template",
       "definition": "Apache Velocity Template Language script inside API Gateway REST non-proxy integrations that reshapes headers, parameters, and JSON/XML bodies without invoking Lambda.",
-      "unitId": "dva-d1-development-aws-services"
+      "unitId": "dva-d1-development-aws-services",
+      "id": "aws-dva-c02-foundation-pilot-term-c19f1a3f9722a411"
     },
     {
       "term": "DynamoDB RCU & WCU",
       "definition": "Provisioned throughput units where 1 strongly consistent RCU reads 4 KB/sec (0.5 RCU eventual, 2x transactional) and 1 WCU writes 1 KB/sec (2x transactional), always rounding item sizes up.",
-      "unitId": "dva-d1-development-aws-services"
+      "unitId": "dva-d1-development-aws-services",
+      "id": "aws-dva-c02-foundation-pilot-term-0022ad48db041e31"
     },
     {
       "term": "Global vs. Local Secondary Index",
       "definition": "A GSI can be added anytime with a new Partition Key and separate capacity (eventual consistency only), whereas an LSI must be defined at creation sharing the base Partition Key with strong consistency support.",
-      "unitId": "dva-d1-development-aws-services"
+      "unitId": "dva-d1-development-aws-services",
+      "id": "aws-dva-c02-foundation-pilot-term-c1869be6023465cc",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "global vs. local secondary index",
+          "global",
+          "local secondary index"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "dva-ch-01",
+          "dva-ch-02",
+          "dva-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dva-ch-01",
+            "chapterTitle": "Chapter 1: Development with AWS Services (Lambda, API Gateway, DynamoDB, Messaging & Workflows)",
+            "sectionId": "dva-ch-01-sec-01",
+            "sectionHeading": "AWS Lambda Execution Model, Cold Starts, Provisioned Concurrency, Layers & Event Source Mappings",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "dva-ch-01",
+            "chapterTitle": "Chapter 1: Development with AWS Services (Lambda, API Gateway, DynamoDB, Messaging & Workflows)",
+            "sectionId": "dva-ch-01-sec-03",
+            "sectionHeading": "Amazon DynamoDB Data Modeling (Partition/Sort Keys, RCU/WCU, GSI/LSI, Streams, TTL & DAX)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "dva-ch-02",
+            "chapterTitle": "Chapter 2: Security, Authentication & Encryption (IAM, STS, Cognito, KMS, Secrets & WAF)",
+            "sectionId": "dva-ch-02-sec-04",
+            "sectionHeading": "AWS KMS Envelope Encryption, SSE-S3, SSE-KMS, SSE-C, Client-Side Encryption & Key Policies",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "dva-ch-04",
+            "chapterTitle": "Chapter 4: Troubleshooting, Monitoring & Optimization (CloudWatch, X-Ray, Caching, Retries & Tuning)",
+            "sectionId": "dva-ch-04-sec-03",
+            "sectionHeading": "Caching Strategies (ElastiCache Redis vs. Memcached, Lazy Loading, Write-Through, CloudFront & API Gateway)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "SQS Visibility Timeout",
       "definition": "Period during which a received SQS message stays hidden from competing consumers while being processed; AWS recommends setting it to at least 6x the polling Lambda’s timeout.",
-      "unitId": "dva-d1-development-aws-services"
+      "unitId": "dva-d1-development-aws-services",
+      "id": "aws-dva-c02-foundation-pilot-term-e3f9ff3a2806f991"
     },
     {
       "term": "Kinesis Enhanced Fan-Out (EFO)",
       "definition": "Dedicated HTTP/2 push subscription giving each registered Kinesis Data Streams consumer its own 2 MB/sec read throughput per shard at ~70 ms delivery latency.",
-      "unitId": "dva-d1-development-aws-services"
+      "unitId": "dva-d1-development-aws-services",
+      "id": "aws-dva-c02-foundation-pilot-term-eb7b5f16c223c863"
     },
     {
       "term": "Step Functions waitForTaskToken",
       "definition": "Callback integration pattern pausing a Standard Workflow at zero compute cost until an external worker invokes `SendTaskSuccess` or `SendTaskFailure` with the passed token.",
-      "unitId": "dva-d1-development-aws-services"
+      "unitId": "dva-d1-development-aws-services",
+      "id": "aws-dva-c02-foundation-pilot-term-492ed665a60ef3cf"
     },
     {
       "term": "ECS Task Execution vs. Task Role",
       "definition": "The Task Execution Role authorizes the ECS agent to pull ECR images, push logs, and inject startup secrets; the Task Role authorizes running container code to call AWS APIs like DynamoDB.",
-      "unitId": "dva-d1-development-aws-services"
+      "unitId": "dva-d1-development-aws-services",
+      "id": "aws-dva-c02-foundation-pilot-term-8d27ac76a937a0d7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ecs task execution vs. task role",
+          "ecs task execution",
+          "task role"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "dva-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dva-ch-01",
+            "chapterTitle": "Chapter 1: Development with AWS Services (Lambda, API Gateway, DynamoDB, Messaging & Workflows)",
+            "sectionId": "dva-ch-01-sec-05",
+            "sectionHeading": "Workflow Orchestration & App Integration (Step Functions Standard vs. Express, AppSync & ECS/Fargate)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "IAM Permissions Boundary",
       "definition": "Managed policy attached to an IAM user or role capping its maximum effective permissions (intersection of identity policy and boundary) to block privilege escalation without granting standalone access.",
-      "unitId": "dva-d2-security-auth-encryption"
+      "unitId": "dva-d2-security-auth-encryption",
+      "id": "aws-dva-c02-foundation-pilot-term-ab4b6704a4cdbe70",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "iam permissions boundary"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "dva-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dva-ch-02",
+            "chapterTitle": "Chapter 2: Security, Authentication & Encryption (IAM, STS, Cognito, KMS, Secrets & WAF)",
+            "sectionId": "dva-ch-02-sec-01",
+            "sectionHeading": "IAM Policies, Evaluation Logic, Execution Roles, Resource Policies & Permission Boundaries",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "AWS STS ExternalId",
       "definition": "Unique customer-specific trust policy condition (`sts:ExternalId`) protecting cross-account IAM roles assumed by third-party SaaS vendors against Confused Deputy attacks.",
-      "unitId": "dva-d2-security-auth-encryption"
+      "unitId": "dva-d2-security-auth-encryption",
+      "id": "aws-dva-c02-foundation-pilot-term-2c057db1646e21a1"
     },
     {
       "term": "AWS Signature Version 4 (SigV4)",
       "definition": "Cryptographic HTTP request signing protocol deriving date/region/service-scoped HMAC-SHA256 signing keys with UTC timestamps (requiring NTP sync) without transmitting the secret key.",
-      "unitId": "dva-d2-security-auth-encryption"
+      "unitId": "dva-d2-security-auth-encryption",
+      "id": "aws-dva-c02-foundation-pilot-term-0fee6866ce05f7ff",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aws signature version 4 (sigv4)",
+          "aws signature version 4",
+          "sigv4"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "dva-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dva-ch-02",
+            "chapterTitle": "Chapter 2: Security, Authentication & Encryption (IAM, STS, Cognito, KMS, Secrets & WAF)",
+            "sectionId": "dva-ch-02-sec-02",
+            "sectionHeading": "AWS STS AssumeRole, Temporary Credentials, Cross-Account Access & SigV4 Request Signing",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Cognito User Pool vs. Identity Pool",
       "definition": "User Pools handle customer sign-up, MFA, and OIDC/OAuth 2.0 JWT issuance; Identity Pools exchange tokens or guest sessions for temporary AWS STS IAM credentials.",
-      "unitId": "dva-d2-security-auth-encryption"
+      "unitId": "dva-d2-security-auth-encryption",
+      "id": "aws-dva-c02-foundation-pilot-term-26a8062c19a0275e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cognito user pool vs. identity pool",
+          "cognito user pool",
+          "identity pool"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dva-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dva-ch-02",
+            "chapterTitle": "Chapter 2: Security, Authentication & Encryption (IAM, STS, Cognito, KMS, Secrets & WAF)",
+            "sectionId": "dva-ch-02-sec-03",
+            "sectionHeading": "Amazon Cognito User Pools vs. Identity Pools, JWT Verification, OAuth 2.0 & OIDC Federation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "OAuth 2.0 Authorization Code + PKCE",
       "definition": "Recommended browser/mobile OAuth flow binding a random per-login `code_verifier` and SHA-256 `code_challenge` to prevent authorization code interception without shipping a client secret.",
-      "unitId": "dva-d2-security-auth-encryption"
+      "unitId": "dva-d2-security-auth-encryption",
+      "id": "aws-dva-c02-foundation-pilot-term-cc067528ea385fcb"
     },
     {
       "term": "KMS Envelope Encryption",
       "definition": "Two-tier cryptographic pattern using `kms:GenerateDataKey` to encrypt payloads larger than 4 KB locally with a plaintext DEK, erasing the plaintext DEK from RAM, and storing the encrypted DEK.",
-      "unitId": "dva-d2-security-auth-encryption"
+      "unitId": "dva-d2-security-auth-encryption",
+      "id": "aws-dva-c02-foundation-pilot-term-d428edb3cfb50941",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "kms envelope encryption"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "dva-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dva-ch-02",
+            "chapterTitle": "Chapter 2: Security, Authentication & Encryption (IAM, STS, Cognito, KMS, Secrets & WAF)",
+            "sectionId": "dva-ch-02-sec-04",
+            "sectionHeading": "AWS KMS Envelope Encryption, SSE-S3, SSE-KMS, SSE-C, Client-Side Encryption & Key Policies",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "KMS Encryption Context",
       "definition": "Optional non-secret key-value Additional Authenticated Data (AAD) cryptographically bound to KMS ciphertext so decryption fails unless the exact same context is supplied.",
-      "unitId": "dva-d2-security-auth-encryption"
+      "unitId": "dva-d2-security-auth-encryption",
+      "id": "aws-dva-c02-foundation-pilot-term-9bf9b9308ffb80c1"
     },
     {
       "term": "S3 Bucket Keys",
       "definition": "S3 SSE-KMS optimization deriving short-lived bucket-level keys inside S3 from your KMS CMK to cut S3-to-KMS API traffic and billing by up to 99%.",
-      "unitId": "dva-d2-security-auth-encryption"
+      "unitId": "dva-d2-security-auth-encryption",
+      "id": "aws-dva-c02-foundation-pilot-term-ee5f6fdc004afaca",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "s3 bucket keys"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "dva-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dva-ch-02",
+            "chapterTitle": "Chapter 2: Security, Authentication & Encryption (IAM, STS, Cognito, KMS, Secrets & WAF)",
+            "sectionId": "dva-ch-02-sec-04",
+            "sectionHeading": "AWS KMS Envelope Encryption, SSE-S3, SSE-KMS, SSE-C, Client-Side Encryption & Key Policies",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "CloudFront Origin Access Control (OAC)",
       "definition": "Modern SigV4 edge-to-S3 authentication mechanism restricting private S3 buckets (including SSE-KMS buckets) exclusively to authorized CloudFront distributions.",
-      "unitId": "dva-d2-security-auth-encryption"
+      "unitId": "dva-d2-security-auth-encryption",
+      "id": "aws-dva-c02-foundation-pilot-term-bb338071d66c029f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cloudfront origin access control (oac)",
+          "cloudfront origin access control",
+          "oac"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dva-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dva-ch-02",
+            "chapterTitle": "Chapter 2: Security, Authentication & Encryption (IAM, STS, Cognito, KMS, Secrets & WAF)",
+            "sectionId": "dva-ch-02-sec-05",
+            "sectionHeading": "AWS Secrets Manager vs. SSM Parameter Store, Automatic Rotation, WAF, Shield & API Authorization",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "CodeBuild buildspec.yml",
       "definition": "YAML build specification defining `install`, `pre_build`, `build`, `post_build`, and `finally` commands alongside `env.secrets-manager`, `reports`, `cache`, and `artifacts`.",
-      "unitId": "dva-d3-deployment-cicd-iac"
+      "unitId": "dva-d3-deployment-cicd-iac",
+      "id": "aws-dva-c02-foundation-pilot-term-35fde0f856f37e61",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "codebuild buildspec.yml"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dva-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dva-ch-03",
+            "chapterTitle": "Chapter 3: Deployment, CI/CD & Infrastructure as Code (CodeBuild, CodeDeploy, CodePipeline, CFN, SAM & CDK)",
+            "sectionId": "dva-ch-03-sec-01",
+            "sectionHeading": "Source, Build & Artifact Automation (CodeCommit, CodeBuild buildspec.yml & CodeArtifact)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "CodeDeploy appspec.yml",
       "definition": "Deployment specification controlling EC2 In-Place/Blue-Green file mappings and lifecycle hooks, or Lambda/ECS traffic-shifting hooks (`BeforeAllowTraffic` / `AfterAllowTraffic`).",
-      "unitId": "dva-d3-deployment-cicd-iac"
+      "unitId": "dva-d3-deployment-cicd-iac",
+      "id": "aws-dva-c02-foundation-pilot-term-0c92dac52a84ad4c"
     },
     {
       "term": "CodePipeline KMS Artifact Store",
       "definition": "Encrypted S3 bucket shuttling zipped stage artifacts across CodePipeline actions; cross-account pipelines strictly require a KMS Customer Managed Key rather than default `aws/s3`.",
-      "unitId": "dva-d3-deployment-cicd-iac"
+      "unitId": "dva-d3-deployment-cicd-iac",
+      "id": "aws-dva-c02-foundation-pilot-term-d4b51a27cb4582e4"
     },
     {
       "term": "CloudFormation Drift Detection",
       "definition": "Audit capability inspecting live AWS resource properties against expected CloudFormation stack template definitions to reveal manual out-of-band console edits.",
-      "unitId": "dva-d3-deployment-cicd-iac"
+      "unitId": "dva-d3-deployment-cicd-iac",
+      "id": "aws-dva-c02-foundation-pilot-term-0d7fcbf1648f646a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cloudformation drift detection"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dva-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dva-ch-03",
+            "chapterTitle": "Chapter 3: Deployment, CI/CD & Infrastructure as Code (CodeBuild, CodeDeploy, CodePipeline, CFN, SAM & CDK)",
+            "sectionId": "dva-ch-03-sec-04",
+            "sectionHeading": "AWS CloudFormation (Templates, Intrinsic Functions, Change Sets, Drift, Nested Stacks & StackSets)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "CloudFormation Stack Policy",
       "definition": "JSON policy attached to a stack protecting critical stateful resources like RDS databases from accidental `Update:Replace` or `Update:Delete` actions during stack updates.",
-      "unitId": "dva-d3-deployment-cicd-iac"
+      "unitId": "dva-d3-deployment-cicd-iac",
+      "id": "aws-dva-c02-foundation-pilot-term-f1286e913c0cb285"
     },
     {
       "term": "AWS SAM & AWS CDK",
       "definition": "SAM (`Transform: AWS::Serverless-2016-10-31`) streamlines serverless YAML/local Docker testing; CDK compiles TypeScript/Python L1/L2/L3 constructs into standard CloudFormation templates.",
-      "unitId": "dva-d3-deployment-cicd-iac"
+      "unitId": "dva-d3-deployment-cicd-iac",
+      "id": "aws-dva-c02-foundation-pilot-term-965fb23f9bb4e256"
     },
     {
       "term": "CloudWatch Embedded Metric Format (EMF)",
       "definition": "Structured JSON logging specification allowing high-throughput Lambda functions to emit up to 100 custom CloudWatch metrics asynchronously via stdout with zero API latency.",
-      "unitId": "dva-d4-troubleshooting-optimization"
+      "unitId": "dva-d4-troubleshooting-optimization",
+      "id": "aws-dva-c02-foundation-pilot-term-8bbf4d18c292445e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cloudwatch embedded metric format (emf)",
+          "cloudwatch embedded metric format",
+          "emf"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dva-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dva-ch-04",
+            "chapterTitle": "Chapter 4: Troubleshooting, Monitoring & Optimization (CloudWatch, X-Ray, Caching, Retries & Tuning)",
+            "sectionId": "dva-ch-04-sec-01",
+            "sectionHeading": "Amazon CloudWatch (Logs, Metrics, Embedded Metric Format, Alarms, Dashboards & Logs Insights)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "X-Ray Annotations vs. Metadata",
       "definition": "Annotations are indexed key-value pairs (max 50/trace) searchable in X-Ray filter expressions and Groups; Metadata holds arbitrary non-indexed JSON diagnostic objects.",
-      "unitId": "dva-d4-troubleshooting-optimization"
+      "unitId": "dva-d4-troubleshooting-optimization",
+      "id": "aws-dva-c02-foundation-pilot-term-1fce0c706209c910",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "x-ray annotations vs. metadata",
+          "x-ray annotations",
+          "metadata"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "dva-ch-02",
+          "dva-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dva-ch-02",
+            "chapterTitle": "Chapter 2: Security, Authentication & Encryption (IAM, STS, Cognito, KMS, Secrets & WAF)",
+            "sectionId": "dva-ch-02-sec-04",
+            "sectionHeading": "AWS KMS Envelope Encryption, SSE-S3, SSE-KMS, SSE-C, Client-Side Encryption & Key Policies",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "dva-ch-04",
+            "chapterTitle": "Chapter 4: Troubleshooting, Monitoring & Optimization (CloudWatch, X-Ray, Caching, Retries & Tuning)",
+            "sectionId": "dva-ch-04-sec-02",
+            "sectionHeading": "AWS X-Ray Distributed Tracing (Segments, Subsegments, Annotations vs. Metadata, Sampling & Service Map)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Cache Stampede (Thundering Herd)",
       "definition": "Origin database overload occurring when hundreds of concurrent callers miss a hot expired cache key simultaneously; mitigated via TTL jitter, early refresh, or request coalescing.",
-      "unitId": "dva-d4-troubleshooting-optimization"
+      "unitId": "dva-d4-troubleshooting-optimization",
+      "id": "aws-dva-c02-foundation-pilot-term-747c92cf6bd257c3"
     },
     {
       "term": "Exponential Backoff with Full Jitter",
       "definition": "Transient-fault retry pattern doubling max wait per attempt (`min(cap, base * 2^n)`) and choosing a random delay in `[0, maxDelay]` to prevent synchronized retry storms.",
-      "unitId": "dva-d4-troubleshooting-optimization"
+      "unitId": "dva-d4-troubleshooting-optimization",
+      "id": "aws-dva-c02-foundation-pilot-term-7e23a31a69dd81b3"
     },
     {
       "term": "Amazon RDS Proxy",
       "definition": "Fully managed database connection pooler sitting between serverless Lambda fleets and RDS/Aurora to absorb connection spikes and cut failover disruption times by up to 66%.",
-      "unitId": "dva-d4-troubleshooting-optimization"
+      "unitId": "dva-d4-troubleshooting-optimization",
+      "id": "aws-dva-c02-foundation-pilot-term-828d4727e8650db5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "amazon rds proxy"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "dva-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dva-ch-04",
+            "chapterTitle": "Chapter 4: Troubleshooting, Monitoring & Optimization (CloudWatch, X-Ray, Caching, Retries & Tuning)",
+            "sectionId": "dva-ch-04-sec-05",
+            "sectionHeading": "Performance Tuning (Lambda Power/Memory Scaling, RDS Proxy, S3 Multipart/Prefix Scaling & Cost Optimization)",
+            "occurrences": 2
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7155,5 +7490,1552 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "dva-diag-01-serverless-event-driven",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "dva-diag-01-serverless-event-driven@dva-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/aws_dva_c02_foundation_pilot_learning_library.json#diagrams/dva-diag-01-serverless-event-driven",
+      "title": "Serverless App Architecture: Lambda, API Gateway, DynamoDB Capacity Math & Messaging",
+      "caption": "Visual developer map linking Lambda INIT/concurrency, API Gateway REST/HTTP/WebSocket caps, DynamoDB RCU/WCU ceiling formulas, and SQS/SNS/EventBridge/Kinesis/Step Functions decoupling.",
+      "description": "Diagram summarizing AWS Lambda concurrency and packaging limits, API Gateway token bucket and payload caps, DynamoDB RCU and WCU capacity formulas, SQS visibility timeout 6x rule, Kinesis shard throughput, and Step Functions versus ECS roles.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D1: Lambda, API Gateway, DynamoDB & Event-Driven Messaging"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Compute & API Tier"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Lambda Concurrency = RPS x Duration (sec)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "INIT Global Reuse · Provisioned / SnapStart"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "ZIP 250 MB (5 Layers) · Container 10 GB"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "APIGW: 10k RPS / 5k Burst · 29s · 10 MB (6 MB sync)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Step Functions: Std (1 yr) vs. Express (<5m)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "ECS: Execution Role (ECR/Logs) vs. Task Role (App)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "DynamoDB Math & Messaging"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "RCU = ceil(KB/4) [EC/2, SC, TXx2]"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "WCU = ceil(KB/1) [Std, TXx2]"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "GSI (anytime, EC) · LSI (create, SC) · TTL · DAX"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "SQS: VisTimeout >= 6x Lambda · FIFO 300/3k TPS"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Kinesis Shard: 1 MB/s or 1k rec/s In · 2 MB/s Out"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "SNS+SQS Fan-Out · EventBridge Replay · Firehose"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D1: Lambda, API Gateway, DynamoDB & Event-Driven Messaging"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Compute & API Tier"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Lambda Concurrency = RPS x Duration (sec)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "INIT Global Reuse · Provisioned / SnapStart"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "ZIP 250 MB (5 Layers) · Container 10 GB"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "APIGW: 10k RPS / 5k Burst · 29s · 10 MB (6 MB sync)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Step Functions: Std (1 yr) vs. Express (<5m)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "ECS: Execution Role (ECR/Logs) vs. Task Role (App)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "DynamoDB Math & Messaging"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "RCU = ceil(KB/4) [EC/2, SC, TXx2]"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "WCU = ceil(KB/1) [Std, TXx2]"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "GSI (anytime, EC) · LSI (create, SC) · TTL · DAX"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "SQS: VisTimeout >= 6x Lambda · FIFO 300/3k TPS"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Kinesis Shard: 1 MB/s or 1k rec/s In · 2 MB/s Out"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "SNS+SQS Fan-Out · EventBridge Replay · Firehose"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Serverless App Architecture: Lambda, API Gateway, DynamoDB Capacity Math & Messaging",
+        "caption": "Visual developer map linking Lambda INIT/concurrency, API Gateway REST/HTTP/WebSocket caps, DynamoDB RCU/WCU ceiling formulas, and SQS/SNS/EventBridge/Kinesis/Step Functions decoupling.",
+        "description": "Diagram summarizing AWS Lambda concurrency and packaging limits, API Gateway token bucket and payload caps, DynamoDB RCU and WCU capacity formulas, SQS visibility timeout 6x rule, Kinesis shard throughput, and Step Functions versus ECS roles.",
+        "orderedLabels": [
+          "D1: Lambda, API Gateway, DynamoDB & Event-Driven Messaging",
+          "Compute & API Tier",
+          "Lambda Concurrency = RPS x Duration (sec)",
+          "INIT Global Reuse · Provisioned / SnapStart",
+          "ZIP 250 MB (5 Layers) · Container 10 GB",
+          "APIGW: 10k RPS / 5k Burst · 29s · 10 MB (6 MB sync)",
+          "Step Functions: Std (1 yr) vs. Express (<5m)",
+          "ECS: Execution Role (ECR/Logs) vs. Task Role (App)",
+          "DynamoDB Math & Messaging",
+          "RCU = ceil(KB/4) [EC/2, SC, TXx2]",
+          "WCU = ceil(KB/1) [Std, TXx2]",
+          "GSI (anytime, EC) · LSI (create, SC) · TTL · DAX",
+          "SQS: VisTimeout >= 6x Lambda · FIFO 300/3k TPS",
+          "Kinesis Shard: 1 MB/s or 1k rec/s In · 2 MB/s Out",
+          "SNS+SQS Fan-Out · EventBridge Replay · Firehose"
+        ],
+        "orderedText": "Title: Serverless App Architecture: Lambda, API Gateway, DynamoDB Capacity Math & Messaging\n\nCaption: Visual developer map linking Lambda INIT/concurrency, API Gateway REST/HTTP/WebSocket caps, DynamoDB RCU/WCU ceiling formulas, and SQS/SNS/EventBridge/Kinesis/Step Functions decoupling.\n\nDescription: Diagram summarizing AWS Lambda concurrency and packaging limits, API Gateway token bucket and payload caps, DynamoDB RCU and WCU capacity formulas, SQS visibility timeout 6x rule, Kinesis shard throughput, and Step Functions versus ECS roles.\n\nDiagram labels in source reading order:\n1. D1: Lambda, API Gateway, DynamoDB & Event-Driven Messaging\n2. Compute & API Tier\n3. Lambda Concurrency = RPS x Duration (sec)\n4. INIT Global Reuse · Provisioned / SnapStart\n5. ZIP 250 MB (5 Layers) · Container 10 GB\n6. APIGW: 10k RPS / 5k Burst · 29s · 10 MB (6 MB sync)\n7. Step Functions: Std (1 yr) vs. Express (<5m)\n8. ECS: Execution Role (ECR/Logs) vs. Task Role (App)\n9. DynamoDB Math & Messaging\n10. RCU = ceil(KB/4) [EC/2, SC, TXx2]\n11. WCU = ceil(KB/1) [Std, TXx2]\n12. GSI (anytime, EC) · LSI (create, SC) · TTL · DAX\n13. SQS: VisTimeout >= 6x Lambda · FIFO 300/3k TPS\n14. Kinesis Shard: 1 MB/s or 1k rec/s In · 2 MB/s Out\n15. SNS+SQS Fan-Out · EventBridge Replay · Firehose"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "6299a309bef7fbbbfedfc901618979b0369ab8c67ee12a331e48101caf404514",
+        "legacyMetadata": "d98f75635dbd716eababacb979e461df71565930f2a4b0fcc7f7b8f46dbf2bc1",
+        "nativeVector": "76910a861e0c046b5ae0b80bcf063e4295f1ac56fc26fd6a266e1b5c47c625fc",
+        "orderedLabels": "9b3ce3c85029db5ed84a3ad4b871f7fd65f439483f4193cce71fbb2973aaaec5",
+        "completeTextAlternative": "7f7efb7f70c0ebed646febfd9b7e5908c77a1ea0108746310b14f1cc232c2162"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "dva-diag-02-security-auth-crypto",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "dva-diag-02-security-auth-crypto@dva-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/aws_dva_c02_foundation_pilot_learning_library.json#diagrams/dva-diag-02-security-auth-crypto",
+      "title": "AWS Security Evaluation: IAM, STS Federation, Cognito OAuth2/OIDC, KMS Envelope & Secrets",
+      "caption": "Visual security reference uniting IAM explicit Deny precedence, STS role chaining and SigV4, Cognito User vs. Identity Pools, KMS 4 KB envelope encryption, and Secrets Manager vs. SSM.",
+      "description": "Diagram detailing IAM policy evaluation and Permissions Boundaries, STS AssumeRole ExternalId and 1-hour role chaining cap, Cognito User Pool versus Identity Pool tokens, KMS 4 KB envelope encryption with S3 Bucket Keys, and Secrets Manager versus SSM Parameter Store and WAF.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D2: IAM Evaluation, STS/Cognito Federation & KMS Crypto"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "IAM, STS & Cognito Identity"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Explicit Deny > SCP ∩ Boundary ∩ Session ∩ Allow"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Cross-Acct: BOTH Identity + Resource Policy"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "STS: ExternalId · Chaining 1h Max · IMDSv2"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "User Pool (JWT/PKCE) vs. Identity Pool (STS)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "ID Token (claims) · Access Token (OAuth scopes)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "SigV4 UTC clock sync · Revoke: aws:TokenIssueTime"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "KMS Crypto, Secrets & Perimeter"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "KMS Direct <= 4 KB · >4 KB = Envelope (DEK)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Key Policy Required · Encryption Context (AAD)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "SSE-S3 · SSE-KMS (+Bucket Keys) · SSE-C · CSE"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Secrets Mgr (Auto-Rotate) vs. SSM (Free 4 KB)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "WAF (L7 SQLi/Rate) · Shield (L3/4 + Adv SRT)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "CloudFront OAC + Signed Cookies · Lambda Auth Cache"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D2: IAM Evaluation, STS/Cognito Federation & KMS Crypto"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "IAM, STS & Cognito Identity"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Explicit Deny > SCP ∩ Boundary ∩ Session ∩ Allow"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Cross-Acct: BOTH Identity + Resource Policy"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "STS: ExternalId · Chaining 1h Max · IMDSv2"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "User Pool (JWT/PKCE) vs. Identity Pool (STS)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "ID Token (claims) · Access Token (OAuth scopes)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "SigV4 UTC clock sync · Revoke: aws:TokenIssueTime"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "KMS Crypto, Secrets & Perimeter"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "KMS Direct <= 4 KB · >4 KB = Envelope (DEK)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Key Policy Required · Encryption Context (AAD)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "SSE-S3 · SSE-KMS (+Bucket Keys) · SSE-C · CSE"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Secrets Mgr (Auto-Rotate) vs. SSM (Free 4 KB)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "WAF (L7 SQLi/Rate) · Shield (L3/4 + Adv SRT)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "CloudFront OAC + Signed Cookies · Lambda Auth Cache"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "AWS Security Evaluation: IAM, STS Federation, Cognito OAuth2/OIDC, KMS Envelope & Secrets",
+        "caption": "Visual security reference uniting IAM explicit Deny precedence, STS role chaining and SigV4, Cognito User vs. Identity Pools, KMS 4 KB envelope encryption, and Secrets Manager vs. SSM.",
+        "description": "Diagram detailing IAM policy evaluation and Permissions Boundaries, STS AssumeRole ExternalId and 1-hour role chaining cap, Cognito User Pool versus Identity Pool tokens, KMS 4 KB envelope encryption with S3 Bucket Keys, and Secrets Manager versus SSM Parameter Store and WAF.",
+        "orderedLabels": [
+          "D2: IAM Evaluation, STS/Cognito Federation & KMS Crypto",
+          "IAM, STS & Cognito Identity",
+          "Explicit Deny > SCP ∩ Boundary ∩ Session ∩ Allow",
+          "Cross-Acct: BOTH Identity + Resource Policy",
+          "STS: ExternalId · Chaining 1h Max · IMDSv2",
+          "User Pool (JWT/PKCE) vs. Identity Pool (STS)",
+          "ID Token (claims) · Access Token (OAuth scopes)",
+          "SigV4 UTC clock sync · Revoke: aws:TokenIssueTime",
+          "KMS Crypto, Secrets & Perimeter",
+          "KMS Direct <= 4 KB · >4 KB = Envelope (DEK)",
+          "Key Policy Required · Encryption Context (AAD)",
+          "SSE-S3 · SSE-KMS (+Bucket Keys) · SSE-C · CSE",
+          "Secrets Mgr (Auto-Rotate) vs. SSM (Free 4 KB)",
+          "WAF (L7 SQLi/Rate) · Shield (L3/4 + Adv SRT)",
+          "CloudFront OAC + Signed Cookies · Lambda Auth Cache"
+        ],
+        "orderedText": "Title: AWS Security Evaluation: IAM, STS Federation, Cognito OAuth2/OIDC, KMS Envelope & Secrets\n\nCaption: Visual security reference uniting IAM explicit Deny precedence, STS role chaining and SigV4, Cognito User vs. Identity Pools, KMS 4 KB envelope encryption, and Secrets Manager vs. SSM.\n\nDescription: Diagram detailing IAM policy evaluation and Permissions Boundaries, STS AssumeRole ExternalId and 1-hour role chaining cap, Cognito User Pool versus Identity Pool tokens, KMS 4 KB envelope encryption with S3 Bucket Keys, and Secrets Manager versus SSM Parameter Store and WAF.\n\nDiagram labels in source reading order:\n1. D2: IAM Evaluation, STS/Cognito Federation & KMS Crypto\n2. IAM, STS & Cognito Identity\n3. Explicit Deny > SCP ∩ Boundary ∩ Session ∩ Allow\n4. Cross-Acct: BOTH Identity + Resource Policy\n5. STS: ExternalId · Chaining 1h Max · IMDSv2\n6. User Pool (JWT/PKCE) vs. Identity Pool (STS)\n7. ID Token (claims) · Access Token (OAuth scopes)\n8. SigV4 UTC clock sync · Revoke: aws:TokenIssueTime\n9. KMS Crypto, Secrets & Perimeter\n10. KMS Direct <= 4 KB · >4 KB = Envelope (DEK)\n11. Key Policy Required · Encryption Context (AAD)\n12. SSE-S3 · SSE-KMS (+Bucket Keys) · SSE-C · CSE\n13. Secrets Mgr (Auto-Rotate) vs. SSM (Free 4 KB)\n14. WAF (L7 SQLi/Rate) · Shield (L3/4 + Adv SRT)\n15. CloudFront OAC + Signed Cookies · Lambda Auth Cache"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "68c0846aec860c92d3716112d31050a1a4045bfc603a6d05e00ebea2d9f4f15d",
+        "legacyMetadata": "28d2537ce5a8fc4de83c1e9613454f5f7317376f9a6e659460e926b79d2e567e",
+        "nativeVector": "ae30e65d4f32584c560a71c9a42611f15247ea9e03fc49d67b87d50aed35f2fc",
+        "orderedLabels": "f33fbb082422499a2baeba2612bfe70d090efd65bc493f752e595bb8cc6e8560",
+        "completeTextAlternative": "982d8424961f5f711af68c201e83b1e839b7d934571512fe6edc6d47e06b1425"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "dva-diag-03-cicd-iac-deploy",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "dva-diag-03-cicd-iac-deploy@dva-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/aws_dva_c02_foundation_pilot_learning_library.json#diagrams/dva-diag-03-cicd-iac-deploy",
+      "title": "CI/CD Pipeline & Infrastructure as Code: CodeBuild, CodeDeploy, CodePipeline, CFN, SAM & CDK",
+      "caption": "Visual release engineering diagram mapping CodeBuild buildspec phases, CodeDeploy Canary/Linear hooks, CodePipeline cross-account artifacts, CloudFormation safeguards, and SAM/CDK/Beanstalk policies.",
+      "description": "Diagram covering CodeBuild buildspec.yml phases and PrivilegedMode, CodeDeploy appspec.yml lifecycle hooks and Canary versus Linear rollout math, CodePipeline KMS CMK cross-account artifacts, CloudFormation DeletionPolicy, Stack Policy, Drift, and StackSets, and SAM, CDK, and Elastic Beanstalk deployment policies.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D3: CI/CD Delivery Pipelines & Infrastructure as Code"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "CodeBuild · CodeDeploy · CodePipeline"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "buildspec: install -> pre_build -> build -> post"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "PrivilegedMode (Docker) · CodeArtifact (12h)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Linear Time = (ceil(100/step) - 1) x Interval"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Hooks: PutLifecycleEventHookExecutionStatus"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Pipeline: Cross-Acct KMS CMK · runOrder Parallel"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "ECS imagedefinitions.json · PutJobSuccessResult"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "CloudFormation · SAM · CDK · Beanstalk"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "CFN: !Ref · !GetAtt · !Sub · ImportValue · Drift"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Guards: DeletionPolicy · Stack Policy · ChangeSet"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Nested Stacks (500 cap) · StackSets (Multi-Acct)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "SAM: AWS::Serverless-2016-10-31 · --use-container"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "CDK: L1/L2/L3 · bootstrap -> synth -> diff"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Beanstalk: Rolling+Batch · Immutable · CNAME Swap"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D3: CI/CD Delivery Pipelines & Infrastructure as Code"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "CodeBuild · CodeDeploy · CodePipeline"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "buildspec: install -> pre_build -> build -> post"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "PrivilegedMode (Docker) · CodeArtifact (12h)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Linear Time = (ceil(100/step) - 1) x Interval"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Hooks: PutLifecycleEventHookExecutionStatus"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Pipeline: Cross-Acct KMS CMK · runOrder Parallel"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "ECS imagedefinitions.json · PutJobSuccessResult"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "CloudFormation · SAM · CDK · Beanstalk"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "CFN: !Ref · !GetAtt · !Sub · ImportValue · Drift"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Guards: DeletionPolicy · Stack Policy · ChangeSet"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Nested Stacks (500 cap) · StackSets (Multi-Acct)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "SAM: AWS::Serverless-2016-10-31 · --use-container"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "CDK: L1/L2/L3 · bootstrap -> synth -> diff"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Beanstalk: Rolling+Batch · Immutable · CNAME Swap"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "CI/CD Pipeline & Infrastructure as Code: CodeBuild, CodeDeploy, CodePipeline, CFN, SAM & CDK",
+        "caption": "Visual release engineering diagram mapping CodeBuild buildspec phases, CodeDeploy Canary/Linear hooks, CodePipeline cross-account artifacts, CloudFormation safeguards, and SAM/CDK/Beanstalk policies.",
+        "description": "Diagram covering CodeBuild buildspec.yml phases and PrivilegedMode, CodeDeploy appspec.yml lifecycle hooks and Canary versus Linear rollout math, CodePipeline KMS CMK cross-account artifacts, CloudFormation DeletionPolicy, Stack Policy, Drift, and StackSets, and SAM, CDK, and Elastic Beanstalk deployment policies.",
+        "orderedLabels": [
+          "D3: CI/CD Delivery Pipelines & Infrastructure as Code",
+          "CodeBuild · CodeDeploy · CodePipeline",
+          "buildspec: install -> pre_build -> build -> post",
+          "PrivilegedMode (Docker) · CodeArtifact (12h)",
+          "Linear Time = (ceil(100/step) - 1) x Interval",
+          "Hooks: PutLifecycleEventHookExecutionStatus",
+          "Pipeline: Cross-Acct KMS CMK · runOrder Parallel",
+          "ECS imagedefinitions.json · PutJobSuccessResult",
+          "CloudFormation · SAM · CDK · Beanstalk",
+          "CFN: !Ref · !GetAtt · !Sub · ImportValue · Drift",
+          "Guards: DeletionPolicy · Stack Policy · ChangeSet",
+          "Nested Stacks (500 cap) · StackSets (Multi-Acct)",
+          "SAM: AWS::Serverless-2016-10-31 · --use-container",
+          "CDK: L1/L2/L3 · bootstrap -> synth -> diff",
+          "Beanstalk: Rolling+Batch · Immutable · CNAME Swap"
+        ],
+        "orderedText": "Title: CI/CD Pipeline & Infrastructure as Code: CodeBuild, CodeDeploy, CodePipeline, CFN, SAM & CDK\n\nCaption: Visual release engineering diagram mapping CodeBuild buildspec phases, CodeDeploy Canary/Linear hooks, CodePipeline cross-account artifacts, CloudFormation safeguards, and SAM/CDK/Beanstalk policies.\n\nDescription: Diagram covering CodeBuild buildspec.yml phases and PrivilegedMode, CodeDeploy appspec.yml lifecycle hooks and Canary versus Linear rollout math, CodePipeline KMS CMK cross-account artifacts, CloudFormation DeletionPolicy, Stack Policy, Drift, and StackSets, and SAM, CDK, and Elastic Beanstalk deployment policies.\n\nDiagram labels in source reading order:\n1. D3: CI/CD Delivery Pipelines & Infrastructure as Code\n2. CodeBuild · CodeDeploy · CodePipeline\n3. buildspec: install -> pre_build -> build -> post\n4. PrivilegedMode (Docker) · CodeArtifact (12h)\n5. Linear Time = (ceil(100/step) - 1) x Interval\n6. Hooks: PutLifecycleEventHookExecutionStatus\n7. Pipeline: Cross-Acct KMS CMK · runOrder Parallel\n8. ECS imagedefinitions.json · PutJobSuccessResult\n9. CloudFormation · SAM · CDK · Beanstalk\n10. CFN: !Ref · !GetAtt · !Sub · ImportValue · Drift\n11. Guards: DeletionPolicy · Stack Policy · ChangeSet\n12. Nested Stacks (500 cap) · StackSets (Multi-Acct)\n13. SAM: AWS::Serverless-2016-10-31 · --use-container\n14. CDK: L1/L2/L3 · bootstrap -> synth -> diff\n15. Beanstalk: Rolling+Batch · Immutable · CNAME Swap"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "4fd4b535881ea6575039947e777646df996f06e3758a7ec942455c5fdd643098",
+        "legacyMetadata": "5c88919d315089254d8b5c24383f91fa1196dd94b8af93c82552f8b5af00ff6c",
+        "nativeVector": "aa56ad19e4772702f25688c6262ecd521d73486e0ad509a99c300efe935ae272",
+        "orderedLabels": "d4a4ff095d7c65ee22e41a9af2fe16e9870f052df0d7cabacf8302cb7c417d20",
+        "completeTextAlternative": "e6be476bc7f731b3ba346f6c719b19f4c5eac12d57d3b5c7619597cc5600713a"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "dva-diag-04-observability-perf-tuning",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "dva-diag-04-observability-perf-tuning@dva-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/aws_dva_c02_foundation_pilot_learning_library.json#diagrams/dva-diag-04-observability-perf-tuning",
+      "title": "Observability, Caching, Resilience & Performance Tuning: CloudWatch, X-Ray, Retries & S3/Lambda Math",
+      "caption": "Visual troubleshooting and optimization guide uniting CloudWatch EMF/Insights, X-Ray Annotations and sampling, caching hit-ratio impact, backoff with jitter, and Lambda/S3/RDS Proxy scaling.",
+      "description": "Diagram detailing CloudWatch EMF, Unified Agent, and Logs Insights, X-Ray Annotations versus Metadata and 1 RPS plus 5 percent sampling, ElastiCache Redis versus Memcached and CloudFront policies, Exponential Backoff with Jitter and Idempotency Keys, and Lambda 1769 MB per vCPU, RDS Proxy, and S3 Multipart and Prefix scaling.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D4: Observability, Caching, Resilience & Performance Tuning"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "CloudWatch & AWS X-Ray Tracing"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "CW: Unified Agent (RAM) · EMF (stdout -> Metrics)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Logs Insights · Composite Alarms · Data Protect"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "X-Ray: Annotations (Indexed) vs. Metadata (Blob)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Sampling: 1/s Reservoir + 5% · Daemon UDP 2000"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Status: Error=4xx · Fault=5xx · Throttle=429"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "ADOT OpenTelemetry · X-Amzn-Trace-Id header"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Caching, Resilience & Tuning Math"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Redis (Sorted Sets/Failover) vs. Memcached"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "CF: Cache vs. Origin Request Policy · Shield"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Backoff = min(cap, base x 2^n) + Full Jitter"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Idempotency Key · Retry Budget · ALB keepAlive>60s"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Lambda: 1,769 MB/vCPU · arm64 · RDS Proxy"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "S3: Multipart (>=5 MB) · 3,500 PUT / 5,500 GET/prefix"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D4: Observability, Caching, Resilience & Performance Tuning"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "CloudWatch & AWS X-Ray Tracing"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "CW: Unified Agent (RAM) · EMF (stdout -> Metrics)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Logs Insights · Composite Alarms · Data Protect"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "X-Ray: Annotations (Indexed) vs. Metadata (Blob)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Sampling: 1/s Reservoir + 5% · Daemon UDP 2000"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Status: Error=4xx · Fault=5xx · Throttle=429"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "ADOT OpenTelemetry · X-Amzn-Trace-Id header"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Caching, Resilience & Tuning Math"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Redis (Sorted Sets/Failover) vs. Memcached"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "CF: Cache vs. Origin Request Policy · Shield"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Backoff = min(cap, base x 2^n) + Full Jitter"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Idempotency Key · Retry Budget · ALB keepAlive>60s"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Lambda: 1,769 MB/vCPU · arm64 · RDS Proxy"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "S3: Multipart (>=5 MB) · 3,500 PUT / 5,500 GET/prefix"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Observability, Caching, Resilience & Performance Tuning: CloudWatch, X-Ray, Retries & S3/Lambda Math",
+        "caption": "Visual troubleshooting and optimization guide uniting CloudWatch EMF/Insights, X-Ray Annotations and sampling, caching hit-ratio impact, backoff with jitter, and Lambda/S3/RDS Proxy scaling.",
+        "description": "Diagram detailing CloudWatch EMF, Unified Agent, and Logs Insights, X-Ray Annotations versus Metadata and 1 RPS plus 5 percent sampling, ElastiCache Redis versus Memcached and CloudFront policies, Exponential Backoff with Jitter and Idempotency Keys, and Lambda 1769 MB per vCPU, RDS Proxy, and S3 Multipart and Prefix scaling.",
+        "orderedLabels": [
+          "D4: Observability, Caching, Resilience & Performance Tuning",
+          "CloudWatch & AWS X-Ray Tracing",
+          "CW: Unified Agent (RAM) · EMF (stdout -> Metrics)",
+          "Logs Insights · Composite Alarms · Data Protect",
+          "X-Ray: Annotations (Indexed) vs. Metadata (Blob)",
+          "Sampling: 1/s Reservoir + 5% · Daemon UDP 2000",
+          "Status: Error=4xx · Fault=5xx · Throttle=429",
+          "ADOT OpenTelemetry · X-Amzn-Trace-Id header",
+          "Caching, Resilience & Tuning Math",
+          "Redis (Sorted Sets/Failover) vs. Memcached",
+          "CF: Cache vs. Origin Request Policy · Shield",
+          "Backoff = min(cap, base x 2^n) + Full Jitter",
+          "Idempotency Key · Retry Budget · ALB keepAlive>60s",
+          "Lambda: 1,769 MB/vCPU · arm64 · RDS Proxy",
+          "S3: Multipart (>=5 MB) · 3,500 PUT / 5,500 GET/prefix"
+        ],
+        "orderedText": "Title: Observability, Caching, Resilience & Performance Tuning: CloudWatch, X-Ray, Retries & S3/Lambda Math\n\nCaption: Visual troubleshooting and optimization guide uniting CloudWatch EMF/Insights, X-Ray Annotations and sampling, caching hit-ratio impact, backoff with jitter, and Lambda/S3/RDS Proxy scaling.\n\nDescription: Diagram detailing CloudWatch EMF, Unified Agent, and Logs Insights, X-Ray Annotations versus Metadata and 1 RPS plus 5 percent sampling, ElastiCache Redis versus Memcached and CloudFront policies, Exponential Backoff with Jitter and Idempotency Keys, and Lambda 1769 MB per vCPU, RDS Proxy, and S3 Multipart and Prefix scaling.\n\nDiagram labels in source reading order:\n1. D4: Observability, Caching, Resilience & Performance Tuning\n2. CloudWatch & AWS X-Ray Tracing\n3. CW: Unified Agent (RAM) · EMF (stdout -> Metrics)\n4. Logs Insights · Composite Alarms · Data Protect\n5. X-Ray: Annotations (Indexed) vs. Metadata (Blob)\n6. Sampling: 1/s Reservoir + 5% · Daemon UDP 2000\n7. Status: Error=4xx · Fault=5xx · Throttle=429\n8. ADOT OpenTelemetry · X-Amzn-Trace-Id header\n9. Caching, Resilience & Tuning Math\n10. Redis (Sorted Sets/Failover) vs. Memcached\n11. CF: Cache vs. Origin Request Policy · Shield\n12. Backoff = min(cap, base x 2^n) + Full Jitter\n13. Idempotency Key · Retry Budget · ALB keepAlive>60s\n14. Lambda: 1,769 MB/vCPU · arm64 · RDS Proxy\n15. S3: Multipart (>=5 MB) · 3,500 PUT / 5,500 GET/prefix"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "c83962a2c03cd5fd2affd6314c9e03f54d5dd3af729584411d23924d0545b3a6",
+        "legacyMetadata": "40c7b926656de6a04670f5e2c528fd96aa67876a8c500f142208dfdc8d4df51c",
+        "nativeVector": "dbd4bb421ba282a316d56023e272993bd967ce094ec1da079bb8abab9990a66e",
+        "orderedLabels": "fa65c32fa98cc0a9f428bdfc48fb7b3be89490d7433345aac82a6a4ca69c1d0d",
+        "completeTextAlternative": "f5e9395ef59553148284d0c9be54a2fdafe82cf16d19cdec1a5f9387702f5f0f"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

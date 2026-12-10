@@ -61,7 +61,10 @@ describe('student Save panel', () => {
     const panel = renderPanel({ hasSaveableWork: true });
     const submit = panel.querySelector('[data-help-key="student_submit_work"]');
     expect(submit.hasAttribute('aria-label')).toBe(false);
-    expect(submit.textContent.trim()).toBe('common.submit');
+    // 3886848bbf: tr() falls back to English when t() echoes the raw key.
+    expect(submit.textContent.trim()).toBe('Submit');
+    const translated = renderPanel({ hasSaveableWork: true, t: (key) => (key === 'common.submit' ? 'Enviar' : key) });
+    expect(translated.querySelector('[data-help-key="student_submit_work"]').textContent.trim()).toBe('Enviar');
     const keys = [...panel.querySelectorAll('section button[data-help-key^="student_"]')].map((b) => b.getAttribute('data-help-key'));
     expect(keys).toEqual(['student_load_file', 'student_save_work', 'student_submit_work']);
     for (const [name, text] of Object.entries(helpCopies)) {
@@ -100,7 +103,8 @@ describe('header Join', () => {
   });
 
   it('says what the code is and ties it to the code field', () => {
-    expect(header).toContain(`<p id="header-join-instructions" className="text-xs text-slate-600">{t('session.join_instructions')}</p>`);
+    // 4486e116ec moved the muted ink onto the header skin token.
+    expect(header).toContain('<p id="header-join-instructions" className={`text-xs ${_skin.muted}`}>{t(\'session.join_instructions\')}</p>');
     const field = header.slice(header.indexOf('id="header-join-code"'), header.indexOf('/>', header.indexOf('id="header-join-code"')));
     expect(field).toContain('aria-describedby="header-join-instructions"');
   });

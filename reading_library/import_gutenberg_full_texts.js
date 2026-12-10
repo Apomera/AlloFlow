@@ -71,6 +71,17 @@ const OBSOLETE_GUTENBERG_CARD_IDS = new Set([
   4650,  // Candide (fr) — illustrated edition is #59859.
   5097,  // Vingt mille lieues (fr) — Neuville-illustrated edition is #54873.
   800,   // Le Tour du monde (fr) — illustrated edition is #46541.
+  // 2026-12-08: LibriVox AUDIOBOOK cards (no text files) replaced by the text
+  // edition of the same work (see the matching DEFAULT_IMPORTS entries).
+  26272, // The Spy (audio) — text edition is #9845.
+  28945, // Scaramouche (audio) — text edition is #1947.
+  20048, // From October to Brest-Litovsk (audio) — text edition is #6413.
+  22450, // My Mark Twain (audio) — text edition is #3390.
+  20277, // Macaulay, History of England vol. 1 chapter (audio) — Volume 1 text is #1468.
+  26576, // Macaulay, History of England vol. 2 chapter 6 (audio) — Volume 2 text is #2439.
+  // Audiobook cards for works already in the library as full text.
+  26289, // Walden (audio) — full text is #205.
+  28920, // War and Peace, Book 01 (audio) — full text is #2600.
 ]);
 
 const DEFAULT_IMPORTS = [
@@ -753,6 +764,14 @@ const DEFAULT_IMPORTS = [
   { id: 54829, level: '6', subjects: ['Portuguese language', 'Fiction', 'Brazilian literature'], description: 'A full in-app public-domain copy of Memórias Póstumas de Brás Cubas, in the original Portuguese, for heritage and world-language readers.' },
   { id: 22367, level: '6', subjects: ['German language', 'Fiction', 'World literature'], description: 'A full in-app public-domain copy of Die Verwandlung (The Metamorphosis), in the original German, for heritage and world-language readers.' },
   { id: 7500, level: '5', subjects: ['German language', 'Fiction', 'Children\'s literature'], description: 'A full in-app public-domain copy of Heidis Lehr- und Wanderjahre, in the original German, for heritage and world-language readers.' },
+  // 2026-12-08: text editions replacing LibriVox audiobook cards. They stay in
+  // the lazily loaded index, where the cards were.
+  { id: 9845, level: '6', indexTier: 'lazy', subjects: ['American Revolution', 'Historical fiction', 'American literature'], description: 'A full in-app public-domain copy of James Fenimore Cooper\'s 1821 novel The Spy, set in New York during the American Revolution.' },
+  { id: 1947, level: '5', indexTier: 'lazy', subjects: ['French Revolution', 'Historical fiction', 'Adventure'], description: 'A full in-app public-domain copy of Rafael Sabatini\'s 1921 adventure novel Scaramouche, set during the French Revolution.' },
+  { id: 6413, level: '6', indexTier: 'lazy', subjects: ['Russian Revolution', 'World history', 'Primary sources'], description: 'A full in-app public-domain copy of Leon Trotsky\'s first-hand account of the 1917 Bolshevik revolution and the Brest-Litovsk peace talks.' },
+  { id: 3390, level: '6', indexTier: 'lazy', subjects: ['Mark Twain', 'Memoir', 'American literature'], description: 'A full in-app public-domain copy of William Dean Howells\'s memoir of his long friendship with Mark Twain.' },
+  { id: 1468, level: '6', indexTier: 'lazy', subjects: ['English history', 'Seventeenth century', 'Historiography'], description: 'A full in-app public-domain copy of Volume 1 of Thomas Babington Macaulay\'s History of England from the Accession of James II.' },
+  { id: 2439, level: '6', indexTier: 'lazy', subjects: ['English history', 'Seventeenth century', 'Historiography'], description: 'A full in-app public-domain copy of Volume 2 of Thomas Babington Macaulay\'s History of England from the Accession of James II.' },
 ];
 
 const dryRun = process.argv.includes('--dry-run');
@@ -1215,7 +1234,9 @@ function makeBook(metadata, textSource, curation, catalogItem) {
     rightsNotice,
     'Teacher note: historical texts can preserve dated language, assumptions, and viewpoints. Preview before assigning.',
   ].filter(Boolean).join(' ');
-  const pages = [note].concat(splitIntoReadingPages(paragraphs, pageTargetsFor(bodyWords))).map((text, idx) => ({
+  const contentWarning = compact(curation.contentWarning || '');
+  const description = curation.description || 'A full in-app Project Gutenberg public-domain text for older-student reading and research.';
+  const pages = [contentWarning ? contentWarning + '\n\n' + note : note].concat(splitIntoReadingPages(paragraphs, pageTargetsFor(bodyWords))).map((text, idx) => ({
     n: idx + 1,
     img: null,
     text,
@@ -1224,7 +1245,7 @@ function makeBook(metadata, textSource, curation, catalogItem) {
     schema: 'allo-reading-book@1',
     slug,
     title,
-    description: curation.description || 'A full in-app Project Gutenberg public-domain text for older-student reading and research.',
+    description: contentWarning ? contentWarning + ' ' + description : description,
     language: langInfo.language,
     langCode: langInfo.langCode,
     isRtl: langInfo.isRtl,
@@ -1253,6 +1274,7 @@ function makeBook(metadata, textSource, curation, catalogItem) {
       (metadata.formats && (metadata.formats['image/jpeg'] || metadata.formats['image/png'])) || null,
     ...(rightsNotice ? { rightsNotice } : {}),
     ...(curation.indexTier ? { indexTier: curation.indexTier } : {}),
+    ...(contentWarning ? { contentWarning } : {}),
     audio: null,
     pages,
     stats: {
@@ -1292,6 +1314,8 @@ async function main() {
           if (existing.cover && !curation.existingCover) curation.existingCover = existing.cover;
           // Keep an earlier lazy placement on reruns of a promoted card.
           if (existing.indexTier && !curation.indexTier) curation.indexTier = existing.indexTier;
+          // Keep a teacher content note (e.g. dated racial slurs) on page 1 and in the description.
+          if (existing.contentWarning && !curation.contentWarning) curation.contentWarning = existing.contentWarning;
         }
       }
       const book = makeBook(metadata, textSource, curation, existingItem);

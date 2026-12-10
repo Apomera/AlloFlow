@@ -267,9 +267,10 @@ describe('teacher and dashboard integration guards', () => {
 
   it('renders unscored poll metadata without a false 0%-correct signal', () => {
     const view = readFileSync(resolve(root, 'view_quiz_source.jsx'), 'utf8');
-    expect(view).toContain("bar.unscored || bar.scorePercent == null ? 'Unscored'");
+    // The "Unscored" labels are translated now (same English fallback).
+    expect(view).toContain(`bar.unscored || bar.scorePercent == null ? _quizGradedCopy("quiz.ui.unscored", "Unscored")`);
     expect(view).toContain("card.unscored ? 'Unscored poll'");
-    expect(view).toContain("item.unscored ? 'Unscored'");
+    expect(view).toContain(`item.unscored ? _quizGradedCopy("quiz.ui.unscored", "Unscored")`);
     expect(view).toContain('var versionReview = cell && (cell.versionMismatch || cell.versionUnverified);');
     expect(view).toContain('!cell.unscored && !versionReview && p.activeSessionCode');
     expect(view).toContain('b.totalPossible > 0 && !b.unscored');

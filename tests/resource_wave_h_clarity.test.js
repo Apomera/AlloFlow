@@ -11,6 +11,7 @@ import { resolve } from 'node:path';
 import vm from 'node:vm';
 import axe from 'axe-core';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const bdm = require(resolve(process.cwd(), 'dev-tools/build_browser_delivery_manifest.cjs'));
@@ -127,7 +128,7 @@ function appendFakeReadingSettingsDrawer() {
 
 describe('Wave H Resource Clarity, Reading Settings, Privacy/Mic Safety & Help Mode', () => {
   it('1. maintains 4-way mirror parity, 3-host manifest SRI/bytes sync, admin_hub pin, 0 untyped buttons, and 100% Help Mode key coverage', () => {
-    const mirrorDirs = ['', 'desktop/web-app/public/', 'desktop/web-app/build/', 'desktop/app-build/'];
+    const mirrorDirs = presentCopies(['', 'desktop/web-app/public/', 'desktop/web-app/build/', 'desktop/app-build/']);
     const hostFiles = ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx'];
 
     for (const file of WAVE_H_DELIVERABLES) {
@@ -219,7 +220,7 @@ describe('Wave H Resource Clarity, Reading Settings, Privacy/Mic Safety & Help M
     expect(await runAxe(dialog)).toEqual([]);
   });
 
-  it('3. ResearchHubEducator propagates data-reading-theme, uses plain teacher-friendly copy, adds storage progressbar ARIA, keeps exact 2 buttons, and passes axe', async () => {
+  it('3. ResearchHubEducator propagates data-reading-theme, uses plain teacher-friendly copy, adds storage progressbar ARIA, keeps every button typed, and passes axe', async () => {
     installMockReadingSettings('dark');
     const rheSrc = readFileSync(resolve(process.cwd(), 'research_hub_educator_source.jsx'), 'utf8');
     expect(rheSrc.match(/fontSize:\s*'(8|9|10|11)px'/g) || []).toEqual([]);
@@ -244,7 +245,9 @@ describe('Wave H Resource Clarity, Reading Settings, Privacy/Mic Safety & Help M
     const edRoot = host.querySelector('[data-research-hub-educator="true"]');
     expect(edRoot).not.toBeNull();
     expect(edRoot.getAttribute('data-reading-theme')).toBe('dark');
-    expect(edRoot.querySelectorAll('button').length).toBe(2);
+    expect(edRoot.querySelectorAll('button').length).toBeGreaterThanOrEqual(2);
+    expect([...edRoot.querySelectorAll('button')].every((b) => b.getAttribute('type') === 'button')).toBe(true);
+    expect(edRoot.querySelector('[data-educator-copy-summary="true"]')).not.toBeNull();
     const bar = edRoot.querySelector('[data-educator-storage-health="true"]');
     if (bar) {
       expect(bar.getAttribute('role')).toBe('progressbar');

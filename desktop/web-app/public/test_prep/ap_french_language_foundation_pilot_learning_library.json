@@ -6685,7 +6685,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://www.academie-francaise.fr/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Familles plurielles",
+            "detail": "PACS, familles recomposées, famille élargie, cohabitation intergénérationnelle."
+          },
+          {
+            "id": "n2",
+            "label": "2. Vie associative",
+            "detail": "Bénévolat (unpaid), Service Civique, ruelles vertes, entraide de quartier."
+          },
+          {
+            "id": "n3",
+            "label": "3. Produits-Pratiques-Persp.",
+            "detail": "Link shared meals, crèches, and droit à la déconnexion to solidarity & balance."
+          },
+          {
+            "id": "n4",
+            "label": "4. Registre & Courriel",
+            "detail": "Vouvoiement + conditionnel de politesse + faux amis check (actuellement, assister à)."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "extend kinship into civic space",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "interpret underlying values",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "communicate in matched register",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 1 diagram linking evolving Francophone family structures and civic bénévolat through the Products-Practices-Perspectives lens to formal vouvoiement email writing.",
+        "longDescription": "Unit 1 Map: Family Models -> Civic Solidarity -> Cultural 3Ps -> Formal Courriel: 1. Familles plurielles -- PACS, familles recomposées, famille élargie, cohabitation intergénérationnelle. 2. Vie associative -- Bénévolat (unpaid), Service Civique, ruelles vertes, entraide de quartier. 3. Produits-Pratiques-Persp. -- Link shared meals, crèches, and droit à la déconnexion to solidarity & balance. 4. Registre & Courriel -- Vouvoiement + conditionnel de politesse + faux amis check (actuellement, assister à).",
+        "textEquivalent": [
+          "1. Familles plurielles: PACS, familles recomposées, famille élargie, cohabitation intergénérationnelle.",
+          "2. Vie associative: Bénévolat (unpaid), Service Civique, ruelles vertes, entraide de quartier.",
+          "3. Produits-Pratiques-Persp.: Link shared meals, crèches, and droit à la déconnexion to solidarity & balance.",
+          "4. Registre & Courriel: Vouvoiement + conditionnel de politesse + faux amis check (actuellement, assister à).",
+          "1. Familles plurielles -> 2. Vie associative: extend kinship into civic space",
+          "2. Vie associative -> 3. Produits-Pratiques-Persp.: interpret underlying values",
+          "3. Produits-Pratiques-Persp. -> 4. Registre & Courriel: communicate in matched register"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-fr-diag-u2-identity",
@@ -6741,7 +6808,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://www.academie-francaise.fr/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Français pluricentrique",
+            "detail": "Hexagone, Québec (courriel), Belgique/Suisse (septante), Afrique & Caraïbes."
+          },
+          {
+            "id": "n2",
+            "label": "2. Politiques linguistiques",
+            "detail": "Loi 101 (Québec), Loi Toubon, langues régionales, bilinguisme officiel."
+          },
+          {
+            "id": "n3",
+            "label": "3. Identité & Laïcité",
+            "detail": "Identité plurielle, code-switching (verlan vs. soutenu), laïcité (1905 neutrality)."
+          },
+          {
+            "id": "n4",
+            "label": "4. Connecteurs & Idiomes",
+            "detail": "En revanche, néanmoins, d'ailleurs, quant à, avoir le mal du pays."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "protect living linguistic heritage",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "negotiate plural civic belonging",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "decode nuanced identity texts",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 2 diagram connecting global Francophone linguistic diversity through Québec and French language policies to plural identity, laïcité, and discourse connectors.",
+        "longDescription": "Unit 2 Map: Pluricentric Francophonie -> Language Policy -> Plural Identity -> Connectors: 1. Français pluricentrique -- Hexagone, Québec (courriel), Belgique/Suisse (septante), Afrique & Caraïbes. 2. Politiques linguistiques -- Loi 101 (Québec), Loi Toubon, langues régionales, bilinguisme officiel. 3. Identité & Laïcité -- Identité plurielle, code-switching (verlan vs. soutenu), laïcité (1905 neutrality). 4. Connecteurs & Idiomes -- En revanche, néanmoins, d'ailleurs, quant à, avoir le mal du pays.",
+        "textEquivalent": [
+          "1. Français pluricentrique: Hexagone, Québec (courriel), Belgique/Suisse (septante), Afrique & Caraïbes.",
+          "2. Politiques linguistiques: Loi 101 (Québec), Loi Toubon, langues régionales, bilinguisme officiel.",
+          "3. Identité & Laïcité: Identité plurielle, code-switching (verlan vs. soutenu), laïcité (1905 neutrality).",
+          "4. Connecteurs & Idiomes: En revanche, néanmoins, d'ailleurs, quant à, avoir le mal du pays.",
+          "1. Français pluricentrique -> 2. Politiques linguistiques: protect living linguistic heritage",
+          "2. Politiques linguistiques -> 3. Identité & Laïcité: negotiate plural civic belonging",
+          "3. Identité & Laïcité -> 4. Connecteurs & Idiomes: decode nuanced identity texts"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-fr-diag-u3-arts",
@@ -6797,7 +6931,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://gallica.bnf.fr/",
         "https://apprendre.tv5monde.com/fr"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Patrimoine & Accès",
+            "detail": "Restoration vs. modern architecture (Louvre Pyramid); Journées du patrimoine."
+          },
+          {
+            "id": "n2",
+            "label": "2. BD & Exception culturelle",
+            "detail": "Le neuvième art (Angoulême), cinéma d'auteur, CNC diversity funding."
+          },
+          {
+            "id": "n3",
+            "label": "3. Musique & Savoir-faire",
+            "detail": "Chanson, griot/kora, raï, zouk, Fête de la Musique, sustainable craft."
+          },
+          {
+            "id": "n4",
+            "label": "4. Ton & Critique",
+            "detail": "Bien que + subj., prétendre, ironic quotes -> élogieux vs. nuancé vs. sceptique."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "fund living artistic creation",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "celebrate global Francophone arts",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "evaluate aesthetics with nuance",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 3 diagram moving from cultural patrimoine and Journées du patrimoine through bande dessinée and cinéma d'auteur to global music traditions and critical tone.",
+        "longDescription": "Unit 3 Map: Patrimoine -> BD & Cinéma -> Global Music -> Evaluative Tone: 1. Patrimoine & Accès -- Restoration vs. modern architecture (Louvre Pyramid); Journées du patrimoine. 2. BD & Exception culturelle -- Le neuvième art (Angoulême), cinéma d'auteur, CNC diversity funding. 3. Musique & Savoir-faire -- Chanson, griot/kora, raï, zouk, Fête de la Musique, sustainable craft. 4. Ton & Critique -- Bien que + subj., prétendre, ironic quotes -> élogieux vs. nuancé vs. sceptique.",
+        "textEquivalent": [
+          "1. Patrimoine & Accès: Restoration vs. modern architecture (Louvre Pyramid); Journées du patrimoine.",
+          "2. BD & Exception culturelle: Le neuvième art (Angoulême), cinéma d'auteur, CNC diversity funding.",
+          "3. Musique & Savoir-faire: Chanson, griot/kora, raï, zouk, Fête de la Musique, sustainable craft.",
+          "4. Ton & Critique: Bien que + subj., prétendre, ironic quotes -> élogieux vs. nuancé vs. sceptique.",
+          "1. Patrimoine & Accès -> 2. BD & Exception culturelle: fund living artistic creation",
+          "2. BD & Exception culturelle -> 3. Musique & Savoir-faire: celebrate global Francophone arts",
+          "3. Musique & Savoir-faire -> 4. Ton & Critique: evaluate aesthetics with nuance"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-fr-diag-u4-scitech",
@@ -6853,7 +7054,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://apcentral.collegeboard.org/courses/ap-french-language-and-culture/exam"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Fracture numérique",
+            "detail": "Dématérialisation barriers, RGPD privacy, éducation aux médias (EMI), mobile money."
+          },
+          {
+            "id": "n2",
+            "label": "2. Santé & Télémédecine",
+            "detail": "Déserts médicaux, pharmacy teleconsultation booths, Institut Pasteur network."
+          },
+          {
+            "id": "n3",
+            "label": "3. Éthique & Réparabilité",
+            "detail": "Principe de précaution, AI oversight, indice de réparabilité (1-10), Noor solar."
+          },
+          {
+            "id": "n4",
+            "label": "4. Données & Conditionnel",
+            "detail": "Virgule décimale (14,5 %), grâce à (+) vs. à cause de (-), conditionnel journalistique."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "apply digital tools to health",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "set ethical & green guardrails",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "verify data & reported claims",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 4 diagram tracing la fracture numérique and dématérialisation through rural telemedicine and the French repairability index to reading decimal-comma tables.",
+        "longDescription": "Unit 4 Map: Digital Divide -> Telemedicine -> Bioethics & Repair -> Table Reading: 1. Fracture numérique -- Dématérialisation barriers, RGPD privacy, éducation aux médias (EMI), mobile money. 2. Santé & Télémédecine -- Déserts médicaux, pharmacy teleconsultation booths, Institut Pasteur network. 3. Éthique & Réparabilité -- Principe de précaution, AI oversight, indice de réparabilité (1-10), Noor solar. 4. Données & Conditionnel -- Virgule décimale (14,5 %), grâce à (+) vs. à cause de (-), conditionnel journalistique.",
+        "textEquivalent": [
+          "1. Fracture numérique: Dématérialisation barriers, RGPD privacy, éducation aux médias (EMI), mobile money.",
+          "2. Santé & Télémédecine: Déserts médicaux, pharmacy teleconsultation booths, Institut Pasteur network.",
+          "3. Éthique & Réparabilité: Principe de précaution, AI oversight, indice de réparabilité (1-10), Noor solar.",
+          "4. Données & Conditionnel: Virgule décimale (14,5 %), grâce à (+) vs. à cause de (-), conditionnel journalistique.",
+          "1. Fracture numérique -> 2. Santé & Télémédecine: apply digital tools to health",
+          "2. Santé & Télémédecine -> 3. Éthique & Réparabilité: set ethical & green guardrails",
+          "3. Éthique & Réparabilité -> 4. Données & Conditionnel: verify data & reported claims"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-fr-diag-u5-quality",
@@ -6909,7 +7177,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://apcentral.collegeboard.org/courses/ap-french-language-and-culture"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Éducation & Mobilité",
+            "detail": "Baccalauréat, alternance, Québec CÉGEP, trams & mobilité douce."
+          },
+          {
+            "id": "n2",
+            "label": "2. Gastronomie & Terroir",
+            "detail": "Repas gastronomique (UNESCO), circuits courts, AMAP, cantines scolaires."
+          },
+          {
+            "id": "n3",
+            "label": "3. Bien-être & Protection",
+            "detail": "Congés payés, Sécurité sociale / RAMQ, Pass Culture, tourisme durable."
+          },
+          {
+            "id": "n4",
+            "label": "4. Syntaxe argumentative",
+            "detail": "D'une part/d'autre part, or (logical pivot), subjunctive after bien que / il faut que."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "connect daily work to table culture",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "support health & leisure equity",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "synthesize in formal French essays",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 5 diagram connecting education pathways and mobilité douce through UNESCO gastronomy and Sécurité sociale to balanced French argumentative essay syntax.",
+        "longDescription": "Unit 5 Map: Education & Mobility -> Gastronomy -> Safety Nets -> Essay Syntax: 1. Éducation & Mobilité -- Baccalauréat, alternance, Québec CÉGEP, trams & mobilité douce. 2. Gastronomie & Terroir -- Repas gastronomique (UNESCO), circuits courts, AMAP, cantines scolaires. 3. Bien-être & Protection -- Congés payés, Sécurité sociale / RAMQ, Pass Culture, tourisme durable. 4. Syntaxe argumentative -- D'une part/d'autre part, or (logical pivot), subjunctive after bien que / il faut que.",
+        "textEquivalent": [
+          "1. Éducation & Mobilité: Baccalauréat, alternance, Québec CÉGEP, trams & mobilité douce.",
+          "2. Gastronomie & Terroir: Repas gastronomique (UNESCO), circuits courts, AMAP, cantines scolaires.",
+          "3. Bien-être & Protection: Congés payés, Sécurité sociale / RAMQ, Pass Culture, tourisme durable.",
+          "4. Syntaxe argumentative: D'une part/d'autre part, or (logical pivot), subjunctive after bien que / il faut que.",
+          "1. Éducation & Mobilité -> 2. Gastronomie & Terroir: connect daily work to table culture",
+          "2. Gastronomie & Terroir -> 3. Bien-être & Protection: support health & leisure equity",
+          "3. Bien-être & Protection -> 4. Syntaxe argumentative: synthesize in formal French essays"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-fr-diag-u6-global",
@@ -6965,7 +7300,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://apcentral.collegeboard.org/courses/ap-french-language-and-culture"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Transition écologique",
+            "detail": "Accord de Paris, Loi Garot (anti-gaspillage), Grande Muraille Verte, économie circulaire."
+          },
+          {
+            "id": "n2",
+            "label": "2. Équité économique",
+            "detail": "Commerce équitable (cocoa/argan cooperatives), microcrédit, youth employment."
+          },
+          {
+            "id": "n3",
+            "label": "3. Droits & Intégration",
+            "detail": "MSF, RSF press freedom, Québec francisation, reconnaissance des diplômes."
+          },
+          {
+            "id": "n4",
+            "label": "4. Synthèse & Clauses Si",
+            "detail": "Si + imp. -> cond.; cite Sources 1-3 explicitly; balanced 50/50 Cultural Comparison."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "pair green policy with fair trade",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "protect civic & migrant rights",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "formulate nuanced global proposals",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 6 diagram linking ecological transition and circular economy through fair trade and human rights to hypothetical si-clause policy synthesis.",
+        "longDescription": "Unit 6 Map: Ecological Transition -> Fair Trade -> Rights & Integration -> Si-Clauses: 1. Transition écologique -- Accord de Paris, Loi Garot (anti-gaspillage), Grande Muraille Verte, économie circulaire. 2. Équité économique -- Commerce équitable (cocoa/argan cooperatives), microcrédit, youth employment. 3. Droits & Intégration -- MSF, RSF press freedom, Québec francisation, reconnaissance des diplômes. 4. Synthèse & Clauses Si -- Si + imp. -> cond.; cite Sources 1-3 explicitly; balanced 50/50 Cultural Comparison.",
+        "textEquivalent": [
+          "1. Transition écologique: Accord de Paris, Loi Garot (anti-gaspillage), Grande Muraille Verte, économie circulaire.",
+          "2. Équité économique: Commerce équitable (cocoa/argan cooperatives), microcrédit, youth employment.",
+          "3. Droits & Intégration: MSF, RSF press freedom, Québec francisation, reconnaissance des diplômes.",
+          "4. Synthèse & Clauses Si: Si + imp. -> cond.; cite Sources 1-3 explicitly; balanced 50/50 Cultural Comparison.",
+          "1. Transition écologique -> 2. Équité économique: pair green policy with fair trade",
+          "2. Équité économique -> 3. Droits & Intégration: protect civic & migrant rights",
+          "3. Droits & Intégration -> 4. Synthèse & Clauses Si: formulate nuanced global proposals"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     }
   ],
   "diagramPlacements": [
@@ -7169,7 +7571,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://www.academie-francaise.fr/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "le bénévolat"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-fr-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-fr-ch-01",
+            "chapterTitle": "Unit 1: Families in Different Societies (La famille dans différentes sociétés)",
+            "domainId": "ap-fr-u1",
+            "sectionId": "ap-fr-ch-01-sec-02",
+            "sectionHeading": "Civic Engagement, Volunteering (Le Bénévolat), and Neighborhood Associations",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-fr-gloss-03",
@@ -7181,7 +7604,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://www.academie-francaise.fr/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "le vouvoiement vs. le tutoiement",
+          "le vouvoiement",
+          "le tutoiement"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-fr-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-fr-ch-01",
+            "chapterTitle": "Unit 1: Families in Different Societies (La famille dans différentes sociétés)",
+            "domainId": "ap-fr-u1",
+            "sectionId": "ap-fr-ch-01-sec-04",
+            "sectionHeading": "Formal vs. Informal Register, Faux Amis, and Interpersonal Email Conventions",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-fr-gloss-04",
@@ -7217,7 +7663,46 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://www.academie-francaise.fr/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "la francophonie"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "ap-fr-ch-01",
+          "ap-fr-ch-02",
+          "ap-fr-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-fr-ch-01",
+            "chapterTitle": "Unit 1: Families in Different Societies (La famille dans différentes sociétés)",
+            "domainId": "ap-fr-u1",
+            "sectionId": "ap-fr-ch-01-sec-01",
+            "sectionHeading": "Evolving Family Structures and Intergenerational Solidarity Across La Francophonie",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-fr-ch-02",
+            "chapterTitle": "Unit 2: The Influence of Language and Culture on Identity (L'influence de la langue et de la culture sur l'identité)",
+            "domainId": "ap-fr-u2",
+            "sectionId": "ap-fr-ch-02-sec-01",
+            "sectionHeading": "Pluricentric La Francophonie: Regional Varieties, Accents, and Lexical Richness",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "ap-fr-ch-03",
+            "chapterTitle": "Unit 3: Influences of Beauty and Art (Les influences de la beauté et de l'art)",
+            "domainId": "ap-fr-u3",
+            "sectionId": "ap-fr-ch-03-sec-02",
+            "sectionHeading": "Francophone Literature, Bande Dessinée (Le Neuvième Art), Cinema, and Public Funding",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-fr-gloss-07",
@@ -7229,7 +7714,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://www.academie-francaise.fr/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "la charte de la langue française (loi 101)",
+          "la charte de la langue française",
+          "loi 101"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-fr-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-fr-ch-02",
+            "chapterTitle": "Unit 2: The Influence of Language and Culture on Identity (L'influence de la langue et de la culture sur l'identité)",
+            "domainId": "ap-fr-u2",
+            "sectionId": "ap-fr-ch-02-sec-02",
+            "sectionHeading": "Language Protection Policies, Bilingualism, and Revitalization Movements",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-fr-gloss-08",
@@ -7241,7 +7749,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://www.academie-francaise.fr/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "la laïcité"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-fr-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-fr-ch-02",
+            "chapterTitle": "Unit 2: The Influence of Language and Culture on Identity (L'influence de la langue et de la culture sur l'identité)",
+            "domainId": "ap-fr-u2",
+            "sectionId": "ap-fr-ch-02-sec-03",
+            "sectionHeading": "Diasporic Identity, Heritage Maintenance, Youth Slang, and Civic Secularism (Laïcité)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-fr-gloss-09",
@@ -7265,7 +7794,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://www.academie-francaise.fr/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "le verlan"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-fr-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-fr-ch-02",
+            "chapterTitle": "Unit 2: The Influence of Language and Culture on Identity (L'influence de la langue et de la culture sur l'identité)",
+            "domainId": "ap-fr-u2",
+            "sectionId": "ap-fr-ch-02-sec-03",
+            "sectionHeading": "Diasporic Identity, Heritage Maintenance, Youth Slang, and Civic Secularism (Laïcité)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-fr-gloss-11",
@@ -7277,7 +7827,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://gallica.bnf.fr/",
         "https://apprendre.tv5monde.com/fr"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "le patrimoine"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-fr-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-fr-ch-03",
+            "chapterTitle": "Unit 3: Influences of Beauty and Art (Les influences de la beauté et de l'art)",
+            "domainId": "ap-fr-u3",
+            "sectionId": "ap-fr-ch-03-sec-01",
+            "sectionHeading": "Visual Arts, Architecture, and Cultural Heritage Preservation (Le Patrimoine)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-fr-gloss-12",
@@ -7289,7 +7860,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://gallica.bnf.fr/",
         "https://apprendre.tv5monde.com/fr"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "la bande dessinée (bd)",
+          "la bande dessinée",
+          "bd"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-fr-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-fr-ch-03",
+            "chapterTitle": "Unit 3: Influences of Beauty and Art (Les influences de la beauté et de l'art)",
+            "domainId": "ap-fr-u3",
+            "sectionId": "ap-fr-ch-03-sec-02",
+            "sectionHeading": "Francophone Literature, Bande Dessinée (Le Neuvième Art), Cinema, and Public Funding",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-fr-gloss-13",
@@ -7313,7 +7907,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://gallica.bnf.fr/",
         "https://apprendre.tv5monde.com/fr"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "le griot"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-fr-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-fr-ch-03",
+            "chapterTitle": "Unit 3: Influences of Beauty and Art (Les influences de la beauté et de l'art)",
+            "domainId": "ap-fr-u3",
+            "sectionId": "ap-fr-ch-03-sec-03",
+            "sectionHeading": "Global Francophone Music Traditions, Beauty Ideals, and Artisanal Savoir-Faire",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-fr-gloss-15",
@@ -7325,7 +7940,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://gallica.bnf.fr/",
         "https://apprendre.tv5monde.com/fr"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "le savoir-faire"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-fr-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-fr-ch-03",
+            "chapterTitle": "Unit 3: Influences of Beauty and Art (Les influences de la beauté et de l'art)",
+            "domainId": "ap-fr-u3",
+            "sectionId": "ap-fr-ch-03-sec-03",
+            "sectionHeading": "Global Francophone Music Traditions, Beauty Ideals, and Artisanal Savoir-Faire",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-fr-gloss-16",
@@ -7337,7 +7973,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://apcentral.collegeboard.org/courses/ap-french-language-and-culture/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "la fracture numérique"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-fr-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-fr-ch-04",
+            "chapterTitle": "Unit 4: How Science and Technology Affect Our Lives (Comment la science et la technologie influencent notre vie)",
+            "domainId": "ap-fr-u4",
+            "sectionId": "ap-fr-ch-04-sec-01",
+            "sectionHeading": "Digital Communication, Media Literacy, and Bridging the Digital Divide",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-fr-gloss-17",
@@ -7349,7 +8006,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://apcentral.collegeboard.org/courses/ap-french-language-and-culture/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "l'obsolescence programmée"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-fr-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-fr-ch-04",
+            "chapterTitle": "Unit 4: How Science and Technology Affect Our Lives (Comment la science et la technologie influencent notre vie)",
+            "domainId": "ap-fr-u4",
+            "sectionId": "ap-fr-ch-04-sec-03",
+            "sectionHeading": "Artificial Intelligence, Bioethics, Green Engineering, and Planned Obsolescence",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-fr-gloss-18",
@@ -7361,7 +8039,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://apcentral.collegeboard.org/courses/ap-french-language-and-culture/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "la désinformation"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-fr-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-fr-ch-04",
+            "chapterTitle": "Unit 4: How Science and Technology Affect Our Lives (Comment la science et la technologie influencent notre vie)",
+            "domainId": "ap-fr-u4",
+            "sectionId": "ap-fr-ch-04-sec-01",
+            "sectionHeading": "Digital Communication, Media Literacy, and Bridging the Digital Divide",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-fr-gloss-19",
@@ -7373,7 +8072,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://apcentral.collegeboard.org/courses/ap-french-language-and-culture/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "le principe de précaution"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-fr-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-fr-ch-04",
+            "chapterTitle": "Unit 4: How Science and Technology Affect Our Lives (Comment la science et la technologie influencent notre vie)",
+            "domainId": "ap-fr-u4",
+            "sectionId": "ap-fr-ch-04-sec-03",
+            "sectionHeading": "Artificial Intelligence, Bioethics, Green Engineering, and Planned Obsolescence",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-fr-gloss-20",
@@ -7397,7 +8117,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://apcentral.collegeboard.org/courses/ap-french-language-and-culture"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "le repas gastronomique des français"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-fr-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-fr-ch-05",
+            "chapterTitle": "Unit 5: Factors That Impact the Quality of Life (Les facteurs qui influencent la qualité de vie)",
+            "domainId": "ap-fr-u5",
+            "sectionId": "ap-fr-ch-05-sec-02",
+            "sectionHeading": "Gastronomy, Les Circuits Courts, and Culinary Heritage as Social Cohesion",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-fr-gloss-22",
@@ -7409,7 +8150,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://apcentral.collegeboard.org/courses/ap-french-language-and-culture"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "les circuits courts"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-fr-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-fr-ch-05",
+            "chapterTitle": "Unit 5: Factors That Impact the Quality of Life (Les facteurs qui influencent la qualité de vie)",
+            "domainId": "ap-fr-u5",
+            "sectionId": "ap-fr-ch-05-sec-02",
+            "sectionHeading": "Gastronomy, Les Circuits Courts, and Culinary Heritage as Social Cohesion",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-fr-gloss-23",
@@ -7421,7 +8183,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://apcentral.collegeboard.org/courses/ap-french-language-and-culture"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "la mobilité douce"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-fr-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-fr-ch-05",
+            "chapterTitle": "Unit 5: Factors That Impact the Quality of Life (Les facteurs qui influencent la qualité de vie)",
+            "domainId": "ap-fr-u5",
+            "sectionId": "ap-fr-ch-05-sec-01",
+            "sectionHeading": "Education Pathways, Career Formation, Housing, and Sustainable Urban Mobility",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-fr-gloss-24",
@@ -7445,7 +8228,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://apcentral.collegeboard.org/courses/ap-french-language-and-culture"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "la formation professionnelle"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-fr-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-fr-ch-05",
+            "chapterTitle": "Unit 5: Factors That Impact the Quality of Life (Les facteurs qui influencent la qualité de vie)",
+            "domainId": "ap-fr-u5",
+            "sectionId": "ap-fr-ch-05-sec-01",
+            "sectionHeading": "Education Pathways, Career Formation, Housing, and Sustainable Urban Mobility",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-fr-gloss-26",
@@ -7457,7 +8261,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://apcentral.collegeboard.org/courses/ap-french-language-and-culture"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "la transition écologique"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-fr-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-fr-ch-06",
+            "chapterTitle": "Unit 6: Environmental, Political, and Societal Challenges (Les défis mondiaux)",
+            "domainId": "ap-fr-u6",
+            "sectionId": "ap-fr-ch-06-sec-01",
+            "sectionHeading": "Climate Change, Ecological Transition, Water Security, and Circular Economy",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-fr-gloss-27",
@@ -7469,7 +8294,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://apcentral.collegeboard.org/courses/ap-french-language-and-culture"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "l'économie circulaire"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-fr-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-fr-ch-06",
+            "chapterTitle": "Unit 6: Environmental, Political, and Societal Challenges (Les défis mondiaux)",
+            "domainId": "ap-fr-u6",
+            "sectionId": "ap-fr-ch-06-sec-01",
+            "sectionHeading": "Climate Change, Ecological Transition, Water Security, and Circular Economy",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-fr-gloss-28",
@@ -7481,7 +8327,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://apcentral.collegeboard.org/courses/ap-french-language-and-culture"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "le commerce équitable"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-fr-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-fr-ch-06",
+            "chapterTitle": "Unit 6: Environmental, Political, and Societal Challenges (Les défis mondiaux)",
+            "domainId": "ap-fr-u6",
+            "sectionId": "ap-fr-ch-06-sec-02",
+            "sectionHeading": "Economic Inequality, Youth Employment, and Fair Trade (Le Commerce Équitable)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-fr-gloss-29",
@@ -7493,7 +8360,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
         "https://apprendre.tv5monde.com/fr",
         "https://apcentral.collegeboard.org/courses/ap-french-language-and-culture"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "le gaspillage alimentaire"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-fr-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-fr-ch-06",
+            "chapterTitle": "Unit 6: Environmental, Political, and Societal Challenges (Les défis mondiaux)",
+            "domainId": "ap-fr-u6",
+            "sectionId": "ap-fr-ch-06-sec-01",
+            "sectionHeading": "Climate Change, Ecological Transition, Water Security, and Circular Economy",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-fr-gloss-30",

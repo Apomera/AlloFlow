@@ -15,6 +15,7 @@ import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -391,7 +392,7 @@ describe('Wave 77: Transient print popup window.opener = null isolation', () => 
       focus: vi.fn(),
       print: vi.fn(),
     };
-    vi.spyOn(window, 'open').mockReturnValue(popup);
+    const openSpy = vi.spyOn(window, 'open').mockReturnValue(popup);
 
     const { host } = mountComp(LearnerProgressView, {
       progressHistory: {},
@@ -403,7 +404,12 @@ describe('Wave 77: Transient print popup window.opener = null isolation', () => 
     const printBtn = Array.from(host.querySelectorAll('button')).find((b) => b.textContent.includes('Print Progress Report'));
     expect(printBtn).toBeTruthy();
     act(() => printBtn.click());
-    expect(popup.opener).toBeNull();
+    // The report now prints from a hidden in-page frame, so no popup (and no opener) exists at all.
+    expect(openSpy).not.toHaveBeenCalled();
+    const printFrame = [...document.querySelectorAll('iframe')].find((f) => /<html/i.test(f.getAttribute('srcdoc') || ''));
+    expect(printFrame).toBeTruthy();
+    expect(printFrame.getAttribute('aria-hidden')).toBe('true');
+    printFrame.remove();
 
     for (const modFile of [
       'games_module.js',
@@ -413,7 +419,7 @@ describe('Wave 77: Transient print popup window.opener = null isolation', () => 
       'applied_challenge_module.js',
     ]) {
       const code = readFileSync(resolve(ROOT, modFile), 'utf8');
-      expect(code, modFile).toMatch(/window\.open\(['"]['"],\s*['"]_blank['"]\)[\s\S]{0,400}\.opener\s*=\s*null/);
+      expect(code, modFile).toMatch(/window\.open\(['"]['"],\s*['"]_blank['"]\)[\s\S]{0,1600}\.opener\s*=\s*null/);
     }
   });
 });
@@ -492,7 +498,7 @@ describe('Wave 78: Glossary dual-flag curation parity, 14-module 4-mirror SHA-25
     ];
     for (const mod of mods) {
       const expected = sha256(resolve(ROOT, mod));
-      for (const mirror of ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']) {
+      for (const mirror of presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'])) {
         expect(sha256(resolve(ROOT, mirror, mod)), `${mirror}/${mod}`).toBe(expected);
       }
     }

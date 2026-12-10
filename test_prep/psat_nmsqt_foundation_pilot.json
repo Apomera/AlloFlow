@@ -4754,7 +4754,7 @@
       ],
       "difficulty": "advanced",
       "cognitiveProcess": "Verify a subtle exception in a quantitative astronomy table",
-      "prompt": "Claim: \"Across all four moons listed, larger orbital radius corresponds to a longer orbital period, EXCEPT one moon violates the pattern—wait: check Table 1.\" Table 1 (Moon, Orbital Radius in 1,000 km, Period in days): Io (422, 1.77); Europa (671, 3.55); Ganymede (1,070, 7.15); Callisto (1,883, 16.69). Which conclusion is strictly accurate?",
+      "prompt": "Claim: \"Across all four moons listed, a larger orbital radius corresponds to a longer orbital period.\" Table 1 (Moon, Orbital Radius in 1,000 km, Period in days): Io (422, 1.77); Europa (671, 3.55); Ganymede (1,070, 7.15); Callisto (1,883, 16.69). Which conclusion is strictly accurate?",
       "choices": [
         "Europa violates the rule because its period is shorter than Io's period.",
         "Callisto orbits closer to Jupiter than Ganymede despite taking 16.69 days.",
@@ -17810,10 +17810,10 @@
       "cognitiveProcess": "Use trigonometry invariance across similar right triangles",
       "prompt": "Right triangle ABC has legs 6 and 8 and hypotenuse 10, with angle A opposite the 6-unit leg. Similar right triangle PQR has every side 3 times longer (18, 24, 30) with angle P corresponding to A. What is cos(P)?",
       "choices": [
-        "12/5 (scaled by factor of 3).",
-        "3/5 (uses opposite leg instead).",
-        "4/5 (0.80, unchanged by scaling).",
-        "4/15 (divides by scale factor 3)."
+        "12/5.",
+        "3/5.",
+        "4/5.",
+        "4/15."
       ],
       "answerIndex": 2,
       "rationale": "Because similar right triangles preserve all angle measures, trigonometric ratios stay invariant under side scaling: cos(P) = 24 / 30 = 8 / 10 = 4/5 (0.80).",

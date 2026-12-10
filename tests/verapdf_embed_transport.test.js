@@ -39,7 +39,8 @@ describe('transport decision: iframe when viable, popup otherwise', () => {
 describe('anti-drift: the view wires iframe-first with popup fallback', () => {
   it('defines the iframe transport helpers + the localStorage verdict cache', () => {
     expect(view).toMatch(/const warmVeraPdfIframe = \(\) =>/);
-    expect(view).toMatch(/const validateOnIframe = \(handle, bytes\) =>/);
+    // fec534c0da threads the UA profile through as a third argument.
+    expect(view).toMatch(/const validateOnIframe = \(handle, bytes, profile\) =>/);
     expect(view).toMatch(/localStorage\.getItem\('alloflow_verapdf_embed'\)/);
     expect(view).toMatch(/_setVeraEmbedPref\('ok'\)/);
     expect(view).toMatch(/_setVeraEmbedPref\('blocked'\)/);
@@ -69,11 +70,12 @@ describe('anti-drift: the validator page is mode-aware for the visible popup fal
     expect(page).toMatch(/const _driven = !!window\.opener \|\| \(window\.parent && window\.parent !== window\)/);
   });
   it('hides the file picker + explains it is part of AlloFlow when driven', () => {
-    expect(page).toMatch(/if \(_driven\) \{[\s\S]{0,400}\$\('pick'\)\.style\.display = 'none'/);
+    // fec534c0da lengthened the driven status line; stay inside the if-block instead of a fixed window.
+    expect(page).toMatch(/if \(_driven\) \{[^}]*\$\('pick'\)\.style\.display = 'none'/);
     expect(page).toMatch(/part of the automatic accessibility check/);
   });
   it('shows progress + the verdict in-window when AlloFlow sends bytes', () => {
-    expect(page).toMatch(/setStatus\('⏳ Validating the PDF AlloFlow sent…'\)/);
+    expect(page).toMatch(/setStatus\('⏳ Validating the PDF AlloFlow sent \(' \+ stdLabel \+ '\)…'\)/);
     // Window widened (11-23): a read-out preview offer now sits between the verdict and the status line.
     expect(page).toMatch(/render\(r\);[\s\S]{0,400}result sent back to AlloFlow/);
   });

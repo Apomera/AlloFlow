@@ -875,7 +875,7 @@ const GED_ITEMS_SCI_SS = [
     '88 grams',
     [
       '44 grams forgetting that 24 g of carbon equals 2.0 moles rather than 1.0 mole',
-      '56 grams from adding `24 g C + 32 g O2` (1 mole O2 instead of 2 moles O2)',
+      '56 grams from adding `24 g C + 32 g O2`',
       '28 grams forming carbon monoxide CO instead of complete combustion CO2',
     ],
     '`24 g C / (12 g/mol) = 2.0 mol C`; 1:1 stoichiometry produces `2.0 mol CO2`, and `2.0 mol * 44 g/mol = 88 grams` (`24 g C + 64 g O2 = 88 g CO2`).',

@@ -57,7 +57,8 @@ describe('Document Builder refinement pass', () => {
     expect(view).toContain("background: '#b45309', color: 'white'");
     expect(view).toContain('from-amber-700 to-rose-700');
     expect(view).toContain('text-purple-200 font-bold shrink-0');
-    expect(view).toContain('text-indigo-700 font-bold');
+    // 674ad195a5 restacked the teacher-only note under its label (semibold); the AA-safe indigo-700 stays.
+    expect(view).toContain('text-indigo-700 font-semibold">{builderText("export_preview.ui.also_in_student_copy"');
     expect(view).toContain('font-bold text-green-700 uppercase');
     expect(view).not.toContain("background: '#f59e0b', color: 'white'");
     expect(view).not.toContain('text-purple-700 font-bold shrink-0');
@@ -183,7 +184,7 @@ describe('Document Builder refinement pass', () => {
     expect(view).toContain('Math.min(200');
     expect(view).toContain('builder-navigation-tab-sections');
     expect(view).toContain('builder-navigation-panel-sections');
-    expect(view).toContain('Page {pageMetrics.active + 1} of {pageMetrics.count}');
+    expect(view).toContain('{builderText("export_preview.ui.page", "Page")} {pageMetrics.active + 1} {builderText("export_preview.ui.of", "of")} {pageMetrics.count}');
     expect(view).toContain('aria-keyshortcuts="Control+Enter"');
     expect(view).toContain("insertedBreak = _builderInsertDocumentBreak(doc, 'page')");
   });
@@ -196,7 +197,7 @@ describe('Document Builder refinement pass', () => {
     expect(view).toContain('Speaking time');
     expect(view).toContain('alloflow-builder-open-word-count');
     expect(view).toContain('aria-keyshortcuts="Control+Shift+G"');
-    expect(view).toContain('Words: ${selectionStatistics.words.toLocaleString()} of ${wordCount.toLocaleString()}');
+    expect(view).toContain('builderText("export_preview.ui.words_of", "Words: {v1} of {v2}", { v1: selectionStatistics.words.toLocaleString(), v2: wordCount.toLocaleString() })');
   });
 
   it('provides selection-anchored comment threads with review navigation and clean exports', () => {
@@ -391,7 +392,8 @@ describe('Document Builder refinement pass', () => {
       'automatic table of contents',
       'function _builderMoveHeadingSection',
       'draggable={heading.movable}',
-      "aria-label={'Move ' + heading.text + ' up'}",
+      // 0a7ad5f051 i18n: 'Move' / 'up' come from builderText.
+      'aria-label={(builderText("export_preview.ui.move", "Move") + " ") + heading.text + (" " + builderText("export_preview.ui.up", "up"))}',
       'Nested headings stay with their section',
     ]) expect(view).toContain(contract);
     expect(view).toContain("_builderRecordElementRevision(wrapper, beforeSnapshot, 'structure', 'Moved section: '");

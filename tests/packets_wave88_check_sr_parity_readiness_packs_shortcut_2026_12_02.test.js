@@ -130,7 +130,7 @@ describe('Wave 88 Task 1: Math Check & Symbol Runner Copy Activity Summary + Ric
     expect(srBtn).toBeTruthy();
     srBtn.click();
     await until(() => sr.copied.length === 1, 2000, 'symbol runner copy');
-    expect(sr.copied[0]).toContain('AlloFlow Symbol Runner \u2014');
+    expect(sr.copied[0]).toContain('AlloFlow quick-naming practice \u2014'); // 2026-12-09: plain wording (owner)
     expect(sr.copied[0]).toContain('Symbols (');
     expect(sr.copied[0]).toContain('Runs offline in any browser with no internet connection.');
     expect(srBtn.textContent).toBe('Copied');

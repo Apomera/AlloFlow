@@ -122,7 +122,9 @@ describe('typable note templates', () => {
   };
 
   it('gives a blank Cornell template a notes field per cue and a summary field', () => {
-    expect(fields(pack([cornell()]))).toEqual(['nt-blank:note:notes:0', 'nt-blank:note:summary']);
+    // 674ad195a5 (12-06) added the cross-template typable "Connections & Memory Hooks"
+    // field (doc_pipeline_source.jsx connectionsBlock, key note:connections).
+    expect(fields(pack([cornell()]))).toEqual(['nt-blank:note:notes:0', 'nt-blank:note:summary', 'nt-blank:note:connections']);
   });
 
   it('gives a template with no cues four empty rows to type in', () => {
@@ -132,19 +134,22 @@ describe('typable note templates', () => {
   });
 
   it('leaves written notes read-only and keeps worksheets on ruled lines', () => {
-    expect(fields(pack([cornell({ notes: [{ text: 'Rock wears away.' }] })]))).toEqual([]);
+    // Written notes stay read-only; only the optional student-authored connections
+    // field (674ad195a5, cross-template) is typable.
+    expect(fields(pack([cornell({ notes: [{ text: 'Rock wears away.' }] })]))).toEqual(['nt-blank:note:connections']);
     expect(fields(pack([cornell()], true))).toEqual([]);
   });
 
   it('covers the other templates', () => {
     const count = (data) => fields(pack([{ id: 'nt-blank', type: 'note-taking', title: 'Notes', data }])).length;
-    expect(count({ templateType: 'double-entry', entries: [] })).toBe(6);
-    expect(count({ templateType: 'double-entry', entries: [{ quote: 'A line', response: '' }] })).toBe(1);
-    expect(count({ templateType: 'lab-report', question: 'Does light matter?' })).toBe(6);
-    expect(count({ templateType: 'reading-response' })).toBe(4);
-    expect(count({ templateType: 'guided-notes', blanks: [{ before: 'Water ', after: ' rock.' }] })).toBe(2);
-    expect(count({ templateType: 'q-and-a', pairs: [{ question: 'Why?', answer: '' }] })).toBe(1);
-    expect(count({ templateType: 'q-and-a', pairs: [{ question: 'Why?', answer: 'Because.' }] })).toBe(0);
+    // Each count includes the one cross-template connections field (674ad195a5).
+    expect(count({ templateType: 'double-entry', entries: [] })).toBe(7);
+    expect(count({ templateType: 'double-entry', entries: [{ quote: 'A line', response: '' }] })).toBe(2);
+    expect(count({ templateType: 'lab-report', question: 'Does light matter?' })).toBe(7);
+    expect(count({ templateType: 'reading-response' })).toBe(5);
+    expect(count({ templateType: 'guided-notes', blanks: [{ before: 'Water ', after: ' rock.' }] })).toBe(3);
+    expect(count({ templateType: 'q-and-a', pairs: [{ question: 'Why?', answer: '' }] })).toBe(2);
+    expect(count({ templateType: 'q-and-a', pairs: [{ question: 'Why?', answer: 'Because.' }] })).toBe(1);
   });
 
   it('labels the section instead of the grey Resource fallback', () => {
@@ -282,7 +287,12 @@ describe('organizers, images and remaining sections', () => {
       synthesisPrompt: 'Write your conclusion.',
     } };
     const keys = (html) => Array.from(section(html, 'dbq').querySelectorAll('textarea[data-allo-response-key]')).map((node) => node.getAttribute('data-allo-response-key'));
-    expect(keys(pack([dbq]))).toEqual(['dbq:dbq:0:sourcing:0:free-response', 'dbq:dbq:0:analysis:0:free-response', 'dbq:dbq:0:analysis:1:free-response', 'dbq:dbq:essay:free-response']);
+    // 674ad195a5 made the HAPP and reliability prompts typable too (dbqField ':happ:*', ':reliability:*').
+    expect(keys(pack([dbq]))).toEqual([
+      'dbq:dbq:0:happ:historical:free-response', 'dbq:dbq:0:happ:audience:free-response', 'dbq:dbq:0:happ:purpose:free-response', 'dbq:dbq:0:happ:pointOfView:free-response',
+      'dbq:dbq:0:reliability:rating:free-response', 'dbq:dbq:0:reliability:bias:free-response', 'dbq:dbq:0:reliability:reasoning:free-response',
+      'dbq:dbq:0:sourcing:0:free-response', 'dbq:dbq:0:analysis:0:free-response', 'dbq:dbq:0:analysis:1:free-response', 'dbq:dbq:essay:free-response',
+    ]);
     expect(keys(pack([dbq], true))).toEqual([]);
     expect(keys(pipeline.generateResourceHTML(dbq, true, {}, { isWorksheet: false }))).toEqual([]);
   });

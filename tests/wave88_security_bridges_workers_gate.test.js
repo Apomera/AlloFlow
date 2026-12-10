@@ -248,7 +248,9 @@ describe('Wave 88A — Core Host XSS, Whiteboard Bridge, Firestore IDs, Socratic
     for (const builderFile of ['packet_cat_builder.js', 'packet_sound_check_builder.js']) {
       const bSrc = read(builderFile);
       expect(bSrc).toContain('function validParentOrigin(');
-      expect(bSrc).toContain('win.parent.postMessage(message,parentTargetOrigin())');
+      // The builders shipped (fec534c0da) with the same inline pattern as the take-home loader, not a parentTargetOrigin() helper.
+      expect(bSrc).toContain('var targetOrigin = validParentOrigin(snap.parentOrigin) || ');
+      expect(bSrc).toContain('win.parent.postMessage(message, targetOrigin)');
       expect(bSrc).not.toContain("win.parent.postMessage(message,'*')");
     }
   });

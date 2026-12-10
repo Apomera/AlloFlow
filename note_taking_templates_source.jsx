@@ -1889,7 +1889,7 @@ const GuidedNotesView = React.memo((props) => { if (props && typeof props.t === 
                 data-guided-notes-edit-toggle="true"
                 aria-pressed={editingBlanks}
                 onClick={() => setEditingBlanks(v => !v)}
-                className={`min-h-11 px-3 py-1 text-xs font-bold rounded-full border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${editingBlanks ? 'bg-emerald-700 text-white border-emerald-700 hover:bg-emerald-800' : 'bg-white text-emerald-800 border-emerald-300 hover:bg-emerald-50'}`}
+                className={`min-h-11 px-3 py-1 text-xs font-bold rounded-full border transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${editingBlanks ? 'bg-emerald-700 text-white border-emerald-700 hover:bg-emerald-800' : 'bg-white text-emerald-800 border-emerald-300 hover:bg-emerald-50'}`}
               >
                 {editingBlanks ? _noteText(t, 'note_taking.done_editing_blanks', 'Done editing blanks') : _noteText(t, 'note_taking.edit_blanks', 'Edit blanks')}
               </button>
@@ -1934,7 +1934,7 @@ const GuidedNotesView = React.memo((props) => { if (props && typeof props.t === 
                         data-guided-blank-remove={idx}
                         onClick={() => removeBlankTemplateRow(idx)}
                         aria-label={_noteText(t, 'note_taking.remove_blank_n', "Remove blank {n}").replace('{n}', () => idx + 1)}
-                        className="min-h-11 rounded-lg border border-rose-300 bg-white px-3 py-1 text-xs font-bold text-rose-700 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                        className="min-h-11 rounded-lg border border-rose-300 bg-white px-3 py-1 text-xs font-bold text-rose-700 hover:bg-rose-50 focus-visible:ring-2 focus-visible:ring-emerald-600"
                       >
                         {_noteText(t, 'note_taking.remove_blank', "Remove")}
                       </button>
@@ -1985,7 +1985,7 @@ const GuidedNotesView = React.memo((props) => { if (props && typeof props.t === 
               type="button"
               data-guided-blank-add="true"
               onClick={addBlankTemplateRow}
-              className="min-h-11 inline-flex items-center gap-1.5 rounded-xl border-2 border-dashed border-emerald-400 bg-white px-4 py-2 text-xs font-bold text-emerald-900 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+              className="min-h-11 inline-flex items-center gap-1.5 rounded-xl border-2 border-dashed border-emerald-400 bg-white px-4 py-2 text-xs font-bold text-emerald-900 hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-emerald-600"
             >
               {blanks.length === 0
                 ? _noteText(t, 'note_taking.add_first_blank', "+ Add your first blank")
@@ -2982,7 +2982,7 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
       return;
     }
     try {
-      const activeTheme = (typeof document !== 'undefined' && document.documentElement && document.documentElement.getAttribute('data-reading-theme')) || (typeof document !== 'undefined' && document.body && document.body.classList.contains('theme-contrast') ? 'highContrast' : (typeof document !== 'undefined' && document.body && document.body.classList.contains('theme-dark') ? 'dark' : 'default'));
+      const activeTheme = (typeof document !== 'undefined' && document.documentElement && ((typeof window !== 'undefined' && window.__alloActiveReadingTheme && window.__alloActiveReadingTheme()) || document.documentElement.getAttribute('data-reading-theme'))) || (typeof document !== 'undefined' && document.body && document.body.classList.contains('theme-contrast') ? 'highContrast' : (typeof document !== 'undefined' && document.body && document.body.classList.contains('theme-dark') ? 'dark' : 'default'));
       const html = _notebookStudyPacketHtml(filtered, { title: _noteText(t, 'notebook.study_pack_title', 'My Study Notebook'), t, readingTheme: activeTheme });
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);

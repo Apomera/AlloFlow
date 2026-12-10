@@ -15163,10 +15163,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A spine surgeon performs posterior lumbar instrumentation spanning vertebrae L3, L4, and L5 (3 vertebral segments = 2 interspaces). Under CPT spinal arthrodesis/instrumentation rules, how is \"segment\" counted for posterior segmental instrumentation?",
       "choices": [
-        "2 interspaces only (ignore vertebrae)",
+        "2 interspaces only",
         "5 lumbar levels across the whole spine",
         "1 single global lumbar spine unit",
-        "3 vertebral segments (L3, L4, L5)"
+        "3 vertebral segments"
       ],
       "answerIndex": 3,
       "rationale": "CPT defines a vertebral SEGMENT as a single complete vertebral bone (e.g., L3, L4, L5 = 3 segments) and a vertebral INTERSPACE as the non-bony disc space between two adjacent vertebrae (L3–L4 and L4–L5 = 2 interspaces).",
@@ -16864,7 +16864,7 @@
       "prompt": "An asymptomatic 52-year-old arrives for a routine SCREENING colonoscopy. During the exam, the gastroenterologist finds a 6 mm sigmoid polyp and removes it via snare polypectomy. How are the CPT and ICD-10-CM codes sequenced?",
       "choices": [
         "CPT screening only; ignore polyp removal",
-        "CPT biopsy + polyp ICD first (drop Z-code)",
+        "CPT biopsy + polyp ICD first",
         "Bill both screening and polypectomy CPTs",
         "CPT snare polypectomy + Z-screening ICD first"
       ],
@@ -18903,7 +18903,7 @@
       "cognitiveProcess": "apply",
       "prompt": "A 6-year-old receives TWO intramuscular vaccines (DTaP and inactivated polio) with documented physician face-to-face counseling on vaccine risks and benefits for both. How are immunization codes structured?",
       "choices": [
-        "Vaccine product codes only (drop admin)",
+        "Vaccine product codes only",
         "Single adult admin code without counseling",
         "Vaccine product codes + pediatric counseling",
         "E/M level 4 visit replacing all vaccines"

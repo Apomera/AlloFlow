@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 // 2026-11-09 Create screen pass. Source buttons share one style (the five used five
 // colour treatments that suggested meaning they did not have), the tool-finder note
@@ -8,7 +9,7 @@ import { resolve } from 'node:path';
 // selected tab. A Chromium render of the real built panel checked the computed
 // styles: all five pills identical, 44 px tall.
 const read = (file) => readFileSync(resolve(process.cwd(), file), 'utf8');
-const COPIES = (name) => [name, `desktop/web-app/public/${name}`, `desktop/app-build/${name}`, `desktop/web-app/build/${name}`];
+const COPIES = (name) => presentCopies([name, `desktop/web-app/public/${name}`, `desktop/app-build/${name}`, `desktop/web-app/build/${name}`]);
 
 describe('source buttons share one style', () => {
   const source = read('view_sidebar_panels_source.jsx');

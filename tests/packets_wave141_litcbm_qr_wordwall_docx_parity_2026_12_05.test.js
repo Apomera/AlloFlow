@@ -11,6 +11,7 @@ import { createHash, webcrypto } from 'node:crypto';
 import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -111,7 +112,7 @@ describe('Wave 141: Literacy CBM Conference .docx, Sealed QR Scan Report .docx &
 
     const langSel = d.getElementById('f-lit-family-lang');
     expect(langSel).not.toBeNull();
-    expect(langSel.options.length).toBe(11); // English only + 10 curated languages
+    expect(langSel.options.length).toBe(15); // English only + 14 languages (2026-12-09: + Lingala, Kinyarwanda, Kirundi, Pashto)
     langSel.value = 'ar';
     langSel.dispatchEvent(new w.Event('change', { bubbles: true }));
 
@@ -281,7 +282,7 @@ describe('Wave 141: Literacy CBM Conference .docx, Sealed QR Scan Report .docx &
     expect(captured.mediaKeys.length).toBeGreaterThanOrEqual(1);
 
     // 9/9 SHA-256 desktop mirror verification for Wave 141 deliverables
-    const MIRRORS = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const MIRRORS = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const f of ['packets-literacy-cbm.js', 'packets-qr.js', 'packets-pictures.js']) {
       const rootHash = sha256(path.join(ROOT, f));
       for (const dir of MIRRORS) {

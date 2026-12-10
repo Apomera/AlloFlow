@@ -60,13 +60,17 @@ describe('Wave 33: Student Activity UI/UX Refinements', () => {
     expect(rep.result).toBe('closed');
   });
 
-  it('aligns Interactive Number Line rail inset with stop cells, keeps 44px touch targets, and preserves Base-Ten/Fraction polish', async () => {
+  it('places Interactive Number Line stops true to scale on the rail, keeps touch targets, and preserves Base-Ten/Fraction polish', async () => {
     const css = MANIP.EXTRA_CSS;
     expect(css).toContain('.nl-scroll{overflow-x:auto;');
-    expect(css).toMatch(/\.nl-track-wrap\{[^}]*width:max-content;min-width:100%/);
-    expect(css).toMatch(/\.nl-stop\{[^}]*min-width:44px;min-height:48px/);
+    // 2026-12-09 (owner-approved): stops sit at their true positions on the
+    // rail (absolute, left:%). 36px wide x 48px tall passes WCAG 2.5.8 AA
+    // (24px); 44px stops would overlap on dense lines, so 36px is the floor.
+    expect(css).toMatch(/\.nl-track-wrap\{position:relative;/);
+    expect(css).toMatch(/\.nl-stop\{position:absolute;[^}]*min-width:36px;min-height:48px/);
     expect(css).toContain('.b10-tray:empty::after{');
-    expect(css).toMatch(/\.fb-strip\{[^}]*overflow-x:auto/);
+    // The fraction strip now fits its card (parts flex), not a sideways scroll.
+    expect(css).toMatch(/\.fb-strip\{display:flex;width:100%/);
 
     const nlStarter = MANIP.STARTER_SETS.find((s) => s.activity === 'manip_number_line');
     const built = MANIP.buildManipulativePacket({ starterId: nlStarter.id, loader: TH, stationBilingual: SB });
@@ -85,10 +89,14 @@ describe('Wave 33: Student Activity UI/UX Refinements', () => {
     const rail = d.querySelector('.nl-rail');
     const stops = d.querySelectorAll('.nl-stop');
     expect(stops.length).toBe(21);
-    expect(parseFloat(rail.style.marginInline)).toBeCloseTo(50 / 21, 3);
-    expect(rail.style.marginInline).toMatch(/%$/);
+    expect(rail).toBeTruthy();
+    // Each stop sits at its own value's place on the rail, ends included...
+    expect(stops[0].style.left).toBe('0%');
+    expect(stops[20].style.left).toBe('100%');
+    [...stops].forEach((s) => expect(parseFloat(s.style.left)).toBeCloseTo(parseFloat(s.getAttribute('data-nl-pct')), 2));
+    // ...and the track is wide enough (46px per stop) that 36px stops never overlap.
+    expect(d.querySelector('.nl-track-wrap').style.minWidth).toBe(21 * 46 + 'px');
     expect(d.querySelector('.nl-scroll')).toBeTruthy();
-    expect(css).toContain('@media (min-width:760px){.nl-stop{flex:1 1 0;min-width:36px}}');
     expect(css).toContain('.b10-tray:empty{align-content:center}');
     dom.window.close();
   });
@@ -132,7 +140,8 @@ describe('Wave 33: Student Activity UI/UX Refinements', () => {
     // Read-Along helper pill height >= 44px AND standard math practice packet bounded (Re-pinned 2026-11-26 Wave K from 176000 -> 200000 after Waves A–J Switch auto-scan, Audio speed, Shortcuts, Read Aloud).
     const mathLesson = MATH.lessonFromMathPractice({ loader: TH, mode: 'ccc', factSet: 'mul-7', count: 4 });
     const mathHtml = TH.buildHtml(mathLesson, { core: { soundAnswerMatches: () => false } });
-    expect(Buffer.byteLength(mathHtml, 'utf8')).toBeLessThan(200000);
+    // Re-pinned 2026-12-09 from 200000 (math practice file ~253 KB, as in packets_math_practice.test.js): growth from the 12-02 to 12-07 releases plus about 7-8 KB of 12-08/09 Packets loader work.
+    expect(Buffer.byteLength(mathHtml, 'utf8')).toBeLessThan(265000);
     expect(mathHtml).not.toContain('.ra-tools-bar button{min-height:38px');
 
     const ancSample = COMP.samples().find((s) => s.kind === 'anchor_chart');

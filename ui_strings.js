@@ -198,7 +198,7 @@
     "directions_title": "Prepare student directions",
     "directions_text": "Give learners clear, step-by-step **Student Directions** so everyone knows what to do, why it matters, and how to finish independently.\n### Fast drafting with teacher control\n• Write directions from scratch or click **Draft for me** to synthesize your lesson plan and generated resources into numbered steps.\n• Edit the **learning goal**, **numbered steps**, **due date**, and **success criteria** to match your classroom routine.\n### Travels with your lesson\nSaved directions automatically appear in **Student View**, **Document Builder** exports, and shareable assignment links. Read them once as a learner before assigning.",
     "upload_accessibility_title": "Check and improve document accessibility",
-    "upload_accessibility_text": "Upload a **PDF, Word (.docx), or PowerPoint (.pptx)** file to audit and repair accessibility barriers before sharing with students or families.\n### What gets checked & repaired\n• **Document structure**: Heading hierarchy, reading order, lists, and table headers for screen readers.\n• **Visual & media access**: Missing alt text on figures, color contrast, and searchable OCR text layers for scanned pages.\n### Two ways to work\n• **Make Accessible**: Runs the automated audit, repair, and rule-engine re-check loop, then prepares ready-to-download formats (tagged PDF, accessible HTML, Word, ePub, Braille-ready, plain-language, or translated copies).\n• **Run Audit first**: Review the score and every flagged issue before applying repairs.\n### Always review before sharing\nCheck the results summary, any unresolved issues, and your exported file before distributing. Need to process a folder of files? Batch tools live in the **Educator Hub**.",
+    "upload_accessibility_text": "Upload a **PDF, Word (.docx), or PowerPoint (.pptx)** file to audit and repair accessibility barriers before sharing with students or families.\n### What gets checked & repaired\n• **Document structure**: Heading hierarchy, reading order, lists, and table headers for screen readers.\n• **Visual & media access**: Missing alt text on figures, color contrast, and searchable OCR text layers for scanned pages.\n### Two ways to work\n• **Make Accessible**: Runs the automated audit, repair, and rule-engine re-check loop, then prepares ready-to-download formats (tagged PDF, accessible HTML, Word, ePub, Braille-ready, plain-language, or translated copies).\n• **Run Audit first**: Review the score and every flagged issue before applying repairs.\n### Always review before sharing\nCheck the results summary, any unresolved issues, and your exported file before distributing. Need to process a folder of files? Batch tools live in the **Educator Tools**.",
     "udl_guide_title": "Build a lesson by talking",
     "udl_guide_text": "Ask AlloBot for teaching ideas, have it find and open a tool, or build a whole lesson by talking instead of configuring tools one at a time. Describe what you are teaching and the guide proposes a plan you can review, edit, and run.\n### How It Works\n• **Describe the lesson**: Say the topic, grade, and any standards — answer with the suggestion pills or type your own.\n• **Review the plan**: AlloBot proposes a numbered Lesson Blueprint: which resources, in what order, with an instruction for each.\n• **Change anything first**: Reorder steps by drag or keyboard, swap a tool, rewrite an instruction, or remove a step before a single resource is generated.\n• **Ask questions**: \"Why a Venn diagram here?\" gets an answer — asking never rewrites your plan.\n• **Run it**: Each row reports its own status as it lands, so you can watch the pack build.\n### After The Run\n• **Rebuild one step**: Regenerate a single resource without re-running the whole pack.\n• **Preview in place**: Check what landed beside its plan row, without leaving the panel.\n• **Save as a template**: Keep the shape of a lesson that worked and start from it next time.\n• **Previous plans**: A finished plan is filed away with its history, so replacing it does not lose it.\n### Pro Tip\nClick About on any plan row to see what that resource actually does before you generate it — useful when the guide suggests a tool you have not used.\n### Important\nMost steps need source material. Add or generate a source first, or the plan will run and produce nothing.\n### UDL Connection\n• **Action & Expression**: Supports planning and strategy development (Guideline 6.2) by making the whole instructional sequence visible and editable before committing to it.",
     "universal_settings_title": "Universal Settings",
@@ -245,7 +245,7 @@
     "dashboard_title": "Student view and dashboard",
     "dashboard_text": "### Student view\nSee what students see. Teacher-only settings, grading tools and session controls are hidden. Use the same button to switch back.\n### Teacher Dashboard\nReview students' work: import the work files students save, see a class overview and each student's activities and quiz results, follow progress-monitoring summaries and safety flags, and export the data as a spreadsheet (CSV).\n### Pro Tip\nAsk students to save their work file at the end of class, then import all the files at once.",
     "actions_title": "Action Bar",
-    "actions_text": "Use the header bar to switch languages, launch live activities, open major workspace hubs, and export finished lessons.\n### Deliver & share\n• **Document Builder & Export**: Combine selected resources, verify accessibility and translations, and preview before downloading or printing.\n• **Live Sessions & Homework Links**: Start a live class join code for quizzes, polls, or escape rooms, or share an independent assignment link.\n• **Translate**: Translate generated materials for families and multilingual learners, then review for meaning and tone.\n### Explore the wider platform\n• **Educator Hub**: Batch PDF accessibility, IEP/MTSS & rubric helpers, family communications, and leadership tools.\n• **Learning Tools & STEAM Lab**: Over a hundred interactive math, science, literacy, SEL, and Reading Library tools ready for hands-on practice.",
+    "actions_text": "Use the header bar to switch languages, launch live activities, open major workspace hubs, and export finished lessons.\n### Deliver & share\n• **Document Builder & Export**: Combine selected resources, verify accessibility and translations, and preview before downloading or printing.\n• **Live Sessions & Homework Links**: Start a live class join code for quizzes, polls, or escape rooms, or share an independent assignment link.\n• **Translate**: Translate generated materials for families and multilingual learners, then review for meaning and tone.\n### Explore the wider platform\n• **Educator Tools**: Batch PDF accessibility, IEP/MTSS & rubric helpers, family communications, and leadership tools.\n• **Learning Tools & STEAM Lab**: Over a hundred interactive math, science, literacy, SEL, and Reading Library tools ready for hands-on practice.",
     "history_title": "Session History",
     "history_text": "History holds the resources in your current workspace. Open a saved item to review it or return to an earlier result.\n### Keep a backup\n• Save a project backup to continue on another device or recover your work later. Guided Mode also shows whether progress was saved on this device.\n• A workspace may contain materials from several lessons. Check the selected resources before exporting or sharing.\n### Guided lesson packages\nOpen Document Builder from Guided Mode to work with that lesson’s selected resources. The general Builder can use the wider workspace, so review its contents before delivery.",
     "spotlight_title": "Spotlight",
@@ -345,6 +345,18 @@
     "mic_title": "Microphone Setup",
     "mic_desc": "Some tools use your microphone for dictation, recording, and voice input.",
     "mic_canvas_warning": "In this environment, enabling the microphone will briefly reload the app. It's best to do it now before you start working.",
+    "mic_gate_title": "Turn on the microphone?",
+    "mic_gate_body": "In Gemini Canvas, turning on the microphone reloads AlloFlow. Saved work comes back after the reload. Anything unfinished in an open activity may be lost.",
+    "mic_gate_saving": "Saving your work now...",
+    "mic_gate_saved": "Your work is saved on this device. After the reload, choose your saved workspace to continue.",
+    "mic_gate_partial": "Your lesson history and settings are saved, but large media did not fit on this device and may be lost.",
+    "mic_gate_empty": "There is no lesson work to save yet.",
+    "mic_gate_failed": "Your work could not be saved on this device. Download or copy anything you need before you turn on the microphone.",
+    "mic_gate_student": "Work in this activity is not saved on this device. Finish or copy your answers before you turn on the microphone.",
+    "mic_gate_cancel": "Not now",
+    "mic_gate_confirm": "Turn on microphone",
+    "mic_gate_anyway": "Turn on anyway",
+    "mic_gate_left_off": "The microphone was left off.",
     "change_language": "Change language",
     "current_language": "Current",
     "available_languages": "Available languages",
@@ -4376,6 +4388,8 @@
     "take_home_player_progress_all": "Question {n} of {total} in all",
     "take_home_player_tools_choices": "Read the choices when a question opens",
     "take_home_player_tools_choices_hint": "Each answer choice is played or read aloud in turn. Press Stop, or choose an answer, to stop it.",
+    "take_home_player_tools_fewer": "Fewer words",
+    "take_home_player_how_to_play": "How to play",
     "take_home_player_tools_directions": "Spoken directions",
     "take_home_player_tools_directions_0": "Every question",
     "take_home_player_tools_directions_1": "First question only",
@@ -4693,7 +4707,16 @@
     "end_probe_message": "Current probe progress will be lost.",
     "continue_probe": "Continue probe",
     "end_probe": "End probe",
-    "app_sound_muted": "App sound is muted. Unmute sound to hear recordings."
+    "app_sound_muted": "App sound is muted. Unmute sound to hear recordings.",
+    "print_popup_downloaded": "Pop-ups were blocked — downloaded printable HTML file instead.",
+    "di_script_print_downloaded": "Printing was blocked here — downloaded printable HTML file instead.",
+    "probe_csv_failed": "Could not download probe CSV in this browser.",
+    "syllable_compound_topup_note": "Built-in compound word for syllable blending (turn on 'Use only my words' in Setup to skip these)",
+    "expand_header_controls": "Show header controls, progress, and teacher tools",
+    "collapse_header_controls": "Collapse header controls to save screen space",
+    "header_controls_show": "Controls & tools",
+    "header_controls_hide": "Hide controls",
+    "adaptive_summary_pill": "Auto support · {count} recent"
   },
   "vr": {
     "enter": "VR",
@@ -6698,7 +6721,8 @@
     "mailbox_script_copied_with_key": "Copied! Your private admin token is baked into the script and pre-filled below.",
     "auto_captured_snapshots": "📸 Auto-captured {count} manipulative snapshot(s)",
     "create_adapted_copy_first": "Create an adapted copy to change the wording of an original.",
-    "citation_safe_retained": "The adjustment changed a source citation, so the original citation-safe version was retained."
+    "citation_safe_retained": "The adjustment changed a source citation, so the original citation-safe version was retained.",
+    "project_file_too_large_64mb": "This project file is larger than the 64 MB browser safety limit."
   },
   "large_file": {
     "modal_title": "Import Large Audio File",
@@ -9821,7 +9845,10 @@
     "image_size_px": "{px} pixels",
     "worksheet_language": "Worksheet language",
     "worksheet_no_words": "No vocabulary words are available for the worksheet.",
-    "example_label": "Example"
+    "example_label": "Example",
+    "tier_badge_core": "Everyday vocabulary",
+    "edit_tier_core": "Core (everyday) vocabulary",
+    "label_tier1": "Core"
   },
   "text_tools": {
     "click_to_add": "Click to add to glossary",
@@ -11800,7 +11827,21 @@
     "paragraph_spotlight_hint": "Highlight one paragraph at a time and dim the rest.",
     "teacher_group_edit": "Edit & adjust text",
     "teacher_group_prepare": "Review & prepare for students",
-    "turn_off": "Turn off"
+    "turn_off": "Turn off",
+    "word_pics_cancelled": "Stopped preparing key word pictures.",
+    "word_pics_loading": "Picture tools are still loading. Please try again.",
+    "word_pics_none": "No key words found to prepare.",
+    "word_pics_offline_only": "{covered} of {total} key words already have offline pictures. Add an AI key to generate the remaining {remaining}.",
+    "word_pics_ready": "Prepared {added} new key word pictures ({covered} already covered offline). Students can tap words to view them without live AI.",
+    "word_pics_all_covered": "All {total} key words already have offline or prepared pictures — no AI pictures needed.",
+    "word_pics_error": "Could not prepare key word pictures right now.",
+    "crisis_support": "You matter, and help is available right now. Please talk with a trusted adult, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.",
+    "word_help_off": "Off (no word help)",
+    "loading_offline_picture": "Loading offline picture…",
+    "no_offline_picture": "No offline picture for this word.",
+    "word_pics_stop": "Stop preparing key word pictures",
+    "word_pics_tip": "Check offline symbols first and pre-generate pictures for uncovered key words so students see them without live AI",
+    "pregen_word_pictures": "Pre-generate pictures for key words"
   },
   "quiz": {
     "add_reflection": "Add reflection",
@@ -13108,7 +13149,8 @@
       "your_response_to_question": "Your response to question",
       "your_teacher_will_release_feedback_after": "Your teacher will release feedback after submission.",
       "explain_highlight": "Explain "
-    }
+    },
+    "download_my_portfolio": "Download my portfolio"
   },
   "outline": {
     "title": "Visual Organizer",
@@ -14562,7 +14604,8 @@
       "editor_zoom": "Editor zoom",
       "zoom_in": "Zoom in",
       "reset_editor_zoom_to_100_percent": "Reset editor zoom to 100 percent",
-      "reset_editor_zoom": "Reset editor zoom"
+      "reset_editor_zoom": "Reset editor zoom",
+      "dismiss_brand_tip": "Dismiss school brand tip"
     },
     "ims_student_copy_only": "The IMS package holds the student copy only. Teacher-only sections, such as an answer key or lesson plan, were left out. Use Download HTML for the private teacher copy.",
     "rerender_confirm": "Re-rendering the preview will replace your manual edits with freshly generated content. Continue and discard the edits? (Cancel keeps them — export or close the builder to save first.)",
@@ -15824,7 +15867,25 @@
       "line_spacing_value": "{v1} times line height",
       "running": "Running...",
       "widow_orphan": "Widow/orphan"
-    }
+    },
+    "vp_adjust_dialog": "Adjust picture labels",
+    "vp_adjust_instructions": "Drag a label or its anchor dot. Arrow keys move the focused one; hold Shift for bigger steps. Apply updates this document and saves the positions to the resource.",
+    "vp_adjust_status_anchor": "Anchor for “{label}”: {x}% across, {y}% down",
+    "vp_adjust_status_label": "Label “{label}”: {x}% across, {y}% down",
+    "vp_adjust_anchor_aria": "Anchor point for “{label}”. Use the arrow keys to move it.",
+    "vp_adjust_unnamed": "Label",
+    "vp_adjust_label_aria": "Label “{label}”. Use the arrow keys to move it.",
+    "vp_adjust_load_failed": "The picture failed to load. Close this and try again.",
+    "vp_adjust_apply": "Apply",
+    "vp_adjust_add_anchor": "Add anchor point",
+    "vp_adjust_reset": "Reset",
+    "vp_adjust_cancel": "Cancel",
+    "vp_adjust_anchor_added": "Anchor point added for “{label}”. Drag it onto the part it names.",
+    "vp_adjust_reset_done": "Labels are back where they were when this opened.",
+    "vp_adjust_saved": "Label positions saved to this resource.",
+    "vp_adjust_document_only": "Labels moved in this document only. They were not saved to the resource.",
+    "vp_adjust_button": "Adjust labels",
+    "vp_adjust_button_title": "Move the labels and anchor points on this picture"
   },
   "pdf_audit": {
     "return_pill": "Return to remediation",
@@ -20215,7 +20276,8 @@
     "share_policy_ai_off": "Teacher-prepared resources open for students with AI generation off.",
     "share_policy_byok": "Teacher-prepared resources open with optional personal AI. Students supply and test their own provider.",
     "shared_links": "Polls, sign-ups & shared links",
-    "document_builder_subtitle": "Edit, style & preview all formats"
+    "document_builder_subtitle": "Edit, style & preview all formats",
+    "share_with_students": "Share with students"
   },
   "export": {
     "preview_loading": "Preparing the export preview…",
@@ -24299,9 +24361,27 @@
     "suggest_failed": "Words could not be suggested. Your list is unchanged; try again.",
     "create_blank": "Open blank draft",
     "cancel": "Cancel",
-    "creating_status": "Creating the resource. Your current source is kept."
+    "creating_status": "Creating the resource. Your current source is kept.",
+    "blank_note_template_label": "Template",
+    "blank_outline_layout_label": "Organizer layout",
+    "blank_frame_type_label": "Scaffold format"
   },
   "about": {
+    "oss_credits_intro_v2": "AlloFlow is free and open source (AGPL-3.0-or-later), built on the generous work of the projects below. Thank you to their authors and communities. The projects highlighted first power specific AlloFlow features, from the Data Lab to braille export.",
+    "oss_featured_header_v2": "Projects behind AlloFlow features",
+    "fg_back_atlas": "Back to the Atlas",
+    "atlas_guide_sr": "(opens its guide)",
+    "atlas_guides_hint": "Select a tool to read its guide.",
+    "oss_license_sr": "License:",
+    "oss_featured_hint": "Each card says which AlloFlow feature the project powers.",
+    "oss_filter_label": "Filter the libraries",
+    "oss_filter_placeholder": "Name, use, or license (for example: braille, MIT)",
+    "oss_filter_status": "Showing {shown} of {total} libraries",
+    "oss_filter_empty": "No libraries match “{query}”.",
+    "oss_report_button": "Report a missing credit",
+    "fg_more_guides_aria": "More guides",
+    "fg_prev": "Previous guide",
+    "fg_next": "Next guide",
     "privacy_saved_body_v2": "Lessons, settings, and activities are saved in this browser on this device. Cloud sync is off until you turn it on; then it also saves them to your school’s or district’s own Firebase project, or to the storage Google provides inside Gemini Canvas. In Gemini Canvas or a private window, browser storage may not last, so download a project file to keep a copy.",
     "privacy_sessions_body_v2": "Where session data goes depends on the connection you choose. Desktop LAN and local preview keep traffic on this computer or your local network. Live Class Share sends lessons and answers directly between devices over encrypted connections; a relay only helps the devices find each other. Bring-your-own Firebase uses your school’s or district’s own Firebase project. Class Mailbox sends packs and submissions through the teacher’s own Apps Script and keeps submissions in the teacher-owned Google Drive until the teacher deletes them. In Gemini Canvas, sessions use the storage Google provides to Canvas apps. A district server applies only if your district has set one up.",
     "privacy_ai_body_v2": "Local AI engines run on this device, or on a server you point them to, once their models are downloaded. Hosted providers (Gemini, OpenAI, Claude, or a custom OpenAI-compatible endpoint) receive the prompt plus the text, images, or audio you give that feature, under that provider’s terms, retention, and age rules. Google’s Gemini API terms require users to be 18 or older, so student mode does not use a Gemini key pasted on this device, and students can use their own keys only after a teacher confirms they are adults.",
@@ -24601,9 +24681,12 @@
       "steam": "Find STEAM Lab",
       "sel": "Find SEL Hub",
       "research": "Find Research Hub",
-      "studios": "Find Educator Hub"
+      "studios": "Find Educator Tools"
     },
     "atlas_area_desc": {
+      "lesson_building": "Turn one source into a lesson plan, visuals, and supports, starting from the Lesson Map.",
+      "practice_play": "Practice with games, sorting, sequencing, stories, and guided discussion.",
+      "assess_share": "Check understanding, share work with students, and run live or offline sessions.",
       "core_literacy": "Read, adapt, scaffold, and publish classroom-ready material.",
       "mathfundamentals": "Make number sense and foundational math visible.",
       "advancedmath": "Explore patterns, proofs, models, and complex mathematical systems.",
@@ -24634,6 +24717,9 @@
       "studios": "Launch flexible studios and supports from across the app."
     },
     "atlas_area_lens": {
+      "lesson_building": "Source | Plan | Build | Review",
+      "practice_play": "Recall | Sort | Discuss | Play",
+      "assess_share": "Check | Share | Teach | Review",
       "core_literacy": "Read | Understand | Adapt | Publish",
       "mathfundamentals": "Model | Practice | Explain | Apply",
       "advancedmath": "Explore | Prove | Visualize | Generalize",
@@ -24664,6 +24750,9 @@
       "studios": "Create | Organize | Present | Reflect"
     },
     "atlas_area_name": {
+      "lesson_building": "Plan and build lessons",
+      "practice_play": "Practice and play",
+      "assess_share": "Assess, share, and teach live",
       "core_literacy": "Core literacy tools",
       "inquiry_lanes": "Inquiry lanes",
       "studios": "Open from anywhere"
@@ -24703,21 +24792,21 @@
     },
     "oss_blurb": {
       "verapdf": "Can validate PDF output against PDF/UA-1 (ISO 14289-1). AlloFlow reports the available results and withholds a conformance claim when the checks do not support one.",
-      "free_dictionary_api_dictionaryapi_dev": "Puts a real dictionary entry — definition, pronunciation, and synonyms drawn from Wiktionary — right next to AlloFlow’s AI explanation, so a grade-leveled definition can be triangulated against an authoritative one. Words a class looks up are cached and keep working offline.",
+      "free_dictionary_api_dictionaryapi_dev": "Puts a real dictionary entry (definition, pronunciation, and synonyms drawn from Wiktionary) right next to AlloFlow’s AI explanation, so a grade-leveled definition can be triangulated against an authoritative one. Words a class looks up are cached and keep working offline.",
       "liblouis": "Translates text into contracted UEB Grade-2 braille for .brf export, drawing on its library of 200+ language tables.",
-      "open_board_format_obf_obz": "The open standard that lets Symbol Studio communication boards move in and out of Cboard and other AAC apps — so a board built here is never locked to one device.",
-      "mulberry_symbols": "A hand-designed, validated library of communication symbols — searchable inside Symbol Studio as a trustworthy alternative to AI-generated ones, free to use with credit.",
-      "speech_rule_engine": "Reads mathematics aloud — turning equations into clear spoken English for read-aloud, screen-reader alt text, and export captions, in several languages.",
-      "mathlive": "A WYSIWYG equation editor so teachers and students can type math with an on-screen keyboard — inserted as accessible MathML that the same engines read aloud and turn into braille.",
-      "circuitjs1": "The circuit simulator in the Circuit Shelf, where students build and test working electronic circuits against Predict–Explore–Explain challenges.",
-      "mol": "Renders the interactive 3-D molecules in the Molecule Shelf — from crambin to hemoglobin — paired with a Notice-and-Wonder coach.",
-      "codap": "The engine behind the Data Lab. Students explore real datasets by dragging, graphing, and filtering — while a Socratic tutor asks guiding questions instead of handing over the answer.",
+      "open_board_format_obf_obz": "The open standard that lets Symbol Studio communication boards move in and out of Cboard and other AAC apps, so a board built here is never locked to one device.",
+      "mulberry_symbols": "A hand-designed, validated library of communication symbols, searchable inside Symbol Studio as a trustworthy alternative to AI-generated ones, free to use with credit.",
+      "speech_rule_engine": "Reads mathematics aloud, turning equations into clear spoken English for read-aloud, screen-reader alt text, and export captions, in several languages.",
+      "mathlive": "A WYSIWYG equation editor so teachers and students can type math with an on-screen keyboard, inserted as accessible MathML that the same engines read aloud and turn into braille.",
+      "circuitjs1": "The circuit simulator in the Circuit Shelf, where students build and test working electronic circuits against Predict-Explore-Explain challenges.",
+      "mol": "Renders the interactive 3-D molecules in the Molecule Shelf, from crambin to hemoglobin, paired with a Notice-and-Wonder coach.",
+      "codap": "The engine behind the Data Lab. Students explore real datasets by dragging, graphing, and filtering, while a Socratic tutor asks guiding questions instead of handing over the answer.",
       "phet_interactive_simulations": "Powers the Sim Shelf. Students lock in a prediction, explore an interactive science or math simulation, then an AI coach debriefs what they actually observed.",
-      "openseadragon": "Drives the Zoom Gallery, letting students pan and magnify high-resolution NASA and Smithsonian images — including true deep-zoom on the tiled museum scans.",
-      "kokoro": "The primary on-device neural text-to-speech voice — natural narration that runs right in the browser with no cloud round-trip, and the offline fallback in the School Box.",
+      "openseadragon": "Drives the Zoom Gallery, letting students pan and magnify high-resolution NASA and Smithsonian images, including true deep-zoom on the tiled museum scans.",
+      "kokoro": "The primary on-device neural text-to-speech voice: natural narration that runs right in the browser with no cloud round-trip, and the offline fallback in the School Box.",
       "piper": "Fast neural text-to-speech across 40+ languages, used for on-device narration in the School Box.",
-      "espeak_ng": "A dictionary-backed engine that breaks a word into its exact sounds (in IPA) for the phonics tools — deterministic and fully offline, in 100+ languages.",
-      "helsinki_nlp_opus_mt": "Neural translation models that run fully on the device, so a teacher↔family Bridge conversation can be translated with nothing ever sent to the cloud — offline-capable in the School Box.",
+      "espeak_ng": "A dictionary-backed engine that breaks a word into its exact sounds (in IPA) for the phonics tools: deterministic and fully offline, in 100+ languages.",
+      "helsinki_nlp_opus_mt": "Neural translation models that run fully on the device, so a teacher↔family Bridge conversation can be translated with nothing ever sent to the cloud. Offline-capable in the School Box.",
       "whisper_cpp": "Runs speech-to-text fully on-device in the School Box desktop app, so oral-reading-fluency practice works offline with no student audio ever leaving the machine."
     },
     "oss_media": {
@@ -24885,6 +24974,7 @@
         "tip": "For a jigsaw, set the number of expert groups to match your home-group size."
       },
       "lesson_images": {
+        "options_1_v2": "Layout: auto, single, before and after, comparison, sequence or diagram",
         "title": "Lesson Images",
         "desc": "Make AI images for key ideas: single pictures, before-and-after pairs, step-by-step sequences or labeled diagrams, in many art styles.",
         "inputs_1": "Your source or a concept",
@@ -24953,6 +25043,7 @@
         "tip": "Move from modeled cues to student-made cues across a unit. The goal is for students to invent cues on their own."
       },
       "applied_challenge_studio": {
+        "outputs_2_v2": "Supports that fade: an example, a starter, then coaching",
         "title": "Applied Challenge Studio",
         "desc": "Turn your lesson into one realistic task where students apply what they learned instead of only recalling facts.",
         "inputs_1": "Your source",
@@ -24966,6 +25057,9 @@
         "tip": "Start with more structure, then lower the framing level as students get used to open-ended tasks."
       },
       "document_based_questions": {
+        "options_2_v2": "Competing Perspectives mode for two viewpoints",
+        "options_1_v2": "Source mode: your text, web sources, your links or your documents",
+        "steps_1_v2": "Pulls short excerpts and marks each as quoted, adapted or AI-written",
         "title": "Document-Based Questions",
         "desc": "Build a DBQ packet: short source documents, guiding questions for each one, an essay prompt and a scoring rubric.",
         "inputs_1": "A topic or your source",
@@ -25071,7 +25165,7 @@
       },
       "immersive_reader": {
         "title": "Immersive Reader",
-        "desc": "Read adapted text your way: Word Pacer (1–6 words at your pace), Sentence stepper, Audio Read-Along, Teleprompter, grammar highlights, and synced Reading settings.",
+        "desc": "Read adapted text your way: Word Pacer (1 to 6 words at your pace), Sentence stepper, Audio Read-Along, Teleprompter, grammar highlights, and synced Reading settings.",
         "inputs_1": "An adapted passage",
         "inputs_2": "Reader choices: font, speed and voice",
         "steps_1": "Highlights each sentence as it is read aloud",
@@ -25099,6 +25193,9 @@
         "tip": "Project the interview and let the class vote on the next question. Students practice asking questions that uncover evidence."
       },
       "adventure_mode": {
+        "tip_v2": "Use Systems (Sim) mode to teach economics, civics or ecology through resource decisions.",
+        "options_2_v2": "Energy and rewards: Story, Normal, Hard or Hardcore",
+        "options_1_v2": "Standard, Debate or Systems (Sim) mode",
         "title": "Adventure Mode",
         "desc": "Students make choices in a story built from your lesson. Try debates, resource simulations or social stories, with class voting in live sessions.",
         "inputs_1": "Your source or topic",
@@ -25114,6 +25211,7 @@
         "tip": "Use System Simulation to teach economics, civics or ecology through resource decisions."
       },
       "concept_sort": {
+        "outputs_2_v2": "A printable cut-and-sort worksheet",
         "title": "Concept Sort",
         "desc": "Students sort terms into categories by dragging or with the keyboard, then check their answers and fix only the wrong ones.",
         "inputs_1": "Your source or your own word list",
@@ -25170,6 +25268,7 @@
         "tip": "Use the Review phase for revision, not just checking. Students choose one piece of feedback and change their draft before moving on."
       },
       "sel_hub": {
+        "options_2_v2": "Some role-play tools let students save a transcript",
         "title": "SEL Hub",
         "desc": "Dozens of social-emotional learning tools, from feelings check-ins and coping skills to friendship, goal setting and restorative circles.",
         "inputs_1": "A skill or situation to work on",
@@ -25184,6 +25283,7 @@
         "tip": "SEL Hub does not send you alerts. If a student shares something worrying, follow your school's safety steps and check in directly."
       },
       "research_hub": {
+        "options_2_v2": "Science methods: observation, experiment, modeling or comparison",
         "title": "Research Hub",
         "desc": "Guided inquiry in three lanes, Scientific Inquiry, Engineering Design, and Humanities & Social Research, with one inquiry journal.",
         "inputs_1": "A research question or phenomenon",
@@ -25213,6 +25313,10 @@
         "tip": "Stuck on another website? Screen Coach gives the next step for using that site, without doing the student's work."
       },
       "lingua_practice": {
+        "tip_v2": "Build a practice set from this week's lesson, so language practice and content learning use the same words.",
+        "options_1_v2": "Choose or build practice sets",
+        "outputs_1_v2": "Saved words and practice sets",
+        "inputs_2_v2": "A practice set or topic",
         "title": "Lingua Practice",
         "desc": "A language practice space: build vocabulary, practice speaking and rehearse real conversations.",
         "inputs_1": "The language you are learning",
@@ -25279,6 +25383,7 @@
         "tip": "Agree on one color for evidence and one for questions. Students start to annotate the same way on their own."
       },
       "assess": {
+        "desc_v2": "Make a quiz for a clear purpose: exit ticket, pre-check, formative check, summative quiz, spaced review or student-voice poll. Present it or play it.",
         "title": "Assess",
         "desc": "Make a quiz for a clear purpose: exit ticket, pre-check, formative check, spaced review or student-voice poll. Present it or play it.",
         "inputs_1": "Your source",
@@ -25310,6 +25415,10 @@
         "tip": "Listen again to any flagged word. Computer scoring can mishear young or accented readers, so treat a flag as a prompt to check, not a verdict."
       },
       "writing_scaffolds": {
+        "tip_v2": "Paste each revised draft into the grader again, so each round of feedback leads to a better draft.",
+        "options_2_v2": "Normal or Fit Table rubric view",
+        "outputs_2_v2": "A rubric, or a checklist for students",
+        "steps_2_v2": "Builds a rubric or a self-checklist",
         "title": "Writing Scaffolds",
         "desc": "Sentence starters, paragraph frames and discussion prompts, with a rubric and AI feedback that names what works and what to improve.",
         "inputs_1": "Your source or a word list",
@@ -25325,6 +25434,8 @@
         "tip": "Have students revise from the feedback and resubmit, so each round of feedback leads to a better draft."
       },
       "teacher_grading_dashboard": {
+        "options_1_v2": "Mark students as graded in bulk",
+        "inputs_2_v2": "Your comments on each student's work",
         "title": "Teacher Grading Dashboard",
         "desc": "Import the work files students save to see a class overview, each student's results and safety flags, then export a spreadsheet.",
         "inputs_1": "Work files that students saved",
@@ -25351,6 +25462,7 @@
         "tip": "Treat a suggested tier as a starting point for your team's discussion, and check it against the other data you have."
       },
       "curriculum_audit": {
+        "inputs_2_v2": "Target standards, if you have them",
         "title": "Curriculum Audit",
         "desc": "Check your lesson resources against your target standards and the UDL Guidelines, with depth-of-knowledge levels, gaps and suggestions.",
         "inputs_1": "Your lesson resources",
@@ -25425,6 +25537,7 @@
         "tip": "Treat drafted IEP goals and letters as a first draft. Edit them with what you know about the student before sharing."
       },
       "accessibility_lab": {
+        "outputs_2_v2": "Simulated color-vision and low-vision views, plus a spacing stress test",
         "title": "Accessibility Lab",
         "desc": "See what students experience: preview as a student, take a keyboard-only tour, run a live accessibility audit and try disability simulations.",
         "inputs_1": "Any AlloFlow view or resource",
@@ -25439,6 +25552,7 @@
         "tip": "Run the color-vision and low-vision simulations on a finished handout before you assign it."
       },
       "document_accessibility": {
+        "inputs_2_v2": "Several files at once, from Educator Tools",
         "title": "Document Accessibility",
         "desc": "Upload a PDF, Word or PowerPoint file to check and repair accessibility, then download a tagged PDF, accessible HTML and other formats.",
         "inputs_1": "A PDF, Word or PowerPoint file",
@@ -25454,6 +25568,7 @@
         "tip": "Review the results summary and the exported file before sharing. Automated checks do not replace a keyboard and screen-reader review."
       },
       "educator_hub": {
+        "title_v2": "Educator Tools",
         "title": "Educator Hub",
         "desc": "The teacher home for planning, assessment, accessibility and leadership tools, with a search box, favorites and sections for your role.",
         "inputs_1": "Your role, so the right tools show",
@@ -25482,6 +25597,7 @@
         "tip": "Students see their own actions first, such as read my directions, check my progress or ask my teacher for help."
       },
       "allobot": {
+        "tip_v2": "Add or generate a source before you run a plan. Some steps need source material, or they may not generate.",
         "title": "AlloBot",
         "desc": "An assistant that shares tips as you work. With AI on, it answers questions, opens tools and plans whole lessons you can edit first.",
         "inputs_1": "A question or request, typed or spoken",
@@ -25497,6 +25613,7 @@
         "tip": "Add or generate a source before you run a plan. Most steps need source material, or they produce nothing."
       },
       "live_sessions": {
+        "tip_v2": "Run a quick check in the middle of a lesson. Students tap Confused, Okay or Ready, so you know when to slow down.",
         "title": "Live Sessions",
         "desc": "Start a class code so students join from their own devices, then run live quizzes, polls, quick checks and games together.",
         "inputs_1": "A lesson with resources",
@@ -25540,6 +25657,7 @@
         "tip": "Send your glossary words straight to a Vocabulary Packet, then share the file. Each student saves a results file for you to add up."
       },
       "family_bridge": {
+        "tip_v2": "Conversations are not saved. When your language pair supports it, choose on-device translation so the translation stays on this device.",
         "title": "Family Bridge",
         "desc": "Talk with multilingual families and students through face-to-face live translation, or send bilingual explanations to student devices.",
         "inputs_1": "Typed or spoken words",
@@ -25664,6 +25782,10 @@
         "tip": "Import a pack as a starting point, then re-level and translate it for your class."
       },
       "professional_development": {
+        "options_1_v2": "Evidence-Based Teaching Essentials, UDL Foundations or Responsive Communication",
+        "steps_3_v2": "Includes role-play and scenario practice in some modules",
+        "steps_2_v2": "Marks the module complete when you pass the check",
+        "desc_v2": "Ten short, self-paced modules in three learning paths on UDL, evidence-based teaching and responsive communication. Most end with a knowledge check.",
         "title": "Professional Development",
         "desc": "Ten short, self-paced modules in three learning paths on UDL, evidence-based teaching and responsive communication, each with a knowledge check.",
         "inputs_1": "A module or learning path",
@@ -25678,6 +25800,7 @@
         "tip": "The completion record is self-paced, not an accredited credential. Check with your district before counting it for hours."
       },
       "leadership_hub": {
+        "steps_1_v2": "Saves data in this browser unless you back it up",
         "title": "Leadership Hub",
         "desc": "Tools for principals, coaches and student-services leaders: UDL walkthroughs, MTSS triage, disproportionality patterns, special education timelines and meeting notes.",
         "inputs_1": "Aggregate or de-identified school data",
@@ -26252,7 +26375,7 @@
     "daily_streak": "Daily Streak",
     "ws_accuracy": "Word Sounds Accuracy",
     "ws_first_try_accuracy": "Right First Try",
-    "ws_practice_only_note": "Practice activities that never mark an answer wrong are not counted here.",
+    "ws_practice_only_note": "Letter tracing practice rows are counted in volume, not graded accuracy.",
     "coming_up": "Coming Up",
     "xp_earned": "XP Earned",
     "words_today": "Words Today",
@@ -26260,7 +26383,7 @@
     "activities_week": "Activities",
     "words_this_week": "Words This Week",
     "words_correct": "Words Correct",
-    "phonemes_touched": "Phonemes Touched",
+    "phonemes_touched": "Phonemes Practiced",
     "sessions": "Sessions",
     "label_challenges": "Label Challenges",
     "recent_activity": "Recent Activity",
@@ -30813,7 +30936,20 @@
       "sp_regal_angelfish_role_simple": "It eats sponges and tunicates. Tunicates are soft animals also called sea squirts. Sponges and tunicates are invertebrates, animals with no backbones. By eating them, it links them to the fish food web.",
       "sp_spotted_seahorse_role_simple": "It is a small predator, an animal that hunts others. It eats crustaceans that drift as plankton. Crustaceans are animals related to crabs and shrimp. It is part of food webs near the coast.",
       "sp_threadfin_butterflyfish_fact_simple": "The dorsal filament is a long thread on the fin on its back. It grows in adults. There is a black spot near the back of that fin. It is a colour mark, not the real eye. The real eye is in the dark band on its head. Red Sea individuals lack the bold rear spot. So use several features to tell which fish it is.",
-      "sp_threadfin_butterflyfish_role_simple": "It picks at the reef. It tears bits off polychaete worms, anemones, coral polyps and algae. Polychaete worms are worms with bristles. Polyps are the small, soft animals that make up a coral."
+      "sp_threadfin_butterflyfish_role_simple": "It picks at the reef. It tears bits off polychaete worms, anemones, coral polyps and algae. Polychaete worms are worms with bristles. Polyps are the small, soft animals that make up a coral.",
+      "rep_st_copied": "Your report summary was copied to the clipboard.",
+      "rep_st_copyerror": "Could not copy here. Use \"Save my report as a file\" instead.",
+      "rep_st_muted": "Audio is muted in the top bar.",
+      "rep_listen": "🔊 Listen",
+      "rep_copy": "📋 Copy summary",
+      "rep_txt_lab": "Coral Reef Survey Lab",
+      "rep_txt_species": "Species identified: {n} of {total}",
+      "rep_txt_transects_one": "Saved transects: {n} across {r} reef",
+      "rep_txt_transects": "Saved transects: {n} across {r} reefs",
+      "rep_txt_predictions": "Predictions tested: {n}",
+      "rep_txt_notes": "FIELD NOTES:",
+      "rep_txt_reasoning": "REASONING:",
+      "rep_txt_questions": "QUESTIONS:"
     },
     "waterworlds": {
       "a11y_outlet_flow_over_time_solid_teal_is_this_run_dashed_purple_is_the_pinned_baseline_the": "Outlet flow over time. Solid teal is this run; dashed purple is the pinned baseline. The data table provides exact readings.",
@@ -35831,7 +35967,55 @@
       "starter_remote": "Remote Sensing",
       "starter_timeline": "Time-Series",
       "starter_projection": "Projection Lab",
-      "starter_missions": "Inquiry Missions"
+      "starter_missions": "Inquiry Missions",
+      "audio_muted": "Audio is muted in top bar.",
+      "vis1129_schematic_keys": "Offline map. Click a spot, or use the arrow keys to move the crosshair and press Enter to use the map-click tool there.",
+      "vis1129_cursor_at": "Crosshair at {lat}, {lon}.",
+      "ui_listen_evidence": "🔊 Listen",
+      "vis1129_band_green": "Green",
+      "vis1129_band_red": "Red",
+      "vis1129_band_nir": "NIR",
+      "vis1129_band_swir": "SWIR",
+      "vis1129_before_word": "Before",
+      "vis1129_after_masked": "After: masked by cloud",
+      "vis1129_after_word": "After",
+      "vis1129_signature_title": "Spectral signature of pixel {id}",
+      "vis1129_signature_aria": "Reflectance of pixel {id} in four bands. Before: {before}. After: {after}.",
+      "vis1129_masked_word": "masked by cloud",
+      "vis1129_longer_wavelength": "longer wavelength →",
+      "vis1129_signature_note": "Plants reflect much more near infrared (NIR) than red. Water reflects little of either.",
+      "vis1129_index_title": "How {index} is calculated for pixel {id}",
+      "vis1129_index_aria": "{index} = ({a} − {b}) ÷ ({a} + {b}). Before: {beforeValue}. After: {afterValue}.",
+      "vis1129_index_note": "{index} is the difference divided by the sum, so it always lands between −1 and +1.",
+      "vis1129_change_map_aria": "Change map. {changed} of {total} pixels changed land cover, {masked} is hidden by cloud. Each pixel is {size} m wide, so the changed area is {area} ha.",
+      "vis1129_cloud_word": "cloud",
+      "vis1129_scale_pixels": "3 pixels = {meters} m",
+      "vis1129_grid_size": "Whole scene: {w} m × {h} m",
+      "vis1129_change_area": "{count} changed pixels × {pixelHa} ha = {area} ha",
+      "vis1129_change_key": "Yellow boxes changed (before → after). Faded pixels did not change. Codes: ",
+      "vis1129_offline_values_label": "Offline schematic",
+      "vis1129_offline_values_aria": "Offline map for {year}: {list}. Bigger, warmer circles mean higher values.",
+      "vis1129_slope_empty": "No location has a value in both years, so there is no change to draw.",
+      "vis1129_slope_item": "{name} {start} to {end} ({change})",
+      "vis1129_slope_aria": "Change from {from} to {to}: {list}.",
+      "vis1129_slope_caption": "Each line joins one place’s baseline value to its focus-year value. Steeper lines changed more. Solid lines went up; dashed lines went down.",
+      "vis1129_slope_limited": "Showing the {shown} biggest changes of {complete}; all are in the table.",
+      "vis1129_slope_missing": "{count} places are missing a year and are not drawn.",
+      "vis1129_offline_values_note": "Offline maps: circle size and color grow with the value, on one scale for both years.",
+      "vis1129_tissot_closeup_aria": "{projection} close-up. One patch of ground drawn at the equator and at {lat}. At {lat} it is {k} times as wide and {h} times as tall, so its map area is {area} times as big.",
+      "vis1129_tissot_at_equator": "at the equator",
+      "vis1129_tissot_at_lat": "at {lat}",
+      "vis1129_tissot_stretch": "East–west ×{k} · North–south ×{h}",
+      "vis1129_proj_world_aria": "{projection} world grid from 80° S to 80° N. The same ground circle is drawn at 0°, 30° and 60° north and south. At {lat} it is {k} times as wide and {h} times as tall as at the equator.",
+      "vis1129_proj_world_caption": "Every ring is the same-size circle on the globe.",
+      "vis1129_proj_equal_area_note": "Equal-area is drawn here as the Lambert cylindrical equal-area projection.",
+      "flow_acquire_title": "1. Acquire & Project",
+      "flow_acquire_sub": "CRS · CSV · GeoJSON",
+      "flow_map_title": "2. Map & Classify",
+      "flow_map_sub": "Layers · Compare · Raster",
+      "flow_analyze_title": "3. Analyze & Compose",
+      "flow_analyze_sub": "Missions · Story · Evidence",
+      "crisis_support": "If you or someone you know is in crisis or immediate danger, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 right now."
     },
     "accessLens": {
       "speech_unclear": "the picture is unclear",
@@ -73819,7 +74003,6 @@
       "ships_sunk": "Ships sunk",
       "naval_coordinates_work_the_same_way_as": "Naval coordinates work the same way as math coordinates. Letter + number = a point on the grid.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron is here!",
       "new_york_ny": "New York, NY",
       "london_uk": "London, UK",
       "cairo_egypt": "Cairo, Egypt",
@@ -74863,7 +75046,8 @@
       "walk_mine": "Your walk: from the origin, {moves}. It ends at {pair}.",
       "walk_slip": "Likely slip: {slip}.",
       "point_plotted_then_check": "Plotted {pair}, {where}. Then choose Check.",
-      "same_answer_again": "That is the same answer you just checked, so it did not use your second try. Change it, then check."
+      "same_answer_again": "That is the same answer you just checked, so it did not use your second try. Change it, then check.",
+      "portland_me_hint": "A port city on the Atlantic coast of Maine."
     },
     "cyberdefense": {
       "pattern_found": "Pattern found:",
@@ -90063,7 +90247,8 @@
       "force_thrust": "THRUST →",
       "force_drag": "← DRAG",
       "open_flight_calculator": "Open flight calculator",
-      "calculator_btn": "Calculator"
+      "calculator_btn": "Calculator",
+      "listen_journal": "🔊 Listen"
     },
     "fluency": {
       "fluency_drill_started": "Fluency drill started! ",
@@ -94177,7 +94362,74 @@
       "starter_grand": "🌀 Grand Design",
       "starter_elliptical": "🟡 Elliptical",
       "starter_blackhole": "🕳️ Event Horizon",
-      "starter_starlife": "⭐ Stellar Lifecycle"
+      "starter_starlife": "⭐ Stellar Lifecycle",
+      "guide_elliptical_xray_question": "Where is the million-degree gas trapped around an elliptical galaxy?",
+      "guide_elliptical_xray_sees": "A diffuse hot-gas halo, compact X-ray binaries, and an energetic central black hole",
+      "guide_elliptical_xray_misses": "The cool, long-lived stellar population and any cold gas",
+      "guide_elliptical_xray_inference": "Hot X-ray plasma held in equilibrium traces a deep gravitational potential well.",
+      "guide_elliptical_xray_change": "Old starlight fades while diffuse hot halo gas and the compact core dominate.",
+      "mark_elliptical_hot_halo": "Hot halo plasma",
+      "mark_elliptical_hot_halo_detail": "million-degree gas held by gravity",
+      "mark_elliptical_xray_core": "Compact central core",
+      "mark_elliptical_xray_core_detail": "high-energy activity near the nucleus",
+      "mark_elliptical_xray_binaries": "X-ray binary points",
+      "mark_elliptical_xray_binaries_detail": "accreting remnants in the old bulge",
+      "guide_elliptical_gravity_question": "How do random stellar speeds and lensing reveal mass without a rotating disk?",
+      "guide_elliptical_gravity_sees": "The extended dark-matter halo inferred from stellar velocity dispersion and lensing",
+      "guide_elliptical_gravity_misses": "This is an evidence-based mass map, not a direct photograph of dark matter",
+      "guide_elliptical_gravity_inference": "Stars move rapidly in three-dimensional orbits without escaping, requiring a massive dark halo.",
+      "guide_elliptical_gravity_change": "Smooth starlight recedes while the surrounding inferred mass halo becomes the central evidence.",
+      "mark_elliptical_dark_halo_detail": "inferred from velocity dispersion",
+      "mark_elliptical_random_orbits": "Pressure-supported stars",
+      "mark_elliptical_random_orbits_detail": "fast 3-D motions need extra mass",
+      "guide_irregular_visible_question": "Why are bright blue star-forming knots scattered without spiral arms?",
+      "guide_irregular_visible_sees": "Patchy young blue star clusters, glowing nebulae, and a disturbed asymmetric body",
+      "guide_irregular_visible_misses": "Extended neutral hydrogen envelopes and stars still buried inside dense dust knots",
+      "guide_irregular_visible_inference": "Lopsided star bursts without an ordered disk often point to gravitational tides or a past encounter.",
+      "guide_irregular_visible_change": "Visible light highlights clumpy blue star birth across an asymmetric shape.",
+      "mark_irregular_starburst_knots": "Star-forming knots",
+      "mark_irregular_starburst_knots_detail": "young blue clusters without spiral arms",
+      "mark_irregular_disturbed_body": "Asymmetric body",
+      "mark_irregular_disturbed_body_detail": "disturbed by tides or interaction",
+      "guide_irregular_infrared_question": "Where are dusty starburst knots hidden inside this irregular galaxy?",
+      "guide_irregular_infrared_sees": "Warm dust knots, embedded star birth, and the underlying older stellar distribution",
+      "guide_irregular_infrared_misses": "The coldest extended atomic-hydrogen reservoir and million-degree shocked gas",
+      "guide_irregular_infrared_inference": "Bright infrared clumps mark dense star-forming clouds heated from within by newborn stars.",
+      "guide_irregular_infrared_change": "Dusty knots brighten in thermal glow, revealing embedded star formation.",
+      "mark_irregular_warm_dust": "Warm dust knots",
+      "mark_irregular_warm_dust_detail": "clumpy starburst clouds glowing in IR",
+      "mark_irregular_embedded_stars": "Embedded star birth",
+      "mark_irregular_embedded_stars_detail": "young stars shining through dust",
+      "guide_irregular_radio_question": "How far does the atomic-hydrogen cloud extend beyond the visible stars?",
+      "guide_irregular_radio_sees": "A rich, clumpy H I gas reservoir and extended tidal gas streams",
+      "guide_irregular_radio_misses": "Ordinary visible starlight and compact optical clusters",
+      "guide_irregular_radio_inference": "Irregular galaxies often hold large atomic-hydrogen reservoirs that fuel ongoing bursts of star formation.",
+      "guide_irregular_radio_change": "Optical knots recede while the broader clumpy hydrogen envelope and tidal tail stand out.",
+      "mark_irregular_hi_reservoir": "Clumpy H I reservoir",
+      "mark_irregular_hi_reservoir_detail": "rich cold gas fueling star bursts",
+      "mark_irregular_tidal_tail": "Extended gas tail",
+      "mark_irregular_tidal_tail_detail": "hydrogen pulled beyond visible stars",
+      "guide_irregular_xray_question": "Where are massive stars and supernovae heating the surrounding gas?",
+      "guide_irregular_xray_sees": "Supernova-heated bubbles, shocked gas cavities, and compact stellar remnants",
+      "guide_irregular_xray_misses": "Cool older stars and cold neutral hydrogen clouds",
+      "guide_irregular_xray_inference": "Rapid starbursts produce short-lived massive stars whose supernovae carve hot X-ray bubbles.",
+      "guide_irregular_xray_change": "Cool starlight fades while energetic remnants and hot shocked pockets stand out.",
+      "mark_irregular_supernova_gas": "Supernova-heated gas",
+      "mark_irregular_supernova_gas_detail": "hot plasma carved by massive stars",
+      "guide_irregular_gravity_question": "How does dark matter hold together a disturbed, asymmetric galaxy?",
+      "guide_irregular_gravity_sees": "An asymmetric mass distribution and extended dark-matter halo inferred from motions and lensing",
+      "guide_irregular_gravity_misses": "This is an evidence-based inference map, not a photograph of dark matter",
+      "guide_irregular_gravity_inference": "Even low-mass irregular galaxies are frequently dark-matter dominated, keeping fast-moving gas bound.",
+      "guide_irregular_gravity_change": "Patchy starlight recedes while the larger, disturbed dark-matter halo dominates the view.",
+      "mark_irregular_disturbed_halo": "Disturbed dark halo",
+      "mark_irregular_disturbed_halo_detail": "asymmetric mass inferred from motions",
+      "mark_irregular_bound_gas": "Fast-moving gas & stars",
+      "mark_irregular_bound_gas_detail": "gravity exceeds visible matter",
+      "bh_lab_export_unavailable": "Download is unavailable in this browser. Your saved experiments remain in this tool.",
+      "gravity_legend_note_nonspiral": "The luminous stars are observed; the larger halo is reconstructed from motion and lensing evidence.",
+      "evidence_note_change_label": "Evidence note - what changed, and what does it suggest?",
+      "evidence_note_change_placeholder": "I notice... This suggests... because...",
+      "masscat_massive_plain": "Massive star"
     },
     "gamestudio": {
       "a11y_value_hp": "{value} HP",
@@ -115837,6 +116089,116 @@
       "a_dark_equatorial_region_2990": "A dark equatorial region 2,990 km long covered in tholins."
     },
     "platetectonics": {
+      "rpt_print_blocked_dl": "The print window could not open — downloaded a printable HTML copy instead. Your saved work is unchanged.",
+      "eng_slab_mariana": "Pacific–Mariana Subduction",
+      "eng_slab_mid_atlantic": "Mid-Atlantic Ridge Spreading",
+      "eng_slab_nazca_andes": "Nazca–Andes Convergence",
+      "eng_tri_cascadia": "Cascadia Offshore Quake",
+      "eng_station_astoria": "Astoria",
+      "eng_station_seattle": "Seattle",
+      "eng_station_eugene": "Eugene",
+      "eng_tri_san_andreas": "San Andreas Strike-Slip",
+      "eng_station_parkfield": "Parkfield",
+      "eng_station_bakersfield": "Bakersfield",
+      "eng_station_santa_barbara": "Santa Barbara",
+      "eng_tri_iceland_ridge": "Mid-Atlantic Rift Swarm",
+      "eng_station_reykjavik": "Reykjavik",
+      "eng_station_akureyri": "Akureyri",
+      "eng_station_vik": "Vik",
+      "coach_japan_title": "Japan Trench Subduction",
+      "coach_japan_prompt": "Why do earthquakes beneath Japan reach 600 km deep while volcanic arcs form inland?",
+      "coach_japan_clue": "Connect dense oceanic lithosphere sinking into the mantle (Wadati-Benioff zone) with deep brittle failure and flux melting above the slab.",
+      "coach_iceland_title": "Iceland Mid-Atlantic Ridge",
+      "coach_iceland_prompt": "Why are Iceland earthquakes shallow and why does new basaltic crust form along the rift?",
+      "coach_iceland_clue": "Explain that divergent thinning keeps brittle crust shallow (<30 km) while upwelling solid mantle rock undergoes decompression melting to form basalt.",
+      "coach_san_andreas_title": "San Andreas Transform Boundary",
+      "coach_san_andreas_prompt": "Why does the San Andreas Fault trigger strong shallow earthquakes with almost no volcanoes?",
+      "coach_san_andreas_clue": "Note that plates slide laterally past each other without sinking slabs or mantle decompression, storing elastic shear strain in shallow brittle crust.",
+      "coach_himalaya_title": "Himalaya Continental Collision",
+      "coach_himalaya_prompt": "Why did the India–Eurasia collision build 8 km mountains with deep roots instead of a deep ocean trench?",
+      "coach_himalaya_clue": "Explain that continental lithosphere is too thick and buoyant to subduct deeply, so compression thickens the crust upward into peaks and downward into a crustal root.",
+      "coach_fb_safety": "Safety support resources are shown above (988, text HOME to 741741, or 911).",
+      "coach_misc_liquid_mantle": "The mantle is mostly solid rock that creeps slowly, not a liquid magma ocean.",
+      "coach_misc_conveyor": "Plates are not passive rafts on a conveyor belt; dense sinking slabs drive motion via slab pull.",
+      "coach_fb_strong": "Strong evidence-based explanation! You linked boundary mechanism terms ({terms}) to observations.",
+      "coach_fb_developing": "Good start ({terms}). Strengthen your reasoning: {clue}",
+      "coach_fb_needs_evidence": "Add specific geological observations and mechanism words. Hint: {clue}",
+      "bench_a_xp_reason": "Slab-pull force balance challenge",
+      "bench_a_xp_won": "Correct on first reveal! Slab pull dominates old, steep subducting slabs (+15 XP).",
+      "toast_bench_a_xp": "Slab Velocity Challenge complete (+15 XP)!",
+      "bench_a_first_wrong": "Not quite — old oceanic slabs (150 Ma at 65°) generate far stronger slab pull than ridge push. First-reveal XP is now locked (0 XP).",
+      "bench_a_retry_ok": "Correct: slab pull is the primary driver here (first-reveal XP already resolved, 0 XP).",
+      "bench_a_retry_no": "Try comparing Slab Pull vs. Ridge Push in the bar readout above (first-reveal XP already resolved, 0 XP).",
+      "bench_a_drv_slab": "Slab pull dominates",
+      "bench_a_drv_ridge": "Ridge push dominates",
+      "bench_a_drv_bal": "Balanced drivers",
+      "bench_a_aria": "Slab-Pull vs. Ridge-Push Plate Velocity Simulator",
+      "bench_a_title": "⚖️ Slab-Pull vs. Ridge-Push Plate Velocity Simulator",
+      "bench_a_desc": "Adjust oceanic slab age, subduction dip, ridge height, and basal drag to compute net driving force (TN/m) and steady plate speed (cm/yr).",
+      "bench_a_presets_aria": "Plate force balance presets",
+      "bench_a_preset_aria": "Load preset: {name}",
+      "bench_a_age": "Slab Age",
+      "bench_a_dip": "Slab Dip Angle",
+      "bench_a_ridge": "Ridge Relief",
+      "bench_a_drag": "Basal Drag Factor",
+      "bench_a_svg_aria": "Plate force balance chart: slab pull {sp} TN/m, ridge push {rp} TN/m, basal resistance {br} TN/m, speed {v} cm/yr.",
+      "bench_a_opt_slab": "Slab Pull",
+      "bench_a_opt_ridge": "Ridge Push",
+      "bench_a_basal_drag": "Basal Drag",
+      "bench_a_speed_line": "Plate Speed: {v} cm/yr · {driver}",
+      "bench_a_tbl_cap": "Plate force balance computed values",
+      "bench_a_col_quantity": "Quantity",
+      "bench_a_col_value": "Value",
+      "bench_a_plate_speed": "Plate Speed",
+      "bench_a_prompt": "First-Reveal Challenge (+15 XP): For a 150 Ma oceanic plate diving at 65° (Pacific–Mariana), which force is the dominant velocity driver?",
+      "bench_a_choices_aria": "Dominant plate force choices",
+      "bench_a_opt_bal": "Equal / Balanced",
+      "bench_a_check_aria": "Check dominant plate force prediction",
+      "bench_a_check": "Check Prediction",
+      "bench_lock_awarded": "First-reveal XP status: +15 XP recorded for this profile.",
+      "bench_lock_closed": "First-reveal XP status: locked (0 XP on retry for this profile).",
+      "bench_b_xp_reason": "S-P arrival lag distance challenge",
+      "bench_b_xp_won": "Correct on first reveal! 25 s × 8.4 km/s = 210 km epicenter radius (+15 XP).",
+      "toast_bench_b_xp": "S-P Triangulation Challenge complete (+15 XP)!",
+      "bench_b_first_wrong": "Not quite — Distance = S–P lag × 8.4 km/s, so 25 s gives 210 km. First-reveal XP is now locked (0 XP).",
+      "bench_b_retry_ok": "Correct: 210 km (first-reveal XP already resolved, 0 XP).",
+      "bench_b_retry_no": "Multiply 25 s by 8.4 km/s to get 210 km (first-reveal XP already resolved, 0 XP).",
+      "bench_b_aria": "S-P Arrival Lag and Epicenter Triangulation Lab",
+      "bench_b_title": "📡 S–P Arrival Lag & Epicenter Triangulation Lab",
+      "bench_b_desc": "Tune S–P wave arrival lags at three seismic stations (Vp = 6.0 km/s, Vs = 3.5 km/s, 8.4 km per second of lag) to trilaterate the epicenter.",
+      "bench_b_presets_aria": "Seismic network scenario presets",
+      "bench_b_preset_aria": "Load seismic preset: {name}",
+      "bench_b_lag_aria": "S-P lag for station {name} in seconds",
+      "bench_b_svg_aria": "Three-station triangulation map. Estimated epicenter at ({x} km, {y} km) with residual {r} km; closest station {c}.",
+      "bench_b_readout": "Trilaterated epicenter: ({x} km, {y} km) · RMS residual: {r} km · Closest station: {c}",
+      "bench_b_tbl_cap": "Three-station S-P arrival and distance table",
+      "bench_b_col_station": "Station",
+      "bench_b_col_p": "P Arrival (s)",
+      "bench_b_col_s": "S Arrival (s)",
+      "bench_b_col_lag": "S-P Lag (s)",
+      "bench_b_col_distance": "Distance (km)",
+      "bench_b_prompt": "First-Reveal Challenge (+15 XP): If a station records an S–P arrival lag of 25 s at 8.4 km/s, how far away is the epicenter?",
+      "bench_b_choices_aria": "Epicenter distance choices",
+      "bench_b_opt_aria": "Select distance {dist}",
+      "bench_b_check_aria": "Check epicenter distance answer",
+      "bench_b_check": "Check Distance",
+      "offline_coach_aria": "Offline Tectonic-Boundary Claim-Evidence Coach",
+      "offline_coach_title": "🧭 Offline Tectonic-Boundary Claim-Evidence Coach",
+      "offline_coach_desc": "100% deterministic offline coaching: select a tectonic boundary case, draft your evidence-based explanation, and get instant rubric feedback without network or AI.",
+      "offline_coach_cases_aria": "Tectonic boundary coaching cases",
+      "offline_coach_case_aria": "Select case: {title}",
+      "offline_coach_label": "Your boundary claim and evidence",
+      "offline_coach_input_aria": "Write your tectonic boundary claim and evidence",
+      "offline_coach_placeholder": "Name the boundary mechanism, depth or rock evidence, and why it happens...",
+      "offline_coach_submit_aria": "Review claim and evidence offline",
+      "offline_coach_submit": "Review Evidence",
+      "offline_coach_clear_aria": "Clear claim and evidence draft",
+      "offline_coach_clear": "Clear",
+      "offline_coach_tbl_cap": "Offline tectonics coaching rubric summary",
+      "offline_coach_col_case": "Case",
+      "offline_coach_col_focus": "Evidence Focus",
+      "vt_mw": "Mw",
+      "vt_km": "km",
       "webgl_lost_vent_2d": "The 2D eruption is showing meanwhile.",
       "webgl_lost_restart": "Restart 3D view",
       "webgl_lost_block_2d": "The 2D cross-section is showing meanwhile.",
@@ -174772,7 +175134,8 @@
       "car2_cs_tn_m2": "\"Welding is only for men\" — Sarah, Patricia, Rebecca, Sophie, Cassidy, Rosa.",
       "car2_cs_tn_m3": "\"Welding is a backup plan if you can't do college\" — Lin's welding engineering path requires a B.S.; Jamal's inspector path needs years of experience, the CAWI and then the CWI exam; nothing about this trade is \"below\" academic work.",
       "car2_cs_tn_m4": "\"A career story is just a story\" — every age and year in these profiles is built from the same numbers the timeline draws. If a student finds one that does not add up, that is a real error worth reporting.",
-      "car2_cs_tn_ext": "Pick a profile that interests you. Research the actual path — what training, what cost, what time. Are there local resources? Could you start it? Then draw your own timeline in the same format (ages, stages, representative pay) and check that it adds up."
+      "car2_cs_tn_ext": "Pick a profile that interests you. Research the actual path — what training, what cost, what time. Are there local resources? Could you start it? Then draw your own timeline in the same format (ages, stages, representative pay) and check that it adds up.",
+      "insp2_print_downloaded": "Pop-up blocked — downloaded printable HTML report instead."
     },
     "wheelandfire": {
       "sr_shaping_is_unavailable_after_the_clay_has_dried": "Shaping is unavailable after the clay has dried.",
@@ -179332,7 +179695,8 @@
       "view_missions_opened": "Missions opened.",
       "view_practice": "Practice problems",
       "view_practice_opened": "Practice opened.",
-      "view_tablist": "Ratio Lab sections"
+      "view_tablist": "Ratio Lab sections",
+      "ms_more_help": "More help: mixing forecast and offline coach"
     },
     "timeschedule": {
       "analog_clock_read_it": "Analog clock: what time does it show?",
@@ -181011,7 +181375,8 @@
       "stage_aria_fs": "3D model of the plan, full screen. Arrow keys turn and tilt the camera, Shift and the arrow keys slide it, plus and minus zoom, and Home shows the whole map. Enter or Space uses the chosen tool on the selected parcel. To choose another parcel, use the parcel buttons above the model.",
       "stage_aria_v3": "3D model of the plan. Arrow keys turn and tilt the camera, Shift and the arrow keys slide it, plus and minus zoom, and Home shows the whole map. Enter or Space uses the chosen tool on the selected parcel; choose the parcel on the map beside the model.",
       "stage_help_v3": "Pick a tool, then click a parcel, or press Enter on the model to use the tool on the selected parcel. Drag to turn the model, hold Shift and drag (or use two fingers) to slide it, and hold Ctrl and scroll, or pinch, to zoom. Every change made here can also be made on the map, in the inspector or in the parcel table.",
-      "staged_dropped_new_plan": "The change that was waiting for your prediction was cancelled. It was not applied to the new plan."
+      "staged_dropped_new_plan": "The change that was waiting for your prediction was cancelled. It was not applied to the new plan.",
+      "lens_now": "Lens in use: {lens}. Change it in the Lens bar above the board."
     },
     "trajectorycomputing": {
       "step": "Step",
@@ -194871,8 +195236,8 @@
     "open_document_builder": "Open the Document Builder",
     "open_document_builder_done": "Document Builder opened.",
     "open_document_builder_hint": "Build and export differentiated documents",
-    "open_educator_hub": "Open the Educator Hub",
-    "open_educator_hub_done": "Educator Hub opened — the Document Pipeline card is near the top.",
+    "open_educator_hub": "Open Educator Tools",
+    "open_educator_hub_done": "Educator Tools opened. The Document Pipeline card is near the top.",
     "open_educator_hub_hint": "Lesson tools + the Document Pipeline card",
     "open_export_menu": "Open the export menu",
     "open_export_menu_done": "Export menu opened.",
@@ -194977,7 +195342,7 @@
       "help": "Help",
       "here_behavior_lens": "Here — Behavior Lens",
       "here_cinematic_studio": "Here — Cinematic Studio",
-      "here_educator_hub": "Here — Educator Hub",
+      "here_educator_hub": "Here — Educator Tools",
       "here_learning_hub": "Here — Learning Hub",
       "here_learning_web_explore": "Here — Learning Web: Explore",
       "here_learning_web_unit_path": "Here — Learning Web: Unit Path",
@@ -195957,7 +196322,17 @@
     "source_sentence_label": "Source sentence:",
     "aria_edit_fact_chunk": "Edit this fact",
     "aria_section_title": "Section {num} title",
-    "how_this_was_checked": "How this was checked"
+    "how_this_was_checked": "How this was checked",
+    "toast_translated_html_downloaded": "Translated HTML draft downloaded.",
+    "toast_could_not_download_translated_draft": "Could not download the translated draft.",
+    "toast_popup_blocked_downloaded_html": "Pop-ups were blocked — downloaded printable HTML file instead.",
+    "toast_print_fallback_html_downloaded": "Print could not start — downloaded printable HTML file instead.",
+    "safety_disclosure_heading": "Potential safety or crisis disclosure detected in clinical notes",
+    "safety_disclosure_body": "Review your school safety and mandated-reporting protocol immediately. Immediate crisis support: call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.",
+    "aria_print_unreviewed_translated_draft": "Print unreviewed translated draft",
+    "print_translated": "Print",
+    "aria_download_unreviewed_translated_html": "Download unreviewed translated HTML",
+    "download_html": "HTML"
   },
   "learning_hub": {
     "title": "Learning Tools",
@@ -197161,7 +197536,18 @@
     "word_attempts": "attempts",
     "preview_worksheet": "Preview student worksheet",
     "teacher_reference": "Teacher reference",
-    "pictures_progress": "Pictures"
+    "pictures_progress": "Pictures",
+    "stop_reading": "Stop",
+    "export_popup_fallback": "Pop-up blocked — downloaded printable HTML instead.",
+    "export_print_failed": "Could not open the print preview.",
+    "feedback_verbatim_notice": "Your draft copies the lesson facts word-for-word instead of turning them into a retrieval cue. Try an acronym, analogy, or own-words hook.",
+    "export_apply_heading": "Apply it",
+    "export_apply_lines": "Application response",
+    "export_coach_hint_label": "Coach hint:",
+    "export_check_apply_heading": "Check & Apply",
+    "export_recall_prompt_label": "Recall check:",
+    "export_apply_prompt_label": "Application:",
+    "export_apply_guidance_label": "Guidance:"
   },
   "fluency_maze": {
     "title": "Fluency Maze",
@@ -200914,7 +201300,7 @@
   "readinglib_books": "books",
   "readinglib_card_badge": "Source card",
   "readinglib_card_badge_hint": "A short overview that links out to the full text at the source",
-  "readinglib_card_notice": "This is a source card — a short overview with a link to the real thing. Use “Open original” above to read the full text at the source.",
+  "readinglib_card_notice": "This is a source card: a short overview with a link to the real thing. Use “Open original” above to read the full text at the source.",
   "readinglib_change_collection": "Change collection",
   "readinglib_chapter": "Chapter",
   "readinglib_choose_pair": "Choose a second language…",
@@ -200989,6 +201375,7 @@
   "readinglib_link_only": "Link only · AI off",
   "readinglib_link_only_hint": "Open the official provider site to use this material. Mirroring and AI tools are disabled for this source.",
   "readinglib_link_only_notice": "CK-12 remains link-only under its current terms. This card contains an AlloFlow-authored overview; open the official source to read or assign the curriculum. AI and mirroring are disabled.",
+  "readinglib_link_only_card_notice": "This card is a short overview written for AlloFlow, with a link to the original. Use “Open original” above to read the full text at the source. AI tools are off for this card until the title’s rights are checked.",
   "readinglib_listening": "Listening back…",
   "readinglib_load_error": "Could not load the library:",
   "readinglib_load_more": "Load more results",
@@ -201939,7 +202326,7 @@
     "where_found_text": "Here it is.",
     "where_found2": "” on screen.",
     "where_miss": "I don’t see “",
-    "where_miss2": "” on this screen — it may live in a different view. Try opening the Educator Hub or Learning Hub first."
+    "where_miss2": "” on this screen — it may live in a different view. Try opening Educator Tools or the Learning Hub first."
   },
   "brand": {
     "active": "Active",
@@ -203085,7 +203472,7 @@
     "review_the_concurrent_edit_comparison_before_making_anothe_kq52fe": "Review the concurrent-edit comparison before making another change.",
     "review_the_controls_then_preview_1rqirrn": " Review the controls, then preview.",
     "review_the_packet_before_sending_it_through_a_district_aut_1kjysq9": "Review the packet before sending it through a district-authorized channel.",
-    "review_this_attachment_and_use_only_a_district_authorized__q8bcbp": " Review this attachment and use only a district-authorized channel.</p>",
+    "review_this_attachment_and_use_only_a_district_authorized__q8bcbp": "Review this attachment and use only a district-authorized channel.",
     "review_tnr3lt": "Review",
     "review_workspace_details_20260822": "Review workspace details",
     "reviewed_educator_response_imported_from_packet_gojzm0": "Reviewed educator response imported from packet ",
@@ -206082,7 +206469,9 @@
       "guide_current": "Next step to consider",
       "guide_choice": "Decide what is useful, then edit in your own words.",
       "return": "Return to feedback",
-      "hide_guide": "Hide this guidance"
+      "hide_guide": "Hide this guidance",
+      "originality_title": "Originality check:",
+      "originality_note": "Large sections matched the lesson text word-for-word without quotation marks. Put short quotes in quotation marks and explain the connection in your own words."
     },
     "export": {
       "why_fit": "Why this challenge fits:",
@@ -206108,7 +206497,10 @@
       "copy": "Copy to prepare",
       "prepare": "Open print / PDF preview",
       "download_html": "📄 Download HTML copy",
-      "html_downloaded": "Applied Challenge HTML portfolio downloaded."
+      "html_downloaded": "Applied Challenge HTML portfolio downloaded.",
+      "html_failed": "Could not download the Applied Challenge HTML portfolio.",
+      "popup_fallback": "Pop-up blocked — downloaded printable HTML instead.",
+      "print_failed": "Could not open the print preview."
     },
     "family": {
       "investigate": {
@@ -206212,7 +206604,6 @@
       "source-audit": "Source and evidence audit",
       "confound-check": "Confounding-variable check",
       "feasibility-ethics": "Feasibility or ethics review",
-      "prototype": "Prototype or model check",
       "user-edge-case": "User or edge-case test",
       "constraint-test": "Constraint test",
       "failure-mode": "Failure-mode check",
@@ -206227,7 +206618,8 @@
       "counterexample": "Counterexample check",
       "consistency": "Consistency check",
       "implication": "Implication check",
-      "alternative-view": "Strongest alternative view"
+      "alternative-view": "Strongest alternative view",
+      "prototype_build": "Prototype or model check"
     },
     "validation_source": {
       "self": "My own check",
@@ -209922,7 +210314,14 @@
     "transfer_practice_help": "Create your own example for one of these concepts. Explain what stays the same and what changes. This is an unscored transfer response; the game results stay unchanged.",
     "transfer_practice_review": "I explained the connection and checked it against the lesson evidence.",
     "transfer_practice_reviewed": "Self-review recorded. A teacher can discuss the reasoning with you; no correctness score was assigned.",
-    "transfer_practice_title": "Use the idea in a new situation"
+    "transfer_practice_title": "Use the idea in a new situation",
+    "err_invalid_puzzle_activity": "Invalid puzzle activity",
+    "err_invalid_allocate_activity": "Invalid allocate activity",
+    "err_invalid_challenge_activity": "Invalid challenge activity",
+    "err_missing_location_or_icon": "Missing location or icon",
+    "err_provide_three_projects_choose_two": "Provide three projects; players choose at least two.",
+    "err_return_launch_device_restart": "Return to the device that launched this board before restarting it.",
+    "err_answer_key_on_launch_device": "The answer key for this live board is stored on the device that launched it. Return to that device or restart the board."
   },
   "sel": {
     "tipp": {
@@ -211338,7 +211737,8 @@
         "draft_discard": "Discard station draft",
         "builder_opened": "Station builder opened",
         "build_station_aria": "Build a new custom SEL Station",
-        "build_station": "+ Build a Custom Station"
+        "build_station": "+ Build a Custom Station",
+        "crisis_text_988": "text 988"
       }
     },
     "crisiscompanion": {
@@ -211873,7 +212273,16 @@
         "neutral": "~ Neutral — ",
         "a_note_on_practice": "A note on practice: ",
         "real_conversations_are_messier_than_scripted": "Real conversations are messier than scripted scenarios. The point of practice isn't to memorize lines — it's to develop the INSTINCT to ask, listen, stay, and tell. With practice, that instinct gets faster.",
-        "loading": "Loading…"
+        "loading": "Loading…",
+        "safety_plan_text_title": "My safety plan (Stanley-Brown)",
+        "safety_plan_downloaded": "Safety plan text copy downloaded.",
+        "safety_plan_download_failed": "Safety plan download failed. Please copy your text or try again.",
+        "print_downloaded_fallback": "Pop-up blocked — downloaded printable safety plan HTML instead.",
+        "shared_device_tab_only_notice": "Shared-device privacy: solo mode keeps your safety plan and coping tools in this browser tab only and clears them when the tab closes. Download a text copy below if you want to keep it.",
+        "download_text_copy": "Download text copy",
+        "crisis_hotlines_aria": "Crisis support hotlines",
+        "intensity_aria": "Warning sign intensity, 1 to 10",
+        "remove_entry": "Remove"
       },
       "crisis_signs": {
         "talk": {
@@ -219425,7 +219834,7 @@
       "dynamic_assessment_is_open_for_adaptive": "Dynamic Assessment is open for adaptive practice and review.",
       "edit_directions": "edit directions",
       "edit_goals": "edit goals",
-      "educator_hub_is_open_browse_teaching": "Educator Hub is open. Browse teaching, accessibility, and classroom tools.",
+      "educator_hub_is_open_browse_teaching": "Educator Tools is open. Browse teaching, accessibility, and classroom tools.",
       "enable_voice_access": "enable Voice Access",
       "enter_the_access_code": "enter the access code",
       "export_the_document": "export the document",
@@ -220588,7 +220997,8 @@
       "updated_preset": "Updated preset \"",
       "value_matches_numeric_key_but_expected": "Value matches numeric key, but expected unit",
       "value_matches_numeric_key_but_the": "Value matches numeric key, but the required unit (",
-      "view": "View"
+      "view": "View",
+      "notes_ai_grading": "Include typed study notes in AI grading (off: you review notes yourself)"
     },
     "student_drawing": "Student drawing",
     "grading_error": "Grading error",
@@ -222600,7 +223010,7 @@
     "step1_title": "Step 1: Bring your starting material",
     "step2_title": "Step 2: Quick tune",
     "step3_title": "Step 3: Click boxes to build",
-    "step4_title": "Step 4: Share, print, or translate",
+    "step4_title": "Step 4: Deliver — share, print, or translate",
     "sub_family": "Pick one step at a time to support reading and practice at home.",
     "sub_independent": "Follow simple steps to adapt a reading, learn vocabulary, or quiz yourself.",
     "sub_teacher": "Follow neat boxes step-by-step, grab a single tool, or let AlloBot set up the map for you.",

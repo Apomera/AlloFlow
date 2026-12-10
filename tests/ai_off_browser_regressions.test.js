@@ -130,8 +130,10 @@ describe('open bugs from the browser pass', () => {
     expect(host.includes('data-allo-windowed-open')).toBe(true);
   });
   it('every view with a module has a loading state, not a blank pane', () => {
-    const views = [...host.matchAll(/\{activeView === '([a-z-]+)' && window\.AlloModules && window\.AlloModules\.([A-Za-z]+)/g)];
-    expect(views.length).toBeGreaterThan(10);
+    // A view may have extra conditions before its module check, or between lines (the Curriculum Audit does).
+    const views = [...host.matchAll(/\{activeView === '([a-z-]+)' &&(?:(?!\{activeView ===)[\s\S]){0,400}?window\.AlloModules(?:\?| && window\.AlloModules)\.([A-Za-z]+View)\b/g)];
+    expect(views.length).toBeGreaterThan(15);
+    for (const name of ['alignment-report', 'lesson-plan', 'dbq', 'anchor-chart', 'word-sounds']) expect(views.map(([, view]) => view)).toContain(name);
     const map = /_ALLO_VIEW_MODULE_KEYS = (\{[^}]+\})/.exec(host)[1];
     for (const [, view, mod] of views) expect(map.includes(mod), view + ' -> ' + mod).toBe(true);
   });

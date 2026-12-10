@@ -87,9 +87,9 @@ describe('Praxis Audiology 5343 diagnostic bank', () => {
     const telepractice = pack.items.find((item) => item.prompt.includes('teleaudiology across state lines'));
     expect(sudden.choices[sudden.answerIndex]).toContain('urgent medical evaluation');
     expect(neurologic.choices[neurologic.answerIndex]).toContain('urgent medical or emergency referral');
-    expect(imaging.choices[imaging.answerIndex]).toContain('exact device');
+    expect(imaging.choices[imaging.answerIndex]).toContain('exact model'); // 6f07776b4d reworded: 'Verify the exact model and current manufacturer MRI conditions'
     expect(imaging.choices[imaging.answerIndex]).toContain('manufacturer');
-    expect(screen.choices[screen.answerIndex]).toContain('screening alone does not diagnose');
+    expect(screen.choices[screen.answerIndex]).toContain('screening alone cannot diagnose'); // 3886848bbf reworded
     expect(telepractice.choices[telepractice.answerIndex]).toContain('where the client is located');
   });
 

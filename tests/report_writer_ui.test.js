@@ -314,14 +314,16 @@ describe('Report Writer safety helpers', () => {
     expect(html).toContain('<main>');
     expect(html).toContain('<section aria-labelledby="rw-print-section-1">');
     expect(html).toContain('<footer>');
-    expect(html).toContain('role="note"');
+    // 674ad195a5 dropped role="note": the draft warning is now a labelled <aside> (complementary landmark).
+    expect(html).toContain('<aside aria-label="AI-assisted draft warning"');
     expect(html).toContain('aria-hidden="true" class="demo-watermark"');
     expect(html).toContain('Case $&amp; &lt;A&gt;');
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
     expect(html).not.toContain('<script>alert(1)</script>');
     expect(html).toContain('style="max-width:100%;height:auto"');
     expect(html).toContain('@media(max-width:480px)');
-    expect(html).toContain('text-align:left');
+    // 674ad195a5: left became the direction-aware start (RTL reports).
+    expect(html).toContain('text-align:start');
     expect(html).not.toContain('text-align:justify');
     expect(html).toContain('color:#595959');
 

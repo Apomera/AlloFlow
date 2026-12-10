@@ -3098,7 +3098,7 @@
         BridgeGL.onStatusChange(viewStatusChanged);
         viewStatusChanged(BridgeGL.status());
         return function() { BridgeGL.onStatusChange(null); };
-      }, [d.tab, setLabToolData]);
+      }, [d.tab, _rawSetLabToolData]);
       React.useEffect(function() {
         if (d.tab !== 'build' || !bridgeFallbackFocus.current || !bridgeViewerRoot.current) return;
         var fallbackFrame = null;
@@ -3182,7 +3182,7 @@
           clearInterval(timer);
           document.removeEventListener('visibilitychange', onVisibility);
         };
-      }, [d.autoDriving, d.tab, d.loadMode, bridgeReducedMotion, setLabToolData]);
+      }, [d.autoDriving, d.tab, d.loadMode, bridgeReducedMotion, _rawSetLabToolData]);
 
       React.useEffect(function() {
         if (!d.seismicPlaying) { bridgeSeismicArmed.current = false; return; }
@@ -3211,7 +3211,7 @@
         function onVisibility() { if (document.hidden) stopEarthquake(); }
         document.addEventListener('visibilitychange', onVisibility);
         return function() { clearInterval(timer); document.removeEventListener('visibilitychange', onVisibility); };
-      }, [d.seismicPlaying, d.seismicEnabled, d.tab, d.bridgeView, bridgeReducedMotion, setLabToolData]);
+      }, [d.seismicPlaying, d.seismicEnabled, d.tab, d.bridgeView, bridgeReducedMotion, _rawSetLabToolData]);
 
       var seismicResponses = null, seismicResponse = null, seismicSample = null;
       if (d.seismicEnabled) {

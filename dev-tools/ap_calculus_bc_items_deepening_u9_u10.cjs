@@ -319,11 +319,11 @@ const CALC_BC_ITEMS_DEEPENING_U9_U10 = [
     difficulty: 'foundational',
     cognitiveProcess: 'apply',
     prompt: 'A planar particle has velocity `v(t) = <5 cos(t), 12 cos(t)>`. Compute its exact scalar speed at `t = pi / 3`.',
-    answer: 'From `v(pi / 3) = <5 / 2, 6>`, the speed is `sqrt(25 / 4 + 36) = 13 / 2` (`6.5`).',
+    answer: 'From `v(pi / 3) = <5 / 2, 6>`, the speed is `sqrt(25 / 4 + 36) = 13 / 2`.',
     distractors: [
-      'Summing components `5 / 2 + 6` instead of using Pythagorean magnitude gives `17 / 2` (`8.5`).',
+      'Summing components `5 / 2 + 6` instead of using Pythagorean magnitude gives `17 / 2`.',
       'Using `sqrt(5^2 + 12^2) = 13` omits multiplying by `|cos(pi / 3)| = 1 / 2`.',
-      'Squaring speed without taking the root gives `169 / 4` (`42.25`).',
+      'Squaring speed without taking the root gives `169 / 4`.',
     ],
     rationale: 'At `t = pi / 3`, `cos(pi / 3) = 1 / 2`, so `v(pi / 3) = <5 / 2, 6>`. Speed is the Euclidean norm `||v(pi / 3)|| = (1 / 2) sqrt(5^2 + 12^2) = 13 / 2 = 6.5`.',
     wrongReasons: [
@@ -339,11 +339,11 @@ const CALC_BC_ITEMS_DEEPENING_U9_U10 = [
     difficulty: 'challenging',
     cognitiveProcess: 'apply',
     prompt: 'At `t = 2`, a planar particle has velocity `v(2) = <3, 4>` and acceleration `a(2) = <2, -1>`. Compute the exact rate of change of its SPEED `d/dt [||v(t)||]` at `t = 2`.',
-    answer: 'Using `(v(2) . a(2)) / ||v(2)|| = (3(2) + 4(-1)) / 5` yields `2 / 5` (`0.4`).',
+    answer: 'Using `(v(2) . a(2)) / ||v(2)|| = (3(2) + 4(-1)) / 5` yields `2 / 5`.',
     distractors: [
       'Computing the magnitude of acceleration `||a(2)|| = sqrt(4 + 1)` yields `sqrt(5)`.',
       'Computing `v(2) . a(2) = 6 - 4` without dividing by speed `5` yields `2`.',
-      'Averaging acceleration components `(2 + (-1)) / 2` yields `1 / 2` (`0.5`).',
+      'Averaging acceleration components `(2 + (-1)) / 2` yields `1 / 2`.',
     ],
     rationale: 'Differentiating `s(t) = sqrt(v_x(t)^2 + v_y(t)^2)` by the Chain Rule gives `s-prime(t) = (v_x a_x + v_y a_y) / sqrt(v_x^2 + v_y^2)`. At `t = 2`, `||v(2)|| = 5` and `v(2) . a(2) = 6 - 4 = 2`, so `s-prime(2) = 2 / 5 = 0.4`.',
     wrongReasons: [
@@ -1043,11 +1043,11 @@ const CALC_BC_ITEMS_DEEPENING_U9_U10 = [
     difficulty: 'challenging',
     cognitiveProcess: 'apply',
     prompt: 'A function `f` has `|f^(5)(z)| <= 24` for all `z` in `[1, 1.5]`. Compute the Lagrange Error Bound for approximating `f(1.5)` using the fourth-degree Taylor polynomial `P_4(x)` centered at `a = 1`.',
-    answer: 'Using `M * |1.5 - 1|^5 / 5! = 24 * (1 / 32) / 120` gives exact bound `1 / 160` (`0.00625`).',
+    answer: 'Using `M * |1.5 - 1|^5 / 5! = 24 * (1 / 32) / 120` gives exact bound `1 / 160`.',
     distractors: [
-      'Using `4!` and `(0.5)^4` instead of `5!` and `(0.5)^5` gives `24 * (1 / 16) / 24 = 1 / 16` (`0.0625`).',
+      'Using `4!` and `(0.5)^4` instead of `5!` and `(0.5)^5` gives `24 * (1 / 16) / 24 = 1 / 16`.',
       'Plugging `x = 1.5` instead of `|x - a| = 0.5` gives `24 * (1.5)^5 / 120 = 243 / 160`.',
-      'Omitting `5! = 120` in the denominator gives `24 / 32 = 3 / 4` (`0.75`).',
+      'Omitting `5! = 120` in the denominator gives `24 / 32 = 3 / 4`.',
     ],
     rationale: 'For degree `n = 4`, Lagrange Error Bound uses the `(n + 1) = 5`th derivative bound `M = 24`, distance `|x - a| = |1.5 - 1| = 0.5`, and `5! = 120`: `|R_4(1.5)| <= 24 * (1 / 2)^5 / 120 = (1 / 5)(1 / 32) = 1 / 160 = 0.00625`.',
     wrongReasons: [

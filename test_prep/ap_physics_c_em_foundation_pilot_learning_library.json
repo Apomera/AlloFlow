@@ -5069,7 +5069,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-electricity-and-magnetism-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-2",
         "https://apstudents.collegeboard.org/courses/ap-physics-c-electricity-and-magnetism"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Coulomb Superposition",
+            "detail": "Sum E vectors componentwise; null points sit inside same-sign charges, outside opposite-sign."
+          },
+          {
+            "id": "n2",
+            "label": "2. Continuous dq Integrals",
+            "detail": "Project dE along symmetry axis; verify far-field limit collapses to k Q / r^2."
+          },
+          {
+            "id": "n3",
+            "label": "3. Electric Flux Integral",
+            "detail": "Phi_E = oint E dot dA = Q_enc / eps_0 depends strictly on net enclosed charge."
+          },
+          {
+            "id": "n4",
+            "label": "4. Symmetric Gauss Law",
+            "detail": "Integrate Q_enc(r) for non-uniform rho(r); match spherical, cylindrical, or planar shells."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "generalize discrete sums to dq",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "compute closed-surface flux",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "exploit symmetry to isolate E(r)",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 8 diagram moving from Coulomb vector superposition and continuous dq integrals through electric flux to spherical, cylindrical, and planar Gauss-law solutions.",
+        "longDescription": "Electrostatics Workflow: Coulomb, Continuous dq Integrals & Gauss Law: 1. Coulomb Superposition — Sum E vectors componentwise; null points sit inside same-sign charges, outside opposite-sign. 2. Continuous dq Integrals — Project dE along symmetry axis; verify far-field limit collapses to k Q / r^2. 3. Electric Flux Integral — Phi_E = oint E dot dA = Q_enc / eps_0 depends strictly on net enclosed charge. 4. Symmetric Gauss Law — Integrate Q_enc(r) for non-uniform rho(r); match spherical, cylindrical, or planar shells.",
+        "textEquivalent": [
+          "1. Coulomb Superposition: Sum E vectors componentwise; null points sit inside same-sign charges, outside opposite-sign.",
+          "2. Continuous dq Integrals: Project dE along symmetry axis; verify far-field limit collapses to k Q / r^2.",
+          "3. Electric Flux Integral: Phi_E = oint E dot dA = Q_enc / eps_0 depends strictly on net enclosed charge.",
+          "4. Symmetric Gauss Law: Integrate Q_enc(r) for non-uniform rho(r); match spherical, cylindrical, or planar shells.",
+          "1. Coulomb Superposition -> 2. Continuous dq Integrals: generalize discrete sums to dq",
+          "2. Continuous dq Integrals -> 3. Electric Flux Integral: compute closed-surface flux",
+          "3. Electric Flux Integral -> 4. Symmetric Gauss Law: exploit symmetry to isolate E(r)"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-physc-em-diag-u9-potential",
@@ -5125,7 +5192,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-electricity-and-magnetism-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-2",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Pairwise System Energy",
+            "detail": "Sum U = sum_{i<j} k q_i q_j / r_ij over all N(N-1)/2 unique pairs without double-counting."
+          },
+          {
+            "id": "n2",
+            "label": "2. Scalar Potential Integral",
+            "detail": "Delta V = -int E dot dr; inside uniform insulating sphere V(0) = 1.5 V(R)."
+          },
+          {
+            "id": "n3",
+            "label": "3. Field Gradient E = -grad V",
+            "detail": "E_x = -dV/dx points perpendicular to equipotentials strictly from high to low V."
+          },
+          {
+            "id": "n4",
+            "label": "4. Energy Conservation",
+            "detail": "K_i + q V_i = K_f + q V_f; positive charges accelerate down V, electrons up V."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "define potential per unit charge",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "differentiate V to recover E",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "solve speed without integrating F(r)",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 9 diagram linking pairwise potential energy and scalar V line integrals to E = -grad V and kinetic energy conservation.",
+        "longDescription": "Electric Potential: Line Integrals, Gradients (E = -dV/dr) & Energy Conservation: 1. Pairwise System Energy — Sum U = sum_{i<j} k q_i q_j / r_ij over all N(N-1)/2 unique pairs without double-counting. 2. Scalar Potential Integral — Delta V = -int E dot dr; inside uniform insulating sphere V(0) = 1.5 V(R). 3. Field Gradient E = -grad V — E_x = -dV/dx points perpendicular to equipotentials strictly from high to low V. 4. Energy Conservation — K_i + q V_i = K_f + q V_f; positive charges accelerate down V, electrons up V.",
+        "textEquivalent": [
+          "1. Pairwise System Energy: Sum U = sum_{i<j} k q_i q_j / r_ij over all N(N-1)/2 unique pairs without double-counting.",
+          "2. Scalar Potential Integral: Delta V = -int E dot dr; inside uniform insulating sphere V(0) = 1.5 V(R).",
+          "3. Field Gradient E = -grad V: E_x = -dV/dx points perpendicular to equipotentials strictly from high to low V.",
+          "4. Energy Conservation: K_i + q V_i = K_f + q V_f; positive charges accelerate down V, electrons up V.",
+          "1. Pairwise System Energy -> 2. Scalar Potential Integral: define potential per unit charge",
+          "2. Scalar Potential Integral -> 3. Field Gradient E = -grad V: differentiate V to recover E",
+          "3. Field Gradient E = -grad V -> 4. Energy Conservation: solve speed without integrating F(r)"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-physc-em-diag-u10-capacitors",
@@ -5181,7 +5315,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-electricity-and-magnetism-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-2",
         "https://apcentral.collegeboard.org/courses/ap-physics-c-electricity-and-magnetism/exam"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Conductors & Cavities",
+            "detail": "E = 0 inside metal; cavity +q induces -q inner and +q outer; connected spheres share V (E ~ 1/R)."
+          },
+          {
+            "id": "n2",
+            "label": "2. Geometric C = Q / dV",
+            "detail": "Planar eps_0 A/d; cylindrical 2 pi eps_0 L / ln(b/a); spherical 4 pi eps_0 a b/(b-a)."
+          },
+          {
+            "id": "n3",
+            "label": "3. Field Energy Storage",
+            "detail": "U = (1/2)CV^2 = Q^2/(2C); density u_E = (1/2) eps_0 E^2; sharing Q dissipates energy."
+          },
+          {
+            "id": "n4",
+            "label": "4. Dielectric Constraints",
+            "detail": "Battery connected (V fixed): U -> kU; Isolated (Q fixed): V -> V/k, U -> U/k."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "pair two conductors for C",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "integrate work to charge plates",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "insert dielectric slab kappa > 1",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 10 diagram moving from conductor shielding and sphere charge sharing through geometric capacitance derivations to battery-connected versus isolated dielectrics.",
+        "longDescription": "Conductors, Cavity Shielding, Geometric Capacitance & Dielectric Constraints: 1. Conductors & Cavities — E = 0 inside metal; cavity +q induces -q inner and +q outer; connected spheres share V (E ~ 1/R). 2. Geometric C = Q / dV — Planar eps_0 A/d; cylindrical 2 pi eps_0 L / ln(b/a); spherical 4 pi eps_0 a b/(b-a). 3. Field Energy Storage — U = (1/2)CV^2 = Q^2/(2C); density u_E = (1/2) eps_0 E^2; sharing Q dissipates energy. 4. Dielectric Constraints — Battery connected (V fixed): U -> kU; Isolated (Q fixed): V -> V/k, U -> U/k.",
+        "textEquivalent": [
+          "1. Conductors & Cavities: E = 0 inside metal; cavity +q induces -q inner and +q outer; connected spheres share V (E ~ 1/R).",
+          "2. Geometric C = Q / dV: Planar eps_0 A/d; cylindrical 2 pi eps_0 L / ln(b/a); spherical 4 pi eps_0 a b/(b-a).",
+          "3. Field Energy Storage: U = (1/2)CV^2 = Q^2/(2C); density u_E = (1/2) eps_0 E^2; sharing Q dissipates energy.",
+          "4. Dielectric Constraints: Battery connected (V fixed): U -> kU; Isolated (Q fixed): V -> V/k, U -> U/k.",
+          "1. Conductors & Cavities -> 2. Geometric C = Q / dV: pair two conductors for C",
+          "2. Geometric C = Q / dV -> 3. Field Energy Storage: integrate work to charge plates",
+          "3. Field Energy Storage -> 4. Dielectric Constraints: insert dielectric slab kappa > 1"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-physc-em-diag-u11-circuits",
@@ -5237,7 +5438,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-electricity-and-magnetism-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-2",
         "https://apstudents.collegeboard.org/courses/ap-physics-c-electricity-and-magnetism"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. J(r) & Non-Uniform R",
+            "detail": "I = int J dot dA; R = int rho dx / A(x) gives conical rho L/(pi r_1 r_2) and coax ln(b/a)."
+          },
+          {
+            "id": "n2",
+            "label": "2. Real EMF & Kirchhoff",
+            "detail": "V_term = emf - Ir; P_max at R = r; junction (charge) and loop (energy) rules."
+          },
+          {
+            "id": "n3",
+            "label": "3. RC Differential Eq",
+            "detail": "emf - R dq/dt - q/C = 0 -> tau = R C; q(t) = Q_max(1 - e^(-t/tau)), i ~ e^(-t/tau)."
+          },
+          {
+            "id": "n4",
+            "label": "4. Boundary Limits & Heat",
+            "detail": "Uncharged C: short at t = 0+, open at t -> inf; exactly 50% of battery work heats R."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "embed resistors in DC networks",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "add capacitor for time-varying ODE",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "pin boundary values and energy split",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 11 diagram progressing from non-uniform current density and resistance integrals through Kirchhoff rules to RC differential equations and 50 percent charging efficiency.",
+        "longDescription": "Microscopic Conduction, Kirchhoff Networks & RC Differential Equations: 1. J(r) & Non-Uniform R — I = int J dot dA; R = int rho dx / A(x) gives conical rho L/(pi r_1 r_2) and coax ln(b/a). 2. Real EMF & Kirchhoff — V_term = emf - Ir; P_max at R = r; junction (charge) and loop (energy) rules. 3. RC Differential Eq — emf - R dq/dt - q/C = 0 -> tau = R C; q(t) = Q_max(1 - e^(-t/tau)), i ~ e^(-t/tau). 4. Boundary Limits & Heat — Uncharged C: short at t = 0+, open at t -> inf; exactly 50% of battery work heats R.",
+        "textEquivalent": [
+          "1. J(r) & Non-Uniform R: I = int J dot dA; R = int rho dx / A(x) gives conical rho L/(pi r_1 r_2) and coax ln(b/a).",
+          "2. Real EMF & Kirchhoff: V_term = emf - Ir; P_max at R = r; junction (charge) and loop (energy) rules.",
+          "3. RC Differential Eq: emf - R dq/dt - q/C = 0 -> tau = R C; q(t) = Q_max(1 - e^(-t/tau)), i ~ e^(-t/tau).",
+          "4. Boundary Limits & Heat: Uncharged C: short at t = 0+, open at t -> inf; exactly 50% of battery work heats R.",
+          "1. J(r) & Non-Uniform R -> 2. Real EMF & Kirchhoff: embed resistors in DC networks",
+          "2. Real EMF & Kirchhoff -> 3. RC Differential Eq: add capacitor for time-varying ODE",
+          "3. RC Differential Eq -> 4. Boundary Limits & Heat: pin boundary values and energy split"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-physc-em-diag-u12-magnetism",
@@ -5293,7 +5561,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-electricity-and-magnetism-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-2",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Lorentz & Cyclotron",
+            "detail": "F = q(E + v x B) does zero magnetic work; r = mv/(|q|B); T = 2 pi m/(|q|B); v_sel = E/B."
+          },
+          {
+            "id": "n2",
+            "label": "2. Biot-Savart Law",
+            "detail": "dB = (mu_0/4 pi)(I dl x r_hat)/r^2; radial leads give 0; arc B = (mu_0 I/(2R))(phi/2 pi)."
+          },
+          {
+            "id": "n3",
+            "label": "3. Parallel Conductors",
+            "detail": "F/L = mu_0 I_1 I_2 / (2 pi d); parallel currents ATTRACT, antiparallel currents REPEL."
+          },
+          {
+            "id": "n4",
+            "label": "4. Symmetric Ampere Law",
+            "detail": "oint B dot dl = mu_0 I_enc; solenoid mu_0 n I; toroid mu_0 N I/(2 pi r); integrate J(r)."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "identify magnetic field sources",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "compute force between currents",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "exploit symmetry via Ampere loops",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 12 diagram linking Lorentz force and cyclotron orbits through Biot-Savart current integration to Ampere law for wires, solenoids, and toroids.",
+        "longDescription": "Magnetism Workflow: Lorentz Force, Biot-Savart Integrals & Ampere Law: 1. Lorentz & Cyclotron — F = q(E + v x B) does zero magnetic work; r = mv/(|q|B); T = 2 pi m/(|q|B); v_sel = E/B. 2. Biot-Savart Law — dB = (mu_0/4 pi)(I dl x r_hat)/r^2; radial leads give 0; arc B = (mu_0 I/(2R))(phi/2 pi). 3. Parallel Conductors — F/L = mu_0 I_1 I_2 / (2 pi d); parallel currents ATTRACT, antiparallel currents REPEL. 4. Symmetric Ampere Law — oint B dot dl = mu_0 I_enc; solenoid mu_0 n I; toroid mu_0 N I/(2 pi r); integrate J(r).",
+        "textEquivalent": [
+          "1. Lorentz & Cyclotron: F = q(E + v x B) does zero magnetic work; r = mv/(|q|B); T = 2 pi m/(|q|B); v_sel = E/B.",
+          "2. Biot-Savart Law: dB = (mu_0/4 pi)(I dl x r_hat)/r^2; radial leads give 0; arc B = (mu_0 I/(2R))(phi/2 pi).",
+          "3. Parallel Conductors: F/L = mu_0 I_1 I_2 / (2 pi d); parallel currents ATTRACT, antiparallel currents REPEL.",
+          "4. Symmetric Ampere Law: oint B dot dl = mu_0 I_enc; solenoid mu_0 n I; toroid mu_0 N I/(2 pi r); integrate J(r).",
+          "1. Lorentz & Cyclotron -> 2. Biot-Savart Law: identify magnetic field sources",
+          "2. Biot-Savart Law -> 3. Parallel Conductors: compute force between currents",
+          "3. Parallel Conductors -> 4. Symmetric Ampere Law: exploit symmetry via Ampere loops"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-physc-em-diag-u13-induction",
@@ -5349,7 +5684,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-electricity-and-magnetism-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-2",
         "https://apcentral.collegeboard.org/courses/ap-physics-c-electricity-and-magnetism/exam"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Faraday, Lenz & Rails",
+            "detail": "emf = -N dPhi_B/dt opposes flux CHANGE; falling rail bar v_t = mgR/(B^2 L^2)."
+          },
+          {
+            "id": "n2",
+            "label": "2. Induced E & Inductance",
+            "detail": "oint E dot dl = -dPhi_B/dt (E ~ r inside, 1/r outside); L = mu_0 N^2 A/l; U_L = (1/2) L I^2."
+          },
+          {
+            "id": "n3",
+            "label": "3. LR Transients (tau = L/R)",
+            "detail": "i(0)=0 -> open at t = 0+, wire at t -> inf; larger R shortens tau = L / R."
+          },
+          {
+            "id": "n4",
+            "label": "4. LC & Maxwell Synthesis",
+            "detail": "omega = 1/sqrt(LC); displacement current I_d = eps_0 dPhi_E/dt completes Maxwell laws."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "generalize emf to induced E & L",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "embed L in resistive DC loops",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "couple L with C and Maxwell symmetry",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 13 diagram moving from Faraday law and motional-emf braking through induced electric fields and self-inductance to LR/LC circuits and Maxwell equations.",
+        "longDescription": "Induction, Self-Inductance, LR/LC Circuits & Maxwell Equations: 1. Faraday, Lenz & Rails — emf = -N dPhi_B/dt opposes flux CHANGE; falling rail bar v_t = mgR/(B^2 L^2). 2. Induced E & Inductance — oint E dot dl = -dPhi_B/dt (E ~ r inside, 1/r outside); L = mu_0 N^2 A/l; U_L = (1/2) L I^2. 3. LR Transients (tau = L/R) — i(0)=0 -> open at t = 0+, wire at t -> inf; larger R shortens tau = L / R. 4. LC & Maxwell Synthesis — omega = 1/sqrt(LC); displacement current I_d = eps_0 dPhi_E/dt completes Maxwell laws.",
+        "textEquivalent": [
+          "1. Faraday, Lenz & Rails: emf = -N dPhi_B/dt opposes flux CHANGE; falling rail bar v_t = mgR/(B^2 L^2).",
+          "2. Induced E & Inductance: oint E dot dl = -dPhi_B/dt (E ~ r inside, 1/r outside); L = mu_0 N^2 A/l; U_L = (1/2) L I^2.",
+          "3. LR Transients (tau = L/R): i(0)=0 -> open at t = 0+, wire at t -> inf; larger R shortens tau = L / R.",
+          "4. LC & Maxwell Synthesis: omega = 1/sqrt(LC); displacement current I_d = eps_0 dPhi_E/dt completes Maxwell laws.",
+          "1. Faraday, Lenz & Rails -> 2. Induced E & Inductance: generalize emf to induced E & L",
+          "2. Induced E & Inductance -> 3. LR Transients (tau = L/R): embed L in resistive DC loops",
+          "3. LR Transients (tau = L/R) -> 4. LC & Maxwell Synthesis: couple L with C and Maxwell symmetry"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     }
   ],
   "diagramPlacements": [
@@ -5547,7 +5949,29 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-electricity-and-magnetism-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-2",
         "https://apstudents.collegeboard.org/courses/ap-physics-c-electricity-and-magnetism"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "electric flux (phi_e)",
+          "electric flux"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-physc-em-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-em-ch-08",
+            "chapterTitle": "Unit 8: Electric Charges, Fields, and Gauss Law",
+            "domainId": "electric-charges-fields-and-gauss-law",
+            "sectionId": "ap-physc-em-ch-08-sec-03",
+            "sectionHeading": "Electric Flux and Gauss Law for Non-Uniform Spheres, Cylinders, and Planes",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-em-gloss-02",
@@ -5559,7 +5983,45 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-electricity-and-magnetism-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-2",
         "https://apstudents.collegeboard.org/courses/ap-physics-c-electricity-and-magnetism"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "gauss law"
+        ],
+        "occurrenceCount": 7,
+        "chapterIds": [
+          "ap-physc-em-ch-08",
+          "ap-physc-em-ch-10"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-em-ch-08",
+            "chapterTitle": "Unit 8: Electric Charges, Fields, and Gauss Law",
+            "domainId": "electric-charges-fields-and-gauss-law",
+            "sectionId": "ap-physc-em-ch-08-sec-03",
+            "sectionHeading": "Electric Flux and Gauss Law for Non-Uniform Spheres, Cylinders, and Planes",
+            "occurrences": 5
+          },
+          {
+            "chapterId": "ap-physc-em-ch-10",
+            "chapterTitle": "Unit 10: Conductors and Capacitors",
+            "domainId": "conductors-and-capacitors",
+            "sectionId": "ap-physc-em-ch-10-sec-01",
+            "sectionHeading": "Conductors in Electrostatic Equilibrium, Cavities, Shielding, and Charge Sharing",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-physc-em-ch-10",
+            "chapterTitle": "Unit 10: Conductors and Capacitors",
+            "domainId": "conductors-and-capacitors",
+            "sectionId": "ap-physc-em-ch-10-sec-02",
+            "sectionHeading": "Geometric Capacitance Derivations (Planar, Cylindrical, Spherical) and Energy Storage",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-em-gloss-03",
@@ -5571,7 +6033,29 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-electricity-and-magnetism-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-2",
         "https://apstudents.collegeboard.org/courses/ap-physics-c-electricity-and-magnetism"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "volume charge density rho(r)",
+          "volume charge density rho"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-physc-em-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-em-ch-08",
+            "chapterTitle": "Unit 8: Electric Charges, Fields, and Gauss Law",
+            "domainId": "electric-charges-fields-and-gauss-law",
+            "sectionId": "ap-physc-em-ch-08-sec-03",
+            "sectionHeading": "Electric Flux and Gauss Law for Non-Uniform Spheres, Cylinders, and Planes",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-em-gloss-04",
@@ -5631,7 +6115,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-electricity-and-magnetism-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-2",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "distance of closest approach"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-physc-em-ch-09"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-em-ch-09",
+            "chapterTitle": "Unit 9: Electric Potential",
+            "domainId": "electric-potential",
+            "sectionId": "ap-physc-em-ch-09-sec-03",
+            "sectionHeading": "Conservation of Electric Energy and Particle Kinematics in Non-Uniform Fields",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-em-gloss-09",
@@ -5655,7 +6160,37 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-electricity-and-magnetism-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-2",
         "https://apcentral.collegeboard.org/courses/ap-physics-c-electricity-and-magnetism/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "geometric capacitance (c)",
+          "geometric capacitance"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-physc-em-ch-10"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-em-ch-10",
+            "chapterTitle": "Unit 10: Conductors and Capacitors",
+            "domainId": "conductors-and-capacitors",
+            "sectionId": "ap-physc-em-ch-10-sec-02",
+            "sectionHeading": "Geometric Capacitance Derivations (Planar, Cylindrical, Spherical) and Energy Storage",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-physc-em-ch-10",
+            "chapterTitle": "Unit 10: Conductors and Capacitors",
+            "domainId": "conductors-and-capacitors",
+            "sectionId": "ap-physc-em-ch-10-sec-03",
+            "sectionHeading": "Dielectrics Under Constant-Voltage vs. Isolated-Charge Constraints & Composite Slabs",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-em-gloss-11",
@@ -5667,7 +6202,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-electricity-and-magnetism-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-2",
         "https://apcentral.collegeboard.org/courses/ap-physics-c-electricity-and-magnetism/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dielectric constant (kappa)",
+          "dielectric constant",
+          "kappa"
+        ],
+        "occurrenceCount": 8,
+        "chapterIds": [
+          "ap-physc-em-ch-10"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-em-ch-10",
+            "chapterTitle": "Unit 10: Conductors and Capacitors",
+            "domainId": "conductors-and-capacitors",
+            "sectionId": "ap-physc-em-ch-10-sec-03",
+            "sectionHeading": "Dielectrics Under Constant-Voltage vs. Isolated-Charge Constraints & Composite Slabs",
+            "occurrences": 8
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-em-gloss-12",
@@ -5691,7 +6249,38 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-electricity-and-magnetism-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-2",
         "https://apstudents.collegeboard.org/courses/ap-physics-c-electricity-and-magnetism"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "current density (j)",
+          "current density"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-physc-em-ch-11",
+          "ap-physc-em-ch-12"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-em-ch-11",
+            "chapterTitle": "Unit 11: Electric Circuits",
+            "domainId": "electric-circuits",
+            "sectionId": "ap-physc-em-ch-11-sec-01",
+            "sectionHeading": "Current Density Integrals J(r), Drift Velocity, and Non-Uniform Resistance",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "ap-physc-em-ch-12",
+            "chapterTitle": "Unit 12: Magnetic Fields and Electromagnetism",
+            "domainId": "magnetic-fields-and-electromagnetism",
+            "sectionId": "ap-physc-em-ch-12-sec-03",
+            "sectionHeading": "Ampere Law for Non-Uniform Wires, Coaxial Cables, Solenoids, and Toroids",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-em-gloss-14",
@@ -5703,7 +6292,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-electricity-and-magnetism-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-2",
         "https://apstudents.collegeboard.org/courses/ap-physics-c-electricity-and-magnetism"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "maximum power transfer"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-physc-em-ch-11"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-em-ch-11",
+            "chapterTitle": "Unit 11: Electric Circuits",
+            "domainId": "electric-circuits",
+            "sectionId": "ap-physc-em-ch-11-sec-02",
+            "sectionHeading": "EMF, Internal Resistance, Maximum Power Transfer, and Multi-Loop Kirchhoff Rules",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-em-gloss-15",
@@ -5715,7 +6325,29 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-electricity-and-magnetism-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-2",
         "https://apstudents.collegeboard.org/courses/ap-physics-c-electricity-and-magnetism"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rc time constant (tau = r c)",
+          "rc time constant"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-physc-em-ch-11"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-em-ch-11",
+            "chapterTitle": "Unit 11: Electric Circuits",
+            "domainId": "electric-circuits",
+            "sectionId": "ap-physc-em-ch-11-sec-03",
+            "sectionHeading": "RC Circuit Differential Equations, Boundary Limits (t = 0+ vs. t -> inf), and Energy Balance",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-em-gloss-16",
@@ -5739,7 +6371,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-electricity-and-magnetism-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-2",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "lorentz force"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-physc-em-ch-12"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-em-ch-12",
+            "chapterTitle": "Unit 12: Magnetic Fields and Electromagnetism",
+            "domainId": "magnetic-fields-and-electromagnetism",
+            "sectionId": "ap-physc-em-ch-12-sec-01",
+            "sectionHeading": "Lorentz Force, Cyclotron Motion, Velocity Selectors, and the Hall Effect",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-em-gloss-18",
@@ -5763,7 +6416,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-electricity-and-magnetism-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-2",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "biot-savart law"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-physc-em-ch-12"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-em-ch-12",
+            "chapterTitle": "Unit 12: Magnetic Fields and Electromagnetism",
+            "domainId": "magnetic-fields-and-electromagnetism",
+            "sectionId": "ap-physc-em-ch-12-sec-02",
+            "sectionHeading": "The Biot-Savart Law, Circular Arcs/Loops, and Parallel Conductors",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-em-gloss-20",
@@ -5775,7 +6449,37 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-electricity-and-magnetism-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-2",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ampere law"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ap-physc-em-ch-12",
+          "ap-physc-em-ch-13"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-em-ch-12",
+            "chapterTitle": "Unit 12: Magnetic Fields and Electromagnetism",
+            "domainId": "magnetic-fields-and-electromagnetism",
+            "sectionId": "ap-physc-em-ch-12-sec-03",
+            "sectionHeading": "Ampere Law for Non-Uniform Wires, Coaxial Cables, Solenoids, and Toroids",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "ap-physc-em-ch-13",
+            "chapterTitle": "Unit 13: Electromagnetic Induction",
+            "domainId": "electromagnetic-induction",
+            "sectionId": "ap-physc-em-ch-13-sec-03",
+            "sectionHeading": "LR Circuit Differential Equations, LC Oscillations, and Maxwell Equations Synthesis",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-em-gloss-21",
@@ -5799,7 +6503,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-electricity-and-magnetism-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-2",
         "https://apcentral.collegeboard.org/courses/ap-physics-c-electricity-and-magnetism/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "induced electric field"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-physc-em-ch-13"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-em-ch-13",
+            "chapterTitle": "Unit 13: Electromagnetic Induction",
+            "domainId": "electromagnetic-induction",
+            "sectionId": "ap-physc-em-ch-13-sec-02",
+            "sectionHeading": "Induced Non-Conservative Electric Fields, Self-Inductance L, and Magnetic Energy",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-em-gloss-23",
@@ -5811,7 +6536,29 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-electricity-and-magnetism-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-2",
         "https://apcentral.collegeboard.org/courses/ap-physics-c-electricity-and-magnetism/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "self-inductance (l)",
+          "self-inductance"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-physc-em-ch-13"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-em-ch-13",
+            "chapterTitle": "Unit 13: Electromagnetic Induction",
+            "domainId": "electromagnetic-induction",
+            "sectionId": "ap-physc-em-ch-13-sec-02",
+            "sectionHeading": "Induced Non-Conservative Electric Fields, Self-Inductance L, and Magnetic Energy",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-em-gloss-24",

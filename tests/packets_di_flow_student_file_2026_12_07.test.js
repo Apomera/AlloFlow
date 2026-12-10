@@ -182,7 +182,7 @@ describe('direct-instruction flow: the student file (2026-12-07)', () => {
     run.dom.window.close();
   });
 
-  it('Test, teach, retest: saves the teaching row after the last question asked before teaching, and names each missed sound', async () => {
+  it('Try, teach, try again: saves the teaching row after the last question asked before teaching, and names each missed sound', async () => {
     const { built, lesson } = await build({ words: WORDS, activities: ['isolation', 'blending'], helpPlan: { mode: 'dynamic', format: 'sandwich' } });
     const run = open(built.html);
     const out = await play(run, lesson, (c) => c.activity === 'isolation' && /^(i|f|k)$/.test(c.item.target) && !c.followUp);

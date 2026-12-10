@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
 import crypto from 'crypto';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 
@@ -28,12 +29,12 @@ const WAVE34_DELIVERABLES = [
   'view_storybook_export_modal_module.js',
 ];
 
-const MIRROR_DIRS = [
+const MIRROR_DIRS = presentCopies([
   '.',
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build',
-];
+]);
 
 const CONTENT_PINNED = [
   'walkthrough_copilot_cdn_module.js',

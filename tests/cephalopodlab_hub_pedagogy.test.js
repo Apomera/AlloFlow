@@ -563,9 +563,10 @@ describe('Cephalopod Lab Camo Discovery', () => {
     expect(html).not.toMatch(/bg-slate-(50|100)/);
     expect(html).not.toMatch(/text-slate-[5-8]00/);
     expect(html).not.toMatch(/bg-(amber|emerald|rose|indigo)-(50|100|200)/);
-    // the only classes left are screen-reader captions
+    // the only classes left are screen-reader captions and the tool's own dark
+    // cl-* design classes (shared hero deck and quick-launch bar, added in 34e0cbbf36)
     const classed = Array.from(renderDiscovery().querySelectorAll('[class]'));
-    expect(classed.every((el) => el.getAttribute('class') === 'sr-only')).toBe(true);
+    expect(classed.every((el) => el.getAttribute('class').split(/\s+/).every((name) => name === 'sr-only' || name.startsWith('cl-')))).toBe(true);
   });
 
   it('lets the substrate colour reach the frame around the diagram', () => {

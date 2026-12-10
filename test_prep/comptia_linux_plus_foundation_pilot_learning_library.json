@@ -4794,152 +4794,526 @@
     {
       "term": "initramfs",
       "definition": "Initial RAM filesystem loaded by GRUB2 alongside the Linux kernel containing essential storage and LVM/RAID drivers needed to mount the real root filesystem.",
-      "unitId": "linux-d1-system-mgmt"
+      "unitId": "linux-d1-system-mgmt",
+      "id": "comptia-linux-plus-foundation-pilot-term-9752c38a9065f764",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "initramfs"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "lx-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lx-ch-01",
+            "chapterTitle": "Chapter 1: System Management (Boot, LVM/RAID, Networking, Packages & systemd)",
+            "sectionId": "lx-ch-01-sec-01",
+            "sectionHeading": "Linux Filesystem Hierarchy (FHS), UEFI/GRUB2 Boot & Kernel Modules",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "modprobe",
       "definition": "High-level Linux kernel module tool that loads or unloads modules while automatically resolving prerequisite module dependencies from modules.dep.",
-      "unitId": "linux-d1-system-mgmt"
+      "unitId": "linux-d1-system-mgmt",
+      "id": "comptia-linux-plus-foundation-pilot-term-a70b70749f4bf753",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "modprobe"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "lx-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lx-ch-01",
+            "chapterTitle": "Chapter 1: System Management (Boot, LVM/RAID, Networking, Packages & systemd)",
+            "sectionId": "lx-ch-01-sec-01",
+            "sectionHeading": "Linux Filesystem Hierarchy (FHS), UEFI/GRUB2 Boot & Kernel Modules",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "LVM (Logical Volume Manager)",
       "definition": "Flexible Linux storage abstraction layering Physical Volumes (PV), Volume Groups (VG), and Logical Volumes (LV) for online resizing and snapshots.",
-      "unitId": "linux-d1-system-mgmt"
+      "unitId": "linux-d1-system-mgmt",
+      "id": "comptia-linux-plus-foundation-pilot-term-4476909ff9414a67"
     },
     {
       "term": "XFS Filesystem",
       "definition": "High-performance 64-bit journaling Linux filesystem (default on RHEL) supporting online expansion via xfs_growfs yet incapable of being shrunk in place.",
-      "unitId": "linux-d1-system-mgmt"
+      "unitId": "linux-d1-system-mgmt",
+      "id": "comptia-linux-plus-foundation-pilot-term-b8fd9dbe56d2750a"
     },
     {
       "term": "/etc/fstab",
       "definition": "Persistent static filesystem mount table mapping device UUIDs to mount points, filesystem types, and mount options; always verified with mount -a.",
-      "unitId": "linux-d1-system-mgmt"
+      "unitId": "linux-d1-system-mgmt",
+      "id": "comptia-linux-plus-foundation-pilot-term-cf54dfacf32eec1c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "/etc/fstab"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "lx-ch-01",
+          "lx-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lx-ch-01",
+            "chapterTitle": "Chapter 1: System Management (Boot, LVM/RAID, Networking, Packages & systemd)",
+            "sectionId": "lx-ch-01-sec-02",
+            "sectionHeading": "Storage Partitioning, Filesystems (ext4/XFS/Btrfs), fstab, LVM & RAID",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "lx-ch-04",
+            "chapterTitle": "Chapter 4: Troubleshooting (Storage/Inodes, CPU/OOM, Network, Boot & SELinux)",
+            "sectionId": "lx-ch-04-sec-04",
+            "sectionHeading": "Boot Recovery, systemd Failed Units & Log Triage (journalctl, dmesg, rsyslog)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "ss (Socket Statistics)",
       "definition": "Modern iproute2 replacement for netstat querying kernel netlink directly (e.g., ss -tulnp) to list active TCP/UDP listening ports and owning PIDs.",
-      "unitId": "linux-d1-system-mgmt"
+      "unitId": "linux-d1-system-mgmt",
+      "id": "comptia-linux-plus-foundation-pilot-term-92eb0c10b9f04713"
     },
     {
       "term": "/etc/nsswitch.conf",
       "definition": "Name Service Switch configuration file defining lookup order (such as hosts: files dns checking /etc/hosts before /etc/resolv.conf DNS).",
-      "unitId": "linux-d1-system-mgmt"
+      "unitId": "linux-d1-system-mgmt",
+      "id": "comptia-linux-plus-foundation-pilot-term-a42629617a16e4fe",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "/etc/nsswitch.conf"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "lx-ch-01",
+          "lx-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lx-ch-01",
+            "chapterTitle": "Chapter 1: System Management (Boot, LVM/RAID, Networking, Packages & systemd)",
+            "sectionId": "lx-ch-01-sec-03",
+            "sectionHeading": "Linux Networking (ip, nmcli, Routing, DNS/nsswitch, Bonding & ss)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "lx-ch-04",
+            "chapterTitle": "Chapter 4: Troubleshooting (Storage/Inodes, CPU/OOM, Network, Boot & SELinux)",
+            "sectionId": "lx-ch-04-sec-03",
+            "sectionHeading": "Network, DNS & Firewall Diagnostics (ping, traceroute, dig, ss, tcpdump, curl)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "systemd Mask",
       "definition": "Strongest systemd unit lock (systemctl mask) symlinking a unit to /dev/null so neither boot targets nor manual commands can start it until unmasked.",
-      "unitId": "linux-d1-system-mgmt"
+      "unitId": "linux-d1-system-mgmt",
+      "id": "comptia-linux-plus-foundation-pilot-term-bebdad121f0fb7b3"
     },
     {
       "term": "nice / renice",
       "definition": "Linux CPU scheduling niceness scale from -20 (highest priority, root-only) through 0 (default) to +19 (lowest priority).",
-      "unitId": "linux-d1-system-mgmt"
+      "unitId": "linux-d1-system-mgmt",
+      "id": "comptia-linux-plus-foundation-pilot-term-e99acc04bd8259b2"
     },
     {
       "term": "SIGTERM (15) vs. SIGKILL (9)",
       "definition": "SIGTERM (15) requests clean graceful process shutdown allowing open files to flush, whereas SIGKILL (9) forcibly terminates the process in the kernel immediately.",
-      "unitId": "linux-d1-system-mgmt"
+      "unitId": "linux-d1-system-mgmt",
+      "id": "comptia-linux-plus-foundation-pilot-term-8b1b95d1bec583a4",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sigterm (15) vs. sigkill (9)",
+          "sigterm (15) vs. sigkill",
+          "sigterm (15)",
+          "sigkill (9)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "lx-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lx-ch-01",
+            "chapterTitle": "Chapter 1: System Management (Boot, LVM/RAID, Networking, Packages & systemd)",
+            "sectionId": "lx-ch-01-sec-05",
+            "sectionHeading": "systemd Units/Targets, Process Scheduling (nice/signals) & cron/Timers",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "umask",
       "definition": "Bitmask subtracted from default creation permissions (666 for new files, 777 for new directories) to determine default permissions (e.g., 022 yields 644/755).",
-      "unitId": "linux-d2-security"
+      "unitId": "linux-d2-security",
+      "id": "comptia-linux-plus-foundation-pilot-term-7417f3919c25b2d9",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "umask"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "lx-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lx-ch-02",
+            "chapterTitle": "Chapter 2: Security (Permissions/ACLs, PAM/SSH, Firewalls & SELinux)",
+            "sectionId": "lx-ch-02-sec-02",
+            "sectionHeading": "Discretionary Permissions (chmod, chown, umask), SUID/SGID/Sticky & ACLs",
+            "occurrences": 6
+          }
+        ]
+      }
     },
     {
       "term": "SUID (4000)",
       "definition": "Special executable permission bit causing a binary to run with the effective privileges of its file owner (such as /usr/bin/passwd running as root).",
-      "unitId": "linux-d2-security"
+      "unitId": "linux-d2-security",
+      "id": "comptia-linux-plus-foundation-pilot-term-2d62cd20ea147b58",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "suid (4000)",
+          "suid",
+          "4000"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "lx-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lx-ch-02",
+            "chapterTitle": "Chapter 2: Security (Permissions/ACLs, PAM/SSH, Firewalls & SELinux)",
+            "sectionId": "lx-ch-02-sec-02",
+            "sectionHeading": "Discretionary Permissions (chmod, chown, umask), SUID/SGID/Sticky & ACLs",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "SGID (2000) on Directory",
       "definition": "Special directory permission bit forcing all newly created files and subdirectories inside to inherit the parent directory’s group ownership automatically.",
-      "unitId": "linux-d2-security"
+      "unitId": "linux-d2-security",
+      "id": "comptia-linux-plus-foundation-pilot-term-4d4c2c378ca651f0"
     },
     {
       "term": "Sticky Bit (1000)",
       "definition": "Special directory bit (t on /tmp 1777) ensuring users in a shared writable directory can delete or rename only files they personally own.",
-      "unitId": "linux-d2-security"
+      "unitId": "linux-d2-security",
+      "id": "comptia-linux-plus-foundation-pilot-term-74b164657cb41c69",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sticky bit (1000)",
+          "sticky bit",
+          "1000"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "lx-ch-01",
+          "lx-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lx-ch-01",
+            "chapterTitle": "Chapter 1: System Management (Boot, LVM/RAID, Networking, Packages & systemd)",
+            "sectionId": "lx-ch-01-sec-01",
+            "sectionHeading": "Linux Filesystem Hierarchy (FHS), UEFI/GRUB2 Boot & Kernel Modules",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "lx-ch-02",
+            "chapterTitle": "Chapter 2: Security (Permissions/ACLs, PAM/SSH, Firewalls & SELinux)",
+            "sectionId": "lx-ch-02-sec-01",
+            "sectionHeading": "Users, Groups, /etc/passwd & /etc/shadow, chage, sudo & PAM",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "lx-ch-02",
+            "chapterTitle": "Chapter 2: Security (Permissions/ACLs, PAM/SSH, Firewalls & SELinux)",
+            "sectionId": "lx-ch-02-sec-02",
+            "sectionHeading": "Discretionary Permissions (chmod, chown, umask), SUID/SGID/Sticky & ACLs",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "POSIX ACL (setfacl/getfacl)",
       "definition": "Extended access control list allowing granular per-user or per-group read/write/execute rules beyond traditional owner/group/other permissions.",
-      "unitId": "linux-d2-security"
+      "unitId": "linux-d2-security",
+      "id": "comptia-linux-plus-foundation-pilot-term-dc92e3500ef1add5"
     },
     {
       "term": "PAM (Pluggable Authentication Modules)",
       "definition": "Modular Linux authentication framework in /etc/pam.d/ controlling auth, account, password, and session stacks via required, requisite, sufficient, and optional flags.",
-      "unitId": "linux-d2-security"
+      "unitId": "linux-d2-security",
+      "id": "comptia-linux-plus-foundation-pilot-term-3e9031dba8eada48"
     },
     {
       "term": "SELinux (Security-Enhanced Linux)",
       "definition": "Label-based Mandatory Access Control (MAC) kernel module enforcing type contexts (ls -Z) and booleans (setsebool -P) independently of chmod permissions.",
-      "unitId": "linux-d2-security"
+      "unitId": "linux-d2-security",
+      "id": "comptia-linux-plus-foundation-pilot-term-08c50e5fc391cfcf"
     },
     {
       "term": "AppArmor",
       "definition": "Path-based Linux Mandatory Access Control framework (common on Ubuntu/Debian/SUSE) confining programs via profiles managed with aa-enforce and aa-complain.",
-      "unitId": "linux-d2-security"
+      "unitId": "linux-d2-security",
+      "id": "comptia-linux-plus-foundation-pilot-term-d0027c78ecb989d6",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "apparmor"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "lx-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lx-ch-02",
+            "chapterTitle": "Chapter 2: Security (Permissions/ACLs, PAM/SSH, Firewalls & SELinux)",
+            "sectionId": "lx-ch-02-sec-05",
+            "sectionHeading": "Mandatory Access Control (SELinux & AppArmor), auditd & Kernel Hardening",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "term": "firewalld Reload",
       "definition": "Required operation (firewall-cmd --reload) to apply changes saved with --permanent into the live active Netfilter firewall.",
-      "unitId": "linux-d2-security"
+      "unitId": "linux-d2-security",
+      "id": "comptia-linux-plus-foundation-pilot-term-90fed7029e4fb019"
     },
     {
       "term": "Bash Exit Status ($?)",
       "definition": "Numeric return code of the last executed command where 0 strictly denotes success and 1–255 signify error states (e.g., 127 command not found).",
-      "unitId": "linux-d3-scripting-containers"
+      "unitId": "linux-d3-scripting-containers",
+      "id": "comptia-linux-plus-foundation-pilot-term-ff23637c2eb1a505"
     },
     {
       "term": "Stream Redirection (2>&1)",
       "definition": "Shell syntax merging standard error (FD 2) into the destination already assigned to standard output (FD 1), written after > file.",
-      "unitId": "linux-d3-scripting-containers"
+      "unitId": "linux-d3-scripting-containers",
+      "id": "comptia-linux-plus-foundation-pilot-term-4b8a92e8c2980dc9"
     },
     {
       "term": "git revert vs. git reset",
       "definition": "git revert safely appends a new inverse commit preserving shared history, whereas git reset rewinds branch pointers and (--hard) destroys local edits.",
-      "unitId": "linux-d3-scripting-containers"
+      "unitId": "linux-d3-scripting-containers",
+      "id": "comptia-linux-plus-foundation-pilot-term-a65a6b4b14b07bc5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "git revert vs. git reset",
+          "git revert",
+          "git reset"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "lx-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lx-ch-03",
+            "chapterTitle": "Chapter 3: Scripting, Containers & Automation (Bash, Streams, Git, Docker & IaC)",
+            "sectionId": "lx-ch-03-sec-03",
+            "sectionHeading": "Git Version Control: Branching, Merge vs. Rebase, Reset vs. Revert & Stash",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Linux Namespaces & cgroups",
       "definition": "Foundational kernel primitives powering containers: namespaces isolate process/network/mount views while cgroups cap CPU, RAM, and disk I/O consumption.",
-      "unitId": "linux-d3-scripting-containers"
+      "unitId": "linux-d3-scripting-containers",
+      "id": "comptia-linux-plus-foundation-pilot-term-1c90b16c7f1134da"
     },
     {
       "term": "Idempotency",
       "definition": "Core Infrastructure as Code property (Ansible) guaranteeing that repeated execution converges on the exact desired state with zero duplicate side effects.",
-      "unitId": "linux-d3-scripting-containers"
+      "unitId": "linux-d3-scripting-containers",
+      "id": "comptia-linux-plus-foundation-pilot-term-f5d39a07e87f63da",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "idempotency"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "lx-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lx-ch-03",
+            "chapterTitle": "Chapter 3: Scripting, Containers & Automation (Bash, Streams, Git, Docker & IaC)",
+            "sectionId": "lx-ch-03-sec-05",
+            "sectionHeading": "Infrastructure as Code & Automation (Ansible, Cloud-Init, YAML/JSON & CI/CD)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Cloud-Init",
       "definition": "Industry-standard first-boot cloud instance initialization service reading YAML user-data to configure SSH keys, hostnames, and baseline packages automatically.",
-      "unitId": "linux-d3-scripting-containers"
+      "unitId": "linux-d3-scripting-containers",
+      "id": "comptia-linux-plus-foundation-pilot-term-3fc8516922a52d75",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cloud-init"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "lx-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lx-ch-03",
+            "chapterTitle": "Chapter 3: Scripting, Containers & Automation (Bash, Streams, Git, Docker & IaC)",
+            "sectionId": "lx-ch-03-sec-05",
+            "sectionHeading": "Infrastructure as Code & Automation (Ansible, Cloud-Init, YAML/JSON & CI/CD)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Inode Exhaustion (df -i)",
       "definition": "Storage failure where a filesystem runs out of file metadata structures (100% IUse%) despite abundant free data blocks in df -h.",
-      "unitId": "linux-d4-troubleshooting"
+      "unitId": "linux-d4-troubleshooting",
+      "id": "comptia-linux-plus-foundation-pilot-term-bb74f724851bdc93",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "inode exhaustion (df -i)",
+          "inode exhaustion",
+          "df -i"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "lx-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lx-ch-04",
+            "chapterTitle": "Chapter 4: Troubleshooting (Storage/Inodes, CPU/OOM, Network, Boot & SELinux)",
+            "sectionId": "lx-ch-04-sec-01",
+            "sectionHeading": "Storage & Disk Triage (Inode Exhaustion df -i, du, iostat, fsck & Read-Only Mounts)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Zombie Process (Z / defunct)",
       "definition": "Terminated child process remaining in the process table until its parent collects its exit status; cleared by signaling or restarting the parent PID.",
-      "unitId": "linux-d4-troubleshooting"
+      "unitId": "linux-d4-troubleshooting",
+      "id": "comptia-linux-plus-foundation-pilot-term-f52aef60d5301bf7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "zombie process (z / defunct)",
+          "zombie process",
+          "z / defunct"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "lx-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lx-ch-04",
+            "chapterTitle": "Chapter 4: Troubleshooting (Storage/Inodes, CPU/OOM, Network, Boot & SELinux)",
+            "sectionId": "lx-ch-04-sec-02",
+            "sectionHeading": "CPU Load, Memory/Swap, OOM Killer, lsof & Zombie Process Triage",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "OOM Killer",
       "definition": "Linux kernel safety mechanism that forcibly terminates high-memory processes when physical RAM and swap are completely exhausted, logged in dmesg.",
-      "unitId": "linux-d4-troubleshooting"
+      "unitId": "linux-d4-troubleshooting",
+      "id": "comptia-linux-plus-foundation-pilot-term-2972db7a224ef1cf",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "oom killer"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "lx-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "lx-ch-04",
+            "chapterTitle": "Chapter 4: Troubleshooting (Storage/Inodes, CPU/OOM, Network, Boot & SELinux)",
+            "sectionId": "lx-ch-04-sec-02",
+            "sectionHeading": "CPU Load, Memory/Swap, OOM Killer, lsof & Zombie Process Triage",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "rd.break & /.autorelabel",
       "definition": "GRUB2 kernel boot parameter entering pre-switch-root rescue for root password resets; requires touch /.autorelabel so SELinux relabels /etc/shadow.",
-      "unitId": "linux-d4-troubleshooting"
+      "unitId": "linux-d4-troubleshooting",
+      "id": "comptia-linux-plus-foundation-pilot-term-416e225a623868b2"
     },
     {
       "term": "ldd & ldconfig",
       "definition": "Shared-library diagnostic tools: ldd lists required .so dependencies (flagging not found), while ldconfig refreshes the dynamic linker cache /etc/ld.so.cache.",
-      "unitId": "linux-d4-troubleshooting"
+      "unitId": "linux-d4-troubleshooting",
+      "id": "comptia-linux-plus-foundation-pilot-term-c107dbef63e8b7db"
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7207,5 +7581,1374 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "lx-diag-01-boot-lvm-systemd",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "lx-diag-01-boot-lvm-systemd@lx-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/comptia_linux_plus_foundation_pilot_learning_library.json#diagrams/lx-diag-01-boot-lvm-systemd",
+      "title": "Linux Boot Sequence, LVM/RAID Storage Stack & systemd/Cron Scheduling",
+      "caption": "Visual architecture tracing UEFI -> GRUB2 -> Kernel/initramfs -> systemd alongside LVM (PV->VG->LV), RAID usable math, nice priorities, and 5-field cron schedules.",
+      "description": "Diagram depicting the Linux boot sequence from UEFI and GRUB2 through kernel initramfs to PID 1 systemd, paired with LVM PV-VG-LV layering, RAID 0/1/5/6/10 formulas, nice priority range -20 to +19, and cron 5-field syntax.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Linux Boot Flow, LVM/RAID Storage & systemd Control"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "58",
+              "rx": "8",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "672",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "72"
+            },
+            "text": "1. UEFI/BIOS -> 2. GRUB2 (grub.cfg) -> 3. Kernel + initramfs -> 4. PID 1 systemd -> Target"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "94"
+            },
+            "text": "modprobe (deps) | /etc/fstab UUID + mount -a | systemctl enable --now / mask (/dev/null)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "116",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "122"
+            }
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "LVM & RAID Capacity"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "PV -> VG -> LV (lvextend -r grows FS!)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "192"
+            },
+            "text": "RAID5 = N-1 · RAID6 = N-2 · RAID10 = N/2"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "214"
+            },
+            "text": "ext4: grow+shrink · XFS: grow ONLY (never shrinks!)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "116",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "122"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Processes, Networking & Cron"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "nice: -20 Highest (root) ... +19 Lowest"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "192"
+            },
+            "text": "Cron: Min Hr DoM Mon DoW | ss -tulnp | nmcli"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "214"
+            },
+            "text": "SIGTERM(15) graceful before SIGKILL(9) force"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Linux Boot Flow, LVM/RAID Storage & systemd Control"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "1. UEFI/BIOS -> 2. GRUB2 (grub.cfg) -> 3. Kernel + initramfs -> 4. PID 1 systemd -> Target"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "modprobe (deps) | /etc/fstab UUID + mount -a | systemctl enable --now / mask (/dev/null)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0007",
+          "text": "LVM & RAID Capacity"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "PV -> VG -> LV (lvextend -r grows FS!)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "RAID5 = N-1 · RAID6 = N-2 · RAID10 = N/2"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "ext4: grow+shrink · XFS: grow ONLY (never shrinks!)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0012",
+          "text": "Processes, Networking & Cron"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0013",
+          "text": "nice: -20 Highest (root) ... +19 Lowest"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "Cron: Min Hr DoM Mon DoW | ss -tulnp | nmcli"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "SIGTERM(15) graceful before SIGKILL(9) force"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Linux Boot Sequence, LVM/RAID Storage Stack & systemd/Cron Scheduling",
+        "caption": "Visual architecture tracing UEFI -> GRUB2 -> Kernel/initramfs -> systemd alongside LVM (PV->VG->LV), RAID usable math, nice priorities, and 5-field cron schedules.",
+        "description": "Diagram depicting the Linux boot sequence from UEFI and GRUB2 through kernel initramfs to PID 1 systemd, paired with LVM PV-VG-LV layering, RAID 0/1/5/6/10 formulas, nice priority range -20 to +19, and cron 5-field syntax.",
+        "orderedLabels": [
+          "Linux Boot Flow, LVM/RAID Storage & systemd Control",
+          "1. UEFI/BIOS -> 2. GRUB2 (grub.cfg) -> 3. Kernel + initramfs -> 4. PID 1 systemd -> Target",
+          "modprobe (deps) | /etc/fstab UUID + mount -a | systemctl enable --now / mask (/dev/null)",
+          "LVM & RAID Capacity",
+          "PV -> VG -> LV (lvextend -r grows FS!)",
+          "RAID5 = N-1 · RAID6 = N-2 · RAID10 = N/2",
+          "ext4: grow+shrink · XFS: grow ONLY (never shrinks!)",
+          "Processes, Networking & Cron",
+          "nice: -20 Highest (root) ... +19 Lowest",
+          "Cron: Min Hr DoM Mon DoW | ss -tulnp | nmcli",
+          "SIGTERM(15) graceful before SIGKILL(9) force"
+        ],
+        "orderedText": "Title: Linux Boot Sequence, LVM/RAID Storage Stack & systemd/Cron Scheduling\n\nCaption: Visual architecture tracing UEFI -> GRUB2 -> Kernel/initramfs -> systemd alongside LVM (PV->VG->LV), RAID usable math, nice priorities, and 5-field cron schedules.\n\nDescription: Diagram depicting the Linux boot sequence from UEFI and GRUB2 through kernel initramfs to PID 1 systemd, paired with LVM PV-VG-LV layering, RAID 0/1/5/6/10 formulas, nice priority range -20 to +19, and cron 5-field syntax.\n\nDiagram labels in source reading order:\n1. Linux Boot Flow, LVM/RAID Storage & systemd Control\n2. 1. UEFI/BIOS -> 2. GRUB2 (grub.cfg) -> 3. Kernel + initramfs -> 4. PID 1 systemd -> Target\n3. modprobe (deps) | /etc/fstab UUID + mount -a | systemctl enable --now / mask (/dev/null)\n4. LVM & RAID Capacity\n5. PV -> VG -> LV (lvextend -r grows FS!)\n6. RAID5 = N-1 · RAID6 = N-2 · RAID10 = N/2\n7. ext4: grow+shrink · XFS: grow ONLY (never shrinks!)\n8. Processes, Networking & Cron\n9. nice: -20 Highest (root) ... +19 Lowest\n10. Cron: Min Hr DoM Mon DoW | ss -tulnp | nmcli\n11. SIGTERM(15) graceful before SIGKILL(9) force"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "c714d9d59317c5e2e8075e58872f78e9953612b284868c8788b8dc976eeba4a2",
+        "legacyMetadata": "ae92fe2d5916edbde39a75d6259cc6abb530e4e36970a2bfc9eae24d1bba3a45",
+        "nativeVector": "70d980f00fb97313d180b1ae779f09c531a14fa1adfbf30d6e6a5a8f0784bb03",
+        "orderedLabels": "9612f22be917e81d715a8f40e4df9880a7d50061b21674c6ffcfcb66dd922c6b",
+        "completeTextAlternative": "0fc907a61bd36510502223dadb2b06328a97f2c03d14349960ed8e381e2d39cd"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 15,
+        "projectedNodes": 15,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "lx-diag-02-permissions-firewall-selinux",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "lx-diag-02-permissions-firewall-selinux@lx-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/comptia_linux_plus_foundation_pilot_learning_library.json#diagrams/lx-diag-02-permissions-firewall-selinux",
+      "title": "Permissions/umask/Special Bits, SSH, firewalld & SELinux MAC Controls",
+      "caption": "Visual security matrix pairing octal/umask/SUID/SGID/Sticky math with SSH 700/600 hardening, firewalld --permanent + --reload, and SELinux context/boolean persistence.",
+      "description": "Diagram covering Linux octal permissions and umask calculation from 666/777, SUID 4000, SGID 2000, Sticky 1000 bits, SSH key permissions 700 and 600, firewalld permanent plus reload workflow, and SELinux semanage plus restorecon.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Linux Security: Permissions, SSH, Firewalls & SELinux"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Permissions, umask & Accounts"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "File: 666 - umask · Dir: 777 - umask"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "4=SUID(rws) · 2=SGID(dir grp) · 1=Sticky(/tmp)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "usermod -aG (APPEND!) · visudo · setfacl (+)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "174"
+            },
+            "text": "SSH: ~/.ssh=700 · authorized_keys=600 · sshd -t"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "204"
+            },
+            "text": "PAM: required (keeps going) vs requisite (halts now)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Firewalls & SELinux / AppArmor"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "firewall-cmd --permanent ... && --reload!"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Chains: INPUT (host) · OUTPUT · FORWARD (route)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "SELinux: chcon (temp) vs semanage+restorecon"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "174"
+            },
+            "text": "setsebool -P (persist) · getenforce / ls -Z"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "204"
+            },
+            "text": "AppArmor: Path Profiles (aa-enforce / aa-complain)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Linux Security: Permissions, SSH, Firewalls & SELinux"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Permissions, umask & Accounts"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "File: 666 - umask · Dir: 777 - umask"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "4=SUID(rws) · 2=SGID(dir grp) · 1=Sticky(/tmp)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "usermod -aG (APPEND!) · visudo · setfacl (+)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "SSH: ~/.ssh=700 · authorized_keys=600 · sshd -t"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "PAM: required (keeps going) vs requisite (halts now)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Firewalls & SELinux / AppArmor"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "firewall-cmd --permanent ... && --reload!"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Chains: INPUT (host) · OUTPUT · FORWARD (route)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "SELinux: chcon (temp) vs semanage+restorecon"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "setsebool -P (persist) · getenforce / ls -Z"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "AppArmor: Path Profiles (aa-enforce / aa-complain)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Permissions/umask/Special Bits, SSH, firewalld & SELinux MAC Controls",
+        "caption": "Visual security matrix pairing octal/umask/SUID/SGID/Sticky math with SSH 700/600 hardening, firewalld --permanent + --reload, and SELinux context/boolean persistence.",
+        "description": "Diagram covering Linux octal permissions and umask calculation from 666/777, SUID 4000, SGID 2000, Sticky 1000 bits, SSH key permissions 700 and 600, firewalld permanent plus reload workflow, and SELinux semanage plus restorecon.",
+        "orderedLabels": [
+          "Linux Security: Permissions, SSH, Firewalls & SELinux",
+          "Permissions, umask & Accounts",
+          "File: 666 - umask · Dir: 777 - umask",
+          "4=SUID(rws) · 2=SGID(dir grp) · 1=Sticky(/tmp)",
+          "usermod -aG (APPEND!) · visudo · setfacl (+)",
+          "SSH: ~/.ssh=700 · authorized_keys=600 · sshd -t",
+          "PAM: required (keeps going) vs requisite (halts now)",
+          "Firewalls & SELinux / AppArmor",
+          "firewall-cmd --permanent ... && --reload!",
+          "Chains: INPUT (host) · OUTPUT · FORWARD (route)",
+          "SELinux: chcon (temp) vs semanage+restorecon",
+          "setsebool -P (persist) · getenforce / ls -Z",
+          "AppArmor: Path Profiles (aa-enforce / aa-complain)"
+        ],
+        "orderedText": "Title: Permissions/umask/Special Bits, SSH, firewalld & SELinux MAC Controls\n\nCaption: Visual security matrix pairing octal/umask/SUID/SGID/Sticky math with SSH 700/600 hardening, firewalld --permanent + --reload, and SELinux context/boolean persistence.\n\nDescription: Diagram covering Linux octal permissions and umask calculation from 666/777, SUID 4000, SGID 2000, Sticky 1000 bits, SSH key permissions 700 and 600, firewalld permanent plus reload workflow, and SELinux semanage plus restorecon.\n\nDiagram labels in source reading order:\n1. Linux Security: Permissions, SSH, Firewalls & SELinux\n2. Permissions, umask & Accounts\n3. File: 666 - umask · Dir: 777 - umask\n4. 4=SUID(rws) · 2=SGID(dir grp) · 1=Sticky(/tmp)\n5. usermod -aG (APPEND!) · visudo · setfacl (+)\n6. SSH: ~/.ssh=700 · authorized_keys=600 · sshd -t\n7. PAM: required (keeps going) vs requisite (halts now)\n8. Firewalls & SELinux / AppArmor\n9. firewall-cmd --permanent ... && --reload!\n10. Chains: INPUT (host) · OUTPUT · FORWARD (route)\n11. SELinux: chcon (temp) vs semanage+restorecon\n12. setsebool -P (persist) · getenforce / ls -Z\n13. AppArmor: Path Profiles (aa-enforce / aa-complain)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "d97622bd1bfaf3a11383b610c7beabac1ea72d93ac07a2643438309e2889a9a5",
+        "legacyMetadata": "e73e7dc0492725f52c3bd8f04f779d49f55ff7b565995bb942e408145b2a6136",
+        "nativeVector": "33b3cda8c25ca53bea8ea89fb7eaccf0d01cedfa4f7c3b7b540ba89b521011e1",
+        "orderedLabels": "cb8d7e7b9f594398464cb05b59dfa418a73ec8aacfa9d7c2d1a75b86757c9012",
+        "completeTextAlternative": "aecaed29e596e05500bbf117bced3ad15ec303f4865885437a83e6f7f7ec5522"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "lx-diag-03-bash-git-containers-iac",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "lx-diag-03-bash-git-containers-iac@lx-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/comptia_linux_plus_foundation_pilot_learning_library.json#diagrams/lx-diag-03-bash-git-containers-iac",
+      "title": "Bash Streams/Exit Codes, Git Flows, Docker/Podman & Ansible IaC",
+      "caption": "Visual automation blueprint linking Bash redirection (0/1/2), grep/sed/awk, Git revert vs. reset, Docker/Podman -p HOST:CONTAINER, and agentless Ansible idempotency.",
+      "description": "Diagram mapping Bash file descriptors 0/1/2 and exit codes, grep/sed/awk text streams, Git merge/rebase/revert/reset safety, Docker/Podman kernel namespaces and cgroups with host-to-container port mapping, and Ansible idempotent YAML playbooks.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Bash Streams, Git Workflows, Containers & Ansible IaC"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Bash Scripting & Text Streams"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "$? = 0 (Success) | && (on 0) | || (on fail)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "'single' = literal · \"double\" = expands $VAR"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "FD 0/1/2: cmd > out.log 2>&1 | tee splits"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "174"
+            },
+            "text": "sort | uniq -c · grep -iv · sed s/a/b/g · awk -F"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "204"
+            },
+            "text": "Git: revert (safe shared) vs reset --hard (local)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Containers & Ansible Automation"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Namespaces (isolate) + cgroups (CPU/RAM)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "docker/podman run -d -p HOST:CONT -v vol:/data"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Dockerfile: RUN (build) vs CMD (start)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "174"
+            },
+            "text": "Ansible: Agentless SSH + YAML (Spaces Only!)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "204"
+            },
+            "text": "Idempotent (Run 2 = changed=0) · cloud-init"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Bash Streams, Git Workflows, Containers & Ansible IaC"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Bash Scripting & Text Streams"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "$? = 0 (Success) | && (on 0) | || (on fail)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "'single' = literal · \"double\" = expands $VAR"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "FD 0/1/2: cmd > out.log 2>&1 | tee splits"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "sort | uniq -c · grep -iv · sed s/a/b/g · awk -F"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Git: revert (safe shared) vs reset --hard (local)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Containers & Ansible Automation"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Namespaces (isolate) + cgroups (CPU/RAM)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "docker/podman run -d -p HOST:CONT -v vol:/data"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Dockerfile: RUN (build) vs CMD (start)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Ansible: Agentless SSH + YAML (Spaces Only!)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Idempotent (Run 2 = changed=0) · cloud-init"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Bash Streams/Exit Codes, Git Flows, Docker/Podman & Ansible IaC",
+        "caption": "Visual automation blueprint linking Bash redirection (0/1/2), grep/sed/awk, Git revert vs. reset, Docker/Podman -p HOST:CONTAINER, and agentless Ansible idempotency.",
+        "description": "Diagram mapping Bash file descriptors 0/1/2 and exit codes, grep/sed/awk text streams, Git merge/rebase/revert/reset safety, Docker/Podman kernel namespaces and cgroups with host-to-container port mapping, and Ansible idempotent YAML playbooks.",
+        "orderedLabels": [
+          "Bash Streams, Git Workflows, Containers & Ansible IaC",
+          "Bash Scripting & Text Streams",
+          "$? = 0 (Success) | && (on 0) | || (on fail)",
+          "'single' = literal · \"double\" = expands $VAR",
+          "FD 0/1/2: cmd > out.log 2>&1 | tee splits",
+          "sort | uniq -c · grep -iv · sed s/a/b/g · awk -F",
+          "Git: revert (safe shared) vs reset --hard (local)",
+          "Containers & Ansible Automation",
+          "Namespaces (isolate) + cgroups (CPU/RAM)",
+          "docker/podman run -d -p HOST:CONT -v vol:/data",
+          "Dockerfile: RUN (build) vs CMD (start)",
+          "Ansible: Agentless SSH + YAML (Spaces Only!)",
+          "Idempotent (Run 2 = changed=0) · cloud-init"
+        ],
+        "orderedText": "Title: Bash Streams/Exit Codes, Git Flows, Docker/Podman & Ansible IaC\n\nCaption: Visual automation blueprint linking Bash redirection (0/1/2), grep/sed/awk, Git revert vs. reset, Docker/Podman -p HOST:CONTAINER, and agentless Ansible idempotency.\n\nDescription: Diagram mapping Bash file descriptors 0/1/2 and exit codes, grep/sed/awk text streams, Git merge/rebase/revert/reset safety, Docker/Podman kernel namespaces and cgroups with host-to-container port mapping, and Ansible idempotent YAML playbooks.\n\nDiagram labels in source reading order:\n1. Bash Streams, Git Workflows, Containers & Ansible IaC\n2. Bash Scripting & Text Streams\n3. $? = 0 (Success) | && (on 0) | || (on fail)\n4. 'single' = literal · \"double\" = expands $VAR\n5. FD 0/1/2: cmd > out.log 2>&1 | tee splits\n6. sort | uniq -c · grep -iv · sed s/a/b/g · awk -F\n7. Git: revert (safe shared) vs reset --hard (local)\n8. Containers & Ansible Automation\n9. Namespaces (isolate) + cgroups (CPU/RAM)\n10. docker/podman run -d -p HOST:CONT -v vol:/data\n11. Dockerfile: RUN (build) vs CMD (start)\n12. Ansible: Agentless SSH + YAML (Spaces Only!)\n13. Idempotent (Run 2 = changed=0) · cloud-init"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "671d5f798b105eb8da2d19d5c8be91453f455c06035382a2b48e2535fa1c0d69",
+        "legacyMetadata": "2e60a89ba12a77988c5bd5bc40cd9718c8d659d293e271f8131b5a395eb13ee1",
+        "nativeVector": "00f9c9ee88737a11454e4c002e02687bdaa10b8df23afa9487ee100e34fb274e",
+        "orderedLabels": "5303db8229c41f7990c5571b0f5a2cf0f11415a9dcc6d62acb5622405b52f736",
+        "completeTextAlternative": "2abd90e45d0d016f620cbfd540d9647fb40be0270f0fcbcbe192936c8b8a3827"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "lx-diag-04-troubleshooting-playbooks",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "lx-diag-04-troubleshooting-playbooks@lx-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/comptia_linux_plus_foundation_pilot_learning_library.json#diagrams/lx-diag-04-troubleshooting-playbooks",
+      "title": "Linux SysAdmin Troubleshooting Decision Tree (Inodes, OOM, Net, Boot & AVC)",
+      "caption": "Visual diagnostic map routing symptoms directly to root-cause tools: df -i / lsof +L1, free available / dmesg OOM / parent PID zombies, Refused vs. Timeout, rd.break /.autorelabel, and ldd/ausearch.",
+      "description": "Diagram mapping Linux failure symptoms to diagnostic commands: df -i and lsof +L1 for storage, free available and dmesg OOM and parent PID for memory and zombies, ss -tulnp and dig and tcpdump for networking, journalctl and rd.break touch /.autorelabel for boot, and ausearch and ldd for access/libraries.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Linux+ Troubleshooting Decision Tree (XK0-005)"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Storage, CPU, RAM & Processes"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "No Space + Free GB -> df -i (100% Inodes!)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "df != du -> lsof +L1 (Deleted Open Log!)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "RAM Check -> free -h `available` · dmesg OOM"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#c2410c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "174"
+            },
+            "text": "Zombie (Z) -> Signal/Restart PARENT PID!"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "204"
+            },
+            "text": "Unmount BEFORE fsck/xfs_repair · iostat/iotop"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Network, Boot, SELinux & Libraries"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Refused (RST) = ss bind · Timeout = Firewall"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "IP OK + Name Fail -> dig / /etc/resolv.conf"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Boot/Logs -> journalctl -u -p err -b -1"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "174"
+            },
+            "text": "rd.break Root Reset -> touch /.autorelabel!"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "204"
+            },
+            "text": "SELinux: ausearch -m avc · Missing .so: ldd + ldconfig"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Linux+ Troubleshooting Decision Tree (XK0-005)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Storage, CPU, RAM & Processes"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "No Space + Free GB -> df -i (100% Inodes!)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "df != du -> lsof +L1 (Deleted Open Log!)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "RAM Check -> free -h `available` · dmesg OOM"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Zombie (Z) -> Signal/Restart PARENT PID!"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Unmount BEFORE fsck/xfs_repair · iostat/iotop"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Network, Boot, SELinux & Libraries"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Refused (RST) = ss bind · Timeout = Firewall"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "IP OK + Name Fail -> dig / /etc/resolv.conf"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Boot/Logs -> journalctl -u -p err -b -1"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "rd.break Root Reset -> touch /.autorelabel!"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "SELinux: ausearch -m avc · Missing .so: ldd + ldconfig"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Linux SysAdmin Troubleshooting Decision Tree (Inodes, OOM, Net, Boot & AVC)",
+        "caption": "Visual diagnostic map routing symptoms directly to root-cause tools: df -i / lsof +L1, free available / dmesg OOM / parent PID zombies, Refused vs. Timeout, rd.break /.autorelabel, and ldd/ausearch.",
+        "description": "Diagram mapping Linux failure symptoms to diagnostic commands: df -i and lsof +L1 for storage, free available and dmesg OOM and parent PID for memory and zombies, ss -tulnp and dig and tcpdump for networking, journalctl and rd.break touch /.autorelabel for boot, and ausearch and ldd for access/libraries.",
+        "orderedLabels": [
+          "Linux+ Troubleshooting Decision Tree (XK0-005)",
+          "Storage, CPU, RAM & Processes",
+          "No Space + Free GB -> df -i (100% Inodes!)",
+          "df != du -> lsof +L1 (Deleted Open Log!)",
+          "RAM Check -> free -h `available` · dmesg OOM",
+          "Zombie (Z) -> Signal/Restart PARENT PID!",
+          "Unmount BEFORE fsck/xfs_repair · iostat/iotop",
+          "Network, Boot, SELinux & Libraries",
+          "Refused (RST) = ss bind · Timeout = Firewall",
+          "IP OK + Name Fail -> dig / /etc/resolv.conf",
+          "Boot/Logs -> journalctl -u -p err -b -1",
+          "rd.break Root Reset -> touch /.autorelabel!",
+          "SELinux: ausearch -m avc · Missing .so: ldd + ldconfig"
+        ],
+        "orderedText": "Title: Linux SysAdmin Troubleshooting Decision Tree (Inodes, OOM, Net, Boot & AVC)\n\nCaption: Visual diagnostic map routing symptoms directly to root-cause tools: df -i / lsof +L1, free available / dmesg OOM / parent PID zombies, Refused vs. Timeout, rd.break /.autorelabel, and ldd/ausearch.\n\nDescription: Diagram mapping Linux failure symptoms to diagnostic commands: df -i and lsof +L1 for storage, free available and dmesg OOM and parent PID for memory and zombies, ss -tulnp and dig and tcpdump for networking, journalctl and rd.break touch /.autorelabel for boot, and ausearch and ldd for access/libraries.\n\nDiagram labels in source reading order:\n1. Linux+ Troubleshooting Decision Tree (XK0-005)\n2. Storage, CPU, RAM & Processes\n3. No Space + Free GB -> df -i (100% Inodes!)\n4. df != du -> lsof +L1 (Deleted Open Log!)\n5. RAM Check -> free -h `available` · dmesg OOM\n6. Zombie (Z) -> Signal/Restart PARENT PID!\n7. Unmount BEFORE fsck/xfs_repair · iostat/iotop\n8. Network, Boot, SELinux & Libraries\n9. Refused (RST) = ss bind · Timeout = Firewall\n10. IP OK + Name Fail -> dig / /etc/resolv.conf\n11. Boot/Logs -> journalctl -u -p err -b -1\n12. rd.break Root Reset -> touch /.autorelabel!\n13. SELinux: ausearch -m avc · Missing .so: ldd + ldconfig"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "b8f299d12445b5df93c7f2f4675219841b9af04f759619526bcf29d4fd7cba16",
+        "legacyMetadata": "0a9e4b47f45513e402285ae921633aea840c6e70ce3848f3d4ea281fd30d7a16",
+        "nativeVector": "b316eee1b35da592e4ebd6e3abf4866f806eb2dabbd8a172df17ceb3b7ba625d",
+        "orderedLabels": "7fb41683fb2b0d41ade1861dc3d699c45d67e789b776e0d8d4ddf1323de75900",
+        "completeTextAlternative": "bf9a0d7a363d969e7dcd5372ead38a0d9cc3241af1b0a25771d92ceab89427e2"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

@@ -683,11 +683,11 @@ const CSP_ITEMS_BI1_BI2 = [
     difficulty: 'moderate',
     cognitiveProcess: 'analyze',
     prompt: 'A sensor protocol upgrades its packet ID field from 8 bits to 10 bits. How does the number of distinct IDs the protocol can represent change?',
-    answer: 'It becomes 4 times as large (1,024 values instead of 256).',
+    answer: 'It becomes 4 times as large.',
     distractors: [
-      'It increases by exactly 2 values (258 values instead of 256).',
-      'It becomes 2 times as large (512 values instead of 256).',
-      'It becomes 100 times as large (25,600 values instead of 256).',
+      'It increases by exactly 2 values.',
+      'It becomes 2 times as large.',
+      'It becomes 100 times as large.',
     ],
     rationale: 'Every single additional bit doubles representational capacity; adding 2 bits multiplies capacity by `2^2 = 4`, expanding from `2^8 = 256` to `2^10 = 1,024`.',
     wrongReasons: [

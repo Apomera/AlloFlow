@@ -1,4 +1,5 @@
 
+// cf1747d6d6 reworded the quiz summary from "N Multiple Choice Questions" to "N Questions".
 import {beforeAll,describe,it,expect} from 'vitest';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
@@ -24,7 +25,7 @@ describe('planning context resilience',()=>{
   {id:'bad',type:'analysis',data:{readingLevel:{range:{bad:true}},concepts:[null,{bad:true},'Water']}}
  ])('preserves valid assessment context despite malformed %j',resource=>{
   const source=[resource,quiz],before=JSON.stringify(source),text=context(source);
-  expect(text).toContain('Has 2 Multiple Choice Questions and 1 Reflection prompts');
+  expect(text).toContain('Has 2 Questions and 1 Reflection prompts');
   expect(text).not.toContain('[object Object]');expect(text).not.toContain('undefined');
   expect(JSON.stringify(source)).toBe(before);
  });
@@ -45,8 +46,8 @@ describe('planning context resilience',()=>{
  });
  it('does not count characters of a malformed quiz or reflection string as questions',()=>{
   const traces=[],text=context([{id:'q',type:'quiz',data:{questions:'broken'}}],{trace:x=>traces.push(x)});
-  expect(text).not.toContain('Has 6 Multiple Choice Questions');expect(traces.some(x=>x.kind==='Assessment summary')).toBe(false);
-  expect(context([{...quiz,data:{...quiz.data,reflections:'broken'}}])).toContain('2 Multiple Choice Questions and 0 Reflection prompts');
+  expect(text).not.toContain('Has 6 Questions');expect(traces.some(x=>x.kind==='Assessment summary')).toBe(false);
+  expect(context([{...quiz,data:{...quiz.data,reflections:'broken'}}])).toContain('Has 2 Questions and 0 Reflection prompts');
  });
  it('accepts legacy and object-shaped event arrays while rejecting string lengths',()=>{
   for(const data of [[{event:'One'},{event:'Two'}],{items:[{event:'One'},{event:'Two'}]}]){
@@ -61,7 +62,7 @@ describe('planning context resilience',()=>{
  });
  it('ignores null and primitive history entries without mutating the supplied scope',()=>{
   const input=[null,4,'bad',[],quiz],before=JSON.stringify(input);
-  expect(context(input)).toContain('Has 2 Multiple Choice Questions');expect(JSON.stringify(input)).toBe(before);
+  expect(context(input)).toContain('Has 2 Questions and 1 Reflection prompts');expect(JSON.stringify(input)).toBe(before);
  });
  it('uses valid fallback standards without misattributing them to a malformed alignment record',()=>{
   const entries=[],text=context([{id:'broken',type:'alignment-report',data:{reports:[{standard:{bad:true}}]}}],{targetStandards:['4.NF.A.1',null,{bad:true}],trace:x=>entries.push(x)});

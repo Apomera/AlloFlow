@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require2 = createRequire(import.meta.url);
 const MODULES_DIR = resolve(process.cwd(), 'desktop/web-app/node_modules');
@@ -102,11 +103,11 @@ afterEach(() => {
 });
 
 describe('Wave 6 — 4-way mirror parity & scoped a11y CSS', () => {
-  const MIRRORS = [
+  const MIRRORS = presentCopies([
     'desktop/web-app/public',
     'desktop/web-app/build',
     'desktop/app-build',
-  ];
+  ]);
 
   it.each(['key_concept_map_module.js', 'concept_map_handlers_module.js', 'visual_panel_module.js'])(
     'keeps %s byte-identical across all 4 locations',

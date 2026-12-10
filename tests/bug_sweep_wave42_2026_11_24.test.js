@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
 import crypto from 'crypto';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -59,7 +60,7 @@ const WAVE42_DELIVERABLES = [
 
 describe('Wave 42 — Mirror parity, size cap, and 4-mode SSR safety', () => {
   it('maintains 4-way SHA-256 mirror parity for all 15 Wave 42 deliverables', () => {
-    const mirrorDirs = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrorDirs = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const rel of WAVE42_DELIVERABLES) {
       const rootHash = sha256File(path.join(ROOT, rel));
       for (const dir of mirrorDirs) {

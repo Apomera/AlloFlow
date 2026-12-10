@@ -11626,7 +11626,6 @@
       "ships_sunk": "Schiffe versenkt",
       "naval_coordinates_work_the_same_way_as": "Marine-Koordinaten funktionieren genauso wie mathematische Koordinaten. Buchstabe + Zahl = ein Punkt im Raster.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron ist hier!",
       "new_york_ny": "New York, NY",
       "london_uk": "London, UK",
       "cairo_egypt": "Kairo, Ägypten",

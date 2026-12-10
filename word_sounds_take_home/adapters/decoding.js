@@ -88,7 +88,7 @@ module.exports = {
             correctText: ctx.L.decoding_correct,
             missedText: ctx.fmt(ctx.L.decoding_missed, { word: item.printed }),
           });
-          if (outcome !== 'correct') {
+          if (outcome !== 'correct' && !(ctx.helpPlan && ctx.helpPlan.mode === 'check')) {
             box.classList.add('tried'); pick.setAttribute('aria-disabled', 'true');
             if (outcome === 'retry' && !ctx.noFocus) {
               var nx = cards.filter(function (c) { return c.pick.getAttribute('aria-disabled') !== 'true'; })[0];

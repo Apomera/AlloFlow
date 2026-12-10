@@ -15,7 +15,9 @@ const DOCS = [
   { name: 'ED parent guide', pdf: path.join(ROOT, 'mcp-testing/corpus/born-digital/ed-parent-guide-idea.pdf'), html: path.join(ROOT, 'mcp-testing/refinement-study/private/calibration-2026-09-12/primary/ed-parent-guide-idea-accessible.html'), lang: 'en' },
   // HTML copied from the 09-13 pilot report (reports/mcp-gap-lane-pilots-2026-09-13/f1040-form/) so the
   // ratchet does not depend on a reports folder
-  { name: 'IRS Form 1040', pdf: 'C:/tmp/remediation_corpus/legacy/irs-f1040.pdf', html: path.join(ROOT, 'tests/fixtures/pdf_real_corpus/irs-f1040-accessible.html'), lang: 'en' },
+  { name: 'IRS Form 1040', pdf: 'C:/tmp/remediation_corpus/legacy/irs-f1040.pdf', html: path.join(ROOT, 'tests/fixtures/pdf_real_corpus/irs-f1040-accessible.html'), lang: 'en',
+    // (2026-12-10) this HTML rewords four printed passages ("see inst.", an added "Attach Sch. B if required."): held for a person
+    verdict: 'wording-differs' },
 ];
 
 test.describe.configure({ timeout: 600_000 });
@@ -36,7 +38,7 @@ for (const d of DOCS) {
       return { uaDeclared: s.uaDeclared, orphanedLeaves: s.orphanedLeaves, fontsUnrepairable: s.fontsUnrepairable, verdict: verdict && (verdict.code || (verdict.ok ? 'ok' : 'blocked')), fails: ((v && v.checks) || []).filter((c: any) => c.status === 'fail').map((c: any) => c.rule + ': ' + c.detail), roundTrip: tagged.roundTrip && tagged.roundTrip.ok };
     }, { pdfB64: fs.readFileSync(d.pdf).toString('base64'), html: fs.readFileSync(d.html, 'utf8'), lang: d.lang, title: d.name });
     expect(r.fails, 'AlloFlow validator').toEqual([]);
-    expect(r).toMatchObject({ uaDeclared: true, orphanedLeaves: 0, verdict: 'verified', roundTrip: true });
+    expect(r).toMatchObject({ uaDeclared: true, orphanedLeaves: 0, verdict: (d as any).verdict || 'verified', roundTrip: true });
     expect(r.fontsUnrepairable).toEqual([]);
   });
 }

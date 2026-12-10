@@ -55,7 +55,7 @@ describe('Info modal Atlas visualization', () => {
   });
 
   it('uses progressive disclosure for dense areas and opens filtered matches', () => {
-    expect(source).toContain('function AtlasAreaCard({ cat, index, visual, forceOpen, query, t })');
+    expect(source).toContain('function AtlasAreaCard({ cat, index, visual, forceOpen, query, t, hubId, guides })');
     expect(source).toContain("{labels.slice(0, 3).join(' / ')}");
     expect(source).toContain('<details open={forceOpen || undefined}');
     expect(source).toContain('forceOpen={isFiltered}');
@@ -113,14 +113,14 @@ describe('Info modal Atlas visualization', () => {
 
   it('launches hubs through the shared command palette bridge, and only offers learners what they can open', () => {
     expect(source).toContain("launchLabel: 'Find STEAM Lab', launchQuery: 'stem lab'");
-    expect(source).toContain("launchLabel: 'Find Educator Hub', launchQuery: 'educator hub', teacherOnly: true");
-    expect(source).toContain('function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId })');
+    expect(source).toContain("launchLabel: 'Find Educator Tools', launchQuery: 'educator hub', teacherOnly: true");
+    expect(source).toContain('function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId, initialGuideId, guides })');
     expect(source).toContain('(!visual.teacherOnly || canLaunchTeacherTools)');
     expect(source).toContain("window.CustomEvent('alloflow:open-command-palette'");
     expect(source).toContain("detail: { query: safeQuery, source: 'atlas' }");
     expect(source).toContain("if (typeof onRequestClose === 'function') onRequestClose()");
     expect(source).toContain('onLaunch={launchHub}');
-    expect(source).toContain('<AtlasTab t={t} onRequestClose={handleSetShowInfoModalToFalse} canLaunchTeacherTools={isTeacherView} initialHubId={atlasStartHub} />');
+    expect(source).toContain('<AtlasTab t={t} onRequestClose={handleSetShowInfoModalToFalse} canLaunchTeacherTools={isTeacherView} initialHubId={atlasStartHub} initialGuideId={atlasStartGuide} guides={atlasGuides} />');
     expect(source).toContain("aria-label={fmtInfo(t('about.atlas_launch_aria') || '{label} in the command palette', { label: visual.launchLabel })}");
   });
 
@@ -151,11 +151,11 @@ describe('Info modal Atlas visualization', () => {
     expect(source).toContain('whitespace-normal break-words sm:mt-0 sm:shrink-0 sm:whitespace-nowrap');
     expect(source).toContain('hidden sm:block h-px min-w-2 flex-1 bg-slate-300');
     expect(source).toContain('min-w-0 sm:flex-1 whitespace-normal break-words');
-    expect(source).toContain('id="atlas-directory-title" className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-600"');
-    expect(source).toContain('text-[10px] text-slate-600 leading-relaxed pt-1 border-t');
-    expect(source).toContain('text-[9px] font-black uppercase tracking-wider text-slate-600 block mb-1');
+    expect(source).toContain('id="atlas-directory-title" className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-600"');
+    expect(source).toContain('text-xs text-slate-600 leading-relaxed pt-3 border-t');
+    expect(source).toContain('text-[11px] font-black uppercase tracking-wider text-slate-600 block mb-1');
     expect(source).toContain("font-black uppercase tracking-wider text-slate-600\">{t('about.atlas_examples') || 'Examples:'}");
-    expect(source).toContain('text-[9px] font-black uppercase tracking-wider text-slate-600 mb-2');
+    expect(source).toContain('text-[11px] font-black uppercase tracking-wider text-slate-600 mb-2');
     expect(source).toContain("accent: 'bg-sky-700'");
     expect(source).toContain("accent: 'bg-amber-700'");
     expect(source).not.toContain("accent: 'bg-sky-600'");

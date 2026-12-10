@@ -1304,7 +1304,7 @@ const useAudioRecorder = () => {
       try { stream?.getTracks?.().forEach(track => track.stop()); } catch (_) {}
       mediaRecorderRef.current = null;
       console.warn('Microphone access denied:', err);
-      const message = err?.name === 'NotAllowedError'
+      const message = err?.alloMicLeftOff ? err.message : err?.name === 'NotAllowedError'
         ? 'Microphone access is blocked. Allow microphone access in your browser or device settings, then retry.'
         : 'The microphone could not start. Check that another app is not using it, then retry.';
       if (recorderMountedRef.current) {
@@ -2693,7 +2693,7 @@ const StoryForge = React.memo(({
       if (typeof window !== 'undefined' && window.localStorage) {
         const rawCfg = window.localStorage.getItem('alloflow_ai_config');
         if (rawCfg) {
-          const parsedCfg = JSON.parse(rawCfg);
+          const parsedCfg = JSON.parse(rawCfg, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           if (parsedCfg && parsedCfg.ttsProvider === 'off') return true;
         }
       }
@@ -9416,6 +9416,9 @@ const comicAltCoverageLabel = layoutMode === 'comic'
         .sf-modal-root.theme-contrast [data-sf-focusable]:focus-visible{outline-color:#0f0!important}
         .sf-modal-root.theme-contrast .sf-workflow-dashboard,.sf-modal-root.theme-contrast .sf-project-health,.sf-modal-root.theme-contrast .sf-export-preflight,.sf-modal-root.theme-contrast .sf-export-preflight>div:first-child{background:#000!important;color:#ff0!important;border-color:#ff0!important}
         .sf-modal-root.theme-contrast .sf-project-health .text-slate-600,.sf-modal-root.theme-contrast .sf-project-health .text-slate-600,.sf-modal-root.theme-contrast .sf-export-preflight .text-slate-900,.sf-modal-root.theme-contrast .sf-export-preflight .text-slate-800,.sf-modal-root.theme-contrast .sf-export-preflight .text-slate-600,.sf-modal-root.theme-contrast .sf-export-preflight .text-slate-600{color:#ff0!important}
+        .sf-modal-root.theme-contrast[data-reading-theme]:not([data-reading-theme=""],[data-reading-theme="default"],[data-reading-theme="dark"],[data-reading-theme="highContrast"]):not(#sf-rt) :is(.sf-workflow-dashboard,.sf-project-health,.sf-export-preflight,.sf-export-preflight>div:first-child){background:var(--allo-rt-surface,var(--allo-rt-bg,#ffffff))!important;color:var(--allo-rt-fg,#0f172a)!important;border-color:var(--allo-rt-border,#cbd5e1)!important}
+        .sf-modal-root.theme-contrast[data-reading-theme]:not([data-reading-theme=""],[data-reading-theme="default"],[data-reading-theme="dark"],[data-reading-theme="highContrast"]):not(#sf-rt) :is(.sf-workflow-dashboard,.sf-project-health,.sf-export-preflight) :is(p,span,div,h4,li):not(button *){color:var(--allo-rt-fg,#0f172a)!important}
+        .sf-modal-root[data-reading-theme="dim"] summary[class*="text-indigo-"]:not(#sf-rt){color:var(--allo-rt-fg,#0f172a)!important}
         .sf-modal-root.theme-contrast .sf-health-action,.sf-modal-root.theme-contrast .sf-preflight-action,.sf-modal-root.theme-contrast .sf-page-nav-button,.sf-modal-root.theme-contrast .sf-draft-save{background:#000!important;color:#0f0!important;border-color:#0f0!important;box-shadow:none!important}
         .sf-modal-root.theme-contrast .sf-export-preflight .divide-slate-200>*+*{border-color:#ff0!important}
         .sf-modal-root.theme-contrast .sf-dialog-card{background:#000!important;color:#ff0!important;border:2px solid #ff0!important}
@@ -10407,7 +10410,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                     <div className="text-xs font-bold text-emerald-600 uppercase tracking-widest">{t("ui_common.writing_coach_tip")}</div>
                     <p className="text-xs text-emerald-800 mt-0.5">{bt(grammarResults._overallTip)}</p>
                   </div>
-                  <button type="button" onClick={() => setGrammarResults({})} aria-label={t('common.close') || 'Close'} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-emerald-700 hover:text-emerald-600 hover:bg-emerald-100/70 ml-auto shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"><X size={14} aria-hidden="true" /></button>
+                  <button type="button" onClick={() => setGrammarResults({})} aria-label={t('common.close') || 'Close'} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-emerald-700 hover:text-emerald-600 hover:bg-emerald-100/70 ml-auto shrink-0 focus-visible:ring-2 focus-visible:ring-emerald-600"><X size={14} aria-hidden="true" /></button>
                 </div>
               )}
 

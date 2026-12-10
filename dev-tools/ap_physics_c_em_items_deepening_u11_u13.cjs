@@ -17,9 +17,9 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     'A long cylindrical copper wire of radius R carries non-uniform axial current density J(r) = J_0 (1 - r^2 / R^2) for 0 <= r <= R. What is the total current I carried by the wire?',
     '(1/2) pi R^2 J_0',
     [
-      '(2/3) pi R^2 J_0 (uses linear J_0 (r / R))',
-      'pi R^2 J_0 (multiplies J_0 by full area)',
-      '(1/4) pi R^2 J_0 (drops factor 2 in 2 pi r)',
+      '(2/3) pi R^2 J_0',
+      'pi R^2 J_0',
+      '(1/4) pi R^2 J_0',
     ],
     'Integrating over concentric rings dA = 2 pi r dr gives I = 2 pi J_0 int_0^R (r - r^3 / R^2) dr = 2 pi J_0 [R^2 / 2 - R^2 / 4] = (1/2) pi R^2 J_0.',
     [
@@ -43,11 +43,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     ]),
   item(11, '11.1', 'SP2', 'moderate', 'calculate',
     'A steady 6.0 A current flows through two joined copper wires in series: Wire A has radius 2.0 mm and Wire B has radius 1.0 mm. What is the ratio of electron drift speed in Wire B to Wire A (v_{d,B} / v_{d,A})?',
-    '4.0 (scales inversely with r^2)',
+    '4.0',
     [
-      '2.0 (scales inversely with radius r)',
-      '1/4 (assumes wider wire flows faster)',
-      '1.0 (equal current means equal v_d)',
+      '2.0',
+      '1/4',
+      '1.0',
     ],
     'Series continuity requires equal current I = n e (pi r^2) v_d in both wires, so drift speed scales as 1 / r^2; halving radius quadruples drift speed to v_{d,B} / v_{d,A} = (2/1)^2 = 4.0.',
     [
@@ -59,9 +59,9 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     'A battery of emf 18 V and internal resistance r = 1.5 ohm drives an external resistor R = 7.5 ohm. What is the terminal voltage V_term measured across the battery terminals?',
     '15.0 V',
     [
-      '18.0 V (ignores internal voltage drop)',
-      '3.0 V (reports internal drop I r alone)',
-      '21.0 V (adds I r instead of subtracting)',
+      '18.0 V',
+      '3.0 V',
+      '21.0 V',
     ],
     'Circuit current is I = 18 / (7.5 + 1.5) = 2.0 A; terminal voltage is V_term = emf - I r = 18 - (2.0)(1.5) = 15.0 V (equal to I R = 2.0 * 7.5).',
     [
@@ -71,11 +71,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     ]),
   item(11, '11.2', 'SP2', 'moderate', 'calculate',
     'A real DC source has open-circuit terminal voltage 24 V and short-circuit current 8.0 A when its terminals are shorted directly. What maximum possible power can this source deliver to any external resistor R_load?',
-    '48 W (when R_load = 3.0 ohm)',
+    '48 W',
     [
-      '192 W (multiplies 24 V by 8.0 A)',
-      '96 W (forgets factor 4 in emf^2/(4r))',
-      '24 W (uses R_load = 6.0 ohm instead)',
+      '192 W',
+      '96 W',
+      '24 W',
     ],
     'Internal resistance is r = emf / I_sc = 24 / 8.0 = 3.0 ohm; by Maximum Power Transfer Theorem (R_load = r = 3.0 ohm), P_max = emf^2 / (4 r) = 576 / 12 = 48 W.',
     [
@@ -101,9 +101,9 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     'A straight cylindrical carbon rod of length L = 2.0 m and uniform cross-sectional area A = 4.0 x 10^-4 m^2 has position-dependent resistivity rho(x) = rho_0 (1 + x / L) with rho_0 = 2.0 x 10^-3 ohm m. What is its total end-to-end resistance R?',
     '15.0 ohm',
     [
-      '10.0 ohm (uses rho_0 constant everywhere)',
-      '20.0 ohm (uses maximum 2 rho_0 everywhere)',
-      '7.5 ohm (forgets length factor L = 2.0 m)',
+      '10.0 ohm',
+      '20.0 ohm',
+      '7.5 ohm',
     ],
     'Integrating thin slices in series yields R = (rho_0 / A) int_0^L (1 + x / L) dx = (rho_0 / A)(3 L / 2) = (2e-3 / 4e-4)(3.0) = 5 * 3.0 = 15.0 ohm.',
     [
@@ -127,11 +127,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     ]),
   item(11, '11.3', 'SP2', 'moderate', 'calculate',
     'A ductile aluminum wire of initial length L and resistance 12 ohm is stretched uniformly at constant volume until its new length is 3 L. What is its new resistance?',
-    '108 ohm (scales as L^2 at fixed volume)',
+    '108 ohm',
     [
-      '36 ohm (ignores cross-sectional thinning)',
-      '4.0 ohm (divides resistance by 3 instead)',
-      '324 ohm (scales resistance as L^3)',
+      '36 ohm',
+      '4.0 ohm',
+      '324 ohm',
     ],
     'Constant volume V = A L implies tripling L reduces cross-sectional area A to A / 3; therefore R_new = rho (3 L) / (A / 3) = 9 R_0 = 9(12) = 108 ohm.',
     [
@@ -143,9 +143,9 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     'Inside a uniform ohmic wire of resistivity rho = 2.5 x 10^-8 ohm m, a steady axial electric field E = 0.050 V/m drives current. What is the current density magnitude J inside the wire?',
     '2.0 x 10^6 A/m^2',
     [
-      '1.25 x 10^-9 A/m^2 (multiplies E by rho)',
-      '5.0 x 10^-7 A/m^2 (inverts J = E / rho)',
-      '2.0 x 10^4 A/m^2 (misplaces power of ten)',
+      '1.25 x 10^-9 A/m^2',
+      '5.0 x 10^-7 A/m^2',
+      '2.0 x 10^4 A/m^2',
     ],
     'Applying the microscopic vector Ohm relation E = rho J inside the uniform ohmic conductor solves directly to J = E / rho = 0.050 / (2.5 x 10^-8) = 2.0 x 10^6 A/m^2.',
     [
@@ -155,11 +155,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     ]),
   item(11, '11.4', 'SP2', 'moderate', 'calculate',
     'A balanced Wheatstone bridge connects four resistors: top-left 4 ohm, top-right 8 ohm, bottom-left 6 ohm, bottom-right 12 ohm, with a 5 ohm bridge resistor spanning the midpoints across a 12 V supply. What current flows through the center 5 ohm bridge resistor?',
-    '0.0 A (bridge midpoints share equal V)',
+    '0.0 A',
     [
-      '0.8 A (treats 5 ohm in parallel with 12 V)',
-      '1.2 A (divides 6 V by 5 ohm erroneously)',
-      '0.4 A (assumes unbalanced 2 V gap)',
+      '0.8 A',
+      '1.2 A',
+      '0.4 A',
     ],
     'Checking the resistance ratios gives 4 / 8 = 0.50 = 6 / 12, so both midpoints sit at identical potential 8.0 V (or 4.0 V depending on polarity) -> Delta V = 0 across the 5 ohm bridge resistor -> I = 0.0 A.',
     [
@@ -171,9 +171,9 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     'Two ideal batteries (15 V in series with 3.0 ohm, and 9.0 V in series with 6.0 ohm) both feed positive terminals into a common Node A connected to ground through a 6.0 ohm load resistor. Using Kirchhoff junction rule, what is the voltage V_A at Node A?',
     '9.75 V',
     [
-      '12.0 V (averages 15 V and 9 V directly)',
-      '7.50 V (drops the 9 V battery branch)',
-      '11.25 V (omits ground load branch 6 ohm)',
+      '12.0 V',
+      '7.50 V',
+      '11.25 V',
     ],
     'Writing KCL at Node A: (V_A - 15)/3 + (V_A - 9)/6 + V_A/6 = 0 -> multiplying by 6 gives 2(V_A - 15) + (V_A - 9) + V_A = 0 -> 4 V_A = 39 -> V_A = 9.75 V.',
     [
@@ -183,11 +183,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     ]),
   item(11, '11.4', 'SP2', 'moderate', 'calculate',
     'A symmetric resistor cube is wired from 12 identical 6.0 ohm resistors (one on each cube edge). By equipotential symmetry, what is the equivalent resistance between two diagonally opposite corners of the cube?',
-    '5.0 ohm ((5/6) R)',
+    '5.0 ohm',
     [
-      '6.0 ohm (claims single-edge R dominates)',
-      '18.0 ohm (adds three edges in series)',
-      '3.0 ohm (uses half of one edge R)',
+      '6.0 ohm',
+      '18.0 ohm',
+      '3.0 ohm',
     ],
     'Current splits equally into 3 edges (R/3), then 6 middle edges in parallel (R/6), then 3 exit edges in parallel (R/3), giving R_eq = (1/3 + 1/6 + 1/3) R = (5/6)(6.0) = 5.0 ohm.',
     [
@@ -211,11 +211,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     ]),
   item(11, '11.5', 'SP2', 'hard', 'calculate',
     'An RC charging circuit (V_0 = 20 V, R = 10 kOhm, C = 50 uF) closes its switch at t = 0 with C initially uncharged. At what time t does the instantaneous power delivered TO the capacitor P_C = i V_C reach its maximum?',
-    '0.50 ln(2) s (about 0.347 s, when V_C = 10 V)',
+    '0.50 ln(2) s',
     [
-      '0.00 s (when current i(t) is largest)',
-      '0.50 s (exactly one time constant tau)',
-      '1.00 s (at two time constants 2 tau)',
+      '0.00 s',
+      '0.50 s',
+      '1.00 s',
     ],
     'Here tau = R C = 0.50 s and P_C(t) = (V_0^2 / R) e^(-t/tau)(1 - e^(-t/tau)); maximizing u(1 - u) occurs at u = e^(-t/tau) = 1/2 (V_C = V_0 / 2 = 10 V), giving t = tau ln(2) = 0.50 ln(2) ~ 0.347 s.',
     [
@@ -225,11 +225,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     ]),
   item(11, '11.5', 'SP2', 'hard', 'calculate',
     'A circuit has a 24 V ideal battery in series with R_1 = 4.0 ohm feeding a parallel combination of R_2 = 12 ohm and an initially uncharged C = 50 uF capacitor. What is the effective charging time constant tau after the switch closes?',
-    '0.15 ms (using R_th = 3.0 ohm)',
+    '0.15 ms',
     [
-      '0.20 ms (uses series R_1 = 4.0 ohm alone)',
-      '0.60 ms (uses parallel R_2 = 12 ohm alone)',
-      '0.80 ms (adds R_1 + R_2 = 16 ohm)',
+      '0.20 ms',
+      '0.60 ms',
+      '0.80 ms',
     ],
     'Shorting the ideal 24 V battery places R_1 = 4 ohm and R_2 = 12 ohm IN PARALLEL across C, giving Thevenin resistance R_th = (4*12)/(4+12) = 3.0 ohm and tau = R_th C = (3.0)(50e-6) = 0.15 ms.',
     [
@@ -239,11 +239,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     ]),
   item(11, '11.5', 'SP2', 'moderate', 'calculate',
     'In the circuit above (24 V battery, series R_1 = 4.0 ohm, parallel R_2 = 12 ohm and initially uncharged C = 50 uF), what is the steady-state charge Q_inf stored on the capacitor as t approaches infinity?',
-    '900 uC (V_C approaches 18 V)',
+    '900 uC',
     [
-      '1200 uC (assumes V_C reaches full 24 V)',
-      '300 uC (uses R_1 voltage drop 6 V)',
-      '0 uC (claims steady-state open C holds 0)',
+      '1200 uC',
+      '300 uC',
+      '0 uC',
     ],
     'At steady state no current enters C, so R_1 and R_2 form a voltage divider with V_C(inf) = 24 * (12 / (4 + 12)) = 18 V; thus Q_inf = C V_C = (50 uF)(18 V) = 900 uC.',
     [
@@ -253,11 +253,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     ]),
   item(11, '11.5', 'SP2', 'hard', 'calculate',
     'A capacitor C = 20 uF initially charged to V_0 = 100 V discharges through a 500 ohm resistor (tau = 10 ms). How much thermal energy is dissipated in the resistor during the FIRST time constant (0 <= t <= tau)?',
-    '86.5 mJ (fraction 1 - e^-2 of U_0)',
+    '86.5 mJ',
     [
-      '63.2 mJ (uses charge fraction 1 - e^-1)',
-      '13.5 mJ (reports remaining energy at tau)',
-      '100 mJ (assumes 100% dissipates by tau)',
+      '63.2 mJ',
+      '13.5 mJ',
+      '100 mJ',
     ],
     'Initial energy is U_0 = (1/2)(20 uF)(100^2) = 100 mJ; at t = tau, V(tau) = V_0 e^-1 so remaining energy is U_0 e^-2 = 13.53 mJ, meaning 100(1 - e^-2) = 86.5 mJ has already turned to heat!',
     [
@@ -367,11 +367,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     ]),
   item(12, '12.2', 'SP2', 'moderate', 'calculate',
     'A flat rectangular coil of 50 turns, area 0.020 m^2, carrying current 3.0 A rotates freely in a uniform magnetic field B = 0.50 T from stable equilibrium (theta = 0) to unstable equilibrium (theta = 180 degrees). How much external work is required?',
-    '3.0 J (2 mu B)',
+    '3.0 J',
     [
-      '1.5 J (reports mu B from 0 to 90 deg)',
-      '0.0 J (claims static B does zero work)',
-      '0.06 J (forgets N = 50 turns in mu)',
+      '1.5 J',
+      '0.0 J',
+      '0.06 J',
     ],
     'Magnetic dipole moment is mu = N I A = 50(3.0)(0.020) = 3.0 A m^2; rotating from U(0) = -mu B = -1.5 J to U(180) = +mu B = +1.5 J requires external work Delta U = 2 mu B = 2(3.0)(0.50) = 3.0 J.',
     [
@@ -409,11 +409,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     ]),
   item(12, '12.3', 'SP2', 'hard', 'calculate',
     'A Helmholtz pair consists of two identical circular coils of radius R and N turns each carrying current I in the same sense, separated axially by distance R. What is the magnetic field magnitude at the exact midpoint (z = R / 2 from each coil)?',
-    '(8 / (5 sqrt(5))) (mu_0 N I / R)',
+    '(8 / (5 sqrt(5)))',
     [
-      'mu_0 N I / R (uses center of both coils)',
-      '(1 / (2 sqrt(2))) (mu_0 N I / R) (uses z = R)',
-      '(4 / (5 sqrt(5))) (mu_0 N I / R) (one coil)',
+      'mu_0 N I / R',
+      '(1 / (2 sqrt(2))) (mu_0 N I / R)',
+      '(4 / (5 sqrt(5))) (mu_0 N I / R)',
     ],
     'Each coil contributes B_1 = mu_0 N I R^2 / (2 (R^2 + R^2/4)^(3/2)) = (4 / (5 sqrt(5))) mu_0 N I / R; adding both identical reinforcing coils doubles this to (8 / (5 sqrt(5))) mu_0 N I / R (~ 0.7155 mu_0 N I / R).',
     [
@@ -423,11 +423,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     ]),
   item(12, '12.3', 'SP2', 'moderate', 'calculate',
     'Three long parallel wires lie in the xy-plane at x = 0 (carrying I_1 = +4 A out of page), x = 0.10 m (carrying I_2 = +2 A out of page), and x = 0.20 m (carrying I_3 = -4 A into page). What is the net magnetic force per unit length on the middle wire I_2?',
-    '3.2 x 10^-5 N/m toward negative x (left)',
+    '3.2 x 10^-5 N/m toward negative x',
     [
-      '0.0 N/m (claims outer wires cancel)',
+      '0.0 N/m',
       '1.6 x 10^-5 N/m toward negative x',
-      '3.2 x 10^-5 N/m toward positive x (right)',
+      '3.2 x 10^-5 N/m toward positive x',
     ],
     'Left wire (+4 A, parallel) ATTRACTS middle wire (+2 A) leftward with (mu_0)(4)(2)/(2 pi * 0.10) = 1.6e-5 N/m; right wire (-4 A, antiparallel) REPELS middle wire leftward with equal 1.6e-5 N/m; total is 3.2e-5 N/m leftward!',
     [
@@ -451,11 +451,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     ]),
   item(12, '12.4', 'SP2', 'hard', 'calculate',
     'A long solid cylindrical wire of radius R carries non-uniform axial current density J(r) = J_0 (r / R)^2 for 0 <= r <= R. What is the magnetic field ratio B(R / 2) / B(R)?',
-    '1/8 (0.125)',
+    '1/8',
     [
-      '1/2 (uses uniform current density J_0)',
-      '1/4 (uses linear density J_0 (r / R))',
-      '1/16 (forgets division by 2 pi r in Ampere)',
+      '1/2',
+      '1/4',
+      '1/16',
     ],
     'Integrating I_enc(r) = int_0^r J_0 (u/R)^2 (2 pi u du) scales strictly as r^4; dividing by 2 pi r gives B(r) proportional to r^3, so B(R/2) / B(R) = (1/2)^3 = 1/8.',
     [
@@ -493,11 +493,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     ]),
   item(12, '12.4', 'SP2', 'moderate', 'calculate',
     'An ideal toroidal coil has N = 600 turns, inner radius r_1 = 0.08 m, outer radius r_2 = 0.12 m, and current I = 2.0 A. What is the ratio of maximum magnetic field inside the toroid core to minimum magnetic field inside the core (B_max / B_min)?',
-    '1.50 (B_max at inner radius r_1 = 0.08 m)',
+    '1.50',
     [
-      '1.00 (assumes uniform field like solenoid)',
-      '2.25 (squares radius ratio (0.12/0.08)^2)',
-      '0.67 (places B_max at outer radius r_2)',
+      '1.00',
+      '2.25',
+      '0.67',
     ],
     'Inside a toroid Ampere law gives B(r) = mu_0 N I / (2 pi r), which peaks at the smallest radius r_1 = 0.08 m and is weakest at r_2 = 0.12 m; thus B_max / B_min = r_2 / r_1 = 0.12 / 0.08 = 1.50.',
     [
@@ -511,9 +511,9 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     'A long straight wire carrying steady current I lies in the plane of a rectangular loop of width w and height 3 a, with its near edge parallel to the wire at distance a and far edge at 4 a. What is the magnetic flux Phi_B through the loop?',
     '(mu_0 I w / (2 pi)) ln(4)',
     [
-      '(mu_0 I w / (2 pi)) ln(3) (uses width 3 a)',
-      '(mu_0 I w / (2 pi)) (3/4) (uses uniform B)',
-      '(mu_0 I w / (2 pi)) ln(2) (halves ratio)',
+      '(mu_0 I w / (2 pi)) ln(3)',
+      '(mu_0 I w / (2 pi)) (3/4)',
+      '(mu_0 I w / (2 pi)) ln(2)',
     ],
     'Integrating B(r) = mu_0 I / (2 pi r) across thin strips w dr from r = a to r = 4 a yields Phi_B = (mu_0 I w / (2 pi)) int_a^{4a} dr / r = (mu_0 I w / (2 pi)) ln(4).',
     [
@@ -523,11 +523,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     ]),
   item(13, '13.1', 'SP2', 'moderate', 'calculate',
     'A non-uniform magnetic field B(x) = 2.0 x^2 T (+z) passes through a flat square loop spanning 0 <= x <= 0.50 m and 0 <= y <= 0.50 m in the xy-plane. What is the total magnetic flux through the square?',
-    '1/24 Wb (about 0.0417 Wb)',
+    '1/24 Wb',
     [
-      '0.125 Wb (uses peak field B(0.5) * area)',
-      '1/12 Wb (drops 1/3 integral factor)',
-      '1/16 Wb (uses midpoint B(0.25) * area)',
+      '0.125 Wb',
+      '1/12 Wb',
+      '1/16 Wb',
     ],
     'Integrating vertical strips dA = 0.50 dx gives Phi_B = int_0^{0.5} (2.0 x^2)(0.50 dx) = [x^3 / 3]_0^{0.5} = (1/8) / 3 = 1/24 Wb ~ 0.0417 Wb.',
     [
@@ -537,11 +537,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     ]),
   item(13, '13.1', 'SP2', 'moderate', 'calculate',
     'A circular loop of radius R = 0.20 m rotates at constant angular frequency omega = 25 rad/s about a diameter perpendicular to a uniform magnetic field B = 0.40 T. What is the peak induced emf magnitude in a single turn?',
-    '0.40 pi V (about 1.26 V)',
+    '0.40 pi V',
     [
-      '0.050 pi V (omits angular speed omega)',
-      '0.80 pi V (doubles area pi R^2)',
-      '0.20 pi V (inserts spurious factor 1/2)',
+      '0.050 pi V',
+      '0.80 pi V',
+      '0.20 pi V',
     ],
     'Flux is Phi_B(t) = B (pi R^2) cos(omega t), so peak induced emf is emf_max = B A omega = (0.40)(pi * 0.04)(25) = 0.40 pi ~ 1.26 V.',
     [
@@ -553,9 +553,9 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     'A single circular loop of area A = 0.25 m^2 and resistance R = 2.0 ohm sits perpendicular to a decaying magnetic field B(t) = 0.80 e^(-5 t) T for t >= 0. What total electric charge Q_tot circulates around the loop from t = 0 to infinity?',
     '0.10 C',
     [
-      '0.50 C (multiplies flux by decay rate 5)',
-      '0.20 C (forgets to divide by R = 2.0 ohm)',
-      '0.02 C (divides by decay rate 5 twice)',
+      '0.50 C',
+      '0.20 C',
+      '0.02 C',
     ],
     'By Faraday law Q_tot = int_0^inf (|dPhi_B/dt| / R) dt = |Delta Phi_B| / R = (0.80 * 0.25 - 0) / 2.0 = 0.20 / 2.0 = 0.10 C (strictly independent of decay constant 5 s^-1!).',
     [
@@ -579,11 +579,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     ]),
   item(13, '13.2', 'SP2', 'hard', 'calculate',
     'A conducting rod of length L = 0.60 m pivots about one end at constant angular speed omega = 20 rad/s in a uniform perpendicular magnetic field B = 0.50 T. What potential difference exists between the center midpoint (r = L/2) and the outer tip (r = L)?',
-    '1.35 V (3/4 of total 1.80 V emf)',
+    '1.35 V',
     [
-      '0.90 V (assumes uniform V drop along rod)',
-      '1.80 V (reports full pivot-to-tip emf)',
-      '0.45 V (reports inner pivot-to-mid emf)',
+      '0.90 V',
+      '1.80 V',
+      '0.45 V',
     ],
     'Integrating v(r) B dr = omega B r dr from L/2 to L gives (1/2) B omega (L^2 - L^2/4) = (3/8) B omega L^2 = (3/8)(0.50)(20)(0.36) = 1.35 V (three-quarters of the full 1.80 V!).',
     [
@@ -635,11 +635,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     ]),
   item(13, '13.3', 'SP2', 'moderate', 'calculate',
     'A uniform cylindrical magnetic field region of radius R = 0.30 m ramps at dB/dt = 2.0 T/s. An electron (charge -e) is momentarily at rest at r = 0.30 m on the boundary. What initial electrostatic-equivalent force magnitude F = e E acts on it?',
-    '4.8 x 10^-20 N (tangent to boundary)',
+    '4.8 x 10^-20 N',
     [
-      '9.6 x 10^-20 N (drops factor 1/2 in E)',
-      '0.0 N (claims magnetic field pushes v=0)',
-      '2.4 x 10^-20 N (divides by 4 instead of 2)',
+      '9.6 x 10^-20 N',
+      '0.0 N',
+      '2.4 x 10^-20 N',
     ],
     'At r = R = 0.30 m, induced tangential electric field is E = (R/2)|dB/dt| = (0.15)(2.0) = 0.30 V/m, exerting force F = e E = (1.6 x 10^-19)(0.30) = 4.8 x 10^-20 N.',
     [
@@ -649,11 +649,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     ]),
   item(13, '13.4', 'SP2', 'moderate', 'calculate',
     'An ideal solenoid has self-inductance L_0. If its total number of turns N is doubled (2 N) AND its length l is doubled (2 l) while its cross-sectional area A stays fixed, what is its new self-inductance L_new?',
-    '2 L_0 (doubles because L = mu_0 N^2 A / l)',
+    '2 L_0',
     [
-      '4 L_0 (tracks N^2 while ignoring 2 l)',
-      '1 L_0 (claims constant n = N/l fixes L)',
-      '0.5 L_0 (inverts N^2 and l scaling)',
+      '4 L_0',
+      '1 L_0',
+      '0.5 L_0',
     ],
     'Using L = mu_0 N^2 A / l = mu_0 n^2 A l, doubling both N and l keeps turn density n = N / l constant while doubling volume A l, so L_new = (2^2 / 2) L_0 = 2 L_0.',
     [
@@ -665,9 +665,9 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     'A long coaxial cable of length l has inner wire radius a and outer sheath radius b, carrying opposite current I. Neglecting interior wire flux, what is its self-inductance per unit length L / l?',
     '(mu_0 / (2 pi)) ln(b / a)',
     [
-      '(mu_0 / (4 pi)) ln(b / a) (adds factor 1/2)',
-      '(mu_0 / (2 pi)) (b - a) / a (skips log)',
-      'mu_0 (b^2 - a^2) / a^2 (uses solenoid)',
+      '(mu_0 / (4 pi)) ln(b / a)',
+      '(mu_0 / (2 pi)) (b - a) / a',
+      'mu_0 (b^2 - a^2) / a^2',
     ],
     'Magnetic flux between a and b per unit length is Phi_B / l = int_a^b (mu_0 I / (2 pi r)) dr = (mu_0 I / (2 pi)) ln(b / a), dividing by I gives L / l = (mu_0 / (2 pi)) ln(b / a).',
     [
@@ -719,11 +719,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     ]),
   item(13, '13.5', 'SP2', 'moderate', 'calculate',
     'In a simple series LR growth circuit (emf = 20 V, R = 10 ohm, L = 0.50 H), at what time t does the instantaneous rate of magnetic energy storage dU_L/dt reach its maximum value?',
-    '0.050 ln(2) s (about 0.0347 s, when I = 1.0 A)',
+    '0.050 ln(2) s',
     [
-      '0.000 s (when V_L = 20 V is largest)',
-      '0.050 s (at one full time constant tau)',
-      'infinity (when I = 2.0 A is largest)',
+      '0.000 s',
+      '0.050 s',
+      'infinity',
     ],
     'Here tau = L / R = 0.050 s and dU_L/dt = I V_L = (emf^2 / R)(1 - e^(-t/tau)) e^(-t/tau), which peaks at e^(-t/tau) = 1/2 (I = I_max / 2 = 1.0 A), giving t = tau ln(2) = 0.050 ln(2) ~ 0.0347 s.',
     [
@@ -735,9 +735,9 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     'A series LR circuit has emf = 15 V, R = 5.0 ohm, and L = 0.25 H. At the instant when the circuit current is I = 1.8 A during growth, what is the current rate of change dI/dt?',
     '24 A/s',
     [
-      '60 A/s (uses full 15 V across inductor)',
-      '36 A/s (uses resistor drop 9.0 V in L)',
-      '12 A/s (divides 6.0 V by 0.50 instead)',
+      '60 A/s',
+      '36 A/s',
+      '12 A/s',
     ],
     'Kirchhoff loop rule gives emf - I R = L dI/dt -> 15 - (1.8)(5.0) = 6.0 V = (0.25 H)(dI/dt) -> dI/dt = 6.0 / 0.25 = 24 A/s.',
     [
@@ -761,11 +761,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     ]),
   item(13, '13.6', 'SP2', 'moderate', 'calculate',
     'In an ideal oscillating LC circuit, at an instant when the capacitor holds 60% of its maximum charge (q = 0.60 Q_max), what fraction of the total circuit energy is currently stored in the INDUCTOR magnetic field?',
-    '64% (0.64 U_tot)',
+    '64%',
     [
-      '40% (subtracts 0.60 linearly from 1)',
-      '36% (reports capacitor energy fraction)',
-      '80% (reports current fraction I / I_max)',
+      '40%',
+      '36%',
+      '80%',
     ],
     'Capacitor energy fraction is U_C / U_tot = (q / Q_max)^2 = 0.60^2 = 0.36 (36%); by conservation of LC energy, the remaining 1 - 0.36 = 0.64 (64%) resides in the inductor magnetic field.',
     [
@@ -775,11 +775,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U11_U13 = [
     ]),
   item(13, '13.6', 'SP2', 'hard', 'calculate',
     'A circular parallel-plate capacitor of plate radius R = 0.10 m is being charged by a steady wire current I = 5.0 A. Inside the gap between the plates at radial distance r = R / 2 = 0.05 m from the central axis, what is the induced magnetic field magnitude B(r)?',
-    '5.0 x 10^-6 T (half of edge field B(R))',
+    '5.0 x 10^-6 T',
     [
-      '0.0 T (claims zero real current in gap)',
-      '1.0 x 10^-5 T (uses full I at r = 0.05 m)',
-      '2.5 x 10^-6 T (scales B as (r / R)^2)',
+      '0.0 T',
+      '1.0 x 10^-5 T',
+      '2.5 x 10^-6 T',
     ],
     'Uniform displacement current density inside the gap gives enclosed I_d(r) = I (r / R)^2 = 5.0(1/4) = 1.25 A; Ampere-Maxwell law gives B(r) = mu_0 I_d(r) / (2 pi r) = (2e-7)(1.25)/(0.05) = 5.0 x 10^-6 T (scaling linearly with r).',
     [

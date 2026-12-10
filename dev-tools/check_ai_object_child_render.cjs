@@ -104,6 +104,13 @@ const upstreamSafe = (expr) => UPSTREAM_COERCED.some((re) => re.test(expr));
 const NON_AI_SOURCES = [/importPreview/, /\berrors\b/];
 const nonAiSource = (expr) => NON_AI_SOURCES.some((re) => re.test(expr));
 
+// Objects that MERGE raw model output, so a field name normalised elsewhere in
+// the file does not make them safe. The glossary's mergedPhonics.syllables can be
+// phonicsData.data.syllables straight from the model, while `syllables` is also
+// a normalised field of glossary entries (sylParts).
+const RAW_AI_MERGES = [/\bmergedPhonics\./];
+const rawAiMerge = (expr) => RAW_AI_MERGES.some((re) => re.test(expr));
+
 // NUMERIC fields are a different failure mode and must NOT be text-coerced: the
 // level-check rubric uses `data.score` in arithmetic (`(data.score + 5) / 10`)
 // before rendering it, so a non-number degrades to a NaN width — visibly wrong,
@@ -251,7 +258,7 @@ function scanFile(rel) {
       if (identCoerced || typeofFiltered(line2)) continue;
       if (upstreamSafe(arrayExpr)) continue;
       if (nonAiSource(arrayExpr)) continue;
-      if (leafNormalized(arrayExpr)) continue;
+      if (leafNormalized(arrayExpr) && !rawAiMerge(arrayExpr)) continue;
       hits.push({ file: rel, line: i + 1, kind: 'list-child', expr: ident, near: line.trim().slice(0, 110) });
     }
   });

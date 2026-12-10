@@ -35,7 +35,7 @@ describe('Road Ready zn34: drivers moved away from the learner at the start are 
     // already clear: unchanged
     expect(RR.rrClearSpawnStation(world, [bus, car], car, 39.21 - need - 0.5, -1)).toBe(39.21 - need - 0.5);
     // the safe-start pass uses it for both the same-direction and the oncoming move
-    expect(src.includes('pushedStation = rrClearSpawnStation(infiniteWorldRef.current, trafficRef.current, t, pushedStation, stationDelta >= 0 ? 1 : -1);')).toBe(true);
-    expect(src.includes('opposingStation = rrClearSpawnStation(infiniteWorldRef.current, trafficRef.current, t, opposingStation, safeStartPlayerDirection);')).toBe(true);
+    expect(src.includes('pushedStation = rrClearSpawnStation(infiniteWorldRef.current, trafficRef.current, _rrItem, pushedStation, stationDelta >= 0 ? 1 : -1);')).toBe(true);
+    expect(src.includes('opposingStation = rrClearSpawnStation(infiniteWorldRef.current, trafficRef.current, _rrItem, opposingStation, safeStartPlayerDirection);')).toBe(true);
   });
 });

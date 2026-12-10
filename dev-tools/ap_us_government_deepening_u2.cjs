@@ -207,8 +207,8 @@ module.exports = [
     rationale: 'When Congress adjourns within ten days (excluding Sundays) of sending a bill to the president and the president does not sign it, the measure fails by pocket veto and cannot be overridden without restarting the legislative process.',
     choiceRationales: [
       'A bill becomes law without signature after ten days only if Congress remains in session, not when adjournment prevents its return.',
-      'The Supreme Court plays no role in enacting or breaking ties on unsigned legislation.',
-      'Pocket vetoes cannot be overridden; the next Congress must draft, pass, and present the bill anew.',
+      'The Supreme Court has no role in enacting legislation or breaking ties over unsigned bills; under Article I, an unsigned bill\'s fate depends on whether Congress is in session when the ten-day window ends.',
+      'No automatic override vote exists: an override applies only to a bill the president returns with objections, and a bill that was never returned cannot carry over to be voted on by the next Congress.',
       'When Congress adjourns within ten days (excluding Sundays) of sending a bill to the president and the president does not sign it, the measure fails by pocket veto and cannot be overridden without restarting the legislative process.'
     ]
   },
@@ -236,7 +236,7 @@ module.exports = [
       'Article II requires Senate confirmation for federal judges—whose lifetime tenure amplifies the stakes of confirmation—whereas personal White House Office advisers like the chief of staff serve at the president\'s pleasure without Senate confirmation.',
       'The House does not confirm judges, and White House Office aides do not require a three-fourths vote of Congress.',
       'This reverses tenure: Article III federal judges hold office during good behavior (effectively life), while White House staff serve at the president\'s discretion.',
-      'The president—not senators—nominates cabinet officers and appoints White House aides.'
+      'The president, not the Senate, chooses nominees; senators only confirm or reject certain nominees after the president names them, and nothing requires selection before the president takes office.'
     ]
   },
   {
@@ -258,10 +258,10 @@ module.exports = [
     answerIndex: 1,
     rationale: 'Although the high two-thirds Senate conviction bar makes removal rare, the impeachment process still operates as an ultimate constitutional sanction with severe reputational and political consequences, working alongside judicial review, congressional oversight, and electoral accountability.',
     choiceRationales: [
-      'The Supreme Court has no constitutional authority to remove a sitting president from office.',
+      'No court can remove a president; the Constitution gives removal power only to Congress, through House impeachment followed by conviction by two-thirds of the Senate.',
       'Although the high two-thirds Senate conviction bar makes removal rare, the impeachment process still operates as an ultimate constitutional sanction with severe reputational and political consequences, working alongside judicial review, congressional oversight, and electoral accountability.',
       'A House majority only impeaches (formally charges) an official; removal requires conviction by two-thirds of the Senate.',
-      'State governors have no constitutional authority to remove federal executive officials.'
+      'State governors have no constitutional power to remove federal officials; the only route to removing a president for misconduct is House impeachment followed by Senate conviction.'
     ]
   },
 
@@ -285,10 +285,10 @@ module.exports = [
     answerIndex: 2,
     rationale: 'Hamilton argued in Federalist No. 70 that a unitary executive delivers decision, activity, secrecy, and dispatch, while preventing officials from hiding responsibility behind a divided council.',
     choiceRationales: [
-      'Hamilton did not claim a single executive bypasses Congress\'s power of the purse under Article I.',
-      'Executive actions remain subject to statutory and constitutional review by the federal judiciary.',
+      'Hamilton\'s case for energy in the executive never freed the president from Congress\'s power of the purse; under Article I, money is spent only through appropriations made by law.',
+      'A unitary executive does not shield executive actions from the courts; orders and regulations can be challenged and struck down when they exceed statutory or constitutional limits.',
       'Hamilton argued in Federalist No. 70 that a unitary executive delivers decision, activity, secrecy, and dispatch, while preventing officials from hiding responsibility behind a divided council.',
-      'Separated elections routinely produce divided government even with a single president.'
+      'Presidents and members of Congress are elected separately, so divided government is common; having one executive cannot guarantee a friendly majority in either chamber.'
     ]
   },
   {
@@ -311,8 +311,8 @@ module.exports = [
     rationale: 'While executive orders allow presidents to direct federal administration without waiting for new statutes, they remain bound by existing law and the Constitution, subject to judicial review, congressional override, and unilateral repeal by future presidents.',
     choiceRationales: [
       'Executive orders do not carry an automatic thirty-day expiration clause; they remain in force until revoked, superseded, or invalidated.',
-      'State governors have no constitutional role in ratifying federal executive orders.',
-      'Federal courts routinely review executive orders to determine whether they exceed statutory or constitutional limits.',
+      'State governors have no constitutional role in approving federal executive orders, which take effect on presidential authority; ratification by states applies to constitutional amendments, not presidential directives.',
+      'Federal courts routinely review executive orders and can block those that exceed the president\'s statutory or constitutional authority, as in Youngstown Sheet & Tube Co. v. Sawyer (1952).',
       'While executive orders allow presidents to direct federal administration without waiting for new statutes, they remain bound by existing law and the Constitution, subject to judicial review, congressional override, and unilateral repeal by future presidents.'
     ]
   },
@@ -338,7 +338,7 @@ module.exports = [
     rationale: 'Although digital tools let presidents bypass traditional gatekeepers and mobilize supporters rapidly, selective media exposure and high polarization mean presidential appeals rarely shift opposition partisans enough to force rival lawmakers to switch votes.',
     choiceRationales: [
       'Although digital tools let presidents bypass traditional gatekeepers and mobilize supporters rapidly, selective media exposure and high polarization mean presidential appeals rarely shift opposition partisans enough to force rival lawmakers to switch votes.',
-      'Presidents routinely advocate for pending legislation in speeches, interviews, and online posts without statutory prohibition.',
+      'No statute stops presidents from discussing pending bills; going public to pressure Congress is a standard presidential strategy, so the limits on its success come from the audience, not the law.',
       'Opposition parties regularly deliver televised responses to the State of the Union and publicly contest presidential messaging.',
       'Social media reach is shaped by user choices and algorithms rather than geographic bans tied to Electoral College outcomes.'
     ]
@@ -365,7 +365,7 @@ module.exports = [
       'Presidents communicate publicly more frequently than ever; the data show a shift in channels rather than a retreat to congressional reports.',
       'As cable and digital platforms fragmented the national audience, presidents lost the near-universal live broadcast reach of the mid-twentieth century and adapted by targeting narrower groups across streaming, podcasts, and short-form social media.',
       'A drop from 65 percent to 22 percent demonstrates erosion—not growth—of broadcast networks\' monopoly over presidential audiences.',
-      'Neither the Constitution nor the FCC requires prior clearance of presidential communications.'
+      'Neither the Constitution nor any FCC rule requires prior approval of presidential messages; such a rule would raise prior-restraint concerns, and the data describe audience changes, not new legal limits.'
     ]
   },
 
@@ -390,7 +390,7 @@ module.exports = [
     rationale: 'Hamilton argued in Federalist No. 78 that courts must uphold the supreme Constitution over contrary statutes; Marshall applied that principle in Marbury v. Madison by striking down a section of the Judiciary Act of 1789 that conflicted with Article III.',
     choiceRationales: [
       'Both Hamilton and Marshall explicitly rejected legislative supremacy over the Constitution, placing constitutional interpretation within the judiciary\'s duty.',
-      'Hamilton specifically defended tenure during good behavior—insulation from recall or electoral swings—to preserve judicial independence.',
+      'Hamilton defended tenure during good behavior in Federalist No. 78 precisely to insulate judges from popular pressure, and Marshall\'s Court never proposed recall elections for federal judges.',
       'Hamilton argued in Federalist No. 78 that courts must uphold the supreme Constitution over contrary statutes; Marshall applied that principle in Marbury v. Madison by striking down a section of the Judiciary Act of 1789 that conflicted with Article III.',
       'Marshall actually ruled the opposite in Marbury: Congress could not expand the Supreme Court\'s original jurisdiction beyond Article III\'s text.'
     ]
@@ -468,7 +468,7 @@ module.exports = [
     choiceRationales: [
       'Senate cloture rules govern legislative floor debate rather than judicial adherence to or departure from legal precedent.',
       'In Brown v. Board of Education, the Supreme Court explicitly rejected the long-standing Plessy v. Ferguson precedent, demonstrating that stare decisis can yield when a prior constitutional interpretation is fundamentally unjust and incompatible with the Fourteenth Amendment.',
-      'The War Powers Resolution reflects legislative-executive conflict over military authority rather than judicial stare decisis.',
+      'The War Powers Resolution (1973) was a law passed over Nixon\'s veto to limit presidential war-making; it reflects a legislative-executive conflict, not a court abandoning its own earlier precedent.',
       'A constitutional amendment alters the constitutional text through Article V rather than a judicial decision overturning precedent.'
     ]
   },
@@ -518,9 +518,9 @@ module.exports = [
     answerIndex: 3,
     rationale: 'As Hamilton noted in Federalist No. 78, the judiciary lacks direct enforcement power; therefore, durable compliance with controversial rulings depends heavily on perceived legitimacy and support from executive officials, legislatures, and the public.',
     choiceRationales: [
-      'Supreme Court decisions bind federal and state officials immediately without consent from state attorneys general.',
+      'Supreme Court rulings bind state officials under the Supremacy Clause without any state consent; the difficulty lies in practical compliance, not in a legal requirement of approval from the states.',
       'The Court has no independent police or military force; enforcement relies on the executive branch and lower courts.',
-      'Constitutional rulings do not expire after two years or depend on congressional reauthorization.',
+      'Constitutional rulings remain in force until the Court itself overrules them or the Constitution is amended; nothing makes a ruling lapse or depend on congressional reauthorization.',
       'As Hamilton noted in Federalist No. 78, the judiciary lacks direct enforcement power; therefore, durable compliance with controversial rulings depends heavily on perceived legitimacy and support from executive officials, legislatures, and the public.'
     ]
   },
@@ -547,7 +547,7 @@ module.exports = [
     choiceRationales: [
       'Although ordinary statutes cannot simply cancel a constitutional interpretation, Congress can draft a modified law meeting constitutional standards, propose an Article V amendment with three-fourths state ratification, or reshape future jurisprudence through Senate confirmation of nominees.',
       'A nonbinding House resolution has no legal force and cannot override a Supreme Court constitutional ruling.',
-      'Article III protects federal judges during good behavior; presidents cannot fire justices over unpopular decisions.',
+      'Article III gives federal judges tenure during good behavior, so a president cannot fire a justice over a decision; justices can be removed only through impeachment and Senate conviction.',
       'Article III directly establishes one Supreme Court, and state governors have no authority to abolish it.'
     ]
   },
@@ -572,8 +572,8 @@ module.exports = [
     choiceRationales: [
       'Impeachment targets official misconduct rather than ordinary disagreements over statutory interpretation, and no justices were removed.',
       'When a court bases its ruling on statutory interpretation rather than the Constitution, Congress can directly respond by passing clarifying legislation that amends the statute\'s text.',
-      'Congress changed the underlying environmental law rather than removing federal courts\' appellate jurisdiction.',
-      'The scenario shows legislative amendment of a statute, not executive refusal to obey a court order.'
+      'Congress here rewrote the environmental statute itself; jurisdiction stripping would instead limit which cases federal courts may hear, and Congress did not abolish or restrict any courts.',
+      'Nothing in the scenario involves the president defying the Court; the response came from Congress passing new statutory language, a legislative action rather than an executive refusal to comply.'
     ]
   },
 
@@ -597,10 +597,10 @@ module.exports = [
     answerIndex: 2,
     rationale: 'The Pendleton Act launched the modern merit-based civil service, replacing political patronage with competitive examinations and professional qualifications to build technical competence and continuity in federal administration.',
     choiceRationales: [
-      'Federal agency heads remain appointed rather than popularly elected.',
+      'Agency heads are still appointed by the president, often with Senate confirmation; the Pendleton Act changed how many lower-level federal employees were hired, not how leaders are chosen.',
       'Cabinet departments remained central to federal administration; the Pendleton Act reformed hiring practices within the bureaucracy rather than privatizing it.',
       'The Pendleton Act launched the modern merit-based civil service, replacing political patronage with competitive examinations and professional qualifications to build technical competence and continuity in federal administration.',
-      'Congress retained its constitutional power of the purse over federal agencies after the Pendleton Act.'
+      'The Pendleton Act did nothing to Congress\'s power of the purse, which Article I keeps; agencies still depend on annual appropriations, not on self-funding through fines.'
     ]
   },
   {
@@ -622,8 +622,8 @@ module.exports = [
     answerIndex: 3,
     rationale: 'An iron triangle consists of a stable, mutually beneficial alliance among a congressional committee or subcommittee, an executive agency, and an organized interest group working closely on a specialized policy domain.',
     choiceRationales: [
-      'Constitutional conventions propose constitutional amendments under Article V rather than coordinating routine regulatory licensing.',
-      'The scenario depicts close, durable cooperation among the three institutional actors rather than partisan gridlock.',
+      'A constitutional convention would propose amendments under Article V, while this scenario shows ongoing policy coordination among legislators, regulators, and lobbyists over spectrum licensing.',
+      'Gridlock means the actors cannot agree, but this scenario describes years of close, quiet cooperation; divided government also refers to party control of institutions, which the scenario never mentions.',
       'No federal court or constitutional litigation is involved; the interaction occurs among legislators, regulators, and lobbyists.',
       'An iron triangle consists of a stable, mutually beneficial alliance among a congressional committee or subcommittee, an executive agency, and an organized interest group working closely on a specialized policy domain.'
     ]
@@ -676,7 +676,7 @@ module.exports = [
     choiceRationales: [
       'Treaty ratification belongs exclusively to the Senate under Article II and concerns international agreements, not domestic EPA water standards.',
       'When Congress sets broad statutory objectives and an agency conducts notice-and-comment rulemaking to establish binding numerical standards, the agency is exercising delegated discretionary and rulemaking authority.',
-      'Original jurisdiction over state-versus-state disputes belongs to the U.S. Supreme Court, not an executive agency.',
+      'Original jurisdiction over disputes between states belongs to the U.S. Supreme Court, not to an executive agency, and no state-versus-state dispute appears in this rulemaking scenario.',
       'Executive clemency is a presidential pardon power for federal offenses and is unrelated to setting environmental health standards.'
     ]
   },
@@ -702,9 +702,9 @@ module.exports = [
     rationale: 'Congress controls funding, statutory authority, confirmation, and oversight hearings, whereas presidents shape direction through appointments and OMB budget review—though staggered terms and for-cause removal protections insulate independent regulatory commissions from abrupt firing.',
     choiceRationales: [
       'Presidents generally face statutory "for-cause" removal restrictions on independent commissions, and Congress directly controls agency appropriations.',
-      'This reverses branch tools: presidents issue executive orders, while congressional committees hold subpoena-backed oversight hearings.',
+      'This swaps the branches\' tools: only presidents issue executive orders, and Congress cannot remove agency leaders that way, while subpoena-backed hearings are a congressional committee power, not a presidential one.',
       'Congress controls funding, statutory authority, confirmation, and oversight hearings, whereas presidents shape direction through appointments and OMB budget review—though staggered terms and for-cause removal protections insulate independent regulatory commissions from abrupt firing.',
-      'Independent commissions remain subject to congressional budgets, oversight hearings, presidential nominations, and judicial review.'
+      'Creating an independent commission does not end accountability: Congress still writes its statute, sets its budget and holds hearings, the president nominates its members, and courts review its rules.'
     ]
   },
   {
@@ -727,7 +727,7 @@ module.exports = [
     rationale: 'Subpoenaing agency officials for public testimony and conditioning appropriations on corrective action exemplify congressional oversight and the power of the purse used to hold the federal bureaucracy accountable.',
     choiceRationales: [
       'The action is taken by a House committee rather than a court and addresses administrative delays rather than judicial precedent.',
-      'Investigating performance failures and conditioning agency funds is oversight, not distributing political patronage jobs.',
+      'Patronage means handing government jobs to political supporters; here the committee is investigating claim delays and attaching funding conditions, which is oversight and the power of the purse, not hiring.',
       'The House does not have a filibuster, and the committee is actively using hearings and funding levers to improve performance.',
       'Subpoenaing agency officials for public testimony and conditioning appropriations on corrective action exemplify congressional oversight and the power of the purse used to hold the federal bureaucracy accountable.'
     ]
@@ -754,8 +754,8 @@ module.exports = [
     rationale: 'Under divided government, Madison\'s overlapping checks make sweeping legislation harder to pass without bipartisan compromise, encouraging presidents to use executive actions that then face scrutiny through congressional oversight and federal lawsuits.',
     choiceRationales: [
       'Under divided government, Madison\'s overlapping checks make sweeping legislation harder to pass without bipartisan compromise, encouraging presidents to use executive actions that then face scrutiny through congressional oversight and federal lawsuits.',
-      'Congress continues legislating throughout divided government; nothing in the Constitution suspends its authority.',
-      'Bureaucratic agencies continue executing duly enacted statutes regardless of whether government is unified or divided.',
+      'No constitutional rule pauses Congress under divided government; it keeps meeting and passing laws, though sweeping bills become harder to pass without compromise between the chambers and the president.',
+      'Agencies keep carrying out existing statutes no matter which party controls each branch; divided government slows new legislation but does not switch off enforcement of laws already on the books.',
       'Only Congress holds the constitutional power to appropriate federal funds; the Supreme Court never drafts or enacts budgets.'
     ]
   },
@@ -780,8 +780,8 @@ module.exports = [
     choiceRationales: [
       'The Supreme Court does not pre-approve agency rules; courts review regulations only when challenged in actual legal disputes.',
       'Even with substantial bureaucratic discretion, Congress remains central to policymaking because every agency operates under congressional statutes and appropriations and remains subject to oversight hearings, confirmation checks, and statutory override.',
-      'Cabinet secretaries routinely testify before congressional committees on budgets, policy execution, and oversight inquiries.',
-      'Presidents may remove cabinet secretaries unilaterally without needing a joint resolution from Congress.'
+      'Confirmation does not end a secretary\'s duty to Congress; confirmed cabinet secretaries regularly testify before committees on budgets and policy, which is one of the oversight tools that keeps Congress central.',
+      'Presidents can fire cabinet secretaries on their own, with no vote of Congress; the rebuttal to the critic rests on Congress\'s statutes, funding, confirmation and oversight, not on a removal veto.'
     ]
   }
 ];

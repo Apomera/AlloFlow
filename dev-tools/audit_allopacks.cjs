@@ -130,7 +130,7 @@ for (const f of files) {
     const text = String(reading.data).toLowerCase();
     for (const g of glossary.data) {
       const t = g.term.toLowerCase();
-      if (new RegExp('\\*\\*[^*]*' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').slice(0, Math.max(4, t.length - 2)) + '[^*]*\\*\\*').test(text)) bolded++;
+      if (new RegExp('\\*\\*[^*]*' + t.slice(0, Math.max(4, t.length - 2)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[^*]*\\*\\*').test(text)) bolded++;
       else missing.push(g.term);
     }
     if (missing.length > Math.ceil(glossary.data.length / 3)) flags.push(`only ${bolded}/${glossary.data.length} glossary terms bolded in reading (missing: ${missing.slice(0, 4).join(', ')}${missing.length > 4 ? '…' : ''})`);

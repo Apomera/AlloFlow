@@ -20,8 +20,9 @@ describe('BirdLab shared woodland residents',()=>{
       const shared=['mourningDove','grouse','blueJay','northernCardinal','darkEyedJunco','tuftedTitmouse','easternTowhee','americanGoldfinch','easternBluebird','whiteThroatedSparrow','chippingSparrow','americanTreeSparrow','hermitThrush','purpleFinch'];
       // The American tree sparrow is built with the rest but is away until winter.
       const present=shared.filter(id=>id!=='americanTreeSparrow');
-      // The robin and chickadee lead, built from their factory species.
-      expect(calls).toEqual(['americanRobin','blackCappedChickadee',...shared].map(id=>[id,quality]));
+      // The robin and chickadee lead, built from their factory species. Second robin
+      // and cardinal models, the spring rival males, come last and are never subjects.
+      expect(calls).toEqual(['americanRobin','blackCappedChickadee',...shared,'americanRobin','northernCardinal'].map(id=>[id,quality]));
       expect(wildlife.isShared('robin')).toBe(true);expect(wildlife.isShared('chickadee')).toBe(true);
       expect(wildlife.snapshot().map(b=>b.id)).toEqual(['robin','chickadee',...present]);
       expect(wildlife.getFocus('americanTreeSparrow',new THREE.Vector3())).toBeNull();

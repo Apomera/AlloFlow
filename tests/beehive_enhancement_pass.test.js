@@ -2270,8 +2270,8 @@ describe('phase 14 (candidate17): complete inspector SVG schematics, 3D physiolo
       gardenBonus: 10,
       inDearth: false,
     });
-    expect(strokeHistory).toContain('rgba(253,224,71,0.46)');
-    expect(fillHistory).toContain('#fef08a');
+    expect(strokeHistory).toContain('rgba(253,224,71,0.52)'); // 1f75aef80a: ring alpha 0.46 -> 0.52
+    expect(fillHistory).toContain('#fffbeb'); // 1f75aef80a: droplet glint #fef08a -> #fffbeb
     expect(strokeHistory).not.toContain('rgba(251,113,133,0.68)');
 
     fillHistory.length = 0;
@@ -2287,7 +2287,7 @@ describe('phase 14 (candidate17): complete inspector SVG schematics, 3D physiolo
       await Promise.resolve();
     });
     expect(strokeHistory).toContain('rgba(251,113,133,0.68)');
-    expect(strokeHistory).not.toContain('rgba(253,224,71,0.46)');
+    expect(strokeHistory).not.toContain('rgba(253,224,71,0.52)');
   });
 });
 

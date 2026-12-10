@@ -24,10 +24,12 @@ beforeAll(() => {
 
   // Lift recordedBankAssetFor out of the component (established pattern: the
   // module is too large to import; the helper is pure given its two closures).
-  const m = src.match(/const recordedBankAssetFor = \(text\) => \{[\s\S]*?\n {13}\};/);
+  // 7a6123d51b added an allowShard parameter and an allowWordShards closure (per-word shard fallback);
+  // it is left undefined here, so the helper serves the core bank only, as these tests expect.
+  const m = src.match(/const recordedBankAssetFor = \(text(?:, allowShard = true)?\) => \{[\s\S]*?\n {13}\};/);
   if (!m) throw new Error('recordedBankAssetFor not found in setup source');
   // eslint-disable-next-line no-new-func
-  helperFactory = new Function('packRecordedWordBank', 'normalizePackKey',
+  helperFactory = new Function('packRecordedWordBank', 'normalizePackKey', 'allowWordShards',
     readFileSync(resolve(ROOT, 'word_sounds_core.js'), 'utf8') +
     '\nconst WS_CORE = createWordSoundsCore();\nreturn ' + m[0].replace('const recordedBankAssetFor = ', ''));
 });
@@ -79,7 +81,8 @@ describe('the packing loop honours the bank', () => {
     expect(i).toBeGreaterThan(0);
     const body = src.slice(i, src.indexOf('const was429', i));
     const cacheAt = body.indexOf('packedTtsAssets[key]) {');
-    const bankAt = body.indexOf('recordedBankAssetFor(text)');
+    // 7a6123d51b passes the shard flag as a second argument.
+    const bankAt = body.indexOf('recordedBankAssetFor(text, !notWordTasks.has(text))');
     const ttsAt = body.indexOf('typeof callTTS');
     expect(cacheAt).toBeGreaterThan(-1);
     expect(bankAt).toBeGreaterThan(cacheAt);

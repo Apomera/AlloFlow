@@ -8859,6 +8859,8 @@
     "take_home_player_progress_all": "ሕቶ {n} ካብ ጠቕላላ {total}",
     "take_home_player_tools_choices": "ሕቶ ክኽፈት ከሎ ነቶም ምርጫታት ኣንብብ",
     "take_home_player_tools_choices_hint": "ነፍሲ ወከፍ ምርጫ መልሲ በብተራ ይስማዕ ወይ ዓው ኢሉ ይንበብ። ንምቁራጽ ኣቋርጽ ጸቕጥ ወይ መልሲ ምረጽ።",
+    "take_home_player_tools_fewer": "ዝወሓዱ ቃላት",
+    "take_home_player_how_to_play": "ከመይ ከም እትጻወት",
     "take_home_player_hear_all": "ኩሉ ስማዕ",
     "take_home_player_hear_all_name": "ኩሎም ምርጫታት ሓደ ብሓደ ስማዕ",
     "take_home_player_hear_all_stop": "ኣቋርጽ",
@@ -10963,7 +10965,8 @@
     "mailbox_script_copied_with_key": "ተቐዲሑ! ውልቃዊ ናይ ኣመሓዳሪ ቶከንካ ኣብቲ ስክሪፕት ተኣትዩን ኣብ ታሕቲ ኣቐዲሙ ተመሊኡን ኣሎ።",
     "auto_captured_snapshots": "📸 {count} ቅጽበታዊ ስእሊ(ታት) መምሃሪ ኣቑሑት ብባዕሉ ተላዒሉ",
     "create_adapted_copy_first": "ቃላት ናይቲ ቀንዲ ጽሑፍ ንምቕያር ቅድም ዝተመዓራረየ ቅዳሕ ፍጠር።",
-    "citation_safe_retained": "እቲ ምትዕርራይ ናይ ምንጪ ጥቕሲ ስለ ዝቐየረ፡ ጥቕሱ ዝተሓለወ ቀንዲ ሕታም ተዓቂቡ ኣሎ።"
+    "citation_safe_retained": "እቲ ምትዕርራይ ናይ ምንጪ ጥቕሲ ስለ ዝቐየረ፡ ጥቕሱ ዝተሓለወ ቀንዲ ሕታም ተዓቂቡ ኣሎ።",
+    "project_file_too_large_64mb": "እዚ ናይ ፕሮጀክት ፋይል ካብቲ 64 MB ደረት ድሕነት ናይ መዳለዊ ንላዕሊ እዩ።"
   },
   "large_file": {
     "modal_title": "ኣእቱ Large ድምጺ ፋይል",
@@ -11425,7 +11428,7 @@
     "keyboard_reorder": "ቅደም-ተኸተል ንምቕያር Alt ምስ ላዕሊ ወይ ታሕቲ ፍላጻ ተጠቐም።",
     "position": "ቦታ",
     "share_pack_not_ready": "ምክፋል ገና ይዳሎ ኣሎ — ድሕሪ ቁሩብ ህሞት እንደገና ፈትን።",
-    "visualize_unit_tooltip": "ነዚ ምዕራፍ ኣብ መርበብ ትምህርቲ: መገዲ ምዕራፍ ክፈቶ",
+    "visualize_unit_tooltip": "ነዚ ምዕራፍ ኣብ Learning Web: መገዲ ምዕራፍ ክፈቶ",
     "move_all_label": "ኩሎም {count} ኣንቀሳቐስ ናብ",
     "move_shown_label": "እቶም ዝርኣዩ {count} ኣንቀሳቐስ ናብ",
     "move_all_choose": "ኣሃዱ ምረጽ",
@@ -13569,7 +13572,10 @@
     "worksheet_no_words": "ነዚ ወረቐት ዕዮ ዝርከቡ ቃላት መዝገበ-ቃላት የለዉን።",
     "open_in_glossary": "ኣብ መዝገበ ቃላት ኣርኢ",
     "vocab_tier_label": "ደረጃ ቃላት",
-    "example_label": "ኣብነት"
+    "example_label": "ኣብነት",
+    "edit_tier_core": "መሰረታዊ (መዓልታዊ) ቃላት",
+    "label_tier1": "መሰረታዊ",
+    "tier_badge_core": "መዓልታዊ ቃላት"
   },
   "text_tools": {
     "click_to_add": "ጠውቕ ናብ ወስኽ ናብ መዝገበ ቃላት",
@@ -19145,7 +19151,8 @@
     "share_policy_ai_off": "ብመምህር ዝተዳለዉ ጸጋታት ምፍጣር AI ተዓጽዩ ንተማሃሮ ይኽፈቱ",
     "share_policy_byok": "ብመምህር ዝተዳለዉ ጸጋታት ብምርጫ ምስ ውልቃዊ AI ይኽፈቱ። ተማሃሮ ናይ ገዛእ ርእሶም ኣቕራቢ የቕርቡን ይፍትኑን",
     "shared_links": "መሕተት ርእይቶ፣ ምዝገባታትን ዝተኻፈሉ መላግቦታትን",
-    "document_builder_subtitle": "ኩሎም ቅርጽታት ኣርም፣ ቅዲ ሃብን ቅድመ-ርእይቶ ርአን"
+    "document_builder_subtitle": "ኩሎም ቅርጽታት ኣርም፣ ቅዲ ሃብን ቅድመ-ርእይቶ ርአን",
+    "share_with_students": "ምስ ተማሃሮ ኣካፍል"
   },
   "export": {
     "district_resource": "AlloFlow District ጸጋታት",
@@ -24816,7 +24823,7 @@
         "tip": "ኣብ ግዜ ውልቃዊ ስራሕ ንሓጸርቲ ክፍለ-ግዜታት ኣተኵሮ ኣሎሄቨን ተጠቐም። ተማሃሮ ምስ መማህርቶም ከየነጻጸሩ ናይ ገዛእ ርእሶም ምዕባለ ይርእዩ።"
       },
       "learning_web": {
-        "title": "መርበብ ትምህርቲ",
+        "title": "Learning Web",
         "desc": "ተበጻሒ ካርታ መዐቀኒታት፣ ኣምራት፣ ትምህርትታትን መርትዖን። ምትእስሳራት ዳህስስ፣ ወይ ትምህርትታት ናብ መገዲ ኣሃዱ ኣሰርዕ።",
         "inputs_1": "ርእሲ፣ መዐቀኒ ወይ ትምህርቲ",
         "inputs_2": "ንመምህራን፦ ብቅደም-ተኸተል ዝስርዑ ትምህርትታት",
@@ -28083,8 +28090,8 @@
     "professional_dev_title": "ሞያዊ ምዕባለ",
     "research_suite_desc": "ዝተሰምየ መጽናዕቲ ኣካይድ: ምክትታል ኣይኣርቢ፣ ምንጪ ፍቓድ፣ መለክዒታት ሊከርት፣ መዛግብቲ ተኣማንነትን ምስዳድ ጥማር መጽናዕትን።",
     "research_suite_title": "ጥማር መጽናዕቲ",
-    "throughline_desc": "ትምህርትታት ብዝምሃር ቅደም-ተኸተል ሰርዕ፣ ድሕሪኡ ኣብቲ ዝካፈል መርበብ ትምህርቲ ዝተኣሳሰሩ ደረጃታትን መርትዖን መርምር።",
-    "throughline_title": "መርበብ ትምህርቲ: መገዲ ምዕራፍ",
+    "throughline_desc": "ትምህርትታት ብዝምሃር ቅደም-ተኸተል ሰርዕ፣ ድሕሪኡ ኣብቲ ዝካፈል Learning Web ዝተኣሳሰሩ ደረጃታትን መርትዖን መርምር።",
+    "throughline_title": "Learning Web: መገዲ ምዕራፍ",
     "video_studio_desc": "ሓጸርቲ ቪድዮታት ቅዳሕ፣ ቍረጽ፣ ጽሑፍ-ትሕቲ ወስኽን ሰድድን፣ ምስ መሳርሒታት መበገሲ ንኖትቡክኤልኤምን ካልኦት መሳርሒታት ቪድዮ ኤኣይን።",
     "video_studio_title": "ስቱድዮ ቪድዮ",
     "whiteboard_desc": "ብስእላውያን ኣወሃሃድትን ብሓደ-ጠውቂ ምስዳድ ስእልን ሓሳባት ንደፍ፣ ንድፍታት ህነጽ፣ ሓሳባት ድማ ብካርታ ኣቐምጥ።",
@@ -28139,7 +28146,7 @@
       "edited": "· ዝተኣረመ",
       "help_me_build_a_lesson": "፦ ትምህርቲ ክሃንጽ ሓግዘኒ",
       "leadership_hub": "፦ ማእከል ኣመራርሓ",
-      "learning_web_unit_path": "፦ መርበብ ትምህርቲ፦ መንገዲ ምዕራፍ",
+      "learning_web_unit_path": "፦ Learning Web፦ መንገዲ ምዕራፍ",
       "lumen": ": Lumen",
       "page_designer": "፦ ነዳፊ ገጽ",
       "pdf_accessibility": "፦ ተበጻሕነት PDF",
@@ -28855,8 +28862,8 @@
     "litlab_desc": "ብድምጽታት ገጸ-ባህርያትን ስነ-ጽሑፋዊ ትንታነን ዛንታታት ህያው ግበሩ",
     "poettree_title": "ፖየትትሪ",
     "poettree_desc": "ብመሐገዚ ቅርጺ፣ ትንታነ ቃፍያን ምትን፣ ግብረመልሲ AI ግጥምታት ጽሓፉ",
-    "throughline_desc": "ትምህርትታት ከም መንገዲ ክፍሊ ኣሰናዲ፣ ድሕሪኡ ኣብቲ ብሓባር ዝጥቀሙሉ መርበብ ትምህርቲ ዝተኣሳሰሩ ስታንዳርዳትን መርትዖታትን ርአ",
-    "throughline_title": "መርበብ ትምህርቲ: መገዲ ምዕራፍ",
+    "throughline_desc": "ትምህርትታት ከም መንገዲ ክፍሊ ኣሰናዲ፣ ድሕሪኡ ኣብቲ ብሓባር ዝጥቀሙሉ Learning Web ዝተኣሳሰሩ ስታንዳርዳትን መርትዖታትን ርአ",
+    "throughline_title": "Learning Web: መገዲ ምዕራፍ",
     "open_groove_desc": "ሪትምታት ስራሕ፣ ሲንዝ ቅርጺ ሃብ፣ ቅርጽታት ድማ ምስ ናይ ሓቂ ድርሰትን ኖታ ሙዚቃን ኣራኽብ።",
     "open_groove_title": "ኦፐን ግሩቭ ስቱድዮ",
     "reading_library_desc": "ስእላውያን መጻሕፍቲ፣ ነዊሕ ንባባት፣ መማሃሪ መጻሕፍትን ቀዳሞት ምንጭታትን ርኣዩ",
@@ -30693,8 +30700,8 @@
     "open_live_session_center": "ማእከል ቀጥታዊ ክፍለ-ግዜ ክፈት",
     "open_live_session_center_done": "ማእከል ቀጥታዊ ክፍለ-ግዜ ተኸፊቱ።",
     "open_live_session_center_hint": "ድምጽታት፣ ጉጅለታት፣ ጸወታ ስእልን ምቁጽጻር ክፍለ-ግዜን",
-    "open_mind_map": "መርበብ ትምህርቲ፦ መገዲ ኣሃዱ ክፈት",
-    "open_mind_map_done": "መርበብ ትምህርቲ፦ መገዲ ኣሃዱ ተኸፊቱ።",
+    "open_mind_map": "Learning Web፦ መገዲ ኣሃዱ ክፈት",
+    "open_mind_map_done": "Learning Web፦ መገዲ ኣሃዱ ተኸፊቱ።",
     "open_mind_map_hint": "ትምህርትታት ኣካርትን ዝተኣሳሰሩ መለክዒታት፣ መርትዖታትን ምትእስሳር ኣሃዱን ዳህስስን",
     "open_pictionary_host": "ጸወታ ስእሊ ኣምር ጀምር",
     "open_pictionary_host_done": "ጸወታ ስእሊ ኣምር ተኸፊቱ። ኣምር ምረጽ እሞ ካብኡ ነቲ ዙርያ ጀምር።",
@@ -37275,7 +37282,7 @@
     "alignment_graph": "ግራፍ ስታንዳርዳት",
     "alignment_graph_3d": "ግራፍ ስታንዳርዳትን መርትዖን ብ3D",
     "alignment_graph_3d_controls": "ንምዝዋር ስሓብ · ንምቅራብ ወይ ምርሓቕ ኣንሸራትት · ንዝርዝር ሓደ ኖድ ምረጽ። ተመሳሳሊ ቅደም ተኸተል ንባብ ብዘይ WebGL እውን ይርከብ።",
-    "alignment_graph_3d_title": "ነቶም ዝተዓቀቡ ስታንዳርዳት፣ መርትዖን ርኽበታትን ከም ቦታዊ መርበብ ትምህርቲ ድህስሶም",
+    "alignment_graph_3d_title": "ነቶም ዝተዓቀቡ ስታንዳርዳት፣ መርትዖን ርኽበታትን ከም ቦታዊ Learning Web ድህስሶም",
     "alignment_graph_intro": "ካብቲ ዝወጸ ግራፍ ምርመራ ንንባብ ጥራይ ዝኸውን ዓውዲ። ብግልጺ ዝተዓቀቡ ርክባት ጥራይ ይርኣዩ፤ መጻረዪታት ናይ ምስምማዕ ተባህሎታት ኣይፈጥሩን።",
     "alignment_graph_invalid": "እቲ ግራፍ ስታንዳርዳትን መርትዖን የለን።",
     "alignment_graph_panel": "ግራፍ ፍልጠት ስታንዳርዳት",
@@ -37419,7 +37426,7 @@
     "lanes": "መስመራት",
     "lanes_arranged": "ኣብ መስመራት ተሰናዲኡ",
     "lanes_title": "ትምህርትታት ናብ ፈትልታት / ደረጃታት (መስመራት) ጉጅል",
-    "learning_web_alignment_title": "መርበብ ትምህርቲ — ስታንዳርዳትን መርትዖን",
+    "learning_web_alignment_title": "Learning Web — ስታንዳርዳትን መርትዖን",
     "lesson_label": "ትምህርቲ",
     "lesson_missing": "እዚ ትምህርቲ ኣብቲ ፋይል ኣሃዱ የለን።",
     "lesson_missing_short": "ትምህርቲ ጎዲሉ",
@@ -39241,7 +39248,7 @@
       "implication": "ምርመራ ሳዕቤን",
       "pilot": "ንእሽቶ ፈተነ ወይ ሙከራ",
       "pre-mortem": "ቅድመ-ትንታነ፦ ስለምንታይ ከም ዝወደቐ ብሓሳብካ ርአ",
-      "prototype": "ምርመራ ቅድመ-ኣብነት ወይ ሞዴል",
+      "prototype_build": "ምርመራ ቅድመ-ኣብነት ወይ ሞዴል",
       "source-audit": "ኦዲት ምንጭን መርትዖን",
       "stakeholder-check": "ምርመራ ጽልዋ ዝምልከቶም ኣካላት",
       "stakeholder-response": "ምርመራ ምላሽ ዝምልከቶም ኣካላት",
@@ -42928,7 +42935,10 @@
     "memory_aid": "ስቱዲዮ ሓጋዚ ዝኽሪ",
     "note_taking": "ቅጥዒ መዘኻኸሪ",
     "outline": "ምስላዊ መወደቢ",
-    "words_help_memory_aid": "ኣብ ሓደ ዝርዝር ሓደ ቋንቋ ተጠቐም፣ ክሳዕ 40 ቃላት። AI ንልክዕ ቃላትካ ሓበሬታታት ዝኽሪ ይፈጥር። ቅድሚ ምክፋልካ ኣረጋግጾም።"
+    "words_help_memory_aid": "ኣብ ሓደ ዝርዝር ሓደ ቋንቋ ተጠቐም፣ ክሳዕ 40 ቃላት። AI ንልክዕ ቃላትካ ሓበሬታታት ዝኽሪ ይፈጥር። ቅድሚ ምክፋልካ ኣረጋግጾም።",
+    "blank_note_template_label": "ሞዴል",
+    "blank_outline_layout_label": "ኣቀማምጣ ኣወሃሃዲ",
+    "blank_frame_type_label": "ቅርጺ ደገፍ"
   },
   "studio": {
     "recovery_close_failed": "ናይ ቀረባ እዋን ለውጥታትኩም ኣብዚ መሳርሒ ክዕቀቡ ኣይከኣሉን። ቅድሚ ምውጻእኩም ቅዳሕ ፕሮጀክት ኣውርዱ።",

@@ -398,7 +398,9 @@ describe('Symbol Studio Visual Pack contracts', () => {
     expect(importBlock).toContain("scheduleIdMap[String(schedule.id)] = uid()");
     expect(importBlock).toContain('cell.id = uid()');
     expect(importBlock).toContain("reviewStatus: 'unreviewed'");
-    expect(importBlock).toContain('commits[ci].previousRaw = localStorage.getItem(commits[ci].key)');
+    // fec534c0da reads storage through the guarded _symStorage() handle (null when blocked).
+    expect(importBlock).toContain('var packSt = _symStorage();');
+    expect(importBlock).toContain('commits[ci].previousRaw = packSt ? packSt.getItem(commits[ci].key) : null');
     expect(importBlock).toContain('for (var ri = completed.length - 1; ri >= 0; ri--)');
   });
 });

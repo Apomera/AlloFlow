@@ -59,7 +59,8 @@ afterEach(() => {
 window.fetch = (url, options) => {
   const body = JSON.parse(options.body);
   fetchCalls.push({ url, options, body });
-  return Promise.resolve({ json: () => Promise.resolve(fetchResponder(body)) });
+  // 34e0cbbf36: wcopPost rejects a response without ok (HTTP error), like a real fetch Response.
+  return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(fetchResponder(body)) });
 };
 
 function mount() {

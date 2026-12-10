@@ -180,7 +180,7 @@ describe('Wave 84 Task 3: Sound Skills Check & Word Reading CAT 1-Click Copy Sco
     expect(sc.copied[0]).toContain('Score: 1 of 2 right');
     expect(sc.copied[0]).toContain('- Level ');
     expect(sc.copied[0]).toContain('Suggested next step:');
-    expect(sc.copied[0]).toContain('Informal classroom progress check generated offline without AI.');
+    expect(sc.copied[0]).toContain('Informal classroom progress check, made offline on this device.');
     expect(scCopyBtn.textContent).toBe('Copied');
     expect(sc.d.getElementById('sc-done-said').textContent).toContain('Copied score summary');
 
@@ -203,11 +203,11 @@ describe('Wave 84 Task 3: Sound Skills Check & Word Reading CAT 1-Click Copy Sco
     expect(catCopyBtn).toBeTruthy();
     catCopyBtn.click();
     await until(() => cat.copied.length === 1);
-    expect(cat.copied[0]).toContain('Word Reading CAT \u2014 Calm Fox');
+    expect(cat.copied[0]).toContain('Word Reading Check \u2014 Calm Fox'); // 2026-12-09: plain wording (owner)
     expect(cat.copied[0]).toContain('Score: 1 of 2 right');
     expect(cat.copied[0]).toContain('- Step ');
     expect(cat.copied[0]).toContain('Suggested next step:');
-    expect(cat.copied[0]).toContain('Informal classroom progress check generated offline without AI.');
+    expect(cat.copied[0]).toContain('Informal classroom progress check, made offline on this device.');
     expect(catCopyBtn.textContent).toBe('Copied');
     expect(cat.d.getElementById('cat-done-said').textContent).toContain('Copied score summary');
   });

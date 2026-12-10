@@ -199,7 +199,10 @@ describe('Gemini credential and attachment transport', () => {
   });
 
   it('applies the same boundary and key header to image-edit attachments', async () => {
+    // A real response carries ok/status; the client now refuses a reply without them.
     const directFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
       json: vi.fn().mockResolvedValue({
         candidates: [{ content: { parts: [{ inlineData: { data: 'generated' } }] } }],
       }),

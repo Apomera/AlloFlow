@@ -102,6 +102,7 @@ describe('contract 2: behavior, with the real built module', () => {
     toasts.length = 0;
     vi.restoreAllMocks();
     localStorage.clear();
+    sessionStorage.clear(); // the Drive token now lives here (moved out of localStorage)
   });
 
   function mountHub() {
@@ -120,6 +121,8 @@ describe('contract 2: behavior, with the real built module', () => {
 
   it('export collects hub keys only, as valid JSON with the format marker', async () => {
     localStorage.setItem('allo_udlwalk_sessions_v1', '[{"visit":1}]');
+    localStorage.setItem('allo_dispro_analyses_v1', '{"fall":true}');
+    // 674ad195a5: vault-protected tools (MTSS, SpEd, Educator Evaluation, Meeting Docs) never go into a plaintext backup.
     localStorage.setItem('allo_mtss_datasets_v1', '{"fall":true}');
     localStorage.setItem('allo_theme', 'dark');                 // not hub data
     localStorage.setItem('alloflow_ai_config', '{"k":"secret"}'); // must never leak into a hub backup
@@ -138,7 +141,7 @@ describe('contract 2: behavior, with the real built module', () => {
       const data = JSON.parse(await payload.text());
       expect(data.format).toBe('alloflow-leadership-hub-backup');
       expect(data.keyCount).toBe(2);
-      expect(Object.keys(data.keys).sort()).toEqual(['allo_mtss_datasets_v1', 'allo_udlwalk_sessions_v1']);
+      expect(Object.keys(data.keys).sort()).toEqual(['allo_dispro_analyses_v1', 'allo_udlwalk_sessions_v1']);
       expect(JSON.stringify(data)).not.toContain('secret');
       expect(toasts.some((x) => x.kind === 'success')).toBe(true);
     } finally {
@@ -162,7 +165,7 @@ describe('contract 2: behavior, with the real built module', () => {
       format: 'alloflow-leadership-hub-backup', version: 1, exportedAt: '2026-08-17T00:00:00Z',
       keyCount: 3,
       keys: {
-        allo_sped_cases_v1: '[{"code":"S1"}]',
+        allo_dispro_analyses_v1: '[{"code":"S1"}]',
         allo_famann_saved_v1: '[]',
         alloflow_ai_config: '{"k":"EVIL"}', // crafted: outside the namespace
       },
@@ -188,7 +191,7 @@ describe('contract 2: behavior, with the real built module', () => {
       await new Promise((res) => setTimeout(res, 50));
     });
 
-    expect(localStorage.getItem('allo_sped_cases_v1')).toBe('[{"code":"S1"}]');
+    expect(localStorage.getItem('allo_dispro_analyses_v1')).toBe('[{"code":"S1"}]');
     expect(localStorage.getItem('allo_famann_saved_v1')).toBe('[]');
     expect(localStorage.getItem('alloflow_ai_config'), 'foreign keys must NOT be written').toBeNull();
     const done = toasts.find((x) => x.kind === 'success');
@@ -272,6 +275,7 @@ describe('Drive auto-backup (2026-08-17, Aaron: school-managed Education account
     toasts.length = 0;
     vi.restoreAllMocks();
     localStorage.clear();
+    sessionStorage.clear(); // the Drive token now lives here (moved out of localStorage)
   });
 
   async function mountHub() {
@@ -302,7 +306,7 @@ describe('Drive auto-backup (2026-08-17, Aaron: school-managed Education account
   });
 
   it('opening the hub with changed data auto-saves and stamps the status line', async () => {
-    localStorage.setItem('allo_mtss_datasets_v1', '{"fall":1}');
+    localStorage.setItem('allo_dispro_analyses_v1', '{"fall":1}');
     localStorage.setItem('allo_adminhubdrive_config_v1', cfg());
     const calls = [];
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, opts) => {
@@ -314,7 +318,7 @@ describe('Drive auto-backup (2026-08-17, Aaron: school-managed Education account
     expect(calls[0].action).toBe('save');
     expect(calls[0].token).toBe('tok-1');
     expect(calls[0].payload.format).toBe('alloflow-leadership-hub-backup');
-    expect(calls[0].payload.keys.allo_mtss_datasets_v1).toBe('{"fall":1}');
+    expect(calls[0].payload.keys.allo_dispro_analyses_v1).toBe('{"fall":1}');
     const stored = JSON.parse(localStorage.getItem('allo_adminhubdrive_config_v1'));
     expect(stored.lastSavedAt).toBeTruthy();
     expect(stored.lastHash).toBeTruthy();
@@ -323,7 +327,7 @@ describe('Drive auto-backup (2026-08-17, Aaron: school-managed Education account
   });
 
   it('opening again with UNCHANGED data skips the save (no redundant uploads)', async () => {
-    localStorage.setItem('allo_mtss_datasets_v1', '{"fall":1}');
+    localStorage.setItem('allo_dispro_analyses_v1', '{"fall":1}');
     localStorage.setItem('allo_adminhubdrive_config_v1', cfg());
     let n = 0;
     vi.spyOn(globalThis, 'fetch').mockImplementation(async () => { n++; return { json: async () => ({ ok: true }) }; });
@@ -338,7 +342,7 @@ describe('Drive auto-backup (2026-08-17, Aaron: school-managed Education account
   });
 
   it('a failed auto-save is LOUD and does not advance the stamp', async () => {
-    localStorage.setItem('allo_sped_cases_v1', '[]');
+    localStorage.setItem('allo_dispro_analyses_v1', '[]');
     localStorage.setItem('allo_adminhubdrive_config_v1', cfg());
     vi.spyOn(globalThis, 'fetch').mockImplementation(async () => ({ json: async () => ({ ok: false, error: 'bad-token' }) }));
     await mountHub();
@@ -417,7 +421,7 @@ describe('backup freshness: the tools, not just the hub (2026-08-17 follow-up)',
 
 describe('the module-level save path, directly', () => {
   const api = () => window.AlloModules.AdminHub;
-  afterEach(() => { vi.restoreAllMocks(); localStorage.clear(); });
+  afterEach(() => { vi.restoreAllMocks(); localStorage.clear(); sessionStorage.clear(); });
 
   it('does nothing without a Drive connection', async () => {
     localStorage.setItem('allo_mtss_datasets_v1', '{}');
@@ -428,7 +432,7 @@ describe('the module-level save path, directly', () => {
 
   it('saves once, then reports unchanged until the data actually changes', async () => {
     localStorage.setItem('allo_adminhubdrive_config_v1', JSON.stringify({ url: 'https://script.google.com/macros/s/X/exec', token: 't' }));
-    localStorage.setItem('allo_sped_cases_v1', '[1]');
+    localStorage.setItem('allo_dispro_analyses_v1', '[1]');
     let calls = 0;
     vi.spyOn(globalThis, 'fetch').mockImplementation(async () => { calls++; return { json: async () => ({ ok: true }) }; });
 
@@ -436,7 +440,7 @@ describe('the module-level save path, directly', () => {
     expect((await api().maybeDriveBackup()).status).toBe('unchanged');
     expect(calls).toBe(1);
 
-    localStorage.setItem('allo_sped_cases_v1', '[1,2]');       // a tool saved work
+    localStorage.setItem('allo_dispro_analyses_v1', '[1,2]');  // a tool saved work
     expect((await api().maybeDriveBackup()).status).toBe('saved');
     expect(calls).toBe(2);
 
@@ -447,7 +451,7 @@ describe('the module-level save path, directly', () => {
 
   it('never throws — a network failure returns an error status', async () => {
     localStorage.setItem('allo_adminhubdrive_config_v1', JSON.stringify({ url: 'https://script.google.com/macros/s/X/exec', token: 't' }));
-    localStorage.setItem('allo_mtss_groups_v1', '{}');
+    localStorage.setItem('allo_dispro_analyses_v1', '{}');
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
     const result = await api().maybeDriveBackup();
     expect(result.status).toBe('error');
@@ -472,7 +476,7 @@ describe('restore confirmation names what it will overwrite', () => {
   });
   afterEach(() => {
     while (roots.length) { const { r, c } = roots.pop(); act(() => r.unmount()); c.remove(); }
-    toasts.length = 0; confirmText = ''; vi.restoreAllMocks(); localStorage.clear();
+    toasts.length = 0; confirmText = ''; vi.restoreAllMocks(); localStorage.clear(); sessionStorage.clear();
   });
 
   it('lists each tool and its item count, and says untouched tools are left alone', async () => {

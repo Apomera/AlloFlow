@@ -44,33 +44,47 @@
       <span id="product-name">AlloFlow Packets</span>
     </a>
     <details class="top-menu">
-      <summary>Switch maker</summary>
+      <summary>All tools</summary>
       <nav aria-label="Other Packets tools">
-        <span class="top-menu-label" aria-hidden="true">Core Practice &amp; Checks</span>
-        <a href="packets-make.html">Word Sounds</a>
-        <a href="packets-sound-check.html">Sound Skills Check</a>
-        <a href="packets-cat.html">Word Reading CAT</a>
-        <a href="packets-vocab.html" aria-current="page">Vocabulary</a>
-        <a href="packets-math-practice.html">Math Fact Practice</a>
-        <a href="packets-check.html">Math Check</a>
-        <a href="packets-read-along.html">Read-Along</a>
-        <a href="packets-symbol-runner.html">Symbol Runner</a>
-        <span class="top-menu-label" aria-hidden="true">Choice, Reading &amp; STEM</span>
-        <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-        <a href="packets-maze.html">Maze Reading</a>
-        <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-        <a href="packets-stem-lab.html">STEM quick checks</a>
-        <span class="top-menu-label" aria-hidden="true">Access, Life Skills &amp; SEL</span>
-        <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
-        <a href="packets-aac.html">AAC Boards</a>
-        <a href="packets-sel.html">Focus &amp; UDL Toolkits</a>
-        <span class="top-menu-label" aria-hidden="true">Playlists, Library &amp; Results</span>
-        <a href="packets-playlist.html">Unit Playlists</a>
-        <a href="packets-packs.html">Starter Pack Library</a>
-        <a href="packets-compile.html">Compile Activity</a>
-        <a href="packets-present-export.html">Present &amp; print</a>
-        <a href="packets-results.html">Add up results</a>
-        <a href="packets-qr.html">Collect by sealed QR</a>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+          <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+          <a href="packets-make.html">Phonics &amp; Sounds</a>
+          <a href="packets-sound-check.html">Sound Skills Check</a>
+          <a href="packets-cat.html">Word Reading Check</a>
+          <a href="packets-symbol-runner.html">Quick Naming</a>
+          <a href="packets-maze.html">Maze Reading</a>
+          <a href="packets-read-along.html">Read-Along</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+          <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+          <a href="packets-vocab.html" aria-current="page">Vocabulary</a>
+          <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+          <a href="packets-present-export.html">Present &amp; print</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+          <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+          <a href="packets-math-practice.html">Math Fact Practice</a>
+          <a href="packets-check.html">Math Check</a>
+          <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+          <a href="packets-stem-lab.html">STEM quick checks</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+          <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+          <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+          <a href="packets-aac.html">AAC Boards</a>
+          <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+          <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+          <a href="packets-packs.html">Starter Pack Library</a>
+          <a href="packets-playlist.html">Unit Playlists</a>
+          <a href="packets-compile.html">Bring In from AlloFlow</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+          <span class="top-menu-label" id="top-menu-g6">Results</span>
+          <a href="packets-results.html">Add up results</a>
+          <a href="packets-qr.html">Collect results by QR code</a>
+        </div>
       </nav>
     </details>
     <a class="top-link" href="packets-results.html">Add up results</a>
@@ -327,7 +341,7 @@
           </div>
           <div class="block">
             <label class="radio"><input type="checkbox" id="f-voices" aria-describedby="voices-hint voices-line"> <span>Recordings of the words</span></label>
-            <span class="hint" id="voices-hint">Many words have a recording made ahead of time, a machine voice, the same as in Word Sounds files. The file plays it for the word itself. Where this site has them, meanings have recordings too; the answers of a question play them only when every answer has one, so no answer sounds different. The device voice reads the rest. Recordings make the file bigger.</span>
+            <span class="hint" id="voices-hint">Many words have a recording made ahead of time, a machine voice, the same as in phonics and sound practice files. The file plays it for the word itself. Where this site has them, meanings have recordings too; the answers of a question play them only when every answer has one, so no answer sounds different. The device voice reads the rest. Recordings make the file bigger.</span>
             <span class="hint" id="voices-line" role="status"></span>
           </div>
           <div class="block" id="repeat-block">
@@ -362,7 +376,7 @@
             <button type="button" class="btn btn-small" id="print-flashcards" hidden>2-sided study flashcards (.html)</button>
             <button type="button" class="btn btn-small" id="worksheet-audio" hidden>Worksheet audio player</button>
             <a class="btn btn-small" id="open-present-export" href="packets-present-export.html#from-vocab" target="_blank" rel="noopener">Present &amp; print word cards <span class="sr-only">(opens in a new tab)</span></a>
-            <a class="btn btn-small" id="open-symbol-runner" href="packets-symbol-runner.html" target="_blank" rel="noopener" hidden>Practice in Symbol Runner <span class="sr-only">(opens in a new tab)</span></a>
+            <a class="btn btn-small" id="open-symbol-runner" href="packets-symbol-runner.html" target="_blank" rel="noopener" hidden>Practice in Quick Naming <span class="sr-only">(opens in a new tab)</span></a>
           </p>
         </details>
         <p class="hint" id="bundle-hint">The classroom bundle (.zip) packages the interactive file, scaffolded, independent, and answer-key worksheets (HTML and editable Word .docx), cut-out word cards (.docx), and the offline audio player when recordings are ready.</p>
@@ -426,7 +440,7 @@
         <ul id="sources">
           <li>The meanings come from open dictionaries. They were shortened and cleaned up by a program when the word list was prepared, ahead of time. A file names its sources and their licenses under About this file.</li>
           <li>Some meanings were checked and corrected with AI help when the word list was prepared, not by a person. They show AI-checked. Read the others first, and read every question before you give the file to students.</li>
-          <li>The recordings of words were made ahead of time with an AI voice (Kokoro). They come from the same store of recordings as Word Sounds practice.</li>
+          <li>The recordings of words were made ahead of time with an AI voice (Kokoro). They come from the same store of recordings as phonics and sound practice.</li>
           <li>Where this site has them, the recordings of meanings were made the same way, from the meanings in the word list. No person has listened to each one.</li>
           <li>The wrong answers are meanings of other words: related words from the word list, or the other words of your list. Fill the blank uses only words from your list, because related words often fit the sentence too.</li>
         </ul>

@@ -52,7 +52,7 @@ module.exports = [
     choiceRationales: [
       'Debating competing education policies operates peacefully within constitutional law rather than rejecting the rule of law.',
       'American political culture features wide agreement on abstract ideals like equality of opportunity and liberty, alongside sharp ideological disagreement over whether government intervention or market choice best fulfills them.',
-      'Free-enterprise beliefs routinely shape debates over market-based tools like vouchers and competition in education.',
+      'No constitutional rule keeps free-enterprise ideas out of education debates; the voucher and lower-tax side openly draws on market competition, showing shared values pursued through different policies.',
       'Clear policy contrasts between public funding expansion and tax-cut/voucher models actually help voters distinguish ideological approaches.'
     ]
   },
@@ -78,7 +78,7 @@ module.exports = [
     rationale: 'Because family shapes a person\'s earliest worldview through sustained everyday cues, shared social environment, and trusted relationships, parental partisanship and values strongly influence initial political orientation.',
     choiceRationales: [
       'Voters are completely free to register with any party or as independents regardless of their parents\' affiliation.',
-      'State and local education authorities—not individual families—set public school curricula and assessments.',
+      'State and local school authorities, not parents, set curricula and write state tests; the family\'s power comes from early, daily, trusted conversation that shapes a child\'s first party leanings.',
       'Because family shapes a person\'s earliest worldview through sustained everyday cues, shared social environment, and trusted relationships, parental partisanship and values strongly influence initial political orientation.',
       'Young people routinely encounter political content from peers, schools, and digital media well before age twenty-one.'
     ]
@@ -103,7 +103,7 @@ module.exports = [
     rationale: 'Although family exerts strong early influence, political socialization continues across the life course as higher education, peer groups, civic participation, media exposure, and major events cultivate or reshape political identities.',
     choiceRationales: [
       'The student\'s development of new partisan commitments in college directly disproves the claim that attitudes freeze at age ten.',
-      'The student\'s active engagement in a local ballot measure shows local civic groups remain influential.',
+      'The student\'s views changed through a campus group and a local ballot campaign, so local civic organizations clearly mattered; globalization does not erase them, and socialization continues across life.',
       'In a politically inactive household, external agents like campus peers and media clearly played the decisive role here.',
       'Although family exerts strong early influence, political socialization continues across the life course as higher education, peer groups, civic participation, media exposure, and major events cultivate or reshape political identities.'
     ]
@@ -130,9 +130,9 @@ module.exports = [
     rationale: 'Generational effects reflect enduring imprints left by major historical crises or cultural shifts during a cohort\'s youth (such as a major recession or war), whereas lifecycle effects reflect changes tied to aging, career, homeownership, or retirement.',
     choiceRationales: [
       'Generational effects reflect enduring imprints left by major historical crises or cultural shifts during a cohort\'s youth (such as a major recession or war), whereas lifecycle effects reflect changes tied to aging, career, homeownership, or retirement.',
-      'Both generational and lifecycle influences operate continuously across all election types and non-election periods.',
-      'Neither effect guarantees uniform leftward movement or eliminates cohort differences; both interact in complex ways.',
-      'Both generational and lifecycle dynamics affect voters across urban, suburban, and rural communities alike.'
+      'Neither effect is tied to a type of election; both explain why age groups differ in attitudes, with generational effects coming from formative events and lifecycle effects from growing older.',
+      'Neither effect pushes everyone in one direction or erases cohort gaps; a lifecycle effect is change linked to life stage, and a generational effect is a lasting imprint that keeps cohorts apart.',
+      'Neither concept is defined by where people live; generational effects follow birth cohorts shaped by shared events, and lifecycle effects follow life stages such as work, family and retirement, in any community.'
     ]
   },
   {
@@ -154,7 +154,7 @@ module.exports = [
     answerIndex: 1,
     rationale: 'When a major historical event during young adulthood produces an attitudinal difference that persists decades later even as the cohort ages, political scientists classify it as a generational (cohort) effect.',
     choiceRationales: [
-      'The prompt describes longitudinal polling comparing cohorts over twenty years rather than surveying only retirees.',
+      'The study follows cohorts over twenty years and compares them with older groups, so it did not survey only retirees; a gap that persists as a cohort ages points to a generational effect.',
       'When a major historical event during young adulthood produces an attitudinal difference that persists decades later even as the cohort ages, political scientists classify it as a generational (cohort) effect.',
       'Because the gap persisted twenty years later rather than disappearing with aging, it exemplifies a generational imprint rather than a temporary lifecycle stage.',
       'The bandwagon effect refers to voters shifting toward a perceived front-runner during a campaign, not a twenty-year cohort attitude on unemployment insurance.'
@@ -182,9 +182,9 @@ module.exports = [
     rationale: 'High-salience events like the Great Depression, Watergate, or 9/11 vividly test government capacity and integrity, altering public trust and shifting ideological attitudes toward security, regulation, and social safety nets for decades.',
     choiceRationales: [
       'Crises may inspire legislation or political realignments, but formal constitutional amendments still require Article V ratification.',
-      'Two-party competition persists through national crises, often realigning coalitions rather than merging parties.',
+      'Crises have not merged the two major parties; they often reshuffle party coalitions instead, as the Great Depression built the New Deal coalition, while two-party competition continues.',
       'High-salience events like the Great Depression, Watergate, or 9/11 vividly test government capacity and integrity, altering public trust and shifting ideological attitudes toward security, regulation, and social safety nets for decades.',
-      'National shocks reshape attitudes across the broader public, especially younger citizens forming initial political judgments.'
+      'Crises like the Great Depression, Watergate or 9/11 changed trust and attitudes across the whole public, especially among young people forming their first views, not just among federal employees.'
     ]
   },
   {
@@ -234,7 +234,7 @@ module.exports = [
     rationale: 'Scientific polling depends on random probability sampling and weighting so every member of the target population has a known chance of selection; massive opt-in viewer polls remain badly biased because partisan audiences self-select.',
     choiceRationales: [
       'Scientific national polls achieve high precision with roughly 1,000 to 1,500 random respondents; the flaw here is bias, not insufficient size.',
-      'Opt-in media polls are completely legal under the First Amendment; their defect is methodological unreliability.',
+      'The First Amendment protects such polls rather than banning them; the real problem is method, because viewers who choose to text in are a self-selected group, not a random sample.',
       'Interviewing the entire population is a census, not a poll; random sampling allows accurate inference from a much smaller group.',
       'Scientific polling depends on random probability sampling and weighting so every member of the target population has a known chance of selection; massive opt-in viewer polls remain badly biased because partisan audiences self-select.'
     ]
@@ -261,7 +261,7 @@ module.exports = [
       'Exit polls interview voters right after casting ballots to analyze who voted and why, whereas tracking polls conduct rolling daily surveys over weeks to monitor short-term trends and reactions to campaign events.',
       'Exit polls measure Election Day voters rather than decade-ahead turnout, and tracking polls are surveys rather than official ballot counts.',
       'Both exit and tracking polls are routinely conducted by news organizations, research firms, and campaigns rather than congressional committees or FEC bans.',
-      'Using loaded wording to persuade voters describes a push poll, not a legitimate exit poll.'
+      'Loaded wording meant to persuade marks a push poll, which is campaigning disguised as research; legitimate exit polls interview actual voters, and tracking polls do use random samples each day.'
     ]
   },
 
@@ -288,7 +288,7 @@ module.exports = [
       'Poll shares rarely sum to 100 percent when undecided or third-party respondents exist (and never 120 percent), and bar charts routinely display percentages.',
       'With a +/-3.5-point margin of error, 49% versus 47% overlaps statistically and cannot establish a clear lead; truncating the vertical axis at 46% distorts visual proportions and misleads readers about the size of the difference.',
       'A +/-3.5-point margin of error is typical for a legitimate random sample of roughly 800 respondents, and undecided respondents are normal in surveys.',
-      'Transparent reporting of sampling error is essential to evaluating poll accuracy; hiding it worsens distortion.'
+      'Hiding the margin of error would make the misleading chart worse, since readers need it to see that a two-point gap inside plus or minus 3.5 points is a statistical tie.'
     ]
   },
   {
@@ -313,7 +313,7 @@ module.exports = [
       'Interviewing the same households would make results closer unless question wording differed; the clear variable here is the phrasing.',
       'A 28-point split within the same week on a standing policy question stems from phrasing effects rather than an overnight ideological reversal.',
       'Question wording heavily affects survey results: positive framing ("assistance to low-income families") typically elicits much higher approval than politically loaded terms ("welfare"), even when describing similar policies.',
-      'Pollsters regularly and lawfully survey voters on social spending and fiscal policy.'
+      'No federal law bars pollsters from asking about social programs, and both firms did ask; the 28-point gap tracks the wording, since the word welfare draws far less support than assistance to low-income families.'
     ]
   },
 
@@ -338,7 +338,7 @@ module.exports = [
     rationale: 'Adam Smith\'s critique of mercantilism and defense of competitive free markets and limited government economic interference deeply inform modern American conservative and libertarian arguments for deregulation, tax restraint, and private market allocation.',
     choiceRationales: [
       'Democratic socialism prioritizes collective or public direction of major economic sectors rather than Smith\'s market-driven self-regulation.',
-      'Broad price controls conflict directly with Smith\'s emphasis on market price signals and voluntary exchange.',
+      'Broad federal price controls override the market price signals that Smith said guide self-interest toward prosperity, so a price-control platform departs from his reasoning rather than drawing on it.',
       'Adam Smith wrote The Wealth of Nations explicitly to critique mercantilist state monopolies and heavy trade restrictions.',
       'Adam Smith\'s critique of mercantilism and defense of competitive free markets and limited government economic interference deeply inform modern American conservative and libertarian arguments for deregulation, tax restraint, and private market allocation.'
     ]
@@ -391,7 +391,7 @@ module.exports = [
     choiceRationales: [
       'The Supreme Court reviews laws only in post-enactment litigation and never pre-edits bills before presidential signature.',
       'Because American policymaking passes through multiple veto points—House, Senate filibuster rules, presidential approval, courts, and state implementation—ideological agendas typically require coalition-building and incremental compromise.',
-      'National party platforms routinely feature detailed economic, fiscal, and social policy proposals.',
+      'Parties are free to put economic plans in their platforms and do so every cycle; compromise comes from veto points such as bicameralism, the filibuster and party factions, not from platform limits.',
       'Presidents frequently achieve their most consequential legislative wins during their first two years, especially under unified party control.'
     ]
   },
@@ -414,7 +414,7 @@ module.exports = [
     answerIndex: 2,
     rationale: 'The tug-of-war and seesaw imagery visually symbolize ideological competition over regulatory policy—liberals favoring stronger federal oversight to protect consumers and conservatives favoring deregulation to reduce compliance burdens on markets and businesses.',
     choiceRationales: [
-      'The cartoon depicts sharp ideological tug-of-war competition rather than unanimous consensus to abolish agencies.',
+      'The cartoon shows two sides pulling in opposite directions, which is conflict, not consensus; neither the liberal nor the conservative figure is trying to abolish the agency, only to steer its rules.',
       'Small business owners can submit rulemaking comments, but no constitutional rule requires them to ratify agency regulations by referendum.',
       'The tug-of-war and seesaw imagery visually symbolize ideological competition over regulatory policy—liberals favoring stronger federal oversight to protect consumers and conservatives favoring deregulation to reduce compliance burdens on markets and businesses.',
       'The Electoral College selects the president and has nothing to do with allocating seats to regulatory agencies.'
@@ -521,7 +521,7 @@ module.exports = [
       'Social Security is a federal program funded primarily through federal FICA payroll taxes, not state property taxes.',
       'Only Congress and the president through legislation—not the Supreme Court—can alter Social Security tax caps or retirement ages.',
       'Demographic pressures on Social Security force value-laden choices: lifting the payroll tax cap on higher earners aligns with liberal priorities to protect benefits via progressive revenue, while raising eligibility ages or slowing benefit growth aligns with conservative goals to curb long-term outlays and taxes.',
-      'Demographic funding gaps sharpen rather than erase ideological disagreements over revenue versus benefit adjustments.'
+      'The cap-versus-retirement-age debate shows the opposite: demographic pressure forces a choice between raising revenue and trimming benefits, and liberals and conservatives split over which to choose.'
     ]
   }
 ];

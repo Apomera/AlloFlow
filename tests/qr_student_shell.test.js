@@ -471,7 +471,10 @@ describe('homework QR hardening', () => {
     expect(creator).toContain('allo_assignment: assignmentId');
     expect(creator).not.toContain('allo_join:');
     // Student previews open only http(s) links, without an opener (host_handlers openStudentQrPreview).
-    expect(rootSource).toContain("preview = window.open(parsedUrl.toString(), '_blank', 'noopener,noreferrer');");
+    // 674ad195a5: the preview opens without the noopener feature (which makes window.open return null, so a
+    // successful opening could not be recorded) and then drops its opener by hand.
+    expect(rootSource).toContain("try { preview = window.open(parsedUrl.toString(), '_blank'); } catch (_) {}");
+    expect(rootSource).toContain('try { preview.opener = null; } catch (_) {}');
     expect(shareSessionSurfacesSource).toContain('Revoke homework link');
     expect(rootSource).toContain("throw new Error('Assignment expired')");
     expect(rootSource).toContain('function _alloAssignmentIsExpired(packet)');
@@ -532,8 +535,9 @@ describe('homework QR hardening', () => {
     expect(sharedActivitySource).toContain('window.AlloModules?.LivePolling?.renderWordCloudItems');
     expect(shareSessionSurfacesSource).toContain("{t('share_collect.manage_shared') || 'Manage shared'}");
     // 2026-11-17: more shared activity types (poll, discussion, ...) were added before the Word Cloud default.
-    expect(shareSessionSurfacesSource).toContain("qrShareModal.sharedActivity.type === 'rating' ? 'class rating' : qrShareModal.sharedActivity.type === 'survey' ? 'survey' : qrShareModal.sharedActivity.type === 'poll' ? 'class poll'");
-    expect(shareSessionSurfacesSource).toMatch(/qrShareModal\.sharedActivity\.type === 'rating' \? 'class rating' :[^\n]*: 'class Word Cloud'/);
+    // 0a7ad5f051 wrapped these labels in _alloS2T(key, English).
+    expect(shareSessionSurfacesSource).toContain("qrShareModal.sharedActivity.type === 'rating' ? _alloS2T(\"share_surfaces.ui.class_rating\", \"class rating\") : qrShareModal.sharedActivity.type === 'survey' ? 'survey' : qrShareModal.sharedActivity.type === 'poll' ? _alloS2T(\"share_surfaces.ui.class_poll\", \"class poll\")");
+    expect(shareSessionSurfacesSource).toMatch(/qrShareModal\.sharedActivity\.type === 'rating' \? _alloS2T\("share_surfaces\.ui\.class_rating", "class rating"\) :[^\n]*: 'class Word Cloud'/);
     expect(shareSessionSurfacesSource).toContain('Only the anonymous distribution appears after the participation threshold.');
     expect(rootSource).toContain('!isTeacherMode && sharedHostedActivity &&');
     expect(shareSessionSurfacesSource).toContain('Students contribute on their own time.');

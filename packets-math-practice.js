@@ -571,7 +571,7 @@
       ? opts.homeLanguages
       : (opts.bilingualLang ? [opts.bilingualLang] : []);
     var biLangsClean = rawBiLangs.map(function (c) { return String(c || '').trim().toLowerCase().split(/[-_]/)[0]; })
-      .filter(function (c, i, arr) { return /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa)$/.test(c) && arr.indexOf(c) === i; });
+      .filter(function (c, i, arr) { return /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c) && arr.indexOf(c) === i; });
     var biBannerHtml = (biLangsClean.length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderBilingualDirectionsHtml === 'function')
       ? window.AlloPacketHandoff.renderBilingualDirectionsHtml(biLangsClean, 'math', { mode: opts.mode || 'practice' })
       : '';
@@ -810,7 +810,11 @@
     { code: 'so', label: 'Somali (Soomaali)' },
     { code: 'ht', label: 'Haitian Creole (Krey\u00f2l Ayisyen)' },
     { code: 'sw', label: 'Swahili (Kiswahili)' },
-    { code: 'fa', label: 'Farsi / Dari (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)' }
+    { code: 'fa', label: 'Farsi / Dari (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)' },
+    { code: 'ln', label: 'Lingala (Ling\u00e1la)' },
+    { code: 'rw', label: 'Kinyarwanda (Ikinyarwanda)' },
+    { code: 'rn', label: 'Kirundi (Ikirundi)' },
+    { code: 'ps', label: 'Pashto (\u067e\u069a\u062a\u0648)' }
   ];
   function syncStationBilingualUi() {
     var box = $('f-station-mode');
@@ -871,7 +875,7 @@
       host.appendChild(picker && picker.node ? picker.node : picker);
     } else {
       var fs = el('fieldset', 'block');
-      fs.appendChild(el('legend', '', 'Optional home-language bridge (curated offline directions)'));
+      fs.appendChild(el('legend', '', 'Optional home-language bridge (ready-made offline directions)'));
       var row = el('div', 'radios');
       FALLBACK_BI_LANGS.forEach(function (lang) {
         var lbl = el('label', 'radio');

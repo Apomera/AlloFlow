@@ -10,6 +10,7 @@ function boot(history = []) {
   });
   const w = dom.window;
   w.__alloApiFeedbackHistory = history;
+  w.__alloPendingCoachPosture = 'educator'; // 7a763f7390: badge + panel are teacher-view only
   w.eval(source);
   return { w, close: () => w.close(), api: w.AlloModules.ErrorReporter };
 }

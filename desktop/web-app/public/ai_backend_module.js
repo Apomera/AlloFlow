@@ -4737,6 +4737,18 @@ async function invokeProviderRequest(method, scoped, context, args) {
     try { const result = await method.apply(scoped, args); context.guard(); return result; }
     catch (error) { context.guard(); throw error; }
 }
+// A student whose teacher allows their own key may run Test connection (text only).
+const studentSetupTests = new WeakSet();
+const inStudentSetupTest = (obj) => {
+    for (let o = obj, i = 0; o && i < 4; o = Object.getPrototypeOf(o), i++) if (studentSetupTests.has(o)) return true;
+    return false;
+};
+const _baseTestConnection = AIProvider.prototype.testConnection;
+AIProvider.prototype.testConnection = async function (...args) {
+    const setup = typeof window !== 'undefined' && window.__alloStudentAiSetupAllowed === true && window.__alloAiSecretsLocked !== true;
+    if (setup) studentSetupTests.add(this);
+    try { return await _baseTestConnection.apply(this, args); } finally { if (setup) studentSetupTests.delete(this); }
+};
 for (const [name, operation] of Object.entries({ generateText: 'text', listAvailableModels: 'text', probeLocalServerMetadata: 'text', probeLocalCapabilities: 'text', generateImage: 'media', editImage: 'media',
     analyzeImage: 'media', analyzeImages: 'media', analyzeAudio: 'media', textToSpeech: 'media', checkSafety: 'media' })) {
     const method = AIProvider.prototype[name];
@@ -4745,7 +4757,7 @@ for (const [name, operation] of Object.entries({ generateText: 'text', listAvail
             analyzeImage: 2, analyzeImages: 2, analyzeAudio: 2, textToSpeech: 1, checkSafety: 1 }[name];
         const requestControl = captureProviderRequestControls(supplied[optionIndex]);
         runProviderBeforeRequest(requestControl);
-        if (name !== 'textToSpeech' && _isStudentOrQrAiBlocked(operation)) throw managedAIError();
+        if (name !== 'textToSpeech' && !(operation === 'text' && inStudentSetupTest(this)) && _isStudentOrQrAiBlocked(operation)) throw managedAIError();
         const existing = managedProviderRequests.get(this);
         const args = supplied.map(value => copyProviderRequestData(value));
         if (existing && !requestControl) return invokeProviderRequest(method, this, existing, args);

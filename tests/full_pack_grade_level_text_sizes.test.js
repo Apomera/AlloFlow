@@ -200,7 +200,9 @@ describe('Full Pack adds the original with word supports when grade-level text i
     expect(added[0].title).toBe('Macbeth 1.1 — Original with supports');
     expect(added[0].instructionalText).toMatchObject({ role: 'primary', form: 'same-text-supported' });
     expect(IC.sameReadingSourceFamily(added[0], analysis)).toBe(true);
-    expect(deps.addToast).toHaveBeenCalledWith('Added the original with word supports as the main reading.', 'info');
+    // 1e16827289: the toast is localized (t('fullpack.added_original_reading') || English);
+    // this harness's t returns the key.
+    expect(deps.addToast).toHaveBeenCalledWith('fullpack.added_original_reading', 'info');
   });
 
   it('also adds it when the teacher included an adapted companion (the text is still required)', async () => {

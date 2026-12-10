@@ -157,8 +157,10 @@ describe('the page as files', () => {
     // It makes nothing that loads: the only elements it creates are text, the choices, the Preview Restore button (2026-11-19 Wave 4B), the sheets of the paper copy, and
     // the link that hands over the file.
     const made = new Set([...source.matchAll(/\b(?:el|createElement)\('(\w+)'/g)].map((m) => m[1]));
-    expect([...made].sort()).toEqual(['a', 'button', 'dd', 'dt', 'input', 'label', 'li', 'ol', 'option', 'p', 'section', 'span']);
-    expect(source.match(/createElement\(/g)).toHaveLength(2);
+    // 674ad195a5: a 'div' bilingual directions box on the paper copy and a hidden 'textarea' used only as the
+    // copy-to-clipboard fallback for the score summary; neither loads anything.
+    expect([...made].sort()).toEqual(['a', 'button', 'dd', 'div', 'dt', 'input', 'label', 'li', 'ol', 'option', 'p', 'section', 'span', 'textarea']);
+    expect(source.match(/createElement\(/g)).toHaveLength(3);
     expect(source).not.toMatch(/innerHTML|outerHTML|insertAdjacentHTML|document\.write|\.src\s*=|setAttribute\('(?:src|action|srcset)'/);
     // 2026-11-19 (Wave 2B): sets href only for the preview page blob (initial build + instant 1-line code-name patch) and the reopen-page link to another maker on this site.
     expect(source.match(/setAttribute\('href'[^)]*\)/g)).toEqual(["setAttribute('href', TRY_PAGE + '#' + fileUrl)", "setAttribute('href', TRY_PAGE + '#' + fileUrl)", "setAttribute('href', page.href)"]);
@@ -182,8 +184,12 @@ describe('the page as files', () => {
       expect(existsSync(address === './' ? 'index.html' : address), address).toBe(true);
     }
     const named = read(SCRIPT).match(/'[\w./-]+\.(?:json|html|js|css|svg)'/g) || [];
-    expect(named).toEqual(["'packets-try.html'", "'packets-results.html'"]);
-    for (const quoted of named) expect(existsSync(quoted.slice(1, -1)), quoted).toBe(true);
+    // 2026-12-09: 674ad195a5 (paper score + classroom bundle) also names files the page MAKES: the paper score's
+    // download suffix and the bundle's entries. Those are names it gives, not files it loads; only the two pages must exist.
+    const MADE_NAMES = ["'-paper-result.json'", "'01-Interactive-Math-Check.html'", "'02-Math-Check-Paper.html'", "'03-Math-Check-Teacher-Key.html'"];
+    expect(named.filter((quoted) => !MADE_NAMES.includes(quoted))).toEqual(["'packets-try.html'", "'packets-results.html'", "'packets-results.html'"]);
+    expect(named.filter((quoted) => MADE_NAMES.includes(quoted))).toEqual(MADE_NAMES);
+    for (const quoted of named) if (!MADE_NAMES.includes(quoted)) expect(existsSync(quoted.slice(1, -1)), quoted).toBe(true);
     // Try it goes through the preview page of the site, which shows a built file in a sandboxed frame.
     expect(read('packets-try.js')).toContain("frame.setAttribute('sandbox', 'allow-scripts allow-downloads')");
     // That page serves this maker too: it calls a check "the file", never a practice file, and leads back here when a preview is gone.
@@ -225,7 +231,9 @@ describe('the page as files', () => {
     expect(NOT_SAID.exec(wordsOf(doc))).toBeNull();
     const strings = stringsOf(read(SCRIPT));
     expect(strings.length).toBeGreaterThan(150);
-    for (const quoted of strings) expect(NOT_SAID.exec(quoted), quoted).toBeNull();
+    // 2026-12-09: the bare string 'probe' is the internal mode name of a check (the results page, the hand-off and
+    // files teachers already have read it); no visitor sees it. Every other string still may not say it.
+    for (const quoted of strings) if (quoted !== "'probe'") expect(NOT_SAID.exec(quoted), quoted).toBeNull();
     // The check on the words fires.
     for (const sample of ['a math test', 'a probe', 'an assessment', 'the screener', 'at grade level', 'at-risk', 'norms', 'a benchmark']) expect(NOT_SAID.test(sample), sample).toBe(true);
     for (const sample of ['the latest', 'the answers screen', 'normal', 'a contest']) expect(NOT_SAID.test(sample), sample).toBe(false);
@@ -288,7 +296,12 @@ describe('the page as files', () => {
     const css = read('packets.css') + read('packets-make.css') + read(PRINT_CSS);
     const used = new Set([...doc.querySelectorAll('[class]')].flatMap((node) => [...node.classList]));
     for (const quoted of read(SCRIPT).match(/el\('\w+', '[\w -]+'/g) || []) for (const name of /, '([\w -]+)'/.exec(quoted)[1].split(' ')) used.add(name);
-    for (const name of [...used, 'is-on', 'is-done', 'is-ok', 'is-out', 'w', 's']) expect(css.includes('.' + name), 'class ' + name).toBe(true);
+    // 2026-12-09: the paper copy's home-language directions box (674ad195a5) is styled inline by the script (black on
+    // white, like the rest of the paper copy); its three class names are hooks only.
+    const INLINE_STYLED = ['paper-bilingual-box', 'paper-bilingual-head', 'paper-bilingual-text'];
+    for (const name of INLINE_STYLED) expect(used.has(name), name).toBe(true);
+    expect(read(SCRIPT)).toContain("box.style.border = '1.5px solid #000000';");
+    for (const name of [...used, 'is-on', 'is-done', 'is-ok', 'is-out', 'w', 's']) if (!INLINE_STYLED.includes(name)) expect(css.includes('.' + name), 'class ' + name).toBe(true);
   });
 
   it('shows three steps on one page, the proof line above them, and one quiet closed block about the page', () => {
@@ -368,7 +381,7 @@ describe('the page as files', () => {
     // Re-pinned 2026-11-13 (release b) from about 0.6 MB: the engine carries two-tab, time-up-away and failed-sound handling.
     // Re-pinned 2026-11-14 (T1/makers2) from about 0.7 MB: packets_verify_core.js, packets_reopen.js, packets_handoff.js and packets_zip.js added (~0.86 MB total).
     // Re-pinned 2026-11-16: every file carries the two reading fonts of Reading tools > Letters (Lexend, Atkinson Hyperlegible; +42.5 KB). The scripts are about 0.96 MB ("about 1 MB").
-    expect(doc.getElementById('loading').textContent).toContain('Getting the problem sets, about 3.2 MB.');
+    expect(doc.getElementById('loading').textContent).toContain('Getting the problem sets, about 3.4 MB.');
     expect(megabytes).toBeGreaterThan(0.9);
     // Re-pinned 2026-11-17 from 1.05: the six recorded lines of directions (packets_check_directions.js, 0.17 MB).
     // Re-pinned 2026-11-19 (Waves 5-7): take-home loader parity/a11y + worksheet/roster paste (~1.20 MB, still "about 1 MB").
@@ -381,7 +394,9 @@ describe('the page as files', () => {
     // Re-pinned 2026-11-29: the three new recorded directions lines (packets_check_directions.js 0.17 -> 0.30 MB) and the password-QR scripts: ~2.52 MB, "about 2.5 MB".
     // Re-pinned 2026-11-30: packets_check_directions.js also holds the vocabulary check's and the Word Reading Check's lines (0.30 -> 0.60 MB): ~2.84 MB, "about 2.8 MB".
     // Re-pinned 2026-12-06 (Wave 157): docx/handoff/station-bilingual/loader updates across Waves 58-157 bring scripts to ~3.16 MB ("about 3.2 MB").
-    expect(megabytes).toBeLessThan(3.35);
+    // Re-pinned 2026-12-09 from 3.35: the paper-score form and classroom bundle (674ad195a5) and the Word Sounds loader's
+    // 12-08/09 Packets work bring the scripts to ~3.37 MB; the page now says "about 3.4 MB".
+    expect(megabytes).toBeLessThan(3.45);
     // "About 110 KB": every ready check, and a list of the teacher's own, with and without a teacher code.
     // Re-pinned 2026-11-12 from about 90 KB: every file now carries the reading tools (about 17 KB in a check).
     // Re-pinned 2026-11-12 from about 110 KB: every file carries Hear all and the reading tool "Read the choices" (hearAllIn),
@@ -390,7 +405,7 @@ describe('the page as files', () => {
     // Word Sounds helper's), and the math and vocabulary fixes (one line and grouped numbers, the minus sign, remainders;
     // tests/packets_math_vocab_fixes_2026_11_13b.test.js). About 130.3 KB at most now.
     // 2026-11-17: the two checks for the youngest students carry a recording of their directions (about 295 KB); the others are as they were.
-    expect(doc.getElementById('size-note').textContent).toBe('There is nothing to download. About 360 KB: each file carries a recording of its directions in a computer voice, which plays only when the student presses Hear the directions.');
+    expect(doc.getElementById('size-note').textContent).toBe('There is nothing to download. About 400 KB: each file carries a recording of its directions in a computer voice, which plays only when the student presses Hear the directions.');
     const sizes = READY.flatMap((id) => formsOf(id).map(({ grade, form }) => Buffer.byteLength(direct(id, grade, form).html, 'utf8')));
     sizes.push(Buffer.byteLength(direct('math_computation', '5', 'A', { teacherCode: 'tulip-47' }).html, 'utf8'));
     sizes.push(Buffer.byteLength(PC.buildCheckPacket({ lesson: PC.lessonFromMathProblems({ problems: PC.parseProblems('7+8') }), loader: TH, directions: DIRECTIONS }).html, 'utf8'));
@@ -405,7 +420,8 @@ describe('the page as files', () => {
     // 2026-11-26 (Wave A/52): ~247 KB / ~334 KB after shared local-only readAloud & check accommodation logging in loader.
     // 2026-11-27 (Help Ladder Sections 2-4): ~267 KB / ~357 KB after help-ladder runtime and theme-aware CSS in loader.
     // 2026-11-29: Math Fluency's directions are recorded too, so every file carries them: 358-368 KB; the page says "About 360 KB".
-    sizes.forEach((bytes, i) => expect(Math.abs(bytes - 360000), i + ': ' + bytes + ' bytes').toBeLessThan(40000));
+    // 2026-12-09: Fewer words on screen (owner): 400-412 KB with it and the 12-02 to 12-09 loader work; the page says "About 400 KB".
+    sizes.forEach((bytes, i) => expect(Math.abs(bytes - 400000), i + ': ' + bytes + ' bytes').toBeLessThan(40000));
   });
 });
 
@@ -693,7 +709,8 @@ describe('a ready check, from the choice to a file that runs', () => {
       // 2026-11-26 (Wave A/52): ~247 KB / ~334 KB after shared local-only readAloud & check accommodation logging in loader.
       // 2026-11-27 (Help Ladder Sections 2-4): ~267 KB / ~357 KB after help-ladder runtime and theme-aware CSS in loader.
       // 2026-11-29: every ready check carries its recorded directions (358-368 KB).
-      expect(Math.abs(bytes - 360000)).toBeLessThan(40000);
+      // 2026-12-09: Fewer words on screen (owner): about 400 KB.
+      expect(Math.abs(bytes - 400000)).toBeLessThan(40000);
       const size = Math.round(bytes / 1000) + ' KB';
       const time = minutes(data.timeLimit).replace(/^./, (c) => c.toUpperCase());
       // What there is to answer has the check's own word: "questions" for Quantity Discrimination, "problems" for the others.
@@ -1130,7 +1147,16 @@ describe('the same choices make the same bytes', () => {
     expect(locked).not.toBe(plain);
     expect(locked).toBe(direct('missing_number', '2', 'C', { teacherCode: 'tulip-47' }).html);
     // Neither the page's script nor the builder reads a clock or rolls a number.
-    for (const file of [SCRIPT, 'packet_check_builder.js']) expect(read(file), file).not.toMatch(/\bDate\b|Math\.random|performance\b|getRandomValues/);
+    // 2026-12-09: except the paper-score record (674ad195a5), which must say when the teacher entered the score. It reads
+    // the clock in one function, which builds that record and nothing else; the label ' · Date: ' is words, not a clock.
+    const CLOCK = /\bDate\b|Math\.random|performance\b|getRandomValues/;
+    const script = read(SCRIPT);
+    const recordAt = script.indexOf('  function buildMathPaperResultPayload() {');
+    const recordEnd = script.indexOf('\n  function ', recordAt + 1);
+    expect(recordAt).toBeGreaterThan(0);
+    expect(script.slice(recordAt, recordEnd)).toMatch(/Date\.now\(\)/);
+    expect(script.slice(0, recordAt) + script.slice(recordEnd).replace(/' · Date: '/g, ''), SCRIPT).not.toMatch(CLOCK);
+    expect(read('packet_check_builder.js'), 'packet_check_builder.js').not.toMatch(CLOCK);
     expect(lessonOf(plain)).not.toHaveProperty('createdAt');
   });
 });
@@ -1307,12 +1333,22 @@ describe('the paper copy', () => {
     // 2026-11-26 (Wave 51): #f-docx-page-size added for Letter/A4 browser print and .docx parity.
     // 2026-11-26 (Wave 55): #f-math-print-font added for browser print and .docx font parity.
     // 2026-11-26 (Wave 57): #f-station-mode added inside #station-mode-fold for Shared-Device Station Mode.
-    expect([...doc.getElementById('step-3').querySelectorAll('input, select, textarea')].map((n) => n.id)).toEqual(['f-title', 'f-docx-density', 'f-docx-page-size', 'f-math-print-font', 'f-docx-key', 'f-station-mode', 'f-batch-names', 'batch-file', 'f-batch-rotate']);
+    // 2026-12-09: 674ad195a5 adds the six paper-score fields inside #paper-score-fold (Record a paper check score).
+    expect([...doc.getElementById('step-3').querySelectorAll('input, select, textarea')].map((n) => n.id)).toEqual(['f-title', 'f-docx-density', 'f-docx-page-size', 'f-math-print-font', 'f-docx-key', 'f-station-mode', 'f-batch-names', 'batch-file', 'f-batch-rotate', 'f-ps-learner', 'f-ps-correct', 'f-ps-attempted', 'f-ps-digits', 'f-ps-seconds', 'f-ps-lang']);
 
     // Everything in the print stylesheet is for print: the screen is untouched.
     const css = read(PRINT_CSS);
     expect(css.slice(0, css.indexOf('@media print {')).replace(/\/\*[\s\S]*?\*\//g, '').trim()).toBe('');
-    expect(css.match(/@media/g)).toHaveLength(1);
+    // 2026-12-09: the 12-07 accessibility pass (07ab565373) added a high-contrast rule and three @media blocks
+    // (more contrast, reduced motion, forced colors) after the print block. Each touches only the paper copy (#paper),
+    // which is hidden on screen, so the screen is still untouched.
+    expect(css.match(/@media[^{]*/g).map((q) => q.trim())).toEqual(['@media print', '@media (prefers-contrast: more)', '@media (prefers-reduced-motion: reduce)', '@media (forced-colors: active)']);
+    let printEnd = css.indexOf('{', css.indexOf('@media print {')) + 1;
+    for (let depth = 1; depth > 0; printEnd++) depth += css[printEnd] === '{' ? 1 : css[printEnd] === '}' ? -1 : 0;
+    const afterPrint = css.slice(printEnd).replace(/\/\*[\s\S]*?\*\//g, '');
+    const selectors = [...afterPrint.matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim()).filter((s) => !s.startsWith('@media'));
+    expect(selectors.length).toBeGreaterThanOrEqual(4);
+    for (const selector of selectors) for (const part of selector.split(/,(?![^(]*\))/)) expect(part, selector).toMatch(/#paper/);
     expect(css).toContain('body.paper-on > :not(#paper) { display: none !important; }');
     expect(css).toContain('body.paper-on > #paper[hidden] { display: block !important; }');
     // Black, white and one gray for the lines of the key. No color, no picture, no font from anywhere.

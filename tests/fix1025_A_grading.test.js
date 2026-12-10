@@ -283,6 +283,9 @@ describe('4. student-facing labels are translated', () => {
     ];
     await render(React.createElement(QuizView, quizBase({
       generatedContent: { id: 'quiz-i18n', type: 'quiz', title: 'T', data: { questions } },
+      // 0a7ad5f051: _quizGradedCopy asks the component's own t prop first (window.__alloT is
+      // only the fallback), so hand the same translator in as t.
+      t: window.__alloT,
       modeStrategy: { render: { allowIDontKnow: true, allowConfidenceRating: true } },
       // "Grade my answer" is the AI-on label (AI off shows "Check my answer"), so supply AI.
       callGemini: vi.fn(async () => '{}')

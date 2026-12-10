@@ -1,4 +1,5 @@
 import { beforeAll, afterEach, describe, expect, it, vi } from 'vitest';
+import { isPresentCopy } from './helpers/build_mirrors.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
@@ -251,8 +252,11 @@ function compiledExpressions(text) {
 
 const variants = [
     ['source host', previewRoot ? resolve(previewRoot, 'AlloFlowANTI.txt') : 'AlloFlowANTI.txt', sourceExpressions],
-    ['packaged app main', previewRoot ? resolve(previewRoot, 'desktop-app-main.js') : installedMain('desktop/app-build'), compiledExpressions],
-    ['packaged web main', previewRoot ? resolve(previewRoot, 'desktop-web-main.js') : installedMain('desktop/web-app/build'), compiledExpressions],
+    ...[
+        ['packaged app main', 'desktop-app-main.js', 'desktop/app-build'],
+        ['packaged web main', 'desktop-web-main.js', 'desktop/web-app/build'],
+    ].filter(([, , folder]) => previewRoot || isPresentCopy(folder))
+        .map(([label, previewFile, folder]) => [label, previewRoot ? resolve(previewRoot, previewFile) : installedMain(folder), compiledExpressions]),
 ].map(([label, file, extract]) => ({ label, ...extract(readFileSync(file, 'utf8')) }));
 
 const elements = [];

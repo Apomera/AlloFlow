@@ -48,7 +48,7 @@ describe('prepared pictures and their pending provider work have revision owners
     await act(async()=>state.generatePreparedOptionImages(['dog']));
     expect(container.querySelector('img').getAttribute('src')).toBe(uri('OLD'));
     await render({words:[{word:'dog',_aacAssets:{dog:uri('NEW')}}]});
-    expect(state.optionImages.dog).toBe('NEW');
+    expect(state.optionImages.dog).toBe(uri('NEW')); // 1f75aef80a: the cache keeps the whole data: URI, not the base64 payload.
     expect(container.querySelector('img').getAttribute('src')).toBe(uri('NEW'));
   });
 
@@ -67,7 +67,7 @@ describe('prepared pictures and their pending provider work have revision owners
     expect(provider.mock.calls[0][3].signal.aborted).toBe(true);
     await act(async()=>{pending.resolve(uri('STALE'));await work;});
     expect(container.querySelector('img').getAttribute('src')).toBe(uri('REVIEWED'));
-    expect(state.optionImages.dog).toBe('REVIEWED');
+    expect(state.optionImages.dog).toBe(uri('REVIEWED'));
   });
 
   it('isolates pending/generated images between resources and deduplicates requests',async()=>{
@@ -79,7 +79,7 @@ describe('prepared pictures and their pending provider work have revision owners
     await act(async()=>{newWork=state.generatePreparedOptionImages(['dog']);});
     expect(provider).toHaveBeenCalledTimes(2);
     await act(async()=>{fresh.resolve(uri('PACK-B'));await newWork;old.resolve(uri('PACK-A'));await oldWork;});
-    expect(state.optionImages.dog).toBe('PACK-B');
+    expect(state.optionImages.dog).toBe(uri('PACK-B'));
     expect(container.querySelector('img').getAttribute('src')).toBe(uri('PACK-B'));
   });
 

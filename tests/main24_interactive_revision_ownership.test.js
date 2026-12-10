@@ -39,7 +39,9 @@ const modes = [
   { name: 'source reliability', tab: 'documents', button: 'Compare My Assessment', key: '_reliabilityAI_A', answer: '_reliability_A', changed: { reasoning: 'A revised reliability judgement.' }, result: { reliabilityRating: 'somewhat reliable', reasoning: 'Review the evidence.' } },
   { name: 'document analysis', tab: 'documents', button: 'Check My Analysis', key: '_docFeedback_A', answer: 'doc-A-sourcing-0', changed: 'A revised source analysis.', result: { overallRating: 'proficient', modelResponse: 'Use the date and context.' } },
   { name: 'corroboration', tab: 'corroboration', button: 'Check My Corroboration', key: '_corrobFeedback', answer: '_corrobNotes', changed: { 0: 'Sources now disagree.' }, result: { overallRating: 'proficient', modelCorroboration: 'Compare both accounts.' } },
-  { name: 'essay', tab: 'essay', button: 'Get AI Feedback', key: '_aiFeedback', answer: '_essayText', changed: 'A revised essay with different reasoning.', result: { overallScore: 3, strengths: ['Specific evidence.'] } },
+  { name: 'essay', tab: 'essay', button: 'Get AI Feedback', key: '_aiFeedback', answer: '_essayText', changed: 'A revised essay with different reasoning.', result: { overallScore: 3, strengths: ['Specific evidence.'] },
+    // 674ad195a5: the essay score is re-verified against the documents before it is stored.
+    stored: { overallScore: 3, strengths: ['Specific evidence.'], band: 'proficient', capsApplied: [], citedDocIds: ['A'], verifiedQuoteCount: 0, xpAwarded: 30 } },
   { name: 'vocabulary', tab: 'documents', button: 'Vocab Help', key: '_docVocab_A', answer: null, result: [{ word: 'source', definition: 'Where evidence comes from.' }] }
 ];
 function fixture(mode = modes[3]) {
@@ -62,7 +64,7 @@ describe('DBQ revision ownership and recovery', () => {
     expect(f.state.callGemini).toHaveBeenCalledTimes(1);
     expect(f.onInput).not.toHaveBeenCalled();
     await act(async () => request.resolve(JSON.stringify(mode.result)));
-    expect(f.state.responses[mode.key]).toEqual(mode.result);
+    expect(f.state.responses[mode.key]).toEqual(mode.stored || mode.result);
     expect(f.state.responses._dbqFeedbackInputs[mode.key]).toBeTypeOf('string');
   });
   it.each(modes)('$name rejects a result after its answer or source is revised', async mode => {

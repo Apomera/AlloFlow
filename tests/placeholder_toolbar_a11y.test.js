@@ -14,7 +14,9 @@ import { resolve } from 'node:path';
 
 const read = (p) => readFileSync(resolve(process.cwd(), p), 'utf8');
 const PIPELINE = read('doc_pipeline_source.jsx');
-const RENDERER = read('doc_builder_renderer_source.jsx');
+// 1e16827289: the renderer's toolbar strings go through _docT('key', 'English'); read them with their English fallback.
+const englishDocT = (src) => src.replace(/\$\{(?:_attr|escapeTextField)\(_docT\('[\w.]+', '([^']*)'\)\)\}/g, '$1');
+const RENDERER = englishDocT(read('doc_builder_renderer_source.jsx'));
 
 const channels = (hex) => hex.slice(1).match(/../g).map((v) => parseInt(v, 16));
 const luminance = (hex) => channels(hex).map((v) => v / 255)
@@ -90,7 +92,7 @@ describe('built modules carry the change', () => {
     'desktop/web-app/public/doc_builder_renderer_module.js',
   ])('%s', (file) => {
     if (!existsSync(resolve(process.cwd(), file))) return; // mirror absent in a partial checkout
-    const built = read(file);
+    const built = englishDocT(read(file));
     expect(built).toContain('aria-label="Pick extracted image from this document"><svg');
     expect(built).not.toContain('aria-label="Pick from extracted images"><svg');
   });

@@ -25375,9 +25375,9 @@
       "cognitiveProcess": "understand",
       "prompt": "An administrator configures an **Azure Application Gateway WAF_v2** for a newly migrated legacy web app and wants to inspect OWASP rule triggers in Log Analytics for 7 days WITHOUT accidentally blocking legitimate customer requests first. Which WAF mode should be selected initially?",
       "choices": [
-        "Prevention mode (actively drops matching requests)",
-        "Disabled mode (skips all WAF inspection and logs)",
-        "Detection mode (logs alerts passively)",
+        "Prevention mode",
+        "Disabled mode",
+        "Detection mode",
         "AuditIfNotExists Azure Policy compliance mode"
       ],
       "answerIndex": 2,

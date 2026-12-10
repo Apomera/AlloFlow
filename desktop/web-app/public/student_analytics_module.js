@@ -52,6 +52,14 @@
       R.createElement('span', { key: 'word', className: 'sr-only', style: SA_SR_ONLY }, sign[1])];
   }
 
+  // A quiz average of 0 is also the default for "no quiz taken". Only a score above zero, or a
+  // counted quiz, is evidence; everything else must read as "no data", never as 0%.
+  function saHasQuizData(stats) {
+    return !!stats && (Number(stats.quizAvg) > 0 || Number(stats.quizCount) > 0);
+  }
+  function saQuizPercent(stats, emptyLabel) {
+    return saHasQuizData(stats) ? Math.round(Number(stats.quizAvg) || 0) + '%' : emptyLabel;
+  }
   function saEscapeReportText(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function(ch) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
@@ -4579,6 +4587,7 @@ try {
               var snapshot = {
                 date: snapshotDate.toISOString().split('T')[0],
                 quizAvg: student.stats.quizAvg || 0,
+                quizCount: student.stats.quizCount || 0,
                 wsAccuracy: student.stats.wsAccuracy ?? null,
                 wsGradedAttempts: student.stats.wsGradedAttempts ?? null,
                 wsBestStreak: student.stats.wsBestStreak || 0,
@@ -4637,6 +4646,7 @@ try {
     const calculateStudentStats = data => {
       const stats = {
         quizAvg: 0,
+        quizCount: 0,
         adventureXP: 0,
         escapeCompletion: 0,
         fluencyWCPM: 0,
@@ -4678,9 +4688,12 @@ try {
       };
       const summary = data.studentProgressSummary && typeof data.studentProgressSummary === 'object' ? data.studentProgressSummary : null;
       if (data.responses && Object.keys(data.responses).length > 0) {
-        const quizScores = Object.values(data.responses).map(r => r.score || 0);
+        const responseSets = Object.values(data.responses);
+        // Raw answers carry no score. Only a real score may count as a quiz result.
+        const quizScores = responseSets.map(r => r && r.score).filter(Number.isFinite);
+        stats.quizCount = quizScores.length;
         stats.quizAvg = quizScores.length > 0 ? Math.round(quizScores.reduce((a, b) => a + b, 0) / quizScores.length) : 0;
-        stats.totalActivities += quizScores.length;
+        stats.totalActivities += responseSets.length;
       }
       const adventure = data.adventureState || data.adventureSnapshot;
       if (adventure) {
@@ -4784,6 +4797,8 @@ try {
         stats.summaryVersion = summary.version || 1;
         stats.progressSummaryGeneratedAt = summary.generatedAt || null;
         stats.quizAvg = academic.quizAverage ?? stats.quizAvg;
+        // quizzesAnswered is absent from older files, whose 0% may mean "never opened".
+        stats.quizCount = academic.quizzesAnswered ?? (stats.quizAvg > 0 ? academic.quizCount ?? 1 : 0);
         stats.fluencyWCPM = academic.fluencyWCPM ?? stats.fluencyWCPM;
         stats.wsWordsCompleted = academic.wordSoundsWords ?? stats.wsWordsCompleted;
         if (!Array.isArray(data.wordSoundsState?.history) || !data.wordSoundsState.history.length) {
@@ -4904,7 +4919,11 @@ try {
       const reasons = [];
       const recs = [];
       let tier = 1;
-      if (stats.quizAvg < t3.quizTier3) {
+      // A 0% average is also what "no quiz taken" looks like; only a counted quiz makes it real.
+      const hasQuiz = stats.quizAvg > 0 || stats.quizCount > 0;
+      if (!hasQuiz) {
+        reasons.push('No quiz results yet');
+      } else if (stats.quizAvg < t3.quizTier3) {
         tier = Math.max(tier, 3);
         reasons.push(`Quiz average below ${t3.quizTier3}%`);
         recs.push('Increase scaffolding on quiz activities; consider breaking content into smaller chunks');
@@ -4950,11 +4969,16 @@ try {
         recs.push("Use Fluency Probes 2-3x/week to build automaticity; gradually increase operation complexity");
       }
       if (tier === 1) {
-        if (stats.quizAvg >= t3.quizTier2) reasons.push('Strong quiz performance');
-        if (stats.wsAccuracy >= t3.wsTier2) reasons.push('Solid phonemic accuracy');
+        const strengths = [];
+        if (hasQuiz && stats.quizAvg >= t3.quizTier2) strengths.push('Strong quiz performance');
+        if (stats.wsAccuracy >= t3.wsTier2) strengths.push('Solid phonemic accuracy');
+        if (stats.fluencyWCPM >= 100) strengths.push('Fluency meets the practice review threshold');
+        reasons.push(...strengths);
         if (stats.totalActivities >= 5) reasons.push('Good engagement level');
-        if (stats.fluencyWCPM >= 100) reasons.push('Fluency meets the practice review threshold');
-        recs.push('Ready for increased challenge, reduced scaffolding, or peer tutoring roles');
+        // Taking part is not mastery: without a score, do not suggest removing supports.
+        recs.push(strengths.length > 0
+          ? 'Ready for increased challenge, reduced scaffolding, or peer tutoring roles'
+          : 'Keep current supports; collect a quiz or probe result before changing them');
       }
       const tierLabels = {
         1: {
@@ -5372,7 +5396,7 @@ try {
       const rows = importedStudents.map(s => {
         const rti = classifyRTITier(s.stats);
         const tot = s.data?.timeOnTask?.totalSessionMinutes || 0;
-        return [s.name, new Date().toLocaleDateString(), 'Review group ' + rti.tier, s.stats.quizAvg + '%', Number.isFinite(s.stats.wsAccuracy) ? s.stats.wsAccuracy + '%' : 'N/A', s.stats.wsWordsCompleted, s.stats.fluencyWCPM, s.stats.gamesPlayed, s.stats.totalActivities, s.stats.labelChallengeAvg + '%', Math.round(tot), rti.recommendations.join('; ')];
+        return [s.name, new Date().toLocaleDateString(), 'Review group ' + rti.tier, saQuizPercent(s.stats, 'N/A'), Number.isFinite(s.stats.wsAccuracy) ? s.stats.wsAccuracy + '%' : 'N/A', s.stats.wsWordsCompleted, s.stats.fluencyWCPM, s.stats.gamesPlayed, s.stats.totalActivities, s.stats.labelChallengeAvg + '%', Math.round(tot), rti.recommendations.join('; ')];
       });
       // Names are quoted (a comma used to shift every column) and the date is local, not UTC.
       const today = new Date();
@@ -5673,7 +5697,7 @@ try {
         className: 'py-1.5 text-right font-medium text-blue-700'
       }, Number.isFinite(row.wsAccuracy) ? Math.round(row.wsAccuracy) + '%' : 'N/A'), React.createElement('td', {
         className: 'py-1.5 text-right font-medium text-purple-700'
-      }, Math.round(row.quizAvg) + '%'), React.createElement('td', {
+      }, saQuizPercent(row, 'N/A')), React.createElement('td', {
         className: 'py-1.5 text-right font-medium text-emerald-700'
       }, Math.round(row.fluencyWCPM)))))))) : null, insights.dosage.totalInterventions > 0 ? React.createElement('div', {
         className: 'bg-white rounded-xl border border-slate-400 p-4'
@@ -5761,7 +5785,7 @@ try {
         const p1 = s.probes[0] || {},
           p2 = s.probes[1] || {},
           p3 = s.probes[2] || {};
-        return [s.name, ins.snapshots || 0, ins.probes || 0, ins.profile?.phonologicalAwareness ?? '', ins.profile?.comprehension || 0, ins.profile?.fluency || 0, ins.growth?.wsAccuracy ?? '', ins.growth?.quizAvg || 0, ins.growth?.fluencyWCPM || 0, ins.strength || '', ins.weakness || '', ins.correlations?.practiceToQuiz?.r ?? '', ins.correlations?.practiceToQuiz?.strength || '', ins.correlations?.practiceToQuiz?.n || '', ins.dosage?.totalInterventions || 0, ins.dosage?.avgFrequency || 0, ins.dosage?.avgMinutes || 0, s.stats?.totalActivities || 0, s.stats?.gamesPlayed || 0, s.stats?.adventureXP || 0, p1.activity || '', p1.accuracy || '', p1.itemsPerMin || '', p1.date || '', p2.activity || '', p2.accuracy || '', p2.itemsPerMin || '', p2.date || '', p3.activity || '', p3.accuracy || '', p3.itemsPerMin || '', p3.date || '', ext.source || '', ext.score || '', ext.date || ''].map(safeResearchCsvCell).join(',');
+        return [s.name, ins.snapshots || 0, ins.probes || 0, ins.profile?.phonologicalAwareness ?? '', ins.profile?.comprehension || 0, ins.profile?.fluency || 0, ins.growth?.wsAccuracy ?? '', ins.growth?.quizAvg ?? '', ins.growth?.fluencyWCPM || 0, ins.strength || '', ins.weakness || '', ins.correlations?.practiceToQuiz?.r ?? '', ins.correlations?.practiceToQuiz?.strength || '', ins.correlations?.practiceToQuiz?.n || '', ins.dosage?.totalInterventions || 0, ins.dosage?.avgFrequency || 0, ins.dosage?.avgMinutes || 0, s.stats?.totalActivities || 0, s.stats?.gamesPlayed || 0, s.stats?.adventureXP || 0, p1.activity || '', p1.accuracy || '', p1.itemsPerMin || '', p1.date || '', p2.activity || '', p2.accuracy || '', p2.itemsPerMin || '', p2.date || '', p3.activity || '', p3.accuracy || '', p3.itemsPerMin || '', p3.date || '', ext.source || '', ext.score || '', ext.date || ''].map(safeResearchCsvCell).join(',');
       });
       const csv = [headers.map(safeResearchCsvCell).join(','), ...rows].join('\n');
       const blob = new Blob(['\uFEFF' + csv], {
@@ -7804,7 +7828,7 @@ try {
       };
       const wsAccuracyFor = snapshot => Number.isFinite(snapshot.wsAccuracy) &&
         (snapshot.wsGradedAttempts == null || snapshot.wsGradedAttempts > 0) ? snapshot.wsAccuracy : null;
-      const pairedSnapshots = snapshots.filter(s => wsAccuracyFor(s) !== null && Number.isFinite(s.quizAvg));
+      const pairedSnapshots = snapshots.filter(s => wsAccuracyFor(s) !== null && Number.isFinite(s.quizAvg) && saHasQuizData(s));
       const practiceAccuracy = pairedSnapshots.map(wsAccuracyFor);
       const quizScores = pairedSnapshots.map(s => s.quizAvg);
       const latest = snapshots[snapshots.length - 1];
@@ -7819,7 +7843,7 @@ try {
       const weakness = domains.length > 0 ? domains.reduce((a, b) => a[1] < b[1] ? a : b)[0] : null;
       const growth = {
         wsAccuracy: wsAccuracyFor(latest) !== null && wsAccuracyFor(first) !== null ? wsAccuracyFor(latest) - wsAccuracyFor(first) : null,
-        quizAvg: (latest.quizAvg || 0) - (first.quizAvg || 0),
+        quizAvg: saHasQuizData(latest) && saHasQuizData(first) ? (latest.quizAvg || 0) - (first.quizAvg || 0) : null,
         fluencyWCPM: (latest.fluencyWCPM || 0) - (first.fluencyWCPM || 0)
       };
       return {
@@ -7839,6 +7863,7 @@ try {
           wsAccuracy: wsAccuracyFor(s),
           wsGradedAttempts: s.wsGradedAttempts ?? null,
           quizAvg: s.quizAvg || 0,
+          quizCount: s.quizCount || 0,
           fluencyWCPM: s.fluencyWCPM || 0
         })),
         dosage: {
@@ -8336,7 +8361,7 @@ try {
             </div>
             <div class="section-title">📊 Performance Summary</div>
             <div style="font-size: 11px; color: #475569; margin: -4px 0 10px 0; font-style: italic;">Each figure is the student's most recent single measure (a screening estimate from in-app activity), not a benchmark percentile; each bar is a relative activity indicator, not a norm.</div>
-            ${metricBar('Quiz Average', s.quizAvg, 100, '%', '📝')}
+            ${metricBar('Quiz Average', saHasQuizData(s) ? s.quizAvg : null, 100, '%', '📝')}
             ${metricBar('Word Sounds Accuracy', s.wsAccuracy, 100, '%', '🔊')}
             ${metricBar('Fluency', s.fluencyWCPM, 150, ' WCPM', '📖')}
             ${metricBar('Label Challenge', s.labelChallengeAvg, 100, '%', '🏷️')}
@@ -8477,7 +8502,7 @@ try {
     const handleExportCSV = () => {
       if (importedStudents.length === 0) return;
       const headers = [t('class_analytics.student_name'), t('class_analytics.quiz_avg'), t('class_analytics.adventure_xp'), t('class_analytics.escape_completion'), t('class_analytics.fluency_wcpm'), t('class_analytics.interview_xp'), 'Word Sounds %', 'Games Played', 'Socratic Msgs', 'Label Challenge %', 'SEL Tools', 'SEL Reflections', t('class_analytics.safety_flags'), t('class_analytics.total_activities'), t('class_analytics.last_session')].map(_acCsvCell).join(',');
-      const rows = importedStudents.map(student => [student.name ?? '', student.stats.quizAvg, student.stats.adventureXP, `${student.stats.escapeCompletion}%`, student.stats.fluencyWCPM, student.stats.interviewXP, Number.isFinite(student.stats.wsAccuracy) ? `${student.stats.wsAccuracy}%` : 'N/A', student.stats.gamesPlayed || 0, student.stats.socraticMessageCount || 0, student.stats.labelChallengeAvg ? `${student.stats.labelChallengeAvg}%` : 'N/A', student.stats.selToolsUsed || 0, student.stats.selReflectionCount || 0, student.safetyFlags.length, student.stats.totalActivities, student.lastSession ? new Date(student.lastSession).toLocaleDateString() : ''].map(_acCsvCell).join(','));
+      const rows = importedStudents.map(student => [student.name ?? '', saHasQuizData(student.stats) ? student.stats.quizAvg : 'N/A', student.stats.adventureXP, `${student.stats.escapeCompletion}%`, student.stats.fluencyWCPM, student.stats.interviewXP, Number.isFinite(student.stats.wsAccuracy) ? `${student.stats.wsAccuracy}%` : 'N/A', student.stats.gamesPlayed || 0, student.stats.socraticMessageCount || 0, student.stats.labelChallengeAvg ? `${student.stats.labelChallengeAvg}%` : 'N/A', student.stats.selToolsUsed || 0, student.stats.selReflectionCount || 0, student.safetyFlags.length, student.stats.totalActivities, student.lastSession ? new Date(student.lastSession).toLocaleDateString() : ''].map(_acCsvCell).join(','));
       const csv = [headers, ...rows].join('\n');
       const blob = new Blob(['\uFEFF' + csv], {
         type: 'text/csv;charset=utf-8;'
@@ -9179,7 +9204,7 @@ try {
         return '<div style="background:white;border-radius:12px;padding:14px;text-align:center;border:2px solid ' + color + '20"><div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px">' + safeLabel + '</div><div style="font-size:24px;font-weight:800;color:' + color + '">' + arrow + ' ' + (diff > 0 ? '+' : '') + diff + safeUnit + '</div><div style="font-size:10px;color:#475569;margin-top:4px">' + Math.round(startVal) + safeUnit + ' → ' + Math.round(endVal) + safeUnit + '</div></div>';
       };
       const sessionRow = (snap, idx) => {
-        return '<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:8px 12px;font-size:12px;color:#475569">' + (idx + 1) + '</td><td style="padding:8px 12px;font-size:12px;font-weight:600;color:#334155">' + saEscapeReportText(snap.date) + '</td><td style="padding:8px 12px;font-size:12px;color:#4338ca;font-weight:700">' + (snapshotWsAccuracy(snap) === null ? 'N/A' : Math.round(snapshotWsAccuracy(snap)) + '%') + '</td><td style="padding:8px 12px;font-size:12px;color:#15803d;font-weight:700">' + Math.round(Number(snap.quizAvg) || 0) + '%</td><td style="padding:8px 12px;font-size:12px;color:#0e7490;font-weight:700">' + (Number.isFinite(Number(snap.totalActivities)) ? Number(snap.totalActivities) : 0) + '</td></tr>';
+        return '<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:8px 12px;font-size:12px;color:#475569">' + (idx + 1) + '</td><td style="padding:8px 12px;font-size:12px;font-weight:600;color:#334155">' + saEscapeReportText(snap.date) + '</td><td style="padding:8px 12px;font-size:12px;color:#4338ca;font-weight:700">' + (snapshotWsAccuracy(snap) === null ? 'N/A' : Math.round(snapshotWsAccuracy(snap)) + '%') + '</td><td style="padding:8px 12px;font-size:12px;color:#15803d;font-weight:700">' + saQuizPercent(snap, 'N/A') + '</td><td style="padding:8px 12px;font-size:12px;color:#0e7490;font-weight:700">' + (Number.isFinite(Number(snap.totalActivities)) ? Number(snap.totalActivities) : 0) + '</td></tr>';
       };
       const getEncouragement = score => {
         if (score >= 90) return {
@@ -9206,7 +9231,7 @@ try {
       };
       const badgeHtml = badgeCount > 0 ? '<div style="margin-top:24px;padding:20px;background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:16px;border:2px solid #f59e0b40"><h3 style="font-size:18px;font-weight:800;color:#92400e;margin:0 0 12px">\u{1F3C5} My Badges (' + badgeCount + ')</h3><div style="display:flex;flex-wrap:wrap;gap:8px">' + Object.entries(badges).map(([name]) => '<span style="background:white;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;color:#92400e;border:1px solid #f59e0b60">\u{1F396}\u{FE0F} ' + saEscapeReportText(name) + '</span>').join('') + '</div></div>' : '';
       const strengthsHtml = masteredPhonemes.length > 0 ? '<div style="margin-top:20px;padding:20px;background:#f0fdf4;border-radius:16px;border:2px solid #86efac"><h3 style="font-size:18px;font-weight:800;color:#166534;margin:0 0 12px">\u{1F4AA} My Strengths</h3><div style="display:flex;flex-wrap:wrap;gap:8px">' + masteredPhonemes.slice(0, 12).map(([phoneme]) => '<span style="background:white;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;color:#166534;border:1px solid #86efac">✅ ' + saEscapeReportText(phoneme) + '</span>').join('') + '</div></div>' : '';
-      const growthHtml = hasHistory ? '<div style="margin-top:24px"><h3 style="font-size:18px;font-weight:800;color:#334155;margin:0 0 16px">\u{1F4C8} My Growth Journey (' + snapshots.length + ' sessions)</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">' + growthCard('Word Sounds', snapshotWsAccuracy(first), snapshotWsAccuracy(latest), '%') + growthCard('Quiz Average', first.quizAvg || 0, latest.quizAvg || 0, '%') + growthCard('Activities', first.totalActivities || 0, latest.totalActivities || 0, '') + '</div><p style="font-size:12px;color:#475569;text-align:center;font-style:italic">From ' + saEscapeReportText(first.date) + ' to ' + saEscapeReportText(latest.date) + '</p></div>' : '';
+      const growthHtml = hasHistory ? '<div style="margin-top:24px"><h3 style="font-size:18px;font-weight:800;color:#334155;margin:0 0 16px">\u{1F4C8} My Growth Journey (' + snapshots.length + ' sessions)</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">' + growthCard('Word Sounds', snapshotWsAccuracy(first), snapshotWsAccuracy(latest), '%') + growthCard('Quiz Average', saHasQuizData(first) ? first.quizAvg || 0 : null, saHasQuizData(latest) ? latest.quizAvg || 0 : null, '%') + growthCard('Activities', first.totalActivities || 0, latest.totalActivities || 0, '') + '</div><p style="font-size:12px;color:#475569;text-align:center;font-style:italic">From ' + saEscapeReportText(first.date) + ' to ' + saEscapeReportText(latest.date) + '</p></div>' : '';
       const historyHtml = snapshots.length > 0 ? '<div style="margin-top:24px"><h3 style="font-size:18px;font-weight:800;color:#334155;margin:0 0 12px">\u{1F4CB} Session History</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;background:white;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0"><thead><tr style="background:#f8fafc"><th style="padding:8px 12px;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;text-align:start">#</th><th style="padding:8px 12px;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;text-align:start">Date</th><th style="padding:8px 12px;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;text-align:start">' + saEscapeReportText(t('learner.word_sounds')) + '</th><th style="padding:8px 12px;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;text-align:start">' + saEscapeReportText(t('learner.quiz_avg')) + '</th><th style="padding:8px 12px;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;text-align:start">' + saEscapeReportText(t('learner.activities')) + '</th></tr></thead><tbody>' + snapshots.map((s, i) => sessionRow(s, i)).join('') + '</tbody></table></div></div>' : '';
       const _ldJourney = _saReportLangDir();
       const html = '<!DOCTYPE html><html lang="' + _ldJourney.lang + '" dir="' + _ldJourney.dir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="' + SA_REPORT_CSP + '"><meta name="referrer" content="no-referrer"><title>' + saEscapeReportText(t('learner.my_learning_journey')) + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#dbeafe 0%,#ede9fe 50%,#fce7f3 100%);min-height:100vh;padding:32px;color:#1e293b}@media print{body{background:white;padding:16px}}</style></head><body><div style="max-width:700px;margin:0 auto"><main><div style="text-align:center;margin-bottom:32px"><div style="font-size:48px;margin-bottom:8px">\u{1F31F}</div><h1 style="font-size:32px;font-weight:800;color:#1e293b;margin-bottom:4px">' + saEscapeReportText(t('learner.my_learning_journey')) + '</h1><p style="color:#475569;font-size:14px">' + saEscapeReportText(date) + (hasHistory ? ' • ' + snapshots.length + ' sessions tracked' + saEscapeReportText(dateRangeLabel) : '') + '</p></div><div style="background-color:#4338ca;background-image:linear-gradient(135deg,#4338ca,#6d28d9);color:white;border-radius:20px;padding:24px;text-align:center;margin-bottom:24px;box-shadow:0 8px 32px rgba(67,56,202,0.3)"><div style="font-size:14px;text-transform:uppercase;letter-spacing:0.1em;color:#eef2ff;margin-bottom:8px">Level</div><div style="font-size:48px;font-weight:800">' + level + '</div><div style="font-size:16px;font-weight:600;margin-top:4px">' + xp + ' XP earned ' + quizEnc.emoji + '</div><div style="margin-top:12px;font-size:14px;color:#eef2ff">' + quizEnc.msg + '</div></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px">' + statCard('\u{1F4DA}', 'Activities', totalActivities, '#4338ca') + statCard('✅', 'Quiz Avg', avgQuizScore !== null ? avgQuizScore + '%' : '—', '#15803d') + statCard('\u{1F524}', _acWsText(t, 'class_analytics.ws_accuracy_with_retries', 'Word accuracy (with second tries)'), wsAccuracy !== null ? wsAccuracy + '%' : '—', '#0e7490') + (wsFirstTryAccuracy !== null ? statCard('\u{1F3AF}', _acWsText(t, 'class_analytics.ws_first_try_label', 'First try'), wsFirstTryAccuracy + '%', '#0e7490') : '') + '</div>' + growthHtml + historyHtml + _acWsReportTablesHtml(t, sessionData?.wordSoundsState && typeof sessionData.wordSoundsState === 'object' ? sessionData.wordSoundsState : { history: wsHistory }) + badgeHtml + strengthsHtml + '</main><footer style="margin-top:32px;text-align:center;color:#475569;font-size:12px">Generated ' + saEscapeReportText(date) + ' • Created with AlloFlow • Keep learning! \u{1F680}</footer></div></body></html>';
@@ -11762,7 +11787,7 @@ try {
       }, rti.emoji, " Review ", rti.tier);
     })()), /*#__PURE__*/React.createElement("td", {
       className: "p-2 text-center"
-    }, student.stats.quizAvg, "%"), /*#__PURE__*/React.createElement("td", {
+    }, saQuizPercent(student.stats, '—')), /*#__PURE__*/React.createElement("td", {
       className: "p-2 text-center"
     }, student.stats.adventureXP), /*#__PURE__*/React.createElement("td", {
       className: "p-2 text-center"
@@ -11979,7 +12004,7 @@ try {
                     "aria-label": 'View detail profile for ' + student.name
                   }, student.name)),
                   React.createElement("td", { className: "p-2 text-center", title: rti.label, "aria-label": rti.label }, rti.emoji + ' ' + (typeof rti.tier === 'number' ? rti.tier : '')),
-                  React.createElement("td", { className: "p-2 text-center" }, student.stats.quizAvg > 0 ? Math.round(student.stats.quizAvg) + '%' : '—'),
+                  React.createElement("td", { className: "p-2 text-center" }, saQuizPercent(student.stats, '—')),
                   React.createElement("td", { className: "p-2 text-center" }, student.stats.fluencyWCPM > 0 ? student.stats.fluencyWCPM : '—'),
                   React.createElement("td", { className: "p-2 text-center" }, student.stats.totalActivities || 0),
                   React.createElement("td", { className: "p-2 text-center" },
@@ -12394,8 +12419,8 @@ try {
       const s = selectedStudent.stats;
       const metrics = [{
         label: 'Quiz Average',
-        value: s.quizAvg + '%',
-        color: s.quizAvg >= 80 ? '#16a34a' : s.quizAvg >= 50 ? '#d97706' : '#dc2626',
+        value: saQuizPercent(s, 'N/A'),
+        color: !saHasQuizData(s) ? '#475569' : s.quizAvg >= 80 ? '#16a34a' : s.quizAvg >= 50 ? '#d97706' : '#dc2626',
         icon: '📝'
       }, {
         label: 'WS Accuracy',

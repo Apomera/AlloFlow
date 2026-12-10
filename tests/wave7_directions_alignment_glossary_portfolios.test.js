@@ -196,7 +196,9 @@ describe('Wave 7: Clear Directions, Alignment Report, and Glossary CSP HTML Expo
       items,
       selfCheck: false,
     });
-    expect(studyHtml).toContain("default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';");
+    // 674ad195a5 added img-src data: (offline pictures only) to the sheet CSP; still no network sources.
+    const STUDY_CSP_RE = /default-src 'none'; style-src 'unsafe-inline'; (?:img-src data:; )?base-uri 'none'; form-action 'none';/;
+    expect(studyHtml).toMatch(STUDY_CSP_RE);
     expect(studyHtml).toContain('Full Vocabulary Study Sheet');
     expect(studyHtml).toContain('SECRET_DEFINITION_WATER_VAPOR_COOLS');
     expect(studyHtml).toContain('Spanish');
@@ -207,7 +209,7 @@ describe('Wave 7: Clear Directions, Alignment Report, and Glossary CSP HTML Expo
       items,
       selfCheck: true,
     });
-    expect(selfQuizHtml).toContain("default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';");
+    expect(selfQuizHtml).toMatch(STUDY_CSP_RE);
     expect(selfQuizHtml).toContain('Spoiler-Free Self-Quiz');
     expect(selfQuizHtml).toContain('Condensation');
     expect(selfQuizHtml).not.toContain('SECRET_DEFINITION_WATER_VAPOR_COOLS');

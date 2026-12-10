@@ -238,7 +238,8 @@ describe('rigor regeneration citation guard', () => {
     for (const path of HOST_PATHS) {
       const host = readFileSync(path, 'utf8');
       expect(host.includes('const handleRegenerateWithRigor = async (...__a) => _alloHostHandlers().handleRegenerateWithRigor(...__a);'), path).toBe(true);
-      expect(host, path).toContain("addToast('Leveled-text alignment tools are still loading. Try again in a moment.', 'info')");
+      // 0a7ad5f051 routed the message through t('toasts.leveled_alignment_tools_loading') with the English fallback.
+      expect(host, path).toContain("addToast(t('toasts.leveled_alignment_tools_loading') || 'Leveled-text alignment tools are still loading. Try again in a moment.', 'info')");
       expect(host, path).not.toContain('const validateRigorCitations = (original, candidate) => {');
     }
   });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 // The Document Builder's main action (print / download for the chosen format)
 // used to live only inside the closed Export menu. It is now also a visible
@@ -9,12 +10,12 @@ import { resolve } from 'node:path';
 
 const read = (file) => readFileSync(resolve(process.cwd(), file), 'utf8');
 const source = read('view_export_preview_source.jsx');
-const builds = [
+const builds = presentCopies([
   'view_export_preview_module.js',
   'desktop/web-app/public/view_export_preview_module.js',
   'desktop/app-build/view_export_preview_module.js',
   'desktop/web-app/build/view_export_preview_module.js',
-].map((file) => ({ file, text: read(file) }));
+]).map((file) => ({ file, text: read(file) }));
 
 const actionsStart = source.indexOf('<div className="builder-workspace-actions">');
 const menuStart = source.indexOf('<details id="builder-export-menu"');
@@ -47,14 +48,15 @@ describe('Document Builder primary export button', () => {
   it('keeps the action and every format inside the Export menu, with its Escape handling', () => {
     expect(menu.startsWith('<details id="builder-export-menu" className="builder-header-menu" onKeyDownCapture={handleBuilderMenuEscape}>')).toBe(true);
     expect(menu).toContain('<button type="button" data-help-key="doc_builder_export_action" onClick={runExportFromPreview}');
-    expect(menu).toContain("{exportActionBusy ? 'Preparing export...' : exportActionLabel}</button>");
+    expect(menu).toContain('{exportActionBusy ? builderText("export_preview.ui.preparing_export_2", "Preparing export...") : exportActionLabel}</button>');
     for (const format of [
       "runOfficeExport('docx')", "runOfficeExport('odt')", "runPackageExport('qti')", "runPackageExport('h5p')",
       "runPackageExport('ims')", 'onClick={sendDocToDrive}', 'Electronic Braille (.brf)',
     ]) expect(menu, format).toContain(format);
     // The menu-closing code still targets the details element, which the new button is outside of.
     expect(source).toContain("dialog?.querySelector('#builder-export-menu[open]')");
-    expect(source.split("'#builder-export-menu[open], .builder-status-details[open], #builder-quick-access-customize[open]'").length - 1).toBe(2);
+    // Both closers (a press outside the menu, and a press inside the page preview) still reach the Export menu.
+    expect(source.match(/querySelectorAll\('#builder-export-menu\[open\], \.builder-status-details\[open\], #builder-quick-access-customize\[open\][^']*'\)\.forEach/g)).toHaveLength(2);
   });
 
   it('uses one label for the header button and the menu item, per format', () => {

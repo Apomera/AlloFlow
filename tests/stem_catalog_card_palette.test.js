@@ -170,11 +170,11 @@ describe('STEM catalog card palette', () => {
     const darkBlock = source.slice(darkStart, contrastStart);
     const contrastBlock = source.slice(contrastStart, effectEnd);
 
-    expect(darkBlock).toContain('[data-stem-lab] .stem-tool-card h4 { color: #f1f5f9 !important; }');
-    expect(darkBlock).toContain('[data-stem-lab] .stem-tool-card p { color: #cbd5e1 !important; }');
+    expect(darkBlock).toContain('[data-stem-lab] .stem-tool-card h4, [data-stem-lab] .stem-tool-card .stem-tool-card-title { color: #f1f5f9 !important; }');
+    expect(darkBlock).toContain('[data-stem-lab] .stem-tool-card p, [data-stem-lab] .stem-tool-card .stem-tool-card-desc { color: #cbd5e1 !important; }');
     expect(darkBlock).toContain('[data-stem-lab] .stem-tool-card:focus-visible { outline: 3px solid #fbbf24 !important; outline-offset: 3px !important; }');
-    expect(contrastBlock).toContain('[data-stem-lab] .stem-tool-card h4 { color: #fbbf24 !important; }');
-    expect(contrastBlock).toContain('[data-stem-lab] .stem-tool-card p { color: #ffffff !important; }');
+    expect(contrastBlock).toContain('[data-stem-lab] .stem-tool-card h4, [data-stem-lab] .stem-tool-card .stem-tool-card-title { color: #fbbf24 !important; }');
+    expect(contrastBlock).toContain('[data-stem-lab] .stem-tool-card p, [data-stem-lab] .stem-tool-card .stem-tool-card-desc { color: #ffffff !important; }');
     expect(contrastBlock).toContain('[data-stem-lab] .stem-tool-card:focus-visible { outline: 3px solid #fbbf24 !important; outline-offset: 3px !important; }');
 
     [

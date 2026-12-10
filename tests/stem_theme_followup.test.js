@@ -57,12 +57,16 @@ describe('companion live theme synchronization', () => {
     expect(source).toContain("type: 'alloflow-theme-change'");
     // The post runs in an effect keyed on the host theme: ctx.theme itself, or (Zoom
     // Gallery v2) a value normalized directly from ctx.theme. 2026-11-07 (b3cdbac0a1) targets the
-    // companion's own origin instead of '*' (bridge trust); '*' remains for Data Lab.
-    const effect = source.match(/postMessage\(\{ type: 'alloflow-theme-change', theme: \w+ \}, ('\*'|[A-Z_]+_ORIGIN)\); \} catch \(_\) \{\}\r?\n\s*\}, \[([\w.]+)\]\);/);
+    // companion's own origin instead of '*' (bridge trust). fec534c0da moved the '*' fallback
+    // into X_POST_TARGET (Data Lab: bridgeTarget()), with X_ORIGIN = 'null' for opaque origins.
+    const effect = source.match(/postMessage\(\{ type: 'alloflow-theme-change', theme: \w+ \}, ([A-Z_]+_POST_TARGET|bridgeTarget\(\))\); \} catch \(_\) \{\}\r?\n\s*\}, \[([\w.]+)\]\);/);
     expect(effect, 'theme post must live in an effect keyed on the theme').not.toBeNull();
-    if (effect[1] !== "'*'") {
-      expect(source, effect[1] + ' must be the companion URL origin, falling back to * only for opaque origins').toMatch(new RegExp('var ' + effect[1] + " = \\(function \\(\\) \\{\\s*try \\{ var o = new URL\\([A-Z_]+_URL, [^\\n]*return \\(o && o !== 'null'\\) \\? o : '\\*'; \\}"));
-    }
+    const origin = effect[1] === 'bridgeTarget()' ? 'DATA_LAB_ORIGIN' : effect[1].replace(/_POST_TARGET$/, '_ORIGIN');
+    const target = effect[1] === 'bridgeTarget()'
+      ? new RegExp('function bridgeTarget\\(\\) \\{ return ' + origin + ' && ' + origin + " !== 'null' \\? " + origin + " : '\\*'; \\}")
+      : new RegExp('var ' + effect[1] + ' = ' + origin + " !== 'null' \\? " + origin + " : '\\*';");
+    expect(source, effect[1] + ' must fall back to * only for an opaque origin').toMatch(target);
+    expect(source, origin + ' must be the companion URL origin').toMatch(new RegExp('var ' + origin + " = [\\s\\S]{0,120}?new URL\\([A-Z_]+_URL, [^\\n]*\\.origin;[\\s\\S]{0,120}?\\(\\w+ && \\w+ !== 'null'\\) \\? \\w+ : 'null'"));
     expect(effect[2] === 'ctx.theme' || new RegExp('var ' + effect[2] + ' = ctx\\.theme ').test(source), effect[2] + ' must derive from ctx.theme').toBe(true);
   });
 

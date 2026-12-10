@@ -17,7 +17,8 @@ beforeEach(() => {
   window.THREE = { Scene, Color: class {}, PerspectiveCamera: Camera, WebGLRenderer: Renderer, DirectionalLight: Light, AmbientLight: Light, GridHelper: class {} };
   window.AlloModules = {};
   new Function(readFileSync('prim3d_module.js', 'utf8'))();
-  window.AlloModules.Prim3D.buildObject = () => ({ traverse() {} });
+  // Prim3D is frozen since 3886848bbf, so stub buildObject on a copy.
+  window.AlloModules.Prim3D = { ...window.AlloModules.Prim3D, buildObject: () => ({ traverse() {} }) };
   vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1);
   config = loadTool('stem_lab/stem_tool_artstudio.js', 'artStudio');
   provider = vi.fn(); toast = vi.fn();

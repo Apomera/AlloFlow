@@ -427,7 +427,7 @@ function SocraticChat({
     try {
       const rootEl = typeof document !== "undefined" ? document.documentElement : null;
       const bodyEl = typeof document !== "undefined" ? document.body : null;
-      const rt = rootEl && rootEl.getAttribute ? rootEl.getAttribute("data-reading-theme") : "";
+      const rt = typeof window !== "undefined" && window.__alloActiveReadingTheme && window.__alloActiveReadingTheme() || (rootEl && rootEl.getAttribute ? rootEl.getAttribute("data-reading-theme") : "");
       if (rt && rt !== "default") activeReadingTheme = rt;
       else if (rootEl && rootEl.classList.contains("theme-contrast") || bodyEl && bodyEl.classList.contains("theme-contrast")) activeReadingTheme = "highContrast";
       else if (rootEl && (rootEl.classList.contains("theme-dark") || rootEl.classList.contains("dark")) || bodyEl && (bodyEl.classList.contains("theme-dark") || bodyEl.classList.contains("dark"))) activeReadingTheme = "dark";
@@ -654,7 +654,7 @@ function SocraticChat({
           "data-socratic-offline-save": true,
           onClick: handleSaveOfflineNote,
           disabled: !offlineNoteDraft.trim(),
-          className: "min-h-9 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-800 transition-colors motion-reduce:transition-none disabled:opacity-50"
+          className: "min-h-11 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-800 transition-colors motion-reduce:transition-none disabled:opacity-50"
         },
         "Save Study Note"
       ), rigorApi && typeof rigorApi.buildSocraticStudySheetHtml === "function" && /* @__PURE__ */ React.createElement(
@@ -669,7 +669,7 @@ function SocraticChat({
             explanation: offlineNoteDraft.trim(),
             evidenceCheck: typeof rigorApi.verifyTeachBackEvidence === "function" ? rigorApi.verifyTeachBackEvidence(offlineNoteDraft, socraticSourceText) : null
           }),
-          className: "min-h-9 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-50 transition-colors motion-reduce:transition-none disabled:opacity-50"
+          className: "min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-50 transition-colors motion-reduce:transition-none disabled:opacity-50"
         },
         "Download Study Sheet"
       )), offlineNoteStatus && /* @__PURE__ */ React.createElement("p", { role: "status", className: "text-xs font-semibold text-teal-800" }, offlineNoteStatus))),
@@ -708,7 +708,7 @@ function SocraticChat({
             }
           },
           style: { textAlign: "start" },
-          className: "min-h-9 w-full rounded-lg border border-teal-200 bg-teal-50/70 px-2 py-1 text-xs font-semibold text-teal-900 hover:bg-teal-100 transition-colors motion-reduce:transition-none"
+          className: "min-h-11 w-full rounded-lg border border-teal-200 bg-teal-50/70 px-2 py-1 text-xs font-semibold text-teal-900 hover:bg-teal-100 transition-colors motion-reduce:transition-none"
         },
         st
       ))), msg.role !== "user" && msg.text && /* @__PURE__ */ React.createElement("div", { className: "mt-1.5 flex justify-end" }, /* @__PURE__ */ React.createElement(
@@ -725,15 +725,15 @@ function SocraticChat({
       ))))),
       isSocraticThinking && /* @__PURE__ */ React.createElement("div", { className: "flex items-start", role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("div", { className: `${_thinkingBubble} p-2 rounded-xl rounded-bl-none text-xs italic flex items-center gap-1 shadow-sm` }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 10, className: "animate-spin motion-reduce:animate-none", "aria-hidden": "true" }), " ", t("socratic.thinking")))
     ),
-    socraticAiAvailable && showSourceDrawer && indexedSource.paragraphs.length > 0 && /* @__PURE__ */ React.createElement("section", { "data-socratic-source-drawer": true, "aria-label": "Lesson source passage", className: "shrink-0 max-h-36 overflow-y-auto border-t border-teal-200 bg-teal-50/90 px-3 py-2 text-xs text-slate-800 space-y-1.5 custom-scrollbar" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "font-black uppercase tracking-wider text-teal-900" }, "Lesson Passage (\xB61\u2013\xB6", indexedSource.paragraphs.length, ")"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowSourceDrawer(false), className: "min-h-9 rounded border border-teal-300 bg-white px-2.5 py-1 font-bold text-teal-900 hover:bg-teal-100" }, "Hide")), indexedSource.paragraphs.slice(0, 8).map((para) => /* @__PURE__ */ React.createElement("div", { key: para.index, className: "flex items-start justify-between gap-1.5 rounded bg-white p-1.5 border border-teal-100" }, /* @__PURE__ */ React.createElement("p", { className: "min-w-0 flex-1 leading-relaxed" }, /* @__PURE__ */ React.createElement("span", { style: { marginInlineEnd: "0.25rem" }, className: "inline-block rounded bg-teal-100 px-1 font-mono font-bold text-teal-900" }, para.tag), para.text), typeof setSocraticInput === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", "data-socratic-cite-para": para.index, onClick: () => {
+    socraticAiAvailable && showSourceDrawer && indexedSource.paragraphs.length > 0 && /* @__PURE__ */ React.createElement("section", { "data-socratic-source-drawer": true, "aria-label": "Lesson source passage", className: "shrink-0 max-h-36 overflow-y-auto border-t border-teal-200 bg-teal-50/90 px-3 py-2 text-xs text-slate-800 space-y-1.5 custom-scrollbar" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "font-black uppercase tracking-wider text-teal-900" }, "Lesson Passage (\xB61\u2013\xB6", indexedSource.paragraphs.length, ")"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowSourceDrawer(false), className: "min-h-11 rounded border border-teal-300 bg-white px-2.5 py-1 font-bold text-teal-900 hover:bg-teal-100" }, "Hide")), indexedSource.paragraphs.slice(0, 8).map((para) => /* @__PURE__ */ React.createElement("div", { key: para.index, className: "flex items-start justify-between gap-1.5 rounded bg-white p-1.5 border border-teal-100" }, /* @__PURE__ */ React.createElement("p", { className: "min-w-0 flex-1 leading-relaxed" }, /* @__PURE__ */ React.createElement("span", { style: { marginInlineEnd: "0.25rem" }, className: "inline-block rounded bg-teal-100 px-1 font-mono font-bold text-teal-900" }, para.tag), para.text), typeof setSocraticInput === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", "data-socratic-cite-para": para.index, onClick: () => {
       const cur = String(socraticInput || "").trimEnd();
       setSocraticInput(((cur ? cur + " " : "") + "[" + para.tag + "] ").slice(0, 2e3));
       try {
         socraticInputRef.current?.focus();
       } catch (_) {
       }
-    }, className: "min-h-9 shrink-0 rounded border border-teal-200 bg-teal-50 px-2.5 py-1 font-bold text-teal-900 hover:bg-teal-100" }, "Cite")))),
-    socraticAiAvailable && showTeachBack && /* @__PURE__ */ React.createElement("section", { "data-socratic-teachback-panel": true, "aria-label": "Explain it back mastery check", className: "shrink-0 max-h-72 overflow-y-auto border-t-2 border-teal-300 bg-teal-50/80 p-3 text-xs text-slate-800 space-y-2 custom-scrollbar" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "font-black uppercase tracking-wider text-teal-900" }, "Explain It Back \xB7 Mastery Check"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowTeachBack(false), className: "min-h-9 rounded border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-100" }, "Close")), teachBackResult ? /* @__PURE__ */ React.createElement("div", { className: "space-y-2", "data-socratic-teachback-result": true }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { "data-socratic-score-badge": "true", className: "rounded-full bg-teal-700 px-2.5 py-0.5 font-black text-white" }, teachBackResult.score, "/100 \xB7 ", teachBackResult.proficiencyBand), Number.isFinite(Number(teachBackResult.revisionDelta)) && /* @__PURE__ */ React.createElement("span", { className: "rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 font-bold text-emerald-900" }, "Revision ", teachBackResult.revisionDelta >= 0 ? "+" : "", teachBackResult.revisionDelta, " pts"), teachBackResult.evidenceCheck && /* @__PURE__ */ React.createElement("span", { className: `rounded-full border px-2 py-0.5 font-bold ${teachBackResult.evidenceCheck.hasGroundedEvidence ? "border-teal-300 bg-white text-teal-900" : "border-amber-300 bg-amber-50 text-amber-900"}` }, teachBackResult.evidenceCheck.hasGroundedEvidence ? "\u2713 Lesson evidence" : "Add a \xB6N clue or example")), teachBackResult.criteria && /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-3 gap-1.5" }, [["Accuracy", teachBackResult.criteria.accuracy], ["Evidence", teachBackResult.criteria.evidence], ["Clarity", teachBackResult.criteria.clarity]].map(([lbl, cObj]) => cObj ? /* @__PURE__ */ React.createElement("div", { key: lbl, className: "rounded-lg border border-slate-200 bg-white p-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-xs font-bold" }, /* @__PURE__ */ React.createElement("span", null, lbl), /* @__PURE__ */ React.createElement("span", { className: "text-teal-800" }, cObj.score, "/4")), /* @__PURE__ */ React.createElement("div", { "data-socratic-meter": "true", className: "mt-1 h-1 rounded-full bg-slate-100 overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "h-full bg-teal-600", style: { width: `${cObj.score / 4 * 100}%` } }))) : null)), /* @__PURE__ */ React.createElement("p", { className: "rounded-lg border border-slate-200 bg-white p-2 leading-relaxed" }, teachBackResult.feedback), teachBackResult.verbatimCopyWarning && /* @__PURE__ */ React.createElement("p", { "data-socratic-verbatim-warning": "true", className: "rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-950" }, "Originality reminder: Put short direct quotes in quotation marks and explain the idea in your own words to reach Proficient (72+) or Exemplary (88+)."), teachBackResult.evidenceCheck && Array.isArray(teachBackResult.evidenceCheck.outOfRangeParagraphs) && teachBackResult.evidenceCheck.outOfRangeParagraphs.length > 0 && /* @__PURE__ */ React.createElement("p", { "data-socratic-out-of-range-citation": "true", className: "rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-900" }, "Citation check: Paragraph reference(s) ", teachBackResult.evidenceCheck.outOfRangeParagraphs.map((n) => `[\xB6${n}]`).join(", "), " are outside this passage. Cite a real paragraph from the reading."), Number(teachBackResult.score) < 72 && /* @__PURE__ */ React.createElement("p", { "data-socratic-revise-for-xp": "true", className: "text-xs font-semibold text-teal-900" }, "Revise to reach Proficient (72+, +20 XP) or Exemplary (88+, +25 XP)."), teachBackResult.nextStep && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-teal-950" }, /* @__PURE__ */ React.createElement("strong", null, "Next step:"), " ", teachBackResult.nextStep), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, teachBackResult.canRevise && /* @__PURE__ */ React.createElement(
+    }, className: "min-h-11 shrink-0 rounded border border-teal-200 bg-teal-50 px-2.5 py-1 font-bold text-teal-900 hover:bg-teal-100" }, "Cite")))),
+    socraticAiAvailable && showTeachBack && /* @__PURE__ */ React.createElement("section", { "data-socratic-teachback-panel": true, "aria-label": "Explain it back mastery check", className: "shrink-0 max-h-72 overflow-y-auto border-t-2 border-teal-300 bg-teal-50/80 p-3 text-xs text-slate-800 space-y-2 custom-scrollbar" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "font-black uppercase tracking-wider text-teal-900" }, "Explain It Back \xB7 Mastery Check"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowTeachBack(false), className: "min-h-11 rounded border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-100" }, "Close")), teachBackResult ? /* @__PURE__ */ React.createElement("div", { className: "space-y-2", "data-socratic-teachback-result": true }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { "data-socratic-score-badge": "true", className: "rounded-full bg-teal-700 px-2.5 py-0.5 font-black text-white" }, teachBackResult.score, "/100 \xB7 ", teachBackResult.proficiencyBand), Number.isFinite(Number(teachBackResult.revisionDelta)) && /* @__PURE__ */ React.createElement("span", { className: "rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 font-bold text-emerald-900" }, "Revision ", teachBackResult.revisionDelta >= 0 ? "+" : "", teachBackResult.revisionDelta, " pts"), teachBackResult.evidenceCheck && /* @__PURE__ */ React.createElement("span", { className: `rounded-full border px-2 py-0.5 font-bold ${teachBackResult.evidenceCheck.hasGroundedEvidence ? "border-teal-300 bg-white text-teal-900" : "border-amber-300 bg-amber-50 text-amber-900"}` }, teachBackResult.evidenceCheck.hasGroundedEvidence ? "\u2713 Lesson evidence" : "Add a \xB6N clue or example")), teachBackResult.criteria && /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-3 gap-1.5" }, [["Accuracy", teachBackResult.criteria.accuracy], ["Evidence", teachBackResult.criteria.evidence], ["Clarity", teachBackResult.criteria.clarity]].map(([lbl, cObj]) => cObj ? /* @__PURE__ */ React.createElement("div", { key: lbl, className: "rounded-lg border border-slate-200 bg-white p-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-xs font-bold" }, /* @__PURE__ */ React.createElement("span", null, lbl), /* @__PURE__ */ React.createElement("span", { className: "text-teal-800" }, cObj.score, "/4")), /* @__PURE__ */ React.createElement("div", { "data-socratic-meter": "true", className: "mt-1 h-1 rounded-full bg-slate-100 overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "h-full bg-teal-600", style: { width: `${cObj.score / 4 * 100}%` } }))) : null)), /* @__PURE__ */ React.createElement("p", { className: "rounded-lg border border-slate-200 bg-white p-2 leading-relaxed" }, teachBackResult.feedback), teachBackResult.verbatimCopyWarning && /* @__PURE__ */ React.createElement("p", { "data-socratic-verbatim-warning": "true", className: "rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-950" }, "Originality reminder: Put short direct quotes in quotation marks and explain the idea in your own words to reach Proficient (72+) or Exemplary (88+)."), teachBackResult.evidenceCheck && Array.isArray(teachBackResult.evidenceCheck.outOfRangeParagraphs) && teachBackResult.evidenceCheck.outOfRangeParagraphs.length > 0 && /* @__PURE__ */ React.createElement("p", { "data-socratic-out-of-range-citation": "true", className: "rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-900" }, "Citation check: Paragraph reference(s) ", teachBackResult.evidenceCheck.outOfRangeParagraphs.map((n) => `[\xB6${n}]`).join(", "), " are outside this passage. Cite a real paragraph from the reading."), Number(teachBackResult.score) < 72 && /* @__PURE__ */ React.createElement("p", { "data-socratic-revise-for-xp": "true", className: "text-xs font-semibold text-teal-900" }, "Revise to reach Proficient (72+, +20 XP) or Exemplary (88+, +25 XP)."), teachBackResult.nextStep && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-teal-950" }, /* @__PURE__ */ React.createElement("strong", null, "Next step:"), " ", teachBackResult.nextStep), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, teachBackResult.canRevise && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -747,7 +747,7 @@ function SocraticChat({
           });
           setTeachBackResult(null);
         },
-        className: "min-h-9 rounded-lg border border-teal-400 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-100 transition-colors motion-reduce:transition-none"
+        className: "min-h-11 rounded-lg border border-teal-400 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-100 transition-colors motion-reduce:transition-none"
       },
       "Revise explanation"
     ), rigorApi && typeof rigorApi.buildSocraticStudySheetHtml === "function" && /* @__PURE__ */ React.createElement(
@@ -768,7 +768,7 @@ function SocraticChat({
           revisionCount: teachBackResult.revisionCount,
           revisionDelta: teachBackResult.revisionDelta
         }),
-        className: "min-h-9 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-800 hover:bg-slate-50 transition-colors motion-reduce:transition-none"
+        className: "min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-800 hover:bg-slate-50 transition-colors motion-reduce:transition-none"
       },
       "Download Study Sheet"
     ))) : /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs leading-relaxed text-teal-950" }, "Explain the main idea in your own words and include a lesson detail or ", /* @__PURE__ */ React.createElement("span", { className: "font-mono font-bold" }, "[\xB61]"), " clue. Spelling/grammar are never penalized."), /* @__PURE__ */ React.createElement(
@@ -793,7 +793,7 @@ function SocraticChat({
         "data-socratic-teachback-submit": true,
         disabled: teachBackBusy || !teachBackDraft.trim() || typeof handleSocraticTeachBackCheck !== "function",
         onClick: handleRunTeachBackCheck,
-        className: "min-h-9 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-800 transition-colors motion-reduce:transition-none disabled:opacity-50"
+        className: "min-h-11 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-800 transition-colors motion-reduce:transition-none disabled:opacity-50"
       },
       teachBackBusy ? "Checking\u2026" : "Check my explanation"
     ))),
@@ -804,7 +804,7 @@ function SocraticChat({
         "data-socratic-action": "hint",
         disabled: isSocraticThinking,
         onClick: handleRequestHintStep,
-        className: "min-h-8 rounded-full border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-50 transition-colors motion-reduce:transition-none disabled:opacity-50"
+        className: "min-h-11 rounded-full border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-50 transition-colors motion-reduce:transition-none disabled:opacity-50"
       },
       "Smaller hint (",
       hintStepState,
@@ -816,7 +816,7 @@ function SocraticChat({
         "data-socratic-action": "source-clue",
         disabled: isSocraticThinking,
         onClick: handleRequestSourceClue,
-        className: "min-h-8 rounded-full border border-sky-300 bg-white px-2.5 py-1 text-xs font-bold text-sky-900 hover:bg-sky-50 transition-colors motion-reduce:transition-none disabled:opacity-50"
+        className: "min-h-11 rounded-full border border-sky-300 bg-white px-2.5 py-1 text-xs font-bold text-sky-900 hover:bg-sky-50 transition-colors motion-reduce:transition-none disabled:opacity-50"
       },
       "Passage clue"
     ), indexedSource.paragraphs.length > 0 && /* @__PURE__ */ React.createElement(
@@ -826,7 +826,7 @@ function SocraticChat({
         "data-socratic-source-toggle": true,
         "aria-expanded": showSourceDrawer,
         onClick: () => setShowSourceDrawer((v) => !v),
-        className: `min-h-8 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${showSourceDrawer ? "border-teal-700 bg-teal-700 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"}`
+        className: `min-h-11 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${showSourceDrawer ? "border-teal-700 bg-teal-700 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"}`
       },
       "\xB61\u2013\xB6",
       indexedSource.paragraphs.length
@@ -837,7 +837,7 @@ function SocraticChat({
         "data-socratic-action": "teach-back",
         "aria-expanded": showTeachBack,
         onClick: () => setShowTeachBack((v) => !v),
-        className: `min-h-8 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${showTeachBack ? "border-indigo-700 bg-indigo-700 text-white" : "border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100"}`
+        className: `min-h-11 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${showTeachBack ? "border-indigo-700 bg-indigo-700 text-white" : "border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100"}`
       },
       "Explain it back"
     )),

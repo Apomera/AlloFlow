@@ -80,23 +80,33 @@ describe('challenge generators', () => {
 });
 
 describe('discovery missions', () => {
-  it('pays each completed mission once, however often the panel re-renders', () => {
+  // 1f75aef80a: awardMissionOnce queues the award and a useEffect pays it, so this needs a real
+  // react-dom root (effects do not run in renderToStaticMarkup).
+  it('pays each completed mission once, however often the panel re-renders', async () => {
     const missions = [
       { missionIdx: 0, missionStep: 4, missionData: { err4: '3.09', prediction1: 'half', err8: '1.62', predictN16: '0.8', err16: '0.83' } },
       { missionIdx: 2, missionStep: 3, missionData: { slope2x: '4' } },
       { missionIdx: 3, missionStep: 3, missionData: { predict5: '25' } }
     ];
+    const keys = { 0: 'm1', 2: 'm3', 3: 'm4' };
     for (const m of missions) {
-      const store = newStore({ calculus: Object.assign({ tab: 'discover' }, m) });
       const awards = [];
-      // Like the host, an award writes XP state, which re-renders the tool.
-      const awardXP = (id, pts, reason) => { awards.push(reason); store.dirty = true; };
-      for (let pass = 0; pass < 10; pass++) {
-        const ctx = makeCtx({ toolData: store.toolData, awardXP }, store);
-        ReactDOMServer.renderToStaticMarkup(React.createElement(function C() { return cfg.render(ctx); }));
+      let latest;
+      function App() {
+        const [state, setState] = React.useState({ calculus: Object.assign({ tab: 'discover' }, m) });
+        const [, setXp] = React.useState(0);
+        latest = state;
+        // Like the host, an award writes XP state, which re-renders the tool.
+        const awardXP = (id, pts, reason) => { awards.push(reason); setXp((n) => n + 1); };
+        return cfg.render(makeCtx({ toolData: state, setToolData: setState, awardXP }));
       }
+      root = ReactDOMClient.createRoot(document.getElementById('root'));
+      for (let pass = 0; pass < 10; pass++) await React.act(() => root.render(React.createElement(App, { pass })));
       const missionAwards = awards.filter((r) => /^Mission \d complete$/.test(r));
       expect(missionAwards.length, 'mission ' + (m.missionIdx + 1)).toBe(1);
+      expect(latest.calculus.missionXP, 'mission ' + (m.missionIdx + 1)).toEqual({ [keys[m.missionIdx]]: true });
+      await React.act(() => root.unmount());
+      root = null;
     }
   });
 });

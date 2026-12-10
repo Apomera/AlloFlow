@@ -4231,7 +4231,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-seminar-course-and-exam-description.pdf",
         "https://openstax.org/details/books/writing-guide",
         "https://www.loc.gov/collections/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Real-World Context",
+            "detail": "Ground a complex contemporary issue in concrete institutional, historical, or local stakes."
+          },
+          {
+            "id": "n2",
+            "label": "2. Focused Question",
+            "detail": "Open-ended, debatable, bounded in scope, researchable, and free of leading bias."
+          },
+          {
+            "id": "n3",
+            "label": "3. Strategic Retrieval",
+            "detail": "Combine Boolean (AND/OR/NOT), peer-review filters, and backward/forward citation chaining."
+          },
+          {
+            "id": "n4",
+            "label": "4. Lenses & Perspectives",
+            "detail": "Explore 8 broad lenses while mapping conflicting stakeholder perspectives inside each lens."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "narrow into debatable inquiry",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "query scholarly databases",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "refine across lenses & assumptions",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 1 diagram moving from real-world issue context through focused non-leading questions and Boolean database retrieval to multi-lens stakeholder exploration.",
+        "longDescription": "QUEST 1 (QUE): Issue Context -> Focused Question -> Boolean Search -> Lenses: 1. Real-World Context -- Ground a complex contemporary issue in concrete institutional, historical, or local stakes. 2. Focused Question -- Open-ended, debatable, bounded in scope, researchable, and free of leading bias. 3. Strategic Retrieval -- Combine Boolean (AND/OR/NOT), peer-review filters, and backward/forward citation chaining. 4. Lenses & Perspectives -- Explore 8 broad lenses while mapping conflicting stakeholder perspectives inside each lens.",
+        "textEquivalent": [
+          "1. Real-World Context: Ground a complex contemporary issue in concrete institutional, historical, or local stakes.",
+          "2. Focused Question: Open-ended, debatable, bounded in scope, researchable, and free of leading bias.",
+          "3. Strategic Retrieval: Combine Boolean (AND/OR/NOT), peer-review filters, and backward/forward citation chaining.",
+          "4. Lenses & Perspectives: Explore 8 broad lenses while mapping conflicting stakeholder perspectives inside each lens.",
+          "1. Real-World Context -> 2. Focused Question: narrow into debatable inquiry",
+          "2. Focused Question -> 3. Strategic Retrieval: query scholarly databases",
+          "3. Strategic Retrieval -> 4. Lenses & Perspectives: refine across lenses & assumptions"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-sem-diag-u2-uaa",
@@ -4287,7 +4354,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-seminar-course-and-exam-description.pdf",
         "https://openstax.org/details/books/writing-guide",
         "https://apcentral.collegeboard.org/courses/ap-seminar/exam"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Main Argument",
+            "detail": "Isolate the qualified overarching thesis from opening context, anecdotes, and local sub-claims."
+          },
+          {
+            "id": "n2",
+            "label": "2. Line of Reasoning",
+            "detail": "Trace HOW each sub-claim logically builds upon the prior claim toward the conclusion."
+          },
+          {
+            "id": "n3",
+            "label": "3. Methodological Audit",
+            "detail": "Check sample size, randomization, controls, confounders, and direct vs. self-report metrics."
+          },
+          {
+            "id": "n4",
+            "label": "4. Limitations & Gaps",
+            "detail": "Identify boundary conditions, omitted counter-cases, and generalizability constraints."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "map supporting sub-claim chain",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "test evidence relevance & rigor",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "qualify validity boundaries",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 2 diagram linking main argument identification through line-of-reasoning architecture and methodological data audits to explicit argumentative limitations.",
+        "longDescription": "QUEST 2 (UAA): Thesis Isolation -> Line of Reasoning -> Evidence Audit -> Limitations: 1. Main Argument -- Isolate the qualified overarching thesis from opening context, anecdotes, and local sub-claims. 2. Line of Reasoning -- Trace HOW each sub-claim logically builds upon the prior claim toward the conclusion. 3. Methodological Audit -- Check sample size, randomization, controls, confounders, and direct vs. self-report metrics. 4. Limitations & Gaps -- Identify boundary conditions, omitted counter-cases, and generalizability constraints.",
+        "textEquivalent": [
+          "1. Main Argument: Isolate the qualified overarching thesis from opening context, anecdotes, and local sub-claims.",
+          "2. Line of Reasoning: Trace HOW each sub-claim logically builds upon the prior claim toward the conclusion.",
+          "3. Methodological Audit: Check sample size, randomization, controls, confounders, and direct vs. self-report metrics.",
+          "4. Limitations & Gaps: Identify boundary conditions, omitted counter-cases, and generalizability constraints.",
+          "1. Main Argument -> 2. Line of Reasoning: map supporting sub-claim chain",
+          "2. Line of Reasoning -> 3. Methodological Audit: test evidence relevance & rigor",
+          "3. Methodological Audit -> 4. Limitations & Gaps: qualify validity boundaries"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-sem-diag-u3-emp",
@@ -4343,7 +4477,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-seminar-course-and-exam-description.pdf",
         "https://owl.purdue.edu/owl/research_and_citation/resources.html",
         "https://www.loc.gov/collections/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Stakeholder Values",
+            "detail": "Map convergence and competing priorities (equity vs. efficiency, privacy vs. safety)."
+          },
+          {
+            "id": "n2",
+            "label": "2. CRAAP & RAVENS",
+            "detail": "Audit authority, currency, ability to observe, vested interest, and independent corroboration."
+          },
+          {
+            "id": "n3",
+            "label": "3. Fallacy Detection",
+            "detail": "Spot Straw Man, Ad Hominem, False Dilemma, Slippery Slope, Post Hoc, and Hasty Gen."
+          },
+          {
+            "id": "n4",
+            "label": "4. Steel-Man & Refute",
+            "detail": "Concede valid partial merit of strongest counter-case before qualifying with stronger proof."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "vet credibility of each voice",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "audit inferential soundness",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "integrate balanced counterarguments",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 3 diagram connecting competing stakeholder values through CRAAP/RAVENS credibility screening and logical fallacy detection to concession and refutation.",
+        "longDescription": "QUEST 3 (EMP): Stakeholders -> CRAAP/RAVENS -> Fallacy Scan -> Concession/Refutation: 1. Stakeholder Values -- Map convergence and competing priorities (equity vs. efficiency, privacy vs. safety). 2. CRAAP & RAVENS -- Audit authority, currency, ability to observe, vested interest, and independent corroboration. 3. Fallacy Detection -- Spot Straw Man, Ad Hominem, False Dilemma, Slippery Slope, Post Hoc, and Hasty Gen. 4. Steel-Man & Refute -- Concede valid partial merit of strongest counter-case before qualifying with stronger proof.",
+        "textEquivalent": [
+          "1. Stakeholder Values: Map convergence and competing priorities (equity vs. efficiency, privacy vs. safety).",
+          "2. CRAAP & RAVENS: Audit authority, currency, ability to observe, vested interest, and independent corroboration.",
+          "3. Fallacy Detection: Spot Straw Man, Ad Hominem, False Dilemma, Slippery Slope, Post Hoc, and Hasty Gen.",
+          "4. Steel-Man & Refute: Concede valid partial merit of strongest counter-case before qualifying with stronger proof.",
+          "1. Stakeholder Values -> 2. CRAAP & RAVENS: vet credibility of each voice",
+          "2. CRAAP & RAVENS -> 3. Fallacy Detection: audit inferential soundness",
+          "3. Fallacy Detection -> 4. Steel-Man & Refute: integrate balanced counterarguments"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-sem-diag-u4-syn",
@@ -4399,7 +4600,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-seminar-course-and-exam-description.pdf",
         "https://owl.purdue.edu/owl/research_and_citation/resources.html",
         "https://openstax.org/details/books/writing-guide"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Thematic Synthesis",
+            "detail": "Connect 2+ stimulus sources (EOC B) or anchor IWA inquiry organically to stimulus themes."
+          },
+          {
+            "id": "n2",
+            "label": "2. Qualified Thesis",
+            "detail": "State an original, arguable claim incorporating scope conditions and realistic trade-offs."
+          },
+          {
+            "id": "n3",
+            "label": "3. Idea-Driven Dialogue",
+            "detail": "Lead paragraphs with YOUR claim; converse across 2+ sources via corroboration & tension."
+          },
+          {
+            "id": "n4",
+            "label": "4. Ethical Attribution",
+            "detail": "Fresh paraphrase syntax (zero patchwriting), inline signal phrases, 1-to-1 bibliography."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "formulate original defensible claim",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "weave multi-source evidence",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "enforce transparent citation ethics",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 4 diagram moving from stimulus thematic links through qualified original theses and multi-source paragraph synthesis to ethical attribution and anti-patchwriting.",
+        "longDescription": "QUEST 4 (SYN): Stimulus Theme -> Qualified Thesis -> Source Dialogue -> Ethical Citation: 1. Thematic Synthesis -- Connect 2+ stimulus sources (EOC B) or anchor IWA inquiry organically to stimulus themes. 2. Qualified Thesis -- State an original, arguable claim incorporating scope conditions and realistic trade-offs. 3. Idea-Driven Dialogue -- Lead paragraphs with YOUR claim; converse across 2+ sources via corroboration & tension. 4. Ethical Attribution -- Fresh paraphrase syntax (zero patchwriting), inline signal phrases, 1-to-1 bibliography.",
+        "textEquivalent": [
+          "1. Thematic Synthesis: Connect 2+ stimulus sources (EOC B) or anchor IWA inquiry organically to stimulus themes.",
+          "2. Qualified Thesis: State an original, arguable claim incorporating scope conditions and realistic trade-offs.",
+          "3. Idea-Driven Dialogue: Lead paragraphs with YOUR claim; converse across 2+ sources via corroboration & tension.",
+          "4. Ethical Attribution: Fresh paraphrase syntax (zero patchwriting), inline signal phrases, 1-to-1 bibliography.",
+          "1. Thematic Synthesis -> 2. Qualified Thesis: formulate original defensible claim",
+          "2. Qualified Thesis -> 3. Idea-Driven Dialogue: weave multi-source evidence",
+          "3. Idea-Driven Dialogue -> 4. Ethical Attribution: enforce transparent citation ethics"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-sem-diag-u5-ttt",
@@ -4455,7 +4723,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-seminar-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-seminar",
         "https://apcentral.collegeboard.org/courses/ap-seminar/exam"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Team Synergy (TMP)",
+            "detail": "Unite individual IRR lenses via shared evaluation criteria and explicit cross-lens bridges."
+          },
+          {
+            "id": "n2",
+            "label": "2. Clean Visual Slides",
+            "detail": "15-25 words max, high contrast, labeled zero-based charts, inline visual citations."
+          },
+          {
+            "id": "n3",
+            "label": "3. Timed Spoken Delivery",
+            "detail": "Respect 8-10m TMP / 6-8m IMP pacing with eye contact and natural vocal transitions."
+          },
+          {
+            "id": "n4",
+            "label": "4. Oral Defense Frame",
+            "detail": "Answer directly -> cite specific source/decision -> explain how it shaped final verdict."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "translate findings into visuals",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "rehearse audience-focused delivery",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "defend inquiry process with proof",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 5 diagram linking collaborative team consensus through low-cognitive-load visual design and timed spoken delivery to Claim-Evidence-Reflection Oral Defense.",
+        "longDescription": "QUEST 5 (TTT): Team Consensus -> Clean Visuals -> Timed Delivery -> Evidence Defense: 1. Team Synergy (TMP) -- Unite individual IRR lenses via shared evaluation criteria and explicit cross-lens bridges. 2. Clean Visual Slides -- 15-25 words max, high contrast, labeled zero-based charts, inline visual citations. 3. Timed Spoken Delivery -- Respect 8-10m TMP / 6-8m IMP pacing with eye contact and natural vocal transitions. 4. Oral Defense Frame -- Answer directly -> cite specific source/decision -> explain how it shaped final verdict.",
+        "textEquivalent": [
+          "1. Team Synergy (TMP): Unite individual IRR lenses via shared evaluation criteria and explicit cross-lens bridges.",
+          "2. Clean Visual Slides: 15-25 words max, high contrast, labeled zero-based charts, inline visual citations.",
+          "3. Timed Spoken Delivery: Respect 8-10m TMP / 6-8m IMP pacing with eye contact and natural vocal transitions.",
+          "4. Oral Defense Frame: Answer directly -> cite specific source/decision -> explain how it shaped final verdict.",
+          "1. Team Synergy (TMP) -> 2. Clean Visual Slides: translate findings into visuals",
+          "2. Clean Visual Slides -> 3. Timed Spoken Delivery: rehearse audience-focused delivery",
+          "3. Timed Spoken Delivery -> 4. Oral Defense Frame: defend inquiry process with proof"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     }
   ],
   "diagramPlacements": [
@@ -4630,7 +4965,39 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-seminar-course-and-exam-description.pdf",
         "https://openstax.org/details/books/writing-guide",
         "https://www.loc.gov/collections/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "research lens vs. perspective",
+          "research lens",
+          "perspective"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-sem-ch-01",
+          "ap-sem-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-sem-ch-01",
+            "chapterTitle": "Unit 1: Question and Explore (QUE)",
+            "domainId": "ap-sem-u1",
+            "sectionId": "ap-sem-ch-01-sec-03",
+            "sectionHeading": "Exploring Multiple Lenses, Contexts, and Assumptions to Refine Inquiry",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-sem-ch-03",
+            "chapterTitle": "Unit 3: Evaluate Multiple Perspectives (EMP)",
+            "domainId": "ap-sem-u3",
+            "sectionId": "ap-sem-ch-03-sec-02",
+            "sectionHeading": "Assessing Source Credibility (CRAAP / RAVENS), Bias, and Hidden Assumptions",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-sem-gloss-03",
@@ -4678,7 +5045,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-seminar-course-and-exam-description.pdf",
         "https://openstax.org/details/books/writing-guide",
         "https://apcentral.collegeboard.org/courses/ap-seminar/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "line of reasoning"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-sem-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-sem-ch-02",
+            "chapterTitle": "Unit 2: Understand and Analyze (UAA)",
+            "domainId": "ap-sem-u2",
+            "sectionId": "ap-sem-ch-02-sec-02",
+            "sectionHeading": "Deconstructing Line of Reasoning, Evidence Relevance, and Commentary Bridges",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-sem-gloss-07",
@@ -4810,7 +5198,47 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-seminar-course-and-exam-description.pdf",
         "https://owl.purdue.edu/owl/research_and_citation/resources.html",
         "https://openstax.org/details/books/writing-guide"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "individual research report (irr)",
+          "individual research report",
+          "irr"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-sem-ch-01",
+          "ap-sem-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-sem-ch-01",
+            "chapterTitle": "Unit 1: Question and Explore (QUE)",
+            "domainId": "ap-sem-u1",
+            "sectionId": "ap-sem-ch-01-sec-01",
+            "sectionHeading": "Contextualizing Complex Issues and Formulating Focused Research Questions",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-sem-ch-05",
+            "chapterTitle": "Unit 5: Team, Transform, and Transmit (TTT)",
+            "domainId": "ap-sem-u5",
+            "sectionId": "ap-sem-ch-05-sec-01",
+            "sectionHeading": "Collaborative Team Research, Role Synergy, and Constructive Consensus (TMP)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-sem-ch-05",
+            "chapterTitle": "Unit 5: Team, Transform, and Transmit (TTT)",
+            "domainId": "ap-sem-u5",
+            "sectionId": "ap-sem-ch-05-sec-02",
+            "sectionHeading": "Audience-Centered Communication, Academic Register, and Multimedia Visual Design",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-sem-gloss-18",
@@ -4822,7 +5250,48 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-seminar-course-and-exam-description.pdf",
         "https://owl.purdue.edu/owl/research_and_citation/resources.html",
         "https://openstax.org/details/books/writing-guide"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "individual written argument (iwa)",
+          "individual written argument",
+          "iwa"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ap-sem-ch-01",
+          "ap-sem-ch-04",
+          "ap-sem-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-sem-ch-01",
+            "chapterTitle": "Unit 1: Question and Explore (QUE)",
+            "domainId": "ap-sem-u1",
+            "sectionId": "ap-sem-ch-01-sec-01",
+            "sectionHeading": "Contextualizing Complex Issues and Formulating Focused Research Questions",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-sem-ch-04",
+            "chapterTitle": "Unit 4: Synthesize Ideas (SYN)",
+            "domainId": "ap-sem-u4",
+            "sectionId": "ap-sem-ch-04-sec-01",
+            "sectionHeading": "Formulating Original, Defensible Evidence-Based Theses (EOC Part B & IWA)",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "ap-sem-ch-05",
+            "chapterTitle": "Unit 5: Team, Transform, and Transmit (TTT)",
+            "domainId": "ap-sem-u5",
+            "sectionId": "ap-sem-ch-05-sec-02",
+            "sectionHeading": "Audience-Centered Communication, Academic Register, and Multimedia Visual Design",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-sem-gloss-19",
@@ -4834,7 +5303,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-seminar-course-and-exam-description.pdf",
         "https://owl.purdue.edu/owl/research_and_citation/resources.html",
         "https://openstax.org/details/books/writing-guide"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "patchwriting"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-sem-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-sem-ch-04",
+            "chapterTitle": "Unit 4: Synthesize Ideas (SYN)",
+            "domainId": "ap-sem-u4",
+            "sectionId": "ap-sem-ch-04-sec-03",
+            "sectionHeading": "Academic Integrity, Citation Ethics, Paraphrasing, and Transparent Attribution",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-sem-gloss-20",
@@ -4858,7 +5348,46 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-seminar-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-seminar",
         "https://apcentral.collegeboard.org/courses/ap-seminar/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "team multimedia presentation (tmp)",
+          "team multimedia presentation",
+          "tmp"
+        ],
+        "occurrenceCount": 7,
+        "chapterIds": [
+          "ap-sem-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-sem-ch-05",
+            "chapterTitle": "Unit 5: Team, Transform, and Transmit (TTT)",
+            "domainId": "ap-sem-u5",
+            "sectionId": "ap-sem-ch-05-sec-01",
+            "sectionHeading": "Collaborative Team Research, Role Synergy, and Constructive Consensus (TMP)",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "ap-sem-ch-05",
+            "chapterTitle": "Unit 5: Team, Transform, and Transmit (TTT)",
+            "domainId": "ap-sem-u5",
+            "sectionId": "ap-sem-ch-05-sec-02",
+            "sectionHeading": "Audience-Centered Communication, Academic Register, and Multimedia Visual Design",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-sem-ch-05",
+            "chapterTitle": "Unit 5: Team, Transform, and Transmit (TTT)",
+            "domainId": "ap-sem-u5",
+            "sectionId": "ap-sem-ch-05-sec-03",
+            "sectionHeading": "Delivering Persuasive Presentations and Defending Research in Oral Defense",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-sem-gloss-22",
@@ -4870,7 +5399,38 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-seminar-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-seminar",
         "https://apcentral.collegeboard.org/courses/ap-seminar/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "individual multimedia presentation (imp)",
+          "individual multimedia presentation",
+          "imp"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-sem-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-sem-ch-05",
+            "chapterTitle": "Unit 5: Team, Transform, and Transmit (TTT)",
+            "domainId": "ap-sem-u5",
+            "sectionId": "ap-sem-ch-05-sec-02",
+            "sectionHeading": "Audience-Centered Communication, Academic Register, and Multimedia Visual Design",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-sem-ch-05",
+            "chapterTitle": "Unit 5: Team, Transform, and Transmit (TTT)",
+            "domainId": "ap-sem-u5",
+            "sectionId": "ap-sem-ch-05-sec-03",
+            "sectionHeading": "Delivering Persuasive Presentations and Defending Research in Oral Defense",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-sem-gloss-23",
@@ -4882,7 +5442,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-seminar-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-seminar",
         "https://apcentral.collegeboard.org/courses/ap-seminar/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "oral defense (od)",
+          "oral defense",
+          "od"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-sem-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-sem-ch-05",
+            "chapterTitle": "Unit 5: Team, Transform, and Transmit (TTT)",
+            "domainId": "ap-sem-u5",
+            "sectionId": "ap-sem-ch-05-sec-03",
+            "sectionHeading": "Delivering Persuasive Presentations and Defending Research in Oral Defense",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-sem-gloss-24",

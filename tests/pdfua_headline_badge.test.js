@@ -65,7 +65,8 @@ describe('PDF/UA verdict derivation — prefers the independent veraPDF result',
 
 describe('anti-drift: the headline badge is wired into the before→after block', () => {
   it('renders the verdict beside the score (independent flag drops the "(self-check)" suffix)', () => {
-    expect(viewSrc).toMatch(/\{indep \? '' : ' \(self-check\)'\}: \{label\}/);
+    // 0a7ad5f051: the suffix is translated via __t().
+    expect(viewSrc).toContain(`{indep ? '' : (" " + __t("pdf_audit.ui.self_check", "(self-check)"))}: {label}`);
     expect(viewSrc).toMatch(/t\('pdf_audit\.pdfua_badge\.lead'\) \|\| 'PDF\/UA-1'/);
   });
   it('shows a "validating…" pill while veraPDF is booting (warmed in the click gesture)', () => {

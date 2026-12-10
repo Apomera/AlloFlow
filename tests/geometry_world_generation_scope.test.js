@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 const source = readFileSync('stem_lab/stem_tool_geometryworld.js', 'utf8');
 function slice(from, to) { const start=source.indexOf(from),end=source.indexOf(to,start+from.length); if(start<0||end<0)throw Error('Missing source boundary '+from);return source.slice(start,end); }
 // Intentionally excludes render(), its local parser, and every other render local.
-const api = new Function(slice('  // ── Rich lesson generation helpers','  // ── End rich lesson generation helpers')
+// The planner parses through the module-level _gwSafeJsonParse, so it is in scope too.
+const api = new Function(slice('  function _gwSafeJsonParse(text) {','  // ── 5-signal fail-closed AI gate') + slice('  // ── Rich lesson generation helpers','  // ── End rich lesson generation helpers')
   + slice('  var AI_WORLD_PROMPT_BASE =','  // Module scope, not inside the builder view')
   + slice('  var AI_FOLLOWUP_PROMPT =','  // ══════════════════════════════════════════════════════════════')
   + '\nreturn { runGeometryLessonGeneration };')();

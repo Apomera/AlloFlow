@@ -61,7 +61,9 @@ describe('Fraction Lab Dynamic Assessment preset: the fraction', () => {
     expect(da.includes('return { numerator: num, denominator: den, tab: fTab };')).toBe(true);
     expect(da.includes('var F_TABS = { practice: 1, compare: 1, wall: 1, operations: 1, equivalents: 1, converter: 1 };')).toBe(true);
     const host = readFileSync('misc_handlers_module.js', 'utf8');
-    expect(host.includes('[presetKey]: Object.assign({}, (prev && prev[presetKey]) || {}, incomingPreset)')).toBe(true);
+    // 4486e116ec: the merge reads the earlier preset through a guarded own-property lookup.
+    expect(host.includes("const existing = Object.prototype.hasOwnProperty.call(safePrev, presetKey) && safePrev[presetKey] && typeof safePrev[presetKey] === 'object' ? safePrev[presetKey] : {};")).toBe(true);
+    expect(host.includes('[presetKey]: Object.assign({}, existing, incomingPreset)')).toBe(true);
   });
 
   it('with no preset the default is still 3/8', async () => {

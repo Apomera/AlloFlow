@@ -10,6 +10,7 @@ import { resolve } from 'node:path';
 import vm from 'node:vm';
 import axe from 'axe-core';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const bdm = require(resolve(process.cwd(), 'dev-tools/build_browser_delivery_manifest.cjs'));
@@ -127,7 +128,7 @@ async function expectZeroAxeViolations(container) {
 
 describe('Wave G: Delivery integrity, SSR safety, and Help Mode completeness', () => {
   it('keeps 4-way mirror parity across all 9 Wave G deliverables, manifest SRI across all 3 hosts, and live ?v= pins in AlloFlowANTI.txt', () => {
-    const mirrorDirs = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrorDirs = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     const hosts = ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx'];
 
     for (const file of WAVE_G_DELIVERABLES) {
@@ -198,7 +199,8 @@ describe('Wave G: Runtime clarity, Reading Settings, Listen/Stop, Bionic & WCAG 
 
     const pollsBtn = dialog.querySelector('[data-hub-id="polls-signups"] button[data-hub-launch="true"]');
     expect(pollsBtn.className).toContain('w-full');
-    expect(pollsBtn.className).toContain('pr-14');
+    // Logical padding (pe-*) keeps the label clear of the favorite star in left-to-right and right-to-left languages.
+    expect(pollsBtn.className).toMatch(/(?:^|\s)pe-1[2-6](?:\s|$)/);
     expect(pollsBtn.className).toContain('min-h-11');
 
     const listenBtn = dialog.querySelector('[data-educator-hub-listen="true"]');

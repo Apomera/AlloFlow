@@ -4,16 +4,17 @@ import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const bdm = require('../dev-tools/build_browser_delivery_manifest.cjs');
 
 const ROOT = process.cwd();
-const MIRROR_ROOTS = [
+const MIRROR_ROOTS = presentCopies([
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build'
-];
+]);
 
 const CORE_FILES = [
   'timeline_revision_module.js',
@@ -245,7 +246,7 @@ describe('Wave 25 Bug Sweep (2026-11-21) — Parity, SSR, Safety & Hardening', (
     it('hardens stem_tool_autorepair.js (SSR + IME/modifier guards on onKey and tab handlers)', () => {
       const src = read('stem_lab/stem_tool_autorepair.js');
       expect(src).toContain("if (typeof document === 'undefined' || !document.body) return;");
-      expect(src).toContain('function onKey(e) {\n          if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;');
+      expect(src).toContain('function onKey(e) {\n          if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;'); // nativeEvent IME check added (6f07776b4d)
     });
 
     it('hardens stem_tool_fisherlab.js (global mute + hauling mute fix + safe listener teardown + IME)', () => {

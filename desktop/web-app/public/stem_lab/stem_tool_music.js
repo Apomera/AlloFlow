@@ -1486,7 +1486,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
     class Tones {
       get ctx() {
         if (!this._ctx) {
-          this._ctx = new (window.AudioContext || window.webkitAudioContext)();
+          // The lab's shared context: Safari refuses a fifth live one. Tones never suspends or closes it.
+          this._ctx = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)());
           this.out = this._ctx.createDynamicsCompressor();
           // Everything passes one last gain, so hush() can fade whatever is sounding without a click.
           this.master = this._ctx.createGain();

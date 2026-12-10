@@ -667,11 +667,11 @@ const SAA_ITEMS_D3 = [
 
   mk(3, 'SAA3.3', 'SAA5', 'foundational',
     'Using **Little Law (`Concurrency = Requests_Per_Second * Duration_Seconds`)**, how many concurrent AWS Lambda execution environments are active in steady state when a webhook processes **`250 requests/second`** and each invocation averages **`0.4 seconds` (`400 ms`)**?',
-    '`100` concurrent executions (`250 RPS * 0.4s = 100`)',
+    '`100` concurrent executions',
     [
-      '`250` concurrent executions (`ignoring sub-second 0.4s completion reuse`)',
-      '`625` concurrent executions (`dividing 250 by 0.4 instead of multiplying`)',
-      '`1,000` concurrent executions (`multiplying 250 by 4 full seconds`)',
+      '`250` concurrent executions',
+      '`625` concurrent executions',
+      '`1,000` concurrent executions',
     ],
     'Each warm Lambda environment finishes `1 / 0.4 = 2.5` requests per second, so `Concurrency = Arrival Rate * Average Duration = 250 * 0.4 = 100` concurrent environments (`well within the default 1,000 regional soft limit`).',
     [

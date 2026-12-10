@@ -80,7 +80,8 @@ describe('Misc Panels dialog accessibility', () => {
     expect(source).toContain('role="dialog"');
     expect(source).toContain('aria-label={tourAccessibleTitle}');
     expect(source).toContain('onKeyDown={containTourFocus}');
-    expect(source).toContain("if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeTourOverlay();");
+    // 6f07776b4d: Escape now closes the open step index first, then the tour itself.
+    expect(source).toMatch(/if \(event\.key === 'Escape'\) \{\s*event\.preventDefault\(\);\s*event\.stopPropagation\(\);\s*if \(showTourIndex\) \{[\s\S]{0,300}?setShowTourIndex\(false\);[\s\S]{0,80}?return;\s*\}\s*closeTourOverlay\(\);/);
     expect(source).toContain('role="status" aria-live="polite" aria-atomic="true">{tourAccessibleTitle}. {tourAccessibleText}');
     expect(source).toContain('motion-reduce:animate-none motion-reduce:transition-none');
   });});

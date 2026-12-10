@@ -135,12 +135,21 @@ describe('Bug sweep wave 2 (Wave A): Submission Inbox grading, fallback, and CSV
       'ac1:applied:evidence',
       'ac1:applied:response',
     ];
+    // Typed study notes (:note:) are AI-gradable only after the teacher opts in (2026-12-09).
+    const isNote = (key) => /:note:/.test(key);
+    const check = (key) => h.siResponseRequiresManualReview({ key, responseType: 'free-response', hasManifest: true, manifestSupported: true, manualReview: false });
+    localStorage.removeItem('alloflow_inbox_notes_ai_grading');
     freeformKeys.forEach((key) => {
-      expect(
-        h.siResponseRequiresManualReview({ key, responseType: 'free-response', hasManifest: true, manifestSupported: true, manualReview: false }),
-        `Expected ${key} to be AI-gradable`
-      ).toBe(false);
+      expect(check(key), `Expected ${key} to be ${isNote(key) ? 'teacher review by default' : 'AI-gradable'}`).toBe(isNote(key));
     });
+    localStorage.setItem('alloflow_inbox_notes_ai_grading', '1');
+    try {
+      freeformKeys.forEach((key) => {
+        expect(check(key), `Expected ${key} to be AI-gradable after opt-in`).toBe(false);
+      });
+    } finally {
+      localStorage.removeItem('alloflow_inbox_notes_ai_grading');
+    }
     // Still fail-closed on structured quiz evidence / mcq keys even with a spoofed free-response type
     expect(h.siResponseRequiresManualReview({ key: 'q1:0:mcq', responseType: 'free-response', hasManifest: true, manifestSupported: true, manualReview: false })).toBe(true);
     expect(h.siResponseRequiresManualReview({ key: 'q1:0:evidence', responseType: 'free-response', hasManifest: true, manifestSupported: true, manualReview: false })).toBe(true);

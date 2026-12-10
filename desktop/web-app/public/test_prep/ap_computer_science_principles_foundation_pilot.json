@@ -4062,10 +4062,10 @@
       "cognitiveProcess": "analyze",
       "prompt": "A sensor protocol upgrades its packet ID field from 8 bits to 10 bits. How does the number of distinct IDs the protocol can represent change?",
       "choices": [
-        "It increases by exactly 2 values (258 values instead of 256).",
-        "It becomes 4 times as large (1,024 values instead of 256).",
-        "It becomes 2 times as large (512 values instead of 256).",
-        "It becomes 100 times as large (25,600 values instead of 256)."
+        "It increases by exactly 2 values.",
+        "It becomes 4 times as large.",
+        "It becomes 2 times as large.",
+        "It becomes 100 times as large."
       ],
       "answerIndex": 1,
       "rationale": "Every single additional bit doubles representational capacity; adding 2 bits multiplies capacity by `2^2 = 4`, expanding from `2^8 = 256` to `2^10 = 1,024`.",
@@ -23727,10 +23727,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A warehouse inventory script executes three sequential updates: `crates <- 18`, `shipped <- 5`, `crates <- crates - shipped`, `restock <- crates * 2`, `crates <- crates + restock`. What final value does `crates` store?",
       "choices": [
-        "`39` (`crates` drops to `13`, `restock` becomes `26`, then `13 + 26 = 39`).",
-        "`54` (computing `restock` from the original `18` crates before shipping).",
-        "`31` (forgetting to subtract `shipped` before adding twice `13`).",
-        "`26` (overwriting `crates` with `restock` instead of adding them)."
+        "`39`.",
+        "`54`.",
+        "`31`.",
+        "`26`."
       ],
       "answerIndex": 0,
       "rationale": "Tracing each assignment sequentially: `crates` updates from `18` to `18 - 5 = 13`, then `restock` evaluates `13 * 2 = 26`, and finally `crates` becomes `13 + 26 = 39`.",
@@ -24392,10 +24392,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Using 1-based indexing where `SUBSTRING(str, start, len)` extracts `len` characters starting at position `start`, what does `SUBSTRING(\"ALGORITHM\", 3, 4)` return?",
       "choices": [
-        "`\"LGOR\"` (starting at position `2` instead of `3`).",
-        "`\"ORIT\"` (starting at 0-based index `3` instead of 1-based position `3`).",
-        "`\"GORI\"` (positions `3`, `4`, `5`, and `6`).",
-        "`\"GOR\"` (extracting only three characters instead of four)."
+        "`\"LGOR\"`.",
+        "`\"ORIT\"`.",
+        "`\"GORI\"`.",
+        "`\"GOR\"`."
       ],
       "answerIndex": 2,
       "rationale": "In 1-based indexing for `\"ALGORITHM\"`, position `1=A`, `2=L`, `3=G`, `4=O`, `5=R`, `6=I`; taking `4` characters beginning at position `3` produces `\"GORI\"`.",
@@ -25627,10 +25627,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Using AP CSP 1-based list indexing, start with `pets <- [\"owl\", \"fox\", \"bat\"]`. Execute `APPEND(pets, \"jay\")`, `INSERT(pets, 2, \"elk\")`, and `REMOVE(pets, 4)`. What is `pets` now?",
       "choices": [
-        "`[\"owl\", \"elk\", \"fox\", \"jay\"]` (length `4`).",
-        "`[\"owl\", \"fox\", \"elk\", \"jay\"]` (inserting after index 2 instead of at index 2).",
-        "`[\"owl\", \"elk\", \"fox\", \"bat\"]` (removing `\"jay\"` at index 5 instead of index 4).",
-        "`[\"owl\", \"elk\", \"bat\", \"jay\"]` (removing index 3 `\"fox\"` instead of index 4)."
+        "`[\"owl\", \"elk\", \"fox\", \"jay\"]`.",
+        "`[\"owl\", \"fox\", \"elk\", \"jay\"]`.",
+        "`[\"owl\", \"elk\", \"fox\", \"bat\"]`.",
+        "`[\"owl\", \"elk\", \"bat\", \"jay\"]`."
       ],
       "answerIndex": 0,
       "rationale": "`APPEND` produces `[\"owl\",\"fox\",\"bat\",\"jay\"]`; `INSERT` at 1-based position `2` shifts elements right to `[\"owl\",\"elk\",\"fox\",\"bat\",\"jay\"]`; `REMOVE(pets, 4)` deletes `\"bat\"`, leaving `[\"owl\",\"elk\",\"fox\",\"jay\"]`.",
@@ -26102,10 +26102,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Given `PROCEDURE transform(a, b) { RETURN (a * 3) - b }`, what value does `transform(transform(2, 1), 4)` return?",
       "choices": [
-        "`11` (`transform(2, 1) = 5`, then `transform(5, 4) = 15 - 4 = 11`).",
-        "`19` (adding `4` instead of subtracting `b` on the outer call).",
-        "`7` (passing arguments in reverse order as `transform(4, 5)`).",
-        "`15` (forgetting to subtract `4` inside the outer procedure call)."
+        "`11`.",
+        "`19`.",
+        "`7`.",
+        "`15`."
       ],
       "answerIndex": 0,
       "rationale": "Inner call `transform(2, 1)` evaluates `(2 * 3) - 1 = 5`; passing `5` and `4` into the outer call evaluates `(5 * 3) - 4 = 11`.",
@@ -26767,10 +26767,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A weather simulator models a coastal island where each day independently has a `25%` chance of rain and a `75%` chance of sun. Which AP CSP Boolean condition triggers the rain branch accurately?",
       "choices": [
-        "`IF (RANDOM(1, 25) = 1)` (yielding only a `4%` rain chance instead of `25%`)",
-        "`IF (RANDOM(1, 4) <= 2)` (yielding a `50%` rain chance instead of `25%`)",
-        "`IF (RANDOM(0, 4) = 1)` (yielding a `20%` rain chance out of five integers)",
-        "`IF (RANDOM(1, 4) = 1)` (one of four equally likely integers)"
+        "`IF (RANDOM(1, 25) = 1)`",
+        "`IF (RANDOM(1, 4) <= 2)`",
+        "`IF (RANDOM(0, 4) = 1)`",
+        "`IF (RANDOM(1, 4) = 1)`"
       ],
       "answerIndex": 3,
       "rationale": "`RANDOM(1, 4)` selects uniformly among `{1, 2, 3, 4}`, so testing equality with `1` is `true` exactly `1 / 4 = 25%` of the time and `false` the remaining `75%`.",
@@ -31137,10 +31137,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A simple shift cipher encodes uppercase letters by shifting `+4` positions modulo `26` (`A=0` through `Z=25`). Encrypting `\"WXYZ\"` wraps past `Z` to produce which ciphertext?",
       "choices": [
-        "`\"STUV\"` (shifting backward `-4` instead of forward `+4`).",
-        "`\"BCDE\"` (shifting by `+5` instead of `+4` modulo `26`).",
-        "`\"WXYZ\"` (because letters near `Z` cannot shift past index `25`).",
-        "`\"ABCD\"` (`22->0`, `23->1`, `24->2`, `25->3` modulo `26`)."
+        "`\"STUV\"`.",
+        "`\"BCDE\"`.",
+        "`\"WXYZ\"`.",
+        "`\"ABCD\"`."
       ],
       "answerIndex": 3,
       "rationale": "Under a `+4` Caesar shift modulo `26`, `W(22)+4 = 26 mod 26 = 0(A)`, `X(23)+4 -> 1(B)`, `Y(24)+4 -> 2(C)`, and `Z(25)+4 -> 3(D)`, giving `\"ABCD\"`.",

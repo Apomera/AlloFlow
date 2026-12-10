@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -23,12 +24,12 @@ const CORE_MODULES = [
 
 const ALL_DELIVERABLES = [...CORE_MODULES, 'udl_chat_module.js'];
 
-const MIRROR_DIRS = [
+const MIRROR_DIRS = presentCopies([
   ROOT,
   path.join(ROOT, 'desktop', 'web-app', 'public'),
   path.join(ROOT, 'desktop', 'web-app', 'build'),
   path.join(ROOT, 'desktop', 'app-build')
-];
+]);
 
 function sha256(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');

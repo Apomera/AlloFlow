@@ -34,7 +34,8 @@ describe('Word Scramble accessibility', () => {
     expect(source).toContain('min-w-11 min-h-11');
     expect(source).toContain('focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2');
     // Enter checks the guess, but never mid-IME-composition (all three composition signals are honoured).
-    expect(source).toContain("onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') handleCheck(); }}");
+    // 7a763f7390 also ignores Enter with Ctrl/Meta/Alt held (shortcut chords).
+    expect(source).toContain("onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') handleCheck(); }}");
   });
 
   it('hides decorative icons and honors reduced motion', () => {

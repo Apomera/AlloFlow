@@ -24,7 +24,8 @@ describe('Phase 19: Desktop Runtime, MCP Helpers, Browser Loaders & Storage Hard
       expect(() => validate('https://github.com/gristlabs/grist-desktop/releases/download/v1/grist.zip')).not.toThrow();
     }
     const src = fs.readFileSync(path.join(ROOT, 'desktop/runtime/allosheet-engine-manager.cjs'), 'utf8');
-    expect(src).toContain("const { isPublicIp } = require('./web-source-fetch.cjs');");
+    // 3886848bbf: it also imports assertPublicTarget to re-check each redirect hop.
+    expect(src).toContain("const { isPublicIp, assertPublicTarget } = require('./web-source-fetch.cjs');");
     expect(src).toContain("replace(/\\.+$/, '')");
     expect(src).toContain("child.once('error', onError)");
   });

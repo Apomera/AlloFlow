@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { React, baseProps, setupBehaviorLens } from './helpers/behavior_lens_harness.js';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const { createRoot } = require(resolve('desktop/web-app/node_modules/react-dom/client'));
@@ -173,11 +174,11 @@ describe('BehaviorLens Follow-ups #1, #2, and #3', () => {
   it('keeps all 4 deployment mirrors byte-identical for behavior_lens_module.js and view_educator_hub_modal_module.js', () => {
     for (const file of ['behavior_lens_module.js', 'view_educator_hub_modal_module.js']) {
       const rootSrc = readFileSync(resolve(file), 'utf8');
-      for (const mirror of [
+      for (const mirror of presentCopies([
         `desktop/web-app/public/${file}`,
         `desktop/web-app/build/${file}`,
         `desktop/app-build/${file}`
-      ]) {
+      ])) {
         expect(readFileSync(resolve(mirror), 'utf8')).toBe(rootSrc);
       }
     }

@@ -3167,8 +3167,9 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             || explicitSlideTeacherKey === false
         ) ? 'student' : 'teacher';
         const showSlideAnswerKey = slideAudience !== 'student' && !isAssessmentSlides && explicitSlideTeacherKey !== false;
+        // brainstorm stays: its slide renderer scrubs keys/notes for students.
         const _teacherOnlySlides = new Set([
-            'lesson-plan', 'udl-advice', 'brainstorm', 'alignment-report', 'analysis',
+            'lesson-plan', 'udl-advice', 'alignment-report', 'analysis',
             'video-ref', 'persona-transcript', 'persona-reflection', 'persona-summary',
             'persona-session', 'persona-session-read-aloud', 'gemini-bridge', 'fluency-record',
         ]);

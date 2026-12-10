@@ -66,7 +66,8 @@ describe('Wave 36: Core Activity Mobile Typography, Print Backups & Teacher Touc
     const mpLesson = MP.lessonFromMathPractice({ loader: TH, title: 'Multiplication', mode: 'ccc', factSet: 'mul-6' });
     const mpBuilt = MP.buildMathPracticePacket({ loader: TH, lesson: mpLesson });
     // Re-pinned 2026-11-26 (Wave K) from 176000 -> 200000 (~191.7 KB after Waves A–J Switch auto-scan, Audio speed, Shortcuts, Read Aloud).
-    expect(Buffer.byteLength(mpBuilt.html, 'utf8')).toBeLessThan(200000);
+    // Re-pinned 2026-12-09 from 200000 (252,918 B; same file and cap as packets_wave38 and packets_math_practice).
+    expect(Buffer.byteLength(mpBuilt.html, 'utf8')).toBeLessThan(265000);
     expect((await V.verifyPacket(mpBuilt.html)).result).toBe('closed');
 
     const mzPrint = MZ.EXTRA_CSS.slice(MZ.EXTRA_CSS.indexOf('@media print'));

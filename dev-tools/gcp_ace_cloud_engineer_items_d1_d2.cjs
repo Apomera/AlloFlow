@@ -1161,11 +1161,11 @@ const ACE_ITEMS_D1_D2 = [
   {
     unit: 1, topicId: '1.5', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'hard', cognitiveProcess: 'analyze',
     prompt: 'A large enterprise wants to restrict IAM role grants across all Projects so administrators can add principals solely from the corporate Cloud Identity tenant (`example.com`) and never accidentally add external personal Gmail accounts. Which Organization Policy constraint enforces this?',
-    answer: 'Domain Restricted Sharing (constraints/iam.allowedPolicyMemberDomains)',
+    answer: 'Domain Restricted Sharing',
     distractors: [
-      'Disable Service Account Creation (constraints/iam.disableServiceAccountCreation)',
-      'Uniform Bucket-Level Access (constraints/storage.uniformBucketLevelAccess)',
-      'Skip Default Network Creation (constraints/compute.skipDefaultNetworkCreation)',
+      'Disable Service Account Creation',
+      'Uniform Bucket-Level Access',
+      'Skip Default Network Creation',
     ],
     rationale: 'Configuring `constraints/iam.allowedPolicyMemberDomains` with the corporate Cloud Identity Customer ID rejects any IAM policy binding containing principals outside the approved domain (such as `@gmail.com` or `allUsers`).',
     wrongReasons: [

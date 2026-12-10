@@ -27,7 +27,8 @@ describe('Notebook and note insights dialog accessibility', () => {
 
   it('announces insight loading and filtered result counts', () => {
     expect(source).toContain('role="status" aria-live="polite" aria-atomic="true"');
-    expect(source).toContain('{filtered.length} notebook entries shown.');
+    // 0a7ad5f051: the count sentence is translated via _alloW2T.
+    expect(source).toContain('<p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{filtered.length} {_alloW2T("note_taking.ui.notebook_entries_shown", "notebook entries shown.")}</p>');
     expect(source).not.toContain('</p>`n');
   });
 

@@ -67,7 +67,7 @@ describe('material-aware placement preview using actual Three.js and production 
     const f=setup(),e=f.engine;e._placeState.selectedBlock=materials.findIndex(m=>m.id==='gold');
     helpers.seed(f,[2,1,3]);e.updateGhostPreview();
     expect(e._placementPreview.code).toBe('occupied');expect(e._ghostMesh.material.color.getHex()).toBe(0xf16c58);expect(e._ghostEdges.material.depthTest).toBe(false);
-    expect(e._highlightMesh.material.color.getHex()).toBe(0xe6cf9e);
+    expect(e._highlightMesh.material.color.getHex()).toBe(0xf0d9a8);
     const mesh=e._ghostMesh;
     f.setHits([helpers.hitFace(f.target,[1,0,0])]);e.updateGhostPreview();
     expect(e._placementPreview.allowed).toBe(true);expect(e._ghostMesh).toBe(mesh);expect(mesh.material.color.getHex()).toBe(renderedColor(materials.find(m=>m.id==='gold').color));expect(e._ghostEdges.material.depthTest).toBe(true);
@@ -79,7 +79,7 @@ describe('material-aware placement preview using actual Three.js and production 
       e.clock.getElapsedTime=()=>time;e.updateGhostPreview();
       const current=[e._highlightMesh.material.opacity,e._hoverGlowMesh.material.opacity];
       if(reference)expect(current).toEqual(reference);reference=current;
-      expect(e._highlightMesh.material.color.getHex()).toBe(0xe6cf9e);expect(e._hoverGlowMesh.material.color.getHex()).toBe(0xe6cf9e);
+      expect(e._highlightMesh.material.color.getHex()).toBe(0xf0d9a8);expect(e._hoverGlowMesh.material.color.getHex()).toBe(0xf0d9a8);
       expect(e._placementPreview.allowed).toBe(true);
       expect(e.getPlacementEligibility(2,0,3).code).toBe('occupied');
     }

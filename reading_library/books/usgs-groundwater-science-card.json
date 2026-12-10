@@ -1,15 +1,15 @@
 {
   "schema": "allo-reading-book@1",
   "slug": "usgs-groundwater-science-card",
-  "title": "USGS Groundwater Science",
-  "description": "A USGS source card about aquifers, wells, groundwater flow, and water availability.",
+  "title": "Groundwater: What Is Groundwater?",
+  "description": "The full text of the USGS Water Science School article on groundwater: what it is, where it is stored, how it moves, and how wells reach it.",
   "language": "English",
   "langCode": "en",
   "isRtl": false,
-  "level": "5",
+  "level": "6",
   "orientation": "portrait",
   "sourceId": "usgs",
-  "contentType": "source-card",
+  "contentType": "science-article",
   "subjects": [
     "Groundwater",
     "Water",
@@ -17,39 +17,74 @@
     "Environmental science"
   ],
   "authors": [
-    "U.S. Geological Survey"
+    "USGS Water Science School"
   ],
   "illustrators": [],
   "originalAuthors": [],
   "publisher": "U.S. Geological Survey",
-  "license": "Public Domain / some linked media may vary",
-  "licenseUrl": "https://www.usgs.gov/faqs/are-usgs-reports-copyrighted",
+  "license": "Public Domain (U.S. government work)",
+  "licenseUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
   "source": {
     "id": "usgs",
     "name": "U.S. Geological Survey",
     "url": "https://www.usgs.gov/water-science-school/science/groundwater-what-groundwater"
   },
+  "usagePolicy": {
+    "access": "mirrored",
+    "mirror": true,
+    "adapt": true,
+    "ai": true,
+    "commercial": true,
+    "attributionRequired": true,
+    "shareAlike": false,
+    "auditedAt": "2026-12-09",
+    "auditSource": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+    "reason": "The U.S. Geological Survey states: \"USGS-authored or produced data and information are considered to be in the U.S. Public Domain.\" Credit is requested; page 1 and the footer give it. Images are left out."
+  },
+  "mirror": {
+    "mirroredAt": "2026-12-10T03:28:49.286Z",
+    "importer": "reading_library/import_government_full_texts.js",
+    "pages": [
+      {
+        "url": "https://www.usgs.gov/water-science-school/science/groundwater-what-groundwater",
+        "title": "Groundwater: What is Groundwater?",
+        "sha256": "54b8cdd2216c8bc0a12c1b7890d612faf40c6045d895abebd5e985791cb029f8"
+      }
+    ],
+    "rightsStatement": {
+      "url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+      "text": "USGS-authored or produced data and information are considered to be in the U.S. Public Domain."
+    },
+    "omitted": {
+      "images": 5
+    },
+    "contentDigest": "sha256:19fb3e5d45c57d55d30faaaf23bafdced21d94aadeac3bc0bb863a611c55f440"
+  },
+  "readingGrade": 9.5,
   "cover": "https://upload.wikimedia.org/wikipedia/commons/6/67/Groundwater_grace_2002-2023_US_Southwest.jpg",
   "audio": null,
   "pages": [
     {
       "n": 1,
       "img": null,
-      "text": "USGS groundwater resources explain aquifers, wells, recharge, pumping, water tables, and the connection between groundwater and surface water."
+      "text": "Source note: this is the full text of \"Groundwater: What Is Groundwater?\" by the U.S. Geological Survey, copied on 2026-12-09 from its web page. The U.S. Geological Survey states: \"USGS-authored or produced data and information are considered to be in the U.S. Public Domain.\" Images, diagrams, and captions were left out because some have their own credits. Use Open original to see them. Facts and figures are as of the copy date; Open original shows the current version.",
+      "sourceUrl": "https://www.usgs.gov/water-science-school/science/groundwater-what-groundwater"
     },
     {
       "n": 2,
       "img": null,
-      "text": "Use this source for systems thinking, diagrams, local water questions, and evaluating how communities balance water needs with environmental limits."
+      "text": "Groundwater: What Is Groundwater?\n\nThere is an immense amount of water in aquifers below the earth's surface. In fact, there is about a hundred times more fresh water in the ground than is in all the world's rivers and freshwater lakes. Here we introduce you to the basics about groundwater.\n\nWhat is groundwater?\n\nThese kids probably think there is some kind of magic happening here ... they pull down a lever and out of the ground below their feet comes clear, cool freshwater. They (and maybe you) may not realize that there is an immense amount of water in aquifers below the earth's surface.\n\nSome water underlies the Earth's surface almost everywhere, beneath hills, mountains, plains, and deserts. It is not always accessible, or fresh enough for use without treatment, and it's sometimes difficult to locate or to measure and describe. This water may occur close to the land surface, as in a marsh, or it may lie many hundreds of feet below the surface, as in some arid areas of the western United States. Water at very shallow depths might be just a few hours old; at moderate depth, it may be 100 years old; and at great depth or after having flowed long distances from places of entry, the water may have been in the ground for several thousand years or longer.\n\nGroundwater is a part of the natural water cycle (check out our interactive water cycle diagram). Some part of the precipitation that lands on the ground surface infiltrates into the subsurface. The part that continues downward through the soil until it reaches rock material that is saturated is groundwater recharge. Water in the groundwater system moves slowly and may eventually discharge into streams, lakes, and oceans.\n\nHere is a simplified diagram showing how the ground is saturated below the water table (the solid blue area at the bottom). The ground above the water table (the pink area) may be wet to a certain degree, but it does not stay saturated. The dirt and rock in this unsaturated zone contain air and some water and support the vegetation on the Earth. The saturated zone below the water table has water that fills the tiny spaces (pores) between rock particles and the cracks (fractures) of the rocks.\n\nWhy is there groundwater?\n\nA couple of important factors are responsible for the existence of groundwater:\n\nGRAVITY\n\nNothing surprising here - gravity pulls water and everything else toward the center of the Earth. That means that water on the surface will try to seep into the ground below it.\n\nTHE ROCKS BELOW OUR FEET\n\nThe rock below the Earth's surface is the bedrock. If all bedrock consisted of a dense material like solid granite, then even gravity would have a hard time pulling water downward. But Earth's bedrock consists of many types of rock, such as sandstone, granite, and limestone. Bedrocks have varying amounts of void spaces in them where groundwater accumulates. Bedrock can also become broken and fractured, creating spaces that can fill with water. And some bedrocks, such as limestone, are dissolved by water -- which results in large cavities that fill with water.\n\nIn many places, if you looked at a vertical cross-section of the earth you would see that rock is laid down in layers, especially in areas of sedimentary rocks. Some layers have rocks that are more porous than others, and here water moves more freely (in a horizontal manner) through the earth. Sometimes water can be seen seeping out through exposed rock layers as seen in the photo.\n\nTry as it might, gravity doesn't pull water all the way to the center of the Earth. Deep in the bedrock there are rock layers made of dense material, such as granite, or material that water has a hard time penetrating, such as shale These layers may be underneath the porous rock layers and, thus, act as a confining layer to retard the vertical movement of water. Since it is more difficult for the water to go any deeper, it tends to flow in a more horizontal direction across the aquifer toward an exposed surface-water body, like a river.",
+      "sourceUrl": "https://www.usgs.gov/water-science-school/science/groundwater-what-groundwater"
     },
     {
       "n": 3,
       "img": null,
-      "text": "USGS education and science materials are generally public domain, while linked media and partner content should be checked for item-level rights."
+      "text": "Visualize it this way: get two sponges and lay one on top of the other. Pour water (precipitation) on top and it will seep through the top sponge downward into the bottom sponge. If you stopped adding water, the top sponge would dry up and, as the water dripped out of the bottom sponge, it would dry up too. Now, put a piece of plastic wrap between the sponges, creating your \"confining layer\" (making the bottom sponge an impermeable rock layer that is too dense to allow water to flow through it). Now when you pour water on the top sponge, the water will seep downward until it hits the plastic wrap. The top sponge will become saturated, and when the water hits the plastic wrap it won't be able to seep into the second sponge. Instead, it will start flowing sideways and come out at the edges of the sponge (horizontal flow of groundwater). Although no rocks are as impermeable as plastic, this diversion of flow by confining layers happens in the earth all the time -- and it is an important part of the water cycle.",
+      "sourceUrl": "https://www.usgs.gov/water-science-school/science/groundwater-what-groundwater"
     }
   ],
   "stats": {
     "pages": 3,
-    "words": 59
+    "words": 958
   }
 }

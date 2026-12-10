@@ -55,7 +55,7 @@ function doc(id, date, items, extra = {}) {
     startedLocal: date + 'T09:00:00-05:00', finishedLocal: date + 'T09:08:00-05:00', durationMs: 480000,
     activityTitles: { isolation: 'Find Sounds', blending: 'Blend Sounds' }, items, ...extra };
 }
-// Test, teach, retest: no help is offered on the first pass, so a row is right alone or missed.
+// Try, teach, try again: no help is offered on the first pass, so a row is right alone or missed.
 const sw = (word, target, right, o = {}) => core(word, target, { level: right ? 0 : 5, steps: [], attempts: 1, responses: [right ? target : 'e'], ...o });
 const follow3 = (sound, words, levels, o = {}) => ['near', 'farther', 'made-up'].map((tt, i) =>
   core(words[i], sound, { part: o.part || 'transfer', taughtSound: sound, transferType: tt, iat: i + 1, level: levels[i], ...(o.from ? { taughtFrom: o.from } : {}) }));
@@ -128,11 +128,11 @@ describe('1. the verdict comes from the follow-up items of each taught sound', (
       expect(r.afterTeachingTotal, d.sessionId).toBe(3);
       expect(r.taughtRows[0]).toMatchObject({ sound: 'i', outcome: 'not_yet', followupRight: 0, followupTotal: 3, format: 'sandwich' });
       expect(r.taughtRows[0].lineText).toBe('/i/: Taught once. Follow-up items right alone: 0 of 3. him (a close word) not yet; milk (a different word) not yet; zib (made-up word) not yet.');
-      // Test, teach, retest now lists the sound to work on, and names the sound that was missed but not taught.
+      // Try, teach, try again now lists the sound to work on, and names the sound that was missed but not taught.
       expect(r.soundsToWorkOn.map((w) => w.sound), d.sessionId).toEqual(['i']);
       expect(r.soundsToWorkOn[0].text).toBe('/i/: 0 of 3 follow-up items right alone.');
       expect(r.alsoMissedLine, d.sessionId).toBe('Also missed, not taught this time: /k/.');
-      expect(r.modeLine).toBe('Help used: Dynamic practice (Test, teach, retest).');
+      expect(r.modeLine).toBe('Help used: Dynamic check (Try, teach, try again).'); // 2026-12-09: Dynamic check name (owner)
     }
   });
 
@@ -291,7 +291,7 @@ describe('4 and 7. tables and exports say what kind of item a row was', () => {
     const lines = csv.trim().split(/\r?\n/);
     expect(headOf(csv)).toBe('student,date,help_used,sound,taught,times_taught,short_reminders,teach_with_adult,follow_up_right_alone,follow_up_items,result,follow_up_words,missed_in,checked_with,picked_instead,line,taught_how');
     expect(lines.length).toBe(4);
-    expect(lines[1]).toBe('"Owl","2026-12-03","Test, teach, retest","i","1","1","0","0","0","3","Not yet","him (a close word) not yet; milk (a different word) not yet; zib (made-up word) not yet","Find Sounds","Find Sounds","e x1","/i/: Taught once. Follow-up items right alone: 0 of 3. him (a close word) not yet; milk (a different word) not yet; zib (made-up word) not yet.","in full"');
+    expect(lines[1]).toBe('"Owl","2026-12-03","Try, teach, try again","i","1","1","0","0","0","3","Not yet","him (a close word) not yet; milk (a different word) not yet; zib (made-up word) not yet","Find Sounds","Find Sounds","e x1","/i/: Taught once. Follow-up items right alone: 0 of 3. him (a close word) not yet; milk (a different word) not yet; zib (made-up word) not yet.","in full"');
     expect(lines[2]).toBe('"Owl","","","k","0","0","0","0","","","Missed, not taught","","Find Sounds","","g x1","Missed once, not taught.","not taught"');
     // Only an answer the page offers is written: the two made-up answers are left out.
     expect(lines[3]).toBe('"Owl","","","","","","","","","","Adult observation","","","","","How much teaching effort did it take? High effort",""');
@@ -300,7 +300,7 @@ describe('4 and 7. tables and exports say what kind of item a row was', () => {
   });
 
   it('the Word report prints the Response to teaching lines it is given, as text', () => {
-    const lines = ['Help used: Dynamic practice (Test, teach, retest).', 'Not yet: /i/.', '/i/: Taught once. Follow-up items right alone: 0 of 3. <b>zib</b> (made-up word) not yet.', 'Adult observation. How much effort did the student show? High.'];
+    const lines = ['Help used: Dynamic check (Try, teach, try again).', 'Not yet: /i/.', '/i/: Taught once. Follow-up items right alone: 0 of 3. <b>zib</b> (made-up word) not yet.', 'Adult observation. How much effort did the student show? High.']; // 2026-12-09: Dynamic check name (owner)
     const base = { generatedDate: 'Dec 7, 2026', rows: [{ learner: 'Owl', title: 'Find the Sound', activity: 'Find Sounds', date: 'Dec 3, 2026', scoreText: '81% (13/16)', notes: [] }] };
     const cls = DOCX.buildProgressReportDocx({ ...base, title: 'Class & Student Progress Report', studentFocus: [{ learner: 'Owl', teaching: lines }] }, {});
     const one = DOCX.buildProgressReportDocx({ ...base, title: 'Owl', singleStudent: true, studentName: 'Owl', learner: 'Owl', studentFocus: [{ learner: 'Owl', teaching: lines }] }, {});
@@ -319,7 +319,7 @@ describe('4 and 7. tables and exports say what kind of item a row was', () => {
 });
 
 describe('5. follow-up packet drafts', () => {
-  it('a made-up follow-up word is never a practice word, and a sound that did not hold asks for Dynamic practice', async () => {
+  it('a made-up follow-up word is never a practice word, and a sound that did not hold asks for Dynamic check', async () => { // 2026-12-09: Dynamic check name (owner)
     const s = await session(a1New());
     const out = F.analyzeFollowup({ scope: 'student', learner: { key: 'owl', label: 'Owl', sessions: [s] } }, { reader: R });
     const ws = out.targets.word_sounds;
@@ -330,7 +330,7 @@ describe('5. follow-up packet drafts', () => {
     expect(ws.helpMode).toBe('dynamic');
     expect(ws.targetSound).toBe('i');
     expect(ws.draft).toMatchObject({ helpMode: 'dynamic', sound: 'i', confused: 'e', dynamicFormat: 'sandwich' });
-    expect(ws.teachingNote).toBe('Target sound /i/ (picked /e/ instead). It was taught and 0 of 3 follow-up items were right alone. Help: Dynamic practice');
+    expect(ws.teachingNote).toBe('Target sound /i/ (picked /e/ instead). It was taught and 0 of 3 follow-up items were right alone. Help: Dynamic check'); // 2026-12-09: Dynamic check name (owner)
   });
   it('a file whose teaching held asks for nothing extra', async () => {
     const s = await session(doc('held-miss', '2026-12-04', [
@@ -350,7 +350,7 @@ describe('6. the sealed QR code keeps the parts and the new row fields', () => {
   const FIELDS = ['itemId', 'part', 'teachKind', 'taughtFrom', 'missedSound', 'pickedSound', 'taughtSound', 'transferType', 'itemsAfterTeaching', 'helpLevel', 'correct', 'firstTry', 'soundSource', 'supportsUsed'];
   const same = (a, b) => JSON.stringify(a == null || a === '' ? null : a) === JSON.stringify(b == null || b === '' ? null : b);
 
-  it('a 20-row Test, teach, retest result: every part, every new field and every missed word comes back', async () => {
+  it('a 20-row Try, teach, try again result: every part, every new field and every missed word comes back', async () => {
     const d = a1New();
     const { sealed, opened } = roundTrip(d);
     expect(JSON.stringify(opened.compact).length).toBeLessThanOrEqual(QR.MAX_QR_PLAINTEXT);
@@ -469,7 +469,7 @@ describe('2, 3 and 4. the page: the "Response to teaching" card', () => {
     const { w, body } = await page([mixed()], 'Owl');
     const text = body.textContent.replace(/\s+/g, ' ');
     expect(text).toContain('Response to teaching');
-    expect(text).toContain('Help used: Dynamic practice (Help as they go).');
+    expect(text).toContain('Help used: Dynamic check (Help as they go).'); // 2026-12-09: Dynamic check name (owner)
     expect(text).toContain('Held: /sh/, /k/. Partly: /f/. Not yet: /i/. Teach with an adult: /i/.');
     expect(text).not.toMatch(/Learned with teaching|Dynamic Practice|teaching check|[Tt]ransfer checks|Core \/ pretest/);
     const rows = [...body.querySelectorAll('li.dynamic-transfer-row')];
@@ -483,7 +483,7 @@ describe('2, 3 and 4. the page: the "Response to teaching" card', () => {
     const work = [...body.querySelectorAll('li[data-work-sound]')];
     expect(work.map((li) => li.getAttribute('data-work-sound'))).toEqual(['i', 'f']);
     const practice = work[0].querySelector('.dynamic-practice-link'), script = work[0].querySelector('.dynamic-script-link');
-    expect(practice.textContent).toBe('Practice /i/ (Dynamic practice) (opens in a new tab)');
+    expect(practice.textContent).toBe('Practice /i/ (Dynamic check) (opens in a new tab)'); // 2026-12-09: Dynamic check name (owner)
     expect(practice.getAttribute('href')).toBe('packets-make.html#sound=i&help=dynamic&format=graduated&confused=e&activity=isolation');
     expect(script.textContent).toBe('Teacher script for /i/ (opens in a new tab)');
     expect(script.getAttribute('href')).toBe('packets-make.html#sound=i&help=dynamic&format=graduated&confused=e&activity=isolation&script=1');
@@ -505,7 +505,7 @@ describe('2, 3 and 4. the page: the "Response to teaching" card', () => {
     expect(focus.teaching.length).toBe(22);
     expect(focus.teaching[21]).toBe((await report(mixed())).disclaimer);
     expect(focus.teaching.slice(0, 21)).toEqual([
-      'Help used: Dynamic practice (Help as they go).',
+      'Help used: Dynamic check (Help as they go).', // 2026-12-09: Dynamic check name (owner)
       'Held: /sh/, /k/. Partly: /f/. Not yet: /i/. Teach with an adult: /i/.',
       'Follow-up items right alone: 7 of 11.',
       '/sh/: Taught once. Follow-up items right alone: 3 of 3. shop (a close word) right alone; fish (a different word) right alone; shib (made-up word) right alone.',
@@ -535,7 +535,7 @@ describe('2, 3 and 4. the page: the "Response to teaching" card', () => {
     expect(xml).toContain('Adult observation. How much teaching effort did it take? High effort.');
   }, 60000);
 
-  it('Test, teach, retest with 0 of 3: "Not yet", the counts said for what they are, the sound that was missed but not taught', async () => {
+  it('Try, teach, try again with 0 of 3: "Not yet", the counts said for what they are, the sound that was missed but not taught', async () => {
     const { body } = await page([a1New()], 'Owl');
     const text = body.textContent.replace(/\s+/g, ' ');
     expect(text).toContain('Not yet: /i/.');

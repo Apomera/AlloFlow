@@ -4176,7 +4176,7 @@ function _alloE2T(key, fallback, params) {
   // with a DENY list instead of dumping JSON: never lesson source excerpts or
   // snippets, learner practice evidence, AI feedback, ids/timestamps, or media
   // (data: URLs, base64, image/audio keys). Returns bounded plain-text lines.
-  const _RESOURCE_TEXT_DENY = /^(id|resourceId|schemaVersion|type|mode|status|family|kind|key|layout|chartType|templateType|language|gradeLevel|level|createdAt|updatedAt|generatedAt|reviewedAt|apiKey|token|secret|password|sourceExcerpt|sourceText|sourceTextSnippet|excerpt|lessonRef|factCheck|contentReview|sourceEvidence|verdicts|practiceAttempts|retrievalAttempts|feedback|coachHint|visualCheck|visualReview|visualSyncOmission|basisKey|cueKey|factKeys|translations|omittedAssets|omittedAssetManifest|correctIndex|correctIndices|correctAnswerIndex|correctEvidenceIndex|wrongPairIndex|correctPartnerIndex)$/i;
+  const _RESOURCE_TEXT_DENY = /^(id|resourceId|schemaVersion|type|mode|status|family|kind|key|layout|chartType|templateType|language|gradeLevel|level|createdAt|updatedAt|generatedAt|reviewedAt|apiKey|token|secret|password|sourceExcerpt|sourceText|sourceTextSnippet|excerpt|lessonRef|factCheck|contentReview|sourceEvidence|verdicts|practiceAttempts|retrievalAttempts|feedback|feedbackCount|coachHint|visualCheck|visualReview|visualSyncOmission|basisKey|cueKey|factKeys|translations|omittedAssets|omittedAssetManifest|correctIndex|correctIndices|correctAnswerIndex|correctEvidenceIndex|wrongPairIndex|correctPartnerIndex)$/i;
   const _RESOURCE_ANSWER_KEY_DENY = /^(correct|correctOption|isCorrect|isAnswer|correctAnswer|correctAnswers|correctEvidence|acceptableAnswers|acceptableAlternatives|acceptableUnits|tolerance|verifiedAnswer|finalAnswer|expectedAnswer|expectedFill|sampleAnswer|modelAnswer|answerKey|answerKeys|rubric|scoringGuide|solution|solutions|explanation|teacherComment|teacherNotes|teacherNote|teacherGuidance|teacherGuide|teacherTip|facilitationNotes|teacherScript|correctOrder|correctSequence|orderingPrinciple|intentionallyWrongIndex|wrongPair|correctPartner|correctPartnerForWrong|correctValue|distractors|categoryId|zone|targetZone|hint)$/i;
   const _RESOURCE_MEDIA_KEY = /(image|icon|audio|video|thumbnail|avatar|base64|dataurl|blob|portrait|recording|url|src|svg|glb)/i;
   const _RESOURCE_PLAIN_KEY = /^(text|content|body|value|summary|description|label|title|question|prompt|answer|term|def|definition|main|event|item|items|bullets|steps|cues|notes|name|heading|target|essentialFacts|facts)$/i;
@@ -5663,14 +5663,14 @@ function _alloE2T(key, fallback, params) {
       const lines = [headerTitle, tr('lesson_plan.topic_label', 'Topic') + ': ' + (prepared.topic || tr('lesson_plan.grade_not_recorded', 'Not recorded')), tr('lesson_plan.grade_label', 'Grade') + ': ' + (prepared.grade || tr('lesson_plan.grade_not_recorded', 'Not recorded')), ''];
       const section = (label, content) => { if (content) lines.push(label + ':', content, ''); };
       const numbered = values => values.map((value, index) => (index + 1) + '. ' + value).join('\n');
-      section(tr('lesson_plan.materials_header', 'Materials Needed'), data.materialsNeeded.map(value => '• ' + value).join('\n'));
+      section(tr('lesson_plan.materials_header', 'Materials Needed'), (data.materialsNeeded || []).map(value => '• ' + value).join('\n'));
       section(tr('lesson_headers.' + mode + '.essentialQuestion', 'Essential Question'), data.essentialQuestion);
-      section(tr('lesson_headers.' + mode + '.objectives', 'Objectives'), numbered(data.objectives));
+      section(tr('lesson_headers.' + mode + '.objectives', 'Objectives'), numbered(data.objectives || []));
       section(tr('lesson_headers.success_criteria', 'Success criteria'), (Array.isArray(data.successCriteria) ? data.successCriteria : []).map(criterionText).filter(Boolean).map(value => '• ' + value).join('\n'));
       for (const [key, fallback] of [['hook','Hook'],['directInstruction','Direct Instruction'],['guidedPractice','Guided Practice'],['independentPractice','Independent Practice'],['closure','Closure & Assessment']]) section(tr('lesson_headers.' + mode + '.' + key, fallback), data[key]);
       section(tr('lesson_plan.activities_header', 'Activities'), data.activities.map((activity, index) => [(index + 1) + '. ' + (activity.title || tr('lesson_plan.activities_header', 'Activity')), activity.description, activity.duration].filter(Boolean).join('\n')).join('\n\n'));
       if (isTeacherView) {
-        section(tr('lesson_plan.assessment_header', 'Assessment'), data.assessmentIdeas.map(value => '• ' + value).join('\n'));
+        section(tr('lesson_plan.assessment_header', 'Assessment'), (data.assessmentIdeas || []).map(value => '• ' + value).join('\n'));
       }
       section(tr('lesson_headers.extensions_header', 'Extensions'), (data.extensions || []).map((extension, index) => typeof extension === 'string' ? (index + 1) + '. ' + extension : [(index + 1) + '. ' + (extension.title || tr('lesson_headers.extension_idea_fallback', 'Extension Idea')), extension.description, isTeacherView && extension.guide ? tr('lesson_headers.teacher_guide_header', 'Teacher Guide') + ':\n' + extension.guide : ''].filter(Boolean).join('\n')).join('\n\n'));
       if (isTeacherView) {

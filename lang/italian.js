@@ -8859,6 +8859,8 @@
     "take_home_player_progress_all": "Domanda {n} di {total} in tutto",
     "take_home_player_tools_choices": "Leggi le scelte quando si apre una domanda",
     "take_home_player_tools_choices_hint": "Ogni scelta viene riprodotta o letta ad alta voce a turno. Premi Ferma o scegli una risposta per interrompere.",
+    "take_home_player_tools_fewer": "Meno parole",
+    "take_home_player_how_to_play": "Come si gioca",
     "take_home_player_hear_all": "Ascolta tutto",
     "take_home_player_hear_all_name": "Ascolta tutte le scelte, una alla volta",
     "take_home_player_hear_all_stop": "Ferma",
@@ -10963,7 +10965,8 @@
     "mailbox_script_copied_with_key": "Copiato! Il tuo token amministratore privato è inserito nello script e precompilato qui sotto.",
     "auto_captured_snapshots": "📸 Acquisite automaticamente {count} istantanea/e di materiali manipolativi",
     "create_adapted_copy_first": "Crea una copia adattata per modificare il testo di un originale.",
-    "citation_safe_retained": "La modifica ha alterato una citazione della fonte, quindi è stata mantenuta la versione originale con citazione intatta."
+    "citation_safe_retained": "La modifica ha alterato una citazione della fonte, quindi è stata mantenuta la versione originale con citazione intatta.",
+    "project_file_too_large_64mb": "Questo file di progetto supera il limite di sicurezza di 64 MB del browser."
   },
   "large_file": {
     "modal_title": "Importa Large audio file",
@@ -11425,7 +11428,7 @@
     "keyboard_reorder": "Usa Alt più Freccia Su o Giù per riordinare.",
     "position": "Posizione",
     "share_pack_not_ready": "La condivisione si sta preparando — riprova tra un momento.",
-    "visualize_unit_tooltip": "Apri questa unità in Rete di apprendimento: Percorso unità",
+    "visualize_unit_tooltip": "Apri questa unità in Learning Web: Percorso unità",
     "move_all_label": "Sposta tutte le {count} in",
     "move_shown_label": "Sposta le {count} visualizzate in",
     "move_all_choose": "Scegli un'unità",
@@ -13569,7 +13572,10 @@
     "worksheet_no_words": "Nessun termine del vocabolario disponibile per la scheda di lavoro.",
     "open_in_glossary": "Mostra nel glossario",
     "vocab_tier_label": "Livello del vocabolario",
-    "example_label": "Esempio"
+    "example_label": "Esempio",
+    "edit_tier_core": "Vocabolario di base (quotidiano)",
+    "label_tier1": "Di base",
+    "tier_badge_core": "Vocabolario quotidiano"
   },
   "text_tools": {
     "click_to_add": "Clicca un aggiungi un glossario",
@@ -19145,7 +19151,8 @@
     "share_policy_ai_off": "Risorse preparate dall'insegnante accessibili agli studenti con la generazione tramite IA disattivata.",
     "share_policy_byok": "Risorse preparate dall'insegnante accessibili con IA personale facoltativa. Gli studenti forniscono e verificano il proprio fornitore.",
     "shared_links": "Sondaggi, iscrizioni e link condivisi",
-    "document_builder_subtitle": "Modifica, impagina e visualizza in anteprima tutti i formati"
+    "document_builder_subtitle": "Modifica, impagina e visualizza in anteprima tutti i formati",
+    "share_with_students": "Condividi con gli studenti"
   },
   "export": {
     "district_resource": "AlloFlow District risorse",
@@ -28082,8 +28089,8 @@
     "professional_dev_title": "Formazione professionale",
     "research_suite_desc": "Conduci uno studio nominativo: tracciamento IRB, provenienza del consenso, strumenti Likert, registri di fedeltà ed esportazione del pacchetto di studio.",
     "research_suite_title": "Suite di Ricerca",
-    "throughline_desc": "Organizza le lezioni in una sequenza didattica, poi ispeziona standard ed evidenze collegati nella Rete di apprendimento condivisa.",
-    "throughline_title": "Rete di apprendimento: Percorso unità",
+    "throughline_desc": "Organizza le lezioni in una sequenza didattica, poi ispeziona standard ed evidenze collegati nella Learning Web condivisa.",
+    "throughline_title": "Learning Web: Percorso unità",
     "video_studio_desc": "Registra, ritaglia, sottotitola ed esporta brevi video, con strumenti di prompt per NotebookLM e altri strumenti video IA.",
     "video_studio_title": "Studio Video",
     "whiteboard_desc": "Abbozza idee, costruisci diagrammi e mappa il pensiero con organizzatori grafici ed esportazione immagini in un clic.",
@@ -28855,7 +28862,7 @@
     "poettree_title": "PoetTree",
     "poettree_desc": "Scrivi poesie con schemi guida per le forme, analisi di rima e metrica, feedback dell'IA",
     "throughline_desc": "Disponi le lezioni come un percorso di unità, poi esplora traguardi e prove collegati nella Rete di Apprendimento condivisa",
-    "throughline_title": "Rete di apprendimento: Percorso unità",
+    "throughline_title": "Learning Web: Percorso unità",
     "open_groove_desc": "Crea ritmi, modella sintetizzatori e collega i pattern alla composizione e alla notazione reale.",
     "open_groove_title": "Studio Open Groove",
     "reading_library_desc": "Sfoglia libri illustrati, letture più lunghe, libri di testo e fonti primarie",
@@ -30483,8 +30490,8 @@
     "open_live_session_center": "Apri Centro Sessioni dal vivo",
     "open_live_session_center_done": "Centro Sessioni dal vivo aperto.",
     "open_live_session_center_hint": "Sondaggi, gruppi, Pictionary e controlli di sessione",
-    "open_mind_map": "Apri Rete di apprendimento: Percorso unità",
-    "open_mind_map_done": "Rete di apprendimento: Percorso unità aperta.",
+    "open_mind_map": "Apri Learning Web: Percorso unità",
+    "open_mind_map_done": "Learning Web: Percorso unità aperta.",
     "open_mind_map_hint": "Mappa le lezioni ed esplora standard, prove e collegamenti dell'unità",
     "open_pictionary_host": "Avvia Pictionary dei concetti",
     "open_pictionary_host_done": "Pictionary dei concetti aperto. Scegli un concetto e avvia il turno da lì.",
@@ -37065,7 +37072,7 @@
     "alignment_graph": "Grafo degli standard",
     "alignment_graph_3d": "Grafo di standard e prove in 3D",
     "alignment_graph_3d_controls": "Trascina per orbitare · scorri per ingrandire · scegli un nodo per i dettagli. Lo stesso ordine di lettura resta disponibile senza WebGL.",
-    "alignment_graph_3d_title": "Esplora gli standard, le prove e i risultati salvati come una Rete di apprendimento spaziale",
+    "alignment_graph_3d_title": "Esplora gli standard, le prove e i risultati salvati come una Learning Web spaziale",
     "alignment_graph_intro": "Contesto di sola lettura dal grafo di verifica esportato. Vengono mostrate solo le relazioni salvate in modo esplicito; i filtri non creano affermazioni di allineamento.",
     "alignment_graph_invalid": "Il grafo di standard e prove non è disponibile.",
     "alignment_graph_panel": "Grafo della conoscenza degli standard",
@@ -37209,7 +37216,7 @@
     "lanes": "Corsie",
     "lanes_arranged": "Disposte in corsie",
     "lanes_title": "Raggruppa le lezioni in filoni / fasi (corsie)",
-    "learning_web_alignment_title": "Rete di apprendimento: standard e prove",
+    "learning_web_alignment_title": "Learning Web: standard e prove",
     "lesson_label": "Lezione",
     "lesson_missing": "Questa lezione non è presente nel file dell’unità.",
     "lesson_missing_short": "Lezione mancante",
@@ -41327,7 +41334,7 @@
       "implication": "Verifica delle implicazioni",
       "pilot": "Piccolo pilota o prova",
       "pre-mortem": "Pre-mortem: immagina perché ha fallito",
-      "prototype": "Verifica di prototipo o modello",
+      "prototype_build": "Verifica di prototipo o modello",
       "source-audit": "Verifica di fonti e prove",
       "stakeholder-check": "Verifica impatto sulle parti coinvolte",
       "stakeholder-response": "Verifica reazione delle parti coinvolte",
@@ -42721,7 +42728,10 @@
     "memory_aid": "Studio Aiuti per la Memoria",
     "note_taking": "Modello per Appunti",
     "outline": "Organizzatore Visivo",
-    "words_help_memory_aid": "Usa una sola lingua per elenco, fino a 40 termini. L'IA crea spunti mnemonici per i tuoi termini esatti. Controllali prima di condividere."
+    "words_help_memory_aid": "Usa una sola lingua per elenco, fino a 40 termini. L'IA crea spunti mnemonici per i tuoi termini esatti. Controllali prima di condividere.",
+    "blank_note_template_label": "Modello",
+    "blank_outline_layout_label": "Disposizione dell'organizzatore",
+    "blank_frame_type_label": "Formato del supporto alla scrittura"
   },
   "studio": {
     "recovery_close_failed": "Non è stato possibile salvare le ultime modifiche su questo dispositivo. Scarica una copia del progetto prima di uscire.",

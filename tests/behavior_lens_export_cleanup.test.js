@@ -7,7 +7,9 @@ const abort = () => Object.assign(new Error('Synthetic session revoked'), { name
 function copyHarness() {
   let current = true;
   const check = () => { if (!current) throw abort(); };
-  return { copy: new Function('blExportGuard', slice('    function blTryCopy(text)', '    function blWriteClipboard(') + '\nreturn blTryCopy;')(() => { check(); return check; }), revoke() { current = false; } };
+  // fec534c0da made blTryCopy async and routed it through blConfirmExportGuard('clipboard');
+  // the fake keeps the same contract: assert the session now, return the per-step check.
+  return { copy: new Function('blConfirmExportGuard', slice('    async function blTryCopy(text)', '    function blWriteClipboard(') + '\nreturn blTryCopy;')(async () => { check(); return check; }), revoke() { current = false; } };
 }
 function printHarness() {
   window.AlloModules ||= {};
@@ -43,7 +45,10 @@ describe('temporary clinical export DOM cleanup', () => {
   it('does not create a fallback copy after clipboard rejection if the session was revoked', async () => {
     const h = copyHarness(); let reject;
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => new Promise((_resolve, fail) => { reject = fail; }) } });
-    const pending = h.copy('SYNTHETIC REVOKED COPY'); h.revoke(); reject(new Error('Synthetic browser refusal'));
+    const pending = h.copy('SYNTHETIC REVOKED COPY');
+    for (let i = 0; i < 20 && !reject; i++) await Promise.resolve(); // the async guard resolves before writeText starts
+    expect(reject).toBeTypeOf('function');
+    h.revoke(); reject(new Error('Synthetic browser refusal'));
     expect(await pending).toBe(false); expect(document.querySelector('textarea')).toBeNull();
   });
   it('removes print copies, styles and listeners if native printing throws', () => {

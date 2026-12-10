@@ -16,7 +16,8 @@
  *   node dev-tools/ingest_gemini_audio_export.cjs --mode=gap --input=<export.json> [--verify-dir=<dir>] [--dry-run]
  *   node dev-tools/ingest_gemini_audio_export.cjs --mode=teach --input=<export.json> [--exclude=k1,k2] [--override-wav=key=path] [--verify-dir=<dir>]
  *   node dev-tools/ingest_gemini_audio_export.cjs --mode=syllables --input=<export.json> --allow=k1,k2,... [--verify-dir=<dir>]
- *   node dev-tools/ingest_gemini_audio_export.cjs --mode=directions-pt-br --input=<export.json> [--voice=<name>] [--out=<file>] [--exclude=k1,k2] [--override-wav=key=path] [--verify-dir=<dir>] [--dry-run]
+ *   node dev-tools/ingest_gemini_audio_export.cjs --mode=directions --lang=es|fr|ar|so|pt-br --input=<export.json> [--voice=<name>] [--out=<file>] [--exclude=k1,k2] [--override-wav=key=path] [--verify-dir=<dir>] [--dry-run]
+ *     (--mode=directions-pt-br is the same as --mode=directions --lang=pt-br; languages: DIRECTION_LANGUAGES)
  */
 
 const fs = require('node:fs');
@@ -197,6 +198,7 @@ function parseArgs(argv) {
     else if (arg.startsWith('--verify-dir=')) opts.verifyDir = arg.slice(13);
     else if (arg.startsWith('--out=')) opts.out = arg.slice(6);
     else if (arg.startsWith('--voice=')) opts.voice = arg.slice(8);
+    else if (arg.startsWith('--lang=')) opts.lang = arg.slice(7);
     else if (arg.startsWith('--allow=')) opts.allow = new Set(arg.slice(8).split(',').map((s) => s.trim()).filter(Boolean));
     else if (arg.startsWith('--exclude=')) arg.slice(10).split(',').map((s) => s.trim()).filter(Boolean).forEach((k) => opts.exclude.add(k));
     else if (arg.startsWith('--override-wav=')) {
@@ -240,21 +242,218 @@ function loadPtBrDirectionsPreset() {
   return JSON.parse(m[0].replace(/^const ALLOFLOW_PT_BR_DIRECTIONS_PRESET = /, '').replace(/;$/, ''));
 }
 
-// Phoneme app category -> the section of the Portuguese bank it fills. The section names match the English
-// banks (audio_bank.json instructions and isolation, the teaching frame lines), so the packet builder can look
-// a Portuguese line up by the same name as the English one it replaces.
-const PT_BR_SECTIONS = { instructions_pt_br: 'instructions', isolation_pt_br: 'isolation', teach_lines_pt_br: 'teach' };
-const PT_BR_BANK_FILE = 'audio_bank_directions_pt_br.json';
+// The direction lines of a Gemini Canvas recording app (dev-tools/<lang>_directions_canvas.jsx): its
+// INITIAL_LINES array, the same lines the app records and exports. Read as data in an empty context.
+// suffix (optional): keep only that language's rows, for an app that records several languages.
+function loadCanvasDirectionsPreset(relFile, suffix) {
+  const src = fs.readFileSync(path.join(ROOT, relFile), 'utf8');
+  const m = src.match(/\nconst INITIAL_LINES = (\[[\s\S]*?\n\]);/);
+  if (!m) throw new Error('INITIAL_LINES not found in ' + relFile);
+  const rows = require('node:vm').runInNewContext('(' + m[1] + ')', Object.create(null), { timeout: 1000 })
+    .filter((row) => !suffix || String(row.category).endsWith(suffix));
+  return rows.map((row) => ({ key: row.key, category: row.category, text: row.text, hint: row.hint, english: row.english }));
+}
+
+// Category -> the section of a direction bank it fills. The section names match the English banks
+// (audio_bank.json instructions and isolation, the teaching frame lines), so the packet builder can look a
+// line up by the same name as the English one it replaces. Every category ends in the language's suffix.
+function directionSections(suffix) {
+  return { ['instructions' + suffix]: 'instructions', ['isolation' + suffix]: 'isolation', ['teach_lines' + suffix]: 'teach' };
+}
+
+// One entry per language with a direction bank. --mode=directions --lang=<code>, or --mode=directions-<code>.
+// language: the bank's _meta.language (the maker lists a bank only when it starts with its home-language code).
+const DIRECTION_LANGUAGES = {
+  'pt-br': {
+    code: 'pt-br', suffix: '_pt_br', language: 'pt-BR', name: 'Portuguese', tag: 'pt-br',
+    bankFile: 'audio_bank_directions_pt_br.json',
+    sourcePreset: 'Phoneme app.txt ALLOFLOW_PT_BR_DIRECTIONS_PRESET',
+    presetName: 'the "Portuguese Directions" preset',
+    loadPreset: loadPtBrDirectionsPreset,
+  },
+  es: {
+    code: 'es', suffix: '_es', language: 'es-419', name: 'Spanish', tag: 'es',
+    bankFile: 'audio_bank_directions_es.json',
+    sourcePreset: 'dev-tools/es_directions_canvas.jsx INITIAL_LINES',
+    presetName: 'dev-tools/es_directions_canvas.jsx',
+    loadPreset: () => loadCanvasDirectionsPreset('dev-tools/es_directions_canvas.jsx'),
+  },
+  // 2026-12-08: its Canvas app also records 2 Spanish lines again; --lang=es takes those from the same export.
+  fr: {
+    code: 'fr', suffix: '_fr', language: 'fr-FR', name: 'French', tag: 'fr',
+    bankFile: 'audio_bank_directions_fr.json',
+    sourcePreset: 'dev-tools/fr_directions_canvas.jsx INITIAL_LINES',
+    presetName: 'dev-tools/fr_directions_canvas.jsx',
+    loadPreset: () => loadCanvasDirectionsPreset('dev-tools/fr_directions_canvas.jsx'),
+  },
+  ar: {
+    code: 'ar', suffix: '_ar', language: 'ar', name: 'Arabic', tag: 'ar',
+    bankFile: 'audio_bank_directions_ar.json',
+    sourcePreset: 'dev-tools/ar_directions_canvas.jsx INITIAL_LINES',
+    presetName: 'dev-tools/ar_directions_canvas.jsx',
+    loadPreset: () => loadCanvasDirectionsPreset('dev-tools/ar_directions_canvas.jsx'),
+  },
+  // 2026-12-09: its Canvas app also records the Arabic "tenth sound" line again; --lang=ar takes it from the same export.
+  so: {
+    code: 'so', suffix: '_so', language: 'so', name: 'Somali', tag: 'so',
+    bankFile: 'audio_bank_directions_so.json',
+    sourcePreset: 'dev-tools/so_directions_canvas.jsx INITIAL_LINES',
+    presetName: 'dev-tools/so_directions_canvas.jsx',
+    loadPreset: () => loadCanvasDirectionsPreset('dev-tools/so_directions_canvas.jsx'),
+  },
+  ln: {
+    code: 'ln', suffix: '_ln', language: 'ln', name: 'Lingala', tag: 'ln',
+    bankFile: 'audio_bank_directions_ln.json',
+    sourcePreset: 'dev-tools/ln_directions_canvas.jsx INITIAL_LINES',
+    presetName: 'dev-tools/ln_directions_canvas.jsx',
+    loadPreset: () => loadCanvasDirectionsPreset('dev-tools/ln_directions_canvas.jsx'),
+  },
+};
+// 2026-12-09: 8 more languages, all recorded by one app (dev-tools/more_languages_directions_canvas.jsx); each
+// takes only its own rows. Dari fills the 'fa' (Farsi / Dari) home language.
+const MORE_LANGUAGES_APP = 'dev-tools/more_languages_directions_canvas.jsx';
+[['ht', 'ht', 'Haitian Creole'], ['sw', 'sw', 'Swahili'], ['rw', 'rw', 'Kinyarwanda'], ['fa', 'fa-AF', 'Dari'],
+  ['ps', 'ps', 'Pashto'], ['rn', 'rn', 'Kirundi'], ['vi', 'vi', 'Vietnamese'], ['zh', 'zh-CN', 'Chinese']].forEach(([code, language, name]) => {
+  DIRECTION_LANGUAGES[code] = {
+    code, suffix: '_' + code, language, name, tag: code,
+    bankFile: 'audio_bank_directions_' + code + '.json',
+    sourcePreset: MORE_LANGUAGES_APP + ' INITIAL_LINES (' + name + ' rows)',
+    presetName: MORE_LANGUAGES_APP,
+    loadPreset: () => loadCanvasDirectionsPreset(MORE_LANGUAGES_APP, '_' + code),
+  };
+});
+Object.values(DIRECTION_LANGUAGES).forEach((cfg) => { cfg.sections = directionSections(cfg.suffix); });
+
+function directionLanguage(code) {
+  const key = String(code || '').trim().toLowerCase().replace(/_/g, '-');
+  if (!Object.prototype.hasOwnProperty.call(DIRECTION_LANGUAGES, key)) {
+    throw new Error('No direction language "' + code + '". Known: ' + Object.keys(DIRECTION_LANGUAGES).join(', '));
+  }
+  return DIRECTION_LANGUAGES[key];
+}
+
+function loadDirectionsPreset(code) {
+  return directionLanguage(code).loadPreset();
+}
+
+const PT_BR_SECTIONS = DIRECTION_LANGUAGES['pt-br'].sections;
+const PT_BR_BANK_FILE = DIRECTION_LANGUAGES['pt-br'].bankFile;
 
 // learn_sound -> learnSound: the teaching lines are stored under the names packets_sound_teach_lines_en.js FRAME uses.
-function ptBrBankKey(section, name) {
+function directionBankKey(section, name) {
   return section === 'teach' ? name.replace(/_([a-z])/g, (_, c) => c.toUpperCase()) : name;
+}
+const ptBrBankKey = directionBankKey;
+
+// Writes a direction bank of its own for one language. No English bank is read or written here, so an
+// English packet cannot change.
+function ingestDirections(opts, entries, raw, cfg) {
+  const stats = [];
+  const preset = cfg.loadPreset();
+  const sections = cfg.sections;
+  const suffixAtEnd = new RegExp(cfg.suffix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$');
+  const frame = require(path.join(ROOT, 'packets_sound_teach_lines_en.js')).FRAME || {};
+  const outPath = opts.out ? path.resolve(opts.out) : path.join(ROOT, cfg.bankFile);
+  const existing = fs.existsSync(outPath) ? JSON.parse(fs.readFileSync(outPath, 'utf8')) : null;
+  const bank = { instructions: {}, isolation: {}, teach: {} };
+  const texts = { instructions: {}, isolation: {}, teach: {} };
+  // The English line each teaching clip stands for. The packet builder finds teaching lines by their English words.
+  const teachEnglish = {};
+  const known = new Set();
+  const taken = [];
+  const kept = [];
+  const missing = [];
+  const excluded = [];
+  const stale = [];
+
+  for (const row of preset) {
+    const section = sections[row.category];
+    const colon = String(row.key).indexOf(':');
+    const name = String(row.key).slice(colon + 1);
+    // Every key starts with a name ending in the language suffix (the teaching lines use teach<suffix>:, as the English ones use teach:).
+    if (!section || colon < 1 || !name || !suffixAtEnd.test(String(row.key).slice(0, colon))) throw new Error('Preset row has no usable category or key: ' + row.key);
+    const bankKey = directionBankKey(section, name);
+    if (section === 'teach' && !Object.prototype.hasOwnProperty.call(frame, bankKey)) throw new Error('No teaching frame line is called ' + bankKey + ' (from ' + row.key + ')');
+    if (Object.prototype.hasOwnProperty.call(texts[section], bankKey)) throw new Error('Two preset rows fill the same line: ' + row.key);
+    known.add(row.key);
+    texts[section][bankKey] = row.text;
+    if (section === 'teach') teachEnglish[bankKey] = frame[bankKey];
+    // A clip from an earlier run is kept only while the line still reads the same.
+    const before = existing && existing[section] && existing[section][bankKey];
+    const beforeText = existing && existing.texts && existing.texts[section] && existing.texts[section][bankKey];
+    const keepBefore = typeof before === 'string' && beforeText === row.text;
+
+    if (opts.exclude.has(row.key) || opts.exclude.has(name)) { excluded.push(row.key); continue; }
+    let decoded = null;
+    if (opts.overrides[row.key]) {
+      decoded = readWavFloat32(opts.overrides[row.key]);
+    } else if (entries[row.key]) {
+      // The export carries the text each clip was recorded from. A clip recorded from other words than the
+      // line now has would say one thing while the screen shows another, so it is left out.
+      const exported = raw && raw[row.key] && typeof raw[row.key] === 'object' ? raw[row.key].text : undefined;
+      if (typeof exported === 'string' && exported !== row.text) {
+        stale.push(row.key);
+      } else {
+        decoded = pcm16Base64ToFloat32(entries[row.key].base64);
+        decoded.sampleRate = decoded.sampleRate || entries[row.key].sampleRate;
+      }
+    }
+    if (!decoded) {
+      if (keepBefore) { bank[section][bankKey] = before; kept.push(row.key); } else missing.push(row.key);
+      continue;
+    }
+    const proc = processSamples(decoded.samples, decoded.sampleRate, DEFAULT_TRIM.phrase);
+    const verifyPath = opts.verifyDir ? path.join(opts.verifyDir, row.key.replace(/:/g, '_') + '.wav') : null;
+    // MP3, like the teaching bank: the packet builder passes MP3 through as it is, so nothing is converted in the browser.
+    const enc = encodeClip(proc.samples, proc.sampleRate, 'mp3', verifyPath);
+    bank[section][bankKey] = enc.uri;
+    taken.push(row.key);
+    stats.push({ key: row.key, text: row.text, ...proc, bytes: enc.bytes });
+    console.log(`  [${cfg.tag}] ${row.key}: ${proc.beforeMs}ms -> ${proc.afterMs}ms | gain ${proc.gainDb}dB | rms ${proc.rmsDb} | peak ${proc.peakDb} | ${(enc.bytes / 1024).toFixed(1)} KB`);
+  }
+  summarize(stats);
+  const strangers = Object.keys(entries).filter((k) => !known.has(k));
+  const clipCount = Object.keys(bank.instructions).length + Object.keys(bank.isolation).length + Object.keys(bank.teach).length;
+  console.log(`[ingest] ${cfg.name} directions: ${clipCount}/${preset.length} lines have a clip (${taken.length} from this export, ${kept.length} kept from before)`);
+  if (missing.length) console.log('[ingest] No clip yet (the packet says these in English): ' + missing.join(', '));
+  if (excluded.length) console.log('[ingest] Left out on request: ' + excluded.join(', '));
+  if (stale.length) console.log('[ingest] LEFT OUT, recorded from different words than the line has now (record again): ' + stale.join(', '));
+  if (strangers.length) console.log(`[ingest] Ignored, not ${/^[AEIOU]/.test(cfg.name) ? 'an' : 'a'} ${cfg.name} direction line: ` + strangers.slice(0, 12).join(', ') + (strangers.length > 12 ? ' and ' + (strangers.length - 12) + ' more' : ''));
+  if (!clipCount) throw new Error(`No ${cfg.name} direction clip in this export. Was it made with ${cfg.presetName}?`);
+  if (!opts.dryRun) {
+    const payload = {
+      _meta: {
+        version: 1,
+        engine: 'Gemini TTS',
+        voice: opts.voice || (existing && existing._meta && existing._meta.voice) || 'not recorded (pass --voice=)',
+        language: cfg.language,
+        format: 'audio/mpeg',
+        bitrateKbps: 64,
+        loudnessDbfs: TARGET_RMS_DBFS,
+        peakCeilingDbfs: PEAK_CEILING_DBFS,
+        // Stays false until a speaker of the language has heard every clip. Set it by hand, with who and when.
+        humanReviewed: false,
+        generated: new Date().toISOString().slice(0, 10),
+        sourcePreset: cfg.sourcePreset,
+        lineCount: preset.length,
+        clipCount,
+        missing,
+      },
+      texts,
+      instructions: bank.instructions,
+      isolation: bank.isolation,
+      teach: bank.teach,
+      teachEnglish,
+    };
+    fs.writeFileSync(outPath, JSON.stringify(payload));
+    console.log(`[ingest] Wrote ${outPath} (${(fs.statSync(outPath).size / 1024).toFixed(1)} KB). humanReviewed is false: ${/^[AEIOU]/.test(cfg.name) ? 'an' : 'a'} ${cfg.name} speaker has to hear the clips first.`);
+  }
 }
 
 function runCli() {
   const opts = parseArgs(process.argv.slice(2));
   if (!opts.mode || !opts.input) {
-    console.error('Usage: node dev-tools/ingest_gemini_audio_export.cjs --mode=gap|teach|syllables --input=<json> [--allow=...] [--exclude=...] [--override-wav=k=path] [--verify-dir=<dir>] [--dry-run]');
+    console.error('Usage: node dev-tools/ingest_gemini_audio_export.cjs --mode=gap|teach|syllables|directions [--lang=es|fr|ar|so|pt-br] --input=<json> [--allow=...] [--exclude=...] [--override-wav=k=path] [--verify-dir=<dir>] [--dry-run]');
     process.exit(1);
   }
   const { entries, raw } = decodeExportPayload(fs.readFileSync(opts.input, 'utf8'));
@@ -602,105 +801,11 @@ function runCli() {
     return;
   }
 
-  if (opts.mode === 'directions-pt-br') {
-    // Writes a bank of its own. No English bank is read or written here, so an English packet cannot change.
-    const preset = loadPtBrDirectionsPreset();
-    const frame = require(path.join(ROOT, 'packets_sound_teach_lines_en.js')).FRAME || {};
-    const outPath = opts.out ? path.resolve(opts.out) : path.join(ROOT, PT_BR_BANK_FILE);
-    const existing = fs.existsSync(outPath) ? JSON.parse(fs.readFileSync(outPath, 'utf8')) : null;
-    const bank = { instructions: {}, isolation: {}, teach: {} };
-    const texts = { instructions: {}, isolation: {}, teach: {} };
-    // The English line each teaching clip stands for. The packet builder finds teaching lines by their English words.
-    const teachEnglish = {};
-    const known = new Set();
-    const taken = [];
-    const kept = [];
-    const missing = [];
-    const excluded = [];
-    const stale = [];
-
-    for (const row of preset) {
-      const section = PT_BR_SECTIONS[row.category];
-      const colon = String(row.key).indexOf(':');
-      const name = String(row.key).slice(colon + 1);
-      // Every key starts with a name ending in _pt_br (the teaching lines use teach_pt_br:, as the English ones use teach:).
-      if (!section || colon < 1 || !name || !/_pt_br$/.test(String(row.key).slice(0, colon))) throw new Error('Preset row has no usable category or key: ' + row.key);
-      const bankKey = ptBrBankKey(section, name);
-      if (section === 'teach' && !Object.prototype.hasOwnProperty.call(frame, bankKey)) throw new Error('No teaching frame line is called ' + bankKey + ' (from ' + row.key + ')');
-      if (Object.prototype.hasOwnProperty.call(texts[section], bankKey)) throw new Error('Two preset rows fill the same line: ' + row.key);
-      known.add(row.key);
-      texts[section][bankKey] = row.text;
-      if (section === 'teach') teachEnglish[bankKey] = frame[bankKey];
-      // A clip from an earlier run is kept only while the line still reads the same.
-      const before = existing && existing[section] && existing[section][bankKey];
-      const beforeText = existing && existing.texts && existing.texts[section] && existing.texts[section][bankKey];
-      const keepBefore = typeof before === 'string' && beforeText === row.text;
-
-      if (opts.exclude.has(row.key) || opts.exclude.has(name)) { excluded.push(row.key); continue; }
-      let decoded = null;
-      if (opts.overrides[row.key]) {
-        decoded = readWavFloat32(opts.overrides[row.key]);
-      } else if (entries[row.key]) {
-        // The export carries the text each clip was recorded from. A clip recorded from other words than the
-        // line now has would say one thing while the screen shows another, so it is left out.
-        const exported = raw && raw[row.key] && typeof raw[row.key] === 'object' ? raw[row.key].text : undefined;
-        if (typeof exported === 'string' && exported !== row.text) {
-          stale.push(row.key);
-        } else {
-          decoded = pcm16Base64ToFloat32(entries[row.key].base64);
-          decoded.sampleRate = decoded.sampleRate || entries[row.key].sampleRate;
-        }
-      }
-      if (!decoded) {
-        if (keepBefore) { bank[section][bankKey] = before; kept.push(row.key); } else missing.push(row.key);
-        continue;
-      }
-      const proc = processSamples(decoded.samples, decoded.sampleRate, DEFAULT_TRIM.phrase);
-      const verifyPath = opts.verifyDir ? path.join(opts.verifyDir, row.key.replace(/:/g, '_') + '.wav') : null;
-      // MP3, like the teaching bank: the packet builder passes MP3 through as it is, so nothing is converted in the browser.
-      const enc = encodeClip(proc.samples, proc.sampleRate, 'mp3', verifyPath);
-      bank[section][bankKey] = enc.uri;
-      taken.push(row.key);
-      stats.push({ key: row.key, text: row.text, ...proc, bytes: enc.bytes });
-      console.log(`  [pt-br] ${row.key}: ${proc.beforeMs}ms -> ${proc.afterMs}ms | gain ${proc.gainDb}dB | rms ${proc.rmsDb} | peak ${proc.peakDb} | ${(enc.bytes / 1024).toFixed(1)} KB`);
-    }
-    summarize(stats);
-    const strangers = Object.keys(entries).filter((k) => !known.has(k));
-    const clipCount = Object.keys(bank.instructions).length + Object.keys(bank.isolation).length + Object.keys(bank.teach).length;
-    console.log(`[ingest] Portuguese directions: ${clipCount}/${preset.length} lines have a clip (${taken.length} from this export, ${kept.length} kept from before)`);
-    if (missing.length) console.log('[ingest] No clip yet (the packet says these in English): ' + missing.join(', '));
-    if (excluded.length) console.log('[ingest] Left out on request: ' + excluded.join(', '));
-    if (stale.length) console.log('[ingest] LEFT OUT, recorded from different words than the line has now (record again): ' + stale.join(', '));
-    if (strangers.length) console.log('[ingest] Ignored, not a Portuguese direction line: ' + strangers.slice(0, 12).join(', ') + (strangers.length > 12 ? ' and ' + (strangers.length - 12) + ' more' : ''));
-    if (!clipCount) throw new Error('No Portuguese direction clip in this export. Was it made with the "Portuguese Directions" preset?');
-    if (!opts.dryRun) {
-      const payload = {
-        _meta: {
-          version: 1,
-          engine: 'Gemini TTS',
-          voice: opts.voice || (existing && existing._meta && existing._meta.voice) || 'not recorded (pass --voice=)',
-          language: 'pt-BR',
-          format: 'audio/mpeg',
-          bitrateKbps: 64,
-          loudnessDbfs: TARGET_RMS_DBFS,
-          peakCeilingDbfs: PEAK_CEILING_DBFS,
-          // Stays false until a Portuguese speaker has heard every clip. Set it by hand, with who and when.
-          humanReviewed: false,
-          generated: new Date().toISOString().slice(0, 10),
-          sourcePreset: 'Phoneme app.txt ALLOFLOW_PT_BR_DIRECTIONS_PRESET',
-          lineCount: preset.length,
-          clipCount,
-          missing,
-        },
-        texts,
-        instructions: bank.instructions,
-        isolation: bank.isolation,
-        teach: bank.teach,
-        teachEnglish,
-      };
-      fs.writeFileSync(outPath, JSON.stringify(payload));
-      console.log(`[ingest] Wrote ${outPath} (${(fs.statSync(outPath).size / 1024).toFixed(1)} KB). humanReviewed is false: a Portuguese speaker has to hear the clips first.`);
-    }
+  // --mode=directions --lang=es, or --mode=directions-<lang> (directions-pt-br, as before).
+  if (opts.mode === 'directions' || /^directions-/.test(opts.mode)) {
+    const lang = opts.mode === 'directions' ? opts.lang : opts.mode.slice('directions-'.length);
+    if (!lang) throw new Error('--mode=directions needs --lang=<' + Object.keys(DIRECTION_LANGUAGES).join('|') + '>');
+    ingestDirections(opts, entries, raw, directionLanguage(lang));
     return;
   }
 
@@ -726,4 +831,10 @@ module.exports = {
   PT_BR_SECTIONS,
   PT_BR_BANK_FILE,
   ptBrBankKey,
+  DIRECTION_LANGUAGES,
+  directionLanguage,
+  directionSections,
+  directionBankKey,
+  loadDirectionsPreset,
+  loadCanvasDirectionsPreset,
 };

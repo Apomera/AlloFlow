@@ -325,12 +325,47 @@ describe('Dino Lab bounded ceratopsid foreleg skin taper', () => {
     const baryonychineLowerJawCaller = "              if (/^(baryonyx|suchomimus)$/.test(dn.id)) dinoShapeBaryonychineRostrum(THREE, dn, lowerJawShell, head, surfaceSnout, 'lower');\n";
     expect(cranialFaceBlock.split(baryonychineLowerJawCaller)).toHaveLength(2);
     const priorCranialFaceBlock = preservedConstruction(cranialFaceBlock, 'jaw and eye', reviewedFaceCallers);
+    const keratinRootShadeReview = [
+      ["        'diffuseColor.rgb *= 1.0 + 0.07 * keratinGrain;',\n        // A broad root shadow is an illustration cue, not measured pigmentation.\n        'float keratinRootShade = smoothstep(0.0, 0.04, keratinAlong) * (1.0 - smoothstep(0.05, 0.68, keratinAlong)) * keratinPresent;',\n        'diffuseColor.rgb *= 1.0 - 0.34 * keratinRootShade;'\n",
+       "        'diffuseColor.rgb *= 1.0 + 0.07 * keratinGrain;'\n"],
+      ["'|dinolab-keratin-grain-v2'", "'|dinolab-keratin-grain-v1'"]
+    ];
+    const shadingHelpersStart = '  // An interior shadow gives the existing schematic openings a recess cue.\n';
+    const shadingHelpersEnd = "    material.customProgramCacheKey = function () { return 'dinolab-mouth-crease-v1:' + baseKey; };\n    return material;\n  }\n\n";
+    const irisLidShadeReview = [
+      ["        'diffuseColor.rgb *= irisPigment * (1.0 + 0.20 * irisBroad + 0.085 * irisFine + 0.10 * irisCollarette) * (1.0 - 0.58 * irisRim);',\n        // A soft upper-lid depth cue, not a taxon's measured eye pigmentation.\n        // The iris-local gradient stays seated during head motion and blinking.\n        'float irisLidShade = smoothstep(0.06, 0.90, vDinoIris.y) * (1.0 - smoothstep(0.86, 1.02, irisRadius));',\n        'diffuseColor.rgb *= 1.0 - 0.32 * irisLidShade;'\n",
+       "        'diffuseColor.rgb *= irisPigment * (1.0 + 0.20 * irisBroad + 0.085 * irisFine + 0.10 * irisCollarette) * (1.0 - 0.58 * irisRim);'\n"],
+      ["'dinolab-iris-v3'", "'dinolab-iris-v2'"]
+    ];
+    const studioFloorStart = '  // The r128 PCFSoft kernel ignores light.shadow.radius. Give only the studio\n';
     for (const [start, end, digest] of protectedBlocks) {
       const digitStart=start==='function addDigitFan(root, front, sideSign)';
       let reviewed = start === 'var cranialBoneBefore = model.children.slice();' ? priorCranialBoneBlock
-        : start === 'var cranialFaceBefore = model.children.slice();' ? priorCranialFaceBlock : block(source, digitStart?'function addDigitFan(root, front, sideSign':start, end);
+        : start === 'var cranialFaceBefore = model.children.slice();' ? priorCranialFaceBlock : block(source, digitStart?'function addDigitFan(root, front, sideSign':start, end==='function dinoStudioLightProfile(mode) {'?'function dinoStudioLightProfile(mode':end);
       if(digitStart)reviewed=preservedConstruction(reviewed,'digit callers',reviewedForelegCallers);
       if(start==='function dinoFootSurfaceProfileFor(dn, skeletal, front) {')reviewed=preservedConstruction(reviewed,'foot-profile neighbors',reviewedForelegCallers);
+      // 7d9bda5674 added only a keratin root shade (and bumped the grain cache key to v2) in
+      // the beak block; reversing exactly those additions must recover the prior block.
+      if(start==='function dinoBeakSurfaceGeometry(THREE, geometry, height, enabled) {')for(const [current,prior] of keratinRootShadeReview){expect(reviewed.split(current)).toHaveLength(2);reviewed=reviewed.replace(current,prior);}
+      // 7d9bda5674 inserted only the dinoCavityShading and dinoMouthCreaseShading helpers in the
+      // eye block; that exact insertion is pinned, and removing it must recover the prior block.
+      if(start==='function dinoEyeSurfaceFrame(THREE, normal, side, maxTurn) {'){
+        const from=reviewed.indexOf(shadingHelpersStart), to=reviewed.indexOf(shadingHelpersEnd)+shadingHelpersEnd.length;
+        expect([reviewed.split(shadingHelpersStart).length,reviewed.split(shadingHelpersEnd).length]).toEqual([2,2]);
+        expect(sha(reviewed.slice(from,to))).toBe('08c08ecd169179f1a1d2e5f72ef1304282cf7f690aa7e9113d1e2973645178bc');
+        reviewed=reviewed.slice(0,from)+reviewed.slice(to);
+      }
+      // 459f98bdf7 appended dinoStudioFloorShadow/dinoStudioFloorSurface after the eye geometry
+      // (and gave dinoStudioLightProfile a boneOnly argument); 7d9bda5674 added only an iris
+      // upper-lid shade (iris cache key v3). Both exact changes are reversed to the prior block.
+      if(start==='function dinoEyeGeometry(THREE, radius) {'){
+        for(const [current,prior] of irisLidShadeReview){expect(reviewed.split(current)).toHaveLength(2);reviewed=reviewed.replace(current,prior);}
+        expect(reviewed.split(studioFloorStart)).toHaveLength(2);
+        const from=reviewed.indexOf(studioFloorStart), tail=reviewed.slice(from);
+        expect(tail.endsWith('    return material;\n  }\n\n  ')).toBe(true);
+        expect(sha(tail.slice(0,-2))).toBe('19714147b12221262804b678abe51c258c84251abdd515b3bd6fb37c4ce2faa1');
+        reviewed=reviewed.slice(0,from)+'  ';
+      }
       expect(sha(reviewed)).toBe(distalAnatomyDigests[start] || digest);
     }
     expect(sha(preservedConstruction(legCode.slice(0, legCode.indexOf('var upperLimbShell =')),'limb prefix',reviewedForelegCallers))).toBe('0817f718c622092e193107bcda30d9e4d0377383f9b74797682c035d9cdeb0b1');

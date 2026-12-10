@@ -4,11 +4,14 @@ import { sliceBetween } from './helpers/anchored_slice.js';
 
 const source = readFileSync('doc_pipeline_source.jsx', 'utf8');
 const FILE = { file: 'doc_pipeline_source.jsx' };
-const helperCode = sliceBetween(source, 'function _stripGeneratedImageEditorControls(html, stripFileHandlers) {', 'function _alloSanitizeRemediationHtml', FILE);
+// The slices parse data-crop with the module's own JSON reviver (top of the file, 2026-12-07): the real line,
+// or the free name throws inside the helper's try and every control survives.
+const reviverLine = sliceBetween(source, 'const _dpSafeJsonReviver = ', '\n', { ...FILE, includeEnd: true });
+const helperCode = reviverLine + sliceBetween(source, 'function _stripGeneratedImageEditorControls(html, stripFileHandlers) {', 'function _alloSanitizeRemediationHtml', FILE);
 const stripCode = sliceBetween(source, 'function _stripExecutableScripts(html, opts) {', '\n}', { ...FILE, includeEnd: true });
 const cleanup = new Function(helperCode + '\nreturn _stripGeneratedImageEditorControls;')();
 const strip = new Function(helperCode + stripCode + '\nreturn _stripExecutableScripts;')();
-const sanitizerCode = 'var _ALLO_MAX_IMPORTED_HTML_CHARS = 128 * 1024 * 1024;\n' + sliceBetween(source, 'function _alloDecodeImportedCss', 'function _alloSanitizeRemediationProject', FILE);
+const sanitizerCode = 'var _ALLO_MAX_IMPORTED_HTML_CHARS = 128 * 1024 * 1024;\n' + reviverLine + sliceBetween(source, 'function _alloDecodeImportedCss', 'function _alloSanitizeRemediationProject', FILE);
 const sanitize = new Function(sanitizerCode + '\nreturn _alloSanitizeRemediationHtml;')();
 const legacy = readFileSync('tests/fixtures/mcp_crop_legacy.html', 'utf8');
 const parse = html => new DOMParser().parseFromString(html, 'text/html');

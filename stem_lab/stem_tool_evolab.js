@@ -35,8 +35,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     var sample = String(text || '').trim();
     if (!sample) return false;
     try {
-      if (typeof window !== 'undefined' && window.SafetyContentChecker && typeof window.SafetyContentChecker.checkSelfHarm === 'function') {
-        var res = window.SafetyContentChecker.checkSelfHarm(sample);
+      if (typeof window !== 'undefined' && window.SafetyContentChecker && typeof window.SafetyContentChecker.checkContent === 'function') {
+        var res = window.SafetyContentChecker.checkContent(sample);
         if (res && (res.flagged || res.isSelfHarm || res.detected || res.matched || res.crisis)) return true;
       }
     } catch (_) {}

@@ -297,14 +297,17 @@ describe('geoShortcutAllowed — character keys act only on focus', () => {
 describe('no AI path fails silently', () => {
   const source = readFileSync(resolve(process.cwd(), 'stem_lab/stem_tool_geosandbox.js'), 'utf8');
 
+  // 3886848bbf: every AI call now goes through geoCallGemini (ctx.callGemini behind the
+  // AI-off / QR gate), so the scan follows that name.
   it('has AI calls to check at all — guards against the scan silently matching nothing', () => {
-    expect(source.split('ctx.callGemini(').length - 1).toBeGreaterThanOrEqual(4);
+    expect(source).toContain("var geoCallGemini = (!_geoAiBlocked && typeof ctx.callGemini === 'function') ? ctx.callGemini : null;");
+    expect(source.split('geoCallGemini(').length - 1).toBeGreaterThanOrEqual(4);
   });
 
   it('gives every ctx.callGemini chain a catch that speaks up', () => {
     // Each segment runs from one callGemini to the next, so it contains that
     // call's own .then/.catch chain.
-    const segments = source.split('ctx.callGemini(').slice(1);
+    const segments = source.split('geoCallGemini(').slice(1);
     const silent = segments.filter((seg) => /\.catch\(function\s*\(\)\s*\{\s*\}\)/.test(seg.slice(0, 2600)));
     expect(silent).toEqual([]);
   });

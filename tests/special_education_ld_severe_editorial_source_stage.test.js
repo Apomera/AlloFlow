@@ -30,6 +30,8 @@ describe('LD 5383 and Severe/Profound 5547 source and final-release editorial in
       const pack = parse(`test_prep/${suite.stem}_pack.json`);
       const questions = suite.source.flatMap(bank => bank.questions);
       const byId = new Map(pack.items.map(item => [item.id, item]));
+      // 3886848bbf: recorded source-leakage overrides may replace a prompt or keyed answer.
+      const overrides = require('../dev-tools/non_eppp_source_leakage_overrides/index.cjs').loadOverridesForStem(suite.stem) || {};
 
       expect(questions).toHaveLength(100);
       expect(pack.items.length).toBeGreaterThanOrEqual(200);
@@ -38,8 +40,9 @@ describe('LD 5383 and Severe/Profound 5547 source and final-release editorial in
           const id = `${suite.idPrefix}-b${batch}-${String(index + 1).padStart(3, '0')}`;
           const item = byId.get(id);
           const question = questions[index];
-          expect(item?.prompt, id).toBe(batch === 1 ? question.promptA : question.promptB);
-          expect(item?.choices[item.answerIndex], id).toBe(variantValue(question, 'correct', batch));
+          const ov = overrides[id] || {};
+          expect(item?.prompt, id).toBe(ov.prompt || (batch === 1 ? question.promptA : question.promptB));
+          expect(item?.choices[item.answerIndex], id).toBe(ov.answer || variantValue(question, 'correct', batch));
         }
       }
     });

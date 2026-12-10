@@ -22027,7 +22027,6 @@
       "ships_sunk": "Navios afundados",
       "naval_coordinates_work_the_same_way_as": "As coordenadas navais funcionam do mesmo jeito que as coordenadas matemáticas. Letra + número = um ponto na grade.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron está aqui!",
       "new_york_ny": "Nova York, NY",
       "london_uk": "Londres, RU",
       "cairo_egypt": "Cairo, Egito",

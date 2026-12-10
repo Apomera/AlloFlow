@@ -4797,152 +4797,549 @@
     {
       "term": "DMAIC vs. DMADV (DFSS)",
       "definition": "DMAIC (Define-Measure-Analyze-Improve-Control) optimizes existing processes with chronic defects, whereas DMADV (Define-Measure-Analyze-Design-Verify) builds brand-new products or replaces broken architectures.",
-      "unitId": "cssgb-d1-overview-define"
+      "unitId": "cssgb-d1-overview-define",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-b06b0fbbac0395ee",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dmaic vs. dmadv (dfss)",
+          "dmaic vs. dmadv",
+          "dfss",
+          "dmaic",
+          "dmadv (dfss)"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "cssgb-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cssgb-ch-01",
+            "chapterTitle": "Chapter 1: Six Sigma Overview, Define Phase & Lean Foundations",
+            "sectionId": "cssgb-ch-01-sec-01",
+            "sectionHeading": "Six Sigma Value, DMAIC vs. DMADV, Roles (Champion/MBB/BB/GB/YB) & Team Stages",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "cssgb-ch-01",
+            "chapterTitle": "Chapter 1: Six Sigma Overview, Define Phase & Lean Foundations",
+            "sectionId": "cssgb-ch-01-sec-02",
+            "sectionHeading": "Project Selection, Project Charter, Business Case, Scope Creep & Tollgate Reviews",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Deployment Champion",
       "definition": "Senior executive sponsor who aligns Six Sigma projects with strategy, provides budget and resources, clears cross-departmental political roadblocks, and approves DMAIC tollgate reviews.",
-      "unitId": "cssgb-d1-overview-define"
+      "unitId": "cssgb-d1-overview-define",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-9d45cf8851e670d6"
     },
     {
       "term": "Tuckman Team Stages",
       "definition": "Five canonical group development phases—Forming (polite orientation), Storming (conflict/turf friction), Norming (shared norms/cohesion), Performing (high autonomous output), and Adjourning (closure).",
-      "unitId": "cssgb-d1-overview-define"
+      "unitId": "cssgb-d1-overview-define",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-011840172b145679"
     },
     {
       "term": "Kano Model",
       "definition": "Customer satisfaction framework separating Must-Be basics (outrage if missing), One-Dimensional performance (linear gain), Delighters (innovations decaying into basics over time), Indifferent, and Reverse attributes.",
-      "unitId": "cssgb-d1-overview-define"
+      "unitId": "cssgb-d1-overview-define",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-d67aae7c9488ec13",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "kano model"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cssgb-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cssgb-ch-01",
+            "chapterTitle": "Chapter 1: Six Sigma Overview, Define Phase & Lean Foundations",
+            "sectionId": "cssgb-ch-01-sec-03",
+            "sectionHeading": "Voice of the Customer (VOC), Kano Model, CTQ Trees & Quality Function Deployment (QFD)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Quality Function Deployment (QFD)",
       "definition": "Structured product-planning matrix (House of Quality) translating customer \"Whats\" via 9-3-1 relationships into engineering \"Hows,\" with a triangular roof exposing technical trade-offs.",
-      "unitId": "cssgb-d1-overview-define"
+      "unitId": "cssgb-d1-overview-define",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-24154bf5eefa9fb2",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "quality function deployment (qfd)",
+          "quality function deployment",
+          "qfd"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cssgb-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cssgb-ch-01",
+            "chapterTitle": "Chapter 1: Six Sigma Overview, Define Phase & Lean Foundations",
+            "sectionId": "cssgb-ch-01-sec-03",
+            "sectionHeading": "Voice of the Customer (VOC), Kano Model, CTQ Trees & Quality Function Deployment (QFD)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "SIPOC / COPIS Diagram",
       "definition": "High-level 5-to-7-step Define boundary map documenting Suppliers, Inputs, Process, Outputs, and Customers—often built backward (COPIS) to anchor scope on customer outputs.",
-      "unitId": "cssgb-d1-overview-define"
+      "unitId": "cssgb-d1-overview-define",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-4ecffc7311fac319"
     },
     {
       "term": "Cost of Poor Quality (COPQ)",
       "definition": "Quality accounting framework grouping Prevention, Appraisal, Internal Failure (pre-shipment scrap/rework/retesting), and External Failure (warranties/recalls/hidden iceberg losses).",
-      "unitId": "cssgb-d1-overview-define"
+      "unitId": "cssgb-d1-overview-define",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-7d39161884c75e5f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cost of poor quality (copq)",
+          "cost of poor quality",
+          "copq"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "cssgb-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cssgb-ch-01",
+            "chapterTitle": "Chapter 1: Six Sigma Overview, Define Phase & Lean Foundations",
+            "sectionId": "cssgb-ch-01-sec-04",
+            "sectionHeading": "Process Elements: SIPOC, Stakeholders & Cost of Poor Quality (COPQ)",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "term": "TIMWOODS (Eight Wastes)",
       "definition": "Lean Muda mnemonic covering Transportation, Inventory, Motion, Waiting, Overproduction (worst waste), Over-processing, Defects, and Skills (unused employee talent).",
-      "unitId": "cssgb-d1-overview-define"
+      "unitId": "cssgb-d1-overview-define",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-a7ccbbc3314c6b2f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "timwoods (eight wastes)",
+          "timwoods",
+          "eight wastes"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cssgb-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cssgb-ch-01",
+            "chapterTitle": "Chapter 1: Six Sigma Overview, Define Phase & Lean Foundations",
+            "sectionId": "cssgb-ch-01-sec-05",
+            "sectionHeading": "Lean Principles: Value-Added vs. NVA, Eight Wastes (TIMWOODS), 5S, Takt Time & VSM",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Takt Time & Little's Law",
       "definition": "Takt Time equals Net Available Production Time divided by Customer Demand (the heartbeat pace), while Little's Law (Lead Time = WIP / Throughput) proves shrinking WIP directly compresses lead time.",
-      "unitId": "cssgb-d1-overview-define"
+      "unitId": "cssgb-d1-overview-define",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-6ce03fa49ea3a2e0"
     },
     {
       "term": "Operational Definition",
       "definition": "Unambiguous written rule specifying exact criteria, measurement device, boundaries, and timestamps so every operator across every shift classifies defects and metrics identically.",
-      "unitId": "cssgb-d2-measure-msa-capability"
+      "unitId": "cssgb-d2-measure-msa-capability",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-06730e629000c341",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "operational definition"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cssgb-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cssgb-ch-02",
+            "chapterTitle": "Chapter 2: Measure Phase, Data Collection, MSA & Process Capability",
+            "sectionId": "cssgb-ch-02-sec-01",
+            "sectionHeading": "Process Mapping, Flowcharting, Operational Definitions & Sampling Strategies",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "NOIR Measurement Scales",
       "definition": "Four data levels ascending in mathematical richness: Nominal (labels), Ordinal (ranked Likert scales), Interval (equal spacing with arbitrary zero like °C), and Ratio (equal spacing with absolute true zero).",
-      "unitId": "cssgb-d2-measure-msa-capability"
+      "unitId": "cssgb-d2-measure-msa-capability",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-6062c76ad0cd0051"
     },
     {
       "term": "Central Limit Theorem (CLT)",
       "definition": "Foundational theorem proving subgroup sample means approach a Normal distribution with mean μ and standard error σ / sqrt(n) as n grows, even when underlying individual measurements are skewed.",
-      "unitId": "cssgb-d2-measure-msa-capability"
+      "unitId": "cssgb-d2-measure-msa-capability",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-4e08cc1f1d9fe00f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "central limit theorem (clt)",
+          "central limit theorem",
+          "clt"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cssgb-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cssgb-ch-02",
+            "chapterTitle": "Chapter 2: Measure Phase, Data Collection, MSA & Process Capability",
+            "sectionId": "cssgb-ch-02-sec-03",
+            "sectionHeading": "Probability Distributions: Normal Empirical Rule, Binomial, Poisson & Central Limit Theorem",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Repeatability (EV) vs. Reproducibility (AV)",
       "definition": "In Gage R&R, Repeatability is within-operator equipment variation on the same part, whereas Reproducibility is between-operator variation on identical parts; combined σ_GRR = sqrt(σ_rep² + σ_reprod²).",
-      "unitId": "cssgb-d2-measure-msa-capability"
+      "unitId": "cssgb-d2-measure-msa-capability",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-429321d05e6e6678",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "repeatability (ev) vs. reproducibility (av)",
+          "repeatability (ev) vs. reproducibility",
+          "av",
+          "repeatability (ev)",
+          "reproducibility (av)"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cssgb-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cssgb-ch-02",
+            "chapterTitle": "Chapter 2: Measure Phase, Data Collection, MSA & Process Capability",
+            "sectionId": "cssgb-ch-02-sec-04",
+            "sectionHeading": "Measurement Systems Analysis (MSA): Bias, Linearity, Stability, Gage R&R & Attribute Kappa",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Number of Distinct Categories (ndc)",
       "definition": "AIAG MSA resolution metric calculated as floor(1.41 × σ_part / σ_GRR) indicating how many non-overlapping process buckets the gage can distinguish; adequate gages require ndc >= 5.",
-      "unitId": "cssgb-d2-measure-msa-capability"
+      "unitId": "cssgb-d2-measure-msa-capability",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-19725d754fdade19",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "number of distinct categories (ndc)",
+          "number of distinct categories",
+          "ndc"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cssgb-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cssgb-ch-02",
+            "chapterTitle": "Chapter 2: Measure Phase, Data Collection, MSA & Process Capability",
+            "sectionId": "cssgb-ch-02-sec-04",
+            "sectionHeading": "Measurement Systems Analysis (MSA): Bias, Linearity, Stability, Gage R&R & Attribute Kappa",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Cohen's Kappa (Attribute MSA)",
       "definition": "Chance-adjusted agreement statistic κ = (Po − Pe) / (1 − Pe) measuring inspector consistency on categorical pass/fail evaluations, targeting κ >= 0.75 for reliable attribute screening.",
-      "unitId": "cssgb-d2-measure-msa-capability"
+      "unitId": "cssgb-d2-measure-msa-capability",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-44451fcdffac639a"
     },
     {
       "term": "Cp/Cpk vs. Pp/Ppk",
       "definition": "Short-term capability (Cp, Cpk) uses within-subgroup σ_within while long-term performance (Pp, Ppk) uses overall sample σ_overall; Cpk <= Cp always, and gaps diagnose centering or shift-to-shift drift.",
-      "unitId": "cssgb-d2-measure-msa-capability"
+      "unitId": "cssgb-d2-measure-msa-capability",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-ea87a393c55bfac3",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cp/cpk vs. pp/ppk",
+          "cp/cpk",
+          "pp/ppk"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cssgb-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cssgb-ch-02",
+            "chapterTitle": "Chapter 2: Measure Phase, Data Collection, MSA & Process Capability",
+            "sectionId": "cssgb-ch-02-sec-05",
+            "sectionHeading": "Process Capability & Performance: Cp/Cpk, Pp/Ppk, Sigma Level, DPU/DPO/DPMO, FTY & RTY",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "DPU, DPO & DPMO",
       "definition": "Discrete defect metrics: Defects Per Unit (D/U), Defects Per Opportunity (D / (U × O)), and Defects Per Million Opportunities (DPO × 10^6), standardized to Sigma Levels via 1.5σ shift tables.",
-      "unitId": "cssgb-d2-measure-msa-capability"
+      "unitId": "cssgb-d2-measure-msa-capability",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-a731ed84240e31ca"
     },
     {
       "term": "Rolled Throughput Yield (RTY)",
       "definition": "Multiplicative product of sequential workstation First-Time Yields (FTY_1 × FTY_2 × ... × FTY_k ≈ e^(−DPU)) that exposes hidden internal scrap and rework masked by Final Yield.",
-      "unitId": "cssgb-d2-measure-msa-capability"
+      "unitId": "cssgb-d2-measure-msa-capability",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-f4ed8811047005cd",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rolled throughput yield (rty)",
+          "rolled throughput yield",
+          "rty"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cssgb-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cssgb-ch-02",
+            "chapterTitle": "Chapter 2: Measure Phase, Data Collection, MSA & Process Capability",
+            "sectionId": "cssgb-ch-02-sec-05",
+            "sectionHeading": "Process Capability & Performance: Cp/Cpk, Pp/Ppk, Sigma Level, DPU/DPO/DPMO, FTY & RTY",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Multi-Vari Chart",
       "definition": "Passive graphical Analyze tool separating Positional (within-piece), Cyclical (piece-to-piece), and Temporal (shift/time-to-time) variation families prior to running costly active DOE.",
-      "unitId": "cssgb-d3-analyze-hypothesis-fmea"
+      "unitId": "cssgb-d3-analyze-hypothesis-fmea",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-69426e30974dd1ac"
     },
     {
       "term": "FMEA & Action Priority",
       "definition": "Proactive risk framework scoring Severity, Occurrence, and Detection (1–10; RPN = S × O × D); AIAG-VDA Action Priority weights S -> O -> D directly so safety hazards override raw RPN ties.",
-      "unitId": "cssgb-d3-analyze-hypothesis-fmea"
+      "unitId": "cssgb-d3-analyze-hypothesis-fmea",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-673fb8a1af2dcb07"
     },
     {
       "term": "Coefficient of Determination (R²)",
       "definition": "Proportion of total response variation explained linearly by regression (R² = r² = SSR / SST, bounded 0 to 1); in multiple regression, Adjusted R² penalizes adding useless predictors.",
-      "unitId": "cssgb-d3-analyze-hypothesis-fmea"
+      "unitId": "cssgb-d3-analyze-hypothesis-fmea",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-ed9624410ec9d814",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "coefficient of determination (r2)",
+          "coefficient of determination",
+          "r2"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "cssgb-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cssgb-ch-03",
+            "chapterTitle": "Chapter 3: Analyze Phase, Root Cause, Regression & Hypothesis Testing",
+            "sectionId": "cssgb-ch-03-sec-03",
+            "sectionHeading": "Correlation (r), Coefficient of Determination (R²), Simple Linear Regression & Residuals",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Heteroscedasticity & VIF",
       "definition": "Heteroscedasticity (megaphone funnel in Residuals vs. Fitted) violates constant OLS variance, while Variance Inflation Factor (VIF > 5–10) flags severe predictor multicollinearity destabilizing slopes.",
-      "unitId": "cssgb-d3-analyze-hypothesis-fmea"
+      "unitId": "cssgb-d3-analyze-hypothesis-fmea",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-248abfa4b9566d76"
     },
     {
       "term": "Type I (α), Type II (β) & Power",
       "definition": "Type I error (α) rejects a true null (false alarm); Type II error (β) fails to reject a false null (missed shift); Statistical Power (1 − β >= 0.80) rises cleanly when sample size n increases.",
-      "unitId": "cssgb-d3-analyze-hypothesis-fmea"
+      "unitId": "cssgb-d3-analyze-hypothesis-fmea",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-af602240e0cfd3de"
     },
     {
       "term": "One-Way ANOVA & Tukey HSD",
       "definition": "Parametric F-test (F = MSB / MSW) evaluating equality of 3+ group means simultaneously without inflating family-wise α, followed by Tukey HSD post-hoc comparisons to pinpoint differing pairs.",
-      "unitId": "cssgb-d3-analyze-hypothesis-fmea"
+      "unitId": "cssgb-d3-analyze-hypothesis-fmea",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-ad64e8186626509f"
     },
     {
       "term": "Fractional Factorial Resolution (III/IV/V)",
       "definition": "DOE aliasing tier: Resolution III confounds main effects with 2-factor interactions, Resolution IV keeps main effects clear of 2FIs, and Resolution V keeps both main effects and 2FIs unaliased.",
-      "unitId": "cssgb-d4-improve-doe-control-spc"
+      "unitId": "cssgb-d4-improve-doe-control-spc",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-9a95599b8a0a970f"
     },
     {
       "term": "Pugh Concept Selection Matrix",
       "definition": "Weighted Improve-phase screening table scoring candidate solutions as Better (+), Same (S), or Worse (−) against a baseline Datum to rank alternatives and synthesize superior hybrid designs.",
-      "unitId": "cssgb-d4-improve-doe-control-spc"
+      "unitId": "cssgb-d4-improve-doe-control-spc",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-69d82a15510056a6",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pugh concept selection matrix"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cssgb-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cssgb-ch-04",
+            "chapterTitle": "Chapter 4: Improve Phase, DOE, Lean Execution & Control / SPC",
+            "sectionId": "cssgb-ch-04-sec-02",
+            "sectionHeading": "Root Cause Elimination, Brainstorming, Pugh Matrix, Pilot Testing & Solution Implementation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Poka-Yoke & SMED",
       "definition": "Poka-Yoke mistake-proofs workstations to prevent or halt human errors mechanically, while SMED converts stopped Internal setup tasks into running External offline tasks to cut changeovers under 10 minutes.",
-      "unitId": "cssgb-d4-improve-doe-control-spc"
+      "unitId": "cssgb-d4-improve-doe-control-spc",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-7cabf125a31d6a7c"
     },
     {
       "term": "Overall Equipment Effectiveness (OEE)",
       "definition": "Multiplicative TPM equipment productivity metric (OEE = Availability × Performance × Quality, world-class ~85%) capturing all Six Big Losses across breakdowns, slow cycles, and defects.",
-      "unitId": "cssgb-d4-improve-doe-control-spc"
+      "unitId": "cssgb-d4-improve-doe-control-spc",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-644f5519df71b775",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "overall equipment effectiveness (oee)",
+          "overall equipment effectiveness",
+          "oee"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cssgb-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cssgb-ch-04",
+            "chapterTitle": "Chapter 4: Improve Phase, DOE, Lean Execution & Control / SPC",
+            "sectionId": "cssgb-ch-04-sec-03",
+            "sectionHeading": "Lean Improvement Tools: Poka-Yoke, SMED Quick Changeover, Pull/Kanban, TPM/OEE & Kaizen",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Common Cause vs. Special Cause (SPC)",
       "definition": "Common cause is inherent stable system noise (over-adjusting it is tampering that inflates variance), whereas Special cause is an identifiable sporadic shift flagged by ±3σ limits or Nelson run rules.",
-      "unitId": "cssgb-d4-improve-doe-control-spc"
+      "unitId": "cssgb-d4-improve-doe-control-spc",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-9522a8608e90414c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "common cause vs. special cause (spc)",
+          "common cause vs. special cause",
+          "spc",
+          "common cause",
+          "special cause (spc)"
+        ],
+        "occurrenceCount": 9,
+        "chapterIds": [
+          "cssgb-ch-02",
+          "cssgb-ch-03",
+          "cssgb-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cssgb-ch-02",
+            "chapterTitle": "Chapter 2: Measure Phase, Data Collection, MSA & Process Capability",
+            "sectionId": "cssgb-ch-02-sec-01",
+            "sectionHeading": "Process Mapping, Flowcharting, Operational Definitions & Sampling Strategies",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cssgb-ch-02",
+            "chapterTitle": "Chapter 2: Measure Phase, Data Collection, MSA & Process Capability",
+            "sectionId": "cssgb-ch-02-sec-05",
+            "sectionHeading": "Process Capability & Performance: Cp/Cpk, Pp/Ppk, Sigma Level, DPU/DPO/DPMO, FTY & RTY",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cssgb-ch-03",
+            "chapterTitle": "Chapter 3: Analyze Phase, Root Cause, Regression & Hypothesis Testing",
+            "sectionId": "cssgb-ch-03-sec-02",
+            "sectionHeading": "Failure Mode and Effects Analysis (FMEA): Severity, Occurrence, Detection, RPN & Action Priority",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cssgb-ch-04",
+            "chapterTitle": "Chapter 4: Improve Phase, DOE, Lean Execution & Control / SPC",
+            "sectionId": "cssgb-ch-04-sec-04",
+            "sectionHeading": "Statistical Process Control (SPC): Common vs. Special Cause, Variables & Attributes Charts + Nelson Rules",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "cssgb-ch-04",
+            "chapterTitle": "Chapter 4: Improve Phase, DOE, Lean Execution & Control / SPC",
+            "sectionId": "cssgb-ch-04-sec-05",
+            "sectionHeading": "Control Plans, Standard Operating Procedures, Visual Management, OCAP & Project Closure",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Process Control Plan & OCAP",
       "definition": "Living Control-phase handoff document linking vital Xs and CTQ Ys to gages, sampling plans, owners, and an Out-of-Control Action Plan specifying immediate containment, troubleshooting, and escalation.",
-      "unitId": "cssgb-d4-improve-doe-control-spc"
+      "unitId": "cssgb-d4-improve-doe-control-spc",
+      "id": "asq-six-sigma-green-belt-foundation-pilot-term-b6b9e8a5dcb05112"
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7284,5 +7681,1551 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cssgb-diag-01-overview-define",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cssgb-diag-01-overview-define@cssgb-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/asq_six_sigma_green_belt_foundation_pilot_learning_library.json#diagrams/cssgb-diag-01-overview-define",
+      "title": "Six Sigma DMAIC Overview, Charter Governance, VOC/QFD, COPQ & Lean Foundations",
+      "caption": "Visual blueprint unifying DMAIC vs. DMADV, belt roles, SMART charters, Kano/CTQ/QFD translation, SIPOC/COPQ buckets, and TIMWOODS/5S/Takt/Little's Law.",
+      "description": "Diagram summarizing Six Sigma 3.4 DPMO at 1.5-sigma shift, DMAIC versus DMADV, Champion, Master Black Belt, Black Belt, Green Belt, and Process Owner roles, Tuckman stages, SMART charters and hard savings, Kano Must-Be, Performance, and Delighter curves, CTQ Trees, QFD House of Quality roof, SIPOC and four COPQ buckets, and TIMWOODS eight wastes, 5S, Takt Time, and Little's Law.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Define Phase: DMAIC Governance, VOC/QFD, COPQ & Lean Flow"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "DMAIC Governance, Charter & VOC"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Y = f(X) · 6σ = 3.4 DPMO (1.5σ Shift) · DMAIC vs DMADV"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Roles: Champion · MBB · BB · GB · YB · Process Owner"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Charter: Solution-Neutral Problem · SMART Goal · Out-of-Scope"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Kano: Must-Be · Performance · Delighter (Decays) · Reverse"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "CTQ Tree: Need -> Driver -> Spec · QFD Roof = Trade-Offs"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Payback = Cost / Savings · ROI = (Benefit - Cost) / Cost"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "SIPOC, COPQ & Lean Flow Math"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "SIPOC (5–7 Steps, COPIS) · RACI = 1 Accountable"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "COPQ: Prevention · Appraisal · Internal & External Failure"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "TIMWOODS: Transp · Inv · Motion · Wait · Overprod · Over-proc"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "5S: Sort -> Set in Order -> Shine -> Standardize -> Sustain"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "Takt = Net Avail / Demand · Little: LT = WIP / Throughput"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "PCE = VA Time / Lead Time · Min Stations = ceil(Sum CT/Takt)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Define Phase: DMAIC Governance, VOC/QFD, COPQ & Lean Flow"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "DMAIC Governance, Charter & VOC"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Y = f(X) · 6σ = 3.4 DPMO (1.5σ Shift) · DMAIC vs DMADV"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Roles: Champion · MBB · BB · GB · YB · Process Owner"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Charter: Solution-Neutral Problem · SMART Goal · Out-of-Scope"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Kano: Must-Be · Performance · Delighter (Decays) · Reverse"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "CTQ Tree: Need -> Driver -> Spec · QFD Roof = Trade-Offs"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Payback = Cost / Savings · ROI = (Benefit - Cost) / Cost"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "SIPOC, COPQ & Lean Flow Math"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "SIPOC (5–7 Steps, COPIS) · RACI = 1 Accountable"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "COPQ: Prevention · Appraisal · Internal & External Failure"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "TIMWOODS: Transp · Inv · Motion · Wait · Overprod · Over-proc"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "5S: Sort -> Set in Order -> Shine -> Standardize -> Sustain"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Takt = Net Avail / Demand · Little: LT = WIP / Throughput"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "PCE = VA Time / Lead Time · Min Stations = ceil(Sum CT/Takt)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Six Sigma DMAIC Overview, Charter Governance, VOC/QFD, COPQ & Lean Foundations",
+        "caption": "Visual blueprint unifying DMAIC vs. DMADV, belt roles, SMART charters, Kano/CTQ/QFD translation, SIPOC/COPQ buckets, and TIMWOODS/5S/Takt/Little's Law.",
+        "description": "Diagram summarizing Six Sigma 3.4 DPMO at 1.5-sigma shift, DMAIC versus DMADV, Champion, Master Black Belt, Black Belt, Green Belt, and Process Owner roles, Tuckman stages, SMART charters and hard savings, Kano Must-Be, Performance, and Delighter curves, CTQ Trees, QFD House of Quality roof, SIPOC and four COPQ buckets, and TIMWOODS eight wastes, 5S, Takt Time, and Little's Law.",
+        "orderedLabels": [
+          "Define Phase: DMAIC Governance, VOC/QFD, COPQ & Lean Flow",
+          "DMAIC Governance, Charter & VOC",
+          "Y = f(X) · 6σ = 3.4 DPMO (1.5σ Shift) · DMAIC vs DMADV",
+          "Roles: Champion · MBB · BB · GB · YB · Process Owner",
+          "Charter: Solution-Neutral Problem · SMART Goal · Out-of-Scope",
+          "Kano: Must-Be · Performance · Delighter (Decays) · Reverse",
+          "CTQ Tree: Need -> Driver -> Spec · QFD Roof = Trade-Offs",
+          "Payback = Cost / Savings · ROI = (Benefit - Cost) / Cost",
+          "SIPOC, COPQ & Lean Flow Math",
+          "SIPOC (5–7 Steps, COPIS) · RACI = 1 Accountable",
+          "COPQ: Prevention · Appraisal · Internal & External Failure",
+          "TIMWOODS: Transp · Inv · Motion · Wait · Overprod · Over-proc",
+          "5S: Sort -> Set in Order -> Shine -> Standardize -> Sustain",
+          "Takt = Net Avail / Demand · Little: LT = WIP / Throughput",
+          "PCE = VA Time / Lead Time · Min Stations = ceil(Sum CT/Takt)"
+        ],
+        "orderedText": "Title: Six Sigma DMAIC Overview, Charter Governance, VOC/QFD, COPQ & Lean Foundations\n\nCaption: Visual blueprint unifying DMAIC vs. DMADV, belt roles, SMART charters, Kano/CTQ/QFD translation, SIPOC/COPQ buckets, and TIMWOODS/5S/Takt/Little's Law.\n\nDescription: Diagram summarizing Six Sigma 3.4 DPMO at 1.5-sigma shift, DMAIC versus DMADV, Champion, Master Black Belt, Black Belt, Green Belt, and Process Owner roles, Tuckman stages, SMART charters and hard savings, Kano Must-Be, Performance, and Delighter curves, CTQ Trees, QFD House of Quality roof, SIPOC and four COPQ buckets, and TIMWOODS eight wastes, 5S, Takt Time, and Little's Law.\n\nDiagram labels in source reading order:\n1. Define Phase: DMAIC Governance, VOC/QFD, COPQ & Lean Flow\n2. DMAIC Governance, Charter & VOC\n3. Y = f(X) · 6σ = 3.4 DPMO (1.5σ Shift) · DMAIC vs DMADV\n4. Roles: Champion · MBB · BB · GB · YB · Process Owner\n5. Charter: Solution-Neutral Problem · SMART Goal · Out-of-Scope\n6. Kano: Must-Be · Performance · Delighter (Decays) · Reverse\n7. CTQ Tree: Need -> Driver -> Spec · QFD Roof = Trade-Offs\n8. Payback = Cost / Savings · ROI = (Benefit - Cost) / Cost\n9. SIPOC, COPQ & Lean Flow Math\n10. SIPOC (5–7 Steps, COPIS) · RACI = 1 Accountable\n11. COPQ: Prevention · Appraisal · Internal & External Failure\n12. TIMWOODS: Transp · Inv · Motion · Wait · Overprod · Over-proc\n13. 5S: Sort -> Set in Order -> Shine -> Standardize -> Sustain\n14. Takt = Net Avail / Demand · Little: LT = WIP / Throughput\n15. PCE = VA Time / Lead Time · Min Stations = ceil(Sum CT/Takt)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "8bb562fdefeaf7d7cd069b91720c316190892e4b021267e71535f63fb01f69fc",
+        "legacyMetadata": "885a48ae7e01347dd4721fe469f2f6e86f256625bb4edc59e90d8024c80f9901",
+        "nativeVector": "b839bc681936223b1f434b7fdb10a51688f2149c59acf4bbcb92cab849d2fc25",
+        "orderedLabels": "3666806a2282d12227f7fe246f47da4ef7e941280f992e002c017fdf19e7cff4",
+        "completeTextAlternative": "33dae3d9c75d20decdde5d2b5dd4567dbb47a14e7eae231c1efd383f61f0e728"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cssgb-diag-02-measure-msa-capability",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cssgb-diag-02-measure-msa-capability@cssgb-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/asq_six_sigma_green_belt_foundation_pilot_learning_library.json#diagrams/cssgb-diag-02-measure-msa-capability",
+      "title": "Measure Phase: Sampling, NOIR Stats, Distributions, MSA Gage R&R & Capability",
+      "caption": "Visual statistical reference unifying NOIR scales, empirical/CLT rules, AIAG Gage R&R & Kappa benchmarks, and Cp/Cpk, Pp/Ppk, DPMO, and RTY equations.",
+      "description": "Diagram detailing Stratified versus Cluster sampling, NOIR measurement scales, Median and IQR for skewed data, Normal 68-95-99.7 rule, Binomial, Poisson, and Central Limit Theorem standard error, AIAG Gage R&R thresholds under 10 percent acceptable and over 30 percent unacceptable with ndc at least 5 and Kappa at least 0.75, plus Cp, Cpk, Pp, Ppk, DPMO, and Rolled Throughput Yield equations.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Measure Phase: Data, Distributions, MSA & Process Capability"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "NOIR Scales, Distributions & MSA"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "NOIR: Nominal · Ordinal · Interval (°C) · Ratio (True 0)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Normal: 68.3% / 95.4% / 99.7% · CLT: SE = σ / sqrt(n)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Gage R&R: σ_GRR = sqrt(σ_rep2 + σ_reprod2) · 10:1 Rule"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "AIAG: <10% OK · 10–30% Marginal · >30% Fail · ndc >= 5"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "EV = Repeatability (Equip) · AV = Reproducibility (Ops)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Attribute Agreement: Kappa = (Po - Pe)/(1 - Pe) >= 0.75"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Capability (Cp/Cpk/Pp/Ppk) & Yield"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Cp = (USL - LSL) / (6σ) · Cpk = min((USL-μ)/3σ, (μ-LSL)/3σ)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Cp/Cpk = Short-Term (σ_w) · Pp/Ppk = Long-Term (σ_all)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Cpk <= Cp ALWAYS · High Cp / Low Cpk -> Recenter Mean!"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "DPU = D/U · DPO = D/(U·O) · DPMO = DPO x 1,000,000"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "RTY = FTY1 x FTY2 x ... x FTYk ≈ e^(-DPU) (Hidden Factory)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "Requires Stability + Normality · Z_ST = 3 x Cpk"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Measure Phase: Data, Distributions, MSA & Process Capability"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "NOIR Scales, Distributions & MSA"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "NOIR: Nominal · Ordinal · Interval (°C) · Ratio (True 0)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Normal: 68.3% / 95.4% / 99.7% · CLT: SE = σ / sqrt(n)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Gage R&R: σ_GRR = sqrt(σ_rep2 + σ_reprod2) · 10:1 Rule"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "AIAG: <10% OK · 10–30% Marginal · >30% Fail · ndc >= 5"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "EV = Repeatability (Equip) · AV = Reproducibility (Ops)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Attribute Agreement: Kappa = (Po - Pe)/(1 - Pe) >= 0.75"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Capability (Cp/Cpk/Pp/Ppk) & Yield"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Cp = (USL - LSL) / (6σ) · Cpk = min((USL-μ)/3σ, (μ-LSL)/3σ)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Cp/Cpk = Short-Term (σ_w) · Pp/Ppk = Long-Term (σ_all)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Cpk <= Cp ALWAYS · High Cp / Low Cpk -> Recenter Mean!"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "DPU = D/U · DPO = D/(U·O) · DPMO = DPO x 1,000,000"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "RTY = FTY1 x FTY2 x ... x FTYk ≈ e^(-DPU) (Hidden Factory)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Requires Stability + Normality · Z_ST = 3 x Cpk"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Measure Phase: Sampling, NOIR Stats, Distributions, MSA Gage R&R & Capability",
+        "caption": "Visual statistical reference unifying NOIR scales, empirical/CLT rules, AIAG Gage R&R & Kappa benchmarks, and Cp/Cpk, Pp/Ppk, DPMO, and RTY equations.",
+        "description": "Diagram detailing Stratified versus Cluster sampling, NOIR measurement scales, Median and IQR for skewed data, Normal 68-95-99.7 rule, Binomial, Poisson, and Central Limit Theorem standard error, AIAG Gage R&R thresholds under 10 percent acceptable and over 30 percent unacceptable with ndc at least 5 and Kappa at least 0.75, plus Cp, Cpk, Pp, Ppk, DPMO, and Rolled Throughput Yield equations.",
+        "orderedLabels": [
+          "Measure Phase: Data, Distributions, MSA & Process Capability",
+          "NOIR Scales, Distributions & MSA",
+          "NOIR: Nominal · Ordinal · Interval (°C) · Ratio (True 0)",
+          "Normal: 68.3% / 95.4% / 99.7% · CLT: SE = σ / sqrt(n)",
+          "Gage R&R: σ_GRR = sqrt(σ_rep2 + σ_reprod2) · 10:1 Rule",
+          "AIAG: <10% OK · 10–30% Marginal · >30% Fail · ndc >= 5",
+          "EV = Repeatability (Equip) · AV = Reproducibility (Ops)",
+          "Attribute Agreement: Kappa = (Po - Pe)/(1 - Pe) >= 0.75",
+          "Capability (Cp/Cpk/Pp/Ppk) & Yield",
+          "Cp = (USL - LSL) / (6σ) · Cpk = min((USL-μ)/3σ, (μ-LSL)/3σ)",
+          "Cp/Cpk = Short-Term (σ_w) · Pp/Ppk = Long-Term (σ_all)",
+          "Cpk <= Cp ALWAYS · High Cp / Low Cpk -> Recenter Mean!",
+          "DPU = D/U · DPO = D/(U·O) · DPMO = DPO x 1,000,000",
+          "RTY = FTY1 x FTY2 x ... x FTYk ≈ e^(-DPU) (Hidden Factory)",
+          "Requires Stability + Normality · Z_ST = 3 x Cpk"
+        ],
+        "orderedText": "Title: Measure Phase: Sampling, NOIR Stats, Distributions, MSA Gage R&R & Capability\n\nCaption: Visual statistical reference unifying NOIR scales, empirical/CLT rules, AIAG Gage R&R & Kappa benchmarks, and Cp/Cpk, Pp/Ppk, DPMO, and RTY equations.\n\nDescription: Diagram detailing Stratified versus Cluster sampling, NOIR measurement scales, Median and IQR for skewed data, Normal 68-95-99.7 rule, Binomial, Poisson, and Central Limit Theorem standard error, AIAG Gage R&R thresholds under 10 percent acceptable and over 30 percent unacceptable with ndc at least 5 and Kappa at least 0.75, plus Cp, Cpk, Pp, Ppk, DPMO, and Rolled Throughput Yield equations.\n\nDiagram labels in source reading order:\n1. Measure Phase: Data, Distributions, MSA & Process Capability\n2. NOIR Scales, Distributions & MSA\n3. NOIR: Nominal · Ordinal · Interval (°C) · Ratio (True 0)\n4. Normal: 68.3% / 95.4% / 99.7% · CLT: SE = σ / sqrt(n)\n5. Gage R&R: σ_GRR = sqrt(σ_rep2 + σ_reprod2) · 10:1 Rule\n6. AIAG: <10% OK · 10–30% Marginal · >30% Fail · ndc >= 5\n7. EV = Repeatability (Equip) · AV = Reproducibility (Ops)\n8. Attribute Agreement: Kappa = (Po - Pe)/(1 - Pe) >= 0.75\n9. Capability (Cp/Cpk/Pp/Ppk) & Yield\n10. Cp = (USL - LSL) / (6σ) · Cpk = min((USL-μ)/3σ, (μ-LSL)/3σ)\n11. Cp/Cpk = Short-Term (σ_w) · Pp/Ppk = Long-Term (σ_all)\n12. Cpk <= Cp ALWAYS · High Cp / Low Cpk -> Recenter Mean!\n13. DPU = D/U · DPO = D/(U·O) · DPMO = DPO x 1,000,000\n14. RTY = FTY1 x FTY2 x ... x FTYk ≈ e^(-DPU) (Hidden Factory)\n15. Requires Stability + Normality · Z_ST = 3 x Cpk"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "0a518756903cc9e271d01fa5af981120dffc62255cca76dd7bd61191725469d9",
+        "legacyMetadata": "814cfa1a12f82c7e4eec3b27a009173038048a81780b82bbfc4f8391c7b8b20e",
+        "nativeVector": "6eb13cbf7b4b869382685370d57b935b1d851a494770bd8463b9757af6656381",
+        "orderedLabels": "f806816a34eef947469313491ae77fe85c2b488e8e4c0baecba188c3818200ef",
+        "completeTextAlternative": "8493b06e3ff2fd33fbc69416ef5e9cb206b9601d5187f64887732083bfad0c52"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cssgb-diag-03-analyze-fmea-hypothesis",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cssgb-diag-03-analyze-fmea-hypothesis@cssgb-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/asq_six_sigma_green_belt_foundation_pilot_learning_library.json#diagrams/cssgb-diag-03-analyze-fmea-hypothesis",
+      "title": "Analyze Phase: Multi-Vari, FMEA/RPN, Linear Regression & Hypothesis Test Selector",
+      "caption": "Visual decision blueprint covering Multi-Vari/Fishbone/5 Whys, FMEA RPN & Action Priority, OLS regression diagnostics, and parametric/non-parametric hypothesis test routing.",
+      "description": "Diagram detailing Multi-Vari Positional, Cyclical, and Temporal families, 6M Fishbone and 5 Whys, FMEA RPN equals Severity times Occurrence times Detection with Severity 9 to 10 safety priority, OLS R-squared equals r-squared and residual checks, Type I alpha, Type II beta, Power equals 1 minus beta, and parametric versus non-parametric hypothesis test selection for t-tests, ANOVA, Chi-Square, Mann-Whitney, and Kruskal-Wallis.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Analyze Phase: Root Cause, FMEA, Regression & Hypothesis Tests"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Root Cause, FMEA & Regression"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Multi-Vari: Positional · Cyclical · Temporal · 6M Fishbone"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "FMEA: RPN = S x O x D (1–1,000) · Action Priority: S -> O -> D"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Only Redesign Cuts Severity · D=10 Means Zero Detection"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "OLS: R2 = r2 = SSR/SST · Residual = y - y_hat · VIF < 5"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "Check Scatter Plot for Curves · Funnel = Heteroscedasticity"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Correlation != Causation · Never Extrapolate Far Outside X"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Hypothesis Testing Selector Tree"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "α = Type I (False Alarm) · β = Type II (Miss) · Power = 1 - β"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#c2410c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "p < α Reject H0 · Sample Size n = ceil((z·σ/E)2)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Paired: Paired t / Wilcoxon · 2 Indep: Welch t / Mann-Whitney"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "3+ Indep: One-Way ANOVA (F=MSB/MSW + Tukey) / Kruskal-Wallis"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "Variance Equality: Levene (Robust) · Proportions: 2P z-Test"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "Chi-Square: df = (r-1)(c-1) · Expected E = (R x C) / N >= 5"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Analyze Phase: Root Cause, FMEA, Regression & Hypothesis Tests"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Root Cause, FMEA & Regression"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Multi-Vari: Positional · Cyclical · Temporal · 6M Fishbone"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "FMEA: RPN = S x O x D (1–1,000) · Action Priority: S -> O -> D"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Only Redesign Cuts Severity · D=10 Means Zero Detection"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "OLS: R2 = r2 = SSR/SST · Residual = y - y_hat · VIF < 5"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Check Scatter Plot for Curves · Funnel = Heteroscedasticity"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Correlation != Causation · Never Extrapolate Far Outside X"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Hypothesis Testing Selector Tree"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "α = Type I (False Alarm) · β = Type II (Miss) · Power = 1 - β"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "p < α Reject H0 · Sample Size n = ceil((z·σ/E)2)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Paired: Paired t / Wilcoxon · 2 Indep: Welch t / Mann-Whitney"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "3+ Indep: One-Way ANOVA (F=MSB/MSW + Tukey) / Kruskal-Wallis"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Variance Equality: Levene (Robust) · Proportions: 2P z-Test"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Chi-Square: df = (r-1)(c-1) · Expected E = (R x C) / N >= 5"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Analyze Phase: Multi-Vari, FMEA/RPN, Linear Regression & Hypothesis Test Selector",
+        "caption": "Visual decision blueprint covering Multi-Vari/Fishbone/5 Whys, FMEA RPN & Action Priority, OLS regression diagnostics, and parametric/non-parametric hypothesis test routing.",
+        "description": "Diagram detailing Multi-Vari Positional, Cyclical, and Temporal families, 6M Fishbone and 5 Whys, FMEA RPN equals Severity times Occurrence times Detection with Severity 9 to 10 safety priority, OLS R-squared equals r-squared and residual checks, Type I alpha, Type II beta, Power equals 1 minus beta, and parametric versus non-parametric hypothesis test selection for t-tests, ANOVA, Chi-Square, Mann-Whitney, and Kruskal-Wallis.",
+        "orderedLabels": [
+          "Analyze Phase: Root Cause, FMEA, Regression & Hypothesis Tests",
+          "Root Cause, FMEA & Regression",
+          "Multi-Vari: Positional · Cyclical · Temporal · 6M Fishbone",
+          "FMEA: RPN = S x O x D (1–1,000) · Action Priority: S -> O -> D",
+          "Only Redesign Cuts Severity · D=10 Means Zero Detection",
+          "OLS: R2 = r2 = SSR/SST · Residual = y - y_hat · VIF < 5",
+          "Check Scatter Plot for Curves · Funnel = Heteroscedasticity",
+          "Correlation != Causation · Never Extrapolate Far Outside X",
+          "Hypothesis Testing Selector Tree",
+          "α = Type I (False Alarm) · β = Type II (Miss) · Power = 1 - β",
+          "p < α Reject H0 · Sample Size n = ceil((z·σ/E)2)",
+          "Paired: Paired t / Wilcoxon · 2 Indep: Welch t / Mann-Whitney",
+          "3+ Indep: One-Way ANOVA (F=MSB/MSW + Tukey) / Kruskal-Wallis",
+          "Variance Equality: Levene (Robust) · Proportions: 2P z-Test",
+          "Chi-Square: df = (r-1)(c-1) · Expected E = (R x C) / N >= 5"
+        ],
+        "orderedText": "Title: Analyze Phase: Multi-Vari, FMEA/RPN, Linear Regression & Hypothesis Test Selector\n\nCaption: Visual decision blueprint covering Multi-Vari/Fishbone/5 Whys, FMEA RPN & Action Priority, OLS regression diagnostics, and parametric/non-parametric hypothesis test routing.\n\nDescription: Diagram detailing Multi-Vari Positional, Cyclical, and Temporal families, 6M Fishbone and 5 Whys, FMEA RPN equals Severity times Occurrence times Detection with Severity 9 to 10 safety priority, OLS R-squared equals r-squared and residual checks, Type I alpha, Type II beta, Power equals 1 minus beta, and parametric versus non-parametric hypothesis test selection for t-tests, ANOVA, Chi-Square, Mann-Whitney, and Kruskal-Wallis.\n\nDiagram labels in source reading order:\n1. Analyze Phase: Root Cause, FMEA, Regression & Hypothesis Tests\n2. Root Cause, FMEA & Regression\n3. Multi-Vari: Positional · Cyclical · Temporal · 6M Fishbone\n4. FMEA: RPN = S x O x D (1–1,000) · Action Priority: S -> O -> D\n5. Only Redesign Cuts Severity · D=10 Means Zero Detection\n6. OLS: R2 = r2 = SSR/SST · Residual = y - y_hat · VIF < 5\n7. Check Scatter Plot for Curves · Funnel = Heteroscedasticity\n8. Correlation != Causation · Never Extrapolate Far Outside X\n9. Hypothesis Testing Selector Tree\n10. α = Type I (False Alarm) · β = Type II (Miss) · Power = 1 - β\n11. p < α Reject H0 · Sample Size n = ceil((z·σ/E)2)\n12. Paired: Paired t / Wilcoxon · 2 Indep: Welch t / Mann-Whitney\n13. 3+ Indep: One-Way ANOVA (F=MSB/MSW + Tukey) / Kruskal-Wallis\n14. Variance Equality: Levene (Robust) · Proportions: 2P z-Test\n15. Chi-Square: df = (r-1)(c-1) · Expected E = (R x C) / N >= 5"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "18bba68b99c800b7bec1b9cd05e0c0fa9226f97bdf9444a58ef8d274aecf439d",
+        "legacyMetadata": "9f1ef57f21964e7ec5d32a26b56adb95fe317f7346804dfe5938a0cd97a633a6",
+        "nativeVector": "96e0a897b1e17cbab621babe9fe5837fb2a0aad315d35a763a0aa98eeb6b49ca",
+        "orderedLabels": "8c937cc8bac6e406a2933594c047d8cc9ee0a7d67c804028535c8226ab9d15a8",
+        "completeTextAlternative": "11dd3724519afc6ed7b7c7a0b561f2071c565db1ed73aa29c76fbc95a9bfeaec"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cssgb-diag-04-improve-doe-spc-control",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cssgb-diag-04-improve-doe-spc-control@cssgb-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/asq_six_sigma_green_belt_foundation_pilot_learning_library.json#diagrams/cssgb-diag-04-improve-doe-spc-control",
+      "title": "Improve & Control: 2^k DOE, Lean Execution, SPC Chart Selector & Control Plan Governance",
+      "caption": "Visual execution and sustainment blueprint unifying 2^k DOE, Poka-Yoke/SMED/Kanban/OEE, variables/attributes SPC charts & Nelson rules, and Control Plan/OCAP handoff.",
+      "description": "Diagram summarizing 2^k full and fractional DOE with randomization, blocking, replication, Resolution III, IV, and V, center points, Pugh matrix, Poka-Yoke, SMED internal versus external setup, Kanban sizing, OEE equals Availability times Performance times Quality, SPC chart selector for I-MR, X-bar/R, X-bar/S, p, np, c, and u charts, Nelson run rules, Control Plan, OCAP, Layered Process Audits, and Finance closure sign-off.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Improve & Control: DOE, Lean Execution, SPC & Sustainment"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "DOE & Lean Improvement Execution"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "DOE: Randomize · Replicate · Block · 2^(k-p) Res III/IV/V"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Center Points Check Curvature -> CCD/RSM + Confirm Runs"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Pugh Matrix (+/S/- vs Datum) · Pilot PFMEA · PDCA Rollback"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Poka-Yoke (Prevent) · SMED (Internal -> External Setup)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "OEE = Availability x Performance x Quality (~85% Target)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Kanban N = ceil(D·L·(1+SS)/C) · TOC: Exploit Before Elevate"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "SPC Control Charts & Control Plans"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Variables: n=1 I-MR · n=2–9 X-bar/R (Check R 1st!) · n>=10 S"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Attributes: Defective p/np · Defects u/c · Small Shift EWMA"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Nelson: 1>3σ · 9 Same Side · 6 Trend · 15 Inside ±1σ"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Never Put USL/LSL on X-bar · Avoid Common-Cause Tampering"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "Control Plan (Xs + Ys) · OCAP · Tighten Limits Post-Improve"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "Owner Sign-Off (All Shifts) · LPAs · Finance Audit · Yokoten"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Improve & Control: DOE, Lean Execution, SPC & Sustainment"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "DOE & Lean Improvement Execution"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "DOE: Randomize · Replicate · Block · 2^(k-p) Res III/IV/V"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Center Points Check Curvature -> CCD/RSM + Confirm Runs"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Pugh Matrix (+/S/- vs Datum) · Pilot PFMEA · PDCA Rollback"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Poka-Yoke (Prevent) · SMED (Internal -> External Setup)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "OEE = Availability x Performance x Quality (~85% Target)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Kanban N = ceil(D·L·(1+SS)/C) · TOC: Exploit Before Elevate"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "SPC Control Charts & Control Plans"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Variables: n=1 I-MR · n=2–9 X-bar/R (Check R 1st!) · n>=10 S"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Attributes: Defective p/np · Defects u/c · Small Shift EWMA"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Nelson: 1>3σ · 9 Same Side · 6 Trend · 15 Inside ±1σ"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Never Put USL/LSL on X-bar · Avoid Common-Cause Tampering"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Control Plan (Xs + Ys) · OCAP · Tighten Limits Post-Improve"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Owner Sign-Off (All Shifts) · LPAs · Finance Audit · Yokoten"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Improve & Control: 2^k DOE, Lean Execution, SPC Chart Selector & Control Plan Governance",
+        "caption": "Visual execution and sustainment blueprint unifying 2^k DOE, Poka-Yoke/SMED/Kanban/OEE, variables/attributes SPC charts & Nelson rules, and Control Plan/OCAP handoff.",
+        "description": "Diagram summarizing 2^k full and fractional DOE with randomization, blocking, replication, Resolution III, IV, and V, center points, Pugh matrix, Poka-Yoke, SMED internal versus external setup, Kanban sizing, OEE equals Availability times Performance times Quality, SPC chart selector for I-MR, X-bar/R, X-bar/S, p, np, c, and u charts, Nelson run rules, Control Plan, OCAP, Layered Process Audits, and Finance closure sign-off.",
+        "orderedLabels": [
+          "Improve & Control: DOE, Lean Execution, SPC & Sustainment",
+          "DOE & Lean Improvement Execution",
+          "DOE: Randomize · Replicate · Block · 2^(k-p) Res III/IV/V",
+          "Center Points Check Curvature -> CCD/RSM + Confirm Runs",
+          "Pugh Matrix (+/S/- vs Datum) · Pilot PFMEA · PDCA Rollback",
+          "Poka-Yoke (Prevent) · SMED (Internal -> External Setup)",
+          "OEE = Availability x Performance x Quality (~85% Target)",
+          "Kanban N = ceil(D·L·(1+SS)/C) · TOC: Exploit Before Elevate",
+          "SPC Control Charts & Control Plans",
+          "Variables: n=1 I-MR · n=2–9 X-bar/R (Check R 1st!) · n>=10 S",
+          "Attributes: Defective p/np · Defects u/c · Small Shift EWMA",
+          "Nelson: 1>3σ · 9 Same Side · 6 Trend · 15 Inside ±1σ",
+          "Never Put USL/LSL on X-bar · Avoid Common-Cause Tampering",
+          "Control Plan (Xs + Ys) · OCAP · Tighten Limits Post-Improve",
+          "Owner Sign-Off (All Shifts) · LPAs · Finance Audit · Yokoten"
+        ],
+        "orderedText": "Title: Improve & Control: 2^k DOE, Lean Execution, SPC Chart Selector & Control Plan Governance\n\nCaption: Visual execution and sustainment blueprint unifying 2^k DOE, Poka-Yoke/SMED/Kanban/OEE, variables/attributes SPC charts & Nelson rules, and Control Plan/OCAP handoff.\n\nDescription: Diagram summarizing 2^k full and fractional DOE with randomization, blocking, replication, Resolution III, IV, and V, center points, Pugh matrix, Poka-Yoke, SMED internal versus external setup, Kanban sizing, OEE equals Availability times Performance times Quality, SPC chart selector for I-MR, X-bar/R, X-bar/S, p, np, c, and u charts, Nelson run rules, Control Plan, OCAP, Layered Process Audits, and Finance closure sign-off.\n\nDiagram labels in source reading order:\n1. Improve & Control: DOE, Lean Execution, SPC & Sustainment\n2. DOE & Lean Improvement Execution\n3. DOE: Randomize · Replicate · Block · 2^(k-p) Res III/IV/V\n4. Center Points Check Curvature -> CCD/RSM + Confirm Runs\n5. Pugh Matrix (+/S/- vs Datum) · Pilot PFMEA · PDCA Rollback\n6. Poka-Yoke (Prevent) · SMED (Internal -> External Setup)\n7. OEE = Availability x Performance x Quality (~85% Target)\n8. Kanban N = ceil(D·L·(1+SS)/C) · TOC: Exploit Before Elevate\n9. SPC Control Charts & Control Plans\n10. Variables: n=1 I-MR · n=2–9 X-bar/R (Check R 1st!) · n>=10 S\n11. Attributes: Defective p/np · Defects u/c · Small Shift EWMA\n12. Nelson: 1>3σ · 9 Same Side · 6 Trend · 15 Inside ±1σ\n13. Never Put USL/LSL on X-bar · Avoid Common-Cause Tampering\n14. Control Plan (Xs + Ys) · OCAP · Tighten Limits Post-Improve\n15. Owner Sign-Off (All Shifts) · LPAs · Finance Audit · Yokoten"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "b255305a531cfa3f86bf1fca9aef11986bfee490422c863d6be3029c26e854e9",
+        "legacyMetadata": "20267b5395c66273f34fea84ede95ecc3c84353cb6e971dff26e54eea59d3412",
+        "nativeVector": "4ccf3835a24dcba58f8aa115abb242b311267466dd26432f75509f63af1d25e5",
+        "orderedLabels": "01df83a10b840e5d14f3c8bb759486f147cb0263187c42f2741a8a1ed45254cd",
+        "completeTextAlternative": "bb16c91b8367aab103ed7b0f4665507e81cf851f702ea2d997a021ab0d93c660"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

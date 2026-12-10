@@ -103,7 +103,9 @@ describe('EPPP learning-library inventory and full-review program', () => {
     // Since 2026-08-16 _build_test_prep_hub_module.js delegates to the release builder, which owns
     // the archive-verified learning-library step; the delegator keeps only the Part 1 refresh + QA.
     const releaseBuilder = fs.readFileSync(resolve(process.cwd(), 'dev-tools/build_test_prep_hub_release.cjs'), 'utf8');
-    expect(builder).toMatch(/\nrun\('build_test_prep_hub_release\.cjs', forwarded\);\s*$/);
+    // The last step is always the release builder: --check (read-only, added 2026-12-09) passes its exit code on,
+    // every real build runs it directly. There is no third path.
+    expect(builder).toMatch(/\nif \(checkOnly\) \{[^{}]*try \{ run\('build_test_prep_hub_release\.cjs', forwarded\); \} catch \(error\) \{\s*process\.exit\([^\n]+\);\s*\}\s*\} else \{\s*run\('build_test_prep_hub_release\.cjs', forwarded\);\s*\}\s*$/);
     expect(builder).toContain("run('qa_eppp_native_pack.cjs');");
     expect(releaseBuilder).toContain("'build_eppp_migration_source_archive.cjs'), '--verify'");
     expect(releaseBuilder).toContain("'build_eppp_learning_library.cjs'");

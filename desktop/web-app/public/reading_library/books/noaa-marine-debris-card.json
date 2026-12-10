@@ -1,15 +1,15 @@
 {
   "schema": "allo-reading-book@1",
   "slug": "noaa-marine-debris-card",
-  "title": "NOAA Marine Debris",
-  "description": "A NOAA source card about marine debris, pollution, ecosystems, and prevention.",
+  "title": "What Is Marine Debris?",
+  "description": "The full text of NOAA's short fact page on marine debris: what it is, where it comes from, and why it harms ocean life.",
   "language": "English",
   "langCode": "en",
   "isRtl": false,
-  "level": "5",
+  "level": "6",
   "orientation": "portrait",
   "sourceId": "noaa",
-  "contentType": "source-card",
+  "contentType": "science-article",
   "subjects": [
     "Ocean science",
     "Pollution",
@@ -17,39 +17,68 @@
     "Human impacts"
   ],
   "authors": [
-    "NOAA Education"
+    "NOAA National Ocean Service"
   ],
   "illustrators": [],
   "originalAuthors": [],
-  "publisher": "National Oceanic and Atmospheric Administration",
-  "license": "U.S. Government Work / item-level rights vary",
-  "licenseUrl": "https://www.noaa.gov/education",
+  "publisher": "NOAA National Ocean Service",
+  "license": "Public Domain (U.S. government work)",
+  "licenseUrl": "https://oceanservice.noaa.gov/disclaimer.html",
   "source": {
     "id": "noaa",
     "name": "NOAA Marine Debris Program",
     "url": "https://oceanservice.noaa.gov/facts/marinedebris.html"
   },
+  "usagePolicy": {
+    "access": "mirrored",
+    "mirror": true,
+    "adapt": true,
+    "ai": true,
+    "commercial": true,
+    "attributionRequired": true,
+    "shareAlike": false,
+    "auditedAt": "2026-12-09",
+    "auditSource": "https://oceanservice.noaa.gov/disclaimer.html",
+    "reason": "The NOAA National Ocean Service states: \"Information presented on this website is considered public information and may be distributed or copied, unless specifically noted otherwise.\" Credit is requested; page 1 and the footer give it. Images are left out."
+  },
+  "mirror": {
+    "mirroredAt": "2026-12-10T03:28:49.868Z",
+    "importer": "reading_library/import_government_full_texts.js",
+    "pages": [
+      {
+        "url": "https://oceanservice.noaa.gov/facts/marinedebris.html",
+        "title": "What is marine debris?",
+        "sha256": "a5069ff9fd79eb02265f51113ca9d05d1fa71cf9f65002afb17df41ef25d0437"
+      }
+    ],
+    "rightsStatement": {
+      "url": "https://oceanservice.noaa.gov/disclaimer.html",
+      "text": "Information presented on this website is considered public information and may be distributed or copied, unless specifically noted otherwise."
+    },
+    "omitted": {
+      "images": 1
+    },
+    "contentDigest": "sha256:0b665087bcbd2150d3986873f0f5c518f82a830eeed42c99756a051f8917f3f3"
+  },
+  "readingGrade": 12.5,
+  "cover": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Beach_strewn_with_plastic_debris_%288080500982%29.jpg/960px-Beach_strewn_with_plastic_debris_%288080500982%29.jpg",
   "audio": null,
   "pages": [
     {
       "n": 1,
       "img": null,
-      "text": "NOAA Marine Debris resources explain how trash and lost materials enter waterways and oceans, affect wildlife and communities, and can be prevented or removed."
+      "text": "Source note: this is the full text of \"What Is Marine Debris?\" by the NOAA National Ocean Service, copied on 2026-12-09 from its web page. The NOAA National Ocean Service states: \"Information presented on this website is considered public information and may be distributed or copied, unless specifically noted otherwise.\" Images, diagrams, and captions were left out because some have their own credits. Use Open original to see them. Facts and figures are as of the copy date; Open original shows the current version.",
+      "sourceUrl": "https://oceanservice.noaa.gov/facts/marinedebris.html"
     },
     {
       "n": 2,
       "img": null,
-      "text": "Use this source for environmental nonfiction that connects local choices, systems, evidence, and solutions."
-    },
-    {
-      "n": 3,
-      "img": null,
-      "text": "NOAA materials are generally U.S. government work, but resource collections may link to partners or offsite materials. Check item-level rights before mirroring linked resources."
+      "text": "What Is Marine Debris?\n\nMarine debris injures and kills marine life, interferes with navigation safety, and poses a threat to human health. Our ocean and waterways are polluted with a wide variety of marine debris ranging from soda cans and plastic bags to derelict fishing gear and abandoned vessels.\n\nMarine debris is defined as any persistent solid material that is manufactured or processed and directly or indirectly, intentionally or unintentionally, disposed of or abandoned into the marine environment or the Great Lakes.\n\nToday, there is no place on Earth immune to this problem. A majority of the trash and debris that covers our beaches comes from storm drains and sewers, as well as from shoreline and recreational activities such as picnicking and beachgoing. Abandoned or discarded fishing gear is also a major problem because this trash can entangle, injure, maim, and drown marine wildlife and damage property.",
+      "sourceUrl": "https://oceanservice.noaa.gov/facts/marinedebris.html"
     }
   ],
   "stats": {
-    "pages": 3,
-    "words": 62
-  },
-  "cover": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Beach_strewn_with_plastic_debris_%288080500982%29.jpg/960px-Beach_strewn_with_plastic_debris_%288080500982%29.jpg"
+    "pages": 2,
+    "words": 231
+  }
 }

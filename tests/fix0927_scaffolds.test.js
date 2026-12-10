@@ -238,6 +238,7 @@ describe('scaffold content and presentation', () => {
       .toEqual({ mode: 'list', items: [{ text: 'Why?' }, { prompt: 'How?', text: 'How?' }, { text: 'What?', text_en: 'What?' }], frameType: 'Discussion Prompts' });
     expect(() => normalize({ mode: 'list', items: [null, {}] }, 'Sentence Starters')).toThrow(/Scaffolds JSON/);
     expect(() => normalize({ mode: 'paragraph', text: '  ' }, 'Paragraph Frame')).toThrow(/Scaffolds JSON/);
-    expect(DISPATCH_SOURCE).toMatch(/content = normalizeScaffoldContent\(JSON\.parse\(cleanJson\(result\)\), frameType\);/);
+    // 07ab565373 parses with the prototype-key-stripping _GD_SAFE_JSON_REVIVER before normalizing.
+    expect(DISPATCH_SOURCE).toMatch(/content = normalizeScaffoldContent\(JSON\.parse\(cleanJson\(result\), _GD_SAFE_JSON_REVIVER\), frameType\);/);
   });
 });

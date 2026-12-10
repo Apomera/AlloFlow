@@ -189,7 +189,8 @@ describe('Wave 87 Part 1: 1-Click Copy Activity Summary on Maze, Life Skills, AA
     expect(aac.copied[0]).toContain('AlloFlow Offline AAC Board \u2014');
     expect(aac.copied[0]).toContain('Fitzgerald-key grid');
     expect(aac.copied[0]).toContain('Non-scored communication support');
-    expect(aac.copied[0]).toContain('Runs offline with zero AI and zero network connections.');
+    // 674ad195a5: an AAC board can carry recorded computer voices, so its summary no longer says "zero AI".
+    expect(aac.copied[0]).toContain('Runs offline on this device, with no network connections.');
     expect(aacBtn.textContent).toBe('Copied');
 
     // 4. SEL Toolkit
@@ -287,11 +288,11 @@ describe('Wave 87 Part 2: 1-Click Copy Activity Summary on Word Sounds, Vocab, M
     expect(wsBtn).toBeTruthy();
     wsBtn.click();
     await until(() => ws.copied.length === 1, 2000, 'word sounds copy');
-    expect(ws.copied[0]).toContain('AlloFlow Word Sounds \u2014');
+    expect(ws.copied[0]).toContain('AlloFlow phonics and sound practice \u2014'); // 2026-12-09: plain wording (owner)
     expect(ws.copied[0]).toContain('Words:');
     expect(ws.copied[0]).toContain('Activities:');
     expect(ws.copied[0]).toContain('Runs offline in any browser with no internet connection.');
     expect(wsBtn.textContent).toBe('Copied');
     expect(ws.d.querySelectorAll('#ws-copy-summary').length).toBe(1);
-  });
+  }, 30000); // 2026-12-09: it boots four makers in turn, about 5.1 s alone (over 5 s on CI too).
 });

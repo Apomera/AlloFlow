@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
 import { setupLane, laneConfig } from './helpers/research_lane_harness.js';
 import { internals as hubInternals } from './helpers/research_hub_harness.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -16,7 +17,7 @@ const { act } = React;
 const acorn = require(path.resolve(MODULES_DIR, 'acorn'));
 const axe = require(path.resolve(MODULES_DIR, 'axe-core'));
 
-const MIRROR_DIRS = ['.', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+const MIRROR_DIRS = presentCopies(['.', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
 
 function sha256(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
@@ -276,7 +277,7 @@ describe('Other Resources Polish — Wave 82 (ConceptGraph3D, ResearchLaneScient
   it('3. shared_activity_module.js: 4-way mirror, AST button safety, scoped WCAG CSS, IME/modifier Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('shared_activity_module.js');
     const audit = auditModuleAst('shared_activity_module.js');
-    expect(audit.totalReactBtn).toBe(20);
+    expect(audit.totalReactBtn).toBe(21); // +1 typed crisis-panel Dismiss (674ad195a5)
     expect(audit.untypedNonForm).toBe(0);
     expect(audit.dupType).toBe(0);
     expect(audit.rangesMissingVt).toBe(0);

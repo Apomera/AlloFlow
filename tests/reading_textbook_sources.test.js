@@ -191,6 +191,17 @@ describe('textbook provider policy UI', () => {
     expect(calls.source).not.toHaveBeenCalled();
   });
 
+  it('gives other link-only cards their own notice, not the CK-12 one', async () => {
+    const cards = JSON.parse(fs.readFileSync(path.join(LIB, 'index_cards.json'), 'utf8')).books;
+    const entry = cards.find((card) => card.sourceId === 'open-textbook-library');
+    const book = JSON.parse(fs.readFileSync(path.join(LIB, entry.file), 'utf8'));
+    expect(book.usagePolicy.access).toBe('link-only');
+    await mountReader(book);
+    const text = host.textContent || '';
+    expect(text).not.toContain('CK-12');
+    expect(text).toContain('This card is a short overview written for AlloFlow');
+  });
+
   it('keeps OpenStax non-AI accessibility and export tools while blocking AI handoffs', async () => {
     const chapter = openStax.find((book) => book.contentType === 'open-textbook-chapter');
     const book = JSON.parse(fs.readFileSync(path.join(LIB, chapter.file), 'utf8'));

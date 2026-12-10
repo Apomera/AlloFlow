@@ -69,7 +69,8 @@ describe('Persona workspace extraction', () => {
     const names = ast.program.body[0].params[0].properties.map(prop => prop.key.name);
     for (const name of names) expect(shell).toContain(name + '={' + name + '}');
     const free = new Set(); traverse(ast, { ReferencedIdentifier(p) { if (!p.scope.getBinding(p.node.name)) free.add(p.node.name); } });
-    expect([...free].sort()).toEqual(['Array', 'Date', 'Error', 'String', 'localStorage', 'undefined']);
+    // window: the bound-source excerpt reads window.AlloModules.PersonaRigor (a browser global).
+    expect([...free].sort()).toEqual(['Array', 'Date', 'Error', 'String', 'localStorage', 'undefined', 'window']);
     expect(shell).not.toContain('data-help-key="persona_card"');
     expect(shell).toContain('useFocusTrap(personaTeacherEditorRef, Boolean(personaTeacherEditor)');
     expect(shell).toContain("const [personaTeacherEditor, setPersonaTeacherEditor] = useState(null)");

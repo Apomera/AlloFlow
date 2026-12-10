@@ -205,7 +205,10 @@ describe('Phase 15 Wave 2 — Specialized studios & subdirectory modules', () =>
     expect(sym).not.toContain('URL.revokeObjectURL(a.href);');
     expect(sym).not.toContain('URL.revokeObjectURL(link.href);');
 
-    expect(read('stem_lab/stem_lab_module.js')).toContain("Promise.resolve(navigator.clipboard.writeText(report)).then(");
+    // 7a763f7390: the report copy prefers StemLab.writeClipboard / alloCopyText, with navigator.clipboard as the last
+    // fallback; the resulting promise still settles to success or failure.
+    expect(read('stem_lab/stem_lab_module.js')).toContain("? Promise.resolve(navigator.clipboard.writeText(report))");
+    expect(read('stem_lab/stem_lab_module.js')).toContain("_copyReportPromise.then(function() {");
     expect(read('poet_tree_module.js')).toContain('window.__alloAiSecretsLocked === true');
     expect(read('mind_map_module.js')).toContain('Promise.resolve(navigator.clipboard.writeText(txt)).then(');
     expect(read('story_forge_source.jsx')).not.toContain('document.body.removeChild(link);\n    URL.revokeObjectURL(url);');
@@ -241,7 +244,8 @@ describe('Phase 15 Wave 3 — Remaining views a11y, contrast, IME & focus-trap s
 
     const simp = read('view_simplified_source.jsx');
     expect(simp).toContain("aria-label={t('formatting.bold')}");
-    expect(simp).toContain("aria-label={t('formatting.numlist') || 'Numbered List'}");
+    // 7a763f7390: the English fallback now goes through _simplifiedSafeT (also catches a raw-key return).
+    expect(simp).toContain("aria-label={_simplifiedSafeT(t, 'formatting.numlist', 'Numbered List')}");
 
     const sp = read('view_sidebar_panels_source.jsx');
     expect(sp).toContain('Promise.resolve(navigator.clipboard.writeText(brief)).then(showCopied, showManual);');
@@ -253,12 +257,14 @@ describe('Phase 15 Wave 3 — Remaining views a11y, contrast, IME & focus-trap s
     expect(qz).toContain('window.__alloAiSecretsLocked === true');
     expect(qz).toContain('Promise.resolve(navigator.clipboard.writeText(explainerModal.text)).catch(');
 
-    expect(read('view_history_panel_source.jsx')).toContain('setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);');
+    // 674ad195a5: the deferred revoke waits 1.5 s now.
+    expect(read('view_history_panel_source.jsx')).toContain('setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);');
 
     const pdf = read('view_pdf_audit_source.jsx');
     expect(pdf).toContain('<th scope="col">#</th><th scope="col">Document</th>');
     expect(pdf).toContain('placeholder-slate-300');
-    expect(pdf).toContain("aria-label={isAgentRunning ? 'Agent working' : 'Run expert command'}");
+    // 0a7ad5f051: both labels are wrapped in __t() with the same English fallbacks.
+    expect(pdf).toContain('aria-label={isAgentRunning ? __t("pdf_audit.ui.agent_working_2", "Agent working") : __t("pdf_audit.ui.run_expert_command", "Run expert command")}');
 
     const vmSrc = read('view_math_source.jsx');
     // The math view's AI gate refuses up front when secrets are locked (2026-11-23 rewrite of _mathViewAiUsable).

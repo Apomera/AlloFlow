@@ -203,7 +203,11 @@ describe('Wave 15: Shell Stacking, Focus Traps, AI-Off Parity & IME Safety', () 
 
     const sidebar = readFileSync(resolve(process.cwd(), 'view_sidebar_panels_source.jsx'), 'utf8');
     expect(sidebar).toContain("mathMode !== 'Fluency Maze' && mathMode !== 'Fluency Probes'");
-    expect(sidebar).toContain('window.__alloFocusTrapStack');
+    // 6f07776b4d retired the path-fork first-start dialog (the sidebar's only modal and its only trap-stack user).
+    expect(sidebar).toContain("the first-start dialog was retired; its 'allo_path_fork_skip' key is no longer read.");
+    expect(sidebar).not.toContain("const SKIP_KEY = 'allo_path_fork_skip'");
+    // Any modal added back to the sidebar must join the shared focus-trap stack.
+    if (/aria-modal="true"|aria-modal={true}|'aria-modal': true/.test(sidebar)) expect(sidebar).toContain('window.__alloFocusTrapStack');
     expect(sidebar).toContain('flex flex-wrap gap-1.5');
     expect(sidebar).toContain("reader.onerror = () => { addToast && addToast(t(\"errors.file_read_failed\")");
   });

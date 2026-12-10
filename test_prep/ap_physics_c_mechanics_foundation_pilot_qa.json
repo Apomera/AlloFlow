@@ -26,8 +26,8 @@
     "totalFindings": 0
   },
   "assets": {
-    "packSha256": "7273ba2760ec602542e6276d0277ff45a3d9836e667f3e1be6eb17c74c1a97df",
-    "librarySha256": "52da21d968ab06d64d06a250a9eaceb71f77e0144bfefaa3805b756e2e7b71d4"
+    "packSha256": "33b88b355a0f5bb5aecfd1351d673bbcfb6d0310b7a0db0504467d553d8dbdef",
+    "librarySha256": "e67856305d2d49080332952265daa43e94131a14c46982b76c38d1ae10d54435"
   },
   "signals": [
     {
@@ -138,15 +138,15 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "7273ba2760ec602542e6276d0277ff45a3d9836e667f3e1be6eb17c74c1a97df",
-      "deploySha256": "7273ba2760ec602542e6276d0277ff45a3d9836e667f3e1be6eb17c74c1a97df"
+      "sourceSha256": "33b88b355a0f5bb5aecfd1351d673bbcfb6d0310b7a0db0504467d553d8dbdef",
+      "deploySha256": "33b88b355a0f5bb5aecfd1351d673bbcfb6d0310b7a0db0504467d553d8dbdef"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "52da21d968ab06d64d06a250a9eaceb71f77e0144bfefaa3805b756e2e7b71d4",
-      "deploySha256": "52da21d968ab06d64d06a250a9eaceb71f77e0144bfefaa3805b756e2e7b71d4"
+      "sourceSha256": "e67856305d2d49080332952265daa43e94131a14c46982b76c38d1ae10d54435",
+      "deploySha256": "e67856305d2d49080332952265daa43e94131a14c46982b76c38d1ae10d54435"
     }
   ],
   "blueprintCoverage": {
@@ -236,12 +236,12 @@
     "testWiseness": {
       "keyedItemCount": 320,
       "keyCycleSharePercent": 15,
-      "keyLongestSharePercent": 13.1,
+      "keyLongestSharePercent": 12.2,
       "keyLongerByQuarterSharePercent": 0,
       "distractorRationaleCount": 960,
       "distinctDistractorRationaleCount": 960,
       "repeatedDistractorRationaleSharePercent": 0.1,
-      "largestSharedChoiceSet": 1,
+      "largestSharedChoiceSet": 2,
       "advisories": [],
       "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
     },

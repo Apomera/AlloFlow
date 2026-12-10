@@ -26,7 +26,7 @@ describe('Assess authoring choices', () => {
     expect(api.durationRecipe('review', 'recommended').itemTypes).toEqual(api.getStrategy('review').generation.defaultItemTypeMix);
     expect(api.durationRecipe('exit-ticket', 'two')).toEqual({ itemTypes: { mcq: 1, 'fill-blank': 1 }, reflectionCount: 0 });
     const recipe = api.durationRecipe('exit-ticket', 'recommended'); recipe.itemTypes.mcq = 99;
-    expect(api.getStrategy('exit-ticket').generation.defaultItemTypeMix.mcq).toBe(3);
+    expect(api.getStrategy('exit-ticket').generation.defaultItemTypeMix.mcq).toBe(2); // 674ad195a5: exit ticket mix is now 2 mcq + 1 answer-evidence
   });
   it('uses only explicitly selected available earlier source identities and concepts', () => {
     const context = api.resolveReviewContext(sources, ['old-b', 'missing'], ['equivalent fractions', 'today']);

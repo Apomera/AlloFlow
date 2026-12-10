@@ -2,23 +2,23 @@
 
 exports[`brainAtlas render goldens > detail panel: cerebellum (ACCURACY LOCK — ~80%, not 50%) 1`] = `
 {
-  "buttons": 70,
+  "buttons": 75,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 200,
-  "sha": "cc08cc59cbb22f7d",
-  "svgs": 1,
+  "lengthBucket": 222,
+  "sha": "5843c7dd8355af6b",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > detail panel: dopamine (ACCURACY LOCK — no "pleasure chemical" overclaim) 1`] = `
 {
-  "buttons": 66,
+  "buttons": 71,
   "canvases": 1,
   "inputs": 7,
-  "lengthBucket": 222,
-  "sha": "1be9476af69e0fe6",
-  "svgs": 2,
+  "lengthBucket": 246,
+  "sha": "9d2b5085d52317ad",
+  "svgs": 4,
 }
 `;
 
@@ -27,261 +27,261 @@ exports[`brainAtlas render goldens > quiz mode renders a question + options 1`] 
   "buttons": 69,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 172,
-  "sha": "91b065e2264a0157",
-  "svgs": 1,
+  "lengthBucket": 190,
+  "sha": "3f44636fb967e256",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > view: basalGangliaLoop renders + pins a digest 1`] = `
 {
-  "buttons": 63,
+  "buttons": 68,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 210,
-  "sha": "db75ed78131be3b0",
-  "svgs": 1,
+  "lengthBucket": 234,
+  "sha": "0d574f651a2ba0e8",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > view: brainstemCrossSection renders + pins a digest 1`] = `
 {
-  "buttons": 59,
+  "buttons": 64,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 192,
-  "sha": "c46e454c192de09e",
-  "svgs": 1,
+  "lengthBucket": 214,
+  "sha": "1918756734103067",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > view: cerebellumClinic renders + pins a digest 1`] = `
 {
-  "buttons": 59,
+  "buttons": 64,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 191,
-  "sha": "05ea9f2538754c65",
-  "svgs": 1,
+  "lengthBucket": 213,
+  "sha": "1773b0237d10dea7",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > view: cranialNervesWillis renders + pins a digest 1`] = `
 {
-  "buttons": 68,
+  "buttons": 73,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 227,
-  "sha": "0e83a2c306854fb3",
-  "svgs": 1,
+  "lengthBucket": 252,
+  "sha": "60615359c43172c8",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > view: crossLateral renders + pins a digest 1`] = `
 {
-  "buttons": 59,
+  "buttons": 64,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 194,
-  "sha": "7709bb9636d09def",
-  "svgs": 1,
+  "lengthBucket": 217,
+  "sha": "b8383c22259fe2ed",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > view: csfHydrocephalus renders + pins a digest 1`] = `
 {
-  "buttons": 59,
+  "buttons": 64,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 193,
-  "sha": "b544dbb78aecafa3",
-  "svgs": 1,
+  "lengthBucket": 216,
+  "sha": "adc79571e9fe2e2e",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > view: eegWaves renders + pins a digest 1`] = `
 {
-  "buttons": 66,
+  "buttons": 71,
   "canvases": 2,
   "inputs": 1,
-  "lengthBucket": 198,
-  "sha": "b9b23f074d31d688",
-  "svgs": 1,
+  "lengthBucket": 223,
+  "sha": "8c5f794b540a609c",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > view: homunculus renders + pins a digest 1`] = `
 {
-  "buttons": 61,
+  "buttons": 66,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 189,
-  "sha": "59b7cdc661d50fc3",
-  "svgs": 1,
+  "lengthBucket": 213,
+  "sha": "58cae96765f2cff2",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > view: inferior renders + pins a digest 1`] = `
 {
-  "buttons": 73,
+  "buttons": 78,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 211,
-  "sha": "305dc81ef8e458b7",
-  "svgs": 1,
+  "lengthBucket": 234,
+  "sha": "c205c2f12c6de79b",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > view: languageNetwork renders + pins a digest 1`] = `
 {
-  "buttons": 65,
+  "buttons": 70,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 209,
-  "sha": "82fe55a93c32e483",
-  "svgs": 1,
+  "lengthBucket": 234,
+  "sha": "9e28e3db5f6e7bbb",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > view: lateral renders + pins a digest 1`] = `
 {
-  "buttons": 78,
+  "buttons": 83,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 226,
-  "sha": "4397d6c59799c083",
-  "svgs": 1,
+  "lengthBucket": 252,
+  "sha": "5746b6cc5d16374b",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > view: limbicPapezLoop renders + pins a digest 1`] = `
 {
-  "buttons": 66,
+  "buttons": 71,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 226,
-  "sha": "fd85995a014f2e95",
-  "svgs": 1,
+  "lengthBucket": 251,
+  "sha": "d577a0707979c2ff",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > view: medial renders + pins a digest 1`] = `
 {
-  "buttons": 77,
+  "buttons": 82,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 222,
-  "sha": "cc20aabb12c2af2b",
-  "svgs": 1,
+  "lengthBucket": 248,
+  "sha": "a791b6e84c345ed1",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > view: neuromyths renders + pins a digest 1`] = `
 {
-  "buttons": 61,
+  "buttons": 66,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 214,
-  "sha": "dd36622a1cafd54e",
-  "svgs": 1,
+  "lengthBucket": 237,
+  "sha": "fd7213af9b3e5884",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > view: neuron renders + pins a digest 1`] = `
 {
-  "buttons": 66,
+  "buttons": 71,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 201,
-  "sha": "38dc9c26d6962d5c",
-  "svgs": 1,
+  "lengthBucket": 224,
+  "sha": "8e36b3c20a798504",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > view: neurotransmitters renders + pins a digest 1`] = `
 {
-  "buttons": 80,
+  "buttons": 85,
   "canvases": 1,
   "inputs": 7,
-  "lengthBucket": 287,
-  "sha": "fd11ee55ff32e492",
-  "svgs": 2,
+  "lengthBucket": 316,
+  "sha": "cd98c9997c41eb16",
+  "svgs": 4,
 }
 `;
 
 exports[`brainAtlas render goldens > view: prenatalDevelopment renders + pins a digest 1`] = `
 {
-  "buttons": 60,
+  "buttons": 65,
   "canvases": 1,
   "inputs": 2,
-  "lengthBucket": 187,
-  "sha": "3fa258924546d1ce",
-  "svgs": 1,
+  "lengthBucket": 208,
+  "sha": "382c109bb0f0ff82",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > view: sleepStages renders + pins a digest 1`] = `
 {
-  "buttons": 57,
+  "buttons": 62,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 177,
-  "sha": "e21861db145238c6",
-  "svgs": 1,
+  "lengthBucket": 199,
+  "sha": "3c2c06a6ea15abbb",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > view: stimulate renders + pins a digest 1`] = `
 {
-  "buttons": 62,
+  "buttons": 67,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 197,
-  "sha": "34b3aa80bcccdab8",
-  "svgs": 1,
+  "lengthBucket": 221,
+  "sha": "90b05ce110e96bd2",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > view: strokeTerritories renders + pins a digest 1`] = `
 {
-  "buttons": 59,
+  "buttons": 64,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 192,
-  "sha": "66bbdec3a4b80446",
-  "svgs": 1,
+  "lengthBucket": 215,
+  "sha": "ee0ffbe9602297ef",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > view: superior renders + pins a digest 1`] = `
 {
-  "buttons": 69,
+  "buttons": 74,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 193,
-  "sha": "9c103a4fcc197c2f",
-  "svgs": 1,
+  "lengthBucket": 216,
+  "sha": "540839d2e00795ba",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > view: synapses renders + pins a digest 1`] = `
 {
-  "buttons": 58,
+  "buttons": 63,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 183,
-  "sha": "54d31d8420b49071",
-  "svgs": 1,
+  "lengthBucket": 205,
+  "sha": "68999acd2c8a55cd",
+  "svgs": 3,
 }
 `;
 
 exports[`brainAtlas render goldens > view: visualPathway renders + pins a digest 1`] = `
 {
-  "buttons": 64,
+  "buttons": 69,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 202,
-  "sha": "69c5606ace3edea7",
-  "svgs": 1,
+  "lengthBucket": 226,
+  "sha": "0815b9cd22feb8d4",
+  "svgs": 3,
 }
 `;

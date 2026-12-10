@@ -11958,7 +11958,7 @@ var EXTENDED_REFLECTION_PROMPTS = [
           _upToast('Downloaded sel-upstander-summary.txt', 'success'); _upAnn('Upstander summary downloaded.');
         } catch (_) { _upToast('Could not download file', 'warning'); }
       };
-      var _upUdlBtn = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + _upC('#cbd5e1'), background: _upC('#ffffff'), color: _upC('#0f172a'), fontSize: 12, fontWeight: 700, cursor: 'pointer' };
+      var _upUdlBtn = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + _upC('#cbd5e1'), background: _upC('#fff'), color: _upC('#0f172a'), fontSize: 12, fontWeight: 700, cursor: 'pointer' };
       return h('div', { className: 'us-root', style: { display: 'flex', flexDirection: 'column', height: '100%' } }, (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('upstander', h, ctx) : null), tabBar, h('div', { role: 'group', 'aria-label': __alloT('sel.upstander.read_export_aria', 'Read aloud and export Upstander summary'), style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', padding: '6px 12px 0' } }, h('button', { type: 'button', onClick: _upSpeak, style: _upUdlBtn }, '🔊 Listen'), h('button', { type: 'button', onClick: _upCopy, style: _upUdlBtn }, '📋 Copy summary'), h('button', { type: 'button', onClick: _upDownload, style: _upUdlBtn }, '⬇ Download .txt')), _upBannerEl, (upTs && activeTab !== 'practice') ? upTs.renderJump({ onOpen: function() { upd({ activeTab: 'practice', spId: '' }); } }) : null, h('div', { style: { flex: 1, overflow: 'auto' } }, content));
     }
   });

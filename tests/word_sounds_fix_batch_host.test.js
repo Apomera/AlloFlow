@@ -120,7 +120,8 @@ describe('Word Sounds XP: what the player shows is what the host credits', () =>
     handlers().handleGameScoreUpdate(40, 'Syntax Scramble');
     handlers().handleGameScoreUpdate(70, 'Syntax Scramble');
     expect(state.globalPoints).toBe(70);
-    expect(state.completedActivities.get('resource-1')).toBe(70);
+    // 674ad195a5 scopes game high scores per game: '<resource id>:<activity slug>'.
+    expect(state.completedActivities.get('resource-1:syntax-scramble')).toBe(70);
   });
 
   it('only the Word Sounds player is wired to the full-credit handler', () => {

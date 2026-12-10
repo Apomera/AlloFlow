@@ -1063,7 +1063,7 @@ const NHA_CPT_ITEMS_PART1 = [
   mk(3, '3.2', 'CPT3', 'medium', 'apply',
     'A red-top plastic tube and a gold-top SST tube both contain silica clot activator particles. How many gentle inversions are recommended for these clot-activator tubes?',
     '5 gentle inversions',
-    ['0 inversions (never invert plastic SST)', '2 gentle inversions maximum', '20 vigorous shakes'],
+    ['0 inversions', '2 gentle inversions maximum', '20 vigorous shakes'],
     'Plastic red-top and gold SST tubes contain sprayed silica clot activator that requires 5 gentle inversions to coat blood evenly and initiate uniform clotting (plain GLASS red tubes require 0 inversions).',
     ['Plain glass red tubes require 0 inversions, whereas plastic red/SST tubes need 5 inversions to mix silica activator.', 'Two inversions may leave activator unevenly distributed, causing delayed fibrin clots.', 'Twenty vigorous shakes hemolyze red blood cells and ruin chemistry panels.']),
 

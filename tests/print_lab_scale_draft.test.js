@@ -10,6 +10,8 @@ beforeAll(()=>{const exports={};new Function('exports','module',readFileSync('ve
 beforeEach(()=>{
   resetStemLab();window.StemLab.geometryWorldBuilderPure={};
   window.AlloModules={};new Function(readFileSync('printable_model_module.js','utf8'))();new Function(readFileSync('prim3d_module.js','utf8'))();
+  // The module freezes its API; Print Lab reads it at call time, so an unfrozen copy lets vi.spyOn patch it.
+  window.AlloModules.PrintableModel={...window.AlloModules.PrintableModel};
   new Function(readFileSync('stem_lab/stem_tool_printlab.js','utf8'))();
   window.__alloPrintLabPendingHandoff={schema:'alloflow-print-source/1',id:'scale-test',projectId:'scale-test',sourceTool:'geometryWorld',format:'STL',bytes:bytes(),title:'Bridge',unitMm:5,
     sourceModel:{schema:'alloflow-geometry-world-build/1',coordinateSystem:'x-right,y-up,z-depth',blocks:[{x:0,y:0,z:0,type:'wood',shape:'cube',rotation:0}]}};

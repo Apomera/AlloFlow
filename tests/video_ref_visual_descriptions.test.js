@@ -84,11 +84,14 @@ describe('VideoRef invalid description data', () => {
 
     await render();
     const fileInput = container.querySelector('input[type=file]');
-    const picker = fileInput.parentElement;
-    expect(picker.getAttribute('role')).toBe('button');
-    expect(picker.tabIndex).toBe(0);
+    // A real <button> opens the picker, so the keyboard works without extra code.
+    // The drop zone around it must not be a button too (nested controls).
+    const picker = container.querySelector('[data-video-ref-choose-file]');
+    expect(picker.tagName).toBe('BUTTON');
+    expect(picker.contains(fileInput)).toBe(false);
+    expect(fileInput.parentElement.hasAttribute('role')).toBe(false);
     const inputClick = vi.spyOn(fileInput, 'click').mockImplementation(() => {});
-    picker.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    picker.click();
     expect(inputClick).toHaveBeenCalledOnce();
     inputClick.mockRestore();
     await attachPack();

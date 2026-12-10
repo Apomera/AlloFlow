@@ -111,7 +111,10 @@ describe('exportAltFormat (real Chromium, real builders)', () => {
     expect(r.navEntries).toBe(3);
     const z = await JSZip.loadAsync(Buffer.from(r.b64, 'base64'));
     const nav = await z.file('OEBPS/nav.xhtml').async('string');
-    expect((nav.match(/<a /g) || []).length).toBe(3);
+    // 674ad195a5/fec534c0da added a separate landmarks nav (one bodymatter link); count the TOC nav only.
+    const tocNav = (nav.match(/<nav epub:type="toc"[\s\S]*?<\/nav>/) || [''])[0];
+    expect((tocNav.match(/<a /g) || []).length).toBe(3);
+    expect(nav).toMatch(/<nav epub:type="landmarks"[^>]*>[\s\S]*?<a epub:type="bodymatter" href="content\.xhtml">/);
     expect(nav).toContain('Reading Support Report');
   });
 
@@ -174,8 +177,9 @@ describe('exportAltFormat (real Chromium, real builders)', () => {
   it('counts dropped characters instead of losing them silently', async () => {
     if (guard()) return;
     // A character with no Grade-1 equivalent. Silent loss in a braille file is the failure mode.
-    const r = await driver.exportAltFormat({ html: SAMPLE_HTML.replace('Findings', 'Findings → ©'), title: 'S', format: 'brf' });
-    expect(r.droppedCharacters).toBeGreaterThan(0);
+    // fec534c0da transliterates → and © (" -> ", "(c)"), so they no longer drop; a CJK character still does.
+    const r = await driver.exportAltFormat({ html: SAMPLE_HTML.replace('Findings', 'Findings → © 中'), title: 'S', format: 'brf' });
+    expect(r.droppedCharacters).toBe(1);
     expect(r.warnings.join(' ')).toMatch(/no uncontracted-braille equivalent/);
   });
 

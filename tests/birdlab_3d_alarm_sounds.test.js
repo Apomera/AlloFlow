@@ -10,6 +10,8 @@ const { act } = React;
 const toolSource = readFileSync('stem_lab/stem_tool_birdlab.js', 'utf8');
 const componentSource = sliceBetween(toolSource, '  function BirdlabResidentStudio(', '  // ── Reduced motion CSS', { file: 'stem_tool_birdlab.js' });
 const lightNames = sliceBetween(toolSource, '  var BIRDLAB_LIGHT_NAMES', '  function birdLabCallLevel(', { file: 'stem_tool_birdlab.js' });
+// 3886848bbf: toggleSound and the call scheduler now check the app-wide mute through this helper.
+const muteHelper = sliceBetween(toolSource, '  function _birdIsGlobalMuted(', '  // Resolve beside the module', { file: 'stem_tool_birdlab.js' });
 // The real sound helpers, from the loaded module, bound under their source names.
 const soundHelpers = 'var P = window.__alloBirdLabPure, WOODLAND_CALLS = P.WOODLAND_CALLS, birdLabSoundBearing = P.soundBearing, birdLabPlaySpatialCall = P.playSpatialCall, birdLabSongCues = P.songCues, birdLabCallInterval = P.callInterval, birdLabAlarmCall = P.alarmCall;\n';
 const state = { ready: true, paused: false, camera: 'orbit', lighting: 'daylight', speed: 1, phase: 'gliding', label: 'Gliding', altitude: 6, airspeed: 8.3, wingbeat: 0, time: 12 };
@@ -19,7 +21,7 @@ function uiController() {
 }
 function uiButton(label) { return [...host.querySelectorAll('button')].find(el => el.textContent === label); }
 async function mount(load, props = {}) {
-  const View = new Function('loadBirdlab3D', lightNames + soundHelpers + componentSource + '\nreturn Birdlab3DObservatory;')(load);
+  const View = new Function('loadBirdlab3D', muteHelper + lightNames + soundHelpers + componentSource + '\nreturn Birdlab3DObservatory;')(load);
   await act(async () => root.render(React.createElement(View, { React, onBack: vi.fn(), onMenu: vi.fn(), ...props })));
   return View;
 }

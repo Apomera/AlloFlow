@@ -322,7 +322,8 @@ describe('Accessibility — what a screen reader hears matches the picture', () 
 
   it('selectors say which one is chosen; label-changing toggles carry no aria-pressed', () => {
     const eye = render({ mode: 'phenomena', phenoSub: 'eye', phenoEyeCondition: 'myopia' });
-    expect([...eye.matchAll(/<button aria-pressed="true"/g)].length).toBe(1);
+    // 7a763f7390 gave the condition buttons type="button", which now renders before aria-pressed.
+    expect([...eye.matchAll(/<button(?: type="button")? aria-pressed="true"/g)].length).toBe(1);
     const page = render({ mode: 'lenses' });
     expect(page).not.toMatch(/aria-pressed="[a-z]+"[^>]*>(Pause motion|Resume motion|Focus on experiment|Exit focus view)</);
   }, RENDER_TIMEOUT);

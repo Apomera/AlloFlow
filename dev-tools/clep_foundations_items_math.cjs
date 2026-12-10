@@ -1667,7 +1667,7 @@ const CLEP_ITEMS_MATH = [
     ],
     () => assertClose(12000 * 0.10 + (30000 - 12000) * 0.20, 4800, 0.01, 'clep-45-7')),
   item(4, '4.5', 'CL4', 'medium', 'application',
-    'In the progressive tax problem above ($4,800 tax on $30,000 taxable income), what is the taxpayer\'s EFFECTIVE average tax rate?',
+    'A simplified progressive tax system charges 10% on the first $12,000 of taxable income and 20% on taxable income ABOVE $12,000. A taxpayer with $30,000 of taxable income owes $4,800. What is the taxpayer’s EFFECTIVE average tax rate?',
     '16.0%',
     ['20.0%', '15.0%', '10.0%'],
     'Effective tax rate equals total tax divided by total taxable income: $4,800 / $30,000 = 0.16 = 16.0% (strictly below the 20% marginal rate).',

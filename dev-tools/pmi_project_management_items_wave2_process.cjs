@@ -256,8 +256,8 @@ const PMI_WAVE2_PROCESS = [
     }),
   mk(4, '4.1', 'PM3', 'advanced', 'analyze',
     'A fixed-deadline regulatory project has BAC = $300,000, EV = $120,000, AC = $150,000 (CPI = 0.80), and SPI = 0.75. Both CPI and SPI are expected to influence remaining cost to hit the hard deadline. Using EAC = AC + (BAC − EV) / (CPI × SPI), what is EAC?',
-    '$450,000 ($150,000 + $180,000 ÷ 0.60 = $150,000 + $300,000)',
-    ['$375,000 ($300,000 ÷ 0.80 using CPI alone without SPI)', '$330,000 ($150,000 + $180,000 assuming atypical variance)', '$500,000 ($300,000 ÷ 0.60 ignoring actual cost already spent)'],
+    '$450,000',
+    ['$375,000', '$330,000', '$500,000'],
     'Remaining work = BAC − EV = $300,000 − $120,000 = $180,000. Composite index CPI × SPI = 0.80 × 0.75 = 0.60. Remaining ETC = $180,000 / 0.60 = $300,000, giving EAC = $150,000 + $300,000 = $450,000.',
     ['$375,000 uses BAC / CPI only and ignores the extra crashing cost implied by SPI = 0.75.', '$330,000 assumes remaining work suddenly returns to 1.00 efficiency despite both cost and schedule lag.', '$500,000 divides full BAC by 0.60 instead of applying CPI × SPI only to remaining work (BAC − EV).'],
     () => {
@@ -334,8 +334,8 @@ const PMI_WAVE2_PROCESS = [
   // ---- 4.3 Risk Register, EMV, Reserves & Response Strategies (+6 items; 3 mathCheck) ----
   mk(4, '4.3', 'PM3', 'foundational', 'apply',
     'A project manager builds a Decision Tree comparing two cloud migration vendors: Vendor A costs $50,000 with a 20% chance of a $40,000 delay penalty; Vendor B costs $56,000 with a 5% chance of a $20,000 delay penalty. Which vendor has the LOWER total expected cost?',
-    'Vendor B at $57,000 expected cost (vs. Vendor A at $58,000)',
-    ['Vendor A at $50,000 expected cost (ignoring its $8,000 risk exposure)', 'Vendor A at $54,000 expected cost (vs. Vendor B at $57,000)', 'Vendor B at $76,000 expected cost (adding full penalty at 100% probability)'],
+    'Vendor B at $57,000 expected cost',
+    ['Vendor A at $50,000 expected cost', 'Vendor A at $54,000 expected cost', 'Vendor B at $76,000 expected cost'],
     'Expected total cost = Base Fee + EMV(Penalty): Vendor A = $50,000 + (0.20 × $40,000) = $50,000 + $8,000 = $58,000; Vendor B = $56,000 + (0.05 × $20,000) = $56,000 + $1,000 = $57,000. Vendor B saves $1,000 in expected cost.',
     ['Ignoring Vendor A\'s 20% × $40,000 = $8,000 penalty EMV understates its expected total cost.', '0.20 × $40,000 equals $8,000, not $4,000, making Vendor A\'s expected cost $58,000.', 'Adding Vendor B\'s $20,000 penalty without multiplying by 5% overstates its expected cost by $19,000.'],
     () => {
@@ -428,8 +428,8 @@ const PMI_WAVE2_PROCESS = [
     ['Abandoning active contracts without settlement creates severe legal liability and unpaid vendor claims.', 'Deleting records destroys valuable organizational knowledge and violates audit governance.', 'Continuing to spend budget after formal executive termination violates fiduciary and ethical duties.']),
   mk(4, '4.4', 'PM3', 'advanced', 'analyze',
     'In a Make-or-Buy analysis, building a custom scheduler in-house costs $48,000 upfront plus $2,000/month in maintenance, whereas licensing a SaaS scheduler costs $0 upfront plus $6,000/month. At how many months do the two options break even in total cost?',
-    '12 months (both options cost $72,000 total; in-house wins beyond 12 months)',
-    ['8 months (dividing $48,000 by $6,000/month and ignoring in-house upkeep)', '24 months (dividing $48,000 by $2,000/month and ignoring SaaS fees)', '6 months (splitting the $48,000 upfront fee by $8,000/month combined)'],
+    '12 months',
+    ['8 months', '24 months', '6 months'],
     'Setting Total Cost_Make = Total Cost_Buy: $48,000 + $2,000m = $6,000m -> $48,000 = $4,000m -> m = 12 months, where both total $72,000. Beyond 12 months, building in-house saves $4,000 per month.',
     ['Dividing $48,000 by $6,000 ignores the $2,000/month in-house maintenance cost (net monthly spread is $4,000).', 'Dividing $48,000 by $2,000 ignores the $6,000/month SaaS license fee completely.', 'Adding the two monthly rates ($8,000) instead of subtracting them ($6,000 − $2,000 = $4,000) yields the wrong horizon.'],
     () => {

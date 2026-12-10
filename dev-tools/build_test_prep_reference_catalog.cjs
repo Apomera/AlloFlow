@@ -274,6 +274,13 @@ Object.assign(catalog, {
     summary: 'The 2020 NASP professional standards include the model for comprehensive and integrated school psychological services, preparation and credentialing standards, and principles for professional ethics.',
     credibility: 'NASP developed and publishes these professional standards, making this a primary source for the association’s model and ethical expectations. State credential rules and the ETS 5403 blueprint remain separate authorities.', metadataSource: 'explicit-override',
   },
+  // The general IDEA site is cited by many packs; pin its general title so one
+  // pack's narrow topic label (RBT: "LRE, FBA & ...") cannot win the merge.
+  'https://sites.ed.gov/idea/': {
+    title: 'Individuals with Disabilities Education Act (IDEA)', organization: 'Office of Special Education Programs, U.S. Department of Education',
+    summary: 'Office of Special Education Programs, U.S. Department of Education is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.',
+    credibility: 'Office of Special Education Programs, U.S. Department of Education is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.', metadataSource: 'explicit-override',
+  },
 });
 
 const organizationByHost = {

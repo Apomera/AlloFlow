@@ -7,6 +7,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const React = require(resolve('desktop/web-app/node_modules/react'));
@@ -210,7 +211,7 @@ describe('Submission Inbox: teacher reads offline adventure reflections', () => 
   it('ships in the built modules and every mirror', () => {
     for (const name of ['view_submission_inbox_module.js', 'view_adventure_module.js']) {
       const built = readFileSync(name, 'utf8');
-      for (const mirror of ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']) {
+      for (const mirror of presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'])) {
         expect(readFileSync(resolve(mirror, name), 'utf8') === built, mirror + '/' + name).toBe(true);
       }
     }

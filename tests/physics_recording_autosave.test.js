@@ -21,8 +21,12 @@ function autosave() {
     getItem: vi.fn(() => stored),
     setItem: vi.fn((_key, value) => { stored = value; }),
   };
+  // 07ab565373: the saver reaches storage through the hub's _stemStudentStorage() (defined above the
+  // autosave block; it picks sessionStorage on shared/student devices, else window.localStorage).
+  win.localStorage = storage;
+  const studentStorage = hostSource.slice(hostSource.indexOf('function _stemStudentStorage() {'), hostSource.indexOf('function _stemIsCanvasHost()'));
   const saver = Function('window', 'document', 'localStorage',
-    hostBlock('BEEHIVE_PERSISTENCE_HELPER') + hostBlock('STEM_AUTOSAVE') + '\nreturn _createStemAutosave();'
+    studentStorage + hostBlock('BEEHIVE_PERSISTENCE_HELPER') + hostBlock('STEM_AUTOSAVE') + '\nreturn _createStemAutosave();'
   )(win, doc, storage);
   savers.push(saver);
   return { saver, storage, read: () => stored };

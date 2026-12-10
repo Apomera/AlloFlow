@@ -493,7 +493,8 @@ describe('Symbol Studio live AAC source contracts', () => {
       `dir={direction}`,
       `role='grid'`,
       `role='gridcell'`,
-      `aria-label='Sentence strip'`,
+      // 0a7ad5f051 routed the strip name through the translator (same English).
+      'aria-label={_alloW2DT("live_aac.sentence_strip", "Sentence strip")}',
       'Previous page',
       'Next page',
       'Speak sentence',
@@ -528,7 +529,8 @@ describe('Symbol Studio live AAC source contracts', () => {
     expect(restore).toContain('_alloFollowResourceLive(item)');
     // f5b045fc9 (2026-09-20): the host strips its own preservePendingAssignment flag first.
     expect(source).toContain('moduleApi.handleRestoreView(item, restoreOptions, _alloMiscHandlersDeps())');
-    expect(source).toContain(`case 'aac-board': return 'AAC Board';`);
+    // 0a7ad5f051 made the default title translatable; English fallback unchanged.
+    expect(source).toContain(`case 'aac-board': return t('common.aac_board') || 'AAC Board';`);
     expect(source).toContain(`case 'aac-board': return <Layout size={16} />;`);
   });
 });

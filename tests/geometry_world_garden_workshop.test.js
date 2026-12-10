@@ -4,7 +4,7 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url),THREE=require('../vendor/three-r128/three.min.js');
 const source=readFileSync('stem_lab/stem_tool_geometryworld.js','utf8'),ground={xMin:-12,xMax:12,zMin:-12,zMax:12,y:0,type:'grass'};
 let init;const engines=[];
-beforeAll(()=>{const a=source.indexOf('        (function initLandscape() {'),b=source.indexOf('        // Soft rim light',a);if(a<0||b<a)throw Error('Missing landscape owner');init=new Function('engine','THREE','geometryWorldSrgbColor',source.slice(a,b));});
+beforeAll(()=>{const a=source.indexOf('        (function initLandscape() {'),b=source.indexOf('        // Soft cool sky rim light',a);if(a<0||b<a)throw Error('Missing landscape owner');init=new Function('engine','THREE','geometryWorldSrgbColor',source.slice(a,b));});
 afterEach(()=>engines.splice(0).forEach(e=>e.disposeLandscape()));
 function fixture(lesson={sandbox:true},tier='saver'){
  const e={scene:new THREE.Scene(),blocks:{'0,1,0':{userData:{_measurementLayer:'student'}}},_currentLesson:lesson,_renderProfile:{tier}};

@@ -54,7 +54,10 @@ describe('Sequence Builder picture alt text', () => {
 
   it('adds the date only once the order is shown', () => {
     const host = mount('TimelineGame', timelineProps());
+    // 1f75aef80a: Reveal is two-step; the first press only asks to confirm and shows nothing yet.
     click(byLabel(host, 'timeline.game.reveal_aria'));
+    expect(Array.from(host.querySelectorAll('img')).map((img) => img.getAttribute('alt'))).not.toContain('1492: Three ships on the sea');
+    click(byLabel(host, 'timeline.game.confirm_reveal_aria'));
     const alts = Array.from(host.querySelectorAll('img')).map((img) => img.getAttribute('alt'));
     expect(alts).toContain('1492: Three ships on the sea');
     expect(alts).toContain('1620: Mayflower lands');
@@ -66,6 +69,8 @@ describe('Sequence Builder reveal then replay', () => {
     const completions = [];
     const host = mount('TimelineGame', timelineProps({ onGameComplete: (type, payload) => completions.push({ type, payload }) }));
     click(byLabel(host, 'timeline.game.reveal_aria'));
+    expect(host.textContent).not.toContain('timeline.game.answer_revealed_banner');
+    click(byLabel(host, 'timeline.game.confirm_reveal_aria')); // two-step reveal (1f75aef80a)
     expect(host.textContent).toContain('timeline.game.answer_revealed_banner');
     click(byLabel(host, 'timeline.game.reset_aria'));
     expect(host.textContent).not.toContain('timeline.game.answer_revealed_banner');

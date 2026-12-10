@@ -59,8 +59,11 @@ describe('the usage boundary is visible in the resolver UI', () => {
     // A title= attribute is invisible on touch devices and to most screen
     // reader flows; the constraint has to survive as rendered text.
     const idx = sidebarSrc.indexOf('not official certification');
-    const before = sidebarSrc.slice(Math.max(0, idx - 400), idx);
+    // The i18n wrap made the attribution line in front of it longer, so look back further,
+    // and require the text to sit inside that <p> (no </p> between).
+    const before = sidebarSrc.slice(Math.max(0, idx - 800), idx);
     expect(before).toContain('<p');
+    expect(before.slice(before.lastIndexOf('<p'))).not.toContain('</p>');
     expect(before).not.toMatch(/title=\{[^}]*$/);
   });
 

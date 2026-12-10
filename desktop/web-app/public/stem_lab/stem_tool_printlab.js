@@ -2784,8 +2784,11 @@
         if (!P3D || !plAiOn || typeof ctx.callGemini !== 'function') { announce(__alloT('stem.printlab.sr_ai_assistance_is_not_configured_manual_primitive', 'AI assistance is not configured. Manual primitive tools remain available.')); return; }
         var userInput = kind === 'refine' ? aiRefinement : aiSubject;
         if (!userInput.trim()) { announce(__alloT('stem.printlab.sr_describe_what_you_want_the_modeling_assistant_to', 'Describe what you want the modeling assistant to do.')); return; }
-        if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
-          var check = window.SelHub.safeRehearseCheck(userInput, { toolId: 'printLab_ai', onSafetyFlag: ctx.onSafetyFlag });
+        // The SEL Hub's check only exists after that hub has been opened; the shared one is always there.
+        var screenText = typeof window === 'undefined' ? null : typeof window.safeRehearseCheck === 'function' ? window.safeRehearseCheck
+          : window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function' ? window.SelHub.safeRehearseCheck : null;
+        if (screenText) {
+          var check = screenText(userInput, { toolId: 'printLab_ai', onSafetyFlag: ctx.onSafetyFlag });
           if (check && check.blocked) {
             announce(check.message || 'If you are going through a hard time, please reach out to a trusted adult or call/text 988.');
             return;

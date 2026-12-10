@@ -917,7 +917,9 @@ function _altFmtXhtmlFromHtml(html, opts) {
           el.removeAttribute(attr.name);
         } else if (name === 'src') {
           const isSafeImgData = /^data:image\/(?:png|jpeg|jpg|gif|webp|svg\+xml)(?:;charset=[^;,]+)?(?:;base64)?,/i.test(normVal);
-          if (/^(?:javascript|vbscript|file):/i.test(normVal) || (/^data:/i.test(normVal) && !isSafeImgData)) {
+          // SVG can carry script: keep it only as base64 that passes the decoder's script check.
+          const isUnsafeSvg = /^data:image\/svg\+xml/i.test(normVal) && !_altFmtDecodeDataImage(normVal);
+          if (/^(?:javascript|vbscript|file):/i.test(normVal) || (/^data:/i.test(normVal) && (!isSafeImgData || isUnsafeSvg))) {
             el.removeAttribute(attr.name);
           }
         }

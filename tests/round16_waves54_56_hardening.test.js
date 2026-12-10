@@ -9,14 +9,15 @@ import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { describe, it, expect, beforeAll } from 'vitest';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(__dirname, '..');
-const MIRROR_DIRS = [
+const MIRROR_DIRS = presentCopies([
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build',
-];
+]);
 
 function sha256(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
@@ -302,7 +303,8 @@ describe('Round 16 — Wave 56: AlloBot Privacy/Evidence, Classroom Import, Mana
     expect(bridge).toContain('SENSITIVE_AUDIT_KEY_RE');
 
     const misc = fs.readFileSync(path.join(ROOT, 'misc_handlers_module.js'), 'utf8');
-    expect(misc).toContain("localStorage.removeItem('alloflow_student_progress_summary')");
+    // Cleared via the student-aware storage helper now (07ab565373).
+    expect(misc).toContain("const st = _miscStudentStorage(); if (st) st.removeItem('alloflow_student_progress_summary');");
     expect(misc).toContain("Object.prototype.hasOwnProperty.call(vis, visitKey)");
 
     const phaseO = fs.readFileSync(path.join(ROOT, 'phase_o_misc_handlers_module.js'), 'utf8');

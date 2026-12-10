@@ -8485,11 +8485,11 @@
     "metadataSource": "pack-authored"
   },
   "https://sites.ed.gov/idea/": {
-    "title": "U.S. Department of Education IDEA — Least Restrictive Environment (LRE), FBA & Positive Behavioral Supports",
+    "title": "Individuals with Disabilities Education Act (IDEA)",
     "organization": "Office of Special Education Programs, U.S. Department of Education",
     "summary": "Office of Special Education Programs, U.S. Department of Education is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "credibility": "Office of Special Education Programs, U.S. Department of Education is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
-    "metadataSource": "pack-authored"
+    "metadataSource": "explicit-override"
   },
   "https://sites.ed.gov/idea/idea-files/qa-addressing-the-needs-of-children-with-disabilities-and-idea-discipline-provisions/": {
     "title": "Questions and Answers: Addressing the Needs of Children with Disabilities and IDEA’s Discipline Provisions (July 19, 2022) - Individuals with Disabilities Education Act",

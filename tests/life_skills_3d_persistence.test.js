@@ -10,8 +10,11 @@ describe('Life Skills 3D resume support', () => {
     const source = readFileSync(resolve(root, `life_skills_${lab}/life_skills_${lab}.html`), 'utf8');
     const publicCopy = readFileSync(resolve(root, `desktop/web-app/public/life_skills_${lab}/life_skills_${lab}.html`), 'utf8');
     expect(source).toContain(`storageKey = 'alloflow-life-${lab}-3d-progress-v1'`);
-    expect(source).toContain('window.localStorage.getItem(storageKey)');
-    expect(source).toContain('window.localStorage.setItem(storageKey');
+    // fec534c0da: progress goes through _lsProgressStore() - localStorage for teachers, sessionStorage
+    // for shared-device student/QR sessions.
+    expect(source).toContain('return isStudent ? (window.sessionStorage || null) : (window.localStorage || null);');
+    expect(source).toContain('_lsProgressStore() ? _lsProgressStore().getItem(storageKey) : null');
+    expect(source).toContain('if (_lsSt) _lsSt.setItem(storageKey');
     expect(source).toContain('done: loadDone()');
     expect(source).toContain('saveProgress();');
     expect(publicCopy).toBe(source);

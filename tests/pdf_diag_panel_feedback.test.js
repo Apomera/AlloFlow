@@ -41,7 +41,7 @@ describe('diagnostics panel feedback', () => {
     expect(p).toContain("_flash(setBundleState, '✗ Failed');");
     expect(p).toContain("_flash(setCachesState, '✓ Cleared'");
     expect(p).toContain('{copyState || (t(\'pdf_audit.diag.copy\') || \'Copy\')}');
-    expect(p).toContain("{bundleBusy ? 'Building...' : (bundleState || 'Diagnostic bundle')}");
+    expect(p).toContain("{bundleBusy ? 'Building...' : (bundleState || __t(\"pdf_audit.ui.diagnostic_bundle\", \"Diagnostic bundle\"))}"); // 0a7ad5f051 i18n
     expect(p).toContain('role="status"');
     expect(p).toContain('{panelNote}');
   });

@@ -543,9 +543,11 @@ describe('Persona persistence contracts', () => {
     expect(editorSaveContract).toContain('setGeneratedContent(nextResource)');
     expect(editorSaveContract).toContain('setHistory(prev => prev.map(item => item.id === generatedContent.id ? nextResource : item))');
     expect(workspaceSource).toContain('isTeacherMode && personaTeacherEditor && (');
-    expect(workspaceSource).toContain('onClick={savePersonaTeacherEditor}');
+    // 4486e116ec: the handler is guarded in case the host did not pass it.
+    expect(workspaceSource).toContain("onClick={() => { if (typeof savePersonaTeacherEditor === 'function') savePersonaTeacherEditor(); }}");
     expect(appSource).toContain("clearNamespace('persona_sessions')");
-    expect(workspaceSource).toContain("t('persona.resume_retention')");
+    // 4486e116ec: the workspace reads strings through its safeT wrapper.
+    expect(workspaceSource).toContain("safeT('persona.resume_retention')");
     expect(uiStrings).toContain('\"simulation_disclaimer\"');
     expect(uiStrings).toContain('\"ai_feedback\"');
   });

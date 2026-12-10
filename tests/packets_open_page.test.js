@@ -203,7 +203,7 @@ const snapshotOf = (srcdoc) => {
 describe('choosing a file', () => {
   it('says what each kind of file is, in plain words, and offers Start', async () => {
     const cases = [
-      [WORDS_FILE, 'Word Sounds practice', 'Short a', '2 questions.'],
+      [WORDS_FILE, 'Phonics and sound practice', 'Short a', '2 questions.'], // 2026-12-09: plain wording (owner)
       [CHECK_FILE, 'A check', 'Facts to 20', '3 questions.'],
       [MATH_FILE, 'Math fact practice', null, null],
       [VOCAB_FILE, 'Vocabulary practice', null, '4 questions.'],
@@ -408,7 +408,7 @@ describe('Change this file', () => {
     await p.choose(WORDS_FILE);
     p.$('change').click();
     for (let i = 0; i < 50 && p.$('change-note').hidden; i++) await wait(10);
-    expect(p.$('change-line').textContent).toBe('This browser could not hand the file over. Open Make Word Sounds practice, then press Open a file I made there and choose this file.');
+    expect(p.$('change-line').textContent).toBe('This browser could not hand the file over. Open Make phonics and sound practice, then press Open a file I made there and choose this file.');
   });
 
   it('a waiting file older than ten minutes is not given', async () => {

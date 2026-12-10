@@ -20,7 +20,7 @@ module.exports = {
     prompt: 'While developing an individualized program for a student with a learning disability, under the federal IDEA baseline, by when must postsecondary transition content begin in a student’s IEP?',
   },
   'ld5383-b1-027': {
-    prompt: 'While developing an individualized education plan for a student with a learning disability, which transition goal is based on an age-appropriate transition assessment?',
+    prompt: 'While developing an IEP for a student with a learning disability, which draft is written as a measurable postsecondary goal?',
   },
   'ld5383-b1-030': {
     prompt: 'In an inclusive class serving students with learning disabilities, a student tears worksheets after receiving a long independent assignment, and the work is then removed. Which information is most relevant to a functional hypothesis?',
@@ -114,7 +114,7 @@ module.exports = {
     prompt: 'When planning a safe, equitable, predictable learning environment, a learner crumples assignments when initial directions are unclear. Which replacement skill is most functionally equivalent?',
   },
   'ld5383-b2-033': {
-    prompt: 'When planning a safe, equitable, predictable learning environment, which acknowledgment best strengthens an expected classroom transition?',
+    prompt: 'When planning a safe, equitable, predictable learning environment, what makes an acknowledgment strengthen an expected classroom transition?',
   },
   'ld5383-b2-035': {
     answer: 'Offer bounded instructional choices among options that all target the same academic goal.',

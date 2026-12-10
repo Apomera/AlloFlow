@@ -78,7 +78,8 @@ describe('flash-card export: the options step', () => {
     run.api.handleExportFlashcards('standard');
     expect(run.files, 'nothing downloads before the choice').toHaveLength(0);
     const boxes = checkboxes();
-    expect(boxes).toHaveLength(1);
+    // d33626fc49 added an unchecked "Black & white (ink saver)" option after it.
+    expect(boxes.map((b) => [b.closest('label').textContent, b.checked])).toEqual([['Use my reading settings', true], ['Black & white (ink saver)', false]]);
     expect(boxes[0].closest('label').textContent).toBe('Use my reading settings');
     expect(boxes[0].checked).toBe(true);
     const help = document.getElementById(boxes[0].getAttribute('aria-describedby'));
@@ -90,7 +91,7 @@ describe('flash-card export: the options step', () => {
     const run = exporter(withAudio());
     run.api.handleExportFlashcards('standard');
     const boxes = checkboxes();
-    expect(boxes.map((b) => [b.closest('label').textContent, b.checked])).toEqual([['Include prepared audio', true], ['Use my reading settings', false]]);
+    expect(boxes.map((b) => [b.closest('label').textContent, b.checked])).toEqual([['Include prepared audio', true], ['Use my reading settings', false], ['Black & white (ink saver)', false]]);
   });
   it('default settings and no audio: no step, and the file has no reader CSS', () => {
     bridge();

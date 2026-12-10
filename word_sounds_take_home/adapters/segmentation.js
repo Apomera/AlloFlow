@@ -178,7 +178,7 @@ module.exports = {
     var chipEls = item.chips.map(function (chip, ci) {
       var pick = ctx.el('button', { type: 'button', class: 'primary', 'aria-pressed': 'false', 'data-seg-tile': String(ci), 'data-seg-c': String(chipSlot(ci)),
         'aria-label': ctx.fmt(L.segmentation_pick, { sound: name(ci) }), style: tileStyle(ci),
-        on: { click: function (e) { if (dragged()) return; onChip(ci, e); }, pointerdown: function (e) { dragStart(e, ci, 'tray', -1); } } });
+        on: { click: function (e) { if (dragged()) return; onChip(ci, e); }, contextmenu: function (e) { e.preventDefault(); }, pointerdown: function (e) { dragStart(e, ci, 'tray', -1); } } });
       face(pick, ci);
       var li = ctx.el('li', {}, [pick]);
       tray.appendChild(li);
@@ -200,20 +200,29 @@ module.exports = {
     var boxList = ctx.el('ol', { class: 'slots', dir: 'ltr', 'aria-label': L.segmentation_boxes, style: 'justify-content:center;margin:12px 0 0' });
     var boxEls = boxes.map(function (_, bi) {
       var btn = ctx.el('button', { type: 'button', class: 'slot', 'data-seg-box': String(bi), style: 'min-width:var(--seg-box,76px);min-height:var(--seg-box,76px);border-width:3px;border-radius:16px;font-size:1.25rem;font-weight:800',
-        on: { click: function (e) { if (dragged()) return; onBox(bi, e); }, pointerdown: function (e) { if (boxes[bi] != null) dragStart(e, boxes[bi], 'box', bi); } } });
+        on: { click: function (e) { if (dragged()) return; onBox(bi, e); }, contextmenu: function (e) { e.preventDefault(); }, pointerdown: function (e) { if (boxes[bi] != null) dragStart(e, boxes[bi], 'box', bi); } } });
       boxList.appendChild(ctx.el('li', {}, [btn]));
       return btn;
     });
-    // Dragging, with a mouse, a finger or a pen: a short move is still a tap.
+    // Dragging, with a mouse, a finger or a pen: a short move is still a tap. 2026-12-09: tiles and boxes block the
+    // browser's right-click menu, which a long press (touchpad, touch screen, pen) or a right button opened mid-drag.
     var drag = null, dragEndedAt = 0;
+    var noNative = function (ev) { if (drag) ev.preventDefault(); };
     var dragged = function () { return Date.now() - dragEndedAt < 400; };
     var dragStart = function (e, ci, from, bi) {
       if (locked() || e.isPrimary === false || (e.pointerType === 'mouse' && e.button !== 0)) return;
       drag = { ci: ci, from: from, bi: bi, x: e.clientX, y: e.clientY, src: e.currentTarget, ghost: null };
+      Array.prototype.forEach.call(doc.querySelectorAll('[data-drag-ghost]'), function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
       try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
       e.currentTarget.addEventListener('pointermove', dragMove);
       e.currentTarget.addEventListener('pointerup', dragEnd);
       e.currentTarget.addEventListener('pointercancel', dragEnd);
+      // 2026-12-09: if the tile stops hearing the press (Safari on a Mac can take it over), the page still ends the drag,
+      // so its copy never stays on screen into the next activity.
+      e.currentTarget.addEventListener('lostpointercapture', dragEnd);
+      doc.addEventListener('pointerup', dragEnd, true);
+      doc.addEventListener('pointercancel', dragEnd, true);
+      doc.addEventListener('dragstart', noNative, true);
     };
     var dragMove = function (e) {
       if (!drag) return;
@@ -224,6 +233,7 @@ module.exports = {
         var g = drag.src.cloneNode(true);
         ['data-seg-tile', 'data-seg-box', 'aria-label', 'aria-pressed'].forEach(function (a) { g.removeAttribute(a); });
         g.setAttribute('aria-hidden', 'true');
+        g.setAttribute('data-drag-ghost', '');
         var r = drag.src.getBoundingClientRect();
         g.style.cssText += ';position:fixed;margin:0;z-index:60;pointer-events:none;opacity:.92;width:' + r.width + 'px;height:' + r.height + 'px';
         doc.body.appendChild(g);
@@ -243,10 +253,14 @@ module.exports = {
       d.src.removeEventListener('pointermove', dragMove);
       d.src.removeEventListener('pointerup', dragEnd);
       d.src.removeEventListener('pointercancel', dragEnd);
+      d.src.removeEventListener('lostpointercapture', dragEnd);
+      doc.removeEventListener('pointerup', dragEnd, true);
+      doc.removeEventListener('pointercancel', dragEnd, true);
+      doc.removeEventListener('dragstart', noNative, true);
       if (!d.ghost) return; // a tap: its click does the rest
       if (d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
       dragEndedAt = Date.now();
-      var at = e.type === 'pointercancel' ? null : doc.elementFromPoint(e.clientX, e.clientY);
+      var at = (e.type !== 'pointerup' || !ctx.root.contains(d.src)) ? null : doc.elementFromPoint(e.clientX, e.clientY);
       var box = at && at.closest ? at.closest('[data-seg-box]') : null;
       var back = at && at.closest ? at.closest('[data-seg-tray]') : null;
       if (box && ctx.root.contains(box)) {
@@ -485,7 +499,7 @@ module.exports = {
     }
 
     ctx.root.appendChild(ctx.el('p', { class: 'letters', text: L.segmentation_question }));
-    ctx.root.appendChild(ctx.el('p', { class: 'muted', text: howText }));
+    ctx.root.appendChild(typeof ctx.howTo === 'function' ? ctx.howTo(howText) : ctx.el('p', { class: 'muted', text: howText }));
     ctx.root.appendChild(ctx.el('div', { class: 'row' }, [
       ctx.el('button', { type: 'button', on: { click: function () { halt(); ctx.support('questionReplays'); ctx.play(item.promptAudio); } }, text: L.hear_question }),
       ctx.el('button', { type: 'button', on: { click: function () { halt(); ctx.support('wordReplays'); ctx.play(item.wordAudio); } }, text: L.hear_word }),

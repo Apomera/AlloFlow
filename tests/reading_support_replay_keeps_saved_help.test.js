@@ -82,7 +82,8 @@ describe('the reader replays queued steps onto the saved item', () => {
     await click(host.querySelector(EDIT_HERON));
     type(host.querySelector('[data-gloss-draft] textarea'), 'A tall bird that wades in water.');
     expect(view.session.hasChanges()).toBe(true);
-    await click(byText('simplified.relevel_undo'));
+    // 7a763f7390: _simplifiedSafeT shows the English fallback when t() returns the key.
+    await click(byText('Undo re-level'));
     expect(host.querySelector('[role=alertdialog]')).toBeTruthy();
     await click(byText('Save and continue'));
     const row = view.state.history.find(item => item.id === 'adapted');

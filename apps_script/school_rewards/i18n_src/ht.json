@@ -1234,7 +1234,8 @@
     "the_awards_were_not_confirmed_92k7lf": "Atribisyon yo pa t konfime.",
     "token_15735ma": "jeton",
     "some_students_were_already_awarded_from_this_file_with_dif_1klvg4f": "Kèk elèv te deja resevwa pwen apati fichye sa a ak pwen oswa tèks diferan. Anyen pa t atribiye de fwa.",
-    "roster_csv_exceeds_the_2_mb_safety_limit_16c6kxc": "Fichye CSV lis elèv la depase limit sekirite 2 MB la."
+    "roster_csv_exceeds_the_2_mb_safety_limit_16c6kxc": "Fichye CSV lis elèv la depase limit sekirite 2 MB la.",
+    "printing_was_blocked_or_unavailable_in_this_browser_l9zl59": "Enpresyon an te bloke oswa li pa disponib nan navigatè sa a."
   },
   "patterns": {
     "1_available_16n661b": "{1} disponib",

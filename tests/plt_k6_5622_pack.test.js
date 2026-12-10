@@ -92,7 +92,8 @@ describe('Praxis PLT K–6 5622 diagnostic bank', () => {
     const answerText = pack.items.map((item) => item.choices[item.answerIndex]).join(' ');
     expect(answerText).toContain('MTSS must not delay or deny a full individual evaluation');
     expect(answerText).toContain('legitimate educational interest tied to professional responsibility');
-    expect(answerText).toContain('qualified accessible language support');
+    // 3886848bbf reworded the language-access key to "qualified translation and interpreting via official policy".
+    expect(answerText).toContain('qualified translation and interpreting via official policy');
     expect(answerText).toContain('promptly follow current mandated-reporting law and school procedure');
     expect(answerText).toContain('current viewpoint-neutral school policy');
     expect(answerText).toContain('remove an access barrier without changing the essential construct');

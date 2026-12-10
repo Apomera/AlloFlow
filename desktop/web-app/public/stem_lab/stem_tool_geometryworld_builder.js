@@ -4271,6 +4271,7 @@
       var _shelf=React.useState(function(){return readWorldShelf();}),worldShelf=_shelf[0],setWorldShelf=_shelf[1];
       var _projectName=React.useState(function(){return committedWorldTitle(window[ENGINE_KEY]);}),projectName=_projectName[0],updateProjectName=_projectName[1];
       var _saveError=React.useState(worldShelf.ok?'':worldShelf.reason),localSaveError=_saveError[0],setLocalSaveError=_saveError[1];
+      var localSaveErrorRef=React.useRef(localSaveError);
       var projectEngine=window[ENGINE_KEY];
       var committedProjectName=React.useMemo(function(){return committedWorldTitle(projectEngine);},[projectEngine,projectEngine && projectEngine._workshopProjectId,projectEngine && projectEngine._workshopSavedSignature]);
       var nameOwnerRef=React.useRef(null),namePending=projectName!==committedProjectName;
@@ -4450,7 +4451,8 @@
       function closeCoordinateSelection(){setCoordinateActive(false);setSelectionIntent('');focusPrintElement('.gwe-coordinate-selection > summary',true);}
       function focusOpenedSummary(details) {
         // The native toggle can arrive after Tab has moved into the form.
-        if (document.activeElement===document.body && workshopFocusAllowed(window[ENGINE_KEY],false,toolFocusRequest.current)) {
+        // A section reopened by a preview handoff leaves focus to that handoff.
+        if (!previewFocusPending.current && document.activeElement===document.body && workshopFocusAllowed(window[ENGINE_KEY],false,toolFocusRequest.current)) {
           details.querySelector('summary').focus({preventScroll:true});
         }
       }
@@ -4496,7 +4498,7 @@
             if(target)target.focus();
           });
         }
-        setLocalSaveError(result.ok?'':result.reason);
+        var nextSaveError=result.ok?'':result.reason;if(localSaveErrorRef.current!==nextSaveError){localSaveErrorRef.current=nextSaveError;setLocalSaveError(nextSaveError);}
         if(!result.ok){publishProjectNotice(result.reason);return;}
         if(result.empty){publishProjectNotice('Your first block starts a local draft.');return;}
         if(result.project)publishProjectNotice('Saved in this browser · '+new Date(result.project.savedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
@@ -4647,7 +4649,7 @@
       }
       var _editFieldError=React.useState(null), editFieldError=_editFieldError[0], setEditFieldError=_editFieldError[1];
       var selectionPreviewOwner=React.useRef({kind:'selection-editor'});
-      var previewReturnTarget=React.useRef(null),previewFocusRequest=React.useRef(0);
+      var previewReturnTarget=React.useRef(null),previewFocusRequest=React.useRef(0),previewFocusPending=React.useRef(0);
       React.useEffect(function(){
         if(!selectionEditPreview)return;
         previewFocusRequest.current+=1;
@@ -4784,7 +4786,9 @@
       function beginPreviewReview(){previewCameraOrigin.current=capturePreviewCamera(window[ENGINE_KEY]);var result=frameBuildPreview(ctx,selectionEditPreview,selectionPreviewOwner.current);if(!result.ok){setSelectionEditNotice(result.reason);return;}var owner=window[ENGINE_KEY],request=setToolFinderOpen(false),focusRequest=++previewFocusRequest.current;setPreviewReview(true);window.requestAnimationFrame(function(){if(focusRequest!==previewFocusRequest.current || !workshopFocusAllowed(owner,true,request))return;var review=document.querySelector('.gwe-preview-review');if(review)review.focus({preventScroll:true});});}
       function focusAfterPreview(preferNotice){
         var owner=window[ENGINE_KEY],request=toolFocusRequest.current,focusRequest=++previewFocusRequest.current,origin=previewReturnTarget.current,previousFocus=document.activeElement;
+        previewFocusPending.current=focusRequest;
         window.requestAnimationFrame(function(){
+          if(previewFocusPending.current===focusRequest)previewFocusPending.current=0;
           if(focusRequest!==previewFocusRequest.current || !workshopFocusAllowed(owner,false,request) || document.activeElement!==previousFocus && document.activeElement!==document.body)return;
           var dock=document.querySelector('.gwe-builder-dock'),target=preferNotice && dock && dock.querySelector('.gwe-edit-preview');
           if(!target && printPreparationActive)target=dock && dock.querySelector('#gwe-print-connections');

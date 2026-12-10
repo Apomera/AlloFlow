@@ -466,7 +466,8 @@ describe('LitLab exports and persistence', () => {
     const text = '<script>alert("story")</script> & <img src=x onerror="alert(1)">';
     const fixture = {title: text, theme: text, characters:[{id:'fox',name:text,description:text,color:'#7c3aed'}], lines:[{id:'l1',speaker:'fox',text,type:'dialogue'}]};
     const write = vi.fn();
-    vi.spyOn(window, 'open').mockReturnValue({document:{write,close:vi.fn()}});
+    // 674ad195a5: the script export calls document.open() before write.
+    vi.spyOn(window, 'open').mockReturnValue({document:{open:vi.fn(),write,close:vi.fn()}});
     const dialog = await openPerformance({}, fixture);
     await clickAsync(findButton(dialog, '🖨️ Script'));
     const doc = new DOMParser().parseFromString(write.mock.calls[0][0], 'text/html');

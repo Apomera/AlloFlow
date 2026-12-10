@@ -1,74 +1,456 @@
 {
-  "schema": "allo-reading-book@1",
-  "slug": "otl-905-doing-research",
-  "title": "Doing Research",
-  "description": "A modules-based approach to learning research skills that emphasizes the reflective nature of information discovery, the contextual basis for evaluating that information, and a recognition that information has value.",
-  "language": "Not specified",
-  "langCode": "und",
-  "isRtl": false,
-  "level": "6",
-  "orientation": "portrait",
-  "sourceId": "open-textbook-library",
-  "contentType": "textbook-source-card",
-  "subjects": [
-    "Student Success"
-  ],
-  "authors": [
+ "schema": "allo-reading-book@1",
+ "slug": "otl-905-doing-research",
+ "title": "Doing Research",
+ "description": "A short guide to doing research: narrowing a topic, background reading, types of sources, peer review, search strategies, and evaluating what you find. Text-only copy; images are at the original.",
+ "language": "English",
+ "langCode": "en",
+ "isRtl": false,
+ "level": "6",
+ "orientation": "portrait",
+ "sourceId": "open-textbook-library",
+ "contentType": "open-textbook-full-text",
+ "subjects": [
+  "Research skills",
+  "Information literacy"
+ ],
+ "authors": [
+  "Celia Brinkerhoff"
+ ],
+ "illustrators": [],
+ "originalAuthors": [],
+ "publisher": "Kwantlen Polytechnic University",
+ "license": "CC BY 4.0",
+ "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+ "source": {
+  "id": "open-textbook-library",
+  "name": "Kwantlen Polytechnic University",
+  "url": "https://kpu.pressbooks.pub/doingresearch/",
+  "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/doing-research",
+  "attributionUrl": "https://kpu.pressbooks.pub/doingresearch/",
+  "host": "kpu.pressbooks.pub"
+ },
+ "usagePolicy": {
+  "access": "mirrored",
+  "mirror": true,
+  "adapt": true,
+  "ai": true,
+  "commercial": true,
+  "attributionRequired": true,
+  "shareAlike": true,
+  "auditedAt": "2026-12-09",
+  "auditSource": "https://kpu.pressbooks.pub/doingresearch/",
+  "reason": "The book and every copied chapter are licensed CC BY 4.0 on the book's own website (checked chapter by chapter). Media and chapters marked as under other terms are left out. Credit the authors and keep the license. Some chapters include CC BY-SA material; if you adapt those parts, share your version under CC BY-SA."
+ },
+ "mirror": {
+  "mirroredAt": "2026-12-10T03:03:07.507Z",
+  "importer": "reading_library/import_pressbooks_full_texts.js",
+  "otlId": 905,
+  "catalogCard": {
+   "title": "Doing Research",
+   "authors": [
     "Celia Brinkerhoff - Author"
-  ],
-  "illustrators": [],
-  "originalAuthors": [],
-  "publisher": "Kwantlen Polytechnic University",
-  "license": "CC0 1.0 catalog metadata · linked title: Attribution",
-  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "source": {
+   ],
+   "publisher": "Kwantlen Polytechnic University",
+   "license": "CC0 1.0 catalog metadata · linked title: Attribution",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "contentType": "textbook-source-card",
+   "source": {
     "id": "open-textbook-library",
     "name": "Open Textbook Library",
     "url": "https://open.umn.edu/opentextbooks/textbooks/doing-research"
+   },
+   "cover": null
   },
-  "usagePolicy": {
-    "access": "link-only",
-    "mirror": false,
-    "adapt": false,
-    "ai": false,
-    "commercial": false,
-    "attributionRequired": true,
-    "shareAlike": false,
-    "auditedAt": "2026-07-25",
-    "auditSource": "https://open.umn.edu/opentextbooks/discovery",
-    "reason": "Only CC0 catalog metadata and an AlloFlow-authored summary are stored. The linked textbook remains subject to its title-level license.",
-    "metadataLicense": "CC0 1.0",
-    "linkedContentLicense": "Attribution"
-  },
-  "cover": null,
-  "audio": null,
-  "pages": [
-    {
-      "n": 1,
-      "img": null,
-      "text": "A modules-based approach to learning research skills that emphasizes the reflective nature of information discovery, the contextual basis for evaluating that information, and a recognition that information has value."
-    },
-    {
-      "n": 2,
-      "img": null,
-      "text": "Linked title license: Attribution. Copyright year: 2019."
-    },
-    {
-      "n": 3,
-      "img": null,
-      "text": "Open the official record to review formats, accessibility details, and the complete title-level license before reuse."
-    }
+  "chapters": [
+   {
+    "title": "Introduction",
+    "url": "https://kpu.pressbooks.pub/doingresearch/front-matter/introduction-2/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "1. Narrowing a Topic",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/narrowing/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "2. But Avoid Getting too Narrow",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/but-avoid-getting-too-narrow/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "3. Background Reading",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/background/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "5. Use a Library Encyclopedia or Dictionary",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/when-to-use-a-library-encyclopedia-or-dictionary/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "6. Developing Your Research Question",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/question/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "7. Types of Information Sources",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/types/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "8. What Kind of Information Do You Need?",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/need/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "9. Popular and Scholarly Articles",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/popular-and-scholarly-articles/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "10. Trade and Professional Sources",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/trade-and-professional-sources/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "11. Producing Information",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/producing-information/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "12. Understanding Peer Review",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/peer-review/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "13. Strategy #1: Start with Just the Keywords",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/keywords/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "14. Check your Bias",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/check-your-bias/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "15. Searching the Library's Collection using Summon",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/searching-the-librarys-collection/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "16. Strategy #2: Examine your Results",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/results/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "17. Creating a Search Statement",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/creating-a-search-statement/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "18. Move to a Database",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/move-to-a-database/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "19. Using Academic Search Complete",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/using-academic-search-complete/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "20. Use the Library Catalogue",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/try-the-library-catalogue/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "21. Strategy #3: Add Some Filters",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/filters/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "22. Strategy #4: Citation Tracking",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/citations/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "23. Library Research Tools and When to Use Them",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/library-research-tools-and-when-to-use-them/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "24. Put all your strategies to work",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/summing-up-part-3/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "25. Checklists",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/checklists/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "26. Question Authority",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/question-authority/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "27. Who is the author?",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/check-out-the-author/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "28. Consider Currency",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/context-matters/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "29. Check for Purpose and Accuracy",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/check-for-purpose-and-accuracy/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "31. Summing up Part 4",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/part-4-summing-up/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "32. Completion",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/completion/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   }
   ],
-  "stats": {
-    "pages": 3,
-    "words": 52
+  "leftOut": [
+   {
+    "title": "4. A Note about Wikipedia",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/a-note-about-wikipedia/",
+    "reason": "marks other terms: Video: “How to Use Wikipedia Wisely” by Civic Online Reasoning is licensed under CC BY-NC-NC 4.0."
+   },
+   {
+    "title": "30. Beyond Checklists: The SIFT Method",
+    "url": "https://kpu.pressbooks.pub/doingresearch/chapter/beyond-checklists/",
+    "reason": "marks other terms: Text adapted from Teaching Lateral Reading by Stanford History Education Group is licensed under CC BY-NC-ND 4.0."
+   }
+  ],
+  "mediaCreditsLeftOut": 8,
+  "omitted": {
+   "images": 23,
+   "media": 63,
+   "formulas": 0
   },
-  "linkedContentLicense": "Attribution",
-  "externalRecordId": "905",
-  "accessibilityFeatures": [],
-  "licenseAudit": {
-    "auditedAt": "2026-07-25",
-    "source": "https://open.umn.edu/opentextbooks/discovery",
-    "note": "Open Textbook Library records are CC0. Linked textbook content is not mirrored by this card."
+  "contentDigest": "sha256:836ede1564cd573b4aa3a0578a2c076f23b37fee8b1e2b594cf2306ebca534f3"
+ },
+ "externalRecordId": "905",
+ "readingGrade": 9.9,
+ "cover": null,
+ "audio": null,
+ "pages": [
+  {
+   "n": 1,
+   "img": null,
+   "text": "Source note: this is a text-only copy of \"Doing Research\" by Celia Brinkerhoff (Kwantlen Polytechnic University), an open textbook listed in the Open Textbook Library. It was copied on 2026-12-09 from 31 chapter pages of the book's website and is licensed under CC BY 4.0. Images, videos, interactive activities, and their credit lines were left out because they can have their own licenses. Use Open original to see them. 2 chapters were left out because they mark parts as under other terms or could not be read. If you adapt this text, credit the authors and the license. Some chapters include CC BY-SA material; if you adapt those parts, share your version under CC BY-SA.",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/"
+  },
+  {
+   "n": 2,
+   "img": null,
+   "text": "Introduction\n\nWelcome to Doing Research, KPU Library’s guide to helping you get started on your research assignment. Whether that assignment is a paper or blog post, multimedia project or poster, you will likely be expected to do some amount of research as part of completing the work. This can be daunting at first, especially if you are new to doing research at the university level, or if you are taking a class in a different discipline or field where the expectations and conventions may be unfamiliar to you.\n\nIf you feel you are already an experienced researcher, consider this guide to be a refresher.\n\nTechnical requirements: The modules work best in the most recent versions of Chrome or Firefox; Internet Explorer is not supported at this time. If you experience difficulties, check your browser version and update.\n\nA note to faculty: This guide is informed by the Association of College and Research Library’s Framework for Information Literacy for Higher Education, an approach to teaching and learning research skills through a set of integrated core concepts and knowledge practices that emphasize the reflective nature of information discovery, the understanding of how information is produced and valued, and the ethical use of information in creating new knowledge.\n\nEach module has been developed around one of these core concepts (Key Takeaways) and utilizes one or two of the knowledge practices (Learning Objectives) associated with it.\n\nFor more information about how the Framework is being implemented at KPU, please visit the Library’s Information Literacy page.\n\nSource\n\nAssociation of College and Research Libraries. (2016). Framework for Information Literacy for Higher Education. http://www.ala.org/acrl/standards/ilframework",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/front-matter/introduction-2/"
+  },
+  {
+   "n": 3,
+   "img": null,
+   "text": "Part 1. Get Started on Your Research\n\n1. Narrowing a Topic\n\nDefining your research question is a process of working from the outside in: you start with the world of all possible topics (or your assigned topic) and narrow down until you have focused your interest enough to be able to state precisely what you want to find out, instead of only what you want to “write about.”\n\nGoing through this process can be the hardest part of doing research, but once you have a question that is realistically scoped (not too broad, not too narrow) it will guide the rest of your work.\n\nThe Process of Narrowing a Topic\n\nACTIVITY: Which Topic is Narrower?\n\nNow it’s your turn. Practice thinking about narrower topics with these 3 examples. Click the arrow to show the next question.\n\nTIP: Use Some of the 5 W’s to Help Narrow Your Topic to a Searchable Question\n\nYour assignment is to write on the topic of higher education. You decide you want to write about the high cost of tuition, but that is still too broad.\n\nStart by asking some or all of the following questions.\n\nQuestion | More Specific Focus\nWho? | First year students, mature students, part-time students\nWhat? | Graduation rates, degree completion, attrition, dropout\nWhen? | Last 10 years\nWhy or how? | Financial burden, employment, student debt\n\nFrom asking these questions, you might come up with a research question like this:\n\n“How does the high cost of tuition impact the degree completion of mature college students?”\n\nSource",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/narrowing/"
+  },
+  {
+   "n": 4,
+   "img": null,
+   "text": "2. But Avoid Getting too Narrow\n\nBe careful about getting too specific with your research question. Not every question that you come up with will be searchable.\n\nFor the above question about college tuition, the important questions to ask would be who? and what? Trying to find information on the impact of rising tuition in a particular city or province will be too restrictive, and the location may, in fact, be irrelevant to the search. A large-scale study across Canada or North America would likely yield relevant information that could be useful to your question.\n\nThe bottom line is, you will be working toward a balanced research question that is specific enough to guide you in your research, but not too restrictive.\n\nACTIVITY: Find the balanced topic\n\nNow it’s your turn. Practice thinking about balanced topics with these 3 examples. Click the arrow to show the next question.",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/but-avoid-getting-too-narrow/"
+  },
+  {
+   "n": 5,
+   "img": null,
+   "text": "3. Background Reading\n\nAs you are exploring your topic and figuring out ways to narrow it down to a searchable question, it is a good idea to do some initial reading. For one thing, you might not know much about your topic yet. For another, such reading will help you learn the terms used by professionals and scholars who have studied your narrower topic. Those terms might become your keywords or search terms later on, so keep them in mind.\n\nGetting Your Words Right\n\nIt’s important to understand that the search terms you use will have a direct correlation with the kinds of sources you find. And spending some time early on in your research learning relevant terms will save you time later on.\n\nFor instance, if you were going to do research about the risk of bird flu to humans, initial background reading would teach you that professionals and scholars usually use the term avian influenza instead of bird flu when they write about it. (Often, they also use H1N1 or H1N9 to identify the strain.) If you didn’t learn that you would miss the kinds of sources you will eventually need for your assignment.\n\nTake a look at the Google search results using the terms “bird flu” and human risk vs. “avian influenza” and human risk. Compare the kinds of sources listed.\n\n(Click on the thumbnail image for a larger view. Use your browser’s back-button to return to the page.)\n\nIf you were to follow the linked results, you would see that the sources on the right come from government agencies and scientific journals, whereas the sources on the left come from news outlets or consumer health websites.",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/background/"
+  },
+  {
+   "n": 6,
+   "img": null,
+   "text": "5. Use a Library Encyclopedia or Dictionary\n\nAlthough you will likely start your background reading with a quick Google search, you should visit the library and its collection of reference materials early in your research. The library has access to many encyclopedias, dictionaries, and handbooks, both in print and online.\n\nEncyclopedias and handbooks will provide:\n\n• A broad overview of your topic\n\n• Sub-topics and related issues\n\n• Controversies and criticism\n\n• Key thinkers or researchers in the area\n\n• References, recommended articles, and links to further reading\n\nDictionaries will offer a definition of your term and related terms that will be important as you develop your search strategy.\n\nFrom the Research Help guide linked on the library’s homepage, you can find several of the library’s reference collections listed on the Find Background Information page. Many subject-specific reference books can also be found on the various subject guides.\n\nYou can also access all of the library’s reference books from your Summon search by focussing your results using the “reference” filter. Recall that Summon is the default search box on the library’s homepage.\n\nACTIVITY: Watch, think and learn\n\nThe following short video from KPU Library demonstrates how to locate a source for background information using the library’s Summon search.\n\nACTIVITY: Use an encyclopedia article\n\nThe article below is from the Encyclopaedic Dictionary of Psychology and was found using the library’s Summon search tool.\n\nClick on the purple question marks to explore how an encylopedia can be useful at this stage of your research.\n\n(Use Fullscreen to maximize the image, and your Esc button when finished.)\n\nAfter this background work, you are now ready to start developing the research question you will try to answer for your assignment.\n\nSources\n\nImage: “Library” by geralt. Figure 1.4 The reference collection. Image by geralt.\n\nWaller, G. (2006). Eating disorders. In G. Davey (Ed.), Encyclopaedic Dictionary of Psychology. Routledge. https://search-credoreference-com.ezproxy.kpu.ca:2443/content/entry/hodderdpsyc/eating_disorders/0",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/when-to-use-a-library-encyclopedia-or-dictionary/"
+  },
+  {
+   "n": 7,
+   "img": null,
+   "text": "6. Developing Your Research Question\n\nBy now, it should be clear that finding a research question is a process of exploration and refining: exploring a topic will lead to developing a question, and further refinement will help you to focus that question to something that is not too broad and not too narrow.\n\nACTIVITY: Watch, Think, and Learn\n\nTake a minute to watch this short video on how to develop a research topic. Think about the steps the student takes starting from a wide open topic, to something too narrow, and finally, to finding a balanced topic that is searchable.\n\nSteps for Developing a Research Question\n\nThe steps for developing a research question, listed below, can help you organize your thoughts.\n\nStep 1: Pick a topic (or consider the one assigned to you).\n\nStep 2: Write a narrower topic that is related to the first.\n\nStep 4: Do some background reading, using the Library’s reference books. Do some initial research in a library database.\n\nStep 5: Readjust your topic if you get too few, or too many, search results.\n\nStep 6: List some potential questions that could logically be asked in relation to the narrow topic.\n\nACTIVITY: Summing up Module 1\n\nResearch is a process of strategic exploration, one that begins with learning how to ask the right question.\n\nWell done! You have completed the text and activity portion of Part 1 Getting Started on your Research. You are welcome to review any part of this module at any time.\n\nSource",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/question/"
+  },
+  {
+   "n": 8,
+   "img": null,
+   "text": "Part 2. Recognize Types of Information\n\n7. Types of Information Sources\n\nConsider a topic such as the safety of genetically modified food. Wading into this large and controversial area, you will quickly discover that information about it comes from a wide range of sources:\n\n• Blogs and opinion pieces\n\n• Natural medicine and consumer health sites\n\n• Scientific research articles\n\n• Government and NGO sites\n\n• Books, newspapers, and magazine articles\n\nEach of these types of sources has different content, written by people with varying levels of expertise, and written for different audiences. And each of these types of sources will have a different value for you, depending on the context and requirements of your research need. Some assignments will require that you use scholarly, academic sources that have to undergo a lengthy editorial process and therefore take longer to appear. Other assignments may allow you to use less formal, popular sources of information that may be more timely.\n\nTypes of information sources | Description\nSocial media | real-time, opinion, commentary, general audience\nWebsite | possible commercial purposes, opinion, general audience\nNewspapers, news sites | up-to-date current events, editorial opinion, commentary, general audience\nMagazines | current events, topics of interest to general audience\nGovernment/NGO | reports, standards, statistics, more targeted audience\nScholarly article | new research by scholars for other scholars, expert audience\nScholarly book | in-depth coverage of a topic by expert/experts, targeted audience\nEncyclopedia, Wikipedia | overview, background information, general audience\n\nSources\n\nAll images above are from The Noun Project and are licensed under CC BY 3.0 US.\n\n“Social Media” by Petai Jantrapoon\n\n“world wide web” by Wilson Joseph\n\n“Newspaper” by Kick\n\n“Magazine” by nareerat jaikaew\n\n“Government” by lathiif studio\n\n“Research” by Tanuj Abraham\n\n“Book” by Bertama Graphic\n\n“Encyclopedia” by Komkrit Noenpoempisut",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/types/"
+  },
+  {
+   "n": 9,
+   "img": null,
+   "text": "8. What Kind of Information Do You Need?\n\nClick the arrows below to learn about which types of information sources best meet various research needs.\n\nACTIVITY: Match the resource with the research need\n\nThink about which kind of resource would be best suited for each question.",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/need/"
+  },
+  {
+   "n": 10,
+   "img": null,
+   "text": "9. Popular and Scholarly Articles\n\nFor some of your research assignments, you will be expected to use “scholarly” articles. These may be called “academic” or “journal” articles, or more specifically, “peer reviewed” articles. In a later tutorial we will learn how to focus your searches in order to find these.\n\nFor now, it is useful to learn to recognize the difference between these types of publications so that whether you are searching in a library resource or on Google, you will be able to make some judgment about the kind of information source you are looking at and whether it will be appropriate for your assignment.\n\nActivity: Click through the slides\n\nACTIVITY: Watch, think and learn\n\nThe following short video describes what a scholarly or peer reviewed article is, and how to distinguish it from other types of information.\n\nSource:\n\n“Scholarly Journal Articles” from KPU Library, is licensed under CC0.",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/popular-and-scholarly-articles/"
+  },
+  {
+   "n": 11,
+   "img": null,
+   "text": "10. Trade and Professional Sources\n\nDepending on your area of study, you may also be asked to consider a third type of publication that is written for professionals and people within a particular field of work. These articles target a specialized audience, may report on primary research but from an applied or summary perspective, and may have advertisements of interest to people in that profession.\n\nIn Summon and some of the library’s article databases, these publications will be called “trade publication” or “magazines”.\n\nActivity: Examine the following sources to find out what a trade publication is.\n\n(Use + to maximize each image.)",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/trade-and-professional-sources/"
+  },
+  {
+   "n": 12,
+   "img": null,
+   "text": "11. Producing Information\n\nThe process of information creation follows a timeline. As soon as an event occurs, social media and online news sources are the first to provide coverage. Magazines and newspapers will follow shortly after, and journal articles and books take even longer to get published.\n\nKnowing this will be important in your research: if you choose a very recent event to write about, you will likely not find information about it in a book or scholarly article. You may, however, need to expand your topic to look for a similar or related event, or broader treatment of the subject, to find sources that you can still use to support your writing.\n\nACTIVITY: Watch, think and learn\n\nThe short video below illustrates how understanding this timeline can help you better know what kinds of sources will be available for your topic and whether they will be suitable for your assignment.\n\nACTIVITY: Explore the timeline\n\nThe following timeline details how the media covered an important news event in 2012. (Maximize the screen for best viewing and use Esc button when finished.)\n\nSources",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/producing-information/"
+  },
+  {
+   "n": 13,
+   "img": null,
+   "text": "12. Understanding Peer Review\n\nYour assignment may require that you include information from “peer reviewed” articles. These articles are published in scholarly or academic journals after they have gone through a lengthy editorial process which usually involves the author making many revisions. The reviewers themselves are experts in the same field, and judge the strength of the article on the originality of the research, the methods used, and the validity of findings. The highest standard of peer review is “double-blind,” meaning that both the identity of the authors as well as the reviewers are kept anonymous in order to ensure that bias and subjectivity do not influence the process.\n\nBut be careful! Not all of the content in an academic journal is subject to peer review. There may be other content such as letters, opinion pieces, and book reviews that have been edited, but not necessarily gone through a formal peer review process.\n\nACTIVITY: Watch, Listen, and Learn\n\nThe following KPU Library video describes the process of peer review.\n\nACTIVITY: Summarize The Peer Review Process\n\nBut how can you, the researcher, recognize a peer reviewed article?\n\nFortunately, the library’s Summon search and most of our databases have a filter or limit which will help you find the right type of information. Various databases will use different terms: look for “academic” or “scholarly” or “peer reviewed.”\n\nThere are other clues you can look for.\n\nTip: Clues to Help You Decide if it is Peer Reviewed\n\nAuthor’s credentials and affiliations | Look for the author’s degrees, as well as the university or research institution they are affiliated with.\nReferences | Any peer reviewed article will have a lengthy list of sources used by the author.\nSubmission guidelines | Somewhere on the journal’s homepage will be a link for submitting an article for review. You may have to dig around a little!\nJournal publisher | Is the journal published by a scholarly society? A university press?\n\nACTIVITY: Summing Up Module 2\n\nPick the correct statement.\n\nInformation creation is a process that results in a variety of formats and delivery modes, each having a different value in a given context.\n\nWell done! You have completed the text and activity portion of Part 2 Recognizing Types of Information. You are welcome to review any part of this module at any time.\n\nSource:",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/peer-review/"
+  },
+  {
+   "n": 14,
+   "img": null,
+   "text": "Part 3. Develop your Search Strategy\n\n13. Strategy #1: Start with Just the Keywords\n\nThe first strategy in effective research is to start with a basic keyword search of your topic. Keep the focus on just the main concepts, or keywords, of your question. Typing a complete sentence or question into a search box, whether you are in Google or one of the library’s research tools, will not give you as comprehensive or relevant results as just entering the two or three keywords that best reflect your question.\n\nSee what happens when you enter your search question, in natural language, directly into the library’s Summon search:\n\nThe question is “Should vaccinations be mandatory for school-aged children?”\n\n(Click on the thumbnail for a larger view. Use the back button in your browser to return to the page.)\n\nOnly a little over 1,000 results come back, which is not as many as you might expect considering that Summon searches everything the library has in its collection. Furthermore, the results are rather evenly split between journal articles and books.\n\nNow, repeat the search again, but with just the keywords that are central to the question you are researching. With the question “Should vaccinations be mandatory for school-aged children?” Removing the non-essential words in the question (should, be, for school-aged) would leave you with the keyword’s vaccinations, mandatory, and children.\n\nThe search below was done using vaccinations mandatory children.\n\n(Click on the thumbnail for a larger view. Use the back button in your browser to return to the page.)\n\nThis search results in over 15,000 items, with many more journal articles. That’s because in the first search, Summon is looking for items in which ALL of the words of the search query are present. In the second search, only those three terms need to occur in the results. Furthermore, the words left out of the question are not essential to the overall strategy of the query.\n\nNote that other keywords, such as immunization, are also used in the results.\n\nActivity: Find the Keywords",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/keywords/"
+  },
+  {
+   "n": 15,
+   "img": null,
+   "text": "14. Check your Bias\n\nWhen thinking about researching your topic, be aware of confirmation bias, the tendency that most of us have to look for information that supports what we already believe to be true. This bias can lead us to ignore evidence or information that contradicts our own assumptions and to perhaps even make inferences about causal relationships where there may not be any. Confirmation bias is especially significant in highly-contested, hot-button issues that we feel strongly about. It may also be amplified by the sources we choose to get our news from.\n\nWhen turning to Google or a library database for information, it is important to frame your questions objectively and without bias so that your search results are not merely confirming what you already believe to be true. Avoid any search words which may lead to a bias in the results; negative, positive, benefits, harms, and so on, could skew results in favour of one side or perspective.\n\nAnd even the words themselves you choose can be inherently biased. Consider the difference between anti-vax and vaccine hesitant, similar terms that correspond to two very different groups of people. Searching with one or the other will bring you different results.\n\nRemember, you are searching for a balanced treatment of the topic.\n\nActivity: Examine the first few search results\n\nClick the purple question marks in the following screenshot to examine the first few search results from the question: “Why the minimum wage should not be raised.”\n\n(Expand to fullscreen if you need to; use the ESC to exit.)\n\nA better search would be minimum wage AND unemployment or any other concept you wish to investigate in relation to minimum wage, for example, poverty or families. You should see a mixed set of results coming from mainstream media and organizations from across the political spectrum.\n\nSource\n\nConfirmation bias by Wikipedia, The Free Encyclopedia is licensed under CC BY-SA 3.0.",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/check-your-bias/"
+  },
+  {
+   "n": 16,
+   "img": null,
+   "text": "15. Searching the Library's Collection using Summon\n\nMost libraries now employ what is called a discovery layer. You might think of this as a search engine for the library’s entire collection. At KPU Library, our discovery layer is called Summon, and you have probably already used it if you’ve done any research at all.\n\nSummon is a great place to start your research. Using a few well-chosen keywords will bring back thousands of results, and then you will need to use various tools to narrow your search to more precise and relevant results.\n\nACTIVITY: Watch, think and learn\n\nThe following short video demonstrates the Summon search interface.\n\nREVIEW: What are some key features of Summon?\n\nSource:\n\nVideo: “Summon Search” is by KPU Library.",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/searching-the-librarys-collection/"
+  },
+  {
+   "n": 17,
+   "img": null,
+   "text": "16. Strategy #2: Examine your Results\n\nIn the previous section we looked at search results using the library’s Summon search tool and found a range of items coming from scholarly journal articles, books and ebooks, newspapers, and more.\n\nIf you were to examine just a few of the top results, you would quickly see related and more specific terms that might help in subsequent searches. For example, vaccine exemption and vaccine hesitancy provide slightly different perspectives on the topic and correspond to different disciplinary approaches. Articles about vaccine exemption would examine the issue from a legal perspective (an individual’s right vs. population health). Articles about vaccine hesitancy might examine the issue from a philosophical or psychological perspective (opinions, trust in government, or misinformation). Similarly, you might find additional synonyms or alternate terms (immunization, herd immunity) that will help make your searches more complete.\n\nAs a researcher, asking yourself how these narrower and alternate terms relate to what you want to find out will be an important part of your search strategy.\n\nTip: Results Ranked by Relevance Summon and most of the library’s databases will return search results ranked in order of relevance. After performing a search, always examine closely the top few items for more precise search terms, synonyms, or other related pieces that you might add to the next search.",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/results/"
+  },
+  {
+   "n": 18,
+   "img": null,
+   "text": "17. Creating a Search Statement\n\nOnce you have identified the important key words and any related or similar terms that describe your research question, it is useful to understand a bit about how to combine them in order to get a relevant and focused set of results. Both Summon and most library databases allow for a set of operators, or specific words and symbols, that indicate how you want your search to be run. This is sometimes known as a search statement.\n\nEmploying even just one or two of these operators will vastly improve you results beyond just merely throwing in one or two keywords.\n\nBoolean operators\n\nAND | OR | NOT\nUsing AND will narrow your search results by combining all the keywords and phrases in your search statement. The more words you combine with AND, the fewer results you will find. | Using OR will broaden your search results by retrieving sources that contain at least one term. This operator is useful when there are alternative or related terms you need to use in your search. The more words you combine with OR, the larger the number of results you will find. | Using NOT will narrow your search results by retrieving search results that contain a particular keyword but not the other(s). NOT excludes the search term directly following it.\nexample: children AND poverty; All results must contain both the words children and poverty. | example: wage OR income; Results will contain either or both of the terms. | example: dance NOT ballet; All results will contain the term dance, but not the term ballet.\n\nPhrase searching\n\nTo find an exact phrase use quotation marks to exclude results that do not contain the exact phrase. For example, using quotation marks around “social media” will find results containing the exact phrase (the words social and media next to each other). Without quotation marks, the database finds the word social and the word media separately, and you will get search results about social relationships portrayed in media, and other unrelated topics.\n\nThis is also useful when searching for an author’s name (e.g. “George Orwell”), and article, book or film titles, (e.g. “Brave New World”).\n\nParentheses and nesting\n\nUse parentheses or brackets to group keywords joined by OR, in order to include synonyms or related terms. The database will search for what is grouped inside the parentheses first.\n\nExample: (young adults OR adolescents) AND gaming\n\nBy using parentheses, you can ask a search engine to perform several Boolean searches at the same time. It will first perform the search enclosed in parentheses before moving on to the other search terms. This is called nesting.\n\nExample: (obesity OR overweight) AND (young adults OR adolescents) AND women",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/creating-a-search-statement/"
+  },
+  {
+   "n": 19,
+   "img": null,
+   "text": "Truncation and wildcards\n\nBroaden your search results by using a truncation symbol that allows you to search for alternate word endings. The asterisk * is the most common symbol, but check the help option in a database to see which symbol to use.\n\nExample: searching for statistic* will return results with the following words: statistic, statistics, statistical\n\nWildcards also increase your search results by including words with different spellings. Wildcard symbols vary by database so check the help option to see which one to use.\n\nExample: searching for wom?n will return results for woman or women. Searching for labo?r will return results for both labor or labour",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/creating-a-search-statement/"
+  },
+  {
+   "n": 20,
+   "img": null,
+   "text": "18. Move to a Database\n\nMoving your research over to one of the library’s databases will bring a more focussed set of results.\n\nOur earlier keyword search showed us that vaccine hesitancy might be a useful concept for finding information about what motivates some people to refuse vaccinations for their children. Doing a search with the term “vaccine hesitancy” in Academic Search Complete, the library’s largest multi-disciplinary database, yields the following results.\n\n(Click on the thumbnail for a larger view. Use your browser back button when finished).\n\nThe majority of articles using the term “vaccine hesitancy” come from academic journals, indicating that it is a concept or term used by researchers or scholars in a variety of fields, but not so much in the popular or mainstream press. A close look at the subject terms also provides an indication of how the results are focussed: some will concentrate on public health, others on parental attitudes, and others on immunization more generally. This kind of strategy tells you how the issue is approached by different perspectives, and what might be most relevant for your own research.\n\nSee this page for a list of article databases the library subscribes to.",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/move-to-a-database/"
+  },
+  {
+   "n": 21,
+   "img": null,
+   "text": "19. Using Academic Search Complete\n\nThe Library subscribes to more than 200 databases. Some of these are subject specific, and some are multi-disciplinary. Over time you will learn to use those databases most relevant to your field of study, but a good place to explore how you can search with more precision for academic and peer reviewed articles, is with a large database such as Academic Search Complete. You will be searching the contents of over 6,000 journal titles, and using the powerful tools within the database to refine your results.\n\nACTIVITY: Watch, Listen, and Learn\n\nNew to database searching? Watch this short KPU Library video on how to build a search, and the tools that will help you manage your results.\n\nSUMMARIZE: Review the key features of Academic Search Complete database\n\nSource\n\nVideo: “Using Academic Search Complete” is by KPU Library.",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/using-academic-search-complete/"
+  },
+  {
+   "n": 22,
+   "img": null,
+   "text": "20. Use the Library Catalogue\n\nA search of the library catalogue will yield books/ebooks, as well as videos in the collection. Again, results are ranked by relevance. Examining the first few items in the list will give you further ideas for searching. You may find books whose entire contents will be useful to your search, or you may find edited works, with a single chapter relevant to your topic.\n\nACTIVITY: Watch, Listen, and Learn\n\nThe following brief video from KPU Library introduces you to searching the library catalogue, including using subject terms and filters.\n\nYou can access the library catalogue directly by selecting it from the library’s homepage, above the Summon search box.\n\nACTIVITY: Analyze the Details of a Book\n\nThe image below was taken from the catalogue record for a book on vaccines and children.\n\nClick on the purple question marks to see what kind of information about an item is available in the catalogue. Use this to further inform your search.\n\n(Use Fullscreen for an expanded view and your keyboard’s ESC button when finished.)\n\nSource",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/try-the-library-catalogue/"
+  },
+  {
+   "n": 23,
+   "img": null,
+   "text": "21. Strategy #3: Add Some Filters\n\nAn effective search strategy makes use of the specialized features within the library’s search tools to focus on the kinds of resources you need. Summon, library databases, and the catalogue have features called filters or limits that allow you to further refine your results list in a few ways.\n\nRecall in the second module you were introduced to the idea that information comes in a variety of sources; part of your strategy should be to ensure you are getting the content you need. Does your assignment require that you use only certain kinds of sources? Is there a date restriction? Can you use a video?\n\nTip: Use a filter or limit\n\nAfter an initial search, look for these tools to further refine your search\n\nWhat do you need? | Filter/Limit\nScholarly journal? book/e-book? newspaper article? video? | Content type or source\nRecent? last 10 years? | Publication date\nFocussed on a specific subject | Subject headings, discipline, or topic\n\nACTIVITY: Selecting the Best Limits\n\nClick on the arrows to answer the 4 questions below.",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/filters/"
+  },
+  {
+   "n": 24,
+   "img": null,
+   "text": "22. Strategy #4: Citation Tracking\n\nA final strategy for finding more sources to support your writing is to examine the works cited by the authors of the sources you find.\n\nConsider that scholarship is a conversation among researchers on a particular subject, with everyone offering evidence, theories, and criticism to advance what is known and what may not be known about a topic. Your task is to understand what connections are being made between these viewpoints, how you will integrate them in your own work, and what conclusions or advances you might be able to add.\n\nIn practical terms, as a researcher, this means paying attention to the reference lists or bibliographies of the works you find in your initial searching. This is known as citation tracking and is an important strategy to use to find additional resources.\n\nThere are a couple of ways to do this:\n\n1. Follow the authors and works mentioned in the introduction or literature review section of your first article\n\n2. Use the links that Summon, library databases, and sometimes Google Scholar provide to locate any articles that cite your article, as well as other recommended or related works. Look for: Cited By, Recommended, or Related articles\n\nACTIVITY: Click on the Hotspots\n\nThe image below is taken from the introduction of an article on populism, found in one of the library’s databases. Click on the purple question marks to view details from the article record.\n\n(Use Fullscreen to expand and your keyboard’s Esc button when finished.)\n\nSources\n\nImage: “Citation circle” adapted by author from original 905513.\n\nArticle: Moffitt, B., & Tormey, S. (2014). Rethinking populism: politics, mediatisation and political style. Political Studies, 62(2), 381–397. https://doi.org/10.1111/1467-9248.12032",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/citations/"
+  },
+  {
+   "n": 25,
+   "img": null,
+   "text": "23. Library Research Tools and When to Use Them\n\nThroughout this module, we have referred to various library research tools, but we have not discussed when to use them. Learning which tools to use at the various stages of your research is also another strategy for finding the sources best suited to your assignment, and will decrease the amount of time you spend looking. List of tools below:\n\nSummon\n\nWhat’s in it? Everything the library has in its collection:\n\n• books/ebooks\n\n• journal/magazine/newspaper articles\n\n• government documents\n\n• reference books\n\n• videos\n\nWhen should I use it? Start here when you are new to your topic or assignment. Summon is great for seeing the breadth of what is available on your subject.\n\nCatalogue\n\nWhat’s in it? Almost everything the library has in its collection, except articles\n\n• books/ebooks,\n\n• government documents\n\n• videos\n\nWhen should I use it? Use this when you know you are looking for a book or ebook, or when you are looking for a specific title. You will NOT find journal articles here. The catalogue does not have the full-text of items, but many books will have a table of contents.\n\nArticle Database\n\nWhat’s in it? Specialized or multi-disciplinary\n\n• peer reviewed journal articles\n\n• some trade/professional publications\n\n• some newspapers\n\nWhen should I use it? Use a database when you know you need peer reviewed journal content. Learn which databases are focused on particular subjects.\n\nGoogle Scholar\n\nWhat’s in it?\n\n• scholarly journals articles\n\n• conference proceedings\n\n• research/government publications\n\nWhen should I use it? While not technically a library tool, Google Scholar with its Library Links feature will bring you results from beyond the library’s collection as well as subscribed content. Ask us how to enable this feature. NEVER pay for articles!\n\nTool | What’s in it? | When should I use it?\nSummon | Everything the library has in its collection: books/ebooks; journal/magazine/newspaper articles; government documents; reference books; videos | Start here when you are new to your topic or assignment. Summon is great for seeing the breadth of what is available on your subject.\nCatalogue | Almost everything the library has in its collection, except articles; books/ebooks, government documents; videos | Use this when you know you are looking for a book or ebook, or when you are looking for a specific title. You will NOT find journal articles here. The catalogue does not have the full-text of items, but many books will have a table of contents.\nArticle Database | Specialized or multi-disciplinary; peer reviewed journal articles; some trade/professional publications; some newspapers | Use a database when you know you need peer reviewed journal content. Learn which databases are focused on particular subjects.\nGoogle Scholar | scholarly journals articles; conference proceedings; research/government publications | While not technically a library tool, Google Scholar with its Library Links feature will bring you results from beyond the library’s collection as well as subscribed content. Ask us how to enable this feature. NEVER pay for articles!",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/library-research-tools-and-when-to-use-them/"
+  },
+  {
+   "n": 26,
+   "img": null,
+   "text": "ACTIVITY: Which Research Tool is Best?\n\nPick which tool would best serve the research need. Click the arrow to answer the next question.",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/library-research-tools-and-when-to-use-them/"
+  },
+  {
+   "n": 27,
+   "img": null,
+   "text": "24. Put all your strategies to work\n\nACTIVITY: Summing up Module 3\n\nPick the correct statements.\n\nResearch is a circular process that involves asking questions whose answers will lead to revised questions or new lines of inquiry.\n\nWell done! You have completed the text and activity portion of Part 3 Developing your Search Strategy. You are welcome to review any part of this module at any time.",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/summing-up-part-3/"
+  },
+  {
+   "n": 28,
+   "img": null,
+   "text": "Part 4. Evaluate your Sources\n\n25. Checklists\n\nThere are many checklists available to help guide you through this critical process of evaluating your sources; you may have heard of the CRA(A)P test, RADAR, Rate my Source, or something similar. All of these lists are really just devices to help novice researchers remember the criteria by which they should evaluate the information they find.\n\nBeyond checking that your source satisfies some of the criteria suggested below, your search should also involve digging a little deeper. What can you learn from a Google search about the site, author, or publisher?\n\nThe following list is meant to be a starting point for you to develop your own internalized set of questions.\n\nClick the arrows below.",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/checklists/"
+  },
+  {
+   "n": 29,
+   "img": null,
+   "text": "26. Question Authority\n\nIn terms of evaluating a source of information, the expertise or credibility of its author is extremely important. This is the case not only for your university assignments, but also your personal information needs; in general, we want to know that our sources are reliable and our information sound.\n\nBut this idea of authority can be complicated. Within the academic publishing world, determining someone’s expertise is somewhat straightforward in that advanced degrees, a publishing record, and an affiliation with an institution of higher learning or research are the conventional indicators of authority.\n\nOutside of the scholarly community, there are other indicators of an author’s credibility; other communities may recognize authority or expertise by means of specific credentials or practical experience. For example, we generally rely on articles in the mainstream press because professional journalists are supposed to abide by a code of ethics and have a lengthy publishing record.\n\nWhen it comes to verifying an author’s credibility within the scholarly literature, library research tools can help us to make a quick determination of authority. Recall that in the last module we looked at using the scholarly or peer reviewed limits in Summon and library databases to find results that are published in academic journals.\n\nBut looking a little more closely at the author and the journal, and perhaps doing some quick Google searching, can help us to make a better decision about the author’s expertise in a particular area. Having an advanced degree in theoretical physics does not necessarily make someone an expert in evolutionary biology.",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/question-authority/"
+  },
+  {
+   "n": 30,
+   "img": null,
+   "text": "27. Who is the author?\n\nACTIVITY: Check the Authors\n\nTake a look at the following record for an article from the library’s Academic Search Complete database. Click on the purple question marks to see how an article record can provide you with clues as to the authors’ credibility.\n\n(Use Fullscreen to expand and your keyboard’s Esc button when finished.)\n\nTip: Go one step further\n\nGoing a step further to search for your author on Google Scholar will lead to their publication record. What else have they written?\n\nYou might also do a quick Google search for the journal’s homepage. Look for author submission guidelines where a peer review process should be described, as well as the scope and aim of the journal.",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/check-out-the-author/"
+  },
+  {
+   "n": 31,
+   "img": null,
+   "text": "28. Consider Currency\n\nTo evaluate the currency of your information source, you will first need to know the requirements of your assignment. You may be able to use older sources, or you may need to look for current information. Currency is also somewhat discipline or topic dependent; research in history or literature may involve using sources older than 10 years but in the sciences and technology, up-to-date information can be extremely important.\n\nAnd sometimes, our research may involve examining a change in thinking or perspective over time, in which case you may need a variety of sources spanning a certain period.\n\nLearn to ask the following kinds of questions:\n\n• What is the publication or copyright date?\n\n• Is it a reprint of a previous work? a new edition or revision?\n\n• Is there newer information available on the topic?\n\n• How might ideas and perspectives have changed since the work was published?\n\nACTIVITY: Decide Whether the Following Sources are Current Enough for the Topic\n\nChose the correct answer. Click the arrow to answer all 3 questions. (Maximize the image by clicking the plus +.)",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/context-matters/"
+  },
+  {
+   "n": 32,
+   "img": null,
+   "text": "29. Check for Purpose and Accuracy\n\nMaking some judgment as to the purpose of your source will also help you determine whether the information it contains is accurate. Asking why something has been published, what overall purpose its author had in creating and sharing it, is part of the critical assessment you will need to do in order to decide whether you should use it for your research.\n\nFor peer reviewed journal articles, books published by scholarly or professional publishers, government reports, and stories from mainstream news outlets, you can be fairly confident that the purpose behind such publications is to provide unbiased information or to contribute to knowledge about a certain topic. A large part of a formal review process includes careful fact-checking by the reviewers.\n\nBut evaluating sources from your Google search requires close scrutiny. Ask why a website exists. Are the authors or creators likely to be using unbiased information? Might they be motivated to spread inaccuracies or misinformation? What evidence do they use to support their claims?\n\nACTIVITY: Watch, Think, and Learn\n\nTake a few minutes to watch this short video from KPU Library on how to evaluate sources. Think about the techniques used to determine the underlying purpose and potential bias of a website.\n\nSource",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/check-for-purpose-and-accuracy/"
+  },
+  {
+   "n": 33,
+   "img": null,
+   "text": "31. Summing up Part 4\n\nACTIVITY: Summing up Module 4\n\nYour research question is: What are the potential harms and benefits of e-cigarettes?\n\nDecide which of the two sources is better. Use the arrow on the right to move to the next question.\n\nEvaluating a source of information involves asking critical questions about its suitability within the context of the research need.\n\nWell done! You have completed the text and activity portion of Part 4 Evaluate your Sources. You are welcome to review any part of this module at any time.",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/part-4-summing-up/"
+  },
+  {
+   "n": 34,
+   "img": null,
+   "text": "32. Completion\n\nCongratulations! This marks the end of KPU Library’s tutorial, Doing Research: A Student’s Guide to Finding and Using the Best Sources.\n\nThroughout these modules we have tried to demonstrate one way for you to approach your research, starting with developing a searchable question and ending with critically examining the sources you will use in your writing. Along the way, we have emphasized that research is not a linear, straightforward process but one that involves both exploration and reflection and requires you to continually ask questions.\n\nIf you have questions about your specific research needs, or what library resources can best help you, don’t hesitate to ask a KPU Librarian.",
+   "sourceUrl": "https://kpu.pressbooks.pub/doingresearch/chapter/completion/"
   }
+ ],
+ "stats": {
+  "pages": 34,
+  "words": 7025
+ }
 }

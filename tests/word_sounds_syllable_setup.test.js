@@ -81,11 +81,13 @@ describe('Studio counting words selection', () => {
   });
 
   it('lets both range controls reach twelve while retaining the one-to-four default', async () => {
-    const minStart = source.indexOf('<input aria-label={t(\'common.min\')}');
-    const maxStart = source.indexOf('<input aria-label={t(\'common.max\')}');
+    // 3886848bbf gave the inputs ids (for their visible labels) and tf() names with fallbacks.
+    const minStart = source.indexOf('<input id="ws-syllable-min" aria-label={tf(\'common.min\'');
+    const maxStart = source.indexOf('<input id="ws-syllable-max" aria-label={tf(\'common.max\'');
+    expect(minStart).toBeGreaterThan(-1); expect(maxStart).toBeGreaterThan(-1);
     const input = start => source.slice(start, source.indexOf('/>', start) + 2);
     const code = transformSync(`return <div>${input(minStart)}${input(maxStart)}</div>;`, { plugins: ['@babel/plugin-transform-react-jsx'], configFile: false, babelrc: false, parserOpts: { allowReturnOutsideFunction: true } }).code;
-    const render = new Function('React', 't', 'syllableRange', 'setSyllableRange', 'aiSuggestions', code);
+    const render = new Function('React', 'tf', 'syllableRange', 'setSyllableRange', 'aiSuggestions', code);
     const aiSuggestions = { cancel: vi.fn() };
     let range;
     function Host() { const [value, setValue] = React.useState({ min: 1, max: 4 }); range = value; return render(React, key => key, value, setValue, aiSuggestions); }
@@ -401,7 +403,9 @@ describe('Studio review queue and reusable approvals', () => {
   });
 
   it('shows incoming syllable probe skills as the selected option', async () => {
-    const start = source.indexOf('<select aria-label={tf(\'word_sounds.probe_skill\'');
+    // The select gained an id for its visible label (1f75aef80a).
+    const start = source.indexOf('<select id="ws-probe-skill" aria-label={tf(\'word_sounds.probe_skill\'');
+    expect(start).toBeGreaterThan(-1);
     const selector = source.slice(start, source.indexOf('</select>', start) + '</select>'.length);
     const code = transformSync('return ' + selector + ';', { plugins: ['@babel/plugin-transform-react-jsx'], configFile: false, babelrc: false, parserOpts: { allowReturnOutsideFunction: true } }).code;
     const Picker = new Function('React', 'tf', 'probeActivitySel', 'setProbeActivitySel', 'wsActivityName', code);

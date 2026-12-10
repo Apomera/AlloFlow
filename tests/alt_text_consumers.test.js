@@ -125,8 +125,11 @@ describe('glossary descriptions and decorative icons remain distinct', () => {
     const glossary = src('view_glossary_source.jsx');
     expect(glossary).not.toContain('alt={`${item.term} icon`}');
     expect(glossary).not.toContain('alt="Visual"');
-    expect((glossary.match(/alt=\{getGlossaryImageAlt\(/g) || []).length).toBe(3);
-    expect((glossary.match(/role=\{getGlossaryImageAlt\([^}]+\? undefined : "presentation"\}/g) || []).length).toBe(3);
+    // 21b28ef641 split the list image into edit/read branches (both keep the role fallback) and added
+    // the zoom dialog image, which uses the same described alt.
+    expect((glossary.match(/alt=\{getGlossaryImageAlt\(/g) || []).length).toBe(5);
+    expect((glossary.match(/role=\{getGlossaryImageAlt\([^}]+\? undefined : "presentation"\}/g) || []).length).toBe(4);
+    expect(glossary).toContain('<img src={zoomItem.image} alt={getGlossaryImageAlt(zoomItem)}');
     const helperSource = glossary.slice(0, glossary.indexOf('// Lazy Lucide'));
     const imageAlt = new Function(helperSource + '\nreturn getGlossaryImageAlt;')();
     expect(imageAlt({term:'Plant',image:PNG})).toBe('');

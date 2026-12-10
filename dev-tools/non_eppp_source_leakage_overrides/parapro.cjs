@@ -162,4 +162,7 @@ module.exports = {
   'parapro-writing-application-021': {
     answer: 'After each fact, explain how that detail supports the claim.',
   },
+  'parapro-writing-skills-025': {
+    answer: 'The students displayed the brightly painted mural in the hallway.',
+  },
 };

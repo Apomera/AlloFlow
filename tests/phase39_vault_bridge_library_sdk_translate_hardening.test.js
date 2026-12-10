@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { JSDOM, VirtualConsole } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const manifestTool = require('../dev-tools/build_browser_delivery_manifest.cjs');
@@ -18,11 +19,11 @@ const MANIFEST_TRACKED = [
   'allo_recovery_vault_integration_module.js',
   'translate_loader.js',
 ];
-const MIRROR_DIRS = [
+const MIRROR_DIRS = presentCopies([
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build',
-];
+]);
 const HOSTS = [
   'AlloFlowANTI.txt',
   'desktop/web-app/src/AlloFlowANTI.txt',

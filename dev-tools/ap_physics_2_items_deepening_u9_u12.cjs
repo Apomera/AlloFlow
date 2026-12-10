@@ -228,11 +228,11 @@ const PHYSICS_2_ITEMS_DEEPENING_U9_U12 = [
   // ===================== UNIT 10: ELECTRIC FORCE, FIELD & POTENTIAL (15 items) =====================
   item(10, '10.1', 'SP2', 'moderate', 'calculate',
     'Two small spheres carrying charges +3.0 uC and -8.0 uC sit 0.60 m apart in vacuum (k = 9.0 x 10^9 N*m^2/C^2). What is the magnitude and direction of the electrostatic force on the +3.0 uC sphere?',
-    '0.60 N directed toward the -8.0 uC sphere (attractive)',
+    '0.60 N directed toward the -8.0 uC sphere',
     [
-      '0.36 N directed away from the -8.0 uC sphere (repulsive)',
-      '0.60 N directed away from the -8.0 uC sphere (repulsive)',
-      '1.00 N directed toward the -8.0 uC sphere (attractive)',
+      '0.36 N directed away from the -8.0 uC sphere',
+      '0.60 N directed away from the -8.0 uC sphere',
+      '1.00 N directed toward the -8.0 uC sphere',
     ],
     'Coulomb law gives F = k |q_1 q_2| / r^2 = (9.0 x 10^9)(3.0 x 10^-6)(8.0 x 10^-6) / (0.60)^2 = 0.216 / 0.36 = 0.60 N. Opposite charge signs attract.',
     [
@@ -510,9 +510,9 @@ const PHYSICS_2_ITEMS_DEEPENING_U9_U12 = [
     ]),
   item(11, '11.4', 'SP2', 'moderate', 'calculate',
     'Two identical 60 ohm heating coils are first wired in SERIES across a 120 V source, and then rewired in PARALLEL across the SAME 120 V source. What is the ratio of total parallel power to total series power?',
-    '4.0 times greater power in parallel (480 W versus 120 W)',
+    '4.0 times greater power in parallel',
     [
-      '2.0 times greater power in parallel (240 W versus 120 W)',
+      '2.0 times greater power in parallel',
       '0.25 times smaller power in parallel because resistance drops',
       '1.0 (identical power) because the same two resistors are used',
     ],
@@ -636,10 +636,10 @@ const PHYSICS_2_ITEMS_DEEPENING_U9_U12 = [
     ]),
   item(11, '11.8', 'SP3', 'moderate', 'calculate',
     'A 20 uF capacitor initially charged to 30 V discharges through a 25 kOhm resistor. What is the RC time constant tau and the capacitor voltage after exactly two time constants (t = 2 tau)?',
-    'tau = 0.50 s; voltage drops to 4.06 V (30 e^-2)',
+    'tau = 0.50 s; voltage drops to 4.06 V',
     [
-      'tau = 0.50 s; voltage drops to 7.50 V (quartered linearly)',
-      'tau = 1.25 s; voltage drops to 11.0 V (30 e^-1)',
+      'tau = 0.50 s; voltage drops to 7.50 V',
+      'tau = 1.25 s; voltage drops to 11.0 V',
       'tau = 0.50 s; voltage drops completely to 0 V at t = 2 tau',
     ],
     'Time constant tau = R C = (25,000 ohm)(20 x 10^-6 F) = 0.50 s. Exponential decay gives V(2 tau) = 30 * e^(-2) = 30 * 0.13534 = 4.06 V.',

@@ -26,6 +26,7 @@
 //     ink fails this test rather than passing it silently.
 
 import { describe, it, expect } from 'vitest';
+import * as acorn from 'acorn';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -172,38 +173,64 @@ describe('SEL Hub · a theme helper is never called above its own definition', (
   // right and parses fine, yet throws ReferenceError the moment the file loads
   // and the tool drops silently out of the registry. Hit twice while routing
   // accents; check_sel_render notices only as "71 tools" quietly becoming 70.
-  const NAME = /\bvar (_\w*?(?:Fg|Bg|Bd|Ink|C))\s*=\s*function\s*\(/g;
+  const NAME = /^_\w*?(?:Fg|Bg|Bd|Ink|C)$/;
   const files = readdirSync(resolve(ROOT, 'sel_hub')).filter((f) => /^sel_tool_.*\.js$/.test(f));
+  const isFunction = (n) => !!n && /^(?:Function|ArrowFunction)/.test(n.type);
+  // `props._x || function` counts too: a component's own copy, handed down by
+  // its parent, is a definition for the code inside that component only.
+  const isHelperInit = (n) => isFunction(n) || (!!n && n.type === 'LogicalExpression' && isFunction(n.right));
 
-  const lineOf = (src, index) => src.slice(0, index).split('\n').length;
-  // Blank out comments rather than deleting them, so every offset still maps to
-  // its real line. Several of these files explain the helper in a comment that
-  // spells out `_coC('#hex')`, which a naive scan reads as a call site.
-  const blankComments = (src) => src
-    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
-    .replace(/(^|[^:])\/\/[^\n]*/g, (m, lead) => lead + ' '.repeat(m.length - lead.length));
+  const scan = (source) => {
+    const ast = acorn.parse(source, { ecmaVersion: 2022, locations: true });
+    const helpers = new Set();
+    const calls = [];
+    (function walk(node, scopes) {
+      if (!node || typeof node.type !== 'string') return;
+      if (node.type === 'Program' || isFunction(node)) {
+        const scope = { defs: new Map(), params: new Set((node.params || []).map((p) => p.name).filter(Boolean)) };
+        scopes = [scope, ...scopes];
+      }
+      if (node.type === 'VariableDeclarator' && NAME.test(node.id.name || '') && isHelperInit(node.init)) {
+        helpers.add(node.id.name);
+        const defs = scopes[0].defs;
+        if (!defs.has(node.id.name)) defs.set(node.id.name, node);
+      }
+      if (node.type === 'CallExpression' && node.callee.type === 'Identifier' && NAME.test(node.callee.name)) calls.push({ node, scopes });
+      for (const key of Object.keys(node)) {
+        if (key === 'loc') continue;
+        const value = node[key];
+        if (Array.isArray(value)) value.forEach((child) => walk(child, scopes));
+        else if (value && typeof value.type === 'string') walk(value, scopes);
+      }
+    })(ast, []);
+
+    const bad = [];
+    const reported = new Set();
+    for (const { node, scopes } of calls) {
+      const name = node.callee.name;
+      if (!helpers.has(name) || reported.has(name)) continue;
+      const home = scopes.find((s) => s.defs.has(name) || s.params.has(name));
+      if (home && home.params.has(name)) continue;
+      const def = home && home.defs.get(name);
+      if (def && def.start < node.start) continue;
+      reported.add(name);
+      bad.push(`${name} called at line ${node.loc.start.line}, ${def ? 'defined at line ' + def.loc.start.line : 'never defined in that scope'}`);
+    }
+    return bad;
+  };
 
   it.each(files)('%s', (f) => {
-    const src = blankComments(readFileSync(resolve(ROOT, 'sel_hub', f), 'utf8'));
-    const bad = [];
-    for (const m of src.matchAll(NAME)) {
-      const name = m[1];
-      const definedAt = m.index;
-      const use = new RegExp('\\b' + name + '\\s*\\(', 'g');
-      let u;
-      while ((u = use.exec(src)) !== null) {
-        if (u.index >= definedAt) break;
-        bad.push(`${name} called at line ${lineOf(src, u.index)}, defined at line ${lineOf(src, definedAt)}`);
-        break;
-      }
-    }
+    const bad = scan(readFileSync(resolve(ROOT, 'sel_hub', f), 'utf8'));
     expect(bad, `${f}: theme helper used before it exists, so the module throws at load:\n  ${bad.join('\n  ')}`).toEqual([]);
   });
 
   it('the scan detects a known-bad shape (calibration)', () => {
     const sample = "var DATA = [{ color: _xxFg('#fff') }];\nvar _xxFg = function (h) { return h; };";
-    const m = new RegExp(NAME.source).exec(sample);
-    expect(m, 'the definition pattern must match').toBeTruthy();
-    expect(sample.indexOf('_xxFg('), 'the use must be found before the definition').toBeLessThan(m.index);
+    expect(scan(sample)).toEqual(['_xxFg called at line 1, defined at line 2']);
+    // A component's own copy does not excuse a module-level call above the helper.
+    const shadowed = "var DATA = [_xxFg('#fff')];\nfunction Card(props) { var _xxFg = props._xxFg || function (c) { return c; }; return _xxFg('#000'); }\nvar _xxFg = function (h) { return h; };\n";
+    expect(scan(shadowed)).toEqual(['_xxFg called at line 1, defined at line 3']);
+    // The same copy, used only inside the component, is fine.
+    expect(scan("function Card(props) { var _xxFg = props._xxFg || function (c) { return c; }; return _xxFg('#000'); }\n")).toEqual([]);
   });
 });

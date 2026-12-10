@@ -27,8 +27,8 @@ describe('the front door says what each maker makes, at the sizes the makers sta
     // 2026-11-16: a default vocabulary file measured 1.4 MB in a browser (ten words; 30 recordings, about 1.3 MB of it), so the
     // line no longer puts vocabulary at 95 to 250 KB. The recordings are on unless the teacher turns them off.
     // 2026-11-16: every file carries the two reading fonts of Reading tools > Letters (Lexend, Atkinson Hyperlegible; +42.5 KB).
-    expect(facts).toBe('One file. Word Sounds practice is usually 0.5 to 2 MB. Vocabulary practice is about 180 KB, or about 0.4 MB for ten words with their recordings. Math and Symbol Runner files are about 150 to 400 KB. Works with no internet.'); // 2026-11-17: the review fixes, about +7 KB
-    const [low, high] = /Math and Symbol Runner files are about (\d+) to (\d+) KB/.exec(facts).slice(1).map(Number);
+    expect(facts).toBe('One file. Phonics and sound practice is usually 0.5 to 2 MB. Vocabulary practice is about 180 KB, or about 0.4 MB for ten words with their recordings. Math and quick-naming files are about 150 to 400 KB. Works with no internet.'); // 2026-11-17: the review fixes, about +7 KB
+    const [low, high] = /Math and quick-naming files are about (\d+) to (\d+) KB/.exec(facts).slice(1).map(Number);
     const kb = (file, id) => Number(/About (\d+) KB/.exec(parse(file).getElementById(id).textContent)[1]);
     for (const n of [kb('packets-check.html', 'size-note'), kb('packets-math-practice.html', 'size-note')]) expect(n >= low && n <= high, String(n)).toBe(true);
     expect(squash(parse('packets-vocab.html').querySelector('#step-2 .actions-note').textContent)).toContain('A file of vocabulary questions is about 180 KB.');
@@ -82,7 +82,7 @@ describe('the guide for school IT and Find a picture say what is true of every p
     const guidePage = parse('packets-it.html');
     const fact = Object.fromEntries([...guidePage.querySelectorAll('.facts-table tr')].map((row) => [row.querySelector('th').textContent, squash(row.querySelector('td').textContent)]));
     expect(fact['License and code']).toContain('packet_vocab_builder.js (vocabulary practice and checks)');
-    expect(fact["What this site's server can see"]).toContain('the Word Sounds and vocabulary makers ask only for the ones they need');
+    expect(fact["What this site's server can see"]).toContain('the phonics and sound and vocabulary makers ask only for the ones they need'); // 2026-12-09: plain wording (owner)
     // 2026-11-23: a vocabulary file also plays the recordings stored in it (words, and meanings where the site has them).
     expect(fact['What leaves the device, and when']).toContain('A vocabulary file plays the recordings stored in it (words, and meanings where this site has them, made ahead of time with the same computer voice) and otherwise reads aloud only with a voice that runs on the device');
     expect(fact['The class mailbox kind']).toContain("Files made on this site's maker pages have no mailbox.");

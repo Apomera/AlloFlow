@@ -521,7 +521,7 @@ function buildAlloCommandContext(deps) { if (deps && typeof deps.t === 'function
       if (isDynamicAssessmentOpen) return _alloS2T("cmd_context.ui.dynamic_assessment_is_open_for_adaptive", "Dynamic Assessment is open for adaptive practice and review.");
       if (showSelHub) return _alloS2T("cmd_context.ui.sel_hub_is_open_for_social", "SEL Hub is open for social-emotional learning activities.");
       if (showLearningHub) return _alloS2T("cmd_context.ui.learning_hub_is_open_browse_learner", "Learning Hub is open. Browse learner tools and resources.");
-      if (showEducatorHub) return _alloS2T("cmd_context.ui.educator_hub_is_open_browse_teaching", "Educator Hub is open. Browse teaching, accessibility, and classroom tools.");
+      if (showEducatorHub) return _alloS2T("cmd_context.ui.educator_hub_is_open_browse_teaching", "Educator Tools is open. Browse teaching, accessibility, and classroom tools.");
       if (walkthroughActive && typeof getWalkthroughVoiceState === 'function') {
         const ws = getWalkthroughVoiceState() || {};
         if (ws.active && ws.total > 0) {
@@ -1592,7 +1592,7 @@ function buildAlloCommandContext(deps) { if (deps && typeof deps.t === 'function
             if (s > bestScore) { bestScore = s; best = el; }
           });
           if (!best || bestScore < 30) {
-            return (t('agent.where_miss') || 'I don’t see “') + query + (t('agent.where_miss2') || '” on this screen — it may live in a different view. Try opening the Educator Hub or Learning Hub first.');
+            return (t('agent.where_miss') || 'I don’t see “') + query + (t('agent.where_miss2') || '” on this screen — it may live in a different view. Try opening Educator Tools or the Learning Hub first.');
           }
           const label = best.getAttribute('aria-label') || best.getAttribute('title') || (best.textContent || '').trim().slice(0, 40) || query;
           let helpText = '';
@@ -1848,6 +1848,23 @@ function buildAlloCommandContext(deps) { if (deps && typeof deps.t === 'function
       toggleQuizAnswers: () => { handleToggleShowQuizAnswers(); return true; },
       togglePresentationMode: () => { handleToggleIsPresentationMode(); return true; },
       toggleSideBySide: () => { setIsSideBySide(prev => !prev); return true; },
+      // "Compare with the original" presses the reader's own Both / Adapted switch, so the reader's checks apply.
+      compareWithOriginal: () => {
+        try {
+          const reader = document.querySelector('[data-adapted-reader]');
+          const both = reader && reader.querySelector('[data-reading-version="both"]');
+          if (!both) return 'unavailable';
+          if (both.getAttribute('aria-pressed') === 'true') {
+            const back = reader.querySelector('[data-reading-version="adapted"]');
+            if (!back || back.disabled) return 'unavailable';
+            back.click();
+            return 'off';
+          }
+          if (both.disabled) return 'unavailable';
+          both.click();
+          return 'on';
+        } catch (_) { return 'unavailable'; }
+      },
       generateSourceText: (topic) => { const tp = String(topic || '').trim(); if (tp) setSourceTopic(tp); return handleGenerateSource(tp ? { topic: tp } : {}); },
       generateFaq: () => handleGenerate('faq', null, false, null, { rethrowErrors: true }),
       generateBrainstorm: () => handleGenerate('brainstorm', null, false, null, { rethrowErrors: true }),

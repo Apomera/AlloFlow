@@ -8,8 +8,9 @@ const publicModule = fs.readFileSync('desktop/web-app/public/visual_panel_module
 describe('Visual Panel WCAG controls', () => {
   it('preserves native focus indicators on every editable field', () => {
     expect(source).not.toMatch(/outline\s*:\s*['"]none['"]/);
-    expect(source).toContain('aria-label={`Edit caption for panel ${panelIdx + 1}`}');
-    expect(source).toContain('aria-label={`Describe changes for Panel ${panelIdx + 1}`}');
+    // 0a7ad5f051 wrapped these labels in _alloW2T (same English text, panel number as {v1}).
+    expect(source).toContain('aria-label={_alloW2T("visual_panel.ui.edit_caption_for_panel", "Edit caption for panel {v1}", { v1: panelIdx + 1 })}');
+    expect(source).toContain('aria-label={_alloW2T("visual_panel.ui.describe_changes_for_panel_2", "Describe changes for Panel {v1}", { v1: panelIdx + 1 })}');
   });
 
   it('uses explicit non-submit types for every native button', () => {
@@ -20,9 +21,10 @@ describe('Visual Panel WCAG controls', () => {
   it('uses persistent native removal controls for every editable label type', () => {
     expect(source).not.toContain('hoveredLabelKey');
     expect(source.match(/className="label-delete-btn"/g)).toHaveLength(3);
-    expect(source).toContain('aria-label={`Remove label ${label.text || label} from panel ${panelIdx + 1}`}');
-    expect(source).toContain('aria-label={`Remove label ${uLabel.text} from panel ${panelIdx + 1}`}');
-    expect(source).toContain('aria-label={`Remove student label from panel ${panelIdx + 1}`}');
+    // 0a7ad5f051 wrapped these labels in _alloW2T (same English text and per-label values).
+    expect(source).toContain('aria-label={_alloW2T("visual_panel.ui.remove_label_from_panel", "Remove label {v1} from panel {v2}", { v1: label.text || label, v2: panelIdx + 1 })}');
+    expect(source).toContain('aria-label={_alloW2T("visual_panel.ui.remove_label_from_panel", "Remove label {v1} from panel {v2}", { v1: uLabel.text, v2: panelIdx + 1 })}');
+    expect(source).toContain('aria-label={_alloW2T("visual_panel.ui.remove_student_label_from_panel", "Remove student label from panel {v1}", { v1: panelIdx + 1 })}');
     expect(source).not.toMatch(/<span[^>]*onClick=\{\(e\) => \{ e\.stopPropagation\(\); (?:onUpdateLabel|handleDeleteUserLabel)/);
   });
 

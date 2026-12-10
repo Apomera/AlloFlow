@@ -24,7 +24,8 @@ if (helperStart < 0 || helperEnd < 0) throw new Error('glossaryAiText not found 
 const helperSource = source.slice(helperStart, helperEnd + 2);
 
 // The exact child expression the popup renders for one syllable.
-const renderStart = source.indexOf('{(phonicsData.data.syllables || []).map(');
+// d33626fc49: the popup now maps merged (custom or AI) syllables.
+const renderStart = source.indexOf('mergedPhonics.syllables.map(function (syl, i) {');
 if (renderStart < 0) throw new Error('syllable render not found');
 // The map opens on one line and returns its JSX on the next, so take the whole block.
 const renderBlock = source.slice(renderStart, renderStart + 700);

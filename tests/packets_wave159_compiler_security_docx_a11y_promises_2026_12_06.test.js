@@ -14,6 +14,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -265,7 +266,9 @@ describe('Wave 159 — Workstream B: Builders Security, Check Read-Aloud, AAC Sw
     expect(aacSrc).toContain("if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;");
     expect(aacSrc).toContain('if (scan.colPasses >= 2) {');
     expect(aacSrc).not.toContain("if (scan.mode === 'auto' && scan.colPasses >= 2)");
-    expect(aacSrc).toContain('tgt === scanSelectBtn || tgt === scanNextBtn');
+    // Scan-control check split so Next advances in two-switch mode (fec534c0da).
+    expect(aacSrc).toContain("var isScanNext = !!(tgt && (tgt === scanNextBtn || (tgt.closest && tgt.closest('[data-aac-scan-next]'))));");
+    expect(aacSrc).toContain("var isScanCtrl = !!(isScanNext || (tgt && (tgt === scanSelectBtn || (tgt.closest && tgt.closest('[data-aac-scan-select]')))));");
 
     const aacMakerSrc = read('packets-aac.js');
     expect(aacMakerSrc).toContain('var targetTile = currentTile();');
@@ -493,7 +496,7 @@ describe('Wave 159 — Workstream C: DOCX OOXML & Check Hygiene, Curtain, Print 
       'packets-sound-check.js', 'packets-cat.js', 'packets-voice.js', 'packets_voice_meanings.js',
       'packets-packs.js', 'packets.css',
     ];
-    const roots = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const roots = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     expect(deliverables.length).toBe(34);
     for (const file of deliverables) {
       const h = sha256(file);

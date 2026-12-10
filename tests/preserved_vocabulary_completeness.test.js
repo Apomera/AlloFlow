@@ -1,5 +1,9 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadAlloModule } from './setup.js';
+import { readFileSync as readCitationStrings } from 'node:fs';
+// 1e16827289: the warning is t('toasts.citation_safe_retained'); the fake t() returns the key, and the
+// registered English (checked below) is the sentence about the changed source citation.
+const CITATION_TOAST = 'toasts.citation_safe_retained';
 const D = '\n\n--- ENGLISH TRANSLATION ---\n\n';
 let helpers, pipeline;
 beforeAll(() => { for (const file of ['pure_helpers_module.js','text_pipeline_helpers_module.js','generation_helpers_module.js']) loadAlloModule(file); helpers=window.AlloModules.GenerationHelpers; pipeline=window.AlloModules.TextPipelineHelpers; });
@@ -99,7 +103,7 @@ describe('citations follow the actual translation policy', () => {
     const d = cited(candidate);
     const result = await helpers.handleComplexityAdjustment(d);
     expect(result).toBeUndefined();
-    expect(d.addToast).toHaveBeenCalledWith(expect.stringContaining('source citation'), 'warning');
+    expect(d.addToast).toHaveBeenCalledWith(CITATION_TOAST, 'warning');
     retained(d);
   });
   it('accepts a requested translation that preserves the primary citations', async () => {
@@ -113,7 +117,13 @@ describe('citations follow the actual translation policy', () => {
   it('rejects a requested translation that loses the primary citations', async () => {
     const d = cited('Las garzas pescan. ' + citation + D + 'Herons fish.', 'English');
     expect(await helpers.handleComplexityAdjustment(d)).toBeUndefined();
-    expect(d.addToast).toHaveBeenCalledWith(expect.stringContaining('source citation'), 'warning');
+    expect(d.addToast).toHaveBeenCalledWith(CITATION_TOAST, 'warning');
     retained(d);
+  });
+});
+
+describe('citation warning text', () => {
+  it('the registered English for the citation warning names the source citation', () => {
+    expect(JSON.parse(readCitationStrings('ui_strings.js', 'utf8')).toasts.citation_safe_retained).toContain('source citation');
   });
 });

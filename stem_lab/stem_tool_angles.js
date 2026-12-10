@@ -2524,6 +2524,11 @@ window.StemLab = window.StemLab || {
         if (!richSvg || !dPath) return null;
         return h('path', { key: key, className: 'allo-ang-ray-glow', 'aria-hidden': 'true', d: dPath, fill: 'none', stroke: 'url(#ang-bloom-' + bloomKind + '-' + id + ')', strokeWidth: width || 6, strokeLinecap: 'round', style: { pointerEvents: 'none' } });
       };
+      // A panel-coloured halo (painted under the glyphs) so a label reads over a
+      // handle or a gradient; labels never take the pointer from the handle.
+      var angHalo = function(st) {
+        return Object.assign({ paintOrder: 'stroke', stroke: P.panel, strokeWidth: 3, strokeLinejoin: 'round', pointerEvents: 'none' }, st || {});
+      };
       var angPivotJewel = function(key, x, y, r, id) {
         var rr = r || 4;
         if (!richSvg) return h('circle', { key: key, cx: x, cy: y, r: rr, fill: P.vertex });
@@ -2689,7 +2694,7 @@ window.StemLab = window.StemLab || {
           // Optical acrylic specular top bevel & inner frosted arch crescent (pointerEvents:none so contrast audit reads solid body fill)
           kids.push(h('path', { key: 'sheen', className: 'allo-ang-sheen', d: 'M ' + (-(PR - 1)) + ' -1 A ' + (PR - 1) + ' ' + (PR - 1) + ' 0 0 1 ' + (PR - 1) + ' -1 L ' + (PR - 46) + ' -1 A ' + (PR - 46) + ' ' + (PR - 46) + ' 0 0 0 ' + (-(PR - 46)) + ' -1 Z', fill: 'url(#ang-acrylic-sheen-' + did + ')', stroke: 'none', style: { pointerEvents: 'none' } }));
           kids.push(h('path', { key: 'bevel-outer', className: 'allo-ang-sheen', style: { animationDelay: '0.6s', pointerEvents: 'none' }, d: 'M ' + (-(PR - 1.5)) + ' -1.5 A ' + (PR - 1.5) + ' ' + (PR - 1.5) + ' 0 0 1 ' + (PR - 1.5) + ' -1.5', fill: 'none', stroke: 'url(#ang-acrylic-rim-' + did + ')', strokeWidth: 2.2 }));
-          kids.push(h('path', { key: 'glint-arc', className: 'allo-ang-sheen', style: { animationDelay: '1.1s', pointerEvents: 'none' }, d: 'M ' + (-(PR - 10) * 0.72).toFixed(1) + ' ' + (-(PR - 10) * 0.69).toFixed(1) + ' A ' + (PR - 10) + ' ' + (PR - 10) + ' 0 0 1 ' + ((PR - 10) * 0.34).toFixed(1) + ' ' + (-(PR - 10) * 0.94).toFixed(1), fill: 'none', stroke: '#ffffff', strokeWidth: 2, strokeLinecap: 'round', strokeOpacity: isDark ? 0.28 : 0.56 }));
+          kids.push(h('path', { key: 'glint-arc', className: 'allo-ang-sheen', 'aria-hidden': 'true', style: { animationDelay: '1.1s', pointerEvents: 'none' }, d: 'M ' + (-(PR - 10) * 0.72).toFixed(1) + ' ' + (-(PR - 10) * 0.69).toFixed(1) + ' A ' + (PR - 10) + ' ' + (PR - 10) + ' 0 0 1 ' + ((PR - 10) * 0.34).toFixed(1) + ' ' + (-(PR - 10) * 0.94).toFixed(1), fill: 'none', stroke: '#ffffff', strokeWidth: 2, strokeLinecap: 'round', strokeOpacity: isDark ? 0.28 : 0.56 }));
           kids.push(h('path', { key: 'window-arc', d: 'M ' + (-(PR - 52)) + ' 0 A ' + (PR - 52) + ' ' + (PR - 52) + ' 0 0 1 ' + (PR - 52) + ' 0', fill: 'none', stroke: 'url(#ang-acrylic-rim-' + did + ')', strokeWidth: 1.1, style: { pointerEvents: 'none' } }));
           // Fine vernier cardinal guide lines (45°, 90°, 135°)
           [45, 90, 135].forEach(function(vd) {
@@ -4580,7 +4585,8 @@ window.StemLab = window.StemLab || {
           kids.push(h('circle', { key: 'c-bevel', 'aria-hidden': 'true', cx: CO.x, cy: CO.y, r: CR + 2.5, fill: 'none', stroke: 'url(#ang-acrylic-rim-ci)', strokeWidth: 2, style: { pointerEvents: 'none' } }));
         }
         kids.push(h('circle', { key: 'c', cx: CO.x, cy: CO.y, r: CR, fill: 'none', stroke: P.line, strokeWidth: 2 }));
-        var lbl = function(key, pt, txt, col, off) { var dx = pt.x - CO.x, dy = pt.y - CO.y, dl = Math.sqrt(dx * dx + dy * dy) || 1, o = off || 16; return h('text', { key: key, x: pt.x + dx / dl * o, y: pt.y + dy / dl * o + 5, textAnchor: 'middle', fill: col || P.ink, style: { fontSize: 14, fontWeight: 800 } }, txt); };
+        var lbl = function(key, pt, txt, col, off) { var dx = pt.x - CO.x, dy = pt.y - CO.y, dl = Math.sqrt(dx * dx + dy * dy) || 1, o = off || 16; return h('text', { key: key, x: pt.x + dx / dl * o, y: pt.y + dy / dl * o + 5, textAnchor: 'middle', fill: col || P.ink, style: angHalo({ fontSize: 14, fontWeight: 800 }) }, txt); };
+        var ptLbls = []; // point names go on after the handle, so it never hides one
         var angLbl = function(key, at, d1, d2, txt, col) {
           var mid = ANG.normDeg(d1 + ANG.normDeg(d2 - d1) / 2); if (ANG.normDeg(d2 - d1) > 180) mid = ANG.normDeg(mid + 180);
           var q = ANG.pt(at.x, at.y, 30, mid);
@@ -4592,7 +4598,7 @@ window.StemLab = window.StemLab || {
           kids.push(h('polygon', { key: 'q', points: V.map(function(v) { return v.x + ',' + v.y; }).join(' '), fill: P.shadeA, stroke: P.ray, strokeWidth: 2.5, strokeLinejoin: 'round', filter: richSvg ? 'url(#ang-shadow-ci)' : undefined }));
           V.forEach(function(v, i) {
             kids.push(angPivotJewel('v' + i, v.x, v.y, 4, 'ci'));
-            kids.push(lbl('l' + i, v, 'ABCD'.charAt(i)));
+            ptLbls.push(lbl('l' + i, v, 'ABCD'.charAt(i)));
             var d1 = ANG.dirOf(v, V[(i + 3) % 4]), d2 = ANG.dirOf(v, V[(i + 1) % 4]);
             var txt = locked ? m.angles[i] + '°' : i === task.givenIdx ? task.given + '°' : i === task.askIdx ? '?' : '';
             if (txt) kids.push(angLbl('al' + i, v, Math.min(d1, d2) === d1 ? d1 : d2, Math.min(d1, d2) === d1 ? d2 : d1, txt, i === task.askIdx && !locked ? P.unknown : P.hint));
@@ -4637,7 +4643,7 @@ window.StemLab = window.StemLab || {
             kids.push(angLbl('al', A, Math.min(ANG.dirOf(A, Pp), ANG.dirOf(A, B)), Math.max(ANG.dirOf(A, Pp), ANG.dirOf(A, B)), locked ? m.pab + '°' : task.given + '°', P.hint));
             kids.push(angLbl('bl', B, Math.min(ANG.dirOf(B, Pp), ANG.dirOf(B, A)), Math.max(ANG.dirOf(B, Pp), ANG.dirOf(B, A)), locked ? m.pba + '°' : '?', locked ? P.hint : P.unknown));
           }
-          [['A', A], ['B', B], ['P', Pp]].forEach(function(row) { kids.push(angPivotJewel('d' + row[0], row[1].x, row[1].y, 4, 'ci')); kids.push(lbl('n' + row[0], row[1], row[0])); });
+          [['A', A], ['B', B], ['P', Pp]].forEach(function(row) { kids.push(angPivotJewel('d' + row[0], row[1].x, row[1].y, 4, 'ci')); ptLbls.push(lbl('n' + row[0], row[1], row[0])); });
         }
         if (locked) {
           var hp = cpt(handleDeg);
@@ -4647,6 +4653,7 @@ window.StemLab = window.StemLab || {
             'aria-valuemin': 0, 'aria-valuemax': 359, 'aria-valuenow': Math.round(handleDeg), 'aria-valuetext': clockText(handleDeg), 'aria-describedby': 'stem-angles-ci-readout',
             'aria-keyshortcuts': 'ArrowLeft ArrowRight ArrowUp ArrowDown', style: { cursor: 'grab', touchAction: 'none' }, onKeyDown: ciKey, onPointerDown: HAS_POINTER ? startCiDrag : undefined, onMouseDown: HAS_POINTER ? undefined : startCiDrag, onTouchStart: HAS_POINTER ? undefined : startCiDrag }));
         }
+        kids.push.apply(kids, ptLbls);
         return h('svg', { viewBox: '0 0 ' + CW + ' ' + CH, role: 'group', 'aria-label': ciDescribe(task, locked), 'data-angles-circle-svg': task.kind, style: { width: '100%', height: 'auto', maxWidth: 460, display: 'block', margin: '0 auto', borderRadius: 12, touchAction: locked ? 'pinch-zoom' : 'auto' } }, kids);
       };
       var ciDescribe = function(task, locked) {
@@ -5512,6 +5519,7 @@ window.StemLab = window.StemLab || {
           vernierTicks.push(h('line', { key: 'vt' + vt, 'aria-hidden': 'true', x1: cx + (r - 4) * Math.cos(-vr), y1: cy + (r - 4) * Math.sin(-vr), x2: cx + (r + 1) * Math.cos(-vr), y2: cy + (r + 1) * Math.sin(-vr), stroke: 'url(#ang-guide-subtle-ex)', strokeWidth: 0.75, style: { pointerEvents: 'none' } }));
         }
       }
+      var tickLabelEls = [];
       var tickElements = tickAngles.map(function(a) {
         var ar = a * Math.PI / 180;
         var major = a % 90 === 0;
@@ -5521,7 +5529,8 @@ window.StemLab = window.StemLab || {
           h('line', { key: 'tk' + a, x1: cx + (r - tickLen) * Math.cos(-ar), y1: cy + (r - tickLen) * Math.sin(-ar), x2: cx + (r + 2) * Math.cos(-ar), y2: cy + (r + 2) * Math.sin(-ar), stroke: major ? P.ray : P.muted, strokeWidth: major ? 2.2 : mid ? 1.5 : 0.9 })
         ];
         if (a % 30 === 0 && !hideNumbers) {
-          els.push(h('text', { key: 'tl' + a, x: cx + (r + 16) * Math.cos(-ar), y: cy + (r + 16) * Math.sin(-ar) + 3, textAnchor: 'middle', fill: P.arc, className: 'text-[0.6875rem] font-mono select-none' }, a + '°'));
+          // Drawn after the ray handles (see tickLabelEls), so a handle never hides one.
+          tickLabelEls.push(h('text', { key: 'tl' + a, x: cx + (r + 16) * Math.cos(-ar), y: cy + (r + 16) * Math.sin(-ar) + 3, textAnchor: 'middle', fill: P.arc, className: 'text-[0.6875rem] font-mono select-none', style: angHalo() }, a + '°'));
         }
         return h(React.Fragment, { key: 'tg' + a }, els);
       });
@@ -5603,6 +5612,7 @@ window.StemLab = window.StemLab || {
           h('circle', { cx: rayEndX, cy: rayEndY, r: rayHandleRadius, fill: richSvg ? 'url(#ang-jewel-ray-ex)' : P.ray, fillOpacity: richSvg ? 1 : 0.2, stroke: P.ray, strokeWidth: 2.2, className: 'cursor-grab', role: 'slider', tabIndex: hideNumbers ? -1 : 0, 'aria-label': t('stem.angles.a11y_angle_ray_handle', 'Angle ray handle'), 'aria-keyshortcuts': 'ArrowLeft ArrowRight ArrowUp ArrowDown Home End', 'aria-valuemin': 0, 'aria-valuemax': 360, 'aria-valuenow': hideNumbers ? undefined : angleValue, 'aria-valuetext': hideNumbers ? '?' : convertedAngle, 'aria-disabled': hideNumbers ? 'true' : undefined, style: { filter: richSvg ? 'drop-shadow(0 2px 4px rgba(124,58,237,0.45))' : undefined, touchAction: 'none' }, onPointerDown: hideNumbers || !HAS_POINTER ? undefined : handleDrag, onMouseDown: hideNumbers || HAS_POINTER ? undefined : handleDrag, onTouchStart: hideNumbers || HAS_POINTER ? undefined : handleDrag, onKeyDown: hideNumbers ? undefined : function(e) { handleAngleKey(e, angleValue, function(next) { setAngleValue(next); }, function() { setAngleFeedback(null); }); } }),
           richSvg && h('circle', { 'aria-hidden': 'true', cx: rayEndX, cy: rayEndY, r: 4, fill: P.ray, stroke: 'none', style: { pointerEvents: 'none' } }),
           angPivotJewel('ex-v', cx, cy, 4.5, 'ex'),
+          tickLabelEls,
           h('text', { x: cx - 12, y: cy + 5, fill: P.muted, className: 'text-[0.6875rem] font-mono select-none' }, 'V')
         );
       };

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import axe from 'axe-core';
 import { React } from './helpers/sel_tool_harness.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const { createRoot } = require(resolve(process.cwd(), 'desktop/web-app/node_modules/react-dom/client'));
@@ -18,7 +19,7 @@ function readRepoFile(relPath) {
 
 function assertMirrorsMatch(relPath) {
   const src = readRepoFile(relPath);
-  for (const prefix of ['desktop/web-app/public/', 'desktop/web-app/build/', 'desktop/app-build/']) {
+  for (const prefix of presentCopies(['desktop/web-app/public/', 'desktop/web-app/build/', 'desktop/app-build/'])) {
     expect(readRepoFile(prefix + relPath), prefix + relPath).toBe(src);
   }
   return src;
@@ -41,6 +42,19 @@ async function runAxe(container) {
     },
   });
   expect(result.violations, JSON.stringify(result.violations, null, 2)).toEqual([]);
+}
+
+// Manual tab activation (12-09): arrow keys belong to the SEL shell (focus only,
+// see sel_tablist_arrow_keys); the tool must not select on an arrow. Enter/Space
+// on the focused tab button is a native click, which selects.
+async function arrowThenSelect(host, fromSel, key, toSel) {
+  const from = host.querySelector(fromSel);
+  const before = from.getAttribute('aria-selected');
+  await React.act(async () => { from.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); });
+  expect(host.querySelector(fromSel).getAttribute('aria-selected'), key + ' selected a tab by itself').toBe(before);
+  const to = host.querySelector(toSel);
+  to.focus();
+  await React.act(async () => { to.click(); });
 }
 
 function mountHost(Component, props = {}) {
@@ -293,10 +307,7 @@ describe('Other resources polish wave 43 (SEL Hub Quartet: Motivational Intervie
     await runAxe(host);
 
     // ArrowRight moves What is sensory? -> My profile (previously trapped!)
-    await React.act(async () => {
-      homeTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
-      await new Promise((r) => setTimeout(r, 15));
-    });
+    await arrowThenSelect(host, '#sens-tab-home', 'ArrowRight', '#sens-tab-profile');
     expect(host.querySelector('#sens-tab-profile').getAttribute('aria-selected')).toBe('true');
     expect(document.activeElement).toBe(host.querySelector('#sens-tab-profile'));
 
@@ -322,10 +333,7 @@ describe('Other resources polish wave 43 (SEL Hub Quartet: Motivational Intervie
     await runAxe(host);
 
     // ArrowRight moves My profile -> Sensory diet; verify 44px inputs & remove button
-    await React.act(async () => {
-      host.querySelector('#sens-tab-profile').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
-      await new Promise((r) => setTimeout(r, 15));
-    });
+    await arrowThenSelect(host, '#sens-tab-profile', 'ArrowRight', '#sens-tab-diet');
     expect(host.querySelector('#sens-tab-diet').getAttribute('aria-selected')).toBe('true');
     expect(host.querySelector('#sens-act-label').style.minHeight).toBe('44px');
     const removeAct = host.querySelector('button[aria-label="Remove activity: Wall push"]');
@@ -333,10 +341,7 @@ describe('Other resources polish wave 43 (SEL Hub Quartet: Motivational Intervie
     expect(removeAct.style.minHeight).toBe('44px');
 
     // ArrowRight moves Sensory diet -> Accommodations; verify IME-guarded Enter & 44px chips
-    await React.act(async () => {
-      host.querySelector('#sens-tab-diet').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
-      await new Promise((r) => setTimeout(r, 15));
-    });
+    await arrowThenSelect(host, '#sens-tab-diet', 'ArrowRight', '#sens-tab-accommodations');
     expect(host.querySelector('#sens-tab-accommodations').getAttribute('aria-selected')).toBe('true');
     const accInput = host.querySelector('#sens-acc-input');
     expect(accInput.style.minHeight).toBe('44px');

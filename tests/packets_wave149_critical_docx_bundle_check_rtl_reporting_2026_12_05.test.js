@@ -20,6 +20,7 @@ import { createHash, webcrypto } from 'node:crypto';
 import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -531,8 +532,8 @@ describe('Wave 149: Critical Export Fixes, Check-Mode Integrity, OOXML RTL, & Re
       lesson: { mode: 'probe', bilingual: biPayload },
       sup: (k) => supEvents.push(k),
     });
-    // Toggle Spanish ON while on Start screen, then advance to Item screen
-    biDoc.querySelector('[data-bilingual-lang="es"]').click();
+    // 2026-12-09: a file with one home language opens in it, so Spanish is already ON on the Start screen.
+    expect(biDoc.querySelector('[data-bilingual-lang="es"]').getAttribute('aria-pressed')).toBe('true');
     const startNode = biCtrl.view('start');
     expect(startNode.textContent).not.toContain('volver a intentarlo');
     expect(startNode.textContent).not.toContain('orbita');
@@ -631,7 +632,7 @@ describe('Wave 149: Critical Export Fixes, Check-Mode Integrity, OOXML RTL, & Re
       'packets_station_bilingual.js', 'packets_handoff.js',
       'packets-results.js', 'packets-qr.js', 'packets-check.js',
     ];
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     let verified = 0;
     for (const f of modified) {
       const rootHash = sha256(path.join(ROOT, f));
@@ -642,6 +643,6 @@ describe('Wave 149: Critical Export Fixes, Check-Mode Integrity, OOXML RTL, & Re
         verified++;
       }
     }
-    expect(verified).toBe(66);
+    expect(verified).toBe(22 * mirrors.length);
   });
 });

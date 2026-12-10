@@ -359,7 +359,8 @@ describe('nested hint state and request lifecycle', () => {
         deps.mathHintData = state;
       },
       addToast: vi.fn(),
-      callGemini: vi.fn(async prompt => prompt.includes('PROBLEM: First') ? 'Hint one.' : 'Hint two.'),
+      // 1f75aef80a fences the problem: "PROBLEM:\n<UNTRUSTED_PROBLEM>\nFirst\n</UNTRUSTED_PROBLEM>".
+      callGemini: vi.fn(async prompt => prompt.includes('PROBLEM:\n<UNTRUSTED_PROBLEM>\nFirst\n') ? 'Hint one.' : 'Hint two.'),
       warnLog: vi.fn()
     };
 

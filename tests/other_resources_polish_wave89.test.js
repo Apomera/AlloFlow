@@ -4,11 +4,12 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
 const modulesDir = path.resolve(ROOT, 'desktop/web-app/node_modules');
-const MIRRORS = ['', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+const MIRRORS = presentCopies(['', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
 
 let React;
 let ReactDOMClient;
@@ -140,7 +141,7 @@ describe('Other Resources Polish — Wave 89 (SubmissionInbox, WordSoundsSetup, 
   it('1. view_submission_inbox_module.js: 4-way mirror, 61/61 typed buttons, 1/1 range aria-valuetext, scoped WCAG CSS, and 0 axe violations', async () => {
     assertFourWayParity('view_submission_inbox_module.js');
     const audit = auditModuleAst('view_submission_inbox_module.js');
-    expect(audit.reactBtnTotal).toBe(61);
+    expect(audit.reactBtnTotal).toBe(66); // gradebook summary/filters/manual score (87e4562163, e35c2905db, 674ad195a5)
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
     expect(audit.sliderTotal).toBe(1);
@@ -182,7 +183,7 @@ describe('Other Resources Polish — Wave 89 (SubmissionInbox, WordSoundsSetup, 
   it('2. word_sounds_setup_module.js: 4-way mirror, 109/109 typed buttons, 1/1 range aria-valuetext, scoped WCAG CSS, modifier Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('word_sounds_setup_module.js');
     const audit = auditModuleAst('word_sounds_setup_module.js');
-    expect(audit.reactBtnTotal).toBe(109);
+    expect(audit.reactBtnTotal).toBe(111); // voice-pack + Play Syllables (674ad195a5)
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
     expect(audit.sliderTotal).toBe(1);
@@ -250,7 +251,7 @@ describe('Other Resources Polish — Wave 89 (SubmissionInbox, WordSoundsSetup, 
   it('3. view_persona_chat_module.js: 4-way mirror, 68/68 typed buttons, scoped WCAG CSS, IME/modifier Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('view_persona_chat_module.js');
     const audit = auditModuleAst('view_persona_chat_module.js');
-    expect(audit.reactBtnTotal).toBe(87);
+    expect(audit.reactBtnTotal).toBe(89); // Copy/Download summary (674ad195a5)
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
 
@@ -346,7 +347,7 @@ describe('Other Resources Polish — Wave 89 (SubmissionInbox, WordSoundsSetup, 
   it('4. view_lesson_teaching_script_module.js: 4-way mirror, 44/44 typed buttons, scoped WCAG CSS, and 0 axe violations', async () => {
     assertFourWayParity('view_lesson_teaching_script_module.js');
     const audit = auditModuleAst('view_lesson_teaching_script_module.js');
-    expect(audit.reactBtnTotal).toBe(46);
+    expect(audit.reactBtnTotal).toBe(47); // Download HTML (21b28ef641)
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
 

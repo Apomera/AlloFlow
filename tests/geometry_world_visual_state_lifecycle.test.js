@@ -4,16 +4,17 @@ import { createRequire } from 'node:module';
 const require=createRequire(import.meta.url),THREE=require('../vendor/three-r128/three.min.js');
 const core=readFileSync('stem_lab/stem_tool_geometryworld.js','utf8'),builder=readFileSync('stem_lab/stem_tool_geometryworld_builder.js','utf8');
 function slice(source,start,end){const a=source.indexOf(start),b=source.indexOf(end,a);if(a<0||b<a)throw new Error('Source marker missing: '+start);return source.slice(a,b);}
-const landscape=slice(core,'(function initLandscape()','// Soft rim light');
+const landscape=slice(core,'(function initLandscape()','// Soft cool sky rim light');
 const quality=slice(core,'engine.applyRenderQuality = function(preference)','engine.applyRenderQuality(d.renderQuality');
 const profile=new Function(slice(core,'function resolveGeometryRenderProfile(preference, runtime)','window.StemLab.GeometryWorldRenderProfile')+';return resolveGeometryRenderProfile;')();
-const showcase=slice(builder,'function showcaseBuild(ctx)','function showcaseExportSize');
+// Studio's shaders read the module-level contrast and clock helpers (1f75aef80a); slice them in.
+const showcase=slice(builder,'  function _gwePrefersReducedMotion() {','  function applyMilestoneCrystalShader(')+slice(builder,'function showcaseBuild(ctx)','function showcaseExportSize');
 const glow=slice(core,'engine._selectionGlows = [];','// Input handlers');
 const hide=slice(core,'function hideDimensionDuringShowcase(object)','function makeDimLabel');
 const clear=slice(core,'engine.clearWorld = function()','engine.createNPC = function');
 const dust=slice(core,'if (!engine._dustMotes) engine._dustMotes = [];','// ── Animate clouds');
 const photo=slice(core,'// Force fresh render since WebGLRenderer',"var dataUrl = eng.renderer.domElement.toDataURL('image/png');");
-function canvas(){return{width:128,height:128,getContext(){return{createRadialGradient(){return{addColorStop(){}};},fillRect(){}};}};}
+function canvas(){return{width:128,height:128,setAttribute(){},getContext(){return{createRadialGradient(){return{addColorStop(){}};},fillRect(){}};}};}
 const engines=[];
 function fixture(){
   const e={scene:new THREE.Scene(),camera:new THREE.PerspectiveCamera(75,4/3,.1,200),blocks:{},npcs:[],_undoStack:[],_renderProfile:{tier:'detail'},_currentLesson:{ground:{xMin:-5,xMax:5,zMin:-4,zMax:4,y:0}},renderer:{shadowMap:{enabled:true},domElement:{clientWidth:800,clientHeight:600},setPixelRatio(){}},_horizon:{material:{color:new THREE.Color(0x496d46).convertSRGBToLinear()}},_ambientMotionEnabled:true};

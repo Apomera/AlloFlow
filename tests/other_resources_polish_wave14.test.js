@@ -102,6 +102,8 @@ describe('Wave 14 polish: Global Level-Up, Kokoro Offer, Prompt Dialog, Research
         'feedback.level_up_title': 'Level Up!',
         'feedback.level_reached': `You reached Level ${params?.level ?? 1}`,
         'feedback.next_milestone': 'Next milestone',
+        // 0a7ad5f051 reads the line from this registered key ("{amount} {xp} to next milestone").
+        'feedback.xp_to_next_milestone': `${params?.amount} ${params?.xp} to next milestone`,
         'common.xp': 'XP',
         'feedback.continue_learning': 'Continue learning',
       }[k] || k),

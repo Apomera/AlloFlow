@@ -54,6 +54,11 @@
 .pack-note { margin: 0; font-size: 0.82rem; color: var(--muted); }
 .pack-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.25rem; }
 .pack-actions .btn { min-height: 44px; }
+/* 2026-12-10: a pack starts as a short card. Closed, its summary keeps two lines; More options opens the rest. */
+.pack-card[data-pack-open="false"] .pack-summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; flex: 0 0 auto; }
+.pack-more-body { display: flex; flex-direction: column; gap: 0.55rem; }
+.pack-more-body[hidden] { display: none; }
+#packs-bulk-fold { margin-top: 0.75rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .feature-pill, .pack-card, .scope-panel > summary::before { transition: none; }

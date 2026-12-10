@@ -312,8 +312,8 @@ describe('round 3: the student file teaches the whole word', () => {
     expect(p.from).toMatchObject({ activity: 'blending', word: 'ship' });
     expect(p.notes).toEqual([
       'watch: Listen to each sound. Then hear them put together.',
-      'say: Say each sound with the voice, then say the word. Nothing here is scored.',
-      'turn: Hear the sounds, then tap the word they make. This is practice, not scored.',
+      'say: Say each sound with the voice, then say the word.',
+      'turn: Hear the sounds, then tap the word they make.',
     ]);
     // The right word and the word the student picked, by name (letters are on in this packet).
     expect(p.words.map((x) => x.split(':')[0]).sort()).toEqual(['other', 'target']);
@@ -361,7 +361,7 @@ describe('round 3: the student file teaches the whole word', () => {
     expect(out.seen.panels).toHaveLength(1);
     const p = out.seen.panels[0];
     expect(p).toMatchObject({ short: false, heading: "Let's break the word into its sounds.", model: 'segment', boxes: 3, pill: false, replay: 'Hear the word', words: [] });
-    expect(p.notes[2]).toBe('turn: Hear the word, then say each sound out loud. This is practice, not scored.');
+    expect(p.notes[2]).toBe('turn: Hear the word, then say each sound out loud.');
     const teachRow = out.saved.items.find((x) => x.part === 'teaching');
     expect(teachRow).toMatchObject({ activity: 'segmentation', word: 'ship', teachKind: 'full' });
     expect(teachRow.supportsUsed).toContain('word_model');
@@ -420,7 +420,7 @@ describe('round 3: the student file teaches the whole word', () => {
     run.dom.window.close();
   });
 
-  it('Test, teach, retest: the teaching round models the missed word and the retest is in Blend Sounds', async () => {
+  it('Try, teach, try again: the teaching round models the missed word and the retest is in Blend Sounds', async () => {
     const { built, lesson } = await build({ words: WORDS, activities: ['isolation', 'blending'], helpPlan: { mode: 'dynamic', format: 'sandwich' } });
     const run = open(built.html);
     const out = await play(run, lesson, (c) => !c.followUp && c.activity === 'blending' && c.item.word === 'ship');

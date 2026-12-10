@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import vm from 'node:vm';
 import zlib from 'node:zlib';
 import { createRequire } from 'node:module';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -113,7 +114,7 @@ describe('Wave 5 — W5-3: verapdf/verapdf_validator.html honesty, final re-vali
 
   it('mirrors verapdf/verapdf_validator.html cleanly across all 3 desktop deploy directories', () => {
     const h = sha256File('verapdf/verapdf_validator.html');
-    for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+    for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
       expect(sha256File(path.join(dir, 'verapdf/verapdf_validator.html'))).toBe(h);
     }
   });
@@ -201,7 +202,7 @@ describe('Wave 5 — W5-4, W5-5, W5-6: view_pdf_audit_source.jsx & view_pdf_vali
   it('keeps doc_pipeline_module.js, view_pdf_audit_module.js, and view_pdf_validator_module.js 4-way mirrored', () => {
     for (const file of ['doc_pipeline_module.js', 'view_pdf_audit_module.js', 'view_pdf_validator_module.js']) {
       const h = sha256File(file);
-      for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+      for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
         expect(sha256File(path.join(dir, file)), `${file} mismatch in ${dir}`).toBe(h);
       }
     }

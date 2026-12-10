@@ -25,7 +25,7 @@ describe('isolated campaign adventure pilot',()=>{
   it('leaves all protected Adventure and STEM source/build files unchanged',()=>{
     const historical=fs.readFileSync('dev-tools/campaign-adventure-pilot/preservation.json','utf8');
     const current=capturePreservation();
-    expect(build(true)).toBe(23);
+    expect(build(true)).toBe(24);
     expect(verifyPreservation(current)).toBeGreaterThanOrEqual(25);
     expect(fs.readFileSync('dev-tools/campaign-adventure-pilot/preservation.json','utf8')).toBe(historical);
   }, 60000);

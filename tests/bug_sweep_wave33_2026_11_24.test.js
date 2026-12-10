@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
 import crypto from 'crypto';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -33,11 +34,11 @@ const WAVE33_DELIVERABLES = [
   'printable_model_module.js',
 ];
 
-const MIRROR_DIRS = [
+const MIRROR_DIRS = presentCopies([
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build',
-];
+]);
 
 const HOST_FILES = [
   'AlloFlowANTI.txt',

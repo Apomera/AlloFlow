@@ -5,14 +5,15 @@
 
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { presentCopies } from './helpers/build_mirrors.js';
 
-const COPIES = [
+const COPIES = presentCopies([
   'app_styles_source.jsx',
   'app_styles_module.js',
   'desktop/app-build/app_styles_module.js',
   'desktop/web-app/build/app_styles_module.js',
   'desktop/web-app/public/app_styles_module.js',
-];
+]);
 const SEL = '.theme-contrast [data-sel-tool-shell] button:is([aria-selected="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"]))';
 
 it('the SEL hub still marks its tool shell with data-sel-tool-shell', () => {

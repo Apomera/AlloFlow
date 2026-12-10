@@ -66,7 +66,10 @@ describe('a bad generation is bounded, not trusted', () => {
   });
 
   it('degrades when the assistant is unavailable', () => {
-    expect(handler).toContain("typeof window.callGemini !== 'function'");
+    // 3886848bbf: the check goes through the shared AI gate when present, else the callGemini presence test.
+    expect(handler).toContain("!!window.__alloAiUsable('text', window.callGemini)");
+    expect(handler).toContain("(typeof window !== 'undefined' && typeof window.callGemini === 'function')");
+    expect(handler).toContain('if (!pollAiUsable) {');
     expect(handler).toMatch(/still type the options yourself/);
   });
 

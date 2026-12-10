@@ -67,14 +67,16 @@ describe('resource replay acknowledgment',()=>{
     expect(chunks.collect(store,part('oversize',1,300))).toBeNull();expect(chunks.collect(store,part('too-big',1,1,'X'.repeat(93000)))).toBeNull();
   });
   const receiver=decode=>{
-    const refs={store:{current:{parts:{},applied:new Set()}},history:{current:[]},received:{current:[]},cursor:{current:5}};
-    const deps={useCallback:fn=>fn,mbChunkStoreRef:refs.store,mbStudentCursorRef:refs.cursor,_alloCollectResChunk:chunks.collect,_alloFinishResChunk:chunks.finish,_alloDecodeAlloPack:decode,_alloStudentSafeResources:items=>items.filter(x=>x?.id),setHistory:vi.fn(fn=>{refs.history.current=fn(refs.history.current);}),hydratedHistoryRef:refs.history,setReceivedDeliveryResources:vi.fn(fn=>{refs.received.current=fn(refs.received.current);}),setPendingQrAssignmentResource:vi.fn(),setMbResourceReceiveError:vi.fn(),addToast:vi.fn(),warnLog:vi.fn()};
+    // dd4669b4c5: the applier records a revision fingerprint per received resource (real _alloQuickHash, a WeakMap ref).
+    const refs={store:{current:{parts:{},applied:new Set()}},history:{current:[]},received:{current:[]},cursor:{current:5},revision:{current:new WeakMap()}};
+    const quickHash=new Function(slice('function _alloQuickHash(text) {','function _alloReadMailboxEntryParam(')+';return _alloQuickHash;')();
+    const deps={useCallback:fn=>fn,mbChunkStoreRef:refs.store,mbStudentCursorRef:refs.cursor,_alloCollectResChunk:chunks.collect,_alloFinishResChunk:chunks.finish,_alloDecodeAlloPack:decode,_alloStudentSafeResources:items=>items.filter(x=>x?.id),_alloQuickHash:quickHash,mbReceivedRevisionRef:refs.revision,setHistory:vi.fn(fn=>{refs.history.current=fn(refs.history.current);}),hydratedHistoryRef:refs.history,setReceivedDeliveryResources:vi.fn(fn=>{refs.received.current=fn(refs.received.current);}),setPendingQrAssignmentResource:vi.fn(),setMbResourceReceiveError:vi.fn(),addToast:vi.fn(),warnLog:vi.fn()};
     return {...deps,refs,apply:new Function(...Object.keys(deps),slice('const applyMbDownPayload = useCallback(', 'const createHomeworkAssignmentLink = useCallback(')+';return applyMbDownPayload;')(...Object.values(deps))};
   };
   it('runs failed decode then successful replay through the real student applier',async()=>{
     const decode=vi.fn().mockRejectedValueOnce(Error('decode interruption')).mockResolvedValue(JSON.stringify(resource(png(100))));
     const h=receiver(decode);await h.apply(part());expect(h.setHistory).not.toHaveBeenCalled();expect(h.setReceivedDeliveryResources).not.toHaveBeenCalled();expect(h.refs.received.current).toEqual([]);expect(h.refs.cursor.current).toBe(0);
-    await h.apply(part());expect(h.setHistory).toHaveBeenCalledOnce();expect(h.refs.store.current.applied.has('one')).toBe(true);expect(h.refs.history.current[0].data.imageUrl).toBe(png(100));expect(h.setReceivedDeliveryResources).toHaveBeenCalledOnce();expect(h.refs.received.current).toEqual([resource(png(100))]);
+    await h.apply(part());expect(h.setHistory).toHaveBeenCalledOnce();expect(h.refs.store.current.applied.has('one')).toBe(true);expect(h.refs.history.current[0].data.imageUrl).toBe(png(100));expect(h.setReceivedDeliveryResources).toHaveBeenCalledOnce();expect(h.refs.received.current).toEqual([resource(png(100))]);expect(h.refs.revision.current.get(h.refs.received.current[0])).toMatch(/^[0-9]+:[0-9a-z]+$/);
   });
   it('discards a pending decode after leaving the session',async()=>{
     let finish;const h=receiver(()=>new Promise(resolve=>{finish=resolve;}));const pending=h.apply(part());h.refs.store.current=null;finish(JSON.stringify(resource(png(100))));await pending;expect(h.setHistory).not.toHaveBeenCalled();

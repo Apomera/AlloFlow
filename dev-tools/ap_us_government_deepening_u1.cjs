@@ -181,8 +181,8 @@ module.exports = [
     answerIndex: 2,
     rationale: 'The Articles of Confederation denied Congress direct taxing power and interstate commerce regulation, left revenue dependent on state requisitions, and required unanimous approval of all thirteen states to amend those defects.',
     choiceRationales: [
-      'There was no separate national executive or presidential veto power under the Articles of Confederation.',
-      'The Articles of Confederation established no independent national judiciary or Supreme Court to invalidate statutes.',
+      'The Articles created no separate national executive and no presidential veto; Congress itself was the only national institution, so its failures came from its own limited powers, not an outside check.',
+      'The Articles established no national judiciary or Supreme Court, so no federal court existed to strike down statutes; the national government\'s weakness lay in what Congress was allowed to do.',
       'The Articles of Confederation denied Congress direct taxing power and interstate commerce regulation, left revenue dependent on state requisitions, and required unanimous approval of all thirteen states to amend those defects.',
       'States actually retained broad independent powers, including issuing their own currencies and maintaining militias, which aggravated economic fragmentation.'
     ]
@@ -234,7 +234,7 @@ module.exports = [
     rationale: 'The Great Compromise combined a population-based House with an equal-state Senate, and the Electoral College allocated electors equal to each state\'s combined House and Senate seats, blending population and state equality.',
     choiceRationales: [
       'The Great Compromise combined a population-based House with an equal-state Senate, and the Electoral College allocated electors equal to each state\'s combined House and Senate seats, blending population and state equality.',
-      'Both mechanisms deliberately preserved state-based representation rather than creating a purely national electorate.',
+      'Both arrangements deliberately kept states at the center: the Senate gives each state equal seats, and electors are allocated state by state, so neither created a single nationwide electorate.',
       'Neither mechanism gave lawmaking power to state governors; legislative authority remained vested in the bicameral Congress.',
       'Article V requires supermajorities in both Congress (or a convention) and three-fourths of the states to ratify amendments, not a simple House majority.'
     ]
@@ -260,7 +260,7 @@ module.exports = [
     choiceRationales: [
       'A bare national majority cannot amend the Constitution under Article V because ratification also requires approval by three-fourths of the states.',
       'Because Article V blends national proposal thresholds with three-fourths state ratification, constitutional revision demands wide national and cross-state consensus, producing institutional stability and rare formal amendments.',
-      'The Supremacy Clause establishes that the U.S. Constitution overrides conflicting state statutes, not the reverse.',
+      'The Supremacy Clause makes the Constitution supreme over conflicting state laws, so ordinary state statutes cannot override it; changing constitutional text requires the Article V amendment process.',
       'Neither Congress nor the president can formally amend the Constitution by executive order; Article V mandates supermajority proposal and state ratification.'
     ]
   },
@@ -286,7 +286,7 @@ module.exports = [
     rationale: 'Madison reasoned in Federalist No. 51 that written prohibitions alone cannot stop power grabs; giving each branch constitutional checks and distinct constituencies channels officials\' ambition to defend their own branch against encroachment.',
     choiceRationales: [
       'Concentrating budgetary and appointment authority in one chamber would undermine the very bicameral and interbranch checks Madison defended.',
-      'Federalist No. 51 relies on structural checks among institutions rather than outlawing political parties.',
+      'Federalist No. 51 relies on structural checks among institutions, not on banning parties; Madison expected factions to exist and designed the system to control their effects rather than prevent them.',
       'Madison reasoned in Federalist No. 51 that written prohibitions alone cannot stop power grabs; giving each branch constitutional checks and distinct constituencies channels officials\' ambition to defend their own branch against encroachment.',
       'Madison supported an independent judiciary with constitutional footing rather than subjecting federal court decisions to direct popular reversal.'
     ]
@@ -365,7 +365,7 @@ module.exports = [
       'A 35 percent rise in federal transfers indicates increased fiscal interdependence rather than complete state fiscal independence.',
       'A sharp rise in transfers overwhelmingly structured as conditional categorical grants illustrates how Congress uses fiscal federalism and conditions of aid to shape state policy priorities.',
       'The Supreme Court has generally permitted Congress to attach reasonable, unambiguous conditions to federal grants under the Spending Clause rather than barring them under the Tenth Amendment.',
-      'The data explicitly show growing grant-in-aid transfers rather than their replacement by unfunded mandates.'
+      'The data show grant-in-aid transfers growing by 35 percent, the opposite of being replaced; unfunded mandates impose requirements without money, while these transfers send money with conditions attached.'
     ]
   },
 

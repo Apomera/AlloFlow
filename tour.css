@@ -594,3 +594,10 @@ i[data-lucide] { display: inline-block; flex-shrink: 0; vertical-align: middle; 
         border-width: 2px;
     }
 }
+
+/* Audio overview below the deck. Layout only: text and background inherit from the themed page. */
+.tour-listen { padding: 8px 24px 56px; }
+.tour-listen-inner { margin: 0 auto; max-width: 760px; }
+.tour-listen h2 { font-size: 1.4rem; line-height: 1.3; margin: 0 0 8px; }
+.tour-listen p { line-height: 1.7; margin: 0 0 14px; }
+.tour-listen audio { display: block; width: 100%; }

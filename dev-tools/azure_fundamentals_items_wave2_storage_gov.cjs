@@ -226,8 +226,8 @@ const AZURE_WAVE2_STORAGE_GOV = [
     ['Both are Azure-only compute discount mechanisms; neither applies to AWS/GCP or standard Blob Storage.', 'Both require a 1-year or 3-year commitment term rather than zero commitment or 10-year terms.', '30-second eviction applies to Azure Spot VMs, not Reserved Instances.']),
   mk(4, '4.1', 'AZ4', 'intermediate', 'apply',
     'A genomics research lab runs interruptible batch protein-folding jobs on 10 Azure Spot VMs at a 90% discount off the $0.60/hour Pay-As-You-Go rate for 50 hours. What is the total compute bill vs. Pay-As-You-Go?',
-    '$30.00 total on Spot VMs (vs. $300.00 Pay-As-You-Go — saving $270.00)',
-    ['$270.00 total on Spot VMs (vs. $300.00 Pay-As-You-Go — saving $30.00)', '$60.00 total on Spot VMs (applying an 80% discount instead of 90%)', '$0.00 total on Spot VMs (unused Azure capacity is always 100% free)'],
+    '$30.00 total on Spot VMs',
+    ['$270.00 total on Spot VMs', '$60.00 total on Spot VMs', '$0.00 total on Spot VMs'],
     'At 90% off $0.60/hr, each Spot VM costs $0.06/hr. Across 10 VMs × 50 hours = 500 VM-hours: Spot costs 500 × $0.06 = $30.00 vs. Pay-As-You-Go 500 × $0.60 = $300.00, saving $270.00 (accepting 30-second eviction risk).',
     ['$270.00 is the total SAVINGS amount rather than the $30.00 Spot VM compute bill.', '$60.00 reflects an 80% discount ($0.12/hr) rather than a 90% Spot discount ($0.06/hr).', 'Azure Spot VMs provide deep discounts up to 90% off unused capacity, but they are not free ($0).'],
     () => {
@@ -239,8 +239,8 @@ const AZURE_WAVE2_STORAGE_GOV = [
     }),
   mk(4, '4.1', 'AZ4', 'intermediate', 'apply',
     'A web app uploads 400 GB of data INBOUND into Azure (ingress) and serves 600 GB OUTBOUND to the public internet (egress, where the first 100 GB/month is free and additional egress costs $0.087/GB). What is the monthly internet data-transfer charge?',
-    '$43.50/month ($0 ingress + 500 billable egress GB × $0.087/GB)',
-    ['$87.00/month (charging $0.087/GB on all 1,000 GB combined ingress + egress)', '$52.20/month (forgetting the 100 GB monthly free internet egress allowance)', '$34.80/month (billing 400 GB ingress while treating all egress as free)'],
+    '$43.50/month',
+    ['$87.00/month', '$52.20/month', '$34.80/month'],
     'Data transfer INTO Azure datacenters (ingress) is free ($0 for 400 GB). Outbound internet egress gives 100 GB free per month, leaving 600 − 100 = 500 billable GB × $0.087/GB = $43.50/month.',
     ['Azure does not charge for inbound internet ingress, so 400 GB ingress costs $0 rather than $34.80.', '52.20 multiplies all 600 GB by $0.087 without subtracting the 100 GB free egress allowance.', 'Azure charges for outbound egress (above 100 GB), not inbound ingress.'],
     () => {
@@ -263,8 +263,8 @@ const AZURE_WAVE2_STORAGE_GOV = [
     () => assertEqual(10000 * 0.80, 8000, 'az-w2-4.1-budg80')),
   mk(4, '4.1', 'AZ4', 'advanced', 'analyze',
     'A startup compares a 1-year Reserved Instance (40% discount) vs. a 3-year Reserved Instance (62% discount) on a $1,000/month steady SQL workload. How much MORE does the 3-year RI save per year compared with the 1-year RI?',
-    '$2,640 more saved per year ($7,440/yr vs. $4,800/yr annual savings)',
-    ['$220 more saved per year (confusing monthly savings delta with annual delta)', '$7,440 more saved per year (ignoring the 1-year RI\'s $4,800/yr savings)', '$4,800 more saved per year (comparing 3-year spend against zero discount)'],
+    '$2,640 more saved per year',
+    ['$220 more saved per year', '$7,440 more saved per year', '$4,800 more saved per year'],
     '1-year RI saves 40% × $12,000/yr = $4,800/yr ($400/mo). 3-year RI saves 62% × $12,000/yr = $7,440/yr ($620/mo). The incremental annual savings of committing for 3 years over 1 year is $7,440 − $4,800 = $2,640/year ($220/month).',
     ['$220 is the MONTHLY incremental savings difference; multiplying by 12 gives $2,640/year.', '$7,440/year is the total 3-year RI savings vs. Pay-As-You-Go, not the delta over the 1-year RI.', '$4,800/year is the 1-year RI savings vs. Pay-As-You-Go rather than the 3-year incremental gain.'],
     () => {
@@ -421,8 +421,8 @@ const AZURE_WAVE2_STORAGE_GOV = [
     ['HTML5 and CSS3 render browser user interfaces rather than querying telemetry log workspaces.', 'VBA automates desktop Office spreadsheets rather than querying cloud-scale Log Analytics tables.', 'SMTP transmits email messages rather than analyzing Azure diagnostic logs.']),
   mk(4, '4.4', 'AZ4', 'intermediate', 'apply',
     'Azure Advisor flags 8 oversized development VMs running under 5% CPU for 14 days and recommends rightsizing each from $240/month down to $90/month. What is the projected annual savings if the team applies all 8 Azure Advisor cost recommendations?',
-    '$14,400 saved per year ($150/month × 8 VMs × 12 months)',
-    ['$1,200 saved per year (confusing one month\'s fleet savings with a full year)', '$8,640 saved per year (multiplying the new $90/month bill by 8 × 12)', '$23,040 saved per year (assuming rightsizing eliminates 100% of VM spend)'],
+    '$14,400 saved per year',
+    ['$1,200 saved per year', '$8,640 saved per year', '$23,040 saved per year'],
     'Each rightsized VM saves $240 − $90 = $150/month. Across 8 VMs, monthly savings equal 8 × $150 = $1,200/month, totaling $1,200 × 12 = $14,400 saved annually.',
     ['$1,200 is the single-month savings across 8 VMs; multiplying by 12 months gives $14,400/year.', '$8,640 is the remaining annual spend paid after rightsizing ($90 × 8 × 12), not the savings.', 'Rightsizing reduces VM cost from $240 to $90/month rather than reducing compute spend to $0.'],
     () => {

@@ -11750,7 +11750,6 @@
       "ships_sunk": "Barcos hundidos",
       "naval_coordinates_work_the_same_way_as": "Las coordenadas navales funcionan igual que las coordenadas matemáticas. Letra + número = un punto en la cuadrícula.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "¡Aaron está aquí!",
       "new_york_ny": "Nueva York, NY",
       "london_uk": "Londres, RU",
       "cairo_egypt": "El Cairo, Egipto",

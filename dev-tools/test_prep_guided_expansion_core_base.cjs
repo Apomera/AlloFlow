@@ -11,11 +11,20 @@ function createTestPrepGuidedExpansion() {
       .replace(/^(Correct|Not the best answer)\.\s*/i, '')
       .replace(/\s+/g, ' ').trim();
     if (normalized.length <= max) return normalized;
-    const clipped = normalized.slice(0, max);
-    const sentence = clipped.lastIndexOf('.');
-    const fallback = clipped.replace(/[,;:]?\s+\S*$/, '').trim();
-    return (sentence > 80 ? clipped.slice(0, sentence + 1)
-      : (/[.?!]$/.test(fallback) ? fallback : fallback + '.')).trim();
+    // Keep whole sentences only. Clipping at a word and adding a period showed learners
+    // "...answers the exact question without." (29 texts, 2026-12-09). If no sentence end
+    // fits, keep the whole text: source rationales are short enough (max 361 chars).
+    const boundary = /[.?!]["”’)\]]*(?=\s)/g;
+    let keep = 0;
+    let match;
+    while ((match = boundary.exec(normalized))) {
+      const end = match.index + match[0].length;
+      if (end > max) break;
+      const before = normalized.slice(0, match.index + 1);
+      if (/(?:\b(?:e\.g|i\.e|etc|vs|cf|al|approx|Dr|Mr|Mrs|Ms|St|No|Fig)\.|(?:^|[\s(])[A-Z]\.)$/.test(before)) continue;
+      keep = end;
+    }
+    return keep > 80 ? normalized.slice(0, keep).trim() : normalized;
   };
   // Only strip marks that would break the surrounding double quotes. An
   // apostrophe between two letters (child's, don't) or closing a plural

@@ -2926,7 +2926,7 @@ ESCAPE_TYPE_CONTRACT + '\n' +
                   setEscapeRoomState(function(prev) { return Object.assign({}, prev, { textInput: (prev.textInput || '') + letter }); });
                 },
                 className: 'min-w-11 min-h-11 font-bold text-xl rounded-lg flex items-center justify-center shadow-md transition-all ' +
-                  (isUsed ? 'bg-slate-700 text-slate-300 border border-slate-500 opacity-60' : 'bg-purple-600 hover:bg-purple-500 text-white')
+                  (isUsed ? 'bg-slate-700 text-slate-300 border border-slate-500 opacity-60' : 'bg-purple-600 hover:bg-purple-700 text-white')
               }, letter);
             })
           )

@@ -105,7 +105,8 @@ describe('progression routing pins', () => {
 
     it('the dispatcher feeds the pending node into the plan prompt, stamps the plan, and clears the marker', () => {
         expect(dispatcher).toContain('--- UNIT PATH CONTEXT ---');
-        expect(dispatcher).toContain('prompt = buildLessonPlanPrompt(context + _unitPathBlock, assetManifest, effectiveLanguage, effCustomInstructions);');
+        // 674ad195a5 added grade/DOK/standards overrides as a fifth argument.
+        expect(dispatcher).toContain('prompt = buildLessonPlanPrompt(context + _unitPathBlock, assetManifest, effectiveLanguage, effCustomInstructions, _planPromptOverrides);');
         // a50636825 moved the read/normalize/clear into UtilsPure.consumePendingUnitPathNode
         // (shared with the sidebar route; behavior pinned in unit_path_stamp_consumption).
         expect(dispatcher).toContain('? window.AlloModules.UtilsPure.consumePendingUnitPathNode()');

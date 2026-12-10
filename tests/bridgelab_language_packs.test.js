@@ -30,6 +30,9 @@ const packs = {};
 for (const slug of TRANSLATED) packs[slug] = readFullLangPack(slug, { langDir: resolve(process.cwd(), PACK_DIR) });
 // The host's strict dotted walk.
 function lookup(pack, key) { let n = pack; for (const part of key.split('.')) { if (n == null || typeof n !== 'object') return null; n = n[part]; } return typeof n === 'string' ? n : null; }
+// A reference list and a list of named Maine bridges and agencies: the names stay in Latin script, so letters outnumber
+// the script around them even when every sentence is translated. They must still hold real target-script prose.
+const NAME_HEAVY = new Set(['sources_ngss_lead_states_2013_hibbeler', 'maine_spends_about_700m_year_on_transp']);
 const placeholders = s => (s.match(/\{[A-Za-z0-9_]+\}/g) || []).sort().join(' ');
 
 describe('a changed English string is re-translated in every finished pack', () => {
@@ -85,7 +88,7 @@ describe('every string the tool references is translated in each finished pack',
     });
     if (SCRIPT[slug]) it(slug + ': long prose is in the target script, not Latin', () => {
       const bridge = packs[slug].stem.bridgelab;
-      const latinHeavy = USED.filter(k => UI[k].length > 60 && (() => { const t = bridge[k].replace(/\{[A-Za-z0-9_]+\}/g, ''); const l = (t.match(/[A-Za-z]/g) || []).length, s = (t.match(SCRIPT[slug]) || []).length; return l > s; })());
+      const latinHeavy = USED.filter(k => UI[k].length > 60 && (() => { const t = bridge[k].replace(/\{[A-Za-z0-9_]+\}/g, ''); const l = (t.match(/[A-Za-z]/g) || []).length, s = (t.match(SCRIPT[slug]) || []).length; return l > s && !(NAME_HEAVY.has(k) && s >= 15); })());
       expect(latinHeavy.slice(0, 8)).toEqual([]);
     });
   }

@@ -42273,13 +42273,13 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   className: "wc-compare-trigger",
                   id: "wcSetScenarioBaseline",
                   "data-tooltip": wcScenarioBaseline ? t('stem.watercycle.update_scenario_baseline', "Update scenario baseline") : t('stem.watercycle.save_current_scenario_as_baseline', "Save current scenario as baseline"),
-                  title: wcScenarioBaseline ? t('stem.watercycle.update_scenario_comparison_baseline', "Update scenario comparison baseline") : t('stem.watercycle.save_current_scenario_as_comparison', "Save current scenario as comparison baseline"),
+                  "aria-label": wcScenarioBaseline ? t('stem.watercycle.update_scenario_comparison_baseline', "Update scenario comparison baseline") : t('stem.watercycle.save_current_scenario_as_comparison', "Save current scenario as comparison baseline"),
                   onClick: captureWcScenarioBaseline
                 }, wcScenarioBaseline ? t('stem.watercycle.baseline_button', "\u21BB Baseline") : t('stem.watercycle.set_baseline_button', "\u2295 Set baseline")),                journeyView === '3d' && React.createElement("button", {
                   type: "button",
                   className: "wc-camera-reset",
                   "data-tooltip": "Resume guided camera",
-                  title: __alloT('stem.watercycle.a11y_resume_guided_camera', 'Resume guided camera'),
+                  "aria-label": __alloT('stem.watercycle.a11y_resume_guided_camera', 'Resume guided camera'),
                   onClick: function() {
                     var journeyCanvas = document.getElementById('wcJourney3d');
                     if (journeyCanvas && journeyCanvas._wc3dResetCamera) journeyCanvas._wc3dResetCamera();
@@ -44889,10 +44889,10 @@ React.createElement("div", {
                     'Respond ONLY with valid JSON in this exact format (no markdown, no explanation): ' +
                     '{"question":"...","correct":"...","distractors":["...","...","..."],"concept":"...","wrongFeedback":{"distractor1":"why incorrect","distractor2":"why incorrect","distractor3":"why incorrect"}}';
                   var mySeq = ++_wcMountBox.reqSeq;
-                  Promise.resolve().then(function() {
-                    if (!_wcAiUsable(ctx, rawCallGemini)) throw new Error('ai-blocked');
-                    return rawCallGemini(prompt, true, false, 0.7);
-                  }).then(function(resp) {
+                  // AI use was checked just above in this same tick; call now so a sync throw still lands in .catch.
+                  var wcAiQuizReq;
+                  try { wcAiQuizReq = Promise.resolve(rawCallGemini(prompt, true, false, 0.7)); } catch (wcAiQuizErr) { wcAiQuizReq = Promise.reject(wcAiQuizErr); }
+                  wcAiQuizReq.then(function(resp) {
                     if (!_wcMountBox.mounted || _wcMountBox.reqSeq !== mySeq) return;
                     try {
                       var clean = (typeof resp === 'string' ? resp : '').replace(/```json?\n?/g, '').replace(/```/g, '').trim();

@@ -11626,7 +11626,6 @@
       "ships_sunk": "बुडलेली जहाजे",
       "naval_coordinates_work_the_same_way_as": "नौदल निर्देशांक गणितीय निर्देशांकांसारखे चालतात. अक्षर + संख्या = ग्रिडवरील एक बिंदू.",
       "portland_me": "पोर्टलंड, ME",
-      "aaron_is_here": "आरोन इथे आहे!",
       "new_york_ny": "न्यूयॉर्क, NY",
       "london_uk": "लंडन, यूके",
       "cairo_egypt": "कैरो, इजिप्त",

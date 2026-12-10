@@ -3697,10 +3697,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       _klAudioOn = false;
       if (_klAudio) {
         _klAudio.gain.gain.setTargetAtTime(0, _klAudio.ctx.currentTime, 0.1);
-        // Once faded, suspend the context rather than loop silent noise forever
+        // Once faded, close the context (Safari allows only four live ones); sound rebuilds it on demand.
         if (!_klAudioSuspendT) _klAudioSuspendT = setTimeout(function() {
           _klAudioSuspendT = null;
-          if (!_klAudioOn && _klAudio && _klAudio.ctx.state === 'running') { try { _klAudio.ctx.suspend().catch(function() {}); } catch (e) { /* already closed */ } }
+          if (!_klAudioOn && _klAudio) { var done = _klAudio; _klAudio = null; try { done.ctx.close().catch(function() {}); } catch (e) { /* already closed */ } }
         }, 600);
       }
       return;

@@ -3,14 +3,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
-const MIRROR_PREFIXES = [
+const MIRROR_PREFIXES = presentCopies([
   '',
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build'
-];
+]);
 
 const WAVE36_FILES = [
   'stem_lab/stem_sim_meadow.js',

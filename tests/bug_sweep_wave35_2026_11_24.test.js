@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
 import crypto from 'crypto';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 
@@ -27,12 +28,12 @@ const WAVE35_DELIVERABLES = [
   'export_runtime_copy_module.js',
 ];
 
-const MIRROR_DIRS = [
+const MIRROR_DIRS = presentCopies([
   '.',
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build',
-];
+]);
 
 const HOST_FILES = [
   'AlloFlowANTI.txt',

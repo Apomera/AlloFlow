@@ -26,8 +26,10 @@ describe('Global level-up modal accessibility', () => {
   });
 
   it('bounds and exposes milestone progress accurately', () => {
-    expect(source).toContain('const xpMax = Math.max(1, Number(adventureState.xpToNextLevel) || 1);');
-    expect(source).toContain('const xpValue = Math.max(0, Math.min(xpMax, Number(adventureState.xp) || 0));');
+    // cf1747d6d6: reads go through a null-safe copy of adventureState.
+    expect(source).toContain("const safeAdventure = adventureState && typeof adventureState === 'object' ? adventureState : {};");
+    expect(source).toContain('const xpMax = Math.max(1, Number(safeAdventure.xpToNextLevel) || 1);');
+    expect(source).toContain('const xpValue = Math.max(0, Math.min(xpMax, Number(safeAdventure.xp) || 0));');
     expect(source).toContain('const xpPercent = Math.max(0, Math.min(100, Math.round((xpValue / xpMax) * 100)));');
     expect(source).toContain('role="progressbar"');
     expect(source).toContain('aria-valuemax={xpMax}');
@@ -47,7 +49,9 @@ describe('Global level-up modal accessibility', () => {
     expect(source).toContain('<div aria-hidden="true" className="motion-reduce:hidden"><ConfettiExplosion /></div>');
     expect(source).not.toContain('motion-reduce:transform-none focus:outline-none');
     expect(source).toContain('role="status" aria-live="polite" aria-atomic="true"');
-    expect(source).toContain("{t('feedback.level_reached', { level: adventureState.level })}");
+    // cf1747d6d6: the level comes from the null-safe copy, defaulting to 1.
+    expect(source).toContain('const safeLevel = safeAdventure.level ?? 1;');
+    expect(source).toContain("{t('feedback.level_reached', { level: safeLevel })}");
   });
 
   it('keeps generated global level-up modules synchronized', () => {

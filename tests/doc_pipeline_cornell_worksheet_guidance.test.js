@@ -62,7 +62,9 @@ describe('Cornell print copies preserve guidance and usable response space', () 
     expect(doc.querySelectorAll('[data-cornell-print-guidance]')).toHaveLength(2);
     expect(doc.querySelector('[data-cornell-writing-space]')).toBeNull();
     expect(doc.body.textContent).not.toContain('No summary written yet');
-    expect(doc.querySelectorAll('textarea[data-allo-response-key]')).toHaveLength(3);
+    // 674ad195a5: an empty Connections & Memory Hooks section is now typable on the student copy too.
+    expect([...doc.querySelectorAll('textarea[data-allo-response-key]')].map((t) => t.getAttribute('data-allo-response-key')))
+      .toEqual(['cornell-example:note:notes:0', 'cornell-example:note:notes:1', 'cornell-example:note:summary', 'cornell-example:note:connections']);
     expect(parse(pipeline.generateResourceHTML(record(), true, {}, { isWorksheet: false })).body.textContent).toContain('No summary written yet');
     expect(doc.body.textContent).not.toContain('Student has not requested AI feedback');
     expect(parse(pipeline.generateResourceHTML(record(), true, {}, { isWorksheet: false })).body.textContent).toContain('Student has not requested AI feedback');

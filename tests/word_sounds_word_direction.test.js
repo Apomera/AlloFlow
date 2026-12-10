@@ -30,9 +30,10 @@ describe('Word Sounds word direction', () => {
   }
   it('Sound Mapping slots and syllable parts take the direction as a prop', () => {
     expect(MODULE).toContain('({ wordDir, data, onPlayAudio');
-    expect(MODULE).toContain('{ dir: wordDir, className: "flex justify-center gap-4 mb-4" }');
+    // 4486e116ec let the slot row wrap on narrow screens; 674ad195a5 keeps interactive letter pills exposed.
+    expect(MODULE).toContain('{ dir: wordDir, className: "flex flex-wrap justify-center gap-3 sm:gap-4 mb-4" }');
     expect(MODULE).toContain('wordDir, data, isLoading, highlightedSyllableIndex');
-    expect(MODULE).toContain('{ dir: wordDir, className: "flex flex-wrap justify-center gap-2", "aria-hidden": !showLetterHints }');
+    expect(MODULE).toContain('{ dir: wordDir, className: "flex flex-wrap justify-center gap-2", "aria-hidden": interactivePills ? undefined : !showLetterHints }');
     expect(MODULE.match(/wordDir: wsWordDir,/g)).toHaveLength(3);
   });
   it('the review panel phoneme row follows the word too', () => {

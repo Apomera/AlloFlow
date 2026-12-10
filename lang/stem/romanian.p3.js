@@ -11626,7 +11626,6 @@
       "ships_sunk": "Nave scufundate",
       "naval_coordinates_work_the_same_way_as": "Coordonatele navale funcționează la fel ca cele matematice. Literă + număr = un punct pe grilă.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron este aici!",
       "new_york_ny": "New York, NY",
       "london_uk": "Londra, RU",
       "cairo_egypt": "Cairo, Egipt",

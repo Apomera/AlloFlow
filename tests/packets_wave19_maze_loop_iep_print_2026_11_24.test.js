@@ -136,8 +136,8 @@ describe('Wave 19 Closed-Loop Maze Vocab, Enriched IEP UDL Summary, and SEL/Choi
     expect(studentVocab.textContent).toContain('Practice missed Maze words in Vocabulary');
     expect(decodeURIComponent(studentVocab.getAttribute('href'))).toContain('photosynthesis');
 
-    // Paper score form hint mentions printed CBM-Maze probes
-    expect(d.getElementById('learner-body').textContent).toContain('printed CBM-Maze probe');
+    // Paper score form hint mentions printed CBM-Maze checks (2026-12-09: no "probe" in what teachers see)
+    expect(d.getElementById('learner-body').textContent).toContain('printed CBM-Maze check');
     await new Promise((r) => setTimeout(r, 0));
     dom.window.close();
   });

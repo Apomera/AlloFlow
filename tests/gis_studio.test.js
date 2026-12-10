@@ -198,7 +198,7 @@ describe('GIS Studio', () => {
       },
       selected: [{ name: 'A', lat: 44, lon: -69, value: 12 }]
     });
-    expect(report).toContain('<html lang="en">');
+    expect(report).toContain('<html lang="en" dir="ltr">');
     expect(report).toContain('Coordinate plot');
     expect(report).toContain('Print or save as PDF');
     expect(report).toContain('<caption>Left comparison data</caption>');
@@ -484,7 +484,7 @@ describe('GIS Studio', () => {
       slides: [{ title: 'Pattern <b>', view: 'Map', narrative: '<script>bad</script>', evidence: 'Two mapped records', limitation: 'Small sample' }],
       rows: [{ name: 'Site A', geometry: 'Point', value: 12 }]
     });
-    expect(report).toContain('<html lang="en">');
+    expect(report).toContain('<html lang="en" dir="ltr">');
     expect(report).toContain('Accessible evidence trail');
     expect(report).toContain('Claim → evidence → limitation');
     expect(report).toContain('<ol class="trail">');
@@ -527,7 +527,7 @@ describe('GIS Studio', () => {
     const tool = loadTool('stem_lab/stem_tool_gisstudio.js', 'gisStudio');
     const review = tool.testing.buildDataQualityReview({ provenance: { source: 'Maine agency' }, remoteSummary: { masked: 1, total: 36 } });
     const report = tool.testing.buildDataQualityReport({ review, reviewState: { privacy: true } });
-    expect(report).toContain('<html lang="en">');
+    expect(report).toContain('<html lang="en" dir="ltr">');
     expect(report).toContain('Data Quality and Uncertainty Review');
     expect(report).toContain('Evidence readiness');
     expect(report).toContain('Quality checks, messages, and next actions');
@@ -555,7 +555,7 @@ describe('GIS Studio', () => {
       provenance: { datasetTitle: 'Watershed study', source: 'Maine agency', method: 'Annual survey', limitations: 'Learning sample' },
       rows: [{ name: 'Site A', geometry: 'Point', value: 12 }]
     });
-    expect(report).toContain('<html lang="en">');
+    expect(report).toContain('<html lang="en" dir="ltr">');
     expect(report).toContain('GIS STUDIO INVESTIGATION PACKET');
     expect(report).toContain('Accessible evidence sequence');
     expect(report).toContain('Quality and uncertainty review');
@@ -615,7 +615,7 @@ describe('GIS Studio', () => {
   it('builds an accessible teacher review report', () => {
     const tool = loadTool('stem_lab/stem_tool_gisstudio.js', 'gisStudio');
     const report = tool.testing.buildTeacherReviewReport({ review: { reviewer: 'Dr. M', status: 'revise', overall: '<script>bad</script>', nextRevision: 'Add a comparison.', ratings: { question: 2, evidence: 1, quality: 2, limitations: 1 } } });
-    expect(report).toContain('<html lang="en">');
+    expect(report).toContain('<html lang="en" dir="ltr">');
     expect(report).toContain('Teacher Review');
     expect(report).toContain('Accessible rubric table');
     expect(report).toContain('Add a comparison.');

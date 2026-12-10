@@ -193,8 +193,11 @@ describe('Bug Sweep Wave 9 (2026-11-20) — 61 Fixes Regression Suite', () => {
       // #12 Object.create(null) for participantStatus and memberCounts
       expect(liveSrc).toMatch(/const memberCounts = .*Object\.create\(null\);/);
       expect(liveSrc).toMatch(/const participantStatus = .*Object\.create\(null\);/);
-      // #21 assignmentAcknowledged gates legacy fallback on hasAssignmentNonce
-      expect(liveSrc).toContain('const assignmentAcknowledged = hasAssignmentNonce ? statusMatchesAssignment &&');
+      // #21 (re-pinned 2026-12-09, owner-approved; e35c2905db): the attention queue follows the
+      // acknowledgement-release rule. Only an EXACT nonce match uses the delivery enum; a stale or
+      // missing nonce falls back to the timestamp (live_activity_pulse pins staleReady the same way).
+      expect(liveSrc).toContain('const assignmentAcknowledged = statusMatchesAssignment ? deliveryStatus !== "loading" && deliveryStatus !== "failed" && entry.viewingResourceId === target.resourceId : viewingAt >= target.assignedAt;');
+      expect(liveSrc).not.toContain('const assignmentAcknowledged = hasAssignmentNonce ? statusMatchesAssignment &&');
 
       const dataSrc = readSrc('allo_data_module.js');
       // #20 UI_ELEMENT_MAP uses real active DOM IDs

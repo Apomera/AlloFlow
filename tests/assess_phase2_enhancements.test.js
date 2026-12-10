@@ -335,7 +335,7 @@ describe('Phase 2 Assessment Enhancements, Poll Mode & Puzzle Challenge Polish',
       const backBtn = seqCard.querySelector('[data-assessment-sequence-back]');
       expect(backBtn).toBeTruthy();
       await act(async () => { backBtn.click(); });
-      expect(seqCard.textContent).toContain('Step 1 of 4');
+      expect(seqCard.textContent).toContain('Step 1 of 3'); // d33626fc49: 3 steps + optional bonus
 
       // Advance via Yes to Step 3: only 1 <ol> (the in-place reorderable list) is visible
       const yesBtn = Array.from(seqCard.querySelectorAll('button')).find((b) => /Yes, correct/i.test(b.textContent));

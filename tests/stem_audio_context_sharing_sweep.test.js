@@ -35,7 +35,23 @@ function identBefore(source, at, chars) {
   while (from > 0 && chars.test(source[from - 1])) from -= 1;
   return source.slice(from, at);
 }
+// Every creation: the inline `new (window.AudioContext ...)` and `new X()` through an alias
+// (`var AC = window.AudioContext || window.webkitAudioContext`), which 26 tools use. Anchored on fixed text.
+function creations(source) {
+  const at = [...source.matchAll(new RegExp(CREATE.source, 'g'))].map((m) => m.index);
+  const aliases = new Set();
+  for (let i = source.indexOf('window.AudioContext'); i !== -1; i = source.indexOf('window.AudioContext', i + 1)) {
+    if (!/^window\.AudioContext\s*\|\|\s*window\.webkitAudioContext/.test(source.slice(i, i + 80))) continue;
+    const lhs = source.slice(Math.max(0, i - 80), i).match(/([A-Za-z_$][\w$]*)\s*=\s*\(?\s*$/);
+    if (lhs) aliases.add(lhs[1]);
+  }
+  for (const alias of aliases) {
+    for (const m of source.matchAll(new RegExp('new\\s+' + esc(alias) + '\\s*\\(', 'g'))) at.push(m.index);
+  }
+  return [...new Set(at)];
+}
 function closesItsOwn(source) {
+  source = source.split('?.close(').join('.close('); // audioContext?.close() (Field Journeys)
   const idents = new Set(); let m;
   const create = new RegExp(CREATE.source, 'g');
   // ASSIGN, split at `new`: the right-hand side must complete a call, and the
@@ -67,10 +83,13 @@ describe('STEM Lab AudioContext sharing (sweep)', () => {
     for (const dir of DIRS) {
       for (const name of tools) {
         const source = readFileSync(resolve(ROOT, dir, name), 'utf8');
-        const creates = (source.match(CREATE) || []).length;
+        const at = creations(source), creates = at.length;
         if (!creates) continue;
         const viaHelper = source.split(HELPER_CALL).length - 1 + source.split(HELPER_CALL_TYPEOF).length - 1;
-        if (viaHelper === creates) { if (dir === 'stem_lab') shared += 1; continue; }
+        // Host-first if/else (Aquarium, Physics, Universe; graphing tools via `var SL = window.StemLab`): the host's
+        // context is taken just before, and the own one is only the fallback on a page with no host.
+        const hostFirst = at.filter((i) => /(?:window\.StemLab|\bSL)\.audioContext\(\)/.test(source.slice(Math.max(0, i - 400), i))).length;
+        if (viaHelper === creates || hostFirst === creates) { if (dir === 'stem_lab') shared += 1; continue; }
         if (closesItsOwn(source)) { if (dir === 'stem_lab') own += 1; continue; }
         leaking.push(dir + '/' + name + ' (' + (creates - viaHelper) + ' private, never closed)');
       }

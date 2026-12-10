@@ -11574,7 +11574,6 @@
       "ships_sunk": "Amato yarohamye",
       "naval_coordinates_work_the_same_way_as": "Ibipimo vy'ingabo z'amazi bikora kimwe n'ibipimo vy'imibare. Inyuguti + umubare = inita ku rusobe.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron ari hano!",
       "new_york_ny": "New York, NY",
       "london_uk": "London, UK",
       "cairo_egypt": "Cairo, Misiri",

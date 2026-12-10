@@ -192,7 +192,7 @@ describe('Fix 2: warn before unsaved results are dropped', () => {
 
 describe('Fix 3: one clear save button', () => {
   for (const qr of [false, true]) {
-    it('Save my results is the one main button' + (qr ? ' (sealed QR on)' : ''), async () => {
+    it('Save my results is the one main button' + (qr ? ' (sealed QR on: in offline files the QR is)' : ''), async () => {
       for (const P of await allTargets('student', { qr })) {
         const row = P.d.querySelector(P.ids.actions);
         const buttons = [...row.querySelectorAll('button, a')];
@@ -202,7 +202,11 @@ describe('Fix 3: one clear save button', () => {
         expect(csv.textContent, P.label).toBe('Save as spreadsheet (CSV)');
         expect(buttons.indexOf(json), P.label).toBeLessThan(buttons.indexOf(csv));
         expect(csv.className, P.label).not.toMatch(/primary/);
-        expect(buttons.filter((b) => /primary/.test(b.className)).length, P.label).toBe(1);
+        // 12-01 Decision 3 (re-applied 12-09): in an offline file with sealed QR on,
+        // the QR is the single primary turn-in, so Save my results is secondary.
+        const qrPrimary = qr && /offline file/.test(P.label);
+        expect(buttons.filter((b) => /primary/.test(b.className)).length, P.label).toBe(qrPrimary ? 0 : 1);
+        if (qrPrimary) expect(json.className, P.label).toBe('');
 
         pickName(P, 'Calm', 'Otter'); begin(P); finishRun(P);
         const msg = P.$(P.ids.msg);

@@ -38,7 +38,7 @@ const SRC = {
   registry: between('    var __alloModuleRegistry = (window.__alloModuleRegistry', '    // ── Error Reporter'),
   ensure: between('    var __alloLazyEnsurePromises = window.__alloLazyEnsurePromises', '    // Teaching-script research'),
   hostAwait: between('  const _alloAwaitModules = ', '    const lastHandleSpeakRef = useRef(null);'),
-  loadProject: between('  const handleLoadProject = (e) => {', '  // Bridge for the Community Catalog'),
+  loadProject: between('  const handleLoadProject = (e, loadOptions) => {', '  // Bridge for the Community Catalog'),
   generate: between('  // Generation reaches these helpers synchronously', '  const GUIDED_RETRY_TYPES'),
   wizard: between('  const handleWizardComplete = (data) => {', '  const [showDice, setShowDice]'),
   findStandards: between('  const handleFindStandards = async (gradeContext = null) => {', '  // Alignment and rigor regeneration'),
@@ -61,6 +61,8 @@ const MODULES = {
   PhaseOHandlersModule: `window.AlloModules.PhaseOHandlers = { handleWizardComplete(data) { window.__k5log.push('wizard:' + data.grade); },
     handleFindStandards(grade) { window.__k5log.push('standards:' + grade); return 'found'; } }; window.AlloModules.PhaseOHandlersModule = true;`,
   OtherModule: `window.AlloModules.OtherModule = true;`,
+  // Load Project also waits (optionally) for the lesson-file envelope reader since 21b28ef641.
+  LessonFileEnvelope: `window.AlloModules.LessonFileEnvelope = {};`,
   // The real module owns a capture-phase click listener for #sel-hub links once it lands.
   SelHub: `window.SelHub = { toolLinks: {
       parse: h => { const m = String(h).match(/^#sel-hub(?:\\/([A-Za-z0-9_-]{1,64}))?\\/?$/); return m ? (m[1] || '') : null; },
@@ -145,6 +147,8 @@ async function openPage({ hold = [], fail = [] } = {}) {
     new Function(`
       const addToast = (message, kind) => window.__toasts.push([kind, message]);
       const __alloHostDeps = {};
+      // The host's translator; with no language pack loaded it returns nothing and the English fallback shows.
+      const t = () => undefined;
       ${hostAwait}
       const _alloRunGenerate = async (...args) => window.AlloModules.GenDispatcher.handleGenerate(...args);
       // Since f3c6402f3 the generate slice records its source scope and drops a stale interactive run;
@@ -329,8 +333,9 @@ describe('a directions link to an SEL tool clicked before the SEL Hub lands', ()
         window.__k5selLinkPrevented = event.defaultPrevented;
       }, { capture: true, once: true });
     });
-    // The shipped renderer marks every link target=_blank, which is what opened the blank tab.
-    expect(await t.page.getAttribute('#dir a', 'target')).toBe('_blank');
+    // The shipped renderer used to mark every link target=_blank (the blank tab); it now does so only
+    // for http(s) links, so the in-app #sel-hub link carries no target and the host capture handles it.
+    expect(await t.page.getAttribute('#dir a', 'target')).toBeNull();
     const before = t.page.url();
     await t.page.click('#dir a');
     await t.page.waitForTimeout(200);

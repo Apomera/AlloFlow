@@ -14,7 +14,7 @@ function extractImportLanguagePack(filePath) {
   return body;
 }
 
-function makeHarness(filePath = 'AlloFlowANTI.txt') {
+function makeHarness(filePath = 'AlloFlowANTI.txt', tOverride = null) {
   const fnSrc = extractImportLanguagePack(filePath);
   const toasts = [];
   const alerts = [];
@@ -24,7 +24,7 @@ function makeHarness(filePath = 'AlloFlowANTI.txt') {
   const warnLog = vi.fn();
   const translationRunRef = { current: { generation: 0, identity: '', controller: null } };
   const sanitizeLanguagePack = (x) => x;
-  const t = (k) => k;
+  const t = tOverride || ((k) => k);
   const windowObj = { AlloFlowUX: { toast: (msg, lvl) => toasts.push({ msg, lvl }) } };
 
   class FakeFileReader {
@@ -58,7 +58,10 @@ describe('importLanguagePack size cap and structural guards', () => {
   });
 
   it('rejects files over 32 MB before parsing', () => {
-    const h = makeHarness('AlloFlowANTI.txt');
+    // 0a7ad5f051: the message is t('language_selector.pack_size_limit'); resolve it from the registered English strings.
+    const registered = JSON.parse(fs.readFileSync(path.join(ROOT, 'ui_strings.js'), 'utf8'));
+    const lookup = (k) => k.split('.').reduce((o, part) => (o && typeof o === 'object' ? o[part] : undefined), registered);
+    const h = makeHarness('AlloFlowANTI.txt', (k) => (typeof lookup(k) === 'string' ? lookup(k) : k));
     h.importLanguagePack({ size: 33 * 1024 * 1024, _content: '{}' });
     expect(h.setLanguagePack).not.toHaveBeenCalled();
     expect(h.toasts.length).toBe(1);

@@ -10,6 +10,7 @@ import { resolve } from 'node:path';
 import vm from 'node:vm';
 import axe from 'axe-core';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const bdm = require(resolve(process.cwd(), 'dev-tools/build_browser_delivery_manifest.cjs'));
@@ -125,7 +126,7 @@ async function expectZeroAxeViolations(container) {
 
 describe('Wave F: Delivery integrity, Help Mode completeness, and source parity', () => {
   it('keeps 4-way mirror parity across all 9 Wave F deliverables, Visual Supports source sync, pins, and manifest SRI', () => {
-    const mirrorDirs = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrorDirs = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     const hosts = ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx'];
 
     for (const file of WAVE_F_DELIVERABLES) {

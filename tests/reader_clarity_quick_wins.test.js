@@ -320,10 +320,11 @@ describe('word card after a correct fill-in-the-blank answer', () => {
     const heard = [];
     const listen = event => heard.push(event.detail.item.term);
     window.addEventListener('allo:cloze-solved', listen);
+    // 3886848bbf: the helper now accepts only a real Set for clozeInstanceSet (anything else counts as empty), so pass one.
     const render = solvedIds => {
       const blanks = [];
       function ClozeStub(props) { blanks.push(props); return null; }
-      const deps = { leveledTextLanguage: 'English', clozeInstanceSet: { has: id => solvedIds.includes(id) }, setClozeInstanceSet: vi.fn(), playSound: vi.fn(), handleScoreUpdate: vi.fn(), generatedContent: { id: 'g' }, ClozeInput: ClozeStub };
+      const deps = { leveledTextLanguage: 'English', clozeInstanceSet: new Set(solvedIds), setClozeInstanceSet: vi.fn(), playSound: vi.fn(), handleScoreUpdate: vi.fn(), generatedContent: { id: 'g' }, ClozeInput: ClozeStub };
       const out = highlightGlossaryTerms('The roots drink.', [ROOTS], true, false, deps, 'k');
       out.filter(node => node && node.props && node.props.onCorrect).forEach(node => node.props.onCorrect('roots'));
       return deps;

@@ -11626,7 +11626,6 @@
       "ships_sunk": "နစ်မြုပ်သင်္ဘော",
       "naval_coordinates_work_the_same_way_as": "ရေတပ်ကိုဩဒိနိတ်များသည်သင်္ချာကိုဩဒိနိတ်ကဲ့သို့အလုပ်လုပ်သည်။ အက္ခရာ + ဂဏန်း = ဇယားကွက်ပေါ်ရှိအမှတ်တစ်ခု။",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron ဒီမှာရှိတယ်!",
       "new_york_ny": "New York, NY",
       "london_uk": "London, UK",
       "cairo_egypt": "Cairo, အီဂျစ်",

@@ -150,8 +150,9 @@ describe('AP blueprint coverage block', () => {
     expect(Object.keys(coverage)).not.toContain('readiness');
   });
 
-  it('is present and self-consistent in all eight shipped AP QA reports', () => {
-    expect(packFiles.length).toBe(8);
+  it('is present and self-consistent in all forty shipped AP QA reports', () => {
+    // 7a763f7390 added 32 AP packs to the original eight.
+    expect(packFiles.length).toBe(40);
     packFiles.forEach((packFile) => {
       const qaFile = packFile.replace('.json', '_qa.json');
       const pack = readJson(packFile);

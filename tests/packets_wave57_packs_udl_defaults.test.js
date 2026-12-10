@@ -187,7 +187,8 @@ describe('Wave 57: Static invariants, Classroom UDL Defaults bar & Calm Hub Disc
     expect([...pageSel.options].map((o) => o.value)).toEqual(['letter', 'a4']);
     expect([...formSel.options].map((o) => o.value)).toEqual(['A', 'B', 'C', 'mix']);
     // 2026-12-01 Wave 69: unified 10-language UDL home-language selector (added so, ht, sw, fa).
-    expect([...langSel.options].map((o) => o.value)).toEqual(['', 'es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa']);
+    // 2026-12-09: + Lingala, Kinyarwanda, Kirundi, Pashto (their pack directions are in BILINGUAL_FALLBACK now).
+    expect([...langSel.options].map((o) => o.value)).toEqual(['', 'es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps']);
     expect(resetBtn && resetBtn.getAttribute('type')).toBe('button');
 
     // Every select has an explicit label
@@ -197,7 +198,7 @@ describe('Wave 57: Static invariants, Classroom UDL Defaults bar & Calm Hub Disc
 
     // Calm Hub discovery polish on packets.html
     const hubDoc = new JSDOM(hubHtml).window.document;
-    expect(hubDoc.body.textContent).toContain('live literacy CBM examiner scorer');
+    expect(hubDoc.body.textContent).toContain('Printable sheets & live scorer'); // 2026-12-09: plain wording (owner)
     expect(hubDoc.body.textContent).toContain('offline draw and crop picture studio');
     expect(hubDoc.body.textContent).toContain('1-click classroom bundles');
     expect(hubDoc.body.textContent).toContain('IEP RTI/MTSS progress reports in Word');

@@ -4802,152 +4802,548 @@
     {
       "term": "Patient-Centered Medical Home (PCMH)",
       "definition": "Team-based primary care delivery model emphasizing coordinated longitudinal care, expanded access, preventive tracking, and quality measurement.",
-      "unitId": "cmaa-d1-foundations-communication"
+      "unitId": "cmaa-d1-foundations-communication",
+      "id": "nha-cmaa-foundation-pilot-term-bc474c45598f2b8b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "patient-centered medical home (pcmh)",
+          "patient-centered medical home",
+          "pcmh"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cmaa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cmaa-ch-01",
+            "chapterTitle": "Chapter 1: Foundational Healthcare Knowledge & Patient Communication",
+            "sectionId": "cmaa-ch-01-sec-01",
+            "sectionHeading": "Healthcare Delivery Models — Primary/Specialty Care, Urgent Care, PCMH, ACO & Telehealth Etiquette",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Accountable Care Organization (ACO)",
       "definition": "Integrated network of physicians, hospitals, and healthcare facilities accountable for total cost and quality outcomes under shared-savings agreements.",
-      "unitId": "cmaa-d1-foundations-communication"
+      "unitId": "cmaa-d1-foundations-communication",
+      "id": "nha-cmaa-foundation-pilot-term-3f31d79a52a72826",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "accountable care organization (aco)",
+          "accountable care organization",
+          "aco"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cmaa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cmaa-ch-01",
+            "chapterTitle": "Chapter 1: Foundational Healthcare Knowledge & Patient Communication",
+            "sectionId": "cmaa-ch-01-sec-01",
+            "sectionHeading": "Healthcare Delivery Models — Primary/Specialty Care, Urgent Care, PCMH, ACO & Telehealth Etiquette",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Joint Commission Do-Not-Use List",
       "definition": "Official medication safety standard banning dangerous abbreviations (U, IU, QD, QOD, MS/MgSO4), trailing zeros (5.0 mg), and missing leading zeros (.5 mg).",
-      "unitId": "cmaa-d1-foundations-communication"
+      "unitId": "cmaa-d1-foundations-communication",
+      "id": "nha-cmaa-foundation-pilot-term-cf700eaa48d53703"
     },
     {
       "term": "Therapeutic De-Escalation",
       "definition": "Structured front-office response to agitated patients combining a calm low vocal tone, uninterrupted listening, objective empathy, relocation to privacy, and concrete next steps.",
-      "unitId": "cmaa-d1-foundations-communication"
+      "unitId": "cmaa-d1-foundations-communication",
+      "id": "nha-cmaa-foundation-pilot-term-78aaa45e34d4fa2a"
     },
     {
       "term": "Teach-Back Method",
       "definition": "Health-literacy verification technique asking patients to restate appointment preparations or follow-up instructions in their own plain words.",
-      "unitId": "cmaa-d1-foundations-communication"
+      "unitId": "cmaa-d1-foundations-communication",
+      "id": "nha-cmaa-foundation-pilot-term-1a069e529b6c1079",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "teach-back method"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cmaa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cmaa-ch-01",
+            "chapterTitle": "Chapter 1: Foundational Healthcare Knowledge & Patient Communication",
+            "sectionId": "cmaa-ch-01-sec-04",
+            "sectionHeading": "Cultural Competence, Health Literacy, ADA Accommodations & Qualified Medical Interpreter Services",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Qualified Medical Interpreter & ADA Access",
       "definition": "Trained healthcare interpreter provided at zero patient cost for LEP or deaf/hard-of-hearing patients; staff always speak directly to the patient and never rely on minor children.",
-      "unitId": "cmaa-d1-foundations-communication"
+      "unitId": "cmaa-d1-foundations-communication",
+      "id": "nha-cmaa-foundation-pilot-term-e41574e38d92a522"
     },
     {
       "term": "ADA Service Animal Two-Question Rule",
       "definition": "Federal access rule permitting staff to ask only whether an animal is required for a disability and what task it is trained to perform, with zero certification or vest demands.",
-      "unitId": "cmaa-d1-foundations-communication"
+      "unitId": "cmaa-d1-foundations-communication",
+      "id": "nha-cmaa-foundation-pilot-term-02c7ded1bcaa1851"
     },
     {
       "term": "Stream, Wave & Modified Wave Scheduling",
       "definition": "Outpatient booking models: Stream uses fixed clock times; Wave books 3–4 patients at :00; Modified Wave staggers arrivals (e.g., :00 and :30) with catch-up buffers.",
-      "unitId": "cmaa-d2-scheduling-patient-intake"
+      "unitId": "cmaa-d2-scheduling-patient-intake",
+      "id": "nha-cmaa-foundation-pilot-term-711c9ac67161847d"
     },
     {
       "term": "Cluster (Categorization) Scheduling",
       "definition": "Scheduling method grouping similar appointment types or procedures into dedicated time blocks (such as morning physicals or afternoon minor procedures) to optimize workflow.",
-      "unitId": "cmaa-d2-scheduling-patient-intake"
+      "unitId": "cmaa-d2-scheduling-patient-intake",
+      "id": "nha-cmaa-foundation-pilot-term-a165b88fcc0c6fc7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cluster (categorization) scheduling"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cmaa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cmaa-ch-02",
+            "chapterTitle": "Chapter 2: Patient Scheduling, Intake & Front-Office Flow",
+            "sectionId": "cmaa-ch-02-sec-01",
+            "sectionHeading": "Scheduling Methodologies — Time-Specified/Stream, Wave, Modified Wave, Double-Booking, Open-Hours & Cluster/Categorization",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Appointment Matrix",
       "definition": "Foundational scheduling template created FIRST by blocking out unavailable provider times (meetings, rounds, lunch, holidays) before booking patient slots.",
-      "unitId": "cmaa-d2-scheduling-patient-intake"
+      "unitId": "cmaa-d2-scheduling-patient-intake",
+      "id": "nha-cmaa-foundation-pilot-term-9722813a36eea515",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "appointment matrix"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cmaa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cmaa-ch-02",
+            "chapterTitle": "Chapter 2: Patient Scheduling, Intake & Front-Office Flow",
+            "sectionId": "cmaa-ch-02-sec-02",
+            "sectionHeading": "Appointment Matrix Setup, Provider Templates, Buffer Slots, Recall/Tickler Systems & Waitlist Optimization",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Recall (Tickler) System",
       "definition": "Chronological EHR or follow-up tracking system prompting staff to contact patients due for preventive screenings, chronic-care checkups, or post-op visits.",
-      "unitId": "cmaa-d2-scheduling-patient-intake"
+      "unitId": "cmaa-d2-scheduling-patient-intake",
+      "id": "nha-cmaa-foundation-pilot-term-e0c988f0d551f24e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "recall (tickler) system"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cmaa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cmaa-ch-02",
+            "chapterTitle": "Chapter 2: Patient Scheduling, Intake & Front-Office Flow",
+            "sectionId": "cmaa-ch-02-sec-02",
+            "sectionHeading": "Appointment Matrix Setup, Provider Templates, Buffer Slots, Recall/Tickler Systems & Waitlist Optimization",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "New vs. Established Patient (3-Year Rule)",
       "definition": "CPT/CMS rule defining a new patient as one who has received zero professional services from the same specialty/subspecialty in the same group within the past 3 years (36 months).",
-      "unitId": "cmaa-d2-scheduling-patient-intake"
+      "unitId": "cmaa-d2-scheduling-patient-intake",
+      "id": "nha-cmaa-foundation-pilot-term-719440fddbbb5a34",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "new vs. established patient (3-year rule)",
+          "new vs. established patient",
+          "3-year rule",
+          "new",
+          "established patient (3-year rule)"
+        ],
+        "occurrenceCount": 8,
+        "chapterIds": [
+          "cmaa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cmaa-ch-02",
+            "chapterTitle": "Chapter 2: Patient Scheduling, Intake & Front-Office Flow",
+            "sectionId": "cmaa-ch-02-sec-01",
+            "sectionHeading": "Scheduling Methodologies — Time-Specified/Stream, Wave, Modified Wave, Double-Booking, Open-Hours & Cluster/Categorization",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cmaa-ch-02",
+            "chapterTitle": "Chapter 2: Patient Scheduling, Intake & Front-Office Flow",
+            "sectionId": "cmaa-ch-02-sec-02",
+            "sectionHeading": "Appointment Matrix Setup, Provider Templates, Buffer Slots, Recall/Tickler Systems & Waitlist Optimization",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cmaa-ch-02",
+            "chapterTitle": "Chapter 2: Patient Scheduling, Intake & Front-Office Flow",
+            "sectionId": "cmaa-ch-02-sec-03",
+            "sectionHeading": "Patient Registration & Check-In — Demographics, Photo ID, Insurance Card Capture, Patient Portal Enrollment & New vs Established Workflow",
+            "occurrences": 6
+          }
+        ]
+      }
     },
     {
       "term": "Assignment of Benefits (AOB)",
       "definition": "Signed intake authorization instructing a patient’s insurance payer to remit claim payments directly to the rendering healthcare provider or practice.",
-      "unitId": "cmaa-d2-scheduling-patient-intake"
+      "unitId": "cmaa-d2-scheduling-patient-intake",
+      "id": "nha-cmaa-foundation-pilot-term-771539c0c1ff8ed2",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "assignment of benefits (aob)",
+          "assignment of benefits",
+          "aob"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cmaa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cmaa-ch-02",
+            "chapterTitle": "Chapter 2: Patient Scheduling, Intake & Front-Office Flow",
+            "sectionId": "cmaa-ch-02-sec-04",
+            "sectionHeading": "Informed Consent, Assignment of Benefits (AOB), Financial Responsibility Agreements, Notice of Privacy Practices (NPP) & Advance Directives",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Notice of Privacy Practices (NPP)",
       "definition": "Mandatory HIPAA document detailing how a practice uses/discloses PHI and patient privacy rights; requires a good-faith signature effort (document refusal without denying care).",
-      "unitId": "cmaa-d2-scheduling-patient-intake"
+      "unitId": "cmaa-d2-scheduling-patient-intake",
+      "id": "nha-cmaa-foundation-pilot-term-9dbeaeb3fce5ed7a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "notice of privacy practices (npp)",
+          "notice of privacy practices",
+          "npp"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cmaa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cmaa-ch-02",
+            "chapterTitle": "Chapter 2: Patient Scheduling, Intake & Front-Office Flow",
+            "sectionId": "cmaa-ch-02-sec-04",
+            "sectionHeading": "Informed Consent, Assignment of Benefits (AOB), Financial Responsibility Agreements, Notice of Privacy Practices (NPP) & Advance Directives",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Living Will vs. Durable Healthcare POA",
       "definition": "Advance directives separating written end-of-life treatment instructions (Living Will) from the designation of a trusted surrogate decision-maker (Durable Power of Attorney for Healthcare).",
-      "unitId": "cmaa-d2-scheduling-patient-intake"
+      "unitId": "cmaa-d2-scheduling-patient-intake",
+      "id": "nha-cmaa-foundation-pilot-term-2cb51254c436c4e6",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "living will vs. durable healthcare poa",
+          "living will",
+          "durable healthcare poa"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cmaa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cmaa-ch-02",
+            "chapterTitle": "Chapter 2: Patient Scheduling, Intake & Front-Office Flow",
+            "sectionId": "cmaa-ch-02-sec-04",
+            "sectionHeading": "Informed Consent, Assignment of Benefits (AOB), Financial Responsibility Agreements, Notice of Privacy Practices (NPP) & Advance Directives",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "EMR vs. EHR Interoperability",
       "definition": "EMR is a single-clinic digital chart, whereas an EHR supports secure cross-organization data sharing across Health Information Exchanges (HIEs) via HL7/FHIR standards.",
-      "unitId": "cmaa-d3-records-ehr-compliance-safety"
+      "unitId": "cmaa-d3-records-ehr-compliance-safety",
+      "id": "nha-cmaa-foundation-pilot-term-3af76f7627eca3d4",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "emr vs. ehr interoperability",
+          "emr",
+          "ehr interoperability"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "cmaa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cmaa-ch-03",
+            "chapterTitle": "Chapter 3: Medical Records, EHR, Compliance & Office Operations",
+            "sectionId": "cmaa-ch-03-sec-01",
+            "sectionHeading": "EHR/EMR Navigation, Indexing, Scanning, Problem/Medication Lists, Patient Portal Messaging & Interoperability",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "HIPAA TPO (Treatment, Payment, Operations)",
       "definition": "Core healthcare activities permitting covered entities to use or disclose PHI without written patient authorization while upholding minimum necessary rules for payment and operations.",
-      "unitId": "cmaa-d3-records-ehr-compliance-safety"
+      "unitId": "cmaa-d3-records-ehr-compliance-safety",
+      "id": "nha-cmaa-foundation-pilot-term-c93b60fa2f09577f"
     },
     {
       "term": "HIPAA 30-Day Right of Access",
       "definition": "Federal mandate (45 CFR 164.524) requiring delivery of a patient’s requested medical records within 30 calendar days (one 30-day written extension max), never withheld for unpaid bills.",
-      "unitId": "cmaa-d3-records-ehr-compliance-safety"
+      "unitId": "cmaa-d3-records-ehr-compliance-safety",
+      "id": "nha-cmaa-foundation-pilot-term-dc74f636338f6b85"
     },
     {
       "term": "HIPAA Security Rule Safeguards",
       "definition": "Three mandatory ePHI protection layers: Administrative (policies/training/risk analysis), Physical (locks/privacy filters), and Technical (unique logins, auto-logoff, encryption, audit logs).",
-      "unitId": "cmaa-d3-records-ehr-compliance-safety"
+      "unitId": "cmaa-d3-records-ehr-compliance-safety",
+      "id": "nha-cmaa-foundation-pilot-term-803d31626e6cfa46",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "hipaa security rule safeguards"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cmaa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cmaa-ch-03",
+            "chapterTitle": "Chapter 3: Medical Records, EHR, Compliance & Office Operations",
+            "sectionId": "cmaa-ch-03-sec-03",
+            "sectionHeading": "HIPAA Privacy, Security & HITECH — Administrative/Physical/Technical Safeguards, BAA & 60-Day Breach Notification (>= 500 Individuals)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Business Associate Agreement (BAA)",
       "definition": "Legally required written contract binding third-party vendors (billing, EHR, IT, shredding, answering services) to HIPAA/HITECH privacy and security compliance before accessing PHI.",
-      "unitId": "cmaa-d3-records-ehr-compliance-safety"
+      "unitId": "cmaa-d3-records-ehr-compliance-safety",
+      "id": "nha-cmaa-foundation-pilot-term-e8a63cb500cf8f80",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "business associate agreement (baa)",
+          "business associate agreement",
+          "baa"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "cmaa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cmaa-ch-03",
+            "chapterTitle": "Chapter 3: Medical Records, EHR, Compliance & Office Operations",
+            "sectionId": "cmaa-ch-03-sec-03",
+            "sectionHeading": "HIPAA Privacy, Security & HITECH — Administrative/Physical/Technical Safeguards, BAA & 60-Day Breach Notification (>= 500 Individuals)",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "cmaa-ch-03",
+            "chapterTitle": "Chapter 3: Medical Records, EHR, Compliance & Office Operations",
+            "sectionId": "cmaa-ch-03-sec-04",
+            "sectionHeading": "Record Retention, Chart Corrections/Addenda, Audit Trails & Destruction/Shredding Compliance",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "HITECH 60-Day Breach Notification Rule",
       "definition": "Federal mandate requiring notice to affected individuals within 60 days of unsecured PHI breach discovery, plus HHS and prominent local media notice within 60 days when >= 500 individuals are affected.",
-      "unitId": "cmaa-d3-records-ehr-compliance-safety"
+      "unitId": "cmaa-d3-records-ehr-compliance-safety",
+      "id": "nha-cmaa-foundation-pilot-term-8ae9a870d4952cec"
     },
     {
       "term": "EHR Addendum & Audit Trail",
       "definition": "Compliant method for correcting finalized EHR notes by appending a dated, signed addendum without deleting original text, tracked permanently by user-ID audit logs.",
-      "unitId": "cmaa-d3-records-ehr-compliance-safety"
+      "unitId": "cmaa-d3-records-ehr-compliance-safety",
+      "id": "nha-cmaa-foundation-pilot-term-150d2351e7674836"
     },
     {
       "term": "OSHA HazCom SDS & RACE/PASS",
       "definition": "Workplace safety pillars: 16-section Safety Data Sheets accessible to all staff for chemical hazards, RACE fire response, and PASS extinguisher aiming at the fire’s base.",
-      "unitId": "cmaa-d3-records-ehr-compliance-safety"
+      "unitId": "cmaa-d3-records-ehr-compliance-safety",
+      "id": "nha-cmaa-foundation-pilot-term-e5199218f4be3295"
     },
     {
       "term": "Supply Reorder Point (ROP) & FIFO",
       "definition": "Inventory control formula ROP = (Daily Usage × Lead Time) + Safety Stock paired with First-In, First-Out rotation to prevent stockouts and expired supplies.",
-      "unitId": "cmaa-d3-records-ehr-compliance-safety"
+      "unitId": "cmaa-d3-records-ehr-compliance-safety",
+      "id": "nha-cmaa-foundation-pilot-term-cad5b1f0d52198f6"
     },
     {
       "term": "Coordination of Benefits (COB) Birthday Rule",
       "definition": "Dual-coverage rule designating the parent whose calendar MONTH AND DAY (never birth year) occurs earlier in the year as primary payer for a dependent child.",
-      "unitId": "cmaa-d4-revenue-cycle-front-office"
+      "unitId": "cmaa-d4-revenue-cycle-front-office",
+      "id": "nha-cmaa-foundation-pilot-term-10d62bf65ee29241"
     },
     {
       "term": "Referral vs. Prior Authorization",
       "definition": "A Referral is a PCP order authorizing specialist consultation (HMO/POS), whereas a Prior Authorization is payer approval confirming medical necessity before high-cost tests or procedures.",
-      "unitId": "cmaa-d4-revenue-cycle-front-office"
+      "unitId": "cmaa-d4-revenue-cycle-front-office",
+      "id": "nha-cmaa-foundation-pilot-term-f217cd96e7737db0",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "referral vs. prior authorization",
+          "referral",
+          "prior authorization"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "cmaa-ch-01",
+          "cmaa-ch-02",
+          "cmaa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cmaa-ch-01",
+            "chapterTitle": "Chapter 1: Foundational Healthcare Knowledge & Patient Communication",
+            "sectionId": "cmaa-ch-01-sec-01",
+            "sectionHeading": "Healthcare Delivery Models — Primary/Specialty Care, Urgent Care, PCMH, ACO & Telehealth Etiquette",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cmaa-ch-02",
+            "chapterTitle": "Chapter 2: Patient Scheduling, Intake & Front-Office Flow",
+            "sectionId": "cmaa-ch-02-sec-02",
+            "sectionHeading": "Appointment Matrix Setup, Provider Templates, Buffer Slots, Recall/Tickler Systems & Waitlist Optimization",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cmaa-ch-04",
+            "chapterTitle": "Chapter 4: Front-Office Revenue Cycle, Eligibility & Financial Operations",
+            "sectionId": "cmaa-ch-04-sec-01",
+            "sectionHeading": "Insurance Eligibility Verification, Coordination of Benefits (COB), Referrals & Prior Authorizations",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "cmaa-ch-04",
+            "chapterTitle": "Chapter 4: Front-Office Revenue Cycle, Eligibility & Financial Operations",
+            "sectionId": "cmaa-ch-04-sec-02",
+            "sectionHeading": "Payer Fundamentals — HMO, PPO, POS, EPO, HDHP/HSA, Medicare Parts A–D, Medicaid, TRICARE & Workers’ Comp",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Contractual Write-Off & Out-of-Pocket Max",
       "definition": "Contractual write-off equals Billed minus Allowed (never balance-billed in-network); Out-of-Pocket Maximum caps a patient’s annual covered in-network cost-sharing at 100% plan coverage thereafter.",
-      "unitId": "cmaa-d4-revenue-cycle-front-office"
+      "unitId": "cmaa-d4-revenue-cycle-front-office",
+      "id": "nha-cmaa-foundation-pilot-term-b654d4c3c4bca64c"
     },
     {
       "term": "No Surprises Act Good Faith Estimate (GFE)",
       "definition": "Mandatory upfront written cost estimate for uninsured/self-pay patients; a final bill exceeding the GFE by >= $400 qualifies for federal dispute resolution within 120 days.",
-      "unitId": "cmaa-d4-revenue-cycle-front-office"
+      "unitId": "cmaa-d4-revenue-cycle-front-office",
+      "id": "nha-cmaa-foundation-pilot-term-81dbb23b925c95b5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "no surprises act good faith estimate (gfe)",
+          "no surprises act good faith estimate",
+          "gfe"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cmaa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cmaa-ch-04",
+            "chapterTitle": "Chapter 4: Front-Office Revenue Cycle, Eligibility & Financial Operations",
+            "sectionId": "cmaa-ch-04-sec-03",
+            "sectionHeading": "Point-of-Service Collection — Copayments, Deductibles, Coinsurance, Out-of-Pocket Maximums & No Surprises Act Good Faith Estimates",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Advance Beneficiary Notice (ABN, CMS-R-131)",
       "definition": "Pre-service Medicare notice informing a beneficiary why Part B is expected to deny a service for medical necessity, with estimated cost and three patient-selection options.",
-      "unitId": "cmaa-d4-revenue-cycle-front-office"
+      "unitId": "cmaa-d4-revenue-cycle-front-office",
+      "id": "nha-cmaa-foundation-pilot-term-b501b2c03ec8b963"
     },
     {
       "term": "Day-Sheet Balance Proof & Imprest Petty Cash",
       "definition": "Daily financial proofs verifying Ending A/R = Prev A/R + Charges - Payments - Adjustments and confirming Petty Cash on Hand + Signed Vouchers = Fixed Imprest Fund.",
-      "unitId": "cmaa-d4-revenue-cycle-front-office"
+      "unitId": "cmaa-d4-revenue-cycle-front-office",
+      "id": "nha-cmaa-foundation-pilot-term-b3e9d20c7e7d2511"
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7287,5 +7683,1399 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cmaa-diag-01-foundations-communication",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cmaa-diag-01-foundations-communication@cmaa-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/nha_cmaa_foundation_pilot_learning_library.json#diagrams/cmaa-diag-01-foundations-communication",
+      "title": "Healthcare Delivery Models, Medical Terminology, ADA Equity & Telephone Escalation",
+      "caption": "Visual front-office communication matrix integrating delivery models (PCMH/ACO/Telehealth), Joint Commission Do-Not-Use abbreviations, therapeutic de-escalation, ADA interpreter/service-animal rules, and 7-point telephone protocols.",
+      "description": "Diagram organizing Domain 1 into two panels: Panel 1 covers Primary Care gatekeeper, Urgent Care non-emergent, Emergency Department EMTALA, Patient-Centered Medical Home team primary care, Accountable Care Organization shared savings, telehealth verification of two IDs plus physical address and consent, parsing suffixes ectomy otomy ostomy, and Joint Commission Do-Not-Use bans on U, IU, QD, QOD, trailing zeros like 5.0 mg, and missing leading zeros like .5 mg. Panel 2 covers open-ended versus closed questioning, empathy versus sympathy, calm low-voice private de-escalation, qualified medical interpreters free to the patient while speaking directly to the patient, Teach-Back health literacy, ADA two service-animal questions, answering within three rings, asking permission before hold, immediate 911 escalation for chest pain or stroke red flags, and seven-element telephone message documentation.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Foundational Healthcare & Patient Communication"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Delivery Models & Medical Terminology"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "PCMH = Team Primary · ACO = Shared Savings"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Urgent = Minor Acute · ED = Life/Limb (EMTALA)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Telehealth: 2 IDs + Physical Address + Consent"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "-ectomy Remove · -otomy Cut · -ostomy Opening"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Do-Not-Use: NO U/IU/QD/QOD/5.0 · YES Leading 0.5"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Communication, ADA & Telephone Triage"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "De-Escalate: Calm Low Voice + Validate + Privacy"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Qualified Interpreter FREE · Speak TO Patient (No Minors)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "ADA Service Animal = ONLY 2 Questions (No Papers)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Phone: ≤3 Rings · Ask Hold · Red Flags -> 911 Immediately"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "7-Point Log: Date/Time, Name+DOB, Phone, Caller, Reason, Action, Initials"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Foundational Healthcare & Patient Communication"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Delivery Models & Medical Terminology"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "PCMH = Team Primary · ACO = Shared Savings"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Urgent = Minor Acute · ED = Life/Limb (EMTALA)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Telehealth: 2 IDs + Physical Address + Consent"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "-ectomy Remove · -otomy Cut · -ostomy Opening"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Do-Not-Use: NO U/IU/QD/QOD/5.0 · YES Leading 0.5"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Communication, ADA & Telephone Triage"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "De-Escalate: Calm Low Voice + Validate + Privacy"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Qualified Interpreter FREE · Speak TO Patient (No Minors)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "ADA Service Animal = ONLY 2 Questions (No Papers)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Phone: ≤3 Rings · Ask Hold · Red Flags -> 911 Immediately"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "7-Point Log: Date/Time, Name+DOB, Phone, Caller, Reason, Action, Initials"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Healthcare Delivery Models, Medical Terminology, ADA Equity & Telephone Escalation",
+        "caption": "Visual front-office communication matrix integrating delivery models (PCMH/ACO/Telehealth), Joint Commission Do-Not-Use abbreviations, therapeutic de-escalation, ADA interpreter/service-animal rules, and 7-point telephone protocols.",
+        "description": "Diagram organizing Domain 1 into two panels: Panel 1 covers Primary Care gatekeeper, Urgent Care non-emergent, Emergency Department EMTALA, Patient-Centered Medical Home team primary care, Accountable Care Organization shared savings, telehealth verification of two IDs plus physical address and consent, parsing suffixes ectomy otomy ostomy, and Joint Commission Do-Not-Use bans on U, IU, QD, QOD, trailing zeros like 5.0 mg, and missing leading zeros like .5 mg. Panel 2 covers open-ended versus closed questioning, empathy versus sympathy, calm low-voice private de-escalation, qualified medical interpreters free to the patient while speaking directly to the patient, Teach-Back health literacy, ADA two service-animal questions, answering within three rings, asking permission before hold, immediate 911 escalation for chest pain or stroke red flags, and seven-element telephone message documentation.",
+        "orderedLabels": [
+          "Foundational Healthcare & Patient Communication",
+          "Delivery Models & Medical Terminology",
+          "PCMH = Team Primary · ACO = Shared Savings",
+          "Urgent = Minor Acute · ED = Life/Limb (EMTALA)",
+          "Telehealth: 2 IDs + Physical Address + Consent",
+          "-ectomy Remove · -otomy Cut · -ostomy Opening",
+          "Do-Not-Use: NO U/IU/QD/QOD/5.0 · YES Leading 0.5",
+          "Communication, ADA & Telephone Triage",
+          "De-Escalate: Calm Low Voice + Validate + Privacy",
+          "Qualified Interpreter FREE · Speak TO Patient (No Minors)",
+          "ADA Service Animal = ONLY 2 Questions (No Papers)",
+          "Phone: ≤3 Rings · Ask Hold · Red Flags -> 911 Immediately",
+          "7-Point Log: Date/Time, Name+DOB, Phone, Caller, Reason, Action, Initials"
+        ],
+        "orderedText": "Title: Healthcare Delivery Models, Medical Terminology, ADA Equity & Telephone Escalation\n\nCaption: Visual front-office communication matrix integrating delivery models (PCMH/ACO/Telehealth), Joint Commission Do-Not-Use abbreviations, therapeutic de-escalation, ADA interpreter/service-animal rules, and 7-point telephone protocols.\n\nDescription: Diagram organizing Domain 1 into two panels: Panel 1 covers Primary Care gatekeeper, Urgent Care non-emergent, Emergency Department EMTALA, Patient-Centered Medical Home team primary care, Accountable Care Organization shared savings, telehealth verification of two IDs plus physical address and consent, parsing suffixes ectomy otomy ostomy, and Joint Commission Do-Not-Use bans on U, IU, QD, QOD, trailing zeros like 5.0 mg, and missing leading zeros like .5 mg. Panel 2 covers open-ended versus closed questioning, empathy versus sympathy, calm low-voice private de-escalation, qualified medical interpreters free to the patient while speaking directly to the patient, Teach-Back health literacy, ADA two service-animal questions, answering within three rings, asking permission before hold, immediate 911 escalation for chest pain or stroke red flags, and seven-element telephone message documentation.\n\nDiagram labels in source reading order:\n1. Foundational Healthcare & Patient Communication\n2. Delivery Models & Medical Terminology\n3. PCMH = Team Primary · ACO = Shared Savings\n4. Urgent = Minor Acute · ED = Life/Limb (EMTALA)\n5. Telehealth: 2 IDs + Physical Address + Consent\n6. -ectomy Remove · -otomy Cut · -ostomy Opening\n7. Do-Not-Use: NO U/IU/QD/QOD/5.0 · YES Leading 0.5\n8. Communication, ADA & Telephone Triage\n9. De-Escalate: Calm Low Voice + Validate + Privacy\n10. Qualified Interpreter FREE · Speak TO Patient (No Minors)\n11. ADA Service Animal = ONLY 2 Questions (No Papers)\n12. Phone: ≤3 Rings · Ask Hold · Red Flags -> 911 Immediately\n13. 7-Point Log: Date/Time, Name+DOB, Phone, Caller, Reason, Action, Initials"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "c1ac58aab6fec6b094f6b8f606613dacc1998203de58058c439306e3d54e7ca3",
+        "legacyMetadata": "2ea1ddef603667764b869a06d98ae8491dfa4bc5e17940e9bc3933cc56712a1d",
+        "nativeVector": "0cec682d24bd187e39b4d7c630f1c1648398c0dd5e8e251973473f00bf04b8f2",
+        "orderedLabels": "a7f547131f0e7bf3ef01f926e947a93719951e5fcbb5020e1aabfbb5f804695b",
+        "completeTextAlternative": "2eb967dde4c2f24972957495ba49a95baea4599d861d0076ca07e2c272f8eee7"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cmaa-diag-02-scheduling-patient-intake",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cmaa-diag-02-scheduling-patient-intake@cmaa-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/nha_cmaa_foundation_pilot_learning_library.json#diagrams/cmaa-diag-02-scheduling-patient-intake",
+      "title": "Scheduling Methodologies, Appointment Matrix, Registration & Patient Flow",
+      "caption": "Visual scheduling and intake workflow comparing Stream, Wave, Modified Wave, and Cluster models, matrix setup, the 3-year New vs. Established rule, consent/AOB/NPP forms, and no-show/delay management.",
+      "description": "Diagram mapping Domain 2 front-office scheduling and intake into two panels: Panel 1 covers Stream fixed times, Wave top-of-hour group, Modified Wave staggered slots with catch-up buffer, Cluster same-visit-type blocks, Open-Hours walk-in, Double-Booking emergencies only, blocking unavailable provider times first in the Appointment Matrix, same-day buffer slots, Recall tickler follow-ups, Waitlist cancellation backfill, and Schedule Utilization percentage. Panel 2 covers the 3-year same-specialty New versus Established patient rule, verifying two IDs plus government photo ID under Red Flags rules, scanning front and back of insurance cards, peel-off sign-in privacy sheets, General versus physician-led Informed Consent, Assignment of Benefits direct payment, NPP good-faith acknowledgment documenting refusal without denying care, Living Will versus Durable Healthcare POA, never deleting no-shows, and proactive provider delay updates.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Patient Scheduling, Intake & Front-Office Flow"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Scheduling Models & Matrix Optimization"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Stream=Fixed · Wave=:00 · ModWave=:00/:30+Buffer"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Cluster=Same Type · Open=Walk-In · Double=Emerg Only"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Matrix Step 1: Block UNAVAILABLE Provider Times First"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Recall/Tickler = Follow-Ups · Waitlist = Backfill"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Utilization = Completed/Avail % · No-Show = Missed/Sched %"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Registration, Legal Forms & Flow Control"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "New Patient = >3 Yrs Same Specialty/Group Practice"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "2 IDs + Photo ID (Red Flags) · Scan Front & Back of Card"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "AOB = Insurer Pays Clinic · Informed Consent = MD Duty"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "NPP Refusal: Document & STILL Treat · Living Will vs POA"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "NEVER Delete No-Shows · Delay ≥15-20m -> Proactive Update"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Patient Scheduling, Intake & Front-Office Flow"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Scheduling Models & Matrix Optimization"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Stream=Fixed · Wave=:00 · ModWave=:00/:30+Buffer"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Cluster=Same Type · Open=Walk-In · Double=Emerg Only"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Matrix Step 1: Block UNAVAILABLE Provider Times First"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Recall/Tickler = Follow-Ups · Waitlist = Backfill"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Utilization = Completed/Avail % · No-Show = Missed/Sched %"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Registration, Legal Forms & Flow Control"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "New Patient = >3 Yrs Same Specialty/Group Practice"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "2 IDs + Photo ID (Red Flags) · Scan Front & Back of Card"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "AOB = Insurer Pays Clinic · Informed Consent = MD Duty"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "NPP Refusal: Document & STILL Treat · Living Will vs POA"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "NEVER Delete No-Shows · Delay ≥15-20m -> Proactive Update"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Scheduling Methodologies, Appointment Matrix, Registration & Patient Flow",
+        "caption": "Visual scheduling and intake workflow comparing Stream, Wave, Modified Wave, and Cluster models, matrix setup, the 3-year New vs. Established rule, consent/AOB/NPP forms, and no-show/delay management.",
+        "description": "Diagram mapping Domain 2 front-office scheduling and intake into two panels: Panel 1 covers Stream fixed times, Wave top-of-hour group, Modified Wave staggered slots with catch-up buffer, Cluster same-visit-type blocks, Open-Hours walk-in, Double-Booking emergencies only, blocking unavailable provider times first in the Appointment Matrix, same-day buffer slots, Recall tickler follow-ups, Waitlist cancellation backfill, and Schedule Utilization percentage. Panel 2 covers the 3-year same-specialty New versus Established patient rule, verifying two IDs plus government photo ID under Red Flags rules, scanning front and back of insurance cards, peel-off sign-in privacy sheets, General versus physician-led Informed Consent, Assignment of Benefits direct payment, NPP good-faith acknowledgment documenting refusal without denying care, Living Will versus Durable Healthcare POA, never deleting no-shows, and proactive provider delay updates.",
+        "orderedLabels": [
+          "Patient Scheduling, Intake & Front-Office Flow",
+          "Scheduling Models & Matrix Optimization",
+          "Stream=Fixed · Wave=:00 · ModWave=:00/:30+Buffer",
+          "Cluster=Same Type · Open=Walk-In · Double=Emerg Only",
+          "Matrix Step 1: Block UNAVAILABLE Provider Times First",
+          "Recall/Tickler = Follow-Ups · Waitlist = Backfill",
+          "Utilization = Completed/Avail % · No-Show = Missed/Sched %",
+          "Registration, Legal Forms & Flow Control",
+          "New Patient = >3 Yrs Same Specialty/Group Practice",
+          "2 IDs + Photo ID (Red Flags) · Scan Front & Back of Card",
+          "AOB = Insurer Pays Clinic · Informed Consent = MD Duty",
+          "NPP Refusal: Document & STILL Treat · Living Will vs POA",
+          "NEVER Delete No-Shows · Delay ≥15-20m -> Proactive Update"
+        ],
+        "orderedText": "Title: Scheduling Methodologies, Appointment Matrix, Registration & Patient Flow\n\nCaption: Visual scheduling and intake workflow comparing Stream, Wave, Modified Wave, and Cluster models, matrix setup, the 3-year New vs. Established rule, consent/AOB/NPP forms, and no-show/delay management.\n\nDescription: Diagram mapping Domain 2 front-office scheduling and intake into two panels: Panel 1 covers Stream fixed times, Wave top-of-hour group, Modified Wave staggered slots with catch-up buffer, Cluster same-visit-type blocks, Open-Hours walk-in, Double-Booking emergencies only, blocking unavailable provider times first in the Appointment Matrix, same-day buffer slots, Recall tickler follow-ups, Waitlist cancellation backfill, and Schedule Utilization percentage. Panel 2 covers the 3-year same-specialty New versus Established patient rule, verifying two IDs plus government photo ID under Red Flags rules, scanning front and back of insurance cards, peel-off sign-in privacy sheets, General versus physician-led Informed Consent, Assignment of Benefits direct payment, NPP good-faith acknowledgment documenting refusal without denying care, Living Will versus Durable Healthcare POA, never deleting no-shows, and proactive provider delay updates.\n\nDiagram labels in source reading order:\n1. Patient Scheduling, Intake & Front-Office Flow\n2. Scheduling Models & Matrix Optimization\n3. Stream=Fixed · Wave=:00 · ModWave=:00/:30+Buffer\n4. Cluster=Same Type · Open=Walk-In · Double=Emerg Only\n5. Matrix Step 1: Block UNAVAILABLE Provider Times First\n6. Recall/Tickler = Follow-Ups · Waitlist = Backfill\n7. Utilization = Completed/Avail % · No-Show = Missed/Sched %\n8. Registration, Legal Forms & Flow Control\n9. New Patient = >3 Yrs Same Specialty/Group Practice\n10. 2 IDs + Photo ID (Red Flags) · Scan Front & Back of Card\n11. AOB = Insurer Pays Clinic · Informed Consent = MD Duty\n12. NPP Refusal: Document & STILL Treat · Living Will vs POA\n13. NEVER Delete No-Shows · Delay ≥15-20m -> Proactive Update"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "5ed78daaf7198b986ee58010f1b3ad86bf13a658a8a6a12e10a83ebe0032bfb9",
+        "legacyMetadata": "279d33b56b0ce3c4c5a73d63961bbc43c786be425ad58886808edee9e8ece369",
+        "nativeVector": "d571fa0823a97613126d143fdbb7203859bb335691e2dd5b3abb467fd0ac5710",
+        "orderedLabels": "4d082f04bed7b6b9a4cf4b1fa07a40a1d5c11ad03cf2128f03c0b80b43125d48",
+        "completeTextAlternative": "6b4b90a3a86f339ac34c9f49890f791980332154b02a36e6837720423cd46489"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cmaa-diag-03-records-ehr-compliance-safety",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cmaa-diag-03-records-ehr-compliance-safety@cmaa-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/nha_cmaa_foundation_pilot_learning_library.json#diagrams/cmaa-diag-03-records-ehr-compliance-safety",
+      "title": "EHR Operations, HIPAA ROI/Security/Breach Rules, Retention & Office Safety",
+      "caption": "Visual compliance blueprint integrating EMR vs. EHR interoperability, ROI 30-day access & subpoenas, HIPAA 3 Security safeguards & 60-day breach notice (>=500 media), chart addenda, OSHA/CDC safety, and Reorder Point math.",
+      "description": "Diagram detailing Domain 3 records, compliance, and office operations in two panels: Panel 1 covers EMR single practice versus EHR interoperable HIE, verifying two IDs on every scanned page, TPO Treatment Payment Operations needing no authorization, HIPAA 30-day patient right of access with one 30-day extension and never withholding for unpaid balances, judge court orders versus escalating attorney subpoenas, Administrative Physical and Technical safeguards, mandatory Business Associate Agreements, and HITECH 60-day breach reporting with HHS plus local media notice for 500 or more individuals. Panel 2 covers facility chart ownership versus patient access rights, HIPAA 6-year retention and minor age-of-majority plus statutory years, paper single-line correction versus signed EHR addendum, cross-cut shredding with Certificate of Destruction, CDC waiting-room respiratory cough etiquette, OSHA 16-section SDS and 8-hour fatality or 24-hour hospitalization reporting, RACE and PASS fire steps, neutral ergonomics, and Reorder Point equal to Daily Usage times Lead Time plus Safety Stock.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Medical Records, EHR, HIPAA Compliance & Safety"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "EHR, ROI Access & HIPAA/HITECH Safeguards"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "EMR=Single Office · EHR=Interoperable HIE · 2 IDs/Page"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "TPO = No Auth · Patient Access ≤30d (NEVER Hold Unpaid)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Safeguards: Admin(Policy) · Phys(Locks) · Tech(Encrypt)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Vendors = Signed BAA First · Subpoena -> Privacy Officer"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Breach ≤60d: ≥500 = Patients + HHS + Media · <500 = Annual Log"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Retention, Addenda, OSHA Safety & Inventory"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "HIPAA Docs ≥6 Yrs · Minors ≥ Majority+ · Cross-Cut Shred"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Paper=Single Line+Initials · EHR=Signed Addendum (No Del)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Lobby Cough=Mask+Isolate · OSHA SDS=16 Sec · 8h/24h Rpt"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Fire: RACE & PASS (Aim Base) · Headset + Neutral Wrists"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "FIFO Rotation · ROP = (Daily Usage × Lead Time) + Safety"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Medical Records, EHR, HIPAA Compliance & Safety"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "EHR, ROI Access & HIPAA/HITECH Safeguards"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "EMR=Single Office · EHR=Interoperable HIE · 2 IDs/Page"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "TPO = No Auth · Patient Access ≤30d (NEVER Hold Unpaid)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Safeguards: Admin(Policy) · Phys(Locks) · Tech(Encrypt)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Vendors = Signed BAA First · Subpoena -> Privacy Officer"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Breach ≤60d: ≥500 = Patients + HHS + Media · <500 = Annual Log"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Retention, Addenda, OSHA Safety & Inventory"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "HIPAA Docs ≥6 Yrs · Minors ≥ Majority+ · Cross-Cut Shred"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Paper=Single Line+Initials · EHR=Signed Addendum (No Del)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Lobby Cough=Mask+Isolate · OSHA SDS=16 Sec · 8h/24h Rpt"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Fire: RACE & PASS (Aim Base) · Headset + Neutral Wrists"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "FIFO Rotation · ROP = (Daily Usage × Lead Time) + Safety"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "EHR Operations, HIPAA ROI/Security/Breach Rules, Retention & Office Safety",
+        "caption": "Visual compliance blueprint integrating EMR vs. EHR interoperability, ROI 30-day access & subpoenas, HIPAA 3 Security safeguards & 60-day breach notice (>=500 media), chart addenda, OSHA/CDC safety, and Reorder Point math.",
+        "description": "Diagram detailing Domain 3 records, compliance, and office operations in two panels: Panel 1 covers EMR single practice versus EHR interoperable HIE, verifying two IDs on every scanned page, TPO Treatment Payment Operations needing no authorization, HIPAA 30-day patient right of access with one 30-day extension and never withholding for unpaid balances, judge court orders versus escalating attorney subpoenas, Administrative Physical and Technical safeguards, mandatory Business Associate Agreements, and HITECH 60-day breach reporting with HHS plus local media notice for 500 or more individuals. Panel 2 covers facility chart ownership versus patient access rights, HIPAA 6-year retention and minor age-of-majority plus statutory years, paper single-line correction versus signed EHR addendum, cross-cut shredding with Certificate of Destruction, CDC waiting-room respiratory cough etiquette, OSHA 16-section SDS and 8-hour fatality or 24-hour hospitalization reporting, RACE and PASS fire steps, neutral ergonomics, and Reorder Point equal to Daily Usage times Lead Time plus Safety Stock.",
+        "orderedLabels": [
+          "Medical Records, EHR, HIPAA Compliance & Safety",
+          "EHR, ROI Access & HIPAA/HITECH Safeguards",
+          "EMR=Single Office · EHR=Interoperable HIE · 2 IDs/Page",
+          "TPO = No Auth · Patient Access ≤30d (NEVER Hold Unpaid)",
+          "Safeguards: Admin(Policy) · Phys(Locks) · Tech(Encrypt)",
+          "Vendors = Signed BAA First · Subpoena -> Privacy Officer",
+          "Breach ≤60d: ≥500 = Patients + HHS + Media · <500 = Annual Log",
+          "Retention, Addenda, OSHA Safety & Inventory",
+          "HIPAA Docs ≥6 Yrs · Minors ≥ Majority+ · Cross-Cut Shred",
+          "Paper=Single Line+Initials · EHR=Signed Addendum (No Del)",
+          "Lobby Cough=Mask+Isolate · OSHA SDS=16 Sec · 8h/24h Rpt",
+          "Fire: RACE & PASS (Aim Base) · Headset + Neutral Wrists",
+          "FIFO Rotation · ROP = (Daily Usage × Lead Time) + Safety"
+        ],
+        "orderedText": "Title: EHR Operations, HIPAA ROI/Security/Breach Rules, Retention & Office Safety\n\nCaption: Visual compliance blueprint integrating EMR vs. EHR interoperability, ROI 30-day access & subpoenas, HIPAA 3 Security safeguards & 60-day breach notice (>=500 media), chart addenda, OSHA/CDC safety, and Reorder Point math.\n\nDescription: Diagram detailing Domain 3 records, compliance, and office operations in two panels: Panel 1 covers EMR single practice versus EHR interoperable HIE, verifying two IDs on every scanned page, TPO Treatment Payment Operations needing no authorization, HIPAA 30-day patient right of access with one 30-day extension and never withholding for unpaid balances, judge court orders versus escalating attorney subpoenas, Administrative Physical and Technical safeguards, mandatory Business Associate Agreements, and HITECH 60-day breach reporting with HHS plus local media notice for 500 or more individuals. Panel 2 covers facility chart ownership versus patient access rights, HIPAA 6-year retention and minor age-of-majority plus statutory years, paper single-line correction versus signed EHR addendum, cross-cut shredding with Certificate of Destruction, CDC waiting-room respiratory cough etiquette, OSHA 16-section SDS and 8-hour fatality or 24-hour hospitalization reporting, RACE and PASS fire steps, neutral ergonomics, and Reorder Point equal to Daily Usage times Lead Time plus Safety Stock.\n\nDiagram labels in source reading order:\n1. Medical Records, EHR, HIPAA Compliance & Safety\n2. EHR, ROI Access & HIPAA/HITECH Safeguards\n3. EMR=Single Office · EHR=Interoperable HIE · 2 IDs/Page\n4. TPO = No Auth · Patient Access ≤30d (NEVER Hold Unpaid)\n5. Safeguards: Admin(Policy) · Phys(Locks) · Tech(Encrypt)\n6. Vendors = Signed BAA First · Subpoena -> Privacy Officer\n7. Breach ≤60d: ≥500 = Patients + HHS + Media · <500 = Annual Log\n8. Retention, Addenda, OSHA Safety & Inventory\n9. HIPAA Docs ≥6 Yrs · Minors ≥ Majority+ · Cross-Cut Shred\n10. Paper=Single Line+Initials · EHR=Signed Addendum (No Del)\n11. Lobby Cough=Mask+Isolate · OSHA SDS=16 Sec · 8h/24h Rpt\n12. Fire: RACE & PASS (Aim Base) · Headset + Neutral Wrists\n13. FIFO Rotation · ROP = (Daily Usage × Lead Time) + Safety"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "2ee6f594400227451ffca6697eb374c654810f5442ac8dc2ac28ccc77d0401e8",
+        "legacyMetadata": "dab0713a1757110d1fbb2619129b9853963ffbe1985a727621cf8dc114197811",
+        "nativeVector": "0e1b8b846e318a4637c4821824b1b7c2c1e23c7c680c9ac6cefd72486fcfd0d9",
+        "orderedLabels": "37d82d5db0e1fe94024ec6653510f18611e6442be70a4d316c7c56b589e3795b",
+        "completeTextAlternative": "1a016ab200100639bc400838149ba7ec05801375a2e84d22c4f2ed99ce6c05e2"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cmaa-diag-04-revenue-cycle-front-office",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cmaa-diag-04-revenue-cycle-front-office@cmaa-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/nha_cmaa_foundation_pilot_learning_library.json#diagrams/cmaa-diag-04-revenue-cycle-front-office",
+      "title": "Front-Office Revenue Cycle — Eligibility, COB, POS Math, ABN & Day-Sheet Proof",
+      "caption": "Visual revenue-cycle map uniting Eligibility/COB Birthday Rule, HMO/PPO/POS/EPO & Medicare A-D payers, POS Deductible/Coinsurance/OOP-Max & GFE math, ICD-10/CPT/ABN rules, and Day-Sheet, Petty Cash & A/R Aging reconciliation.",
+      "description": "Diagram summarizing Domain 4 front-office revenue cycle in two panels: Panel 1 covers 24 to 48 hour eligibility verification via 270/271, PCP Referral versus Payer Prior Authorization, COB Birthday Rule using calendar month and day only while ignoring birth year, Medicaid always payer of last resort, HMO/PPO/POS/EPO matrix, Medicare Parts A inpatient, B outpatient 80/20, C Advantage, D drugs, TRICARE versus CHAMPVA, and Workers Compensation separate accounts with zero patient billing. Panel 2 covers POS patient responsibility equal to deductible plus coinsurance percentage of remaining allowed amount capped at remaining out-of-pocket maximum, contractual write-off equal to billed minus allowed, No Surprises Act Good Faith Estimate 400-dollar dispute trigger within 120 days, ICD-10-CM diagnosis versus CPT procedure linkage, pre-service Medicare ABN Form CMS-R-131, Day-Sheet balance proof Ending A/R equal to Previous A/R plus Charges minus Payments minus Adjustments, Imprest Petty Cash equal to cash plus vouchers, and A/R Aging 30-day buckets.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Front-Office Revenue Cycle & Financial Operations"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Eligibility, COB & Payer Fundamentals"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Verify 24-48h · Referral=PCP · Prior Auth=Payer"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "COB Birthday Rule = MONTH & DAY Only (Ignore Year)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "HMO(Ref/In) · PPO(NoRef/Out) · POS(Ref/Out) · EPO(NoRef/In)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Medicare: A=Hosp · B=Outpt(80/20) · C=Adv · D=Rx"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Medicaid=Last Resort · Workers Comp=Separate ($0 Patient)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "POS Math, Charge Capture, ABN & Day Sheet"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "POS = Ded + Coins%×(Allowed-Ded) ≤ OOP Max"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "GFE Self-Pay: ≥$400 Over Estimate -> 120d Dispute"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "ICD-10=WHY · CPT=WHAT · ABN(CMS-R-131)=BEFORE Service"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "End A/R = Prev A/R + Charges - Payments - Adjustments"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Petty Cash = Cash+Vouchers · Refund Credits · Work A/R >90d"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Front-Office Revenue Cycle & Financial Operations"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Eligibility, COB & Payer Fundamentals"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Verify 24-48h · Referral=PCP · Prior Auth=Payer"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "COB Birthday Rule = MONTH & DAY Only (Ignore Year)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "HMO(Ref/In) · PPO(NoRef/Out) · POS(Ref/Out) · EPO(NoRef/In)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Medicare: A=Hosp · B=Outpt(80/20) · C=Adv · D=Rx"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Medicaid=Last Resort · Workers Comp=Separate ($0 Patient)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "POS Math, Charge Capture, ABN & Day Sheet"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "POS = Ded + Coins%×(Allowed-Ded) ≤ OOP Max"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "GFE Self-Pay: ≥$400 Over Estimate -> 120d Dispute"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "ICD-10=WHY · CPT=WHAT · ABN(CMS-R-131)=BEFORE Service"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "End A/R = Prev A/R + Charges - Payments - Adjustments"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Petty Cash = Cash+Vouchers · Refund Credits · Work A/R >90d"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Front-Office Revenue Cycle — Eligibility, COB, POS Math, ABN & Day-Sheet Proof",
+        "caption": "Visual revenue-cycle map uniting Eligibility/COB Birthday Rule, HMO/PPO/POS/EPO & Medicare A-D payers, POS Deductible/Coinsurance/OOP-Max & GFE math, ICD-10/CPT/ABN rules, and Day-Sheet, Petty Cash & A/R Aging reconciliation.",
+        "description": "Diagram summarizing Domain 4 front-office revenue cycle in two panels: Panel 1 covers 24 to 48 hour eligibility verification via 270/271, PCP Referral versus Payer Prior Authorization, COB Birthday Rule using calendar month and day only while ignoring birth year, Medicaid always payer of last resort, HMO/PPO/POS/EPO matrix, Medicare Parts A inpatient, B outpatient 80/20, C Advantage, D drugs, TRICARE versus CHAMPVA, and Workers Compensation separate accounts with zero patient billing. Panel 2 covers POS patient responsibility equal to deductible plus coinsurance percentage of remaining allowed amount capped at remaining out-of-pocket maximum, contractual write-off equal to billed minus allowed, No Surprises Act Good Faith Estimate 400-dollar dispute trigger within 120 days, ICD-10-CM diagnosis versus CPT procedure linkage, pre-service Medicare ABN Form CMS-R-131, Day-Sheet balance proof Ending A/R equal to Previous A/R plus Charges minus Payments minus Adjustments, Imprest Petty Cash equal to cash plus vouchers, and A/R Aging 30-day buckets.",
+        "orderedLabels": [
+          "Front-Office Revenue Cycle & Financial Operations",
+          "Eligibility, COB & Payer Fundamentals",
+          "Verify 24-48h · Referral=PCP · Prior Auth=Payer",
+          "COB Birthday Rule = MONTH & DAY Only (Ignore Year)",
+          "HMO(Ref/In) · PPO(NoRef/Out) · POS(Ref/Out) · EPO(NoRef/In)",
+          "Medicare: A=Hosp · B=Outpt(80/20) · C=Adv · D=Rx",
+          "Medicaid=Last Resort · Workers Comp=Separate ($0 Patient)",
+          "POS Math, Charge Capture, ABN & Day Sheet",
+          "POS = Ded + Coins%×(Allowed-Ded) ≤ OOP Max",
+          "GFE Self-Pay: ≥$400 Over Estimate -> 120d Dispute",
+          "ICD-10=WHY · CPT=WHAT · ABN(CMS-R-131)=BEFORE Service",
+          "End A/R = Prev A/R + Charges - Payments - Adjustments",
+          "Petty Cash = Cash+Vouchers · Refund Credits · Work A/R >90d"
+        ],
+        "orderedText": "Title: Front-Office Revenue Cycle — Eligibility, COB, POS Math, ABN & Day-Sheet Proof\n\nCaption: Visual revenue-cycle map uniting Eligibility/COB Birthday Rule, HMO/PPO/POS/EPO & Medicare A-D payers, POS Deductible/Coinsurance/OOP-Max & GFE math, ICD-10/CPT/ABN rules, and Day-Sheet, Petty Cash & A/R Aging reconciliation.\n\nDescription: Diagram summarizing Domain 4 front-office revenue cycle in two panels: Panel 1 covers 24 to 48 hour eligibility verification via 270/271, PCP Referral versus Payer Prior Authorization, COB Birthday Rule using calendar month and day only while ignoring birth year, Medicaid always payer of last resort, HMO/PPO/POS/EPO matrix, Medicare Parts A inpatient, B outpatient 80/20, C Advantage, D drugs, TRICARE versus CHAMPVA, and Workers Compensation separate accounts with zero patient billing. Panel 2 covers POS patient responsibility equal to deductible plus coinsurance percentage of remaining allowed amount capped at remaining out-of-pocket maximum, contractual write-off equal to billed minus allowed, No Surprises Act Good Faith Estimate 400-dollar dispute trigger within 120 days, ICD-10-CM diagnosis versus CPT procedure linkage, pre-service Medicare ABN Form CMS-R-131, Day-Sheet balance proof Ending A/R equal to Previous A/R plus Charges minus Payments minus Adjustments, Imprest Petty Cash equal to cash plus vouchers, and A/R Aging 30-day buckets.\n\nDiagram labels in source reading order:\n1. Front-Office Revenue Cycle & Financial Operations\n2. Eligibility, COB & Payer Fundamentals\n3. Verify 24-48h · Referral=PCP · Prior Auth=Payer\n4. COB Birthday Rule = MONTH & DAY Only (Ignore Year)\n5. HMO(Ref/In) · PPO(NoRef/Out) · POS(Ref/Out) · EPO(NoRef/In)\n6. Medicare: A=Hosp · B=Outpt(80/20) · C=Adv · D=Rx\n7. Medicaid=Last Resort · Workers Comp=Separate ($0 Patient)\n8. POS Math, Charge Capture, ABN & Day Sheet\n9. POS = Ded + Coins%×(Allowed-Ded) ≤ OOP Max\n10. GFE Self-Pay: ≥$400 Over Estimate -> 120d Dispute\n11. ICD-10=WHY · CPT=WHAT · ABN(CMS-R-131)=BEFORE Service\n12. End A/R = Prev A/R + Charges - Payments - Adjustments\n13. Petty Cash = Cash+Vouchers · Refund Credits · Work A/R >90d"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "b6a9e723f5be881ed3937d522b973b61a5f38fa92670cd13272d5fa5246c4516",
+        "legacyMetadata": "be2d86f2ef0a87ffffe2a124ece6eec7550ea5c450782a29ce5a800ce074458d",
+        "nativeVector": "deb6b091f86e5bf30aef257e6da00ab979a884dc63011b2f4aef6ec34013e960",
+        "orderedLabels": "7f79d92a444f3131f10d2779b3b10747a90e8ca5ae62f0914751734d43120a2f",
+        "completeTextAlternative": "e9b66f791d1f8a5e9ecb9c3e472d9d5eca14464aaa13fc4694505e8c15e1604d"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

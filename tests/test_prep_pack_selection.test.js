@@ -45,6 +45,9 @@ describe('scoped test-prep recovery', () => {
         'test_prep_pack_selection.cjs', 'test_prep_guided_expansion_core.cjs',
         'test_prep_guided_expansion_core_base.cjs',
         'authored_batch_originality_checks.cjs',
+        // the guided core loads these as tail overrides
+        'item_quality_patches/sl5312_part1_86_patch.cjs',
+        'item_quality_patches/sl5312_part2_85_and_micro_patch.cjs',
       ]) copy('dev-tools/' + name);
       for (const name of ['test_prep_independent_additions_manifest.json',
         'audiology_5343_batch3.json', 'audiology_5343_batch3.review.json']) copy('dev-tools/authored/' + name);

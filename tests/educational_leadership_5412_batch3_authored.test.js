@@ -182,7 +182,11 @@ describe('Praxis Educational Leadership 5412 assistant-authored Batch 3', () => 
     expect(review.reviewedAt).toBe(batch.reviewedAt);
     expect(review.reviewer).toContain('OpenAI Codex independent cross-review');
     expect(review.verdict).toMatch(/^pass/i);
-    expect(review.correctionsMade.map((correction) => correction.id))
+    const itemCorrections = review.correctionsMade.filter((correction) => correction.id);
+    const laterRemediations = review.correctionsMade.filter((correction) => !correction.id);
+    // The 2026-11-21 editorial passes are appended without an item id; each must state that no key moved.
+    expect(laterRemediations.every((entry) => /without changing any answerIndex, domainId, rationale, or references/.test(entry.change))).toBe(true);
+    expect(itemCorrections.map((correction) => correction.id))
       .toEqual(['lead5412-b3-004', 'lead5412-b3-015', 'lead5412-b3-016', 'lead5412-b3-029', 'lead5412-b3-056', 'lead5412-b3-057']);
     expect(Object.values(review.checks).every((check) => check.status === 'pass')).toBe(true);
     expect(review.checks.lineByLineCredentialReview.reviewedItemIds).toEqual(items.map((item) => item.id));

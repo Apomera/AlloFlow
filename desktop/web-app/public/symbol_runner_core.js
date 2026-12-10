@@ -1054,7 +1054,9 @@
 
   function matchSpokenSymbol(transcript, item) {
     if (!item || !transcript) return false;
-    var raw = String(transcript).toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').replace(/\s+/g, ' ').trim();
+    var raw = String(transcript).toLowerCase();
+    try { raw = raw.replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' '); } catch (_) { raw = raw.replace(/[^a-z0-9\s-]/g, ' '); }
+    raw = raw.replace(/\s+/g, ' ').trim();
     if (!raw) return false;
     var ans = String(item.answer).toLowerCase().trim();
     var variants = Object.prototype.hasOwnProperty.call(SPOKEN_MAP, ans) ? SPOKEN_MAP[ans].slice() : [ans];
@@ -1358,14 +1360,29 @@
         try { root.speechSynthesis.cancel(); } catch (_) {}
       }
     }
+    function _srTtsProviderOff() {
+      try {
+        if (root && root.localStorage) {
+          var raw = root.localStorage.getItem('alloflow_ai_config');
+          if (raw) {
+            var parsed = JSON.parse(raw, function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;});
+            if (parsed && parsed.ttsProvider === 'off') return true;
+          }
+        }
+      } catch (_) {}
+      return false;
+    }
     function playAnchorAudio(item, opts) {
-      if (soundMuted || destroyed) return false;
+      if (soundMuted || destroyed || (typeof _mfGlobalMuted === 'function' && _mfGlobalMuted()) || _srTtsProviderOff()) return false;
       var uri = resolveItemAudio(item);
       if (uri && typeof root.Audio === 'function') {
         try {
           stopClip();
           cancelSpeech();
           var clip = new root.Audio(uri);
+          if (typeof root.__alloVoiceVolume === 'number' && isFinite(root.__alloVoiceVolume)) {
+            clip.volume = Math.max(0, Math.min(1, root.__alloVoiceVolume));
+          }
           activeClip = clip;
           if (opts && opts.restartClock && current && item && current.id === item.id && typeof clip.addEventListener === 'function') {
             var forCard = item.id;
@@ -1385,8 +1402,12 @@
         cancelSpeech();
         var utt = new root.SpeechSynthesisUtterance(spoken);
         utt.voice = voice;
-        utt.lang = voice.lang || 'en-US';
-        utt.rate = 0.95;
+        utt.lang = voice.lang || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en-US';
+        var srRateScale = (typeof root.__alloPlaybackRate === 'number' && isFinite(root.__alloPlaybackRate) && root.__alloPlaybackRate > 0) ? root.__alloPlaybackRate : 1;
+        utt.rate = Math.max(0.5, Math.min(2, 0.95 * srRateScale));
+        if (typeof root.__alloVoiceVolume === 'number' && isFinite(root.__alloVoiceVolume)) {
+          utt.volume = Math.max(0, Math.min(1, root.__alloVoiceVolume));
+        }
         if (opts && opts.restartClock && current && item && current.id === item.id) {
           var forSpeechCard = item.id;
           utt.onend = function () { if (!destroyed && current && current.id === forSpeechCard) cardStartMs = Date.now(); };
@@ -2572,7 +2593,7 @@
       '.directions{font-size:13px;color:#334155;margin:0 0 14px}',
       '.sr-fc-row{display:grid;grid-template-columns:1fr 1fr;gap:0;border:2px solid #0f172a;margin-bottom:12px;page-break-inside:avoid;break-inside:avoid}',
       '.sr-fc-front,.sr-fc-back{padding:14px;min-height:118px;box-sizing:border-box}',
-      '.sr-fc-front{border-right:2px dashed #475569;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}',
+      '.sr-fc-front{border-inline-end:2px dashed #475569;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}',
       '.side-tag{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#475569;margin-bottom:6px}',
       '.front-prompt{font-size:28px;font-weight:800;line-height:1.15}',
       '.back-row{display:flex;gap:12px;align-items:center}',
@@ -2581,7 +2602,7 @@
       '.rule-text{font-size:13px;color:#334155;line-height:1.35}',
       '.teacher-key{margin-top:24px;padding-top:14px;border-top:2px solid #0f172a;page-break-before:always;break-before:page}',
       '.key-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}',
-      '.key-table th,.key-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}',
+      '.key-table th,.key-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start;vertical-align:top}',
       '.key-table th{background:#f1f5f9}',
       '.attr-note{font-size:12px;color:#475569;margin-top:10px}',
       '@media print{body{margin:10mm} .noprint{display:none} .sr-fc-row{page-break-inside:avoid;break-inside:avoid} .teacher-key{page-break-before:always;break-before:page}}',
@@ -2665,16 +2686,16 @@
       '.directions{font-size:13px;color:#334155;margin:0 0 12px}',
       '.ccc-table{width:100%;border-collapse:collapse;table-layout:fixed}',
       '.ccc-table th,.ccc-table td{border:2px solid #334155;padding:8px 10px;vertical-align:middle}',
-      '.ccc-table th{background:#f1f5f9;font-size:13px;text-align:left}',
+      '.ccc-table th{background:#f1f5f9;font-size:13px;text-align:start}',
       '.ccc-num{width:34px;text-align:center;font-weight:700;color:#475569}',
-      '.ccc-study{border-right:2px dashed #475569;font-size:20px;line-height:1.25}',
-      '.ccc-pic{width:36px;height:36px;object-fit:contain;vertical-align:middle;margin-right:8px;border:1px solid #cbd5e1;border-radius:4px}',
+      '.ccc-study{border-inline-end:2px dashed #475569;font-size:20px;line-height:1.25}',
+      '.ccc-pic{width:36px;height:36px;object-fit:contain;vertical-align:middle;margin-inline-end:8px;border:1px solid #cbd5e1;border-radius:4px}',
       '.ccc-model{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}',
       '.ccc-write,.ccc-retry{height:44px}',
       '.write-line{border-bottom:2px solid #64748b;height:26px;width:100%}',
       '.teacher-key{margin-top:24px;padding-top:14px;border-top:2px solid #0f172a;page-break-before:always;break-before:page}',
       '.key-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}',
-      '.key-table th,.key-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}',
+      '.key-table th,.key-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start;vertical-align:top}',
       '.key-table th{background:#f1f5f9}',
       '.attr-note{font-size:12px;color:#475569;margin-top:10px}',
       '@media print{body{margin:10mm} .noprint{display:none} .ccc-row{page-break-inside:avoid;break-inside:avoid} .teacher-key{page-break-before:always;break-before:page}}',
@@ -2706,7 +2727,12 @@
   function readAloudSupported(modeId, items) {
     if (READ_ALOUD_MODES.indexOf(modeId) >= 0) return true;
     if (modeId !== 'custom' || !items || !items.length) return false;
-    return items.every(function (it) { return it && /^[a-z0-9]+$/i.test(String(it.answer)); });
+    return items.every(function (it) {
+      if (!it) return false;
+      var s = String(it.answer || '').trim();
+      if (!s) return false;
+      try { return /^[\p{L}\p{M}\p{N}]+$/u.test(s); } catch (_) { return /^[a-z0-9]+$/i.test(s); }
+    });
   }
   function readAloudVariants(answer) {
     var a = String(answer == null ? '' : answer).toLowerCase().trim();
@@ -2717,10 +2743,14 @@
   }
   function readAloudTokens(transcript, singleLetters) {
     var out = [];
-    String(transcript == null ? '' : transcript).replace(/['’]/g, '').replace(/[^A-Za-z0-9\s-]/g, ' ').split(/[\s-]+/).forEach(function (part) {
+    var cleanedTx = String(transcript == null ? '' : transcript).replace(/['’]/g, '');
+    try { cleanedTx = cleanedTx.replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' '); } catch (_) { cleanedTx = cleanedTx.replace(/[^A-Za-z0-9\s-]/g, ' '); }
+    cleanedTx.split(/[\s-]+/).forEach(function (part) {
       if (!part) return;
       // "BDPQ" from a fast reader of single letters is four letters, not one word.
-      if (singleLetters && /^[A-Z]{2,}$/.test(part)) part.split('').forEach(function (ch) { out.push(ch.toLowerCase()); });
+      var isMultiUpper = false;
+      try { isMultiUpper = /^\p{Lu}{2,}$/u.test(part); } catch (_) { isMultiUpper = /^[A-Z]{2,}$/.test(part); }
+      if (singleLetters && isMultiUpper) Array.from(part).forEach(function (ch) { out.push(ch.toLowerCase()); });
       else out.push(part.toLowerCase());
     });
     return out;

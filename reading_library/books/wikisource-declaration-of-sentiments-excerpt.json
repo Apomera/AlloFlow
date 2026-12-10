@@ -1,15 +1,15 @@
 {
   "schema": "allo-reading-book@1",
   "slug": "wikisource-declaration-of-sentiments-excerpt",
-  "title": "Declaration of Sentiments (Excerpt)",
-  "description": "A public-domain primary-source excerpt from the 1848 Seneca Falls Convention.",
+  "title": "Declaration of Sentiments",
+  "description": "The full text of the Declaration of Sentiments, adopted at the 1848 women's rights convention in Seneca Falls, New York, with its list of grievances.",
   "language": "English",
   "langCode": "en",
   "isRtl": false,
   "level": "6",
   "orientation": "portrait",
   "sourceId": "wikisource",
-  "contentType": "primary-source-excerpt",
+  "contentType": "public-domain-full-text",
   "subjects": [
     "History",
     "Civics",
@@ -23,38 +23,71 @@
   "originalAuthors": [],
   "publisher": "Wikisource",
   "license": "Public Domain",
-  "licenseUrl": "https://en.wikisource.org/wiki/Declaration_of_Sentiments",
+  "licenseUrl": "https://en.wikisource.org/w/index.php?title=Declaration_of_Sentiments&oldid=16075893",
   "source": {
     "id": "wikisource",
     "name": "Wikisource",
-    "url": "https://en.wikisource.org/wiki/Declaration_of_Sentiments"
+    "url": "https://en.wikisource.org/w/index.php?title=Declaration_of_Sentiments&oldid=16075893",
+    "host": "Wikisource"
   },
+  "usagePolicy": {
+    "access": "mirrored",
+    "mirror": true,
+    "adapt": true,
+    "ai": true,
+    "commercial": true,
+    "attributionRequired": true,
+    "shareAlike": false,
+    "auditedAt": "2026-12-08",
+    "auditSource": "https://en.wikisource.org/wiki/Wikisource:Copyright_policy",
+    "reason": "Wikisource marks this work as public domain (PD-old on Declaration of Sentiments). No credit is legally required, but AlloFlow credits Wikisource and links to the pinned page it was copied from.",
+    "pinnedRevision": "16075893"
+  },
+  "mirror": {
+    "mirroredAt": "2026-12-10T03:28:46.345Z",
+    "importer": "reading_library/import_wikisource_full_texts.js",
+    "page": "Declaration of Sentiments",
+    "revid": 16075893,
+    "licenseCheckedOn": {
+      "title": "Declaration of Sentiments",
+      "revid": 16075893,
+      "templates": [
+        "Template:PD-old"
+      ]
+    },
+    "omitted": {
+      "images": 1,
+      "editorFootnotes": 0
+    },
+    "contentDigest": "sha256:ce50460c7cb3902992187238274af7a74495be0703ab3b6ef7c38abb5bf78e79"
+  },
+  "externalRecordId": "12533",
+  "pinnedRevision": "16075893",
   "cover": "https://upload.wikimedia.org/wikipedia/commons/d/da/Elizabeth_Stanton.jpg",
   "audio": null,
+  "readingGrade": 15.3,
   "pages": [
     {
       "n": 1,
       "img": null,
-      "text": "When, in the course of human events, it becomes necessary for one portion of the family of man to assume among the people of the earth a position different from that which they have hitherto occupied, a decent respect to the opinions of mankind requires that they should declare the causes that impel them to such a course."
+      "text": "Source note: this is the full text of \"Declaration of Sentiments\" from Wikisource, copied on 2026-12-08 from one page pinned to its revision. It is the declaration itself, with its list of grievances. The resolutions the convention also passed and the list of signers are not on this Wikisource page. Wikisource marks it as public domain: it is so old that its author died more than 100 years ago. Wikisource headers, page-scan numbers, and editor notes were left out. Use Open original to see them. Historical texts can preserve dated language, assumptions, and viewpoints. Preview before assigning.",
+      "sourceUrl": "https://en.wikisource.org/w/index.php?title=Declaration_of_Sentiments&oldid=16075893"
     },
     {
       "n": 2,
       "img": null,
-      "text": "We hold these truths to be self-evident; that all men and women are created equal; that they are endowed by their Creator with certain inalienable rights; that among these are life, liberty, and the pursuit of happiness."
+      "text": "Declaration of Sentiments\n\nWhen, in the course of human events, it becomes necessary for one portion of the family of man to assume among the people of the earth a position different from that which they have hitherto occupied, but one to which the laws of nature and of nature's God entitle them, a decent respect to the opinions of mankind requires that they should declare the causes that impel them to such a course.\n\nWe hold these truths to be self-evident; that all men and women are created equal; that they are endowed by their Creator with certain inalienable rights; that among these are life, liberty, and the pursuit of happiness; that to secure these rights governments are instituted, deriving their just powers from the consent of the governed. Whenever any form of government becomes destructive of these ends, it is the right of those who suffer from it to refuse allegiance to it, and to insist upon the institution of a new government, laying its foundation on such principles, and organizing its powers in such form, as to them shall seem most likely to effect their safety and happiness. Prudence, indeed, will dictate that governments long established should not be changed for light and transient causes; and, accordingly, all experience hath shown that mankind are more disposed to suffer, while evils are sufferable, than to right themselves by abolishing the forms to which they were accustomed. But when a long train of abuses and usurpations, pursuing invariably the same object, evinces a design to reduce them under absolute despotism, it is their duty to throw off such government, and to provide new guards for their future security. Such has been the patient sufferance of the women under this government, and such is now the necessity which constrains them to demand the equal station to which they are entitled.\n\nThe history of mankind is a history of repeated injuries and usurpations on the part of man toward woman, having in direct object the establishment of an absolute tyranny over her. To prove this, let facts be submitted to a candid world.\n\nHe has never permitted her to exercise her inalienable right to the elective franchise.\n\nHe has compelled her to submit to laws, in the formation of which she had no voice.\n\nHe has withheld from her rights which are given to the most ignorant and degraded men - both natives and foreigners.\n\nHaving deprived her of this first right as a citizen, the elective franchise, thereby leaving her without representation in the halls of legislation, he has oppressed her on all sides.\n\nHe has made her, if married, in the eye of the law, civilly dead.\n\nHe has taken from her all right in property, even to the wages she earns.\n\nHe has made her morally, an irresponsible being, as she can commit many crimes with impunity, provided they be done in the presence of her husband. In the covenant of marriage, she is compelled to promise obedience to her husband, he becoming, to all intents and purposes, her master - the law giving him power to deprive her of her liberty, and to administer chastisement.\n\nHe has so framed the laws of divorce, as to what shall be the proper causes of divorce, in case of separation, to whom the guardianship of the children shall be given; as to be wholly regardless of the happiness of the women - the law, in all cases, going upon a false supposition of the supremacy of man, and giving all power into his hands.\n\nAfter depriving her of all rights as a married woman, if single and the owner of property, he has taxed her to support a government which recognizes her only when her property can be made profitable to it.\n\nHe has monopolized nearly all the profitable employments, and from those she is permitted to follow, she receives but a scanty remuneration.\n\nHe closes against her all the avenues to wealth and distinction, which he considers most honorable to himself. As a teacher of theology, medicine, or law, she is not known.\n\nHe has denied her the facilities for obtaining a thorough education - all colleges being closed against her.\n\nHe allows her in church, as well as State, but a subordinate position, claiming Apostolic authority for her exclusion from the ministry, and, with some exceptions, from any public participation in the affairs of the Church.",
+      "sourceUrl": "https://en.wikisource.org/w/index.php?title=Declaration_of_Sentiments&oldid=16075893"
     },
     {
       "n": 3,
       "img": null,
-      "text": "The history of mankind is a history of repeated injuries and usurpations on the part of man toward woman, having in direct object the establishment of an absolute tyranny over her. To prove this, let facts be submitted to a candid world."
+      "text": "He has created a false public sentiment by giving to the world a different code of morals for men and women, by which moral delinquencies which exclude women from society, are not only tolerated but deemed of little account in man.\n\nHe has usurped the prerogative of Jehovah himself, claiming it as his right to assign for her a sphere of action, when that belongs to her conscience and her God.\n\nHe has endeavored, in every way that he could to destroy her confidence in her own powers, to lessen her self-respect, and to make her willing to lead a dependent and abject life.\n\nNow, in view of this entire disfranchisement of one-half the people of this country, their social and religious degradation, - in view of the unjust laws above mentioned, and because women do feel themselves aggrieved, oppressed, and fraudulently deprived of their most sacred rights, we insist that they have immediate admission to all the rights and privileges which belong to them as citizens of these United States.\n\nIn entering upon the great work before us, we anticipate no small amount of misconception, misrepresentation, and ridicule; but we shall use every instrumentality within our power to effect our object. We shall employ agents, circulate tracts, petition the State and national Legislatures, and endeavor to enlist the pulpit and the press in our behalf. We hope this Convention will be followed by a series of Conventions, embracing every part of the country.\n\nFirmly relying upon the final triumph of the Right and the True, we do this day affix our signatures to this declaration.",
+      "sourceUrl": "https://en.wikisource.org/w/index.php?title=Declaration_of_Sentiments&oldid=16075893"
     }
   ],
   "stats": {
     "pages": 3,
-    "words": 137
-  },
-  "readability": {
-    "method": "flesch-kincaid-grade",
-    "grade": 15.8,
-    "note": "computed from mirrored text by assign_levels.js"
+    "words": 1101
   }
 }

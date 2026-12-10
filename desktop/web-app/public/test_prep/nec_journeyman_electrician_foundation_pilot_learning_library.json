@@ -4795,152 +4795,765 @@
     {
       "term": "Ohm's Law (E = I × R)",
       "definition": "Fundamental electrical relationship stating that voltage (E, volts) equals current (I, amperes) multiplied by resistance (R, ohms) in a DC or purely resistive AC circuit.",
-      "unitId": "nec-d1-theory-general"
+      "unitId": "nec-d1-theory-general",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-6f3717437e502e8e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ohm's law (e = i × r)",
+          "ohm's law"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nec-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-01",
+            "chapterTitle": "Chapter 1: Electrical Theory, AC/Three-Phase Systems, NEC Art. 90–110, Voltage Drop & Safety",
+            "sectionId": "nec-ch-01-sec-01",
+            "sectionHeading": "DC Electrical Theory: Ohm's Law, Power Wheel, Series/Parallel & Kirchhoff's Laws",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "RMS (Root-Mean-Square) Voltage",
       "definition": "Effective heating value of an AC sinusoidal waveform equal to 0.707 times peak voltage; standard voltmeters and NEC ratings specify RMS values (e.g., 120 V RMS ≈ 169.7 V peak).",
-      "unitId": "nec-d1-theory-general"
+      "unitId": "nec-d1-theory-general",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-925d583c36d87c0f"
     },
     {
       "term": "Impedance (Z)",
       "definition": "Total opposition to alternating current flow combining ohmic resistance (R) and net reactance (XL − XC) via the vector equation Z = √(R² + (XL − XC)²).",
-      "unitId": "nec-d1-theory-general"
+      "unitId": "nec-d1-theory-general",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-c14b2d66d31787b1",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "impedance (z)",
+          "impedance"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "nec-ch-01",
+          "nec-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-01",
+            "chapterTitle": "Chapter 1: Electrical Theory, AC/Three-Phase Systems, NEC Art. 90–110, Voltage Drop & Safety",
+            "sectionId": "nec-ch-01-sec-02",
+            "sectionHeading": "AC Circuits: RMS vs. Peak, Reactance, Impedance, Power Factor & Three-Phase Wye/Delta",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "nec-ch-03",
+            "chapterTitle": "Chapter 3: Overcurrent Protection (Art. 240), Grounding & Bonding (Art. 250) & Pools (Art. 680)",
+            "sectionId": "nec-ch-03-sec-02",
+            "sectionHeading": "Grounding vs. Bonding Fundamentals (Art. 250): Effective Ground-Fault Path, MBJ & SBJ",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Power Factor (PF)",
       "definition": "Ratio of true working power (watts) to apparent power (volt-amperes), equal to cos(θ) or R/Z; lagging power factor arises from inductive loads such as motors and transformers.",
-      "unitId": "nec-d1-theory-general"
+      "unitId": "nec-d1-theory-general",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-e5c7096ecbdb8c0e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "power factor (pf)",
+          "power factor",
+          "pf"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nec-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-01",
+            "chapterTitle": "Chapter 1: Electrical Theory, AC/Three-Phase Systems, NEC Art. 90–110, Voltage Drop & Safety",
+            "sectionId": "nec-ch-01-sec-02",
+            "sectionHeading": "AC Circuits: RMS vs. Peak, Reactance, Impedance, Power Factor & Three-Phase Wye/Delta",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "High-Leg Delta (240/120 V)",
       "definition": "Three-phase four-wire delta system with one center-tapped phase producing 120 V to neutral on two legs and 208 V to ground on the B-phase \"high leg,\" marked orange per NEC 110.15.",
-      "unitId": "nec-d1-theory-general"
+      "unitId": "nec-d1-theory-general",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-504fef79590eb205"
     },
     {
       "term": "Authority Having Jurisdiction (AHJ)",
       "definition": "Organization, office, or individual responsible under NEC Article 90.4 for enforcing Code requirements and approving equipment, materials, and electrical installations.",
-      "unitId": "nec-d1-theory-general"
+      "unitId": "nec-d1-theory-general",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-a1ab9a807ab8a4c5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "authority having jurisdiction (ahj)",
+          "authority having jurisdiction",
+          "ahj"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nec-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-01",
+            "chapterTitle": "Chapter 1: Electrical Theory, AC/Three-Phase Systems, NEC Art. 90–110, Voltage Drop & Safety",
+            "sectionId": "nec-ch-01-sec-03",
+            "sectionHeading": "NEC Scope, Definitions & General Requirements (Art. 90, 100, 110 — 110.26 & 110.14(C))",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Working Space (NEC 110.26)",
       "definition": "Unobstructed access space mandated around energized electrical equipment (min 30 in wide, 6.5 ft high, and 3 to 4 ft deep depending on voltage-to-ground and opposite-wall condition).",
-      "unitId": "nec-d1-theory-general"
+      "unitId": "nec-d1-theory-general",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-a0054e86902878cf",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "working space (nec 110.26)",
+          "working space",
+          "nec 110.26"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nec-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-01",
+            "chapterTitle": "Chapter 1: Electrical Theory, AC/Three-Phase Systems, NEC Art. 90–110, Voltage Drop & Safety",
+            "sectionId": "nec-ch-01-sec-03",
+            "sectionHeading": "NEC Scope, Definitions & General Requirements (Art. 90, 100, 110 — 110.26 & 110.14(C))",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Circular Mil (CM)",
       "definition": "Cross-sectional area of a round wire with a diameter of 0.001 inch (1 mil), used in NEC Chapter 9 Table 8 and voltage drop equations (2KIL/CM and 1.732KIL/CM).",
-      "unitId": "nec-d1-theory-general"
+      "unitId": "nec-d1-theory-general",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-6e3cd81c047b23b5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "circular mil (cm)",
+          "circular mil",
+          "cm"
+        ],
+        "occurrenceCount": 12,
+        "chapterIds": [
+          "nec-ch-01",
+          "nec-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-01",
+            "chapterTitle": "Chapter 1: Electrical Theory, AC/Three-Phase Systems, NEC Art. 90–110, Voltage Drop & Safety",
+            "sectionId": "nec-ch-01-sec-04",
+            "sectionHeading": "Voltage Drop Calculations (3% / 5%, 2KIL/CM & 1.732KIL/CM) & Conductor Resistance",
+            "occurrences": 11
+          },
+          {
+            "chapterId": "nec-ch-03",
+            "chapterTitle": "Chapter 3: Overcurrent Protection (Art. 240), Grounding & Bonding (Art. 250) & Pools (Art. 680)",
+            "sectionId": "nec-ch-03-sec-04",
+            "sectionHeading": "Equipment Grounding Conductors (Table 250.122), Subpanel Isolation & Separately Derived Systems",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Arc-Flash Boundary",
       "definition": "Approach distance under NFPA 70E at which incident thermal energy from an electrical arc fault falls to 1.2 cal/cm² (onset of a second-degree skin burn), requiring arc-rated PPE inside.",
-      "unitId": "nec-d1-theory-general"
+      "unitId": "nec-d1-theory-general",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-e9b7fc3d9e1abb28",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "arc-flash boundary"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nec-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-01",
+            "chapterTitle": "Chapter 1: Electrical Theory, AC/Three-Phase Systems, NEC Art. 90–110, Voltage Drop & Safety",
+            "sectionId": "nec-ch-01-sec-05",
+            "sectionHeading": "Electrical Workplace Safety: OSHA 1910 Subpart S, NFPA 70E LOTO, Arc-Flash & GFCI Principles",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Class A GFCI",
       "definition": "Personnel-protection Ground-Fault Circuit-Interrupter that detects differential current imbalance between hot and neutral conductors and trips within milliseconds at 4–6 mA ground leakage.",
-      "unitId": "nec-d1-theory-general"
+      "unitId": "nec-d1-theory-general",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-f0ed340d94915f64",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "class a gfci"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nec-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-01",
+            "chapterTitle": "Chapter 1: Electrical Theory, AC/Three-Phase Systems, NEC Art. 90–110, Voltage Drop & Safety",
+            "sectionId": "nec-ch-01-sec-05",
+            "sectionHeading": "Electrical Workplace Safety: OSHA 1910 Subpart S, NFPA 70E LOTO, Arc-Flash & GFCI Principles",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Continuous Load",
       "definition": "A load where the maximum current is expected to continue for 3 hours or more (NEC Article 100), requiring 125% sizing of branch-circuit and feeder conductors and standard OCPDs.",
-      "unitId": "nec-d2-circuits-services-loads"
+      "unitId": "nec-d2-circuits-services-loads",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-5b7f35d6346eef1e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "continuous load"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "nec-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-02",
+            "chapterTitle": "Chapter 2: Branch Circuits, Multiwire Circuits, Dwelling Load Calculations, Feeders & Services",
+            "sectionId": "nec-ch-02-sec-02",
+            "sectionHeading": "Continuous vs. Noncontinuous Loads (125%), Multiwire Branch Circuits (210.4) & Outlets",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "nec-ch-02",
+            "chapterTitle": "Chapter 2: Branch Circuits, Multiwire Circuits, Dwelling Load Calculations, Feeders & Services",
+            "sectionId": "nec-ch-02-sec-04",
+            "sectionHeading": "Feeders (Art. 215), Outside Branch Circuits & Feeders (Art. 225) & Overhead Clearances",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Multiwire Branch Circuit (MWBC)",
       "definition": "A branch circuit with two or more ungrounded conductors having voltage between them sharing one common grounded (neutral) conductor, requiring simultaneous disconnect (210.4) and pigtailed neutrals.",
-      "unitId": "nec-d2-circuits-services-loads"
+      "unitId": "nec-d2-circuits-services-loads",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-847d9070f9739691",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "multiwire branch circuit (mwbc)",
+          "multiwire branch circuit",
+          "mwbc"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nec-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-02",
+            "chapterTitle": "Chapter 2: Branch Circuits, Multiwire Circuits, Dwelling Load Calculations, Feeders & Services",
+            "sectionId": "nec-ch-02-sec-02",
+            "sectionHeading": "Continuous vs. Noncontinuous Loads (125%), Multiwire Branch Circuits (210.4) & Outlets",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "AFCI (Arc-Fault Circuit-Interrupter)",
       "definition": "Protective device mandated under NEC 210.12 for 120 V 15 A and 20 A dwelling habitable-room circuits that detects hazardous parallel and series arcing signatures to prevent electrical fires.",
-      "unitId": "nec-d2-circuits-services-loads"
+      "unitId": "nec-d2-circuits-services-loads",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-b4a481e832f52577"
     },
     {
       "term": "Noncoincident Loads (NEC 220.60)",
       "definition": "Loads unlikely to operate simultaneously—such as space heating and central air conditioning—allowing the smaller load to be omitted from feeder and service load calculations.",
-      "unitId": "nec-d2-circuits-services-loads"
+      "unitId": "nec-d2-circuits-services-loads",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-e8aab0b0360d5fb9",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "noncoincident loads (nec 220.60)",
+          "noncoincident loads",
+          "nec 220.60"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nec-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-02",
+            "chapterTitle": "Chapter 2: Branch Circuits, Multiwire Circuits, Dwelling Load Calculations, Feeders & Services",
+            "sectionId": "nec-ch-02-sec-03",
+            "sectionHeading": "Dwelling Unit Standard & Optional Load Calculations (Art. 220: 3 VA/sq ft, 220.42, 220.55 & HVAC)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Feeder (NEC Article 215)",
       "definition": "All circuit conductors installed between the service equipment, separately derived system source, or other power supply source and the final branch-circuit overcurrent protective device.",
-      "unitId": "nec-d2-circuits-services-loads"
+      "unitId": "nec-d2-circuits-services-loads",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-ce458415b194ce54"
     },
     {
       "term": "Emergency Disconnect (NEC 230.85)",
       "definition": "Readily accessible outdoor disconnecting means required for one- and two-family dwellings to enable firefighters and first responders to de-energize premises power safely from outside.",
-      "unitId": "nec-d2-circuits-services-loads"
+      "unitId": "nec-d2-circuits-services-loads",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-2868ed1c2229bb92",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "emergency disconnect (nec 230.85)",
+          "emergency disconnect",
+          "nec 230.85"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nec-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-02",
+            "chapterTitle": "Chapter 2: Branch Circuits, Multiwire Circuits, Dwelling Load Calculations, Feeders & Services",
+            "sectionId": "nec-ch-02-sec-05",
+            "sectionHeading": "Services (Art. 230): Entrance Conductors, Six-Disconnect Rule, Emergency Disconnects & SPDs",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Next-Size-Up Rule (NEC 240.4(B))",
       "definition": "Rule allowing overcurrent protection at the next higher standard ampere rating (240.6(A)) when conductor ampacity is non-standard, restricted strictly to circuits <=800 A not supplying multi-outlet receptacles.",
-      "unitId": "nec-d3-ocpd-grounding-bonding"
+      "unitId": "nec-d3-ocpd-grounding-bonding",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-07078492d932a05e"
     },
     {
       "term": "Effective Ground-Fault Current Path",
       "definition": "Intentionally constructed, permanent, low-impedance electrically conductive metallic path (NEC 250.4(A)(5)) designed to carry ground-fault current back to the source to rapidly trip overcurrent devices.",
-      "unitId": "nec-d3-ocpd-grounding-bonding"
+      "unitId": "nec-d3-ocpd-grounding-bonding",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-61d0908c1efb678d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "effective ground-fault current path"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nec-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-03",
+            "chapterTitle": "Chapter 3: Overcurrent Protection (Art. 240), Grounding & Bonding (Art. 250) & Pools (Art. 680)",
+            "sectionId": "nec-ch-03-sec-02",
+            "sectionHeading": "Grounding vs. Bonding Fundamentals (Art. 250): Effective Ground-Fault Path, MBJ & SBJ",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Main Bonding Jumper (MBJ)",
       "definition": "Unspliced screw, bus, or conductor at the service disconnecting means bonding the grounded (neutral) service conductor to the equipment grounding conductor bus and service enclosure.",
-      "unitId": "nec-d3-ocpd-grounding-bonding"
+      "unitId": "nec-d3-ocpd-grounding-bonding",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-44ad65c55133d6ad",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "main bonding jumper (mbj)",
+          "main bonding jumper",
+          "mbj"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nec-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-03",
+            "chapterTitle": "Chapter 3: Overcurrent Protection (Art. 240), Grounding & Bonding (Art. 250) & Pools (Art. 680)",
+            "sectionId": "nec-ch-03-sec-02",
+            "sectionHeading": "Grounding vs. Bonding Fundamentals (Art. 250): Effective Ground-Fault Path, MBJ & SBJ",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Concrete-Encased Electrode (Ufer)",
       "definition": "Grounding electrode (NEC 250.52(A)(3)) consisting of at least 20 feet of bare #4 AWG copper conductor or >=1/2-inch steel rebar encased in at least 2 inches of concrete near a foundation footing.",
-      "unitId": "nec-d3-ocpd-grounding-bonding"
+      "unitId": "nec-d3-ocpd-grounding-bonding",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-89437ddf0d88ef54",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "concrete-encased electrode (ufer)",
+          "concrete-encased electrode",
+          "ufer"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "nec-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-03",
+            "chapterTitle": "Chapter 3: Overcurrent Protection (Art. 240), Grounding & Bonding (Art. 250) & Pools (Art. 680)",
+            "sectionId": "nec-ch-03-sec-03",
+            "sectionHeading": "Grounding Electrode System (Art. 250 Part III): Water Pipe 5 ft, Rods 8 ft/25 Ohm, Ufer & Table 250.66",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Grounding Electrode Conductor (GEC)",
       "definition": "Conductor sized from NEC Table 250.66 connecting the grounded service conductor or equipment grounding system to the building's Grounding Electrode System.",
-      "unitId": "nec-d3-ocpd-grounding-bonding"
+      "unitId": "nec-d3-ocpd-grounding-bonding",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-2d4732df0229c591",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "grounding electrode conductor (gec)",
+          "grounding electrode conductor",
+          "gec"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "nec-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-03",
+            "chapterTitle": "Chapter 3: Overcurrent Protection (Art. 240), Grounding & Bonding (Art. 250) & Pools (Art. 680)",
+            "sectionId": "nec-ch-03-sec-03",
+            "sectionHeading": "Grounding Electrode System (Art. 250 Part III): Water Pipe 5 ft, Rods 8 ft/25 Ohm, Ufer & Table 250.66",
+            "occurrences": 5
+          },
+          {
+            "chapterId": "nec-ch-03",
+            "chapterTitle": "Chapter 3: Overcurrent Protection (Art. 240), Grounding & Bonding (Art. 250) & Pools (Art. 680)",
+            "sectionId": "nec-ch-03-sec-04",
+            "sectionHeading": "Equipment Grounding Conductors (Table 250.122), Subpanel Isolation & Separately Derived Systems",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Equipment Grounding Conductor (EGC)",
       "definition": "Conductive path sized from NEC Table 250.122 (by OCPD rating) connecting non-current-carrying metallic raceways, boxes, and equipment frames to the source bonding point.",
-      "unitId": "nec-d3-ocpd-grounding-bonding"
+      "unitId": "nec-d3-ocpd-grounding-bonding",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-ac783acd23b99a9c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "equipment grounding conductor (egc)",
+          "equipment grounding conductor",
+          "egc"
+        ],
+        "occurrenceCount": 8,
+        "chapterIds": [
+          "nec-ch-03",
+          "nec-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-03",
+            "chapterTitle": "Chapter 3: Overcurrent Protection (Art. 240), Grounding & Bonding (Art. 250) & Pools (Art. 680)",
+            "sectionId": "nec-ch-03-sec-04",
+            "sectionHeading": "Equipment Grounding Conductors (Table 250.122), Subpanel Isolation & Separately Derived Systems",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "nec-ch-03",
+            "chapterTitle": "Chapter 3: Overcurrent Protection (Art. 240), Grounding & Bonding (Art. 250) & Pools (Art. 680)",
+            "sectionId": "nec-ch-03-sec-05",
+            "sectionHeading": "Piping Bonding (250.104), Intersystem Bonding Termination (250.94) & Pool Bonding (Art. 680)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "nec-ch-04",
+            "chapterTitle": "Chapter 4: Wiring Methods, Ampacity Derating, Box/Conduit Fill, Motors, Transformers & Special Systems",
+            "sectionId": "nec-ch-04-sec-02",
+            "sectionHeading": "Box Fill Calculations (Art. 314.16) & Pull/Junction Box Sizing (6x / 8x Rules 314.28)",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "nec-ch-04",
+            "chapterTitle": "Chapter 4: Wiring Methods, Ampacity Derating, Box/Conduit Fill, Motors, Transformers & Special Systems",
+            "sectionId": "nec-ch-04-sec-05",
+            "sectionHeading": "Special Occupancies & Equipment (Art. 500–517, 625 EV 125%, 690 Solar PV & 700–702 Emergency)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Separately Derived System (SDS)",
       "definition": "Premises electrical power source (such as a dry-type transformer or generator with switched neutral) having no direct metallic connection to supply conductors of another system other than bonding.",
-      "unitId": "nec-d3-ocpd-grounding-bonding"
+      "unitId": "nec-d3-ocpd-grounding-bonding",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-9fbe153cc71e6715",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "separately derived system (sds)",
+          "separately derived system",
+          "sds"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "nec-ch-02",
+          "nec-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-02",
+            "chapterTitle": "Chapter 2: Branch Circuits, Multiwire Circuits, Dwelling Load Calculations, Feeders & Services",
+            "sectionId": "nec-ch-02-sec-04",
+            "sectionHeading": "Feeders (Art. 215), Outside Branch Circuits & Feeders (Art. 225) & Overhead Clearances",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "nec-ch-03",
+            "chapterTitle": "Chapter 3: Overcurrent Protection (Art. 240), Grounding & Bonding (Art. 250) & Pools (Art. 680)",
+            "sectionId": "nec-ch-03-sec-02",
+            "sectionHeading": "Grounding vs. Bonding Fundamentals (Art. 250): Effective Ground-Fault Path, MBJ & SBJ",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "nec-ch-03",
+            "chapterTitle": "Chapter 3: Overcurrent Protection (Art. 240), Grounding & Bonding (Art. 250) & Pools (Art. 680)",
+            "sectionId": "nec-ch-03-sec-04",
+            "sectionHeading": "Equipment Grounding Conductors (Table 250.122), Subpanel Isolation & Separately Derived Systems",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Intersystem Bonding Termination (IBT)",
       "definition": "Accessible external terminal bar mandated by NEC 250.94 providing at least three termination points for bonding communications, cable, and antenna grounding conductors to the electrical service.",
-      "unitId": "nec-d3-ocpd-grounding-bonding"
+      "unitId": "nec-d3-ocpd-grounding-bonding",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-7760dd1169847b1f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "intersystem bonding termination (ibt)",
+          "intersystem bonding termination",
+          "ibt"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nec-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-03",
+            "chapterTitle": "Chapter 3: Overcurrent Protection (Art. 240), Grounding & Bonding (Art. 250) & Pools (Art. 680)",
+            "sectionId": "nec-ch-03-sec-05",
+            "sectionHeading": "Piping Bonding (250.104), Intersystem Bonding Termination (250.94) & Pool Bonding (Art. 680)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Equipotential Bonding Grid (Art. 680)",
       "definition": "Solid #8 AWG copper bonding network interconnecting swimming pool conductive shells, 3-foot perimeter decks, ladders, and pump motors to eliminate hazardous touch and step voltage gradients.",
-      "unitId": "nec-d3-ocpd-grounding-bonding"
+      "unitId": "nec-d3-ocpd-grounding-bonding",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-b0b4bfaf063c9ae1",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "equipotential bonding grid (art. 680)",
+          "equipotential bonding grid",
+          "art. 680"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nec-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-03",
+            "chapterTitle": "Chapter 3: Overcurrent Protection (Art. 240), Grounding & Bonding (Art. 250) & Pools (Art. 680)",
+            "sectionId": "nec-ch-03-sec-05",
+            "sectionHeading": "Piping Bonding (250.104), Intersystem Bonding Termination (250.94) & Pool Bonding (Art. 680)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Ampacity Derating (NEC 310.15)",
       "definition": "Multiplying a conductor's insulation-temperature ampacity by ambient temperature correction factors (310.15(B)) and raceway bundling adjustment factors (310.15(C)) when >3 current-carrying conductors share a run.",
-      "unitId": "nec-d4-wiring-motors-special"
+      "unitId": "nec-d4-wiring-motors-special",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-88fa7a2b7ca4d6d4"
     },
     {
       "term": "Box Fill Volume Allowance (314.16)",
       "definition": "Minimum free interior cubic-inch space required per conductor, internal clamp set, device yoke (2×), and equipment grounding conductor set inside outlet and junction boxes.",
-      "unitId": "nec-d4-wiring-motors-special"
+      "unitId": "nec-d4-wiring-motors-special",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-10e52afaf83029a1",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "box fill volume allowance (314.16)",
+          "box fill volume allowance",
+          "314.16"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "nec-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-04",
+            "chapterTitle": "Chapter 4: Wiring Methods, Ampacity Derating, Box/Conduit Fill, Motors, Transformers & Special Systems",
+            "sectionId": "nec-ch-04-sec-02",
+            "sectionHeading": "Box Fill Calculations (Art. 314.16) & Pull/Junction Box Sizing (6x / 8x Rules 314.28)",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "term": "Conduit Nipple 60% Rule",
       "definition": "NEC Chapter 9 Note 4 allowance permitting raceway nipples not exceeding 24 inches in length between enclosures to reach 60% cross-sectional fill without 310.15(C) bundling derating.",
-      "unitId": "nec-d4-wiring-motors-special"
+      "unitId": "nec-d4-wiring-motors-special",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-7b4923eb266d8407",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "conduit nipple 60% rule"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nec-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-04",
+            "chapterTitle": "Chapter 4: Wiring Methods, Ampacity Derating, Box/Conduit Fill, Motors, Transformers & Special Systems",
+            "sectionId": "nec-ch-04-sec-03",
+            "sectionHeading": "Conduit & Raceway Fill (Ch. 9 Tables 1/4/5: 53%/31%/40%, Nipple 60%), Supports & Bending",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Full-Load Current (FLC) vs. Nameplate FLA",
       "definition": "Article 430 distinction requiring NEC Table FLC (430.248/430.250) to size motor wire, disconnects, and short-circuit breakers, while using motor Nameplate FLA exclusively for thermal overload relays.",
-      "unitId": "nec-d4-wiring-motors-special"
+      "unitId": "nec-d4-wiring-motors-special",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-41571775bb25244e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "full-load current (flc) vs. nameplate fla",
+          "full-load current (flc)",
+          "nameplate fla"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "nec-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-04",
+            "chapterTitle": "Chapter 4: Wiring Methods, Ampacity Derating, Box/Conduit Fill, Motors, Transformers & Special Systems",
+            "sectionId": "nec-ch-04-sec-04",
+            "sectionHeading": "Motors, Motor Controllers & Transformers (Art. 430 & 450: FLC, 125%, 430.52 & 450.3(B))",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "120% Busbar Rule (NEC 705.12)",
       "definition": "Solar PV interconnection rule allowing the sum of the main breaker plus backfed inverter breaker ratings to reach 120% of panelboard busbar rating when the PV breaker sits at the opposite end from the main.",
-      "unitId": "nec-d4-wiring-motors-special"
+      "unitId": "nec-d4-wiring-motors-special",
+      "id": "nec-journeyman-electrician-foundation-pilot-term-5172ec93c1900af8",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "120% busbar rule (nec 705.12)",
+          "120% busbar rule",
+          "nec 705.12"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nec-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nec-ch-04",
+            "chapterTitle": "Chapter 4: Wiring Methods, Ampacity Derating, Box/Conduit Fill, Motors, Transformers & Special Systems",
+            "sectionId": "nec-ch-04-sec-05",
+            "sectionHeading": "Special Occupancies & Equipment (Art. 500–517, 625 EV 125%, 690 Solar PV & 700–702 Emergency)",
+            "occurrences": 1
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7202,5 +7815,1401 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nec-diag-01-theory-clearances-safety",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nec-diag-01-theory-clearances-safety@nec-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/nec_journeyman_electrician_foundation_pilot_learning_library.json#diagrams/nec-diag-01-theory-clearances-safety",
+      "title": "Ohm's Law, Three-Phase Wye/Delta, Working Clearances (110.26) & NFPA 70E Boundaries",
+      "caption": "Visual reference linking DC/AC electrical theory, Wye/Delta √3 ratios, voltage drop formulas, NEC Table 110.26(A)(1) working depths, and NFPA 70E shock/arc-flash safety boundaries.",
+      "description": "Diagram presenting Ohm's Law and Watt's Power Wheel, Wye and Delta square-root-of-3 formulas, single-phase and three-phase voltage drop equations, NEC 110.26 working space depths (3, 3.5, and 4 feet), and NFPA 70E arc-flash 1.2 cal/cm2 and Class A GFCI 4 to 6 mA rules.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Electrical Theory, Three-Phase, NEC 110.26 & Workplace Safety"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "74"
+            },
+            "text": "DC/AC Theory & Voltage Drop"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "V = I × R · P = V × I = I2R = V2/R"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Wye: V_L = 1.732 × V_P · Delta: I_L = 1.732 × I_P"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Z = √(R2 + (XL − XC)2) · PF = W / VA"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "174"
+            },
+            "text": "1Φ VD = 2KIL/CM · 3Φ VD = 1.732KIL/CM"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "204"
+            },
+            "text": "Max 3% Branch/Feeder · Max 5% Total (Cu K=12.9, Al K=21.2)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "74"
+            },
+            "text": "NEC 110.26 Clearances & NFPA 70E"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Width: >=30 in · Headroom: >=6.5 ft · 90° Door"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "151–600V Depth: C1=3ft · C2=3.5ft · C3=4ft"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "110.14(C): <=100A = 60°C (75°C marked) · >100A = 75°C"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "174"
+            },
+            "text": "Arc-Flash Boundary: 1.2 cal/cm2 · Live-Dead-Live"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "204"
+            },
+            "text": "Class A GFCI Personnel Trip: 4–6 mA (Line-to-Ground)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Electrical Theory, Three-Phase, NEC 110.26 & Workplace Safety"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "DC/AC Theory & Voltage Drop"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "V = I × R · P = V × I = I2R = V2/R"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Wye: V_L = 1.732 × V_P · Delta: I_L = 1.732 × I_P"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Z = √(R2 + (XL − XC)2) · PF = W / VA"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "1Φ VD = 2KIL/CM · 3Φ VD = 1.732KIL/CM"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Max 3% Branch/Feeder · Max 5% Total (Cu K=12.9, Al K=21.2)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "NEC 110.26 Clearances & NFPA 70E"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Width: >=30 in · Headroom: >=6.5 ft · 90° Door"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "151–600V Depth: C1=3ft · C2=3.5ft · C3=4ft"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "110.14(C): <=100A = 60°C (75°C marked) · >100A = 75°C"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Arc-Flash Boundary: 1.2 cal/cm2 · Live-Dead-Live"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Class A GFCI Personnel Trip: 4–6 mA (Line-to-Ground)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Ohm's Law, Three-Phase Wye/Delta, Working Clearances (110.26) & NFPA 70E Boundaries",
+        "caption": "Visual reference linking DC/AC electrical theory, Wye/Delta √3 ratios, voltage drop formulas, NEC Table 110.26(A)(1) working depths, and NFPA 70E shock/arc-flash safety boundaries.",
+        "description": "Diagram presenting Ohm's Law and Watt's Power Wheel, Wye and Delta square-root-of-3 formulas, single-phase and three-phase voltage drop equations, NEC 110.26 working space depths (3, 3.5, and 4 feet), and NFPA 70E arc-flash 1.2 cal/cm2 and Class A GFCI 4 to 6 mA rules.",
+        "orderedLabels": [
+          "Electrical Theory, Three-Phase, NEC 110.26 & Workplace Safety",
+          "DC/AC Theory & Voltage Drop",
+          "V = I × R · P = V × I = I2R = V2/R",
+          "Wye: V_L = 1.732 × V_P · Delta: I_L = 1.732 × I_P",
+          "Z = √(R2 + (XL − XC)2) · PF = W / VA",
+          "1Φ VD = 2KIL/CM · 3Φ VD = 1.732KIL/CM",
+          "Max 3% Branch/Feeder · Max 5% Total (Cu K=12.9, Al K=21.2)",
+          "NEC 110.26 Clearances & NFPA 70E",
+          "Width: >=30 in · Headroom: >=6.5 ft · 90° Door",
+          "151–600V Depth: C1=3ft · C2=3.5ft · C3=4ft",
+          "110.14(C): <=100A = 60°C (75°C marked) · >100A = 75°C",
+          "Arc-Flash Boundary: 1.2 cal/cm2 · Live-Dead-Live",
+          "Class A GFCI Personnel Trip: 4–6 mA (Line-to-Ground)"
+        ],
+        "orderedText": "Title: Ohm's Law, Three-Phase Wye/Delta, Working Clearances (110.26) & NFPA 70E Boundaries\n\nCaption: Visual reference linking DC/AC electrical theory, Wye/Delta √3 ratios, voltage drop formulas, NEC Table 110.26(A)(1) working depths, and NFPA 70E shock/arc-flash safety boundaries.\n\nDescription: Diagram presenting Ohm's Law and Watt's Power Wheel, Wye and Delta square-root-of-3 formulas, single-phase and three-phase voltage drop equations, NEC 110.26 working space depths (3, 3.5, and 4 feet), and NFPA 70E arc-flash 1.2 cal/cm2 and Class A GFCI 4 to 6 mA rules.\n\nDiagram labels in source reading order:\n1. Electrical Theory, Three-Phase, NEC 110.26 & Workplace Safety\n2. DC/AC Theory & Voltage Drop\n3. V = I × R · P = V × I = I2R = V2/R\n4. Wye: V_L = 1.732 × V_P · Delta: I_L = 1.732 × I_P\n5. Z = √(R2 + (XL − XC)2) · PF = W / VA\n6. 1Φ VD = 2KIL/CM · 3Φ VD = 1.732KIL/CM\n7. Max 3% Branch/Feeder · Max 5% Total (Cu K=12.9, Al K=21.2)\n8. NEC 110.26 Clearances & NFPA 70E\n9. Width: >=30 in · Headroom: >=6.5 ft · 90° Door\n10. 151–600V Depth: C1=3ft · C2=3.5ft · C3=4ft\n11. 110.14(C): <=100A = 60°C (75°C marked) · >100A = 75°C\n12. Arc-Flash Boundary: 1.2 cal/cm2 · Live-Dead-Live\n13. Class A GFCI Personnel Trip: 4–6 mA (Line-to-Ground)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "b6e8f795b8cc97aaea1ebdce5a7fb8610a3d25cd44e0456f64713f1779d8ccc8",
+        "legacyMetadata": "1a16649ea5c2a4f63c9d8ae2cb9d941c03c724bfbe95d95cbe96bcd12aed9dc6",
+        "nativeVector": "0e613bbeabc6c301c6e932df889b29cbde28f125e18ad5b395e802de7f4baf6d",
+        "orderedLabels": "24db92eaba47f68f2f7b5b5fff29e95c96767760855e9b5bd47db3e6efc4e708",
+        "completeTextAlternative": "91d97a7e6ab33980c92c82bc890afbcbbfd1d5dfcc694cb86404eb3d9d10f3c4"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nec-diag-02-circuits-loads-services",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nec-diag-02-circuits-loads-services@nec-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/nec_journeyman_electrician_foundation_pilot_learning_library.json#diagrams/nec-diag-02-circuits-loads-services",
+      "title": "Dwelling Branch Circuits (Art. 210), Load Calculations (Art. 220) & Services (Art. 230)",
+      "caption": "Visual decision guide summarizing dwelling 6/12 ft & 2/4 ft receptacle spacing, 125% continuous load sizing, Standard vs. Optional Article 220 demand factors, and 10/12/18 ft overhead clearances.",
+      "description": "Diagram displaying dwelling branch circuit spacing (6/12 ft walls, 2/4 ft kitchen counters), two 20A small-appliance and laundry/bath/garage circuits, 125% continuous load rule, Article 220 Standard (3 VA/sq ft, 35% demand, 8 kW range) vs Optional (10k at 100%, 40% remainder), 10/12/18 ft clearances, and 83% dwelling service sizing.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Branch Circuits (210), Dwelling Loads (220) & Services (230)"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Art. 210 Branch Circuits & MWBC"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Walls: 6/12 ft (>=2 ft) · Counters: 2/4 ft (>=12 in)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "20A Circuits: 2 Small-Appl · 1 Laundry · 1 Bath · 1 Garage"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Continuous (>=3h): Size OCPD & Wire at 125%"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "MWBC (210.4): Handle Tie + Pigtailed Neutral"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "GFCI (210.8): All Basements/Wet · AFCI (210.12): Habitable"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Art. 220 Loads & Art. 225/230 Services"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Std Lighting: 3 VA/sqft + SA/Ldry -> 3k@100%, 35%"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Range: 8kW (<=12kW) · Dryer: 5kVA · 4+ Appl: 75%"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Optional (220.82): 10kVA @ 100% + Remainder @ 40%"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Overhead Clearances: 10 ft Ped · 12 ft Drive · 18 ft Road"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Dwelling 200A (83%): 2/0 Cu · Outdoor 230.85 + 230.67 SPD"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Branch Circuits (210), Dwelling Loads (220) & Services (230)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Art. 210 Branch Circuits & MWBC"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Walls: 6/12 ft (>=2 ft) · Counters: 2/4 ft (>=12 in)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "20A Circuits: 2 Small-Appl · 1 Laundry · 1 Bath · 1 Garage"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Continuous (>=3h): Size OCPD & Wire at 125%"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "MWBC (210.4): Handle Tie + Pigtailed Neutral"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "GFCI (210.8): All Basements/Wet · AFCI (210.12): Habitable"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Art. 220 Loads & Art. 225/230 Services"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Std Lighting: 3 VA/sqft + SA/Ldry -> 3k@100%, 35%"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Range: 8kW (<=12kW) · Dryer: 5kVA · 4+ Appl: 75%"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Optional (220.82): 10kVA @ 100% + Remainder @ 40%"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Overhead Clearances: 10 ft Ped · 12 ft Drive · 18 ft Road"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Dwelling 200A (83%): 2/0 Cu · Outdoor 230.85 + 230.67 SPD"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Dwelling Branch Circuits (Art. 210), Load Calculations (Art. 220) & Services (Art. 230)",
+        "caption": "Visual decision guide summarizing dwelling 6/12 ft & 2/4 ft receptacle spacing, 125% continuous load sizing, Standard vs. Optional Article 220 demand factors, and 10/12/18 ft overhead clearances.",
+        "description": "Diagram displaying dwelling branch circuit spacing (6/12 ft walls, 2/4 ft kitchen counters), two 20A small-appliance and laundry/bath/garage circuits, 125% continuous load rule, Article 220 Standard (3 VA/sq ft, 35% demand, 8 kW range) vs Optional (10k at 100%, 40% remainder), 10/12/18 ft clearances, and 83% dwelling service sizing.",
+        "orderedLabels": [
+          "Branch Circuits (210), Dwelling Loads (220) & Services (230)",
+          "Art. 210 Branch Circuits & MWBC",
+          "Walls: 6/12 ft (>=2 ft) · Counters: 2/4 ft (>=12 in)",
+          "20A Circuits: 2 Small-Appl · 1 Laundry · 1 Bath · 1 Garage",
+          "Continuous (>=3h): Size OCPD & Wire at 125%",
+          "MWBC (210.4): Handle Tie + Pigtailed Neutral",
+          "GFCI (210.8): All Basements/Wet · AFCI (210.12): Habitable",
+          "Art. 220 Loads & Art. 225/230 Services",
+          "Std Lighting: 3 VA/sqft + SA/Ldry -> 3k@100%, 35%",
+          "Range: 8kW (<=12kW) · Dryer: 5kVA · 4+ Appl: 75%",
+          "Optional (220.82): 10kVA @ 100% + Remainder @ 40%",
+          "Overhead Clearances: 10 ft Ped · 12 ft Drive · 18 ft Road",
+          "Dwelling 200A (83%): 2/0 Cu · Outdoor 230.85 + 230.67 SPD"
+        ],
+        "orderedText": "Title: Dwelling Branch Circuits (Art. 210), Load Calculations (Art. 220) & Services (Art. 230)\n\nCaption: Visual decision guide summarizing dwelling 6/12 ft & 2/4 ft receptacle spacing, 125% continuous load sizing, Standard vs. Optional Article 220 demand factors, and 10/12/18 ft overhead clearances.\n\nDescription: Diagram displaying dwelling branch circuit spacing (6/12 ft walls, 2/4 ft kitchen counters), two 20A small-appliance and laundry/bath/garage circuits, 125% continuous load rule, Article 220 Standard (3 VA/sq ft, 35% demand, 8 kW range) vs Optional (10k at 100%, 40% remainder), 10/12/18 ft clearances, and 83% dwelling service sizing.\n\nDiagram labels in source reading order:\n1. Branch Circuits (210), Dwelling Loads (220) & Services (230)\n2. Art. 210 Branch Circuits & MWBC\n3. Walls: 6/12 ft (>=2 ft) · Counters: 2/4 ft (>=12 in)\n4. 20A Circuits: 2 Small-Appl · 1 Laundry · 1 Bath · 1 Garage\n5. Continuous (>=3h): Size OCPD & Wire at 125%\n6. MWBC (210.4): Handle Tie + Pigtailed Neutral\n7. GFCI (210.8): All Basements/Wet · AFCI (210.12): Habitable\n8. Art. 220 Loads & Art. 225/230 Services\n9. Std Lighting: 3 VA/sqft + SA/Ldry -> 3k@100%, 35%\n10. Range: 8kW (<=12kW) · Dryer: 5kVA · 4+ Appl: 75%\n11. Optional (220.82): 10kVA @ 100% + Remainder @ 40%\n12. Overhead Clearances: 10 ft Ped · 12 ft Drive · 18 ft Road\n13. Dwelling 200A (83%): 2/0 Cu · Outdoor 230.85 + 230.67 SPD"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "d535c5961a5a6f728756c36fb114675e0c34e3b5f4e1fae7b9b2c68bc25c6fa5",
+        "legacyMetadata": "92d135e7bad0a96de8969975925a19b40f2dec43355b5931d29d39b1bd8c96c5",
+        "nativeVector": "2beca5508b9e511d1278354822d91cacf33d7a527ca708abc1f9e11c1fb76940",
+        "orderedLabels": "176cbd10cdbdf99d9a187a0d990fd54d903f8b4f9a20712a7756e721429a2615",
+        "completeTextAlternative": "70fccc889a023c67d2f5cbb959474627a92eddc10bc6230f2be49e0645489a19"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nec-diag-03-ocpd-grounding-bonding",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nec-diag-03-ocpd-grounding-bonding@nec-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/nec_journeyman_electrician_foundation_pilot_learning_library.json#diagrams/nec-diag-03-ocpd-grounding-bonding",
+      "title": "Overcurrent Protection (Art. 240), Grounding/Bonding (Art. 250) & Pool Grid (Art. 680)",
+      "caption": "Visual architecture distinguishing Grounding (to earth) from Bonding (low-impedance fault path), Table 250.66 GEC vs. Table 250.122 EGC sizing, small-conductor limits, and #8 solid pool bonding.",
+      "description": "Diagram detailing Article 240 small conductor limits (14 AWG 15A, 12 AWG 20A, 10 AWG 30A), 10-foot 10% and 25-foot one-third tap rules, Grounding vs Bonding architecture, Table 250.66 GEC with #6 Cu sole-rod cap, Table 250.122 EGC sizing, subpanel floating neutral, and #8 solid Cu pool bonding.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "OCPD (Art. 240), Grounding & Bonding (Art. 250) & Pools (680)"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Art. 240 Overcurrent & Taps"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "240.4(D): #14=15A · #12=20A · #10=30A Max"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "240.4(B) Next-Size-Up: <=800A Only (>800A Down)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "10 ft Tap: >=10% OCPD · 25 ft Tap: >=1/3 OCPD"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Max Breaker Handle Height: 6 ft 7 in (240.24)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Earth is NEVER an Effective Ground-Fault Current Path!"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Art. 250 Grounding/Bonding & Art. 680"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "GEC (250.66): By Service Wire · Sole Rod Max #6 Cu"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Rods: 8 ft · <=25 Ω or 2 Rods >=6 ft · Water <=5 ft"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "EGC (250.122): By OCPD (60A=#10, 100A=#8, 200A=#6)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Subpanel: 4-Wire + Floating Neutral · 250.94 IBT (3+)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Pool Bonding (680.26): #8 Solid Cu · GFCI 6–20 ft"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "OCPD (Art. 240), Grounding & Bonding (Art. 250) & Pools (680)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Art. 240 Overcurrent & Taps"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "240.4(D): #14=15A · #12=20A · #10=30A Max"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "240.4(B) Next-Size-Up: <=800A Only (>800A Down)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "10 ft Tap: >=10% OCPD · 25 ft Tap: >=1/3 OCPD"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Max Breaker Handle Height: 6 ft 7 in (240.24)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Earth is NEVER an Effective Ground-Fault Current Path!"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Art. 250 Grounding/Bonding & Art. 680"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "GEC (250.66): By Service Wire · Sole Rod Max #6 Cu"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Rods: 8 ft · <=25 Ω or 2 Rods >=6 ft · Water <=5 ft"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "EGC (250.122): By OCPD (60A=#10, 100A=#8, 200A=#6)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Subpanel: 4-Wire + Floating Neutral · 250.94 IBT (3+)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Pool Bonding (680.26): #8 Solid Cu · GFCI 6–20 ft"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Overcurrent Protection (Art. 240), Grounding/Bonding (Art. 250) & Pool Grid (Art. 680)",
+        "caption": "Visual architecture distinguishing Grounding (to earth) from Bonding (low-impedance fault path), Table 250.66 GEC vs. Table 250.122 EGC sizing, small-conductor limits, and #8 solid pool bonding.",
+        "description": "Diagram detailing Article 240 small conductor limits (14 AWG 15A, 12 AWG 20A, 10 AWG 30A), 10-foot 10% and 25-foot one-third tap rules, Grounding vs Bonding architecture, Table 250.66 GEC with #6 Cu sole-rod cap, Table 250.122 EGC sizing, subpanel floating neutral, and #8 solid Cu pool bonding.",
+        "orderedLabels": [
+          "OCPD (Art. 240), Grounding & Bonding (Art. 250) & Pools (680)",
+          "Art. 240 Overcurrent & Taps",
+          "240.4(D): #14=15A · #12=20A · #10=30A Max",
+          "240.4(B) Next-Size-Up: <=800A Only (>800A Down)",
+          "10 ft Tap: >=10% OCPD · 25 ft Tap: >=1/3 OCPD",
+          "Max Breaker Handle Height: 6 ft 7 in (240.24)",
+          "Earth is NEVER an Effective Ground-Fault Current Path!",
+          "Art. 250 Grounding/Bonding & Art. 680",
+          "GEC (250.66): By Service Wire · Sole Rod Max #6 Cu",
+          "Rods: 8 ft · <=25 Ω or 2 Rods >=6 ft · Water <=5 ft",
+          "EGC (250.122): By OCPD (60A=#10, 100A=#8, 200A=#6)",
+          "Subpanel: 4-Wire + Floating Neutral · 250.94 IBT (3+)",
+          "Pool Bonding (680.26): #8 Solid Cu · GFCI 6–20 ft"
+        ],
+        "orderedText": "Title: Overcurrent Protection (Art. 240), Grounding/Bonding (Art. 250) & Pool Grid (Art. 680)\n\nCaption: Visual architecture distinguishing Grounding (to earth) from Bonding (low-impedance fault path), Table 250.66 GEC vs. Table 250.122 EGC sizing, small-conductor limits, and #8 solid pool bonding.\n\nDescription: Diagram detailing Article 240 small conductor limits (14 AWG 15A, 12 AWG 20A, 10 AWG 30A), 10-foot 10% and 25-foot one-third tap rules, Grounding vs Bonding architecture, Table 250.66 GEC with #6 Cu sole-rod cap, Table 250.122 EGC sizing, subpanel floating neutral, and #8 solid Cu pool bonding.\n\nDiagram labels in source reading order:\n1. OCPD (Art. 240), Grounding & Bonding (Art. 250) & Pools (680)\n2. Art. 240 Overcurrent & Taps\n3. 240.4(D): #14=15A · #12=20A · #10=30A Max\n4. 240.4(B) Next-Size-Up: <=800A Only (>800A Down)\n5. 10 ft Tap: >=10% OCPD · 25 ft Tap: >=1/3 OCPD\n6. Max Breaker Handle Height: 6 ft 7 in (240.24)\n7. Earth is NEVER an Effective Ground-Fault Current Path!\n8. Art. 250 Grounding/Bonding & Art. 680\n9. GEC (250.66): By Service Wire · Sole Rod Max #6 Cu\n10. Rods: 8 ft · <=25 Ω or 2 Rods >=6 ft · Water <=5 ft\n11. EGC (250.122): By OCPD (60A=#10, 100A=#8, 200A=#6)\n12. Subpanel: 4-Wire + Floating Neutral · 250.94 IBT (3+)\n13. Pool Bonding (680.26): #8 Solid Cu · GFCI 6–20 ft"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "8167556a6531b143e0ee08e4d436e573aefc7a43231b16817be873d4fb2955eb",
+        "legacyMetadata": "9696d75c238bf9d9f94979bd21cec4c85dafde3e333d4ea34e1d1174f547ce85",
+        "nativeVector": "9ac1591960edb45451d17567727be2427a22bb5b266ad3fa461f3bdf88f260e7",
+        "orderedLabels": "52501296e4807fd6dd39f8eff2bfd8960957fcc6cdbf74a1019121d8f5f39e0d",
+        "completeTextAlternative": "611ecb74c580c2455f81029ff3d34968a85044daed4c7d30785baf18b84b8be2"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nec-diag-04-wiring-fill-motors",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nec-diag-04-wiring-fill-motors@nec-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/nec_journeyman_electrician_foundation_pilot_learning_library.json#diagrams/nec-diag-04-wiring-fill-motors",
+      "title": "Ampacity Derating, Box/Conduit Fill, Motors (Art. 430), Transformers (450) & Special Systems",
+      "caption": "Visual operations matrix pairing 310.15 bundling/burial depths, 314.16 box fill & 314.28 pull boxes, Ch. 9 conduit fill, Art. 430 motor sizing, and EV/PV/Hazardous rules.",
+      "description": "Diagram listing 310.15 bundling factors (80%, 70%, 50%), Table 300.5 burial depths (6, 12, 18, 24 inches), 314.16 box fill volumes and 8x straight / 6x angle pull boxes, Chapter 9 53/31/40% and 60% nipple conduit fill, Article 430 motor 125% wire and 250% breaker rules, and EV 125% / PV 120% / Art. 700 10-second rules.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Wiring, Box & Conduit Fill, Motors (430) & Special Systems"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Derating, Burial, Box & Conduit Fill"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Bundling: 4–6=80% · 7–9=70% · 10–20=50% (90°C start)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Burial (300.5): RMC 6\" · GFCI 12\" · PVC 18\" · UF 24\""
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Box Fill: #14=2.0 · #12=2.25 · #10=2.5 in3 (Dev=2)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Pull Box (314.28): Straight=8× · Angle/U=6× + Others"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Conduit Fill: 1=53% · 2=31% · 3+=40% · Nipple(<=24\")=60%"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Motors, Transformers & Special (500–702)"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Motor Wire: 125% Table FLC · Overload: 115/125% NP"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Motor SCGF: ITB 250% · Dual-Elem 175% · Non-TD 300%"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Xfmr 3Φ FLA: (kVA×1000)/(1.732×V) · Pri Only: 125%"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Class I=Gas · II=Dust · III=Fibers | EV=125% · PV=156%"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Art. 700 Emergency: <=10s Transfer & Separate Wiring"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Wiring, Box & Conduit Fill, Motors (430) & Special Systems"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Derating, Burial, Box & Conduit Fill"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Bundling: 4–6=80% · 7–9=70% · 10–20=50% (90°C start)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Burial (300.5): RMC 6\" · GFCI 12\" · PVC 18\" · UF 24\""
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Box Fill: #14=2.0 · #12=2.25 · #10=2.5 in3 (Dev=2)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Pull Box (314.28): Straight=8× · Angle/U=6× + Others"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Conduit Fill: 1=53% · 2=31% · 3+=40% · Nipple(<=24\")=60%"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Motors, Transformers & Special (500–702)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Motor Wire: 125% Table FLC · Overload: 115/125% NP"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Motor SCGF: ITB 250% · Dual-Elem 175% · Non-TD 300%"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Xfmr 3Φ FLA: (kVA×1000)/(1.732×V) · Pri Only: 125%"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Class I=Gas · II=Dust · III=Fibers | EV=125% · PV=156%"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Art. 700 Emergency: <=10s Transfer & Separate Wiring"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Ampacity Derating, Box/Conduit Fill, Motors (Art. 430), Transformers (450) & Special Systems",
+        "caption": "Visual operations matrix pairing 310.15 bundling/burial depths, 314.16 box fill & 314.28 pull boxes, Ch. 9 conduit fill, Art. 430 motor sizing, and EV/PV/Hazardous rules.",
+        "description": "Diagram listing 310.15 bundling factors (80%, 70%, 50%), Table 300.5 burial depths (6, 12, 18, 24 inches), 314.16 box fill volumes and 8x straight / 6x angle pull boxes, Chapter 9 53/31/40% and 60% nipple conduit fill, Article 430 motor 125% wire and 250% breaker rules, and EV 125% / PV 120% / Art. 700 10-second rules.",
+        "orderedLabels": [
+          "Wiring, Box & Conduit Fill, Motors (430) & Special Systems",
+          "Derating, Burial, Box & Conduit Fill",
+          "Bundling: 4–6=80% · 7–9=70% · 10–20=50% (90°C start)",
+          "Burial (300.5): RMC 6\" · GFCI 12\" · PVC 18\" · UF 24\"",
+          "Box Fill: #14=2.0 · #12=2.25 · #10=2.5 in3 (Dev=2)",
+          "Pull Box (314.28): Straight=8× · Angle/U=6× + Others",
+          "Conduit Fill: 1=53% · 2=31% · 3+=40% · Nipple(<=24\")=60%",
+          "Motors, Transformers & Special (500–702)",
+          "Motor Wire: 125% Table FLC · Overload: 115/125% NP",
+          "Motor SCGF: ITB 250% · Dual-Elem 175% · Non-TD 300%",
+          "Xfmr 3Φ FLA: (kVA×1000)/(1.732×V) · Pri Only: 125%",
+          "Class I=Gas · II=Dust · III=Fibers | EV=125% · PV=156%",
+          "Art. 700 Emergency: <=10s Transfer & Separate Wiring"
+        ],
+        "orderedText": "Title: Ampacity Derating, Box/Conduit Fill, Motors (Art. 430), Transformers (450) & Special Systems\n\nCaption: Visual operations matrix pairing 310.15 bundling/burial depths, 314.16 box fill & 314.28 pull boxes, Ch. 9 conduit fill, Art. 430 motor sizing, and EV/PV/Hazardous rules.\n\nDescription: Diagram listing 310.15 bundling factors (80%, 70%, 50%), Table 300.5 burial depths (6, 12, 18, 24 inches), 314.16 box fill volumes and 8x straight / 6x angle pull boxes, Chapter 9 53/31/40% and 60% nipple conduit fill, Article 430 motor 125% wire and 250% breaker rules, and EV 125% / PV 120% / Art. 700 10-second rules.\n\nDiagram labels in source reading order:\n1. Wiring, Box & Conduit Fill, Motors (430) & Special Systems\n2. Derating, Burial, Box & Conduit Fill\n3. Bundling: 4–6=80% · 7–9=70% · 10–20=50% (90°C start)\n4. Burial (300.5): RMC 6\" · GFCI 12\" · PVC 18\" · UF 24\"\n5. Box Fill: #14=2.0 · #12=2.25 · #10=2.5 in3 (Dev=2)\n6. Pull Box (314.28): Straight=8× · Angle/U=6× + Others\n7. Conduit Fill: 1=53% · 2=31% · 3+=40% · Nipple(<=24\")=60%\n8. Motors, Transformers & Special (500–702)\n9. Motor Wire: 125% Table FLC · Overload: 115/125% NP\n10. Motor SCGF: ITB 250% · Dual-Elem 175% · Non-TD 300%\n11. Xfmr 3Φ FLA: (kVA×1000)/(1.732×V) · Pri Only: 125%\n12. Class I=Gas · II=Dust · III=Fibers | EV=125% · PV=156%\n13. Art. 700 Emergency: <=10s Transfer & Separate Wiring"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "804c3e8eb94ba88cce4fe27d235ea19075d5d65ce3fe3e9ef0ba5cf6ddf35dc0",
+        "legacyMetadata": "782b0451ffc63b696babd3a1dc8270dc6168d16b3307ed6c2839b8d3f4199e65",
+        "nativeVector": "3eed962fc7df4522a9223dea4a2d071a9a8ae743e5aa37de84a0a257bcfa3a13",
+        "orderedLabels": "7cf92923b0c0099b53e25669c359da91c50cba743f2aaaf1aa07a8d1ccd6d3a6",
+        "completeTextAlternative": "9da467942bba8296963bd25610ae8cb8fd89edd7594aa9e267d77df0c464421b"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

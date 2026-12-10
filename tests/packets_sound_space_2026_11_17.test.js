@@ -133,7 +133,8 @@ describe('the app\'s Word Sounds', () => {
     expect(src).toContain("const [soundSpace, setSoundSpace] = React.useState(() => { try { const v = localStorage.getItem('allo_ws_sound_space'); return v === 'more' || v === 'less' ? v : 'some'; } catch (_) { return 'some'; } });");
     expect(src).toContain("soundGapRef.current = isFixedForm ? 500 : soundSpace === 'more' ? 800 : soundSpace === 'less' ? 250 : 500;");
     expect(src).toContain('            await handleAudio(phoneme);\n            await new Promise((r) => setTimeout(r, soundGapRef.current));\n');
-    expect(src).toContain('!isFixedForm &&\n                /*#__PURE__*/ React.createElement(\n                  "label",\n                  { className: "flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs", "data-testid": "ws-sound-space" },');
+    // 87e4562163 gave the control a help key (data-help-key).
+    expect(src).toContain('!isFixedForm &&\n                /*#__PURE__*/ React.createElement(\n                  "label",\n                  { className: "flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs", "data-testid": "ws-sound-space", "data-help-key": "word_sounds_sound_spacing" },');
     // The order on screen: More, Some, Less; labels from the file's own words (one translation for both).
     const at = src.indexOf('"data-testid": "ws-sound-space"');
     const block = src.slice(at, src.indexOf('              );\n', at));

@@ -15,8 +15,12 @@ function extractPipelineGuardFactory() {
   // actually extracting.
   const end = pipelineSource.indexOf('  }; };', pipelineSource.indexOf('var _wrapFixAndVerify = function(fn)', start)) + '  }; };'.length;
   if (start < 0 || end < 0) throw new Error('Could not locate the remediation guard wrapper');
+  // Module prelude: the duplicate-start toast is wrapped in _alloW2T (0a7ad5f051).
+  const preludeEnd = pipelineSource.indexOf('// BEGIN SHARED DIRECTIONS MARKDOWN');
+  const prelude = pipelineSource.slice(0, preludeEnd);
+  if (preludeEnd < 0 || !prelude.includes('function _alloW2T(')) throw new Error('Could not locate the pipeline prelude');
   const body = pipelineSource.slice(start, end);
-  return new Function('window', 'warnLog', 'addToast', '_bindState', `${body}\nreturn _wrapFixAndVerify;`);
+  return new Function('window', 'warnLog', 'addToast', '_bindState', `${prelude}\n${body}\nreturn _wrapFixAndVerify;`);
 }
 
 function createGuardHarness(run) {

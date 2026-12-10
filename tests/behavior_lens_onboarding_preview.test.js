@@ -78,6 +78,14 @@ describe('First-use and shared preview workflow', () => {
   it('exposes source records from the accessible table and reports a blocked print window', async () => {
     seed(); await mount(); await click('Prepare a progress review'); await change('#bl-review-target', 'help'); await change('#bl-review-measurement', 'count');
     await click(host.querySelector('[aria-label="Inspect graph point 1"]')); expect(host.querySelector('[data-bl-selected-point]')).toBeTruthy();
-    vi.spyOn(window, 'open').mockReturnValue(null); await click('Print / Save PDF'); expect(host.textContent).toContain('print window was blocked');
+    // 674ad195a5: a blocked print window first falls back to downloading the confidential review HTML;
+    // the blocked-window message is reported only when that download also fails.
+    vi.spyOn(window, 'open').mockReturnValue(null);
+    const downloads = []; const nativeClick = HTMLAnchorElement.prototype.click;
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () { if (this.download) downloads.push(this.download); else return nativeClick.call(this); });
+    await click('Print / Save PDF');
+    expect(downloads).toEqual(['CONFIDENTIAL_behavior-lens-review.html']); expect(host.textContent).not.toContain('print window was blocked');
+    vi.spyOn(URL, 'createObjectURL').mockImplementation(() => { throw new Error('Synthetic download unavailable'); });
+    await click('Print / Save PDF'); expect(downloads).toHaveLength(1); expect(host.textContent).toContain('print window was blocked');
   });
 });

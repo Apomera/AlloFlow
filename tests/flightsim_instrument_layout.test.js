@@ -84,7 +84,8 @@ async function drawFlight(width, chase, parked = false, altitudeOffset = parked 
   const commands = [];
   const context = new Proxy({
     measureText: text => ({ width: String(text).length * 6 }),
-    createLinearGradient: () => ({ addColorStop() {} }),
+    // Gradients keep their colour stops so a gradient fill can be identified.
+    createLinearGradient: () => ({ stops: [], addColorStop(offset, color) { this.stops.push(color); } }),
     createRadialGradient: () => ({ addColorStop() {} }),
     createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
   }, { get: (target, property) => property in target ? target[property] : (...args) => commands.push({ method: property, args, stroke: context.strokeStyle, fill: context.fillStyle }),
@@ -176,11 +177,15 @@ describe('SkySchool painted flight cues', () => {
     const horizon = api.getFlightInstrumentLayout(width, 500, false).horizon;
     const start = commands.findIndex(c => c.method === 'translate' && c.args[0] === horizon.x && c.args[1] === horizon.y);
     const stop = commands.findIndex((c, i) => i > start && c.method === 'restore');
-    const backgrounds = commands.slice(start, stop).filter(c => c.method === 'fillRect' && ['#1e40af', '#65a30d'].includes(c.fill));
+    // 1f75aef80a paints the sky and ground with gradients (first stops #0a225c / #84cc16)
+    // when the canvas supports them; the flat #1e40af / #65a30d remain the fallback.
+    const kind = fill => (fill === '#1e40af' || (fill && fill.stops && fill.stops[0] === '#0a225c')) ? 'sky'
+      : (fill === '#65a30d' || (fill && fill.stops && fill.stops[0] === '#84cc16')) ? 'ground' : null;
+    const backgrounds = commands.slice(start, stop).filter(c => c.method === 'fillRect' && kind(c.fill));
     for (const y of [-horizon.r + 1, 0, horizon.r - 1]) {
       const covering = backgrounds.filter(c => c.args[0] <= 0 && c.args[0] + c.args[2] >= 0 && c.args[1] <= y && c.args[1] + c.args[3] >= y);
       expect(covering.length, 'Missing background at ' + y).toBeGreaterThan(0);
-      expect(covering.at(-1).fill).toBe(y >= pitch * 2 ? '#65a30d' : '#1e40af');
+      expect(kind(covering.at(-1).fill)).toBe(y >= pitch * 2 ? 'ground' : 'sky');
     }
   });
   it('keeps the parked attitude indicator level while ailerons are deflected', async () => {

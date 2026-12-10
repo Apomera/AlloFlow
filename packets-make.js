@@ -16,7 +16,7 @@
 
   var STORE_KEY = 'alloflow-packets-maker/1';
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
-  var SHARED_BI_LANGS = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa'];
+  var SHARED_BI_LANGS = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
   var NWF_STARTER_CVC_WORDS = ['cat', 'map', 'bed', 'pig', 'dog', 'sun', 'hat', 'net', 'red', 'top'];
   var SOUND_CACHE = 'alloflow-packets-sounds-v1';
   var TRY_PAGE = 'packets-try.html';
@@ -41,6 +41,16 @@
   // line that is wrong). A language with no entry has no choice on the page, and nothing is fetched for it.
   var DIRECTION_BANKS = [
     { lang: 'pt', name: 'Portuguese (Brazil)', url: 'audio_bank_directions_pt_br.json', bytes: 1485703, reviewed: false },
+    // 2026-12-08: Spanish and French, 48 of 48 lines each ("de" and the teaching "como en" recorded again with the French batch).
+    { lang: 'es', name: 'Spanish', url: 'audio_bank_directions_es.json', bytes: 1491520, reviewed: false },
+    { lang: 'fr', name: 'French', url: 'audio_bank_directions_fr.json', bytes: 1232001, reviewed: false },
+    // 2026-12-09: Arabic and Somali, 48 of 48 each (Arabic "the tenth sound" recorded again with the Somali batch).
+    { lang: 'ar', name: 'Arabic', url: 'audio_bank_directions_ar.json', bytes: 1383418, reviewed: false },
+    { lang: 'so', name: 'Somali', url: 'audio_bank_directions_so.json', bytes: 1395062, reviewed: false },
+    // 2026-12-09: Lingala, 48 of 48 lines (its written pack is new the same day; neither checked by a speaker yet).
+    { lang: 'ln', name: 'Lingala', url: 'audio_bank_directions_ln.json', bytes: 1699039, reviewed: false },
+    // 2026-12-09: Kinyarwanda, 48 of 48 lines (from the 8-language recorder; not checked by a speaker yet).
+    { lang: 'rw', name: 'Kinyarwanda', url: 'audio_bank_directions_rw.json', bytes: 1460865, reviewed: false },
   ];
   // The word store: recordings made after the word bank above, cut into many files, with one index that says
   // which file holds which word. The page gets the index, then only the files its practice words need. It
@@ -223,13 +233,17 @@
       // questionOrder: the teacher's own order ('activity|word' keys, step 3), or null. mixSeed: another mix ("Mix
       // again"), or null for the version's own. Neither of the last two is kept between visits.
       mix: true, questionOrder: null, mixSeed: null,
+      // 2026-12-09: splitWords: with two or more activities, each gets its own words (off: they share the same words).
+      splitWords: false,
       helpMode: 'standard', dynamicFormat: 'graduated', helpBefore: false, helpAfterMiss: true, helpAfterItem: true, helpShort: false, l1Bridge: false, phase: '',
       stationMode: false, includeAttribution: true, homeLanguages: [], bilingualGlossary: {},
       // The home language the spoken directions are in ('pt'), or '' for English (DIRECTION_BANKS).
       spokenDirections: '',
       // 2026-12-07: hideEndScore: no score on the end screen. segExtraChips: extra sound chips in Break it Down (1, 2,
-      // 3 or 5; '' = by level). matchedRetest: Test, teach, retest checks a taught sound with as many new words as before.
+      // 3 or 5; '' = by level). matchedRetest: Try, teach, try again checks a taught sound with as many new words as before.
       hideEndScore: false, segExtraChips: '', matchedRetest: false,
+      // 2026-12-09 (owner): fewerWords: shorter screens in the student file, on unless turned off.
+      fewerWords: true,
       // 2026-12-08 (round 6): the follow-up words the teacher did not want ("Use another word", step 3), lower case.
       followUpSkip: [] };
   }
@@ -249,7 +263,7 @@
   // ---------------------------------------------------------------------------
   // 2026-12-07 (round 4): three choices about the student file. hideEndScore: the end screen shows no score (every
   // help mode but Check). segExtraChips: how many extra sound chips Break it Down shows. matchedRetest: with Dynamic
-  // practice as Test, teach, retest, a taught sound is checked with as many new words as before. A choice that is
+  // practice as Try, teach, try again, a taught sound is checked with as many new words as before. A choice that is
   // not offered now is kept, but it is not shown and not handed to the builder.
   // ---------------------------------------------------------------------------
   function segChipCount(value) {
@@ -284,6 +298,7 @@
   function addExtraOptions(options, activities) {
     var offered = extraOptionsOffered(activities), chips = segChipCount(state.segExtraChips), skip = cleanSkipWords(state.followUpSkip);
     if (offered.hideEndScore && state.hideEndScore) options.hideEndScore = true;
+    options.fewerWords = state.fewerWords !== false; // always said, so a file made with it off opens again with it off
     if (offered.segExtraChips && chips) options.segExtraChips = chips;
     if (offered.matchedRetest && state.matchedRetest) options.matchedRetest = true;
     if (offered.skipFollowUpWords && skip.length) options.skipFollowUpWords = skip;
@@ -292,6 +307,7 @@
   // Kept with the other choices, each only when it is on.
   function keepExtraOptions(payload) {
     if (state.hideEndScore) payload.hideEndScore = true;
+    if (state.fewerWords === false) payload.fewerWords = false;
     if (segChipCount(state.segExtraChips)) payload.segExtraChips = segChipCount(state.segExtraChips);
     if (state.matchedRetest) payload.matchedRetest = true;
     if (cleanSkipWords(state.followUpSkip).length) payload.followUpSkip = cleanSkipWords(state.followUpSkip);
@@ -302,6 +318,7 @@
   function recallExtraOptions(fresh, saved) {
     if (!saved || typeof saved !== 'object') return fresh;
     if (saved.hideEndScore === true) fresh.hideEndScore = true;
+    if (saved.fewerWords === false) fresh.fewerWords = false; // not said (an older file): on
     if (segChipCount(saved.segExtraChips)) fresh.segExtraChips = segChipCount(saved.segExtraChips);
     if (saved.matchedRetest === true) fresh.matchedRetest = true;
     var skip = cleanSkipWords(Array.isArray(saved.followUpSkip) ? saved.followUpSkip : saved.skipFollowUpWords);
@@ -312,19 +329,21 @@
   function extraOptionParts() {
     var offered = extraOptionsOffered(), chips = segChipCount(state.segExtraChips), parts = [];
     if (offered.hideEndScore && state.hideEndScore) parts.push('No score shown at the end');
+    if (state.fewerWords === false) parts.push('Fewer words on screen: off');
     if (offered.segExtraChips && chips) parts.push('Break it Down: ' + count(chips, 'extra sound chip'));
-    if (offered.matchedRetest && state.matchedRetest) parts.push('Matched retest');
+    if (offered.matchedRetest && state.matchedRetest) parts.push('Matched second try');
     return parts;
   }
   // What a link turned on (applyOptionsHash), for the note the teacher reads when the page opens.
   function optionLinkItems(res) {
     var offered = extraOptionsOffered(), items = [];
     if (res.hideEndScore) items.push(offered.hideEndScore ? 'The score is not shown to the student at the end. Change this in step 3, More options.' : 'Check never shows the score at the end.');
+    if (res.fewerWords != null) items.push('Fewer words on screen: ' + (res.fewerWords ? 'on' : 'off') + '. Change this in step 3, More options.');
     if (res.segExtraChips) {
       items.push('Break it Down: ' + count(res.segExtraChips, 'extra sound chip')
         + (offered.segExtraChips ? '. Change this in step 1, More options.' : ', used when Break it Down is one of the activities and the help is not Check.'));
     }
-    if (res.matchedRetest) items.push(offered.matchedRetest ? 'Matched retest: on. Change this in step 1.' : 'Matched retest is used with Dynamic practice in the Test, teach, retest format.');
+    if (res.matchedRetest) items.push(offered.matchedRetest ? 'Matched second try: on. Change this in step 1.' : 'Matched second try is used with Dynamic check in the Try, teach, try again format.');
     return items;
   }
   // "More options" of step 1: shown when one of its choices applies; its top line says what they are now.
@@ -352,6 +371,8 @@
     show('hide-score-field', offered.hideEndScore);
     var hideBox = $('f-hide-score');
     if (hideBox) { hideBox.checked = !!state.hideEndScore; hideBox.parentNode.classList.toggle('is-on', hideBox.checked); }
+    var fewerBox = $('f-fewer-words');
+    if (fewerBox) { fewerBox.checked = state.fewerWords !== false; fewerBox.parentNode.classList.toggle('is-on', fewerBox.checked); }
     show('seg-chips-field', offered.segExtraChips);
     if ($('f-seg-chips')) $('f-seg-chips').value = segChipCount(state.segExtraChips) ? String(segChipCount(state.segExtraChips)) : '';
     show('matched-retest-box', offered.matchedRetest);
@@ -363,6 +384,8 @@
     if (!state) return;
     var mode = state.helpMode || 'standard';
     syncRadios('help-mode', mode);
+    // 2026-12-09: a choice kept in "More help choices" is shown, not hidden in a closed fold.
+    if ((mode === 'practice' || mode === 'custom') && $('more-help-modes')) $('more-help-modes').open = true;
     syncRadios('dynamic-format', state.dynamicFormat === 'sandwich' ? 'sandwich' : 'graduated');
     if ($('f-help-before')) $('f-help-before').checked = !!state.helpBefore;
     if ($('f-help-after-miss')) $('f-help-after-miss').checked = state.helpAfterMiss !== false;
@@ -382,6 +405,17 @@
     if ($('print-di-script')) $('print-di-script').hidden = mode === 'check';
     // The line that says what the Teacher script is shows only while its button does.
     if ($('di-script-hint')) $('di-script-hint').hidden = !$('print-di-script') || $('print-di-script').hidden;
+    // 2026-12-10: under Paper and screen the two card buttons stay on show; the worksheet, the Teacher script, the audio player and
+    // the bundle wait in a closed fold (#paper-more). Its closed line names the Teacher script only when the file has one (not with
+    // Check). With Guided or Dynamic practice the adult teaches first from that script, so the fold is opened when one of them is
+    // chosen: once for each choice, so a teacher who closes it again is not overruled.
+    var paperFold = $('paper-more');
+    if (paperFold) {
+      if ($('paper-more-now')) $('paper-more-now').textContent = mode === 'check' ? 'Activity worksheet, audio player, classroom bundle' : 'Activity worksheet, Teacher script, audio player, classroom bundle';
+      var teachesFirst = mode === 'practice' || mode === 'dynamic';
+      if (teachesFirst && paperFold.getAttribute('data-opened-for') !== mode) { paperFold.open = true; paperFold.setAttribute('data-opened-for', mode); }
+      if (!teachesFirst) paperFold.removeAttribute('data-opened-for');
+    }
     if (typeof syncExtraOptionsUi === 'function') syncExtraOptionsUi();
     syncHelpApplies();
     syncStationBilingualUi();
@@ -500,7 +534,11 @@
     { code: 'so', label: 'Somali (Soomaali)' },
     { code: 'ht', label: 'Haitian Creole (Krey\u00f2l Ayisyen)' },
     { code: 'sw', label: 'Swahili (Kiswahili)' },
-    { code: 'fa', label: 'Farsi / Dari (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)' }
+    { code: 'fa', label: 'Farsi / Dari (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)' },
+    { code: 'ln', label: 'Lingala (Ling\u00e1la)' },
+    { code: 'rw', label: 'Kinyarwanda (Ikinyarwanda)' },
+    { code: 'rn', label: 'Kirundi (Ikirundi)' },
+    { code: 'ps', label: 'Pashto (\u067e\u069a\u062a\u0648)' }
   ];
   function syncStationBilingualUi() {
     var box = $('f-station-mode');
@@ -630,12 +668,13 @@
     if (sb && typeof sb.createBilingualPickerControl === 'function') {
       var picker = sb.createBilingualPickerControl(doc, {
         selected: cleanHomeLanguages(state && state.homeLanguages),
+        legend: "Student's home language (optional)",
         onChange: onBiChange
       });
       host.appendChild(picker && picker.node ? picker.node : picker);
     } else {
       var fs = el('fieldset', 'block');
-      fs.appendChild(el('legend', '', 'Optional home-language bridge (curated offline directions)'));
+      fs.appendChild(el('legend', '', 'Optional home-language bridge (ready-made offline directions)'));
       var row = el('div', 'radios');
       FALLBACK_BI_LANGS.forEach(function (lang) {
         var lbl = el('label', 'radio');
@@ -711,6 +750,7 @@
       if (shapesNow.length >= 2) payload.shapes = shapesNow;
       if (state.multiStage) { payload.multiStage = true; payload.stages = stagesNow; }
       if (state.showLetters) payload.showLetters = true;
+      if (state.splitWords) payload.splitWords = true;
       if (state.stationMode) payload.stationMode = true;
       if (state.helpMode && state.helpMode !== 'standard') payload.helpMode = state.helpMode;
       if (state.dynamicFormat === 'sandwich') payload.dynamicFormat = 'sandwich';
@@ -806,6 +846,7 @@
     if (typeof saved.spokenDirections === 'string' && directionBankFor(saved.spokenDirections)) fresh.spokenDirections = saved.spokenDirections;
     if (saved.bilingualGlossary && typeof saved.bilingualGlossary === 'object') fresh.bilingualGlossary = cleanGlossaryObj(saved.bilingualGlossary);
     if (saved.mix === false) fresh.mix = false;
+    if (saved.splitWords === true) fresh.splitWords = true;
     if (Array.isArray(saved.chosen)) fresh.chosen = saved.chosen.filter(function (word, i, all) { return typeof word === 'string' && /^[a-z]+$/.test(word) && word.length >= 2 && word.length <= maxLetters() && all.indexOf(word) === i; }).slice(0, MAX_WORDS);
     return fresh;
   }
@@ -962,7 +1003,7 @@
     var stages = activeStages(), shapes = activeShapes();
     var levelText = stages.length >= 2 ? stages.length + ' mixed levels' : stages.length === 1 ? stageName(stages[0]) : 'Any level';
     var shapeText = shapes.length >= 2 ? ', ' + shapes.join(' + ') : shapes.length === 1 ? ', ' + shapes[0] : '';
-    var words = state.mode === 'own' ? 'Your own words' : state.hand ? 'The words you chose' : levelText + shapeText + ', ' + count(wordsFor(state.length), 'word');
+    var words = state.mode === 'own' ? 'Your own words' : state.hand ? 'The words you chose' : levelText + shapeText + ', ' + count(fileCount(state.length), 'word');
     setText('quick-line', acts.length ? 'Skips to step 3 and makes the file with what is chosen now: ' + listed(acts) + '. ' + words + '. You can still change anything.'
       : 'Choose at least one activity first.');
     Array.prototype.forEach.call(doc.querySelectorAll('#quick [data-recipe]'), function (btn) {
@@ -987,8 +1028,28 @@
     var row = core.LESSON_LENGTHS[length] || core.LESSON_LENGTHS.regular;
     return Math.max(1, Math.min(MAX_WORDS, Math.ceil(row.items / Math.max(1, state.activities.length))));
   }
+  // 2026-12-09: different words in each activity (step 1). Each activity gets the number above of its own words, so the
+  // file uses that number for each activity (at most MAX_WORDS in all). Words the teacher chose or typed are shared out.
+  function splitting() { return !!state.splitWords && state.activities.length >= 2; }
+  function fileCount(length) { var n = wordsFor(length); return splitting() ? Math.min(MAX_WORDS, n * state.activities.length) : n; }
+  // With more groups of words (New, Review...): each word's group as a number, the first group 0, for the builder to give
+  // each activity its share of each group. The labels stay on this page.
+  function splitGroupsOf(pick) {
+    var out = {};
+    if (!pick || !Array.isArray(pick.parts) || pick.parts.length < 2) return out;
+    pick.parts.forEach(function (part, i) { (part.words || []).forEach(function (w) { if (i && i <= 2 && !Object.prototype.hasOwnProperty.call(out, w)) out[w] = i; }); });
+    return out;
+  }
+  // Words typed or chosen by hand, shared out between the activities: what the file then has ('' when not splitting).
+  // A file opened again keeps its own number for each activity while its words are unchanged (state.splitFor).
+  function splitNote(n) {
+    if (!splitting() || !n || (state.mode === 'pick' && !state.hand)) return '';
+    var acts = state.activities.length, kept = state.mode === 'own' && state.splitFor && state.splitFor.own === state.own;
+    var questions = kept ? state.splitFor.per * acts : Math.ceil(n / acts) * acts;
+    return 'Different words in each activity: each word is used once, so the file has about ' + count(questions, 'question') + '.';
+  }
   // How many words the picker lists: enough for a Long file, or for Custom when that is more.
-  function pickTarget() { return Math.max(wordsFor('long'), state.length === 'custom' ? wordsFor('custom') : 0); }
+  function pickTarget() { return Math.max(fileCount('long'), state.length === 'custom' ? fileCount('custom') : 0); }
   function criteria(change) {
     var now = { sound: state.sound, position: state.position, shapes: activeShapes(), stages: activeStages() };
     Object.keys(change || {}).forEach(function (key) {
@@ -1065,7 +1126,7 @@
   function pick(change) {
     var main = pickFirst(change);
     if (change || !groupsOn()) return main;
-    var total = wordsFor(state.length), room = total - 1, taken = [], labels = Object.create(null), parts = [];
+    var total = fileCount(state.length), room = total - 1, taken = [], labels = Object.create(null), parts = [];
     state.groups.forEach(function (group, index) {
       var got = pickGroup(group, taken, index), use = got.words.slice(0, Math.max(0, Math.min(group.count, room)));
       room -= use.length;
@@ -1082,7 +1143,7 @@
   }
   // The pick is made for one length. When the length has changed since (step 3), it is made again before it is read.
   function currentPick() {
-    if (picked && picked.madeFor != null && picked.madeFor !== wordsFor(state.length)) { try { picked = pick(); } catch (_) { /* the last pick stays */ } }
+    if (picked && picked.madeFor != null && picked.madeFor !== fileCount(state.length)) { try { picked = pick(); } catch (_) { /* the last pick stays */ } }
     return picked;
   }
 
@@ -1715,12 +1776,18 @@
     }
     // need: the words this file uses. The picker still lists more (pickTarget), so removing one brings in the next.
     // With more groups, the first group needs only the places the others leave it.
-    var fit = picked.pool, need = picked.parts ? picked.firstCount : wordsFor(state.length);
+    var fit = picked.pool, need = picked.parts ? picked.firstCount : fileCount(state.length);
     setText('pick-line', fit === 0 ? 'No words fit these choices.' : fit < need ? 'Only ' + count(fit, 'word fits', 'words fit') + '.' : count(fit, 'word fits', 'words fit') + '.');
     setText('pick-sub', fit === 0 ? 'Loosen one choice to get words.'
       : fit < need ? 'Your file uses up to ' + count(need, 'word') + '. You can go on with these, or get more by loosening one choice.'
         : fit > need ? 'The file uses ' + count(picked.parts ? picked.parts.reduce(function (n, part) { return n + part.words.length; }, 0) : need, 'word') + ', shown here. Remove a word and another takes its place.'
           : 'All of them are in the file.');
+    // Different words in each activity: say how they are shared out, and when there are too few for each to have its own.
+    if (splitting() && fit > 0) {
+      var perAct = wordsFor(state.length), inFile = Math.min(fit, need);
+      $('pick-sub').textContent += inFile >= perAct * state.activities.length ? ' Each activity gets its own ' + count(perAct, 'word') + '.'
+        : ' Each activity gets ' + count(perAct, 'word') + ', so some activities share words: there are not enough for each to have its own.';
+    }
     drawChips();
     // What also matched and why it is not offered: counted, never dropped silently.
     var reasons = picked.reasons, also = [];
@@ -1744,7 +1811,7 @@
   // The row of chips: the picker's list, or, once the teacher chose words in the list, those words in the file's order.
   // 2026-11-16: the picker's chips are exactly the words that go in the file (they used to show the whole list a Long
   // file would use, so ten chips stood above a seven-word file). The rest of the list is one press away in the stepper.
-  function chipWords() { return state.hand ? handWords() : currentPick() ? picked.words.slice(0, wordsFor(state.length)) : []; }
+  function chipWords() { return state.hand ? handWords() : currentPick() ? picked.words.slice(0, fileCount(state.length)) : []; }
   // "How many words" is ONE field, moved by the page: beside the picked words in step 2, under Length in step 3. It shows
   // the number the file uses now, whatever the length; typing in it or pressing - or + makes the length Custom.
   function placeCount() {
@@ -1756,6 +1823,7 @@
     if (box && doc.activeElement !== box) box.value = String(n);
     if ($('count-less')) $('count-less').disabled = n <= 1;
     if ($('count-more')) $('count-more').disabled = n >= MAX_WORDS;
+    setText('count-hint', splitting() ? '1 to 40 for each activity: each activity gets its own words (step 1).' : '1 to 40: one question for each word in each activity.');
   }
   // The bar beside the picked words: the stepper and "Pick different words", while the page picks the words.
   function syncPickBar() {
@@ -1767,7 +1835,7 @@
     var n = Math.max(1, Math.min(MAX_WORDS, wordsFor(state.length) + delta));
     $('f-count').value = String(n);
     countTyped($('f-count'));
-    setText('count-said', count(n, 'word') + ' in the file.');
+    setText('count-said', splitting() ? count(n, 'word') + ' for each activity, ' + fileCount(state.length) + ' in the file.' : count(n, 'word') + ' in the file.');
   }
   // "Pick different words": any words that fit the choices, a new set each press. The file is still built with the
   // version's seed (see pickSeed), so reopening it and its wrong answers work as before.
@@ -2047,7 +2115,9 @@
     var ready = ownRows.filter(function (row) { return row.ok; }).length;
     setText('own-line', !words.length ? 'Type or paste your words above.'
       : ready + ' of ' + count(ownRows.length, 'word') + ' can be used.' + (extra ? ' Only the first ' + MAX_TYPED + ' words are checked.' : ''));
-    var ownCap = wordsFor(state.length);
+    var ownCap = fileCount(state.length);
+    // 2026-12-09: with different words in each activity, typed words are shared out: each is used once (splitNote).
+    if (words.length && splitNote(Math.min(ready, ownCap))) $('own-line').textContent += ' ' + splitNote(Math.min(ready, ownCap));
     var showOwnLimit = state.mode === 'own' && ready > ownCap;
     if (showOwnLimit) {
       var targetAll = Math.min(ready, MAX_WORDS);
@@ -2074,7 +2144,7 @@
   // The words of the file: the teacher's own list whole, or the first words of the list for the length chosen.
   function fileWords() {
     var words = chosenWords();
-    return state.mode === 'pick' && state.hand ? words : words.slice(0, wordsFor(state.length));
+    return state.mode === 'pick' && state.hand ? words : words.slice(0, fileCount(state.length));
   }
 
   // ---------------------------------------------------------------------------
@@ -2106,7 +2176,7 @@
   }
   function handWords() { return state.chosen.filter(usable).slice(0, MAX_WORDS); }
   // The words with a box checked: the teacher's, or until then the picker's words for the length chosen.
-  function listChecked() { return state.hand ? state.chosen.slice() : (currentPick() ? picked.words.slice(0, wordsFor(state.length)) : []); }
+  function listChecked() { return state.hand ? state.chosen.slice() : (currentPick() ? picked.words.slice(0, fileCount(state.length)) : []); }
   function startHand() {
     if (state.hand) return;
     state.hand = true;
@@ -2196,7 +2266,7 @@
     var words = state.hand ? handWords() : listChecked(), n = words.length, text;
     if (!state.hand) text = 'Chosen for you: the ' + count(n, 'word') + ' a ' + LENGTH_NAMES[state.length] + ' file uses. Check or uncheck a word to choose the words yourself.';
     else if (!n) text = 'No words are chosen. Check words in the list, or press Pick for me again.';
-    else text = 'You chose ' + count(n, 'word') + '. The file uses all of them, in the order you checked them.';
+    else text = 'You chose ' + count(n, 'word') + '. The file uses all of them, in the order you checked them.' + (splitNote(n) ? ' ' + splitNote(n) : '');
     var unusable = state.hand ? state.chosen.filter(function (word) { return !usable(word); }) : [];
     if (unusable.length) text += ' Not usable yet: ' + unusable.join(', ') + '. The note beside each says why.';
     setText('list-said', (listNote ? listNote + ' ' : '') + text);
@@ -2859,6 +2929,14 @@
     var line = helpAppliesLine();
     if (node.textContent !== line) node.textContent = line;
     node.hidden = !line;
+    syncSplitWords();
+  }
+  // 2026-12-09: "Different words in each activity" (in the box of "Mix the activities", shown with two or more
+  // activities), and the hint under the help choices: with Check, the words still shared, it suggests the switch.
+  function syncSplitWords() {
+    var box = $('f-split-words');
+    if (box) { box.checked = !!state.splitWords; box.parentNode.classList.toggle('is-on', box.checked); }
+    if ($('split-check-hint')) $('split-check-hint').hidden = !(state.helpMode === 'check' && state.activities.length >= 2 && !state.splitWords);
   }
   // 2026-12-07: what a results link or a hand-off asked to teach next: the target sound, the sound picked instead, and
   // whether to open the Teacher script once the file is made. Not kept between visits.
@@ -4243,7 +4321,7 @@
     else if (stages.length >= 2) what = 'mixed levels';
     else if (stages.length === 1 && stages[0] === state.stage) what = STAGE_PRACTICE[state.stage] || (levelRow(state.stage) ? stageName(state.stage).toLowerCase() : 'mixed words');
     else if (stages.length === 1) what = STAGE_PRACTICE[stages[0]] || (levelRow(stages[0]) ? stageName(stages[0]).toLowerCase() : 'mixed words');
-    return 'Word Sounds: ' + what + ', version ' + state.version;
+    return 'Phonics practice: ' + what + ', version ' + state.version;
   }
   // What a stage practices, for the file title a student sees (2026-11-18: no grade or year in it, to avoid stigma).
   // The teacher sees the grade under "Grade for each level". Examples are taken from each stage's own description.
@@ -4269,8 +4347,9 @@
   function codeNameNow() { return typeof builder.codeName === 'function' ? builder.codeName(state.learner) : ''; }
   // The estimates are the builder's own rule: one question for each word in each activity (at most 40 in one
   // activity), and the app's half a minute a question. A word that cannot be used in an activity makes it a little less.
-  function estimate(words, acts) {
-    var questions = words * acts;
+  // per: with different words in each activity, the words each activity has (picked words); none: the words are shared out.
+  function estimate(words, acts, per) {
+    var questions = !splitting() ? words * acts : per ? per * acts : Math.ceil(words / acts) * acts;
     return count(words, 'word') + ', about ' + count(questions, 'question') + ', about ' + count(Math.ceil(questions / 2), 'minute') + '.';
   }
   function drawLengths() {
@@ -4280,23 +4359,23 @@
     show('length-hand', hand);
     show('length-radios', !hand);
     placeCount();
-    var questions = all * acts;
+    var questions = splitting() ? Math.ceil(all / acts) * acts : all * acts;
     setText('length-hand', hand ? 'You chose ' + count(all, 'word') + ' yourself, so the file has all of them: about ' + count(questions, 'question') + ', about ' + count(Math.ceil(questions / 2), 'minute')
       + '. To set a length instead, go back to step 2 and press Pick for me again.' : '');
     PRESETS.forEach(function (length) {
-      var words = Math.min(all, wordsFor(length));
-      var text = estimate(words, acts);
+      var words = Math.min(all, fileCount(length));
+      var text = estimate(words, acts, state.mode === 'pick' ? wordsFor(length) : 0);
       if (words === before) text += ' The same as ' + beforeName + ': you have ' + count(all, 'word') + '.';
       var node = doc.querySelector('[data-length="' + length + '"]');
       if (node) node.textContent = text;
       before = words;
       beforeName = LENGTH_NAMES[length];
     });
-    var custom = doc.querySelector('[data-length="custom"]'), want = wordsFor('custom');
-    if (custom) custom.textContent = state.length !== 'custom' ? 'Choose the number of words, up to ' + MAX_WORDS + '.'
-      : estimate(Math.min(all, want), acts) + (all < want ? ' You have ' + count(all, 'word') + '.' : '');
+    var custom = doc.querySelector('[data-length="custom"]'), want = fileCount('custom');
+    if (custom) custom.textContent = state.length !== 'custom' ? 'Choose the number of words' + (splitting() ? ' for each activity' : '') + ', up to ' + MAX_WORDS + '.'
+      : estimate(Math.min(all, want), acts, state.mode === 'pick' ? wordsFor('custom') : 0) + (all < want ? ' You have ' + count(all, 'word') + '.' : '');
     syncRadios('length', state.length);
-    drawMore3(hand, Math.min(all, wordsFor(state.length)));
+    drawMore3(hand, Math.min(all, fileCount(state.length)));
     if (!state.titleEdited) $('f-title').value = autoTitle();
     else if (doc.activeElement !== $('f-title') && $('f-title').value !== titleNow()) $('f-title').value = state.title = titleNow();
     syncCodeName();
@@ -4317,10 +4396,11 @@
     // 2026-12-07: "Do not show the score" (not offered with Check, which shows none).
     var noScore = !!state.hideEndScore && state.helpMode !== 'check';
     if (noScore) now.push('no score at the end');
+    if (state.fewerWords === false) now.push('all the words on screen');
     if (state.questionOrder && state.activities.length >= 2) now.push('your own question order');
     setText('more-3-now', now.join(', '));
     openMore('more-3', (!hand && state.length !== 'regular') || !!state.directionsOnce || !!state.repeatMissed || (!!state.questionOrder && state.activities.length >= 2));
-    openMore('more-3', noScore);
+    openMore('more-3', noScore || state.fewerWords === false);
   }
   // Step 3's unified code-name field: 1 name personalizes the single file above via builder.withCodeName synchronously;
   // 2 to 40 lines prepare a 1-click .zip download.
@@ -4507,8 +4587,12 @@
     if (state.phase && String(state.phase).trim()) options.phase = String(state.phase).trim().slice(0, 60);
     options.showLetters = helpPlan && helpPlan.mode === 'check' ? false : !!state.showLetters;
     if (state.directionsOnce) options.directionsOnce = true;
+    // 2026-12-09: different words in each activity: picked words give each activity the number asked for (the builder
+    // lends words when too few fit); words chosen or typed are shared out as they are.
+    if (state.splitWords && plan.activities.length >= 2) options.splitWords = state.mode === 'pick' && !state.hand ? { perActivity: wordsFor(state.length), groups: splitGroupsOf(plan.picked) }
+      : state.mode === 'own' && state.splitFor && state.splitFor.own === state.own ? { perActivity: state.splitFor.per, groups: state.splitFor.groups || {} } : true;
     if (state.repeatMissed && !(helpPlan && helpPlan.mode === 'check')) options.repeatMissed = true;
-    // 2026-12-07 (round 4): no score at the end, extra chips in Break it Down, matched retest: each only where offered.
+    // 2026-12-07 (round 4): no score at the end, extra chips in Break it Down, matched second try: each only where offered.
     addExtraOptions(options, plan.activities);
     // The questions' order: the teacher's own, else a mix (another one after "Mix again"), else one activity at a time.
     if (state.questionOrder) options.order = state.questionOrder.slice();
@@ -4875,10 +4959,10 @@
     show('follow-ups-swap-hint', buttons > 0);
     show('follow-ups-fold', said.lines.length > 0 || !!changeSaid);
     var now = said.lines.length ? [count(said.lines.length, 'sound')] : [];
-    if (said.lines.length && said.matched) now.push('matched retest');
+    if (said.lines.length && said.matched) now.push('matched second try');
     if (changes) now.push(count(changes, 'word') + ' changed');
     setText('follow-ups-now', now.join(', '));
-    setText('follow-ups-matched', said.matched ? 'Matched retest is on: each taught sound is checked with new words that have the sound in the same place, and no made-up word.' : '');
+    setText('follow-ups-matched', said.matched ? 'Matched second try is on: each taught sound is checked with new words that have the sound in the same place, and no made-up word.' : '');
     show('follow-ups-matched', said.matched);
     // role="status": a screen reader says the warning when it comes.
     if (warn.textContent !== said.warning) warn.textContent = said.warning;
@@ -5679,10 +5763,10 @@
       var helpParts = [];
       if (hpNow) {
         // 2026-12-07: one name for each help mode, the same as its radio in step 1.
-        var HELP_MODE_LABELS = { practice: 'Guided practice', dynamic: 'Dynamic practice', check: 'Check (no help)', custom: 'Choose myself' };
+        var HELP_MODE_LABELS = { practice: 'Guided practice', dynamic: 'Dynamic check', check: 'Check (no help)', custom: 'Choose myself' };
         var modeLbl = HELP_MODE_LABELS[hpNow.mode] || hpNow.mode;
         var modeBits = [];
-        if (hpNow.mode === 'dynamic') modeBits.push(hpNow.format === 'sandwich' ? 'Test, teach, retest' : 'Help as they go');
+        if (hpNow.mode === 'dynamic') modeBits.push(hpNow.format === 'sandwich' ? 'Try, teach, try again' : 'Help as they go');
         if (hpNow.ladder === 'short' && !(hpNow.mode === 'dynamic' && hpNow.format === 'sandwich')) modeBits.push('shorter step-by-step help');
         if (modeBits.length) modeLbl += ' (' + modeBits.join(', ') + ')';
         helpParts.push('Help: ' + modeLbl);
@@ -5693,7 +5777,7 @@
         }
       }
       if (phNow) helpParts.push('Phase: ' + phNow);
-      // 2026-12-07 (round 4): no score at the end, extra chips in Break it Down, matched retest, when in force.
+      // 2026-12-07 (round 4): no score at the end, extra chips in Break it Down, matched second try, when in force.
       helpParts = helpParts.concat(extraOptionParts());
       // 2026-12-08 (round 6): follow-up words changed with "Use another word", only when this file has some.
       helpParts = helpParts.concat(followUpChangeParts(followUpMade));
@@ -5702,11 +5786,16 @@
     }
     var stats = baseLesson ? itemEditStats() : { sectionsReordered: false };
     var actOrder = stats.sectionsReordered && itemEdits.sectionOrder.length ? itemEdits.sectionOrder.concat(manifest.activities.asked.filter(function (id) { return itemEdits.sectionOrder.indexOf(id) < 0; })) : manifest.activities.asked;
+    // 2026-12-09: different words in each activity: each line names that activity's words, as the file has them.
+    var splitMade = !!(manifest.split && lesson && Array.isArray(lesson.blocks));
     drawList('sum-activities', actOrder.map(function (id) {
       var n = manifest.items.byActivity[id] || 0;
-      return core.activityLabel(id) + ': ' + (n ? count(n, 'question') : 'none (see Left out)') + '.';
+      var block = splitMade && n ? lesson.blocks.filter(function (b) { return b.activity === id; })[0] : null;
+      var its = block ? block.items.map(function (it) { return String(it.word || ''); }).filter(function (w, i, all) { return w && all.indexOf(w) === i; }) : [];
+      return core.activityLabel(id) + ': ' + (n ? count(n, 'question') + (its.length ? ': ' + its.join(', ') : '') : 'none (see Left out)') + '.';
     }));
-    drawList('sum-out', outLines.length ? outLines : ['Nothing. Every word is in every activity you chose.']);
+    if (splitMade && manifest.split.shared.length) $('sum-activities').querySelector('ul').appendChild(el('li', '', 'In more than one activity, as there were too few words: ' + manifest.split.shared.join(', ') + '.'));
+    drawList('sum-out', outLines.length ? outLines : [splitMade ? 'Nothing. Each activity has its own words.' : 'Nothing. Every word is in every activity you chose.']);
     var omitCount = Object.keys(previewOmit).length, swapCount = Object.keys(previewSeeds).length;
     if (omitCount || swapCount) {
       var previewParts = [];
@@ -5746,7 +5835,7 @@
     }
     if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderReadinessBar === 'function') {
       var hpReady = currentHelpPlan();
-      var readyModeMap = { practice: 'Guided practice', dynamic: 'Dynamic practice', check: 'Check', custom: 'Choose myself' };
+      var readyModeMap = { practice: 'Guided practice', dynamic: 'Dynamic check', check: 'Check', custom: 'Choose myself' };
       var readyModeLbl = hpReady && hpReady.mode ? (readyModeMap[hpReady.mode] || hpReady.mode) : 'Practice';
       var wsGlossCount = Object.keys(cleanGlossaryObj(state.bilingualGlossary)).length;
       window.AlloPacketHandoff.renderReadinessBar(actionsRow, {
@@ -5774,7 +5863,7 @@
           var helpTxt = ($('sum-help-mode') && !$('sum-help-mode').hidden && $('sum-help-mode').textContent) || '';
           var qrOn = !!(autoQrCtrl && typeof autoQrCtrl.isOn === 'function' && autoQrCtrl.isOn());
           var lines = [
-            'AlloFlow Word Sounds \u2014 ' + (built.title || 'Word Sounds'),
+            'AlloFlow phonics and sound practice \u2014 ' + (built.title || 'Phonics and sound practice'),
             'Summary: ' + count(built.total, 'question') + ' \u00b7 About ' + count(Math.ceil(built.total / 2), 'minute') + ' \u00b7 ' + fileSize(built.bytes),
             'Words: ' + wordsTxt,
           ];
@@ -6774,7 +6863,9 @@
     if (extraReopen && extraReopen.stationMode) fresh.stationMode = true;
     if (extraReopen && Array.isArray(extraReopen.homeLanguages)) fresh.homeLanguages = cleanHomeLanguages(extraReopen.homeLanguages);
     if (extraReopen && extraReopen.bilingualGlossary && typeof extraReopen.bilingualGlossary === 'object') fresh.bilingualGlossary = cleanGlossaryObj(extraReopen.bilingualGlossary);
-    if ((fresh.stationMode || fresh.homeLanguages.length || Object.keys(fresh.bilingualGlossary).length) && $('station-bilingual-fold')) $('station-bilingual-fold').open = true;
+    // 2026-12-09: the home languages are always in view now; only the shared-device and word-translation folds open.
+    if (fresh.stationMode && $('station-bilingual-fold')) $('station-bilingual-fold').open = true;
+    if (Object.keys(fresh.bilingualGlossary).length && $('glossary-fold')) $('glossary-fold').open = true;
     // The questions' order as the file had it (a file made before 2026-11-18: one activity at a time). A file of one
     // activity says nothing about it, so the usual choice stays.
     if (result.activities.length >= 2) fresh.mix = result.order !== 'blocks';
@@ -6784,6 +6875,9 @@
     picked = null;
     fromFile = result.own && typeof result.own === 'object' ? result.own : {};
     var n = result.words.length;
+    // 2026-12-09: a file with different words in each activity: the switch is on, and the length is each activity's words.
+    // splitFor: that number goes to the builder while the words are the file's own (see packetOptions).
+    if (result.splitWords && result.activities.length >= 2) { state.splitWords = true; n = result.splitWords; state.splitFor = { per: result.splitWords, own: state.own, groups: result.splitGroups || {} }; }
     var preset = ['regular', 'short', 'long'].filter(function (length) { return core.LESSON_LENGTHS[length] && wordsFor(length) === n; })[0];
     state.length = preset || 'custom';
     if (!preset) state.count = Math.max(1, Math.min(MAX_WORDS, n || CUSTOM_WORDS));
@@ -6799,9 +6893,9 @@
     if (state.directionsOnce) items.push('Spoken directions: first question only.');
     if (state.repeatMissed) items.push('The missed questions once more at the end, as practice.');
     if (state.helpMode && state.helpMode !== 'standard') {
-      var hmNames = { practice: 'Guided practice', dynamic: 'Dynamic practice', check: 'Check (no help)', custom: 'Choose myself' };
+      var hmNames = { practice: 'Guided practice', dynamic: 'Dynamic check', check: 'Check (no help)', custom: 'Choose myself' };
       var hmBits = [];
-      if (state.helpMode === 'dynamic') hmBits.push(state.dynamicFormat === 'sandwich' ? 'Test, teach, retest' : 'Help as they go');
+      if (state.helpMode === 'dynamic') hmBits.push(state.dynamicFormat === 'sandwich' ? 'Try, teach, try again' : 'Help as they go');
       if (state.helpShort && state.helpMode !== 'check' && !(state.helpMode === 'dynamic' && state.dynamicFormat === 'sandwich')) hmBits.push('shorter step-by-step help');
       var hmDetail = hmBits.length ? ' (' + hmBits.join(', ') + ')' : '';
       items.push('Help: ' + (hmNames[state.helpMode] || state.helpMode) + hmDetail + '.');
@@ -6811,6 +6905,7 @@
     // 2026-12-08 (round 6): the follow-up words the file was made without ("Use another word").
     if (followUpSkipNote()) items.push(followUpSkipNote());
     if (result.activities.length >= 2) items.push(state.questionOrder ? 'Question order: your own, as in the file.' : state.mix ? 'Question order: the activities mixed.' : 'Question order: one activity at a time.');
+    if (state.splitWords) items.push('Different words in each activity.');
     if (state.titleEdited) items.push('Title: ' + state.title + (/[.!?]$/.test(state.title) ? '' : '.'));
     if (state.learner) items.push('Student\'s code name: ' + state.learner + '. It is in step 3. Clear it there to make a file anyone can use.');
     var theirs = Object.keys(fromFile);
@@ -6936,7 +7031,7 @@
   // 2026-12-07: a hand-off's help choices are kept: the help mode, the format of Dynamic practice, the parts of
   // "Choose myself", and the sound the words are for (with the sound a student picked instead). Each is checked
   // again here. Returns what was kept, for the note the teacher reads.
-  var HELP_MODE_NAMES = { practice: 'Guided practice', dynamic: 'Dynamic practice', check: 'Check', custom: 'Choose myself' };
+  var HELP_MODE_NAMES = { practice: 'Guided practice', dynamic: 'Dynamic check', check: 'Check', custom: 'Choose myself' };
   function applyDraftHelp(fresh, draft) {
     var kept = { helpMode: '', format: '', sound: '', confused: '' };
     var d = draft && typeof draft === 'object' ? draft : {};
@@ -6967,7 +7062,7 @@
     var items = [];
     if (kept.helpMode) {
       items.push('Help: ' + HELP_MODE_NAMES[kept.helpMode]
-        + (kept.helpMode === 'dynamic' ? ' (' + (kept.format === 'sandwich' ? 'Test, teach, retest' : 'Help as they go') + ')' : '') + '.');
+        + (kept.helpMode === 'dynamic' ? ' (' + (kept.format === 'sandwich' ? 'Try, teach, try again' : 'Help as they go') + ')' : '') + '.');
     }
     if (kept.sound) items.push('Target sound: /' + kept.sound + '/' + (kept.confused ? ' (picked /' + kept.confused + '/ instead)' : '') + '.');
     return items;
@@ -7205,7 +7300,7 @@
       tab.classList.toggle('is-done', n < step);
     });
     var name = productName();
-    doc.title = (name ? name + ': ' : '') + 'Make Word Sounds practice, step ' + step + ' of 3';
+    doc.title = (name ? name + ': ' : '') + 'Make phonics and sound practice, step ' + step + ' of 3';
     if (step === 1) { syncActivities(); openStrands(); }
     if (step === 2) { drawWords(); soundsNote(); }
     if (step === 3) { drawPictures(); drawLengths(); syncStationBilingualUi(); makeSoon(0); drawBatch(); }
@@ -7433,8 +7528,9 @@
     wireItemEditor();
     $('f-pictures').addEventListener('change', function () { picturesChoice = this.checked ? 'on' : 'off'; picturesNote = ''; makeSoon(0); drawLengths(); });
     if ($('f-repeat-missed')) $('f-repeat-missed').addEventListener('change', function () { state.repeatMissed = this.checked; this.parentNode.classList.toggle('is-on', this.checked); remember(); makeSoon(0); drawLengths(); });
-    // 2026-12-07 (round 4): no score at the end (step 3); extra chips in Break it Down and matched retest (step 1).
+    // 2026-12-07 (round 4): no score at the end (step 3); extra chips in Break it Down and matched second try (step 1).
     if ($('f-hide-score')) $('f-hide-score').addEventListener('change', function () { state.hideEndScore = this.checked; this.parentNode.classList.toggle('is-on', this.checked); remember(); makeSoon(0); drawLengths(); });
+    if ($('f-fewer-words')) $('f-fewer-words').addEventListener('change', function () { state.fewerWords = this.checked; this.parentNode.classList.toggle('is-on', this.checked); remember(); makeSoon(0); drawLengths(); });
     if ($('f-seg-chips')) $('f-seg-chips').addEventListener('change', function () { state.segExtraChips = segChipCount(this.value) || ''; syncExtraOptionsUi(); remember(); if (step === 3) makeSoon(0); });
     if ($('f-matched-retest')) $('f-matched-retest').addEventListener('change', function () { state.matchedRetest = this.checked; this.parentNode.classList.toggle('is-on', this.checked); remember(); if (step === 3) makeSoon(0); });
     // 2026-12-08 (round 6): "Use another word" and "Put back the first words" in Words for the check after teaching.
@@ -7443,6 +7539,8 @@
     // 2026-11-18: the questions' order. The switch is in step 1 (step 3 makes the file again when it opens); "Question
     // order" is in step 3's More options.
     if ($('f-mix')) $('f-mix').addEventListener('change', function () { state.mix = this.checked; state.questionOrder = null; state.mixSeed = null; syncActivities(); remember(); });
+    // 2026-12-09: the words are picked again for the new number (see fileCount); a teacher's own order named the old words.
+    if ($('f-split-words')) $('f-split-words').addEventListener('change', function () { state.splitWords = this.checked; state.questionOrder = null; syncActivities(); if (state.mode === 'own') drawOwn(); else drawPick(); remember(); });
     if ($('order-edit')) $('order-edit').addEventListener('click', function () { var editor = $('order-editor'); editor.hidden = !editor.hidden; drawOrder(); });
     if ($('order-remix')) $('order-remix').addEventListener('click', function () {
       state.mixSeed = (typeof state.mixSeed === 'number' ? state.mixSeed : seed() * 100) + 1;
@@ -7608,7 +7706,7 @@
         try {
           var zip = zipKit.create();
           var bundleFiles = [
-            { name: '01-Interactive-Packet' + ext, role: 'Student digital', note: 'Offline interactive Word Sounds packet (open in any browser)' },
+            { name: '01-Interactive-Packet' + ext, role: 'Student digital', note: 'Offline interactive phonics and sound practice packet (open in any browser)' },
           ];
           zip.add('01-Interactive-Packet' + ext, built.html);
           if (!isWsCheckBundle) {
@@ -7652,8 +7750,8 @@
           }
           if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
             zip.add('00-README.txt', window.AlloPacketHandoff.buildBundleReadme({
-              title: titleNow() || 'Word Sounds Packet',
-              maker: 'Word Sounds Maker',
+              title: titleNow() || 'Phonics and Sound Practice Packet',
+              maker: 'Phonics & Sounds Maker',
               mode: wsState && wsState.mode ? wsState.mode : 'practice',
               fontFamily: po.fontFamily,
               pageSize: po.pageSize,
@@ -7985,13 +8083,13 @@
       if (key === 'rehearse' || key === 'activities' || key === 'sound' || key === 'help' || key === 'format'
         || key === 'confused' || key === 'activity' || key === 'script' || key === 'l1') out[key] = val;
       // 2026-12-07 (round 4): three choices about the file (applyOptionsHash).
-      if (key === 'hidescore' || key === 'chips' || key === 'matched') out[key] = val;
+      if (key === 'hidescore' || key === 'chips' || key === 'matched' || key === 'fewer') out[key] = val;
     });
     return out;
   }
 
   // 2026-12-07 (round 4): hidescore=1, chips=<n> (1, 2, 3 or 5) and matched=1 in a link turn those choices on. Any
-  // other value changes nothing. The help mode is set by help= and format=, as before.
+  // other value changes nothing. 2026-12-09: fewer=1 or fewer=0 sets Fewer words on screen. The help mode is set by help= and format=, as before.
   function applyOptionsHash(rawHash) {
     var segs = parseHashSegments(rawHash);
     var res = { hideEndScore: false, segExtraChips: 0, matchedRetest: false, any: false };
@@ -8000,10 +8098,11 @@
       try { return decodeURIComponent(raw).trim(); } catch (_) { return raw.trim(); }
     };
     if (part('hidescore') === '1') { state.hideEndScore = true; res.hideEndScore = true; }
+    if (part('fewer') === '1' || part('fewer') === '0') { state.fewerWords = res.fewerWords = part('fewer') === '1'; }
     var chips = segChipCount(part('chips'));
     if (chips) { state.segExtraChips = chips; res.segExtraChips = chips; }
     if (part('matched') === '1') { state.matchedRetest = true; res.matchedRetest = true; }
-    res.any = res.hideEndScore || res.segExtraChips > 0 || res.matchedRetest;
+    res.any = res.hideEndScore || res.segExtraChips > 0 || res.matchedRetest || res.fewerWords != null;
     if (res.any) remember();
     return res;
   }
@@ -8239,15 +8338,15 @@
     if (rehearseWords.length) {
       var previewList = rehearseWords.slice(0, 8).join(', ') + (rehearseWords.length > 8 ? ', ...' : '');
       showReopen('Loaded ' + count(rehearseWords.length, 'missed word') + ': ' + previewList + '.',
-        soundHelp.l1 ? ['Home language: ' + soundHelp.l1 + '. The home-language sound bridge is used in teaching moments (Guided practice and Dynamic practice).'] : [], null);
+        soundHelp.l1 ? ['Home language: ' + soundHelp.l1 + '. The home-language sound bridge is used in teaching moments (Guided practice and Dynamic check).'] : [], null);
     } else if (soundHelp.sound || soundHelp.help || soundHelp.activities.length || soundHelp.script || soundHelp.l1) {
       // 2026-12-07: the note names each thing the link set, in the names step 1 uses. All of it is plain text.
       var shParts = [];
       if (soundHelp.sound) shParts.push('target sound /' + soundHelp.sound + '/' + (soundHelp.confused ? ' (picked /' + soundHelp.confused + '/ instead)' : ''));
-      var shHelpNames = { standard: 'Standard practice', practice: 'Guided practice', dynamic: 'Dynamic practice', check: 'Check', custom: 'Choose myself' };
+      var shHelpNames = { standard: 'Standard practice', practice: 'Guided practice', dynamic: 'Dynamic check', check: 'Check', custom: 'Choose myself' };
       if (soundHelp.help) {
         shParts.push(shHelpNames[soundHelp.help]
-          + (soundHelp.help === 'dynamic' && soundHelp.format ? ' (' + (soundHelp.format === 'sandwich' ? 'Test, teach, retest' : 'Help as they go') + ')' : ''));
+          + (soundHelp.help === 'dynamic' && soundHelp.format ? ' (' + (soundHelp.format === 'sandwich' ? 'Try, teach, try again' : 'Help as they go') + ')' : ''));
       }
       var shItems = [];
       if (soundHelp.loosened) {
@@ -8264,7 +8363,7 @@
         var l1Teaches = state.helpMode === 'practice' || state.helpMode === 'dynamic' || (state.helpMode === 'custom' && state.helpAfterMiss !== false);
         shItems.push('Home language: ' + soundHelp.l1 + '. ' + (l1Teaches
           ? 'The home-language sound bridge is on for teaching moments. Change this in step 1.'
-          : 'The home-language sound bridge works with Guided practice and Dynamic practice.'));
+          : 'The home-language sound bridge works with Guided practice and Dynamic check.'));
       }
       // Only a link with a target sound, the script or a home language comes from Results. The hub and About links
       // carry the help alone.
@@ -8273,7 +8372,7 @@
       showReopen(shParts.length ? shFrom + ': ' + shParts.join(' with ') + '.' : shFrom + '.', shItems, null);
     } else if (preselectedActivities.length) {
       var actNames = preselectedActivities.map(function (id) { return core.activityLabel(id); });
-      showReopen((preselectedSource === 'cat' ? 'Pre-selected from Adaptive Word Reading Check: ' : 'Pre-selected from Sound Skills Check: ') + actNames.join(', ') + '.', [], null);
+      showReopen((preselectedSource === 'cat' ? 'Pre-selected from Word Reading Check: ' : 'Pre-selected from Sound Skills Check: ') + actNames.join(', ') + '.', [], null);
     } else if (optionLink.any) {
       // 2026-12-07 (round 4): a link that sets only hidescore, chips or matched.
       showReopen('Pre-selected.', optionLinkItems(optionLink), null);

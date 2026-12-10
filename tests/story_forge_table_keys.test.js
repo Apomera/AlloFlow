@@ -25,11 +25,16 @@ const slug = (v) => (v === '' || v == null)
 function listBlock(name) {
   const m = src.match(new RegExp('const ' + name + ' = \\[([\\s\\S]*?)\\];'));
   if (!m) throw new Error('table not found: ' + name);
-  // label may be single- OR double-quoted, and may itself contain an apostrophe
+  // label may be single- OR double-quoted, and may itself contain an apostrophe.
+  // Since 0a7ad5f051 most rows are `get label() { return _alloE2T("key", "English"); }`;
+  // the English fallback is the table label.
   const out = [];
-  for (const e of m[1].matchAll(/\{ value: '([^']*)',\s*label: (?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g)) {
-    out.push([e[1], (e[2] !== undefined ? e[2] : e[3]).replace(/\\'/g, "'")]);
+  for (const e of m[1].matchAll(/\{ value: '([^']*)',\s*(?:label: (?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")|get label\(\) \{ return _alloE2T\("[^"]+", "((?:[^"\\]|\\.)*)"\); \})/g)) {
+    const raw = e[2] !== undefined ? e[2] : (e[3] !== undefined ? e[3] : e[4]);
+    out.push([e[1], raw.replace(/\\'/g, "'").replace(/\\"/g, '"')]);
   }
+  // every row of the table must be read, in either shape
+  expect(out.length).toBe((m[1].match(/\{ value: /g) || []).length);
   return out;
 }
 

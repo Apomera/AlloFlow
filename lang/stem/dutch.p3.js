@@ -11626,7 +11626,6 @@
       "ships_sunk": "Schepen gezonken",
       "naval_coordinates_work_the_same_way_as": "Marine-coördinaten werken net zo als wiskundige coördinaten. Letter + getal = een punt op het raster.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron is hier!",
       "new_york_ny": "New York, NY",
       "london_uk": "Londen, VK",
       "cairo_egypt": "Caïro, Egypte",

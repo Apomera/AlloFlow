@@ -67,6 +67,7 @@ function AllobotSearchSettings({
       setFailed(false);
     }
   }, [locked]);
+  const helpId = React.useId();
   if (locked) return null;
   const save = patch => {
     if (isLocked()) return;
@@ -87,7 +88,6 @@ function AllobotSearchSettings({
       setSaved(false);
     }
   };
-  const helpId = React.useId();
   const focusBtn = 'min-h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-800 hover:bg-slate-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
   return /*#__PURE__*/React.createElement("section", {
     "aria-label": tx('chat_guide.search_settings', 'Allobot web sources'),

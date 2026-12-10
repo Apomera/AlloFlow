@@ -3,7 +3,7 @@
 import { beforeAll, afterEach, describe, expect, it, vi } from 'vitest';
 import {
   labels, resource, boundaries, loadRealSerializationAndViews,
-  mountBack, assertPrivatePlanningRemoved,
+  mountBack, assertPrivatePlanningRemoved, provenanceLanes,
 } from './helpers/source_provenance_fixture.js';
 
 let views;
@@ -21,7 +21,7 @@ function showsOnlyProvenance(back, expected) {
   for (const value of Object.values(labels)) if (value !== expected) expect(back.textContent).not.toContain(value);
 }
 
-describe.each(['canonical', 'packaged'])('actual compiled glossary provenance (%s)', lane => {
+describe.each(provenanceLanes)('actual compiled glossary provenance (%s)', lane => {
   it.each([
     { kind: 'word-list', label: labels.words },
     { kind: 'blank', label: labels.blank },

@@ -1525,7 +1525,7 @@
     }
     function browserSpeak(text, done) {
       var ttsOff = typeof window !== 'undefined' && ((typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) || (function () { try { return JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }).ttsProvider === 'off'; } catch (_) { return false; } })());
-      if (!text || ttsOff || _ssGlobalMuted() || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') { if (done) done(); return; }
+      if (!text || ttsOff || (typeof _ssGlobalMuted === 'function' && _ssGlobalMuted()) || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') { if (done) done(); return; }
       var utterance = new window.SpeechSynthesisUtterance(text), finished = false;
       utterance.lang = pack.board.locale || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en';
       if (typeof window.__alloVoiceVolume === 'number' && isFinite(window.__alloVoiceVolume)) utterance.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));

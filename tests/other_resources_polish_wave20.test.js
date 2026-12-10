@@ -55,6 +55,9 @@ const NullComponent = () => null;
 const defaultT = (key, opts) => {
   if (opts?.returnObjects && key === 'codenames.adjectives') return ['Brave', 'Curious'];
   if (opts?.returnObjects && key === 'codenames.animals') return ['Otter', 'Falcon'];
+  // 0a7ad5f051 routes the HP valuetext through t(); return the English pack template (ui_strings.js)
+  // so the component's own {cur}/{max}/{pct} fill is what gets checked.
+  if (key === 'quiz.live_student.hp_valuetext') return '{cur} of {max} HP ({pct}%)';
   return key;
 };
 

@@ -16,6 +16,7 @@ import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -519,7 +520,8 @@ describe('Wave 68: CSV formula-injection (including | and leading \\n) and UTF-8
 
     expect(captured).toHaveLength(2);
     expect(captured[0].type).toBe('text/csv;charset=utf-8');
-    expect(captured[0].text.startsWith('\uFEFF--- WORD-LEVEL DATA ---')).toBe(true);
+    // Section headings start with a dash, so they go through the same formula guard as any other cell.
+    expect(captured[0].text.startsWith('\uFEFF"\'--- WORD-LEVEL DATA ---"\n')).toBe(true);
     expect(captured[0].text).toContain('"\'=evil"');
     expect(captured[1].type).toBe('text/csv;charset=utf-8');
     expect(captured[1].text.startsWith('\uFEFFTime,Word,Board\n')).toBe(true);
@@ -585,8 +587,13 @@ describe('Wave 69: SentenceFramesView deselected filtering & assessment rubric g
     expect(teacherHost.textContent).toContain('Prompt Hidden IsSelected');
     expect(teacherHost.textContent).toContain('Prompt Hidden Selected');
 
-    const { host: editHost } = mountComp(SentenceFramesView, baseSfProps({ isEditingScaffolds: true }));
-    expect(editHost.textContent).toContain('Prompt Hidden IsSelected');
+    // Editing shows every prompt to the teacher; an edit flag alone never reveals hidden prompts to a student.
+    const editValues = (node) => node.textContent + [...node.querySelectorAll('textarea, input')].map((n) => n.value).join(' | ');
+    const { host: editHost } = mountComp(SentenceFramesView, baseSfProps({ isTeacherMode: true, isEditingScaffolds: true }));
+    expect(editValues(editHost)).toContain('Prompt Hidden IsSelected');
+    const { host: studentEditHost } = mountComp(SentenceFramesView, baseSfProps({ isEditingScaffolds: true }));
+    expect(editValues(studentEditHost)).toContain('Prompt Alpha');
+    expect(editValues(studentEditHost)).not.toContain('Prompt Hidden IsSelected');
 
     const { host: allHiddenHost } = mountComp(SentenceFramesView, baseSfProps({
       generatedContent: {
@@ -745,7 +752,7 @@ describe('Wave 70: Modal accessibility parity (KokoroOfferModal, XPModal, Global
     ];
     for (const mod of mods) {
       const expected = sha256(resolve(ROOT, mod));
-      for (const mirror of ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']) {
+      for (const mirror of presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'])) {
         expect(sha256(resolve(ROOT, mirror, mod)), `${mirror}/${mod}`).toBe(expected);
       }
     }

@@ -102,7 +102,7 @@ describe('step 2/3: inline parametric diagram renderer (_renderDiagramSvg, canon
   });
   it('validates graphAlt before exposing it', () => {
     expect(vm).toContain('var mathGraphAlt = _mathScalarText(generatedContent.data.graphAlt, 4000)');
-    expect(vm).toContain("aria-label={mathGraphAlt || 'Visual diagram for this problem'}");
+    expect(vm).toContain("aria-label={mathGraphAlt || tr('math.visual_diagram_alt', 'Visual diagram for this problem')}"); // 0a7ad5f051 i18n
   });
   it('returns null for unsupported tools / missing state (caller falls back to the button)', () => {
     expect(render('volume', { dims: { l: 2, w: 2, h: 2 } })).toBeNull();

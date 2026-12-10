@@ -7,7 +7,8 @@ import { JSDOM } from 'jsdom';
 const ROOT = process.cwd();
 
 describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compact Maze Picker', () => {
-  it('groups the Switch maker dropdown into 4 scannable categories across all 22 pages without altering links or heading hierarchy', () => {
+  // 2026-12-10: the 4 categories became 6 subjects, the same subject names the front door (packets.html) uses for its folds.
+  it('groups the All tools dropdown into 6 subject categories across every menu page without altering links or heading hierarchy', () => {
     const htmls = fs.readdirSync(ROOT).filter((f) => /^packets.*\.html$/.test(f)).sort();
     const menuPages = [];
     for (const file of htmls) {
@@ -17,20 +18,68 @@ describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compa
       const doc = new JSDOM(src).window.document;
       const labels = [...doc.querySelectorAll('details.top-menu > nav .top-menu-label')].map((n) => n.textContent.trim());
       expect(labels, file).toEqual([
-        'Core Practice & Checks',
-        'Choice, Reading & STEM',
-        'Access, Life Skills & SEL',
-        'Playlists, Library & Results',
+        'Reading & sounds',
+        'Vocabulary & writing',
+        'Math & STEM',
+        'Life skills, communication & focus',
+        'Packs & playlists',
+        'Results',
       ]);
       // Uses non-heading span elements so heading hierarchy stays untouched
       expect(doc.querySelectorAll('details.top-menu > nav h1, details.top-menu > nav h2, details.top-menu > nav h3, details.top-menu > nav h4')).toHaveLength(0);
     }
     // 2026-11-28: packets-sound-check.html joined (22 -> 23); Waves 66-67 added packets-literacy-cbm.html and packets-compile.html (23 -> 25).
     expect(menuPages.length).toBe(25);
+    // The front door's subject folds carry the same names (Reading & sounds has no fold: all of its tools are goals in the picker;
+    // Results is the front door's own Results section).
+    const door = new JSDOM(fs.readFileSync(path.join(ROOT, 'packets.html'), 'utf8')).window.document;
+    expect([...door.querySelectorAll('.door-folds > details.door-fold:not(.door-voice) > summary > h3')].map((h) => h.textContent))
+      .toEqual(['Vocabulary & writing', 'Math & STEM', 'Life skills, communication & focus', 'Packs & playlists']);
+    // The script's own list (what a visitor sees once the page has run) has the same six names, in the same order.
+    const pageJs = fs.readFileSync(path.join(ROOT, 'packets-page.js'), 'utf8');
+    expect([...pageJs.matchAll(/^\s+label: '([^']+)',$/gm)].map((m) => m[1]))
+      .toEqual(['Reading & sounds', 'Vocabulary & writing', 'Math & STEM', 'Life skills, communication & focus', 'Packs & playlists', 'Results']);
 
     const baseCss = fs.readFileSync(path.join(ROOT, 'packets.css'), 'utf8');
     expect(baseCss).toMatch(/\.top-menu-label\s*\{[^}]*grid-column:\s*1 \/ -1/);
     expect(baseCss).toMatch(/\.top-menu > nav\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+  });
+
+  it('2026-12-10: each subject is a named group for assistive technology, in the static menus and in the one packets-page.js builds', () => {
+    // The subject labels were aria-hidden, which left a screen reader 22 links in one unbroken list. Each subject is now a
+    // role="group" named by its own label; the links are the ones that were there.
+    const check = (doc, file) => {
+      const groups = [...doc.querySelector('details.top-menu > nav').children];
+      expect(groups.length, file).toBeGreaterThanOrEqual(5);
+      for (const group of groups) {
+        expect(group.matches('div.top-menu-group[role="group"]'), file).toBe(true);
+        const label = group.firstElementChild;
+        expect(label.matches('span.top-menu-label'), file).toBe(true);
+        expect(label.hasAttribute('aria-hidden'), file).toBe(false);
+        expect(group.getAttribute('aria-labelledby'), file).toBe(label.id);
+        expect(doc.querySelectorAll('[id="' + label.id + '"]'), file).toHaveLength(1);
+        expect(group.children.length, file).toBeGreaterThan(1);
+        expect([...group.children].slice(1).every((node) => node.matches('a[href]')), file).toBe(true);
+      }
+      return groups.map((group) => group.firstElementChild.textContent);
+    };
+    let pages = 0;
+    for (const file of fs.readdirSync(ROOT).filter((f) => /^packets.*\.html$/.test(f)).sort()) {
+      const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
+      if (!src.includes('class="top-menu"')) continue;
+      pages++;
+      check(new JSDOM(src).window.document, file);
+    }
+    expect(pages).toBe(25);
+    // What a visitor gets once the page has run: all six groups, built the same way, with the page's own link marked.
+    const dom = new JSDOM(fs.readFileSync(path.join(ROOT, 'packets-vocab.html'), 'utf8'), { runScripts: 'outside-only', url: 'https://packets.test/site/packets-vocab.html' });
+    dom.window.eval(fs.readFileSync(path.join(ROOT, 'packets-page.js'), 'utf8'));
+    expect(check(dom.window.document, 'packets-vocab.html, run')).toEqual(['Reading & sounds', 'Vocabulary & writing', 'Math & STEM', 'Life skills, communication & focus', 'Packs & playlists', 'Results']);
+    expect(dom.window.document.querySelectorAll('details.top-menu nav a[href]')).toHaveLength(22);
+    expect([...dom.window.document.querySelectorAll('details.top-menu a[aria-current="page"]')].map((a) => a.textContent)).toEqual(['Vocabulary']);
+    dom.window.close();
+    // The group has no box of its own, so the menu's one or two columns are laid out as before.
+    expect(fs.readFileSync(path.join(ROOT, 'packets.css'), 'utf8')).toContain('.top-menu-group { display: contents; }');
   });
 
   it('streamlines Results "Take it with you" into 4 primary buttons plus a collapsed More exports & backup fold keeping all IDs accessible', () => {

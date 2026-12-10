@@ -9,7 +9,9 @@ const gate = readFileSync(resolve(ROOT, 'desktop/mcp/audit_bundle_dependencies.c
 
 describe('MCPB dependency-audit gate', () => {
   it('is what the release workflow runs, at the high level, against the staged bundle', () => {
-    expect(workflow).toContain('node desktop/mcp/audit_bundle_dependencies.cjs --prefix desktop/dist/mcpb/staging --level high');
+    // 674ad195a5 tightened the gate from --level high to --level low (fails on any advisory).
+    expect(workflow).toContain('node desktop/mcp/audit_bundle_dependencies.cjs --prefix desktop/dist/mcpb/staging --level low');
+    expect(workflow).not.toContain('audit_bundle_dependencies.cjs --prefix desktop/dist/mcpb/staging --level high');
     expect(workflow).not.toMatch(/npm audit --omit=dev --audit-level=high --prefix desktop\/dist\/mcpb\/staging/);
     // The gate must still fail on advisories it has not been told about, and on stale acceptances.
     expect(gate).toContain("not in the allowlist");

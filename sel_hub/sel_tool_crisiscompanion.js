@@ -133,7 +133,7 @@ window.SelHub = window.SelHub || {
     try {
       var lines = [
         'CONFIDENTIAL — Personal Safety Plan (keep private; delete from shared devices after printing)',
-        __alloT('sel.crisiscompanion.ui.my_safety_plan_stanley_brown', 'My safety plan (Stanley-Brown)'),
+        __alloT('sel.crisiscompanion.ui.safety_plan_text_title', 'My safety plan (Stanley-Brown)'),
         ''
       ];
       (steps || []).forEach(function (s) {

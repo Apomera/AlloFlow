@@ -6057,7 +6057,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-drawing",
         "https://apcentral.collegeboard.org/courses/ap-drawing/portfolio"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "u1-n1",
+            "label": "Drawing Guiding Question",
+            "detail": "Open inquiry steering 15 digital images (60% score)."
+          },
+          {
+            "id": "u1-n2",
+            "label": "Thumbnails & Life Studies",
+            "detail": "3-value comps + original direct observation (0 AI/copies)."
+          },
+          {
+            "id": "u1-n3",
+            "label": "Personal Mark Voice",
+            "detail": "Consistent touch evolving across scale, light & media."
+          },
+          {
+            "id": "u1-n4",
+            "label": "Written Evidence (<=1,200c)",
+            "detail": "Links numbered mark/ground revisions directly to inquiry."
+          }
+        ],
+        "edges": [
+          {
+            "from": "u1-n1",
+            "to": "u1-n2",
+            "label": "explored via",
+            "id": "e1"
+          },
+          {
+            "from": "u1-n2",
+            "to": "u1-n3",
+            "label": "shapes authentic",
+            "id": "e2"
+          },
+          {
+            "from": "u1-n3",
+            "to": "u1-n4",
+            "label": "clarified by",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "u1-n1",
+          "u1-n2",
+          "u1-n3",
+          "u1-n4"
+        ],
+        "shortAlt": "Connects open drawing guiding questions, 3-value thumbnail studies, authentic visual voice, <=1,200-character written evidence, and direct observation ethics.",
+        "longDescription": "Connects open drawing guiding questions, 3-value thumbnail studies, authentic visual voice, <=1,200-character written evidence, and direct observation ethics.",
+        "textEquivalent": [
+          "Drawing Guiding Question: Open inquiry steering 15 digital images (60% score).",
+          "Thumbnails & Life Studies: 3-value comps + original direct observation (0 AI/copies).",
+          "Personal Mark Voice: Consistent touch evolving across scale, light & media.",
+          "Written Evidence (<=1,200c): Links numbered mark/ground revisions directly to inquiry.",
+          "Drawing Guiding Question -> Thumbnails & Life Studies: explored via",
+          "Thumbnails & Life Studies -> Personal Mark Voice: shapes authentic",
+          "Personal Mark Voice -> Written Evidence (<=1,200c): clarified by"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-draw-diag-02",
@@ -6109,7 +6176,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://www.nga.gov/collection/drawings.html",
         "https://www.getty.edu/education/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "u2-n1",
+            "label": "Contour & Cross-Contour",
+            "detail": "Interior topography lines map 3-D volume cleanly."
+          },
+          {
+            "id": "u2-n2",
+            "label": "Hatching, Stippling & Weight",
+            "detail": "20-45° oblique passes; thick dark advances, thin recedes."
+          },
+          {
+            "id": "u2-n3",
+            "label": "Gesture & Contrapposto",
+            "detail": "Line of action + shoulder strokes + living weight shift."
+          },
+          {
+            "id": "u2-n4",
+            "label": "Surface Manipulation",
+            "detail": "Subtractive eraser light, sgraffito, impasto & pentimenti."
+          }
+        ],
+        "edges": [
+          {
+            "from": "u2-n1",
+            "to": "u2-n2",
+            "label": "modeled with",
+            "id": "e1"
+          },
+          {
+            "from": "u2-n2",
+            "to": "u2-n3",
+            "label": "energized by",
+            "id": "e2"
+          },
+          {
+            "from": "u2-n3",
+            "to": "u2-n4",
+            "label": "enriched through",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "u2-n1",
+          "u2-n2",
+          "u2-n3",
+          "u2-n4"
+        ],
+        "shortAlt": "Links cross-contour volume mapping, directional hatching/stippling, calligraphic spatial push-pull, dynamic line of action, and subtractive/sgraffito/impasto surface manipulation.",
+        "longDescription": "Links cross-contour volume mapping, directional hatching/stippling, calligraphic spatial push-pull, dynamic line of action, and subtractive/sgraffito/impasto surface manipulation.",
+        "textEquivalent": [
+          "Contour & Cross-Contour: Interior topography lines map 3-D volume cleanly.",
+          "Hatching, Stippling & Weight: 20-45° oblique passes; thick dark advances, thin recedes.",
+          "Gesture & Contrapposto: Line of action + shoulder strokes + living weight shift.",
+          "Surface Manipulation: Subtractive eraser light, sgraffito, impasto & pentimenti.",
+          "Contour & Cross-Contour -> Hatching, Stippling & Weight: modeled with",
+          "Hatching, Stippling & Weight -> Gesture & Contrapposto: energized by",
+          "Gesture & Contrapposto -> Surface Manipulation: enriched through"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-draw-diag-03",
@@ -6161,7 +6295,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://www.metmuseum.org/about-the-met/collection-areas/drawings-and-prints",
         "https://www.getty.edu/education/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "u3-n1",
+            "label": "Light & Shadow Anatomy",
+            "detail": "Highlight, halftone, core, reflected (< halftone), cast, occlusion."
+          },
+          {
+            "id": "u3-n2",
+            "label": "1/2/3-Pt Linear Perspective",
+            "detail": "Horizon = Eye Level; wide off-sheet VPs stop distortion."
+          },
+          {
+            "id": "u3-n3",
+            "label": "Sighting & Foreshortening",
+            "detail": "Locked-arm ratios, plumb checks, T-overlaps & negative shapes."
+          },
+          {
+            "id": "u3-n4",
+            "label": "Atmosphere & Edge Control",
+            "detail": "Crisp focal edges vs. soft turning & lost shadow edges."
+          }
+        ],
+        "edges": [
+          {
+            "from": "u3-n1",
+            "to": "u3-n2",
+            "label": "grounded inside",
+            "id": "e1"
+          },
+          {
+            "from": "u3-n2",
+            "to": "u3-n3",
+            "label": "measured via",
+            "id": "e2"
+          },
+          {
+            "from": "u3-n3",
+            "to": "u3-n4",
+            "label": "focused through",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "u3-n1",
+          "u3-n2",
+          "u3-n3",
+          "u3-n4"
+        ],
+        "shortAlt": "Organizes light-and-shadow anatomy (core, reflected < halftone, occlusion), 1/2/3-point perspective from eye level, locked-arm sighting/foreshortening, and atmospheric lost/found edge hierarchy.",
+        "longDescription": "Organizes light-and-shadow anatomy (core, reflected < halftone, occlusion), 1/2/3-point perspective from eye level, locked-arm sighting/foreshortening, and atmospheric lost/found edge hierarchy.",
+        "textEquivalent": [
+          "Light & Shadow Anatomy: Highlight, halftone, core, reflected (< halftone), cast, occlusion.",
+          "1/2/3-Pt Linear Perspective: Horizon = Eye Level; wide off-sheet VPs stop distortion.",
+          "Sighting & Foreshortening: Locked-arm ratios, plumb checks, T-overlaps & negative shapes.",
+          "Atmosphere & Edge Control: Crisp focal edges vs. soft turning & lost shadow edges.",
+          "Light & Shadow Anatomy -> 1/2/3-Pt Linear Perspective: grounded inside",
+          "1/2/3-Pt Linear Perspective -> Sighting & Foreshortening: measured via",
+          "Sighting & Foreshortening -> Atmosphere & Edge Control: focused through"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-draw-diag-04",
@@ -6213,7 +6414,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://www.metmuseum.org/about-the-met/collection-areas/drawings-and-prints",
         "https://www.nga.gov/collection/drawings.html"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "u4-n1",
+            "label": "Dry & Fluid Media",
+            "detail": "Vine->compressed matte black; waterproof ink + gouache."
+          },
+          {
+            "id": "u4-n2",
+            "label": "Painting as Drawing",
+            "detail": "Glazing, scumbling, alla prima & oil fat-over-lean rule."
+          },
+          {
+            "id": "u4-n3",
+            "label": "Print & Monotype Hybrids",
+            "detail": "Intaglio recessed (drypoint burr) vs. relief raised (mirrored)."
+          },
+          {
+            "id": "u4-n4",
+            "label": "Grounds & Archival Care",
+            "detail": "Hot/cold/rough tooth, 300 gsm cotton rag, toned + glassine."
+          }
+        ],
+        "edges": [
+          {
+            "from": "u4-n1",
+            "to": "u4-n2",
+            "label": "expands into",
+            "id": "e1"
+          },
+          {
+            "from": "u4-n2",
+            "to": "u4-n3",
+            "label": "transfers via",
+            "id": "e2"
+          },
+          {
+            "from": "u4-n3",
+            "to": "u4-n4",
+            "label": "anchored on",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "u4-n1",
+          "u4-n2",
+          "u4-n3",
+          "u4-n4"
+        ],
+        "shortAlt": "Maps graphite vs. vine/compressed charcoal, waterproof ink + watercolor/gouache, oil fat-over-lean glazing/scumbling, intaglio drypoint burr vs. relief linocut, and 300 gsm cotton rag + glassine care.",
+        "longDescription": "Maps graphite vs. vine/compressed charcoal, waterproof ink + watercolor/gouache, oil fat-over-lean glazing/scumbling, intaglio drypoint burr vs. relief linocut, and 300 gsm cotton rag + glassine care.",
+        "textEquivalent": [
+          "Dry & Fluid Media: Vine->compressed matte black; waterproof ink + gouache.",
+          "Painting as Drawing: Glazing, scumbling, alla prima & oil fat-over-lean rule.",
+          "Print & Monotype Hybrids: Intaglio recessed (drypoint burr) vs. relief raised (mirrored).",
+          "Grounds & Archival Care: Hot/cold/rough tooth, 300 gsm cotton rag, toned + glassine.",
+          "Dry & Fluid Media -> Painting as Drawing: expands into",
+          "Painting as Drawing -> Print & Monotype Hybrids: transfers via",
+          "Print & Monotype Hybrids -> Grounds & Archival Care: anchored on"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-draw-diag-05",
@@ -6265,7 +6533,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-drawing/portfolio",
         "https://apcentral.collegeboard.org/courses/ap-drawing"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "u5-n1",
+            "label": "Value & Mirror Diagnostics",
+            "detail": "10-ft squint, mirror flip, and grayscale value audit."
+          },
+          {
+            "id": "u5-n2",
+            "label": "Targeted Drawing Revision",
+            "detail": "Deepen occlusion darks, soften rear edges, refine crop."
+          },
+          {
+            "id": "u5-n3",
+            "label": "5 Physical Works (<=18×24\")",
+            "detail": "Mailed flat (40% score) + glassine + digital companion."
+          },
+          {
+            "id": "u5-n4",
+            "label": "H×W & <=100c Commentary",
+            "detail": "Drawing M-P-I synthesis in crisp technical terms."
+          }
+        ],
+        "edges": [
+          {
+            "from": "u5-n1",
+            "to": "u5-n2",
+            "label": "guides focused",
+            "id": "e1"
+          },
+          {
+            "from": "u5-n2",
+            "to": "u5-n3",
+            "label": "curated into",
+            "id": "e2"
+          },
+          {
+            "from": "u5-n3",
+            "to": "u5-n4",
+            "label": "documented via",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "u5-n1",
+          "u5-n2",
+          "u5-n3",
+          "u5-n4"
+        ],
+        "shortAlt": "Connects squint/mirror/grayscale diagnostics and targeted edge-value revision with 5 mailed physical Selected Works (<=18×24 in, no glass/stretchers) and crisp <=100c metadata.",
+        "longDescription": "Connects squint/mirror/grayscale diagnostics and targeted edge-value revision with 5 mailed physical Selected Works (<=18×24 in, no glass/stretchers) and crisp <=100c metadata.",
+        "textEquivalent": [
+          "Value & Mirror Diagnostics: 10-ft squint, mirror flip, and grayscale value audit.",
+          "Targeted Drawing Revision: Deepen occlusion darks, soften rear edges, refine crop.",
+          "5 Physical Works (<=18×24\"): Mailed flat (40% score) + glassine + digital companion.",
+          "H×W & <=100c Commentary: Drawing M-P-I synthesis in crisp technical terms.",
+          "Value & Mirror Diagnostics -> Targeted Drawing Revision: guides focused",
+          "Targeted Drawing Revision -> 5 Physical Works (<=18×24\"): curated into",
+          "5 Physical Works (<=18×24\") -> H×W & <=100c Commentary: documented via"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     }
   ],
   "diagramPlacements": [
@@ -6428,7 +6763,36 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-drawing",
         "https://apcentral.collegeboard.org/courses/ap-drawing/portfolio"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ap drawing sustained investigation"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-draw-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-draw-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation in Drawing — Inquiry, Sketchbook Research & Visual Voice",
+            "domainId": "ap-draw-u1",
+            "sectionId": "ap-draw-ch-01-sec-01",
+            "sectionHeading": "1.1-1.2 Inquiry-Driven Drawing Questions, 15-Image Scope & Sketchbook/Thumbnail Studies",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-draw-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation in Drawing — Inquiry, Sketchbook Research & Visual Voice",
+            "domainId": "ap-draw-u1",
+            "sectionId": "ap-draw-ch-01-sec-02",
+            "sectionHeading": "1.3 Written Evidence Strategy Within the 1,200-Character Drawing Budget",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-draw-gloss-02",
@@ -6452,7 +6816,62 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-drawing",
         "https://apcentral.collegeboard.org/courses/ap-drawing/portfolio"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "drawing issues"
+        ],
+        "occurrenceCount": 8,
+        "chapterIds": [
+          "ap-draw-ch-01",
+          "ap-draw-ch-04",
+          "ap-draw-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-draw-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation in Drawing — Inquiry, Sketchbook Research & Visual Voice",
+            "domainId": "ap-draw-u1",
+            "sectionId": "ap-draw-ch-01-sec-01",
+            "sectionHeading": "1.1-1.2 Inquiry-Driven Drawing Questions, 15-Image Scope & Sketchbook/Thumbnail Studies",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-draw-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation in Drawing — Inquiry, Sketchbook Research & Visual Voice",
+            "domainId": "ap-draw-u1",
+            "sectionId": "ap-draw-ch-01-sec-02",
+            "sectionHeading": "1.3 Written Evidence Strategy Within the 1,200-Character Drawing Budget",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-draw-ch-04",
+            "chapterTitle": "Unit 4: Drawing & Painting Media, Grounds & Material Synthesis",
+            "domainId": "ap-draw-u4",
+            "sectionId": "ap-draw-ch-04-sec-02",
+            "sectionHeading": "4.3 Painting as Drawing Issues (Oil, Acrylic, Glazing, Alla Prima & Fat-Over-Lean)",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-draw-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & Drawing Selected Works Curation",
+            "domainId": "ap-draw-u5",
+            "sectionId": "ap-draw-ch-05-sec-01",
+            "sectionHeading": "5.1-5.2 Drawing Selected Works (5 Physical Works <= 18×24 in) & Drawing M-P-I Synthesis",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-draw-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & Drawing Selected Works Curation",
+            "domainId": "ap-draw-u5",
+            "sectionId": "ap-draw-ch-05-sec-02",
+            "sectionHeading": "5.3 AP Drawing Rubric Criteria & Distinguishing AP Drawing from AP 2-D Art and Design",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-draw-gloss-04",
@@ -6464,7 +6883,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-drawing",
         "https://apcentral.collegeboard.org/courses/ap-drawing/portfolio"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "visual voice"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-draw-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-draw-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation in Drawing — Inquiry, Sketchbook Research & Visual Voice",
+            "domainId": "ap-draw-u1",
+            "sectionId": "ap-draw-ch-01-sec-03",
+            "sectionHeading": "1.4 Developing a Cohesive Personal Visual Voice Across an Evolving Series",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-draw-gloss-05",
@@ -6476,7 +6916,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-drawing",
         "https://apcentral.collegeboard.org/courses/ap-drawing/portfolio"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "direct life observation"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-draw-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-draw-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation in Drawing — Inquiry, Sketchbook Research & Visual Voice",
+            "domainId": "ap-draw-u1",
+            "sectionId": "ap-draw-ch-01-sec-04",
+            "sectionHeading": "1.5 Direct Life Observation, Reference Photography & Attribution Ethics in Drawing",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-draw-gloss-06",
@@ -6500,7 +6961,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://www.nga.gov/collection/drawings.html",
         "https://www.getty.edu/education/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cross-contour line"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-draw-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-draw-ch-02",
+            "chapterTitle": "Unit 2: Mark-Making, Line Quality, Gesture & Expressive Touch",
+            "domainId": "ap-draw-u2",
+            "sectionId": "ap-draw-ch-02-sec-01",
+            "sectionHeading": "2.1-2.2 Contour/Cross-Contour Mapping & Hatching, Stippling and Scumbling Economy",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-draw-gloss-08",
@@ -6512,7 +6994,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://www.nga.gov/collection/drawings.html",
         "https://www.getty.edu/education/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "directional cross-hatching"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-draw-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-draw-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & Drawing Selected Works Curation",
+            "domainId": "ap-draw-u5",
+            "sectionId": "ap-draw-ch-05-sec-04",
+            "sectionHeading": "5.5 Written Commentary Precision: H×W Dimensions, Materials, Processes & Ideas (<=100c)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-draw-gloss-09",
@@ -6572,7 +7075,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://www.metmuseum.org/about-the-met/collection-areas/drawings-and-prints",
         "https://www.getty.edu/education/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "chiaroscuro & tenebrism"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-draw-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-draw-ch-03",
+            "chapterTitle": "Unit 3: Light, Shade, Form Modeling & Spatial Illusion",
+            "domainId": "ap-draw-u3",
+            "sectionId": "ap-draw-ch-03-sec-01",
+            "sectionHeading": "3.1-3.2 Value Scales, Chiaroscuro/Tenebrism & Full Light-and-Shadow Anatomy",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-draw-gloss-14",
@@ -6584,7 +7108,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://www.metmuseum.org/about-the-met/collection-areas/drawings-and-prints",
         "https://www.getty.edu/education/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "core shadow vs. occlusion shadow",
+          "core shadow",
+          "occlusion shadow"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-draw-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-draw-ch-03",
+            "chapterTitle": "Unit 3: Light, Shade, Form Modeling & Spatial Illusion",
+            "domainId": "ap-draw-u3",
+            "sectionId": "ap-draw-ch-03-sec-01",
+            "sectionHeading": "3.1-3.2 Value Scales, Chiaroscuro/Tenebrism & Full Light-and-Shadow Anatomy",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-draw-gloss-15",
@@ -6608,7 +7155,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://www.metmuseum.org/about-the-met/collection-areas/drawings-and-prints",
         "https://www.getty.edu/education/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "horizon line (eye level)",
+          "horizon line",
+          "eye level"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-draw-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-draw-ch-03",
+            "chapterTitle": "Unit 3: Light, Shade, Form Modeling & Spatial Illusion",
+            "domainId": "ap-draw-u3",
+            "sectionId": "ap-draw-ch-03-sec-02",
+            "sectionHeading": "3.3 Linear Perspective (1-Point, 2-Point, 3-Point), Eye Level & Vanishing Points",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-draw-gloss-17",
@@ -6644,7 +7214,48 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://www.metmuseum.org/about-the-met/collection-areas/drawings-and-prints",
         "https://www.nga.gov/collection/drawings.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "vine vs. compressed charcoal",
+          "vine",
+          "compressed charcoal"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-draw-ch-02",
+          "ap-draw-ch-04",
+          "ap-draw-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-draw-ch-02",
+            "chapterTitle": "Unit 2: Mark-Making, Line Quality, Gesture & Expressive Touch",
+            "domainId": "ap-draw-u2",
+            "sectionId": "ap-draw-ch-02-sec-04",
+            "sectionHeading": "2.5 Tactile Surface Manipulation, Impasto, Sgraffito & Subtractive Drawing",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-draw-ch-04",
+            "chapterTitle": "Unit 4: Drawing & Painting Media, Grounds & Material Synthesis",
+            "domainId": "ap-draw-u4",
+            "sectionId": "ap-draw-ch-04-sec-01",
+            "sectionHeading": "4.1-4.2 Dry Media (Graphite, Charcoal, Conté, Pastel) & Fluid Ink/Watercolor/Gouache",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-draw-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & Drawing Selected Works Curation",
+            "domainId": "ap-draw-u5",
+            "sectionId": "ap-draw-ch-05-sec-04",
+            "sectionHeading": "5.5 Written Commentary Precision: H×W Dimensions, Materials, Processes & Ideas (<=100c)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-draw-gloss-20",
@@ -6680,7 +7291,47 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://www.metmuseum.org/about-the-met/collection-areas/drawings-and-prints",
         "https://www.nga.gov/collection/drawings.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "glazing vs. scumbling",
+          "glazing",
+          "scumbling"
+        ],
+        "occurrenceCount": 8,
+        "chapterIds": [
+          "ap-draw-ch-02",
+          "ap-draw-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-draw-ch-02",
+            "chapterTitle": "Unit 2: Mark-Making, Line Quality, Gesture & Expressive Touch",
+            "domainId": "ap-draw-u2",
+            "sectionId": "ap-draw-ch-02-sec-01",
+            "sectionHeading": "2.1-2.2 Contour/Cross-Contour Mapping & Hatching, Stippling and Scumbling Economy",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "ap-draw-ch-04",
+            "chapterTitle": "Unit 4: Drawing & Painting Media, Grounds & Material Synthesis",
+            "domainId": "ap-draw-u4",
+            "sectionId": "ap-draw-ch-04-sec-01",
+            "sectionHeading": "4.1-4.2 Dry Media (Graphite, Charcoal, Conté, Pastel) & Fluid Ink/Watercolor/Gouache",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-draw-ch-04",
+            "chapterTitle": "Unit 4: Drawing & Painting Media, Grounds & Material Synthesis",
+            "domainId": "ap-draw-u4",
+            "sectionId": "ap-draw-ch-04-sec-02",
+            "sectionHeading": "4.3 Painting as Drawing Issues (Oil, Acrylic, Glazing, Alla Prima & Fat-Over-Lean)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-draw-gloss-23",
@@ -6728,7 +7379,97 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-drawing/portfolio",
         "https://apcentral.collegeboard.org/courses/ap-drawing"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ap drawing vs. ap 2-d boundary",
+          "ap drawing",
+          "ap 2-d boundary"
+        ],
+        "occurrenceCount": 18,
+        "chapterIds": [
+          "ap-draw-ch-01",
+          "ap-draw-ch-02",
+          "ap-draw-ch-04",
+          "ap-draw-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-draw-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation in Drawing — Inquiry, Sketchbook Research & Visual Voice",
+            "domainId": "ap-draw-u1",
+            "sectionId": "ap-draw-ch-01-sec-01",
+            "sectionHeading": "1.1-1.2 Inquiry-Driven Drawing Questions, 15-Image Scope & Sketchbook/Thumbnail Studies",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-draw-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation in Drawing — Inquiry, Sketchbook Research & Visual Voice",
+            "domainId": "ap-draw-u1",
+            "sectionId": "ap-draw-ch-01-sec-02",
+            "sectionHeading": "1.3 Written Evidence Strategy Within the 1,200-Character Drawing Budget",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-draw-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation in Drawing — Inquiry, Sketchbook Research & Visual Voice",
+            "domainId": "ap-draw-u1",
+            "sectionId": "ap-draw-ch-01-sec-04",
+            "sectionHeading": "1.5 Direct Life Observation, Reference Photography & Attribution Ethics in Drawing",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-draw-ch-02",
+            "chapterTitle": "Unit 2: Mark-Making, Line Quality, Gesture & Expressive Touch",
+            "domainId": "ap-draw-u2",
+            "sectionId": "ap-draw-ch-02-sec-04",
+            "sectionHeading": "2.5 Tactile Surface Manipulation, Impasto, Sgraffito & Subtractive Drawing",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-draw-ch-04",
+            "chapterTitle": "Unit 4: Drawing & Painting Media, Grounds & Material Synthesis",
+            "domainId": "ap-draw-u4",
+            "sectionId": "ap-draw-ch-04-sec-02",
+            "sectionHeading": "4.3 Painting as Drawing Issues (Oil, Acrylic, Glazing, Alla Prima & Fat-Over-Lean)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-draw-ch-04",
+            "chapterTitle": "Unit 4: Drawing & Painting Media, Grounds & Material Synthesis",
+            "domainId": "ap-draw-u4",
+            "sectionId": "ap-draw-ch-04-sec-03",
+            "sectionHeading": "4.4 Printmaking & Hybrid Drawing Processes (Drypoint, Etching, Linocut & Monotype)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-draw-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & Drawing Selected Works Curation",
+            "domainId": "ap-draw-u5",
+            "sectionId": "ap-draw-ch-05-sec-01",
+            "sectionHeading": "5.1-5.2 Drawing Selected Works (5 Physical Works <= 18×24 in) & Drawing M-P-I Synthesis",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-draw-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & Drawing Selected Works Curation",
+            "domainId": "ap-draw-u5",
+            "sectionId": "ap-draw-ch-05-sec-02",
+            "sectionHeading": "5.3 AP Drawing Rubric Criteria & Distinguishing AP Drawing from AP 2-D Art and Design",
+            "occurrences": 10
+          },
+          {
+            "chapterId": "ap-draw-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & Drawing Selected Works Curation",
+            "domainId": "ap-draw-u5",
+            "sectionId": "ap-draw-ch-05-sec-04",
+            "sectionHeading": "5.5 Written Commentary Precision: H×W Dimensions, Materials, Processes & Ideas (<=100c)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-draw-gloss-27",

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -128,7 +129,7 @@ describe('Export Parity Wave 29 (Phase 15) — DAISY DTBook Parity, CommonMark C
 
     for (const rel of ['view_pdf_audit_module.js', 'document_narration_text_module.js', 'apps_script/school_rewards/Portal.html']) {
       const rootHash = sha256(rel);
-      for (const prefix of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+      for (const prefix of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
         expect(sha256(`${prefix}/${rel}`), `${prefix}/${rel} must match root SHA-256`).toBe(rootHash);
       }
     }

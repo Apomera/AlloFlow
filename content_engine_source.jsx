@@ -754,11 +754,15 @@ var createContentEngine = function(deps) {
     var metadata = metadataWithGroundingTextParts(result);
     return processGrounding(rawText, metadata, 'Links Only', Boolean(isJson), false, result && result.textParts);
   };
+  // The writer may cite the brief itself ("[Research Brief]") for a fact no
+  // web source backs. The brief is not a source, so drop the label.
+  var RESEARCH_BRIEF_TAG_RE = /[ \t]*[\[(][ \t]*(?:the[ \t]+)?research[ \t]+brief[ \t]*[\])]/gi;
   // Grounding offsets refer to the untouched model response. Remove transient
   // prompt placeholders only after processGrounding has anchored its supports.
   var cleanPostGroundingPlaceholders = function(value) {
     return String(value || '')
       .replace(/\[cite:\s*[^\]]*\]\.?\s*/gi, '')
+      .replace(RESEARCH_BRIEF_TAG_RE, '')
       .replace(/,?\s*\d+\s+in\s+step\s+\d+/gi, '');
   };
   // A no-search fallback has no source ledger. Strip any source-shaped output
@@ -778,6 +782,7 @@ var createContentEngine = function(deps) {
       .replace(/⁽[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾/g, '')
       .replace(/\[?Sources?\s+\d+(?:\s*(?:,|and)\s*\d+)*\]?/gi, '')
       .replace(/\[\d+(?:\s*(?:,|and)\s*\d+)*\]/g, '')
+      .replace(RESEARCH_BRIEF_TAG_RE, '')
       .replace(/https?:\/\/[^\s<>\[\]'\"]+/gi, '')
       .replace(/[ \t]{2,}/g, ' ')
       .replace(/[ \t]+([.,;:!?])/g, '$1')
@@ -3156,7 +3161,7 @@ FALLBACK MODE: Web search is unavailable. Do not invent citations, URLs, source 
         img.src = safeImgUrl;
     };
     if (_vpPanels.length > 0) {
-        const labelsHidden = Boolean(document.querySelector('[data-labels-hidden]')) || (_annos.challengeActive === true && !isTeacherMode);
+        const labelsHidden = Boolean(document.querySelector('[data-labels-hidden]')) || (_annos.challengeActive === true && !_s().isTeacherMode);
         const order = (Array.isArray(_annos.panelOrder) && _annos.panelOrder.length === _vpPanels.length)
             ? _annos.panelOrder
             : _vpPanels.map((_, i) => i);

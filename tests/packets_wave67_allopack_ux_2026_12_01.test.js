@@ -230,7 +230,8 @@ describe('Wave 67 — Read-Along Starters, Grade 6-8 ORF, Social Studies Filter 
 describe('Wave 67 — 10-Language Bilingual Bridge, Extended Results Strands & Closed-Loop Follow-Up', () => {
   it('aligns all 10 home-language packs with packets_l1_phonology.js including RTL Farsi/Dari (fa)', () => {
     const l1Codes = L1.LANGUAGES.map((l) => l.code).sort();
-    expect(SB.SUPPORTED_LANGUAGES.slice().sort()).toEqual(l1Codes);
+    // 2026-12-09: Lingala, Kinyarwanda, Kirundi and Pashto are written packs with no phonology notes yet; every phonology language still has a pack.
+    expect(SB.SUPPORTED_LANGUAGES.filter((c) => !['ln', 'rw', 'rn', 'ps'].includes(c)).sort()).toEqual(l1Codes);
     expect(SB.LANGUAGES.fa.dir).toBe('rtl');
     expect(SB.LANGUAGES.so.dir).toBe('ltr');
     expect(SB.LANGUAGES.ht.dir).toBe('ltr');

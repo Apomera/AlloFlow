@@ -88,6 +88,7 @@ module.exports = {
       return out;
     };
     var lastSubmitted = null;
+    var told = false; // the feedback line of this answer says the word
     var before = '';
     var inputId = 'bee-' + String(item.id || 'x').replace(/[^a-z0-9-]/gi, '');
     var input = ctx.el('input', { id: inputId, type: 'text', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'none', spellcheck: 'false',
@@ -160,6 +161,7 @@ module.exports = {
       if (answer === lastSubmitted) { ctx.announce(L.spelling_bee_same); return; }
       lastSubmitted = answer;
       // wsSpellSame: a word with a fixed slot is judged on its letters.
+      told = true;
       ctx.answer(answer, hasFixed ? own(answer) === own(word) : answer === word.trim().toLowerCase(), {
         correctText: ctx.fmt(L.spelling_bee_correct, { word: written }),
         missedText: ctx.fmt(L.spelling_bee_missed, { word: written }),
@@ -237,7 +239,7 @@ module.exports = {
         input.setAttribute('readonly', '');
         input.setAttribute('aria-readonly', 'true');
         [checkBtn, firstBtn, moreBtn, deleteKey, clearKey].concat(letterKeys).forEach(function (b) { b.setAttribute('aria-disabled', 'true'); });
-        answerLine.hidden = false;
+        answerLine.hidden = told;
       },
     };
   },

@@ -36,6 +36,7 @@ describe('STEM plugin fallback allowlist', () => {
       // area (fixed Jul 5 2026 by adding it to _pluginOnlyTools). Now enforced.
       'forge', // Tool Forge lives behind teacher-gated custom handling
       'myTool', // Tool Forge example/template registration
+      'safeDemo', // Tool Forge bench preset snippet (a string in stem_tool_forge.js, 674ad195a5)
     ]);
     const required = [...registered.keys()]
       .filter((id) => !intentionalNonFallback.has(id))

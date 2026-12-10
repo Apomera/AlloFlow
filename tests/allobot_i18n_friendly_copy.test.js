@@ -44,12 +44,21 @@ describe('AlloBot friendly-copy translation contract', () => {
 
     const locales = readdirSync(LOCALES).filter((name) => name.endsWith('.js')).sort();
     expect(locales).toHaveLength(63);
+    // 75502ef63b split each pack into a core file plus lazy STEAM Lab shards (lang/stem/<pack>.pN.js);
+    // this key now lives in exactly one shard, so the core pack and its shards are checked together.
+    const shardNames = readdirSync(resolve(LOCALES, 'stem'));
     for (const name of locales) {
       const rootText = readJson(resolve(LOCALES, name));
       expect(readJson(resolve(LOCALE_MIRRORS, name)), name).toBe(rootText);
-      expectCanonicalCopySource(rootText, name);
-      const rootPack = JSON.parse(rootText);
-      const value = findValue(rootPack);
+      const shards = shardNames.filter((shard) => shard.startsWith(name.replace(/\.js$/, '.p')) && /\.p\d+\.js$/.test(shard)).sort();
+      expect(shards.length, name).toBeGreaterThan(0);
+      const shardTexts = shards.map((shard) => {
+        const text = readJson(resolve(LOCALES, 'stem', shard));
+        expect(readJson(resolve(LOCALE_MIRRORS, 'stem', shard)), shard).toBe(text);
+        return text;
+      });
+      expectCanonicalCopySource([rootText, ...shardTexts].join('\n'), name);
+      const value = [rootText, ...shardTexts].map((text) => findValue(JSON.parse(text))).find((found) => found !== undefined);
       expect(value, name).toEqual(expect.any(String));
       expect(value.trim(), name).not.toBe('');
       expect(value, name).not.toContain('AlloBot');

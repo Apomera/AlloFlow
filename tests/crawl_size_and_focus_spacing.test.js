@@ -399,7 +399,7 @@ describe('Main App: Focus Mode multi-word spacing & Cinematic Crawl text size', 
     const stylesMod = readFileSync(resolve(process.cwd(), 'app_styles_module.js'), 'utf8');
     expect(stylesMod).toContain('[role="dialog"]:not([data-immersive-reader="true"])');
     expect(stylesMod).toContain('[role="dialog"][aria-modal="true"]:not([data-immersive-reader="true"])');
-    expect(stylesMod).toContain(':where(button, [role="button"]):not([data-immersive-word]):not([data-karaoke-sentence]):not(#focus-reader-stage):not(#perspective-crawl-stage)');
+    expect(stylesMod).toContain(':where(button, [role="button"]):where(:not([data-immersive-word], [data-karaoke-sentence], #focus-reader-stage, #perspective-crawl-stage))');
 
     // 4. Sentence Stepper strips markdown symbols, syncs highlighted sentences, resolves shared Read-Aloud audio, and captures generated TTS for reuse
     for (const hostRel of ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx']) {

@@ -84,7 +84,8 @@ describe('Typing Practice goal form accessibility and data safety', () => {
   });
 
   it('validates imports before confirmation and announces file operations', () => {
-    const profileStart = source.indexOf("var parsed = JSON.parse(ev.target.result);");
+    // The import parse now drops __proto__/constructor/prototype keys with a reviver.
+    const profileStart = source.indexOf("var parsed = JSON.parse(ev.target.result, function(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });");
     const validation = source.indexOf('typingPracticeImportedIepGoal(parsed.iepGoal)', profileStart);
     const confirmation = source.indexOf("askTypingPracticeConfirmation('Current accommodations", profileStart);
     const apply = source.indexOf('updMulti(updates);', confirmation);

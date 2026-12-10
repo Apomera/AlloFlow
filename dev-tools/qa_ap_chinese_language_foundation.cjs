@@ -497,6 +497,7 @@ function main() {
       status: findings.some((f) => f.signal === id && f.severity === 'hard') ? 'fail' : 'pass',
     })),
     findings,
+    blueprintCoverage: blueprintCore,
     deploymentParity: deployParity,
     assets: {
       pack: { path: 'test_prep/ap_chinese_language_foundation_pilot.json', sha256: packAsset.sha256, bytes: packAsset.bytes.length },

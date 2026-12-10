@@ -22027,7 +22027,6 @@
       "ships_sunk": "击沉船数",
       "naval_coordinates_work_the_same_way_as": "海军坐标与数学坐标的工作方式相同。字母 + 数字 = 格子上的一个点。",
       "portland_me": "波特兰，ME",
-      "aaron_is_here": "亚伦在这里！",
       "new_york_ny": "纽约，NY",
       "london_uk": "伦敦，英国",
       "cairo_egypt": "开罗，埃及",

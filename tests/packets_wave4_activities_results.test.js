@@ -287,28 +287,30 @@ describe('Wave 4 Results Dashboard', () => {
     // 2026-11-24: Switch maker unified across all 18 Packets makers/libraries (adding the 10 zero-AI expansion pages).
     // 2026-12-07: 21 links since 2026-11-29: Sound Skills Check, Word Reading CAT and Collect by sealed QR were added,
     // and two were renamed (Maze Reading, STEM quick checks).
+    // 2026-12-10: the same 21 links, now in subject order (reading, vocabulary and writing, math and STEM, life skills, packs, results),
+    // preserving the 2026-12-09 plain-language names.
     expect(menuLinks).toEqual([
-      ['packets-make.html', 'Word Sounds'],
+      ['packets-make.html', 'Phonics & Sounds'],
       ['packets-sound-check.html', 'Sound Skills Check'],
-      ['packets-cat.html', 'Word Reading CAT'],
+      ['packets-cat.html', 'Word Reading Check'],
+      ['packets-symbol-runner.html', 'Quick Naming'],
+      ['packets-maze.html', 'Maze Reading'],
+      ['packets-read-along.html', 'Read-Along'],
       ['packets-vocab.html', 'Vocabulary'],
+      ['packets-choice.html', 'Choice, Sort & Write'],
+      ['packets-present-export.html', 'Present & print'],
       ['packets-math-practice.html', 'Math Fact Practice'],
       ['packets-check.html', 'Math Check'],
-      ['packets-read-along.html', 'Read-Along'],
-      ['packets-symbol-runner.html', 'Symbol Runner'],
-      ['packets-choice.html', 'Choice, Sort & Write'],
-      ['packets-maze.html', 'Maze Reading'],
       ['packets-manipulatives.html', 'Visual Math Manipulatives'],
       ['packets-stem-lab.html', 'STEM quick checks'],
       ['packets-life-skills.html', 'Life Skills & Transition'],
       ['packets-aac.html', 'AAC Boards'],
-      ['packets-sel.html', 'Focus & UDL Toolkits'],
-      ['packets-playlist.html', 'Unit Playlists'],
+      ['packets-sel.html', 'Focus & Calm-Down Tools'],
       ['packets-packs.html', 'Starter Pack Library'],
-      ['packets-compile.html', 'Compile Activity'],
-      ['packets-present-export.html', 'Present & print'],
+      ['packets-playlist.html', 'Unit Playlists'],
+      ['packets-compile.html', 'Bring In from AlloFlow'],
       ['packets-results.html', 'Add up results'],
-      ['packets-qr.html#scan', 'Collect by sealed QR'],
+      ['packets-qr.html#scan', 'Collect results by QR code'],
     ]);
     const css = read('packets-results.css');
     expect(css.slice(css.indexOf('@media print'))).toMatch(/\.check-missed-fold > summary/);
@@ -783,7 +785,8 @@ describe('Wave 4 Specialized Adapters', () => {
       loader,
     }).html;
     // Re-pinned 2026-11-26 (Wave K) from 232000 (248,346 B): Waves A–J added Switch auto-scan, Audio speed (0.75x), Keyboard shortcuts, and Read Aloud to the shared packet shell.
-    expect(Buffer.byteLength(mcHtml, 'utf8')).toBeLessThan(258000);
+    // Re-pinned 2026-12-09 from 258000 (302,518 B): growth from the 12-02 to 12-07 releases (over the old cap on CI too) plus about 7-8 KB of 12-08/09 Packets loader work.
+    expect(Buffer.byteLength(mcHtml, 'utf8')).toBeLessThan(315000);
     expect(MP.lessonFromMathPractice({ loader, mode: 'ccc', factSet: 'mul-7' }).blocks[0].activity).toBe('math_ccc');
   });
 });

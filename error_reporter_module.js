@@ -397,7 +397,7 @@ function _alloS2T(key, fallback, params) {
         return true;
       }).slice(-MAX_BUFFERED).map(function (entry) {
         var clean = sanitizeDiagnosticValue(entry);
-        clean.level = clean.level === 'warn' ? 'warn' : 'error';
+        clean.level = clean.level === 'warn' || clean.level === 'info' ? clean.level : 'error';
         clean.message = String(clean.message || '').slice(0, 2000);
         clean.stack = clean.stack ? String(clean.stack).slice(0, 2000) : '';
         clean.source = clean.source ? String(clean.source).slice(0, 200) : '';
@@ -436,7 +436,8 @@ function _alloS2T(key, fallback, params) {
     isRecording = true;
     try {
       if (shouldIgnore(message)) return;
-      var normLevel = level === 'warn' ? 'warn' : 'error';
+      // 'info' (e.g. a slow module that recovered) is logged but never counts toward the red badge.
+      var normLevel = level === 'warn' || level === 'info' ? level : 'error';
       var msg = redactSecrets(String(message || '')).slice(0, 2000);
       // Coalesce a repeat of the most recent entry (same level + message) into a count rather than
       // flooding the log, the badge, and the 50-slot buffer — e.g. a recurring 401 auth error that
@@ -454,7 +455,7 @@ function _alloS2T(key, fallback, params) {
       }
       var entry = {
         ts: new Date().toISOString(),
-        level: normLevel,                                // 'error' | 'warn'
+        level: normLevel,                                // 'error' | 'warn' | 'info'
         message: msg,
         stack: stack ? redactSecrets(String(stack)).slice(0, 2000) : '',
         source: source ? redactSecrets(String(source)).slice(0, 200) : '',
@@ -1097,11 +1098,11 @@ function _alloS2T(key, fallback, params) {
   }
 
   function logEntryHtml(e, idx) {
-    var level = e && e.level === 'warn' ? 'warn' : 'error';
+    var level = e && (e.level === 'warn' || e.level === 'info') ? e.level : 'error';
     var count = Math.max(1, Math.floor(Number(e && e.count) || 1));
-    var color = level === 'error' ? '#b91c1c' : '#92400e';
-    var bg = level === 'error' ? '#fef2f2' : '#fffbeb';
-    var border = level === 'error' ? '#fecaca' : '#fde68a';
+    var color = level === 'error' ? '#b91c1c' : level === 'info' ? '#1e40af' : '#92400e';
+    var bg = level === 'error' ? '#fef2f2' : level === 'info' ? '#eff6ff' : '#fffbeb';
+    var border = level === 'error' ? '#fecaca' : level === 'info' ? '#bfdbfe' : '#fde68a';
     var loc = (e && e.source && e.line) ? ('  ' + e.source + ':' + (Math.max(0, Math.floor(Number(e.line) || 0))) + ':' + (Math.max(0, Math.floor(Number(e.column) || 0)))) : '';
     return '<article style="background:' + bg + ';border:1px solid ' + border + ';border-radius:8px;padding:8px 10px;margin-bottom:6px;">' +
       '<header style="display:flex;align-items:center;gap:8px;margin-bottom:4px;font:700 10px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:0.06em;color:' + color + ';">' +

@@ -20,7 +20,9 @@ function countBy(values, selector) {
 }
 
 describe('AP Calculus AB foundation pilot', () => {
-  it('stays an unreleased 160-item expanded internal preview', () => {
+  // 7a763f7390 expanded the preview from 160 to 400 items (80 five-item sections, 50 per unit);
+  // the bound QA report, routes and diagnostics were regenerated with it.
+  it('stays an unreleased 400-item expanded internal preview', () => {
     expect(pack).toMatchObject({
       schemaVersion: 1,
       id: 'ap-calculus-ab-foundation-pilot',
@@ -33,9 +35,9 @@ describe('AP Calculus AB foundation pilot', () => {
       calibrated: false,
       itemSchemaVersion: 2,
     });
-    expect(pack.items).toHaveLength(160);
+    expect(pack.items).toHaveLength(400);
     expect(pack.domains).toHaveLength(8);
-    expect(pack.sections).toHaveLength(32);
+    expect(pack.sections).toHaveLength(80);
     expect(pack.sections.every((section) => section.itemIds.length === 5)).toBe(true);
   });
 
@@ -54,19 +56,19 @@ describe('AP Calculus AB foundation pilot', () => {
     expect(pack.capabilities.limitations.join(' ')).toContain('not a complete AP Calculus AB exam simulation');
   });
 
-  it('balances twenty items per unit and routes selected topic IDs at depth', () => {
+  it('balances fifty items per unit and routes selected topic IDs at depth', () => {
     const unitCounts = countBy(pack.items, (item) => item.domainId);
-    expect(Object.values(unitCounts)).toEqual([20, 20, 20, 20, 20, 20, 20, 20]);
+    expect(Object.values(unitCounts)).toEqual([50, 50, 50, 50, 50, 50, 50, 50]);
     const selectedTopics = pack.blueprint.selectedFrameworkTopicIds;
     const topicCounts = countBy(pack.items.flatMap((item) => item.topicIds), (topicId) => topicId);
     expect(selectedTopics).toHaveLength(66);
-    expect(selectedTopics.every((topicId) => topicCounts[topicId] >= 4)).toBe(true);
+    expect(selectedTopics.every((topicId) => topicCounts[topicId] >= 10)).toBe(true);
   });
 
   it('uses unique single-choice items with balanced answer positions', () => {
-    expect(new Set(pack.items.map((item) => item.id)).size).toBe(160);
-    expect(new Set(pack.items.map((item) => item.prompt)).size).toBe(160);
-    expect(countBy(pack.items, (item) => item.answerIndex)).toEqual({ 0: 40, 1: 40, 2: 40, 3: 40 });
+    expect(new Set(pack.items.map((item) => item.id)).size).toBe(400);
+    expect(new Set(pack.items.map((item) => item.prompt)).size).toBe(400);
+    expect(countBy(pack.items, (item) => item.answerIndex)).toEqual({ 0: 100, 1: 100, 2: 100, 3: 100 });
     for (const item of pack.items) {
       expect(item).toMatchObject({
         itemSchemaVersion: 2,
@@ -89,8 +91,8 @@ describe('AP Calculus AB foundation pilot', () => {
     expect(practices).toEqual(new Set(['MP1', 'MP2', 'MP3', 'MP4']));
     expect(representations).toEqual(new Set(['analytical', 'tabular', 'verbal', 'graphical-text']));
     expect(countBy(pack.items, (item) => item.calculatorUse)).toEqual({
-      'calculator-not-required': 112,
-      'calculator-permitted-practice': 48,
+      'calculator-not-required': 280,
+      'calculator-permitted-practice': 120,
     });
   });
 
@@ -149,8 +151,8 @@ describe('AP Calculus AB foundation pilot', () => {
     const routes = library.chapters.flatMap((chapter) => chapter.sections.map((section) => section.practiceRoute));
     const routedItemIds = routes.flatMap((route) => route.itemIds);
     expect(routes).toHaveLength(24);
-    expect(routedItemIds).toHaveLength(160);
-    expect(new Set(routedItemIds).size).toBe(160);
+    expect(routedItemIds).toHaveLength(400);
+    expect(new Set(routedItemIds).size).toBe(400);
     expect(new Set(routedItemIds)).toEqual(new Set(pack.items.map((item) => item.id)));
     expect(routes.every((route) => route.unscored && route.releaseEligible === false)).toBe(true);
   });
@@ -179,13 +181,13 @@ describe('AP Calculus AB foundation pilot', () => {
     expect(playbooks).toHaveLength(40);
     expect(playbookById.size).toBe(40);
     expect(routes.flatMap((route) => route.diagnosticSets)).toHaveLength(120);
-    expect(diagnosticItemIds).toHaveLength(160);
+    expect(diagnosticItemIds).toHaveLength(400);
     expect(new Set(diagnosticItemIds)).toEqual(new Set(pack.items.map((item) => item.id)));
     for (const route of routes) {
-      expect(route.itemIds).toHaveLength(4);
-      expect(new Set(route.itemIds).size).toBe(4);
+      expect(route.itemIds).toHaveLength(10);
+      expect(new Set(route.itemIds).size).toBe(10);
       expect(route.diagnosticSets.map((set) => set.stage)).toEqual(['foundation', 'depth', 'transfer']);
-      expect(route.diagnosticSets.map((set) => set.itemIds.length)).toEqual([1, 2, 1]);
+      expect(route.diagnosticSets.map((set) => set.itemIds.length)).toEqual([3, 5, 2]);
       expect(route.diagnosticSets.flatMap((set) => set.itemIds)).toEqual(route.itemIds);
       expect(route).toMatchObject({
         unscored: true,
@@ -261,7 +263,7 @@ describe('AP Calculus AB foundation pilot', () => {
       structuralFindings: [],
     });
     expect(qa.metrics).toMatchObject({
-      itemCount: 160,
+      itemCount: 400,
       unitCount: 8,
       selectedFrameworkTopicCount: 66,
       foundationTopicRouteCount: 40,

@@ -266,7 +266,7 @@
   },
   "inputs": {
     "packSha256": "028631d9b91fa3d18246add9c299eabf2d818ab1d58623d2ed4e611dac3275da",
-    "learningLibrarySha256": "05a6abe718687cf5a43188ec286195097b5205f87e82a600b117dee8b2e2ad9e",
+    "learningLibrarySha256": "6b51ccec2e141f5950d804dce5cfda52cea47a2c43fd5c3a22954323119166f4",
     "officialBlueprintUrl": "https://www.ets.org/gre/test-takers/general-test/prepare/content.html",
     "officialOverviewUrl": "https://www.ets.org/gre/test-takers/general-test/prepare/content.html"
   },
@@ -282,8 +282,8 @@
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "05a6abe718687cf5a43188ec286195097b5205f87e82a600b117dee8b2e2ad9e",
-      "deploySha256": "05a6abe718687cf5a43188ec286195097b5205f87e82a600b117dee8b2e2ad9e"
+      "sourceSha256": "6b51ccec2e141f5950d804dce5cfda52cea47a2c43fd5c3a22954323119166f4",
+      "deploySha256": "6b51ccec2e141f5950d804dce5cfda52cea47a2c43fd5c3a22954323119166f4"
     }
   ],
   "releaseBlockers": [

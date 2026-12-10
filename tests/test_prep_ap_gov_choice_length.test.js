@@ -27,7 +27,7 @@ const SLOW = 30_000;
 describe('AP U.S. Government choice-length parity', () => {
   it('keeps every key within a quarter of its longest distractor', () => {
     const pack = readPack();
-    expect(pack.items.length).toBe(260);
+    expect(pack.items.length).toBe(480); // 7a763f7390 grew the pack 260 -> 480
     pack.items.forEach((item) => {
       const { key, others } = lengths(item);
       expect(others, item.id).toHaveLength(3);

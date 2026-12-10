@@ -50,7 +50,8 @@ describe('the student waiting screen', () => {
     expect(block).toContain("data-student-homework-retry onClick={() => window.location.reload()}");
     expect(block).toContain('Check your connection, then try again.');
     // On a phone the message is on the Preview tab; students land on Tools, so the failure switches tabs.
-    expect(anti).toContain("if (isCurrentEntry()) { setStudentHomeworkLoadFailed(true); setWorkspacePane('preview'); addToast('Could not load this homework");
+    // 0a7ad5f051 routed the failure toast through t('toasts.homework_mailbox_load_failed') with the English fallback.
+    expect(anti).toContain("if (isCurrentEntry()) { setStudentHomeworkLoadFailed(true); setWorkspacePane('preview'); addToast(t('toasts.homework_mailbox_load_failed') || 'Could not load this homework");
     expect(anti).toMatch(/setStudentHomeworkLoadFailed\(false\);\s+addToast\('Homework loaded: '/);
   });
 });

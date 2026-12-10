@@ -5604,35 +5604,55 @@
       "diagramId": "ccma-diag-01-terminology-planes",
       "chapterId": "ccma-ch-01",
       "sectionId": "ccma-ch-01-sec-01",
-      "placement": "after-worked-examples"
+      "placement": "after-worked-examples",
+      "title": "Medical Term Decoding & Anatomical Plane/Quadrant Reference Map",
+      "textFallbackTitle": true,
+      "description": "Structured text reference showing prefix-root-suffix dissection, sagittal/coronal/transverse body planes, proximal vs. distal limb rules, and RUQ/RLQ/LUQ/LLQ organ landmarks.\nTERM DECODING: [PREFIX: status/loc] + [ROOT: organ] + [SUFFIX: condition/procedure]\n-ectomy = removal; -otomy = incision; -ostomy = permanent stoma; -itis = inflammation\nPLANES: Sagittal (L/R); Coronal/Frontal (Ant/Post); Transverse (Sup/Inf)\nQUADRANTS: RUQ (Liver, Gallbladder); LUQ (Stomach, Spleen)\nRLQ (Appendix, Cecum); LLQ (Sigmoid Colon)\nLIMBS: Proximal = Closer to torso; Distal = Farther from torso",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "id": "ccma-diag-place-02",
       "diagramId": "ccma-diag-02-infection-injections",
       "chapterId": "ccma-ch-02",
       "sectionId": "ccma-ch-02-sec-03",
-      "placement": "after-worked-examples"
+      "placement": "after-worked-examples",
+      "title": "PPE Donning/Doffing, Autoclave QA & Parenteral Injection Angle Matrix",
+      "textFallbackTitle": true,
+      "description": "Structured text workflow comparing PPE donning versus doffing order, autoclave parameters (121 C / 15 psi / spore test), and 90-degree IM, 45-degree SubQ, and 10-15-degree ID injection standards.\nPPE DONNING: Gown → Mask/N95 → Goggles → Gloves\nPPE DOFFING: Gloves → Goggles → Gown → Mask/N95 → Hand Hygiene!\nAUTOCLAVE: 121°C (250°F); 15 psi; 15–30 min; Weekly Spore Strip = Proof\nINJECTIONS: IM = 90° (21-23G, Deltoid / Ventrogluteal / Infant Vastus Lat)\nSubQ = 45° (25-27G, Abdomen / Outer Upper Arm / Thigh)\nID = 10-15° (25-27G, Bevel UP, Inner Forearm Wheal → PPD 48-72h)",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "id": "ccma-diag-place-03",
       "diagramId": "ccma-diag-03-clsi-order-of-draw",
       "chapterId": "ccma-ch-03",
       "sectionId": "ccma-ch-03-sec-02",
-      "placement": "after-worked-examples"
+      "placement": "after-worked-examples",
+      "title": "CLSI Venipuncture Order of Draw vs. Capillary Microtainer Sequence",
+      "textFallbackTitle": true,
+      "description": "Ordered 6-step CLSI venipuncture sequence with tube colors, additives, inversion counts, and primary lab tests contrasted against capillary microtainer EDTA-first sequence.\nVENIPUNCTURE ORDER OF DRAW (Never shake! Invert gently):\n1. Yellow (SPS) / Blood Culture → Sterile micro; 8-10 inv\n2. Light Blue (Sodium Citrate) → PT/INR, aPTT (9:1)| 3-4 inv\n3. Red / Gold-Tiger SST (Clot) → CMP/Lipids (30m); 5 inv\n4. Green (Lithium/Na Heparin) → STAT Chem/Ammonia; 8-10 inv\n5. Lavender (Potassium EDTA) → CBC, A1C, ESR; 8-10 inv\n6. Gray (NaF / K-Oxalate) → Glucose, Lactate; 8-10 inv\nCAPILLARY MICROTUBE TRAP: Blood Gas → LAVENDER (EDTA) FIRST → Other → Serum!",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "id": "ccma-diag-place-04",
       "diagramId": "ccma-diag-04-ecg-landmarks-grid",
       "chapterId": "ccma-ch-04",
       "sectionId": "ccma-ch-04-sec-01",
-      "placement": "after-worked-examples"
+      "placement": "after-worked-examples",
+      "title": "12-Lead ECG V1–V6 Landmarks, Grid Math & 4-Artifact Triage Key",
+      "textFallbackTitle": true,
+      "description": "Structured text ECG guide listing precordial V1 through V6 intercostal landmarks, 0.04s/0.20s grid boxes, heart-rate formulas, PR/QRS thresholds, and 4 ECG artifact troubleshooting fixes.\nPRECORDIAL PLACEMENT (RL = Ground; place V4-V6 UNDER breast tissue):\nV1: 4th ICS R sternal; V2: 4th ICS L sternal; V4: 5th ICS L MCL (place before V3!)\nV3: Midway V2–V4; V5: L Ant Axillary; V6: L Midaxillary (level w/ V4)\nGRID (25 mm/s, 10 mm/mV): 1 sm = 0.04 s; 1 lg = 0.20 s; PR 0.12-0.20 s; QRS < 0.12 s\nRATE: Regular = 300/lg or 1500/sm; Irregular (AFib) = QRS in 6 sec (30 lg) x 10\nARTIFACTS: Somatic=Blanket/Relax; Wandering=Clean Skin; AC 60Hz=Unplug/Ground; Flat=Lead",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "id": "ccma-diag-place-05",
       "diagramId": "ccma-diag-05-soap-hipaa-coding",
       "chapterId": "ccma-ch-05",
       "sectionId": "ccma-ch-05-sec-04",
-      "placement": "after-worked-examples"
+      "placement": "after-worked-examples",
+      "title": "Outpatient SOAP, HIPAA Compliance & ICD-10/CPT/HCPCS Claim Pipeline",
+      "textFallbackTitle": true,
+      "description": "Text flowchart connecting SOAP rooming notes, HIPAA TPO/Informed Consent boundaries, scheduling models, and CMS-1500 ICD-10-CM/CPT/HCPCS medical necessity claim adjudication.\nROOMING (SOAP): S (Patient Quotes) → O (Vitals/Labs) → A (MD Dx) → P (MD Plan)\nCOMPLIANCE: HIPAA TPO (Treatment/Payment/Ops); MD explains Informed Consent\nError fix = 1 line + initials (paper) OR signed Addendum (EHR)\nCODING TRIAD: ICD-10-CM (Alphanum = Diagnosis WHY)\n+ CPT (5-Digit Numeric = Procedure WHAT)\n+ HCPCS Level II (Letter+4 = DME / J-code Injectables)\nBILLING: Verify Eligibility → ABN BEFORE non-covered Medicare → CMS-1500 → EOB",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     }
   ],
   "quickReference": [
@@ -5756,7 +5776,30 @@
         "https://www.nhanow.com/certification/nha-certifications/certified-clinical-medical-assistant-(ccma)",
         "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings",
         "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "proximal vs. distal",
+          "proximal",
+          "distal"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ccma-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccma-ch-01",
+            "chapterTitle": "Chapter 1: Foundational Knowledge, Healthcare Systems & Anatomy/Physiology",
+            "domainId": "ccma-d1-foundational-ap",
+            "sectionId": "ccma-ch-01-sec-01",
+            "sectionHeading": "1.1 Medical Terminology, Anatomical Planes & Directional Terms",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ccma-gl-03",
@@ -5796,7 +5839,30 @@
         "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html",
         "https://www.cdc.gov/clia/about/index.html",
         "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "body mass index (bmi)",
+          "body mass index",
+          "bmi"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ccma-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccma-ch-02",
+            "chapterTitle": "Chapter 2: Clinical Patient Care, Vitals, Infection Control & CLIA-Waived Testing",
+            "domainId": "ccma-d2-clinical-patient-care",
+            "sectionId": "ccma-ch-02-sec-01",
+            "sectionHeading": "2.1 Vital Signs, Anthropometrics (BMI), Orthostatics & Pain",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ccma-gl-06",
@@ -5810,7 +5876,28 @@
         "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html",
         "https://www.cdc.gov/clia/about/index.html",
         "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "orthostatic hypotension"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ccma-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccma-ch-02",
+            "chapterTitle": "Chapter 2: Clinical Patient Care, Vitals, Infection Control & CLIA-Waived Testing",
+            "domainId": "ccma-d2-clinical-patient-care",
+            "sectionId": "ccma-ch-02-sec-01",
+            "sectionHeading": "2.1 Vital Signs, Anthropometrics (BMI), Orthostatics & Pain",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ccma-gl-07",
@@ -5866,7 +5953,30 @@
         "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html",
         "https://www.cdc.gov/clia/about/index.html",
         "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "induration (ppd read)",
+          "induration",
+          "ppd read"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ccma-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccma-ch-02",
+            "chapterTitle": "Chapter 2: Clinical Patient Care, Vitals, Infection Control & CLIA-Waived Testing",
+            "domainId": "ccma-d2-clinical-patient-care",
+            "sectionId": "ccma-ch-02-sec-04",
+            "sectionHeading": "2.4 CLIA-Waived Point-of-Care Testing & Medication Administration",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ccma-gl-11",
@@ -5878,7 +5988,28 @@
         "https://www.nhanow.com/certification/nha-certifications/certified-clinical-medical-assistant-(ccma)",
         "https://www.osha.gov/bloodborne-pathogens",
         "https://www.cdc.gov/clia/about/index.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "median cubital vein"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ccma-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccma-ch-03",
+            "chapterTitle": "Chapter 3: Phlebotomy, Venipuncture, Capillary Collection & Specimen Handling",
+            "domainId": "ccma-d3-phlebotomy-specimens",
+            "sectionId": "ccma-ch-03-sec-01",
+            "sectionHeading": "3.1 Venipuncture Site Selection, Vein Anatomy & Tourniquet Safety",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ccma-gl-12",
@@ -5890,7 +6021,28 @@
         "https://www.nhanow.com/certification/nha-certifications/certified-clinical-medical-assistant-(ccma)",
         "https://www.osha.gov/bloodborne-pathogens",
         "https://www.cdc.gov/clia/about/index.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "clsi order of draw"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ccma-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccma-ch-03",
+            "chapterTitle": "Chapter 3: Phlebotomy, Venipuncture, Capillary Collection & Specimen Handling",
+            "domainId": "ccma-d3-phlebotomy-specimens",
+            "sectionId": "ccma-ch-03-sec-02",
+            "sectionHeading": "3.2 CLSI Order of Draw, Tube Additives & Inversion Counts",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ccma-gl-13",
@@ -5926,7 +6078,44 @@
         "https://www.nhanow.com/certification/nha-certifications/certified-clinical-medical-assistant-(ccma)",
         "https://www.osha.gov/bloodborne-pathogens",
         "https://www.cdc.gov/clia/about/index.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "hemolysis"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ccma-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccma-ch-03",
+            "chapterTitle": "Chapter 3: Phlebotomy, Venipuncture, Capillary Collection & Specimen Handling",
+            "domainId": "ccma-d3-phlebotomy-specimens",
+            "sectionId": "ccma-ch-03-sec-01",
+            "sectionHeading": "3.1 Venipuncture Site Selection, Vein Anatomy & Tourniquet Safety",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ccma-ch-03",
+            "chapterTitle": "Chapter 3: Phlebotomy, Venipuncture, Capillary Collection & Specimen Handling",
+            "domainId": "ccma-d3-phlebotomy-specimens",
+            "sectionId": "ccma-ch-03-sec-03",
+            "sectionHeading": "3.3 Capillary Puncture (Fingerstick & Heelstick) & Microtainers",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ccma-ch-03",
+            "chapterTitle": "Chapter 3: Phlebotomy, Venipuncture, Capillary Collection & Specimen Handling",
+            "domainId": "ccma-d3-phlebotomy-specimens",
+            "sectionId": "ccma-ch-03-sec-04",
+            "sectionHeading": "3.4 Pre-Analytical Error Prevention, Non-Blood Specimens & Chain of Custody",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ccma-gl-16",
@@ -5938,7 +6127,36 @@
         "https://www.nhanow.com/certification/nha-certifications/certified-clinical-medical-assistant-(ccma)",
         "https://www.osha.gov/bloodborne-pathogens",
         "https://www.cdc.gov/clia/about/index.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "hemoconcentration"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ccma-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccma-ch-03",
+            "chapterTitle": "Chapter 3: Phlebotomy, Venipuncture, Capillary Collection & Specimen Handling",
+            "domainId": "ccma-d3-phlebotomy-specimens",
+            "sectionId": "ccma-ch-03-sec-01",
+            "sectionHeading": "3.1 Venipuncture Site Selection, Vein Anatomy & Tourniquet Safety",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ccma-ch-03",
+            "chapterTitle": "Chapter 3: Phlebotomy, Venipuncture, Capillary Collection & Specimen Handling",
+            "domainId": "ccma-d3-phlebotomy-specimens",
+            "sectionId": "ccma-ch-03-sec-04",
+            "sectionHeading": "3.4 Pre-Analytical Error Prevention, Non-Blood Specimens & Chain of Custody",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ccma-gl-17",
@@ -5950,7 +6168,30 @@
         "https://www.nhanow.com/certification/nha-certifications/certified-clinical-medical-assistant-(ccma)",
         "https://www.osha.gov/bloodborne-pathogens",
         "https://www.cdc.gov/clia/about/index.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "chain of custody (ccf)",
+          "chain of custody",
+          "ccf"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ccma-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccma-ch-03",
+            "chapterTitle": "Chapter 3: Phlebotomy, Venipuncture, Capillary Collection & Specimen Handling",
+            "domainId": "ccma-d3-phlebotomy-specimens",
+            "sectionId": "ccma-ch-03-sec-04",
+            "sectionHeading": "3.4 Pre-Analytical Error Prevention, Non-Blood Specimens & Chain of Custody",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ccma-gl-18",
@@ -5961,7 +6202,28 @@
       "references": [
         "https://www.nhanow.com/certification/nha-certifications/certified-clinical-medical-assistant-(ccma)",
         "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sinoatrial (sa) node"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ccma-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccma-ch-04",
+            "chapterTitle": "Chapter 4: EKG & Cardiovascular Testing (12-Lead Placement, Waveforms & Artifacts)",
+            "domainId": "ccma-d4-ekg-cardiovascular",
+            "sectionId": "ccma-ch-04-sec-01",
+            "sectionHeading": "4.1 Cardiac Conduction & Exact 12-Lead Electrode Placement",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ccma-gl-19",
@@ -5972,7 +6234,28 @@
       "references": [
         "https://www.nhanow.com/certification/nha-certifications/certified-clinical-medical-assistant-(ccma)",
         "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "einthoven's triangle"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ccma-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccma-ch-04",
+            "chapterTitle": "Chapter 4: EKG & Cardiovascular Testing (12-Lead Placement, Waveforms & Artifacts)",
+            "domainId": "ccma-d4-ekg-cardiovascular",
+            "sectionId": "ccma-ch-04-sec-01",
+            "sectionHeading": "4.1 Cardiac Conduction & Exact 12-Lead Electrode Placement",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ccma-gl-20",
@@ -5983,7 +6266,28 @@
       "references": [
         "https://www.nhanow.com/certification/nha-certifications/certified-clinical-medical-assistant-(ccma)",
         "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pr interval"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ccma-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccma-ch-04",
+            "chapterTitle": "Chapter 4: EKG & Cardiovascular Testing (12-Lead Placement, Waveforms & Artifacts)",
+            "domainId": "ccma-d4-ekg-cardiovascular",
+            "sectionId": "ccma-ch-04-sec-02",
+            "sectionHeading": "4.2 ECG Paper Calibration, Heart Rate & PR/QRS/QT Intervals",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ccma-gl-21",
@@ -5994,7 +6298,28 @@
       "references": [
         "https://www.nhanow.com/certification/nha-certifications/certified-clinical-medical-assistant-(ccma)",
         "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "qrs complex"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ccma-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccma-ch-04",
+            "chapterTitle": "Chapter 4: EKG & Cardiovascular Testing (12-Lead Placement, Waveforms & Artifacts)",
+            "domainId": "ccma-d4-ekg-cardiovascular",
+            "sectionId": "ccma-ch-04-sec-02",
+            "sectionHeading": "4.2 ECG Paper Calibration, Heart Rate & PR/QRS/QT Intervals",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ccma-gl-22",
@@ -6016,7 +6341,28 @@
       "references": [
         "https://www.nhanow.com/certification/nha-certifications/certified-clinical-medical-assistant-(ccma)",
         "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "60-hz ac electrical interference"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ccma-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccma-ch-04",
+            "chapterTitle": "Chapter 4: EKG & Cardiovascular Testing (12-Lead Placement, Waveforms & Artifacts)",
+            "domainId": "ccma-d4-ekg-cardiovascular",
+            "sectionId": "ccma-ch-04-sec-03",
+            "sectionHeading": "4.3 ECG Artifact Recognition & Troubleshooting",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ccma-gl-24",
@@ -6027,7 +6373,28 @@
       "references": [
         "https://www.nhanow.com/certification/nha-certifications/certified-clinical-medical-assistant-(ccma)",
         "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "wandering baseline"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ccma-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccma-ch-04",
+            "chapterTitle": "Chapter 4: EKG & Cardiovascular Testing (12-Lead Placement, Waveforms & Artifacts)",
+            "domainId": "ccma-d4-ekg-cardiovascular",
+            "sectionId": "ccma-ch-04-sec-03",
+            "sectionHeading": "4.3 ECG Artifact Recognition & Troubleshooting",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ccma-gl-25",
@@ -6038,7 +6405,28 @@
       "references": [
         "https://www.nhanow.com/certification/nha-certifications/certified-clinical-medical-assistant-(ccma)",
         "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "holter monitor"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ccma-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccma-ch-04",
+            "chapterTitle": "Chapter 4: EKG & Cardiovascular Testing (12-Lead Placement, Waveforms & Artifacts)",
+            "domainId": "ccma-d4-ekg-cardiovascular",
+            "sectionId": "ccma-ch-04-sec-04",
+            "sectionHeading": "4.4 Basic Rhythm Recognition, Escalation, Holter & Stress Testing",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ccma-gl-26",
@@ -6050,7 +6438,28 @@
         "https://www.nhanow.com/certification/nha-certifications/certified-clinical-medical-assistant-(ccma)",
         "https://www.hhs.gov/hipaa/for-professionals/privacy/index.html",
         "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sbar clinical handoff"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ccma-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccma-ch-05",
+            "chapterTitle": "Chapter 5: Patient Care Coordination, Communication, Medical Law & Administration",
+            "domainId": "ccma-d5-coordination-law-admin",
+            "sectionId": "ccma-ch-05-sec-01",
+            "sectionHeading": "5.1 Therapeutic Communication, Cultural Competence & SBAR",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ccma-gl-27",
@@ -6062,7 +6471,28 @@
         "https://www.nhanow.com/certification/nha-certifications/certified-clinical-medical-assistant-(ccma)",
         "https://www.hhs.gov/hipaa/for-professionals/privacy/index.html",
         "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "informed consent"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ccma-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccma-ch-05",
+            "chapterTitle": "Chapter 5: Patient Care Coordination, Communication, Medical Law & Administration",
+            "domainId": "ccma-d5-coordination-law-admin",
+            "sectionId": "ccma-ch-05-sec-02",
+            "sectionHeading": "5.2 HIPAA Privacy/Security, Informed Consent & Scope of Practice",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ccma-gl-28",
@@ -6098,7 +6528,30 @@
         "https://www.nhanow.com/certification/nha-certifications/certified-clinical-medical-assistant-(ccma)",
         "https://www.hhs.gov/hipaa/for-professionals/privacy/index.html",
         "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "advance beneficiary notice (abn)",
+          "advance beneficiary notice",
+          "abn"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ccma-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccma-ch-05",
+            "chapterTitle": "Chapter 5: Patient Care Coordination, Communication, Medical Law & Administration",
+            "domainId": "ccma-d5-coordination-law-admin",
+            "sectionId": "ccma-ch-05-sec-04",
+            "sectionHeading": "5.4 Medical Billing, Coding (ICD-10-CM, CPT, HCPCS) & Revenue Cycle",
+            "occurrences": 2
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [

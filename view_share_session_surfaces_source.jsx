@@ -19,15 +19,17 @@ function _ensureShareSessionA11yCss() {
   const style = document.createElement('style');
   style.id = 'allo-share-session-a11y-css';
   const S = '[data-share-session-surface="true"]';
-  const RT = 'html:is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"])';
-  const DK = 'html:is(.theme-dark,.dark,[data-theme="dark"],[data-reading-theme="dark"])';
-  const HC = 'html:is(.theme-contrast,[data-theme="high-contrast"],[data-reading-theme="highContrast"])';
+  // The app puts theme-* / data-reading-theme on a wrapper div, not <html>: match any ancestor.
+  const RT = ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"])';
+  const DK = ':is(.theme-dark,html.dark,[data-theme="dark"],[data-reading-theme="dark"])';
+  const HC = ':is(.theme-contrast,[data-theme="high-contrast"],[data-reading-theme="highContrast"])';
+  const DKHC = ':is(.theme-dark,html.dark,[data-theme="dark"],[data-reading-theme="dark"],.theme-contrast,[data-theme="high-contrast"],[data-reading-theme="highContrast"]';
   const prim = ':is([class~="bg-violet-700"],[class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-amber-600"],[class~="bg-amber-700"],[class~="bg-amber-800"],[class~="bg-emerald-700"],[class~="bg-emerald-800"],[class~="bg-rose-700"],[class~="bg-rose-800"],[class~="bg-sky-700"])';
   const notPrim = ':where(:not([class~="bg-violet-700"]):not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-amber-600"]):not([class~="bg-amber-700"]):not([class~="bg-amber-800"]):not([class~="bg-emerald-700"]):not([class~="bg-emerald-800"]):not([class~="bg-rose-700"]):not([class~="bg-rose-800"]):not([class~="bg-sky-700"]))';
   style.textContent = [
     `${S} button,${S} a,${S} summary,${S} [role="button"],${S} input,${S} select,${S} textarea{touch-action:manipulation}`,
     `${S} :focus-visible{outline:2px solid #7c3aed;outline-offset:2px}`,
-    `@media (prefers-contrast: more){:root:not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) ${S} :is(button,input,select,textarea){border-width:2px !important;border-color:#0f172a !important}:root:not(.dark):not(.theme-dark):not([data-theme="dark"]):not([data-reading-theme="dark"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not(.theme-contrast):not([data-theme="high-contrast"]):not([data-reading-theme="highContrast"]) ${S} :is(p,span,label,li,small){color:#0f172a !important}}`,
+    `@media (prefers-contrast: more){${S}:not(${DKHC},[data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="dim"]) *) :is(button,input,select,textarea){border-width:2px !important;border-color:#0f172a !important}${S}:not(${DKHC},[data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="dim"]) *) :is(p,span,label,li,small){color:#0f172a !important}}`,
     `@media (forced-colors: active){${S}{border:2px solid CanvasText !important}${S} :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}`,
     `@media (prefers-reduced-motion: reduce){${S},${S} *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}`,
     '@media screen {',

@@ -33,7 +33,8 @@ describe('Geometry World session report', () => {
     it(`dates the report and files with the student's own day, not UTC — ${p}`, () => {
       // toISOString() is UTC: after 5 pm in California it named tomorrow (2026-09-24).
       expect(src).toContain('sessionLocalDate: geometryLocalDay(new Date()),');
-      expect(src).toContain("<strong>Date:</strong> ' + r.sessionLocalDate + ' &bull;");
+      // 274914f9d6: report fields are HTML-escaped.
+      expect(src).toContain("<strong>Date:</strong> ' + escapeReportHtml(r.sessionLocalDate) + ' &bull;");
       expect(src).not.toContain('toISOString().slice(0, 10)');
       expect(src).not.toContain('r.sessionDate.slice(0, 10)');
       // No file name or stamp is cut from a UTC time.

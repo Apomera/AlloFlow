@@ -7257,7 +7257,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-chinese-language-and-culture-course-and-exam-description.pdf",
         "https://www.loc.gov/research-centers/asian/about-this-research-center/",
         "https://apcentral.collegeboard.org/courses/ap-chinese-language-and-culture"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "u1-n1",
+            "label": "Family & Filial Care (孝顺)",
+            "detail": "Nuclear + nearby living, 社区 eldercare, daily calls."
+          },
+          {
+            "id": "u1-n2",
+            "label": "Festival Symbolism (谐音)",
+            "detail": "鱼/余, 年糕/年年高, 月饼 unity, 粽子 & 扫墓."
+          },
+          {
+            "id": "u1-n3",
+            "label": "Community & Dialogue",
+            "detail": "社区 volunteering, 因材施教, bridging 代沟."
+          },
+          {
+            "id": "u1-n4",
+            "label": "Register & Titles (您/尊称)",
+            "detail": "Surname + 老师/先生/阿姨; tactful refusals."
+          }
+        ],
+        "edges": [
+          {
+            "from": "u1-n1",
+            "to": "u1-n2",
+            "label": "celebrated via",
+            "id": "e1"
+          },
+          {
+            "from": "u1-n2",
+            "to": "u1-n3",
+            "label": "strengthens",
+            "id": "e2"
+          },
+          {
+            "from": "u1-n3",
+            "to": "u1-n4",
+            "label": "expressed with",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "u1-n1",
+          "u1-n2",
+          "u1-n3",
+          "u1-n4"
+        ],
+        "shortAlt": "Connects evolving Chinese family care (孝顺, 社区食堂), seasonal festival symbolism (春节/中秋/清明/端午), and 您/你 register norms.",
+        "longDescription": "Connects evolving Chinese family care (孝顺, 社区食堂), seasonal festival symbolism (春节/中秋/清明/端午), and 您/你 register norms.",
+        "textEquivalent": [
+          "Family & Filial Care (孝顺): Nuclear + nearby living, 社区 eldercare, daily calls.",
+          "Festival Symbolism (谐音): 鱼/余, 年糕/年年高, 月饼 unity, 粽子 & 扫墓.",
+          "Community & Dialogue: 社区 volunteering, 因材施教, bridging 代沟.",
+          "Register & Titles (您/尊称): Surname + 老师/先生/阿姨; tactful refusals.",
+          "Family & Filial Care (孝顺) -> Festival Symbolism (谐音): celebrated via",
+          "Festival Symbolism (谐音) -> Community & Dialogue: strengthens",
+          "Community & Dialogue -> Register & Titles (您/尊称): expressed with"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-zh-diag-02",
@@ -7309,7 +7376,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-chinese-language-and-culture-course-and-exam-description.pdf",
         "https://www.loc.gov/research-centers/asian/about-this-research-center/",
         "https://apcentral.collegeboard.org/courses/ap-chinese-language-and-culture"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "u2-n1",
+            "label": "普通话 & 方言 + Radicals",
+            "detail": "Shared characters + 形声字 radicals unlock reading."
+          },
+          {
+            "id": "u2-n2",
+            "label": "56 Ethnic Groups & 非遗",
+            "detail": "Regional festivals (泼水节, 那达慕) & living crafts."
+          },
+          {
+            "id": "u2-n3",
+            "label": "Diaspora & Etiquette",
+            "detail": "华裔中文学校, 谦虚 modesty, 面子, gift taboos."
+          },
+          {
+            "id": "u2-n4",
+            "label": "Chengyu (成语) Fluency",
+            "detail": "一举两得, 入乡随俗, 画蛇添足, 半途而废."
+          }
+        ],
+        "edges": [
+          {
+            "from": "u2-n1",
+            "to": "u2-n2",
+            "label": "coexists with",
+            "id": "e1"
+          },
+          {
+            "from": "u2-n2",
+            "to": "u2-n3",
+            "label": "carried globally via",
+            "id": "e2"
+          },
+          {
+            "from": "u2-n3",
+            "to": "u2-n4",
+            "label": "distilled into",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "u2-n1",
+          "u2-n2",
+          "u2-n3",
+          "u2-n4"
+        ],
+        "shortAlt": "Maps how Putonghua, dialects, radicals, 56 ethnic groups, diaspora communities, modesty etiquette, and chengyu shape identity.",
+        "longDescription": "Maps how Putonghua, dialects, radicals, 56 ethnic groups, diaspora communities, modesty etiquette, and chengyu shape identity.",
+        "textEquivalent": [
+          "普通话 & 方言 + Radicals: Shared characters + 形声字 radicals unlock reading.",
+          "56 Ethnic Groups & 非遗: Regional festivals (泼水节, 那达慕) & living crafts.",
+          "Diaspora & Etiquette: 华裔中文学校, 谦虚 modesty, 面子, gift taboos.",
+          "Chengyu (成语) Fluency: 一举两得, 入乡随俗, 画蛇添足, 半途而废.",
+          "普通话 & 方言 + Radicals -> 56 Ethnic Groups & 非遗: coexists with",
+          "56 Ethnic Groups & 非遗 -> Diaspora & Etiquette: carried globally via",
+          "Diaspora & Etiquette -> Chengyu (成语) Fluency: distilled into"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-zh-diag-03",
@@ -7361,7 +7495,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-chinese-language-and-culture-course-and-exam-description.pdf",
         "https://asia.si.edu/",
         "https://www.loc.gov/research-centers/asian/about-this-research-center/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "u3-n1",
+            "label": "书法, 水墨 & 留白",
+            "detail": "文房四宝 + purposeful open space (意境)."
+          },
+          {
+            "id": "u3-n2",
+            "label": "Architecture & Opera",
+            "detail": "四合院/苏州园林 天人合一; 京剧 脸谱 & 民乐."
+          },
+          {
+            "id": "u3-n3",
+            "label": "Poetry, 汉服 & 国潮",
+            "detail": "唐诗, 剪纸/陶瓷, museum 文创 reaching youth."
+          },
+          {
+            "id": "u3-n4",
+            "label": "Evaluative Tone Cues",
+            "detail": "美中不足 (mild critique), 与其...不如... (prefer B)."
+          }
+        ],
+        "edges": [
+          {
+            "from": "u3-n1",
+            "to": "u3-n2",
+            "label": "shares harmony with",
+            "id": "e1"
+          },
+          {
+            "from": "u3-n2",
+            "to": "u3-n3",
+            "label": "reimagined via",
+            "id": "e2"
+          },
+          {
+            "from": "u3-n3",
+            "to": "u3-n4",
+            "label": "analyzed with",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "u3-n1",
+          "u3-n2",
+          "u3-n3",
+          "u3-n4"
+        ],
+        "shortAlt": "Links ink-wash negative space (留白), classical gardens, Peking Opera symbolism, youth guochao/hanfu revival, and balanced review cues.",
+        "longDescription": "Links ink-wash negative space (留白), classical gardens, Peking Opera symbolism, youth guochao/hanfu revival, and balanced review cues.",
+        "textEquivalent": [
+          "书法, 水墨 & 留白: 文房四宝 + purposeful open space (意境).",
+          "Architecture & Opera: 四合院/苏州园林 天人合一; 京剧 脸谱 & 民乐.",
+          "Poetry, 汉服 & 国潮: 唐诗, 剪纸/陶瓷, museum 文创 reaching youth.",
+          "Evaluative Tone Cues: 美中不足 (mild critique), 与其...不如... (prefer B).",
+          "书法, 水墨 & 留白 -> Architecture & Opera: shares harmony with",
+          "Architecture & Opera -> Poetry, 汉服 & 国潮: reimagined via",
+          "Poetry, 汉服 & 国潮 -> Evaluative Tone Cues: analyzed with"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-zh-diag-04",
@@ -7413,7 +7614,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-chinese-language-and-culture-course-and-exam-description.pdf",
         "https://www.un.org/zh/",
         "https://apcentral.collegeboard.org/courses/ap-chinese-language-and-culture/exam"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "u4-n1",
+            "label": "移动支付 & 高铁",
+            "detail": "QR convenience + legal cash protection; 300+ km/h rail."
+          },
+          {
+            "id": "u4-n2",
+            "label": "数字鸿沟 & 适老化",
+            "detail": "Care-mode apps, voice prompts, media literacy."
+          },
+          {
+            "id": "u4-n3",
+            "label": "中西医结合 & AI Ethics",
+            "detail": "Tu Youyou 青蒿素, telemedicine, privacy guardrails."
+          },
+          {
+            "id": "u4-n4",
+            "label": "Causal & 把/被 Syntax",
+            "detail": "之所以(Effect)是因为(Cause); 把+result; 翻了一番=×2."
+          }
+        ],
+        "edges": [
+          {
+            "from": "u4-n1",
+            "to": "u4-n2",
+            "label": "requires inclusive",
+            "id": "e1"
+          },
+          {
+            "from": "u4-n2",
+            "to": "u4-n3",
+            "label": "extends into",
+            "id": "e2"
+          },
+          {
+            "from": "u4-n3",
+            "to": "u4-n4",
+            "label": "decoded via",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "u4-n1",
+          "u4-n2",
+          "u4-n3",
+          "u4-n4"
+        ],
+        "shortAlt": "Integrates mobile payments/high-speed rail, senior-friendly digital inclusion, TCM+modern science, and 之所以/把/被 grammar.",
+        "longDescription": "Integrates mobile payments/high-speed rail, senior-friendly digital inclusion, TCM+modern science, and 之所以/把/被 grammar.",
+        "textEquivalent": [
+          "移动支付 & 高铁: QR convenience + legal cash protection; 300+ km/h rail.",
+          "数字鸿沟 & 适老化: Care-mode apps, voice prompts, media literacy.",
+          "中西医结合 & AI Ethics: Tu Youyou 青蒿素, telemedicine, privacy guardrails.",
+          "Causal & 把/被 Syntax: 之所以(Effect)是因为(Cause); 把+result; 翻了一番=×2.",
+          "移动支付 & 高铁 -> 数字鸿沟 & 适老化: requires inclusive",
+          "数字鸿沟 & 适老化 -> 中西医结合 & AI Ethics: extends into",
+          "中西医结合 & AI Ethics -> Causal & 把/被 Syntax: decoded via"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-zh-diag-05",
@@ -7465,7 +7733,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-chinese-language-and-culture-course-and-exam-description.pdf",
         "https://asia.si.edu/",
         "https://www.loc.gov/research-centers/asian/about-this-research-center/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "u5-n1",
+            "label": "School & 八大菜系",
+            "detail": "素质教育, regional cuisines, 公筷, 以茶待客."
+          },
+          {
+            "id": "u5-n2",
+            "label": "Park Wellness & 养生",
+            "detail": "太极拳, 地书, 静音广场舞 Bluetooth compromise."
+          },
+          {
+            "id": "u5-n3",
+            "label": "Careers & 预约文旅",
+            "detail": "New tier-one cities, rural 民宿, timed museum caps."
+          },
+          {
+            "id": "u5-n4",
+            "label": "Concessive Connectors",
+            "detail": "虽然...但是..., 尽管...还是..., 一方面...另一方面..."
+          }
+        ],
+        "edges": [
+          {
+            "from": "u5-n1",
+            "to": "u5-n2",
+            "label": "balanced by",
+            "id": "e1"
+          },
+          {
+            "from": "u5-n2",
+            "to": "u5-n3",
+            "label": "enriches",
+            "id": "e2"
+          },
+          {
+            "from": "u5-n3",
+            "to": "u5-n4",
+            "label": "articulated with",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "u5-n1",
+          "u5-n2",
+          "u5-n3",
+          "u5-n4"
+        ],
+        "shortAlt": "Connects school reform, eight regional cuisines and tea etiquette, park wellness, sustainable tourism, and concessive connectors.",
+        "longDescription": "Connects school reform, eight regional cuisines and tea etiquette, park wellness, sustainable tourism, and concessive connectors.",
+        "textEquivalent": [
+          "School & 八大菜系: 素质教育, regional cuisines, 公筷, 以茶待客.",
+          "Park Wellness & 养生: 太极拳, 地书, 静音广场舞 Bluetooth compromise.",
+          "Careers & 预约文旅: New tier-one cities, rural 民宿, timed museum caps.",
+          "Concessive Connectors: 虽然...但是..., 尽管...还是..., 一方面...另一方面...",
+          "School & 八大菜系 -> Park Wellness & 养生: balanced by",
+          "Park Wellness & 养生 -> Careers & 预约文旅: enriches",
+          "Careers & 预约文旅 -> Concessive Connectors: articulated with"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-zh-diag-06",
@@ -7517,7 +7852,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-chinese-language-and-culture-course-and-exam-description.pdf",
         "https://www.un.org/zh/",
         "https://apcentral.collegeboard.org/courses/ap-chinese-language-and-culture/exam"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "u6-n1",
+            "label": "低碳, 垃圾分类 & 光盘",
+            "detail": "4 bins, EVs, 打包 leftovers redefine modern 面子."
+          },
+          {
+            "id": "u6-n2",
+            "label": "人口老龄化 & 乡村振兴",
+            "detail": "老年大学 active aging + 返乡青年 rural e-commerce."
+          },
+          {
+            "id": "u6-n3",
+            "label": "海绵城市 & 大熊猫公园",
+            "detail": "Habitat corridors, wetlands, global youth exchange."
+          },
+          {
+            "id": "u6-n4",
+            "label": "Formal Synthesis Logic",
+            "detail": "只有...才... (necessary) vs. 只要...就... (sufficient)."
+          }
+        ],
+        "edges": [
+          {
+            "from": "u6-n1",
+            "to": "u6-n2",
+            "label": "parallels social",
+            "id": "e1"
+          },
+          {
+            "from": "u6-n2",
+            "to": "u6-n3",
+            "label": "sustained by",
+            "id": "e2"
+          },
+          {
+            "from": "u6-n3",
+            "to": "u6-n4",
+            "label": "argued using",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "u6-n1",
+          "u6-n2",
+          "u6-n3",
+          "u6-n4"
+        ],
+        "shortAlt": "Synthesizes low-carbon transit, Clean Plate and waste sorting, active aging, sponge cities/wildlife parks, and 只有...才... logic.",
+        "longDescription": "Synthesizes low-carbon transit, Clean Plate and waste sorting, active aging, sponge cities/wildlife parks, and 只有...才... logic.",
+        "textEquivalent": [
+          "低碳, 垃圾分类 & 光盘: 4 bins, EVs, 打包 leftovers redefine modern 面子.",
+          "人口老龄化 & 乡村振兴: 老年大学 active aging + 返乡青年 rural e-commerce.",
+          "海绵城市 & 大熊猫公园: Habitat corridors, wetlands, global youth exchange.",
+          "Formal Synthesis Logic: 只有...才... (necessary) vs. 只要...就... (sufficient).",
+          "低碳, 垃圾分类 & 光盘 -> 人口老龄化 & 乡村振兴: parallels social",
+          "人口老龄化 & 乡村振兴 -> 海绵城市 & 大熊猫公园: sustained by",
+          "海绵城市 & 大熊猫公园 -> Formal Synthesis Logic: argued using"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     }
   ],
   "diagramPlacements": [
@@ -7709,7 +8111,29 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-chinese-language-and-culture-course-and-exam-description.pdf",
         "https://www.loc.gov/research-centers/asian/about-this-research-center/",
         "https://apcentral.collegeboard.org/courses/ap-chinese-language-and-culture"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "孝顺 (xiàoshùn)",
+          "xiàoshùn"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-zh-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-zh-ch-01",
+            "chapterTitle": "Unit 1: Families in Different Societies (家庭与社会)",
+            "domainId": "ap-zh-u1",
+            "sectionId": "ap-zh-ch-01-sec-01",
+            "sectionHeading": "1.1-1.2 Family Structures, Filial Piety (孝顺) & Intergenerational Care",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-zh-gloss-02",
@@ -7781,7 +8205,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-chinese-language-and-culture-course-and-exam-description.pdf",
         "https://www.loc.gov/research-centers/asian/about-this-research-center/",
         "https://apcentral.collegeboard.org/courses/ap-chinese-language-and-culture"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "形声字 (xíngshēngzì)",
+          "形声字",
+          "xíngshēngzì"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-zh-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-zh-ch-02",
+            "chapterTitle": "Unit 2: The Influence of Language and Culture on Identity (语言与文化认同)",
+            "domainId": "ap-zh-u2",
+            "sectionId": "ap-zh-ch-02-sec-01",
+            "sectionHeading": "2.1-2.2 Putonghua, Regional Dialects (方言) & Chinese Character Systems",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-zh-gloss-08",
@@ -7793,7 +8240,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-chinese-language-and-culture-course-and-exam-description.pdf",
         "https://www.loc.gov/research-centers/asian/about-this-research-center/",
         "https://apcentral.collegeboard.org/courses/ap-chinese-language-and-culture"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "非物质文化遗产 (非遗)",
+          "非物质文化遗产",
+          "非遗"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-zh-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-zh-ch-02",
+            "chapterTitle": "Unit 2: The Influence of Language and Culture on Identity (语言与文化认同)",
+            "domainId": "ap-zh-u2",
+            "sectionId": "ap-zh-ch-02-sec-02",
+            "sectionHeading": "2.3 Ethnic Diversity (多元民族) & Regional Cultural Traditions",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-zh-gloss-09",
@@ -7817,7 +8287,29 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-chinese-language-and-culture-course-and-exam-description.pdf",
         "https://www.loc.gov/research-centers/asian/about-this-research-center/",
         "https://apcentral.collegeboard.org/courses/ap-chinese-language-and-culture"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "成语 (chéngyǔ)",
+          "chéngyǔ"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-zh-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-zh-ch-02",
+            "chapterTitle": "Unit 2: The Influence of Language and Culture on Identity (语言与文化认同)",
+            "domainId": "ap-zh-u2",
+            "sectionId": "ap-zh-ch-02-sec-04",
+            "sectionHeading": "2.6 Chengyu (成语) Idioms & Cultural Allusions in Reading",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-zh-gloss-11",
@@ -7841,7 +8333,29 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-chinese-language-and-culture-course-and-exam-description.pdf",
         "https://asia.si.edu/",
         "https://www.loc.gov/research-centers/asian/about-this-research-center/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "留白 (liúbái)",
+          "liúbái"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-zh-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-zh-ch-03",
+            "chapterTitle": "Unit 3: Influences of Beauty and Art (美与艺术的影响)",
+            "domainId": "ap-zh-u3",
+            "sectionId": "ap-zh-ch-03-sec-01",
+            "sectionHeading": "3.1-3.2 Calligraphy (书法), Ink Painting (水墨画) & Classical Architecture",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-zh-gloss-13",
@@ -7853,7 +8367,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-chinese-language-and-culture-course-and-exam-description.pdf",
         "https://asia.si.edu/",
         "https://www.loc.gov/research-centers/asian/about-this-research-center/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "天人合一 (tiānrén héyī)",
+          "天人合一",
+          "tiānrén héyī"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-zh-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-zh-ch-03",
+            "chapterTitle": "Unit 3: Influences of Beauty and Art (美与艺术的影响)",
+            "domainId": "ap-zh-u3",
+            "sectionId": "ap-zh-ch-03-sec-01",
+            "sectionHeading": "3.1-3.2 Calligraphy (书法), Ink Painting (水墨画) & Classical Architecture",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-zh-gloss-14",
@@ -7889,7 +8426,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-chinese-language-and-culture-course-and-exam-description.pdf",
         "https://www.un.org/zh/",
         "https://apcentral.collegeboard.org/courses/ap-chinese-language-and-culture/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "移动支付 (yídòng zhīfù)",
+          "移动支付",
+          "yídòng zhīfù"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-zh-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-zh-ch-04",
+            "chapterTitle": "Unit 4: How Science and Technology Affect Our Lives (科学技术与生活)",
+            "domainId": "ap-zh-u4",
+            "sectionId": "ap-zh-ch-04-sec-01",
+            "sectionHeading": "4.1-4.2 Mobile Payments, High-Speed Rail (高铁) & Smart Infrastructure",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-zh-gloss-17",
@@ -7961,7 +8521,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-chinese-language-and-culture-course-and-exam-description.pdf",
         "https://asia.si.edu/",
         "https://www.loc.gov/research-centers/asian/about-this-research-center/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "八大菜系 (bādà càixì)",
+          "八大菜系",
+          "bādà càixì"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-zh-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-zh-ch-05",
+            "chapterTitle": "Unit 5: Factors That Impact the Quality of Life (当代生活与生活质量)",
+            "domainId": "ap-zh-u5",
+            "sectionId": "ap-zh-ch-05-sec-01",
+            "sectionHeading": "5.1-5.2 School Life, Regional Cuisines (八大菜系) & Tea Culture (茶文化)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-zh-gloss-23",
@@ -7985,7 +8568,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-chinese-language-and-culture-course-and-exam-description.pdf",
         "https://asia.si.edu/",
         "https://www.loc.gov/research-centers/asian/about-this-research-center/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "静音广场舞"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-zh-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-zh-ch-05",
+            "chapterTitle": "Unit 5: Factors That Impact the Quality of Life (当代生活与生活质量)",
+            "domainId": "ap-zh-u5",
+            "sectionId": "ap-zh-ch-05-sec-02",
+            "sectionHeading": "5.3 Public Parks, Tai Chi (太极), Square Dancing (广场舞) & Daily Wellness",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-zh-gloss-25",
@@ -8021,7 +8625,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-chinese-language-and-culture-course-and-exam-description.pdf",
         "https://www.un.org/zh/",
         "https://apcentral.collegeboard.org/courses/ap-chinese-language-and-culture/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "垃圾分类 (lājī fēnlèi)",
+          "垃圾分类",
+          "lājī fēnlèi"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-zh-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-zh-ch-06",
+            "chapterTitle": "Unit 6: Environmental, Political, and Societal Challenges (全球挑战)",
+            "domainId": "ap-zh-u6",
+            "sectionId": "ap-zh-ch-06-sec-01",
+            "sectionHeading": "6.1-6.2 Low-Carbon Life (低碳生活), Waste Sorting (垃圾分类) & Food-Waste Action",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-zh-gloss-28",

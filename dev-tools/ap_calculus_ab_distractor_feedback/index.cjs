@@ -1,6 +1,7 @@
 'use strict';
 // Option-level feedback for every distractor in the AP Calculus AB foundation
-// pilot, merged from two part modules. Part modules use short keys ('item-001');
+// pilot, merged from two part modules (items 001-160) and expansion.cjs (items
+// 161-400, read from the expander's deepening specs). Parts use short keys ('item-001');
 // this index expands them to full item ids. The builder looks each item up by
 // id and each distractor up by its exact text, refusing to build if any entry
 // is missing so the feedback cannot drift from the items.
@@ -8,6 +9,7 @@ const PACK_ID = 'ap-calculus-ab-foundation-pilot';
 const parts = [
   require('./part1.cjs'),
   require('./part2.cjs'),
+  require('./expansion.cjs'),
 ];
 
 const feedbackEnrichment = require('../ap_calculus_ab_choice_overrides/feedback_enrichment.cjs');

@@ -207,10 +207,11 @@ describe('Wave 83 — Non-Latin Unicode Unblocking, Packet Security, Canvas Dial
       expect(read('it_coach/it_coach.html')).toMatch(/function showCoachConfirmDialog/);
       const vsHtml = read('video_studio/video_studio.html');
       expect(vsHtml).toMatch(/function vsShowConfirmModal/);
-      // Only confirmUnknownOriginSend keeps window.confirm (for pinned test contract) with in-DOM fallback
+      // fec534c0da moved the last one (confirmUnknownOriginSend) to vsShowConfirmModal, so no native confirm remains.
       const vsCodeNoComments = vsHtml.replace(/\/\/[^\n]*/g, '');
       const nativeConfirmCalls = vsCodeNoComments.match(/\b(?:window\.)?confirm\s*\(/g) || [];
-      expect(nativeConfirmCalls.length).toBe(1);
+      expect(nativeConfirmCalls.length).toBe(0);
+      expect(vsCodeNoComments).toMatch(/function confirmUnknownOriginSend\(\)[\s\S]{0,1200}vsShowConfirmModal\(/);
 
       expect(read('export_handlers_module.js')).toMatch(/_alloPrintBlobFallback/);
       expect(read('export_handlers_module.js')).toMatch(/_alloDirectPrintFallback/);

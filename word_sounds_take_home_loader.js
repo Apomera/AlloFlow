@@ -198,6 +198,9 @@
     progress_own: 'Question {n} of {total} ({activity})',
     tools_choices: 'Read the choices when a question opens',
     tools_choices_hint: 'Each answer choice is played or read aloud in turn. Press Stop, or choose an answer, to stop it.',
+    // 2026-12-09 (owner): Fewer words: shorter screens (lesson.fewerWords: how a file starts) and the "?" that shows how to play.
+    tools_fewer: 'Fewer words',
+    how_to_play: 'How to play',
     tools_directions: 'Spoken directions',
     tools_directions_0: 'Every question',
     tools_directions_1: 'First question only',
@@ -454,8 +457,8 @@
     teach_contrast_note: 'Listen closely to both sounds.',
     teach_contrast_letters: 'You picked {picked}. Listen to {target}.',
     teach_like_word: 'Like {word}.',
-    teach_say_note: 'Say the sound along with the voice. Nothing here is scored.',
-    teach_turn_note: 'Say the sound on your own, or tap the sound we just learned. This is practice, not scored.',
+    teach_say_note: 'Say the sound along with the voice.',
+    teach_turn_note: 'Say the sound on your own, or tap the sound we just learned.',
     teach_turn_right: 'Nice! You heard the sound we learned.',
     teach_turn_again: 'Listen once more, then try on your own.',
     teach_replay: 'Play again',
@@ -476,11 +479,11 @@
     teach_again_segment: "Let's hear the word and its sounds again.",
     teach_blend_watch: 'Listen to each sound. Then hear them put together.',
     teach_segment_watch: 'Listen to the word. Then hear each sound.',
-    teach_blend_say: 'Say each sound with the voice, then say the word. Nothing here is scored.',
-    teach_segment_say: 'Say the word with the voice, then each sound. Nothing here is scored.',
-    teach_blend_turn: 'Hear the sounds, then tap the word they make. This is practice, not scored.',
-    teach_blend_turn_oral: 'Hear the sounds, then say the word out loud. This is practice, not scored.',
-    teach_segment_turn: 'Hear the word, then say each sound out loud. This is practice, not scored.',
+    teach_blend_say: 'Say each sound with the voice, then say the word.',
+    teach_segment_say: 'Say the word with the voice, then each sound.',
+    teach_blend_turn: 'Hear the sounds, then tap the word they make.',
+    teach_blend_turn_oral: 'Hear the sounds, then say the word out loud.',
+    teach_segment_turn: 'Hear the word, then say each sound out loud.',
     teach_blend_right: 'Nice! Those sounds make that word.',
     teach_hear_sounds: 'Hear the sounds',
     teach_hear_word: 'Hear the word',
@@ -814,7 +817,9 @@
         var n = i + 1;
         var shown = ctx.showLetters ? said(choice.label) : ctx.fmt(ctx.L.sound_n, { n: n });
         var listen = ctx.el('button', { type: 'button', 'aria-label': ctx.fmt(ctx.L.listen_sound, { n: n }),
-          on: { click: function () { ctx.support('soundListens'); ctx.play(choice.audio); } } }, ['\u25B6 ', ctx.fmt(ctx.L.sound_n, { n: n })]);
+          on: { click: function () { ctx.support('soundListens'); ctx.play(choice.audio); } } }, ctx.showLetters ? ['\u25B6 ', ctx.fmt(ctx.L.sound_n, { n: n })]
+          // "Fewer words" (the player's CSS) shows the speaker and the big number in place of these words.
+          : [ctx.el('span', { class: 'fw-tx' }, ['\u25B6 ', ctx.fmt(ctx.L.sound_n, { n: n })]), ctx.el('span', { class: 'fw-ic fw-spk', 'aria-hidden': 'true' })]);
         var choose = ctx.el('button', { type: 'button', class: 'primary',
           'aria-label': ctx.showLetters ? ctx.fmt(ctx.L.choose_label, { sound: shown }) : ctx.fmt(ctx.L.choose_sound, { n: n }),
           on: { click: function () {
@@ -836,7 +841,8 @@
                 if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
               }
             }
-          } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', text: shown }) : ctx.fmt(ctx.L.choose_sound, { n: n })]);
+          } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', text: shown }) : ctx.el('span', { class: 'fw-tx', text: ctx.fmt(ctx.L.choose_sound, { n: n }) }),
+          ctx.showLetters ? null : ctx.el('span', { class: 'fw-ic fw-num', 'data-n': String(n), 'aria-hidden': 'true' })]);
         var box = ctx.el('li', { class: 'choice' }, [listen, choose]);
         cards.push({ box: box, choose: choose, label: choice.label });
         list.appendChild(box);
@@ -1826,7 +1832,9 @@
           var shownWord = choice.text;
           var listen = ctx.el('button', { type: 'button',
             'aria-label': ctx.showLetters ? ctx.fmt(ctx.L.blending_listen_word, { word: shownWord }) : ctx.fmt(ctx.L.blending_listen_option, { n: n }),
-            on: { click: function () { halt(); ctx.support('optionListens'); ctx.play(choice.audio); } } }, ['▶ ', ctx.L.blending_listen]);
+            on: { click: function () { halt(); ctx.support('optionListens'); ctx.play(choice.audio); } } }, ctx.showLetters ? ['▶ ', ctx.L.blending_listen]
+            // "Fewer words" (the player's CSS) shows the speaker and the big number in place of these words.
+            : [ctx.el('span', { class: 'fw-tx' }, ['▶ ', ctx.L.blending_listen]), ctx.el('span', { class: 'fw-ic fw-spk', 'aria-hidden': 'true' })]);
           var choose = ctx.el('button', { type: 'button', class: 'primary',
             'aria-label': ctx.showLetters ? ctx.fmt(ctx.L.blending_choose_word, { word: shownWord }) : ctx.fmt(ctx.L.blending_choose_option, { n: n }),
             on: { click: function () {
@@ -1849,7 +1857,8 @@
                   if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
                 }
               }
-            } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: shownWord }) : ctx.fmt(ctx.L.blending_option_n, { n: n })]);
+            } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: shownWord }) : ctx.el('span', { class: 'fw-tx', text: ctx.fmt(ctx.L.blending_option_n, { n: n }) }),
+            ctx.showLetters ? null : ctx.el('span', { class: 'fw-ic fw-num', 'data-n': String(n), 'aria-hidden': 'true' })]);
           var box = ctx.el('li', { class: 'choice' }, [listen, choose]);
           cards.push({ box: box, choose: choose, right: String(choice.text).toLowerCase() === String(item.target).toLowerCase() });
           list.appendChild(box);
@@ -2132,7 +2141,7 @@
                 correctText: ctx.L.decoding_correct,
                 missedText: ctx.fmt(ctx.L.decoding_missed, { word: item.printed }),
               });
-              if (outcome !== 'correct') {
+              if (outcome !== 'correct' && !(ctx.helpPlan && ctx.helpPlan.mode === 'check')) {
                 box.classList.add('tried'); pick.setAttribute('aria-disabled', 'true');
                 if (outcome === 'retry' && !ctx.noFocus) {
                   var nx = cards.filter(function (c) { return c.pick.getAttribute('aria-disabled') !== 'true'; })[0];
@@ -3201,7 +3210,9 @@
           var right = choice.text.toLowerCase() === String(item.target).toLowerCase();
           var listen = ctx.el('button', { type: 'button',
             'aria-label': ctx.showLetters ? ctx.fmt(ctx.L.manipulation_listen_word, { word: choice.text }) : ctx.fmt(ctx.L.manipulation_listen_option, { n: n }),
-            on: { click: function () { halt(); ctx.support('optionListens'); ctx.play(choice.audio); } } }, ['▶ ', ctx.L.manipulation_listen]);
+            on: { click: function () { halt(); ctx.support('optionListens'); ctx.play(choice.audio); } } }, ctx.showLetters ? ['▶ ', ctx.L.manipulation_listen]
+            // "Fewer words" (the player's CSS) shows the speaker and the big number in place of these words.
+            : [ctx.el('span', { class: 'fw-tx' }, ['▶ ', ctx.L.manipulation_listen]), ctx.el('span', { class: 'fw-ic fw-spk', 'aria-hidden': 'true' })]);
           var choose = ctx.el('button', { type: 'button', class: 'primary',
             'aria-label': ctx.showLetters ? ctx.fmt(ctx.L.manipulation_choose_word, { word: choice.text }) : ctx.fmt(ctx.L.manipulation_choose_option, { n: n }),
             on: { click: function () {
@@ -3222,17 +3233,16 @@
                   if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
                 }
               }
-            } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: choice.text }) : ctx.fmt(ctx.L.manipulation_option_n, { n: n })]);
+            } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: choice.text }) : ctx.el('span', { class: 'fw-tx', text: ctx.fmt(ctx.L.manipulation_option_n, { n: n }) }),
+            ctx.showLetters ? null : ctx.el('span', { class: 'fw-ic fw-num', 'data-n': String(n), 'aria-hidden': 'true' })]);
           var box = ctx.el('li', { class: 'choice' }, [listen, choose]);
           cards.push({ box: box, choose: choose, right: right });
           list.appendChild(box);
         });
-        ctx.root.appendChild(ctx.el('p', { text: ctx.L.manipulation_prompt }));
-        // The app prints the task card (type + instruction) for every learner.
-        ctx.root.appendChild(ctx.el('p', { class: 'muted', text: item.type === 'deletion' ? ctx.L.manipulation_type_deletion : ctx.L.manipulation_type_substitution }));
-        var cueLine = !ctx.showLetters ? ctx.el('p', { class: 'muted', 'data-manipulation-audio-cue': '', text: 'Listen to the instruction, then choose the new word.' }) : null;
+        // 2026-12-09: one direction line (three said the same thing): taking a sound away, or swapping one.
+        ctx.root.appendChild(ctx.el('p', { 'data-manipulation-direction': '', text: item.type === 'deletion' ? ctx.L.manipulation_type_deletion : ctx.L.manipulation_prompt }));
+        // The app prints the instruction itself too; here it is shown with letters on, else after the answer.
         var instLine = ctx.el('p', { class: 'letters', lang: 'en', hidden: !ctx.showLetters, text: item.instructionText });
-        if (cueLine) ctx.root.appendChild(cueLine);
         ctx.root.appendChild(instLine);
         // Hear all (the player's ctx.hearAll): each choice in turn, marked with its number. The opening already plays them.
         var hear = typeof ctx.hearAll === 'function' ? ctx.hearAll({ before: halt, auto: false,
@@ -3267,7 +3277,6 @@
           replay: function () { run(instructionSteps(0)); },
           reveal: function () {
             halt();
-            if (cueLine) cueLine.hidden = true;
             instLine.hidden = false;
             cards.forEach(function (c) {
               c.choose.setAttribute('aria-disabled', 'true');
@@ -3454,14 +3463,22 @@
         var takeOut = function (ci) { for (var i = 0; i < n; i++) if (slots[i] === ci) slots[i] = null; };
 
         var drag = null, dragEndedAt = 0;
+        var noNative = function (ev) { if (drag) ev.preventDefault(); };
         var dragged = function () { return Date.now() - dragEndedAt < 400; };
         var dragStart = function (e, ci, from, si) {
           if (locked() || e.isPrimary === false || (e.pointerType === 'mouse' && e.button !== 0)) return;
           drag = { ci: ci, from: from, si: si, x: e.clientX, y: e.clientY, src: e.currentTarget, ghost: null };
+          Array.prototype.forEach.call(doc.querySelectorAll('[data-drag-ghost]'), function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
           try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
           e.currentTarget.addEventListener('pointermove', dragMove);
           e.currentTarget.addEventListener('pointerup', dragEnd);
           e.currentTarget.addEventListener('pointercancel', dragEnd);
+          // 2026-12-09: if the tile stops hearing the press (Safari on a Mac can take it over), the page still ends the drag,
+          // so its copy never stays on screen into the next activity.
+          e.currentTarget.addEventListener('lostpointercapture', dragEnd);
+          doc.addEventListener('pointerup', dragEnd, true);
+          doc.addEventListener('pointercancel', dragEnd, true);
+          doc.addEventListener('dragstart', noNative, true);
         };
         var dragMove = function (e) {
           if (!drag) return;
@@ -3471,6 +3488,7 @@
             var g = drag.src.cloneNode(true);
             ['data-map-tile', 'data-map-slot', 'aria-label', 'aria-pressed'].forEach(function (a) { g.removeAttribute(a); });
             g.setAttribute('aria-hidden', 'true');
+            g.setAttribute('data-drag-ghost', '');
             var r = drag.src.getBoundingClientRect();
             g.style.cssText += ';position:fixed;margin:0;z-index:60;pointer-events:none;opacity:.92;width:' + r.width + 'px;height:' + r.height + 'px';
             doc.body.appendChild(g);
@@ -3490,10 +3508,14 @@
           d.src.removeEventListener('pointermove', dragMove);
           d.src.removeEventListener('pointerup', dragEnd);
           d.src.removeEventListener('pointercancel', dragEnd);
+          d.src.removeEventListener('lostpointercapture', dragEnd);
+          doc.removeEventListener('pointerup', dragEnd, true);
+          doc.removeEventListener('pointercancel', dragEnd, true);
+          doc.removeEventListener('dragstart', noNative, true);
           if (!d.ghost) return;
           if (d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
           dragEndedAt = Date.now();
-          var at = e.type === 'pointercancel' ? null : (typeof doc.elementFromPoint === 'function' ? doc.elementFromPoint(e.clientX, e.clientY) : null);
+          var at = (e.type !== 'pointerup' || !ctx.root.contains(d.src)) ? null : (typeof doc.elementFromPoint === 'function' ? doc.elementFromPoint(e.clientX, e.clientY) : null);
           var slotNode = at && at.closest ? at.closest('[data-map-slot]') : null;
           var trayNode = at && at.closest ? at.closest('[data-map-tray]') : null;
           if (slotNode && ctx.root.contains(slotNode)) {
@@ -3539,7 +3561,7 @@
             'aria-label': ctx.fmt(L.mapping_pick, { spelling: chip.text }) + (two ? '. ' + ctx.fmt(L.mapping_two_sounds, { spelling: chip.text }) : ''),
             'data-span': two ? String(spanOf(ci)) : null,
             style: (two ? 'min-width:var(--map-span,154px);' : 'min-width:var(--map-sz,72px);') + 'min-height:var(--map-h,56px);font-size:1.5rem;font-weight:700;touch-action:none;color:var(--ink);background:' + chipBg(ci) + ';border:3px solid ' + chipBd(ci) + ';box-shadow:0 3px 0 ' + chipBd(ci),
-            on: { click: function (e) { if (dragged()) return; onChip(ci, e); }, pointerdown: function (e) { dragStart(e, ci, 'tray', -1); } } }, [chip.text]);
+            on: { click: function (e) { if (dragged()) return; onChip(ci, e); }, contextmenu: function (e) { e.preventDefault(); }, pointerdown: function (e) { dragStart(e, ci, 'tray', -1); } } }, [chip.text]);
           var li = ctx.el('li', { class: 'row', style: 'gap:6px' }, [pick]);
           tray.appendChild(li);
           return { li: li, pick: pick };
@@ -3561,7 +3583,7 @@
         var slotList = ctx.el('ol', { class: 'slots', dir: 'ltr', 'aria-label': L.mapping_slots });
         var slotEls = slots.map(function (_, si) {
           var btn = ctx.el('button', { type: 'button', class: 'slot', 'data-map-slot': String(si), style: 'min-width:var(--map-box,80px);min-height:var(--map-box,80px);border-width:3px;font-size:1.5rem;font-weight:700',
-            on: { click: function (e) { if (dragged()) return; onSlot(si, e); }, pointerdown: function (e) { if (slots[si] != null) dragStart(e, slots[si], 'slot', si); } } });
+            on: { click: function (e) { if (dragged()) return; onSlot(si, e); }, contextmenu: function (e) { e.preventDefault(); }, pointerdown: function (e) { if (slots[si] != null) dragStart(e, slots[si], 'slot', si); } } });
           var li = ctx.el('li', {}, [btn]);
           slotList.appendChild(li);
           return { btn: btn, li: li };
@@ -3826,7 +3848,7 @@
         var wordLine = ctx.el('p', { class: 'letters', hidden: true, text: ctx.fmt(L.mapping_word, { word: item.word }) });
         ctx.root.appendChild(ctx.el('p', { class: 'letters', text: L.mapping_question }));
         ctx.root.appendChild(wordLine);
-        ctx.root.appendChild(ctx.el('p', { class: 'muted', text: howText + ' ' + L.mapping_auto }));
+        ctx.root.appendChild(typeof ctx.howTo === 'function' ? ctx.howTo(howText + ' ' + L.mapping_auto) : ctx.el('p', { class: 'muted', text: howText + ' ' + L.mapping_auto }));
         ctx.root.appendChild(ctx.el('div', { class: 'row' }, [
           ctx.el('button', { type: 'button', on: { click: function () { ctx.support('questionReplays'); ctx.play(item.promptAudio); } }, text: L.hear_question }),
           ctx.el('button', { type: 'button', on: { click: function () { ctx.support('wordReplays'); ctx.play(item.wordAudio); } }, text: L.hear_word }),
@@ -4181,6 +4203,7 @@
           : item.lengthHint ? (own(target).length || target.length) : 0;
         var placeholder = hintLen ? Array(hintLen + 1).join('_ ').trim() : false;
         var lastSubmitted = null;
+        var told = false; // the feedback line of this answer says the word
         var inputId = 'ortho-' + String(item.id || 'x').replace(/[^a-z0-9-]/gi, '');
         var input = ctx.el('input', { id: inputId, type: 'text', dir: 'ltr', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'none', spellcheck: 'false',
           inputmode: /[^a-z]/.test(own(target)) ? 'text' : 'none', placeholder: placeholder,
@@ -4239,6 +4262,7 @@
           lastSubmitted = answer;
           // wsSpellSame: the letters decide, so "dont" spells "don't" and "icecream" spells "ice-cream".
           var letters = function (text) { var re = null; try { re = new RegExp('[^\\p{L}\\p{M}\\p{N}]', 'gu'); } catch (_) {} return String(text || '').replace(re || /['’\- .]/g, ''); };
+          told = true;
           ctx.answer(answer, letters(target) ? letters(answer) === letters(target) : answer === target, {
             correctText: ctx.fmt(ctx.L.orthography_correct, { word: written }),
             missedText: ctx.fmt(ctx.L.orthography_missed, { word: written }),
@@ -4280,7 +4304,7 @@
             input.setAttribute('readonly', '');
             input.setAttribute('aria-readonly', 'true');
             tiles.concat([back, clear, check]).forEach(function (b) { b.setAttribute('aria-disabled', 'true'); });
-            answerLine.hidden = false;
+            answerLine.hidden = told;
           },
         };
       },
@@ -4456,7 +4480,7 @@
         var after = ctx.el('div', { class: 'row' });
         var picEl = picture ? ctx.el('img', { class: 'picture', src: picture, alt: 'Picture clue' }) : null;
         ctx.root.appendChild(ctx.el('p', { class: 'letters', text: ctx.L.read_passage_prompt }));
-        ctx.root.appendChild(ctx.el('p', { class: 'muted', text: picture ? ctx.L.read_passage_picture_practice : 'Choose the word that fits.' }));
+        if (picture) ctx.root.appendChild(ctx.el('p', { class: 'muted', text: ctx.L.read_passage_picture_practice }));
         if (picEl) ctx.root.appendChild(picEl);
         ctx.root.appendChild(storyBox);
         ctx.root.appendChild(ctx.el('div', { class: 'row' }, [
@@ -4471,7 +4495,7 @@
             on: { click: function () {
               if (ctx.isDone() || choose.getAttribute('aria-disabled') === 'true') return;
               var outcome = ctx.answer(option, right, { correctText: ctx.L.read_passage_correct, missedText: ctx.fmt(ctx.L.read_passage_missed, { word: item.target }) });
-              if (outcome !== 'correct') {
+              if (outcome !== 'correct' && !(ctx.helpPlan && ctx.helpPlan.mode === 'check')) {
                 box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true');
                 if (outcome === 'retry' && !ctx.noFocus) {
                   var nx = cards.filter(function (c) { return c.choose.getAttribute('aria-disabled') !== 'true'; })[0];
@@ -4687,7 +4711,7 @@
         var after = ctx.el('div', { class: 'row' });
         var picEl = picture ? ctx.el('img', { class: 'picture', src: picture, alt: 'Picture clue' }) : null;
         ctx.root.appendChild(ctx.el('p', { class: 'letters', text: ctx.L.read_sentence_prompt }));
-        ctx.root.appendChild(ctx.el('p', { class: 'muted', text: picture ? ctx.L.read_sentence_picture_practice : 'Choose the word that fits.' }));
+        if (picture) ctx.root.appendChild(ctx.el('p', { class: 'muted', text: ctx.L.read_sentence_picture_practice }));
         if (picEl) ctx.root.appendChild(picEl);
         // data-read: running text, where the shell's reading focus can go.
         // dir: an English sentence keeps its full stop on the right in a right-to-left page.
@@ -4704,7 +4728,7 @@
             on: { click: function () {
               if (ctx.isDone() || choose.getAttribute('aria-disabled') === 'true') return;
               var outcome = ctx.answer(option, right, { correctText: ctx.L.read_sentence_correct, missedText: ctx.fmt(ctx.L.read_sentence_missed, { word: item.target }) });
-              if (outcome !== 'correct') {
+              if (outcome !== 'correct' && !(ctx.helpPlan && ctx.helpPlan.mode === 'check')) {
                 box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true');
                 if (outcome === 'retry' && !ctx.noFocus) {
                   var nx = cards.filter(function (c) { return c.choose.getAttribute('aria-disabled') !== 'true'; })[0];
@@ -4903,7 +4927,9 @@
           if (choice.answer) answerText = choice.text;
           var listen = ctx.el('button', { type: 'button',
             'aria-label': ctx.showLetters ? ctx.fmt(ctx.L.rhyming_listen_word, { word: choice.text }) : ctx.fmt(ctx.L.rhyming_listen_option, { n: n }),
-            on: { click: function () { halt(); ctx.support('optionListens'); ctx.play(choice.audio); } } }, ['▶ ', ctx.L.rhyming_listen]);
+            on: { click: function () { halt(); ctx.support('optionListens'); ctx.play(choice.audio); } } }, ctx.showLetters ? ['▶ ', ctx.L.rhyming_listen]
+            // "Fewer words" (the player's CSS) shows the speaker and the big number in place of these words.
+            : [ctx.el('span', { class: 'fw-tx' }, ['▶ ', ctx.L.rhyming_listen]), ctx.el('span', { class: 'fw-ic fw-spk', 'aria-hidden': 'true' })]);
           var choose = ctx.el('button', { type: 'button', class: 'primary',
             'aria-label': ctx.showLetters ? ctx.fmt(ctx.L.rhyming_choose_word, { word: choice.text }) : ctx.fmt(ctx.L.rhyming_choose_option, { n: n }),
             on: { click: function () {
@@ -4913,14 +4939,15 @@
                 correctText: ctx.L.rhyming_correct,
                 missedText: ctx.showLetters ? ctx.fmt(ctx.L.rhyming_missed, { answer: answerText, word: item.word }) : ctx.L.rhyming_missed_no_letters,
               });
-              if (outcome !== 'correct') {
+              if (outcome !== 'correct' && !(ctx.helpPlan && ctx.helpPlan.mode === 'check')) {
                 box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true');
                 if (outcome === 'retry' && !ctx.noFocus) {
                   var nx = cards.filter(function (c) { return c.choose.getAttribute('aria-disabled') !== 'true'; })[0];
                   if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
                 }
               }
-            } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: choice.text }) : ctx.fmt(ctx.L.rhyming_option_n, { n: n })]);
+            } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: choice.text }) : ctx.el('span', { class: 'fw-tx', text: ctx.fmt(ctx.L.rhyming_option_n, { n: n }) }),
+            ctx.showLetters ? null : ctx.el('span', { class: 'fw-ic fw-num', 'data-n': String(n), 'aria-hidden': 'true' })]);
           var box = ctx.el('li', { class: 'choice' }, [listen, choose]);
           cards.push({ box: box, choose: choose, answer: choice.answer });
           list.appendChild(box);
@@ -5152,7 +5179,7 @@
         var chipEls = item.chips.map(function (chip, ci) {
           var pick = ctx.el('button', { type: 'button', class: 'primary', 'aria-pressed': 'false', 'data-seg-tile': String(ci), 'data-seg-c': String(chipSlot(ci)),
             'aria-label': ctx.fmt(L.segmentation_pick, { sound: name(ci) }), style: tileStyle(ci),
-            on: { click: function (e) { if (dragged()) return; onChip(ci, e); }, pointerdown: function (e) { dragStart(e, ci, 'tray', -1); } } });
+            on: { click: function (e) { if (dragged()) return; onChip(ci, e); }, contextmenu: function (e) { e.preventDefault(); }, pointerdown: function (e) { dragStart(e, ci, 'tray', -1); } } });
           face(pick, ci);
           var li = ctx.el('li', {}, [pick]);
           tray.appendChild(li);
@@ -5174,20 +5201,29 @@
         var boxList = ctx.el('ol', { class: 'slots', dir: 'ltr', 'aria-label': L.segmentation_boxes, style: 'justify-content:center;margin:12px 0 0' });
         var boxEls = boxes.map(function (_, bi) {
           var btn = ctx.el('button', { type: 'button', class: 'slot', 'data-seg-box': String(bi), style: 'min-width:var(--seg-box,76px);min-height:var(--seg-box,76px);border-width:3px;border-radius:16px;font-size:1.25rem;font-weight:800',
-            on: { click: function (e) { if (dragged()) return; onBox(bi, e); }, pointerdown: function (e) { if (boxes[bi] != null) dragStart(e, boxes[bi], 'box', bi); } } });
+            on: { click: function (e) { if (dragged()) return; onBox(bi, e); }, contextmenu: function (e) { e.preventDefault(); }, pointerdown: function (e) { if (boxes[bi] != null) dragStart(e, boxes[bi], 'box', bi); } } });
           boxList.appendChild(ctx.el('li', {}, [btn]));
           return btn;
         });
-        // Dragging, with a mouse, a finger or a pen: a short move is still a tap.
+        // Dragging, with a mouse, a finger or a pen: a short move is still a tap. 2026-12-09: tiles and boxes block the
+        // browser's right-click menu, which a long press (touchpad, touch screen, pen) or a right button opened mid-drag.
         var drag = null, dragEndedAt = 0;
+        var noNative = function (ev) { if (drag) ev.preventDefault(); };
         var dragged = function () { return Date.now() - dragEndedAt < 400; };
         var dragStart = function (e, ci, from, bi) {
           if (locked() || e.isPrimary === false || (e.pointerType === 'mouse' && e.button !== 0)) return;
           drag = { ci: ci, from: from, bi: bi, x: e.clientX, y: e.clientY, src: e.currentTarget, ghost: null };
+          Array.prototype.forEach.call(doc.querySelectorAll('[data-drag-ghost]'), function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
           try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
           e.currentTarget.addEventListener('pointermove', dragMove);
           e.currentTarget.addEventListener('pointerup', dragEnd);
           e.currentTarget.addEventListener('pointercancel', dragEnd);
+          // 2026-12-09: if the tile stops hearing the press (Safari on a Mac can take it over), the page still ends the drag,
+          // so its copy never stays on screen into the next activity.
+          e.currentTarget.addEventListener('lostpointercapture', dragEnd);
+          doc.addEventListener('pointerup', dragEnd, true);
+          doc.addEventListener('pointercancel', dragEnd, true);
+          doc.addEventListener('dragstart', noNative, true);
         };
         var dragMove = function (e) {
           if (!drag) return;
@@ -5198,6 +5234,7 @@
             var g = drag.src.cloneNode(true);
             ['data-seg-tile', 'data-seg-box', 'aria-label', 'aria-pressed'].forEach(function (a) { g.removeAttribute(a); });
             g.setAttribute('aria-hidden', 'true');
+            g.setAttribute('data-drag-ghost', '');
             var r = drag.src.getBoundingClientRect();
             g.style.cssText += ';position:fixed;margin:0;z-index:60;pointer-events:none;opacity:.92;width:' + r.width + 'px;height:' + r.height + 'px';
             doc.body.appendChild(g);
@@ -5217,10 +5254,14 @@
           d.src.removeEventListener('pointermove', dragMove);
           d.src.removeEventListener('pointerup', dragEnd);
           d.src.removeEventListener('pointercancel', dragEnd);
+          d.src.removeEventListener('lostpointercapture', dragEnd);
+          doc.removeEventListener('pointerup', dragEnd, true);
+          doc.removeEventListener('pointercancel', dragEnd, true);
+          doc.removeEventListener('dragstart', noNative, true);
           if (!d.ghost) return; // a tap: its click does the rest
           if (d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
           dragEndedAt = Date.now();
-          var at = e.type === 'pointercancel' ? null : doc.elementFromPoint(e.clientX, e.clientY);
+          var at = (e.type !== 'pointerup' || !ctx.root.contains(d.src)) ? null : doc.elementFromPoint(e.clientX, e.clientY);
           var box = at && at.closest ? at.closest('[data-seg-box]') : null;
           var back = at && at.closest ? at.closest('[data-seg-tray]') : null;
           if (box && ctx.root.contains(box)) {
@@ -5459,7 +5500,7 @@
         }
 
         ctx.root.appendChild(ctx.el('p', { class: 'letters', text: L.segmentation_question }));
-        ctx.root.appendChild(ctx.el('p', { class: 'muted', text: howText }));
+        ctx.root.appendChild(typeof ctx.howTo === 'function' ? ctx.howTo(howText) : ctx.el('p', { class: 'muted', text: howText }));
         ctx.root.appendChild(ctx.el('div', { class: 'row' }, [
           ctx.el('button', { type: 'button', on: { click: function () { halt(); ctx.support('questionReplays'); ctx.play(item.promptAudio); } }, text: L.hear_question }),
           ctx.el('button', { type: 'button', on: { click: function () { halt(); ctx.support('wordReplays'); ctx.play(item.wordAudio); } }, text: L.hear_word }),
@@ -6031,7 +6072,9 @@
           var card = { chip: chip, found: false };
           var listen = ctx.el('button', { type: 'button',
             'aria-label': ctx.showLetters ? T('listen_word', { word: chip.text }) : T('listen_option', { n: n }),
-            on: { click: function () { halt(); ctx.support('optionListens'); ctx.play(chip.audio); } } }, ['▶ ', T('listen')]);
+            on: { click: function () { halt(); ctx.support('optionListens'); ctx.play(chip.audio); } } }, ctx.showLetters ? ['▶ ', T('listen')]
+            // "Fewer words" (the player's CSS) shows the speaker and the big number in place of these words.
+            : [ctx.el('span', { class: 'fw-tx' }, ['▶ ', T('listen')]), ctx.el('span', { class: 'fw-ic fw-spk', 'aria-hidden': 'true' })]);
           var choose = ctx.el('button', { type: 'button', class: 'primary',
             'aria-label': ctx.showLetters ? T('choose_word', { word: chip.text }) : T('choose_option', { n: n }),
             on: { click: function () {
@@ -6071,7 +6114,8 @@
                 var nx = cards.filter(function (c) { return !c.found && !c.tried; })[0];
                 if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
               }
-            } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: chip.text }) : T('option_n', { n: n })]);
+            } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: chip.text }) : ctx.el('span', { class: 'fw-tx', text: T('option_n', { n: n }) }),
+            ctx.showLetters ? null : ctx.el('span', { class: 'fw-ic fw-num', 'data-n': String(n), 'aria-hidden': 'true' })]);
           var box = ctx.el('li', { class: 'choice' }, [listen, choose]);
           card.box = box; card.choose = choose;
           cards.push(card);
@@ -6083,7 +6127,8 @@
         };
         var instructionSteps = function () { return item.instruction.map(function (id) { return { id: id, gap: 200 }; }); };
         ctx.root.appendChild(ctx.el('p', { class: 'letters', text: heading }));
-        ctx.root.appendChild(ctx.el('p', { text: ctx.showLetters ? T('instruction_letters', { family: heading }) : (T('instruction_listen') || T('instruction')) }));
+        // 2026-12-09: not in Sound Sort with letters on, where it said the heading again. ("-ig family" alone is no direction.)
+        if (!ctx.showLetters || item.mode === 'rime') ctx.root.appendChild(ctx.el('p', { text: ctx.showLetters ? T('instruction_letters', { family: heading }) : (T('instruction_listen') || T('instruction')) }));
         // Hear all words: the player's Hear all (ctx.hearAll), the words not found yet, each marked with its number.
         var hear = typeof ctx.hearAll === 'function' ? ctx.hearAll({ label: T('hear_all'), support: 'allWordListens', before: halt, auto: false,
           ready: function () { return !ctx.isDone(); },
@@ -6221,6 +6266,7 @@
           return out;
         };
         var lastSubmitted = null;
+        var told = false; // the feedback line of this answer says the word
         var before = '';
         var inputId = 'bee-' + String(item.id || 'x').replace(/[^a-z0-9-]/gi, '');
         var input = ctx.el('input', { id: inputId, type: 'text', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'none', spellcheck: 'false',
@@ -6293,6 +6339,7 @@
           if (answer === lastSubmitted) { ctx.announce(L.spelling_bee_same); return; }
           lastSubmitted = answer;
           // wsSpellSame: a word with a fixed slot is judged on its letters.
+          told = true;
           ctx.answer(answer, hasFixed ? own(answer) === own(word) : answer === word.trim().toLowerCase(), {
             correctText: ctx.fmt(L.spelling_bee_correct, { word: written }),
             missedText: ctx.fmt(L.spelling_bee_missed, { word: written }),
@@ -6370,7 +6417,7 @@
             input.setAttribute('readonly', '');
             input.setAttribute('aria-readonly', 'true');
             [checkBtn, firstBtn, moreBtn, deleteKey, clearKey].concat(letterKeys).forEach(function (b) { b.setAttribute('aria-disabled', 'true'); });
-            answerLine.hidden = false;
+            answerLine.hidden = told;
           },
         };
       },
@@ -6583,7 +6630,9 @@
           var card = { tried: false, answer: choice.text === item.target };
           var listen = ctx.el('button', { type: 'button',
             'aria-label': ctx.showLetters ? ctx.fmt(ctx.L.syllable_blending_listen_word, { word: choice.text }) : ctx.fmt(ctx.L.syllable_blending_listen_option, { n: n }),
-            on: { click: function () { if (busy) return; ctx.support('optionListens'); ctx.play(choice.audio); } } }, ['▶ ', ctx.L.syllable_blending_listen]);
+            on: { click: function () { if (busy) return; ctx.support('optionListens'); ctx.play(choice.audio); } } }, ctx.showLetters ? ['▶ ', ctx.L.syllable_blending_listen]
+            // "Fewer words" (the player's CSS) shows the speaker and the big number in place of these words.
+            : [ctx.el('span', { class: 'fw-tx' }, ['▶ ', ctx.L.syllable_blending_listen]), ctx.el('span', { class: 'fw-ic fw-spk', 'aria-hidden': 'true' })]);
           var choose = ctx.el('button', { type: 'button', class: 'primary',
             'aria-label': ctx.showLetters ? ctx.fmt(ctx.L.syllable_blending_choose_word, { word: choice.text }) : ctx.fmt(ctx.L.syllable_blending_choose_option, { n: n }),
             on: { click: function () {
@@ -6598,14 +6647,15 @@
                 retryText: ctx.L.syllable_blending_try_again,
                 missedText: ctx.showLetters ? ctx.fmt(ctx.L.syllable_blending_missed, { word: answerText }) : ctx.L.syllable_blending_missed_no_letters,
               });
-              if (outcome !== 'correct') {
+              if (outcome !== 'correct' && !(ctx.helpPlan && ctx.helpPlan.mode === 'check')) {
                 card.tried = true; box.classList.add('tried'); setState();
                 if (outcome === 'retry' && !ctx.noFocus) {
                   var nx = cards.filter(function (c) { return !c.tried; })[0];
                   if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
                 }
               }
-            } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: choice.text }) : ctx.fmt(ctx.L.syllable_blending_option_n, { n: n })]);
+            } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: choice.text }) : ctx.el('span', { class: 'fw-tx', text: ctx.fmt(ctx.L.syllable_blending_option_n, { n: n }) }),
+            ctx.showLetters ? null : ctx.el('span', { class: 'fw-ic fw-num', 'data-n': String(n), 'aria-hidden': 'true' })]);
           var box = ctx.el('li', { class: 'choice' }, [listen, choose]);
           card.box = box; card.choose = choose; card.listen = listen;
           cards.push(card);
@@ -6767,7 +6817,7 @@
         var countText = function (n) { return n === 1 ? ctx.L.syllable_counting_count_one : ctx.fmt(ctx.L.syllable_counting_count_other, { n: n }); };
         var shown = ctx.el('p', { 'aria-hidden': 'true', style: 'font-size:3rem;font-weight:800;margin:8px 0 4px;text-align:center', text: '0' });
         var pips = ctx.el('div', { 'data-clap-pips': '', 'aria-hidden': 'true', style: 'display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:24px;margin:0 0 8px' });
-        var status = ctx.el('p', { class: 'muted', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
+        var status = ctx.el('p', { class: 'muted fw-sr', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
         var canSubmit = function () { return !ctx.isDone() && taps > 0 && delivered && !busy; };
         var paintPips = function (count) {
           pips.textContent = '';
@@ -6877,6 +6927,7 @@
             [tap, undo, reset, submit].forEach(function (b) { b.setAttribute('aria-disabled', 'true'); });
             shown.textContent = String(item.count);
             paintPips(item.count);
+            status.classList.remove('fw-sr');
             status.textContent = ctx.fmt(ctx.L.syllable_counting_answer, { word: item.word, count: countText(item.count) });
           },
         };
@@ -7080,7 +7131,9 @@
           var card = { chip: chip, found: false };
           var listen = ctx.el('button', { type: 'button',
             'aria-label': ctx.showLetters ? T('listen_word', { word: chip.text }) : T('listen_option', { n: n }),
-            on: { click: function () { halt(); ctx.support('optionListens'); ctx.play(chip.audio); } } }, ['▶ ', T('listen')]);
+            on: { click: function () { halt(); ctx.support('optionListens'); ctx.play(chip.audio); } } }, ctx.showLetters ? ['▶ ', T('listen')]
+            // "Fewer words" (the player's CSS) shows the speaker and the big number in place of these words.
+            : [ctx.el('span', { class: 'fw-tx' }, ['▶ ', T('listen')]), ctx.el('span', { class: 'fw-ic fw-spk', 'aria-hidden': 'true' })]);
           var choose = ctx.el('button', { type: 'button', class: 'primary',
             'aria-label': ctx.showLetters ? T('choose_word', { word: chip.text }) : T('choose_option', { n: n }),
             on: { click: function () {
@@ -7120,7 +7173,8 @@
                 var nx = cards.filter(function (c) { return !c.found && !c.tried; })[0];
                 if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
               }
-            } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: chip.text }) : T('option_n', { n: n })]);
+            } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: chip.text }) : ctx.el('span', { class: 'fw-tx', text: T('option_n', { n: n }) }),
+            ctx.showLetters ? null : ctx.el('span', { class: 'fw-ic fw-num', 'data-n': String(n), 'aria-hidden': 'true' })]);
           var box = ctx.el('li', { class: 'choice' }, [listen, choose]);
           card.box = box; card.choose = choose;
           cards.push(card);
@@ -7132,7 +7186,8 @@
         };
         var instructionSteps = function () { return item.instruction.map(function (id) { return { id: id, gap: 200 }; }); };
         ctx.root.appendChild(ctx.el('p', { class: 'letters', text: heading }));
-        ctx.root.appendChild(ctx.el('p', { text: ctx.showLetters ? T('instruction_letters', { family: heading }) : (T('instruction_listen') || T('instruction')) }));
+        // 2026-12-09: not in Sound Sort with letters on, where it said the heading again. ("-ig family" alone is no direction.)
+        if (!ctx.showLetters || item.mode === 'rime') ctx.root.appendChild(ctx.el('p', { text: ctx.showLetters ? T('instruction_letters', { family: heading }) : (T('instruction_listen') || T('instruction')) }));
         // Hear all words: the player's Hear all (ctx.hearAll), the words not found yet, each marked with its number.
         var hear = typeof ctx.hearAll === 'function' ? ctx.hearAll({ label: T('hear_all'), support: 'allWordListens', before: halt, auto: false,
           ready: function () { return !ctx.isDone(); },
@@ -7314,14 +7369,22 @@
         var byKey = function (e) { return !e || e.detail === 0; };
 
         var drag = null, dragEndedAt = 0;
+        var noNative = function (ev) { if (drag) ev.preventDefault(); };
         var dragged = function () { return Date.now() - dragEndedAt < 400; };
         var dragStart = function (e, ti, from, bi) {
           if (locked() || e.isPrimary === false || (e.pointerType === 'mouse' && e.button !== 0)) return;
           drag = { ti: ti, from: from, bi: bi, x: e.clientX, y: e.clientY, src: e.currentTarget, ghost: null };
+          Array.prototype.forEach.call(doc.querySelectorAll('[data-drag-ghost]'), function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
           try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
           e.currentTarget.addEventListener('pointermove', dragMove);
           e.currentTarget.addEventListener('pointerup', dragEnd);
           e.currentTarget.addEventListener('pointercancel', dragEnd);
+          // 2026-12-09: if the tile stops hearing the press (Safari on a Mac can take it over), the page still ends the drag,
+          // so its copy never stays on screen into the next activity.
+          e.currentTarget.addEventListener('lostpointercapture', dragEnd);
+          doc.addEventListener('pointerup', dragEnd, true);
+          doc.addEventListener('pointercancel', dragEnd, true);
+          doc.addEventListener('dragstart', noNative, true);
         };
         var dragMove = function (e) {
           if (!drag) return;
@@ -7331,6 +7394,7 @@
             var g = drag.src.cloneNode(true);
             ['data-ws-tile', 'data-ws-box', 'aria-label', 'aria-pressed'].forEach(function (a) { g.removeAttribute(a); });
             g.setAttribute('aria-hidden', 'true');
+            g.setAttribute('data-drag-ghost', '');
             var r = drag.src.getBoundingClientRect();
             g.style.cssText += ';position:fixed;margin:0;z-index:60;pointer-events:none;opacity:.92;width:' + r.width + 'px;height:' + r.height + 'px';
             doc.body.appendChild(g);
@@ -7350,10 +7414,14 @@
           d.src.removeEventListener('pointermove', dragMove);
           d.src.removeEventListener('pointerup', dragEnd);
           d.src.removeEventListener('pointercancel', dragEnd);
+          d.src.removeEventListener('lostpointercapture', dragEnd);
+          doc.removeEventListener('pointerup', dragEnd, true);
+          doc.removeEventListener('pointercancel', dragEnd, true);
+          doc.removeEventListener('dragstart', noNative, true);
           if (!d.ghost) return;
           if (d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
           dragEndedAt = Date.now();
-          var at = e.type === 'pointercancel' ? null : (typeof doc.elementFromPoint === 'function' ? doc.elementFromPoint(e.clientX, e.clientY) : null);
+          var at = (e.type !== 'pointerup' || !ctx.root.contains(d.src)) ? null : (typeof doc.elementFromPoint === 'function' ? doc.elementFromPoint(e.clientX, e.clientY) : null);
           var boxNode = at && at.closest ? at.closest('[data-ws-box]') : null;
           var trayNode = at && at.closest ? at.closest('[data-ws-tray]') : null;
           if (boxNode && ctx.root.contains(boxNode)) {
@@ -7386,7 +7454,7 @@
         var tiles = item.letters.map(function (letter, ti) {
           var btn = ctx.el('button', { type: 'button', class: 'primary', 'aria-pressed': 'false', 'data-ws-tile': String(ti), 'aria-label': ctx.fmt(L.word_scramble_pick, { letter: up(ti) }),
             style: 'min-width:var(--ws-tile,56px);min-height:var(--ws-tile,56px);font-size:1.5rem;font-weight:700;touch-action:none',
-            on: { click: function (e) { if (dragged()) return; onTile(ti, e); }, pointerdown: function (e) { dragStart(e, ti, 'tray', -1); } } }, [up(ti)]);
+            on: { click: function (e) { if (dragged()) return; onTile(ti, e); }, contextmenu: function (e) { e.preventDefault(); }, pointerdown: function (e) { dragStart(e, ti, 'tray', -1); } } }, [up(ti)]);
           var li = ctx.el('li', {}, [btn]);
           tray.appendChild(li);
           return { li: li, btn: btn };
@@ -7409,7 +7477,7 @@
           if (fixed(ch)) { boxList.appendChild(ctx.el('li', { 'aria-hidden': 'true', 'data-fixed': '', style: 'display:flex;align-items:center;font-size:1.5rem;font-weight:700' }, [written[i] === ' ' ? ' ' : written[i]])); return; }
           var bi = boxEls.length;
           var btn = ctx.el('button', { type: 'button', class: 'slot', 'data-ws-box': String(bi), 'data-box-n': String(bi + 1), style: 'min-width:var(--ws-box-w,60px);min-height:var(--ws-box-h,64px);font-size:1.5rem;font-weight:700',
-            on: { click: function (e) { if (dragged()) return; onBox(bi, e); }, pointerdown: function (e) { if (boxes[bi] != null) dragStart(e, boxes[bi], 'box', bi); } } });
+            on: { click: function (e) { if (dragged()) return; onBox(bi, e); }, contextmenu: function (e) { e.preventDefault(); }, pointerdown: function (e) { if (boxes[bi] != null) dragStart(e, boxes[bi], 'box', bi); } } });
           boxList.appendChild(ctx.el('li', {}, [btn]));
           boxEls.push(btn);
         });
@@ -7611,7 +7679,7 @@
         }
 
         ctx.root.appendChild(ctx.el('p', { class: 'letters', text: L.word_scramble_question }));
-        ctx.root.appendChild(ctx.el('p', { class: 'muted', text: howText }));
+        ctx.root.appendChild(typeof ctx.howTo === 'function' ? ctx.howTo(howText) : ctx.el('p', { class: 'muted', text: howText }));
         ctx.root.appendChild(ctx.el('div', { class: 'row' }, [
           ctx.el('button', { type: 'button', on: { click: function () { ctx.support('questionReplays'); ctx.play(item.promptAudio); } }, text: L.hear_question }),
           ctx.el('button', { type: 'button', on: { click: function () { ctx.support('wordReplays'); ctx.play(item.wordAudio); } }, text: L.hear_word }),
@@ -9951,7 +10019,6 @@
                 fb.textContent = ok ? (L.read_along_checks_right || 'Nice work!') : (L.read_along_checks_retry || 'Try another choice.');
                 fb.setAttribute('data-ok', ok ? '1' : '0');
                 var computedHl = ok ? (stepsSeen.length ? (COMP_LEVELS[stepsSeen[stepsSeen.length - 1]] || 0) : 0) : 5;
-                if (ok && useLadder && stepsSeen.length === 0) fb.textContent = 'Right with no help! ' + (L.read_along_checks_right || 'Nice work!');
                 return { ok: ok, hl: computedHl };
               };
               q.choices.forEach(function (ch, ci) {
@@ -12488,6 +12555,8 @@
     if (opts.repeatMissed === true && !(normHelpPlan && normHelpPlan.mode === 'check')) lesson.repeatMissed = true;
     // 2026-12-07: the end screen shows no score (the teacher's choice; a check never shows one, so it needs no mark).
     if (opts.hideEndScore === true && !(normHelpPlan && normHelpPlan.mode === 'check')) lesson.hideEndScore = true;
+    // 2026-12-09 (owner): Fewer words on screen, on or off as the teacher chose (not said: the file starts with all its words).
+    if (typeof opts.fewerWords === 'boolean') lesson.fewerWords = opts.fewerWords;
     // Only a lesson with word pictures says when they show.
     if (Object.keys(pictured).length) lesson.pictures = { rule: pictured };
     var ready = blocks.reduce(function (n, b) { return n + b.items.length; }, 0);
@@ -12570,6 +12639,13 @@
     'label{display:block;margin:12px 0 4px;font-weight:600}input{font:inherit;width:100%;max-width:360px;min-height:48px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}',
     '.about ul{margin:0;padding-inline-start:20px}.about li{margin:8px 0;overflow-wrap:anywhere}',
     '.muted{color:var(--muted)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
+    // 2026-12-09 (owner): Fewer words ([data-lt-fewer] on <html>, a reading tool). Both faces of a choice are on the page and
+    // one shows: the words (.fw-tx), or an icon (.fw-ic: a speaker drawn with gradients, or a big number). .fw-sr is for
+    // screen readers only. .fw-how is how to play, folded behind its ? button.
+    '.fw-ic,.fw-q{display:none}[data-lt-fewer] .fw-ic{display:inline-block}[data-lt-fewer] .fw-tx,[data-lt-fewer] .fw-how:not([data-open])>p{display:none}',
+    '[data-lt-fewer] .fw-sr,[data-lt-fewer] [data-question] main>h1{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
+    '[data-lt-fewer] .fw-q{display:inline-block;min-width:48px;margin:0 0 12px;padding:4px;border-radius:50%;font-size:1.25rem;font-weight:800}.fw-num{font-size:2rem;font-weight:800;line-height:1}.fw-num::before{content:attr(data-n)}',
+    '.fw-spk{position:relative;width:34px;height:26px;vertical-align:middle}.fw-spk::before,.fw-spk::after{content:"";position:absolute;top:0;bottom:0}.fw-spk::before{left:0;width:17px;background:linear-gradient(currentColor,currentColor);clip-path:polygon(0 32%,38% 32%,100% 0,100% 100%,38% 68%,0 68%)}.fw-spk::after{left:19px;width:15px;background:radial-gradient(circle at -4px 50%,transparent 7px,currentColor 8px 10px,transparent 11px 14px,currentColor 15px 17px,transparent 18px);clip-path:polygon(0 38%,100% 4%,100% 96%,0 62%)}',
     '@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}',
     '[data-lt-motion="1"] *{transition:none!important;animation:none!important}',
     '.scan-focus{outline:4px solid var(--focus)!important;outline-offset:3px!important;box-shadow:0 0 0 6px var(--card),0 0 0 10px var(--focus)!important;position:relative;z-index:2}',
@@ -12672,7 +12748,7 @@
   // ---------------------------------------------------------------------------
   function takeHomeTools(o) {
     var doc = o.doc, win = o.win, L = o.L, el = o.el, page = o.page, html = doc.documentElement;
-    var NAMES = { size: ['', 'textLarger', 'textLargest', 'textExtraLarge'], colors: ['', 'contrastHigh', 'contrastSoft', 'colorsDark', 'colorsOcean', 'colorsSunny', 'colorsForest', 'colorsRose'], spacing: ['', 'spacingWide', 'spacingExtraWide'], font: ['', 'lettersLexend', 'lettersAtkinson', 'lettersBook', 'lettersRounded', 'lettersMono', 'lettersOpenDyslexic'], focus: ['', 'readingFocus', 'readingFocus', 'readingRuler'], lens: ['', 'magnifier'], choices: ['', 'readChoices'], directions: ['', ''], speed: ['', '', '', '', ''], sounds: ['', 'soundsMore', 'soundsLess'], bold: ['', 'boldStart'], motion: ['', ''], scan: ['', 'switchScan', 'switchScan', 'switchScan'] };
+    var NAMES = { size: ['', 'textLarger', 'textLargest', 'textExtraLarge'], colors: ['', 'contrastHigh', 'contrastSoft', 'colorsDark', 'colorsOcean', 'colorsSunny', 'colorsForest', 'colorsRose'], spacing: ['', 'spacingWide', 'spacingExtraWide'], font: ['', 'lettersLexend', 'lettersAtkinson', 'lettersBook', 'lettersRounded', 'lettersMono', 'lettersOpenDyslexic'], focus: ['', 'readingFocus', 'readingFocus', 'readingRuler'], lens: ['', 'magnifier'], choices: ['', 'readChoices'], directions: ['', ''], speed: ['', '', '', '', ''], sounds: ['', 'soundsMore', 'soundsLess'], bold: ['', 'boldStart'], motion: ['', ''], scan: ['', 'switchScan', 'switchScan', 'switchScan'], fewer: ['', ''] };
     var EXTRA = ['syllables', 'pos', 'posLabels', 'define', 'bold', 'chunk', 'noAuto', 'posHideN', 'posHideV', 'posHideJ', 'posHideA', 'posHideP', 'posHideR', 'posHideC', 'audioSpeed'];
     var RULER_TINTS = ['yellow', 'sky', 'rose', 'mint', 'line'];
     var KEYS = Object.keys(NAMES), p = {}, ep = {}, customBg = '', customInk = '', customSize = 0, rulerTint = 'yellow', rulerSize = 'slim', rulerY = 200, groups = {}, rec = null, text = null, at = 0, painted = '', read = null, noVoiceNote = null, bionicBusy = false, sBusy = false, sTmr = null, sEl = null;
@@ -12686,7 +12762,9 @@
       }
       return out;
     };
-    var def = function (k) { return k === 'directions' && o.directionsOnce ? 1 : 0; };
+    // 2026-12-09: a file that hides letters starts with Read the choices on (its sound choices show nothing to read);
+    // mark() counts it in supports only when the student changed it from that start.
+    var def = function (k) { return (k === 'directions' && o.directionsOnce) || (k === 'choices' && o.choices && o.choicesOn) || (k === 'fewer' && o.fewer && o.fewerOn) ? 1 : 0; };
     var clean = function (raw) {
       KEYS.forEach(function (k) {
         var v = raw && (typeof raw[k] === 'number' || (typeof raw[k] === 'string' && /^\d+$/.test(raw[k]))) ? Math.floor(Number(raw[k])) : -1;
@@ -12781,6 +12859,7 @@
       group('focus', L.tools_focus, [L.tools_off, L.tools_focus_1 || L.tools_on, L.tools_focus_2 || '3 lines', L.tools_focus_3 || 'Ruler'], L.tools_focus_hint, 'read'),
       speedGroup,
       group('choices', L.tools_choices, [L.tools_off, L.tools_on], L.tools_choices_hint, 'read'),
+      group('fewer', L.tools_fewer || 'Fewer words', [L.tools_off, L.tools_on], '', 'read'),
       group('directions', L.tools_directions, [L.tools_directions_0, L.tools_directions_1], L.tools_directions_hint, 'read'),
       group('sounds', L.tools_sounds, [L.tools_sounds_0, L.tools_sounds_1, L.tools_sounds_2], L.tools_sounds_hint, 'read'),
       group('bold', L.tools_bold || 'Bold start', [L.tools_off, L.tools_on], L.tools_bold_hint, 'read'),
@@ -12991,13 +13070,13 @@
       if (!rec) return;
       var s = rec.supports = rec.supports && typeof rec.supports === 'object' ? rec.supports : {}, changed = false, forced = false;
       try { forced = win.matchMedia('(forced-colors: active)').matches; } catch (_) {}
-      [NAMES.size[p.size], forced ? '' : NAMES.colors[p.colors], NAMES.spacing[p.spacing], NAMES.font[p.font], (text || p.focus === 3) ? NAMES.focus[p.focus] : '', NAMES.lens[p.lens], o.choices ? NAMES.choices[p.choices] : '', o.sounds ? NAMES.sounds[p.sounds] : '', NAMES.bold[p.bold], NAMES.scan[p.scan], ep.audioSpeed ? 'slowAudio' : ''].forEach(function (n) {
+      [NAMES.size[p.size], forced ? '' : NAMES.colors[p.colors], NAMES.spacing[p.spacing], NAMES.font[p.font], (text || p.focus === 3) ? NAMES.focus[p.focus] : '', NAMES.lens[p.lens], o.choices && p.choices !== def('choices') ? NAMES.choices[p.choices] : '', o.sounds ? NAMES.sounds[p.sounds] : '', NAMES.bold[p.bold], NAMES.scan[p.scan], ep.audioSpeed ? 'slowAudio' : ''].forEach(function (n) {
         if (n && !s[n]) { s[n] = 1; changed = true; }
       });
       if (changed) o.save();
     };
     var apply = function () {
-      ['size', 'colors', 'spacing', 'font', 'bold', 'motion', 'scan'].forEach(function (k) { if (p[k]) html.setAttribute('data-lt-' + k, p[k]); else html.removeAttribute('data-lt-' + k); });
+      ['size', 'colors', 'spacing', 'font', 'bold', 'motion', 'scan', 'fewer'].forEach(function (k) { if (p[k]) html.setAttribute('data-lt-' + k, p[k]); else html.removeAttribute('data-lt-' + k); });
       ep.bold = p.bold ? 1 : 0;
       if (customSize) html.style.fontSize = customSize + 'px';
       else html.style.removeProperty('font-size');
@@ -13114,6 +13193,7 @@
     win.addEventListener('scroll', queue, true);
     win.addEventListener('resize', function () { copy = null; queue(); if (p.focus && text) paint(); });
     groups.choices.box.hidden = !o.choices;
+    groups.fewer.box.hidden = !o.fewer;
     groups.directions.box.hidden = !o.directions;
     groups.speed.box.hidden = !o.speed;
     groups.sounds.box.hidden = !o.sounds;
@@ -13971,6 +14051,83 @@
   }
 
   // ---------------------------------------------------------------------------
+  // 2026-12-09: slowing speech without a doubled sound (in Word Sounds files as kit.slowSpeech). A browser slows a clip
+  // with its pitch kept by overlapping short slices of it; the burst of a stop (p, t, k, b, d, g) can fall in two
+  // slices and is heard twice ("p-p", measured in Chrome). slowSpeech(samples, sampleRate, rate) does that overlap-add
+  // itself (30 ms slices, each placed where it best continues the last), but every slice that holds a sudden rise in
+  // loudness (or the 40 ms after it) is copied once at its own speed; the rest (vowels, s, m, silence) is stretched a
+  // little more, so the clip still lasts about length / rate. Returns a new Float32Array, or the input when there is
+  // nothing to stretch.
+  function slowSpeech(x, sr, rate) {
+    var N = x && x.length ? x.length : 0;
+    if (!(rate > 0 && rate < 1) || !(sr > 0) || N < sr * 0.02) return x;
+    var win = 2 * Math.round(sr * 0.015), hs = win / 2, tol = Math.round(sr * 0.008);
+    var fr = Math.max(1, Math.round(sr * 0.005)), nf = Math.ceil(N / fr), en = new Float32Array(nf), peak = 0, i, j, f;
+    for (f = 0; f < nf; f++) {
+      var sum = 0, f0 = f * fr, f1 = Math.min(N, f0 + fr);
+      for (i = f0; i < f1; i++) sum += x[i] * x[i];
+      en[f] = sum / Math.max(1, f1 - f0);
+      if (en[f] > peak) peak = en[f];
+    }
+    var keep = new Uint8Array(N), kept = 0;
+    for (f = 4; f < nf; f++) {
+      var before = (en[f - 1] + en[f - 2] + en[f - 3] + en[f - 4]) / 4;
+      if (en[f] > peak * 0.02 && en[f] > before * 4) {
+        var k0 = Math.max(0, (f - 1) * fr), k1 = Math.min(N, f * fr + Math.round(sr * 0.04));
+        for (i = k0; i < k1; i++) keep[i] = 1;
+      }
+    }
+    var cum = new Int32Array(N + 1);
+    for (i = 0; i < N; i++) cum[i + 1] = cum[i] + keep[i];
+    var P = win, L = N + 2 * P, xp = new Float32Array(L);
+    xp.set(x, P);
+    // A slice is copied as is when any of it is kept (so no slice holding a burst is ever laid down twice).
+    var held = function (a) {
+      var q0 = a - P, q1 = q0 + win;
+      if (q0 < 0 || q1 > N) return true;
+      return cum[q1] - cum[q0] > 0;
+    };
+    // Kept time, counted the way the loop below keeps it.
+    for (i = P; i < P + N; i++) kept += held(i) ? 1 : 0;
+    var free = N - kept;
+    if (free < win) return x;
+    var k = (N / rate - kept) / free;
+    if (k < 1) k = 1;
+    if (k > 3) k = 3;
+    var want = Math.round(kept + free * k), y = new Float32Array(want + 2 * P + 2 * win), w = new Float32Array(win);
+    for (i = 0; i < win; i++) w[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / win);
+    var nom = 0, prev = -1, out = 0, last = 0;
+    while (out + win <= y.length) {
+      var at = Math.round(nom);
+      if (at + win > L) break;
+      var hold = held(at);
+      var start = at;
+      if (prev >= 0 && hold) start = prev + hs;
+      else if (prev >= 0) {
+        var nat = prev + hs, best = 0, bestC = -Infinity;
+        if (nat + win <= L) {
+          for (var d = -tol; d <= tol; d += 2) {
+            var c0 = at + d;
+            if (c0 < 0 || c0 + win > L) continue;
+            var c = 0;
+            for (j = 0; j < win; j += 2) c += xp[c0 + j] * xp[nat + j];
+            if (c > bestC) { bestC = c; best = d; }
+          }
+        }
+        start = at + best;
+      }
+      if (start + win > L) break;
+      for (j = 0; j < win; j++) y[out + j] += xp[start + j] * w[j];
+      prev = start;
+      last = out + win;
+      nom = hold ? start + hs : nom + hs / k;
+      out += hs;
+    }
+    var end = Math.min(last - hs, P + want);
+    return end > P ? y.slice(P, end) : x;
+  }
+
+  // ---------------------------------------------------------------------------
   // The player shell (runs INSIDE the downloaded file). Self-contained: it
   // uses only its parameters. `matches` is WS_CORE.soundAnswerMatches and
   // `renders` maps activity id -> adapter.render, all embedded verbatim.
@@ -14025,6 +14182,67 @@
     // clip shorter than SHORT_CLIP_S is never slowed: it plays as recorded and a pause of the time the slowing
     // would have added follows it, which keeps the slower pace of a sequence. shortClipNow: such a clip is playing.
     var SHORT_CLIP_S = 0.6, SLOWER_THAN_SLOW = 0.65, shortClipNow = false;
+    // 2026-12-09: the slowed copy of a clip is made here (kit.slowSpeech: a stop's burst is not heard twice) and played
+    // at 1x. One not made yet plays the old way (above) and is made for next time; the clips of the item on screen and
+    // the next one are made ahead (warmSlow), at the chosen speed and at the speed of the slow buttons.
+    var SLOW_OWN_MAX_S = 6, slowReady = Object.create(null), slowAsked = Object.create(null);
+    var slowCan = !!(kit.slowSpeech && (win.OfflineAudioContext || win.webkitOfflineAudioContext) && win.Blob && win.URL && win.URL.createObjectURL && win.atob);
+    // The speed a clip plays at: the reading tools' speed, or a slow button's rate (one step slower with Slower on).
+    var speedFor = function (rate) {
+      var slowAudioOn = !!(tools && tools.getExtra && tools.getExtra('audioSpeed'));
+      var baseSpeed = tools && tools.speedRate ? tools.speedRate() : (tools && tools.slow && tools.slow() ? 0.75 : 1);
+      return rate > 0 ? (slowAudioOn && rate <= 0.75 ? Math.min(rate, SLOWER_THAN_SLOW) : Math.max(0.5, Math.min(rate, baseSpeed))) : baseSpeed;
+    };
+    var wavOf = function (s, sr) {
+      var n = s.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), i;
+      var put = function (at, text) { for (var c = 0; c < text.length; c++) v.setUint8(at + c, text.charCodeAt(c)); };
+      put(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); put(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); put(36, 'data'); v.setUint32(40, n * 2, true);
+      for (i = 0; i < n; i++) { var x = Math.max(-1, Math.min(1, s[i])); v.setInt16(44 + i * 2, x < 0 ? x * 32768 : x * 32767, true); }
+      return buf;
+    };
+    var makeSlow = function (id, speed) {
+      var key = id + '@' + speed;
+      if (!slowCan || !(speed < 1) || slowAsked[key]) return;
+      slowAsked[key] = true;
+      var src = lesson.audio && lesson.audio[id], m = /^data:audio\/[a-z0-9.+-]+;base64,/i.exec(String(src || ''));
+      if (!m) return;
+      try {
+        var bin = win.atob(String(src).slice(m[0].length)), bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        var Ctx = win.OfflineAudioContext || win.webkitOfflineAudioContext, got = false;
+        var done = function (buf) {
+          if (got) return;
+          got = true;
+          try {
+            if (!buf || !(buf.duration > 0) || buf.duration > SLOW_OWN_MAX_S) return;
+            var x = buf.getChannelData(0), y = kit.slowSpeech(x, buf.sampleRate, speed);
+            if (y && y !== x) slowReady[key] = win.URL.createObjectURL(new win.Blob([wavOf(y, buf.sampleRate)], { type: 'audio/wav' }));
+          } catch (_) {}
+        };
+        var made = new Ctx(1, 1, 24000).decodeAudioData(bytes.buffer, done, function () { got = true; });
+        if (made && typeof made.then === 'function') made.then(done, function () { got = true; });
+      } catch (_) {}
+    };
+    var warmSlow = function (things) {
+      if (!slowCan || !lesson.audio) return;
+      var speeds = [speedFor(0), speedFor(0.7)].filter(function (s, i, all) { return s < 1 && all.indexOf(s) === i; });
+      if (!speeds.length) return;
+      var jobs = [], seen = Object.create(null);
+      var walk = function (v, depth) {
+        if (v == null || depth > 6) return;
+        if (typeof v === 'string') {
+          if (!seen[v] && Object.prototype.hasOwnProperty.call(lesson.audio, v)) { seen[v] = 1; speeds.forEach(function (s) { jobs.push([v, s]); }); }
+          return;
+        }
+        if (typeof v !== 'object') return;
+        if (Array.isArray(v)) { for (var i = 0; i < v.length; i++) walk(v[i], depth + 1); return; }
+        for (var k in v) if (Object.prototype.hasOwnProperty.call(v, k)) walk(v[k], depth + 1);
+      };
+      walk(things, 0);
+      var next = function () { var j = jobs.shift(); if (!j) return; makeSlow(j[0], j[1]); win.setTimeout(next, 0); };
+      if (jobs.length) win.setTimeout(next, 0);
+    };
     var screenId = 0;
     var namePrompted = false;
     var sessionCache = Object.create(null);
@@ -14240,6 +14458,14 @@
       var mine = playToken;
       if (!audioEl) { try { audioEl = new win.Audio(); } catch (_) { return Promise.resolve(false); } }
       var a = audioEl;
+      // A slowed copy made here (makeSlow) plays at 1x; one not made yet is asked for and this clip plays the old way.
+      var ownSlow = false;
+      if (slowCan && !(Number(startAt) > 0)) {
+        var slowTo = speedFor(rate);
+        if (slowTo < 1) {
+          if (slowReady[id + '@' + slowTo]) { src = slowReady[id + '@' + slowTo]; ownSlow = true; } else makeSlow(id, slowTo);
+        }
+      }
       return new Promise(function (resolve) {
         // A clip that neither ends nor fails (a stalled player) counts as not played after 5 s with no progress.
         var dog = null, tick = null, padTimer = null, padMs = 0;
@@ -14258,11 +14484,10 @@
         };
         a.onerror = function () { settle(false); };
         a.ontimeupdate = watch;
-        var slowAudioOn = !!(tools && tools.getExtra && tools.getExtra('audioSpeed'));
-        var baseSpeed = tools && tools.speedRate ? tools.speedRate() : (tools && tools.slow && tools.slow() ? 0.75 : 1);
         // A "slow" button pressed while Slower is already on goes one step slower still. That step was 0.5, where the
         // stretching is at its roughest; it is now SLOWER_THAN_SLOW (a caller that asks for less still gets it).
-        var speed = rate > 0 ? (slowAudioOn && rate <= 0.75 ? Math.min(rate, SLOWER_THAN_SLOW) : Math.max(0.5, Math.min(rate, baseSpeed))) : baseSpeed;
+        var speed = ownSlow ? 1 : speedFor(rate);
+        if (ownSlow) shortClipNow = true;
         var seekSec = Number(startAt) > 0 ? Number(startAt) : 0;
         var fitShort = function () {
           if (mine !== playToken || !(speed < 1) || padMs > 0) return;
@@ -14465,7 +14690,8 @@
     });
     var activeHandle = null;
     var silentFocus = false;
-    var screen = function (heading, nodes, hideHeading) {
+    // question: an item's screen, where Fewer words keeps the file's title for screen readers only.
+    var screen = function (heading, nodes, hideHeading, question) {
       screenId++;
       hearStops.slice().forEach(function (halt) { try { halt(); } catch (_) {} });
       if (hl && typeof hl.stop === 'function') { try { hl.stop(); } catch (_) {} }
@@ -14483,12 +14709,26 @@
       var h = el('h2', hideHeading ? { tabindex: '-1', class: 'sr', text: heading } : { tabindex: '-1', text: heading });
       // For the phone layout (CSS [data-step]): this screen shows its own heading, so the file's title can be small.
       try { if (hideHeading) doc.body.removeAttribute('data-step'); else doc.body.setAttribute('data-step', ''); } catch (_) {}
+      if (question) doc.body.setAttribute('data-question', ''); else doc.body.removeAttribute('data-question');
       main.appendChild(h);
       if (tools && tools.dock) tools.dock(h);
       nodes.forEach(function (n) { if (n) main.appendChild(n); });
       // Storage refused or full: said on every screen until the finish screen, which says it itself.
       if (!storeOk && !(state && state.finishedAt)) { var off = statusLine(L.saved_device_off, 'warn'); off.setAttribute('data-store-off', ''); main.appendChild(off); }
       if (!silentFocus) h.focus();
+    };
+    // How to play (ctx.howTo): the whole text, or, after an activity's first question, text that Fewer words folds behind a ?.
+    var howToNode = function (text, fold) {
+      var words = el('p', { class: 'muted', text: text });
+      if (!fold) return words;
+      var box = el('div', { class: 'fw-how', 'data-how-to': '' });
+      var ask = el('button', { type: 'button', class: 'fw-q', 'aria-label': L.how_to_play || 'How to play', 'aria-expanded': 'false', on: { click: function () {
+        var open = !box.hasAttribute('data-open');
+        if (open) box.setAttribute('data-open', ''); else box.removeAttribute('data-open');
+        ask.setAttribute('aria-expanded', String(open));
+      } }, text: '?' });
+      box.appendChild(ask); box.appendChild(words);
+      return box;
     };
     var statusLine = function (text, tone) { return el('p', { class: 'status' + (tone ? ' ' + tone : ''), role: 'status', text: text }); };
     // 2026-11-29: after an answer on a phone, the feedback line and Next can be far below the screen (a tap puts the
@@ -14756,6 +14996,7 @@
     };
 
     var renderItem = function () {
+      Array.prototype.forEach.call(doc.querySelectorAll('[data-drag-ghost]'), function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
       // At the end of the first time through: the questions missed on the first try, once more, as practice.
       // Suppressed in Sandwich mode so repeatMissed never runs ahead of the teaching round + parallel posttest.
       var isSandwichMode = !!(hl && hl.plan && hl.plan.mode === 'dynamic' && hl.plan.format === 'sandwich');
@@ -14833,6 +15074,7 @@
       var skipDirections = entry.n > 1 && (!ownOrder || (!!prevEntry && prevEntry.activity === entry.activity)) && !!(tools && tools.directionsOnce && tools.directionsOnce());
       var item = entry.item;
       var rec = state.items[state.index];
+      warmSlow([item, items[state.index + 1] ? items[state.index + 1].item : null]);
       // 2026-12-07: the file was closed while a teaching moment was open. The step was saved as seen but the
       // teaching was not given: take the step back, so the next miss on this question teaches.
       if (rec && rec.teachPending && !rec.done) {
@@ -14924,8 +15166,12 @@
       };
       var ctx = {
         root: area, el: el, fmt: fmt, L: L, item: item, matches: matches, showLetters: !!lesson.showLetters, skipDirections: skipDirections, noFocus: silentFocus,
+        // Never folded in a check: nothing a check needs is put away.
+        howTo: function (text) { return howToNode(text, !(hl && hl.plan && hl.plan.mode === 'check') && items.slice(0, state.index).some(function (e) { return e.activity === entry.activity; })); },
         sessionCache: sessionCache, nav: navOpts, goto: gotoPage, bilingual: bi && bi.ctx,
         helpPlan: lesson.helpPlan || null,
+        // 2026-12-08: a Check file is a check in every activity, so an activity hides its hints as in a check file.
+        check: !!(hl && hl.plan && hl.plan.mode === 'check'),
         pages: raEntries ? raEntries.map(function (e) { return e.item; }) : undefined,
         soundGap: function () { return tools && tools.soundGap ? tools.soundGap() : 500; },
         slow: function () { return !!(tools && tools.slow && tools.slow()); },
@@ -15131,7 +15377,7 @@
             if (isCorrect) {
               rec.helpLevel = hl.core.computeHelpLevel(hp, { correct: true, stepsSeen: rec.stepsSeen });
               feedback.className = 'status ok';
-              feedback.textContent = rec.helpLevel === 0 ? (L.help_right_no_help || 'Right with no help') + '.' : (o.correctText || L.correct);
+              feedback.textContent = o.correctText || L.correct;
               var praiseH = fb.correct || [];
               finishItem(true);
               var cheeredH = play(praiseH.length ? praiseH[state.index % praiseH.length] : null), mineH = screenId;
@@ -15252,6 +15498,18 @@
             if (hp.afterItem) playAll(item.answerAudio || []);
             return 'missed';
           }
+          // 2026-12-08: Check covers every activity, not only the sound skills above: one try, no right or wrong
+          // shown and no answer given (Sight & Spell, Missing Letter, Read & Match and the rest).
+          if (hl && hl.plan && hl.plan.mode === 'check') {
+            rec.attempts++;
+            rec.responses.push(typeof response === 'string' ? response.slice(0, 80) : JSON.stringify(response).slice(0, 200));
+            rec.helpMode = 'check';
+            rec.helpLevel = isCorrect ? 0 : 5;
+            feedback.className = 'status';
+            feedback.textContent = state.index < items.length - 1 ? (L.help_check_recorded || "Let's try the next one") : (L.help_check_last || 'That was the last one.');
+            finishItem(!!isCorrect, false, true);
+            return isCorrect ? 'correct' : 'missed';
+          }
           var max = Number(item.maxAttempts) > 0 ? Number(item.maxAttempts) : 2;
           // Two choices and no set number of tries: one try, since a second try could not miss.
           var offered = Array.isArray(item.choices) ? item.choices.length : Array.isArray(item.options) ? item.options.length : 0;
@@ -15349,12 +15607,12 @@
       screen(entry.again ? fmt(L.again_of, { n: entry.n, total: entry.total })
         : isFollowUp(entry) ? fmt(L.quick_check_of || 'Quick check: {n} of {total}', { n: entry.n, total: entry.total })
         : fmt(L.item_of, { activity: activityTitle(entry.activity), n: entry.n, total: entry.total }), [
-        !isFollowUp(entry) && entry.total < ownTotal ? el('p', { class: ownOrder ? '' : 'muted', 'data-progress': '', style: ownOrder ? 'margin:0;font-weight:700' : 'margin:0',
+        !isFollowUp(entry) && entry.total < ownTotal ? el('p', { class: ownOrder ? 'fw-sr' : 'muted fw-sr', 'data-progress': '', style: ownOrder ? 'margin:0;font-weight:700' : 'margin:0',
           text: ownOrder ? fmt(L.progress_own, { n: ownAt, total: ownTotal, activity: activityTitle(entry.activity) }) : fmt(L.progress_all, { n: ownAt, total: ownTotal }) }) : null,
         progressHost,
         teachSlot,
         cardEl,
-      ]);
+      ], false, true);
       keyItem = { area: area, item: item, activity: entry.activity, shownAt: shownAt, replay: function () { ctx.support('questionReplays'); } };
       try { handle = render(item, ctx) || null; } catch (err) { area.appendChild(statusLine(L.audio_missing, 'warn')); }
       activeHandle = handle;
@@ -15635,6 +15893,7 @@
       };
       var ctx = {
         root: area, el: el, fmt: fmt, L: L, item: item, matches: matches, showLetters: !!lesson.showLetters, skipDirections: false, noFocus: silentFocus,
+        howTo: function (text) { return howToNode(text, true); },
         sessionCache: sessionCache, nav: null, goto: null, bilingual: bi && bi.ctx,
         soundGap: function () { return tools && tools.soundGap ? tools.soundGap() : 500; },
         slow: function () { return !!(tools && tools.slow && tools.slow()); },
@@ -15708,7 +15967,7 @@
           return el('div', { class: 'progress', role: 'progressbar', 'aria-label': 'Bonus practice progress', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct), 'aria-valuetext': (bonusRetry.index + 1) + ' of ' + bonusRetry.entries.length + ' (' + pct + '%)' }, [el('span', { style: 'width:' + pct + '%' })]);
         })(),
         el('div', { class: 'card' }, [banner, bi && bi.v('item', item), area, feedback, nextButton]),
-      ]);
+      ], false, true);
       keyItem = { area: area, item: item, activity: entry.activity, shownAt: shownAt, replay: function () {} };
       try { handle = render(item, ctx) || null; } catch (err) { area.appendChild(statusLine(L.audio_missing, 'warn')); }
       activeHandle = handle;
@@ -15829,7 +16088,7 @@
       var startOver = function (stn) {
         bonusRetry = null;
         put(null); state = null;
-        if (stn) { namePrompted = false; bi && bi.setLang(''); tools && tools.reset(lesson.defaultTools); }
+        if (stn) { namePrompted = false; bi && (bi.reset ? bi.reset() : bi.setLang('')); tools && tools.reset(lesson.defaultTools); }
         else if (tools) storePrefs();
         renderStart();
       };
@@ -16011,7 +16270,6 @@
             : el('div', { class: 'hero' }, [el('span', { class: 'done-star', 'aria-hidden': 'true' }),
                 // A file of practice only (Letter Trace) says how much was done, not "0 of 0".
                 el('p', { class: 'letters', text: s.items || !practiceTotal ? fmt(L.done_summary, { first: s.firstTry, total: s.items }) : fmt(L.done_practice, { done: s.practised, total: practiceTotal }) }),
-                hl && s.items ? el('p', { 'data-help-mastery': '', text: (L.help_right_no_help || 'Right with no help') + ': ' + noHelpRight + ' of ' + s.items + '.' }) : null,
                 s.afterRetry ? el('p', { text: fmt(L.done_retry, { retry: s.afterRetry }) }) : null,
                 againDone ? el('p', { 'data-done-again': '', text: fmt(L.done_again, { n: againDone }) }) : null]),
           !hlCheckMode && !hideScore && tally.length > 1 ? el('ul', { class: 'tally' }, tally) : null,
@@ -16032,6 +16290,8 @@
           // For the adult beside the student: what the file is, the other ways to save, and About this file.
           el('details', { class: 'more-saves grown-ups', 'data-more-saves': '', 'data-grown-ups': '' }, [
             el('summary', { text: L.grown_ups }),
+            // 2026-12-09: for the adult, not the student.
+            hl && s.items && !hlCheckMode && !hideScore ? el('p', { 'data-help-mastery': '', text: (L.help_right_no_help || 'Right with no help') + ': ' + noHelpRight + ' of ' + s.items + '.' }) : null,
             L.grown_ups_file ? el('p', { text: L.grown_ups_file }) : null,
             el('p', { class: 'muted', text: sendButton ? L.send_note : L.not_sent }),
             el('div', { class: 'row' }, [saveButton, copyButton, info.button]),
@@ -16046,6 +16306,11 @@
       prefs: savedTools !== undefined ? savedTools : (lesson.defaultTools && typeof lesson.defaultTools === 'object' ? lesson.defaultTools : undefined), store: function () { storePrefs(); }, save: function () { save(); },
       // Read the choices: in a file whose choices are read by the device voice, or whose opening does not play its sound choices.
       choices: lesson.blocks.some(function (b) { return /^(isolation|segmentation|mapping|syllable_blending)$/.test(b.activity) || b.items.some(function (it) { return it.read === true; }); }),
+      // 2026-12-09: starts On where Find Sounds or Break it Down hides its letters (sound choices show nothing to read).
+      choicesOn: lesson.showLetters === false && lesson.blocks.some(function (b) { return /^(isolation|segmentation)$/.test(b.activity); }),
+      // 2026-12-09 (owner): Fewer words, in a practice file of phonics activities; it starts as the teacher set it.
+      fewer: lesson.mode !== 'probe' && lesson.blocks.some(function (b) { return /^(blending|counting|decoding|isolation|letter_tracing|manipulation|mapping|missing_letter|orthography|read_passage|read_sentence|rhyming|segmentation|sentence_match|sound_sort|spelling_bee|syllable_blending|syllable_counting|word_families|word_scramble)$/.test(b.activity); }),
+      fewerOn: lesson.fewerWords === true,
       directions: lesson.mode !== 'probe' && lesson.blocks.some(function (b) { return !/^(math_|vocab_|read_along$|symbol_runner$|manipulation$|sound_sort$|word_families$)/.test(b.activity); }),
       directionsOnce: !!lesson.instructionsOnce,
       speed: Object.keys(lesson.audio || {}).length > 0 || lesson.deviceVoice === true || lesson.blocks.some(function (b) { return b.items.some(function (it) { return it.read === true; }); }),
@@ -16053,6 +16318,8 @@
       onSpeed: function (rate) {
         // A short clip is never slowed (SHORT_CLIP_S): a change of speed while one plays leaves it as recorded.
         if (audioEl && !audioEl.paused && !(shortClipNow && rate < 1)) { try { audioEl.defaultPlaybackRate = rate; audioEl.playbackRate = rate; } catch (_) {} }
+        var at = state && items.length ? Math.min(state.index || 0, items.length - 1) : -1;
+        if (at >= 0 && rate < 1) win.setTimeout(function () { warmSlow([items[at] && items[at].item, items[at + 1] ? items[at + 1].item : null]); }, 0);
       },
       sounds: lesson.mode !== 'probe' && lesson.blocks.some(function (b) { return /^(blending|syllable_blending|segmentation)$/.test(b.activity); }) }) : null;
     stopBtn = el('button', { type: 'button', hidden: true, 'data-player-stop-audio': '', on: { click: function () {
@@ -16741,6 +17008,7 @@
     '[data-lt-colors="5"]{--teach-bg:#eaf5e8;--teach-border:#246121;--teach-accent:#246121;--teach-accent-ink:#fff;--teach-soft:#d7ebd4;--teach-ink:#1b2b18}',
     '[data-lt-colors="6"]{--teach-bg:#ebe9fa;--teach-border:#4b3d99;--teach-accent:#4b3d99;--teach-accent-ink:#fff;--teach-soft:#dcd7f5;--teach-ink:#1f1938}',
     '[data-lt-colors="7"]{--teach-bg:#e4f4f2;--teach-border:#11666b;--teach-accent:#11666b;--teach-accent-ink:#fff;--teach-soft:#d1eae7;--teach-ink:#0f292b}',
+    '[data-seg-tile],[data-seg-box],[data-map-tile],[data-map-slot],[data-ws-tile],[data-ws-box],[data-seg-tile] *,[data-seg-box] *,[data-map-tile] *,[data-map-slot] *,[data-ws-tile] *,[data-ws-box] *{-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}',
     '.card.is-teaching-back{opacity:.28;filter:saturate(.4);pointer-events:none;user-select:none;transform:scale(.985);transition:opacity .18s ease,transform .18s ease}',
     '.teach-panel{background:var(--teach-bg);color:var(--teach-ink);border:3px solid var(--teach-border);border-radius:20px;padding:clamp(18px,4vw,26px);margin:16px 0;box-shadow:0 8px 24px #00000018}',
     '.teach-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}',
@@ -16954,9 +17222,9 @@
           var opNote = bid === 'watch'
             ? (op.kind === 'blend' ? (L.teach_blend_watch || 'Listen to each sound. Then hear them put together.') : (L.teach_segment_watch || 'Listen to the word. Then hear each sound.'))
             : bid === 'say'
-              ? (op.kind === 'blend' ? (L.teach_blend_say || 'Say each sound with the voice, then say the word. Nothing here is scored.') : (L.teach_segment_say || 'Say the word with the voice, then each sound. Nothing here is scored.'))
-              : op.kind === 'segment' ? (L.teach_segment_turn || 'Hear the word, then say each sound out loud. This is practice, not scored.')
-                : (op.pickedClip ? (L.teach_blend_turn || 'Hear the sounds, then tap the word they make. This is practice, not scored.') : (L.teach_blend_turn_oral || 'Hear the sounds, then say the word out loud. This is practice, not scored.'));
+              ? (op.kind === 'blend' ? (L.teach_blend_say || 'Say each sound with the voice, then say the word.') : (L.teach_segment_say || 'Say the word with the voice, then each sound.'))
+              : op.kind === 'segment' ? (L.teach_segment_turn || 'Hear the word, then say each sound out loud.')
+                : (op.pickedClip ? (L.teach_blend_turn || 'Hear the sounds, then tap the word they make.') : (L.teach_blend_turn_oral || 'Hear the sounds, then say the word out loud.'));
           body.appendChild(el('p', { class: bid === 'watch' ? 'teach-tip' : 'teach-note', 'data-teach-op-note': bid, text: opNote }));
           body.appendChild(wordBoxes());
           var opReplay = function () { playModel(beatSpec.audio, beatSpec.boxAt); };
@@ -17027,15 +17295,15 @@
           actionRow.appendChild(el('button', { type: 'button', 'data-teach-replay': '1', on: { click: function () { playSeq(beatSpec.audio, 220); } }, text: L.teach_replay || 'Play again' }));
           actionRow.appendChild(el('button', { type: 'button', class: 'primary', 'data-teach-next': 'say', on: { click: function () { paintBeat(1); } }, text: L.teach_to_say || 'Next: Say it with me' }));
         } else if (bid === 'say') {
-          body.appendChild(el('p', { class: 'teach-note', 'data-teach-say-note': '1', text: L.teach_say_note || 'Say the sound along with the voice. Nothing here is scored.' }));
+          body.appendChild(el('p', { class: 'teach-note', 'data-teach-say-note': '1', text: L.teach_say_note || 'Say the sound along with the voice.' }));
           if (seq.sayText) body.appendChild(el('p', { class: 'teach-keyword', text: seq.sayText }));
           actionRow.appendChild(el('button', { type: 'button', 'data-teach-replay': '1', on: { click: function () { playSeq(beatSpec.audio, 240); } }, text: L.teach_hear_sound || 'Hear the sound' }));
           actionRow.appendChild(el('button', { type: 'button', class: 'primary', 'data-teach-next': 'turn', on: { click: function () { paintBeat(2); } }, text: L.teach_to_turn || 'Next: Your turn' }));
         } else {
           var hasTwoChoice = !!(seq.soundClip && seq.distractor && seq.distractor.clip);
           body.appendChild(el('p', { class: 'teach-note', 'data-teach-turn-note': '1', text: hasTwoChoice
-            ? (L.teach_turn_note || 'Say the sound on your own, or tap the sound we just learned. This is practice, not scored.')
-            : (L.teach_turn_oral || 'Say the sound out loud on your own, then press the button below. This is practice, not scored.') }));
+            ? (L.teach_turn_note || 'Say the sound on your own, or tap the sound we just learned.')
+            : (L.teach_turn_oral || 'Say the sound out loud on your own, then press the button below.') }));
           var checkMsg = el('p', { class: 'status', 'data-teach-turn-feedback': '1', role: 'status', 'aria-live': 'polite', hidden: true });
           if (hasTwoChoice) {
             var pair = [{ label: seq.sound, clip: seq.soundClip, right: true }, { label: seq.distractor.label, clip: seq.distractor.clip, right: false }];
@@ -18739,6 +19007,8 @@
     var teachOn = teachAllowed && !!(lesson.teach && lesson.teach.sounds && Object.keys(lesson.teach.sounds).length);
     var adaptiveOn = !probe && !helpPlan && !!(lesson.adaptiveScaffold || opts.adaptiveScaffold);
     var used = lesson.blocks.map(function (b) { return b.activity; });
+    // 2026-12-09: the player's own slowing (slowSpeech) only in Word Sounds files, whose short sound clips need it.
+    var slowOn = !probe && used.some(function (id) { return /^(isolation|blending|segmentation|counting|mapping|manipulation|rhyming|syllable_blending|syllable_counting|sound_sort|word_families|decoding|orthography|missing_letter|spelling_bee|word_scramble|letter_tracing)$/.test(id); });
     if (teachOn && lesson.transferPool && typeof lesson.transferPool === 'object') {
       Object.keys(lesson.transferPool).forEach(function (sk) {
         var tList = lesson.transferPool[sk];
@@ -18883,7 +19153,8 @@
       word_scramble: 'Parallel example: Listen to the word, find the first letter sound first, place the vowel in the middle, and read your unscrambled word aloud to check.',
     };
     var wsExSubset = null;
-    if (!probe && !(helpPlan && helpPlan.mode === 'check')) {
+    // 2026-12-09: the examples print letters, so a file that hides letters does not offer them.
+    if (!probe && lesson.showLetters && !(helpPlan && helpPlan.mode === 'check')) {
       used.forEach(function (id) {
         if (Object.prototype.hasOwnProperty.call(WS_WORKED_EXAMPLES, id)) {
           if (!wsExSubset) wsExSubset = {};
@@ -18907,7 +19178,7 @@
     // made \n because the browser reads them so, and the script is allowed by
     // its exact hash. The reading tools go in every file, without their indentation (1 KB less).
     var script = ('\n(function(){"use strict";\nvar lesson=' + safeJson(lesson) + ';\nvar labels=' + safeJson(labels) + ';\nvar matches=' + (hasCore ? core.soundAnswerMatches.toString() : 'null')
-      + ';\nvar renders=' + renders + ';\nvar kit={csv:' + stripSrc(packetCsv) + ',\nhash:' + stripSrc(hashText) + ',\ntools:' + stripSrc(takeHomeTools) + ',\nmailbox:' + (mailbox ? stripSrc(takeHomeMailbox) : 'null')
+      + ';\nvar renders=' + renders + ';\nvar kit={csv:' + stripSrc(packetCsv) + ',\nhash:' + stripSrc(hashText) + ',\nslowSpeech:' + (slowOn ? stripSrc(slowSpeech) : 'null') + ',\ntools:' + stripSrc(takeHomeTools) + ',\nmailbox:' + (mailbox ? stripSrc(takeHomeMailbox) : 'null')
       + '};\n' + sharedParts + checkParts + pictureParts + adaptiveParts + helpLadderParts + bilingualParts + qrParts + stationParts + '(' + stripSrc(takeHomeShell) + ')(document,window,lesson,labels,matches,renders,kit);\n})();\n').replace(/\r\n?/g, '\n');
     var digest = sha256(script);
     var csp = "default-src 'none'; script-src " + (digest ? "'sha256-" + digest.base64 + "'" : "'unsafe-inline'") + "; style-src 'unsafe-inline'; media-src data: blob:; img-src data:" + (FONT_CSS ? '; font-src data:' : '')
@@ -19438,5 +19709,7 @@
     // v1 name kept for callers built against the first release.
     buildFindSoundsHtml: buildHtml,
     _shell: takeHomeShell,
+    // Slowing without a doubled burst (kit.slowSpeech in every file).
+    slowSpeech: slowSpeech,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

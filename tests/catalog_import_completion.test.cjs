@@ -25,8 +25,10 @@ function setup(compiled = false, overrides = {}) {
     abort() { if (this.onabort) this.onabort(); }
   }
   const source = read(compiled ? 'misc_handlers_module.js' : 'misc_handlers_source.jsx');
+  // The loader calls the module's top-of-file helpers (_miscStudentStorage, unguarded since fec534c0da): the real lines.
   const runtime = new Function('window', 'FileReader', 'AbortController', 'localStorage', 'CustomEvent',
-    section(source, 'function _createProjectLoadOperationManager', 'function handleRestoreView') + '\nreturn { handleLoadProject, cancelProjectLoad };')(
+    section(source, 'const _miscIsBlockedKey = ', 'const _MISC_MIB = ')
+    + section(source, 'function _createProjectLoadOperationManager', 'function handleRestoreView') + '\nreturn { handleLoadProject, cancelProjectLoad };')(
     { AlloModules: {}, dispatchEvent() {} }, ControlledFileReader, AbortController, { setItem() {} }, class CustomEvent {});
   const deps = {
     setStudentProjectSettings() {}, setStudentNickname() {}, setStickers() {},

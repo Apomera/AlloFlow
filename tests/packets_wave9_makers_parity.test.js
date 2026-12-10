@@ -493,7 +493,8 @@ describe('Wave 9 P0-4: IT & Privacy disclosure sync across packets-it.html, pack
     expect(body).toContain('Device Voice');
     expect(body).toContain('Start camera');
     // 2026-11-28: names both exceptions accurately (a step-1 teacher key in IndexedDB + hand-over to Add up results).
-    expect(body).toContain('Collect by sealed QR keeps scanned student results in tab memory only, never in browser storage after the tab closes, with two exceptions');
+    // fec534c0da: the collected list now lives in this tab's session storage (named key, cleared with the tab), and the page says so.
+    expect(body).toContain("Collect by sealed QR keeps scanned student results in this tab's session storage (alloflow-packets-qr-collected/1, cleared when the tab closes or Clear list is pressed), never in browser storage after the tab closes, with two exceptions");
     expect(body).toContain('Forget key in this browser');
     // 2026-11-29 merge: the password QR path is disclosed too.
     expect(body).toContain('neither the password nor the unlocking key is saved anywhere');

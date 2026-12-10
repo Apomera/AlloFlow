@@ -34,6 +34,10 @@ afterEach(() => {
 });
 
 function mount(Component, props = {}) {
+  // 2026-12-10: the map keeps a work draft and a pack-run record in this browser now (what was typed to AlloBot, a plan not
+  // yet approved, the pack's boxes, the Single Tool list, an unfinished pack). tests/lesson_map_work_autosave_2026_12_10.test.js
+  // covers that. Every mount in this file stands for a first visit, so both are put away before it.
+  try { localStorage.removeItem('alloflow_lesson_map_work_draft'); localStorage.removeItem('alloflow_lesson_map_pack_run'); } catch (_) {}
   host = document.createElement('div');
   document.body.append(host);
   root = createRoot(host);

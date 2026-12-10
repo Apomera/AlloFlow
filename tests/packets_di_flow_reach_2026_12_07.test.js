@@ -24,22 +24,23 @@ const PACK_ID = 'oer_word_sounds_sh_ch_dynamic_k2';
 const SP = require('../packets_starter_packs.js');
 const handoff = require('../packets_handoff.js');
 
-// The contract's "do not use" names. "Test, teach, retest" and "Help as they go" are the names to use.
-const RETIRED_NAMES = /Dynamic Practice|Dynamic check|Dynamic teaching|teaching check|graduated prompts|\bsandwich\b|Practice with help|help ladder|Custom help|teaching round|transfer items|transfer checks|pretest|posttest/;
+// The contract's "do not use" names. "Try, teach, try again" and "Help as they go" are the names to use.
+const RETIRED_NAMES = /Dynamic Practice|Dynamic practice|Dynamic teaching|teaching check|graduated prompts|\bsandwich\b|Practice with help|help ladder|Custom help|teaching round|transfer items|transfer checks|pretest|posttest/; // 2026-12-09: Dynamic check name (owner)
 
-describe('Dynamic practice can be found from the pages a teacher starts on', () => {
+describe('Dynamic check can be found from the pages a teacher starts on', () => { // 2026-12-09: Dynamic check name (owner)
   it('the hub has one short link under Word Sounds, and the results box says what comes back', () => {
     const doc = parse(HUB);
     const first = doc.querySelector('.goal-picker > .goal-grid > .goal-item');
     expect(first.querySelector('.goal-btn').getAttribute('href')).toBe('packets-make.html');
     expect([...first.querySelectorAll('a.goal-pack')].map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
       ['Or start from a ready pack', 'packets-packs.html#pack=oer_phonics_cvc_k2'],
-      ['Or teach on a miss: Dynamic practice with a Teacher script', DEEP_LINK],
+      ['Or teach on a miss: Dynamic check with a Teacher script', DEEP_LINK], // 2026-12-09: Dynamic check name (owner)
     ]);
     // Still nine goals: the link sits inside the Word Sounds goal, in the style the other goals already use.
     expect(doc.querySelectorAll('.goal-picker > .goal-grid > .goal-item')).toHaveLength(9);
-    expect(squash(doc.querySelector('.door-results-main p').textContent)).toContain('After Dynamic practice, it also shows which sounds held and which to teach again.');
-    expect(squash(doc.getElementById('today').textContent)).toContain('Word Sounds practice (with Dynamic practice, which teaches on a miss, and a printable Teacher script)');
+    expect(squash(doc.querySelector('.door-results-main p').textContent)).toContain('After Dynamic check, it also shows which sounds held and which to teach again.'); // 2026-12-09: Dynamic check name (owner)
+    // 2026-12-09: Dynamic check name (owner)
+    expect(squash(doc.getElementById('today').textContent)).toContain('Phonics and sound practice (with Dynamic check, which teaches on a miss, and a printable Teacher script)'); // 2026-12-09: plain wording (owner)
   });
 
   it('the deep link is one the maker reads: help=dynamic sets the help mode', () => {
@@ -59,7 +60,7 @@ describe('Dynamic practice can be found from the pages a teacher starts on', () 
   it('About says what it does, and explains once how the script, the file and the results fit together', () => {
     const doc = parse(ABOUT);
     const section = doc.querySelector('section[aria-labelledby="teach-title"]');
-    expect(doc.getElementById('teach-title').textContent).toBe('Dynamic practice and the Teacher script');
+    expect(doc.getElementById('teach-title').textContent).toBe('Dynamic check and the Teacher script'); // 2026-12-09: Dynamic check name (owner)
     const said = squash(section.textContent);
     expect(said).toContain('The student file gives no help at first. On a miss it gives step-by-step help, teaches the missed sound, then checks it with new words. It is not a standardized test.');
     const steps = [...section.querySelectorAll('ol.steps-list > li')].map((li) => squash(li.textContent));
@@ -80,14 +81,15 @@ describe('Dynamic practice can be found from the pages a teacher starts on', () 
     const section = doc.querySelector('section[aria-labelledby="help-title"]');
     expect(doc.getElementById('help-title').textContent).toBe('How much help to choose');
     const rows = [...section.querySelectorAll('table.guide-table tbody tr')].map((tr) => [...tr.children].map((td) => squash(td.textContent)));
-    expect(rows.map((row) => row[0])).toEqual(['Standard practice', 'Guided practice', 'Dynamic practice', 'Check', 'Choose myself']);
+    // 2026-12-09, deliberately: the maker shows Standard, Dynamic and Check, then Guided and Choose myself in a fold.
+    expect(rows.map((row) => row[0])).toEqual(['Standard practice', 'Dynamic check', 'Check', 'Guided practice', 'Choose myself']); // 2026-12-09: Dynamic check name (owner)
     for (const row of rows) { expect(row).toHaveLength(3); for (const cell of row.slice(1)) expect(cell.length).toBeGreaterThan(20); }
     // The names are the maker's own radio names.
     const radios = [...parse('packets-make.html').querySelectorAll('input[name="help-mode"]')].map((input) => squash(input.closest('label').textContent));
     rows.forEach((row, i) => expect(radios[i].startsWith(row[0]), radios[i]).toBe(true));
     const said = squash(section.textContent);
     expect(said).toContain('Help as they go teaches at the moment of a miss.');
-    expect(said).toContain('Test, teach, retest asks the questions with no help');
+    expect(said).toContain('Try, teach, try again asks the questions with no help');
     const limits = [...section.querySelectorAll('ul.plain-list > li')].map((li) => squash(li.textContent));
     expect(limits).toEqual([
       'Teaching on a miss works with Find Sounds, Blend Sounds and Break it Down. Sound Counting gets step-by-step help but no teaching moment.',
@@ -95,7 +97,7 @@ describe('Dynamic practice can be found from the pages a teacher starts on', () 
       'It is not a standardized test. It shows how one student answered after a short teaching moment on one day.',
       'For a score you can compare week to week, use Check.',
     ]);
-    expect(rows[3][2]).toBe('Checking progress. Check gives no help so that scores can be compared week to week.');
+    expect(rows.find((row) => row[0] === 'Check')[2]).toBe('Checking progress. Check gives no help so that scores can be compared week to week.');
     expect(section.querySelector('a.btn').getAttribute('href')).toBe(DEEP_LINK);
     const levels = [...doc.querySelectorAll('h1, h2, h3')].map((node) => Number(node.tagName[1]));
     levels.forEach((level, i) => { if (i) expect(level - levels[i - 1]).toBeLessThanOrEqual(1); });
@@ -103,9 +105,9 @@ describe('Dynamic practice can be found from the pages a teacher starts on', () 
 
   it('the IT guide says what a result file holds and what the maker page asks this site for', () => {
     const said = squash(parse(IT).body.textContent);
-    expect(said).toContain('In a Word Sounds file made with Guided practice, Dynamic practice, Check or Choose myself, each item also records the help mode, how much help the answer needed (0 to 5) and which help steps were shown.');
+    expect(said).toContain('In a Word Sounds file made with Guided practice, Dynamic check, Check or Choose myself, each item also records the help mode, how much help the answer needed (0 to 5) and which help steps were shown.'); // 2026-12-09: Dynamic check name (owner)
     expect(said).toContain('When the file taught a sound after a miss, it records the sound taught, the sound picked instead, the teaching supports shown, whether the teaching was full or short or left for an adult, and how the follow-up items went.');
-    expect(said).toContain('Dynamic practice in Word Sounds needs no account and runs without AI, and the student file still connects to nothing: its teaching is fixed text and recordings stored inside the file.');
+    expect(said).toContain('Dynamic check in phonics and sound practice needs no account and runs without AI, and the student file still connects to nothing: its teaching is fixed text and recordings stored inside the file.'); // 2026-12-09: Dynamic check name (owner)
     // The two extra sound files are the ones the maker names, and they exist.
     const maker = read('packets-make.js');
     for (const file of ['audio_bank_teach.json', 'audio_bank_nonwords.json']) {
@@ -130,7 +132,7 @@ describe('Dynamic practice can be found from the pages a teacher starts on', () 
       if (name !== IT) expect(text.includes('—'), name).toBe(false);
     }
     for (const name of [HUB, ABOUT, GUIDE, 'pack']) {
-      expect(texts[name], name).toContain('Dynamic practice');
+      expect(texts[name], name).toContain('Dynamic check'); // 2026-12-09: Dynamic check name (owner)
       expect(texts[name], name).toContain('Teacher script');
     }
   });
@@ -183,14 +185,15 @@ describe('the file format document lists the help-mode fields', () => {
   });
 });
 
-describe('one starter pack opens Word Sounds with Dynamic practice', { timeout: 120000 }, () => {
+describe('one starter pack opens Word Sounds with Dynamic check', { timeout: 120000 }, () => { // 2026-12-09: Dynamic check name (owner)
   const pack = SP.packById(PACK_ID);
 
   it('is in the catalog as a Word Sounds draft that carries the help mode', () => {
     expect(SP.PACKS).toHaveLength(67); // 2026-12-07 round 4: 67 packs (two Dynamic practice packs for Portuguese speakers)
     expect(new Set(SP.PACKS.map((p) => p.id)).size).toBe(67);
     expect(pack).toMatchObject({
-      title: 'sh and ch Sounds (Dynamic practice)', subject: 'Literacy', gradeBand: 'K-2', makerName: 'Word Sounds', makerHref: 'packets-make.html', directDownload: false,
+      // 2026-12-09: Dynamic check name (owner)
+      title: 'sh and ch Sounds (Dynamic check)', subject: 'Literacy', gradeBand: 'K-2', makerName: 'Phonics & Sounds', makerHref: 'packets-make.html', directDownload: false, // 2026-12-09: plain wording (owner)
       features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
     });
     expect(pack.draft).toMatchObject({ kind: 'word_sounds', lang: 'en', activities: ['isolation', 'blending'], helpMode: 'dynamic', homeLanguages: ['es', 'ar'] });
@@ -201,7 +204,7 @@ describe('one starter pack opens Word Sounds with Dynamic practice', { timeout: 
     // Only this pack sets a help mode, and it is in the K-2 pathway and found by search.
     expect(SP.PACKS.filter((p) => p.draft && p.draft.helpMode).map((p) => p.id)).toEqual([PACK_ID, 'oer_word_sounds_pt_final_sounds_k2', 'oer_word_sounds_pt_new_sounds_k2']); // 2026-12-07 round 4: and the two packs for Portuguese speakers
     expect(SP.SCOPE_PATHWAYS.find((pw) => pw.id === 'path_k2').packIds).toContain(PACK_ID);
-    expect(SP.filterPacks({ query: 'dynamic practice' }).map((p) => p.id)).toEqual([PACK_ID, 'oer_word_sounds_pt_final_sounds_k2', 'oer_word_sounds_pt_new_sounds_k2']);
+    expect(SP.filterPacks({ query: 'dynamic check' }).map((p) => p.id)).toEqual([PACK_ID, 'oer_word_sounds_pt_final_sounds_k2', 'oer_word_sounds_pt_new_sounds_k2']); // 2026-12-09: Dynamic check name (owner)
   });
 
   it('the handoff to the maker keeps the help mode, the activities and the words', () => {
@@ -252,7 +255,7 @@ describe('one starter pack opens Word Sounds with Dynamic practice', { timeout: 
 });
 
 // Sound Check level 7 names three sound activities with Dynamic practice; the page link and the results group agree.
-describe('Sound Check level 7 opens the maker with Dynamic practice (2026-12-07)', () => {
+describe('Sound Check level 7 opens the maker with Dynamic check (2026-12-07)', () => { // 2026-12-09: Dynamic check name (owner)
   it('names the same three activities on the Sound Check page and on Add up results, and the link carries the help', () => {
     const SC = require('../packet_sound_check_builder.js');
     const seven = SC.LEVELS.find((l) => l.level === 7);

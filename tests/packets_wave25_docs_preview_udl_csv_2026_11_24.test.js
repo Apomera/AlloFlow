@@ -137,7 +137,7 @@ describe('Wave 25: About/IT 15-maker refresh, AAC/Compile hostPreview, and Resul
     if (d.readyState === 'loading') d.dispatchEvent(new w.Event('DOMContentLoaded'));
 
     // QR workflow guidance visible on empty state while preserving calm two-button empty layout
-    expect(d.querySelector('#state-empty .drop-tip').textContent).toContain('Collect by sealed QR');
+    expect(d.querySelector('#state-empty .drop-tip').textContent).toContain('Collect results by QR code'); // 2026-12-09: plain wording (owner)
 
     const payloadChoice = JSON.stringify({
       kind: 'alloflow-take-home-result',

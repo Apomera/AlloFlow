@@ -10,6 +10,8 @@ function bytes(){const b=new Uint8Array(134),v=new DataView(b.buffer);v.setUint3
 beforeEach(()=>{
   resetStemLab();window.StemLab.geometryWorldBuilderPure={};window.AlloModules={};
   new Function(readFileSync('printable_model_module.js','utf8'))();new Function(readFileSync('prim3d_module.js','utf8'))();
+  // The module freezes its API; Print Lab reads it at call time, so an unfrozen copy lets vi.spyOn patch it.
+  window.AlloModules.PrintableModel={...window.AlloModules.PrintableModel};
   new Function(readFileSync('stem_lab/stem_tool_printlab.js','utf8'))();
 });
 afterEach(()=>{for(const app of mounted.splice(0)){React.act(()=>app.root.unmount());app.host.remove();}vi.restoreAllMocks();for(const key of ['__alloPrintLabPendingHandoff','__alloPrintLabGeometrySession','__alloGeometryWorldPendingBuild'])delete window[key];});

@@ -10024,10 +10024,10 @@
       "cognitiveProcess": "Recall",
       "prompt": "What standard household bleach dilution is recommended by OSHA and CDC to disinfect hard clinical surfaces contaminated with a blood spill?",
       "choices": [
-        "1:1000 dilution (1 drop per bucket of warm water)",
+        "1:1000 dilution",
         "Undiluted 100% pure bleach sprayed into the air",
         "Plain soapy water with zero chemical disinfectant",
-        "1:10 bleach-to-water dilution (prepared fresh)"
+        "1:10 bleach-to-water dilution"
       ],
       "answerIndex": 3,
       "rationale": "A freshly mixed 1:10 sodium hypochlorite (bleach) solution (~5,000 ppm chlorine) — or an EPA-registered tuberculocidal/HBV/HIV hospital disinfectant — inactivates bloodborne viruses (including resilient HBV) on non-porous surfaces.",

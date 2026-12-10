@@ -106,8 +106,9 @@ describe('math control clarity and preserved interaction', () => {
   it('names every abacus bead and keeps bead selection working', async () => {
     const state = await mount('manipulatives', 'base10', '_manipulatives', { mode: 'abacus', abacus: { rods: [0, 0, 0, 0, 0] } });
     const beads = [...document.querySelectorAll('button[aria-label]')].filter(el => /Lower bead/.test(el.getAttribute('aria-label')));
-    expect(beads).toHaveLength(25);
-    expect(new Set(beads.map(el => el.getAttribute('aria-label'))).size).toBe(25);
+    // 1f75aef80a: 4 lower (earth) beads per rod on the 1+4 abacus, 5 rods.
+    expect(beads).toHaveLength(20);
+    expect(new Set(beads.map(el => el.getAttribute('aria-label'))).size).toBe(20);
     const name = beads[0].getAttribute('aria-label');
     await click(beads[0]);
     expect(state().abacus.rods[4]).toBe(1);

@@ -10,6 +10,7 @@ import { resolve } from 'node:path';
 import vm from 'node:vm';
 import axe from 'axe-core';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const bdm = require(resolve(process.cwd(), 'dev-tools/build_browser_delivery_manifest.cjs'));
@@ -127,7 +128,7 @@ function appendFakeReadingSettingsDrawer() {
 
 describe('Wave K Resource Clarity, Reading Settings, Privacy/Media Safety, SSR & Help Mode', () => {
   it('1. maintains 4-way mirror parity, 3-host manifest SRI/bytes sync, bare-VM SSR safety, 0 untyped buttons, and 100% Help Mode key coverage', () => {
-    const mirrorDirs = ['', 'desktop/web-app/public/', 'desktop/web-app/build/', 'desktop/app-build/'];
+    const mirrorDirs = presentCopies(['', 'desktop/web-app/public/', 'desktop/web-app/build/', 'desktop/app-build/']);
     const hostFiles = ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx'];
 
     for (const file of WAVE_K_DELIVERABLES) {

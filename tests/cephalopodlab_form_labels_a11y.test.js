@@ -60,7 +60,11 @@ describe('Cephalopod Lab form-control accessibility', () => {
   it('keeps the complete form inventory and repaired names explicit in source', () => {
     const source = readFileSync(SOURCE, 'utf8');
 
-    expect(source.match(/h\('(input|textarea|select)'/g)).toHaveLength(27);
+    // 27 + the four Coach-mode selects (6f07776b4d), each wrapped in its visible label.
+    expect(source.match(/h\('(input|textarea|select)'/g)).toHaveLength(31);
+    ['coach_species', 'coach_habitat', 'coach_prey', 'coach_tactic'].forEach(key => {
+      expect(source).toMatch(new RegExp("h\\('label', \\{[^\\n]*\\n\\s*clT\\('stem\\.cephalopodlab\\." + key + "'[^\\n]*\\n\\s*h\\('select'"));
+    });
     expect(source).toContain(
       "'aria-label': __alloT('stem.cephalopodlab.audio_volume', 'Audio volume')"
     );

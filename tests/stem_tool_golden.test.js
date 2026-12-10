@@ -474,7 +474,9 @@ describe('STEM invariant · AI-gating sweep stays in force', () => {
     const s = readTool('roadready');
     expect(s).toMatch(/var aiHintsEnabled = !!\(ctx && ctx\.aiHintsEnabled\)/);
     expect(s).toMatch(/d\.coachMode && aiHintsEnabled && callGemini/);
-    expect(s).toMatch(/aiHintsEnabled && typeof callGemini === 'function'/);
+    // 7a763f7390 moved the rideshare gate to _rrAiUsable, which also requires a callable callGemini.
+    expect(s).toMatch(/_rsLiveCtx\.aiHintsEnabled && _rrAiUsable\(_rsLiveCtx\)/);
+    expect(s).toMatch(/if \(typeof fn !== 'function' \|\| fn\._alloQrBlocked === true\) return false;/);
   });
 
   it('geometryworld NPC translate is gated + explicit (no callGemini auto-fired in render)', () => {

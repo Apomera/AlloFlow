@@ -8,13 +8,14 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { describe, it, expect, beforeAll } from 'vitest';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(__dirname, '..');
-const MIRROR_DIRS = [
+const MIRROR_DIRS = presentCopies([
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build',
-];
+]);
 
 function sha256(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');

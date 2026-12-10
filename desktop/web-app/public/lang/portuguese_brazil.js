@@ -10808,7 +10808,8 @@
     "mailbox_script_copied_with_key": "Copiado! Seu token privado de administrador foi incluído no script e pré-preenchido abaixo.",
     "auto_captured_snapshots": "📸 {count} captura(s) de manipulativos salva(s) automaticamente",
     "create_adapted_copy_first": "Crie uma cópia adaptada para alterar o texto de um original.",
-    "citation_safe_retained": "O ajuste alterou uma citação da fonte, portanto a versão original com citação preservada foi mantida."
+    "citation_safe_retained": "O ajuste alterou uma citação da fonte, portanto a versão original com citação preservada foi mantida.",
+    "project_file_too_large_64mb": "Este arquivo de projeto excede o limite de segurança de 64 MB."
   },
   "settings": {
     "immersive_options": "Opções Imersivas",
@@ -14370,7 +14371,10 @@
     "worksheet_no_words": "Não há palavras de vocabulário disponíveis para a folha de atividades.",
     "open_in_glossary": "Mostrar no glossário",
     "vocab_tier_label": "Nível de vocabulário",
-    "example_label": "Exemplo"
+    "example_label": "Exemplo",
+    "edit_tier_core": "Vocabulário básico (do dia a dia)",
+    "label_tier1": "Básico",
+    "tier_badge_core": "Vocabulário do dia a dia"
   },
   "glossary_health": {
     "composite_accuracy": "Precisão Composta",
@@ -18071,7 +18075,7 @@
     "keyboard_reorder": "Use Alt mais Seta para cima ou para baixo para reordenar.",
     "position": "Posição",
     "share_pack_not_ready": "O compartilhamento ainda está sendo preparado — tente novamente em instantes.",
-    "visualize_unit_tooltip": "Abrir esta unidade na Rede de Aprendizagem: Percurso da Unidade",
+    "visualize_unit_tooltip": "Abrir esta unidade na Learning Web: Percurso da Unidade",
     "move_all_label": "Mover todos os {count} para",
     "move_shown_label": "Mover os {count} exibidos para",
     "move_all_choose": "Escolha uma unidade",
@@ -22372,6 +22376,8 @@
     "take_home_player_progress_all": "Questão {n} de {total} no total",
     "take_home_player_tools_choices": "Ler as opções quando uma questão abrir",
     "take_home_player_tools_choices_hint": "Cada opção de resposta é tocada ou lida em voz alta na vez dela. Aperte Parar ou escolha uma resposta para parar.",
+    "take_home_player_tools_fewer": "Menos palavras",
+    "take_home_player_how_to_play": "Como jogar",
     "take_home_player_hear_all": "Ouvir todas",
     "take_home_player_hear_all_name": "Ouvir todas as opções, uma por vez",
     "take_home_player_hear_all_stop": "Parar",
@@ -24178,7 +24184,8 @@
     "share_policy_byok": "Recursos preparados pelo professor disponíveis com IA pessoal opcional. Os alunos fornecem e testam o seu próprio fornecedor.",
     "shared_links": "Sondagens, inscrições e ligações partilhadas",
     "pdf_slash_print": "PDF / {print}",
-    "document_builder_subtitle": "Edite, estilize e visualize todos os formatos"
+    "document_builder_subtitle": "Edite, estilize e visualize todos os formatos",
+    "share_with_students": "Compartilhar com os alunos"
   },
   "export": {
     "district_resource": "Recurso do Distrito AlloFlow",
@@ -26840,8 +26847,8 @@
     "professional_dev_title": "Formação Continuada",
     "research_suite_desc": "Conduza um estudo identificado: rastreamento de IRB, procedência do consentimento, instrumentos Likert, registros de fidelidade e exportação do pacote do estudo.",
     "research_suite_title": "Suíte de Pesquisa",
-    "throughline_desc": "Organize aulas em uma sequência ensinável e depois inspecione padrões vinculados e evidências na Rede de Aprendizagem compartilhada.",
-    "throughline_title": "Rede de Aprendizagem: Percurso da Unidade",
+    "throughline_desc": "Organize aulas em uma sequência ensinável e depois inspecione padrões vinculados e evidências na Learning Web compartilhada.",
+    "throughline_title": "Learning Web: Percurso da Unidade",
     "video_studio_desc": "Grave, corte, legende e exporte vídeos curtos, com ferramentas de comandos para NotebookLM e outras ferramentas de vídeo com AI.",
     "video_studio_title": "Estúdio de Vídeo",
     "whiteboard_desc": "Esboce ideias, monte diagramas e mapeie o pensamento com organizadores gráficos e exportação de imagem em um clique.",
@@ -26896,7 +26903,7 @@
       "edited": "· editado",
       "help_me_build_a_lesson": ": Ajude-me a montar uma aula",
       "leadership_hub": ": Central de Liderança",
-      "learning_web_unit_path": ": Rede de Aprendizagem: Trilha da Unidade",
+      "learning_web_unit_path": ": Learning Web: Trilha da Unidade",
       "lumen": ": Lumen",
       "page_designer": ": Designer de Páginas",
       "pdf_accessibility": ": Acessibilidade de PDF",
@@ -27668,8 +27675,8 @@
     "litlab_desc": "Dê vida às histórias com vozes de personagens e análise literária",
     "poettree_title": "PoetTree",
     "poettree_desc": "Escreva poemas com estruturas de forma, análise de rima e métrica, feedback por IA",
-    "throughline_desc": "Organize as aulas como um percurso de unidade e depois explore os padrões e as evidências vinculadas na Rede de Aprendizagem compartilhada",
-    "throughline_title": "Rede de Aprendizagem: Percurso da Unidade",
+    "throughline_desc": "Organize as aulas como um percurso de unidade e depois explore os padrões e as evidências vinculadas na Learning Web compartilhada",
+    "throughline_title": "Learning Web: Percurso da Unidade",
     "open_groove_desc": "Crie batidas, modele sintetizadores e conecte padrões à composição e notação reais.",
     "open_groove_title": "Estúdio Open Groove",
     "reading_library_desc": "Explore livros ilustrados, leituras mais longas, livros didáticos e fontes primárias",
@@ -27691,7 +27698,7 @@
     "allohaven_desc": "Um cantinho acolhedor que você constrói ao focar e refletir. Pomodoro + diário + decorações com IA. Sem rankings, sem culpa por sequências.",
     "allohaven_title": "AlloHaven",
     "learning_web_explorer_desc": "Explore habilidades, conceitos, aulas, evidências e conexões entre palavras em um único mapa acessível.",
-    "learning_web_explorer_title": "Rede de Aprendizagem: Explorar",
+    "learning_web_explorer_title": "Learning Web: Explorar",
     "lingua_desc": "Amplie o vocabulário, pratique a fala e ensaie conversas reais",
     "lingua_title": "Prática Lingua",
     "lumen_desc": "Faça perguntas, examine os trechos exatos de apoio e salve anotações fundamentadas nas fontes.",
@@ -27702,7 +27709,7 @@
     "text_inquiry_popup_blocked": "A janela do Estúdio de Investigação Textual foi bloqueada. Permita pop-ups para este site e tente novamente.",
     "text_inquiry_title": "Estúdio de Investigação Textual",
     "ui": {
-      "learning_web_explore": ": Rede de Aprendizagem: Explorar",
+      "learning_web_explore": ": Learning Web: Explorar",
       "lingua_practice": ": Prática Lingua",
       "litlab": ": LitLab",
       "lumen_study": ": Estudo Lumen",
@@ -29328,7 +29335,7 @@
         "tip": "Use o AlloHaven em blocos curtos de foco durante o trabalho independente. Os alunos veem o próprio progresso sem se comparar com os colegas."
       },
       "learning_web": {
-        "title": "Rede de Aprendizagem",
+        "title": "Learning Web",
         "desc": "Um mapa acessível de padrões curriculares, conceitos, aulas e evidências. Explore as conexões ou organize as aulas em um percurso da unidade.",
         "inputs_1": "Um tema, padrão curricular ou aula",
         "inputs_2": "Para professores: aulas para colocar em ordem",
@@ -36791,8 +36798,8 @@
     "open_live_session_center": "Abrir Central de sessão ao vivo",
     "open_live_session_center_done": "Central de sessão ao vivo aberta.",
     "open_live_session_center_hint": "Enquetes, grupos, Pictionary e controles da sessão",
-    "open_mind_map": "Abrir Rede de aprendizagem: Trilha da unidade",
-    "open_mind_map_done": "Rede de aprendizagem: Trilha da unidade aberta.",
+    "open_mind_map": "Abrir Learning Web: Trilha da unidade",
+    "open_mind_map_done": "Learning Web: Trilha da unidade aberta.",
     "open_mind_map_hint": "Mapeie aulas e explore padrões vinculados, evidências e conexões da unidade",
     "open_pictionary_host": "Iniciar Pictionary de conceitos",
     "open_pictionary_host_done": "Pictionary de conceitos aberto. Escolha um conceito e inicie a rodada a partir dali.",
@@ -37201,8 +37208,8 @@
       "here_cinematic_studio": "Aqui — Estúdio Cinematográfico",
       "here_educator_hub": "Aqui — Central do Educador",
       "here_learning_hub": "Aqui — Central de Aprendizagem",
-      "here_learning_web_explore": "Aqui — Rede de Aprendizagem: Explorar",
-      "here_learning_web_unit_path": "Aqui — Rede de Aprendizagem: Trilha da Unidade",
+      "here_learning_web_explore": "Aqui — Learning Web: Explorar",
+      "here_learning_web_unit_path": "Aqui — Learning Web: Trilha da Unidade",
       "here_lingua_practice": "Aqui — Prática de Idiomas",
       "here_lit_lab": "Aqui — Lab de Literatura",
       "here_live_session": "Aqui — Sessão ao vivo",
@@ -46249,7 +46256,7 @@
     "alignment_graph": "Grafo de padrões",
     "alignment_graph_3d": "Grafo de padrões e evidências em 3D",
     "alignment_graph_3d_controls": "Arraste para orbitar · role para ampliar · escolha um nó para ver detalhes. A mesma ordem de leitura continua disponível sem WebGL.",
-    "alignment_graph_3d_title": "Explore os padrões, as evidências e os achados salvos como uma Rede de Aprendizagem espacial",
+    "alignment_graph_3d_title": "Explore os padrões, as evidências e os achados salvos como uma Learning Web espacial",
     "alignment_graph_intro": "Contexto somente de leitura do grafo de auditoria exportado. Só aparecem as relações armazenadas de forma explícita; os filtros não criam afirmações de alinhamento.",
     "alignment_graph_invalid": "O grafo de padrões e evidências não está disponível.",
     "alignment_graph_panel": "Grafo de conhecimento de padrões",
@@ -46393,7 +46400,7 @@
     "lanes": "Faixas",
     "lanes_arranged": "Organizadas em faixas",
     "lanes_title": "Agrupar aulas em trilhas / fases (raias)",
-    "learning_web_alignment_title": "Rede de Aprendizagem — padrões e evidências",
+    "learning_web_alignment_title": "Learning Web — padrões e evidências",
     "lesson_label": "Aula",
     "lesson_missing": "Esta aula não está no arquivo da unidade.",
     "lesson_missing_short": "Aula ausente",
@@ -50857,7 +50864,7 @@
       "implication": "Verificação de implicações",
       "pilot": "Pequeno piloto ou ensaio",
       "pre-mortem": "Pré-mortem: imaginar por que falhou",
-      "prototype": "Verificação de protótipo ou modelo",
+      "prototype_build": "Verificação de protótipo ou modelo",
       "source-audit": "Auditoria de fontes e evidências",
       "stakeholder-check": "Verificação de impacto nas partes interessadas",
       "stakeholder-response": "Verificação de resposta das partes interessadas",
@@ -52378,7 +52385,10 @@
     "memory_aid": "Estúdio de Apoio à Memória",
     "note_taking": "Modelo de Anotações",
     "outline": "Organizador Visual",
-    "words_help_memory_aid": "Use um idioma por lista, até 40 termos. A IA cria pistas de memória para seus termos exatos. Revise antes de compartilhar."
+    "words_help_memory_aid": "Use um idioma por lista, até 40 termos. A IA cria pistas de memória para seus termos exatos. Revise antes de compartilhar.",
+    "blank_note_template_label": "Modelo",
+    "blank_outline_layout_label": "Layout do organizador",
+    "blank_frame_type_label": "Formato de apoio à escrita"
   },
   "studio": {
     "recovery_close_failed": "Não foi possível salvar suas alterações mais recentes neste dispositivo. Baixe uma cópia do projeto antes de sair.",
@@ -54611,8 +54621,8 @@
       "join_a_class_session": "entrar em uma sessão de aula",
       "leadership_hub_is_open_with_administrative": "A Central de Liderança está aberta com ferramentas de planejamento administrativo, mentoria e programas.",
       "learning_hub_is_open_browse_learner": "A Central de Aprendizagem está aberta. Explore ferramentas e recursos para estudantes.",
-      "learning_web_explore_is_open_for": "Rede de Aprendizagem: Explorar está aberta para padrões, conceitos, aulas, evidências e conexões de palavras.",
-      "learning_web_unit_path_is_open": "Rede de Aprendizagem: Trilha da Unidade está aberta para aulas conectadas, padrões e evidências.",
+      "learning_web_explore_is_open_for": "Learning Web: Explorar está aberta para padrões, conceitos, aulas, evidências e conexões de palavras.",
+      "learning_web_unit_path_is_open": "Learning Web: Trilha da Unidade está aberta para aulas conectadas, padrões e evidências.",
       "lesson_revision_is_unavailable": "A revisão de aula não está disponível.",
       "lesson_revision_is_unavailable_reload_the": "A revisão de aula não está disponível. Recarregue o aplicativo.",
       "lingua_practice_is_open_for_language": "A Prática de Idiomas está aberta para aprender e praticar idiomas.",
@@ -56382,27 +56392,27 @@
     "all_node_types": "Todos os tipos de nó",
     "all_relationships": "Todas as relações",
     "callback": {
-      "close_failed": "Não foi possível fechar o Explorador da Rede de Aprendizagem.",
+      "close_failed": "Não foi possível fechar o Explorador da Learning Web.",
       "open_failed": "Não foi possível abrir o recurso.",
       "selection_failed": "Não foi possível compartilhar a seleção."
     },
-    "close": "Fechar Explorador da Rede de Aprendizagem",
+    "close": "Fechar Explorador da Learning Web",
     "counts": "{nodes} de {totalNodes} nós; {edges} de {totalEdges} relações.",
     "current_resource": "Recurso atual",
     "description": "Explore como padrões, conceitos, experiências de aprendizagem, evidências e achados se conectam. O diagrama e as visões acessíveis descrevem o mesmo grafo somente leitura.",
     "diagram": {
       "description": "{nodes} nós e {edges} relações tipadas. Use o esquema e a tabela de relações abaixo do diagrama para selecionar itens e inspecionar suas evidências.",
       "sampled": "O diagrama mostra {shown} de {total} relações para facilitar a leitura. A tabela de relações abaixo contém o conjunto completo exibido.",
-      "title": "Diagrama de relações da Rede de Aprendizagem"
+      "title": "Diagrama de relações da Learning Web"
     },
-    "diagram_scroll": "Diagrama da Rede de Aprendizagem",
+    "diagram_scroll": "Diagrama da Learning Web",
     "empty": {
-      "default": "Ainda não há conexões disponíveis na Rede de Aprendizagem.",
-      "filtered": "Nenhum item da Rede de Aprendizagem corresponde a estes filtros."
+      "default": "Ainda não há conexões disponíveis na Learning Web.",
+      "filtered": "Nenhum item da Learning Web corresponde a estes filtros."
     },
     "evidence": "Evidência: ",
     "explanation": "Explicação: ",
-    "filters": "Filtros da Rede de Aprendizagem",
+    "filters": "Filtros da Learning Web",
     "focus_connections": "Focar conexões",
     "focus_status": "Diagrama focado em {label}: {nodes} nós e {edges} relações. O esquema completo e a tabela permanecem abaixo.",
     "graph_source": "Fonte do grafo",
@@ -56439,7 +56449,7 @@
       "source": "Fonte da evidência",
       "to": "Para"
     },
-    "title": "Explorador da Rede de Aprendizagem",
+    "title": "Explorador da Learning Web",
     "warning": {
       "bounded": "A exibição do grafo foi limitada por desempenho.",
       "invalid": "O formato do grafo conceitual não é válido (não é um grafo acg/v1)."

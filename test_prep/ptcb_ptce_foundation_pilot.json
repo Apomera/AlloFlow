@@ -21858,10 +21858,10 @@
       "cognitiveProcess": "Recall",
       "prompt": "Decode the prescription sig: \"iii gtt AD TID x 5d.\" Which exact anatomical site receives these drops?",
       "choices": [
-        "Left eye (3 drops three times daily for 5 days)",
-        "Right eye (3 drops three times daily for 5 days)",
-        "Right ear (3 drops three times daily for 5 days)",
-        "Both ears (3 drops three times daily for 5 days)"
+        "Left eye",
+        "Right eye",
+        "Right ear",
+        "Both ears"
       ],
       "answerIndex": 2,
       "rationale": "AD (auris dextra) = right ear, iii gtt = 3 drops, TID (ter in die) = three times daily, x 5d = for 5 days. Remember \"A\" = Auditory (ear) and \"O\" = Optical (eye)!",

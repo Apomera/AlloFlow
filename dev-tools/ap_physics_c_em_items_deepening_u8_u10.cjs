@@ -17,9 +17,9 @@ const PHYS_C_EM_ITEMS_DEEPENING_U8_U10 = [
     'Two point charges +9q at x = 0 and +q at x = L are fixed along the x-axis. At what coordinate x between them does a free test charge q_0 experience zero net Coulomb force?',
     'x = 3 L / 4',
     [
-      'x = 9 L / 10 (uses linear charge ratio)',
-      'x = L / 4 (places null near larger +9q)',
-      'x = 3 L / 2 (places null outside both)',
+      'x = 9 L / 10',
+      'x = L / 4',
+      'x = 3 L / 2',
     ],
     'Equating opposing repulsive forces 9 / x^2 = 1 / (L - x)^2 and taking positive roots gives 3(L - x) = x -> 4 x = 3 L -> x = 3 L / 4 (closer to the weaker +q charge).',
     [
@@ -31,9 +31,9 @@ const PHYS_C_EM_ITEMS_DEEPENING_U8_U10 = [
     'Point charges +2.0 uC at (0, 0), +3.0 uC at (0.30, 0) m, and -4.0 uC at (0, 0.40) m are held fixed (take k = 9.0 x 10^9 N m^2 / C^2). What is the net force magnitude on the +2.0 uC charge at the origin?',
     '0.75 N',
     [
-      '1.05 N (adds orthogonal forces linearly)',
-      '0.60 N (keeps x-component force alone)',
-      '0.45 N (keeps y-component force alone)',
+      '1.05 N',
+      '0.60 N',
+      '0.45 N',
     ],
     'The +3 uC charge pushes along -x with F_x = (9e9)(2e-6)(3e-6)/0.09 = 0.60 N, and the -4 uC charge pulls along +y with F_y = (9e9)(2e-6)(4e-6)/0.16 = 0.45 N; Pythagorean sum gives sqrt(0.60^2 + 0.45^2) = 0.75 N.',
     [
@@ -59,9 +59,9 @@ const PHYS_C_EM_ITEMS_DEEPENING_U8_U10 = [
     'Three identical isolated conducting spheres carry initial charges +8 q, -2 q, and +3 q. First Sphere 1 touches Sphere 2 and separates; next Sphere 2 touches Sphere 3 and separates. What is the final charge on Sphere 3?',
     'positive 3 q',
     [
-      'positive 4.5 q (averages all three once)',
-      'positive 0.5 q (touches 2 and 3 first)',
-      'positive 6 q (forgets to split sum by 2)',
+      'positive 4.5 q',
+      'positive 0.5 q',
+      'positive 6 q',
     ],
     'Touching Sphere 1 (+8 q) and Sphere 2 (-2 q) leaves (+8 - 2)/2 = +3 q on each; subsequently touching Sphere 2 (+3 q) with Sphere 3 (+3 q) transfers zero charge, leaving +3 q on Sphere 3.',
     [
@@ -143,9 +143,9 @@ const PHYS_C_EM_ITEMS_DEEPENING_U8_U10 = [
     'A thin circular arc of radius R spans 120 degrees (-60 deg to +60 deg) around the origin with uniform linear charge density +lambda. What is the electric field magnitude at the center of curvature?',
     'sqrt(3) k lambda / R',
     [
-      '2 k lambda / R (uses full 180-deg arc)',
-      'k lambda / R (uses sin 30 instead of 60)',
-      '(2 pi / 3) k lambda / R (adds scalars)',
+      '2 k lambda / R',
+      'k lambda / R',
+      '(2 pi / 3) k lambda / R',
     ],
     'Integrating horizontal components E = (k lambda / R) int_{-pi/3}^{+pi/3} cos(theta) dtheta = (k lambda / R)[2 sin(60)] = sqrt(3) k lambda / R.',
     [
@@ -155,11 +155,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U8_U10 = [
     ]),
   item(8, '8.4', 'SP2', 'hard', 'calculate',
     'A thin ring of radius R carries +lambda on its upper semicircle (0 < theta < pi) and -lambda on its lower semicircle (pi < theta < 2 pi). What is the net electric field magnitude at the center of the ring?',
-    '4 k lambda / R pointing downward (-y)',
+    '4 k lambda / R pointing downward',
     [
-      '2 k lambda / R pointing downward (-y)',
-      '0 N/C (claims opposite halves cancel)',
-      '2 pi k lambda / R pointing downward (-y)',
+      '2 k lambda / R pointing downward',
+      '0 N/C',
+      '2 pi k lambda / R pointing downward',
     ],
     'The upper +lambda semicircle pushes downward with 2 k lambda / R, and the lower -lambda semicircle ALSO pulls downward with 2 k lambda / R, reinforcing to 4 k lambda / R along -y.',
     [
@@ -169,11 +169,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U8_U10 = [
     ]),
   item(8, '8.4', 'SP2', 'hard', 'calculate',
     'A uniformly charged flat circular disk of radius R = 0.30 m carries surface charge density sigma. At axial height z = 0.40 m above its center, what fraction of the infinite-sheet field E_inf = sigma / (2 eps_0) is E_disk(z)?',
-    '0.20 (one-fifth of E_inf)',
+    '0.20',
     [
-      '0.80 (forgets to subtract from 1)',
-      '0.60 (uses R / sqrt(z^2 + R^2) ratio)',
-      '0.40 (divides z by R + z linearly)',
+      '0.80',
+      '0.60',
+      '0.40',
     ],
     'With hypotenuse sqrt(0.30^2 + 0.40^2) = 0.50 m, E_disk / E_inf = 1 - z / sqrt(z^2 + R^2) = 1 - 0.40 / 0.50 = 1 - 0.80 = 0.20.',
     [
@@ -199,9 +199,9 @@ const PHYS_C_EM_ITEMS_DEEPENING_U8_U10 = [
     'A spatially varying electric field E(x, y, z) = <4 x^2, 3 y, 0> N/C permeates a cube spanning 0 <= x <= 2 m, 0 <= y <= 2 m, 0 <= z <= 2 m. What is the net outward electric flux through the closed cube?',
     '88 N m^2 / C',
     [
-      '64 N m^2 / C (includes x-faces only)',
-      '24 N m^2 / C (includes y-faces only)',
-      '0 N m^2 / C (claims closed flux vanishes)',
+      '64 N m^2 / C',
+      '24 N m^2 / C',
+      '0 N m^2 / C',
     ],
     'Flux through x = 2 minus x = 0 is (4*4 - 0)(4) = 64; flux through y = 2 minus y = 0 is (3*2 - 0)(4) = 24; z-flux is zero; summing gives 64 + 24 = 88 N m^2 / C (matching int div(E) dV = int (8x + 3) dV = 88).',
     [
@@ -213,9 +213,9 @@ const PHYS_C_EM_ITEMS_DEEPENING_U8_U10 = [
     'A uniform electric field E_0 points along +z through an open hemispherical bowl of radius R whose flat circular rim lies in the xy-plane (normal pointing +z). What is the electric flux passing through the curved hemispherical dome?',
     'pi R^2 E_0',
     [
-      '2 pi R^2 E_0 (uses curved surface area)',
-      'zero N m^2 / C (dome curves away from z)',
-      '(4/3) pi R^2 E_0 (uses volume prefactor)',
+      '2 pi R^2 E_0',
+      'zero N m^2 / C',
+      '(4/3) pi R^2 E_0',
     ],
     'Closing the dome with the flat disk forms a charge-free closed surface with zero net flux; thus every field line entering the flat disk (pi R^2 E_0) must exit through the curved dome, giving flux pi R^2 E_0.',
     [
@@ -383,9 +383,9 @@ const PHYS_C_EM_ITEMS_DEEPENING_U8_U10 = [
     'A 1D electric field along the x-axis is E_x(x) = 12 x - 3 x^2 V/m. If electric potential at the origin is V(0) = +10 V, what is V(2.0 m)?',
     'negative 6.0 V',
     [
-      'positive 26.0 V (omits minus sign on int)',
-      'negative 16.0 V (drops initial V(0) = 10)',
-      'positive 2.0 V (uses E_x(2) instead of int)',
+      'positive 26.0 V',
+      'negative 16.0 V',
+      'positive 2.0 V',
     ],
     'Integrating V(2) - V(0) = -int_0^2 (12 x - 3 x^2) dx = -[6 x^2 - x^3]_0^2 = -(24 - 8) = -16 V; adding V(0) = +10 V gives V(2) = 10 - 16 = -6.0 V.',
     [
@@ -439,9 +439,9 @@ const PHYS_C_EM_ITEMS_DEEPENING_U8_U10 = [
     'A uniformly charged solid insulating sphere of radius R and total charge +Q is fixed in space. A small particle of mass m and charge +q is released from rest at the exact CENTER (r = 0) and travels through a tiny radial tunnel to infinity. What is its final speed at infinity?',
     'sqrt(3 k Q q / (m R))',
     [
-      'sqrt(2 k Q q / (m R)) (uses surface V(R))',
-      'sqrt(k Q q / (m R)) (drops factor 3)',
-      'sqrt(6 k Q q / (m R)) (doubles center V)',
+      'sqrt(2 k Q q / (m R))',
+      'sqrt(k Q q / (m R))',
+      'sqrt(6 k Q q / (m R))',
     ],
     'Center potential of a uniform solid insulating sphere is V(0) = (3/2) k Q / R; converting q V(0) into (1/2) m v^2 gives (1/2) m v^2 = (3/2) k Q q / R -> v = sqrt(3 k Q q / (m R)).',
     [
@@ -453,9 +453,9 @@ const PHYS_C_EM_ITEMS_DEEPENING_U8_U10 = [
     'Two free particles—Particle 1 (mass m, charge +q) and Particle 2 (mass 3 m, charge +q)—are released from rest at initial separation d. What is the final kinetic energy of the lighter Particle 1 at infinite separation?',
     '(3/4) k q^2 / d',
     [
-      '(1/2) k q^2 / d (splits energy equally)',
-      '(1/4) k q^2 / d (gives lighter less KE)',
-      'k q^2 / d (assumes heavy particle fixed)',
+      '(1/2) k q^2 / d',
+      '(1/4) k q^2 / d',
+      'k q^2 / d',
     ],
     'Total available energy is U_i = k q^2 / d; momentum conservation gives equal opposite momenta p_1 = p_2, so K = p^2/(2 m) splits inversely with mass: K_1 = (3 / (1 + 3)) U_i = (3/4) k q^2 / d.',
     [
@@ -467,9 +467,9 @@ const PHYS_C_EM_ITEMS_DEEPENING_U8_U10 = [
     'A uniform electric field points along +x with E_x = 400 V/m. A particle of charge +2.0 mC moves from (0, 0) to (0.50, 0.80) m. What is the change in electric potential energy Delta U = q Delta V?',
     'negative 0.40 J',
     [
-      'positive 0.40 J (reverses sign of Delta V)',
-      'negative 0.75 J (uses total distance 0.94 m)',
-      'negative 1.04 J (adds x and y coordinates)',
+      'positive 0.40 J',
+      'negative 0.75 J',
+      'negative 1.04 J',
     ],
     'Since E points purely along +x, Delta V = -E_x Delta x = -(400)(0.50) = -200 V (independent of Delta y = 0.80 m); thus Delta U = (2.0 x 10^-3 C)(-200 V) = -0.40 J.',
     [
@@ -509,11 +509,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U8_U10 = [
   // ===================== UNIT 10: CONDUCTORS & CAPACITORS (+10 items, Topics 10.1-10.4) =====================
   item(10, '10.1', 'SP3', 'moderate', 'argue',
     'A thick spherical conducting shell (inner radius a, outer radius b) carries net charge +3 Q. A point charge -5 Q is suspended off-center inside its hollow cavity. At electrostatic equilibrium, what charges reside on the inner wall (r = a) and outer surface (r = b), and how are they distributed?',
-    'Inner wall +5 Q (non-uniform); outer surface -2 Q (strictly uniform)',
+    'Inner wall +5 Q (non-uniform); outer surface -2 Q',
     [
-      'Inner wall +5 Q (uniform); outer surface -2 Q (non-uniform)',
-      'Inner wall -5 Q (non-uniform); outer surface +8 Q (uniform)',
-      'Inner wall +5 Q (non-uniform); outer surface +3 Q (uniform)',
+      'Inner wall +5 Q (uniform); outer surface -2 Q',
+      'Inner wall -5 Q (non-uniform); outer surface +8 Q',
+      'Inner wall +5 Q (non-uniform); outer surface +3 Q',
     ],
     'Gauss law inside the metal requires q_in = -(-5 Q) = +5 Q distributed non-uniformly near the off-center cavity charge to cancel its field; charge conservation leaves q_out = +3 Q - (+5 Q) = -2 Q, which spreads STRICTLY UNIFORMLY on the outer sphere (Faraday shielding!).',
     [
@@ -537,11 +537,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U8_U10 = [
     ]),
   item(10, '10.2', 'SP2', 'moderate', 'calculate',
     'Two distant conducting spheres of radii R_1 = 0.10 m and R_2 = 0.30 m carry initial charges Q_1 = +16 uC and Q_2 = 0 before being joined by a long thin wire. What is the ratio of their final surface charge densities sigma_1 / sigma_2?',
-    '3.0 (smaller sphere has 3x higher sigma)',
+    '3.0',
     [
-      '1/3 (scales density linearly with radius)',
-      '9.0 (squares inverse radius ratio)',
-      '1.0 (equal potential means equal sigma)',
+      '1/3',
+      '9.0',
+      '1.0',
     ],
     'Equating potentials gives Q_1f / R_1 = Q_2f / R_2 (so Q_1f / Q_2f = 1/3); dividing by surface areas 4 pi R^2 yields sigma_1 / sigma_2 = (Q_1f / Q_2f)(R_2 / R_1)^2 = (1/3)(9) = R_2 / R_1 = 3.0.',
     [
@@ -553,9 +553,9 @@ const PHYS_C_EM_ITEMS_DEEPENING_U8_U10 = [
     'A 4.0 uF capacitor charged to 30 V is disconnected from its battery and then connected in parallel with an uncharged 2.0 uF capacitor (positive to positive). How much electrostatic energy is dissipated during charge redistribution?',
     '0.60 mJ',
     [
-      '1.20 mJ (reports surviving final energy)',
-      '1.80 mJ (reports full initial energy)',
-      '0.00 mJ (assumes energy is conserved)',
+      '1.20 mJ',
+      '1.80 mJ',
+      '0.00 mJ',
     ],
     'Initial Q = 120 uC and U_i = (1/2)(4 uF)(900) = 1.80 mJ; after sharing across C_eq = 6.0 uF, V_f = 120 / 6 = 20 V and U_f = (1/2)(6 uF)(400) = 1.20 mJ, so energy lost is 1.80 - 1.20 = 0.60 mJ.',
     [
@@ -595,9 +595,9 @@ const PHYS_C_EM_ITEMS_DEEPENING_U8_U10 = [
     'Three capacitors C_1 = 6 uF, C_2 = 3 uF, and C_3 = 4 uF are wired so C_1 and C_2 are in SERIES, and that series pair is in PARALLEL with C_3 across a 10 V battery. What is the total energy stored in the three-capacitor network?',
     '300 uJ',
     [
-      '650 uJ (adds all three in parallel)',
-      '100 uJ (omits parallel branch C_3)',
-      '600 uJ (forgets factor 1/2 in (1/2) C V^2)',
+      '650 uJ',
+      '100 uJ',
+      '600 uJ',
     ],
     'Series pair gives C_{12} = (6*3)/(6+3) = 2 uF; parallel with C_3 = 4 uF yields C_eq = 6 uF; total stored energy is U = (1/2)(6 uF)(10^2) = 300 uJ.',
     [
@@ -607,11 +607,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U8_U10 = [
     ]),
   item(10, '10.4', 'SP2', 'hard', 'calculate',
     'A parallel-plate air capacitor of plate separation d and initial capacitance C_0 has a neutral conducting copper slab of thickness d / 3 inserted parallel to the plates without touching either plate. What is the new capacitance C_new?',
-    '1.5 C_0 (3 C_0 / 2)',
+    '1.5 C_0',
     [
-      '3.0 C_0 (divides gap by 3 directly)',
-      '0.67 C_0 (reduces C by factor 2/3)',
-      '1.0 C_0 (claims neutral slab has no effect)',
+      '3.0 C_0',
+      '0.67 C_0',
+      '1.0 C_0',
     ],
     'Inside the neutral conducting slab E = 0, so the effective air gap shrinks from d to d - d/3 = (2/3) d; thus C_new = eps_0 A / (2 d / 3) = (3/2) C_0 = 1.5 C_0 (equivalent to kappa -> infinity in one-third thickness).',
     [
@@ -623,9 +623,9 @@ const PHYS_C_EM_ITEMS_DEEPENING_U8_U10 = [
     'A parallel-plate capacitor (separation d, empty capacitance C_0) is filled with two stacked dielectric slabs of equal thickness d / 2: Slab 1 has kappa_1 = 2 and Slab 2 has kappa_2 = 6. What is the equivalent capacitance C_eq?',
     '3.0 C_0',
     [
-      '4.0 C_0 (averages kappa_1 and kappa_2)',
-      '1.5 C_0 (omits factor 2 from half-gap d/2)',
-      '8.0 C_0 (adds 2 C_0 + 6 C_0 directly)',
+      '4.0 C_0',
+      '1.5 C_0',
+      '8.0 C_0',
     ],
     'Stacked thickness halves act in SERIES with C_1 = 2(2 C_0) = 4 C_0 and C_2 = 6(2 C_0) = 12 C_0; combining in series gives C_eq = (4 * 12) / (4 + 12) C_0 = 48 / 16 C_0 = 3.0 C_0.',
     [
@@ -635,11 +635,11 @@ const PHYS_C_EM_ITEMS_DEEPENING_U8_U10 = [
     ]),
   item(10, '10.4', 'SP2', 'moderate', 'calculate',
     'An isolated parallel-plate capacitor holds charge Q_0 = 60 uC with capacitance C_0 = 5.0 uF (vacuum) when a dielectric slab with kappa = 3.0 is gently slid in to completely fill the gap. How much mechanical work W_field does the electric field do pulling the slab inward?',
-    'positive 240 uJ (U drops from 360 to 120 uJ)',
+    'positive 240 uJ',
     [
-      'negative 240 uJ (claims external push needed)',
-      'positive 720 uJ (uses constant-V energy rise)',
-      'zero uJ (claims isolated Q_0 keeps U fixed)',
+      'negative 240 uJ',
+      'positive 720 uJ',
+      'zero uJ',
     ],
     'Initial energy is U_i = Q_0^2 / (2 C_0) = 3600 / 10 = 360 uJ; with Q_0 fixed and C_f = 3 C_0 = 15 uF, U_f = 360 / 3 = 120 uJ, so the fringing field pulls the slab inward doing positive work W_field = U_i - U_f = +240 uJ.',
     [

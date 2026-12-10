@@ -14230,7 +14230,6 @@
       "ships_sunk": "Потоплено кораблів",
       "naval_coordinates_work_the_same_way_as": "Морські координати працюють так само, як математичні. Буква + число = точка на сітці.",
       "portland_me": "Портленд, ME",
-      "aaron_is_here": "Аарон тут!",
       "new_york_ny": "Нью-Йорк, NY",
       "london_uk": "Лондон, ВБ",
       "cairo_egypt": "Каїр, Єгипет",

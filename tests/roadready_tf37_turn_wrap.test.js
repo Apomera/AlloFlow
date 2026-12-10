@@ -81,7 +81,8 @@ describe('Road Ready tf37: a driver that begins a turn on the streamed road stay
   });
 
   it('the fixed map\'s wrap is still there for the fixed map, and only there', () => {
-    const wrap = src.indexOf('if (t.y < -2) t.y = MAP_SIZE + 2;');
+    // 7a763f7390 renamed the loop item t to _rrItem.
+    const wrap = src.indexOf('if (_rrItem.y < -2) _rrItem.y = MAP_SIZE + 2;');
     expect(wrap).toBeGreaterThan(0);
     const before = src.slice(src.lastIndexOf('} else', wrap), wrap);
     expect(before).toContain('} else if (!infiniteWorldRef.current) {');

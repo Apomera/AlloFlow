@@ -184,7 +184,7 @@ describe('Project Settings accessibility', () => {
       .find((button) => button.textContent.includes('Report a problem or send feedback'));
     expect(feedback).toBeTruthy();
     expect(feedback.hasAttribute('aria-label')).toBe(false);
-    expect(source).toContain('<code className="break-all">apps_script/educator_evaluation/README.md</code>');
+    expect(source).toMatch(/<code className="break-all">\{_alloS2T\("[\w.]+", "apps_script\/educator_evaluation\/README\.md"\)\}<\/code>/);
     expect(source).toContain('className="allo-docsuite flex max-h-[92vh]');
   });
 
@@ -209,13 +209,17 @@ describe('Project Settings accessibility', () => {
   it.each([undefined, null, false, { version: 1, enabled: false }, { version: 1, enabled: true }, { version: 99, enabled: true }])('does not bypass managed support through a form when the reporter is missing: %j', async policy => {
     window.ALLOFLOW_SUPPORT_REPORTING_POLICY = policy;
     const external = vi.spyOn(window, 'open').mockImplementation(() => null);
-    const message = vi.spyOn(window, 'alert').mockImplementation(() => {});
     const { dialog, close } = await renderDialog();
     const feedback = [...dialog.querySelectorAll('button')].find(button => button.textContent.includes('Report a problem or send feedback'));
     await act(async () => feedback.click());
     expect(external).not.toHaveBeenCalled();
     expect(close).not.toHaveBeenCalled();
-    expect(message).toHaveBeenCalledOnce();
+    // With no addToast prop the warning shows as an on-page role="alert" notice (it replaced window.alert).
+    const notice = document.getElementById('allo-project-settings-warning-toast');
+    expect(notice?.getAttribute('role')).toBe('alert');
+    expect(notice.textContent).toContain('support reporter is unavailable');
+    clearTimeout(notice._hideTimer);
+    notice.remove();
   });
 
   it('refuses an older reporter without policy support in a managed configuration', async () => {

@@ -106,7 +106,17 @@ describe('print and preview shells declare a language', () => {
             for (const file of [name + '_source.jsx', name + '_module.js', 'desktop/web-app/public/' + name + '_module.js']) {
                 const text = read(file);
                 const bare = text.match(/<html>(?=[\s\S]{0,200}?<head[\s>])/gi) || [];
-                const tagged = text.match(/<html lang=(?=[\s\S]{0,400}?<head[\s>])/gi) || [];
+                // 07ab565373: teacher shells write `<html ${_tdDocLangAttrs()}>`, a helper that always emits lang + dir.
+                if (text.includes('<html ${_tdDocLangAttrs()}>')) {
+                    const start = text.indexOf('function _tdDocLangAttrs()');
+                    expect(start, file + ' defines _tdDocLangAttrs').toBeGreaterThanOrEqual(0);
+                    const fnSrc = text.slice(start, text.indexOf('\n}', start) + 2);
+                    const attrs = (lang, dir) => new Function('document', fnSrc + '\nreturn _tdDocLangAttrs();')({ documentElement: { lang, dir } });
+                    expect(attrs('en', ''), file).toBe('lang="en" dir="ltr"');
+                    expect(attrs('ar', ''), file).toBe('lang="ar" dir="rtl"');
+                    expect(attrs('', ''), file).toBe('lang="en" dir="ltr"');
+                }
+                const tagged = text.match(/<html (?:lang=|\$\{_tdDocLangAttrs\(\)\}>)(?=[\s\S]{0,400}?<head[\s>])/gi) || [];
                 expect(bare.length, file + ' has a document shell without lang').toBe(0);
                 expect(tagged.length, file).toBeGreaterThanOrEqual(count);
             }

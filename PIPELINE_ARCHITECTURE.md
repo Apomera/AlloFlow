@@ -35,7 +35,7 @@ Examples:
 - If a skip-to-content link is missing, inject one
 - If an ARIA role is invalid (e.g., `role="content-info"`), correct it to `role="contentinfo"`
 
-**Why this matters for experts:** These fixes handle the "low-hanging fruit" that accounts for ~60% of common WCAG violations. They run before any AI processing, so the AI can focus on harder problems. If you identify a new common violation pattern, it can be added as a new deterministic fix — no AI retraining needed, just a rule.
+**Why this matters for experts:** These fixes handle the "low-hanging fruit": mechanical violations that a rule can correct without judgment. What share of a document's violations they cover has not been measured. They run before any AI processing, so the AI can focus on harder problems. If you identify a new common violation pattern, it can be added as a new deterministic fix — no AI retraining needed, just a rule.
 
 **Full list of deterministic fixes:**
 

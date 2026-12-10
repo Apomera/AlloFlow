@@ -48,7 +48,12 @@ describe('the timeline mode chip', () => {
   });
   it('is the lock button for a teacher', () => {
     const el = render(window.AlloModules.TimelineView, props(true));
-    expect([...el.querySelectorAll('button')].some(b => b.textContent.includes('Detected: In time order'))).toBe(true);
+    // d33626fc49 turned the lock button into a named mode picker that still calls handleLockTimelineMode.
+    const picker = el.querySelector('select[data-timeline-mode-select]');
+    expect(picker).not.toBeNull();
+    expect(picker.getAttribute('aria-label')).toBe('timeline.settings.mode_label');
+    expect(picker.value).toBe('chronological');
+    expect(el.querySelector('[data-timeline-mode-chip]')).toBeNull();
   });
 });
 
@@ -85,9 +90,12 @@ describe('the timeline and concept sort banners', () => {
     expect(el.querySelector('[data-timeline-toolbar]')).toBeNull();
     expect(el.querySelector('input[type="range"]')).toBeNull();
     const btns = buttons(el);
-    expect(btns).toHaveLength(2);
+    // 87e4562163 added a student "reasoning" disclosure beside Listen on the Start card (a learner support, not a teacher action).
+    expect(btns).toHaveLength(3);
     expect(btns[0].getAttribute('aria-label')).toBeNull();
     expect(btns[1].hasAttribute('data-timeline-listen-intro')).toBe(true);
+    expect(btns[2].hasAttribute('data-timeline-reasoning-toggle')).toBe(true);
+    expect(btns[2].getAttribute('aria-controls')).toBe('timeline-reasoning-panel');
   });
   it('a teacher keeps the timeline toolbar with the UDL goal', () => {
     const el = render(window.AlloModules.TimelineView, timeline({ isTeacherMode: true }));

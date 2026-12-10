@@ -3,6 +3,7 @@
 // lowercase keys, so no capital gives the answer away.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const src = readFileSync('word_sounds_module.js', 'utf8');
 const start = src.indexOf('      const wsNameAsWritten = (text, word) => {');
@@ -25,7 +26,7 @@ describe('a name keeps its capital in a filled blank', () => {
     expect((src.match(/text-slate-800 lowercase hover:border-violet-400/g) || []).length).toBe(2);
   });
   it('is the same in every copy of the module', () => {
-    for (const copy of ['desktop/web-app/public/word_sounds_module.js', 'desktop/app-build/word_sounds_module.js', 'desktop/web-app/build/word_sounds_module.js']) {
+    for (const copy of presentCopies(['desktop/web-app/public/word_sounds_module.js', 'desktop/app-build/word_sounds_module.js', 'desktop/web-app/build/word_sounds_module.js'])) {
       expect(readFileSync(copy, 'utf8') === src, copy).toBe(true);
     }
   });

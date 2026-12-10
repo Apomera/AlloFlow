@@ -212,7 +212,8 @@ describe('Wave 15: Modal & hub search keyboard ergonomics (Escape-to-clear, IME 
     await act(async () => {
       setInputValue(search, 'story');
     });
-    const clearBtn = host.querySelector('[data-help-key="learning_hub_search_clear"]');
+    // Shares the Educator Hub help entry, which is translated in every language pack.
+    const clearBtn = host.querySelector('[data-help-key="educator_hub_search_clear"]');
     expect(clearBtn).toBeTruthy();
     expect(clearBtn.className).toContain('focus-visible:ring-2');
     await act(async () => {

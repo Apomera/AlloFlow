@@ -488,7 +488,7 @@
       <div class="status">Describe what to show, review the step plan, then AlloFlow drives itself while this window records the tab — each step becomes a caption. Your goal text (never video) goes to Gemini to pick steps from AlloFlow’s own command list; nothing runs until you approve the plan. Automatic voice keeps the microphone off and sends only the finished step text through your configured speech provider after recording. Before starting: close anything with student data, and pick the <strong>AlloFlow tab</strong> in the share dialog.</div>
       <label for="demoGoal" style="display:block;margin:8px 0 6px">What should the demo show?</label>
       <div class="demo-goal-composer">
-        <textarea id="demoGoal" rows="2" maxlength="300" aria-describedby="demoGoalHelp" aria-keyshortcuts="Control+Enter Meta+Enter" placeholder="Example: Open the Educator Hub, then show the Document Builder and export menu."></textarea>
+        <textarea id="demoGoal" rows="2" maxlength="300" aria-describedby="demoGoalHelp" aria-keyshortcuts="Control+Enter Meta+Enter" placeholder="Example: Open Educator Tools, then show the Document Builder and export menu."></textarea>
         <div class="demo-goal-actions">
           <span class="demo-goal-hint" id="demoGoalHelp">Generate a reviewable plan before anything runs (up to 300 characters; avoid student-identifying details). Shortcut: Ctrl/⌘ + Enter.</span>
           <button class="action" id="demoPlanBtn" type="button">✨ 1 · Generate demo plan</button>
@@ -14978,7 +14978,7 @@ function buildContactSheet(t, count, shouldCancel) {
       } else if (!resp.steps || !resp.steps.length) {
         setStatus($('demoStatus'), demoState.officialId
           ? 'Gemini couldn’t replace the official tutorial with a safe command sequence. The official plan is still loaded — press “3 · Record the demo” or the lower “Record approved demo” button.'
-          : 'Gemini couldn’t map that goal to a safe, runnable command sequence. Any current plan is unchanged. Describe concrete visible actions — for example “open the Educator Hub, then open the Document Builder”.', 'warn');
+          : 'Gemini couldn’t map that goal to a safe, runnable command sequence. Any current plan is unchanged. Describe concrete visible actions — for example “open Educator Tools, then open the Document Builder”.', 'warn');
       } else {
         cleanupOfficialTutorial();
         clearDemoContinuation();

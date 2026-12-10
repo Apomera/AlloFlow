@@ -1349,10 +1349,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Suppose `lim_{x -> 2} f(x) = 5` and `lim_{x -> 2} g(x) = -3`. Evaluate `lim_{x -> 2} (2 [f(x)]^2 + 4 g(x)) / (f(x) - g(x))`.",
       "choices": [
-        "Reduced fraction `31 / 4` (`62 / 8`).",
-        "Reduced fraction `19 / 1` (`38 / 2`).",
-        "Reduced fraction `19 / 4` (`38 / 8`).",
-        "Reduced fraction `11 / 4` (`22 / 8`)."
+        "Reduced fraction `31 / 4`.",
+        "Reduced fraction `19 / 1`.",
+        "Reduced fraction `19 / 4`.",
+        "Reduced fraction `11 / 4`."
       ],
       "answerIndex": 2,
       "rationale": "By algebraic limit laws with nonzero denominator `5 - (-3) = 8`, the numerator evaluates to `2(5^2) + 4(-3) = 50 - 12 = 38`, giving exact ratio `38 / 8 = 19 / 4`.",
@@ -2369,9 +2369,9 @@
       "cognitiveProcess": "apply",
       "prompt": "Find ALL horizontal asymptotes of `f(x) = 8 / (1 + 3 e^(-2x))` by evaluating limits at both `+inf` and `-inf`.",
       "choices": [
-        "Right asymptote `y = 8` (`+inf`) and left asymptote `y = 0` (`-inf`).",
+        "Right asymptote `y = 8` (`+inf`) and left asymptote `y = 0`.",
         "Single horizontal asymptote `y = 2` at both infinities.",
-        "Left asymptote `y = 8` (`-inf`) and right asymptote `y = 0` (`+inf`).",
+        "Left asymptote `y = 8` (`-inf`) and right asymptote `y = 0`.",
         "Single horizontal asymptote `y = 8 / 3` as `x -> +inf` only."
       ],
       "answerIndex": 0,
@@ -2794,10 +2794,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A smooth function satisfies `f(1.5) = 4.2`, `f(3.0) = 6.9`, and `f(4.5) = 11.4`. What is the best symmetric difference estimate for `f-prime(3.0)`?",
       "choices": [
-        "Estimated slope `2.4` (`(11.4 - 4.2) / 3.0`).",
-        "Estimated slope `1.8` (using only the left interval `[1.5, 3.0]`).",
-        "Estimated slope `3.0` (using only the right interval `[3.0, 4.5]`).",
-        "Estimated slope `7.2` (subtracting outputs without dividing by `3.0`)."
+        "Estimated slope `2.4`.",
+        "Estimated slope `1.8`.",
+        "Estimated slope `3.0`.",
+        "Estimated slope `7.2`."
       ],
       "answerIndex": 0,
       "rationale": "Straddling `x = 3.0` symmetrically across `[1.5, 4.5]` gives `(f(4.5) - f(1.5)) / (4.5 - 1.5) = 7.2 / 3.0 = 2.4`, balancing the left slope (`1.8`) and right slope (`3.0`).",
@@ -3134,10 +3134,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Evaluate the derivative of `p(x) = (4x^3 - 3x^2 + 5) / x` at `x = 1` by splitting terms first.",
       "choices": [
-        "Exact slope `6` (differentiating numerator alone at `x = 1`).",
-        "Exact slope `10` (adding `+5` instead of `-5`).",
-        "Exact slope `5` (treating `5 / x` as constant).",
-        "Exact slope `0` (`8(1) - 3 - 5(1) = 0`)."
+        "Exact slope `6`.",
+        "Exact slope `10`.",
+        "Exact slope `5`.",
+        "Exact slope `0`."
       ],
       "answerIndex": 3,
       "rationale": "Splitting `p(x) = 4x^2 - 3x + 5 x^(-1)` yields `p-prime(x) = 8x - 3 - 5 x^(-2)`; evaluating at `x = 1` gives `8 - 3 - 5 = 0`.",
@@ -3389,7 +3389,7 @@
       "cognitiveProcess": "apply",
       "prompt": "For `h(x) = x^2 e^x`, determine ALL real x-values where the graph of `h` has a horizontal tangent line.",
       "choices": [
-        "Only `x = 0` (omitting the exponential term).",
+        "Only `x = 0`.",
         "At `x = 0` and positive `x = +2`.",
         "No real x-values because `e^x` is always positive.",
         "At `x = 0` and negative `x = -2`."
@@ -3559,10 +3559,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Using tabular values `f(1) = 3, f-prime(1) = 5, g(1) = 2, g-prime(1) = -4`, evaluate `d/dx[f(x) / g(x)]` at `x = 1`.",
       "choices": [
-        "Negative fraction `-1 / 2` (`-2 / 4`).",
-        "Negative fraction `-5 / 4` (dividing derivatives directly).",
-        "Positive fraction `11 / 2` (`22 / 4`).",
-        "Positive fraction `11 / 1` (omitting `g(1)^2` in denominator)."
+        "Negative fraction `-1 / 2`.",
+        "Negative fraction `-5 / 4`.",
+        "Positive fraction `11 / 2`.",
+        "Positive fraction `11 / 1`."
       ],
       "answerIndex": 2,
       "rationale": "By the Quotient Rule, `(f-prime(1) g(1) - f(1) g-prime(1)) / (g(1))^2 = (5(2) - 3(-4)) / 2^2 = (10 + 12) / 4 = 22 / 4 = 11 / 2`.",
@@ -3814,9 +3814,9 @@
       "cognitiveProcess": "apply",
       "prompt": "If `g(2) = 5`, `g-prime(2) = -3`, `f-prime(5) = 7`, and `f-prime(2) = 4`, compute the derivative of `H(x) = f(g(x))` at `x = 2`.",
       "choices": [
-        "Negative value `-12` (`f-prime(2) * g-prime(2)`).",
-        "Positive value `35` (`f-prime(5) * g(2)`).",
-        "Negative value `-21` (`f-prime(5) * g-prime(2)`).",
+        "Negative value `-12`.",
+        "Positive value `35`.",
+        "Negative value `-21`.",
         "Positive value `7` (`f-prime(g(2))` alone)."
       ],
       "answerIndex": 2,
@@ -3899,10 +3899,10 @@
       "cognitiveProcess": "apply",
       "prompt": "For the implicit curve `x^3 + y^3 = 9 x y`, compute the exact slope `dy/dx` at the curve point `(2, 4)`.",
       "choices": [
-        "Positive fraction `5 / 4` (`1.25`).",
-        "Positive fraction `4 / 5` (`0.8`).",
-        "Negative fraction `-1 / 4` (`-0.25`).",
-        "Positive fraction `2 / 3` (`0.667`)."
+        "Positive fraction `5 / 4`.",
+        "Positive fraction `4 / 5`.",
+        "Negative fraction `-1 / 4`.",
+        "Positive fraction `2 / 3`."
       ],
       "answerIndex": 1,
       "rationale": "Differentiating implicitly gives `3x^2 + 3y^2 (dy/dx) = 9y + 9x (dy/dx)`. At `(2, 4)`, `12 + 48 y-prime = 36 + 18 y-prime`, solving `30 y-prime = 24` to `dy/dx = 4 / 5`.",
@@ -4154,10 +4154,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A table for one-to-one differentiable `f` lists `f(3) = 7, f-prime(3) = 4, f(7) = 10, f-prime(7) = -2`. If `g = f^(-1)`, what is `g-prime(7)`?",
       "choices": [
-        "Positive fraction `1 / 4` (`1 / f-prime(3)`).",
-        "Negative fraction `-1 / 2` (`1 / f-prime(7)`).",
-        "Positive integer `4` (`f-prime(3)`).",
-        "Positive fraction `1 / 10` (`1 / f(7)`)."
+        "Positive fraction `1 / 4`.",
+        "Negative fraction `-1 / 2`.",
+        "Positive integer `4`.",
+        "Positive fraction `1 / 10`."
       ],
       "answerIndex": 0,
       "rationale": "First read `g(7) = 3` from `f(3) = 7`; then apply the inverse derivative identity `g-prime(7) = 1 / f-prime(g(7)) = 1 / f-prime(3) = 1 / 4`.",
@@ -6194,10 +6194,10 @@
       "cognitiveProcess": "apply",
       "prompt": "How many points of inflection does `g(x)` have if its second derivative is `g-double-prime(x) = (x - 1)^3 (x + 2)^2 (x - 4)`?",
       "choices": [
-        "Exactly `3` inflection points (`x = -2, 1, 4`).",
-        "Exactly `2` inflection points (`x = 1` and `x = 4` only).",
-        "Exactly `1` inflection point (`x = 4` only).",
-        "Exactly `6` inflection points (summing exponents `3 + 2 + 1`)."
+        "Exactly `3` inflection points.",
+        "Exactly `2` inflection points.",
+        "Exactly `1` inflection point.",
+        "Exactly `6` inflection points."
       ],
       "answerIndex": 1,
       "rationale": "Inflection points occur strictly where `g-double-prime` CHANGES SIGN: odd-power factors `(x - 1)^3` and `(x - 4)` flip sign at `x = 1` and `x = 4`, while even-power `(x + 2)^2` keeps the same sign across `-2`.",
@@ -7215,7 +7215,7 @@
       "prompt": "Convert the Riemann sum limit `lim_{n -> inf} sum_{k=1}^n (2 / n) * (1 + 2k / n)^2` into an exact definite integral and evaluate it.",
       "choices": [
         "`int_0^2 x^2 dx = 8 / 3`.",
-        "`int_1^3 x^2 dx = 27 / 3` (`9`).",
+        "`int_1^3 x^2 dx = 27 / 3`.",
         "`int_0^1 (1 + 2x)^2 dx = 13 / 3`.",
         "`int_1^3 x^2 dx = 26 / 3`."
       ],
@@ -7724,10 +7724,10 @@
       "cognitiveProcess": "apply",
       "prompt": "If `f-prime(x)` is continuous on `[1, 4]` with `f(1) = 7` and `int_1^4 f-prime(x) dx = -11`, what is `f(4)`?",
       "choices": [
-        "Negative value `-4` (`7 + (-11)`).",
-        "Positive value `18` (`7 - (-11)`).",
-        "Negative value `-18` (`-11 - 7`).",
-        "Negative value `-11` (ignoring initial `f(1)`)."
+        "Negative value `-4`.",
+        "Positive value `18`.",
+        "Negative value `-18`.",
+        "Negative value `-11`."
       ],
       "answerIndex": 0,
       "rationale": "By the Fundamental Theorem of Calculus (Net Change), `f(4) - f(1) = int_1^4 f-prime(x) dx = -11`, so `f(4) = 7 + (-11) = -4`.",
@@ -8999,10 +8999,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Using proper limit notation, evaluate the Type I improper integral `int_1^inf 1 / x^3 dx`.",
       "choices": [
-        "Converges to `1` (omitting the denominator `2` in `-1 / (2x^2)`).",
+        "Converges to `1`.",
         "Diverges to `+inf` because the integration interval is unbounded.",
         "Converges to `1 / 2` (`lim_{b -> inf} (-1 / (2b^2) + 1 / 2)`).",
-        "Converges to `-1 / 2` (forgetting to subtract at lower limit `1`)."
+        "Converges to `-1 / 2`."
       ],
       "answerIndex": 2,
       "rationale": "Rewriting `lim_{b -> inf} [-1 / (2x^2)]_1^b = lim_{b -> inf} (-1 / (2b^2) + 1 / 2) = 0 + 1 / 2 = 1 / 2`, confirming convergence (`p = 3 > 1`).",
@@ -11974,10 +11974,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Compute the exact area of the finite region enclosed between the parabola `y = 4 - x^2` and the line `y = x + 2`.",
       "choices": [
-        "Exact area `9 / 4` (`2.25`).",
-        "Exact area `15 / 2` (`7.5`).",
-        "Exact area `9 / 2` (`4.5`).",
-        "Exact area `3 / 2` (`1.5`)."
+        "Exact area `9 / 4`.",
+        "Exact area `15 / 2`.",
+        "Exact area `9 / 2`.",
+        "Exact area `3 / 2`."
       ],
       "answerIndex": 2,
       "rationale": "Intersections solve `4 - x^2 = x + 2 -> (x + 2)(x - 1) = 0 -> x = -2, 1`. On `[-2, 1]`, parabola sits above line: `int_(-2)^1 (2 - x - x^2) dx = [2x - x^2/2 - x^3/3]_(-2)^1 = 7/6 - (-10/3) = 9 / 2`.",
@@ -13079,9 +13079,9 @@
       "cognitiveProcess": "apply",
       "prompt": "Compute the exact arc length of the catenary `y = cosh(x) = (e^x + e^(-x)) / 2` over `[0, ln(2)]`.",
       "choices": [
-        "Exact arc length `5 / 4` (`1.25`).",
-        "Exact arc length `1 / 4` (`0.25`).",
-        "Exact arc length `3 / 4` (`0.75`).",
+        "Exact arc length `5 / 4`.",
+        "Exact arc length `1 / 4`.",
+        "Exact arc length `3 / 4`.",
         "Exact arc length `ln(2)`."
       ],
       "answerIndex": 2,
@@ -13334,10 +13334,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A curve `y = f(x)` has arc length `L = int_0^2 sqrt(1 + 9x^4) dx`. Which original function `f(x)` with `f(0) = 5` produces this arc-length integral?",
       "choices": [
-        "`f(x) = 3x^2 + 5` (forgetting to integrate `f-prime`).",
-        "`f(x) = 9x^5 / 5 + 5` (integrating `9x^4` without taking square root).",
-        "`f(x) = x^3 + 5` (since `(3x^2)^2 = 9x^4`).",
-        "`f(x) = 3x^3 + 5` (leaving factor `3` uncancelled)."
+        "`f(x) = 3x^2 + 5`.",
+        "`f(x) = 9x^5 / 5 + 5`.",
+        "`f(x) = x^3 + 5`.",
+        "`f(x) = 3x^3 + 5`."
       ],
       "answerIndex": 2,
       "rationale": "Matching `(f-prime(x))^2 = 9x^4` gives `f-prime(x) = +-3x^2`; antidifferentiating `+3x^2` with `f(0) = 5` recovers `f(x) = x^3 + 5`.",
@@ -13419,10 +13419,10 @@
       "cognitiveProcess": "apply",
       "prompt": "For the parametric curve `x(t) = t^2 + 1` and `y(t) = t^3 - 3t`, compute the exact tangent slope `dy/dx` at `t = 2`.",
       "choices": [
-        "Exact slope `4 / 9` (`0.444`).",
-        "Exact slope `9 / 4` (`2.25`).",
-        "Exact slope `3` (evaluating `y-prime(2)` alone).",
-        "Exact slope `9 / 2` (`4.5`)."
+        "Exact slope `4 / 9`.",
+        "Exact slope `9 / 4`.",
+        "Exact slope `3`.",
+        "Exact slope `9 / 2`."
       ],
       "answerIndex": 1,
       "rationale": "Computing component derivatives gives `dx/dt = 2t` and `dy/dt = 3t^2 - 3`; at `t = 2`, `dy/dx = (3(4) - 3) / (2(2)) = 9 / 4 = 2.25`.",
@@ -14014,10 +14014,10 @@
       "cognitiveProcess": "apply",
       "prompt": "For the parametric curve `x(t) = 2 cos(t)`, `y(t) = 2 sin(t)` on `(0, pi)`, compute `d^2y/dx^2` in terms of `t`.",
       "choices": [
-        "Positive quotient `+1 / (2 sin^3(t))` (concave UP across upper semicircle).",
-        "Negative quotient `-1 / (2 sin^2(t))` (omitting the second division by `dx/dt`).",
-        "Positive ratio `tan(t)` (dividing `-2 sin(t)` by `-2 cos(t)`).",
-        "Negative quotient `-1 / (2 sin^3(t))` (concave DOWN across upper semicircle)."
+        "Positive quotient `+1 / (2 sin^3(t))`.",
+        "Negative quotient `-1 / (2 sin^2(t))`.",
+        "Positive ratio `tan(t)`.",
+        "Negative quotient `-1 / (2 sin^3(t))`."
       ],
       "answerIndex": 3,
       "rationale": "First `dy/dx = (2 cos t) / (-2 sin t) = -cot(t)`. Next `d/dt[-cot(t)] = +csc^2(t)`. Dividing by `dx/dt = -2 sin(t)` gives `-csc^3(t) / 2 = -1 / (2 sin^3(t)) < 0` on `(0, pi)`.",
@@ -14269,10 +14269,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Evaluate the exact arc length traced by `x(t) = 5 cos(2t)`, `y(t) = 5 sin(2t)` across `0 <= t <= pi`.",
       "choices": [
-        "Exact length `5 pi` (omitting Chain Rule factor `2`).",
-        "Exact length `20 pi` (doubling the circumference erroneously).",
-        "Exact length `25 pi` (computing area `pi r^2` instead of length).",
-        "Exact length `10 pi` (one full circumference of radius `5`)."
+        "Exact length `5 pi`.",
+        "Exact length `20 pi`.",
+        "Exact length `25 pi`.",
+        "Exact length `10 pi`."
       ],
       "answerIndex": 3,
       "rationale": "Differentiating gives `dx/dt = -10 sin(2t)` and `dy/dt = 10 cos(2t)`, so speed `sqrt(100 sin^2(2t) + 100 cos^2(2t)) = 10` constantly, giving `L = int_0^pi 10 dt = 10 pi`.",
@@ -14610,7 +14610,7 @@
       "prompt": "A particle moves with velocity vector `v(t) = <3t^2, 4t^2>`. What is its scalar SPEED at `t = 2`?",
       "choices": [
         "Scalar speed `20` units per second.",
-        "Scalar speed `28` units per second (`12 + 16`).",
+        "Scalar speed `28` units per second.",
         "Vector `<12, 16>` units per second.",
         "Scalar speed `10` units per second."
       ],
@@ -14864,9 +14864,9 @@
       "cognitiveProcess": "apply",
       "prompt": "A particle has velocity `v(t) = <4t, 3t^2>` and initial position `r(0) = <2, -1>`. Compute its exact position vector `r(2)`.",
       "choices": [
-        "Position vector `<8, 8>` (omitting initial position `<2, -1>`).",
-        "Position vector `<10, 9>` (adding `+1` instead of `-1`).",
-        "Position vector `<6, 7>` (evaluating `4t` instead of integrating `4t`).",
+        "Position vector `<8, 8>`.",
+        "Position vector `<10, 9>`.",
+        "Position vector `<6, 7>`.",
         "Position vector `<10, 7>`."
       ],
       "answerIndex": 3,
@@ -14949,10 +14949,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Given acceleration `a(t) = <0, -10>`, initial velocity `v(0) = <6, 20>`, and initial position `r(0) = <0, 5>`, find the position vector `r(2)`.",
       "choices": [
-        "Position vector `<12, 20>` (omitting initial height `5`).",
-        "Position vector `<12, 5>` (forgetting `1 / 2` in `-5t^2`).",
+        "Position vector `<12, 20>`.",
+        "Position vector `<12, 5>`.",
         "Position vector `<12, 25>`.",
-        "Position vector `<6, 0>` (reporting velocity `v(2)` instead of `r(2)`)."
+        "Position vector `<6, 0>`."
       ],
       "answerIndex": 2,
       "rationale": "Integrating once gives `v(t) = <6, 20 - 10t>`. Integrating again with `r(0) = <0, 5>` gives `r(t) = <6t, 5 + 20t - 5t^2>`, so `r(2) = <12, 5 + 40 - 20> = <12, 25>`.",
@@ -15289,9 +15289,9 @@
       "cognitiveProcess": "identify",
       "prompt": "A particle moves in the xy-plane with `dx/dt = t^2 - 4` and `dy/dt = e^(-t)`. Describe the direction of motion at `t = 1`.",
       "choices": [
-        "Moving RIGHT (`dx/dt > 0`) and UP (`dy/dt > 0`).",
-        "Moving LEFT (`dx/dt = -3 < 0`) and UP (`dy/dt = e^(-1) > 0`).",
-        "Moving LEFT (`dx/dt < 0`) and DOWN (`dy/dt < 0`).",
+        "Moving RIGHT (`dx/dt > 0`) and UP.",
+        "Moving LEFT (`dx/dt = -3 < 0`) and UP.",
+        "Moving LEFT (`dx/dt < 0`) and DOWN.",
         "Moving strictly vertically because `dx/dt` is negative."
       ],
       "answerIndex": 1,
@@ -15459,8 +15459,8 @@
       "cognitiveProcess": "apply",
       "prompt": "A projectile follows `x(t) = 10t`, `y(t) = 20t - 5t^2` for `0 <= t <= 4`. What is the MINIMUM scalar speed achieved during flight, and when does it happen?",
       "choices": [
-        "Minimum speed `10` at apex `t = 2` (when `dy/dt = 0`).",
-        "Minimum speed `0` at apex `t = 2` (when vertical velocity stops).",
+        "Minimum speed `10` at apex `t = 2`.",
+        "Minimum speed `0` at apex `t = 2`.",
         "Minimum speed `10 sqrt(5)` at launch `t = 0`.",
         "Minimum speed `20` at `t = 4` upon landing."
       ],
@@ -15544,8 +15544,8 @@
       "cognitiveProcess": "apply",
       "prompt": "A particle moves with `x-prime(t) = sin(t^2)` and `y-prime(t) = cos(t^2)` for `0 <= t <= 5`. Without a calculator, compute the exact TOTAL DISTANCE traveled from `t = 0` to `t = 5`.",
       "choices": [
-        "Exact distance `25` units (evaluating `t^2` at `t = 5`).",
-        "Exact distance `1` unit (the constant speed itself).",
+        "Exact distance `25` units.",
+        "Exact distance `1` unit.",
         "Exact distance `5` units (since `||v(t)|| = sqrt(sin^2(t^2) + cos^2(t^2)) = 1`).",
         "Cannot be determined in closed form because `sin(t^2)` has no elementary antiderivative."
       ],
@@ -15629,7 +15629,7 @@
       "cognitiveProcess": "apply",
       "prompt": "For the cardioid `r(theta) = 2 + 2 cos(theta)`, compute the exact Cartesian tangent slope `dy/dx` at `theta = pi / 2`.",
       "choices": [
-        "Negative slope `-2` (reporting `dr/dtheta` instead of `dy/dx`).",
+        "Negative slope `-2`.",
         "Negative slope `-1`.",
         "Zero slope `0`.",
         "Positive slope `1`."
@@ -15799,10 +15799,10 @@
       "cognitiveProcess": "apply",
       "prompt": "For the polar spiral `r = theta` (`theta > 0`), compute `dx/dtheta` and `dy/dtheta` at `theta = pi`.",
       "choices": [
-        "Positive `dx/dtheta = 1` and positive `dy/dtheta = pi` (`dy/dx = pi`).",
-        "Swapped `dx/dtheta = -pi` and `dy/dtheta = -1` (`dy/dx = 1 / pi`).",
-        "Negative `dx/dtheta = -1` and negative `dy/dtheta = -pi` (`dy/dx = pi`).",
-        "Zero y-rate `dx/dtheta = -1` and `dy/dtheta = 0` (`dy/dx = 0`)."
+        "Positive `dx/dtheta = 1` and positive `dy/dtheta = pi`.",
+        "Swapped `dx/dtheta = -pi` and `dy/dtheta = -1`.",
+        "Negative `dx/dtheta = -1` and negative `dy/dtheta = -pi`.",
+        "Zero y-rate `dx/dtheta = -1` and `dy/dtheta = 0`."
       ],
       "answerIndex": 2,
       "rationale": "Differentiating `x = theta cos(theta)` and `y = theta sin(theta)` yields `dx/dt = cos t - t sin t = -1 - 0 = -1` and `dy/dt = sin t + t cos t = 0 + pi(-1) = -pi` at `t = pi`, so `dy/dx = pi`.",
@@ -15884,9 +15884,9 @@
       "cognitiveProcess": "apply",
       "prompt": "For the circle `r = 4 sin(theta)` on `(0, pi)`, find the angle `theta` where the curve has a HORIZONTAL tangent line.",
       "choices": [
-        "At `theta = pi / 2` (top point `(0, 4)` where `dy/dtheta = 4 sin(2 theta) = 0`).",
-        "At `theta = pi / 4` (where `dx/dtheta = 4 cos(2 theta) = 0`, vertical tangent).",
-        "At `theta = 3 pi / 4` (leftmost point with vertical tangent).",
+        "At `theta = pi / 2`.",
+        "At `theta = pi / 4`.",
+        "At `theta = 3 pi / 4`.",
         "Nowhere on `(0, pi)` because circles have no horizontal tangents."
       ],
       "answerIndex": 0,
@@ -16054,10 +16054,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Compute the exact total area enclosed by the cardioid `r = 2 + 2 cos(theta)` over `0 <= theta <= 2 pi`.",
       "choices": [
-        "Exact area `12 pi` (omitting the leading `1 / 2` factor).",
-        "Exact area `4 pi` (dropping the `4 cos^2(theta)` term).",
+        "Exact area `12 pi`.",
+        "Exact area `4 pi`.",
         "Exact area `6 pi`.",
-        "Exact area `3 pi` (integrating over `[0, pi]` without doubling)."
+        "Exact area `3 pi`."
       ],
       "answerIndex": 2,
       "rationale": "Computing `(1/2) int_0^(2pi) (4 + 8 cos t + 4 cos^2 t) dt`: `int 4 = 8pi`, `int 8 cos t = 0`, `int 4 cos^2 t = 4pi`; multiplying `(8pi + 4pi)` by `1 / 2` gives `6 pi`.",
@@ -16139,10 +16139,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Find the exact area enclosed by ONE petal of the three-petal rose `r = 4 cos(3 theta)`.",
       "choices": [
-        "Exact petal area `8 pi / 3` (omitting `1 / 2`).",
+        "Exact petal area `8 pi / 3`.",
         "Exact petal area `4 pi / 3`.",
-        "Exact petal area `4 pi` (total area of all three petals combined).",
-        "Exact petal area `2 pi / 3` (half of one petal)."
+        "Exact petal area `4 pi`.",
+        "Exact petal area `2 pi / 3`."
       ],
       "answerIndex": 1,
       "rationale": "Setting `cos(3t) = 0` bounds one petal on `[-pi/6, pi/6]`. Integrating `(1/2) int_(-pi/6)^(pi/6) 16 cos^2(3t) dt = 4 int_(-pi/6)^(pi/6) (1 + cos(6t)) dt = 4(pi/3) = 4 pi / 3`.",
@@ -16395,9 +16395,9 @@
       "prompt": "Find the exact area enclosed by the four-petal rose `r = 2 sin(2 theta)` across ALL four petals.",
       "choices": [
         "Exact total area `2 pi`.",
-        "Exact total area `pi` (omitting two petals).",
-        "Exact total area `4 pi` (omitting `1 / 2`).",
-        "Exact total area `pi / 2` (area of one petal only)."
+        "Exact total area `pi`.",
+        "Exact total area `4 pi`.",
+        "Exact total area `pi / 2`."
       ],
       "answerIndex": 0,
       "rationale": "Because `n = 2` is EVEN, all 4 distinct petals are traced once over `[0, 2pi]`: `A = (1/2) int_0^(2pi) 4 sin^2(2t) dt = int_0^(2pi) (1 - cos(4t)) dt = 2 pi`.",
@@ -16479,8 +16479,8 @@
       "cognitiveProcess": "apply",
       "prompt": "Find the exact area of the region INSIDE the circle `r = 3 cos(theta)` and OUTSIDE the cardioid `r = 1 + cos(theta)`.",
       "choices": [
-        "Exact area `2 pi` (omitting `1 / 2`).",
-        "Exact area `pi / 2` (evaluating `[0, pi / 3]` without doubling).",
+        "Exact area `2 pi`.",
+        "Exact area `pi / 2`.",
         "Exact area `3 pi / 2`.",
         "Exact area `pi`."
       ],
@@ -17074,10 +17074,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Evaluate the exact sum of the infinite geometric series `sum_{n=0}^inf 5 * (2 / 3)^n`.",
       "choices": [
-        "Exact sum `10` (starting from `n = 1` instead of `n = 0`).",
+        "Exact sum `10`.",
         "Exact sum `15`.",
-        "Exact sum `5 / 3` (multiplying by `1 - 2/3` instead of dividing).",
-        "Exact sum `3` (omitting leading factor `5`)."
+        "Exact sum `5 / 3`.",
+        "Exact sum `3`."
       ],
       "answerIndex": 1,
       "rationale": "Since `|r| = 2 / 3 < 1` and first term at `n = 0` is `5(1) = 5`, the series converges to `a / (1 - r) = 5 / (1 - 2/3) = 5 / (1/3) = 15`.",
@@ -17159,10 +17159,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Find the exact sum of the shifted alternating geometric series `sum_{n=2}^inf 3 * (-1 / 4)^n`.",
       "choices": [
-        "Exact sum `12 / 5` (`2.4`, using `a = 3` at `n = 0`).",
-        "Exact sum `1 / 4` (`0.25`, dividing by `1 - 1/4` instead of `1 + 1/4`).",
-        "Exact sum `3 / 20` (`0.15`).",
-        "Exact sum `-3 / 5` (`-0.6`, starting at `n = 1`)."
+        "Exact sum `12 / 5`.",
+        "Exact sum `1 / 4`.",
+        "Exact sum `3 / 20`.",
+        "Exact sum `-3 / 5`."
       ],
       "answerIndex": 2,
       "rationale": "First term at `n = 2` is `3(-1/4)^2 = 3 / 16` and ratio is `r = -1 / 4` (`|r| < 1`), giving `(3 / 16) / (1 - (-1/4)) = (3 / 16) * (4 / 5) = 3 / 20`.",
@@ -17924,10 +17924,10 @@
       "cognitiveProcess": "identify",
       "prompt": "Which of the following four `p`-series CONVERGES?",
       "choices": [
-        "`sum_{n=1}^inf 1 / n` (Harmonic series, `p = 1`).",
-        "`sum_{n=1}^inf 1 / (n sqrt(n))` (`p = 3 / 2 > 1`).",
-        "`sum_{n=1}^inf 1 / n^(0.99)` (`p = 0.99 < 1`).",
-        "`sum_{n=1}^inf n^(-2 / 3)` (`p = 2 / 3 < 1`)."
+        "`sum_{n=1}^inf 1 / n`.",
+        "`sum_{n=1}^inf 1 / (n sqrt(n))`.",
+        "`sum_{n=1}^inf 1 / n^(0.99)`.",
+        "`sum_{n=1}^inf n^(-2 / 3)`."
       ],
       "answerIndex": 1,
       "rationale": "A `p`-series `sum 1 / n^p` converges if and only if `p > 1`; rewriting `1 / (n sqrt(n)) = 1 / n^(3/2)` gives `p = 1.5 > 1`, so it converges.",
@@ -18009,10 +18009,10 @@
       "cognitiveProcess": "apply",
       "prompt": "For which real values of `k` does the series `sum_{n=1}^inf 1 / n^(2k - 3)` converge?",
       "choices": [
-        "For `k >= 2` (including the boundary `k = 2`).",
-        "Strictly for `k > 2` (solving `2k - 3 > 1`).",
-        "Strictly for `k > 3 / 2` (solving `2k - 3 > 0`).",
-        "Strictly for `k > 1` (ignoring `2k - 3`)."
+        "For `k >= 2`.",
+        "Strictly for `k > 2`.",
+        "Strictly for `k > 3 / 2`.",
+        "Strictly for `k > 1`."
       ],
       "answerIndex": 1,
       "rationale": "Comparing with standard `p`-series `sum 1 / n^p` sets `p = 2k - 3`, so convergence requires `2k - 3 > 1`, solving `2k > 4` to `k > 2`.",
@@ -18094,7 +18094,7 @@
       "cognitiveProcess": "identify",
       "prompt": "Does the tail-shifted harmonic series `sum_{n=1000}^inf 5 / n` converge or diverge?",
       "choices": [
-        "Converges, because starting at `n = 1000` makes every term tiny (`<= 0.005`).",
+        "Converges, because starting at `n = 1000` makes every term tiny.",
         "Converges, because `5 / n` shrinks strictly toward `0` for `n >= 1000`.",
         "Converges to `5 ln(1000)` by the Integral Test.",
         "Diverges, because dropping finite initial terms preserves harmonic divergence."
@@ -18179,8 +18179,8 @@
       "cognitiveProcess": "apply",
       "prompt": "Determine convergence of `sum_{n=1}^inf (2n + 1) / (n^3 + 4n + 5)` using the Limit Comparison Test.",
       "choices": [
-        "Converges, by Limit Comparison with convergent `p`-series `sum 1 / n^2` (`L = 2 > 0`).",
-        "Diverges, by Limit Comparison with harmonic `sum 1 / n` (`L = 0`).",
+        "Converges, by Limit Comparison with convergent `p`-series `sum 1 / n^2`.",
+        "Diverges, by Limit Comparison with harmonic `sum 1 / n`.",
         "Converges, by Direct Comparison since `(2n + 1) / (n^3 + 4n + 5) < 1 / n`.",
         "Diverges, because the numerator `2n + 1` grows without bound."
       ],
@@ -19369,10 +19369,10 @@
       "cognitiveProcess": "apply",
       "prompt": "The convergent alternating series `S = sum_{n=1}^inf (-1)^(n + 1) / n^3` is approximated by its 3rd partial sum `S_3 = 1 - 1/8 + 1/27`. What is the Alternating Series Error Bound on `|S - S_3|`?",
       "choices": [
-        "Error bound `1 / 27` (magnitude of the last included `n = 3` term).",
-        "Error bound `1 / 64` (magnitude of the first omitted `n = 4` term).",
-        "Error bound `1 / 125` (magnitude of the `n = 5` term).",
-        "Error bound `1 / 16` (squaring `4` instead of cubing `4`)."
+        "Error bound `1 / 27`.",
+        "Error bound `1 / 64`.",
+        "Error bound `1 / 125`.",
+        "Error bound `1 / 16`."
       ],
       "answerIndex": 1,
       "rationale": "Because `b_n = 1 / n^3` decreases to `0`, the Alternating Series Error Bound guarantees `|S - S_3| <= b_4 = 1 / 4^3 = 1 / 64`.",
@@ -19454,10 +19454,10 @@
       "cognitiveProcess": "apply",
       "prompt": "What is the MINIMUM number of terms `N` needed to approximate `sum_{n=1}^inf (-1)^(n + 1) / (2n + 1)^2` with guaranteed error strictly less than `0.01` (`1 / 100`)?",
       "choices": [
-        "`N = 5` terms (requiring `b_5 < 1 / 100` to be included).",
-        "`N = 3` terms (making first omitted `n = 4` term `1 / 9^2 = 1 / 81`).",
-        "`N = 10` terms (solving `2N + 1 > 100` linearly).",
-        "`N = 4` terms (making first omitted `n = 5` term `1 / 11^2 = 1 / 121 < 1 / 100`)."
+        "`N = 5` terms.",
+        "`N = 3` terms.",
+        "`N = 10` terms.",
+        "`N = 4` terms."
       ],
       "answerIndex": 3,
       "rationale": "We need first omitted term `1 / (2(N + 1) + 1)^2 < 1 / 100`, i.e., `2N + 3 > 10 -> 2N > 7 -> N >= 4` (check `N = 4`: `b_5 = 1 / 121 < 0.01`; `N = 3`: `b_4 = 1 / 81 > 0.01`).",
@@ -20049,10 +20049,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Approximate `e^(0.5)` using the 3rd-degree Maclaurin polynomial `P_3(x)` for `e^x`. Given `e^(0.5) < 2`, compute the Lagrange Error Bound on `|e^(0.5) - P_3(0.5)|`.",
       "choices": [
-        "Lagrange bound `1 / 192` (`2 * (0.5)^4 / 4!`).",
-        "Lagrange bound `1 / 48` (`2 * (0.5)^3 / 3!`).",
-        "Lagrange bound `1 / 384` (omitting factor `M = 2`).",
-        "Lagrange bound `1 / 32` (dividing by `4` instead of `4!`)."
+        "Lagrange bound `1 / 192`.",
+        "Lagrange bound `1 / 48`.",
+        "Lagrange bound `1 / 384`.",
+        "Lagrange bound `1 / 32`."
       ],
       "answerIndex": 0,
       "rationale": "Since `f^(4)(z) = e^z <= e^(0.5) < 2` on `[0, 0.5]`, `M = 2`, and `|R_3(0.5)| <= M |0.5 - 0|^4 / 4! = 2(1/16) / 24 = 1 / 192`.",
@@ -20134,10 +20134,10 @@
       "cognitiveProcess": "apply",
       "prompt": "For `f(x) = sin(x)` centered at `a = 0`, we approximate `sin(0.2)` with `P_4(0.2) = 0.2 - (0.2)^3 / 6`. Using `|f^(5)(z)| = |cos(z)| <= 1`, compute the Lagrange Error Bound.",
       "choices": [
-        "Lagrange bound `(0.2)^4 / 24` (`1 / 15,000`).",
-        "Lagrange bound `(0.2)^3 / 6` (`1 / 750`).",
-        "Lagrange bound `(0.2)^5 / 120` (`1 / 375,000`).",
-        "Lagrange bound `(0.2)^5 / 5` (`1 / 15,625`)."
+        "Lagrange bound `(0.2)^4 / 24`.",
+        "Lagrange bound `(0.2)^3 / 6`.",
+        "Lagrange bound `(0.2)^5 / 120`.",
+        "Lagrange bound `(0.2)^5 / 5`."
       ],
       "answerIndex": 2,
       "rationale": "Because `P_4(x)` agrees with `P_3(x)` (`c_4 = 0`), we legitimately use `n = 4`, `n + 1 = 5`, and `M = max |cos(z)| <= 1`: `|R_4(0.2)| <= 1 * (0.2)^5 / 5! = (0.2)^5 / 120`.",
@@ -20219,9 +20219,9 @@
       "cognitiveProcess": "apply",
       "prompt": "A smooth function `f` is approximated near `a = 3` by its 2nd-degree Taylor polynomial `P_2(x)`. On `[2.5, 3.5]`, `|f^(3)(z)| <= 12`. What is the Lagrange Error Bound for `|f(3.5) - P_2(3.5)|`?",
       "choices": [
-        "Lagrange bound `3 / 4` (`0.75`).",
-        "Lagrange bound `1 / 4` (`0.25`).",
-        "Lagrange bound `1 / 2` (`0.50`).",
+        "Lagrange bound `3 / 4`.",
+        "Lagrange bound `1 / 4`.",
+        "Lagrange bound `1 / 2`.",
         "Lagrange bound `12 * (3.5)^3 / 6`."
       ],
       "answerIndex": 1,
@@ -20304,10 +20304,10 @@
       "cognitiveProcess": "analyze",
       "prompt": "When approximating `f(1.3)` with `P_3(1.3)` centered at `a = 1`, we know `f^(4)(z)` is positive and STRICTLY DECREASING on `[1, 1.3]` with `f^(4)(1) = 24` and `f^(4)(1.3) = 10`. Which value is the valid tightest `M` for Lagrange?",
       "choices": [
-        "`M = 10` (evaluating `f^(4)` at the target point `x = 1.3`).",
-        "`M = 17` (averaging `24` and `10` across `[1, 1.3]`).",
-        "`M = 14` (taking the difference `24 - 10`).",
-        "`M = 24` (maximum of `|f^(4)(z)|` on `[1, 1.3]` sits at `z = 1`)."
+        "`M = 10`.",
+        "`M = 17`.",
+        "`M = 14`.",
+        "`M = 24`."
       ],
       "answerIndex": 3,
       "rationale": "Lagrange requires `M >= max |f^(4)(z)|` over ALL `z` between `1` and `1.3`; because `f^(4)` is positive and decreasing on `[1, 1.3]`, its maximum sits at `z = 1` where `f^(4)(1) = 24`.",
@@ -21239,10 +21239,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Starting from `1 / (1 - x) = sum_{n=0}^inf x^n` (`|x| < 1`), differentiate term by term to find the exact numerical sum of `sum_{n=1}^inf n * (1 / 3)^(n - 1)`.",
       "choices": [
-        "Exact sum `3 / 2` (`1.50`, evaluating `1 / (1 - 1/3)`).",
-        "Exact sum `9 / 2` (`4.50`).",
-        "Exact sum `9 / 4` (`2.25`).",
-        "Exact sum `3 / 4` (`0.75`)."
+        "Exact sum `3 / 2`.",
+        "Exact sum `9 / 2`.",
+        "Exact sum `9 / 4`.",
+        "Exact sum `3 / 4`."
       ],
       "answerIndex": 2,
       "rationale": "Differentiating `1 / (1 - x)` yields `1 / (1 - x)^2 = sum_{n=1}^inf n x^(n - 1)` for `|x| < 1`. Substituting `x = 1 / 3` gives `1 / (1 - 1/3)^2 = 1 / (4/9) = 9 / 4`.",
@@ -23619,10 +23619,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Apply the Candidates Test to `h(x) = x^3 - 3x^2 - 9x + 5` on `[-2, 4]` to find its absolute maximum and absolute minimum values.",
       "choices": [
-        "Absolute maximum `10` (at `x = -1`) and absolute minimum `-22` (at `x = 3`).",
-        "Absolute maximum `10` (at `x = -1`) and absolute minimum `-15` (at `x = 4`).",
-        "Absolute maximum `3` (at `x = -2`) and absolute minimum `-22` (at `x = 3`).",
-        "Absolute maximum `5` (at `x = 0`) and absolute minimum `-22` (at `x = 3`)."
+        "Absolute maximum `10` (at `x = -1`) and absolute minimum `-22`.",
+        "Absolute maximum `10` (at `x = -1`) and absolute minimum `-15`.",
+        "Absolute maximum `3` (at `x = -2`) and absolute minimum `-22`.",
+        "Absolute maximum `5` (at `x = 0`) and absolute minimum `-22`."
       ],
       "answerIndex": 0,
       "rationale": "Setting `h-prime(x) = 3x^2 - 6x - 9 = 3(x - 3)(x + 1) = 0` yields interior critical points `x = -1` and `x = 3`. Evaluating all four candidates gives `h(-2) = 3`, `h(-1) = 10`, `h(3) = -22`, and `h(4) = -15`, proving global max `10` and global min `-22`.",
@@ -27784,10 +27784,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A planar particle has velocity `v(t) = <5 cos(t), 12 cos(t)>`. Compute its exact scalar speed at `t = pi / 3`.",
       "choices": [
-        "Summing components `5 / 2 + 6` instead of using Pythagorean magnitude gives `17 / 2` (`8.5`).",
+        "Summing components `5 / 2 + 6` instead of using Pythagorean magnitude gives `17 / 2`.",
         "Using `sqrt(5^2 + 12^2) = 13` omits multiplying by `|cos(pi / 3)| = 1 / 2`.",
-        "From `v(pi / 3) = <5 / 2, 6>`, the speed is `sqrt(25 / 4 + 36) = 13 / 2` (`6.5`).",
-        "Squaring speed without taking the root gives `169 / 4` (`42.25`)."
+        "From `v(pi / 3) = <5 / 2, 6>`, the speed is `sqrt(25 / 4 + 36) = 13 / 2`.",
+        "Squaring speed without taking the root gives `169 / 4`."
       ],
       "answerIndex": 2,
       "rationale": "At `t = pi / 3`, `cos(pi / 3) = 1 / 2`, so `v(pi / 3) = <5 / 2, 6>`. Speed is the Euclidean norm `||v(pi / 3)|| = (1 / 2) sqrt(5^2 + 12^2) = 13 / 2 = 6.5`.",
@@ -27871,8 +27871,8 @@
       "choices": [
         "Computing the magnitude of acceleration `||a(2)|| = sqrt(4 + 1)` yields `sqrt(5)`.",
         "Computing `v(2) . a(2) = 6 - 4` without dividing by speed `5` yields `2`.",
-        "Averaging acceleration components `(2 + (-1)) / 2` yields `1 / 2` (`0.5`).",
-        "Using `(v(2) . a(2)) / ||v(2)|| = (3(2) + 4(-1)) / 5` yields `2 / 5` (`0.4`)."
+        "Averaging acceleration components `(2 + (-1)) / 2` yields `1 / 2`.",
+        "Using `(v(2) . a(2)) / ||v(2)|| = (3(2) + 4(-1)) / 5` yields `2 / 5`."
       ],
       "answerIndex": 3,
       "rationale": "Differentiating `s(t) = sqrt(v_x(t)^2 + v_y(t)^2)` by the Chain Rule gives `s-prime(t) = (v_x a_x + v_y a_y) / sqrt(v_x^2 + v_y^2)`. At `t = 2`, `||v(2)|| = 5` and `v(2) . a(2) = 6 - 4 = 2`, so `s-prime(2) = 2 / 5 = 0.4`.",
@@ -30844,10 +30844,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A function `f` has `|f^(5)(z)| <= 24` for all `z` in `[1, 1.5]`. Compute the Lagrange Error Bound for approximating `f(1.5)` using the fourth-degree Taylor polynomial `P_4(x)` centered at `a = 1`.",
       "choices": [
-        "Using `M * |1.5 - 1|^5 / 5! = 24 * (1 / 32) / 120` gives exact bound `1 / 160` (`0.00625`).",
-        "Using `4!` and `(0.5)^4` instead of `5!` and `(0.5)^5` gives `24 * (1 / 16) / 24 = 1 / 16` (`0.0625`).",
+        "Using `M * |1.5 - 1|^5 / 5! = 24 * (1 / 32) / 120` gives exact bound `1 / 160`.",
+        "Using `4!` and `(0.5)^4` instead of `5!` and `(0.5)^5` gives `24 * (1 / 16) / 24 = 1 / 16`.",
         "Plugging `x = 1.5` instead of `|x - a| = 0.5` gives `24 * (1.5)^5 / 120 = 243 / 160`.",
-        "Omitting `5! = 120` in the denominator gives `24 / 32 = 3 / 4` (`0.75`)."
+        "Omitting `5! = 120` in the denominator gives `24 / 32 = 3 / 4`."
       ],
       "answerIndex": 0,
       "rationale": "For degree `n = 4`, Lagrange Error Bound uses the `(n + 1) = 5`th derivative bound `M = 24`, distance `|x - a| = |1.5 - 1| = 0.5`, and `5! = 120`: `|R_4(1.5)| <= 24 * (1 / 2)^5 / 120 = (1 / 5)(1 / 32) = 1 / 160 = 0.00625`.",

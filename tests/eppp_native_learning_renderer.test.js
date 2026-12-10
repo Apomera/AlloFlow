@@ -241,11 +241,13 @@ describe('EPPP complete native learning-library renderer', () => {
 
   it('ships accessible disclosure, fail-closed errors, navigation, completion, and no automatic narration', () => {
     expect(source).toContain('<details className="mt-4 rounded-xl border border-violet-300 bg-violet-50 p-4">');
-    expect(source).toContain('Clinical vignette: {caseRecord.title');
+    // 4486e116ec let a case carry its own label; 7a763f7390 wrapped the strings in _alloE2T.
+    expect(source).toContain('{caseRecord.label || _alloE2T("test_prep.ui.clinical_vignette", "Clinical vignette")}: {caseRecord.title || _alloE2T("test_prep.ui.applied_case", "Applied case")}</summary>');
     expect(source).toContain('Diagnosis or answer');
     expect(source).toContain('Optional study and reflection');
     expect(source).toContain('aria-labelledby="chapter-reflective-coda-title"');
-    expect(source).toContain('aria-label="Chapter sections"');
+    // 7a763f7390: label localized through _alloE2T.
+    expect(source).toContain('aria-label={_alloE2T("test_prep.ui.chapter_sections", "Chapter sections")}');
     expect(source).toContain("target.scrollIntoView({ block: 'start' })");
     expect(source).toContain('target.focus({ preventScroll: true })');
     expect(source).toContain('aria-pressed={complete}');

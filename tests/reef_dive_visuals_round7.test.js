@@ -245,14 +245,15 @@ describe('the open water', () => {
 
 describe('cost: math whose result cannot show is skipped', () => {
   it('skips the backdrop window only where it is truly zero', () => {
+    // 3886848bbf renamed the window term to snellWin and folded the silver lace into a dayGate sum.
     const f = backOf(runtime({ quality: 'low' })).material.fragmentShader;
-    const m = f.match(/if\(d\.y>([\d.]+)\)\{/), w = f.match(/window=smoothstep\(([\d.]+),[\d.]+,d\.y\+swell\*([\d.]+)\+ripple\*([\d.]+)\)/);
+    const m = f.match(/if\(d\.y>([\d.]+)\)\{/), w = f.match(/snellWin=smoothstep\(([\d.]+),[\d.]+,d\.y\+swell\*([\d.]+)\+ripple\*([\d.]+)\)/);
     expect(m).toBeTruthy(); expect(w).toBeTruthy();
     // swell and ripple run from -1 to 1, so the smoothstep's input can exceed d.y by their two weights at most.
     expect(+m[1]).toBeLessThanOrEqual(+w[1] - +w[2] - +w[3]);
-    expect(f.indexOf('float window=0.0;')).toBeLessThan(f.indexOf('float swell='));
+    expect(f.indexOf('float snellWin=0.0;')).toBeLessThan(f.indexOf('float swell='));
     // Everything using the swell stays inside the test; the scatter and the sun, which start lower, stay out.
-    expect(f.indexOf('column+=topColor*silver*window*0.065;}')).toBeLessThan(f.indexOf('vec3 scatter='));
+    expect(f.indexOf('column+=(topColor*silver*snellWin*0.082+')).toBeLessThan(f.indexOf('vec3 scatter='));
   });
 
   it('starts the sand after the haze on both tiers, so the far water is always worked out first', () => {

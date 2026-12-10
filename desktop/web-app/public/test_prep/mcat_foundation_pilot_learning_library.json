@@ -5581,7 +5581,83 @@
         "https://students-residents.aamc.org/prepare-mcat-exam/chemical-and-physical-foundations-biological-systems-section-overview",
         "https://openstax.org/details/books/chemistry-2e",
         "https://openstax.org/details/books/college-physics-2e"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Parse Units & Target"
+          },
+          {
+            "id": "n2",
+            "label": "2. Select Governing Law"
+          },
+          {
+            "id": "n3",
+            "label": "3. Apply Scaling Ratio (r^4, 10^n)"
+          },
+          {
+            "id": "n4",
+            "label": "4. Audit Signs & Boundary Conditions"
+          },
+          {
+            "id": "n5",
+            "label": "5. Verify Physiological Sanity"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "SI alignment",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "proportional shortcut",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "kJ vs J / pH vs pKa",
+            "id": "e3"
+          },
+          {
+            "from": "n4",
+            "to": "n5",
+            "label": "eliminate extremes",
+            "id": "e4"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4",
+          "n5"
+        ],
+        "shortAlt": "Five-stage flowchart showing how to solve MCAT Chem/Phys problems: unit conversion, equation selection, scaling ratio check, thermodynamic/kinetic boundary audit, and physiological sanity check.",
+        "longDescription": "1. Parse Units & Target -> 2. Select Governing Law -> 3. Apply Scaling Ratio (r^4, 10^n) -> 4. Audit Signs & Boundary Conditions -> 5. Verify Physiological Sanity",
+        "textEquivalent": [
+          "1. Parse Units & Target",
+          "2. Select Governing Law",
+          "3. Apply Scaling Ratio (r^4, 10^n)",
+          "4. Audit Signs & Boundary Conditions",
+          "5. Verify Physiological Sanity",
+          "1. Parse Units & Target -> 2. Select Governing Law: SI alignment",
+          "2. Select Governing Law -> 3. Apply Scaling Ratio (r^4, 10^n): proportional shortcut",
+          "3. Apply Scaling Ratio (r^4, 10^n) -> 4. Audit Signs & Boundary Conditions: kJ vs J / pH vs pKa",
+          "4. Audit Signs & Boundary Conditions -> 5. Verify Physiological Sanity: eliminate extremes"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "mcat-diag-02",
@@ -5639,7 +5715,83 @@
       "references": [
         "https://students-residents.aamc.org/prepare-mcat-exam/whats-mcat-exam",
         "https://students-residents.aamc.org/prepare-mcat-exam/critical-analysis-and-reasoning-skills-section-overview"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Tag Author vs. Cited Critics"
+          },
+          {
+            "id": "n2",
+            "label": "2. Distill 1-Sentence Thesis & Tone"
+          },
+          {
+            "id": "n3",
+            "label": "3. Map Rhetorical Function & Support"
+          },
+          {
+            "id": "n4",
+            "label": "4. Abstract Topic-Neutral Principle"
+          },
+          {
+            "id": "n5",
+            "label": "5. Match Novel Transfer / New Evidence"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "spot contrast pivots",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "within-text audit",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "strip surface nouns",
+            "id": "e3"
+          },
+          {
+            "from": "n4",
+            "to": "n5",
+            "label": "beyond-text test",
+            "id": "e4"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4",
+          "n5"
+        ],
+        "shortAlt": "Five-stage flowchart illustrating CARS comprehension: separate author from cited critics, distill main thesis and tone, map paragraph function, test assumptions, and transfer abstract principles.",
+        "longDescription": "1. Tag Author vs. Cited Critics -> 2. Distill 1-Sentence Thesis & Tone -> 3. Map Rhetorical Function & Support -> 4. Abstract Topic-Neutral Principle -> 5. Match Novel Transfer / New Evidence",
+        "textEquivalent": [
+          "1. Tag Author vs. Cited Critics",
+          "2. Distill 1-Sentence Thesis & Tone",
+          "3. Map Rhetorical Function & Support",
+          "4. Abstract Topic-Neutral Principle",
+          "5. Match Novel Transfer / New Evidence",
+          "1. Tag Author vs. Cited Critics -> 2. Distill 1-Sentence Thesis & Tone: spot contrast pivots",
+          "2. Distill 1-Sentence Thesis & Tone -> 3. Map Rhetorical Function & Support: within-text audit",
+          "3. Map Rhetorical Function & Support -> 4. Abstract Topic-Neutral Principle: strip surface nouns",
+          "4. Abstract Topic-Neutral Principle -> 5. Match Novel Transfer / New Evidence: beyond-text test"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "mcat-diag-03",
@@ -5699,7 +5851,83 @@
         "https://students-residents.aamc.org/prepare-mcat-exam/biological-and-biochemical-foundations-living-systems-section-overview",
         "https://openstax.org/details/books/biology-2e",
         "https://openstax.org/details/books/chemistry-2e"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Identify Biomolecule & Compartment"
+          },
+          {
+            "id": "n2",
+            "label": "2. Locate Rate-Limiting Checkpoint"
+          },
+          {
+            "id": "n3",
+            "label": "3. Interpret Kinetics / Gel / Blot Data"
+          },
+          {
+            "id": "n4",
+            "label": "4. Verify Positive & Negative Controls"
+          },
+          {
+            "id": "n5",
+            "label": "5. Predict Homeostatic Feedback Shift"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "cytosol vs mito",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "Km/Vmax or kDa",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "rule out artifacts",
+            "id": "e3"
+          },
+          {
+            "from": "n4",
+            "to": "n5",
+            "label": "organ compensation",
+            "id": "e4"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4",
+          "n5"
+        ],
+        "shortAlt": "Five-stage flowchart connecting biochemical structure to experimental readout: identify gene/protein target, trace enzymatic/metabolic checkpoint, read gel or kinetic plot, check controls, and predict physiological output.",
+        "longDescription": "1. Identify Biomolecule & Compartment -> 2. Locate Rate-Limiting Checkpoint -> 3. Interpret Kinetics / Gel / Blot Data -> 4. Verify Positive & Negative Controls -> 5. Predict Homeostatic Feedback Shift",
+        "textEquivalent": [
+          "1. Identify Biomolecule & Compartment",
+          "2. Locate Rate-Limiting Checkpoint",
+          "3. Interpret Kinetics / Gel / Blot Data",
+          "4. Verify Positive & Negative Controls",
+          "5. Predict Homeostatic Feedback Shift",
+          "1. Identify Biomolecule & Compartment -> 2. Locate Rate-Limiting Checkpoint: cytosol vs mito",
+          "2. Locate Rate-Limiting Checkpoint -> 3. Interpret Kinetics / Gel / Blot Data: Km/Vmax or kDa",
+          "3. Interpret Kinetics / Gel / Blot Data -> 4. Verify Positive & Negative Controls: rule out artifacts",
+          "4. Verify Positive & Negative Controls -> 5. Predict Homeostatic Feedback Shift: organ compensation"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "mcat-diag-04",
@@ -5759,7 +5987,83 @@
         "https://students-residents.aamc.org/prepare-mcat-exam/psychological-social-and-biological-foundations-behavior-section-overview",
         "https://openstax.org/details/books/psychology-2e",
         "https://openstax.org/details/books/introduction-sociology-3e"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Classify Level (Bio/Micro/Macro)"
+          },
+          {
+            "id": "n2",
+            "label": "2. Distinguish Look-Alike Constructs"
+          },
+          {
+            "id": "n3",
+            "label": "3. Audit Study Design & Temporal Order"
+          },
+          {
+            "id": "n4",
+            "label": "4. Screen Confounders & Validity Scope"
+          },
+          {
+            "id": "n5",
+            "label": "5. Link Determinant to Health Outcome"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "paradigm match",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "exact definition",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "internal vs external",
+            "id": "e3"
+          },
+          {
+            "from": "n4",
+            "to": "n5",
+            "label": "evidence-based conclusion",
+            "id": "e4"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4",
+          "n5"
+        ],
+        "shortAlt": "Five-stage flowchart separating micro vs macro behavioral frameworks, diagnosing experimental study design, flagging confounders, distinguishing look-alike terms, and linking social determinants to health.",
+        "longDescription": "1. Classify Level (Bio/Micro/Macro) -> 2. Distinguish Look-Alike Constructs -> 3. Audit Study Design & Temporal Order -> 4. Screen Confounders & Validity Scope -> 5. Link Determinant to Health Outcome",
+        "textEquivalent": [
+          "1. Classify Level (Bio/Micro/Macro)",
+          "2. Distinguish Look-Alike Constructs",
+          "3. Audit Study Design & Temporal Order",
+          "4. Screen Confounders & Validity Scope",
+          "5. Link Determinant to Health Outcome",
+          "1. Classify Level (Bio/Micro/Macro) -> 2. Distinguish Look-Alike Constructs: paradigm match",
+          "2. Distinguish Look-Alike Constructs -> 3. Audit Study Design & Temporal Order: exact definition",
+          "3. Audit Study Design & Temporal Order -> 4. Screen Confounders & Validity Scope: internal vs external",
+          "4. Screen Confounders & Validity Scope -> 5. Link Determinant to Health Outcome: evidence-based conclusion"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     }
   ],
   "diagramPlacements": [
@@ -5897,7 +6201,28 @@
         "https://students-residents.aamc.org/prepare-mcat-exam/chemical-and-physical-foundations-biological-systems-section-overview",
         "https://openstax.org/details/books/chemistry-2e",
         "https://openstax.org/details/books/college-physics-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "half-equivalence point"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "mcat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mcat-ch-01",
+            "chapterTitle": "Section 1: Chemical and Physical Foundations of Biological Systems",
+            "domainId": "mcat-chem-phys",
+            "sectionId": "mcat-ch-01-sec-01",
+            "sectionHeading": "Solutions, Acid-Base Equilibria, and Physiological Buffering",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "mcat-gl-03",
@@ -5910,7 +6235,28 @@
         "https://students-residents.aamc.org/prepare-mcat-exam/chemical-and-physical-foundations-biological-systems-section-overview",
         "https://openstax.org/details/books/chemistry-2e",
         "https://openstax.org/details/books/college-physics-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "nernst equation"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "mcat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mcat-ch-01",
+            "chapterTitle": "Section 1: Chemical and Physical Foundations of Biological Systems",
+            "domainId": "mcat-chem-phys",
+            "sectionId": "mcat-ch-01-sec-02",
+            "sectionHeading": "Thermodynamics, Reaction Kinetics, and Electrochemistry",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "mcat-gl-04",
@@ -5962,7 +6308,28 @@
         "https://students-residents.aamc.org/prepare-mcat-exam/chemical-and-physical-foundations-biological-systems-section-overview",
         "https://openstax.org/details/books/chemistry-2e",
         "https://openstax.org/details/books/college-physics-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "thin-lens equation"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "mcat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mcat-ch-01",
+            "chapterTitle": "Section 1: Chemical and Physical Foundations of Biological Systems",
+            "domainId": "mcat-chem-phys",
+            "sectionId": "mcat-ch-01-sec-05",
+            "sectionHeading": "Electrostatics, DC Circuits, Geometric Optics, and Nuclear Decay",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "mcat-gl-08",
@@ -6008,7 +6375,28 @@
       "references": [
         "https://students-residents.aamc.org/prepare-mcat-exam/whats-mcat-exam",
         "https://students-residents.aamc.org/prepare-mcat-exam/critical-analysis-and-reasoning-skills-section-overview"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "unsupported assertion"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "mcat-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mcat-ch-02",
+            "chapterTitle": "Section 2: Critical Analysis and Reasoning Skills (CARS)",
+            "domainId": "mcat-cars",
+            "sectionId": "mcat-ch-02-sec-03",
+            "sectionHeading": "Reasoning Within the Text: Claims, Evidence, and Unstated Assumptions",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "mcat-gl-12",
@@ -6076,7 +6464,39 @@
         "https://students-residents.aamc.org/prepare-mcat-exam/biological-and-biochemical-foundations-living-systems-section-overview",
         "https://openstax.org/details/books/biology-2e",
         "https://openstax.org/details/books/chemistry-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "isoelectric point (pi)",
+          "isoelectric point",
+          "pi"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "mcat-ch-01",
+          "mcat-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mcat-ch-01",
+            "chapterTitle": "Section 1: Chemical and Physical Foundations of Biological Systems",
+            "domainId": "mcat-chem-phys",
+            "sectionId": "mcat-ch-01-sec-04",
+            "sectionHeading": "Biomechanics, Cardiovascular Fluid Dynamics, and Acoustic Waves",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "mcat-ch-03",
+            "chapterTitle": "Section 3: Biological and Biochemical Foundations of Living Systems",
+            "domainId": "mcat-bio-biochem",
+            "sectionId": "mcat-ch-03-sec-01",
+            "sectionHeading": "Amino Acids, Protein Folding, Isoelectric Point, and Enzyme Kinetics",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "mcat-gl-18",
@@ -6128,7 +6548,28 @@
         "https://students-residents.aamc.org/prepare-mcat-exam/biological-and-biochemical-foundations-living-systems-section-overview",
         "https://openstax.org/details/books/biology-2e",
         "https://openstax.org/details/books/chemistry-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "reducing sds-page"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "mcat-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mcat-ch-03",
+            "chapterTitle": "Section 3: Biological and Biochemical Foundations of Living Systems",
+            "domainId": "mcat-bio-biochem",
+            "sectionId": "mcat-ch-03-sec-03",
+            "sectionHeading": "Molecular Biology, Gene Expression, Operons, and Biotechnology",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "mcat-gl-22",
@@ -6167,7 +6608,28 @@
         "https://students-residents.aamc.org/prepare-mcat-exam/biological-and-biochemical-foundations-living-systems-section-overview",
         "https://openstax.org/details/books/biology-2e",
         "https://openstax.org/details/books/chemistry-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "hardy-weinberg equilibrium"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "mcat-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mcat-ch-03",
+            "chapterTitle": "Section 3: Biological and Biochemical Foundations of Living Systems",
+            "domainId": "mcat-bio-biochem",
+            "sectionId": "mcat-ch-03-sec-05",
+            "sectionHeading": "Organ Systems Physiology, Endocrinology, and Population Genetics",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "mcat-gl-25",
@@ -6180,7 +6642,28 @@
         "https://students-residents.aamc.org/prepare-mcat-exam/psychological-social-and-biological-foundations-behavior-section-overview",
         "https://openstax.org/details/books/psychology-2e",
         "https://openstax.org/details/books/introduction-sociology-3e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "signal detection theory"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "mcat-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mcat-ch-04",
+            "chapterTitle": "Section 4: Psychological, Social, and Biological Foundations of Behavior",
+            "domainId": "mcat-psych-soc",
+            "sectionId": "mcat-ch-04-sec-01",
+            "sectionHeading": "Sensation, Perception, Neuroscience, and Sleep Architecture",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "mcat-gl-26",
@@ -6219,7 +6702,30 @@
         "https://students-residents.aamc.org/prepare-mcat-exam/psychological-social-and-biological-foundations-behavior-section-overview",
         "https://openstax.org/details/books/psychology-2e",
         "https://openstax.org/details/books/introduction-sociology-3e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "proactive vs. retroactive interference",
+          "proactive",
+          "retroactive interference"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "mcat-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mcat-ch-04",
+            "chapterTitle": "Section 4: Psychological, Social, and Biological Foundations of Behavior",
+            "domainId": "mcat-psych-soc",
+            "sectionId": "mcat-ch-04-sec-02",
+            "sectionHeading": "Learning, Memory Systems, Cognition, and Stress Physiology",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "mcat-gl-29",
@@ -6245,7 +6751,28 @@
         "https://students-residents.aamc.org/prepare-mcat-exam/psychological-social-and-biological-foundations-behavior-section-overview",
         "https://openstax.org/details/books/psychology-2e",
         "https://openstax.org/details/books/introduction-sociology-3e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "fundamental attribution error"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "mcat-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mcat-ch-04",
+            "chapterTitle": "Section 4: Psychological, Social, and Biological Foundations of Behavior",
+            "domainId": "mcat-psych-soc",
+            "sectionId": "mcat-ch-04-sec-04",
+            "sectionHeading": "Social Processes, Attitudes, Conformity, and Group Dynamics",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "mcat-gl-31",
@@ -6258,7 +6785,28 @@
         "https://students-residents.aamc.org/prepare-mcat-exam/psychological-social-and-biological-foundations-behavior-section-overview",
         "https://openstax.org/details/books/psychology-2e",
         "https://openstax.org/details/books/introduction-sociology-3e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "group polarization"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "mcat-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mcat-ch-04",
+            "chapterTitle": "Section 4: Psychological, Social, and Biological Foundations of Behavior",
+            "domainId": "mcat-psych-soc",
+            "sectionId": "mcat-ch-04-sec-04",
+            "sectionHeading": "Social Processes, Attitudes, Conformity, and Group Dynamics",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "mcat-gl-32",
@@ -6271,7 +6819,55 @@
         "https://students-residents.aamc.org/prepare-mcat-exam/psychological-social-and-biological-foundations-behavior-section-overview",
         "https://openstax.org/details/books/psychology-2e",
         "https://openstax.org/details/books/introduction-sociology-3e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "social vs. cultural capital",
+          "social",
+          "cultural capital"
+        ],
+        "occurrenceCount": 11,
+        "chapterIds": [
+          "mcat-ch-02",
+          "mcat-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "mcat-ch-02",
+            "chapterTitle": "Section 2: Critical Analysis and Reasoning Skills (CARS)",
+            "domainId": "mcat-cars",
+            "sectionId": "mcat-ch-02-sec-01",
+            "sectionHeading": "Foundations of Comprehension: Main Idea, Thesis, and Authorial Tone",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "mcat-ch-04",
+            "chapterTitle": "Section 4: Psychological, Social, and Biological Foundations of Behavior",
+            "domainId": "mcat-psych-soc",
+            "sectionId": "mcat-ch-04-sec-03",
+            "sectionHeading": "Identity Development, Personality Perspectives, and Clinical Disorders",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "mcat-ch-04",
+            "chapterTitle": "Section 4: Psychological, Social, and Biological Foundations of Behavior",
+            "domainId": "mcat-psych-soc",
+            "sectionId": "mcat-ch-04-sec-04",
+            "sectionHeading": "Social Processes, Attitudes, Conformity, and Group Dynamics",
+            "occurrences": 6
+          },
+          {
+            "chapterId": "mcat-ch-04",
+            "chapterTitle": "Section 4: Psychological, Social, and Biological Foundations of Behavior",
+            "domainId": "mcat-psych-soc",
+            "sectionId": "mcat-ch-04-sec-05",
+            "sectionHeading": "Sociological Paradigms, Stratification, Health Disparities, and Research Design",
+            "occurrences": 3
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [

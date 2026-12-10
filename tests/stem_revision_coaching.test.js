@@ -111,6 +111,8 @@ describe('observation journal capacity and recovery',()=>{
   await click('Remove Entry b');
   expect(state().observationJournal.map(row=>row.id)).toEqual(['a','c']);
   expect(document.querySelector('[data-observation-comparison]').textContent).toContain('not available');
+  // 7bd3c0e417: focusObservation moves focus on the next animation frame.
+  await React.act(()=>new Promise(r=>setTimeout(r,50)));
   expect(document.activeElement.id).toBe('oid-journal-heading');
   await click('Undo observation removal');
   expect(state().observationJournal.map(row=>row.id)).toEqual(['a','b','c']);

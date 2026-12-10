@@ -104,8 +104,13 @@ describe('sibling Word Sounds surfaces are unaffected', () => {
     const registered = [...new Set(mod.match(/window\.AlloModules\.[A-Za-z]+ =/g) || [])];
     // 2026-11-17: since 4e4a4bf41b (11-14) it also exposes WordSoundsLetterTrace, a helper object (strokes, layout)
     // that only tests read. Deferring is still safe as long as no other app surface depends on it.
+    // 21b28ef641: the player also fills the shared WordSoundsSymbols cache on demand (get-or-create); the setup
+    // module creates the same cache itself, so deferring the player still leaves it available.
     expect(registered.sort(), 'deferring this module must not defer any other component')
-      .toEqual(['window.AlloModules.WordSoundsLetterTrace =', 'window.AlloModules.WordSoundsModal =']);
+      .toEqual(['window.AlloModules.WordSoundsLetterTrace =', 'window.AlloModules.WordSoundsModal =', 'window.AlloModules.WordSoundsSymbols =']);
+    expect(mod).toContain('sym = window.AlloModules.WordSoundsSymbols = window.createWordSoundsSymbols();');
+    expect(readFileSync(resolve(process.cwd(), 'word_sounds_setup_module.js'), 'utf8'))
+      .toContain('window.AlloModules.WordSoundsSymbols = window.createWordSoundsSymbols();');
     for (const file of ['AlloFlowANTI.txt', 'host_handlers_source.jsx', 'word_sounds_setup_module.js', 'view_word_sounds_preview_module.js']) {
       expect(readFileSync(resolve(process.cwd(), file), 'utf8'), file).not.toContain('WordSoundsLetterTrace');
     }

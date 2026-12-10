@@ -5643,6 +5643,8 @@
     "take_home_player_progress_all": "Demando {n} el {total} entute",
     "take_home_player_tools_choices": "Legi la elektojn kiam demando malfermiĝas",
     "take_home_player_tools_choices_hint": "Ĉiu respondelekto estas ludata aŭ laŭtlegata laŭvice. Premu Halti aŭ elektu respondon por haltigi ĝin.",
+    "take_home_player_tools_fewer": "Malpli da vortoj",
+    "take_home_player_how_to_play": "Kiel ludi",
     "take_home_player_hear_all": "Aŭskulti ĉiujn",
     "take_home_player_hear_all_name": "Aŭskulti ĉiujn elektojn, unu post la alia",
     "take_home_player_hear_all_stop": "Halti",
@@ -7701,7 +7703,8 @@
     "mailbox_script_copied_with_key": "Kopiite! Via privata administra ĵetono estas enigita en la skripton kaj antaŭplenigita sube.",
     "auto_captured_snapshots": "📸 Aŭtomate kaptis {count} bildojn de lerniloj",
     "create_adapted_copy_first": "Unue kreu adaptitan kopion por ŝanĝi la vortumon de originalo.",
-    "citation_safe_retained": "La alĝustigo ŝanĝis fontocitaĵon, do la originala citaĵ-sekura versio estis konservita."
+    "citation_safe_retained": "La alĝustigo ŝanĝis fontocitaĵon, do la originala citaĵ-sekura versio estis konservita.",
+    "project_file_too_large_64mb": "Ĉi tiu projekta dosiero superas la sekurecan limon de 64 MB de la retumilo."
   },
   "large_file": {
     "modal_title": "Importi Grandan Sondosieron",
@@ -10235,7 +10238,10 @@
     "worksheet_no_words": "Neniuj vortprovizaj vortoj disponeblas por la laborfolio.",
     "open_in_glossary": "Montri en glosaro",
     "vocab_tier_label": "Vortproviza nivelo",
-    "example_label": "Ekzemplo"
+    "example_label": "Ekzemplo",
+    "edit_tier_core": "Baza (ĉiutaga) vortprovizo",
+    "label_tier1": "Baza",
+    "tier_badge_core": "Ĉiutaga vortprovizo"
   },
   "text_tools": {
     "click_to_add": "Alklaku por aldoni al glosaro",
@@ -14728,7 +14734,8 @@
     "share_policy_ai_off": "Instruisto-pretaj rimedoj malfermitaj por studentoj kun AI-generado for.",
     "share_policy_byok": "Pretaj rimedoj de instruisto malfermiĝas kun laŭvola persona AI. Studentoj provizas kaj testas sian propran provizanton.",
     "shared_links": "Enketoj, aliĝoj kaj komunaj ligiloj",
-    "document_builder_subtitle": "Redaktu, stilu kaj antaŭrigardu ĉiujn formatojn"
+    "document_builder_subtitle": "Redaktu, stilu kaj antaŭrigardu ĉiujn formatojn",
+    "share_with_students": "Kunhavigi kun lernantoj"
   },
   "export": {
     "district_resource": "AlloFlow Distrikta Rimedo",
@@ -20100,7 +20107,7 @@
         "tip": "Uzu AlloHaven por mallongaj fokusaj periodoj dum memstara laboro. Lernantoj vidas sian propran progreson sen kompari sin kun samklasanoj."
       },
       "learning_web": {
-        "title": "Lerna Reto",
+        "title": "Learning Web",
         "desc": "Alirebla mapo de normoj, konceptoj, lecionoj kaj pruvoj. Esploru la ligojn, aŭ aranĝu lecionojn en vojon tra la unuo.",
         "inputs_1": "Temo, normo aŭ leciono",
         "inputs_2": "Por instruistoj: lecionoj ordigotaj",
@@ -23320,8 +23327,8 @@
     "professional_dev_title": "Profesia Disvolviĝo",
     "research_suite_desc": "Konduku nomitan studon: IRB-spurado, konsenta deveno, Likert-instrumentoj, fidelecaj protokoloj kaj eksporto de studpakaĵo.",
     "research_suite_title": "Esplora Komplekso",
-    "throughline_desc": "Ordigu lecionojn en instrueblan sekvencon, poste ekzamenu ligitajn normojn kaj pruvojn en la komuna Lernreto.",
-    "throughline_title": "Lernreto: Unuovojo",
+    "throughline_desc": "Ordigu lecionojn en instrueblan sekvencon, poste ekzamenu ligitajn normojn kaj pruvojn en la komuna Learning Web.",
+    "throughline_title": "Learning Web: Unuovojo",
     "video_studio_desc": "Registru, tondetu, subtekstu kaj eksportu mallongajn filmetojn, kun invitiloj por NotebookLM kaj aliaj AI-videaj iloj.",
     "video_studio_title": "Videa Studio",
     "whiteboard_desc": "Skizu ideojn, kreu diagramojn kaj mapu pensojn per grafikaj organiziloj kaj unuklaka bilda eksporto.",
@@ -23376,7 +23383,7 @@
       "edited": "· redaktita",
       "help_me_build_a_lesson": ": Helpu min konstrui lecionon",
       "leadership_hub": ": Gvida Centro",
-      "learning_web_unit_path": ": Lerna Reto: Unua Vojo",
+      "learning_web_unit_path": ": Learning Web: Unua Vojo",
       "lumen": ": Lumen",
       "page_designer": ": Paĝa Dezajnisto",
       "pdf_accessibility": ": PDF-Alirebleco",
@@ -23413,8 +23420,8 @@
     "close_aria": "Fermu la lernilejon",
     "litlab_title": "LitLab",
     "litlab_desc": "Vivigu rakontojn per rolulaj voĉoj kaj literatura analizo",
-    "throughline_title": "Lernreto: Unuovojo",
-    "throughline_desc": "Aranĝu lecionojn kiel unuovojon, poste esploru ligitajn normojn kaj evidentaĵojn en la komuna Lerna Reto",
+    "throughline_title": "Learning Web: Unuovojo",
+    "throughline_desc": "Aranĝu lecionojn kiel unuovojon, poste esploru ligitajn normojn kaj evidentaĵojn en la komuna Learning Web",
     "poettree_title": "PoetTree",
     "poettree_desc": "Verku poemojn per form-skafaldoj, rima kaj metra analizo, AI-prikomento",
     "open_groove_desc": "Kreu ritmojn, formu sintezilojn kaj konektu ŝablonojn al vera komponado kaj notacio.",
@@ -24805,8 +24812,8 @@
     "open_live_session_center": "Malfermi Centron de Viva Seanco",
     "open_live_session_center_done": "Centro de Viva Seanco malfermita.",
     "open_live_session_center_hint": "Balotoj, grupoj, Bilddivenado kaj seancaj regiloj",
-    "open_mind_map": "Malfermi Lerna Reto: Unua Vojo",
-    "open_mind_map_done": "Lerna Reto: Unua Vojo malfermita.",
+    "open_mind_map": "Malfermi Learning Web: Unua Vojo",
+    "open_mind_map_done": "Learning Web: Unua Vojo malfermita.",
     "open_mind_map_hint": "Mapi lecionojn kaj esplori ligitajn normojn, pruvojn kaj unuajn ligojn",
     "open_pictionary_host": "Komenci Konceptan Bilddivenadon",
     "open_pictionary_host_done": "Koncepta Bilddivenado malfermita. Elektu koncepton kaj komencu la rondon de tie.",
@@ -30667,7 +30674,7 @@
     "lanes": "Vicoj",
     "lanes_arranged": "Aranĝita en striojn",
     "lanes_title": "Grupigi lecionojn en fadenojn / fazojn (naĝlinioj)",
-    "learning_web_alignment_title": "Lerna Reto — normoj kaj pruvoj",
+    "learning_web_alignment_title": "Learning Web — normoj kaj pruvoj",
     "lesson_label": "Leciono",
     "lesson_missing": "Ĉi tiu leciono ne ĉeestas en la dosiero de la unuo.",
     "lesson_missing_short": "Leciono mankas",
@@ -31973,7 +31980,10 @@
     "memory_aid": "Studio de Memorhelpiloj",
     "note_taking": "Notada Ŝablono",
     "outline": "Vida Organizilo",
-    "words_help_memory_aid": "Uzu unu lingvon por listo, ĝis 40 terminoj. AI kreas memorsignojn por viaj ekzaktaj terminoj. Kontrolu ilin antaŭ ol dividi."
+    "words_help_memory_aid": "Uzu unu lingvon por listo, ĝis 40 terminoj. AI kreas memorsignojn por viaj ekzaktaj terminoj. Kontrolu ilin antaŭ ol dividi.",
+    "blank_note_template_label": "Ŝablono",
+    "blank_outline_layout_label": "Aranĝo de la organizilo",
+    "blank_frame_type_label": "Formato de skribsubteno"
   },
   "studio": {
     "recovery_close_failed": "Viaj lastaj ŝanĝoj ne povis esti konservitaj en ĉi tiu aparato. Elŝutu kopion de la projekto antaŭ ol foriri.",

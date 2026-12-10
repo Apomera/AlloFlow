@@ -404,7 +404,8 @@ describe('Resistance round inspector mounted workflow', { timeout: 60000 }, () =
     act(() => node('#micro-resistance-comparison-download-csv').click());
     expect(captured.files).toEqual(['micro-lab-resistance-comparison-A4-B9-round1.txt', 'micro-lab-resistance-comparison-A4-B9-round1.csv']);
     expect(captured.blobs[0].parts.join('')).toBe(api().exportComparisonText(mounted.state.microbiology.resistanceNotebook, pair(), 1));
-    expect(captured.blobs[1].parts.join('')).toBe(api().exportComparisonCSV(mounted.state.microbiology.resistanceNotebook, pair(), 1));
+    // 07ab565373: downloaded CSVs carry a UTF-8 BOM before the exported text.
+    expect(captured.blobs[1].parts.join('')).toBe('\uFEFF' + api().exportComparisonCSV(mounted.state.microbiology.resistanceNotebook, pair(), 1));
     expect(JSON.stringify(mounted.state)).toBe(before); expect(random).not.toHaveBeenCalled(); expect(mounted.awardXP).not.toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(1000)); expect(URL.revokeObjectURL).toHaveBeenCalledTimes(2);
   });

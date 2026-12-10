@@ -212,12 +212,17 @@ describe('Section 2 & 3: end-to-end packet execution, results recording, and Tea
     const item2 = lesson.blocks[0].items[1];
     const rightIdx2 = item2.choices.findIndex((c) => c.text.toLowerCase() === item2.target.toLowerCase());
     getButtons()[rightIdx2].click();
-    expect(d.querySelector('[data-feedback]').textContent).toContain('Right with no help');
+    // 2026-12-09: Fewer words on screen (owner): the activity's own praise; the results still record level 0 (checked below).
+    expect(d.querySelector('[data-feedback]').textContent).toContain('Yes! You blended the sounds.');
+    expect(d.querySelector('[data-feedback]').textContent).not.toContain('Right with no help');
     d.querySelector('[data-next]').click();
     await new Promise((r) => setTimeout(r, 15));
 
     // Finish screen shows light mastery line ("Right with no help: 1 of 2.") and zero network calls.
     expect(d.querySelector('[data-help-mastery]').textContent).toBe('Right with no help: 1 of 2.');
+    // 2026-12-09 (owner): for the adult, in the closed "For grown-ups" part, not beside the student's score.
+    expect(d.querySelector('[data-help-mastery]').closest('details[data-grown-ups]').open).toBe(false);
+    expect(d.querySelector('.hero').textContent).not.toContain('Right with no help');
     expect(run.fetched).toEqual([]);
 
     // Save JSON and CSV results and parse both with packets_results_reader.js.

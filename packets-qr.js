@@ -1313,6 +1313,10 @@
       ['ht', 'Family note: Haitian Creole / Krey\u00f2l Ayisyen'],
       ['sw', 'Family note: Swahili / Kiswahili'],
       ['fa', 'Family note: Farsi / \u0641\u0627\u0631\u0633\u06cc'],
+      ['ln', 'Family note: Lingala / Ling\u00e1la'],
+      ['rw', 'Family note: Kinyarwanda / Ikinyarwanda'],
+      ['rn', 'Family note: Kirundi / Ikirundi'],
+      ['ps', 'Family note: Pashto / \u067e\u069a\u062a\u0648'],
     ];
 
     function activeQrFamilyLang() {

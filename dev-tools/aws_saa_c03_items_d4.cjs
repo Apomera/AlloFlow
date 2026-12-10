@@ -163,7 +163,7 @@ const SAA_ITEMS_D4 = [
       'Glacier Deep Archive waives all per-1,000 Lifecycle transition request charges regardless of object count',
       'Compress each `40 KB` file individually into `20 KB` (`still 800 million transition requests!`)',
     ],
-    'Crucial SAA-C03 FinOps trap: (1) S3 Intelligent-Tiering **does not monitor or transition objects `< 128 KB`** (they stay in Frequent Access!), and Standard-IA/One Zone-IA bill objects `< 128 KB` *as if they were a full `128 KB`*! (2) `800,000,000 / 1,000 * $0.03 = $24,000` in one-time Glacier transition request fees (`75 years` of storage cost!). Compacting into `100 MB` Parquet/TAR files (`320,000` objects) drops transition cost from **`$24,000` to `$9.60`**!',
+    'SAA-C03 cost trap with two parts. (1) S3 Intelligent-Tiering does not monitor or auto-tier objects smaller than `128 KB`, and since September 2024 S3 Lifecycle by default does not transition objects smaller than `128 KB` at all, so tiny files simply stay in S3 Standard. (2) If you override that size filter, Lifecycle transition requests are billed per 1,000 objects: `800,000,000 / 1,000 * $0.03 = $24,000` at the transition price used here (prices vary by Region and storage class). Compacting the files into `100 MB` Parquet or TAR objects (`320,000` objects) cuts the transition charge to about `$9.60` and makes the data eligible for tiering.',
     [
       'S3 Intelligent-Tiering explicitly skips tiering any object smaller than `128 KB`.',
       'Glacier and Deep Archive charge per-1,000 Lifecycle transition requests, making hundreds of millions of tiny objects prohibitively expensive to transition uncompacted.',
@@ -283,10 +283,10 @@ const SAA_ITEMS_D4 = [
 
   mk(4, 'SAA4.2', 'SAA6', 'moderate',
     'Compare a **1-Year No-Upfront Compute Savings Plan (`32%` discount)** vs **On-Demand (`$1.00/hr` baseline)** for a steady `10`-instance microservice (`$10.00/hr` On-Demand over an `8,760-hour` year). How much does the company save over 1 year by committing to the `$6.80/hr` Compute Savings Plan?',
-    '**`$28,032` saved per year** (`$87,600` On-Demand vs `$59,568` under the Compute Savings Plan)',
+    '**`$28,032` saved per year**',
     [
-      '`$3,200` saved per year (`multiplying by 1,000 hours instead of 8,760 hours`)',
-      '`$59,568` saved per year (`confusing the discounted annual bill with the net savings`)',
+      '`$3,200` saved per year',
+      '`$59,568` saved per year',
       '`$0` saved because No-Upfront Savings Plans offer 0% discount over On-Demand',
     ],
     'Annual On-Demand spend `= $10.00/hr * 8,760 hr = $87,600`; at a `32%` discount (`$6.80/hr` commitment), annual spend drops to `$59,568`, yielding **`$87,600 * 0.32 = $28,032` net annual savings** with `$0` upfront cash!',

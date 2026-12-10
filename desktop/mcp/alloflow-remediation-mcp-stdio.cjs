@@ -3223,6 +3223,7 @@ async function writeRunArtifacts({ filePath, outDir, opts, out, compatibility, j
     taggedPdfDelivery: safeTaggedPdfDelivery(out.taggedPdfDelivery),
     taggedPdfExportMode: safeTaggedPdfExportMode(out.taggedPdfExportMode),
     taggedPdfReadingNotes: safeTaggedPdfReadingNotes(out.taggedPdfReadingNotes),
+    ...Verification.normalizeWordingDifferences(out),
     activeContentScanVerified: safeEvidenceBoolean(out.activeContentScanVerified),
     activeContentDetected: safeEvidenceBoolean(out.activeContentDetected),
     auditCoverage: safeAuditCoverage(out.auditCoverage),
@@ -3689,7 +3690,7 @@ const TOOLS = [
   {
     name: 'pdf_release_held_tagged_pdf',
     title: 'Release held tagged PDF',
-    description: 'Release held tagged PDF after human confirms coverageRelease words/corrections (supports MCP elicitation when confirmed_by is omitted).',
+    description: 'Release held tagged PDF after human confirms coverageRelease words/corrections/wording (supports MCP elicitation when confirmed_by is omitted).',
     inputSchema: {
       type: 'object',
       required: ['report_path', 'confirmed_by', 'coverage_fingerprint'],
@@ -3723,7 +3724,7 @@ const TOOLS = [
   {
     name: 'edit_accessible_html',
     title: 'Edit accessible HTML',
-    description: 'Apply atomic structural edits (headings, alt, tables, lists, lang, title, move, delete) to HTML offline; writes -edited.html + log.',
+    description: 'Apply atomic structural edits (headings, alt, tables, lists, lang, title, move, delete) to HTML offline; cannot change wording; writes -edited.html + log.',
     inputSchema: {
       type: 'object',
       required: ['file_path', 'operations'],
@@ -4218,6 +4219,7 @@ const S_REMEDIATE = obj({
   input: S_STR,
   files: obj({ accessibleHtml: S_STR, taggedPdf: S_STR, heldTaggedPdf: S_STR, report: S_STR, completionManifest: S_STR }),
   heldTaggedPdf: {}, heldTaggedPdfUnavailable: S_STR, coverageRelease: {},
+  wordingDifferences: { type: 'array', items: {}, description: 'Passages read aloud differently from the printed page.' }, wordingDifferenceCount: S_NUM,
   resources: { type: 'array', items: obj({ role: S_STR, label: S_STR, uri: S_STR, path: S_STR, mimeType: S_STR }, ['role', 'uri']) },
   verdict: strictObj({
     level: { type: 'string', enum: ['ready', 'caution', 'review'] },
@@ -5521,7 +5523,7 @@ const TOOL_HANDLERS = {
     if ((!confirmedBy || confirmedBy.length < 2) && canUseClientElicitation()) {
       const elicited = await elicitHumanConfirmation({
         actionLabel: 'Release held tagged PDF',
-        details: 'Confirm you checked every word and correction in ' + path.basename(args.report_path) + ' (fingerprint ' + String(args.coverage_fingerprint || '') + ') against the original document.',
+        details: 'Confirm you checked every word, correction and reworded passage in ' + path.basename(args.report_path) + ' (fingerprint ' + String(args.coverage_fingerprint || '') + ') against the original document.',
         signal: ctx && ctx.signal,
       });
       if (!elicited || !elicited.approved) return refuse('elicitation-declined', 'The person declined or cancelled the confirmation prompt.');
@@ -6809,7 +6811,7 @@ function acquireStateDirLock() {
       try {
         const lstat = fs.lstatSync(STATE_LOCK_PATH);
         if (lstat.isSymbolicLink() || !lstat.isFile() || lstat.size > 4096) return false;
-        const existing = JSON.parse(fs.readFileSync(STATE_LOCK_PATH, 'utf8'));
+        const existing = JSON.parse(fs.readFileSync(STATE_LOCK_PATH, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
         if (existing && isPidAlive(existing.pid)) {
           log('state directory is already owned by live pid ' + existing.pid + '; skipping duplicate auto-requeue');
           return false;
@@ -6828,7 +6830,7 @@ function releaseStateDirLock() {
   try {
     const lstat = fs.lstatSync(STATE_LOCK_PATH);
     if (lstat.isSymbolicLink() || !lstat.isFile()) return;
-    const existing = JSON.parse(fs.readFileSync(STATE_LOCK_PATH, 'utf8'));
+    const existing = JSON.parse(fs.readFileSync(STATE_LOCK_PATH, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if (existing && existing.instanceId === INSTANCE_ID) fs.unlinkSync(STATE_LOCK_PATH);
   } catch (_) {}
 }

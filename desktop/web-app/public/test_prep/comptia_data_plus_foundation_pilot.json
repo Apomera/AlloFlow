@@ -1058,9 +1058,9 @@
       "cognitiveProcess": "apply",
       "prompt": "A retail customer moves from Chicago to Austin. Management needs historical 2024 sales to stay attributed to Chicago while new 2026 sales roll up to Austin. Which Slowly Changing Dimension (SCD) strategy solves this?",
       "choices": [
-        "SCD Type 1 (overwrite city in place)",
-        "SCD Type 2 (new versioned row with dates)",
-        "SCD Type 0 (reject all future updates)",
+        "SCD Type 1",
+        "SCD Type 2",
+        "SCD Type 0",
         "Drop the customer dimension table nightly"
       ],
       "answerIndex": 1,
@@ -2228,8 +2228,8 @@
       "cognitiveProcess": "understand",
       "prompt": "A customer spreadsheet stores multiple comma-separated product SKUs inside a SINGLE cell (`\"SKU-10, SKU-14, SKU-22\"`). Which Normal Form does this directly violate?",
       "choices": [
-        "Third Normal Form (3NF transitive only)",
-        "First Normal Form (1NF — atomic values)",
+        "Third Normal Form",
+        "First Normal Form",
         "Boyce-Codd Normal Form exclusively",
         "ACID Durability crash-recovery rule"
       ],
@@ -2306,9 +2306,9 @@
       "cognitiveProcess": "understand",
       "prompt": "In a `Course_Enrollments` table with composite Primary Key `(StudentID, CourseID)`, the non-key column `CourseTitle` depends ONLY on `CourseID` (not on `StudentID`). Which Normal Form is violated?",
       "choices": [
-        "Second Normal Form (2NF — partial dependency)",
-        "First Normal Form (1NF — multi-value list)",
-        "Third Normal Form (3NF — non-key chain)",
+        "Second Normal Form",
+        "First Normal Form",
+        "Third Normal Form",
         "Zero violation; already fully normalized"
       ],
       "answerIndex": 0,
@@ -2384,10 +2384,10 @@
       "cognitiveProcess": "understand",
       "prompt": "An `Employees` table has Primary Key `EmpID` alongside `DeptID` and `DeptManagerName` (where `DeptManagerName` depends on `DeptID`, not directly on `EmpID`). Moving `DeptID -> DeptManagerName` to a `Departments` table achieves which Normal Form?",
       "choices": [
-        "First Normal Form (1NF — atomic cells)",
-        "Second Normal Form (2NF — composite PK)",
+        "First Normal Form",
+        "Second Normal Form",
         "Denormalized Star Fact Table",
-        "Third Normal Form (3NF — no transitive dep)"
+        "Third Normal Form"
       ],
       "answerIndex": 3,
       "rationale": "Because `EmpID -> DeptID -> DeptManagerName` is a transitive dependency between two non-key attributes, splitting out `Departments` eliminates update anomalies and achieves Third Normal Form (3NF).",
@@ -4802,10 +4802,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A nightly ETL job transforms and loads 540,000 sales records in exactly 15 minutes (900 seconds). What is the pipeline’s average throughput in rows per second?",
       "choices": [
-        "36,000 rows per second (per minute error)",
-        "60 rows per second (10x decimal error)",
+        "36,000 rows per second",
+        "60 rows per second",
         "600 rows per second",
-        "900 rows per second (used seconds count)"
+        "900 rows per second"
       ],
       "answerIndex": 2,
       "rationale": "Divide total loaded warehouse rows by total elapsed execution seconds: 540,000 rows / 900 seconds = 600 rows per second sustained throughput.",
@@ -5504,10 +5504,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Table `Customers` has IDs `[1, 2, 3, 4, 5]` and Table `Orders` has distinct matching `CustomerID`s `[2, 4, 6]` (one order each). How many rows does `Customers INNER JOIN Orders` return?",
       "choices": [
-        "5 rows (all left customers kept)",
-        "6 rows (all unique IDs combined)",
-        "15 rows (Cartesian product)",
-        "2 rows (only matching IDs 2 and 4)"
+        "5 rows",
+        "6 rows",
+        "15 rows",
+        "2 rows"
       ],
       "answerIndex": 3,
       "rationale": "An `INNER JOIN` returns strictly rows whose join key matches in BOTH tables: `{1,2,3,4,5} ∩ {2,4,6} = {2, 4}` -> exactly 2 rows.",
@@ -5589,10 +5589,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Using the same tables—`Customers` `[1, 2, 3, 4, 5]` and `Orders` `[2, 4, 6]` (one row per ID)—how many rows does `Customers LEFT JOIN Orders` return?",
       "choices": [
-        "5 rows (all Customers; NULLs for 1, 3, 5)",
-        "2 rows (matching IDs 2 and 4 only)",
-        "6 rows (includes unmatched Order 6)",
-        "3 rows (unmatched customers only)"
+        "5 rows",
+        "2 rows",
+        "6 rows",
+        "3 rows"
       ],
       "answerIndex": 0,
       "rationale": "`LEFT JOIN` retains EVERY row from the left table (`Customers`: 5 rows), pairing IDs 2 and 4 with their order data and filling right-side columns with `NULL` for IDs 1, 3, and 5 (Order 6 is excluded).",
@@ -5674,10 +5674,10 @@
       "cognitiveProcess": "apply",
       "prompt": "How many rows does `Customers FULL OUTER JOIN Orders` return for unique keys `Customers = [1, 2, 3, 4, 5]` and `Orders = [2, 4, 6]`?",
       "choices": [
-        "2 rows (only matching intersection)",
-        "5 rows (left table rows exclusively)",
-        "6 rows (IDs 1, 2, 3, 4, 5, and 6)",
-        "8 rows (summed 5 + 3 without match)"
+        "2 rows",
+        "5 rows",
+        "6 rows",
+        "8 rows"
       ],
       "answerIndex": 2,
       "rationale": "`FULL OUTER JOIN` combines matched pairs (2, 4), unmatched left rows (1, 3, 5 with NULL orders), and unmatched right rows (6 with NULL customer) = 2 + 3 + 1 = 6 unique rows.",
@@ -5759,10 +5759,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A retail analyst runs `SELECT r.Region, m.Month FROM Regions r CROSS JOIN Months m` where `Regions` has 6 rows and `Months` has 12 rows. How many rows are returned?",
       "choices": [
-        "18 rows (added 6 + 12 erroneously)",
-        "72 rows (6 × 12 Cartesian product)",
-        "12 rows (larger table row count)",
-        "0 rows (missing ON clause fails)"
+        "18 rows",
+        "72 rows",
+        "12 rows",
+        "0 rows"
       ],
       "answerIndex": 1,
       "rationale": "A `CROSS JOIN` pairs every row in the first table with every row in the second table (Cartesian product): 6 × 12 = 72 region-month rows (useful for building zero-filled reporting calendars!).",
@@ -5844,10 +5844,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Table `Orders` has 2 orders (`Order 101 = $500`, `Order 102 = $300`). Table `OrderItems` has 3 line items for Order 101 and 2 line items for Order 102. If an analyst naively runs `SELECT SUM(o.Total) FROM Orders o JOIN OrderItems i ON o.ID = i.OrderID`, what inflated total prints instead of the true $800?",
       "choices": [
-        "$800 (SQL auto-deduplicates sums)",
-        "$4,000 (multiplied $800 by 5 rows)",
-        "$2,100 (3×$500 + 2×$300 join fan-out)",
-        "$1,600 (doubled both parent orders evenly)"
+        "$800",
+        "$4,000",
+        "$2,100",
+        "$1,600"
       ],
       "answerIndex": 2,
       "rationale": "Joining 1-to-many duplicates `Order 101` ($500) 3 times ($1,500) and `Order 102` ($300) 2 times ($600): `$1,500 + $600 = $2,100`! Always aggregate child tables to Order grain BEFORE joining to parent totals.",
@@ -7204,10 +7204,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A table `StoreSales` has 4 stores with total sales: Store A = $120k, Store B = $85k, Store C = $150k, Store D = $95k. How many rows survive `GROUP BY Store HAVING SUM(Sales) >= 100000`?",
       "choices": [
-        "4 stores (HAVING never filters rows)",
-        "3 stores (includes Store D at $95k)",
-        "1 store (only highest Store C)",
-        "2 stores (Store A and Store C)"
+        "4 stores",
+        "3 stores",
+        "1 store",
+        "2 stores"
       ],
       "answerIndex": 3,
       "rationale": "Evaluating `SUM(Sales) >= 100000` keeps Store A ($120k) and Store C ($150k), filtering out Store B ($85k) and Store D ($95k) -> exactly 2 rows.",
@@ -7714,10 +7714,10 @@
       "cognitiveProcess": "apply",
       "prompt": "An analyst computes a cumulative running sum of daily signups `[15, 22, 18, 25]` using `SUM(Signups) OVER (ORDER BY Day)`. What is the running sum value on Day 4?",
       "choices": [
-        "80 cumulative signups (15+22+18+25)",
-        "25 signups (Day 4 isolated value)",
-        "20 signups (daily mean average)",
-        "55 signups (stopped at Day 3)"
+        "80 cumulative signups",
+        "25 signups",
+        "20 signups",
+        "55 signups"
       ],
       "answerIndex": 0,
       "rationale": "An ordered `SUM() OVER (ORDER BY Day)` accumulates from the start of the partition through the current row: Day 1 = 15, Day 2 = 37, Day 3 = 55, Day 4 = 80.",
@@ -9414,10 +9414,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Using the same quartiles (Q1 = 24 minutes, Q3 = 44 minutes, IQR = 20), what is the Tukey LOWER outlier fence (`Q1 - 1.5 × IQR`)?",
       "choices": [
-        "-6 minutes (zero realistic low outliers)",
-        "4 minutes (subtracted 1.0 × IQR only)",
-        "14 minutes (subtracted 0.5 × IQR only)",
-        "0 minutes (capped arbitrarily at zero)"
+        "-6 minutes",
+        "4 minutes",
+        "14 minutes",
+        "0 minutes"
       ],
       "answerIndex": 0,
       "rationale": "Compute `Lower Fence = Q1 - 1.5 × IQR = 24 - 1.5(20) = 24 - 30 = -6 minutes`. Since physical delivery times cannot be negative, no positive delivery time triggers the lower Tukey fence.",
@@ -9499,9 +9499,9 @@
       "cognitiveProcess": "apply",
       "prompt": "An analyst applies Min-Max Normalization to rescale `Score = 82` from an observed column range of `[min = 50, max = 130]` onto `[0, 1]`. What is the scaled value?",
       "choices": [
-        "0.63 normalized score (divided by max)",
-        "0.25 normalized score (wrong range)",
-        "1.64 normalized score (exceeds 1.0)",
+        "0.63 normalized score",
+        "0.25 normalized score",
+        "1.64 normalized score",
         "0.40 normalized score"
       ],
       "answerIndex": 3,
@@ -9669,10 +9669,10 @@
       "cognitiveProcess": "understand",
       "prompt": "What HTTP status code returned by an external REST API signals that your data-extraction script has exceeded allowed request frequency and must pause with exponential backoff?",
       "choices": [
-        "HTTP 200 (OK successful JSON payload)",
-        "HTTP 201 (Resource created cleanly)",
-        "HTTP 301 (Permanent URL redirect)",
-        "HTTP 429 (Too Many Requests — rate limited)"
+        "HTTP 200",
+        "HTTP 201",
+        "HTTP 301",
+        "HTTP 429"
       ],
       "answerIndex": 3,
       "rationale": "HTTP 429 explicitly indicates API rate-limiting; well-behaved pipelines read the `Retry-After` header and back off exponentially instead of hammering the endpoint.",
@@ -10520,9 +10520,9 @@
       "prompt": "An analyst draws a 4.0% stratified sample from a population of 25,000 retail accounts across three tiers. How many total accounts are included in the sample?",
       "choices": [
         "1,000 sampled accounts",
-        "100 sampled accounts (0.4% error)",
-        "6,250 sampled accounts (25% error)",
-        "400 sampled accounts (used 10,000 base)"
+        "100 sampled accounts",
+        "6,250 sampled accounts",
+        "400 sampled accounts"
       ],
       "answerIndex": 0,
       "rationale": "Multiply the total population frame size by the 4% sampling fraction: 25,000 accounts × 0.04 = 1,000 sampled customer accounts.",
@@ -10838,10 +10838,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Compute the exact SAMPLE Variance (`s²`, dividing by `n - 1`) for the 5 daily defect counts `[6, 8, 10, 12, 14]`.",
       "choices": [
-        "Sample variance s² = 8.0 (divided by n)",
+        "Sample variance s² = 8.0",
         "Sample variance s² = 10.0",
-        "Sample variance s² = 3.16 (took sqrt)",
-        "Sample variance s² = 40.0 (sum squares)"
+        "Sample variance s² = 3.16",
+        "Sample variance s² = 40.0"
       ],
       "answerIndex": 1,
       "rationale": "Mean = 10. Squared deviations = `(-4)² + (-2)² + 0² + 2² + 4² = 16 + 4 + 0 + 4 + 16 = 40`. Divide by `n - 1 = 4`: `40 / 4 = 10.0`.",
@@ -10916,10 +10916,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Under the Empirical Rule (68–95–99.7) for a Normal distribution with Mean = 100 ms and SD = 12 ms, approximately 95% of API response times fall within what symmetric interval?",
       "choices": [
-        "88 ms to 112 ms (Mean ± 1 SD = 68%)",
-        "64 ms to 136 ms (Mean ± 3 SD = 99.7%)",
-        "76 ms to 124 ms (Mean ± 2 SD)",
-        "95 ms to 105 ms (arbitrary ±5 ms)"
+        "88 ms to 112 ms",
+        "64 ms to 136 ms",
+        "76 ms to 124 ms",
+        "95 ms to 105 ms"
       ],
       "answerIndex": 2,
       "rationale": "Approximately 95% of a normal bell curve falls within ±2 standard deviations of the mean: `100 - 2(12) = 76 ms` to `100 + 2(12) = 124 ms`.",
@@ -12008,10 +12008,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A survey of `n = 100` users measures Mean satisfaction = 78.0 with SD = 15.0 (`SE = 1.50`). Using `z* = 1.96`, what is the approximate 95% Confidence Interval for the population mean?",
       "choices": [
-        "63.00 to 93.00 (used SD instead of SE)",
-        "75.06 to 80.94 (78.0 ± 2.94)",
-        "76.50 to 79.50 (omitted z* = 1.96)",
-        "77.71 to 78.29 (divided by n=100)"
+        "63.00 to 93.00",
+        "75.06 to 80.94",
+        "76.50 to 79.50",
+        "77.71 to 78.29"
       ],
       "answerIndex": 1,
       "rationale": "Margin of Error `ME = 1.96 × (15 / sqrt(100)) = 1.96 × 1.50 = 2.94`. Interval = `78.0 - 2.94 = 75.06` to `78.0 + 2.94 = 80.94`.",
@@ -12086,10 +12086,10 @@
       "cognitiveProcess": "apply",
       "prompt": "An experiment currently has a 95% Confidence Interval Margin of Error of ±4.0% at `n = 200` users. How many TOTAL users are needed to cut the Margin of Error cleanly in HALF (to ±2.0%)?",
       "choices": [
-        "800 users (4× sample size halves ME)",
-        "400 users (doubling sample size)",
-        "1,600 users (8× sample size)",
-        "300 users (adding 50% more users)"
+        "800 users",
+        "400 users",
+        "1,600 users",
+        "300 users"
       ],
       "answerIndex": 0,
       "rationale": "Because Standard Error scales inversely with `sqrt(n)`, cutting Margin of Error by a factor of 2 requires multiplying `n` by `2² = 4`: `4 × 200 = 800 users`.",
@@ -12945,9 +12945,9 @@
       "prompt": "A Chi-Square Goodness-of-Fit test checks whether 100 customer clicks are uniformly split (`Expected = 25` each) across 4 homepage banners, observing `[35, 20, 30, 15]`. What is the exact `χ²` test statistic?",
       "choices": [
         "χ² = 10.0",
-        "χ² = 20.0 (forgot to divide by 25)",
-        "χ² = 4.0 (used unsquared diffs)",
-        "χ² = 250.0 (summed squared diffs only)"
+        "χ² = 20.0",
+        "χ² = 4.0",
+        "χ² = 250.0"
       ],
       "answerIndex": 0,
       "rationale": "Compute `Σ (O - E)² / E = (10²/25) + (-5²/25) + (5²/25) + (-10²/25) = (100 + 25 + 25 + 100) / 25 = 250 / 25 = 10.0`.",
@@ -13022,10 +13022,10 @@
       "cognitiveProcess": "apply",
       "prompt": "In a Chi-Square Test of Independence on a contingency table with 4 Customer Regions (rows) and 3 Subscription Plans (columns), what are the exact Degrees of Freedom (`df`)?",
       "choices": [
-        "df = 12 (multiplied 4 × 3 directly)",
-        "df = 11 (computed 4 × 3 - 1)",
-        "df = 6 ((4 - 1) × (3 - 1))",
-        "df = 5 (added 4 + 3 - 2 error)"
+        "df = 12",
+        "df = 11",
+        "df = 6",
+        "df = 5"
       ],
       "answerIndex": 2,
       "rationale": "Contingency-table Chi-Square degrees of freedom equal `(rows - 1) × (columns - 1) = (4 - 1) × (3 - 1) = 3 × 2 = 6`.",
@@ -13178,10 +13178,10 @@
       "cognitiveProcess": "apply",
       "prompt": "In a bivariate dataset, Pearson correlation between delivery distance and fuel cost is `r = +0.90`. What exact percentage of variance in fuel cost (`R²`) is explained by the linear regression on distance?",
       "choices": [
-        "90.0% of variance explained (raw r)",
-        "45.0% of variance explained (half r)",
-        "81.0% of variance explained (0.90²)",
-        "19.0% of variance explained (1 - R²)"
+        "90.0% of variance explained",
+        "45.0% of variance explained",
+        "81.0% of variance explained",
+        "19.0% of variance explained"
       ],
       "answerIndex": 2,
       "rationale": "In simple linear regression, Coefficient of Determination `R² = r² = (0.90)² = 0.81 = 81.0%` of variance in `y` explained by `x`.",
@@ -14270,10 +14270,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Daily store orders for Monday through Friday are `[110, 125, 140, 155, 170]`. Compute the 3-day Simple Moving Average (`SMA-3`) for Friday (averaging Wed, Thu, Fri).",
       "choices": [
-        "140.0 orders (mean of all 5 days)",
-        "125.0 orders (mean of Mon, Tue, Wed)",
-        "162.5 orders (mean of Thu and Fri)",
-        "155.0 orders (mean of 140, 155, 170)"
+        "140.0 orders",
+        "125.0 orders",
+        "162.5 orders",
+        "155.0 orders"
       ],
       "answerIndex": 3,
       "rationale": "Average the trailing 3 consecutive daily observations ending Friday: `(140 + 155 + 170) / 3 = 465 / 3 = 155.0` smoothed orders.",
@@ -14426,10 +14426,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A medical-triage classifier achieves Precision = `0.80` and Recall = `0.50`. Compute its exact F1 Score (harmonic mean of Precision and Recall, rounded to 3 decimals).",
       "choices": [
-        "F1 = 0.650 (arithmetic average)",
-        "F1 = 0.400 (raw product P × R)",
-        "F1 = 0.800 (kept higher metric)",
-        "F1 = 0.615 (`2 × 0.40 / 1.30`)"
+        "F1 = 0.650",
+        "F1 = 0.400",
+        "F1 = 0.800",
+        "F1 = 0.615"
       ],
       "answerIndex": 3,
       "rationale": "F1 Score uses the harmonic mean `2 × (P × R) / (P + R) = 2 × (0.80 × 0.50) / (0.80 + 0.50) = 0.80 / 1.30 = 0.615`—penalizing lopsided models more than the arithmetic average!",
@@ -16559,9 +16559,9 @@
       "cognitiveProcess": "apply",
       "prompt": "An e-commerce checkout funnel logs 10,000 landing-page visits -> 4,000 product views -> 800 add-to-cart clicks -> 320 completed purchases. Compute Overall Conversion Rate and identify the steepest single-step drop-off.",
       "choices": [
-        "Overall = 8.0%; steepest leak: Visit->View (40%)",
-        "Overall = 3.2%; steepest leak: View->Cart (20%)",
-        "Overall = 3.2%; steepest leak: Cart->Buy (40%)",
+        "Overall = 8.0%; steepest leak: Visit->View",
+        "Overall = 3.2%; steepest leak: View->Cart",
+        "Overall = 3.2%; steepest leak: Cart->Buy",
         "Overall = 40.0%; steepest leak: Visit->Buy"
       ],
       "answerIndex": 1,
@@ -16729,10 +16729,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A B2B SaaS platform starts Q2 with `$250,000` MRR, adds `$45,000` expansion MRR from existing customer upgrades, and loses `$15,000` MRR from cancellations/downgrades (excluding brand-new logos). What is Net Revenue Retention (`NRR`)?",
       "choices": [
-        "94.0% NRR (ignored expansion MRR)",
-        "118.0% NRR (ignored churn MRR)",
-        "88.0% NRR (inverted numerator)",
-        "112.0% NRR (net organic expansion)"
+        "94.0% NRR",
+        "118.0% NRR",
+        "88.0% NRR",
+        "112.0% NRR"
       ],
       "answerIndex": 3,
       "rationale": "Compute `NRR = (Starting MRR + Expansion - Churn) / Starting MRR = ($250k + $45k - $15k) / $250k = $280k / $250k = 112.0%`.",
@@ -16984,10 +16984,10 @@
       "cognitiveProcess": "apply",
       "prompt": "In a post-purchase survey of 500 customers: `58%` are Promoters (rated 9–10), `24%` are Passives (rated 7–8), and `18%` are Detractors (rated 0–6). What is the exact Net Promoter Score (`NPS`)?",
       "choices": [
-        "NPS = +64 (added Passives to Promoters)",
-        "NPS = +34 (subtracted Passives too)",
-        "NPS = +58 (Promoters % alone)",
-        "NPS = +40 (`58 - 18`; ignore Passives)"
+        "NPS = +64",
+        "NPS = +34",
+        "NPS = +58",
+        "NPS = +40"
       ],
       "answerIndex": 3,
       "rationale": "NPS equals `% Promoters - % Detractors` (ranging `-100` to `+100`; Passives count in the denominator yet are excluded from the subtraction): `58 - 18 = +40`.",
@@ -17072,7 +17072,7 @@
         "$78.00 Average Order Value",
         "$68.00 Average Order Value",
         "$88.00 Average Order Value",
-        "$12.82 (inverted orders/rev)"
+        "$12.82"
       ],
       "answerIndex": 0,
       "rationale": "Compute Average Order Value by dividing total period revenue by total completed orders: `$117,000 / 1,500 = $78.00` per order.",
@@ -17409,10 +17409,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A cloud analytics API commits to a `99.9%` monthly uptime SLA across a 30-day month (`43,200` total minutes). What is the MAXIMUM allowed monthly downtime before breaching the SLA?",
       "choices": [
-        "4.32 minutes (99.99% four-nines SLA)",
+        "4.32 minutes",
         "43.2 minutes maximum monthly downtime",
-        "432.0 minutes (99.0% two-nines SLA)",
-        "0.0 minutes (impossible 100% uptime)"
+        "432.0 minutes",
+        "0.0 minutes"
       ],
       "answerIndex": 1,
       "rationale": "Compute the allowed SLA downtime fraction `1 - 0.999 = 0.001`, then multiply `43,200 minutes × 0.001 = 43.2 minutes` per 30-day month.",
@@ -21554,10 +21554,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A healthcare patient directory contains `8,000` records, of which `240` records are missing a required `Primary_Insurance_ID` (`NULL`). What is the exact **Completeness** score for that field?",
       "choices": [
-        "3.0% Completeness (missing rate error)",
-        "97.0% Completeness (`7,760 / 8,000`)",
-        "96.0% Completeness (miscalculated)",
-        "98.5% Completeness (halved nulls)"
+        "3.0% Completeness",
+        "97.0% Completeness",
+        "96.0% Completeness",
+        "98.5% Completeness"
       ],
       "answerIndex": 1,
       "rationale": "Compute `Completeness = ((Total - Nulls) / Total) × 100 = ((8,000 - 240) / 8,000) × 100 = (7,760 / 8,000) × 100 = 97.0%`.",
@@ -21710,10 +21710,10 @@
       "cognitiveProcess": "apply",
       "prompt": "An automated quality check scans `2,500` customer email entries against regex format syntax; `2,425` conform cleanly while `75` are malformed (e.g., `\"jane.doe@\"` missing domain). What is the exact **Validity** rate?",
       "choices": [
-        "3.0% Validity (invalid error rate)",
-        "94.0% Validity (doubled error rate)",
-        "100.0% Validity (non-null equals valid)",
-        "97.0% Validity (`2,425 / 2,500`)"
+        "3.0% Validity",
+        "94.0% Validity",
+        "100.0% Validity",
+        "97.0% Validity"
       ],
       "answerIndex": 3,
       "rationale": "Compute the schema Validity quality score: `Validity = (2,425 / 2,500) × 100 = 97.0%` of records conforming to defined email format rules.",
@@ -21788,10 +21788,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A nightly risk pipeline commits to delivering refreshed credit scores by 06:00 AM daily. Over `200` business days, the pipeline met the 06:00 AM SLA on `188` days and arrived late on `12` days. What is the **Timeliness** score?",
       "choices": [
-        "6.0% Timeliness (late delivery rate)",
-        "94.0% Timeliness (`188 / 200`)",
-        "96.0% Timeliness (used 8 late days)",
-        "88.0% Timeliness (used 24 late days)"
+        "6.0% Timeliness",
+        "94.0% Timeliness",
+        "96.0% Timeliness",
+        "88.0% Timeliness"
       ],
       "answerIndex": 1,
       "rationale": "Compute the SLA Timeliness quality score: `Timeliness = (188 / 200) × 100 = 94.0%` of scheduled deliveries arriving inside the SLA window.",
@@ -21866,10 +21866,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Auditors verify a random sample of `400` warehouse customer addresses directly against verified postal/customer confirmations and find `386` match real-world residences while `14` are outdated or wrong. What is the **Accuracy** rate?",
       "choices": [
-        "96.5% Accuracy (`386 / 400`)",
-        "3.5% Accuracy (error rate inverted)",
-        "93.0% Accuracy (doubled error count)",
-        "98.0% Accuracy (used 8 errors only)"
+        "96.5% Accuracy",
+        "3.5% Accuracy",
+        "93.0% Accuracy",
+        "98.0% Accuracy"
       ],
       "answerIndex": 0,
       "rationale": "Compute the empirical Accuracy quality score: `Accuracy = (386 / 400) × 100 = 96.5%` agreement against verified real-world ground truth.",
@@ -21944,10 +21944,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Reconciling `500` enterprise contracts between the Legal CRM and the Billing ERP reveals `485` match identically on annual contract value while `15` disagree. What is the **Consistency** score?",
       "choices": [
-        "3.0% Consistency (mismatch rate)",
-        "95.0% Consistency (used 25 errors)",
-        "98.5% Consistency (halved mismatches)",
-        "97.0% Consistency (`485 / 500`)"
+        "3.0% Consistency",
+        "95.0% Consistency",
+        "98.5% Consistency",
+        "97.0% Consistency"
       ],
       "answerIndex": 3,
       "rationale": "Compute the cross-system Consistency score: `Consistency = (485 / 500) × 100 = 97.0%` agreement across synchronized enterprise platforms.",

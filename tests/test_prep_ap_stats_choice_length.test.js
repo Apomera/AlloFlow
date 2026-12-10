@@ -29,7 +29,7 @@ const SLOW = 30_000;
 describe('AP Statistics choice-length parity', () => {
   it('keeps every key within a quarter of its longest distractor', () => {
     const pack = readPack();
-    expect(pack.items.length).toBe(240);
+    expect(pack.items.length).toBe(460); // 7a763f7390 grew the pack 240 -> 460
     pack.items.forEach((item) => {
       const { key, others } = lengths(item);
       expect(others, item.id).toHaveLength(3);

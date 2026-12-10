@@ -95,7 +95,8 @@ describe('Check My Work instant pass respects the requested form', () => {
     const { result, callGemini, handleScoreUpdate } = await check(H, question, key, work);
     expect(result.fastPath, 'a value-only match skipped the grader').toBe(false);
     expect(callGemini).toHaveBeenCalledTimes(1);
-    expect(callGemini.mock.calls[0][0]).toContain('PROBLEM: ' + question);
+    // 1f75aef80a fenced the problem in <UNTRUSTED_PROBLEM> tags.
+    expect(callGemini.mock.calls[0][0]).toContain('PROBLEM:\n<UNTRUSTED_PROBLEM>\n' + question + '\n</UNTRUSTED_PROBLEM>');
     expect(result.verdict).toBe('incorrect');
     expect(handleScoreUpdate).not.toHaveBeenCalled();
   });

@@ -1763,7 +1763,7 @@
       }],
       summary: { students: 1, files: 1, dateRange: builtRes.todayIso },
       notesPrompt: true,
-      credits: ['Informal classroom math progress check generated offline without AI.'],
+      credits: ['Informal classroom math progress check, made offline on this device.'],
     };
     try {
       var res = docxMod.buildProgressReportDocx(model, {
@@ -1908,7 +1908,7 @@
       ? pOpts.homeLanguages
       : (pOpts.bilingualLang ? [pOpts.bilingualLang] : ((state && Array.isArray(state.homeLanguages) && state.homeLanguages.length) ? state.homeLanguages : (readSharedUdlDefaults().bilingualLang ? [readSharedUdlDefaults().bilingualLang] : [])));
     var chkBiLangs = rawChkBi.map(function (c) { return String(c || '').trim().toLowerCase().split(/[-_]/)[0]; })
-      .filter(function (c, i, arr) { return /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa)$/.test(c) && arr.indexOf(c) === i; });
+      .filter(function (c, i, arr) { return /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c) && arr.indexOf(c) === i; });
     var chkBiBannerHtml = (!includeKey && chkBiLangs.length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderBilingualDirectionsHtml === 'function')
       ? window.AlloPacketHandoff.renderBilingualDirectionsHtml(chkBiLangs, 'math', { mode: 'probe' })
       : '';
@@ -2181,7 +2181,7 @@
     if (Array.isArray(result.homeLanguages)) {
       fresh.homeLanguages = result.homeLanguages
         .map(function (c) { return String(c || '').trim().toLowerCase(); })
-        .filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c); });
+        .filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c); });
     }
     if (typeof result.stationMode === 'boolean') fresh.stationMode = result.stationMode;
     if (result.title) items.push('Title: ' + result.title + (/[.!?]$/.test(result.title) ? '' : '.'));
@@ -2612,6 +2612,7 @@
     var btn = $('lit-cbm-undo');
     if (btn) btn.disabled = !litLive.undoStack.length;
   }
+  var RAN_CAUTION = 'Caution: more than 1 in 10 were named wrong, so read this score with care.';
   function currentLitLiveScore() {
     var fd = litLive.formData;
     if (!fd || !builder || typeof builder.scoreLiteracyCbmTapState !== 'function') return null;
@@ -2704,7 +2705,7 @@
     if (syncInputs) syncLitLiveToInputs(scored, !!isReset);
     if (!host) return;
     host.textContent = '';
-    var rateText = scored.rate != null ? (scored.rate + ' ' + scored.unitLabel) : 'No score (under 20 seconds)';
+    var rateText = scored.rate != null ? (scored.rate + ' ' + scored.unitLabel) : (scored.noScoreReason === 'stopped_early' ? 'No score (the grid was not finished)' : 'No score (under 20 seconds)');
     var mainLine = 'Live score: ' + rateText + ' · ' + scored.accuracyPct + '% accuracy (' + scored.correct + ' of ' + scored.attempted + ')';
     if (fd.kind === 'ORF') {
       mainLine += ' · Sub ' + scored.miscues.sub + ', Om ' + scored.miscues.om + ', Ins ' + scored.miscues.ins + ', Told ' + scored.miscues.told + ', SC ' + scored.miscues.sc;
@@ -2712,6 +2713,7 @@
       mainLine += ' · ' + scored.wordsAttempted + ' words reached · ' + (scored.wwr || 0) + ' WWR';
     }
     host.appendChild(el('span', 'count-line', mainLine + '.'));
+    if (scored.manyErrors) host.appendChild(el('span', 'hint', ' ' + RAN_CAUTION));
     if (fd.instructionalReference && fd.instructionalReference.displayText) {
       host.appendChild(el('span', 'hint', fd.instructionalReference.displayText));
     }
@@ -2911,7 +2913,7 @@
       } else if (fd.kind === 'NWF') {
         setText('lit-cbm-timer-hint', 'Start the 60-second timer when the student begins. Use Whole Word Missed, Partial CLS (tap to cycle 1 to 3 missed sounds), WWR for whole words read, or Set Last Item.');
       } else if (fd.kind === 'RAN') {
-        setText('lit-cbm-timer-hint', 'Stopwatch counts up from 00:00. Stop when the student finishes item 50. Click any missed item, or use Set Last Item (or right-click).');
+        setText('lit-cbm-timer-hint', 'Do the practice row first. If the student cannot name all five, stop and do not score this check. Then start the stopwatch, and stop it when the student finishes item 50. Click any missed item, or use Set Last Item (or right-click).');
       } else {
         setText('lit-cbm-timer-hint', 'Start the 60-second timer when the student begins. Click any missed item, or use Set Last Item (or right-click) to record the last item reached.');
       }
@@ -3087,8 +3089,8 @@
     try {
       var res = buildCurrentLitResultJson();
       var sm = res.summary;
-      var scoreText = sm.score != null ? (sm.score + ' ' + sm.unitLabel) : 'No score (under 20 seconds)';
-      setText('lit-cbm-score-preview', 'Score: ' + scoreText + ' · ' + sm.correct + ' correct of ' + sm.attempted + ' (' + sm.accuracyPct + '% accuracy)' + (sm.prorated ? ' · prorated' : '') + '.');
+      var scoreText = sm.score != null ? (sm.score + ' ' + sm.unitLabel) : (sm.noScoreReason === 'stopped_early' ? 'No score (the grid was not finished)' : 'No score (under 20 seconds)');
+      setText('lit-cbm-score-preview', 'Score: ' + scoreText + ' · ' + sm.correct + ' correct of ' + sm.attempted + ' (' + sm.accuracyPct + '% accuracy)' + (sm.prorated ? ' · prorated' : '') + '.' + (sm.manyErrors ? ' ' + RAN_CAUTION : ''));
     } catch (err) {
       setText('lit-cbm-score-preview', err && err.message === 'Enter completion seconds to score RAN.' ? err.message : '');
     }
@@ -3116,6 +3118,11 @@
       setText('lit-cbm-info', '');
     }
     setText('lit-cbm-problem', '');
+    // 2026-12-09: these five count reading errors, and only ORF uses them.
+    ['f-lit-sub', 'f-lit-om', 'f-lit-ins', 'f-lit-sc', 'f-lit-told'].forEach(function (id) {
+      var box = $(id) && $(id).closest('.field');
+      if (box) box.hidden = kind !== 'ORF';
+    });
     syncLitDocxButton();
     loadLitLiveForm(!!resetInputs);
     updateLitScorePreview();

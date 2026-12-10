@@ -45,6 +45,10 @@
     // 2026-11-17: a timed check can be paused ("Stop the check", then "Keep going"). The clock stops; the problem on screen is not counted.
     paused: 'paused; the problem on screen at each pause was set aside and not counted',
     stopped_early: 'stopped early, so there is no score',
+    // 2026-12-09: RAN stopped at a set time (packets-literacy-cbm.js).
+    ran_set_time: 'the clock stopped before the end of the grid, so the score is items named correctly per minute',
+    // 2026-12-09: a note only; the score is as counted (packet_check_builder.js ranManyErrors).
+    ran_many_errors: 'more than 1 in 10 were named wrong, so read this score with care; the score is as counted',
     no_time_limit: 'no time limit, so there is no score per minute',
     too_fast: 'finished in under 20 seconds, so there is no score',
     score_unreadable: 'the score line in the file could not be read',
@@ -1518,9 +1522,9 @@
 
     var groupLinks = [];
     if (srList.length || srModes.length) {
-      if (srList.length) groupLinks.push(navButton('Practice group missed symbols in Symbol Runner', 'packets-symbol-runner.html#rehearse=' + encodeURIComponent(srList.join(','))));
+      if (srList.length) groupLinks.push(navButton('Practice group missed symbols in Quick Naming', 'packets-symbol-runner.html#rehearse=' + encodeURIComponent(srList.join(','))));
       srModes.forEach(function (modeId) {
-        groupLinks.push(navButton('Practice group ' + srModeLabel(modeId) + ' in Symbol Runner', 'packets-symbol-runner.html#mode=' + encodeURIComponent(modeId)));
+        groupLinks.push(navButton('Practice group ' + srModeLabel(modeId) + ' in Quick Naming', 'packets-symbol-runner.html#mode=' + encodeURIComponent(modeId)));
       });
     }
     if (groupVocabAll.length) {
@@ -1530,7 +1534,7 @@
       groupLinks.push(navButton(groupVocabLabel, 'packets-vocab.html#rehearse=' + encodeURIComponent(groupVocabAll.join(','))));
     }
     if (wsList.length) {
-      groupLinks.push(navButton('Practice group missed words in Word Sounds', 'packets-make.html#rehearse=' + encodeURIComponent(wsList.join(','))));
+      groupLinks.push(navButton('Practice group missed words in Phonics & Sounds', 'packets-make.html#rehearse=' + encodeURIComponent(wsList.join(','))));
     }
     var groupWordCards = mergeWordLists(groupVocabAll, wsList, 24);
     if (groupWordCards.length) {
@@ -1546,14 +1550,14 @@
       // 2026-11-17: the maker's own name ("Make math fact practice"), not "Math Facts".
       groupLinks.push(navButton('Practice group missed facts in Math fact practice', mathGroupHref));
       var gMental = mentalMathFlags(mathList);
-      if (gMental.make10) groupLinks.push(navButton('Practice group make-10 partners in Symbol Runner', 'packets-symbol-runner.html#mode=math_make_10'));
-      if (gMental.doubles) groupLinks.push(navButton('Practice group doubles facts in Symbol Runner', 'packets-symbol-runner.html#mode=math_doubles'));
-      if (gMental.mult2510) groupLinks.push(navButton('Practice group 2s, 5s, and 10s in Symbol Runner', 'packets-symbol-runner.html#mode=math_mult_2_5_10'));
-      if (gMental.squares) groupLinks.push(navButton('Practice group multiplication squares in Symbol Runner', 'packets-symbol-runner.html#mode=math_squares'));
+      if (gMental.make10) groupLinks.push(navButton('Practice group make-10 partners in Quick Naming', 'packets-symbol-runner.html#mode=math_make_10'));
+      if (gMental.doubles) groupLinks.push(navButton('Practice group doubles facts in Quick Naming', 'packets-symbol-runner.html#mode=math_doubles'));
+      if (gMental.mult2510) groupLinks.push(navButton('Practice group 2s, 5s, and 10s in Quick Naming', 'packets-symbol-runner.html#mode=math_mult_2_5_10'));
+      if (gMental.squares) groupLinks.push(navButton('Practice group multiplication squares in Quick Naming', 'packets-symbol-runner.html#mode=math_squares'));
     }
     if (hasQd || hasMn) {
-      if (hasQd) groupLinks.push(navButton('Practice group number comparison in Symbol Runner', 'packets-symbol-runner.html#mode=number_size_stroop'));
-      if (hasMn) groupLinks.push(navButton('Practice group teen and decade numbers in Symbol Runner', 'packets-symbol-runner.html#mode=digits_teen_decade'));
+      if (hasQd) groupLinks.push(navButton('Practice group number comparison in Quick Naming', 'packets-symbol-runner.html#mode=number_size_stroop'));
+      if (hasMn) groupLinks.push(navButton('Practice group teen and decade numbers in Quick Naming', 'packets-symbol-runner.html#mode=digits_teen_decade'));
     }
     if (hasManip) groupLinks.push(navButton('Practice group missed items in Visual Math Manipulatives', 'packets-manipulatives.html'));
     if (hasStem) groupLinks.push(navButton('Practice group missed items in STEM Labs', 'packets-stem-lab.html'));
@@ -1795,8 +1799,8 @@
     function makePracticeBtn(groupLabel, acts, words, studentCodes) {
       var fallbackHref = 'packets-make.html#activities=' + encodeURIComponent(acts.join(','))
         + (words && words.length ? '&rehearse=' + encodeURIComponent(words.slice(0, 20).join(',')) : '');
-      var link = navButton('Make Word Sounds packet', fallbackHref);
-      link.setAttribute('aria-label', 'Make Word Sounds packet for ' + groupLabel);
+      var link = navButton('Make phonics and sound practice', fallbackHref);
+      link.setAttribute('aria-label', 'Make phonics and sound practice for ' + groupLabel);
       link.addEventListener('click', function (ev) {
         var handoff = window.AlloPacketHandoff;
         if (link.getAttribute('data-plain-link') === '1') return;
@@ -1845,8 +1849,8 @@
 
     if (catStudents) {
       renderAdaptiveSection(
-        'Word Reading CAT — Small-group decoding stations',
-        'Grouped by each student\'s latest Word Reading CAT next decoding step (Steps 1–8, separate from MTSS support tiers). Informal grouping from these files only — no published scores.',
+        'Word Reading Check — Small-group decoding stations',
+        'Grouped by each student\'s latest Word Reading Check next decoding step (Steps 1–8, separate from MTSS support tiers). Informal grouping from these files only — no published scores.',
         catBuckets,
         CAT_TIER_GROUPS,
         'data-group-cat-skills'
@@ -2931,6 +2935,8 @@
     var u = String(series.unit || series.unitName || '').toLowerCase();
     var k = String(series.key || '').toLowerCase();
     var nm = String(series.name || '');
+    // 2026-12-09: RAN stopped at a set time is scored in items per minute, so higher is better.
+    if (m === 'cbm_ran_ipm' || u === 'items_per_min') return false;
     return m === 'cbm_ran_sec'
       || m === 'ran'
       || u === 'seconds'
@@ -3490,7 +3496,7 @@
     var foldBody = el('div', 'paper-fold-body');
     add(fold, add(el('summary'), title), foldBody);
     add(box, fold);
-    add(foldBody, el('p', 'hint', 'For a check given on paper, such as a printed Math Check or printed CBM-Maze probe. A paper score is kept apart from the scores in the files: it has its own row in the table and its own mark on the chart, labeled "paper", and it is never averaged with them.'));
+    add(foldBody, el('p', 'hint', 'For a check given on paper, such as a printed Math Check or a printed CBM-Maze check. A paper score is kept apart from the scores in the files: it has its own row in the table and its own mark on the chart, labeled "paper", and it is never averaged with them.'));
     var checksHere = seriesList.filter(function (s) { return s.kind === 'check' || s.kind === 'paper'; });
     var field = function (labelText, input, id) {
       input.id = id;
@@ -3772,6 +3778,7 @@
   var FAMILY_LANG_SHORT = {
     es: 'Spanish', fr: 'French', zh: 'Chinese', ar: 'Arabic', vi: 'Vietnamese',
     pt: 'Portuguese', so: 'Somali', ht: 'Haitian Creole', sw: 'Swahili', fa: 'Farsi / Dari',
+    ln: 'Lingala', rw: 'Kinyarwanda', rn: 'Kirundi', ps: 'Pashto',
   };
   function learnerFamilyButtonLabel(code) {
     var c = String(code || '').trim().toLowerCase();
@@ -3916,7 +3923,7 @@
     });
     famBtn.addEventListener('click', function () {
       var curCode = String(($('f-report-lang') && $('f-report-lang').value) || '').trim().toLowerCase();
-      var isRtl = curCode === 'ar' || curCode === 'fa';
+      var isRtl = curCode === 'ar' || curCode === 'fa' || curCode === 'ps';
       var langLabel = (curCode && own(FAMILY_LANG_SHORT, curCode)) ? (' (' + FAMILY_LANG_SHORT[curCode] + ')') : '';
       copyViaBar(
         famBtn,
@@ -4178,7 +4185,7 @@
           var scriptHref = canLink ? reader.dynamicMakerLink(sw, bridgeL1 ? { script: true, l1: bridgeL1 } : { script: true }) : '';
           var linkRow = el('span', 'dynamic-workon-links no-print');
           if (makeHref) {
-            var goLink = navButton('Practice /' + sw.sound + '/ (Dynamic practice)', makeHref);
+            var goLink = navButton('Practice /' + sw.sound + '/ (Dynamic check)', makeHref);
             goLink.className += ' dynamic-practice-link';
             goLink.setAttribute('data-practice-sound', sw.sound);
             add(linkRow, goLink);
@@ -4590,9 +4597,9 @@
     }
     var learnerLinks = [];
     if (srMissed.length || srModes.length) {
-      if (srMissed.length) learnerLinks.push(navButton('Practice missed symbols in Symbol Runner', 'packets-symbol-runner.html#rehearse=' + encodeURIComponent(srMissed.join(','))));
+      if (srMissed.length) learnerLinks.push(navButton('Practice missed symbols in Quick Naming', 'packets-symbol-runner.html#rehearse=' + encodeURIComponent(srMissed.join(','))));
       srModes.forEach(function (modeId) {
-        learnerLinks.push(navButton('Practice ' + srModeLabel(modeId) + ' in Symbol Runner', 'packets-symbol-runner.html#mode=' + encodeURIComponent(modeId)));
+        learnerLinks.push(navButton('Practice ' + srModeLabel(modeId) + ' in Quick Naming', 'packets-symbol-runner.html#mode=' + encodeURIComponent(modeId)));
       });
     }
     var learnerVocabAll = mergeWordLists(vocabMissed, mazeMissed, 12);
@@ -4603,7 +4610,7 @@
       learnerLinks.push(navButton(learnerVocabLabel, 'packets-vocab.html#rehearse=' + encodeURIComponent(learnerVocabAll.join(','))));
     }
     if (wsMissed.length) {
-      learnerLinks.push(navButton('Practice missed words in Word Sounds', 'packets-make.html#rehearse=' + encodeURIComponent(wsMissed.join(','))));
+      learnerLinks.push(navButton('Practice missed words in Phonics & Sounds', 'packets-make.html#rehearse=' + encodeURIComponent(wsMissed.join(','))));
     }
     var learnerWordCards = mergeWordLists(learnerVocabAll, wsMissed, 24);
     if (learnerWordCards.length) {
@@ -4614,14 +4621,14 @@
       var mathTarget = 'packets-math-practice.html#rehearse=' + encodeURIComponent(mathPracticeTargets.join(',')) + (mathKnown.length >= 3 ? '&known=' + encodeURIComponent(mathKnown.join(',')) : '');
       learnerLinks.push(navButton('Practice missed facts in Math fact practice', mathTarget));
       var lMental = mentalMathFlags(mathPracticeTargets);
-      if (lMental.make10) learnerLinks.push(navButton('Practice make-10 partners in Symbol Runner', 'packets-symbol-runner.html#mode=math_make_10'));
-      if (lMental.doubles) learnerLinks.push(navButton('Practice doubles facts in Symbol Runner', 'packets-symbol-runner.html#mode=math_doubles'));
-      if (lMental.mult2510) learnerLinks.push(navButton('Practice 2s, 5s, and 10s in Symbol Runner', 'packets-symbol-runner.html#mode=math_mult_2_5_10'));
-      if (lMental.squares) learnerLinks.push(navButton('Practice multiplication squares in Symbol Runner', 'packets-symbol-runner.html#mode=math_squares'));
+      if (lMental.make10) learnerLinks.push(navButton('Practice make-10 partners in Quick Naming', 'packets-symbol-runner.html#mode=math_make_10'));
+      if (lMental.doubles) learnerLinks.push(navButton('Practice doubles facts in Quick Naming', 'packets-symbol-runner.html#mode=math_doubles'));
+      if (lMental.mult2510) learnerLinks.push(navButton('Practice 2s, 5s, and 10s in Quick Naming', 'packets-symbol-runner.html#mode=math_mult_2_5_10'));
+      if (lMental.squares) learnerLinks.push(navButton('Practice multiplication squares in Quick Naming', 'packets-symbol-runner.html#mode=math_squares'));
     }
     if (qdMissedCount || mnMissedCount) {
-      if (qdMissedCount) learnerLinks.push(navButton('Practice number comparison in Symbol Runner', 'packets-symbol-runner.html#mode=number_size_stroop'));
-      if (mnMissedCount) learnerLinks.push(navButton('Practice teen and decade numbers in Symbol Runner', 'packets-symbol-runner.html#mode=digits_teen_decade'));
+      if (qdMissedCount) learnerLinks.push(navButton('Practice number comparison in Quick Naming', 'packets-symbol-runner.html#mode=number_size_stroop'));
+      if (mnMissedCount) learnerLinks.push(navButton('Practice teen and decade numbers in Quick Naming', 'packets-symbol-runner.html#mode=digits_teen_decade'));
     }
     if (manipMissedCount) learnerLinks.push(navButton('Practice missed items in Visual Math Manipulatives', 'packets-manipulatives.html'));
     if (stemMissedCount) learnerLinks.push(navButton('Practice missed items in STEM Labs', 'packets-stem-lab.html'));
@@ -4643,10 +4650,10 @@
         return link;
       };
       if (learnerFollowup.targets.cbm_nwf && !wsMissed.length) {
-        learnerLinks.push(followupLink('Practice CVC blending and sound mapping in Word Sounds', learnerFollowup.targets.cbm_nwf, 'packets-make.html'));
+        learnerLinks.push(followupLink('Practice CVC blending and sound mapping in Phonics & Sounds', learnerFollowup.targets.cbm_nwf, 'packets-make.html'));
       }
       if (learnerFollowup.targets.cbm_lnf_ran && !srMissed.length && !srModes.length) {
-        learnerLinks.push(followupLink('Practice ' + learnerFollowup.targets.cbm_lnf_ran.name + ' in Symbol Runner', learnerFollowup.targets.cbm_lnf_ran, 'packets-symbol-runner.html'));
+        learnerLinks.push(followupLink('Practice ' + learnerFollowup.targets.cbm_lnf_ran.name + ' in Quick Naming', learnerFollowup.targets.cbm_lnf_ran, 'packets-symbol-runner.html'));
       }
       if (learnerFollowup.targets.cbm_orf) {
         learnerLinks.push(followupLink('Practice repeated reading in Read-Along', learnerFollowup.targets.cbm_orf, 'packets-read-along.html'));
@@ -4655,7 +4662,7 @@
         learnerLinks.push(followupLink('Practice CBM-Maze (Form ' + learnerFollowup.targets.cbm_maze.recommendedForm + ')', learnerFollowup.targets.cbm_maze, 'packets-maze.html'));
       }
       if (learnerFollowup.targets.word_reading_cat) {
-        learnerLinks.push(followupLink('Next Word Reading CAT (' + learnerFollowup.targets.word_reading_cat.recommendedPoolLabel + ')', learnerFollowup.targets.word_reading_cat, 'packets-cat.html'));
+        learnerLinks.push(followupLink('Next Word Reading Check (' + learnerFollowup.targets.word_reading_cat.recommendedPoolLabel + ')', learnerFollowup.targets.word_reading_cat, 'packets-cat.html'));
       }
       if (learnerFollowup.targets.sound_check) {
         learnerLinks.push(followupLink('Next Sound Skills Check (Form ' + learnerFollowup.targets.sound_check.recommendedForm + ')', learnerFollowup.targets.sound_check, 'packets-sound-check.html'));
@@ -5325,6 +5332,10 @@
     ht: { dir: 'ltr', heading: 'Family Summary / Rezime pou fanmi an', aboutLabel: 'Sa rezime sa a montre: ', aboutText: 'Li montre pratik resan nan klas la ak ti verifikasyon kout. Se yon ap\u00e8si pou gide sip\u00f2 a, se pa yon n\u00f2t ni yon etik\u00e8t.', celebrateText: 'Felisite es\u00e8 yo, pasyans la, ak chak ti pa ki f\u00e8t pi devan.', supportsLabel: 'Zouti sip\u00f2 ki te itilize pandan pratik la: ', workedExampleNote: 'Te gade egzanp ki rezoud etap pa etap pandan pratik la (nan pratik s\u00e8lman, pa nan verifikasyon yo).' },
     sw: { dir: 'ltr', heading: 'Family Summary / Muhtasari kwa familia', aboutLabel: 'Muhtasari huu unaonyesha nini: ', aboutText: 'Unaonyesha mazoezi ya hivi karibuni darasani na ukaguzi mfupi. Ni picha ya kusaidia mwongozo wa kujifunza, si alama wala lebo.', celebrateText: 'Pongeza majaribio, uvumilivu, na kila hatua thabiti ya kusonga mbele.', supportsLabel: 'Vifaa vya msaada vilivyotumika wakati wa mazoezi: ', workedExampleNote: 'Alitumia mifano iliyofafanuliwa hatua kwa hatua wakati wa mazoezi (mazoezi pekee, si kwenye ukaguzi).' },
     fa: { dir: 'rtl', heading: '\u062e\u0644\u0627\u0635\u0647 \u0628\u0631\u0627\u06cc \u062e\u0627\u0646\u0648\u0627\u062f\u0647', aboutLabel: '\u0627\u06cc\u0646 \u062e\u0644\u0627\u0635\u0647 \u0686\u0647 \u0646\u0634\u0627\u0646 \u0645\u06cc\u200c\u062f\u0647\u062f: ', aboutText: '\u062a\u0645\u0631\u06cc\u0646\u200c\u0647\u0627\u06cc \u0627\u062e\u06cc\u0631 \u06a9\u0644\u0627\u0633 \u0648 \u0628\u0631\u0631\u0633\u06cc\u200c\u0647\u0627\u06cc \u06a9\u0648\u062a\u0627\u0647 \u0631\u0627 \u0646\u0634\u0627\u0646 \u0645\u06cc\u200c\u062f\u0647\u062f. \u0627\u06cc\u0646 \u06cc\u06a9 \u0646\u0645\u0627\u06cc \u0644\u062d\u0638\u0647\u200c\u0627\u06cc \u0628\u0631\u0627\u06cc \u0631\u0627\u0647\u0646\u0645\u0627\u06cc\u06cc \u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u0627\u0633\u062a\u060c \u0646\u0647 \u0646\u0645\u0631\u0647 \u06cc\u0627 \u0628\u0631\u0686\u0633\u0628.', celebrateText: '\u062a\u0644\u0627\u0634\u060c \u0635\u0628\u0631 \u0648 \u0647\u0631 \u06af\u0627\u0645 \u067e\u06cc\u0648\u0633\u062a\u0647 \u0628\u0647 \u062c\u0644\u0648 \u0631\u0627 \u062a\u062d\u0633\u06cc\u0646 \u06a9\u0646\u06cc\u062f.', supportsLabel: '\u0627\u0628\u0632\u0627\u0631\u0647\u0627\u06cc \u06a9\u0645\u06a9\u06cc \u0627\u0633\u062a\u0641\u0627\u062f\u0647\u200c\u0634\u062f\u0647 \u062f\u0631 \u062a\u0645\u0631\u06cc\u0646: ', workedExampleNote: '\u0627\u0632 \u0646\u0645\u0648\u0646\u0647\u200c\u0647\u0627\u06cc \u062d\u0644\u200c\u0634\u062f\u0647 \u06af\u0627\u0645\u200c\u0628\u0647\u200c\u06af\u0627\u0645 \u062f\u0631 \u062a\u0645\u0631\u06cc\u0646 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u0634\u062f (\u0641\u0642\u0637 \u062f\u0631 \u062a\u0645\u0631\u06cc\u0646\u060c \u0646\u0647 \u062f\u0631 \u0628\u0631\u0631\u0633\u06cc\u200c\u0647\u0627).' },
+    ln: { dir: 'ltr', heading: 'Family Summary / Lisolo na mokuse mpo na libota', aboutLabel: 'Oyo lisolo oyo na mokuse ezali kolakisa: ', aboutText: 'Ezali kolakisa mosala ya komesana oyo esalemaki na kelasi mik\u0254l\u0254 oyo eleki mpe botali ya mokuse. Ezali lokola f\u0254t\u0254 ya lelo mpo na kosalisa ndenge ya kopesa lisungi; ezali noti te mpe elembo ya kotya na mwana te.', celebrateText: 'Kumis\u00e1 komeka na ye, motema molai na ye, mpe litambe mokomoko oyo azali kosala mpo na kokende liboso.', supportsLabel: 'Bisaleli ya lisungi oyo esalisaki na nt\u00e1ngo ya komesana: ', workedExampleNote: 'Asalelaki bandakisa oyo esalami litambe na litambe na nt\u00e1ngo ya komesana (kaka na komesana, na botali te).' },
+    rw: { dir: 'ltr', heading: 'Family Summary / Incamake igenewe umuryango', aboutLabel: 'Icyo iyi ncamake yerekana: ', aboutText: 'Yerekana imyitozo iherutse gukorerwa mu ishuri n\'amagenzura magufi. Ni ifoto y\'uko ibintu bimeze ubu, igamije kuyobora ubufasha; si amanota kandi si ikirango cy\'umwana.', celebrateText: 'Shimira umwana ku bwo kugerageza, kwihangana, na buri ntambwe ihamye ateye imbere.', supportsLabel: 'Ubufasha bwamufashije mu myitozo: ', workedExampleNote: 'Yakoresheje ingero zisobanuye intambwe ku yindi mu gihe cy\'imyitozo (mu myitozo gusa, si mu igenzura).' },
+    rn: { dir: 'ltr', heading: 'Family Summary / Incamake yagenewe umuryango', aboutLabel: 'Ico iyi ncamake yerekana: ', aboutText: 'Yerekana imyimenyerezo iheruka gukorerwa mw\'ishure n\'amasuzuma matoyi. Ni ifoto y\'ingene ibintu vyifashe ubu, igamije kuyobora imfashanyo; si amanota kandi si ikiranga c\'umwana.', celebrateText: 'Shimira umwana kubera kugerageza, ukwihangana, n\'intambwe yose ihamye atera imbere.', supportsLabel: 'Imfashanyo zamufashije mu myimenyerezo: ', workedExampleNote: 'Yakoresheje uturorero dusobanuye intambwe ku yindi mu gihe c\'imyimenyerezo (mu myimenyerezo gusa, si mu masuzuma).' },
+    ps: { dir: 'rtl', heading: '\u062f \u06a9\u0648\u0631\u0646\u06cd \u0644\u067e\u0627\u0631\u0647 \u0644\u0646\u0689\u06cc\u0632', aboutLabel: '\u062f\u0627 \u0644\u0646\u0689\u06cc\u0632 \u0685\u0647 \u069a\u064a\u064a: ', aboutText: '\u062f\u0627 \u067e\u0647 \u067c\u0648\u0644\u06ab\u064a \u06a9\u06d0 \u0648\u0631\u0648\u0633\u062a\u064a \u062a\u0645\u0631\u06cc\u0646\u0648\u0646\u0647 \u0627\u0648 \u0644\u0646\u0689\u06d0 \u06a9\u062a\u0646\u06d0 \u069a\u064a\u064a. \u062f\u0627 \u062f \u0647\u0645\u062f\u06d0 \u0634\u06d0\u0628\u06d0 \u06cc\u0648 \u0627\u0646\u0681\u0648\u0631 \u062f\u06cc \u0686\u06d0 \u062f \u0645\u0631\u0633\u062a\u06d0 \u0644\u067e\u0627\u0631\u0647 \u0644\u0627\u0631 \u0648\u069a\u064a\u064a\u060c \u0646\u0647 \u0646\u0645\u0631\u0647 \u062f\u0647 \u0627\u0648 \u0646\u0647 \u067c\u0627\u067e\u0647.', celebrateText: '\u0647\u0685\u0647\u060c \u0635\u0628\u0631 \u0627\u0648 \u0645\u062e \u062a\u0647 \u0647\u0631 \u0645\u0646\u0638\u0645 \u06ab\u0627\u0645 \u0648\u0633\u062a\u0627\u06cc\u0626.', supportsLabel: '\u062f \u0632\u062f\u0647 \u06a9\u0693\u06d0 \u0645\u0631\u0633\u062a\u0646\u062f\u0648\u06cc\u0647 \u0648\u0633\u0627\u06cc\u0644 \u0686\u06d0 \u067e\u0647 \u062a\u0645\u0631\u06cc\u0646 \u06a9\u06d0 \u06cc\u06d0 \u0645\u0631\u0633\u062a\u0647 \u0648\u06a9\u0693\u0647: ', workedExampleNote: '\u062f \u062a\u0645\u0631\u06cc\u0646 \u067e\u0631 \u0645\u0647\u0627\u0644 \u06cc\u06d0 \u06ab\u0627\u0645 \u067e\u0647 \u06ab\u0627\u0645 \u062d\u0644 \u0634\u0648\u064a \u0645\u062b\u0627\u0644\u0648\u0646\u0647 \u0648\u06a9\u0627\u0631\u0648\u0644 (\u06cc\u0648\u0627\u0632\u06d0 \u067e\u0647 \u062a\u0645\u0631\u06cc\u0646 \u06a9\u06d0\u060c \u0646\u0647 \u067e\u0647 \u06a9\u062a\u0646\u0648 \u06a9\u06d0).' },
   };
   function collectPreviewStudySupports() {
     var empty = { labels: [], hasWorkedExample: false };
@@ -6171,6 +6182,7 @@
         es: 'Spanish (es)', fr: 'French (fr)', zh: 'Chinese (zh)', ar: 'Arabic (ar)',
         vi: 'Vietnamese (vi)', pt: 'Portuguese (pt)', so: 'Somali (so)',
         ht: 'Haitian Creole (ht)', sw: 'Swahili (sw)', fa: 'Farsi / Dari (fa)',
+        ln: 'Lingala (ln)', rw: 'Kinyarwanda (rw)', rn: 'Kirundi (rn)', ps: 'Pashto (ps)',
       };
       var familyLangLabel = eo.familyLang ? (FAMILY_LANG_NAMES[eo.familyLang] || eo.familyLang) : 'English only';
       var prod = productName();

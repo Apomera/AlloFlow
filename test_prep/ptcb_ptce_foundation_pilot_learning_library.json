@@ -5625,28 +5625,44 @@
       "chapterId": "ptce-ch-01",
       "sectionId": "ptce-ch-01-sec-05",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "Top-200 Drug Stems, NTI Alerts & USP Storage Temperature Ladder",
+      "textFallbackTitle": true,
+      "description": "Reference chart showing core PTCE drug stems (-pril, -sartan, -olol, -statin, -prazole), Narrow Therapeutic Index watchlist, food-drug interactions, and USP Freezer (-25 to -10 C), Refrigerator (2 to 8 C), and Room Temperature (20 to 25 C) ranges.\nKey takeaways:\nNever crush Enteric-Coated (EC) or Extended-Release (ER/XR) dosage forms, and keep SL nitroglycerin in original amber glass.\nUnopened insulin and vaccines require 2–8°C refrigeration (never frozen), while clarithromycin suspension stays at room temperature.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "ptce-diag-02",
       "chapterId": "ptce-ch-02",
       "sectionId": "ptce-ch-02-sec-02",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "Federal Controlled Substance Controls, DEA Checksum & USP Chapters",
+      "textFallbackTitle": true,
+      "description": "Federal pharmacy compliance grid covering CSA Schedules I-V refill rules, the DEA 7-digit checksum formula, DEA Forms 222/106/41/224, CMEA pseudoephedrine limits (3.6 g/day, 9 g/30d), and USP <795>/<797>/<800>.\nKey takeaways:\nSchedule II prescriptions allow zero refills and require exact biennial counts; C-III/IV cap at 5 refills within 6 months.\nDEA checksum adds odd digits plus twice even digits; non-HD sterile rooms stay positive pressure while HD rooms stay negative.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "ptce-diag-03",
       "chapterId": "ptce-ch-03",
       "sectionId": "ptce-ch-03-sec-03",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "USP <797> Cleanroom Cascade, Garbing Sequence & High-Alert Defenses",
+      "textFallbackTitle": true,
+      "description": "Diagram of the USP <797> positive-pressure cleanroom cascade (ISO 8 Ante → ISO 7 Buffer → ISO 5 PEC), 7-step dirtiest-to-cleanest garbing sequence, and ISMP safety checks.\nKey takeaways:\nDon sterile garb strictly from dirtiest to cleanest (shoe covers first, sterile gloves last) and sanitize gloves routinely with sterile 70% IPA.\nWork at least 6 inches inside ISO Class 5 First Air and never block HEPA airflow upstream of critical sites.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "ptce-diag-04",
       "chapterId": "ptce-ch-04",
       "sectionId": "ptce-ch-04-sec-03",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "PTCE Pharmaceutical Calculation Toolkit: Alligation, IV Flow & NDC",
+      "textFallbackTitle": true,
+      "description": "Calculation toolkit showing the Alligation Alternate cross diagram, C1V1=C2V2 dilution, IV mL/hr and gtt/min formulas, Clark and Young pediatric rules, DAW 0/1/2 codes, and 5-4-2 NDC zero-padding.\nKey takeaways:\nAlways cross diagonally in Alligation Alternate and convert hours to MINUTES in gravity gtt/min calculations.\nConvert 10-digit package NDCs to 11-digit 5-4-2 HIPAA billing format by adding a single LEADING zero to the short segment.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     }
   ],
   "quickReference": [
@@ -5739,7 +5755,30 @@
         "https://www.ptcb.org/guidebook/ptce-content-outline",
         "https://www.ptcb.org/credentials/certified-pharmacy-technician",
         "https://www.fda.gov/drugs/medication-errors-related-cder-regulated-drug-products/fda-and-ismp-lists-look-alike-drug-names-recommended-tall-man-letters"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "narrow therapeutic index (nti)",
+          "narrow therapeutic index",
+          "nti"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ptce-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ptce-ch-01",
+            "chapterTitle": "Domain 1: Medications (Top-200, Classes, NTI, Interactions & Storage)",
+            "domainId": "ptce-d1-medications",
+            "sectionId": "ptce-ch-01-sec-04",
+            "sectionHeading": "1.4 Narrow Therapeutic Index (NTI) Drugs, Boxed Warnings & Interactions",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "id": "ptce-gl-02",
@@ -5775,7 +5814,30 @@
         "https://www.ptcb.org/guidebook/ptce-content-outline",
         "https://www.ptcb.org/credentials/certified-pharmacy-technician",
         "https://www.fda.gov/drugs/medication-errors-related-cder-regulated-drug-products/fda-and-ismp-lists-look-alike-drug-names-recommended-tall-man-letters"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "extended-release (er/xr/sr)",
+          "extended-release",
+          "er/xr/sr"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ptce-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ptce-ch-01",
+            "chapterTitle": "Domain 1: Medications (Top-200, Classes, NTI, Interactions & Storage)",
+            "domainId": "ptce-d1-medications",
+            "sectionId": "ptce-ch-01-sec-05",
+            "sectionHeading": "1.5 Dosage Forms, Routes, Stability, Reconstitution & LASA Pairs",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ptce-gl-05",
@@ -5811,7 +5873,28 @@
         "https://www.ptcb.org/guidebook/ptce-content-outline",
         "https://www.ptcb.org/credentials/certified-pharmacy-technician",
         "https://www.fda.gov/drugs/medication-errors-related-cder-regulated-drug-products/fda-and-ismp-lists-look-alike-drug-names-recommended-tall-man-letters"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "reconstitution"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ptce-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ptce-ch-01",
+            "chapterTitle": "Domain 1: Medications (Top-200, Classes, NTI, Interactions & Storage)",
+            "domainId": "ptce-d1-medications",
+            "sectionId": "ptce-ch-01-sec-05",
+            "sectionHeading": "1.5 Dosage Forms, Routes, Stability, Reconstitution & LASA Pairs",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ptce-gl-08",
@@ -5835,7 +5918,30 @@
         "https://www.ptcb.org/guidebook/ptce-content-outline",
         "https://www.deadiversion.usdoj.gov/schedules/schedules.html",
         "https://www.usp.org/compounding/general-chapter-797"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "controlled substances act (csa)",
+          "controlled substances act",
+          "csa"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ptce-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ptce-ch-02",
+            "chapterTitle": "Domain 2: Federal Requirements (CSA, DEA, OBRA '90, CMEA, FDA Recalls & USP)",
+            "domainId": "ptce-d2-federal-requirements",
+            "sectionId": "ptce-ch-02-sec-01",
+            "sectionHeading": "2.1 Controlled Substances Act (CSA) Schedules I–V, Refills & Inventory",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ptce-gl-10",
@@ -5871,7 +5977,28 @@
         "https://www.ptcb.org/guidebook/ptce-content-outline",
         "https://www.deadiversion.usdoj.gov/schedules/schedules.html",
         "https://www.usp.org/compounding/general-chapter-797"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dea form 106"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ptce-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ptce-ch-02",
+            "chapterTitle": "Domain 2: Federal Requirements (CSA, DEA, OBRA '90, CMEA, FDA Recalls & USP)",
+            "domainId": "ptce-d2-federal-requirements",
+            "sectionId": "ptce-ch-02-sec-02",
+            "sectionHeading": "2.2 DEA Number Validation Checksum, Forms 222/106/41 & CSOS",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ptce-gl-13",
@@ -5883,7 +6010,28 @@
         "https://www.ptcb.org/guidebook/ptce-content-outline",
         "https://www.deadiversion.usdoj.gov/schedules/schedules.html",
         "https://www.usp.org/compounding/general-chapter-797"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dea form 41"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ptce-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ptce-ch-02",
+            "chapterTitle": "Domain 2: Federal Requirements (CSA, DEA, OBRA '90, CMEA, FDA Recalls & USP)",
+            "domainId": "ptce-d2-federal-requirements",
+            "sectionId": "ptce-ch-02-sec-02",
+            "sectionHeading": "2.2 DEA Number Validation Checksum, Forms 222/106/41 & CSOS",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ptce-gl-14",
@@ -5895,7 +6043,28 @@
         "https://www.ptcb.org/guidebook/ptce-content-outline",
         "https://www.deadiversion.usdoj.gov/schedules/schedules.html",
         "https://www.usp.org/compounding/general-chapter-797"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "obra '90"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ptce-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ptce-ch-02",
+            "chapterTitle": "Domain 2: Federal Requirements (CSA, DEA, OBRA '90, CMEA, FDA Recalls & USP)",
+            "domainId": "ptce-d2-federal-requirements",
+            "sectionId": "ptce-ch-02-sec-03",
+            "sectionHeading": "2.3 OBRA '90 Counseling, CMEA Pseudoephedrine Caps & HIPAA",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ptce-gl-15",
@@ -5944,7 +6113,28 @@
         "https://www.ismp.org/recommendations/high-alert-medications-community-ambulatory-list",
         "https://www.fda.gov/drugs/medication-errors-related-cder-regulated-drug-products/fda-and-ismp-lists-look-alike-drug-names-recommended-tall-man-letters",
         "https://www.usp.org/compounding/general-chapter-797"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ismp high-alert medications"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ptce-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ptce-ch-03",
+            "chapterTitle": "Domain 3: Patient Safety & Quality Assurance (ISMP, Tall Man, Sterile/Non-Sterile QA)",
+            "domainId": "ptce-d3-patient-safety-qa",
+            "sectionId": "ptce-ch-03-sec-01",
+            "sectionHeading": "3.1 ISMP High-Alert Medications & Tall Man Lettering",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ptce-gl-19",
@@ -5957,7 +6147,28 @@
         "https://www.ismp.org/recommendations/high-alert-medications-community-ambulatory-list",
         "https://www.fda.gov/drugs/medication-errors-related-cder-regulated-drug-products/fda-and-ismp-lists-look-alike-drug-names-recommended-tall-man-letters",
         "https://www.usp.org/compounding/general-chapter-797"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tall man lettering"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ptce-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ptce-ch-03",
+            "chapterTitle": "Domain 3: Patient Safety & Quality Assurance (ISMP, Tall Man, Sterile/Non-Sterile QA)",
+            "domainId": "ptce-d3-patient-safety-qa",
+            "sectionId": "ptce-ch-03-sec-01",
+            "sectionHeading": "3.1 ISMP High-Alert Medications & Tall Man Lettering",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ptce-gl-20",
@@ -5983,7 +6194,28 @@
         "https://www.ismp.org/recommendations/high-alert-medications-community-ambulatory-list",
         "https://www.fda.gov/drugs/medication-errors-related-cder-regulated-drug-products/fda-and-ismp-lists-look-alike-drug-names-recommended-tall-man-letters",
         "https://www.usp.org/compounding/general-chapter-797"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "coring"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ptce-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ptce-ch-03",
+            "chapterTitle": "Domain 3: Patient Safety & Quality Assurance (ISMP, Tall Man, Sterile/Non-Sterile QA)",
+            "domainId": "ptce-d3-patient-safety-qa",
+            "sectionId": "ptce-ch-03-sec-03",
+            "sectionHeading": "3.3 Sterile Compounding Aseptic Technique, ISO Classes & Garbing Order",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ptce-gl-22",
@@ -5996,7 +6228,28 @@
         "https://www.ismp.org/recommendations/high-alert-medications-community-ambulatory-list",
         "https://www.fda.gov/drugs/medication-errors-related-cder-regulated-drug-products/fda-and-ismp-lists-look-alike-drug-names-recommended-tall-man-letters",
         "https://www.usp.org/compounding/general-chapter-797"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "geometric dilution"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ptce-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ptce-ch-03",
+            "chapterTitle": "Domain 3: Patient Safety & Quality Assurance (ISMP, Tall Man, Sterile/Non-Sterile QA)",
+            "domainId": "ptce-d3-patient-safety-qa",
+            "sectionId": "ptce-ch-03-sec-04",
+            "sectionHeading": "3.4 Non-Sterile Compounding Equipment, Geometric Dilution & BUDs",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ptce-gl-23",
@@ -6009,7 +6262,28 @@
         "https://www.ismp.org/recommendations/high-alert-medications-community-ambulatory-list",
         "https://www.fda.gov/drugs/medication-errors-related-cder-regulated-drug-products/fda-and-ismp-lists-look-alike-drug-names-recommended-tall-man-letters",
         "https://www.usp.org/compounding/general-chapter-797"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "levigation"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ptce-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ptce-ch-03",
+            "chapterTitle": "Domain 3: Patient Safety & Quality Assurance (ISMP, Tall Man, Sterile/Non-Sterile QA)",
+            "domainId": "ptce-d3-patient-safety-qa",
+            "sectionId": "ptce-ch-03-sec-04",
+            "sectionHeading": "3.4 Non-Sterile Compounding Equipment, Geometric Dilution & BUDs",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ptce-gl-24",
@@ -6022,7 +6296,28 @@
         "https://www.ismp.org/recommendations/high-alert-medications-community-ambulatory-list",
         "https://www.fda.gov/drugs/medication-errors-related-cder-regulated-drug-products/fda-and-ismp-lists-look-alike-drug-names-recommended-tall-man-letters",
         "https://www.usp.org/compounding/general-chapter-797"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "fefo (first expired, first out)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ptce-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ptce-ch-03",
+            "chapterTitle": "Domain 3: Patient Safety & Quality Assurance (ISMP, Tall Man, Sterile/Non-Sterile QA)",
+            "domainId": "ptce-d3-patient-safety-qa",
+            "sectionId": "ptce-ch-03-sec-05",
+            "sectionHeading": "3.5 Quality Assurance Audits, Quarantine, Cold-Chain & Hygiene",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ptce-gl-25",
@@ -6034,7 +6329,28 @@
         "https://www.ptcb.org/guidebook/ptce-content-outline",
         "https://www.ptcb.org/credentials/certified-pharmacy-technician",
         "https://www.ismp.org/recommendations/high-alert-medications-community-ambulatory-list"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "joint commission do-not-use list"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ptce-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ptce-ch-04",
+            "chapterTitle": "Domain 4: Order Entry & Processing (Sig, Days' Supply, Alligation, Dosing, IV & Billing)",
+            "domainId": "ptce-d4-order-entry-processing",
+            "sectionId": "ptce-ch-04-sec-01",
+            "sectionHeading": "4.1 Prescription Sig Decoding, Latin Abbreviations & Do-Not-Use Symbols",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ptce-gl-26",
@@ -6046,7 +6362,28 @@
         "https://www.ptcb.org/guidebook/ptce-content-outline",
         "https://www.ptcb.org/credentials/certified-pharmacy-technician",
         "https://www.ismp.org/recommendations/high-alert-medications-community-ambulatory-list"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "alligation alternate"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ptce-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ptce-ch-04",
+            "chapterTitle": "Domain 4: Order Entry & Processing (Sig, Days' Supply, Alligation, Dosing, IV & Billing)",
+            "domainId": "ptce-d4-order-entry-processing",
+            "sectionId": "ptce-ch-04-sec-03",
+            "sectionHeading": "4.3 Percentage (% w/v, % w/w), Ratio Strength, Dilution & Alligation",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ptce-gl-27",
@@ -6070,7 +6407,30 @@
         "https://www.ptcb.org/guidebook/ptce-content-outline",
         "https://www.ptcb.org/credentials/certified-pharmacy-technician",
         "https://www.ismp.org/recommendations/high-alert-medications-community-ambulatory-list"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "microdrip tubing (60 gtt/ml)",
+          "microdrip tubing",
+          "60 gtt/ml"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ptce-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ptce-ch-04",
+            "chapterTitle": "Domain 4: Order Entry & Processing (Sig, Days' Supply, Alligation, Dosing, IV & Billing)",
+            "domainId": "ptce-d4-order-entry-processing",
+            "sectionId": "ptce-ch-04-sec-04",
+            "sectionHeading": "4.4 Pediatric Dosing (mg/kg, Clark/Young/BSA), IV Drip Rates & mEq",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ptce-gl-29",
@@ -6094,7 +6454,30 @@
         "https://www.ptcb.org/guidebook/ptce-content-outline",
         "https://www.ptcb.org/credentials/certified-pharmacy-technician",
         "https://www.ismp.org/recommendations/high-alert-medications-community-ambulatory-list"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "11-digit ndc (5-4-2 format)",
+          "11-digit ndc",
+          "5-4-2 format"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ptce-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ptce-ch-04",
+            "chapterTitle": "Domain 4: Order Entry & Processing (Sig, Days' Supply, Alligation, Dosing, IV & Billing)",
+            "domainId": "ptce-d4-order-entry-processing",
+            "sectionId": "ptce-ch-04-sec-05",
+            "sectionHeading": "4.5 Third-Party Billing, DAW Codes (0–9), 11-Digit NDC & Prior Auth",
+            "occurrences": 3
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [

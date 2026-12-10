@@ -43,21 +43,24 @@ const HELPERS = [
   ['view_guided_mode_banner_module.js', 'guidedStudentDeviceVoice', (fn) => fn('Breathe slowly.')],
   ['audio_helpers_module.js', '_audioStudentDeviceVoice', (fn) => fn('Breathe slowly.', { language: 'Spanish' })],
   ['view_simplified_module.js', 'simplifiedStudentDeviceVoice', (fn) => fn('Breathe slowly.', 'English', 1)],
-  // The bridge's mute check now lives in its shared _bridgeIsGlobalMuted helper; slice that too.
-  ['view_gemini_bridge_module.js', '_bridgeStudentDeviceVoice', (fn) => { fn('Breathe slowly.', 1, 'Spanish'); return true; }, ['_bridgeIsGlobalMuted']],
+  // The bridge's mute check lives in _bridgeIsGlobalMuted, and its language goes through _bridgeResolveBcp47; slice both.
+  ['view_gemini_bridge_module.js', '_bridgeStudentDeviceVoice', (fn) => { fn('Breathe slowly.', 1, 'Spanish'); return true; }, ['_bridgeIsGlobalMuted', '_bridgeOwnGet', '_bridgeResolveBcp47']],
   ['live_aac_module.js', '_alloAacStudentDeviceVoice', (fn) => fn('Breathe slowly.', 'es-ES')],
 ];
 
+// 6f07776b4d / 674ad195a5 widened these to a device-voice fallback for anyone whose recording or cloud voice did not play.
+const ANY_LEARNER = new Set(['_selStudentDeviceVoice', 'spotlightStudentDeviceVoice', '_alloAacStudentDeviceVoice']);
+
 describe('student AI off: each silent caller has a device-voice fallback', () => {
-  const build = (file, name, win, deps = []) => new Function('window', 'SpeechSynthesisUtterance', 'BRIDGE_LANG_CODES', 'setTimeout',
-    `${deps.map((d) => extract(read(file), d)).join('\n')}\n${extract(read(file), name)}\nreturn ${name};`)(win, Utterance, { Spanish: 'es-ES' }, () => 0);
+  const build = (file, name, win, deps = []) => new Function('window', 'SpeechSynthesisUtterance', 'BRIDGE_LANG_CODES', 'setTimeout', '_bridgeHasOwn', 'BRIDGE_LANG_ALIASES_CI',
+    `${deps.map((d) => extract(read(file), d)).join('\n')}\n${extract(read(file), name)}\nreturn ${name};`)(win, Utterance, { Spanish: 'es-ES' }, () => 0, Object.prototype.hasOwnProperty, {});
   it.each(HELPERS)('%s %s speaks for a student-off learner only', (file, name, call, deps) => {
     const student = fakeWindow({ __alloStudentAiDisabled: true });
     expect(call(build(file, name, student.win, deps))).toBe(true);
     expect(student.spoken.map((u) => u.text)).toEqual(['Breathe slowly.']);
     const teacher = fakeWindow({});
     call(build(file, name, teacher.win, deps));
-    expect(teacher.win.speechSynthesis.speak).not.toHaveBeenCalled();
+    expect(teacher.win.speechSynthesis.speak).toHaveBeenCalledTimes(ANY_LEARNER.has(name) ? 1 : 0);
     const muted = fakeWindow({ __alloStudentAiDisabled: true, __alloIsGlobalMuted: () => true });
     call(build(file, name, muted.win, deps));
     expect(muted.win.speechSynthesis.speak).not.toHaveBeenCalled();
@@ -70,12 +73,14 @@ describe('student AI off: each silent caller has a device-voice fallback', () =>
     expect(read('sel_hub/sel_hub_module.js')).toContain("if (url) { var a = new Audio(url); a.play().catch(function() {}); }\n              else _selStudentDeviceVoice(text, speed);");
     expect(read('sel_hub/sel_tool_somaticreset.js')).toContain("if (!url && window.__alloStudentAiDisabled !== true) toast('Voice guidance is unavailable right now.', 'info');");
     expect(read('arcade_mode_modelun.js')).toMatch(/if \(!audioUrl\) \{\s+var spoken = modelUnStudentDeviceVoice\(text\.slice\(0, 1500\)/);
-    expect(read('view_spotlight_tour_source.jsx')).toMatch(/if \(!url\) \{\s+if \(spotlightStudentDeviceVoice\(plain,/);
+    expect(read('view_spotlight_tour_source.jsx')).toMatch(/var tryDeviceVoice = function \(\) \{\s+if \(spotlightStudentDeviceVoice\(plain,/);
+    expect(read('view_spotlight_tour_source.jsx')).toMatch(/if \(!url\) \{\s+tryDeviceVoice\(\);\s+return;/);
     expect(read('view_guided_mode_banner_source.jsx')).toMatch(/if \(!url\) \{\s+if \(guidedStudentDeviceVoice\(plain,/);
     expect(read('view_math_source.jsx')).toContain("if (url || typeof window === 'undefined' || window.__alloStudentAiDisabled !== true) return;");
     expect(read('view_simplified_source.jsx')).toContain('if (!url && simplifiedStudentDeviceVoice(word, helpLanguage, voiceSpeed,');
     expect(read('view_gemini_bridge_source.jsx').match(/else if \(!\(await _bridgeStudentDeviceVoice\(cleanText,/g)).toHaveLength(2);
-    expect(read('live_aac_source.jsx')).toContain('if (!played && tap === speakTapRef.current) _alloAacStudentDeviceVoice(phrase, locale);');
+    // 674ad195a5: the fallback now also ends the sentence state when no voice played.
+    expect(read('live_aac_source.jsx')).toMatch(/if \(!played && tap === speakTapRef\.current\) \{\s+if \(!_alloAacStudentDeviceVoice\(phrase, locale, finishSentence\)\) finishSentence\(\);\s+return;/);
     expect(read('immersive_reader_source.jsx')).toContain("!kokoroUsesDeviceProvider && window.__alloStudentAiDisabled !== true) {");
   });
 });

@@ -342,7 +342,8 @@ describe('the Source view: one editor that says what is in use', () => {
   describe('while the check runs, in the host screen switch', () => {
     // The real condition from the shell: a loading screen here unmounts the view and cancels the open.
     const shell = readFileSync('AlloFlowANTI.txt', 'utf8');
-    const conditionMatch = shell.match(/\{(\(isProcessing \|\| isGeneratingSource\)[^\n]*) \? \(\r?\n\s*<div data-help-key="gen_loading_screen"/);
+    // The Lesson Map view now short-circuits first: {(isTeacherMode && lessonMapMode ...) ? null\n : <condition> ? (
+    const conditionMatch = shell.match(/\{(?:\(isTeacherMode && lessonMapMode[^\n]*\) \? null\r?\n\s*: )?(\(isProcessing \|\| isGeneratingSource\)[^\n]*) \? \(\r?\n\s*<div data-help-key="gen_loading_screen"/);
     const showsLoading = new Function('isProcessing', 'isGeneratingSource', 'sourceCheckText', 'activeView', 'generatedContent', 'return ' + (conditionMatch ? conditionMatch[1] : 'true'));
     const item = { id: 'fresh', type: 'analysis', data: { originalText: PASTED, readingLevel: { range: 'Grade 4' } } };
     function hosted(extra = {}) {

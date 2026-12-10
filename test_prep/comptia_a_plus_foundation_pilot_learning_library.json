@@ -5664,35 +5664,55 @@
       "chapterId": "aplus-ch-01",
       "sectionId": "aplus-ch-01-sec-04",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "SOHO Connectivity & TCP/IP Fault Isolation Decision Tree",
+      "textFallbackTitle": true,
+      "description": "Text-accessible decision tree tracing client web failure through link lights, APIPA 169.254.x.x DHCP check, 127.0.0.1 loopback check, gateway ping, and DNS name resolution.\nKey takeaways:\n169.254.x.x immediately diagnoses DHCP failure rather than DNS or ISP outage.\nSucceeding on numeric IP ping while failing hostname lookup isolates DNS cleanly.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "aplus-diag-02",
       "chapterId": "aplus-ch-02",
       "sectionId": "aplus-ch-02-sec-01",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "RAID Capacity, Minimum Disks & Fault-Tolerance Comparison Matrix",
+      "textFallbackTitle": true,
+      "description": "Text-accessible comparison table showing RAID 0, 1, 5, 6, and 10 minimum disk counts, usable capacity formulas, fault tolerance, and workload roles.\nKey takeaways:\nRAID 5 requires at least 3 disks (N-1 usable); RAID 6 requires at least 4 disks (N-2 usable).\nRAID provides hardware availability only and never substitutes for offline 3-2-1 backups.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "aplus-diag-03",
       "chapterId": "aplus-ch-03",
       "sectionId": "aplus-ch-03-sec-03",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "Windows Network File Access: Share vs. NTFS Effective Permission Flow",
+      "textFallbackTitle": true,
+      "description": "Text-accessible flowchart illustrating that remote Windows SMB file access applies the most restrictive intersection of Share and NTFS permissions, whereas local logins evaluate NTFS only.\nKey takeaways:\nExplicit Deny overrides Allow inside either permission layer.\nOver the network, Share and NTFS intersect at the stricter permission level.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "aplus-diag-04",
       "chapterId": "aplus-ch-04",
       "sectionId": "aplus-ch-04-sec-04",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "CompTIA 7-Step Malware Removal & Containment Pipeline",
+      "textFallbackTitle": true,
+      "description": "Text-accessible seven-stage vertical workflow listing CompTIA malware removal from symptom verification and network quarantine through Safe Mode cleanup, restore re-enablement, and user education.\nKey takeaways:\nQuarantine always precedes scanning so active malware cannot encrypt shared drives.\nDisable System Restore before cleaning and re-enable it with a fresh point afterward.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "aplus-diag-05",
       "chapterId": "aplus-ch-05",
       "sectionId": "aplus-ch-05-sec-03",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "CompTIA 6-Step Troubleshooting & Change Management Control Loop",
+      "textFallbackTitle": true,
+      "description": "Text-accessible six-step troubleshooting loop showing data backup in Step 1, theory testing branch in Step 3, change-controlled implementation in Step 4, verification in Step 5, and documentation in Step 6.\nKey takeaways:\nAlways verify backups before risky repairs and verify full functionality before closing tickets.\nProduction changes require scope, risk review, CAB approval, maintenance window, and rollback plan.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     }
   ],
   "quickReference": [
@@ -5805,7 +5825,28 @@
         "https://www.comptia.org/training/resources/exam-objectives",
         "https://www.rfc-editor.org/rfc/rfc1918",
         "https://www.rfc-editor.org/rfc/rfc3927"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "so-dimm"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aplus-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aplus-ch-01",
+            "chapterTitle": "Core 1: Mobile Devices & Networking",
+            "domainId": "aplus-c1-mobile-network",
+            "sectionId": "aplus-ch-01-sec-01",
+            "sectionHeading": "1.1 Laptop Hardware, Display Technologies & Mobile Accessories",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "aplus-gl-02",
@@ -5818,7 +5859,37 @@
         "https://www.comptia.org/training/resources/exam-objectives",
         "https://www.rfc-editor.org/rfc/rfc1918",
         "https://www.rfc-editor.org/rfc/rfc3927"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "digitizer"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "aplus-ch-01",
+          "aplus-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aplus-ch-01",
+            "chapterTitle": "Core 1: Mobile Devices & Networking",
+            "domainId": "aplus-c1-mobile-network",
+            "sectionId": "aplus-ch-01-sec-01",
+            "sectionHeading": "1.1 Laptop Hardware, Display Technologies & Mobile Accessories",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "aplus-ch-05",
+            "chapterTitle": "Core 2: Software Troubleshooting & Operational Procedures",
+            "domainId": "aplus-c2-software-ops",
+            "sectionId": "aplus-ch-05-sec-02",
+            "sectionHeading": "5.2 Mobile OS App/Battery/Touchscreen Troubleshooting & Security Symptoms",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "aplus-gl-03",
@@ -5844,7 +5915,30 @@
         "https://www.comptia.org/training/resources/exam-objectives",
         "https://www.rfc-editor.org/rfc/rfc1918",
         "https://www.rfc-editor.org/rfc/rfc3927"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "plenum cable (cmp)",
+          "plenum cable",
+          "cmp"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "aplus-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aplus-ch-01",
+            "chapterTitle": "Core 1: Mobile Devices & Networking",
+            "domainId": "aplus-c1-mobile-network",
+            "sectionId": "aplus-ch-01-sec-03",
+            "sectionHeading": "1.3 TCP/IP Ports, Protocols, Cabling, Connectors & Fiber Standards",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "aplus-gl-05",
@@ -5857,7 +5951,30 @@
         "https://www.comptia.org/training/resources/exam-objectives",
         "https://www.rfc-editor.org/rfc/rfc1918",
         "https://www.rfc-editor.org/rfc/rfc3927"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "single-mode fiber (smf)",
+          "single-mode fiber",
+          "smf"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aplus-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aplus-ch-01",
+            "chapterTitle": "Core 1: Mobile Devices & Networking",
+            "domainId": "aplus-c1-mobile-network",
+            "sectionId": "aplus-ch-01-sec-03",
+            "sectionHeading": "1.3 TCP/IP Ports, Protocols, Cabling, Connectors & Fiber Standards",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "aplus-gl-06",
@@ -5881,7 +5998,28 @@
       "references": [
         "https://www.comptia.org/certifications/a",
         "https://www.comptia.org/training/resources/exam-objectives"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "uefi secure boot"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "aplus-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aplus-ch-02",
+            "chapterTitle": "Core 1: Hardware, Virtualization, Cloud & Hardware/Network Troubleshooting",
+            "domainId": "aplus-c1-hardware-cloud-tshoot",
+            "sectionId": "aplus-ch-02-sec-01",
+            "sectionHeading": "2.1 Motherboards, CPUs, RAM Bandwidth/Channels, Storage & RAID Arrays",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "aplus-gl-08",
@@ -5892,7 +6030,28 @@
       "references": [
         "https://www.comptia.org/certifications/a",
         "https://www.comptia.org/training/resources/exam-objectives"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dual-channel memory"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "aplus-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aplus-ch-02",
+            "chapterTitle": "Core 1: Hardware, Virtualization, Cloud & Hardware/Network Troubleshooting",
+            "domainId": "aplus-c1-hardware-cloud-tshoot",
+            "sectionId": "aplus-ch-02-sec-01",
+            "sectionHeading": "2.1 Motherboards, CPUs, RAM Bandwidth/Channels, Storage & RAID Arrays",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "aplus-gl-09",
@@ -5914,7 +6073,28 @@
       "references": [
         "https://www.comptia.org/certifications/a",
         "https://www.comptia.org/training/resources/exam-objectives"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "80 plus efficiency"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aplus-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aplus-ch-02",
+            "chapterTitle": "Core 1: Hardware, Virtualization, Cloud & Hardware/Network Troubleshooting",
+            "domainId": "aplus-c1-hardware-cloud-tshoot",
+            "sectionId": "aplus-ch-02-sec-02",
+            "sectionHeading": "2.2 Power Supplies, 80 Plus Efficiency, Cooling, UPS & Printers",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "aplus-gl-11",
@@ -5925,7 +6105,28 @@
       "references": [
         "https://www.comptia.org/certifications/a",
         "https://www.comptia.org/training/resources/exam-objectives"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "fuser assembly"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aplus-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aplus-ch-02",
+            "chapterTitle": "Core 1: Hardware, Virtualization, Cloud & Hardware/Network Troubleshooting",
+            "domainId": "aplus-c1-hardware-cloud-tshoot",
+            "sectionId": "aplus-ch-02-sec-02",
+            "sectionHeading": "2.2 Power Supplies, 80 Plus Efficiency, Cooling, UPS & Printers",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "aplus-gl-12",
@@ -5936,7 +6137,28 @@
       "references": [
         "https://www.comptia.org/certifications/a",
         "https://www.comptia.org/training/resources/exam-objectives"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "type 1 hypervisor"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "aplus-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aplus-ch-02",
+            "chapterTitle": "Core 1: Hardware, Virtualization, Cloud & Hardware/Network Troubleshooting",
+            "domainId": "aplus-c1-hardware-cloud-tshoot",
+            "sectionId": "aplus-ch-02-sec-03",
+            "sectionHeading": "2.3 Virtualization Hypervisors, Resource Allocation & Cloud Models",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "aplus-gl-13",
@@ -5948,7 +6170,30 @@
         "https://www.comptia.org/certifications/a",
         "https://www.comptia.org/training/resources/exam-objectives",
         "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "guid partition table (gpt)",
+          "guid partition table",
+          "gpt"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "aplus-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aplus-ch-03",
+            "chapterTitle": "Core 2: Operating Systems (Windows, macOS & Linux)",
+            "domainId": "aplus-c2-operating-systems",
+            "sectionId": "aplus-ch-03-sec-01",
+            "sectionHeading": "3.1 Windows Editions, Installation, Upgrades, GPT/MBR & File Systems",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "aplus-gl-14",
@@ -6008,7 +6253,28 @@
         "https://www.comptia.org/certifications/a",
         "https://www.comptia.org/training/resources/exam-objectives",
         "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "time machine"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aplus-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aplus-ch-03",
+            "chapterTitle": "Core 2: Operating Systems (Windows, macOS & Linux)",
+            "domainId": "aplus-c2-operating-systems",
+            "sectionId": "aplus-ch-03-sec-04",
+            "sectionHeading": "3.4 macOS Features & Linux CLI Administration, Permissions & Packages",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "aplus-gl-19",
@@ -6020,7 +6286,28 @@
         "https://www.comptia.org/certifications/a",
         "https://www.comptia.org/training/resources/exam-objectives",
         "https://csrc.nist.gov/publications/sp"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "access control vestibule"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "aplus-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aplus-ch-04",
+            "chapterTitle": "Core 2: Endpoint, SOHO & Physical Security",
+            "domainId": "aplus-c2-endpoint-security",
+            "sectionId": "aplus-ch-04-sec-01",
+            "sectionHeading": "4.1 Physical Security Controls, Workstation Hardening & OS Policies",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "aplus-gl-20",
@@ -6032,7 +6319,28 @@
         "https://www.comptia.org/certifications/a",
         "https://www.comptia.org/training/resources/exam-objectives",
         "https://csrc.nist.gov/publications/sp"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "bitlocker / filevault"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "aplus-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aplus-ch-04",
+            "chapterTitle": "Core 2: Endpoint, SOHO & Physical Security",
+            "domainId": "aplus-c2-endpoint-security",
+            "sectionId": "aplus-ch-04-sec-01",
+            "sectionHeading": "4.1 Physical Security Controls, Workstation Hardening & OS Policies",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "aplus-gl-21",
@@ -6044,7 +6352,28 @@
         "https://www.comptia.org/certifications/a",
         "https://www.comptia.org/training/resources/exam-objectives",
         "https://csrc.nist.gov/publications/sp"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "wpa3-sae"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "aplus-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aplus-ch-04",
+            "chapterTitle": "Core 2: Endpoint, SOHO & Physical Security",
+            "domainId": "aplus-c2-endpoint-security",
+            "sectionId": "aplus-ch-04-sec-02",
+            "sectionHeading": "4.2 SOHO Wireless Encryption (WPA3/WPA2), Router Hardening & Firewalls",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "aplus-gl-22",
@@ -6068,7 +6397,30 @@
         "https://www.comptia.org/certifications/a",
         "https://www.comptia.org/training/resources/exam-objectives",
         "https://csrc.nist.gov/publications/sp"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "smishing vs. vishing",
+          "smishing",
+          "vishing"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aplus-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aplus-ch-04",
+            "chapterTitle": "Core 2: Endpoint, SOHO & Physical Security",
+            "domainId": "aplus-c2-endpoint-security",
+            "sectionId": "aplus-ch-04-sec-03",
+            "sectionHeading": "4.3 Malware Categories, Social Engineering Red Flags & Mobile Security",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "aplus-gl-24",
@@ -6093,7 +6445,28 @@
         "https://www.comptia.org/training/resources/exam-objectives",
         "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands",
         "https://csrc.nist.gov/publications/sp"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "driver rollback"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aplus-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aplus-ch-05",
+            "chapterTitle": "Core 2: Software Troubleshooting & Operational Procedures",
+            "domainId": "aplus-c2-software-ops",
+            "sectionId": "aplus-ch-05-sec-01",
+            "sectionHeading": "5.1 Windows Boot/BSOD/App Crashes, Slow Performance & Service Recovery",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "aplus-gl-26",
@@ -6106,7 +6479,28 @@
         "https://www.comptia.org/training/resources/exam-objectives",
         "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands",
         "https://csrc.nist.gov/publications/sp"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "windows recovery environment"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "aplus-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aplus-ch-05",
+            "chapterTitle": "Core 2: Software Troubleshooting & Operational Procedures",
+            "domainId": "aplus-c2-software-ops",
+            "sectionId": "aplus-ch-05-sec-01",
+            "sectionHeading": "5.1 Windows Boot/BSOD/App Crashes, Slow Performance & Service Recovery",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "aplus-gl-27",
@@ -6119,7 +6513,30 @@
         "https://www.comptia.org/training/resources/exam-objectives",
         "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands",
         "https://csrc.nist.gov/publications/sp"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "change advisory board (cab)",
+          "change advisory board",
+          "cab"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aplus-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aplus-ch-05",
+            "chapterTitle": "Core 2: Software Troubleshooting & Operational Procedures",
+            "domainId": "aplus-c2-software-ops",
+            "sectionId": "aplus-ch-05-sec-03",
+            "sectionHeading": "5.3 Documentation, Change Management, Backups & ESD/Environmental Safety",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "aplus-gl-28",
@@ -6145,7 +6562,28 @@
         "https://www.comptia.org/training/resources/exam-objectives",
         "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands",
         "https://csrc.nist.gov/publications/sp"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "esd wrist strap"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "aplus-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aplus-ch-05",
+            "chapterTitle": "Core 2: Software Troubleshooting & Operational Procedures",
+            "domainId": "aplus-c2-software-ops",
+            "sectionId": "aplus-ch-05-sec-03",
+            "sectionHeading": "5.3 Documentation, Change Management, Backups & ESD/Environmental Safety",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "aplus-gl-30",
@@ -6158,7 +6596,28 @@
         "https://www.comptia.org/training/resources/exam-objectives",
         "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands",
         "https://csrc.nist.gov/publications/sp"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "chain of custody"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aplus-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aplus-ch-05",
+            "chapterTitle": "Core 2: Software Troubleshooting & Operational Procedures",
+            "domainId": "aplus-c2-software-ops",
+            "sectionId": "aplus-ch-05-sec-04",
+            "sectionHeading": "5.4 Remote Access Protocols, Scripting Fundamentals & Professionalism",
+            "occurrences": 2
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [

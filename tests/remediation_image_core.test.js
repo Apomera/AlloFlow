@@ -99,7 +99,9 @@ describe('first-class image remediation core', () => {
 
     expect(typeset).toContain('const _rasterDataUrlToPngBytes = async (dataUrl) => {');
     expect(typeset).toContain(`canvas.toDataURL('image/png')`);
-    expect(typeset).toContain('src.match(/^data:image\\/(png|jpe?g|webp);base64,(.+)$/i)');
+    // gif joined the matcher in 674ad195a5 (rasterized like webp).
+    expect(typeset).toContain('src.match(/^data:image\\/(png|jpe?g|webp|gif);base64,(.+)$/i)');
+    expect(typeset).toContain('const _needsNormalizedRaster = /webp|gif/i.test(m[1])');
     expect(typeset).toContain('await doc.embedPng(await _rasterDataUrlToPngBytes(src))');
     expect(result).toContain('sourceKind: _sourceKind');
     expect(result).toContain('sourceMimeType: _mimeType');

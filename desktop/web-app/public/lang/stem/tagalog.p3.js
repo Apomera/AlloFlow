@@ -11626,7 +11626,6 @@
       "ships_sunk": "Lubog na barko",
       "naval_coordinates_work_the_same_way_as": "Gumagana ang naval coordinates nang katulad ng math coordinates. Letra + numero = isang tuldok sa grid.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Nandito si Aaron!",
       "new_york_ny": "New York, NY",
       "london_uk": "London, UK",
       "cairo_egypt": "Cairo, Egypt",

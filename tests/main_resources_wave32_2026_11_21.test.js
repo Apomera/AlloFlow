@@ -110,7 +110,8 @@ describe('Round 8 Wave 32 — Generation Matrix, Generation Helpers, AlloCommand
     expect(planned).toBeNull();
     expect(geminiCalls).toBe(0);
     // A teacher-authorized BYOK session: the host leaves the switch off, and AI routing runs.
-    window.__alloQrStudentMode = { active: true, aiPolicy: 'student-byok' };
+    // 07ab565373: a BYOK session must also carry allowAi: true.
+    window.__alloQrStudentMode = { active: true, aiPolicy: 'student-byok', allowAi: true };
     delete window.__alloStudentAiDisabled;
     await AC.routeUtterance(ctx, 'please help me organize these notes', { allowAi: true });
     expect(geminiCalls).toBeGreaterThan(0);

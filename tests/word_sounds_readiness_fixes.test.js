@@ -80,7 +80,9 @@ describe('the live panel reaches the real phoneme checker', () => {
   });
 
   it('the Check button prefers the checker over a full regeneration', () => {
-    expect(SOURCE).toMatch(/onClick=\{\(\) => \(onCheckPhonemes \|\| onRegenerateWord\)/);
+    // cf1747d6d6 split the handler (AI-availability note first); it still prefers the checker.
+    expect(SOURCE).toContain('const checkFn = onCheckPhonemes || onRegenerateWord;');
+    expect(SOURCE).toContain('checkFn && checkFn(idx);');
   });
 
   it('the host really does pass it, so the wiring is not aimed at nothing', () => {
@@ -156,7 +158,9 @@ describe('each gap that has a fixer gets a scoped button', () => {
 
   it('disables every fix button while one is running', () => {
     expect(SOURCE).toMatch(/const busy = fixingGap !== null;/);
-    expect(SOURCE).toMatch(/disabled=\{busy\}/);
+    // cf1747d6d6 also disables a fix when AI is blocked; busy still disables every fix button.
+    expect(SOURCE).toContain('disabled={busy || !runnableFixable.length}');
+    expect(SOURCE).toContain('disabled={busy || _gapAiBlocked(g)}');
   });
 
   it('does not set state after the panel closes mid-fix', () => {
@@ -289,7 +293,8 @@ describe('the scarce resource is the rate limit, not money', () => {
 
   it('the marker means "needs a connection", not "costs money"', () => {
     expect(SOURCE).toMatch(/fix_needs_connection/);
-    expect(SOURCE).toMatch(/g\.needsNetwork \? '☁️ ' : ''/);
+    // 3886848bbf hid the cloud glyph from screen readers.
+    expect(SOURCE).toContain('{g.needsNetwork ? <span aria-hidden="true">☁️ </span> : null}');
   });
 
   it('a Kokoro setup marks the audio fix as local', () => {

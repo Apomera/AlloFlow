@@ -33,9 +33,23 @@ function finish(container, wrongFirst = false) {
 describe('Additional glossary refinements', () => {
   it.each([['MemoryGame', 10], ['MatchingGame', 8]])('%s samples the full glossary before applying its board limit', (name, size) => {
     const entries = Array.from({length: 14}, (_, i) => ({term: 'Term ' + i, def: 'Meaning ' + i}));
+    // 1f75aef80a: a face-down Memory card renders no content, so turn every card over
+    // (two at a time, letting a mismatch flip back) and read what each one shows.
+    if (name === 'MemoryGame') vi.useFakeTimers();
     const game = mount(name, {data: entries});
     expect(shuffle.mock.calls.some(([values]) => values.length === 14 && values[0].term === 'Term 0')).toBe(true);
-    expect(game.container.textContent).toContain('Term 13');
+    let shown = game.container.textContent;
+    if (name === 'MemoryGame') {
+      const cards = () => [...game.container.querySelectorAll('[data-help-key="memory_card_item"]')];
+      const seen = [];
+      for (let i = 0; i < cards().length; i++) {
+        act(() => { cards()[i].click(); });
+        seen.push(cards()[i].textContent);
+        if (i % 2 === 1) act(() => { vi.advanceTimersByTime(5000); });
+      }
+      shown = seen.join(' ');
+    }
+    expect(shown).toContain('Term 13');
     if (name === 'MatchingGame') expect(game.container.querySelectorAll('[data-help-key="matching_term_item"]')).toHaveLength(size);
   });
   it('Bingo replaces stale content and clears a card when the glossary becomes empty', () => {

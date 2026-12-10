@@ -57,7 +57,7 @@ const UNIT3_ITEMS = [
     choiceRationales: [
       'Best answer. Although the 10% condition holds (100 <= 2,000), the Large Counts condition requires both np >= 10 and n(1 - p) >= 10. Here np = 100(0.08) = 8 < 10, so the Normal approximation is not justified.',
       'The n >= 30 rule applies to sample means (x-bar), not sample proportions; proportions require both np >= 10 and n(1 - p) >= 10.',
-      '10% of 20,000 is 2,000, so n = 100 easily satisfies the 10% condition for independence.',
+      '10% of 20,000 is 2,000, so n = 100 easily satisfies the 10% condition for independence; the problem with this sample lies in a different condition about expected counts.',
       'Checking only n(1 - p) = 92 is insufficient because both expected successes (np) and expected failures (n(1 - p)) must be at least 10.',
     ],
     mathCheck: () => {
@@ -73,7 +73,7 @@ const UNIT3_ITEMS = [
     cognitiveProcess: 'calculate',
     prompt: 'Suppose 36% of registered voters in a large state support a transit bond. For an SRS of n = 400 voters, what is the standard deviation of the sample proportion p-hat?',
     choices: [
-      '0.048, failing to take the square root of the denominator n = 400',
+      '0.048, doubling the standard deviation as if reporting a 95% margin',
       '0.000576, computing the variance p(1 - p)/n without taking its root',
       '0.030, using 0.36 without multiplying by (1 - 0.36) = 0.64',
       '0.024, computed from sqrt(0.36 * 0.64 / 400)',
@@ -81,14 +81,17 @@ const UNIT3_ITEMS = [
     answerIndex: 3,
     rationale: 'When the 10% condition holds, SD(p-hat) = sqrt(p(1 - p) / n) = sqrt(0.36 * 0.64 / 400) = (0.6 * 0.8) / 20 = 0.48 / 20 = 0.024.',
     choiceRationales: [
-      '0.048 is twice the true standard deviation, matching n = 100 instead of n = 400.',
+      '0.048 = 2 * 0.024 is about the 95% margin of error, two standard deviations wide; the question asks for one standard deviation of p-hat, sqrt(0.36 * 0.64 / 400).',
       '0.000576 is the variance of p-hat; you must take the square root to get the standard deviation of 0.024.',
-      '0.030 = sqrt(0.36 / 400) omits the (1 - p) = 0.64 factor in the numerator.',
+      '0.030 = sqrt(0.36 / 400) = 0.6 / 20 leaves out the factor 1 - p = 0.64; the spread of p-hat depends on both p and 1 - p, so the numerator is 0.36 * 0.64.',
       'Best answer. When the 10% condition holds, SD(p-hat) = sqrt(p(1 - p) / n) = sqrt(0.36 * 0.64 / 400) = (0.6 * 0.8) / 20 = 0.48 / 20 = 0.024.',
     ],
     mathCheck: () => {
       const sd = Math.sqrt(0.36 * 0.64 / 400);
       if (Math.abs(sd - 0.024) > 1e-12) throw new Error('U3-3.2b sd phat mismatch');
+      if (Math.abs(2 * sd - 0.048) > 1e-12 || Math.abs(Math.sqrt(0.36 / 400) - 0.030) > 1e-12 || Math.abs(sd * sd - 0.000576) > 1e-12) {
+        throw new Error('U3-3.2b distractor mismatch');
+      }
     },
   },
 
@@ -131,7 +134,7 @@ const UNIT3_ITEMS = [
     choices: [
       '601 respondents, rounding 600.25 up so the margin of error stays <= 0.04',
       '600 respondents, rounding 600.25 down to the nearest whole number',
-      '301 respondents, omitting the square on z* = 1.96 in the formula',
+      '307 respondents, omitting the square on z* = 1.96 in the formula',
       '25 respondents, failing to square the 0.04 margin of error target',
     ],
     answerIndex: 0,
@@ -139,13 +142,16 @@ const UNIT3_ITEMS = [
     choiceRationales: [
       'Best answer. Setting 1.96 * sqrt(0.25 / n) <= 0.04 gives n >= (1.96 / 0.04)^2 * 0.25 = (49)^2 * 0.25 = 2401 * 0.25 = 600.25. Rounding up ensures the error bound holds: n = 601.',
       'At n = 600, the margin of error is 1.96 * sqrt(0.25 / 600) = 0.040008, which slightly exceeds 0.04; sample sizes must always be rounded up.',
-      '301 is roughly half the required sample size, coming from an arithmetic error in squaring the critical value ratio.',
-      '25 omits squaring both 1.96 and 0.04 (since 1.96 / 0.04 = 49, and 49 * 0.5 = 24.5).',
+      '307 comes from 1.96 * 0.25 / 0.04^2 = 306.25 rounded up, which leaves z* unsquared; solving 1.96 * sqrt(0.25 / n) <= 0.04 for n squares both 1.96 and 0.04.',
+      '25 comes from 49 * 0.5 = 24.5, which skips squaring the ratio z*/ME = 49; solving the margin-of-error formula for n requires squaring because n sits under a square root.',
     ],
     mathCheck: () => {
       const nExact = Math.pow(1.96 / 0.04, 2) * 0.25;
       const nMin = Math.ceil(nExact);
       if (Math.abs(nExact - 600.25) > 1e-12 || nMin !== 601) throw new Error('U3-3.3b sample size mismatch');
+      if (Math.ceil(1.96 * 0.25 / Math.pow(0.04, 2)) !== 307 || Math.ceil(Math.pow(1.96, 2) * 0.25 / 0.04) !== 25) {
+        throw new Error('U3-3.3b distractor mismatch');
+      }
     },
   },
 
@@ -188,7 +194,7 @@ const UNIT3_ITEMS = [
     choiceRationales: [
       'Because 0.60 lies outside the 95% confidence interval, being numerically close does not make 0.60 a plausible value at the 95% confidence level.',
       'Best answer. Because the entire 95% confidence interval (0.51, 0.59) lies strictly below 0.60, 0.60 is not a plausible value for p, giving convincing evidence that true approval is below 60%.',
-      '0.55 is the sample point estimate p-hat, not a proven exact value of the population parameter p.',
+      '0.55 is the point estimate at the center of the interval, not a proven value; a confidence interval gives a range of plausible values for p and never pins the parameter down exactly.',
       'Confidence intervals can evaluate any hypothesized parameter value p0 (not just 0.50) by checking whether p0 falls inside the interval.',
     ],
   },
@@ -212,7 +218,7 @@ const UNIT3_ITEMS = [
       'Using observed successes n*p-hat = 9 applies to confidence intervals; hypothesis tests assume H0 is true and check n*p0 = 12 and n(1 - p0) = 48.',
       'The AP Statistics Large Counts threshold is 10 for both one-sided and two-sided proportion z-tests, not 20.',
       'Best answer. For a one-proportion z-test, Large Counts is checked using the null value p0 (not p-hat): n*p0 = 60(0.20) = 12 >= 10 and n(1 - p0) = 60(0.80) = 48 >= 10, so the condition holds.',
-      'The n >= 30 rule applies to sample means via the Central Limit Theorem, not to sample proportions.',
+      'The n >= 30 guideline comes from the Central Limit Theorem for sample means; for a proportion test, the Large Counts check uses expected successes and failures computed from p0.',
     ],
     mathCheck: () => {
       const np0 = 60 * 0.20;
@@ -239,7 +245,7 @@ const UNIT3_ITEMS = [
     choiceRationales: [
       'Best answer. Because the alternative hypothesis is two-sided (p != 0.50), results at least as extreme in either tail count, so p-value = 2 * P(Z < -2.00) = 2 * 0.0228 = 0.0456.',
       '0.0228 is the p-value for a one-sided test (Ha: p < 0.50), omitting the equally extreme upper tail Z > 2.00.',
-      'Two-sided alternatives double the tail area rather than halving it.',
+      'Halving the tail area moves in the wrong direction: a two-sided alternative counts results as extreme in either tail, so the lower-tail area 0.0228 must be joined by the matching upper tail.',
       '0.9544 is P(-2.00 < Z < 2.00), the probability of a less extreme result rather than a result at least as extreme.',
     ],
     mathCheck: () => {
@@ -316,7 +322,7 @@ const UNIT3_ITEMS = [
     rationale: 'Because p-value = 0.14 > alpha = 0.05, we fail to reject H0 and state that there is not convincing statistical evidence that the true tardiness proportion is less than 0.25.',
     choiceRationales: [
       'A significance test never proves or accepts H0; failing to reject only means the data lack convincing evidence for Ha.',
-      'Rejection requires p-value <= alpha; since 0.14 > 0.05, we fail to reject H0.',
+      'The decision rule is reversed: H0 is rejected only when the p-value is at most alpha, and 0.14 > 0.05 means these results would not be unusual if the tardiness rate were still 0.25.',
       'Failing to reject H0 does not provide convincing evidence that H0 is true—it means there is insufficient evidence for Ha.',
       'Best answer. Because p-value = 0.14 > alpha = 0.05, we fail to reject H0 and state that there is not convincing statistical evidence that the true tardiness proportion is less than 0.25.',
     ],
@@ -340,7 +346,7 @@ const UNIT3_ITEMS = [
     choiceRationales: [
       'Shutting down a safe factory line when H0 is true describes a Type I error (false alarm), not a Type II error.',
       'Best answer. A Type II error occurs when Ha is true (valves are actually unsafe, p > 0.02) yet the test fails to reject H0, allowing defective valves to ship undetected.',
-      'Rejecting H0 when Ha is true is a correct decision (power), not an error.',
+      'Rejecting H0 when Ha is true is a correct decision, and its probability is the power of the test; a Type II error is the opposite outcome, in which a real problem goes undetected.',
       'Choosing alpha = 0.05 sets the Type I error probability; it is a design parameter rather than an error outcome itself.',
     ],
   },
@@ -387,7 +393,7 @@ const UNIT3_ITEMS = [
     rationale: 'For independent samples, variances add: SD(p-hat1 - p-hat2) = sqrt(0.50(0.50)/100 + 0.20(0.80)/100) = sqrt(0.0025 + 0.0016) = sqrt(0.0041) = 0.0640.',
     choiceRationales: [
       'Best answer. For independent samples, variances add: SD(p-hat1 - p-hat2) = sqrt(0.50(0.50)/100 + 0.20(0.80)/100) = sqrt(0.0025 + 0.0016) = sqrt(0.0041) = 0.0640.',
-      'Even for a difference of sample proportions, independent sampling variances always add rather than subtract.',
+      '0.030 comes from sqrt(0.0025 - 0.0016), but for independent samples the variances add even when the statistics are subtracted, because each sample contributes its own random variation.',
       'Standard deviations do not add linearly (0.05 + 0.04 = 0.09); variances add first before taking the square root.',
       '0.0041 is the variance of p-hat1 - p-hat2; taking its square root gives the standard deviation 0.064.',
     ],
@@ -438,15 +444,15 @@ const UNIT3_ITEMS = [
       '(0.131, 0.269), adding and subtracting only one standard error 0.069',
       '(0.064, 0.336), computed as 0.20 +/- 1.96 * sqrt(0.24/100 + 0.24/100)',
       '(0.104, 0.296), using only a single group\'s standard error 0.049',
-      '(0.019, 0.381), using the 99% critical value z* = 2.576 instead',
+      '(0.022, 0.378), using the 99% critical value z* = 2.576 instead',
     ],
     answerIndex: 1,
     rationale: 'Point estimate is 0.60 - 0.40 = 0.20. SE = sqrt(0.60(0.40)/100 + 0.40(0.60)/100) = sqrt(0.0048) = 0.06928. Margin of error is 1.96 * 0.06928 = 0.1358, giving (0.064, 0.336).',
     choiceRationales: [
-      '(0.131, 0.269) uses +/- 1 * SE (0.069) instead of multiplying by z* = 1.96 for 95% confidence.',
+      '(0.131, 0.269) adds and subtracts only one standard error, 0.069, which gives roughly 68% confidence; a 95% interval must multiply the standard error by z* = 1.96.',
       'Best answer. Point estimate is 0.60 - 0.40 = 0.20. SE = sqrt(0.60(0.40)/100 + 0.40(0.60)/100) = sqrt(0.0048) = 0.06928. Margin of error is 1.96 * 0.06928 = 0.1358, giving (0.064, 0.336).',
       '(0.104, 0.296) uses SE = 0.049 from one sample alone instead of summing both samples\' variances under the square root.',
-      '(0.019, 0.381) multiplies SE by z* = 2.576 (a 99% interval) instead of z* = 1.96.',
+      '(0.022, 0.378) uses the 99% critical value z* = 2.576, which makes the interval wider than needed; the stated 95% confidence level calls for the smaller critical value z* = 1.96.',
     ],
     mathCheck: () => {
       const se = Math.sqrt((0.6 * 0.4) / 100 + (0.4 * 0.6) / 100);
@@ -454,6 +460,10 @@ const UNIT3_ITEMS = [
       const lo = 0.20 - me, hi = 0.20 + me;
       if (Math.abs(lo - 0.0642) > 0.0005 || Math.abs(hi - 0.3358) > 0.0005) {
         throw new Error('U3-3.10a 2-prop CI mismatch');
+      }
+      const me99 = 2.576 * se, me1 = 1.96 * Math.sqrt(0.24 / 100);
+      if (Math.abs(0.20 - me99 - 0.022) > 0.0005 || Math.abs(0.20 + me99 - 0.378) > 0.0005 || Math.abs(0.20 - me1 - 0.104) > 0.0005 || Math.abs(0.20 - se - 0.131) > 0.0005) {
+        throw new Error('U3-3.10a distractor mismatch');
       }
     },
   },
@@ -496,7 +506,7 @@ const UNIT3_ITEMS = [
     rationale: 'Because the entire interval for p_new - p_old lies below 0, 0 is not a plausible difference; the data provide convincing evidence that p_new is 3 to 11 percentage points lower than p_old.',
     choiceRationales: [
       'Negative bounds exclude 0 and therefore provide strong evidence of a difference; zero would need to lie inside the interval to indicate no convincing difference.',
-      'Because p_new - p_old is entirely negative, p_new is lower than p_old, not higher.',
+      'The interval is for p_new - p_old, and every value in it is negative, which means p_new is smaller than p_old; reading the sign backward reverses the direction of the conclusion.',
       'The interval estimates the difference between the two rates (p_new - p_old), not the standalone signup rate of the new layout.',
       'Best answer. Because the entire interval for p_new - p_old lies below 0, 0 is not a plausible difference; the data provide convincing evidence that p_new is 3 to 11 percentage points lower than p_old.',
     ],
@@ -541,7 +551,7 @@ const UNIT3_ITEMS = [
     choiceRationales: [
       '0.4625 = (0.40 + 0.525) / 2 ignores the unequal sample sizes (120 vs. 80); pooling must weight by total counts.',
       'Best answer. The pooled proportion combines total successes divided by total trials: p-hat_c = (48 + 42) / (120 + 80) = 90 / 200 = 0.4500.',
-      '0.1250 is the difference between the two sample proportions, not the combined pooled proportion.',
+      '0.1250 is the difference between the two sample proportions, 0.525 - 0.40; the pooled proportion is a single combined rate for both samples, so it must fall between 0.40 and 0.525.',
       'Because Sample 1 is larger (120 vs. 80), the pooled proportion must lie closer to 0.40 than to 0.525, making 0.4750 impossible.',
     ],
     mathCheck: () => {
@@ -564,7 +574,7 @@ const UNIT3_ITEMS = [
     answerIndex: 2,
     rationale: 'Hypotheses must be stated in terms of population parameters (p_R and p_O), H0 asserts no difference (p_R - p_O = 0), and "differs from" calls for a two-sided alternative (p_R - p_O != 0).',
     choiceRationales: [
-      'Hypotheses are always statements about unknown population parameters (p), never about observed sample statistics (p-hat).',
+      'Hypotheses are statements about unknown population parameters (p_R and p_O), never about sample statistics; the sample proportions are already known, so there would be nothing to test.',
       'The null hypothesis always carries the equality statement (=), while the alternative hypothesis carries the inequality (!=, >, or <).',
       'Best answer. Hypotheses are stated in terms of population parameters (p_R and p_O), H0 asserts no difference (p_R - p_O = 0), and "differs from" calls for a two-sided alternative (p_R - p_O != 0).',
       'The wording "differs from" does not specify a direction, so a one-sided alternative (>) is inappropriate.',
@@ -618,7 +628,7 @@ const UNIT3_ITEMS = [
     answerIndex: 1,
     rationale: 'Because p-value = 0.027 < 0.05, we reject H0; and because viewers were randomly assigned to thumbnails in an experiment, we have convincing evidence that Thumbnail A causes a higher click rate.',
     choiceRationales: [
-      'A p-value smaller than alpha = 0.05 leads to rejecting H0, not failing to reject it.',
+      'The decision rule is reversed: a p-value smaller than alpha = 0.05 means a difference this large would be unusual by chance alone, which is grounds for rejecting H0, not keeping it.',
       'Best answer. Because p-value = 0.027 < 0.05, we reject H0; and because viewers were randomly assigned to thumbnails in an experiment, we have convincing evidence that Thumbnail A causes a higher click rate.',
       'Random assignment is precisely what enables causal inference between treatments; observational studies are what lack causal support.',
       'The observed difference of 6 percentage points (21% vs. 15%) is a sample estimate, not an exact permanent difference.',
@@ -673,8 +683,8 @@ const UNIT3_ITEMS = [
     choiceRationales: [
       'Best answer. For a chi-square test, every expected cell count must be at least 5. The smallest expected count is (smallest row total * smallest column total) / grand total = (20 * 20) / 100 = 4 < 5, so the condition fails.',
       'Large row and column totals alone do not guarantee that every individual cell\'s expected count reaches at least 5.',
-      'The n >= 30 threshold applies to sample means (CLT), not to chi-square expected cell counts.',
-      'Chi-square Large Counts checks expected counts >= 5 (not observed counts >= 10).',
+      'The n >= 30 guideline belongs to the Central Limit Theorem for sample means; a chi-square test instead requires every expected cell count to be at least 5, whatever the grand total.',
+      'The chi-square Large Counts condition is about expected counts, which must all be at least 5; observed counts can be small, and 10 is the threshold used for proportion procedures, not chi-square.',
     ],
     mathCheck: () => {
       const exp = (20 * 20) / 100;
@@ -693,7 +703,7 @@ const UNIT3_ITEMS = [
       '0.00, because the sum of signed differences (O - E) equals zero',
       '1.00, dividing the squared deviations by 80 instead of expected count 20',
       '4.00, summing (O - E)^2 / E across all four sides: (36 + 36 + 4 + 4) / 20',
-      '8.00, summing |O - E| / sqrt(20) rather than squaring the deviations',
+      '4.36, dividing each squared deviation by the observed count, not 20',
     ],
     answerIndex: 2,
     rationale: 'Chi-square = sum (O - E)^2 / E = (26-20)^2/20 + (14-20)^2/20 + (22-20)^2/20 + (18-20)^2/20 = (36 + 36 + 4 + 4) / 20 = 80 / 20 = 4.00.',
@@ -701,12 +711,16 @@ const UNIT3_ITEMS = [
       'Signed deviations (O - E) always sum to zero; the chi-square statistic squares each deviation before dividing by E.',
       'Each cell\'s squared deviation must be divided by its own expected count (20), not by the grand total (80).',
       'Best answer. Chi-square = sum (O - E)^2 / E = (26-20)^2/20 + (14-20)^2/20 + (22-20)^2/20 + (18-20)^2/20 = (36 + 36 + 4 + 4) / 20 = 80 / 20 = 4.00.',
-      'The chi-square formula uses squared deviations divided by E, not unsquared absolute deviations.',
+      '4.36 is 36/26 + 36/14 + 4/22 + 4/18, which divides each squared deviation by its observed count; the chi-square statistic divides by the expected count, 20 for every side.',
     ],
     mathCheck: () => {
       const obs = [26, 14, 22, 18];
       const chi2 = obs.reduce((s, o) => s + Math.pow(o - 20, 2) / 20, 0);
       if (Math.abs(chi2 - 4.0) > 1e-12) throw new Error('U3-3.15a chi2 stat mismatch');
+      const byObserved = obs.reduce((s, o) => s + Math.pow(o - 20, 2) / o, 0);
+      if (Math.abs(byObserved - 4.36) > 0.005 || Math.abs(obs.reduce((s, o) => s + Math.pow(o - 20, 2) / 80, 0) - 1.0) > 1e-12) {
+        throw new Error('U3-3.15a distractor mismatch');
+      }
     },
   },
   {

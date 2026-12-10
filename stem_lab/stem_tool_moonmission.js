@@ -12238,12 +12238,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         trajRibbonMesh.visible = !hcNow && !s.done && alt > 4;
         if (trajRibbonMesh.visible) {
           var startY = lm.position.y - 2.6, endY = groundH + 0.35;
-          var driftX = Math.max(-45, Math.min(45, (Number(s.vx) || 0) * 2.2));
+          var dustDriftX = Math.max(-45, Math.min(45, (Number(s.vx) || 0) * 2.2));
           var posA = trajRibbonMesh.geometry.attributes.position;
           var segN = 36;
           for (var ti = 0; ti <= segN; ti++) {
             var frac = ti / segN;
-            var px = lm.position.x + driftX * frac * frac;
+            var px = lm.position.x + dustDriftX * frac * frac;
             var py = startY + (endY - startY) * frac + Math.sin(frac * Math.PI) * Math.min(3.5, altUnits * 0.12);
             var halfW = 0.24 + frac * 0.42;
             posA.setXYZ(ti, px, py, -halfW);

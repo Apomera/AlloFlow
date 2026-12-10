@@ -70,6 +70,8 @@
   var stopArmedAt = 0;
   var stopArmTimer = null;
   var stopLabel = '';
+  // 2026-12-09: plain wording (owner): a pool is shown to the teacher as a word set ("Pool 3" -> "Set 3"); ids and data keep "pool".
+  function setName(label) { return String(label == null ? '' : label).replace(/^Pool(?= d)/, 'Set'); }
 
   function selectedHomeLang() {
     return ($('cat-lang') && $('cat-lang').value) || '';
@@ -572,7 +574,7 @@
     if ($('cat-save-offline')) $('cat-save-offline').disabled = !ok;
     if ($('cat-pool-status')) {
       $('cat-pool-status').textContent = noteText || (ok
-        ? ('Audio pool loaded (' + (pool.label || pool.poolId) + ', ' + pool.items.length + ' words across 8 skills, spoken by a computer voice) — zero network requests during the check.')
+        ? ('Word set loaded (' + setName(pool.label || pool.poolId) + ', ' + pool.items.length + ' words across 8 skills, spoken by a computer voice) — zero network requests during the check.')
         : 'Could not load that audio pool.');
     }
     syncBiUi();
@@ -635,7 +637,7 @@
         sel.textContent = '';
         idx.pools.forEach(function (p) {
           var kb = p.bytes ? Math.round(p.bytes / 1024) : 0;
-          var opt = el('option', '', p.label + ' (' + p.words + ' words' + (kb ? ', ' + kb + ' KB' : '') + ')');
+          var opt = el('option', '', setName(p.label) + ' (' + p.words + ' words' + (kb ? ', ' + kb + ' KB' : '') + ')');
           opt.value = p.id;
           sel.appendChild(opt);
         });
@@ -798,7 +800,7 @@
       var info = sum.teachNext.info;
       nextBox.appendChild(el('h3', '', 'Suggested next step: Step ' + info.tier + ' — ' + info.name));
       var missedNote = sum.missedWords.length ? (' Missed words: ' + sum.missedWords.slice(0, 8).join(', ') + '.') : '';
-      nextBox.appendChild(el('p', '', info.description + ' Recommended Word Sounds activities: ' + info.activityNames.join(', ') + '.' + missedNote));
+      nextBox.appendChild(el('p', '', info.description + ' Recommended phonics and sound activities: ' + info.activityNames.join(', ') + '.' + missedNote));
       if (link) link.href = 'packets-make.html#activities=' + encodeURIComponent(info.activities.join(',')) + ';from=cat';
     } else {
       nextBox.appendChild(el('h3', '', 'All checked decoding steps were solid and quick'));
@@ -1021,7 +1023,7 @@
     if (!reopen || typeof reopen.readCat !== 'function' || !verify) return;
     var res = reopen.readCat(bytes, { verify: verify });
     if (!res.ok) {
-      if ($('cat-setup-said')) $('cat-setup-said').textContent = res.why || 'That file was not made with Adaptive Word Reading Check.';
+      if ($('cat-setup-said')) $('cat-setup-said').textContent = res.why || 'That file was not made with Word Reading Check.';
       return;
     }
     var c = Object.assign({}, res.cat, res.learner ? { learner: res.learner } : {});
@@ -1431,7 +1433,7 @@
       var startVal = ($('cat-start') && $('cat-start').value) || '3';
       var poolTag = (loadedPool && (loadedPool.label || loadedPool.poolId || loadedPool.id)) || (($('cat-pool') && $('cat-pool').value) || 'pool-01');
       var lines = [];
-      lines.push('Word Reading CAT \u2014 Examiner Directions (Starting Step ' + startVal + ', ' + poolTag + ')');
+      lines.push('Word Reading Check \u2014 Examiner Directions (Starting Step ' + startVal + ', ' + poolTag + ')');
       lines.push('Mode: ' + (modeVal === 'adult'
         ? 'Adult-led oral reading mode (Quick < 2.5 s [1], Slow 2.5+ s [2], Missed [3], T start/stop timer, Z undo)'
         : 'Student self-tap audio mode (hear spoken word and tap matching printed word, R repeat, 0.75x Slower available)'));
@@ -1483,7 +1485,7 @@
       if (!sum) return '';
       var who = selectedCodeName() || 'Student';
       var lines = [];
-      lines.push('Word Reading CAT \u2014 ' + who + ' (' + sum.poolLabel + ')');
+      lines.push('Word Reading Check \u2014 ' + who + ' (' + sum.poolLabel + ')');
       lines.push('Score: ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right (' + sum.totalAutomatic + ' quick) \u00b7 ' + api.tierLine(sum));
       if (Array.isArray(sum.tiersChecked) && sum.tiersChecked.length) {
         sum.tiersChecked.forEach(function (row) {
@@ -1495,7 +1497,7 @@
         var missedNote = Array.isArray(sum.missedWords) && sum.missedWords.length
           ? (' Missed words: ' + sum.missedWords.slice(0, 8).join(', ') + '.')
           : '';
-        lines.push('Suggested next step: Step ' + info.tier + ' \u2014 ' + info.name + '. Recommended Word Sounds activities: ' + info.activityNames.join(', ') + '.' + missedNote);
+        lines.push('Suggested next step: Step ' + info.tier + ' \u2014 ' + info.name + '. Recommended phonics and sound activities: ' + info.activityNames.join(', ') + '.' + missedNote);
       } else {
         lines.push('Suggested next step: All checked decoding steps were solid and quick.');
       }
@@ -1507,7 +1509,7 @@
         });
         if (catFamLines.length) lines = lines.concat([''], catFamLines);
       }
-      lines.push('Informal classroom progress check generated offline without AI.');
+      lines.push('Informal classroom progress check, made offline on this device.');
       return lines.join('\n');
     }
     function mountCatScoreCopy() {
@@ -1615,7 +1617,7 @@
         var focusNotes = [api.tierLine(sum) + '.'];
         if (sum.teachNext && sum.teachNext.info) {
           var info = sum.teachNext.info;
-          focusNotes.push('Suggested next step: Step ' + info.tier + ' \u2014 ' + info.name + '. Recommended Word Sounds activities: ' + info.activityNames.join(', ') + '.');
+          focusNotes.push('Suggested next step: Step ' + info.tier + ' \u2014 ' + info.name + '. Recommended phonics and sound activities: ' + info.activityNames.join(', ') + '.');
         } else {
           focusNotes.push('All checked decoding steps were solid and quick. Continue with vocabulary, multisyllabic reading, or Maze reading practice.');
         }
@@ -1640,7 +1642,7 @@
           }],
           summary: { students: 1, files: 1, dateRange: todayIso },
           notesPrompt: true,
-          credits: ['Informal classroom progress check generated offline without AI.'],
+          credits: ['Informal classroom progress check, made offline on this device.'],
         };
       }
       function openCatInResults() {

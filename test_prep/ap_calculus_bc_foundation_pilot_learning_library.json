@@ -8454,7 +8454,74 @@
       "originalSpecification": true,
       "essentialVisual": false,
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original text-first accessible AP Calculus BC concept-flow specification; independent accessibility and mathematics subject-expert review remain pending."
+      "reviewNote": "Original text-first accessible AP Calculus BC concept-flow specification; independent accessibility and mathematics subject-expert review remain pending.",
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Evaluate Limit",
+            "detail": "Try direct substitution; resolve 0/0 via factoring, conjugates, or sin(u)/u."
+          },
+          {
+            "id": "n2",
+            "label": "2. Squeeze & Bounds",
+            "detail": "Trap oscillating terms between shared-limit bounds when algebra stalls."
+          },
+          {
+            "id": "n3",
+            "label": "3. Three-Part Continuity",
+            "detail": "Confirm f(c) defined, two-sided limit exists, and lim f(x) = f(c)."
+          },
+          {
+            "id": "n4",
+            "label": "4. Asymptotes & IVT",
+            "detail": "Track sqrt(x^2) = -x for x < 0; apply IVT only on closed continuous intervals."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "oscillating 0/0 forms",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "compare limit against f(c)",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "continuous on [a, b] unlocks IVT",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 1 flowchart moving from limit evaluation and squeeze bounds through continuity verification to asymptotic sign checks and IVT existence.",
+        "longDescription": "1. Evaluate Limit: Try direct substitution; resolve 0/0 via factoring, conjugates, or sin(u)/u. -> 2. Squeeze & Bounds: Trap oscillating terms between shared-limit bounds when algebra stalls. -> 3. Three-Part Continuity: Confirm f(c) defined, two-sided limit exists, and lim f(x) = f(c). -> 4. Asymptotes & IVT: Track sqrt(x^2) = -x for x < 0; apply IVT only on closed continuous intervals.",
+        "textEquivalent": [
+          "1. Evaluate Limit: Try direct substitution; resolve 0/0 via factoring, conjugates, or sin(u)/u.",
+          "2. Squeeze & Bounds: Trap oscillating terms between shared-limit bounds when algebra stalls.",
+          "3. Three-Part Continuity: Confirm f(c) defined, two-sided limit exists, and lim f(x) = f(c).",
+          "4. Asymptotes & IVT: Track sqrt(x^2) = -x for x < 0; apply IVT only on closed continuous intervals.",
+          "1. Evaluate Limit -> 2. Squeeze & Bounds: oscillating 0/0 forms",
+          "2. Squeeze & Bounds -> 3. Three-Part Continuity: compare limit against f(c)",
+          "3. Three-Part Continuity -> 4. Asymptotes & IVT: continuous on [a, b] unlocks IVT"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-calcbc-diag-u2-diff-basics",
@@ -8512,7 +8579,74 @@
       "originalSpecification": true,
       "essentialVisual": false,
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original text-first accessible AP Calculus BC concept-flow specification; independent accessibility and mathematics subject-expert review remain pending."
+      "reviewNote": "Original text-first accessible AP Calculus BC concept-flow specification; independent accessibility and mathematics subject-expert review remain pending.",
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Limit Definition",
+            "detail": "Spot (f(a+h)-f(a))/h and (f(x)-f(a))/(x-a) as instant slopes f-prime(a)."
+          },
+          {
+            "id": "n2",
+            "label": "2. Diff -> Continuous",
+            "detail": "Differentiable implies continuous; corners, cusps, vertical tangents fail."
+          },
+          {
+            "id": "n3",
+            "label": "3. Power & Transcendental",
+            "detail": "Rewrite radicals/fractions to x^p; apply e^x, a^x ln(a), 1/x, sin/cos."
+          },
+          {
+            "id": "n4",
+            "label": "4. Product/Quotient/Trig",
+            "detail": "Apply f-prime g + f g-prime and (f-prime g - f g-prime)/g^2; negate co-functions."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "existence of finite derivative",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "apply symbolic rules",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "combine via product & quotient rules",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 2 diagram linking limit definitions and differentiability to core algebraic, transcendental, and product/quotient derivative rules.",
+        "longDescription": "1. Limit Definition: Spot (f(a+h)-f(a))/h and (f(x)-f(a))/(x-a) as instant slopes f-prime(a). -> 2. Diff -> Continuous: Differentiable implies continuous; corners, cusps, vertical tangents fail. -> 3. Power & Transcendental: Rewrite radicals/fractions to x^p; apply e^x, a^x ln(a), 1/x, sin/cos. -> 4. Product/Quotient/Trig: Apply f-prime g + f g-prime and (f-prime g - f g-prime)/g^2; negate co-functions.",
+        "textEquivalent": [
+          "1. Limit Definition: Spot (f(a+h)-f(a))/h and (f(x)-f(a))/(x-a) as instant slopes f-prime(a).",
+          "2. Diff -> Continuous: Differentiable implies continuous; corners, cusps, vertical tangents fail.",
+          "3. Power & Transcendental: Rewrite radicals/fractions to x^p; apply e^x, a^x ln(a), 1/x, sin/cos.",
+          "4. Product/Quotient/Trig: Apply f-prime g + f g-prime and (f-prime g - f g-prime)/g^2; negate co-functions.",
+          "1. Limit Definition -> 2. Diff -> Continuous: existence of finite derivative",
+          "2. Diff -> Continuous -> 3. Power & Transcendental: apply symbolic rules",
+          "3. Power & Transcendental -> 4. Product/Quotient/Trig: combine via product & quotient rules"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-calcbc-diag-u3-chain-implicit",
@@ -8570,7 +8704,74 @@
       "originalSpecification": true,
       "essentialVisual": false,
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original text-first accessible AP Calculus BC concept-flow specification; independent accessibility and mathematics subject-expert review remain pending."
+      "reviewNote": "Original text-first accessible AP Calculus BC concept-flow specification; independent accessibility and mathematics subject-expert review remain pending.",
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Chain Rule Layers",
+            "detail": "Differentiate outer-to-inner multiplying by every inner derivative."
+          },
+          {
+            "id": "n2",
+            "label": "2. Implicit dy/dx",
+            "detail": "Attach dy/dx to every y-term; apply Product Rule to xy; isolate dy/dx."
+          },
+          {
+            "id": "n3",
+            "label": "3. Inverse & Inverse Trig",
+            "detail": "(f^-1)-prime(b) = 1 / f-prime(a) where f(a) = b; master arcsin & arctan."
+          },
+          {
+            "id": "n4",
+            "label": "4. Log Diff & Higher Order",
+            "detail": "Take ln(y) for x^x; substitute dy/dx when finding implicit d^2y/dx^2."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "treat y as y(x)",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "differentiate f(g(x)) = x",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "repeat for higher-order slopes",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-stage Unit 3 flow from Chain Rule composition through implicit differentiation and inverse-function reciprocal slopes to higher-order derivatives.",
+        "longDescription": "1. Chain Rule Layers: Differentiate outer-to-inner multiplying by every inner derivative. -> 2. Implicit dy/dx: Attach dy/dx to every y-term; apply Product Rule to xy; isolate dy/dx. -> 3. Inverse & Inverse Trig: (f^-1)-prime(b) = 1 / f-prime(a) where f(a) = b; master arcsin & arctan. -> 4. Log Diff & Higher Order: Take ln(y) for x^x; substitute dy/dx when finding implicit d^2y/dx^2.",
+        "textEquivalent": [
+          "1. Chain Rule Layers: Differentiate outer-to-inner multiplying by every inner derivative.",
+          "2. Implicit dy/dx: Attach dy/dx to every y-term; apply Product Rule to xy; isolate dy/dx.",
+          "3. Inverse & Inverse Trig: (f^-1)-prime(b) = 1 / f-prime(a) where f(a) = b; master arcsin & arctan.",
+          "4. Log Diff & Higher Order: Take ln(y) for x^x; substitute dy/dx when finding implicit d^2y/dx^2.",
+          "1. Chain Rule Layers -> 2. Implicit dy/dx: treat y as y(x)",
+          "2. Implicit dy/dx -> 3. Inverse & Inverse Trig: differentiate f(g(x)) = x",
+          "3. Inverse & Inverse Trig -> 4. Log Diff & Higher Order: repeat for higher-order slopes"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-calcbc-diag-u4-context",
@@ -8628,7 +8829,74 @@
       "originalSpecification": true,
       "essentialVisual": false,
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original text-first accessible AP Calculus BC concept-flow specification; independent accessibility and mathematics subject-expert review remain pending."
+      "reviewNote": "Original text-first accessible AP Calculus BC concept-flow specification; independent accessibility and mathematics subject-expert review remain pending.",
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Motion & Units",
+            "detail": "Speed increases iff v(t) and a(t) share sign; always pair output/input units."
+          },
+          {
+            "id": "n2",
+            "label": "2. Related Rates d/dt",
+            "detail": "Write general equation, differentiate w.r.t. t, THEN plug snapshot values."
+          },
+          {
+            "id": "n3",
+            "label": "3. Tangent Concavity",
+            "detail": "Concave up -> tangent underestimates; concave down -> tangent overestimates."
+          },
+          {
+            "id": "n4",
+            "label": "4. L-Hopital Guard",
+            "detail": "Confirm separate 0/0 or inf/inf limits first; use ln(y) for 1^inf forms."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "link multiple time rates",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "linearize local change",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "resolve indeterminate ratios",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 4 diagram connecting contextual rate interpretation, rectilinear speed checks, related-rates implicit d/dt, and L-Hopital limit verification.",
+        "longDescription": "1. Motion & Units: Speed increases iff v(t) and a(t) share sign; always pair output/input units. -> 2. Related Rates d/dt: Write general equation, differentiate w.r.t. t, THEN plug snapshot values. -> 3. Tangent Concavity: Concave up -> tangent underestimates; concave down -> tangent overestimates. -> 4. L-Hopital Guard: Confirm separate 0/0 or inf/inf limits first; use ln(y) for 1^inf forms.",
+        "textEquivalent": [
+          "1. Motion & Units: Speed increases iff v(t) and a(t) share sign; always pair output/input units.",
+          "2. Related Rates d/dt: Write general equation, differentiate w.r.t. t, THEN plug snapshot values.",
+          "3. Tangent Concavity: Concave up -> tangent underestimates; concave down -> tangent overestimates.",
+          "4. L-Hopital Guard: Confirm separate 0/0 or inf/inf limits first; use ln(y) for 1^inf forms.",
+          "1. Motion & Units -> 2. Related Rates d/dt: link multiple time rates",
+          "2. Related Rates d/dt -> 3. Tangent Concavity: linearize local change",
+          "3. Tangent Concavity -> 4. L-Hopital Guard: resolve indeterminate ratios"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-calcbc-diag-u5-analytical",
@@ -8686,7 +8954,74 @@
       "originalSpecification": true,
       "essentialVisual": false,
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original text-first accessible AP Calculus BC concept-flow specification; independent accessibility and mathematics subject-expert review remain pending."
+      "reviewNote": "Original text-first accessible AP Calculus BC concept-flow specification; independent accessibility and mathematics subject-expert review remain pending.",
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. MVT & EVT Setup",
+            "detail": "Verify closed continuity [a,b] and open differentiability (a,b) upfront."
+          },
+          {
+            "id": "n2",
+            "label": "2. Extrema Tests",
+            "detail": "1st Deriv Test checks f-prime sign flip; 2nd Deriv checks f-double-prime at f-prime=0."
+          },
+          {
+            "id": "n3",
+            "label": "3. Inflection & f-prime Graph",
+            "detail": "Inflection requires f-double-prime sign change (extrema of f-prime graph)."
+          },
+          {
+            "id": "n4",
+            "label": "4. Global Justification",
+            "detail": "Compare critical points + endpoints (Candidates Test) or single sign change."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "locate critical points",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "classify curvature & shifts",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "prove absolute optimum",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 5 flow linking MVT/EVT hypotheses through First and Second Derivative Tests to f-prime graph translation and applied optimization.",
+        "longDescription": "1. MVT & EVT Setup: Verify closed continuity [a,b] and open differentiability (a,b) upfront. -> 2. Extrema Tests: 1st Deriv Test checks f-prime sign flip; 2nd Deriv checks f-double-prime at f-prime=0. -> 3. Inflection & f-prime Graph: Inflection requires f-double-prime sign change (extrema of f-prime graph). -> 4. Global Justification: Compare critical points + endpoints (Candidates Test) or single sign change.",
+        "textEquivalent": [
+          "1. MVT & EVT Setup: Verify closed continuity [a,b] and open differentiability (a,b) upfront.",
+          "2. Extrema Tests: 1st Deriv Test checks f-prime sign flip; 2nd Deriv checks f-double-prime at f-prime=0.",
+          "3. Inflection & f-prime Graph: Inflection requires f-double-prime sign change (extrema of f-prime graph).",
+          "4. Global Justification: Compare critical points + endpoints (Candidates Test) or single sign change.",
+          "1. MVT & EVT Setup -> 2. Extrema Tests: locate critical points",
+          "2. Extrema Tests -> 3. Inflection & f-prime Graph: classify curvature & shifts",
+          "3. Inflection & f-prime Graph -> 4. Global Justification: prove absolute optimum"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-calcbc-diag-u6-integration",
@@ -8744,7 +9079,74 @@
       "originalSpecification": true,
       "essentialVisual": false,
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original text-first accessible AP Calculus BC concept-flow specification; independent accessibility and mathematics subject-expert review remain pending."
+      "reviewNote": "Original text-first accessible AP Calculus BC concept-flow specification; independent accessibility and mathematics subject-expert review remain pending.",
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. FTC & u-Sub First",
+            "detail": "Check direct antiderivatives, u-sub (convert bounds!), and long division."
+          },
+          {
+            "id": "n2",
+            "label": "2. Parts (BC Only)",
+            "detail": "Use LIATE for products, ln(x), arctan(x), tabular x^k trig/exp, or cyclic pairs."
+          },
+          {
+            "id": "n3",
+            "label": "3. Partial Fractions (BC)",
+            "detail": "Factor distinct linear denominators into A/(x-r1) + B/(x-r2) -> logs."
+          },
+          {
+            "id": "n4",
+            "label": "4. Improper Limits (BC)",
+            "detail": "Replace inf or vertical-asymptote bounds with formal lim; check p-thresholds."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "products resisting u-sub",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "rational factorable denominators",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "unbounded domains or singularities",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-stage Unit 6 integration decision flow moving from FTC and u-sub through BC Integration by Parts and Partial Fractions to Improper Integral limit evaluation.",
+        "longDescription": "1. FTC & u-Sub First: Check direct antiderivatives, u-sub (convert bounds!), and long division. -> 2. Parts (BC Only): Use LIATE for products, ln(x), arctan(x), tabular x^k trig/exp, or cyclic pairs. -> 3. Partial Fractions (BC): Factor distinct linear denominators into A/(x-r1) + B/(x-r2) -> logs. -> 4. Improper Limits (BC): Replace inf or vertical-asymptote bounds with formal lim; check p-thresholds.",
+        "textEquivalent": [
+          "1. FTC & u-Sub First: Check direct antiderivatives, u-sub (convert bounds!), and long division.",
+          "2. Parts (BC Only): Use LIATE for products, ln(x), arctan(x), tabular x^k trig/exp, or cyclic pairs.",
+          "3. Partial Fractions (BC): Factor distinct linear denominators into A/(x-r1) + B/(x-r2) -> logs.",
+          "4. Improper Limits (BC): Replace inf or vertical-asymptote bounds with formal lim; check p-thresholds.",
+          "1. FTC & u-Sub First -> 2. Parts (BC Only): products resisting u-sub",
+          "2. Parts (BC Only) -> 3. Partial Fractions (BC): rational factorable denominators",
+          "3. Partial Fractions (BC) -> 4. Improper Limits (BC): unbounded domains or singularities"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-calcbc-diag-u7-diffeq",
@@ -8802,7 +9204,74 @@
       "originalSpecification": true,
       "essentialVisual": false,
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original text-first accessible AP Calculus BC concept-flow specification; independent accessibility and mathematics subject-expert review remain pending."
+      "reviewNote": "Original text-first accessible AP Calculus BC concept-flow specification; independent accessibility and mathematics subject-expert review remain pending.",
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Slope Fields",
+            "detail": "Test vertical/horizontal invariance, zero slopes, and quadrant signs."
+          },
+          {
+            "id": "n2",
+            "label": "2. Euler Method (BC)",
+            "detail": "Iterate y_{k+1} = y_k + h*F(x_k, y_k); concavity tells over/underestimate."
+          },
+          {
+            "id": "n3",
+            "label": "3. Separate & Solve",
+            "detail": "Separate y dy = g(x) dx, add +C immediately, solve C from (x0, y0)."
+          },
+          {
+            "id": "n4",
+            "label": "4. Logistic Model (BC)",
+            "detail": "dP/dt = kP(1-P/K): limit K, inflection at K/2, peak rate kK/4."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "march numerically along slopes",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "find exact closed form when separable",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "apply partial-fraction logistic model",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-stage Unit 7 differential equation workflow spanning slope-field inspection, Euler stepping, separation of variables, and logistic carrying-capacity analysis.",
+        "longDescription": "1. Slope Fields: Test vertical/horizontal invariance, zero slopes, and quadrant signs. -> 2. Euler Method (BC): Iterate y_{k+1} = y_k + h*F(x_k, y_k); concavity tells over/underestimate. -> 3. Separate & Solve: Separate y dy = g(x) dx, add +C immediately, solve C from (x0, y0). -> 4. Logistic Model (BC): dP/dt = kP(1-P/K): limit K, inflection at K/2, peak rate kK/4.",
+        "textEquivalent": [
+          "1. Slope Fields: Test vertical/horizontal invariance, zero slopes, and quadrant signs.",
+          "2. Euler Method (BC): Iterate y_{k+1} = y_k + h*F(x_k, y_k); concavity tells over/underestimate.",
+          "3. Separate & Solve: Separate y dy = g(x) dx, add +C immediately, solve C from (x0, y0).",
+          "4. Logistic Model (BC): dP/dt = kP(1-P/K): limit K, inflection at K/2, peak rate kK/4.",
+          "1. Slope Fields -> 2. Euler Method (BC): march numerically along slopes",
+          "2. Euler Method (BC) -> 3. Separate & Solve: find exact closed form when separable",
+          "3. Separate & Solve -> 4. Logistic Model (BC): apply partial-fraction logistic model"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-calcbc-diag-u8-apps",
@@ -8860,7 +9329,74 @@
       "originalSpecification": true,
       "essentialVisual": false,
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original text-first accessible AP Calculus BC concept-flow specification; independent accessibility and mathematics subject-expert review remain pending."
+      "reviewNote": "Original text-first accessible AP Calculus BC concept-flow specification; independent accessibility and mathematics subject-expert review remain pending.",
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Average & Distance",
+            "detail": "f_avg = (1/(b-a)) int f; total distance = int |v(t)| dt (never |int v|)."
+          },
+          {
+            "id": "n2",
+            "label": "2. Area in x or y",
+            "detail": "Integrate (top - bottom) dx or (right - left) dy; split at intersections."
+          },
+          {
+            "id": "n3",
+            "label": "3. Cross Sections & Washers",
+            "detail": "Integrate A(x) dx or pi(R^2 - r^2) dx; measure radii positively from axis."
+          },
+          {
+            "id": "n4",
+            "label": "4. Arc Length (BC)",
+            "detail": "Integrate sqrt(1 + (dy/dx)^2) dx (or dx/dy); simplify radical cleanly."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "signed vs unsigned region measures",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "sweep 2D slices into 3D solids",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "accumulate differential arc ds",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 8 integration-applications diagram covering average value and distance, 2D area setup, 3D cross-section and washer volumes, and BC arc length.",
+        "longDescription": "1. Average & Distance: f_avg = (1/(b-a)) int f; total distance = int |v(t)| dt (never |int v|). -> 2. Area in x or y: Integrate (top - bottom) dx or (right - left) dy; split at intersections. -> 3. Cross Sections & Washers: Integrate A(x) dx or pi(R^2 - r^2) dx; measure radii positively from axis. -> 4. Arc Length (BC): Integrate sqrt(1 + (dy/dx)^2) dx (or dx/dy); simplify radical cleanly.",
+        "textEquivalent": [
+          "1. Average & Distance: f_avg = (1/(b-a)) int f; total distance = int |v(t)| dt (never |int v|).",
+          "2. Area in x or y: Integrate (top - bottom) dx or (right - left) dy; split at intersections.",
+          "3. Cross Sections & Washers: Integrate A(x) dx or pi(R^2 - r^2) dx; measure radii positively from axis.",
+          "4. Arc Length (BC): Integrate sqrt(1 + (dy/dx)^2) dx (or dx/dy); simplify radical cleanly.",
+          "1. Average & Distance -> 2. Area in x or y: signed vs unsigned region measures",
+          "2. Area in x or y -> 3. Cross Sections & Washers: sweep 2D slices into 3D solids",
+          "3. Cross Sections & Washers -> 4. Arc Length (BC): accumulate differential arc ds"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-calcbc-diag-u9-param-polar",
@@ -8918,7 +9454,74 @@
       "originalSpecification": true,
       "essentialVisual": false,
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original text-first accessible AP Calculus BC concept-flow specification; independent accessibility and mathematics subject-expert review remain pending."
+      "reviewNote": "Original text-first accessible AP Calculus BC concept-flow specification; independent accessibility and mathematics subject-expert review remain pending.",
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Parametric Slopes",
+            "detail": "dy/dx = (dy/dt)/(dx/dt); d^2y/dx^2 = d/dt(dy/dx) / (dx/dt)."
+          },
+          {
+            "id": "n2",
+            "label": "2. Vector Motion",
+            "detail": "v = <x-prime, y-prime>; speed = ||v||; distance = int ||v|| dt; add r(a)."
+          },
+          {
+            "id": "n3",
+            "label": "3. Polar dy/dx",
+            "detail": "Differentiate x = r cos t, y = r sin t via Product Rule; divide dy/dt by dx/dt."
+          },
+          {
+            "id": "n4",
+            "label": "4. Polar Area",
+            "detail": "(1/2) int r^2 dt (single) or (1/2) int (R^2 - r^2) dt (between); find theta bounds."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "interpret (x(t), y(t)) as motion",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "parametrize polar curves by theta",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "integrate circular sector elements",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 9 BC diagram mapping parametric slope and concavity, vector motion components, polar slopes via Product Rule, and polar sector areas.",
+        "longDescription": "1. Parametric Slopes: dy/dx = (dy/dt)/(dx/dt); d^2y/dx^2 = d/dt(dy/dx) / (dx/dt). -> 2. Vector Motion: v = <x-prime, y-prime>; speed = ||v||; distance = int ||v|| dt; add r(a). -> 3. Polar dy/dx: Differentiate x = r cos t, y = r sin t via Product Rule; divide dy/dt by dx/dt. -> 4. Polar Area: (1/2) int r^2 dt (single) or (1/2) int (R^2 - r^2) dt (between); find theta bounds.",
+        "textEquivalent": [
+          "1. Parametric Slopes: dy/dx = (dy/dt)/(dx/dt); d^2y/dx^2 = d/dt(dy/dx) / (dx/dt).",
+          "2. Vector Motion: v = <x-prime, y-prime>; speed = ||v||; distance = int ||v|| dt; add r(a).",
+          "3. Polar dy/dx: Differentiate x = r cos t, y = r sin t via Product Rule; divide dy/dt by dx/dt.",
+          "4. Polar Area: (1/2) int r^2 dt (single) or (1/2) int (R^2 - r^2) dt (between); find theta bounds.",
+          "1. Parametric Slopes -> 2. Vector Motion: interpret (x(t), y(t)) as motion",
+          "2. Vector Motion -> 3. Polar dy/dx: parametrize polar curves by theta",
+          "3. Polar dy/dx -> 4. Polar Area: integrate circular sector elements"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-calcbc-diag-u10-series",
@@ -8976,7 +9579,74 @@
       "originalSpecification": true,
       "essentialVisual": false,
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original text-first accessible AP Calculus BC concept-flow specification; independent accessibility and mathematics subject-expert review remain pending."
+      "reviewNote": "Original text-first accessible AP Calculus BC concept-flow specification; independent accessibility and mathematics subject-expert review remain pending.",
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Triage & Exact Sums",
+            "detail": "Check nth-term != 0 first; spot geometric a/(1-r), telescoping, and p-series."
+          },
+          {
+            "id": "n2",
+            "label": "2. Convergence Tests",
+            "detail": "Ratio for n!/c^n; Limit Comp for rational powers; AST for alternating terms."
+          },
+          {
+            "id": "n3",
+            "label": "3. Error Bounds",
+            "detail": "AST bound <= |first omitted term|; Lagrange <= M |x-a|^(n+1) divided by (n+1)! factorial."
+          },
+          {
+            "id": "n4",
+            "label": "4. Taylor & IOC",
+            "detail": "Build from e^x, sin x, cos x, 1/(1-x); Ratio Test for R + test BOTH endpoints."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "when a_n -> 0, run convergence test",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "quantify partial-sum truncation error",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "represent functions as power series",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-stage Unit 10 BC series flowchart spanning nth-term/geometric/p-series triage, comparison/AST/Ratio tests, Alternating & Lagrange error bounds, and Taylor IOC.",
+        "longDescription": "1. Triage & Exact Sums: Check nth-term != 0 first; spot geometric a/(1-r), telescoping, and p-series. -> 2. Convergence Tests: Ratio for n!/c^n; Limit Comp for rational powers; AST for alternating terms. -> 3. Error Bounds: AST bound <= |first omitted term|; Lagrange <= M |x-a|^(n+1) divided by (n+1)! factorial. -> 4. Taylor & IOC: Build from e^x, sin x, cos x, 1/(1-x); Ratio Test for R + test BOTH endpoints.",
+        "textEquivalent": [
+          "1. Triage & Exact Sums: Check nth-term != 0 first; spot geometric a/(1-r), telescoping, and p-series.",
+          "2. Convergence Tests: Ratio for n!/c^n; Limit Comp for rational powers; AST for alternating terms.",
+          "3. Error Bounds: AST bound <= |first omitted term|; Lagrange <= M |x-a|^(n+1) divided by (n+1)! factorial.",
+          "4. Taylor & IOC: Build from e^x, sin x, cos x, 1/(1-x); Ratio Test for R + test BOTH endpoints.",
+          "1. Triage & Exact Sums -> 2. Convergence Tests: when a_n -> 0, run convergence test",
+          "2. Convergence Tests -> 3. Error Bounds: quantify partial-sum truncation error",
+          "3. Error Bounds -> 4. Taylor & IOC: represent functions as power series"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     }
   ],
   "diagramPlacements": [
@@ -9266,7 +9936,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://dlmf.nist.gov/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "squeeze theorem"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-calcbc-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-01",
+            "chapterTitle": "Unit 1: Limits and Continuity",
+            "domainId": "limits-and-continuity",
+            "sectionId": "ap-calcbc-ch-01-sec-02",
+            "sectionHeading": "Squeeze Theorem, Discontinuity Classification, and Pointwise Continuity",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-03",
@@ -9278,7 +9969,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://dlmf.nist.gov/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "removable discontinuity"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-calcbc-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-01",
+            "chapterTitle": "Unit 1: Limits and Continuity",
+            "domainId": "limits-and-continuity",
+            "sectionId": "ap-calcbc-ch-01-sec-02",
+            "sectionHeading": "Squeeze Theorem, Discontinuity Classification, and Pointwise Continuity",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-04",
@@ -9290,7 +10002,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://dlmf.nist.gov/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "intermediate value theorem"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-calcbc-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-01",
+            "chapterTitle": "Unit 1: Limits and Continuity",
+            "domainId": "limits-and-continuity",
+            "sectionId": "ap-calcbc-ch-01-sec-03",
+            "sectionHeading": "Asymptotic Limits at Infinity and Intermediate Value Theorem (IVT)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-05",
@@ -9302,7 +10035,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://dlmf.nist.gov/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "difference quotient"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-calcbc-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-02",
+            "chapterTitle": "Unit 2: Differentiation: Definition and Fundamental Properties",
+            "domainId": "differentiation-definition-and-fundamental-properties",
+            "sectionId": "ap-calcbc-ch-02-sec-01",
+            "sectionHeading": "Derivative Limit Definitions, Numerical Estimation, and Differentiability vs. Continuity",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-06",
@@ -9314,7 +10068,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://dlmf.nist.gov/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "differentiability"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ap-calcbc-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-02",
+            "chapterTitle": "Unit 2: Differentiation: Definition and Fundamental Properties",
+            "domainId": "differentiation-definition-and-fundamental-properties",
+            "sectionId": "ap-calcbc-ch-02-sec-01",
+            "sectionHeading": "Derivative Limit Definitions, Numerical Estimation, and Differentiability vs. Continuity",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-07",
@@ -9326,7 +10101,55 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://dlmf.nist.gov/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "product rule"
+        ],
+        "occurrenceCount": 7,
+        "chapterIds": [
+          "ap-calcbc-ch-02",
+          "ap-calcbc-ch-03",
+          "ap-calcbc-ch-06",
+          "ap-calcbc-ch-09"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-02",
+            "chapterTitle": "Unit 2: Differentiation: Definition and Fundamental Properties",
+            "domainId": "differentiation-definition-and-fundamental-properties",
+            "sectionId": "ap-calcbc-ch-02-sec-03",
+            "sectionHeading": "Product Rule, Quotient Rule, and All Six Trigonometric Derivatives",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "ap-calcbc-ch-03",
+            "chapterTitle": "Unit 3: Differentiation: Composite, Implicit, and Inverse Functions",
+            "domainId": "differentiation-composite-implicit-inverse-functions",
+            "sectionId": "ap-calcbc-ch-03-sec-01",
+            "sectionHeading": "The Chain Rule and Implicit Differentiation",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-calcbc-ch-06",
+            "chapterTitle": "Unit 6: Integration and Accumulation of Change (with BC Techniques)",
+            "domainId": "integration-and-accumulation-of-change",
+            "sectionId": "ap-calcbc-ch-06-sec-02",
+            "sectionHeading": "Integration by Parts, Tabular Method, and Cyclic Integration (BC Only)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-calcbc-ch-09",
+            "chapterTitle": "Unit 9: Parametric Equations, Polar Coordinates, and Vector-Valued Functions",
+            "domainId": "parametric-equations-polar-coordinates-and-vector-valued-functions",
+            "sectionId": "ap-calcbc-ch-09-sec-03",
+            "sectionHeading": "Polar Derivatives (dy/dx) and Polar Area (Single Curve and Between Two Curves)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-08",
@@ -9338,7 +10161,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://dlmf.nist.gov/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "quotient rule"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ap-calcbc-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-02",
+            "chapterTitle": "Unit 2: Differentiation: Definition and Fundamental Properties",
+            "domainId": "differentiation-definition-and-fundamental-properties",
+            "sectionId": "ap-calcbc-ch-02-sec-03",
+            "sectionHeading": "Product Rule, Quotient Rule, and All Six Trigonometric Derivatives",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-09",
@@ -9350,7 +10194,71 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://dlmf.nist.gov/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "chain rule"
+        ],
+        "occurrenceCount": 10,
+        "chapterIds": [
+          "ap-calcbc-ch-03",
+          "ap-calcbc-ch-04",
+          "ap-calcbc-ch-06",
+          "ap-calcbc-ch-09"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-03",
+            "chapterTitle": "Unit 3: Differentiation: Composite, Implicit, and Inverse Functions",
+            "domainId": "differentiation-composite-implicit-inverse-functions",
+            "sectionId": "ap-calcbc-ch-03-sec-01",
+            "sectionHeading": "The Chain Rule and Implicit Differentiation",
+            "occurrences": 5
+          },
+          {
+            "chapterId": "ap-calcbc-ch-03",
+            "chapterTitle": "Unit 3: Differentiation: Composite, Implicit, and Inverse Functions",
+            "domainId": "differentiation-composite-implicit-inverse-functions",
+            "sectionId": "ap-calcbc-ch-03-sec-02",
+            "sectionHeading": "Derivatives of Inverse Functions and Inverse Trigonometric Functions",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-calcbc-ch-03",
+            "chapterTitle": "Unit 3: Differentiation: Composite, Implicit, and Inverse Functions",
+            "domainId": "differentiation-composite-implicit-inverse-functions",
+            "sectionId": "ap-calcbc-ch-03-sec-03",
+            "sectionHeading": "Logarithmic Differentiation, Procedure Selection, and Higher-Order Derivatives",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-calcbc-ch-04",
+            "chapterTitle": "Unit 4: Contextual Applications of Differentiation",
+            "domainId": "contextual-applications-of-differentiation",
+            "sectionId": "ap-calcbc-ch-04-sec-02",
+            "sectionHeading": "Related Rates Equations and Implicit Time Differentiation",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-calcbc-ch-06",
+            "chapterTitle": "Unit 6: Integration and Accumulation of Change (with BC Techniques)",
+            "domainId": "integration-and-accumulation-of-change",
+            "sectionId": "ap-calcbc-ch-06-sec-01",
+            "sectionHeading": "Riemann Sums, Definite Integral Limits, FTC, and u-Substitution",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-calcbc-ch-09",
+            "chapterTitle": "Unit 9: Parametric Equations, Polar Coordinates, and Vector-Valued Functions",
+            "domainId": "parametric-equations-polar-coordinates-and-vector-valued-functions",
+            "sectionId": "ap-calcbc-ch-09-sec-01",
+            "sectionHeading": "Parametric First/Second Derivatives and Parametric Arc Length",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-10",
@@ -9362,7 +10270,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://dlmf.nist.gov/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "implicit differentiation"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-calcbc-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-03",
+            "chapterTitle": "Unit 3: Differentiation: Composite, Implicit, and Inverse Functions",
+            "domainId": "differentiation-composite-implicit-inverse-functions",
+            "sectionId": "ap-calcbc-ch-03-sec-01",
+            "sectionHeading": "The Chain Rule and Implicit Differentiation",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-11",
@@ -9386,7 +10315,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://dlmf.nist.gov/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "logarithmic differentiation"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-calcbc-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-03",
+            "chapterTitle": "Unit 3: Differentiation: Composite, Implicit, and Inverse Functions",
+            "domainId": "differentiation-composite-implicit-inverse-functions",
+            "sectionId": "ap-calcbc-ch-03-sec-03",
+            "sectionHeading": "Logarithmic Differentiation, Procedure Selection, and Higher-Order Derivatives",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-13",
@@ -9398,7 +10348,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://dlmf.nist.gov/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rectilinear motion"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-calcbc-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-04",
+            "chapterTitle": "Unit 4: Contextual Applications of Differentiation",
+            "domainId": "contextual-applications-of-differentiation",
+            "sectionId": "ap-calcbc-ch-04-sec-01",
+            "sectionHeading": "Contextual Rate Interpretation and Straight-Line (Rectilinear) Motion",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-14",
@@ -9410,7 +10381,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://dlmf.nist.gov/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "related rates"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-calcbc-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-04",
+            "chapterTitle": "Unit 4: Contextual Applications of Differentiation",
+            "domainId": "contextual-applications-of-differentiation",
+            "sectionId": "ap-calcbc-ch-04-sec-02",
+            "sectionHeading": "Related Rates Equations and Implicit Time Differentiation",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-15",
@@ -9422,7 +10414,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://dlmf.nist.gov/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "local linearity"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-calcbc-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-04",
+            "chapterTitle": "Unit 4: Contextual Applications of Differentiation",
+            "domainId": "contextual-applications-of-differentiation",
+            "sectionId": "ap-calcbc-ch-04-sec-03",
+            "sectionHeading": "Local Linearity (Tangent Approximation) and L-Hopital Rule for Indeterminate Forms",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-16",
@@ -9434,7 +10447,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://dlmf.nist.gov/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "l-hopital rule"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ap-calcbc-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-04",
+            "chapterTitle": "Unit 4: Contextual Applications of Differentiation",
+            "domainId": "contextual-applications-of-differentiation",
+            "sectionId": "ap-calcbc-ch-04-sec-03",
+            "sectionHeading": "Local Linearity (Tangent Approximation) and L-Hopital Rule for Indeterminate Forms",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-17",
@@ -9446,7 +10480,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://dlmf.nist.gov/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "mean value theorem"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-calcbc-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-05",
+            "chapterTitle": "Unit 5: Analytical Applications of Differentiation",
+            "domainId": "analytical-applications-of-differentiation",
+            "sectionId": "ap-calcbc-ch-05-sec-01",
+            "sectionHeading": "Mean Value Theorem (MVT), Extreme Value Theorem (EVT), and First Derivative Test",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-18",
@@ -9458,7 +10513,36 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://dlmf.nist.gov/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "candidates test"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ap-calcbc-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-05",
+            "chapterTitle": "Unit 5: Analytical Applications of Differentiation",
+            "domainId": "analytical-applications-of-differentiation",
+            "sectionId": "ap-calcbc-ch-05-sec-02",
+            "sectionHeading": "Candidates Test, Concavity, Inflection Points, and Second Derivative Test",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "ap-calcbc-ch-05",
+            "chapterTitle": "Unit 5: Analytical Applications of Differentiation",
+            "domainId": "analytical-applications-of-differentiation",
+            "sectionId": "ap-calcbc-ch-05-sec-03",
+            "sectionHeading": "Graph Analysis of f-prime, Applied Optimization, and Implicit Curve Behavior",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-19",
@@ -9470,7 +10554,36 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://dlmf.nist.gov/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "first derivative test"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ap-calcbc-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-05",
+            "chapterTitle": "Unit 5: Analytical Applications of Differentiation",
+            "domainId": "analytical-applications-of-differentiation",
+            "sectionId": "ap-calcbc-ch-05-sec-01",
+            "sectionHeading": "Mean Value Theorem (MVT), Extreme Value Theorem (EVT), and First Derivative Test",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "ap-calcbc-ch-05",
+            "chapterTitle": "Unit 5: Analytical Applications of Differentiation",
+            "domainId": "analytical-applications-of-differentiation",
+            "sectionId": "ap-calcbc-ch-05-sec-02",
+            "sectionHeading": "Candidates Test, Concavity, Inflection Points, and Second Derivative Test",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-20",
@@ -9482,7 +10595,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://dlmf.nist.gov/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "point of inflection"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-calcbc-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-05",
+            "chapterTitle": "Unit 5: Analytical Applications of Differentiation",
+            "domainId": "analytical-applications-of-differentiation",
+            "sectionId": "ap-calcbc-ch-05-sec-02",
+            "sectionHeading": "Candidates Test, Concavity, Inflection Points, and Second Derivative Test",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-21",
@@ -9506,7 +10640,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://openstax.org/details/books/calculus-volume-2"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "integration by parts"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-calcbc-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-06",
+            "chapterTitle": "Unit 6: Integration and Accumulation of Change (with BC Techniques)",
+            "domainId": "integration-and-accumulation-of-change",
+            "sectionId": "ap-calcbc-ch-06-sec-02",
+            "sectionHeading": "Integration by Parts, Tabular Method, and Cyclic Integration (BC Only)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-23",
@@ -9518,7 +10673,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://openstax.org/details/books/calculus-volume-2"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "linear partial fractions"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-calcbc-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-06",
+            "chapterTitle": "Unit 6: Integration and Accumulation of Change (with BC Techniques)",
+            "domainId": "integration-and-accumulation-of-change",
+            "sectionId": "ap-calcbc-ch-06-sec-03",
+            "sectionHeading": "Linear Partial Fractions and Improper Integrals (BC Only)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-24",
@@ -9530,7 +10706,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://openstax.org/details/books/calculus-volume-2"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "improper integral"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-calcbc-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-06",
+            "chapterTitle": "Unit 6: Integration and Accumulation of Change (with BC Techniques)",
+            "domainId": "integration-and-accumulation-of-change",
+            "sectionId": "ap-calcbc-ch-06-sec-03",
+            "sectionHeading": "Linear Partial Fractions and Improper Integrals (BC Only)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-25",
@@ -9542,7 +10739,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://openstax.org/details/books/calculus-volume-2"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "slope field"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-calcbc-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-07",
+            "chapterTitle": "Unit 7: Differential Equations (with Euler Method & Logistic Models)",
+            "domainId": "differential-equations",
+            "sectionId": "ap-calcbc-ch-07-sec-01",
+            "sectionHeading": "Modeling Differential Equations, Solution Verification, and Slope Fields",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-26",
@@ -9554,7 +10772,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://openstax.org/details/books/calculus-volume-2"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "euler method"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ap-calcbc-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-07",
+            "chapterTitle": "Unit 7: Differential Equations (with Euler Method & Logistic Models)",
+            "domainId": "differential-equations",
+            "sectionId": "ap-calcbc-ch-07-sec-02",
+            "sectionHeading": "Euler Method Numerical Approximation and Separation of Variables (BC Focus)",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-27",
@@ -9566,7 +10805,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://openstax.org/details/books/calculus-volume-2"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "separation of variables"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-calcbc-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-07",
+            "chapterTitle": "Unit 7: Differential Equations (with Euler Method & Logistic Models)",
+            "domainId": "differential-equations",
+            "sectionId": "ap-calcbc-ch-07-sec-02",
+            "sectionHeading": "Euler Method Numerical Approximation and Separation of Variables (BC Focus)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-28",
@@ -9578,7 +10838,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://openstax.org/details/books/calculus-volume-2"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "logistic differential equation"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-calcbc-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-07",
+            "chapterTitle": "Unit 7: Differential Equations (with Euler Method & Logistic Models)",
+            "domainId": "differential-equations",
+            "sectionId": "ap-calcbc-ch-07-sec-03",
+            "sectionHeading": "Exponential and Logistic Differential Equation Models (BC Only)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-29",
@@ -9602,7 +10883,37 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://openstax.org/details/books/calculus-volume-2"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "total distance traveled"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-calcbc-ch-08",
+          "ap-calcbc-ch-09"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-08",
+            "chapterTitle": "Unit 8: Applications of Integration (with Arc Length)",
+            "domainId": "applications-of-integration",
+            "sectionId": "ap-calcbc-ch-08-sec-01",
+            "sectionHeading": "Average Value, Net Change Motion, and Area Between Curves (x and y)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-calcbc-ch-09",
+            "chapterTitle": "Unit 9: Parametric Equations, Polar Coordinates, and Vector-Valued Functions",
+            "domainId": "parametric-equations-polar-coordinates-and-vector-valued-functions",
+            "sectionId": "ap-calcbc-ch-09-sec-02",
+            "sectionHeading": "Vector-Valued Functions, 2D Velocity/Acceleration, Speed, and Total Distance",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-31",
@@ -9614,7 +10925,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-1",
         "https://openstax.org/details/books/calculus-volume-2"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "washer method"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-calcbc-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-08",
+            "chapterTitle": "Unit 8: Applications of Integration (with Arc Length)",
+            "domainId": "applications-of-integration",
+            "sectionId": "ap-calcbc-ch-08-sec-02",
+            "sectionHeading": "Volumes by Known Cross Sections, Disc Method, and Washer Method",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-32",
@@ -9686,7 +11018,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-2",
         "https://dlmf.nist.gov/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "conditional convergence"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-calcbc-ch-10"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-10",
+            "chapterTitle": "Unit 10: Infinite Sequences and Series",
+            "domainId": "infinite-sequences-and-series",
+            "sectionId": "ap-calcbc-ch-10-sec-02",
+            "sectionHeading": "Comparison, Alternating Series, Ratio Test, Absolute/Conditional Convergence, and AST Error Bound",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-38",
@@ -9698,7 +11051,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-2",
         "https://dlmf.nist.gov/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "alternating series error bound"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-calcbc-ch-10"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-10",
+            "chapterTitle": "Unit 10: Infinite Sequences and Series",
+            "domainId": "infinite-sequences-and-series",
+            "sectionId": "ap-calcbc-ch-10-sec-02",
+            "sectionHeading": "Comparison, Alternating Series, Ratio Test, Absolute/Conditional Convergence, and AST Error Bound",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-39",
@@ -9710,7 +11084,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-2",
         "https://dlmf.nist.gov/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "lagrange error bound"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-calcbc-ch-10"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-10",
+            "chapterTitle": "Unit 10: Infinite Sequences and Series",
+            "domainId": "infinite-sequences-and-series",
+            "sectionId": "ap-calcbc-ch-10-sec-03",
+            "sectionHeading": "Taylor/Maclaurin Series, Lagrange Error Bound, and Interval of Convergence",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-calcbc-gloss-40",
@@ -9722,7 +11117,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
         "https://openstax.org/details/books/calculus-volume-2",
         "https://dlmf.nist.gov/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "interval of convergence"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-calcbc-ch-10"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-calcbc-ch-10",
+            "chapterTitle": "Unit 10: Infinite Sequences and Series",
+            "domainId": "infinite-sequences-and-series",
+            "sectionId": "ap-calcbc-ch-10-sec-03",
+            "sectionHeading": "Taylor/Maclaurin Series, Lagrange Error Bound, and Interval of Convergence",
+            "occurrences": 4
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [

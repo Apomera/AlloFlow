@@ -6410,7 +6410,7 @@ function LiveSharePanel(props) {
                                 onChange={() => togglePeerSelected(peer.peerId)}
                               />
                             )}
-                            {peer.handRaised && <span aria-label={tx('live_share.hand_raised_aria', 'Hand raised')}>✋</span>}
+                            {peer.handRaised && <span role="img" aria-label={tx('live_share.hand_raised_aria', 'Hand raised')}>✋</span>}
                             <span>{peer.codename}</span>
                             {peer.lastResourceTitle && (
                               <span
@@ -6823,6 +6823,7 @@ function LiveShareStudentJoin(props) {
   React.useEffect(() => {
     if (showStickyStudentBar || typeof onExit !== 'function') return undefined;
     const onKeyDown = (e) => {
+      if (e.defaultPrevented) return;
       if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229)) {
         e.preventDefault();
         onExit();
@@ -6849,7 +6850,7 @@ function LiveShareStudentJoin(props) {
                 title={`${tx('live_share.room_label', 'Room')} ${clientState.code} · ${transportTooltip}`}
                 aria-hidden="true"
               />
-              {isFollowingTeacher && <span title={tx('live_share.following_teacher_short', 'Following teacher')} aria-label={tx('live_share.following_teacher_short', 'Following teacher')}>📌</span>}
+              {isFollowingTeacher && <span title={tx('live_share.following_teacher_short', 'Following teacher')} role="img" aria-label={tx('live_share.following_teacher_short', 'Following teacher')}>📌</span>}
               <span className="font-mono font-black">{clientState.code}</span>
               {clientState.activeTimer?.endsAt > 0 && (
                 <span
@@ -7056,7 +7057,7 @@ function LiveShareStudentJoin(props) {
                         className={`inline-flex min-h-7 max-w-[150px] items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${isActive ? 'border-indigo-600 bg-indigo-700 text-white' : isUnread ? 'border-emerald-500 bg-emerald-100 text-emerald-950 hover:bg-emerald-200' : 'allo-live-share-student-chip border-emerald-300 bg-white text-emerald-950 hover:bg-emerald-100'}`}
                       >
                         {isUnread && (
-                          <span data-live-share-student-unread={rec.id} className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-600 animate-pulse motion-reduce:animate-none" aria-label={tx('live_share.new_badge', 'New')} />
+                          <span data-live-share-student-unread={rec.id} className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-600 animate-pulse motion-reduce:animate-none" role="img" aria-label={tx('live_share.new_badge', 'New')} />
                         )}
                         <span className="truncate">{rec.title}</span>
                       </button>

@@ -187,7 +187,8 @@ describe('Persona interview UI resilience', () => {
   });
 
   it('does not submit free responses while an IME composition is being confirmed', () => {
-    const imeGuard = "e.key === 'Enter' && !e.shiftKey && !e.isComposing && !(e.nativeEvent && e.nativeEvent.isComposing) && e.keyCode !== 229";
+    // 4486e116ec: the shared composer also ignores Ctrl/Cmd/Alt+Enter; the IME checks are unchanged.
+    const imeGuard = "e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing && !(e.nativeEvent && e.nativeEvent.isComposing) && e.keyCode !== 229";
     expect(viewSource.split(imeGuard).length - 1).toBe(1);
     expect(viewSource).toContain('renderPersonaComposer(true)');
     expect(viewSource).toContain('renderPersonaComposer(false)');

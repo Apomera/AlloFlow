@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const WAVE120_TOOLS = [
   'stem_lab/stem_tool_applab.js',
@@ -20,7 +21,7 @@ function readRepoFile(relPath) {
 
 function assertMirrorsMatch(relPath) {
   const src = readRepoFile(relPath);
-  for (const prefix of ['desktop/web-app/public/', 'desktop/web-app/build/', 'desktop/app-build/']) {
+  for (const prefix of presentCopies(['desktop/web-app/public/', 'desktop/web-app/build/', 'desktop/app-build/'])) {
     expect(readRepoFile(prefix + relPath), prefix + relPath).toBe(src);
   }
   return src;

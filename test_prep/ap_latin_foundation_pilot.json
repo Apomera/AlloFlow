@@ -10768,7 +10768,7 @@
       ],
       "difficulty": "standard",
       "cognitiveProcess": "analyze",
-      "prompt": "When Vergil writes «circum dea fudit» (splitting «circumfudit» around «dea») or «inque salutatum» (= insalutatumque), what vivid poetic device is operating?",
+      "prompt": "When Vergil writes «circum dea fudit» (splitting «circumfudit» around «dea») or «inque salutatam» (= insalutatamque), what vivid poetic device is operating?",
       "choices": [
         "Onomatopoeia imitating the literal sound of rushing river water",
         "Oxymoron pairing two directly contradictory adjectives together",

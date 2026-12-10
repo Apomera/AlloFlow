@@ -31,8 +31,11 @@ describe('virtual mineral density measurements', () => {
     expect(app.find('data-rk-density-measure', 'after').props.disabled).toBe(true);
     expect(app.find('data-rk-density-record').props.disabled).toBe(true);
     expect(app.html()).not.toContain('data-rk-density-solution');
-    expect(app.html()).not.toContain('value="halite"');
-    expect(app.html()).not.toContain('value="gypsum"');
+    // Scope to the density lab: the separate Wave 53 buoyancy bench (2026-12-06) lists halite in its own fluid select.
+    const densityHtml = ReactDOMServer.renderToStaticMarkup(app.find('data-rk-density-lab'));
+    expect(densityHtml).toContain('data-rk-density-mineral');
+    expect(densityHtml).not.toContain('value="halite"');
+    expect(densityHtml).not.toContain('value="gypsum"');
     app.click('data-rk-density-check');
     expect(app.state().feedback).toBe('measure');
   });
@@ -155,7 +158,7 @@ describe('density notebook export', () => {
     const app = lab(); app.change('data-rk-density-prediction','My prediction.'); app.solve(); app.change('data-rk-density-explanation','My first interpretation.'); app.record();
     app.change('data-rk-density-mineral','galena');
     app.change('data-rk-density-explanation','Draft, not measured yet.');
-    app.click('data-rk-density-copy'); await Promise.resolve();
+    app.click('data-rk-density-copy'); await new Promise((r) => setTimeout(r, 0));
     const text = write.mock.calls[0][0];
     expect(text).toContain('26.5 g');
     expect(text).toContain('30.0 → 40.0 mL');
@@ -168,7 +171,7 @@ describe('density notebook export', () => {
 
   it('provides selectable text if clipboard access fails', async () => {
     Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:vi.fn().mockRejectedValue(new Error('denied'))}});
-    const app = lab(); app.click('data-rk-density-copy'); await Promise.resolve();
+    const app = lab(); app.click('data-rk-density-copy'); await new Promise((r) => setTimeout(r, 0));
     expect(app.state().exportStatus).toBe('manual');
     expect(app.find('data-rk-density-export').props.readOnly).toBe(true);
     expect(app.html()).toContain('Select the notebook text below');

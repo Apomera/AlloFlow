@@ -10322,7 +10322,29 @@
         "https://www.comptia.org/training/resources/exam-objectives"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pyramid of pain"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cysa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cysa-ch-01",
+            "chapterTitle": "Domain 1: Security Operations",
+            "domainId": "cysa-d1-secops",
+            "domain": "Security Operations",
+            "sectionId": "cysa-ch-01-section-03",
+            "sectionHeading": "Threat Intelligence, MITRE ATT&CK, Diamond Model & Hypothesis-Driven Hunting",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "cysa-gloss-02",
@@ -10442,7 +10464,29 @@
         "https://www.comptia.org/training/resources/exam-objectives"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "beacon jitter"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cysa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cysa-ch-01",
+            "chapterTitle": "Domain 1: Security Operations",
+            "domainId": "cysa-d1-secops",
+            "domain": "Security Operations",
+            "sectionId": "cysa-ch-01-section-02",
+            "sectionHeading": "Malicious Activity Indicators: Network Beaconing, Host Artifacts & Script Obfuscation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "cysa-gloss-07",
@@ -10490,7 +10534,29 @@
         "https://www.comptia.org/training/resources/exam-objectives"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "kerberoasting"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cysa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cysa-ch-01",
+            "chapterTitle": "Domain 1: Security Operations",
+            "domainId": "cysa-d1-secops",
+            "domain": "Security Operations",
+            "sectionId": "cysa-ch-01-section-05",
+            "sectionHeading": "Cloud, Identity, Email Authentication (SPF/DKIM/DMARC) & Zero-Trust Telemetry",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "cysa-gloss-09",
@@ -10562,7 +10628,31 @@
         "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "software composition analysis (sca)",
+          "software composition analysis",
+          "sca"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cysa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cysa-ch-02",
+            "chapterTitle": "Domain 2: Vulnerability Management",
+            "domainId": "cysa-d2-vuln",
+            "domain": "Vulnerability Management",
+            "sectionId": "cysa-ch-02-section-02",
+            "sectionHeading": "Validating Scan Output: False Positives/Negatives, SAST, DAST, IAST, SCA & Containers",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "cysa-gloss-12",
@@ -10586,7 +10676,41 @@
         "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "exploit prediction scoring system (epss)",
+          "exploit prediction scoring system",
+          "epss"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "cysa-ch-02",
+          "cysa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cysa-ch-02",
+            "chapterTitle": "Domain 2: Vulnerability Management",
+            "domainId": "cysa-d2-vuln",
+            "domain": "Vulnerability Management",
+            "sectionId": "cysa-ch-02-section-03",
+            "sectionHeading": "CVSS v3.1/v4.0 Vector Analysis, EPSS Probability & CISA KEV Prioritization",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "cysa-ch-04",
+            "chapterTitle": "Domain 4: Reporting & Communication",
+            "domainId": "cysa-d4-reporting",
+            "domain": "Reporting & Communication",
+            "sectionId": "cysa-ch-04-section-04",
+            "sectionHeading": "Audience-Tailored Reporting: Executive Summaries, Technical RCA & Evidence Appendices",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "cysa-gloss-13",
@@ -10610,7 +10734,50 @@
         "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cisa known exploited vulnerabilities (kev)",
+          "cisa known exploited vulnerabilities",
+          "kev"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "cysa-ch-02",
+          "cysa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cysa-ch-02",
+            "chapterTitle": "Domain 2: Vulnerability Management",
+            "domainId": "cysa-d2-vuln",
+            "domain": "Vulnerability Management",
+            "sectionId": "cysa-ch-02-section-03",
+            "sectionHeading": "CVSS v3.1/v4.0 Vector Analysis, EPSS Probability & CISA KEV Prioritization",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "cysa-ch-04",
+            "chapterTitle": "Domain 4: Reporting & Communication",
+            "domainId": "cysa-d4-reporting",
+            "domain": "Reporting & Communication",
+            "sectionId": "cysa-ch-04-section-01",
+            "sectionHeading": "Vulnerability Reporting, Remediation SLAs, Risk Acceptance & Exception Governance",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cysa-ch-04",
+            "chapterTitle": "Domain 4: Reporting & Communication",
+            "domainId": "cysa-d4-reporting",
+            "domain": "Reporting & Communication",
+            "sectionId": "cysa-ch-04-section-05",
+            "sectionHeading": "SOC & Vulnerability Metrics (KPIs & KRIs): MTTD, MTTA, MTTR, Dwell Time & Alert Fidelity",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "cysa-gloss-14",
@@ -10658,7 +10825,31 @@
         "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "server-side request forgery (ssrf)",
+          "server-side request forgery",
+          "ssrf"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cysa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cysa-ch-02",
+            "chapterTitle": "Domain 2: Vulnerability Management",
+            "domainId": "cysa-d2-vuln",
+            "domain": "Vulnerability Management",
+            "sectionId": "cysa-ch-02-section-04",
+            "sectionHeading": "Web, API & Software Vulnerabilities: SQLi, XSS, SSRF, IDOR/BOLA, CSRF & Memory Flaws",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "cysa-gloss-16",
@@ -10682,7 +10873,29 @@
         "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "compensating control"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cysa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cysa-ch-02",
+            "chapterTitle": "Domain 2: Vulnerability Management",
+            "domainId": "cysa-d2-vuln",
+            "domain": "Vulnerability Management",
+            "sectionId": "cysa-ch-02-section-05",
+            "sectionHeading": "Remediation, Compensating Controls, Microsegmentation & Configuration Hardening",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "cysa-gloss-17",
@@ -10730,7 +10943,31 @@
         "https://csrc.nist.gov/publications/detail/sp/800-92/final"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "order of volatility (rfc 3227)",
+          "order of volatility",
+          "rfc 3227"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cysa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cysa-ch-03",
+            "chapterTitle": "Domain 3: Incident Response & Management",
+            "domainId": "cysa-d3-ir",
+            "domain": "Incident Response & Management",
+            "sectionId": "cysa-ch-03-section-03",
+            "sectionHeading": "Digital Forensics: Order of Volatility (RFC 3227), Chain of Custody & Legal Hold",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "cysa-gloss-19",
@@ -10754,7 +10991,29 @@
         "https://csrc.nist.gov/publications/detail/sp/800-92/final"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "hardware write-blocker"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cysa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cysa-ch-03",
+            "chapterTitle": "Domain 3: Incident Response & Management",
+            "domainId": "cysa-d3-ir",
+            "domain": "Incident Response & Management",
+            "sectionId": "cysa-ch-03-section-03",
+            "sectionHeading": "Digital Forensics: Order of Volatility (RFC 3227), Chain of Custody & Legal Hold",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "cysa-gloss-20",
@@ -10778,7 +11037,29 @@
         "https://csrc.nist.gov/publications/detail/sp/800-92/final"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "chain of custody"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cysa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cysa-ch-03",
+            "chapterTitle": "Domain 3: Incident Response & Management",
+            "domainId": "cysa-d3-ir",
+            "domain": "Incident Response & Management",
+            "sectionId": "cysa-ch-03-section-03",
+            "sectionHeading": "Digital Forensics: Order of Volatility (RFC 3227), Chain of Custody & Legal Hold",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "cysa-gloss-21",
@@ -10802,7 +11083,29 @@
         "https://csrc.nist.gov/publications/detail/sp/800-92/final"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "legal hold"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cysa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cysa-ch-03",
+            "chapterTitle": "Domain 3: Incident Response & Management",
+            "domainId": "cysa-d3-ir",
+            "domain": "Incident Response & Management",
+            "sectionId": "cysa-ch-03-section-03",
+            "sectionHeading": "Digital Forensics: Order of Volatility (RFC 3227), Chain of Custody & Legal Hold",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "cysa-gloss-22",
@@ -10826,7 +11129,29 @@
         "https://csrc.nist.gov/publications/detail/sp/800-92/final"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "timestomping"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cysa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cysa-ch-03",
+            "chapterTitle": "Domain 3: Incident Response & Management",
+            "domainId": "cysa-d3-ir",
+            "domain": "Incident Response & Management",
+            "sectionId": "cysa-ch-03-section-04",
+            "sectionHeading": "Artifact Triage: Memory Analysis, Windows Registry/MFT, Linux Persistence & PCAPs",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "cysa-gloss-23",
@@ -10898,7 +11223,29 @@
         "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "time-bound risk exception"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cysa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cysa-ch-04",
+            "chapterTitle": "Domain 4: Reporting & Communication",
+            "domainId": "cysa-d4-reporting",
+            "domain": "Reporting & Communication",
+            "sectionId": "cysa-ch-04-section-01",
+            "sectionHeading": "Vulnerability Reporting, Remediation SLAs, Risk Acceptance & Exception Governance",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "cysa-gloss-26",
@@ -10922,7 +11269,29 @@
         "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "out-of-band (oob) communication"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cysa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cysa-ch-04",
+            "chapterTitle": "Domain 4: Reporting & Communication",
+            "domainId": "cysa-d4-reporting",
+            "domain": "Reporting & Communication",
+            "sectionId": "cysa-ch-04-section-03",
+            "sectionHeading": "Incident Communication Plans, Out-of-Band Channels, Legal/PR & Breach Notification",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "cysa-gloss-27",
@@ -10946,7 +11315,29 @@
         "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dwell time"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cysa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cysa-ch-04",
+            "chapterTitle": "Domain 4: Reporting & Communication",
+            "domainId": "cysa-d4-reporting",
+            "domain": "Reporting & Communication",
+            "sectionId": "cysa-ch-04-section-05",
+            "sectionHeading": "SOC & Vulnerability Metrics (KPIs & KRIs): MTTD, MTTA, MTTR, Dwell Time & Alert Fidelity",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "cysa-gloss-28",
@@ -10970,7 +11361,31 @@
         "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "mean time to detect (mttd)",
+          "mean time to detect",
+          "mttd"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cysa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cysa-ch-04",
+            "chapterTitle": "Domain 4: Reporting & Communication",
+            "domainId": "cysa-d4-reporting",
+            "domain": "Reporting & Communication",
+            "sectionId": "cysa-ch-04-section-05",
+            "sectionHeading": "SOC & Vulnerability Metrics (KPIs & KRIs): MTTD, MTTA, MTTR, Dwell Time & Alert Fidelity",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "cysa-gloss-29",
@@ -10994,7 +11409,31 @@
         "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "mean time to respond (mttr)",
+          "mean time to respond",
+          "mttr"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cysa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cysa-ch-04",
+            "chapterTitle": "Domain 4: Reporting & Communication",
+            "domainId": "cysa-d4-reporting",
+            "domain": "Reporting & Communication",
+            "sectionId": "cysa-ch-04-section-05",
+            "sectionHeading": "SOC & Vulnerability Metrics (KPIs & KRIs): MTTD, MTTA, MTTR, Dwell Time & Alert Fidelity",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "cysa-gloss-30",
@@ -11018,7 +11457,29 @@
         "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "alert precision"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cysa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cysa-ch-04",
+            "chapterTitle": "Domain 4: Reporting & Communication",
+            "domainId": "cysa-d4-reporting",
+            "domain": "Reporting & Communication",
+            "sectionId": "cysa-ch-04-section-05",
+            "sectionHeading": "SOC & Vulnerability Metrics (KPIs & KRIs): MTTD, MTTA, MTTR, Dwell Time & Alert Fidelity",
+            "occurrences": 1
+          }
+        ]
+      }
     }
   ],
   "misconceptionFamilies": [
@@ -13874,5 +14335,1700 @@
     "richLessonPrototypes": 4,
     "status": "foundation-prototype",
     "note": "All four CompTIA CySA+ (CS0-003) domains ship with five navigable SOC/DFIR sections, worked examples, non-examples, decision matrices, retrieval prompts, and transfer moves; independent certified analyst review remains pending."
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cysa-diagram-01",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cysa-diagram-placement-01"
+      ],
+      "legacySource": "test_prep/comptia_cysa_plus_foundation_pilot_learning_library.json#diagrams/cysa-diagram-01",
+      "title": "SOC Telemetry Pipeline, Pyramid of Pain & Detection Engineering Substrates",
+      "caption": "Pre-NAT/UTC telemetry flows into SIEM/EDR/NDR, mapping Sigma (logs), YARA (files/RAM), and Suricata (network) to TTP hunting.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 760,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#0f172a",
+              "height": "220",
+              "rx": "12",
+              "width": "760"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "160",
+              "rx": "8",
+              "stroke": "#38bdf8",
+              "width": "165",
+              "x": "20",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "102",
+              "y": "58"
+            },
+            "text": "1. Telemetry + UTC"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "102",
+              "y": "85"
+            },
+            "text": "Pre-NAT TAP / Zeek"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "102",
+              "y": "108"
+            },
+            "text": "EDR / Sysmon / Auth"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "102",
+              "y": "131"
+            },
+            "text": "CloudTrail + DMARC"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#38bdf8",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "102",
+              "y": "158"
+            },
+            "text": "NTP -> ISO 8601 UTC"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "160",
+              "rx": "8",
+              "stroke": "#818cf8",
+              "width": "165",
+              "x": "210",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#e0e7ff",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "292",
+              "y": "58"
+            },
+            "text": "2. Detection Engines"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "292",
+              "y": "88"
+            },
+            "text": "Sigma -> SIEM Logs"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "292",
+              "y": "113"
+            },
+            "text": "YARA -> PE / RAM"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "292",
+              "y": "138"
+            },
+            "text": "Suricata -> Packets"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#a5b4fc",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "292",
+              "y": "163"
+            },
+            "text": "Precision = TP/(TP+FP)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "160",
+              "rx": "8",
+              "stroke": "#34d399",
+              "width": "165",
+              "x": "400",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#d1fae5",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "482",
+              "y": "58"
+            },
+            "text": "3. Threat Hunting"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "482",
+              "y": "88"
+            },
+            "text": "Pyramid Apex: TTPs"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "482",
+              "y": "113"
+            },
+            "text": "MITRE ATT&CK IDs"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "482",
+              "y": "138"
+            },
+            "text": "Diamond Model Pivots"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#6ee7b7",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "482",
+              "y": "163"
+            },
+            "text": "STIX / TAXII Intel"
+          },
+          {
+            "nodeId": "vector-node-0020",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "160",
+              "rx": "8",
+              "stroke": "#fbbf24",
+              "width": "150",
+              "x": "590",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0021",
+            "type": "text",
+            "attributes": {
+              "fill": "#fef3c7",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "665",
+              "y": "58"
+            },
+            "text": "4. SOAR Triage"
+          },
+          {
+            "nodeId": "vector-node-0022",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "665",
+              "y": "92"
+            },
+            "text": "Auto-Enrich IOCs"
+          },
+          {
+            "nodeId": "vector-node-0023",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "665",
+              "y": "118"
+            },
+            "text": "Human Gate on Prod"
+          },
+          {
+            "nodeId": "vector-node-0024",
+            "type": "text",
+            "attributes": {
+              "fill": "#fcd34d",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "665",
+              "y": "146"
+            },
+            "text": "Cuts MTTA & MTTR"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "1. Telemetry + UTC"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Pre-NAT TAP / Zeek"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "EDR / Sysmon / Auth"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "CloudTrail + DMARC"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "NTP -> ISO 8601 UTC"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "2. Detection Engines"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Sigma -> SIEM Logs"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "YARA -> PE / RAM"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Suricata -> Packets"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Precision = TP/(TP+FP)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "3. Threat Hunting"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Pyramid Apex: TTPs"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0017",
+          "text": "MITRE ATT&CK IDs"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0018",
+          "text": "Diamond Model Pivots"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0019",
+          "text": "STIX / TAXII Intel"
+        },
+        {
+          "order": 16,
+          "nodeId": "vector-node-0021",
+          "text": "4. SOAR Triage"
+        },
+        {
+          "order": 17,
+          "nodeId": "vector-node-0022",
+          "text": "Auto-Enrich IOCs"
+        },
+        {
+          "order": 18,
+          "nodeId": "vector-node-0023",
+          "text": "Human Gate on Prod"
+        },
+        {
+          "order": 19,
+          "nodeId": "vector-node-0024",
+          "text": "Cuts MTTA & MTTR"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "SOC Telemetry Pipeline, Pyramid of Pain & Detection Engineering Substrates",
+        "caption": "Pre-NAT/UTC telemetry flows into SIEM/EDR/NDR, mapping Sigma (logs), YARA (files/RAM), and Suricata (network) to TTP hunting.",
+        "description": "",
+        "orderedLabels": [
+          "1. Telemetry + UTC",
+          "Pre-NAT TAP / Zeek",
+          "EDR / Sysmon / Auth",
+          "CloudTrail + DMARC",
+          "NTP -> ISO 8601 UTC",
+          "2. Detection Engines",
+          "Sigma -> SIEM Logs",
+          "YARA -> PE / RAM",
+          "Suricata -> Packets",
+          "Precision = TP/(TP+FP)",
+          "3. Threat Hunting",
+          "Pyramid Apex: TTPs",
+          "MITRE ATT&CK IDs",
+          "Diamond Model Pivots",
+          "STIX / TAXII Intel",
+          "4. SOAR Triage",
+          "Auto-Enrich IOCs",
+          "Human Gate on Prod",
+          "Cuts MTTA & MTTR"
+        ],
+        "orderedText": "Title: SOC Telemetry Pipeline, Pyramid of Pain & Detection Engineering Substrates\n\nCaption: Pre-NAT/UTC telemetry flows into SIEM/EDR/NDR, mapping Sigma (logs), YARA (files/RAM), and Suricata (network) to TTP hunting.\n\nDiagram labels in source reading order:\n1. 1. Telemetry + UTC\n2. Pre-NAT TAP / Zeek\n3. EDR / Sysmon / Auth\n4. CloudTrail + DMARC\n5. NTP -> ISO 8601 UTC\n6. 2. Detection Engines\n7. Sigma -> SIEM Logs\n8. YARA -> PE / RAM\n9. Suricata -> Packets\n10. Precision = TP/(TP+FP)\n11. 3. Threat Hunting\n12. Pyramid Apex: TTPs\n13. MITRE ATT&CK IDs\n14. Diamond Model Pivots\n15. STIX / TAXII Intel\n16. 4. SOAR Triage\n17. Auto-Enrich IOCs\n18. Human Gate on Prod\n19. Cuts MTTA & MTTR"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "9e16868f147cb83570b03f186699672a3aecb23f19ca84bf910e48e1551e7db7",
+        "legacyMetadata": "85ce7f7afbdea26d73b1c24119c8252b8b3a608f5f27e4e024124e2bf06a53d6",
+        "nativeVector": "428c90eea7fe5b56177eaa47a705e54d8a6f4937e2b7f4a6c7c509e9ca760f53",
+        "orderedLabels": "cfe4676d474389ba6270eb0cb4fd89d488df505c62b9546a51bac1836fce74f1",
+        "completeTextAlternative": "e438b01feee3f294c3eb18e4ef5f3d3f68c8a3340b0fe53673b77a045db0a7c6"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 24,
+        "projectedNodes": 24,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cysa-diagram-02",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cysa-diagram-placement-02"
+      ],
+      "legacySource": "test_prep/comptia_cysa_plus_foundation_pilot_learning_library.json#diagrams/cysa-diagram-02",
+      "title": "Risk-Based Vulnerability Prioritization: CVSS + EPSS + CISA KEV + Asset Exposure",
+      "caption": "Combining intrinsic severity (CVSS), 30-day exploit probability (EPSS), active exploitation (CISA KEV), and compensating controls.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 760,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#0f172a",
+              "height": "220",
+              "rx": "12",
+              "width": "760"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "150",
+              "rx": "8",
+              "stroke": "#38bdf8",
+              "width": "170",
+              "x": "20",
+              "y": "35"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "105",
+              "y": "62"
+            },
+            "text": "1. Safe Discovery"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "105",
+              "y": "90"
+            },
+            "text": "Credentialed / Agent (IT)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "105",
+              "y": "115"
+            },
+            "text": "Passive SPAN (ICS/PLC)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "105",
+              "y": "140"
+            },
+            "text": "SAST + SCA + DAST"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "150",
+              "rx": "8",
+              "stroke": "#f472b6",
+              "width": "170",
+              "x": "210",
+              "y": "35"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#fce7f3",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "295",
+              "y": "62"
+            },
+            "text": "2. Threat & Severity"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "295",
+              "y": "90"
+            },
+            "text": "CISA KEV (Active Wild)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "295",
+              "y": "115"
+            },
+            "text": "EPSS (30d Probability)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "295",
+              "y": "140"
+            },
+            "text": "CVSS v3.1/v4.0 Vector"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "150",
+              "rx": "8",
+              "stroke": "#fbbf24",
+              "width": "165",
+              "x": "400",
+              "y": "35"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#fef3c7",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "482",
+              "y": "62"
+            },
+            "text": "3. Asset Context"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "482",
+              "y": "90"
+            },
+            "text": "Internet-Facing DMZ?"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "482",
+              "y": "115"
+            },
+            "text": "PII / PHI / PCI Data?"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "482",
+              "y": "140"
+            },
+            "text": "Validate False Positives"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "150",
+              "rx": "8",
+              "stroke": "#34d399",
+              "width": "155",
+              "x": "585",
+              "y": "35"
+            }
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#d1fae5",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "662",
+              "y": "62"
+            },
+            "text": "4. Action + Verify"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "662",
+              "y": "90"
+            },
+            "text": "Patch + Rescan Close"
+          },
+          {
+            "nodeId": "vector-node-0020",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "662",
+              "y": "115"
+            },
+            "text": "Or WAF + VLAN ACL"
+          },
+          {
+            "nodeId": "vector-node-0021",
+            "type": "text",
+            "attributes": {
+              "fill": "#6ee7b7",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "662",
+              "y": "140"
+            },
+            "text": "Compensating Control"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "1. Safe Discovery"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Credentialed / Agent (IT)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Passive SPAN (ICS/PLC)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "SAST + SCA + DAST"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "2. Threat & Severity"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "CISA KEV (Active Wild)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "EPSS (30d Probability)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "CVSS v3.1/v4.0 Vector"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0013",
+          "text": "3. Asset Context"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "Internet-Facing DMZ?"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "PII / PHI / PCI Data?"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Validate False Positives"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0018",
+          "text": "4. Action + Verify"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0019",
+          "text": "Patch + Rescan Close"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0020",
+          "text": "Or WAF + VLAN ACL"
+        },
+        {
+          "order": 16,
+          "nodeId": "vector-node-0021",
+          "text": "Compensating Control"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Risk-Based Vulnerability Prioritization: CVSS + EPSS + CISA KEV + Asset Exposure",
+        "caption": "Combining intrinsic severity (CVSS), 30-day exploit probability (EPSS), active exploitation (CISA KEV), and compensating controls.",
+        "description": "",
+        "orderedLabels": [
+          "1. Safe Discovery",
+          "Credentialed / Agent (IT)",
+          "Passive SPAN (ICS/PLC)",
+          "SAST + SCA + DAST",
+          "2. Threat & Severity",
+          "CISA KEV (Active Wild)",
+          "EPSS (30d Probability)",
+          "CVSS v3.1/v4.0 Vector",
+          "3. Asset Context",
+          "Internet-Facing DMZ?",
+          "PII / PHI / PCI Data?",
+          "Validate False Positives",
+          "4. Action + Verify",
+          "Patch + Rescan Close",
+          "Or WAF + VLAN ACL",
+          "Compensating Control"
+        ],
+        "orderedText": "Title: Risk-Based Vulnerability Prioritization: CVSS + EPSS + CISA KEV + Asset Exposure\n\nCaption: Combining intrinsic severity (CVSS), 30-day exploit probability (EPSS), active exploitation (CISA KEV), and compensating controls.\n\nDiagram labels in source reading order:\n1. 1. Safe Discovery\n2. Credentialed / Agent (IT)\n3. Passive SPAN (ICS/PLC)\n4. SAST + SCA + DAST\n5. 2. Threat & Severity\n6. CISA KEV (Active Wild)\n7. EPSS (30d Probability)\n8. CVSS v3.1/v4.0 Vector\n9. 3. Asset Context\n10. Internet-Facing DMZ?\n11. PII / PHI / PCI Data?\n12. Validate False Positives\n13. 4. Action + Verify\n14. Patch + Rescan Close\n15. Or WAF + VLAN ACL\n16. Compensating Control"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "d7359baeb37308e93995541f64fa7a1b1d8d3c608ab09b8518e7f95780aa8429",
+        "legacyMetadata": "276dc2215df45aa32a1dae3c4c981c2590f17b51177cc6755215b9401c597701",
+        "nativeVector": "332d95ac6e700ee6c5d8b1712a7c6042f8a3bfd96bc50ba976a3ab7160fe36f9",
+        "orderedLabels": "12fe6673bc653a89c96dc155a4feaf0444234bb8733a297ac7e035ce99d057e3",
+        "completeTextAlternative": "44cb09974255e174b100923fd6c6d567790e1d0e833fab9a5fb49f14bff62471"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 21,
+        "projectedNodes": 21,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cysa-diagram-03",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cysa-diagram-placement-03"
+      ],
+      "legacySource": "test_prep/comptia_cysa_plus_foundation_pilot_learning_library.json#diagrams/cysa-diagram-03",
+      "title": "NIST SP 800-61 Incident Handling & RFC 3227 Volatile-First Forensics Workflow",
+      "caption": "Containment precedes eradication; volatile RAM and live sockets are captured prior to write-blocked SHA-256 disk imaging.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 760,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#0f172a",
+              "height": "220",
+              "rx": "12",
+              "width": "760"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "150",
+              "rx": "8",
+              "stroke": "#38bdf8",
+              "width": "170",
+              "x": "18",
+              "y": "35"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "103",
+              "y": "62"
+            },
+            "text": "1. Detect & Scope"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "103",
+              "y": "90"
+            },
+            "text": "Validate True Positive"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "103",
+              "y": "115"
+            },
+            "text": "Map Kill Chain/ATT&CK"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "103",
+              "y": "140"
+            },
+            "text": "Legal Hold + OOB Comms"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "150",
+              "rx": "8",
+              "stroke": "#f87171",
+              "width": "170",
+              "x": "206",
+              "y": "35"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#fee2e2",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "291",
+              "y": "62"
+            },
+            "text": "2. Contain (Power ON)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "291",
+              "y": "90"
+            },
+            "text": "EDR Network Quarantine"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "291",
+              "y": "115"
+            },
+            "text": "Block East-West SMB"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#fca5a5",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "291",
+              "y": "140"
+            },
+            "text": "Do NOT Pull Power!"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "150",
+              "rx": "8",
+              "stroke": "#c084fc",
+              "width": "175",
+              "x": "394",
+              "y": "35"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#f3e8ff",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "481",
+              "y": "62"
+            },
+            "text": "3. Volatile-First DFIR"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "481",
+              "y": "90"
+            },
+            "text": "1. Registers -> 2. RAM/Net"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "481",
+              "y": "115"
+            },
+            "text": "3. Write-Blocked Disk"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#d8b4fe",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "481",
+              "y": "140"
+            },
+            "text": "SHA-256 + Custody Log"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "150",
+              "rx": "8",
+              "stroke": "#34d399",
+              "width": "155",
+              "x": "587",
+              "y": "35"
+            }
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#d1fae5",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "664",
+              "y": "62"
+            },
+            "text": "4. Eradicate & Learn"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "664",
+              "y": "90"
+            },
+            "text": "Gold Image + krbtgt x2"
+          },
+          {
+            "nodeId": "vector-node-0020",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "664",
+              "y": "115"
+            },
+            "text": "Check Dwell vs Backups"
+          },
+          {
+            "nodeId": "vector-node-0021",
+            "type": "text",
+            "attributes": {
+              "fill": "#6ee7b7",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "664",
+              "y": "140"
+            },
+            "text": "Lessons -> Phase 1"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "1. Detect & Scope"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Validate True Positive"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Map Kill Chain/ATT&CK"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Legal Hold + OOB Comms"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "2. Contain (Power ON)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "EDR Network Quarantine"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Block East-West SMB"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Do NOT Pull Power!"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0013",
+          "text": "3. Volatile-First DFIR"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "1. Registers -> 2. RAM/Net"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "3. Write-Blocked Disk"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "SHA-256 + Custody Log"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0018",
+          "text": "4. Eradicate & Learn"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0019",
+          "text": "Gold Image + krbtgt x2"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0020",
+          "text": "Check Dwell vs Backups"
+        },
+        {
+          "order": 16,
+          "nodeId": "vector-node-0021",
+          "text": "Lessons -> Phase 1"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "NIST SP 800-61 Incident Handling & RFC 3227 Volatile-First Forensics Workflow",
+        "caption": "Containment precedes eradication; volatile RAM and live sockets are captured prior to write-blocked SHA-256 disk imaging.",
+        "description": "",
+        "orderedLabels": [
+          "1. Detect & Scope",
+          "Validate True Positive",
+          "Map Kill Chain/ATT&CK",
+          "Legal Hold + OOB Comms",
+          "2. Contain (Power ON)",
+          "EDR Network Quarantine",
+          "Block East-West SMB",
+          "Do NOT Pull Power!",
+          "3. Volatile-First DFIR",
+          "1. Registers -> 2. RAM/Net",
+          "3. Write-Blocked Disk",
+          "SHA-256 + Custody Log",
+          "4. Eradicate & Learn",
+          "Gold Image + krbtgt x2",
+          "Check Dwell vs Backups",
+          "Lessons -> Phase 1"
+        ],
+        "orderedText": "Title: NIST SP 800-61 Incident Handling & RFC 3227 Volatile-First Forensics Workflow\n\nCaption: Containment precedes eradication; volatile RAM and live sockets are captured prior to write-blocked SHA-256 disk imaging.\n\nDiagram labels in source reading order:\n1. 1. Detect & Scope\n2. Validate True Positive\n3. Map Kill Chain/ATT&CK\n4. Legal Hold + OOB Comms\n5. 2. Contain (Power ON)\n6. EDR Network Quarantine\n7. Block East-West SMB\n8. Do NOT Pull Power!\n9. 3. Volatile-First DFIR\n10. 1. Registers -> 2. RAM/Net\n11. 3. Write-Blocked Disk\n12. SHA-256 + Custody Log\n13. 4. Eradicate & Learn\n14. Gold Image + krbtgt x2\n15. Check Dwell vs Backups\n16. Lessons -> Phase 1"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "ac4da92dbb7fe02dff3c1a1a2e34bd41c89a2056597859795e872cd8e497366f",
+        "legacyMetadata": "e33e0db62179fa952ec4828ac15c5e314775f642ad3ece3d338b3ab3c27d2f17",
+        "nativeVector": "0f8e0b2d1518416aacaeb28e7190563f29b3217cbd86d3f93c9eee2cb66cac71",
+        "orderedLabels": "ddd520f7978c2806a2c3d9501b6231307abf4488610e1cbe0ec7657c4923c3a8",
+        "completeTextAlternative": "2737239838915f69ebf8622ecf3edd856f7291b60aff3c9236c661028310b742"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 21,
+        "projectedNodes": 21,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cysa-diagram-04",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cysa-diagram-placement-04"
+      ],
+      "legacySource": "test_prep/comptia_cysa_plus_foundation_pilot_learning_library.json#diagrams/cysa-diagram-04",
+      "title": "Intrusion Metrics Timeline (Dwell Time, MTTD, MTTA, MTTR) & Stakeholder Reporting",
+      "caption": "Measuring detection, queue acknowledgment, and containment intervals alongside executive, engineering, and legal reporting tracks.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 760,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#0f172a",
+              "height": "220",
+              "rx": "12",
+              "width": "760"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "line",
+            "attributes": {
+              "stroke": "#64748b",
+              "stroke-width": "3",
+              "x1": "40",
+              "x2": "720",
+              "y1": "75",
+              "y2": "75"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "circle",
+            "attributes": {
+              "cx": "60",
+              "cy": "75",
+              "fill": "#ef4444",
+              "r": "7"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#fca5a5",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "60",
+              "y": "55"
+            },
+            "text": "T0: Compromise"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "circle",
+            "attributes": {
+              "cx": "290",
+              "cy": "75",
+              "fill": "#fbbf24",
+              "r": "7"
+            }
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#fde68a",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "290",
+              "y": "55"
+            },
+            "text": "T1: Alert Fired"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "circle",
+            "attributes": {
+              "cx": "450",
+              "cy": "75",
+              "fill": "#38bdf8",
+              "r": "7"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#bae6fd",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "450",
+              "y": "55"
+            },
+            "text": "T2: Triage Start"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "circle",
+            "attributes": {
+              "cx": "690",
+              "cy": "75",
+              "fill": "#34d399",
+              "r": "7"
+            }
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#a7f3d0",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "690",
+              "y": "55"
+            },
+            "text": "T3: Contained/Recovered"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#fda4af",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "175",
+              "y": "102"
+            },
+            "text": "MTTD / Pre-Alert Dwell"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#7dd3fc",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "370",
+              "y": "102"
+            },
+            "text": "MTTA"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#6ee7b7",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "570",
+              "y": "102"
+            },
+            "text": "MTTR (Response)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "72",
+              "rx": "8",
+              "stroke": "#818cf8",
+              "width": "215",
+              "x": "35",
+              "y": "128"
+            }
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#e0e7ff",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "142",
+              "y": "150"
+            },
+            "text": "Board / C-Suite Brief"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "142",
+              "y": "172"
+            },
+            "text": "Business Risk, SLA %, Exceptions"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "72",
+              "rx": "8",
+              "stroke": "#34d399",
+              "width": "215",
+              "x": "272",
+              "y": "128"
+            }
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#d1fae5",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "150"
+            },
+            "text": "Engineering Worklist"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "172"
+            },
+            "text": "CVEs, KEV/EPSS, Patches & ACLs"
+          },
+          {
+            "nodeId": "vector-node-0020",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "72",
+              "rx": "8",
+              "stroke": "#fbbf24",
+              "width": "215",
+              "x": "510",
+              "y": "128"
+            }
+          },
+          {
+            "nodeId": "vector-node-0021",
+            "type": "text",
+            "attributes": {
+              "fill": "#fef3c7",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "617",
+              "y": "150"
+            },
+            "text": "Legal / DPO / Regulators"
+          },
+          {
+            "nodeId": "vector-node-0022",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "617",
+              "y": "172"
+            },
+            "text": "72h GDPR / 4d SEC / Custody Hashes"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0004",
+          "text": "T0: Compromise"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0006",
+          "text": "T1: Alert Fired"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0008",
+          "text": "T2: Triage Start"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0010",
+          "text": "T3: Contained/Recovered"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0011",
+          "text": "MTTD / Pre-Alert Dwell"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0012",
+          "text": "MTTA"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0013",
+          "text": "MTTR (Response)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0015",
+          "text": "Board / C-Suite Brief"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0016",
+          "text": "Business Risk, SLA %, Exceptions"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0018",
+          "text": "Engineering Worklist"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0019",
+          "text": "CVEs, KEV/EPSS, Patches & ACLs"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0021",
+          "text": "Legal / DPO / Regulators"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0022",
+          "text": "72h GDPR / 4d SEC / Custody Hashes"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Intrusion Metrics Timeline (Dwell Time, MTTD, MTTA, MTTR) & Stakeholder Reporting",
+        "caption": "Measuring detection, queue acknowledgment, and containment intervals alongside executive, engineering, and legal reporting tracks.",
+        "description": "",
+        "orderedLabels": [
+          "T0: Compromise",
+          "T1: Alert Fired",
+          "T2: Triage Start",
+          "T3: Contained/Recovered",
+          "MTTD / Pre-Alert Dwell",
+          "MTTA",
+          "MTTR (Response)",
+          "Board / C-Suite Brief",
+          "Business Risk, SLA %, Exceptions",
+          "Engineering Worklist",
+          "CVEs, KEV/EPSS, Patches & ACLs",
+          "Legal / DPO / Regulators",
+          "72h GDPR / 4d SEC / Custody Hashes"
+        ],
+        "orderedText": "Title: Intrusion Metrics Timeline (Dwell Time, MTTD, MTTA, MTTR) & Stakeholder Reporting\n\nCaption: Measuring detection, queue acknowledgment, and containment intervals alongside executive, engineering, and legal reporting tracks.\n\nDiagram labels in source reading order:\n1. T0: Compromise\n2. T1: Alert Fired\n3. T2: Triage Start\n4. T3: Contained/Recovered\n5. MTTD / Pre-Alert Dwell\n6. MTTA\n7. MTTR (Response)\n8. Board / C-Suite Brief\n9. Business Risk, SLA %, Exceptions\n10. Engineering Worklist\n11. CVEs, KEV/EPSS, Patches & ACLs\n12. Legal / DPO / Regulators\n13. 72h GDPR / 4d SEC / Custody Hashes"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "5ba0614c466db53f44614a93fe999ee250bf21a699dff03cfcdbaee88851560a",
+        "legacyMetadata": "cdbda8fab8869d0f0b6929d7a55c6a2bd1c85d629b7053cb88757e2f7943551e",
+        "nativeVector": "e78bc3c6a47f33b380625043cece2628d0c53248b3b8da28dfc661c5391e0571",
+        "orderedLabels": "9c64dd856cecfbdcdf0c22c8822b52d4092c58ef0de4f15553e98b1f5411085a",
+        "completeTextAlternative": "dabb9dc6700aa9ab91900102b4e51b0c173ba59ebafd31382d268e25ada44094"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 22,
+        "projectedNodes": 22,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

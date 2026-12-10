@@ -9192,6 +9192,8 @@
     "take_home_player_progress_all": "Ikibazo ca {n} muri {total} vyose hamwe",
     "take_home_player_tools_choices": "Soma amahitamwo igihe ikibazo cuguruwe",
     "take_home_player_tools_choices_hint": "Buri hitamwo ry'inyishu riravuzwa canke rigasomwa n'ijwi rirenga ku rutonde. Fyonda Hagarika canke uhitemwo inyishu kugira bihagarare.",
+    "take_home_player_tools_fewer": "Amajambo make",
+    "take_home_player_how_to_play": "Uko bakina",
     "take_home_player_hear_all": "Umviriza vyose",
     "take_home_player_hear_all_name": "Umviriza amahitamwo yose, rimwe ku rindi",
     "take_home_player_hear_all_stop": "Hagarika",
@@ -11579,7 +11581,8 @@
     "mailbox_script_copied_with_key": "Vyandukuwe! Akarango kawe k'umuyobozi k'ibanga kinjijwe muri porogaramu kandi kuzujwe imbere hasi aha.",
     "auto_captured_snapshots": "📸 Hafashwe amafoto {count} y'ibikoresho vy'inyigisho mu buryo bwikora",
     "create_adapted_copy_first": "Banza ukore ikopi yahinduwe kugira ngo uhindure amajambo y'intango.",
-    "citation_safe_retained": "Ihinduka ryahinduye inkomoko y'ivyavuzwe, bityo ikopi y'intango ikingira inkomoko yagumijweho."
+    "citation_safe_retained": "Ihinduka ryahinduye inkomoko y'ivyavuzwe, bityo ikopi y'intango ikingira inkomoko yagumijweho.",
+    "project_file_too_large_64mb": "Iyi dosiye y'umugambi irarenza urugero rw'umutekano rwa 64 MB."
   },
   "large_file": {
     "modal_title": "Inyinjiza Idosiye Nini ya Audio",
@@ -14467,7 +14470,10 @@
     "worksheet_no_words": "Nta majambo y'inyunguramajambo ahari kuri uru rupapuro rw'imyimenyerezo.",
     "open_in_glossary": "Erekana mu nkoranyamajambo",
     "vocab_tier_label": "Urwego rw'amajambo",
-    "example_label": "Akarorero"
+    "example_label": "Akarorero",
+    "edit_tier_core": "Amajambo shingiro (ya misi yose)",
+    "label_tier1": "Ishingiro",
+    "tier_badge_core": "Amajambo ya misi yose"
   },
   "text_tools": {
     "click_to_add": "Kanda ku ongerako ku inkoranya",
@@ -22760,7 +22766,8 @@
     "share_policy_ai_off": "Ibikoresho vyateguwe n'umwigisha bifungukira abanyeshure igihe irema rya AI rizimye.",
     "share_policy_byok": "Ibikoresho vyateguwe n'umwigisha bifunguka hamwe na AI bwite idategetswe. Abanyeshure batanga kandi bakagerageza uwutanga serivisi wabo.",
     "shared_links": "Amatora, kwiyandikisha n'imirongo isangiwe",
-    "document_builder_subtitle": "Hindura, tunganya imiterere kandi urabe imbere imiterere yose"
+    "document_builder_subtitle": "Hindura, tunganya imiterere kandi urabe imbere imiterere yose",
+    "share_with_students": "Sangira n'abanyeshure"
   },
   "export": {
     "district_resource": "AlloFlow District umutungo",
@@ -33173,7 +33180,7 @@
     "research_suite_desc": "Gira ubushakashatsi bufise izina: gukurikirana IRB, inkomoko y'uruhusha, ibikoresho vya Likert, ibitabu vy'ukwizigirwa, n'isohora ry'igipfunyika c'ubushakashatsi.",
     "research_suite_title": "Ikigo c'Ubushakashatsi",
     "throughline_desc": "Tondeka ivyigwa mu rukurikirane rwigishika, maze usuzume ibipimo bihujwe n'ivyemezo mu Rutsinga rw'Inyigisho rusangiwe.",
-    "throughline_title": "Urutsinga rw'Inyigisho: Inzira y'Igice",
+    "throughline_title": "Learning Web: Inzira y'Igice",
     "video_studio_desc": "Fata amasanamu, kata, shirako insiguro zanditse, kandi usohore amavidewo magufi, hamwe n'ibikoresho vy'amasabo vya NotebookLM n'ibindi bikoresho vy'amavidewo vya AI.",
     "video_studio_title": "Istudio y'Amavidewo",
     "whiteboard_desc": "Capa ivyiyumviro, ubake ibishushanyo, kandi utunganye ivyiyumviro ukoresheje ibitunganya ivyiyumviro n'isohora ry'ishusho mu gukanda rimwe.",
@@ -34001,7 +34008,7 @@
     "poettree_title": "PoetTree",
     "poettree_desc": "Andika poems hamwe na form scaffolds, rhyme & meter analysis, AI igitekerezo",
     "throughline_desc": "Tondeka amasomo nk'inzira y'igice, hanyuma urabe ibipimo n'ivyemezo bifitaniye isano mu Rusobe rw'Ukwiga rusangiwe",
-    "throughline_title": "Urutsinga rw'Inyigisho: Inzira y'Igice",
+    "throughline_title": "Learning Web: Inzira y'Igice",
     "open_groove_desc": "Kora imidiho, hingura amajwi, kandi uhuze utugero n'iyandika ry'umuziki nyaryo n'amanota.",
     "open_groove_title": "Sitidiyo ya Open Groove",
     "reading_library_desc": "Real picture books in 10 languages — read along, listen, and practice",
@@ -34023,7 +34030,7 @@
     "allohaven_desc": "Icumba ciza wubaka mu kwitonda no kuzirikana. Pomodoro + ikaye + amasharizo ya AI. Nta ntonde z'amahiganwa, nta bwoba bwo gucikisha imisi.",
     "allohaven_title": "AlloHaven",
     "learning_web_explorer_desc": "Tohoza amategeko y'inyigisho, ivyiyumviro, ivyigwa, ibimenyetso, n'amasano y'amajambo mu karata imwe yorohereza bose.",
-    "learning_web_explorer_title": "Urubuga rwo Kwiga: Tohoza",
+    "learning_web_explorer_title": "Learning Web: Tohoza",
     "lingua_desc": "Wubake inkoranya y'amajambo, wimenyereze kuvuga, kandi wimenyereze ibiganiro nyakuri",
     "lingua_title": "Lingua Practice",
     "lumen_desc": "Baza ibibazo, suzuma uduce nyakuri dushigikira, hanyuma ubike utudiko dushingiye kw'isoko.",
@@ -34034,7 +34041,7 @@
     "text_inquiry_popup_blocked": "Idirisha rya Studio y'Itotoza ry'Inyandiko ryahagaritswe. Emera amadirisha mashasha kuri uru rubuga, hanyuma wongere ugerageze.",
     "text_inquiry_title": "Studio y'Itotoza ry'Inyandiko",
     "ui": {
-      "learning_web_explore": ": Urubuga rwo Kwiga: Tohoza",
+      "learning_web_explore": ": Learning Web: Tohoza",
       "lingua_practice": ": Lingua Practice",
       "litlab": ": LitLab",
       "lumen_study": ": Lumen Study",
@@ -36782,8 +36789,8 @@
     "open_live_session_center": "Fungura Ikigo c'Igikorwa c'Ako Kanya",
     "open_live_session_center_done": "Ikigo c'Igikorwa c'Ako Kanya cafunguwe.",
     "open_live_session_center_hint": "Amatora, imirwi, Pictionary, n'ibigenga vy'igikorwa",
-    "open_mind_map": "Fungura Urubuga rwo Kwiga: Inzira y'Igice",
-    "open_mind_map_done": "Urubuga rwo Kwiga: Inzira y'Igice rwafunguwe.",
+    "open_mind_map": "Fungura Learning Web: Inzira y'Igice",
+    "open_mind_map_done": "Learning Web: Inzira y'Igice rwafunguwe.",
     "open_mind_map_hint": "Tondeka ivyigwa kandi urondere amategeko ahujwe, ivyemezo, n'amasano y'ibice",
     "open_pictionary_host": "Tangura Concept Pictionary",
     "open_pictionary_host_done": "Concept Pictionary yafunguwe. Hitamwo iciyumviro kandi utangure inshuro uvuye yo.",
@@ -37192,8 +37199,8 @@
       "here_cinematic_studio": "Ngaha — Cinematic Studio",
       "here_educator_hub": "Ngaha — Icicaro c'Umwigisha",
       "here_learning_hub": "Ngaha — Icicaro co Kwiga",
-      "here_learning_web_explore": "Ngaha — Urubuga rwo Kwiga: Tohoza",
-      "here_learning_web_unit_path": "Ngaha — Urubuga rwo Kwiga: Inzira y'Igice",
+      "here_learning_web_explore": "Ngaha — Learning Web: Tohoza",
+      "here_learning_web_unit_path": "Ngaha — Learning Web: Inzira y'Igice",
       "here_lingua_practice": "Ngaha — Lingua Practice",
       "here_lit_lab": "Ngaha — Lit Lab",
       "here_live_session": "Ngaha — Igice c'ako kanya",
@@ -48545,7 +48552,7 @@
       "implication": "Isuzuma ry'ingaruka",
       "pilot": "Igerageza rito",
       "pre-mortem": "Isuzuma ry'imbere: iyungurure igituma vyananiwe",
-      "prototype": "Isuzuma ry'icitegererezo canke akarorero",
+      "prototype_build": "Isuzuma ry'icitegererezo canke akarorero",
       "source-audit": "Isuzuma ry'isoko n'ivyemezo",
       "stakeholder-check": "Isuzuma ry'ingaruka ku bo biraba",
       "stakeholder-response": "Isuzuma ry'inyishu y'abo biraba",
@@ -52369,7 +52376,10 @@
     "memory_aid": "Sitidiyo y'Ivyifashishwa mu Kwibuka",
     "note_taking": "Igicapo co Gufata Ivyanditswe",
     "outline": "Umupangaji w'Amashusho",
-    "words_help_memory_aid": "Koresha ururimi rumwe kuri buri rutonde, gushika ku majambo 40. AI ikora ibimenyetso vyo kwibuka ku majambo yawe nyayo. Bisuzume imbere yo kubisangira."
+    "words_help_memory_aid": "Koresha ururimi rumwe kuri buri rutonde, gushika ku majambo 40. AI ikora ibimenyetso vyo kwibuka ku majambo yawe nyayo. Bisuzume imbere yo kubisangira.",
+    "blank_note_template_label": "Urugero",
+    "blank_outline_layout_label": "Imitunganirize y'igitunganya ivyiyumviro",
+    "blank_frame_type_label": "Imiterere y'imfashanyo"
   },
   "studio": {
     "recovery_close_failed": "Ivyo uhejeje guhindura ntivyashoboye kubikwa kuri iki gikoresho. Manura kopi y'umugambi imbere yo kugenda.",
@@ -54545,27 +54555,27 @@
     "all_node_types": "Ubwoko bwose bw'amapfundo",
     "all_relationships": "Amasano yose",
     "callback": {
-      "close_failed": "Urubuga rwo Kwiga: Tohoza ntirwashoboye kwugara.",
+      "close_failed": "Learning Web: Tohoza ntirwashoboye kwugara.",
       "open_failed": "Igikoresho nticyashoboye gufunguka.",
       "selection_failed": "Ivyatowe ntivyashoboye gusangirwa."
     },
-    "close": "Ugara Urubuga rwo Kwiga: Tohoza",
+    "close": "Ugara Learning Web: Tohoza",
     "counts": "Amapfundo {nodes} kuri {totalNodes}; amasano {edges} kuri {totalEdges}.",
     "current_resource": "Igikoresho ca none",
     "description": "Tohoza ingene amategeko y'inyigisho, ivyiyumviro, ibikorwa vyo kwiga, ibimenyetso, n'ivyasanzwe bihuzwa. Igishushanyo n'ibiboneko byorohereza bose bisigura igishushanyo kimwe co gusoma gusa.",
     "diagram": {
       "description": "Amapfundo {nodes} n'amasano {edges} afise ubwoko. Koresha imbonerahamwe n'imbonerahamwe y'amasano inyuma y'igishushanyo kugira uhitemwo ibintu kandi usuzume ibimenyetso vyavyo.",
       "sampled": "Igishushanyo cerekana amasano {shown} kuri {total} kugira bisomeke neza. Imbonerahamwe y'amasano munsi irimwo urutonde rwose rwerekanywe.",
-      "title": "Igishushanyo c'amasano c'Urubuga rwo Kwiga"
+      "title": "Igishushanyo c'amasano c'Learning Web"
     },
-    "diagram_scroll": "Igishushanyo c'Urubuga rwo Kwiga",
+    "diagram_scroll": "Igishushanyo c'Learning Web",
     "empty": {
-      "default": "Nta mahuza y'Urubuga rwo Kwiga araboneka.",
-      "filtered": "Nta bintu vy'Urubuga rwo Kwiga bihuye n'aya macagura."
+      "default": "Nta mahuza y'Learning Web araboneka.",
+      "filtered": "Nta bintu vy'Learning Web bihuye n'aya macagura."
     },
     "evidence": "Ibimenyetso: ",
     "explanation": "Insiguro: ",
-    "filters": "Amacagura y'Urubuga rwo Kwiga",
+    "filters": "Amacagura y'Learning Web",
     "focus_connections": "Ibande ku mahuza",
     "focus_status": "Igishushanyo cibanze kuri {label}: amapfundo {nodes} n'amasano {edges}. Imbonerahamwe yose iguma munsi.",
     "graph_source": "Isoko ry'igishushanyo",
@@ -54602,7 +54612,7 @@
       "source": "Isoko ry'ibimenyetso",
       "to": "Bija kuri"
     },
-    "title": "Urubuga rwo Kwiga: Tohoza",
+    "title": "Learning Web: Tohoza",
     "warning": {
       "bounded": "Iyerekana ry'igishushanyo ryagabanijwe kugira rikore neza kandi vuba.",
       "invalid": "Imiterere y'igishushanyo c'ivyiyumviro ntiyemewe (si igishushanyo ca acg/v1)."
@@ -55931,8 +55941,8 @@
       "join_a_class_session": "injira mu gice c'ishure",
       "leadership_hub_is_open_with_administrative": "Icicaro c'Ubuyobozi kirafunguye hamwe n'ibikoresho vyo gutegura ubuyobozi, ubuherekeza, n'imigambi.",
       "learning_hub_is_open_browse_learner": "Icicaro co Kwiga kirafunguye. Raba ibikoresho n'inyigisho z'umunyeshure.",
-      "learning_web_explore_is_open_for": "Urubuga rwo Kwiga: Tohoza rurafunguye ku bwo kuraba amategeko y'inyigisho, ivyiyumviro, ivyigwa, ibimenyetso, n'amasano y'amajambo.",
-      "learning_web_unit_path_is_open": "Urubuga rwo Kwiga: Inzira y'Igice irafunguye ku bwo kuraba ivyigwa bihujwe, amategeko y'inyigisho, n'ibimenyetso.",
+      "learning_web_explore_is_open_for": "Learning Web: Tohoza rurafunguye ku bwo kuraba amategeko y'inyigisho, ivyiyumviro, ivyigwa, ibimenyetso, n'amasano y'amajambo.",
+      "learning_web_unit_path_is_open": "Learning Web: Inzira y'Igice irafunguye ku bwo kuraba ivyigwa bihujwe, amategeko y'inyigisho, n'ibimenyetso.",
       "lesson_revision_is_unavailable": "Isubiramwo ry'icirwa ntiriboneka.",
       "lesson_revision_is_unavailable_reload_the": "Isubiramwo ry'icirwa ntiriboneka. Subira ufungure igikoresho.",
       "lingua_practice_is_open_for_language": "Lingua Practice irafunguye ku bwo kwiga no kwimenyereza indimi.",

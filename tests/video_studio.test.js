@@ -3029,7 +3029,7 @@ expect(html).toContain("var recordingMicWarning = '';");
     expect(html).toContain('function updateDemoStepReadinessUI()');
     expect(html).toContain('data-demo-step-readiness');
     expect(html).toContain('version !== demoState.preflightVersion');
-    expect(html).toContain('Open the Educator Hub, then show the Document Builder');
+    expect(html).toContain('Open Educator Tools, then show the Document Builder');
     expect(html).not.toContain('Create a 5th-grade lesson about volcanoes');
     expect(html).toContain("typeof demoState !== 'undefined' && demoState && demoState.running");
     expect(html).toContain('if (renderDemoQuality(take) && take) saveDraft(take)');

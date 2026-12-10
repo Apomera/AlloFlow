@@ -22,10 +22,14 @@ function memoryStorage(failWrites) {
   return { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => { if (failWrites) throw new DOMException('quota', 'QuotaExceededError'); map.set(k, String(v)); }, removeItem: (k) => { map.delete(k); }, map };
 }
 function loadHub(storage) {
-  const code = cut(HUB_SRC, '// BEEHIVE_PERSISTENCE_HELPER_START', '// BEEHIVE_PERSISTENCE_HELPER_END') + cut(HUB_SRC, '// STEM_AUTOSAVE_START', '// STEM_AUTOSAVE_END');
+  // 07ab565373: the saver reaches storage through the hub's _stemStudentStorage() (defined above the
+  // autosave block; it picks sessionStorage on shared/student devices, else window.localStorage).
+  const code = cut(HUB_SRC, 'function _stemStudentStorage() {', 'function _stemIsCanvasHost()') +
+    cut(HUB_SRC, '// BEEHIVE_PERSISTENCE_HELPER_START', '// BEEHIVE_PERSISTENCE_HELPER_END') + cut(HUB_SRC, '// STEM_AUTOSAVE_START', '// STEM_AUTOSAVE_END');
   const win = new EventTarget(), doc = new EventTarget();
   doc.hidden = false;
   const store = storage || memoryStorage();
+  win.localStorage = store;
   const api = Function('window', 'document', 'localStorage', 'JSON', code +
     '\nreturn { createSaver: _createStemAutosave, hydrate: _stemHydrateLabToolData, road: _ROAD_READY_SAVED };')(win, doc, store, JSON);
   api.storage = store; api.win = win;

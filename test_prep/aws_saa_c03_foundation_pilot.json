@@ -23023,10 +23023,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Using **Little Law (`Concurrency = Requests_Per_Second * Duration_Seconds`)**, how many concurrent AWS Lambda execution environments are active in steady state when a webhook processes **`250 requests/second`** and each invocation averages **`0.4 seconds` (`400 ms`)**?",
       "choices": [
-        "`250` concurrent executions (`ignoring sub-second 0.4s completion reuse`)",
-        "`625` concurrent executions (`dividing 250 by 0.4 instead of multiplying`)",
-        "`1,000` concurrent executions (`multiplying 250 by 4 full seconds`)",
-        "`100` concurrent executions (`250 RPS * 0.4s = 100`)"
+        "`250` concurrent executions",
+        "`625` concurrent executions",
+        "`1,000` concurrent executions",
+        "`100` concurrent executions"
       ],
       "answerIndex": 3,
       "rationale": "Each warm Lambda environment finishes `1 / 0.4 = 2.5` requests per second, so `Concurrency = Arrival Rate * Average Duration = 250 * 0.4 = 100` concurrent environments (`well within the default 1,000 regional soft limit`).",
@@ -27280,9 +27280,9 @@
         "Compress each `40 KB` file individually into `20 KB` (`still 800 million transition requests!`)"
       ],
       "answerIndex": 0,
-      "rationale": "Crucial SAA-C03 FinOps trap: (1) S3 Intelligent-Tiering **does not monitor or transition objects `< 128 KB`** (they stay in Frequent Access!), and Standard-IA/One Zone-IA bill objects `< 128 KB` *as if they were a full `128 KB`*! (2) `800,000,000 / 1,000 * $0.03 = $24,000` in one-time Glacier transition request fees (`75 years` of storage cost!). Compacting into `100 MB` Parquet/TAR files (`320,000` objects) drops transition cost from **`$24,000` to `$9.60`**!",
+      "rationale": "SAA-C03 cost trap with two parts. (1) S3 Intelligent-Tiering does not monitor or auto-tier objects smaller than `128 KB`, and since September 2024 S3 Lifecycle by default does not transition objects smaller than `128 KB` at all, so tiny files simply stay in S3 Standard. (2) If you override that size filter, Lifecycle transition requests are billed per 1,000 objects: `800,000,000 / 1,000 * $0.03 = $24,000` at the transition price used here (prices vary by Region and storage class). Compacting the files into `100 MB` Parquet or TAR objects (`320,000` objects) cuts the transition charge to about `$9.60` and makes the data eligible for tiering.",
       "choiceRationales": [
-        "Crucial SAA-C03 FinOps trap: (1) S3 Intelligent-Tiering **does not monitor or transition objects `< 128 KB`** (they stay in Frequent Access!), and Standard-IA/One Zone-IA bill objects `< 128 KB` *as if they were a full `128 KB`*! (2) `800,000,000 / 1,000 * $0.03 = $24,000` in one-time Glacier transition request fees (`75 years` of storage cost!). Compacting into `100 MB` Parquet/TAR files (`320,000` objects) drops transition cost from **`$24,000` to `$9.60`**!",
+        "SAA-C03 cost trap with two parts. (1) S3 Intelligent-Tiering does not monitor or auto-tier objects smaller than `128 KB`, and since September 2024 S3 Lifecycle by default does not transition objects smaller than `128 KB` at all, so tiny files simply stay in S3 Standard. (2) If you override that size filter, Lifecycle transition requests are billed per 1,000 objects: `800,000,000 / 1,000 * $0.03 = $24,000` at the transition price used here (prices vary by Region and storage class). Compacting the files into `100 MB` Parquet or TAR objects (`320,000` objects) cuts the transition charge to about `$9.60` and makes the data eligible for tiering.",
         "This option does not fit because S3 Intelligent-Tiering explicitly skips tiering any object smaller than `128 KB`.",
         "This option does not fit because Glacier and Deep Archive charge per-1,000 Lifecycle transition requests, making hundreds of millions of tiny objects prohibitively expensive to transition uncompacted.",
         "This option does not fit because shrinking `40 KB -> 20 KB` keeps all `800,000,000` object transitions (`still $24,000`!)."
@@ -28146,9 +28146,9 @@
       "cognitiveProcess": "apply",
       "prompt": "Compare a **1-Year No-Upfront Compute Savings Plan (`32%` discount)** vs **On-Demand (`$1.00/hr` baseline)** for a steady `10`-instance microservice (`$10.00/hr` On-Demand over an `8,760-hour` year). How much does the company save over 1 year by committing to the `$6.80/hr` Compute Savings Plan?",
       "choices": [
-        "**`$28,032` saved per year** (`$87,600` On-Demand vs `$59,568` under the Compute Savings Plan)",
-        "`$3,200` saved per year (`multiplying by 1,000 hours instead of 8,760 hours`)",
-        "`$59,568` saved per year (`confusing the discounted annual bill with the net savings`)",
+        "**`$28,032` saved per year**",
+        "`$3,200` saved per year",
+        "`$59,568` saved per year",
         "`$0` saved because No-Upfront Savings Plans offer 0% discount over On-Demand"
       ],
       "answerIndex": 0,

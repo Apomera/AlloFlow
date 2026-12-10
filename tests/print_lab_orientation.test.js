@@ -52,6 +52,8 @@ beforeEach(() => {
   window.AlloModules = {};
   new Function(readFileSync('stem_lab/stem_tool_geometryworld_builder.js','utf8'))();
   new Function(readFileSync('printable_model_module.js','utf8'))();
+  // The module freezes its API; Print Lab reads it at call time, so an unfrozen copy lets vi.spyOn patch it.
+  window.AlloModules.PrintableModel={...window.AlloModules.PrintableModel};
   new Function(readFileSync('prim3d_module.js','utf8'))();
   new Function(readFileSync('stem_lab/stem_tool_printlab.js','utf8'))();
   printable = window.AlloModules.PrintableModel;

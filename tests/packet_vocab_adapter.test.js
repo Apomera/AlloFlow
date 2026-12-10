@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 // Vocabulary questions in AlloFlow Packets, 2026-11-12: the three activities of the take-home engine
 // (word_sounds_take_home/check_adapters/vocab_meaning.js, vocab_word.js, vocab_blank.js, built into
@@ -99,7 +100,7 @@ describe('the three vocabulary activities in the engine', () => {
     expect(IDS.map((id) => TH.CHECK_ADAPTERS[id].title)).toEqual(['Word to meaning', 'Meaning to word', 'Fill the blank']);
     const check = spawnSync(process.execPath, ['dev-tools/build_word_sounds_take_home.cjs', '--check'], { encoding: 'utf8' });
     expect(check.status, check.stderr).toBe(0);
-    for (const mirror of ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']) {
+    for (const mirror of presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'])) {
       const file = mirror + '/word_sounds_take_home_loader.js';
       if (existsSync(file)) expect(read(file) === read('word_sounds_take_home_loader.js'), file).toBe(true);
     }
@@ -270,7 +271,8 @@ describe('a practice file', () => {
     // Re-pinned 2026-11-22 (Show my teacher) from 186000: Waves 1-6 + collapsed "Show my teacher" deskside conferencing fold (~190.5 KB).
     // Re-pinned 2026-11-27 (Waves 63-64 + Item 2.1): Word Sounds shell UI polish + Go deeper end-screen box (~218.5 KB).
     // Re-pinned 2026-11-29: Packets Round 2/3 honest-results & a11y shell hardening (~235.5 KB).
-    expect(Buffer.byteLength(made.html)).toBeLessThan(245000);
+    // Re-pinned 2026-12-09 from 245000 (273,056 B; same cap as packets_wave8_vocab_audio): 12-02 to 12-07 releases + 12-08/09 loader work.
+    expect(Buffer.byteLength(made.html)).toBeLessThan(285000);
     // Every file carries the reading tools (2026-11-27: allow compacted function header whitespace).
     expect(made.html).toMatch(/\ntools:function takeHomeTools\(o\)\s*\{\n/);
   });
@@ -528,7 +530,7 @@ describe('Class Analytics files a vocabulary file under "Vocabulary"', () => {
     expect(AC.vocabStrands).toEqual(reader.VOCAB_STRANDS);
     expect(AC.vocabActivities).toEqual(reader.VOCAB_ACTIVITIES);
     for (const id of IDS) expect(reader.VOCAB_ACTIVITIES[id][0]).toBe(TH.CHECK_ADAPTERS[id].title);
-    for (const mirror of ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']) {
+    for (const mirror of presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'])) {
       const file = mirror + '/student_analytics_module.js';
       if (existsSync(file)) expect(read(file) === analytics, file).toBe(true);
     }

@@ -571,11 +571,11 @@ const MICRO_ITEMS_U1_U2 = [
   {
     unit: 2, topicId: '2.3', practiceId: 'SK3', cognitiveProcess: 'calculate', difficulty: 'moderate',
     prompt: 'Using the midpoint formula, when price rises from $9 to $11, quantity demanded falls from 100 units to 80 units. What is the Price Elasticity of Demand (|PED|) over this arc?',
-    answer: '|PED| = 1.11 (elastic over the $9 to $11 interval)',
+    answer: '|PED| = 1.11',
     distractors: [
-      '|PED| = 0.90 (inelastic over the $9 to $11 interval)',
-      '|PED| = 2.00 (elastic over the $9 to $11 interval)',
-      '|PED| = 1.00 (unit elastic over the $9 to $11 interval)',
+      '|PED| = 0.90',
+      '|PED| = 2.00',
+      '|PED| = 1.00',
     ],
     rationale: 'Midpoint %dQ = (80 - 100) / 90 = -22.22%; midpoint %dP = (11 - 9) / 10 = +20.0%; dividing yields |-22.22% / 20.0%| = 10/9 = 1.11 > 1 (elastic).',
     wrongReasons: [
@@ -763,11 +763,11 @@ const MICRO_ITEMS_U1_U2 = [
   {
     unit: 2, topicId: '2.6', practiceId: 'SK3', cognitiveProcess: 'calculate', difficulty: 'foundational',
     prompt: 'In a competitive market with linear demand intersecting the price axis at $30 and linear supply intersecting the price axis at $2, equilibrium sits at P* = $10 and Q* = 40 units. What are Consumer Surplus (CS) and Producer Surplus (PS)?',
-    answer: 'CS = $400 and PS = $160 (Total Surplus = $560)',
+    answer: 'CS = $400 and PS = $160',
     distractors: [
-      'CS = $800 and PS = $320 (Total Surplus = $1,120)',
-      'CS = $160 and PS = $400 (Total Surplus = $560)',
-      'CS = $600 and PS = $400 (Total Surplus = $1,000)',
+      'CS = $800 and PS = $320',
+      'CS = $160 and PS = $400',
+      'CS = $600 and PS = $400',
     ],
     rationale: 'Consumer Surplus is the upper triangle 0.5 x 40 x ($30 - $10) = $400, and Producer Surplus is the lower triangle 0.5 x 40 x ($10 - $2) = $160, summing to $560 Total Surplus.',
     wrongReasons: [
@@ -875,9 +875,9 @@ const MICRO_ITEMS_U1_U2 = [
   {
     unit: 2, topicId: '2.7', practiceId: 'SK3', cognitiveProcess: 'calculate', difficulty: 'moderate',
     prompt: 'A concert-merchandise market has Qd = 200 - 4P and Qs = 20 + 2P. If a seller initially sets price at $20, what exact disequilibrium quantity exists?',
-    answer: 'A shortage of 60 units (Qd = 120 exceeds Qs = 60)',
+    answer: 'A shortage of 60 units',
     distractors: [
-      'A surplus of 60 units (Qs = 120 exceeds Qd = 60)',
+      'A surplus of 60 units',
       'Market-clearing equilibrium with 80 units traded and zero excess',
       'A shortage of 100 units because equilibrium price sits at $50',
     ],
@@ -1019,10 +1019,10 @@ const MICRO_ITEMS_U1_U2 = [
   {
     unit: 2, topicId: '2.9', practiceId: 'SK3', cognitiveProcess: 'calculate', difficulty: 'moderate',
     prompt: 'An importing country faces a $20 world price for steel. Lawmakers enact a $4 per-unit import tariff raising domestic price to $24, where domestic quantity supplied is 30 tons and domestic quantity demanded is 70 tons. What is government tariff revenue?',
-    answer: '$160 in government tariff revenue ($4 tariff x 40 imported tons)',
+    answer: '$160 in government tariff revenue',
     distractors: [
-      '$280 in government tariff revenue ($4 tariff x 70 demanded tons)',
-      '$120 in government tariff revenue ($4 tariff x 30 domestic tons)',
+      '$280 in government tariff revenue',
+      '$120 in government tariff revenue',
       '$400 in government tariff revenue because tariffs apply to all pre-trade tons',
     ],
     rationale: 'A tariff is collected strictly on imported units: Imports = Qd - Qs = 70 - 30 = 40 tons, so Tariff Revenue = $4 x 40 = $160.',

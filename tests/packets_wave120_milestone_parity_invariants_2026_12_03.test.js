@@ -10,6 +10,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
@@ -297,7 +298,7 @@ describe('Wave 120: Milestone Parity & Platform-Wide Integrity Invariants', () =
     expect(missingParity).toEqual([]);
 
     // 4. 100% SHA-256 mirror coherence across all 3 mirror destinations for core Packets deliverables
-    const MIRROR_DIRS = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const MIRROR_DIRS = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     const CORE_DELIVERABLES = [
       'packets_docx.js',
       'packets-print-cards.js',

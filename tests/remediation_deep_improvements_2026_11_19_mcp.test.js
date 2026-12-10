@@ -278,7 +278,8 @@ describe('M-A2: 100% offline export_alt_format & export_accessible_office', { ti
         expect(polishDocRels).not.toContain('https://footnote.example/source');
       }
       // Verify decorative alt="" never gets turned into "Image" when OFFLINE_DOCX_SHIM receives empty strings
-      const driverSrc = readFileSync(resolve(ROOT, 'desktop/mcp/remediation_headless_driver.cjs'), 'utf8');
+      const driverSrc = readFileSync(resolve(ROOT, 'desktop/mcp/offline_export_shims.cjs'), 'utf8');
+      expect(readFileSync(resolve(ROOT, 'desktop/mcp/remediation_headless_driver.cjs'), 'utf8')).toContain('offline_export_shims');
       expect(driverSrc).toContain("alt.description != null ? alt.description : (alt.title != null ? alt.title : 'Image')");
     } finally {
       await driver.close();

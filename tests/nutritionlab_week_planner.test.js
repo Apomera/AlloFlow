@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+// 4486e116ec renamed the reuse button's aria-label to "Reuse for next week: plan for week of <date>".
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let cfg, mounted;
@@ -95,7 +96,7 @@ describe('Nutrition Lab weekly planning', () => {
   ])('reuses %s in %s without changing the original plan or its snapshots', (date, nextDate) => {
     const original = plan(date); const before = structuredClone(original);
     const view = mountTool({ plans: [original], setting: 'keep' });
-    click(view, 'Reuse plan for next week of ' + date);
+    click(view, 'Reuse for next week: plan for week of ' + date);
     const draft = view.state().draft;
     expect(draft.weekOf).toBe(nextDate);
     expect(draft.editingId).toBeUndefined();
@@ -118,14 +119,14 @@ describe('Nutrition Lab weekly planning', () => {
     const draft = { ...plan('2026-11-16'), meals: [meal('Keep this draft', 'friday')] };
     const view = mountTool({ plans: [plan()], draft });
     const before = structuredClone(view.state().draft);
-    click(view, 'Reuse plan for next week of 2026-11-02');
+    click(view, 'Reuse for next week: plan for week of 2026-11-02');
     expect(view.state().draft).toEqual(before);
     expect(view.container.textContent).toMatch(/save.*draft/i);
   });
 
   it('protects metadata-only drafts, allows explicit clearing, and never undoes over a new draft', () => {
     const view = mountTool({ plans: [plan()], draft: { weekOf: '2026-11-23', prepDay: 'sunday', prepTime: '60', meals: [] } });
-    click(view, 'Reuse plan for next week of 2026-11-02');
+    click(view, 'Reuse for next week: plan for week of 2026-11-02');
     expect(view.state().draft.weekOf).toBe('2026-11-23');
     expect(view.state().draft.meals).toEqual([]);
     click(view, 'Clear draft');
@@ -135,7 +136,7 @@ describe('Nutrition Lab weekly planning', () => {
     expect(view.state().draft.weekOf).toBe('2026-12-07');
     expect(view.container.textContent).toMatch(/save or clear/i);
     click(view, 'Clear draft');
-    click(view, 'Reuse plan for next week of 2026-11-02');
+    click(view, 'Reuse for next week: plan for week of 2026-11-02');
     expect(view.state().draft.weekOf).toBe('2026-11-09');
     expect(view.state().draft.meals).toHaveLength(1);
     expect(view.state().plans[0].weekOf).toBe('2026-11-02');
@@ -143,7 +144,7 @@ describe('Nutrition Lab weekly planning', () => {
 
   it('rejects an invalid saved date rather than producing an invalid next week', () => {
     const view = mountTool({ plans: [plan('not-a-date')] });
-    click(view, 'Reuse plan for next week of not-a-date');
+    click(view, 'Reuse for next week: plan for week of not-a-date');
     expect(view.state().draft).toBeUndefined();
     expect(view.container.textContent).not.toMatch(/NaN|Invalid Date/);
   });

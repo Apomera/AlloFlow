@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 const read = (rel) => readFileSync(resolve(ROOT, rel), 'utf8');
@@ -244,7 +245,8 @@ describe('Round 12 (Waves 42-44) hardening regressions', () => {
     expect(() => engine.readRun(fakeStorage, engine.saveKey(runA, 'student_a'))).toThrow();
 
     const outingSrc = read('life_skills_outing/outing.js');
-    expect(outingSrc).toContain("var learnerScope = String(urlParams.get('learner') || '')");
+    // Scope is now normalized from ?learner (fec534c0da).
+    expect(outingSrc).toMatch(/var learnerScope = \(function\(_v\)\{var _s=String\(_v\|\|''\)\.trim\(\);[^\n]*\}\)\(urlParams\.get\('learner'\)\);/);
     expect(outingSrc).toContain('focused && focused.isConnected');
   });
 
@@ -266,7 +268,7 @@ describe('Round 12 (Waves 42-44) hardening regressions', () => {
       'life_skills_outing/outing.js',
       'stem_lab/stem_tool_lifeskills.js',
     ];
-    const mirrorRoots = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrorRoots = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const rel of deliverables) {
       const rootDigest = sha256(rel);
       for (const mr of mirrorRoots) {

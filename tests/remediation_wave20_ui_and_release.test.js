@@ -8,6 +8,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -17,12 +18,12 @@ function sha256File(relPath) {
 }
 
 describe('Wave 20: In-browser CheerpJ veraPDF ua2 profile support', () => {
-  const MIRRORS = [
+  const MIRRORS = presentCopies([
     'verapdf/verapdf_validator.html',
     'desktop/web-app/public/verapdf/verapdf_validator.html',
     'desktop/web-app/build/verapdf/verapdf_validator.html',
     'desktop/app-build/verapdf/verapdf_validator.html',
-  ];
+  ]);
 
   it('keeps verapdf/verapdf_validator.html byte-identical across root and all 3 desktop mirrors', () => {
     const rootHash = sha256File(MIRRORS[0]);
@@ -48,12 +49,12 @@ describe('Wave 20: In-browser CheerpJ veraPDF ua2 profile support', () => {
 });
 
 describe('Wave 20: Browser Remediation Studio PDF/UA-2 UI & diagnostics', () => {
-  const MODULE_MIRRORS = [
+  const MODULE_MIRRORS = presentCopies([
     'view_pdf_audit_module.js',
     'desktop/web-app/public/view_pdf_audit_module.js',
     'desktop/web-app/build/view_pdf_audit_module.js',
     'desktop/app-build/view_pdf_audit_module.js',
-  ];
+  ]);
 
   it('keeps built view_pdf_audit_module.js byte-identical across root and all 3 desktop mirrors', () => {
     const rootHash = sha256File(MODULE_MIRRORS[0]);

@@ -861,7 +861,9 @@ describe('three-copy sync pins (Phase C sections)', () => {
         const serverVersion = Number((gsSource.match(/var VERSION = (\d+);/) || [])[1]);
         expect(serverVersion).toBeGreaterThanOrEqual(6);
         expect(anti).toContain("mailboxScriptState.status !== 'ready' || !mailboxScriptState.source");
-        expect(anti).toContain('copyToClipboard(mailboxScriptState.source)');
+        // 71589062f8: the validated source may get the owner token baked in before it is copied.
+        expect(anti).toContain('let scriptToCopy = mailboxScriptState.source;');
+        expect(anti).toContain('copyToClipboard(scriptToCopy);');
         expect(anti).toContain('setMailboxScriptRetry(value => value + 1)');
         expect(anti).not.toContain('copyToClipboard(ALLO_MB_SCRIPT_SOURCE)');
         copies.forEach(source => {

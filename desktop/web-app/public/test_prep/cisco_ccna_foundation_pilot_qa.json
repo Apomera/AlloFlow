@@ -131,7 +131,7 @@
     "testWiseness": {
       "keyedItemCount": 300,
       "keyCycleSharePercent": 19.7,
-      "keyLongestSharePercent": 57,
+      "keyLongestSharePercent": 56.7,
       "keyLongerByQuarterSharePercent": 3.3,
       "distractorRationaleCount": 900,
       "distinctDistractorRationaleCount": 900,
@@ -284,15 +284,15 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "987338696e0397b9a830313182871ccef7bd8986ba538e7b8278cff72ef4cae0",
-      "deploySha256": "987338696e0397b9a830313182871ccef7bd8986ba538e7b8278cff72ef4cae0"
+      "sourceSha256": "2c8364e322656951be773dae9fab9844d4b9a0d7ccb723f8f20b447f5e923a0c",
+      "deploySha256": "2c8364e322656951be773dae9fab9844d4b9a0d7ccb723f8f20b447f5e923a0c"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "48155555a493159aea22e4beb773f89076c7fe821dae7c0f17300334ae566a0d",
-      "deploySha256": "48155555a493159aea22e4beb773f89076c7fe821dae7c0f17300334ae566a0d"
+      "sourceSha256": "8c63ba53c67593698c476800481b65f99083466f5e5bed2adfc800c112bb6f4c",
+      "deploySha256": "8c63ba53c67593698c476800481b65f99083466f5e5bed2adfc800c112bb6f4c"
     }
   ],
   "structuralFindings": []

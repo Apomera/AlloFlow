@@ -1507,7 +1507,7 @@ function createWordSoundsCore(options = {}) {
   // player tries them. Mirrors handleAudio's specialMap + phonemeMatches;
   // tests/word_sounds_take_home.test.js pins both tables to the player's.
   const PHONEME_BANK_SPECIAL = {au:'aw','ā':'ay','ē':'ee','ī':'ie','ō':'oa','ū':'oo','ă':'a','ĕ':'e','ĭ':'i','ŏ':'o','ŭ':'u',ae:'ay',ai:'ay',a_e:'ay',ei:'ay',ea:'ee',ey:'ee',e_e:'ee',i_e:'ie',igh:'ie',y:'ee',o_e:'oa',ow:'ow',ew:'oo',u_e:'oo',ue:'oo',ui:'oo','long u':'oo','short u':'u','ə':'schwa',schwa:'schwa'};
-  const PHONEME_BANK_MATCHES = {'ā':'ay','ē':'ee','ī':'ie','ō':'oa','ū':'oo','ă':'a','ĕ':'e','ĭ':'i','ŏ':'o','ŭ':'u',kn:'n',wr:'r',gn:'n',mb:'m',gh:'g',qu:'k',igh:'ie',tch:'ch',dge:'j',ai:'ay',a_e:'ay',ae:'ay',ei:'ay',ea:'ee',ey:'ee',e_e:'ee',i_e:'ie',y:'ee',o_e:'oa',ue:'oo',ew:'oo',u_e:'oo',ui:'oo',oi:'oy',au:'aw',ou:'ow',ir:'er',ur:'er',c:'k',q:'k',x:'s',ph:'f',ck:'k',ce:'s',ci:'s',cy:'s',ge:'j',gi:'j',gy:'j','ə':'schwa','ɔɪ':'oy','aʊ':'ow','əʊ':'oa','eɪ':'ay','aɪ':'ie','iː':'ee','uː':'oo','ɑː':'ar','ɔː':'or','ɜː':'er','æ':'a','ɛ':'e','ɪ':'i','ɒ':'o','ʌ':'u','ʊ':'oo','θ':'th','ð':'th','ʃ':'sh','ʒ':'sh','ŋ':'ng','tʃ':'ch','dʒ':'j','ɪə':'ear','eə':'air','ʊə':'oo'};
+  const PHONEME_BANK_MATCHES = {'ā':'ay','ē':'ee','ī':'ie','ō':'oa','ū':'oo','ă':'a','ĕ':'e','ĭ':'i','ŏ':'o','ŭ':'u',kn:'n',wr:'r',gn:'n',mb:'m',gh:'g',qu:'k',igh:'ie',tch:'ch',dge:'j',ai:'ay',a_e:'ay',ae:'ay',ei:'ay',ea:'ee',ey:'ee',e_e:'ee',i_e:'ie',y:'ee',o_e:'oa',ue:'oo',ew:'oo',u_e:'oo',ui:'oo',oi:'oy',au:'aw',ou:'ow',ir:'er',ur:'er',c:'k',q:'k',x:'s',ph:'f',ck:'k',ce:'s',ci:'s',cy:'s',ge:'j',gi:'j',gy:'j','ə':'schwa','ɔɪ':'oy','aʊ':'ow','əʊ':'oa','eɪ':'ay','aɪ':'ie','iː':'ee','uː':'oo','ɑː':'ar','ɔː':'or','ɜː':'er','æ':'a','ɛ':'e','ɪ':'i','ɒ':'o','ʌ':'u','ʊ':'oo_short','θ':'th','ð':'dh','ʃ':'sh','ʒ':'zh','ŋ':'ng','tʃ':'ch','dʒ':'j','ɪə':'ear','eə':'air','ʊə':'oo'};
   const phonemeBankCandidates = text => {
     const lower = String(text == null ? '' : text).toLowerCase();
     let key = lower.trim();
@@ -23416,7 +23416,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
         (e, targetSource, targetIndex = null) => {
           e.preventDefault();
           if (!draggedItem) return;
-          if (!applySegMove(draggedItem, targetSource, targetIndex)) return;
+          applySegMove(draggedItem, targetSource, targetIndex);
           setDraggedItem(null);
         },
         [draggedItem, applySegMove],
@@ -23424,7 +23424,14 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
       // Tap path: tap a chip to pick it up (it still plays), then tap a box or
       // the chip tray to put it down. Tapping the picked chip again drops it.
       const [segPicked, setSegPicked] = React.useState(null);
-      React.useEffect(() => { setSegPicked(null); setSegSaid(""); }, [currentWordSoundsWord, wordSoundsActivity]);
+      React.useEffect(() => { setSegPicked(null); setSegSaid(""); setDraggedItem(null); }, [currentWordSoundsWord, wordSoundsActivity]);
+      // 2026-12-09: a drag that ends anywhere without a drop (let go elsewhere, Esc, a Mac snapping it back) clears it too.
+      React.useEffect(() => {
+        if (!draggedItem || typeof window === "undefined") return undefined;
+        const clear = () => setDraggedItem(null);
+        window.addEventListener("dragend", clear, true);
+        return () => window.removeEventListener("dragend", clear, true);
+      }, [draggedItem]);
       const livePickedSeg = () => {
         if (!segPicked) return null;
         const { item, source, index } = segPicked;
@@ -24280,6 +24287,8 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
         const handleDragStart = (e, item, source, index = null) => {
           setDraggedItem({ item, source, index });
           e.dataTransfer.effectAllowed = "move";
+          // Firefox starts no drag without data.
+          try { e.dataTransfer.setData("text/plain", String(source)); } catch (_) {}
         };
         const handleDragOver = (e) => {
           e.preventDefault();
@@ -30179,13 +30188,14 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                       ? (ts("word_sounds.header_controls_show") || "Controls & tools")
                       : (ts("word_sounds.header_controls_hide") || "Hide controls"),
                   ),
-                  /*#__PURE__*/ React.createElement("span", { "aria-hidden": "true", className: "text-[11px] leading-none" }, teacherHeaderCollapsed ? "▾" : "▴"),
+                  /*#__PURE__*/ React.createElement("span", { "aria-hidden": "true", className: "text-[0.6875rem] leading-none" }, teacherHeaderCollapsed ? "▾" : "▴"),
                 ),
                 /*#__PURE__*/ React.createElement(WsReadingSettingsButton, {
                   ts,
                   container: () => modalRef.current,
+                  // 44px hit area; -my-1 keeps the compact 36px header row.
                   className:
-                    "flex min-h-9 min-w-9 items-center justify-center rounded-full px-2 text-sm font-black text-white hover:bg-white/20 transition-colors focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700",
+                    "flex min-h-11 min-w-11 -my-1 items-center justify-center rounded-full px-2 text-sm font-black text-white hover:bg-white/20 transition-colors focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700",
                 }),
                 /*#__PURE__*/ React.createElement(
                   "button",
@@ -30619,9 +30629,9 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                 { className: "mx-auto mb-3 max-w-xl text-center", "data-ws-adaptive-info": "true" },
                 React.createElement(
                   "summary",
-                  { className: "inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-700 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-800 transition-colors" },
+                  { className: "inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[0.6875rem] font-semibold text-slate-700 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-800 transition-colors" },
                   React.createElement("span", null, ts("word_sounds.adaptive_summary_pill", { count: adaptiveDifficulty.items, words: adaptiveDifficulty.distinctWords }) || `Auto support · ${adaptiveDifficulty.items} recent`),
-                  React.createElement("span", { "aria-hidden": "true", className: "text-[10px]" }, "▾"),
+                  React.createElement("span", { "aria-hidden": "true", className: "text-[0.625rem]" }, "▾"),
                 ),
                 React.createElement(
                   "p",

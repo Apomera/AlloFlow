@@ -4801,152 +4801,726 @@
     {
       "term": "Thermionic Emission",
       "definition": "Release of free electrons from the heated tungsten cathode filament inside a dental X-ray vacuum tube powered by the low-voltage step-down transformer.",
-      "unitId": "danb-d1-radiography-physics-receptors"
+      "unitId": "danb-d1-radiography-physics-receptors",
+      "id": "danb-dental-assistant-foundation-pilot-term-f630f9871460fb11",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "thermionic emission"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "danb-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "danb-ch-01",
+            "chapterTitle": "Chapter 1: Dental Radiography Physics, X-Ray Production & Image Receptors",
+            "sectionId": "danb-ch-01-sec-01",
+            "sectionHeading": "X-Ray Tubehead Components — Cathode, Anode Tungsten Target, Aluminum Filtration (>= 2.5 mm Al) & Lead Collimator",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Aluminum Filtration",
       "definition": "Aluminum disks placed across the X-ray tubehead exit port (>= 1.5 mm <= 70 kVp; >= 2.5 mm > 70 kVp) to absorb low-energy long-wavelength photons and protect patient skin.",
-      "unitId": "danb-d1-radiography-physics-receptors"
+      "unitId": "danb-d1-radiography-physics-receptors",
+      "id": "danb-dental-assistant-foundation-pilot-term-5d0d437f009df563",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aluminum filtration"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "danb-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "danb-ch-01",
+            "chapterTitle": "Chapter 1: Dental Radiography Physics, X-Ray Production & Image Receptors",
+            "sectionId": "danb-ch-01-sec-01",
+            "sectionHeading": "X-Ray Tubehead Components — Cathode, Anode Tungsten Target, Aluminum Filtration (>= 2.5 mm Al) & Lead Collimator",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Lead Collimator",
       "definition": "Lead plate with a circular or rectangular opening restricting the X-ray beam to <= 2.75 inches (7 cm) at the skin surface; rectangular collimation cuts dose by ~60%.",
-      "unitId": "danb-d1-radiography-physics-receptors"
+      "unitId": "danb-d1-radiography-physics-receptors",
+      "id": "danb-dental-assistant-foundation-pilot-term-6ac908ea6d08a0e0",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "lead collimator"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "danb-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "danb-ch-01",
+            "chapterTitle": "Chapter 1: Dental Radiography Physics, X-Ray Production & Image Receptors",
+            "sectionId": "danb-ch-01-sec-01",
+            "sectionHeading": "X-Ray Tubehead Components — Cathode, Anode Tungsten Target, Aluminum Filtration (>= 2.5 mm Al) & Lead Collimator",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Kilovoltage Peak (kVp)",
       "definition": "Primary console control regulating X-ray beam quality, penetration, and contrast scale: higher kVp produces shorter wavelengths and lower (long-scale) contrast.",
-      "unitId": "danb-d1-radiography-physics-receptors"
+      "unitId": "danb-d1-radiography-physics-receptors",
+      "id": "danb-dental-assistant-foundation-pilot-term-d10b709ed3770283",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "kilovoltage peak (kvp)",
+          "kilovoltage peak",
+          "kvp"
+        ],
+        "occurrenceCount": 10,
+        "chapterIds": [
+          "danb-ch-01",
+          "danb-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "danb-ch-01",
+            "chapterTitle": "Chapter 1: Dental Radiography Physics, X-Ray Production & Image Receptors",
+            "sectionId": "danb-ch-01-sec-01",
+            "sectionHeading": "X-Ray Tubehead Components — Cathode, Anode Tungsten Target, Aluminum Filtration (>= 2.5 mm Al) & Lead Collimator",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "danb-ch-01",
+            "chapterTitle": "Chapter 1: Dental Radiography Physics, X-Ray Production & Image Receptors",
+            "sectionId": "danb-ch-01-sec-02",
+            "sectionHeading": "Exposure Factors — kVp Contrast/Penetration, mA Quantity/Density, Exposure Time & Impulses (60/s)",
+            "occurrences": 6
+          },
+          {
+            "chapterId": "danb-ch-01",
+            "chapterTitle": "Chapter 1: Dental Radiography Physics, X-Ray Production & Image Receptors",
+            "sectionId": "danb-ch-01-sec-03",
+            "sectionHeading": "Radiation Interactions — Bremsstrahlung, Characteristic, Photoelectric Absorption & Compton Scatter",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "danb-ch-02",
+            "chapterTitle": "Chapter 2: Radiation Biology, ALARA Protection & Radiographic Technique",
+            "sectionId": "danb-ch-02-sec-02",
+            "sectionHeading": "Patient Protection — ALARA, Rectangular Collimation, Fast Receptors, Lead Apron/Thyroid Collar & Selection Criteria",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Milliamperage-Seconds (mAs)",
       "definition": "Product of tube current (mA) and exposure time in seconds (60 impulses = 1 s) governing total X-ray photon quantity and overall radiographic density.",
-      "unitId": "danb-d1-radiography-physics-receptors"
+      "unitId": "danb-d1-radiography-physics-receptors",
+      "id": "danb-dental-assistant-foundation-pilot-term-c143d8bdc469b283",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "milliamperage-seconds (mas)",
+          "milliamperage-seconds",
+          "mas"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "danb-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "danb-ch-01",
+            "chapterTitle": "Chapter 1: Dental Radiography Physics, X-Ray Production & Image Receptors",
+            "sectionId": "danb-ch-01-sec-02",
+            "sectionHeading": "Exposure Factors — kVp Contrast/Penetration, mA Quantity/Density, Exposure Time & Impulses (60/s)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Bremsstrahlung & Characteristic Radiation",
       "definition": "Tubehead X-ray production mechanisms: braking electrons near tungsten nuclei (~70–85% bremsstrahlung) and K-shell electron transitions occurring only at >= 70 kVp (characteristic).",
-      "unitId": "danb-d1-radiography-physics-receptors"
+      "unitId": "danb-d1-radiography-physics-receptors",
+      "id": "danb-dental-assistant-foundation-pilot-term-4cf5b2d0f7bf0fde"
     },
     {
       "term": "Photoelectric vs. Compton Interaction",
       "definition": "Photoelectric absorption transfers 100% of photon energy to an inner tissue electron (creating diagnostic contrast), whereas Compton scatter ejects an outer electron and deflects fogging scatter.",
-      "unitId": "danb-d1-radiography-physics-receptors"
+      "unitId": "danb-d1-radiography-physics-receptors",
+      "id": "danb-dental-assistant-foundation-pilot-term-1ca6929ba5461eb5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "photoelectric vs. compton interaction",
+          "photoelectric",
+          "compton interaction"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "danb-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "danb-ch-01",
+            "chapterTitle": "Chapter 1: Dental Radiography Physics, X-Ray Production & Image Receptors",
+            "sectionId": "danb-ch-01-sec-03",
+            "sectionHeading": "Radiation Interactions — Bremsstrahlung, Characteristic, Photoelectric Absorption & Compton Scatter",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Labial Mounting & Coin Test",
       "definition": "ADA labial mounting places the raised identification dot convex toward the viewer (facing patient); the monthly 2–5 min coin test verifies darkroom light-tightness (clear film = pass).",
-      "unitId": "danb-d1-radiography-physics-receptors"
+      "unitId": "danb-d1-radiography-physics-receptors",
+      "id": "danb-dental-assistant-foundation-pilot-term-0cfcc92488833326"
     },
     {
       "term": "Direct vs. Indirect Radiation Theory",
       "definition": "Direct hits strike DNA directly (rare), whereas Indirect radiolysis of intracellular water generates reactive free radicals causing the vast majority of biological DNA injury.",
-      "unitId": "danb-d2-radiation-safety-technique"
+      "unitId": "danb-d2-radiation-safety-technique",
+      "id": "danb-dental-assistant-foundation-pilot-term-305699e1a971d8bc",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "direct vs. indirect radiation theory",
+          "direct",
+          "indirect radiation theory"
+        ],
+        "occurrenceCount": 11,
+        "chapterIds": [
+          "danb-ch-01",
+          "danb-ch-02",
+          "danb-ch-03",
+          "danb-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "danb-ch-01",
+            "chapterTitle": "Chapter 1: Dental Radiography Physics, X-Ray Production & Image Receptors",
+            "sectionId": "danb-ch-01-sec-04",
+            "sectionHeading": "Image Receptors — Digital Direct CCD/CMOS, Indirect PSP Plates, F-Speed Film & Darkroom/Safelight QA",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "danb-ch-02",
+            "chapterTitle": "Chapter 2: Radiation Biology, ALARA Protection & Radiographic Technique",
+            "sectionId": "danb-ch-02-sec-01",
+            "sectionHeading": "Radiation Biology — Ionization, Direct vs. Indirect Theory, Deterministic vs. Stochastic Effects & Tissue Radiosensitivity",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "danb-ch-02",
+            "chapterTitle": "Chapter 2: Radiation Biology, ALARA Protection & Radiographic Technique",
+            "sectionId": "danb-ch-02-sec-03",
+            "sectionHeading": "Operator Protection — Distance (>= 6 ft), 90°–135° Position Rule, Structural Barriers, Personal Dosimeters & MPD (50 mSv/yr vs. 1 mSv/yr Public)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "danb-ch-02",
+            "chapterTitle": "Chapter 2: Radiation Biology, ALARA Protection & Radiographic Technique",
+            "sectionId": "danb-ch-02-sec-05",
+            "sectionHeading": "Radiographic Anatomy, Universal Tooth Numbering (#1–#32 / A–T) & Technical Errors — Foreshortening, Elongation, Cone Cut, Overlap, Herringbone & Motion",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "danb-ch-03",
+            "chapterTitle": "Chapter 3: Dental Infection Control, PPE & Instrument Reprocessing",
+            "sectionId": "danb-ch-03-sec-01",
+            "sectionHeading": "Chain of Infection, Modes of Transmission, Standard Precautions & Hand Hygiene Protocols",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "danb-ch-04",
+            "chapterTitle": "Chapter 4: OSHA/CDC Compliance, Waterlines, Operatory Asepsis & Hazard Communication",
+            "sectionId": "danb-ch-04-sec-01",
+            "sectionHeading": "Operatory Environmental Infection Control — Surface Barriers, EPA-Registered Intermediate-Level Tuberculocidal Disinfectants & Spray-Wipe-Spray",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "danb-ch-04",
+            "chapterTitle": "Chapter 4: OSHA/CDC Compliance, Waterlines, Operatory Asepsis & Hazard Communication",
+            "sectionId": "danb-ch-04-sec-03",
+            "sectionHeading": "OSHA Bloodborne Pathogens Standard — Exposure Control Plan, Engineering/Work Practice Controls, Hepatitis B Vaccination & Post-Exposure Follow-Up",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Stochastic vs. Deterministic Effects",
       "definition": "Stochastic effects (cancer, genetic mutations) have no safe threshold and probability rises with dose; deterministic effects (erythema, cataracts) require a threshold dose and severity scales with dose.",
-      "unitId": "danb-d2-radiation-safety-technique"
+      "unitId": "danb-d2-radiation-safety-technique",
+      "id": "danb-dental-assistant-foundation-pilot-term-31adb1ef372b79af",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "stochastic vs. deterministic effects",
+          "stochastic",
+          "deterministic effects"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "danb-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "danb-ch-02",
+            "chapterTitle": "Chapter 2: Radiation Biology, ALARA Protection & Radiographic Technique",
+            "sectionId": "danb-ch-02-sec-01",
+            "sectionHeading": "Radiation Biology — Ionization, Direct vs. Indirect Theory, Deterministic vs. Stochastic Effects & Tissue Radiosensitivity",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "ALARA Principle",
       "definition": "Radiation protection mandate keeping patient and operator exposure As Low As Reasonably Achievable via ADA selection criteria, digital/F-speed receptors, rectangular PIDs, and zero retakes.",
-      "unitId": "danb-d2-radiation-safety-technique"
+      "unitId": "danb-d2-radiation-safety-technique",
+      "id": "danb-dental-assistant-foundation-pilot-term-94011fefb4bf9022",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "alara principle"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "danb-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "danb-ch-02",
+            "chapterTitle": "Chapter 2: Radiation Biology, ALARA Protection & Radiographic Technique",
+            "sectionId": "danb-ch-02-sec-02",
+            "sectionHeading": "Patient Protection — ALARA, Rectangular Collimation, Fast Receptors, Lead Apron/Thyroid Collar & Selection Criteria",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Inverse Square Law",
       "definition": "Geometric radiation law stating beam intensity varies inversely with the square of distance (I2 = I1 x (d1/d2)^2): doubling distance drops intensity to one-quarter.",
-      "unitId": "danb-d2-radiation-safety-technique"
+      "unitId": "danb-d2-radiation-safety-technique",
+      "id": "danb-dental-assistant-foundation-pilot-term-969129b452e40679",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "inverse square law"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "danb-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "danb-ch-02",
+            "chapterTitle": "Chapter 2: Radiation Biology, ALARA Protection & Radiographic Technique",
+            "sectionId": "danb-ch-02-sec-03",
+            "sectionHeading": "Operator Protection — Distance (>= 6 ft), 90°–135° Position Rule, Structural Barriers, Personal Dosimeters & MPD (50 mSv/yr vs. 1 mSv/yr Public)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Maximum Permissible Dose (MPD)",
       "definition": "Upper occupational/public exposure ceiling: 50 mSv/yr (5 rem) for adult radiation workers, 5 mSv (0.5 rem) for a declared pregnant worker’s fetus, 1 mSv/yr for the public, and 10 mSv x age cumulative.",
-      "unitId": "danb-d2-radiation-safety-technique"
+      "unitId": "danb-d2-radiation-safety-technique",
+      "id": "danb-dental-assistant-foundation-pilot-term-7d87585955cec990",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "maximum permissible dose (mpd)",
+          "maximum permissible dose",
+          "mpd"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "danb-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "danb-ch-02",
+            "chapterTitle": "Chapter 2: Radiation Biology, ALARA Protection & Radiographic Technique",
+            "sectionId": "danb-ch-02-sec-03",
+            "sectionHeading": "Operator Protection — Distance (>= 6 ft), 90°–135° Position Rule, Structural Barriers, Personal Dosimeters & MPD (50 mSv/yr vs. 1 mSv/yr Public)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Paralleling vs. Bisecting Technique",
       "definition": "Paralleling aligns the receptor parallel to tooth long axis with a 90° beam and long PID (least distortion); bisecting aims 90° to an imaginary angle bisector when anatomy restricts placement.",
-      "unitId": "danb-d2-radiation-safety-technique"
+      "unitId": "danb-d2-radiation-safety-technique",
+      "id": "danb-dental-assistant-foundation-pilot-term-df4d36a4053acd4f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "paralleling vs. bisecting technique",
+          "paralleling",
+          "bisecting technique"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "danb-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "danb-ch-02",
+            "chapterTitle": "Chapter 2: Radiation Biology, ALARA Protection & Radiographic Technique",
+            "sectionId": "danb-ch-02-sec-04",
+            "sectionHeading": "Intraoral Technique — Paralleling vs. Bisecting Angle, Bitewing, Periapical, Occlusal & Panoramic/CBCT Positioning",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Panoramic Focal Trough",
       "definition": "Horseshoe-shaped three-dimensional zone of sharpest focus inside a panoramic unit; chin-high errors create reverse smiles while chin-low errors create exaggerated V-smiles.",
-      "unitId": "danb-d2-radiation-safety-technique"
+      "unitId": "danb-d2-radiation-safety-technique",
+      "id": "danb-dental-assistant-foundation-pilot-term-4b53e525e6756066",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "panoramic focal trough"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "danb-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "danb-ch-02",
+            "chapterTitle": "Chapter 2: Radiation Biology, ALARA Protection & Radiographic Technique",
+            "sectionId": "danb-ch-02-sec-04",
+            "sectionHeading": "Intraoral Technique — Paralleling vs. Bisecting Angle, Bitewing, Periapical, Occlusal & Panoramic/CBCT Positioning",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Foreshortening, Elongation & Cone Cut",
       "definition": "Radiographic errors: excessive vertical angulation causes foreshortening, insufficient vertical causes elongation, wrong horizontal causes contact overlap, and off-center PID leaves a white cone cut.",
-      "unitId": "danb-d2-radiation-safety-technique"
+      "unitId": "danb-d2-radiation-safety-technique",
+      "id": "danb-dental-assistant-foundation-pilot-term-37facd1a822911d7"
     },
     {
       "term": "Standard Precautions",
       "definition": "CDC infection-prevention baseline treating ALL human blood, saliva, mucous membranes, and non-intact skin as potentially infectious across every dental patient.",
-      "unitId": "danb-d3-infection-control-sterilization"
+      "unitId": "danb-d3-infection-control-sterilization",
+      "id": "danb-dental-assistant-foundation-pilot-term-d0fc78b89895edb1",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "standard precautions"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "danb-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "danb-ch-03",
+            "chapterTitle": "Chapter 3: Dental Infection Control, PPE & Instrument Reprocessing",
+            "sectionId": "danb-ch-03-sec-01",
+            "sectionHeading": "Chain of Infection, Modes of Transmission, Standard Precautions & Hand Hygiene Protocols",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Utility Gloves",
       "definition": "Heavy-duty, puncture-resistant, chemical-resistant reusable gloves required during operatory surface disinfection and handling contaminated sharp instruments.",
-      "unitId": "danb-d3-infection-control-sterilization"
+      "unitId": "danb-d3-infection-control-sterilization",
+      "id": "danb-dental-assistant-foundation-pilot-term-4ae9beb9e60a8ce2",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "utility gloves"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "danb-ch-03",
+          "danb-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "danb-ch-03",
+            "chapterTitle": "Chapter 3: Dental Infection Control, PPE & Instrument Reprocessing",
+            "sectionId": "danb-ch-03-sec-02",
+            "sectionHeading": "Personal Protective Equipment (PPE) — Donning/Doffing Sequence, Utility Gloves, Masks/Respirators, Eye Protection & Protective Clothing",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "danb-ch-03",
+            "chapterTitle": "Chapter 3: Dental Infection Control, PPE & Instrument Reprocessing",
+            "sectionId": "danb-ch-03-sec-04",
+            "sectionHeading": "Instrument Processing Workflow — Transport, Ultrasonic Cleaning, Inspection/Packaging, Steam Autoclave (121°C / 15 psi / 15–30 min) & Dry Heat/Chemical Vapor",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "danb-ch-04",
+            "chapterTitle": "Chapter 4: OSHA/CDC Compliance, Waterlines, Operatory Asepsis & Hazard Communication",
+            "sectionId": "danb-ch-04-sec-01",
+            "sectionHeading": "Operatory Environmental Infection Control — Surface Barriers, EPA-Registered Intermediate-Level Tuberculocidal Disinfectants & Spray-Wipe-Spray",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Spaulding Classification",
       "definition": "Risk framework dividing devices into Critical (penetrate tissue/bone -> heat-sterilize), Semicritical (touch mucosa incl. handpieces -> heat-sterilize if heat-tolerant), and Noncritical (intact skin).",
-      "unitId": "danb-d3-infection-control-sterilization"
+      "unitId": "danb-d3-infection-control-sterilization",
+      "id": "danb-dental-assistant-foundation-pilot-term-1e0d1d0dd8d88c56",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "spaulding classification"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "danb-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "danb-ch-03",
+            "chapterTitle": "Chapter 3: Dental Infection Control, PPE & Instrument Reprocessing",
+            "sectionId": "danb-ch-03-sec-03",
+            "sectionHeading": "Spaulding Classification — Critical, Semicritical & Noncritical Instruments + Single-Use Disposable Items",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Ultrasonic Cavitation Cleaning",
       "definition": "Automated sound-wave cleaning creating imploding microbubbles inside a covered tank to dislodge debris safely prior to packaging, verified periodically with an aluminum-foil test.",
-      "unitId": "danb-d3-infection-control-sterilization"
+      "unitId": "danb-d3-infection-control-sterilization",
+      "id": "danb-dental-assistant-foundation-pilot-term-c725cecfdb43a7c5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ultrasonic cavitation cleaning"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "danb-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "danb-ch-03",
+            "chapterTitle": "Chapter 3: Dental Infection Control, PPE & Instrument Reprocessing",
+            "sectionId": "danb-ch-03-sec-04",
+            "sectionHeading": "Instrument Processing Workflow — Transport, Ultrasonic Cleaning, Inspection/Packaging, Steam Autoclave (121°C / 15 psi / 15–30 min) & Dry Heat/Chemical Vapor",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Gravity Steam Autoclave",
       "definition": "Pressurized saturated-steam sterilizer operating at 121°C (250°F) and 15 psi for 15–30 minutes (or prevacuum 132°C / 27–30 psi / 3–4 min), requiring a complete dry cycle to prevent wicking.",
-      "unitId": "danb-d3-infection-control-sterilization"
+      "unitId": "danb-d3-infection-control-sterilization",
+      "id": "danb-dental-assistant-foundation-pilot-term-251bf9219b1d8815"
     },
     {
       "term": "Unsaturated Chemical Vapor & Dry Heat",
       "definition": "Low-corrosion heat sterilizers: chemical vapor runs 132°C/20 psi/20 min with alcohol-formaldehyde vapor; dry heat runs 160°C/120 min, 170°C/60 min, or rapid 190°C/6–12 min.",
-      "unitId": "danb-d3-infection-control-sterilization"
+      "unitId": "danb-d3-infection-control-sterilization",
+      "id": "danb-dental-assistant-foundation-pilot-term-68154180ea60c39f"
     },
     {
       "term": "Biological Spore Monitoring",
       "definition": "Weekly test using Geobacillus stearothermophilus (steam/chem vapor) or Bacillus atrophaeus (dry heat) plus an unprocessed positive control—the ONLY direct verification of true sterilization.",
-      "unitId": "danb-d3-infection-control-sterilization"
+      "unitId": "danb-d3-infection-control-sterilization",
+      "id": "danb-dental-assistant-foundation-pilot-term-f6a14a72aa574726"
     },
     {
       "term": "EPA Intermediate Tuberculocidal Disinfectant",
       "definition": "Hospital-grade surface disinfectant registered with EPA to kill Mycobacterium tuberculosis, required after bioburden cleaning on clinical surfaces with visible blood.",
-      "unitId": "danb-d4-osha-cdc-clinical-safety"
+      "unitId": "danb-d4-osha-cdc-clinical-safety",
+      "id": "danb-dental-assistant-foundation-pilot-term-208810b1a3d6e958"
     },
     {
       "term": "Dental Unit Waterline (DUWL) Biofilm",
       "definition": "Microbial slime lining narrow plastic dental tubing; CDC/EPA limit nonsurgical water to <= 500 CFU/mL via chemical treatment/testing plus 20–30 s post-patient flushing, while surgery requires sterile saline.",
-      "unitId": "danb-d4-osha-cdc-clinical-safety"
+      "unitId": "danb-d4-osha-cdc-clinical-safety",
+      "id": "danb-dental-assistant-foundation-pilot-term-02c422dbc3634548"
     },
     {
       "term": "OSHA Exposure Control Plan (ECP)",
       "definition": "Site-specific written Bloodborne Pathogens program reviewed and updated at least annually with clinical employee input, detailing engineering/work-practice controls, PPE, HBV vaccine, and PEP.",
-      "unitId": "danb-d4-osha-cdc-clinical-safety"
+      "unitId": "danb-d4-osha-cdc-clinical-safety",
+      "id": "danb-dental-assistant-foundation-pilot-term-4639eef24fa874ca",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "osha exposure control plan (ecp)",
+          "osha exposure control plan",
+          "ecp"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "danb-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "danb-ch-04",
+            "chapterTitle": "Chapter 4: OSHA/CDC Compliance, Waterlines, Operatory Asepsis & Hazard Communication",
+            "sectionId": "danb-ch-04-sec-03",
+            "sectionHeading": "OSHA Bloodborne Pathogens Standard — Exposure Control Plan, Engineering/Work Practice Controls, Hepatitis B Vaccination & Post-Exposure Follow-Up",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "One-Handed Scoop Technique",
       "definition": "OSHA-compliant work-practice control sliding an exposed anesthetic needle gently into a cap lying flat on a stable tray using one hand to prevent percutaneous needlesticks.",
-      "unitId": "danb-d4-osha-cdc-clinical-safety"
+      "unitId": "danb-d4-osha-cdc-clinical-safety",
+      "id": "danb-dental-assistant-foundation-pilot-term-de9579b41ba3983f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "one-handed scoop technique"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "danb-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "danb-ch-04",
+            "chapterTitle": "Chapter 4: OSHA/CDC Compliance, Waterlines, Operatory Asepsis & Hazard Communication",
+            "sectionId": "danb-ch-04-sec-03",
+            "sectionHeading": "OSHA Bloodborne Pathogens Standard — Exposure Control Plan, Engineering/Work Practice Controls, Hepatitis B Vaccination & Post-Exposure Follow-Up",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "GHS 16-Section Safety Data Sheet (SDS)",
       "definition": "Standardized OSHA Hazard Communication document detailing chemical identity, pictograms, DANGER/WARNING signal words, first-aid, PPE, spill response, and disposal.",
-      "unitId": "danb-d4-osha-cdc-clinical-safety"
+      "unitId": "danb-d4-osha-cdc-clinical-safety",
+      "id": "danb-dental-assistant-foundation-pilot-term-6ee2de5be8263a52",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ghs 16-section safety data sheet (sds)",
+          "ghs 16-section safety data sheet",
+          "sds"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "danb-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "danb-ch-04",
+            "chapterTitle": "Chapter 4: OSHA/CDC Compliance, Waterlines, Operatory Asepsis & Hazard Communication",
+            "sectionId": "danb-ch-04-sec-04",
+            "sectionHeading": "OSHA Hazard Communication Standard (GHS) — Pictograms, Safety Data Sheets (SDS 16 Sections), Secondary Container Labeling & Eyewash Stations",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Regulated Medical Waste (RMW)",
       "definition": "Biohazardous waste limited to dripping/squeezable blood-soaked items, caked flaking blood, contaminated sharps (container locked at 75% full), and extracted teeth/pathological tissue.",
-      "unitId": "danb-d4-osha-cdc-clinical-safety"
+      "unitId": "danb-d4-osha-cdc-clinical-safety",
+      "id": "danb-dental-assistant-foundation-pilot-term-c8c92ad6b762dfd3",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "regulated medical waste (rmw)",
+          "regulated medical waste",
+          "rmw"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "danb-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "danb-ch-04",
+            "chapterTitle": "Chapter 4: OSHA/CDC Compliance, Waterlines, Operatory Asepsis & Hazard Communication",
+            "sectionId": "danb-ch-04-sec-05",
+            "sectionHeading": "Regulated Medical Waste, Sharps Containers, Amalgam Separator EPA Rules, Radiology Asepsis & Recordkeeping",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "EPA Amalgam Separator (40 CFR 441)",
       "definition": "ISO 11143-compliant chairside/vacuum mercury capture device (>= 95% efficiency) prohibiting oxidizing/bleach line cleaners and mandating recycling—never autoclaving or incineration—of amalgam scrap.",
-      "unitId": "danb-d4-osha-cdc-clinical-safety"
+      "unitId": "danb-d4-osha-cdc-clinical-safety",
+      "id": "danb-dental-assistant-foundation-pilot-term-b25c919ed5406912",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "epa amalgam separator (40 cfr 441)",
+          "epa amalgam separator",
+          "40 cfr 441"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "danb-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "danb-ch-04",
+            "chapterTitle": "Chapter 4: OSHA/CDC Compliance, Waterlines, Operatory Asepsis & Hazard Communication",
+            "sectionId": "danb-ch-04-sec-05",
+            "sectionHeading": "Regulated Medical Waste, Sharps Containers, Amalgam Separator EPA Rules, Radiology Asepsis & Recordkeeping",
+            "occurrences": 1
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7279,5 +7853,1399 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "danb-diag-01-radiography-physics-receptors",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "danb-diag-01-radiography-physics-receptors@danb-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/danb_dental_assistant_foundation_pilot_learning_library.json#diagrams/danb-diag-01-radiography-physics-receptors",
+      "title": "Dental X-Ray Tubehead, Exposure Controls (kVp/mA/Impulses), Interactions & Receptor QA",
+      "caption": "Visual RHS physics blueprint summarizing cathode/anode X-ray production, aluminum filtration (>= 2.5 mm Al), lead collimation (<= 2.75 in), kVp/mAs reciprocity, tissue interactions, and receptor/darkroom QA.",
+      "description": "Diagram contrasting X-ray tubehead components including negative cathode tungsten filament, molybdenum cup, positive tungsten anode target producing 99 percent heat and 1 percent X-rays, aluminum filtration at least 2.5 mm above 70 kVp, and lead collimation to 2.75 inches; exposure controls kVp for quality and contrast, mA and 60 impulses per second for quantity and density; bremsstrahlung, characteristic, photoelectric, and Compton interactions; and CCD, CMOS, PSP, F-speed, GBX-2 safelight, coin test, and labial mounting.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "X-Ray Tubehead, Exposure Factors, Interactions & QA"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Tubehead Physics & Exposure Controls"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Cathode (-) -> Tungsten Anode (+) = 99% Heat / 1% X-Ray"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Al Filter: >= 1.5 mm (<=70 kVp) · >= 2.5 mm (>70 kVp)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Lead Collimator: <= 2.75 in (7 cm) · Rect = -60% Dose"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "kVp = Quality/Contrast (+15% -> 1/2 Time) · mAs = mA x s"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "60 Impulses = 1 Second · Higher kVp = Long-Scale Gray"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Interactions, Receptors & Labial QA"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Tube: Bremsstrahlung + Characteristic (>= 70 kVp)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Tissue: Photoelectric (Contrast) · Compton (Fog/Scatter)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Direct CCD/CMOS (-80%) · PSP Laser Scan · F-Speed (-60%)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Safelight: GBX-2, <= 15 W, >= 4 ft · Coin Test = Clear"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Labial Mount: Raised Dot CONVEX Toward Viewer"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "X-Ray Tubehead, Exposure Factors, Interactions & QA"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Tubehead Physics & Exposure Controls"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Cathode (-) -> Tungsten Anode (+) = 99% Heat / 1% X-Ray"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Al Filter: >= 1.5 mm (<=70 kVp) · >= 2.5 mm (>70 kVp)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Lead Collimator: <= 2.75 in (7 cm) · Rect = -60% Dose"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "kVp = Quality/Contrast (+15% -> 1/2 Time) · mAs = mA x s"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "60 Impulses = 1 Second · Higher kVp = Long-Scale Gray"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Interactions, Receptors & Labial QA"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Tube: Bremsstrahlung + Characteristic (>= 70 kVp)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Tissue: Photoelectric (Contrast) · Compton (Fog/Scatter)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Direct CCD/CMOS (-80%) · PSP Laser Scan · F-Speed (-60%)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Safelight: GBX-2, <= 15 W, >= 4 ft · Coin Test = Clear"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Labial Mount: Raised Dot CONVEX Toward Viewer"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Dental X-Ray Tubehead, Exposure Controls (kVp/mA/Impulses), Interactions & Receptor QA",
+        "caption": "Visual RHS physics blueprint summarizing cathode/anode X-ray production, aluminum filtration (>= 2.5 mm Al), lead collimation (<= 2.75 in), kVp/mAs reciprocity, tissue interactions, and receptor/darkroom QA.",
+        "description": "Diagram contrasting X-ray tubehead components including negative cathode tungsten filament, molybdenum cup, positive tungsten anode target producing 99 percent heat and 1 percent X-rays, aluminum filtration at least 2.5 mm above 70 kVp, and lead collimation to 2.75 inches; exposure controls kVp for quality and contrast, mA and 60 impulses per second for quantity and density; bremsstrahlung, characteristic, photoelectric, and Compton interactions; and CCD, CMOS, PSP, F-speed, GBX-2 safelight, coin test, and labial mounting.",
+        "orderedLabels": [
+          "X-Ray Tubehead, Exposure Factors, Interactions & QA",
+          "Tubehead Physics & Exposure Controls",
+          "Cathode (-) -> Tungsten Anode (+) = 99% Heat / 1% X-Ray",
+          "Al Filter: >= 1.5 mm (<=70 kVp) · >= 2.5 mm (>70 kVp)",
+          "Lead Collimator: <= 2.75 in (7 cm) · Rect = -60% Dose",
+          "kVp = Quality/Contrast (+15% -> 1/2 Time) · mAs = mA x s",
+          "60 Impulses = 1 Second · Higher kVp = Long-Scale Gray",
+          "Interactions, Receptors & Labial QA",
+          "Tube: Bremsstrahlung + Characteristic (>= 70 kVp)",
+          "Tissue: Photoelectric (Contrast) · Compton (Fog/Scatter)",
+          "Direct CCD/CMOS (-80%) · PSP Laser Scan · F-Speed (-60%)",
+          "Safelight: GBX-2, <= 15 W, >= 4 ft · Coin Test = Clear",
+          "Labial Mount: Raised Dot CONVEX Toward Viewer"
+        ],
+        "orderedText": "Title: Dental X-Ray Tubehead, Exposure Controls (kVp/mA/Impulses), Interactions & Receptor QA\n\nCaption: Visual RHS physics blueprint summarizing cathode/anode X-ray production, aluminum filtration (>= 2.5 mm Al), lead collimation (<= 2.75 in), kVp/mAs reciprocity, tissue interactions, and receptor/darkroom QA.\n\nDescription: Diagram contrasting X-ray tubehead components including negative cathode tungsten filament, molybdenum cup, positive tungsten anode target producing 99 percent heat and 1 percent X-rays, aluminum filtration at least 2.5 mm above 70 kVp, and lead collimation to 2.75 inches; exposure controls kVp for quality and contrast, mA and 60 impulses per second for quantity and density; bremsstrahlung, characteristic, photoelectric, and Compton interactions; and CCD, CMOS, PSP, F-speed, GBX-2 safelight, coin test, and labial mounting.\n\nDiagram labels in source reading order:\n1. X-Ray Tubehead, Exposure Factors, Interactions & QA\n2. Tubehead Physics & Exposure Controls\n3. Cathode (-) -> Tungsten Anode (+) = 99% Heat / 1% X-Ray\n4. Al Filter: >= 1.5 mm (<=70 kVp) · >= 2.5 mm (>70 kVp)\n5. Lead Collimator: <= 2.75 in (7 cm) · Rect = -60% Dose\n6. kVp = Quality/Contrast (+15% -> 1/2 Time) · mAs = mA x s\n7. 60 Impulses = 1 Second · Higher kVp = Long-Scale Gray\n8. Interactions, Receptors & Labial QA\n9. Tube: Bremsstrahlung + Characteristic (>= 70 kVp)\n10. Tissue: Photoelectric (Contrast) · Compton (Fog/Scatter)\n11. Direct CCD/CMOS (-80%) · PSP Laser Scan · F-Speed (-60%)\n12. Safelight: GBX-2, <= 15 W, >= 4 ft · Coin Test = Clear\n13. Labial Mount: Raised Dot CONVEX Toward Viewer"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "128701cb30e2a47c97193d51fc7d9267fe2ddaa0ec206aecea3af704c4f62d1e",
+        "legacyMetadata": "7c995de030c78924234838f80ce55ba787892c30a6971f0ee3025f29d4aabbe3",
+        "nativeVector": "2ceeca7a43f3ada6a8e56c19dbab7338c31111a7609fa6036032ee6abfaa3603",
+        "orderedLabels": "975cdd2aac91826b4621e0f8d7b12dfc7470e0ebc0e430b402a96cde9a9a2ac7",
+        "completeTextAlternative": "55506418e5c328e7a80aa44ca6172271eb9de0da583e2f2738ce3e6227752be6"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "danb-diag-02-radiation-safety-technique",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "danb-diag-02-radiation-safety-technique@danb-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/danb_dental_assistant_foundation_pilot_learning_library.json#diagrams/danb-diag-02-radiation-safety-technique",
+      "title": "Radiation Biology, ALARA Patient/Operator Protection, MPD Limits & Technique Errors",
+      "caption": "Visual radiation-safety roadmap mapping indirect free-radical biology, stochastic vs. deterministic effects, operator >= 6 ft / 90–135 degree rule, NCRP MPD limits, and intraoral/panoramic error correction.",
+      "description": "Diagram detailing indirect water radiolysis free radicals, stochastic cancer and genetic non-threshold effects versus deterministic erythema and cataract thresholds, ALARA patient protection with rectangular collimation and thyroid collars, operator safety at least 6 feet and 90 to 135 degrees with Inverse Square Law, occupational MPD 50 mSv per year, pregnant fetal 5 mSv, public 1 mSv per year, Universal tooth numbering 1 to 32, and foreshortening, elongation, overlap, cone cut, and panoramic chin errors.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Radiation Biology, ALARA Safeguards & Technique Errors"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Biology, ALARA & Operator MPD Limits"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Indirect Water Free Radicals = Main DNA Damage"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Stochastic (No Threshold: Cancer) vs. Deterministic"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Operator: Barrier OR >= 6 ft & 90°-135° (2x Dist = 1/4)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "MPD: Occ 50 mSv/yr · Fetal 5 mSv · Public 1 mSv/yr"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Cumulative Occ Limit = 10 mSv x Age · Thyroid Collar IO"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Technique, Tooth Numbering & Error Fixes"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Paralleling (90° to Tooth+Receptor) · Bitewing (+10°)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Too Steep Vert = Foreshortened · Too Flat = Elongated"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Wrong Horiz = Overlap · Off-Center PID = Cone Cut"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Pano: Chin Up = Frown · Chin Down = Big Smile"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Universal #1-8 UR · #9-16 UL · #17-24 LL · #25-32 LR"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Radiation Biology, ALARA Safeguards & Technique Errors"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Biology, ALARA & Operator MPD Limits"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Indirect Water Free Radicals = Main DNA Damage"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Stochastic (No Threshold: Cancer) vs. Deterministic"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Operator: Barrier OR >= 6 ft & 90°-135° (2x Dist = 1/4)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "MPD: Occ 50 mSv/yr · Fetal 5 mSv · Public 1 mSv/yr"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Cumulative Occ Limit = 10 mSv x Age · Thyroid Collar IO"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Technique, Tooth Numbering & Error Fixes"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Paralleling (90° to Tooth+Receptor) · Bitewing (+10°)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Too Steep Vert = Foreshortened · Too Flat = Elongated"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Wrong Horiz = Overlap · Off-Center PID = Cone Cut"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Pano: Chin Up = Frown · Chin Down = Big Smile"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Universal #1-8 UR · #9-16 UL · #17-24 LL · #25-32 LR"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Radiation Biology, ALARA Patient/Operator Protection, MPD Limits & Technique Errors",
+        "caption": "Visual radiation-safety roadmap mapping indirect free-radical biology, stochastic vs. deterministic effects, operator >= 6 ft / 90–135 degree rule, NCRP MPD limits, and intraoral/panoramic error correction.",
+        "description": "Diagram detailing indirect water radiolysis free radicals, stochastic cancer and genetic non-threshold effects versus deterministic erythema and cataract thresholds, ALARA patient protection with rectangular collimation and thyroid collars, operator safety at least 6 feet and 90 to 135 degrees with Inverse Square Law, occupational MPD 50 mSv per year, pregnant fetal 5 mSv, public 1 mSv per year, Universal tooth numbering 1 to 32, and foreshortening, elongation, overlap, cone cut, and panoramic chin errors.",
+        "orderedLabels": [
+          "Radiation Biology, ALARA Safeguards & Technique Errors",
+          "Biology, ALARA & Operator MPD Limits",
+          "Indirect Water Free Radicals = Main DNA Damage",
+          "Stochastic (No Threshold: Cancer) vs. Deterministic",
+          "Operator: Barrier OR >= 6 ft & 90°-135° (2x Dist = 1/4)",
+          "MPD: Occ 50 mSv/yr · Fetal 5 mSv · Public 1 mSv/yr",
+          "Cumulative Occ Limit = 10 mSv x Age · Thyroid Collar IO",
+          "Technique, Tooth Numbering & Error Fixes",
+          "Paralleling (90° to Tooth+Receptor) · Bitewing (+10°)",
+          "Too Steep Vert = Foreshortened · Too Flat = Elongated",
+          "Wrong Horiz = Overlap · Off-Center PID = Cone Cut",
+          "Pano: Chin Up = Frown · Chin Down = Big Smile",
+          "Universal #1-8 UR · #9-16 UL · #17-24 LL · #25-32 LR"
+        ],
+        "orderedText": "Title: Radiation Biology, ALARA Patient/Operator Protection, MPD Limits & Technique Errors\n\nCaption: Visual radiation-safety roadmap mapping indirect free-radical biology, stochastic vs. deterministic effects, operator >= 6 ft / 90–135 degree rule, NCRP MPD limits, and intraoral/panoramic error correction.\n\nDescription: Diagram detailing indirect water radiolysis free radicals, stochastic cancer and genetic non-threshold effects versus deterministic erythema and cataract thresholds, ALARA patient protection with rectangular collimation and thyroid collars, operator safety at least 6 feet and 90 to 135 degrees with Inverse Square Law, occupational MPD 50 mSv per year, pregnant fetal 5 mSv, public 1 mSv per year, Universal tooth numbering 1 to 32, and foreshortening, elongation, overlap, cone cut, and panoramic chin errors.\n\nDiagram labels in source reading order:\n1. Radiation Biology, ALARA Safeguards & Technique Errors\n2. Biology, ALARA & Operator MPD Limits\n3. Indirect Water Free Radicals = Main DNA Damage\n4. Stochastic (No Threshold: Cancer) vs. Deterministic\n5. Operator: Barrier OR >= 6 ft & 90°-135° (2x Dist = 1/4)\n6. MPD: Occ 50 mSv/yr · Fetal 5 mSv · Public 1 mSv/yr\n7. Cumulative Occ Limit = 10 mSv x Age · Thyroid Collar IO\n8. Technique, Tooth Numbering & Error Fixes\n9. Paralleling (90° to Tooth+Receptor) · Bitewing (+10°)\n10. Too Steep Vert = Foreshortened · Too Flat = Elongated\n11. Wrong Horiz = Overlap · Off-Center PID = Cone Cut\n12. Pano: Chin Up = Frown · Chin Down = Big Smile\n13. Universal #1-8 UR · #9-16 UL · #17-24 LL · #25-32 LR"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "c245020e0235a359bcedc031e5d028999f4b7ddd7a1c2935240ec59d72fe6035",
+        "legacyMetadata": "ab97c0dd73450d1770f4462ec080ad2065b401279f8dc1a24f5508ba1308e868",
+        "nativeVector": "e9f5357f5a6c0dc7cc0fa57c4e7adf736773edaf3a3bbe38e47ca21a7daa9c48",
+        "orderedLabels": "a6474b320661d50fd433b1ea98cc27c87934771ea9cfc1e0e27c175b91b86f5a",
+        "completeTextAlternative": "0d9acd4f86590d0ac96b03408e87ac601a0cfae75bb018acfa0aa21c274ce1db"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "danb-diag-03-infection-control-sterilization",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "danb-diag-03-infection-control-sterilization@danb-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/danb_dental_assistant_foundation_pilot_learning_library.json#diagrams/danb-diag-03-infection-control-sterilization",
+      "title": "Standard Precautions, PPE Sequence, Spaulding Categories & Sterilization Monitoring",
+      "caption": "Visual ICE infection-control workflow detailing hand hygiene triggers, PPE donning/doffing order, Spaulding heat-sterilization rules, autoclave/dry-heat/chemical-vapor cycles, and weekly spore testing.",
+      "description": "Diagram organizing Standard Precautions covering blood and saliva, alcohol hand rub versus 20-second soap and water for visible soil, PPE donning gown mask eyewear gloves and doffing gloves eyewear gown mask, Spaulding critical and heat-tolerant semicritical heat sterilization including handpieces, unidirectional instrument processing, steam autoclave 121 C 15 psi 15 to 30 min, dry heat 160 to 190 C, chemical vapor 132 C 20 psi 20 min, and weekly Geobacillus stearothermophilus and Bacillus atrophaeus biological spore monitoring plus failed-test recall.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "PPE Sequence, Spaulding & Sterilization Monitoring"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Precautions, PPE & Spaulding Classes"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Standard Precautions = ALL Blood + Saliva"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "ABHR (60-95%) Routine · Soap/Water (>=20 s) If Soiled"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Don: Gown->Mask->Eyes->Gloves · Doff: Gloves First!"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Critical & Semicritical (Handpieces) = Heat Sterilize"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Utility Gloves for Sharps Cleanup · Single-Use = Trash"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Sterilization Cycles & Weekly Spore QA"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Flow: Dirty -> Ultrasonic -> Dry/Pouch -> Sterilize"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Steam: 121°C / 15 psi / 15-30m (Prevac 132°C / 3-4m)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Chem Vapor: 132°C / 20 psi / 20m · Dry: 160-190°C"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Spore (WEEKLY): Stearo (Steam/Chem) · Atrophaeus (Dry)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Spore Fail -> Out of Service + Recall + 3 Consec Passes"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "PPE Sequence, Spaulding & Sterilization Monitoring"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Precautions, PPE & Spaulding Classes"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Standard Precautions = ALL Blood + Saliva"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "ABHR (60-95%) Routine · Soap/Water (>=20 s) If Soiled"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Don: Gown->Mask->Eyes->Gloves · Doff: Gloves First!"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Critical & Semicritical (Handpieces) = Heat Sterilize"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Utility Gloves for Sharps Cleanup · Single-Use = Trash"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Sterilization Cycles & Weekly Spore QA"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Flow: Dirty -> Ultrasonic -> Dry/Pouch -> Sterilize"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Steam: 121°C / 15 psi / 15-30m (Prevac 132°C / 3-4m)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Chem Vapor: 132°C / 20 psi / 20m · Dry: 160-190°C"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Spore (WEEKLY): Stearo (Steam/Chem) · Atrophaeus (Dry)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Spore Fail -> Out of Service + Recall + 3 Consec Passes"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Standard Precautions, PPE Sequence, Spaulding Categories & Sterilization Monitoring",
+        "caption": "Visual ICE infection-control workflow detailing hand hygiene triggers, PPE donning/doffing order, Spaulding heat-sterilization rules, autoclave/dry-heat/chemical-vapor cycles, and weekly spore testing.",
+        "description": "Diagram organizing Standard Precautions covering blood and saliva, alcohol hand rub versus 20-second soap and water for visible soil, PPE donning gown mask eyewear gloves and doffing gloves eyewear gown mask, Spaulding critical and heat-tolerant semicritical heat sterilization including handpieces, unidirectional instrument processing, steam autoclave 121 C 15 psi 15 to 30 min, dry heat 160 to 190 C, chemical vapor 132 C 20 psi 20 min, and weekly Geobacillus stearothermophilus and Bacillus atrophaeus biological spore monitoring plus failed-test recall.",
+        "orderedLabels": [
+          "PPE Sequence, Spaulding & Sterilization Monitoring",
+          "Precautions, PPE & Spaulding Classes",
+          "Standard Precautions = ALL Blood + Saliva",
+          "ABHR (60-95%) Routine · Soap/Water (>=20 s) If Soiled",
+          "Don: Gown->Mask->Eyes->Gloves · Doff: Gloves First!",
+          "Critical & Semicritical (Handpieces) = Heat Sterilize",
+          "Utility Gloves for Sharps Cleanup · Single-Use = Trash",
+          "Sterilization Cycles & Weekly Spore QA",
+          "Flow: Dirty -> Ultrasonic -> Dry/Pouch -> Sterilize",
+          "Steam: 121°C / 15 psi / 15-30m (Prevac 132°C / 3-4m)",
+          "Chem Vapor: 132°C / 20 psi / 20m · Dry: 160-190°C",
+          "Spore (WEEKLY): Stearo (Steam/Chem) · Atrophaeus (Dry)",
+          "Spore Fail -> Out of Service + Recall + 3 Consec Passes"
+        ],
+        "orderedText": "Title: Standard Precautions, PPE Sequence, Spaulding Categories & Sterilization Monitoring\n\nCaption: Visual ICE infection-control workflow detailing hand hygiene triggers, PPE donning/doffing order, Spaulding heat-sterilization rules, autoclave/dry-heat/chemical-vapor cycles, and weekly spore testing.\n\nDescription: Diagram organizing Standard Precautions covering blood and saliva, alcohol hand rub versus 20-second soap and water for visible soil, PPE donning gown mask eyewear gloves and doffing gloves eyewear gown mask, Spaulding critical and heat-tolerant semicritical heat sterilization including handpieces, unidirectional instrument processing, steam autoclave 121 C 15 psi 15 to 30 min, dry heat 160 to 190 C, chemical vapor 132 C 20 psi 20 min, and weekly Geobacillus stearothermophilus and Bacillus atrophaeus biological spore monitoring plus failed-test recall.\n\nDiagram labels in source reading order:\n1. PPE Sequence, Spaulding & Sterilization Monitoring\n2. Precautions, PPE & Spaulding Classes\n3. Standard Precautions = ALL Blood + Saliva\n4. ABHR (60-95%) Routine · Soap/Water (>=20 s) If Soiled\n5. Don: Gown->Mask->Eyes->Gloves · Doff: Gloves First!\n6. Critical & Semicritical (Handpieces) = Heat Sterilize\n7. Utility Gloves for Sharps Cleanup · Single-Use = Trash\n8. Sterilization Cycles & Weekly Spore QA\n9. Flow: Dirty -> Ultrasonic -> Dry/Pouch -> Sterilize\n10. Steam: 121°C / 15 psi / 15-30m (Prevac 132°C / 3-4m)\n11. Chem Vapor: 132°C / 20 psi / 20m · Dry: 160-190°C\n12. Spore (WEEKLY): Stearo (Steam/Chem) · Atrophaeus (Dry)\n13. Spore Fail -> Out of Service + Recall + 3 Consec Passes"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "6e0117501486582ec5271509721ae9c6facb31147847dbad2ff3d9a92d39182b",
+        "legacyMetadata": "d25a14b3d399f07dfb3a264ca08fdcfc52204c5a43bf0f801e3719677cf9c0c7",
+        "nativeVector": "ab6cbeb0cb94b8a13e515e45f755955505f5e9e5bbbaf4b65e822707e8e2c5ef",
+        "orderedLabels": "f24af0e22f5e6437d16d60e3b039e3823b2bcdb0258536c54fbcffac04458598",
+        "completeTextAlternative": "fdd773b241769c02096e64eabc81247c77eaeb0d22e977d58e0183004488a0ef"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "danb-diag-04-osha-cdc-clinical-safety",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "danb-diag-04-osha-cdc-clinical-safety@danb-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/danb_dental_assistant_foundation_pilot_learning_library.json#diagrams/danb-diag-04-osha-cdc-clinical-safety",
+      "title": "Operatory Disinfection, DUWL (<= 500 CFU/mL), OSHA BBP/GHS HazCom & EPA Amalgam Rules",
+      "caption": "Visual OSHA/CDC compliance summary covering EPA tuberculocidal disinfection, DUWL 500 CFU/mL ceiling, HBV 10-day vaccine & PEP, 16-section SDS, eyewash stations, sharps/amalgam rules, and record retention.",
+      "description": "Diagram covering clinical surface barriers, two-step spray-wipe-spray with EPA intermediate-level tuberculocidal disinfectant, DUWL limit of 500 CFU per mL, 20 to 30 second handpiece flushing, sterile surgical irrigation, OSHA annual ECP and 10 working day free HBV vaccine, HIV PEP within 2 hours, GHS 16-section SDS, secondary container labels, 15-minute tepid eyewash within 10 seconds, 75 percent sharps replacement, EPA ISO 11143 amalgam separators at 95 percent efficiency, and 30-year medical versus 3-year training record retention.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Operatory Asepsis, DUWL, OSHA BBP/GHS & EPA Rules"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Environmental Disinfection & Waterlines"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Clean Bioburden FIRST -> EPA Tuberculocidal Kill Time"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "DUWL Limit: <= 500 CFU/mL (Treat Biofilm + Test)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Flush Handpieces 20-30 s After EVERY Patient"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Oral Surgery = STERILE Saline/Water ONLY (0 CFU)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "No Closed Lips on Saliva Ejector (Backflow Hazard)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "OSHA BBP, GHS HazCom, Waste & Records"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "HBV Vaccine: FREE <= 10 Work Days · PEP <= 2 Hr"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "GHS: 16-Section SDS · DANGER > WARNING · Label Sec."
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Eyewash: <= 10 s Walk, >= 15 min · Sharps: 75% Full"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "EPA Amalgam: ISO 11143 (>=95%) · NO Bleach Cleaners"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Records: Medical Emp+30 yr · Sharps 5 yr · Train 3 yr"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Operatory Asepsis, DUWL, OSHA BBP/GHS & EPA Rules"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Environmental Disinfection & Waterlines"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Clean Bioburden FIRST -> EPA Tuberculocidal Kill Time"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "DUWL Limit: <= 500 CFU/mL (Treat Biofilm + Test)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Flush Handpieces 20-30 s After EVERY Patient"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Oral Surgery = STERILE Saline/Water ONLY (0 CFU)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "No Closed Lips on Saliva Ejector (Backflow Hazard)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "OSHA BBP, GHS HazCom, Waste & Records"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "HBV Vaccine: FREE <= 10 Work Days · PEP <= 2 Hr"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "GHS: 16-Section SDS · DANGER > WARNING · Label Sec."
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Eyewash: <= 10 s Walk, >= 15 min · Sharps: 75% Full"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "EPA Amalgam: ISO 11143 (>=95%) · NO Bleach Cleaners"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Records: Medical Emp+30 yr · Sharps 5 yr · Train 3 yr"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Operatory Disinfection, DUWL (<= 500 CFU/mL), OSHA BBP/GHS HazCom & EPA Amalgam Rules",
+        "caption": "Visual OSHA/CDC compliance summary covering EPA tuberculocidal disinfection, DUWL 500 CFU/mL ceiling, HBV 10-day vaccine & PEP, 16-section SDS, eyewash stations, sharps/amalgam rules, and record retention.",
+        "description": "Diagram covering clinical surface barriers, two-step spray-wipe-spray with EPA intermediate-level tuberculocidal disinfectant, DUWL limit of 500 CFU per mL, 20 to 30 second handpiece flushing, sterile surgical irrigation, OSHA annual ECP and 10 working day free HBV vaccine, HIV PEP within 2 hours, GHS 16-section SDS, secondary container labels, 15-minute tepid eyewash within 10 seconds, 75 percent sharps replacement, EPA ISO 11143 amalgam separators at 95 percent efficiency, and 30-year medical versus 3-year training record retention.",
+        "orderedLabels": [
+          "Operatory Asepsis, DUWL, OSHA BBP/GHS & EPA Rules",
+          "Environmental Disinfection & Waterlines",
+          "Clean Bioburden FIRST -> EPA Tuberculocidal Kill Time",
+          "DUWL Limit: <= 500 CFU/mL (Treat Biofilm + Test)",
+          "Flush Handpieces 20-30 s After EVERY Patient",
+          "Oral Surgery = STERILE Saline/Water ONLY (0 CFU)",
+          "No Closed Lips on Saliva Ejector (Backflow Hazard)",
+          "OSHA BBP, GHS HazCom, Waste & Records",
+          "HBV Vaccine: FREE <= 10 Work Days · PEP <= 2 Hr",
+          "GHS: 16-Section SDS · DANGER > WARNING · Label Sec.",
+          "Eyewash: <= 10 s Walk, >= 15 min · Sharps: 75% Full",
+          "EPA Amalgam: ISO 11143 (>=95%) · NO Bleach Cleaners",
+          "Records: Medical Emp+30 yr · Sharps 5 yr · Train 3 yr"
+        ],
+        "orderedText": "Title: Operatory Disinfection, DUWL (<= 500 CFU/mL), OSHA BBP/GHS HazCom & EPA Amalgam Rules\n\nCaption: Visual OSHA/CDC compliance summary covering EPA tuberculocidal disinfection, DUWL 500 CFU/mL ceiling, HBV 10-day vaccine & PEP, 16-section SDS, eyewash stations, sharps/amalgam rules, and record retention.\n\nDescription: Diagram covering clinical surface barriers, two-step spray-wipe-spray with EPA intermediate-level tuberculocidal disinfectant, DUWL limit of 500 CFU per mL, 20 to 30 second handpiece flushing, sterile surgical irrigation, OSHA annual ECP and 10 working day free HBV vaccine, HIV PEP within 2 hours, GHS 16-section SDS, secondary container labels, 15-minute tepid eyewash within 10 seconds, 75 percent sharps replacement, EPA ISO 11143 amalgam separators at 95 percent efficiency, and 30-year medical versus 3-year training record retention.\n\nDiagram labels in source reading order:\n1. Operatory Asepsis, DUWL, OSHA BBP/GHS & EPA Rules\n2. Environmental Disinfection & Waterlines\n3. Clean Bioburden FIRST -> EPA Tuberculocidal Kill Time\n4. DUWL Limit: <= 500 CFU/mL (Treat Biofilm + Test)\n5. Flush Handpieces 20-30 s After EVERY Patient\n6. Oral Surgery = STERILE Saline/Water ONLY (0 CFU)\n7. No Closed Lips on Saliva Ejector (Backflow Hazard)\n8. OSHA BBP, GHS HazCom, Waste & Records\n9. HBV Vaccine: FREE <= 10 Work Days · PEP <= 2 Hr\n10. GHS: 16-Section SDS · DANGER > WARNING · Label Sec.\n11. Eyewash: <= 10 s Walk, >= 15 min · Sharps: 75% Full\n12. EPA Amalgam: ISO 11143 (>=95%) · NO Bleach Cleaners\n13. Records: Medical Emp+30 yr · Sharps 5 yr · Train 3 yr"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "04e7b12a09274f19546a184645c9720d7c7ee461f629a409baea623455cb61a3",
+        "legacyMetadata": "ec5c6b382509ac18b02b8563985587b2acac6cdb0664af240ae883ef92ac6c92",
+        "nativeVector": "4fdec0972c700aab5061117ec2a46a31c53654114f0714c6c91fbb75d73a2ce2",
+        "orderedLabels": "fd0b45bae7341ab4f5099a93774c7b2b9be6680708587fc491750a13d83855b0",
+        "completeTextAlternative": "1ffd4d6259e21711a2deae87589693d6c3cfc2bb5144fd11de56f1ae4045b86f"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

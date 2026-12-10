@@ -24,14 +24,14 @@ function findResponseFormIssue(item) {
     case '034':
       if (!/(cough|wet vocal|wet voice)/.test(prompt) || !/interpret/.test(prompt) || !/(airway invasion|impaired clearance)/.test(answer)) return 'The swallowing-safety stem must present a symptom pattern and ask for its interpretation, which the key must provide.';
       break;
-    case '061':
-      if (!/(which instrumental (study|method)|which study)/.test(prompt) || !/(videofluoroscopic swallowing study|vfss)/.test(answer)) return 'The VFSS stem must ask which instrumental study or method is described, and the key must identify VFSS.';
+    case '061': // 'procedure', 'exam' and 'stages' are as correct as 'study' and 'phase'.
+      if (!/(which instrumental (study|method|procedure|exam)|which study)/.test(prompt) || !/(videofluoroscopic swallowing study|vfss)/.test(answer)) return 'The VFSS stem must ask which instrumental study or method is described, and the key must identify VFSS.';
       break;
     case '062':
-      if (!/(fees|which study)/.test(prompt) || !/fees/.test(answer) || !/(without ionizing radiation|portable|secretions|fatigue|repeated trials)/.test(answer)) return 'The FEES stem and key must identify both the procedure and the advantage being tested.';
+      if (!/(fees|which study|which instrumental (?:swallow(?:ing)? )?(?:study|procedure|exam))/.test(prompt) || !/fees/.test(answer) || !/(without ionizing radiation|portable|secretions|fatigue|repeated trials)/.test(answer)) return 'The FEES stem and key must identify both the procedure and the advantage being tested.';
       break;
     case '064':
-      if (!/(mastication|bolus formation|oral residue)/.test(prompt) || !/(which (?:swallowing )?phases?|phases? (?:is|are))/.test(prompt) || !/oral (preparatory|transit)/.test(answer)) return 'The oral-phase stem must present an oral-phase finding and ask which phase is implicated, and the key must name the oral phase.';
+      if (!/(mastication|bolus formation|oral residue)/.test(prompt) || !/(which (?:swallowing )?(?:phases?|stages?)|phases? (?:is|are))/.test(prompt) || !/oral (preparatory|transit)/.test(answer)) return 'The oral-phase stem must present an oral-phase finding and ask which phase is implicated, and the key must name the oral phase.';
       break;
     case '094':
       if (/^(yes|no)\b/.test(answer) || !/(assessment|instrumental study)/.test(prompt + ' ' + answer) || !/(benefit|individual)/.test(answer)) return 'The postural-strategy key must answer both prescribing and generalization forms without an orphaned yes/no response.';

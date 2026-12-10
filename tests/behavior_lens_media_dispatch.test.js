@@ -51,7 +51,10 @@ async function fixture(route = 'inline-vision') {
   const capture = new Function('mediaOwnerRef', 'blRequireProtectedSession', bodies.capture + '\nreturn captureMediaOperation;')(mediaOwnerRef, () => workspace);
   // 2026-11-27: useProtectedBehaviorLensTransport calls blAiUsable(kind, provider) (2 args).
   const blAiUsable = (_kind, fn) => typeof fn === 'function' && fn._alloQrBlocked !== true;
-  const transport = new Function('React', 'blAiUsable', bodies.transport + '\nreturn useProtectedBehaviorLensTransport;')({ useMemo: fn => fn() }, blAiUsable);
+  // fec534c0da: the transport scrubs structured PII (SSN, email, phone, DOB, student ids, keys) from the
+  // prompt with _blScrubStructuredPii, defined just above it; slice the real scrubber in with it.
+  const scrub = extract('    function _blScrubStructuredPii(', '    function _blFenceUntrusted(');
+  const transport = new Function('React', 'blAiUsable', scrub + bodies.transport + '\nreturn useProtectedBehaviorLensTransport;')({ useMemo: fn => fn() }, blAiUsable);
   const reviewGate = deferred(), dispatchGate = deferred(), resultGate = deferred();
   const reviewEntered = deferred(), providerEntered = deferred(), dispatched = deferred();
   const nativeAttempt = vi.fn();
@@ -140,6 +143,18 @@ describe('IOA media identity through actual review wrappers and protected transp
         : h.wrappers.text('SYNTHETIC', false);
       await expect(pending).resolves.toBe('synthetic result');
       expect(h.nativeAttempt).toHaveBeenCalledOnce();
+    });
+    it(route + ': the protected transport scrubs structured identifiers from the reviewed prompt', async () => {
+      const h = await fixture(route);
+      h.allowReview(); h.allowDispatch(); h.allowResult();
+      const prompt = 'Student ID: AB12345 email kid.name@example.org SSN 123-45-6789 phone 207-555-0142';
+      const pending = route.endsWith('vision')
+        ? h.wrappers.vision(prompt, 'U1lOVEhFVElD', 'video/mp4')
+        : h.wrappers.text(prompt, false);
+      await expect(pending).resolves.toBe('synthetic result');
+      const sent = h.nativeAttempt.mock.calls[0][1];
+      for (const raw of ['AB12345', 'kid.name@example.org', '123-45-6789', '207-555-0142']) expect(sent).not.toContain(raw);
+      for (const tag of ['[REDACTED-STUDENT-ID]', '[REDACTED-EMAIL]', '[REDACTED-ID]', '[REDACTED-PHONE]']) expect(sent).toContain(tag);
     });
   }
 });

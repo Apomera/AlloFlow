@@ -4795,152 +4795,811 @@
     {
       "term": "Ozone Depletion Potential (ODP)",
       "definition": "Relative measure of a substance’s ability to destroy stratospheric ozone compared to reference refrigerant R-11 (ODP = 1.0); HFCs and HFOs have ODP = 0.0.",
-      "unitId": "epa608-d1-core"
+      "unitId": "epa608-d1-core",
+      "id": "epa-608-hvac-foundation-pilot-term-4f28af90b4888b8c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ozone depletion potential (odp)",
+          "ozone depletion potential",
+          "odp"
+        ],
+        "occurrenceCount": 8,
+        "chapterIds": [
+          "epa608-ch-01",
+          "epa608-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-01",
+            "chapterTitle": "Chapter 1: Core — Ozone Science, Clean Air Act/AIM Act, Refrigerants, Cylinders & Vacuum",
+            "sectionId": "epa608-ch-01-sec-01",
+            "sectionHeading": "Ozone Depletion, ODP/GWP, Clean Air Act Section 608 & AIM Act",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "epa608-ch-01",
+            "chapterTitle": "Chapter 1: Core — Ozone Science, Clean Air Act/AIM Act, Refrigerants, Cylinders & Vacuum",
+            "sectionId": "epa608-ch-01-sec-02",
+            "sectionHeading": "Refrigerant Classifications (CFC/HCFC/HFC/HFO, A1/A2L/A3) & Blends",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "epa608-ch-04",
+            "chapterTitle": "Chapter 4: Type III — Low-Pressure Centrifugal Chillers, Purge Units & ASHRAE 15",
+            "sectionId": "epa608-ch-04-sec-01",
+            "sectionHeading": "Low-Pressure Centrifugal Chillers (R-123, R-11, R-1233zd) Below Atmosphere",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Global Warming Potential (GWP)",
       "definition": "Relative measure of heat trapped in the atmosphere over 100 years by a greenhouse gas compared to an equal mass of carbon dioxide (CO2 GWP = 1).",
-      "unitId": "epa608-d1-core"
+      "unitId": "epa608-d1-core",
+      "id": "epa-608-hvac-foundation-pilot-term-e9aad3170dbc0ffb",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "global warming potential (gwp)",
+          "global warming potential",
+          "gwp"
+        ],
+        "occurrenceCount": 16,
+        "chapterIds": [
+          "epa608-ch-01",
+          "epa608-ch-02",
+          "epa608-ch-03",
+          "epa608-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-01",
+            "chapterTitle": "Chapter 1: Core — Ozone Science, Clean Air Act/AIM Act, Refrigerants, Cylinders & Vacuum",
+            "sectionId": "epa608-ch-01-sec-01",
+            "sectionHeading": "Ozone Depletion, ODP/GWP, Clean Air Act Section 608 & AIM Act",
+            "occurrences": 8
+          },
+          {
+            "chapterId": "epa608-ch-01",
+            "chapterTitle": "Chapter 1: Core — Ozone Science, Clean Air Act/AIM Act, Refrigerants, Cylinders & Vacuum",
+            "sectionId": "epa608-ch-01-sec-02",
+            "sectionHeading": "Refrigerant Classifications (CFC/HCFC/HFC/HFO, A1/A2L/A3) & Blends",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "epa608-ch-02",
+            "chapterTitle": "Chapter 2: Type I — Small Appliances (<= 5 lb), Recovery & Hydrocarbon Safety",
+            "sectionId": "epa608-ch-02-sec-04",
+            "sectionHeading": "Hydrocarbon (R-290, R-600a) & A2L Safety, Venting Exemptions & Tools",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "epa608-ch-03",
+            "chapterTitle": "Chapter 3: Type II — High-Pressure Appliances, Evacuation, Leak Repair & Recovery",
+            "sectionId": "epa608-ch-03-sec-01",
+            "sectionHeading": "High- & Very-High-Pressure Appliances (R-410A, R-22, R-32, R-454B)",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "epa608-ch-04",
+            "chapterTitle": "Chapter 4: Type III — Low-Pressure Centrifugal Chillers, Purge Units & ASHRAE 15",
+            "sectionId": "epa608-ch-04-sec-01",
+            "sectionHeading": "Low-Pressure Centrifugal Chillers (R-123, R-11, R-1233zd) Below Atmosphere",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "AIM Act (2020)",
       "definition": "American Innovation and Manufacturing Act directing EPA to phase down U.S. HFC production and consumption by 85% by 2036 and set sector GWP caps.",
-      "unitId": "epa608-d1-core"
+      "unitId": "epa608-d1-core",
+      "id": "epa-608-hvac-foundation-pilot-term-738f7506c2868276",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aim act (2020)",
+          "aim act",
+          "2020"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "epa608-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-01",
+            "chapterTitle": "Chapter 1: Core — Ozone Science, Clean Air Act/AIM Act, Refrigerants, Cylinders & Vacuum",
+            "sectionId": "epa608-ch-01-sec-01",
+            "sectionHeading": "Ozone Depletion, ODP/GWP, Clean Air Act Section 608 & AIM Act",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Zeotropic Blend (400-Series)",
       "definition": "Multi-component refrigerant blend whose components have different boiling points, exhibiting temperature glide and fractionation; must always be charged as a liquid.",
-      "unitId": "epa608-d1-core"
+      "unitId": "epa608-d1-core",
+      "id": "epa-608-hvac-foundation-pilot-term-b19abe9d8080c37f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "zeotropic blend (400-series)",
+          "zeotropic blend",
+          "400-series"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "epa608-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-01",
+            "chapterTitle": "Chapter 1: Core — Ozone Science, Clean Air Act/AIM Act, Refrigerants, Cylinders & Vacuum",
+            "sectionId": "epa608-ch-01-sec-02",
+            "sectionHeading": "Refrigerant Classifications (CFC/HCFC/HFC/HFO, A1/A2L/A3) & Blends",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Azeotropic Blend (500-Series)",
       "definition": "Refrigerant blend that behaves like a single-component fluid with a constant boiling point and negligible temperature glide, such as R-502 or R-507A.",
-      "unitId": "epa608-d1-core"
+      "unitId": "epa608-d1-core",
+      "id": "epa-608-hvac-foundation-pilot-term-6cbc1c26dadc3fc3",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "azeotropic blend (500-series)",
+          "azeotropic blend",
+          "500-series"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "epa608-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-01",
+            "chapterTitle": "Chapter 1: Core — Ozone Science, Clean Air Act/AIM Act, Refrigerants, Cylinders & Vacuum",
+            "sectionId": "epa608-ch-01-sec-02",
+            "sectionHeading": "Refrigerant Classifications (CFC/HCFC/HFC/HFO, A1/A2L/A3) & Blends",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Temperature Glide",
       "definition": "Difference between the bubble point (liquid start of boiling) and dew point (vapor completion of boiling) temperatures of a zeotropic refrigerant blend at constant pressure.",
-      "unitId": "epa608-d1-core"
+      "unitId": "epa608-d1-core",
+      "id": "epa-608-hvac-foundation-pilot-term-328f77b9edc52f3d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "temperature glide"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "epa608-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-01",
+            "chapterTitle": "Chapter 1: Core — Ozone Science, Clean Air Act/AIM Act, Refrigerants, Cylinders & Vacuum",
+            "sectionId": "epa608-ch-01-sec-02",
+            "sectionHeading": "Refrigerant Classifications (CFC/HCFC/HFC/HFO, A1/A2L/A3) & Blends",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "ASHRAE Standard 34 A2L",
       "definition": "Safety classification designating lower-toxicity (A), mildly flammable refrigerants with a maximum burning velocity of 10 cm/s or less, such as R-32 and R-454B.",
-      "unitId": "epa608-d1-core"
+      "unitId": "epa608-d1-core",
+      "id": "epa-608-hvac-foundation-pilot-term-def8789feefe104d"
     },
     {
       "term": "Recover vs. Recycle vs. Reclaim",
       "definition": "Recover stores removed refrigerant; Recycle cleans it for reuse only by the same owner; Reclaim reprocesses it to AHRI 700 new-product specs required for resale.",
-      "unitId": "epa608-d1-core"
+      "unitId": "epa608-d1-core",
+      "id": "epa-608-hvac-foundation-pilot-term-c927c6f9d67c0b5b"
     },
     {
       "term": "AHRI Standard 700",
       "definition": "Industry chemical purity specification that reclaimed refrigerants must meet (verified by lab analysis) before legal resale to a different owner under EPA Section 608.",
-      "unitId": "epa608-d1-core"
+      "unitId": "epa608-d1-core",
+      "id": "epa-608-hvac-foundation-pilot-term-063d584263f3d78c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ahri standard 700"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "epa608-ch-01",
+          "epa608-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-01",
+            "chapterTitle": "Chapter 1: Core — Ozone Science, Clean Air Act/AIM Act, Refrigerants, Cylinders & Vacuum",
+            "sectionId": "epa608-ch-01-sec-03",
+            "sectionHeading": "Recovery, Recycling, Reclamation (AHRI 700), Venting & De Minimis",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "epa608-ch-04",
+            "chapterTitle": "Chapter 4: Type III — Low-Pressure Centrifugal Chillers, Purge Units & ASHRAE 15",
+            "sectionId": "epa608-ch-04-sec-05",
+            "sectionHeading": "Recordkeeping (3 Years), AHRI 700 Reclamation & Chiller Decommissioning",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "De Minimis Release",
       "definition": "Tiny unavoidable refrigerant emissions occurring during good-faith recovery, recycling, or connection/disconnection of low-loss fittings, exempt from the venting ban.",
-      "unitId": "epa608-d1-core"
+      "unitId": "epa608-d1-core",
+      "id": "epa-608-hvac-foundation-pilot-term-d16133577e657548",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "de minimis release"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "epa608-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-01",
+            "chapterTitle": "Chapter 1: Core — Ozone Science, Clean Air Act/AIM Act, Refrigerants, Cylinders & Vacuum",
+            "sectionId": "epa608-ch-01-sec-03",
+            "sectionHeading": "Recovery, Recycling, Reclamation (AHRI 700), Venting & De Minimis",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "80% Cylinder Fill Limit",
       "definition": "DOT safety rule capping recovery cylinders at 80% liquid capacity (0.80 x Water Capacity x Specific Gravity) to reserve 20% vapor space for thermal expansion.",
-      "unitId": "epa608-d1-core"
+      "unitId": "epa608-d1-core",
+      "id": "epa-608-hvac-foundation-pilot-term-09a82b3562329990"
     },
     {
       "term": "Micron Gauge",
       "definition": "Precision electronic vacuum instrument measuring deep absolute pressure in microns (1,000 microns = 1 mm Hg) required to verify <= 500-micron dehydration.",
-      "unitId": "epa608-d1-core"
+      "unitId": "epa608-d1-core",
+      "id": "epa-608-hvac-foundation-pilot-term-507c3dff1802cad9",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "micron gauge"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "epa608-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-01",
+            "chapterTitle": "Chapter 1: Core — Ozone Science, Clean Air Act/AIM Act, Refrigerants, Cylinders & Vacuum",
+            "sectionId": "epa608-ch-01-sec-05",
+            "sectionHeading": "Dehydration (500 Microns), P-T Charts & Dry-Nitrogen Leak Safety",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Small Appliance (Type I)",
       "definition": "Any appliance manufactured, charged, and hermetically sealed in a factory containing 5 pounds or less of refrigerant, such as home fridges, window ACs, and PTACs.",
-      "unitId": "epa608-d2-type1-small"
+      "unitId": "epa608-d2-type1-small",
+      "id": "epa-608-hvac-foundation-pilot-term-cd79a42c676ff51f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "small appliance (type i)",
+          "small appliance",
+          "type i"
+        ],
+        "occurrenceCount": 14,
+        "chapterIds": [
+          "epa608-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-02",
+            "chapterTitle": "Chapter 2: Type I — Small Appliances (<= 5 lb), Recovery & Hydrocarbon Safety",
+            "sectionId": "epa608-ch-02-sec-01",
+            "sectionHeading": "Type I Small Appliances Definition (<= 5 lb Factory-Charged) & Scope",
+            "occurrences": 7
+          },
+          {
+            "chapterId": "epa608-ch-02",
+            "chapterTitle": "Chapter 2: Type I — Small Appliances (<= 5 lb), Recovery & Hydrocarbon Safety",
+            "sectionId": "epa608-ch-02-sec-02",
+            "sectionHeading": "Type I Recovery Requirements (80% vs. 90% / 4 in. Hg Vacuum)",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "epa608-ch-02",
+            "chapterTitle": "Chapter 2: Type I — Small Appliances (<= 5 lb), Recovery & Hydrocarbon Safety",
+            "sectionId": "epa608-ch-02-sec-03",
+            "sectionHeading": "Passive vs. Active Recovery & System-Dependent Bag/Cylinder Methods",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "epa608-ch-02",
+            "chapterTitle": "Chapter 2: Type I — Small Appliances (<= 5 lb), Recovery & Hydrocarbon Safety",
+            "sectionId": "epa608-ch-02-sec-05",
+            "sectionHeading": "Service Apertures, Piercing Valves, Non-Condensables & Disposal",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Active (Self-Contained) Recovery",
       "definition": "Recovery equipment containing its own internal compressor or pump capable of evacuating appliances regardless of whether the appliance compressor operates.",
-      "unitId": "epa608-d2-type1-small"
+      "unitId": "epa608-d2-type1-small",
+      "id": "epa-608-hvac-foundation-pilot-term-2c2dc19a37f3e82b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "active (self-contained) recovery"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "epa608-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-02",
+            "chapterTitle": "Chapter 2: Type I — Small Appliances (<= 5 lb), Recovery & Hydrocarbon Safety",
+            "sectionId": "epa608-ch-02-sec-03",
+            "sectionHeading": "Passive vs. Active Recovery & System-Dependent Bag/Cylinder Methods",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Passive (System-Dependent) Recovery",
       "definition": "Recovery equipment without an internal compressor that relies on appliance pressure/compressor to push refrigerant into a bag or evacuated tank; restricted to <= 15 lb units.",
-      "unitId": "epa608-d2-type1-small"
+      "unitId": "epa608-d2-type1-small",
+      "id": "epa-608-hvac-foundation-pilot-term-5372ddd6169243ad",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "passive (system-dependent) recovery"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "epa608-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-02",
+            "chapterTitle": "Chapter 2: Type I — Small Appliances (<= 5 lb), Recovery & Hydrocarbon Safety",
+            "sectionId": "epa608-ch-02-sec-03",
+            "sectionHeading": "Passive vs. Active Recovery & System-Dependent Bag/Cylinder Methods",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Hydrocarbon Refrigerant (A3)",
       "definition": "Ultra-low-GWP flammable natural refrigerants such as R-290 (propane) and R-600a (isobutane) marked by red process tubing and SNAP-exempt from Section 608 venting.",
-      "unitId": "epa608-d2-type1-small"
+      "unitId": "epa608-d2-type1-small",
+      "id": "epa-608-hvac-foundation-pilot-term-5150cb97cecbb8db",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "hydrocarbon refrigerant (a3)",
+          "hydrocarbon refrigerant",
+          "a3"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "epa608-ch-01",
+          "epa608-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-01",
+            "chapterTitle": "Chapter 1: Core — Ozone Science, Clean Air Act/AIM Act, Refrigerants, Cylinders & Vacuum",
+            "sectionId": "epa608-ch-01-sec-02",
+            "sectionHeading": "Refrigerant Classifications (CFC/HCFC/HFC/HFO, A1/A2L/A3) & Blends",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "epa608-ch-01",
+            "chapterTitle": "Chapter 1: Core — Ozone Science, Clean Air Act/AIM Act, Refrigerants, Cylinders & Vacuum",
+            "sectionId": "epa608-ch-01-sec-04",
+            "sectionHeading": "Cylinder Safety, DOT 80% Fill Limit, Shipping & ASHRAE 15/34",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "epa608-ch-02",
+            "chapterTitle": "Chapter 2: Type I — Small Appliances (<= 5 lb), Recovery & Hydrocarbon Safety",
+            "sectionId": "epa608-ch-02-sec-04",
+            "sectionHeading": "Hydrocarbon (R-290, R-600a) & A2L Safety, Venting Exemptions & Tools",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Piercing (Line-Tap) Valve",
       "definition": "Temporary clamp-on access valve installed only on copper or aluminum tubing to recover refrigerant from sealed small appliances; never left permanently on repaired units.",
-      "unitId": "epa608-d2-type1-small"
+      "unitId": "epa608-d2-type1-small",
+      "id": "epa-608-hvac-foundation-pilot-term-945c9157aef1800b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "piercing (line-tap) valve"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "epa608-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-02",
+            "chapterTitle": "Chapter 2: Type I — Small Appliances (<= 5 lb), Recovery & Hydrocarbon Safety",
+            "sectionId": "epa608-ch-02-sec-05",
+            "sectionHeading": "Service Apertures, Piercing Valves, Non-Condensables & Disposal",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Final Disposer",
       "definition": "Scrap metal recycler, landfill, or demolition operator legally responsible for recovering remaining refrigerant or retaining signed 3-year evacuation verification statements.",
-      "unitId": "epa608-d2-type1-small"
+      "unitId": "epa608-d2-type1-small",
+      "id": "epa-608-hvac-foundation-pilot-term-a1764e8f4905c773",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "final disposer"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "epa608-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-02",
+            "chapterTitle": "Chapter 2: Type I — Small Appliances (<= 5 lb), Recovery & Hydrocarbon Safety",
+            "sectionId": "epa608-ch-02-sec-05",
+            "sectionHeading": "Service Apertures, Piercing Valves, Non-Condensables & Disposal",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "High-Pressure Refrigerant",
       "definition": "Refrigerant with a liquid-phase boiling point between -50°C and +10°C at 1 atmosphere, including R-410A, R-22, R-404A, R-407C, R-32, and R-454B.",
-      "unitId": "epa608-d3-type2-high-pressure"
+      "unitId": "epa608-d3-type2-high-pressure",
+      "id": "epa-608-hvac-foundation-pilot-term-1acbd1289a132770"
     },
     {
       "term": "Very-High-Pressure Refrigerant",
       "definition": "Cascade ultra-low-temperature refrigerant with a boiling point below -50°C at 1 atmosphere (R-13, R-23, R-503, R-508B), evacuated to 0 in. Hg under Type II.",
-      "unitId": "epa608-d3-type2-high-pressure"
+      "unitId": "epa608-d3-type2-high-pressure",
+      "id": "epa-608-hvac-foundation-pilot-term-a103d1905abe807c"
     },
     {
       "term": "Major Repair (40 CFR 82.152)",
       "definition": "Maintenance, service, or repair involving removal of the compressor, condenser, evaporator, or auxiliary heat exchanger coil, requiring full Table 1 evacuation.",
-      "unitId": "epa608-d3-type2-high-pressure"
+      "unitId": "epa608-d3-type2-high-pressure",
+      "id": "epa-608-hvac-foundation-pilot-term-584eb31cc13366bb"
     },
     {
       "term": "Push-Pull Recovery",
       "definition": "Rapid liquid recovery technique for large systems (> 15 lb) that pulls vapor from the recovery cylinder and pushes it into the system vapor port to displace bulk liquid.",
-      "unitId": "epa608-d3-type2-high-pressure"
+      "unitId": "epa608-d3-type2-high-pressure",
+      "id": "epa-608-hvac-foundation-pilot-term-a9922f48310aa5a6",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "push-pull recovery"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "epa608-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-03",
+            "chapterTitle": "Chapter 3: Type II — High-Pressure Appliances, Evacuation, Leak Repair & Recovery",
+            "sectionId": "epa608-ch-03-sec-04",
+            "sectionHeading": "Liquid vs. Vapor Recovery, Push-Pull Recovery & Oil Trapping Prevention",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Triple Evacuation",
       "definition": "Dehydration procedure pulling deep vacuum and breaking it twice with dry nitrogen (2–5 psig) before pulling a final <= 500-micron vacuum to flush trapped moisture.",
-      "unitId": "epa608-d3-type2-high-pressure"
+      "unitId": "epa608-d3-type2-high-pressure",
+      "id": "epa-608-hvac-foundation-pilot-term-2ff50be0abd7a0dd",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "triple evacuation"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "epa608-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-03",
+            "chapterTitle": "Chapter 3: Type II — High-Pressure Appliances, Evacuation, Leak Repair & Recovery",
+            "sectionId": "epa608-ch-03-sec-05",
+            "sectionHeading": "Major Repairs, Triple Evacuation & Superheat/Subcooling Diagnostics",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Superheat",
       "definition": "Degrees Fahrenheit a vapor is heated above its boiling/saturation temperature (Actual Suction Line Temp minus Evaporator Saturation Temp); used for fixed-orifice charging.",
-      "unitId": "epa608-d3-type2-high-pressure"
+      "unitId": "epa608-d3-type2-high-pressure",
+      "id": "epa-608-hvac-foundation-pilot-term-9483d7f6ddd3ae35",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "superheat"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "epa608-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-03",
+            "chapterTitle": "Chapter 3: Type II — High-Pressure Appliances, Evacuation, Leak Repair & Recovery",
+            "sectionId": "epa608-ch-03-sec-05",
+            "sectionHeading": "Major Repairs, Triple Evacuation & Superheat/Subcooling Diagnostics",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "term": "Subcooling",
       "definition": "Degrees Fahrenheit a liquid is cooled below its condensing/saturation temperature (Condenser Saturation Temp minus Liquid Line Temp); primary charging metric for TXV systems.",
-      "unitId": "epa608-d3-type2-high-pressure"
+      "unitId": "epa608-d3-type2-high-pressure",
+      "id": "epa-608-hvac-foundation-pilot-term-669475d3c71461d2",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "subcooling"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "epa608-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-03",
+            "chapterTitle": "Chapter 3: Type II — High-Pressure Appliances, Evacuation, Leak Repair & Recovery",
+            "sectionId": "epa608-ch-03-sec-05",
+            "sectionHeading": "Major Repairs, Triple Evacuation & Superheat/Subcooling Diagnostics",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "term": "Low-Pressure Chiller (Type III)",
       "definition": "Centrifugal chiller using refrigerant boiling above 50°F (R-123, R-11, R-1233zd) that operates below atmospheric pressure, drawing air and moisture inward on leaks.",
-      "unitId": "epa608-d4-type3-low-pressure"
+      "unitId": "epa608-d4-type3-low-pressure",
+      "id": "epa-608-hvac-foundation-pilot-term-2b74b618782ab047",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "low-pressure chiller (type iii)",
+          "low-pressure chiller",
+          "type iii"
+        ],
+        "occurrenceCount": 7,
+        "chapterIds": [
+          "epa608-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-04",
+            "chapterTitle": "Chapter 4: Type III — Low-Pressure Centrifugal Chillers, Purge Units & ASHRAE 15",
+            "sectionId": "epa608-ch-04-sec-01",
+            "sectionHeading": "Low-Pressure Centrifugal Chillers (R-123, R-11, R-1233zd) Below Atmosphere",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "epa608-ch-04",
+            "chapterTitle": "Chapter 4: Type III — Low-Pressure Centrifugal Chillers, Purge Units & ASHRAE 15",
+            "sectionId": "epa608-ch-04-sec-02",
+            "sectionHeading": "Purge Units, Non-Condensables & <= 10 psig Leak Testing (15 psig Disc)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "epa608-ch-04",
+            "chapterTitle": "Chapter 4: Type III — Low-Pressure Centrifugal Chillers, Purge Units & ASHRAE 15",
+            "sectionId": "epa608-ch-04-sec-03",
+            "sectionHeading": "Type III Evacuation (25 mm Hg Abs vs. 25 in. Hg Vac) & Freeze Prevention",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "epa608-ch-04",
+            "chapterTitle": "Chapter 4: Type III — Low-Pressure Centrifugal Chillers, Purge Units & ASHRAE 15",
+            "sectionId": "epa608-ch-04-sec-04",
+            "sectionHeading": "Chiller Leak Triggers, Oil Warming (130°F) & ASHRAE 15 Room Monitors",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Purge Unit",
       "definition": "Low-pressure chiller subsystem mounted atop the condenser that draws non-condensable air and vapor, condenses refrigerant back into the chiller, and vents dry air.",
-      "unitId": "epa608-d4-type3-low-pressure"
+      "unitId": "epa608-d4-type3-low-pressure",
+      "id": "epa-608-hvac-foundation-pilot-term-0ab8a7b128141fb2",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "purge unit"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "epa608-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-04",
+            "chapterTitle": "Chapter 4: Type III — Low-Pressure Centrifugal Chillers, Purge Units & ASHRAE 15",
+            "sectionId": "epa608-ch-04-sec-02",
+            "sectionHeading": "Purge Units, Non-Condensables & <= 10 psig Leak Testing (15 psig Disc)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Rupture Disc",
       "definition": "Metallic overpressure safety relief disc on a low-pressure chiller vessel typically rated at 15 psig and piped outdoors; limits pressurized leak testing to 10 psig max.",
-      "unitId": "epa608-d4-type3-low-pressure"
+      "unitId": "epa608-d4-type3-low-pressure",
+      "id": "epa-608-hvac-foundation-pilot-term-f35bb1fce596de98",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rupture disc"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "epa608-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-04",
+            "chapterTitle": "Chapter 4: Type III — Low-Pressure Centrifugal Chillers, Purge Units & ASHRAE 15",
+            "sectionId": "epa608-ch-04-sec-01",
+            "sectionHeading": "Low-Pressure Centrifugal Chillers (R-123, R-11, R-1233zd) Below Atmosphere",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "epa608-ch-04",
+            "chapterTitle": "Chapter 4: Type III — Low-Pressure Centrifugal Chillers, Purge Units & ASHRAE 15",
+            "sectionId": "epa608-ch-04-sec-02",
+            "sectionHeading": "Purge Units, Non-Condensables & <= 10 psig Leak Testing (15 psig Disc)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "25 mm Hg Absolute",
       "definition": "Deep post-November 15, 1993 Type III evacuation standard equal to 25,000 microns (~28.94 in. Hg vacuum), much deeper than legacy 25 in. Hg gauge vacuum.",
-      "unitId": "epa608-d4-type3-low-pressure"
+      "unitId": "epa608-d4-type3-low-pressure",
+      "id": "epa-608-hvac-foundation-pilot-term-711302282f75e503",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "25 mm hg absolute"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "epa608-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-04",
+            "chapterTitle": "Chapter 4: Type III — Low-Pressure Centrifugal Chillers, Purge Units & ASHRAE 15",
+            "sectionId": "epa608-ch-04-sec-03",
+            "sectionHeading": "Type III Evacuation (25 mm Hg Abs vs. 25 in. Hg Vac) & Freeze Prevention",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "epa608-ch-04",
+            "chapterTitle": "Chapter 4: Type III — Low-Pressure Centrifugal Chillers, Purge Units & ASHRAE 15",
+            "sectionId": "epa608-ch-04-sec-05",
+            "sectionHeading": "Recordkeeping (3 Years), AHRI 700 Reclamation & Chiller Decommissioning",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "ASHRAE Standard 15",
       "definition": "Safety Standard for Refrigeration Systems governing machinery-room ventilation, alarms, SCBA, and refrigerant-specific detectors (mandatory for B1 refrigerants like R-123).",
-      "unitId": "epa608-d4-type3-low-pressure"
+      "unitId": "epa608-d4-type3-low-pressure",
+      "id": "epa-608-hvac-foundation-pilot-term-74ba3362250dca68",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ashrae standard 15"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "epa608-ch-01",
+          "epa608-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "epa608-ch-01",
+            "chapterTitle": "Chapter 1: Core — Ozone Science, Clean Air Act/AIM Act, Refrigerants, Cylinders & Vacuum",
+            "sectionId": "epa608-ch-01-sec-04",
+            "sectionHeading": "Cylinder Safety, DOT 80% Fill Limit, Shipping & ASHRAE 15/34",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "epa608-ch-04",
+            "chapterTitle": "Chapter 4: Type III — Low-Pressure Centrifugal Chillers, Purge Units & ASHRAE 15",
+            "sectionId": "epa608-ch-04-sec-04",
+            "sectionHeading": "Chiller Leak Triggers, Oil Warming (130°F) & ASHRAE 15 Room Monitors",
+            "occurrences": 1
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7245,5 +7904,1402 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "epa608-diag-01-core-ozone-safety",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "epa608-diag-01-core-ozone-safety@epa608-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/epa_608_hvac_foundation_pilot_learning_library.json#diagrams/epa608-diag-01-core-ozone-safety",
+      "title": "Core EPA 608: ASHRAE 34 Matrix, 80% Cylinder Fill & Deep Vacuum",
+      "caption": "Visual Core guide linking ozone/AIM Act rules, ASHRAE 34 safety classes (A1/A2L/A3/B1), 80% recovery cylinder fill limits, and 500-micron dehydration.",
+      "description": "Diagram displaying ASHRAE 34 refrigerant safety groups A1, A2L, A3, and B1 alongside Clean Air Act Section 608, AIM Act 85 percent HFC phasedown, 80 percent recovery tank fill math, and 500-micron deep vacuum standards.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Core EPA 608: Refrigerants, Cylinders & Deep Vacuum"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "74"
+            },
+            "text": "Ozone, AIM Act & ASHRAE 34"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "1 Cl Atom -> 100,000 O3 · AIM: 85% HFC Cut (2036)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "A1: R-410A/R-134a · B1: R-123 (Higher Toxicity)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "A2L: R-32/R-454B (<=700 GWP) · A3: R-290/R-600a"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "174"
+            },
+            "text": "400-Series = Zeotropic (CHARGE LIQUID!)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "204"
+            },
+            "text": "Recycle = Same Owner · Reclaim = AHRI 700 Resale"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "74"
+            },
+            "text": "Cylinder Safety & 500-Micron Vacuum"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Recovery Tank: Gray Body / Yellow Top · 5-Yr Test"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "80% Max Fill = 0.80 x WC x SG (+ Tare = Gross)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "DOT-39 Disposable: NEVER Refill (0 psig -> Scrap)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "174"
+            },
+            "text": "Dehydration: <= 500 Microns (Micron Gauge)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "204"
+            },
+            "text": "Leak Test: Regulated Dry Nitrogen ONLY (NO O2/Air!)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Core EPA 608: Refrigerants, Cylinders & Deep Vacuum"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Ozone, AIM Act & ASHRAE 34"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "1 Cl Atom -> 100,000 O3 · AIM: 85% HFC Cut (2036)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "A1: R-410A/R-134a · B1: R-123 (Higher Toxicity)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "A2L: R-32/R-454B (<=700 GWP) · A3: R-290/R-600a"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "400-Series = Zeotropic (CHARGE LIQUID!)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Recycle = Same Owner · Reclaim = AHRI 700 Resale"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Cylinder Safety & 500-Micron Vacuum"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Recovery Tank: Gray Body / Yellow Top · 5-Yr Test"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "80% Max Fill = 0.80 x WC x SG (+ Tare = Gross)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "DOT-39 Disposable: NEVER Refill (0 psig -> Scrap)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Dehydration: <= 500 Microns (Micron Gauge)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Leak Test: Regulated Dry Nitrogen ONLY (NO O2/Air!)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Core EPA 608: ASHRAE 34 Matrix, 80% Cylinder Fill & Deep Vacuum",
+        "caption": "Visual Core guide linking ozone/AIM Act rules, ASHRAE 34 safety classes (A1/A2L/A3/B1), 80% recovery cylinder fill limits, and 500-micron dehydration.",
+        "description": "Diagram displaying ASHRAE 34 refrigerant safety groups A1, A2L, A3, and B1 alongside Clean Air Act Section 608, AIM Act 85 percent HFC phasedown, 80 percent recovery tank fill math, and 500-micron deep vacuum standards.",
+        "orderedLabels": [
+          "Core EPA 608: Refrigerants, Cylinders & Deep Vacuum",
+          "Ozone, AIM Act & ASHRAE 34",
+          "1 Cl Atom -> 100,000 O3 · AIM: 85% HFC Cut (2036)",
+          "A1: R-410A/R-134a · B1: R-123 (Higher Toxicity)",
+          "A2L: R-32/R-454B (<=700 GWP) · A3: R-290/R-600a",
+          "400-Series = Zeotropic (CHARGE LIQUID!)",
+          "Recycle = Same Owner · Reclaim = AHRI 700 Resale",
+          "Cylinder Safety & 500-Micron Vacuum",
+          "Recovery Tank: Gray Body / Yellow Top · 5-Yr Test",
+          "80% Max Fill = 0.80 x WC x SG (+ Tare = Gross)",
+          "DOT-39 Disposable: NEVER Refill (0 psig -> Scrap)",
+          "Dehydration: <= 500 Microns (Micron Gauge)",
+          "Leak Test: Regulated Dry Nitrogen ONLY (NO O2/Air!)"
+        ],
+        "orderedText": "Title: Core EPA 608: ASHRAE 34 Matrix, 80% Cylinder Fill & Deep Vacuum\n\nCaption: Visual Core guide linking ozone/AIM Act rules, ASHRAE 34 safety classes (A1/A2L/A3/B1), 80% recovery cylinder fill limits, and 500-micron dehydration.\n\nDescription: Diagram displaying ASHRAE 34 refrigerant safety groups A1, A2L, A3, and B1 alongside Clean Air Act Section 608, AIM Act 85 percent HFC phasedown, 80 percent recovery tank fill math, and 500-micron deep vacuum standards.\n\nDiagram labels in source reading order:\n1. Core EPA 608: Refrigerants, Cylinders & Deep Vacuum\n2. Ozone, AIM Act & ASHRAE 34\n3. 1 Cl Atom -> 100,000 O3 · AIM: 85% HFC Cut (2036)\n4. A1: R-410A/R-134a · B1: R-123 (Higher Toxicity)\n5. A2L: R-32/R-454B (<=700 GWP) · A3: R-290/R-600a\n6. 400-Series = Zeotropic (CHARGE LIQUID!)\n7. Recycle = Same Owner · Reclaim = AHRI 700 Resale\n8. Cylinder Safety & 500-Micron Vacuum\n9. Recovery Tank: Gray Body / Yellow Top · 5-Yr Test\n10. 80% Max Fill = 0.80 x WC x SG (+ Tare = Gross)\n11. DOT-39 Disposable: NEVER Refill (0 psig -> Scrap)\n12. Dehydration: <= 500 Microns (Micron Gauge)\n13. Leak Test: Regulated Dry Nitrogen ONLY (NO O2/Air!)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "5980b2ad33ef3e5a0b16cce9b5b9d66fc54dd5012a9bf148b81a053ed0a3eb43",
+        "legacyMetadata": "2929bd99abd955a3f944d6ccbf87a6e952c1fffe066207101b13357a4e31306a",
+        "nativeVector": "77a733eefaa6c012ecd022e600264b337e2f28db81bbf0003db21e8586cc7a39",
+        "orderedLabels": "2f88d28a0c756f54629ead5c2697c12f637ffcf532b759e61de883c7a92f76ca",
+        "completeTextAlternative": "2dc2976ddf1758fa52b140e4089dc4accdf8910aef7f1bb447634f6af69c1470"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "epa608-diag-02-type1-small-appliances",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "epa608-diag-02-type1-small-appliances@epa608-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/epa_608_hvac_foundation_pilot_learning_library.json#diagrams/epa608-diag-02-type1-small-appliances",
+      "title": "Type I Small Appliances: 80%/90% Recovery, Passive Limit & Hydrocarbon Safety",
+      "caption": "Visual Type I reference covering <= 5 lb factory-sealed scope, 80% vs. 90% / 4 in. Hg recovery rules, 15 lb passive limit, and R-290/R-600a safety.",
+      "description": "Diagram detailing EPA Type I small appliance rules including 5-pound factory-charged ceiling, 90 percent operating versus 80 percent non-operating or 4 inches Hg recovery, 15-pound passive limit, and A3 hydrocarbon red-tube safety.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Type I Small Appliances: Recovery & Hydrocarbon Safety"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Scope & Recovery Thresholds"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Factory-Charged + Hermetic + <= 5 lb"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Post-1993 Operating Comp: 90% OR 4 in. Hg"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Non-Working or Pre-1993: 80% OR 4 in. Hg"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Passive Recovery Limit: <= 15 lb Appliances"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Dead Comp Passive: Tap BOTH High & Low Sides"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "A3 Hydrocarbons & Disposal Controls"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "R-290 / R-600a: RED Process Tube · A3 Flammable"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "SNAP Vent-Exempt (Outdoors!) · NO Brazing w/ HC"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "A2L (R-32/R-454B): MUST Recover (Spark-Free)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Piercing Valves: Temporary Only (Copper/Alum)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Final Disposer Keeps Evacuation Proof 3 Years"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Type I Small Appliances: Recovery & Hydrocarbon Safety"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Scope & Recovery Thresholds"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Factory-Charged + Hermetic + <= 5 lb"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Post-1993 Operating Comp: 90% OR 4 in. Hg"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Non-Working or Pre-1993: 80% OR 4 in. Hg"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Passive Recovery Limit: <= 15 lb Appliances"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Dead Comp Passive: Tap BOTH High & Low Sides"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "A3 Hydrocarbons & Disposal Controls"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "R-290 / R-600a: RED Process Tube · A3 Flammable"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "SNAP Vent-Exempt (Outdoors!) · NO Brazing w/ HC"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "A2L (R-32/R-454B): MUST Recover (Spark-Free)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Piercing Valves: Temporary Only (Copper/Alum)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Final Disposer Keeps Evacuation Proof 3 Years"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Type I Small Appliances: 80%/90% Recovery, Passive Limit & Hydrocarbon Safety",
+        "caption": "Visual Type I reference covering <= 5 lb factory-sealed scope, 80% vs. 90% / 4 in. Hg recovery rules, 15 lb passive limit, and R-290/R-600a safety.",
+        "description": "Diagram detailing EPA Type I small appliance rules including 5-pound factory-charged ceiling, 90 percent operating versus 80 percent non-operating or 4 inches Hg recovery, 15-pound passive limit, and A3 hydrocarbon red-tube safety.",
+        "orderedLabels": [
+          "Type I Small Appliances: Recovery & Hydrocarbon Safety",
+          "Scope & Recovery Thresholds",
+          "Factory-Charged + Hermetic + <= 5 lb",
+          "Post-1993 Operating Comp: 90% OR 4 in. Hg",
+          "Non-Working or Pre-1993: 80% OR 4 in. Hg",
+          "Passive Recovery Limit: <= 15 lb Appliances",
+          "Dead Comp Passive: Tap BOTH High & Low Sides",
+          "A3 Hydrocarbons & Disposal Controls",
+          "R-290 / R-600a: RED Process Tube · A3 Flammable",
+          "SNAP Vent-Exempt (Outdoors!) · NO Brazing w/ HC",
+          "A2L (R-32/R-454B): MUST Recover (Spark-Free)",
+          "Piercing Valves: Temporary Only (Copper/Alum)",
+          "Final Disposer Keeps Evacuation Proof 3 Years"
+        ],
+        "orderedText": "Title: Type I Small Appliances: 80%/90% Recovery, Passive Limit & Hydrocarbon Safety\n\nCaption: Visual Type I reference covering <= 5 lb factory-sealed scope, 80% vs. 90% / 4 in. Hg recovery rules, 15 lb passive limit, and R-290/R-600a safety.\n\nDescription: Diagram detailing EPA Type I small appliance rules including 5-pound factory-charged ceiling, 90 percent operating versus 80 percent non-operating or 4 inches Hg recovery, 15-pound passive limit, and A3 hydrocarbon red-tube safety.\n\nDiagram labels in source reading order:\n1. Type I Small Appliances: Recovery & Hydrocarbon Safety\n2. Scope & Recovery Thresholds\n3. Factory-Charged + Hermetic + <= 5 lb\n4. Post-1993 Operating Comp: 90% OR 4 in. Hg\n5. Non-Working or Pre-1993: 80% OR 4 in. Hg\n6. Passive Recovery Limit: <= 15 lb Appliances\n7. Dead Comp Passive: Tap BOTH High & Low Sides\n8. A3 Hydrocarbons & Disposal Controls\n9. R-290 / R-600a: RED Process Tube · A3 Flammable\n10. SNAP Vent-Exempt (Outdoors!) · NO Brazing w/ HC\n11. A2L (R-32/R-454B): MUST Recover (Spark-Free)\n12. Piercing Valves: Temporary Only (Copper/Alum)\n13. Final Disposer Keeps Evacuation Proof 3 Years"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "64a9c9ab3016ee16780b81876a67016c947f38ff45978d9acfc02066c240ed5e",
+        "legacyMetadata": "4d66067e7c8ab3795a8ffe89a44d8333665f02b9cd6e39cbde47baa9f0d52606",
+        "nativeVector": "a9d9e67d9c7050a01efa90949c5222624a90b5961c9defc9e6167908df6df4f8",
+        "orderedLabels": "a4bf3ad4c1db2c657dbd47c3a543d2e56179e6cd99df40f1d7acaa0f73dc921f",
+        "completeTextAlternative": "42c1575524def6854ae22fea5cf1bdec7b68f392957add2ffc5fab4e40db8581"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "epa608-diag-03-type2-evac-leaks",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "epa608-diag-03-type2-evac-leaks@epa608-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/epa_608_hvac_foundation_pilot_learning_library.json#diagrams/epa608-diag-03-type2-evac-leaks",
+      "title": "Type II High-Pressure: Table 1 Evacuation Levels & 10%/20%/30% Leak Rules",
+      "caption": "Visual Type II chart mapping exact 0/10/15 in. Hg evacuation limits alongside 10%/20%/30% leak triggers, push-pull recovery, and superheat/subcooling.",
+      "description": "Diagram listing EPA Type II Table 1 evacuation levels 0, 10, and 15 inches Hg by pressure class and 200-pound cutoff, paired with 10, 20, and 30 percent leak repair triggers, 30-day repair, 10-day follow-up, and superheat/subcooling formulas.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Type II High-Pressure: Evacuation & Leak Repair Matrix"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Table 1 Evacuation (Post-1993 Gear)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "High-Press < 200 lb: 0 in. Hg (0 psig)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#c2410c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "High-Press >= 200 lb: 15 in. Hg Vacuum"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Med-Press < 200 lb: 10 in. Hg · >=200: 15 in. Hg"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Very-High (R-13/23/503): 0 in. Hg · Pre-93: 4 in."
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Major Repair = Comp, Cond, Evap, or Aux Coil"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Leak Triggers (>= 50 lb) & Diagnostics"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Comfort 10% · Commercial 20% · IPR 30%"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Repair 30d (120d IPR) · Verify: Init + 10d Follow"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Retrofit/Retire: 1 Year · Chronic >=125% (Mar 1)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "174"
+            },
+            "text": "Superheat = Suction - Evap Sat (Fixed Orifice)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Subcooling = Cond Sat - Liquid Line (TXV)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Type II High-Pressure: Evacuation & Leak Repair Matrix"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Table 1 Evacuation (Post-1993 Gear)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "High-Press < 200 lb: 0 in. Hg (0 psig)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "High-Press >= 200 lb: 15 in. Hg Vacuum"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Med-Press < 200 lb: 10 in. Hg · >=200: 15 in. Hg"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Very-High (R-13/23/503): 0 in. Hg · Pre-93: 4 in."
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Major Repair = Comp, Cond, Evap, or Aux Coil"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Leak Triggers (>= 50 lb) & Diagnostics"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Comfort 10% · Commercial 20% · IPR 30%"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Repair 30d (120d IPR) · Verify: Init + 10d Follow"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Retrofit/Retire: 1 Year · Chronic >=125% (Mar 1)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Superheat = Suction - Evap Sat (Fixed Orifice)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Subcooling = Cond Sat - Liquid Line (TXV)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Type II High-Pressure: Table 1 Evacuation Levels & 10%/20%/30% Leak Rules",
+        "caption": "Visual Type II chart mapping exact 0/10/15 in. Hg evacuation limits alongside 10%/20%/30% leak triggers, push-pull recovery, and superheat/subcooling.",
+        "description": "Diagram listing EPA Type II Table 1 evacuation levels 0, 10, and 15 inches Hg by pressure class and 200-pound cutoff, paired with 10, 20, and 30 percent leak repair triggers, 30-day repair, 10-day follow-up, and superheat/subcooling formulas.",
+        "orderedLabels": [
+          "Type II High-Pressure: Evacuation & Leak Repair Matrix",
+          "Table 1 Evacuation (Post-1993 Gear)",
+          "High-Press < 200 lb: 0 in. Hg (0 psig)",
+          "High-Press >= 200 lb: 15 in. Hg Vacuum",
+          "Med-Press < 200 lb: 10 in. Hg · >=200: 15 in. Hg",
+          "Very-High (R-13/23/503): 0 in. Hg · Pre-93: 4 in.",
+          "Major Repair = Comp, Cond, Evap, or Aux Coil",
+          "Leak Triggers (>= 50 lb) & Diagnostics",
+          "Comfort 10% · Commercial 20% · IPR 30%",
+          "Repair 30d (120d IPR) · Verify: Init + 10d Follow",
+          "Retrofit/Retire: 1 Year · Chronic >=125% (Mar 1)",
+          "Superheat = Suction - Evap Sat (Fixed Orifice)",
+          "Subcooling = Cond Sat - Liquid Line (TXV)"
+        ],
+        "orderedText": "Title: Type II High-Pressure: Table 1 Evacuation Levels & 10%/20%/30% Leak Rules\n\nCaption: Visual Type II chart mapping exact 0/10/15 in. Hg evacuation limits alongside 10%/20%/30% leak triggers, push-pull recovery, and superheat/subcooling.\n\nDescription: Diagram listing EPA Type II Table 1 evacuation levels 0, 10, and 15 inches Hg by pressure class and 200-pound cutoff, paired with 10, 20, and 30 percent leak repair triggers, 30-day repair, 10-day follow-up, and superheat/subcooling formulas.\n\nDiagram labels in source reading order:\n1. Type II High-Pressure: Evacuation & Leak Repair Matrix\n2. Table 1 Evacuation (Post-1993 Gear)\n3. High-Press < 200 lb: 0 in. Hg (0 psig)\n4. High-Press >= 200 lb: 15 in. Hg Vacuum\n5. Med-Press < 200 lb: 10 in. Hg · >=200: 15 in. Hg\n6. Very-High (R-13/23/503): 0 in. Hg · Pre-93: 4 in.\n7. Major Repair = Comp, Cond, Evap, or Aux Coil\n8. Leak Triggers (>= 50 lb) & Diagnostics\n9. Comfort 10% · Commercial 20% · IPR 30%\n10. Repair 30d (120d IPR) · Verify: Init + 10d Follow\n11. Retrofit/Retire: 1 Year · Chronic >=125% (Mar 1)\n12. Superheat = Suction - Evap Sat (Fixed Orifice)\n13. Subcooling = Cond Sat - Liquid Line (TXV)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "8523fa2f73fa6fb3976e520ca62d6694ada42b78e56ff0336c93c52516dbce40",
+        "legacyMetadata": "0443ab7c815a08f3f263d3de4b665719ae68bf1936539255d72e25b5e6226c42",
+        "nativeVector": "acdeea8248b2db19400bee4bb2795257f04d2032945197d76f7fe9afff12b94c",
+        "orderedLabels": "8b14b867fc52098a288bc5235e0710a7b232105f9c2d7ccf140e9d4057c510c1",
+        "completeTextAlternative": "6c377875ccac3a5df3f49f326c139f4a4bd16815e0f4af2efd82be925b0181f5"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "epa608-diag-04-type3-low-pressure",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "epa608-diag-04-type3-low-pressure@epa608-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/epa_608_hvac_foundation_pilot_learning_library.json#diagrams/epa608-diag-04-type3-low-pressure",
+      "title": "Type III Low-Pressure Chillers: 25 mm Hg Abs, Freeze Safety & ASHRAE 15",
+      "caption": "Visual Type III chiller blueprint covering R-123/R-11/R-1233zd vacuum physics, <= 10 psig test limits (15 psig disc), 25 mm Hg abs evacuation, freeze prevention, and 130°F oil warming.",
+      "description": "Diagram illustrating Type III low-pressure chiller compliance including 25 mm Hg absolute post-1993 evacuation, 10 psig maximum leak test pressure below the 15 psig rupture disc, water circulation freeze prevention, vapor-first charging, 130-degree oil warming, and ASHRAE 15 B1 monitors.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Type III Low-Pressure Chillers: Evacuation & Safety"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Vacuum Evacuation & Freeze Control"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#6d28d9",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Post-1993: 25 mm Hg ABSOLUTE (25,000 μm)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Pre-1993: 25 in. Hg Vacuum (~125 mm Hg abs)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Circulate (or Drain) Water During Liquid Recovery!"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Recharge: VAPOR FIRST Above 32°F Sat, Then Liquid"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Wait Several Minutes After 25 mm Hg for Rebound"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Purge, 10 psig Test, Oil & ASHRAE 15"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Max Leak Test: 10 psig (Rupture Disc = 15 psig)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Purge Top of Condenser · High Run Time = Leak"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Warm Chiller Oil to 130°F Before Draining!"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "R-123 (B1): Refrigerant-Specific Monitor + Alarms"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Keep Records 3 Years · Reclaim to AHRI 700"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Type III Low-Pressure Chillers: Evacuation & Safety"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Vacuum Evacuation & Freeze Control"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Post-1993: 25 mm Hg ABSOLUTE (25,000 μm)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Pre-1993: 25 in. Hg Vacuum (~125 mm Hg abs)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Circulate (or Drain) Water During Liquid Recovery!"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Recharge: VAPOR FIRST Above 32°F Sat, Then Liquid"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Wait Several Minutes After 25 mm Hg for Rebound"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Purge, 10 psig Test, Oil & ASHRAE 15"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Max Leak Test: 10 psig (Rupture Disc = 15 psig)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Purge Top of Condenser · High Run Time = Leak"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Warm Chiller Oil to 130°F Before Draining!"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "R-123 (B1): Refrigerant-Specific Monitor + Alarms"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Keep Records 3 Years · Reclaim to AHRI 700"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Type III Low-Pressure Chillers: 25 mm Hg Abs, Freeze Safety & ASHRAE 15",
+        "caption": "Visual Type III chiller blueprint covering R-123/R-11/R-1233zd vacuum physics, <= 10 psig test limits (15 psig disc), 25 mm Hg abs evacuation, freeze prevention, and 130°F oil warming.",
+        "description": "Diagram illustrating Type III low-pressure chiller compliance including 25 mm Hg absolute post-1993 evacuation, 10 psig maximum leak test pressure below the 15 psig rupture disc, water circulation freeze prevention, vapor-first charging, 130-degree oil warming, and ASHRAE 15 B1 monitors.",
+        "orderedLabels": [
+          "Type III Low-Pressure Chillers: Evacuation & Safety",
+          "Vacuum Evacuation & Freeze Control",
+          "Post-1993: 25 mm Hg ABSOLUTE (25,000 μm)",
+          "Pre-1993: 25 in. Hg Vacuum (~125 mm Hg abs)",
+          "Circulate (or Drain) Water During Liquid Recovery!",
+          "Recharge: VAPOR FIRST Above 32°F Sat, Then Liquid",
+          "Wait Several Minutes After 25 mm Hg for Rebound",
+          "Purge, 10 psig Test, Oil & ASHRAE 15",
+          "Max Leak Test: 10 psig (Rupture Disc = 15 psig)",
+          "Purge Top of Condenser · High Run Time = Leak",
+          "Warm Chiller Oil to 130°F Before Draining!",
+          "R-123 (B1): Refrigerant-Specific Monitor + Alarms",
+          "Keep Records 3 Years · Reclaim to AHRI 700"
+        ],
+        "orderedText": "Title: Type III Low-Pressure Chillers: 25 mm Hg Abs, Freeze Safety & ASHRAE 15\n\nCaption: Visual Type III chiller blueprint covering R-123/R-11/R-1233zd vacuum physics, <= 10 psig test limits (15 psig disc), 25 mm Hg abs evacuation, freeze prevention, and 130°F oil warming.\n\nDescription: Diagram illustrating Type III low-pressure chiller compliance including 25 mm Hg absolute post-1993 evacuation, 10 psig maximum leak test pressure below the 15 psig rupture disc, water circulation freeze prevention, vapor-first charging, 130-degree oil warming, and ASHRAE 15 B1 monitors.\n\nDiagram labels in source reading order:\n1. Type III Low-Pressure Chillers: Evacuation & Safety\n2. Vacuum Evacuation & Freeze Control\n3. Post-1993: 25 mm Hg ABSOLUTE (25,000 μm)\n4. Pre-1993: 25 in. Hg Vacuum (~125 mm Hg abs)\n5. Circulate (or Drain) Water During Liquid Recovery!\n6. Recharge: VAPOR FIRST Above 32°F Sat, Then Liquid\n7. Wait Several Minutes After 25 mm Hg for Rebound\n8. Purge, 10 psig Test, Oil & ASHRAE 15\n9. Max Leak Test: 10 psig (Rupture Disc = 15 psig)\n10. Purge Top of Condenser · High Run Time = Leak\n11. Warm Chiller Oil to 130°F Before Draining!\n12. R-123 (B1): Refrigerant-Specific Monitor + Alarms\n13. Keep Records 3 Years · Reclaim to AHRI 700"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "fcf866e19cfbbc1298c206892d63a48ed208a09a3367337b1ff00ad8d4e8cca0",
+        "legacyMetadata": "a456711544f595bd79eeab2018d7caf943a10028130a93e6a24813e837989c49",
+        "nativeVector": "e046ebc0233b2da24a2adaeda27624cc211c5d6eeec5604b5726fdb22c9d77e4",
+        "orderedLabels": "7ccd818315fed4e33d187754789449b643f9cf176d232cd2191630911173a742",
+        "completeTextAlternative": "a0144314cb1ca6d7eef2445b58474038632f03bcdca14ae797c72f7df7d721c6"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

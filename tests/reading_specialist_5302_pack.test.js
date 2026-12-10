@@ -79,7 +79,8 @@ describe('Praxis Reading Specialist 5302 diagnostic bank', () => {
     const correct = (fragment) => { const item = pack.items.find((entry) => entry.prompt.includes(fragment)); return item.choices[item.answerIndex]; };
     expect(correct('pattern is commonly associated with dyslexia')).toContain('evaluated comprehensively');
     expect(correct('language difference from disability')).toContain('performance across languages and contexts');
-    expect(correct('role in MTSS leadership')).toContain('must not delay or deny an evaluation');
+    // dd19abc8d8 (Test Prep wording): the keyed choice now reads "tiered support must not delay or deny evaluation"; same safeguard.
+    expect(correct('role in MTSS leadership')).toContain('must not delay or deny evaluation');
     expect(correct('accommodation be evaluated')).toContain('without changing the construct');
     expect(correct('identifiable literacy data')).toContain('minimum information needed');
   });

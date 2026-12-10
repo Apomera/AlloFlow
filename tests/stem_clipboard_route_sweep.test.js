@@ -37,8 +37,13 @@ const HELPER_FIRST = {
   'stem_tool_unitconvert.js': "var api = window.StemLab && typeof window.StemLab.writeClipboard === 'function' ? window.StemLab.writeClipboard : null;",
   'stem_tool_multtable.js': "var write = window.StemLab && typeof window.StemLab.writeClipboard === 'function' ? function(s) { return window.StemLab.writeClipboard(s); }",
   'stem_tool_nutritionlab.js': 'var writer = window.StemLab && window.StemLab.writeClipboard;',
-  'stem_tool_rocks.js': "if (window.StemLab && typeof window.StemLab.writeClipboard === 'function') {",
+  // 674ad195a5: the field and density notebook copies pick `var writer = (... typeof window.StemLab.writeClipboard === 'function') ? helper : direct`.
+  'stem_tool_rocks.js': "typeof window.StemLab.writeClipboard === 'function'",
   'stem_tool_skatelab.js': "var writer = window.StemLab && typeof window.StemLab.writeClipboard === 'function'",
+  // 34e0cbbf36 / 6f07776b4d: helper-first with a guarded fallback, `writeClipboard || function (value) { return navigator.clipboard && ... ? navigator.clipboard.writeText(value) : ...`.
+  'stem_tool_a11yauditor.js': 'window.StemLab && window.StemLab.writeClipboard || function (value) { return',
+  'stem_tool_coding.js': 'window.StemLab && window.StemLab.writeClipboard || function (value) { return',
+  'stem_tool_statslab.js': 'window.StemLab && window.StemLab.writeClipboard || function (value) { return',
 };
 const GUARD_REACH = 700;
 const HELPER_AT = HELPER_CALL.indexOf('navigator.clipboard.writeText(');

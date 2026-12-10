@@ -711,8 +711,8 @@ describe('Wave 165 — Workstream B: Handoff, Reopen, QR Crypto, Bilingual, Open
       announce: () => {},
       sup: () => {},
     });
-    // Switch active language to Spanish
-    doc.querySelector('[data-bilingual-lang="es"]').click();
+    // 2026-12-09: a file with one home language opens in it, so Spanish is already the active language.
+    expect(doc.querySelector('[data-bilingual-lang="es"]').getAttribute('aria-pressed')).toBe('true');
     const wrap1 = runtime.v('item', { sentence: '¿Cat? «cat» “cat” 「cat」 ،river،' });
     expect(wrap1.textContent).toContain('gato');
     expect(wrap1.textContent).toContain('río');

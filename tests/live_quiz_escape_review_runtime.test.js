@@ -127,7 +127,9 @@ describe('all live quiz modes share reliable round controls',()=>{
   expect(host.textContent).toContain('Reveal results before');
  });
  it('renders the student boss image without a host-only style constant',async()=>{
-  await render(api.StudentQuizOverlay,quizProps(quiz({mode:'boss-battle',bossStats:{image:'keeper.png',maxHP:20,currentHP:20,classHP:100,classMaxHP:100,name:'Keeper'}})));
+  // 4486e116ec: boss images pass _uimSafeImageUrl (https or base64 image data only), so use an https URL.
+  await render(api.StudentQuizOverlay,quizProps(quiz({mode:'boss-battle',bossStats:{image:'https://images.example.test/keeper.png',maxHP:20,currentHP:20,classHP:100,classMaxHP:100,name:'Keeper'}})));
+  expect(host.querySelector('img').getAttribute('src')).toBe('https://images.example.test/keeper.png');
   expect(host.querySelector('img').style.imageRendering).toBe('pixelated');
  });
  it('applies each pre-round boss difficulty selection to the actual health pool',async()=>{

@@ -6274,35 +6274,55 @@
       "diagramId": "dat-diag-01",
       "chapterId": "dat-ch-01",
       "sectionId": "dat-ch-01-sec-03",
-      "placement": "after-table"
+      "placement": "after-table",
+      "title": "DAT Biology Embryonic Germ Layers & Tooth Mineralization Map",
+      "textFallbackTitle": true,
+      "description": "Text-accessible anatomical origin diagram separating ectoderm, neural crest ectomesenchyme, mesoderm, and endoderm derivatives.\nSurface Ectoderm → Epidermis, hair/nails, anterior pituitary, lens, and Tooth ENAMEL (ameloblasts).\nNeural Crest Ectomesenchyme → Dentin (odontoblasts), dental pulp, cementum, periodontal ligament, craniofacial cartilage, adrenal medulla.\nMesoderm → Bone, muscle, blood, heart, kidneys, dermis\nEndoderm → GI/respiratory epithelial linings, liver, pancreas, thyroid.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "id": "dat-diag-place-02",
       "diagramId": "dat-diag-02",
       "chapterId": "dat-ch-02",
       "sectionId": "dat-ch-02-sec-03",
-      "placement": "after-table"
+      "placement": "after-table",
+      "title": "DAT General Chemistry Titration Curve & Salt-Hydrolysis Compass",
+      "textFallbackTitle": true,
+      "description": "Text-accessible titration map tracking buffer half-equivalence (pH = pKa) and equivalence-point pH across strong vs. weak pairings.\nStrong Acid + Strong Base → Equivalence strictly at pH 7.00 (neutral spectator salt like NaCl).\nWeak Acid + Strong Base → Half-Equivalence pH = pKa (max buffer) → Equivalence strictly pH > 7 (basic conjugate A-).\nWeak Base + Strong Acid → Half-Equivalence pOH = pKb → Equivalence strictly pH < 7 (acidic conjugate BH+).",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "id": "dat-diag-place-03",
       "diagramId": "dat-diag-03",
       "chapterId": "dat-ch-03",
       "sectionId": "dat-ch-03-sec-02",
-      "placement": "after-table"
+      "placement": "after-table",
+      "title": "DAT Organic Chemistry SN1/SN2/E1/E2 & Alkene Addition Router",
+      "textFallbackTitle": true,
+      "description": "Text-accessible reaction-mechanism decision tree classifying substrate degree, base bulk, solvent polarity, and alkene regioselectivity.\nMethyl / 1-deg RX + strong unhindered Nu + polar aprotic → SN2 (inversion)\nBulky base (t-BuOK) → E2 Hofmann (less-substituted).\n3-deg RX + weak Nu/protic → SN1/E1 (carbocation, racemic, shifts)\n3-deg + strong base → E2 Zaitsev (more-substituted).\nAlkenes: H3O+ (Markovnikov + shifts)\nHg(OAc)2/NaBH4 (Markovnikov, NO shifts)\nBH3/H2O2 (Anti-Markovnikov SYN).",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "id": "dat-diag-place-04",
       "diagramId": "dat-diag-04",
       "chapterId": "dat-ch-04",
       "sectionId": "dat-ch-04-sec-04",
-      "placement": "after-table"
+      "placement": "after-table",
+      "title": "DAT Reading Comprehension 3-Step Statement-and-Reason Matrix",
+      "textFallbackTitle": true,
+      "description": "Text-accessible evaluation flowchart decoupling Statement truth, Reason truth, and causal \"BECAUSE\" linkage.\nStep 1: Verify Clause 1 (Statement) alone on exact anchor line → True or False.\nStep 2: Verify Clause 2 (Reason) alone, checking directional inversions → True or False.\nStep 3: ONLY if both are True, test whether Clause 2 genuinely CAUSES Clause 1 (unrelated true facts → True/True NOT related).",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "id": "dat-diag-place-05",
       "diagramId": "dat-diag-05",
       "chapterId": "dat-ch-05",
       "sectionId": "dat-ch-05-sec-03",
-      "placement": "after-table"
+      "placement": "after-table",
+      "title": "DAT Quantitative Reasoning Normal Empirical Rule & QC Boundary Grid",
+      "textFallbackTitle": true,
+      "description": "Text-accessible normal-curve tail breakdown and Quantitative Comparison test-zone checklist.\nNormal Curve +/-1 SD = 68% (16% > +1 SD)\n+/-2 SD = 95% (2.5% > +2 SD)\n+/-3 SD = 99.7% (0.15% > +3 SD).\nSpecial Triangles: 30-60-90 (1 : sqrt(3) : 2)\n45-45-90 (1 : 1 : sqrt(2))\nTriples: 3-4-5, 5-12-13, 8-15-17.\nQuantitative Comparison: Test {-2, -1/2, 0, +1/2, +2} → Any flip between A > B and B > A locks D (Cannot be determined).",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     }
   ],
   "quickReference": [
@@ -6415,7 +6435,30 @@
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat/dat-prepare",
         "https://openstax.org/details/books/biology-2e",
         "https://openstax.org/details/books/anatomy-and-physiology-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ameloblasts vs. odontoblasts",
+          "ameloblasts",
+          "odontoblasts"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dat-ch-01",
+            "chapterTitle": "Domain 1: Survey of the Natural Sciences — Biology",
+            "domainId": "dat-biology",
+            "sectionId": "dat-ch-01-sec-03",
+            "sectionHeading": "Vertebrate Organ Systems, Dental/Oral Physiology & Embryology",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "dat-gl-02",
@@ -6428,7 +6471,28 @@
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat/dat-prepare",
         "https://openstax.org/details/books/biology-2e",
         "https://openstax.org/details/books/anatomy-and-physiology-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "double fertilization"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "dat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dat-ch-01",
+            "chapterTitle": "Domain 1: Survey of the Natural Sciences — Biology",
+            "domainId": "dat-biology",
+            "sectionId": "dat-ch-01-sec-02",
+            "sectionHeading": "Biological Diversity, Taxonomy, Plant Biology & Microbiology",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "dat-gl-03",
@@ -6454,7 +6518,28 @@
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat/dat-prepare",
         "https://openstax.org/details/books/biology-2e",
         "https://openstax.org/details/books/anatomy-and-physiology-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "meiosis i nondisjunction"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dat-ch-01",
+            "chapterTitle": "Domain 1: Survey of the Natural Sciences — Biology",
+            "domainId": "dat-biology",
+            "sectionId": "dat-ch-01-sec-01",
+            "sectionHeading": "Cell Biology, Organelles, Mitosis/Meiosis & Cellular Respiration",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "dat-gl-05",
@@ -6492,7 +6577,29 @@
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat",
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat/dat-prepare",
         "https://openstax.org/details/books/chemistry-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "van 't hoff factor (i)",
+          "van 't hoff factor"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "dat-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dat-ch-02",
+            "chapterTitle": "Domain 2: Survey of the Natural Sciences — General Chemistry",
+            "domainId": "dat-gen-chem",
+            "sectionId": "dat-ch-02-sec-01",
+            "sectionHeading": "Stoichiometry, Gas Laws, Solutions & Colligative Properties",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "dat-gl-08",
@@ -6528,7 +6635,28 @@
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat",
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat/dat-prepare",
         "https://openstax.org/details/books/chemistry-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "salt hydrolysis"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dat-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dat-ch-02",
+            "chapterTitle": "Domain 2: Survey of the Natural Sciences — General Chemistry",
+            "domainId": "dat-gen-chem",
+            "sectionId": "dat-ch-02-sec-03",
+            "sectionHeading": "Chemical Kinetics, Equilibrium, Ksp & Acid-Base Titrations",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "dat-gl-11",
@@ -6552,7 +6680,30 @@
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat",
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat/dat-prepare",
         "https://openstax.org/details/books/chemistry-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "positron emission vs. beta-minus",
+          "positron emission",
+          "beta-minus"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dat-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dat-ch-02",
+            "chapterTitle": "Domain 2: Survey of the Natural Sciences — General Chemistry",
+            "domainId": "dat-gen-chem",
+            "sectionId": "dat-ch-02-sec-04",
+            "sectionHeading": "Thermochemistry, Entropy/Gibbs, Electrochemistry & Nuclear Decay",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "dat-gl-13",
@@ -6588,7 +6739,28 @@
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat",
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat/dat-prepare",
         "https://openstax.org/details/books/organic-chemistry"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "oxymercuration-demercuration"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dat-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dat-ch-03",
+            "chapterTitle": "Domain 3: Survey of the Natural Sciences — Organic Chemistry",
+            "domainId": "dat-org-chem",
+            "sectionId": "dat-ch-03-sec-02",
+            "sectionHeading": "Substitution/Elimination (SN1/SN2/E1/E2) & Alkene/Alkyne Additions",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "dat-gl-16",
@@ -6600,7 +6772,30 @@
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat",
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat/dat-prepare",
         "https://openstax.org/details/books/organic-chemistry"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "huckel aromaticity (4n + 2)",
+          "huckel aromaticity",
+          "4n + 2"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dat-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dat-ch-03",
+            "chapterTitle": "Domain 3: Survey of the Natural Sciences — Organic Chemistry",
+            "domainId": "dat-org-chem",
+            "sectionId": "dat-ch-03-sec-03",
+            "sectionHeading": "Aromaticity, EAS Directing Effects, Alcohols, Ethers & Spectroscopy",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "dat-gl-17",
@@ -6612,7 +6807,30 @@
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat",
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat/dat-prepare",
         "https://openstax.org/details/books/organic-chemistry"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pyridinium chlorochromate (pcc)",
+          "pyridinium chlorochromate",
+          "pcc"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "dat-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dat-ch-03",
+            "chapterTitle": "Domain 3: Survey of the Natural Sciences — Organic Chemistry",
+            "domainId": "dat-org-chem",
+            "sectionId": "dat-ch-03-sec-03",
+            "sectionHeading": "Aromaticity, EAS Directing Effects, Alcohols, Ethers & Spectroscopy",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "dat-gl-18",
@@ -6636,7 +6854,28 @@
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat",
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat/dat-prepare",
         "https://openstax.org/details/books/anatomy-and-physiology-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "paragraph keyword map"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dat-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dat-ch-04",
+            "chapterTitle": "Domain 4: Reading Comprehension (Dental & Biomedical Science)",
+            "domainId": "dat-reading",
+            "sectionId": "dat-ch-04-sec-01",
+            "sectionHeading": "Biomedical Scientific Detail Retrieval & Terminology Precision",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "dat-gl-20",
@@ -6708,7 +6947,28 @@
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat",
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat/dat-prepare",
         "https://openstax.org/details/books/college-algebra-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dimensional unit bridge"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dat-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dat-ch-05",
+            "chapterTitle": "Domain 5: Quantitative Reasoning",
+            "domainId": "dat-quant",
+            "sectionId": "dat-ch-05-sec-01",
+            "sectionHeading": "Arithmetic, Percents, Unit Conversions, Rates & Clinic Word Problems",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "dat-gl-26",
@@ -6744,7 +7004,29 @@
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat",
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat/dat-prepare",
         "https://openstax.org/details/books/college-algebra-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "expected value (e[x])",
+          "expected value"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "dat-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dat-ch-05",
+            "chapterTitle": "Domain 5: Quantitative Reasoning",
+            "domainId": "dat-quant",
+            "sectionId": "dat-ch-05-sec-03",
+            "sectionHeading": "Probability, Counting, Permutations/Combinations & Descriptive Stats",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "dat-gl-29",
@@ -6756,7 +7038,28 @@
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat",
         "https://www.ada.org/education/testing/exams/dental-admission-test-dat/dat-prepare",
         "https://openstax.org/details/books/college-algebra-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "perpendicular negative reciprocal"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "dat-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "dat-ch-05",
+            "chapterTitle": "Domain 5: Quantitative Reasoning",
+            "domainId": "dat-quant",
+            "sectionId": "dat-ch-05-sec-04",
+            "sectionHeading": "Coordinate Lines, Right-Triangle Trig & Quantitative Comparison",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "dat-gl-30",

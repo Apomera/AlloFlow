@@ -13743,19 +13743,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Regional surpluses drive exchange"
+            "label": "Regional surpluses drive exchange",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Trade builds urban empires"
+            "label": "Trade builds urban empires",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Prosperity funds learning & arts"
+            "label": "Prosperity funds learning & arts",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -13764,7 +13769,16 @@
           "2. Trans-Saharan Caravans: Camel caravans exchanged northern salt, horses, and manuscripts for West African gold.",
           "3. Sudanic & Coastal States: Ghana, Mali, Songhai, Swahili ports (Kilwa), and Great Zimbabwe channeled trade wealth.",
           "4. Knowledge & Syncretism: Timbuktu Sankore libraries, griot oral epics, and Afro-Islamic/Afro-Catholic courts flourished."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "How Africa's ecological diversity powered complementary trans-Saharan and Indian Ocean trade empires.",
+        "longDescription": "How Africa's ecological diversity powered complementary trans-Saharan and Indian Ocean trade empires.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-african-american-studies-course-and-exam-description.pdf",
@@ -13811,19 +13825,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Organized African statecraft"
+            "label": "Organized African statecraft",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Trade strained by slaving"
+            "label": "Trade strained by slaving",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Shapes early Atlantic diaspora"
+            "label": "Shapes early Atlantic diaspora",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -13832,7 +13851,16 @@
           "2. Kongo Sovereign Diplomacy: King Afonso I adopted Afro-Catholicism voluntarily and corresponded peer-to-peer with Lisbon.",
           "3. Escalating Slave Raiding: Afonso I's 1526 protests condemned Portuguese merchants seizing freeborn Kongo citizens.",
           "4. Global Africans & Ladinos: Multilingual Afro-Iberians (Juan Latino, Juan Garrido) bridged Europe, Africa, and early Americas."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "How precolonial African political institutions engaged early Atlantic encounters on sovereign terms before escalating slaving.",
+        "longDescription": "How precolonial African political institutions engaged early Atlantic encounters on sovereign terms before escalating slaving.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-african-american-studies-course-and-exam-description.pdf",
@@ -13879,19 +13907,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Forced oceanic crossings"
+            "label": "Forced oceanic crossings",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Law codifies racial chattel"
+            "label": "Law codifies racial chattel",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Domestic trade expands cotton"
+            "label": "Domestic trade expands cotton",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -13900,7 +13933,16 @@
           "2. Hemispheric Destinations: Over 80% of 12.5M captives went to Brazil/Caribbean; <5% landed directly in North America.",
           "3. Hereditary Slave Law: Virginia's 1662 partus sequitur ventrem law made maternal status perpetuate racialized bondage.",
           "4. Second Middle Passage: After 1808, cotton expansion marched >1M Upper South enslaved people to Deep South auctions."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Structural shift from Atlantic departure zones to the post-1808 Second Middle Passage inside the United States.",
+        "longDescription": "Structural shift from Atlantic departure zones to the post-1808 Second Middle Passage inside the United States.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-african-american-studies-course-and-exam-description.pdf",
@@ -13947,19 +13989,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Cultural solidarity fuels revolt"
+            "label": "Cultural solidarity fuels revolt",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Organizing builds print & escape"
+            "label": "Organizing builds print & escape",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Accelerates military emancipation"
+            "label": "Accelerates military emancipation",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -13968,7 +14015,16 @@
           "2. Maroons & Armed Revolts: Fort Mose, Stono (1739), Haiti (1791-1804), 1811 German Coast, and Great Dismal Swamp maroons.",
           "3. Print & Abolition Networks: Freedom's Journal, David Walker, Maria Stewart, Harriet Jacobs, Douglass, Tubman, and Still.",
           "4. Civil War & Freedom Days: Nearly 200,000 Black troops, Combahee Raid, and Juneteenth (June 19, 1865) secured emancipation."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Interconnected cultural, autonomous, legal, intellectual, and armed freedom strategies across the Atlantic world.",
+        "longDescription": "Interconnected cultural, autonomous, legal, intellectual, and armed freedom strategies across the Atlantic world.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-african-american-studies-course-and-exam-description.pdf",
@@ -14015,19 +14071,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Backlash erodes federal gains"
+            "label": "Backlash erodes federal gains",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Intellectual & civic resistance"
+            "label": "Intellectual & civic resistance",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Institutions anchor generations"
+            "label": "Institutions anchor generations",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -14036,7 +14097,16 @@
           "2. Jim Crow & Terror Rollback: 13th convict-leasing loophole, Compromise of 1877, Plessy (1896), poll taxes, and 1919 Red Summer.",
           "3. Uplift & Anti-Lynching: Ida B. Wells data journalism, Du Bois double consciousness, Anna Julia Cooper, and NACW.",
           "4. HBCUs & History Education: Howard, Fisk, Spelman, Divine Nine BGLOs, and Carter G. Woodson's 1926 Negro History Week."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Dialectical arc from constitutional citizenship through Jim Crow disenfranchisement to enduring Black institutions.",
+        "longDescription": "Dialectical arc from constitutional citizenship through Jim Crow disenfranchisement to enduring Black institutions.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-african-american-studies-course-and-exam-description.pdf",
@@ -14083,19 +14153,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Diaspora meets in urban hubs"
+            "label": "Diaspora meets in urban hubs",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Sparks modernist cultural boom"
+            "label": "Sparks modernist cultural boom",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Expands global Black identity"
+            "label": "Expands global Black identity",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -14104,7 +14179,16 @@
           "2. Afro-Caribbean Convergence: Caribbean immigrants (McKay, Schomburg, Garvey) enriched Harlem with anticolonial perspectives.",
           "3. New Negro Arts Explosion: Alain Locke, Van Der Zee portraits, Hughes/Cullen poetry, Ellington jazz, and Micheaux films.",
           "4. Mass Pan-Africanism: Garvey's UNIA and Black Star Line mobilized millions worldwide around Black pride and autonomy."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "How domestic and Caribbean migrations converged to ignite modern Black arts and global solidarity.",
+        "longDescription": "How domestic and Caribbean migrations converged to ignite modern Black arts and global solidarity.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-african-american-studies-course-and-exam-description.pdf",
@@ -14151,19 +14235,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Policy barriers spark campaigns"
+            "label": "Policy barriers spark campaigns",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Grassroots networks sustain action"
+            "label": "Grassroots networks sustain action",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Deepens self-determination"
+            "label": "Deepens self-determination",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -14172,7 +14261,16 @@
           "2. Legal & Direct-Action Fronts: NAACP Brown (1954), SCLC churches, CORE Freedom Rides, and SNCC Freedom Summer.",
           "3. Grassroots Women & Faith: Ella Baker, Fannie Lou Hamer, Septima Clark, Jo Ann Robinson, and Freedom Songs.",
           "4. Black Power & Survival: Malcolm X, Black Panther breakfasts/clinics, Black Arts/AfriCOBRA, and Afrocentric pride."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "How legal strategy, grassroots women's organizing, faith soundscapes, and Black Power confronted postwar inequality.",
+        "longDescription": "How legal strategy, grassroots women's organizing, faith soundscapes, and Black Power confronted postwar inequality.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-african-american-studies-course-and-exam-description.pdf",
@@ -14220,19 +14318,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Broadens inclusive politics"
+            "label": "Broadens inclusive politics",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Amplifies cultural & STEM impact"
+            "label": "Amplifies cultural & STEM impact",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Imagines liberated Black futures"
+            "label": "Imagines liberated Black futures",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -14241,7 +14344,16 @@
           "2. Representation & Diversity: 1965 VRA gains (Chisholm, CBC, Obama) alongside growing African/Caribbean immigrant diversity.",
           "3. Music & STEM Excellence: Spirituals-to-1973-Bronx hip-hop continuum plus Drew, Katherine Johnson, Bath, and Jemison.",
           "4. Afrofuturism & 21st-C. Diaspora: Octavia Butler and global Black creators weave ancestral memory into technological futures."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Contemporary analytical frameworks, global music/STEM breakthroughs, and speculative Black futures.",
+        "longDescription": "Contemporary analytical frameworks, global music/STEM breakthroughs, and speculative Black futures.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-african-american-studies-course-and-exam-description.pdf",
@@ -15377,7 +15489,29 @@
         "https://www.loc.gov/collections/",
         "https://openstax.org/details/books/us-history"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "african diaspora"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-aas-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-04",
+            "chapterTitle": "Unit 4: Movements and Debates",
+            "domainId": "movements-and-debates",
+            "domain": "Unit 4: Movements & Debates",
+            "sectionId": "ap-aas-ch-04-section-06",
+            "sectionHeading": "Music from Spirituals to Hip-Hop, STEM Pioneers, Afrofuturism, and Global Diaspora",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-02",
@@ -15393,7 +15527,29 @@
         "https://www.loc.gov/collections/",
         "https://openstax.org/details/books/us-history"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sahel"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-aas-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-01",
+            "chapterTitle": "Unit 1: Origins of the African Diaspora",
+            "domainId": "origins-of-the-african-diaspora",
+            "domain": "Unit 1: Origins of the African Diaspora",
+            "sectionId": "ap-aas-ch-01-section-01",
+            "sectionHeading": "Interdisciplinary Field Foundations and African Geographic Diversity",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-03",
@@ -15409,7 +15565,29 @@
         "https://www.loc.gov/collections/",
         "https://openstax.org/details/books/us-history"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "bantu migrations"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-aas-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-01",
+            "chapterTitle": "Unit 1: Origins of the African Diaspora",
+            "domainId": "origins-of-the-african-diaspora",
+            "domain": "Unit 1: Origins of the African Diaspora",
+            "sectionId": "ap-aas-ch-01-section-02",
+            "sectionHeading": "Bantu Migrations, Ethnolinguistic Diversity, and Ancient African Societies",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-04",
@@ -15425,7 +15603,29 @@
         "https://www.loc.gov/collections/",
         "https://openstax.org/details/books/us-history"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sudanic empires"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-aas-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-01",
+            "chapterTitle": "Unit 1: Origins of the African Diaspora",
+            "domainId": "origins-of-the-african-diaspora",
+            "domain": "Unit 1: Origins of the African Diaspora",
+            "sectionId": "ap-aas-ch-01-section-03",
+            "sectionHeading": "Sudanic Empires (Ghana, Mali, Songhai) and Islamic-Oral Learning Traditions",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-05",
@@ -15441,7 +15641,31 @@
         "https://www.loc.gov/collections/",
         "https://openstax.org/details/books/us-history"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "griot (jeli)",
+          "griot",
+          "jeli"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-aas-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-01",
+            "chapterTitle": "Unit 1: Origins of the African Diaspora",
+            "domainId": "origins-of-the-african-diaspora",
+            "domain": "Unit 1: Origins of the African Diaspora",
+            "sectionId": "ap-aas-ch-01-section-03",
+            "sectionHeading": "Sudanic Empires (Ghana, Mali, Songhai) and Islamic-Oral Learning Traditions",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-06",
@@ -15457,7 +15681,29 @@
         "https://www.loc.gov/collections/",
         "https://openstax.org/details/books/us-history"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "religious syncretism"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-aas-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-01",
+            "chapterTitle": "Unit 1: Origins of the African Diaspora",
+            "domainId": "origins-of-the-african-diaspora",
+            "domain": "Unit 1: Origins of the African Diaspora",
+            "sectionId": "ap-aas-ch-01-section-04",
+            "sectionHeading": "Indigenous Cosmologies, Syncretism, Swahili Coast, and Great Zimbabwe",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-07",
@@ -15473,7 +15719,29 @@
         "https://www.loc.gov/collections/",
         "https://openstax.org/details/books/us-history"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "swahili coast"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-aas-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-01",
+            "chapterTitle": "Unit 1: Origins of the African Diaspora",
+            "domainId": "origins-of-the-african-diaspora",
+            "domain": "Unit 1: Origins of the African Diaspora",
+            "sectionId": "ap-aas-ch-01-section-04",
+            "sectionHeading": "Indigenous Cosmologies, Syncretism, Swahili Coast, and Great Zimbabwe",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-08",
@@ -15489,7 +15757,29 @@
         "https://www.loc.gov/collections/",
         "https://openstax.org/details/books/us-history"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "matrilineal kinship"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-aas-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-01",
+            "chapterTitle": "Unit 1: Origins of the African Diaspora",
+            "domainId": "origins-of-the-african-diaspora",
+            "domain": "Unit 1: Origins of the African Diaspora",
+            "sectionId": "ap-aas-ch-01-section-05",
+            "sectionHeading": "Kingdom of Kongo, Matrilineal Kinship, and Female Political Leadership",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-09",
@@ -15521,7 +15811,29 @@
         "https://www.loc.gov/collections/",
         "https://www.archives.gov/research/catalog"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "second middle passage"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-aas-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-02",
+            "chapterTitle": "Unit 2: Freedom, Enslavement, and Resistance",
+            "domainId": "freedom-enslavement-and-resistance",
+            "domain": "Unit 2: Freedom, Enslavement & Resistance",
+            "sectionId": "ap-aas-ch-02-section-02",
+            "sectionHeading": "Domestic Slave Trade, Plantation Labor, Slave Codes, and Racial Construction",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-11",
@@ -15537,7 +15849,31 @@
         "https://www.loc.gov/collections/",
         "https://www.archives.gov/research/catalog"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "partus sequitur ventrem (1662)",
+          "partus sequitur ventrem",
+          "1662"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-aas-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-02",
+            "chapterTitle": "Unit 2: Freedom, Enslavement, and Resistance",
+            "domainId": "freedom-enslavement-and-resistance",
+            "domain": "Unit 2: Freedom, Enslavement & Resistance",
+            "sectionId": "ap-aas-ch-02-section-02",
+            "sectionHeading": "Domestic Slave Trade, Plantation Labor, Slave Codes, and Racial Construction",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-12",
@@ -15569,7 +15905,29 @@
         "https://www.loc.gov/collections/",
         "https://www.archives.gov/research/catalog"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ring shout"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-aas-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-02",
+            "chapterTitle": "Unit 2: Freedom, Enslavement, and Resistance",
+            "domainId": "freedom-enslavement-and-resistance",
+            "domain": "Unit 2: Freedom, Enslavement & Resistance",
+            "sectionId": "ap-aas-ch-02-section-03",
+            "sectionHeading": "African American Cultural Creation, Naming, Stono Rebellion, Fort Mose, and Haiti",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-14",
@@ -15585,7 +15943,29 @@
         "https://www.loc.gov/collections/",
         "https://www.archives.gov/research/catalog"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "fort mose"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-aas-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-02",
+            "chapterTitle": "Unit 2: Freedom, Enslavement, and Resistance",
+            "domainId": "freedom-enslavement-and-resistance",
+            "domain": "Unit 2: Freedom, Enslavement & Resistance",
+            "sectionId": "ap-aas-ch-02-section-03",
+            "sectionHeading": "African American Cultural Creation, Naming, Stono Rebellion, Fort Mose, and Haiti",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-15",
@@ -15601,7 +15981,29 @@
         "https://www.loc.gov/collections/",
         "https://www.archives.gov/research/catalog"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "maroon societies"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-aas-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-02",
+            "chapterTitle": "Unit 2: Freedom, Enslavement, and Resistance",
+            "domainId": "freedom-enslavement-and-resistance",
+            "domain": "Unit 2: Freedom, Enslavement & Resistance",
+            "sectionId": "ap-aas-ch-02-section-04",
+            "sectionHeading": "U.S. Revolts, Northern Black Organizing, Maroon Autonomy, and Diasporic Solidarity",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-16",
@@ -15617,7 +16019,29 @@
         "https://www.loc.gov/collections/",
         "https://www.archives.gov/research/catalog"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "black seminoles"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-aas-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-02",
+            "chapterTitle": "Unit 2: Freedom, Enslavement, and Resistance",
+            "domainId": "freedom-enslavement-and-resistance",
+            "domain": "Unit 2: Freedom, Enslavement & Resistance",
+            "sectionId": "ap-aas-ch-02-section-05",
+            "sectionHeading": "Black-Indigenous Ties, Colonization Debates, Radical Thought, and Underground Railroad",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-17",
@@ -15633,7 +16057,31 @@
         "https://www.loc.gov/collections/",
         "https://www.archives.gov/research/catalog"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "emigrationism vs. colonization",
+          "emigrationism",
+          "colonization"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-aas-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-02",
+            "chapterTitle": "Unit 2: Freedom, Enslavement, and Resistance",
+            "domainId": "freedom-enslavement-and-resistance",
+            "domain": "Unit 2: Freedom, Enslavement & Resistance",
+            "sectionId": "ap-aas-ch-02-section-05",
+            "sectionHeading": "Black-Indigenous Ties, Colonization Debates, Radical Thought, and Underground Railroad",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-18",
@@ -15649,7 +16097,29 @@
         "https://www.loc.gov/collections/",
         "https://www.archives.gov/research/catalog"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "juneteenth"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-aas-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-02",
+            "chapterTitle": "Unit 2: Freedom, Enslavement, and Resistance",
+            "domainId": "freedom-enslavement-and-resistance",
+            "domain": "Unit 2: Freedom, Enslavement & Resistance",
+            "sectionId": "ap-aas-ch-02-section-06",
+            "sectionHeading": "Art, Photography, Gendered Slave Narratives, Civil War Service, and Freedom Days",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-19",
@@ -15665,7 +16135,29 @@
         "https://www.loc.gov/collections/",
         "https://www.archives.gov/research/catalog"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "convict leasing"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-aas-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-03",
+            "chapterTitle": "Unit 3: The Practice of Freedom",
+            "domainId": "the-practice-of-freedom",
+            "domain": "Unit 3: The Practice of Freedom",
+            "sectionId": "ap-aas-ch-03-section-01",
+            "sectionHeading": "Reconstruction Amendments, Family Reunification, Freedmen's Bureau, and Labor",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-20",
@@ -15681,7 +16173,29 @@
         "https://www.loc.gov/collections/",
         "https://www.archives.gov/research/catalog"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "special field orders no. 15"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-aas-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-03",
+            "chapterTitle": "Unit 3: The Practice of Freedom",
+            "domainId": "the-practice-of-freedom",
+            "domain": "Unit 3: The Practice of Freedom",
+            "sectionId": "ap-aas-ch-03-section-01",
+            "sectionHeading": "Reconstruction Amendments, Family Reunification, Freedmen's Bureau, and Labor",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-21",
@@ -15697,7 +16211,31 @@
         "https://www.loc.gov/collections/",
         "https://www.archives.gov/research/catalog"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "red summer (1919)",
+          "red summer",
+          "1919"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-aas-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-03",
+            "chapterTitle": "Unit 3: The Practice of Freedom",
+            "domainId": "the-practice-of-freedom",
+            "domain": "Unit 3: The Practice of Freedom",
+            "sectionId": "ap-aas-ch-03-section-02",
+            "sectionHeading": "Rollback of Reconstruction, Jim Crow Disenfranchisement, and Red Summer Violence",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-22",
@@ -15713,7 +16251,29 @@
         "https://www.loc.gov/collections/",
         "https://www.archives.gov/research/catalog"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "double consciousness"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-aas-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-03",
+            "chapterTitle": "Unit 3: The Practice of Freedom",
+            "domainId": "the-practice-of-freedom",
+            "domain": "Unit 3: The Practice of Freedom",
+            "sectionId": "ap-aas-ch-03-section-03",
+            "sectionHeading": "Double Consciousness, Black Women's Uplift, and Mutual-Aid Institutions",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-23",
@@ -15729,7 +16289,29 @@
         "https://www.loc.gov/collections/",
         "https://www.archives.gov/research/catalog"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "lifting as we climb"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-aas-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-03",
+            "chapterTitle": "Unit 3: The Practice of Freedom",
+            "domainId": "the-practice-of-freedom",
+            "domain": "Unit 3: The Practice of Freedom",
+            "sectionId": "ap-aas-ch-03-section-03",
+            "sectionHeading": "Double Consciousness, Black Women's Uplift, and Mutual-Aid Institutions",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-24",
@@ -15761,7 +16343,29 @@
         "https://www.loc.gov/collections/",
         "https://www.archives.gov/research/catalog"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "new negro movement"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-aas-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-03",
+            "chapterTitle": "Unit 3: The Practice of Freedom",
+            "domainId": "the-practice-of-freedom",
+            "domain": "Unit 3: The Practice of Freedom",
+            "sectionId": "ap-aas-ch-03-section-05",
+            "sectionHeading": "New Negro Movement, Harlem Renaissance Arts, Photography, Poetry, and Performance",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-26",
@@ -15777,7 +16381,29 @@
         "https://www.loc.gov/collections/",
         "https://www.archives.gov/research/catalog"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "great migration"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-aas-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-03",
+            "chapterTitle": "Unit 3: The Practice of Freedom",
+            "domainId": "the-practice-of-freedom",
+            "domain": "Unit 3: The Practice of Freedom",
+            "sectionId": "ap-aas-ch-03-section-06",
+            "sectionHeading": "The Great Migration, Afro-Caribbean Migration, and Garvey's UNIA",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-27",
@@ -15793,7 +16419,31 @@
         "https://www.loc.gov/collections/",
         "https://www.archives.gov/research/catalog"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "unia (garveyism)",
+          "unia",
+          "garveyism"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-aas-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-03",
+            "chapterTitle": "Unit 3: The Practice of Freedom",
+            "domainId": "the-practice-of-freedom",
+            "domain": "Unit 3: The Practice of Freedom",
+            "sectionId": "ap-aas-ch-03-section-06",
+            "sectionHeading": "The Great Migration, Afro-Caribbean Migration, and Garvey's UNIA",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-28",
@@ -15810,7 +16460,29 @@
         "https://www.archives.gov/research/catalog",
         "https://openstax.org/details/books/us-history"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "negritude & negrismo"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-aas-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-04",
+            "chapterTitle": "Unit 4: Movements and Debates",
+            "domainId": "movements-and-debates",
+            "domain": "Unit 4: Movements & Debates",
+            "sectionId": "ap-aas-ch-04-section-01",
+            "sectionHeading": "Negritude, Negrismo, Anticolonial Thought, Double V Campaign, and the G.I. Bill",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-29",
@@ -15827,7 +16499,29 @@
         "https://www.archives.gov/research/catalog",
         "https://openstax.org/details/books/us-history"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "double v campaign"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-aas-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-04",
+            "chapterTitle": "Unit 4: Movements and Debates",
+            "domainId": "movements-and-debates",
+            "domain": "Unit 4: Movements & Debates",
+            "sectionId": "ap-aas-ch-04-section-01",
+            "sectionHeading": "Negritude, Negrismo, Anticolonial Thought, Double V Campaign, and the G.I. Bill",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-30",
@@ -15844,7 +16538,29 @@
         "https://www.archives.gov/research/catalog",
         "https://openstax.org/details/books/us-history"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "redlining"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-aas-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-04",
+            "chapterTitle": "Unit 4: Movements and Debates",
+            "domainId": "movements-and-debates",
+            "domain": "Unit 4: Movements & Debates",
+            "sectionId": "ap-aas-ch-04-section-02",
+            "sectionHeading": "Redlining, Housing Discrimination, and Early Civil Rights Organizations",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-31",
@@ -15861,7 +16577,29 @@
         "https://www.archives.gov/research/catalog",
         "https://openstax.org/details/books/us-history"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "group-centered leadership"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-aas-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-04",
+            "chapterTitle": "Unit 4: Movements and Debates",
+            "domainId": "movements-and-debates",
+            "domain": "Unit 4: Movements & Debates",
+            "sectionId": "ap-aas-ch-04-section-03",
+            "sectionHeading": "Black Women's Grassroots Organizing, Faith, and Soundscapes of Civil Rights",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-32",
@@ -15878,7 +16616,29 @@
         "https://www.archives.gov/research/catalog",
         "https://openstax.org/details/books/us-history"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "black panther survival programs"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-aas-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-04",
+            "chapterTitle": "Unit 4: Movements and Debates",
+            "domainId": "movements-and-debates",
+            "domain": "Unit 4: Movements & Debates",
+            "sectionId": "ap-aas-ch-04-section-04",
+            "sectionHeading": "Black Power, Black Arts, the Black Panther Party, and Afrocentricity",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-33",
@@ -15895,7 +16655,29 @@
         "https://www.archives.gov/research/catalog",
         "https://openstax.org/details/books/us-history"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "black arts movement"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-aas-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-04",
+            "chapterTitle": "Unit 4: Movements and Debates",
+            "domainId": "movements-and-debates",
+            "domain": "Unit 4: Movements & Debates",
+            "sectionId": "ap-aas-ch-04-section-04",
+            "sectionHeading": "Black Power, Black Arts, the Black Panther Party, and Afrocentricity",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-aas-glossary-34",
@@ -15946,7 +16728,29 @@
         "https://www.archives.gov/research/catalog",
         "https://openstax.org/details/books/us-history"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "afrofuturism"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-aas-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-aas-ch-04",
+            "chapterTitle": "Unit 4: Movements and Debates",
+            "domainId": "movements-and-debates",
+            "domain": "Unit 4: Movements & Debates",
+            "sectionId": "ap-aas-ch-04-section-06",
+            "sectionHeading": "Music from Spirituals to Hip-Hop, STEM Pioneers, Afrofuturism, and Global Diaspora",
+            "occurrences": 3
+          }
+        ]
+      }
     }
   ],
   "misconceptionFamilies": [

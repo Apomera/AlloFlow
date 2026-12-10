@@ -11626,7 +11626,6 @@
       "ships_sunk": "Zatopione statki",
       "naval_coordinates_work_the_same_way_as": "Współrzędne morskie działają tak samo jak matematyczne. Litera + liczba = punkt na siatce.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron jest tutaj!",
       "new_york_ny": "Nowy Jork, NY",
       "london_uk": "Londyn, WB",
       "cairo_egypt": "Kair, Egipt",

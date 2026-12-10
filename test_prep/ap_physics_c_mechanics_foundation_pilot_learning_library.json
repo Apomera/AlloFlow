@@ -5935,7 +5935,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-mechanics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Differentiate x(t)",
+            "detail": "v = dx/dt, a = dv/dt; chain rule a = v dv/dx when v(x) is known."
+          },
+          {
+            "id": "n2",
+            "label": "2. Integrate a(t) & v(t)",
+            "detail": "Always add initial v(0) and x(0); split int |v| dt at v(t) = 0 roots."
+          },
+          {
+            "id": "n3",
+            "label": "3. 2D Vector Components",
+            "detail": "Differentiate <x(t), y(t)> componentwise; check v dot a for speed change."
+          },
+          {
+            "id": "n4",
+            "label": "4. Tangential vs. Normal",
+            "detail": "Split a into a_t = d|v|/dt (parallel) and a_c = v^2/R (inward normal)."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "invert with definite integrals",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "extend to orthogonal 2D axes",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "project onto curved path basis",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 1 diagram connecting differential kinematics, chain-rule position derivatives, signed versus total-distance integrals, and 2D tangential/normal acceleration.",
+        "longDescription": "Calculus Kinematics Pipeline: Derivatives, Integrals & 2D Vectors: 1. Differentiate x(t) — v = dx/dt, a = dv/dt; chain rule a = v dv/dx when v(x) is known. 2. Integrate a(t) & v(t) — Always add initial v(0) and x(0); split int |v| dt at v(t) = 0 roots. 3. 2D Vector Components — Differentiate <x(t), y(t)> componentwise; check v dot a for speed change. 4. Tangential vs. Normal — Split a into a_t = d|v|/dt (parallel) and a_c = v^2/R (inward normal).",
+        "textEquivalent": [
+          "1. Differentiate x(t): v = dx/dt, a = dv/dt; chain rule a = v dv/dx when v(x) is known.",
+          "2. Integrate a(t) & v(t): Always add initial v(0) and x(0); split int |v| dt at v(t) = 0 roots.",
+          "3. 2D Vector Components: Differentiate <x(t), y(t)> componentwise; check v dot a for speed change.",
+          "4. Tangential vs. Normal: Split a into a_t = d|v|/dt (parallel) and a_c = v^2/R (inward normal).",
+          "1. Differentiate x(t) -> 2. Integrate a(t) & v(t): invert with definite integrals",
+          "2. Integrate a(t) & v(t) -> 3. 2D Vector Components: extend to orthogonal 2D axes",
+          "3. 2D Vector Components -> 4. Tangential vs. Normal: project onto curved path basis"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-physc-mech-diag-u2-dynamics",
@@ -5992,7 +6059,74 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Integral Center of Mass",
+            "detail": "Compute M = int lambda dx and x_cm = (1/M) int x lambda dx."
+          },
+          {
+            "id": "n2",
+            "label": "2. Coupled System FBDs",
+            "detail": "Solve system acceleration first, isolate one body for T or N; f_s <= mu_s N."
+          },
+          {
+            "id": "n3",
+            "label": "3. Separable Drag ODEs",
+            "detail": "m dv/dt = mg - bv -> v_t = mg/b and v(t) = v_t(1 - e^(-bt/m))."
+          },
+          {
+            "id": "n4",
+            "label": "4. Circular & Shell Gravity",
+            "detail": "F_rad = mv^2/r; inside uniform solid sphere g(r) = g_0(r/R), hollow shell g = 0."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "apply F_ext = M a_cm",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "add velocity-dependent drag",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "model radial central forces",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 2 diagram linking continuous center-of-mass integrals and coupled FBD dynamics to separable drag differential equations and gravitational shell theorem.",
+        "longDescription": "Newton Dynamics, Integral COM, Drag ODEs & Shell-Theorem Gravity: 1. Integral Center of Mass — Compute M = int lambda dx and x_cm = (1/M) int x lambda dx. 2. Coupled System FBDs — Solve system acceleration first, isolate one body for T or N; f_s <= mu_s N. 3. Separable Drag ODEs — m dv/dt = mg - bv -> v_t = mg/b and v(t) = v_t(1 - e^(-bt/m)). 4. Circular & Shell Gravity — F_rad = mv^2/r; inside uniform solid sphere g(r) = g_0(r/R), hollow shell g = 0.",
+        "textEquivalent": [
+          "1. Integral Center of Mass: Compute M = int lambda dx and x_cm = (1/M) int x lambda dx.",
+          "2. Coupled System FBDs: Solve system acceleration first, isolate one body for T or N; f_s <= mu_s N.",
+          "3. Separable Drag ODEs: m dv/dt = mg - bv -> v_t = mg/b and v(t) = v_t(1 - e^(-bt/m)).",
+          "4. Circular & Shell Gravity: F_rad = mv^2/r; inside uniform solid sphere g(r) = g_0(r/R), hollow shell g = 0.",
+          "1. Integral Center of Mass -> 2. Coupled System FBDs: apply F_ext = M a_cm",
+          "2. Coupled System FBDs -> 3. Separable Drag ODEs: add velocity-dependent drag",
+          "3. Separable Drag ODEs -> 4. Circular & Shell Gravity: model radial central forces"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-physc-mech-diag-u3-energy",
@@ -6049,7 +6183,74 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Variable Work Integral",
+            "detail": "W = int F(x) dx = dK; conservative forces define U(x) = -int F dx."
+          },
+          {
+            "id": "n2",
+            "label": "2. Potential Wells & Stability",
+            "detail": "F = -dU/dx; dU/dx = 0 equilibria are stable (U'' > 0) or unstable (U'' < 0)."
+          },
+          {
+            "id": "n3",
+            "label": "3. Universal & Orbital Energy",
+            "detail": "U = -GMm/r; circular orbit E = -K = U/2 = -GMm/(2r); v_esc = sqrt(2) v_circ."
+          },
+          {
+            "id": "n4",
+            "label": "4. Instantaneous Power",
+            "detail": "P = dW/dt = F dot v = dK/dt (for net force)."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "invert via F = -dU/dx",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "apply to inverse-square gravity",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "differentiate energy over time",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 3 diagram moving from variable-force work integrals through potential-energy gradients and stability curvature to orbital energy and instantaneous power.",
+        "longDescription": "Line-Integral Work, Potential Wells (F = -dU/dx) & Orbital Energy Map: 1. Variable Work Integral — W = int F(x) dx = dK; conservative forces define U(x) = -int F dx. 2. Potential Wells & Stability — F = -dU/dx; dU/dx = 0 equilibria are stable (U'' > 0) or unstable (U'' < 0). 3. Universal & Orbital Energy — U = -GMm/r; circular orbit E = -K = U/2 = -GMm/(2r); v_esc = sqrt(2) v_circ. 4. Instantaneous Power — P = dW/dt = F dot v = dK/dt (for net force).",
+        "textEquivalent": [
+          "1. Variable Work Integral: W = int F(x) dx = dK; conservative forces define U(x) = -int F dx.",
+          "2. Potential Wells & Stability: F = -dU/dx; dU/dx = 0 equilibria are stable (U'' > 0) or unstable (U'' < 0).",
+          "3. Universal & Orbital Energy: U = -GMm/r; circular orbit E = -K = U/2 = -GMm/(2r); v_esc = sqrt(2) v_circ.",
+          "4. Instantaneous Power: P = dW/dt = F dot v = dK/dt (for net force).",
+          "1. Variable Work Integral -> 2. Potential Wells & Stability: invert via F = -dU/dx",
+          "2. Potential Wells & Stability -> 3. Universal & Orbital Energy: apply to inverse-square gravity",
+          "3. Universal & Orbital Energy -> 4. Instantaneous Power: differentiate energy over time"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-physc-mech-diag-u4-momentum",
@@ -6105,7 +6306,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-mechanics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Impulse Integral",
+            "detail": "J = int F(t) dt = dp; always preserve + and - direction signs on rebound."
+          },
+          {
+            "id": "n2",
+            "label": "2. Isolated COM Motion",
+            "detail": "F_ext = 0 locks v_cm constant; lighter recoil mass takes larger K = p^2/(2m)."
+          },
+          {
+            "id": "n3",
+            "label": "3. Multi-Stage Separation",
+            "detail": "Stage 1 impact conserves p ONLY; Stage 2 swing/spring conserves mechanical E."
+          },
+          {
+            "id": "n4",
+            "label": "4. Elastic vs. Inelastic",
+            "detail": "Elastic reverses relative speed (dK = 0); inelastic sticks at v_cm (max KE lost)."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "set F_ext = 0 across system",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "isolate impact from post-swing",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "classify kinetic energy retention",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 4 diagram connecting variable-force impulse integrals and constant-v_cm isolation to multi-stage ballistic splits and elastic/inelastic collisions.",
+        "longDescription": "Calculus Impulse, COM Conservation & Elastic/Inelastic Collision Tree: 1. Impulse Integral — J = int F(t) dt = dp; always preserve + and - direction signs on rebound. 2. Isolated COM Motion — F_ext = 0 locks v_cm constant; lighter recoil mass takes larger K = p^2/(2m). 3. Multi-Stage Separation — Stage 1 impact conserves p ONLY; Stage 2 swing/spring conserves mechanical E. 4. Elastic vs. Inelastic — Elastic reverses relative speed (dK = 0); inelastic sticks at v_cm (max KE lost).",
+        "textEquivalent": [
+          "1. Impulse Integral: J = int F(t) dt = dp; always preserve + and - direction signs on rebound.",
+          "2. Isolated COM Motion: F_ext = 0 locks v_cm constant; lighter recoil mass takes larger K = p^2/(2m).",
+          "3. Multi-Stage Separation: Stage 1 impact conserves p ONLY; Stage 2 swing/spring conserves mechanical E.",
+          "4. Elastic vs. Inelastic: Elastic reverses relative speed (dK = 0); inelastic sticks at v_cm (max KE lost).",
+          "1. Impulse Integral -> 2. Isolated COM Motion: set F_ext = 0 across system",
+          "2. Isolated COM Motion -> 3. Multi-Stage Separation: isolate impact from post-swing",
+          "3. Multi-Stage Separation -> 4. Elastic vs. Inelastic: classify kinetic energy retention"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-physc-mech-diag-u5-torque",
@@ -6162,7 +6430,74 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Angular Calculus",
+            "detail": "omega = dtheta/dt, alpha = domega/dt; total rim a = sqrt((r alpha)^2 + (r w^2)^2)."
+          },
+          {
+            "id": "n2",
+            "label": "2. Vector Torque r x F",
+            "detail": "tau_z = x F_y - y F_x; pick static-equilibrium pivot at unknown hinge force."
+          },
+          {
+            "id": "n3",
+            "label": "3. Inertia & Parallel Axis",
+            "detail": "Integrate I = int r^2 dm; shift from COM ONLY via I = I_cm + M d^2."
+          },
+          {
+            "id": "n4",
+            "label": "4. Coupled tau = I alpha",
+            "detail": "Massive pulleys have T_1 != T_2 and add effective inertia I / R^2 to denominator."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "link kinematics to applied forces",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "quantify mass distribution I",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "solve tau_net = I alpha",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 5 diagram progressing from angular calculus kinematics and cross-product torque through continuous moment-of-inertia integrals to massive-pulley dynamics.",
+        "longDescription": "Rotational Dynamics: Cross-Product Torque, I = int r^2 dm & Massive Pulleys: 1. Angular Calculus — omega = dtheta/dt, alpha = domega/dt; total rim a = sqrt((r alpha)^2 + (r w^2)^2). 2. Vector Torque r x F — tau_z = x F_y - y F_x; pick static-equilibrium pivot at unknown hinge force. 3. Inertia & Parallel Axis — Integrate I = int r^2 dm; shift from COM ONLY via I = I_cm + M d^2. 4. Coupled tau = I alpha — Massive pulleys have T_1 != T_2 and add effective inertia I / R^2 to denominator.",
+        "textEquivalent": [
+          "1. Angular Calculus: omega = dtheta/dt, alpha = domega/dt; total rim a = sqrt((r alpha)^2 + (r w^2)^2).",
+          "2. Vector Torque r x F: tau_z = x F_y - y F_x; pick static-equilibrium pivot at unknown hinge force.",
+          "3. Inertia & Parallel Axis: Integrate I = int r^2 dm; shift from COM ONLY via I = I_cm + M d^2.",
+          "4. Coupled tau = I alpha: Massive pulleys have T_1 != T_2 and add effective inertia I / R^2 to denominator.",
+          "1. Angular Calculus -> 2. Vector Torque r x F: link kinematics to applied forces",
+          "2. Vector Torque r x F -> 3. Inertia & Parallel Axis: quantify mass distribution I",
+          "3. Inertia & Parallel Axis -> 4. Coupled tau = I alpha: solve tau_net = I alpha"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-physc-mech-diag-u6-rot-energy",
@@ -6219,7 +6554,74 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Rotational Energy & Work",
+            "detail": "K_rot = (1/2) I w^2; W = int tau dtheta; track COM drop L/2 on swinging rods."
+          },
+          {
+            "id": "n2",
+            "label": "2. Angular Momentum L",
+            "detail": "L = r x p + I w; hinged impacts conserve L about hinge (NOT linear p!)."
+          },
+          {
+            "id": "n3",
+            "label": "3. Pure & Slip-to-Roll",
+            "detail": "Incline a = g sin(theta)/(1 + beta); floor L conservation gives v_f = v_0/(1 + beta)."
+          },
+          {
+            "id": "n4",
+            "label": "4. Kepler Orbital Laws",
+            "detail": "Central gravity gives tau = 0 -> r_p v_p = r_a v_a and T^2 ~ a^3."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "switch to L during impacts",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "couple rotation and translation",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "apply central-force L conservation",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 6 diagram linking rotational kinetic energy and variable torque work through pivoted angular momentum conservation to rolling inclines and Kepler orbits.",
+        "longDescription": "Rotational Energy, Pivoted L Conservation, Rolling & Kepler Orbits: 1. Rotational Energy & Work — K_rot = (1/2) I w^2; W = int tau dtheta; track COM drop L/2 on swinging rods. 2. Angular Momentum L — L = r x p + I w; hinged impacts conserve L about hinge (NOT linear p!). 3. Pure & Slip-to-Roll — Incline a = g sin(theta)/(1 + beta); floor L conservation gives v_f = v_0/(1 + beta). 4. Kepler Orbital Laws — Central gravity gives tau = 0 -> r_p v_p = r_a v_a and T^2 ~ a^3.",
+        "textEquivalent": [
+          "1. Rotational Energy & Work: K_rot = (1/2) I w^2; W = int tau dtheta; track COM drop L/2 on swinging rods.",
+          "2. Angular Momentum L: L = r x p + I w; hinged impacts conserve L about hinge (NOT linear p!).",
+          "3. Pure & Slip-to-Roll: Incline a = g sin(theta)/(1 + beta); floor L conservation gives v_f = v_0/(1 + beta).",
+          "4. Kepler Orbital Laws: Central gravity gives tau = 0 -> r_p v_p = r_a v_a and T^2 ~ a^3.",
+          "1. Rotational Energy & Work -> 2. Angular Momentum L: switch to L during impacts",
+          "2. Angular Momentum L -> 3. Pure & Slip-to-Roll: couple rotation and translation",
+          "3. Pure & Slip-to-Roll -> 4. Kepler Orbital Laws: apply central-force L conservation"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-physc-mech-diag-u7-shm",
@@ -6275,7 +6677,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-mechanics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. SHM Differential Eq",
+            "detail": "Match d^2q/dt^2 = -omega^2 q -> T = 2 pi / omega (independent of amplitude A)."
+          },
+          {
+            "id": "n2",
+            "label": "2. Springs & Torsion",
+            "detail": "Vertical spring keeps exact T = 2 pi sqrt(m/k); torsion T = 2 pi sqrt(I/kappa)."
+          },
+          {
+            "id": "n3",
+            "label": "3. Phase & Energy Split",
+            "detail": "v_max = A w, a_max = A w^2; U/E = (x/A)^2 so K = U at A/sqrt(2)."
+          },
+          {
+            "id": "n4",
+            "label": "4. Physical Pendulum",
+            "detail": "Linearize sin(theta) ~ theta -> T = 2 pi sqrt(I_pivot / (M g d)), L_eff = I/(Md)."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "identify restoring stiffness",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "track sinusoidal energy trade",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "linearize rotational gravity torque",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node Unit 7 diagram connecting the SHM differential equation and phase kinematics through quadratic energy partitioning to linearized physical pendulums.",
+        "longDescription": "Simple Harmonic Motion ODE, Energy Split & Physical Pendulum Linearization: 1. SHM Differential Eq — Match d^2q/dt^2 = -omega^2 q -> T = 2 pi / omega (independent of amplitude A). 2. Springs & Torsion — Vertical spring keeps exact T = 2 pi sqrt(m/k); torsion T = 2 pi sqrt(I/kappa). 3. Phase & Energy Split — v_max = A w, a_max = A w^2; U/E = (x/A)^2 so K = U at A/sqrt(2). 4. Physical Pendulum — Linearize sin(theta) ~ theta -> T = 2 pi sqrt(I_pivot / (M g d)), L_eff = I/(Md).",
+        "textEquivalent": [
+          "1. SHM Differential Eq: Match d^2q/dt^2 = -omega^2 q -> T = 2 pi / omega (independent of amplitude A).",
+          "2. Springs & Torsion: Vertical spring keeps exact T = 2 pi sqrt(m/k); torsion T = 2 pi sqrt(I/kappa).",
+          "3. Phase & Energy Split: v_max = A w, a_max = A w^2; U/E = (x/A)^2 so K = U at A/sqrt(2).",
+          "4. Physical Pendulum: Linearize sin(theta) ~ theta -> T = 2 pi sqrt(I_pivot / (M g d)), L_eff = I/(Md).",
+          "1. SHM Differential Eq -> 2. Springs & Torsion: identify restoring stiffness",
+          "2. Springs & Torsion -> 3. Phase & Energy Split: track sinusoidal energy trade",
+          "3. Phase & Energy Split -> 4. Physical Pendulum: linearize rotational gravity torque"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     }
   ],
   "diagramPlacements": [
@@ -6507,7 +6976,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-mechanics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "chain-rule acceleration (v dv/dx)",
+          "chain-rule acceleration",
+          "v dv/dx"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-physc-mech-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-01",
+            "chapterTitle": "Unit 1: Kinematics",
+            "domainId": "kinematics",
+            "sectionId": "ap-physc-mech-ch-01-sec-01",
+            "sectionHeading": "Differential Calculus of 1D Motion: Position, Velocity, Acceleration, and Chain Rule",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-02",
@@ -6519,7 +7011,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-mechanics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "total distance traveled"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-physc-mech-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-01",
+            "chapterTitle": "Unit 1: Kinematics",
+            "domainId": "kinematics",
+            "sectionId": "ap-physc-mech-ch-01-sec-02",
+            "sectionHeading": "Integral Calculus of Motion: Signed Displacement, Total Distance, and Graph Areas",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-03",
@@ -6531,7 +7044,38 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-mechanics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tangential acceleration (a_t)",
+          "tangential acceleration"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-physc-mech-ch-01",
+          "ap-physc-mech-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-01",
+            "chapterTitle": "Unit 1: Kinematics",
+            "domainId": "kinematics",
+            "sectionId": "ap-physc-mech-ch-01-sec-03",
+            "sectionHeading": "2D Parametric Vector Kinematics, Projectiles, and Relative Reference Frames",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-physc-mech-ch-05",
+            "chapterTitle": "Unit 5: Torque and Rotational Dynamics",
+            "domainId": "torque-and-rotational-dynamics",
+            "sectionId": "ap-physc-mech-ch-05-sec-01",
+            "sectionHeading": "Calculus Rotational Kinematics and Linear-Angular Coupling",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-04",
@@ -6543,7 +7087,38 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-mechanics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "centripetal acceleration (a_c)",
+          "centripetal acceleration"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-physc-mech-ch-01",
+          "ap-physc-mech-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-01",
+            "chapterTitle": "Unit 1: Kinematics",
+            "domainId": "kinematics",
+            "sectionId": "ap-physc-mech-ch-01-sec-03",
+            "sectionHeading": "2D Parametric Vector Kinematics, Projectiles, and Relative Reference Frames",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-physc-mech-ch-05",
+            "chapterTitle": "Unit 5: Torque and Rotational Dynamics",
+            "domainId": "torque-and-rotational-dynamics",
+            "sectionId": "ap-physc-mech-ch-05-sec-01",
+            "sectionHeading": "Calculus Rotational Kinematics and Linear-Angular Coupling",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-05",
@@ -6556,7 +7131,28 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "integral center of mass"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-physc-mech-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-02",
+            "chapterTitle": "Unit 2: Force and Translational Dynamics",
+            "domainId": "force-and-translational-dynamics",
+            "sectionId": "ap-physc-mech-ch-02-sec-01",
+            "sectionHeading": "Systems, Integral Center of Mass, and Newton First and Third Laws",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-06",
@@ -6569,7 +7165,81 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "linear drag time constant (tau)",
+          "linear drag time constant",
+          "tau"
+        ],
+        "occurrenceCount": 19,
+        "chapterIds": [
+          "ap-physc-mech-ch-02",
+          "ap-physc-mech-ch-05",
+          "ap-physc-mech-ch-06",
+          "ap-physc-mech-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-02",
+            "chapterTitle": "Unit 2: Force and Translational Dynamics",
+            "domainId": "force-and-translational-dynamics",
+            "sectionId": "ap-physc-mech-ch-02-sec-03",
+            "sectionHeading": "Resistive Drag Differential Equations, Circular Dynamics, and Shell-Theorem Gravitation",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-physc-mech-ch-05",
+            "chapterTitle": "Unit 5: Torque and Rotational Dynamics",
+            "domainId": "torque-and-rotational-dynamics",
+            "sectionId": "ap-physc-mech-ch-05-sec-02",
+            "sectionHeading": "Vector Torque (r x F), Continuous Moment of Inertia Integrals, and Parallel-Axis Theorem",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-physc-mech-ch-05",
+            "chapterTitle": "Unit 5: Torque and Rotational Dynamics",
+            "domainId": "torque-and-rotational-dynamics",
+            "sectionId": "ap-physc-mech-ch-05-sec-03",
+            "sectionHeading": "Static Rotational Equilibrium and Newton Second Law for Rotation (tau = I alpha)",
+            "occurrences": 6
+          },
+          {
+            "chapterId": "ap-physc-mech-ch-06",
+            "chapterTitle": "Unit 6: Energy and Momentum of Rotating Systems",
+            "domainId": "energy-and-momentum-of-rotating-systems",
+            "sectionId": "ap-physc-mech-ch-06-sec-01",
+            "sectionHeading": "Rotational Kinetic Energy, Variable Torque Work, and Rotational Power",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "ap-physc-mech-ch-06",
+            "chapterTitle": "Unit 6: Energy and Momentum of Rotating Systems",
+            "domainId": "energy-and-momentum-of-rotating-systems",
+            "sectionId": "ap-physc-mech-ch-06-sec-02",
+            "sectionHeading": "Angular Momentum (r x p and I omega), Angular Impulse, and Rotational Collisions",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "ap-physc-mech-ch-07",
+            "chapterTitle": "Unit 7: Oscillations",
+            "domainId": "oscillations",
+            "sectionId": "ap-physc-mech-ch-07-sec-01",
+            "sectionHeading": "The SHM Differential Equation, Mass-Spring Oscillators, and Torsion Pendulums",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-physc-mech-ch-07",
+            "chapterTitle": "Unit 7: Oscillations",
+            "domainId": "oscillations",
+            "sectionId": "ap-physc-mech-ch-07-sec-03",
+            "sectionHeading": "Simple Pendulums and Physical Pendulums (Small-Angle Linearization)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-07",
@@ -6582,7 +7252,29 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "terminal velocity (v_t)",
+          "terminal velocity"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-physc-mech-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-02",
+            "chapterTitle": "Unit 2: Force and Translational Dynamics",
+            "domainId": "force-and-translational-dynamics",
+            "sectionId": "ap-physc-mech-ch-02-sec-03",
+            "sectionHeading": "Resistive Drag Differential Equations, Circular Dynamics, and Shell-Theorem Gravitation",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-08",
@@ -6595,7 +7287,28 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "newton shell theorem"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-physc-mech-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-02",
+            "chapterTitle": "Unit 2: Force and Translational Dynamics",
+            "domainId": "force-and-translational-dynamics",
+            "sectionId": "ap-physc-mech-ch-02-sec-03",
+            "sectionHeading": "Resistive Drag Differential Equations, Circular Dynamics, and Shell-Theorem Gravitation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-09",
@@ -6621,7 +7334,28 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "stable equilibrium"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-physc-mech-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-03",
+            "chapterTitle": "Unit 3: Work, Energy, and Power",
+            "domainId": "work-energy-and-power",
+            "sectionId": "ap-physc-mech-ch-03-sec-02",
+            "sectionHeading": "Potential Energy Curves, Force Gradient F = -dU/dx, and Equilibrium Stability",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-11",
@@ -6634,7 +7368,28 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "escape velocity"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-physc-mech-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-03",
+            "chapterTitle": "Unit 3: Work, Energy, and Power",
+            "domainId": "work-energy-and-power",
+            "sectionId": "ap-physc-mech-ch-03-sec-03",
+            "sectionHeading": "Conservation of Mechanical Energy, Universal Gravitational Potential, and Power",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-12",
@@ -6647,7 +7402,28 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "instantaneous mechanical power"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-physc-mech-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-03",
+            "chapterTitle": "Unit 3: Work, Energy, and Power",
+            "domainId": "work-energy-and-power",
+            "sectionId": "ap-physc-mech-ch-03-sec-03",
+            "sectionHeading": "Conservation of Mechanical Energy, Universal Gravitational Potential, and Power",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-13",
@@ -6659,7 +7435,29 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-mechanics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "calculus impulse (j)",
+          "calculus impulse"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-physc-mech-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-04",
+            "chapterTitle": "Unit 4: Linear Momentum",
+            "domainId": "linear-momentum",
+            "sectionId": "ap-physc-mech-ch-04-sec-01",
+            "sectionHeading": "Linear Momentum, Center-of-Mass Velocity, and Variable-Force Impulse Integrals",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-14",
@@ -6671,7 +7469,29 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-mechanics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "center-of-mass velocity (v_cm)",
+          "center-of-mass velocity"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-physc-mech-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-04",
+            "chapterTitle": "Unit 4: Linear Momentum",
+            "domainId": "linear-momentum",
+            "sectionId": "ap-physc-mech-ch-04-sec-01",
+            "sectionHeading": "Linear Momentum, Center-of-Mass Velocity, and Variable-Force Impulse Integrals",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-15",
@@ -6683,7 +7503,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-mechanics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "elastic collision"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-physc-mech-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-04",
+            "chapterTitle": "Unit 4: Linear Momentum",
+            "domainId": "linear-momentum",
+            "sectionId": "ap-physc-mech-ch-04-sec-03",
+            "sectionHeading": "1D and 2D Elastic and Inelastic Collisions",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-16",
@@ -6695,7 +7536,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-mechanics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "perfectly inelastic collision"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-physc-mech-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-04",
+            "chapterTitle": "Unit 4: Linear Momentum",
+            "domainId": "linear-momentum",
+            "sectionId": "ap-physc-mech-ch-04-sec-03",
+            "sectionHeading": "1D and 2D Elastic and Inelastic Collisions",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-17",
@@ -6708,7 +7570,30 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "vector torque (r x f)",
+          "vector torque",
+          "r x f"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-physc-mech-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-05",
+            "chapterTitle": "Unit 5: Torque and Rotational Dynamics",
+            "domainId": "torque-and-rotational-dynamics",
+            "sectionId": "ap-physc-mech-ch-05-sec-02",
+            "sectionHeading": "Vector Torque (r x F), Continuous Moment of Inertia Integrals, and Parallel-Axis Theorem",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-18",
@@ -6734,7 +7619,28 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "parallel-axis theorem"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-physc-mech-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-05",
+            "chapterTitle": "Unit 5: Torque and Rotational Dynamics",
+            "domainId": "torque-and-rotational-dynamics",
+            "sectionId": "ap-physc-mech-ch-05-sec-02",
+            "sectionHeading": "Vector Torque (r x F), Continuous Moment of Inertia Integrals, and Parallel-Axis Theorem",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-20",
@@ -6760,7 +7666,30 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "particle angular momentum (r x p)",
+          "particle angular momentum",
+          "r x p"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-physc-mech-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-06",
+            "chapterTitle": "Unit 6: Energy and Momentum of Rotating Systems",
+            "domainId": "energy-and-momentum-of-rotating-systems",
+            "sectionId": "ap-physc-mech-ch-06-sec-02",
+            "sectionHeading": "Angular Momentum (r x p and I omega), Angular Impulse, and Rotational Collisions",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-22",
@@ -6773,7 +7702,28 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rolling without slipping"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-physc-mech-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-06",
+            "chapterTitle": "Unit 6: Energy and Momentum of Rotating Systems",
+            "domainId": "energy-and-momentum-of-rotating-systems",
+            "sectionId": "ap-physc-mech-ch-06-sec-03",
+            "sectionHeading": "Rolling Without Slipping, Slipping-to-Rolling Transitions, and Kepler Orbital Laws",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-23",
@@ -6786,7 +7736,28 @@
         "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "slipping-to-rolling transition"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-physc-mech-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-06",
+            "chapterTitle": "Unit 6: Energy and Momentum of Rotating Systems",
+            "domainId": "energy-and-momentum-of-rotating-systems",
+            "sectionId": "ap-physc-mech-ch-06-sec-03",
+            "sectionHeading": "Rolling Without Slipping, Slipping-to-Rolling Transitions, and Kepler Orbital Laws",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-24",
@@ -6811,7 +7782,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-mechanics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "shm differential equation"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-physc-mech-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-07",
+            "chapterTitle": "Unit 7: Oscillations",
+            "domainId": "oscillations",
+            "sectionId": "ap-physc-mech-ch-07-sec-01",
+            "sectionHeading": "The SHM Differential Equation, Mass-Spring Oscillators, and Torsion Pendulums",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-26",
@@ -6823,7 +7815,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-mechanics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "torsion pendulum"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-physc-mech-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-07",
+            "chapterTitle": "Unit 7: Oscillations",
+            "domainId": "oscillations",
+            "sectionId": "ap-physc-mech-ch-07-sec-01",
+            "sectionHeading": "The SHM Differential Equation, Mass-Spring Oscillators, and Torsion Pendulums",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-27",
@@ -6835,7 +7848,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-mechanics-course-and-exam-description.pdf",
         "https://openstax.org/details/books/university-physics-volume-1",
         "https://www.nist.gov/pml"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "physical pendulum"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-physc-mech-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-physc-mech-ch-07",
+            "chapterTitle": "Unit 7: Oscillations",
+            "domainId": "oscillations",
+            "sectionId": "ap-physc-mech-ch-07-sec-03",
+            "sectionHeading": "Simple Pendulums and Physical Pendulums (Small-Angle Linearization)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-physc-mech-gloss-28",

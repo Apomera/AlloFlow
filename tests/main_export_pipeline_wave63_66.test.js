@@ -16,6 +16,7 @@ import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -301,7 +302,7 @@ describe('Wave 63 — Student Analytics direct CSV formula neutralization & RFC 
     const clsEnv = makeCsvCaptureEnv();
     const handleExportCSV = new Function(
       'importedStudents', 't', '_acLocalDate', 'Blob', 'URL', 'document',
-      csvCellFn + '\n' + sliceBetween(src, '    const handleExportCSV = () => {', '    const classSummary =') + '\nreturn handleExportCSV;'
+      csvCellFn + '\n' + sliceBetween(src, '  function saHasQuizData(stats) {', '  function saEscapeReportText(value) {') + sliceBetween(src, '    const handleExportCSV = () => {', '    const classSummary =') + '\nreturn handleExportCSV;'
     )(
       [{
         name: '=1+1, "Alice"',
@@ -624,7 +625,7 @@ describe('Wave 66 — StudyTimerModal, HintsModal & VisualSupportsModal isolatio
       'view_visual_supports_modal_module.js',
     ]) {
       const rootHash = sha256(resolve(ROOT, mod));
-      for (const dir of ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']) {
+      for (const dir of presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'])) {
         expect(sha256(resolve(ROOT, dir, mod)), `${dir}/${mod}`).toBe(rootHash);
       }
     }

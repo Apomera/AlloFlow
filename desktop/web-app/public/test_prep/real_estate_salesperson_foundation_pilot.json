@@ -4323,10 +4323,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A rectangular commercial parcel measures 165 feet of street frontage by 264 feet deep. Exactly how many acres does this parcel contain?",
       "choices": [
-        "1.00 acre (43,560 sq ft)",
-        "0.50 acre (21,780 sq ft)",
-        "2.00 acres (87,120 sq ft)",
-        "1.50 acres (65,340 sq ft)"
+        "1.00 acre",
+        "0.50 acre",
+        "2.00 acres",
+        "1.50 acres"
       ],
       "answerIndex": 0,
       "rationale": "Multiply parcel length by width: 165 ft x 264 ft = 43,560 sq ft. Divide by 43,560 sq ft per acre to equal exactly 1.00 full acre.",
@@ -4479,10 +4479,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Under the Government Rectangular Survey System, how many acres are in the W 1/2 of the NE 1/4 of the SE 1/4 of Section 10?",
       "choices": [
-        "40 acres (omitting last half)",
+        "40 acres",
         "20 acres",
-        "80 acres (single division error)",
-        "10 acres (extra halving error)"
+        "80 acres",
+        "10 acres"
       ],
       "answerIndex": 1,
       "rationale": "Start with 640 acres per section and divide backwards through each fraction: 640 / 4 (SE 1/4) = 160; 160 / 4 (NE 1/4) = 40; 40 / 2 (W 1/2) = 20 acres.",
@@ -4947,10 +4947,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A retail highway lot is priced at $900 per front foot. The lot measures 140 feet of highway frontage by 250 feet deep. What is the asking price?",
       "choices": [
-        "$225,000 (multiplying depth x $900)",
-        "$126,000 (140 front ft x $900)",
-        "$351,000 (front plus depth x $900)",
-        "$35,000 (raw sq footage error)"
+        "$225,000",
+        "$126,000",
+        "$351,000",
+        "$35,000"
       ],
       "answerIndex": 1,
       "rationale": "Front-foot pricing multiplies strictly by the street/water frontage dimension (always listed first in lot dimensions): 140 front ft x $900 = $126,000.",
@@ -5025,10 +5025,10 @@
       "cognitiveProcess": "understand",
       "prompt": "In the Government Rectangular Survey System, which numbered section inside every 36-section Township was historically reserved to fund public schools?",
       "choices": [
-        "Section 1 (northeast corner only)",
-        "Section 36 (southeast corner only)",
-        "Section 6 (northwest corner only)",
-        "Section 16 (school reserve section)"
+        "Section 1",
+        "Section 36",
+        "Section 6",
+        "Section 16"
       ],
       "answerIndex": 3,
       "rationale": "Under the Land Ordinance of 1785, Section 16 near the center of every 36-section township was historically set aside to support public education.",
@@ -5650,9 +5650,9 @@
       "prompt": "In a Sales Comparison appraisal, Comparable A sold for $425,000. Comparable A has a $14,000 finished basement the subject LACKS, and lacks a $9,000 3-car garage the subject HAS. What is Comparable A’s adjusted price?",
       "choices": [
         "$420,000 adjusted comparable price",
-        "$430,000 (reversed CBS/CIA signs)",
-        "$448,000 (added both adjustments)",
-        "$402,000 (subtracted both items)"
+        "$430,000",
+        "$448,000",
+        "$402,000"
       ],
       "answerIndex": 0,
       "rationale": "Apply CBS/CIA strictly to Comparable A: superior basement -> subtract $14,000; inferior missing garage -> add $9,000. Adjusted price = $425,000 - $14,000 + $9,000 = $420,000.",
@@ -8278,10 +8278,10 @@
       "cognitiveProcess": "apply",
       "prompt": "An ARM starts at 5.25% with a 2/6 rate cap structure (2% periodic annual cap, 6% lifetime cap). Even if the Index + Margin spikes to 8.00% at the Year 1 adjustment, what is the MAXIMUM rate the lender may charge in Year 1?",
       "choices": [
-        "8.00% (ignoring periodic annual cap)",
-        "11.25% (applying lifetime cap Year 1)",
-        "6.25% (assuming a 1.00% cap limit)",
-        "7.25% (5.25% + 2.00% annual cap)"
+        "8.00%",
+        "11.25%",
+        "6.25%",
+        "7.25%"
       ],
       "answerIndex": 3,
       "rationale": "The periodic annual cap limits any single adjustment increase to 2.00%: 5.25% + 2.00% = 7.25% maximum in Year 1 (lifetime ceiling = 5.25% + 6.00% = 11.25%).",
@@ -9808,9 +9808,9 @@
       "cognitiveProcess": "understand",
       "prompt": "What is the MAXIMUM excess reserve cushion a mortgage servicer may hold in a borrower’s property-tax and insurance escrow impound account under RESPA?",
       "choices": [
-        "6 months (half of annual escrow bills)",
-        "12 months (one full extra tax year)",
-        "2 months (1/6 of annual escrow bills)",
+        "6 months",
+        "12 months",
+        "2 months",
         "Zero cushion allowed under federal law"
       ],
       "answerIndex": 2,
@@ -10573,10 +10573,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A buyer purchases a $360,000 residence with an 80% LTV mortgage ($288,000 loan) and pays 2.0 discount points plus a 1.0% loan origination fee. What is the combined cost of points and origination fee?",
       "choices": [
-        "$10,800 (3% of $360,000 price)",
-        "$5,760 (discount points only)",
-        "$2,880 (origination fee only)",
-        "$8,640 (3% of $288,000 loan)"
+        "$10,800",
+        "$5,760",
+        "$2,880",
+        "$8,640"
       ],
       "answerIndex": 3,
       "rationale": "Both discount points and loan origination fees are calculated strictly as percentages of the LOAN AMOUNT: (2% + 1%) = 3% x $288,000 = $8,640.",
@@ -11168,10 +11168,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Using the standard rule of thumb that 1 discount point boosts the lender’s yield by approximately 1/8% (0.125%), how many discount points are typically charged to raise lender yield by 0.50% (1/2%)?",
       "choices": [
-        "4 discount points (4 x 0.125%)",
-        "2 discount points (only 0.25%)",
-        "8 discount points (full 1.00%)",
-        "1 discount point (only 0.125%)"
+        "4 discount points",
+        "2 discount points",
+        "8 discount points",
+        "1 discount point"
       ],
       "answerIndex": 0,
       "rationale": "Each discount point raises lender yield by roughly 1/8% (0.125%): divide the 0.50% target increase by 0.125% per point to require 4 discount points.",
@@ -11253,10 +11253,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A borrower’s annual simple interest on an interest-only straight loan is $18,000 at an annual rate of 7.5%. What is the principal loan balance?",
       "choices": [
-        "$135,000 (multiplying wrongly)",
-        "$200,000 (assuming 9.0% rate)",
+        "$135,000",
+        "$200,000",
         "$240,000 loan principal balance",
-        "$300,000 (assuming 6.0% rate)"
+        "$300,000"
       ],
       "answerIndex": 2,
       "rationale": "Rearrange the simple annual interest formula to Principal = Annual Interest / Annual Rate: $18,000 / 0.075 = $240,000 original loan principal.",
@@ -24598,9 +24598,9 @@
       "cognitiveProcess": "apply",
       "prompt": "A strip shopping center produces $144,000 in annual Net Operating Income (NOI) and is valued using an 8.0% market capitalization rate. If market cap rates tighten (drop) to 6.0% while NOI stays $144,000, how much does the building’s value change?",
       "choices": [
-        "Drops by $600,000 ($2.4M -> $1.8M)",
-        "Drops by $288,000 (multiplying rate)",
-        "Rises by $600,000 ($1.8M -> $2.4M)",
+        "Drops by $600,000",
+        "Drops by $288,000",
+        "Rises by $600,000",
         "Stays unchanged at $1,800,000"
       ],
       "answerIndex": 2,
@@ -25193,10 +25193,10 @@
       "cognitiveProcess": "apply",
       "prompt": "An investor buys a residential rental fourplex for $660,000, of which $110,000 is allocated to land and $550,000 to the building improvements. Using IRS 27.5-year residential straight-line depreciation, what is the annual depreciation deduction?",
       "choices": [
-        "$24,000 (depreciated land too — illegal)",
-        "$20,000 annual depreciation ($550k / 27.5)",
-        "$14,103 (used 39-yr commercial life)",
-        "$5,500 (used 100-year schedule)"
+        "$24,000",
+        "$20,000 annual depreciation",
+        "$14,103",
+        "$5,500"
       ],
       "answerIndex": 1,
       "rationale": "NEVER depreciate land! Divide building improvement basis ($550,000) by 27.5 years (IRS residential rental recovery period): $550,000 / 27.5 = $20,000/year.",
@@ -25278,10 +25278,10 @@
       "cognitiveProcess": "apply",
       "prompt": "An investor purchases a commercial retail plaza for $1,180,000 ($400,000 land; $780,000 building improvements). Using IRS 39-year commercial straight-line depreciation, what is the annual tax depreciation deduction?",
       "choices": [
-        "$28,364 (used 27.5-yr residential life)",
-        "$30,256 (depreciated land illegally)",
-        "$10,000 (half-year flat guess)",
-        "$20,000 annual depreciation ($780k / 39)"
+        "$28,364",
+        "$30,256",
+        "$10,000",
+        "$20,000 annual depreciation"
       ],
       "answerIndex": 3,
       "rationale": "Divide commercial building improvement basis ($780,000, excluding $400,000 land) by the IRS 39-year nonresidential recovery period: $780,000 / 39 = $20,000/year.",

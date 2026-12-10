@@ -396,11 +396,11 @@ const APES_DEEPENING_U6_U9 = [
   {
     unit: 7, topicId: '7.8', practiceId: 'SP6', cognitiveProcess: 'calculate', difficulty: 'foundational',
     prompt: 'Installing a vegetated highway sound barrier reduces neighborhood noise from 75 decibels (dB) down to 55 dB. By what factor did sound intensity decrease?',
-    answer: '100 times lower sound intensity (a 20-dB logarithmic drop).',
+    answer: '100 times lower sound intensity.',
     distractors: [
-      '20 times lower sound intensity (subtracting 55 from 75 linearly).',
-      '2 times lower sound intensity (dividing 20 dB by 10 linearly).',
-      '1,000 times lower sound intensity (a 30-dB logarithmic drop).',
+      '20 times lower sound intensity.',
+      '2 times lower sound intensity.',
+      '1,000 times lower sound intensity.',
     ],
     rationale: 'Each 10-decibel change changes sound intensity by a factor of 10: a 20-dB drop (75 -> 55 dB) equals 10^(20/10) = 10² = 100-fold reduction in acoustic intensity.',
     wrongReasons: [

@@ -35,7 +35,7 @@ function _alloParsePreviewMarkdown(text) {
         }
         return rendered;
     };
-    const lines = String(text).replace(/\\n(?![a-zA-Z])/g, '\n').replace(/\r\n?/g, '\n').split('\n');
+    const lines = String(text).replace(/\\n(?![a-z])/g, '\n').replace(/\r\n?/g, '\n').split('\n');
     let html = '';
     const lists = [];
     const closeList = () => {
@@ -535,6 +535,14 @@ function _alloTaggedPdfDeliveryVerdict(result) {
   }
   var ocrLayer = _alloOcrTextLayerVerdict(result);
   if (!ocrLayer.ok) return ocrLayer;
+  // (2026-12-10) Last, so this code means every other check passed: a passage is read aloud in other words than the page prints.
+  if (typesetSummary && typesetSummary.wordingCheckFailed === true) return { ok: false, code: 'wording-unchecked', reason: 'the check that the read-aloud text matches the printed page could not finish' };
+  var wording = typesetSummary && Array.isArray(typesetSummary.wordingDifferences) ? typesetSummary.wordingDifferences : [];
+  if (wording.length) {
+    var wordingTotal = Math.max(wording.length, Number(typesetSummary.wordingDifferenceCount) || 0);
+    return { ok: false, code: 'wording-differs', reason: wordingTotal + (wordingTotal === 1 ? ' passage is' : ' passages are') + ' worded differently from the printed page: '
+      + wording.slice(0, 3).map(function (w) { return w.printed ? (w.page ? 'page ' + w.page + ' ' : '') + 'prints "' + w.printed + '", read aloud as "' + w.spoken + '"' : 'added, printed on no page: "' + w.spoken + '"'; }).join('; ') + (wordingTotal > 3 ? '; and ' + (wordingTotal - 3) + ' more' : '') };
+  }
   return { ok: true, code: 'verified', reason: '' };
 }
 
@@ -981,7 +989,7 @@ var ALLO_INTERACTIVE_OBJECT_PROFILES = {
   'alignment-report': { label: 'Alignment Report', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'audit-report', notes: 'Exports as a standards-alignment report.' },
   'udl-advice': { label: 'UDL Strategies', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'strategy-list', notes: 'Exports as teacher/student strategy guidance depending on toggles.' },
   'fluency-record': { label: 'Fluency Record', status: 'ready', html: 'interactive', canExportHtml: true, canExportIms: true, interactiveHtml: true, tracking: 'none', fallback: 'metrics-report', notes: 'Exports fluency metrics and optional offline audio playback when the recording is present.' },
-  adventure: { label: 'Adventure', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'storybook-export', notes: 'Use the dedicated storybook export until adventure scenes can be packaged as a resource object.' },
+  adventure: { label: 'Adventure', status: 'partial', html: 'snapshot', canExportHtml: true, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'portfolio-snapshot', notes: 'HTML exports a static portfolio of the story and recorded decisions; the adventure itself is not playable offline. An adventure with nothing recorded is left out.' },
   persona: { label: 'Persona Chat', status: 'unsupported', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'live-runtime', fallback: 'transcript-snapshot-needed', notes: 'Live chat needs a model/session runtime; export should use a transcript snapshot once implemented.' },
   'word-sounds': { label: 'Word Sounds Studio', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'activity-worksheet', notes: 'Exports as a printable Word Sounds activity worksheet with student workspace and a teacher-only answer key.' },
   'storyforge-config': { label: 'StoryForge Assignment', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'studio-adapter-needed', notes: 'StoryForge packages need a separate object adapter.' },
@@ -3933,7 +3941,11 @@ var _cleanScannedOcrText = function (s) {
     var prev = i > 0 ? _lines[i - 1] : '';
     var next = i < _lines.length - 1 ? _lines[i + 1] : '';
     var interposedInHyphenSplit = /\p{L}-\s*$/u.test(prev) && /^\s*\p{L}/u.test(next);
-    var isolatedFolio = (i === 0 || prev.trim() === '') && (i === _lines.length - 1 || next.trim() === '');
+    // (2026-12-10) A bare four-digit year standing alone is content (a form's tax year, a report's date), and
+    // in a Vision transcript every paragraph is blank-isolated, so the rule below took it for a page number
+    // and removed it from the ground text with no record (1954 Form 1040 scan lost its "1954").
+    var yearLike = /^\s*(?:1[5-9]\d\d|20\d\d)\s*$/.test(line);
+    var isolatedFolio = !yearLike && (i === 0 || prev.trim() === '') && (i === _lines.length - 1 || next.trim() === '');
     return !(interposedInHyphenSplit || isolatedFolio); // strip only a true folio; keep data values between content
   }).join('\n');
   // 2. rejoin end-of-line/page hyphenation: letter + regular hyphen + whitespace + letter → one word.
@@ -4107,6 +4119,10 @@ var _collapseAdjacentDupes = function (text, refText) {
   // guard. An unusable ref drops to the conservative no-ref mode below.
   if (ref.length < s.replace(/\s+/g, ' ').length * 0.5) ref = '';
   var out = s.replace(/(^|\s)(\S{3,})(\s+)(\2)(?=\s|$)/g, function (m, pre, tok) {
+    // (2026-12-10) A token with no letter or digit is a blank-field rule or a leader ("____________"), not a
+    // word echo. A form prints several in a row on purpose, and the other engine never reads them the same
+    // way, so the reference test always called them echoes (1954 Form 1040 scan: four blanks became two).
+    if (!/[\p{L}\p{N}]/u.test(tok)) return m;
     var t = tok.toLowerCase();
     var legit = ref ? (ref.indexOf(t + ' ' + t) !== -1) : !/[.!?,;:]$/.test(tok);
     if (legit) return m;
@@ -4496,16 +4512,159 @@ var _alloValueEvidence = function (vals) {
 // is never covered. pages: [{ pageNum, text }] (the ground-truth page map).
 var _alloFolioNumbers = function (pages) {
   if (!Array.isArray(pages)) return '';
-  var out = [];
+  var rows = [];
   pages.forEach(function (pg) {
     var num = pg && Number(pg.pageNum);
     if (!Number.isInteger(num) || num < 1) return;
     var w = String((pg && pg.text) || '').trim().split(/\s+/).filter(Boolean)
       .map(function (t) { return t.replace(/^[|(\-\u2013\u2014]+|[|)\-\u2013\u2014.]+$/g, ''); });
-    var edge = w.slice(0, 3).concat(w.length > 3 ? w.slice(-3) : []);
-    if (edge.indexOf(String(num)) !== -1) out.push(String(num));
+    rows.push({ num: num, edge: w.slice(0, 3).concat(w.length > 3 ? w.slice(-3) : []), ends: w.length ? [w[w.length - 1], w[0]] : [] });
+  });
+  // (2026-12-09) The printed number may run a constant step from the physical page: an unnumbered cover prints "10" on
+  // page 11 (Rowe handbook: 10-14 read as changed numbers, PDF withheld). The step needs the page's very last word, or
+  // its very first, to be that number on 60% of the pages (3+), as in the connector's word check; 0 wins a tie.
+  var step = 0, stepEnd = -1;
+  [0, 1].forEach(function (end) {
+    if (stepEnd !== -1) return;
+    var pairs = rows.filter(function (r) { return /^\d{1,4}$/.test(r.ends[end] || ''); }).map(function (r) { return [Number(r.ends[end]), r.num]; });
+    var found = _alloPageNumberStep(pairs, rows.length);
+    if (found) { step = found; stepEnd = end; }
+  });
+  var out = [];
+  rows.forEach(function (r) {
+    if (stepEnd !== -1 && r.ends[stepEnd] === String(r.num + step)) out.push(String(r.num + step));
+    else if (r.edge.indexOf(String(r.num)) !== -1) out.push(String(r.num));
   });
   return out.join(' ');
+};
+// The one step from physical page to printed number that 3+ pages and 60% of them share; 0 when there is none, or when
+// "the same number" is as well supported. pairs: [[printed number, page], ...]; a page counts once for a step.
+var _alloPageNumberStep = function (pairs, pageCount) {
+  var pages = new Map();
+  (pairs || []).forEach(function (p) { var d = p[0] - p[1]; if (!pages.has(d)) pages.set(d, new Set()); pages.get(d).add(p[1]); });
+  var best = 0, bestN = pages.has(0) ? pages.get(0).size : 0;
+  pages.forEach(function (set, d) { if (set.size > bestN) { best = d; bestN = set.size; } });
+  return best !== 0 && bestN >= 3 && bestN >= Math.ceil(pageCount * 0.6) ? best : 0;
+};
+// An email address printed in pageText that neither ownText nor its links (hrefs) carry: that page text is someone else's.
+// (2026-12-09, Rowe handbook's two-column staff list: the word match tied each name to the NEIGHBOUR's address.)
+var _alloForeignEmail = function (pageText, ownText, hrefs) {
+  var re = /[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/g;
+  var found = String(pageText || '').toLowerCase().match(re) || [];
+  if (!found.length) return false;
+  var list = hrefs && typeof hrefs.forEach === 'function' ? Array.from(hrefs) : hrefs ? [hrefs] : [];
+  var own = String(ownText || '') + ' ' + list.map(function (h) { try { return decodeURIComponent(String(h)); } catch (_) { return String(h); } }).join(' ');
+  var mine = own.toLowerCase().replace(/mailto:/g, ' ').match(re) || [];
+  return found.some(function (a) { return mine.indexOf(a) === -1; });
+};
+// (2026-12-09) The structure pass has one ordered list, drawn 1. 2. 3., so a printed "a. b. c." came out renumbered: the
+// letters were lost (Rowe handbook: "b" missing, PDF withheld) and "see item b" pointed nowhere. Sets type (and start) on
+// an <ol> only when the source prints consecutive letters of one case, in order, each right before that item's own
+// opening words. Any item without its letter leaves the list as it is. Edits only the <ol> tags.
+var _alloRestoreListLetters = function (html, srcText) {
+  var out = { html: html, restored: 0 };
+  var s = String(html || '');
+  if (typeof DOMParser === 'undefined' || !/<ol\b/i.test(s)) return out;
+  var clean = function (t) { return String(t || '').normalize('NFKC').replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/[\u2018\u2019\u02BC]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\s+/g, ' ').trim(); };
+  var src = ' ' + clean(srcText) + ' ', low = src.toLowerCase(), doc;
+  if (low.length !== src.length) return out; // offsets must agree
+  try { doc = new DOMParser().parseFromString(s, 'text/html'); } catch (_) { return out; }
+  var ols = Array.prototype.slice.call(doc.querySelectorAll('ol'));
+  var tags = s.match(/<ol\b[^>]*>/gi) || [];
+  if (tags.length !== ols.length) return out; // a tag inside a comment or script: positions would not line up
+  var marks = []; // "a. ", "(a) ", "B) ": the letter and where its item's words start
+  var re = /\s\(?([A-Za-z])[.)] /g, m;
+  while ((m = re.exec(src))) { marks.push({ ch: m[1], at: m.index + m[0].length }); re.lastIndex = m.index + m[0].length - 1; }
+  if (!marks.length) return out;
+  var plan = ols.map(function (ol) {
+    if (ol.hasAttribute('type') || ol.hasAttribute('start') || ol.hasAttribute('reversed') || /list-style|counter/i.test(ol.getAttribute('style') || '')) return null;
+    var items = Array.prototype.filter.call(ol.children, function (x) { return x.tagName === 'LI'; });
+    if (items.length < 2 || items.length > 26 || items.some(function (x) { return x.hasAttribute('value') || /list-style|counter/i.test(x.getAttribute('style') || ''); })) return null;
+    var from = -1, first = '';
+    var all = items.every(function (li, k) {
+      var own = '';
+      for (var c = li.firstChild; c; c = c.nextSibling) {
+        if (c.nodeType === 1 && /^(OL|UL)$/.test(c.tagName)) break;
+        own += c.nodeType === 1 && c.tagName === 'BR' ? ' ' : (c.textContent || '');
+      }
+      own = clean(own).toLowerCase();
+      if (own.length > 40) own = own.slice(0, 40).replace(/\s\S*$/, '');
+      if (own.length < 3) return false;
+      var want = k ? String.fromCharCode(first.charCodeAt(0) + k) : '';
+      var hit = null;
+      for (var q = 0; q < marks.length && !hit; q++) {
+        if (marks[q].at > from && (!want || marks[q].ch === want) && low.substr(marks[q].at, own.length) === own) hit = marks[q];
+      }
+      if (!hit) return false;
+      if (!k) first = hit.ch;
+      from = hit.at;
+      return true;
+    });
+    if (!all) return null;
+    var lower = first >= 'a', n = first.charCodeAt(0) - (lower ? 96 : 64);
+    return ' type="' + (lower ? 'a' : 'A') + '"' + (n > 1 ? ' start="' + n + '"' : '');
+  });
+  var at = 0;
+  var fixed = s.replace(/<ol\b/gi, function (t) { var add = plan[at++]; if (!add) return t; out.restored++; return t + add; });
+  if (out.restored) out.html = fixed;
+  return out;
+};
+// (2026-12-10) What a tagged passage SAYS (its ActualText, all a screen reader reads) against what its page text PRINTS.
+// The word-match link accepts a reworded passage (0.85 agreement, same numbers in any order), and the coverage check only
+// looks for LOST words, so "You are not expected to notify", "by 9:00 am for a 8:55 am start" and an invented sentence came
+// back "ready" (Rowe handbook, errors planted on purpose). Spacing, case, hyphens and punctuation do not count; a decimal
+// point, time or range sign between digits, and $ % signs, do. printed: the page's pieces, in the order they are read.
+// Returns null when they agree, else both versions cut to the part that differs; orderOnly when a right-to-left passage
+// has the same characters in another order (how such lines extract, so it cannot be told from a real change).
+var _alloWordingFlat = function (s) {
+  return String(s || '').normalize('NFKC').toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/_{2,}/g, '').replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/[^\p{L}\p{N}\p{M}$\u20AC\u00A3%]/gu, function (c, i, t) { return /[.,:\/-]/.test(c) && /\p{N}/u.test(t[i - 1] || '') && /\p{N}/u.test(t[i + 1] || '') ? c : ''; })
+    .replace(/[\u0644\u0627\u0623\u0625\u0622]{2,}/g, function (m) { return m.split('').sort().join(''); });
+};
+var _alloWordingDifference = function (spoken, printed, opts) {
+  var o = opts || {}, pieces = Array.isArray(printed) ? printed.map(String) : [String(printed || '')];
+  var p = pieces.join(' ');
+  var forms = [p, pieces.join('')]; // a number or word drawn in two pieces
+  // the list marker ("3.", "b.", a bullet) is tagged apart from the item's words
+  if (o.listItem) forms = forms.concat(forms.map(function (t) { return t.replace(/^\s*\(?(?:\p{N}{1,3}|[A-Za-z]{1,2}|[ivxlcdm]{1,6})[.)]\s+/iu, ''); }));
+  if (o.cell) {
+    // a form's line labels (IRS 1040): "b Taxable interest . . ." said as "Taxable interest", "c" or "3 c 3c" said as "3c"
+    forms = forms.concat(forms.map(function (t) { return t.replace(/^\s*[A-Za-z]\s+(?=\S)/, ''); }));
+    var label = /^(\d{1,3})([a-z]?)$/i.exec(String(spoken || '').trim());
+    if (label) {
+      var parts = p.toLowerCase().split(/[\s.]+/).filter(Boolean), okParts = [label[0].toLowerCase(), label[2].toLowerCase()].concat(label[2] ? [label[1]] : []);
+      if (parts.length && parts.every(function (x) { return okParts.indexOf(x) !== -1; })) return null;
+    }
+  }
+  forms = forms.map(_alloWordingFlat);
+  var says = [spoken].concat(o.alsoSpoken ? [o.alsoSpoken] : []).map(_alloWordingFlat);
+  if (says.some(function (x) { return forms.indexOf(x) !== -1; })) return null;
+  // Cut both to the words around the first and last difference, counted in characters so odd spacing ("bene fi ts") agrees.
+  var flatP = _alloWordingFlat(p), flatS = says[0], i = 0, j = 0;
+  while (i < flatP.length && i < flatS.length && flatP[i] === flatS[i]) i++;
+  while (j < flatP.length - i && j < flatS.length - i && flatP[flatP.length - 1 - j] === flatS[flatS.length - 1 - j]) j++;
+  var cut = function (text) {
+    var w = String(text || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean), n = w.map(function (x) { return _alloWordingFlat(x).length; });
+    var from = 0, to = w.length, c = 0;
+    while (from < w.length && c + n[from] <= i) c += n[from++];
+    c = 0;
+    while (to > from && c + n[to - 1] <= j) c += n[--to];
+    from = Math.max(0, from - 5); to = Math.min(w.length, to + 5);
+    var t = w.slice(from, to).join(' ');
+    // a long stretch differs at both its ends: show both
+    if (t.length > 340) t = t.slice(0, 190).replace(/\s+\S*$/, '') + ' [\u2026] ' + t.slice(-140).replace(/^\S*\s+/, '');
+    return (from > 0 ? '\u2026' : '') + t + (to < w.length ? '\u2026' : '');
+  };
+  var sorted = function (t) { return Array.from(t).sort().join(''); };
+  var rtl = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/.test(String(spoken || ''));
+  return { printed: cut(p), spoken: cut(spoken), orderOnly: rtl && sorted(flatP) === sorted(flatS) };
+};
+// The label a list item draws, for exports that write it themselves: "b" in a lettered <ol>, else the number.
+var _alloOrderedLabel = function (list, n) {
+  var type = (list && list.getAttribute && list.getAttribute('type')) || '';
+  if ((type === 'a' || type === 'A') && n >= 1 && n <= 26) return String.fromCharCode((type === 'a' ? 96 : 64) + n);
+  return String(n);
 };
 
 // (2026-11-07) The page numbers _alloStripPageFurniture took out of the text (one per removed page number or footer),
@@ -7487,16 +7646,16 @@ function _alloRepairSpacesWithCs(pageText, csText) {
   for (var i = 0; i < n; i++) {
     var ch = pageText[i];
     if (ch !== ' ') { out += ch; continue; }
-    // left token tail (<=4 chars, stopping at the previous space)
+    // left token tail (<=4 chars, stopping at the previous space or line break)
     var l = '';
     for (var a = out.length - 1; a >= 0 && l.length < 4; a--) {
-      if (out[a] === ' ') break;
+      if (out[a] === ' ' || out[a] === '\n') break;
       l = out[a] + l;
     }
-    // right token head (<=4 chars, stopping at the next space)
+    // right token head (<=4 chars, stopping at the next space or line break)
     var r = '';
     for (var b = i + 1; b < n && r.length < 4; b++) {
-      if (pageText[b] === ' ') break;
+      if (pageText[b] === ' ' || pageText[b] === '\n') break;
       r += pageText[b];
     }
     if (!l || !r || l.length + r.length < 5) { out += ch; continue; }
@@ -8942,7 +9101,7 @@ function _computeStructuralFidelityNotes(srcText, outHtml, srcCounts) {
         msg: 'Form fields: the source is a fillable form with ' + _srcFields + ' field(s)'
           + (_named > 0 ? ' (' + _named + ' carrying the author\u2019s own field label)' : '')
           + ' but the output has ' + _outFields + ' — the accessible version can be read but not filled in.'
-          + ' Give learners the tagged PDF, or an editable copy, if they need to type answers.'
+          + ' Give learners a fillable PDF (the tagged PDF when one was made, otherwise the original), or an editable copy, if they need to type answers.'
           + (_named > 0 && _named < _srcFields ? ' ' + (_srcFields - _named) + ' field(s) have no label of their own, so a screen reader may not say what goes there; try the form with one first.' : ''),
       });
     }
@@ -8986,6 +9145,50 @@ function _computeStructuralFidelityNotes(srcText, outHtml, srcCounts) {
       });
     }
   }
+  // (#5) Link names this version prints that the original does not. A bare web address given a descriptive
+  // name is a good accessibility edit, but the words are the model's, not the author's ("NASA Jet Propulsion
+  // Laboratory" was not on the page). Disclosed so a person checks them; never a hold. Links only: wording
+  // differences elsewhere on a scan are OCR corrections, which have their own note.
+  try {
+    const _flat = (s) => String(s || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+    const _srcFlat = _flat(_src);
+    if (_srcFlat.length >= 200) {
+      const _addedLinks = [];
+      _out.replace(/<a\b[^>]*\bhref\s*=[^>]*>([\s\S]*?)<\/a\s*>/gi, (m, inner) => {
+        if (/\bclass\s*=\s*["'][^"']*\b(?:sr-only|skip-link)\b/i.test(m.slice(0, m.indexOf('>') + 1))) return m;
+        const text = String(inner).replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+        const words = (text.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []).filter((w) => !_srcFlat.includes(w));
+        if (words.length >= 2) _addedLinks.push({ text: text.slice(0, 120), words: [...new Set(words)].slice(0, 8) });
+        return m;
+      });
+      if (_addedLinks.length) {
+        notes.push({
+          kind: 'addedLinkText', caution: true, added: _addedLinks.slice(0, 10),
+          msg: 'Link names: ' + _addedLinks.length + ' link(s) are named with words the original does not print (for example "'
+            + _addedLinks[0].text + '": ' + _addedLinks[0].words.join(', ') + '). This usually happens when a bare web address is given a descriptive name. Check that the added words are right.',
+        });
+      }
+      // (#6) Table captions whose wording the original does not print: a title
+      // the model wrote for a table that had none ("Item 2: wages and income tax withheld, by employer" on the
+      // 1954 Form 1040; a visible one on the current Form 1040). A caption taken from the page's own heading or
+      // printed title matches the source and is left alone. Screen-reader-only captions count: they are read out.
+      const _addedCaptions = [], _placeholder = /^data table(?: \d+)?$/i;
+      _out.replace(/<caption\b[^>]*>([\s\S]*?)<\/caption\s*>/gi, (m, inner) => {
+        const text = String(inner).replace(/<[^>]+>/g, ' ').replace(/&amp;/gi, '&').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+        const wordCount = (text.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []).length;
+        // "Data table 1" is AlloFlow's own placeholder: the name check already asks for a real caption there.
+        if (wordCount >= 2 && !_placeholder.test(text) && !_srcFlat.includes(_flat(text))) _addedCaptions.push(text.slice(0, 120));
+        return m;
+      });
+      if (_addedCaptions.length) {
+        notes.push({
+          kind: 'addedCaptionText', caution: true, added: _addedCaptions.slice(0, 10),
+          msg: 'Table captions: ' + _addedCaptions.length + ' table caption(s) use wording the original does not print (for example "'
+            + _addedCaptions[0] + '"). This happens when a table with no printed title is given a written one. Check that each describes its table correctly.',
+        });
+      }
+    }
+  } catch (_) {}
   // (#2) AI refusal / meta-text leaked into the shipped output.
   const _ref = _detectRefusalText(_out);
   if (_ref) {
@@ -9039,6 +9242,41 @@ function _alloRemediationOutcome(r, opts) {
 //               checkers, incomplete AI verification, placement/OCR notes, remaining violations).
 //   'ready'   — every verifier completed clean at/above target with no fidelity concerns.
 // PURE + deterministic (unit-tested); the view renders it as a visible strip, never tooltip-only.
+// (2026-12-10) The three layout probes the audit frame runs on a finished page (reflow at 320px, text cut off
+// under WCAG text spacing, 24px targets) were read only to word fix requests. A failure that outlived the fix
+// loop reached neither the verdict nor any report, so nobody was told (keyless pilot: none shipped, but none
+// would have been reported). This turns the probe object into a status, one row per probe and one sentence
+// for a reader. Pure. 'not-run' when the audit or its probes are missing, were skipped, or are incomplete.
+function _alloLayoutCheckSummary(axeAudit) {
+  var w = (axeAudit && typeof axeAudit === 'object') ? axeAudit.wcag22LayoutChecks : null;
+  if (!w || typeof w !== 'object') return { status: 'not-run', reason: 'no-layout-checks', failed: [], rows: [], line: null };
+  if (w.skipped !== false) return { status: 'not-run', reason: String(w.reason || 'skipped').slice(0, 40), failed: [], rows: [], line: null };
+  var num = function (v) { return (typeof v === 'number' && isFinite(v) && v > 0) ? Math.round(v) : 0; };
+  var state = function (o) { return (o && o.passed === true) ? true : (o && o.passed === false) ? false : null; };
+  var over = num(w.reflow320 && w.reflow320.overflowPx);
+  var clipped = num(w.textSpacing && w.textSpacing.clippedCount) || 1;
+  var small = num(w.targetSize && w.targetSize.undersizedCount) || 1;
+  var rows = [
+    { key: 'reflow', criterion: '1.4.10', name: 'Reflow at a 320px width', passed: state(w.reflow320),
+      detail: state(w.reflow320) === false ? 'scrolls sideways: ' + over + 'px too wide' : 'no sideways scrolling' },
+    { key: 'textSpacing', criterion: '1.4.12', name: 'Text spacing', passed: state(w.textSpacing),
+      detail: state(w.textSpacing) === false ? clipped + ' element' + (clipped === 1 ? ' cuts' : 's cut') + ' off text when letter and line spacing are increased' : 'no text cut off when letter and line spacing are increased' },
+    { key: 'targetSize', criterion: '2.5.8', name: 'Target size', passed: state(w.targetSize),
+      detail: state(w.targetSize) === false ? small + ' button' + (small === 1 ? ' or link is' : 's or links are') + ' smaller than 24 by 24 pixels' : 'no button or link smaller than 24 by 24 pixels' }
+  ];
+  var failed = rows.filter(function (row) { return row.passed === false; });
+  if (!failed.length && rows.some(function (row) { return row.passed === null; })) return { status: 'not-run', reason: 'incomplete-result', failed: [], rows: [], line: null };
+  var said = { reflow: 'it scrolls sideways at a 320px width (' + over + 'px too wide)', textSpacing: rows[1].detail, targetSize: rows[2].detail };
+  return {
+    status: failed.length ? 'failed' : 'passed',
+    failed: failed.map(function (row) { return row.key; }),
+    rows: rows,
+    line: failed.length
+      ? 'the finished page failed ' + (failed.length === 1 ? 'a layout check' : failed.length + ' layout checks') + ': '
+        + failed.map(function (row) { return said[row.key]; }).join('; ') + ' — open it at phone width or 400% zoom to see'
+      : null
+  };
+}
 function _alloDistributionVerdict(r, opts) {
   if (!r) return null;
   var target = (opts && typeof opts.targetScore === 'number') ? opts.targetScore : PIPELINE_DEFAULTS.targetScore;
@@ -9144,10 +9382,16 @@ function _alloDistributionVerdict(r, opts) {
   if (score != null && score < target) cautions.push('the score (' + score + ') is below your target of ' + target + (_eaGap || (_checkersClean ? ' — automated checks are clean; the remaining gap is AI-rubric judgment' : '')));
   if (vio != null && vio > 0) cautions.push(vio + ' automated (axe) violation' + (vio === 1 ? '' : 's') + ' remain' + (vio === 1 ? 's' : ''));
   if (eaFails != null && eaFails > 0) cautions.push('the second checker (Equal Access) still reports ' + eaFails + ' rule failure' + (eaFails === 1 ? '' : 's'));
+  // (2026-12-10) A layout probe that still fails on the finished page is named, so the reviewer is told.
+  // Guarded because several tests evaluate this function on its own, without the helper beside it.
+  var _layoutChecks = (typeof _alloLayoutCheckSummary === 'function') ? _alloLayoutCheckSummary(r.axeAudit) : null;
+  if (_layoutChecks && _layoutChecks.line) cautions.push(_layoutChecks.line);
   if (kinds.placement) cautions.push('some source content is present but out of reading order (gathered in the "Preserved source content" box)');
   if (kinds.sourceReadingOrderRegrouped) cautions.push('the passages are arranged in a different order from the source, but each one reads in its original order (usual when a two-column form is regrouped by section) — skim the order once');
   if (kinds.links) cautions.push('some hyperlinks from the source may have been dropped — check the Diff');
   // (2026-10-25) "hand out the tagged PDF" was said even when none was made, and "learners" read oddly on family forms.
+  if (kinds.addedLinkText) cautions.push('some links are named with words the original does not print — check that the added words are right');
+  if (kinds.addedCaptionText) cautions.push('some table captions use wording the original does not print — check that each describes its table correctly');
   if (kinds.formFields) cautions.push('the source was a fillable form and this HTML version cannot be typed into — anyone who needs to fill it in should use a fillable PDF');
   if (kinds.ocrVisionAlignment) cautions.push('some words the scan\'s text recognition misread were corrected from a second reading — spot-check them against the original');
   if (kinds.imageNotReproduced) cautions.push('a picture could not be taken from the page and a written description stands in — check it against the original');
@@ -14381,7 +14625,7 @@ var createDocPipeline = function(deps) {
   };
   // The note kinds _recomputeContentFidelity can re-derive — the host replaces these per round and
   // carries every other kind forward from the original run.
-  const _RECOMPUTABLE_FIDELITY_KINDS = { links: 1, tables: 1, tablesFlattened: 1, refusal: 1, placement: 1, numeric: 1 };
+  const _RECOMPUTABLE_FIDELITY_KINDS = { links: 1, tables: 1, tablesFlattened: 1, refusal: 1, placement: 1, numeric: 1, addedLinkText: 1, addedCaptionText: 1 };
   // C1 (audit 2026-07-26): the SINGLE rule for how a follow-up pass updates fidelity notes.
   // Notes come in two flavours. Recomputable ones (links/tables/refusal/placement/numeric, plus
   // reading-order for the re-fix lanes) are a property of the CURRENT html and must be replaced.
@@ -14823,7 +15067,7 @@ var createDocPipeline = function(deps) {
         const matches = (el, selector) => Element.prototype.matches.call(el, selector);
         const nodes = (doc, selector) => Array.from((domValue(doc, 'nodeType') === 9
           ? Document.prototype.querySelectorAll : Element.prototype.querySelectorAll).call(doc, selector));
-        const hiddenContent = (doc, counts) => {
+        const hiddenContent = (doc, counts, seq) => {
           const hidden = new Set(nodes(doc, '[hidden],[inert],[aria-hidden]').filter(el => hasAttribute(el, 'hidden') || hasAttribute(el, 'inert') || String(attribute(el, 'aria-hidden')).toLowerCase() === 'true'));
           // Resolve ordinary static CSS declarations without running document scripts.
           // Unsupported selectors/conditional rules remain conservative; rendered
@@ -14899,7 +15143,9 @@ var createDocPipeline = function(deps) {
           for (const match of text.matchAll(/\S+/g)) {
             const word = match[0], count = (occurrences.get(word) || 0) + 1;
             occurrences.set(word, count);
-            if (masks.slice(match.index, match.index + word.length).some(Boolean)) result.add(JSON.stringify([word, count]));
+            const wordHidden = masks.slice(match.index, match.index + word.length).some(Boolean);
+            if (wordHidden) result.add(JSON.stringify([word, count]));
+            if (seq) seq.push([word, wordHidden]);
           }
           if (counts) for (const [word, count] of occurrences) counts.set(word, count);
           return result;
@@ -14912,12 +15158,53 @@ var createDocPipeline = function(deps) {
         const sourceHidden = hiddenContent(before), outputHidden = hiddenContent(after);
         if (Array.from(outputHidden).some(key => !sourceHidden.has(key))) {
           const perWord = keys => { const tally = new Map(); for (const key of keys) { const word = JSON.parse(key, _dpSafeJsonReviver)[0]; tally.set(word, (tally.get(word) || 0) + 1); } return tally; };
-          const sourceTotal = new Map(), outputTotal = new Map();
-          hiddenContent(before, sourceTotal); hiddenContent(after, outputTotal);
+          const sourceTotal = new Map(), outputTotal = new Map(), sourceSeq = [], outputSeq = [];
+          hiddenContent(before, sourceTotal, sourceSeq); hiddenContent(after, outputTotal, outputSeq);
           const hiddenThen = perWord(sourceHidden);
           for (const [word, hiddenNow] of perWord(outputHidden)) {
             const was = hiddenThen.get(word) || 0;
             if (hiddenNow > was && (outputTotal.get(word) || 0) - hiddenNow < (sourceTotal.get(word) || 0) - was) return rejectAt('source-visibility-changed', 'document');
+          }
+          // (2026-12-08) Equal counts still let a fix hide the required copy and reveal an archived one. Align in
+          // order the words whose hidden copies changed, other text kept as one anchor token per run (weighted LCS:
+          // same visibility 2, visibility flipped 1, ties to fewer hidings) and refuse if the best alignment hides a
+          // visible copy. Insertions and shifts align cleanly. Over 4M cells after trimming shared ends: fail closed.
+          const affected = new Set();
+          for (const key of outputHidden) if (!sourceHidden.has(key)) affected.add(JSON.parse(key, _dpSafeJsonReviver)[0]);
+          for (const key of sourceHidden) if (!outputHidden.has(key)) affected.add(JSON.parse(key, _dpSafeJsonReviver)[0]);
+          const anchored = all => {
+            const seq = []; let run = null;
+            for (const e of all) {
+              if (!affected.has(e[0])) { run = run === null ? e[0] : run + ' ' + e[0]; continue; }
+              if (run !== null) seq.push(['\0' + run, false]);
+              run = null; seq.push(e);
+            }
+            if (run !== null) seq.push(['\0' + run, false]);
+            return seq;
+          };
+          const sa = anchored(sourceSeq), oa = anchored(outputSeq);
+          const same = (x, y) => x[0] === y[0] && x[1] === y[1];
+          let lo = 0, sEnd = sa.length, oEnd = oa.length;
+          while (lo < sEnd && lo < oEnd && same(sa[lo], oa[lo])) lo++;
+          while (sEnd > lo && oEnd > lo && same(sa[sEnd - 1], oa[oEnd - 1])) { sEnd--; oEnd--; }
+          const n = sEnd - lo, m = oEnd - lo;
+          if (n && m) {
+            if (n * m > 4e6) return rejectAt('source-visibility-changed', 'document');
+            // Score x 4096 minus hidings (min(n, m) <= 2000 < 4096), so every best path hides equally many.
+            const w = (i, j) => {
+              const a = sa[lo + i], b = oa[lo + j];
+              return a[0] !== b[0] ? 0 : a[1] === b[1] ? 8192 : a[1] ? 4096 : 4095;
+            };
+            const best = new Int32Array((n + 1) * (m + 1)), at = (i, j) => best[i * (m + 1) + j];
+            for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) {
+              const s = w(i, j);
+              best[i * (m + 1) + j] = Math.max(at(i + 1, j), at(i, j + 1), s ? s + at(i + 1, j + 1) : 0);
+            }
+            for (let i = 0, j = 0; i < n && j < m;) {
+              if (at(i, j) === at(i + 1, j)) i++;
+              else if (at(i, j) === at(i, j + 1)) j++;
+              else { if (w(i, j) === 4095) return rejectAt('source-visibility-changed', 'document'); i++; j++; }
+            }
           }
         }
         const sourceTableNodes = nodes(before, 'table'), outputTableNodes = nodes(after, 'table');
@@ -16981,11 +17268,14 @@ var createDocPipeline = function(deps) {
     const out = [];
     const tableCount = blocks.filter((b) => b && b.type === 'table').length;
     let tableIndex = 0;
+    // (2026-12-10) Only a table the first reading left mostly empty is read again from the page image. The
+    // rest were kept without a second look and nothing said so (1954 Form 1040 scan: tables 6 and 8 of 8).
+    const _keptFirstReading = [];
     for (let i = 0; i < blocks.length; i++) {
       if (blocks[i] && blocks[i].type === 'table') tableIndex++;
       const block = blocks[i];
       const reason = _isSuspectExtraction(block);
-      if (!reason) { out.push(block); continue; }
+      if (!reason) { if (block && block.type === 'table') _keptFirstReading.push(tableIndex); out.push(block); continue; }
       _legendDiag({ phase: 'flagged-suspect', pageRange, reason, originalType: block.type, caption: block.caption || null });
       if (reason === 'image-structured-panel') {
         const table = await _reextractAsStructuredVisual(block, pdfBase64, pdfMimeType, pageRange, callGeminiVisionFn);
@@ -17036,6 +17326,10 @@ var createDocPipeline = function(deps) {
           out.push(block);
         }
       }
+    }
+    if (tableCount > 0 && _keptFirstReading.length > 0 && _keptFirstReading.length < tableCount) {
+      warnLog('[Legend repair] ' + (tableCount - _keptFirstReading.length) + ' of ' + tableCount + ' table(s) were read again from the page image; table(s) '
+        + _keptFirstReading.join(', ') + ' kept their first reading (not mostly empty), so they were not double-checked.');
     }
     return out;
   };
@@ -24333,7 +24627,7 @@ var createDocPipeline = function(deps) {
   // identity extension — the version had sat at 20260524-1 through six weeks of scoring/honesty
   // changes, so cache hits could replay results produced by superseded logic).
   // 2026-09-09: strict source values, link/figure associations, and bounded metadata additions.
-  const _PIPELINE_PROMPT_VERSION = '20261024-1';
+  const _PIPELINE_PROMPT_VERSION = '20261210-2';
   // Cache identity must include the AI backend/model — a result produced by a local Ollama model is
   // not interchangeable with a Gemini one for the SAME bytes and settings. Best-effort, stable id.
   const _cacheBackendId = () => {
@@ -25922,6 +26216,16 @@ var createDocPipeline = function(deps) {
           const _sdoc = await _NSs.PDFDocument.load(_auditB64ToBytes(base64Data), { ignoreEncryption: true, updateMetadata: false });
           _activeContent = _alloScanActiveContent(_sdoc, _NSs);
           if (_activeContent && _activeContent.any) warnLog('[Doc Safety] active content in source PDF: ' + _activeContent.findings.map(f => f.count + '× ' + f.type).join(', '));
+          // (2026-12-10) Said before any model call, not after 17 of them: what a fillable form keeps and loses.
+          try {
+            const _acro = _sdoc.catalog && _NSs.PDFName ? _sdoc.catalog.lookup(_NSs.PDFName.of('AcroForm')) : null;
+            const _formFieldCount = _acro ? _sdoc.getForm().getFields().length : 0;
+            if (_formFieldCount > 0) {
+              warnLog('[Doc Safety] fillable form: ' + _formFieldCount + ' field(s). The accessible HTML can be read but not filled in. A tagged PDF in the original layout keeps the fields'
+                + (_activeContent && _activeContent.any ? ', but this file has active content (' + _activeContent.findings.map(f => f.count + '× ' + f.type).join(', ') + '), so the tagged PDF is held for review' : '')
+                + '. For a fillable HTML copy, run detect_form_fields and apply_form_fields on the output.');
+            }
+          } catch (_) {}
         }
       } catch (_) { _activeContent = null; }
     }
@@ -28706,7 +29010,35 @@ HTML section ${chunkNum}/${chunks.length}:
       } catch (_) {}
       iframe.style.width = origWidth || '1024px';
 
+      // An element hidden from sighted users on purpose (the pipeline's own off-screen skip link, sr-only
+      // labels and captions) has no visible text to clip and is not a pointer target until it is shown, so
+      // neither probe counts it. Judged from computed geometry, never from a class name alone.
+      const _isVisuallyHidden = (el, cs) => {
+        try {
+          if (!el || !cs || (cs.position !== 'absolute' && cs.position !== 'fixed')) return false;
+          const rect = typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : null;
+          const tiny = rect ? (rect.width <= 1.5 && rect.height <= 1.5) : (el.clientWidth <= 1 && el.clientHeight <= 1);
+          const clipsOverflow = cs.overflow === 'hidden' || cs.overflow === 'clip' || cs.overflowX === 'hidden' || cs.overflowX === 'clip'
+            || cs.overflowY === 'hidden' || cs.overflowY === 'clip';
+          if (tiny && clipsOverflow) return true;
+          if (/inset\(\s*(?:50%|100%)/.test(String(cs.clipPath || '')) || /rect\(\s*(?:0(?:px)?[\s,]+){3}0(?:px)?\s*\)/.test(String(cs.clip || ''))) return true;
+          return !!rect && (rect.right < 0 || rect.bottom < 0);
+        } catch (_) { return false; }
+      };
+      // What the fixer is shown for a failing element: its opening tag and the start of its text.
+      const _probeSample = (el, extra) => {
+        let openTag = '';
+        try { openTag = String(el.outerHTML || '').match(/^<[^>]*>/); openTag = openTag ? openTag[0].slice(0, 160) : ''; } catch (_) { openTag = ''; }
+        const getAttr = typeof el.getAttribute === 'function' ? (n) => el.getAttribute(n) : () => '';
+        return Object.assign({
+          tag: (el.tagName || '').toLowerCase(),
+          label: String(getAttr('aria-label') || el.textContent || getAttr('name') || '').replace(/\s+/g, ' ').trim().slice(0, 60),
+          openTag,
+        }, extra || {});
+      };
+
       let clippedCount = 0;
+      const clipped = [];
       const spacingStyle = iframeDoc.createElement('style');
       spacingStyle.setAttribute('data-allo-wcag22-spacing', 'true');
       spacingStyle.textContent = '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }';
@@ -28718,10 +29050,13 @@ HTML section ${chunkNum}/${chunks.length}:
           if (!el || !el.textContent || !el.textContent.trim()) continue;
           const cs = win.getComputedStyle(el);
           if (!cs || cs.display === 'none' || cs.visibility === 'hidden') continue;
+          if (_isVisuallyHidden(el, cs)) continue;
           if ((cs.overflowY === 'hidden' || cs.overflowY === 'clip') && el.clientHeight > 0 && el.scrollHeight > el.clientHeight + 4) {
             clippedCount++;
+            if (clipped.length < 10) clipped.push(_probeSample(el, { axis: 'height' }));
           } else if ((cs.overflowX === 'hidden' || cs.overflowX === 'clip') && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 4) {
             clippedCount++;
+            if (clipped.length < 10) clipped.push(_probeSample(el, { axis: 'width' }));
           }
         }
       } catch (_) {} finally {
@@ -28735,17 +29070,13 @@ HTML section ${chunkNum}/${chunks.length}:
           const el = controls[i];
           const cs = win.getComputedStyle(el);
           if (!cs || cs.display === 'none' || cs.visibility === 'hidden') continue;
+          if (_isVisuallyHidden(el, cs)) continue;
           // WCAG 2.5.8 inline-text exception: exempt inline links embedded inside running prose blocks.
           if ((el.tagName || '').toUpperCase() === 'A' && cs.display === 'inline' && typeof el.closest === 'function' && el.closest('p, li, td, th, dd, blockquote, figcaption')) continue;
           const rect = typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : null;
           if (!rect || (rect.width === 0 && rect.height === 0)) continue;
           if (rect.width < 23.5 || rect.height < 23.5) {
-            undersized.push({
-              tag: (el.tagName || '').toLowerCase(),
-              width: Math.round(rect.width),
-              height: Math.round(rect.height),
-              label: String(el.getAttribute('aria-label') || el.textContent || el.getAttribute('name') || '').replace(/\s+/g, ' ').trim().slice(0, 60),
-            });
+            undersized.push(_probeSample(el, { width: Math.round(rect.width), height: Math.round(rect.height) }));
           }
         }
       } catch (_) {}
@@ -28753,7 +29084,7 @@ HTML section ${chunkNum}/${chunks.length}:
       return {
         skipped: false,
         reflow320: { criterion: '1.4.10', passed: reflowOverflowPx <= 4, overflowPx: reflowOverflowPx },
-        textSpacing: { criterion: '1.4.12', passed: clippedCount === 0, clippedCount },
+        textSpacing: { criterion: '1.4.12', passed: clippedCount === 0, clippedCount, samples: clipped },
         targetSize: { criterion: '2.5.8', passed: undersized.length === 0, undersizedCount: undersized.length, samples: undersized.slice(0, 10) },
       };
     } catch (_) {
@@ -29540,7 +29871,7 @@ HTML section ${chunkNum}/${chunks.length}:
             if (sib === el) break;
             liIdx++;
           }
-          prefix = liIdx + '. ';
+          prefix = _alloOrderedLabel(parentList, liIdx) + '. ';
         }
         text = prefix + liBody;
       } else if (tag === 'td' || tag === 'th' || tag === 'blockquote' || tag === 'figcaption' || tag === 'caption' || tag === 'dd') {
@@ -34203,11 +34534,27 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
             if (_w22.reflow320 && _w22.reflow320.passed === false) {
               _wcag22Entries.push({ text: `MODERATE (WCAG 2.2 1.4.10 Reflow): Page overflows horizontally by ${_w22.reflow320.overflowPx}px at 320px viewport — wrap wide tables in overflow-x:auto containers and avoid fixed pixel widths`, axeId: null, nodes: 1, nodeHtmls: [], snippet: null });
             }
+            // (2026-12-10) Each probe finding names the elements that failed, and routes to the fragment that holds
+            // them when every one is located. Before, the fixer got a bare count ("1 element(s) clip text") and
+            // had to guess which element to change (keyless pilot, three documents).
+            const _w22Entries = (line, count, samples, describe) => {
+              const list = Array.isArray(samples) ? samples.filter(Boolean) : [];
+              const named = list.map(describe).filter(Boolean);
+              const text = named.length ? `${line} Affected: ${named.join('; ')}${count > list.length ? `; and ${count - list.length} more` : ''}` : line;
+              const snippets = list.map((sm) => String((sm && sm.label) || '').trim());
+              if (!list.length || count > list.length || snippets.some((sn) => sn.length < 8)) {
+                return [{ text, axeId: null, nodes: count, nodeHtmls: [], snippet: null }];
+              }
+              return snippets.map((sn) => ({ text, axeId: null, nodes: count, nodeHtmls: [], snippet: sn }));
+            };
+            const _w22Name = (sm) => `${sm.openTag || '<' + (sm.tag || 'element') + '>'}${sm.label ? ' "' + sm.label + '"' : ''}`;
             if (_w22.textSpacing && _w22.textSpacing.passed === false) {
-              _wcag22Entries.push({ text: `MODERATE (WCAG 2.2 1.4.12 Text Spacing): ${_w22.textSpacing.clippedCount} element(s) clip text under expanded line/letter/word spacing — remove fixed heights with overflow:hidden`, axeId: null, nodes: _w22.textSpacing.clippedCount, nodeHtmls: [], snippet: null });
+              _wcag22Entries.push(..._w22Entries(`MODERATE (WCAG 2.2 1.4.12 Text Spacing): ${_w22.textSpacing.clippedCount} element(s) clip text under expanded line/letter/word spacing — remove fixed heights with overflow:hidden.`,
+                _w22.textSpacing.clippedCount, _w22.textSpacing.samples, (sm) => `${_w22Name(sm)} (clipped ${sm.axis || 'box'})`));
             }
             if (_w22.targetSize && _w22.targetSize.passed === false) {
-              _wcag22Entries.push({ text: `MODERATE (WCAG 2.2 2.5.8 Target Size): ${_w22.targetSize.undersizedCount} standalone interactive control(s) measure below 24x24px — add min-width/min-height or padding`, axeId: null, nodes: _w22.targetSize.undersizedCount, nodeHtmls: [], snippet: null });
+              _wcag22Entries.push(..._w22Entries(`MODERATE (WCAG 2.2 2.5.8 Target Size): ${_w22.targetSize.undersizedCount} standalone interactive control(s) measure below 24x24px — add min-width/min-height or padding.`,
+                _w22.targetSize.undersizedCount, _w22.targetSize.samples, (sm) => `${_w22Name(sm)} (${sm.width}x${sm.height}px)`));
             }
           }
           const _fixEntries = []
@@ -34507,7 +34854,8 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
               if (addToast) addToast(_alloW2T("doc_pipeline.ui.fix_pass_made_things_worse_reverted", "⚠️ Fix pass {v1} made things worse — reverted, stopping", { v1: fixPass + 1 }), 'info');
               break;
             }
-            warnLog(`[Auto-fix] Pass ${fixPass + 1} REGRESSED (${_why}; AI: ${bestAiScore}→${newAiScore}, axe: ${bestAxeViolations}→${newAxeViolations}, EA: ${bestEaFailures}→${newEaFailures}) — REVERTED, retrying`);
+            // (2026-12-10) "retrying" was printed on the last pass too, when nothing was left to retry.
+            warnLog(`[Auto-fix] Pass ${fixPass + 1} REGRESSED (${_why}; AI: ${bestAiScore}→${newAiScore}, axe: ${bestAxeViolations}→${newAxeViolations}, EA: ${bestEaFailures}→${newEaFailures}) — REVERTED, ${fixPass + 1 < maxFixPasses ? 'retrying' : 'no fix pass left, keeping the earlier version'}`);
             if (addToast) addToast(_alloW2T("doc_pipeline.ui.fix_pass_made_things_worse_reverted_2", "⚠️ Fix pass {v1} made things worse — reverted, retrying", { v1: fixPass + 1 }), 'info');
             continue;
           }
@@ -35326,8 +35674,11 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
                   const _ff = await extractPdfFormFieldsDeterministic(_base64, { consent: false });
                   if (_ff && Array.isArray(_ff.fields) && _ff.fields.length) {
                     const _fieldLines = _ff.fields.slice(0, 60).map((f) => `- [p${f.page || '?'}] ${f.type || 'field'}: ${f.label || f.name || 'unlabelled'}${Array.isArray(f.options) && f.options.length ? ' (' + f.options.slice(0, 8).join(', ') + ')' : ''}`);
-                    window.__alloExtractedFormFieldSummary = { count: _ff.fields.length, hasSignatures: Boolean(_ff.hasSignatures), suppressedForConsent: _ff.suppressedForConsent !== false };
-                    extractedText = extractedText + '\n\n[Interactive PDF Form Fields — preserve as labelled accessible HTML form controls (values intentionally omitted for privacy)]:\n' + _fieldLines.join('\n');
+                    // (2026-12-10) The field list is kept beside the text, not appended to it. Appended, it reached no
+                    // prompt, and every later step read it as the document's own words: the coverage check counted
+                    // "topmostsubform", "f1_01" and the bracketed instruction as text missing from the output (Form
+                    // 1040: recall 0.74, about 0.98 without it), and a text fallback would have printed it.
+                    window.__alloExtractedFormFieldSummary = { count: _ff.fields.length, hasSignatures: Boolean(_ff.hasSignatures), suppressedForConsent: _ff.suppressedForConsent !== false, fieldLines: _fieldLines };
                   }
                 }
               } catch (_) {}
@@ -37099,7 +37450,7 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
       const _sourceHeadingsDirective = (_sourceStruct && _sourceStruct.hasTags && _outlineHeadings.length > 0)
         ? (() => {
             const outline = _untrustedPromptDataBlock('SOURCE TAG TREE HEADING OUTLINE', _outlineHeadings.slice(0, 30).map(h => `  H${_outlineLevel(h)}: ${(h.text || '').slice(0, 150)}`).join('\n'));
-            return `\n\n═══ SOURCE TAG TREE — PRESERVE THESE HEADING LEVELS ═══\nThis PDF ships a logical structure tree. The headings below were extracted directly from the source's tags. When you emit h1/h2/h3 blocks, MATCH these levels exactly — do not re-infer from font size or visual weight. If a heading in the outline below is missing from your output, the document loses structure that the source explicitly encoded.\n${_outlineNote}\n${outline}\n═══════════════════════════════════════════════════\n`;
+            return `\n\n═══ SOURCE TAG TREE — PRESERVE THESE HEADING LEVELS ═══\nThis PDF ships a logical structure tree. The headings below were extracted directly from the source's tags. Use these levels as the outline — do not re-infer from font size or visual weight. Precedence when rules collide: never skip a level; if the outline skips one or goes deeper than the block types allow, move that heading up to the nearest valid level. Outline entries that are only pieces of the document title (already in the banner) are not separate headings: fold them into the banner title, and if the remaining outline would then start below h2, raise every remaining heading by the same amount so the first section is an h2. Any other heading in the outline that is missing from your output loses structure the source explicitly encoded.\n${_outlineNote}\n${outline}\n═══════════════════════════════════════════════════\n`;
           })()
         : '';
       const _inRangeFilter = (arr) => {
@@ -37162,6 +37513,7 @@ BLOCK TYPES:
 - {"type":"h1","text":"Title","id":"slug-id"} — ONE per document only (WCAG 2.4.2: page titled). If you emitted a banner with a title, do NOT repeat that title as an h1 block: the banner is the h1
 - {"type":"h2","text":"Section Title","id":"slug-id"} — major sections. Headings MUST NOT skip levels (no h1→h3)
 - {"type":"h3","text":"Subsection Title","id":"slug-id"} — subsections under h2
+- {"type":"h4","text":"Sub-subsection Title","id":"slug-id"} — only under an h3
 - {"type":"p","text":"Full paragraph text with <strong>bold</strong> and <em>italic</em> and <a href='url'>descriptive link text</a>"}
 - {"type":"ul","items":["item 1","item 2"]} — unordered lists (use for bullet points)
 - {"type":"ol","items":["step 1","step 2"]} — ordered lists (use for numbered sequences)
@@ -37174,7 +37526,7 @@ ACCESSIBILITY RULES (WCAG 2.2 AA):
 - Include EVERY piece of content from the document. Do NOT summarize or omit.
 - Preserve the LOGICAL reading order (which may differ from visual layout).
   For multi-column layouts: determine the intended reading sequence, don't just read left-to-right across columns.
-- Heading hierarchy MUST be sequential: h1 → h2 → h3. Never skip a level.
+- Heading hierarchy MUST be sequential: h1 → h2 → h3 → h4. Never skip a level.
   If a line of bold or larger text LABELS the block that follows it — a section or subsection title, a
   numbered outline heading (e.g. "1. Background", "2. Method"), or a short category label (e.g.
   "Screening", "Eligibility") standing on its own line — promote it to a real heading at the correct
@@ -37269,6 +37621,7 @@ Return ONLY a JSON array: [{"type":"...","text":"..."}, ...]`;
             if (_pl.removed.length) { _legendRepairedBlocks = _pl.blocks; warnLog('[PDF Fix] removed ' + _pl.removed.length + ' printed page label(s) transcribed as paragraphs'); }
           } catch (_plErr) { try { window.__alloPageFurniture = null; } catch (_) {} }
           bodyContent = _stripJsonWrapperArtifacts(renderJsonToHtml(_legendRepairedBlocks));
+          try { const _ll = _alloRestoreListLetters(bodyContent, extractedText); if (_ll.restored) { bodyContent = _ll.html; warnLog('[PDF Fix] restored the printed letters of ' + _ll.restored + ' lettered list(s)'); } } catch (_llErr) { warnLog('[PDF Fix] list-letter pass skipped: ' + (_llErr && _llErr.message)); }
           warnLog(`[PDF Fix] JSON pipeline: ${_legendRepairedBlocks.length} blocks rendered (${_legendRepairedBlocks.length - blocks.length === 0 ? 'no legend repairs' : 'legend repair applied'})`);
         } catch(jsonErr) {
           // Fallback: direct HTML generation if JSON parsing fails
@@ -37668,6 +38021,7 @@ Return ONLY a JSON array: [{"type":"...","text":"..."}, ...]`;
         } catch (_pfErr) { window.__alloPageFurniture = null; warnLog('[PDF Fix] page-furniture pass skipped: ' + (_pfErr && _pfErr.message)); }
 
         bodyContent = _stripJsonWrapperArtifacts(renderJsonToHtml(allBlocks));
+        try { const _ll = _alloRestoreListLetters(bodyContent, extractedText); if (_ll.restored) { bodyContent = _ll.html; warnLog('[PDF Fix] restored the printed letters of ' + _ll.restored + ' lettered list(s)'); } } catch (_llErr) { warnLog('[PDF Fix] list-letter pass skipped: ' + (_llErr && _llErr.message)); }
         warnLog(`[PDF Fix] JSON pipeline (chunked): ${allBlocks.length} blocks rendered`);
 
         // ── Chunk retry function (exposed on window) ──
@@ -41807,6 +42161,19 @@ tr { page-break-inside: avoid; }
           });
           html += `</tbody></table>`;
         }
+        // (2026-12-10) The three layout probes run in the same audit frame; their results were not printed anywhere.
+        const _layoutRpt = _alloLayoutCheckSummary(axe);
+        if (_layoutRpt.status === 'not-run') {
+          if (axe.wcag22LayoutChecks) html += `<p style="font-size:12px;color:#475569;margin-top:1rem"><strong>Layout checks were not run</strong> (${esc(_layoutRpt.reason)}). Reflow at a 320px width, text spacing and target size were not measured for this page.</p>`;
+        } else {
+          html += `<h3 style="color:${_layoutRpt.status === 'failed' ? '#b91c1c' : '#166534'};font-size:14px;margin-top:1rem">Layout checks: ${_layoutRpt.status === 'failed' ? _layoutRpt.failed.length + ' of 3 failed' : 'all 3 passed'}</h3>`;
+          html += `<p style="font-size:11px;color:#6b7280;margin:4px 0 8px">Measured by AlloFlow in the same rendered page, separately from axe-core and not counted in its score</p>`;
+          html += `<table><thead><tr><th scope="col">Check</th><th scope="col">WCAG</th><th scope="col">Result</th><th scope="col">What was measured</th></tr></thead><tbody>`;
+          _layoutRpt.rows.forEach(row => {
+            html += `<tr><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px">${esc(row.name)}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:11px;color:#64748b">${esc(row.criterion)}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px;font-weight:bold;color:${row.passed ? '#166534' : '#b91c1c'}">${row.passed ? 'Passed' : 'Failed'}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px">${esc(row.detail)}</td></tr>`;
+          });
+          html += `</tbody></table>`;
+        }
         // ── Passed Checks Detail ──
         if (axe.passes?.length > 0) {
           html += `<details open style="margin-top:1rem"><summary style="cursor:pointer;font-weight:bold;color:#16a34a;font-size:14px">✅ axe-core: ${axe.passes.length} Accessibility Checks Passed</summary>`;
@@ -43067,7 +43434,8 @@ tr { page-break-inside: avoid; }
           let listNumbering = '';
           if (tag === 'ul' || tag === 'ol') {
             const noListStyle = /(?:^|;)\s*list-style(?:-type)?\s*:\s*none\b/i.test((el.getAttribute && el.getAttribute('style')) || '');
-            listNumbering = noListStyle ? 'None' : (tag === 'ol' ? 'Decimal' : 'Disc');
+            const olType = tag === 'ol' ? (el.getAttribute('type') || '') : '';
+            listNumbering = noListStyle ? 'None' : (tag === 'ol' ? (olType === 'a' ? 'LowerAlpha' : olType === 'A' ? 'UpperAlpha' : 'Decimal') : 'Disc');
           }
           items.push({ role: pdfRole, container: true, key, parentKey, text: '', level: 0, listNumbering });
           continue;
@@ -43082,7 +43450,7 @@ tr { page-break-inside: avoid; }
           const isOrdered = ((el.closest && el.closest('ul, ol') && el.closest('ul, ol').tagName) || '').toLowerCase() === 'ol';
           const noMarker = /(?:^|;)\s*list-style(?:-type)?\s*:\s*none\b/i.test((el.parentNode && el.parentNode.getAttribute && el.parentNode.getAttribute('style')) || '');
           if (!noMarker) {
-            items.push({ parentKey: liKey, role: 'Lbl', text: isOrdered ? (_liNumber(el) + '.') : '•', level: 0 });
+            items.push({ parentKey: liKey, role: 'Lbl', text: isOrdered ? (_alloOrderedLabel(el.parentNode, _liNumber(el)) + '.') : '•', level: 0 });
           }
           const lBodyKey = ++_containerSeq;
           _containerKeyByEl.set(el, lBodyKey);
@@ -43294,7 +43662,7 @@ tr { page-break-inside: avoid; }
           isOrdered: tag === 'li' ? (((el.closest && el.closest('ul, ol') && el.closest('ul, ol').tagName) || '').toLowerCase() === 'ol') : false,
           // A list drawn with no markers prints none, so a label would be read aloud that is not on the page (ballot: "bullet, YES").
           noMarker: tag === 'li' && /(?:^|;)\s*list-style(?:-type)?\s*:\s*none\b/i.test((el.parentNode && el.parentNode.getAttribute && el.parentNode.getAttribute('style')) || ''),
-          liIndex: tag === 'li' ? _liNumber(el) : 0,
+          liIndex: tag === 'li' ? _alloOrderedLabel(el.parentNode, _liNumber(el)) : 0,
           linkHrefs: _urlMeta ? _urlMeta.linkHrefs : null,
           urlRestoredText: _urlMeta ? _urlMeta.urlRestoredText : '',
         });
@@ -44850,6 +45218,7 @@ tr { page-break-inside: avoid; }
     // (pdf-lib writes all registered objects), so the round-trip's
     // enumerate-based built-vs-saved tally is unaffected.
     let _perLeafLinked = 0;
+    const _wordingDiffs = []; let _wordingOrderOnly = 0, _wordingCheckFailed = false; // passages read aloud in other words than the page prints (2026-12-10)
     let _offPagePruned = 0; // Option B: unlinked leaves whose text is not on the page, dropped from this PDF's tree
     const _prunedSyntheticHeadings = []; // Wave 11A: transparent ledger of unprinted synthetic H1-H6 leaves pruned in original_layout mode
     let _noPrintedHeadings = false; // every heading was AI-written and off the page: none left, title stands in
@@ -44916,7 +45285,7 @@ tr { page-break-inside: avoid; }
         // in the set because extraction of standard-14 bullet glyphs (WinAnsi
         // 0x95) round-trips as a quote character on some decode paths —
         // observed in the e2e fixture, where '•' surfaced as '"'.
-        const _MARKER_RE = /^(["'•◦▪‣·*–-]|\d{1,3}[.)])\s+/;
+        const _MARKER_RE = /^(["'•◦▪‣·*–-]|\d{1,3}[.)]|[A-Za-z][.)])\s+/; // a lettered list's "b." too (2026-12-09)
         // Flatten all Stage-4 blocks into ONE ordered stream (pages in order,
         // MCID order within a page) — a paragraph may span a page boundary, and
         // /K happily holds MCRs from different pages.
@@ -45168,6 +45537,7 @@ tr { page-break-inside: avoid; }
                 const rIdx = free.slice(b.si, b.ei + 1);
                 const rWords = [].concat.apply([], rIdx.map((k) => _blockWords[k]));
                 if (_nums(rWords) !== _nums(candLw)) return null;
+                if (_alloForeignEmail(rIdx.map((k) => blockStream[k].ntext).join(' '), lf.text + ' ' + (lf.urlRestoredText || ''), lf.linkHrefs)) return null;
                 return rIdx;
               };
               const _lwAlt = lf.urlRestoredText ? _words(lf.urlRestoredText) : null;
@@ -45960,6 +46330,7 @@ tr { page-break-inside: avoid; }
             if (removed) {
               lf._offPage = true;
               _offPagePruned++;
+              lf._prunedRepeat = repeat;
               if (isHeading(lf.role)) {
                 const _rec = {
                   role: lf.role,
@@ -46402,14 +46773,23 @@ tr { page-break-inside: avoid; }
             if (new Set(list.map((k) => blockStream[k].pr)).size < 2) continue;
             for (const k of list) { _decor(blockStream[k]); _decorN++; }
           }
+          // (2026-12-09) Printed numbers can run one constant step from the page (an unnumbered cover): Rowe handbook's
+          // 1-14, on pages 2-15, were read out after its last sentence. Only at a page edge.
+          const _folioRe = /^(?:page\s+|[-–—]\s*)?(\d{1,4})(?:\s*(?:of|\/)\s*\d{1,4}|\s*[-–—])?$/i;
+          const _folioPairs = [];
+          for (let k = 0; k < blockStream.length; k++) {
+            const fm = _freeL(k) ? _folioRe.exec(String(blockStream[k].ntext || '').trim()) : null;
+            if (fm && _atEdge(blockStream[k])) _folioPairs.push([Number(fm[1]), blockStream[k].pr.pi + 1]);
+          }
+          const _folioStep = _alloPageNumberStep(_folioPairs, _stage4PageResults.length);
           for (let k = 0; k < blockStream.length; k++) {
             if (!_freeL(k)) continue;
             const b = blockStream[k], t = String(b.ntext || '').trim();
             const nWords = (t.match(/[\p{L}\p{N}]+/gu) || []).length;
-            const folio = /^(?:page\s+|[-–—]\s*)?(\d{1,4})(?:\s*(?:of|\/)\s*\d{1,4}|\s*[-–—])?$/i.exec(t);
+            const folio = _folioRe.exec(t);
             // a list marker ("1.", "a.", "1)", "(iv)"): the HTML's own list numbering already reads it (agenda5: 47 at the end)
             const marker = /^\(?(?:\d{1,3}|[A-Za-z]{1,2}|[ivxlcdm]{1,6})[.)]$/i.test(t);
-            if (/^[A-Za-z]$/.test(t) || /^[^\p{L}\p{N}\s]{1,2}$/u.test(t) || marker || (folio && Number(folio[1]) === b.pr.pi + 1)) { _decor(b); _decorN++; continue; }
+            if (/^[A-Za-z]$/.test(t) || /^[^\p{L}\p{N}\s]{1,2}$/u.test(t) || marker || (folio && (Number(folio[1]) === b.pr.pi + 1 || (_folioStep && Number(folio[1]) === b.pr.pi + 1 + _folioStep && _atEdge(b))))) { _decor(b); _decorN++; continue; }
             const pos = b.pr && b.pr.blockPos ? b.pr.blockPos.get(b.mcid) : null;
             const figs = _figsByPage.get(String(b.pageRef));
             if (pos && figs && nWords <= 6) {
@@ -46474,6 +46854,36 @@ tr { page-break-inside: avoid; }
           }
           if (_intoFig || _decorN || _demoted || _kept) { try { warnLog('[Stage4b-Leftover] page text no leaf claimed: ' + _intoFig + ' label(s) joined their figure, ' + _decorN + ' marked as page decoration (bullets, page numbers, exact repeats), ' + _kept + ' kept as text at the end (' + _demoted + ' heading(s) made paragraphs)'); } catch (_) {} }
         } catch (loErr) { try { warnLog('[Stage4b-Leftover] non-fatal: ' + (loErr && loErr.message)); } catch (_) {} }
+        // ── Wording check (2026-12-10) ── Every linked passage: what it says against what its page text prints
+        // (_alloWordingDifference). Also a whole paragraph, list item or quote the AI wrote that no page prints: it leaves
+        // this PDF, but the HTML still says it.
+        try {
+          const _wByMcr = new Map(blockStream.map((b) => [String(b.pageRef) + ':' + b.mcid, b]));
+          const _wText = (b) => { try { const at = context.lookup(b.bRef).get(PDFName.of('ActualText')); return at && typeof at.decodeText === 'function' ? at.decodeText() : b.ntext; } catch (_) { return b.ntext; } };
+          const _wSource = _alloWordingFlat((fixResult && fixResult.sourceText) || '');
+          for (const lf of leafSeq) {
+            if (lf._offPage) {
+              const said = String(lf.text || '').replace(/\s+/g, ' ').trim();
+              if (lf._prunedRepeat || !/^(?:P|LBody|BlockQuote|Note)$/.test(lf.role) || (said.match(/[\p{L}\p{N}]+/gu) || []).length < 4) continue;
+              // printed, but marked as page decoration by the source (a footer): the page does say it
+              if (_wSource && _wSource.includes(_alloWordingFlat(said))) continue;
+              _wordingDiffs.push({ page: null, role: lf.role, printed: '', spoken: said.length > 300 ? said.slice(0, 300).replace(/\s+\S*$/, '') + '\u2026' : said });
+              continue;
+            }
+            if (!lf._linkedRun) continue;
+            const kArr = context.lookup(context.lookup(lf.ref).get(PDFName.of('K')));
+            const blocks = (kArr && typeof kArr.asArray === 'function' ? kArr.asArray() : []).map((kid) => {
+              const d = context.lookup(kid) || kid;
+              return d && typeof d.get === 'function' ? _wByMcr.get(String(d.get(PDFName.of('Pg'))) + ':' + Number(String(d.get(PDFName.of('MCID'))))) : null;
+            }).filter(Boolean);
+            if (!blocks.length) continue;
+            const diff = _alloWordingDifference(lf.text, blocks.map(_wText), { listItem: lf.role === 'LBody', cell: lf.role === 'TH' || lf.role === 'TD', alsoSpoken: lf.urlRestoredText || '' });
+            if (!diff) continue;
+            if (diff.orderOnly) { _wordingOrderOnly++; continue; }
+            _wordingDiffs.push({ page: blocks[0].pr.pi + 1, role: lf.role, printed: diff.printed, spoken: diff.spoken });
+          }
+          if (_wordingDiffs.length || _wordingOrderOnly) { try { warnLog('[Stage4b-Wording] ' + _wordingDiffs.length + ' passage(s) read aloud in other words than the page prints; ' + _wordingOrderOnly + ' right-to-left passage(s) with the same words in another order'); } catch (_) {} }
+        } catch (wdErr) { _wordingCheckFailed = true; try { warnLog('[Stage4b-Wording] check failed: ' + (wdErr && wdErr.message)); } catch (_) {} }
         // Drop consumed flat block elems from their page Sects (they're now
         // redundant; the objects stay registered, so the enumerate-based
         // round-trip tally is unaffected).
@@ -48066,7 +48476,7 @@ tr { page-break-inside: avoid; }
         // screen reader the list position; treating it as an "orphaned content
         // leaf" would block the UA declaration over decoration-grade text.
         // Lbls with REAL text (definition lists, custom markers) still count.
-        if (lf.role === 'Lbl' && /^([•◦▪‣·*–-]|\d{1,3}[.)])$/.test(String(lf.text || '').trim())) continue;
+        if (lf.role === 'Lbl' && /^([•◦▪‣·*–-]|\d{1,3}[.)]|[A-Za-z][.)])$/.test(String(lf.text || '').trim())) continue;
         if (!_reachable.has(_refKey(lf.ref))) continue; // stray from a fallback build attempt
         // An EMPTY cell (no content, no /ActualText: a grid placeholder, e.g. an off-page AI cell under
         // Option B) is not an orphan; the validator applies the same exemption (2026-10-18).
@@ -48133,6 +48543,10 @@ tr { page-break-inside: avoid; }
         _summary.unreadableTextPages = Array.from(_unreadableTagPages).map((i) => i + 1);
         // Option B: what this PDF leaves to the HTML export (text not on the page)
         _summary.offPageLeavesDropped = _offPagePruned;
+        _summary.wordingDifferences = _wordingDiffs.slice(0, 40);
+        _summary.wordingDifferenceCount = _wordingDiffs.length;
+        _summary.wordingOrderUnchecked = _wordingOrderOnly;
+        _summary.wordingCheckFailed = _wordingCheckFailed;
         _summary.prunedSyntheticHeadings = _prunedSyntheticHeadings.slice(0, 20);
         _summary.prunedSyntheticHeadingCount = _prunedSyntheticHeadings.length;
         _summary.imageTextMovedToAlt = _imageTextMovedToAlt;
@@ -55130,7 +55544,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   const left = ov && ov.left !== undefined ? parseFloat(ov.left) : def.left;
                   const top  = ov && ov.top  !== undefined ? parseFloat(ov.top)  : def.top;
                   const anchor = _vpAiAnchors[idx + '-' + li] || (label && typeof label === 'object' && label.anchorX != null && label.anchorY != null ? { x: label.anchorX, y: label.anchorY } : undefined);
-                  return { text, left, top, anchor };
+                  return { text, left, top, anchor, li };
               });
               // Leader-line SVG: one line from each label to its anchor
               const _lineParts = [];
@@ -55139,8 +55553,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   const dist = Math.sqrt(Math.pow(r.left - r.anchor.x, 2) + Math.pow(r.top - r.anchor.y, 2));
                   if (dist < 5) return;
                   _lineParts.push(
-                      `<line x1="${r.left}" y1="${r.top}" x2="${r.anchor.x}" y2="${r.anchor.y}" stroke="#6366f1" stroke-width="0.5" stroke-dasharray="2 1.5" opacity="0.6"/>` +
-                      `<circle cx="${r.anchor.x}" cy="${r.anchor.y}" r="1.4" fill="#6366f1" stroke="white" stroke-width="0.4"/>`
+                      `<line data-vp-label="ai" data-vp-key="${r.li}" x1="${r.left}" y1="${r.top}" x2="${r.anchor.x}" y2="${r.anchor.y}" stroke="#6366f1" stroke-width="0.5" stroke-dasharray="2 1.5" opacity="0.6"/>` +
+                      `<circle data-vp-label="ai" data-vp-key="${r.li}" cx="${r.anchor.x}" cy="${r.anchor.y}" r="1.4" fill="#6366f1" stroke="white" stroke-width="0.4"/>`
                   );
               });
               _userLs.forEach((l) => {
@@ -55148,8 +55562,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   const dist = Math.sqrt(Math.pow(l.x - l.anchorX, 2) + Math.pow(l.y - l.anchorY, 2));
                   if (dist < 5) return;
                   _lineParts.push(
-                      `<line x1="${l.x}" y1="${l.y}" x2="${l.anchorX}" y2="${l.anchorY}" stroke="#10b981" stroke-width="0.5" stroke-dasharray="2 1.5" opacity="0.7"/>` +
-                      `<circle cx="${l.anchorX}" cy="${l.anchorY}" r="1.4" fill="#10b981" stroke="white" stroke-width="0.4"/>`
+                      `<line data-vp-label="user" data-vp-key="${_vpEsc(l.id)}" x1="${l.x}" y1="${l.y}" x2="${l.anchorX}" y2="${l.anchorY}" stroke="#10b981" stroke-width="0.5" stroke-dasharray="2 1.5" opacity="0.7"/>` +
+                      `<circle data-vp-label="user" data-vp-key="${_vpEsc(l.id)}" cx="${l.anchorX}" cy="${l.anchorY}" r="1.4" fill="#10b981" stroke="white" stroke-width="0.4"/>`
                   );
               });
               const _svgHtml = _lineParts.length
@@ -55184,11 +55598,12 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                       const _pinStart = _vpKeyEntries.length;
                       _panelLabels.forEach((lbl, li) => _vpKeyEntries.push({ num: _pinStart + li + 1, panelIdx: idx, text: lbl.text }));
                   }
+                  const _vpAnchorAttrs = (x, y) => (x === undefined || x === null || !Number.isFinite(Number(x)) || !Number.isFinite(Number(y))) ? '' : ` data-vp-ax="${Number(x)}" data-vp-ay="${Number(y)}"`;
                   _aiLabelHtml = _resolved.filter(r => r.text).map(r =>
-                      `<div class="vp-label" style="left:${r.left}%;top:${r.top}%;">${_vpEsc(r.text)}</div>`
+                      `<div class="vp-label" data-vp-label="ai" data-vp-key="${r.li}"${r.anchor ? _vpAnchorAttrs(r.anchor.x, r.anchor.y) : ''} style="left:${r.left}%;top:${r.top}%;">${_vpEsc(r.text)}</div>`
                   ).join('');
                   _userLabelHtml = _userLs.filter(l => l && l.text).map(l =>
-                      `<div class="vp-label vp-label-user" style="left:${l.x}%;top:${l.y}%;">${_vpEsc(l.text)}</div>`
+                      `<div class="vp-label vp-label-user" data-vp-label="user" data-vp-key="${_vpEsc(l.id)}"${_vpAnchorAttrs(l.anchorX, l.anchorY)} style="left:${l.x}%;top:${l.y}%;">${_vpEsc(l.text)}</div>`
                   ).join('');
               }
               const _motionStepsList = _animated && Array.isArray(panel.motionSteps) ? panel.motionSteps.map(s => String(s || '').trim()).filter(Boolean) : [];
@@ -55209,7 +55624,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               }
               const _vpPad = (_vpPadL || _vpPadR || _vpPadT || _vpPadB) ? ` padding:${_vpPadT}% ${_vpPadR}% ${_vpPadB}% ${_vpPadL}%;` : '';
               return `
-                  <figure class="vp-panel" style="margin:0;background:#fff;border:1px solid #e5e7eb;border-radius:8px;overflow:visible;${_vpPad}">
+                  <figure class="vp-panel" data-vp-item="${_vpEsc(item.id)}" data-vp-panel="${idx}" style="margin:0;background:#fff;border:1px solid #e5e7eb;border-radius:8px;overflow:visible;${_vpPad}">
                       <div class="vp-image-wrap" style="position:relative;">
                           ${_imgUrl ? `<img${isWorksheet ? '' : ' loading="lazy"'} src="${_vpEsc(_imgUrl)}" alt="${_vpEsc(panel.decorative ? '' : ((_vpImageOv[idx] ? (panel.altHash && window.AlloModules?.AltText?.hashImage?.(_vpImageOv[idx]) === panel.altHash ? panel.alt : '') : panel.alt) || _cap || 'Panel ' + (idx + 1)))}"${panel.decorative ? ' role="presentation"' : ''} style="width:100%;height:auto;display:block;" />${_animated ? '<p style="margin:6px 0 0;font-size:0.85em;color:#475569;">' + _vpEsc(_animNote) + '</p>' : ''}` : '<div style="padding:32px;text-align:center;color:#64748b;">(no image)</div>'}
                           ${_svgHtml}
@@ -55238,9 +55653,10 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   const html = _vpPlan.panels[i] ? _vpRenderPanel(_vpPlan.panels[i], i) : '';
                   if (!html) return;
                   const capAt = html.indexOf('<figcaption');
-                  const head = capAt < 0 ? html.slice(0, html.lastIndexOf('</figure>')) : html.slice(0, capAt);
+                  const head = (capAt < 0 ? html.slice(0, html.lastIndexOf('</figure>')) : html.slice(0, capAt)).replace(/ data-vp-panel="\d+"/, '');
                   const seen = head.indexOf('<img ') < 0 ? -1 : _panelHeads.indexOf(head);
                   if (seen < 0) { _panelHeads.push(head); _panelList.push(html); return; }
+                  _panelList[seen] = _panelList[seen].replace(/ data-vp-panel="(\d+)"(?: data-vp-also="([\d,]+)")?/, (m, first, also) => ` data-vp-panel="${first}" data-vp-also="${also ? also + ',' : ''}${i}"`);
                   if (capAt < 0) return;
                   const cap = html.slice(capAt, html.lastIndexOf('</figcaption>'));
                   const capInner = cap.slice(cap.indexOf('>') + 1);
@@ -57082,7 +57498,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
         const _rrLevel = Number.isFinite(_accNum) ? (_accNum >= 95 ? 'Independent (≥95%)' : _accNum >= 90 ? 'Instructional (90–94%)' : 'Frustration (<90%)') : '—';
         const heatmapHtml = _wordList.map(w => {
             const wordTxt = _escTxt(w && w.word);
-            const lowFlag = w && w.lowConfidence ? `<sup aria-hidden="true" style="color:#d97706;margin-left:1px;" title="Low AI confidence">⚠</sup><span class="sr-only"> (low AI confidence)</span>` : '';
+            const lowFlag = w && w.lowConfidence ? `<sup aria-hidden="true" style="color:#92400e;margin-left:1px;" title="Low AI confidence">⚠</sup><span class="sr-only"> (low AI confidence)</span>` : '';
             const saidNote = w && typeof w.said === 'string' && w.said.trim() ? `<span class="alloflow-fluency-said" style="font-size:0.78em;color:#475569;margin-left:2px;">(said: “${_escTxt(w.said.trim())}”)</span>` : '';
             if (w && w.status === 'correct') {
                 return `<span class="alloflow-fluency-word is-correct" style="margin-right: 4px; color: #15803d; font-weight: bold;">${wordTxt}${lowFlag}</span>`;
@@ -57196,7 +57612,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                     ${heatmapHtml}
                 </div>
                 <div class="alloflow-fluency-legend" style="margin-top: 10px; font-size: max(12px, 0.75em); color: #64748b; text-align: center;">
-                    Legend: <span class="alloflow-fluency-legend-correct" style="color:#15803d; font-weight:bold;">Correct</span> | <span class="alloflow-fluency-legend-stumbled" style="color:#b45309; border-bottom: 2px dotted #f59e0b;">Hesitation [~]</span> | <span class="alloflow-fluency-legend-missed" style="color:#b91c1c; text-decoration: line-through;">Omitted [×]</span> | <span style="color:#991b1b; background:#fee2e2; padding:0 3px;">Substitution [≠]</span> | <span style="color:#1d4ed8; background:#dbeafe; padding:0 3px;">Self-Corrected [SC]</span> | <span style="color:#d97706;">Low Confidence ⚠</span>
+                    Legend: <span class="alloflow-fluency-legend-correct" style="color:#15803d; font-weight:bold;">Correct</span> | <span class="alloflow-fluency-legend-stumbled" style="color:#b45309; border-bottom: 2px dotted #f59e0b;">Hesitation [~]</span> | <span class="alloflow-fluency-legend-missed" style="color:#b91c1c; text-decoration: line-through;">Omitted [×]</span> | <span style="color:#991b1b; background:#fee2e2; padding:0 3px;">Substitution [≠]</span> | <span style="color:#1d4ed8; background:#dbeafe; padding:0 3px;">Self-Corrected [SC]</span> | <span style="color:#92400e;">Low Confidence ⚠</span>
                 </div>
                 ${reviewHtml}
             </div>
@@ -57555,8 +57971,8 @@ function projectStudentGuideData(data, mode) {
                       <table style="width:100%; font-size:0.85em; border-collapse:collapse; margin-bottom:8px;">
                           <tr>
                               <td style="padding:4px;"><strong>${_escTxt(v.totalWords)}</strong> total words</td>
-                              <td style="padding:4px;"><strong>${_escTxt(v.tier2Count)}</strong> Tier 2 (expected ~${_escTxt(v.expected && v.expected.tier2)})</td>
-                              <td style="padding:4px;"><strong>${_escTxt(v.tier3Count)}</strong> Tier 3 (expected ~${_escTxt(v.expected && v.expected.tier3)})</td>
+                              <td style="padding:4px;"><strong>${_escTxt(v.tier2Count)}</strong> Tier 2</td>
+                              <td style="padding:4px;"><strong>${_escTxt(v.tier3Count)}</strong> Tier 3</td>
                               <td style="padding:4px;"><strong>${_escTxt(v.glossaryTermsCount)}</strong> glossary terms</td>
                           </tr>
                       </table>
@@ -58776,6 +59192,9 @@ function projectStudentGuideData(data, mode) {
               const _advScenes = Array.isArray(_advData.scenes) ? _advData.scenes : (Array.isArray(_advData.offlineStory?.scenes) ? _advData.offlineStory.scenes : []);
               return `<div class="alloflow-adventure-portfolio"><h3 style="margin:0 0 6px;font-size:15px;font-weight:800;">${_escTxt(item.title || _advKindLabel)}</h3><p style="font-size:12px;color:#475569;">${_escTxt(_advKindLabel)}</p>${_advBody ? `<div style="margin:8px 0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;white-space:pre-wrap;font-size:13px;">${_escTxt(_advBody)}</div>` : ''}${_advScenes.map((sc, i) => `<div style="margin:6px 0;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;"><strong>${_escTxt(sc?.title || ('Scene ' + (i + 1)))}:</strong> ${_escTxt(sc?.text || sc?.prompt || '')}</div>`).join('')}</div>`;
           }
+          // Nothing recorded yet: leave it out rather than export an empty portfolio.
+          const _advRec = (item.data && item.data.snapshot) || item.data || {};
+          if (!(Array.isArray(_advRec.history) && _advRec.history.length)) return '';
           const _advRubricApi = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.AdventureRubric) || null;
           if (_advRubricApi && typeof _advRubricApi.renderAdventurePortfolioHtml === 'function') {
               return _advRubricApi.renderAdventurePortfolioHtml(item, { isTeacher: !!isTeacher });
@@ -62181,6 +62600,7 @@ function projectStudentGuideData(data, mode) {
                   persist: persist === true
                 });
                 window.__alloflowLearnerWorkspace = workspace;
+                try { document.dispatchEvent(new CustomEvent('alloflow-learner-workspace')); } catch (e) {}
                 return workspace;
               }
               return function () {
@@ -62472,8 +62892,19 @@ function projectStudentGuideData(data, mode) {
                   } catch (e) {}
                 }
               }
-              var saved = null;
-              try { saved = localStorage.getItem(KEY); } catch (e) {}
+              // Read the same key setExpanded writes: a named learner's choice is kept per nickname.
+              function readSaved() {
+                try {
+                  var _wsS = window.__alloflowLearnerWorkspace;
+                  if (_wsS && _wsS.persist === false) return null;
+                  return localStorage.getItem((_wsS && _wsS.nickname) ? (KEY + ':' + String(_wsS.nickname).toLowerCase().slice(0, 32)) : KEY);
+                } catch (e) { return null; }
+              }
+              document.addEventListener('alloflow-learner-workspace', function () {
+                var s = readSaved();
+                if (s === '1' || s === '0') setExpanded(s === '1', false);
+              });
+              var saved = readSaved();
               if (saved === '1' || saved === '0') setExpanded(saved === '1', false);
               else {
                 try {
@@ -67106,6 +67537,7 @@ function projectStudentGuideData(data, mode) {
     finalizeRemediationRound: _wrap(_finalizeRemediationRound),
     // R1: the one-line "Can I hand this out?" answer — pure fn over the result's honesty signals.
     distributionVerdict: _alloDistributionVerdict,
+    layoutCheckSummary: _alloLayoutCheckSummary, // status, rows and one sentence for the audit frame's three layout probes
     taggedPdfReleaseGate: _alloTaggedPdfReleaseGate,
     remediationOutcome: _alloRemediationOutcome,
     generateAuditReportHtml: _wrap(generateAuditReportHtml),

@@ -15,11 +15,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
   // ===================== UNIT 1: KINEMATICS (+15 items, Topics 1.1-1.5) =====================
   item(1, '1.1', 'SP2', 'easy', 'calculate',
     'A survey quadcopter flies displacement A = <5, -2, 4> m followed by displacement B = <-1, 6, -4> m. What is the scalar magnitude of its resultant displacement A + B?',
-    'sqrt(32) m (about 5.66 m)',
+    'sqrt(32) m',
     [
-      'sqrt(98) m (sums magnitudes first)',
-      '8.0 m (adds absolute x and y shifts)',
-      'sqrt(16) m (drops vertical z cancel)',
+      'sqrt(98) m',
+      '8.0 m',
+      'sqrt(16) m',
     ],
     'Adding components yields A + B = <5 - 1, -2 + 6, 4 - 4> = <4, 4, 0> m, so its Euclidean magnitude is sqrt(4^2 + 4^2 + 0^2) = sqrt(32) m.',
     [
@@ -29,11 +29,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     ]),
   item(1, '1.1', 'SP2', 'moderate', 'calculate',
     'Two planar force-sensor vectors are P = 6 i + 8 j and Q = 3 i - 4 j. What is the cosine of the interior angle theta between P and Q?',
-    'negative 0.28 (-7/25)',
+    'negative 0.28',
     [
-      'positive 0.28 (+7/25)',
-      'negative 0.56 (-14/25)',
-      'positive 0.72 (+18/25)',
+      'positive 0.28',
+      'negative 0.56',
+      'positive 0.72',
     ],
     'We compute P dot Q = (6)(3) + (8)(-4) = 18 - 32 = -14, |P| = 10, and |Q| = 5, so cos(theta) = -14 / (10 * 5) = -14 / 50 = -7/25 = -0.28.',
     [
@@ -59,9 +59,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'A linear actuator moves along the x-axis with position x(t) = 3 t^4 - 8 t^3 + 6 t^2 meters. At what positive time t > 0 does its instantaneous jerk da/dt equal 24 m/s^3?',
     't = 1.0 s',
     [
-      't = 0.5 s (solves a(t) = 24)',
-      't = 2.0 s (drops factor of 3)',
-      't = 1.5 s (differentiates twice)',
+      't = 0.5 s',
+      't = 2.0 s',
+      't = 1.5 s',
     ],
     'Differentiating three times gives v(t) = 12 t^3 - 24 t^2 + 12 t, a(t) = 36 t^2 - 48 t + 12, and jerk j(t) = da/dt = 72 t - 48; setting 72 t - 48 = 24 gives 72 t = 72, so t = 1.0 s.',
     [
@@ -73,9 +73,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'A maglev test sled accelerates along a straight track with a(t) = 12 t^2 - 6 t m/s^2 from initial velocity v(0) = -4 m/s. What is its velocity at t = 2.0 s?',
     'positive 16 m/s',
     [
-      'positive 20 m/s (drops initial v)',
-      'positive 24 m/s (uses a(2) value)',
-      'positive 12 m/s (forgets 1/2 on t)',
+      'positive 20 m/s',
+      'positive 24 m/s',
+      'positive 12 m/s',
     ],
     'Integrating acceleration yields v(t) = v(0) + int_0^t (12 u^2 - 6 u) du = -4 + 4 t^3 - 3 t^2, so at t = 2.0 s we get v(2) = -4 + 32 - 12 = +16 m/s.',
     [
@@ -101,9 +101,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'A shuttle piston moves with velocity v(t) = 6 t - 3 t^2 m/s on [0, 3] s. What is the TOTAL distance traveled by the piston during this 3.0 s interval?',
     '8.0 m',
     [
-      '0.0 m (computes signed net shift)',
-      '4.0 m (integrates only to t = 2)',
-      '12.0 m (doubles final displacement)',
+      '0.0 m',
+      '4.0 m',
+      '12.0 m',
     ],
     'Velocity crosses zero at t = 2.0 s: on [0, 2], dx_1 = [3 t^2 - t^3]_0^2 = +4.0 m; on [2, 3], dx_2 = [3 t^2 - t^3]_2^3 = 0 - 4 = -4.0 m. Total distance is |+4.0| + |-4.0| = 8.0 m.',
     [
@@ -115,9 +115,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'A micro-probe starts from rest at x = 0 with acceleration a(t) = 8 e^(-2 t) m/s^2 for t >= 0. What asymptotic speed does the probe approach as t approaches infinity?',
     '4.0 m/s',
     [
-      '8.0 m/s (reads initial a(0) value)',
-      '16.0 m/s (multiplies 8 by decay 2)',
-      '2.0 m/s (divides by 2 squared)',
+      '8.0 m/s',
+      '16.0 m/s',
+      '2.0 m/s',
     ],
     'Integrating from rest gives v(t) = int_0^t 8 e^(-2 u) du = 4 (1 - e^(-2 t)) m/s; as t -> infinity, e^(-2 t) -> 0, so v approaches 4.0 m/s.',
     [
@@ -171,9 +171,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'Train A moves east at v_A(t) = 10 + 2 t m/s while Train B on a parallel track moves east at v_B(t) = 22 - 4 t m/s. At what time t are the two trains instantaneously at rest relative to each other?',
     't = 2.0 s',
     [
-      't = 3.0 s (subtracts accelerations)',
-      't = 1.5 s (adds initial speeds)',
-      't = 5.5 s (sets v_B equal to zero)',
+      't = 3.0 s',
+      't = 1.5 s',
+      't = 5.5 s',
     ],
     'Relative velocity is v_rel(t) = v_B(t) - v_A(t) = 12 - 6 t; setting v_rel = 0 gives 6 t = 12, so t = 2.0 s (when both travel east at 14 m/s).',
     [
@@ -185,9 +185,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'A glider moves in the xy-plane with position vector r(t) = <4 t^2, 3 t^2 - 6 t> m. What is the magnitude of its acceleration vector at t = 1.0 s?',
     '10.0 m/s^2',
     [
-      '8.0 m/s^2 (keeps x-component only)',
-      '5.0 m/s^2 (omits power-rule factor 2)',
-      '14.0 m/s^2 (adds a_x and a_y linearly)',
+      '8.0 m/s^2',
+      '5.0 m/s^2',
+      '14.0 m/s^2',
     ],
     'Differentiating twice yields v(t) = <8 t, 6 t - 6> and constant acceleration a(t) = <8, 6> m/s^2, whose magnitude is sqrt(8^2 + 6^2) = 10.0 m/s^2.',
     [
@@ -199,9 +199,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'A test particle moves along a curved 2D path with velocity v = <6, 8> m/s and acceleration a = <3, -1> m/s^2 at an instant. What is its tangential acceleration a_t = (v dot a) / |v|?',
     'positive 1.0 m/s^2',
     [
-      'positive 2.6 m/s^2 (uses positive y product)',
-      'positive 3.16 m/s^2 (reports total |a|)',
-      'negative 1.0 m/s^2 (flips dot-product sign)',
+      'positive 2.6 m/s^2',
+      'positive 3.16 m/s^2',
+      'negative 1.0 m/s^2',
     ],
     'Speed is |v| = sqrt(36 + 64) = 10 m/s and v dot a = (6)(3) + (8)(-1) = 18 - 8 = +10 m^2/s^3, giving tangential acceleration a_t = 10 / 10 = +1.0 m/s^2.',
     [
@@ -213,9 +213,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'A mortar fires a shell at speed v_0 = 25 m/s and elevation 53.1 degrees (sin = 0.8, cos = 0.6) over flat ground (g = 10 m/s^2). What is the radius of curvature R = v^2 / a_perp of its trajectory at the apex?',
     '22.5 m',
     [
-      '62.5 m (uses launch speed v_0 at apex)',
-      '40.0 m (uses vertical component v_0y)',
-      '15.0 m (forgets to square apex speed)',
+      '62.5 m',
+      '40.0 m',
+      '15.0 m',
     ],
     'At the apex, velocity is purely horizontal v_apex = v_0 cos(53.1) = 25(0.6) = 15 m/s and acceleration is purely perpendicular gravity g = 10 m/s^2, so R = v_apex^2 / g = 225 / 10 = 22.5 m.',
     [
@@ -227,11 +227,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
   // ===================== UNIT 2: FORCE & TRANSLATIONAL DYNAMICS (+25 items, Topics 2.1-2.10) =====================
   item(2, '2.1', 'SP2', 'moderate', 'calculate',
     'A thin tapered beam lies along [0, 3] m with linear mass density lambda(x) = 2 + 4 x kg/m. What is its exact center-of-mass coordinate x_cm?',
-    '1.875 m (15/8 m)',
+    '1.875 m',
     [
-      '1.500 m (uses geometric midpoint)',
-      '2.000 m (drops the constant term 2)',
-      '2.250 m (assumes quadratic density)',
+      '1.500 m',
+      '2.000 m',
+      '2.250 m',
     ],
     'Total mass is M = int_0^3 (2 + 4 x) dx = [2 x + 2 x^2]_0^3 = 6 + 18 = 24 kg; first moment is int_0^3 (2 x + 4 x^2) dx = [x^2 + (4/3) x^3]_0^3 = 9 + 36 = 45 kg m; thus x_cm = 45 / 24 = 15/8 = 1.875 m.',
     [
@@ -241,11 +241,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     ]),
   item(2, '2.1', 'SP2', 'hard', 'calculate',
     'A uniform semicircular wire of radius R = 0.60 m lies in the upper half-plane (x^2 + y^2 = R^2, y >= 0). What is the y-coordinate y_cm of its center of mass?',
-    '2 R / pi (about 0.382 m)',
+    '2 R / pi',
     [
-      '4 R / (3 pi) (uses solid half-disk)',
-      'R / 2 (averages 0 and R linearly)',
-      'R / pi (drops factor of 2 in sin)',
+      '4 R / (3 pi)',
+      'R / 2',
+      'R / pi',
     ],
     'With ds = R dtheta and y = R sin(theta) over [0, pi], y_cm = (1 / (pi R)) int_0^pi (R sin theta)(R dtheta) = (R / pi)[-cos theta]_0^pi = 2 R / pi ~ 0.382 m.',
     [
@@ -255,11 +255,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     ]),
   item(2, '2.1', 'SP2', 'moderate', 'calculate',
     'A uniform square metal plate of side 4.0 m centered at the origin has a 2.0 m by 2.0 m square cutout removed from its first quadrant (0 <= x <= 2, 0 <= y <= 2). What is x_cm of the remaining L-shaped plate?',
-    'negative 1/3 m (-0.333 m)',
+    'negative 1/3 m',
     [
-      'negative 1/4 m (-0.250 m)',
-      'negative 1/2 m (-0.500 m)',
-      'positive 1/3 m (+0.333 m)',
+      'negative 1/4 m',
+      'negative 1/2 m',
+      'positive 1/3 m',
     ],
     'Treat the hole as negative area A_hole = -4 m^2 at x = +1.0 m combined with full area A_full = 16 m^2 at x = 0: x_cm = (16*0 - 4*1) / (16 - 4) = -4 / 12 = -1/3 m.',
     [
@@ -353,11 +353,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     ]),
   item(2, '2.5', 'SP2', 'moderate', 'calculate',
     'A 3.0 kg block pushed along a frictionless x-axis experiences time-varying net force F(t) = 6 t^2 - 12 N starting from rest at t = 0. At what positive time t > 0 does the block momentarily return to zero velocity?',
-    't = sqrt(6) s (about 2.45 s)',
+    't = sqrt(6) s',
     [
-      't = sqrt(2) s (sets F(t) equal to 0)',
-      't = 3.0 s (forgets factor 1/3 on t^3)',
-      't = 2.0 s (uses average force at t=2)',
+      't = sqrt(2) s',
+      't = 3.0 s',
+      't = 2.0 s',
     ],
     'Acceleration is a(t) = F/m = 2 t^2 - 4 m/s^2; integrating from rest gives v(t) = (2/3) t^3 - 4 t = t((2/3) t^2 - 4) = 0 -> t^2 = 6 -> t = sqrt(6) s.',
     [
@@ -369,9 +369,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'Three blocks of masses 2 kg, 3 kg, and 5 kg sit touching in sequence on a frictionless horizontal floor. A 40 N horizontal push acts on the 2 kg block toward the 3 kg and 5 kg blocks. What is the contact force between the 3 kg and 5 kg blocks?',
     '20 N',
     [
-      '32 N (force between 2 kg and 3 kg)',
-      '40 N (full external applied force)',
-      '12 N (accelerates only 3 kg block)',
+      '32 N',
+      '40 N',
+      '12 N',
     ],
     'System acceleration is a = 40 / (2 + 3 + 5) = 4.0 m/s^2; isolating the rear 5 kg block gives F_{3->5} = m_3 a = (5 kg)(4.0 m/s^2) = 20 N.',
     [
@@ -381,11 +381,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     ]),
   item(2, '2.5', 'SP2', 'hard', 'calculate',
     'A modified Atwood machine places a 6.0 kg block on a frictionless 30-degree incline connected over an ideal pulley to a hanging 4.0 kg block (take g = 10 m/s^2). What is the magnitude of system acceleration?',
-    '1.0 m/s^2 (hanging 4 kg drops)',
+    '1.0 m/s^2',
     [
-      '2.0 m/s^2 (ignores sin 30 on ramp)',
-      '4.0 m/s^2 (divides by 10 but drops ramp)',
-      '0.5 m/s^2 (halves hanging weight too)',
+      '2.0 m/s^2',
+      '4.0 m/s^2',
+      '0.5 m/s^2',
     ],
     'Downhill component of the 6 kg block is 6(10)(0.5) = 30 N while hanging weight is 4(10) = 40 N; net driving force is 40 - 30 = 10 N across total mass 10 kg, giving a = 10 / 10 = 1.0 m/s^2.',
     [
@@ -397,9 +397,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'A uniform solid planet of mass M and radius R has surface gravitational field g_0 = 12 m/s^2. By Newton shell theorem, what is the gravitational field inside a narrow tunnel at radius r = R / 4 from the center?',
     '3.0 m/s^2',
     [
-      '192 m/s^2 (applies 1/r^2 with full M)',
-      '0.0 m/s^2 (treats solid sphere as shell)',
-      '0.75 m/s^2 (scales as (r/R)^2 instead)',
+      '192 m/s^2',
+      '0.0 m/s^2',
+      '0.75 m/s^2',
     ],
     'Inside a uniform solid sphere, enclosed mass is M_enc = M (r / R)^3, so g(r) = G M_enc / r^2 = g_0 (r / R) = 12 (1/4) = 3.0 m/s^2.',
     [
@@ -409,11 +409,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     ]),
   item(2, '2.6', 'SP2', 'hard', 'calculate',
     'A thick uniform spherical shell has inner radius R, outer radius 2R, and total mass M. What fraction of M is enclosed inside a concentric sphere of radius r = 1.5 R?',
-    '19/56 (about 0.339)',
+    '19/56',
     [
-      '1/2 (uses linear radial midpoint)',
-      '27/64 (forgets hollow core cavity)',
-      '1/8 (compares inner core to outer)',
+      '1/2',
+      '27/64',
+      '1/8',
     ],
     'Shell volume is proportional to (2R)^3 - R^3 = 7 R^3, while enclosed volume between R and 1.5 R is proportional to (1.5 R)^3 - R^3 = (27/8 - 1) R^3 = (19/8) R^3; the ratio is (19/8) / 7 = 19/56.',
     [
@@ -423,11 +423,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     ]),
   item(2, '2.6', 'SP3', 'moderate', 'argue',
     'Planet X has twice Earth radius (R_X = 2 R_E) and the exact same uniform mass density rho as Earth. How does surface gravity g_X on Planet X compare to Earth surface gravity g_E?',
-    'g_X = 2 g_E (doubles linearly with radius)',
+    'g_X = 2 g_E',
     [
-      'g_X = 0.25 g_E (uses fixed M in 1/R^2)',
-      'g_X = 8 g_E (tracks mass scaling R^3)',
-      'g_X = 1 g_E (density alone sets g)',
+      'g_X = 0.25 g_E',
+      'g_X = 8 g_E',
+      'g_X = 1 g_E',
     ],
     'Since M = (4/3) pi rho R^3, surface gravity is g = G M / R^2 = (4/3) pi G rho R; at fixed density rho, doubling radius R doubles g directly to 2 g_E.',
     [
@@ -439,9 +439,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'A 5.0 kg crate sits on a flat truck bed with static friction coefficient mu_s = 0.45 and kinetic coefficient mu_k = 0.30 (g = 10 m/s^2). If the truck accelerates forward at 3.5 m/s^2, what static friction force acts on the crate?',
     '17.5 N forward',
     [
-      '22.5 N forward (uses maximum mu_s N)',
-      '15.0 N forward (uses kinetic mu_k N)',
-      '17.5 N backward (opposes truck motion)',
+      '22.5 N forward',
+      '15.0 N forward',
+      '17.5 N backward',
     ],
     'Maximum static friction is mu_s m g = 0.45(50) = 22.5 N; required force for 3.5 m/s^2 is m a = 5(3.5) = 17.5 N <= 22.5 N, so static friction supplies exactly 17.5 N forward.',
     [
@@ -453,9 +453,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'A 2.0 kg block rests atop a 6.0 kg slab on a frictionless floor; static friction between block and slab has mu_s = 0.40 (g = 10 m/s^2). What maximum horizontal pull F on the LOWER 6.0 kg slab accelerates both together without slipping?',
     '32 N',
     [
-      '8.0 N (equals max static friction only)',
-      '24 N (multiplies 6 kg by 4 m/s^2 only)',
-      '10.7 N (applies pull to upper block)',
+      '8.0 N',
+      '24 N',
+      '10.7 N',
     ],
     'Maximum acceleration of the upper 2 kg block via static friction alone is a_max = mu_s g = 0.40(10) = 4.0 m/s^2; pulling the lower slab requires F_max = (m_1 + m_2) a_max = (8.0 kg)(4.0 m/s^2) = 32 N.',
     [
@@ -467,9 +467,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'Two ideal springs of constants k_1 = 120 N/m and k_2 = 40 N/m are connected in series to support a 6.0 kg mass at static equilibrium (g = 10 m/s^2). What is the total combined stretch of the two-spring assembly?',
     '2.0 m',
     [
-      '0.375 m (adds k_1 + k_2 in parallel)',
-      '1.50 m (includes softer spring only)',
-      '0.50 m (includes stiffer spring only)',
+      '0.375 m',
+      '1.50 m',
+      '0.50 m',
     ],
     'Series equivalent stiffness is k_eq = (120 * 40) / (120 + 40) = 30 N/m, so a 60 N hanging weight stretches the pair by x = m g / k_eq = 60 / 30 = 2.0 m (0.5 m + 1.5 m).',
     [
@@ -495,9 +495,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'A 3.0 kg probe is launched horizontally across a viscous trough at v_0 = 12 m/s under pure linear horizontal drag F_d = -b v with b = 0.60 kg/s. What total horizontal distance does the probe travel before asymptotically stopping?',
     '60 m',
     [
-      '36 m (multiplies v_0 by m directly)',
-      '20 m (divides v_0 by b directly)',
-      '120 m (adds spurious factor of 2)',
+      '36 m',
+      '20 m',
+      '120 m',
     ],
     'From m dv/dt = -b v we get v(t) = v_0 e^(-b t / m) with tau = m / b = 3.0 / 0.60 = 5.0 s; total stopping distance is x_max = int_0^inf v_0 e^(-t/tau) dt = v_0 tau = 12 * 5.0 = 60 m.',
     [
@@ -507,11 +507,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     ]),
   item(2, '2.9', 'SP2', 'hard', 'calculate',
     'A skydiver of mass m falls from rest under linear drag F_d = -b v with terminal speed v_t = 50 m/s and time constant tau = m / b = 5.0 s. At what time t does the skydiver reach half of terminal speed (25 m/s)?',
-    '5.0 ln(2) s (about 3.47 s)',
+    '5.0 ln(2) s',
     [
-      '2.50 s (assumes linear growth v_t/2)',
-      '5.00 s (uses one full time constant)',
-      '10.0 ln(2) s (doubles decay constant)',
+      '2.50 s',
+      '5.00 s',
+      '10.0 ln(2) s',
     ],
     'Setting the exponential velocity solution v(t) = v_t (1 - e^(-t / tau)) equal to 0.5 v_t gives e^(-t / tau) = 0.5, so taking natural logarithms yields t = tau ln(2) = 5.0 ln(2) ~ 3.47 s.',
     [
@@ -523,9 +523,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'Two smooth solid spheres of identical material density fall at terminal speed in air under quadratic drag F_d = (1/2) C rho_air (pi r^2) v^2. If Sphere B has 4 times the radius of Sphere A (r_B = 4 r_A), what is the terminal speed ratio v_{t,B} / v_{t,A}?',
     '2.0',
     [
-      '4.0 (assumes v_t scales linearly with r)',
-      '8.0 (uses mass ratio r^3 alone)',
-      '0.5 (inverts area-to-mass scaling)',
+      '4.0',
+      '8.0',
+      '0.5',
     ],
     'Balancing m g = (4/3) pi r^3 rho g against c r^2 v_t^2 yields v_t^2 proportional to r^3 / r^2 = r, so v_t scales as sqrt(r); quadrupling radius increases v_t by sqrt(4) = 2.0.',
     [
@@ -537,9 +537,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'A 0.50 kg brass bob swings in a vertical circle on a 0.80 m string (g = 10 m/s^2). At the bottom of the circle its speed is 6.0 m/s. What is the string tension at the bottom?',
     '27.5 N',
     [
-      '22.5 N (omits downward weight m g)',
-      '17.5 N (subtracts weight from mv^2/r)',
-      '5.0 N (reports static weight alone)',
+      '22.5 N',
+      '17.5 N',
+      '5.0 N',
     ],
     'At the bottom, radial Newton second law gives T - m g = m v^2 / r, so T = 0.50(10) + 0.50(36)/0.80 = 5.0 + 22.5 = 27.5 N.',
     [
@@ -551,9 +551,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'A compact racecar rounds a flat unbanked circular track of radius R = 50 m at constant speed while tires have static friction coefficient mu_s = 0.80 (g = 10 m/s^2). What is the maximum safe speed without skidding?',
     '20.0 m/s',
     [
-      '14.1 m/s (inserts spurious factor 1/2)',
-      '40.0 m/s (doubles friction limit)',
-      '25.0 m/s (drops coefficient mu_s = 0.8)',
+      '14.1 m/s',
+      '40.0 m/s',
+      '25.0 m/s',
     ],
     'Setting maximum inward static friction mu_s m g equal to centripetal force m v^2 / R yields v_max = sqrt(mu_s g R) = sqrt(0.80 * 10 * 50) = sqrt(400) = 20.0 m/s.',
     [
@@ -565,9 +565,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'A rider stands against the vertical inner wall of a cylindrical carnival rotor of radius R = 4.0 m spinning at angular speed omega (g = 10 m/s^2, wall static friction mu_s = 0.40). What minimum omega keeps the rider from sliding down when the floor drops?',
     '2.50 rad/s',
     [
-      '1.00 rad/s (multiplies by mu_s instead)',
-      '6.25 rad/s (omits square root on omega^2)',
-      '1.58 rad/s (forgets mu_s in denominator)',
+      '1.00 rad/s',
+      '6.25 rad/s',
+      '1.58 rad/s',
     ],
     'Wall normal force is N = m omega^2 R and vertical balance requires mu_s N >= m g -> omega_min = sqrt(g / (mu_s R)) = sqrt(10 / (0.40 * 4.0)) = sqrt(6.25) = 2.50 rad/s.',
     [
@@ -581,9 +581,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'A 4.0 kg autonomous cart changes velocity from v_i = <3, 4> m/s to v_f = <-5, 12> m/s over a level floor. What is the net work W_net done on the cart during this maneuver?',
     'positive 288 J',
     [
-      'positive 338 J (reports final KE alone)',
-      'positive 128 J (uses vector |dv|^2 only)',
-      'negative 288 J (reverses initial and final)',
+      'positive 338 J',
+      'positive 128 J',
+      'negative 288 J',
     ],
     'Initial speed squared is 3^2 + 4^2 = 25 and final speed squared is (-5)^2 + 12^2 = 169; by work-kinetic energy theorem, W_net = (1/2)(4.0)(169 - 25) = 2(144) = +288 J.',
     [
@@ -609,9 +609,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'A 2.0 kg particle moves along the x-axis with velocity v(t) = 3 t^2 - 2 m/s. What is the instantaneous time rate of change of kinetic energy dK/dt at t = 2.0 s?',
     '240 W',
     [
-      '120 W (forgets mass factor m = 2 kg)',
-      '100 W (reports kinetic energy K(2))',
-      '24 W (reports net force F(2) alone)',
+      '120 W',
+      '100 W',
+      '24 W',
     ],
     'At t = 2.0 s, v(2) = 12 - 2 = 10 m/s and a(2) = 6(2) = 12 m/s^2; differentiating K = (1/2) m v^2 yields dK/dt = m v a = (2.0)(10)(12) = 240 W.',
     [
@@ -651,9 +651,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'A uniform heavy chain of total mass M = 4.0 kg and length L = 2.0 m hangs vertically off the edge of a frictionless table with half its length (1.0 m) dangling over the side (g = 10 m/s^2). What minimum work pulls the entire chain onto the table?',
     '10.0 J',
     [
-      '20.0 J (lifts dangling half by full 1.0 m)',
-      '40.0 J (lifts full chain mass by 1.0 m)',
-      '5.0 J (halves center-of-mass rise again)',
+      '20.0 J',
+      '40.0 J',
+      '5.0 J',
     ],
     'The dangling segment has mass M/2 = 2.0 kg and its center of mass hangs at depth L/4 = 0.50 m below the tabletop; integrating int_0^{L/2} (M/L) g y dy = M g L / 8 = 4(10)(2)/8 = 10.0 J.',
     [
@@ -663,11 +663,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     ]),
   item(3, '3.3', 'SP2', 'moderate', 'calculate',
     'A particle moves in a 1D conservative field with potential energy U(x) = 4 x^2 - (1/3) x^3 joules (x in meters). What are the coordinates and stabilities of its two equilibrium points?',
-    'x = 0 m (stable) and x = 8.0 m (unstable)',
+    'x = 0 m (stable) and x = 8.0 m',
     [
-      'x = 0 m (unstable) and x = 8.0 m (stable)',
-      'x = 0 m (stable) and x = 4.0 m (unstable)',
-      'x = 0 m (stable) and x = 12.0 m (unstable)',
+      'x = 0 m (unstable) and x = 8.0 m',
+      'x = 0 m (stable) and x = 4.0 m',
+      'x = 0 m (stable) and x = 12.0 m',
     ],
     'Setting F = -dU/dx = -(8 x - x^2) = x(x - 8) = 0 gives equilibria at x = 0 and x = 8.0 m; second derivative U\'\'(x) = 8 - 2 x gives +8 > 0 (stable) at x = 0 and -8 < 0 (unstable) at x = 8.0 m.',
     [
@@ -679,9 +679,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'A diatomic molecule model has potential energy U(r) = A / r^2 - B / r with positive constants A and B. What is the equilibrium bond separation r_0 where the net radial force vanishes?',
     'r_0 = 2 A / B',
     [
-      'r_0 = A / B (sets U(r) equal to zero)',
-      'r_0 = A / (2 B) (inverts derivative factor)',
-      'r_0 = sqrt(2 A / B) (takes spurious root)',
+      'r_0 = A / B',
+      'r_0 = A / (2 B)',
+      'r_0 = sqrt(2 A / B)',
     ],
     'Differentiating yields dU/dr = -2 A / r^3 + B / r^2 = 0 -> 2 A / r_0 = B -> r_0 = 2 A / B (with U\'\'(r_0) = B^4 / (8 A^3) > 0, confirming a stable minimum).',
     [
@@ -705,11 +705,11 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     ]),
   item(3, '3.4', 'SP2', 'moderate', 'calculate',
     'A 1.5 kg block slides down a curved frictionless ramp from height h = 2.0 m onto a horizontal floor where it compresses a spring of stiffness k = 600 N/m (g = 10 m/s^2). What is the maximum spring compression x_max?',
-    '0.316 m (1/sqrt(10) m)',
+    '0.316 m',
     [
-      '0.100 m (forgets square root on x^2)',
-      '0.224 m (drops factor 2 in m g h)',
-      '0.447 m (doubles energy before solving)',
+      '0.100 m',
+      '0.224 m',
+      '0.447 m',
     ],
     'Energy conservation sets (1/2) k x_max^2 = m g h -> 300 x_max^2 = (1.5)(10)(2.0) = 30 J -> x_max^2 = 0.10 m^2 -> x_max = sqrt(0.10) ~ 0.316 m.',
     [
@@ -721,9 +721,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'A probe of mass m is released from rest at distance r = 3 R from the center of a spherical planet of mass M and radius R (neglecting atmosphere). What impact speed does the probe reach when it hits the planet surface at r = R?',
     'sqrt(4 G M / (3 R))',
     [
-      'sqrt(2 G M / R) (assumes release at inf)',
-      'sqrt(2 G M / (3 R)) (drops factor 2 in KE)',
-      'sqrt(4 G M / R) (adds potentials instead)',
+      'sqrt(2 G M / R)',
+      'sqrt(2 G M / (3 R))',
+      'sqrt(4 G M / R)',
     ],
     'Conservation of mechanical energy gives 0 - G M m / (3 R) = (1/2) m v^2 - G M m / R -> (1/2) v^2 = (2/3) G M / R -> v = sqrt(4 G M / (3 R)).',
     [
@@ -749,9 +749,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'A motorized winch pulls a 50 kg crate steadily up a frictionless 30-degree incline at constant speed v = 1.6 m/s (g = 10 m/s^2). What constant mechanical power does the winch deliver?',
     '400 W',
     [
-      '800 W (omits sin 30 incline factor)',
-      '693 W (uses cos 30 instead of sin 30)',
-      '250 W (reports cable tension force N)',
+      '800 W',
+      '693 W',
+      '250 W',
     ],
     'Constant speed requires winch tension T = m g sin(30) = 50(10)(0.5) = 250 N parallel to velocity, so delivered power is P = T v = (250 N)(1.6 m/s) = 400 W.',
     [
@@ -763,9 +763,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'An electric dragster of mass m starts from rest on a flat track under constant delivered mechanical power P_0 (neglecting air drag and rolling resistance). How does its speed v(t) grow with time t?',
     'v(t) = sqrt(2 P_0 t / m)',
     [
-      'v(t) = (P_0 / m) t (assumes constant F)',
-      'v(t) = sqrt(P_0 t / m) (omits factor of 2)',
-      'v(t) = (2 P_0 t / m)^(1/3) (integrates x)',
+      'v(t) = (P_0 / m) t',
+      'v(t) = sqrt(P_0 t / m)',
+      'v(t) = (2 P_0 t / m)^(1/3)',
     ],
     'Since P_0 = dK/dt is constant, kinetic energy grows linearly K(t) = (1/2) m v^2 = P_0 t, solving directly to v(t) = sqrt(2 P_0 t / m) (so force F = P_0 / v decreases as t^(-1/2)).',
     [
@@ -777,9 +777,9 @@ const PHYS_C_MECH_ITEMS_DEEPENING_U1_U3 = [
     'A crane motor applies time-varying power P(t) = 60 t - 10 t^2 watts over the interval t = 0 to t = 6.0 s. What total mechanical work does the motor perform during those 6.0 s?',
     '360 J',
     [
-      '1080 J (drops negative quadratic term)',
-      '540 J (uses peak power 90 W times 6 s)',
-      '180 J (takes half of exact integral)',
+      '1080 J',
+      '540 J',
+      '180 J',
     ],
     'Total work is the definite time integral of power: W = int_0^6 (60 t - 10 t^2) dt = [30 t^2 - (10/3) t^3]_0^6 = 30(36) - (10/3)(216) = 1080 - 720 = 360 J.',
     [

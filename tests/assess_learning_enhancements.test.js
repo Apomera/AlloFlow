@@ -73,9 +73,9 @@ describe('Learner reasoning survives delivery and short sequences', () => {
   });
   it('scores arrange-and-principle without requiring hidden diagnostic steps', async () => {
     const q = { type: 'sequence-sense', question: 'Order growth.', items: ['Seed', 'Plant', 'Flower'], presentedOrder: [0, 1, 2], orderingPrinciple: 'growth', principleOptions: ['growth', 'size'], sequenceMode: 'arrange-explain' }, p = props(q);
-    await render(api.SequenceSenseCard, p); expect(host.textContent).toContain('Step 1 of 2'); expect(host.textContent).not.toContain('Is this order correct?');
+    await render(api.SequenceSenseCard, p); expect(host.textContent).toContain('Arrange the items.'); expect(host.textContent).not.toContain('Is this order correct?'); // d33626fc49: compact path is unnumbered
     await click(button('Done arranging')); await click(button('growth'));
-    expect(host.textContent).toContain('2 / 2'); expect(host.textContent).not.toContain('Verify:');
+    expect(host.textContent).toContain('1 / 1 (+1 bonus)'); // principle is now a +1 bonus expect(host.textContent).not.toContain('Verify:');
     expect(api.answered(q, 0, api.read(p.draftNamespace))).toBe(true);
     expect(window.AlloModules.QuizLiveAggregators.gradeResponseForItem(p.onSubmitLiveAnswer.mock.calls.at(-1)[0], q).status).toBe('correct');
   });

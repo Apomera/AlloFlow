@@ -318,11 +318,11 @@ const PRECALC_ITEMS_U1 = [
     difficulty: 'foundational',
     cognitiveProcess: 'identify',
     prompt: 'A real polynomial `P(x)` has degree `5`. What is the MAXIMUM number of local extrema (turning points) `P` can possess?',
-    answer: '4 local extrema (`n - 1 = 5 - 1`).',
+    answer: '4 local extrema.',
     distractors: [
-      '5 local extrema (matching the polynomial degree directly).',
-      '6 local extrema (`n + 1 = 5 + 1`).',
-      '2 local extrema (at most one peak and one valley).',
+      '5 local extrema.',
+      '6 local extrema.',
+      '2 local extrema.',
     ],
     rationale: 'A polynomial of degree `n` has at most `n - 1` turning points (local maxima or minima), so a degree-5 polynomial can have at most `5 - 1 = 4` local extrema.',
     wrongReasons: [
@@ -1338,11 +1338,11 @@ const PRECALC_ITEMS_U1 = [
     difficulty: 'foundational',
     cognitiveProcess: 'apply',
     prompt: 'For the river-bounded rectangular pasture with area `A(w) = w(120 - 2w)` square meters, what is the MAXIMUM possible enclosed area?',
-    answer: '1,800 square meters (achieved at width `w = 30 m` and length `60 m`).',
+    answer: '1,800 square meters.',
     distractors: [
-      '900 square meters (achieved at a `30 m` by `30 m` square).',
-      '3,600 square meters (achieved at `w = 60 m`).',
-      '1,600 square meters (achieved at `w = 20 m` and length `80 m`).',
+      '900 square meters.',
+      '3,600 square meters.',
+      '1,600 square meters.',
     ],
     rationale: 'The downward-opening parabola has zeros `w = 0` and `w = 60`, placing its vertex midway at `w = 30 m`, where `L = 120 - 60 = 60 m` and `A(30) = 30 * 60 = 1,800 m^2`.',
     wrongReasons: [

@@ -11626,7 +11626,6 @@
       "ships_sunk": "Nkoj poob",
       "naval_coordinates_work_the_same_way_as": "Naval coordinates ua haujlwm tib yam li math coordinates. Tsiaj ntawv + lej = ib lub ntsiab rau ntawm grid.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron nyob ntawm no!",
       "new_york_ny": "New York, NY",
       "london_uk": "London, UK",
       "cairo_egypt": "Cairo, Egypt",

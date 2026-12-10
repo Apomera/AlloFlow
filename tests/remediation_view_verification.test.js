@@ -499,10 +499,12 @@ describe('web and workbench integration guards', () => {
 describe('PDF verification recovery and referral separation', () => {
   it('renders the canonical state, engine coverage, reasons, and a verification-only retry', () => {
     expect(source).toContain('data-help-key="pdf_audit_verification_status"');
-    expect(source).toContain('WCAG verification: {label}');
-    expect(source).toContain('function _PdfAuditVerificationEngineList({ coverage, engineLabel, reasons })');
+    // i18n-wrapped in 0a7ad5f051.
+    expect(source).toContain('{__t("pdf_audit.ui.wcag_verification", "WCAG verification:")} {label}</h3>');
+    // 0a7ad5f051 threads the translator `t` through as a prop.
+    expect(source).toContain('function _PdfAuditVerificationEngineList({ coverage, engineLabel, reasons, t })');
     expect(source).toContain('data-verification-freshness={freshness}');
-    expect(source).toContain('<_PdfAuditVerificationEngineList coverage={coverage} reasons={reasons} />');
+    expect(source).toContain('<_PdfAuditVerificationEngineList coverage={coverage} reasons={reasons} t={t} />');
     expect(source).toContain("const reasons = Array.isArray(verification.reasons)");
     expect(source).toContain("_reauditAndScore(pdfFixResult.accessibleHtml, null)");
     const panel = source.slice(source.indexOf('data-help-key="pdf_audit_verification_status"'), source.indexOf('Optional repair tools follow'));

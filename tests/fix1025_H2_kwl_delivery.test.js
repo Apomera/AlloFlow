@@ -214,7 +214,9 @@ describe('NotebookLM Markdown export', () => {
     expect(lines(legacy().data, esc, true, k => k)).toEqual(expected);
   });
   it('the glossary Markdown includes the context sentence', () => {
-    expect(src.includes("if (typeof g.contextSentence === 'string' && g.contextSentence.trim()) out.push('  - _In the text:_ ' + esc(g.contextSentence.trim()));")).toBe(true);
+    // 674ad195a5: the line moved inside the non-assessment branch (an assessment glossary blanks it).
+    expect(src.includes("const ctxS = typeof g.contextSentence === 'string' && g.contextSentence.trim() ? g.contextSentence.trim() : '';")).toBe(true);
+    expect(src.includes("if (ctxS) out.push('  - _In the text:_ ' + esc(ctxS));")).toBe(true);
   });
 });
 

@@ -108,7 +108,9 @@ describe('anti-drift: both contrast consumers route through the shared determini
     expect(pipeSrc).toContain('const _mutColorContrast = (fix) =>');
   });
   it('the axe-driven auto-loop uses the pair fixer and only patches a bg when the element OWNS one', () => {
-    expect(pipeSrc).toMatch(/const _fix = _alloContrastFixPair\(fgHex, bgHex\);/);
+    // 34e0cbbf36: the loop now passes axe's own required ratio (3:1 large text), clamped to 3..21, else 4.5.
+    expect(pipeSrc).toMatch(/const _fix = _alloContrastFixPair\(fgHex, bgHex, targetRatio\);/);
+    expect(pipeSrc).toContain('const targetRatio = (Number.isFinite(expRaw) && expRaw >= 3.0 && expRaw <= 21) ? expRaw : 4.5;');
     expect(pipeSrc).toMatch(/const _applyBg = moveBg && _ownsBg\(el\);/);
     // never patch a background behind plain inherited-surface text
     expect(pipeSrc).toMatch(/never\s*\n?\s*\/\/ patch a background behind plain text|never patch a background behind plain text/);

@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 const readRepo = (rel) => readFileSync(resolve(ROOT, rel), 'utf8');
@@ -161,7 +162,7 @@ describe('Wave 24 — Phase 10: EPUB 3 / Read-Along / DAISY 3 Branding & Blockqu
     expect(readRepo('maine_sld_practice_source.jsx')).toContain("{ type: 'application/json;charset=utf-8' }");
     expect(readRepo('maine_sld_state_workspace_source.jsx')).toContain("{ type: 'application/json;charset=utf-8' }");
 
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const rel of PHASE10_DELIVERABLES) {
       const rootHash = sha256(readRepo(rel));
       for (const m of mirrors) {

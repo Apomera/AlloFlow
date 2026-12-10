@@ -48,6 +48,7 @@ function AllobotSearchSettings({ t }) {
   React.useEffect(() => {
     if (locked) { setKey(''); setHasSavedKey(false); setSaved(false); setFailed(false); }
   }, [locked]);
+  const helpId = React.useId();
   if (locked) return null;
   const save = patch => {
     if (isLocked()) return;
@@ -60,7 +61,6 @@ function AllobotSearchSettings({ t }) {
     }
     catch (_) { setFailed(true); setSaved(false); }
   };
-  const helpId = React.useId();
   const focusBtn = 'min-h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-800 hover:bg-slate-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
   return <section aria-label={tx('chat_guide.search_settings', 'Allobot web sources')} className="border-t border-slate-200 pt-4 space-y-2 text-slate-800">
     {managed != null && <p role="status" aria-live="polite" className="text-xs">{tx('chat_guide.managed_policy', 'Managed AI restrictions are active. Requests to unapproved endpoints or credentials are blocked. This policy currently permits approved text connections only; media generation is disabled. Your administrator controls external research access.')}</p>}

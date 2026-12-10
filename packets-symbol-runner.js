@@ -132,7 +132,7 @@
   var step = 1;
   var MAX_STUDENTS = 40;
   var TRY_PAGE = 'packets-try.html';
-  var SUPPORTED_HOME_LANGS = ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa'];
+  var SUPPORTED_HOME_LANGS = ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
   var FALLBACK_LANG_NAMES = [
     { code: 'es', name: 'Spanish', nativeName: 'Espa\u00f1ol' },
     { code: 'pt', name: 'Portuguese', nativeName: 'Portugu\u00eas' },
@@ -144,6 +144,10 @@
     { code: 'ht', name: 'Haitian Creole', nativeName: 'Krey\u00f2l Ayisyen' },
     { code: 'sw', name: 'Swahili', nativeName: 'Kiswahili' },
     { code: 'fa', name: 'Farsi / Dari', nativeName: '\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc' },
+    { code: 'ln', name: 'Lingala', nativeName: 'Ling\u00e1la' },
+    { code: 'rw', name: 'Kinyarwanda', nativeName: 'Ikinyarwanda' },
+    { code: 'rn', name: 'Kirundi', nativeName: 'Ikirundi' },
+    { code: 'ps', name: 'Pashto', nativeName: '\u067e\u069a\u062a\u0648' },
   ];
   var selectedHomeLangs = [];
   var bilingualGlossary = {};
@@ -300,7 +304,7 @@
       var fs = doc.createElement('fieldset');
       fs.className = 'bi-picker';
       var leg = doc.createElement('legend');
-      leg.textContent = 'Optional home-language bridge (curated offline directions)';
+      leg.textContent = 'Optional home-language bridge (ready-made offline directions)';
       fs.appendChild(leg);
       FALLBACK_LANG_NAMES.forEach(function (lang) {
         var lbl = doc.createElement('label');
@@ -683,7 +687,7 @@
     var isCheck = packetModeValue() === 'check';
     // 2026-11-23: the page heading says which kind of file is being made.
     var heading = doc.querySelector('main h1');
-    if (heading) heading.textContent = isCheck ? 'Make a Symbol Runner check' : 'Make Symbol Runner practice';
+    if (heading) heading.textContent = isCheck ? 'Make a quick-naming check' : 'Make quick-naming practice';
     if (checkOptionsBox) checkOptionsBox.hidden = !isCheck;
     if (rehearsalCheck) {
       rehearsalCheck.disabled = isCheck;
@@ -1840,7 +1844,7 @@
           var titleTxt = (titleInput && titleInput.value.trim()) || (customVal ? 'My own list' : modeName(modeId)) || 'Symbol Runner';
           var symList = pool.slice(0, 20).map(function (s) { return s.display; }).join(', ') + (pool.length > 20 ? ', ...' : '');
           var lines = [
-            'AlloFlow Symbol Runner \u2014 ' + titleTxt,
+            'AlloFlow quick-naming practice \u2014 ' + titleTxt,
             'Summary: ' + lineEl.textContent,
           ];
           if (symList) lines.push('Symbols (' + pool.length + '): ' + symList);
@@ -2119,6 +2123,10 @@
     ht: { dir: 'ltr', heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Swiv chak liy soti ag\u00f2ch ale adwat epi nonmen oswa ekri chak senb\u00f2l kl\u00e8 ak yon ritm regilye.' },
     sw: { dir: 'ltr', heading: 'Maelekezo (Kiswahili)', text: 'Fuata kila mstari kutoka kushoto kwenda kulia na taja au andika kila alama kwa uwazi na kwa kasi ya kawaida.' },
     fa: { dir: 'rtl', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u062f\u0631 \u0647\u0631 \u0631\u062f\u06cc\u0641 \u0627\u0632 \u0686\u067e \u0628\u0647 \u0631\u0627\u0633\u062a \u062d\u0631\u06a9\u062a \u06a9\u0646\u06cc\u062f \u0648 \u0647\u0631 \u0646\u0645\u0627\u062f \u0631\u0627 \u0628\u0627 \u0631\u0648\u0646\u062f \u062b\u0627\u0628\u062a \u0648 \u0648\u0627\u0636\u062d \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u06cc\u0627 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f.' },
+    ln: { dir: 'ltr', heading: 'Malako (Ling\u00e1la)', text: 'Kend\u00e1 mol\u0254ng\u0254 na mol\u0254ng\u0254 longwa na lob\u0254k\u0254 ya mwasi kino na lob\u0254k\u0254 ya mobali, mpe beng\u00e1 nkombo ya elembo mokomoko to kom\u00e1 yango polele na mbangu moko.' },
+    rw: { dir: 'ltr', heading: 'Amabwiriza (Ikinyarwanda)', text: 'Genda umurongo ku murongo, uva ibumoso ujya iburyo, maze uvuge cyangwa wandike buri kimenyetso neza, ku muvuduko udahinduka.' },
+    rn: { dir: 'ltr', heading: 'Amabwirizwa (Ikirundi)', text: 'Genda umurongo ku murongo, uva i bubamfu uja i buryo, maze uvuge canke wandike ikimenyetso cose neza, ku muvuduko udahinduka.' },
+    ps: { dir: 'rtl', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0642\u0637\u0627\u0631 \u067e\u0647 \u0642\u0637\u0627\u0631 \u0644\u0647 \u06a9\u06cc\u06bc \u0644\u0648\u0631\u064a \u0685\u062e\u0647 \u069a\u064a \u0644\u0648\u0631\u064a \u062a\u0647 \u0644\u0627\u0693 \u0634\u0626\u060c \u0627\u0648 \u062f \u0647\u0631 \u0633\u0645\u0628\u0648\u0644 \u0646\u0648\u0645 \u067e\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0689\u0648\u0644 \u0627\u0648 \u067e\u0647 \u06cc\u0648 \u0634\u0627\u0646 \u0631\u0641\u062a\u0627\u0631 \u0648\u0627\u062e\u0644\u0626 \u06cc\u0627 \u06cc\u06d0 \u0648\u0644\u06cc\u06a9\u0626.' },
   };
 
   function srHtmlEsc(s) {
@@ -2141,7 +2149,7 @@
       var str = mp && mp.strings ? mp.strings : null;
       out.push({
         code: code,
-        dir: (mp && mp.dir) || fb.dir || ((code === 'ar' || code === 'fa') ? 'rtl' : 'ltr'),
+        dir: (mp && mp.dir) || fb.dir || ((code === 'ar' || code === 'fa' || code === 'ps') ? 'rtl' : 'ltr'),
         directionsHeading: (str && str.directions_heading) || fb.heading,
         directionsText: fb.text || (str && str.intro) || '',
       });
@@ -2529,7 +2537,7 @@
       var zip = root.AlloPacketZip.create();
       var enc = typeof root.TextEncoder === 'function' ? new root.TextEncoder() : null;
       var bundleFiles = [
-        { name: '01-Interactive-Packet.html', role: 'Student digital', note: 'Offline interactive Symbol Runner packet (open in any browser)' },
+        { name: '01-Interactive-Packet.html', role: 'Student digital', note: 'Offline interactive quick-naming packet (open in any browser)' },
         { name: '02-Symbol-Cards-Printable.html', role: 'Student paper', note: 'Cut-and-fold flashcards (.html)' },
       ];
       zip.add('01-Interactive-Packet.html', enc ? enc.encode(interactiveHtml) : interactiveHtml);
@@ -2549,7 +2557,7 @@
       if (root.AlloPacketHandoff && typeof root.AlloPacketHandoff.buildBundleReadme === 'function') {
         var readmeTxt = root.AlloPacketHandoff.buildBundleReadme({
           title: payload.title || 'Symbol Runner',
-          maker: 'Symbol Runner Fluency Maker',
+          maker: 'Quick Naming Maker (Symbol Runner)',
           mode: payload.packetMode || 'practice',
           fontFamily: opts.font.docx,
           pageSize: opts.pageSize,
@@ -2625,13 +2633,13 @@
     if (!parts || !parts.ok) {
       var why = parts && parts.kind === 'results'
         ? 'That looks like a results file, not a practice or check file.'
-        : 'That file does not look like a saved Symbol Runner HTML file.';
+        : 'That file does not look like a saved quick-naming (Symbol Runner) HTML file.';
       tryOtherMaker(why);
       return false;
     }
     var back = builder.readBack(parts);
     if (!back || back.ok === false) {
-      var notSr = (back && back.why) || 'That file was made with another maker, not Symbol Runner.';
+      var notSr = (back && back.why) || 'That file was made with another maker, not quick-naming practice.';
       tryOtherMaker(notSr);
       return false;
     }
@@ -2919,7 +2927,7 @@
     });
     var nameEl = $('product-name');
     var productName = nameEl ? String(nameEl.textContent || '').trim() : '';
-    doc.title = (productName ? productName + ': ' : '') + 'Make Symbol Runner practice, step ' + step + ' of 3';
+    doc.title = (productName ? productName + ': ' : '') + 'Make quick-naming practice, step ' + step + ' of 3';
     if (step === 2) startLive(); else stopLive();
     if (step === 3) { drawSummary(); drawBatch(); prepareStep3Preview(); }
     if (!quiet) {
@@ -3431,7 +3439,7 @@
     savePreferences();
     renderPictureList();
     goTo(1, true);
-    say('Loaded ' + items.length + ' items into Symbol Runner. They are in step 1, under My own list.');
+    say('Loaded ' + items.length + ' items into quick-naming practice. They are in step 1, under My own list.');
     return true;
   }
 
@@ -3509,7 +3517,7 @@
       ? (isUntimed ? 'Untimed accommodation (no countdown clock)' : '60-second timed check')
       : 'Untimed practice mode';
     var lines = [];
-    lines.push('Symbol Runner \u2014 Examiner Directions (' + title + ')');
+    lines.push('Quick naming \u2014 Examiner Directions (' + title + ')');
     lines.push('Mode: ' + (isCheck ? 'Fluency check' : 'Practice') + ' \u00b7 Timing: ' + timing + ' \u00b7 Controls: ' + controlLabel);
     lines.push('Say to student: "Look carefully at each symbol and choose the match steadily.' + (isCheck && !isUntimed ? ' Keep going at a comfortable pace until the 60-second timer finishes.' : ' Take your time and do your best.') + '"');
     lines.push('Scoring guide: Tracks accuracy and items per minute locally. Informal classroom check generated offline without AI.');

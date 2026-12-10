@@ -9,6 +9,7 @@ import { createHash, webcrypto } from 'node:crypto';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -221,7 +222,7 @@ describe('Wave 132: Playlist .docx Check-Mode Intro Parity & Results Print Heade
     expect(d.getElementById('group-missed').textContent).toContain('6 of 8');
 
     // 5. Verify SHA-256 mirror coherence across all 3 desktop targets for Wave 132 deliverables
-    const targets = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const targets = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     ['packets_docx.js', 'packets-results.js'].forEach((f) => {
       const rootHash = sha256(path.join(ROOT, f));
       targets.forEach((dir) => {

@@ -321,18 +321,18 @@ describe('Make math fact practice: "After a miss, teach the fact" and the teache
 // ---------------------------------------------------------------------------
 const RA_PAGE = 'packets-read-along.html';
 describe('Make a read-along: the help choices use the shared names (2026-12-07)', () => {
-  it('names them Standard practice, Guided practice, Dynamic practice and Check, and keeps the saved values', () => {
+  it('names them Standard practice, Guided practice, Dynamic check and Check, and keeps the saved values', () => { // 2026-12-09: Dynamic check name (owner)
     const doc = new JSDOM(read(RA_PAGE)).window.document;
     const options = [...doc.getElementById('chk-help-mode').options].map((o) => [o.value, o.textContent]);
     expect(options.map((o) => o[0])).toEqual(['standard', 'practice', 'dynamic', 'check']);
     expect(options[0][1]).toMatch(/^Standard practice \(/);
     expect(options[1][1]).toMatch(/^Guided practice \(/);
-    expect(options[2][1]).toMatch(/^Dynamic practice \(/);
+    expect(options[2][1]).toMatch(/^Dynamic check \(/); // 2026-12-09: Dynamic check name (owner)
     expect(options[3][1]).toMatch(/^Check \(/);
     const hint = doc.getElementById('chk-help-mode-hint').textContent;
     expect(hint).toContain('Step-by-step help on a miss goes: Listen again, Look back, Fewer choices, Show me.');
     // The names the other makers stopped using are not on this page.
-    expect(doc.body.textContent).not.toMatch(/Dynamic check|Dynamic Practice|help ladder|gentle retry|Practice with help|teaching check/);
+    expect(doc.body.textContent).not.toMatch(/Dynamic practice|Dynamic Practice|help ladder|gentle retry|Practice with help|teaching check/); // 2026-12-09: Dynamic check name (owner)
     // A value saved in an older file still means what it meant.
     expect(RA.cleanReadAlongHelpPlan({ mode: 'practice' })).toMatchObject({ mode: 'practice', afterMiss: true });
     expect(RA.cleanReadAlongHelpPlan({ mode: 'dynamic' })).toMatchObject({ mode: 'dynamic', afterMiss: true });

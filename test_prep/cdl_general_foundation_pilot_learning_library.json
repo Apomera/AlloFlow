@@ -10253,7 +10253,29 @@
         "https://www.nhtsa.gov/road-safety/commercial-vehicles"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "7-step inspection method"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cdl-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-01",
+            "chapterTitle": "Vehicle Inspection, Basic Control & Safe Driving Foundations",
+            "domainId": "cdl-d1-inspection-control",
+            "domain": "Inspection, Control & Space Management",
+            "sectionId": "cdl-ch-01-section-01",
+            "sectionHeading": "Seven-Step Pre-Trip, En-Route & Post-Trip Vehicle Inspection (49 CFR 393 & 396)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "cdl-glossary-02",
@@ -10269,7 +10291,31 @@
         "https://www.nhtsa.gov/road-safety/commercial-vehicles"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "driver vehicle inspection report (dvir)",
+          "driver vehicle inspection report",
+          "dvir"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cdl-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-01",
+            "chapterTitle": "Vehicle Inspection, Basic Control & Safe Driving Foundations",
+            "domainId": "cdl-d1-inspection-control",
+            "domain": "Inspection, Control & Space Management",
+            "sectionId": "cdl-ch-01-section-01",
+            "sectionHeading": "Seven-Step Pre-Trip, En-Route & Post-Trip Vehicle Inspection (49 CFR 393 & 396)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "cdl-glossary-03",
@@ -10285,7 +10331,50 @@
         "https://www.nhtsa.gov/road-safety/commercial-vehicles"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "off-tracking (cheating)",
+          "off-tracking",
+          "cheating"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "cdl-ch-01",
+          "cdl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-01",
+            "chapterTitle": "Vehicle Inspection, Basic Control & Safe Driving Foundations",
+            "domainId": "cdl-d1-inspection-control",
+            "domain": "Inspection, Control & Space Management",
+            "sectionId": "cdl-ch-01-section-02",
+            "sectionHeading": "Basic Vehicle Control: Backing Safely, Shifting Gears & Rear-Wheel Off-Tracking",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "cdl-ch-01",
+            "chapterTitle": "Vehicle Inspection, Basic Control & Safe Driving Foundations",
+            "domainId": "cdl-d1-inspection-control",
+            "domain": "Inspection, Control & Space Management",
+            "sectionId": "cdl-ch-01-section-03",
+            "sectionHeading": "Seeing Ahead (12–15 Seconds), Mirror Checks & Warning Triangles (10 / 100 / 200 ft)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cdl-ch-04",
+            "chapterTitle": "Combination Vehicles, Coupling/Uncoupling, Hours of Service (FMCSR) & Basic HazMat/Tanker Awareness",
+            "domainId": "cdl-d4-combination-hos-hazmat",
+            "domain": "Combination Vehicles, HOS & Tanker/HazMat",
+            "sectionId": "cdl-ch-04-section-01",
+            "sectionHeading": "Combination Vehicle Physics: Rollover Prevention, \"Crack-the-Whip\" & Anti-Jackknife",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "cdl-glossary-04",
@@ -10301,7 +10390,29 @@
         "https://www.nhtsa.gov/road-safety/commercial-vehicles"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "perception distance"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cdl-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-01",
+            "chapterTitle": "Vehicle Inspection, Basic Control & Safe Driving Foundations",
+            "domainId": "cdl-d1-inspection-control",
+            "domain": "Inspection, Control & Space Management",
+            "sectionId": "cdl-ch-01-section-04",
+            "sectionHeading": "Speed & Space Management: Stopping Distance Physics & Following-Distance Rule",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "cdl-glossary-05",
@@ -10317,7 +10428,29 @@
         "https://www.nhtsa.gov/road-safety/commercial-vehicles"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "reaction distance"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cdl-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-01",
+            "chapterTitle": "Vehicle Inspection, Basic Control & Safe Driving Foundations",
+            "domainId": "cdl-d1-inspection-control",
+            "domain": "Inspection, Control & Space Management",
+            "sectionId": "cdl-ch-01-section-04",
+            "sectionHeading": "Speed & Space Management: Stopping Distance Physics & Following-Distance Rule",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "cdl-glossary-06",
@@ -10349,7 +10482,29 @@
         "https://www.nhtsa.gov/road-safety/commercial-vehicles"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "brake fade"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cdl-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-02",
+            "chapterTitle": "Mountain, Hazard, Emergency & Cargo Securement Operations",
+            "domainId": "cdl-d2-mountain-hazard-cargo",
+            "domain": "Mountain, Emergencies & Cargo Securement",
+            "sectionId": "cdl-ch-02-section-01",
+            "sectionHeading": "Mountain Grade Ascent/Descent, Snub Braking (5 mph Drop) & Brake Fade",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "cdl-glossary-08",
@@ -10365,7 +10520,29 @@
         "https://www.nhtsa.gov/road-safety/commercial-vehicles"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "snub braking"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cdl-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-02",
+            "chapterTitle": "Mountain, Hazard, Emergency & Cargo Securement Operations",
+            "domainId": "cdl-d2-mountain-hazard-cargo",
+            "domain": "Mountain, Emergencies & Cargo Securement",
+            "sectionId": "cdl-ch-02-section-01",
+            "sectionHeading": "Mountain Grade Ascent/Descent, Snub Braking (5 mph Drop) & Brake Fade",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "cdl-glossary-09",
@@ -10381,7 +10558,29 @@
         "https://www.nhtsa.gov/road-safety/commercial-vehicles"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "hydroplaning"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "cdl-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-02",
+            "chapterTitle": "Mountain, Hazard, Emergency & Cargo Securement Operations",
+            "domainId": "cdl-d2-mountain-hazard-cargo",
+            "domain": "Mountain, Emergencies & Cargo Securement",
+            "sectionId": "cdl-ch-02-section-03",
+            "sectionHeading": "Skid Recovery, Hydroplaning, ABS, Evasive Counter-Steering & Off-Road Recovery",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "cdl-glossary-10",
@@ -10397,7 +10596,41 @@
         "https://www.nhtsa.gov/road-safety/commercial-vehicles"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "anti-lock braking system (abs)",
+          "anti-lock braking system",
+          "abs"
+        ],
+        "occurrenceCount": 14,
+        "chapterIds": [
+          "cdl-ch-02",
+          "cdl-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-02",
+            "chapterTitle": "Mountain, Hazard, Emergency & Cargo Securement Operations",
+            "domainId": "cdl-d2-mountain-hazard-cargo",
+            "domain": "Mountain, Emergencies & Cargo Securement",
+            "sectionId": "cdl-ch-02-section-03",
+            "sectionHeading": "Skid Recovery, Hydroplaning, ABS, Evasive Counter-Steering & Off-Road Recovery",
+            "occurrences": 10
+          },
+          {
+            "chapterId": "cdl-ch-03",
+            "chapterTitle": "Air Brakes Systems, Dual-Circuit Safety & Brake Inspection",
+            "domainId": "cdl-d3-air-brakes",
+            "domain": "Air Brakes Systems & Safety Inspection",
+            "sectionId": "cdl-ch-03-section-05",
+            "sectionHeading": "Operating Air Brakes Properly: Controlled vs Stab Braking, Fanning Danger & Winter Parking",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "cdl-glossary-11",
@@ -10413,7 +10646,31 @@
         "https://www.nhtsa.gov/road-safety/commercial-vehicles"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "working load limit (wll)",
+          "working load limit",
+          "wll"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cdl-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-02",
+            "chapterTitle": "Mountain, Hazard, Emergency & Cargo Securement Operations",
+            "domainId": "cdl-d2-mountain-hazard-cargo",
+            "domain": "Mountain, Emergencies & Cargo Securement",
+            "sectionId": "cdl-ch-02-section-05",
+            "sectionHeading": "Cargo Securement (49 CFR 393), Re-Inspection Intervals & Federal Bridge Formula",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "cdl-glossary-12",
@@ -10445,7 +10702,29 @@
         "https://www.nhtsa.gov/road-safety/commercial-vehicles"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "federal bridge formula"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cdl-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-02",
+            "chapterTitle": "Mountain, Hazard, Emergency & Cargo Securement Operations",
+            "domainId": "cdl-d2-mountain-hazard-cargo",
+            "domain": "Mountain, Emergencies & Cargo Securement",
+            "sectionId": "cdl-ch-02-section-05",
+            "sectionHeading": "Cargo Securement (49 CFR 393), Re-Inspection Intervals & Federal Bridge Formula",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "cdl-glossary-14",
@@ -10461,7 +10740,29 @@
         "https://www.cdc.gov/niosh/motorvehicle/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "air compressor governor"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cdl-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-03",
+            "chapterTitle": "Air Brakes Systems, Dual-Circuit Safety & Brake Inspection",
+            "domainId": "cdl-d3-air-brakes",
+            "domain": "Air Brakes Systems & Safety Inspection",
+            "sectionId": "cdl-ch-03-section-01",
+            "sectionHeading": "Air Brake Supply Subsystem: Compressor, Governor (100–125 psi), Tanks, Dryer & Evaporator",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "cdl-glossary-15",
@@ -10509,7 +10810,29 @@
         "https://www.cdc.gov/niosh/motorvehicle/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "slack adjuster"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "cdl-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-03",
+            "chapterTitle": "Air Brakes Systems, Dual-Circuit Safety & Brake Inspection",
+            "domainId": "cdl-d3-air-brakes",
+            "domain": "Air Brakes Systems & Safety Inspection",
+            "sectionId": "cdl-ch-03-section-02",
+            "sectionHeading": "Foundation Brakes: S-Cam Drum Mechanics, Slack Adjusters & Pushrod Stroke Limits",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "cdl-glossary-18",
@@ -10525,7 +10848,29 @@
         "https://www.cdc.gov/niosh/motorvehicle/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dual air brake system"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cdl-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-03",
+            "chapterTitle": "Air Brakes Systems, Dual-Circuit Safety & Brake Inspection",
+            "domainId": "cdl-d3-air-brakes",
+            "domain": "Air Brakes Systems & Safety Inspection",
+            "sectionId": "cdl-ch-03-section-03",
+            "sectionHeading": "Dual Air Brake Circuits, One-Way Check Valves, Spring Brakes & 0.5-Second Brake Lag",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "cdl-glossary-19",
@@ -10541,7 +10886,29 @@
         "https://www.cdc.gov/niosh/motorvehicle/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "spring brakes"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cdl-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-03",
+            "chapterTitle": "Air Brakes Systems, Dual-Circuit Safety & Brake Inspection",
+            "domainId": "cdl-d3-air-brakes",
+            "domain": "Air Brakes Systems & Safety Inspection",
+            "sectionId": "cdl-ch-03-section-03",
+            "sectionHeading": "Dual Air Brake Circuits, One-Way Check Valves, Spring Brakes & 0.5-Second Brake Lag",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "cdl-glossary-20",
@@ -10557,7 +10924,39 @@
         "https://www.cdc.gov/niosh/motorvehicle/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "air-brake lag"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cdl-ch-01",
+          "cdl-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-01",
+            "chapterTitle": "Vehicle Inspection, Basic Control & Safe Driving Foundations",
+            "domainId": "cdl-d1-inspection-control",
+            "domain": "Inspection, Control & Space Management",
+            "sectionId": "cdl-ch-01-section-04",
+            "sectionHeading": "Speed & Space Management: Stopping Distance Physics & Following-Distance Rule",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cdl-ch-03",
+            "chapterTitle": "Air Brakes Systems, Dual-Circuit Safety & Brake Inspection",
+            "domainId": "cdl-d3-air-brakes",
+            "domain": "Air Brakes Systems & Safety Inspection",
+            "sectionId": "cdl-ch-03-section-03",
+            "sectionHeading": "Dual Air Brake Circuits, One-Way Check Valves, Spring Brakes & 0.5-Second Brake Lag",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "cdl-glossary-21",
@@ -10589,7 +10988,29 @@
         "https://www.fmcsa.dot.gov/regulations"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "bobtail"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cdl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-04",
+            "chapterTitle": "Combination Vehicles, Coupling/Uncoupling, Hours of Service (FMCSR) & Basic HazMat/Tanker Awareness",
+            "domainId": "cdl-d4-combination-hos-hazmat",
+            "domain": "Combination Vehicles, HOS & Tanker/HazMat",
+            "sectionId": "cdl-ch-04-section-01",
+            "sectionHeading": "Combination Vehicle Physics: Rollover Prevention, \"Crack-the-Whip\" & Anti-Jackknife",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "cdl-glossary-23",
@@ -10621,7 +11042,31 @@
         "https://www.fmcsa.dot.gov/regulations"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tractor protection valve (tpv)",
+          "tractor protection valve",
+          "tpv"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cdl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-04",
+            "chapterTitle": "Combination Vehicles, Coupling/Uncoupling, Hours of Service (FMCSR) & Basic HazMat/Tanker Awareness",
+            "domainId": "cdl-d4-combination-hos-hazmat",
+            "domain": "Combination Vehicles, HOS & Tanker/HazMat",
+            "sectionId": "cdl-ch-04-section-02",
+            "sectionHeading": "Combination Air Controls: Trailer Hand Valve, Tractor Protection Valve & Glad Hands",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "cdl-glossary-25",
@@ -10637,7 +11082,29 @@
         "https://www.fmcsa.dot.gov/regulations"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "glad hands"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "cdl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-04",
+            "chapterTitle": "Combination Vehicles, Coupling/Uncoupling, Hours of Service (FMCSR) & Basic HazMat/Tanker Awareness",
+            "domainId": "cdl-d4-combination-hos-hazmat",
+            "domain": "Combination Vehicles, HOS & Tanker/HazMat",
+            "sectionId": "cdl-ch-04-section-02",
+            "sectionHeading": "Combination Air Controls: Trailer Hand Valve, Tractor Protection Valve & Glad Hands",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "cdl-glossary-26",
@@ -10669,7 +11136,29 @@
         "https://www.fmcsa.dot.gov/regulations"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "14-hour driving window"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cdl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-04",
+            "chapterTitle": "Combination Vehicles, Coupling/Uncoupling, Hours of Service (FMCSR) & Basic HazMat/Tanker Awareness",
+            "domainId": "cdl-d4-combination-hos-hazmat",
+            "domain": "Combination Vehicles, HOS & Tanker/HazMat",
+            "sectionId": "cdl-ch-04-section-04",
+            "sectionHeading": "FMCSA Hours of Service (49 CFR 395): 11h / 14h / 30m / 60-70h / 34h Restart & ELD",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "cdl-glossary-28",
@@ -10685,7 +11174,31 @@
         "https://www.fmcsa.dot.gov/regulations"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "electronic logging device (eld)",
+          "electronic logging device",
+          "eld"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cdl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-04",
+            "chapterTitle": "Combination Vehicles, Coupling/Uncoupling, Hours of Service (FMCSR) & Basic HazMat/Tanker Awareness",
+            "domainId": "cdl-d4-combination-hos-hazmat",
+            "domain": "Combination Vehicles, HOS & Tanker/HazMat",
+            "sectionId": "cdl-ch-04-section-04",
+            "sectionHeading": "FMCSA Hours of Service (49 CFR 395): 11h / 14h / 30m / 60-70h / 34h Restart & ELD",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "cdl-glossary-29",
@@ -10701,7 +11214,29 @@
         "https://www.fmcsa.dot.gov/regulations"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "liquid surge"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cdl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-04",
+            "chapterTitle": "Combination Vehicles, Coupling/Uncoupling, Hours of Service (FMCSR) & Basic HazMat/Tanker Awareness",
+            "domainId": "cdl-d4-combination-hos-hazmat",
+            "domain": "Combination Vehicles, HOS & Tanker/HazMat",
+            "sectionId": "cdl-ch-04-section-05",
+            "sectionHeading": "CDL Classes (A/B/C), Endorsements (H/N/P/S/T/X), Tanker Surge & Basic HazMat Rules",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "cdl-glossary-30",
@@ -10717,7 +11252,31 @@
         "https://www.fmcsa.dot.gov/regulations"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "outage (ullage)",
+          "outage",
+          "ullage"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cdl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cdl-ch-04",
+            "chapterTitle": "Combination Vehicles, Coupling/Uncoupling, Hours of Service (FMCSR) & Basic HazMat/Tanker Awareness",
+            "domainId": "cdl-d4-combination-hos-hazmat",
+            "domain": "Combination Vehicles, HOS & Tanker/HazMat",
+            "sectionId": "cdl-ch-04-section-05",
+            "sectionHeading": "CDL Classes (A/B/C), Endorsements (H/N/P/S/T/X), Tanker Surge & Basic HazMat Rules",
+            "occurrences": 2
+          }
+        ]
+      }
     }
   ],
   "misconceptionFamilies": [
@@ -13467,5 +14026,1527 @@
     "richLessonPrototypes": 4,
     "status": "foundation-prototype",
     "note": "All four CDL domains ship with five navigable 49 CFR sections, worked examples, non-examples, threshold matrices, retrieval prompts, and transfer moves; independent CDL instructor review remains pending."
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cdl-diagram-01",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cdl-diagram-placement-01"
+      ],
+      "legacySource": "test_prep/cdl_general_foundation_pilot_learning_library.json#diagrams/cdl-diagram-01",
+      "title": "Heavy-Vehicle Stopping Physics, Following Cushion & Warning Triangle Geometry",
+      "caption": "Four-stage air-brake stopping distance, 1-sec-per-10-ft following interval, and 49 CFR 392.22 triangle placement.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 760,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#0f172a",
+              "height": "220",
+              "rx": "12",
+              "width": "760"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "164",
+              "rx": "8",
+              "stroke": "#38bdf8",
+              "width": "235",
+              "x": "18",
+              "y": "28"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "135",
+              "y": "54"
+            },
+            "text": "4-Part Air Stopping Distance"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "135",
+              "y": "82"
+            },
+            "text": "1. Perception (~1.75s) + 2. Reaction (~0.75s)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#38bdf8",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "135",
+              "y": "106"
+            },
+            "text": "3. Air-Brake Lag (~0.5s = ~40 ft @ 55 mph)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "135",
+              "y": "130"
+            },
+            "text": "4. Braking Scales w/ Speed^2 (2x -> 4x!)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#bae6fd",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "135",
+              "y": "156"
+            },
+            "text": "55 mph Total > 450 ft | Empty > Loaded!"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "164",
+              "rx": "8",
+              "stroke": "#fbbf24",
+              "width": "224",
+              "x": "268",
+              "y": "28"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#fef3c7",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "54"
+            },
+            "text": "Space & Pre-Trip Thresholds"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "82"
+            },
+            "text": "<40 mph: 1 sec per 10 ft length"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#fcd34d",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "106"
+            },
+            "text": ">=40 mph: +1 extra sec (60 ft = 7s)"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "130"
+            },
+            "text": "Steer Tread >= 4/32\" | Other >= 2/32\""
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "156"
+            },
+            "text": "CMV BAC: 0.04% = 1-Yr CDL Loss"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "164",
+              "rx": "8",
+              "stroke": "#f87171",
+              "width": "235",
+              "x": "507",
+              "y": "28"
+            }
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#fee2e2",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "624",
+              "y": "54"
+            },
+            "text": "Triangles (<= 10 Min)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "624",
+              "y": "84"
+            },
+            "text": "Divided / 1-Way: 10, 100, 200 ft Rear"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#fca5a5",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "624",
+              "y": "110"
+            },
+            "text": "2-Way Road: 100 Front + 10, 100 Rear"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "624",
+              "y": "136"
+            },
+            "text": "Blind Curve/Hill: 100–500 ft Rear"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "624",
+              "y": "160"
+            },
+            "text": "Scan Ahead: 12–15s (1/4 Mile Hwy)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "4-Part Air Stopping Distance"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "1. Perception (~1.75s) + 2. Reaction (~0.75s)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "3. Air-Brake Lag (~0.5s = ~40 ft @ 55 mph)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "4. Braking Scales w/ Speed^2 (2x -> 4x!)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "55 mph Total > 450 ft | Empty > Loaded!"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "Space & Pre-Trip Thresholds"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "<40 mph: 1 sec per 10 ft length"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": ">=40 mph: +1 extra sec (60 ft = 7s)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Steer Tread >= 4/32\" | Other >= 2/32\""
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "CMV BAC: 0.04% = 1-Yr CDL Loss"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "Triangles (<= 10 Min)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Divided / 1-Way: 10, 100, 200 ft Rear"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0017",
+          "text": "2-Way Road: 100 Front + 10, 100 Rear"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0018",
+          "text": "Blind Curve/Hill: 100–500 ft Rear"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0019",
+          "text": "Scan Ahead: 12–15s (1/4 Mile Hwy)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Heavy-Vehicle Stopping Physics, Following Cushion & Warning Triangle Geometry",
+        "caption": "Four-stage air-brake stopping distance, 1-sec-per-10-ft following interval, and 49 CFR 392.22 triangle placement.",
+        "description": "",
+        "orderedLabels": [
+          "4-Part Air Stopping Distance",
+          "1. Perception (~1.75s) + 2. Reaction (~0.75s)",
+          "3. Air-Brake Lag (~0.5s = ~40 ft @ 55 mph)",
+          "4. Braking Scales w/ Speed^2 (2x -> 4x!)",
+          "55 mph Total > 450 ft | Empty > Loaded!",
+          "Space & Pre-Trip Thresholds",
+          "<40 mph: 1 sec per 10 ft length",
+          ">=40 mph: +1 extra sec (60 ft = 7s)",
+          "Steer Tread >= 4/32\" | Other >= 2/32\"",
+          "CMV BAC: 0.04% = 1-Yr CDL Loss",
+          "Triangles (<= 10 Min)",
+          "Divided / 1-Way: 10, 100, 200 ft Rear",
+          "2-Way Road: 100 Front + 10, 100 Rear",
+          "Blind Curve/Hill: 100–500 ft Rear",
+          "Scan Ahead: 12–15s (1/4 Mile Hwy)"
+        ],
+        "orderedText": "Title: Heavy-Vehicle Stopping Physics, Following Cushion & Warning Triangle Geometry\n\nCaption: Four-stage air-brake stopping distance, 1-sec-per-10-ft following interval, and 49 CFR 392.22 triangle placement.\n\nDiagram labels in source reading order:\n1. 4-Part Air Stopping Distance\n2. 1. Perception (~1.75s) + 2. Reaction (~0.75s)\n3. 3. Air-Brake Lag (~0.5s = ~40 ft @ 55 mph)\n4. 4. Braking Scales w/ Speed^2 (2x -> 4x!)\n5. 55 mph Total > 450 ft | Empty > Loaded!\n6. Space & Pre-Trip Thresholds\n7. <40 mph: 1 sec per 10 ft length\n8. >=40 mph: +1 extra sec (60 ft = 7s)\n9. Steer Tread >= 4/32\" | Other >= 2/32\"\n10. CMV BAC: 0.04% = 1-Yr CDL Loss\n11. Triangles (<= 10 Min)\n12. Divided / 1-Way: 10, 100, 200 ft Rear\n13. 2-Way Road: 100 Front + 10, 100 Rear\n14. Blind Curve/Hill: 100–500 ft Rear\n15. Scan Ahead: 12–15s (1/4 Mile Hwy)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "a2e0c88b6e960bf19299fb494e6539d433a3389841114603a889a3e04eede579",
+        "legacyMetadata": "b70f516bb849d819e9cab693c98e4f27130f8b6c3793950bec81643e6e511aab",
+        "nativeVector": "e5279808972118b4addaf566ee31046421bec52121e2d5608a06f50478e3f954",
+        "orderedLabels": "e0967ec9f3bd164f9bdafd9c7111331671f0f22467ee5eda09e69e3e8e53a9ef",
+        "completeTextAlternative": "cea062504b7c1a26ec12b1669e96ef3b5315279c60122f853cd0d9d90112b80a"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 19,
+        "projectedNodes": 19,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cdl-diagram-02",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cdl-diagram-placement-02"
+      ],
+      "legacySource": "test_prep/cdl_general_foundation_pilot_learning_library.json#diagrams/cdl-diagram-02",
+      "title": "Mountain Snub Braking, Emergency Reflexes & 49 CFR 393 Cargo Securement",
+      "caption": "5-mph downgrade snub cycles, blowout/hydroplane/fire protocols, and WLL + length tie-down rules.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 760,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#0f172a",
+              "height": "220",
+              "rx": "12",
+              "width": "760"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "164",
+              "rx": "8",
+              "stroke": "#34d399",
+              "width": "235",
+              "x": "18",
+              "y": "28"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#d1fae5",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "135",
+              "y": "54"
+            },
+            "text": "Mountain & Rail Rules"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "135",
+              "y": "82"
+            },
+            "text": "Low Gear BEFORE Downgrade Crest"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#6ee7b7",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "135",
+              "y": "106"
+            },
+            "text": "Snub: Safe -> -5 mph (~3s) -> Release"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "135",
+              "y": "130"
+            },
+            "text": "Jake Brake OFF on Ice/Snow/Wet!"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "135",
+              "y": "156"
+            },
+            "text": "RR Stop: 15–50 ft (No Shifting!)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "164",
+              "rx": "8",
+              "stroke": "#f472b6",
+              "width": "224",
+              "x": "268",
+              "y": "28"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#fce7f3",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "54"
+            },
+            "text": "Emergency Survival"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#f9a8d4",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "82"
+            },
+            "text": "Steer Blowout: NO Brake! Hold Wheel"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "106"
+            },
+            "text": "Hydroplane: Off Gas + Push Clutch"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "130"
+            },
+            "text": "Engine Fire: Shut Off, Hood CLOSED!"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "156"
+            },
+            "text": "ABS = Steering Control (Don't Pump)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "164",
+              "rx": "8",
+              "stroke": "#818cf8",
+              "width": "235",
+              "x": "507",
+              "y": "28"
+            }
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#e0e7ff",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "624",
+              "y": "54"
+            },
+            "text": "Cargo & Bridge Weights"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#a5b4fc",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "624",
+              "y": "82"
+            },
+            "text": "Aggregate WLL >= 50% Cargo Weight"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "624",
+              "y": "106"
+            },
+            "text": "Unblocked >10ft: 2 + 1 per extra 10ft"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "624",
+              "y": "130"
+            },
+            "text": "Re-Check: <=50 mi, then 3h / 150 mi"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "624",
+              "y": "156"
+            },
+            "text": "20k Single | 34k Tandem | 80k GVW"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Mountain & Rail Rules"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Low Gear BEFORE Downgrade Crest"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Snub: Safe -> -5 mph (~3s) -> Release"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Jake Brake OFF on Ice/Snow/Wet!"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "RR Stop: 15–50 ft (No Shifting!)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "Emergency Survival"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Steer Blowout: NO Brake! Hold Wheel"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Hydroplane: Off Gas + Push Clutch"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Engine Fire: Shut Off, Hood CLOSED!"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "ABS = Steering Control (Don't Pump)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "Cargo & Bridge Weights"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Aggregate WLL >= 50% Cargo Weight"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0017",
+          "text": "Unblocked >10ft: 2 + 1 per extra 10ft"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0018",
+          "text": "Re-Check: <=50 mi, then 3h / 150 mi"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0019",
+          "text": "20k Single | 34k Tandem | 80k GVW"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Mountain Snub Braking, Emergency Reflexes & 49 CFR 393 Cargo Securement",
+        "caption": "5-mph downgrade snub cycles, blowout/hydroplane/fire protocols, and WLL + length tie-down rules.",
+        "description": "",
+        "orderedLabels": [
+          "Mountain & Rail Rules",
+          "Low Gear BEFORE Downgrade Crest",
+          "Snub: Safe -> -5 mph (~3s) -> Release",
+          "Jake Brake OFF on Ice/Snow/Wet!",
+          "RR Stop: 15–50 ft (No Shifting!)",
+          "Emergency Survival",
+          "Steer Blowout: NO Brake! Hold Wheel",
+          "Hydroplane: Off Gas + Push Clutch",
+          "Engine Fire: Shut Off, Hood CLOSED!",
+          "ABS = Steering Control (Don't Pump)",
+          "Cargo & Bridge Weights",
+          "Aggregate WLL >= 50% Cargo Weight",
+          "Unblocked >10ft: 2 + 1 per extra 10ft",
+          "Re-Check: <=50 mi, then 3h / 150 mi",
+          "20k Single | 34k Tandem | 80k GVW"
+        ],
+        "orderedText": "Title: Mountain Snub Braking, Emergency Reflexes & 49 CFR 393 Cargo Securement\n\nCaption: 5-mph downgrade snub cycles, blowout/hydroplane/fire protocols, and WLL + length tie-down rules.\n\nDiagram labels in source reading order:\n1. Mountain & Rail Rules\n2. Low Gear BEFORE Downgrade Crest\n3. Snub: Safe -> -5 mph (~3s) -> Release\n4. Jake Brake OFF on Ice/Snow/Wet!\n5. RR Stop: 15–50 ft (No Shifting!)\n6. Emergency Survival\n7. Steer Blowout: NO Brake! Hold Wheel\n8. Hydroplane: Off Gas + Push Clutch\n9. Engine Fire: Shut Off, Hood CLOSED!\n10. ABS = Steering Control (Don't Pump)\n11. Cargo & Bridge Weights\n12. Aggregate WLL >= 50% Cargo Weight\n13. Unblocked >10ft: 2 + 1 per extra 10ft\n14. Re-Check: <=50 mi, then 3h / 150 mi\n15. 20k Single | 34k Tandem | 80k GVW"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "4878bd9cb50ddc761b783e152dd5b6c5bb327f9c5a45ff0938f9b7db0a92d901",
+        "legacyMetadata": "9147ac325936d1f9b908c9a2842d01868acde74122237efdfd55a0986e793263",
+        "nativeVector": "808e0bb1c54d19747af6a6d7ea5596a472e8c5ca9ee4b345d7571678513e431d",
+        "orderedLabels": "f93cacda6740f301629f6726352431eaee0d75eb00db0c6f2d81af888fa709f7",
+        "completeTextAlternative": "c07721ac8948bd048682d3843d5767d8230c500758d26cda24402bf9134f8fd9"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 19,
+        "projectedNodes": 19,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cdl-diagram-03",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cdl-diagram-placement-03"
+      ],
+      "legacySource": "test_prep/cdl_general_foundation_pilot_learning_library.json#diagrams/cdl-diagram-03",
+      "title": "Dual Air Brake Architecture & Mandatory \"L-A-B\" Safety Check Thresholds",
+      "caption": "Governor 100–125 psi supply, Primary/Secondary circuits, S-cam wheel actuation, and 3/4 psi/min, 60 psi, and 20–45 psi gates.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 760,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#0f172a",
+              "height": "220",
+              "rx": "12",
+              "width": "760"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "164",
+              "rx": "8",
+              "stroke": "#38bdf8",
+              "width": "235",
+              "x": "18",
+              "y": "28"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "135",
+              "y": "54"
+            },
+            "text": "1. Air Supply & Tanks"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#38bdf8",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "135",
+              "y": "82"
+            },
+            "text": "Governor: ~100 Cut-In / ~125 Cut-Out"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "135",
+              "y": "106"
+            },
+            "text": "Wet Tank Safety Valve = 150 psi"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "135",
+              "y": "130"
+            },
+            "text": "1-Way Check Valves Block Backflow"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "135",
+              "y": "156"
+            },
+            "text": "Drain Manual Tanks Daily (Freeze!)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "164",
+              "rx": "8",
+              "stroke": "#fbbf24",
+              "width": "224",
+              "x": "268",
+              "y": "28"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#fef3c7",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "54"
+            },
+            "text": "2. S-Cam & Spring Cans"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "82"
+            },
+            "text": "Pushrod -> Slack Adj -> Twists S-Cam"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#fcd34d",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "106"
+            },
+            "text": "Air Holds Parking Springs OFF!"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "130"
+            },
+            "text": "Never Compound (Pedal + Park)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "156"
+            },
+            "text": "Never Fan Pedal (Bleeds Air!)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "164",
+              "rx": "8",
+              "stroke": "#34d399",
+              "width": "235",
+              "x": "507",
+              "y": "28"
+            }
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#d1fae5",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "624",
+              "y": "54"
+            },
+            "text": "3. L-A-B Pre-Trip Check"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#6ee7b7",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "624",
+              "y": "82"
+            },
+            "text": "Applied Loss: <=3 Single / <=4 Combo"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "624",
+              "y": "106"
+            },
+            "text": "Static Loss: <=2 Single / <=3 Combo"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#6ee7b7",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "624",
+              "y": "130"
+            },
+            "text": "Low-Air Alarm: >= 60 psi (Key ON!)"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#6ee7b7",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "624",
+              "y": "156"
+            },
+            "text": "Spring Pop-Out: 20–45 psi"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "1. Air Supply & Tanks"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Governor: ~100 Cut-In / ~125 Cut-Out"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Wet Tank Safety Valve = 150 psi"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "1-Way Check Valves Block Backflow"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Drain Manual Tanks Daily (Freeze!)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "2. S-Cam & Spring Cans"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Pushrod -> Slack Adj -> Twists S-Cam"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Air Holds Parking Springs OFF!"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Never Compound (Pedal + Park)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Never Fan Pedal (Bleeds Air!)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "3. L-A-B Pre-Trip Check"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Applied Loss: <=3 Single / <=4 Combo"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0017",
+          "text": "Static Loss: <=2 Single / <=3 Combo"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0018",
+          "text": "Low-Air Alarm: >= 60 psi (Key ON!)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0019",
+          "text": "Spring Pop-Out: 20–45 psi"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Dual Air Brake Architecture & Mandatory \"L-A-B\" Safety Check Thresholds",
+        "caption": "Governor 100–125 psi supply, Primary/Secondary circuits, S-cam wheel actuation, and 3/4 psi/min, 60 psi, and 20–45 psi gates.",
+        "description": "",
+        "orderedLabels": [
+          "1. Air Supply & Tanks",
+          "Governor: ~100 Cut-In / ~125 Cut-Out",
+          "Wet Tank Safety Valve = 150 psi",
+          "1-Way Check Valves Block Backflow",
+          "Drain Manual Tanks Daily (Freeze!)",
+          "2. S-Cam & Spring Cans",
+          "Pushrod -> Slack Adj -> Twists S-Cam",
+          "Air Holds Parking Springs OFF!",
+          "Never Compound (Pedal + Park)",
+          "Never Fan Pedal (Bleeds Air!)",
+          "3. L-A-B Pre-Trip Check",
+          "Applied Loss: <=3 Single / <=4 Combo",
+          "Static Loss: <=2 Single / <=3 Combo",
+          "Low-Air Alarm: >= 60 psi (Key ON!)",
+          "Spring Pop-Out: 20–45 psi"
+        ],
+        "orderedText": "Title: Dual Air Brake Architecture & Mandatory \"L-A-B\" Safety Check Thresholds\n\nCaption: Governor 100–125 psi supply, Primary/Secondary circuits, S-cam wheel actuation, and 3/4 psi/min, 60 psi, and 20–45 psi gates.\n\nDiagram labels in source reading order:\n1. 1. Air Supply & Tanks\n2. Governor: ~100 Cut-In / ~125 Cut-Out\n3. Wet Tank Safety Valve = 150 psi\n4. 1-Way Check Valves Block Backflow\n5. Drain Manual Tanks Daily (Freeze!)\n6. 2. S-Cam & Spring Cans\n7. Pushrod -> Slack Adj -> Twists S-Cam\n8. Air Holds Parking Springs OFF!\n9. Never Compound (Pedal + Park)\n10. Never Fan Pedal (Bleeds Air!)\n11. 3. L-A-B Pre-Trip Check\n12. Applied Loss: <=3 Single / <=4 Combo\n13. Static Loss: <=2 Single / <=3 Combo\n14. Low-Air Alarm: >= 60 psi (Key ON!)\n15. Spring Pop-Out: 20–45 psi"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "9ea9167680334bb6257e5372fc197a045b8eef1f51ed1e1195f38203377f0b1d",
+        "legacyMetadata": "71e4b762efe564291193bf0f164ebb9fcd6c8cfbfd70dfb180d7c22eccca299f",
+        "nativeVector": "7ac9b1f209597e63069cd9933813da2481823500090dac24b88d7b5c06a181ae",
+        "orderedLabels": "bcee30ffb7ae4aeb6d37044d6b3e68b3bfff413c7ed7fccbb0205a95b6fbf902",
+        "completeTextAlternative": "db074cf7db5839a28dc4703b661e24cca03cd4decba99a87d943cd1154bc1321"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 19,
+        "projectedNodes": 19,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cdl-diagram-04",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cdl-diagram-placement-04"
+      ],
+      "legacySource": "test_prep/cdl_general_foundation_pilot_learning_library.json#diagrams/cdl-diagram-04",
+      "title": "Combination Coupling, FMCSA 11/14/30m/70h Hours of Service & CDL Classification",
+      "caption": "Fifth-wheel visual inspection, Blue vs Red air lines, property HOS clocks, and Class A/B/C + Tank/HazMat gates.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 760,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#0f172a",
+              "height": "220",
+              "rx": "12",
+              "width": "760"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "164",
+              "rx": "8",
+              "stroke": "#38bdf8",
+              "width": "235",
+              "x": "18",
+              "y": "28"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "135",
+              "y": "54"
+            },
+            "text": "Combination & Fifth Wheel"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "135",
+              "y": "82"
+            },
+            "text": "Blue = Service | Red = Constant Supply"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#38bdf8",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "135",
+              "y": "106"
+            },
+            "text": "Hand Valve = Test ONLY (No Park/Skid!)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "135",
+              "y": "130"
+            },
+            "text": "0\" Plate Gap + Jaws on Kingpin Shank"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "135",
+              "y": "156"
+            },
+            "text": "Landing Gear 100% Raised"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "164",
+              "rx": "8",
+              "stroke": "#c084fc",
+              "width": "224",
+              "x": "268",
+              "y": "28"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#f3e8ff",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "54"
+            },
+            "text": "FMCSA Property HOS"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#d8b4fe",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "82"
+            },
+            "text": "10h Off -> 11h Drive / 14h Window"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "106"
+            },
+            "text": "30-Min Break After 8h Cumulative Drive"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "130"
+            },
+            "text": "60h/7d or 70h/8d | 34h Restart"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "156"
+            },
+            "text": "Sleeper Split: 7/3 or 8/2 (=10h)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "164",
+              "rx": "8",
+              "stroke": "#fbbf24",
+              "width": "235",
+              "x": "507",
+              "y": "28"
+            }
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#fef3c7",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "624",
+              "y": "54"
+            },
+            "text": "Classes, Tank & HazMat"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#fcd34d",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "624",
+              "y": "82"
+            },
+            "text": "Class A: GCWR>=26,001 & Towed>10k"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "624",
+              "y": "106"
+            },
+            "text": "Class B: GVWR>=26,001 (Towed<=10k)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "624",
+              "y": "130"
+            },
+            "text": "Tank (N): >=119 Single / >=1,000 Agg"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "624",
+              "y": "156"
+            },
+            "text": "Smooth-Bore Surge & Outage Space"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Combination & Fifth Wheel"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Blue = Service | Red = Constant Supply"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Hand Valve = Test ONLY (No Park/Skid!)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "0\" Plate Gap + Jaws on Kingpin Shank"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Landing Gear 100% Raised"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "FMCSA Property HOS"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "10h Off -> 11h Drive / 14h Window"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "30-Min Break After 8h Cumulative Drive"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "60h/7d or 70h/8d | 34h Restart"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Sleeper Split: 7/3 or 8/2 (=10h)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "Classes, Tank & HazMat"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Class A: GCWR>=26,001 & Towed>10k"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0017",
+          "text": "Class B: GVWR>=26,001 (Towed<=10k)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0018",
+          "text": "Tank (N): >=119 Single / >=1,000 Agg"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0019",
+          "text": "Smooth-Bore Surge & Outage Space"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Combination Coupling, FMCSA 11/14/30m/70h Hours of Service & CDL Classification",
+        "caption": "Fifth-wheel visual inspection, Blue vs Red air lines, property HOS clocks, and Class A/B/C + Tank/HazMat gates.",
+        "description": "",
+        "orderedLabels": [
+          "Combination & Fifth Wheel",
+          "Blue = Service | Red = Constant Supply",
+          "Hand Valve = Test ONLY (No Park/Skid!)",
+          "0\" Plate Gap + Jaws on Kingpin Shank",
+          "Landing Gear 100% Raised",
+          "FMCSA Property HOS",
+          "10h Off -> 11h Drive / 14h Window",
+          "30-Min Break After 8h Cumulative Drive",
+          "60h/7d or 70h/8d | 34h Restart",
+          "Sleeper Split: 7/3 or 8/2 (=10h)",
+          "Classes, Tank & HazMat",
+          "Class A: GCWR>=26,001 & Towed>10k",
+          "Class B: GVWR>=26,001 (Towed<=10k)",
+          "Tank (N): >=119 Single / >=1,000 Agg",
+          "Smooth-Bore Surge & Outage Space"
+        ],
+        "orderedText": "Title: Combination Coupling, FMCSA 11/14/30m/70h Hours of Service & CDL Classification\n\nCaption: Fifth-wheel visual inspection, Blue vs Red air lines, property HOS clocks, and Class A/B/C + Tank/HazMat gates.\n\nDiagram labels in source reading order:\n1. Combination & Fifth Wheel\n2. Blue = Service | Red = Constant Supply\n3. Hand Valve = Test ONLY (No Park/Skid!)\n4. 0\" Plate Gap + Jaws on Kingpin Shank\n5. Landing Gear 100% Raised\n6. FMCSA Property HOS\n7. 10h Off -> 11h Drive / 14h Window\n8. 30-Min Break After 8h Cumulative Drive\n9. 60h/7d or 70h/8d | 34h Restart\n10. Sleeper Split: 7/3 or 8/2 (=10h)\n11. Classes, Tank & HazMat\n12. Class A: GCWR>=26,001 & Towed>10k\n13. Class B: GVWR>=26,001 (Towed<=10k)\n14. Tank (N): >=119 Single / >=1,000 Agg\n15. Smooth-Bore Surge & Outage Space"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "76b53a58e06ada395bca53072649a1cb32d98d08587297bb8286af1b10ed90d3",
+        "legacyMetadata": "7d83f9cff2f7d0a1cfe15b2c03624a8ce7ab6ff4eeede943eefa84fd171525ce",
+        "nativeVector": "9ba24881479bffb42a163f71d2917a9c464187bb5402ab46229fca76c52f1783",
+        "orderedLabels": "3ad93c6e6f7fddfa4cbf28dca4e20cde5bfb6a63cb095cfd9018aeed27719879",
+        "completeTextAlternative": "566575452116bd685e5a27c5e3bd24c879e5b7174ed35bc98fff0e9fbd3eb328"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 19,
+        "projectedNodes": 19,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

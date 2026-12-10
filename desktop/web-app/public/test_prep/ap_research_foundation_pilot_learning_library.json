@@ -4593,7 +4593,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-research-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-research",
         "https://owl.purdue.edu/owl/research_and_citation/resources.html"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-map",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Broad Interest & Initial Scan",
+            "detail": "Explore active scholarly journals and map disciplinary terms."
+          },
+          {
+            "id": "n2",
+            "label": "2. Verified Scholarly Gap",
+            "detail": "Pinpoint an understudied population, method, or unresolved tension."
+          },
+          {
+            "id": "n3",
+            "label": "3. PREP Iterative Refinement",
+            "detail": "Log question pivots, advisor feedback, and feasibility audits."
+          },
+          {
+            "id": "n4",
+            "label": "4. Approved IPF & IRB Gate",
+            "detail": "Secure formal teacher and ethical approval before collecting data."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "narrows / feeds",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "informs",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "culminates in",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-stage linear flow diagram: Broad Interest & Literature Scan -> Verified Scholarly Gap -> Iterative PREP Logging -> Signed IPF & IRB Launch Gate.",
+        "longDescription": "QUEST Unit 1 Flow: From Broad Interest to Approved Inquiry Proposal: 1. Broad Interest & Initial Scan (Explore active scholarly journals and map disciplinary terms.) -> 2. Verified Scholarly Gap (Pinpoint an understudied population, method, or unresolved tension.) -> 3. PREP Iterative Refinement (Log question pivots, advisor feedback, and feasibility audits.) -> 4. Approved IPF & IRB Gate (Secure formal teacher and ethical approval before collecting data.)",
+        "textEquivalent": [
+          "1. Broad Interest & Initial Scan: Explore active scholarly journals and map disciplinary terms.",
+          "2. Verified Scholarly Gap: Pinpoint an understudied population, method, or unresolved tension.",
+          "3. PREP Iterative Refinement: Log question pivots, advisor feedback, and feasibility audits.",
+          "4. Approved IPF & IRB Gate: Secure formal teacher and ethical approval before collecting data.",
+          "1. Broad Interest & Initial Scan -> 2. Verified Scholarly Gap: narrows / feeds",
+          "2. Verified Scholarly Gap -> 3. PREP Iterative Refinement: informs",
+          "3. PREP Iterative Refinement -> 4. Approved IPF & IRB Gate: culminates in"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-res-diag-02",
@@ -4646,7 +4713,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-research-course-and-exam-description.pdf",
         "https://owl.purdue.edu/owl/research_and_citation/resources.html",
         "https://apcentral.collegeboard.org/courses/ap-research/exam"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-map",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Exhaustive Search & Chaining",
+            "detail": "Mine specialized databases with backward and forward citation chaining."
+          },
+          {
+            "id": "n2",
+            "label": "2. Thematic Synthesis Matrix",
+            "detail": "Group scholars by theoretical debates rather than one-author summaries."
+          },
+          {
+            "id": "n3",
+            "label": "3. Methodological Audit",
+            "detail": "Compare prior instruments, sample bounds, and empirical tensions."
+          },
+          {
+            "id": "n4",
+            "label": "4. Explicit Gap Justification",
+            "detail": "Funnel directly into your exact research question and chosen design."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "narrows / feeds",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "informs",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "culminates in",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-stage funnel flow: Exhaustive Search & Chaining -> Thematic Synthesis Matrix -> Methodological Critique -> Explicit Gap Statement.",
+        "longDescription": "QUEST Unit 2 Flow: Funnel Architecture of an AP Research Literature Review: 1. Exhaustive Search & Chaining (Mine specialized databases with backward and forward citation chaining.) -> 2. Thematic Synthesis Matrix (Group scholars by theoretical debates rather than one-author summaries.) -> 3. Methodological Audit (Compare prior instruments, sample bounds, and empirical tensions.) -> 4. Explicit Gap Justification (Funnel directly into your exact research question and chosen design.)",
+        "textEquivalent": [
+          "1. Exhaustive Search & Chaining: Mine specialized databases with backward and forward citation chaining.",
+          "2. Thematic Synthesis Matrix: Group scholars by theoretical debates rather than one-author summaries.",
+          "3. Methodological Audit: Compare prior instruments, sample bounds, and empirical tensions.",
+          "4. Explicit Gap Justification: Funnel directly into your exact research question and chosen design.",
+          "1. Exhaustive Search & Chaining -> 2. Thematic Synthesis Matrix: narrows / feeds",
+          "2. Thematic Synthesis Matrix -> 3. Methodological Audit: informs",
+          "3. Methodological Audit -> 4. Explicit Gap Justification: culminates in"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-res-diag-03",
@@ -4699,7 +4833,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-research-course-and-exam-description.pdf",
         "https://www.hhs.gov/ohrp/regulations-and-policy/belmont-report/index.html",
         "https://openstax.org/details/books/introductory-statistics-2e"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-map",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Question-Method Alignment",
+            "detail": "Match empirical, qualitative, mixed, or creative design to the prompt."
+          },
+          {
+            "id": "n2",
+            "label": "2. Replicable Protocol & Pilot",
+            "detail": "Define sampling frame, operational variables, and pilot-tested tools."
+          },
+          {
+            "id": "n3",
+            "label": "3. Belmont & IRB Safeguards",
+            "detail": "Ensure consent/assent, confidentiality, minimal risk, and fair selection."
+          },
+          {
+            "id": "n4",
+            "label": "4. Validity & Reliability Checks",
+            "detail": "Control confounds, verify inter-rater agreement, and log reflexivity."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "narrows / feeds",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "informs",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "culminates in",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-stage design pipeline: Question-Method Alignment -> Sampling & Piloted Instruments -> Belmont & IRB Ethics Clearance -> Validity & Bias Mitigation.",
+        "longDescription": "QUEST Unit 3 Flow: Ethical & Replicable Research Design Pipeline: 1. Question-Method Alignment (Match empirical, qualitative, mixed, or creative design to the prompt.) -> 2. Replicable Protocol & Pilot (Define sampling frame, operational variables, and pilot-tested tools.) -> 3. Belmont & IRB Safeguards (Ensure consent/assent, confidentiality, minimal risk, and fair selection.) -> 4. Validity & Reliability Checks (Control confounds, verify inter-rater agreement, and log reflexivity.)",
+        "textEquivalent": [
+          "1. Question-Method Alignment: Match empirical, qualitative, mixed, or creative design to the prompt.",
+          "2. Replicable Protocol & Pilot: Define sampling frame, operational variables, and pilot-tested tools.",
+          "3. Belmont & IRB Safeguards: Ensure consent/assent, confidentiality, minimal risk, and fair selection.",
+          "4. Validity & Reliability Checks: Control confounds, verify inter-rater agreement, and log reflexivity.",
+          "1. Question-Method Alignment -> 2. Replicable Protocol & Pilot: narrows / feeds",
+          "2. Replicable Protocol & Pilot -> 3. Belmont & IRB Safeguards: informs",
+          "3. Belmont & IRB Safeguards -> 4. Validity & Reliability Checks: culminates in"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-res-diag-04",
@@ -4752,7 +4953,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-research-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introductory-statistics-2e",
         "https://apcentral.collegeboard.org/courses/ap-research/exam"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-map",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Transparent Data Analysis",
+            "detail": "Run matched statistical tests + effect sizes or systematic thematic coding."
+          },
+          {
+            "id": "n2",
+            "label": "2. Literature Callback",
+            "detail": "Compare observed findings directly against Section 2 scholarly debates."
+          },
+          {
+            "id": "n3",
+            "label": "3. Calibrated New Understanding",
+            "detail": "Articulate nuanced contributions matched tightly to design strength."
+          },
+          {
+            "id": "n4",
+            "label": "4. Limitations & Next Studies",
+            "detail": "Diagnose directional bias impact and specify concrete follow-up work."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "narrows / feeds",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "informs",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "culminates in",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-stage synthesis flow: Transparent Data Analysis -> Literature Callback -> Calibrated New Understanding -> Limitations & Future Agenda.",
+        "longDescription": "QUEST Unit 4 Flow: From Raw Evidence to Calibrated New Understanding: 1. Transparent Data Analysis (Run matched statistical tests + effect sizes or systematic thematic coding.) -> 2. Literature Callback (Compare observed findings directly against Section 2 scholarly debates.) -> 3. Calibrated New Understanding (Articulate nuanced contributions matched tightly to design strength.) -> 4. Limitations & Next Studies (Diagnose directional bias impact and specify concrete follow-up work.)",
+        "textEquivalent": [
+          "1. Transparent Data Analysis: Run matched statistical tests + effect sizes or systematic thematic coding.",
+          "2. Literature Callback: Compare observed findings directly against Section 2 scholarly debates.",
+          "3. Calibrated New Understanding: Articulate nuanced contributions matched tightly to design strength.",
+          "4. Limitations & Next Studies: Diagnose directional bias impact and specify concrete follow-up work.",
+          "1. Transparent Data Analysis -> 2. Literature Callback: narrows / feeds",
+          "2. Literature Callback -> 3. Calibrated New Understanding: informs",
+          "3. Calibrated New Understanding -> 4. Limitations & Next Studies: culminates in"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-res-diag-05",
@@ -4805,7 +5073,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-research-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-research/exam",
         "https://owl.purdue.edu/owl/research_and_citation/resources.html"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-map",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Balanced Academic Paper (75%)",
+            "detail": "Align 4,000-5,000 body words across gap, method, results, discussion."
+          },
+          {
+            "id": "n2",
+            "label": "2. Style, Visuals & Integrity",
+            "detail": "Unify disciplinary citation format and verify labeled, interpreted figures."
+          },
+          {
+            "id": "n3",
+            "label": "3. Clean Visual Presentation",
+            "detail": "Build low-cognitive-load slides paced cleanly inside 11-13 minutes."
+          },
+          {
+            "id": "n4",
+            "label": "4. Oral Defense Mastery (25%)",
+            "detail": "Answer panelist prompts directly using specific PREP and study evidence."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "narrows / feeds",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "informs",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "culminates in",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-stage capstone flow: Balanced 4,000-5,000w Paper -> Citation & Data-Visual Polish -> Uncluttered POD Visual Deck -> Evidence-Anchored Oral Defense.",
+        "longDescription": "QUEST Unit 5 Flow: Academic Paper Completion & Oral Defense Delivery: 1. Balanced Academic Paper (75%) (Align 4,000-5,000 body words across gap, method, results, discussion.) -> 2. Style, Visuals & Integrity (Unify disciplinary citation format and verify labeled, interpreted figures.) -> 3. Clean Visual Presentation (Build low-cognitive-load slides paced cleanly inside 11-13 minutes.) -> 4. Oral Defense Mastery (25%) (Answer panelist prompts directly using specific PREP and study evidence.)",
+        "textEquivalent": [
+          "1. Balanced Academic Paper (75%): Align 4,000-5,000 body words across gap, method, results, discussion.",
+          "2. Style, Visuals & Integrity: Unify disciplinary citation format and verify labeled, interpreted figures.",
+          "3. Clean Visual Presentation: Build low-cognitive-load slides paced cleanly inside 11-13 minutes.",
+          "4. Oral Defense Mastery (25%): Answer panelist prompts directly using specific PREP and study evidence.",
+          "1. Balanced Academic Paper (75%) -> 2. Style, Visuals & Integrity: narrows / feeds",
+          "2. Style, Visuals & Integrity -> 3. Clean Visual Presentation: informs",
+          "3. Clean Visual Presentation -> 4. Oral Defense Mastery (25%): culminates in"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     }
   ],
   "diagramPlacements": [
@@ -4968,7 +5303,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-research-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-research",
         "https://owl.purdue.edu/owl/research_and_citation/resources.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "body of knowledge"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-res-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-res-ch-01",
+            "chapterTitle": "Unit 1: Question and Explore (QUE — Original Inquiry & Gap Discovery)",
+            "domainId": "ap-res-u1",
+            "sectionId": "ap-res-ch-01-sec-01",
+            "sectionHeading": "1.1-1.2 Scholarly Gaps & Original AP Research Questions",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-res-gloss-02",
@@ -4992,7 +5348,39 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-research-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-research",
         "https://owl.purdue.edu/owl/research_and_citation/resources.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "process and reflection portfolio (prep)",
+          "process and reflection portfolio",
+          "prep"
+        ],
+        "occurrenceCount": 8,
+        "chapterIds": [
+          "ap-res-ch-01",
+          "ap-res-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-res-ch-01",
+            "chapterTitle": "Unit 1: Question and Explore (QUE — Original Inquiry & Gap Discovery)",
+            "domainId": "ap-res-u1",
+            "sectionId": "ap-res-ch-01-sec-02",
+            "sectionHeading": "1.3 Process and Reflection Portfolio (PREP) Documentation",
+            "occurrences": 6
+          },
+          {
+            "chapterId": "ap-res-ch-05",
+            "chapterTitle": "Unit 5: Team, Transform, and Transmit (TTT — Academic Paper Craft & Oral Defense)",
+            "domainId": "ap-res-u5",
+            "sectionId": "ap-res-ch-05-sec-03",
+            "sectionHeading": "5.3-5.4 Visual Slide Design & Presentation and Oral Defense (POD)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-res-gloss-04",
@@ -5004,7 +5392,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-research-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-research",
         "https://owl.purdue.edu/owl/research_and_citation/resources.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "inquiry proposal form (ipf)",
+          "inquiry proposal form",
+          "ipf"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "ap-res-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-res-ch-01",
+            "chapterTitle": "Unit 1: Question and Explore (QUE — Original Inquiry & Gap Discovery)",
+            "domainId": "ap-res-u1",
+            "sectionId": "ap-res-ch-01-sec-03",
+            "sectionHeading": "1.4 Drafting & Securing Approval for the Inquiry Proposal Form (IPF)",
+            "occurrences": 6
+          }
+        ]
+      }
     },
     {
       "id": "ap-res-gloss-05",
@@ -5016,7 +5427,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-research-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-research",
         "https://owl.purdue.edu/owl/research_and_citation/resources.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "expert advisor"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-res-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-res-ch-01",
+            "chapterTitle": "Unit 1: Question and Explore (QUE — Original Inquiry & Gap Discovery)",
+            "domainId": "ap-res-u1",
+            "sectionId": "ap-res-ch-01-sec-03",
+            "sectionHeading": "1.4 Drafting & Securing Approval for the Inquiry Proposal Form (IPF)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-res-gloss-06",
@@ -5040,7 +5472,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-research-course-and-exam-description.pdf",
         "https://owl.purdue.edu/owl/research_and_citation/resources.html",
         "https://apcentral.collegeboard.org/courses/ap-research/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "thematic saturation"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-res-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-res-ch-02",
+            "chapterTitle": "Unit 2: Understand and Analyze (UAA — Discipline-Specific Literature Review)",
+            "domainId": "ap-res-u2",
+            "sectionId": "ap-res-ch-02-sec-01",
+            "sectionHeading": "2.1 Exhaustive Database Searching & Mapping Scholarly Conversations",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-res-gloss-08",
@@ -5064,7 +5517,37 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-research-course-and-exam-description.pdf",
         "https://owl.purdue.edu/owl/research_and_citation/resources.html",
         "https://apcentral.collegeboard.org/courses/ap-research/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "operational definition"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-res-ch-02",
+          "ap-res-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-res-ch-02",
+            "chapterTitle": "Unit 2: Understand and Analyze (UAA — Discipline-Specific Literature Review)",
+            "domainId": "ap-res-u2",
+            "sectionId": "ap-res-ch-02-sec-02",
+            "sectionHeading": "2.2-2.3 Synthesizing Theories & Auditing Prior Methodologies",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-res-ch-03",
+            "chapterTitle": "Unit 3: Evaluate Multiple Perspectives (EMP — Research Methodology & Ethics)",
+            "domainId": "ap-res-u3",
+            "sectionId": "ap-res-ch-03-sec-02",
+            "sectionHeading": "3.2 Sampling, Instruments, Operationalization & Replicability",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-res-gloss-10",
@@ -5100,7 +5583,47 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-research-course-and-exam-description.pdf",
         "https://www.hhs.gov/ohrp/regulations-and-policy/belmont-report/index.html",
         "https://openstax.org/details/books/introductory-statistics-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "institutional review board (irb)",
+          "institutional review board",
+          "irb"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ap-res-ch-01",
+          "ap-res-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-res-ch-01",
+            "chapterTitle": "Unit 1: Question and Explore (QUE — Original Inquiry & Gap Discovery)",
+            "domainId": "ap-res-u1",
+            "sectionId": "ap-res-ch-01-sec-02",
+            "sectionHeading": "1.3 Process and Reflection Portfolio (PREP) Documentation",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-res-ch-01",
+            "chapterTitle": "Unit 1: Question and Explore (QUE — Original Inquiry & Gap Discovery)",
+            "domainId": "ap-res-u1",
+            "sectionId": "ap-res-ch-01-sec-03",
+            "sectionHeading": "1.4 Drafting & Securing Approval for the Inquiry Proposal Form (IPF)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-res-ch-03",
+            "chapterTitle": "Unit 3: Evaluate Multiple Perspectives (EMP — Research Methodology & Ethics)",
+            "domainId": "ap-res-u3",
+            "sectionId": "ap-res-ch-03-sec-03",
+            "sectionHeading": "3.3-3.4 Human-Subjects Ethics (Belmont/IRB) & Validity / Bias Control",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-res-gloss-13",
@@ -5124,7 +5647,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-research-course-and-exam-description.pdf",
         "https://www.hhs.gov/ohrp/regulations-and-policy/belmont-report/index.html",
         "https://openstax.org/details/books/introductory-statistics-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "anonymity vs. confidentiality",
+          "anonymity",
+          "confidentiality"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-res-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-res-ch-03",
+            "chapterTitle": "Unit 3: Evaluate Multiple Perspectives (EMP — Research Methodology & Ethics)",
+            "domainId": "ap-res-u3",
+            "sectionId": "ap-res-ch-03-sec-03",
+            "sectionHeading": "3.3-3.4 Human-Subjects Ethics (Belmont/IRB) & Validity / Bias Control",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-res-gloss-15",
@@ -5184,7 +5730,37 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-research-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introductory-statistics-2e",
         "https://apcentral.collegeboard.org/courses/ap-research/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "new understanding"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ap-res-ch-04",
+          "ap-res-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-res-ch-04",
+            "chapterTitle": "Unit 4: Synthesize Ideas (SYN — Data Analysis, Findings & New Understanding)",
+            "domainId": "ap-res-u4",
+            "sectionId": "ap-res-ch-04-sec-02",
+            "sectionHeading": "4.3 Connecting Results to Literature & Generating New Understanding",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "ap-res-ch-05",
+            "chapterTitle": "Unit 5: Team, Transform, and Transmit (TTT — Academic Paper Craft & Oral Defense)",
+            "domainId": "ap-res-u5",
+            "sectionId": "ap-res-ch-05-sec-03",
+            "sectionHeading": "5.3-5.4 Visual Slide Design & Presentation and Oral Defense (POD)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-res-gloss-20",
@@ -5196,7 +5772,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-research-course-and-exam-description.pdf",
         "https://openstax.org/details/books/introductory-statistics-2e",
         "https://apcentral.collegeboard.org/courses/ap-research/exam"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "delimitation vs. limitation",
+          "delimitation",
+          "limitation"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-res-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-res-ch-04",
+            "chapterTitle": "Unit 4: Synthesize Ideas (SYN — Data Analysis, Findings & New Understanding)",
+            "domainId": "ap-res-u4",
+            "sectionId": "ap-res-ch-04-sec-03",
+            "sectionHeading": "4.4 Methodological Limitations, Implications & Future Research Directions",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-res-gloss-21",
@@ -5232,7 +5831,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-research-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-research/exam",
         "https://owl.purdue.edu/owl/research_and_citation/resources.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "citation parity"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-res-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-res-ch-05",
+            "chapterTitle": "Unit 5: Team, Transform, and Transmit (TTT — Academic Paper Craft & Oral Defense)",
+            "domainId": "ap-res-u5",
+            "sectionId": "ap-res-ch-05-sec-02",
+            "sectionHeading": "5.2 Discipline Style, Data Visuals, Citation Integrity & Peer Review",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-res-gloss-24",
@@ -5244,7 +5864,39 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-research-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-research/exam",
         "https://owl.purdue.edu/owl/research_and_citation/resources.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "presentation and oral defense (pod)",
+          "presentation and oral defense",
+          "pod"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-res-ch-01",
+          "ap-res-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-res-ch-01",
+            "chapterTitle": "Unit 1: Question and Explore (QUE — Original Inquiry & Gap Discovery)",
+            "domainId": "ap-res-u1",
+            "sectionId": "ap-res-ch-01-sec-02",
+            "sectionHeading": "1.3 Process and Reflection Portfolio (PREP) Documentation",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-res-ch-05",
+            "chapterTitle": "Unit 5: Team, Transform, and Transmit (TTT — Academic Paper Craft & Oral Defense)",
+            "domainId": "ap-res-u5",
+            "sectionId": "ap-res-ch-05-sec-03",
+            "sectionHeading": "5.3-5.4 Visual Slide Design & Presentation and Oral Defense (POD)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-res-gloss-25",
@@ -5256,7 +5908,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-research-course-and-exam-description.pdf",
         "https://apcentral.collegeboard.org/courses/ap-research/exam",
         "https://owl.purdue.edu/owl/research_and_citation/resources.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "researcher reflexivity"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-res-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-res-ch-03",
+            "chapterTitle": "Unit 3: Evaluate Multiple Perspectives (EMP — Research Methodology & Ethics)",
+            "domainId": "ap-res-u3",
+            "sectionId": "ap-res-ch-03-sec-03",
+            "sectionHeading": "3.3-3.4 Human-Subjects Ethics (Belmont/IRB) & Validity / Bias Control",
+            "occurrences": 1
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [

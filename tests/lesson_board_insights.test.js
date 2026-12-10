@@ -8,9 +8,14 @@ const reviewed = (targetId, marks, success = true) => ({ phase: 'review', target
 describe('Board decision previews and learning records', () => {
   it('includes actual tabletop bridge connections even when their destination was explored already', () => {
     const board = {...makeBoard(),playStyle:'tabletop'}, site = engine.buildSite(board,'bridge'), project = board.projects.find(item=>item.id==='bridge');
-    const before = {turn:2,steps:{t0:reviewed('heater',{u:true}),t1:reviewed('cloud',{u:true}),t2:reviewed(project.effect.targetId,{u:true})}};
+    // 1f75aef80a: on a tabletop board a project is built only while the party stands on its build site,
+    // so the party explores the destination (heater, cloud, rain, sequence), travels back to the site, then builds.
+    const before = {turn:5,steps:{t0:reviewed('heater',{u:true}),t1:reviewed('cloud',{u:true}),t2:reviewed('rain',{u:true}),t3:reviewed(project.effect.targetId,{u:true}),t4:reviewed(site,{u:true})}};
+    expect(engine.derive(board,before).visited).toContain(project.effect.targetId);
+    expect(engine.derive(board,before).position).toBe(site);
     expect(moveDetails(board,before,'bridge').pathAlreadyOpen).toBe(false);
-    const run = {turn:3,steps:{...before.steps,t3:reviewed('bridge',{})}};
+    const run = {turn:6,steps:{...before.steps,t5:reviewed('bridge',{})}};
+    expect(engine.derive(board,run).built).toContain('bridge');
     expect(moveDetails(board,run,site).connections.map(item=>item.id)).toContain(project.effect.targetId);
     expect(moveDetails(board,run,'bridge').pathAlreadyOpen).toBe(true);
   });

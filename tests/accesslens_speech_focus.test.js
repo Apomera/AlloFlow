@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { loadTool, resetStemLab, React, ReactDOMClient } from './helpers/stem_widgets_smoke_harness.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 // Access Lens is built for students who are blind or have low vision, so the
 // failures fixed here were invisible on screen and loud for them:
@@ -386,7 +387,7 @@ describe('tool side of the camera-window handshake', () => {
 
 describe('mirrors', () => {
   it('ship the same tool in every copy', () => {
-    for (const d of ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']) {
+    for (const d of presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'])) {
       expect(fs.readFileSync(d + '/stem_lab/stem_tool_accesslens.js', 'utf8'), d).toBe(src);
     }
   });

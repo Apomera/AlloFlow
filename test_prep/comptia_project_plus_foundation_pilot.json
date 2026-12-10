@@ -9167,10 +9167,10 @@
       "cognitiveProcess": "analyze",
       "prompt": "After installing dual fiber WAN circuits to mitigate ISP outages, a minor 1% chance of simultaneous fiber cut remains, AND configuring BGP failover introduces a new misconfiguration hazard. What are these two risks?",
       "choices": [
-        "Sunk risk (1% cut) and passive opportunity (BGP error)",
-        "Critical float (1% cut) and baseline drift (BGP error)",
-        "Residual risk (1% cut) and secondary risk (BGP error)",
-        "Scope creep (1% cut) and gold plating (BGP error)"
+        "Sunk risk (1% cut) and passive opportunity",
+        "Critical float (1% cut) and baseline drift",
+        "Residual risk (1% cut) and secondary risk",
+        "Scope creep (1% cut) and gold plating"
       ],
       "answerIndex": 2,
       "rationale": "Residual Risk is the leftover exposure remaining after implementing a mitigation, while Secondary Risk is a brand-new threat directly created by executing that mitigation.",

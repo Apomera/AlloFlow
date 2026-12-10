@@ -4,6 +4,7 @@ import path from 'path';
 import vm from 'vm';
 import crypto from 'crypto';
 import { createRequire } from 'module';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -16,12 +17,12 @@ const WAVE37_FILES = [
   { rel: 'stem_lab/birdlab_3d_habitat.js', globalName: 'BirdLab3DHabitat' }
 ];
 
-const MIRROR_ROOTS = [
+const MIRROR_ROOTS = presentCopies([
   '',
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build'
-];
+]);
 
 function sha256(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');

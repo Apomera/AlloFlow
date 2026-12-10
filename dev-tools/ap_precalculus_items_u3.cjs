@@ -237,11 +237,11 @@ const PRECALC_ITEMS_U3 = [
     difficulty: 'moderate',
     cognitiveProcess: 'apply',
     prompt: 'Evaluate `sin(3 pi / 2) + 2 cos(pi)` exactly.',
-    answer: 'Negative 3 (`-1 + 2(-1)`).',
+    answer: 'Negative 3.',
     distractors: [
-      'Positive 1 (`-1 + 2(1)`).',
-      'Negative 1 (`1 + 2(-1)`).',
-      'Positive 3 (`1 + 2(1)`).',
+      'Positive 1.',
+      'Negative 1.',
+      'Positive 3.',
     ],
     rationale: 'At quadrantal angles, `(0, -1)` gives `sin(3pi/2) = -1` and `(-1, 0)` gives `cos(pi) = -1`, yielding `-1 + 2(-1) = -3`.',
     wrongReasons: [
@@ -423,11 +423,11 @@ const PRECALC_ITEMS_U3 = [
     difficulty: 'moderate',
     cognitiveProcess: 'apply',
     prompt: 'Determine the exact horizontal phase shift of `f(x) = 3 sin(2x - pi / 2) + 1`.',
-    answer: 'Right by `pi / 4` units (factoring `2(x - pi / 4)`).',
+    answer: 'Right by `pi / 4` units.',
     distractors: [
-      'Right by `pi / 2` units (reading the constant without factoring `2`).',
-      'Left by `pi / 4` units (reversing the subtraction sign).',
-      'Right by `pi` units (multiplying `pi / 2` by `2`).',
+      'Right by `pi / 2` units.',
+      'Left by `pi / 4` units.',
+      'Right by `pi` units.',
     ],
     rationale: 'Factoring `b = 2` out of `2x - pi/2` yields `2(x - pi/4)`, showing a horizontal compression by `1/2` and phase shift RIGHT by `pi / 4`.',
     wrongReasons: [
@@ -605,11 +605,11 @@ const PRECALC_ITEMS_U3 = [
     difficulty: 'challenging',
     cognitiveProcess: 'apply',
     prompt: 'A harbor requires at least `3.0 m` of water depth for ships to enter, and tide follows `h(t) = -1.6 cos(pi t / 6) + 3.0` on `[0, 12]`. For how many total hours in one `12`-hour cycle can ships enter safely?',
-    answer: '`6 hours` (`t` from `3` through `9`, half the cycle).',
+    answer: '`6 hours`.',
     distractors: [
-      '`3 hours` (`t` from `3` through `6` only).',
-      '`9 hours` (`t` from `3` through `12`).',
-      '`12 hours` (ships can enter during the entire cycle).',
+      '`3 hours`.',
+      '`9 hours`.',
+      '`12 hours`.',
     ],
     rationale: 'Because `3.0 m` is the exact MIDLINE of `h(t)`, `h(t) >= 3.0` whenever `-cos(pi t / 6) >= 0`, which holds on `[3, 9]`—spanning `6` hours (half a full period).',
     wrongReasons: [
@@ -1199,11 +1199,11 @@ const PRECALC_ITEMS_U3 = [
     difficulty: 'moderate',
     cognitiveProcess: 'apply',
     prompt: 'For the rose `r = 5 sin(2 theta)`, at which angle `theta` in `[0, pi / 2]` does the curve reach its FIRST petal tip (maximum `|r| = 5`)?',
-    answer: '`theta = pi / 4` (where `2 theta = pi / 2` and `sin(pi/2) = 1`).',
+    answer: '`theta = pi / 4`.',
     distractors: [
-      '`theta = pi / 2` (where `sin(pi) = 0`).',
-      '`theta = 0` (where `sin(0) = 0`).',
-      '`theta = pi / 8` (where `sin(pi / 4) = sqrt(2) / 2`).',
+      '`theta = pi / 2`.',
+      '`theta = 0`.',
+      '`theta = pi / 8`.',
     ],
     rationale: 'Maximum `r = 5` occurs when `sin(2 theta) = 1`, solving `2 theta = pi / 2 -> theta = pi / 4` (bisecting Quadrant I).',
     wrongReasons: [

@@ -4792,152 +4792,598 @@
     {
       "term": "Activities of Daily Living (ADLs)",
       "definition": "Essential everyday self-care tasks including bathing, oral hygiene, dressing, grooming, toileting, transferring, ambulating, and eating that nursing assistants support safely.",
-      "unitId": "cna-d1-adls-personal-care"
+      "unitId": "cna-d1-adls-personal-care",
+      "id": "cna-nursing-assistant-foundation-pilot-term-e4f5a935b01e5f8c"
     },
     {
       "term": "Perineal Care",
       "definition": "Cleansing of the genital and anal areas performed strictly front to back (cleanest to dirtiest) with a clean washcloth surface per stroke to prevent urinary tract infections.",
-      "unitId": "cna-d1-adls-personal-care"
+      "unitId": "cna-d1-adls-personal-care",
+      "id": "cna-nursing-assistant-foundation-pilot-term-874e5cb0e1b96bc2",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "perineal care"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cna-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cna-ch-01",
+            "chapterTitle": "Chapter 1: ADLs, Personal Hygiene, Nutrition & Skin Integrity",
+            "sectionId": "cna-ch-01-sec-01",
+            "sectionHeading": "Bathing, Perineal Care, Oral/Denture Care & Diabetic Foot Safety",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Dysphagia",
       "definition": "Difficulty swallowing food or liquids that places residents at high risk for aspiration pneumonia, managed with 90-degree upright positioning, chin-tuck posture, and thickened liquids.",
-      "unitId": "cna-d1-adls-personal-care"
+      "unitId": "cna-d1-adls-personal-care",
+      "id": "cna-nursing-assistant-foundation-pilot-term-9225df7150dd184f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dysphagia"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cna-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cna-ch-01",
+            "chapterTitle": "Chapter 1: ADLs, Personal Hygiene, Nutrition & Skin Integrity",
+            "sectionId": "cna-ch-01-sec-04",
+            "sectionHeading": "Nutrition, Dysphagia Precautions, Fluid Balance & mL Intake Conversions",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Aspiration",
       "definition": "Accidental inhalation of food, liquids, oral secretions, or stomach contents into the trachea and lungs, often signaled by coughing, throat clearing, or a wet gurgly voice.",
-      "unitId": "cna-d1-adls-personal-care"
+      "unitId": "cna-d1-adls-personal-care",
+      "id": "cna-nursing-assistant-foundation-pilot-term-2402136c3cb55cb6",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aspiration"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cna-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cna-ch-01",
+            "chapterTitle": "Chapter 1: ADLs, Personal Hygiene, Nutrition & Skin Integrity",
+            "sectionId": "cna-ch-01-sec-04",
+            "sectionHeading": "Nutrition, Dysphagia Precautions, Fluid Balance & mL Intake Conversions",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "NPO (Nil Per Os)",
       "definition": "Medical order meaning strictly nothing by mouth—including water, ice chips, gum, and candy—typically before surgery or diagnostic procedures.",
-      "unitId": "cna-d1-adls-personal-care"
+      "unitId": "cna-d1-adls-personal-care",
+      "id": "cna-nursing-assistant-foundation-pilot-term-5194c34dc53b8f3c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "npo (nil per os)",
+          "npo",
+          "nil per os"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cna-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cna-ch-01",
+            "chapterTitle": "Chapter 1: ADLs, Personal Hygiene, Nutrition & Skin Integrity",
+            "sectionId": "cna-ch-01-sec-04",
+            "sectionHeading": "Nutrition, Dysphagia Precautions, Fluid Balance & mL Intake Conversions",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Pressure Injury (Stages 1–4)",
       "definition": "Localized damage to skin and underlying tissue over bony prominences caused by sustained pressure or shear, graded from Stage 1 non-blanchable redness to Stage 4 exposed bone or muscle.",
-      "unitId": "cna-d1-adls-personal-care"
+      "unitId": "cna-d1-adls-personal-care",
+      "id": "cna-nursing-assistant-foundation-pilot-term-650d95fa1b4ef9f8",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pressure injury (stages 1–4)",
+          "pressure injury"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cna-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cna-ch-01",
+            "chapterTitle": "Chapter 1: ADLs, Personal Hygiene, Nutrition & Skin Integrity",
+            "sectionId": "cna-ch-01-sec-05",
+            "sectionHeading": "Skin Integrity, Pressure Injury Stages 1–4 & 2-Hour Turning Schedules",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Shearing Force",
       "definition": "Mechanical tissue damage occurring when deep skeletal layers slide downward in an elevated bed while surface skin sticks to sheets, tearing subcutaneous capillaries.",
-      "unitId": "cna-d1-adls-personal-care"
+      "unitId": "cna-d1-adls-personal-care",
+      "id": "cna-nursing-assistant-foundation-pilot-term-a448286d89ff4b88"
     },
     {
       "term": "Fecal Impaction",
       "definition": "A hardened mass of stool lodged tightly in the rectum, classically signaled by small amounts of watery liquid stool seeping around the blockage after days without normal defecation.",
-      "unitId": "cna-d1-adls-personal-care"
+      "unitId": "cna-d1-adls-personal-care",
+      "id": "cna-nursing-assistant-foundation-pilot-term-699dbf625f771e52",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "fecal impaction"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cna-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cna-ch-01",
+            "chapterTitle": "Chapter 1: ADLs, Personal Hygiene, Nutrition & Skin Integrity",
+            "sectionId": "cna-ch-01-sec-03",
+            "sectionHeading": "Elimination Assistance, Catheter Care, Ostomy Observation & Retraining",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Korotkoff Sounds",
       "definition": "Distinct arterial tapping sounds heard via stethoscope during manual blood pressure deflation, where Phase I (first clear tap) marks systolic and Phase V (silence) marks diastolic.",
-      "unitId": "cna-d2-vitals-restorative"
+      "unitId": "cna-d2-vitals-restorative",
+      "id": "cna-nursing-assistant-foundation-pilot-term-c473431ecd8b833e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "korotkoff sounds"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cna-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cna-ch-02",
+            "chapterTitle": "Chapter 2: Vital Signs, Measurements, Safe Transfers & Restorative Care",
+            "sectionId": "cna-ch-02-sec-01",
+            "sectionHeading": "Vital Signs Measurement, Normal Adult Ranges, Korotkoff Sounds & SpO2",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Orthostatic Hypotension",
       "definition": "A sudden drop in blood pressure when rising rapidly from lying to standing, causing dizziness and fainting falls—prevented by dangling legs at the bedside for 1–2 minutes first.",
-      "unitId": "cna-d2-vitals-restorative"
+      "unitId": "cna-d2-vitals-restorative",
+      "id": "cna-nursing-assistant-foundation-pilot-term-883353142120d5d8",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "orthostatic hypotension"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cna-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cna-ch-02",
+            "chapterTitle": "Chapter 2: Vital Signs, Measurements, Safe Transfers & Restorative Care",
+            "sectionId": "cna-ch-02-sec-03",
+            "sectionHeading": "Therapeutic Positioning, Safe Body Mechanics & Gait-Belt / Lift Transfers",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Oliguria",
       "definition": "Dangerously low adult urine output below 30 mL per hour (less than 240 mL per 8-hour shift), requiring immediate notification to the licensed nurse.",
-      "unitId": "cna-d2-vitals-restorative"
+      "unitId": "cna-d2-vitals-restorative",
+      "id": "cna-nursing-assistant-foundation-pilot-term-159e331ab2a9d358"
     },
     {
       "term": "Gait (Transfer) Belt",
       "definition": "Sturdy woven canvas belt fastened snugly over clothing at the resident waist (grasped palms up from underneath) to stabilize weight-bearing transfers and ambulation.",
-      "unitId": "cna-d2-vitals-restorative"
+      "unitId": "cna-d2-vitals-restorative",
+      "id": "cna-nursing-assistant-foundation-pilot-term-4eff65bcf1a78d1e"
     },
     {
       "term": "Sims Position",
       "definition": "Left semi-prone side-lying posture with the lower arm tucked behind the back and upper right knee flexed sharply forward, commonly used for enemas and rectal temperature checks.",
-      "unitId": "cna-d2-vitals-restorative"
+      "unitId": "cna-d2-vitals-restorative",
+      "id": "cna-nursing-assistant-foundation-pilot-term-d4fe0cd9f41a311f"
     },
     {
       "term": "Contracture",
       "definition": "Permanent painful shortening and stiffening of muscles and joint tendons caused by prolonged immobility, prevented through daily ROM exercises and proper positioning.",
-      "unitId": "cna-d2-vitals-restorative"
+      "unitId": "cna-d2-vitals-restorative",
+      "id": "cna-nursing-assistant-foundation-pilot-term-5459e311e06f3fb2"
     },
     {
       "term": "Anti-Embolism Stockings (TED Hose)",
       "definition": "Graduated elastic compression stockings applied supine first thing in the morning before ankle swelling develops to support venous return and help prevent deep vein thrombosis.",
-      "unitId": "cna-d2-vitals-restorative"
+      "unitId": "cna-d2-vitals-restorative",
+      "id": "cna-nursing-assistant-foundation-pilot-term-d557dd49b8662861",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "anti-embolism stockings (ted hose)",
+          "anti-embolism stockings",
+          "ted hose"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cna-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cna-ch-02",
+            "chapterTitle": "Chapter 2: Vital Signs, Measurements, Safe Transfers & Restorative Care",
+            "sectionId": "cna-ch-02-sec-05",
+            "sectionHeading": "Specimen Collection, Anti-Embolism Stockings (TED Hose) & Objective Reporting",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Objective vs. Subjective Data",
       "definition": "Objective signs are directly observed or measured by caregiver senses (vitals, mL volumes, rashes), whereas subjective symptoms are internal feelings reported in the resident own words (pain, nausea).",
-      "unitId": "cna-d2-vitals-restorative"
+      "unitId": "cna-d2-vitals-restorative",
+      "id": "cna-nursing-assistant-foundation-pilot-term-782eea65e4485fbe",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "objective vs. subjective data",
+          "objective",
+          "subjective data"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cna-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cna-ch-02",
+            "chapterTitle": "Chapter 2: Vital Signs, Measurements, Safe Transfers & Restorative Care",
+            "sectionId": "cna-ch-02-sec-05",
+            "sectionHeading": "Specimen Collection, Anti-Embolism Stockings (TED Hose) & Objective Reporting",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Chain of Infection",
       "definition": "Six-link transmission cycle (infectious agent, reservoir, portal of exit, mode of transmission, portal of entry, susceptible host) broken most effectively by consistent hand hygiene.",
-      "unitId": "cna-d3-infection-safety"
+      "unitId": "cna-d3-infection-safety",
+      "id": "cna-nursing-assistant-foundation-pilot-term-84345b9f75f2930f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "chain of infection"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cna-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cna-ch-03",
+            "chapterTitle": "Chapter 3: Infection Control, PPE, Safety, Emergencies & OSHA Standards",
+            "sectionId": "cna-ch-03-sec-01",
+            "sectionHeading": "Chain of Infection, Hand Hygiene (20s Soap vs. Alcohol Rub) & Standard Precautions",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Standard Precautions",
       "definition": "Baseline CDC infection-control barriers applied universally to EVERY resident for blood, non-intact skin, mucous membranes, and all body fluids except plain sweat.",
-      "unitId": "cna-d3-infection-safety"
+      "unitId": "cna-d3-infection-safety",
+      "id": "cna-nursing-assistant-foundation-pilot-term-d0fc78b89895edb1",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "standard precautions"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "cna-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cna-ch-03",
+            "chapterTitle": "Chapter 3: Infection Control, PPE, Safety, Emergencies & OSHA Standards",
+            "sectionId": "cna-ch-03-sec-01",
+            "sectionHeading": "Chain of Infection, Hand Hygiene (20s Soap vs. Alcohol Rub) & Standard Precautions",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "cna-ch-03",
+            "chapterTitle": "Chapter 3: Infection Control, PPE, Safety, Emergencies & OSHA Standards",
+            "sectionId": "cna-ch-03-sec-02",
+            "sectionHeading": "Transmission-Based Precautions (Contact, Droplet, Airborne) & PPE Order",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Transmission-Based Precautions",
       "definition": "Additional CDC isolation tiers—Contact (gown/gloves), Droplet (surgical mask), and Airborne (negative-pressure AIIR room + N95)—layered atop Standard Precautions for specific contagious diseases.",
-      "unitId": "cna-d3-infection-safety"
+      "unitId": "cna-d3-infection-safety",
+      "id": "cna-nursing-assistant-foundation-pilot-term-3534efe4f636e9d6",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "transmission-based precautions"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cna-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cna-ch-03",
+            "chapterTitle": "Chapter 3: Infection Control, PPE, Safety, Emergencies & OSHA Standards",
+            "sectionId": "cna-ch-03-sec-02",
+            "sectionHeading": "Transmission-Based Precautions (Contact, Droplet, Airborne) & PPE Order",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Physical Restraint",
       "definition": "Any manual method or device (including full bed rails or tight sheets) attached to or near a resident body that cannot be easily removed and restricts voluntary freedom of movement.",
-      "unitId": "cna-d3-infection-safety"
+      "unitId": "cna-d3-infection-safety",
+      "id": "cna-nursing-assistant-foundation-pilot-term-06509e7414558f32",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "physical restraint"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cna-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cna-ch-03",
+            "chapterTitle": "Chapter 3: Infection Control, PPE, Safety, Emergencies & OSHA Standards",
+            "sectionId": "cna-ch-03-sec-03",
+            "sectionHeading": "Fall Prevention, Environmental Safety, Call Lights & Restraint Rules",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "RACE & PASS",
       "definition": "Healthcare fire-emergency acronyms: RACE (Rescue, Activate alarm, Contain fire, Extinguish/Evacuate) and PASS (Pull pin, Aim at base, Squeeze handle, Sweep side to side).",
-      "unitId": "cna-d3-infection-safety"
+      "unitId": "cna-d3-infection-safety",
+      "id": "cna-nursing-assistant-foundation-pilot-term-77b713aebb829661",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "race & pass"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cna-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cna-ch-03",
+            "chapterTitle": "Chapter 3: Infection Control, PPE, Safety, Emergencies & OSHA Standards",
+            "sectionId": "cna-ch-03-sec-04",
+            "sectionHeading": "Fire Safety (RACE & PASS), Choking, Seizure, Syncope & Code Response",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Safety Data Sheet (SDS)",
       "definition": "OSHA-mandated standardized 16-section workplace document detailing chemical hazards, required PPE, spill controls, and emergency first aid for every hazardous facility product.",
-      "unitId": "cna-d3-infection-safety"
+      "unitId": "cna-d3-infection-safety",
+      "id": "cna-nursing-assistant-foundation-pilot-term-785a289ef4bcb5a2",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "safety data sheet (sds)",
+          "safety data sheet",
+          "sds"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cna-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cna-ch-03",
+            "chapterTitle": "Chapter 3: Infection Control, PPE, Safety, Emergencies & OSHA Standards",
+            "sectionId": "cna-ch-03-sec-05",
+            "sectionHeading": "OSHA Bloodborne Pathogens, Sharps, SDS Sheets, Oxygen & Disaster Safety",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "OBRA '87 (Omnibus Budget Reconciliation Act)",
       "definition": "Landmark 1987 federal law establishing the national Residents Bill of Rights, mandatory 75-hour nurse aide training/competency evaluation, State Nurse Aide Registries, and restraint limits.",
-      "unitId": "cna-d4-rights-psychosocial-ethics"
+      "unitId": "cna-d4-rights-psychosocial-ethics",
+      "id": "cna-nursing-assistant-foundation-pilot-term-eb147f7c201e9f46"
     },
     {
       "term": "Long-Term Care Ombudsman",
       "definition": "Independent state-designated public advocate who visits nursing homes, investigates resident complaints confidentially, and defends resident rights free of charge.",
-      "unitId": "cna-d4-rights-psychosocial-ethics"
+      "unitId": "cna-d4-rights-psychosocial-ethics",
+      "id": "cna-nursing-assistant-foundation-pilot-term-26ab44362871d67f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "long-term care ombudsman"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cna-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cna-ch-04",
+            "chapterTitle": "Chapter 4: OBRA '87 Resident Rights, Abuse, Dementia, Hospice & HIPAA",
+            "sectionId": "cna-ch-04-sec-01",
+            "sectionHeading": "OBRA '87 Resident Rights, Privacy, Refusal, Ombudsman & Grievances",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Mandated Reporter",
       "definition": "Legal duty requiring nursing assistants to protect residents and report any suspected or witnessed physical, verbal, sexual, emotional abuse, neglect, or financial exploitation immediately.",
-      "unitId": "cna-d4-rights-psychosocial-ethics"
+      "unitId": "cna-d4-rights-psychosocial-ethics",
+      "id": "cna-nursing-assistant-foundation-pilot-term-42985defea7403b0"
     },
     {
       "term": "Scope of Practice",
       "definition": "Legal boundaries defining tasks a Certified Nursing Assistant is trained and permitted to perform, strictly excluding medication administration, invasive sterile tubes, and MD telephone orders.",
-      "unitId": "cna-d4-rights-psychosocial-ethics"
+      "unitId": "cna-d4-rights-psychosocial-ethics",
+      "id": "cna-nursing-assistant-foundation-pilot-term-a3f81f3ae6d44801",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "scope of practice"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cna-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cna-ch-04",
+            "chapterTitle": "Chapter 4: OBRA '87 Resident Rights, Abuse, Dementia, Hospice & HIPAA",
+            "sectionId": "cna-ch-04-sec-02",
+            "sectionHeading": "Abuse, Neglect, Exploitation, Mandatory Reporting, Scope & Delegation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Aphasia (Expressive vs. Receptive)",
       "definition": "Brain language impairment often following stroke: Expressive (Broca) impairs producing words while understanding remains intact; Receptive (Wernicke) impairs comprehending spoken or written language.",
-      "unitId": "cna-d4-rights-psychosocial-ethics"
+      "unitId": "cna-d4-rights-psychosocial-ethics",
+      "id": "cna-nursing-assistant-foundation-pilot-term-962e3ced0aaaef4a"
     },
     {
       "term": "Sundowning",
       "definition": "Late-afternoon and evening surge in confusion, pacing, shadow misinterpretation, and agitation common in Alzheimer disease, eased by dusk lighting, calm routines, and Validation Therapy.",
-      "unitId": "cna-d4-rights-psychosocial-ethics"
+      "unitId": "cna-d4-rights-psychosocial-ethics",
+      "id": "cna-nursing-assistant-foundation-pilot-term-7f52dde02dce0972",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sundowning"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cna-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cna-ch-04",
+            "chapterTitle": "Chapter 4: OBRA '87 Resident Rights, Abuse, Dementia, Hospice & HIPAA",
+            "sectionId": "cna-ch-04-sec-04",
+            "sectionHeading": "Dementia, Alzheimer's Care, Sundowning, Validation & Wandering Safety",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Validation Therapy",
       "definition": "Compassionate dementia communication approach accepting and comforting the resident underlying feelings without arguing or forcing painful factual confrontation, followed by gentle redirection.",
-      "unitId": "cna-d4-rights-psychosocial-ethics"
+      "unitId": "cna-d4-rights-psychosocial-ethics",
+      "id": "cna-nursing-assistant-foundation-pilot-term-7395ef9ad102a8ec",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "validation therapy"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cna-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cna-ch-04",
+            "chapterTitle": "Chapter 4: OBRA '87 Resident Rights, Abuse, Dementia, Hospice & HIPAA",
+            "sectionId": "cna-ch-04-sec-04",
+            "sectionHeading": "Dementia, Alzheimer's Care, Sundowning, Validation & Wandering Safety",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "HIPAA (Protected Health Information)",
       "definition": "Federal privacy statute prohibiting unauthorized spoken, written, or electronic disclosure of resident identities, diagnoses, photos, or clinical details in public spaces or social media.",
-      "unitId": "cna-d4-rights-psychosocial-ethics"
+      "unitId": "cna-d4-rights-psychosocial-ethics",
+      "id": "cna-nursing-assistant-foundation-pilot-term-c5bd1e5c0ee4ec4c"
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7165,5 +7611,1556 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cna-diag-01-adls-dysphagia-skin",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cna-diag-01-adls-dysphagia-skin@cna-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/cna_nursing_assistant_foundation_pilot_learning_library.json#diagrams/cna-diag-01-adls-dysphagia-skin",
+      "title": "ADLs, Dysphagia Precautions, mL Fluid Math & Pressure Injury Stages 1–4",
+      "caption": "Visual reference mapping 105°F bath safety, dress weak first / undress strong first, 90° dysphagia dining, 1 oz = 30 mL + 50% ice chips, and Pressure Injury Stages 1–4 with 2-hour turning.",
+      "description": "Diagram summarizing Domain 1 CNA care rules including 105 degree Fahrenheit bathwater, dressing weak side first, indwelling catheter bag below bladder on fixed frame, 90 degree dysphagia upright positioning, 1 ounce equals 30 milliliters with 50 percent ice chips, and pressure injury Stages 1 through 4 with 2-hour repositioning.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Domain 1: ADLs, Dysphagia Fluid Math & Skin Integrity"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Personal Care & Dysphagia Math"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Bath <=105°F · Front-to-Back · Side Oral Care"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Dress WEAK First · Undress STRONG First"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Foley Bag: Below Bladder on Fixed Frame"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Dysphagia: 90° Upright >=30m · Chin-Tuck"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "1 oz = 30 mL · Cup = 240 mL · Ice = 50%"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "222"
+            },
+            "text": "NO Diabetic Nail Cutting · Cool Labeled Denture Cup"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Pressure Injury Stages 1–4 & Offloading"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Stage 1: Intact Non-Blanchable Redness"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Stage 2: Partial-Thickness Blister / Dermis"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Stage 3: Full-Thickness Subcutaneous Fat"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Stage 4: Exposed Bone, Tendon, or Muscle"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "Turn Every <=2h · 30° Side Tilt · Float Heels"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "222"
+            },
+            "text": "Draw-Sheet Lift (No Shear) · NO Rubbing Redness / Donuts"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Domain 1: ADLs, Dysphagia Fluid Math & Skin Integrity"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Personal Care & Dysphagia Math"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Bath <=105°F · Front-to-Back · Side Oral Care"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Dress WEAK First · Undress STRONG First"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Foley Bag: Below Bladder on Fixed Frame"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Dysphagia: 90° Upright >=30m · Chin-Tuck"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "1 oz = 30 mL · Cup = 240 mL · Ice = 50%"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "NO Diabetic Nail Cutting · Cool Labeled Denture Cup"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Pressure Injury Stages 1–4 & Offloading"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Stage 1: Intact Non-Blanchable Redness"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Stage 2: Partial-Thickness Blister / Dermis"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Stage 3: Full-Thickness Subcutaneous Fat"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Stage 4: Exposed Bone, Tendon, or Muscle"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Turn Every <=2h · 30° Side Tilt · Float Heels"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Draw-Sheet Lift (No Shear) · NO Rubbing Redness / Donuts"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "ADLs, Dysphagia Precautions, mL Fluid Math & Pressure Injury Stages 1–4",
+        "caption": "Visual reference mapping 105°F bath safety, dress weak first / undress strong first, 90° dysphagia dining, 1 oz = 30 mL + 50% ice chips, and Pressure Injury Stages 1–4 with 2-hour turning.",
+        "description": "Diagram summarizing Domain 1 CNA care rules including 105 degree Fahrenheit bathwater, dressing weak side first, indwelling catheter bag below bladder on fixed frame, 90 degree dysphagia upright positioning, 1 ounce equals 30 milliliters with 50 percent ice chips, and pressure injury Stages 1 through 4 with 2-hour repositioning.",
+        "orderedLabels": [
+          "Domain 1: ADLs, Dysphagia Fluid Math & Skin Integrity",
+          "Personal Care & Dysphagia Math",
+          "Bath <=105°F · Front-to-Back · Side Oral Care",
+          "Dress WEAK First · Undress STRONG First",
+          "Foley Bag: Below Bladder on Fixed Frame",
+          "Dysphagia: 90° Upright >=30m · Chin-Tuck",
+          "1 oz = 30 mL · Cup = 240 mL · Ice = 50%",
+          "NO Diabetic Nail Cutting · Cool Labeled Denture Cup",
+          "Pressure Injury Stages 1–4 & Offloading",
+          "Stage 1: Intact Non-Blanchable Redness",
+          "Stage 2: Partial-Thickness Blister / Dermis",
+          "Stage 3: Full-Thickness Subcutaneous Fat",
+          "Stage 4: Exposed Bone, Tendon, or Muscle",
+          "Turn Every <=2h · 30° Side Tilt · Float Heels",
+          "Draw-Sheet Lift (No Shear) · NO Rubbing Redness / Donuts"
+        ],
+        "orderedText": "Title: ADLs, Dysphagia Precautions, mL Fluid Math & Pressure Injury Stages 1–4\n\nCaption: Visual reference mapping 105°F bath safety, dress weak first / undress strong first, 90° dysphagia dining, 1 oz = 30 mL + 50% ice chips, and Pressure Injury Stages 1–4 with 2-hour turning.\n\nDescription: Diagram summarizing Domain 1 CNA care rules including 105 degree Fahrenheit bathwater, dressing weak side first, indwelling catheter bag below bladder on fixed frame, 90 degree dysphagia upright positioning, 1 ounce equals 30 milliliters with 50 percent ice chips, and pressure injury Stages 1 through 4 with 2-hour repositioning.\n\nDiagram labels in source reading order:\n1. Domain 1: ADLs, Dysphagia Fluid Math & Skin Integrity\n2. Personal Care & Dysphagia Math\n3. Bath <=105°F · Front-to-Back · Side Oral Care\n4. Dress WEAK First · Undress STRONG First\n5. Foley Bag: Below Bladder on Fixed Frame\n6. Dysphagia: 90° Upright >=30m · Chin-Tuck\n7. 1 oz = 30 mL · Cup = 240 mL · Ice = 50%\n8. NO Diabetic Nail Cutting · Cool Labeled Denture Cup\n9. Pressure Injury Stages 1–4 & Offloading\n10. Stage 1: Intact Non-Blanchable Redness\n11. Stage 2: Partial-Thickness Blister / Dermis\n12. Stage 3: Full-Thickness Subcutaneous Fat\n13. Stage 4: Exposed Bone, Tendon, or Muscle\n14. Turn Every <=2h · 30° Side Tilt · Float Heels\n15. Draw-Sheet Lift (No Shear) · NO Rubbing Redness / Donuts"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "602cf310b9baf20edb7443f857c4c27c01b5f3b1f43751fb3c1123acd298dc2f",
+        "legacyMetadata": "b360878e6e6ed9789a65fe6f64637278e1ec47b401df63e5d0d6ce1369e7efea",
+        "nativeVector": "293311b5ec02d7d9aa9f57a7f293a3a9625984f0491154c5e066014072a7187d",
+        "orderedLabels": "8ae1938332cbb11edd6755b02e9db345f81e0168bc710e06a2a11f42a9ae1db1",
+        "completeTextAlternative": "bba94a54ad8908a98208eb17bb6142a3a44b8fb724b881d84e5ef5de7977957e"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cna-diag-02-vitals-transfers-rom",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cna-diag-02-vitals-transfers-rom@cna-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/cna_nursing_assistant_foundation_pilot_learning_library.json#diagrams/cna-diag-02-vitals-transfers-rom",
+      "title": "Normal Adult Vital Signs, Conversions, Transfers & Ambulation Aids",
+      "caption": "Visual clinical reference pairing normal adult vital signs (Temp, HR, RR, BP, SpO2) with 1 kg = 2.2 lb tare math, strong-side transfers, cane/walker sequences, and ROM rules.",
+      "description": "Diagram displaying normal adult vital signs including oral temperature 97.6 to 99.6 Fahrenheit, pulse 60 to 100 beats per minute, respirations 12 to 20, blood pressure under 120 over 80, SpO2 95 to 100 percent, alongside strong-side gait-belt transfers, cane in strong hand, backward wheelchair ramps, and stopping ROM on pain.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Domain 2: Adult Vital Signs, Math & Safe Restorative Care"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Normal Adult Vital Signs & Math"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Oral Temp: 97.6°F–99.6°F (Rectal +1 / Ax −1)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Pulse: 60–100 bpm (60s if Irregular; No Thumb)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Resp: 12–20/min · SpO2: 95–100% (<90% STAT)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "BP <120/80 · Phase I Sys / Phase V Dia"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "196"
+            },
+            "text": "1 kg = 2.2 lb · Min Urine >=30 mL/hr"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "222"
+            },
+            "text": "Avoid Fistula/Mastectomy Arm · Small Cuff = High BP"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Transfers, Mobility Aids & Specimens"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Dangle 1–2m · Locked Chair on STRONG Side"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Gait Belt: Over Clothes, Palms UP · 2 Staff Hoyer"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Cane: STRONG Hand · CNA Behind WEAK Side"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Wheelchair: BACKWARD Down Ramps & Elevators"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "196"
+            },
+            "text": "ROM: Support Above/Below · STOP on Pain"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "222"
+            },
+            "text": "Label Specimen Side Wall · Apply TED Hose AM Supine"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Domain 2: Adult Vital Signs, Math & Safe Restorative Care"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Normal Adult Vital Signs & Math"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Oral Temp: 97.6°F–99.6°F (Rectal +1 / Ax −1)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Pulse: 60–100 bpm (60s if Irregular; No Thumb)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Resp: 12–20/min · SpO2: 95–100% (<90% STAT)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "BP <120/80 · Phase I Sys / Phase V Dia"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "1 kg = 2.2 lb · Min Urine >=30 mL/hr"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Avoid Fistula/Mastectomy Arm · Small Cuff = High BP"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Transfers, Mobility Aids & Specimens"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Dangle 1–2m · Locked Chair on STRONG Side"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Gait Belt: Over Clothes, Palms UP · 2 Staff Hoyer"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Cane: STRONG Hand · CNA Behind WEAK Side"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Wheelchair: BACKWARD Down Ramps & Elevators"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "ROM: Support Above/Below · STOP on Pain"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Label Specimen Side Wall · Apply TED Hose AM Supine"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Normal Adult Vital Signs, Conversions, Transfers & Ambulation Aids",
+        "caption": "Visual clinical reference pairing normal adult vital signs (Temp, HR, RR, BP, SpO2) with 1 kg = 2.2 lb tare math, strong-side transfers, cane/walker sequences, and ROM rules.",
+        "description": "Diagram displaying normal adult vital signs including oral temperature 97.6 to 99.6 Fahrenheit, pulse 60 to 100 beats per minute, respirations 12 to 20, blood pressure under 120 over 80, SpO2 95 to 100 percent, alongside strong-side gait-belt transfers, cane in strong hand, backward wheelchair ramps, and stopping ROM on pain.",
+        "orderedLabels": [
+          "Domain 2: Adult Vital Signs, Math & Safe Restorative Care",
+          "Normal Adult Vital Signs & Math",
+          "Oral Temp: 97.6°F–99.6°F (Rectal +1 / Ax −1)",
+          "Pulse: 60–100 bpm (60s if Irregular; No Thumb)",
+          "Resp: 12–20/min · SpO2: 95–100% (<90% STAT)",
+          "BP <120/80 · Phase I Sys / Phase V Dia",
+          "1 kg = 2.2 lb · Min Urine >=30 mL/hr",
+          "Avoid Fistula/Mastectomy Arm · Small Cuff = High BP",
+          "Transfers, Mobility Aids & Specimens",
+          "Dangle 1–2m · Locked Chair on STRONG Side",
+          "Gait Belt: Over Clothes, Palms UP · 2 Staff Hoyer",
+          "Cane: STRONG Hand · CNA Behind WEAK Side",
+          "Wheelchair: BACKWARD Down Ramps & Elevators",
+          "ROM: Support Above/Below · STOP on Pain",
+          "Label Specimen Side Wall · Apply TED Hose AM Supine"
+        ],
+        "orderedText": "Title: Normal Adult Vital Signs, Conversions, Transfers & Ambulation Aids\n\nCaption: Visual clinical reference pairing normal adult vital signs (Temp, HR, RR, BP, SpO2) with 1 kg = 2.2 lb tare math, strong-side transfers, cane/walker sequences, and ROM rules.\n\nDescription: Diagram displaying normal adult vital signs including oral temperature 97.6 to 99.6 Fahrenheit, pulse 60 to 100 beats per minute, respirations 12 to 20, blood pressure under 120 over 80, SpO2 95 to 100 percent, alongside strong-side gait-belt transfers, cane in strong hand, backward wheelchair ramps, and stopping ROM on pain.\n\nDiagram labels in source reading order:\n1. Domain 2: Adult Vital Signs, Math & Safe Restorative Care\n2. Normal Adult Vital Signs & Math\n3. Oral Temp: 97.6°F–99.6°F (Rectal +1 / Ax −1)\n4. Pulse: 60–100 bpm (60s if Irregular; No Thumb)\n5. Resp: 12–20/min · SpO2: 95–100% (<90% STAT)\n6. BP <120/80 · Phase I Sys / Phase V Dia\n7. 1 kg = 2.2 lb · Min Urine >=30 mL/hr\n8. Avoid Fistula/Mastectomy Arm · Small Cuff = High BP\n9. Transfers, Mobility Aids & Specimens\n10. Dangle 1–2m · Locked Chair on STRONG Side\n11. Gait Belt: Over Clothes, Palms UP · 2 Staff Hoyer\n12. Cane: STRONG Hand · CNA Behind WEAK Side\n13. Wheelchair: BACKWARD Down Ramps & Elevators\n14. ROM: Support Above/Below · STOP on Pain\n15. Label Specimen Side Wall · Apply TED Hose AM Supine"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "392c3bdcd1674ee15f81f45b9879bfbcfb0f256c2c7644edf884892a3a41427c",
+        "legacyMetadata": "807a93a06e302d0f2a5cc8014f06e8ba954aebbc749404b52f23c4a04c79d2f4",
+        "nativeVector": "45fc2ffda21815dc87417cf9afc927d3b469ec8360b1d2a2198f9f2dc1745250",
+        "orderedLabels": "6053ae910c12fadbabdcd88e5cc8617fa1ef2d72c5ba74a31f0ad3ea17f5987a",
+        "completeTextAlternative": "c70b7e03a168b54813ecad04743eb5c99c2d8915aebc7f2ab8bf5fe793f6b00d"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cna-diag-03-infection-ppe-safety",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cna-diag-03-infection-ppe-safety@cna-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/cna_nursing_assistant_foundation_pilot_learning_library.json#diagrams/cna-diag-03-infection-ppe-safety",
+      "title": "CDC Isolation Tiers, PPE Donning/Doffing, RACE/PASS & Oxygen Safety",
+      "caption": "Visual operations chart detailing Contact/Droplet/Airborne precautions, exact CDC PPE donning/doffing order, RACE/PASS fire steps, and OSHA/oxygen rules.",
+      "description": "Diagram presenting CDC Transmission-Based Precautions (Contact, Droplet, Airborne MTV), PPE donning order Gown-Mask-Goggles-Gloves and doffing order Gloves-Goggles-Gown-Mask, RACE fire response, PASS extinguisher steps, seizure recovery, and OSHA bloodborne plus oxygen fire safety.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Domain 3: CDC Precautions, PPE Order, RACE/PASS & OSHA"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "CDC Precautions & PPE Sequences"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Contact (MRSA/C. diff): Gown + Gloves (Soap 20s)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Droplet (Flu/Strep): Surgical Mask (3–6 ft)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Airborne (MTV: Measles/TB/Varicella): AIIR + N95"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "DON: Gown -> Mask -> Goggles -> Gloves"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "196"
+            },
+            "text": "DOFF: Gloves -> Goggles -> Gown -> Mask Last"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "222"
+            },
+            "text": "Remove N95 OUTSIDE Closed AIIR Door + Wash Hands"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Fire, Emergencies, Restraints & OSHA"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "RACE: Rescue · Activate · Contain · Extinguish"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "PASS: Pull · Aim BASE · Squeeze · Sweep"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Fall: Bed Lowest · Restraint q15m Check / q2h Free"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Seizure: Pad Head, NO Mouth Objects, Side Postictal"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "196"
+            },
+            "text": "OSHA: No Recap Sharps · Free HBV · 16-Sec SDS"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "222"
+            },
+            "text": "O2 Safety: Zero Flame, Static Wool, or Petroleum Jelly"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Domain 3: CDC Precautions, PPE Order, RACE/PASS & OSHA"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "CDC Precautions & PPE Sequences"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Contact (MRSA/C. diff): Gown + Gloves (Soap 20s)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Droplet (Flu/Strep): Surgical Mask (3–6 ft)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Airborne (MTV: Measles/TB/Varicella): AIIR + N95"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "DON: Gown -> Mask -> Goggles -> Gloves"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "DOFF: Gloves -> Goggles -> Gown -> Mask Last"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Remove N95 OUTSIDE Closed AIIR Door + Wash Hands"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Fire, Emergencies, Restraints & OSHA"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "RACE: Rescue · Activate · Contain · Extinguish"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "PASS: Pull · Aim BASE · Squeeze · Sweep"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Fall: Bed Lowest · Restraint q15m Check / q2h Free"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Seizure: Pad Head, NO Mouth Objects, Side Postictal"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "OSHA: No Recap Sharps · Free HBV · 16-Sec SDS"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "O2 Safety: Zero Flame, Static Wool, or Petroleum Jelly"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "CDC Isolation Tiers, PPE Donning/Doffing, RACE/PASS & Oxygen Safety",
+        "caption": "Visual operations chart detailing Contact/Droplet/Airborne precautions, exact CDC PPE donning/doffing order, RACE/PASS fire steps, and OSHA/oxygen rules.",
+        "description": "Diagram presenting CDC Transmission-Based Precautions (Contact, Droplet, Airborne MTV), PPE donning order Gown-Mask-Goggles-Gloves and doffing order Gloves-Goggles-Gown-Mask, RACE fire response, PASS extinguisher steps, seizure recovery, and OSHA bloodborne plus oxygen fire safety.",
+        "orderedLabels": [
+          "Domain 3: CDC Precautions, PPE Order, RACE/PASS & OSHA",
+          "CDC Precautions & PPE Sequences",
+          "Contact (MRSA/C. diff): Gown + Gloves (Soap 20s)",
+          "Droplet (Flu/Strep): Surgical Mask (3–6 ft)",
+          "Airborne (MTV: Measles/TB/Varicella): AIIR + N95",
+          "DON: Gown -> Mask -> Goggles -> Gloves",
+          "DOFF: Gloves -> Goggles -> Gown -> Mask Last",
+          "Remove N95 OUTSIDE Closed AIIR Door + Wash Hands",
+          "Fire, Emergencies, Restraints & OSHA",
+          "RACE: Rescue · Activate · Contain · Extinguish",
+          "PASS: Pull · Aim BASE · Squeeze · Sweep",
+          "Fall: Bed Lowest · Restraint q15m Check / q2h Free",
+          "Seizure: Pad Head, NO Mouth Objects, Side Postictal",
+          "OSHA: No Recap Sharps · Free HBV · 16-Sec SDS",
+          "O2 Safety: Zero Flame, Static Wool, or Petroleum Jelly"
+        ],
+        "orderedText": "Title: CDC Isolation Tiers, PPE Donning/Doffing, RACE/PASS & Oxygen Safety\n\nCaption: Visual operations chart detailing Contact/Droplet/Airborne precautions, exact CDC PPE donning/doffing order, RACE/PASS fire steps, and OSHA/oxygen rules.\n\nDescription: Diagram presenting CDC Transmission-Based Precautions (Contact, Droplet, Airborne MTV), PPE donning order Gown-Mask-Goggles-Gloves and doffing order Gloves-Goggles-Gown-Mask, RACE fire response, PASS extinguisher steps, seizure recovery, and OSHA bloodborne plus oxygen fire safety.\n\nDiagram labels in source reading order:\n1. Domain 3: CDC Precautions, PPE Order, RACE/PASS & OSHA\n2. CDC Precautions & PPE Sequences\n3. Contact (MRSA/C. diff): Gown + Gloves (Soap 20s)\n4. Droplet (Flu/Strep): Surgical Mask (3–6 ft)\n5. Airborne (MTV: Measles/TB/Varicella): AIIR + N95\n6. DON: Gown -> Mask -> Goggles -> Gloves\n7. DOFF: Gloves -> Goggles -> Gown -> Mask Last\n8. Remove N95 OUTSIDE Closed AIIR Door + Wash Hands\n9. Fire, Emergencies, Restraints & OSHA\n10. RACE: Rescue · Activate · Contain · Extinguish\n11. PASS: Pull · Aim BASE · Squeeze · Sweep\n12. Fall: Bed Lowest · Restraint q15m Check / q2h Free\n13. Seizure: Pad Head, NO Mouth Objects, Side Postictal\n14. OSHA: No Recap Sharps · Free HBV · 16-Sec SDS\n15. O2 Safety: Zero Flame, Static Wool, or Petroleum Jelly"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "2b9498dabde92d70cca8e8d3edb56e224f1f0eaf5529a8bc4310830db197f2e7",
+        "legacyMetadata": "30d82762313dd47007b650151606081e1400d713a7971a0f2ba2efd49db1dc63",
+        "nativeVector": "0d27f831bb98e95b22d93fec0d464462dd79ffbbc5f934379c21133be5866280",
+        "orderedLabels": "0516529aa7faf85bd791aed9aea4ec1258de620115d220300382404070d00624",
+        "completeTextAlternative": "ed6de045e7232c555fd86a28fe8c9cafdd389d48e507c3aa9a3cd216a59b1279"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cna-diag-04-rights-dementia-hipaa",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cna-diag-04-rights-dementia-hipaa@cna-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/cna_nursing_assistant_foundation_pilot_learning_library.json#diagrams/cna-diag-04-rights-dementia-hipaa",
+      "title": "OBRA '87 Resident Rights, Dementia Validation, Hospice & 24-Hour Charting",
+      "caption": "Visual ethics and psychosocial map uniting OBRA '87 resident rights, mandatory abuse reporting, CNA scope limits, Validation Therapy, hospice care, HIPAA, and 24-hour time.",
+      "description": "Diagram outlining OBRA 1987 Resident Rights, Long-Term Care Ombudsman, mandatory abuse reporting, CNA scope exclusions, Dementia Validation and Redirection versus sudden Delirium, Hospice comfort with hearing fading last, HIPAA confidentiality, single-line charting corrections, and 24-hour military clock conversions.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Domain 4: OBRA '87 Rights, Dementia, Hospice & HIPAA"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "OBRA Rights, Abuse & Scope Limits"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Rights: Privacy, Refusal, Unopened Mail, Ombudsman"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#6d28d9",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Mandated Reporter: Protect + Report STAT (No Secrets!)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Scope Bans: Meds, Sterile Tubes, MD Phone Orders"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Dementia: Validate + Redirect · Dusk Lights · 1-Step"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "196"
+            },
+            "text": "Sudden Delirium (UTI/Hypoxia) -> Report STAT!"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "222"
+            },
+            "text": "Aphasia: Expressive (Speech) vs Receptive (Comprehension)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Hospice, HIPAA & 24-Hour Legal Charting"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Grief: Denial · Anger · Bargain · Depress · Accept"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Hospice: Hearing Fades Last · Supine 1 Pillow Postmortem"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "HIPAA: Zero Elevator/Lobby PHI · Log Off Screens"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Chart AFTER Care · Single Line + \"Error\" + Initials"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "196"
+            },
+            "text": "Military Time: 12:20 AM = 0020 · 3:45 PM = 1545"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "222"
+            },
+            "text": "Never White-Out, Erase, Pre-Chart, or Share Passwords"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Domain 4: OBRA '87 Rights, Dementia, Hospice & HIPAA"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "OBRA Rights, Abuse & Scope Limits"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Rights: Privacy, Refusal, Unopened Mail, Ombudsman"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Mandated Reporter: Protect + Report STAT (No Secrets!)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Scope Bans: Meds, Sterile Tubes, MD Phone Orders"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Dementia: Validate + Redirect · Dusk Lights · 1-Step"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Sudden Delirium (UTI/Hypoxia) -> Report STAT!"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Aphasia: Expressive (Speech) vs Receptive (Comprehension)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Hospice, HIPAA & 24-Hour Legal Charting"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Grief: Denial · Anger · Bargain · Depress · Accept"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Hospice: Hearing Fades Last · Supine 1 Pillow Postmortem"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "HIPAA: Zero Elevator/Lobby PHI · Log Off Screens"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Chart AFTER Care · Single Line + \"Error\" + Initials"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Military Time: 12:20 AM = 0020 · 3:45 PM = 1545"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Never White-Out, Erase, Pre-Chart, or Share Passwords"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "OBRA '87 Resident Rights, Dementia Validation, Hospice & 24-Hour Charting",
+        "caption": "Visual ethics and psychosocial map uniting OBRA '87 resident rights, mandatory abuse reporting, CNA scope limits, Validation Therapy, hospice care, HIPAA, and 24-hour time.",
+        "description": "Diagram outlining OBRA 1987 Resident Rights, Long-Term Care Ombudsman, mandatory abuse reporting, CNA scope exclusions, Dementia Validation and Redirection versus sudden Delirium, Hospice comfort with hearing fading last, HIPAA confidentiality, single-line charting corrections, and 24-hour military clock conversions.",
+        "orderedLabels": [
+          "Domain 4: OBRA '87 Rights, Dementia, Hospice & HIPAA",
+          "OBRA Rights, Abuse & Scope Limits",
+          "Rights: Privacy, Refusal, Unopened Mail, Ombudsman",
+          "Mandated Reporter: Protect + Report STAT (No Secrets!)",
+          "Scope Bans: Meds, Sterile Tubes, MD Phone Orders",
+          "Dementia: Validate + Redirect · Dusk Lights · 1-Step",
+          "Sudden Delirium (UTI/Hypoxia) -> Report STAT!",
+          "Aphasia: Expressive (Speech) vs Receptive (Comprehension)",
+          "Hospice, HIPAA & 24-Hour Legal Charting",
+          "Grief: Denial · Anger · Bargain · Depress · Accept",
+          "Hospice: Hearing Fades Last · Supine 1 Pillow Postmortem",
+          "HIPAA: Zero Elevator/Lobby PHI · Log Off Screens",
+          "Chart AFTER Care · Single Line + \"Error\" + Initials",
+          "Military Time: 12:20 AM = 0020 · 3:45 PM = 1545",
+          "Never White-Out, Erase, Pre-Chart, or Share Passwords"
+        ],
+        "orderedText": "Title: OBRA '87 Resident Rights, Dementia Validation, Hospice & 24-Hour Charting\n\nCaption: Visual ethics and psychosocial map uniting OBRA '87 resident rights, mandatory abuse reporting, CNA scope limits, Validation Therapy, hospice care, HIPAA, and 24-hour time.\n\nDescription: Diagram outlining OBRA 1987 Resident Rights, Long-Term Care Ombudsman, mandatory abuse reporting, CNA scope exclusions, Dementia Validation and Redirection versus sudden Delirium, Hospice comfort with hearing fading last, HIPAA confidentiality, single-line charting corrections, and 24-hour military clock conversions.\n\nDiagram labels in source reading order:\n1. Domain 4: OBRA '87 Rights, Dementia, Hospice & HIPAA\n2. OBRA Rights, Abuse & Scope Limits\n3. Rights: Privacy, Refusal, Unopened Mail, Ombudsman\n4. Mandated Reporter: Protect + Report STAT (No Secrets!)\n5. Scope Bans: Meds, Sterile Tubes, MD Phone Orders\n6. Dementia: Validate + Redirect · Dusk Lights · 1-Step\n7. Sudden Delirium (UTI/Hypoxia) -> Report STAT!\n8. Aphasia: Expressive (Speech) vs Receptive (Comprehension)\n9. Hospice, HIPAA & 24-Hour Legal Charting\n10. Grief: Denial · Anger · Bargain · Depress · Accept\n11. Hospice: Hearing Fades Last · Supine 1 Pillow Postmortem\n12. HIPAA: Zero Elevator/Lobby PHI · Log Off Screens\n13. Chart AFTER Care · Single Line + \"Error\" + Initials\n14. Military Time: 12:20 AM = 0020 · 3:45 PM = 1545\n15. Never White-Out, Erase, Pre-Chart, or Share Passwords"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "ec1f1b9a1ad1e320a3c02e83a33660d655032af8ba3d0fb389871d4b3a2c1c64",
+        "legacyMetadata": "08fb12c90645e6ed0e1ddf0bcb75968c81742ce8f7ad3f4cceaa5171a9802a62",
+        "nativeVector": "609fbd590cb4690a432d80df9f34a4d0dab008b15c6031b0f9707d6fae5742ac",
+        "orderedLabels": "d2f55386193587b1468289de392bc879c87a101f82bbca22295ae28159c4a114",
+        "completeTextAlternative": "985281b057213c7af8c6ada50088827487ba762c59c53993af5346c15a79ed93"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

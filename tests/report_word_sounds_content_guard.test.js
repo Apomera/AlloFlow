@@ -50,7 +50,8 @@ function manipulationView(body = embeddedSource) {
 }
 function preloadEffect(task, target = 'migrate', language = 'en') {
   const state = {}, lastWordForManipulation = {current: null};
-  const body = between('      // Trigger generation whenever the word changes while in manipulation mode.', '      React.useEffect(() => {\n        console.log(');
+  // 1f75aef80a turned the next effect's console.log into debugLog.
+  const body = between('      // Trigger generation whenever the word changes while in manipulation mode.', '      React.useEffect(() => {\n        debugLog(');
   new Function('React', 'WS_CORE', 'wordSoundsActivity', 'currentWordSoundsWord', 'wordSoundsPhonemes', 'wordSoundsLanguage', 'lastWordForManipulation', 'manipulationOptions', 'setManipulationState', 'manipulationStateRef', 'setManipulationOptions', 'manipulationOptionsRef', 'fisherYatesShuffle', 'padManipOpts', 'generateManipulationData', 'itemPresentation', body)(
     {useEffect: fn => fn()}, core, 'manipulation', target, {word: target, manipulationTask: task, activityItems: {manipulation: {task, options: ['vibrate', 'late']}}}, language, lastWordForManipulation, [], value => {state.task = value;}, {current: null}, value => {state.options = value;}, {current: []}, values => values, values => values, vi.fn(), 0);
   return state;

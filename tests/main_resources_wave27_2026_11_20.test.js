@@ -186,7 +186,10 @@ describe('Round 7 Wave 27 — Core UI/Helper JSX, Learning Web & Directions Mark
     expect(src).toContain('Promise.resolve().then(() => hooks.onDecision');
     expect(src).toContain('Math.max(0, Math.round(Number(ref.durationSec) || 0))');
     expect(src).toContain('_planRunRef.current?.stop');
-    expect(src).toContain('__alloQrStudentMode === true');
+    // fec534c0da: the QR gate reads window.__alloQrStudentMode once and also honors the object form.
+    expect(src).toContain('const _qrMode = window.__alloQrStudentMode;');
+    expect(src).toContain("const _qrBlocked = _qrMode === true || (_qrMode && typeof _qrMode === 'object' && (_qrMode.active === true");
+    expect(src).toMatch(/window\.__alloAiSecretsLocked === true \|\|\s+_qrBlocked \|\|/);
   });
 
   it('6. syllable_prep_panel: renders null cleanly when core is missing and enforces QR AI gate', async () => {

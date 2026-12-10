@@ -4797,152 +4797,226 @@
     {
       "term": "Rack Unit (1U / 42U EIA-310)",
       "definition": "Standardized 19-inch cabinet vertical increment equal to 1.75 inches (44.45 mm), giving a full 42U enclosure 73.5 inches of usable mounting elevation.",
-      "unitId": "srv-d1-hardware-install-storage"
+      "unitId": "srv-d1-hardware-install-storage",
+      "id": "comptia-server-plus-foundation-pilot-term-7d56d9b7d7aff38b"
     },
     {
       "term": "Blanking Panel & Zero-U PDU",
       "definition": "Blanking panels seal unused front rack U-slots to stop hot-air bypass recirculation; Zero-U PDUs mount vertically on rear posts using zero U-space.",
-      "unitId": "srv-d1-hardware-install-storage"
+      "unitId": "srv-d1-hardware-install-storage",
+      "id": "comptia-server-plus-foundation-pilot-term-fbb700f0a71702f2"
     },
     {
       "term": "Online Double-Conversion UPS & Power Factor",
       "definition": "UPS topology delivering 0 ms transfer time via continuous AC-DC-AC conversion; usable real output equals apparent VA multiplied by Power Factor.",
-      "unitId": "srv-d1-hardware-install-storage"
+      "unitId": "srv-d1-hardware-install-storage",
+      "id": "comptia-server-plus-foundation-pilot-term-b3ecfddd30ca9d36"
     },
     {
       "term": "BTU/hr & Refrigeration Cooling Ton",
       "definition": "Thermal conversion metrics where 1 watt generates 3.412 BTU/hr of heat and 1 cooling ton of HVAC capacity removes 12,000 BTU/hr.",
-      "unitId": "srv-d1-hardware-install-storage"
+      "unitId": "srv-d1-hardware-install-storage",
+      "id": "comptia-server-plus-foundation-pilot-term-7a106145e6e19945"
     },
     {
       "term": "NUMA & ECC RDIMM / LRDIMM",
       "definition": "Non-Uniform Memory Access wires local ECC memory directly to each CPU socket; LRDIMMs buffer both control and data lines for peak enterprise RAM density.",
-      "unitId": "srv-d1-hardware-install-storage"
+      "unitId": "srv-d1-hardware-install-storage",
+      "id": "comptia-server-plus-foundation-pilot-term-dae0ba5987fee8b3"
     },
     {
       "term": "SAN (Fibre Channel / iSCSI) vs. NAS (SMB / NFS)",
       "definition": "SANs present raw block-level LUNs over Fibre Channel (WWN) or Ethernet iSCSI (IQN); NAS appliances serve pre-formatted file-level shares via SMB or NFS.",
-      "unitId": "srv-d1-hardware-install-storage"
+      "unitId": "srv-d1-hardware-install-storage",
+      "id": "comptia-server-plus-foundation-pilot-term-cf26a1a1b2a64832"
     },
     {
       "term": "Multipath I/O (MPIO / DM-Multipath)",
       "definition": "OS storage layer merging redundant HBA or iSCSI paths to the same LUN into one fault-tolerant, load-balanced block device without duplicate-disk corruption.",
-      "unitId": "srv-d1-hardware-install-storage"
+      "unitId": "srv-d1-hardware-install-storage",
+      "id": "comptia-server-plus-foundation-pilot-term-e2ac4664fd308b8e"
     },
     {
       "term": "RAID 0, 1, 5, 6, 10 & Hot Spare",
       "definition": "Disk array topologies trading capacity, write speed, and fault tolerance (subtracting hot spares first); RAID protects against disk failure, never replacing backups.",
-      "unitId": "srv-d1-hardware-install-storage"
+      "unitId": "srv-d1-hardware-install-storage",
+      "id": "comptia-server-plus-foundation-pilot-term-0e4ebec62e14a3c0"
     },
     {
       "term": "Out-of-Band BMC (IPMI / iDRAC / iLO / Redfish)",
       "definition": "Independent standby-powered server management controller offering remote KVM, virtual ISO mounting, SEL logs, and TLS-secured Redfish HTTPS APIs.",
-      "unitId": "srv-d1-hardware-install-storage"
+      "unitId": "srv-d1-hardware-install-storage",
+      "id": "comptia-server-plus-foundation-pilot-term-5301c01cb680348d"
     },
     {
       "term": "PXE / UEFI HTTP Boot & Kickstart / Preseed",
       "definition": "Network bare-metal OS provisioning protocols paired with DHCP IP Helper and unattended answer files (Kickstart for RHEL, Preseed for Debian/Ubuntu, unattend.xml for Windows).",
-      "unitId": "srv-d2-server-administration"
+      "unitId": "srv-d2-server-administration",
+      "id": "comptia-server-plus-foundation-pilot-term-b453003a5007ee97"
     },
     {
       "term": "UEFI GPT & EFI System Partition (ESP)",
       "definition": "Modern 64-bit partition table breaking legacy MBR 2 TB and 4-partition ceilings, paired with a FAT32 ESP storing signed .efi bootloaders.",
-      "unitId": "srv-d2-server-administration"
+      "unitId": "srv-d2-server-administration",
+      "id": "comptia-server-plus-foundation-pilot-term-1b0708e14b975ab0",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "uefi gpt & efi system partition (esp)",
+          "uefi gpt & efi system partition",
+          "esp"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "srv-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "srv-ch-02",
+            "chapterTitle": "Chapter 2: Server Administration, Virtualization & High Availability",
+            "sectionId": "srv-ch-02-sec-01",
+            "sectionHeading": "OS Installation & Provisioning — PXE Boot, WDS, Kickstart, Preseed, Golden Images & UEFI/GPT Partitioning",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Sysprep & /etc/machine-id Generalization",
       "definition": "Template hygiene steps stripping Windows SIDs (sysprep /generalize) and Linux machine IDs/SSH host keys so cloned VMs avoid AD and DHCP lease collisions.",
-      "unitId": "srv-d2-server-administration"
+      "unitId": "srv-d2-server-administration",
+      "id": "comptia-server-plus-foundation-pilot-term-0901625b2c9dee0c"
     },
     {
       "term": "NTP Stratum & Kerberos Clock Skew",
       "definition": "Hierarchical RFC 5905 time sync anchored at Stratum 0/1 clocks (and AD PDC Emulator); Kerberos rejects authentication tickets beyond 5 minutes of skew.",
-      "unitId": "srv-d2-server-administration"
+      "unitId": "srv-d2-server-administration",
+      "id": "comptia-server-plus-foundation-pilot-term-ac81894a03d998bd"
     },
     {
       "term": "Memory Ballooning & CPU Ready / Steal (%st)",
       "definition": "Hypervisor memory reclamation driver cooperating with guest tools; CPU Ready (host) and %st (guest) reveal vCPU scheduling contention on oversubscribed hosts.",
-      "unitId": "srv-d2-server-administration"
+      "unitId": "srv-d2-server-administration",
+      "id": "comptia-server-plus-foundation-pilot-term-8352a8b4c5c13b38"
     },
     {
       "term": "VM Anti-Affinity & EVC CPU Masking",
       "definition": "Cluster policies keeping redundant VMs on separate physical hosts (Anti-Affinity) and harmonizing CPU flags across generations for zero-downtime Live Migration (EVC).",
-      "unitId": "srv-d2-server-administration"
+      "unitId": "srv-d2-server-administration",
+      "id": "comptia-server-plus-foundation-pilot-term-6f8d0fbe12870ae1"
     },
     {
       "term": "Cluster Quorum & STONITH Fencing",
       "definition": "Majority vote threshold floor(N/2)+1 paired with odd nodes/witnesses and out-of-band power-off fencing (STONITH) to stop split-brain shared-disk corruption.",
-      "unitId": "srv-d2-server-administration"
+      "unitId": "srv-d2-server-administration",
+      "id": "comptia-server-plus-foundation-pilot-term-aa4549556968ac28"
     },
     {
       "term": "LACP 802.3ad & VRRP (Keepalived)",
       "definition": "IEEE 802.3ad aggregates multiple NICs across MLAG switches (capping single flows to one link); VRRP floats a redundant Virtual IP across active/standby load balancers.",
-      "unitId": "srv-d2-server-administration"
+      "unitId": "srv-d2-server-administration",
+      "id": "comptia-server-plus-foundation-pilot-term-735456ce2bb7bec8",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "lacp 802.3ad & vrrp (keepalived)",
+          "lacp 802.3ad & vrrp",
+          "keepalived"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "srv-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "srv-ch-02",
+            "chapterTitle": "Chapter 2: Server Administration, Virtualization & High Availability",
+            "sectionId": "srv-ch-02-sec-04",
+            "sectionHeading": "High Availability & Clustering — Active-Active vs. Active-Passive, Heartbeat/Quorum, Load Balancers & NIC Teaming/LACP 802.3ad",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Idempotency & Agentless Ansible",
       "definition": "Automation property guaranteeing repeated runs converge identically to desired state; Ansible enforces configs agentlessly over SSH and WinRM.",
-      "unitId": "srv-d2-server-administration"
+      "unitId": "srv-d2-server-administration",
+      "id": "comptia-server-plus-foundation-pilot-term-265c1571c6464cb9"
     },
     {
       "term": "Mantrap Vestibule, Fail-Safe & Fail-Secure Locks",
       "definition": "Interlocking dual-door entryway stopping tailgating; fail-safe doors unlock on power loss for human egress while fail-secure locks stay latched to protect vaults.",
-      "unitId": "srv-d3-security-disaster-recovery"
+      "unitId": "srv-d3-security-disaster-recovery",
+      "id": "comptia-server-plus-foundation-pilot-term-70cb73aa4ffeb9d7"
     },
     {
       "term": "UEFI Secure Boot, TPM 2.0 & SELinux / AppArmor",
       "definition": "Cryptographic boot-chain signature validation (Secure Boot), silicon key/PCR storage (TPM 2.0), and Linux Mandatory Access Control daemon confinement (SELinux/AppArmor).",
-      "unitId": "srv-d3-security-disaster-recovery"
+      "unitId": "srv-d3-security-disaster-recovery",
+      "id": "comptia-server-plus-foundation-pilot-term-3c4aed596b662238"
     },
     {
       "term": "PAM (JIT), Windows LAPS & gMSA",
       "definition": "Privileged Access Management brokers temporary MFA elevation; LAPS randomizes unique per-host local Admin passwords; gMSA auto-rotates Windows service passwords.",
-      "unitId": "srv-d3-security-disaster-recovery"
+      "unitId": "srv-d3-security-disaster-recovery",
+      "id": "comptia-server-plus-foundation-pilot-term-51f50f548545d4a7"
     },
     {
       "term": "Mutual TLS (mTLS) & SAN X.509 Extension",
       "definition": "Bidirectional certificate authentication verifying both client and server identities in TLS 1.3; Subject Alternative Name lists valid multi-domain FQDNs cleanly.",
-      "unitId": "srv-d3-security-disaster-recovery"
+      "unitId": "srv-d3-security-disaster-recovery",
+      "id": "comptia-server-plus-foundation-pilot-term-bc8b2740e1cb7921"
     },
     {
       "term": "LUKS / BitLocker & NBDE (Clevis + Tang)",
       "definition": "OS full-disk encryption protecting storage at rest; Network-Bound Disk Encryption unlocks headless datacenter servers automatically inside the trusted LAN.",
-      "unitId": "srv-d3-security-disaster-recovery"
+      "unitId": "srv-d3-security-disaster-recovery",
+      "id": "comptia-server-plus-foundation-pilot-term-7552f3a107ebc7f4"
     },
     {
       "term": "NIST SP 800-88 (Clear / Purge / Destroy) & Cryptographic Erase",
       "definition": "Media sanitization tiers from logical overwrite (Clear) to key destruction/NVMe Sanitize/magnetic degauss (Purge) and physical shredding (Destroy, required for dead SSDs).",
-      "unitId": "srv-d3-security-disaster-recovery"
+      "unitId": "srv-d3-security-disaster-recovery",
+      "id": "comptia-server-plus-foundation-pilot-term-6de586245841430c"
     },
     {
       "term": "Legal Hold & CISA 3-2-1-1-0 Backup Rule",
       "definition": "Litigation notice suspending routine deletion; 3-2-1-1-0 requires 3 copies, 2 media, 1 offsite, 1 offline/immutable off-domain copy, and 0 verified restore errors.",
-      "unitId": "srv-d3-security-disaster-recovery"
+      "unitId": "srv-d3-security-disaster-recovery",
+      "id": "comptia-server-plus-foundation-pilot-term-598b80d3938fa5e5"
     },
     {
       "term": "RPO, RTO, WRT & MTD Continuity Budget",
       "definition": "Maximum acceptable data loss (RPO), infrastructure restore target (RTO), validation time (WRT), and Maximum Tolerable Downtime governed by RTO + WRT <= MTD.",
-      "unitId": "srv-d3-security-disaster-recovery"
+      "unitId": "srv-d3-security-disaster-recovery",
+      "id": "comptia-server-plus-foundation-pilot-term-9c3b003d505d9d99"
     },
     {
       "term": "Correctable ECC SBE vs. Uncorrectable MBE (MCE)",
       "definition": "Rising Single-Bit ECC bursts predict failing DIMMs for scheduled replacement; Uncorrectable Multi-Bit errors trigger immediate Machine Check Exception halts.",
-      "unitId": "srv-d4-troubleshooting-servers"
+      "unitId": "srv-d4-troubleshooting-servers",
+      "id": "comptia-server-plus-foundation-pilot-term-b2aa71d1e52e51b7"
     },
     {
       "term": "RAID Write-Through Fallback & LUN Masking",
       "definition": "Failed RAID cache batteries drop controllers from Write-Back to slow Write-Through mode; array LUN Masking maps host HBA WWNs to authorized block volumes.",
-      "unitId": "srv-d4-troubleshooting-servers"
+      "unitId": "srv-d4-troubleshooting-servers",
+      "id": "comptia-server-plus-foundation-pilot-term-7b0288d41cd97c6e"
     },
     {
       "term": "Inode Exhaustion (`df -i`) & Open Deleted FD (`lsof +L1`)",
       "definition": "Two Linux phantom disk-full causes: exhausting 100% of filesystem inodes with tiny files, or deleting a giant log file still held open by a running daemon.",
-      "unitId": "srv-d4-troubleshooting-servers"
+      "unitId": "srv-d4-troubleshooting-servers",
+      "id": "comptia-server-plus-foundation-pilot-term-7234b66928506096"
     },
     {
       "term": "Zombie (`Z`) vs. Uninterruptible Sleep (`D`) & `kdump`",
       "definition": "Dead Z processes await parent PPID reaping; D-state processes block inside kernel storage/NFS I/O; kdump captures vmcore crash dumps automatically on kernel panic.",
-      "unitId": "srv-d4-troubleshooting-servers"
+      "unitId": "srv-d4-troubleshooting-servers",
+      "id": "comptia-server-plus-foundation-pilot-term-e7dabf476f8badff"
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7139,5 +7213,1559 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "srv-diag-01-hardware-install-storage",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "srv-diag-01-hardware-install-storage@srv-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/comptia_server_plus_foundation_pilot_learning_library.json#diagrams/srv-diag-01-hardware-install-storage",
+      "title": "CompTIA Server+ D1: 42U Rack Planning, Power/BTU Math, NUMA/ECC, SAN/NAS & RAID/OOB",
+      "caption": "Visual datacenter physical architecture map connecting 42U EIA-310 rack planning and weight limits, dual A/B PDU 50% failover math, UPS VA/Watt and BTU/Ton cooling conversions, NUMA/ECC/LRDIMM and PCIe lane budgets, SAS/NVMe/SAN/NAS/MPIO storage, and RAID 0/1/5/6/10 plus Redfish OOB management.",
+      "description": "Diagram detailing 1U equals 1.75 inches and 42U cabinet planning with heavy UPS and storage mounted at the bottom, blanking panels, Zero-U vertical PDUs, and static kg limits; dual A/B PDU 50 percent normal ceiling, N+1 and N+N PSU redundancy, UPS Watts equals VA times PF, BTU per hour equals Watts times 3.412, Cooling Tons equals BTU divided by 12000, and hot/cold aisles; dual-socket NUMA symmetry, ECC single-bit correction, RDIMM versus LRDIMM, PCIe lanes, and VT-x/AMD-V with SR-IOV; SAS backward compatibility with SATA, NVMe 64K queues, block SAN Fibre Channel WWN and iSCSI IQN with MPIO versus file NAS SMB and NFS; and RAID 0, 1, 5, 6, 10 usable formulas after subtracting hot spares alongside isolated Redfish BMC management.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D1: Hardware, Power, Cooling & Storage"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "42U Rack · Power/UPS · BTU Cooling"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "1U = 1.75 in · Heavy Bottom · Blanking Panels"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Dual A/B PDU <= 50% Load · 80% Breaker Derate"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "UPS Watts = VA x PF · Online Double-Conv = 0 ms"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "BTU/hr = W x 3.412 · 1 Ton = 12,000 BTU/hr"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "NUMA Balanced ECC · LRDIMM (Max) · PCIe Lanes"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Front-to-Front Cold Aisle · 40-55% RH · PUE = Total/IT"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "SAN/NAS · MPIO · RAID 0/1/5/6/10 · OOB"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "SAN = Block LUN (FC/iSCSI) | NAS = File (SMB/NFS)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "SAS accepts SATA (Not Reverse) · NVMe = PCIe 64K Q"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Dual SAN Paths -> MPIO / DM-Multipath Required"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "RAID5=(N-1)S · RAID6=(N-2)S · RAID10=(N/2)S"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Subtract Hot Spares First · RAID != Backup"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "OOB BMC (iDRAC/iLO/Redfish HTTPS) on Isolated VLAN"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D1: Hardware, Power, Cooling & Storage"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "42U Rack · Power/UPS · BTU Cooling"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "1U = 1.75 in · Heavy Bottom · Blanking Panels"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Dual A/B PDU <= 50% Load · 80% Breaker Derate"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "UPS Watts = VA x PF · Online Double-Conv = 0 ms"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "BTU/hr = W x 3.412 · 1 Ton = 12,000 BTU/hr"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "NUMA Balanced ECC · LRDIMM (Max) · PCIe Lanes"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Front-to-Front Cold Aisle · 40-55% RH · PUE = Total/IT"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "SAN/NAS · MPIO · RAID 0/1/5/6/10 · OOB"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "SAN = Block LUN (FC/iSCSI) | NAS = File (SMB/NFS)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "SAS accepts SATA (Not Reverse) · NVMe = PCIe 64K Q"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Dual SAN Paths -> MPIO / DM-Multipath Required"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "RAID5=(N-1)S · RAID6=(N-2)S · RAID10=(N/2)S"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Subtract Hot Spares First · RAID != Backup"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "OOB BMC (iDRAC/iLO/Redfish HTTPS) on Isolated VLAN"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "CompTIA Server+ D1: 42U Rack Planning, Power/BTU Math, NUMA/ECC, SAN/NAS & RAID/OOB",
+        "caption": "Visual datacenter physical architecture map connecting 42U EIA-310 rack planning and weight limits, dual A/B PDU 50% failover math, UPS VA/Watt and BTU/Ton cooling conversions, NUMA/ECC/LRDIMM and PCIe lane budgets, SAS/NVMe/SAN/NAS/MPIO storage, and RAID 0/1/5/6/10 plus Redfish OOB management.",
+        "description": "Diagram detailing 1U equals 1.75 inches and 42U cabinet planning with heavy UPS and storage mounted at the bottom, blanking panels, Zero-U vertical PDUs, and static kg limits; dual A/B PDU 50 percent normal ceiling, N+1 and N+N PSU redundancy, UPS Watts equals VA times PF, BTU per hour equals Watts times 3.412, Cooling Tons equals BTU divided by 12000, and hot/cold aisles; dual-socket NUMA symmetry, ECC single-bit correction, RDIMM versus LRDIMM, PCIe lanes, and VT-x/AMD-V with SR-IOV; SAS backward compatibility with SATA, NVMe 64K queues, block SAN Fibre Channel WWN and iSCSI IQN with MPIO versus file NAS SMB and NFS; and RAID 0, 1, 5, 6, 10 usable formulas after subtracting hot spares alongside isolated Redfish BMC management.",
+        "orderedLabels": [
+          "D1: Hardware, Power, Cooling & Storage",
+          "42U Rack · Power/UPS · BTU Cooling",
+          "1U = 1.75 in · Heavy Bottom · Blanking Panels",
+          "Dual A/B PDU <= 50% Load · 80% Breaker Derate",
+          "UPS Watts = VA x PF · Online Double-Conv = 0 ms",
+          "BTU/hr = W x 3.412 · 1 Ton = 12,000 BTU/hr",
+          "NUMA Balanced ECC · LRDIMM (Max) · PCIe Lanes",
+          "Front-to-Front Cold Aisle · 40-55% RH · PUE = Total/IT",
+          "SAN/NAS · MPIO · RAID 0/1/5/6/10 · OOB",
+          "SAN = Block LUN (FC/iSCSI) | NAS = File (SMB/NFS)",
+          "SAS accepts SATA (Not Reverse) · NVMe = PCIe 64K Q",
+          "Dual SAN Paths -> MPIO / DM-Multipath Required",
+          "RAID5=(N-1)S · RAID6=(N-2)S · RAID10=(N/2)S",
+          "Subtract Hot Spares First · RAID != Backup",
+          "OOB BMC (iDRAC/iLO/Redfish HTTPS) on Isolated VLAN"
+        ],
+        "orderedText": "Title: CompTIA Server+ D1: 42U Rack Planning, Power/BTU Math, NUMA/ECC, SAN/NAS & RAID/OOB\n\nCaption: Visual datacenter physical architecture map connecting 42U EIA-310 rack planning and weight limits, dual A/B PDU 50% failover math, UPS VA/Watt and BTU/Ton cooling conversions, NUMA/ECC/LRDIMM and PCIe lane budgets, SAS/NVMe/SAN/NAS/MPIO storage, and RAID 0/1/5/6/10 plus Redfish OOB management.\n\nDescription: Diagram detailing 1U equals 1.75 inches and 42U cabinet planning with heavy UPS and storage mounted at the bottom, blanking panels, Zero-U vertical PDUs, and static kg limits; dual A/B PDU 50 percent normal ceiling, N+1 and N+N PSU redundancy, UPS Watts equals VA times PF, BTU per hour equals Watts times 3.412, Cooling Tons equals BTU divided by 12000, and hot/cold aisles; dual-socket NUMA symmetry, ECC single-bit correction, RDIMM versus LRDIMM, PCIe lanes, and VT-x/AMD-V with SR-IOV; SAS backward compatibility with SATA, NVMe 64K queues, block SAN Fibre Channel WWN and iSCSI IQN with MPIO versus file NAS SMB and NFS; and RAID 0, 1, 5, 6, 10 usable formulas after subtracting hot spares alongside isolated Redfish BMC management.\n\nDiagram labels in source reading order:\n1. D1: Hardware, Power, Cooling & Storage\n2. 42U Rack · Power/UPS · BTU Cooling\n3. 1U = 1.75 in · Heavy Bottom · Blanking Panels\n4. Dual A/B PDU <= 50% Load · 80% Breaker Derate\n5. UPS Watts = VA x PF · Online Double-Conv = 0 ms\n6. BTU/hr = W x 3.412 · 1 Ton = 12,000 BTU/hr\n7. NUMA Balanced ECC · LRDIMM (Max) · PCIe Lanes\n8. Front-to-Front Cold Aisle · 40-55% RH · PUE = Total/IT\n9. SAN/NAS · MPIO · RAID 0/1/5/6/10 · OOB\n10. SAN = Block LUN (FC/iSCSI) | NAS = File (SMB/NFS)\n11. SAS accepts SATA (Not Reverse) · NVMe = PCIe 64K Q\n12. Dual SAN Paths -> MPIO / DM-Multipath Required\n13. RAID5=(N-1)S · RAID6=(N-2)S · RAID10=(N/2)S\n14. Subtract Hot Spares First · RAID != Backup\n15. OOB BMC (iDRAC/iLO/Redfish HTTPS) on Isolated VLAN"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "eb0cb2f3f9e18dc288d6d18809e3fcfa0257c751b8a50d58b06919f0718e9080",
+        "legacyMetadata": "184aca439c352367437b549707dabf07403405e30efb6e598614a5f8e1908edf",
+        "nativeVector": "8f6156ce1df2b2fb30215f6fa45dc039427351a1ddb5aff7728abab7c7b16f91",
+        "orderedLabels": "dbbb5be8b581a39fd7e9f98213b9fb5bf394b7351d045ff78007a216b3237957",
+        "completeTextAlternative": "faa05396f8434e63ceefe3187f909fea9604397776cc46b23d5d0fc51f389684"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "srv-diag-02-server-administration",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "srv-diag-02-server-administration@srv-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/comptia_server_plus_foundation_pilot_learning_library.json#diagrams/srv-diag-02-server-administration",
+      "title": "CompTIA Server+ D2: Provisioning, Core Roles, Virtualization, Clustering & Automation",
+      "caption": "Visual server administration map uniting PXE/UEFI HTTP Boot and template hygiene, AD/DNS/DHCP/NTP/Syslog/SMB/NFS core roles, Type 1 hypervisors/ballooning/snapshots/containers, odd-node quorum/STONITH/LACP/VRRP high availability, and Bash/PowerShell/Ansible/patching lifecycle automation.",
+      "description": "Diagram covering PXE and UEFI HTTP Boot with IP Helper, UEFI GPT with ESP over 2 TB, Kickstart, Preseed, Sysprep, and truncating /etc/machine-id; Active Directory PDC Emulator NTP within 5 minutes for Kerberos, DNS SRV and DNSSEC, DHCP Reservations and Failover, SNMPv3 authPriv, SMB and NTFS intersection, and NFS root_squash; Type 1 hypervisors, Memory Ballooning, vSwitch Promiscuous Mode off, Anti-Affinity, EVC Live Migration, Snapshots not backups, and Container persistent volumes; Cluster Quorum floor(N/2)+1 with odd nodes, 2-node Witness plus STONITH, LACP 802.3ad MLAG single-flow cap, and VRRP L7 health checks; and Idempotent Ansible/Puppet, Bash set -euo pipefail, PowerShell Invoke-Command, staged patching, Windows Datacenter licensing, and CMDB runbooks.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D2: Server Admin, Virtualization & HA"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Provisioning · Infrastructure Roles"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "PXE / UEFI HTTP + IP Helper · GPT (>2TB) + ESP"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Kickstart / Preseed / unattend.xml · Sysprep + machine-id"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "NTP <= 5m (Kerberos) · DNS SRV/DNSSEC · DHCP Failover"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Windows = Strictest(SMB, NTFS) · NFS root_squash"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "SSH 22 · RDP 3389 · LDAPS 636 · SNMPv3 authPriv"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "RODC for Remote Branches · Separate /var/log & /tmp"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Virtualization · HA Quorum · Automation"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Type 1 · Ballooning · Anti-Affinity · EVC Live Mig"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Snapshots != Backups · Containers = Shared Kernel + Vol"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Quorum = floor(N/2)+1 · 2-Node + Witness + STONITH"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "LACP 802.3ad MLAG (1x Link/Flow) · VRRP + L7 /healthz"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Idempotent Ansible (SSH/WinRM) · Bash set -euo pipefail"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Staged Patch Rings · Win Datacenter · CMDB & SOPs"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D2: Server Admin, Virtualization & HA"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Provisioning · Infrastructure Roles"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "PXE / UEFI HTTP + IP Helper · GPT (>2TB) + ESP"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Kickstart / Preseed / unattend.xml · Sysprep + machine-id"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "NTP <= 5m (Kerberos) · DNS SRV/DNSSEC · DHCP Failover"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Windows = Strictest(SMB, NTFS) · NFS root_squash"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "SSH 22 · RDP 3389 · LDAPS 636 · SNMPv3 authPriv"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "RODC for Remote Branches · Separate /var/log & /tmp"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Virtualization · HA Quorum · Automation"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Type 1 · Ballooning · Anti-Affinity · EVC Live Mig"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Snapshots != Backups · Containers = Shared Kernel + Vol"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Quorum = floor(N/2)+1 · 2-Node + Witness + STONITH"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "LACP 802.3ad MLAG (1x Link/Flow) · VRRP + L7 /healthz"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Idempotent Ansible (SSH/WinRM) · Bash set -euo pipefail"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Staged Patch Rings · Win Datacenter · CMDB & SOPs"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "CompTIA Server+ D2: Provisioning, Core Roles, Virtualization, Clustering & Automation",
+        "caption": "Visual server administration map uniting PXE/UEFI HTTP Boot and template hygiene, AD/DNS/DHCP/NTP/Syslog/SMB/NFS core roles, Type 1 hypervisors/ballooning/snapshots/containers, odd-node quorum/STONITH/LACP/VRRP high availability, and Bash/PowerShell/Ansible/patching lifecycle automation.",
+        "description": "Diagram covering PXE and UEFI HTTP Boot with IP Helper, UEFI GPT with ESP over 2 TB, Kickstart, Preseed, Sysprep, and truncating /etc/machine-id; Active Directory PDC Emulator NTP within 5 minutes for Kerberos, DNS SRV and DNSSEC, DHCP Reservations and Failover, SNMPv3 authPriv, SMB and NTFS intersection, and NFS root_squash; Type 1 hypervisors, Memory Ballooning, vSwitch Promiscuous Mode off, Anti-Affinity, EVC Live Migration, Snapshots not backups, and Container persistent volumes; Cluster Quorum floor(N/2)+1 with odd nodes, 2-node Witness plus STONITH, LACP 802.3ad MLAG single-flow cap, and VRRP L7 health checks; and Idempotent Ansible/Puppet, Bash set -euo pipefail, PowerShell Invoke-Command, staged patching, Windows Datacenter licensing, and CMDB runbooks.",
+        "orderedLabels": [
+          "D2: Server Admin, Virtualization & HA",
+          "Provisioning · Infrastructure Roles",
+          "PXE / UEFI HTTP + IP Helper · GPT (>2TB) + ESP",
+          "Kickstart / Preseed / unattend.xml · Sysprep + machine-id",
+          "NTP <= 5m (Kerberos) · DNS SRV/DNSSEC · DHCP Failover",
+          "Windows = Strictest(SMB, NTFS) · NFS root_squash",
+          "SSH 22 · RDP 3389 · LDAPS 636 · SNMPv3 authPriv",
+          "RODC for Remote Branches · Separate /var/log & /tmp",
+          "Virtualization · HA Quorum · Automation",
+          "Type 1 · Ballooning · Anti-Affinity · EVC Live Mig",
+          "Snapshots != Backups · Containers = Shared Kernel + Vol",
+          "Quorum = floor(N/2)+1 · 2-Node + Witness + STONITH",
+          "LACP 802.3ad MLAG (1x Link/Flow) · VRRP + L7 /healthz",
+          "Idempotent Ansible (SSH/WinRM) · Bash set -euo pipefail",
+          "Staged Patch Rings · Win Datacenter · CMDB & SOPs"
+        ],
+        "orderedText": "Title: CompTIA Server+ D2: Provisioning, Core Roles, Virtualization, Clustering & Automation\n\nCaption: Visual server administration map uniting PXE/UEFI HTTP Boot and template hygiene, AD/DNS/DHCP/NTP/Syslog/SMB/NFS core roles, Type 1 hypervisors/ballooning/snapshots/containers, odd-node quorum/STONITH/LACP/VRRP high availability, and Bash/PowerShell/Ansible/patching lifecycle automation.\n\nDescription: Diagram covering PXE and UEFI HTTP Boot with IP Helper, UEFI GPT with ESP over 2 TB, Kickstart, Preseed, Sysprep, and truncating /etc/machine-id; Active Directory PDC Emulator NTP within 5 minutes for Kerberos, DNS SRV and DNSSEC, DHCP Reservations and Failover, SNMPv3 authPriv, SMB and NTFS intersection, and NFS root_squash; Type 1 hypervisors, Memory Ballooning, vSwitch Promiscuous Mode off, Anti-Affinity, EVC Live Migration, Snapshots not backups, and Container persistent volumes; Cluster Quorum floor(N/2)+1 with odd nodes, 2-node Witness plus STONITH, LACP 802.3ad MLAG single-flow cap, and VRRP L7 health checks; and Idempotent Ansible/Puppet, Bash set -euo pipefail, PowerShell Invoke-Command, staged patching, Windows Datacenter licensing, and CMDB runbooks.\n\nDiagram labels in source reading order:\n1. D2: Server Admin, Virtualization & HA\n2. Provisioning · Infrastructure Roles\n3. PXE / UEFI HTTP + IP Helper · GPT (>2TB) + ESP\n4. Kickstart / Preseed / unattend.xml · Sysprep + machine-id\n5. NTP <= 5m (Kerberos) · DNS SRV/DNSSEC · DHCP Failover\n6. Windows = Strictest(SMB, NTFS) · NFS root_squash\n7. SSH 22 · RDP 3389 · LDAPS 636 · SNMPv3 authPriv\n8. RODC for Remote Branches · Separate /var/log & /tmp\n9. Virtualization · HA Quorum · Automation\n10. Type 1 · Ballooning · Anti-Affinity · EVC Live Mig\n11. Snapshots != Backups · Containers = Shared Kernel + Vol\n12. Quorum = floor(N/2)+1 · 2-Node + Witness + STONITH\n13. LACP 802.3ad MLAG (1x Link/Flow) · VRRP + L7 /healthz\n14. Idempotent Ansible (SSH/WinRM) · Bash set -euo pipefail\n15. Staged Patch Rings · Win Datacenter · CMDB & SOPs"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "082310bd747344a8db99d38de34d3ef06256baf64aa6268599ef7190ae0b1f11",
+        "legacyMetadata": "1c9d8d21d7c52dc2f13ce735dd1dc5fd99add7151fa5bc8d29430e1767eabb62",
+        "nativeVector": "139d5ba8851e2ff0aa55b1cb7ceb81e3703e390dec2ea597cb55e6bd3f1021c2",
+        "orderedLabels": "512ad07242958deb21680fc2e304b36354b8da4700a545f70a4e96637462ec87",
+        "completeTextAlternative": "86142c2a4e706e653909afae0209b28ae80b72083e5a23e3cfb2067f73c2277a"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "srv-diag-03-security-disaster-recovery",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "srv-diag-03-security-disaster-recovery@srv-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/comptia_server_plus_foundation_pilot_learning_library.json#diagrams/srv-diag-03-security-disaster-recovery",
+      "title": "CompTIA Server+ D3: Physical Security, Hardening, IAM/Crypto, NIST 800-88 & DR Math",
+      "caption": "Visual server security and disaster recovery architecture covering mantraps/physical MFA/rack locks/clean-agent fire suppression, UEFI Secure Boot/TPM/SELinux/AppArmor/FIM, RBAC/PAM/LAPS/gMSA/TLS 1.3/mTLS/BitLocker/LUKS, NIST SP 800-88 Clear/Purge/Destroy and Legal Hold, and 3-2-1-1-0 backup math plus RTO+WRT<=MTD.",
+      "description": "Diagram detailing physical mantraps, badge plus biometric MFA, slab-to-slab cages, chassis intrusion switches, clean-agent fire suppression, and fail-safe versus fail-secure locks; UEFI Secure Boot, TPM 2.0, CIS Benchmarks, host firewalls stopping east-west movement, SELinux Enforcing, AppArmor, /tmp noexec nosuid nodev, FIM, and application allowlisting; RBAC, PAM JIT, LAPS, gMSA, Kerberos TGT, SSH keys, LDAPS, TLS 1.3 with SAN and mTLS, and BitLocker/LUKS with NBDE; NIST SP 800-88 Clear, Purge via Cryptographic Erase, Destroy via Shredding for dead SSDs, degaussing strictly for magnetic media, Legal Hold, KYHD/DMR, and Certificate of Destruction; and Incremental 1+d versus Differential 2 restore sets, CISA 3-2-1-1-0 off-domain WORM backups, VSS quiescing, Cold/Warm/Hot sites, and RTO + WRT <= MTD.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D3: Security, Hardening & Disaster Recovery"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Physical · Hardening · IAM & Crypto"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Mantrap · Badge+Bio · Rack Locks · Intrusion Sw"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Clean-Agent Fire · Fail-Safe (Exit) vs Fail-Secure"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "UEFI Secure Boot + TPM 2.0 · CIS · Host Firewall"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "SELinux (RHEL) / AppArmor (Ubuntu) · FIM · WDAC"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "RBAC · PAM JIT · LAPS · gMSA · SSH Keys · LDAPS"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "TLS 1.3 + SAN + mTLS · BitLocker / LUKS + NBDE"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "NIST 800-88 Sanitization · Backups & DR"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Clear / Purge (Crypto Erase) / Destroy (Shred)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Degauss = HDD/Tape ONLY (Never SSD) · Wipe NVRAM"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Legal Hold Overrides Purge · KYHD/DMR + CoD"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Incr = 1+d Sets (Small) · Diff = 2 Sets (Fast)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "CISA 3-2-1-1-0 (Off-AD WORM) · VSS · Test Restores"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "RTO + WRT <= MTD · Cold / Warm / Hot DR Sites"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D3: Security, Hardening & Disaster Recovery"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Physical · Hardening · IAM & Crypto"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Mantrap · Badge+Bio · Rack Locks · Intrusion Sw"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Clean-Agent Fire · Fail-Safe (Exit) vs Fail-Secure"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "UEFI Secure Boot + TPM 2.0 · CIS · Host Firewall"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "SELinux (RHEL) / AppArmor (Ubuntu) · FIM · WDAC"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "RBAC · PAM JIT · LAPS · gMSA · SSH Keys · LDAPS"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "TLS 1.3 + SAN + mTLS · BitLocker / LUKS + NBDE"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "NIST 800-88 Sanitization · Backups & DR"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Clear / Purge (Crypto Erase) / Destroy (Shred)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Degauss = HDD/Tape ONLY (Never SSD) · Wipe NVRAM"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Legal Hold Overrides Purge · KYHD/DMR + CoD"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Incr = 1+d Sets (Small) · Diff = 2 Sets (Fast)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "CISA 3-2-1-1-0 (Off-AD WORM) · VSS · Test Restores"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "RTO + WRT <= MTD · Cold / Warm / Hot DR Sites"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "CompTIA Server+ D3: Physical Security, Hardening, IAM/Crypto, NIST 800-88 & DR Math",
+        "caption": "Visual server security and disaster recovery architecture covering mantraps/physical MFA/rack locks/clean-agent fire suppression, UEFI Secure Boot/TPM/SELinux/AppArmor/FIM, RBAC/PAM/LAPS/gMSA/TLS 1.3/mTLS/BitLocker/LUKS, NIST SP 800-88 Clear/Purge/Destroy and Legal Hold, and 3-2-1-1-0 backup math plus RTO+WRT<=MTD.",
+        "description": "Diagram detailing physical mantraps, badge plus biometric MFA, slab-to-slab cages, chassis intrusion switches, clean-agent fire suppression, and fail-safe versus fail-secure locks; UEFI Secure Boot, TPM 2.0, CIS Benchmarks, host firewalls stopping east-west movement, SELinux Enforcing, AppArmor, /tmp noexec nosuid nodev, FIM, and application allowlisting; RBAC, PAM JIT, LAPS, gMSA, Kerberos TGT, SSH keys, LDAPS, TLS 1.3 with SAN and mTLS, and BitLocker/LUKS with NBDE; NIST SP 800-88 Clear, Purge via Cryptographic Erase, Destroy via Shredding for dead SSDs, degaussing strictly for magnetic media, Legal Hold, KYHD/DMR, and Certificate of Destruction; and Incremental 1+d versus Differential 2 restore sets, CISA 3-2-1-1-0 off-domain WORM backups, VSS quiescing, Cold/Warm/Hot sites, and RTO + WRT <= MTD.",
+        "orderedLabels": [
+          "D3: Security, Hardening & Disaster Recovery",
+          "Physical · Hardening · IAM & Crypto",
+          "Mantrap · Badge+Bio · Rack Locks · Intrusion Sw",
+          "Clean-Agent Fire · Fail-Safe (Exit) vs Fail-Secure",
+          "UEFI Secure Boot + TPM 2.0 · CIS · Host Firewall",
+          "SELinux (RHEL) / AppArmor (Ubuntu) · FIM · WDAC",
+          "RBAC · PAM JIT · LAPS · gMSA · SSH Keys · LDAPS",
+          "TLS 1.3 + SAN + mTLS · BitLocker / LUKS + NBDE",
+          "NIST 800-88 Sanitization · Backups & DR",
+          "Clear / Purge (Crypto Erase) / Destroy (Shred)",
+          "Degauss = HDD/Tape ONLY (Never SSD) · Wipe NVRAM",
+          "Legal Hold Overrides Purge · KYHD/DMR + CoD",
+          "Incr = 1+d Sets (Small) · Diff = 2 Sets (Fast)",
+          "CISA 3-2-1-1-0 (Off-AD WORM) · VSS · Test Restores",
+          "RTO + WRT <= MTD · Cold / Warm / Hot DR Sites"
+        ],
+        "orderedText": "Title: CompTIA Server+ D3: Physical Security, Hardening, IAM/Crypto, NIST 800-88 & DR Math\n\nCaption: Visual server security and disaster recovery architecture covering mantraps/physical MFA/rack locks/clean-agent fire suppression, UEFI Secure Boot/TPM/SELinux/AppArmor/FIM, RBAC/PAM/LAPS/gMSA/TLS 1.3/mTLS/BitLocker/LUKS, NIST SP 800-88 Clear/Purge/Destroy and Legal Hold, and 3-2-1-1-0 backup math plus RTO+WRT<=MTD.\n\nDescription: Diagram detailing physical mantraps, badge plus biometric MFA, slab-to-slab cages, chassis intrusion switches, clean-agent fire suppression, and fail-safe versus fail-secure locks; UEFI Secure Boot, TPM 2.0, CIS Benchmarks, host firewalls stopping east-west movement, SELinux Enforcing, AppArmor, /tmp noexec nosuid nodev, FIM, and application allowlisting; RBAC, PAM JIT, LAPS, gMSA, Kerberos TGT, SSH keys, LDAPS, TLS 1.3 with SAN and mTLS, and BitLocker/LUKS with NBDE; NIST SP 800-88 Clear, Purge via Cryptographic Erase, Destroy via Shredding for dead SSDs, degaussing strictly for magnetic media, Legal Hold, KYHD/DMR, and Certificate of Destruction; and Incremental 1+d versus Differential 2 restore sets, CISA 3-2-1-1-0 off-domain WORM backups, VSS quiescing, Cold/Warm/Hot sites, and RTO + WRT <= MTD.\n\nDiagram labels in source reading order:\n1. D3: Security, Hardening & Disaster Recovery\n2. Physical · Hardening · IAM & Crypto\n3. Mantrap · Badge+Bio · Rack Locks · Intrusion Sw\n4. Clean-Agent Fire · Fail-Safe (Exit) vs Fail-Secure\n5. UEFI Secure Boot + TPM 2.0 · CIS · Host Firewall\n6. SELinux (RHEL) / AppArmor (Ubuntu) · FIM · WDAC\n7. RBAC · PAM JIT · LAPS · gMSA · SSH Keys · LDAPS\n8. TLS 1.3 + SAN + mTLS · BitLocker / LUKS + NBDE\n9. NIST 800-88 Sanitization · Backups & DR\n10. Clear / Purge (Crypto Erase) / Destroy (Shred)\n11. Degauss = HDD/Tape ONLY (Never SSD) · Wipe NVRAM\n12. Legal Hold Overrides Purge · KYHD/DMR + CoD\n13. Incr = 1+d Sets (Small) · Diff = 2 Sets (Fast)\n14. CISA 3-2-1-1-0 (Off-AD WORM) · VSS · Test Restores\n15. RTO + WRT <= MTD · Cold / Warm / Hot DR Sites"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "30054b2884c60573a562f92da7280d40af68369d5bd63bbb4dc96c880f1777c3",
+        "legacyMetadata": "510798b90b7d2f5090cc2f1eec828ca5518784655b6d40fe38e729703d50c68e",
+        "nativeVector": "d77e789503d284f59df115016220c91c5ae4f4e9e21e588cdf8193782af24163",
+        "orderedLabels": "75cc710e44de060247850ccd16e41ecd51215c66b1b48544f93c6e78b0db16cf",
+        "completeTextAlternative": "0708dc52f133ce2310f2a54b358cd367191eb5e3a66dd069c7b7286cca29e18f"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "srv-diag-04-troubleshooting-servers",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "srv-diag-04-troubleshooting-servers@srv-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/comptia_server_plus_foundation_pilot_learning_library.json#diagrams/srv-diag-04-troubleshooting-servers",
+      "title": "CompTIA Server+ D4: 6-Step Methodology, Hardware/RAID, Network CLI & OS Bottlenecks",
+      "caption": "Visual server troubleshooting reference uniting the 6-step CompTIA methodology and CAB/eCAB control, BMC SEL/POST/ECC SBE vs. MBE/PSU/thermal triage, SMART/RAID Write-Through/LUN Masking/inode/lsof/fsck storage fixes, ip/ss/ethtool/ping -M do/tcpdump network isolation, and GRUB2/bcdboot/OOM/Z vs. D/%st OS diagnostics.",
+      "description": "Diagram detailing the six-step CompTIA troubleshooting cycle, single-variable testing, divide-and-conquer, baselines, CAB rollback plans, and blameless RCA; POST beep codes and BMC SEL, correctable ECC SBE predictive swap versus uncorrectable MBE Machine Check Exception, thermal throttling, PSU input lost, CR2032 CMOS battery, VRM capacitors, and Dual-BIOS; SMART predictive alerts, dead RAID cache battery Write-Through slowdown, LUN Masking, MPIO, df -i inode exhaustion, lsof +L1 open deleted logs, unmounted fsck, xfs_growfs, and iostat await; ip route default gateway, ethtool half-duplex collisions, ping -M do -s 8972 MTU 9000, ss -tulnp 127.0.0.1 bind, tcpdump SYN drop local firewall, arping -D duplicate IP, asymmetric ip rule, and TIME_WAIT port exhaustion; and GRUB2 prior kernel, WinRE bcdboot, OOM Killer, vmstat si/so swap thrashing, EMFILE ulimit, %st steal time, Z zombie PPID versus D-state NFS, journalctl, and kdump.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D4: Server Troubleshooting & Diagnostics"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "6-Step Cycle · Hardware · Storage/RAID"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "1:ID 2:Theory 3:Test(1-Var) 4:Plan 5:Verify 6:Doc"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "BMC SEL + POST · ECC SBE (Swap) vs MBE (MCE)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Cool Intake+96C = Heatsink · Dead CMOS = Date Reset"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Dead RAID BBU -> Write-Through (-70% Writes)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "0 LUNs = Masking · df -i = Inodes · lsof +L1 = Open FD"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "fsck Unmounted ONLY · iostat await/util = Disk Sat"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Network CLI · OS Boot & Bottlenecks"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "ethtool Half-Duplex -> Auto · ping -M do -s 8972"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "ss -tulnp (127.0.0.1?) · tcpdump SYN Only = Firewall"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "arping -D (Dup IP) · Asymmetric -> ip rule · /26 = 62"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Panic -> GRUB2 Prior Kernel · Win -> bcdboot /f UEFI"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "OOM Killer · vmstat si/so (Thrash) · EMFILE = ulimit -n"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "High %st = Host CPU Steal · Z (PPID) vs D (NFS I/O)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D4: Server Troubleshooting & Diagnostics"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "6-Step Cycle · Hardware · Storage/RAID"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "1:ID 2:Theory 3:Test(1-Var) 4:Plan 5:Verify 6:Doc"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "BMC SEL + POST · ECC SBE (Swap) vs MBE (MCE)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Cool Intake+96C = Heatsink · Dead CMOS = Date Reset"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Dead RAID BBU -> Write-Through (-70% Writes)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "0 LUNs = Masking · df -i = Inodes · lsof +L1 = Open FD"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "fsck Unmounted ONLY · iostat await/util = Disk Sat"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Network CLI · OS Boot & Bottlenecks"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "ethtool Half-Duplex -> Auto · ping -M do -s 8972"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "ss -tulnp (127.0.0.1?) · tcpdump SYN Only = Firewall"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "arping -D (Dup IP) · Asymmetric -> ip rule · /26 = 62"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Panic -> GRUB2 Prior Kernel · Win -> bcdboot /f UEFI"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "OOM Killer · vmstat si/so (Thrash) · EMFILE = ulimit -n"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "High %st = Host CPU Steal · Z (PPID) vs D (NFS I/O)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "CompTIA Server+ D4: 6-Step Methodology, Hardware/RAID, Network CLI & OS Bottlenecks",
+        "caption": "Visual server troubleshooting reference uniting the 6-step CompTIA methodology and CAB/eCAB control, BMC SEL/POST/ECC SBE vs. MBE/PSU/thermal triage, SMART/RAID Write-Through/LUN Masking/inode/lsof/fsck storage fixes, ip/ss/ethtool/ping -M do/tcpdump network isolation, and GRUB2/bcdboot/OOM/Z vs. D/%st OS diagnostics.",
+        "description": "Diagram detailing the six-step CompTIA troubleshooting cycle, single-variable testing, divide-and-conquer, baselines, CAB rollback plans, and blameless RCA; POST beep codes and BMC SEL, correctable ECC SBE predictive swap versus uncorrectable MBE Machine Check Exception, thermal throttling, PSU input lost, CR2032 CMOS battery, VRM capacitors, and Dual-BIOS; SMART predictive alerts, dead RAID cache battery Write-Through slowdown, LUN Masking, MPIO, df -i inode exhaustion, lsof +L1 open deleted logs, unmounted fsck, xfs_growfs, and iostat await; ip route default gateway, ethtool half-duplex collisions, ping -M do -s 8972 MTU 9000, ss -tulnp 127.0.0.1 bind, tcpdump SYN drop local firewall, arping -D duplicate IP, asymmetric ip rule, and TIME_WAIT port exhaustion; and GRUB2 prior kernel, WinRE bcdboot, OOM Killer, vmstat si/so swap thrashing, EMFILE ulimit, %st steal time, Z zombie PPID versus D-state NFS, journalctl, and kdump.",
+        "orderedLabels": [
+          "D4: Server Troubleshooting & Diagnostics",
+          "6-Step Cycle · Hardware · Storage/RAID",
+          "1:ID 2:Theory 3:Test(1-Var) 4:Plan 5:Verify 6:Doc",
+          "BMC SEL + POST · ECC SBE (Swap) vs MBE (MCE)",
+          "Cool Intake+96C = Heatsink · Dead CMOS = Date Reset",
+          "Dead RAID BBU -> Write-Through (-70% Writes)",
+          "0 LUNs = Masking · df -i = Inodes · lsof +L1 = Open FD",
+          "fsck Unmounted ONLY · iostat await/util = Disk Sat",
+          "Network CLI · OS Boot & Bottlenecks",
+          "ethtool Half-Duplex -> Auto · ping -M do -s 8972",
+          "ss -tulnp (127.0.0.1?) · tcpdump SYN Only = Firewall",
+          "arping -D (Dup IP) · Asymmetric -> ip rule · /26 = 62",
+          "Panic -> GRUB2 Prior Kernel · Win -> bcdboot /f UEFI",
+          "OOM Killer · vmstat si/so (Thrash) · EMFILE = ulimit -n",
+          "High %st = Host CPU Steal · Z (PPID) vs D (NFS I/O)"
+        ],
+        "orderedText": "Title: CompTIA Server+ D4: 6-Step Methodology, Hardware/RAID, Network CLI & OS Bottlenecks\n\nCaption: Visual server troubleshooting reference uniting the 6-step CompTIA methodology and CAB/eCAB control, BMC SEL/POST/ECC SBE vs. MBE/PSU/thermal triage, SMART/RAID Write-Through/LUN Masking/inode/lsof/fsck storage fixes, ip/ss/ethtool/ping -M do/tcpdump network isolation, and GRUB2/bcdboot/OOM/Z vs. D/%st OS diagnostics.\n\nDescription: Diagram detailing the six-step CompTIA troubleshooting cycle, single-variable testing, divide-and-conquer, baselines, CAB rollback plans, and blameless RCA; POST beep codes and BMC SEL, correctable ECC SBE predictive swap versus uncorrectable MBE Machine Check Exception, thermal throttling, PSU input lost, CR2032 CMOS battery, VRM capacitors, and Dual-BIOS; SMART predictive alerts, dead RAID cache battery Write-Through slowdown, LUN Masking, MPIO, df -i inode exhaustion, lsof +L1 open deleted logs, unmounted fsck, xfs_growfs, and iostat await; ip route default gateway, ethtool half-duplex collisions, ping -M do -s 8972 MTU 9000, ss -tulnp 127.0.0.1 bind, tcpdump SYN drop local firewall, arping -D duplicate IP, asymmetric ip rule, and TIME_WAIT port exhaustion; and GRUB2 prior kernel, WinRE bcdboot, OOM Killer, vmstat si/so swap thrashing, EMFILE ulimit, %st steal time, Z zombie PPID versus D-state NFS, journalctl, and kdump.\n\nDiagram labels in source reading order:\n1. D4: Server Troubleshooting & Diagnostics\n2. 6-Step Cycle · Hardware · Storage/RAID\n3. 1:ID 2:Theory 3:Test(1-Var) 4:Plan 5:Verify 6:Doc\n4. BMC SEL + POST · ECC SBE (Swap) vs MBE (MCE)\n5. Cool Intake+96C = Heatsink · Dead CMOS = Date Reset\n6. Dead RAID BBU -> Write-Through (-70% Writes)\n7. 0 LUNs = Masking · df -i = Inodes · lsof +L1 = Open FD\n8. fsck Unmounted ONLY · iostat await/util = Disk Sat\n9. Network CLI · OS Boot & Bottlenecks\n10. ethtool Half-Duplex -> Auto · ping -M do -s 8972\n11. ss -tulnp (127.0.0.1?) · tcpdump SYN Only = Firewall\n12. arping -D (Dup IP) · Asymmetric -> ip rule · /26 = 62\n13. Panic -> GRUB2 Prior Kernel · Win -> bcdboot /f UEFI\n14. OOM Killer · vmstat si/so (Thrash) · EMFILE = ulimit -n\n15. High %st = Host CPU Steal · Z (PPID) vs D (NFS I/O)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "584e2688913bbacd157da1d69ad0498ac17277c7540bd2e635e07cd097c5fbfa",
+        "legacyMetadata": "d00e6d7a8022e6fa47c06d782c61e8e19f27b9fe0217dd78d6b17c18c503a5ec",
+        "nativeVector": "8dd6a78147f099894c565ece70610ef1fdbc375719103cfbe65559e211e281de",
+        "orderedLabels": "9394584dd3d9772f496fe14a9ed01103e8cfea19760e7434e7a3f04d6548a9d0",
+        "completeTextAlternative": "42ed4a161048c40db24274795b8f8915ad701a0d7c75f2718677982428eac582"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

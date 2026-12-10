@@ -1137,25 +1137,150 @@
   function firstSectionHeading(text) {
     var lines = String(text || '').split(/\n/).map(function (line) {
       return cleanReadingText(line).replace(/\s+/g, ' ').trim();
-    }).filter(Boolean).slice(0, 12);
-    for (var i = 0; i < lines.length; i++) {
+    }).filter(Boolean).slice(0, 13);
+    var heading = /^(chapter|section|part|book)\s+([ivxlcdm]+|\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b/i;
+    for (var i = 0; i < Math.min(lines.length, 12); i++) {
       var line = lines[i];
-      if (line.length > 90) continue;
-      if (/^(chapter|section|part|book)\s+([ivxlcdm]+|\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b[\s\S]*$/i.test(line)) return line;
+      // A table row ("Part c. Property Tax | – $15MM") is not a heading, nor is a lettered list item ("Part c").
+      if (/\s\|\s/.test(line) || /^\S+\s+[cdlm]\.?$/.test(line)) continue;
+      if (line.length > 90) {
+        // A long chapter heading ("CHAPTER I. The Mississippi is Well worth Reading
+        // about.--It is ...") is shortened; prose ("Chapter 2 of this book ...") is not a heading.
+        var label = /^(chapter|section|part|book)\s+([ivxlcdm]+|\d+(\.\d+)*|one|two|three|four|five|six|seven|eight|nine|ten)\s*[.:—–-]/i.exec(line);
+        // A heading's words start in capitals; "Section II. has made clear ..." is a sentence.
+        if (label && !/^\s*[a-z]/.test(line.slice(label[0].length))) return shortSectionTitle(line, label[0].length);
+        continue;
+      }
+      if (heading.test(line)) {
+        // "CHAPTER I." with its name on the next line becomes "CHAPTER I. An Abbess of ...".
+        var name = /^(chapter|section|part|book)\s+([ivxlcdm]+|\d+)\.?$/i.test(line) ? chapterName(lines[i + 1]) : '';
+        return name ? line + (/[.:]$/.test(line) ? ' ' : '. ') + name : line;
+      }
       if (/^(preface|introduction|prologue|epilogue|appendix|contents)$/i.test(line)) return line;
     }
     return '';
   }
 
+  // A short title line, not the first sentence of the chapter ("It was a dark night.").
+  function chapterName(line) {
+    line = String(line || '');
+    if (!line || line.length > 70 || /[,:;]$/.test(line) || /^["“‘'(\[]/.test(line) || /\s\|\s/.test(line)) return '';
+    if (/^(chapter|section|part|book)\s/i.test(line) || /^(preface|introduction|prologue|epilogue|appendix|contents)$/i.test(line)) return '';
+    if (/^(chap|page|vol|pp?)\b\.?/i.test(line)) return '';
+    var small = /^(with|from|into|upon|over|under|about|after|before|than|that|this|their|them|were|what|when|where|which|while|whom|without)$/;
+    var words = line.replace(/[^A-Za-zÀ-ɏ\s'’-]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 3 && !small.test(w); });
+    if (!words.length) return '';
+    var capitalized = words.filter(function (w) { return /^[A-ZÀ-Þ]/.test(w); }).length;
+    // Drop a footnote mark or a contents page number ("TACTICS[11]", "AT SCHOOL 1"); keep years.
+    return capitalized / words.length >= 0.75 ? line.replace(/\s*\[\d+\]$/, '').replace(/\s\d{1,3}$/, '') : '';
+  }
+
+  function shortSectionTitle(line, labelEnd) {
+    var limit = 80;
+    var cut = -1;
+    ['.--', '. ', ' — ', ' -- ', '; '].forEach(function (mark) {
+      var at = line.indexOf(mark, labelEnd + 2);
+      // "TREATS OF MR. BROWNLOW" does not end at "MR."
+      while (at > 0 && mark.charAt(0) === '.' && /(^|[\s(])([a-z]|mr|mrs|ms|dr|st|mt|messrs|rev|capt|col|gen|no)$/i.test(line.slice(0, at))) {
+        at = line.indexOf(mark, at + 1);
+      }
+      if (at > 0 && at < limit && (cut < 0 || at < cut)) cut = at + (mark.charAt(0) === '.' ? 1 : 0);
+    });
+    if (cut > 0) return line.slice(0, cut).trim();
+    var space = line.lastIndexOf(' ', limit);
+    if (space > labelEnd && /\s(mr|mrs|ms|dr|st|mt|messrs|rev|capt|col|gen)\.?$/i.test(line.slice(0, space))) space = line.lastIndexOf(' ', space - 1);
+    return line.slice(0, space > labelEnd ? space : limit).replace(/[\s,;:.—-]+$/, '') + '…';
+  }
+
+  // The chapter heading lines on a page; "list" when the page is mostly headings (a contents list).
+  function headingLines(text) {
+    var lines = String(text || '').split(/\n/).map(function (line) { return line.trim(); }).filter(Boolean);
+    var heads = [];
+    lines.forEach(function (line, at) {
+      if (/^(chapter|section|part|book)\s+([ivxlcdm]+|\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b/i.test(line)) {
+        heads.push({ key: sectionKey(line), full: line.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ', at: at });
+      }
+    });
+    return { lines: lines, heads: heads, list: heads.length >= 4 && heads.length >= lines.length * 0.4 };
+  }
+
+  function sectionKey(title) {
+    // First five words, so "CHAPTER XXIV IN WHICH" matches "CHAPTER XXIV. IN WHICH"; "XXII" counts as "22".
+    var words = String(title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').slice(0, 5);
+    if (words.length > 1 && /^[ivxlcdm]+$/.test(words[1])) {
+      var value = { i: 1, v: 5, x: 10, l: 50, c: 100, d: 500, m: 1000 };
+      words[1] = String(words[1].split('').reduce(function (sum, ch, i, all) {
+        var next = value[all[i + 1]] || 0;
+        return sum + (value[ch] < next ? -value[ch] : value[ch]);
+      }, 0));
+    }
+    return words.join(' ') + ' ';
+  }
+
+  function sameSectionKey(keys, key) {
+    return keys.some(function (other) { return other.indexOf(key) === 0 || key.indexOf(other) === 0; });
+  }
+
   function detectReadingSections(title, pages) {
     pages = Array.isArray(pages) ? pages : [];
-    var starts = [];
+    var found = [];
+    var listed = [];
     pages.forEach(function (page, idx) {
-      var heading = firstSectionHeading(pageTextForPipeline(page));
-      if (!heading) return;
+      var text = pageTextForPipeline(page);
+      var heading = firstSectionHeading(text);
+      var info = headingLines(text);
+      var keys = null;
+      var fulls = info.heads.map(function (head) { return head.full; });
+      if (info.list) {
+        // A contents list that runs into chapter 1 ends by naming that chapter a second time: the page starts it.
+        // The heading must be the start of an earlier listed line ("Chapter I." matches "CHAPTER I.--The Cyclone.").
+        var last = info.heads[info.heads.length - 1];
+        var earlier = listed.concat(fulls.slice(0, -1));
+        // A preface that lists the chapters twice ("Chapter 34 ...", then "Appendix A ...") is still a list.
+        var listGoesOn = info.lines.slice(last.at + 1, last.at + 4).some(function (next) { return /^appendix\b/i.test(next); });
+        if (!listGoesOn && earlier.some(function (seen) { return seen.indexOf(last.full) === 0; })) {
+          heading = firstSectionHeading(info.lines.slice(last.at).join('\n')) || heading;
+          fulls = [];
+        } else keys = info.heads.map(function (head) { return head.key; });
+      }
+      // Remember headings across the pages of one contents list.
+      listed = info.heads.length >= 4 && fulls.length ? listed.concat(fulls) : [];
+      // (Three or more heading lines is a contents list with summaries, not a chapter page.)
+      if (!heading && info.heads.length < 3) {
+        // A chapter that starts lower on the page ("Chapter II. A Nightly Patrol." on a line of its own).
+        for (var j = 0; j < info.lines.length - 1; j++) {
+          var line = info.lines[j];
+          if (/^(table of )?contents\.?$/i.test(line)) break;
+          if (j < 12) continue;
+          // Prose must follow within three lines, so a contents list does not count.
+          var prose = info.lines.slice(j + 1, j + 4).some(function (next) { return next.length >= 120; });
+          if (prose && line.length <= 90 && !/^\S+\s+[cdlm]\.?$/.test(line) && /^(chapter|book|part)\s+([ivxlcdm]+|\d+)\b\.?(\s*[-—:.]+\s*\S.*)?$/i.test(line)) {
+            heading = firstSectionHeading(info.lines.slice(j).join('\n'));
+            break;
+          }
+        }
+      }
+      if (heading) found.push({ title: heading, start: idx, list: keys });
+    });
+    // A contents page lists chapters that start later; name it "Contents", not after its first line.
+    found.forEach(function (item, i) {
+      if (item.list && !/^contents$/i.test(item.title) && found.slice(i + 1).some(function (later) {
+        if (later.list) return false;
+        // Compare the label too: "CHAPTER 22. The Name" matches a listed "CHAPTER XXII. Other words".
+        var label = /^(chapter|part|book)\s+([ivxlcdm]+|\d+)\b/i.exec(later.title);
+        return sameSectionKey(item.list, sectionKey(later.title)) || (label && later.title.length > label[0].length + 2 && sameSectionKey(item.list, sectionKey(label[0])));
+      })) item.title = 'Contents';
+    });
+    var starts = [];
+    found.forEach(function (item) {
       var prev = starts[starts.length - 1];
-      if (prev && prev.title.toLowerCase() === heading.toLowerCase()) return;
-      starts.push({ title: heading, start: idx });
+      // The same heading on a run of pages is one section; far apart, it is a new one
+      // (a contents line can read exactly like the chapter it lists).
+      if (prev && prev.title.toLowerCase() === item.title.toLowerCase() && item.start - prev.last <= 1) {
+        prev.last = item.start;
+        return;
+      }
+      starts.push({ title: item.title, start: item.start, last: item.start });
     });
     if (!starts.length) return [];
     var ranges = [];
@@ -3117,9 +3242,11 @@
       e('div', { className: 'h-full overflow-y-auto py-3 flex flex-col' },
         e('div', { className: 'w-full max-w-3xl m-auto' },
           linkOnly ? e('div', { className: 'mb-3 mx-auto max-w-xl text-[12px] text-slate-800 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-center' },
-            '↗ ' + tr('readinglib_link_only_notice', 'CK-12 remains link-only under its current terms. This card contains an AlloFlow-authored overview; open the official source to read or assign the curriculum. AI and mirroring are disabled.')) :
+            '↗ ' + (bookSourceId(book) === 'ck12'
+              ? tr('readinglib_link_only_notice', 'CK-12 remains link-only under its current terms. This card contains an AlloFlow-authored overview; open the official source to read or assign the curriculum. AI and mirroring are disabled.')
+              : tr('readinglib_link_only_card_notice', 'This card is a short overview written for AlloFlow, with a link to the original. Use “Open original” above to read the full text at the source. AI tools are off for this card until the title’s rights are checked.'))) :
           isCardContent(book) ? e('div', { className: 'mb-3 mx-auto max-w-xl text-[12px] text-sky-900 bg-sky-50 border border-sky-200 rounded-lg px-3 py-2 text-center' },
-            '🔗 ' + tr('readinglib_card_notice', 'This is a source card — a short overview with a link to the real thing. Use “Open original” above to read the full text at the source.')) :
+            '🔗 ' + tr('readinglib_card_notice', 'This is a source card: a short overview with a link to the real thing. Use “Open original” above to read the full text at the source.')) :
           isMirroredOpenStax ? e('div', { className: 'mb-3 mx-auto max-w-xl text-[12px] text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-lg px-3 py-2 text-center' },
             '✓ ' + tr('readinglib_openstax_mirror_notice', 'Accessibility-ready OpenStax chapter mirror · CC BY-NC-SA 4.0 · reading and non-AI accessibility stay available · Extract to Source and generative-AI handoffs are blocked unless OpenStax grants permission.')) : null,
           isMirroredOpenRn ? e('div', { className: 'mb-3 mx-auto max-w-xl text-[12px] text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-center' },

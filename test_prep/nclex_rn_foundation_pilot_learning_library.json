@@ -12923,7 +12923,29 @@
         "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "five rights of delegation"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nclex-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclex-ch-01",
+            "chapterTitle": "Chapter 1: Safe & Effective Care — Management of Care",
+            "domainId": "nclex-safe-effective-care",
+            "domain": "Management of Care",
+            "sectionId": "nclex-ch-01-section-01",
+            "sectionHeading": "Delegation, Supervision, and Scope of Practice (RN vs LPN/VN vs UAP)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "nclex-gloss-02",
@@ -12946,7 +12968,31 @@
         "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ngn clinical judgment measurement model (cjmm)",
+          "ngn clinical judgment measurement model",
+          "cjmm"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nclex-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclex-ch-01",
+            "chapterTitle": "Chapter 1: Safe & Effective Care — Management of Care",
+            "domainId": "nclex-safe-effective-care",
+            "domain": "Management of Care",
+            "sectionId": "nclex-ch-01-section-02",
+            "sectionHeading": "Clinical Prioritization (ABCs, Unstable vs Stable) and NGN Clinical Judgment",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "nclex-gloss-03",
@@ -12992,7 +13038,29 @@
         "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "durable healthcare power of attorney"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nclex-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclex-ch-01",
+            "chapterTitle": "Chapter 1: Safe & Effective Care — Management of Care",
+            "domainId": "nclex-safe-effective-care",
+            "domain": "Management of Care",
+            "sectionId": "nclex-ch-01-section-03",
+            "sectionHeading": "Informed Consent, Advance Directives, Legal Rights, and HIPAA Confidentiality",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "nclex-gloss-05",
@@ -13038,7 +13106,31 @@
         "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "root-cause analysis (rca)",
+          "root-cause analysis",
+          "rca"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nclex-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclex-ch-01",
+            "chapterTitle": "Chapter 1: Safe & Effective Care — Management of Care",
+            "domainId": "nclex-safe-effective-care",
+            "domain": "Management of Care",
+            "sectionId": "nclex-ch-01-section-04",
+            "sectionHeading": "Ethics, Advocacy, Continuity of Care, Quality Improvement, and Disaster Triage",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "nclex-gloss-07",
@@ -13061,7 +13153,31 @@
         "https://www.ahrq.gov/patient-safety/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "airborne infection isolation room (aiir)",
+          "airborne infection isolation room",
+          "aiir"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nclex-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclex-ch-02",
+            "chapterTitle": "Chapter 2: Safe & Effective Care — Safety and Infection Control",
+            "domainId": "nclex-safe-effective-care",
+            "domain": "Safety & Infection Control",
+            "sectionId": "nclex-ch-02-section-01",
+            "sectionHeading": "Transmission-Based Precautions (Airborne, Droplet, Contact) and PPE Order",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "nclex-gloss-08",
@@ -13130,7 +13246,29 @@
         "https://www.ahrq.gov/patient-safety/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "moisture strike-through"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nclex-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclex-ch-02",
+            "chapterTitle": "Chapter 2: Safe & Effective Care — Safety and Infection Control",
+            "domainId": "nclex-safe-effective-care",
+            "domain": "Safety & Infection Control",
+            "sectionId": "nclex-ch-02-section-04",
+            "sectionHeading": "Surgical Asepsis, Sterile Field Integrity, and Medical Device Safety",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "nclex-gloss-11",
@@ -13199,7 +13337,29 @@
         "https://medlineplus.gov/lab-tests/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "naegele rule"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nclex-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclex-ch-03",
+            "chapterTitle": "Chapter 3: Health Promotion and Maintenance",
+            "domainId": "nclex-health-promotion",
+            "domain": "Health Promotion & Maintenance",
+            "sectionId": "nclex-ch-03-section-01",
+            "sectionHeading": "Antepartum Care, Naegele Rule, Prenatal Screening, and High-Risk Pregnancy",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "nclex-gloss-14",
@@ -13222,7 +13382,29 @@
         "https://medlineplus.gov/lab-tests/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "placenta previa"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nclex-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclex-ch-03",
+            "chapterTitle": "Chapter 3: Health Promotion and Maintenance",
+            "domainId": "nclex-health-promotion",
+            "domain": "Health Promotion & Maintenance",
+            "sectionId": "nclex-ch-03-section-01",
+            "sectionHeading": "Antepartum Care, Naegele Rule, Prenatal Screening, and High-Risk Pregnancy",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "nclex-gloss-15",
@@ -13245,7 +13427,29 @@
         "https://medlineplus.gov/lab-tests/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "abruptio placentae"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nclex-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclex-ch-03",
+            "chapterTitle": "Chapter 3: Health Promotion and Maintenance",
+            "domainId": "nclex-health-promotion",
+            "domain": "Health Promotion & Maintenance",
+            "sectionId": "nclex-ch-03-section-01",
+            "sectionHeading": "Antepartum Care, Naegele Rule, Prenatal Screening, and High-Risk Pregnancy",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "nclex-gloss-16",
@@ -13314,7 +13518,31 @@
         "https://medlineplus.gov/lab-tests/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "acute delirium vs dementia",
+          "acute delirium",
+          "dementia"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nclex-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclex-ch-03",
+            "chapterTitle": "Chapter 3: Health Promotion and Maintenance",
+            "domainId": "nclex-health-promotion",
+            "domain": "Health Promotion & Maintenance",
+            "sectionId": "nclex-ch-03-section-03",
+            "sectionHeading": "Lifespan Developmental Milestones (Pediatric, Adolescent, and Older Adult Care)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "nclex-gloss-19",
@@ -13337,7 +13565,29 @@
         "https://www.ahrq.gov/patient-safety/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "command hallucination"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nclex-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclex-ch-04",
+            "chapterTitle": "Chapter 4: Psychosocial Integrity",
+            "domainId": "nclex-psychosocial-integrity",
+            "domain": "Psychosocial Integrity",
+            "sectionId": "nclex-ch-04-section-01",
+            "sectionHeading": "Therapeutic Communication, Nonjudgmental Listening, and Boundary Maintenance",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "nclex-gloss-20",
@@ -13383,7 +13633,29 @@
         "https://www.ahrq.gov/patient-safety/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "wernicke encephalopathy"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nclex-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclex-ch-04",
+            "chapterTitle": "Chapter 4: Psychosocial Integrity",
+            "domainId": "nclex-psychosocial-integrity",
+            "domain": "Psychosocial Integrity",
+            "sectionId": "nclex-ch-04-section-03",
+            "sectionHeading": "Substance Use Disorders, Alcohol and Opioid Withdrawal, and Overdose Response",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "nclex-gloss-22",
@@ -13406,7 +13678,29 @@
         "https://www.ahrq.gov/patient-safety/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "serotonin syndrome"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nclex-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclex-ch-04",
+            "chapterTitle": "Chapter 4: Psychosocial Integrity",
+            "domainId": "nclex-psychosocial-integrity",
+            "domain": "Psychosocial Integrity",
+            "sectionId": "nclex-ch-04-section-04",
+            "sectionHeading": "Psychopharmacology Safety (Lithium, SSRIs, MAOIs, Clozapine, EPS/NMS)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "nclex-gloss-23",
@@ -13429,7 +13723,31 @@
         "https://www.ahrq.gov/patient-safety/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "neuroleptic malignant syndrome (nms)",
+          "neuroleptic malignant syndrome",
+          "nms"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nclex-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclex-ch-04",
+            "chapterTitle": "Chapter 4: Psychosocial Integrity",
+            "domainId": "nclex-psychosocial-integrity",
+            "domain": "Psychosocial Integrity",
+            "sectionId": "nclex-ch-04-section-04",
+            "sectionHeading": "Psychopharmacology Safety (Lithium, SSRIs, MAOIs, Clozapine, EPS/NMS)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "nclex-gloss-24",
@@ -13452,7 +13770,29 @@
         "https://www.ahrq.gov/patient-safety/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "clozapine agranulocytosis"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nclex-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclex-ch-04",
+            "chapterTitle": "Chapter 4: Psychosocial Integrity",
+            "domainId": "nclex-psychosocial-integrity",
+            "domain": "Psychosocial Integrity",
+            "sectionId": "nclex-ch-04-section-04",
+            "sectionHeading": "Psychopharmacology Safety (Lithium, SSRIs, MAOIs, Clozapine, EPS/NMS)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "nclex-gloss-25",
@@ -13476,7 +13816,29 @@
         "https://www.ahrq.gov/patient-safety/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pca by proxy"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nclex-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclex-ch-05",
+            "chapterTitle": "Chapter 5: Physiological Integrity — Basic Care, Comfort & Pharmacology",
+            "domainId": "nclex-physiological-integrity",
+            "domain": "Basic Care & Pharmacology",
+            "sectionId": "nclex-ch-05-section-01",
+            "sectionHeading": "Basic Care and Comfort: Pain Control, Enteral Feeding, Mobility, and Pressure Injury",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "nclex-gloss-26",
@@ -13524,7 +13886,31 @@
         "https://www.ahrq.gov/patient-safety/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "heparin-induced thrombocytopenia (hit)",
+          "heparin-induced thrombocytopenia",
+          "hit"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nclex-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclex-ch-05",
+            "chapterTitle": "Chapter 5: Physiological Integrity — Basic Care, Comfort & Pharmacology",
+            "domainId": "nclex-physiological-integrity",
+            "domain": "Basic Care & Pharmacology",
+            "sectionId": "nclex-ch-05-section-03",
+            "sectionHeading": "High-Alert Medications, Antidotes, Anticoagulants (INR/aPTT), and Drug Levels",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "nclex-gloss-28",
@@ -13644,7 +14030,50 @@
         "https://www.ismp.org/recommendations/high-alert-medications-acute-list"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "mean arterial pressure (map)",
+          "mean arterial pressure",
+          "map"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "nclex-ch-03",
+          "nclex-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclex-ch-03",
+            "chapterTitle": "Chapter 3: Health Promotion and Maintenance",
+            "domainId": "nclex-health-promotion",
+            "domain": "Health Promotion & Maintenance",
+            "sectionId": "nclex-ch-03-section-03",
+            "sectionHeading": "Lifespan Developmental Milestones (Pediatric, Adolescent, and Older Adult Care)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "nclex-ch-06",
+            "chapterTitle": "Chapter 6: Physiological Integrity — Risk Reduction & Physiological Adaptation",
+            "domainId": "nclex-physiological-integrity",
+            "domain": "Risk Reduction & Adaptation",
+            "sectionId": "nclex-ch-06-section-02",
+            "sectionHeading": "Cardiac Telemetry, Hemodynamics (MAP), Perioperative Care, and Diagnostic Prep",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "nclex-ch-06",
+            "chapterTitle": "Chapter 6: Physiological Integrity — Risk Reduction & Physiological Adaptation",
+            "domainId": "nclex-physiological-integrity",
+            "domain": "Risk Reduction & Adaptation",
+            "sectionId": "nclex-ch-06-section-03",
+            "sectionHeading": "Shock, Sepsis Escalation, Heart Failure, and Acute Respiratory Failure (COPD/PE)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "nclex-gloss-33",
@@ -13692,7 +14121,29 @@
         "https://www.ismp.org/recommendations/high-alert-medications-acute-list"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sepsis 1-hour bundle"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nclex-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclex-ch-06",
+            "chapterTitle": "Chapter 6: Physiological Integrity — Risk Reduction & Physiological Adaptation",
+            "domainId": "nclex-physiological-integrity",
+            "domain": "Risk Reduction & Adaptation",
+            "sectionId": "nclex-ch-06-section-03",
+            "sectionHeading": "Shock, Sepsis Escalation, Heart Failure, and Acute Respiratory Failure (COPD/PE)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "nclex-gloss-35",
@@ -13716,7 +14167,29 @@
         "https://www.ismp.org/recommendations/high-alert-medications-acute-list"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cushing triad"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nclex-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclex-ch-06",
+            "chapterTitle": "Chapter 6: Physiological Integrity — Risk Reduction & Physiological Adaptation",
+            "domainId": "nclex-physiological-integrity",
+            "domain": "Risk Reduction & Adaptation",
+            "sectionId": "nclex-ch-06-section-04",
+            "sectionHeading": "Endocrine Crises (DKA/HHS/Thyroid), Neurologic Stroke/ICP/GCS, and Burn Care",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "nclex-gloss-36",
@@ -13740,7 +14213,31 @@
         "https://www.ismp.org/recommendations/high-alert-medications-acute-list"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "glasgow coma scale (gcs)",
+          "glasgow coma scale",
+          "gcs"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "nclex-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nclex-ch-06",
+            "chapterTitle": "Chapter 6: Physiological Integrity — Risk Reduction & Physiological Adaptation",
+            "domainId": "nclex-physiological-integrity",
+            "domain": "Risk Reduction & Adaptation",
+            "sectionId": "nclex-ch-06-section-04",
+            "sectionHeading": "Endocrine Crises (DKA/HHS/Thyroid), Neurologic Stroke/ICP/GCS, and Burn Care",
+            "occurrences": 4
+          }
+        ]
+      }
     }
   ],
   "misconceptionFamilies": [
@@ -17021,5 +17518,2643 @@
     "richLessonPrototypes": 6,
     "status": "foundation-prototype",
     "note": "All six NCLEX-RN chapters across the four official NCSBN Client Needs categories ship with four navigable sections, clinical examples, safety traps, quick-scan matrices, retrieval prompts, and transfer moves; independent RN review remains pending."
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nclex-diag-01",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nclex-dp-01"
+      ],
+      "legacySource": "test_prep/nclex_rn_foundation_pilot_learning_library.json#diagrams/nclex-diag-01",
+      "title": "NGN 6-Step Clinical Judgment & Delegation Scope Filter",
+      "caption": "Visual decision workflow pairing NCSBN Clinical Judgment steps (Recognize -> Evaluate) with RN/LPN/UAP delegation boundaries.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "15",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "NGN Clinical Judgment Loop & Scope Boundary (RN vs LPN vs UAP)"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0e7ff",
+              "height": "54",
+              "rx": "8",
+              "stroke": "#4338ca",
+              "width": "105",
+              "x": "20",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e1b4b",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "72",
+              "y": "72"
+            },
+            "text": "1. Recognize"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "72",
+              "y": "88"
+            },
+            "text": "Cues & Vitals"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0e7ff",
+              "height": "54",
+              "rx": "8",
+              "stroke": "#4338ca",
+              "width": "105",
+              "x": "135",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e1b4b",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "2. Analyze"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "88"
+            },
+            "text": "Link Risks"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "54",
+              "rx": "8",
+              "stroke": "#b45309",
+              "width": "105",
+              "x": "250",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "302",
+              "y": "72"
+            },
+            "text": "3. Prioritize"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "302",
+              "y": "88"
+            },
+            "text": "ABC/Unstable"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "54",
+              "rx": "8",
+              "stroke": "#15803d",
+              "width": "105",
+              "x": "365",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "417",
+              "y": "72"
+            },
+            "text": "4. Solutions"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "417",
+              "y": "88"
+            },
+            "text": "Safe Plan"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "54",
+              "rx": "8",
+              "stroke": "#15803d",
+              "width": "105",
+              "x": "480",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "532",
+              "y": "72"
+            },
+            "text": "5. Take Action"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "532",
+              "y": "88"
+            },
+            "text": "Right Scope"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f3e8ff",
+              "height": "54",
+              "rx": "8",
+              "stroke": "#7e22ce",
+              "width": "105",
+              "x": "595",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#581c87",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "647",
+              "y": "72"
+            },
+            "text": "6. Evaluate"
+          },
+          {
+            "nodeId": "vector-node-0020",
+            "type": "text",
+            "attributes": {
+              "fill": "#6b21a8",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "647",
+              "y": "88"
+            },
+            "text": "Reassess"
+          },
+          {
+            "nodeId": "vector-node-0021",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fee2e2",
+              "height": "72",
+              "rx": "8",
+              "stroke": "#b91c1c",
+              "width": "215",
+              "x": "20",
+              "y": "125"
+            }
+          },
+          {
+            "nodeId": "vector-node-0022",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "127",
+              "y": "148"
+            },
+            "text": "RN Exclusive (EAT)"
+          },
+          {
+            "nodeId": "vector-node-0023",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "127",
+              "y": "168"
+            },
+            "text": "Eval, Initial Assess, Teaching"
+          },
+          {
+            "nodeId": "vector-node-0024",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "127",
+              "y": "184"
+            },
+            "text": "Unstable, IV Push, Blood Init"
+          },
+          {
+            "nodeId": "vector-node-0025",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "height": "72",
+              "rx": "8",
+              "stroke": "#0369a1",
+              "width": "215",
+              "x": "252",
+              "y": "125"
+            }
+          },
+          {
+            "nodeId": "vector-node-0026",
+            "type": "text",
+            "attributes": {
+              "fill": "#0c4a6e",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "148"
+            },
+            "text": "LPN / VN (Stable Only)"
+          },
+          {
+            "nodeId": "vector-node-0027",
+            "type": "text",
+            "attributes": {
+              "fill": "#075985",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "168"
+            },
+            "text": "Oral/IM/SQ Meds, Sterile Dress"
+          },
+          {
+            "nodeId": "vector-node-0028",
+            "type": "text",
+            "attributes": {
+              "fill": "#075985",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "184"
+            },
+            "text": "Reinforce RN Teaching, Focused Data"
+          },
+          {
+            "nodeId": "vector-node-0029",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f1f5f9",
+              "height": "72",
+              "rx": "8",
+              "stroke": "#475569",
+              "width": "215",
+              "x": "485",
+              "y": "125"
+            }
+          },
+          {
+            "nodeId": "vector-node-0030",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "592",
+              "y": "148"
+            },
+            "text": "UAP (Standardized Tasks)"
+          },
+          {
+            "nodeId": "vector-node-0031",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "592",
+              "y": "168"
+            },
+            "text": "Stable Vitals, Hygiene, I&O"
+          },
+          {
+            "nodeId": "vector-node-0032",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "592",
+              "y": "184"
+            },
+            "text": "Ambulation, Non-Dysphagic Feeds"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "NGN Clinical Judgment Loop & Scope Boundary (RN vs LPN vs UAP)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "1. Recognize"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Cues & Vitals"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0007",
+          "text": "2. Analyze"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "Link Risks"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0010",
+          "text": "3. Prioritize"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0011",
+          "text": "ABC/Unstable"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0013",
+          "text": "4. Solutions"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0014",
+          "text": "Safe Plan"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0016",
+          "text": "5. Take Action"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0017",
+          "text": "Right Scope"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0019",
+          "text": "6. Evaluate"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0020",
+          "text": "Reassess"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0022",
+          "text": "RN Exclusive (EAT)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0023",
+          "text": "Eval, Initial Assess, Teaching"
+        },
+        {
+          "order": 16,
+          "nodeId": "vector-node-0024",
+          "text": "Unstable, IV Push, Blood Init"
+        },
+        {
+          "order": 17,
+          "nodeId": "vector-node-0026",
+          "text": "LPN / VN (Stable Only)"
+        },
+        {
+          "order": 18,
+          "nodeId": "vector-node-0027",
+          "text": "Oral/IM/SQ Meds, Sterile Dress"
+        },
+        {
+          "order": 19,
+          "nodeId": "vector-node-0028",
+          "text": "Reinforce RN Teaching, Focused Data"
+        },
+        {
+          "order": 20,
+          "nodeId": "vector-node-0030",
+          "text": "UAP (Standardized Tasks)"
+        },
+        {
+          "order": 21,
+          "nodeId": "vector-node-0031",
+          "text": "Stable Vitals, Hygiene, I&O"
+        },
+        {
+          "order": 22,
+          "nodeId": "vector-node-0032",
+          "text": "Ambulation, Non-Dysphagic Feeds"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "NGN 6-Step Clinical Judgment & Delegation Scope Filter",
+        "caption": "Visual decision workflow pairing NCSBN Clinical Judgment steps (Recognize -> Evaluate) with RN/LPN/UAP delegation boundaries.",
+        "description": "",
+        "orderedLabels": [
+          "NGN Clinical Judgment Loop & Scope Boundary (RN vs LPN vs UAP)",
+          "1. Recognize",
+          "Cues & Vitals",
+          "2. Analyze",
+          "Link Risks",
+          "3. Prioritize",
+          "ABC/Unstable",
+          "4. Solutions",
+          "Safe Plan",
+          "5. Take Action",
+          "Right Scope",
+          "6. Evaluate",
+          "Reassess",
+          "RN Exclusive (EAT)",
+          "Eval, Initial Assess, Teaching",
+          "Unstable, IV Push, Blood Init",
+          "LPN / VN (Stable Only)",
+          "Oral/IM/SQ Meds, Sterile Dress",
+          "Reinforce RN Teaching, Focused Data",
+          "UAP (Standardized Tasks)",
+          "Stable Vitals, Hygiene, I&O",
+          "Ambulation, Non-Dysphagic Feeds"
+        ],
+        "orderedText": "Title: NGN 6-Step Clinical Judgment & Delegation Scope Filter\n\nCaption: Visual decision workflow pairing NCSBN Clinical Judgment steps (Recognize -> Evaluate) with RN/LPN/UAP delegation boundaries.\n\nDiagram labels in source reading order:\n1. NGN Clinical Judgment Loop & Scope Boundary (RN vs LPN vs UAP)\n2. 1. Recognize\n3. Cues & Vitals\n4. 2. Analyze\n5. Link Risks\n6. 3. Prioritize\n7. ABC/Unstable\n8. 4. Solutions\n9. Safe Plan\n10. 5. Take Action\n11. Right Scope\n12. 6. Evaluate\n13. Reassess\n14. RN Exclusive (EAT)\n15. Eval, Initial Assess, Teaching\n16. Unstable, IV Push, Blood Init\n17. LPN / VN (Stable Only)\n18. Oral/IM/SQ Meds, Sterile Dress\n19. Reinforce RN Teaching, Focused Data\n20. UAP (Standardized Tasks)\n21. Stable Vitals, Hygiene, I&O\n22. Ambulation, Non-Dysphagic Feeds"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "be56b820dc3d68dbc2cf07f7be58c2b42ce6688d5915632ae8721761c5ebf801",
+        "legacyMetadata": "910646e33d988b112814e9823772d39b2b4f2aa8554e19c411f5d917f5bf5932",
+        "nativeVector": "a3712fc01ef70f2c3603541039a1bab1d6c02f87314aa3688762d11b23a35f2d",
+        "orderedLabels": "76159038db6500c08cc2dbfcb1176a8e76b1bf0cc10f501d6b03d6084b1e53d0",
+        "completeTextAlternative": "7248beb652fff5a0952fc70c9c9f54648654b7dea7e855e0f5106c8501356719"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 32,
+        "projectedNodes": 32,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nclex-diag-02",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nclex-dp-02"
+      ],
+      "legacySource": "test_prep/nclex_rn_foundation_pilot_learning_library.json#diagrams/nclex-diag-02",
+      "title": "CDC Isolation Precautions Matrix & PPE Donning/Doffing Order",
+      "caption": "Reference map comparing Airborne, Droplet, and Contact barriers alongside exact PPE donning and doffing sequence.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "15",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "CDC Isolation Precautions & PPE Sequence"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fee2e2",
+              "height": "82",
+              "rx": "8",
+              "stroke": "#b91c1c",
+              "width": "215",
+              "x": "20",
+              "y": "45"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "127",
+              "y": "66"
+            },
+            "text": "AIRBORNE (MTV)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "127",
+              "y": "85"
+            },
+            "text": "Measles, TB, Varicella"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "127",
+              "y": "102"
+            },
+            "text": "Neg-Pressure AIIR + N95"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "127",
+              "y": "118"
+            },
+            "text": "Door Closed; Client Mask Transp"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "82",
+              "rx": "8",
+              "stroke": "#b45309",
+              "width": "215",
+              "x": "252",
+              "y": "45"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "66"
+            },
+            "text": "DROPLET (3-Foot Zone)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "85"
+            },
+            "text": "Flu, Pertussis, Meningitis, Mumps"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "102"
+            },
+            "text": "Surgical Mask + Private/Cohort"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "118"
+            },
+            "text": "Eye Shield if Splash Risk"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "82",
+              "rx": "8",
+              "stroke": "#15803d",
+              "width": "215",
+              "x": "485",
+              "y": "45"
+            }
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "592",
+              "y": "66"
+            },
+            "text": "CONTACT (+ SPORES)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "592",
+              "y": "85"
+            },
+            "text": "MRSA, VRE, RSV, C. difficile"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "592",
+              "y": "102"
+            },
+            "text": "Gown + Gloves + Dedicated Gear"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "592",
+              "y": "118"
+            },
+            "text": "C. diff = SOAP & WATER ONLY"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0e7ff",
+              "height": "60",
+              "rx": "8",
+              "stroke": "#4338ca",
+              "width": "330",
+              "x": "20",
+              "y": "142"
+            }
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e1b4b",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "185",
+              "y": "164"
+            },
+            "text": "DON (Put On): Gown -> Mask -> Goggles -> Gloves"
+          },
+          {
+            "nodeId": "vector-node-0020",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "185",
+              "y": "185"
+            },
+            "text": "Perform hand hygiene before donning PPE"
+          },
+          {
+            "nodeId": "vector-node-0021",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f3e8ff",
+              "height": "60",
+              "rx": "8",
+              "stroke": "#7e22ce",
+              "width": "330",
+              "x": "370",
+              "y": "142"
+            }
+          },
+          {
+            "nodeId": "vector-node-0022",
+            "type": "text",
+            "attributes": {
+              "fill": "#581c87",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "535",
+              "y": "164"
+            },
+            "text": "DOFF (Take Off): Gloves -> Goggles -> Gown -> Mask"
+          },
+          {
+            "nodeId": "vector-node-0023",
+            "type": "text",
+            "attributes": {
+              "fill": "#6b21a8",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "535",
+              "y": "185"
+            },
+            "text": "Remove N95 outside closed room; wash hands"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "CDC Isolation Precautions & PPE Sequence"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "AIRBORNE (MTV)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Measles, TB, Varicella"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Neg-Pressure AIIR + N95"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Door Closed; Client Mask Transp"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "DROPLET (3-Foot Zone)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Flu, Pertussis, Meningitis, Mumps"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Surgical Mask + Private/Cohort"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Eye Shield if Splash Risk"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "CONTACT (+ SPORES)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "MRSA, VRE, RSV, C. difficile"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Gown + Gloves + Dedicated Gear"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0017",
+          "text": "C. diff = SOAP & WATER ONLY"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0019",
+          "text": "DON (Put On): Gown -> Mask -> Goggles -> Gloves"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0020",
+          "text": "Perform hand hygiene before donning PPE"
+        },
+        {
+          "order": 16,
+          "nodeId": "vector-node-0022",
+          "text": "DOFF (Take Off): Gloves -> Goggles -> Gown -> Mask"
+        },
+        {
+          "order": 17,
+          "nodeId": "vector-node-0023",
+          "text": "Remove N95 outside closed room; wash hands"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "CDC Isolation Precautions Matrix & PPE Donning/Doffing Order",
+        "caption": "Reference map comparing Airborne, Droplet, and Contact barriers alongside exact PPE donning and doffing sequence.",
+        "description": "",
+        "orderedLabels": [
+          "CDC Isolation Precautions & PPE Sequence",
+          "AIRBORNE (MTV)",
+          "Measles, TB, Varicella",
+          "Neg-Pressure AIIR + N95",
+          "Door Closed; Client Mask Transp",
+          "DROPLET (3-Foot Zone)",
+          "Flu, Pertussis, Meningitis, Mumps",
+          "Surgical Mask + Private/Cohort",
+          "Eye Shield if Splash Risk",
+          "CONTACT (+ SPORES)",
+          "MRSA, VRE, RSV, C. difficile",
+          "Gown + Gloves + Dedicated Gear",
+          "C. diff = SOAP & WATER ONLY",
+          "DON (Put On): Gown -> Mask -> Goggles -> Gloves",
+          "Perform hand hygiene before donning PPE",
+          "DOFF (Take Off): Gloves -> Goggles -> Gown -> Mask",
+          "Remove N95 outside closed room; wash hands"
+        ],
+        "orderedText": "Title: CDC Isolation Precautions Matrix & PPE Donning/Doffing Order\n\nCaption: Reference map comparing Airborne, Droplet, and Contact barriers alongside exact PPE donning and doffing sequence.\n\nDiagram labels in source reading order:\n1. CDC Isolation Precautions & PPE Sequence\n2. AIRBORNE (MTV)\n3. Measles, TB, Varicella\n4. Neg-Pressure AIIR + N95\n5. Door Closed; Client Mask Transp\n6. DROPLET (3-Foot Zone)\n7. Flu, Pertussis, Meningitis, Mumps\n8. Surgical Mask + Private/Cohort\n9. Eye Shield if Splash Risk\n10. CONTACT (+ SPORES)\n11. MRSA, VRE, RSV, C. difficile\n12. Gown + Gloves + Dedicated Gear\n13. C. diff = SOAP & WATER ONLY\n14. DON (Put On): Gown -> Mask -> Goggles -> Gloves\n15. Perform hand hygiene before donning PPE\n16. DOFF (Take Off): Gloves -> Goggles -> Gown -> Mask\n17. Remove N95 outside closed room; wash hands"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "9285915eb34c208fb025c048d46356c97bedfe6df7be18435b322b0f0ea09dad",
+        "legacyMetadata": "c7610fb25d955fb18fd71da0bf6020360f6753967914d5afbc91d3846cd90983",
+        "nativeVector": "b0b5e3c05f18a675356db3cdab7d806c5bbd6f56c2998e63a8c235a9cd0e49ac",
+        "orderedLabels": "0d60bf73125d9f5658587e8b33b4580be2b3bae44f8f165ae22d284880bc2321",
+        "completeTextAlternative": "4fd818e9bc87ad7179a423e81003e57f5e79017d6d26ce169dc56c62b710b5b5"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 23,
+        "projectedNodes": 23,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nclex-diag-03",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nclex-dp-03"
+      ],
+      "legacySource": "test_prep/nclex_rn_foundation_pilot_learning_library.json#diagrams/nclex-diag-03",
+      "title": "Intrapartum VEAL CHOP & Maternal-Newborn Safety Map",
+      "caption": "Quick-scan fetal heart rate interpretation matrix paired with late-deceleration rescue and newborn Apgar scoring.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "15",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "VEAL CHOP Fetal Heart Rate & Maternal-Newborn Safety"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "75",
+              "rx": "8",
+              "stroke": "#b45309",
+              "width": "160",
+              "x": "20",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "100",
+              "y": "70"
+            },
+            "text": "V = Variable"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "100",
+              "y": "88"
+            },
+            "text": "C = Cord Compression"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "100",
+              "y": "106"
+            },
+            "text": "Reposition Mom First"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "75",
+              "rx": "8",
+              "stroke": "#15803d",
+              "width": "160",
+              "x": "193",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "273",
+              "y": "70"
+            },
+            "text": "E = Early Decel"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "273",
+              "y": "88"
+            },
+            "text": "H = Head Compression"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "273",
+              "y": "106"
+            },
+            "text": "Benign: Monitor"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "height": "75",
+              "rx": "8",
+              "stroke": "#0369a1",
+              "width": "160",
+              "x": "366",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#0c4a6e",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "446",
+              "y": "70"
+            },
+            "text": "A = Accelerations"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#075985",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "446",
+              "y": "88"
+            },
+            "text": "O = Okay / Reassuring"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#075985",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "446",
+              "y": "106"
+            },
+            "text": "Intact Oxygenation"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fee2e2",
+              "height": "75",
+              "rx": "8",
+              "stroke": "#b91c1c",
+              "width": "161",
+              "x": "539",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "619",
+              "y": "70"
+            },
+            "text": "L = Late Decel"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "619",
+              "y": "88"
+            },
+            "text": "P = Placental Insuffic."
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "619",
+              "y": "106"
+            },
+            "text": "STOP Oxytocin + LION"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0e7ff",
+              "height": "62",
+              "rx": "8",
+              "stroke": "#4338ca",
+              "width": "680",
+              "x": "20",
+              "y": "140"
+            }
+          },
+          {
+            "nodeId": "vector-node-0020",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e1b4b",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "164"
+            },
+            "text": "Key Maternal-Newborn Anchors: Previa = NO Vaginal Exam | MgSO4 Antidote = Calcium Gluconate"
+          },
+          {
+            "nodeId": "vector-node-0021",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "185"
+            },
+            "text": "Apgar (1 & 5 min): Appearance, Pulse, Grimace, Activity, Respirations (7-10 Routine | 4-6 Stimulate | 0-3 Resuscitate)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "VEAL CHOP Fetal Heart Rate & Maternal-Newborn Safety"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "V = Variable"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "C = Cord Compression"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Reposition Mom First"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "E = Early Decel"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "H = Head Compression"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Benign: Monitor"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0012",
+          "text": "A = Accelerations"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0013",
+          "text": "O = Okay / Reassuring"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "Intact Oxygenation"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0016",
+          "text": "L = Late Decel"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0017",
+          "text": "P = Placental Insuffic."
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0018",
+          "text": "STOP Oxytocin + LION"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0020",
+          "text": "Key Maternal-Newborn Anchors: Previa = NO Vaginal Exam | MgSO4 Antidote = Calcium Gluconate"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0021",
+          "text": "Apgar (1 & 5 min): Appearance, Pulse, Grimace, Activity, Respirations (7-10 Routine | 4-6 Stimulate | 0-3 Resuscitate)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Intrapartum VEAL CHOP & Maternal-Newborn Safety Map",
+        "caption": "Quick-scan fetal heart rate interpretation matrix paired with late-deceleration rescue and newborn Apgar scoring.",
+        "description": "",
+        "orderedLabels": [
+          "VEAL CHOP Fetal Heart Rate & Maternal-Newborn Safety",
+          "V = Variable",
+          "C = Cord Compression",
+          "Reposition Mom First",
+          "E = Early Decel",
+          "H = Head Compression",
+          "Benign: Monitor",
+          "A = Accelerations",
+          "O = Okay / Reassuring",
+          "Intact Oxygenation",
+          "L = Late Decel",
+          "P = Placental Insuffic.",
+          "STOP Oxytocin + LION",
+          "Key Maternal-Newborn Anchors: Previa = NO Vaginal Exam | MgSO4 Antidote = Calcium Gluconate",
+          "Apgar (1 & 5 min): Appearance, Pulse, Grimace, Activity, Respirations (7-10 Routine | 4-6 Stimulate | 0-3 Resuscitate)"
+        ],
+        "orderedText": "Title: Intrapartum VEAL CHOP & Maternal-Newborn Safety Map\n\nCaption: Quick-scan fetal heart rate interpretation matrix paired with late-deceleration rescue and newborn Apgar scoring.\n\nDiagram labels in source reading order:\n1. VEAL CHOP Fetal Heart Rate & Maternal-Newborn Safety\n2. V = Variable\n3. C = Cord Compression\n4. Reposition Mom First\n5. E = Early Decel\n6. H = Head Compression\n7. Benign: Monitor\n8. A = Accelerations\n9. O = Okay / Reassuring\n10. Intact Oxygenation\n11. L = Late Decel\n12. P = Placental Insuffic.\n13. STOP Oxytocin + LION\n14. Key Maternal-Newborn Anchors: Previa = NO Vaginal Exam | MgSO4 Antidote = Calcium Gluconate\n15. Apgar (1 & 5 min): Appearance, Pulse, Grimace, Activity, Respirations (7-10 Routine | 4-6 Stimulate | 0-3 Resuscitate)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "301468239f36254de52b8d91dc052a1d7d2a122ba1b071a077b740aaac6f4611",
+        "legacyMetadata": "b37c2a8ba03a8a7294f65c380a4fef493dc64511fdc8fb36ab4983a44b0fcac7",
+        "nativeVector": "361ce57b780a10cd4e4c10d78911d710f9b09c4c1051f7af8df0f4cc917cbc65",
+        "orderedLabels": "cb1a8c4c2496a509c22d2619c3a20fe11bd2cf2f74c7eb31e1928e04fcc8ea5d",
+        "completeTextAlternative": "f6ce773bcc3570df2eaa07bc3f03ad535b36284b35fef355839769e1399edfc7"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 21,
+        "projectedNodes": 21,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nclex-diag-04",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nclex-dp-04"
+      ],
+      "legacySource": "test_prep/nclex_rn_foundation_pilot_learning_library.json#diagrams/nclex-diag-04",
+      "title": "Psychiatric Safety & High-Alert Psychopharmacology Guardrails",
+      "caption": "Comparison of suicide/withdrawal rescue steps and lethal drug toxicities (Lithium, MAOIs, SSRIs, Clozapine, NMS).",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "15",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Psychosocial Safety & Psychopharmacology Red Flags"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fee2e2",
+              "height": "76",
+              "rx": "8",
+              "stroke": "#b91c1c",
+              "width": "160",
+              "x": "20",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "100",
+              "y": "68"
+            },
+            "text": "Lithium (0.6-1.2)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "100",
+              "y": "86"
+            },
+            "text": "Toxic > 1.5 mEq/L"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "100",
+              "y": "102"
+            },
+            "text": "Keep Na+/Fluids Steady"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "100",
+              "y": "116"
+            },
+            "text": "NO NSAIDs/Thiazides"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "76",
+              "rx": "8",
+              "stroke": "#b45309",
+              "width": "160",
+              "x": "193",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "273",
+              "y": "68"
+            },
+            "text": "MAOI (Phenelzine)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "273",
+              "y": "86"
+            },
+            "text": "NO Tyramine Foods"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "273",
+              "y": "102"
+            },
+            "text": "(Aged Cheese, Salami)"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "273",
+              "y": "116"
+            },
+            "text": "Risk: HTN Crisis"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0e7ff",
+              "height": "76",
+              "rx": "8",
+              "stroke": "#4338ca",
+              "width": "160",
+              "x": "366",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e1b4b",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "446",
+              "y": "68"
+            },
+            "text": "SSRI vs NMS"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "446",
+              "y": "86"
+            },
+            "text": "SSRI: Clonus/Hyperref"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "446",
+              "y": "102"
+            },
+            "text": "NMS: Lead-Pipe + Fever"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "446",
+              "y": "116"
+            },
+            "text": "Stop Drug + Dantrolene"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f3e8ff",
+              "height": "76",
+              "rx": "8",
+              "stroke": "#7e22ce",
+              "width": "161",
+              "x": "539",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#581c87",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "619",
+              "y": "68"
+            },
+            "text": "Clozapine Safety"
+          },
+          {
+            "nodeId": "vector-node-0020",
+            "type": "text",
+            "attributes": {
+              "fill": "#6b21a8",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "619",
+              "y": "86"
+            },
+            "text": "Agranulocytosis Risk"
+          },
+          {
+            "nodeId": "vector-node-0021",
+            "type": "text",
+            "attributes": {
+              "fill": "#6b21a8",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "619",
+              "y": "102"
+            },
+            "text": "Monitor Weekly ANC"
+          },
+          {
+            "nodeId": "vector-node-0022",
+            "type": "text",
+            "attributes": {
+              "fill": "#6b21a8",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "619",
+              "y": "116"
+            },
+            "text": "Report Fever/Sore Thr"
+          },
+          {
+            "nodeId": "vector-node-0023",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "62",
+              "rx": "8",
+              "stroke": "#15803d",
+              "width": "680",
+              "x": "20",
+              "y": "140"
+            }
+          },
+          {
+            "nodeId": "vector-node-0024",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "164"
+            },
+            "text": "Alcohol Withdrawal: CIWA-Ar Benzos + Thiamine BEFORE Dextrose | Opioid Overdose: Airway + Naloxone"
+          },
+          {
+            "nodeId": "vector-node-0025",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "185"
+            },
+            "text": "Suicide Safety: Direct Plan Query + Continuous 1:1 Observation + Remove Ligatures (Never rely solely on contracts)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Psychosocial Safety & Psychopharmacology Red Flags"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Lithium (0.6-1.2)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Toxic > 1.5 mEq/L"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Keep Na+/Fluids Steady"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "NO NSAIDs/Thiazides"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "MAOI (Phenelzine)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "NO Tyramine Foods"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "(Aged Cheese, Salami)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Risk: HTN Crisis"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "SSRI vs NMS"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "SSRI: Clonus/Hyperref"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "NMS: Lead-Pipe + Fever"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0017",
+          "text": "Stop Drug + Dantrolene"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0019",
+          "text": "Clozapine Safety"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0020",
+          "text": "Agranulocytosis Risk"
+        },
+        {
+          "order": 16,
+          "nodeId": "vector-node-0021",
+          "text": "Monitor Weekly ANC"
+        },
+        {
+          "order": 17,
+          "nodeId": "vector-node-0022",
+          "text": "Report Fever/Sore Thr"
+        },
+        {
+          "order": 18,
+          "nodeId": "vector-node-0024",
+          "text": "Alcohol Withdrawal: CIWA-Ar Benzos + Thiamine BEFORE Dextrose | Opioid Overdose: Airway + Naloxone"
+        },
+        {
+          "order": 19,
+          "nodeId": "vector-node-0025",
+          "text": "Suicide Safety: Direct Plan Query + Continuous 1:1 Observation + Remove Ligatures (Never rely solely on contracts)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Psychiatric Safety & High-Alert Psychopharmacology Guardrails",
+        "caption": "Comparison of suicide/withdrawal rescue steps and lethal drug toxicities (Lithium, MAOIs, SSRIs, Clozapine, NMS).",
+        "description": "",
+        "orderedLabels": [
+          "Psychosocial Safety & Psychopharmacology Red Flags",
+          "Lithium (0.6-1.2)",
+          "Toxic > 1.5 mEq/L",
+          "Keep Na+/Fluids Steady",
+          "NO NSAIDs/Thiazides",
+          "MAOI (Phenelzine)",
+          "NO Tyramine Foods",
+          "(Aged Cheese, Salami)",
+          "Risk: HTN Crisis",
+          "SSRI vs NMS",
+          "SSRI: Clonus/Hyperref",
+          "NMS: Lead-Pipe + Fever",
+          "Stop Drug + Dantrolene",
+          "Clozapine Safety",
+          "Agranulocytosis Risk",
+          "Monitor Weekly ANC",
+          "Report Fever/Sore Thr",
+          "Alcohol Withdrawal: CIWA-Ar Benzos + Thiamine BEFORE Dextrose | Opioid Overdose: Airway + Naloxone",
+          "Suicide Safety: Direct Plan Query + Continuous 1:1 Observation + Remove Ligatures (Never rely solely on contracts)"
+        ],
+        "orderedText": "Title: Psychiatric Safety & High-Alert Psychopharmacology Guardrails\n\nCaption: Comparison of suicide/withdrawal rescue steps and lethal drug toxicities (Lithium, MAOIs, SSRIs, Clozapine, NMS).\n\nDiagram labels in source reading order:\n1. Psychosocial Safety & Psychopharmacology Red Flags\n2. Lithium (0.6-1.2)\n3. Toxic > 1.5 mEq/L\n4. Keep Na+/Fluids Steady\n5. NO NSAIDs/Thiazides\n6. MAOI (Phenelzine)\n7. NO Tyramine Foods\n8. (Aged Cheese, Salami)\n9. Risk: HTN Crisis\n10. SSRI vs NMS\n11. SSRI: Clonus/Hyperref\n12. NMS: Lead-Pipe + Fever\n13. Stop Drug + Dantrolene\n14. Clozapine Safety\n15. Agranulocytosis Risk\n16. Monitor Weekly ANC\n17. Report Fever/Sore Thr\n18. Alcohol Withdrawal: CIWA-Ar Benzos + Thiamine BEFORE Dextrose | Opioid Overdose: Airway + Naloxone\n19. Suicide Safety: Direct Plan Query + Continuous 1:1 Observation + Remove Ligatures (Never rely solely on contracts)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "58b85d1a80ade33c212fe432adb36cce2c299a7b069e8df964202bff40ea36d0",
+        "legacyMetadata": "74f74e713663ad0543c30553dc73b55877dfc7ccdc29092757cfa0915f4580e2",
+        "nativeVector": "173d45904879dd143c97942f8706fb4f4700e1ff4857c1c000597839a2dba848",
+        "orderedLabels": "1cab966ca8c2ecdf128c1f18dd7ab99366c785e7e89e71f381520b76f9129c0c",
+        "completeTextAlternative": "05c5ea48df7b1ca052d2f321ecf4f411ab61d3fa8e76efaab57c92ea7106ac5c"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 25,
+        "projectedNodes": 25,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nclex-diag-05",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nclex-dp-05"
+      ],
+      "legacySource": "test_prep/nclex_rn_foundation_pilot_learning_library.json#diagrams/nclex-diag-05",
+      "title": "Pharmacology Antidotes, Infusion Formulas & Transfusion Rescue",
+      "caption": "Consolidated clinical math, high-alert reversal pairings, and transfusion/TPN safety steps.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "15",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Clinical Dosage Formulas, Antidotes & Parenteral Rescue"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "height": "80",
+              "rx": "8",
+              "stroke": "#0369a1",
+              "width": "330",
+              "x": "20",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#0c4a6e",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "185",
+              "y": "68"
+            },
+            "text": "Core Quantitative Formulas"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#075985",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "185",
+              "y": "88"
+            },
+            "text": "Drip: gtt/min = (mL * DropFactor) / Minutes"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#075985",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "185",
+              "y": "104"
+            },
+            "text": "Vasoactive: mL/hr = (mcg/kg/min * kg * 60) / (mcg/mL)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#075985",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "185",
+              "y": "120"
+            },
+            "text": "Parkland: 4 mL * kg * %TBSA (50% first 8 hr from burn)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fee2e2",
+              "height": "80",
+              "rx": "8",
+              "stroke": "#b91c1c",
+              "width": "330",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "535",
+              "y": "68"
+            },
+            "text": "High-Alert Antidote Pairings"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "535",
+              "y": "88"
+            },
+            "text": "Warfarin (INR) -> Vit K | Heparin (aPTT) -> Protamine"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "535",
+              "y": "104"
+            },
+            "text": "Opioids -> Naloxone | Benzos -> Flumazenil"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "535",
+              "y": "120"
+            },
+            "text": "Acetaminophen -> N-Acetylcysteine | MgSO4 -> Ca Gluc"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "60",
+              "rx": "8",
+              "stroke": "#b45309",
+              "width": "680",
+              "x": "20",
+              "y": "142"
+            }
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "164"
+            },
+            "text": "Transfusion Reaction: STOP Blood -> Disconnect Tubing -> NEW 0.9% NS Line -> Vitals & Notify"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "185"
+            },
+            "text": "CVC Air Embolism: Clamp + Left-Lateral Trendelenburg | TPN Bag Delayed: Infuse D10W | NEVER IV Push KCl"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Clinical Dosage Formulas, Antidotes & Parenteral Rescue"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Core Quantitative Formulas"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Drip: gtt/min = (mL * DropFactor) / Minutes"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Vasoactive: mL/hr = (mcg/kg/min * kg * 60) / (mcg/mL)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Parkland: 4 mL * kg * %TBSA (50% first 8 hr from burn)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "High-Alert Antidote Pairings"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Warfarin (INR) -> Vit K | Heparin (aPTT) -> Protamine"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Opioids -> Naloxone | Benzos -> Flumazenil"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Acetaminophen -> N-Acetylcysteine | MgSO4 -> Ca Gluc"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "Transfusion Reaction: STOP Blood -> Disconnect Tubing -> NEW 0.9% NS Line -> Vitals & Notify"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "CVC Air Embolism: Clamp + Left-Lateral Trendelenburg | TPN Bag Delayed: Infuse D10W | NEVER IV Push KCl"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Pharmacology Antidotes, Infusion Formulas & Transfusion Rescue",
+        "caption": "Consolidated clinical math, high-alert reversal pairings, and transfusion/TPN safety steps.",
+        "description": "",
+        "orderedLabels": [
+          "Clinical Dosage Formulas, Antidotes & Parenteral Rescue",
+          "Core Quantitative Formulas",
+          "Drip: gtt/min = (mL * DropFactor) / Minutes",
+          "Vasoactive: mL/hr = (mcg/kg/min * kg * 60) / (mcg/mL)",
+          "Parkland: 4 mL * kg * %TBSA (50% first 8 hr from burn)",
+          "High-Alert Antidote Pairings",
+          "Warfarin (INR) -> Vit K | Heparin (aPTT) -> Protamine",
+          "Opioids -> Naloxone | Benzos -> Flumazenil",
+          "Acetaminophen -> N-Acetylcysteine | MgSO4 -> Ca Gluc",
+          "Transfusion Reaction: STOP Blood -> Disconnect Tubing -> NEW 0.9% NS Line -> Vitals & Notify",
+          "CVC Air Embolism: Clamp + Left-Lateral Trendelenburg | TPN Bag Delayed: Infuse D10W | NEVER IV Push KCl"
+        ],
+        "orderedText": "Title: Pharmacology Antidotes, Infusion Formulas & Transfusion Rescue\n\nCaption: Consolidated clinical math, high-alert reversal pairings, and transfusion/TPN safety steps.\n\nDiagram labels in source reading order:\n1. Clinical Dosage Formulas, Antidotes & Parenteral Rescue\n2. Core Quantitative Formulas\n3. Drip: gtt/min = (mL * DropFactor) / Minutes\n4. Vasoactive: mL/hr = (mcg/kg/min * kg * 60) / (mcg/mL)\n5. Parkland: 4 mL * kg * %TBSA (50% first 8 hr from burn)\n6. High-Alert Antidote Pairings\n7. Warfarin (INR) -> Vit K | Heparin (aPTT) -> Protamine\n8. Opioids -> Naloxone | Benzos -> Flumazenil\n9. Acetaminophen -> N-Acetylcysteine | MgSO4 -> Ca Gluc\n10. Transfusion Reaction: STOP Blood -> Disconnect Tubing -> NEW 0.9% NS Line -> Vitals & Notify\n11. CVC Air Embolism: Clamp + Left-Lateral Trendelenburg | TPN Bag Delayed: Infuse D10W | NEVER IV Push KCl"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "f983eff0732f235998a7fa9303a1fd1205ac33f8d1fa33bea4bfbbdd078ee950",
+        "legacyMetadata": "85a9d0b5833991c8bf6d2540fa656c856a1be3142912c79b02d1aef3d8aea7a2",
+        "nativeVector": "f4427b019a59767896c4d09a524119efde9dc75bce778b49334bffc34f0f5ac3",
+        "orderedLabels": "c6d6acebdf32fb9e608c19ed8774bb0d70c9997b9f1a8383db9a6217731c754b",
+        "completeTextAlternative": "4eadc35fd5bca9f150809d37d91c280aebd0e632e0cc1539ca8b93be6c53610a"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 15,
+        "projectedNodes": 15,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nclex-diag-06",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nclex-dp-06"
+      ],
+      "legacySource": "test_prep/nclex_rn_foundation_pilot_learning_library.json#diagrams/nclex-diag-06",
+      "title": "Critical Care Deterioration: ABG ROME, MAP, DKA & Stroke/ICP",
+      "caption": "Rapid critical-care stabilization guide linking acid-base compensation, MAP >= 65, sepsis bundle, DKA order, and ICP/GCS cutoffs.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "15",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Acute Physiological Adaptation & Critical Care Triggers"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0e7ff",
+              "height": "78",
+              "rx": "8",
+              "stroke": "#4338ca",
+              "width": "215",
+              "x": "20",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e1b4b",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "127",
+              "y": "68"
+            },
+            "text": "ABG ROME & Labs"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "127",
+              "y": "86"
+            },
+            "text": "pH 7.35-7.45 | CO2 35-45"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "127",
+              "y": "102"
+            },
+            "text": "HCO3 22-26 | AG = Na-(Cl+HCO3)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "127",
+              "y": "118"
+            },
+            "text": "High K+ -> Ca Gluc FIRST"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fee2e2",
+              "height": "78",
+              "rx": "8",
+              "stroke": "#b91c1c",
+              "width": "215",
+              "x": "252",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "68"
+            },
+            "text": "Sepsis & Hemodynamics"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "86"
+            },
+            "text": "MAP = (SBP + 2*DBP)/3 >= 65"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "102"
+            },
+            "text": "Cultures -> Abx -> 30 mL/kg"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "118"
+            },
+            "text": "VF/pVT: Defib | Asystole: CPR"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "78",
+              "rx": "8",
+              "stroke": "#15803d",
+              "width": "215",
+              "x": "485",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "592",
+              "y": "68"
+            },
+            "text": "DKA, Stroke & Neuro"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "592",
+              "y": "86"
+            },
+            "text": "DKA: 0.9% NS -> K+ Check -> Ins"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "592",
+              "y": "102"
+            },
+            "text": "Stroke: STAT Non-Contrast CT"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "592",
+              "y": "118"
+            },
+            "text": "GCS <= 8: Intubate Airway"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f3e8ff",
+              "height": "60",
+              "rx": "8",
+              "stroke": "#7e22ce",
+              "width": "680",
+              "x": "20",
+              "y": "142"
+            }
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#581c87",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "164"
+            },
+            "text": "Increased ICP: Earliest Sign = Subtle LOC Change | Late = Cushing Triad (Wide Pulse Pressure, Bradycardia, Irreg Resp)"
+          },
+          {
+            "nodeId": "vector-node-0020",
+            "type": "text",
+            "attributes": {
+              "fill": "#6b21a8",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "185"
+            },
+            "text": "Burns: Hoarseness/Soot -> Early Intubation | Target Adult Urine Output >= 0.5 mL/kg/hr"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Acute Physiological Adaptation & Critical Care Triggers"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "ABG ROME & Labs"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "pH 7.35-7.45 | CO2 35-45"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "HCO3 22-26 | AG = Na-(Cl+HCO3)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "High K+ -> Ca Gluc FIRST"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "Sepsis & Hemodynamics"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "MAP = (SBP + 2*DBP)/3 >= 65"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Cultures -> Abx -> 30 mL/kg"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "VF/pVT: Defib | Asystole: CPR"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "DKA, Stroke & Neuro"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "DKA: 0.9% NS -> K+ Check -> Ins"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Stroke: STAT Non-Contrast CT"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0017",
+          "text": "GCS <= 8: Intubate Airway"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0019",
+          "text": "Increased ICP: Earliest Sign = Subtle LOC Change | Late = Cushing Triad (Wide Pulse Pressure, Bradycardia, Irreg Resp)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0020",
+          "text": "Burns: Hoarseness/Soot -> Early Intubation | Target Adult Urine Output >= 0.5 mL/kg/hr"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Critical Care Deterioration: ABG ROME, MAP, DKA & Stroke/ICP",
+        "caption": "Rapid critical-care stabilization guide linking acid-base compensation, MAP >= 65, sepsis bundle, DKA order, and ICP/GCS cutoffs.",
+        "description": "",
+        "orderedLabels": [
+          "Acute Physiological Adaptation & Critical Care Triggers",
+          "ABG ROME & Labs",
+          "pH 7.35-7.45 | CO2 35-45",
+          "HCO3 22-26 | AG = Na-(Cl+HCO3)",
+          "High K+ -> Ca Gluc FIRST",
+          "Sepsis & Hemodynamics",
+          "MAP = (SBP + 2*DBP)/3 >= 65",
+          "Cultures -> Abx -> 30 mL/kg",
+          "VF/pVT: Defib | Asystole: CPR",
+          "DKA, Stroke & Neuro",
+          "DKA: 0.9% NS -> K+ Check -> Ins",
+          "Stroke: STAT Non-Contrast CT",
+          "GCS <= 8: Intubate Airway",
+          "Increased ICP: Earliest Sign = Subtle LOC Change | Late = Cushing Triad (Wide Pulse Pressure, Bradycardia, Irreg Resp)",
+          "Burns: Hoarseness/Soot -> Early Intubation | Target Adult Urine Output >= 0.5 mL/kg/hr"
+        ],
+        "orderedText": "Title: Critical Care Deterioration: ABG ROME, MAP, DKA & Stroke/ICP\n\nCaption: Rapid critical-care stabilization guide linking acid-base compensation, MAP >= 65, sepsis bundle, DKA order, and ICP/GCS cutoffs.\n\nDiagram labels in source reading order:\n1. Acute Physiological Adaptation & Critical Care Triggers\n2. ABG ROME & Labs\n3. pH 7.35-7.45 | CO2 35-45\n4. HCO3 22-26 | AG = Na-(Cl+HCO3)\n5. High K+ -> Ca Gluc FIRST\n6. Sepsis & Hemodynamics\n7. MAP = (SBP + 2*DBP)/3 >= 65\n8. Cultures -> Abx -> 30 mL/kg\n9. VF/pVT: Defib | Asystole: CPR\n10. DKA, Stroke & Neuro\n11. DKA: 0.9% NS -> K+ Check -> Ins\n12. Stroke: STAT Non-Contrast CT\n13. GCS <= 8: Intubate Airway\n14. Increased ICP: Earliest Sign = Subtle LOC Change | Late = Cushing Triad (Wide Pulse Pressure, Bradycardia, Irreg Resp)\n15. Burns: Hoarseness/Soot -> Early Intubation | Target Adult Urine Output >= 0.5 mL/kg/hr"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "2c4a416825020b0ddcc6fe9f557a48da7aeb16c91529d6cac65b3df3e4d04674",
+        "legacyMetadata": "e2db9e91473153ec0387c83c65945271bde7388f4c188bac52a796bc7b274021",
+        "nativeVector": "2be1f1e2168d74d4008c43a6ff07ed1f87acf18a87a54b48bdb0f8e9244b3306",
+        "orderedLabels": "f488f6fbcb0a6b3bf9d57f2f111f67b3c63606f5d6953b2f9e30965d0034668c",
+        "completeTextAlternative": "d4d33cde380c2e7d8b06c03d503a6a01dc9c819a56bb8de7a422b7defeedf953"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 20,
+        "projectedNodes": 20,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

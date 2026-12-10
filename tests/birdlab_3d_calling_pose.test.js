@@ -22,8 +22,12 @@ function fixture() {
   const scope = {}, scene = new THREE.Scene(), poses = new Map();
   new Function('window', readFileSync('stem_lab/avian_woodland_birds.js', 'utf8'))(scope);
   const original = scope.AvianWoodlandBirds.create;
+  const made = new Set();
   scope.AvianWoodlandBirds.create = (...args) => {
     const model = original(...args), update = model.update;
+    // Only the first model of a species (the resident; spring rivals are made later).
+    if (made.has(args[1])) return model;
+    made.add(args[1]);
     model.update = pose => { poses.set(args[1], { ...pose }); update(pose); };
     return model;
   };

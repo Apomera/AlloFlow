@@ -1897,6 +1897,17 @@ const WORD_SOUNDS_STRINGS = {
     'word_sounds.probe_csv_downloaded': 'Probe results downloaded.',
     'word_sounds.voice_pack_student_export_warning': 'This file holds a child\'s voice recordings and practice history. Save it only to a school-approved location.',
     'word_sounds.voice_pack_student_export_confirm': 'Export file',
+    'word_sounds.print_popup_downloaded': 'Pop-ups were blocked — downloaded printable HTML file instead.',
+    'word_sounds.di_script_print_downloaded': 'Printing was blocked here — downloaded printable HTML file instead.',
+    'word_sounds.probe_csv_failed': 'Could not download probe CSV in this browser.',
+    'word_sounds.syllable_compound_topup_note': 'Built-in compound word for syllable blending (turn on \'Use only my words\' in Setup to skip these)',
+    'word_sounds.expand_header_controls': 'Show header controls, progress, and teacher tools',
+    'word_sounds.collapse_header_controls': 'Collapse header controls to save screen space',
+    'word_sounds.header_controls_show': 'Controls & tools',
+    'word_sounds.header_controls_hide': 'Hide controls',
+    'word_sounds.adaptive_summary_pill': 'Auto support · {{count}} recent',
+    'word_sounds.check_results': 'Word Sounds Check Results',
+    'word_sounds.app_sound_muted': 'App sound is muted. Unmute sound to hear recordings.',
 };
 
 // === WORD_FAMILY_PRESETS (originally AlloFlowANTI.txt:1494-1524) ===

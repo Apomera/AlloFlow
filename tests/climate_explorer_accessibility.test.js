@@ -46,7 +46,7 @@ describe('Climate Explorer reduced motion', () => {
     // The contract this test asserts is unchanged — one frame, no loop — and
     // the behaviour is covered end to end in
     // tests/climate_explorer_hero_motion_live.test.js.
-    expect(source).toContain('if (!heroReduced() && !cv._cePaused) requestAnimationFrame(heroDraw);');
+    expect(source).toContain('if (!heroReduced() && !cv._cePaused) cv._ceRafId = requestAnimationFrame(heroDraw);');
     expect(source, 'the captured flag must not come back').not.toContain('heroRM');
     expect(source).not.toContain('requestAnimationFrame(heroDraw);\n                requestAnimationFrame(heroDraw);');
   });

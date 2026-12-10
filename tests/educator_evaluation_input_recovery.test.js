@@ -8,7 +8,8 @@ const require = createRequire(import.meta.url);
 const React = require(resolve('desktop/web-app/node_modules/react'));
 const { createRoot } = require(resolve('desktop/web-app/node_modules/react-dom/client'));
 const { act } = React;
-const DRAFT_KEY = 'alloflow_ae_walkthrough_draft_v1';
+// 674ad195a5 renamed the draft key; the old 'alloflow_ae_walkthrough_draft_v1' is now a migrated legacy key.
+const DRAFT_KEY = 'allo_educator_evaluation_walkthrough_draft_v1';
 let api;
 let mounted;
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;

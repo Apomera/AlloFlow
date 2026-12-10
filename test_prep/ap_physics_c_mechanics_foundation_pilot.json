@@ -884,9 +884,9 @@
       "prompt": "A drone moves from position vector r_1 = <2, -3, 6> m to r_2 = <-2, 1, 10> m in 2.0 s. What is the magnitude of its average velocity vector?",
       "choices": [
         "sqrt(12) m/s",
-        "sqrt(48) m/s (reports displacement magnitude only)",
-        "6.0 m/s (adds component magnitudes linearly)",
-        "2.0 m/s (uses a single coordinate difference)"
+        "sqrt(48) m/s",
+        "6.0 m/s",
+        "2.0 m/s"
       ],
       "answerIndex": 0,
       "rationale": "Displacement vector is dr = <-4, 4, 4> m, so average velocity is v_avg = dr / dt = <-2, 2, 2> m/s, whose Euclidean magnitude equals sqrt(4 + 4 + 4) = sqrt(12) m/s.",
@@ -968,10 +968,10 @@
       "cognitiveProcess": "interpret",
       "prompt": "Two nonzero vectors A and B satisfy |A + B| = |A - B|. What geometric angle separates vector A and vector B?",
       "choices": [
-        "0 degrees (parallel same direction)",
-        "180 degrees (antiparallel opposite)",
-        "90 degrees (perpendicular)",
-        "45 degrees (diagonal bisecting angle)"
+        "0 degrees",
+        "180 degrees",
+        "90 degrees",
+        "45 degrees"
       ],
       "answerIndex": 2,
       "rationale": "Squaring both sides yields A^2 + B^2 + 2 A dot B = A^2 + B^2 - 2 A dot B, forcing 4 A dot B = 0; for nonzero vectors, A dot B = 0 holds strictly at 90 degrees.",
@@ -1309,9 +1309,9 @@
       "prompt": "A sled starts at v(0) = 2.0 m/s and experiences non-uniform acceleration a(t) = 6t - 4 m/s^2. What is its velocity at t = 3.0 s?",
       "choices": [
         "17.0 m/s",
-        "15.0 m/s (forgets initial velocity v(0) = 2.0)",
-        "44.0 m/s (uses constant-a formula with a(3))",
-        "14.0 m/s (evaluates a(3) directly as velocity)"
+        "15.0 m/s",
+        "44.0 m/s",
+        "14.0 m/s"
       ],
       "answerIndex": 0,
       "rationale": "Integrating acceleration directly yields v(3) = v(0) + int_0^3 (6t - 4) dt = 2.0 + [3t^2 - 4t]_0^3 = 2.0 + (27 - 12) = 17.0 m/s.",
@@ -1393,9 +1393,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A robotic slider moves along the x-axis with velocity v(x) = 4 sqrt(x) m/s (x > 0). Using chain-rule calculus, what is its acceleration a at x = 9.0 m?",
       "choices": [
-        "0.67 m/s^2 (computes dv/dx alone without v)",
-        "12.0 m/s^2 (evaluates v(9) directly as a)",
-        "4.0 m/s^2 (halves the chain-rule product)",
+        "0.67 m/s^2",
+        "12.0 m/s^2",
+        "4.0 m/s^2",
         "8.0 m/s^2"
       ],
       "answerIndex": 3,
@@ -1478,9 +1478,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A bead starts at x = 0 with velocity v_0 = 6.0 m/s and decelerates according to a(v) = -0.50 v (in SI units). How far does the bead travel before asymptotically coming to rest (t -> infinity)?",
       "choices": [
-        "6.0 m (uses v_0 directly without dividing by 0.5)",
+        "6.0 m",
         "12.0 m",
-        "3.0 m (multiplies v_0 by 0.50 instead)",
+        "3.0 m",
         "Infinite distance because speed never hits zero"
       ],
       "answerIndex": 1,
@@ -1563,10 +1563,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A cart starts at x(0) = 1.0 m with v(0) = 0 and accelerates at a(t) = 12 t^2 m/s^2. What is its position x(2.0 s)?",
       "choices": [
-        "16.0 m (omits initial position x(0) = 1.0 m)",
+        "16.0 m",
         "17.0 m",
-        "33.0 m (omits dividing by 3 and 4 properly)",
-        "97.0 m (uses constant-a formula with a(2))"
+        "33.0 m",
+        "97.0 m"
       ],
       "answerIndex": 1,
       "rationale": "Integrating twice gives v(t) = 4 t^3 and x(t) = 1.0 + t^4; substituting t = 2.0 s yields x(2.0) = 1.0 + 16.0 = 17.0 m.",
@@ -1649,7 +1649,7 @@
       "prompt": "For a particle moving along the x-axis with position x(t) = 2t^3 - 9t^2 + 12t, during which positive time intervals is the particle SPEEDING UP?",
       "choices": [
         "0 < t < 1 s and 1.5 < t < 2 s",
-        "All times t > 1.5 s only (where a > 0)",
+        "All times t > 1.5 s only",
         "Only between t = 1 s and t = 2 s",
         "1 < t < 1.5 s and t > 2 s"
       ],
@@ -1818,10 +1818,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "An object enters a viscous track at t = 0 with velocity v(t) = 10 e^(-0.5 t) m/s. How far does it move between t = 0 and t = infinity?",
       "choices": [
-        "5.0 m (multiplies 10 by 0.5 instead)",
-        "10.0 m (uses v_0 without decay constant)",
+        "5.0 m",
+        "10.0 m",
         "20.0 m",
-        "12.6 m (stops integrating at t = 2.0 s)"
+        "12.6 m"
       ],
       "answerIndex": 2,
       "rationale": "Evaluating the improper stopping-distance integral int_0^inf 10 e^(-0.5 t) dt = [-20 e^(-0.5 t)]_0^inf = 0 - (-20) = 20.0 m.",
@@ -1903,10 +1903,10 @@
       "cognitiveProcess": "interpret",
       "prompt": "An acceleration-versus-time graph a(t) starts at a(0) = 0 and rises linearly as a(t) = k t (with positive constant k) for a cart starting from rest at x = 0. What shape are its v(t) and x(t) graphs?",
       "choices": [
-        "v(t) is a straight line (t) and x(t) is a quadratic parabola (t^2)",
+        "v(t) is a straight line (t) and x(t) is a quadratic parabola",
         "Both v(t) and x(t) are straight lines with positive constant slopes",
-        "v(t) is a cubic curve (t^3) and x(t) is a quartic curve (t^4)",
-        "v(t) is a quadratic parabola (t^2) and x(t) is a cubic curve (t^3)"
+        "v(t) is a cubic curve (t^3) and x(t) is a quartic curve",
+        "v(t) is a quadratic parabola (t^2) and x(t) is a cubic curve"
       ],
       "answerIndex": 3,
       "rationale": "Integrating linear a(t) = k t once yields quadratic velocity v(t) = (1/2) k t^2, and integrating a second time yields cubic position x(t) = (1/6) k t^3.",
@@ -2328,9 +2328,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A particle acceleration depends on position as a(x) = 6 x m/s^2. If the particle passes x = 0 with speed v_0 = 4.0 m/s, what is its speed at x = 2.0 m?",
       "choices": [
-        "sqrt(28) m/s (forgets factor of 2 in v dv)",
-        "sqrt(24) m/s (forgets initial speed v_0 = 4)",
-        "8.0 m/s (multiplies a(2) by 2 m directly)",
+        "sqrt(28) m/s",
+        "sqrt(24) m/s",
+        "8.0 m/s",
         "sqrt(40) m/s"
       ],
       "answerIndex": 3,
@@ -2413,10 +2413,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A ferry crosses a 400 m wide river flowing due east at 3.0 m/s. The ferry points straight north with water-relative speed 4.0 m/s. How far downstream does it land and how long does the crossing take?",
       "choices": [
-        "400 m downstream in 80 s (uses resultant speed 5 m/s for width)",
-        "300 m downstream in 80 s (mixes resultant speed with time)",
+        "400 m downstream in 80 s",
+        "300 m downstream in 80 s",
         "300 m downstream in 100 s",
-        "533 m downstream in 133 s (divides by 3 m/s for time)"
+        "533 m downstream in 133 s"
       ],
       "answerIndex": 2,
       "rationale": "Northward crossing time depends solely on perpendicular northward velocity: t = 400 m / 4.0 m/s = 100 s; during 100 s the eastward current carries the ferry x = (3.0 m/s)(100 s) = 300 m downstream.",
@@ -2498,10 +2498,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "In a 2D wind field, a research drone needs to fly due NORTH relative to ground while a steady wind blows due EAST at 6.0 m/s. If the drone airspeed is 10.0 m/s, what is its resulting ground speed due north?",
       "choices": [
-        "11.7 m/s (adds perpendicular speeds via Pythagoras)",
+        "11.7 m/s",
         "8.0 m/s",
-        "4.0 m/s (subtracts wind speed scalarly)",
-        "10.0 m/s (ignores crosswind heading tilt)"
+        "4.0 m/s",
+        "10.0 m/s"
       ],
       "answerIndex": 1,
       "rationale": "To cancel the 6.0 m/s east wind, the drone aims west of north with v_x = -6.0 m/s; its northward ground component is sqrt(10.0^2 - 6.0^2) = sqrt(64) = 8.0 m/s.",
@@ -2668,10 +2668,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Car A moves east with position x_A(t) = 2t^2 m and Car B moves east with x_B(t) = 12t - t^2 m. At what instant t > 0 is the velocity of Car A relative to Car B equal to zero?",
       "choices": [
-        "t = 4.0 s (solves x_A(t) = x_B(t) instead)",
-        "t = 3.0 s (drops negative sign on -2t)",
+        "t = 4.0 s",
+        "t = 3.0 s",
         "t = 2.0 s",
-        "t = 6.0 s (sets v_B(t) = 0 alone)"
+        "t = 6.0 s"
       ],
       "answerIndex": 2,
       "rationale": "Relative velocity v_AB(t) = v_A(t) - v_B(t) = (4t) - (12 - 2t) = 6t - 12 vanishes cleanly at t = 2.0 s (when both cars move east at 8.0 m/s).",
@@ -2753,10 +2753,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A particle position in the xy-plane is r(t) = <3t^2, 4t^3 - 2t> meters. What is its scalar speed at t = 1.0 s?",
       "choices": [
-        "16.0 m/s (adds component speeds 6 + 10)",
+        "16.0 m/s",
         "sqrt(136) m/s",
-        "sqrt(13) m/s (computes position magnitude |r(1)|)",
-        "sqrt(612) m/s (computes acceleration magnitude)"
+        "sqrt(13) m/s",
+        "sqrt(612) m/s"
       ],
       "answerIndex": 1,
       "rationale": "Differentiating componentwise gives v(t) = <6t, 12t^2 - 2>; at t = 1.0 s, v(1) = <6, 10> m/s, giving scalar speed sqrt(6^2 + 10^2) = sqrt(136) m/s.",
@@ -2923,10 +2923,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "At time t = 2.0 s, a drone has velocity v = <4, 3> m/s and acceleration a = <2, -1> m/s^2. What is its instantaneous tangential acceleration a_t (rate of change of speed d||v||/dt)?",
       "choices": [
-        "sqrt(5) m/s^2 (reports total acceleration magnitude)",
-        "+5.0 m/s^2 (forgets dividing v dot a by speed)",
+        "sqrt(5) m/s^2",
+        "+5.0 m/s^2",
         "+1.0 m/s^2",
-        "+2.0 m/s^2 (reports x-component of acceleration only)"
+        "+2.0 m/s^2"
       ],
       "answerIndex": 2,
       "rationale": "Tangential acceleration is the projection of a along velocity unit vector v_hat: a_t = (v dot a) / ||v|| = (4*2 + 3*(-1)) / sqrt(16 + 9) = 5 / 5 = +1.0 m/s^2.",
@@ -3434,9 +3434,9 @@
       "prompt": "A non-uniform metal rod of length 3.0 m lies from x = 0 to x = 3.0 m with linear mass density lambda(x) = c x. What is the x-coordinate of its center of mass?",
       "choices": [
         "2.0 m",
-        "1.5 m (assumes uniform midpoint COM)",
-        "2.25 m (uses quadratic density ratio 3L/4)",
-        "1.0 m (places COM closer to lighter end)"
+        "1.5 m",
+        "2.25 m",
+        "1.0 m"
       ],
       "answerIndex": 0,
       "rationale": "Integrating M = int_0^3 c x dx = 4.5 c and int_0^3 c x^2 dx = 9.0 c yields x_cm = 9.0 c / (4.5 c) = 2.0 m (which equals (2/3) L).",
@@ -3525,10 +3525,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A thin rod of length L lies on [0, L] with density lambda(x) = lambda_0 (1 + x / L). Where is its center of mass x_cm located?",
       "choices": [
-        "(1 / 2) L (ignores linear density increase)",
-        "(2 / 3) L (drops constant baseline term 1)",
+        "(1 / 2) L",
+        "(2 / 3) L",
         "(5 / 9) L",
-        "(7 / 12) L (miscomputes total mass integral)"
+        "(7 / 12) L"
       ],
       "answerIndex": 2,
       "rationale": "Total mass is M = lambda_0 int_0^L (1 + x/L) dx = (3/2) lambda_0 L; first moment is lambda_0 int_0^L (x + x^2/L) dx = lambda_0 (L^2/2 + L^2/3) = (5/6) lambda_0 L^2; dividing gives x_cm = (5/6)/(3/2) L = (5/9) L.",
@@ -3617,9 +3617,9 @@
       "cognitiveProcess": "predict",
       "prompt": "A 60 kg person stands at the left end of a uniform 120 kg, 6.0 m canoe resting motionless on frictionless water. If the person walks slowly to the right end of the canoe, how far and in which direction does the canoe shift relative to the water?",
       "choices": [
-        "3.0 m to the left (assumes equal person and canoe mass)",
-        "6.0 m to the left (shifts full canoe length)",
-        "0.0 m (canoe stays fixed because friction is zero)",
+        "3.0 m to the left",
+        "6.0 m to the left",
+        "0.0 m",
         "2.0 m to the left"
       ],
       "answerIndex": 3,
@@ -3709,10 +3709,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A circular uniform flat plate of radius R has a smaller circular hole of radius R/2 cut out so the hole edge touches the outer rim at x = +R (hole center at x = +R/2). Where is the center of mass of the remaining plate?",
       "choices": [
-        "x = -R / 4 (uses area ratio 1/4 without subtracting)",
+        "x = -R / 4",
         "x = -R / 6",
-        "x = -R / 2 (mirrors hole center directly)",
-        "x = -R / 8 (uses radius ratio squared wrong)"
+        "x = -R / 2",
+        "x = -R / 8"
       ],
       "answerIndex": 1,
       "rationale": "By negative-mass superposition, full disk mass M_0 sits at x = 0 and removed disk (area (1/2)^2 = 1/4, mass -M_0/4) sits at +R/2: x_cm = (0 - (1/4)(R/2)) / (1 - 1/4) = (-R/8) / (3/4) = -R / 6.",
@@ -3894,9 +3894,9 @@
       "prompt": "An elevator accelerates DOWNWARD at 3.0 m/s^2 while a 50 kg passenger stands on a bathroom scale inside (g = 10 m/s^2). What normal force does the scale read?",
       "choices": [
         "350 N",
-        "650 N (treats acceleration as upward)",
-        "500 N (reads gravitational weight mg alone)",
-        "150 N (reports net force m a instead of N)"
+        "650 N",
+        "500 N",
+        "150 N"
       ],
       "answerIndex": 0,
       "rationale": "Taking downward as positive, m g - N = m a gives N = m(g - a) = 50(10 - 3.0) = 350 N (apparent weight drops during downward acceleration).",
@@ -3985,10 +3985,10 @@
       "cognitiveProcess": "predict",
       "prompt": "A heavy horizontal chain of uniform mass M hangs between two identical hooks at equal height, making angle theta with the horizontal at each hook. What is the horizontal tension T_mid at the exact lowest midpoint of the chain?",
       "choices": [
-        "T_mid = (M g) / (2 tan theta)",
-        "T_mid = (M g) / (2 sin theta) (reports tension at hook)",
-        "T_mid = 0 N (assumes chain hangs slack at bottom)",
-        "T_mid = (M g / 2) tan theta (inverts tangent ratio)"
+        "T_mid = (M g) /",
+        "T_mid = (M g) / (2 sin theta)",
+        "T_mid = 0 N",
+        "T_mid = (M g / 2) tan theta"
       ],
       "answerIndex": 0,
       "rationale": "Isolating the right half of the chain (mass M/2): vertical equilibrium gives T_hook sin(theta) = M g / 2, and horizontal equilibrium gives T_mid = T_hook cos(theta) = (M g / 2) / tan(theta).",
@@ -4169,10 +4169,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Block A (3.0 kg) and Block B (5.0 kg) sit touching side by side on a frictionless floor. A horizontal 24 N push acts rightward on Block A. What contact force does Block B exert leftward on Block A?",
       "choices": [
-        "24.0 N (transmits full external push directly)",
-        "9.0 N (reports net force on Block A instead)",
+        "24.0 N",
+        "9.0 N",
         "15.0 N",
-        "12.0 N (splits 24 N push evenly between blocks)"
+        "12.0 N"
       ],
       "answerIndex": 2,
       "rationale": "Whole-system acceleration is a = 24 / (3.0 + 5.0) = 3.0 m/s^2; isolating Block B gives F_A-on-B = (5.0 kg)(3.0 m/s^2) = 15.0 N rightward, so by Newton Third Law Block B pushes leftward on A with 15.0 N.",
@@ -4721,10 +4721,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 3.0 kg block rests on a frictionless horizontal table and is tied by a light string over a frictionless pulley to a hanging 2.0 kg block (g = 10 m/s^2). What is the string tension after release?",
       "choices": [
-        "20.0 N (sets tension equal to hanging weight)",
-        "8.0 N (reports net force on hanging block)",
+        "20.0 N",
+        "8.0 N",
         "12.0 N",
-        "15.0 N (ignores acceleration of hanging mass)"
+        "15.0 N"
       ],
       "answerIndex": 2,
       "rationale": "Whole-system acceleration is a = m_2 g / (m_1 + m_2) = 20 / 5.0 = 4.0 m/s^2; isolating the horizontal 3.0 kg block gives T = m_1 a = (3.0)(4.0) = 12.0 N (check: 20 - 12 = 2.0 * 4.0!).",
@@ -4814,9 +4814,9 @@
       "prompt": "A 2.0 kg particle starts at rest and is pushed by time-varying force F(t) = 6t^2 - 4t newtons. What is the particle velocity at t = 3.0 s?",
       "choices": [
         "18.0 m/s",
-        "36.0 m/s (forgets dividing impulse by mass 2.0 kg)",
-        "21.0 m/s (evaluates a(3) directly as velocity)",
-        "9.0 m/s (integrates 6t^2 as 2t^2 erroneously)"
+        "36.0 m/s",
+        "21.0 m/s",
+        "9.0 m/s"
       ],
       "answerIndex": 0,
       "rationale": "Acceleration is a(t) = F(t)/m = 3t^2 - 2t m/s^2; integrating from 0 to 3 s gives v(3) = [t^3 - t^2]_0^3 = 27 - 9 = 18.0 m/s.",
@@ -4997,10 +4997,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 4.0 kg crate sits at rest on a horizontal floor with mu_s = 0.50 and mu_k = 0.30 (g = 10 m/s^2). A steady horizontal pull of 14.0 N is applied. What is the magnitude of the friction force on the crate?",
       "choices": [
-        "20.0 N (sets f_s equal to max mu_s N)",
+        "20.0 N",
         "14.0 N",
-        "12.0 N (uses kinetic friction mu_k N)",
-        "0.0 N (assumes no friction until motion starts)"
+        "12.0 N",
+        "0.0 N"
       ],
       "answerIndex": 1,
       "rationale": "Maximum static friction is f_s,max = mu_s N = (0.50)(40 N) = 20.0 N; since the 14.0 N pull does not exceed 20.0 N, the crate remains stationary and static friction matches the pull exactly at 14.0 N.",
@@ -5089,10 +5089,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Block A (mass 2.0 kg) rests on top of Block B (mass 6.0 kg) on a frictionless table, with static friction mu_s = 0.40 between A and B (g = 10 m/s^2). What is the maximum horizontal force F applied to bottom Block B before Block A begins to slip?",
       "choices": [
-        "8.0 N (reports friction force on Block A alone)",
+        "8.0 N",
         "32.0 N",
-        "24.0 N (multiplies mu_s by bottom mass B only)",
-        "40.0 N (overestimates maximum system acceleration)"
+        "24.0 N",
+        "40.0 N"
       ],
       "answerIndex": 1,
       "rationale": "Maximum acceleration static friction can give top Block A is a_max = mu_s g = (0.40)(10) = 4.0 m/s^2; accelerating the entire 8.0 kg system at 4.0 m/s^2 requires F_max = (2.0 + 6.0)(4.0) = 32.0 N.",
@@ -5274,9 +5274,9 @@
       "prompt": "A wooden block sits on an adjustable ramp that is slowly tilted until the block just begins to slide at theta = 37 degrees (tan 37 deg = 0.75). What is the coefficient of static friction mu_s?",
       "choices": [
         "0.75",
-        "0.60 (uses sin 37 deg instead of tan 37 deg)",
-        "0.80 (uses cos 37 deg instead of tan 37 deg)",
-        "1.33 (inverts ratio to cot 37 deg)"
+        "0.60",
+        "0.80",
+        "1.33"
       ],
       "answerIndex": 0,
       "rationale": "At impending slip, m g sin(theta) = mu_s m g cos(theta); mass and g cancel cleanly to give mu_s = tan(37 deg) = 0.75.",
@@ -5365,10 +5365,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Two ideal springs of spring constants k_1 = 60 N/m and k_2 = 30 N/m are connected end-to-end in SERIES. What is the effective spring constant k_eq of the combination?",
       "choices": [
-        "90 N/m (adds spring constants as in parallel)",
-        "45 N/m (averages the two spring constants)",
+        "90 N/m",
+        "45 N/m",
         "20 N/m",
-        "30 N/m (uses the weaker spring alone)"
+        "30 N/m"
       ],
       "answerIndex": 2,
       "rationale": "Series springs share identical tension F while their extensions add (x = F/k_1 + F/k_2), yielding 1/k_eq = 1/60 + 1/30 = 3/60 -> k_eq = 20 N/m.",
@@ -5457,9 +5457,9 @@
       "cognitiveProcess": "explain",
       "prompt": "A uniform helical spring of spring constant k_0 is snipped cleanly into three equal shorter pieces. What is the spring constant of EACH shorter piece?",
       "choices": [
-        "k_0 / 3 (assumes shorter springs are softer)",
-        "k_0 (assumes stiffness is a material constant)",
-        "9 k_0 (squares the cutting factor)",
+        "k_0 / 3",
+        "k_0",
+        "9 k_0",
         "3 k_0"
       ],
       "answerIndex": 3,
@@ -5549,10 +5549,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 2.0 kg block hangs from two parallel ideal springs of constants 30 N/m and 50 N/m (g = 10 m/s^2). How far do the springs stretch at static equilibrium?",
       "choices": [
-        "1.07 m (combines the springs in series)",
+        "1.07 m",
         "0.25 m",
-        "0.50 m (doubles the equilibrium extension)",
-        "0.40 m (uses only the 50 N/m spring)"
+        "0.50 m",
+        "0.40 m"
       ],
       "answerIndex": 1,
       "rationale": "Parallel springs share equal stretch x and add directly to k_eq = 30 + 50 = 80 N/m; balancing weight m g = k_eq x gives x = 20 N / 80 N/m = 0.25 m.",
@@ -5734,9 +5734,9 @@
       "prompt": "A 4.0 kg raindrop model falls under gravity (g = 10 m/s^2) and quadratic air drag F_d = -c v^2 with c = 0.10 kg/m. What is its terminal speed v_t?",
       "choices": [
         "20.0 m/s",
-        "400 m/s (forgets to take square root)",
-        "10.0 m/s (halves terminal speed)",
-        "2.0 m/s (multiplies mg by c instead)"
+        "400 m/s",
+        "10.0 m/s",
+        "2.0 m/s"
       ],
       "answerIndex": 0,
       "rationale": "At quadratic terminal velocity, c v_t^2 = m g gives v_t = sqrt(m g / c) = sqrt((4.0)(10) / 0.10) = sqrt(400) = 20.0 m/s.",
@@ -6194,9 +6194,9 @@
       "prompt": "A frictionless highway curve of radius 40 m is banked at angle theta where tan(theta) = 0.40 (g = 10 m/s^2). At what exact design speed v does a car round the curve with zero friction needed?",
       "choices": [
         "12.6 m/s",
-        "160 m/s (forgets to take square root)",
-        "31.6 m/s (divides by tan theta instead)",
-        "8.0 m/s (uses sin approximation wrong)"
+        "160 m/s",
+        "31.6 m/s",
+        "8.0 m/s"
       ],
       "answerIndex": 0,
       "rationale": "Horizontal normal component supplies centripetal force N sin(theta) = m v^2 / r while N cos(theta) = m g; dividing gives v = sqrt(r g tan theta) = sqrt(40 * 10 * 0.40) = sqrt(160) = 12.65 m/s.",
@@ -6285,10 +6285,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A small bob hangs on a 2.0 m string and swings in a horizontal circle (conical pendulum) keeping a constant 60-degree angle with the vertical (g = 10 m/s^2). What is its orbital period T?",
       "choices": [
-        "2.81 s (uses full length L instead of L cos 60)",
-        "1.41 s (uses sin 60 instead of cos 60)",
-        "1.99 s (2 pi / sqrt(10))",
-        "3.97 s (doubles the conical pendulum period)"
+        "2.81 s",
+        "1.41 s",
+        "1.99 s",
+        "3.97 s"
       ],
       "answerIndex": 2,
       "rationale": "For a conical pendulum, T sin(theta) = m omega^2 (L sin theta) and T cos(theta) = m g give omega = sqrt(g / (L cos theta)), so period is T = 2 pi sqrt(L cos 60 / g) = 2 pi sqrt(1.0 / 10) = 1.987 s.",
@@ -6377,10 +6377,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A roller-coaster car travels around the inside of a vertical circular loop of radius R = 2.5 m (g = 10 m/s^2). What is the minimum speed at the very top of the loop to maintain track contact?",
       "choices": [
-        "25.0 m/s (forgets to take square root)",
+        "25.0 m/s",
         "5.0 m/s",
-        "7.07 m/s (includes extra factor of sqrt(2))",
-        "0.0 m/s (car can stop momentarily at top)"
+        "7.07 m/s",
+        "0.0 m/s"
       ],
       "answerIndex": 1,
       "rationale": "At the threshold of losing contact, normal force N -> 0 so gravity alone supplies centripetal acceleration: m g = m v_min^2 / R -> v_min = sqrt(g R) = sqrt(25) = 5.0 m/s.",
@@ -6654,9 +6654,9 @@
       "prompt": "A uniform solid spherical planet has radius R and surface gravitational field g_0. By Newton Shell Theorem, what is the gravitational field strength g inside a narrow mine shaft at distance r = R / 2 from the planet center?",
       "choices": [
         "g_0 / 2",
-        "4 g_0 (uses full planet mass M with 1/r^2)",
-        "g_0 / 4 (applies outside inverse-square law)",
-        "0 (claims gravity vanishes inside any sphere)"
+        "4 g_0",
+        "g_0 / 4",
+        "0"
       ],
       "answerIndex": 0,
       "rationale": "Inside a uniform solid sphere, outer shells contribute zero net force and enclosed mass is M_enc = M (r / R)^3; thus g(r) = G M_enc / r^2 = g_0 (r / R), giving g_0 / 2 at r = R / 2.",
@@ -6929,10 +6929,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A satellite orbits a planet of mass M in a circular orbit of radius r. If a second satellite orbits the same planet in a circular orbit of radius 4 r, how does its orbital speed v_2 compare to v_1?",
       "choices": [
-        "v_2 = v_1 / 4 (uses linear inverse radius)",
+        "v_2 = v_1 / 4",
         "v_2 = v_1 / 2",
-        "v_2 = v_1 / 16 (uses inverse-square force ratio)",
-        "v_2 = 2 v_1 (assumes outer orbits move faster)"
+        "v_2 = v_1 / 16",
+        "v_2 = 2 v_1"
       ],
       "answerIndex": 1,
       "rationale": "Equating G M m / r^2 = m v^2 / r gives v = sqrt(G M / r), scaling as 1 / sqrt(r); quadrupling orbital radius from r to 4 r therefore halves orbital speed to v_1 / 2.",
@@ -7114,9 +7114,9 @@
       "prompt": "A 2.0 kg particle moves in 3D with velocity vector v = <3, -4, 12> m/s. What is its translational kinetic energy?",
       "choices": [
         "169 J",
-        "338 J (forgets the 1/2 prefactor in KE)",
-        "19.0 J (adds component speeds linearly)",
-        "121 J (subtracts negative y-component)"
+        "338 J",
+        "19.0 J",
+        "121 J"
       ],
       "answerIndex": 0,
       "rationale": "Speed squared is v dot v = 3^2 + (-4)^2 + 12^2 = 9 + 16 + 144 = 169 m^2/s^2; therefore translational kinetic energy is K = (1/2)(2.0)(169) = 169 J.",
@@ -7205,10 +7205,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Two particles have masses m and 4 m and carry identical linear momentum magnitudes p. What is the ratio of their kinetic energies K_m / K_(4m)?",
       "choices": [
-        "0.25 (gives heavier particle larger KE)",
-        "1.0 (equal momenta imply equal KE)",
+        "0.25",
+        "1.0",
         "4.0",
-        "2.0 (applies square-root mass scaling)"
+        "2.0"
       ],
       "answerIndex": 2,
       "rationale": "Writing kinetic energy in terms of momentum K = p^2 / (2 m) shows that at equal momentum p, kinetic energy is inversely proportional to mass: K_m / K_(4m) = 4m / m = 4.0.",
@@ -7297,9 +7297,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 3.0 kg glider moving along the x-axis has position x(t) = 2t^2 - 4t meters. What is the net work done on the glider between t = 1.0 s and t = 3.0 s?",
       "choices": [
-        "48 J (forgets squaring speed cleanly)",
-        "192 J (omits 1/2 prefactor in K)",
-        "64 J (uses final velocity v(3) = 8 wrong)",
+        "48 J",
+        "192 J",
+        "64 J",
         "96 J"
       ],
       "answerIndex": 3,
@@ -7481,10 +7481,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 4.0 kg block moving at 5.0 m/s receives net work W_net = -32 J from braking friction. What is the block final speed?",
       "choices": [
-        "4.0 m/s (subtracts 1 m/s per 32 J wrong)",
-        "1.0 m/s (subtracts work from speed directly)",
+        "4.0 m/s",
+        "1.0 m/s",
         "3.0 m/s",
-        "sqrt(17) m/s (forgets dividing by mass 4.0)"
+        "sqrt(17) m/s"
       ],
       "answerIndex": 2,
       "rationale": "Initial kinetic energy is K_i = (1/2)(4.0)(25) = 50 J; final kinetic energy is K_f = 50 - 32 = 18 J = (1/2)(4.0) v_f^2 -> v_f^2 = 9 -> v_f = 3.0 m/s.",
@@ -7574,9 +7574,9 @@
       "prompt": "A variable horizontal force F(x) = 4x^2 - 2x + 3 newtons pushes a particle along the x-axis from x = 0 to x = 3.0 m. How much work does this force perform?",
       "choices": [
         "36.0 J",
-        "99.0 J (multiplies final force F(3) by 3 m)",
-        "33.0 J (reports final force F(3) alone)",
-        "18.0 J (halves the integrated work)"
+        "99.0 J",
+        "33.0 J",
+        "18.0 J"
       ],
       "answerIndex": 0,
       "rationale": "Integrating variable force along the path yields W = int_0^3 (4x^2 - 2x + 3) dx = [(4/3) x^3 - x^2 + 3x]_0^3 = 36 - 9 + 9 = 36.0 J.",
@@ -7666,9 +7666,9 @@
       "prompt": "A constant 3D force vector F = <5, -3, 2> N moves an object through displacement dr = <4, 2, -1> m. What is the mechanical work done by this force?",
       "choices": [
         "12.0 J",
-        "28.0 J (adds all component products positively)",
-        "16.0 J (omits the negative z product)",
-        "24.0 J (doubles the true dot product)"
+        "28.0 J",
+        "16.0 J",
+        "24.0 J"
       ],
       "answerIndex": 0,
       "rationale": "Mechanical work by a constant vector force equals the dot product W = F dot dr = (5)(4) + (-3)(2) + (2)(-1) = 20 - 6 - 2 = 12.0 J.",
@@ -7757,9 +7757,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A nonlinear elastic cord exerts restoring force F_x(x) = -8 x^3 newtons when stretched by x meters. How much external work must a hand do to stretch this cord slowly from x = 0 to x = 2.0 m?",
       "choices": [
-        "64.0 J (evaluates peak force at x = 2 m)",
-        "128 J (multiplies peak force 64 N by 2 m)",
-        "16.0 J (uses Hooke 1/2 factor on x^2 wrong)",
+        "64.0 J",
+        "128 J",
+        "16.0 J",
         "32.0 J"
       ],
       "answerIndex": 3,
@@ -7941,10 +7941,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 2.0 kg block compresses a 200 N/m horizontal spring by 0.50 m and is released onto a rough flat floor with mu_k = 0.25 (g = 10 m/s^2). What total distance d from release does the block slide before stopping?",
       "choices": [
-        "10.0 m (forgets 1/2 factor in spring energy)",
+        "10.0 m",
         "5.0 m",
-        "2.5 m (halves the stopping distance)",
-        "20.0 m (uses mu_k = 0.25 without mass 2 kg)"
+        "2.5 m",
+        "20.0 m"
       ],
       "answerIndex": 1,
       "rationale": "Initial stored elastic energy (1/2)(200)(0.50)^2 = 25.0 J dissipates entirely against kinetic friction f_k = mu_k m g = (0.25)(2.0)(10) = 5.0 N, giving total slide distance d = 25.0 / 5.0 = 5.0 m.",
@@ -8034,9 +8034,9 @@
       "prompt": "A force-versus-position graph F_x(x) is positive (+10 N) from x = 0 to x = 4 m and drops linearly from +10 N at x = 4 m to -10 N at x = 8 m. At what position x on [0, 8 m] is the particle kinetic energy MAXIMUM?",
       "choices": [
         "x = 6.0 m",
-        "x = 4.0 m (where force starts decreasing)",
-        "x = 8.0 m (at the end of the interval)",
-        "x = 0.0 m (before work begins)"
+        "x = 4.0 m",
+        "x = 8.0 m",
+        "x = 0.0 m"
       ],
       "answerIndex": 0,
       "rationale": "Kinetic energy rises whenever F_x > 0 (positive work added); F_x crosses zero from positive to negative at x = 6.0 m, so cumulative integral area int_0^x F dx peaks strictly at x = 6.0 m (50 J) before negative work on [6, 8] reduces K.",
@@ -8401,10 +8401,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A particle of mass 3.0 kg sits near the stable equilibrium x = +2.0 m of potential energy U(x) = x^3 - 12x (SI units). What is the angular frequency omega of small oscillations around x = +2.0 m?",
       "choices": [
-        "4.0 rad/s (forgets square root in sqrt(k_eff / m))",
-        "sqrt(2) rad/s (uses d^2U/dx^2 = 6 instead of 12)",
+        "4.0 rad/s",
+        "sqrt(2) rad/s",
         "2.0 rad/s",
-        "1.0 rad/s (divides effective stiffness by 2)"
+        "1.0 rad/s"
       ],
       "answerIndex": 2,
       "rationale": "Effective spring constant near a stable minimum equals curvature k_eff = d^2U/dx^2|_2 = 6(2) = 12 N/m; therefore small-oscillation frequency is omega = sqrt(k_eff / m) = sqrt(12 / 3.0) = 2.0 rad/s.",
@@ -8494,9 +8494,9 @@
       "prompt": "A particle sits inside the potential well U(x) = 2x^2 - x^4 / 4 joules (stable well U(0) = 0 flanked by barriers at x = +-2 m). What minimum total mechanical energy E lets the particle escape to infinity from x = 0?",
       "choices": [
         "4.0 J",
-        "8.0 J (omits subtracting the x^4/4 term)",
-        "2.0 J (evaluates well at x = 1 m instead)",
-        "16.0 J (evaluates x^4 at x = 2 directly)"
+        "8.0 J",
+        "2.0 J",
+        "16.0 J"
       ],
       "answerIndex": 0,
       "rationale": "Barrier peaks occur where dU/dx = 4x - x^3 = 0 -> x = +-2 m, with barrier height U(+-2) = 2(4) - 16/4 = 8 - 4 = 4.0 J; any E > 4.0 J clears the barrier and escapes.",
@@ -8954,9 +8954,9 @@
       "prompt": "A planet of mass M and radius R has circular surface orbital speed v_circ = sqrt(G M / R). What is the escape speed v_esc from the surface of the exact same planet (neglecting air drag)?",
       "choices": [
         "sqrt(2) v_circ",
-        "2 v_circ (doubles speed instead of kinetic energy)",
-        "v_circ / sqrt(2) (makes escape slower than orbit)",
-        "4 v_circ (quadruples orbital speed)"
+        "2 v_circ",
+        "v_circ / sqrt(2)",
+        "4 v_circ"
       ],
       "answerIndex": 0,
       "rationale": "Setting E = (1/2) m v_esc^2 - G M m / R = 0 gives v_esc = sqrt(2 G M / R) = sqrt(2) v_circ (requiring exactly twice the kinetic energy of a surface circular orbit).",
@@ -9229,10 +9229,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A small block of mass m slides from rest down a frictionless track of height H and enters a circular vertical loop of radius R. What is the minimum release height H so the block just clears the top of the loop without losing contact?",
       "choices": [
-        "H = 2.0 R (ignores kinetic energy needed at top)",
+        "H = 2.0 R",
         "H = 2.5 R",
-        "H = 3.0 R (adds extra 0.5 R beyond threshold)",
-        "H = 1.5 R (places start below top of loop)"
+        "H = 3.0 R",
+        "H = 1.5 R"
       ],
       "answerIndex": 1,
       "rationale": "Clearing the top (height 2 R) requires v_top >= sqrt(g R), so K_top = (1/2) m g R; conservation m g H = m g (2 R) + (1/2) m g R yields H = 2.5 R.",
@@ -9414,9 +9414,9 @@
       "prompt": "Two identical asteroids of mass m are released from rest very far apart in empty space and accelerate straight toward each other under mutual gravity. When their centers are distance d apart, what is the speed v of EACH asteroid?",
       "choices": [
         "v = sqrt(G m / d)",
-        "v = sqrt(2 G m / d) (gives all released U to one mass)",
-        "v = sqrt(G m / (2 d)) (halves potential energy twice)",
-        "v = sqrt(4 G m / d) (double-counts mutual gravity)"
+        "v = sqrt(2 G m / d)",
+        "v = sqrt(G m / (2 d))",
+        "v = sqrt(4 G m / d)"
       ],
       "answerIndex": 0,
       "rationale": "Both equal-mass asteroids move symmetrically with equal speed v, so total kinetic energy is 2 * (1/2) m v^2 = m v^2; setting m v^2 = G m^2 / d solves cleanly to v = sqrt(G m / d).",
@@ -9597,9 +9597,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 2.0 kg cart moves along a straight track with position x(t) = t^3 meters. What is the instantaneous power delivered by the net force at t = 2.0 s?",
       "choices": [
-        "144 W (computes kinetic energy K(2) instead)",
-        "72 W (computes average power on [0, 2] instead)",
-        "48 W (computes force times time instead)",
+        "144 W",
+        "72 W",
+        "48 W",
         "288 W"
       ],
       "answerIndex": 3,
@@ -9781,10 +9781,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A sports car of mass m starts from rest and accelerates on a flat road with strictly CONSTANT engine power P_0 (neglecting drag). How does its speed v(t) scale with time t?",
       "choices": [
-        "v(t) = (P_0 / m) t (proportional linearly to t)",
-        "v(t) = sqrt(2 P_0 t / m) (proportional to sqrt(t))",
-        "v(t) = (P_0 / m) t^2 (proportional to t^2)",
-        "v(t) = sqrt(P_0 / (m t)) (decreases with time)"
+        "v(t) = (P_0 / m) t",
+        "v(t) = sqrt(2 P_0 t / m)",
+        "v(t) = (P_0 / m) t^2",
+        "v(t) = sqrt(P_0 / (m t))"
       ],
       "answerIndex": 1,
       "rationale": "Constant net power means dK / dt = P_0, integrating directly to (1/2) m v^2 = P_0 t -> v(t) = sqrt(2 P_0 t / m) (acceleration a = P_0 / (m v) decreases as speed grows).",
@@ -9874,9 +9874,9 @@
       "prompt": "A freight elevator of mass 1000 kg rises at constant speed 2.5 m/s against a steady 1000 N guide-rail friction force (g = 10 m/s^2). What constant power must the hoist motor deliver?",
       "choices": [
         "27.5 kW",
-        "25.0 kW (omits guide-rail friction force)",
-        "22.5 kW (subtracts friction instead of adding)",
-        "11.0 kW (reports cable tension in kN alone)"
+        "25.0 kW",
+        "22.5 kW",
+        "11.0 kW"
       ],
       "answerIndex": 0,
       "rationale": "At constant upward speed, motor tension balances both weight and downward friction: T = m g + f = 10,000 + 1000 = 11,000 N; motor power is P = T v = (11,000 N)(2.5 m/s) = 27,500 W = 27.5 kW.",
@@ -9965,10 +9965,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A motorboat overcomes quadratic water drag F_d = c v^2 at constant cruising speed v_0 using engine power P_0. What engine power is required to cruise at TWICE the speed (2 v_0)?",
       "choices": [
-        "4 P_0 (accounts only for drag force scaling v^2)",
-        "2 P_0 (scales power linearly with cruising speed)",
+        "4 P_0",
+        "2 P_0",
         "8 P_0",
-        "16 P_0 (scales power with fourth power v^4)"
+        "16 P_0"
       ],
       "answerIndex": 2,
       "rationale": "Steady cruising power equals P = F_d v = (c v^2) v = c v^3; doubling cruising speed therefore multiplies required power by 2^3 = 8 P_0.",
@@ -10588,10 +10588,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A rocket of mass M in deep space ejects exhaust gas at constant relative exhaust speed v_ex = 2000 m/s until its mass drops to M / e (where e = 2.718). Starting from rest, what final speed does the rocket achieve?",
       "choices": [
-        "5436 m/s (multiplies v_ex by e instead of ln e)",
+        "5436 m/s",
         "2000 m/s",
-        "736 m/s (divides v_ex by e instead)",
-        "1000 m/s (halves exhaust speed erroneously)"
+        "736 m/s",
+        "1000 m/s"
       ],
       "answerIndex": 1,
       "rationale": "By Tsiolkovsky ideal rocket equation derived from dP = 0, dv = v_ex ln(M_i / M_f) = 2000 ln(e) = 2000(1) = 2000 m/s.",
@@ -10673,9 +10673,9 @@
       "cognitiveProcess": "interpret",
       "prompt": "A 3.0 kg block slides on a frictionless floor under a single time-varying force whose momentum-versus-time graph p(t) is a parabola p(t) = 4t^2 kg m/s. What is the net force acting on the block at t = 2.0 s?",
       "choices": [
-        "8.0 N (computes average force p(2)/2 instead)",
-        "5.33 N (divides force by mass 3.0 kg)",
-        "32.0 N (doubles derivative 8t erroneously)",
+        "8.0 N",
+        "5.33 N",
+        "32.0 N",
         "16.0 N"
       ],
       "answerIndex": 3,
@@ -10758,10 +10758,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A variable force F(t) = 6t - t^2 newtons pushes a glider from t = 0 to t = 4.0 s. What is the exact impulse J delivered to the glider?",
       "choices": [
-        "80/3 N s (~26.7 N s)",
-        "32.0 N s (multiplies final force F(4) by 4 s)",
-        "36.0 N s (uses peak force 9 N times 4 s)",
-        "48.0 N s (drops the -t^2 term in integration)"
+        "80/3 N s",
+        "32.0 N s",
+        "36.0 N s",
+        "48.0 N s"
       ],
       "answerIndex": 0,
       "rationale": "Integrating force over time gives J = int_0^4 (6t - t^2) dt = [3t^2 - t^3 / 3]_0^4 = 48 - 64/3 = (144 - 64)/3 = 80/3 = 26.67 N s.",
@@ -10843,10 +10843,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 0.20 kg rubber ball hits a solid brick wall perpendicularly at +15 m/s and rebounds directly backward at -12 m/s during a 0.010 s contact. What is the magnitude of the average force exerted by the wall on the ball?",
       "choices": [
-        "60 N (subtracts speeds 15 - 12 instead of adding)",
-        "300 N (ignores rebound momentum -12 m/s)",
+        "60 N",
+        "300 N",
         "540 N",
-        "5.4 N (reports impulse J without dividing by dt)"
+        "5.4 N"
       ],
       "answerIndex": 2,
       "rationale": "Impulse magnitude is |dp| = m |v_f - v_i| = (0.20)|-12 - 15| = 5.4 N s; dividing by contact duration 0.010 s yields average wall force F_avg = 5.4 / 0.010 = 540 N.",
@@ -11013,10 +11013,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A variable thrust pulse F(t) = 20 sin(2t) newtons acts from t = 0 to t = pi / 2 seconds. What is the time-averaged force F_avg during this pulse?",
       "choices": [
-        "10.0 N (averages peak 20 N and zero linearly)",
-        "40 / pi N (~12.7 N)",
-        "20.0 N (reports peak thrust amplitude alone)",
-        "20 / pi N (halves the sinusoidal integral)"
+        "10.0 N",
+        "40 / pi N",
+        "20.0 N",
+        "20 / pi N"
       ],
       "answerIndex": 1,
       "rationale": "Total impulse is J = int_0^(pi/2) 20 sin(2t) dt = [-10 cos(2t)]_0^(pi/2) = 20 N s; dividing by duration dt = pi / 2 s gives F_avg = 20 / (pi/2) = 40 / pi = 12.73 N (which is (2/pi) F_max).",
@@ -11184,9 +11184,9 @@
       "prompt": "A 0.020 kg bullet embeds into a 1.98 kg wooden ballistic pendulum block initially at rest, causing the combined block to swing upward by vertical height 0.20 m (g = 10 m/s^2). What was the initial speed of the bullet?",
       "choices": [
         "200 m/s",
-        "20.0 m/s (equates initial bullet KE directly to mgh)",
-        "100 m/s (omits factor of 2 in sqrt(2gh))",
-        "198 m/s (uses M / m instead of (m + M) / m)"
+        "20.0 m/s",
+        "100 m/s",
+        "198 m/s"
       ],
       "answerIndex": 0,
       "rationale": "Phase 2 (energy during swing): v_comb = sqrt(2 g h) = sqrt(4.0) = 2.0 m/s. Phase 1 (momentum during impact): v_bullet = ((m + M) / m) v_comb = (2.00 / 0.020)(2.0) = 200 m/s.",
@@ -11353,9 +11353,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A stationary 12 kg bomb explodes into three equal 4.0 kg fragments in a horizontal plane. Fragment 1 flies due east at 3.0 m/s and Fragment 2 flies due north at 4.0 m/s. What is the speed of Fragment 3?",
       "choices": [
-        "7.0 m/s (adds east and north speeds linearly)",
-        "1.0 m/s (subtracts east and north speeds)",
-        "20.0 m/s (reports momentum magnitude instead)",
+        "7.0 m/s",
+        "1.0 m/s",
+        "20.0 m/s",
         "5.0 m/s"
       ],
       "answerIndex": 3,
@@ -11438,10 +11438,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "An open railroad flatcar of mass 4000 kg coasts frictionlessly at 10.0 m/s when 1000 kg of vertical rain falls straight down into the car and collects inside. What is the new speed of the flatcar?",
       "choices": [
-        "10.0 m/s (assumes vertical rain never slows car)",
-        "12.5 m/s (multiplies by 5/4 instead of 4/5)",
+        "10.0 m/s",
+        "12.5 m/s",
         "8.0 m/s",
-        "7.5 m/s (uses wrong denominator mass)"
+        "7.5 m/s"
       ],
       "answerIndex": 2,
       "rationale": "Vertical rain carries zero initial horizontal momentum; conserving horizontal momentum gives (4000)(10.0) = (4000 + 1000) v_f -> v_f = 40,000 / 5000 = 8.0 m/s.",
@@ -11521,11 +11521,11 @@
       ],
       "difficulty": "hard",
       "cognitiveProcess": "predict",
-      "prompt": "Later, a small drain hole opens in the bottom of the 5000 kg wet flatcar moving at 8.0 m/s on frictionless rails, letting 1000 kg of water leak gently straight downward relative to the car. How does the flatcar speed change as the water leaks out?",
+      "prompt": "A 5000 kg flatcar, including 1000 kg of water in its tank, rolls at 8.0 m/s on frictionless rails. A small drain hole opens in the bottom, letting the 1000 kg of water leak gently straight downward relative to the car. How does the flatcar speed change as the water leaks out?",
       "choices": [
-        "It speeds back up to 10.0 m/s as mass decreases",
+        "It speeds up to 10.0 m/s as mass decreases",
         "It remains strictly constant at 8.0 m/s",
-        "It slows down further to 6.4 m/s as water exits",
+        "It slows down to 6.4 m/s as water exits",
         "It oscillates around 8.0 m/s until empty"
       ],
       "answerIndex": 1,
@@ -11609,9 +11609,9 @@
       "prompt": "A stationary radioactive nucleus of mass 5 M decays into an alpha-like fragment of mass M and a heavy daughter nucleus of mass 4 M, releasing total kinetic energy Q. What kinetic energy does the light fragment M receive?",
       "choices": [
         "(4 / 5) Q",
-        "(1 / 5) Q (gives light mass the smaller fraction)",
-        "(1 / 2) Q (splits decay energy evenly)",
-        "(16 / 17) Q (squares mass ratio erroneously)"
+        "(1 / 5) Q",
+        "(1 / 2) Q",
+        "(16 / 17) Q"
       ],
       "answerIndex": 0,
       "rationale": "Zero initial momentum requires equal opposite momentum magnitudes p; since K = p^2 / (2 m), K_M / K_(4M) = 4M / M = 4:1, so the lighter fragment takes 4 / (4 + 1) = (4/5) Q.",
@@ -11693,10 +11693,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 60 kg astronaut floats at rest holding a 4.0 kg wrench. She throws the wrench forward at speed 16 m/s RELATIVE TO HERSELF (after the throw). What is her recoil speed relative to the stationary spaceship?",
       "choices": [
-        "1.07 m/s (treats 16 m/s as speed relative to ship)",
-        "16.0 m/s (equates astronaut and wrench speeds)",
+        "1.07 m/s",
+        "16.0 m/s",
         "1.0 m/s",
-        "0.94 m/s (uses wrong denominator mass)"
+        "0.94 m/s"
       ],
       "answerIndex": 2,
       "rationale": "Let v_a be astronaut backward speed; wrench forward speed relative to ship is v_w = 16 - v_a. Conserving P = 0: 60 v_a = 4.0(16 - v_a) -> 64 v_a = 64 -> v_a = 1.0 m/s.",
@@ -11863,9 +11863,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 2.0 kg glider moving at +9.0 m/s collides head-on ELASTICALLY with a stationary 4.0 kg glider on a frictionless air track. What are the final velocities of the 2.0 kg and 4.0 kg gliders?",
       "choices": [
-        "v_1f = +3.0 m/s and v_2f = +3.0 m/s (perfectly inelastic)",
-        "v_1f = 0.0 m/s and v_2f = +4.5 m/s (assumes full stop)",
-        "v_1f = -6.0 m/s and v_2f = +7.5 m/s (violates KE)",
+        "v_1f = +3.0 m/s and v_2f = +3.0 m/s",
+        "v_1f = 0.0 m/s and v_2f = +4.5 m/s",
+        "v_1f = -6.0 m/s and v_2f = +7.5 m/s",
         "v_1f = -3.0 m/s and v_2f = +6.0 m/s"
       ],
       "answerIndex": 3,
@@ -11948,10 +11948,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 2.0 kg clay ball moving at 8.0 m/s strikes and sticks to a stationary 6.0 kg wooden cart on a frictionless track. What fraction of the initial kinetic energy is LOST (converted to heat and sound) during the collision?",
       "choices": [
-        "25% (reports fraction RETAINED instead)",
-        "100% (assumes combined cart comes to rest)",
-        "75% (3/4 lost)",
-        "50% (assumes half of KE is always lost)"
+        "25%",
+        "100%",
+        "75%",
+        "50%"
       ],
       "answerIndex": 2,
       "rationale": "For a perfectly inelastic impact on a stationary target, retained fraction is K_f / K_i = m_1 / (m_1 + m_2) = 2 / 8 = 25%, so the fraction LOST equals m_2 / (m_1 + m_2) = 6 / 8 = 75%.",
@@ -12373,9 +12373,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A very light ping-pong ball (mass m << M) moving at speed v_0 hits a massive oncoming bowling ball (mass M) moving toward it at speed V_0 in a 1D head-on elastic collision. Approximately what speed does the ping-pong ball rebound backward with?",
       "choices": [
-        "v_0 + V_0 (forgets factor of 2 in relative speed)",
-        "v_0 (rebounds at original speed as off stationary wall)",
-        "2 v_0 + V_0 (doubles light-ball speed instead)",
+        "v_0 + V_0",
+        "v_0",
+        "2 v_0 + V_0",
         "v_0 + 2 V_0"
       ],
       "answerIndex": 3,
@@ -12546,7 +12546,7 @@
         "Total linear momentum is not conserved between before and after",
         "Two identical carts can never have opposite velocities after colliding",
         "Final kinetic energy (13 m) exceeds initial kinetic energy (8 m) in passive impact",
-        "Relative separation speed (6 m/s) is smaller than approach speed (4 m/s)"
+        "Relative separation speed (6 m/s) is smaller than approach speed"
       ],
       "answerIndex": 2,
       "rationale": "Momentum matches (+4m = -m + 5m), yet initial KE is (1/2)m(16) = 8m while final KE is (1/2)m(1 + 25) = 13m; a passive collision without stored internal energy cannot create +5m of extra kinetic energy.",
@@ -12628,9 +12628,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 2.0 kg block at +4.0 m/s collides elastically head-on with a 2.0 kg block at rest that is attached to a 200 N/m horizontal spring fixed to a wall. What is the maximum compression x_max of the spring?",
       "choices": [
-        "0.20 m (splits kinetic energy evenly between blocks)",
-        "0.28 m (uses inelastic sticking speed v_cm = 2 m/s)",
-        "0.16 m (forgets taking square root of x^2)",
+        "0.20 m",
+        "0.28 m",
+        "0.16 m",
         "0.40 m"
       ],
       "answerIndex": 3,
@@ -12798,10 +12798,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 1.0 kg ball moving at +6.0 m/s strikes a stationary 2.0 kg ball head-on. If the coefficient of restitution (ratio of separation speed to approach speed) is e = 0.50, what is the final velocity of the 2.0 kg ball?",
       "choices": [
-        "+4.0 m/s (assumes perfectly elastic e = 1.0)",
-        "+2.0 m/s (assumes perfectly inelastic e = 0.0)",
+        "+4.0 m/s",
+        "+2.0 m/s",
         "+3.0 m/s",
-        "+6.0 m/s (transfers full speed to heavier ball)"
+        "+6.0 m/s"
       ],
       "answerIndex": 2,
       "rationale": "Momentum conservation gives v_1 + 2 v_2 = 6.0 and restitution gives v_2 - v_1 = 0.50(6.0) = 3.0; adding both equations yields 3 v_2 = 9.0 -> v_2 = +3.0 m/s (and v_1 = 0.0 m/s).",
@@ -12884,9 +12884,9 @@
       "prompt": "A turbine rotor starts with omega(0) = 3.0 rad/s and undergoes angular acceleration alpha(t) = 6t - 2 rad/s^2. What is its angular velocity at t = 2.0 s?",
       "choices": [
         "11.0 rad/s",
-        "8.0 rad/s (omits initial angular velocity 3.0)",
-        "23.0 rad/s (multiplies final alpha(2) by 2 s)",
-        "15.0 rad/s (drops the -2 term when integrating)"
+        "8.0 rad/s",
+        "23.0 rad/s",
+        "15.0 rad/s"
       ],
       "answerIndex": 0,
       "rationale": "Integrating angular acceleration directly gives omega(2) = 3.0 + int_0^2 (6t - 2) dt = 3.0 + [3t^2 - 2t]_0^2 = 3.0 + (12 - 4) = 11.0 rad/s.",
@@ -12976,9 +12976,9 @@
       "prompt": "A rotating disk has angular position theta(t) = 2t^3 - 12t^2 + 18t radians for t >= 0. At what positive times t does the disk momentarily reverse rotation direction?",
       "choices": [
         "t = 1.0 s and t = 3.0 s",
-        "t = 2.0 s only (where alpha(t) vanishes)",
-        "t = 0.0 s and t = 3.0 s (roots of theta(t))",
-        "t = 1.0 s only (ignores second turning point)"
+        "t = 2.0 s only",
+        "t = 0.0 s and t = 3.0 s",
+        "t = 1.0 s only"
       ],
       "answerIndex": 0,
       "rationale": "Differentiating gives omega(t) = 6t^2 - 24t + 18 = 6(t - 1)(t - 3), which crosses zero with sign flips cleanly at both t = 1.0 s and t = 3.0 s.",
@@ -13067,8 +13067,8 @@
       "cognitiveProcess": "calculate",
       "prompt": "A flywheel slows according to alpha(omega) = -0.25 omega rad/s^2 from initial angular speed omega_0 = 8.0 rad/s. Through what total angle dtheta does it turn before stopping asymptotically?",
       "choices": [
-        "2.0 rad (multiplies omega_0 by 0.25 instead)",
-        "16.0 rad (includes spurious factor of 1/2)",
+        "2.0 rad",
+        "16.0 rad",
         "Infinite radians because omega decays exponentially",
         "32.0 rad"
       ],
@@ -13344,9 +13344,9 @@
       "prompt": "A rigid wheel starts from rest and spins with constant angular acceleration alpha. After turning through what exact angle theta does the centripetal acceleration of a rim point equal its tangential acceleration (a_c = a_t)?",
       "choices": [
         "theta = 0.50 rad",
-        "theta = 1.00 rad (drops factor of 2 in 2 alpha theta)",
-        "theta = 2.00 rad (inverts factor of 1/2)",
-        "theta = pi / 4 rad (equates angle to 45 degrees)"
+        "theta = 1.00 rad",
+        "theta = 2.00 rad",
+        "theta = pi / 4 rad"
       ],
       "answerIndex": 0,
       "rationale": "From omega^2 = 2 alpha theta, setting a_c = r omega^2 = 2 r alpha theta equal to a_t = r alpha cancels r alpha cleanly to give 2 theta = 1 -> theta = 0.50 rad (independent of r and alpha!).",
@@ -13527,10 +13527,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Two meshing gears of radii R_1 = 0.10 m and R_2 = 0.30 m turn without slipping at their teeth. If Gear 1 spins at omega_1 = 15 rad/s, what is the angular speed omega_2 of Gear 2?",
       "choices": [
-        "45.0 rad/s (multiplies by radius ratio 3)",
+        "45.0 rad/s",
         "5.0 rad/s",
-        "15.0 rad/s (assumes equal angular speeds)",
-        "1.67 rad/s (divides by radius ratio squared)"
+        "15.0 rad/s",
+        "1.67 rad/s"
       ],
       "answerIndex": 1,
       "rationale": "Non-slipping meshing teeth share identical tangential speed v = R_1 omega_1 = R_2 omega_2, giving omega_2 = omega_1 (R_1 / R_2) = 15 (0.10 / 0.30) = 5.0 rad/s.",
@@ -13711,10 +13711,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 0.40 m wrench lies along the +x-axis from the bolt at the origin. A mechanic pulls on the handle end with 50 N at an angle of 150 degrees from the +x-axis. What is the magnitude of the torque about the bolt?",
       "choices": [
-        "20.0 N m (omits sin 150 deg = 0.50)",
-        "17.3 N m (uses |cos 150 deg| instead)",
+        "20.0 N m",
+        "17.3 N m",
         "10.0 N m",
-        "5.0 N m (halves the torque a second time)"
+        "5.0 N m"
       ],
       "answerIndex": 2,
       "rationale": "Torque magnitude about the bolt axis is tau = r F sin(theta) = (0.40 m)(50 N) sin(150 deg) = (20.0)(0.50) = 10.0 N m.",
@@ -13895,9 +13895,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A thin 2.0 m rod lies along [0, 2.0 m] with non-uniform linear density lambda(x) = 3 x kg/m. By direct integration, what are its total mass M and rotational inertia I about a perpendicular axis through x = 0?",
       "choices": [
-        "M = 6.0 kg and I = 8.0 kg m^2 (uses uniform ML^2/3)",
-        "M = 12.0 kg and I = 12.0 kg m^2 (doubles total mass)",
-        "M = 6.0 kg and I = 16.0 kg m^2 (forgets dividing by 4)",
+        "M = 6.0 kg and I = 8.0 kg m^2",
+        "M = 12.0 kg and I = 12.0 kg m^2",
+        "M = 6.0 kg and I = 16.0 kg m^2",
         "M = 6.0 kg and I = 12.0 kg m^2"
       ],
       "answerIndex": 3,
@@ -13987,10 +13987,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Using the Parallel-Axis Theorem, what is the rotational inertia of a uniform solid sphere (I_cm = (2/5) M R^2) about an axis tangent to its outer surface?",
       "choices": [
-        "(3 / 5) M R^2 (subtracts M R^2 wrongly)",
+        "(3 / 5) M R^2",
         "(7 / 5) M R^2",
-        "(2 / 5) M R^2 (ignores axis shift d = R)",
-        "(9 / 5) M R^2 (shifts by diameter 2 R instead)"
+        "(2 / 5) M R^2",
+        "(9 / 5) M R^2"
       ],
       "answerIndex": 1,
       "rationale": "A tangent axis lies distance d = R from the sphere center of mass; by the Parallel-Axis Theorem, I = I_cm + M d^2 = (2/5) M R^2 + M R^2 = (7/5) M R^2.",
@@ -14079,10 +14079,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Using the Parallel-Axis Theorem, what is the rotational inertia of a uniform thin rod of mass M and length L about a perpendicular axis located at distance L / 4 from its center?",
       "choices": [
-        "(1 / 12) M L^2 (uses center-of-mass inertia alone)",
+        "(1 / 12) M L^2",
         "(7 / 48) M L^2",
-        "(1 / 3) M L^2 (uses end-pivoted rod inertia)",
-        "(5 / 12) M L^2 (shifts from end instead of center)"
+        "(1 / 3) M L^2",
+        "(5 / 12) M L^2"
       ],
       "answerIndex": 1,
       "rationale": "Anchoring strictly at I_cm = (1/12) M L^2 with shift d = L / 4 gives I = (1/12 + 1/16) M L^2 = (4/48 + 3/48) M L^2 = (7/48) M L^2.",
@@ -14171,9 +14171,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "By integrating concentric rings dm = sigma (2 pi r dr) from r = 0 to R for a uniform flat disk of total mass M = sigma pi R^2, which integral yields the exact disk rotational inertia I = (1/2) M R^2?",
       "choices": [
-        "I = (M / R) int_0^R r^2 dr (uses 1D rod element)",
-        "I = (2 M / R^2) int_0^R r^2 dr (omits r inside dm)",
-        "I = (M / R^2) int_0^R r^3 dr (drops factor of 2)",
+        "I = (M / R) int_0^R r^2 dr",
+        "I = (2 M / R^2) int_0^R r^2 dr",
+        "I = (M / R^2) int_0^R r^3 dr",
         "I = (2 M / R^2) int_0^R r^3 dr"
       ],
       "answerIndex": 3,
@@ -14264,9 +14264,9 @@
       "prompt": "A uniform thin ring of mass M and radius R has rotational inertia I_z = M R^2 about the perpendicular axis through its center. By the Perpendicular-Axis Theorem (I_z = I_x + I_y for a planar lamina), what is its rotational inertia about a DIAMETER lying in the plane of the ring?",
       "choices": [
         "(1 / 2) M R^2",
-        "M R^2 (assumes identical inertia about every axis)",
-        "2 M R^2 (doubles instead of halving)",
-        "(1 / 4) M R^2 (uses solid disk diameter formula)"
+        "M R^2",
+        "2 M R^2",
+        "(1 / 4) M R^2"
       ],
       "answerIndex": 0,
       "rationale": "By circular symmetry in the xy-plane, I_x = I_y = I_diam; the Perpendicular-Axis Theorem gives I_x + I_y = 2 I_diam = I_z = M R^2 -> I_diam = (1/2) M R^2.",
@@ -14447,9 +14447,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform 6.0 m horizontal beam of weight 400 N is hinged to a vertical wall at x = 0 and supported by a vertical cable attached at x = 4.0 m. A 200 N sign hangs at the far tip x = 6.0 m. What is the tension in the vertical cable?",
       "choices": [
-        "400 N (ignores the 200 N hanging sign)",
-        "300 N (assumes cable sits at far end x = 6 m)",
-        "800 N (overcounts beam lever arm as 6 m)",
+        "400 N",
+        "300 N",
+        "800 N",
         "600 N"
       ],
       "answerIndex": 3,
@@ -14539,10 +14539,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform ladder of weight W and length L leans at angle theta above a rough horizontal floor against a smooth FRICTIONLESS vertical wall. What is the horizontal static friction force f_s exerted by the floor on the base of the ladder?",
       "choices": [
-        "f_s = W tan(theta) / 2 (inverts tangent factor)",
-        "f_s = W / (2 tan theta)",
-        "f_s = W cos(theta) / 2 (omits dividing by sin theta)",
-        "f_s = W / (2 sin theta) (omits cos theta on weight)"
+        "f_s = W tan(theta) / 2",
+        "f_s = W /",
+        "f_s = W cos(theta) / 2",
+        "f_s = W / (2 sin theta)"
       ],
       "answerIndex": 1,
       "rationale": "Taking torques about the base eliminates floor forces: N_wall (L sin theta) = W (L/2 cos theta) -> N_wall = W / (2 tan theta); horizontal balance sum F_x = 0 immediately forces f_s = N_wall = W / (2 tan theta).",
@@ -14724,9 +14724,9 @@
       "prompt": "A uniform 100 N horizontal sign beam of length 4.0 m is hinged to a wall at x = 0 and supported by a diagonal wire attached at x = 4.0 m making a 30-degree angle above the beam. What is the tension in the diagonal wire?",
       "choices": [
         "100 N",
-        "50 N (omits dividing by sin 30 deg = 0.5)",
-        "200 N (places beam weight at far end 4.0 m)",
-        "57.7 N (divides by cos 30 deg instead)"
+        "50 N",
+        "200 N",
+        "57.7 N"
       ],
       "answerIndex": 0,
       "rationale": "Balancing static torques about the wall hinge gives T sin(30 deg)(4.0 m) = (100 N)(2.0 m) -> 2.0 T = 200 -> T = 100 N.",
@@ -14907,10 +14907,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform thin rod of mass M and length L is held horizontally by a frictionless pivot at its left end and released from rest. At the very instant of release, what is the downward linear acceleration of its free RIGHT TIP?",
       "choices": [
-        "1.0 g (claims no part can fall faster than g)",
-        "0.75 g (reports center-of-mass acceleration instead)",
-        "0.50 g (halves gravitational acceleration)",
-        "1.5 g (faster than free fall!)"
+        "1.0 g",
+        "0.75 g",
+        "0.50 g",
+        "1.5 g"
       ],
       "answerIndex": 3,
       "rationale": "Torque about the end pivot is M g (L / 2) = I alpha = ((1/3) M L^2) alpha -> alpha = 3 g / (2 L); therefore free-tip tangential acceleration is a_tip = L alpha = 1.5 g (internal shear force pulls the tip down faster than g while the COM falls at 0.75 g < g!).",
@@ -15091,10 +15091,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform solid cylinder of mass M and radius R unwinds like a yo-yo from a vertical string wrapped around its outer rim as it falls straight down (no slipping). What is its downward linear acceleration a?",
       "choices": [
-        "g (ignores upward string tension completely)",
+        "g",
         "(2 / 3) g",
-        "(1 / 2) g (uses hollow-hoop inertia MR^2)",
-        "(5 / 7) g (uses solid-sphere inertia 2/5 MR^2)"
+        "(1 / 2) g",
+        "(5 / 7) g"
       ],
       "answerIndex": 1,
       "rationale": "Coupling M g - T = M a and T R = ((1/2) M R^2)(a / R) -> T = (1/2) M a gives M g = (3/2) M a -> a = (2/3) g (with tension T = M g / 3).",
@@ -15184,9 +15184,9 @@
       "prompt": "A 4.0 kg block sits on a frictionless horizontal table tied by a string passing over a solid-disk pulley (mass M = 4.0 kg, I = (1/2) M R^2) to a hanging 2.0 kg block (g = 10 m/s^2). What is the block acceleration?",
       "choices": [
         "2.5 m/s^2",
-        "3.33 m/s^2 (treats disk pulley as massless)",
-        "2.0 m/s^2 (adds full 4.0 kg pulley mass)",
-        "5.0 m/s^2 (omits horizontal 4.0 kg block)"
+        "3.33 m/s^2",
+        "2.0 m/s^2",
+        "5.0 m/s^2"
       ],
       "answerIndex": 0,
       "rationale": "Pulley effective inertia is I / R^2 = M / 2 = 2.0 kg; system acceleration is a = m_hang g / (m_table + m_hang + M/2) = 20 / (4.0 + 2.0 + 2.0) = 20 / 8.0 = 2.5 m/s^2.",
@@ -15367,10 +15367,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A constant tangential braking force of 12 N acts at the rim of a grinding wheel (R = 0.25 m, I = 0.60 kg m^2) spinning at 20 rad/s. How long does it take the wheel to stop completely?",
       "choices": [
-        "1.0 s (forgets multiplying force by radius 0.25 m)",
+        "1.0 s",
         "4.0 s",
-        "2.0 s (halves the braking time erroneously)",
-        "8.0 s (doubles rotational inertia in alpha)"
+        "2.0 s",
+        "8.0 s"
       ],
       "answerIndex": 1,
       "rationale": "Braking torque is tau = -(12 N)(0.25 m) = -3.0 N m, giving angular deceleration alpha = -3.0 / 0.60 = -5.0 rad/s^2; stopping from 20 rad/s takes t = 20 / 5.0 = 4.0 s.",
@@ -15644,9 +15644,9 @@
       "prompt": "A uniform solid cylinder (I = (1/2) M R^2) rolls without slipping across a flat floor at center-of-mass speed v_cm. What fraction of its TOTAL kinetic energy is rotational kinetic energy K_rot / K_total?",
       "choices": [
         "1 / 3",
-        "1 / 2 (compares K_rot to K_trans instead of K_total)",
-        "2 / 3 (reports translational fraction instead)",
-        "1 / 4 (halves rotational energy erroneously)"
+        "1 / 2",
+        "2 / 3",
+        "1 / 4"
       ],
       "answerIndex": 0,
       "rationale": "With omega = v / R, K_trans = (1/2) M v^2 and K_rot = (1/2)((1/2)MR^2)(v/R)^2 = (1/4) M v^2; total K = (3/4) M v^2, so K_rot / K_total = (1/4) / (3/4) = 1 / 3 (generally beta / (1 + beta)).",
@@ -15735,9 +15735,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform rod of mass M and length L is pivoted frictionlessly at one end, held horizontally, and released from rest. What is its angular speed omega as it swings through the lowest vertical position?",
       "choices": [
-        "sqrt(6 g / L) (uses full tip drop L instead of L/2)",
-        "sqrt(2 g / L) (treats rod as point mass at tip)",
-        "sqrt(3 g / (2 L)) (forgets factor of 2 in K_rot)",
+        "sqrt(6 g / L)",
+        "sqrt(2 g / L)",
+        "sqrt(3 g / (2 L))",
         "sqrt(3 g / L)"
       ],
       "answerIndex": 3,
@@ -15827,10 +15827,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform thin hollow hoop of mass 2.0 kg and radius 0.50 m rolls without slipping at 4.0 m/s along a level track. What is its TOTAL kinetic energy?",
       "choices": [
-        "16.0 J (computes translational KE alone)",
+        "16.0 J",
         "32.0 J",
-        "24.0 J (uses solid-disk inertia 1/2 MR^2)",
-        "64.0 J (doubles total kinetic energy)"
+        "24.0 J",
+        "64.0 J"
       ],
       "answerIndex": 1,
       "rationale": "For a hoop (beta = 1), K_rot = K_trans = (1/2) M v^2 = 16.0 J, so total kinetic energy is K_total = M v^2 = (2.0)(16) = 32.0 J.",
@@ -15920,8 +15920,8 @@
       "prompt": "A solid sphere and a hollow hoop of equal mass M roll along a flat floor at the EXACT same translational speed v_0 and then roll up a frictionless-free rough incline without slipping. Which object climbs to a GREATER vertical height?",
       "choices": [
         "The solid sphere, because it wins downhill races from rest",
-        "The hollow hoop, because it carries greater total KE (M v_0^2 vs. 0.7 M v_0^2)",
-        "Both climb to the exact same vertical height v_0^2 / (2 g)",
+        "The hollow hoop, because it carries greater total KE",
+        "Both climb to the exact same vertical height v_0^2 /",
         "The solid sphere, because smaller inertia loses less energy to friction"
       ],
       "answerIndex": 1,
@@ -16011,9 +16011,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A variable torque tau(theta) = 3 theta^2 + 2 N m rotates a flywheel from theta = 0 to theta = 4.0 rad. How much rotational work is done on the flywheel?",
       "choices": [
-        "200 J (multiplies peak torque 50 N m by 4 rad)",
-        "50.0 J (reports torque at theta = 4.0 rad)",
-        "36.0 J (halves the definite torque integral)",
+        "200 J",
+        "50.0 J",
+        "36.0 J",
         "72.0 J"
       ],
       "answerIndex": 3,
@@ -16104,9 +16104,9 @@
       "prompt": "An electric motor spins a lathe shaft at steady angular speed 50 rad/s while delivering 600 W of rotational mechanical power. What steady torque does the motor exert on the shaft?",
       "choices": [
         "12.0 N m",
-        "30,000 N m (multiplies power by omega)",
-        "0.083 N m (divides omega by power)",
-        "24.0 N m (doubles torque erroneously)"
+        "30,000 N m",
+        "0.083 N m",
+        "24.0 N m"
       ],
       "answerIndex": 0,
       "rationale": "Instantaneous rotational power is P = tau omega, solving directly to tau = P / omega = 600 W / 50 rad/s = 12.0 N m.",
@@ -16195,10 +16195,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A rotational spring exerts restoring torque tau(theta) = -kappa theta (with kappa = 4.0 N m/rad). How much work is required to twist the shaft quasi-statically from theta = 1.0 rad to theta = 3.0 rad?",
       "choices": [
-        "18.0 J (starts integration from 0 instead of 1)",
-        "8.0 J (uses (theta_2 - theta_1)^2 instead of theta_2^2 - theta_1^2)",
+        "18.0 J",
+        "8.0 J",
         "16.0 J",
-        "32.0 J (omits the 1/2 factor in integration)"
+        "32.0 J"
       ],
       "answerIndex": 2,
       "rationale": "Integrating restoring torque over angular twist gives W = int_1^3 4.0 theta dtheta = [2.0 theta^2]_1^3 = 2.0(9 - 1) = 16.0 J.",
@@ -16564,9 +16564,9 @@
       "prompt": "A net time-varying torque tau(t) = 6 t^2 N m acts on a flywheel (I = 4.0 kg m^2) starting from rest at t = 0. What is the flywheel angular speed omega at t = 2.0 s?",
       "choices": [
         "4.0 rad/s",
-        "16.0 rad/s (forgets dividing angular impulse by I)",
-        "6.0 rad/s (uses final torque tau(2) = 24 directly)",
-        "12.0 rad/s (uses constant-torque kinematics)"
+        "16.0 rad/s",
+        "6.0 rad/s",
+        "12.0 rad/s"
       ],
       "answerIndex": 0,
       "rationale": "Angular impulse is dL = int_0^2 6 t^2 dt = [2 t^3]_0^2 = 16.0 kg m^2/s; dividing by rotational inertia I = 4.0 kg m^2 gives omega = 16.0 / 4.0 = 4.0 rad/s.",
@@ -16747,10 +16747,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 1.0 kg clay ball moving horizontally at 6.0 m/s strikes and sticks to the bottom tip of a stationary vertical uniform rod (M = 3.0 kg, L = 2.0 m) pivoted frictionlessly at its top end. What fraction of initial kinetic energy survives immediately after impact?",
       "choices": [
-        "100% (assumes angular momentum conservation preserves KE)",
-        "25% (uses linear mass ratio m / (m + M) = 1/4)",
-        "75% (overestimates post-impact rotational KE)",
-        "50% (9.0 J of 18.0 J survives)"
+        "100%",
+        "25%",
+        "75%",
+        "50%"
       ],
       "answerIndex": 3,
       "rationale": "L conservation gives (1)(6)(2) = 12 = (1*4 + 3*4/3) omega = 8 omega -> omega = 1.5 rad/s; K_f = (1/2)(8)(2.25) = 9.0 J compared to K_i = (1/2)(1)(36) = 18.0 J, so exactly 50% survives!",
@@ -17115,10 +17115,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Spinning Disk A (I_A = 3.0 kg m^2, omega_A = +10 rad/s) drops coaxially onto Disk B (I_B = 2.0 kg m^2, omega_B = -5.0 rad/s) spinning in the OPPOSITE direction until friction locks them together. What is their common final angular velocity?",
       "choices": [
-        "+8.0 rad/s (adds opposite angular momenta positively)",
-        "+2.5 rad/s (averages initial angular speeds directly)",
+        "+8.0 rad/s",
+        "+2.5 rad/s",
         "+4.0 rad/s",
-        "+6.0 rad/s (ignores Disk B initial angular momentum)"
+        "+6.0 rad/s"
       ],
       "answerIndex": 2,
       "rationale": "Conserving signed axial angular momentum: L_total = (3.0)(+10) + (2.0)(-5.0) = 30 - 10 = +20 kg m^2/s; dividing by I_total = 3.0 + 2.0 = 5.0 kg m^2 yields omega_f = +20 / 5.0 = +4.0 rad/s.",
@@ -17207,10 +17207,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A point puck of mass m moves in a circle of radius r_0 on a frictionless table at speed v_0, tied to a string passing down through a central hole. Slowly pulling the string downward shrinks the circle radius to r_0 / 2. By what factor does string tension T increase?",
       "choices": [
-        "2 times larger (ignores speed doubling)",
-        "8 times larger (8 T_0)",
-        "4 times larger (uses 1/r^2 scaling only)",
-        "16 times larger (overcounts one factor of 2)"
+        "2 times larger",
+        "8 times larger",
+        "4 times larger",
+        "16 times larger"
       ],
       "answerIndex": 1,
       "rationale": "Central string tension exerts zero torque, conserving L = m v r -> halving r DOUBLES speed to 2 v_0; substituting into centripetal tension T = m v^2 / r = L^2 / (m r^3) scales as 1 / r^3 -> 2^3 = 8 T_0!",
@@ -17391,10 +17391,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform solid sphere (beta = 2/5) rolls without slipping from rest down a rough ramp of vertical height 7.0 m (g = 10 m/s^2). What is its translational speed at the bottom?",
       "choices": [
-        "11.8 m/s (converts 100% to translational KE)",
-        "9.66 m/s (uses solid-cylinder beta = 1/2)",
+        "11.8 m/s",
+        "9.66 m/s",
         "10.0 m/s",
-        "8.37 m/s (uses hollow-hoop beta = 1.0)"
+        "8.37 m/s"
       ],
       "answerIndex": 2,
       "rationale": "By energy conservation M g h = (1/2) M v^2 (1 + 2/5) = 0.70 M v^2, solving v = sqrt(2 g h / 1.4) = sqrt(140 / 1.4) = sqrt(100) = 10.0 m/s.",
@@ -17484,9 +17484,9 @@
       "prompt": "A uniform solid disk (I = (1/2) M R^2) is slid flat along a rough horizontal alley with initial translational speed v_0 and ZERO initial spin (omega_0 = 0). What is its translational speed v_f once kinetic friction transitions it into pure rolling without slipping?",
       "choices": [
         "(2 / 3) v_0",
-        "(5 / 7) v_0 (uses solid-sphere bowling ball beta = 2/5)",
-        "(1 / 2) v_0 (uses hollow-hoop beta = 1.0)",
-        "sqrt(2 / 3) v_0 (incorrectly conserves mechanical energy)"
+        "(5 / 7) v_0",
+        "(1 / 2) v_0",
+        "sqrt(2 / 3) v_0"
       ],
       "answerIndex": 0,
       "rationale": "Kinetic friction lies along the floor (zero torque about any floor point!), conserving L_floor: M v_0 R = M v_f R + ((1/2) M R^2)(v_f / R) = (3/2) M v_f R -> v_f = (2/3) v_0.",
@@ -17851,9 +17851,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A comet orbits the Sun in an elliptical path with closest perihelion distance r_p = R and farthest aphelion distance r_a = 3 R. What is the ratio of its perihelion speed to its aphelion speed (v_p / v_a)?",
       "choices": [
-        "9.0 (applies inverse-square gravity ratio)",
-        "sqrt(3) (applies circular orbital v ~ 1/sqrt(r))",
-        "1 / 3 (makes comet move slower at perihelion)",
+        "9.0",
+        "sqrt(3)",
+        "1 / 3",
         "3.0"
       ],
       "answerIndex": 3,
@@ -17944,9 +17944,9 @@
       "prompt": "Exoplanet A orbits a star in a circular orbit of radius R with period T_0. Exoplanet B orbits the exact same star in a circular orbit of radius 4 R. What is the orbital period of Exoplanet B?",
       "choices": [
         "8 T_0",
-        "4 T_0 (scales period linearly with radius)",
-        "16 T_0 (squares radius ratio instead of 3/2 power)",
-        "2 T_0 (takes square root of radius ratio)"
+        "4 T_0",
+        "16 T_0",
+        "2 T_0"
       ],
       "answerIndex": 0,
       "rationale": "By Kepler Third Law T^2 = (4 pi^2 / (G M)) r^3, orbital period scales as r^(3/2); quadrupling orbital radius multiplies period by 4^(3/2) = 8 T_0.",
@@ -18573,9 +18573,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform cylinder of mass M and radius R sits on a rough horizontal floor connected at its axle to a horizontal spring of constant k and rolls without slipping during small oscillations. What is its angular frequency omega?",
       "choices": [
-        "omega = sqrt(k / M) (ignores rotational inertia)",
-        "omega = sqrt(k / (2 M)) (uses hollow-hoop beta = 1)",
-        "omega = sqrt(3 k / (2 M)) (inverts effective mass)",
+        "omega = sqrt(k / M)",
+        "omega = sqrt(k / (2 M))",
+        "omega = sqrt(3 k / (2 M))",
         "omega = sqrt(2 k / (3 M))"
       ],
       "answerIndex": 3,
@@ -18658,10 +18658,10 @@
       "cognitiveProcess": "represent",
       "prompt": "A plot of acceleration a(x) versus displacement x for a glider on an air track is a straight line through the origin with slope -25 s^-2. What is the oscillation period T of the glider?",
       "choices": [
-        "2 pi / 25 s (uses slope directly as omega)",
-        "5 / (2 pi) s (reports frequency f instead of T)",
-        "2 pi / 5 s (~1.26 s)",
-        "10 pi s (multiplies 2 pi by 5 instead)"
+        "2 pi / 25 s",
+        "5 / (2 pi) s",
+        "2 pi / 5 s",
+        "10 pi s"
       ],
       "answerIndex": 2,
       "rationale": "From a(x) = -omega^2 x, the negative slope magnitude equals omega^2 = 25 s^-2 -> omega = 5.0 rad/s, giving period T = 2 pi / 5 = 1.257 s.",
@@ -18913,10 +18913,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 2.0 kg block slides on a frictionless track held between two parallel springs (k_1 = 30 N/m on the left, k_2 = 50 N/m on the right) anchored to opposite fixed walls. What is the oscillation angular frequency omega?",
       "choices": [
-        "sqrt(9.38) rad/s (combines opposite springs in series)",
-        "sqrt(10) rad/s (subtracts spring constants 50 - 30)",
-        "sqrt(40) rad/s (~6.32 rad/s)",
-        "40 rad/s (forgets square root in sqrt(k_eq / m))"
+        "sqrt(9.38) rad/s",
+        "sqrt(10) rad/s",
+        "sqrt(40) rad/s",
+        "40 rad/s"
       ],
       "answerIndex": 2,
       "rationale": "Displacing the block right by x stretches the left spring (-30 x) AND compresses the right spring (-50 x) in the SAME leftward restoring direction, so k_eff = 30 + 50 = 80 N/m and omega = sqrt(80 / 2.0) = sqrt(40) rad/s!",
@@ -19083,9 +19083,9 @@
       "cognitiveProcess": "apply",
       "prompt": "Two identical blocks of mass m are attached to opposite ends of a single free horizontal spring of constant k on a frictionless table, pulled apart symmetrically, and released. What is the oscillation angular frequency omega of each block?",
       "choices": [
-        "omega = sqrt(k / m) (ignores center-of-mass node)",
-        "omega = sqrt(k / (2 m)) (adds masses to 2m erroneously)",
-        "omega = sqrt(k / (4 m)) (uses fourfold mass factor)",
+        "omega = sqrt(k / m)",
+        "omega = sqrt(k / (2 m))",
+        "omega = sqrt(k / (4 m))",
         "omega = sqrt(2 k / m)"
       ],
       "answerIndex": 3,
@@ -19423,10 +19423,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Starting from the positive turning point x = +A at t = 0, what exact fraction of a full period T does it take an ideal harmonic oscillator to reach x = +A / 2 for the first time?",
       "choices": [
-        "T / 8 (assumes constant speed over first quarter)",
+        "T / 8",
         "T / 6",
-        "T / 4 (time required to reach equilibrium x = 0)",
-        "T / 12 (time from x = 0 to x = +A / 2 instead)"
+        "T / 4",
+        "T / 12"
       ],
       "answerIndex": 1,
       "rationale": "Solving A cos(2 pi t / T) = A / 2 gives 2 pi t / T = pi / 3 -> t = T / 6 (slower near the turning point +A than near equilibrium x = 0, where covering 0 to A/2 takes only T / 12!).",
@@ -19508,7 +19508,7 @@
       "cognitiveProcess": "interpret",
       "prompt": "On a phase-space plot of velocity v (vertical) versus position x (horizontal) for an undamped simple harmonic oscillator, what geometric curve does the oscillator trace?",
       "choices": [
-        "A straight diagonal line passing through (0, 0)",
+        "A straight diagonal line passing through",
         "A closed ellipse centered at the origin (0, 0) traversed clockwise",
         "A downward-opening parabola peaking at x = 0",
         "A closed ellipse centered at (0, 0) traversed counterclockwise"
@@ -19679,9 +19679,9 @@
       "prompt": "An ideal mass-spring oscillator has total mechanical energy E_0 and amplitude A. When the mass passes through displacement x = A / 2, what are its potential energy U and kinetic energy K?",
       "choices": [
         "U = E_0 / 4 and K = 3 E_0 / 4",
-        "U = E_0 / 2 and K = E_0 / 2 (assumes linear energy split)",
-        "U = 3 E_0 / 4 and K = E_0 / 4 (reverses U and K)",
-        "U = E_0 / 8 and K = 7 E_0 / 8 (cubes displacement ratio)"
+        "U = E_0 / 2 and K = E_0 / 2",
+        "U = 3 E_0 / 4 and K = E_0 / 4",
+        "U = E_0 / 8 and K = 7 E_0 / 8"
       ],
       "answerIndex": 0,
       "rationale": "Potential energy scales quadratically as U / E_0 = (x / A)^2 = (1/2)^2 = 1/4, leaving kinetic energy K = E_0 - U = (3/4) E_0.",
@@ -19848,9 +19848,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A harmonic oscillator moves with amplitude A and maximum speed v_max. What is its speed when at displacement x = 0.60 A?",
       "choices": [
-        "0.40 v_max (subtracts 0.60 linearly from 1.0)",
-        "0.64 v_max (omits taking square root)",
-        "0.60 v_max (sets speed ratio equal to x / A)",
+        "0.40 v_max",
+        "0.64 v_max",
+        "0.60 v_max",
         "0.80 v_max"
       ],
       "answerIndex": 3,
@@ -20188,10 +20188,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform solid disk of radius R and mass M hangs from a nail at its outer rim and oscillates in its own plane with small amplitude. What is its effective simple-pendulum length L_eff = I_pivot / (M d)?",
       "choices": [
-        "1.5 R (3 R / 2)",
-        "0.5 R (uses I_cm without Parallel-Axis shift)",
-        "2.0 R (uses thin-hoop inertia instead of disk)",
-        "1.0 R (equates L_eff to COM distance d = R)"
+        "1.5 R",
+        "0.5 R",
+        "2.0 R",
+        "1.0 R"
       ],
       "answerIndex": 0,
       "rationale": "By the Parallel-Axis Theorem, I_rim = (1/2) M R^2 + M R^2 = (3/2) M R^2 with pivot-to-COM distance d = R; thus L_eff = I_rim / (M R) = (3/2) R = 1.5 R.",
@@ -20528,10 +20528,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A survey quadcopter flies displacement A = <5, -2, 4> m followed by displacement B = <-1, 6, -4> m. What is the scalar magnitude of its resultant displacement A + B?",
       "choices": [
-        "sqrt(32) m (about 5.66 m)",
-        "sqrt(98) m (sums magnitudes first)",
-        "8.0 m (adds absolute x and y shifts)",
-        "sqrt(16) m (drops vertical z cancel)"
+        "sqrt(32) m",
+        "sqrt(98) m",
+        "8.0 m",
+        "sqrt(16) m"
       ],
       "answerIndex": 0,
       "rationale": "Adding components yields A + B = <5 - 1, -2 + 6, 4 - 4> = <4, 4, 0> m, so its Euclidean magnitude is sqrt(4^2 + 4^2 + 0^2) = sqrt(32) m.",
@@ -20613,10 +20613,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Two planar force-sensor vectors are P = 6 i + 8 j and Q = 3 i - 4 j. What is the cosine of the interior angle theta between P and Q?",
       "choices": [
-        "positive 0.28 (+7/25)",
-        "negative 0.56 (-14/25)",
-        "negative 0.28 (-7/25)",
-        "positive 0.72 (+18/25)"
+        "positive 0.28",
+        "negative 0.56",
+        "negative 0.28",
+        "positive 0.72"
       ],
       "answerIndex": 2,
       "rationale": "We compute P dot Q = (6)(3) + (8)(-4) = 18 - 32 = -14, |P| = 10, and |Q| = 5, so cos(theta) = -14 / (10 * 5) = -14 / 50 = -7/25 = -0.28.",
@@ -20783,9 +20783,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A linear actuator moves along the x-axis with position x(t) = 3 t^4 - 8 t^3 + 6 t^2 meters. At what positive time t > 0 does its instantaneous jerk da/dt equal 24 m/s^3?",
       "choices": [
-        "t = 0.5 s (solves a(t) = 24)",
-        "t = 2.0 s (drops factor of 3)",
-        "t = 1.5 s (differentiates twice)",
+        "t = 0.5 s",
+        "t = 2.0 s",
+        "t = 1.5 s",
         "t = 1.0 s"
       ],
       "answerIndex": 3,
@@ -20868,10 +20868,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A maglev test sled accelerates along a straight track with a(t) = 12 t^2 - 6 t m/s^2 from initial velocity v(0) = -4 m/s. What is its velocity at t = 2.0 s?",
       "choices": [
-        "positive 20 m/s (drops initial v)",
-        "positive 24 m/s (uses a(2) value)",
+        "positive 20 m/s",
+        "positive 24 m/s",
         "positive 16 m/s",
-        "positive 12 m/s (forgets 1/2 on t)"
+        "positive 12 m/s"
       ],
       "answerIndex": 2,
       "rationale": "Integrating acceleration yields v(t) = v(0) + int_0^t (12 u^2 - 6 u) du = -4 + 4 t^3 - 3 t^2, so at t = 2.0 s we get v(2) = -4 + 32 - 12 = +16 m/s.",
@@ -21038,9 +21038,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A shuttle piston moves with velocity v(t) = 6 t - 3 t^2 m/s on [0, 3] s. What is the TOTAL distance traveled by the piston during this 3.0 s interval?",
       "choices": [
-        "0.0 m (computes signed net shift)",
-        "4.0 m (integrates only to t = 2)",
-        "12.0 m (doubles final displacement)",
+        "0.0 m",
+        "4.0 m",
+        "12.0 m",
         "8.0 m"
       ],
       "answerIndex": 3,
@@ -21123,10 +21123,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A micro-probe starts from rest at x = 0 with acceleration a(t) = 8 e^(-2 t) m/s^2 for t >= 0. What asymptotic speed does the probe approach as t approaches infinity?",
       "choices": [
-        "8.0 m/s (reads initial a(0) value)",
+        "8.0 m/s",
         "4.0 m/s",
-        "16.0 m/s (multiplies 8 by decay 2)",
-        "2.0 m/s (divides by 2 squared)"
+        "16.0 m/s",
+        "2.0 m/s"
       ],
       "answerIndex": 1,
       "rationale": "Integrating from rest gives v(t) = int_0^t 8 e^(-2 u) du = 4 (1 - e^(-2 t)) m/s; as t -> infinity, e^(-2 t) -> 0, so v approaches 4.0 m/s.",
@@ -21463,10 +21463,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Train A moves east at v_A(t) = 10 + 2 t m/s while Train B on a parallel track moves east at v_B(t) = 22 - 4 t m/s. At what time t are the two trains instantaneously at rest relative to each other?",
       "choices": [
-        "t = 3.0 s (subtracts accelerations)",
-        "t = 1.5 s (adds initial speeds)",
+        "t = 3.0 s",
+        "t = 1.5 s",
         "t = 2.0 s",
-        "t = 5.5 s (sets v_B equal to zero)"
+        "t = 5.5 s"
       ],
       "answerIndex": 2,
       "rationale": "Relative velocity is v_rel(t) = v_B(t) - v_A(t) = 12 - 6 t; setting v_rel = 0 gives 6 t = 12, so t = 2.0 s (when both travel east at 14 m/s).",
@@ -21548,9 +21548,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A glider moves in the xy-plane with position vector r(t) = <4 t^2, 3 t^2 - 6 t> m. What is the magnitude of its acceleration vector at t = 1.0 s?",
       "choices": [
-        "8.0 m/s^2 (keeps x-component only)",
-        "5.0 m/s^2 (omits power-rule factor 2)",
-        "14.0 m/s^2 (adds a_x and a_y linearly)",
+        "8.0 m/s^2",
+        "5.0 m/s^2",
+        "14.0 m/s^2",
         "10.0 m/s^2"
       ],
       "answerIndex": 3,
@@ -21633,10 +21633,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A test particle moves along a curved 2D path with velocity v = <6, 8> m/s and acceleration a = <3, -1> m/s^2 at an instant. What is its tangential acceleration a_t = (v dot a) / |v|?",
       "choices": [
-        "positive 2.6 m/s^2 (uses positive y product)",
+        "positive 2.6 m/s^2",
         "positive 1.0 m/s^2",
-        "positive 3.16 m/s^2 (reports total |a|)",
-        "negative 1.0 m/s^2 (flips dot-product sign)"
+        "positive 3.16 m/s^2",
+        "negative 1.0 m/s^2"
       ],
       "answerIndex": 1,
       "rationale": "Speed is |v| = sqrt(36 + 64) = 10 m/s and v dot a = (6)(3) + (8)(-1) = 18 - 8 = +10 m^2/s^3, giving tangential acceleration a_t = 10 / 10 = +1.0 m/s^2.",
@@ -21718,10 +21718,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A mortar fires a shell at speed v_0 = 25 m/s and elevation 53.1 degrees (sin = 0.8, cos = 0.6) over flat ground (g = 10 m/s^2). What is the radius of curvature R = v^2 / a_perp of its trajectory at the apex?",
       "choices": [
-        "62.5 m (uses launch speed v_0 at apex)",
-        "40.0 m (uses vertical component v_0y)",
+        "62.5 m",
+        "40.0 m",
         "22.5 m",
-        "15.0 m (forgets to square apex speed)"
+        "15.0 m"
       ],
       "answerIndex": 2,
       "rationale": "At the apex, velocity is purely horizontal v_apex = v_0 cos(53.1) = 25(0.6) = 15 m/s and acceleration is purely perpendicular gravity g = 10 m/s^2, so R = v_apex^2 / g = 225 / 10 = 22.5 m.",
@@ -21803,10 +21803,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A thin tapered beam lies along [0, 3] m with linear mass density lambda(x) = 2 + 4 x kg/m. What is its exact center-of-mass coordinate x_cm?",
       "choices": [
-        "1.875 m (15/8 m)",
-        "1.500 m (uses geometric midpoint)",
-        "2.000 m (drops the constant term 2)",
-        "2.250 m (assumes quadratic density)"
+        "1.875 m",
+        "1.500 m",
+        "2.000 m",
+        "2.250 m"
       ],
       "answerIndex": 0,
       "rationale": "Total mass is M = int_0^3 (2 + 4 x) dx = [2 x + 2 x^2]_0^3 = 6 + 18 = 24 kg; first moment is int_0^3 (2 x + 4 x^2) dx = [x^2 + (4/3) x^3]_0^3 = 9 + 36 = 45 kg m; thus x_cm = 45 / 24 = 15/8 = 1.875 m.",
@@ -21895,10 +21895,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform semicircular wire of radius R = 0.60 m lies in the upper half-plane (x^2 + y^2 = R^2, y >= 0). What is the y-coordinate y_cm of its center of mass?",
       "choices": [
-        "2 R / pi (about 0.382 m)",
-        "4 R / (3 pi) (uses solid half-disk)",
-        "R / 2 (averages 0 and R linearly)",
-        "R / pi (drops factor of 2 in sin)"
+        "2 R / pi",
+        "4 R / (3 pi)",
+        "R / 2",
+        "R / pi"
       ],
       "answerIndex": 0,
       "rationale": "With ds = R dtheta and y = R sin(theta) over [0, pi], y_cm = (1 / (pi R)) int_0^pi (R sin theta)(R dtheta) = (R / pi)[-cos theta]_0^pi = 2 R / pi ~ 0.382 m.",
@@ -21987,10 +21987,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform square metal plate of side 4.0 m centered at the origin has a 2.0 m by 2.0 m square cutout removed from its first quadrant (0 <= x <= 2, 0 <= y <= 2). What is x_cm of the remaining L-shaped plate?",
       "choices": [
-        "negative 1/4 m (-0.250 m)",
-        "negative 1/2 m (-0.500 m)",
-        "positive 1/3 m (+0.333 m)",
-        "negative 1/3 m (-0.333 m)"
+        "negative 1/4 m",
+        "negative 1/2 m",
+        "positive 1/3 m",
+        "negative 1/3 m"
       ],
       "answerIndex": 3,
       "rationale": "Treat the hole as negative area A_hole = -4 m^2 at x = +1.0 m combined with full area A_full = 16 m^2 at x = 0: x_cm = (16*0 - 4*1) / (16 - 4) = -4 / 12 = -1/3 m.",
@@ -22631,10 +22631,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 3.0 kg block pushed along a frictionless x-axis experiences time-varying net force F(t) = 6 t^2 - 12 N starting from rest at t = 0. At what positive time t > 0 does the block momentarily return to zero velocity?",
       "choices": [
-        "t = sqrt(2) s (sets F(t) equal to 0)",
-        "t = 3.0 s (forgets factor 1/3 on t^3)",
-        "t = sqrt(6) s (about 2.45 s)",
-        "t = 2.0 s (uses average force at t=2)"
+        "t = sqrt(2) s",
+        "t = 3.0 s",
+        "t = sqrt(6) s",
+        "t = 2.0 s"
       ],
       "answerIndex": 2,
       "rationale": "Acceleration is a(t) = F/m = 2 t^2 - 4 m/s^2; integrating from rest gives v(t) = (2/3) t^3 - 4 t = t((2/3) t^2 - 4) = 0 -> t^2 = 6 -> t = sqrt(6) s.",
@@ -22724,9 +22724,9 @@
       "prompt": "Three blocks of masses 2 kg, 3 kg, and 5 kg sit touching in sequence on a frictionless horizontal floor. A 40 N horizontal push acts on the 2 kg block toward the 3 kg and 5 kg blocks. What is the contact force between the 3 kg and 5 kg blocks?",
       "choices": [
         "20 N",
-        "32 N (force between 2 kg and 3 kg)",
-        "40 N (full external applied force)",
-        "12 N (accelerates only 3 kg block)"
+        "32 N",
+        "40 N",
+        "12 N"
       ],
       "answerIndex": 0,
       "rationale": "System acceleration is a = 40 / (2 + 3 + 5) = 4.0 m/s^2; isolating the rear 5 kg block gives F_{3->5} = m_3 a = (5 kg)(4.0 m/s^2) = 20 N.",
@@ -22815,10 +22815,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A modified Atwood machine places a 6.0 kg block on a frictionless 30-degree incline connected over an ideal pulley to a hanging 4.0 kg block (take g = 10 m/s^2). What is the magnitude of system acceleration?",
       "choices": [
-        "2.0 m/s^2 (ignores sin 30 on ramp)",
-        "4.0 m/s^2 (divides by 10 but drops ramp)",
-        "0.5 m/s^2 (halves hanging weight too)",
-        "1.0 m/s^2 (hanging 4 kg drops)"
+        "2.0 m/s^2",
+        "4.0 m/s^2",
+        "0.5 m/s^2",
+        "1.0 m/s^2"
       ],
       "answerIndex": 3,
       "rationale": "Downhill component of the 6 kg block is 6(10)(0.5) = 30 N while hanging weight is 4(10) = 40 N; net driving force is 40 - 30 = 10 N across total mass 10 kg, giving a = 10 / 10 = 1.0 m/s^2.",
@@ -22907,10 +22907,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform solid planet of mass M and radius R has surface gravitational field g_0 = 12 m/s^2. By Newton shell theorem, what is the gravitational field inside a narrow tunnel at radius r = R / 4 from the center?",
       "choices": [
-        "192 m/s^2 (applies 1/r^2 with full M)",
+        "192 m/s^2",
         "3.0 m/s^2",
-        "0.0 m/s^2 (treats solid sphere as shell)",
-        "0.75 m/s^2 (scales as (r/R)^2 instead)"
+        "0.0 m/s^2",
+        "0.75 m/s^2"
       ],
       "answerIndex": 1,
       "rationale": "Inside a uniform solid sphere, enclosed mass is M_enc = M (r / R)^3, so g(r) = G M_enc / r^2 = g_0 (r / R) = 12 (1/4) = 3.0 m/s^2.",
@@ -22999,10 +22999,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A thick uniform spherical shell has inner radius R, outer radius 2R, and total mass M. What fraction of M is enclosed inside a concentric sphere of radius r = 1.5 R?",
       "choices": [
-        "1/2 (uses linear radial midpoint)",
-        "19/56 (about 0.339)",
-        "27/64 (forgets hollow core cavity)",
-        "1/8 (compares inner core to outer)"
+        "1/2",
+        "19/56",
+        "27/64",
+        "1/8"
       ],
       "answerIndex": 1,
       "rationale": "Shell volume is proportional to (2R)^3 - R^3 = 7 R^3, while enclosed volume between R and 1.5 R is proportional to (1.5 R)^3 - R^3 = (27/8 - 1) R^3 = (19/8) R^3; the ratio is (19/8) / 7 = 19/56.",
@@ -23091,10 +23091,10 @@
       "cognitiveProcess": "argue",
       "prompt": "Planet X has twice Earth radius (R_X = 2 R_E) and the exact same uniform mass density rho as Earth. How does surface gravity g_X on Planet X compare to Earth surface gravity g_E?",
       "choices": [
-        "g_X = 0.25 g_E (uses fixed M in 1/R^2)",
-        "g_X = 8 g_E (tracks mass scaling R^3)",
-        "g_X = 1 g_E (density alone sets g)",
-        "g_X = 2 g_E (doubles linearly with radius)"
+        "g_X = 0.25 g_E",
+        "g_X = 8 g_E",
+        "g_X = 1 g_E",
+        "g_X = 2 g_E"
       ],
       "answerIndex": 3,
       "rationale": "Since M = (4/3) pi rho R^3, surface gravity is g = G M / R^2 = (4/3) pi G rho R; at fixed density rho, doubling radius R doubles g directly to 2 g_E.",
@@ -23184,9 +23184,9 @@
       "prompt": "A 5.0 kg crate sits on a flat truck bed with static friction coefficient mu_s = 0.45 and kinetic coefficient mu_k = 0.30 (g = 10 m/s^2). If the truck accelerates forward at 3.5 m/s^2, what static friction force acts on the crate?",
       "choices": [
         "17.5 N forward",
-        "22.5 N forward (uses maximum mu_s N)",
-        "15.0 N forward (uses kinetic mu_k N)",
-        "17.5 N backward (opposes truck motion)"
+        "22.5 N forward",
+        "15.0 N forward",
+        "17.5 N backward"
       ],
       "answerIndex": 0,
       "rationale": "Maximum static friction is mu_s m g = 0.45(50) = 22.5 N; required force for 3.5 m/s^2 is m a = 5(3.5) = 17.5 N <= 22.5 N, so static friction supplies exactly 17.5 N forward.",
@@ -23275,10 +23275,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 2.0 kg block rests atop a 6.0 kg slab on a frictionless floor; static friction between block and slab has mu_s = 0.40 (g = 10 m/s^2). What maximum horizontal pull F on the LOWER 6.0 kg slab accelerates both together without slipping?",
       "choices": [
-        "8.0 N (equals max static friction only)",
-        "24 N (multiplies 6 kg by 4 m/s^2 only)",
+        "8.0 N",
+        "24 N",
         "32 N",
-        "10.7 N (applies pull to upper block)"
+        "10.7 N"
       ],
       "answerIndex": 2,
       "rationale": "Maximum acceleration of the upper 2 kg block via static friction alone is a_max = mu_s g = 0.40(10) = 4.0 m/s^2; pulling the lower slab requires F_max = (m_1 + m_2) a_max = (8.0 kg)(4.0 m/s^2) = 32 N.",
@@ -23367,9 +23367,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "Two ideal springs of constants k_1 = 120 N/m and k_2 = 40 N/m are connected in series to support a 6.0 kg mass at static equilibrium (g = 10 m/s^2). What is the total combined stretch of the two-spring assembly?",
       "choices": [
-        "0.375 m (adds k_1 + k_2 in parallel)",
-        "1.50 m (includes softer spring only)",
-        "0.50 m (includes stiffer spring only)",
+        "0.375 m",
+        "1.50 m",
+        "0.50 m",
         "2.0 m"
       ],
       "answerIndex": 3,
@@ -23551,10 +23551,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 3.0 kg probe is launched horizontally across a viscous trough at v_0 = 12 m/s under pure linear horizontal drag F_d = -b v with b = 0.60 kg/s. What total horizontal distance does the probe travel before asymptotically stopping?",
       "choices": [
-        "36 m (multiplies v_0 by m directly)",
-        "20 m (divides v_0 by b directly)",
+        "36 m",
+        "20 m",
         "60 m",
-        "120 m (adds spurious factor of 2)"
+        "120 m"
       ],
       "answerIndex": 2,
       "rationale": "From m dv/dt = -b v we get v(t) = v_0 e^(-b t / m) with tau = m / b = 3.0 / 0.60 = 5.0 s; total stopping distance is x_max = int_0^inf v_0 e^(-t/tau) dt = v_0 tau = 12 * 5.0 = 60 m.",
@@ -23643,10 +23643,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A skydiver of mass m falls from rest under linear drag F_d = -b v with terminal speed v_t = 50 m/s and time constant tau = m / b = 5.0 s. At what time t does the skydiver reach half of terminal speed (25 m/s)?",
       "choices": [
-        "5.0 ln(2) s (about 3.47 s)",
-        "2.50 s (assumes linear growth v_t/2)",
-        "5.00 s (uses one full time constant)",
-        "10.0 ln(2) s (doubles decay constant)"
+        "5.0 ln(2) s",
+        "2.50 s",
+        "5.00 s",
+        "10.0 ln(2) s"
       ],
       "answerIndex": 0,
       "rationale": "Setting the exponential velocity solution v(t) = v_t (1 - e^(-t / tau)) equal to 0.5 v_t gives e^(-t / tau) = 0.5, so taking natural logarithms yields t = tau ln(2) = 5.0 ln(2) ~ 3.47 s.",
@@ -23736,9 +23736,9 @@
       "prompt": "Two smooth solid spheres of identical material density fall at terminal speed in air under quadratic drag F_d = (1/2) C rho_air (pi r^2) v^2. If Sphere B has 4 times the radius of Sphere A (r_B = 4 r_A), what is the terminal speed ratio v_{t,B} / v_{t,A}?",
       "choices": [
         "2.0",
-        "4.0 (assumes v_t scales linearly with r)",
-        "8.0 (uses mass ratio r^3 alone)",
-        "0.5 (inverts area-to-mass scaling)"
+        "4.0",
+        "8.0",
+        "0.5"
       ],
       "answerIndex": 0,
       "rationale": "Balancing m g = (4/3) pi r^3 rho g against c r^2 v_t^2 yields v_t^2 proportional to r^3 / r^2 = r, so v_t scales as sqrt(r); quadrupling radius increases v_t by sqrt(4) = 2.0.",
@@ -23827,9 +23827,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 0.50 kg brass bob swings in a vertical circle on a 0.80 m string (g = 10 m/s^2). At the bottom of the circle its speed is 6.0 m/s. What is the string tension at the bottom?",
       "choices": [
-        "22.5 N (omits downward weight m g)",
-        "17.5 N (subtracts weight from mv^2/r)",
-        "5.0 N (reports static weight alone)",
+        "22.5 N",
+        "17.5 N",
+        "5.0 N",
         "27.5 N"
       ],
       "answerIndex": 3,
@@ -23919,10 +23919,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A compact racecar rounds a flat unbanked circular track of radius R = 50 m at constant speed while tires have static friction coefficient mu_s = 0.80 (g = 10 m/s^2). What is the maximum safe speed without skidding?",
       "choices": [
-        "14.1 m/s (inserts spurious factor 1/2)",
-        "40.0 m/s (doubles friction limit)",
+        "14.1 m/s",
+        "40.0 m/s",
         "20.0 m/s",
-        "25.0 m/s (drops coefficient mu_s = 0.8)"
+        "25.0 m/s"
       ],
       "answerIndex": 2,
       "rationale": "Setting maximum inward static friction mu_s m g equal to centripetal force m v^2 / R yields v_max = sqrt(mu_s g R) = sqrt(0.80 * 10 * 50) = sqrt(400) = 20.0 m/s.",
@@ -24011,10 +24011,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A rider stands against the vertical inner wall of a cylindrical carnival rotor of radius R = 4.0 m spinning at angular speed omega (g = 10 m/s^2, wall static friction mu_s = 0.40). What minimum omega keeps the rider from sliding down when the floor drops?",
       "choices": [
-        "1.00 rad/s (multiplies by mu_s instead)",
+        "1.00 rad/s",
         "2.50 rad/s",
-        "6.25 rad/s (omits square root on omega^2)",
-        "1.58 rad/s (forgets mu_s in denominator)"
+        "6.25 rad/s",
+        "1.58 rad/s"
       ],
       "answerIndex": 1,
       "rationale": "Wall normal force is N = m omega^2 R and vertical balance requires mu_s N >= m g -> omega_min = sqrt(g / (mu_s R)) = sqrt(10 / (0.40 * 4.0)) = sqrt(6.25) = 2.50 rad/s.",
@@ -24104,9 +24104,9 @@
       "prompt": "A 4.0 kg autonomous cart changes velocity from v_i = <3, 4> m/s to v_f = <-5, 12> m/s over a level floor. What is the net work W_net done on the cart during this maneuver?",
       "choices": [
         "positive 288 J",
-        "positive 338 J (reports final KE alone)",
-        "positive 128 J (uses vector |dv|^2 only)",
-        "negative 288 J (reverses initial and final)"
+        "positive 338 J",
+        "positive 128 J",
+        "negative 288 J"
       ],
       "answerIndex": 0,
       "rationale": "Initial speed squared is 3^2 + 4^2 = 25 and final speed squared is (-5)^2 + 12^2 = 169; by work-kinetic energy theorem, W_net = (1/2)(4.0)(169 - 25) = 2(144) = +288 J.",
@@ -24287,10 +24287,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 2.0 kg particle moves along the x-axis with velocity v(t) = 3 t^2 - 2 m/s. What is the instantaneous time rate of change of kinetic energy dK/dt at t = 2.0 s?",
       "choices": [
-        "120 W (forgets mass factor m = 2 kg)",
+        "120 W",
         "240 W",
-        "100 W (reports kinetic energy K(2))",
-        "24 W (reports net force F(2) alone)"
+        "100 W",
+        "24 W"
       ],
       "answerIndex": 1,
       "rationale": "At t = 2.0 s, v(2) = 12 - 2 = 10 m/s and a(2) = 6(2) = 12 m/s^2; differentiating K = (1/2) m v^2 yields dK/dt = m v a = (2.0)(10)(12) = 240 W.",
@@ -24564,9 +24564,9 @@
       "prompt": "A uniform heavy chain of total mass M = 4.0 kg and length L = 2.0 m hangs vertically off the edge of a frictionless table with half its length (1.0 m) dangling over the side (g = 10 m/s^2). What minimum work pulls the entire chain onto the table?",
       "choices": [
         "10.0 J",
-        "20.0 J (lifts dangling half by full 1.0 m)",
-        "40.0 J (lifts full chain mass by 1.0 m)",
-        "5.0 J (halves center-of-mass rise again)"
+        "20.0 J",
+        "40.0 J",
+        "5.0 J"
       ],
       "answerIndex": 0,
       "rationale": "The dangling segment has mass M/2 = 2.0 kg and its center of mass hangs at depth L/4 = 0.50 m below the tabletop; integrating int_0^{L/2} (M/L) g y dy = M g L / 8 = 4(10)(2)/8 = 10.0 J.",
@@ -24655,10 +24655,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A particle moves in a 1D conservative field with potential energy U(x) = 4 x^2 - (1/3) x^3 joules (x in meters). What are the coordinates and stabilities of its two equilibrium points?",
       "choices": [
-        "x = 0 m (unstable) and x = 8.0 m (stable)",
-        "x = 0 m (stable) and x = 4.0 m (unstable)",
-        "x = 0 m (stable) and x = 12.0 m (unstable)",
-        "x = 0 m (stable) and x = 8.0 m (unstable)"
+        "x = 0 m (unstable) and x = 8.0 m",
+        "x = 0 m (stable) and x = 4.0 m",
+        "x = 0 m (stable) and x = 12.0 m",
+        "x = 0 m (stable) and x = 8.0 m"
       ],
       "answerIndex": 3,
       "rationale": "Setting F = -dU/dx = -(8 x - x^2) = x(x - 8) = 0 gives equilibria at x = 0 and x = 8.0 m; second derivative U''(x) = 8 - 2 x gives +8 > 0 (stable) at x = 0 and -8 < 0 (unstable) at x = 8.0 m.",
@@ -24747,10 +24747,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A diatomic molecule model has potential energy U(r) = A / r^2 - B / r with positive constants A and B. What is the equilibrium bond separation r_0 where the net radial force vanishes?",
       "choices": [
-        "r_0 = A / B (sets U(r) equal to zero)",
+        "r_0 = A / B",
         "r_0 = 2 A / B",
-        "r_0 = A / (2 B) (inverts derivative factor)",
-        "r_0 = sqrt(2 A / B) (takes spurious root)"
+        "r_0 = A / (2 B)",
+        "r_0 = sqrt(2 A / B)"
       ],
       "answerIndex": 1,
       "rationale": "Differentiating yields dU/dr = -2 A / r^3 + B / r^2 = 0 -> 2 A / r_0 = B -> r_0 = 2 A / B (with U''(r_0) = B^4 / (8 A^3) > 0, confirming a stable minimum).",
@@ -24931,10 +24931,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 1.5 kg block slides down a curved frictionless ramp from height h = 2.0 m onto a horizontal floor where it compresses a spring of stiffness k = 600 N/m (g = 10 m/s^2). What is the maximum spring compression x_max?",
       "choices": [
-        "0.100 m (forgets square root on x^2)",
-        "0.224 m (drops factor 2 in m g h)",
-        "0.447 m (doubles energy before solving)",
-        "0.316 m (1/sqrt(10) m)"
+        "0.100 m",
+        "0.224 m",
+        "0.447 m",
+        "0.316 m"
       ],
       "answerIndex": 3,
       "rationale": "Energy conservation sets (1/2) k x_max^2 = m g h -> 300 x_max^2 = (1.5)(10)(2.0) = 30 J -> x_max^2 = 0.10 m^2 -> x_max = sqrt(0.10) ~ 0.316 m.",
@@ -25024,9 +25024,9 @@
       "prompt": "A probe of mass m is released from rest at distance r = 3 R from the center of a spherical planet of mass M and radius R (neglecting atmosphere). What impact speed does the probe reach when it hits the planet surface at r = R?",
       "choices": [
         "sqrt(4 G M / (3 R))",
-        "sqrt(2 G M / R) (assumes release at inf)",
-        "sqrt(2 G M / (3 R)) (drops factor 2 in KE)",
-        "sqrt(4 G M / R) (adds potentials instead)"
+        "sqrt(2 G M / R)",
+        "sqrt(2 G M / (3 R))",
+        "sqrt(4 G M / R)"
       ],
       "answerIndex": 0,
       "rationale": "Conservation of mechanical energy gives 0 - G M m / (3 R) = (1/2) m v^2 - G M m / R -> (1/2) v^2 = (2/3) G M / R -> v = sqrt(4 G M / (3 R)).",
@@ -25207,9 +25207,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A motorized winch pulls a 50 kg crate steadily up a frictionless 30-degree incline at constant speed v = 1.6 m/s (g = 10 m/s^2). What constant mechanical power does the winch deliver?",
       "choices": [
-        "800 W (omits sin 30 incline factor)",
-        "693 W (uses cos 30 instead of sin 30)",
-        "250 W (reports cable tension force N)",
+        "800 W",
+        "693 W",
+        "250 W",
         "400 W"
       ],
       "answerIndex": 3,
@@ -25299,10 +25299,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "An electric dragster of mass m starts from rest on a flat track under constant delivered mechanical power P_0 (neglecting air drag and rolling resistance). How does its speed v(t) grow with time t?",
       "choices": [
-        "v(t) = (P_0 / m) t (assumes constant F)",
+        "v(t) = (P_0 / m) t",
         "v(t) = sqrt(2 P_0 t / m)",
-        "v(t) = sqrt(P_0 t / m) (omits factor of 2)",
-        "v(t) = (2 P_0 t / m)^(1/3) (integrates x)"
+        "v(t) = sqrt(P_0 t / m)",
+        "v(t) = (2 P_0 t / m)^(1/3)"
       ],
       "answerIndex": 1,
       "rationale": "Since P_0 = dK/dt is constant, kinetic energy grows linearly K(t) = (1/2) m v^2 = P_0 t, solving directly to v(t) = sqrt(2 P_0 t / m) (so force F = P_0 / v decreases as t^(-1/2)).",
@@ -25391,10 +25391,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A crane motor applies time-varying power P(t) = 60 t - 10 t^2 watts over the interval t = 0 to t = 6.0 s. What total mechanical work does the motor perform during those 6.0 s?",
       "choices": [
-        "1080 J (drops negative quadratic term)",
-        "540 J (uses peak power 90 W times 6 s)",
+        "1080 J",
+        "540 J",
         "360 J",
-        "180 J (takes half of exact integral)"
+        "180 J"
       ],
       "answerIndex": 2,
       "rationale": "Total work is the definite time integral of power: W = int_0^6 (60 t - 10 t^2) dt = [30 t^2 - (10/3) t^3]_0^6 = 30(36) - (10/3)(216) = 1080 - 720 = 360 J.",
@@ -25484,9 +25484,9 @@
       "prompt": "A 60 kg astronaut stands at rest on the left end of a stationary 180 kg uniform platform of length 8.0 m floating in free space. If the astronaut walks smoothly to the right end, how far and in which direction does the platform shift?",
       "choices": [
         "2.0 m to the left",
-        "2.67 m to the left (divides by 180 only)",
-        "6.0 m to the left (swaps the two masses)",
-        "2.0 m to the right (matches walk direction)"
+        "2.67 m to the left",
+        "6.0 m to the left",
+        "2.0 m to the right"
       ],
       "answerIndex": 0,
       "rationale": "With zero external force, the system center of mass stays fixed: m_a (L - d) = m_p d -> 60(8 - d) = 180 d -> 480 = 240 d -> d = 2.0 m to the left.",
@@ -25568,10 +25568,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 2.0 kg shell is launched at 30 m/s at 53.1 degrees (sin = 0.8, cos = 0.6, g = 10 m/s^2). At its apex it explodes into two equal 1.0 kg halves; one half drops straight down from rest. Where does the other half land relative to the launch point?",
       "choices": [
-        "129.6 m from launch (1.5 times full range)",
-        "86.4 m from launch (original landing point)",
-        "172.8 m from launch (2.0 times full range)",
-        "64.8 m from launch (0.75 times full range)"
+        "129.6 m from launch",
+        "86.4 m from launch",
+        "172.8 m from launch",
+        "64.8 m from launch"
       ],
       "answerIndex": 0,
       "rationale": "Full range of the intact center of mass is R = v_x (2 v_y / g) = 18 * 4.8 = 86.4 m; one half lands at R/2 = 43.2 m, so by (43.2 + x_2)/2 = 86.4, the second half lands at x_2 = 129.6 m = 1.5 R.",
@@ -25653,9 +25653,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 0.50 kg puck initially moving at -4.0 m/s receives a variable impulse F(t) = 15 t^2 - 10 t N from t = 0 to t = 2.0 s. What is the puck final velocity at t = 2.0 s?",
       "choices": [
-        "positive 40.0 m/s (drops initial velocity)",
-        "positive 20.0 m/s (forgets to divide by m)",
-        "positive 44.0 m/s (adds +4 instead of -4)",
+        "positive 40.0 m/s",
+        "positive 20.0 m/s",
+        "positive 44.0 m/s",
         "positive 36.0 m/s"
       ],
       "answerIndex": 3,
@@ -25738,10 +25738,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A damped impact bumper exerts force F(t) = 40 e^(-5 t) N for t >= 0 on a 2.0 kg cart initially at rest. What total momentum impulse does the bumper impart as t approaches infinity?",
       "choices": [
-        "200 N s (multiplies 40 by decay rate 5)",
-        "4.0 N s (divides impulse by mass 2 kg)",
+        "200 N s",
+        "4.0 N s",
         "8.0 N s",
-        "16.0 N s (doubles the exponential area)"
+        "16.0 N s"
       ],
       "answerIndex": 2,
       "rationale": "Evaluating the improper integral gives J = int_0^inf 40 e^(-5 t) dt = 40 / 5 = 8.0 N s (accelerating the 2.0 kg cart asymptotically to 4.0 m/s).",
@@ -25823,10 +25823,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A compressed spring of stiffness k = 600 N/m is compressed by 0.20 m between a 1.0 kg cart and a 3.0 kg cart at rest on a frictionless track. After release, what kinetic energy does the lighter 1.0 kg cart carry away?",
       "choices": [
-        "6.0 J (splits spring energy 50/50)",
+        "6.0 J",
         "9.0 J",
-        "3.0 J (assigns smaller share to 1 kg)",
-        "12.0 J (gives 100% of spring energy)"
+        "3.0 J",
+        "12.0 J"
       ],
       "answerIndex": 1,
       "rationale": "Stored spring energy is U = (1/2)(600)(0.04) = 12.0 J; with equal opposite momenta p_1 = p_2, kinetic energy splits inversely with mass: K_1 = (m_2 / (m_1 + m_2)) U = (3/4)(12.0) = 9.0 J.",
@@ -25909,9 +25909,9 @@
       "prompt": "A rocket in deep space burns fuel at constant exhaust speed v_ex = 2500 m/s relative to the rocket. If its initial mass is m_0 = e^2 m_f (about 7.39 times dry mass m_f), what total speed gain dv does it achieve starting from rest?",
       "choices": [
         "5000 m/s",
-        "2500 m/s (assumes ln(m_0/m_f) equals 1)",
-        "1250 m/s (divides v_ex by exponent 2)",
-        "18470 m/s (uses m_0/m_f without log)"
+        "2500 m/s",
+        "1250 m/s",
+        "18470 m/s"
       ],
       "answerIndex": 0,
       "rationale": "By the Tsiolkovsky rocket equation derived from m dv = -v_ex dm, Delta v = v_ex ln(m_0 / m_f) = 2500 ln(e^2) = 2500 * 2 = 5000 m/s.",
@@ -25993,10 +25993,10 @@
       "cognitiveProcess": "argue",
       "prompt": "Sand drops vertically at steady mass rate dm/dt = 0.50 kg/s onto a horizontal conveyor belt maintained at constant speed v = 4.0 m/s. What horizontal driving force F must the belt motor supply (ignoring bearing friction)?",
       "choices": [
-        "1.0 N (uses kinetic energy rate / v)",
-        "4.0 N (doubles momentum transfer rate)",
+        "1.0 N",
+        "4.0 N",
         "2.0 N",
-        "0.0 N (belt speed stays constant)"
+        "0.0 N"
       ],
       "answerIndex": 2,
       "rationale": "Each kilogram of falling sand enters with zero horizontal velocity and is accelerated to v = 4.0 m/s, requiring horizontal force F = dP_x/dt = v (dm/dt) = (4.0)(0.50) = 2.0 N (half of motor power F v = 8 W heats the sand via friction).",
@@ -26078,10 +26078,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "In a 1D head-on elastic collision, a 3.0 kg glider moving at +8.0 m/s strikes a 1.0 kg glider moving at -4.0 m/s. What is the post-collision velocity of the 1.0 kg glider?",
       "choices": [
-        "positive 10.0 m/s (adds speeds directly)",
+        "positive 10.0 m/s",
         "positive 14.0 m/s",
-        "positive 2.0 m/s (uses final 3 kg speed)",
-        "positive 5.0 m/s (uses center-of-mass v)"
+        "positive 2.0 m/s",
+        "positive 5.0 m/s"
       ],
       "answerIndex": 1,
       "rationale": "Center-of-mass velocity is v_cm = (3*8 + 1*(-4)) / 4 = +5.0 m/s; in any 1D elastic collision each body reflects across v_cm: v_2f = 2 v_cm - v_2i = 2(5.0) - (-4.0) = +14.0 m/s (and v_1f = +2.0 m/s).",
@@ -26163,9 +26163,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 2.0 kg clay sphere traveling east at 6.0 m/s collides and sticks to a 3.0 kg clay sphere traveling north at 3.0 m/s on a frictionless air table. What is the speed of the combined 5.0 kg lump?",
       "choices": [
-        "4.2 m/s (averages scalar momenta)",
-        "15.0 m/s (reports total momentum magnitude)",
-        "1.8 m/s (keeps north component only)",
+        "4.2 m/s",
+        "15.0 m/s",
+        "1.8 m/s",
         "3.0 m/s"
       ],
       "answerIndex": 3,
@@ -26248,10 +26248,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 1.0 kg block moving at 10 m/s collides head-on with an initially stationary 4.0 kg block attached to a relaxed horizontal spring (k = 400 N/m) on a frictionless table. What maximum spring compression occurs during the interaction?",
       "choices": [
-        "0.500 m (converts 100% of initial KE)",
-        "0.224 m (drops factor 2 in spring U)",
-        "0.447 m (1/sqrt(5) m)",
-        "0.200 m (forgets final square root)"
+        "0.500 m",
+        "0.224 m",
+        "0.447 m",
+        "0.200 m"
       ],
       "answerIndex": 2,
       "rationale": "At maximum compression both blocks share v_cm = 10 / 5 = 2.0 m/s; internal KE converted to spring energy is (1/2)(1)(100) - (1/2)(5)(4) = 50 - 10 = 40 J, so (1/2)(400) x^2 = 40 -> x^2 = 0.20 -> x = 1/sqrt(5) ~ 0.447 m.",
@@ -26334,9 +26334,9 @@
       "prompt": "A centrifuge rotor starts from rest at theta = 0 with angular acceleration alpha(t) = 6 t - 1.5 t^2 rad/s^2 for 0 <= t <= 4.0 s. What is its angular speed omega at t = 4.0 s?",
       "choices": [
         "16.0 rad/s",
-        "48.0 rad/s (drops negative cubic term)",
-        "0.0 rad/s (evaluates alpha(4) instead)",
-        "32.0 rad/s (forgets 1/3 integral factor)"
+        "48.0 rad/s",
+        "0.0 rad/s",
+        "32.0 rad/s"
       ],
       "answerIndex": 0,
       "rationale": "Integrating from rest yields omega(t) = int_0^t (6 u - 1.5 u^2) du = 3 t^2 - 0.5 t^3; evaluating at t = 4.0 s gives 3(16) - 0.5(64) = 48 - 32 = 16.0 rad/s.",
@@ -26425,9 +26425,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A precision flywheel decelerates according to omega(t) = 20 e^(-0.4 t) rad/s for t >= 0. What total angular displacement Delta theta does the flywheel sweep out before asymptotically stopping?",
       "choices": [
-        "8.0 rad (multiplies 20 by decay 0.4)",
-        "25 rad (inserts spurious factor 1/2)",
-        "100 rad (doubles exponential integral)",
+        "8.0 rad",
+        "25 rad",
+        "100 rad",
         "50 rad"
       ],
       "answerIndex": 3,
@@ -26609,10 +26609,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A belt drives two connected pulleys without slipping: Pulley A has radius 0.15 m and angular speed 24 rad/s, while Pulley B has radius 0.45 m. What is the ratio of rim centripetal acceleration a_{c,A} / a_{c,B}?",
       "choices": [
-        "1/3 (scales directly with radius r)",
-        "3.0 (smaller pulley has 3x larger a_c)",
-        "9.0 (squares the radius ratio 3:1)",
-        "1.0 (equal belt speed means equal a_c)"
+        "1/3",
+        "3.0",
+        "9.0",
+        "1.0"
       ],
       "answerIndex": 1,
       "rationale": "Both rims share identical belt speed v = 3.6 m/s; since a_c = v^2 / r, rim centripetal acceleration scales inversely with radius, giving a_{c,A} / a_{c,B} = r_B / r_A = 0.45 / 0.15 = 3.0.",
@@ -26794,9 +26794,9 @@
       "prompt": "A wrench handle lies along the +x-axis from the bolt at (0, 0) to (0.40, 0) m, where a mechanic pulls with 50 N at 150 degrees counterclockwise from +x (sin 150 = 0.50, cos 150 = -0.866). What is the torque magnitude about the bolt?",
       "choices": [
         "10.0 N m",
-        "17.3 N m (uses cosine instead of sine)",
-        "20.0 N m (ignores 150-degree angle)",
-        "5.0 N m (halves the lever arm twice)"
+        "17.3 N m",
+        "20.0 N m",
+        "5.0 N m"
       ],
       "answerIndex": 0,
       "rationale": "Only the perpendicular component F sin(150) = 50(0.50) = 25 N creates torque about the bolt, yielding tau = r F sin(150) = (0.40 m)(25 N) = 10.0 N m.",
@@ -26885,10 +26885,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A thin rod lies along [0, L] with quadratic linear mass density lambda(x) = c x^2 and total mass M. What is its rotational inertia I_0 about an axis perpendicular to the rod at x = 0?",
       "choices": [
-        "(1/3) M L^2 (uses uniform-rod formula)",
-        "(1/2) M L^2 (uses linear density c x)",
+        "(1/3) M L^2",
+        "(1/2) M L^2",
         "(3/5) M L^2",
-        "(3/4) M L^2 (computes x_cm / L instead)"
+        "(3/4) M L^2"
       ],
       "answerIndex": 2,
       "rationale": "Total mass is M = int_0^L c x^2 dx = c L^3 / 3 -> c = 3 M / L^3; rotational inertia is I_0 = int_0^L c x^4 dx = c L^5 / 5 = (3 M / L^3)(L^5 / 5) = (3/5) M L^2.",
@@ -26977,9 +26977,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A flat annular washer of uniform areal density sigma has inner radius a, outer radius b = 2 a, and total mass M. What is its rotational inertia about its central symmetry axis?",
       "choices": [
-        "(3/2) M a^2 (subtracts b^2 - a^2 instead)",
-        "(2) M a^2 (treats as solid disk radius 2a)",
-        "(5/4) M a^2 (divides by 4 instead of 2)",
+        "(3/2) M a^2",
+        "(2) M a^2",
+        "(5/4) M a^2",
         "(5/2) M a^2"
       ],
       "answerIndex": 3,
@@ -27069,10 +27069,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform thin square plate of mass M and side L has rotational inertia I_cm = (1/6) M L^2 about an axis perpendicular to the plate through its center. By the Parallel-Axis Theorem, what is I about a perpendicular axis through one corner?",
       "choices": [
-        "(5/12) M L^2 (shifts by L/2 to an edge)",
+        "(5/12) M L^2",
         "(2/3) M L^2",
-        "(7/6) M L^2 (uses full side L as shift d)",
-        "(1/3) M L^2 (omits one half-side squared)"
+        "(7/6) M L^2",
+        "(1/3) M L^2"
       ],
       "answerIndex": 1,
       "rationale": "Distance squared from center to a corner is d^2 = (L/2)^2 + (L/2)^2 = L^2 / 2; shifting via I = I_cm + M d^2 yields (1/6 + 1/2) M L^2 = (4/6) M L^2 = (2/3) M L^2.",
@@ -27161,10 +27161,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform 6.0 m horizontal beam of weight 200 N rests on two supports: Support A at the left end (x = 0) and Support B at x = 4.0 m. A 100 N crate sits at the overhanging right tip (x = 6.0 m). What is the upward normal force at Support B?",
       "choices": [
-        "150 N (splits 300 N weight equally)",
-        "200 N (ignores the overhanging crate)",
+        "150 N",
+        "200 N",
         "300 N",
-        "400 N (uses wrong lever arm for beam)"
+        "400 N"
       ],
       "answerIndex": 2,
       "rationale": "Taking torques about Support A (x = 0): 4.0 N_B = 200(3.0) + 100(6.0) = 600 + 600 = 1200 N m -> N_B = 300 N (leaving N_A = 0 N, right at the tipping threshold!).",
@@ -27253,10 +27253,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform ladder of mass M and length L leans at angle 45 degrees against a frictionless vertical wall on a rough horizontal floor (tan 45 = 1). What minimum static friction coefficient mu_s at the floor prevents the ladder from slipping?",
       "choices": [
-        "0.50 (1/2)",
-        "1.00 (places weight at top tip of ladder)",
-        "0.25 (halves the horizontal wall reaction)",
-        "0.71 (uses sin 45 instead of 1/(2 tan 45))"
+        "0.50",
+        "1.00",
+        "0.25",
+        "0.71"
       ],
       "answerIndex": 0,
       "rationale": "Torques about the floor contact give N_wall L sin(45) = M g (L/2) cos(45) -> N_wall = M g / (2 tan 45) = 0.50 M g; horizontal balance requires f_s = N_wall <= mu_s M g -> mu_s >= 0.50.",
@@ -27346,9 +27346,9 @@
       "prompt": "A solid uniform cylindrical reel of mass M = 4.0 kg and radius R = 0.20 m is mounted on a fixed frictionless horizontal axle (I = (1/2) M R^2). A rope wrapped around its rim is pulled with constant tension T = 12 N. What is its angular acceleration alpha?",
       "choices": [
         "30 rad/s^2",
-        "15 rad/s^2 (uses hoop inertia M R^2)",
-        "60 rad/s^2 (drops radius factor R)",
-        "6.0 rad/s^2 (reports rim linear a = T/M)"
+        "15 rad/s^2",
+        "60 rad/s^2",
+        "6.0 rad/s^2"
       ],
       "answerIndex": 0,
       "rationale": "Rotational Newton second law gives alpha = tau / I = (T R) / ((1/2) M R^2) = 2 T / (M R) = 2(12) / (4.0 * 0.20) = 24 / 0.80 = 30 rad/s^2.",
@@ -27437,9 +27437,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A hanging 4.0 kg block pulls a rope unwound from a fixed-axle solid cylindrical flywheel of mass M = 8.0 kg and radius R (I = (1/2) M R^2, g = 10 m/s^2). What is the downward acceleration of the 4.0 kg block?",
       "choices": [
-        "3.33 m/s^2 (uses full 8 kg in denominator)",
-        "10.0 m/s^2 (ignores flywheel inertia)",
-        "2.50 m/s^2 (uses 2 M for flywheel term)",
+        "3.33 m/s^2",
+        "10.0 m/s^2",
+        "2.50 m/s^2",
         "5.0 m/s^2"
       ],
       "answerIndex": 3,
@@ -27529,10 +27529,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform yo-yo modeled as a solid disk (I_cm = (1/2) M R^2) unwinds vertically downward from a string wrapped around its outer rim R (g = 10 m/s^2). What is the string tension T as a fraction of weight M g?",
       "choices": [
-        "(2/3) M g (confuses T with M a_cm)",
-        "(1/2) M g (uses hoop inertia beta = 1)",
+        "(2/3) M g",
+        "(1/2) M g",
         "(1/3) M g",
-        "(1/4) M g (uses sphere beta = 2/5 wrong)"
+        "(1/4) M g"
       ],
       "answerIndex": 2,
       "rationale": "Unwinding acceleration is a = g / (1 + beta) = g / (1 + 1/2) = (2/3) g; substituting into M g - T = M a gives T = M g - (2/3) M g = (1/3) M g.",
@@ -27621,10 +27621,10 @@
       "cognitiveProcess": "argue",
       "prompt": "A uniform horizontal bar of mass M and length L is pivoted at its left end and released from rest. At the instant of release, what is the upward vertical hinge force F_y exerted by the pivot on the bar?",
       "choices": [
-        "1.00 M g (supports full static weight)",
-        "(1/4) M g (strictly less than M g)",
-        "0.00 M g (bar falls freely at release)",
-        "(3/4) M g (confuses F_y with M a_cm)"
+        "1.00 M g",
+        "(1/4) M g",
+        "0.00 M g",
+        "(3/4) M g"
       ],
       "answerIndex": 1,
       "rationale": "Initial angular acceleration is alpha = (M g L / 2) / (M L^2 / 3) = 3 g / (2 L), so the center of mass accelerates downward at a_cm = (L/2) alpha = (3/4) g; Newton second law M g - F_y = M a_cm gives F_y = (1/4) M g.",
@@ -27713,10 +27713,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform thin rod of mass M = 3.0 kg and length L = 2.0 m hangs vertically at rest from a frictionless ceiling hinge (I_hinge = M L^2 / 3, g = 10 m/s^2). What minimum angular speed omega_0 at the bottom lets its center of mass barely reach directly above the hinge (180 degrees)?",
       "choices": [
-        "sqrt(30) rad/s (about 5.48 rad/s)",
-        "sqrt(15) rad/s (lifts COM by L instead of 2L/2)",
-        "sqrt(60) rad/s (uses full tip rise 2L = 4 m)",
-        "sqrt(20) rad/s (uses rod COM inertia ML^2/12)"
+        "sqrt(30) rad/s",
+        "sqrt(15) rad/s",
+        "sqrt(60) rad/s",
+        "sqrt(20) rad/s"
       ],
       "answerIndex": 0,
       "rationale": "Rotating 180 degrees raises the center of mass by Delta h = L = 2.0 m; setting (1/2)(M L^2 / 3) omega_0^2 = M g L gives omega_0^2 = 6 g / L = 60 / 2 = 30 -> omega_0 = sqrt(30) rad/s.",
@@ -27805,10 +27805,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A robotic arm joint exerts angle-dependent torque tau(theta) = 8 + 6 theta N m from theta = 0 to theta = 3.0 rad on a flywheel (I = 2.0 kg m^2) starting from rest. What is its angular speed at theta = 3.0 rad?",
       "choices": [
-        "sqrt(25.5) rad/s (omits factor 2 in K_rot)",
-        "sqrt(78) rad/s (misintegrates 6 theta)",
-        "sqrt(51) rad/s (about 7.14 rad/s)",
-        "51 rad/s (reports rotational work in J)"
+        "sqrt(25.5) rad/s",
+        "sqrt(78) rad/s",
+        "sqrt(51) rad/s",
+        "51 rad/s"
       ],
       "answerIndex": 2,
       "rationale": "Rotational work is W = int_0^3 (8 + 6 theta) dtheta = [8 theta + 3 theta^2]_0^3 = 24 + 27 = 51 J; setting (1/2)(2.0) omega^2 = 51 J gives omega = sqrt(51) rad/s.",
@@ -27897,10 +27897,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A motor drives a constant load torque of 15 N m against a rotating shaft spinning at steady 40 rad/s. What mechanical power is the motor delivering to the shaft?",
       "choices": [
-        "300 W (inserts spurious 1/2 KE prefactor)",
+        "300 W",
         "600 W",
-        "1200 W (doubles torque-velocity product)",
-        "0.375 W (divides torque by angular speed)"
+        "1200 W",
+        "0.375 W"
       ],
       "answerIndex": 1,
       "rationale": "Instantaneous rotational mechanical power delivered by a steady torque along the spin axis equals the product P = tau omega = (15 N m)(40 rad/s) = 600 W.",
@@ -27989,9 +27989,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A flywheel (I = 4.0 kg m^2) initially spins at 2.0 rad/s when a variable motor torque tau(t) = 12 t - 3 t^2 N m acts from t = 0 to t = 4.0 s. What is the flywheel angular speed at t = 4.0 s?",
       "choices": [
-        "8.0 rad/s (drops initial 2.0 rad/s spin)",
-        "32.0 rad/s (forgets to divide by I = 4)",
-        "18.0 rad/s (drops negative cubic term)",
+        "8.0 rad/s",
+        "32.0 rad/s",
+        "18.0 rad/s",
         "10.0 rad/s"
       ],
       "answerIndex": 3,
@@ -28081,10 +28081,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A horizontal turntable disk (I_1 = 6.0 kg m^2) spins freely at 5.0 rad/s when a second stationary concentric disk (I_2 = 4.0 kg m^2) drops vertically onto it and locks in rotation. How much rotational kinetic energy is lost to friction?",
       "choices": [
-        "45.0 J (reports final kinetic energy)",
-        "75.0 J (reports initial kinetic energy)",
+        "45.0 J",
+        "75.0 J",
         "30.0 J",
-        "0.0 J (claims energy stays conserved)"
+        "0.0 J"
       ],
       "answerIndex": 2,
       "rationale": "Conserving angular momentum gives omega_f = (6*5) / (6 + 4) = 3.0 rad/s; initial K_i = (1/2)(6)(25) = 75 J and final K_f = (1/2)(10)(9) = 45 J, so thermal loss is 75 - 45 = 30.0 J.",
@@ -28174,9 +28174,9 @@
       "prompt": "A uniform rod of mass M = 4.0 kg and length L = 2.0 m floats free in space (no pivot, I_cm = M L^2 / 12). A 1.0 kg putty ball moving perpendicular to the rod at v_0 = 5.0 m/s strikes and sticks to its tip. What is the linear speed v_cm of the combined system center of mass?",
       "choices": [
         "1.0 m/s",
-        "1.25 m/s (divides by rod mass 4 kg only)",
-        "0.0 m/s (assumes rod stays pinned in place)",
-        "2.50 m/s (halves initial ball velocity)"
+        "1.25 m/s",
+        "0.0 m/s",
+        "2.50 m/s"
       ],
       "answerIndex": 0,
       "rationale": "Because the rod is completely UNPIVOTED in free space, linear momentum IS strictly conserved: v_cm = m v_0 / (m + M) = (1.0 * 5.0) / (1.0 + 4.0) = 1.0 m/s (while angular momentum about the combined COM simultaneously sets omega).",
@@ -28265,9 +28265,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform hollow spherical shell (beta = 2/3) rolls without slipping down a 30-degree incline (sin 30 = 0.50, g = 10 m/s^2). What is its center-of-mass linear acceleration?",
       "choices": [
-        "5.0 m/s^2 (ignores rotational inertia)",
-        "3.57 m/s^2 (uses solid sphere beta = 2/5)",
-        "2.50 m/s^2 (uses thin hoop beta = 1)",
+        "5.0 m/s^2",
+        "3.57 m/s^2",
+        "2.50 m/s^2",
         "3.0 m/s^2"
       ],
       "answerIndex": 3,
@@ -28357,10 +28357,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform solid sphere (beta = 2/5) is launched along a rough horizontal bowling lane with initial sliding speed v_0 = 14 m/s and zero initial spin (omega_0 = 0). What is its center-of-mass speed once pure rolling begins?",
       "choices": [
-        "9.33 m/s (uses solid-disk beta = 1/2)",
+        "9.33 m/s",
         "10.0 m/s",
-        "7.00 m/s (uses hollow-hoop beta = 1)",
-        "14.0 m/s (assumes friction preserves v)"
+        "7.00 m/s",
+        "14.0 m/s"
       ],
       "answerIndex": 1,
       "rationale": "Kinetic friction along the lane exerts zero torque about any point on the floor, conserving L_floor: M v_0 R = M v_f R + (2/5) M R^2 (v_f / R) -> v_f = v_0 / (1 + 2/5) = (5/7)(14) = 10.0 m/s.",
@@ -28449,10 +28449,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A comet orbits the Sun in an ellipse with perihelion distance r_p = 0.5 AU and aphelion distance r_a = 3.5 AU. What is the ratio of its kinetic energy at perihelion to its kinetic energy at aphelion (K_p / K_a)?",
       "choices": [
-        "7 (reports speed ratio v_p / v_a)",
-        "49 (scales as (r_a / r_p)^2)",
-        "1/49 (inverts perihelion and aphelion)",
-        "14 (doubles distance ratio 7)"
+        "7",
+        "49",
+        "1/49",
+        "14"
       ],
       "answerIndex": 1,
       "rationale": "Angular momentum conservation fixes v_p / v_a = r_a / r_p = 3.5 / 0.5 = 7; because kinetic energy scales with v^2, K_p / K_a = 7^2 = 49.",
@@ -28541,9 +28541,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "Two moons orbit the same gas giant: Moon 1 orbits in a circle of radius R with period T_1 = 4.0 days, while Moon 2 orbits in an ellipse with periapsis R and apoapsis 7 R. What is the orbital period T_2 of Moon 2?",
       "choices": [
-        "16.0 days (uses a = 4 R squared only)",
-        "74.1 days (uses apoapsis 7 R as a)",
-        "8.0 days (scales period linearly with a)",
+        "16.0 days",
+        "74.1 days",
+        "8.0 days",
         "32.0 days"
       ],
       "answerIndex": 3,
@@ -28633,10 +28633,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A generalized coordinate q(t) satisfies the differential equation 4 (d^2q / dt^2) + 36 q = 0. What is the exact oscillation period T of this harmonic system?",
       "choices": [
-        "2 pi / 3 s (about 2.09 s)",
-        "pi / 3 s (uses omega = 6 instead of 3)",
-        "2 pi / 9 s (forgets square root on 9)",
-        "6 pi s (inverts omega into numerator)"
+        "2 pi / 3 s",
+        "pi / 3 s",
+        "2 pi / 9 s",
+        "6 pi s"
       ],
       "answerIndex": 0,
       "rationale": "Rewriting as d^2q / dt^2 = -9 q identifies omega^2 = 9 -> omega = 3.0 rad/s, so the period is T = 2 pi / omega = 2 pi / 3 s.",
@@ -28718,10 +28718,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 2.0 kg particle oscillates with small amplitude near the stable minimum x = 0 of the potential well U(x) = 9 x^2 + 5 x^4 joules (x in meters). What is its small-oscillation angular frequency omega?",
       "choices": [
-        "2.12 rad/s (reads k_eff as 9 instead of 18)",
-        "9.0 rad/s (omits square root on omega^2)",
+        "2.12 rad/s",
+        "9.0 rad/s",
         "3.0 rad/s",
-        "4.5 rad/s (divides 9 by mass 2 without root)"
+        "4.5 rad/s"
       ],
       "answerIndex": 2,
       "rationale": "Effective spring constant at the minimum is k_eff = d^2U/dx^2|_{x=0} = 18 N/m (not 9!); therefore omega = sqrt(k_eff / m) = sqrt(18 / 2.0) = 3.0 rad/s.",
@@ -28803,10 +28803,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A 2.0 kg block attached to a spring (k = 50 N/m) oscillates on a frictionless table with amplitude A = 0.40 m. Right as it passes x = 0, a 6.0 kg clay brick drops vertically onto it and sticks. What is the new oscillation period T_new?",
       "choices": [
-        "2 pi / 5 s (period stays unchanged)",
-        "8 pi / 5 s (scales period linearly with m)",
-        "2 pi sqrt(3) / 5 s (uses brick mass 6 kg)",
-        "4 pi / 5 s (doubles original period)"
+        "2 pi / 5 s",
+        "8 pi / 5 s",
+        "2 pi sqrt(3) / 5 s",
+        "4 pi / 5 s"
       ],
       "answerIndex": 3,
       "rationale": "Original mass 2.0 kg quadruples to M_new = 8.0 kg while k = 50 N/m stays fixed; thus T_new = 2 pi sqrt(8 / 50) = 2 pi (2/5) = 4 pi / 5 s (exact double of original 2 pi / 5 s).",
@@ -28973,10 +28973,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A simple harmonic oscillator follows x(t) = 0.25 cos(4 t + pi / 3) meters. What is its velocity at t = 0 s?",
       "choices": [
-        "positive sqrt(3) / 2 m/s (+0.866 m/s)",
-        "negative 0.50 m/s (uses cos(pi/3) = 0.5)",
-        "negative sqrt(3) / 2 m/s (-0.866 m/s)",
-        "negative 0.25 m/s (drops omega factor 4)"
+        "positive sqrt(3) / 2 m/s",
+        "negative 0.50 m/s",
+        "negative sqrt(3) / 2 m/s",
+        "negative 0.25 m/s"
       ],
       "answerIndex": 2,
       "rationale": "Differentiating yields v(t) = -0.25(4) sin(4 t + pi / 3) = -1.0 sin(4 t + pi / 3); at t = 0, v(0) = -sin(pi / 3) = -sqrt(3)/2 ~ -0.866 m/s.",
@@ -29058,10 +29058,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A mass-spring oscillator with period T = 1.2 s is released from rest at x = +A at t = 0. What is the shortest positive time required for it to travel from x = +A to x = +A / 2?",
       "choices": [
-        "0.20 s (T / 6)",
-        "0.15 s (assumes constant speed T / 8)",
-        "0.30 s (time to reach equilibrium T / 4)",
-        "0.10 s (time from x = 0 to x = A / 2)"
+        "0.20 s",
+        "0.15 s",
+        "0.30 s",
+        "0.10 s"
       ],
       "answerIndex": 0,
       "rationale": "Solving A cos(2 pi t / T) = A / 2 gives 2 pi t / T = pi / 3 -> t = T / 6 = 1.2 / 6 = 0.20 s (slower near the turning point than the T/12 = 0.10 s spent from 0 to A/2!).",
@@ -29143,10 +29143,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "In the clay-drop collision where a 2.0 kg block (k = 50 N/m, A_0 = 0.40 m) absorbs a vertical 6.0 kg brick right at x = 0, what is the NEW oscillation amplitude A_new?",
       "choices": [
-        "0.20 m (halves original amplitude)",
-        "0.40 m (amplitude stays unchanged)",
-        "0.10 m (divides amplitude by mass ratio 4)",
-        "0.283 m (divides by sqrt(2) instead)"
+        "0.20 m",
+        "0.40 m",
+        "0.10 m",
+        "0.283 m"
       ],
       "answerIndex": 0,
       "rationale": "Horizontal momentum at x = 0 cuts speed to v_new = (2/8) v_max = v_max / 4, cutting mechanical energy to K_new = (1/2)(8)(v_max/4)^2 = E_0 / 4; since E = (1/2) k A^2, A_new = A_0 / sqrt(4) = 0.20 m.",
@@ -29228,9 +29228,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A horizontal mass-spring oscillator has total mechanical energy E = 16.0 J and amplitude A = 0.40 m. What is the magnitude of the restoring spring force at the position where kinetic energy equals 12.0 J?",
       "choices": [
-        "80.0 N (reports maximum force k A)",
-        "20.0 N (uses energy fraction 1/4 for x/A)",
-        "69.3 N (uses kinetic fraction sqrt(3/4))",
+        "80.0 N",
+        "20.0 N",
+        "69.3 N",
         "40.0 N"
       ],
       "answerIndex": 3,
@@ -29313,10 +29313,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform thin rod of length L = 1.2 m swings as a small-angle physical pendulum pivoted at distance d = L / 4 from its center of mass. What is its effective simple-pendulum length L_eff = I_pivot / (M d)?",
       "choices": [
-        "0.80 m (uses end-pivoted rod 2 L / 3)",
-        "0.40 m (omits Parallel-Axis M d^2 term)",
-        "0.70 m (7 L / 12)",
-        "0.30 m (reports pivot distance d alone)"
+        "0.80 m",
+        "0.40 m",
+        "0.70 m",
+        "0.30 m"
       ],
       "answerIndex": 2,
       "rationale": "Parallel-Axis Theorem gives I_pivot = (1/12 + 1/16) M L^2 = (7/48) M L^2; dividing by M (L/4) yields L_eff = (7/12) L = (7/12)(1.2) = 0.70 m.",
@@ -29398,10 +29398,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "A uniform solid sphere of radius R = 0.50 m is hung from a thin knife-edge tangent to its outer surface (d = R) and oscillates at small amplitude (g = 10 m/s^2). What is its effective pendulum length L_eff?",
       "choices": [
-        "0.20 m (uses I_cm = 2/5 M R^2 without shift)",
-        "0.70 m (7 R / 5)",
-        "0.75 m (uses solid-disk tangent 3 R / 2)",
-        "1.00 m (uses hollow-hoop rim pivot 2 R)"
+        "0.20 m",
+        "0.70 m",
+        "0.75 m",
+        "1.00 m"
       ],
       "answerIndex": 1,
       "rationale": "Shifting inertia to the tangent pivot gives I_pivot = (2/5 + 1) M R^2 = (7/5) M R^2; dividing by M d = M R yields L_eff = (7/5) R = 1.4(0.50) = 0.70 m.",

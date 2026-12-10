@@ -595,8 +595,8 @@
       unitLabel: 'seconds',
       timeLimitS: null,
       perRow: 5,
-      studentDirections: 'Practice the top row first. When ready, name every item in the grid out loud from left to right as smoothly and quickly as you can without skipping.',
-      examinerDirections: 'Complete the 5-item practice strip first (not timed). Start the stopwatch on the first grid item and stop on item 50. Record total completion seconds and any errors (note 60-second reference cue if student exceeds 1 minute).',
+      studentDirections: 'Practice the top row first. Then name every item in the grid out loud, left to right, as quickly and clearly as you can. Do not skip any.',
+      examinerDirections: 'Do the practice row first (not timed). If the student cannot name all five, stop and do not score this check. Then start the stopwatch at the first item and stop it after item 50. Slash any item named wrong or skipped. If the student is stuck for 3 seconds, point to the next item and count one error. Write down the seconds and the errors.',
     }),
     ORF: Object.freeze({
       kind: 'ORF',
@@ -633,6 +633,56 @@
       ORF: src.ORF_SCREENING_PASSAGES || src.ORF || bundled.ORF_SCREENING_PASSAGES || g.ORF_SCREENING_PASSAGES || null,
     };
   }
+
+  // 2026-12-09 (owner): what the student names in RAN. The Kindergarten forms used to print color words, which is reading.
+  // Each kind keeps one set of forms (the layouts in RAN_PROBE_BANKS), so a student can keep the same kind across grades.
+  var RAN_TYPES = Object.freeze(['pictures', 'letters', 'numbers']);
+  var RAN_TYPE_FOR_GRADE = Object.freeze({ K: 'pictures', '1': 'letters', '2': 'numbers' });
+  var RAN_TYPE_HOME = Object.freeze({ pictures: 'K', letters: '1', numbers: '2' });
+  var RAN_PICTURE_FOR_COLOR = Object.freeze({ red: 'fish', blue: 'house', green: 'key', yellow: 'star', black: 'tree' });
+  // Black and white line pictures: art is the inside of a 48 by 48 SVG; png is the same picture for the Word sheet.
+  var RAN_PICTURES = Object.freeze({
+    fish: Object.freeze({ art: '<path d="M4 24c7-13 22-13 30 0-8 13-23 13-30 0z"/><path d="M33 24l11-9v18z"/><circle cx="13" cy="21.5" r="2" fill="#000" stroke="none"/>',
+      png: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADAAgMAAAAvsoSUAAAADFBMVEX////U1NQ7OzsAAADz2kyRAAADgElEQVR42u1YvU4bQRD+bgl3idxQoAjk4lKkSMcr3CPQ0CQvEIXCvMHdIyAFiSYFbZIC3uD8CC5TULiIFJAoUjjCOPgmxa5vZ2f3jE+pEu3XgPb225mdmZ0fAxEREREREREREf8Ytvylo5fTHgckHy6p+XK4+f4RERE1mzKSS9JoTkNfC2/pmFZo/I84mMuVlCxufQF1460wAnlKZURC7JDvJ3kccqLxGgFEE0Go5VLm7qcHd7/SZyi78l6awL3FvlRR6XMXn4/eftX/ulYspZa53l8AwDvN4EZJvGvVREQPZo9m8CAcSIJyjT+S1x5JQk5E9F04vXA1cgilCKChe0AmCcr9bo5c2sCThKEXobmjUy0JIyHAyJy4cTxx40jE4gERzZi4e05I/dhBxkK2JKJzThgKN7VSq1a9JuOEka+R1mPanjfjhKT2NdJ6zm3gcYIKaKRt2ax80hScMGi19XQqzOc5OCHXRx3f+naaGANPHUJJNAeUFJNoTxgncUJNNAWG0tkoiZZakP4zYXeugAP5Ko2quQ4bRhjoK5Q8PNtLVDAOZIRcH1172Sshomlq4jyzaeYVcBPM5lQBe/sA7oM5jYjI98SyNG/dqpQY/wQIA5ZnrUoJQGMAY0ASjCoL9q4AvHBWHDQ6X39zCbvAI8ISoF1/4hJ2gGsAuPKsAUwBYDF2CYfAFQBcA3eScAcAP6S1zWtTgRhXNtm0ZlWtg4/9SqhsOuOEx+7Wwuar1g/bwLyT8AziYqpvN6OA38Dzzu+P2k9SQrcckuVQAU2w7eB7CiGhAjoJ2wBwAS9NT7oIua11Nrx/Aq+7CDsAkBbeK+l0BKs89sVtBVoXtz2Yuyo1QFKFCS9MHnetRGOgoyvcBZoKSE69jDgLE0qiWW5qnZ/IAn1kRyK7c7TkNQjAxWIMqMqzRdXhtmAyTsIVqzvdm4ISvEK4oORh14VKllolk5Dr3uhkhWsAe96te5XdcGHPQoVdq0RXfgxrjXSh+QT5Ano3J73bn94NVu8WTjeJ6NEkprKPTer1bShqce2nGl2twZmVWD/VSqfuMPZ0s27GAWegWzsOmIHjtmAD4PqBo/dIo7XsHv2GHiHtO5YtxJs7D7YdgV7HYBkeLXl1+3XCv3+UhBtg/JfjMZ93NxvA2ci+4Yi/YjRnm7cGPX+mAICjIv4+FBERERERERHxX+EPBa8U6yBhu44AAAAASUVORK5CYII=' }),
+    house: Object.freeze({ art: '<path d="M5 25L24 7l19 18"/><path d="M10 21v21h28V21"/><path d="M19.5 42V30h9v12"/>',
+      png: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADAAgMAAAAvsoSUAAAADFBMVEX////T09N5eXkAAAAJZyY3AAACuElEQVR42u1ZMW4bMRAc0oYVxQjiIgbcOYWqNMoPfGU+kKR1nco/kJ6QJ6iP/yA/IMXBdQoVKQIkhQoBdgJZm4JHH48id5dAgAAGtxCo083xhjuzXEJAjRo1avyLME0hYHpfCCDK/GDTlw+Am6IJzok2RTNcAuOiNSIiKlmnERFRW0YhR8LmKBSRMERlJEYOoCcxdQC9OpZEuyXRTnu/JaL7KRHNlYBjIlodE9FKuawTAIs7AGcFFPynlsLGZXuuptC6ZKxUgAuXZENEW6U76QEAZpT16Z4uNl6yrVLa7QApxMzr1Ph3k6X9EEFFCms3fKkicU5EXUk6UJGYBYpYKkiY0DhTBYmBqlMStylp+y8aiQ9FLUvcDr0v+zR66wQJy1DQkIhXfiaQsHFuJZ/uqSdQFufOYeK3KmnvuYN3Z8J/vDvZZ/Dzsz5NMrxgSCTXkPNpMkuWIZHWQd6nNr2t5SWe2XOiyzYrbVniOT/mrtvczpwjkds2sz9kq5bJTJ1f73R+mMob1GedZtI+ZayVlDir+9TDWGelfMp6N3yaDdtCLsaJtpCdISIxkgHt4JUUrdRkAFjIgOextKVX6iRuoe6aLwPARAM4CwCfNYCjHmAbQOjW1oCZPwLGAL7xgB+ehPUUrnjAH0/CdhR2wimM5p6Er7cjPg+tr9QWgJEpOBJNBziUKTgSJx1gK1NwJNa9+O7kvC16tRLwVQZ8D86zy51bCW6V3F3BaVsGuDO5BYDbdxrxRXfJM7DnaaalqgBFHCaunfq6S9f8UaYNy2BQ7KTEveiHVyoOr/vhMxXghGWYAARbjanSyEoD9BEA8KlRA74AAN401XEVUAEVUAEV8DQ2xdP3XetgosER869GLmqjC0BzFo0Awj8HN/tdHY8w+xzecvf/Tkjj9oMfvfoVD/ATNWrU+B/xF2ANKoCIpJVJAAAAAElFTkSuQmCC' }),
+    key: Object.freeze({ art: '<circle cx="13" cy="24" r="9"/><circle cx="13" cy="24" r="2.5"/><path d="M22 24h22M36 24v8M43 24v7"/>',
+      png: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADAAgMAAAAvsoSUAAAADFBMVEX////U1NRXV1cAAACh3lFHAAADHklEQVR42u2XPW8TQRCGn718GHCBiyAhgUiK9P4JXE+TAhoqfgGmpYo7WktI1DRIkVLEBQ2V/QMoUiGKFCkoEInEFZFysZ0birkvf9zuWgrdvk1ye/d6Z+ad2dmBgICAgICAgICAgDvF1sFan28fi/wZ+H9vTkREJrE3oSciInLj+31bcpx7Eg4Lwq2nx1JisI4H3l4YqcEnUK064dSD0K0TUg/CSERk8uX1iYhI5v4+KkRWuft+qvVL6rmXC1f6766XE6PKjshHbFOXq+ehRKtud9uuRARwD/hcrFwDe26fb+fyNnWn9lX1tGv1OgKI4axa+g3GHaS48XHFDgZkXC3JGGJXVNOFGNgz/KFIYnteMqkDSf3km8GmS4ZxfhAMADZcQjzPo3KYC2BEZg7dsrIU+gCufB3p+ydl7YwsVRpp6AH2AZ4CjJ1Cp+VBkOVRcOwAEMUAJi+82EIwMAO2dOEASOwElarQqkMh42roZwmwows7yn/0asXHFxqNDQ1mV+Smp/63ZTXSOaeBDx8dTYRih1NNENCkaNpB+hDVMlMKyRozKa6bFCvBWs6dBR98EJUGjDH5Ns1Iih06mlSFwI31tqhDP7LrkOmPVUa8/2u3fzK3ewLbg9KjT1VNREf86EN0xM+S0AEu9fWlLl4cV8cWTI+hVc/WzUqtpIxBY1hFCVNdGCrBWqWOEm1pruV/ImCsnvQBMnXJVdMG4DvAL2tBlzuYorlpq3MkSHlU9vLmu3BUzvvgcRjPEzY19HsAk+0Xw7wLz6w+JIVU02Eho52QamsvsQfnVsK0PA8UA9W7mSBg6m03dp7fo7m22Vq4xC2nBuO8OSgeY9MtyjP0frX0psxcW6OuLgtGFtr0CpPS+n3pAbaoKmGiliv2gXc+s0BcWXSLwySGwFd9/Qy7z0o4A9raFM/1iuUgXAN8i8G8pR6AOmZzvc92WS+Mn7uT28aBotRGmefAURC6qedIs5FXsIkbRpR0ebjoW4egpQviKFtz8Ouma46WJr6T4RWjp3e8xgA+Esmcg2i98ZuXxQUnICAgICAgICAg4L/iH6Byi30ot9DMAAAAAElFTkSuQmCC' }),
+    star: Object.freeze({ art: '<path d="M24.0 5.5L28.8 18.9L43.0 19.3L31.8 28.0L35.8 41.7L24.0 33.7L12.2 41.7L16.2 28.0L5.0 19.3L19.2 18.9z"/>',
+      png: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADAAgMAAAAvsoSUAAAADFBMVEX////Jyck0NDQAAABkhwURAAAEZklEQVR42u1ZsW7jRhB9XMtSABVWcc3FCNwe0vATtJ+gIu6vuCoplCK99QkqUxhIkybnxn8gfYK7pHRhwAjSqDAMKab5UuySEpczIzHIAUagaQzu+u0Mdx5n36yAox3taPss8x0B+bojYFF2jIjsFtMJuZRnnDzcA0ZvDDACel8WMAFOOwF0UwAeyDomWku17CGLXr4coBe39g0BRjXqzQA8uFRS3RmgMWOdK9xwaqKVVGv0LlZdyDog74fk3cEeesCqUFL93wBGwJJK5joDRBuTAFkc7MGDgJLqzgCFGQUwlrmhZLoAVocXsqwC+A7MABRuOCXR0MqA02oGisPfYQTcAi/Au8MBS6ADN8YkoHHDaYnWUt0ZIFmMJUa230MWt1ROdWeAzIwVAJyJ3JDZutJT7XQqyXVDALwDbgGNG05jhsaNdOh0gm93ni7xcisW6ksg+w44nYTMBb+LsKsvt8BfS+Bmizpn017D8FUy/LDVnMlMUbO2vY6TVHCxk43dDfIVAIcB8K8BPZEZAjdGEdCauA9/Wnq9SolLdqOqqZkynm7r51+r8a8/NybKOtP5HQDcADdIqXA6AS6BSwDYfFWNDkn+Zn9V35O8b4rImalWE5k5bTBFsHOSm53n4ZZxsl01IjKFrTKfrpBYO4JhEmNi09Z6zoxJ2kUzJmlPzkmqzWEu7LoVk5zXKyoSDBiIWTJiykUeOJKlGFO2kJm20GIaVJ9CYhdaTDnJJ2G8ryyEBcl5hwktohDT08HDekxqRMqU+mradugRKRRY6JQRU6oTQCGNSXspJoPEVUw+/RRKo5zk6XqDVkTNg/2PVHv24qBVHhoH1Rn3XNJM24CNWdWHSbEZtoqPs1V9W+U7W6u0BbhTdPrWgw2otFKtSFtOOwPaqU5F79r0MEECWKa3QC3N1wLYItGr3biq09d7XsrtX83bgKIlnbz90oWoteyWL6Hrne1hZTpMAb2GTpLpiuQDi4VsuqkL2crwUC+Wzfve+EZ20+SrgvdQX9Ps7xGBq7oEKncJdWEst7pgFqv3q7mtwcM3APCTTNfkMCi2QraMUZb7yToIwvZOoquTuPchPH6Q2OcEdmeRPQNv3GQBAE4C94aV2I4PS9VDzOknAOUMwPt9ZApcdmS48iJnEuObgGVs0nwWG7ETC3BBzkIS1uH4KgGnn+vABenRjykYkOQcmQXISV+tHI7UtU3XMcvwf0+Vyih9TRdpWz2AvgdwDQCPALK5WfsWfMW02bxuasorZM122tqwvwZdM3J9nvZxD8k9anqKfgLwdyQPfwTwfmW2Us/cbQuGJPmL3oCdxIbQN9QN1R9sqg9t3VQ3icBxbXb/vB353eb32bZFbba1K517qegL9xFPSkjB8/Uu4NGsrjllkajSdUxKJ1Czurr0uPzYBDxbR/VC8p4bYp2SqB2Q4m1cJWplv15l63Mb8NEUJ9dtwKOlcl+V9l7dpQf5AkFvaeTWUs10/095/Ic5jna0o/1f7R99DIiuLUCP7AAAAABJRU5ErkJggg==' }),
+    tree: Object.freeze({ art: '<path d="M20 31v12h8V31"/><path d="M24 4c-7 0-11 5-11 10-5 1-8 5-7 9 1 6 6 8 10 8h16c4 0 9-2 10-8 1-4-2-8-7-9 0-5-4-10-11-10z"/>',
+      png: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADAAgMAAAAvsoSUAAAADFBMVEX////R0dFPT08AAADbKRYOAAADo0lEQVR42u1ZvW4TQRCe2zi+SJbASBESpkhqGj+Cr6RME56AjsKPkCspU/AIKZBSJHR050ewKKgorkAiUSLhwkUS2/dR5HzZn9nZdSIhIW4a+9bz7fzezOyaqKX/mw4PN2J/WQDVp3j+DwAAXMbyv0ZNP5kft9yl7u/1t2cvvsYIGKOh2xj+LjQ6jgAMdcBN2Ab1S3/qJJNoF3kcpeyF9+bjq5BKqiAioqsvH/GGiCgJ6dQDAJwQEQ0AAGWMj07uvw94P5lU6OEaA6hkfmVEqwsAedCEWzNLyqAJ04fHNGjEEVBlD48JgJXEn9g7DgFkAmDL1rkHYBKwObNFlrLNK8coyeoRMDdX9oClHOepuZKKsU7cwCrRTYrZrpCSI2UUHllaGm9ch8hxSUnUlwDXNuBaAvSJZjZgSdSRAOc2YBEAOIkDCZCRm2mYUCIBXF9bAHM3Lm9GgE9CQsQAZkSZv1TygM0kkCiBNpJATKAdoWEJcnsu2cJw6X0bPAD7vdUK95Tfp/I2Nw9Aa3WN0cmJZN4g8/SqCV8+NeOU2T0ZAPhumty35YwvVswvPXg74JjtpkMAuGNrXHLG7VXA7D0GonBDocRZh+mmqTxNjZ2Y7nkTptlv7nRPqVkWdmtydiCnEUGPtCKiHxLggohyS8cs1MCnZpxXFBoRSlPFuQxoOO5t2A+YQHRBtBPb+cx+maxzPgmUFBBUo1JCVIVqUE5JpgMWIcB5XWKVv2wLRTQFZiHA8zpyyl+F+Zqs6oYeA+g/XgJfkDwRjGWEZUMM9R/VgR4HWMbxzp6kUhZiTJ6qUj/E3bFU2gywsUqIkzDRVepE5YUmIQYw0Yv3TcQxW/PShLZDgAOC4dZQHWtSQQVn03rDjEyVKA+mkg6YBbOvmTgbwL4M2FmfRdT6VLErA3bXlUiti86ODNg3S5cKnsytlpOETubOca4QJwfmwDgKTwJLe6EKmDB3JrhcNqF0VubybJI7s0SVSdOPPYscSWf5HnP5sBcaEufcSH4hXPtN2fmXHdgHxmTcvGlHORHR6ann1rLa4qd7L5X8RZGfMvEC0aVbzzDrpSlzC7cS6kA18F/AhUzWvLWYvfUIuNuNuAfVqDqWrooZfuHyuHvm8t8ds+13TdsHpD7T95yo/lycB3tfWrs9ZSvJX5pmWkALaAEtoAW0gKcC+NPV9uEme6XcTNLGwX/3PosCQP93I4qaqamKVHPo/7OZT41v7+ovV9RSS/8y/QERzi4tsHbujgAAAABJRU5ErkJggg==' }),
+  });
+  var RAN_PICTURE_NOTE = ' Pictures: ' + Object.keys(RAN_PICTURES).join(', ') + '. Another sensible name is fine if the student uses it every time.';
+  function ranDataFor(bank, grade, form, raw, wanted) {
+    var asked = text(wanted).trim().toLowerCase();
+    var type = RAN_TYPES.indexOf(asked) >= 0 ? asked : (own(RAN_TYPE_FOR_GRADE, grade) ? RAN_TYPE_FOR_GRADE[grade] : '');
+    var home = type && own(bank, RAN_TYPE_HOME[type]) ? bank[RAN_TYPE_HOME[type]] : null;
+    var src = home && own(home, form) ? home[form] : null;
+    if (!src || !Array.isArray(src.items)) return raw;
+    if (type !== 'pictures') return text(src.type) === type ? src : raw;
+    if (!src.items.every(function (v) { return own(RAN_PICTURE_FOR_COLOR, String(v)); })) return raw;
+    return Object.assign({}, src, { type: 'pictures', items: src.items.map(function (v) { return RAN_PICTURE_FOR_COLOR[v]; }) });
+  }
+  // The five items, in an order no row of the grid uses, so the practice row is not a rehearsal of the timed ones.
+  var RAN_PRACTICE_ORDERS = [[3, 0, 4, 1, 2], [1, 3, 0, 4, 2], [2, 4, 1, 0, 3], [4, 0, 3, 2, 1]];
+  function ranPracticeItems(list) {
+    var all = (Array.isArray(list) ? list : []).map(String);
+    var uniq = all.filter(function (v, i) { return all.indexOf(v) === i; }).slice(0, 5);
+    if (uniq.length < 5) return uniq.reverse();
+    var rows = [];
+    for (var i = 0; i < all.length; i += 5) rows.push(all.slice(i, i + 5).join(' '));
+    var tries = RAN_PRACTICE_ORDERS.map(function (order) { return order.map(function (n) { return uniq[n]; }); });
+    return tries.filter(function (t) { return rows.indexOf(t.join(' ')) < 0; })[0] || tries[0];
+  }
+  function literacyDirections(meta, field, ranType) {
+    var base = meta[field];
+    if (meta.kind !== 'RAN' || RAN_TYPES.indexOf(ranType) < 0) return base;
+    if (field === 'studentDirections') return base.replace('every item', 'every ' + ranType.slice(0, -1));
+    return base + (ranType === 'pictures' ? RAN_PICTURE_NOTE : '');
+  }
+  // More than 1 in 10 wrong: the score stands, with a caution beside it.
+  function ranManyErrors(kind, errors, attempted) { return kind === 'RAN' && attempted > 0 && errors * 10 > attempted; }
 
   function sortLiteracyGrades(grades) {
     var order = ['K', '1', '2', '3', '3-5', '4', '5', '6-8'];
@@ -697,7 +747,7 @@
           } else if (k === 'RAN' && Array.isArray(raw.items)) {
             info.itemCount = raw.items.length;
             info.totalCount = raw.items.length;
-            info.ranType = text(raw.type) || 'items';
+            info.ranType = text(ranDataFor(b, g, f, raw).type) || 'items';
             info.title = meta.name + ' (' + info.ranType + ') · Form ' + f;
           } else if (k === 'ORF') {
             var p = normalizeOrfPassage(raw, g, f);
@@ -758,7 +808,7 @@
     if (!form) form = Object.keys(gObj).sort()[0] || 'A';
     if (!own(gObj, form)) throw new Error('No ' + k + ' form "' + form + '" for grade ' + grade + '.');
     var raw = gObj[form];
-    var data = k === 'ORF' ? normalizeOrfPassage(raw, grade, form) : raw;
+    var data = k === 'ORF' ? normalizeOrfPassage(raw, grade, form) : (k === 'RAN' ? ranDataFor(bank, grade, form, raw, o.ranType) : raw);
     if (!data) throw new Error('Malformed ' + k + ' form data for ' + grade + '-' + form + '.');
     return { kind: k, meta: meta, grade: grade, form: form, formId: grade + '-' + form, data: data };
   }
@@ -842,12 +892,11 @@
     var lines = [];
     var idx = 0;
     var ranType = k === 'RAN' ? (text(resolved.data.type) || 'items') : '';
-    var practiceItems = [];
-    if (k === 'RAN') {
-      (resolved.data.items || []).forEach(function (v) {
-        var s = String(v);
-        if (practiceItems.indexOf(s) < 0 && practiceItems.length < 5) practiceItems.push(s);
-      });
+    var practiceItems = k === 'RAN' ? ranPracticeItems(resolved.data.items) : [];
+    var itemPictures = null;
+    if (ranType === 'pictures') {
+      itemPictures = {};
+      Object.keys(RAN_PICTURES).forEach(function (name) { itemPictures[name] = RAN_PICTURES[name].png; });
     }
     var runningCls = 0;
     rawLines.forEach(function (ln) {
@@ -933,10 +982,11 @@
       unit: meta.scoreUnit,
       unitLabel: meta.unitLabel,
       perRow: meta.perRow,
-      studentDirections: meta.studentDirections,
-      examinerDirections: meta.examinerDirections,
+      studentDirections: literacyDirections(meta, 'studentDirections', ranType),
+      examinerDirections: literacyDirections(meta, 'examinerDirections', ranType),
       ranType: ranType,
       practiceItems: practiceItems,
+      itemPictures: itemPictures,
       questions: k === 'ORF' && Array.isArray(resolved.data.questions) ? resolved.data.questions.slice() : [],
       items: items,
       lines: lines,
@@ -944,6 +994,16 @@
       totalCount: builtLines.totalCount,
       instructionalReference: ref,
     };
+  }
+
+  // 2026-12-09: RAN stopped at a set time has its own measure, so Add up results never mixes it with seconds scores.
+  var RAN_STOPPED_MEASURE = 'cbm_ran_ipm';
+  var RAN_STOPPED_UNIT = 'items_per_min';
+  var RAN_NEEDS_LAST = 'Tap the last item the student named to score RAN.';
+  var RAN_STOPPED_UNIT_LABEL = 'items per minute (stopped early)';
+  function ranStopSeconds(v) {
+    var n = Math.round(Number(v));
+    return isFinite(n) && n >= 10 && n <= 600 ? n : 0;
   }
 
   function scoreLiteracyCbmTapState(input) {
@@ -982,7 +1042,8 @@
     if (typeof o.lastAttemptedIndex === 'number' && isFinite(o.lastAttemptedIndex)) {
       reachedCount = o.lastAttemptedIndex < 0 ? 0 : Math.min(list.length, Math.floor(o.lastAttemptedIndex) + 1);
     } else if (k === 'RAN') {
-      reachedCount = list.length;
+      // 2026-12-09: stopped by the clock, how far the student got is not known until the last item is marked.
+      reachedCount = ranStopSeconds(o.stopAtS) && Number(o.elapsedSec) >= ranStopSeconds(o.stopAtS) ? 0 : list.length;
     } else if (maxTaggedIdx >= 0) {
       reachedCount = maxTaggedIdx + 1;
     }
@@ -1042,7 +1103,19 @@
     var rate = 0;
     var prorated = false;
     var noScoreReason = '';
-    if (k === 'RAN') {
+    // 2026-12-09: RAN can stop at a set time; a grid not finished by then is scored in items named correctly per minute.
+    var ranStopAt = k === 'RAN' ? ranStopSeconds(o.stopAtS) : 0;
+    var ranStoppedEarly = !!(ranStopAt && elapsed >= ranStopAt && reachedCount < list.length);
+    if (ranStoppedEarly && attempted === 0) {
+      rate = null;
+      noScoreReason = 'needs_last_item';
+    } else if (ranStoppedEarly) {
+      rate = Math.round((correct * 60) / Math.max(1, elapsed));
+    } else if (k === 'RAN' && reachedCount < list.length) {
+      // 2026-12-09: part of a grid is no seconds score: giving up early would look fast.
+      rate = null;
+      noScoreReason = 'stopped_early';
+    } else if (k === 'RAN') {
       rate = elapsed;
     } else if (attempted === 0) {
       rate = 0;
@@ -1065,9 +1138,11 @@
       errors: errors,
       correct: correct,
       rate: rate,
-      unit: meta.scoreUnit,
-      unitLabel: meta.unitLabel,
+      unit: ranStoppedEarly ? RAN_STOPPED_UNIT : meta.scoreUnit,
+      unitLabel: ranStoppedEarly ? RAN_STOPPED_UNIT_LABEL : meta.unitLabel,
+      stoppedEarly: ranStoppedEarly,
       accuracyPct: accuracyPct,
+      manyErrors: rate !== null && ranManyErrors(k, errors, attempted),
       elapsedSec: elapsed,
       prorated: prorated,
       noScoreReason: noScoreReason,
@@ -1097,19 +1172,18 @@
     var examinerTitle = 'Examiner Scoring Sheet: ' + meta.name + ' (Grade ' + resolved.grade + ' · Form ' + resolved.form + ')';
     var ranType = k === 'RAN' ? (text(resolved.data.type) || 'items') : '';
 
+    var stimCell = function (cls, it) {
+      if (ranType !== 'pictures' || !own(RAN_PICTURES, it)) return '<span class="' + cls + '">' + escHtml(it) + '</span>';
+      return '<span class="' + cls + ' stim-pic"><svg viewBox="0 0 48 48" role="img" aria-label="' + escHtml(it) + '" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + RAN_PICTURES[it].art + '</svg></span>';
+    };
     var studentBody = '';
     if (k === 'ORF') {
       studentBody = '<div class="orf-passage"><p>' + escHtml(resolved.data.text) + '</p></div>';
     } else {
       var practiceStrip = '';
       if (k === 'RAN') {
-        var uniq = [];
-        (resolved.data.items || []).forEach(function (v) {
-          var s = String(v);
-          if (uniq.indexOf(s) < 0 && uniq.length < 5) uniq.push(s);
-        });
         practiceStrip = '<div class="ran-practice"><div class="ran-practice-lbl">Practice Row (not timed)</div><div class="stim-row cols-5">'
-          + uniq.map(function (it) { return '<span class="stim-cell stim-ran">' + escHtml(it) + '</span>'; }).join('')
+          + ranPracticeItems(resolved.data.items).map(function (it) { return stimCell('stim-cell stim-ran', it); }).join('')
           + '</div></div>';
       }
       var colClass = k === 'LNF' ? 'cols-10' : 'cols-5';
@@ -1117,7 +1191,7 @@
       studentBody = practiceStrip + '<div class="stim-grid" aria-label="Student stimulus">'
         + lines.map(function (ln) {
           return '<div class="stim-row ' + colClass + '">'
-            + ln.items.map(function (it) { return '<span class="' + cellClass + '">' + escHtml(it) + '</span>'; }).join('')
+            + ln.items.map(function (it) { return stimCell(cellClass, it); }).join('')
             + '</div>';
         }).join('')
         + '</div>';
@@ -1144,7 +1218,7 @@
 
     var timerCue = meta.timeLimitS
       ? ('60-second timer cue · 3-second hesitation rule · Early-finish proration (&ge;20s): round(correct &times; 60 &divide; seconds)')
-      : ('Untimed stopwatch · Record total seconds for 50 items (60-second reference cue) · 3-second hesitation rule');
+      : 'Stopwatch · write down the seconds for all 50';
 
     var scoreFormula = k === 'NWF'
       ? 'CLS/min = Correct Letter Sounds in 60s (max ' + totalCount + ' CLS across 50 words). Also note WWR (Whole Words Read).'
@@ -1152,7 +1226,13 @@
         ? 'LPM = Total Letters Attempted &minus; Errors in 60s (max ' + totalCount + ' letters).'
         : (k === 'ORF'
           ? 'WCPM = Total Words Read &minus; Errors in 60s (max ' + totalCount + ' words). Accuracy % = round(WCPM / Total Read &times; 100).'
-          : 'RAN Score = Total Completion Seconds for all 50 ' + escHtml(ranType) + ' items (lower seconds = faster automaticity). Record errors separately.'));
+          : 'Score = seconds to name all 50 ' + escHtml(ranType) + ' (lower is faster). Count errors separately. With more than 5 errors, read the score with care.'));
+    var sheetRanStop = k === 'RAN' ? ranStopSeconds(o.stopAtS) : 0;
+    if (sheetRanStop) {
+      var stopWords = sheetRanStop % 60 === 0 ? ((sheetRanStop / 60) + (sheetRanStop === 60 ? ' minute' : ' minutes')) : (sheetRanStop + ' seconds');
+      timerCue = 'Stopwatch, stop at ' + stopWords + ' if not done';
+      scoreFormula += ' If the student is not done at ' + stopWords + ', stop and mark the last item named. Score = items named correctly &times; 60 &divide; seconds (items per minute, stopped early); keep it apart from seconds scores.';
+    }
 
     var css = [
       '@page{size:' + (pageSize === 'a4' ? 'A4' : 'letter') + ' portrait;margin:12mm 14mm}',
@@ -1177,6 +1257,8 @@
       '.stim-nwf{font-size:18pt;letter-spacing:.03em}',
       '.stim-lnf{font-size:19pt;padding:7px 2px}',
       '.stim-ran{font-size:16pt;padding:10px 4px}',
+      '.stim-pic{padding:5px 4px}',
+      '.stim-pic svg{display:block;width:44px;height:44px;margin:0 auto;forced-color-adjust:none;background:#fff}',
       '.orf-passage{font-size:14pt;line-height:2.15;margin-top:10px}',
       '.orf-passage p{margin:0}',
       '.ex-keep{margin:0 0 6px;font-weight:700;font-size:10pt;text-transform:uppercase}',
@@ -1217,7 +1299,7 @@
       + '<section class="cbm-page cbm-student" data-cbm-page="student" data-cbm-kind="' + escHtml(k) + '" data-cbm-form="' + escHtml(resolved.form) + '" data-page-size="' + escHtml(pageSize) + '">\n'
       + '  <div class="cbm-hdr"><h1>' + escHtml(studentTitle) + '</h1><span class="cbm-badge">Student Copy · Form ' + escHtml(resolved.form) + '</span></div>\n'
       + '  <div class="cbm-fields"><div class="cbm-field">Name / Code: ' + escHtml(learnerLabel) + '</div><div class="cbm-field">Session date: ' + escHtml(dateLabel) + '</div></div>\n'
-      + '  <p class="cbm-dir"><strong>Directions:</strong> ' + escHtml(meta.studentDirections) + '</p>\n'
+      + '  <p class="cbm-dir"><strong>Directions:</strong> ' + escHtml(literacyDirections(meta, 'studentDirections', ranType)) + '</p>\n'
       + '  ' + studentBody + '\n'
       + '</section>\n'
       + '<section class="cbm-page cbm-examiner" data-cbm-page="examiner" data-cbm-kind="' + escHtml(k) + '" data-cbm-grade="' + escHtml(resolved.grade) + '" data-cbm-form="' + escHtml(resolved.form) + '">\n'
@@ -1225,16 +1307,16 @@
       + '  <div class="cbm-hdr"><h2>' + escHtml(examinerTitle) + '</h2><span class="cbm-badge">' + escHtml(meta.unitLabel) + '</span></div>\n'
       + '  <div class="cbm-fields"><div class="cbm-field">Student Code: ' + escHtml(learnerLabel) + '</div><div class="cbm-field">Examiner: ' + escHtml(examinerLabel) + '</div><div class="cbm-field">Session date: ' + escHtml(dateLabel) + '</div></div>\n'
       + '  <p class="ex-cue">' + timerCue + '</p>\n'
-      + '  <p class="cbm-dir"><strong>Administration:</strong> ' + escHtml(meta.examinerDirections) + '</p>\n'
-      + '  <table class="ex-table" aria-label="Examiner scoring stimulus with cumulative counts"><thead><tr><th>Line</th><th>Stimulus (note miscues above or slash)</th><th>' + escHtml(cumLabel) + '</th></tr></thead><tbody>' + examinerRows + '</tbody></table>\n'
-      + '  <div class="ex-legend" aria-label="Running-record miscue legend"><span>&#10003; = Correct</span><span>&#10007; = Substitution</span><span>&mdash; = Omission</span><span>^ = Insertion</span><span>SC = Self-Correction (no error)</span><span>T = Told (3s hesitation)</span></div>\n'
+      + '  <p class="cbm-dir"><strong>Administration:</strong> ' + escHtml(literacyDirections(meta, 'examinerDirections', ranType)) + '</p>\n'
+      + '  <table class="ex-table" aria-label="Examiner scoring stimulus with cumulative counts"><thead><tr><th>Line</th><th>' + (k === 'RAN' ? 'Items (slash each one missed)' : 'Stimulus (note miscues above or slash)') + '</th><th>' + escHtml(cumLabel) + '</th></tr></thead><tbody>' + examinerRows + '</tbody></table>\n'
+      + (k === 'RAN' ? '' : '  <div class="ex-legend" aria-label="Running-record miscue legend"><span>&#10003; = Correct</span><span>&#10007; = Substitution</span><span>&mdash; = Omission</span><span>^ = Insertion</span><span>SC = Self-Correction (no error)</span><span>T = Told (3s hesitation)</span></div>\n'
       + '  <div class="ex-tally" aria-label="Running-record miscue tally boxes">'
       + '<div class="ex-box"><b>Substitutions</b></div>'
       + '<div class="ex-box"><b>Omissions</b></div>'
       + '<div class="ex-box"><b>Insertions</b></div>'
       + '<div class="ex-box"><b>Self-Corrections</b></div>'
       + '<div class="ex-box"><b>Told (3s)</b></div>'
-      + '</div>\n'
+      + '</div>\n')
       + '  <div class="ex-score">'
       + '<div class="ex-score-item">Total Attempted: ________</div>'
       + '<div class="ex-score-item">Total Errors: ________</div>'
@@ -1250,7 +1332,7 @@
       + '</body>\n</html>';
 
     var gradeSlug = (function(_v,_fb){var _s=String(_v||"").trim();if(!_s)return _fb;var _o="";try{_o=_s.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}_-]+/gu,"-").replace(/^-+|-+$/g,"").slice(0,48);}catch(_){_o=_s.toLowerCase().replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,48);}if(_o&&!/^[_-]+$/.test(_o))return _o;var _h=2166136261;for(var _i=0;_i<_s.length;_i++){_h^=_s.charCodeAt(_i);_h=((_h*16777619)>>>0);}return (_fb||"id")+"-"+_h.toString(36);})(resolved.grade,'grade');
-    var filename = 'cbm-' + k.toLowerCase() + '-g' + gradeSlug + '-' + resolved.form + '-examiner-sheet.html';
+    var filename = 'cbm-' + k.toLowerCase() + '-' + (RAN_TYPES.indexOf(ranType) >= 0 ? ranType + '-' : '') + 'g' + gradeSlug + '-' + resolved.form + '-examiner-sheet.html';
     return {
       html: html,
       filename: filename,
@@ -1298,7 +1380,10 @@
     var told = Math.max(0, Math.round(Number(o.told) || 0));
     var miscueSum = sub + om + ins + told;
     var errors = o.errors != null && o.errors !== '' ? Math.max(0, Math.round(Number(o.errors) || 0)) : miscueSum;
-    if (attempted === 0 && k === 'RAN') attempted = totalCount;
+    if (attempted === 0 && k === 'RAN') {
+      if (ranStopSeconds(o.stopAtS) && Number(o.elapsedS) >= ranStopSeconds(o.stopAtS)) throw new Error(RAN_NEEDS_LAST);
+      attempted = totalCount;
+    }
     var correct = Math.max(0, attempted - errors);
     var elapsedRaw = o.elapsedS != null && o.elapsedS !== '' ? Number(o.elapsedS) : NaN;
     var hasElapsed = isFinite(elapsedRaw) && elapsedRaw >= 0;
@@ -1311,7 +1396,19 @@
     var scoreVal = null;
     var noScoreReason = '';
     var flags = ['paper_examiner'];
-    if (k === 'RAN') {
+    var ranStopAt = k === 'RAN' ? ranStopSeconds(o.stopAtS) : 0;
+    var ranStoppedEarly = !!(ranStopAt && hasElapsed && elapsedS >= ranStopAt && attempted < totalCount);
+    var ranUnfinished = k === 'RAN' && !ranStoppedEarly && attempted < totalCount;
+    var outMeasure = ranStoppedEarly ? RAN_STOPPED_MEASURE : meta.measure;
+    var outUnit = ranStoppedEarly ? RAN_STOPPED_UNIT : meta.scoreUnit;
+    var outUnitLabel = ranStoppedEarly ? RAN_STOPPED_UNIT_LABEL : meta.unitLabel;
+    var outTimeLimitS = ranStoppedEarly ? ranStopAt : meta.timeLimitS;
+    if (ranStoppedEarly) {
+      scoreVal = Math.round((correct * 60) / Math.max(1, elapsedS));
+      flags.push('ran_set_time'); // not 'stopped_early': that note says there is no score
+    } else if (k === 'RAN' && attempted < totalCount) {
+      noScoreReason = 'stopped_early';
+    } else if (k === 'RAN') {
       scoreVal = elapsedS;
     } else {
       var finishedAllEarly = attempted >= totalCount && hasElapsed && elapsedRaw < meta.timeLimitS;
@@ -1327,9 +1424,12 @@
         scoreVal = correct;
       }
     }
+    var manyErrors = scoreVal !== null && ranManyErrors(k, errors, attempted);
+    if (manyErrors) flags.push('ran_many_errors');
 
     var gradeSlug = (function(_v,_fb){var _s=String(_v||"").trim();if(!_s)return _fb;var _o="";try{_o=_s.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}_-]+/gu,"-").replace(/^-+|-+$/g,"").slice(0,48);}catch(_){_o=_s.toLowerCase().replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,48);}if(_o&&!/^[_-]+$/.test(_o))return _o;var _h=2166136261;for(var _i=0;_i<_s.length;_i++){_h^=_s.charCodeAt(_i);_h=((_h*16777619)>>>0);}return (_fb||"id")+"-"+_h.toString(36);})(resolved.grade,'grade');
-    var packetId = 'cbm-' + k.toLowerCase() + '-g' + gradeSlug;
+    var ranType = k === 'RAN' && RAN_TYPES.indexOf(text(resolved.data.type)) >= 0 ? text(resolved.data.type) : '';
+    var packetId = 'cbm-' + k.toLowerCase() + '-' + (ranType ? ranType + '-' : '') + 'g' + gradeSlug;
     var packetVersion = 'cbm-1';
     var learner = codeName(o.learner || '') || 'Student';
     var examiner = text(o.examiner).replace(/\s+/g, ' ').trim().slice(0, 60);
@@ -1337,7 +1437,7 @@
     var finishedLocal = startedLocal;
     var durationMs = elapsedS * 1000;
     var sessionId = 'cbm-' + fnv([packetId, resolved.form, learner, startedLocal, attempted, errors, elapsedS, sub, om, ins, sc].join('|'));
-    var title = k === 'ORF' ? (resolved.data.title + ' (ORF Form ' + resolved.form + ')') : (meta.name + ', Grade ' + resolved.grade + ', Form ' + resolved.form);
+    var title = k === 'ORF' ? (resolved.data.title + ' (ORF Form ' + resolved.form + ')') : (meta.name + (ranType ? ', ' + ranType : '') + ', Grade ' + resolved.grade + ', Form ' + resolved.form);
 
     var wwrCount = k === 'NWF' && o.wwr != null && o.wwr !== '' ? Math.max(0, Math.round(Number(o.wwr) || 0)) : null;
     var cleanMissedItems = Array.isArray(o.missedItems)
@@ -1377,7 +1477,7 @@
       activity: meta.activity,
       word: (k + ' Form ' + resolved.form).slice(0, 40),
       target: String(totalCount),
-      responses: [String(scoreVal != null ? scoreVal : correct) + ' ' + meta.unitLabel],
+      responses: [ranUnfinished ? (correct + ' items named correctly') : (String(scoreVal != null ? scoreVal : correct) + ' ' + outUnitLabel)],
       attempts: 1,
       correct: accuracyPct >= 90 && errors <= attempted,
       firstTry: accuracyPct >= 90 && errors <= attempted,
@@ -1420,14 +1520,14 @@
       durationMs: durationMs,
       activeMs: durationMs,
       score: {
-        measure: meta.measure,
+        measure: outMeasure,
         score: scoreVal,
-        scoreUnit: meta.scoreUnit,
+        scoreUnit: outUnit,
         itemsCorrect: correct,
         itemsAttempted: attempted,
-        timeLimitS: meta.timeLimitS,
+        timeLimitS: outTimeLimitS,
         elapsedS: elapsedS,
-        completion: meta.timeLimitS && elapsedS >= meta.timeLimitS ? 'time' : 'complete',
+        completion: ranUnfinished ? 'ended_early' : (outTimeLimitS && elapsedS >= outTimeLimitS ? 'time' : 'complete'),
         prorated: prorated,
         noScoreReason: noScoreReason,
         scoringVersion: 1,
@@ -1464,14 +1564,17 @@
         grade: resolved.grade,
         form: resolved.form,
         score: scoreVal,
-        unit: meta.scoreUnit,
-        unitLabel: meta.unitLabel,
+        unit: outUnit,
+        unitLabel: outUnitLabel,
         correct: correct,
         errors: errors,
         attempted: attempted,
         accuracyPct: accuracyPct,
         elapsedS: elapsedS,
         prorated: prorated,
+        stoppedEarly: ranStoppedEarly,
+        manyErrors: manyErrors,
+        noScoreReason: noScoreReason,
         wwr: wwrCount != null ? wwrCount : 0,
         missedItemsCount: cleanMissedItems.length,
       },
@@ -1481,7 +1584,7 @@
   var api = Object.freeze({ VERSION: VERSION, MEASURES: MEASURES, formTitle: formTitle, sampleFor: sampleFor, lessonFromMathForm: lessonFromMathForm, lessonFromMathProblems: lessonFromMathProblems, parseProblems: parseProblems, buildCheckPacket: buildCheckPacket,
     readyTimeLine: readyTimeLine, directionsFor: directionsFor,
     codeName: codeName, withCodeName: withCodeName,
-    LITERACY_CBM_KINDS: LITERACY_CBM_KINDS, listLiteracyCbmForms: listLiteracyCbmForms, resolveLiteracyCbmForm: resolveLiteracyCbmForm,
+    LITERACY_CBM_KINDS: LITERACY_CBM_KINDS, RAN_TYPE_FOR_GRADE: RAN_TYPE_FOR_GRADE, listLiteracyCbmForms: listLiteracyCbmForms, resolveLiteracyCbmForm: resolveLiteracyCbmForm,
     getLiteracyCbmFormData: getLiteracyCbmFormData, scoreLiteracyCbmTapState: scoreLiteracyCbmTapState,
     buildLiteracyCbmExaminerHtml: buildLiteracyCbmExaminerHtml, buildLiteracyCbmResultJson: buildLiteracyCbmResultJson });
   if (root && typeof root === 'object') {

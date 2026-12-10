@@ -62,7 +62,7 @@ function _ensureVisualPanelA11yCss() {
     var HC = ["html.theme-contrast body", 'html[data-reading-theme="highContrast"] body', "html body.theme-contrast", 'html body[data-reading-theme="highContrast"]', "html body .theme-contrast", 'html body [data-reading-theme="highContrast"]'];
     var on = function(ps, suf) {
       return ps.map(function(p) {
-        return p + " " + SC + suf;
+        return p + " " + SC + ":not(:where(.allo-rt-light *))" + suf;
       }).join(", ");
     };
     st.textContent = [
@@ -860,6 +860,15 @@ const VisualPanelGrid = React.memo(({ visualPlan, onRefinePanel, onAnimatePanel,
   const [drawingCurrent, setDrawingCurrent] = React.useState(null);
   const [refineInput, setRefineInput] = React.useState("");
   const [imageOverrides, setImageOverrides] = React.useState(initialAnnotations?.imageOverrides || {});
+  const labelSyncRev = initialAnnotations?.labelSyncRev;
+  const seenLabelSyncRev = React.useRef(labelSyncRev);
+  React.useEffect(() => {
+    if (!labelSyncRev || seenLabelSyncRev.current === labelSyncRev) return;
+    seenLabelSyncRev.current = labelSyncRev;
+    setUserLabels(initialAnnotations?.userLabels || {});
+    setAiLabelPositions(initialAnnotations?.aiLabelPositions || {});
+    setAiLabelAnchors((prev) => ({ ...prev, ...initialAnnotations?.aiLabelAnchors || {} }));
+  }, [labelSyncRev]);
   const [animatingPanelIdx, setAnimatingPanelIdx] = React.useState(null);
   const [animateInput, setAnimateInput] = React.useState("");
   const [regenFrame, setRegenFrame] = React.useState(null);

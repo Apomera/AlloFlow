@@ -168,8 +168,8 @@ describe('lesson HTML encodes imported text at its actual output boundary', () =
 
   it('prints imported mastery-map keys as text through the real progress button', () => {
     mount = document.createElement('div'); document.body.appendChild(mount);
-    const write = vi.fn();
-    vi.spyOn(window, 'open').mockReturnValue({ document: { write, close() {} } });
+    // 07ab565373 prints through a hidden srcdoc iframe (_tdPrintHtmlViaIframe) instead of window.open.
+    const before = new Set(document.querySelectorAll('iframe'));
     act(() => ReactDOM.render(React.createElement(window.AlloModules.LearnerProgressView, {
       phonemeMastery: { [marker]: { independentAttempts: 5, independentAccuracy: 100 } },
       t: key => key, onClose() {}
@@ -177,8 +177,9 @@ describe('lesson HTML encodes imported text at its actual output boundary', () =
     const print = mount.querySelector('[data-help-key="learner_progress_print_report_btn"]');
     expect(print).not.toBeNull();
     act(() => print.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-    expect(write).toHaveBeenCalledOnce();
-    const doc = parse(write.mock.calls[0][0]);
+    const frames = [...document.querySelectorAll('iframe')].filter(frame => !before.has(frame));
+    expect(frames).toHaveLength(1);
+    const doc = parse(frames[0].srcdoc);
     assertNoInjectedMarkup(doc);
     expect(doc.body.textContent).toContain('/' + marker + '/');
   });

@@ -2,59 +2,94 @@
   "schema": "allo-reading-book@1",
   "slug": "usgs-science-of-earthquakes-excerpt",
   "title": "The Science of Earthquakes",
-  "description": "A USGS public-domain excerpt explaining faults, plate boundaries, seismic waves, and earthquake measurement.",
+  "description": "The full text of the USGS article on the science of earthquakes: faults, plate boundaries, seismic waves, how earthquakes are recorded and measured, and whether they can be predicted.",
   "language": "English",
   "langCode": "en",
   "isRtl": false,
   "level": "5",
   "orientation": "portrait",
   "sourceId": "usgs",
-  "contentType": "nonfiction-excerpt",
+  "contentType": "science-article",
   "subjects": [
     "Earth science",
     "Geology",
     "Natural hazards"
   ],
   "authors": [
-    "Lisa Wald",
-    "U.S. Geological Survey Earthquake Hazards Program"
+    "Lisa Wald, U.S. Geological Survey"
   ],
   "illustrators": [],
   "originalAuthors": [],
   "publisher": "U.S. Geological Survey",
-  "license": "Public Domain",
-  "licenseUrl": "https://www.usgs.gov/programs/earthquake-hazards/science-earthquakes",
+  "license": "Public Domain (U.S. government work)",
+  "licenseUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
   "source": {
     "id": "usgs",
     "name": "U.S. Geological Survey",
     "url": "https://www.usgs.gov/programs/earthquake-hazards/science-earthquakes"
   },
+  "usagePolicy": {
+    "access": "mirrored",
+    "mirror": true,
+    "adapt": true,
+    "ai": true,
+    "commercial": true,
+    "attributionRequired": true,
+    "shareAlike": false,
+    "auditedAt": "2026-12-08",
+    "auditSource": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+    "reason": "The U.S. Geological Survey states: \"USGS-authored or produced data and information are considered to be in the U.S. Public Domain.\" Credit is requested; page 1 and the footer give it. Images are left out."
+  },
+  "mirror": {
+    "mirroredAt": "2026-12-10T03:28:48.456Z",
+    "importer": "reading_library/import_government_full_texts.js",
+    "pages": [
+      {
+        "url": "https://www.usgs.gov/programs/earthquake-hazards/science-earthquakes",
+        "title": "The Science of Earthquakes",
+        "sha256": "e861da7a514d1fbb29e770639489dcb20425d24371fb69d4eff39e6a83e9e31a"
+      }
+    ],
+    "rightsStatement": {
+      "url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+      "text": "USGS-authored or produced data and information are considered to be in the U.S. Public Domain."
+    },
+    "omitted": {
+      "images": 7
+    },
+    "contentDigest": "sha256:1a17c28cefe35b0fab7ab3a369f40be5f5a2ba940f6ee542dbd8aa02a20c99b5"
+  },
+  "readingGrade": 7.3,
   "cover": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Wallace_Creek_offset_across_the_San_Andreas_Fault.png/960px-Wallace_Creek_offset_across_the_San_Andreas_Fault.png",
   "audio": null,
   "pages": [
     {
       "n": 1,
       "img": null,
-      "text": "An earthquake is what happens when two blocks of the Earth suddenly slip past one another. The surface where they slip is called the fault or fault plane. The location below Earth's surface where the earthquake starts is called the hypocenter, and the location directly above it on the surface is called the epicenter."
+      "text": "Source note: this is the full text of \"The Science of Earthquakes\" by the U.S. Geological Survey, copied on 2026-12-08 from its web page. The U.S. Geological Survey states: \"USGS-authored or produced data and information are considered to be in the U.S. Public Domain.\" Images, diagrams, and captions were left out because some have their own credits. Use Open original to see them. Facts and figures are as of the copy date; Open original shows the current version.",
+      "sourceUrl": "https://www.usgs.gov/programs/earthquake-hazards/science-earthquakes"
     },
     {
       "n": 2,
       "img": null,
-      "text": "Earth has four major layers: the inner core, outer core, mantle, and crust. The crust and the top of the mantle make a thin skin on the planet, but this skin is broken into moving pieces called tectonic plates. Most earthquakes happen along the faults at plate boundaries."
+      "text": "The Science of Earthquakes\n\nWhat is an earthquake?\n\nAn earthquake is what happens when two blocks of the earth suddenly slip past one another. The surface where they slip is called the fault or fault plane. The location below the earth’s surface where the earthquake starts is called the hypocenter, and the location directly above it on the surface of the earth is called the epicenter.\n\nSometimes an earthquake has foreshocks. These are smaller earthquakes that happen in the same place as the larger earthquake that follows. Scientists can’t tell that an earthquake is a foreshock until the larger earthquake happens. The largest, main earthquake is called the mainshock. Mainshocks always have aftershocks that follow. These are smaller earthquakes that occur afterwards in the same place as the mainshock. Depending on the size of the mainshock, aftershocks can continue for weeks, months, and even years after the mainshock!\n\nWhat causes earthquakes and where do they happen?\n\nThe earth has four major layers: the inner core, outer core, mantle and crust. The crust and the top of the mantle make up a thin skin on the surface of our planet.\n\nBut this skin is not all in one piece – it is made up of many pieces like a puzzle covering the surface of the earth. Not only that, but these puzzle pieces keep slowly moving around, sliding past one another and bumping into each other. We call these puzzle pieces tectonic plates, and the edges of the plates are called the plate boundaries. The plate boundaries are made up of many faults, and most of the earthquakes around the world occur on these faults. Since the edges of the plates are rough, they get stuck while the rest of the plate keeps moving. Finally, when the plate has moved far enough, the edges unstick on one of the faults and there is an earthquake.\n\nWhy does the earth shake when there is an earthquake?\n\nWhile the edges of faults are stuck together, and the rest of the block is moving, the energy that would normally cause the blocks to slide past one another is being stored up. When the force of the moving blocks finally overcomes the friction of the jagged edges of the fault and it unsticks, all that stored up energy is released. The energy radiates outward from the fault in all directions in the form of seismic waves like ripples on a pond. The seismic waves shake the earth as they move through it, and when the waves reach the earth’s surface, they shake the ground and anything on it, like our houses and us!\n\nHow are earthquakes recorded?\n\nEarthquakes are recorded by instruments called seismographs. The recording they make is called a seismogram. The seismograph has a base that sets firmly in the ground, and a heavy weight that hangs free. When an earthquake causes the ground to shake, the base of the seismograph shakes too, but the hanging weight does not. Instead the spring or string that it is hanging from absorbs all the movement. The difference in position between the shaking part of the seismograph and the motionless part is what is recorded.",
+      "sourceUrl": "https://www.usgs.gov/programs/earthquake-hazards/science-earthquakes"
     },
     {
       "n": 3,
       "img": null,
-      "text": "When stuck fault edges finally unstick, stored energy is released. The energy travels outward as seismic waves, like ripples on a pond. Seismographs record those waves, and scientists use the recordings to estimate an earthquake's size and location."
+      "text": "How do scientists measure the size of earthquakes?\n\nThe size of an earthquake depends on the size of the fault and the amount of slip on the fault, but that’s not something scientists can simply measure with a measuring tape since faults are many kilometers deep beneath the earth’s surface. So how do they measure an earthquake? They use the seismogram recordings made on the seismographs at the surface of the earth to determine how large the earthquake was (figure 5). A short wiggly line that doesn’t wiggle very much means a small earthquake, and a long wiggly line that wiggles a lot means a large earthquake. The length of the wiggle depends on the size of the fault, and the size of the wiggle depends on the amount of slip.\n\nThe size of the earthquake is called its magnitude. There is one magnitude for each earthquake. Scientists also talk about theintensity of shaking from an earthquake, and this varies depending on where you are during the earthquake.\n\nHow can scientists tell where the earthquake happened?\n\nSeismograms come in handy for locating earthquakes too, and being able to see the P wave and the S wave is important. You learned how P & S waves each shake the ground in different ways as they travel through it. P waves are also faster than S waves, and this fact is what allows us to tell where an earthquake was. To understand how this works, let’s compare P and S waves to lightning and thunder. Light travels faster than sound, so during a thunderstorm you will first see the lightning and then you will hear the thunder. If you are close to the lightning, the thunder will boom right after the lightning, but if you are far away from the lightning, you can count several seconds before you hear the thunder. The further you are from the storm, the longer it will take between the lightning and the thunder.\n\nP waves are like the lightning, and S waves are like the thunder. The P waves travel faster and shake the ground where you are first. Then the S waves follow and shake the ground also. If you are close to the earthquake, the P and S wave will come one right after the other, but if you are far away, there will be more time between the two.\n\nBy looking at the amount of time between the P and S wave on a seismogram recorded on a seismograph, scientists can tell how far away the earthquake was from that location. However, they can’t tell in what direction from the seismograph the earthquake was, only how far away it was. If they draw a circle on a map around the station where the radius of the circle is the determined distance to the earthquake, they know the earthquake lies somewhere on the circle. But where?\n\nScientists then use a method called triangulation to determine exactly where the earthquake was (see image below). It is called triangulation because a triangle has three sides, and it takes three seismographs to locate an earthquake. If you draw a circle on a map around three different seismographs where the radius of each is the distance from that station to the earthquake, the intersection of those three circles is the epicenter!",
+      "sourceUrl": "https://www.usgs.gov/programs/earthquake-hazards/science-earthquakes"
+    },
+    {
+      "n": 4,
+      "img": null,
+      "text": "Can scientists predict earthquakes?\n\nNo, and it is unlikely they will ever be able to predict them. Scientists have tried many different ways of predicting earthquakes, but none have been successful. On any particular fault, scientists know there will be another earthquake sometime in the future, but they have no way of telling when it will happen.\n\nIs there such a thing as earthquake weather? Can some animals or people tell when an earthquake is about to hit?\n\nThese are two questions that do not yet have definite answers. If weather does affect earthquake occurrence, or if some animals or people can tell when an earthquake is coming, we do not yet understand how it works.",
+      "sourceUrl": "https://www.usgs.gov/programs/earthquake-hazards/science-earthquakes"
     }
   ],
   "stats": {
-    "pages": 3,
-    "words": 140
-  },
-  "readability": {
-    "method": "flesch-kincaid-grade",
-    "grade": 7.6,
-    "note": "computed from mirrored text by assign_levels.js"
+    "pages": 4,
+    "words": 1276
   }
 }

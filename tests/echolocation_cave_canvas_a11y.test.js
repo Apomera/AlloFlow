@@ -46,7 +46,9 @@ describe('Echolocation 3D cave accessibility', () => {
       const source = fs.readFileSync(file, 'utf8');
       expect(source).toContain('[tab, threeLoaded, cave3dRetryNonce]');
       expect(source).toContain('setCave3dRetryNonce(function(n) { return n + 1; });');
-      expect(source).toContain('_threeAttempt: ((prev && prev._threeAttempt) || 0) + 1');
+      // 3886848bbf normalizes a non-object prev to `base` first; the attempt counter still increments.
+      expect(source).toContain("var base = (prev && typeof prev === 'object' && !Array.isArray(prev)) ? prev : {};");
+      expect(source).toContain('_threeAttempt: (base._threeAttempt || 0) + 1');
       expect(source).toContain("t('stem.echolocation.retry_loading_3d_engine', 'Retry loading 3D engine')");
     }
   });

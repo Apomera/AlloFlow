@@ -12,9 +12,12 @@ const view = readFileSync(resolve(process.cwd(), 'view_pdf_audit_source.jsx'), '
 const _s = dp.indexOf('const proposePaletteFromIntent = async (intent) => {');
 const _e = dp.indexOf('\n  };', _s) + '\n  };'.length;
 if (_s === -1 || _e < 0) throw new Error('extraction markers for proposePaletteFromIntent missing');
+// JSON.parse uses the module's top-level reviver (07ab565373); slice the real line in.
+const reviverLine = (dp.match(/^const _dpSafeJsonReviver = [^\r\n]+/m) || [])[0];
+if (!reviverLine) throw new Error('Missing source anchor: _dpSafeJsonReviver');
 // inject a callGemini mock + a stripFence stub (the real one strips markdown fences)
 const make = (callGemini) => new Function('callGemini', 'stripFence',
-  dp.slice(_s, _e) + '\nreturn proposePaletteFromIntent;')(callGemini, (s) => String(s || '').replace(/```json|```/gi, '').trim());
+  reviverLine + '\n' + dp.slice(_s, _e) + '\nreturn proposePaletteFromIntent;')(callGemini, (s) => String(s || '').replace(/```json|```/gi, '').trim());
 
 const FULL = JSON.stringify({
   bg: '#ffffff', surface: '#f5f3ff', text: '#3b0764', heading: '#581c87', link: '#7c3aed',

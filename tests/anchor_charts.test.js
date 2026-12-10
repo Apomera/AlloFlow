@@ -202,7 +202,9 @@ describe('_slugify — safe filename derivation', () => {
   it('falls back to "anchor-chart" for empty/garbage input', () => {
     expect(H._slugify('')).toBe('anchor-chart');
     expect(H._slugify(null)).toBe('anchor-chart');
-    expect(H._slugify('!!!---')).toBe('anchor-chart');
+    // fec534c0da: a non-empty title with no letters/digits gets a stable hash suffix so files do not collide.
+    expect(H._slugify('!!!---')).toMatch(/^anchor-chart-[0-9a-f]{8}$/);
+    expect(H._slugify('!!!---')).toBe(H._slugify('!!!---'));
   });
 });
 

@@ -58,7 +58,8 @@ describe('read-aloud artifact host integration', () => {
     expect(source).toContain('transcriptSavePending ? <RefreshCw size={16}');
     // Stale-pin repair 2026-08-23: the label evolved to name Persona and
     // rides the button title; the spinner + aria-busy pins carry the rest.
-    expect(source).toContain("transcriptSavePending ? t('persona.save_transcript_title_saving')");
+    // 3886848bbf added an English fallback after the key: (t(key) || 'Saving transcript…').
+    expect(source).toContain("transcriptSavePending ? (t('persona.save_transcript_title_saving') || 'Saving transcript…')");
     expect(source).toContain("aria-busy={transcriptSavePending ? 'true' : 'false'}");
   });
 

@@ -181,7 +181,8 @@ describe('F2: takeHomeVocab audio/TTS/Escape/Stop cleanup and takeHomeCheck spee
     const sylMap = { habitat: ['hab', 'i', 'tat'], predator: ['pred', 'a', 'tor'], camouflage: ['cam', 'ou', 'flage'] };
     const rows = V.draftRows({ words: V.parseWords('habitat, predator, prey, cell, bat, camouflage').words, bank });
     const lesson = V.lessonFromVocab({
-      loader: TH, rows, types: ['meaning'], mode: 'check',
+      // 7a763f7390: Read aloud is off by default in a vocabulary check; this test is about it, so it opts in.
+      loader: TH, rows, types: ['meaning'], mode: 'check', allowReadAloudInCheck: true,
       syllables: (w) => sylMap[w] || null,
     });
     const built = V.buildVocabPacket({ lesson, loader: TH, rows, bank });
@@ -760,13 +761,15 @@ describe('Hard byte-budget & isolation guardrails', () => {
     // Wave 8 Track A baseline was 223,899 B (<225 KB) before a concurrent session added ~6.4 KB to word_sounds_take_home_loader.js.
     // Re-pinned 2026-11-26 (Wave K) from 235000 -> 260000 (~251.1 KB) and 2026-11-28 -> 280000 (~270 KB) after Wave 63 UI polish & mobile audio stability.
     // Re-pinned 2026-11-29 -> 380000 (~367 KB): Math Fluency now carries its recorded directions (+94 KB, as the two youngest-student checks already did).
-    expect(Buffer.byteLength(mcHtml, 'utf8')).toBeLessThan(380000);
+    // Re-pinned 2026-12-09 from 380000 (399,505 B): growth from the 12-02 to 12-07 releases (over the old cap on CI too) plus about 7-8 KB of 12-08/09 Packets loader work.
+    expect(Buffer.byteLength(mcHtml, 'utf8')).toBeLessThan(415000);
     expect(mcHtml).not.toMatch(/speechSynthesis/);
 
     const rows = V.draftRows({ words: V.parseWords('habitat, predator, prey, cell, bat, adapt, camouflage, ancient').words, bank });
     const vLesson = V.lessonFromVocab({ loader: TH, rows, types: ['meaning', 'word', 'blank'], mode: 'practice' });
     const vHtml = V.buildVocabPacket({ lesson: vLesson, loader: TH, rows, bank }).html;
-    expect(Buffer.byteLength(vHtml, 'utf8')).toBeLessThan(245000);
+    // Re-pinned 2026-12-09 from 245000 (273,056 B): growth from the 12-02 to 12-07 releases plus about 7-8 KB of 12-08/09 Packets loader work.
+    expect(Buffer.byteLength(vHtml, 'utf8')).toBeLessThan(285000);
     expect(verify.verifyPacket(vHtml).result).toBe('closed');
 
     expect(Buffer.byteLength(read('packets_voice_engine.js'), 'utf8')).toBeLessThan(10000);

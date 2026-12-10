@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const React = require(resolve(process.cwd(), 'desktop/web-app/node_modules/react'));
@@ -233,13 +234,13 @@ describe('Pass 7 Track 1: Zero-UX Security, FERPA & Reliability Polish', () => {
   });
 
   it('F-02: BlueprintPreview passes blueprintPreview.html through window.sanitizeHtml in source, module mirrors, and live render', () => {
-    for (const rel of [
+    for (const rel of presentCopies([
       'view_misc_modals_source.jsx',
       'view_misc_modals_module.js',
       'desktop/web-app/public/view_misc_modals_module.js',
       'desktop/app-build/view_misc_modals_module.js',
       'desktop/web-app/build/view_misc_modals_module.js',
-    ]) {
+    ])) {
       const code = readText(rel);
       expect(code, rel).toMatch(/window\.sanitizeHtml\s*\(\s*blueprintPreview\.html/);
     }
@@ -333,12 +334,12 @@ describe('Pass 7 Track 1: Zero-UX Security, FERPA & Reliability Polish', () => {
   });
 
   it('coordgrid: uses deterministic recursive-descent math parser with zero new Function/eval and accurate evaluation', () => {
-    for (const rel of [
+    for (const rel of presentCopies([
       'stem_lab/stem_tool_coordgrid.js',
       'desktop/web-app/public/stem_lab/stem_tool_coordgrid.js',
       'desktop/app-build/stem_lab/stem_tool_coordgrid.js',
       'desktop/web-app/build/stem_lab/stem_tool_coordgrid.js',
-    ]) {
+    ])) {
       const code = readText(rel);
       expect(code, rel).not.toMatch(/\bnew\s+Function\b/);
       expect(code, rel).not.toMatch(/\beval\s*\(/);

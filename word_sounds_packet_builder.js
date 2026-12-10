@@ -13,6 +13,8 @@
     'spelling_bee', 'letter_tracing', 'blending', 'rhyming', 'word_families', 'sound_sort',
     'syllable_counting', 'syllable_blending', 'decoding'];
   var LENGTHS = { short: 5, medium: 10, long: 15 };
+  // The most questions an activity gets when the words are split between activities (the loader's MAX_ITEMS).
+  var MAX_SPLIT_PER = 40;
   // Familiarity cut-off for pickWords: a word is familiar when the app's own K-2 lists hold it, or
   // children's books use it often enough: Zipf frequency in CYP-LEX books for ages 7-9 at or above
   // DEFAULT_MIN_ZIPF, in at least DEFAULT_MIN_BOOKS of its 400 books (a name is usually in few books).
@@ -412,7 +414,8 @@
   // turns, in a seeded order) or the teacher's own order (an array of 'activity|word' keys, the keys the Preview page's
   // edits use). Anything else, one activity and a check: null, one activity at a time as before. Each activity keeps its
   // own order inside a mix. Returns the item ids in the order shown, or null when that is the usual order.
-  function questionOrder(lesson, order, seed) {
+  // apart: the words two activities share (different words in each activity, with too few words), kept apart in a mix.
+  function questionOrder(lesson, order, seed, apart) {
     var blocks = (lesson.blocks || []).filter(function (b) { return b && Array.isArray(b.items) && b.items.length; });
     if (blocks.length < 2 || lesson.mode === 'probe') return null;
     var usual = [];
@@ -430,25 +433,33 @@
       // A question the order does not name (a word added since it was set) comes after the others.
       usual.forEach(function (id) { if (!used[id]) ids.push(id); });
     } else if (order === 'mixed') {
-      ids = mixedOrder(blocks, seed);
+      ids = mixedOrder(blocks, seed, apart);
     } else return null;
     return ids.join(',') === usual.join(',') ? null : ids;
   }
   // A mix: the next question's activity is drawn by how many questions it has left, so the activities are spread
   // through the file, and no activity comes three times running while another still has questions.
-  function mixedOrder(blocks, seed) {
+  // apart (2026-12-09): a word two activities share is not asked again within a third of the file, where the mix allows.
+  function mixedOrder(blocks, seed, apart) {
     var random = mulberry32(seedFor(seed, 'question-order'));
     var left = blocks.map(function (b) { return b.items.map(function (it) { return String(it.id); }); });
     var total = left.reduce(function (n, l) { return n + l.length; }, 0);
     var out = [], last = -1, run = 0;
+    var gap = apart ? Math.max(2, Math.floor(total / 3)) : 0, wordOf = Object.create(null), askedAt = Object.create(null);
+    if (gap) blocks.forEach(function (b) { b.items.forEach(function (it) { wordOf[String(it.id)] = String(it.word || '').toLowerCase(); }); });
     while (out.length < total) {
       var open = [];
       left.forEach(function (l, i) { if (l.length && !(i === last && run >= 2)) open.push(i); });
       if (!open.length) open = [last];
+      if (gap) {
+        var spaced = open.filter(function (i) { var w = wordOf[left[i][0]]; return !(own(apart, w) && own(askedAt, w) && out.length - askedAt[w] < gap); });
+        if (spaced.length) open = spaced;
+      }
       var weight = open.reduce(function (n, i) { return n + left[i].length; }, 0);
       var draw = random() * weight, chosen = open[open.length - 1];
       for (var k = 0; k < open.length; k++) { draw -= left[open[k]].length; if (draw < 0) { chosen = open[k]; break; } }
       out.push(left[chosen].shift());
+      if (gap) askedAt[wordOf[out[out.length - 1]]] = out.length - 1;
       run = chosen === last ? run + 1 : 1;
       last = chosen;
     }
@@ -1760,6 +1771,93 @@
           except(item.word, 'mapping', 'the spelling split for this word needs checking');
         }
       });
+      // 2026-12-09: different words in each activity (opts.splitWords: true, or { perActivity }). Each activity takes the
+      // words that suit it: the activity with the least room to spare picks next (one that few words fit, as Read & Match
+      // with its pictures, picks before one any word fits), and it takes the word that fits the fewest activities, then the
+      // one first in the list. Sound Counting takes the numbers of sounds it has least of, and with groups of words
+      // (opts.splitWords.groups: word -> 0, 1, 2, as the maker's New and Review) each activity takes the group it has
+      // least of, so each gets its share of each group. When every word fits every
+      // activity this is the words dealt in turn, in the list's order. An activity still short borrows a word another has:
+      // the word shared least, then the one first in the list (early in each activity, so the mix can space its two
+      // questions apart; see mixedOrder). The other boards are refused as a teacher's removal is
+      // (guarded), with no line in the list of what was left out (splitOff).
+      var split = null, splitOff = Object.create(null);
+      if (opts.splitWords && activities.length >= 2 && rows.length) {
+        var perAsked = Math.floor(Number(isPlainObject(opts.splitWords) ? opts.splitWords.perActivity : 0));
+        var per = perAsked >= 1 && perAsked <= MAX_SPLIT_PER ? perAsked : Math.min(MAX_SPLIT_PER, Math.ceil(rows.length / activities.length));
+        // An activity whose questions come from a board needs this word's board; one that needs none (Spelling Bee) takes any.
+        var boarded = activities.map(function (id) { return rows.some(function (r) { return !!(r.activityItems && r.activityItems[id]); }); });
+        var fits = function (ai, r) { var id = activities[ai]; return !own(guarded, id + '|' + r.word) && (!boarded[ai] || !!(r.activityItems && r.activityItems[id])); };
+        var given = activities.map(function () { return []; }), uses = Object.create(null), shared = [];
+        var at = Object.create(null), byWord = Object.create(null), fitsIn = Object.create(null);
+        rows.forEach(function (r, i) { at[r.word] = i; byWord[r.word] = r; fitsIn[r.word] = activities.filter(function (id, ai) { return fits(ai, r); }).length; });
+        var soundCount = function (r) { return Array.isArray(r.phonemes) ? r.phonemes.length : 0; };
+        var groupAsked = isPlainObject(opts.splitWords) && isPlainObject(opts.splitWords.groups) ? opts.splitWords.groups : null;
+        var groupOf = Object.create(null), grouped = false;
+        if (groupAsked) rows.forEach(function (r) { var g = groupAsked[r.word]; if (g === 0 || g === 1 || g === 2) { groupOf[r.word] = g; if (g) grouped = true; } });
+        var want = function (ai, r) {
+          if (activities[ai] !== 'counting') return 0;
+          var n = soundCount(r);
+          return given[ai].filter(function (w) { return soundCount(byWord[w]) === n; }).length;
+        };
+        // How many of this word's group the activity has, against the share of that group it should have.
+        var groupWant = function (ai, r) {
+          if (!grouped) return 0;
+          var g = groupOf[r.word] || 0, all = rows.filter(function (x) { return (groupOf[x.word] || 0) === g; }).length;
+          return given[ai].filter(function (w) { return (groupOf[w] || 0) === g; }).length / Math.max(1, all);
+        };
+        var better = function (ai, a, b) {
+          var d = want(ai, a) - want(ai, b);
+          if (d) return d < 0;
+          d = groupWant(ai, a) - groupWant(ai, b);
+          if (d) return d < 0;
+          d = fitsIn[a.word] - fitsIn[b.word];
+          return d ? d < 0 : at[a.word] < at[b.word];
+        };
+        for (;;) {
+          var free = rows.filter(function (r) { return !uses[r.word]; }), next = -1, nextSlack = 0;
+          activities.forEach(function (id, ai) {
+            if (given[ai].length >= per) return;
+            var can = free.filter(function (r) { return fits(ai, r); }).length;
+            if (!can) return;
+            var slack = can - (per - given[ai].length);
+            if (next < 0 || slack < nextSlack || (slack === nextSlack && given[ai].length < given[next].length)) { next = ai; nextSlack = slack; }
+          });
+          if (next < 0) break;
+          var best = null;
+          free.forEach(function (r) { if (fits(next, r) && (!best || better(next, r, best))) best = r; });
+          given[next].push(best.word);
+          uses[best.word] = 1;
+        }
+        given.forEach(function (list, ai) {
+          while (list.length < per) {
+            var lend = null;
+            rows.forEach(function (r) {
+              if (list.indexOf(r.word) >= 0 || !fits(ai, r)) return;
+              var u = uses[r.word] || 0, lu = lend ? uses[lend.word] || 0 : 0;
+              if (!lend || u < lu || (u === lu && at[r.word] < at[lend.word])) lend = r;
+            });
+            if (!lend) break;
+            if (uses[lend.word] && shared.indexOf(lend.word) < 0) shared.push(lend.word);
+            uses[lend.word] = (uses[lend.word] || 0) + 1;
+            list.push(lend.word);
+          }
+        });
+        rows.forEach(function (r) {
+          activities.forEach(function (id, ai) {
+            if (given[ai].indexOf(r.word) >= 0) return;
+            if (r.activityItems) delete r.activityItems[id];
+            if (!own(guarded, id + '|' + r.word)) splitOff[id + '|' + r.word] = true;
+            guarded[id + '|' + r.word] = true;
+          });
+        });
+        var inOrder = function (list) { return list.slice().sort(function (a, b) { return at[a] - at[b]; }); };
+        split = { perActivity: per, byActivity: {}, shared: inOrder(shared), unused: rows.filter(function (r) { return !uses[r.word]; }).map(function (r) { return r.word; }),
+          order: rows.map(function (r) { return r.word; }) };
+        if (grouped) split.groups = rows.reduce(function (acc, r) { if (groupOf[r.word]) acc[r.word] = groupOf[r.word]; return acc; }, {});
+        activities.forEach(function (id, ai) { split.byActivity[id] = inOrder(given[ai]); });
+        split.unused.forEach(function (word) { except(word, null, 'not needed: each activity already has its own words'); });
+      }
       if (rows.length && Object.keys(decodingAssets).length) rows[0]._decodingAssets = decodingAssets;
       // Build deterministic transfer candidates (near: same sound/position, farther: same sound/new position,
       // made-up: phonotactically legal nonword) for non-check help-ladder packets.
@@ -2046,6 +2144,7 @@
       var lessonOptions = function (banks) {
         var idParts = [VERSION, String(seed), title, words, activities];
         if (directionsOnce) idParts.push('once');
+        if (split) idParts.push('split:' + split.perActivity);
         if (opts.helpPlan && typeof opts.helpPlan === 'object') idParts.push('hp:' + JSON.stringify(opts.helpPlan));
         if (typeof opts.phase === 'string' && opts.phase.trim()) idParts.push('ph:' + opts.phase.trim().slice(0, 60));
         var isHelpCheck = !!(opts.helpPlan && opts.helpPlan.mode === 'check');
@@ -2057,6 +2156,8 @@
         if (transferCandidates && Object.keys(transferCandidates).some(function (s) { return Array.isArray(transferCandidates[s].matched); })) made.matchedRetest = true;
         // 2026-12-07: the end screen shows no score (never needed in a check, which shows none).
         if (!isHelpCheck && opts.hideEndScore === true) made.hideEndScore = true;
+        // 2026-12-09: Fewer words on screen, on or off (a maker that does not say leaves it out).
+        if (typeof opts.fewerWords === 'boolean') made.fewerWords = opts.fewerWords;
         if (!isHelpCheck && opts.l1Bridge && typeof opts.l1Bridge === 'object') made.l1Bridge = opts.l1Bridge;
         if (typeof opts.phase === 'string' && opts.phase.trim()) made.phase = opts.phase.trim().slice(0, 60);
         var refused = activities.filter(function (id) { return Object.keys(guarded).some(function (k) { return k.indexOf(id + '|') === 0; }); });
@@ -2085,9 +2186,10 @@
         return wanted.reduce(function (chain, id) {
           return inBankSet[id] ? chain : chain.then(function () { return resolveId(id); });
         }, Promise.resolve());
-      }).then(function () { return { wanted: wanted, lessonOptions: lessonOptions, followChoice: followChoice }; });
+      }).then(function () { return { wanted: wanted, lessonOptions: lessonOptions, followChoice: followChoice, split: split, splitOff: splitOff }; });
     }).then(function (state) {
       var followChoice = state.followChoice || null;
+      var split = state.split || null;
       // Pass 2: build with the clips that exist. Whatever lacks one is left out and listed.
       var banks = { words: {}, phonemes: {}, isolation: {}, instructions: {}, teach: {}, nonwords: {} };
       var byUri = {};
@@ -2100,6 +2202,8 @@
       var built = activities.length && rows.length ? loader.lessonFromPack(rows, state.lessonOptions(banks)) : { lesson: null, exceptions: [], perActivity: [] };
       var already = {};
       exceptions.forEach(function (e) { already[e.activity + '|' + e.word] = true; });
+      // A word another activity has (different words in each activity) is not a question left out.
+      if (state.splitOff) Object.keys(state.splitOff).forEach(function (k) { already[k] = true; });
       built.exceptions.forEach(function (e) {
         if (already[e.activity + '|' + e.word]) return;
         var codes = Array.isArray(e.missing) && e.missing.length ? e.missing : ['board'];
@@ -2117,7 +2221,8 @@
       var lesson = built.lesson && built.lesson.blocks && built.lesson.blocks.length ? built.lesson : null;
       // The questions' order (questionOrder). The revision follows it, so a student's saved place in one order is never
       // read against another; the file's id does not change.
-      var sequence = lesson ? questionOrder(lesson, opts.order, opts.orderSeed == null ? seed : opts.orderSeed) : null;
+      var apart = split && split.shared.length ? split.shared.reduce(function (acc, w) { acc[w] = true; return acc; }, Object.create(null)) : null;
+      var sequence = lesson ? questionOrder(lesson, opts.order, opts.orderSeed == null ? seed : opts.orderSeed, apart) : null;
       if (sequence) {
         lesson.sequence = sequence;
         lesson.revision = String(lesson.revision) + 'm' + hex8(fnv1a(sequence.join(',')));
@@ -2226,6 +2331,8 @@
         ai: 'none', attributions: attributions, notices: notices, creditsInFile: false,
       };
       if (directionsOnce) manifest.directionsOnce = true;
+      // Different words in each activity: which words each activity has, those two share, and those not needed.
+      if (split) manifest.split = { perActivity: split.perActivity, byActivity: split.byActivity, shared: split.shared, unused: split.unused, order: split.order };
       if (lesson && lesson.helpPlan) manifest.helpPlan = lesson.helpPlan;
       if (lesson && lesson.phase) manifest.phase = lesson.phase;
       if (opts.picked && opts.picked.criteria && (opts.picked.criteria.stage || (Array.isArray(opts.picked.criteria.stages) && opts.picked.criteria.stages.some(function (id) { return !/^wider:/.test(id); })))) manifest.stageNote = STAGE_NOTE;
@@ -2312,6 +2419,9 @@
         // choices: the maker's Choices, so "Open a file I made" can read it back (packets_reopen.js).
         builder: { name: VERSION, seed: seed, ai: 'none', words: usedWords.length, items: manifest.items.total, choices: choiceLevel } };
       if (directionsOnce) extra.builder.directionsOnce = true;
+      // Different words in each activity, and how many each has, so "Open a file I made" can read it back.
+      // splitGroups: each word's group as a number (1, 2; the first group is left out), never the teacher's label.
+      if (split) { extra.builder.splitWords = split.perActivity; extra.builder.splitOrder = split.order; if (split.groups) extra.builder.splitGroups = split.groups; }
       // The teacher's number of extra chips in Break it Down, so "Open a file I made" can read it back.
       var chipsAsked = [1, 2, 3, 5].indexOf(Number(opts.segExtraChips)) >= 0 ? Number(opts.segExtraChips) : 0;
       if (chipsAsked && opts.mode !== 'probe' && !(lesson.helpPlan && lesson.helpPlan.mode === 'check') && lesson.blocks.some(function (b) { return b.activity === 'segmentation'; })) extra.builder.segExtraChips = chipsAsked;

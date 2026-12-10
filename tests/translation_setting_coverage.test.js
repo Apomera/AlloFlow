@@ -27,7 +27,8 @@ describe('the setting reaches every emitting path in the audit', () => {
   const DISPATCHER_PATHS = {
     // ca07a6a91 (2026-09-03): the policy can only ADD its language to the glossary columns.
     'glossary (translation language list)': `if (_xlate.enabled && _xlate.target && !langsReq.some(`,
-    'adapted text (per-chunk gloss round trip)': `if (_xlate.enabled) {\n              if (isMultiChunk) setGenerationStatus(\`Translating section`,
+    // 0a7ad5f051 wrapped the per-chunk status in _alloW2T.
+    'adapted text (per-chunk gloss round trip)': `if (_xlate.enabled) {\n              if (isMultiChunk) setGenerationStatus(_alloW2T("generate.ui.translating_section_of", "Translating section`,
     'adapted text (bilingual compose)': `_xlate.enabled && bilingualTranslationValid`,
     'adapted text (length-repair gloss)': `if (_xlate.enabled) {\n                  setGenerationStatus(t('status_steps.translating')`,
     'outline / graphic organizer': `_xlate.enabled ? \`"main_en"`,

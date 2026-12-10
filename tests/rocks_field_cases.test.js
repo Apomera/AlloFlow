@@ -187,7 +187,8 @@ describe('field notebook portability', () => {
     app.change('data-rk-field-reasoning', 'Large crystals are the evidence I noticed first.');
     app.click('data-rk-field-check');
     app.click('data-rk-field-copy');
-    await Promise.resolve();
+    // 674ad195a5 runs the copy inside Promise.resolve().then(...), so the status lands a few microtasks later.
+    for (let i = 0; i < 6; i += 1) await Promise.resolve();
     const text = writeText.mock.calls[0][0];
     expect(text).toContain('Rocks & Minerals field notebook');
     expect(text).toContain('Interlocking crystals are several millimeters across.');
@@ -204,7 +205,7 @@ describe('field notebook portability', () => {
     const app = session();
     app.change('data-rk-field-reasoning', 'My original field note.');
     app.click('data-rk-field-copy');
-    await Promise.resolve();
+    for (let i = 0; i < 6; i += 1) await Promise.resolve();
     expect(app.store.rocks.fieldCases.exportStatus).toBe('manual');
     const textarea = app.find('data-rk-field-notebook-text');
     expect(textarea.props.readOnly).toBe(true);

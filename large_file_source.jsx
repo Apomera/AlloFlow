@@ -927,7 +927,7 @@ const LargeFileTranscriptionModal = React.memo(({
                         <span className="text-xs leading-snug text-slate-800">
                             <strong className="block text-slate-900">{_alloE2T("large_file.ui.local_whisper_default_private_offline", "Local Whisper (Default · Private & Offline)")}</strong>{_alloE2T("large_file.ui.runs_on_your_device_audio_never", "Runs on your device; audio never leaves your device and uses no API key.")}</span>
                     </label>
-                    <label className={`min-h-11 flex items-start gap-2.5 rounded-lg border p-2.5 ${canGemini ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'} ${backend === 'gemini' ? 'border-indigo-600 bg-indigo-50/70' : 'border-slate-200 bg-white'}`}>
+                    <label className={`min-h-11 flex items-start gap-2.5 rounded-lg border p-2.5 ${canGemini ? 'cursor-pointer' : 'opacity-80 cursor-not-allowed'} ${backend === 'gemini' ? 'border-indigo-600 bg-indigo-50/70' : 'border-slate-200 bg-white'}`}>
                         <input
                             type="radio"
                             name="large-file-backend"

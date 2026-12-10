@@ -198,7 +198,8 @@ describe('Conflict Theater with student AI off', () => {
     expect(item.data).toMatchObject({ kind: 'student-story', ready: true });
     expect(item.data.studentStory.title).toBe('The Borrowed Charger');
     expect(item.data.studentStory.scenes).toHaveLength(3);
-    await click(dialog.querySelector('[aria-label="common.close"]'));
+    // 3886848bbf: a raw 'common.close' key falls back to the readable offline label.
+    await click(dialog.querySelector('[aria-label="Close"]'));
     expect(state.writeOpen).toBe(false);
     expect(document.body.textContent).toContain('The Borrowed Charger · 3 scenes · ready to play');
     await click($('[data-ct-play-mine]'));

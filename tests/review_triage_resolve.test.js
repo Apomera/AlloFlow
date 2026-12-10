@@ -23,8 +23,11 @@ function topLevelFunction(name) {
   }
   throw new Error('unbalanced ' + name);
 }
+// _alloParseTriageReply parses with the module's top-level reviver (07ab565373).
+const reviverLine = (SRC.match(/^const _dpSafeJsonReviver = [^\r\n]+/m) || [])[0];
+if (!reviverLine) throw new Error('missing _dpSafeJsonReviver');
 const pure = new Function(
-  [topLevelFunction('_alloReviewFindingKey'), topLevelFunction('_alloCollectReviewFindings'), topLevelFunction('_alloTriageVisibleText'), topLevelFunction('_alloStructureOnlyEdit'), topLevelFunction('_alloParseTriageReply')].join('\n')
+  [reviverLine, topLevelFunction('_alloReviewFindingKey'), topLevelFunction('_alloCollectReviewFindings'), topLevelFunction('_alloTriageVisibleText'), topLevelFunction('_alloStructureOnlyEdit'), topLevelFunction('_alloParseTriageReply')].join('\n')
   + '; return { key: _alloReviewFindingKey, collect: _alloCollectReviewFindings, gate: _alloStructureOnlyEdit, parse: _alloParseTriageReply };',
 )();
 

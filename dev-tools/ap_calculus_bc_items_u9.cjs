@@ -14,11 +14,11 @@ const CALC_BC_ITEMS_U9 = [
     difficulty: 'foundational',
     cognitiveProcess: 'apply',
     prompt: 'For the parametric curve `x(t) = t^2 + 1` and `y(t) = t^3 - 3t`, compute the exact tangent slope `dy/dx` at `t = 2`.',
-    answer: 'Exact slope `9 / 4` (`2.25`).',
+    answer: 'Exact slope `9 / 4`.',
     distractors: [
-      'Exact slope `4 / 9` (`0.444`).',
-      'Exact slope `3` (evaluating `y-prime(2)` alone).',
-      'Exact slope `9 / 2` (`4.5`).',
+      'Exact slope `4 / 9`.',
+      'Exact slope `3`.',
+      'Exact slope `9 / 2`.',
     ],
     rationale: 'Computing component derivatives gives `dx/dt = 2t` and `dy/dt = 3t^2 - 3`; at `t = 2`, `dy/dx = (3(4) - 3) / (2(2)) = 9 / 4 = 2.25`.',
     wrongReasons: [
@@ -156,11 +156,11 @@ const CALC_BC_ITEMS_U9 = [
     difficulty: 'challenging',
     cognitiveProcess: 'apply',
     prompt: 'For the parametric curve `x(t) = 2 cos(t)`, `y(t) = 2 sin(t)` on `(0, pi)`, compute `d^2y/dx^2` in terms of `t`.',
-    answer: 'Negative quotient `-1 / (2 sin^3(t))` (concave DOWN across upper semicircle).',
+    answer: 'Negative quotient `-1 / (2 sin^3(t))`.',
     distractors: [
-      'Positive quotient `+1 / (2 sin^3(t))` (concave UP across upper semicircle).',
-      'Negative quotient `-1 / (2 sin^2(t))` (omitting the second division by `dx/dt`).',
-      'Positive ratio `tan(t)` (dividing `-2 sin(t)` by `-2 cos(t)`).',
+      'Positive quotient `+1 / (2 sin^3(t))`.',
+      'Negative quotient `-1 / (2 sin^2(t))`.',
+      'Positive ratio `tan(t)`.',
     ],
     rationale: 'First `dy/dx = (2 cos t) / (-2 sin t) = -cot(t)`. Next `d/dt[-cot(t)] = +csc^2(t)`. Dividing by `dx/dt = -2 sin(t)` gives `-csc^3(t) / 2 = -1 / (2 sin^3(t)) < 0` on `(0, pi)`.',
     wrongReasons: [
@@ -218,11 +218,11 @@ const CALC_BC_ITEMS_U9 = [
     difficulty: 'foundational',
     cognitiveProcess: 'apply',
     prompt: 'Evaluate the exact arc length traced by `x(t) = 5 cos(2t)`, `y(t) = 5 sin(2t)` across `0 <= t <= pi`.',
-    answer: 'Exact length `10 pi` (one full circumference of radius `5`).',
+    answer: 'Exact length `10 pi`.',
     distractors: [
-      'Exact length `5 pi` (omitting Chain Rule factor `2`).',
-      'Exact length `20 pi` (doubling the circumference erroneously).',
-      'Exact length `25 pi` (computing area `pi r^2` instead of length).',
+      'Exact length `5 pi`.',
+      'Exact length `20 pi`.',
+      'Exact length `25 pi`.',
     ],
     rationale: 'Differentiating gives `dx/dt = -10 sin(2t)` and `dy/dt = 10 cos(2t)`, so speed `sqrt(100 sin^2(2t) + 100 cos^2(2t)) = 10` constantly, giving `L = int_0^pi 10 dt = 10 pi`.',
     wrongReasons: [
@@ -302,7 +302,7 @@ const CALC_BC_ITEMS_U9 = [
     prompt: 'A particle moves with velocity vector `v(t) = <3t^2, 4t^2>`. What is its scalar SPEED at `t = 2`?',
     answer: 'Scalar speed `20` units per second.',
     distractors: [
-      'Scalar speed `28` units per second (`12 + 16`).',
+      'Scalar speed `28` units per second.',
       'Vector `<12, 16>` units per second.',
       'Scalar speed `10` units per second.',
     ],
@@ -364,9 +364,9 @@ const CALC_BC_ITEMS_U9 = [
     prompt: 'A particle has velocity `v(t) = <4t, 3t^2>` and initial position `r(0) = <2, -1>`. Compute its exact position vector `r(2)`.',
     answer: 'Position vector `<10, 7>`.',
     distractors: [
-      'Position vector `<8, 8>` (omitting initial position `<2, -1>`).',
-      'Position vector `<10, 9>` (adding `+1` instead of `-1`).',
-      'Position vector `<6, 7>` (evaluating `4t` instead of integrating `4t`).',
+      'Position vector `<8, 8>`.',
+      'Position vector `<10, 9>`.',
+      'Position vector `<6, 7>`.',
     ],
     rationale: 'Componentwise integration gives `x(2) = 2 + int_0^2 4t dt = 2 + 8 = 10` and `y(2) = -1 + int_0^2 3t^2 dt = -1 + 8 = 7`, producing `r(2) = <10, 7>`.',
     wrongReasons: [
@@ -384,9 +384,9 @@ const CALC_BC_ITEMS_U9 = [
     prompt: 'Given acceleration `a(t) = <0, -10>`, initial velocity `v(0) = <6, 20>`, and initial position `r(0) = <0, 5>`, find the position vector `r(2)`.',
     answer: 'Position vector `<12, 25>`.',
     distractors: [
-      'Position vector `<12, 20>` (omitting initial height `5`).',
-      'Position vector `<12, 5>` (forgetting `1 / 2` in `-5t^2`).',
-      'Position vector `<6, 0>` (reporting velocity `v(2)` instead of `r(2)`).',
+      'Position vector `<12, 20>`.',
+      'Position vector `<12, 5>`.',
+      'Position vector `<6, 0>`.',
     ],
     rationale: 'Integrating once gives `v(t) = <6, 20 - 10t>`. Integrating again with `r(0) = <0, 5>` gives `r(t) = <6t, 5 + 20t - 5t^2>`, so `r(2) = <12, 5 + 40 - 20> = <12, 25>`.',
     wrongReasons: [
@@ -464,10 +464,10 @@ const CALC_BC_ITEMS_U9 = [
     difficulty: 'moderate',
     cognitiveProcess: 'identify',
     prompt: 'A particle moves in the xy-plane with `dx/dt = t^2 - 4` and `dy/dt = e^(-t)`. Describe the direction of motion at `t = 1`.',
-    answer: 'Moving LEFT (`dx/dt = -3 < 0`) and UP (`dy/dt = e^(-1) > 0`).',
+    answer: 'Moving LEFT (`dx/dt = -3 < 0`) and UP.',
     distractors: [
-      'Moving RIGHT (`dx/dt > 0`) and UP (`dy/dt > 0`).',
-      'Moving LEFT (`dx/dt < 0`) and DOWN (`dy/dt < 0`).',
+      'Moving RIGHT (`dx/dt > 0`) and UP.',
+      'Moving LEFT (`dx/dt < 0`) and DOWN.',
       'Moving strictly vertically because `dx/dt` is negative.',
     ],
     rationale: 'Substituting `t = 1` gives `dx/dt = 1 - 4 = -3 < 0` (moving left) and `dy/dt = e^(-1) = 1 / e > 0` (moving upward).',
@@ -504,9 +504,9 @@ const CALC_BC_ITEMS_U9 = [
     difficulty: 'moderate',
     cognitiveProcess: 'apply',
     prompt: 'A projectile follows `x(t) = 10t`, `y(t) = 20t - 5t^2` for `0 <= t <= 4`. What is the MINIMUM scalar speed achieved during flight, and when does it happen?',
-    answer: 'Minimum speed `10` at apex `t = 2` (when `dy/dt = 0`).',
+    answer: 'Minimum speed `10` at apex `t = 2`.',
     distractors: [
-      'Minimum speed `0` at apex `t = 2` (when vertical velocity stops).',
+      'Minimum speed `0` at apex `t = 2`.',
       'Minimum speed `10 sqrt(5)` at launch `t = 0`.',
       'Minimum speed `20` at `t = 4` upon landing.',
     ],
@@ -526,8 +526,8 @@ const CALC_BC_ITEMS_U9 = [
     prompt: 'A particle moves with `x-prime(t) = sin(t^2)` and `y-prime(t) = cos(t^2)` for `0 <= t <= 5`. Without a calculator, compute the exact TOTAL DISTANCE traveled from `t = 0` to `t = 5`.',
     answer: 'Exact distance `5` units (since `||v(t)|| = sqrt(sin^2(t^2) + cos^2(t^2)) = 1`).',
     distractors: [
-      'Exact distance `25` units (evaluating `t^2` at `t = 5`).',
-      'Exact distance `1` unit (the constant speed itself).',
+      'Exact distance `25` units.',
+      'Exact distance `1` unit.',
       'Cannot be determined in closed form because `sin(t^2)` has no elementary antiderivative.',
     ],
     rationale: 'By the Pythagorean identity, scalar speed `sqrt(sin^2(t^2) + cos^2(t^2)) = 1` identically for all `t`, so total distance equals `int_0^5 1 dt = 5` without ever integrating `sin(t^2)`!',
@@ -548,7 +548,7 @@ const CALC_BC_ITEMS_U9 = [
     prompt: 'For the cardioid `r(theta) = 2 + 2 cos(theta)`, compute the exact Cartesian tangent slope `dy/dx` at `theta = pi / 2`.',
     answer: 'Positive slope `1`.',
     distractors: [
-      'Negative slope `-2` (reporting `dr/dtheta` instead of `dy/dx`).',
+      'Negative slope `-2`.',
       'Negative slope `-1`.',
       'Zero slope `0`.',
     ],
@@ -586,11 +586,11 @@ const CALC_BC_ITEMS_U9 = [
     difficulty: 'moderate',
     cognitiveProcess: 'apply',
     prompt: 'For the polar spiral `r = theta` (`theta > 0`), compute `dx/dtheta` and `dy/dtheta` at `theta = pi`.',
-    answer: 'Negative `dx/dtheta = -1` and negative `dy/dtheta = -pi` (`dy/dx = pi`).',
+    answer: 'Negative `dx/dtheta = -1` and negative `dy/dtheta = -pi`.',
     distractors: [
-      'Positive `dx/dtheta = 1` and positive `dy/dtheta = pi` (`dy/dx = pi`).',
-      'Swapped `dx/dtheta = -pi` and `dy/dtheta = -1` (`dy/dx = 1 / pi`).',
-      'Zero y-rate `dx/dtheta = -1` and `dy/dtheta = 0` (`dy/dx = 0`).',
+      'Positive `dx/dtheta = 1` and positive `dy/dtheta = pi`.',
+      'Swapped `dx/dtheta = -pi` and `dy/dtheta = -1`.',
+      'Zero y-rate `dx/dtheta = -1` and `dy/dtheta = 0`.',
     ],
     rationale: 'Differentiating `x = theta cos(theta)` and `y = theta sin(theta)` yields `dx/dt = cos t - t sin t = -1 - 0 = -1` and `dy/dt = sin t + t cos t = 0 + pi(-1) = -pi` at `t = pi`, so `dy/dx = pi`.',
     wrongReasons: [
@@ -606,10 +606,10 @@ const CALC_BC_ITEMS_U9 = [
     difficulty: 'moderate',
     cognitiveProcess: 'apply',
     prompt: 'For the circle `r = 4 sin(theta)` on `(0, pi)`, find the angle `theta` where the curve has a HORIZONTAL tangent line.',
-    answer: 'At `theta = pi / 2` (top point `(0, 4)` where `dy/dtheta = 4 sin(2 theta) = 0`).',
+    answer: 'At `theta = pi / 2`.',
     distractors: [
-      'At `theta = pi / 4` (where `dx/dtheta = 4 cos(2 theta) = 0`, vertical tangent).',
-      'At `theta = 3 pi / 4` (leftmost point with vertical tangent).',
+      'At `theta = pi / 4`.',
+      'At `theta = 3 pi / 4`.',
       'Nowhere on `(0, pi)` because circles have no horizontal tangents.',
     ],
     rationale: 'Here `y = r sin t = 4 sin^2(t)`, so `dy/dt = 8 sin t cos t = 4 sin(2t) = 0` on `(0, pi)` uniquely at `t = pi / 2`, where `dx/dt = 4 cos(pi) = -4 != 0` (horizontal tangent).',
@@ -650,9 +650,9 @@ const CALC_BC_ITEMS_U9 = [
     prompt: 'Compute the exact total area enclosed by the cardioid `r = 2 + 2 cos(theta)` over `0 <= theta <= 2 pi`.',
     answer: 'Exact area `6 pi`.',
     distractors: [
-      'Exact area `12 pi` (omitting the leading `1 / 2` factor).',
-      'Exact area `4 pi` (dropping the `4 cos^2(theta)` term).',
-      'Exact area `3 pi` (integrating over `[0, pi]` without doubling).',
+      'Exact area `12 pi`.',
+      'Exact area `4 pi`.',
+      'Exact area `3 pi`.',
     ],
     rationale: 'Computing `(1/2) int_0^(2pi) (4 + 8 cos t + 4 cos^2 t) dt`: `int 4 = 8pi`, `int 8 cos t = 0`, `int 4 cos^2 t = 4pi`; multiplying `(8pi + 4pi)` by `1 / 2` gives `6 pi`.',
     wrongReasons: [
@@ -670,9 +670,9 @@ const CALC_BC_ITEMS_U9 = [
     prompt: 'Find the exact area enclosed by ONE petal of the three-petal rose `r = 4 cos(3 theta)`.',
     answer: 'Exact petal area `4 pi / 3`.',
     distractors: [
-      'Exact petal area `8 pi / 3` (omitting `1 / 2`).',
-      'Exact petal area `4 pi` (total area of all three petals combined).',
-      'Exact petal area `2 pi / 3` (half of one petal).',
+      'Exact petal area `8 pi / 3`.',
+      'Exact petal area `4 pi`.',
+      'Exact petal area `2 pi / 3`.',
     ],
     rationale: 'Setting `cos(3t) = 0` bounds one petal on `[-pi/6, pi/6]`. Integrating `(1/2) int_(-pi/6)^(pi/6) 16 cos^2(3t) dt = 4 int_(-pi/6)^(pi/6) (1 + cos(6t)) dt = 4(pi/3) = 4 pi / 3`.',
     wrongReasons: [
@@ -730,9 +730,9 @@ const CALC_BC_ITEMS_U9 = [
     prompt: 'Find the exact area enclosed by the four-petal rose `r = 2 sin(2 theta)` across ALL four petals.',
     answer: 'Exact total area `2 pi`.',
     distractors: [
-      'Exact total area `pi` (omitting two petals).',
-      'Exact total area `4 pi` (omitting `1 / 2`).',
-      'Exact total area `pi / 2` (area of one petal only).',
+      'Exact total area `pi`.',
+      'Exact total area `4 pi`.',
+      'Exact total area `pi / 2`.',
     ],
     rationale: 'Because `n = 2` is EVEN, all 4 distinct petals are traced once over `[0, 2pi]`: `A = (1/2) int_0^(2pi) 4 sin^2(2t) dt = int_0^(2pi) (1 - cos(4t)) dt = 2 pi`.',
     wrongReasons: [
@@ -752,8 +752,8 @@ const CALC_BC_ITEMS_U9 = [
     prompt: 'Find the exact area of the region INSIDE the circle `r = 3 cos(theta)` and OUTSIDE the cardioid `r = 1 + cos(theta)`.',
     answer: 'Exact area `pi`.',
     distractors: [
-      'Exact area `2 pi` (omitting `1 / 2`).',
-      'Exact area `pi / 2` (evaluating `[0, pi / 3]` without doubling).',
+      'Exact area `2 pi`.',
+      'Exact area `pi / 2`.',
       'Exact area `3 pi / 2`.',
     ],
     rationale: 'Curves intersect at `3 cos t = 1 + cos t -> cos t = 1/2 -> t = +-pi/3`. By symmetry, `A = 2 * (1/2) int_0^(pi/3) (9 cos^2 t - (1 + cos t)^2) dt = int_0^(pi/3) (3 + 4 cos(2t) - 2 cos t) dt = [3t + 2 sin(2t) - 2 sin t]_0^(pi/3) = pi`.',

@@ -18190,8 +18190,8 @@ window.StemLab = window.StemLab || {
               }, band).map(function (txt, i) { return h('li', { key: i }, txt); }))
           ], 'cmptry'),
           bestStonePanel(),
-          renderCompoundWorkLab(),
-          renderOfflineMechanicsCoach('compare'),
+          band !== 'k2' && renderCompoundWorkLab(),
+          band !== 'k2' && renderOfflineMechanicsCoach('compare'),
           inquiryWidget()
         ]);
       }

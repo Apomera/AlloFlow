@@ -10,9 +10,10 @@ describe('Annotation Suite focus and motion accessibility', () => {
 
   it('exposes recording state and elapsed progress without relying on animation', () => {
     expect(source).toContain('role="region"');
-    expect(source).toContain('aria-label="Voice note recording in progress"');
+    // 0a7ad5f051 routed these labels through tr() for translation.
+    expect(source).toContain('aria-label={tr("annotation.ui.voice_note_recording_in_progress", "Voice note recording in progress")}');
     expect(source).toContain('animate-pulse motion-reduce:animate-none" aria-hidden="true"');
-    expect(source).toContain('role="progressbar" aria-label="Voice note recording time"');
+    expect(source).toContain('role="progressbar" aria-label={tr("annotation.ui.voice_note_recording_time", "Voice note recording time")}');
     expect(source).toContain('aria-valuemax={VOICE_MAX_SECONDS}');
     expect(source).toContain('aria-valuenow={Math.min(VOICE_MAX_SECONDS, Math.floor(elapsedSec || 0))}');
   });

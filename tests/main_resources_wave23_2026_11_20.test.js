@@ -153,8 +153,10 @@ describe('Round 6 Wave 23 regressions', () => {
   it('ConnectedEscapeRoom supports .theme-dark/.theme-contrast CSS and blocks AI in QR student mode', () => {
     const src = fs.readFileSync(path.join(rootDir, 'connected_escape_room_source.jsx'), 'utf8');
     expect(src).toContain('.dark .cer,.theme-dark .cer');
-    expect(src).toContain('.theme-contrast .cer{');
-    expect(src).toContain('window.__alloQrStudentMode !== true');
+    // 07ab565373: the contrast block also targets [data-theme]/[data-reading-theme] hosts.
+    expect(src).toContain('.theme-contrast .cer,[data-theme="high-contrast"] .cer,[data-reading-theme="highContrast"] .cer{--control:#facc15;');
+    // fec534c0da: the shared _aiUsable gate refuses AI in QR student mode (unless a student-BYOK policy allows it).
+    expect(src).toMatch(/const qr = window\.__alloQrStudentMode;\s*if \(qr === true \|\| \(qr && typeof qr === 'object' && !\(qr\.allowAi === true && qr\.aiDisabled !== true && qr\.aiPolicy === 'student-byok'\)\)\) return false;/);
     expect(src).toContain('mountedRef');
   });
 

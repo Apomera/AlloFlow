@@ -89,7 +89,8 @@ function extractArrayAt(txt, at) {
     else if (ch === ']') { depth--; if (depth === 0) { j++; break; } }
     prev = ch;
   }
-  const sandbox = { t: tShim, window: {}, React: {}, document: {}, navigator: {} };
+  // _alloE2T is the Research Hub's own t(key, fallback); same shim.
+  const sandbox = { t: tShim, _alloE2T: tShim, window: {}, React: {}, document: {}, navigator: {} };
   return vm.runInNewContext('(' + txt.slice(i, j) + ')', sandbox);
 }
 
@@ -191,7 +192,7 @@ const lanes = extractArray('research_hub_module.js', 'PLACEHOLDER_LANES');
 const researchHub = {
   id: 'research', hub: 'Research Hub', icon: '🔎', total: lanes.length,
   sourceKind: 'registry', sourceLabel: 'Generated from the inquiry-lane registry',
-  categories: [{ id: 'inquiry-lanes', name: 'Inquiry lanes', tools: lanes.map((l) => `${l.label}${l.tagline ? ' — ' + l.tagline : ''}`) }],
+  categories: [{ id: 'inquiry-lanes', name: 'Inquiry lanes', tools: lanes.map((l) => `${l.label}${l.tagline ? ': ' + l.tagline : ''}`) }],
 };
 
 // ── Studios & Surfaces (top-level surfaces from the command palette) ──
@@ -213,6 +214,7 @@ const SURFACE_SUPPLEMENT = [
   'Memory Palace', 'Video Studio', 'AlloStudio', 'Cinematic Studio', 'Whiteboard',
   'LitLab', 'Throughline', 'PoetTree', 'Open Groove Studio', 'Family Bridge',
   'Guided Mode', 'Visual Organizer', 'Interview Mode', 'AlloHaven',
+  'Leadership Hub', 'Communications Studio',
 ];
 // "Lit Lab" and "LitLab" are one tool: dedupe on the letters alone, keep the
 // first spelling seen (the palette's), and capitalise labels like "my notebook".
@@ -235,14 +237,32 @@ const DOC_TOOLS = [
   'Text Adaptation', 'Immersive Reader', 'Side-by-side Translation', 'Glossary',
   'Word Sounds', 'Oral Fluency Check', 'Reading Library', 'Accessible PDF export',
 ];
+// The lesson tools the Lesson Map makes are not tiles in any hub either, so
+// without these areas the Atlas never listed them. Each entry is a Feature
+// Guide id; the label and its translations come from about.fg.<id>.title.
+const LESSON_AREAS = [
+  { id: 'lesson-building', name: 'Plan and build lessons', guides: ['lesson-map', 'analyze-source', 'lesson-plan', 'full-resource-pack', 'lesson-images', 'anchor-chart', 'note-taking-templates', 'faq-generator', 'memory-aid-studio', 'applied-challenge-studio', 'document-based-questions', 'writing-scaffolds'] },
+  { id: 'practice-play', name: 'Practice and play', guides: ['activities', 'quiz-games', 'adventure-mode', 'concept-sort', 'sequence-builder', 'socratic-tutor', 'annotate'] },
+  { id: 'assess-share', name: 'Assess, share, and teach live', guides: ['assessment-center', 'teacher-grading-dashboard', 'curriculum-audit', 'live-sessions', 'student-links', 'packets'] },
+];
+const guideTitleKey = (id) => 'about.fg.' + id.replace(/-/g, '_') + '.title';
+const lessonAreas = LESSON_AREAS.map((area) => {
+  const tools = area.guides.map((id) => {
+    const title = resolveKey(guideTitleKey(id));
+    if (!title) throw new Error('Feature Guide title not registered: ' + guideTitleKey(id));
+    return title;
+  });
+  return { id: area.id, name: area.name, tools, toolKeys: area.guides.map(guideTitleKey) };
+});
 const docsHub = {
-  id: 'documents', hub: 'Documents & Literacy', icon: '📄', total: DOC_TOOLS.length,
-  sourceKind: 'curated', sourceLabel: 'Curated index of core literacy surfaces',
+  id: 'documents', hub: 'Documents & Literacy', icon: '📄',
+  total: DOC_TOOLS.length + lessonAreas.reduce((n, area) => n + area.tools.length, 0),
+  sourceKind: 'curated', sourceLabel: 'Curated index of core literacy surfaces and lesson tools',
   categories: [{
     id: 'core-literacy', name: 'Core literacy tools', tools: DOC_TOOLS,
     // Registered under about.atlas_docs in ui_strings.js so packs can translate them.
     toolKeys: DOC_TOOLS.map((l) => 'about.atlas_docs.' + l.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')),
-  }],
+  }, ...lessonAreas],
 };
 
 const ATLAS_HUBS = [docsHub, stemHub, selHub, researchHub, surfacesHub];

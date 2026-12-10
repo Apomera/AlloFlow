@@ -37,33 +37,47 @@
       <span id="product-name">AlloFlow Packets</span>
     </a>
     <details class="top-menu">
-      <summary>Switch maker</summary>
+      <summary>All tools</summary>
       <nav aria-label="Other Packets tools">
-        <span class="top-menu-label" aria-hidden="true">Core Practice &amp; Checks</span>
-        <a href="packets-make.html">Word Sounds</a>
-        <a href="packets-sound-check.html">Sound Skills Check</a>
-        <a href="packets-cat.html">Word Reading CAT</a>
-        <a href="packets-vocab.html">Vocabulary</a>
-        <a href="packets-math-practice.html">Math Fact Practice</a>
-        <a href="packets-check.html" aria-current="page">Math Check</a>
-        <a href="packets-read-along.html">Read-Along</a>
-        <a href="packets-symbol-runner.html">Symbol Runner</a>
-        <span class="top-menu-label" aria-hidden="true">Choice, Reading &amp; STEM</span>
-        <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-        <a href="packets-maze.html">Maze Reading</a>
-        <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-        <a href="packets-stem-lab.html">STEM quick checks</a>
-        <span class="top-menu-label" aria-hidden="true">Access, Life Skills &amp; SEL</span>
-        <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
-        <a href="packets-aac.html">AAC Boards</a>
-        <a href="packets-sel.html">Focus &amp; UDL Toolkits</a>
-        <span class="top-menu-label" aria-hidden="true">Playlists, Library &amp; Results</span>
-        <a href="packets-playlist.html">Unit Playlists</a>
-        <a href="packets-packs.html">Starter Pack Library</a>
-        <a href="packets-compile.html">Compile Activity</a>
-        <a href="packets-present-export.html">Present &amp; print</a>
-        <a href="packets-results.html">Add up results</a>
-        <a href="packets-qr.html">Collect by sealed QR</a>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+          <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+          <a href="packets-make.html">Phonics &amp; Sounds</a>
+          <a href="packets-sound-check.html">Sound Skills Check</a>
+          <a href="packets-cat.html">Word Reading Check</a>
+          <a href="packets-symbol-runner.html">Quick Naming</a>
+          <a href="packets-maze.html">Maze Reading</a>
+          <a href="packets-read-along.html">Read-Along</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+          <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+          <a href="packets-vocab.html">Vocabulary</a>
+          <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+          <a href="packets-present-export.html">Present &amp; print</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+          <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+          <a href="packets-math-practice.html">Math Fact Practice</a>
+          <a href="packets-check.html" aria-current="page">Math Check</a>
+          <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+          <a href="packets-stem-lab.html">STEM quick checks</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+          <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+          <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+          <a href="packets-aac.html">AAC Boards</a>
+          <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+          <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+          <a href="packets-packs.html">Starter Pack Library</a>
+          <a href="packets-playlist.html">Unit Playlists</a>
+          <a href="packets-compile.html">Bring In from AlloFlow</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+          <span class="top-menu-label" id="top-menu-g6">Results</span>
+          <a href="packets-results.html">Add up results</a>
+          <a href="packets-qr.html">Collect results by QR code</a>
+        </div>
       </nav>
     </details>
     <a class="top-link" href="packets-results.html">Add up results</a>
@@ -113,7 +127,7 @@
 
     <nav class="math-mode-switch" aria-label="Math activity mode">
       <a class="math-mode-tab" href="packets-math-practice.html" id="switch-to-math-practice"><strong>Math Fact Practice</strong><span>Feedback and retry on every fact</span></a>
-      <a class="math-mode-tab is-active" href="packets-check.html" aria-current="page"><strong>Math Check</strong><span>Timed, 1 try (QD, MN, Fluency, or your own)</span></a>
+      <a class="math-mode-tab is-active" href="packets-check.html" aria-current="page"><strong>Math Check</strong><span>Timed, 1 try (which number is bigger, missing number in a fact, math facts, or your own)</span></a>
     </nav>
 
     <div id="reopen" class="reopen" hidden>
@@ -140,7 +154,7 @@
     <noscript><p class="note note-problem">This page needs JavaScript to put the file together. Nothing is sent anywhere.</p></noscript>
 
     <div id="loading" class="sheet">
-      <p class="count-line" role="status">Getting the problem sets, about 3.2 MB.</p>
+      <p class="count-line" role="status">Getting the problem sets, about 3.4 MB.</p>
       <p class="hint">If this line is still here after a minute, load the page again.</p>
     </div>
 
@@ -256,7 +270,7 @@
       <div class="actions">
         <button type="button" class="btn" id="back-2">Back</button>
         <button type="button" class="btn btn-primary push" id="next-2">Next: make the file</button>
-        <p class="actions-note" id="size-note">There is nothing to download. About 360 KB: each file carries a recording of its directions in a computer voice, which plays only when the student presses Hear the directions.</p>
+        <p class="actions-note" id="size-note">There is nothing to download. About 400 KB: each file carries a recording of its directions in a computer voice, which plays only when the student presses Hear the directions.</p>
         <p id="step-2-problem" class="actions-note" role="alert"></p>
       </div>
     </section>
@@ -418,11 +432,15 @@
               <option value="ht">Haitian Creole (Kreyòl Ayisyen)</option>
               <option value="sw">Swahili (Kiswahili)</option>
               <option value="fa">Farsi / Dari (فارسی / دری)</option>
+              <option value="ln">Lingala (Lingála)</option>
+              <option value="rw">Kinyarwanda (Ikinyarwanda)</option>
+              <option value="rn">Kirundi (Ikirundi)</option>
+              <option value="ps">Pashto (پښتو)</option>
             </select>
           </div>
           <p id="ps-preview" class="result-sub" role="status"></p>
           <p class="row batch-row">
-            <button type="button" class="btn btn-primary" id="ps-open-results">Open in Add up results</button>
+            <button type="button" class="btn" id="ps-open-results">Open in Add up results</button>
             <button type="button" class="btn" id="ps-copy-summary">Copy score summary</button>
             <button type="button" class="btn" id="ps-download-docx">Word conference report (.docx)</button>
           </p>
@@ -434,7 +452,7 @@
     <details class="batch" id="literacy-cbm-sheets">
       <summary>Literacy CBM Examiner Sheets (Paper — NWF, LNF, RAN, ORF)</summary>
       <div class="batch-body">
-        <p class="hint">Prefer a dedicated full-screen workspace for ORF, NWF, LNF, and RAN? <a href="packets-literacy-cbm.html">Open Literacy CBM Checks</a>. You can also build sheets and score right here:</p>
+        <p class="hint">Prefer a dedicated full-screen workspace for ORF, NWF, LNF, and RAN? <a href="packets-literacy-cbm.html">Open short reading fluency checks</a>. You can also build sheets and score right here:</p>
         <p class="hint">Build a monochrome, print-ready Student Stimulus Page and Teacher Examiner Scoring Sheet with 60s timer cues, line-by-line cumulative counts (WCPM, CLS, LPM), and running-record miscue tally boxes, then export a scored JSON file for <a href="packets-results.html">Add up results</a>.</p>
         <div class="starter-row">
           <label for="f-lit-kind">Measure</label>

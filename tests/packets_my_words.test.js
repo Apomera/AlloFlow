@@ -1500,6 +1500,6 @@ describe('the page, run: nothing is sent uninvited', () => {
     expect(vocabView.$('back-link').textContent).toBe('Back to Make vocabulary practice');
     const srView = await openPage({ hash: '#word=cat&from=symbol-runner' });
     expect(srView.$('back-link').getAttribute('href')).toBe('packets-symbol-runner.html');
-    expect(srView.$('back-link').textContent).toBe('Back to Make Symbol Runner practice');
+    expect(srView.$('back-link').textContent).toBe('Back to Make quick-naming practice'); // 2026-12-09: plain wording (owner)
   });
 });

@@ -4,6 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(__dirname, '..');
@@ -270,7 +271,7 @@ describe('Round 11 Wave 41 — Video Studio Companion & Shared Block Hardening',
     // VTT cue text neutralizes `-->`.
     const vtt = ctx.vsBuildVtt([{ start: 0, end: 2, text: 'Step 1 --> Step 2' }]);
     expect(vtt).not.toContain('Step 1 --> Step 2');
-    expect(vtt).toContain('Step 1 -> Step 2');
+    expect(vtt).toContain('Step 1 -&gt; Step 2'); // cue text now entity-escaped (674ad195a5)
 
     // Object.prototype keys cannot leak into presets/maps/glossary/coach JSON.
     expect(ctx.vsAudioPolishPreset('constructor').key).toBe('voice_balanced');
@@ -289,7 +290,9 @@ describe('Round 11 Wave 41 — Video Studio Companion & Shared Block Hardening',
     expect(html).toContain('if (opener && target && bridgeToken)');
     expect(html).toContain('if (sceneExportInFlight || exportInFlight) return;');
     expect(html).toContain('if (exportInFlight || sceneExportInFlight) return;');
-    expect(html).toContain('var sure = false;');
+    // Delete-take confirm moved to an in-DOM modal that fails closed (fec534c0da).
+    expect(html).toMatch(/var sure = await vsShowConfirmModal\('Delete "' \+ t\.name \+ '"\?[^\n]*\n\s*if \(!sure\) return;/);
+    expect(html).toMatch(/function vsShowConfirmModal\([\s\S]*?\} catch \(_\) \{ resolve\(false\); \}/);
     expect(html).toContain("row.querySelector('textarea, input[type=\"text\"]')");
     expect(html).toContain("if (ev.key === 'Tab')");
     expect(html).toContain('#047857');
@@ -314,7 +317,7 @@ describe('Round 11 — 4-Way Mirror Parity', () => {
       'video_studio/video_studio.html',
       'video_studio_module.js',
     ];
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const rel of files) {
       const expected = sha256File(rel);
       for (const root of mirrors) {

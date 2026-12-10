@@ -4796,152 +4796,435 @@
     {
       "term": "Unified CloudWatch Agent",
       "definition": "Installable host agent collecting guest OS memory, swap, disk free space, and application logs from EC2 and on-premises servers into Amazon CloudWatch.",
-      "unitId": "soa-d1-monitoring-logging-remediation"
+      "unitId": "soa-d1-monitoring-logging-remediation",
+      "id": "aws-soa-c02-foundation-pilot-term-47eb9b99e6762d01",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "unified cloudwatch agent"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "soa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "soa-ch-01",
+            "chapterTitle": "Chapter 1: Monitoring, Logging & Automated Remediation",
+            "sectionId": "soa-ch-01-sec-01",
+            "sectionHeading": "CloudWatch Metrics, Custom/High-Resolution 1s Metrics, Unified Agent, Metric Filters & Logs Insights",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "High-Resolution Custom Metrics (1s)",
       "definition": "CloudWatch custom metrics stored at sub-minute granularity down to 1 second, retained at raw resolution for 3 hours before rolling up to 1m, 5m, and 1h tiers.",
-      "unitId": "soa-d1-monitoring-logging-remediation"
+      "unitId": "soa-d1-monitoring-logging-remediation",
+      "id": "aws-soa-c02-foundation-pilot-term-546e0cc65c8358f5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "high-resolution custom metrics (1s)",
+          "high-resolution custom metrics",
+          "1s"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "soa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "soa-ch-01",
+            "chapterTitle": "Chapter 1: Monitoring, Logging & Automated Remediation",
+            "sectionId": "soa-ch-01-sec-01",
+            "sectionHeading": "CloudWatch Metrics, Custom/High-Resolution 1s Metrics, Unified Agent, Metric Filters & Logs Insights",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "CloudWatch Composite Alarm",
       "definition": "Parent alarm evaluating Boolean AND/OR/NOT logic across multiple child alarms to suppress alert storms and notify only on correlated multi-signal failures.",
-      "unitId": "soa-d1-monitoring-logging-remediation"
+      "unitId": "soa-d1-monitoring-logging-remediation",
+      "id": "aws-soa-c02-foundation-pilot-term-06eae5fdf5f7001d"
     },
     {
       "term": "EC2 Status Check Recovery vs. Reboot",
       "definition": "Automated alarm actions migrating an instance onto healthy AWS host hardware on StatusCheckFailed_System (Recover) versus restarting a frozen OS on StatusCheckFailed_Instance (Reboot).",
-      "unitId": "soa-d1-monitoring-logging-remediation"
+      "unitId": "soa-d1-monitoring-logging-remediation",
+      "id": "aws-soa-c02-foundation-pilot-term-59402e3f6386a02b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ec2 status check recovery vs. reboot",
+          "ec2 status check recovery",
+          "reboot"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "soa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "soa-ch-01",
+            "chapterTitle": "Chapter 1: Monitoring, Logging & Automated Remediation",
+            "sectionId": "soa-ch-01-sec-02",
+            "sectionHeading": "CloudWatch Alarms (M-of-N), Composite Alarms, Anomaly Detection & SNS/Lambda/EC2 Recovery Actions",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "CloudTrail Log File Integrity Validation",
       "definition": "Tamper-detection feature publishing RSA-signed hourly SHA-256 digest files to verify delivered CloudTrail API logs were never modified or deleted.",
-      "unitId": "soa-d1-monitoring-logging-remediation"
+      "unitId": "soa-d1-monitoring-logging-remediation",
+      "id": "aws-soa-c02-foundation-pilot-term-398ec967740ecd12"
     },
     {
       "term": "CloudTrail Data Events (S3 / Lambda)",
       "definition": "Opt-in high-volume object-level S3 API logs (GetObject/PutObject/DeleteObject) and Lambda Invoke logs not captured by default Management Event trails.",
-      "unitId": "soa-d1-monitoring-logging-remediation"
+      "unitId": "soa-d1-monitoring-logging-remediation",
+      "id": "aws-soa-c02-foundation-pilot-term-23000f7e1d9b57f8"
     },
     {
       "term": "AWS Config Conformance Pack & Auto-Remediation",
       "definition": "Deployable multi-account compliance template bundling AWS Config rules with SSM Automation runbooks to detect and automatically fix configuration drift.",
-      "unitId": "soa-d1-monitoring-logging-remediation"
+      "unitId": "soa-d1-monitoring-logging-remediation",
+      "id": "aws-soa-c02-foundation-pilot-term-bac64d10d5e87c42"
     },
     {
       "term": "VPC Flow Logs & CloudWatch Synthetics Canaries",
       "definition": "Flow Logs record L3/L4 ACCEPT/REJECT network metadata without packet payloads; Synthetics Canaries run scheduled headless probes testing external URLs and APIs.",
-      "unitId": "soa-d1-monitoring-logging-remediation"
+      "unitId": "soa-d1-monitoring-logging-remediation",
+      "id": "aws-soa-c02-foundation-pilot-term-1a3297e2e292566a"
     },
     {
       "term": "EC2 Auto Scaling Warm Pool",
       "definition": "Pool of pre-initialized EC2 instances held in Stopped or Hibernated state so slow-booting workloads scale out into service within seconds.",
-      "unitId": "soa-d2-reliability-bcdr-ha"
+      "unitId": "soa-d2-reliability-bcdr-ha",
+      "id": "aws-soa-c02-foundation-pilot-term-ced01c9a80a21371"
     },
     {
       "term": "Auto Scaling Lifecycle Hooks",
       "definition": "Event-driven pauses during instance launch (Pending:Wait) or termination (Terminating:Wait) enabling custom bootstrap setup or log archival before state completion.",
-      "unitId": "soa-d2-reliability-bcdr-ha"
+      "unitId": "soa-d2-reliability-bcdr-ha",
+      "id": "aws-soa-c02-foundation-pilot-term-7c8a27d7945d0197"
     },
     {
       "term": "ELB Deregistration Delay (Connection Draining)",
       "definition": "Target group timer (default 300s) halting new requests to a draining target while permitting active in-flight requests to complete gracefully.",
-      "unitId": "soa-d2-reliability-bcdr-ha"
+      "unitId": "soa-d2-reliability-bcdr-ha",
+      "id": "aws-soa-c02-foundation-pilot-term-4f062ec41d1e31c1"
     },
     {
       "term": "Cross-Zone Load Balancing",
       "definition": "ELB setting distributing requests evenly across all registered targets in enabled AZs; ON by default for ALB, OFF by default for NLB and GWLB.",
-      "unitId": "soa-d2-reliability-bcdr-ha"
+      "unitId": "soa-d2-reliability-bcdr-ha",
+      "id": "aws-soa-c02-foundation-pilot-term-2f6d51ef8367a2e3",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cross-zone load balancing"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "soa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "soa-ch-02",
+            "chapterTitle": "Chapter 2: Reliability, High Availability & Business Continuity",
+            "sectionId": "soa-ch-02-sec-02",
+            "sectionHeading": "Elastic Load Balancing — ALB/NLB/GWLB, Target Groups, Health Checks, Deregistration Delay & Cross-Zone LB",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "RDS Multi-AZ vs. Read Replicas",
       "definition": "Multi-AZ uses synchronous replication and automatic DNS failover for high availability; Read Replicas use asynchronous replication to offload read-heavy queries.",
-      "unitId": "soa-d2-reliability-bcdr-ha"
+      "unitId": "soa-d2-reliability-bcdr-ha",
+      "id": "aws-soa-c02-foundation-pilot-term-740ebb6b5ebb67c2",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rds multi-az vs. read replicas",
+          "rds multi-az",
+          "read replicas"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "soa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "soa-ch-02",
+            "chapterTitle": "Chapter 2: Reliability, High Availability & Business Continuity",
+            "sectionId": "soa-ch-02-sec-03",
+            "sectionHeading": "Database High Availability — RDS Multi-AZ Failover, Read Replicas, Aurora Global DB, ElastiCache & DynamoDB Global Tables",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Aurora Global Database & DynamoDB Global Tables",
       "definition": "Aurora Global DB delivers sub-second cross-Region relational storage replication; DynamoDB Global Tables provide multi-Region active-active NoSQL writes.",
-      "unitId": "soa-d2-reliability-bcdr-ha"
+      "unitId": "soa-d2-reliability-bcdr-ha",
+      "id": "aws-soa-c02-foundation-pilot-term-4c2c41cf057a2ab1"
     },
     {
       "term": "Route 53 Alias Record",
       "definition": "AWS-native DNS record mapping a zone apex (example.com) or subdomain directly to AWS targets like ALB or CloudFront with zero query charges.",
-      "unitId": "soa-d2-reliability-bcdr-ha"
+      "unitId": "soa-d2-reliability-bcdr-ha",
+      "id": "aws-soa-c02-foundation-pilot-term-5f33e3ce55525fcd"
     },
     {
       "term": "AWS Backup Vault Lock (Compliance Mode)",
       "definition": "WORM immutability control locking backup recovery points after a grace period so not even the AWS account root user can delete or shorten retention.",
-      "unitId": "soa-d2-reliability-bcdr-ha"
+      "unitId": "soa-d2-reliability-bcdr-ha",
+      "id": "aws-soa-c02-foundation-pilot-term-604f96874c4cb900"
     },
     {
       "term": "Pilot Light vs. Warm Standby DR",
       "definition": "Pilot Light replicates core data continuously while keeping app servers off until failover; Warm Standby runs a scaled-down live stack ready to scale up rapidly.",
-      "unitId": "soa-d2-reliability-bcdr-ha"
+      "unitId": "soa-d2-reliability-bcdr-ha",
+      "id": "aws-soa-c02-foundation-pilot-term-dfbbb608aa9dc734",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pilot light vs. warm standby dr",
+          "pilot light",
+          "warm standby dr"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "soa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "soa-ch-02",
+            "chapterTitle": "Chapter 2: Reliability, High Availability & Business Continuity",
+            "sectionId": "soa-ch-02-sec-05",
+            "sectionHeading": "Backup & Disaster Recovery — AWS Backup Plans/Vault Lock/Cross-Region Copy, Pilot Light/Warm Standby/Multi-Site & RTO/RPO",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "CloudFormation StackSets, Change Sets & Drift",
       "definition": "StackSets deploy across accounts/Regions, Change Sets preview updates/replacements before execution, and Drift Detection flags manual out-of-band console edits.",
-      "unitId": "soa-d3-deployment-storage-networking"
+      "unitId": "soa-d3-deployment-storage-networking",
+      "id": "aws-soa-c02-foundation-pilot-term-cb98b7644d7bac41"
     },
     {
       "term": "CloudFormation DeletionPolicy & cfn-signal",
       "definition": "DeletionPolicy Retain/Snapshot protects stateful data on stack delete; cfn-signal paired with CreationPolicy verifies EC2 bootstrap completion.",
-      "unitId": "soa-d3-deployment-storage-networking"
+      "unitId": "soa-d3-deployment-storage-networking",
+      "id": "aws-soa-c02-foundation-pilot-term-7110d57e5d650442"
     },
     {
       "term": "SSM Session Manager & Patch Manager",
       "definition": "Session Manager grants audited port-443 shells with zero SSH bastions; Patch Manager automates OS compliance baselines inside Maintenance Windows.",
-      "unitId": "soa-d3-deployment-storage-networking"
+      "unitId": "soa-d3-deployment-storage-networking",
+      "id": "aws-soa-c02-foundation-pilot-term-c3abf526f872394d"
     },
     {
       "term": "EBS gp3, io2 Block Express & Fast Snapshot Restore",
       "definition": "gp3 decouples IOPS/throughput above 3,000/125 baseline; io2 Block Express scales to 256,000 IOPS; FSR pre-warms snapshots for instant full performance.",
-      "unitId": "soa-d3-deployment-storage-networking"
+      "unitId": "soa-d3-deployment-storage-networking",
+      "id": "aws-soa-c02-foundation-pilot-term-f4b95345502b66ec"
     },
     {
       "term": "S3 Batch Replication & Object Lock Compliance",
       "definition": "Batch Replication backfills pre-existing objects not copied by CRR; Object Lock Compliance Mode enforces unbreakable WORM retention against all principals including root.",
-      "unitId": "soa-d3-deployment-storage-networking"
+      "unitId": "soa-d3-deployment-storage-networking",
+      "id": "aws-soa-c02-foundation-pilot-term-a24054979e52bf1d"
     },
     {
       "term": "Gateway vs. Interface VPC Endpoints",
       "definition": "Free route-table Gateway Endpoints serve S3 and DynamoDB privately; PrivateLink Interface Endpoints provision subnet ENIs for SSM, KMS, CloudWatch, and other services.",
-      "unitId": "soa-d3-deployment-storage-networking"
+      "unitId": "soa-d3-deployment-storage-networking",
+      "id": "aws-soa-c02-foundation-pilot-term-18acc0a403e7c31f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "gateway vs. interface vpc endpoints",
+          "gateway",
+          "interface vpc endpoints"
+        ],
+        "occurrenceCount": 15,
+        "chapterIds": [
+          "soa-ch-02",
+          "soa-ch-03",
+          "soa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "soa-ch-02",
+            "chapterTitle": "Chapter 2: Reliability, High Availability & Business Continuity",
+            "sectionId": "soa-ch-02-sec-02",
+            "sectionHeading": "Elastic Load Balancing — ALB/NLB/GWLB, Target Groups, Health Checks, Deregistration Delay & Cross-Zone LB",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "soa-ch-02",
+            "chapterTitle": "Chapter 2: Reliability, High Availability & Business Continuity",
+            "sectionId": "soa-ch-02-sec-04",
+            "sectionHeading": "Amazon Route 53 — Health Checks, Failover, Weighted, Latency, Geolocation, Multivalue Answer & Alias Records",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "soa-ch-03",
+            "chapterTitle": "Chapter 3: Deployment, Provisioning, Storage & Networking Operations",
+            "sectionId": "soa-ch-03-sec-02",
+            "sectionHeading": "AWS Systems Manager — Fleet Manager, Session Manager, Patch Manager, Run Command, Parameter Store & Maintenance Windows",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "soa-ch-03",
+            "chapterTitle": "Chapter 3: Deployment, Provisioning, Storage & Networking Operations",
+            "sectionId": "soa-ch-03-sec-05",
+            "sectionHeading": "VPC Networking Ops — Subnets/Route Tables, NAT Gateway vs. VPC Endpoints, Transit Gateway, VPN, Direct Connect & Reachability Analyzer",
+            "occurrences": 10
+          },
+          {
+            "chapterId": "soa-ch-04",
+            "chapterTitle": "Chapter 4: Security, Compliance & Cost / Performance Optimization",
+            "sectionId": "soa-ch-04-sec-02",
+            "sectionHeading": "Encryption & Certificates — AWS KMS Key Policies/Grants/Rotation, S3 SSE-KMS Bucket Keys, Secrets Manager & ACM Renewal",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "soa-ch-04",
+            "chapterTitle": "Chapter 4: Security, Compliance & Cost / Performance Optimization",
+            "sectionId": "soa-ch-04-sec-03",
+            "sectionHeading": "Threat Detection & Compliance — GuardDuty, Inspector, Macie, Security Hub, AWS WAF, Shield Advanced & AWS Artifact",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "AWS Transit Gateway & VPC Reachability Analyzer",
       "definition": "Transit Gateway acts as a transitive regional hub replacing peering meshes; Reachability Analyzer statically diagnoses SG, NACL, and route-table path blocks.",
-      "unitId": "soa-d3-deployment-storage-networking"
+      "unitId": "soa-d3-deployment-storage-networking",
+      "id": "aws-soa-c02-foundation-pilot-term-db7d4d48a4023dc7"
     },
     {
       "term": "Organizations SCP vs. IAM Permission Boundary",
       "definition": "SCPs enforce account-level guardrails on member accounts only (never granting access); Permission Boundaries cap maximum permissions on individual delegated IAM entities.",
-      "unitId": "soa-d4-security-compliance-cost"
+      "unitId": "soa-d4-security-compliance-cost",
+      "id": "aws-soa-c02-foundation-pilot-term-3b340eaa6b77e6a5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "organizations scp vs. iam permission boundary",
+          "organizations scp",
+          "iam permission boundary"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "soa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "soa-ch-04",
+            "chapterTitle": "Chapter 4: Security, Compliance & Cost / Performance Optimization",
+            "sectionId": "soa-ch-04-sec-01",
+            "sectionHeading": "IAM Operations — Organizations SCPs, Permission Boundaries, IAM Access Analyzer, Identity Center/SSO & Credential Rotation",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "AWS KMS Key Policy & S3 Bucket Keys",
       "definition": "KMS Key Policies govern CMK access and IAM delegation; S3 Bucket Keys derive short-lived bucket keys cutting SSE-KMS API calls and costs by up to 99%.",
-      "unitId": "soa-d4-security-compliance-cost"
+      "unitId": "soa-d4-security-compliance-cost",
+      "id": "aws-soa-c02-foundation-pilot-term-d848f7582504cb97"
     },
     {
       "term": "AWS Secrets Manager vs. ACM DNS Validation",
       "definition": "Secrets Manager natively auto-rotates RDS/database credentials via Lambda; ACM auto-renews public TLS certificates validated via Route 53 CNAME records.",
-      "unitId": "soa-d4-security-compliance-cost"
+      "unitId": "soa-d4-security-compliance-cost",
+      "id": "aws-soa-c02-foundation-pilot-term-6373f78d944cadd1",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aws secrets manager vs. acm dns validation",
+          "aws secrets manager",
+          "acm dns validation"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "soa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "soa-ch-04",
+            "chapterTitle": "Chapter 4: Security, Compliance & Cost / Performance Optimization",
+            "sectionId": "soa-ch-04-sec-02",
+            "sectionHeading": "Encryption & Certificates — AWS KMS Key Policies/Grants/Rotation, S3 SSE-KMS Bucket Keys, Secrets Manager & ACM Renewal",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "GuardDuty, Inspector, Macie & Security Hub",
       "definition": "GuardDuty detects threats, Inspector scans CVEs/reachability, Macie discovers S3 PII, and Security Hub aggregates findings in ASFF across an Organization.",
-      "unitId": "soa-d4-security-compliance-cost"
+      "unitId": "soa-d4-security-compliance-cost",
+      "id": "aws-soa-c02-foundation-pilot-term-0a930de43de8c18d"
     },
     {
       "term": "AWS Budgets Actions & Cost and Usage Reports (CUR)",
       "definition": "Budgets Actions trigger automated IAM/EC2 responses on spend thresholds; CUR writes hourly line-item billing datasets to S3 for Athena/QuickSight analysis.",
-      "unitId": "soa-d4-security-compliance-cost"
+      "unitId": "soa-d4-security-compliance-cost",
+      "id": "aws-soa-c02-foundation-pilot-term-8da3ad229b3f8078",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aws budgets actions & cost and usage reports (cur)",
+          "aws budgets actions & cost and usage reports",
+          "cur"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "soa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "soa-ch-04",
+            "chapterTitle": "Chapter 4: Security, Compliance & Cost / Performance Optimization",
+            "sectionId": "soa-ch-04-sec-04",
+            "sectionHeading": "Cost Optimization — AWS Budgets, Cost Explorer, CUR, Compute Optimizer, Trusted Advisor, Savings Plans, RIs & Spot Instances",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "S3 Intelligent-Tiering & CloudFront OAC",
       "definition": "Intelligent-Tiering auto-optimizes unpredictable S3 access with zero retrieval fees; CloudFront OAC secures private S3 origins with SigV4 and SSE-KMS support.",
-      "unitId": "soa-d4-security-compliance-cost"
+      "unitId": "soa-d4-security-compliance-cost",
+      "id": "aws-soa-c02-foundation-pilot-term-210485366b3e8656"
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7138,5 +7421,1559 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "soa-diag-01-monitoring-logging-remediation",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "soa-diag-01-monitoring-logging-remediation@soa-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/aws_soa_c02_foundation_pilot_learning_library.json#diagrams/soa-diag-01-monitoring-logging-remediation",
+      "title": "AWS SOA-C02 D1: CloudWatch Telemetry, Alarms, CloudTrail, AWS Config & Synthetics",
+      "caption": "Visual AWS observability and auto-remediation pipeline connecting CloudWatch 1s high-resolution metrics and Unified Agent OS telemetry, M-of-N/Composite Alarms and EC2 Recover/Reboot actions, CloudTrail Organization Trails with SHA-256 integrity, AWS Config SSM auto-remediation, and VPC Flow Logs / Synthetics.",
+      "description": "Diagram detailing Amazon CloudWatch hypervisor metrics versus Unified CloudWatch Agent OS memory and disk metrics, 1-second custom metric retention tiers of 3 hours, 15 days, 63 days, and 455 days, Metric Filters and Logs Insights; CloudWatch M-of-N alarms, Composite Alarms, Anomaly Detection, and EC2 Recover for System status checks versus Reboot for Instance status checks; CloudTrail Organization Trails, S3 Data Events, SHA-256 Log File Integrity Validation, and EventBridge routing; AWS Config Managed Rules, Conformance Packs, and SSM Automation auto-remediation; and AWS Health Dashboard, VPC Flow Logs ACCEPT/REJECT metadata, and Synthetics Canaries.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D1: Monitoring, Logging & Automated Remediation"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "CloudWatch Telemetry · Alarms · Recovery"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Unified Agent = OS RAM, Swap, Disk & Logs"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Retention: 1s(3h) · 1m(15d) · 5m(63d) · 1h(455d)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Metric Filters (Alarms) vs Logs Insights (Query)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "M-of-N · Composite (AND/OR) · Anomaly Bands"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "System Check -> EC2 Recover | Instance -> Reboot"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Sparse Error Metrics -> TreatMissingData: notBreaching"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "CloudTrail · Config · Flow Logs · Canaries"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "CloudTrail Org Trail · S3 Data Events · SHA-256"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "EventBridge -> Instant API Remediation (Lambda/SSM)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "AWS Config + Conformance Packs + SSM Auto-Fix"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "AWS Health Events -> Proactive EC2 Retirement Alerts"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "VPC Flow Logs: L3/L4 ACCEPT/REJECT (No Payloads)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Synthetics Canaries = External Headless Probes"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D1: Monitoring, Logging & Automated Remediation"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "CloudWatch Telemetry · Alarms · Recovery"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Unified Agent = OS RAM, Swap, Disk & Logs"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Retention: 1s(3h) · 1m(15d) · 5m(63d) · 1h(455d)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Metric Filters (Alarms) vs Logs Insights (Query)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "M-of-N · Composite (AND/OR) · Anomaly Bands"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "System Check -> EC2 Recover | Instance -> Reboot"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Sparse Error Metrics -> TreatMissingData: notBreaching"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "CloudTrail · Config · Flow Logs · Canaries"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "CloudTrail Org Trail · S3 Data Events · SHA-256"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "EventBridge -> Instant API Remediation (Lambda/SSM)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "AWS Config + Conformance Packs + SSM Auto-Fix"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "AWS Health Events -> Proactive EC2 Retirement Alerts"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "VPC Flow Logs: L3/L4 ACCEPT/REJECT (No Payloads)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Synthetics Canaries = External Headless Probes"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "AWS SOA-C02 D1: CloudWatch Telemetry, Alarms, CloudTrail, AWS Config & Synthetics",
+        "caption": "Visual AWS observability and auto-remediation pipeline connecting CloudWatch 1s high-resolution metrics and Unified Agent OS telemetry, M-of-N/Composite Alarms and EC2 Recover/Reboot actions, CloudTrail Organization Trails with SHA-256 integrity, AWS Config SSM auto-remediation, and VPC Flow Logs / Synthetics.",
+        "description": "Diagram detailing Amazon CloudWatch hypervisor metrics versus Unified CloudWatch Agent OS memory and disk metrics, 1-second custom metric retention tiers of 3 hours, 15 days, 63 days, and 455 days, Metric Filters and Logs Insights; CloudWatch M-of-N alarms, Composite Alarms, Anomaly Detection, and EC2 Recover for System status checks versus Reboot for Instance status checks; CloudTrail Organization Trails, S3 Data Events, SHA-256 Log File Integrity Validation, and EventBridge routing; AWS Config Managed Rules, Conformance Packs, and SSM Automation auto-remediation; and AWS Health Dashboard, VPC Flow Logs ACCEPT/REJECT metadata, and Synthetics Canaries.",
+        "orderedLabels": [
+          "D1: Monitoring, Logging & Automated Remediation",
+          "CloudWatch Telemetry · Alarms · Recovery",
+          "Unified Agent = OS RAM, Swap, Disk & Logs",
+          "Retention: 1s(3h) · 1m(15d) · 5m(63d) · 1h(455d)",
+          "Metric Filters (Alarms) vs Logs Insights (Query)",
+          "M-of-N · Composite (AND/OR) · Anomaly Bands",
+          "System Check -> EC2 Recover | Instance -> Reboot",
+          "Sparse Error Metrics -> TreatMissingData: notBreaching",
+          "CloudTrail · Config · Flow Logs · Canaries",
+          "CloudTrail Org Trail · S3 Data Events · SHA-256",
+          "EventBridge -> Instant API Remediation (Lambda/SSM)",
+          "AWS Config + Conformance Packs + SSM Auto-Fix",
+          "AWS Health Events -> Proactive EC2 Retirement Alerts",
+          "VPC Flow Logs: L3/L4 ACCEPT/REJECT (No Payloads)",
+          "Synthetics Canaries = External Headless Probes"
+        ],
+        "orderedText": "Title: AWS SOA-C02 D1: CloudWatch Telemetry, Alarms, CloudTrail, AWS Config & Synthetics\n\nCaption: Visual AWS observability and auto-remediation pipeline connecting CloudWatch 1s high-resolution metrics and Unified Agent OS telemetry, M-of-N/Composite Alarms and EC2 Recover/Reboot actions, CloudTrail Organization Trails with SHA-256 integrity, AWS Config SSM auto-remediation, and VPC Flow Logs / Synthetics.\n\nDescription: Diagram detailing Amazon CloudWatch hypervisor metrics versus Unified CloudWatch Agent OS memory and disk metrics, 1-second custom metric retention tiers of 3 hours, 15 days, 63 days, and 455 days, Metric Filters and Logs Insights; CloudWatch M-of-N alarms, Composite Alarms, Anomaly Detection, and EC2 Recover for System status checks versus Reboot for Instance status checks; CloudTrail Organization Trails, S3 Data Events, SHA-256 Log File Integrity Validation, and EventBridge routing; AWS Config Managed Rules, Conformance Packs, and SSM Automation auto-remediation; and AWS Health Dashboard, VPC Flow Logs ACCEPT/REJECT metadata, and Synthetics Canaries.\n\nDiagram labels in source reading order:\n1. D1: Monitoring, Logging & Automated Remediation\n2. CloudWatch Telemetry · Alarms · Recovery\n3. Unified Agent = OS RAM, Swap, Disk & Logs\n4. Retention: 1s(3h) · 1m(15d) · 5m(63d) · 1h(455d)\n5. Metric Filters (Alarms) vs Logs Insights (Query)\n6. M-of-N · Composite (AND/OR) · Anomaly Bands\n7. System Check -> EC2 Recover | Instance -> Reboot\n8. Sparse Error Metrics -> TreatMissingData: notBreaching\n9. CloudTrail · Config · Flow Logs · Canaries\n10. CloudTrail Org Trail · S3 Data Events · SHA-256\n11. EventBridge -> Instant API Remediation (Lambda/SSM)\n12. AWS Config + Conformance Packs + SSM Auto-Fix\n13. AWS Health Events -> Proactive EC2 Retirement Alerts\n14. VPC Flow Logs: L3/L4 ACCEPT/REJECT (No Payloads)\n15. Synthetics Canaries = External Headless Probes"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "f88a084e9bd85b3603897c134daf3e2fc235bc6f0b6482194c317101fca55349",
+        "legacyMetadata": "4b185b39134778084506872af235494d4c376cfac3a10a035c626cebd3d961ac",
+        "nativeVector": "d2faf93258edcafb859f9c5c8ff33de919ff9384517ef5fced8e4412d4f20198",
+        "orderedLabels": "c55c9ee19894d82217420aefe1ba0504d2b1a14e96fe6e2a46c0df8053bd8fe8",
+        "completeTextAlternative": "2eefb37653c3bf3652b3b4688580d82f9bc9bc7ec2a4f6bf8ef8895e02468219"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "soa-diag-02-reliability-bcdr-ha",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "soa-diag-02-reliability-bcdr-ha@soa-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/aws_soa_c02_foundation_pilot_learning_library.json#diagrams/soa-diag-02-reliability-bcdr-ha",
+      "title": "AWS SOA-C02 D2: Auto Scaling, ELB, Multi-AZ Databases, Route 53 & AWS Backup DR",
+      "caption": "Visual high-availability and disaster-recovery map uniting EC2 Auto Scaling target tracking/Warm Pools/Lifecycle Hooks, ALB/NLB/GWLB draining and cross-zone rules, RDS Multi-AZ vs. Read Replicas and Aurora/DynamoDB Global Tables, Route 53 Alias/Weighted/Failover routing, and AWS Backup Vault Lock DR tiers.",
+      "description": "Diagram covering EC2 Auto Scaling target tracking capacity formula, Predictive and Scheduled scaling, Warm Pools, Lifecycle Hooks, and ELB health checks; Application Load Balancer Layer 7, Network Load Balancer Layer 4 static IP with Cross-Zone Load Balancing disabled by default, Gateway Load Balancer, and Deregistration Delay; RDS Multi-AZ synchronous HA versus Read Replicas async read offload, Aurora Global Database, ElastiCache Redis Multi-AZ, and DynamoDB Global Tables; Route 53 Alias records at zone apex, Weighted, Latency, Geolocation, Failover, and CloudWatch Alarm private health checks; and AWS Backup Vault Lock Compliance Mode, Pilot Light versus Warm Standby, and composite SLA uptime math.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D2: Reliability, High Availability & BCDR"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "EC2 Auto Scaling · ELB (ALB/NLB/GWLB)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Target Tracking = ceil(Curr x Obs / Target)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "ELB Health Checks · Warm Pools · Lifecycle Hooks"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "ALB (L7/WAF) · NLB (L4/Static IP) · GWLB (GENEVE)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Deregistration Delay (Drain) · NLB Cross-Zone OFF"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "502 = Keep-Alive/Reset · 503 = No Targets · 504 = Timeout"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Predictive Scaling (ML) · Scheduled (Calendar)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Database HA · Route 53 · AWS Backup DR"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "RDS Multi-AZ (Sync HA) vs Read Replica (Async)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Aurora Global (<1s) · Redis Multi-AZ · DDB Global"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Route 53: Alias (Apex) · Weighted · Latency · Geo"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Private VPC Health Check -> Watch CW Alarm"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "AWS Backup Vault Lock (Compliance = WORM)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Pilot Light (App Off) vs Warm Standby (Mini Live)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D2: Reliability, High Availability & BCDR"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "EC2 Auto Scaling · ELB (ALB/NLB/GWLB)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Target Tracking = ceil(Curr x Obs / Target)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "ELB Health Checks · Warm Pools · Lifecycle Hooks"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "ALB (L7/WAF) · NLB (L4/Static IP) · GWLB (GENEVE)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Deregistration Delay (Drain) · NLB Cross-Zone OFF"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "502 = Keep-Alive/Reset · 503 = No Targets · 504 = Timeout"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Predictive Scaling (ML) · Scheduled (Calendar)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Database HA · Route 53 · AWS Backup DR"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "RDS Multi-AZ (Sync HA) vs Read Replica (Async)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Aurora Global (<1s) · Redis Multi-AZ · DDB Global"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Route 53: Alias (Apex) · Weighted · Latency · Geo"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Private VPC Health Check -> Watch CW Alarm"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "AWS Backup Vault Lock (Compliance = WORM)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Pilot Light (App Off) vs Warm Standby (Mini Live)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "AWS SOA-C02 D2: Auto Scaling, ELB, Multi-AZ Databases, Route 53 & AWS Backup DR",
+        "caption": "Visual high-availability and disaster-recovery map uniting EC2 Auto Scaling target tracking/Warm Pools/Lifecycle Hooks, ALB/NLB/GWLB draining and cross-zone rules, RDS Multi-AZ vs. Read Replicas and Aurora/DynamoDB Global Tables, Route 53 Alias/Weighted/Failover routing, and AWS Backup Vault Lock DR tiers.",
+        "description": "Diagram covering EC2 Auto Scaling target tracking capacity formula, Predictive and Scheduled scaling, Warm Pools, Lifecycle Hooks, and ELB health checks; Application Load Balancer Layer 7, Network Load Balancer Layer 4 static IP with Cross-Zone Load Balancing disabled by default, Gateway Load Balancer, and Deregistration Delay; RDS Multi-AZ synchronous HA versus Read Replicas async read offload, Aurora Global Database, ElastiCache Redis Multi-AZ, and DynamoDB Global Tables; Route 53 Alias records at zone apex, Weighted, Latency, Geolocation, Failover, and CloudWatch Alarm private health checks; and AWS Backup Vault Lock Compliance Mode, Pilot Light versus Warm Standby, and composite SLA uptime math.",
+        "orderedLabels": [
+          "D2: Reliability, High Availability & BCDR",
+          "EC2 Auto Scaling · ELB (ALB/NLB/GWLB)",
+          "Target Tracking = ceil(Curr x Obs / Target)",
+          "ELB Health Checks · Warm Pools · Lifecycle Hooks",
+          "ALB (L7/WAF) · NLB (L4/Static IP) · GWLB (GENEVE)",
+          "Deregistration Delay (Drain) · NLB Cross-Zone OFF",
+          "502 = Keep-Alive/Reset · 503 = No Targets · 504 = Timeout",
+          "Predictive Scaling (ML) · Scheduled (Calendar)",
+          "Database HA · Route 53 · AWS Backup DR",
+          "RDS Multi-AZ (Sync HA) vs Read Replica (Async)",
+          "Aurora Global (<1s) · Redis Multi-AZ · DDB Global",
+          "Route 53: Alias (Apex) · Weighted · Latency · Geo",
+          "Private VPC Health Check -> Watch CW Alarm",
+          "AWS Backup Vault Lock (Compliance = WORM)",
+          "Pilot Light (App Off) vs Warm Standby (Mini Live)"
+        ],
+        "orderedText": "Title: AWS SOA-C02 D2: Auto Scaling, ELB, Multi-AZ Databases, Route 53 & AWS Backup DR\n\nCaption: Visual high-availability and disaster-recovery map uniting EC2 Auto Scaling target tracking/Warm Pools/Lifecycle Hooks, ALB/NLB/GWLB draining and cross-zone rules, RDS Multi-AZ vs. Read Replicas and Aurora/DynamoDB Global Tables, Route 53 Alias/Weighted/Failover routing, and AWS Backup Vault Lock DR tiers.\n\nDescription: Diagram covering EC2 Auto Scaling target tracking capacity formula, Predictive and Scheduled scaling, Warm Pools, Lifecycle Hooks, and ELB health checks; Application Load Balancer Layer 7, Network Load Balancer Layer 4 static IP with Cross-Zone Load Balancing disabled by default, Gateway Load Balancer, and Deregistration Delay; RDS Multi-AZ synchronous HA versus Read Replicas async read offload, Aurora Global Database, ElastiCache Redis Multi-AZ, and DynamoDB Global Tables; Route 53 Alias records at zone apex, Weighted, Latency, Geolocation, Failover, and CloudWatch Alarm private health checks; and AWS Backup Vault Lock Compliance Mode, Pilot Light versus Warm Standby, and composite SLA uptime math.\n\nDiagram labels in source reading order:\n1. D2: Reliability, High Availability & BCDR\n2. EC2 Auto Scaling · ELB (ALB/NLB/GWLB)\n3. Target Tracking = ceil(Curr x Obs / Target)\n4. ELB Health Checks · Warm Pools · Lifecycle Hooks\n5. ALB (L7/WAF) · NLB (L4/Static IP) · GWLB (GENEVE)\n6. Deregistration Delay (Drain) · NLB Cross-Zone OFF\n7. 502 = Keep-Alive/Reset · 503 = No Targets · 504 = Timeout\n8. Predictive Scaling (ML) · Scheduled (Calendar)\n9. Database HA · Route 53 · AWS Backup DR\n10. RDS Multi-AZ (Sync HA) vs Read Replica (Async)\n11. Aurora Global (<1s) · Redis Multi-AZ · DDB Global\n12. Route 53: Alias (Apex) · Weighted · Latency · Geo\n13. Private VPC Health Check -> Watch CW Alarm\n14. AWS Backup Vault Lock (Compliance = WORM)\n15. Pilot Light (App Off) vs Warm Standby (Mini Live)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "74023ed819e2225d13f43f0bc531552ee1016cbc7d5385cc7c6c8c9cdff56fd1",
+        "legacyMetadata": "cb3a8b886fe93c9eb844424ea24eb72a02c19b94689345234f52f3a272f2c5bd",
+        "nativeVector": "9bcf83353cf45bb182a50e1ccdf05cffdccea7ada62b6d1009c70df4e1820d32",
+        "orderedLabels": "f387eeeb6952d6a32350f29c596644547ea850efdfae202544ca0ec814d198f0",
+        "completeTextAlternative": "7333def366f781e2b81a8a5bef108d2baae8e95d7e37d0423026bd2ec0d1706b"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "soa-diag-03-deployment-storage-networking",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "soa-diag-03-deployment-storage-networking@soa-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/aws_soa_c02_foundation_pilot_learning_library.json#diagrams/soa-diag-03-deployment-storage-networking",
+      "title": "AWS SOA-C02 D3: CloudFormation, Systems Manager, EBS/EFS/FSx, S3 & VPC Networking",
+      "caption": "Visual infrastructure operations blueprint covering CloudFormation StackSets/Change Sets/Drift/DeletionPolicy, Systems Manager Session/Patch/Run/Parameter Store, EBS gp3/io2/FSR/EFS/FSx, S3 CRR/Lifecycle/Object Lock, and VPC CIDR/Endpoints/Transit Gateway/Reachability Analyzer.",
+      "description": "Diagram detailing CloudFormation StackSets, Change Sets, Drift Detection, DeletionPolicy Retain or Snapshot, Nested Stacks, and cfn-init with cfn-signal; Systems Manager Session Manager over port 443 with three Interface VPC Endpoints, Patch Manager Maintenance Windows, Run Command, State Manager, and Parameter Store; EBS gp3 3000 IOPS and 125 MB/s baseline, io2 up to 256000 IOPS, Fast Snapshot Restore, DLM, EFS NFS, and FSx Windows/Lustre; S3 CRR and Batch Replication, 30/90/180-day lifecycle floors, Object Lock Compliance Mode, and Storage Lens; and VPC subnet usable IPs 2^(32-p)-5, Gateway Endpoints for S3/DynamoDB, Interface Endpoints, Transit Gateway, Direct Connect, and Reachability Analyzer.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D3: Deployment, Storage & VPC Operations"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "CloudFormation · Systems Manager (SSM)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "StackSets · Change Sets · Drift · DeletionPolicy"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "cfn-init + cfn-signal + CreationPolicy = Sync Boot"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Session Mgr (Zero SSH) · Patch Mgr · State Mgr"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "SSM Prereq: Agent + Role + 3 Interface Endpoints"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "EBS gp3 (3k/125 base) · io2 · FSR · DLM · EFS/FSx"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Elastic Volumes Resize -> Extend OS Partition/FS"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Amazon S3 Ops · VPC Networking Ops"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "S3 CRR (New) + Batch Repl · Lifecycle 30/90/180d"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Object Lock Compliance (WORM) · Abort Multipart"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "VPC Usable IPs = 2^(32-p) - 5 (/24=251, /26=59)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Gateway EP (Free S3/DDB) vs Interface EP (PrivateLink)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Transit Gateway (Hub) · VPN · Direct Connect"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Reachability Analyzer = Static SG/NACL/Route Trace"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D3: Deployment, Storage & VPC Operations"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "CloudFormation · Systems Manager (SSM)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "StackSets · Change Sets · Drift · DeletionPolicy"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "cfn-init + cfn-signal + CreationPolicy = Sync Boot"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Session Mgr (Zero SSH) · Patch Mgr · State Mgr"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "SSM Prereq: Agent + Role + 3 Interface Endpoints"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "EBS gp3 (3k/125 base) · io2 · FSR · DLM · EFS/FSx"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Elastic Volumes Resize -> Extend OS Partition/FS"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Amazon S3 Ops · VPC Networking Ops"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "S3 CRR (New) + Batch Repl · Lifecycle 30/90/180d"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Object Lock Compliance (WORM) · Abort Multipart"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "VPC Usable IPs = 2^(32-p) - 5 (/24=251, /26=59)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Gateway EP (Free S3/DDB) vs Interface EP (PrivateLink)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Transit Gateway (Hub) · VPN · Direct Connect"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Reachability Analyzer = Static SG/NACL/Route Trace"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "AWS SOA-C02 D3: CloudFormation, Systems Manager, EBS/EFS/FSx, S3 & VPC Networking",
+        "caption": "Visual infrastructure operations blueprint covering CloudFormation StackSets/Change Sets/Drift/DeletionPolicy, Systems Manager Session/Patch/Run/Parameter Store, EBS gp3/io2/FSR/EFS/FSx, S3 CRR/Lifecycle/Object Lock, and VPC CIDR/Endpoints/Transit Gateway/Reachability Analyzer.",
+        "description": "Diagram detailing CloudFormation StackSets, Change Sets, Drift Detection, DeletionPolicy Retain or Snapshot, Nested Stacks, and cfn-init with cfn-signal; Systems Manager Session Manager over port 443 with three Interface VPC Endpoints, Patch Manager Maintenance Windows, Run Command, State Manager, and Parameter Store; EBS gp3 3000 IOPS and 125 MB/s baseline, io2 up to 256000 IOPS, Fast Snapshot Restore, DLM, EFS NFS, and FSx Windows/Lustre; S3 CRR and Batch Replication, 30/90/180-day lifecycle floors, Object Lock Compliance Mode, and Storage Lens; and VPC subnet usable IPs 2^(32-p)-5, Gateway Endpoints for S3/DynamoDB, Interface Endpoints, Transit Gateway, Direct Connect, and Reachability Analyzer.",
+        "orderedLabels": [
+          "D3: Deployment, Storage & VPC Operations",
+          "CloudFormation · Systems Manager (SSM)",
+          "StackSets · Change Sets · Drift · DeletionPolicy",
+          "cfn-init + cfn-signal + CreationPolicy = Sync Boot",
+          "Session Mgr (Zero SSH) · Patch Mgr · State Mgr",
+          "SSM Prereq: Agent + Role + 3 Interface Endpoints",
+          "EBS gp3 (3k/125 base) · io2 · FSR · DLM · EFS/FSx",
+          "Elastic Volumes Resize -> Extend OS Partition/FS",
+          "Amazon S3 Ops · VPC Networking Ops",
+          "S3 CRR (New) + Batch Repl · Lifecycle 30/90/180d",
+          "Object Lock Compliance (WORM) · Abort Multipart",
+          "VPC Usable IPs = 2^(32-p) - 5 (/24=251, /26=59)",
+          "Gateway EP (Free S3/DDB) vs Interface EP (PrivateLink)",
+          "Transit Gateway (Hub) · VPN · Direct Connect",
+          "Reachability Analyzer = Static SG/NACL/Route Trace"
+        ],
+        "orderedText": "Title: AWS SOA-C02 D3: CloudFormation, Systems Manager, EBS/EFS/FSx, S3 & VPC Networking\n\nCaption: Visual infrastructure operations blueprint covering CloudFormation StackSets/Change Sets/Drift/DeletionPolicy, Systems Manager Session/Patch/Run/Parameter Store, EBS gp3/io2/FSR/EFS/FSx, S3 CRR/Lifecycle/Object Lock, and VPC CIDR/Endpoints/Transit Gateway/Reachability Analyzer.\n\nDescription: Diagram detailing CloudFormation StackSets, Change Sets, Drift Detection, DeletionPolicy Retain or Snapshot, Nested Stacks, and cfn-init with cfn-signal; Systems Manager Session Manager over port 443 with three Interface VPC Endpoints, Patch Manager Maintenance Windows, Run Command, State Manager, and Parameter Store; EBS gp3 3000 IOPS and 125 MB/s baseline, io2 up to 256000 IOPS, Fast Snapshot Restore, DLM, EFS NFS, and FSx Windows/Lustre; S3 CRR and Batch Replication, 30/90/180-day lifecycle floors, Object Lock Compliance Mode, and Storage Lens; and VPC subnet usable IPs 2^(32-p)-5, Gateway Endpoints for S3/DynamoDB, Interface Endpoints, Transit Gateway, Direct Connect, and Reachability Analyzer.\n\nDiagram labels in source reading order:\n1. D3: Deployment, Storage & VPC Operations\n2. CloudFormation · Systems Manager (SSM)\n3. StackSets · Change Sets · Drift · DeletionPolicy\n4. cfn-init + cfn-signal + CreationPolicy = Sync Boot\n5. Session Mgr (Zero SSH) · Patch Mgr · State Mgr\n6. SSM Prereq: Agent + Role + 3 Interface Endpoints\n7. EBS gp3 (3k/125 base) · io2 · FSR · DLM · EFS/FSx\n8. Elastic Volumes Resize -> Extend OS Partition/FS\n9. Amazon S3 Ops · VPC Networking Ops\n10. S3 CRR (New) + Batch Repl · Lifecycle 30/90/180d\n11. Object Lock Compliance (WORM) · Abort Multipart\n12. VPC Usable IPs = 2^(32-p) - 5 (/24=251, /26=59)\n13. Gateway EP (Free S3/DDB) vs Interface EP (PrivateLink)\n14. Transit Gateway (Hub) · VPN · Direct Connect\n15. Reachability Analyzer = Static SG/NACL/Route Trace"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "716ade413e97a9db1600a9b26f038833cf819b7dbdf9620a7bd118bab4e60ede",
+        "legacyMetadata": "e3d85b92c26a947e59e171bb1d94ca24a1179edf338a3a25e5c5c29f8ed3ae7e",
+        "nativeVector": "0c0d307f80d334c3f52d211ba60d6315ff85b88f8c3dc78cf671bb8784873295",
+        "orderedLabels": "21313bcc89b53186c7ce04ebb68dddb070aae45cf1ffcd5fc5f28b8014d5e7b0",
+        "completeTextAlternative": "4c6a2de533a161126156d97b738784708cffb9ddbe18d6ddc5fb8933a9f8b2cf"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "soa-diag-04-security-compliance-cost",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "soa-diag-04-security-compliance-cost@soa-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/aws_soa_c02_foundation_pilot_learning_library.json#diagrams/soa-diag-04-security-compliance-cost",
+      "title": "AWS SOA-C02 D4: IAM/SCP, KMS/ACM, GuardDuty/WAF, FinOps Budgets & CloudFront OAC",
+      "caption": "Visual AWS security, compliance, and cost optimization matrix spanning Organizations SCPs/Permission Boundaries/Access Analyzer, KMS Key Policies/S3 Bucket Keys/Secrets Manager/ACM, GuardDuty/Inspector/Macie/Security Hub/WAF/Shield, Budgets/CUR/Savings Plans break-even %, and S3 Intelligent-Tiering/CloudFront OAC.",
+      "description": "Diagram detailing IAM Explicit Deny precedence, Organizations SCP member-account guardrails, Permission Boundaries, IAM Access Analyzer, and IAM Identity Center; AWS KMS Key Policy delegation, S3 SSE-KMS Bucket Keys cutting KMS calls 99 percent, Secrets Manager automatic RDS rotation, and ACM DNS Validation auto-renewal; GuardDuty threat detection, Inspector CVE scans, Macie S3 PII discovery, Security Hub ASFF, AWS WAF Layer 7 rules, Shield Advanced SRT, and AWS Artifact; AWS Budgets Actions, Cost Explorer, Cost and Usage Reports, Compute Optimizer, Savings Plans break-even utilization percentage, and Spot 2-minute notice; and S3 Intelligent-Tiering, CloudFront Origin Access Control OAC, EBS/EIP orphan cleanup, and Tag Policies paired with SCPs.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D4: Security, Compliance & Cost Optimization"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "IAM/SCP · KMS/ACM · Threat Detection"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Explicit Deny Wins · SCP Caps Member Accts Only"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Permission Boundary · Access Analyzer · Identity Ctr"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "KMS Key Policy + S3 Bucket Keys (-99% KMS Calls)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Secrets Mgr (Auto-Rotate) · ACM DNS Auto-Renew"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "GuardDuty (Threats) · Inspector (CVE) · Macie (PII)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Security Hub (ASFF) · WAF (L7) · Shield Adv · Artifact"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "FinOps Budgets · Purchasing · Edge Hygiene"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "AWS Budgets Actions · Cost Explorer · CUR+Athena"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Compute Optimizer (Right-Size) · Trusted Advisor"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Break-Even % = (Discounted / On-Demand) x 100%"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Compute SP (EC2/Fargate/Lambda) · Spot (2m Notice)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "S3 Intelligent-Tiering · CloudFront OAC + Cache Ratio"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Orphan EBS/EIP Cleanup · Tag Policy + SCP Guardrail"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D4: Security, Compliance & Cost Optimization"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "IAM/SCP · KMS/ACM · Threat Detection"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Explicit Deny Wins · SCP Caps Member Accts Only"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Permission Boundary · Access Analyzer · Identity Ctr"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "KMS Key Policy + S3 Bucket Keys (-99% KMS Calls)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Secrets Mgr (Auto-Rotate) · ACM DNS Auto-Renew"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "GuardDuty (Threats) · Inspector (CVE) · Macie (PII)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Security Hub (ASFF) · WAF (L7) · Shield Adv · Artifact"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "FinOps Budgets · Purchasing · Edge Hygiene"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "AWS Budgets Actions · Cost Explorer · CUR+Athena"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Compute Optimizer (Right-Size) · Trusted Advisor"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Break-Even % = (Discounted / On-Demand) x 100%"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Compute SP (EC2/Fargate/Lambda) · Spot (2m Notice)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "S3 Intelligent-Tiering · CloudFront OAC + Cache Ratio"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Orphan EBS/EIP Cleanup · Tag Policy + SCP Guardrail"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "AWS SOA-C02 D4: IAM/SCP, KMS/ACM, GuardDuty/WAF, FinOps Budgets & CloudFront OAC",
+        "caption": "Visual AWS security, compliance, and cost optimization matrix spanning Organizations SCPs/Permission Boundaries/Access Analyzer, KMS Key Policies/S3 Bucket Keys/Secrets Manager/ACM, GuardDuty/Inspector/Macie/Security Hub/WAF/Shield, Budgets/CUR/Savings Plans break-even %, and S3 Intelligent-Tiering/CloudFront OAC.",
+        "description": "Diagram detailing IAM Explicit Deny precedence, Organizations SCP member-account guardrails, Permission Boundaries, IAM Access Analyzer, and IAM Identity Center; AWS KMS Key Policy delegation, S3 SSE-KMS Bucket Keys cutting KMS calls 99 percent, Secrets Manager automatic RDS rotation, and ACM DNS Validation auto-renewal; GuardDuty threat detection, Inspector CVE scans, Macie S3 PII discovery, Security Hub ASFF, AWS WAF Layer 7 rules, Shield Advanced SRT, and AWS Artifact; AWS Budgets Actions, Cost Explorer, Cost and Usage Reports, Compute Optimizer, Savings Plans break-even utilization percentage, and Spot 2-minute notice; and S3 Intelligent-Tiering, CloudFront Origin Access Control OAC, EBS/EIP orphan cleanup, and Tag Policies paired with SCPs.",
+        "orderedLabels": [
+          "D4: Security, Compliance & Cost Optimization",
+          "IAM/SCP · KMS/ACM · Threat Detection",
+          "Explicit Deny Wins · SCP Caps Member Accts Only",
+          "Permission Boundary · Access Analyzer · Identity Ctr",
+          "KMS Key Policy + S3 Bucket Keys (-99% KMS Calls)",
+          "Secrets Mgr (Auto-Rotate) · ACM DNS Auto-Renew",
+          "GuardDuty (Threats) · Inspector (CVE) · Macie (PII)",
+          "Security Hub (ASFF) · WAF (L7) · Shield Adv · Artifact",
+          "FinOps Budgets · Purchasing · Edge Hygiene",
+          "AWS Budgets Actions · Cost Explorer · CUR+Athena",
+          "Compute Optimizer (Right-Size) · Trusted Advisor",
+          "Break-Even % = (Discounted / On-Demand) x 100%",
+          "Compute SP (EC2/Fargate/Lambda) · Spot (2m Notice)",
+          "S3 Intelligent-Tiering · CloudFront OAC + Cache Ratio",
+          "Orphan EBS/EIP Cleanup · Tag Policy + SCP Guardrail"
+        ],
+        "orderedText": "Title: AWS SOA-C02 D4: IAM/SCP, KMS/ACM, GuardDuty/WAF, FinOps Budgets & CloudFront OAC\n\nCaption: Visual AWS security, compliance, and cost optimization matrix spanning Organizations SCPs/Permission Boundaries/Access Analyzer, KMS Key Policies/S3 Bucket Keys/Secrets Manager/ACM, GuardDuty/Inspector/Macie/Security Hub/WAF/Shield, Budgets/CUR/Savings Plans break-even %, and S3 Intelligent-Tiering/CloudFront OAC.\n\nDescription: Diagram detailing IAM Explicit Deny precedence, Organizations SCP member-account guardrails, Permission Boundaries, IAM Access Analyzer, and IAM Identity Center; AWS KMS Key Policy delegation, S3 SSE-KMS Bucket Keys cutting KMS calls 99 percent, Secrets Manager automatic RDS rotation, and ACM DNS Validation auto-renewal; GuardDuty threat detection, Inspector CVE scans, Macie S3 PII discovery, Security Hub ASFF, AWS WAF Layer 7 rules, Shield Advanced SRT, and AWS Artifact; AWS Budgets Actions, Cost Explorer, Cost and Usage Reports, Compute Optimizer, Savings Plans break-even utilization percentage, and Spot 2-minute notice; and S3 Intelligent-Tiering, CloudFront Origin Access Control OAC, EBS/EIP orphan cleanup, and Tag Policies paired with SCPs.\n\nDiagram labels in source reading order:\n1. D4: Security, Compliance & Cost Optimization\n2. IAM/SCP · KMS/ACM · Threat Detection\n3. Explicit Deny Wins · SCP Caps Member Accts Only\n4. Permission Boundary · Access Analyzer · Identity Ctr\n5. KMS Key Policy + S3 Bucket Keys (-99% KMS Calls)\n6. Secrets Mgr (Auto-Rotate) · ACM DNS Auto-Renew\n7. GuardDuty (Threats) · Inspector (CVE) · Macie (PII)\n8. Security Hub (ASFF) · WAF (L7) · Shield Adv · Artifact\n9. FinOps Budgets · Purchasing · Edge Hygiene\n10. AWS Budgets Actions · Cost Explorer · CUR+Athena\n11. Compute Optimizer (Right-Size) · Trusted Advisor\n12. Break-Even % = (Discounted / On-Demand) x 100%\n13. Compute SP (EC2/Fargate/Lambda) · Spot (2m Notice)\n14. S3 Intelligent-Tiering · CloudFront OAC + Cache Ratio\n15. Orphan EBS/EIP Cleanup · Tag Policy + SCP Guardrail"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "cc65f3dfc2f53806683602696a8c14888d91fa03e1ec69e0cd6378902a1273cf",
+        "legacyMetadata": "5b92b63cd720d43493e4d493b459a70ad54e31b4d4b29df72a83dd9a08926178",
+        "nativeVector": "9289ce4318fe490e54b11bf5d750f2c54a2209d6e95a0ee2d2a3903ff63ac759",
+        "orderedLabels": "1900e16def5ec712fd5cc0093a1f63b1094365259ba43cb048992eff6edbca7d",
+        "completeTextAlternative": "ffee289abbdef77aa3f80d37cbef00505f115de0eb81a10bda89c2505219c2e9"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

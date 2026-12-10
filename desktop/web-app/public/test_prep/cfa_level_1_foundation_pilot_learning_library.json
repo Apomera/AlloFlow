@@ -4797,152 +4797,641 @@
     {
       "term": "Effective Annual Rate (EAR)",
       "definition": "Annualized compound interest rate accounting for intra-year compounding frequency, calculated as (1 + r/m)^m - 1, enabling fair comparison across quoting conventions.",
-      "unitId": "cfa-d1-quant-economics"
+      "unitId": "cfa-d1-quant-economics",
+      "id": "cfa-level-1-foundation-pilot-term-c69934a944f383f0",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "effective annual rate (ear)",
+          "effective annual rate",
+          "ear"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cfa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfa-ch-01",
+            "chapterTitle": "Chapter 1: Quantitative Methods & Economics",
+            "sectionId": "cfa-ch-01-sec-01",
+            "sectionHeading": "Time Value of Money — EAR, Annuities, Perpetuities, NPV, IRR & MWR vs. TWR",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Time-Weighted vs. Money-Weighted Return",
       "definition": "TWR compounds sub-period returns geometrically to isolate manager skill from external cash flows, while MWR (IRR) reflects dollar-weighted client experience including cash-flow timing.",
-      "unitId": "cfa-d1-quant-economics"
+      "unitId": "cfa-d1-quant-economics",
+      "id": "cfa-level-1-foundation-pilot-term-b42eb0040608124d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "time-weighted vs. money-weighted return",
+          "time-weighted",
+          "money-weighted return"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cfa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfa-ch-01",
+            "chapterTitle": "Chapter 1: Quantitative Methods & Economics",
+            "sectionId": "cfa-ch-01-sec-01",
+            "sectionHeading": "Time Value of Money — EAR, Annuities, Perpetuities, NPV, IRR & MWR vs. TWR",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Bayes Formula",
       "definition": "Probability update rule revising a prior probability into a posterior probability given new evidence: P(Event | Info) = [P(Info | Event) * P(Event)] / P(Info).",
-      "unitId": "cfa-d1-quant-economics"
+      "unitId": "cfa-d1-quant-economics",
+      "id": "cfa-level-1-foundation-pilot-term-cdf08db461345246",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "bayes formula"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cfa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfa-ch-01",
+            "chapterTitle": "Chapter 1: Quantitative Methods & Economics",
+            "sectionId": "cfa-ch-01-sec-02",
+            "sectionHeading": "Probability, Conditional/Bayes Formula, Expected Value, Variance, Covariance & Portfolio Standard Deviation",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Central Limit Theorem (CLT)",
       "definition": "Theorem establishing that sample means from any finite-variance population approach a normal distribution as n grows (n >= 30), with standard error sigma / sqrt(n).",
-      "unitId": "cfa-d1-quant-economics"
+      "unitId": "cfa-d1-quant-economics",
+      "id": "cfa-level-1-foundation-pilot-term-4e08cc1f1d9fe00f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "central limit theorem (clt)",
+          "central limit theorem",
+          "clt"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cfa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfa-ch-01",
+            "chapterTitle": "Chapter 1: Quantitative Methods & Economics",
+            "sectionId": "cfa-ch-01-sec-03",
+            "sectionHeading": "Sampling, Central Limit Theorem, Confidence Intervals, Hypothesis Testing & Simple Linear Regression",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Type I Error, Type II Error & Power",
       "definition": "Type I error rejects a true null hypothesis (probability alpha); Type II error fails to reject a false null (probability beta); Power (1 - beta) measures correct rejection of a false null.",
-      "unitId": "cfa-d1-quant-economics"
+      "unitId": "cfa-d1-quant-economics",
+      "id": "cfa-level-1-foundation-pilot-term-fd2304327b618625"
     },
     {
       "term": "Short-Run Shutdown vs. Long-Run Exit",
       "definition": "In the short run a firm shuts down only if Price < Average Variable Cost (AVC); in the long run a firm exits whenever Price < Average Total Cost (ATC).",
-      "unitId": "cfa-d1-quant-economics"
+      "unitId": "cfa-d1-quant-economics",
+      "id": "cfa-level-1-foundation-pilot-term-71c94a4c5c275656",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "short-run shutdown vs. long-run exit",
+          "short-run shutdown",
+          "long-run exit"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cfa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfa-ch-01",
+            "chapterTitle": "Chapter 1: Quantitative Methods & Economics",
+            "sectionId": "cfa-ch-01-sec-04",
+            "sectionHeading": "Microeconomics — Elasticity, Breakeven/Shutdown & Market Structures (Perfect Competition, Monopolistic, Oligopoly, Monopoly)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Covered Interest Rate Parity",
       "definition": "No-arbitrage FX pricing link F(P/B) = S(P/B) * [(1 + r_price)/(1 + r_base)], forcing the currency with the higher risk-free interest rate to trade at a forward discount.",
-      "unitId": "cfa-d1-quant-economics"
+      "unitId": "cfa-d1-quant-economics",
+      "id": "cfa-level-1-foundation-pilot-term-7964c658fac2ce60",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "covered interest rate parity"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cfa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfa-ch-01",
+            "chapterTitle": "Chapter 1: Quantitative Methods & Economics",
+            "sectionId": "cfa-ch-01-sec-05",
+            "sectionHeading": "Macroeconomics — GDP, Business Cycles, Monetary/Fiscal Policy, International Trade & Currency Exchange Rates",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Treasury Stock & If-Converted Methods",
       "definition": "Diluted EPS adjustments calculating net incremental shares from in-the-money options/warrants (Treasury Stock) and after-tax interest plus shares from convertible debt (If-Converted).",
-      "unitId": "cfa-d2-fsa-corporate-issuers"
+      "unitId": "cfa-d2-fsa-corporate-issuers",
+      "id": "cfa-level-1-foundation-pilot-term-a3f19c9a57367047"
     },
     {
       "term": "FCFF and FCFE",
       "definition": "Distributable cash metrics after CapEx: Free Cash Flow to the Firm (CFO + Int*(1-t) - FCInv under US GAAP) serves all capital providers, while FCFE (CFO - FCInv + Net Borrowing) serves equity holders.",
-      "unitId": "cfa-d2-fsa-corporate-issuers"
+      "unitId": "cfa-d2-fsa-corporate-issuers",
+      "id": "cfa-level-1-foundation-pilot-term-f695639966ea18e7"
     },
     {
       "term": "Cash Conversion Cycle (CCC)",
       "definition": "Working capital efficiency measure equal to DIO + DSO - DPO, capturing the net number of days operating cash remains tied up between paying suppliers and collecting receivables.",
-      "unitId": "cfa-d2-fsa-corporate-issuers"
+      "unitId": "cfa-d2-fsa-corporate-issuers",
+      "id": "cfa-level-1-foundation-pilot-term-88f93e532bc65fad",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cash conversion cycle (ccc)",
+          "cash conversion cycle",
+          "ccc"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cfa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfa-ch-02",
+            "chapterTitle": "Chapter 2: Financial Statement Analysis & Corporate Issuers",
+            "sectionId": "cfa-ch-02-sec-03",
+            "sectionHeading": "Financial Analysis Ratios — Liquidity, Activity, Solvency, Profitability, Cash Conversion Cycle & 3-/5-Factor DuPont ROE",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Five-Factor DuPont Decomposition",
       "definition": "Expansion of ROE into Tax Burden (NI/EBT) * Interest Burden (EBT/EBIT) * EBIT Margin * Asset Turnover * Financial Leverage, separating tax/financing effects from core operating profitability.",
-      "unitId": "cfa-d2-fsa-corporate-issuers"
+      "unitId": "cfa-d2-fsa-corporate-issuers",
+      "id": "cfa-level-1-foundation-pilot-term-1897f96ce037d698"
     },
     {
       "term": "LIFO Reserve",
       "definition": "Footnote disclosure showing the cumulative excess of FIFO inventory over LIFO inventory under US GAAP; adding it converts LIFO inventory to FIFO and adjusts retained earnings by Reserve * (1 - t).",
-      "unitId": "cfa-d2-fsa-corporate-issuers"
+      "unitId": "cfa-d2-fsa-corporate-issuers",
+      "id": "cfa-level-1-foundation-pilot-term-f971c39870ce733b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "lifo reserve"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "cfa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfa-ch-02",
+            "chapterTitle": "Chapter 2: Financial Statement Analysis & Corporate Issuers",
+            "sectionId": "cfa-ch-02-sec-04",
+            "sectionHeading": "Inventories (FIFO vs. LIFO), Long-Lived Assets (Depreciation/Impairment), Leases & Deferred Tax Assets/Liabilities",
+            "occurrences": 6
+          }
+        ]
+      }
     },
     {
       "term": "Deferred Tax Asset vs. Liability",
       "definition": "Temporary balance sheet differences between financial Carrying Amount and Tax Base: Asset CA > TB creates a Deferred Tax Liability (DTL), while Liability CA > TB or tax-loss carryforwards create a DTA.",
-      "unitId": "cfa-d2-fsa-corporate-issuers"
+      "unitId": "cfa-d2-fsa-corporate-issuers",
+      "id": "cfa-level-1-foundation-pilot-term-db09152ce6f25a66",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "deferred tax asset vs. liability",
+          "deferred tax asset",
+          "liability"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cfa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfa-ch-02",
+            "chapterTitle": "Chapter 2: Financial Statement Analysis & Corporate Issuers",
+            "sectionId": "cfa-ch-02-sec-04",
+            "sectionHeading": "Inventories (FIFO vs. LIFO), Long-Lived Assets (Depreciation/Impairment), Leases & Deferred Tax Assets/Liabilities",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Weighted Average Cost of Capital (WACC)",
       "definition": "Marginal after-tax blended cost of corporate capital using target market-value weights: w_d*r_d*(1-t) + w_p*r_p + w_e*r_e, serving as the hurdle rate for average-risk projects.",
-      "unitId": "cfa-d2-fsa-corporate-issuers"
+      "unitId": "cfa-d2-fsa-corporate-issuers",
+      "id": "cfa-level-1-foundation-pilot-term-f6f58f5201586d66",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "weighted average cost of capital (wacc)",
+          "weighted average cost of capital",
+          "wacc"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "cfa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfa-ch-02",
+            "chapterTitle": "Chapter 2: Financial Statement Analysis & Corporate Issuers",
+            "sectionId": "cfa-ch-02-sec-05",
+            "sectionHeading": "Corporate Issuers — Capital Structure, WACC, Capital Allocation (NPV/IRR/ROIC), Working Capital & Corporate Governance",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "term": "Gordon Growth Model (DDM)",
       "definition": "Constant-growth intrinsic equity valuation formula V0 = D1 / (r - g), valid when required return r strictly exceeds perpetual dividend growth rate g = ROE * (1 - Payout).",
-      "unitId": "cfa-d3-equity-fixed-income-deriv-alt"
+      "unitId": "cfa-d3-equity-fixed-income-deriv-alt",
+      "id": "cfa-level-1-foundation-pilot-term-57ffadc9df52ca85",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "gordon growth model (ddm)",
+          "gordon growth model",
+          "ddm"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cfa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfa-ch-03",
+            "chapterTitle": "Chapter 3: Equity, Fixed Income, Derivatives & Alternative Investments",
+            "sectionId": "cfa-ch-03-sec-01",
+            "sectionHeading": "Equity Markets — Market Organization, Price/Equal/Market-Cap Indices, Market Efficiency & Equity Valuation (DDM/Gordon/Multiples)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Efficient Market Hypothesis (EMH)",
       "definition": "Framework categorizing price efficiency into Weak-Form (past prices/volume), Semi-Strong-Form (all public information), and Strong-Form (all public and private insider information).",
-      "unitId": "cfa-d3-equity-fixed-income-deriv-alt"
+      "unitId": "cfa-d3-equity-fixed-income-deriv-alt",
+      "id": "cfa-level-1-foundation-pilot-term-c3be90cf63cc0609",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "efficient market hypothesis (emh)",
+          "efficient market hypothesis",
+          "emh"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cfa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfa-ch-03",
+            "chapterTitle": "Chapter 3: Equity, Fixed Income, Derivatives & Alternative Investments",
+            "sectionId": "cfa-ch-03-sec-01",
+            "sectionHeading": "Equity Markets — Market Organization, Price/Equal/Market-Cap Indices, Market Efficiency & Equity Valuation (DDM/Gordon/Multiples)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Full (Dirty) vs. Flat (Clean) Bond Price",
       "definition": "Flat price is the quoted market price excluding accrued interest; Full (Dirty) price equals Flat price plus Accrued Interest and represents actual settlement cash paid.",
-      "unitId": "cfa-d3-equity-fixed-income-deriv-alt"
+      "unitId": "cfa-d3-equity-fixed-income-deriv-alt",
+      "id": "cfa-level-1-foundation-pilot-term-db7455692c019f6d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "full (dirty) vs. flat (clean) bond price",
+          "full (dirty)",
+          "flat (clean) bond price"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cfa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfa-ch-03",
+            "chapterTitle": "Chapter 3: Equity, Fixed Income, Derivatives & Alternative Investments",
+            "sectionId": "cfa-ch-03-sec-02",
+            "sectionHeading": "Fixed Income Features — Bond Pricing, Spot vs. Forward Rates, Current Yield & Yield-to-Maturity",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Modified vs. Effective Duration",
       "definition": "Modified duration estimates linear percentage bond price sensitivity to YTM for option-free bonds, whereas Effective duration measures sensitivity to benchmark yield shifts for bonds with embedded options.",
-      "unitId": "cfa-d3-equity-fixed-income-deriv-alt"
+      "unitId": "cfa-d3-equity-fixed-income-deriv-alt",
+      "id": "cfa-level-1-foundation-pilot-term-38326580089e9ba6",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "modified vs. effective duration",
+          "modified",
+          "effective duration"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "cfa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfa-ch-03",
+            "chapterTitle": "Chapter 3: Equity, Fixed Income, Derivatives & Alternative Investments",
+            "sectionId": "cfa-ch-03-sec-03",
+            "sectionHeading": "Interest Rate & Credit Risk — Macaulay, Modified & Effective Duration, Convexity & Credit Risk Spreads",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Bond Convexity",
       "definition": "Second-order curvature of the bond price-yield relationship adding +0.5 * Convexity * (dy)^2; positive convexity cushions price drops when yields rise and boosts gains when yields fall.",
-      "unitId": "cfa-d3-equity-fixed-income-deriv-alt"
+      "unitId": "cfa-d3-equity-fixed-income-deriv-alt",
+      "id": "cfa-level-1-foundation-pilot-term-931703b96fd2f398"
     },
     {
       "term": "Put-Call Parity",
       "definition": "No-arbitrage identity for European options on non-dividend-paying stocks with identical strike K and expiry T: C0 + K / (1 + r)^T = P0 + S0 (Fiduciary Call = Protective Put).",
-      "unitId": "cfa-d3-equity-fixed-income-deriv-alt"
+      "unitId": "cfa-d3-equity-fixed-income-deriv-alt",
+      "id": "cfa-level-1-foundation-pilot-term-76ee84fd9e54c94f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "put-call parity"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cfa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfa-ch-03",
+            "chapterTitle": "Chapter 3: Equity, Fixed Income, Derivatives & Alternative Investments",
+            "sectionId": "cfa-ch-03-sec-04",
+            "sectionHeading": "Derivatives — Forwards, Futures, Swaps, Option Payoffs, No-Arbitrage & Put-Call Parity",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Hedge Fund High-Water Mark & Hurdle",
       "definition": "Fee protections requiring managers to recover prior net asset value peaks (High-Water Mark) and clear a minimum return threshold (Hard vs. Soft Hurdle) before collecting incentive fees.",
-      "unitId": "cfa-d3-equity-fixed-income-deriv-alt"
+      "unitId": "cfa-d3-equity-fixed-income-deriv-alt",
+      "id": "cfa-level-1-foundation-pilot-term-3c81a13888e5e4d2"
     },
     {
       "term": "Commodity Backwardation vs. Contango",
       "definition": "Term structures where Backwardation (futures < spot) generates positive roll yield for long futures holders, whereas Contango (futures > spot) generates negative roll yield.",
-      "unitId": "cfa-d3-equity-fixed-income-deriv-alt"
+      "unitId": "cfa-d3-equity-fixed-income-deriv-alt",
+      "id": "cfa-level-1-foundation-pilot-term-139aa630ec1aa894",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "commodity backwardation vs. contango",
+          "commodity backwardation",
+          "contango"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cfa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfa-ch-03",
+            "chapterTitle": "Chapter 3: Equity, Fixed Income, Derivatives & Alternative Investments",
+            "sectionId": "cfa-ch-03-sec-05",
+            "sectionHeading": "Alternative Investments — Private Equity, Real Estate, Infrastructure, Hedge Funds (2-and-20/High-Water Mark) & Commodities",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Capital Market Line (CML)",
       "definition": "Optimal Capital Allocation Line tangent to the Markowitz Efficient Frontier plotting expected return against total standard deviation sigma for efficient combinations of T-bills and the Market Portfolio.",
-      "unitId": "cfa-d4-portfolio-ethics-gips"
+      "unitId": "cfa-d4-portfolio-ethics-gips",
+      "id": "cfa-level-1-foundation-pilot-term-101cffe64f4ec19f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "capital market line (cml)",
+          "capital market line",
+          "cml"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cfa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfa-ch-04",
+            "chapterTitle": "Chapter 4: Portfolio Management & Ethical / Professional Standards",
+            "sectionId": "cfa-ch-04-sec-01",
+            "sectionHeading": "Modern Portfolio Theory — Risk Aversion, CAL, CML, Efficient Frontier & Systematic vs. Unsystematic Risk",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Security Market Line (SML) & CAPM",
       "definition": "Linear graphical plot of CAPM required return E(R) = Rf + beta*(Rm - Rf) against systematic beta; securities plotting above the SML are undervalued with positive alpha.",
-      "unitId": "cfa-d4-portfolio-ethics-gips"
+      "unitId": "cfa-d4-portfolio-ethics-gips",
+      "id": "cfa-level-1-foundation-pilot-term-873da29c7601cd28"
     },
     {
       "term": "Sharpe, Treynor, M-Squared & Jensen Alpha",
       "definition": "Risk-adjusted performance metrics where Sharpe and M-Squared evaluate excess return per unit of total volatility sigma, while Treynor and Jensen Alpha benchmark against systematic beta.",
-      "unitId": "cfa-d4-portfolio-ethics-gips"
+      "unitId": "cfa-d4-portfolio-ethics-gips",
+      "id": "cfa-level-1-foundation-pilot-term-6326c43f2648cd63",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sharpe, treynor, m-squared & jensen alpha"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cfa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfa-ch-04",
+            "chapterTitle": "Chapter 4: Portfolio Management & Ethical / Professional Standards",
+            "sectionId": "cfa-ch-04-sec-02",
+            "sectionHeading": "Asset Pricing & Performance — CAPM, Beta, Security Market Line (SML), Sharpe, Treynor, M-Squared & Jensen Alpha",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Investment Policy Statement (IPS)",
       "definition": "Foundational client governance contract specifying Return and Risk objectives (governed by the lower of Ability vs. Willingness) plus Liquidity, Time Horizon, Tax, Legal, and Unique constraints.",
-      "unitId": "cfa-d4-portfolio-ethics-gips"
+      "unitId": "cfa-d4-portfolio-ethics-gips",
+      "id": "cfa-level-1-foundation-pilot-term-67db377fae4bc597",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "investment policy statement (ips)",
+          "investment policy statement",
+          "ips"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "cfa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfa-ch-04",
+            "chapterTitle": "Chapter 4: Portfolio Management & Ethical / Professional Standards",
+            "sectionId": "cfa-ch-04-sec-03",
+            "sectionHeading": "Investment Policy Statement (IPS), Behavioral Finance Biases, Portfolio Risk Management & Fintech",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "cfa-ch-04",
+            "chapterTitle": "Chapter 4: Portfolio Management & Ethical / Professional Standards",
+            "sectionId": "cfa-ch-04-sec-04",
+            "sectionHeading": "CFA Institute Code of Ethics & Standards I–III (Professionalism, Integrity of Capital Markets & Duties to Clients)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Cognitive vs. Emotional Behavioral Biases",
       "definition": "Cognitive errors stem from faulty statistical/information processing (moderated via education), whereas Emotional biases stem from impulse/feelings such as loss aversion (typically accommodated in portfolio design).",
-      "unitId": "cfa-d4-portfolio-ethics-gips"
+      "unitId": "cfa-d4-portfolio-ethics-gips",
+      "id": "cfa-level-1-foundation-pilot-term-b4cffbddd22d8f0c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cognitive vs. emotional behavioral biases",
+          "cognitive",
+          "emotional behavioral biases"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cfa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfa-ch-04",
+            "chapterTitle": "Chapter 4: Portfolio Management & Ethical / Professional Standards",
+            "sectionId": "cfa-ch-04-sec-03",
+            "sectionHeading": "Investment Policy Statement (IPS), Behavioral Finance Biases, Portfolio Risk Management & Fintech",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Mosaic Theory (Standard II(A))",
       "definition": "Permissible research discipline combining public information with non-material nonpublic insights to reach a material investment conclusion without trading on unlawful MNPI.",
-      "unitId": "cfa-d4-portfolio-ethics-gips"
+      "unitId": "cfa-d4-portfolio-ethics-gips",
+      "id": "cfa-level-1-foundation-pilot-term-e8e1ae01da2a4b8b"
     },
     {
       "term": "Priority of Transactions (Standard VI(B))",
       "definition": "Ethical trading sequence placing client transactions (including fee-paying family accounts) first, followed by employer transactions, and last personal or beneficial accounts.",
-      "unitId": "cfa-d4-portfolio-ethics-gips"
+      "unitId": "cfa-d4-portfolio-ethics-gips",
+      "id": "cfa-level-1-foundation-pilot-term-f4f1ae5b27cc8677"
     },
     {
       "term": "Global Investment Performance Standards (GIPS)",
       "definition": "Voluntary, firm-wide ethical standards requiring investment managers to include all actual, fee-paying, discretionary portfolios in composites with full historical disclosure to prevent survivorship and cherry-picking bias.",
-      "unitId": "cfa-d4-portfolio-ethics-gips"
+      "unitId": "cfa-d4-portfolio-ethics-gips",
+      "id": "cfa-level-1-foundation-pilot-term-1e400ada417bce4d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "global investment performance standards (gips)",
+          "global investment performance standards",
+          "gips"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "cfa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfa-ch-04",
+            "chapterTitle": "Chapter 4: Portfolio Management & Ethical / Professional Standards",
+            "sectionId": "cfa-ch-04-sec-05",
+            "sectionHeading": "Standards IV–VII (Employers, Investment Analysis, Conflicts, CFA Member Responsibilities) & GIPS Standards",
+            "occurrences": 4
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7286,5 +7775,1551 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cfa-diag-01-quant-economics",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cfa-diag-01-quant-economics@cfa-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/cfa_level_1_foundation_pilot_learning_library.json#diagrams/cfa-diag-01-quant-economics",
+      "title": "Domain 1: Quantitative Methods & Economics — TVM, Portfolio Risk, Inference, Micro & FX Parity",
+      "caption": "Visual blueprint unifying EAR/annuities/perpetuities/NPV/TWR, Bayes formula and two-asset portfolio variance, CLT/hypothesis testing/regression, elasticity/shutdown/market structures, and GDP/policy/FX covered IRP.",
+      "description": "Diagram summarizing Domain 1 Quantitative Methods and Economics including Effective Annual Rate, Annuities, Perpetuities, NPV versus IRR, MWR versus TWR, Bayes Formula, two-asset portfolio standard deviation, Central Limit Theorem standard error, Type I and Type II errors, simple linear regression R-squared, own-price elasticity, short-run shutdown below AVC, market structures, GDP expenditure and deflator, neutral monetary rate, fiscal multiplier, and Covered Interest Rate Parity FX forward pricing.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Domain 1: Quantitative Methods & Economics"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "TVM, Probability & Statistical Inference"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "EAR = (1 + r/m)^m - 1 · Perpetuity = PMT / r"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "TWR (Manager Skill) vs MWR (Client Timing) · NPV > IRR"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Bayes: P(E|I) = [P(I|E)/P(I)]*P(E) · Cov = rho*s1*s2"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Port Var = w1^2*s1^2 + w2^2*s2^2 + 2*w1*w2*Cov"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "CLT SE = s / sqrt(n) · Type I (alpha) · Power = 1 - beta"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Simple Regression: b1 = Cov(X,Y)/Var(X) · R^2 = r^2"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Microeconomics, Macroeconomics & FX"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "MR = MC · Short-Run Shutdown: P < AVC · Exit: P < ATC"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Elasticity: |PED|>1 (P up -> TR down) · HHI = Sum(s_i^2)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "GDP = C+I+G+(X-M) · Deflator = (Nom/Real)*100"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Neutral Rate = Trend + Inf · Fiscal Mult = 1/[1-MPC(1-t)]"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "Covered IRP: F(P/B) = S(P/B) * (1 + r_P) / (1 + r_B)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "Higher Interest-Rate Currency Trades at Forward Discount"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Domain 1: Quantitative Methods & Economics"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "TVM, Probability & Statistical Inference"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "EAR = (1 + r/m)^m - 1 · Perpetuity = PMT / r"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "TWR (Manager Skill) vs MWR (Client Timing) · NPV > IRR"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Bayes: P(E|I) = [P(I|E)/P(I)]*P(E) · Cov = rho*s1*s2"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Port Var = w1^2*s1^2 + w2^2*s2^2 + 2*w1*w2*Cov"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "CLT SE = s / sqrt(n) · Type I (alpha) · Power = 1 - beta"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Simple Regression: b1 = Cov(X,Y)/Var(X) · R^2 = r^2"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Microeconomics, Macroeconomics & FX"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "MR = MC · Short-Run Shutdown: P < AVC · Exit: P < ATC"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Elasticity: |PED|>1 (P up -> TR down) · HHI = Sum(s_i^2)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "GDP = C+I+G+(X-M) · Deflator = (Nom/Real)*100"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Neutral Rate = Trend + Inf · Fiscal Mult = 1/[1-MPC(1-t)]"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Covered IRP: F(P/B) = S(P/B) * (1 + r_P) / (1 + r_B)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Higher Interest-Rate Currency Trades at Forward Discount"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Domain 1: Quantitative Methods & Economics — TVM, Portfolio Risk, Inference, Micro & FX Parity",
+        "caption": "Visual blueprint unifying EAR/annuities/perpetuities/NPV/TWR, Bayes formula and two-asset portfolio variance, CLT/hypothesis testing/regression, elasticity/shutdown/market structures, and GDP/policy/FX covered IRP.",
+        "description": "Diagram summarizing Domain 1 Quantitative Methods and Economics including Effective Annual Rate, Annuities, Perpetuities, NPV versus IRR, MWR versus TWR, Bayes Formula, two-asset portfolio standard deviation, Central Limit Theorem standard error, Type I and Type II errors, simple linear regression R-squared, own-price elasticity, short-run shutdown below AVC, market structures, GDP expenditure and deflator, neutral monetary rate, fiscal multiplier, and Covered Interest Rate Parity FX forward pricing.",
+        "orderedLabels": [
+          "Domain 1: Quantitative Methods & Economics",
+          "TVM, Probability & Statistical Inference",
+          "EAR = (1 + r/m)^m - 1 · Perpetuity = PMT / r",
+          "TWR (Manager Skill) vs MWR (Client Timing) · NPV > IRR",
+          "Bayes: P(E|I) = [P(I|E)/P(I)]*P(E) · Cov = rho*s1*s2",
+          "Port Var = w1^2*s1^2 + w2^2*s2^2 + 2*w1*w2*Cov",
+          "CLT SE = s / sqrt(n) · Type I (alpha) · Power = 1 - beta",
+          "Simple Regression: b1 = Cov(X,Y)/Var(X) · R^2 = r^2",
+          "Microeconomics, Macroeconomics & FX",
+          "MR = MC · Short-Run Shutdown: P < AVC · Exit: P < ATC",
+          "Elasticity: |PED|>1 (P up -> TR down) · HHI = Sum(s_i^2)",
+          "GDP = C+I+G+(X-M) · Deflator = (Nom/Real)*100",
+          "Neutral Rate = Trend + Inf · Fiscal Mult = 1/[1-MPC(1-t)]",
+          "Covered IRP: F(P/B) = S(P/B) * (1 + r_P) / (1 + r_B)",
+          "Higher Interest-Rate Currency Trades at Forward Discount"
+        ],
+        "orderedText": "Title: Domain 1: Quantitative Methods & Economics — TVM, Portfolio Risk, Inference, Micro & FX Parity\n\nCaption: Visual blueprint unifying EAR/annuities/perpetuities/NPV/TWR, Bayes formula and two-asset portfolio variance, CLT/hypothesis testing/regression, elasticity/shutdown/market structures, and GDP/policy/FX covered IRP.\n\nDescription: Diagram summarizing Domain 1 Quantitative Methods and Economics including Effective Annual Rate, Annuities, Perpetuities, NPV versus IRR, MWR versus TWR, Bayes Formula, two-asset portfolio standard deviation, Central Limit Theorem standard error, Type I and Type II errors, simple linear regression R-squared, own-price elasticity, short-run shutdown below AVC, market structures, GDP expenditure and deflator, neutral monetary rate, fiscal multiplier, and Covered Interest Rate Parity FX forward pricing.\n\nDiagram labels in source reading order:\n1. Domain 1: Quantitative Methods & Economics\n2. TVM, Probability & Statistical Inference\n3. EAR = (1 + r/m)^m - 1 · Perpetuity = PMT / r\n4. TWR (Manager Skill) vs MWR (Client Timing) · NPV > IRR\n5. Bayes: P(E|I) = [P(I|E)/P(I)]*P(E) · Cov = rho*s1*s2\n6. Port Var = w1^2*s1^2 + w2^2*s2^2 + 2*w1*w2*Cov\n7. CLT SE = s / sqrt(n) · Type I (alpha) · Power = 1 - beta\n8. Simple Regression: b1 = Cov(X,Y)/Var(X) · R^2 = r^2\n9. Microeconomics, Macroeconomics & FX\n10. MR = MC · Short-Run Shutdown: P < AVC · Exit: P < ATC\n11. Elasticity: |PED|>1 (P up -> TR down) · HHI = Sum(s_i^2)\n12. GDP = C+I+G+(X-M) · Deflator = (Nom/Real)*100\n13. Neutral Rate = Trend + Inf · Fiscal Mult = 1/[1-MPC(1-t)]\n14. Covered IRP: F(P/B) = S(P/B) * (1 + r_P) / (1 + r_B)\n15. Higher Interest-Rate Currency Trades at Forward Discount"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "575a9e073ec1237077013eca39c9bcce64c1fe083ef3a262710eed8ff89f4a30",
+        "legacyMetadata": "416005841bf6f8244923456da8745a69f38a73153db895ab57f80430776df352",
+        "nativeVector": "1d371a5eeace27c1cadc83bc2cafd6630926f4c545cb2e68c198d4cfc10c34f7",
+        "orderedLabels": "25d04c6a237a53d215d8ea36798f55d92ece02c19da3eb6619b2cb3ec4575f04",
+        "completeTextAlternative": "ae5c83eb3e801cf3ed49b864b157c2d515ff83a588d7c24f7890ffd831742f87"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cfa-diag-02-fsa-corporate-issuers",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cfa-diag-02-fsa-corporate-issuers@cfa-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/cfa_level_1_foundation_pilot_learning_library.json#diagrams/cfa-diag-02-fsa-corporate-issuers",
+      "title": "Domain 2: Financial Statement Analysis & Corporate Issuers — EPS, Cash Flows, DuPont, Accounting & WACC",
+      "caption": "Visual blueprint unifying revenue recognition, basic/diluted EPS, US GAAP vs. IFRS cash flows, FCFF/FCFE, Cash Conversion Cycle, 5-Factor DuPont ROE, FIFO/LIFO, DTA/DTL, and WACC/ROIC.",
+      "description": "Diagram summarizing Domain 2 Financial Statement Analysis and Corporate Issuers including five-step revenue recognition, Basic and Diluted EPS with Treasury Stock and If-Converted methods, Indirect CFO, FCFF and FCFE, Cash Conversion Cycle DIO plus DSO minus DPO, 3-Factor and 5-Factor DuPont ROE, LIFO reserve adjustments, DDB versus Straight-Line depreciation, Deferred Tax Assets and Liabilities, WACC after-tax debt shield, ROIC versus WACC, and corporate governance.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Domain 2: Financial Statement Analysis & Corporate Issuers"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Statements, Cash Flow & Ratio Drivers"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Basic EPS = (NI - PrefDiv)/WASO · Diluted <= Basic"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "FCFF = CFO + Int(1-t) - FCInv · FCFE = CFO - FCInv + NB"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Cash Conversion Cycle: CCC = DIO + DSO - DPO"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "3-Factor ROE = Net Margin * Asset Turn * Leverage"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "5-Factor: (NI/EBT)*(EBT/EBIT)*(EBIT/Rev)*AT*Lev"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Higher Tax Burden (NI/EBT) = Lower Effective Tax Rate"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "GAAP vs. IFRS Topics & Corporate Finance"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "LIFO (GAAP Only): Rising P -> Higher COGS & CFO"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "FIFO Inv = LIFO Inv + Reserve · RE Adj = Res*(1-t)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Asset CA > TB -> DTL · Liab CA > TB -> DTA"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "WACC = wd*rd*(1-t) + wp*rp + we*re (Market Weights)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "Capital Allocation: Exclude Sunk · Include Cannibalization"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "Value Creation: ROIC > WACC · Independent Board Gov"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Domain 2: Financial Statement Analysis & Corporate Issuers"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Statements, Cash Flow & Ratio Drivers"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Basic EPS = (NI - PrefDiv)/WASO · Diluted <= Basic"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "FCFF = CFO + Int(1-t) - FCInv · FCFE = CFO - FCInv + NB"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Cash Conversion Cycle: CCC = DIO + DSO - DPO"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "3-Factor ROE = Net Margin * Asset Turn * Leverage"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "5-Factor: (NI/EBT)*(EBT/EBIT)*(EBIT/Rev)*AT*Lev"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Higher Tax Burden (NI/EBT) = Lower Effective Tax Rate"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "GAAP vs. IFRS Topics & Corporate Finance"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "LIFO (GAAP Only): Rising P -> Higher COGS & CFO"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "FIFO Inv = LIFO Inv + Reserve · RE Adj = Res*(1-t)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Asset CA > TB -> DTL · Liab CA > TB -> DTA"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "WACC = wd*rd*(1-t) + wp*rp + we*re (Market Weights)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Capital Allocation: Exclude Sunk · Include Cannibalization"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Value Creation: ROIC > WACC · Independent Board Gov"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Domain 2: Financial Statement Analysis & Corporate Issuers — EPS, Cash Flows, DuPont, Accounting & WACC",
+        "caption": "Visual blueprint unifying revenue recognition, basic/diluted EPS, US GAAP vs. IFRS cash flows, FCFF/FCFE, Cash Conversion Cycle, 5-Factor DuPont ROE, FIFO/LIFO, DTA/DTL, and WACC/ROIC.",
+        "description": "Diagram summarizing Domain 2 Financial Statement Analysis and Corporate Issuers including five-step revenue recognition, Basic and Diluted EPS with Treasury Stock and If-Converted methods, Indirect CFO, FCFF and FCFE, Cash Conversion Cycle DIO plus DSO minus DPO, 3-Factor and 5-Factor DuPont ROE, LIFO reserve adjustments, DDB versus Straight-Line depreciation, Deferred Tax Assets and Liabilities, WACC after-tax debt shield, ROIC versus WACC, and corporate governance.",
+        "orderedLabels": [
+          "Domain 2: Financial Statement Analysis & Corporate Issuers",
+          "Statements, Cash Flow & Ratio Drivers",
+          "Basic EPS = (NI - PrefDiv)/WASO · Diluted <= Basic",
+          "FCFF = CFO + Int(1-t) - FCInv · FCFE = CFO - FCInv + NB",
+          "Cash Conversion Cycle: CCC = DIO + DSO - DPO",
+          "3-Factor ROE = Net Margin * Asset Turn * Leverage",
+          "5-Factor: (NI/EBT)*(EBT/EBIT)*(EBIT/Rev)*AT*Lev",
+          "Higher Tax Burden (NI/EBT) = Lower Effective Tax Rate",
+          "GAAP vs. IFRS Topics & Corporate Finance",
+          "LIFO (GAAP Only): Rising P -> Higher COGS & CFO",
+          "FIFO Inv = LIFO Inv + Reserve · RE Adj = Res*(1-t)",
+          "Asset CA > TB -> DTL · Liab CA > TB -> DTA",
+          "WACC = wd*rd*(1-t) + wp*rp + we*re (Market Weights)",
+          "Capital Allocation: Exclude Sunk · Include Cannibalization",
+          "Value Creation: ROIC > WACC · Independent Board Gov"
+        ],
+        "orderedText": "Title: Domain 2: Financial Statement Analysis & Corporate Issuers — EPS, Cash Flows, DuPont, Accounting & WACC\n\nCaption: Visual blueprint unifying revenue recognition, basic/diluted EPS, US GAAP vs. IFRS cash flows, FCFF/FCFE, Cash Conversion Cycle, 5-Factor DuPont ROE, FIFO/LIFO, DTA/DTL, and WACC/ROIC.\n\nDescription: Diagram summarizing Domain 2 Financial Statement Analysis and Corporate Issuers including five-step revenue recognition, Basic and Diluted EPS with Treasury Stock and If-Converted methods, Indirect CFO, FCFF and FCFE, Cash Conversion Cycle DIO plus DSO minus DPO, 3-Factor and 5-Factor DuPont ROE, LIFO reserve adjustments, DDB versus Straight-Line depreciation, Deferred Tax Assets and Liabilities, WACC after-tax debt shield, ROIC versus WACC, and corporate governance.\n\nDiagram labels in source reading order:\n1. Domain 2: Financial Statement Analysis & Corporate Issuers\n2. Statements, Cash Flow & Ratio Drivers\n3. Basic EPS = (NI - PrefDiv)/WASO · Diluted <= Basic\n4. FCFF = CFO + Int(1-t) - FCInv · FCFE = CFO - FCInv + NB\n5. Cash Conversion Cycle: CCC = DIO + DSO - DPO\n6. 3-Factor ROE = Net Margin * Asset Turn * Leverage\n7. 5-Factor: (NI/EBT)*(EBT/EBIT)*(EBIT/Rev)*AT*Lev\n8. Higher Tax Burden (NI/EBT) = Lower Effective Tax Rate\n9. GAAP vs. IFRS Topics & Corporate Finance\n10. LIFO (GAAP Only): Rising P -> Higher COGS & CFO\n11. FIFO Inv = LIFO Inv + Reserve · RE Adj = Res*(1-t)\n12. Asset CA > TB -> DTL · Liab CA > TB -> DTA\n13. WACC = wd*rd*(1-t) + wp*rp + we*re (Market Weights)\n14. Capital Allocation: Exclude Sunk · Include Cannibalization\n15. Value Creation: ROIC > WACC · Independent Board Gov"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "1b5a281ece52365fcb5f48a0a9720c273a6497586ce5176985518686d5b42929",
+        "legacyMetadata": "3c5c1dc5b72a7085e33b40b681de9a7c89b12b51d4783ee01e41711f780676eb",
+        "nativeVector": "37c410a9acf22b89257e509a6decd16bef1d6eb60704604fa672b158cb0c8e0a",
+        "orderedLabels": "afc5d59f3dc53787a2d08681d8e1762342cb77a613d6bca83104ef59613c9eaf",
+        "completeTextAlternative": "d621e33e1119656193f5b1013f5ad3b0fd14055d1a0a207dc62494ab218880a3"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cfa-diag-03-equity-fi-deriv-alt",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cfa-diag-03-equity-fi-deriv-alt@cfa-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/cfa_level_1_foundation_pilot_learning_library.json#diagrams/cfa-diag-03-equity-fi-deriv-alt",
+      "title": "Domain 3: Equity, Fixed Income, Derivatives & Alternatives — Valuation, Duration, Put-Call Parity & Fees",
+      "caption": "Visual blueprint unifying equity indices/EMH/Gordon Growth, bond pricing/spot-forward/duration-convexity/credit loss, forwards/options/Put-Call Parity, and hedge fund 2-and-20/HWM/commodities.",
+      "description": "Diagram covering Domain 3 Equity, Fixed Income, Derivatives, and Alternative Investments including Gordon Growth Model, Enterprise Value, Margin Call Price, bond discount versus premium pricing, implied forward rates, Modified and Effective Duration with Convexity, Credit Expected Loss, forward pricing, Put-Call Parity, hedge fund 2-and-20 with hurdle and high-water mark, REIT cap rate, and commodity backwardation versus contango.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Domain 3: Equity, Fixed Income, Derivatives & Alternatives"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Equity Valuation & Fixed Income Risk"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Gordon Growth: V0 = D1/(r-g) · g = ROE*(1-Payout)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "EV = MCap + Debt + Pref - Cash · Call = P0*(1-IM)/(1-MM)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Bond: Full = Flat + AI · (1+S2)^2 = (1+S1)*(1+f_1y1y)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "%dP = -ModDur*dy + 0.5*Conv*(dy)^2 (EffDur for Calls)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "Horizon < MacDur = Price Risk · Horizon > MacDur = Reinv"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Credit Expected Loss = PD * (1 - Recovery Rate)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Derivatives & Alternative Investments"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#c2410c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Put-Call Parity: C + PV(K) = P + S (No-Arbitrage)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Forward: F0 = [S0 - PV(Ben) + PV(Cost)]*(1+r)^T"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Call Payoff = max(0, ST-K) · Put Payoff = max(0, K-ST)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Hedge 2-and-20: High-Water Mark + Hard vs Soft Hurdle"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "PE J-Curve + Clawback · Real Estate = NOI / Cap Rate"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "Commodities: Backwardation (+Roll) vs Contango (-Roll)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Domain 3: Equity, Fixed Income, Derivatives & Alternatives"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Equity Valuation & Fixed Income Risk"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Gordon Growth: V0 = D1/(r-g) · g = ROE*(1-Payout)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "EV = MCap + Debt + Pref - Cash · Call = P0*(1-IM)/(1-MM)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Bond: Full = Flat + AI · (1+S2)^2 = (1+S1)*(1+f_1y1y)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "%dP = -ModDur*dy + 0.5*Conv*(dy)^2 (EffDur for Calls)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Horizon < MacDur = Price Risk · Horizon > MacDur = Reinv"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Credit Expected Loss = PD * (1 - Recovery Rate)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Derivatives & Alternative Investments"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Put-Call Parity: C + PV(K) = P + S (No-Arbitrage)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Forward: F0 = [S0 - PV(Ben) + PV(Cost)]*(1+r)^T"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Call Payoff = max(0, ST-K) · Put Payoff = max(0, K-ST)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Hedge 2-and-20: High-Water Mark + Hard vs Soft Hurdle"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "PE J-Curve + Clawback · Real Estate = NOI / Cap Rate"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Commodities: Backwardation (+Roll) vs Contango (-Roll)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Domain 3: Equity, Fixed Income, Derivatives & Alternatives — Valuation, Duration, Put-Call Parity & Fees",
+        "caption": "Visual blueprint unifying equity indices/EMH/Gordon Growth, bond pricing/spot-forward/duration-convexity/credit loss, forwards/options/Put-Call Parity, and hedge fund 2-and-20/HWM/commodities.",
+        "description": "Diagram covering Domain 3 Equity, Fixed Income, Derivatives, and Alternative Investments including Gordon Growth Model, Enterprise Value, Margin Call Price, bond discount versus premium pricing, implied forward rates, Modified and Effective Duration with Convexity, Credit Expected Loss, forward pricing, Put-Call Parity, hedge fund 2-and-20 with hurdle and high-water mark, REIT cap rate, and commodity backwardation versus contango.",
+        "orderedLabels": [
+          "Domain 3: Equity, Fixed Income, Derivatives & Alternatives",
+          "Equity Valuation & Fixed Income Risk",
+          "Gordon Growth: V0 = D1/(r-g) · g = ROE*(1-Payout)",
+          "EV = MCap + Debt + Pref - Cash · Call = P0*(1-IM)/(1-MM)",
+          "Bond: Full = Flat + AI · (1+S2)^2 = (1+S1)*(1+f_1y1y)",
+          "%dP = -ModDur*dy + 0.5*Conv*(dy)^2 (EffDur for Calls)",
+          "Horizon < MacDur = Price Risk · Horizon > MacDur = Reinv",
+          "Credit Expected Loss = PD * (1 - Recovery Rate)",
+          "Derivatives & Alternative Investments",
+          "Put-Call Parity: C + PV(K) = P + S (No-Arbitrage)",
+          "Forward: F0 = [S0 - PV(Ben) + PV(Cost)]*(1+r)^T",
+          "Call Payoff = max(0, ST-K) · Put Payoff = max(0, K-ST)",
+          "Hedge 2-and-20: High-Water Mark + Hard vs Soft Hurdle",
+          "PE J-Curve + Clawback · Real Estate = NOI / Cap Rate",
+          "Commodities: Backwardation (+Roll) vs Contango (-Roll)"
+        ],
+        "orderedText": "Title: Domain 3: Equity, Fixed Income, Derivatives & Alternatives — Valuation, Duration, Put-Call Parity & Fees\n\nCaption: Visual blueprint unifying equity indices/EMH/Gordon Growth, bond pricing/spot-forward/duration-convexity/credit loss, forwards/options/Put-Call Parity, and hedge fund 2-and-20/HWM/commodities.\n\nDescription: Diagram covering Domain 3 Equity, Fixed Income, Derivatives, and Alternative Investments including Gordon Growth Model, Enterprise Value, Margin Call Price, bond discount versus premium pricing, implied forward rates, Modified and Effective Duration with Convexity, Credit Expected Loss, forward pricing, Put-Call Parity, hedge fund 2-and-20 with hurdle and high-water mark, REIT cap rate, and commodity backwardation versus contango.\n\nDiagram labels in source reading order:\n1. Domain 3: Equity, Fixed Income, Derivatives & Alternatives\n2. Equity Valuation & Fixed Income Risk\n3. Gordon Growth: V0 = D1/(r-g) · g = ROE*(1-Payout)\n4. EV = MCap + Debt + Pref - Cash · Call = P0*(1-IM)/(1-MM)\n5. Bond: Full = Flat + AI · (1+S2)^2 = (1+S1)*(1+f_1y1y)\n6. %dP = -ModDur*dy + 0.5*Conv*(dy)^2 (EffDur for Calls)\n7. Horizon < MacDur = Price Risk · Horizon > MacDur = Reinv\n8. Credit Expected Loss = PD * (1 - Recovery Rate)\n9. Derivatives & Alternative Investments\n10. Put-Call Parity: C + PV(K) = P + S (No-Arbitrage)\n11. Forward: F0 = [S0 - PV(Ben) + PV(Cost)]*(1+r)^T\n12. Call Payoff = max(0, ST-K) · Put Payoff = max(0, K-ST)\n13. Hedge 2-and-20: High-Water Mark + Hard vs Soft Hurdle\n14. PE J-Curve + Clawback · Real Estate = NOI / Cap Rate\n15. Commodities: Backwardation (+Roll) vs Contango (-Roll)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "02f88d9e74d2fcc2f5c0af10045ae611d8d78731b7951cf4292643ef9352f772",
+        "legacyMetadata": "ed58d1c351cc111e11d21b7b5de2e15386ea8f84ee8a1d07538f0514efb70295",
+        "nativeVector": "0a6621c4ddb8a49125512a7572cabb4ffddf57f78fe24444629aa26528aceff7",
+        "orderedLabels": "711abfb630c35ade64f53b05f2db93c83c47a6c3817854a49d83ae308d51ab85",
+        "completeTextAlternative": "7d09daff66f12e30131f65842029ec861a1129dd29fb6fbf6e122003f957ed8a"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cfa-diag-04-portfolio-ethics-gips",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cfa-diag-04-portfolio-ethics-gips@cfa-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/cfa_level_1_foundation_pilot_learning_library.json#diagrams/cfa-diag-04-portfolio-ethics-gips",
+      "title": "Domain 4: Portfolio Management & Ethical/Professional Standards — MPT, CAPM/SML, IPS, Standards I–VII & GIPS",
+      "caption": "Visual blueprint unifying Utility/CAL/CML, CAPM/SML/Sharpe/Treynor/M2/Jensen Alpha, IPS & Behavioral Finance, CFA Code & Standards I–VII, and firm-wide GIPS compliance.",
+      "description": "Diagram summarizing Domain 4 Portfolio Management and Ethics including Utility equation, Capital Allocation Line and Capital Market Line, CAPM and Security Market Line mispricing, Sharpe, Treynor, M-squared, and Jensen Alpha formulas, IPS RRTTLLU constraints and Ability versus Willingness rule, Cognitive versus Emotional biases, CFA Institute Standards I through VII including Stricter Law, Mosaic Theory, Fair Dealing, Priority of Transactions, CFA adjective usage, and firm-wide GIPS compliance.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Domain 4: Portfolio Management, Ethics & GIPS Standards"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "MPT, CAPM, Performance & IPS"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "CAPM: E(R) = Rf + beta*(Rm - Rf) · Above SML = Buy"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "U = E(R) - 0.5*A*s^2 · CML (sigma) vs SML (beta)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Total Risk: Sharpe & M^2 · Systematic: Treynor & Alpha"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "IPS: RRTTLLU · Take LOWER of Ability vs Willingness"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "Cognitive (Moderate) vs Emotional Biases (Adapt)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "VaR = Minimum Tail Loss + Stress Testing + Fintech"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "CFA Code, Standards I–VII & GIPS"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Std I: Stricter Law · Std II: No MNPI / Mosaic OK"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Std III: Clients First · Fair Dealing · Total-Port Suit"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Std IV/V: Written Consent (All) · Firm Owns Records"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Std VI: Clients (incl Fee-Paying Family) -> Firm -> Self"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "Std VII: \"CFA\" Adjective Only (Never Noun / Superior)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "GIPS: Firm-Wide · All Fee-Paying Discretionary · 5->10y"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Domain 4: Portfolio Management, Ethics & GIPS Standards"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "MPT, CAPM, Performance & IPS"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "CAPM: E(R) = Rf + beta*(Rm - Rf) · Above SML = Buy"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "U = E(R) - 0.5*A*s^2 · CML (sigma) vs SML (beta)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Total Risk: Sharpe & M^2 · Systematic: Treynor & Alpha"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "IPS: RRTTLLU · Take LOWER of Ability vs Willingness"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Cognitive (Moderate) vs Emotional Biases (Adapt)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "VaR = Minimum Tail Loss + Stress Testing + Fintech"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "CFA Code, Standards I–VII & GIPS"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Std I: Stricter Law · Std II: No MNPI / Mosaic OK"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Std III: Clients First · Fair Dealing · Total-Port Suit"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Std IV/V: Written Consent (All) · Firm Owns Records"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Std VI: Clients (incl Fee-Paying Family) -> Firm -> Self"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Std VII: \"CFA\" Adjective Only (Never Noun / Superior)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "GIPS: Firm-Wide · All Fee-Paying Discretionary · 5->10y"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Domain 4: Portfolio Management & Ethical/Professional Standards — MPT, CAPM/SML, IPS, Standards I–VII & GIPS",
+        "caption": "Visual blueprint unifying Utility/CAL/CML, CAPM/SML/Sharpe/Treynor/M2/Jensen Alpha, IPS & Behavioral Finance, CFA Code & Standards I–VII, and firm-wide GIPS compliance.",
+        "description": "Diagram summarizing Domain 4 Portfolio Management and Ethics including Utility equation, Capital Allocation Line and Capital Market Line, CAPM and Security Market Line mispricing, Sharpe, Treynor, M-squared, and Jensen Alpha formulas, IPS RRTTLLU constraints and Ability versus Willingness rule, Cognitive versus Emotional biases, CFA Institute Standards I through VII including Stricter Law, Mosaic Theory, Fair Dealing, Priority of Transactions, CFA adjective usage, and firm-wide GIPS compliance.",
+        "orderedLabels": [
+          "Domain 4: Portfolio Management, Ethics & GIPS Standards",
+          "MPT, CAPM, Performance & IPS",
+          "CAPM: E(R) = Rf + beta*(Rm - Rf) · Above SML = Buy",
+          "U = E(R) - 0.5*A*s^2 · CML (sigma) vs SML (beta)",
+          "Total Risk: Sharpe & M^2 · Systematic: Treynor & Alpha",
+          "IPS: RRTTLLU · Take LOWER of Ability vs Willingness",
+          "Cognitive (Moderate) vs Emotional Biases (Adapt)",
+          "VaR = Minimum Tail Loss + Stress Testing + Fintech",
+          "CFA Code, Standards I–VII & GIPS",
+          "Std I: Stricter Law · Std II: No MNPI / Mosaic OK",
+          "Std III: Clients First · Fair Dealing · Total-Port Suit",
+          "Std IV/V: Written Consent (All) · Firm Owns Records",
+          "Std VI: Clients (incl Fee-Paying Family) -> Firm -> Self",
+          "Std VII: \"CFA\" Adjective Only (Never Noun / Superior)",
+          "GIPS: Firm-Wide · All Fee-Paying Discretionary · 5->10y"
+        ],
+        "orderedText": "Title: Domain 4: Portfolio Management & Ethical/Professional Standards — MPT, CAPM/SML, IPS, Standards I–VII & GIPS\n\nCaption: Visual blueprint unifying Utility/CAL/CML, CAPM/SML/Sharpe/Treynor/M2/Jensen Alpha, IPS & Behavioral Finance, CFA Code & Standards I–VII, and firm-wide GIPS compliance.\n\nDescription: Diagram summarizing Domain 4 Portfolio Management and Ethics including Utility equation, Capital Allocation Line and Capital Market Line, CAPM and Security Market Line mispricing, Sharpe, Treynor, M-squared, and Jensen Alpha formulas, IPS RRTTLLU constraints and Ability versus Willingness rule, Cognitive versus Emotional biases, CFA Institute Standards I through VII including Stricter Law, Mosaic Theory, Fair Dealing, Priority of Transactions, CFA adjective usage, and firm-wide GIPS compliance.\n\nDiagram labels in source reading order:\n1. Domain 4: Portfolio Management, Ethics & GIPS Standards\n2. MPT, CAPM, Performance & IPS\n3. CAPM: E(R) = Rf + beta*(Rm - Rf) · Above SML = Buy\n4. U = E(R) - 0.5*A*s^2 · CML (sigma) vs SML (beta)\n5. Total Risk: Sharpe & M^2 · Systematic: Treynor & Alpha\n6. IPS: RRTTLLU · Take LOWER of Ability vs Willingness\n7. Cognitive (Moderate) vs Emotional Biases (Adapt)\n8. VaR = Minimum Tail Loss + Stress Testing + Fintech\n9. CFA Code, Standards I–VII & GIPS\n10. Std I: Stricter Law · Std II: No MNPI / Mosaic OK\n11. Std III: Clients First · Fair Dealing · Total-Port Suit\n12. Std IV/V: Written Consent (All) · Firm Owns Records\n13. Std VI: Clients (incl Fee-Paying Family) -> Firm -> Self\n14. Std VII: \"CFA\" Adjective Only (Never Noun / Superior)\n15. GIPS: Firm-Wide · All Fee-Paying Discretionary · 5->10y"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "3ef6edc3807a21ffa03751e159c73a9061faecf4d084884ac0ffd05720ddc9f9",
+        "legacyMetadata": "323f96b88dd266d409ec35d5dd66c83c9522bc8736a9b09b36c9c3cf4162a3f9",
+        "nativeVector": "5dca4fe5a523c3f3b7cd815b8189210ef642664625ca2d3c2cd6c2f971acab13",
+        "orderedLabels": "a275b6aed3e63b648651988cdfe4e9f747d9ee92ff55472889f36e59d79c023e",
+        "completeTextAlternative": "db0462b53be1d749629ed8d55fa0d32bff59b4acae1e3ec5a6e026ef334f3aad"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

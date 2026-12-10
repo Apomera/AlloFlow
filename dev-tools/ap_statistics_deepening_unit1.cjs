@@ -88,7 +88,7 @@ const UNIT1_ITEMS = [
     choiceRationales: [
       'Discrete quantitative variables such as item counts also take whole-number values without decimals, so lacking decimals does not make a variable categorical.',
       'Best answer. A variable is categorical when its values serve as labels for groups or locations, even if written with digits, so arithmetic differences and averages are meaningless.',
-      'Categorical variables vary across individuals and are routinely summarized in frequency and relative frequency tables.',
+      'Varying from one individual to the next is what makes something a variable of either type, and categorical variables are routinely summarized in frequency tables, so neither fact makes bin ID categorical.',
       'Quantitative variables can be either discrete (like counts of boxes) or continuous (like pallet mass); continuous measurement is not required.',
     ],
   },
@@ -111,8 +111,8 @@ const UNIT1_ITEMS = [
     choiceRationales: [
       'Best answer. Relative frequency equals category count divided by total count: 64 / 320 = 0.20, or 20% of all weekend checkouts.',
       '0.25 comes from dividing 64 by the remaining 256 checkouts instead of dividing by the full total of 320 checkouts.',
-      '0.35 is the relative frequency for novels (112 / 320 = 0.35), not for audiobooks.',
-      '0.64 treats the raw count of 64 audiobooks as if the total sample size were 100 rather than 320.',
+      '0.35 is the relative frequency for novels (112 / 320 = 0.35), not for audiobooks; reading the wrong row of the table gives a correct proportion for the wrong category.',
+      '0.64 treats the raw count of 64 audiobooks as if it were a percentage of 100 checkouts; a relative frequency must divide the category count by the actual total of 320.',
     ],
     mathCheck: () => {
       const total = 112 + 96 + 64 + 48;
@@ -525,9 +525,9 @@ const UNIT1_ITEMS = [
     rationale: 'Family income is linked to both the explanatory variable (breakfast habits) and the response variable (math grades via tutoring), so it confounds any causal claim about breakfast.',
     choiceRationales: [
       'Math grades are the response variable being explained, whereas family income is an outside variable associated with both breakfast habits and grades.',
-      'In an observational study, investigators do not assign treatments or create randomized experimental blocks.',
+      'In an observational study, investigators do not assign treatments or form blocks; family income is a lurking variable they merely observe, so it cannot act as a design-controlled blocking factor.',
       'Best answer. Family income is linked to both the explanatory variable (breakfast habits) and the response variable (math grades via tutoring), so it confounds any causal claim about breakfast.',
-      'Increasing sample size reduces sampling variability, but it never removes confounding in an observational study.',
+      'Increasing sample size reduces sampling variability, but it never removes confounding in an observational study; a larger sample would still mix the effects of breakfast and family income.',
     ],
   },
 
@@ -550,7 +550,7 @@ const UNIT1_ITEMS = [
       'Stratified sampling still selects a random sample from each stratum rather than measuring every plot (which would be a census).',
       'Best answer. When strata (uphill vs. lowland) are internally homogeneous with respect to the response, sampling within every stratum guarantees representation of both zones and lowers sampling variability.',
       'Visiting only one or a few whole groups is a cost-saving feature of cluster sampling, not stratified sampling (which visits every stratum).',
-      'Sampling design controls representation and sampling variability, not physical instrument calibration or measurement error.',
+      'Sampling design controls which plots are measured and how much estimates vary from sample to sample; it cannot fix a faulty probe, so instrument measurement error remains a separate problem.',
     ],
   },
   {
@@ -594,7 +594,7 @@ const UNIT1_ITEMS = [
       'Best answer. Because dissatisfied members reply at a much higher rate than satisfied members, nonresponse bias pulls the sample satisfaction proportion below the true population satisfaction rate.',
       'Overestimation would occur if unusually happy members responded disproportionately; here, frustrated members dominate the replies, pulling the estimate down.',
       'Even if all members were emailed (avoiding frame undercoverage), severe nonresponse still biases the estimate whenever respondents differ systematically from nonrespondents.',
-      'Nonresponse means the 410 replies systematically misrepresent the 4,590 silent members rather than matching them.',
+      'This mislabels the problem: response bias concerns inaccurate answers from people who do reply, while here the 410 self-selected replies differ systematically from the 4,590 silent members and cannot stand in for them.',
     ],
   },
   {

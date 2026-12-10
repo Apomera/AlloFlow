@@ -44,6 +44,8 @@ function intake(value,{decode}={}){
     setShowSharedHostedActivity:vi.fn(next=>changes.show=next),addToast:vi.fn(),warnLog:vi.fn(),
     // 2026-11-17: the phone fix of 3861f03b38 (11-12) opens the preview pane and records a failed load.
     setWorkspacePane:vi.fn(),setStudentHomeworkLoadFailed:vi.fn(next=>changes.failed=next),
+    // 0a7ad5f051 wrapped the failure toast in t(); missing t threw inside the catch.
+    t:()=>'',
   };
   new Function('env','with(env){'+effect+'}')(env);
   return {env,changes,cleanup:()=>cleanup?.()};

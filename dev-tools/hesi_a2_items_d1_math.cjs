@@ -695,7 +695,7 @@ const HESI_ITEMS_D1 = [
     'Convert `0.08 kilograms (kg)` into `milligrams (mg)`.',
     '`80,000 mg`',
     [
-      '`80 mg` multiplying by `1,000` only once (`grams` instead of `mg`)',
+      '`80 mg` multiplying by `1,000` only once',
       '`8,000 mg` shifting the decimal five places instead of six',
       '`800,000 mg` shifting the decimal seven places right',
     ],

@@ -116,11 +116,14 @@ describe('Info modal accuracy contracts', () => {
       const key = item.id.replace(/[^A-Za-z0-9]+/g, '_');
       const registered = ui.fg[key];
       expect(registered, item.id).toBeTruthy();
-      expect(registered.title, item.id).toBe(item.title);
-      expect(registered.desc, item.id).toBe(item.desc);
+      // A corrected field reads <field>_v2 (see featureGuideFieldKey).
+      const reg = (field) => registered[Array.isArray(item.rekeyed) && item.rekeyed.includes(field) ? field + '_v2' : field];
+      expect(reg('title'), item.id).toBe(item.title);
+      expect(reg('desc'), item.id).toBe(item.desc);
       for (const field of ['inputs', 'steps', 'outputs', 'options']) {
-        item[field].forEach((text, i) => expect(registered[field + '_' + (i + 1)], item.id + '.' + field).toBe(text));
+        item[field].forEach((text, i) => expect(reg(field + '_' + (i + 1)), item.id + '.' + field).toBe(text));
       }
+      if (item.tip) expect(reg('tip'), item.id + '.tip').toBe(item.tip);
     }
     expect(ui.features_list).toBeUndefined();
   });

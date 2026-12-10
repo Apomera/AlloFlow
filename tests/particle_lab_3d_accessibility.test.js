@@ -50,8 +50,10 @@ describe('Particle Lab 3D interaction surface accessibility contract', () => {
     // (it would need fake timers around React), so the guard itself is pinned here; the reject and
     // empty-response fallbacks are covered behaviourally in the render suite.
     expect(source).toContain('var COACH_TIMEOUT_MS = 20000;');
-    expect(source).toContain('await Promise.race([ctx.callGemini(');
-    expect(source).toContain('finally { setIsCoaching(false); }');
+    // 674ad195a5: the call goes through the resolved callGeminiFn (shared AI gate), and the reset skips an unmounted view.
+    expect(source).toContain('await Promise.race([callGeminiFn(');
+    expect(source).toContain('}, COACH_TIMEOUT_MS); })]);');
+    expect(source).toContain('finally { if (mountedRef.current) setIsCoaching(false); }');
   });
 
   it('releases the WebGL context on unmount, and only on unmount', () => {
@@ -522,7 +524,10 @@ describe('STEM Lab Three.js loading — single canonical path (sweep)', () => {
       'particlelab3d', 'raptorhunt', 'roadready', 'solarsystem', 'spacestation', 'weldlab'];
     converted.forEach((slug) => {
       const source = readFileSync(resolve(process.cwd(), 'stem_lab/stem_tool_' + slug + '.js'), 'utf8');
-      expect(source, slug + ' should use the shared loader').toContain('window.StemLab.ensureThree(');
+      // 9b00bff682 (flightsim): the shared loader is read into a local, checked, then called.
+      const usesShared = source.includes('window.StemLab.ensureThree(')
+        || (source.includes('var ensure = window.StemLab && window.StemLab.ensureThree;') && source.includes('loading = ensure({ orbit: false });'));
+      expect(usesShared, slug + ' should use the shared loader').toBe(true);
     });
   }, 60000);
 

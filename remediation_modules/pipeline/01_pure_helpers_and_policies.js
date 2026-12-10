@@ -35,7 +35,7 @@ function _alloParsePreviewMarkdown(text) {
         }
         return rendered;
     };
-    const lines = String(text).replace(/\\n(?![a-zA-Z])/g, '\n').replace(/\r\n?/g, '\n').split('\n');
+    const lines = String(text).replace(/\\n(?![a-z])/g, '\n').replace(/\r\n?/g, '\n').split('\n');
     let html = '';
     const lists = [];
     const closeList = () => {
@@ -535,6 +535,14 @@ function _alloTaggedPdfDeliveryVerdict(result) {
   }
   var ocrLayer = _alloOcrTextLayerVerdict(result);
   if (!ocrLayer.ok) return ocrLayer;
+  // (2026-12-10) Last, so this code means every other check passed: a passage is read aloud in other words than the page prints.
+  if (typesetSummary && typesetSummary.wordingCheckFailed === true) return { ok: false, code: 'wording-unchecked', reason: 'the check that the read-aloud text matches the printed page could not finish' };
+  var wording = typesetSummary && Array.isArray(typesetSummary.wordingDifferences) ? typesetSummary.wordingDifferences : [];
+  if (wording.length) {
+    var wordingTotal = Math.max(wording.length, Number(typesetSummary.wordingDifferenceCount) || 0);
+    return { ok: false, code: 'wording-differs', reason: wordingTotal + (wordingTotal === 1 ? ' passage is' : ' passages are') + ' worded differently from the printed page: '
+      + wording.slice(0, 3).map(function (w) { return w.printed ? (w.page ? 'page ' + w.page + ' ' : '') + 'prints "' + w.printed + '", read aloud as "' + w.spoken + '"' : 'added, printed on no page: "' + w.spoken + '"'; }).join('; ') + (wordingTotal > 3 ? '; and ' + (wordingTotal - 3) + ' more' : '') };
+  }
   return { ok: true, code: 'verified', reason: '' };
 }
 
@@ -981,7 +989,7 @@ var ALLO_INTERACTIVE_OBJECT_PROFILES = {
   'alignment-report': { label: 'Alignment Report', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'audit-report', notes: 'Exports as a standards-alignment report.' },
   'udl-advice': { label: 'UDL Strategies', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'strategy-list', notes: 'Exports as teacher/student strategy guidance depending on toggles.' },
   'fluency-record': { label: 'Fluency Record', status: 'ready', html: 'interactive', canExportHtml: true, canExportIms: true, interactiveHtml: true, tracking: 'none', fallback: 'metrics-report', notes: 'Exports fluency metrics and optional offline audio playback when the recording is present.' },
-  adventure: { label: 'Adventure', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'storybook-export', notes: 'Use the dedicated storybook export until adventure scenes can be packaged as a resource object.' },
+  adventure: { label: 'Adventure', status: 'partial', html: 'snapshot', canExportHtml: true, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'portfolio-snapshot', notes: 'HTML exports a static portfolio of the story and recorded decisions; the adventure itself is not playable offline. An adventure with nothing recorded is left out.' },
   persona: { label: 'Persona Chat', status: 'unsupported', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'live-runtime', fallback: 'transcript-snapshot-needed', notes: 'Live chat needs a model/session runtime; export should use a transcript snapshot once implemented.' },
   'word-sounds': { label: 'Word Sounds Studio', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'activity-worksheet', notes: 'Exports as a printable Word Sounds activity worksheet with student workspace and a teacher-only answer key.' },
   'storyforge-config': { label: 'StoryForge Assignment', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'studio-adapter-needed', notes: 'StoryForge packages need a separate object adapter.' },
@@ -3933,7 +3941,11 @@ var _cleanScannedOcrText = function (s) {
     var prev = i > 0 ? _lines[i - 1] : '';
     var next = i < _lines.length - 1 ? _lines[i + 1] : '';
     var interposedInHyphenSplit = /\p{L}-\s*$/u.test(prev) && /^\s*\p{L}/u.test(next);
-    var isolatedFolio = (i === 0 || prev.trim() === '') && (i === _lines.length - 1 || next.trim() === '');
+    // (2026-12-10) A bare four-digit year standing alone is content (a form's tax year, a report's date), and
+    // in a Vision transcript every paragraph is blank-isolated, so the rule below took it for a page number
+    // and removed it from the ground text with no record (1954 Form 1040 scan lost its "1954").
+    var yearLike = /^\s*(?:1[5-9]\d\d|20\d\d)\s*$/.test(line);
+    var isolatedFolio = !yearLike && (i === 0 || prev.trim() === '') && (i === _lines.length - 1 || next.trim() === '');
     return !(interposedInHyphenSplit || isolatedFolio); // strip only a true folio; keep data values between content
   }).join('\n');
   // 2. rejoin end-of-line/page hyphenation: letter + regular hyphen + whitespace + letter → one word.
@@ -4107,6 +4119,10 @@ var _collapseAdjacentDupes = function (text, refText) {
   // guard. An unusable ref drops to the conservative no-ref mode below.
   if (ref.length < s.replace(/\s+/g, ' ').length * 0.5) ref = '';
   var out = s.replace(/(^|\s)(\S{3,})(\s+)(\2)(?=\s|$)/g, function (m, pre, tok) {
+    // (2026-12-10) A token with no letter or digit is a blank-field rule or a leader ("____________"), not a
+    // word echo. A form prints several in a row on purpose, and the other engine never reads them the same
+    // way, so the reference test always called them echoes (1954 Form 1040 scan: four blanks became two).
+    if (!/[\p{L}\p{N}]/u.test(tok)) return m;
     var t = tok.toLowerCase();
     var legit = ref ? (ref.indexOf(t + ' ' + t) !== -1) : !/[.!?,;:]$/.test(tok);
     if (legit) return m;
@@ -4496,16 +4512,159 @@ var _alloValueEvidence = function (vals) {
 // is never covered. pages: [{ pageNum, text }] (the ground-truth page map).
 var _alloFolioNumbers = function (pages) {
   if (!Array.isArray(pages)) return '';
-  var out = [];
+  var rows = [];
   pages.forEach(function (pg) {
     var num = pg && Number(pg.pageNum);
     if (!Number.isInteger(num) || num < 1) return;
     var w = String((pg && pg.text) || '').trim().split(/\s+/).filter(Boolean)
       .map(function (t) { return t.replace(/^[|(\-\u2013\u2014]+|[|)\-\u2013\u2014.]+$/g, ''); });
-    var edge = w.slice(0, 3).concat(w.length > 3 ? w.slice(-3) : []);
-    if (edge.indexOf(String(num)) !== -1) out.push(String(num));
+    rows.push({ num: num, edge: w.slice(0, 3).concat(w.length > 3 ? w.slice(-3) : []), ends: w.length ? [w[w.length - 1], w[0]] : [] });
+  });
+  // (2026-12-09) The printed number may run a constant step from the physical page: an unnumbered cover prints "10" on
+  // page 11 (Rowe handbook: 10-14 read as changed numbers, PDF withheld). The step needs the page's very last word, or
+  // its very first, to be that number on 60% of the pages (3+), as in the connector's word check; 0 wins a tie.
+  var step = 0, stepEnd = -1;
+  [0, 1].forEach(function (end) {
+    if (stepEnd !== -1) return;
+    var pairs = rows.filter(function (r) { return /^\d{1,4}$/.test(r.ends[end] || ''); }).map(function (r) { return [Number(r.ends[end]), r.num]; });
+    var found = _alloPageNumberStep(pairs, rows.length);
+    if (found) { step = found; stepEnd = end; }
+  });
+  var out = [];
+  rows.forEach(function (r) {
+    if (stepEnd !== -1 && r.ends[stepEnd] === String(r.num + step)) out.push(String(r.num + step));
+    else if (r.edge.indexOf(String(r.num)) !== -1) out.push(String(r.num));
   });
   return out.join(' ');
+};
+// The one step from physical page to printed number that 3+ pages and 60% of them share; 0 when there is none, or when
+// "the same number" is as well supported. pairs: [[printed number, page], ...]; a page counts once for a step.
+var _alloPageNumberStep = function (pairs, pageCount) {
+  var pages = new Map();
+  (pairs || []).forEach(function (p) { var d = p[0] - p[1]; if (!pages.has(d)) pages.set(d, new Set()); pages.get(d).add(p[1]); });
+  var best = 0, bestN = pages.has(0) ? pages.get(0).size : 0;
+  pages.forEach(function (set, d) { if (set.size > bestN) { best = d; bestN = set.size; } });
+  return best !== 0 && bestN >= 3 && bestN >= Math.ceil(pageCount * 0.6) ? best : 0;
+};
+// An email address printed in pageText that neither ownText nor its links (hrefs) carry: that page text is someone else's.
+// (2026-12-09, Rowe handbook's two-column staff list: the word match tied each name to the NEIGHBOUR's address.)
+var _alloForeignEmail = function (pageText, ownText, hrefs) {
+  var re = /[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/g;
+  var found = String(pageText || '').toLowerCase().match(re) || [];
+  if (!found.length) return false;
+  var list = hrefs && typeof hrefs.forEach === 'function' ? Array.from(hrefs) : hrefs ? [hrefs] : [];
+  var own = String(ownText || '') + ' ' + list.map(function (h) { try { return decodeURIComponent(String(h)); } catch (_) { return String(h); } }).join(' ');
+  var mine = own.toLowerCase().replace(/mailto:/g, ' ').match(re) || [];
+  return found.some(function (a) { return mine.indexOf(a) === -1; });
+};
+// (2026-12-09) The structure pass has one ordered list, drawn 1. 2. 3., so a printed "a. b. c." came out renumbered: the
+// letters were lost (Rowe handbook: "b" missing, PDF withheld) and "see item b" pointed nowhere. Sets type (and start) on
+// an <ol> only when the source prints consecutive letters of one case, in order, each right before that item's own
+// opening words. Any item without its letter leaves the list as it is. Edits only the <ol> tags.
+var _alloRestoreListLetters = function (html, srcText) {
+  var out = { html: html, restored: 0 };
+  var s = String(html || '');
+  if (typeof DOMParser === 'undefined' || !/<ol\b/i.test(s)) return out;
+  var clean = function (t) { return String(t || '').normalize('NFKC').replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/[\u2018\u2019\u02BC]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\s+/g, ' ').trim(); };
+  var src = ' ' + clean(srcText) + ' ', low = src.toLowerCase(), doc;
+  if (low.length !== src.length) return out; // offsets must agree
+  try { doc = new DOMParser().parseFromString(s, 'text/html'); } catch (_) { return out; }
+  var ols = Array.prototype.slice.call(doc.querySelectorAll('ol'));
+  var tags = s.match(/<ol\b[^>]*>/gi) || [];
+  if (tags.length !== ols.length) return out; // a tag inside a comment or script: positions would not line up
+  var marks = []; // "a. ", "(a) ", "B) ": the letter and where its item's words start
+  var re = /\s\(?([A-Za-z])[.)] /g, m;
+  while ((m = re.exec(src))) { marks.push({ ch: m[1], at: m.index + m[0].length }); re.lastIndex = m.index + m[0].length - 1; }
+  if (!marks.length) return out;
+  var plan = ols.map(function (ol) {
+    if (ol.hasAttribute('type') || ol.hasAttribute('start') || ol.hasAttribute('reversed') || /list-style|counter/i.test(ol.getAttribute('style') || '')) return null;
+    var items = Array.prototype.filter.call(ol.children, function (x) { return x.tagName === 'LI'; });
+    if (items.length < 2 || items.length > 26 || items.some(function (x) { return x.hasAttribute('value') || /list-style|counter/i.test(x.getAttribute('style') || ''); })) return null;
+    var from = -1, first = '';
+    var all = items.every(function (li, k) {
+      var own = '';
+      for (var c = li.firstChild; c; c = c.nextSibling) {
+        if (c.nodeType === 1 && /^(OL|UL)$/.test(c.tagName)) break;
+        own += c.nodeType === 1 && c.tagName === 'BR' ? ' ' : (c.textContent || '');
+      }
+      own = clean(own).toLowerCase();
+      if (own.length > 40) own = own.slice(0, 40).replace(/\s\S*$/, '');
+      if (own.length < 3) return false;
+      var want = k ? String.fromCharCode(first.charCodeAt(0) + k) : '';
+      var hit = null;
+      for (var q = 0; q < marks.length && !hit; q++) {
+        if (marks[q].at > from && (!want || marks[q].ch === want) && low.substr(marks[q].at, own.length) === own) hit = marks[q];
+      }
+      if (!hit) return false;
+      if (!k) first = hit.ch;
+      from = hit.at;
+      return true;
+    });
+    if (!all) return null;
+    var lower = first >= 'a', n = first.charCodeAt(0) - (lower ? 96 : 64);
+    return ' type="' + (lower ? 'a' : 'A') + '"' + (n > 1 ? ' start="' + n + '"' : '');
+  });
+  var at = 0;
+  var fixed = s.replace(/<ol\b/gi, function (t) { var add = plan[at++]; if (!add) return t; out.restored++; return t + add; });
+  if (out.restored) out.html = fixed;
+  return out;
+};
+// (2026-12-10) What a tagged passage SAYS (its ActualText, all a screen reader reads) against what its page text PRINTS.
+// The word-match link accepts a reworded passage (0.85 agreement, same numbers in any order), and the coverage check only
+// looks for LOST words, so "You are not expected to notify", "by 9:00 am for a 8:55 am start" and an invented sentence came
+// back "ready" (Rowe handbook, errors planted on purpose). Spacing, case, hyphens and punctuation do not count; a decimal
+// point, time or range sign between digits, and $ % signs, do. printed: the page's pieces, in the order they are read.
+// Returns null when they agree, else both versions cut to the part that differs; orderOnly when a right-to-left passage
+// has the same characters in another order (how such lines extract, so it cannot be told from a real change).
+var _alloWordingFlat = function (s) {
+  return String(s || '').normalize('NFKC').toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/_{2,}/g, '').replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/[^\p{L}\p{N}\p{M}$\u20AC\u00A3%]/gu, function (c, i, t) { return /[.,:\/-]/.test(c) && /\p{N}/u.test(t[i - 1] || '') && /\p{N}/u.test(t[i + 1] || '') ? c : ''; })
+    .replace(/[\u0644\u0627\u0623\u0625\u0622]{2,}/g, function (m) { return m.split('').sort().join(''); });
+};
+var _alloWordingDifference = function (spoken, printed, opts) {
+  var o = opts || {}, pieces = Array.isArray(printed) ? printed.map(String) : [String(printed || '')];
+  var p = pieces.join(' ');
+  var forms = [p, pieces.join('')]; // a number or word drawn in two pieces
+  // the list marker ("3.", "b.", a bullet) is tagged apart from the item's words
+  if (o.listItem) forms = forms.concat(forms.map(function (t) { return t.replace(/^\s*\(?(?:\p{N}{1,3}|[A-Za-z]{1,2}|[ivxlcdm]{1,6})[.)]\s+/iu, ''); }));
+  if (o.cell) {
+    // a form's line labels (IRS 1040): "b Taxable interest . . ." said as "Taxable interest", "c" or "3 c 3c" said as "3c"
+    forms = forms.concat(forms.map(function (t) { return t.replace(/^\s*[A-Za-z]\s+(?=\S)/, ''); }));
+    var label = /^(\d{1,3})([a-z]?)$/i.exec(String(spoken || '').trim());
+    if (label) {
+      var parts = p.toLowerCase().split(/[\s.]+/).filter(Boolean), okParts = [label[0].toLowerCase(), label[2].toLowerCase()].concat(label[2] ? [label[1]] : []);
+      if (parts.length && parts.every(function (x) { return okParts.indexOf(x) !== -1; })) return null;
+    }
+  }
+  forms = forms.map(_alloWordingFlat);
+  var says = [spoken].concat(o.alsoSpoken ? [o.alsoSpoken] : []).map(_alloWordingFlat);
+  if (says.some(function (x) { return forms.indexOf(x) !== -1; })) return null;
+  // Cut both to the words around the first and last difference, counted in characters so odd spacing ("bene fi ts") agrees.
+  var flatP = _alloWordingFlat(p), flatS = says[0], i = 0, j = 0;
+  while (i < flatP.length && i < flatS.length && flatP[i] === flatS[i]) i++;
+  while (j < flatP.length - i && j < flatS.length - i && flatP[flatP.length - 1 - j] === flatS[flatS.length - 1 - j]) j++;
+  var cut = function (text) {
+    var w = String(text || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean), n = w.map(function (x) { return _alloWordingFlat(x).length; });
+    var from = 0, to = w.length, c = 0;
+    while (from < w.length && c + n[from] <= i) c += n[from++];
+    c = 0;
+    while (to > from && c + n[to - 1] <= j) c += n[--to];
+    from = Math.max(0, from - 5); to = Math.min(w.length, to + 5);
+    var t = w.slice(from, to).join(' ');
+    // a long stretch differs at both its ends: show both
+    if (t.length > 340) t = t.slice(0, 190).replace(/\s+\S*$/, '') + ' [\u2026] ' + t.slice(-140).replace(/^\S*\s+/, '');
+    return (from > 0 ? '\u2026' : '') + t + (to < w.length ? '\u2026' : '');
+  };
+  var sorted = function (t) { return Array.from(t).sort().join(''); };
+  var rtl = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/.test(String(spoken || ''));
+  return { printed: cut(p), spoken: cut(spoken), orderOnly: rtl && sorted(flatP) === sorted(flatS) };
+};
+// The label a list item draws, for exports that write it themselves: "b" in a lettered <ol>, else the number.
+var _alloOrderedLabel = function (list, n) {
+  var type = (list && list.getAttribute && list.getAttribute('type')) || '';
+  if ((type === 'a' || type === 'A') && n >= 1 && n <= 26) return String.fromCharCode((type === 'a' ? 96 : 64) + n);
+  return String(n);
 };
 
 // (2026-11-07) The page numbers _alloStripPageFurniture took out of the text (one per removed page number or footer),
@@ -7487,16 +7646,16 @@ function _alloRepairSpacesWithCs(pageText, csText) {
   for (var i = 0; i < n; i++) {
     var ch = pageText[i];
     if (ch !== ' ') { out += ch; continue; }
-    // left token tail (<=4 chars, stopping at the previous space)
+    // left token tail (<=4 chars, stopping at the previous space or line break)
     var l = '';
     for (var a = out.length - 1; a >= 0 && l.length < 4; a--) {
-      if (out[a] === ' ') break;
+      if (out[a] === ' ' || out[a] === '\n') break;
       l = out[a] + l;
     }
-    // right token head (<=4 chars, stopping at the next space)
+    // right token head (<=4 chars, stopping at the next space or line break)
     var r = '';
     for (var b = i + 1; b < n && r.length < 4; b++) {
-      if (pageText[b] === ' ') break;
+      if (pageText[b] === ' ' || pageText[b] === '\n') break;
       r += pageText[b];
     }
     if (!l || !r || l.length + r.length < 5) { out += ch; continue; }
@@ -8942,7 +9101,7 @@ function _computeStructuralFidelityNotes(srcText, outHtml, srcCounts) {
         msg: 'Form fields: the source is a fillable form with ' + _srcFields + ' field(s)'
           + (_named > 0 ? ' (' + _named + ' carrying the author\u2019s own field label)' : '')
           + ' but the output has ' + _outFields + ' — the accessible version can be read but not filled in.'
-          + ' Give learners the tagged PDF, or an editable copy, if they need to type answers.'
+          + ' Give learners a fillable PDF (the tagged PDF when one was made, otherwise the original), or an editable copy, if they need to type answers.'
           + (_named > 0 && _named < _srcFields ? ' ' + (_srcFields - _named) + ' field(s) have no label of their own, so a screen reader may not say what goes there; try the form with one first.' : ''),
       });
     }
@@ -8986,6 +9145,50 @@ function _computeStructuralFidelityNotes(srcText, outHtml, srcCounts) {
       });
     }
   }
+  // (#5) Link names this version prints that the original does not. A bare web address given a descriptive
+  // name is a good accessibility edit, but the words are the model's, not the author's ("NASA Jet Propulsion
+  // Laboratory" was not on the page). Disclosed so a person checks them; never a hold. Links only: wording
+  // differences elsewhere on a scan are OCR corrections, which have their own note.
+  try {
+    const _flat = (s) => String(s || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+    const _srcFlat = _flat(_src);
+    if (_srcFlat.length >= 200) {
+      const _addedLinks = [];
+      _out.replace(/<a\b[^>]*\bhref\s*=[^>]*>([\s\S]*?)<\/a\s*>/gi, (m, inner) => {
+        if (/\bclass\s*=\s*["'][^"']*\b(?:sr-only|skip-link)\b/i.test(m.slice(0, m.indexOf('>') + 1))) return m;
+        const text = String(inner).replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+        const words = (text.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []).filter((w) => !_srcFlat.includes(w));
+        if (words.length >= 2) _addedLinks.push({ text: text.slice(0, 120), words: [...new Set(words)].slice(0, 8) });
+        return m;
+      });
+      if (_addedLinks.length) {
+        notes.push({
+          kind: 'addedLinkText', caution: true, added: _addedLinks.slice(0, 10),
+          msg: 'Link names: ' + _addedLinks.length + ' link(s) are named with words the original does not print (for example "'
+            + _addedLinks[0].text + '": ' + _addedLinks[0].words.join(', ') + '). This usually happens when a bare web address is given a descriptive name. Check that the added words are right.',
+        });
+      }
+      // (#6) Table captions whose wording the original does not print: a title
+      // the model wrote for a table that had none ("Item 2: wages and income tax withheld, by employer" on the
+      // 1954 Form 1040; a visible one on the current Form 1040). A caption taken from the page's own heading or
+      // printed title matches the source and is left alone. Screen-reader-only captions count: they are read out.
+      const _addedCaptions = [], _placeholder = /^data table(?: \d+)?$/i;
+      _out.replace(/<caption\b[^>]*>([\s\S]*?)<\/caption\s*>/gi, (m, inner) => {
+        const text = String(inner).replace(/<[^>]+>/g, ' ').replace(/&amp;/gi, '&').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+        const wordCount = (text.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []).length;
+        // "Data table 1" is AlloFlow's own placeholder: the name check already asks for a real caption there.
+        if (wordCount >= 2 && !_placeholder.test(text) && !_srcFlat.includes(_flat(text))) _addedCaptions.push(text.slice(0, 120));
+        return m;
+      });
+      if (_addedCaptions.length) {
+        notes.push({
+          kind: 'addedCaptionText', caution: true, added: _addedCaptions.slice(0, 10),
+          msg: 'Table captions: ' + _addedCaptions.length + ' table caption(s) use wording the original does not print (for example "'
+            + _addedCaptions[0] + '"). This happens when a table with no printed title is given a written one. Check that each describes its table correctly.',
+        });
+      }
+    }
+  } catch (_) {}
   // (#2) AI refusal / meta-text leaked into the shipped output.
   const _ref = _detectRefusalText(_out);
   if (_ref) {
@@ -9039,6 +9242,41 @@ function _alloRemediationOutcome(r, opts) {
 //               checkers, incomplete AI verification, placement/OCR notes, remaining violations).
 //   'ready'   — every verifier completed clean at/above target with no fidelity concerns.
 // PURE + deterministic (unit-tested); the view renders it as a visible strip, never tooltip-only.
+// (2026-12-10) The three layout probes the audit frame runs on a finished page (reflow at 320px, text cut off
+// under WCAG text spacing, 24px targets) were read only to word fix requests. A failure that outlived the fix
+// loop reached neither the verdict nor any report, so nobody was told (keyless pilot: none shipped, but none
+// would have been reported). This turns the probe object into a status, one row per probe and one sentence
+// for a reader. Pure. 'not-run' when the audit or its probes are missing, were skipped, or are incomplete.
+function _alloLayoutCheckSummary(axeAudit) {
+  var w = (axeAudit && typeof axeAudit === 'object') ? axeAudit.wcag22LayoutChecks : null;
+  if (!w || typeof w !== 'object') return { status: 'not-run', reason: 'no-layout-checks', failed: [], rows: [], line: null };
+  if (w.skipped !== false) return { status: 'not-run', reason: String(w.reason || 'skipped').slice(0, 40), failed: [], rows: [], line: null };
+  var num = function (v) { return (typeof v === 'number' && isFinite(v) && v > 0) ? Math.round(v) : 0; };
+  var state = function (o) { return (o && o.passed === true) ? true : (o && o.passed === false) ? false : null; };
+  var over = num(w.reflow320 && w.reflow320.overflowPx);
+  var clipped = num(w.textSpacing && w.textSpacing.clippedCount) || 1;
+  var small = num(w.targetSize && w.targetSize.undersizedCount) || 1;
+  var rows = [
+    { key: 'reflow', criterion: '1.4.10', name: 'Reflow at a 320px width', passed: state(w.reflow320),
+      detail: state(w.reflow320) === false ? 'scrolls sideways: ' + over + 'px too wide' : 'no sideways scrolling' },
+    { key: 'textSpacing', criterion: '1.4.12', name: 'Text spacing', passed: state(w.textSpacing),
+      detail: state(w.textSpacing) === false ? clipped + ' element' + (clipped === 1 ? ' cuts' : 's cut') + ' off text when letter and line spacing are increased' : 'no text cut off when letter and line spacing are increased' },
+    { key: 'targetSize', criterion: '2.5.8', name: 'Target size', passed: state(w.targetSize),
+      detail: state(w.targetSize) === false ? small + ' button' + (small === 1 ? ' or link is' : 's or links are') + ' smaller than 24 by 24 pixels' : 'no button or link smaller than 24 by 24 pixels' }
+  ];
+  var failed = rows.filter(function (row) { return row.passed === false; });
+  if (!failed.length && rows.some(function (row) { return row.passed === null; })) return { status: 'not-run', reason: 'incomplete-result', failed: [], rows: [], line: null };
+  var said = { reflow: 'it scrolls sideways at a 320px width (' + over + 'px too wide)', textSpacing: rows[1].detail, targetSize: rows[2].detail };
+  return {
+    status: failed.length ? 'failed' : 'passed',
+    failed: failed.map(function (row) { return row.key; }),
+    rows: rows,
+    line: failed.length
+      ? 'the finished page failed ' + (failed.length === 1 ? 'a layout check' : failed.length + ' layout checks') + ': '
+        + failed.map(function (row) { return said[row.key]; }).join('; ') + ' — open it at phone width or 400% zoom to see'
+      : null
+  };
+}
 function _alloDistributionVerdict(r, opts) {
   if (!r) return null;
   var target = (opts && typeof opts.targetScore === 'number') ? opts.targetScore : PIPELINE_DEFAULTS.targetScore;
@@ -9144,10 +9382,16 @@ function _alloDistributionVerdict(r, opts) {
   if (score != null && score < target) cautions.push('the score (' + score + ') is below your target of ' + target + (_eaGap || (_checkersClean ? ' — automated checks are clean; the remaining gap is AI-rubric judgment' : '')));
   if (vio != null && vio > 0) cautions.push(vio + ' automated (axe) violation' + (vio === 1 ? '' : 's') + ' remain' + (vio === 1 ? 's' : ''));
   if (eaFails != null && eaFails > 0) cautions.push('the second checker (Equal Access) still reports ' + eaFails + ' rule failure' + (eaFails === 1 ? '' : 's'));
+  // (2026-12-10) A layout probe that still fails on the finished page is named, so the reviewer is told.
+  // Guarded because several tests evaluate this function on its own, without the helper beside it.
+  var _layoutChecks = (typeof _alloLayoutCheckSummary === 'function') ? _alloLayoutCheckSummary(r.axeAudit) : null;
+  if (_layoutChecks && _layoutChecks.line) cautions.push(_layoutChecks.line);
   if (kinds.placement) cautions.push('some source content is present but out of reading order (gathered in the "Preserved source content" box)');
   if (kinds.sourceReadingOrderRegrouped) cautions.push('the passages are arranged in a different order from the source, but each one reads in its original order (usual when a two-column form is regrouped by section) — skim the order once');
   if (kinds.links) cautions.push('some hyperlinks from the source may have been dropped — check the Diff');
   // (2026-10-25) "hand out the tagged PDF" was said even when none was made, and "learners" read oddly on family forms.
+  if (kinds.addedLinkText) cautions.push('some links are named with words the original does not print — check that the added words are right');
+  if (kinds.addedCaptionText) cautions.push('some table captions use wording the original does not print — check that each describes its table correctly');
   if (kinds.formFields) cautions.push('the source was a fillable form and this HTML version cannot be typed into — anyone who needs to fill it in should use a fillable PDF');
   if (kinds.ocrVisionAlignment) cautions.push('some words the scan\'s text recognition misread were corrected from a second reading — spot-check them against the original');
   if (kinds.imageNotReproduced) cautions.push('a picture could not be taken from the page and a written description stands in — check it against the original');

@@ -1658,11 +1658,12 @@ describe('Optics visual lab and calculators — controls say what they are and w
     return renderTool('opticsLab', { opticsLab: state });
   }
 
+  // 7a763f7390 gave these buttons type="button", which renders first.
   it('every Open/Hide toggle is named by its own title and reports whether it is expanded', () => {
     expect(SRC_KEYS.length).toBe(152);
     for (const open of [false, true]) {
       const html = viz(open);
-      const buttons = [...html.matchAll(/<button id="opviz-b-(vizShow[A-Za-z0-9]+)" aria-labelledby="([^"]*)" aria-expanded="(true|false)"/g)];
+      const buttons = [...html.matchAll(/<button type="button" id="opviz-b-(vizShow[A-Za-z0-9]+)" aria-labelledby="([^"]*)" aria-expanded="(true|false)"/g)];
       expect(buttons.length, `toggles rendered (open=${open})`).toBe(152);
       for (const [, key, labelledby, expanded] of buttons) {
         expect(labelledby, key).toBe(`opviz-b-${key} opviz-t-${key}`);
@@ -1677,11 +1678,11 @@ describe('Optics visual lab and calculators — controls say what they are and w
     resetStemLab();
     loadTool('stem_lab/stem_tool_optics.js', 'opticsLab');
     const calcs = renderTool('opticsLab', { opticsLab: { mode: 'calcs', calcSubTool: 'tir' } });
-    const nav = [...calcs.matchAll(/<button aria-pressed="(true|false)" title="/g)].map((m) => m[1]);
+    const nav = [...calcs.matchAll(/<button type="button" aria-pressed="(true|false)" title="/g)].map((m) => m[1]);
     expect(nav.length).toBe(14);
     expect(nav.filter((v) => v === 'true').length).toBe(1);
     const lens = viz(false).length && renderTool('opticsLab', { opticsLab: { mode: 'viz', vizShowLens: true, vizLensType: 'diverging' } });
-    const pressed = [...lens.matchAll(/<button aria-pressed="(true|false)"[^>]*>(converging|diverging)</g)].map((m) => m[2] + '=' + m[1]);
+    const pressed = [...lens.matchAll(/<button type="button" aria-pressed="(true|false)"[^>]*>(converging|diverging)</g)].map((m) => m[2] + '=' + m[1]);
     expect(pressed).toEqual(['converging=false', 'diverging=true']);
   }, RENDER_TIMEOUT);
 });

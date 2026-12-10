@@ -128,6 +128,128 @@
     }
   ],
   "findings": [],
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "ap-japanese-language-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "",
+    "itemCount": 300,
+    "units": {
+      "declaredCount": 6,
+      "representedCount": 6,
+      "missing": [],
+      "itemsPerUnit": {
+        "ap-ja-u1": 50,
+        "ap-ja-u2": 50,
+        "ap-ja-u3": 50,
+        "ap-ja-u4": 50,
+        "ap-ja-u5": 50,
+        "ap-ja-u6": 50
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 36,
+      "representedCount": 36,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 36,
+      "minItemsPerDeclaredTopic": 8,
+      "medianItemsPerDeclaredTopic": 8,
+      "itemsPerTopic": {
+        "1.1": 9,
+        "1.2": 8,
+        "1.3": 8,
+        "1.4": 8,
+        "1.5": 9,
+        "1.6": 8,
+        "2.1": 9,
+        "2.2": 8,
+        "2.3": 8,
+        "2.4": 8,
+        "2.5": 9,
+        "2.6": 8,
+        "3.1": 9,
+        "3.2": 8,
+        "3.3": 8,
+        "3.4": 8,
+        "3.5": 9,
+        "3.6": 8,
+        "4.1": 9,
+        "4.2": 8,
+        "4.3": 8,
+        "4.4": 8,
+        "4.5": 9,
+        "4.6": 8,
+        "5.1": 8,
+        "5.2": 8,
+        "5.3": 8,
+        "5.4": 9,
+        "5.5": 9,
+        "5.6": 8,
+        "6.1": 8,
+        "6.2": 8,
+        "6.3": 8,
+        "6.4": 9,
+        "6.5": 9,
+        "6.6": 8
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 300,
+      "counts": {
+        "0": 75,
+        "1": 75,
+        "2": 75,
+        "3": 75
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 300,
+      "keyCycleSharePercent": 15.1,
+      "keyLongestSharePercent": 54.7,
+      "keyLongerByQuarterSharePercent": 3,
+      "distractorRationaleCount": 900,
+      "distinctDistractorRationaleCount": 900,
+      "repeatedDistractorRationaleSharePercent": 0.1,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 6,
+      "sections": 24,
+      "knowledgeChecks": 24,
+      "flashcards": 24,
+      "memoryAids": 6,
+      "diagrams": 6,
+      "diagramPlacements": 6,
+      "glossaryTerms": 30,
+      "constructedResponseWorkshops": 4,
+      "topicDiagnosticRoutes": 24,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 10,
+      "spacedReviewPlans": 6,
+      "sourceCatalog": 6
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 6,
+      "sectionCount": 24,
+      "sectionsPerChapter": 4
+    },
+    "crossReferences": {
+      "checked": 1059,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
   "deploymentParity": [
     {
       "asset": "pack",
@@ -140,8 +262,8 @@
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "4f348228c087517f1d9984a28c47e7d8518735ea2895c3770b5cc823d0f0af4f",
-      "deploySha256": "4f348228c087517f1d9984a28c47e7d8518735ea2895c3770b5cc823d0f0af4f"
+      "sourceSha256": "89bf1560b4858fee2d48587691c784b4195bd2fc506f69d980086aa484dc9ceb",
+      "deploySha256": "89bf1560b4858fee2d48587691c784b4195bd2fc506f69d980086aa484dc9ceb"
     }
   ],
   "assets": {
@@ -152,8 +274,8 @@
     },
     "library": {
       "path": "test_prep/ap_japanese_language_foundation_pilot_learning_library.json",
-      "sha256": "4f348228c087517f1d9984a28c47e7d8518735ea2895c3770b5cc823d0f0af4f",
-      "bytes": 544042
+      "sha256": "89bf1560b4858fee2d48587691c784b4195bd2fc506f69d980086aa484dc9ceb",
+      "bytes": 563113
     }
   }
 }

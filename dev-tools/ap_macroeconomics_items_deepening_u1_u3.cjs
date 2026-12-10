@@ -556,11 +556,11 @@ const MACRO_DEEPENING_U1_U3 = [
   {
     unit: 2, topicId: '2.6', practiceId: 'SK3', cognitiveProcess: 'calculate', difficulty: 'foundational',
     prompt: 'In Year 3, an economy records Nominal GDP of $2,760 billion and Real GDP (in Year-1 base dollars) of $2,400 billion. What is the Year-3 GDP Deflator?',
-    answer: '115 (indicating a 15 percent cumulative price-level rise since the base year).',
+    answer: '115.',
     distractors: [
-      '87 (indicating a 13 percent cumulative price-level drop since the base year).',
-      '136 (indicating a 36 percent cumulative price-level rise since the base year).',
-      '1150 (multiplying the nominal-to-real ratio by 1,000 instead of 100).',
+      '87.',
+      '136.',
+      '1150.',
     ],
     rationale: 'GDP Deflator = (Nominal GDP / Real GDP) × 100 = (2,760 / 2,400) × 100 = 1.15 × 100 = 115, showing aggregate domestic prices are 15% above the base-year index of 100.',
     wrongReasons: [

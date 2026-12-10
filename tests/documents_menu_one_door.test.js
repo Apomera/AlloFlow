@@ -73,12 +73,14 @@ describe('one Documents menu, opened from any trigger', () => {
   });
 });
 
-describe('pure Documents menu (Document Builder + direct export formats, no Student QR clutter)', () => {
-  it('shows Document Builder, Print & PDF, Digital Formats, and LMS Integration directly without Student QR', () => {
+describe('pure Documents menu (Document Builder + direct export formats + one Share entry, no Student QR clutter)', () => {
+  it('shows Document Builder, Print & PDF, Digital Formats, and LMS Integration directly, with one Share with students entry', () => {
     const openExportPreview = vi.fn();
     mount(TEACHER, { showExportMenu: true, openExportPreview });
     expect(row('export_pdf')).not.toBeNull();
-    expect(row('homework_qr')).toBeNull();
+    // 12-09 (owner-approved): one "Share with students" entry; the link length stays in its own dialog, not here.
+    expect(dialog().querySelectorAll('[data-help-key="homework_qr"]')).toHaveLength(1);
+    expect(row('homework_qr').textContent).toContain('export_menu.share_with_students');
     expect(dialog().querySelector('#homework-qr-expiry')).toBeNull();
     expect(more()).toBeNull();
     for (const key of [...FORMAT_ROWS, 'export_ims']) expect(row(key), key).not.toBeNull();
@@ -237,6 +239,10 @@ describe('the finished-resource bar has a Documents button', () => {
     expect(line).toContain(`<span className="hidden lg:inline">{t('header.nav_documents') || 'Documents'}</span>`);
     expect(at).toBeGreaterThan(anti.indexOf('data-annotate-toggle'));
     const maximize = anti.indexOf("t('common.maximize_view')", at);
-    expect(maximize - at, 'right before Maximize').toBeLessThan(1200);
+    expect(maximize - at, 'right before Maximize').toBeLessThan(1400);
+    // 21b28ef641 lengthened the Maximize gate (Lesson Map clause + comment), so pin adjacency directly:
+    // the only button between the Documents toggle and the Maximize label is Maximize itself.
+    const between = anti.slice(anti.indexOf('</button>', at), maximize);
+    expect((between.match(/<button\b/g) || []).length, 'no other control between Documents and Maximize').toBe(1);
   });
 });

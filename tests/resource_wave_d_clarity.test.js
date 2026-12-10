@@ -9,6 +9,7 @@ import { resolve } from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 let React, ReactDOMClient, act;
@@ -445,11 +446,11 @@ describe('Wave D: Fullscreen Reading Settings (Games & 3D Concept Map) and 100% 
     // 4-way mirror parity for help_strings.js
     const sha = (p) => crypto.createHash('sha256').update(readFileSync(resolve(process.cwd(), p))).digest('hex');
     const rootHash = sha('help_strings.js');
-    for (const mirror of [
+    for (const mirror of presentCopies([
       'desktop/web-app/public/help_strings.js',
       'desktop/web-app/build/help_strings.js',
       'desktop/app-build/help_strings.js',
-    ]) {
+    ])) {
       expect(sha(mirror), mirror).toBe(rootHash);
     }
   });

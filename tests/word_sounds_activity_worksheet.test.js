@@ -434,7 +434,12 @@ describe('2. Monochrome CSS & Packets Maker wiring invariants', () => {
     const printWs = doc.getElementById('print-worksheet');
 
     expect(printCards.nextElementSibling).toBe(presentExport);
-    expect(symbolRunner.nextElementSibling).toBe(printWs);
+    // 2026-12-10: the card buttons and the Quick Naming link stay on show; the worksheet now leads the row of the fold under them
+    // (#paper-more, "More to print and download"), still inside #paper.
+    expect(presentExport.nextElementSibling).toBe(symbolRunner);
+    expect(symbolRunner.nextElementSibling).toBeNull();
+    expect(printWs.previousElementSibling).toBeNull();
+    expect(printWs.closest('#paper > details#paper-more .paper-row')).not.toBeNull();
     expect(printWs.closest('#paper')).not.toBeNull();
     expect(printWs.getAttribute('type')).toBe('button');
     expect(printWs.hidden).toBe(true);

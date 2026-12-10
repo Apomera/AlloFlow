@@ -26,8 +26,8 @@ module.exports = [
     rationale: 'Retrospective voting rewards or punishes incumbents based on their recent track record in office, while prospective voting evaluates competing candidates based on their future platforms and expected policy direction.',
     choiceRationales: [
       'Voters of any age can weigh either past performance or future policy promises when casting a ballot.',
-      'Both voting models describe decision criteria used across primary, midterm, and presidential elections.',
-      'Blind straight-ticket loyalty reflects party-line voting rather than retrospective evaluation of recent incumbent performance.',
+      'Neither model is tied to a type of election; retrospective and prospective voting describe how a voter judges candidates, by past record or by future promises, in any primary or general election.',
+      'Straight-ticket voting regardless of results is party loyalty, not retrospective judgment, which weighs an incumbent\'s actual record; and no law bars prospective voters from joining a party.',
       'Retrospective voting rewards or punishes incumbents based on their recent track record in office, while prospective voting evaluates competing candidates based on their future platforms and expected policy direction.'
     ]
   },
@@ -50,9 +50,9 @@ module.exports = [
     answerIndex: 1,
     rationale: 'Across American constitutional history, the Fifteenth, Nineteenth, Twenty-Fourth, and Twenty-Sixth Amendments progressively widened suffrage by prohibiting states and the federal government from denying ballots based on race, sex, poll taxes, or ages eighteen to twenty.',
     choiceRationales: [
-      'States continue to administer voter registration and elections within federal constitutional and statutory limits.',
+      'None of these amendments moved election administration to federal courts; states still run registration and elections, but the amendments forbid them to deny the vote on the listed grounds.',
       'Across American constitutional history, the Fifteenth, Nineteenth, Twenty-Fourth, and Twenty-Sixth Amendments progressively widened suffrage by prohibiting states and the federal government from denying ballots based on race, sex, poll taxes, or ages eighteen to twenty.',
-      'The Seventeenth Amendment actually moved in the opposite direction—expanding direct popular election to U.S. senators.',
+      'House members have been elected directly by the people since 1789, and no amendment changed that; the related Seventeenth Amendment moved the other way, giving voters direct election of senators.',
       'The Voting Rights Act outlawed discriminatory literacy and civics tests rather than mandating a national voting exam.'
     ]
   },
@@ -77,7 +77,7 @@ module.exports = [
     answerIndex: 2,
     rationale: 'Turnout consistently rises with age, education, and residential stability and surges in high-salience presidential elections compared with lower-visibility midterm contests, reflecting both demographic and structural participation barriers.',
     choiceRationales: [
-      'A 23-point age gap and a 15-point presidential-to-midterm drop demonstrate strong demographic and election-type effects.',
+      'The data show large effects: a 23-point gap between voters 65 and older and those 18 to 29, and a turnout drop of about 15 points from the presidential year to the midterm.',
       'The data clearly show the opposite—a 15-point drop in the midterm election relative to the presidential election.',
       'Turnout consistently rises with age, education, and residential stability and surges in high-salience presidential elections compared with lower-visibility midterm contests, reflecting both demographic and structural participation barriers.',
       'Under the Twenty-Sixth Amendment, all eligible citizens aged 18 and older have full voting rights in midterm as well as presidential elections.'
@@ -102,8 +102,8 @@ module.exports = [
     answerIndex: 3,
     rationale: 'Because voter-registration deadlines and single-day weekday voting raise the time and administrative costs of voting, reforms like automatic registration and extended early voting aim to reduce structural barriers to turnout.',
     choiceRationales: [
-      'Registration deadlines and early voting govern ballot access rather than executive or legislative term limits.',
-      'Campaign-finance jurisprudence under the First Amendment does not determine state registration deadlines.',
+      'Registration deadlines and early voting days control how easy it is to vote, not how long officials serve; term limits do not change the time and paperwork costs a voter faces.',
+      'Court rulings on independent campaign spending shape how groups spend money in elections; they do not set registration deadlines or early voting periods, which are state election rules.',
       'Electoral College allocation rules affect how statewide votes convert into electors, not how citizens register or cast ballots early.',
       'Because voter-registration deadlines and single-day weekday voting raise the time and administrative costs of voting, reforms like automatic registration and extended early voting aim to reduce structural barriers to turnout.'
     ]
@@ -130,8 +130,8 @@ module.exports = [
     rationale: 'As linkage institutions, political parties channel public preferences into government by recruiting candidates, structuring voter choices with recognizable policy labels, mobilizing voters, and coordinating lawmakers inside legislatures.',
     choiceRationales: [
       'As linkage institutions, political parties channel public preferences into government by recruiting candidates, structuring voter choices with recognizable policy labels, mobilizing voters, and coordinating lawmakers inside legislatures.',
-      'Issuing binding constitutional rulings is exclusively a function of the federal judiciary, not political parties.',
-      'Tax collection and regulatory enforcement belong to career bureaucratic agencies rather than party committees.',
+      'Only courts issue binding rulings on what the Constitution means; parties link citizens to government by recruiting candidates, offering platforms, mobilizing voters and organizing lawmakers.',
+      'Taxes are collected by the IRS and environmental rules are enforced by agencies such as the EPA; parties do not run government programs but connect voters to the officials who oversee them.',
       'Interest groups and news media operate alongside political parties as independent linkage institutions protected by the First Amendment.'
     ]
   },
@@ -154,10 +154,10 @@ module.exports = [
     answerIndex: 1,
     rationale: 'Echoing Madison\'s extended-republic logic, catch-all American political parties must assemble broad geographic and demographic coalitions to win elections, compelling narrower factions to bargain and temper extreme demands.',
     choiceRationales: [
-      'Citizens retain full First Amendment rights to form interest groups and contribute within legal limits.',
+      'Parties have no legal power to stop citizens from forming groups or donating; the First Amendment protects both, and the moderating effect comes from parties needing broad coalitions to win.',
       'Echoing Madison\'s extended-republic logic, catch-all American political parties must assemble broad geographic and demographic coalitions to win elections, compelling narrower factions to bargain and temper extreme demands.',
       'The Constitution does not mention political parties at all, and Federalist No. 10 warned against factions rather than mandating two parties.',
-      'Party affiliation is voluntary; parties cannot expel voters from a state or strip voting rights.'
+      'Party membership is voluntary, and parties cannot remove anyone from a state or take away the vote; parties temper factions because they need broad coalitions to win national majorities.'
     ]
   },
 
@@ -182,7 +182,7 @@ module.exports = [
     rationale: 'When primary voters rather than party leaders select nominees, candidates rely less on party machines for nomination and instead build personal brands, independent fundraising networks, and direct appeals to primary electorates.',
     choiceRationales: [
       'Direct primaries actually expanded candidate reliance on media advertising and individual fundraising rather than banning them.',
-      'Voters—not state governors—choose party nominees in direct primary elections.',
+      'In a direct primary the party\'s own voters choose its nominee by ballot; governors gain no power to pick nominees, and that shift away from insiders is exactly what weakened party bosses.',
       'When primary voters rather than party leaders select nominees, candidates rely less on party machines for nomination and instead build personal brands, independent fundraising networks, and direct appeals to primary electorates.',
       'Primaries choose each party\'s nominee, who then competes against rival nominees in the November general election.'
     ]
@@ -207,8 +207,8 @@ module.exports = [
     rationale: 'A party realignment occurs when major demographic or regional blocs durably switch party allegiances, transforming the coalitional foundations and ideological focus of the two major parties.',
     choiceRationales: [
       'Judicial incorporation applies Bill of Rights protections to states and has nothing to do with voters switching party coalitions.',
-      'A pocket veto is a presidential legislative action rather than a shift in voter coalitions.',
-      'Patronage involves awarding government jobs for political support, not large-scale demographic shifts in voter loyalties.',
+      'A pocket veto is a bill dying unsigned because Congress adjourned within ten days of sending it to the president; it has nothing to do with voter rolls or with voter blocs durably switching parties.',
+      'Patronage is handing government jobs to political supporters; the scenario describes whole voter groups switching parties for good over two elections, which reshapes coalitions rather than staffing.',
       'A party realignment occurs when major demographic or regional blocs durably switch party allegiances, transforming the coalitional foundations and ideological focus of the two major parties.'
     ]
   },
@@ -258,10 +258,10 @@ module.exports = [
     answerIndex: 1,
     rationale: 'Even without winning office, third parties shape politics by spotlighting overlooked issues (such as deficit reduction or labor reform), incentivizing major parties to co-opt their agenda, and affecting close general-election margins.',
     choiceRationales: [
-      'The House Rules Committee is controlled by the House majority party, not third-party leaders.',
+      'The House Rules Committee is run by the majority party, and third parties hold no veto there; their real influence is pushing issues the major parties later adopt and affecting close races.',
       'Even without winning office, third parties shape politics by spotlighting overlooked issues (such as deficit reduction or labor reform), incentivizing major parties to co-opt their agenda, and affecting close general-election margins.',
-      'Senate seats are won only through statewide popular elections, never through ballot-access signature counts.',
-      'Only the president nominates federal judges, subject to Senate confirmation.'
+      'Signatures only get a candidate onto the ballot; a Senate seat still has to be won in a statewide election, which is why third parties rarely win and work through issues and spoiler effects instead.',
+      'Federal district judges are nominated by the president and confirmed by the Senate; no party appoints judges, and third parties hold almost no seats in either branch involved.'
     ]
   },
 
@@ -285,8 +285,8 @@ module.exports = [
     answerIndex: 2,
     rationale: 'When a group pursues a non-excludable collective good, rational individuals can enjoy the benefit without joining ("free riding"), forcing mass organizations to provide selective material or solidary incentives, whereas small industry groups have high per-firm stakes that motivate participation.',
     choiceRationales: [
-      'Public-interest groups regularly collect voluntary dues and grassroots donations under First Amendment associational rights.',
-      'Trade associations actively lobby Congress and file technical comments during executive agency rulemaking.',
+      'No law stops public-interest groups from collecting dues or small gifts; their problem is that people enjoy clean air whether or not they pay, so many choose to free ride instead of joining.',
+      'Trade associations lobby Congress and comment on agency rules all the time; their edge is that a few firms with large stakes each have strong reason to pay, so free riding is less tempting.',
       'When a group pursues a non-excludable collective good, rational individuals can enjoy the benefit without joining ("free riding"), forcing mass organizations to provide selective material or solidary incentives, whereas small industry groups have high per-firm stakes that motivate participation.',
       'Interest groups do not run candidates for the Electoral College; they seek to influence policymakers directly and indirectly.'
     ]
@@ -311,7 +311,7 @@ module.exports = [
     rationale: 'Smith\'s warning against trade cartels capturing state regulations foreshadows modern political-science concerns about unequal lobbying clout, where well-resourced, concentrated economic groups shape policy more easily than diffuse consumer publics.',
     choiceRationales: [
       'Smith warned precisely that business groups actively seek favorable public rules, not that they abstain from politics.',
-      'Smith\'s economic argument addressed market competition and regulatory capture rather than abolishing judicial review.',
+      'Smith\'s warning concerns merchants seeking rules that favor their trade over the public; it says nothing about courts, and ending judicial review would not limit lobbying by concentrated interests.',
       'Concentrated business and industry groups typically outspend diffuse consumer groups because each firm has a much larger financial stake.',
       'Smith\'s warning against trade cartels capturing state regulations foreshadows modern political-science concerns about unequal lobbying clout, where well-resourced, concentrated economic groups shape policy more easily than diffuse consumer publics.'
     ]
@@ -362,10 +362,10 @@ module.exports = [
     answerIndex: 1,
     rationale: 'Unlike narrow, stable iron triangles, issue networks are fluid, open webs of competing interest groups, legislators, bureaucrats, journalists, and policy specialists who converge on a complex policy debate and shift as issues evolve.',
     choiceRationales: [
-      'The presence of competing hospitals, insurers, patient groups, and researchers demonstrates pluralistic contention, not dictatorship.',
+      'The scenario names hospitals, insurers, patient groups, staff and analysts all debating, so many competing voices took part; nothing about a passing coalition around one bill suggests one-party rule.',
       'Unlike narrow, stable iron triangles, issue networks are fluid, open webs of competing interest groups, legislators, bureaucrats, journalists, and policy specialists who converge on a complex policy debate and shift as issues evolve.',
-      'The group debated statutory health-care reimbursement rules rather than amending the Constitution.',
-      'The prompt states the law passed after intense debate rather than being blocked by a filibuster.'
+      'The coalition argued over reimbursement rules in a statute and amended nothing; constitutional amendments need the Article V process, and this cluster only shaped ordinary legislation before disbanding.',
+      'The bill passed after intense debate, so nothing blocked it; a filibuster is a Senate delaying tactic used by senators, not a coalition of outside groups, experts and staff that forms around one issue.'
     ]
   },
 
@@ -389,7 +389,7 @@ module.exports = [
     answerIndex: 2,
     rationale: 'Because almost all states allocate electors winner-take-all, additional votes in strongly Democratic or Republican states rarely change electoral outcomes, steering campaigns to focus time and advertising heavily on closely divided swing states.',
     choiceRationales: [
-      'Candidates may campaign freely in every state regardless of population size.',
+      'No federal law limits where nominees campaign; candidates skip large safe states like California because winner-take-all electors make extra votes there count for little, not because of a population rule.',
       'All fifty states hold primaries or caucuses during the nomination season; the swing-state focus arises from general-election Electoral College incentives.',
       'Because almost all states allocate electors winner-take-all, additional votes in strongly Democratic or Republican states rarely change electoral outcomes, steering campaigns to focus time and advertising heavily on closely divided swing states.',
       'Every state counts its popular votes to determine its slate of electors; safe states simply have predictable winner-take-all outcomes.'
@@ -416,7 +416,7 @@ module.exports = [
     choiceRationales: [
       'All U.S. primaries are restricted to eligible U.S. citizen voters, and ordinary registered voters—not just members of Congress—participate in closed primaries.',
       'Both open and closed primaries award convention delegates to select party nominees for the general election.',
-      'Primaries precede national nominating conventions and the November general election on a four-year presidential cycle.',
+      'Presidential primaries are held before the party conventions and the November election in a four-year cycle; the real difference is who may vote, unaffiliated voters or party members only.',
       'Closed primaries limit participation to registered party voters, giving ideological party bases stronger sway over nominations, whereas open primaries allow unaffiliated voters (and sometimes crossover voters) to participate, which can broaden candidate appeal.'
     ]
   },
@@ -443,7 +443,7 @@ module.exports = [
     choiceRationales: [
       'Both chambers display incumbency advantages, but House seats are frequently safer partisan districts where incumbents face less visible challengers, whereas statewide Senate contests draw prominent, well-funded opponents and sharper media scrutiny.',
       'House members must win reelection every two years and face primary and general challengers rather than automatic retention.',
-      'Senate candidates routinely raise substantial contributions from PACs and nationwide individual donors.',
+      'Senate candidates may and do raise money from PACs and from donors in other states; their lower reelection rate comes from statewide races drawing stronger, better-funded challengers than many House districts.',
       'House members serve two-year terms and face every midterm election, while senators serve staggered six-year terms.'
     ]
   },
@@ -493,10 +493,10 @@ module.exports = [
     answerIndex: 2,
     rationale: 'Modern campaigns rely heavily on paid strategists, voter-file analytics, and tailored digital outreach across prolonged election cycles, dramatically raising campaign costs and shifting operations toward candidate-centered teams.',
     choiceRationales: [
-      'Professionalized, multi-platform campaigns have driven election spending sharply upward rather than eliminating fundraising needs.',
-      'Paid consultants and candidate committees—alongside outside Super PACs—often overshadow traditional local party committees.',
+      'Consultants, voter data and nonstop digital ads have made campaigns far more expensive, not cheaper, so candidates now spend more of their time raising money than they did before.',
+      'Messages now come mainly from candidate teams, paid consultants and outside groups such as Super PACs; local party committees play a smaller role than before campaigns became candidate-centered.',
       'Modern campaigns rely heavily on paid strategists, voter-file analytics, and tailored digital outreach across prolonged election cycles, dramatically raising campaign costs and shifting operations toward candidate-centered teams.',
-      'Debates and rallies continue alongside digital microtargeting, and polls never legally replace elections.'
+      'Debates and rallies still happen alongside digital ads, and online polls bind no one; only elections choose officeholders, so polls are tools for campaigns, not a substitute for voting.'
     ]
   },
   {
@@ -519,8 +519,8 @@ module.exports = [
     rationale: 'Microtargeting combines voter files, demographic attributes, and digital platforms to deliver customized policy messages to specific voter subgroups rather than relying solely on broad one-size-fits-all broadcasts.',
     choiceRationales: [
       'The franking privilege covers official constituent mailings by sitting members of Congress, not targeted paid digital campaign advertisements.',
-      'Closed caucuses are party nomination meetings, unrelated to tailored digital ad delivery.',
-      'Apportionment allocates House seats among states after the census rather than customizing online campaign ads.',
+      'A caucus is a party meeting that picks nominees or delegates; the campaign here sends different online ads to different voter groups based on their data, which is not a nomination step at all.',
+      'Apportionment divides House seats among states after the census, and redistricting draws district lines; neither involves a campaign tailoring online ads to retirees and college towns.',
       'Microtargeting combines voter files, demographic attributes, and digital platforms to deliver customized policy messages to specific voter subgroups rather than relying solely on broad one-size-fits-all broadcasts.'
     ]
   },
@@ -573,7 +573,7 @@ module.exports = [
       'The $5,000 limit applies to traditional PAC direct contributions to a candidate per election, not independent Super PAC expenditures.',
       'Post-Citizens United doctrine permits independent-expenditure-only committees (Super PACs) to raise and spend unlimited sums advocating for or against candidates so long as they disclose donors as required and do not coordinate directly with campaigns.',
       'Neither federal campaign-finance law nor the repealed Fairness Doctrine requires transferring campaign funds to an opponent.',
-      'Citizens United specifically invalidated that pre-election broadcast restriction on independent corporate and union speech.'
+      'That pre-election ban on independent corporate and union ads is the very rule Citizens United struck down; independent committees may now name candidates in ads right up to Election Day.'
     ]
   },
 
@@ -597,10 +597,10 @@ module.exports = [
     answerIndex: 2,
     rationale: 'Horse-race journalism treats elections like sporting contests—focusing heavily on who is ahead, fundraising scores, and gaffes—which captures attention but often crowds out substantive coverage of policy proposals and qualifications.',
     choiceRationales: [
-      'Horse-race coverage emphasizes polling and tactical momentum rather than deep policy or legislative analysis.',
-      'Far from restricting poll reporting, horse-race journalism centers heavily on frequent poll standings.',
+      'Horse-race coverage does the opposite, centering on polls, momentum and who is ahead; detailed policy analysis is what it tends to crowd out, leaving voters less informed on governing plans.',
+      'No rule stops outlets from reporting poll margins before the election; horse-race journalism is built around constant poll standings, which is why it is compared to a race.',
       'Horse-race journalism treats elections like sporting contests—focusing heavily on who is ahead, fundraising scores, and gaffes—which captures attention but often crowds out substantive coverage of policy proposals and qualifications.',
-      'Horse-race reporting focuses on competitive momentum and front-runner narratives rather than endorsing trailing candidates.'
+      'No rule makes journalists endorse anyone; horse-race coverage tracks who leads and who trails, often feeding the front-runner\'s momentum story rather than helping the candidate who is behind.'
     ]
   },
   {
@@ -622,8 +622,8 @@ module.exports = [
     answerIndex: 3,
     rationale: 'By uncovering institutional failures (the watchdog role) and focusing sustained public attention on them (agenda setting), news media link citizen awareness directly to legislative oversight and policymaking.',
     choiceRationales: [
-      'Confirming federal judges is solely a Senate responsibility, not a media function.',
-      'State legislatures or redistricting commissions—not newspapers—draw congressional district lines.',
+      'Reporters do not vote on anything; only the Senate confirms federal judges, and the scenario shows the press exposing a problem that pushed Congress to hold hearings and voters to care.',
+      'Newspapers cannot draw district lines; state legislatures or commissions do that, and the scenario shows news coverage raising an issue\'s priority and prompting congressional oversight hearings.',
       'Only authorized government agencies can issue binding safety regulations and penalties; reporters expose problems and spur official action.',
       'By uncovering institutional failures (the watchdog role) and focusing sustained public attention on them (agenda setting), news media link citizen awareness directly to legislative oversight and policymaking.'
     ]
@@ -652,7 +652,7 @@ module.exports = [
       'High-choice digital and cable media expand access and voices, but they also enable ideologically oriented programming and algorithmic echo chambers that encourage selective exposure and deepen partisan polarization.',
       'The era of shared nightly broadcasts on three networks has been fragmented rather than strengthened by cable and social media.',
       'Modern cable and digital outlets feature more—not less—ideologically oriented commentary, especially after the end of the broadcast Fairness Doctrine.',
-      'Digital platforms have dramatically accelerated the speed of political news cycles and grassroots fundraising.'
+      'Digital platforms make news and fundraising appeals spread faster, not slower, with alerts and donation links reaching voters within minutes; that speed and choice also feed selective exposure.'
     ]
   },
   {

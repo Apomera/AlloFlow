@@ -51,6 +51,8 @@ function makeContext() {
  * External script tags are intentionally inert, so this harness cannot make a
  * network request.
  */
+const FRAME_B64 = 'UlVOVElNRV9GUkFNRQ==';
+
 function bootCoach(options = {}) {
   const bridgeOrigin = options.bridgeOrigin || 'https://alloflow.example';
   const bridgeToken = 'runtime-test-token';
@@ -101,7 +103,8 @@ function bootCoach(options = {}) {
   });
   Object.defineProperty(window.HTMLCanvasElement.prototype, 'toDataURL', {
     configurable: true,
-    value: () => 'data:image/jpeg;base64,RUNTIME_FRAME'
+    // 674ad195a5 only keeps real base64 snapshots (isSafeSnapshotDataUrl), so the fake frame is the base64 of RUNTIME_FRAME.
+    value: () => 'data:image/jpeg;base64,' + FRAME_B64
   });
   const downloads = [];
   Object.defineProperty(window.HTMLAnchorElement.prototype, 'click', {
@@ -419,7 +422,7 @@ describe('IT Coach bridge destination consent', () => {
 
     expect(coach.confirm).not.toHaveBeenCalled();
     expect(coach.opener.postMessage).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'allostudio-coach-request', imageBase64: 'RUNTIME_FRAME' }),
+      expect.objectContaining({ type: 'allostudio-coach-request', imageBase64: FRAME_B64 }),
       'https://alloflow-cdn.pages.dev'
     );
   });
@@ -437,7 +440,7 @@ describe('IT Coach bridge destination consent', () => {
 
     expect(coach.confirm).not.toHaveBeenCalled();
     expect(coach.opener.postMessage).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'allostudio-coach-request', imageBase64: 'RUNTIME_FRAME' }),
+      expect.objectContaining({ type: 'allostudio-coach-request', imageBase64: FRAME_B64 }),
       'https://alloflow-cdn.pages.dev'
     );
   });
@@ -459,13 +462,15 @@ describe('IT Coach bridge destination consent', () => {
     expect(confirm).toHaveBeenCalledTimes(1);
     expect(confirm.mock.calls[0][0]).toContain('https://canvas-school.example');
     expect(coach.opener.postMessage).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'allostudio-coach-request', imageBase64: 'RUNTIME_FRAME' }),
+      expect.objectContaining({ type: 'allostudio-coach-request', imageBase64: FRAME_B64 }),
       'https://canvas-school.example'
     );
   });
 
   it('sends nothing and stays disconnected after destination consent is declined', async () => {
-    const confirm = vi.fn(() => false);
+    // fec534c0da treats a confirm() that returns in under 25 ms as a suppressed dialog and shows an
+    // in-page one instead; this user reads the real dialog before declining.
+    const confirm = vi.fn(() => { const until = Date.now() + 30; while (Date.now() < until) { /* reading */ } return false; });
     const coach = bootCoach({
       bridge: true,
       bridgeOrigin: 'https://unrecognised-opener.example',
@@ -480,6 +485,7 @@ describe('IT Coach bridge destination consent', () => {
       expect.objectContaining({ type: 'allostudio-coach-request' }),
       expect.any(String)
     );
+    expect(coach.document.querySelector('[role="alertdialog"]')).toBeNull();
     expect(coach.status.textContent).toMatch(/nothing was sent/i);
     expect(coach.document.getElementById('beFields').disabled).toBe(false);
     expect(coach.document.getElementById('postureBadge').textContent).toMatch(/learner/i);
@@ -744,7 +750,12 @@ describe('IT Coach guided walkthrough', () => {
       'turn-on-captions-step-1.png',
       'turn-on-captions.html'
     ]);
-    expect(coach.window.URL.createObjectURL).toHaveBeenCalledTimes(1);
+    // 674ad195a5: the step image is saved as a Blob decoded from the snapshot (dataUrlToBlob), then the HTML export.
+    expect(coach.window.URL.createObjectURL).toHaveBeenCalledTimes(2);
+    const [[stepBlob], [htmlBlob]] = coach.window.URL.createObjectURL.mock.calls;
+    expect(stepBlob.type).toBe('image/jpeg');
+    expect(stepBlob.size).toBe('RUNTIME_FRAME'.length);
+    expect(htmlBlob.type).toBe('text/html;charset=utf-8');
   });
 
   it('waits for a meaningful screen change before asking for the next guided step', async () => {
@@ -884,7 +895,7 @@ describe('IT Coach support enhancements', () => {
     expect(coach.generateText).toHaveBeenCalledTimes(1);
     const prompt = coach.generateText.mock.calls[0][0];
     expect(prompt).toContain('Turn on captions'); expect(prompt).toContain('Open the settings menu.');
-    expect(prompt).toContain('not a current screenshot'); expect(prompt).not.toContain('RUNTIME_FRAME');
+    expect(prompt).toContain('not a current screenshot'); expect(prompt).not.toContain(FRAME_B64);
     expect(coach.analyzeImage).toHaveBeenCalledTimes(1);
     expect(coach.document.getElementById('coachChatLog').textContent).toContain('Use the settings menu.');
     expect(coach.document.getElementById('coachChatStatus').textContent).toMatch(/no web sources.*unverified/i);

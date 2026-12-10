@@ -186,7 +186,7 @@ describe('#6-ext — per-round recompute carries numeric + structural warnings (
     expect(r.fidelityNotes.some((n) => n.kind === 'tables')).toBe(true);
   });
   it('wiring: the host REPLACES recomputable kinds and carries run-scoped kinds forward', () => {
-    expect(dp).toContain('const _RECOMPUTABLE_FIDELITY_KINDS = { links: 1, tables: 1, tablesFlattened: 1, refusal: 1, placement: 1, numeric: 1 };');
+    expect(dp).toContain('const _RECOMPUTABLE_FIDELITY_KINDS = { links: 1, tables: 1, tablesFlattened: 1, refusal: 1, placement: 1, numeric: 1, addedLinkText: 1, addedCaptionText: 1 };');
     expect(dp).toContain('recomputableFidelityKinds: _RECOMPUTABLE_FIDELITY_KINDS,');
     // #6-full (2026-07-16): the replace-recomputable/carry-run-scoped merge moved VERBATIM into
     // the canonical reducer (which uses the module constant directly); the host delegates.

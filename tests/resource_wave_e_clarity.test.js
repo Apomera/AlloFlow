@@ -9,6 +9,7 @@ import { resolve } from 'node:path';
 import vm from 'node:vm';
 import axe from 'axe-core';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 let React, ReactDOMClient, act;
@@ -517,7 +518,7 @@ describe('Wave E: Launch Pad clarity, Aa Reading Settings, Listen/Stop, high-con
 
     // Source CSS includes .theme-contrast .lp-root h1 fix & plain Whisper/Kokoro titles
     const lpSrc = readFileSync(resolve(process.cwd(), 'view_launch_pad_source.jsx'), 'utf8');
-    expect(lpSrc).toContain('.theme-contrast .lp-root h1');
+    expect(lpSrc).toMatch(/:is\(\.theme-contrast,\[data-reading-theme="highContrast"\]\) \.lp-root h1 \{ background: none !important;[^}]*color: #ffff00 !important;[^}]*-webkit-text-fill-color: #ffff00 !important;/);
     expect(lpSrc).toContain('Offline voice typing (Whisper)');
     expect(lpSrc).toContain('Natural read-aloud voice (Kokoro)');
 
@@ -552,7 +553,7 @@ describe('Wave E: Help Mode completeness & 4-way mirror parity', () => {
   it('keeps all 9 Wave E deliverables byte-identical across root, public, build, and app-build mirrors', () => {
     for (const file of WAVE_E_DELIVERABLES) {
       const rootBytes = readFileSync(resolve(process.cwd(), file), 'utf8');
-      for (const prefix of ['desktop/web-app/public/', 'desktop/web-app/build/', 'desktop/app-build/']) {
+      for (const prefix of presentCopies(['desktop/web-app/public/', 'desktop/web-app/build/', 'desktop/app-build/'])) {
         expect(readFileSync(resolve(process.cwd(), prefix + file), 'utf8'), prefix + file).toBe(rootBytes);
       }
     }

@@ -51,9 +51,9 @@ describe('Wave 53 — Literacy CBM Structured Form Data & Live Tap-to-Score Engi
 
     const ran = PC.getLiteracyCbmFormData({ kind: 'RAN', grade: 'K', form: 'A', banks });
     expect(ran.timeLimitS).toBeNull();
-    expect(ran.ranType).toBe('colors');
+    expect(ran.ranType).toBe('pictures');
     expect(ran.items).toHaveLength(50);
-    expect(ran.items[0]).toMatchObject({ index: 0, label: 'red', category: 'colors' });
+    expect(ran.items[0]).toMatchObject({ index: 0, label: 'fish', category: 'pictures' });
     expect(ran.practiceItems).toHaveLength(5);
 
     const orfK = PC.getLiteracyCbmFormData({ kind: 'ORF', grade: 'K', form: 'A', banks });

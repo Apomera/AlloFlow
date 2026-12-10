@@ -696,7 +696,7 @@
     if (sum.teachNext) {
       var info = sum.teachNext.info;
       nextBox.appendChild(el('h3', '', 'Suggested next step: Level ' + info.level + ' — ' + info.name));
-      nextBox.appendChild(el('p', '', info.description + ' Recommended Word Sounds activities: ' + info.activityNames.join(', ') + '.'));
+      nextBox.appendChild(el('p', '', info.description + ' Recommended phonics and sound activities: ' + info.activityNames.join(', ') + '.'));
       var link = $('sc-make-practice');
       // 2026-12-07: a level that names a help mode (level 7: Dynamic practice) opens the maker with it chosen.
       if (link) link.href = 'packets-make.html#activities=' + encodeURIComponent(info.activities.join(',')) + (info.helpMode === 'dynamic' ? '&help=dynamic' : '');
@@ -905,7 +905,7 @@
     if (!reopen || typeof reopen.readSoundCheck !== 'function' || !verify) return;
     var res = reopen.readSoundCheck(bytes, { verify: verify });
     if (!res.ok) {
-      if ($('sc-setup-said')) $('sc-setup-said').textContent = res.why || 'That file was not made with Adaptive Sound Skills Check.';
+      if ($('sc-setup-said')) $('sc-setup-said').textContent = res.why || 'That file was not made with Sound Skills Check.';
       return;
     }
     var sc = Object.assign({}, res.soundCheck, res.learner ? { learner: res.learner } : {});
@@ -1323,7 +1323,7 @@
       }
       if (sum.teachNext && sum.teachNext.info) {
         var info = sum.teachNext.info;
-        lines.push('Suggested next step: Level ' + info.level + ' \u2014 ' + info.name + '. Recommended Word Sounds activities: ' + info.activityNames.join(', ') + '.');
+        lines.push('Suggested next step: Level ' + info.level + ' \u2014 ' + info.name + '. Recommended phonics and sound activities: ' + info.activityNames.join(', ') + '.');
       } else {
         lines.push('Suggested next step: All checked levels were solid and quick.');
       }
@@ -1335,7 +1335,7 @@
         });
         if (scFamLines.length) lines = lines.concat([''], scFamLines);
       }
-      lines.push('Informal classroom progress check generated offline without AI.');
+      lines.push('Informal classroom progress check, made offline on this device.');
       return lines.join('\n');
     }
     function mountScScoreCopy() {
@@ -1442,7 +1442,7 @@
         var focusNotes = [];
         if (sum.teachNext && sum.teachNext.info) {
           var info = sum.teachNext.info;
-          focusNotes.push('Suggested next step: Level ' + info.level + ' \u2014 ' + info.name + '. Recommended Word Sounds activities: ' + info.activityNames.join(', ') + '.');
+          focusNotes.push('Suggested next step: Level ' + info.level + ' \u2014 ' + info.name + '. Recommended phonics and sound activities: ' + info.activityNames.join(', ') + '.');
         } else {
           focusNotes.push('All checked sound levels were solid and quick. Continue with decoding, spelling, or reading practice.');
         }
@@ -1467,7 +1467,7 @@
           }],
           summary: { students: 1, files: 1, dateRange: todayIso },
           notesPrompt: true,
-          credits: ['Informal classroom progress check generated offline without AI.'],
+          credits: ['Informal classroom progress check, made offline on this device.'],
         };
       }
       function openScInResults() {

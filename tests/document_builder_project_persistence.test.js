@@ -13,6 +13,8 @@ class TestFileReader {
 
 const makeLoadDeps = (overrides = {}) => ({
   setStudentProjectSettings: vi.fn(),
+  // 3886848bbf: a load always sets (or clears) the student nickname, so the host supplies this setter.
+  setStudentNickname: vi.fn(),
   setHistory: vi.fn(),
   hydrateHistory: (items) => items.map((item) => ({ ...item, hydrated: true })),
   restoreBuilderDraft: vi.fn(),
@@ -120,7 +122,8 @@ describe('Document Builder project draft loading', () => {
     MiscHandlers.handleLoadProject({ target: { files: [{ contents }] } }, deps);
 
     await vi.waitFor(() => {
-      expect(onProjectLoadComplete).toHaveBeenCalledWith({ success: false });
+      // 21b28ef641: a failed lifecycle now carries the message the teacher saw (t() returns the key here).
+      expect(onProjectLoadComplete).toHaveBeenCalledWith({ success: false, error: 'errors.project_file_load_failed' });
     });
     expect(deps.warnLog).toHaveBeenCalled();
   });

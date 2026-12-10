@@ -626,8 +626,8 @@ const NHA_CBCS_ITEMS_D3_D4 = [
   {
     unit: 3, topicId: '3.4', practiceId: 'cbcs-p3-coding-medical-necessity', difficulty: 'medium', cognitiveProcess: 'apply',
     prompt: 'A surgeon performs two separate unrelated procedures in one operative session with allowances of $1,100 and $500. Sequencing highest RVU first and appending modifier -51 to the second yields what total allowance?',
-    answer: '$1,350.00 (100% + 50%)',
-    distractors: ['$1,600.00 (100% + 100%)', '$1,050.00 (reversed sequence)', '$800.00 (50% of both)'],
+    answer: '$1,350.00',
+    distractors: ['$1,600.00', '$1,050.00', '$800.00'],
     rationale: 'Under multiple-procedure reduction (-51), the highest-valued procedure pays 100% ($1,100) and each subsequent procedure pays 50% ($500 x 0.50 = $250), totaling $1,100 + $250 = $1,350.00.',
     wrongReasons: [
       'Paying $1,600.00 fails to apply the mandatory 50% multiple-procedure reduction to the secondary non-add-on surgical procedure.',

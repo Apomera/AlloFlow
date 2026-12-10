@@ -71,8 +71,8 @@ const WAVE7_U1_U2_ITEMS = [
     rationale: 'Limited government restricts official power through constitutional boundaries and independent courts, while republicanism ensures representative accountability through regular elections; suspending both destroys constitutional restraint.',
     distractorRationales: [
       'Elite democracy favors filtered representation by experienced leaders, not the abolition of elections and constitutional review.',
-      'Confederal sovereignty describes loose alliances of sovereign states rather than safeguards against indefinite election suspension.',
-      'Unitary administration concerns vertical consolidation of regional governments rather than checks on emergency legislative abuse.',
+      'Confederal sovereignty describes a loose league of independent states; it does not address a statute that cancels elections and blocks the courts, which attacks the core checks on government power.',
+      'How police departments are organized is a question of administrative structure; the statute\'s real problem is that it removes elections and judicial review, which keep officials accountable and limited.',
     ],
   }),
   mkItem({
@@ -212,17 +212,17 @@ const WAVE7_U1_U2_ITEMS = [
     practiceId: 'C3',
     skillId: '3.C',
     cognitiveProcess: 'Verify Article V constitutional amendment thresholds quantitatively',
-    prompt: 'Under Article V of the U.S. Constitution, proposing a constitutional amendment through Congress requires a two-thirds vote in both chambers (at least 290 of 435 House members and 67 of 100 Senators) followed by ratification by three-fourths of the states (38 of 50). What principle does this two-stage supermajority uphold?',
+    prompt: 'Under Article V of the U.S. Constitution, proposing a constitutional amendment through Congress requires a two-thirds vote in both chambers (two-thirds of the members present and voting, with a quorum present) followed by ratification by three-fourths of the states (38 of 50). What principle does this two-stage supermajority uphold?',
     choices: [
       'Federalism and broad national consensus before altering supreme law.',
       'Simple majoritarianism allowing narrow partisan coalitions to rewrite rights.',
       'Executive supremacy enabling presidents to veto constitutional amendments.',
       'Judicial activism empowering five Supreme Court justices to amend Article I.',
     ],
-    rationale: 'Requiring 2/3 of both chambers (290/435 House and 67/100 Senate) to propose and 3/4 of the states (38/50) to ratify ensures that constitutional change reflects durable national and state-level consensus rather than transient simple majorities.',
+    rationale: 'Requiring two-thirds of both chambers (two-thirds of the members present and voting, with a quorum present) to propose and three-fourths of the states (38 of 50) to ratify ensures that constitutional change reflects durable national and state-level consensus rather than transient simple majorities.',
     distractorRationales: [
-      'Simple majoritarianism requires only 50 percent plus one, far below Article V double-supermajority barriers.',
-      'Presidents have no formal veto role in the Article V constitutional amendment process.',
+      'Simple majority rule needs only half plus one, but Article V demands two-thirds of both chambers and three-fourths of the states, so it is designed to block narrow partisan majorities.',
+      'Presidents have no formal role in Article V; amendments proposed by Congress go straight to the states for ratification without any presidential signature or veto.',
       'Supreme Court justices interpret the Constitution through judicial review but hold no power to amend its text.',
     ],
     mathCheck: () => {
@@ -333,7 +333,7 @@ const WAVE7_U1_U2_ITEMS = [
     distractorRationales: [
       'Executive privilege and Full Faith and Credit do not classify the vertical division of taxing, licensing, and currency powers.',
       'This scrambles the order: taxing and courts are concurrent (not solely reserved), and licensing is reserved (not enumerated to Congress).',
-      'Block grants and interstate compacts are policy instruments rather than the three constitutional power categories.',
+      'Block grants are federal funding tools and interstate compacts are agreements between states; neither names how the Constitution divides shared, state-only and Congress-only powers.',
     ],
   }),
   mkItem({
@@ -373,7 +373,7 @@ const WAVE7_U1_U2_ITEMS = [
     ],
     rationale: 'In United States v. Lopez (1995), the Court rejected an attenuated "costs of crime" chain linking non-economic local conduct to interstate commerce, holding that allowing such reasoning would convert the Commerce Clause into a general federal police power reserved to states.',
     distractorRationales: [
-      'McCulloch v. Maryland actually barred states from taxing federal institutions and expanded implied congressional power.',
+      'McCulloch v. Maryland held the opposite: states may not tax federal institutions, and Congress has broad implied powers, so the case would help defend the federal law rather than challenge it.',
       'Marbury v. Madison established federal judicial review over acts of Congress rather than restricting review to state courts.',
       'Baker v. Carr addressed equal-population legislative apportionment under the Equal Protection Clause, not Commerce Clause limits.',
     ],
@@ -465,7 +465,7 @@ const WAVE7_U1_U2_ITEMS = [
     distractorRationales: [
       'Unanimous consent agreements are Senate floor scheduling tools managed by Senate leadership, not House committee-bypass mechanisms.',
       'Cloture ends extended floor debate in the Senate and is not a House procedure for pulling bills out of standing committees.',
-      'Pocket vetoes occur after congressional adjournment and cannot be overridden by any Speaker resolution.',
+      'A pocket veto happens when a president leaves a bill unsigned after Congress adjourns, and no Speaker can override anything alone; a bill stuck in committee needs a House majority to free it.',
     ],
     mathCheck: () => {
       assertEq(Math.floor(435 / 2) + 1, 218, 'u2-2.2 discharge 218');
@@ -514,7 +514,7 @@ const WAVE7_U1_U2_ITEMS = [
     distractorRationales: [
       'A pure delegate would vote in favor of the popular local tax credit regardless of personal fiscal reservations.',
       'A pure trustee would rely on independent judgment across the board rather than tracking district polling on routine grants.',
-      'Descriptive representation focuses on shared demographic traits between representatives and voters, not voting-decision styles.',
+      'Descriptive representation is about lawmakers sharing voters\' demographic traits; it says nothing about how she decides votes, and her mix of following polls and using her own judgment is a voting style.',
     ],
   }),
   mkItem({
@@ -534,7 +534,7 @@ const WAVE7_U1_U2_ITEMS = [
     rationale: 'While Baker v. Carr established "one person, one vote" population equality, Shaw v. Reno (1993) held that redistricting maps drawn predominantly on the basis of race—evidenced by bizarre, non-compact shapes—violate the Equal Protection Clause unless narrowly tailored to a compelling state interest.',
     distractorRationales: [
       'Baker v. Carr established federal justiciability for malapportionment (unequal district populations), which is already satisfied in this scenario.',
-      'McCulloch v. Maryland addressed implied congressional power and federal supremacy, not congressional redistricting maps.',
+      'McCulloch v. Maryland upheld the national bank and barred states from taxing it; it says nothing about redistricting, and states do draw congressional maps, subject to Equal Protection limits.',
       'Citizens United v. FEC addressed independent political expenditures under the First Amendment rather than redistricting criteria.',
     ],
   }),
@@ -576,7 +576,7 @@ const WAVE7_U1_U2_ITEMS = [
     rationale: 'In Federalist No. 70, Alexander Hamilton argued that "energy in the executive" requires unity for decisive action in crises, while a plural executive breeds internal dissension and lets officials hide responsibility for bad decisions from voters.',
     distractorRationales: [
       'Hamilton focus in Federalist No. 70 was executive vigor and clear accountability, not altering Senate confirmation procedures.',
-      'Article I preserves congressional two-thirds veto overrides even under a single president.',
+      'Federalist No. 70 argues for unity and energy in the executive; it makes no claim about overrides, and Congress keeps its two-thirds veto override power whether the executive is one person or a council.',
       'The Twenty-Second Amendment was ratified in 1951 to cap presidential terms and had nothing to do with Hamilton 1788 essay.',
     ],
   }),
@@ -596,7 +596,7 @@ const WAVE7_U1_U2_ITEMS = [
     ],
     rationale: 'Article I, Section 7 requires two-thirds of members voting (assuming a quorum) in each house to override a presidential veto: 2/3 of 435 = 290 House votes and 2/3 of 96 present = 64 Senate votes.',
     distractorRationales: [
-      'Simple majorities (218 and 49) pass ordinary legislation initially but cannot override a presidential veto.',
+      '218 and 49 are simple majorities, which are enough to pass an ordinary bill; overriding a veto needs two-thirds of the members present and voting in each chamber, a much higher bar than half plus one.',
       'Veto overrides are calculated from two-thirds of members present and voting (64 of 96), not two-thirds of all 100 seats.',
       'Three-fourths is the state-ratification threshold for constitutional amendments under Article V, not the legislative veto-override rule.',
     ],
@@ -644,7 +644,7 @@ const WAVE7_U1_U2_ITEMS = [
     distractorRationales: [
       'The Supreme Court struck down the statutory line-item veto in Clinton v. City of New York (1998) as violating the Presentment Clause.',
       'A pocket veto occurs when the president takes no action and Congress adjourns within ten days; here the president signed the bill.',
-      'Executive privilege shields confidential executive branch communications rather than interpreting newly enacted statutory text.',
+      'Executive privilege lets a president withhold confidential executive communications from Congress or courts; here the president is signing a law while announcing how its provisions will be read and enforced.',
     ],
   }),
   mkItem({
@@ -685,7 +685,7 @@ const WAVE7_U1_U2_ITEMS = [
     rationale: 'Digital platforms let presidents communicate rapidly and directly with supporters without relying on traditional print or network editors, but media fragmentation and partisan self-selection make it harder to command a unified national audience like three-network TV once did.',
     distractorRationales: [
       'Broadcast viewership shares for presidential speeches have declined sharply as viewers disperse across hundreds of channels and digital platforms.',
-      'Public persuasion may pressure lawmakers but never replaces Article I bicameral legislative approval.',
+      'Even a viral post cannot pass a law; Article I still requires both chambers to approve bills, so new media change how presidents pressure Congress, not whether Congress must vote.',
       'No legal rule restricts presidents to official hearings; direct public communication is a core informal leadership tool.',
     ],
   }),
@@ -706,8 +706,8 @@ const WAVE7_U1_U2_ITEMS = [
     rationale: 'A 17-percentage-point drop in approval (58% to 41%) paired with divided government weakens presidential bargaining leverage on Capitol Hill, prompting presidents to shift from sweeping legislative initiatives toward defensive vetoes and unilateral executive actions.',
     distractorRationales: [
       'An opposition party newly empowered in the House typically resists an unpopular president agenda rather than rallying behind it.',
-      'Congressional committees control legislative calendars; falling approval reduces rather than grants fast-track floor access.',
-      'Unlike parliamentary systems, the U.S. Constitution establishes fixed four-year presidential terms with no vote-of-no-confidence mechanism.',
+      'No approval level lets a president skip House committees; the House majority controls committees and the floor, and a new opposing majority makes the president\'s agenda harder, not easier, to move.',
+      'The Constitution sets fixed four-year presidential terms and has no vote of no confidence, which belongs to parliamentary systems; removal requires impeachment and conviction, not low approval.',
     ],
     mathCheck: () => {
       assertEq(58 - 41, 17, 'u2-2.7 approval drop');
@@ -729,8 +729,8 @@ const WAVE7_U1_U2_ITEMS = [
     ],
     rationale: 'In Federalist No. 78, Hamilton observed that the judiciary controls neither the sword (executive force) nor the purse (legislative funding), possessing only judgment; life tenure protects judges from political retaliation when enforcing constitutional limits.',
     distractorRationales: [
-      'Taxation and appropriations belong to Congress (the purse), not the federal judiciary.',
-      'Command of armed forces belongs to the executive branch (the sword), not federal courts.',
+      'Courts do not write tax laws; Hamilton called the judiciary least dangerous precisely because it controls neither the purse, which belongs to Congress, nor the sword, and has only judgment.',
+      'The president, not the courts, commands the armed forces and any militia called into service; Hamilton\'s point was that courts lack both sword and purse, so they depend on others to enforce their rulings.',
       'Hamilton explicitly defended the courts independent duty to declare unconstitutional statutes void without awaiting state approval.',
     ],
   }),
@@ -772,8 +772,8 @@ const WAVE7_U1_U2_ITEMS = [
     rationale: 'Stare decisis ("let the decision stand") encourages courts to adhere to established precedents, promoting predictability, fairness, and public trust that decisions rest on enduring legal principles rather than shifting partisan preferences.',
     distractorRationales: [
       'The Supreme Court can and does overrule flawed precedents (such as Plessy v. Ferguson in Brown v. Board of Education) when compelling reasons exist.',
-      'Stare decisis anchors rulings in legal precedent rather than tracking fluctuating public opinion surveys.',
-      'Stare decisis is an internal judicial doctrine and does not shift appellate authority to Congress.',
+      'Stare decisis means following earlier rulings, not public polls; its value for legitimacy is that decisions look rooted in stable legal principle rather than in shifting opinion or the views of new justices.',
+      'Stare decisis is a court\'s own practice of following precedent; it moves no jurisdiction anywhere, and the Senate has no appellate role over the Supreme Court\'s decisions.',
     ],
   }),
   mkItem({
@@ -793,7 +793,7 @@ const WAVE7_U1_U2_ITEMS = [
     rationale: 'While stare decisis guides normal adjudication, the Supreme Court retains authority to overturn its own constitutional precedents—as it did in Brown—when prior rulings prove unworkable or irreconcilable with constitutional guarantees like equal protection.',
     distractorRationales: [
       'Under vertical stare decisis, lower federal courts are strictly bound to follow controlling Supreme Court precedent.',
-      'Brown overturned Plessy through constitutional reinterpretation without requiring a new constitutional amendment.',
+      'Brown overturned Plessy by reinterpreting the Equal Protection Clause, with no new amendment; the Court can overrule its own precedents, and an amendment is only one way to undo a ruling.',
       'The Rule of Four grants a writ of certiorari to hear an appeal; it does not vacate or overturn existing precedent.',
     ],
   }),
@@ -836,7 +836,7 @@ const WAVE7_U1_U2_ITEMS = [
     distractorRationales: [
       'Certiorari review is discretionary; no threshold number of amicus briefs legally forces the Supreme Court to accept an appeal.',
       'The Solicitor General represents the federal government and carries strong persuasive weight, but holds no veto over certiorari.',
-      'Statutory appeals from federal circuit courts arrive via appellate jurisdiction, not Article III original jurisdiction.',
+      'Original jurisdiction covers a narrow set of cases, such as disputes between states; a circuit split over a federal statute reaches the Court on appeal through a petition for certiorari, which the justices may grant.',
     ],
   }),
   mkItem({
@@ -855,7 +855,7 @@ const WAVE7_U1_U2_ITEMS = [
     ],
     rationale: 'When the Supreme Court bases a ruling on statutory interpretation rather than constitutional invalidation, Congress can pass ordinary legislation revising the statute text to restore its preferred policy.',
     distractorRationales: [
-      'Article III explicitly forbids Congress from diminishing federal judges salaries during their continuance in office.',
+      'Article III bars Congress from cutting judges\' pay while they serve, and Congress cannot force a rehearing; because the ruling read a statute, Congress can simply amend that statute by ordinary legislation.',
       'Pardon power belongs exclusively to the President for federal offenses, not to Congress for civil statutory decisions.',
       'Removing a federal judge requires impeachment by the House AND conviction by a two-thirds vote of the Senate for high crimes or misdemeanors.',
     ],
@@ -876,9 +876,9 @@ const WAVE7_U1_U2_ITEMS = [
     ],
     rationale: 'Because the Constitution is supreme over ordinary statutes, Congress cannot overturn a constitutional holding with a regular bill; formal checks include proposing an Article V constitutional amendment, altering judicial appointments over time, or modifying non-constitutional appellate jurisdiction.',
     distractorRationales: [
-      'Executive orders cannot override Supreme Court interpretations of the U.S. Constitution.',
-      'Under the Supremacy Clause, state governors cannot nullify or overturn federal constitutional precedents.',
-      'A unilateral House resolution has no legal power to suspend Supreme Court constitutional decisions.',
+      'An executive order directs executive officials and cannot override the Supreme Court\'s reading of the Constitution; only a constitutional amendment or a later Court decision can displace such a holding.',
+      'The Supremacy Clause makes the Constitution, as the Court interprets it, binding on the states, so governors cannot overturn or nullify a ruling by proclamation, whether acting jointly or alone.',
+      'A one-chamber resolution has no force of law, and the Speaker has no power over court rulings; Congress\'s real options are proposing an amendment or using its checks over the courts\' size and jurisdiction.',
     ],
   }),
   mkItem({
@@ -898,8 +898,8 @@ const WAVE7_U1_U2_ITEMS = [
     rationale: 'Following President Garfield assassination by a disappointed office-seeker, the Pendleton Act replaced the nineteenth-century spoils (patronage) system with a professional merit-based civil service selected by exams and insulated from arbitrary partisan firing.',
     distractorRationales: [
       'Senate confirmation applies to senior presidential appointees (such as secretaries and commissioners), not rank-and-file civil servants.',
-      'Independent regulatory commissions remain insulated from direct day-to-day House management.',
-      'Cabinet departments expanded rather than disappeared after merit reform professionalized their career workforce.',
+      'The Pendleton Act said nothing about regulatory commissions, which mostly came later; it created a merit-based civil service with competitive exams, replacing jobs handed out for political loyalty.',
+      'The Pendleton Act kept every cabinet department and changed how their employees were hired, using merit exams in place of patronage; the federal workforce became more professional, not privatized.',
     ],
   }),
   mkItem({
@@ -920,7 +920,7 @@ const WAVE7_U1_U2_ITEMS = [
     distractorRationales: [
       'An iron triangle describes a tight, closed three-way alliance insulated from outside challengers rather than wide, fluid stakeholder competition.',
       'A patronage machine allocates government jobs for political loyalty rather than convening technical experts and advocacy groups on rulemaking.',
-      'Judicial conferences address court administration and never draft constitutional amendments or environmental rules.',
+      'Judicial conferences handle court administration, and no court drafts constitutional amendments; the shifting mix of scientists, advocates, lobbyists, journalists and subcommittees around one rule is an open policy network.',
     ],
   }),
   mkItem({
@@ -941,7 +941,7 @@ const WAVE7_U1_U2_ITEMS = [
     distractorRationales: [
       'Congress is constitutionally free to write detailed numeric standards whenever it chooses; delegation is a practical choice, not a ban.',
       'Under the Administrative Procedure Act, agency rules require public notice-and-comment and remain subject to federal judicial review.',
-      'Agencies cannot levy taxes; taxing power remains constitutionally vested in Congress under Article I.',
+      'Delegation lets agencies write detailed technical rules under a statute; it does not hand over the taxing power, which the Constitution gives to Congress, and agency rules must stay within the statute.',
     ],
   }),
   mkItem({
@@ -962,7 +962,7 @@ const WAVE7_U1_U2_ITEMS = [
     distractorRationales: [
       'The Supreme Court hears legal appeals challenging commission rules but does not manage or operate regulatory commissions.',
       'Presidents can dismiss cabinet secretaries at will, whereas independent commissioners enjoy statutory protection against arbitrary dismissal.',
-      'Most independent regulatory commissions remain accountable to Congress through oversight hearings and appropriations.',
+      'Most independent commissions still depend on annual appropriations and face oversight hearings; staggered terms and bipartisan seats insulate their decisions from sudden partisan pressure, not their budgets from Congress.',
     ],
   }),
   mkItem({
@@ -982,8 +982,8 @@ const WAVE7_U1_U2_ITEMS = [
     rationale: 'Congress holds the federal bureaucracy accountable through committee oversight hearings, subpoenas, Government Accountability Office audits, statutory rewrites, and appropriations conditions (power of the purse).',
     distractorRationales: [
       'Executive privilege is invoked by presidents to resist disclosure, not exercised by congressional committees investigating agency performance.',
-      'Judicial review is exercised by federal courts, not by congressional committees holding oversight hearings.',
-      'Congressional oversight uses hearings, budgets, and statutory controls rather than unilateral impeachment of career staff.',
+      'Judicial review is the courts\' power to strike down laws in actual cases; Congress holding subpoena hearings and attaching budget riders is legislative oversight, not a court ruling on a statute.',
+      'Impeachment by the House only charges an official, and removal requires conviction in a Senate trial; the committees here are using hearings, subpoenas and funding riders to oversee the agency, not to remove anyone.',
     ],
   }),
   mkItem({
@@ -1004,7 +1004,7 @@ const WAVE7_U1_U2_ITEMS = [
     distractorRationales: [
       'OMB reviews proposed rules and prepares executive budgets for the president, but holds zero impeachment power.',
       'Veto overrides apply to presidential vetoes of congressional bills; Congress checks agency rules through new statutes or the Congressional Review Act.',
-      'Interstate compacts cannot amend federal statutes enacted by Congress under the Supremacy Clause.',
+      'Interstate compacts are agreements among states and cannot change a federal statute; a claim that a rule breaks the Clean Air Act\'s requirements is decided by federal courts reviewing the agency\'s action.',
     ],
   }),
   mkItem({
@@ -1023,9 +1023,9 @@ const WAVE7_U1_U2_ITEMS = [
     ],
     rationale: 'American policymaking moves through sequential interbranch checks: Congress enacts statutory frameworks, the President approves or vetoes them, executive agencies implement rules, and federal courts adjudicate statutory and constitutional legality.',
     distractorRationales: [
-      'All three branches plus the bureaucracy participate actively in this sequence, disproving unchecked legislative supremacy.',
+      'The sequence shows each branch acting in turn: Congress passes, the president signs, the agency implements and a court hears the challenge, which is shared power, not one branch ruling alone.',
       'The agency acts only to implement rules under Congress enacted statute and remains subject to federal judicial review.',
-      'Federal healthcare programs and statutory pricing rules exemplify cooperative/national authority rather than pure dual federalism.',
+      'Dual federalism describes separate state and federal spheres; here every actor is federal, and the sequence shows interaction among the national branches, not a ban on federal health regulation.',
     ],
   }),
   mkItem({
@@ -1045,8 +1045,8 @@ const WAVE7_U1_U2_ITEMS = [
     rationale: 'In Federalist No. 51, Madison emphasized that dividing power across bicameral chambers, an independent executive, and an independent judiciary creates deliberate institutional friction so major policies require durable broad consensus rather than impulsive faction.',
     distractorRationales: [
       'The Framers did not design the Constitution around permanent single-party rule and were deeply skeptical of organized factions.',
-      'Article I vests domestic taxing and spending exclusively in Congress, not in unilateral presidential decrees.',
-      'Federal courts resolve legal cases and controversies and never draft or pass annual federal budgets.',
+      'Article I gives the taxing power to Congress, and revenue bills must start in the House; the Framers deliberately denied presidents unilateral lawmaking so that the branches would check each other.',
+      'Courts decide cases and never draft budgets, which Congress passes; the Framers accepted slower lawmaking so that separated branches would check one another and major laws would need broad agreement.',
     ],
   }),
 ];

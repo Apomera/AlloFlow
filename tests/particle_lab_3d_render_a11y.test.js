@@ -530,7 +530,8 @@ describe('Particle Lab 3D rendered WCAG interaction states', () => {
     const drifted = pure.gasLawAgreement({ pressure: 1.0, boxSize: 12, count: 64, temperature: 300 }, { pressure: 1.0, boxSize: 12, count: 64, temperature: 500 });
     expect(drifted.label).toContain('moved');
     expect(pure.gasLawAgreement({ pressure: 0, boxSize: 12, count: 64, temperature: 300 }, { pressure: 1, boxSize: 12, count: 64, temperature: 300 }).spread).toBeNull();
-    const cells = Array.from(host.querySelectorAll('.rounded-xl.bg-slate-100 .text-\\[10px\\]')).map((el) => el.textContent);
+    // 1f75aef80a: the measurement labels grew from text-[10px] to text-xs.
+    const cells = Array.from(host.querySelectorAll('.rounded-xl.bg-slate-100 .text-xs.uppercase')).map((el) => el.textContent);
     expect(cells).toEqual(expect.arrayContaining(['Wall hits', 'All collisions', 'PV / NT']));
   });
 

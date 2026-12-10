@@ -181,7 +181,8 @@ describe('visual organizer live activity contract', () => {
   it('retries only waiting or failed students without cycling the live activity', () => {
     expect(host).toContain('const getRetryableLiveOrganizerUids = ({ roster, interactiveOrganizer } = {}) => {');
     expect(host).toContain('interactiveOrganizer: { ...remote, retryAt, retryUids }');
-    expect(liveDock).toContain('Retry waiting/failed (${retryableLiveOrganizerUids.length})');
+    // 0a7ad5f051 wrapped the dock and renderer labels.
+    expect(liveDock).toContain('_alloW2T("live_dock.ui.retry_waiting_failed", "Retry waiting/failed ({v1})", { v1: retryableLiveOrganizerUids.length })');
     expect(host).toContain('if (remote.armedAt === lastSeenInteractiveArmRef.current && !isTargetedRetry) return;');
     expect(host).toContain('if (isTargetedRetry) lastSeenInteractiveRetryRef.current = retryToken;');
     const normalizeStart = host.indexOf('const normalizeLiveOrganizerProgress =');
@@ -220,9 +221,9 @@ describe('visual organizer live activity contract', () => {
     expect(renderer).toContain('challengeLiveReadiness?.ok === false');
     expect(renderer).toContain('recallLiveReadiness?.ok === false');
     expect(renderer).toContain('liveRecallReadiness?.ok === false');
-    expect(renderer).toContain('Strand Challenge: {challengeLiveReadiness.message}');
-    expect(renderer).toContain('Concept Recall: {recallLiveReadiness.message}');
-    expect(renderer).toContain('Recall walk: {liveRecallReadiness.message}');
+    expect(renderer).toContain('{_alloW2T("renderers.ui.strand_challenge", "Strand Challenge:")} {challengeLiveReadiness.message}');
+    expect(renderer).toContain('{_alloW2T("renderers.ui.concept_recall", "Concept Recall:")} {recallLiveReadiness.message}');
+    expect(renderer).toContain('{_alloW2T("renderers.ui.recall_walk", "Recall walk:")} {liveRecallReadiness.message}');
   });
 
   it('uses the authoritative readiness contract for every 2D organizer launch control', () => {

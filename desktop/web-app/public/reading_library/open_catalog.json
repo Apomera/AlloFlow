@@ -1374,10 +1374,6 @@
       "file": "books/gutenberg-ebook-22021-gallipoli-diary-volume-2.json"
     },
     {
-      "slug": "gutenberg-ebook-26272-the-spy",
-      "file": "books/gutenberg-ebook-26272-the-spy.json"
-    },
-    {
       "slug": "gutenberg-ebook-21624-fifteen-chapters-of-autobiography",
       "file": "books/gutenberg-ebook-21624-fifteen-chapters-of-autobiography.json"
     },
@@ -1966,10 +1962,6 @@
       "file": "books/gutenberg-ebook-24818-sketches-of-travel-in-normandy-and-maine.json"
     },
     {
-      "slug": "gutenberg-ebook-28945-scaramouche-a-romance-of-the-french-revolution",
-      "file": "books/gutenberg-ebook-28945-scaramouche-a-romance-of-the-french-revolution.json"
-    },
-    {
       "slug": "gutenberg-ebook-22913-winning-his-way",
       "file": "books/gutenberg-ebook-22913-winning-his-way.json"
     },
@@ -2076,10 +2068,6 @@
     {
       "slug": "gutenberg-ebook-21837-monopolies-and-the-people",
       "file": "books/gutenberg-ebook-21837-monopolies-and-the-people.json"
-    },
-    {
-      "slug": "gutenberg-ebook-20048-from-october-to-brest-litovsk",
-      "file": "books/gutenberg-ebook-20048-from-october-to-brest-litovsk.json"
     },
     {
       "slug": "gutenberg-ebook-24784-the-royal-pawn-of-venice-a-romance-of-cyprus",
@@ -2296,10 +2284,6 @@
     {
       "slug": "gutenberg-ebook-816-democracy-in-america-volume-2",
       "file": "books/gutenberg-ebook-816-democracy-in-america-volume-2.json"
-    },
-    {
-      "slug": "gutenberg-ebook-28920-war-and-peace-book-01-1805",
-      "file": "books/gutenberg-ebook-28920-war-and-peace-book-01-1805.json"
     },
     {
       "slug": "gutenberg-ebook-22460-new-york-times-current-history-the-european-war-vol-2-no-5-augus",
@@ -2702,10 +2686,6 @@
       "file": "books/gutenberg-ebook-77706-the-pilgrimage-of-grace-1536-1537-and-the-exeter-conspiracy-1538.json"
     },
     {
-      "slug": "gutenberg-ebook-22450-my-mark-twain",
-      "file": "books/gutenberg-ebook-22450-my-mark-twain.json"
-    },
-    {
       "slug": "gutenberg-ebook-23733-incidents-of-the-war-humorous-pathetic-and-descriptive",
       "file": "books/gutenberg-ebook-23733-incidents-of-the-war-humorous-pathetic-and-descriptive.json"
     },
@@ -2832,10 +2812,6 @@
     {
       "slug": "gutenberg-ebook-25235-a-dialogue-between-dean-swift-and-tho-prior-esq-in-the-isles-of-",
       "file": "books/gutenberg-ebook-25235-a-dialogue-between-dean-swift-and-tho-prior-esq-in-the-isles-of-.json"
-    },
-    {
-      "slug": "gutenberg-ebook-26289-walden",
-      "file": "books/gutenberg-ebook-26289-walden.json"
     },
     {
       "slug": "gutenberg-ebook-22682-secret-armies-b-the-new-technique-of-nazi-warfare",
@@ -3566,10 +3542,6 @@
       "file": "books/gutenberg-ebook-21208-among-the-sioux-a-story-of-the-twin-cities-and-the-two-dakotas.json"
     },
     {
-      "slug": "gutenberg-ebook-26576-history-of-england-from-the-accession-of-james-ii-vol2-chapter-6",
-      "file": "books/gutenberg-ebook-26576-history-of-england-from-the-accession-of-james-ii-vol2-chapter-6.json"
-    },
-    {
       "slug": "gutenberg-ebook-26623-the-brass-bell-or-the-chariot-of-death",
       "file": "books/gutenberg-ebook-26623-the-brass-bell-or-the-chariot-of-death.json"
     },
@@ -3820,10 +3792,6 @@
     {
       "slug": "gutenberg-ebook-44795-aids-to-reflection-and-the-confessions-of-an-inquiring-spirit",
       "file": "books/gutenberg-ebook-44795-aids-to-reflection-and-the-confessions-of-an-inquiring-spirit.json"
-    },
-    {
-      "slug": "gutenberg-ebook-20277-the-history-of-england-from-the-accession-of-james-ii-vol1-chapt",
-      "file": "books/gutenberg-ebook-20277-the-history-of-england-from-the-accession-of-james-ii-vol1-chapt.json"
     },
     {
       "slug": "gutenberg-ebook-72847-steam-ships-b-the-story-of-their-development-to-the-present-day",
@@ -4238,10 +4206,6 @@
       "file": "books/wikisource-four-freedoms-speech-source-card.json"
     },
     {
-      "slug": "wikisource-civil-disobedience-source-card",
-      "file": "books/wikisource-civil-disobedience-source-card.json"
-    },
-    {
       "slug": "wikisource-monroe-doctrine-source-card",
       "file": "books/wikisource-monroe-doctrine-source-card.json"
     },
@@ -4426,10 +4390,6 @@
       "file": "books/wikisource-lincoln-second-inaugural-source-card.json"
     },
     {
-      "slug": "wikisource-common-sense-source-card",
-      "file": "books/wikisource-common-sense-source-card.json"
-    },
-    {
       "slug": "wikisource-rights-of-man-source-card",
       "file": "books/wikisource-rights-of-man-source-card.json"
     },
@@ -4440,10 +4400,6 @@
     {
       "slug": "wikisource-mayflower-compact-source-card",
       "file": "books/wikisource-mayflower-compact-source-card.json"
-    },
-    {
-      "slug": "wikisource-souls-of-black-folk-source-card",
-      "file": "books/wikisource-souls-of-black-folk-source-card.json"
     },
     {
       "slug": "gutenberg-ebook-74-the-adventures-of-tom-sawyer-complete",
@@ -20504,6 +20460,30 @@
     {
       "slug": "african-storybook-53029-goor-gu-gudda-lool",
       "file": "books/african-storybook-53029-goor-gu-gudda-lool.json"
+    },
+    {
+      "slug": "gutenberg-ebook-9845-the-spy",
+      "file": "books/gutenberg-ebook-9845-the-spy.json"
+    },
+    {
+      "slug": "gutenberg-ebook-1947-scaramouche-a-romance-of-the-french-revolution",
+      "file": "books/gutenberg-ebook-1947-scaramouche-a-romance-of-the-french-revolution.json"
+    },
+    {
+      "slug": "gutenberg-ebook-6413-from-october-to-brest-litovsk",
+      "file": "books/gutenberg-ebook-6413-from-october-to-brest-litovsk.json"
+    },
+    {
+      "slug": "gutenberg-ebook-3390-my-mark-twain-from-literary-friends-and-acquaintance",
+      "file": "books/gutenberg-ebook-3390-my-mark-twain-from-literary-friends-and-acquaintance.json"
+    },
+    {
+      "slug": "gutenberg-ebook-1468-the-history-of-england-from-the-accession-of-james-ii-volume-1",
+      "file": "books/gutenberg-ebook-1468-the-history-of-england-from-the-accession-of-james-ii-volume-1.json"
+    },
+    {
+      "slug": "gutenberg-ebook-2439-the-history-of-england-from-the-accession-of-james-ii-volume-2",
+      "file": "books/gutenberg-ebook-2439-the-history-of-england-from-the-accession-of-james-ii-volume-2.json"
     }
   ]
 }

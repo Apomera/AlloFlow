@@ -105,7 +105,8 @@ describe('Wave 11 — Audio/Captions, Standalone Views, AlloSheet & Studio Parit
     expect(readAloud).toContain("aac'");
     expect(readAloud).toContain("m4a'");
     expect(readAloud).toContain("flac'");
-    expect(readAloud).toContain('lang: segment.language');
+    // 12-09: segment language is normalized to a BCP-47 tag (was lang="English").
+    expect(readAloud).toContain('lang: speechLanguage(segment.language');
     expect(reader).toContain('flac');
     expect(storyForge).toContain('_safeAudioMimeType');
     expect(storyForge).toContain('_inferCustomBcp47');

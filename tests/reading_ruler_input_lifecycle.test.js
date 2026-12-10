@@ -100,8 +100,11 @@ describe('main Reading Ruler actual host lifecycle',()=>{
  it('follows keyboard focus to the actual reading field without intercepting navigation keys',async()=>{
   const add=vi.spyOn(window,'addEventListener');await savedOn();const field=host.querySelector('input');rect(field,590,40);
   act(()=>field.focus());flushFrames();expect(y()).toBe(610);expect(band().style.top).toBe('560px');
-  expect(add.mock.calls.some(([type])=>type==='keydown')).toBe(false);
+  // 6f07776b4d: a window keydown listener now moves the ruler with Alt+Arrow keys, but never for plain arrows and
+  // never inside a form field.
+  expect(add.mock.calls.filter(([type])=>type==='keydown')).toHaveLength(1);
   const key=new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true});field.dispatchEvent(key);expect(key.defaultPrevented).toBe(false);
+  const altKey=new KeyboardEvent('keydown',{key:'ArrowDown',altKey:true,bubbles:true,cancelable:true});field.dispatchEvent(altKey);expect(altKey.defaultPrevented).toBe(false);
  });
  it('pauses over header controls and resumes when keyboard focus returns to reading',async()=>{
   await savedOn();const header=host.querySelector('[data-header]'),reading=host.querySelector('[data-reading-text]');rect(reading,360);

@@ -88,7 +88,7 @@ describe('header control accessibility', () => {
 
   it('keeps localized visible text aligned with the personal-AI accessible names', () => {
     expect(source).toContain("personalAIReadyLabel = t('header.personal_ai_ready')");
-    expect(source).toContain('{window.__alloStudentAiConfigured ? personalAIReadyLabel : personalAIConnectLabel}');
+    expect(source).toContain('{win?.__alloStudentAiConfigured ? personalAIReadyLabel : personalAIConnectLabel}');
     expect(source).toContain("<span className='hidden xl:inline'>{personalAIDisconnectLabel}</span>");
   });
 

@@ -1150,5 +1150,211 @@
       },
       "timestamp": "2026-09-05T12:15:00.000Z"
     }
-  ]
+  ],
+  "sampleSourceCheck": {
+    "id": "ph-source-check",
+    "type": "analysis",
+    "title": "Source Check: The Sugar Factory in Every Leaf",
+    "timestamp": "2026-07-20T00:59:59.000Z",
+    "data": {
+      "readingLevel": {
+        "range": "5th-7th Grade",
+        "explanation": "The sentences are short, so the text measures at about grade 5.4. The ideas are closer to grade 7: ten science terms, and the distinction between matter (carbon dioxide and water) and energy (light) runs through the whole text."
+      },
+      "concepts": [
+        "Plants build sugars from carbon dioxide and water",
+        "Light supplies energy, not matter",
+        "Photosynthesis takes place in chloroplasts",
+        "Respiration releases energy from sugars day and night",
+        "Photosynthesis supports most food webs"
+      ],
+      "vocabulary": [
+        "photosynthesis",
+        "chloroplasts",
+        "chlorophyll",
+        "pigment",
+        "stomata",
+        "glucose",
+        "respiration",
+        "evidence",
+        "absorbs",
+        "transfers"
+      ],
+      "accuracy": {
+        "rating": "High",
+        "reason": "The main claims agree with the sources listed. AI checked them on December 9, 2026. Teacher review is still recommended.",
+        "discrepancies": [],
+        "verifiedFacts": [
+          "Van Helmont grew a willow that gained about 164 pounds while its soil lost only 57 grams. [⁽⁶⁾](https://en.wikipedia.org/wiki/Jan_Baptist_van_Helmont)",
+          "Plants get the carbon in their sugars from carbon dioxide. [⁽¹⁾](https://openstax.org/books/concepts-biology/pages/5-1-overview-of-photosynthesis)",
+          "In plant cells, photosynthesis takes place in chloroplasts, which contain the pigment chlorophyll. [⁽²⁾](https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis)",
+          "Leaves absorb about 90% of red and blue light and about 70 to 80% of green light. [⁽⁴⁾](https://www.u-tokyo.ac.jp/focus/en/features/z1304_00243.html)",
+          "The oxygen released in photosynthesis comes from water. [⁽¹⁾](https://openstax.org/books/concepts-biology/pages/5-1-overview-of-photosynthesis)",
+          "Guard cells control how far stomata open. [⁽²⁾](https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis)",
+          "Some plants, such as cacti, open their stomata and store carbon at night. [⁽³⁾](https://openstax.org/books/biology-2e/pages/8-3-using-light-energy-to-make-organic-molecules)",
+          "Respiration happens at night as well as during the day. [⁽⁵⁾](https://extension.oregonstate.edu/catalog/em-9901-plant-growth-development)",
+          "Light, water, carbon dioxide and temperature all affect photosynthesis. [⁽⁵⁾](https://extension.oregonstate.edu/catalog/em-9901-plant-growth-development)",
+          "Photosynthesis powers most ecosystems, and some deep-sea life uses energy from chemicals instead. [⁽²⁾](https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis)",
+          "Algae and one group of bacteria also carry out photosynthesis. [⁽²⁾](https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis)"
+        ],
+        "verification": "web-search",
+        "sourceReferences": [
+          {
+            "number": 1,
+            "title": "5.1 Overview of Photosynthesis, Concepts of Biology (OpenStax)",
+            "url": "https://openstax.org/books/concepts-biology/pages/5-1-overview-of-photosynthesis"
+          },
+          {
+            "number": 2,
+            "title": "8.1 Overview of Photosynthesis, Biology 2e (OpenStax)",
+            "url": "https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis"
+          },
+          {
+            "number": 3,
+            "title": "8.3 Using Light Energy to Make Organic Molecules, Biology 2e (OpenStax)",
+            "url": "https://openstax.org/books/biology-2e/pages/8-3-using-light-energy-to-make-organic-molecules"
+          },
+          {
+            "number": 4,
+            "title": "Why are leaves green? (The University of Tokyo)",
+            "url": "https://www.u-tokyo.ac.jp/focus/en/features/z1304_00243.html"
+          },
+          {
+            "number": 5,
+            "title": "Plant growth and development (Oregon State University Extension)",
+            "url": "https://extension.oregonstate.edu/catalog/em-9901-plant-growth-development"
+          },
+          {
+            "number": 6,
+            "title": "Jan Baptist van Helmont (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Jan_Baptist_van_Helmont"
+          }
+        ]
+      },
+      "grammar": [
+        "None detected"
+      ],
+      "vocabularyTiers": {
+        "tier2": [
+          "evidence",
+          "absorbs",
+          "transfers"
+        ],
+        "tier3": [
+          "photosynthesis",
+          "chloroplasts",
+          "chlorophyll",
+          "pigment",
+          "stomata",
+          "glucose",
+          "respiration"
+        ]
+      },
+      "vocabularyPos": {
+        "photosynthesis": "noun",
+        "chloroplasts": "noun",
+        "chlorophyll": "noun",
+        "pigment": "noun",
+        "stomata": "noun",
+        "glucose": "noun",
+        "respiration": "noun",
+        "evidence": "noun",
+        "absorbs": "verb",
+        "transfers": "verb"
+      },
+      "depthOfKnowledge": {
+        "level": 2,
+        "reason": "The text asks students to separate matter from energy and to compare a bean plant, an oak and algae.",
+        "ideas": [
+          "Ask students to use the willow experiment as evidence for where a tree’s mass comes from.",
+          "Have students predict what happens to a plant kept in the dark, and explain why using photosynthesis and respiration."
+        ]
+      },
+      "learnerBarriers": {
+        "backgroundKnowledge": [
+          "Assumes students know that gases such as carbon dioxide are matter.",
+          "Uses \"atoms\" without explaining the term."
+        ],
+        "figurativeLanguage": [
+          "\"The Sugar Factory in Every Leaf\" compares a leaf to a factory.",
+          "\"the tree simply ate the soil\" is not meant literally."
+        ],
+        "textStructure": [
+          "Many short sentences leave out linking words such as \"because\" and \"so\"."
+        ]
+      },
+      "analysisSourceVersion": 1,
+      "originalText": "## The Sugar Factory in Every Leaf\n\nA tree gains mass as it grows. Where does that new matter come from? Long ago, Jan Baptist van Helmont grew a willow and found that it gained much more mass than the soil lost. This was evidence against the idea that the tree simply ate the soil. It did not identify every source of its matter.\n\nCarbon in plant sugars and wood comes from carbon dioxide in the air. Water supplies matter too. Fresh plants contain a great deal of water, and they need mineral nutrients. Sunlight supplies **energy**. It does not turn into the atoms in wood.\n\n**Photosynthesis** uses light energy to build sugars. In plant cells, it takes place in **chloroplasts**. These structures contain **chlorophyll**, a green **pigment** that absorbs light. Leaves absorb red and blue light strongly. They absorb some green light too. Some green light bounces off or passes through, helping leaves look green. Green light is not useless.\n\nA simple equation shows carbon dioxide and water going in. They are material **reactants**. Light supplies energy, not atoms. Sugars and oxygen are **products**. **Glucose** is the sugar used in our simple equation. The real process has many steps. The released oxygen comes from water. The carbon in sugar comes from carbon dioxide.\n\n**Stomata** are tiny pores. Guard cells control their openings. Gases move through them, but water can leave too. The pattern of opening depends on the plant and its conditions. Some plants take in much of their carbon dioxide at night.\n\nPlants use sugars to grow and store material. They also use them in cellular **respiration**, day and night. One form of respiration uses oxygen and transfers energy from sugar into forms cells can use. It releases carbon dioxide and water. It is not the same as breathing.\n\nPhotosynthesis needs suitable light. A lamp can provide it as well as the Sun. In darkness, stored material can support growth and respiration for a while. Light-driven sugar production cannot continue without light.\n\nA plant releases oxygen overall when photosynthesis makes more than respiration uses. Bright light alone does not guarantee this. Water, temperature and carbon dioxide also matter.\n\nMany algae and some bacteria use photosynthesis too. It supports most familiar food webs. Some other ecosystems use energy from chemical reactions instead. Compare a bean plant, an oak and algae: what do they share, and what differs?",
+      "rawEnglishText": "## The Sugar Factory in Every Leaf\n\nA tree gains mass as it grows. Where does that new matter come from? Long ago, Jan Baptist van Helmont grew a willow and found that it gained much more mass than the soil lost. This was evidence against the idea that the tree simply ate the soil. It did not identify every source of its matter.\n\nCarbon in plant sugars and wood comes from carbon dioxide in the air. Water supplies matter too. Fresh plants contain a great deal of water, and they need mineral nutrients. Sunlight supplies **energy**. It does not turn into the atoms in wood.\n\n**Photosynthesis** uses light energy to build sugars. In plant cells, it takes place in **chloroplasts**. These structures contain **chlorophyll**, a green **pigment** that absorbs light. Leaves absorb red and blue light strongly. They absorb some green light too. Some green light bounces off or passes through, helping leaves look green. Green light is not useless.\n\nA simple equation shows carbon dioxide and water going in. They are material **reactants**. Light supplies energy, not atoms. Sugars and oxygen are **products**. **Glucose** is the sugar used in our simple equation. The real process has many steps. The released oxygen comes from water. The carbon in sugar comes from carbon dioxide.\n\n**Stomata** are tiny pores. Guard cells control their openings. Gases move through them, but water can leave too. The pattern of opening depends on the plant and its conditions. Some plants take in much of their carbon dioxide at night.\n\nPlants use sugars to grow and store material. They also use them in cellular **respiration**, day and night. One form of respiration uses oxygen and transfers energy from sugar into forms cells can use. It releases carbon dioxide and water. It is not the same as breathing.\n\nPhotosynthesis needs suitable light. A lamp can provide it as well as the Sun. In darkness, stored material can support growth and respiration for a while. Light-driven sugar production cannot continue without light.\n\nA plant releases oxygen overall when photosynthesis makes more than respiration uses. Bright light alone does not guarantee this. Water, temperature and carbon dioxide also matter.\n\nMany algae and some bacteria use photosynthesis too. It supports most familiar food webs. Some other ecosystems use energy from chemical reactions instead. Compare a bean plant, an oak and algae: what do they share, and what differs?",
+      "reportLanguage": "English",
+      "sourceLanguage": "English",
+      "reportTranslations": {},
+      "sourceTranslations": {},
+      "localStats": {
+        "score": 5.5,
+        "words": 397,
+        "sentences": 47,
+        "syllables": 598
+      },
+      "analysisTargets": {
+        "grade": "7th Grade",
+        "dok": ""
+      }
+    },
+    "meta": "7th Grade • Reading level and accuracy check",
+    "instructionalText": {
+      "schemaVersion": 1,
+      "role": "primary",
+      "form": "original",
+      "sourceArtifactId": "ph-source-check",
+      "primaryArtifactId": "ph-source-check",
+      "designationSource": "workflow-default",
+      "replacementAuthorization": {
+        "authorized": false,
+        "source": "none"
+      },
+      "complexity": {
+        "requestedGrade": "7th Grade",
+        "calibrationTarget": "",
+        "measuredGrade": null,
+        "method": "",
+        "status": "unavailable",
+        "contentFingerprint": "",
+        "measuredAt": "",
+        "language": "English",
+        "measurementScope": "",
+        "measurementVersion": "",
+        "extractionVersion": "",
+        "rawFleschKincaidGrade": null,
+        "displayFleschKincaidGrade": null,
+        "averageSentenceLength": null,
+        "averageSyllablesPerWord": null,
+        "bodyCounts": null,
+        "artifactCharacterCount": null,
+        "bodyCharacterCount": null,
+        "artifactFingerprint": "",
+        "bodyFingerprint": "",
+        "legacyArtifactMetrics": null
+      }
+    },
+    "sourceFamilyId": "ph-source-check",
+    "sourceSnapshot": {
+      "schemaVersion": 1,
+      "text": "## The Sugar Factory in Every Leaf\n\nA tree gains mass as it grows. Where does that new matter come from? Long ago, Jan Baptist van Helmont grew a willow and found that it gained much more mass than the soil lost. This was evidence against the idea that the tree simply ate the soil. It did not identify every source of its matter.\n\nCarbon in plant sugars and wood comes from carbon dioxide in the air. Water supplies matter too. Fresh plants contain a great deal of water, and they need mineral nutrients. Sunlight supplies **energy**. It does not turn into the atoms in wood.\n\n**Photosynthesis** uses light energy to build sugars. In plant cells, it takes place in **chloroplasts**. These structures contain **chlorophyll**, a green **pigment** that absorbs light. Leaves absorb red and blue light strongly. They absorb some green light too. Some green light bounces off or passes through, helping leaves look green. Green light is not useless.\n\nA simple equation shows carbon dioxide and water going in. They are material **reactants**. Light supplies energy, not atoms. Sugars and oxygen are **products**. **Glucose** is the sugar used in our simple equation. The real process has many steps. The released oxygen comes from water. The carbon in sugar comes from carbon dioxide.\n\n**Stomata** are tiny pores. Guard cells control their openings. Gases move through them, but water can leave too. The pattern of opening depends on the plant and its conditions. Some plants take in much of their carbon dioxide at night.\n\nPlants use sugars to grow and store material. They also use them in cellular **respiration**, day and night. One form of respiration uses oxygen and transfers energy from sugar into forms cells can use. It releases carbon dioxide and water. It is not the same as breathing.\n\nPhotosynthesis needs suitable light. A lamp can provide it as well as the Sun. In darkness, stored material can support growth and respiration for a while. Light-driven sugar production cannot continue without light.\n\nA plant releases oxygen overall when photosynthesis makes more than respiration uses. Bright light alone does not guarantee this. Water, temperature and carbon dioxide also matter.\n\nMany algae and some bacteria use photosynthesis too. It supports most familiar food webs. Some other ecosystems use energy from chemical reactions instead. Compare a bean plant, an oak and algae: what do they share, and what differs?",
+      "language": "English",
+      "format": "plain-text",
+      "sourceArtifactId": "ph-source-check",
+      "capturedAt": "2026-12-10T04:23:45.027Z",
+      "fingerprint": "source-utf16-v1-41c2eef8-2428",
+      "provenance": {
+        "selection": "saved-analysis",
+        "origin": "selected-source",
+        "note": ""
+      }
+    },
+    "config": {
+      "grade": "7th Grade",
+      "language": "English"
+    }
+  }
 }

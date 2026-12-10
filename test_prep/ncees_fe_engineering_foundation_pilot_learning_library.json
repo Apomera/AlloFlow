@@ -4801,152 +4801,488 @@
     {
       "term": "Dot Product vs. Cross Product",
       "definition": "Vector products where scalar A . B = |A||B|cos(theta) tests orthogonality (= 0), while vector A x B has magnitude |A||B|sin(theta), is normal to both inputs, and vanishes for parallel vectors.",
-      "unitId": "fe-d1-math-stats-ethics"
+      "unitId": "fe-d1-math-stats-ethics",
+      "id": "ncees-fe-engineering-foundation-pilot-term-77da2d4c661d0e9e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dot product vs. cross product",
+          "dot product",
+          "cross product"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "fe-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "fe-ch-01",
+            "chapterTitle": "Chapter 1: Engineering Mathematics, Probability, Statistics & Ethics",
+            "sectionId": "fe-ch-01-sec-01",
+            "sectionHeading": "Analytic Geometry, Vectors, Dot/Cross Products & Lines/Planes",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "L'Hopital's Rule",
       "definition": "Calculus limit rule evaluating strictly indeterminate forms 0/0 or infinity/infinity by taking the ratio of independent derivatives lim f'(x)/g'(x).",
-      "unitId": "fe-d1-math-stats-ethics"
+      "unitId": "fe-d1-math-stats-ethics",
+      "id": "ncees-fe-engineering-foundation-pilot-term-6db778bcf47ed58e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "l'hopital's rule"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "fe-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "fe-ch-01",
+            "chapterTitle": "Chapter 1: Engineering Mathematics, Probability, Statistics & Ethics",
+            "sectionId": "fe-ch-01-sec-02",
+            "sectionHeading": "Differential & Integral Calculus, Optimization, L'Hopital's Rule & Centroid Integrals",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Critically Damped ODE",
       "definition": "Second-order linear differential equation case where discriminant b^2 - 4ac = 0 yields repeated real roots and solution (C1 + C2*t)e^(rt), returning fastest without oscillation.",
-      "unitId": "fe-d1-math-stats-ethics"
+      "unitId": "fe-d1-math-stats-ethics",
+      "id": "ncees-fe-engineering-foundation-pilot-term-f65f1bdbbea7bdf5"
     },
     {
       "term": "Eigenvalues & Trace-Determinant Check",
       "definition": "Scalars lambda satisfying det(A - lambda*I) = 0 for a square matrix A, whose sum always equals the diagonal trace of A and whose product equals det(A).",
-      "unitId": "fe-d1-math-stats-ethics"
+      "unitId": "fe-d1-math-stats-ethics",
+      "id": "ncees-fe-engineering-foundation-pilot-term-d251cc79f2f673c4"
     },
     {
       "term": "Newton-Raphson Method",
       "definition": "Iterative numerical root finder x_(n+1) = x_n - f(x_n)/f'(x_n) achieving quadratic convergence via successive tangent-line intersections.",
-      "unitId": "fe-d1-math-stats-ethics"
+      "unitId": "fe-d1-math-stats-ethics",
+      "id": "ncees-fe-engineering-foundation-pilot-term-c72360b32457deba"
     },
     {
       "term": "Poisson Distribution",
       "definition": "Discrete probability distribution P(X = k) = (lambda^k * e^-lambda)/k! modeling independent rare event counts over fixed intervals with mean and variance both equal to lambda.",
-      "unitId": "fe-d1-math-stats-ethics"
+      "unitId": "fe-d1-math-stats-ethics",
+      "id": "ncees-fe-engineering-foundation-pilot-term-dd3282f8b7162533",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "poisson distribution"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "fe-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "fe-ch-01",
+            "chapterTitle": "Chapter 1: Engineering Mathematics, Probability, Statistics & Ethics",
+            "sectionId": "fe-ch-01-sec-04",
+            "sectionHeading": "Probability, Combinatorics, Normal/Binomial/Poisson Distributions, Confidence Intervals & Linear Regression",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Responsible Charge & Plan Stamping",
       "definition": "NCEES licensure standard requiring direct personal supervision and technical control before a PE affixes a seal; stamping external unsupervised work is unlawful plan stamping.",
-      "unitId": "fe-d1-math-stats-ethics"
+      "unitId": "fe-d1-math-stats-ethics",
+      "id": "ncees-fe-engineering-foundation-pilot-term-9d142670871d995e"
     },
     {
       "term": "Capitalized Cost",
       "definition": "Present worth of an engineering infrastructure project assumed to operate perpetually (infinite life), calculated as Initial Cost P_0 plus Annual Cost A divided by MARR i.",
-      "unitId": "fe-d2-econ-statics-mechanics"
+      "unitId": "fe-d2-econ-statics-mechanics",
+      "id": "ncees-fe-engineering-foundation-pilot-term-e473f58292b27a5d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "capitalized cost"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "fe-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "fe-ch-02",
+            "chapterTitle": "Chapter 2: Engineering Economics, Statics, Dynamics & Mechanics of Materials",
+            "sectionId": "fe-ch-02-sec-01",
+            "sectionHeading": "Engineering Economics — Time Value of Money (P/F/A Factors), Benefit-Cost Ratio, Breakeven, Inflation & Straight-Line/MACRS Depreciation",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "MACRS Depreciation",
       "definition": "IRS Modified Accelerated Cost Recovery System multiplying unadjusted initial cost basis by statutory class-life percentages using a half-year convention with zero salvage deduction.",
-      "unitId": "fe-d2-econ-statics-mechanics"
+      "unitId": "fe-d2-econ-statics-mechanics",
+      "id": "ncees-fe-engineering-foundation-pilot-term-d051b6e736cce796",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "macrs depreciation"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "fe-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "fe-ch-02",
+            "chapterTitle": "Chapter 2: Engineering Economics, Statics, Dynamics & Mechanics of Materials",
+            "sectionId": "fe-ch-02-sec-01",
+            "sectionHeading": "Engineering Economics — Time Value of Money (P/F/A Factors), Benefit-Cost Ratio, Breakeven, Inflation & Straight-Line/MACRS Depreciation",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Zero-Force Truss Member",
       "definition": "Pin-jointed truss bar carrying zero axial force under a specific loading, identified at unloaded two-bar non-collinear joints or the stem of an unloaded T-joint.",
-      "unitId": "fe-d2-econ-statics-mechanics"
+      "unitId": "fe-d2-econ-statics-mechanics",
+      "id": "ncees-fe-engineering-foundation-pilot-term-664fb42042308464"
     },
     {
       "term": "Parallel-Axis Theorem",
       "definition": "Area moment of inertia transfer rule I = I_c + A*d^2 shifting inertia from a shape's centroidal axis I_c to any parallel axis at perpendicular distance d.",
-      "unitId": "fe-d2-econ-statics-mechanics"
+      "unitId": "fe-d2-econ-statics-mechanics",
+      "id": "ncees-fe-engineering-foundation-pilot-term-04929efb3853538f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "parallel-axis theorem"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "fe-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "fe-ch-02",
+            "chapterTitle": "Chapter 2: Engineering Economics, Statics, Dynamics & Mechanics of Materials",
+            "sectionId": "fe-ch-02-sec-03",
+            "sectionHeading": "Centroids, Area Moments of Inertia, Parallel-Axis Theorem (I = I_c + A d^2) & Radius of Gyration",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Radius of Gyration",
       "definition": "Cross-sectional geometric property k = sqrt(I / A) expressing the equivalent distance at which total area would sit to maintain inertia I, defining column slenderness KL/k.",
-      "unitId": "fe-d2-econ-statics-mechanics"
+      "unitId": "fe-d2-econ-statics-mechanics",
+      "id": "ncees-fe-engineering-foundation-pilot-term-e443082818ba5f3e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "radius of gyration"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "fe-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "fe-ch-02",
+            "chapterTitle": "Chapter 2: Engineering Economics, Statics, Dynamics & Mechanics of Materials",
+            "sectionId": "fe-ch-02-sec-03",
+            "sectionHeading": "Centroids, Area Moments of Inertia, Parallel-Axis Theorem (I = I_c + A d^2) & Radius of Gyration",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Coefficient of Restitution",
       "definition": "Impact ratio e = (v_B2 - v_A2)/(v_A1 - v_B1) measuring relative separation over approach velocity, ranging from e = 0 (perfectly plastic) to e = 1 (perfectly elastic).",
-      "unitId": "fe-d2-econ-statics-mechanics"
+      "unitId": "fe-d2-econ-statics-mechanics",
+      "id": "ncees-fe-engineering-foundation-pilot-term-137b053f1eebd58e"
     },
     {
       "term": "Euler Critical Buckling Load",
       "definition": "Elastic instability load P_cr = pi^2*E*I_min / (K*L)^2 at which a slender compression column deflects laterally about its weak axis based on end-fixity factor K.",
-      "unitId": "fe-d2-econ-statics-mechanics"
+      "unitId": "fe-d2-econ-statics-mechanics",
+      "id": "ncees-fe-engineering-foundation-pilot-term-0379f3d4f8821a36"
     },
     {
       "term": "Mohr's Circle",
       "definition": "Graphical representation of 2D plane stress locating average stress center (sx+sy)/2, maximum in-plane shear radius R, and zero-shear principal stresses sigma_1,2 = sigma_avg +/- R.",
-      "unitId": "fe-d2-econ-statics-mechanics"
+      "unitId": "fe-d2-econ-statics-mechanics",
+      "id": "ncees-fe-engineering-foundation-pilot-term-f841fa429f157781",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "mohr's circle"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "fe-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "fe-ch-02",
+            "chapterTitle": "Chapter 2: Engineering Economics, Statics, Dynamics & Mechanics of Materials",
+            "sectionId": "fe-ch-02-sec-05",
+            "sectionHeading": "Mechanics of Materials — Axial Stress/Strain (PL/AE), Poisson's Ratio, Torsion (Tc/J), Beam Bending (My/I), Euler Column Buckling & Mohr's Circle",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Center of Pressure",
       "definition": "Point of application y_p = y_c + I_xc/(y_c*A) of resultant hydrostatic force on a submerged plane gate, always located deeper than the geometric centroid y_c.",
-      "unitId": "fe-d3-fluids-thermo-heat"
+      "unitId": "fe-d3-fluids-thermo-heat",
+      "id": "ncees-fe-engineering-foundation-pilot-term-51e663ab586a138e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "center of pressure"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "fe-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "fe-ch-03",
+            "chapterTitle": "Chapter 3: Fluid Mechanics, Thermodynamics & Heat Transfer",
+            "sectionId": "fe-ch-03-sec-01",
+            "sectionHeading": "Fluid Statics — Hydrostatic Pressure (rho*g*h), Manometers, Submerged Gates & Buoyancy (Archimedes' Principle)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Reynolds Number & Laminar Friction",
       "definition": "Dimensionless inertia-to-viscous ratio Re = vD/nu classifying internal pipe flow as laminar (< 2,100, where f = 64/Re independent of roughness) or turbulent (> 4,000).",
-      "unitId": "fe-d3-fluids-thermo-heat"
+      "unitId": "fe-d3-fluids-thermo-heat",
+      "id": "ncees-fe-engineering-foundation-pilot-term-95cb2f4da3d2fee3"
     },
     {
       "term": "Darcy-Weisbach Equation",
       "definition": "Pipe friction head-loss relation h_f = f * (L/D) * (v^2 / (2g)) valid across both laminar and turbulent incompressible internal conduit flows.",
-      "unitId": "fe-d3-fluids-thermo-heat"
+      "unitId": "fe-d3-fluids-thermo-heat",
+      "id": "ncees-fe-engineering-foundation-pilot-term-9e0397f70ea191b4",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "darcy-weisbach equation"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "fe-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "fe-ch-03",
+            "chapterTitle": "Chapter 3: Fluid Mechanics, Thermodynamics & Heat Transfer",
+            "sectionId": "fe-ch-03-sec-03",
+            "sectionHeading": "Pipe Flow & Open Channels — Reynolds Number, Laminar vs. Turbulent, Darcy-Weisbach Head Loss, Pump Power & Manning's Equation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Manning's Equation & Hydraulic Radius",
       "definition": "Uniform open-channel flow equation v = (1/n)*R_h^(2/3)*S^(1/2) (SI) using hydraulic radius R_h = Area / Wetted Perimeter excluding the free air-water surface.",
-      "unitId": "fe-d3-fluids-thermo-heat"
+      "unitId": "fe-d3-fluids-thermo-heat",
+      "id": "ncees-fe-engineering-foundation-pilot-term-8ea806cc23bb79a8"
     },
     {
       "term": "Carnot Efficiency & COP",
       "definition": "Reversible Second-Law limits strictly in absolute Kelvin/Rankine: eta_max = 1 - T_C/T_H, refrigerator COP_R = T_C/(T_H - T_C), and heat pump COP_HP = COP_R + 1.",
-      "unitId": "fe-d3-fluids-thermo-heat"
+      "unitId": "fe-d3-fluids-thermo-heat",
+      "id": "ncees-fe-engineering-foundation-pilot-term-bff479bee9fd2667"
     },
     {
       "term": "Steady-Flow Energy Equation (SFEE)",
       "definition": "Open-system First Law balance Q_dot - W_dot = m_dot*[(h2 - h1) + (v2^2 - v1^2)/2 + g(z2 - z1)] incorporating flow work inside specific enthalpy h.",
-      "unitId": "fe-d3-fluids-thermo-heat"
+      "unitId": "fe-d3-fluids-thermo-heat",
+      "id": "ncees-fe-engineering-foundation-pilot-term-9b35265e93ba161d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "steady-flow energy equation (sfee)",
+          "steady-flow energy equation",
+          "sfee"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "fe-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "fe-ch-03",
+            "chapterTitle": "Chapter 3: Fluid Mechanics, Thermodynamics & Heat Transfer",
+            "sectionId": "fe-ch-03-sec-04",
+            "sectionHeading": "Thermodynamics — First & Second Laws, Ideal Gas (PV = nRT), Closed/Open Systems, Carnot Efficiency & Rankine/Brayton/Refrigeration Cycles",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Fourier's Law & Thermal Resistance",
       "definition": "Steady 1D conduction law q = kA*Delta T/L modeled via series/parallel thermal resistances R_plane = L/(kA), R_cyl = ln(r2/r1)/(2*pi*k*L), and R_conv = 1/(hA).",
-      "unitId": "fe-d3-fluids-thermo-heat"
+      "unitId": "fe-d3-fluids-thermo-heat",
+      "id": "ncees-fe-engineering-foundation-pilot-term-f534f6fb00499c82"
     },
     {
       "term": "Stefan-Boltzmann Radiation Law",
       "definition": "Radiative heat transfer q = epsilon*sigma*A*(T_s^4 - T_surr^4) using sigma = 5.67e-8 W/(m^2*K^4) and absolute Kelvin temperatures individually raised to the fourth power.",
-      "unitId": "fe-d3-fluids-thermo-heat"
+      "unitId": "fe-d3-fluids-thermo-heat",
+      "id": "ncees-fe-engineering-foundation-pilot-term-553cc7d7f2389094"
     },
     {
       "term": "Thevenin Equivalent & Max Power Transfer",
       "definition": "Linear two-terminal circuit reduction to V_th in series with R_th; maximum DC power P_max = V_th^2 / (4*R_th) delivers to a matched load R_L = R_th at 50% efficiency.",
-      "unitId": "fe-d4-circuits-materials-civil-env"
+      "unitId": "fe-d4-circuits-materials-civil-env",
+      "id": "ncees-fe-engineering-foundation-pilot-term-a45a9158d12c2ac1"
     },
     {
       "term": "Power Factor & Three-Phase Power",
       "definition": "Ratio PF = cos(phi) = P/S = R/|Z| measuring active fraction of apparent power; balanced three-phase real power equals P = sqrt(3)*V_L*I_L*cos(phi), improved by shunt capacitors.",
-      "unitId": "fe-d4-circuits-materials-civil-env"
+      "unitId": "fe-d4-circuits-materials-civil-env",
+      "id": "ncees-fe-engineering-foundation-pilot-term-f0a7ed090d8a7353",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "power factor & three-phase power"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "fe-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "fe-ch-04",
+            "chapterTitle": "Chapter 4: Electrical Circuits, Materials Science & Civil/Environmental Core",
+            "sectionId": "fe-ch-04-sec-02",
+            "sectionHeading": "AC Circuits & Power — RC/RL Time Constants (tau = RC), Impedance, Phasors, Power Factor & Three-Phase Power",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "BCC, FCC & HCP Crystal Lattices",
       "definition": "Common metallic unit cells: BCC (2 atoms, APF 0.68, exhibits DBTT), FCC (4 atoms, APF 0.74, 12 slip systems, high ductility), and HCP (6 atoms, APF 0.74).",
-      "unitId": "fe-d4-circuits-materials-civil-env"
+      "unitId": "fe-d4-circuits-materials-civil-env",
+      "id": "ncees-fe-engineering-foundation-pilot-term-be4af0ee4410231f"
     },
     {
       "term": "Binary Lever Rule",
       "definition": "Phase-diagram mass-fraction calculation dividing the opposite tie-line segment by total tie-line length: f_solid = (C_L - C_0)/(C_L - C_S).",
-      "unitId": "fe-d4-circuits-materials-civil-env"
+      "unitId": "fe-d4-circuits-materials-civil-env",
+      "id": "ncees-fe-engineering-foundation-pilot-term-21e11d0dc1a7d5aa"
     },
     {
       "term": "Terzaghi Effective Stress",
       "definition": "Geotechnical strength principle sigma' = sigma_total - u subtracting pore-water pressure u from total vertical overburden stress to isolate grain-to-grain contact stress.",
-      "unitId": "fe-d4-circuits-materials-civil-env"
+      "unitId": "fe-d4-circuits-materials-civil-env",
+      "id": "ncees-fe-engineering-foundation-pilot-term-f40d83225f9c1603",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "terzaghi effective stress"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "fe-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "fe-ch-04",
+            "chapterTitle": "Chapter 4: Electrical Circuits, Materials Science & Civil/Environmental Core",
+            "sectionId": "fe-ch-04-sec-04",
+            "sectionHeading": "Surveying, Geotech & Structural Core — Differential Leveling, Horizontal Curves, Effective Stress & Shear/Moment Envelopes",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "First-Order BOD Decay",
       "definition": "Biochemical oxygen demand model BOD_t = BOD_u*(1 - e^(-kt)) quantifying oxygen exerted by microbial oxidation of organic wastewater pollutants over time t.",
-      "unitId": "fe-d4-circuits-materials-civil-env"
+      "unitId": "fe-d4-circuits-materials-civil-env",
+      "id": "ncees-fe-engineering-foundation-pilot-term-22a2debf0d15f0d4",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "first-order bod decay"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "fe-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "fe-ch-04",
+            "chapterTitle": "Chapter 4: Electrical Circuits, Materials Science & Civil/Environmental Core",
+            "sectionId": "fe-ch-04-sec-05",
+            "sectionHeading": "Environmental Engineering — Mass Balance, BOD Decay, Hardness/pH, Sedimentation Overflow Rate & Air/Water Quality Standards",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Surface Overflow Rate (SOR)",
       "definition": "Ideal Type-I sedimentation clarifier design parameter v_0 = Q / A_surface governing discrete settling removal strictly by horizontal plan area rather than tank depth.",
-      "unitId": "fe-d4-circuits-materials-civil-env"
+      "unitId": "fe-d4-circuits-materials-civil-env",
+      "id": "ncees-fe-engineering-foundation-pilot-term-90ff2d45ce262f31",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "surface overflow rate (sor)",
+          "surface overflow rate",
+          "sor"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "fe-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "fe-ch-04",
+            "chapterTitle": "Chapter 4: Electrical Circuits, Materials Science & Civil/Environmental Core",
+            "sectionId": "fe-ch-04-sec-05",
+            "sectionHeading": "Environmental Engineering — Mass Balance, BOD Decay, Hardness/pH, Sedimentation Overflow Rate & Air/Water Quality Standards",
+            "occurrences": 2
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7289,5 +7625,1551 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "fe-diag-01-math-stats-ethics",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "fe-diag-01-math-stats-ethics@fe-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/ncees_fe_engineering_foundation_pilot_learning_library.json#diagrams/fe-diag-01-math-stats-ethics",
+      "title": "Domain 1: Engineering Mathematics, Probability, Statistics & Ethics",
+      "caption": "Visual blueprint unifying 3D vector dot/cross products, calculus optimization and L'Hopital's rule, ODE damping and matrix eigenvalues, probability distributions/CI/regression, and NCEES engineering ethics.",
+      "description": "Diagram summarizing Domain 1 Engineering Mathematics, Probability, Statistics, and Ethics including dot product orthogonality, cross product normal vector, optimization second derivative test, L-Hopital indeterminate limits, centroid integration, second-order ODE damping roots, matrix trace and determinant eigenvalues, Newton-Raphson and Simpson numerical methods, combinatorics, Binomial and Poisson formulas, confidence intervals, linear regression R-squared, and NCEES public safety paramountcy and responsible charge PE sealing.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Domain 1: Engineering Math, Probability, Stats & Ethics"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Vectors, Calculus, ODEs & Matrices"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Dot: A.B = 0 (Perp) · Cross: AxB = 0 (Parallel)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "L-Hopital (0/0, inf/inf): lim f'/g' · x_bar = int(xy dx)/A"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "2nd ODE: b^2 > 4ac Over · = Crit (C1+C2t) · < Under"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Eigenvalues: Sum = Trace(A) · Product = det(A)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "Newton: x1 = x0 - f/f' · Simpson 1/3: Even Panels Only"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "2D Line Dist: |Ax1 + By1 + C| / sqrt(A^2 + B^2)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Probability, Statistics & NCEES Ethics"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Binomial: C(n,k)p^k q^(n-k) · Poisson: lam^k e^-lam / k!"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "CI: x_bar +/- z*(sigma/sqrt(n)) · Regression: R^2 = r^2"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Ethics #1: Public Health, Safety & Welfare Paramount"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "PE Seal: Direct Personal Supervision & Responsible Charge"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "Conflicts: Prompt Full Disclosure · Zero Kickbacks"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "IP: Patent (Invention) · Copyright (Work) · Trade Secret"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Domain 1: Engineering Math, Probability, Stats & Ethics"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Vectors, Calculus, ODEs & Matrices"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Dot: A.B = 0 (Perp) · Cross: AxB = 0 (Parallel)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "L-Hopital (0/0, inf/inf): lim f'/g' · x_bar = int(xy dx)/A"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "2nd ODE: b^2 > 4ac Over · = Crit (C1+C2t) · < Under"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Eigenvalues: Sum = Trace(A) · Product = det(A)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Newton: x1 = x0 - f/f' · Simpson 1/3: Even Panels Only"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "2D Line Dist: |Ax1 + By1 + C| / sqrt(A^2 + B^2)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Probability, Statistics & NCEES Ethics"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Binomial: C(n,k)p^k q^(n-k) · Poisson: lam^k e^-lam / k!"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "CI: x_bar +/- z*(sigma/sqrt(n)) · Regression: R^2 = r^2"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Ethics #1: Public Health, Safety & Welfare Paramount"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "PE Seal: Direct Personal Supervision & Responsible Charge"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Conflicts: Prompt Full Disclosure · Zero Kickbacks"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "IP: Patent (Invention) · Copyright (Work) · Trade Secret"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Domain 1: Engineering Mathematics, Probability, Statistics & Ethics",
+        "caption": "Visual blueprint unifying 3D vector dot/cross products, calculus optimization and L'Hopital's rule, ODE damping and matrix eigenvalues, probability distributions/CI/regression, and NCEES engineering ethics.",
+        "description": "Diagram summarizing Domain 1 Engineering Mathematics, Probability, Statistics, and Ethics including dot product orthogonality, cross product normal vector, optimization second derivative test, L-Hopital indeterminate limits, centroid integration, second-order ODE damping roots, matrix trace and determinant eigenvalues, Newton-Raphson and Simpson numerical methods, combinatorics, Binomial and Poisson formulas, confidence intervals, linear regression R-squared, and NCEES public safety paramountcy and responsible charge PE sealing.",
+        "orderedLabels": [
+          "Domain 1: Engineering Math, Probability, Stats & Ethics",
+          "Vectors, Calculus, ODEs & Matrices",
+          "Dot: A.B = 0 (Perp) · Cross: AxB = 0 (Parallel)",
+          "L-Hopital (0/0, inf/inf): lim f'/g' · x_bar = int(xy dx)/A",
+          "2nd ODE: b^2 > 4ac Over · = Crit (C1+C2t) · < Under",
+          "Eigenvalues: Sum = Trace(A) · Product = det(A)",
+          "Newton: x1 = x0 - f/f' · Simpson 1/3: Even Panels Only",
+          "2D Line Dist: |Ax1 + By1 + C| / sqrt(A^2 + B^2)",
+          "Probability, Statistics & NCEES Ethics",
+          "Binomial: C(n,k)p^k q^(n-k) · Poisson: lam^k e^-lam / k!",
+          "CI: x_bar +/- z*(sigma/sqrt(n)) · Regression: R^2 = r^2",
+          "Ethics #1: Public Health, Safety & Welfare Paramount",
+          "PE Seal: Direct Personal Supervision & Responsible Charge",
+          "Conflicts: Prompt Full Disclosure · Zero Kickbacks",
+          "IP: Patent (Invention) · Copyright (Work) · Trade Secret"
+        ],
+        "orderedText": "Title: Domain 1: Engineering Mathematics, Probability, Statistics & Ethics\n\nCaption: Visual blueprint unifying 3D vector dot/cross products, calculus optimization and L'Hopital's rule, ODE damping and matrix eigenvalues, probability distributions/CI/regression, and NCEES engineering ethics.\n\nDescription: Diagram summarizing Domain 1 Engineering Mathematics, Probability, Statistics, and Ethics including dot product orthogonality, cross product normal vector, optimization second derivative test, L-Hopital indeterminate limits, centroid integration, second-order ODE damping roots, matrix trace and determinant eigenvalues, Newton-Raphson and Simpson numerical methods, combinatorics, Binomial and Poisson formulas, confidence intervals, linear regression R-squared, and NCEES public safety paramountcy and responsible charge PE sealing.\n\nDiagram labels in source reading order:\n1. Domain 1: Engineering Math, Probability, Stats & Ethics\n2. Vectors, Calculus, ODEs & Matrices\n3. Dot: A.B = 0 (Perp) · Cross: AxB = 0 (Parallel)\n4. L-Hopital (0/0, inf/inf): lim f'/g' · x_bar = int(xy dx)/A\n5. 2nd ODE: b^2 > 4ac Over · = Crit (C1+C2t) · < Under\n6. Eigenvalues: Sum = Trace(A) · Product = det(A)\n7. Newton: x1 = x0 - f/f' · Simpson 1/3: Even Panels Only\n8. 2D Line Dist: |Ax1 + By1 + C| / sqrt(A^2 + B^2)\n9. Probability, Statistics & NCEES Ethics\n10. Binomial: C(n,k)p^k q^(n-k) · Poisson: lam^k e^-lam / k!\n11. CI: x_bar +/- z*(sigma/sqrt(n)) · Regression: R^2 = r^2\n12. Ethics #1: Public Health, Safety & Welfare Paramount\n13. PE Seal: Direct Personal Supervision & Responsible Charge\n14. Conflicts: Prompt Full Disclosure · Zero Kickbacks\n15. IP: Patent (Invention) · Copyright (Work) · Trade Secret"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "73f1a6e861a3d7494b521ef5f6abcbca7595702547842d2299b08e5440c57558",
+        "legacyMetadata": "1fd41ea86549a6fd52dbf45439cd97c329e955dfab8ae3a570c238e437b8e84d",
+        "nativeVector": "4c57f4134640452c92837cebadc944e3a2f0a2fd020bda376656311f128766d8",
+        "orderedLabels": "3e360b4308cfb06c2b9cc534ff7b3a2a69e8302db8cda952f75b0c49aa0b80b4",
+        "completeTextAlternative": "e72f347dbbf844595f810090294b09128e9000efd8c19ff9719e47b86b71ddc1"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "fe-diag-02-econ-statics-mechanics",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "fe-diag-02-econ-statics-mechanics@fe-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/ncees_fe_engineering_foundation_pilot_learning_library.json#diagrams/fe-diag-02-econ-statics-mechanics",
+      "title": "Domain 2: Engineering Economics, Statics, Dynamics & Mechanics of Materials",
+      "caption": "Visual blueprint unifying P/F/A factors, MACRS/SL depreciation, static equilibrium/friction/trusses, parallel-axis inertia, dynamics laws, and axial/torsion/bending/Euler buckling/Mohr's circle.",
+      "description": "Diagram summarizing Domain 2 Engineering Economics, Statics, Dynamics, and Mechanics of Materials including compound interest P/F/A factors, capitalized cost, Benefit-Cost Ratio, Straight-Line versus MACRS depreciation, 2D and 3D equilibrium, Coulomb friction, zero-force truss rules, parallel-axis theorem I equals Ic plus Ad squared, radius of gyration, kinematics, work-energy, impulse-momentum, axial deformation PL over AE, torsion Tc over J, beam bending My over I, Euler column buckling, and Mohr circle principal stresses.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Domain 2: Eng Econ, Statics, Dynamics & Mechanics"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Econ, Statics & Inertia"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "F = P(1+i)^n · Cap Cost = P0 + A/i · B/C >= 1.0"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "SL: (C-S)/n · MACRS: % * C (Zero Salvage Deduction)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Statics: Sum F=0, Sum M=0 · Friction: F <= mu_s * N"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Inertia: I_rect = bh^3/12 · Parallel Axis: I = I_c + Ad^2"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "Radius of Gyration: k = sqrt(I / A) · Polar J = Ix + Iy"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Dynamics: F*dt = m*dv · dT + dV = U_nc · a_n = v^2/rho"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Mechanics of Materials Core"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Axial: delta = PL/(AE) + alpha*L*dT · G = E/[2(1+nu)]"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Torsion (Circular): tau = Tc/J · phi = TL/(JG)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Bending: sigma = My/I · Transverse Shear: tau = VQ/(It)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Euler Buckling: P_cr = pi^2*E*I_min / (K*L)^2"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "K: Pin-Pin 1.0 · Fix-Fix 0.5 · Fix-Pin 0.7 · Cantilever 2.0"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "Mohr Circle: s_1,2 = s_avg +/- R (Zero Shear on Prin Planes)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Domain 2: Eng Econ, Statics, Dynamics & Mechanics"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Econ, Statics & Inertia"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "F = P(1+i)^n · Cap Cost = P0 + A/i · B/C >= 1.0"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "SL: (C-S)/n · MACRS: % * C (Zero Salvage Deduction)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Statics: Sum F=0, Sum M=0 · Friction: F <= mu_s * N"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Inertia: I_rect = bh^3/12 · Parallel Axis: I = I_c + Ad^2"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Radius of Gyration: k = sqrt(I / A) · Polar J = Ix + Iy"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Dynamics: F*dt = m*dv · dT + dV = U_nc · a_n = v^2/rho"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Mechanics of Materials Core"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Axial: delta = PL/(AE) + alpha*L*dT · G = E/[2(1+nu)]"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Torsion (Circular): tau = Tc/J · phi = TL/(JG)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Bending: sigma = My/I · Transverse Shear: tau = VQ/(It)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Euler Buckling: P_cr = pi^2*E*I_min / (K*L)^2"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "K: Pin-Pin 1.0 · Fix-Fix 0.5 · Fix-Pin 0.7 · Cantilever 2.0"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Mohr Circle: s_1,2 = s_avg +/- R (Zero Shear on Prin Planes)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Domain 2: Engineering Economics, Statics, Dynamics & Mechanics of Materials",
+        "caption": "Visual blueprint unifying P/F/A factors, MACRS/SL depreciation, static equilibrium/friction/trusses, parallel-axis inertia, dynamics laws, and axial/torsion/bending/Euler buckling/Mohr's circle.",
+        "description": "Diagram summarizing Domain 2 Engineering Economics, Statics, Dynamics, and Mechanics of Materials including compound interest P/F/A factors, capitalized cost, Benefit-Cost Ratio, Straight-Line versus MACRS depreciation, 2D and 3D equilibrium, Coulomb friction, zero-force truss rules, parallel-axis theorem I equals Ic plus Ad squared, radius of gyration, kinematics, work-energy, impulse-momentum, axial deformation PL over AE, torsion Tc over J, beam bending My over I, Euler column buckling, and Mohr circle principal stresses.",
+        "orderedLabels": [
+          "Domain 2: Eng Econ, Statics, Dynamics & Mechanics",
+          "Econ, Statics & Inertia",
+          "F = P(1+i)^n · Cap Cost = P0 + A/i · B/C >= 1.0",
+          "SL: (C-S)/n · MACRS: % * C (Zero Salvage Deduction)",
+          "Statics: Sum F=0, Sum M=0 · Friction: F <= mu_s * N",
+          "Inertia: I_rect = bh^3/12 · Parallel Axis: I = I_c + Ad^2",
+          "Radius of Gyration: k = sqrt(I / A) · Polar J = Ix + Iy",
+          "Dynamics: F*dt = m*dv · dT + dV = U_nc · a_n = v^2/rho",
+          "Mechanics of Materials Core",
+          "Axial: delta = PL/(AE) + alpha*L*dT · G = E/[2(1+nu)]",
+          "Torsion (Circular): tau = Tc/J · phi = TL/(JG)",
+          "Bending: sigma = My/I · Transverse Shear: tau = VQ/(It)",
+          "Euler Buckling: P_cr = pi^2*E*I_min / (K*L)^2",
+          "K: Pin-Pin 1.0 · Fix-Fix 0.5 · Fix-Pin 0.7 · Cantilever 2.0",
+          "Mohr Circle: s_1,2 = s_avg +/- R (Zero Shear on Prin Planes)"
+        ],
+        "orderedText": "Title: Domain 2: Engineering Economics, Statics, Dynamics & Mechanics of Materials\n\nCaption: Visual blueprint unifying P/F/A factors, MACRS/SL depreciation, static equilibrium/friction/trusses, parallel-axis inertia, dynamics laws, and axial/torsion/bending/Euler buckling/Mohr's circle.\n\nDescription: Diagram summarizing Domain 2 Engineering Economics, Statics, Dynamics, and Mechanics of Materials including compound interest P/F/A factors, capitalized cost, Benefit-Cost Ratio, Straight-Line versus MACRS depreciation, 2D and 3D equilibrium, Coulomb friction, zero-force truss rules, parallel-axis theorem I equals Ic plus Ad squared, radius of gyration, kinematics, work-energy, impulse-momentum, axial deformation PL over AE, torsion Tc over J, beam bending My over I, Euler column buckling, and Mohr circle principal stresses.\n\nDiagram labels in source reading order:\n1. Domain 2: Eng Econ, Statics, Dynamics & Mechanics\n2. Econ, Statics & Inertia\n3. F = P(1+i)^n · Cap Cost = P0 + A/i · B/C >= 1.0\n4. SL: (C-S)/n · MACRS: % * C (Zero Salvage Deduction)\n5. Statics: Sum F=0, Sum M=0 · Friction: F <= mu_s * N\n6. Inertia: I_rect = bh^3/12 · Parallel Axis: I = I_c + Ad^2\n7. Radius of Gyration: k = sqrt(I / A) · Polar J = Ix + Iy\n8. Dynamics: F*dt = m*dv · dT + dV = U_nc · a_n = v^2/rho\n9. Mechanics of Materials Core\n10. Axial: delta = PL/(AE) + alpha*L*dT · G = E/[2(1+nu)]\n11. Torsion (Circular): tau = Tc/J · phi = TL/(JG)\n12. Bending: sigma = My/I · Transverse Shear: tau = VQ/(It)\n13. Euler Buckling: P_cr = pi^2*E*I_min / (K*L)^2\n14. K: Pin-Pin 1.0 · Fix-Fix 0.5 · Fix-Pin 0.7 · Cantilever 2.0\n15. Mohr Circle: s_1,2 = s_avg +/- R (Zero Shear on Prin Planes)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "b2750a50996b1d481de2f1362cd17979c404cd9462355fe33dedcc098b654bcd",
+        "legacyMetadata": "27bd6bad0c6bb7bf745f4e6f6485278b6fba79d14c83260143ba520e18e8e425",
+        "nativeVector": "cff3774aceaf7001b7598c8558a2117ba61221b39ca1c3618a0268f95fe7fd16",
+        "orderedLabels": "e142b2bfbadc7b0b43998f8500a83b8d15753dcde41d9bc97c02f7589d959efa",
+        "completeTextAlternative": "258ecd82dbbabb96beb8d405dc84cbdb7caea9f976201200a5e5c02e6338eb11"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "fe-diag-03-fluids-thermo-heat",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "fe-diag-03-fluids-thermo-heat@fe-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/ncees_fe_engineering_foundation_pilot_learning_library.json#diagrams/fe-diag-03-fluids-thermo-heat",
+      "title": "Domain 3: Fluid Mechanics, Thermodynamics & Heat Transfer",
+      "caption": "Visual blueprint unifying hydrostatic gates/buoyancy, continuity/Bernoulli/jets, Darcy-Weisbach/pump power/Manning, First/Second Laws and Carnot/power cycles, and Fourier/convection/radiation heat transfer.",
+      "description": "Diagram covering Domain 3 Fluid Mechanics, Thermodynamics, and Heat Transfer including hydrostatic pressure rho g h, submerged gate center of pressure, Archimedes buoyancy, continuity Q equals Av, Bernoulli equation, jet momentum force, Reynolds number, Darcy-Weisbach head loss, pump brake power, Manning open-channel velocity, Ideal Gas Law, First Law closed and open SFEE, Carnot efficiency and COP in Kelvin, Fourier conduction, thermal resistance networks, Newton convection, LMTD, and Stefan-Boltzmann T to the fourth radiation.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Domain 3: Fluid Mechanics, Thermodynamics & Heat Transfer"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Fluid Statics, Dynamics & Conduits"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "P = rho*g*h · Gate: F = gamma*hc*A · F_B = rho_f*g*V_d"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Q = Av · Bernoulli: P/gamma + v^2/(2g) + z = const"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Jet Force: F = rho*Q*(v_out - v_in) · Pitot: sqrt(2dP/rho)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Re = vD/nu (Lam < 2100: f=64/Re) · h_f = f(L/D)(v^2/2g)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "Pump P = gamma*Q*H / eta · Turbine P = gamma*Q*H * eta"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Manning SI: v = (1/n)*R_h^(2/3)*S^(1/2) · Fr = v/sqrt(gy)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Thermodynamics & Heat Transfer"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#c2410c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "PV = nRT (Abs T & P!) · Carnot: eta = 1 - T_C / T_H"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Closed: Q - W = dU · Open Turbine: W_dot = m_dot*(h1-h2)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "COP_R = T_C/(T_H-T_C) · COP_HP = COP_R + 1 (Kelvin!)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Fourier: q = kA*dT/L · Series R_tot = Sum(L/kA + 1/hA)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "Convection: q = hA(Ts-Tinf) · HX: q = U*A*LMTD"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "Radiation: q = eps*sigma*A*(Ts^4 - Tsurr^4) [K^4]"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Domain 3: Fluid Mechanics, Thermodynamics & Heat Transfer"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Fluid Statics, Dynamics & Conduits"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "P = rho*g*h · Gate: F = gamma*hc*A · F_B = rho_f*g*V_d"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Q = Av · Bernoulli: P/gamma + v^2/(2g) + z = const"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Jet Force: F = rho*Q*(v_out - v_in) · Pitot: sqrt(2dP/rho)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Re = vD/nu (Lam < 2100: f=64/Re) · h_f = f(L/D)(v^2/2g)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Pump P = gamma*Q*H / eta · Turbine P = gamma*Q*H * eta"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Manning SI: v = (1/n)*R_h^(2/3)*S^(1/2) · Fr = v/sqrt(gy)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Thermodynamics & Heat Transfer"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "PV = nRT (Abs T & P!) · Carnot: eta = 1 - T_C / T_H"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Closed: Q - W = dU · Open Turbine: W_dot = m_dot*(h1-h2)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "COP_R = T_C/(T_H-T_C) · COP_HP = COP_R + 1 (Kelvin!)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Fourier: q = kA*dT/L · Series R_tot = Sum(L/kA + 1/hA)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Convection: q = hA(Ts-Tinf) · HX: q = U*A*LMTD"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Radiation: q = eps*sigma*A*(Ts^4 - Tsurr^4) [K^4]"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Domain 3: Fluid Mechanics, Thermodynamics & Heat Transfer",
+        "caption": "Visual blueprint unifying hydrostatic gates/buoyancy, continuity/Bernoulli/jets, Darcy-Weisbach/pump power/Manning, First/Second Laws and Carnot/power cycles, and Fourier/convection/radiation heat transfer.",
+        "description": "Diagram covering Domain 3 Fluid Mechanics, Thermodynamics, and Heat Transfer including hydrostatic pressure rho g h, submerged gate center of pressure, Archimedes buoyancy, continuity Q equals Av, Bernoulli equation, jet momentum force, Reynolds number, Darcy-Weisbach head loss, pump brake power, Manning open-channel velocity, Ideal Gas Law, First Law closed and open SFEE, Carnot efficiency and COP in Kelvin, Fourier conduction, thermal resistance networks, Newton convection, LMTD, and Stefan-Boltzmann T to the fourth radiation.",
+        "orderedLabels": [
+          "Domain 3: Fluid Mechanics, Thermodynamics & Heat Transfer",
+          "Fluid Statics, Dynamics & Conduits",
+          "P = rho*g*h · Gate: F = gamma*hc*A · F_B = rho_f*g*V_d",
+          "Q = Av · Bernoulli: P/gamma + v^2/(2g) + z = const",
+          "Jet Force: F = rho*Q*(v_out - v_in) · Pitot: sqrt(2dP/rho)",
+          "Re = vD/nu (Lam < 2100: f=64/Re) · h_f = f(L/D)(v^2/2g)",
+          "Pump P = gamma*Q*H / eta · Turbine P = gamma*Q*H * eta",
+          "Manning SI: v = (1/n)*R_h^(2/3)*S^(1/2) · Fr = v/sqrt(gy)",
+          "Thermodynamics & Heat Transfer",
+          "PV = nRT (Abs T & P!) · Carnot: eta = 1 - T_C / T_H",
+          "Closed: Q - W = dU · Open Turbine: W_dot = m_dot*(h1-h2)",
+          "COP_R = T_C/(T_H-T_C) · COP_HP = COP_R + 1 (Kelvin!)",
+          "Fourier: q = kA*dT/L · Series R_tot = Sum(L/kA + 1/hA)",
+          "Convection: q = hA(Ts-Tinf) · HX: q = U*A*LMTD",
+          "Radiation: q = eps*sigma*A*(Ts^4 - Tsurr^4) [K^4]"
+        ],
+        "orderedText": "Title: Domain 3: Fluid Mechanics, Thermodynamics & Heat Transfer\n\nCaption: Visual blueprint unifying hydrostatic gates/buoyancy, continuity/Bernoulli/jets, Darcy-Weisbach/pump power/Manning, First/Second Laws and Carnot/power cycles, and Fourier/convection/radiation heat transfer.\n\nDescription: Diagram covering Domain 3 Fluid Mechanics, Thermodynamics, and Heat Transfer including hydrostatic pressure rho g h, submerged gate center of pressure, Archimedes buoyancy, continuity Q equals Av, Bernoulli equation, jet momentum force, Reynolds number, Darcy-Weisbach head loss, pump brake power, Manning open-channel velocity, Ideal Gas Law, First Law closed and open SFEE, Carnot efficiency and COP in Kelvin, Fourier conduction, thermal resistance networks, Newton convection, LMTD, and Stefan-Boltzmann T to the fourth radiation.\n\nDiagram labels in source reading order:\n1. Domain 3: Fluid Mechanics, Thermodynamics & Heat Transfer\n2. Fluid Statics, Dynamics & Conduits\n3. P = rho*g*h · Gate: F = gamma*hc*A · F_B = rho_f*g*V_d\n4. Q = Av · Bernoulli: P/gamma + v^2/(2g) + z = const\n5. Jet Force: F = rho*Q*(v_out - v_in) · Pitot: sqrt(2dP/rho)\n6. Re = vD/nu (Lam < 2100: f=64/Re) · h_f = f(L/D)(v^2/2g)\n7. Pump P = gamma*Q*H / eta · Turbine P = gamma*Q*H * eta\n8. Manning SI: v = (1/n)*R_h^(2/3)*S^(1/2) · Fr = v/sqrt(gy)\n9. Thermodynamics & Heat Transfer\n10. PV = nRT (Abs T & P!) · Carnot: eta = 1 - T_C / T_H\n11. Closed: Q - W = dU · Open Turbine: W_dot = m_dot*(h1-h2)\n12. COP_R = T_C/(T_H-T_C) · COP_HP = COP_R + 1 (Kelvin!)\n13. Fourier: q = kA*dT/L · Series R_tot = Sum(L/kA + 1/hA)\n14. Convection: q = hA(Ts-Tinf) · HX: q = U*A*LMTD\n15. Radiation: q = eps*sigma*A*(Ts^4 - Tsurr^4) [K^4]"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "893595abd4c2af0166089225a5d747fc7c8ebaea1bc47e7e9e0313eb2ba782de",
+        "legacyMetadata": "694247e771b0e8d2d0a1b489bf5e08ba1febe73c9ea00f9a8b39a8cbefbea573",
+        "nativeVector": "50c2566b3c41552cf2f000d1d4631081497dc65d9eb6531cc02c55ea22b19f37",
+        "orderedLabels": "a267a4a6e2d196dd32c63438b9649551b2cdb4d76186b1353cdc4097867c3871",
+        "completeTextAlternative": "c12c84ebefa4ed61224e3b46f756a0d83c80a4c3df76024eca3c0e2ade680180"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "fe-diag-04-circuits-materials-civil-env",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "fe-diag-04-circuits-materials-civil-env@fe-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/ncees_fe_engineering_foundation_pilot_learning_library.json#diagrams/fe-diag-04-circuits-materials-civil-env",
+      "title": "Domain 4: Electrical Circuits, Materials Science & Civil/Environmental Core",
+      "caption": "Visual blueprint unifying DC/Thevenin/max power, AC transients/impedance/3-phase power, crystal lattices/Lever Rule/corrosion, surveying/geotech/structures, and environmental mass balance/BOD/clarifiers.",
+      "description": "Diagram summarizing Domain 4 Electrical Circuits, Materials Science, and Civil and Environmental Core including Ohm and Kirchhoff laws, voltage and current dividers, Thevenin maximum power transfer, RC and RL time constants, AC impedance, power factor, three-phase power, BCC and FCC atomic packing factors, Lever Rule, martensite tempering, galvanic anode protection, differential leveling, horizontal curve stationing, Terzaghi effective stress, environmental mass balance, first-order BOD decay, and clarifier surface overflow rate.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Domain 4: Circuits, Materials Science & Civil/Env Core"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "DC/AC Circuits & Materials Science"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Max DC Power: R_L = R_th, P_max = V_th^2 / (4*R_th)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "tau_RC = RC · tau_RL = L/R · |Z| = sqrt(R^2+(XL-XC)^2)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "3-Phase: P = sqrt(3)*V_L*I_L*PF · Caps Fix Lagging PF"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "BCC: 2 at, APF 0.68 · FCC: 4 at, APF 0.74 · HCP: 6 at"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "Lever Rule: f_S = (C_L - C_0)/(C_L - C_S) (Opposite Arm)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Temper Martensite -> Toughness · Anode Oxidizes/Protects"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfeff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#0e7490",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#155e75",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Surveying, Geotech, Structures & Env"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#0e7490",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Leveling: HI = BM + BS, Elev = HI - FS · PT = PC + L"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Curve: L = R*Delta(rad) · T = R*tan(Delta/2)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Geotech: sigma' = sigma - u · e = n/(1-n) · v = k*i"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Env Mix: C=(Q1C1+Q2C2)/(Q1+Q2) · BOD = Lu(1 - e^-kt)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#155e75",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "Clarifier SOR: v0 = Q / A_surface · Detention: V / Q"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#155e75",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "EPA: SDWA (MCL) · CWA (NPDES) · CAA (6 NAAQS)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Domain 4: Circuits, Materials Science & Civil/Env Core"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "DC/AC Circuits & Materials Science"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Max DC Power: R_L = R_th, P_max = V_th^2 / (4*R_th)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "tau_RC = RC · tau_RL = L/R · |Z| = sqrt(R^2+(XL-XC)^2)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "3-Phase: P = sqrt(3)*V_L*I_L*PF · Caps Fix Lagging PF"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "BCC: 2 at, APF 0.68 · FCC: 4 at, APF 0.74 · HCP: 6 at"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Lever Rule: f_S = (C_L - C_0)/(C_L - C_S) (Opposite Arm)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Temper Martensite -> Toughness · Anode Oxidizes/Protects"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Surveying, Geotech, Structures & Env"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Leveling: HI = BM + BS, Elev = HI - FS · PT = PC + L"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Curve: L = R*Delta(rad) · T = R*tan(Delta/2)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Geotech: sigma' = sigma - u · e = n/(1-n) · v = k*i"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Env Mix: C=(Q1C1+Q2C2)/(Q1+Q2) · BOD = Lu(1 - e^-kt)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Clarifier SOR: v0 = Q / A_surface · Detention: V / Q"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "EPA: SDWA (MCL) · CWA (NPDES) · CAA (6 NAAQS)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Domain 4: Electrical Circuits, Materials Science & Civil/Environmental Core",
+        "caption": "Visual blueprint unifying DC/Thevenin/max power, AC transients/impedance/3-phase power, crystal lattices/Lever Rule/corrosion, surveying/geotech/structures, and environmental mass balance/BOD/clarifiers.",
+        "description": "Diagram summarizing Domain 4 Electrical Circuits, Materials Science, and Civil and Environmental Core including Ohm and Kirchhoff laws, voltage and current dividers, Thevenin maximum power transfer, RC and RL time constants, AC impedance, power factor, three-phase power, BCC and FCC atomic packing factors, Lever Rule, martensite tempering, galvanic anode protection, differential leveling, horizontal curve stationing, Terzaghi effective stress, environmental mass balance, first-order BOD decay, and clarifier surface overflow rate.",
+        "orderedLabels": [
+          "Domain 4: Circuits, Materials Science & Civil/Env Core",
+          "DC/AC Circuits & Materials Science",
+          "Max DC Power: R_L = R_th, P_max = V_th^2 / (4*R_th)",
+          "tau_RC = RC · tau_RL = L/R · |Z| = sqrt(R^2+(XL-XC)^2)",
+          "3-Phase: P = sqrt(3)*V_L*I_L*PF · Caps Fix Lagging PF",
+          "BCC: 2 at, APF 0.68 · FCC: 4 at, APF 0.74 · HCP: 6 at",
+          "Lever Rule: f_S = (C_L - C_0)/(C_L - C_S) (Opposite Arm)",
+          "Temper Martensite -> Toughness · Anode Oxidizes/Protects",
+          "Surveying, Geotech, Structures & Env",
+          "Leveling: HI = BM + BS, Elev = HI - FS · PT = PC + L",
+          "Curve: L = R*Delta(rad) · T = R*tan(Delta/2)",
+          "Geotech: sigma' = sigma - u · e = n/(1-n) · v = k*i",
+          "Env Mix: C=(Q1C1+Q2C2)/(Q1+Q2) · BOD = Lu(1 - e^-kt)",
+          "Clarifier SOR: v0 = Q / A_surface · Detention: V / Q",
+          "EPA: SDWA (MCL) · CWA (NPDES) · CAA (6 NAAQS)"
+        ],
+        "orderedText": "Title: Domain 4: Electrical Circuits, Materials Science & Civil/Environmental Core\n\nCaption: Visual blueprint unifying DC/Thevenin/max power, AC transients/impedance/3-phase power, crystal lattices/Lever Rule/corrosion, surveying/geotech/structures, and environmental mass balance/BOD/clarifiers.\n\nDescription: Diagram summarizing Domain 4 Electrical Circuits, Materials Science, and Civil and Environmental Core including Ohm and Kirchhoff laws, voltage and current dividers, Thevenin maximum power transfer, RC and RL time constants, AC impedance, power factor, three-phase power, BCC and FCC atomic packing factors, Lever Rule, martensite tempering, galvanic anode protection, differential leveling, horizontal curve stationing, Terzaghi effective stress, environmental mass balance, first-order BOD decay, and clarifier surface overflow rate.\n\nDiagram labels in source reading order:\n1. Domain 4: Circuits, Materials Science & Civil/Env Core\n2. DC/AC Circuits & Materials Science\n3. Max DC Power: R_L = R_th, P_max = V_th^2 / (4*R_th)\n4. tau_RC = RC · tau_RL = L/R · |Z| = sqrt(R^2+(XL-XC)^2)\n5. 3-Phase: P = sqrt(3)*V_L*I_L*PF · Caps Fix Lagging PF\n6. BCC: 2 at, APF 0.68 · FCC: 4 at, APF 0.74 · HCP: 6 at\n7. Lever Rule: f_S = (C_L - C_0)/(C_L - C_S) (Opposite Arm)\n8. Temper Martensite -> Toughness · Anode Oxidizes/Protects\n9. Surveying, Geotech, Structures & Env\n10. Leveling: HI = BM + BS, Elev = HI - FS · PT = PC + L\n11. Curve: L = R*Delta(rad) · T = R*tan(Delta/2)\n12. Geotech: sigma' = sigma - u · e = n/(1-n) · v = k*i\n13. Env Mix: C=(Q1C1+Q2C2)/(Q1+Q2) · BOD = Lu(1 - e^-kt)\n14. Clarifier SOR: v0 = Q / A_surface · Detention: V / Q\n15. EPA: SDWA (MCL) · CWA (NPDES) · CAA (6 NAAQS)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "1e3c0545c8fccf9659a7add6e656f88a428b161061bfc1f58e127f3649b04fc8",
+        "legacyMetadata": "cb8e1f67c8b892d2714605ecf7eff8d6c1c608c0833dd8f1c024dbeaabfc3ac4",
+        "nativeVector": "22f9e129986edfff0671536ca9fbf8fec72c859cb8303ba35f3a2caf29ae1171",
+        "orderedLabels": "1f6c9deba9ded926a90ffad1272f41f61d8641faeae0bfe4829a7bc3e7fbc6ed",
+        "completeTextAlternative": "2ea65a0987c8c89a58ff61c852b28b03c848a7db21fed3f992e615ca2a792ded"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

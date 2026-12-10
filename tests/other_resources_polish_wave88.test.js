@@ -4,11 +4,12 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
 const modulesDir = path.resolve(ROOT, 'desktop/web-app/node_modules');
-const MIRRORS = ['', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+const MIRRORS = presentCopies(['', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
 
 let React;
 let ReactDOMClient;
@@ -122,7 +123,7 @@ describe('Other Resources Polish — Wave 88 (MeetingDocs, DirectionsComposer, U
   it('1. meeting_docs_module.js: 4-way mirror, 27/27 typed buttons, scoped WCAG CSS, IME/modifier tab & Escape guards, and 0 axe violations', async () => {
     assertFourWayParity('meeting_docs_module.js');
     const audit = auditModuleAst('meeting_docs_module.js');
-    expect(audit.reactBtnTotal).toBe(27);
+    expect(audit.reactBtnTotal).toBe(28); // +1 typed vault Unlock (fec534c0da)
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
 

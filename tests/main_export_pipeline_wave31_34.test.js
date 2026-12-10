@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const { parse } = require('@babel/parser');
@@ -875,8 +876,14 @@ describe('Wave 33 · NotebookLM Markdown & Builder/Audit ePub Packaging', () => 
     expect(pkg.files['OEBPS/content.opf']).toContain('page-progression-direction="rtl"');
     expect(pkg.files['OEBPS/content.xhtml']).toMatch(/<html\b[^>]*\bdir="rtl"/i);
     expect(pkg.files['OEBPS/nav.xhtml']).toContain('dir="rtl"');
-    expect(pkg.files['OEBPS/nav.xhtml']).toMatch(/<title lang="en"(?: dir="ltr")?>Navigation<\/title>/);
-    expect(pkg.files['OEBPS/nav.xhtml']).toMatch(/<h1 lang="en"(?: dir="ltr")?>Table of Contents<\/h1>/);
+    // The navigation headings are either in the book's own language, or marked as English.
+    const navXhtml = pkg.files['OEBPS/nav.xhtml'];
+    for (const [tag, english] of [['title', 'Navigation'], ['h1', 'Table of Contents']]) {
+      const [, lang, dir, text] = new RegExp('<' + tag + ' lang="([^"]+)" dir="([^"]+)">([^<]+)</' + tag + '>').exec(navXhtml) || [];
+      expect(text, tag).toBeTruthy();
+      expect([lang, dir], tag).toEqual(text === english ? ['en', 'ltr'] : ['ar', 'rtl']);
+      if (text !== english) expect(text).toMatch(/[\u0600-\u06ff]/);
+    }
   });
 });
 
@@ -1052,7 +1059,7 @@ describe('Wave 34 · Submission Inbox Feedback/Grading/CSV & Mirror Parity', () 
       'view_submission_inbox_module.js',
       'doc_pipeline_module.js',
     ];
-    const dirs = ['.', 'desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'];
+    const dirs = presentCopies(['.', 'desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']);
     const sha = (rel) => createHash('sha256').update(readFileSync(resolve(ROOT, rel))).digest('hex');
 
     for (const b of bundles) {

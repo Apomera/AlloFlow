@@ -4,8 +4,8 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 {
   "buttons": 61,
   "inputs": 1,
-  "lengthBucket": 321,
-  "sha": "282b7b364002cd57",
+  "lengthBucket": 324,
+  "sha": "f3bf208994b76730",
   "svgs": 3,
 }
 `;
@@ -14,8 +14,8 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 {
   "buttons": 21,
   "inputs": 4,
-  "lengthBucket": 78,
-  "sha": "d23caee74e09a473",
+  "lengthBucket": 81,
+  "sha": "32ac076d16806fe5",
   "svgs": 2,
 }
 `;
@@ -24,8 +24,8 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 {
   "buttons": 31,
   "inputs": 0,
-  "lengthBucket": 152,
-  "sha": "550b440870312395",
+  "lengthBucket": 154,
+  "sha": "01f3f2ddc7ade6e8",
   "svgs": 2,
 }
 `;
@@ -34,8 +34,8 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 {
   "buttons": 50,
   "inputs": 0,
-  "lengthBucket": 133,
-  "sha": "5d6a562d4dda466b",
+  "lengthBucket": 135,
+  "sha": "1edf6da1d3f2af62",
   "svgs": 2,
 }
 `;
@@ -75,7 +75,7 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
   "buttons": 49,
   "inputs": 6,
   "lengthBucket": 810,
-  "sha": "a77d13be713bea41",
+  "sha": "da6e512c1cd5e326",
   "svgs": 1,
 }
 `;
@@ -85,18 +85,18 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
   "buttons": 1,
   "inputs": 0,
   "lengthBucket": 9,
-  "sha": "41c00f6a1864c99b",
+  "sha": "08b51d231d0138d9",
   "svgs": 0,
 }
 `;
 
 exports[`career/nature long-tail render goldens (default state) > renders + pins a digest for lifeSkills 1`] = `
 {
-  "buttons": 122,
+  "buttons": 126,
   "inputs": 2,
-  "lengthBucket": 472,
-  "sha": "800b01acaa0209f2",
-  "svgs": 0,
+  "lengthBucket": 496,
+  "sha": "0caf14e3cc1ed4b8",
+  "svgs": 2,
 }
 `;
 
@@ -114,8 +114,8 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 {
   "buttons": 36,
   "inputs": 5,
-  "lengthBucket": 155,
-  "sha": "e9d2be7750aad099",
+  "lengthBucket": 156,
+  "sha": "233248e9af5743b7",
   "svgs": 2,
 }
 `;
@@ -142,10 +142,10 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 
 exports[`career/nature long-tail render goldens (default state) > renders + pins a digest for playlab 1`] = `
 {
-  "buttons": 42,
+  "buttons": 45,
   "inputs": 4,
-  "lengthBucket": 131,
-  "sha": "0fbaf876701bd1c4",
+  "lengthBucket": 133,
+  "sha": "396a3e343fb5a0da",
   "svgs": 6,
 }
 `;
@@ -154,19 +154,19 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 {
   "buttons": 19,
   "inputs": 0,
-  "lengthBucket": 111,
-  "sha": "317b161d649117da",
+  "lengthBucket": 112,
+  "sha": "9d8d552daa3a237e",
   "svgs": 2,
 }
 `;
 
 exports[`career/nature long-tail render goldens (default state) > renders + pins a digest for singing 1`] = `
 {
-  "buttons": 33,
+  "buttons": 37,
   "inputs": 1,
-  "lengthBucket": 77,
-  "sha": "6f4883679a201711",
-  "svgs": 0,
+  "lengthBucket": 100,
+  "sha": "2c8df6ac7f292b97",
+  "svgs": 2,
 }
 `;
 
@@ -184,18 +184,18 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 {
   "buttons": 54,
   "inputs": 1,
-  "lengthBucket": 295,
-  "sha": "b4d3bdbd37b75e14",
+  "lengthBucket": 297,
+  "sha": "be6a04f162ce0bc8",
   "svgs": 2,
 }
 `;
 
 exports[`career/nature long-tail render goldens (default state) > renders + pins a digest for worldBuilder 1`] = `
 {
-  "buttons": 14,
-  "inputs": 5,
-  "lengthBucket": 79,
-  "sha": "c49d4f7d6e13728d",
-  "svgs": 3,
+  "buttons": 20,
+  "inputs": 7,
+  "lengthBucket": 157,
+  "sha": "739ab066ffc60b58",
+  "svgs": 7,
 }
 `;

@@ -2,14 +2,14 @@
   "schema": "allo-reading-book@1",
   "slug": "usgs-water-cycle-excerpt",
   "title": "The Water Cycle",
-  "description": "A public-domain USGS Water Science School excerpt about where water is stored, how it moves, and how humans affect it.",
+  "description": "The full text of the USGS Water Science School article on the water cycle: where water is stored, how it moves, what drives the cycle, and how people and climate change affect it.",
   "language": "English",
   "langCode": "en",
   "isRtl": false,
   "level": "5",
   "orientation": "portrait",
   "sourceId": "usgs",
-  "contentType": "nonfiction-excerpt",
+  "contentType": "science-article",
   "subjects": [
     "Water",
     "Earth science",
@@ -22,34 +22,69 @@
   "illustrators": [],
   "originalAuthors": [],
   "publisher": "U.S. Geological Survey",
-  "license": "Public Domain / some linked media may vary",
-  "licenseUrl": "https://www.usgs.gov/water-science-school/water-cycle",
+  "license": "Public Domain (U.S. government work)",
+  "licenseUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
   "source": {
     "id": "usgs",
     "name": "U.S. Geological Survey",
     "url": "https://www.usgs.gov/water-science-school/water-cycle"
   },
+  "usagePolicy": {
+    "access": "mirrored",
+    "mirror": true,
+    "adapt": true,
+    "ai": true,
+    "commercial": true,
+    "attributionRequired": true,
+    "shareAlike": false,
+    "auditedAt": "2026-12-08",
+    "auditSource": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+    "reason": "The U.S. Geological Survey states: \"USGS-authored or produced data and information are considered to be in the U.S. Public Domain.\" Credit is requested; page 1 and the footer give it. Images are left out."
+  },
+  "mirror": {
+    "mirroredAt": "2026-12-10T03:28:48.599Z",
+    "importer": "reading_library/import_government_full_texts.js",
+    "pages": [
+      {
+        "url": "https://www.usgs.gov/water-science-school/water-cycle",
+        "title": "Water cycle",
+        "sha256": "b3bed918230a13bdb81fde73abb15728a5474d901948480431bb01f7892d26ee"
+      }
+    ],
+    "rightsStatement": {
+      "url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+      "text": "USGS-authored or produced data and information are considered to be in the U.S. Public Domain."
+    },
+    "omitted": {
+      "images": 3
+    },
+    "contentDigest": "sha256:dff1bbce6669768df91650b49325dad33ca9dde61776a018e0e13ba02af04492"
+  },
+  "readingGrade": 8.6,
   "cover": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Simplified-water-cycle.jpg/960px-Simplified-water-cycle.jpg",
   "audio": null,
   "pages": [
     {
       "n": 1,
       "img": null,
-      "text": "The water cycle describes where water is on Earth and how it moves. Water is stored in the atmosphere, on land, below the ground, in oceans, rivers, lakes, glaciers, ice sheets, and living things."
+      "text": "Source note: this is the full text of \"The Water Cycle\" by the U.S. Geological Survey, copied on 2026-12-08 from its web page. The U.S. Geological Survey states: \"USGS-authored or produced data and information are considered to be in the U.S. Public Domain.\" Images, diagrams, and captions were left out because some have their own credits. Use Open original to see them. Facts and figures are as of the copy date; Open original shows the current version.",
+      "sourceUrl": "https://www.usgs.gov/water-science-school/water-cycle"
     },
     {
       "n": 2,
       "img": null,
-      "text": "Water changes form and moves between pools. It evaporates, condenses, falls as precipitation, runs across land, soaks into the ground, flows through aquifers, and returns to rivers or the ocean."
+      "text": "The Water Cycle\n\nWhat is the water cycle?\n\nThe water cycle describes where water is on Earth and how it moves. Water is stored in the atmosphere, on the land surface, and below the ground. It can be a liquid, a solid, or a gas. Liquid water can be fresh or saline (salty). Water moves between the places it is stored. Water moves at large scales, through watersheds, the atmosphere, and below the Earth's surface. Water moves at very small scales too. It is in us, plants, and other organisms. Human activities impact the water cycle, affecting where water is stored, how it moves, and how clean it is.\n\nPools store water\n\nOceans store 96% of all water on Earth. Ocean water is saline, meaning it’s salty. On land, saline water is stored in saline lakes. The rest of the water on Earth is fresh water. Fresh water is stored in liquid form in freshwater lakes, artificial reservoirs, rivers, and wetlands. Water is stored in solid, frozen form in ice sheets and glaciers, and in snowpack at high elevations or near Earth's poles. Water vapor is a gas and is stored as atmospheric moisture over the ocean and land. In the soil, frozen water is stored as permafrost and liquid water is stored as soil moisture. Deeper below ground, liquid water is stored as groundwater in aquifers. Water in groundwater aquifers is found within cracks and pores in the rock.\n\nFluxes move water between pools\n\nAs it moves, water can change form between liquid, solid, and gas. Circulation mixes water in the oceans and transports water vapor in the atmosphere. Water moves between the atmosphere and the surface through evaporation, evapotranspiration, and precipitation. Water moves across the surface through snowmelt, runoff, and streamflow. Water moves into the ground through infiltration and groundwater recharge. Underground, groundwater flows within aquifers. Groundwater can return to the surface through natural discharge into rivers, the ocean, and from springs.\n\nWhat drives the water cycle?\n\nWater moves naturally and because of human actions. Energy from the sun and the force of gravity drive the continual movement of water between pools. The sun’s energy causes liquid water to evaporate into water vapor. Evapotranspiration is the main way water moves into the atmosphere from the land surface and oceans. Gravity causes water to flow downward on land. It causes rain, snow, and hail to fall from clouds.\n\nHumans alter the water cycle\n\nIn addition to natural processes, human water use affects where water is stored and how water moves. We redirect rivers. We build dams to store water. We drain water from wetlands for development. We use water from rivers, lakes, reservoirs, and groundwater aquifers. We use that water to supply our homes and communities. We use it for agricultural irrigation and grazing livestock. We use it in industrial activities like thermoelectric power generation, mining, and aquaculture.\n\nWe also affect water quality. In agricultural and urban areas, irrigation and precipitation wash fertilizers and pesticides into rivers and groundwater. Power plants and factories return heated and contaminated water to rivers. Runoff carries chemicals, sediment, and sewage into rivers and lakes. Downstream from these sources, contaminated water can cause harmful algal blooms, spread diseases, and harm habitats for wildlife.",
+      "sourceUrl": "https://www.usgs.gov/water-science-school/water-cycle"
     },
     {
       "n": 3,
       "img": null,
-      "text": "Human water use, land use, and climate change affect where water is stored, how quickly it moves, when it is available, and how clean it is."
+      "text": "The water cycle and climate change\n\nClimate change is actively affecting the water cycle. It is impacting water quantity and timing. Precipitation patterns are changing. The frequency, intensity, and length of extreme weather events, like floods or droughts, are also changing. Ocean sea levels are rising, leading to coastal flooding. Climate change is also impacting water quality. It is causing ocean acidification which damages the shells and skeletons of many marine organisms. Climate change increases the likelihood and intensity of wildfires, which introduces unwanted pollutants from soot and ash into nearby lakes and streams.\n\nWhat determines water availability?\n\nHumans and other organisms rely on water for life. The amount of water that is available depends on how much water there is in each pool (water quantity). Water availability also depends on when and how fast water moves (water timing) through the water cycle. Finally, water availability depends on how clean the water is (water quality). By understanding human impacts on the water cycle, we can work toward using water sustainably.",
+      "sourceUrl": "https://www.usgs.gov/water-science-school/water-cycle"
     }
   ],
   "stats": {
     "pages": 3,
-    "words": 90
+    "words": 786
   }
 }

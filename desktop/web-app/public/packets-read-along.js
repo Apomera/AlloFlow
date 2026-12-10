@@ -22,7 +22,7 @@
   var MAX_ROSTER_BYTES = 256 * 1024;
   var PRESET_KEY = 'alloflow-ra-presets/1', MAX_PRESETS = 20, MAX_QUESTIONS = 10;
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
-  var SHARED_BI_LANGS = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa'];
+  var SHARED_BI_LANGS = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
   var AUDIO_CLIP_RE = /^data:audio\/(?:mpeg|mp3|wav);base64,[A-Za-z0-9+/]+=*$/;
   // The app's English syllable table. A word it marks "check" (it is not sure of the break) is left whole.
   var table = (win.AlloModules && win.AlloModules.SyllableTableEn) || null;
@@ -93,7 +93,11 @@
     { code: 'so', label: 'Somali (Soomaali)' },
     { code: 'ht', label: 'Haitian Creole (Krey\u00f2l Ayisyen)' },
     { code: 'sw', label: 'Swahili (Kiswahili)' },
-    { code: 'fa', label: 'Farsi / Dari (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)' }
+    { code: 'fa', label: 'Farsi / Dari (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)' },
+    { code: 'ln', label: 'Lingala (Ling\u00e1la)' },
+    { code: 'rw', label: 'Kinyarwanda (Ikinyarwanda)' },
+    { code: 'rn', label: 'Kirundi (Ikirundi)' },
+    { code: 'ps', label: 'Pashto (\u067e\u069a\u062a\u0648)' }
   ];
   function resolveStarterPassageGlossary() {
     if (!Array.isArray(STARTER_PASSAGES) || !STARTER_PASSAGES.length) return null;
@@ -188,7 +192,7 @@
       host.appendChild(picker && picker.node ? picker.node : picker);
     } else {
       var fs = el('fieldset', 'block');
-      fs.appendChild(el('legend', '', 'Optional home-language bridge (curated offline directions)'));
+      fs.appendChild(el('legend', '', 'Optional home-language bridge (ready-made offline directions)'));
       var row = el('div', 'radios');
       FALLBACK_BI_LANGS.forEach(function (lang) {
         var lbl = el('label', 'radio');
@@ -3012,7 +3016,7 @@
       ? o.homeLanguages
       : (o.bilingualLang ? [o.bilingualLang] : []);
     var raBiLangs = rawRaBi.map(function (c) { return String(c || '').trim().toLowerCase().split(/[-_]/)[0]; })
-      .filter(function (c, i, arr) { return /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa)$/.test(c) && arr.indexOf(c) === i; });
+      .filter(function (c, i, arr) { return /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c) && arr.indexOf(c) === i; });
     var raBiBannerHtml = (raBiLangs.length && win.AlloPacketHandoff && typeof win.AlloPacketHandoff.renderBilingualDirectionsHtml === 'function')
       ? win.AlloPacketHandoff.renderBilingualDirectionsHtml(raBiLangs, 'read_along', { mode: isRaCheck ? 'probe' : 'practice' })
       : '';
@@ -3585,6 +3589,10 @@
     ht: { code: 'ht', name: 'Haitian Creole', nativeName: 'Krey\u00f2l Ayisyen', dir: 'ltr', heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'S\u00e8vi ak kol\u00f2n g\u00f2ch la pou mo kle ak kesyon, kol\u00f2n dwat la pou n\u00f2t ak pr\u00e8v ki soti nan t\u00e8ks la, epi ekri yon ti rezime anba a.' },
     sw: { code: 'sw', name: 'Swahili', nativeName: 'Kiswahili', dir: 'ltr', heading: 'Maelekezo (Kiswahili)', text: 'Tumia safu ya kushoto kwa maneno muhimu na maswali, safu ya kulia kwa maelezo na ushahidi kutoka kwenye kifungu, kisha andika muhtasari mfupi chini.' },
     fa: { code: 'fa', name: 'Farsi / Dari', nativeName: '\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc', dir: 'rtl', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0627\u0632 \u0633\u062a\u0648\u0646 \u0633\u0645\u062a \u0686\u067e \u0628\u0631\u0627\u06cc \u06a9\u0644\u06cc\u062f\u0648\u0627\u0698\u0647\u200c\u0647\u0627 \u0648 \u067e\u0631\u0633\u0634\u200c\u0647\u0627\u060c \u0627\u0632 \u0633\u062a\u0648\u0646 \u0633\u0645\u062a \u0631\u0627\u0633\u062a \u0628\u0631\u0627\u06cc \u06cc\u0627\u062f\u062f\u0627\u0634\u062a\u200c\u0647\u0627 \u0648 \u0634\u0648\u0627\u0647\u062f \u0645\u062a\u0646 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u06a9\u0646\u06cc\u062f\u060c \u0648 \u062f\u0631 \u067e\u0627\u06cc\u06cc\u0646 \u06cc\u06a9 \u062e\u0644\u0627\u0635\u0647 \u06a9\u0648\u062a\u0627\u0647 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f.' },
+    ln: { code: 'ln', name: 'Lingala', nativeName: 'Ling\u00e1la', dir: 'ltr', heading: 'Malako (Ling\u00e1la)', text: 'Salel\u00e1 ng\u00e1mbo ya lob\u0254k\u0254 ya mwasi mpo na maloba ya ntina mpe mituna, ng\u00e1mbo ya lob\u0254k\u0254 ya mobali mpo na makambo okomi mpe bilembeteli oyo euti na lisolo, nsima kom\u00e1 makambo na mokuse na nse.' },
+    rw: { code: 'rw', name: 'Kinyarwanda', nativeName: 'Ikinyarwanda', dir: 'ltr', heading: 'Amabwiriza (Ikinyarwanda)', text: 'Koresha inkingi y\'ibumoso ku magambo y\'ingenzi n\'ibibazo, iy\'iburyo ku byo wanditse n\'ibimenyetso biva mu mwandiko, hanyuma wandike incamake ngufi hasi.' },
+    rn: { code: 'rn', name: 'Kirundi', nativeName: 'Ikirundi', dir: 'ltr', heading: 'Amabwirizwa (Ikirundi)', text: 'Koresha inkingi y\'ibubamfu ku majambo ahambaye n\'ibibazo, iy\'iburyo ku vyo wanditse n\'ibimenyamenya bivuye mu gisomwa, hanyuma wandike incamake ngufi hepfo.' },
+    ps: { code: 'ps', name: 'Pashto', nativeName: '\u067e\u069a\u062a\u0648', dir: 'rtl', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u06a9\u06cc\u06bc \u0633\u062a\u0648\u0646 \u062f \u0645\u0647\u0645\u0648 \u06a9\u0644\u0645\u0648 \u0627\u0648 \u067e\u0648\u069a\u062a\u0646\u0648 \u0644\u067e\u0627\u0631\u0647 \u0648\u06a9\u0627\u0631\u0648\u0626\u060c \u069a\u06cc \u0633\u062a\u0648\u0646 \u062f \u062e\u067e\u0644\u0648 \u06cc\u0627\u062f\u069a\u062a\u0648\u0646\u0648 \u0627\u0648 \u062f \u0645\u062a\u0646 \u062f \u062b\u0628\u0648\u062a\u0648\u0646\u0648 \u0644\u067e\u0627\u0631\u0647 \u0648\u06a9\u0627\u0631\u0648\u0626\u060c \u0627\u0648 \u067e\u0647 \u067e\u0627\u06cc \u06a9\u06d0 \u06cc\u0648 \u0644\u0646\u0689 \u0644\u0646\u0689\u06cc\u0632 \u0648\u0644\u06cc\u06a9\u0626.' },
   };
   var DEFAULT_CORNELL_FRAMES = [
     'The main idea of this passage is...',
@@ -3793,7 +3801,7 @@
         var code = ordered[pi];
         var val = String(map[code] || '').trim();
         if (!val) continue;
-        pairs.push({ code: code, val: val, dir: (code === 'ar' || code === 'fa' || /[\u0590-\u06FF\u0750-\u077F]/.test(val)) ? 'rtl' : 'ltr' });
+        pairs.push({ code: code, val: val, dir: (code === 'ar' || code === 'fa' || code === 'ps' || /[\u0590-\u06FF\u0750-\u077F]/.test(val)) ? 'rtl' : 'ltr' });
       }
       if (pairs.length) cnGlossByKey[k] = pairs;
     });

@@ -5500,7 +5500,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://dcc.dickinson.edu/",
         "https://www.perseus.tufts.edu/hopper/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-map",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Core Morphology",
+            "detail": "Track 5 declensions, CNG agreement, future split, and deponents."
+          },
+          {
+            "id": "n2",
+            "label": "2. Verbal Phrases",
+            "detail": "Parse ablative absolutes, gerundives, and Acc+Inf relative tense."
+          },
+          {
+            "id": "n3",
+            "label": "3. Subjunctive Markers",
+            "detail": "Classify ut (purpose vs. result), cum, indirect questions, conditions."
+          },
+          {
+            "id": "n4",
+            "label": "4. Periodic Chunking",
+            "detail": "Bracket nested clauses, connecting relatives, and postpositives."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "builds into",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "shapes",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "culminates in",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node flow diagram: Inflectional Endings (Declensions/Conjugations) -> Participles & Indirect Statement -> Subjunctive Clause Diagnostic (ut/cum) -> Periodic Chunking.",
+        "longDescription": "Unit 1 Concept Flow: Decoding Latin Prose Left-to-Right: 1. Core Morphology (Track 5 declensions, CNG agreement, future split, and deponents.) -> 2. Verbal Phrases (Parse ablative absolutes, gerundives, and Acc+Inf relative tense.) -> 3. Subjunctive Markers (Classify ut (purpose vs. result), cum, indirect questions, conditions.) -> 4. Periodic Chunking (Bracket nested clauses, connecting relatives, and postpositives.)",
+        "textEquivalent": [
+          "1. Core Morphology: Track 5 declensions, CNG agreement, future split, and deponents.",
+          "2. Verbal Phrases: Parse ablative absolutes, gerundives, and Acc+Inf relative tense.",
+          "3. Subjunctive Markers: Classify ut (purpose vs. result), cum, indirect questions, conditions.",
+          "4. Periodic Chunking: Bracket nested clauses, connecting relatives, and postpositives.",
+          "1. Core Morphology -> 2. Verbal Phrases: builds into",
+          "2. Verbal Phrases -> 3. Subjunctive Markers: shapes",
+          "3. Subjunctive Markers -> 4. Periodic Chunking: culminates in"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-lat-diag-02",
@@ -5553,7 +5620,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://www.thelatinlibrary.com/",
         "https://dcc.dickinson.edu/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-map",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Epistolary Persona",
+            "detail": "Curated one-theme Books 1-9 letters crafted for elite publication."
+          },
+          {
+            "id": "n2",
+            "label": "2. Otium & Amicitia",
+            "detail": "Productive villa leisure paired with civic duty and patronage."
+          },
+          {
+            "id": "n3",
+            "label": "3. Domestic Ethics",
+            "detail": "Calpurnia devotion, Stoic exempla, and paternalistic humanitas."
+          },
+          {
+            "id": "n4",
+            "label": "4. Silver Latin Style",
+            "detail": "Antithesis, tricolon, asyndeton, sententiae, and exact grammar."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "builds into",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "shapes",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "culminates in",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node flow diagram: Epistolary Self-Fashioning -> Otium & Amicitia -> Calpurnia & Household Humanitas -> Silver Latin Rhetoric & Literal Translation.",
+        "longDescription": "Unit 2 Concept Flow: Pliny's Epistolary World & Silver Latin Craft: 1. Epistolary Persona (Curated one-theme Books 1-9 letters crafted for elite publication.) -> 2. Otium & Amicitia (Productive villa leisure paired with civic duty and patronage.) -> 3. Domestic Ethics (Calpurnia devotion, Stoic exempla, and paternalistic humanitas.) -> 4. Silver Latin Style (Antithesis, tricolon, asyndeton, sententiae, and exact grammar.)",
+        "textEquivalent": [
+          "1. Epistolary Persona: Curated one-theme Books 1-9 letters crafted for elite publication.",
+          "2. Otium & Amicitia: Productive villa leisure paired with civic duty and patronage.",
+          "3. Domestic Ethics: Calpurnia devotion, Stoic exempla, and paternalistic humanitas.",
+          "4. Silver Latin Style: Antithesis, tricolon, asyndeton, sententiae, and exact grammar.",
+          "1. Epistolary Persona -> 2. Otium & Amicitia: builds into",
+          "2. Otium & Amicitia -> 3. Domestic Ethics: shapes",
+          "3. Domestic Ethics -> 4. Silver Latin Style: culminates in"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-lat-diag-03",
@@ -5606,7 +5740,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://www.thelatinlibrary.com/",
         "https://dcc.dickinson.edu/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-map",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Vesuvius 6.16",
+            "detail": "Umbrella-pine cloud, natural inquiry, and courageous fleet rescue."
+          },
+          {
+            "id": "n2",
+            "label": "2. Misenum 6.20",
+            "detail": "Aeneid Book 2 allusion framing filial pietas amid ash and panic."
+          },
+          {
+            "id": "n3",
+            "label": "3. Book 10 & Trajan",
+            "detail": "Provincial audits, collegia fears, and 10.96-97 legal restraint."
+          },
+          {
+            "id": "n4",
+            "label": "4. Paired Synthesis",
+            "detail": "Compare imperial prose and epic using concise translated Latin."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "builds into",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "shapes",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "culminates in",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node flow diagram: Vesuvius 6.16 (Pliny the Elder) -> Misenum 6.20 (Vergilian Pietas) -> Book 10 Bithynia & Trajan -> Historical & Paired Synthesis.",
+        "longDescription": "Unit 3 Concept Flow: Vesuvius, Bithynia-Pontus & Imperial Administration: 1. Vesuvius 6.16 (Umbrella-pine cloud, natural inquiry, and courageous fleet rescue.) -> 2. Misenum 6.20 (Aeneid Book 2 allusion framing filial pietas amid ash and panic.) -> 3. Book 10 & Trajan (Provincial audits, collegia fears, and 10.96-97 legal restraint.) -> 4. Paired Synthesis (Compare imperial prose and epic using concise translated Latin.)",
+        "textEquivalent": [
+          "1. Vesuvius 6.16: Umbrella-pine cloud, natural inquiry, and courageous fleet rescue.",
+          "2. Misenum 6.20: Aeneid Book 2 allusion framing filial pietas amid ash and panic.",
+          "3. Book 10 & Trajan: Provincial audits, collegia fears, and 10.96-97 legal restraint.",
+          "4. Paired Synthesis: Compare imperial prose and epic using concise translated Latin.",
+          "1. Vesuvius 6.16 -> 2. Misenum 6.20: builds into",
+          "2. Misenum 6.20 -> 3. Book 10 & Trajan: shapes",
+          "3. Book 10 & Trajan -> 4. Paired Synthesis: culminates in"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-lat-diag-04",
@@ -5659,7 +5860,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://dcc.dickinson.edu/",
         "https://www.perseus.tufts.edu/hopper/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-map",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Elision & Anchors",
+            "detail": "Mark vowel/-m/h elisions, then lock Foot 6 (- x) and Foot 5 (- u u)."
+          },
+          {
+            "id": "n2",
+            "label": "2. Quantity & Caesura",
+            "detail": "Apply nature/position rules (x/z heavy, qu single) and meter tone."
+          },
+          {
+            "id": "n3",
+            "label": "3. Word Order & Figures",
+            "detail": "Spot hyperbaton, ABBA chiasmus, ABAB synchesis, litotes, similes."
+          },
+          {
+            "id": "n4",
+            "label": "4. Poetic Morphology",
+            "detail": "Decode -ere perfects, Greek accusatives, and understood esse."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "builds into",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "shapes",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "culminates in",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node flow diagram: Mark Elisions & Feet 5-6 -> Quantity by Nature & Position -> Hyperbaton/Chiasmus/Golden Line -> Poetic Shortcuts (-ere, Greek Acc).",
+        "longDescription": "Unit 4 Concept Flow: Quantitative Hexameter Scansion & Poetic Craft: 1. Elision & Anchors (Mark vowel/-m/h elisions, then lock Foot 6 (- x) and Foot 5 (- u u).) -> 2. Quantity & Caesura (Apply nature/position rules (x/z heavy, qu single) and meter tone.) -> 3. Word Order & Figures (Spot hyperbaton, ABBA chiasmus, ABAB synchesis, litotes, similes.) -> 4. Poetic Morphology (Decode -ere perfects, Greek accusatives, and understood esse.)",
+        "textEquivalent": [
+          "1. Elision & Anchors: Mark vowel/-m/h elisions, then lock Foot 6 (- x) and Foot 5 (- u u).",
+          "2. Quantity & Caesura: Apply nature/position rules (x/z heavy, qu single) and meter tone.",
+          "3. Word Order & Figures: Spot hyperbaton, ABBA chiasmus, ABAB synchesis, litotes, similes.",
+          "4. Poetic Morphology: Decode -ere perfects, Greek accusatives, and understood esse.",
+          "1. Elision & Anchors -> 2. Quantity & Caesura: builds into",
+          "2. Quantity & Caesura -> 3. Word Order & Figures: shapes",
+          "3. Word Order & Figures -> 4. Poetic Morphology: culminates in"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-lat-diag-05",
@@ -5712,7 +5980,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://www.perseus.tufts.edu/hopper/",
         "https://www.thelatinlibrary.com/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-map",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Proem & Storm",
+            "detail": "Arma virumque, Juno's ira, and Neptune's statesman simile."
+          },
+          {
+            "id": "n2",
+            "label": "2. Fate & Carthage",
+            "detail": "Imperium sine fine, Dido as equal founder, Juno's temple murals."
+          },
+          {
+            "id": "n3",
+            "label": "3. Sinon & Laocoön",
+            "detail": "Manipulative rhetoric plus twin serpents breaching Troy's walls."
+          },
+          {
+            "id": "n4",
+            "label": "4. Pietas Reborn",
+            "detail": "Hector's warning, Anchises on shoulders, Ascanius, Creusa's shade."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "builds into",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "shapes",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "culminates in",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node flow diagram: Proem & Juno's Ira -> Neptune Simile & Jupiter's Prophecy -> Carthage & Dido -> Wooden Horse, Sinon & Anchises Rescue.",
+        "longDescription": "Unit 5 Concept Flow: Aeneid Books 1-2 — From Storm & Ruin to Pietas: 1. Proem & Storm (Arma virumque, Juno's ira, and Neptune's statesman simile.) -> 2. Fate & Carthage (Imperium sine fine, Dido as equal founder, Juno's temple murals.) -> 3. Sinon & Laocoön (Manipulative rhetoric plus twin serpents breaching Troy's walls.) -> 4. Pietas Reborn (Hector's warning, Anchises on shoulders, Ascanius, Creusa's shade.)",
+        "textEquivalent": [
+          "1. Proem & Storm: Arma virumque, Juno's ira, and Neptune's statesman simile.",
+          "2. Fate & Carthage: Imperium sine fine, Dido as equal founder, Juno's temple murals.",
+          "3. Sinon & Laocoön: Manipulative rhetoric plus twin serpents breaching Troy's walls.",
+          "4. Pietas Reborn: Hector's warning, Anchises on shoulders, Ascanius, Creusa's shade.",
+          "1. Proem & Storm -> 2. Fate & Carthage: builds into",
+          "2. Fate & Carthage -> 3. Sinon & Laocoön: shapes",
+          "3. Sinon & Laocoön -> 4. Pietas Reborn: culminates in"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-lat-diag-06",
@@ -5765,7 +6100,74 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://www.perseus.tufts.edu/hopper/",
         "https://www.thelatinlibrary.com/"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-map",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Book 4 Tragedy",
+            "detail": "Wounded deer, Fama, Mercury's rebuke, and Dido's Punic curse."
+          },
+          {
+            "id": "n2",
+            "label": "2. Book 6 Underworld",
+            "detail": "Silent Dido, Parade of Heroes, «parcere subiectis», Ivory Gate."
+          },
+          {
+            "id": "n3",
+            "label": "3. Book 12 Climax",
+            "detail": "Turnus suppliant, Pallas's baldric, «furiis accensus et ira»."
+          },
+          {
+            "id": "n4",
+            "label": "4. Critical Synthesis",
+            "detail": "Weigh Augustan duty vs. human cost across Vergil and Pliny."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "builds into",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "shapes",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "culminates in",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node flow diagram: Book 4 Furor vs. Pietas -> Book 6 Katabasis & Parcere Subiectis -> Book 12 Baldric & Ira -> Augustan Ambiguity & Paired Essays.",
+        "longDescription": "Unit 6 Concept Flow: Aeneid Books 4, 6 & 12 — Cost of Empire: 1. Book 4 Tragedy (Wounded deer, Fama, Mercury's rebuke, and Dido's Punic curse.) -> 2. Book 6 Underworld (Silent Dido, Parade of Heroes, «parcere subiectis», Ivory Gate.) -> 3. Book 12 Climax (Turnus suppliant, Pallas's baldric, «furiis accensus et ira».) -> 4. Critical Synthesis (Weigh Augustan duty vs. human cost across Vergil and Pliny.)",
+        "textEquivalent": [
+          "1. Book 4 Tragedy: Wounded deer, Fama, Mercury's rebuke, and Dido's Punic curse.",
+          "2. Book 6 Underworld: Silent Dido, Parade of Heroes, «parcere subiectis», Ivory Gate.",
+          "3. Book 12 Climax: Turnus suppliant, Pallas's baldric, «furiis accensus et ira».",
+          "4. Critical Synthesis: Weigh Augustan duty vs. human cost across Vergil and Pliny.",
+          "1. Book 4 Tragedy -> 2. Book 6 Underworld: builds into",
+          "2. Book 6 Underworld -> 3. Book 12 Climax: shapes",
+          "3. Book 12 Climax -> 4. Critical Synthesis: culminates in"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     }
   ],
   "diagramPlacements": [
@@ -5969,7 +6371,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://dcc.dickinson.edu/",
         "https://www.perseus.tufts.edu/hopper/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ablative absolute"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-lat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lat-ch-01",
+            "chapterTitle": "Unit 1: Teacher's Choice — Latin Prose & Sight Foundations",
+            "domainId": "ap-lat-u1",
+            "sectionId": "ap-lat-ch-01-sec-02",
+            "sectionHeading": "1.3-1.4 Participles, Indirect Statement & Subjunctive Clauses",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-lat-gloss-03",
@@ -6005,7 +6428,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://dcc.dickinson.edu/",
         "https://www.perseus.tufts.edu/hopper/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "connecting relative"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-lat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lat-ch-01",
+            "chapterTitle": "Unit 1: Teacher's Choice — Latin Prose & Sight Foundations",
+            "domainId": "ap-lat-u1",
+            "sectionId": "ap-lat-ch-01-sec-03",
+            "sectionHeading": "1.5 Sight-Prose Reading & Periodic Sentence Architecture",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-lat-gloss-06",
@@ -6017,7 +6461,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://www.thelatinlibrary.com/",
         "https://dcc.dickinson.edu/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "epistolary self-fashioning"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lat-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lat-ch-02",
+            "chapterTitle": "Unit 2: Pliny's Letters — Roman Society, Rhetoric & Daily Life",
+            "domainId": "ap-lat-u2",
+            "sectionId": "ap-lat-ch-02-sec-01",
+            "sectionHeading": "2.1-2.2 Epistolary Genre, Self-Fashioning & Otium vs. Negotium",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lat-gloss-07",
@@ -6029,7 +6494,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://www.thelatinlibrary.com/",
         "https://dcc.dickinson.edu/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "otium vs. negotium",
+          "otium",
+          "negotium"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-lat-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lat-ch-02",
+            "chapterTitle": "Unit 2: Pliny's Letters — Roman Society, Rhetoric & Daily Life",
+            "domainId": "ap-lat-u2",
+            "sectionId": "ap-lat-ch-02-sec-01",
+            "sectionHeading": "2.1-2.2 Epistolary Genre, Self-Fashioning & Otium vs. Negotium",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-lat-gloss-08",
@@ -6041,7 +6529,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://www.thelatinlibrary.com/",
         "https://dcc.dickinson.edu/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "amicitia"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-lat-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lat-ch-02",
+            "chapterTitle": "Unit 2: Pliny's Letters — Roman Society, Rhetoric & Daily Life",
+            "domainId": "ap-lat-u2",
+            "sectionId": "ap-lat-ch-02-sec-01",
+            "sectionHeading": "2.1-2.2 Epistolary Genre, Self-Fashioning & Otium vs. Negotium",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-lat-gloss-09",
@@ -6053,7 +6562,45 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://www.thelatinlibrary.com/",
         "https://dcc.dickinson.edu/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "humanitas"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-lat-ch-02",
+          "ap-lat-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lat-ch-02",
+            "chapterTitle": "Unit 2: Pliny's Letters — Roman Society, Rhetoric & Daily Life",
+            "domainId": "ap-lat-u2",
+            "sectionId": "ap-lat-ch-02-sec-01",
+            "sectionHeading": "2.1-2.2 Epistolary Genre, Self-Fashioning & Otium vs. Negotium",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-lat-ch-02",
+            "chapterTitle": "Unit 2: Pliny's Letters — Roman Society, Rhetoric & Daily Life",
+            "domainId": "ap-lat-u2",
+            "sectionId": "ap-lat-ch-02-sec-02",
+            "sectionHeading": "2.3 Roman Family, Marriage, Women & Household Ethics in Pliny",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-lat-ch-03",
+            "chapterTitle": "Unit 3: Pliny's Letters — Vesuvius, Governance & Imperial Context",
+            "domainId": "ap-lat-u3",
+            "sectionId": "ap-lat-ch-03-sec-03",
+            "sectionHeading": "3.5 Historical Inference & Paired-Passage Synthesis in Prose",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lat-gloss-10",
@@ -6089,7 +6636,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://www.thelatinlibrary.com/",
         "https://dcc.dickinson.edu/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "legatus augusti pro praetore"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lat-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lat-ch-03",
+            "chapterTitle": "Unit 3: Pliny's Letters — Vesuvius, Governance & Imperial Context",
+            "domainId": "ap-lat-u3",
+            "sectionId": "ap-lat-ch-03-sec-02",
+            "sectionHeading": "3.3-3.4 Bithynia-Pontus Governance & Trajan Correspondence (Book 10)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lat-gloss-13",
@@ -6101,7 +6669,30 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://www.thelatinlibrary.com/",
         "https://dcc.dickinson.edu/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "imperial rescript (rescriptum)",
+          "imperial rescript",
+          "rescriptum"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lat-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lat-ch-03",
+            "chapterTitle": "Unit 3: Pliny's Letters — Vesuvius, Governance & Imperial Context",
+            "domainId": "ap-lat-u3",
+            "sectionId": "ap-lat-ch-03-sec-02",
+            "sectionHeading": "3.3-3.4 Bithynia-Pontus Governance & Trajan Correspondence (Book 10)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lat-gloss-14",
@@ -6125,7 +6716,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://www.thelatinlibrary.com/",
         "https://dcc.dickinson.edu/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "euergetism"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-lat-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lat-ch-03",
+            "chapterTitle": "Unit 3: Pliny's Letters — Vesuvius, Governance & Imperial Context",
+            "domainId": "ap-lat-u3",
+            "sectionId": "ap-lat-ch-03-sec-03",
+            "sectionHeading": "3.5 Historical Inference & Paired-Passage Synthesis in Prose",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-lat-gloss-16",
@@ -6137,7 +6749,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://dcc.dickinson.edu/",
         "https://www.perseus.tufts.edu/hopper/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dactylic hexameter"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-lat-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lat-ch-04",
+            "chapterTitle": "Unit 4: Teacher's Choice — Latin Poetry, Meter & Poetic Devices",
+            "domainId": "ap-lat-u4",
+            "sectionId": "ap-lat-ch-04-sec-01",
+            "sectionHeading": "4.1-4.2 Dactylic Hexameter Scansion, Elision & Caesura",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-lat-gloss-17",
@@ -6149,7 +6782,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://dcc.dickinson.edu/",
         "https://www.perseus.tufts.edu/hopper/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "elision & ecthlipsis"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lat-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lat-ch-04",
+            "chapterTitle": "Unit 4: Teacher's Choice — Latin Poetry, Meter & Poetic Devices",
+            "domainId": "ap-lat-u4",
+            "sectionId": "ap-lat-ch-04-sec-01",
+            "sectionHeading": "4.1-4.2 Dactylic Hexameter Scansion, Elision & Caesura",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lat-gloss-18",
@@ -6161,7 +6815,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://dcc.dickinson.edu/",
         "https://www.perseus.tufts.edu/hopper/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "caesura"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-lat-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lat-ch-04",
+            "chapterTitle": "Unit 4: Teacher's Choice — Latin Poetry, Meter & Poetic Devices",
+            "domainId": "ap-lat-u4",
+            "sectionId": "ap-lat-ch-04-sec-01",
+            "sectionHeading": "4.1-4.2 Dactylic Hexameter Scansion, Elision & Caesura",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-lat-gloss-19",
@@ -6197,7 +6872,46 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://www.perseus.tufts.edu/hopper/",
         "https://www.thelatinlibrary.com/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pietas"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-lat-ch-03",
+          "ap-lat-ch-05",
+          "ap-lat-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lat-ch-03",
+            "chapterTitle": "Unit 3: Pliny's Letters — Vesuvius, Governance & Imperial Context",
+            "domainId": "ap-lat-u3",
+            "sectionId": "ap-lat-ch-03-sec-03",
+            "sectionHeading": "3.5 Historical Inference & Paired-Passage Synthesis in Prose",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-lat-ch-05",
+            "chapterTitle": "Unit 5: Vergil's Aeneid (Books 1 & 2) — Pietas, Fate & the Fall of Troy",
+            "domainId": "ap-lat-u5",
+            "sectionId": "ap-lat-ch-05-sec-01",
+            "sectionHeading": "5.1-5.2 Book 1 Proem, Juno's Ira, Storm & Jupiter's Prophecy",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-lat-ch-06",
+            "chapterTitle": "Unit 6: Vergil's Aeneid (Books 4, 6 & 12) — Duty, Underworld & Roman Destiny",
+            "domainId": "ap-lat-u6",
+            "sectionId": "ap-lat-ch-06-sec-01",
+            "sectionHeading": "6.1 Book 4: Dido & Aeneas, Fama, Mercury & Tragedy",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lat-gloss-22",
@@ -6233,7 +6947,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://www.perseus.tufts.edu/hopper/",
         "https://www.thelatinlibrary.com/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "imperium sine fine"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-lat-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lat-ch-05",
+            "chapterTitle": "Unit 5: Vergil's Aeneid (Books 1 & 2) — Pietas, Fate & the Fall of Troy",
+            "domainId": "ap-lat-u5",
+            "sectionId": "ap-lat-ch-05-sec-01",
+            "sectionHeading": "5.1-5.2 Book 1 Proem, Juno's Ira, Storm & Jupiter's Prophecy",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-lat-gloss-25",
@@ -6245,7 +6980,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://www.perseus.tufts.edu/hopper/",
         "https://www.thelatinlibrary.com/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "penates"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-lat-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lat-ch-05",
+            "chapterTitle": "Unit 5: Vergil's Aeneid (Books 1 & 2) — Pietas, Fate & the Fall of Troy",
+            "domainId": "ap-lat-u5",
+            "sectionId": "ap-lat-ch-05-sec-03",
+            "sectionHeading": "5.4-5.5 Book 2: Wooden Horse, Laocoön, Sinon & Fall of Troy",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-lat-gloss-26",
@@ -6257,7 +7013,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://www.perseus.tufts.edu/hopper/",
         "https://www.thelatinlibrary.com/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "fama (personified rumor)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-lat-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lat-ch-06",
+            "chapterTitle": "Unit 6: Vergil's Aeneid (Books 4, 6 & 12) — Duty, Underworld & Roman Destiny",
+            "domainId": "ap-lat-u6",
+            "sectionId": "ap-lat-ch-06-sec-01",
+            "sectionHeading": "6.1 Book 4: Dido & Aeneas, Fama, Mercury & Tragedy",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-lat-gloss-27",
@@ -6269,7 +7046,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://www.perseus.tufts.edu/hopper/",
         "https://www.thelatinlibrary.com/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "katabasis"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-lat-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lat-ch-06",
+            "chapterTitle": "Unit 6: Vergil's Aeneid (Books 4, 6 & 12) — Duty, Underworld & Roman Destiny",
+            "domainId": "ap-lat-u6",
+            "sectionId": "ap-lat-ch-06-sec-02",
+            "sectionHeading": "6.2-6.3 Book 6: Katabasis, Dido's Shade & Anchises's Roman Mission",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-lat-gloss-28",
@@ -6281,7 +7079,28 @@
         "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
         "https://www.perseus.tufts.edu/hopper/",
         "https://www.thelatinlibrary.com/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "parcere subiectis et debellare superbos"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-lat-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-lat-ch-06",
+            "chapterTitle": "Unit 6: Vergil's Aeneid (Books 4, 6 & 12) — Duty, Underworld & Roman Destiny",
+            "domainId": "ap-lat-u6",
+            "sectionId": "ap-lat-ch-06-sec-02",
+            "sectionHeading": "6.2-6.3 Book 6: Katabasis, Dido's Shade & Anchises's Roman Mission",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-lat-gloss-29",

@@ -19,7 +19,9 @@ beforeAll(() => {
 });
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); });
 afterEach(() => {
-  if (mounted) { act(() => mounted.root.unmount()); mounted.container.remove(); mounted = null; }
+  // jsdom keeps the sheet of a <style> removed with its subtree; removing each one directly
+  // frees it. Without this every mount walks all earlier sheets and the file times out.
+  if (mounted) { mounted.container.querySelectorAll('style').forEach(style => style.remove()); act(() => mounted.root.unmount()); mounted.container.remove(); mounted = null; }
   delete window.__aeMutations;
   localStorage.clear(); sessionStorage.clear();
 });

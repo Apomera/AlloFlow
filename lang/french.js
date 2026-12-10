@@ -8551,7 +8551,7 @@
     "keyboard_reorder": "Utilisez Alt plus Flèche haut ou Flèche bas pour réorganiser.",
     "position": "Position",
     "share_pack_not_ready": "Le partage est encore en préparation — réessayez dans un instant.",
-    "visualize_unit_tooltip": "Ouvrir cette unité dans Réseau d'apprentissage : Parcours d'unité",
+    "visualize_unit_tooltip": "Ouvrir cette unité dans Learning Web : Parcours d'unité",
     "move_all_label": "Déplacer les {count} ressources vers",
     "move_shown_label": "Déplacer les ressources affichées ({count}) vers",
     "move_all_choose": "Choisir une unité",
@@ -11359,7 +11359,8 @@
     "mailbox_script_copied_with_key": "Copié ! Votre jeton d'administration privé est intégré dans le script et prérempli ci-dessous.",
     "auto_captured_snapshots": "📸 Capture automatique de {count} aperçu(s) de matériel de manipulation",
     "create_adapted_copy_first": "Créez une copie adaptée pour modifier la formulation d'un texte original.",
-    "citation_safe_retained": "L'ajustement a modifié une citation source ; la version originale préservant la citation a donc été conservée."
+    "citation_safe_retained": "L'ajustement a modifié une citation source ; la version originale préservant la citation a donc été conservée.",
+    "project_file_too_large_64mb": "Ce fichier projet dépasse la limite de sécurité de 64 Mo."
   },
   "word_sounds": {
     "voice_pack_ai_make": "Créer {label} avec une voix IA",
@@ -13402,6 +13403,8 @@
     "take_home_player_progress_all": "Question {n} sur {total} au total",
     "take_home_player_tools_choices": "Lire les choix à l'ouverture d'une question",
     "take_home_player_tools_choices_hint": "Chaque choix de réponse est joué ou lu à voix haute à tour de rôle. Appuie sur Arrêter ou choisis une réponse pour l'arrêter.",
+    "take_home_player_tools_fewer": "Moins de mots",
+    "take_home_player_how_to_play": "Comment jouer",
     "take_home_player_hear_all": "Tout écouter",
     "take_home_player_hear_all_name": "Écouter tous les choix, un par un",
     "take_home_player_hear_all_stop": "Arrêter",
@@ -20154,7 +20157,10 @@
     "worksheet_no_words": "Aucun mot de vocabulaire n'est disponible pour la fiche d'exercices.",
     "open_in_glossary": "Afficher dans le glossaire",
     "vocab_tier_label": "Niveau de vocabulaire",
-    "example_label": "Exemple"
+    "example_label": "Exemple",
+    "edit_tier_core": "Vocabulaire de base (courant)",
+    "label_tier1": "De base",
+    "tier_badge_core": "Vocabulaire courant"
   },
   "simplified": {
     "partner_check": "Vérification en binôme",
@@ -32767,8 +32773,8 @@
     "professional_dev_title": "Formation continue",
     "research_suite_desc": "Menez une étude nommée : suivi IRB, provenance du consentement, échelles de Likert, journaux de fidélité et export du dossier d'étude.",
     "research_suite_title": "Suite de recherche",
-    "throughline_desc": "Organisez les leçons en une séquence enseignable, puis inspectez les normes liées et les preuves dans le Réseau d'apprentissage partagé.",
-    "throughline_title": "Réseau d'apprentissage : Parcours d'unité",
+    "throughline_desc": "Organisez les leçons en une séquence enseignable, puis inspectez les normes liées et les preuves dans le Learning Web partagé.",
+    "throughline_title": "Learning Web : Parcours d'unité",
     "video_studio_desc": "Enregistrez, découpez, sous-titrez et exportez de courtes vidéos, avec des outils de consignes pour NotebookLM et d'autres outils vidéo AI.",
     "video_studio_title": "Studio Vidéo",
     "whiteboard_desc": "Esquissez des idées, créez des schémas et cartographiez la pensée avec des organisateurs graphiques et l'export d'image en un clic.",
@@ -32823,7 +32829,7 @@
       "edited": "· modifié",
       "help_me_build_a_lesson": ": Aidez-moi à créer une leçon",
       "leadership_hub": ": Espace Direction",
-      "learning_web_unit_path": ": Réseau d’Apprentissage : Parcours d’unité",
+      "learning_web_unit_path": ": Learning Web : Parcours d’unité",
       "lumen": ": Lumen",
       "page_designer": ": Concepteur de Pages",
       "pdf_accessibility": ": Accessibilité PDF",
@@ -33566,7 +33572,8 @@
     "share_policy_ai_off": "Ressources préparées par les enseignants ouvertes aux étudiants dont la génération d'IA est désactivée.",
     "share_policy_byok": "Les ressources préparées par les enseignants s'ouvrent avec une IA personnelle en option. Les étudiants fournissent et testent leur propre fournisseur.",
     "shared_links": "Sondages, inscriptions et liens partagés",
-    "document_builder_subtitle": "Modifier, mettre en forme et prévisualiser tous les formats"
+    "document_builder_subtitle": "Modifier, mettre en forme et prévisualiser tous les formats",
+    "share_with_students": "Partager avec les élèves"
   },
   "student": {
     "save_banner_title": "Enregistre ta progression",
@@ -34587,7 +34594,7 @@
     "poettree_title": "PoetTree",
     "poettree_desc": "Écris des poèmes avec des étayages de forme, analyse de rimes et de mètre, retour IA",
     "throughline_desc": "Organisez les leçons en un parcours d'unité, puis explorez les programmes et les preuves associés dans la Toile d'apprentissage partagée",
-    "throughline_title": "Réseau d'apprentissage : Parcours d'unité",
+    "throughline_title": "Learning Web : Parcours d'unité",
     "open_groove_desc": "Créez des rythmes, façonnez des synthés et reliez les motifs à une vraie composition et notation.",
     "open_groove_title": "Studio Open Groove",
     "reading_library_desc": "Parcours des albums illustrés, des lectures plus longues, des manuels et des sources primaires",
@@ -34609,7 +34616,7 @@
     "allohaven_desc": "Un refuge chaleureux que tu construis en te concentrant et en réfléchissant. Pomodoro + journal + décorations IA. Sans classements ni pression de séries.",
     "allohaven_title": "AlloHaven",
     "learning_web_explorer_desc": "Explore les compétences, concepts, leçons, preuves et liens entre les mots sur une seule carte accessible.",
-    "learning_web_explorer_title": "Toile d’apprentissage : Explorer",
+    "learning_web_explorer_title": "Learning Web : Explorer",
     "lingua_desc": "Enrichis ton vocabulaire, pratique l’expression orale et répète de vraies conversations",
     "lingua_title": "Pratique Lingua",
     "lumen_desc": "Pose des questions, consulte les passages justificatifs exacts et enregistre des notes fondées sur les sources.",
@@ -34620,7 +34627,7 @@
     "text_inquiry_popup_blocked": "La fenêtre du Studio d’enquête textuelle a été bloquée. Autorisez les fenêtres contextuelles pour ce site, puis réessayez.",
     "text_inquiry_title": "Studio d’enquête textuelle",
     "ui": {
-      "learning_web_explore": ": Toile d’apprentissage : Explorer",
+      "learning_web_explore": ": Learning Web : Explorer",
       "lingua_practice": ": Pratique Lingua",
       "litlab": ": LitLab",
       "lumen_study": ": Étude Lumen",
@@ -36887,8 +36894,8 @@
     "open_live_session_center": "Ouvrir le Centre de session en direct",
     "open_live_session_center_done": "Centre de session en direct ouvert.",
     "open_live_session_center_hint": "Sondages, groupes, Pictionary et commandes de session",
-    "open_mind_map": "Ouvrir Toile d’apprentissage : Parcours d’unité",
-    "open_mind_map_done": "Toile d’apprentissage : Parcours d’unité ouverte.",
+    "open_mind_map": "Ouvrir Learning Web : Parcours d’unité",
+    "open_mind_map_done": "Learning Web : Parcours d’unité ouverte.",
     "open_mind_map_hint": "Cartographiez vos leçons et explorez les normes liées, les preuves et les liens d’unité",
     "open_pictionary_host": "Lancer Pictionary des concepts",
     "open_pictionary_host_done": "Pictionary des concepts ouvert. Choisissez un concept et lancez la manche depuis cet écran.",
@@ -37297,8 +37304,8 @@
       "here_cinematic_studio": "Ici — Studio Cinématographique",
       "here_educator_hub": "Ici — Espace Enseignant",
       "here_learning_hub": "Ici — Espace Apprentissage",
-      "here_learning_web_explore": "Ici — Réseau d’Apprentissage : Explorer",
-      "here_learning_web_unit_path": "Ici — Réseau d’Apprentissage : Parcours d’unité",
+      "here_learning_web_explore": "Ici — Learning Web : Explorer",
+      "here_learning_web_unit_path": "Ici — Learning Web : Parcours d’unité",
       "here_lingua_practice": "Ici — Pratique des Langues",
       "here_lit_lab": "Ici — Labo Littéraire",
       "here_live_session": "Ici — Séance en direct",
@@ -48398,7 +48405,7 @@
       "implication": "Vérification des implications",
       "pilot": "Petit projet pilote ou essai",
       "pre-mortem": "Pré-mortem : imaginer pourquoi cela a échoué",
-      "prototype": "Vérification d'un prototype ou modèle",
+      "prototype_build": "Vérification d'un prototype ou modèle",
       "source-audit": "Audit des sources et des preuves",
       "stakeholder-check": "Vérification de l'impact sur les parties prenantes",
       "stakeholder-response": "Vérification de la réaction des parties prenantes",
@@ -52535,7 +52542,10 @@
     "memory_aid": "Studio d'aide-mémoire",
     "note_taking": "Modèle de prise de notes",
     "outline": "Organisateur visuel",
-    "words_help_memory_aid": "Utilisez une seule langue par liste, jusqu'à 40 termes. L'IA crée des indices de mémorisation pour vos termes exacts. Vérifiez-les avant de partager."
+    "words_help_memory_aid": "Utilisez une seule langue par liste, jusqu'à 40 termes. L'IA crée des indices de mémorisation pour vos termes exacts. Vérifiez-les avant de partager.",
+    "blank_note_template_label": "Modèle",
+    "blank_outline_layout_label": "Disposition de l'organisateur",
+    "blank_frame_type_label": "Format d'étayage d'écriture"
   },
   "studio": {
     "recovery_close_failed": "Vos dernières modifications n'ont pas pu être enregistrées sur cet appareil. Téléchargez une copie du projet avant de quitter.",
@@ -54611,8 +54621,8 @@
       "join_a_class_session": "rejoindre une séance de classe",
       "leadership_hub_is_open_with_administrative": "L’Espace Direction est ouvert avec les outils de planification administrative, d’accompagnement et de programme.",
       "learning_hub_is_open_browse_learner": "L’Espace Apprentissage est ouvert. Parcourez les outils et ressources pour les élèves.",
-      "learning_web_explore_is_open_for": "Réseau d’Apprentissage : Explorer est ouvert pour les normes, concepts, leçons, preuves et liens lexicaux.",
-      "learning_web_unit_path_is_open": "Réseau d’Apprentissage : Parcours d’unité est ouvert pour les leçons reliées, les normes et les preuves.",
+      "learning_web_explore_is_open_for": "Learning Web : Explorer est ouvert pour les normes, concepts, leçons, preuves et liens lexicaux.",
+      "learning_web_unit_path_is_open": "Learning Web : Parcours d’unité est ouvert pour les leçons reliées, les normes et les preuves.",
       "lesson_revision_is_unavailable": "La révision de leçon est indisponible.",
       "lesson_revision_is_unavailable_reload_the": "La révision de leçon est indisponible. Rechargez l’application.",
       "lingua_practice_is_open_for_language": "Pratique des Langues est ouvert pour apprendre et pratiquer les langues.",
@@ -56382,27 +56392,27 @@
     "all_node_types": "Tous les types de nœuds",
     "all_relationships": "Toutes les relations",
     "callback": {
-      "close_failed": "Impossible de fermer l'Explorateur du Réseau d'apprentissage.",
+      "close_failed": "Impossible de fermer l'Explorateur du Learning Web.",
       "open_failed": "Impossible d'ouvrir la ressource.",
       "selection_failed": "Impossible de partager la sélection."
     },
-    "close": "Fermer l'Explorateur du Réseau d'apprentissage",
+    "close": "Fermer l'Explorateur du Learning Web",
     "counts": "{nodes} nœuds sur {totalNodes} ; {edges} relations sur {totalEdges}.",
     "current_resource": "Ressource actuelle",
     "description": "Explorez comment les normes, concepts, expériences d'apprentissage, preuves et constats se relient. Le schéma et les vues accessibles décrivent le même graphe en lecture seule.",
     "diagram": {
       "description": "{nodes} nœuds et {edges} relations typées. Utilisez le plan et le tableau des relations sous le schéma pour sélectionner des éléments et inspecter leurs preuves.",
       "sampled": "Le schéma affiche {shown} relations sur {total} par souci de lisibilité. Le tableau ci-dessous contient l'ensemble complet affiché.",
-      "title": "Schéma des relations du Réseau d'apprentissage"
+      "title": "Schéma des relations du Learning Web"
     },
-    "diagram_scroll": "Schéma du Réseau d'apprentissage",
+    "diagram_scroll": "Schéma du Learning Web",
     "empty": {
-      "default": "Aucune connexion du Réseau d'apprentissage n'est encore disponible.",
-      "filtered": "Aucun élément du Réseau d'apprentissage ne correspond à ces filtres."
+      "default": "Aucune connexion du Learning Web n'est encore disponible.",
+      "filtered": "Aucun élément du Learning Web ne correspond à ces filtres."
     },
     "evidence": "Preuve : ",
     "explanation": "Explication : ",
-    "filters": "Filtres du Réseau d'apprentissage",
+    "filters": "Filtres du Learning Web",
     "focus_connections": "Centrer sur les connexions",
     "focus_status": "Schéma centré sur {label} : {nodes} nœuds et {edges} relations. Le plan et le tableau complets restent ci-dessous.",
     "graph_source": "Source du graphe",
@@ -56439,7 +56449,7 @@
       "source": "Source de preuve",
       "to": "Vers"
     },
-    "title": "Explorateur du Réseau d'apprentissage",
+    "title": "Explorateur du Learning Web",
     "warning": {
       "bounded": "L'affichage du graphe a été limité pour préserver les performances.",
       "invalid": "Le format du graphe conceptuel est invalide (pas un graphe acg/v1)."

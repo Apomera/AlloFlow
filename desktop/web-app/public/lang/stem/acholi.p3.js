@@ -11531,7 +11531,6 @@
       "ships_sunk": "Ships ma onimo",
       "naval_coordinates_work_the_same_way_as": "Naval coordinates work the same way as math coordinates. Letter + number = a point on the grid.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron tye kany!",
       "new_york_ny": "New York, NY",
       "london_uk": "London, UK",
       "cairo_egypt": "Cairo, Egypt",

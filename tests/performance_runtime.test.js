@@ -102,7 +102,8 @@ describe('feature loading and command render boundaries', () => {
   });
   it('loads polling for joined students too and shares the command context', () => {
     expect(source).toContain('if (isAppReady && activeSessionCode) window.__alloLazyLivePolling?.();');
-    expect(source).toContain("if (isAppReady && mathMode === 'Fluency Probes') window.__alloLazyMathFluency?.();");
+    // f52629f8cb: Fluency Maze and the probe/maze views load the same module.
+    expect(source).toContain("if (isAppReady && (mathMode === 'Fluency Probes' || mathMode === 'Fluency Maze' || activeView === 'math-fluency-probe' || activeView === 'math-fluency-maze')) window.__alloLazyMathFluency?.();");
     expect(source).toContain('if (isAppReady && showReportWriter) window.__alloLazyReportWriter?.();');
     expect(source).toContain('AlloCommandPalette, { ctx: _alloRenderCommandContext }');
     expect(source).toContain('AlloCommandProgress, { ctx: _alloRenderCommandContext }');

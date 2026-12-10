@@ -5,6 +5,7 @@ import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -242,7 +243,7 @@ describe('Wave 6 — Track 2: DOCX, XLSX, Stage 4 PDF & Block Renderer Fidelity'
     // Mirrors match root.
     for (const file of ['doc_pipeline_module.js', 'doc_builder_renderer_module.js']) {
       const h = sha256File(file);
-      for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+      for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
         expect(sha256File(path.join(dir, file))).toBe(h);
       }
     }

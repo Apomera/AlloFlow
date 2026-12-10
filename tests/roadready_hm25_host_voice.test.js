@@ -156,8 +156,21 @@ describe('real hub + real Road Ready: the header narration button (hm25)', () =>
     return window.AlloModules.StemLab(props);
   }
   const flush = async () => { for (let i = 0; i < 4; i++) await React.act(async () => { await sleep(0); }); };
-  const narrBtn = () => host.querySelector('[aria-label="Toggle canvas narration TTS"]');
+  // 34e0cbbf36 moved the narration toggle into the header's More menu as a menuitemcheckbox
+  // (aria-checked; aria-label "TTS — toggle canvas narration" / "Mute — toggle canvas narration").
+  const narrBtn = () => host.querySelector('[data-stem-more-item="narration"]');
   const click = async (el) => { await React.act(async () => { el.click(); }); await flush(); };
+  const narrState = async () => {
+    if (!narrBtn()) await click(host.querySelector('[data-stem-more-toggle]'));
+    const item = narrBtn();
+    const state = { checked: item.getAttribute('aria-checked'), label: item.getAttribute('aria-label') };
+    await click(host.querySelector('[data-stem-more-toggle]'));
+    return state;
+  };
+  const pressNarr = async () => {
+    if (!narrBtn()) await click(host.querySelector('[data-stem-more-toggle]'));
+    await click(narrBtn());
+  };
   async function mountHub(seed) {
     global.React = window.React = React;
     window.AlloModules = {};
@@ -187,25 +200,27 @@ describe('real hub + real Road Ready: the header narration button (hm25)', () =>
 
   it('never pressed: the button says narration is on, and the instructor speaks', async () => {
     await mountHub(pledgeSeed);
-    expect(narrBtn().getAttribute('aria-pressed')).toBe('true');
-    expect(narrBtn().textContent).toContain('TTS');
+    const st = await narrState();
+    expect(st.checked).toBe('true');
+    expect(st.label).toContain('TTS');
     await click(buttonByText(host, '✍️ Sign the Pledge'));
     expect(tts.mock.calls.map((c) => c[0])).toContain(PLEDGE_LINE);
   });
   it('ONE press from the default silences the instructor (and the label then says Mute)', async () => {
     await mountHub(pledgeSeed);
-    await click(narrBtn());
+    await pressNarr();
     expect(localStorage.getItem('alloflow_canvas_narrate')).toBe('off');
-    expect(narrBtn().getAttribute('aria-pressed')).toBe('false');
-    expect(narrBtn().textContent).toContain('Mute');
+    const st = await narrState();
+    expect(st.checked).toBe('false');
+    expect(st.label).toContain('Mute');
     await click(buttonByText(host, '✍️ Sign the Pledge'));
     expect(tts.mock.calls.map((c) => c[0])).not.toContain(PLEDGE_LINE);
     expect(audios).toHaveLength(0);
   });
   it('Instructor voice off in Road Ready: the header goes back to Mute (nothing speaks by itself)', async () => {
     await mountHub({ roadReady: { view: 'menu', tourCompleted: true } });
-    expect(narrBtn().getAttribute('aria-pressed')).toBe('true');
+    expect((await narrState()).checked).toBe('true');
     await click(host.querySelector('input[data-rr-instructor-voice]'));
-    expect(narrBtn().getAttribute('aria-pressed')).toBe('false');
+    expect((await narrState()).checked).toBe('false');
   });
 });

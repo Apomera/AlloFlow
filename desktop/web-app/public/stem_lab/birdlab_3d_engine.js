@@ -380,7 +380,7 @@
       wind:[.14,0,.055],airspeed:0,wingbeat:0,wingPhase:0,alertness:0,recovering:false,
       pose:{flapAmplitude:0,fold:1,bank:0,pitch:0,tailFan:.14,feet:1,headYaw:0,gazePitch:0,alula:0,crouch:0,touchdown:0,brake:0,grip:1,airLift:0,airRoll:0,wingSweep:0,wingSupport:0,rollControl:0,breath:.5}};
     function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
-    function reset(){seed=724193;age=0;elapsed=0;current=0;next=0;stage='perched';wait=8+random()*7;heading=0;curve=0;gaze=(random()-.5)*.65;gazeAge=1.7+random()*3.3;
+    function reset(visit){seed=Number.isFinite(visit)&&visit>0?visit>>>0:724193;age=0;elapsed=0;current=0;next=0;stage='perched';wait=8+random()*7;heading=0;curve=0;gaze=(random()-.5)*.65;gazeAge=1.7+random()*3.3;
       vigilance=0;cooldown=0;escapeFlight=false;observerX=observerZ=watchYaw=watchPitch=0;hasObserver=false;harassed=0;
       state.yaw=0;state.wingPhase=0;state.pose.headYaw=0;state.pose.gazePitch=0;return update(0,null,true);}
     function outwardRoute(start,finish,bend,observer) {
@@ -591,6 +591,101 @@
     return {update:update,reset:reset,getObservation:function(){return observation?Object.assign({},observation):null;},needsFrame:function(){return !!observation&&!observation.identified;},hasClearLine:function(from,to){origin.copy(from);return visible(to,from.distanceTo(to));}};
   }
 
+  // Free roam only: now and then birds cross the sky over the clearing. Crows
+  // in every season; turkey vultures soar outside winter (not at dawn or in
+  // rain, before thermals form); goose V's mostly on spring and autumn
+  // migration. Own seeded stream, so the residents' choices are unchanged.
+  var SKY_KINDS={
+    crow:{span:.95,chord:.23,girth:.15,body:.46,speed:11,flap:4.2,lift:.5,alt:[24,34],dark:'#1b1d22',pale:'#2a2d33',bank:.05},
+    vulture:{span:1.75,chord:.26,girth:.13,body:.68,speed:6,flap:0,lift:0,alt:[34,52],dark:'#2b231e',pale:'#a8a49d',bank:.32,soar:18},
+    goose:{span:1.6,chord:.19,girth:.2,body:.62,speed:16,flap:3.1,lift:.45,alt:[42,62],dark:'#57514b',pale:'#9d958a',bank:0,neck:true}
+  };
+  function createSkyTraffic(THREE){
+    var root=new THREE.Group();root.name='birdlab-sky-traffic';root.visible=false;
+    var pool={crow:[],vulture:[],goose:[]},materials={},flight=null,seed=1,wait=0,point=new THREE.Vector3();
+    function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
+    function material(kind,part){
+      var key=kind+part;if(!materials[key])materials[key]=new THREE.MeshLambertMaterial({color:SKY_KINDS[kind][part],side:THREE.DoubleSide,fog:false,transparent:true,opacity:0,depthWrite:false});
+      return materials[key];
+    }
+    function quad(a,b,c,d){var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a.concat(b,c,a,c,d),3));g.computeVertexNormals();return g;}
+    function wing(kind,side){
+      var data=SKY_KINDS[kind],half=data.span*.5*side,chord=data.span*data.chord,pivot=new THREE.Group();
+      // Broad inner wing tapering to a rounded tip. Leading half dark; trailing
+      // flight feathers pale (silvery on a vulture).
+      var at=[0,.5,.93,1],lead=[.55,.6,.25,0],mid=[0,0,-.05,0],trail=[-.45,-.45,-.35,0],front=[],back=[];
+      function p(i,z){return [half*at[i],0,chord*z];}
+      for(var i=0;i<3;i++){front.push(quad(p(i,lead[i]),p(i+1,lead[i+1]),p(i+1,mid[i+1]),p(i,mid[i])));back.push(quad(p(i,mid[i]),p(i+1,mid[i+1]),p(i+1,trail[i+1]),p(i,trail[i])));}
+      front.forEach(function(g){pivot.add(new THREE.Mesh(g,material(kind,'dark')));});back.forEach(function(g){pivot.add(new THREE.Mesh(g,material(kind,'pale')));});
+      return pivot;
+    }
+    function build(kind){
+      var data=SKY_KINDS[kind],group=new THREE.Group();group.name='birdlab-sky-'+kind;group.visible=false;
+      var body=new THREE.Mesh(new THREE.ConeGeometry(data.body*data.girth,data.body,6),material(kind,'dark'));body.rotation.x=Math.PI/2;group.add(body);
+      if(data.neck){var neck=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.38,5),material(kind,'dark'));neck.rotation.x=Math.PI/2;neck.position.z=data.body*.5+.15;group.add(neck);}
+      var tail=new THREE.Mesh(quad([0,0,-data.body*.4],[data.body*.14,0,-data.body*.68],[-data.body*.14,0,-data.body*.68],[0,0,-data.body*.4]),material(kind,'dark'));group.add(tail);
+      var left=wing(kind,-1),right=wing(kind,1);group.add(left);group.add(right);
+      var entry={root:group,left:left,right:right,slot:[0,0,0],phase:0};root.add(group);return entry;
+    }
+    function borrow(kind,count){var list=pool[kind];while(list.length<count)list.push(build(kind));return list.slice(0,count);}
+    function hide(){if(flight)flight.birds.forEach(function(entry){entry.root.visible=false;});flight=null;root.visible=false;}
+    function reset(visit){hide();seed=((Number.isFinite(visit)&&visit>0?visit:917331)^2654435761)>>>0||1;wait=6+random()*10;}
+    function choose(ctx){
+      if(ctx.raining&&random()<.6)return null;
+      var options=[['crow',3]];
+      if(!ctx.raining&&ctx.season!=='winter'&&ctx.lighting!=='dawn')options.push(['vulture',2]);
+      if(!ctx.raining)options.push(['goose',ctx.season==='spring'||ctx.season==='autumn'?4:ctx.season==='winter'?1:0]);
+      var total=0;options.forEach(function(o){total+=o[1];});var pick=random()*total;
+      for(var i=0;i<options.length;i++){pick-=options[i][1];if(pick<0)return options[i][0];}
+      return 'crow';
+    }
+    function spawn(ctx){
+      var kind=choose(ctx);if(!kind)return;
+      var data=SKY_KINDS[kind],count=kind==='goose'?5+Math.floor(random()*5):kind==='crow'?1+Math.floor(random()*3):1+Math.floor(random()*2);
+      // Geese head roughly one way in spring and the opposite in autumn.
+      var heading=kind==='goose'?(ctx.season==='autumn'?Math.PI:0)+(random()-.5)*.8:random()*Math.PI*2;
+      var birds=borrow(kind,count),centre=ctx.observer||{x:0,z:0};
+      birds.forEach(function(entry,index){
+        var side=index%2?-1:1,rank=Math.ceil(index/2);
+        entry.slot=kind==='goose'?[side*rank*1.9,(random()-.5)*.6,-rank*2.3]:index?[(random()-.5)*12,(random()-.5)*4,-3-random()*9]:[0,0,0];
+        entry.phase=random()*Math.PI*2;entry.root.visible=true;
+      });
+      flight={kind:kind,birds:birds,heading:heading,t:0,length:320,lateral:(random()-.5)*50,alt:data.alt[0]+random()*(data.alt[1]-data.alt[0]),
+        x:centre.x*.5,z:centre.z*.5,circle:random()*Math.PI*2,turn:random()<.5?-1:1};
+      flight.duration=flight.length/data.speed;
+    }
+    function update(dt,ctx){
+      ctx=ctx||{};
+      if(!ctx.active||ctx.reduced){if(flight||root.visible)hide();return;}
+      dt=Math.max(0,Math.min(.1,Number(dt)||0));
+      if(!flight){wait-=dt;if(wait<=0){spawn(ctx);wait=25+random()*40;}if(!flight)return;}
+      flight.t+=dt;if(flight.t>=flight.duration){hide();return;}
+      var data=SKY_KINDS[flight.kind],along=-flight.length*.5+data.speed*flight.t,fx=Math.sin(flight.heading),fz=Math.cos(flight.heading);
+      var cx=flight.x+fx*along+fz*flight.lateral,cz=flight.z+fz*along-fx*flight.lateral,heading=flight.heading,bank=0;
+      if(data.soar){
+        // A soaring vulture circles on a thermal while it drifts across.
+        flight.circle+=dt*.28*flight.turn;cx+=Math.cos(flight.circle)*data.soar;cz+=Math.sin(flight.circle)*data.soar;
+        heading=Math.atan2(-Math.sin(flight.circle)*flight.turn*.28*data.soar+fx*data.speed,Math.cos(flight.circle)*flight.turn*.28*data.soar+fz*data.speed);bank=.28*flight.turn;
+      }
+      // Fade in and out over the first and last 40 m of the crossing.
+      var edge=Math.min(along+flight.length*.5,flight.length*.5-along),fade=Math.max(0,Math.min(1,edge/40));
+      materials[flight.kind+'dark'].opacity=fade;materials[flight.kind+'pale'].opacity=fade;
+      var ground=Number(ctx.ground)||0,cos=Math.cos(heading),sin=Math.sin(heading);
+      flight.birds.forEach(function(entry){
+        var s=entry.slot,beat=data.flap?Math.sin(flight.t*data.flap*Math.PI*2+entry.phase):0;
+        point.set(cx+s[0]*cos+s[2]*sin,ground+flight.alt+s[1]+(data.flap?beat*.04:0),cz-s[0]*sin+s[2]*cos);
+        entry.root.position.copy(point);entry.root.rotation.set(0,heading,0,'YXZ');
+        // Vultures teeter on raised wings; flappers beat steadily.
+        entry.root.rotation.z=bank+(data.soar?Math.sin(flight.t*1.7+entry.phase)*.12:0);
+        var lift=data.bank+beat*data.lift;entry.right.rotation.z=lift;entry.left.rotation.z=-lift;
+      });
+      root.visible=true;
+    }
+    function snapshot(){
+      return flight?{kind:flight.kind,count:flight.birds.length,t:flight.t,duration:flight.duration,positions:flight.birds.map(function(entry){return entry.root.position.toArray();})}:null;
+    }
+    return {root:root,reset:reset,update:update,snapshot:snapshot};
+  }
   function createWoodlandSky(THREE,quality) {
     // A single packed, repeating weather field gives the existing sky dome
     // slow cloud movement without particles, extra draw calls or ray marching.
@@ -714,7 +809,7 @@
     var residentPresentation='woodland',residentBackdrop='teal',residentStudioLight='soft',residentRendering='color',residentStudioUsed=false,residentStudioRig=null,residentStudioBackdrops={},residentSilhouettes=new Map();
     var residentPin=null,residentFrozenGuide=null,residentComparisonUsed=false,residentFrozenEnabled=false,residentFrozenOpacity=.25;
     var residentDirection=new THREE.Vector3(),residentUp=new THREE.Vector3(),residentPoint=new THREE.Vector3(),residentDelta=new THREE.Vector3(),residentBase=new THREE.Vector3(),residentQuaternion=new THREE.Quaternion();
-    var mode='guided',savedGuided=null,binoculars=false,freeHawk=null,fieldObserver=null,sightings=[],observationKey='',fieldVisitTime=0;
+    var mode='guided',visitSeed,savedGuided=null,binoculars=false,freeHawk=null,skyTraffic=null,fieldObserver=null,sightings=[],observationKey='',fieldVisitTime=0;
     var observer={position:new THREE.Vector3(1.8,1.65,4.8),speed:0,crouching:false},walk={yaw:.36,pitch:-.20,eyeHeight:1.65},moveKeys=Object.create(null);
     var quality=selectQuality(options.quality);
     var listeners=[], resizeObserver=null, visibilityObserver=null, habitat=null, bird=null, wildlife=null, mammals=null;
@@ -897,7 +992,10 @@
       if(habitat.root&&!habitat.root.parent) scene.add(habitat.root);
       bird=global.BirdLab3DBird.create(THREE); bird.root.name='birdlab-red-tailed-hawk'; scene.add(bird.root);
       wildlife=global.BirdLab3DWildlife.create(THREE,scene,{quality:quality,highContrast:initialHC,groundHeight:habitat.groundSurfaceHeight||habitat.groundHeight,isBlocked:habitat.isBlocked});
+      if(wildlife.setPerches&&Array.isArray(habitat.songPerches))wildlife.setPerches(habitat.songPerches);
+      if(wildlife.setPond&&habitat.pond)wildlife.setPond(habitat.pond);
       if(global.BirdLab3DMammals&&global.BirdLab3DMammals.create)mammals=global.BirdLab3DMammals.create(THREE,scene,{quality:quality,highContrast:initialHC,groundHeight:habitat.groundSurfaceHeight||habitat.groundHeight,isBlocked:habitat.isBlocked});
+      if(mammals&&mammals.setSeason)mammals.setSeason(season);
       if(!habitat.perch) habitat.perch=new THREE.Vector3(0,3.2,0);
       ground=habitat.perch.y-(Number.isFinite(bird.footOffsetY)?bird.footOffsetY:-.185);
       // Study geometry samples the existing course; it never drives the bird.
@@ -927,6 +1025,7 @@
       var studyMarker=new THREE.Mesh(new THREE.TorusGeometry(.6,.035,6,40),new THREE.MeshBasicMaterial({color:'#fff2b0',toneMapped:false,fog:false}));
       studyMarker.name='birdlab-study-marker';studyRoot.add(studyMarker);
       flightStudy={root:studyRoot,flown:studyFlown,height:studyHeight,ground:studyGround,heading:studyHeading,marker:studyMarker,courseBounds:studyCourse.geometry.boundingSphere.clone(),direction:new THREE.Vector3(),flownBase:studyFlown.geometry.attributes.position.array.slice(),terminalRing:-1,curve:studyCurve,terminalPoint:new THREE.Vector3()};
+      skyTraffic=createSkyTraffic(THREE);scene.add(skyTraffic.root);
       freeHawk=createFreeHawk(habitat.perches||[habitat.perch],Number.isFinite(bird.footOffsetY)?bird.footOffsetY:-.185);
       var subjects=wildlife.snapshot().map(function(resident){return {id:resident.id,name:resident.name,scientificName:resident.scientificName,
         getPosition:function(out){return wildlife.getFocus(resident.id,out);},getBehavior:function(){var current=wildlife.snapshot().filter(function(value){return value.id===resident.id;})[0];return current?current.behavior:'';}};});
@@ -1701,12 +1800,14 @@
       clearMovement();exitPointerLock();binoculars=false;observer.crouching=false;fieldObserver.reset();observationKey='';
       if(value==='free'){
         savedGuided={time:time,paused:paused,speed:speed,camera:cameraMode,repeat:repeatFlights,yaw:orbit.yaw,pitch:orbit.pitch,distance:orbit.distance};
-        mode='free';time=0;speed=1;repeatFlights=false;cameraMode='walk';resetObserver();freeHawk.reset();
+        // freshVisits: each visit to free roam is a different day; without it, every visit replays one seed.
+        visitSeed=options.freshVisits?((Math.random()*4294967295)>>>0)||1:undefined;
+        mode='free';time=0;speed=1;repeatFlights=false;cameraMode='walk';resetObserver();freeHawk.reset(visitSeed);skyTraffic.reset(visitSeed);
       }else{
         mode='guided';time=savedGuided.time;paused=savedGuided.paused;speed=savedGuided.speed;cameraMode=savedGuided.camera;repeatFlights=savedGuided.repeat;
         orbit.yaw=savedGuided.yaw;orbit.pitch=savedGuided.pitch;orbit.distance=savedGuided.distance;
       }
-      if(wildlife.setMode)wildlife.setMode(mode);if(mammals)mammals.setMode(mode);syncGuidedFood();stateStamp=-1;lastStamp=null;updateBird(0,true);updateCamera(1,true);notify(true);refresh();
+      if(wildlife.setMode)wildlife.setMode(mode,visitSeed);if(mammals)mammals.setMode(mode,visitSeed);syncGuidedFood();stateStamp=-1;lastStamp=null;updateBird(0,true);updateCamera(1,true);notify(true);refresh();
     }
     function setBinoculars(value){if(mode!=='free'||disposed)return;binoculars=!!value;if(!binoculars){fieldObserver.reset();observationKey='';}notify(true);refresh();}
     function setCrouching(value){if(mode!=='free'||disposed)return;observer.crouching=!!value;notify(true);refresh();}
@@ -1845,7 +1946,7 @@
     // the light palette and the weather choice are kept.
     function setSeason(value){
       if(disposed||['spring','summer','autumn','winter'].indexOf(value)<0||value===season||!habitat.setSeason)return;
-      season=value;habitat.setSeason(value);if(wildlife.setSeason)wildlife.setSeason(value);
+      season=value;habitat.setSeason(value);if(wildlife.setSeason)wildlife.setSeason(value);if(mammals&&mammals.setSeason)mammals.setSeason(value);
       if(isResidentCamera(cameraMode)&&wildlife.isPresent&&!wildlife.isPresent(cameraMode))setCamera('orbit');
       if(fieldObserver){fieldObserver.reset();observationKey='';}
       var custom=lightingDirectionCustom,direction=sun.position.clone();applyLighting();
@@ -1888,11 +1989,15 @@
       if(sky.material.uniforms&&sky.material.uniforms.cloudOffset)sky.material.uniforms.cloudOffset.value.set((weatherTime*.00045)%1,(weatherTime*.00019)%1);
       if(sunbeams)sunbeams.material.uniforms.uTime.value=options.reducedMotion?3.6:weatherTime;
       // The hawk in the air over the woodland is what small birds react to.
-      if(wildlife.setPredator)wildlife.setPredator(mode==='free'?{x:poseState.position[0],y:poseState.position[1],z:poseState.position[2],flying:['takeoff','gliding','landing'].indexOf(poseState.phase)>=0}:null);
+      var hawkOverClearing=mode==='free'?{x:poseState.position[0],y:poseState.position[1],z:poseState.position[2],flying:['takeoff','gliding','landing'].indexOf(poseState.phase)>=0}:null;
+      if(wildlife.setPredator)wildlife.setPredator(hawkOverClearing);
       wildlife.update(time,dt,mode==='free'?observer:null);
       if(freeHawk&&wildlife.mobbers)freeHawk.harass(mode==='free'?wildlife.mobbers():0);
       if(feedingStudy&&habitat.setFoodLevels&&wildlife.foodLevels)habitat.setFoodLevels(wildlife.foodLevels());
+      // The squirrel hears the birds' alarms and sees the same hawk.
+      if(mammals&&mammals.setThreats)mammals.setThreats(hawkOverClearing?{hawk:hawkOverClearing,alarm:wildlife.latestAlarm?wildlife.latestAlarm():null}:null);
       if(mammals)mammals.update(time,dt,mode==='free'?observer:null);
+      if(skyTraffic)skyTraffic.update(dt,{active:mode==='free',reduced:!!options.reducedMotion,season:season,raining:raining,lighting:lighting,observer:observer.position,ground:ground});
       if(wildlife.setExtraContactShadow){var squirrel=mammals&&mode==='free'?mammals.snapshot()[0]:null;wildlife.setExtraContactShadow(squirrel&&squirrel.visible?{x:squirrel.position[0],z:squirrel.position[2],heading:squirrel.heading,halfWidth:.08,halfLength:.17}:null);}
       updateStudyOverlay();anatomyCache=null;residentCache=null;applyAnatomyVisibility();
     }
@@ -2244,5 +2349,5 @@
     updateBird(0,true);updateCamera(1,true);setLighting('daylight');resize();renderResidentScene();frames++;notify(true);requestFrame();
     return controller;
   }
-  global.BirdLab3D={mount:mount,sampleFlight:sampleFlight,sampleWingPhase:sampleWingPhase,sampleWingbeatWindow:sampleWingbeatWindow,sampleFollowFrame:sampleFollowFrame,createFreeHawk:createFreeHawk,createFieldObserver:createFieldObserver,courseDuration:DURATION};
+  global.BirdLab3D={mount:mount,sampleFlight:sampleFlight,sampleWingPhase:sampleWingPhase,sampleWingbeatWindow:sampleWingbeatWindow,sampleFollowFrame:sampleFollowFrame,createFreeHawk:createFreeHawk,createSkyTraffic:createSkyTraffic,createFieldObserver:createFieldObserver,courseDuration:DURATION};
 })(typeof window !== 'undefined' && window && typeof window === 'object' ? window : (typeof globalThis !== 'undefined' ? globalThis : null));

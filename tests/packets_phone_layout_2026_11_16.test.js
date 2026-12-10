@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const read = (f) => readFileSync(f, 'utf8');
@@ -123,7 +124,7 @@ describe('the teacher screen of a check says "student" and "code name"', () => {
   it('in the file, and the same English in the app copies', () => {
     expect(TH.CHECK_LABELS.check_review_attempt).toBe('Attempt {n} for this name or code name on this device.');
     expect(TH.CHECK_LABELS.check_review_note).toBe('All times come from the clock of the device the student used.');
-    for (const file of ['ui_strings.js', 'desktop/web-app/public/ui_strings.js', 'desktop/app-build/ui_strings.js', 'desktop/web-app/build/ui_strings.js']) {
+    for (const file of presentCopies(['ui_strings.js', 'desktop/web-app/public/ui_strings.js', 'desktop/app-build/ui_strings.js', 'desktop/web-app/build/ui_strings.js'])) {
       const text = read(file);
       expect(text, file).toContain('"take_home_player_check_review_attempt": "Attempt {n} for this name or code name on this device."');
       expect(text, file).toContain('"take_home_player_check_review_note": "All times come from the clock of the device the student used."');

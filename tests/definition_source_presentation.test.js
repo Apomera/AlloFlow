@@ -22,8 +22,9 @@ describe('leveled-text definition source presentation', () => {
 
   it('labels the reading-level explanation as AI-generated', () => {
     expect(simplifiedView).toContain('function renderReadingLevelExplanation');
-    expect(simplifiedView).toContain("t('glossary.popups.reading_level_explanation')");
-    expect(simplifiedView).toContain("t('glossary.popups.ai_generated')");
+    // 7a763f7390 routed both labels through _simplifiedSafeT with English fallbacks.
+    expect(simplifiedView).toContain("_simplifiedSafeT(t, 'glossary.popups.reading_level_explanation', 'Reading-level explanation')");
+    expect(simplifiedView).toContain("_simplifiedSafeT(t, 'glossary.popups.ai_generated', 'AI-generated')");
     expect(uiStrings).toContain('"reading_level_explanation": "Reading-level explanation"');
     expect(uiStrings).toContain('"ai_generated": "AI-generated"');
   });
@@ -50,8 +51,11 @@ describe('leveled-text definition source presentation', () => {
     // The panel is JSX since b4d7ed714 (2026-09-13); the source link and its label are unchanged in substance.
     const panel = sliceBetween(simplifiedView, 'function renderDictionaryPanel(dict, t, renderRecording, lookupData) {',
       'function renderReadingLevelExplanation(', { file: 'view_simplified_source.jsx', label: 'dictionary panel' });
-    expect(panel).toContain("var sourceUrl = dict.sourceUrl || (dict.word ? 'https://en.wiktionary.org/wiki/' + encodeURIComponent(dict.word) : '');");
+    // 3886848bbf: a stored sourceUrl must be http(s) without credentials (safeDictUrl), else the Wiktionary link.
+    expect(panel).toContain("return (u.protocol === 'https:' || u.protocol === 'http:') && !u.username && !u.password ? u.href : '';");
+    expect(panel).toContain("var sourceUrl = safeDictUrl(dict.sourceUrl) || (dict.word ? 'https://en.wiktionary.org/wiki/' + encodeURIComponent(dict.word) : '');");
     expect(panel).toContain('<a href={sourceUrl} target="_blank" rel="noopener noreferrer"');
-    expect(panel).toContain("lookupDictionaryText(t, 'common.resource', 'Source') + ': ' + (dict.source || 'Dictionary')");
+    // The 'Dictionary' fallback label is now localized too.
+    expect(panel).toContain("lookupDictionaryText(t, 'common.resource', 'Source') + ': ' + (dict.source || lookupDictionaryText(t, 'simplified.dictionary_source', 'Dictionary'))");
   });
 });

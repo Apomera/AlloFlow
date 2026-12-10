@@ -98,10 +98,11 @@ describe('Wave 69 — 10-Language Bilingual Parity (including Somali, Haitian Cr
       dom.window.close();
     }
 
-    expect(SC.HOME_LANGUAGES.map((l) => l.code)).toEqual(ALL_10);
-    expect(CAT.HOME_LANGUAGES.map((l) => l.code)).toEqual(ALL_10);
-    expect(SC.HOME_LANGUAGES.filter((l) => l.dir === 'rtl').map((l) => l.code)).toEqual(['ar', 'fa']);
-    expect(CAT.HOME_LANGUAGES.filter((l) => l.dir === 'rtl').map((l) => l.code)).toEqual(['ar', 'fa']);
+    // 2026-12-09: + Lingala, Kinyarwanda, Kirundi, Pashto (their student-screen packs are in SC_BI_PACKS / CAT_BI_PACKS).
+    expect(SC.HOME_LANGUAGES.map((l) => l.code)).toEqual([...ALL_10, 'ln', 'rw', 'rn', 'ps']);
+    expect(CAT.HOME_LANGUAGES.map((l) => l.code)).toEqual([...ALL_10, 'ln', 'rw', 'rn', 'ps']);
+    expect(SC.HOME_LANGUAGES.filter((l) => l.dir === 'rtl').map((l) => l.code)).toEqual(['ar', 'fa', 'ps']);
+    expect(CAT.HOME_LANGUAGES.filter((l) => l.dir === 'rtl').map((l) => l.code)).toEqual(['ar', 'fa', 'ps']);
 
     const scOffline = SC.buildOfflineHtml({ form: 'A', homeLang: 'fa', loader: TH });
     expect(scOffline.html).toContain('فارسی / دری');

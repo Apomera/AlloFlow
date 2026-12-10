@@ -82,7 +82,8 @@ describe('exposures closed', () => {
   });
   it('Research Hub, AlloHaven and Test Prep do not get ungated AI clients', () => {
     expect(anti).toContain('ai: studentAiFeaturesHidden ? null : ai,\n                onCallGemini: studentAiFeaturesHidden ? null : callGemini,');
-    expect(anti.split('callGeminiAudio: (studentAiFeaturesHidden ? null : callGeminiAudio)').length - 1).toBe(2);
+    // 6f07776b4d: the audio client may be the local audio bridge, still behind the same student gate.
+    expect(anti.split('callGeminiAudio: (studentAiFeaturesHidden ? null : (_localAudioBridge || callGeminiAudio))').length - 1).toBe(2);
   });
   it('SEL image and vision AI follow the same student policy as SEL text AI', () => {
     const gate = '!studentAiFeaturesHidden && (isTeacherMode || studentProjectSettings.allowSocraticTutor)';

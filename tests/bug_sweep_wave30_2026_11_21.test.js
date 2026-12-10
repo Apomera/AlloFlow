@@ -4,6 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 const require = createRequire(import.meta.url);
@@ -32,12 +33,12 @@ const WAVE30_MIRRORED = [
 
 const ALL_20_FILES = [...WAVE30_MIRRORED, 'app/ai_backend_module.js'];
 
-const MIRROR_ROOTS = [
+const MIRROR_ROOTS = presentCopies([
   '',
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build',
-];
+]);
 
 function sha256(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
@@ -325,7 +326,7 @@ describe('Wave 30 Pass 2: Interactive Learning Apps & Practice UIs', () => {
     expect(src).toContain("win.addEventListener('alloflow-mute-changed', onMuteChanged)");
     expect(src).toContain("win.removeEventListener('alloflow-mute-changed', onMuteChanged)");
     expect(src).toContain('const clips = Object.create(null);');
-    expect(src).toContain('<!entity\\b');
+    expect(src).toContain('<!(?:doctype|entity)\\b'); // now also blocks doctype (07ab565373)
     expect(src).toContain('animate[a-z]*');
     expect(src).toContain('xml:base');
   });

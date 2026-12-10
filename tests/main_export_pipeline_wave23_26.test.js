@@ -446,8 +446,9 @@ describe('Wave 23 · Assessment Integrity & Teacher-Key Parity', () => {
     expect(teacherText).toContain('Nucleoid');
     expect(teacherText).toContain('Mitochondria');
     expect(teacherText).toContain('Plasma membrane');
-    // Static fluency-record (no meta) & non-keyed static anchor-chart omitted from Teacher Copy
-    expect(teacherText).not.toContain('Oral Check');
+    // 674ad195a5: fluency-record diagnostics render in Teacher Copy even without item.meta
+    // (see export_parity_wave3_resources); non-keyed static anchor-chart stays omitted.
+    expect(teacherText).toContain('Oral Check');
     expect(teacherText).not.toContain('Plain Static Chart');
     // Armed/keyed anchor-chart renders in Teacher Copy with answerKey and rubric
     expect(teacherText).toContain('Armed Keyed Chart');
@@ -729,8 +730,9 @@ describe('Wave 25 · Organizers, QTI/H5P/Slides Key Parity & Scoped Unicode Cloz
     expect(qtiXml).toContain('<varequal respident="RESPONSE_1">OPT_2</varequal>'); // answer: 2 -> OPT_2
     expect(qtiXml).toContain('<varequal respident="RESPONSE_2">OPT_0</varequal>'); // correctIndices [0,2]
     expect(qtiXml).toContain('<varequal respident="RESPONSE_2">OPT_2</varequal>');
-    expect(qtiXml).toContain('<varequal respident="ANSWER_3">ANS_1</varequal>'); // answerIndex: 1 -> ANS_1
-    expect(qtiXml).toContain('<varequal respident="EVIDENCE_3">EVID_0</varequal>'); // evidenceIndex: 0 -> EVID_0
+    // 674ad195a5: answer-evidence response idents match the [answer_N]/[evidence_N] stem placeholders.
+    expect(qtiXml).toContain('<varequal respident="response_answer_3">ANS_1</varequal>'); // answerIndex: 1 -> ANS_1
+    expect(qtiXml).toContain('<varequal respident="response_evidence_3">EVID_0</varequal>'); // evidenceIndex: 0 -> EVID_0
 
     // H5P QuestionSet check
     const h5pQs = setupExporter({ generatedContent: mixedQuiz });

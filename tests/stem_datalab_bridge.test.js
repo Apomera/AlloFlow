@@ -85,8 +85,14 @@ describe('companion URL resolution', () => {
   });
 
   it('allo-hosted and localhost origins serve from their own root', () => {
-    const url = companionUrl({ location: { hostname: 'alloflow.web.app', pathname: '/x', href: 'https://alloflow.web.app/x', origin: 'https://alloflow.web.app' } })('data_lab/data_lab.html?v=1', CDN);
-    expect(url).toBe('https://alloflow.web.app/data_lab/data_lab.html?v=1');
+    // fec534c0da narrowed "allo-hosted" from any *.web.app / *alloflow* host to an explicit list
+    // (alloflow-cdn.pages.dev, alloflow.org and www/app/cdn subdomains).
+    const url = companionUrl({ location: { hostname: 'app.alloflow.org', pathname: '/x', href: 'https://app.alloflow.org/x', origin: 'https://app.alloflow.org' } })('data_lab/data_lab.html?v=1', CDN);
+    expect(url).toBe('https://app.alloflow.org/data_lab/data_lab.html?v=1');
+    const local = companionUrl({ location: { hostname: 'localhost', pathname: '/x', href: 'http://localhost:3000/x', origin: 'http://localhost:3000' } })('data_lab/data_lab.html?v=1', CDN);
+    expect(local).toBe('http://localhost:3000/data_lab/data_lab.html?v=1');
+    const lookalike = companionUrl({ location: { hostname: 'alloflow.web.app', pathname: '/x', href: 'https://alloflow.web.app/x', origin: 'https://alloflow.web.app' } })('data_lab/data_lab.html?v=1', CDN);
+    expect(lookalike).toBe(CDN);
   });
 
   it('unknown hosts fall back to the CDN', () => {

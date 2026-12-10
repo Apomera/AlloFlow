@@ -194,7 +194,7 @@
     "nativeLearningRoutes": 460
   },
   "inputs": {
-    "packSha256": "819fe7ba1eaa91c614cc8358ffc3ec6b1aafaa1d29bdee5feb2e40d557740198",
+    "packSha256": "bfff3521b448f05259da910cda8328f00c45d5f2f5bc8409f1f87d403e4b2b96",
     "learningLibrarySha256": "5edd40a11b657ed793eb085e4e3f7e9edd7e136ee56a644c0fa2f0689c4a0c91",
     "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
     "reviewedAt": "2026-08-20"

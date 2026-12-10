@@ -14,7 +14,8 @@ const releaseBuilder = fs.readFileSync(path.join(root, 'dev-tools', 'build_test_
 describe('test prep reference catalog', () => {
   it('provides readable publication metadata for the DOI collection', () => {
     const doiRecords = Object.entries(catalog).filter(([url]) => url.startsWith('https://doi.org/'));
-    const resolved = doiRecords.filter(([, detail]) => ['Crossref', 'pack-authored'].includes(detail.metadataSource));
+    // 4486e116ec added curated 'explicit-override' records (45), replacing 12 fallbacks.
+    const resolved = doiRecords.filter(([, detail]) => ['Crossref', 'pack-authored', 'explicit-override'].includes(detail.metadataSource));
     const crossrefResolved = doiRecords.filter(([, detail]) => detail.metadataSource === 'Crossref');
     const fallback = doiRecords.filter(([, detail]) => detail.metadataSource === 'fallback');
     expect(doiRecords.length).toBeGreaterThanOrEqual(200);
@@ -29,7 +30,8 @@ describe('test prep reference catalog', () => {
   });
 
   it('renders the title, organization, brief summary, and credibility explanation', () => {
-    expect(source).toContain("TEST_PREP_REFERENCE_CATALOG[reference]");
+    // 1f75aef80a: own-property lookup by a stringified key.
+    expect(source).toContain("Object.prototype.hasOwnProperty.call(TEST_PREP_REFERENCE_CATALOG, refKey)) return TEST_PREP_REFERENCE_CATALOG[refKey];");
     expect(source).toContain('Brief source summary:');
     expect(source).toContain('Why this source is credible:');
     expect(source).toContain('source.organization');

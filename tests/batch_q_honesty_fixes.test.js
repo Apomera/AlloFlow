@@ -36,7 +36,8 @@ describe('C3 — stale-download withholding is disclosed, never silent', () => {
 
 describe('C4 — deterministic-only re-audit never renders "null issue(s)"', () => {
   it('toast branches on Number.isFinite(res.issues)', () => {
-    expect(view).toContain("Number.isFinite(res.issues) ? (res.issues + ' issue(s) remaining') : 'issue recount unavailable");
+    // 0a7ad5f051: both branches wrapped in __t()
+    expect(view).toContain('Number.isFinite(res.issues) ? (res.issues + (" " + __t("pdf_audit.ui.issue_s_remaining", "issue(s) remaining"))) : __t("pdf_audit.ui.issue_recount_unavailable_ai_audit_throttled", "issue recount unavailable');
     expect(view).not.toContain("res.score + '/100 · ' + res.issues + ' issue(s) remaining'");
   });
 });

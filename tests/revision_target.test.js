@@ -14,6 +14,8 @@ function engineFor(text, revision) {
   const state = {
     generatedContent: { id: 'one', type: 'simplified', data: text, config: { grade: '5', language: 'English' } },
     revisionData: null,
+    // 1f75aef80a: only teachers may revise passage wording.
+    isTeacherMode: true,
     interactionMode: 'revise', leveledTextLanguage: 'English', gradeLevel: '5',
     handleSimplifiedTextChange: vi.fn(), setRevisionData: value => { state.revisionData = typeof value === 'function' ? value(state.revisionData) : value; }, setSelectionMenu: value => { state.selectionMenu = value; },
     setIsCustomReviseOpen: vi.fn(), setCustomReviseInstruction: vi.fn(),

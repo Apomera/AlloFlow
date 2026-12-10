@@ -385,7 +385,8 @@ describe('Wave 57 Task 3: Symbol Runner Station Mode & 6-Language Bilingual Brid
     expect(langHost).toBeTruthy();
     const langCodes = [...langHost.querySelectorAll('input[type="checkbox"]')].map((c) => c.value);
     // 2026-12-01 Wave 69: unified 10-language bilingual bridge on Symbol Runner (added so, ht, sw, fa).
-    expect(langCodes).toEqual(['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa']);
+    // 2026-12-09: Lingala (ln), then Kinyarwanda (rw), Kirundi (rn) and Pashto (ps) added as written packs.
+    expect(langCodes).toEqual(['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps']);
 
     // Enable Station Mode + Spanish + Arabic
     stCb.checked = true;

@@ -1,74 +1,951 @@
 {
-  "schema": "allo-reading-book@1",
-  "slug": "otl-847-vaccine-practice-for-health-professionals-1st-canadian-edition",
-  "title": "Vaccine Practice for Health Professionals - 1st Canadian Edition",
-  "description": "This open access textbook is intended to guide best practices in vaccine delivery in Canada. This resource is designed for students in post-secondary health profession programs, including nursing. It may also be useful for graduate students and healthcare providers. This textbook provides information related to clinical practice, including the administration of vaccine, and communication with clients.",
-  "language": "Not specified",
-  "langCode": "und",
-  "isRtl": false,
-  "level": "6",
-  "orientation": "portrait",
-  "sourceId": "open-textbook-library",
-  "contentType": "textbook-source-card",
-  "subjects": [
-    "Medicine - Public Health"
-  ],
-  "authors": [
+ "schema": "allo-reading-book@1",
+ "slug": "otl-847-vaccine-practice-for-health-professionals-1st-canadian-edition",
+ "title": "Vaccine Practice for Health Professionals: 1st Canadian Edition",
+ "description": "A Canadian textbook on vaccine practice for health professionals: how vaccines and community immunity work, immunization schedules, giving and storing vaccines, vaccine safety, responding to vaccine hesitancy, and misinformation about immunizations. Text-only copy; images are at the original.",
+ "language": "English",
+ "langCode": "en",
+ "isRtl": false,
+ "level": "6",
+ "orientation": "portrait",
+ "sourceId": "open-textbook-library",
+ "contentType": "open-textbook-full-text",
+ "subjects": [
+  "Health",
+  "Public health"
+ ],
+ "authors": [
+  "Oona St-Amant",
+  "Jennifer Lapum",
+  "Vinita Dubey",
+  "Karen Beckermann",
+  "Che-Sheu Huang",
+  "Carly Weeks",
+  "Kate Leslie",
+  "Kim English"
+ ],
+ "illustrators": [],
+ "originalAuthors": [],
+ "publisher": "Ryerson University",
+ "license": "CC BY-SA 4.0",
+ "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+ "source": {
+  "id": "open-textbook-library",
+  "name": "Open Textbook Library",
+  "url": "https://ecampusontario.pressbooks.pub/immunizations/",
+  "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/vaccine-practice-for-health-professionals-1st-canadian-edition-st-amant",
+  "attributionUrl": "https://ecampusontario.pressbooks.pub/immunizations/",
+  "host": "ecampusontario.pressbooks.pub"
+ },
+ "usagePolicy": {
+  "access": "mirrored",
+  "mirror": true,
+  "adapt": true,
+  "ai": true,
+  "commercial": true,
+  "attributionRequired": true,
+  "shareAlike": true,
+  "auditedAt": "2026-12-09",
+  "auditSource": "https://ecampusontario.pressbooks.pub/immunizations/",
+  "reason": "The book and every copied chapter are licensed CC BY-SA 4.0 on the book's own website (checked chapter by chapter). Media and chapters marked as under other terms are left out. Credit the authors and keep the license; adaptations must be shared under the same license."
+ },
+ "mirror": {
+  "mirroredAt": "2026-12-10T03:02:44.712Z",
+  "importer": "reading_library/import_pressbooks_full_texts.js",
+  "otlId": 847,
+  "catalogCard": {
+   "title": "Vaccine Practice for Health Professionals - 1st Canadian Edition",
+   "authors": [
     "Oona St-Amant - Author / Jennifer Lapum - Author / Kim English - Author"
-  ],
-  "illustrators": [],
-  "originalAuthors": [],
-  "publisher": "Ryerson University",
-  "license": "CC0 1.0 catalog metadata · linked title: Attribution-ShareAlike",
-  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "source": {
+   ],
+   "publisher": "Ryerson University",
+   "license": "CC0 1.0 catalog metadata · linked title: Attribution-ShareAlike",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "contentType": "textbook-source-card",
+   "source": {
     "id": "open-textbook-library",
     "name": "Open Textbook Library",
     "url": "https://open.umn.edu/opentextbooks/textbooks/vaccine-practice-for-health-professionals-1st-canadian-edition-st-amant"
+   },
+   "cover": null
   },
-  "usagePolicy": {
-    "access": "link-only",
-    "mirror": false,
-    "adapt": false,
-    "ai": false,
-    "commercial": false,
-    "attributionRequired": true,
-    "shareAlike": false,
-    "auditedAt": "2026-07-25",
-    "auditSource": "https://open.umn.edu/opentextbooks/discovery",
-    "reason": "Only CC0 catalog metadata and an AlloFlow-authored summary are stored. The linked textbook remains subject to its title-level license.",
-    "metadataLicense": "CC0 1.0",
-    "linkedContentLicense": "Attribution-ShareAlike"
-  },
-  "cover": null,
-  "audio": null,
-  "pages": [
-    {
-      "n": 1,
-      "img": null,
-      "text": "This open access textbook is intended to guide best practices in vaccine delivery in Canada. This resource is designed for students in post-secondary health profession programs, including nursing. It may also be useful for graduate students and healthcare providers. This textbook provides information related to clinical practice, including the administration of vaccine, and communication with clients."
-    },
-    {
-      "n": 2,
-      "img": null,
-      "text": "Linked title license: Attribution-ShareAlike. Copyright year: 2020."
-    },
-    {
-      "n": 3,
-      "img": null,
-      "text": "Open the official record to review formats, accessibility details, and the complete title-level license before reuse."
-    }
+  "chapters": [
+   {
+    "title": "Legend",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/legend/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "About eCampusOntario and Authors",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/about-ecampusontario-and-authors/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Acknowledgements",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/acknowledgements/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "A Note from Toronto Public Health",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/a-note-from-toronto-public-health/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "License",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/license/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Learning Outcomes",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/learning-outcomes/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "What is Immunity?",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/what-is-immunity/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Types of Vaccines",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/types-of-vaccines/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Vaccine Components",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/vaccine-components/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Reflective Questions",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/reflective-questions/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Key Takeaways",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/key-takeaways/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "References",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/references/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Learning Outcomes",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/learning-outcomes-2/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "What is a Vaccine-Preventable Disease (VPD)?",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/what-is-a-vaccine-preventable-disease-vpd/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Recommended Immunization Schedules in Canada",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/recommended-immunization-schedules-in-canada/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Ages and Vaccines",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/infants-and-toddlers/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Specific Populations and Vaccines",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/specific-populations-and-vaccines/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Immunization Practices in Canada",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/immunization-practices-in-canada/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Reflective Questions",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/reflective-questions-2/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Key Takeaways",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/key-takeaways-2/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "References",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/references-2/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Learning Outcomes",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/learning-outcomes-3/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Prior to Vaccination",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/prior-to-vaccination/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Infection Prevention and Control",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/infection-prevention-and-control/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Syringe and Needle Selection",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/syringe-and-needle-selection/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Documentation",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/documentation/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Site and Route",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/site-and-route/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Preventing the Pain of Immunizations",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/preventing-the-pain-of-immunizations/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Post-Immunization",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/post-immunization/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Vaccine Storage and Handling",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/vaccine-storage-and-handling/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Reflective Questions",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/reflective-questions-3/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Key Takeaways",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/key-takeaways-3/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "References",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/references-3/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Learning Outcomes",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/learning-outcomes-4/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Vaccine Safety",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/vaccine-safety/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Evaluation of Vaccines Pre-License",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/evaluation-of-vaccines-pre-license/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Canada Vigilance Program",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/title/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Non-Severe Events",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/non-severe-events/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Anaphylaxis",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/anaphylaxis/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Vaccine Facts",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/vaccine-facts/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Reflective Questions",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/reflective-questions-4/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Key Takeaways",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/key-takeaways-4/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "References",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/references-4/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Learning Outcomes",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/learning-outcomes-5/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Vaccine Hesitancy",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/vaccine-hesitancy/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Considerations for Vaccine Hesitancy: 3Cs Model",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/considerations-for-vaccine-hesitancy-3cs-model/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Effective Communication",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/effective-communication/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Specific Communication Approaches",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/specific-communication-approaches/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Addressing Vaccine Hesitancy",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/addressing-vaccine-hesitancy/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Reflective Questions",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/reflective-questions-5/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Key Takeaways",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/key-takeaways-5/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "References",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/references-5/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Learning Outcomes",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/learning-outcomes-6/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Anti-Vaccination Movement",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/anti-vaccination-movement/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "How the Modern Anti-Vaccination Movement Emerged",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/misinformation-about-vaccines/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Misinformation About Vaccines",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/how-the-modern-anti-vaccination-movement-emerged/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "How is the Anti-Vaccine Movement Gaining Traction?",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/how-is-the-anti-vaccine-movement-gaining-traction/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "The Role of the Health Professional",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/the-role-of-the-health-professional/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Reflective Questions",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/reflective-questions-6/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Key Takeaways",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/key-takeaways-6/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "References",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/references-6/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Learning Outcomes",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/learning-outcomes-7/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Expanding the Scope of Practice for RNs to Include Prescribing Authority",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/competencies-required-to-prescribe-vaccines/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Looking Ahead to RN Prescribing in Ontario",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/expanding-the-scope-of-practice-for-rns-to-include-prescribing-authority/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Immunization competencies for healthcare providers",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/looking-ahead-to-rn-prescribing-in-ontario/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Scope of Practice for Other Health Professionals Involved in Immunizations",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/1-scope-of-practice-for-other-health-professionals-involved-in-immunizations/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Conclusion",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/conclusion/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Reflective Questions",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/reflective-questions-7/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "Key Takeaways",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/key-takeaways-7/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "title": "References",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/references-7/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+   }
   ],
-  "stats": {
-    "pages": 3,
-    "words": 79
+  "leftOut": [
+   {
+    "title": "Self Assessment",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/self-assessment/",
+    "reason": "no text"
+   },
+   {
+    "title": "What are Vaccines?",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/what-are-vaccines/",
+    "reason": "marks other terms: Video Clip 1.1: “What are vaccines and how do they work?” by Oregan State University Ecampus. CC BY-NC-SA 4.0"
+   },
+   {
+    "title": "Community Immunity",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/community-immunity/",
+    "reason": "marks other terms: Video Clip 1.2: “Herd Immunity and Immunizations” by North Carolina School of Science and Mathematics. CC-BY-NC-SA"
+   },
+   {
+    "title": "Self Assessment",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/self-assessment-2/",
+    "reason": "no text"
+   },
+   {
+    "title": "Self Assessment",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/self-assessment-3/",
+    "reason": "no text"
+   },
+   {
+    "title": "Self Assessment",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/self-assessment-4/",
+    "reason": "no text"
+   },
+   {
+    "title": "Self Assessment",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/self-assessment-5/",
+    "reason": "no text"
+   },
+   {
+    "title": "Self Assessment",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/self-assessment-6/",
+    "reason": "no text"
+   },
+   {
+    "title": "Self Assessment",
+    "url": "https://ecampusontario.pressbooks.pub/immunizations/chapter/self-assessment-7/",
+    "reason": "no text"
+   }
+  ],
+  "mediaCreditsLeftOut": 0,
+  "omitted": {
+   "images": 14,
+   "media": 47,
+   "formulas": 0
   },
-  "linkedContentLicense": "Attribution-ShareAlike",
-  "externalRecordId": "847",
-  "accessibilityFeatures": [],
-  "licenseAudit": {
-    "auditedAt": "2026-07-25",
-    "source": "https://open.umn.edu/opentextbooks/discovery",
-    "note": "Open Textbook Library records are CC0. Linked textbook content is not mirrored by this card."
+  "contentDigest": "sha256:d21522e9d38231737fba2e29498f0e4850fbbc7ba7d9cf456f1139cae5945e29"
+ },
+ "externalRecordId": "847",
+ "readingGrade": 16.5,
+ "cover": null,
+ "audio": null,
+ "pages": [
+  {
+   "n": 1,
+   "img": null,
+   "text": "Source note: this is a text-only copy of \"Vaccine Practice for Health Professionals: 1st Canadian Edition\" by Oona St-Amant, Jennifer Lapum, Vinita Dubey, Karen Beckermann, Che-Sheu Huang, Carly Weeks, Kate Leslie, Kim English, an open textbook listed in the Open Textbook Library. It was copied on 2026-12-09 from 70 chapter pages of the book's website and is licensed under CC BY-SA 4.0. Images, videos, interactive activities, and their credit lines were left out because they can have their own licenses. Use Open original to see them. 9 chapters were left out because they mark parts as under other terms or could not be read. If you adapt this text, credit the authors and the license, and share your version under the same license.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/"
+  },
+  {
+   "n": 2,
+   "img": null,
+   "text": "Preface\n\nLegend\n\nThis textbook is best viewed online in the “Read Book” format available through Pressbooks. The Read Book format enables all Accessible multimedia content. Users can also download a PDF or request a print copy through eCampusOntario’s Open Library.\n\nThroughout this text you will encounter various learning–teaching strategies. Here is a short summary:\n\n• Textual information describes the content.\n\n• Points of Consideration provide additional information to push your thinking beyond the main point to consider in practice. Points of consideration are visually separated from the rest of the textual information using a text box.\n\n• Activities give you an opportunity to evaluate your learning.\n\n• Videos and podcasts help you understand the information in a different way.\n\n• Important phrases are bolded.\n\n• Unfamiliar and complex terms are bolded and included in the glossary at the end of the book. If reading the book online, hover your cursor over a bolded word to reveal the definition.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/legend/"
+  },
+  {
+   "n": 3,
+   "img": null,
+   "text": "About eCampusOntario and Authors\n\nAbout eCampusOntario\n\neCampusOntario is a not-for-profit corporation funded by the Government of Ontario. It serves as a centre of excellence in online and technology-enabled learning for all publicly funded colleges and universities in Ontario and has embarked on a bold mission to widen access to post-secondary education and training in Ontario. This textbook is part of eCampusOntario’s Open Library, which provides free learning resources in a wide range of subject areas. These open resources can be assigned by instructors for their classes, downloaded by learners to electronic devices or printed through the University of Waterloo print on demand service. These free and open resources are customizable to meet a wide range of learning needs, and we invite instructors to review and adopt the resources for use in their courses.\n\nAbout the Authors\n\nOona St-Amant, PhD, MScN, BScN, RN, Assistant Professor, Ryerson University, Faculty of Community Services, Daphne Cockwell School of Nursing, Toronto, Ontario, Canada\n\nJennifer L. Lapum, PhD, MN, BScN, RN, Professor, Ryerson University, Faculty of Community Services, Daphne Cockwell School of Nursing, Toronto, Ontario, Canada\n\nVinita Dubey, MD, MPH, CCFP, FRCPC, Associate Medical Officer of Health, Toronto Public Health, Ontario, Canada\n\nKim English, RN, BScN, MN, Professor, Trent/Fleming School of Nursing, Trent University, Peterborough, Ontario, Canada\n\nKaren Beckermann, RN, BSc, MSc(A), DPA, Associate Director, Vaccine Preventable Diseases, Toronto Public Health, Toronto, Ontario, Canada\n\nChe-Sheu (Sue) Huang, RN, BScN, Health Promotion Specialist, Toronto Public Health, CDC – Vaccine Preventable Diseases Program, Toronto, Ontario, Canada\n\nCarly Weeks, BA, MA, Health Reporter, The Globe and Mail, Toronto, Ontario, Canada\n\nKathleen Leslie, PhD, JD, RN, Assistant Professor, Faculty of Health Disciplines, Athabasca University, Athabasca, Alberta, Canada\n\nFor more information:\n\nDr. Oona St-Amant Ryerson University ostamant@ryerson.ca 415-979-5000 ex. 7986 350 Victoria St. Toronto, ON M5B 2K3\n\nNote to Teachers Using This Resource\n\nWe encourage you to use this resource and would love to hear if you have integrated it into your curriculum. Please consider notifying Dr. St-Amant if you are using it in your course, identifying the healthcare discipline and the number of students. Please help us support future OER efforts by reporting your adoption of this resource at https://openlibrary.ecampusontario.ca/report-an-adoption/.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/about-ecampusontario-and-authors/"
+  },
+  {
+   "n": 4,
+   "img": null,
+   "text": "Acknowledgements\n\nMulti-media Consultant\n\nAbigael Krueger, MA, BA, Master of Information student, Faculty of Information (iSchool), University of Toronto, Toronto, Ontario, Canada\n\nMedical Artist\n\nTaeah Kim, H.B.Sc., Master of Science in Biomedical Communications student, University of Toronto, Toronto, Ontario, Canada\n\nVideo Editing and Support\n\nDan Charlebois, Owner and Lead Producer, Bloom Media, Guelph, Ontario, Canada\n\nRoye Cohen, Bachelor of Arts in Image Arts: Integrated Digital student, Ryerson University, Toronto, Ontario, Canada\n\neCampusOntario team\n\nLindsay Woodside, HBA, OCT, MA, Program Manager, Nursing OER, eCampusOntario\n\nLena Patterson, BA, MA, Senior Director, Programs and Stakeholder, eCampusOntario\n\nEmily Carlisle, BA, MLIS, Editorial Lead, Open at Scale, eCampusOntario\n\nSpecial thank you to video participants:\n\nSita Mistry, RM, BHScM, BScN student, Ryerson, Centennial, George Brown Collaborative Nursing Degree Program, Ryerson University, Toronto, ON, Canada\n\nManjot Salh, BScN student, Ryerson, Centennial, George Brown Collaborative Nursing Degree Program, Ryerson University, Toronto, ON, Canada\n\nJamie Spiegel, BScN student, Ryerson, Centennial, George Brown Collaborative Nursing Degree Program, Ryerson University, Toronto, ON, Canada\n\nDaniel Acdal, BScN student, Ryerson, Centennial, George Brown Collaborative Nursing Degree Program, Ryerson University, Toronto, ON, Canada",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/acknowledgements/"
+  },
+  {
+   "n": 5,
+   "img": null,
+   "text": "A Note from Toronto Public Health\n\nVaccinations save lives. The success of vaccines means people have forgotten the consequences of diseases like polio, tetanus, and measles. A growing number of parents are questioning the safety of vaccines over what vaccines protect their children against. This Open Educational Resource will provide healthcare professionals and students some background on the issues of vaccine hesitancy and how to talk with vaccine hesitant clients.\n\nIt has been a privilege to contribute to a free and open online resource that is accessible to all nursing students and other health professionals. Toronto Public Health is grateful for this joint collaboration with eCampusOntario and educators across Ontario to enhance the capacity for new health professionals to rebuild and sustain public trust in vaccines.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/a-note-from-toronto-public-health/"
+  },
+  {
+   "n": 6,
+   "img": null,
+   "text": "License\n\nThis textbook is licensed under a Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA) license, which means that you are free to:\n\nSHARE – copy and redistribute the material in any medium or format. ADAPT – remix, transform, and build upon the material for any purpose, even commercially.\n\nThe licensor cannot revoke these freedoms as long as you adhere to the following license terms:\n\nAttribution: You must give appropriate credit, provide a link to the license, and indicate if changes were made. You may do so in any reasonable manner, but not in any way that suggests the licensor endorses you or your use. ShareAlike: If you remix, transform, or build upon the material, you must distribute your contributions under the same license as the original. No additional restrictions: You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits. Notice: You do not have to comply with the license for elements of the material in the public domain or where your use is permitted by an applicable exception or limitation. No warranties are given: The license may not give you all of the permissions necessary for your intended use. For example, other rights such as publicity, privacy, or moral rights may limit how you use the material.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/license/"
+  },
+  {
+   "n": 7,
+   "img": null,
+   "text": "Chapter 1: Introduction to Immunizations\n\nLearning Outcomes\n\nBy the end of this chapter, you will be able to:\n\n• Define immunity, immunization, vaccines, and vaccination.\n\n• Differentiate innate, passive, and active immunity.\n\n• Explain community immunity.\n\n• Identify vaccine types and components.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/learning-outcomes/"
+  },
+  {
+   "n": 8,
+   "img": null,
+   "text": "What is Immunity?\n\nImmunity refers to the body’s ability to prevent the invasion of pathogens. Pathogens are foreign disease-causing substances, such as bacteria and viruses, and people are exposed to them every day. Antigens are attached to the surface of pathogens and stimulate an immune response in the body. An immune response is the body’s defense system to fight against antigens and protect the body.\n\nThere are several types of immunity, including innate immunity, passive immunity, and acquired/active immunity. Image 1.1 is a visual showing active immunity as a process of exposing the body to an antigen to produce an adaptive immune response, while passive immunity “borrows” antibodies from another person.\n\n1. Innate immunity is general protection that a person is born with, including physical barriers (skin, body hair), defense mechanisms (saliva, gastric acid), and general immune responses (inflammation). This type of immunity is considered non-specific (Khan Academy, n.d). Although the immune system does not know exactly what kind of antigen is invading the body, it can respond quickly to defend against any pathogen.\n\n2. Passive immunity is the body’s capacity to resist pathogens by “borrowing” antibodies. For example, antibodies can be transferred to a baby from a mother’s breast milk, or through blood products containing antibodies such as immunoglobulin that can be transfused from one person to another. The most common form of passive immunity is that which an infant receives from its mother. Antibodies are transported across the placenta during the last one to two months of pregnancy. As a result, a full-term infant will have the same antibodies as its mother. These antibodies will protect the infant from certain diseases for up to a year, and act to defend against specific antigens. Although beneficial, passive immunity is temporary until the antibodies are gone (wane), since the body has not produced the antibodies.\n\n3. Acquired (adaptive) immunity is a type of immunity that develops from immunological memory. The body is exposed to a specific antigen (which is attached to a pathogen) and develops antibodies to that specific antigen (Khan Academy, n.d.). The next time said antigen invades, the body has a memory of the specific antigen and already has antibodies to fight it off. Acquired immunity can occur from exposure to an infection, wherein a person gets a disease and develops immunity as a result. Acquired immunity also occurs from vaccination wherein the vaccine mimics a particular disease, causing an immune response in the vaccinated individual without getting them ill.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/what-is-immunity/"
+  },
+  {
+   "n": 9,
+   "img": null,
+   "text": "Types of Vaccines\n\nNot all vaccines are the same. The way in which the body responds to a vaccine depends on the type of vaccine being administered. It is important for health professionals to understand the type of vaccines being administered and how it induces an immune response. This section includes descriptions of different types of vaccines.\n\nLive-attenuated Vaccines\n\nLive-attenuated vaccines induce an immune response that mimics a natural infection which often creates an effective and longer-lasting immunity. Live-attenuated vaccines use a weakened form of the infectious agent (virus or bacteria) to produce an immune response without causing illness. In general, clients who receive these vaccines can have lifetime protection after one or two doses.\n\nBefore administering live-attenuated vaccines, health professionals need to consider the following:\n\n1. Clients with immunocompromising diseases or conditions.\n\n2. Clients who take immunosuppressant agents.\n\n3. Clients for whom immunity is uncertain.\n\n4. Clients who are or may be pregnant.\n\nIndividuals with immune deficiency, such as those on immunosuppressant agents or with underlying conditions such as uncontrolled HIV, have a weakened immune system and can get very sick with live-attenuated vaccines. In general, people who are undergoing chemotherapy, who are severely immunocompromised, or who have an uncertain immune status should not receive live vaccines because of the risk of disease caused by vaccine strains. Health professionals should consult the most responsible provider before vaccination. Health professionals should refer to the Vaccination of Specific Population of the Canada Immunization Guide for specific information.\n\nScreening Questions for Immunizing with Live Vaccines\n\n1. Does the vaccine recipient have any immunocompromising conditions, or have they taken any medications in the past three months that cause immunosuppression, including corticosteroids?\n\n2. If giving a live vaccine to young child (note: live vaccines are not given to infants (<12 months of age), consider:\n\n• Is there a known or suspected family history of congenital immunodeficiency disorder, HIV infection, or a history of failure to thrive AND recurrent serious infections?\n\n3. Has the vaccine recipient received any other live vaccines in the past four weeks?\n\n4. Has the vaccine recipient received any transfusions of blood or blood products in the last year?\n\nInactivated/Killed Vaccines\n\nInactivated vaccines, sometimes referred to as killed vaccines, are composed of either whole or partial pathogens that are not alive and therefore cannot replicate. Pathogens become inactivated through exposure to heat, chemicals, and other purification processes. These types of vaccines prevent diseases caused by bacteria and viruses.\n\nIn this case, inactivated/killed vaccines refer to whole pathogen vaccines. Inactivated vaccines use the killed version of the pathogen and its antigens to induce an immune response. Typically, these vaccines provide immune protection that is not as effective as live-attenuated vaccines and often require multiple doses over time in order to sustain immunity as the antibody titers diminish. Generally, the first dose of an inactivated vaccine serves to prime the immune system, while protective immunity (antibody) is provided after the second or third dose. Inactivated vaccines are safer for use in immunocompromised individuals since the vaccine contains inactivated or killed pathogens.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/types-of-vaccines/"
+  },
+  {
+   "n": 10,
+   "img": null,
+   "text": "Toxoid (inactivated toxin) Vaccines\n\nToxoid vaccines are used to prevent diseases caused by bacteria. The vaccine uses a toxin (rendered harmless) made by the pathogen that causes the disease. As a result, the body produces an immune response targeted to the toxin rather than the pathogen itself. It is important to note that toxins are typically responsible for symptoms of a disease, such that exposure to the toxin can elicit immunity.\n\nToxoid vaccines are safe because they cannot cause the disease. Toxoid vaccines typically require booster vaccinations to sustain immunity.\n\nSubunit Vaccines: Recombinant, Polysaccharide and Conjugate Vaccines\n\nSubunit vaccines use a piece of the pathogen, such as its protein, sugar, or capsid, to provoke an immune response. These vaccines elicit a strong and targeted response to a part of the pathogen and are typically suitable for anyone, including immunocompromised individuals. For sustained immunity, clients typically need multiple doses of vaccine.\n\nWhile recombinant, polysaccharide, and conjugate are all forms of subunit inactivated vaccines, each target a particular molecular structure. Polysaccharide vaccines consist of long-chained sugar molecules attached to the surface of bacteria such as pneumococcus and meningococcus. Recombinant vaccines are genetically engineered vaccines, whereby pathogenic agents have been cloned, expressed, and purified into a vaccine.\n\nThere are several different types of vaccines available, each with a different set of properties and uses. Scientific advances and new technology will continue to change and improve the vaccine landscape. Table 1.1. offers examples of some of the vaccines associated with the various vaccine types.\n\nTable 1.1: Vaccine Types\n\nVaccine type | Vaccines\nLive-attenuated | Measles, mumps, rubella (combined vaccine); Varicella (chickenpox), Zoster (shingles); Influenza (nasal spray); Oral Polio Vaccine (OPV); Rotavirus; Yellow fever\nInactivated/Killed | Polio (IPV); Hepatitis A; Rabies\nToxoid (inactivated toxin) | Diphtheria; Tetanus\nSubunit/Conjugate | Hepatitis B; Influenza (injection); Haemophilus influenza type b (Hib); Human papillomavirus (HPV); Pertussis; Pneumococcal; Meningococcal; Zoster (shingles)\n\nThe body produces a greater immune response the more analogous the vaccine is to the original disease-causing pathogen. Live-attenuated vaccines more closely resemble their pathogen, making ongoing vaccinations less likely to achieve sustained immunity. Most live-attenuated vaccines in Canada are viral; however, there are two bacterial attenuated vaccines (typhoid and tuberculosis) that are available under special circumstances.\n\nAttribution Statement\n\nContent in this section was adapted, with editorial changes, from Page 8: Canadian Immunization Guide: Part 1 – Key Immunization Information by the Government of Canada and is reproduced under non-commercial conditions.\n\nContent in Table 1.1 was adapted, with editorial changes, from https://www.vaccines.gov, which is in the public domain.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/types-of-vaccines/"
+  },
+  {
+   "n": 11,
+   "img": null,
+   "text": "Vaccine Components\n\nThe components of vaccines used in Canada are extremely safe. See Image 1.4 for an illustration of vaccine components and Table 1.2 for a description of the components.\n\nSerious side effects like allergic reactions are very rare. Chemicals used in vaccines enhance their effectiveness, preserve or stabilize the pathogen, kill unwanted viruses, or act as a suspension to hold the product. Some vaccines contain trace amounts of culture material like egg protein used to grow the virus or bacteria. It is important for health professionals to familiarize themselves with some of the common components (also referred to as ingredients) in vaccines, particularly if a client has an allergy or expresses concern in this regard. For a comprehensive list of vaccines and their components visit Canadian Immunization Guide, Key Immunization Information.\n\nTable 1.2: Vaccine Components\n\nComponent | Description\nAntigen | The active component of the vaccine that causes an immune response.\nAdjuvants | Component that enhances the vaccines’ effectiveness. Most vaccines use aluminum-based adjuvants. They induce a range of inflammatory factors to the injection site which helps the immune response. Aluminum is removed from the body in urine via the kidneys.\nPreservatives | Preservatives stop unwanted contamination of a vaccine. The most common preservative is 2-phenoxyethanol, which is also used in a range of cosmetics, baby care products, eye and ear drops. Clients may be concerned about the presence of Thimerosal, a mercury-containing preservative used in multi-dose vaccines to prevent contamination of virulent bacteria or fungus. Contrary to popular belief, most vaccines in Canada do not contain Thimerosal. School-required vaccines have not contained Thimerosal since 2001.\nStabilizers | Stabilizers, such as gelatin, stop chemical reactions from occurring in the vaccine and prevent the components from separating. Other stabilizers include amino acids (the building blocks of proteins), potassium, sodium, and lactose.\nBuffers | A buffer solution resists changes in pH when small quantities of an acid or an alkali are added to it. Buffers keep the vaccine at a similar pH to the body. Often the buffer will be a salt.\nAdjusting tonicity | To keep the vaccine isotonic (to reduce local reactions) a salt may be added. Often this will be Sodium Chloride (common table salt).\nSurfactants and emulsifiers | These agents act like a detergent. A commonly used surfactant is called Polysorbate 80 or Tween®. This is made from sorbitol (a sugar alcohol) and Oleic acid (an omega fatty acid). Polysorbate is often used in foods such as ice cream.\nFormaldehyde | Formaldehyde is used to detoxify or inactivate the live germ or toxin used in some vaccines. It is mostly removed during the purification process. It is important to note that trace amounts of Formaldehyde is found in all human bodies and is required for the synthesis of DNA. Formaldehyde breaks down very quickly both in the environment and in the body. Additionally, there is about ten times the amount of formaldehyde in a baby’s body than there is in a vaccine.\nAntibiotics | Some vaccines contain antibiotics to prevent bacterial growth during storage of the vaccine.\n\nThere is a common misconception about the types of mercury contained in vaccines and the levels of toxicity. As health professionals, it is important to resolve public misconceptions through accurate information about the type of mercury used in vaccines and the varying degrees of toxicity and risk.\n\n• Ethylmercury is sometimes present in vaccines. It does not stay in the body for long (about seven days) and is excreted through the gut which makes it less harmful to vital organs.\n\n• Thimerosal is a mercury-containing preservative used in multi-dose vaccines to prevent contamination of virulent bacteria or fungus. Contrary to popular belief, most vaccines in Canada do not contain Thimerosal. School-required vaccines have not contained Thimerosal since 2001.\n\n• Methylmercury is not found in vaccines. This type of mercury can be toxic in high doses and is commonly found in certain kinds of fish. It has a half-life of 45 days, meaning it stays in the system for longer periods, increasing risk of toxicity. For this reason, the federal government regulates methylmercury in the environment to limit exposure.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/vaccine-components/"
+  },
+  {
+   "n": 12,
+   "img": null,
+   "text": "Reflective Questions\n\n1. How do vaccines prevent disease?\n\n2. Why is community immunity important?\n\n3. What concerns and questions do you think clients will have about the components of vaccines? How should health professionals respond to these concerns and questions?",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/reflective-questions/"
+  },
+  {
+   "n": 13,
+   "img": null,
+   "text": "Key Takeaways\n\nThe key takeaways of this chapter are:\n\n• Immunity is the capacity of the body to resist pathogens.\n\n• There are several types of immunity, including innate immunity, passive immunity, and acquired/active immunity.\n\n• Vaccination is a safe and effective way to achieve acquired immunity.\n\n• Community immunity (also known as herd immunity) refers to protection from contagious disease that an individual gains as a result of living in a community where a critical number of people are vaccinated.\n\n• More than 90% of the population needs to be immune in order to protect those who are not eligible to be vaccinated.\n\n• The more analogous the vaccine is to the original disease-causing pathogen, the greater the body’s immune response.\n\n• Vaccine components are extremely safe and are important to enhance effectiveness, preserve and stabilize the vaccine, prevent unwanted contamination, and detoxify or inactivate the live germ or toxin in some vaccines.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/key-takeaways/"
+  },
+  {
+   "n": 14,
+   "img": null,
+   "text": "References\n\nBoyd, R. (2016). It takes a herd. Retrieved from: https://www.aap.org/en-us/aap-voices/Pages/It-Takes-a-Herd.aspx\n\nGovernment of Canada. (2017). Page 8: Canadian immunization guide: Part 1 – key information. Retrieved from https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-1-key-immunization-information/page-8-vaccine-administration-practices.html\n\nKhan Academy. (n.d.). Adaptive immunity. Retrieved from: https://www.khanacademy.org/test-prep/mcat/organ-systems/the-immune-system/a/adaptive-immunity\n\nKhan Academy. (n.d). Immune system. MCAT: Organ systems. Retrieved from: https://www.khanacademy.org/test-prep/mcat/organ-systems#concept-intro. Note: All Khan Academy content is available for free at www.khanacademy.org\n\nKhan Academy. (n.d.). The immune system review. Retrieved from: https://www.khanacademy.org/science/high-school-biology/hs-human-body-systems/hs-the-immune-system/a/hs-the-immune-system-review\n\nVaccines.gov. (2018). Vaccines by disease. Retrieved from https://www.vaccines.gov/diseases\n\nWorld Health Organization (n.d.). Immunization. Retrieved from: https://www.who.int/topics/immunization/en/",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/references/"
+  },
+  {
+   "n": 15,
+   "img": null,
+   "text": "Chapter 2: Understanding the Timing of Vaccines\n\nLearning Outcomes\n\nBy the end of this chapter, you will be able to:\n\n• Reflect on where to access current information about vaccines.\n\n• Explain vaccine-preventable diseases.\n\n• Appraise who should receive vaccines, when, and why.\n\n• Interpret the vaccine schedule.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/learning-outcomes-2/"
+  },
+  {
+   "n": 16,
+   "img": null,
+   "text": "What is a Vaccine-Preventable Disease (VPD)?\n\nVaccines are our best defense against many diseases. Vaccine-preventable diseases (VPDs) are diseases caused by bacteria and viruses that can be prevented by vaccines. VPDs can spread through different routes such as the air, respiratory droplets, and bodily contact. Some diseases, such as measles, are extremely contagious. For example, it is possible to contract measles two hours after a person with measles has left the room.\n\nMany of the diseases prevented by vaccines have dramatically declined since the introduction of vaccination programs. However, awareness of VPDs continues to be a priority so that members of the public and health professionals understand why it is important to keep vaccinating against those diseases. When people stop vaccinating, VPDs, such as measles, can recur and spread rapidly around the world.\n\nWhen a disease is eradicated around the world, vaccines are no longer needed. For example, smallpox was eradicated in 1979. As a result, the smallpox vaccine is no longer provided in routine vaccination programs. Diseases are eliminated when the disease is reduced to zero, or close to zero, in a defined geographical area. Polio, for example, is eliminated in North America and South America.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/what-is-a-vaccine-preventable-disease-vpd/"
+  },
+  {
+   "n": 17,
+   "img": null,
+   "text": "Recommended Immunization Schedules in Canada\n\nThe immunization schedule in each Canadian province and territory tells health professionals which vaccines should be administered at what time. Here is a link to the immunization schedule for infants and children in each province and territory: https://www.canada.ca/en/public-health/services/provincial-territorial-immunization-information/provincial-territorial-routine-vaccination-programs-infants-children.html.\n\nThe immunization schedule includes the recommended timing of all vaccine doses in order to be considered fully protected. There are many determinants that influence the schedule including: burden of disease in the province or territory, effectiveness and safety of vaccines, acceptability, ease of implementation, equity, and cost. When individuals are not on the routine schedule, the likelihood of missing doses and having incomplete vaccinations is increased. It also puts the individual at risk for getting the disease because they are not fully vaccinated. Catch-up schedules are available. If vaccination records are not available, assume the person is unvaccinated and use a catch-up schedule based on current age.\n\nAccelerated immunization schedules are also available under necessary conditions such as outbreaks and unplanned travel. The interval between recommended doses can also often be lessened; however, health professionals should consult the Canadian Immunization Guide for vaccine-specific minimum dose intervals.\n\nBeing vaccinated on time is ideal. For people who start their vaccines later, health professionals can use a ‘catch-up’ schedule which depends on the person’s age. For people with an unknown vaccine history (e.g. newcomers, refugees), the best practice is to treat the person as if they are unimmunized and begin a new immunization schedule.\n\nTiming and Spacing of Vaccines\n\nIf vaccines are given before the recommended age or with less than the minimal spacing between doses, adequate immune response may not be achieved. Modifications to the recommended schedule may be necessary because of missed appointments or illness; however, for the most part, disruptions in the schedule do not necessitate restarting a vaccine series.\n\nCommunity Immunity / Herd Immunity\n\nBy keeping up to date with vaccines, we can prevent the spread of disease to those who may be more likely to contract them, such as:\n\n• babies.\n\n• young children.\n\n• pregnant people.\n\n• people who are severely immunosuppressed.\n\nRecall the discussion of community immunity, also known as herd immunity, from Chapter 1, in which we learned that in general, more than 90% of the population needs to be immune in order to protect those who are not eligible to be vaccinated (shown in the image below).",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/recommended-immunization-schedules-in-canada/"
+  },
+  {
+   "n": 18,
+   "img": null,
+   "text": "Ages and Vaccines\n\nInfants and Toddlers\n\nA child’s immune system is not fully developed at birth. In the first year of life, an infant’s immune system develops. This makes an infant more vulnerable to communicable diseases. This is also why infants need many doses of vaccines in the first year of life, to prime the immune system and develop immunity. Vaccines protect infants and children when they are most vulnerable and work best when children are immunized on time. These strategies have significantly reduced infant mortality rates in Canada and across the world.Table 2.1 is an example of a routine government-funded vaccine schedule in early childhood.\n\nTable 2.1: Routine Vaccines During Early Childhood in Ontario\n\nAge | Vaccine | Vaccine-Preventable Illness\n2 months | DTaP-IPV-Hib | Diphtheria, Tetanus, Pertussis, Polio, Haemophilus Influenzae type B (Hib)\n2 months | Pneu-C-13 | Pneumococcal\n2 months | Rota | Rotavirus\n4 months | DTaP-IPV-Hib | Diphtheria, Tetanus, Pertussis, Polio, Haemophilus Influenzae type B (Hib)\n4 months | Pneu-C-13 | Pneumococcal\n4 months | Rota | Rotavirus\n6 months | DTaP-IPV-Hib | Diphtheria, Tetanus, Pertussis, Polio, Haemophilus Influenzae type B (Hib)\n6 months | Rota | Rotavirus\n12 months | Men-C-C | Meningococcal Disease\n12 months | MMR | Measles, Mumps, Rubella\n12 months | Pneu-C-13 | Pneumococcal\n15 months | Var | Varicella (chickenpox)\n18 months | DTaP-IPV-Hib | Diphtheria, Tetanus, Pertussis, Polio, Haemophilus Influenzae type B (Hib)\n4-6 years | MMRV; Tdap-IPV | Measles, Mumps, Rubella, Varicella (chickenpox), Diphtheria, Tetanus, Pertussis, Polio\n\nThere is variation in how each province and territory approaches vaccine exemptions. In Ontario, for example, under the Ontario Child Care and Early Years Act (2014), children who attend child care centres are required to either be immunized against the diseases listed in Table 2.1 or have a valid exemption. A medical exemption form is completed by a legally qualified medical provider (i.e. physician or nurse practitioner). A parent who has a philosophical or religious objection may complete a different exemption form. In Ontario, exemptions are granted on the grounds that immunizations conflict with the sincerely held convictions of the parents’ religion or conscience or that a legally qualified medical provider gives medical reasons to the child care centre as to why the child should not be immunized (Ontario Child Care and Early Years Act, Reg. 137/15s).\n\nSchool Age Children\n\nBy school entry, students should be up to date with most routine childhood vaccinations. Contagious diseases can spread quickly in a school setting, so it is important to ensure that school aged children are up to date with their immunizations. Table 2.2 is an example of a government-funded vaccine schedule for school-age children.\n\nTable 2.2: Vaccine Schedule for School Age Children in Ontario\n\nAge | Vaccine | Vaccine-Preventable Illness\n4-6 years | MMRV | Measles, Mumps, Rubella, Varicella (chickenpox)\n4-6 years | Tdap-IPV | Diphtheria, Tetanus, Pertussis, Polio\nGrade 7 | HB | Hepatitis B (2 or 3 doses)\nGrade 7 | HPV9 | Human Papillomavirus (2 doses)\nGrade 7 | Men-C-ACYW-135 | Meningococcal Disease\n14-16 years | Tdap | Tetanus, Diphtheria, Pertussis\n\nIn Ontario, under the Immunization of School Pupils Act (1990), students who attend school are required to provide proof of immunization against the following diseases: diphtheria, tetanus, polio, measles, mumps, rubella, meningococcal disease, pertussis, varicella (children born 2010 or later) or have a valid exemption. Parents need to provide a record of their child’s immunization status to the local Public Health Unit. A medical exemption form is completed by a legally qualified medical provider. A parent who has a philosophical or religious objection must attend a mandatory education session and complete the standardized Ministry approved exemption form.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/infants-and-toddlers/"
+  },
+  {
+   "n": 19,
+   "img": null,
+   "text": "Healthy Adults\n\nVaccinations are not just for children. Vaccines are safe and protect you and those around you from vaccine-preventable diseases. As we get older, the protection we had from previous vaccinations can decrease for some diseases. Getting another dose, known as a booster, can increase our immunity to provide the best protection. Some adults may have missed one or more of their vaccines when they were a child. They may need to catch up and get these vaccines now. There are also diseases that are more common in adults—even healthy adults—such as shingles. This is why additional vaccines are needed as we get older.\n\nMany Canadian adults are not up to date with their vaccines. Healthcare providers can assess what is needed to be fully protected. The following table is an example based on the Ontario provincial immunization schedule. Table 2.3 is an example of recommended vaccines for health adults.\n\nTable 2.3: Ontario Vaccine Schedule for Healthy Adults\n\nVaccine | Vaccine-Preventable Illness | Considerations\nTd or Tdap | Tetanus, Diphtheria (pertussis) | Every 10 years (booster); One dose Tdap as an adult\nHZ | Herpes Zoster (shingles) | 65 years; One dose of a live-attenuated vaccine is publicly funded in Ontario (65-70 years of age). The National Advisory Committee on Immunization (NACI) recommends recombinant subunit vaccine (2 doses) for people >50 years of age due to greater efficacy.\nInf | Influenza | Annually\nPneu-P-23 | Pneumococcal | 65 years\nHA | Hepatitis A | Not publicly funded for healthy adults (2 doses)\nHB | Hepatitis B | Not publicly funded for healthy adults (3 doses)\nHPV9 | Human Papillomavirus (HPV) | Not publicly funded for healthy adults (3 doses)",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/infants-and-toddlers/"
+  },
+  {
+   "n": 20,
+   "img": null,
+   "text": "Specific Populations and Vaccines\n\nPregnancy\n\nPregnancy may lead to altered immune responses that increase risk for infection. Vaccinating in pregnancy prevents disease for the pregnant person and their baby. For example, vaccinating with an inactivated flu is safe and recommended in all pregnancies during flu season. The vaccine lowers the risk of complications from flu during pregnancy and protects infection after the baby is born. See Table 2.4 for routine vaccines during pregnancy.\n\nThe other reason to vaccinate during pregnancy is to increase the newborn’s immunity. Because newborn babies are born with rudimentary immune systems, health professionals try to protect the baby in the event of exposure. One method is to vaccinate the pregnant person during pregnancy with, for example, the pertussis vaccine. Another method, called ‘cocooning,’ means vaccinating those around the infant, including the parent and other family members, to ensure they will not infect the newborn. Cocooning can be difficult to do and as a result may not be the preferred strategy.\n\nTable 2.4: Routine Vaccines During Pregnancy\n\nInfluenza Vaccine\n\nVaccine-Preventable Illness: Influenza\n\nConsiderations: The flu vaccine is safe and recommended for all pregnant people at any stage of pregnancy. It is especially important if the client will be in the later stages of pregnancy during flu season (November to April). The risk of hospitalization from flu complications increases later in pregnancy and is highest in the third trimester.\n\nThe flu shot also helps protect the baby during the first six months after birth. This is important because babies are at higher risk for flu complications that can result in hospitalizations, and babies under six months of age are too young to be vaccinated.\n\nTdap Vaccine\n\nVaccine-Preventable Illness: Pertussis\n\nConsiderations: Immunization for pregnant people is ideally recommended at 27-32 weeks of gestation for each pregnancy, irrespective of previous Tdap immunization history or the interval between pregnancies due to rapid waning maternal antibody.\n\nBreastfeeding and Vaccinations\n\nAll routine vaccines that are provided in Canada are safe for women who are breastfeeding. Some less common vaccines, like yellow fever and Bacillus Calmette-Guerin (BCG) vaccine for tuberculosis, should not be administered to breastfeeding women. This is because an infection can be passed to the baby through breast milk.\n\nTravel\n\nTalk to your clients about travelling outside of Canada as they may be at risk for vaccine-preventable diseases. Travel health clinics often provide accurate travel advice that takes the destination and the person’s current health status into consideration. It is important to discuss travel plans as far ahead of travel arrangements as possible, preferably six weeks in advance. See Table 2.5 for common global diseases that can be prevented. Review the immunization history with your client. Ensure your client is up to date with the provincial immunization schedule. Discuss any other trip-related health concerns and ways to keep healthy while travelling.\n\nTable 2.5: Common Global Vaccine-Preventable Diseases\n\nDisease | Vaccine\nCholera and travellers’ diarrhea | E.coli\nHepatitis A | HA\nHepatitis B | HB\nJapanese encephalitis | JE\nMeningococcal | Men-C-ACYW; MenB\nRabies | Rabies\nTyphoid | Typh\nYellow fever | YF\n\nAs with routine childhood vaccines, travel vaccines can sometimes come in combined formulations.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/specific-populations-and-vaccines/"
+  },
+  {
+   "n": 21,
+   "img": null,
+   "text": "Immunization Practices in Canada\n\nThe National Advisory Committee on Immunization (NACI) is a multi-disciplinary committee of scientific, medical, and public health experts that make recommendations for current and newly approved vaccines in Canada. The Canada Immunization Guide (CIG) is based on NACI recommendations and other factors. NACI’s work focuses on vaccines while the CIG is a comprehensive resource on immunization. The CIG includes information for all health professionals who administer vaccines or manage immunization programs.\n\nIn Canada, immunization programs are a shared responsibility across national, provincial, and local public health agencies. See Tables 2.6, 2.7, and 2.8 for a list of these responsibilities. Public health agencies in Canada use a population health approach to improve the health of all Canadians and create healthier communities, including controlling infectious diseases through immunization strategies. While vaccines are a national issue, each level of government has a specific role and there are differences in how immunization programs are implemented across provinces and communities. For example, provincial public health agencies make determinations about the immunization schedule based on the NACI recommendations while the local public health agencies implement and deliver local services. This strategic and systematic approach to immunization allows for a population health approach while simultaneously ensuring outreach at a local level. As a health professional, it is important to familiarize yourself with the role and mandate of various organizations to ease system navigation, including where and when to access information. Furthermore, having a contextual understanding of program implementation allows you to see both the big picture and the local perspectives when thinking about vaccine-preventable illnesses. Video Clip 2.1 provides additional information about the role of public health nurses and vaccines practice in Ontario.\n\nVideo Clip 2.1: Interview about Vaccines and the Role of Public Health\n\nTable 2.6: Organizational Landscape of Vaccine Research, Delivery, and Evaluation – Federal\n\nFederal\nOrganization | Role in Immunization Delivery\nNational Advisory Committee on Immunizations in Canada (NACI) | Reports to Assistant Deputy Minister of Infectious Disease Prevention and Control. Makes recommendations about current and newly approved immunization practices in Canada. Develops and updates the Canada Immunization Guide (CIG).\nPublic Health Agency of Canada | Prevents and controls infectious diseases in Canada. Develops the National Immunization Strategy (NIS). Identifies under and unimmunized populations in Canada. Sets goals for vaccine-preventable disease reduction in Canada.\nCentre for Immunization and Respiratory Infectious Diseases (CIRID) | Works collaboratively with the provinces and territories to implement the National Immunization Strategy (NIS). Enhances Canada’s response to and management of infectious diseases and respiratory infections. Works together with other countries to develop immunization programs and disease prevention strategies.\nImmunize Canada | National coalition of non-governmental, professional, health, government, and private sector organizations. Provides reliable information regarding immunization practices recommended by the NACI. Promotes and supports the use of vaccines and public health policies to control vaccine-preventable diseases through promotional products and media campaigns.\nCanadian Public Health Association | Launched the Creation of a Canadian Immunization Resource Centre in July 2017 that resulted in CANVax, an online database of curated resources to support immunization planning and promotion activities to improve vaccine acceptance and uptake in Canada. Offers access to latest evidence-informed products, resources, and tools on immunization.\nCanadian Pediatric Society (CPS) | Provides online education opportunities and clinical guidelines for vaccine providers. Provides parents and caregivers information regarding vaccinations.\nCanadian Association for Immunization Research and Evaluation (CAIRE) | Supports vaccinology research and the development and evaluation of immunization programs in Canada.\nBiologics and Genetic Therapies Directorate (BGTD), Health Canada | Regulates and assesses the use of bacterial and viral vaccines. Collaborates with other branches/directorates in Health Canada and the Public Health Agency of Canada to monitor safety and effectiveness.\n\nTable 2.7: Organizational Landscape of Vaccine Research, Delivery, and Evaluation – Provincial\n\nProvincial and Regional\nOrganization | Role in Immunization Delivery\nPublic Health Ontario | Provides annual surveillance reports on immunization coverage, vaccine safety, etc. Provides resources on vaccine-preventable disease.\nLocal Public Health Units | Provides annual surveillance reports on immunization coverage and vaccine-preventable diseases. Provides immunization clinics and resources for healthcare providers, parents and caregivers.\n\nTable 2.8: Organizational Landscape of Vaccine Research, Delivery, and Evaluation – International",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/immunization-practices-in-canada/"
+  },
+  {
+   "n": 22,
+   "img": null,
+   "text": "International\nOrganization | Role in Immunization Delivery\nWorld Health Organization (WHO) | Provides annual surveillance reports on global immunization coverage, and global vaccine action plan reports. Provides guidelines and recommendations on immunization standards, immunization schedules, vaccine quality, vaccine reference preparations, and regulation. Organizes World Immunization Week campaign.\nCentre for Disease Control (American) | Establishes National Vaccine Advisory Committee (NVAC). Advises on Immunization Practices.\nPan American Health Organization (PAHO) (WHO for the Americas) | Prevents and controls vaccine-preventable diseases through mandates and strategies. Reports immunization coverage and number of vaccine-preventable diseases in the Americas. Provides communication materials on vaccine-preventable diseases.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/immunization-practices-in-canada/"
+  },
+  {
+   "n": 23,
+   "img": null,
+   "text": "Reflective Questions\n\n1. What are the main vaccine-preventable diseases in Canada?\n\n2. What is the best way to access current information about vaccine schedules?\n\n3. Should everyone receive vaccines?",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/reflective-questions-2/"
+  },
+  {
+   "n": 24,
+   "img": null,
+   "text": "Key Takeaways\n\nThe key takeaways of this chapter are:\n\n• Vaccine-preventable diseases are caused by bacteria and viruses that can be prevented by vaccines.\n\n• The timing and spacing of vaccines in a given region can be accessed through provincial/territorial immunization schedules.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/key-takeaways-2/"
+  },
+  {
+   "n": 25,
+   "img": null,
+   "text": "References\n\nCentres for Disease Control and Prevention. (2017). Public Health Image Library (PHIL). Retrieved from: https://phil.cdc.gov/details.aspx?pid=130\n\nCenters for Disease Control and Prevention. (2017). Polio Photos: Photo ID #5578. Retrieved from: https://www.cdc.gov/polio/us/photos.html\n\nPublic Health Ontario. (n.d.). Ontario’s Routine Immunization Schedule. Retrieved from: http://www.health.gov.on.ca/en/public/programs/immunization/static/immunization_tool.html",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/references-2/"
+  },
+  {
+   "n": 26,
+   "img": null,
+   "text": "Chapter 3: Vaccine Administration and Storage\n\nLearning Outcomes\n\nBy the end of this chapter, you will able to:\n\n• Describe pre-vaccination considerations for health professionals.\n\n• Explain vaccine preparation.\n\n• Assess needle and syringe selection for vaccination by injection.\n\n• Describe comfort measures.\n\n• Analyze post-vaccination procedures.\n\n• Define vaccine storage and handling.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/learning-outcomes-3/"
+  },
+  {
+   "n": 27,
+   "img": null,
+   "text": "Prior to Vaccination\n\nHealth professionals are trusted sources of information and their recommendations for vaccination go a long way in motivating clients to get vaccinated. Based on age and risk factors, health professionals should consider which vaccines are required for an individual and a family. To obtain informed consent for vaccination, the individual should know about the disease that the vaccine will prevent and the side effects, benefits, and risks of vaccinating. The health professional should notify the patient before the vaccination visit and share materials about vaccine-preventable diseases (VPD) wherever possible. For example, expecting parents can start the conversation about a vaccination series for their infant in the pre-natal period.\n\nOn the Day of Vaccination\n\nBegin the visit asking if the client has any questions about the vaccine. Use a presumptive statement, meaning assume the client is ready to vaccinate. This approach is recommended because it normalizes vaccines as an everyday occurrence that is recommended by the healthcare provider rather than an uncommon, fearful event. For example, “Today you will get your vaccine to protect against tetanus.” Clients may respond with hesitancy if they sense the health professional is unsure or not confident about immunization. The best way to convey confidence is by being a knowledgeable provider.\n\nSee Table 3.1 about steps and considerations involved in the pre-vaccination checklist. For further information about effective communication strategies, visit Chapter 5 on Vaccine Hesitancy.\n\nTable 3.1: Pre-Immunization Checklist\n\nAssess the client’s current health status.\n\nConsiderations:\n\n• Is the client pregnant?\n\n• Is the client immunocompromised or immunosuppressed? Does the client have any acute or chronic immunocompromising conditions including HIV?\n\n• Is there a (suspected) family history of congenital immunodeficiency disorder? (e.g., has the child had failure to thrive and recurrent serious infections?)\n\n• Has the client taken any immunosuppressants, including corticosteroids, in the past 3 months or during a current pregnancy?\n\n• Has the client received any blood transfusions or blood products in the last year?\n\nDiscuss benefits and risks of receiving or not receiving the vaccine.\n\nConsiderations:\n\n• Has information been provided regarding administration of the vaccine?\n\n• Have all questions about benefits and risks been answered completely?\n\nAssess for contraindications and precautions.\n\nConsiderations:\n\n• Does the client have a history of anaphylactic reaction to vaccines or a component of a vaccine?\n\n• Does the client have severe asthma?\n\n• Does the client have congenital malformation of the GI tract or history of intussusception (for rotavirus vaccine)?\n\n• Has the client had Guillain-Barré syndrome with an onset within 6 weeks of immunization?\n\n• Is the client immunocompromised?\n\n• Is the client pregnant?\n\n• Does the client have active, untreated tuberculosis?\n\nNote: Health professionals need to inform themselves of contraindications for each vaccine respectively. Also assess for client’s health status including age, comorbid conditions, risk factors and travel plans .\n\nEvaluate reactions to previous vaccines.\n\nConsiderations:\n\n• Has the client ever had a serious reaction (anaphylactic reaction) after receiving a vaccine or is the client aware of any allergies to components of the vaccine (e.g., gelatin, neomycin, thimerosol) or to latex?\n\nDiscuss frequently occurring minor adverse events and potential rare severe adverse events.\n\nConsiderations:\n\n• Have you talked to your client about what to do if they experience an adverse event?\n\n• Are you able to identify types of adverse events (e.g., injection site, systemic, allergic, neurological, and other reactions) that require reporting?\n\n• Have you familiarized yourself with the most likely timing of these events?\n\nA common misconception among health professionals is that vaccination should be postponed in the event of minor or moderate acute illness such as upper respiratory tract infections, otitis media, and mild gastrointestinal illness, or in persons on antibiotic therapy. Generally, clients experiencing mild to moderate acute illness (even with fever) can be vaccinated. The health professional should use their clinical judgment to assess the risk, benefits, and health profile of the client when making a decision to delay vaccination.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/prior-to-vaccination/"
+  },
+  {
+   "n": 28,
+   "img": null,
+   "text": "Informed Consent\n\nHealth professionals should obtain consent from the client or the Substitute Decision Maker (SDM) prior to vaccinating. Consent must be informed, voluntary, related to the treatment being proposed, and not obtained through misrepresentation or fraud (College of Nurses of Ontario, 2017). Health professionals should consult their respective regulatory association for further information and guidelines on obtaining consent.\n\nPreparation\n\nHealth professionals should ensure the client has met the criteria to vaccinate and screen for any contraindications, potential drug interactions, or precautions (see Chapter 4 on Vaccine Safety). Table 3.2 details criteria the health professional should actively verify prior to immunization. Remind the client that they will need to remain at the healthcare facility for a minimum of 15 minutes after receiving the vaccine in order for potential side effects to be monitored.\n\nTable 3.2: Health Professional Criteria Before Vaccine Administration\n\nCriteria | Ask yourself\nThe right client, informed consent, and contraindications | Have I confirmed the client’s name and date of birth (DOB)? In the case of a substitute decision maker (SDM), have I learned their relationship to the client? Is it appropriate for the SDM to provide consent? Why am I giving this vaccine? What is the client’s immunization history? Have I ensured the client meets the criteria? Have I verified contraindications, drug interactions, and precautions? Have I asked about history of allergy and anaphylaxis?\nThe right age | How old is the client and when should they receive the vaccine? Have I followed the vaccine schedule?\nThe right vaccine or diluent | Am I giving the right vaccine? Does the vaccine need to be reconstituted? If reconstituting: Am I using the right diluent provided by the manufacturer? Has the vaccine been appropriately reconstituted/mixed? If applicable, have I achieved a uniform suspension? Have I maintained asepsis when reconstituting and drawing the vaccine into the syringe?\nThe right dose | Do I know the client’s weight? Is the dosage appropriate for the client?\nThe right interval | Have I checked the client’s vaccination history? Do I know when they last received a live-attenuated vaccine?\nThe right route, needle length, and technique | Do I know the client’s age? Have I selected the proper needle length and gauge? Have I verified the right route for administration? Does the client have significant nasal congestion if administering intranasal vaccine?\nThe right site | Have I considered the client’s preference? Have I assessed the client’s injection site for appropriateness?\nThe right time | Is now the best time to give the vaccine? Can I reduce the number of visits for the client? Is the client eligible for a vaccine given their current health status? Can I use this opportunity to update the client’s immunization status?\nThe right storage | Have I verified the identification label of the vial? Have I checked that the vaccine was stored properly? Have I checked the expiry date? Have I checked the lot number? Is the vaccine in the original packaging? Does the vial have any irregularities, damage, or noticeable contamination?\nThe right comfort | Have I properly ensured comfort for the client? Have I given the client and/or caregiver instructions to reduce pain and/or anxiety? Have I assessed for anxiety and/or concern?\n\nCriteria | Ask yourself\nThe right documentation | Have I properly documented the vaccination, site, lot number, and expiry date? Did I give the client a copy of the vaccination for their own records? Did I notify the client about watching for side effects and who to notify if they have any?",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/prior-to-vaccination/"
+  },
+  {
+   "n": 29,
+   "img": null,
+   "text": "Infection Prevention and Control\n\nHealth professionals are responsible for minimizing the spread of illness and disease and should incorporate routine infection control practices before, during, and after administering vaccines. Perform hand hygiene at regular intervals, like before preparing the vaccine, after removing gloves, when hands are soiled, etc. Gloves are not routinely used when vaccinating unless your own hands are not intact (e.g., your hands have an open wound, rash), or if the client has an open wound, rash, or bodily fluids near the injection site. Use of gloves may prevent proper hand hygiene between patients. Keep a safe and clean environment. Avoid surfaces that are dirty or potentially contaminated. Separate empty vials and dispose in designated waste management system (sharps container). Before injection, cleanse the skin with an alcohol preparation pad and allow for the alcohol to dry. If alcohol is unavailable, use soap and water.\n\nVaccine Preparation\n\nWhen preparing vaccines, it is important for healthcare professionals to follow aseptic technique when accessing vials. Vaccines must be withdrawn from the vial immediately before use and generally should be administered by the same person. Do not pre-load syringes as a routine practice. Pre-loading syringes has the potential to disrupt vaccine stability, increase vaccine administration errors and wastage, as well as increase risk of contamination. Before withdrawing content of a vial into the syringe, wipe the access diaphragm (also referred to as the stopper) with an alcohol preparation pad (70% alcohol) while using friction. Allow the alcohol to dry before inserting the syringe. Always use a sterile syringe to withdraw from vial. When withdrawing, hold the vial upside down and aspirate required quantity into syringe. Once the vaccine is drawn, immediately withdraw the needle from the vial and expel any air bubbles. Safety-engineered needles are preferable to avoid needle stick injuries. If vaccines are pre-filled by the manufacturer, do not transfer to safety-engineered syringe.\n\nSingle-dose Vials\n\nSingle-dose vials are manufactured for one-time use. They should not be reused, and the leftover contents should not be pooled. Single-dose vials are preferred because they minimize the risk of transmission of pathogens and vial contamination.\n\nMulti-dose Vials\n\nMulti-dose vials contain more than one dose of the vaccine and often contain an antimicrobial preservative to prevent bacterial growth. The number of doses per vial varies. For example, IMOVAX Polio multi-dose vial contains ten doses. Health professionals should always label the date of first use and discard open multi-dose vials according to the manufacturer monograph or within 28 days, whichever is shorter. If contamination is suspected, discard multi-dose vials immediately.\n\nVaccine Reconstitution\n\nReconstitution is the process involved when vaccines need to be mixed with a diluent. Some manufacturers use concentrated freeze-dried powder (also called lyophilized vaccine) that requires a liquid diluent. Vaccines should always be reconstituted per manufacturer guidelines with the diluent provided by the manufacturer. Examples of diluents are sterile water, sodium chloride and an adjuvant suspension. The majority of vaccines must be administered immediately after reconstituting. Some vaccines can last up to 24 hours after reconstitution (example Hiberix [Hib]). Health professionals should consult the monograph for recommended time between reconstitution and use. When reconstituting vaccines, the health professional should introduce the diluent down the side of the vaccine vial and not directly into the vaccine powder. Mixing should be done carefully in a swirling motion until the suspension is uniform.\n\nA separate sterile needle and syringe should be used for each injection. Health professionals should not mix vaccines in the same syringe unless explicitly specified by the manufacturer.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/infection-prevention-and-control/"
+  },
+  {
+   "n": 30,
+   "img": null,
+   "text": "Syringe and Needle Selection\n\nDepending on the vaccine dose, health professionals should use a 1 mL or 3 mL syringe. Depending on the site of administration, it is important to select the right needle size to optimize the immune response and reduce the risk of injection site reactions. For example, vaccines with adjuvants need to be injected into the muscle and not the subcutaneous tissue to prevent inflammation and formation of granulomas. Furthermore, vaccine absorption can be impaired if the vaccine is inadvertently injected into lymphatic circulation. When selecting a needle length for an intramuscular (IM) injection, consider a length that is long enough to reach deep tissue without involving underlying bone, nerves, or blood vessels. Longer needles often result in less redness and swelling when compared to shorter needles. The selection of the right needle should be determined by: 1) route of administration; 2) the client’s age and size of muscle mass; 3) viscosity of the vaccine or passive immunizing agent. Table 3.3 offers needle selection guidelines to inform clinical judgement, which are then visualized in Images 3.2 and 3.3. It is important to note that the needle size recommendations are based on the practice of having the skin stretched flat between thumb and forefinger at the time of administration.\n\nTable 3.3: Needle Selection Guidelines\n\nRoute of Administration | Needle Gauge | Age of vaccine recipient | Site of injection | Needle Length\nIntradermal (ID) | 26-27 | All ages | (blank) | 1.0 cm\nSubcutaneous (SC); 45 degree angle | 25 | All ages | < 1 year: anterolateral thigh; ≥ 1 year: upper triceps area or anterolateral thigh | 1.6 cm\nIntramuscular (IM); 90 degree angle | 22-25 | Newborn (>28 days) and preterm infants | Anterolateral thigh | 1.6 cm\nIntramuscular (IM); 90 degree angle | 22-25 | Infants (1 – 12 months) | Anterolateral thigh | 2.2 – 2.5 cm\nIntramuscular (IM); 90 degree angle | 22-25 | Young children (>12 months – 3 years) | Deltoid muscle | 1.6 – 2.5 cm\nIntramuscular (IM); 90 degree angle | 22-25 | Young children (>12 months – 3 years) | Anterolateral thigh | 2.5 – 3.5 cm\nIntramuscular (IM); 90 degree angle | 22-25 | Children (>3 – 12 years) | Deltoid muscle | 1.6 – 2.5 cm\nIntramuscular (IM); 90 degree angle | 22-25 | Children (>3 – 12 years) | Anterolateral thigh | 2.5 – 3.5 cm\nIntramuscular (IM); 90 degree angle | 22-25 | Adolescents (>12 years – 18 years) | Deltoid muscle | Consult weight-based recommendations\nIntramuscular (IM); 90 degree angle | 22-25 | Adolescents (>12 years – 18 years) | Anterolateral thigh | 2.5 – 3.2 cm\nIntramuscular (IM); 90 degree angle | 22-25 | Adolescents (>12 years – 18 years) | Deltoid muscle | For those weighing <130 lbs (<60 kg): 1.6 cm – 2.5 cm (⅝ inch – 1 inch); Males weighing 130 – 260 lbs (60 – 118 kg); and females weighing 130 – 200 lbs (60 – 90 kg): 2.5 cm (1 inch); Males weighing >260 lbs (118 kg) and females weighing >200 lbs (90 kg): 3.8 cm (1½ inch)\n\nDespite popular belief, there is no evidence to support avoiding injection through a tattoo or superficial birthmark.\n\nContent in the Table 3.3 was adapted, with editorial changes, from: Page 8: Canadian Immunization Guide: Part 1 – Key Immunization Information by the Government of Canada and is reproduced under non-commercial conditions.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/syringe-and-needle-selection/"
+  },
+  {
+   "n": 31,
+   "img": null,
+   "text": "Documentation\n\nHealth professionals should indicate the vaccine type, route, amount, expiry date, and lot number when documenting. As per professional standards, all documentation should be legible, descriptive, specific, and signed. Health professionals should also document the client’s reaction to the vaccine and update the client’s immunization card if available.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/documentation/"
+  },
+  {
+   "n": 32,
+   "img": null,
+   "text": "Site and Route\n\nThe recommendations for the site and route for each vaccine are evidence-informed. Health professionals should adhere to instructions outlined in the vaccine monograph. Vaccine efficacy may decrease and the risk for local adverse events may increase if not administered correctly. See Table 3.4 for additional considerations for route of administration.\n\nTable 3.4: Considerations for Route of Administration\n\nRoute | Consideration\nIntramuscular | Inactivated vaccines are typically administered via IM injection because most contain adjuvants that can cause exaggerated local pain, swelling, and redness if not injected into the muscle. In general, vaccines containing adjuvants are administered IM to reduce local adverse effects, such as skin irritation. Insert needle at a 90 degree angle.\nSubcutaneous | Pinch up a fold of skin to more easily access the fatty tissue above the muscle. Avoid injecting into the muscle tissue. Always inject at a 45 degree angle.\nIntradermal | This route is product-specific and should only be administered according to the product monograph. Hold the skin taut. Place the needle almost flat against the patient’s skin with bevel up. Insert needle at a 5 to 15 degree angle.\nOral | Oral vaccines should be given prior to injectable vaccines. If an incomplete dose is given for any reason, a replacement dose should not be given. Oral vaccines may be given through a client’s NG or NJ tube.\nIntranasal | The live-attenuated influenza vaccine is the only intranasal vaccine in Canada. It should be administered by a health professional (not a parent). If the client sneezes (or spits up) a repeat dose is not necessary. Intranasal vaccines should be deferred if the client has severe nasal congestion.\n\nWhen immunizing young children, it is helpful for health professionals to remind parents or substitute decision makers (SDMs) about the upcoming vaccination and explain the site and route anticipated for the next visit. This will allow parents who want to prepare their children with analgesic patches to place them in the correct location (should be applied one hour before vaccine administration). It will also allow a parent to talk to the child about the vaccination before hand.\n\nAttribution Statement\n\nContent in this section was adapted, with editorial changes, from: Page 8: Canadian Immunization Guide: Part 1 – Key Immunization Information by the Government of Canada and is reproduced under non-commercial conditions.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/site-and-route/"
+  },
+  {
+   "n": 33,
+   "img": null,
+   "text": "Preventing the Pain of Immunizations\n\nHealth professionals play an important role in minimizing pain and distress for clients. Indeed, if comfort measures are not addressed, it can lead to fear and avoidance for future interventions. According to Health Canada, it is estimated that 25% of adults have a fear of needles and as many as 10% have a needle phobia. Often persons develop fears of needles in early childhood. Healthcare providers should provide the most painful vaccine last, administer simultaneous vaccines as one if possible, and instruct clients to avoid aspirin or other blood thinners before vaccines. Table 3.5 lists specific pain management strategies by age group.\n\nTable 3.5: Immunization Pain Management Strategies\n\nAll ages\n\nPain Management Strategy:\n\n• Always inject without aspiration.\n\n• Inject vaccines that cause the most pain last.\n\n• Coach the parent/caregiver to remain calm (e.g. take deep breaths). Babies and children feel what their parents feel.\n\n• Offer praise. Positive reinforcement works for kids of all ages.\n\nInfants and young children (≤ 3 years)\n\nPain Management Strategy:\n\n• Educate parent/caregiver about pain management before and on the day of immunization.\n\n• Parents/caregivers may purchase over-the-counter topical anesthetics prior to vaccine injection. It is important to communicate the injection site to parents/caregivers and to place anesthesia patch in advance.\n\n• Encourage parent/caregiver to stay with child during vaccine injection.\n\n• Parents can make it easier for their baby by cuddling, distracting them with singing, and breastfeeding before, during and after vaccine injection (≤ 2 years of age).\n\n• If the infant/young child is not breastfed during vaccine injection a combination of other strategies may be used, such as:\n\n• Skin-to-skin contact during vaccine injection (≤1 month of age).\n\n• Holding during vaccine injection.\n\n• Administration of a sweet-tasting (sucrose or glucose) solution 1-2 mins prior to vaccine injection (≤ 2 years of age).\n\nToddlers\n\nPain Management Strategy:\n\n• Educate parent/caregiver about pain management before and on the day of immunization.\n\n• Parents/caregivers may purchase over-the-counter topical anesthetics prior to vaccine injection. It is important to communicate the injection site to parents/caregivers and place anesthesia patch in advance.\n\n• Parents/caregivers can help their toddler by holding them in a comforting hug, distracting them with a favourite toy, blanket, song, or book, and telling them they may feel a ‘poke or pinch’ for a few seconds.\n\n• Encourage parent/caregiver to stay with child during vaccine injection (≤ 10 years of age).\n\n• Have toddler sit up during vaccine injection.\n\nChildren (3-12 years)\n\nPain Management Strategy:\n\n• Educate parent/caregiver about pain management before and on the day of immunization.\n\n• Educate individual about pain management for vaccine injection on the day of immunization.\n\n• Parents/caregivers may purchase over-the-counter topical anesthetics prior to vaccine injection. It is important to communicate the injection site to parents/caregivers and place patch in advance.\n\n• Clients/parents/caregivers can make it easier by bringing something distracting, taking deep breaths, and telling them they may feel a ‘poke or pinch’ for a few seconds.\n\n• Encourage parent/caregiver to stay with child during vaccine injection (≤ 10 years of age).\n\n• Have child sit up during vaccine injection.\n\nAdolescents (12-17 years)\n\nPain Management Strategy:\n\n• Educate parent/caregiver about pain management before and on the day of immunization.\n\n• Educate individual about pain management for vaccine injection on the day of immunization.\n\n• Encourage the client to have something distracting like music or a mobile device.\n\n• Have adolescent sit up during vaccine injection. If there is a risk of fainting, then consider vaccination while supine, or have adolescent lay supine after vaccination.\n\nAdults (≥ 18 years)\n\nPain Management Strategy:\n\n• Educate individual about pain management for vaccine injection on the day of immunization.\n\n• Have adult sit up during vaccine injection.\n\nGive the most painful vaccine last. Vaccines that are known to cause the most injection site pain are pneumococcal-C-13, MMR, and HPV vaccines. These vaccines should be administered last, after other vaccines if multiple vaccines are given at one visit.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/preventing-the-pain-of-immunizations/"
+  },
+  {
+   "n": 34,
+   "img": null,
+   "text": "Post-Immunization\n\nIf the health professional has administered a vaccine by injection, apply light pressure to the site for several seconds with a dry cotton ball to minimize bleeding. Adhesive bandages or cotton balls with tape are optional but avoid any blood from staining clothing. Clients should be kept under observation for at least 15 minutes after vaccination and preferably 30 minutes when a specific concern is present. Inform client to take oral analgesics such as acetaminophen or ibuprofen as needed for minor adverse reactions following vaccination. Health professionals should remind clients to report any concerns following immunization. The provider can assess the concerns and determine if it is appropriate to report an adverse event following immunization (AEFI).",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/post-immunization/"
+  },
+  {
+   "n": 35,
+   "img": null,
+   "text": "Vaccine Storage and Handling\n\nVaccines must be carefully stored and handled from the time of manufacturing to administration. Health professionals need to be cognizant of the harmful impact that excessive heat and cold can have on vaccines, rendering them ineffective or destroyed. Errors in storage or handling also contribute to vaccine wastage. Consult the product monograph or local public health authority for information on proper storage conditions for each vaccine, including temperature. As a health professional, it is important to review the policies and procedures developed by the Public Health Agency of Canada (PHAC) (2015) and your provincial/territorial Ministry of Health and Local Public Health organization.\n\nPHAC (2015) outlines a set of procedures to follow when handling and storing vaccines. These procedures include but are not limited to:\n\n• Each office/location should have an identified staff member who is the primary vaccine coordinator and another member as a backup. Both should be fully trained in vaccine storage and handling protocols.\n\n• Always refer to the vaccine product monograph for the most current information about storage information.\n\n• Refrigerators and freezers, used for vaccine storage, must be dedicated to the storage of vaccines only. They should be placed in an area that is not accessible to the public.\n\n• Refrigerators and freezer units must have a calibrated temperature monitoring device that provides continuous recording or minimum/maximum temperatures that are properly monitored, i.e. checked and documented twice a day.\n\n• The majority of vaccines should be stored in a refrigerator at temperatures of +2 to +8 degrees Celsius. Some vaccines must be kept in a freezer at temperatures of -15 degrees Celsius or lower. Doors of units should be kept closed and opened a limited number of times.\n\n• Units should have a sign that says: “Do not adjust refrigerator or freezer temperature controls. Notify primary vaccine coordinator or the backup/delegate coordinator if adjustments are necessary.”\n\n• Vaccines should be placed in labelled, mesh baskets and stored in the middle of the unit rather than in doors or drawers. Stock should be rotated so that vaccines with approaching expiry dates are positioned at the front and used first.\n\n• Vaccines are stored in their original packaging.\n\n• Some vaccines are light sensitive and health professionals should refer to the product information of each vaccine to determine restrictions.\n\nEach site must have a contingency plan in place for vaccine storage in the event of electricity disruptions or unit malfunctions. If procedures have not been adhered to, and/or the temperature decreases in the required unit, notify the primary vaccine coordinator at your site and the local public health unit.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/vaccine-storage-and-handling/"
+  },
+  {
+   "n": 36,
+   "img": null,
+   "text": "Reflective Questions\n\n1. What is involved in informed consent prior to administering a vaccine?\n\n2. What infection prevention and control measures should be taken in relation to vaccine administration?\n\n3. What do health professionals need to know about vaccine storage and handling?",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/reflective-questions-3/"
+  },
+  {
+   "n": 37,
+   "img": null,
+   "text": "Key Takeaways\n\nThe key takeaways of this chapter are:\n\n• Vaccine administration requires careful consideration.\n\n• Health professionals should consult pre-immunization checklists to ensure safe practice.\n\n• Health professionals can help reduce pain and distress from immunization.\n\n• Vaccine storage and handling are important considerations for health professionals.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/key-takeaways-3/"
+  },
+  {
+   "n": 38,
+   "img": null,
+   "text": "References\n\nCollege of Nurses of Ontario. (2017). Practice Guideline. Retrieved from: http://www.cno.org/globalassets/docs/policy/41020_consent.pdf\n\nGovernment of Canada. (2017). Page 8: Canadian Immunization Guide: Part 1 – Key Information. Retrieved from https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-1-key-immunization-information/page-8-vaccine-administration-practices.html#t2\n\nPublic Health Agency of Canada. (2015). National vaccine storage and handling guidelines for immunization providers. Retrieved from: https://www.canada.ca/en/public-health/services/publications/healthy-living/national-vaccine-storage-handling-guidelines-immunization-providers-2015.html",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/references-3/"
+  },
+  {
+   "n": 39,
+   "img": null,
+   "text": "Chapter 4: Vaccine Safety\n\nLearning Outcomes\n\nBy the end of this chapter, you will be able to:\n\n• Define vaccine safety.\n\n• Describe key regulatory bodies and stakeholders involved in vaccine safety in Canada.\n\n• Explain the components of pre-license and post-license evaluation.\n\n• Analyze reportable adverse events following immunization (AEFI).",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/learning-outcomes-4/"
+  },
+  {
+   "n": 40,
+   "img": null,
+   "text": "Vaccine Safety\n\nCanada has one of the best vaccine safety programs in the world. There is a strong system in place to monitor the safety of vaccines. Every batch of vaccine is tested according to strict guidelines for safety and quality before it is used. After vaccines are given, severe or unusual reactions are monitored by public health agencies at the local, provincial, and national level.\n\nHealth professionals play an important role in the implementation and evaluation of vaccines throughout the vaccine life cycle. When health professionals are knowledgeable about the rigour of vaccine testing both pre and post-licensure, it positions them to have informed conversations with clients and respond to concerns related to vaccine safety. Before any vaccine is approved for use in Canada, it must meet numerous requirements including in-depth scientific reviews on efficacy, stability, teratogenicity, toxicity, and safety. After vaccines have been licensed for use, rigorous evaluation continues to ensure ongoing safety. Post-marketing surveillance of adverse events following immunization add to the continuous safety checks following vaccine licensure.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/vaccine-safety/"
+  },
+  {
+   "n": 41,
+   "img": null,
+   "text": "Evaluation of Vaccines Pre-License\n\nBefore Health Canada issues a notice of compliance (NOC) (commonly known as a “license”) the vaccine must meet a number of sequential tests. During clinical trial phases, the number of subjects participating in the vaccine study increases incrementally, making the population being studied more heterogenous as the phases advance. Regulatory oversight occurs at each stage to ensure safety and identify possible risk. A condensed version of the various stages of pre-license approval are described in Table 4.1. The vaccine is considered for licensing (also referred to as “authorized for marketing”) once it has a proven positive benefit-to-risk profile.\n\nTable 4.1: Pre-License Evaluation Stages\n\nLife Cycle Phase | Regulatory Requirements | Description\nPre-clinical testing | Food and Drugs Act and Regulations, Good Laboratory Practice (GLP) | Provides information on efficacy and safety in laboratory and animal testing.\nClinical trials | Food and Drugs Act and Regulations, Good Clinical Practice (GCP) | Provides safety and efficacy data on humans in different phases of trial. Phase I (10-99 subjects): very common adverse reactions (occurring in 10% or more of doses). Phase II (100-1,000 subjects): common adverse reactions (occurring in 1% to less than 10% of doses). Phase III (1,000-30,000 subjects): uncommon (occurring in 0.1% to less than 1% of subjects) and some rare (occurring in 0.01% to less than 0.1% of subjects) adverse reactions.\nValidation of manufacturing process and control | Food and Drugs Act and Regulations, including Good Manufacturing Practice (GMP) as well as World Health Organization, International Conference on Harmonization, and other international quality guidelines | Assesses quality of vaccine production process. Applies to all steps in the manufacturing process from seed lot production to delivery as well as quality control tests. Documentation on production process, quality control, and facilities must be submitted to the regulator for review prior to approval.\nOn-site evaluation of the manufacturing process | Food and Drugs Act and Regulations, including Good Manufacturing Practice (GMP) as well as with World Health Organization, International Conference on Harmonization, and other international quality guidelines | Monitors and ensures quality of vaccine production. Health Canada product specialists are sent to the manufacturing site to assess the manufacturing process.\nConsistency testing | Food and Drugs Act and Regulations, including Good Manufacturing Practice (GMP) | Ensures quality of vaccine. Samples from at least three consecutive lots are tested in Health Canada laboratories to ensure that the product is manufactured consistently.\nEstablishing licensing | Food and Drugs Act and Regulations, including Good Manufacturing Practice (GMP) | Ensures that the facilities in which the product (the active pharmaceutical ingredient) is manufactured are appropriate to the specifications that apply to that product.\n\nAttribution Statement\n\nContent in Table 4.1 was adapted, with editorial changes, from Page 2 of the Canada Immunization Guide: Part 2 – Vaccine Safety by the Government of Canada and is reproduced under non-commercial conditions.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/evaluation-of-vaccines-pre-license/"
+  },
+  {
+   "n": 42,
+   "img": null,
+   "text": "Canada Vigilance Program\n\nUnder the Food and Drugs Act (1985) and Regulations, pharmaceutical companies are legally required to report serious adverse reactions related to a vaccine. The Canada Vigilance Program offers oversight after vaccines have been licensed, with systemic safeguards to ensure that vaccines have continued monitoring. The program includes safety reports, surveillance systems, risk management plans, and product risk/benefit assessments.\n\nSafety Reports\n\nAccording to the Food and Drugs Act (1985), pharmaceutical companies are required to prepare an annual report that comprehensively analyzes all adverse drug reactions occurring anywhere in the world. Drug companies are also responsible for notifying Health Canada if they become aware of any significant issues that could affect the benefit-risk profile.\n\nCanadian Adverse Events Following Immunization Surveillance System (CAEFISS)\n\nAll health professionals must report adverse events following immunization (AEFI) to local authorities, who report to provincial authorities, who in turn report to federal authorities. CAEFISS is responsible for using this information for ongoing safety monitoring and AEFI investigations in Canada. An AEFI may or may not have a causal relationship to the use of the vaccine.\n\nEvaluation of Vaccines Post-License\n\nThe safety profile of a vaccine is heavily scrutinized before licensure. Rigorous monitoring and evaluation continues once the vaccine is available to the general population to identify potential rare side effects and frequency of adverse events following immunization. This period is often referred to as the post-marketing period because the vaccine continues to be monitored after it is licensed. Table 4.2 outlines the various stages of post-license evaluations.\n\nTable 4.2: Post-License Evaluation Stages\n\nLife Cycle Phase | Regulatory Requirements | Description\nLot release program | Food and Drugs Act and Regulations | Ensures that each marketed lot of vaccine does not differ from vaccine lots shown to be safe and effective in clinical trials.\nEstablishment inspections | Food and Drugs Act and Regulations, including GMP | Ensures that the facilities in which the product (the active pharmaceutical ingredient) is manufactured are appropriate to the specifications that apply to that product. Generally, inspections occur every two to three years; however, inspections can be more or less frequent depending on the activity and product.\nPost-marketing studies | Not required by regulation, but suggested by Health Canada. Researchers may conduct large studies to test causal relationship between a vaccine and adverse events. | Phase IV (≥ 100 thousand subjects). Expand data on vaccine safety profile in target population to identify rare adverse events not detected during pre-marketing phase. Assess safety profile in special populations not studied as part of pre-authorization trials (e.g., immunocompromised, diabetics, etc.). Study possible interactions with other vaccines.\nAdverse Events Following Immunization (AEFI) surveillance systems | Food and Drugs Act and Regulations by market authorization holders. CAEFISS activities are undertaken voluntarily, although some jurisdictions require AEFI reporting as part of public health legislation. | Detect new vaccine safety signals which could be: increased severity or frequency of previously known adverse reactions. unexpected adverse reactions. Conduct special investigations to determine root cause of vaccine safety signals.\nStudies designed to test hypotheses related to vaccine adverse event association | May be requested by regulators in response to new safety signals. | Test hypothesis that a vaccine can cause an AEFI, including very rare events.\n\nAEFIs should be reported:\n\n• When the event has a temporal association with a vaccine. A causal relationship does not need to be proven before reporting.\n\n• When the event is serious or unexpected (e.g., life threatening or results in death, requires hospitalization or prolongation of an existing hospitalization, results in residual disability, or causes congenital malformation).\n\n• If there is any doubt as to whether or not an event should be reported, health professionals should always choose to report the event.\n\nTable 4.3 is an example of a protocol for reporting adverse events. Each province and territory has their own reporting system outlining local and provincial/territorial activities. It is important that health professionals know what and how to report in their jurisdiction. The Public Health Agency of Canada has a national reporting form that is available. Completed forms are sent to the local public health unit. All reports are eventually reported up to CAEFISS at a national level.\n\nTable 4.3: Adverse Event Type Requiring Reporting",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/title/"
+  },
+  {
+   "n": 43,
+   "img": null,
+   "text": "Adverse Event Type | TEMPORAL CRITERIA; for Non-live vaccines | TEMPORAL CRITERIA; for Live vaccines\nInjection Site Reactions\nPain, redness, or swelling lasting 4 days or more OR extending beyond the nearest joint | 0 to 48 hours | 0 to 48 hours\nInfected abscess | 0 to 7 days | 0 to 7 days\nSterile abscess | 0 to 7 days | 0 to 7 days\nNodule | 0 to 7 days | 0 to 7 days\nCellulitis | 0 to 7 days | 0 to 7 days\nSystemic Reactions\nRash | 0 to 7 days | 5 to 42 days\nAdenopathy/lymphadenopathy | 0 to 7 days | 5 to 42 days\nSevere vomiting/diarrhea | 0 to 72 hours | 0 to 42 days\nParotitis | N/A | 5 to 30 days\nHypotonic-hyporesponsive episode (HHE); under 2 years of age only | 0 to 48 hours | 0 to 48 hours\nPersistent crying/screaming; under 2 years of age only | 0 to 72 hours | 0 to 72 hours\nAllergic reactions\nEvent managed as anaphylaxis (i.e., epinephrine administered) | 0 to 24 hours | 0 to 24 hours\nOculorespiratory Syndrome (ORS) | 0 to 24 hours | 0 to 24 hours\nAllergic skin reaction (e.g., hives) | 0 to 48 hours | 0 to 48 hours\nNeurologic events\nConvulsions/seizure | 0 to 72 hours | 5 to 42 days\nEncephalopathy/encephalitis | 0 to 15 days | 5 to 42 days\nMeningitis | 0 to 15 days | 5 to 42 days\nAnaesthesia/paraesthesia | 0 to 15 days | 0 to 42 days\nParalysis | 0 to 15 days | 5 to 42 days\nMyelitis/acute disseminated encephalomyelitis | 0 to 15 days | 5 to 42 days\nGuillian Barré Syndrome (GBS) | 1 to 8 weeks | 1 to 8 weeks\nBell’s palsy | 0 to 3 months | 0 to 3 months\nOther events of interest\nArthritis/arthralgia | 0 to 15 days | 1 to 3 weeks\nIntussusception | N/A | 0 to 42 days\nThrombocytopenia | 0 to 30 days | 0 to 30 days\nSyncope (fainting) with injury | 0 to 30 minutes | 0 to 30 minutes\nOther severe/unusual events | Reportable regardless of timeline | Reportable regardless of timeline\n\nAs a health professional, it is important to monitor adverse events and follow the steps below:\n\nStep 1\n\n• Advise clients to contact you or your team if they experience an adverse event after vaccination.\n\nStep 2\n\n• Complete either the local form or the Public Health Agency of Canada form for reporting an AEFI. A user guide is available.\n\n• Submit the completed form to the local public health unit or consult them if you have any questions.\n\nAttribution Statement\n\nTable 4.3 was adapted with editorial changes from “Adverse Event Following Immunization Reporting for Health Care Providers in Ontario” by Public Health Ontario. Contact the copyright holder for appropriate permission.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/title/"
+  },
+  {
+   "n": 44,
+   "img": null,
+   "text": "Non-Severe Events\n\nIt is always important to assess the client after administering a vaccine. Health professionals need to recognize the difference between severe events such as anaphylaxis (see next section) and non-severe events that may occur immediately after vaccine administration. Table 4.4 outlines some symptoms that may seem severe and mimic the signs of anaphylaxis but do not pose a life-threatening risk.\n\nTable 4.4: Non-Severe Events\n\nFainting\n\nDescription:\n\n• A client who faints suddenly becomes pale, diaphoretic (sweaty), nauseous, and may collapse or experience brief loss of consciousness.\n\n• Fainting may occur before or after an injection. Fainting is sometimes accompanied by a brief clonic seizure activity (i.e., rhythmic jerking of the limbs).\n\nManagement: PREVENT: If you observe early signs of fainting, encourage the client to sit on the floor or lay down to avoid injury from fall in the event of loss of consciousness.\n\nRECOGNIZE: Recovery of consciousness usually occurs within a minute or two, but the person may remain pale, diaphoretic, and mildly hypotensive for several minutes.\n\nRESPOND: Put the client in the recumbent position. Assess the client for injury.\n\nREASSURE: Reassure client and family.\n\nAnxiety\n\nDescription: A client experiencing anxiety may appear fearful, pale, and diaphoretic (sweaty). They may also indicate feeling light-headed, dizzy, and numb or tingly in the face and/or extremities. The client may hyperventilate.\n\nManagement: PREVENT: If you observe early signs of anxiety, offer the client reassurance and let them know you will not leave them alone.\n\nRECOGNIZE: Symptoms of acute anxiety are stressful for the client but will pass.\n\nRESPOND: Demonstrate calm breathing (diaphragmatic breathing) for the client and encourage them to do the same. It will help the client slow down their breath.\n\nBreath-holding\n\nDescription: Young children may hold their breath when they are upset and crying hard. The child may appear suddenly silent but visibly agitated. Facial flushing and perioral cyanosis deepen as breath-holding continues.\n\nManagement: PREVENT: Use comfort and evidence-informed measures to prevent pain from injection.\n\nRECOGNIZE: Some spells end with resumption of crying, but others end with a brief period of unconsciousness during which breathing resumes.\n\nRESPOND: Encourage parent/caregiver to distract the child if possible. Never scold a child for breath-holding.\n\nHealth professionals are encouraged to be proactive and report adverse events when they are uncertain whether the event is caused by the vaccine. Expected and mild events that do not require reporting include: fever without any other symptoms, injection site reaction that lasts less than four days, vasovagal syncope (fainting) without injury, or events that are clearly related to other causes.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/non-severe-events/"
+  },
+  {
+   "n": 45,
+   "img": null,
+   "text": "Anaphylaxis\n\nAnaphylaxis is a potentially life-threatening allergic reaction resulting from exposure to an allergen. Although anaphylaxis is extremely rare (one per one million doses administered), health professionals who administer vaccines need to know the signs and symptoms of anaphylaxis and how to administer appropriate interventions without delay.\n\nSigns and symptoms of anaphylaxis (see Table 4.5) typically develop within minutes of exposure to an allergen. In fact, most instances of anaphylaxis occur within the first 30 minutes of exposure to an allergen, although some reactions may develop later. Clinical signs involve at least two body systems to classify the reaction as anaphylaxis. It is important for providers to recognize that symptoms of anaphylaxis vary, but the treatment is the same. Severe anaphylaxis includes obstructive swelling of the upper airway with bronchospasms and hypotension. A sudden drop in blood pressure can cause shock and loss of consciousness. If a client loses consciousness it is rarely the only manifestation of anaphylaxis and is typically a late event.\n\nTable 4.5: Anaphylaxis Signs and Symptoms\n\nBody System | Likelihood system is part of anaphylactic response | Signs and Symptoms\nSkin/Mucosa | 80-90% | Itchy, urticaria (hive) rash. Progressive, painless swelling (angioedema) around the face and mouth, which may be preceded by itchiness, tearing, nasal congestion, or facial flushing.\nRespiratory | 70% | Sneezing, coughing, wheezing, labored breathing, and upper airway swelling (indicated by hoarseness and/or difficulty swallowing) possibly causing airway obstruction.\nGastrointestinal | 45% | Crampy abdominal pain, nausea, and vomiting.\nCardiovascular | Up to 45% | Chest pain, palpitations, tachycardia, sudden reduction in blood pressure, or symptoms of end-organ dysfunction (e.g. hypotonia and incontinence). In infants symptoms may also include fussiness, irritability, drowsiness, or lethargy.\nCentral Nervous System | Up to 15% | Uneasiness, altered mental status, dizziness, or confusion.\n\nDuring the consent phase, all clients should be screened for contraindications, including a previous history of anaphylaxis to any vaccine. Screening for contraindications is of utmost importance. All clients should be reminded to stay for at least 15 minutes after vaccination to monitor for side effects.\n\nResponding to Anaphylaxis\n\nHealth professionals should review their institutional policies for medical directives in the management of anaphylaxis and know where to access an anaphylaxis management kit. Epinephrine is the treatment of choice for anaphylaxis. Prompt administration of epinephrine is the priority and should not be delayed because failure to administer epinephrine promptly could result in serious anaphylaxis. The risk of administering epinephrine inappropriately is less severe than anaphylaxis. If uncertain, err on the side of treatment; there are no contraindications to the use of epinephrine. If time is lost early in the treatment of an acute anaphylactic episode, subsequent management can become more difficult.\n\nSome basic procedures for responding to anaphylaxis are outlined in Table 4.6.\n\nTable 4.6: Procedure for Responding to Anaphylaxis\n\nAssess\n\nAssess for airway, breathing and circulation (ABCs), level of consciousness (LOC)/mental status, and approximate body weight.\n\n*Respond to ABC and LOC as per the program specific policies and procedures outlined by your institution.\n\nCall for Assistance\n\nDepending on your institutional policies, calling for assistance may require you to call 9-1-1, use the emergency call bell, or call for a colleague. Be prepared and know what you should do in an emergency.\n\nPosition\n\nIf the client is in respiratory distress, place them in the recumbent position or a position of comfort. If the client is vomiting or unconscious place them on their side. If the client is pregnant place them in a semi-recumbent position on their left side with legs elevated.\n\nIntervention\n\nRefer to your institutional policies for protocols on the management of anaphylaxis. Know who is responsible for injecting epinephrine intramuscularly. Refer to guidelines and site protocol. Record time and dose. Monitor for repeat dose.\n\nA general guide is:\n\nInject epinephrine intramuscularly in the mid-anterolateral aspect of the thigh: 0.01 mg/kg body weight of 1:1000 (1 mg/mL) solution\n\n• ADOLESCENT or ADULT: maximum – 0.5 mg\n\n• CHILD: maximum – 0.3 mg\n\nMonitoring\n\nIf applicable, notify the client’s next of kin. Monitor and record vital signs every five minutes and reassess frequently. Ensure client remains in recumbent position until transfer. Sudden death can occur quickly if the client sits, stands, or is placed in an upright position suddenly after giving epinephrine. Therefore, it is important for the client to be placed in the recumbent position with their lower extremities elevated and monitored closely after epinephrine is given.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/anaphylaxis/"
+  },
+  {
+   "n": 46,
+   "img": null,
+   "text": "This section was remixed with editorial and content changes from the Canadian Immunization Guide by the Government of Canada and is reproduced under non-commercial conditions.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/anaphylaxis/"
+  },
+  {
+   "n": 47,
+   "img": null,
+   "text": "Vaccine Facts\n\nIt is important for health professionals to equip themselves with the correct information about vaccines and vaccine safety. Table 4.7 provides quick facts for health professionals to promote evidence-informed discussions about vaccine safety.\n\nTable 4.7: Quick Facts for Vaccine Safety\n\nQuick Fact | Description\nVaccines are the most effective way to protect against vaccine-preventable diseases. | Vaccines protect individuals and communities, especially people who are unable to receive vaccines due to medical conditions or age. Vaccines are a cost-effective strategy.\nVaccines train the immune system to defend rapidly against vaccine-preventable diseases. | Children are naturally exposed to many antigens; vaccines do not significantly add to their daily exposure. Vaccines help the body develop defenses against serious diseases.\nVaccines are safe. | Vaccines have been extensively tested in Canada. Health Canada supervises all aspects of vaccine production by manufacturers to ensure safety, efficacy, and quality. Vaccines are rigorously monitored after being authorized for marketing. Every batch of vaccine is tested for safety and quality. Canada has a comprehensive vaccine safety monitoring system to alert public health to trends in reporting adverse events following immunization. Ongoing quality and safety monitoring occurs after vaccines have been administered.\nThe risks of vaccine-preventable diseases are many times greater than the risk of serious adverse reaction following immunization. | Serious adverse events are rare and are outweighed by the risk of the diseases and their complications. Effective treatments for many vaccine- preventable diseases such as polio do not exist. Most adverse events are minor and resolve quickly (e.g. injection site reaction). Vaccine recipients are observed for 15 minutes to watch for signs and symptoms of adverse reactions.\nVaccines are not linked to chronic conditions like autism, multiple sclerosis, asthma, or sudden infant death syndrome. | There is no evidence that any vaccines cause chronic illnesses. This has been tested in large population studies and continues to be studied.\nMultiple injections are an effective way of ensuring up to date immunization. | Evidence has shown that multiple injections at one visit cause less pain, discomfort, and disruption than waiting several days between vaccines. Generally, infants have similar immune responses whether vaccines are given at the same time or different visits.\nVaccine-preventable diseases can occur at any time. | Even if a disease is uncommon in Canada, it can be imported from other countries to Canada by travellers. For example, outbreaks of measles in Canada continue to occur from importation of measles cases abroad.\n\nQuick Fact | Description\nUnvaccinated people have a much greater chance of getting a vaccine-preventable disease. | It may not be possible to avoid exposure to a vaccine-preventable disease. For example, an unvaccinated person can get measles by breathing the air in a room that was occupied hours before by a measles-infected person.\nVaccine-preventable diseases re-appear quickly if immunization coverage drops. | There is potential for re-emergence of vaccine-preventable diseases when vaccine coverage rates are low.\nVaccines may contain additional substances to ensure effectiveness and safety. These substances are safe. | The main ingredients of vaccines are killed or weakened viruses or bacteria or their parts. Parts are called antigens and they train the immune system to recognize and prevent disease. Additional substances may be required in the vaccine to ensure effectiveness and safety. Very small amounts of preservatives, such as phenol, 2-phenoxyethanol, or thimerosal, may be added to a vaccine to prevent the growth of other disease-causing microbes in the vaccine when it is used.\n\nAttribution Statement\n\nThis section was adapted with editorial changes, retrieved from Page 5: Canadian Immunization Guide: Part 1 – Key Immunization Information by the Government of Canada and is reproduced under non-commercial conditions.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/vaccine-facts/"
+  },
+  {
+   "n": 48,
+   "img": null,
+   "text": "Reflective Questions\n\n1. Why are vaccines safe?\n\n2. Who should avoid vaccines?\n\n3. What do health professionals need to know about vaccine safety?\n\n4. How can health professionals best communicate information about vaccine safety to clients?",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/reflective-questions-4/"
+  },
+  {
+   "n": 49,
+   "img": null,
+   "text": "Key Takeaways\n\nThe key takeaways of this chapter are:\n\n• Vaccine safety is a highly regulated, scrutinous process in Canada.\n\n• Vaccines undergo various stages of research before receiving license issuance by Health Canada.\n\n• Vaccine evaluation is ongoing, even after licensure. Post-marketing surveillance is important to ensure vaccines continue to be safe and to detect rare or serious adverse events.\n\n• Health professionals are required by law to report adverse events following immunization.\n\n• Adverse events following immunization should be reported when the event is serious or unexpected, and there is no other clear cause for the event. A causal relationship is not required to report the adverse event.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/key-takeaways-4/"
+  },
+  {
+   "n": 50,
+   "img": null,
+   "text": "References\n\nGovernment of Canada. (2016). Page 2: Canadian Immunization Guide: Part 2 – Vaccine Safety. Retrieved from: https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-2-vaccine-safety/page-2-vaccine-safety.html\n\nGovernment of Canada. (2016). Page 4: Canadian Immunization Guide: Part 2 – Vaccine Safety. Retrieved from: https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-2-vaccine-safety/page-4-early-vaccine-reactions-including-anaphylaxis.html\n\nGovernment of Canada. (2016). Page 5: Canadian Immunization Guide: Part 1 – Key Immunization Information. Retrieved from: https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-1-key-immunization-information/page-5-communicating-effectively-immunization.html\n\nPublic Health Ontario. (n.d.). Adverse Event Following Immunization Reporting: For Health Care Providers in Ontario. Retrieved from: https://www.publichealthontario.ca/-/media/documents/aefi-reporting-overview.pdf?la=en",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/references-4/"
+  },
+  {
+   "n": 51,
+   "img": null,
+   "text": "Chapter 5: Responding to Vaccine Hesitancy\n\nLearning Outcomes\n\nBy the end of this chapter, you will be able to:\n\n• Explain vaccine hesitancy.\n\n• Reflect on contributing factors that lead to vaccine hesitancy.\n\n• Engage in self-reflection and awareness of personal beliefs.\n\n• Discuss the role of the health professional in addressing vaccine hesitancy.\n\n• Distinguish strategies to communicate about vaccine hesitancy.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/learning-outcomes-5/"
+  },
+  {
+   "n": 52,
+   "img": null,
+   "text": "Vaccine Hesitancy\n\nVaccine hesitancy is the reluctance or refusal to vaccinate despite the availability of vaccines (WHO, 2019). The term ‘vaccine hesitancy’ is intentionally used to depolarize antivaccine rhetoric (Larson et al., 2014). Several factors have been cited as contributing to vaccine hesitance including heuristic thinking, the success of vaccination, the perceived unnaturalness of vaccines, the scientific method that can sometimes produce conflicting results, the suspicion of pharmaceuticals or biological materials, the presence of adjuvants in vaccines, and loss of public confidence (Jacobson, Sauver, Rutten, 2015). It is important for health professionals to recognize that given all these factors, there is no singular form of vaccine hesitancy. Instead, it remains a complex and context specific phenomenon that varies across time, place, and vaccine. People who are vaccine hesitant may not refuse all vaccines. They may ask to delay some vaccines or accept vaccines on a different schedule.\n\nEffects of Vaccine Hesitancy\n\nVaccine hesitancy has been reported in 90% of countries in the world (WHO, 2019). Outbreaks of preventable diseases such as influenza, varicella, pneumococcal disease, measles, and pertussis have been linked to communities with high vaccine refusal rates. In Ontario, vaccine refusal has been linked to resurgences of rubella and measles outbreaks. Even small declines in vaccine coverage rates translate into significant outcomes. An American study found that a 5% reduction in Measles, Mumps, and Rubella (MMR) vaccination in children aged 2-11 led to a three-fold increase in measles cases with an estimated $2.1 million cost to the public healthcare sector (Lo & Hotez, 2017). Dubé and MacDonald (2016) remind health professionals that while vaccine hesitancy is an important public health issue, it should not eclipse the need for continued encouragement and support the majority of people who vaccinate. Video Clip 5.1 is a recreation of a conversation between healthcare providers exhibiting vaccine hesitancy related to the flu shot.\n\nVideo Clip 5.1: Conversation on Vaccine Hesitancy among Health Professionals",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/vaccine-hesitancy/"
+  },
+  {
+   "n": 53,
+   "img": null,
+   "text": "Considerations for Vaccine Hesitancy: 3Cs Model\n\nIn Canada, about 20% of the population is vaccine hesitant, meaning they have some concerns about vaccination but are not firm vaccine refusers (Dubé et al., 2016). They are distinct from vaccine refusers who make up less than 5% of the population.\n\nAccording to the World Health Organization (WHO) (2019) vaccine hesitancy is influenced by factors such as: confidence, complacency and, convenience.\n\nConfidence\n\nRefers to a lack of trust in the effectiveness and safety of vaccines, the system that delivers them – including the reliability of the health professional – and/or the motivations of policy-makers who make determinations about vaccines.\n\nComplacency\n\nRefers to a low perceived risk of vaccine-preventable diseases and therefore it is assumed vaccines are not needed. Other issues are considered more important.\n\nConvenience\n\nRefers to the degree to which the comfort, convenience, time, place, and quality of a vaccine affects uptake of the vaccine. This continuum ranges from total acceptance to complete refusal. The concern is that hesitancy can lead to refusal, and unvaccinated clusters may emerge as disease outbreaks (Gangarosa et al., 1998; Jansen et al., 2003).\n\nThe success of vaccines means that many parents today have not witnessed the serious consequences of vaccine-preventable diseases like polio, diphtheria, tetanus, and measles. This has led parents to worry more about vaccine adverse effects than the consequences of the diseases themselves. Misinformation on social media and the internet about vaccine ingredients and side-effects may also contribute to lack of vaccine confidence.\n\nSome parents believe that natural immunity obtained from illness is better than vaccination, giving rise to a controversial phenomenon referred to as “pox parties.” People use pox parties to deliberately infect their children with chickenpox. Children who catch chickenpox at a pox party will experience the full illness with the hopes to avoid the vaccine. Even in healthy children, there is still a risk of complications which may include skin infections, flesh eating disease, pneumonia, encephalitis, or septicemia. Chickenpox also carries greater risks to newborns, pregnant people, adults, and individuals with weakened immune systems. Complications aside, why expose children to the unpleasant experience of fever, itching, difficulty sleeping, scarring, and missing school?",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/considerations-for-vaccine-hesitancy-3cs-model/"
+  },
+  {
+   "n": 54,
+   "img": null,
+   "text": "Effective Communication\n\nWhen communicating with a client, it is best to focus your responses on the specific questions or concerns rather than overwhelming the client with too much information. Image 5.1 demonstrates the disconnect that can exist between provider and client priorities and perceptions. It has been well-documented that merely correcting misinformation with more information may not be an effective strategy to increase vaccine uptake. Health professionals should avoid strategies that may reinforce misinformation, such as handouts that describe vaccine myths, repeating misinformation to parents, or using elaborate arguments to contest misinformation (Lewandowsky, Ecker, Seifert, Schwarz, & Cook, 2012). Spending too much time talking about myths can strengthen the myth for the client (McClure, Cataldi, & O’Leary, 2017). Instead, health professionals should invite clients to have healthy skepticism towards vaccine hesitant sources, to focus on facts, and to keep their language simple and clear.\n\nHealth professionals are the most trusted advisor and influencer of vaccination decisions. It is important that you have the knowledge, attitude, and skills to work with clients who have questions about vaccines and it is important to understand and acknowledge the client’s concerns. Effective communication is the best way for health professionals to address vaccine hesitancy. Always speak positively about vaccination. If a health professional appears unsure about vaccine safety or cannot explain why vaccination is important, you can contribute to the client’s hesitancy. Here are some tips (Table 5.1) for effectively communicating with all clients about vaccines. See also Video Clip 5.2 for a recreation of a discussion between the healthcare provider and parents displaying vaccine hesitancy.\n\nTable 5.1: Communication Tips to Address Vaccine Hesitancy\n\nCommunication Tip | Pointers\nAdopt a client-centered approach | Use open body language when talking about vaccines. Listen to the client’s concerns carefully. Do not interrupt. Work towards sustained and trusted partnerships with clients. Take a positive approach towards vaccine behaviours.\nRespect difference of opinion about immunizations | Educate yourself about vaccines and common vaccine perceptions in order to engage in knowledgeable discussions. Understand vaccine safety, schedules, policies, and relevance to best relay this information to your client. Take a non-judgmental and non-confrontational tone. Clarify concerns respectfully. Be patient.\nRepresent the risks and benefits of vaccines fairly and openly | Be candid when providing an analysis of the risks and benefits. Familiarize yourself with vaccine safety standards so you can speak accurately and confidently. Use appropriate language that is understandable. Compare risks to benefits rather than analyzing risks individually – including risk for vaccine-preventable diseases.\nUse clear communication informed by current evidence-informed approaches | Assess the client’s understanding without assumption (including educational status, occupation, lifestyle). Present evidence in a clear and understandable way. Use a variety of information formats to introduce or reinforce information. Reduce stress related to vaccines as much as possible through vaccination pain reduction strategies and combination vaccines when available.\n\nVideo Clip 5.2: Health Professional Discussion with Parents who have 2-month old child\n\nAttribution Statement\n\nParts of this section are adapted from Page 5: Canadian Immunization Guide: Part 1 – Key Immunization Information by the Government of Canada and are reproduced under non-commercial conditions.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/effective-communication/"
+  },
+  {
+   "n": 55,
+   "img": null,
+   "text": "Specific Communication Approaches\n\nThere is no panacea to address vaccine hesitancy. Instead, health professionals need to access a variety of tools and approaches to best collaborate with their clients. Presumptive statements and motivational interviewing have been identified as effective tools for communicating about vaccines.\n\nPresumptive Statements\n\nPresumptive statements reinforce vaccination as a normative choice, without inadvertently suggesting that clients should be worried about vaccines. Healthcare professionals can use presumptive statements such as “your child’s next vaccine is due in two months…” or “I see your child is getting the one-year vaccines today.”\n\nMotivational Interviewing\n\nMotivational interviewing (MI) emerged in the 1980s as an approach to establish a safe and open environment for persons managing substance abuse. It is a client-centered approach that supports clients’ motivations to change and addresses internal ambivalence (Miller & Rollnick, 2013). MI was recently applied to vaccine hesitancy because of its appreciative-inquiry qualities. Appreciative-inquiry privileges strengths and motivations of clients, rather than focusing on the negativity of antivaccination. Health professionals should consider the principles of MI as a tool among other strategies. There are five principles of MI: 1) express empathy through reflection; 2) develop discrepancy between client goals, values, and behaviours; 3) avoid argument and direct confrontation; 4) adjust to client resistance rather than opposing it directly; 5) encourage self-efficacy and optimism (Miller & Rollnick, 1991, p. 51-52). This approach relies on health professionals collaborating with clients and actively encouraging their participation in decision making, see Table 5.2 for motivational interviewing tips.\n\nTable 5.2: Motivational Interviewing Tips\n\nMotivational Interviewing Principle | Pointers | Talking Quotes\nExpress empathy through reflection | Convey respect for the client’s view. Avoid talking ‘at’ the client, as if a one-way stream of information. Convey nonjudgment and be mindful of body language and tone. Recognize that ambivalence is normal. | “I can understand that you want what is best for your child.”; “Tell me more about your concern.”; “Perhaps I can provide some information for you.”\nDevelop discrepancy between client goals, values, and behaviours | Explore awareness for consequences of not vaccinating (without engaging in scare tactics). Ask client to consider consequences of not vaccinating. | “Let’s talk about some of the risks of not vaccinating.”\nAvoid argument and direct confrontation | Avoid defensiveness and do not take a response personally. Avoid the use of labels like “anti-vaxer.” | “Let me see if I am understanding you correctly …”; “Let’s talk about your concerns some more.”\nAdjust to client resistance rather than opposing it directly | Be hopeful for shifting perceptions. Recognize that the client is a valuable resource for finding a solution. | “I can appreciate your resourcefulness; let’s talk more about [a specific issue].”\nEncourage self-efficacy and optimism | Recognize self-determination. Focus on positive shifts rather than negative outcomes. | “I think it is positive that you are seeking clarification.”\n\nTable 5.3 provides an overview of helpful strategies for providers to implement when communicating with someone who is vaccine hesitant compared to someone who has refused a (or multiple) vaccines. This is not suggest that these are mutual exclusive ways-of-being, but to highlight that your strategies may shift as a healthcare provider.\n\nTable 5.3: How to respond to vaccine hesitancy vs. vaccine refusal\n\nVaccine Refuser | Vaccine Hesitant\nDo not dismiss; Work on building trust; Do not engage in a debate; Avoid unidirectional information; Ask questions | Do not make assumptions; Listen and understand; Do not overestimate concerns; Engage in active listening; Tailor responses to specific concerns",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/specific-communication-approaches/"
+  },
+  {
+   "n": 56,
+   "img": null,
+   "text": "Addressing Vaccine Hesitancy\n\nAlthough parents use the internet and social media for medical information, they still look to healthcare providers for trusted advice. It is important that health professionals have the knowledge, attitude, and skills to counsel clients who have questions about vaccines. Respectful dialogue between parents and their child’s healthcare provider is crucial to address vaccine hesitancy. Most often, parents express concerns related to vaccine safety and efficacy, and therefore healthcare providers are an important informational resource. It is important to clearly identify the risks and benefits of vaccines.\n\nGrowing Your Communication Skills\n\nEffective communication skills can be developed with practice. When learning about the power of one-to-one conversations, you can make use of a number of techniques to strengthen your skills. First, it is important to look within and understand your personal bias. You should have a good sense of population diversity and societal beliefs. Always aim for simplicity and tailor information to match your client’s needs. Use story-telling to make an impact and understand that an emotional perception may be stronger than logic or fact. People may not remember what you said, but they remember what they thought you said.\n\nWhen Communicating with Parents…\n\n• Be presumptive that their child will be vaccinated.\n\n• Maintain trust. Be non-judgmental.\n\n• Take time to listen. Keep lines of communication open.\n\n• Validate parental concerns and correct misinformation.\n\n• Acknowledge benefits and risks of vaccines in contrast to risk of disease.\n\n• Frame data clearly and positively.\n\n• Use clear language that is relevant to your client’s context.\n\n• Show parents how the stress of vaccination for their baby/child can be lessened.\n\n• Encourage clients to seek credible sources for more information.\n\n• Use every visit as an opportunity to discuss vaccines.\n\nWhen Communicating with Adults…\n\n• Use every visit as an opportunity to discuss vaccines.\n\n• Include vaccination in adult health education and assessment.\n\n• Be presumptive that the client will be vaccinated.\n\n• Be non-judgmental.\n\n• Listen to your client’s concerns.\n\n• Validate concerns and correct misinformation.\n\n• Frame data clearly and positively.\n\n• Acknowledge benefits and risks of vaccines in contrast to risk of disease.\n\n• Use clear language that is relevant to your client’s context.\n\n• Encourage clients to seek credible sources for more information.\n\n• Address waning immunity in diseases more common to adults.\n\n• Assess client risks based on occupation, travel habits, underlying illness, lifestyle, and/or age.\n\n• Acknowledge that vaccines for adults may not prevent the onset of disease but will at least reduce disease severity.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/addressing-vaccine-hesitancy/"
+  },
+  {
+   "n": 57,
+   "img": null,
+   "text": "Reflective Questions\n\n1. What is vaccine hesitancy and what role do health professionals play in addressing it?\n\n2. How can health professionals effectively communicate with clients about vaccine hesitancy?\n\n3. What facts can best support an evidence-informed discussion about vaccines?",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/reflective-questions-5/"
+  },
+  {
+   "n": 58,
+   "img": null,
+   "text": "Key Takeaways\n\nThe key takeaways of this chapter are:\n\n• Vaccine hesitancy is complex and nuanced. Strategies to address it should reflect this reality.\n\n• It is important to communicate effectively with clients through presumptive statements, motivational interviewing, and therapeutic relationship building.\n\n• Clear, simple, evidence-informed language about vaccines is an important strategy to mitigate vaccine hesitancy.\n\n• Health professionals play an important role in addressing vaccine hesitancy.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/key-takeaways-5/"
+  },
+  {
+   "n": 59,
+   "img": null,
+   "text": "References\n\nCaring for kids. (2016). When parents choose not to vaccinate: Risks and responsibilities. Retrieved from: https://www.caringforkids.cps.ca/handouts/when-parents-choose-not-to-vaccinate-risks-and-responsibilities\n\nDubé, E., Bettinger, J. A., Fisher, W. A., Naus, M., Mahmud, S. M., & Hilderman, T. (2016). Vaccine acceptance, hesitancy and refusal in Canada: Challenges and potential approaches. Canada Communicable Disease Report, 42(12), 246-251.\n\nDubé, E., & MacDonald, N.E. (2016). Managing risks of vaccine hesitancy and refusals. Lancet. Infectious Diseases, 16(5), 518-9.\n\nGangarosa, E. J., Galazka, A. M., Wolfe, C. R., Phillips, L. M., Miller, E., Chen, R. T., & Gangarosa, R. E. (1998). Impact of anti-vaccine movements on pertussis control: the untold story. The Lancet, 351(9099), 356-361.\n\nGovernment of Canada. (2016). Page 5: Canadian Immunization Guide: Part 1 – Key Immunization Information. Retrieved from: https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-1-key-immunization-information/page-5-communicating-effectively-immunization.html\n\nJacobson, R.M., Sauver, J.L., Rutten, L.J.F. (2015). Vaccine Hesitancy. Mayo Clin Proc. 90(11), 1562-1568.\n\nJansen, V. A., Stollenwerk, N., Jensen, H. J., Ramsay, M. E., Edmunds, W. J., & Rhodes, C. J. (2003). Measles outbreaks in a population with declining vaccine uptake. Science, 301(5634), 804-804.\n\nLarson H, Jarrett C, Eckersberger E, et al. (2014) Understanding vaccine hesitancy around vaccines and vaccination from a global perspective: a systematic review of published literature: 2007-2012. Vaccine, 32, 2150–2159.\n\nLewandowsky, S., Ecker, U. K., Seifert, C. M., Schwarz, N., & Cook, J. (2012). Misinformation and its correction: Continued influence and successful debiasing. Psychological Science in the Public Interest, 13(3), 106-131.\n\nLo, N.C. & Hotez, P. J. (2017). Public Health and Economic Consequences of Vaccine Hesitancy for Measles in the United States. JAMA Pediatrics, 171(9), 887-892.\n\nMacDonald, N. E., Harmon, S., Dubé, E., Taylor, B., Steenbeek, A., Crowcroft, N., & Graham, J. (2018). Is physician dismissal of vaccine refusers an acceptable practice in Canada? A 2018 overview. Paediatrics & child health, 24(2), 92-97.\n\nMcClure, C. C., Cataldi, J. R., & O’Leary, S. T. (2017). Vaccine hesitancy: where we are and where we are going. Clinical therapeutics, 39(8), 1550-1562.\n\nMiller, W. R., & Rollnick, S. (1991). Motivational interviewing: Preparing people to change addictive behavior. New York, NY, US: The Guilford Press.\n\nMiller, W. R., & Rollnick, S. (2013). Applications of motivational interviewing. Motivational interviewing: Helping people change (3rd edition). New York, NY, US: Guilford Press.\n\nR Shen S, Dubey V. (2019). Addressing vaccine hesitancy: Clinical guidance for primary care physicians working with parents. Canadian Family Physician, 65(3), 175-181. http://www.cfp.ca/content/65/3/175\n\nWorld Health Organization. (2012). If you choose not to vaccinate your child, understand the risks and responsibilities. Retrieved from: http://www.euro.who.int/__data/assets/pdf_file/0004/160753/If-you-choose_EN_WHO_WEB.pdf?ua=1\n\nWorld Health Organization (2019). Ten Threats to Global Health in 2019. Retrieved from: https://www.who.int/emergencies/ten-threats-to-global-health-in-2019",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/references-5/"
+  },
+  {
+   "n": 60,
+   "img": null,
+   "text": "Chapter 6: Misinformation Associated with Immunizations\n\nLearning Outcomes\n\nBy the end of this chapter, you will be able to:\n\n• Differentiate fact from misinformation related to vaccines.\n\n• Explain the historical relevance of vaccine misinformation.\n\n• Identify the role of the provider in relation to vaccine misinformation.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/learning-outcomes-6/"
+  },
+  {
+   "n": 61,
+   "img": null,
+   "text": "Anti-Vaccination Movement\n\nVaccines are one of the greatest achievements in the history of medicine and continue to save millions of lives every year. But a persistent group of voices – the anti-vaccination movement – is undermining those public health successes by spreading fear and misinformation. In recent years, cases of vaccine-preventable diseases, such as measles, have started to surge in Canada and some developing countries, due in large part to vaccine hesitancy, which the World Health Organization (WHO) has declared a top global health threat.\n\nTo understand the risks posed by anti-vaccination activists and how public health professionals can combat the rising tide of misinformation, it is important to examine how this movement evolved and why the methods of anti-vaccination activists are often effective.\n\nThe Roots of Anti-Vaccine Activism\n\nThe anti-vaccination movement has been around since the invention of vaccines in the late 1700s when the first successful vaccine was developed for smallpox, an infectious disease that killed three out of every ten infected. Throughout the 19th century, anti-vaccination groups formed and held rallies, protests, and even riots to bring attention to false beliefs about vaccines.\n\nThose early anti-vaccine activists argued the vaccine was unsafe and that focusing on better sanitation and hygiene were the real keys to combatting smallpox. The anti-vaccination advocates were well-organized and gained significant public support, as well as favourable coverage in the media, which hampered the rollout and delivery of vaccination programs.\n\nIn Canada, the smallpox vaccine was discontinued as a routine immunization in 1972 since vaccination campaigns successfully led to the elimination of endemic smallpox in Canada by 1946. The final laboratory-confirmed case of smallpox in Canada was in 1962 (Government of Canada, 2014). Through worldwide vaccination efforts, naturally occurring smallpox disease was globally eradicated by 1977 (Government of Canada, 2014). When infectious diseases are eradicated worldwide because of vaccines, the vaccination programs can be stopped.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/anti-vaccination-movement/"
+  },
+  {
+   "n": 62,
+   "img": null,
+   "text": "How the Modern Anti-Vaccination Movement Emerged\n\nToday’s anti-vaccine movement is similar to those early activists in terms of the false messages they send about the supposed dangers of vaccines. One marked difference is the platform that current anti-vaccination advocates use to promote messaging. The Internet – and the rise of social media, in particular – have allowed activists to speak on a large, global stage and develop sophisticated methods to influence and persuade audiences.\n\nThe dawn of the Internet age in the 1990s coincided with the publication of a now-infamous research paper that falsely connected the measles, mumps, and rubella (MMR) vaccine to autism. That paper, by disgraced former doctor Andrew Wakefield, was highly flawed and would eventually be debunked and retracted. Despite these measures, Wakefield’s paper continues to circulate online and has attracted legions of followers.\n\nSocial media plays an increasingly large role in the way people access information. A 2018 study published by the Pew Research Center found that nearly 70% of Americans got news from social media. Of those, 43% reported Facebook as the top source of daily news.\n\nThese findings pose a challenge to vaccine programs, as Facebook and other social media sites do not discriminate between legitimate news organizations and those that promote misinformation. Unlike traditional media outlets, social media pages do not need to abide by editorial codes of conduct, follow the tenets of accountability and transparency, or even stick to facts. In the context of vaccinations, this has resulted in the proliferation of social media pages that attempt to persuade the public using any means, even if it involves veering far from the truth.\n\nIn 1998, Andrew Wakefield and 12 co-authors published a study entitled “Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorders in children” in the Lancet, a renown medical journal. This paper speculated environmental triggers that led to chronic enterocolitis and regressive developmental disorders. Only 12 children were included in the study (n=12). The study used a non-controlled retrospective research design that concluded an illogical link between the MMR vaccine and autism. This paper was later retracted by the Lancet along with a statement reporting no causal link between the MMR and autism, citing insufficient data. Furthermore, it was later discovered that Andrew Wakefield failed to disclose his financial interests in his paper. He had been funded by lawyers who had been engaged by parents in a lawsuit. It was also discovered that he had misreported sampling techniques and falsified facts. Numerous large and credible studies have since refuted the link between autism and MMR. Video Clip 6.1 offers a historical perspective by Dr. Health MacDougall on vaccine hesitancy and how it has emerged as a current topic today.\n\nVideo Clip 6.1: Interview about the History of Vaccine Hesitancy",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/misinformation-about-vaccines/"
+  },
+  {
+   "n": 63,
+   "img": null,
+   "text": "Misinformation About Vaccines\n\nThe legacy of Wakefield’s flawed research lives on today, with many anti-vaccine activists falsely claiming a connection between the MMR vaccine and autism. But the criticisms of vaccines have also evolved and are now much broader. Some of the more common misinformation about vaccines includes:\n\n• The human papillomavirus (HPV) vaccine causes sterility.\n\n• The current vaccine schedule is responsible for a wide range of chronic childhood illnesses, from asthma to attention deficit hyperactivity disorder (ADHD) to learning disabilities.\n\n• Vaccines cause brain damage.\n\n• Vaccines are the real cause of sudden infant death syndrome (SIDS).\n\nAnti-vaccine activists falsely claim there are vast conspiracies to suppress this information and that governments, health officials, and the media are being paid by pharmaceutical companies to conceal the truth.\n\nNot everyone who hears these messages will believe them. But research shows that exposure to such ideas can influence how people think. A 2014 study by Daniel Jolley and Karen M. Douglas found that people who listened to anti-vaccine messages said they would be much less likely to vaccinate their children afterward. These messages are ubiquitous online and have permeated everyday thinking. A survey conducted by Angus Reid in 2019 found that 30% of parents said the science on vaccines is not clear. About one in four survey respondents said vaccines come with a serious risk of adverse events.\n\nCognitive dissonance is a term frequently taken up in vaccine psychology, referring to inconsistency in one’s beliefs and behaviours towards a topic (knowing something to be true but not acting on it). Cognitive dissonance related to vaccines occurs when clients are provided facts and information about vaccines but respond with hesitation or refusal. Research has shown that, although it is important to clarify misinformation for clients and engage in public discourse to counter false and misleading information, challenging the credibility of sources on a one-to-one basis may not prove useful. Storytelling is an important alternative for countering the anti-vaccination narrative alongside pertinent information related to vaccines.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/how-the-modern-anti-vaccination-movement-emerged/"
+  },
+  {
+   "n": 64,
+   "img": null,
+   "text": "How is the Anti-Vaccine Movement Gaining Traction?\n\nAnti-vaccine activists are not concerned with the truth. They routinely twist facts and use false data to promote misinformation. But one of the most effective tools is the use of emotionally charged stories about children who have supposedly died or been irreparably harmed by vaccines. Most, if not all, of these stories are fabricated. For instance, the family of a Newfoundland girl who died of cancer discovered that their daughter’s image was being used on the social media page of an anti-vaccine group. The group falsely claimed the girl died as the result of vaccines.\n\nWhile vaccines carry a risk of serious adverse events, including febrile seizure and cellulitis (less than two per million in 2017), according to Public Health Ontario (2018) the overall incidence of harm is small, particularly compared to the risks of contracting a vaccine-preventable illness. About one in 20 children with measles will develop pneumonia and about one in 1,000 will develop encephalitis—inflammation of the brain.\n\nThe use of personal stories is an effective response because they connect with people on an emotional level. Public health vaccination campaigns typically focus on the importance of immunization. Those messages are easily drowned out by the photo of a smiling young child depicted by anti-vaccine activists as a “victim” of vaccination. Video Clip 6.2 is an interview with Globe and Mail reporter, Carly Weeks, describing trends in vaccine hesitancy today.\n\nVideo Clip 6.2: Interview about Vaccine Hesitancy",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/how-is-the-anti-vaccine-movement-gaining-traction/"
+  },
+  {
+   "n": 65,
+   "img": null,
+   "text": "The Role of the Health Professional\n\nHealth professionals are in a position to counter misinformation campaigns with evidence-based arguments. But most are busy focusing on the safe, effective delivery of care, not waging social media battles. Furthermore, many health professionals are uncertain of how to address concerns over vaccination and may be reluctant to confront anti-vaccination advocates. But the resurgence of measles and growing concern over vaccine hesitancy demonstrates a need for nurses, doctors, pharmacists, and other health professionals to play a more significant role in promoting public confidence in vaccines.\n\nThe anti-vaccine movement uses emotional stories to spread fear about vaccination, but health professionals can play an important role in reminding the public about the very real risk of vaccine-preventable disease. Many people have never seen a case of measles and did not grow up with a fear of polio. Health professionals can leverage scientific and historical knowledge to promote vaccines as a way of keeping those diseases in the past. You can also reflect on your own experiences to share stories about the harms of not vaccinating. It may be effective to share a story about your individual choice to vaccinate yourself and your family. Health professionals are the gatekeepers of the healthcare system and can make an important difference in the current misinformation battle over vaccines.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/the-role-of-the-health-professional/"
+  },
+  {
+   "n": 66,
+   "img": null,
+   "text": "Reflective Questions\n\n1. How did the anti-vaccination movement emerge?\n\n2. How can health professionals effectively communicate with clients about vaccine hesitancy?\n\n3. Why is it important to understand common public misconceptions about vaccines?\n\n4. What role does social media play in conflating facts and misconceptions about vaccines?",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/reflective-questions-6/"
+  },
+  {
+   "n": 67,
+   "img": null,
+   "text": "Key Takeaways\n\nThe key takeaways of this chapter are:\n\n• The anti-vaccination movement is not new and emerged in response to early vaccine development.\n\n• Anti-vaccination rhetoric often exploits parent fears and concerns.\n\n• Understanding public misconception can better equip health professionals to have effective communication about vaccine hesitancy.\n\n• Health professionals play an important role in addressing vaccine hesitancy.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/key-takeaways-6/"
+  },
+  {
+   "n": 68,
+   "img": null,
+   "text": "References\n\nAngus Reid Institution. (2019). Vast majority of Canadians say vaccines should be mandatory for school aged kids. Retrieved from: http://angusreid.org/mandatory-vaccination-canada/\n\nGovernment of Canada. (2014). Canadian immunization guide: Part 4 – Active Vaccines. Retrieved from: https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-4-active-vaccines/page-21-smallpox-vaccine.html\n\nJolley, D. & Douglas, K. (2014). The effects of anti-vaccine conspiracy theories on vaccination. PLoS One, 9(2), e89177.\n\nMuseum of Heath Care at Kingston. (n.d.) Smallpox. Retrieved from: https://www.museumofhealthcare.ca/explore/exhibits/vaccinations/smallpox.html\n\nPublic Health Ontario. (2018). Annual Report on Vaccine Safety in Ontario, 2017. Retrieved from: https://www.publichealthontario.ca/-/media/documents/annual-vaccine-safety-report-2017.pdf?la=en#:~:targetText=In%20Ontario%2C%20696%20AEFI%20reports,100%2C000%20population%20(Figure%201).",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/references-6/"
+  },
+  {
+   "n": 69,
+   "img": null,
+   "text": "Chapter 7: Expanding the Scope of Practice for Nurses and Other Health Professionals Involved in Immunization\n\nLearning Outcomes\n\nBy the end of this chapter, you will be able to:\n\n• Articulate the rationale for expanding the scope of practice for registered nurses (RNs) in Ontario to include the ability to prescribe medications.\n\n• Understand the scope and limitations of the RN prescriber role as defined by the College of Nurses of Ontario.\n\n• Describe additional expectations and competencies for prescribing vaccines.\n\n• Describe scope of practice considerations for other health professionals.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/learning-outcomes-7/"
+  },
+  {
+   "n": 70,
+   "img": null,
+   "text": "Expanding the Scope of Practice for RNs to Include Prescribing Authority\n\nA number of jurisdictions across Canada have implemented or are working towards expanding the scope of practice so that registered nurses (RNs) can prescribe certain medications (including vaccines) to better meet population health needs and improve timely access to appropriate health care (Canadian Nurses Association, 2015). This shift is part of a global trend towards nurse prescribing as countries look for ways to increase access to care in resource-constrained environments and improve efficiencies in complex health systems (Ladd & Schober, 2018). RN prescribing can also support cost effectiveness and innovative practice models (College and Association of Registered Nurses of Alberta, 2019). In Ontario, expanding the RN scope of practice to include certain prescribing powers aligns with the vision of a patient-oriented health care system (Hoskins, 2015).\n\nRegulation of health professionals falls under provincial/territorial jurisdiction in Canada. This chapter focuses specifically on Ontario health professionals. If you are planning to practice in another jurisdiction, you should refer to the regulatory body in that province or territory for current information on scope of practice for vaccine prescribing and administration.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/competencies-required-to-prescribe-vaccines/"
+  },
+  {
+   "n": 71,
+   "img": null,
+   "text": "Looking Ahead to RN Prescribing in Ontario\n\nIn May 2017, the Ontario government made changes to the Nursing Act, 1991 to permit RNs to prescribe certain medications (Government of Ontario, 2017). As of September 2019, the College of Nurses of Ontario (CNO) has created a draft regulation for RN prescribing, but this regulation still needs to be passed by the government prior to RN prescribing authority being enacted in Ontario (CNO, 2019b).\n\nRN prescribing will not be an entry-to-practice level competency for RNs in the general class in Ontario (CNO, 2018b). In order to gain the authority to prescribe medications, RNs will be required to complete additional CNO-approved education programs and are accountable for ongoing competence for safe prescribing (CNO, 2018b). Even after completing a CNO-approved education program, RNs will only be able to prescribe medications if their practice environment supports RN prescribing (CNO, 2019a). For instance, RNs in a hospital setting will not be allowed to prescribe medications because the Public Hospitals Act does not currently allow it (CNO, 2019a).\n\nFuture RN prescribers will be different from RNs who are registered in CNO’s extended class, commonly known as nurse practitioners (NPs). NPs currently practice autonomously with respect to assessment, diagnosis, and prescription, and an NP’s expanded scope of practice will continue to be broader than what is proposed for RN prescribers.\n\nAs a starting point towards RN prescribing, the CNO has authorized other medications in addition to vaccines that authorized RNs will be able to prescribe. This list was determined in consultation with Ontario stakeholders such as clients, RNs, and employers, and takes into consideration government direction and current legislative parameters. The list includes:\n\n• Some contraceptives.\n\n• Some travel medications such as anti-malarial and anti-bacterial medications.\n\n• Some topical medications for wound care.\n\n• Some smoking cessation medications.\n\n• Over-the-counter medications.\n\n• Miscellaneous medications such as epinephrine for anaphylaxis.\n\nControlled substances are governed under federal law, due to their high risk for misuse, addiction, and diversion. RNs are not permitted to prescribe controlled substances at this time.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/expanding-the-scope-of-practice-for-rns-to-include-prescribing-authority/"
+  },
+  {
+   "n": 72,
+   "img": null,
+   "text": "Immunization competencies for healthcare providers\n\nAny healthcare professional prescribing vaccines requires specific competencies in order to ensure that vaccines, like other medications, are provided in a safe, effective, and ethical manner. In order to promote safe and competent practice, the Public Health Agency of Canada (PHAC) developed a handbook in 2008 entitled Immunization Competencies for Health Professionals. These foundational competencies include:\n\n• Explaining how vaccines work using basic knowledge of the immune system.\n\n• Understanding the rationale and benefits of immunization.\n\n• Integrating into practice knowledge about the main steps in vaccine development and evaluation.\n\n• Applying knowledge of the components and properties of immunizing agents as needed for safe and effective practice.\n\n• Applying relevant principles of population health for improving immunization coverage rates.\n\n• Communicating effectively about immunization.\n\n• Implementing guidelines for safe storage and handling of vaccines.\n\n• Preparing and administering immunization agents correctly.\n\n• Anticipating, identifying, and managing adverse events following immunization.\n\n• Understanding documentation requirements for immunizations.\n\n• Recognizing and responding to the unique immunization needs of certain population groups.\n\n• Demonstrating an understanding of the immunization system in Canada.\n\n• Addressing immunization issues using an evidence-based approach.\n\n• Acting in accordance with legal and ethical standards in all aspects of immunization practice (PHAC, 2008).\n\nHealth professionals need to be able to anticipate, identify, and manage adverse events that may occur following immunizations (PHAC, 2008). As you have learned in earlier chapters of this resource, adverse events following immunizations are rare. Although these events are rare, monitoring vaccine safety through mandatory adverse event reporting is an important aspect of the immunization program in Ontario. Adverse events following immunization can be reported with a form from the PHAC, which can be submitted to the local public health agency where the patient lives.\n\nOptimizing the Role of Ontario RNs in Immunization Through RN Prescribing\n\nPending government approval of the proposed CNO regulation, RN prescribing will be authorized for certain medications that will allow RNs to manage non-complex patient care needs (CNO, 2019b). In the first phase of RN prescribing in Ontario, these medications will include some vaccines (CNO, 2019b).\n\nWhile RNs in Ontario have typically participated in immunization as front-line providers in schools and community settings, this change will allow RNs to not only administer vaccines but prescribe them as well. Given the important role RNs play in primary health care and health promotion, a strategic focus on maximizing the involvement of RNs in immunization should help advance the public health goal of immunization for everyone across the life cycle (International Council of Nurses, 2013).",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/looking-ahead-to-rn-prescribing-in-ontario/"
+  },
+  {
+   "n": 73,
+   "img": null,
+   "text": "Scope of Practice for Other Health Professionals Involved in Immunizations\n\nWhile Ontario is in the process of expanding the scope of practice for RNs to include prescribing authority for vaccines, NPs and physicians can currently prescribe vaccines to individual patients and may also develop directives that authorize other healthcare providers (such as RNs or registered practical nurses, or – if the ordering practitioner is a physician – physician assistants) to administer vaccines to a larger client population when certain conditions are met and specific circumstances exist. Directives must include a number of detailed components and should be supported by certain facility policies prior to implementation (CNO, 2018a).\n\nTo improve influenza vaccination rates, Ontario pharmacists, pharmacy students, and pharmacy interns became authorized to prescribe and administer influenza vaccines in 2012 to clients over the age of five. These pharmacists and pharmacists-in-training need to complete specific injection training requirements and be practicing at a pharmacy registered with Ontario’s Universal Influenza Immunization Program (Ontario College of Pharmacists, n.d.). In December 2016, this scope was expanded to include other vaccines including Hib, hepatitis A, hepatitis B, herpes zoster, HPV, Japanese encephalitis, meningitis, pneumococcal disease, rabies, tuberculosis, typhoid, varicella, and yellow fever (Ontario College of Pharmacists, 2016). In April 2019, the Ontario government announced it may further expand the scope of practice to allow pharmacists to administer influenza vaccines to children under five years of age (Jones, 2019).\n\nMidwives in Ontario need to be aware of current guidelines for vaccination recommendations for pregnant people, who are at greater risk than non-pregnant people for more severe illness from some vaccine-preventable diseases (Association of Ontario Midwives, 2018). Midwives in Ontario may prescribe and administer certain vaccines to their clients, such as hepatitis B and MMR vaccines (College of Midwives of Ontario, 2014). However, other vaccines recommended in pregnancy, such as pertussis and influenza, may require a referral to another primary care provider. Similarly, providing routine childhood immunizations falls outside the midwifery scope of practice in Ontario. As you learned earlier in this resource, vaccinations typically begin at two months of age, and clients and their infants are discharged from midwifery care at six weeks postpartum. Clients may wish to discuss immunizations with their midwives in the prenatal period, and during their postpartum/newborn visits. As a result, midwives, like other health professionals, should be aware of the childhood immunization schedule in Ontario and where clients can find evidence-based information.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/1-scope-of-practice-for-other-health-professionals-involved-in-immunizations/"
+  },
+  {
+   "n": 74,
+   "img": null,
+   "text": "Conclusion\n\nOntario is in the process of implementing RN prescribing for various medications, including vaccines. This shift is meant to support patient access to health care by optimizing scope of practice for safe and effective care by RNs and follows a similar trend for pharmacists in Ontario. Policy action that supports nurse prescribing of vaccines is an important step in increasing vaccination rates across the life cycle (International Council of Nurses, 2018). Achieving higher vaccine coverage rates to improve population health is an important goal and Ontario is taking steps towards this through implementing RN prescribing authority for vaccines.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/conclusion/"
+  },
+  {
+   "n": 75,
+   "img": null,
+   "text": "Reflective Questions\n\n1. Why are certain jurisdictions expanding the RN’s scope of practice to include prescribing medications?\n\n2. How do RNs know whether they are able to prescribe medications such as vaccines? What criteria need to be met before an RN is permitted to prescribe a vaccine?",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/reflective-questions-7/"
+  },
+  {
+   "n": 76,
+   "img": null,
+   "text": "Key Takeaways\n\nThe key takeaways of this chapter are:\n\n• Expanding the scope of practice for RNs to include prescribing medications such as vaccines is meant to improve access to care and better address population health needs.\n\n• As of September 2019, the CNO has created a draft regulation for RN prescribing that, once passed by the government, will enable RNs to prescribe certain medications to their clients.\n\n• RN prescribing in Ontario will not be an entry-to-practice level competency for RNs in the general class; practicing RNs will be required to complete additional CNO-approved education programs before being authorized to prescribe.\n\n• Vaccines will be among the medications that authorized Ontario RN prescribers may prescribe to their clients.\n\n• When prescribing vaccines, health professionals are accountable for ensuring they are competent to prescribe vaccines in a safe, effective, and ethical manner.",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/key-takeaways-7/"
+  },
+  {
+   "n": 77,
+   "img": null,
+   "text": "References\n\nAssociation of Ontario Midwives. (2018). Vaccinations in pregnancy. Retrieved from https://www.ontariomidwives.ca/vaccinations-pregnancy\n\nCanadian Nurses Association. (2015). Framework for registered nurse prescribing in Canada. Retrieved from https://www.cna-aiic.ca/~/media/cna/page-content/pdf-en/cna-rn-prescribing-framework_e.pdf?la=en\n\nCollege and Association of Registered Nurses of Alberta. (2019). Registered nurse prescribing Schedule 1 drugs and ordering diagnostic tests: Requirements and standards. Retrieved from https://www.nurses.ab.ca/docs/default-source/document-library/standards/registered-nurse-prescribing-schedule-1-drugs-and-ordering-diagnostic-tests-requirements-and-standards.pdf?sfvrsn=67eba52b_4\n\nCollege of Midwives of Ontario. (2014, revised 2018). Prescribing and administering drugs. Retrieved from http://www.cmo.on.ca/wp-content/uploads/2015/07/16.Prescribing-and-Administering-Drugs.pdf\n\nCollege of Nurses of Ontario. (2018a). Directives. Retrieved from https://www.cno.org/globalassets/docs/prac/41019_medicaldirectives.pdf\n\nCollege of Nurses of Ontario. (2018b, December 10). Draft competencies for RN prescribing. Retrieved from http://www.cno.org/globalassets/1-whatiscno/legislation/draft-competencies-for-regcirculation.pdf\n\nCollege of Nurses of Ontario. (2019a). FAQs: RN prescribing. Retrieved from http://www.cno.org/en/trending-topics/journey-to-rn-prescribing/qas-rn-prescribing/\n\nCollege of Nurses of Ontario. (2019b). Journey to RN prescribing. Retrieved from http://www.cno.org/en/trending-topics/journey-to-rn-prescribing/\n\nGovernment of Ontario. (2017, May 17). Stronger, Healthier Ontario Act (Budget Measures), 2017 [Media release]. Retrieved from https://news.ontario.ca/mof/en/2017/05/stronger-healthier-ontario-act-budget-measures-2017.html\n\nHoskins, E. (2015, November 4). [Letter from Minister of Health and Long-Term Care to Chair of the Health Professions Regulatory Advisory Council.] Ontario: Ontario Ministry of Health and Long-Term Care. Retrieved from https://hprac.org/en/resources/Minister-Letter-November-4-2015-FINAL-AODA.pdf\n\nInternational Council of Nurses. (2013). Adult and childhood immunisation: 2013 revised edition. Retrieved from https://www.icn.ch/sites/default/files/inline-files/2013_adult_and_childhood_immunisation.pdf\n\nInternational Council of Nurses. (2018). The role of nurses in immunisation: A snapshot from OECD countries. Retrieved from https://www.icn.ch/sites/default/files/inline-files/IMMUNISATION_Report%20%28002%29.pdf\n\nJones, A. (2019, April 18). Ontario may let pharmacists prescribe treatments for minor issues like pink eye. Toronto CityNews. Retrieved from https://toronto.citynews.ca/2019/04/18/ontario-pharmacists-treatments-health-care/\n\nLadd, E., & Schober, M. (2018). Nurse prescribing from the global vantage point: The intersection between role and policy. Policy, Politics, & Nursing Practice, 19(1-2), 40-49. https://doi.org/10.1177/1527154418797726\n\nNursing Act, 1991, SO 1991, c 32. Retrieved from https://www.ontario.ca/laws/statute/91n32\n\nOntario College of Pharmacists. (2016, December 2). New authority for vaccinations (effective Dec 15). Retrieved from http://www.ocpinfo.com/library/news/new-authority-vaccinations-effective-december-15/\n\nOntario College of Pharmacists. (n.d.). Administering injections. Retrieved from http://www.ocpinfo.com/practice-education/practice-tools/collection/administering-injections/.\n\nPublic Health Agency of Canada. (2008). Immunization competencies for health professionals. Retrieved from https://www.canada.ca/en/public-health/services/publications/healthy-living/immunization-competencies-health-professionals.html#ess",
+   "sourceUrl": "https://ecampusontario.pressbooks.pub/immunizations/chapter/references-7/"
   }
+ ],
+ "stats": {
+  "pages": 77,
+  "words": 21220
+ }
 }

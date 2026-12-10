@@ -13229,7 +13229,7 @@
       "cognitiveProcess": "apply",
       "prompt": "A red-top plastic tube and a gold-top SST tube both contain silica clot activator particles. How many gentle inversions are recommended for these clot-activator tubes?",
       "choices": [
-        "0 inversions (never invert plastic SST)",
+        "0 inversions",
         "2 gentle inversions maximum",
         "20 vigorous shakes",
         "5 gentle inversions"
@@ -19604,10 +19604,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A physician orders a 3-hour Obstetric Glucose Tolerance Test (fasting baseline + 1-hr + 2-hr + 3-hr draws). How many separate venipuncture blood specimens are collected in total?",
       "choices": [
-        "2 specimens (fasting and 3-hr only)",
-        "4 specimens (fasting, 1-hr, 2-hr, 3-hr)",
-        "3 specimens (omitting fasting baseline)",
-        "6 specimens (every 30 minutes)"
+        "2 specimens",
+        "4 specimens",
+        "3 specimens",
+        "6 specimens"
       ],
       "answerIndex": 1,
       "rationale": "A 3-hour GTT includes 1 fasting baseline specimen (verified before drinking the 100 g glucose load) plus 3 post-load draws (1-hr, 2-hr, 3-hr) = 4 total specimens.",

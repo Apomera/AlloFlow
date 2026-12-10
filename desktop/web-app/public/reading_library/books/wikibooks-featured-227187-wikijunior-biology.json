@@ -1,74 +1,387 @@
 {
-  "schema": "allo-reading-book@1",
-  "slug": "wikibooks-featured-227187-wikijunior-biology",
-  "title": "Wikijunior:Biology",
-  "description": "A featured Wikibooks textbook or manual, pinned to revision 4486405 for stable discovery and attribution.",
-  "language": "English",
-  "langCode": "en",
-  "isRtl": false,
-  "level": "6",
-  "orientation": "portrait",
-  "sourceId": "wikibooks",
-  "contentType": "textbook-source-card",
-  "subjects": [
-    "Open textbooks",
-    "Reference",
-    "Wikibooks featured book"
+ "schema": "allo-reading-book@1",
+ "slug": "wikibooks-featured-227187-wikijunior-biology",
+ "title": "Wikijunior: Biology",
+ "description": "A Wikijunior introduction to biology for young readers: what life is, cells, body systems, and the kingdoms of living things. Text-only copy of the featured Wikibooks book; images are at the original.",
+ "language": "English",
+ "langCode": "en",
+ "isRtl": false,
+ "level": "5",
+ "orientation": "portrait",
+ "sourceId": "wikibooks",
+ "contentType": "open-textbook-full-text",
+ "subjects": [
+  "Science",
+  "Biology",
+  "Life science"
+ ],
+ "authors": [
+  "Wikibooks contributors"
+ ],
+ "illustrators": [],
+ "originalAuthors": [],
+ "publisher": "Wikibooks (Wikimedia Foundation)",
+ "license": "CC BY-SA 4.0",
+ "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+ "source": {
+  "id": "wikibooks",
+  "name": "Wikibooks",
+  "url": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology&oldid=4486405",
+  "attributionUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology&action=history",
+  "host": "Wikibooks"
+ },
+ "usagePolicy": {
+  "access": "mirrored",
+  "mirror": true,
+  "adapt": true,
+  "ai": true,
+  "commercial": true,
+  "attributionRequired": true,
+  "shareAlike": true,
+  "auditedAt": "2026-12-08",
+  "auditSource": "https://en.wikibooks.org/wiki/Wikibooks:Copyrights",
+  "reason": "Wikibooks text is CC BY-SA 4.0 (also GFDL). This text-only copy keeps the credit and license; media are left out because each file has its own license. Adapted versions must credit Wikibooks contributors and be shared under CC BY-SA 4.0.",
+  "pinnedRevision": "4486405"
+ },
+ "mirror": {
+  "mirroredAt": "2026-12-10T04:17:22.628Z",
+  "importer": "reading_library/import_wikibooks_full_texts.js",
+  "siteLicense": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+  "chapterRevisions": [
+   {
+    "title": "Wikijunior:Biology/Introduction",
+    "revid": 4639441
+   },
+   {
+    "title": "Wikijunior:Biology/Creatures",
+    "revid": 4669971
+   },
+   {
+    "title": "Wikijunior:Biology/Science and theory of evolution",
+    "revid": 4645093
+   },
+   {
+    "title": "Wikijunior:Biology/Life",
+    "revid": 4611173
+   },
+   {
+    "title": "Wikijunior:Biology/Origin of Life",
+    "revid": 4612796
+   },
+   {
+    "title": "Wikijunior:Biology/Cells",
+    "revid": 4643094
+   },
+   {
+    "title": "Wikijunior:Biology/Tissues",
+    "revid": 4645151
+   },
+   {
+    "title": "Wikijunior:Biology/Organs",
+    "revid": 4341278
+   },
+   {
+    "title": "Wikijunior:Biology/Systems",
+    "revid": 4309893
+   },
+   {
+    "title": "Wikijunior:Biology/Systems/Circulatory System",
+    "revid": 4309894
+   },
+   {
+    "title": "Wikijunior:Biology/Systems/Respiratory System",
+    "revid": 4309895
+   },
+   {
+    "title": "Wikijunior:Biology/Systems/Digestive System",
+    "revid": 4341279
+   },
+   {
+    "title": "Wikijunior:Biology/Systems/Endocrine System",
+    "revid": 4309897
+   },
+   {
+    "title": "Wikijunior:Biology/Systems/Reproductive System",
+    "revid": 4309898
+   },
+   {
+    "title": "Wikijunior:Biology/Systems/Urinary System",
+    "revid": 4309899
+   },
+   {
+    "title": "Wikijunior:Biology/Systems/Immune System",
+    "revid": 4341280
+   },
+   {
+    "title": "Wikijunior:Biology/Systems/Muscular System",
+    "revid": 4309901
+   },
+   {
+    "title": "Wikijunior:Biology/Systems/Skeletal System",
+    "revid": 4309902
+   },
+   {
+    "title": "Wikijunior:Biology/Systems/Integumentary System",
+    "revid": 4309903
+   },
+   {
+    "title": "Wikijunior:Biology/Systems/Nervous System",
+    "revid": 4309904
+   },
+   {
+    "title": "Wikijunior:Biology/Kingdoms",
+    "revid": 4417515
+   },
+   {
+    "title": "Wikijunior:Biology/Kingdoms/Archaea",
+    "revid": 4378131
+   },
+   {
+    "title": "Wikijunior:Biology/Kingdoms/Bacteria",
+    "revid": 4417200
+   },
+   {
+    "title": "Wikijunior:Biology/Kingdoms/Protists",
+    "revid": 4418634
+   },
+   {
+    "title": "Wikijunior:Biology/Kingdoms/Fungi",
+    "revid": 4309909
+   },
+   {
+    "title": "Wikijunior:Biology/Kingdoms/Plants",
+    "revid": 4309910
+   },
+   {
+    "title": "Wikijunior:Biology/Kingdoms/Animals",
+    "revid": 4573232
+   },
+   {
+    "title": "Wikijunior:Biology/Viruses",
+    "revid": 4610275
+   },
+   {
+    "title": "Wikijunior:Biology/Conclusion",
+    "revid": 4309913
+   }
   ],
-  "authors": [
-    "Wikibooks contributors"
+  "skippedLinks": [
+   "Wikijunior:Biology/Frontpage",
+   "Wikijunior:Biology/Literature"
   ],
-  "illustrators": [],
-  "originalAuthors": [],
-  "publisher": "Wikimedia Foundation",
-  "license": "CC BY-SA 4.0 and GFDL · pinned link-only catalog card",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "source": {
-    "id": "wikibooks",
-    "name": "Wikibooks",
-    "url": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology&oldid=4486405"
+  "omitted": {
+   "images": 86,
+   "formulasAsText": 0
   },
-  "usagePolicy": {
-    "access": "link-only",
-    "mirror": false,
-    "adapt": false,
-    "ai": false,
-    "commercial": false,
-    "attributionRequired": true,
-    "shareAlike": false,
-    "auditedAt": "2026-07-25",
-    "auditSource": "https://en.wikibooks.org/wiki/Wikibooks:Copyrights",
-    "reason": "This card stores revision metadata and an AlloFlow-authored description only. Book text and media are not mirrored.",
-    "pinnedRevision": "4486405"
+  "contentDigest": "sha256:5274f8ba61c2b5ad5c54616e48c4c1104d532450d3c6f0da0712f20fee5fcda2"
+ },
+ "externalRecordId": "227187",
+ "pinnedRevision": "4486405",
+ "readingGrade": 7.9,
+ "cover": null,
+ "audio": null,
+ "pages": [
+  {
+   "n": 1,
+   "img": null,
+   "text": "Source note: this is a text-only copy of \"Wikijunior: Biology\", a featured book on Wikibooks written by Wikibooks contributors. It was copied on 2026-12-08 from 29 chapter pages, each pinned to its revision, and is shared under the Creative Commons Attribution-ShareAlike 4.0 license (CC BY-SA 4.0). Images, diagrams, and other media were left out because each file has its own license. Use Open original to see them. Open original also lists every contributor. If you adapt this text, credit Wikibooks contributors and share your version under CC BY-SA 4.0.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology&oldid=4486405"
   },
-  "cover": null,
-  "audio": null,
-  "pages": [
-    {
-      "n": 1,
-      "img": null,
-      "text": "A featured Wikibooks textbook or manual, pinned to revision 4486405 for stable discovery and attribution."
-    },
-    {
-      "n": 2,
-      "img": null,
-      "text": "Pinned source revision: 4486405, timestamped 2025-04-11T20:36:25Z."
-    },
-    {
-      "n": 3,
-      "img": null,
-      "text": "Open the official pinned revision to read the book and view its contributor history. Media may have separate licenses."
-    }
-  ],
-  "stats": {
-    "pages": 3,
-    "words": 40
+  {
+   "n": 2,
+   "img": null,
+   "text": "Chapter 1: Introduction\n\nIntroduction\n\nBiology is the study of life. It helps us understand many things, such as how our body works, how our body keeps warm, and what we are made of. Biology is very important to know. Some things we can learn about in biology are genetics (the study of human traits), zoology (the study of animals), botany (the study of plants), and ecology (the study of relationships between all living things).\n\nSomeone who studies biology is called a biologist.\n\nWhat is life?\n\nLiving things are different from things that are not alive. It is usually easy to tell what is living and what is not, but it is sometimes hard to tell, like with very small organisms.\n\nHere are some properties of living things. You might notice that some non-living things can also have some of these properties.\n\n• Living things can change and grow. However, volcanoes can also change and grow when they erupt.\n\n• Living things can move. However, the wind is moving air, and water always moves downhill.\n\n• Just like animals, even plants can move. They can grow, and sometimes move more rapidly than that, in response to things such as the sun or water. One example is that sunflowers will naturally turn during the course of the day so that they are always facing the sun. Similarly, another example is that if a plant gets tipped over, it will want to turn upwards to face the sun.\n\n• Living things can reproduce, which means that they can produce copies of themselves, over and over. This is the most important difference between living and non-living things.\n\n• In order to reproduce, living things need nutrition, which are nutrients and energy sources in order to assemble the materials needed to reproduce themselves. In this process, living things must excrete waste. Waste is material which is of no use to living things, or in some cases, material that can be harmful.\n\nAnimals, bacteria, and plants are examples of living things. Rivers, mountains, oceans, and soil are examples of non-living things, but they are often homes for living things.\n\nCars and tables are also not living things, because they cannot reproduce themselves.\n\nLevels of life\n\nLiving things can be of many different sizes. Size is very important in biology, since biologists organize the structures and groupings of living creatures according to size. A living creature is called an organism. Organisms can consist of single cells or multiple different types of cells grouped into tissues and organs.\n\nFrom smallest to largest, these are how living things are grouped:\n\nCells\n\nMost cells are only a few microns wide, and are so small that they can only be seen with a microscope. A micron is one thousandth of a millimeter.\n\nTissues\n\nTissues are groups of similar cells that are all doing similar things, like a muscle, which pulls things together.\n\nOrgans\n\nOrgans are made of lots of tissues. They all have a special function, like the heart, which pumps blood.\n\nOrgan systems\n\nOrgan systems are groups of organs which work together to do something. For example, all the organs which digest your food make up the digestive system.\n\nOrganisms\n\nAn organism is a whole living thing, like you, or a tree.\n\nPopulations\n\nA population is a group of organisms which are all the same species and live together.\n\nCommunities\n\nA community is a group of populations of different species, which live together; for example, all the fish in a lake.\n\nEcosystems\n\nAll the communities of organisms in an area, and the way they interact with non-living things like rivers or the weather in that area, form an ecosystem.\n\nBiomes\n\nA biome is a large region of Earth that has a certain climate and certain types of living things. Major biomes include tundra, forests, grasslands, and deserts.\n\nBiosphere\n\nThe biosphere is the whole network of living things on planet Earth — eight thousand miles in diameter, twenty five thousand miles around the equator.\n\nEverything in this list is made up of the things above it. For example, communities are made of many populations and populations are made up of many organisms.\n\nThe earth, our home, our biotope in space.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FIntroduction&oldid=4639441"
   },
-  "externalRecordId": "227187",
-  "pinnedRevision": "4486405",
-  "licenseAudit": {
-    "auditedAt": "2026-07-25",
-    "source": "https://en.wikibooks.org/wiki/Wikibooks:Copyrights",
-    "note": "Wikibooks text is generally CC BY-SA 4.0/GFDL; media may use separate licenses."
+  {
+   "n": 3,
+   "img": null,
+   "text": "Chapter 2: Creatures\n\nCreatures\n\nMany different creatures live on earth: plants, insects, birds, fish, bacteria, humans and many more. They have many differences and similarities.\n\nAre living beings related to each other?\n\nAccording to the theory of evolution, all living beings on earth are related to each other.\n\nWe humans are therefore related to monkeys, cows and apple trees, but also to mosquitoes and bacteria. All living organisms on earth today share common ancestors.\n\nTree of life\n\nIn 1879, the biologist Ernst Haeckel drew a family tree of living things inspired by the family trees of noble families. At the roots are the unicellular organisms, from which all higher living beings descend, with humans at the top. Scientists are aware that scientific statements can be wrong and therefore look for errors. They found errors in Haeckel's picture. So, the birds are drawn in the wrong place.\n\nModern family trees are much more complex. Humans are now on a par with other living organisms. On the left of the picture are the mammals, next to them are the birds. One of the lines denotes the humans. Extinct creatures such as dinosaurs are not shown here. Even the modern family trees are probably wrong. Viruses can transfer genes between different organisms and protozoa can exchange genes with other protozoa. There are many unanswered questions, especially in the case of unicellular organisms. There is still much to explore for future biologists.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FCreatures&oldid=4669971"
+  },
+  {
+   "n": 4,
+   "img": null,
+   "text": "Chapter 3: Science and theory of evolution\n\nScience and theory of evolution\n\nThe aim of science is to understand the world better (knowledge) and to produce new technology (innovation). Scientists develop mental models (theories) and functional models (such as an engine). Then they test these models through thought and experimentation. Appropriate models are presented to the public. Scientists change these models and test them again. For scientists, models are not the truth. They are therefore always looking for improvements. Good theories are understandable and thoroughly tested.\n\nDevelopment of the theory of evolution\n\nFor centuries, scientists have repeatedly suspected that today's creatures had common ancestors. They knew that breeders of crops and livestock can change the characteristics of living beings. So, the pumpkin growers used only the seeds of the best pumpkins for the next seed. In some regions, growers propagated red gourds, in other regions green ones. This is how different shapes came about. However, the scientists could not explain how breeding without a breeder could work.\n\nCharles Darwin recognized that natural selection is possible without a breeder. For example, if the food is encased in a thick shell, a bird must be able to crack it to survive. A thick beak makes this possible. The problems in the habitat of living beings determines the goals. A narrow-pointed beak helps to capture insects. He realized this through observations on a trip to the Galapagos Islands.\n\nEvolution as natural selection\n\nThe genes are located in the cells of living beings. The genes contain the building and operating instructions of the living being. These are made up of DNA.\n\n• Mutation DNA can be altered by naturally occurring radioactive radiation. This leads to changes in the offspring. As a result, children, such as Darwin finch chicks, have different characteristics. They are called variations.\n\n• Selection Some chicks die, others survive. Creatures that are better adapted to the environment have a better chance of surviving. Chicks with a feeding beak are more likely to survive.\n\n• Propagation The survivors can have children.\n\nEvolution as a scientific process\n\nEvolution and scientific work are based on a comparable process:\n\n• Mutation Science: Scientists modify existing models. Evolution: Radiation changes DNA.\n\n• Selection Science: Scientists test the models in experiments. Evolution: The realities of nature are a severe test for all living beings.\n\n• Propagation Science: Through a publication, other scientists learn about the model. Evolution: Living beings have children.\n\nThe theory of evolution describes a scientific knowledge and innovation process. Evolution produces innovations and insights\n\nDirection and destination\n\nA breeder strives for goals, the evolutionary process of nature does not. But the mechanism of evolution has one direction: best possible adaptation to the environment in order to survive. For example, being able to fly is very useful. Many innovations were needed before the physical and mental abilities were available for birds to fly and find their way back home after a migration.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FScience_and_theory_of_evolution&oldid=4645093"
+  },
+  {
+   "n": 5,
+   "img": null,
+   "text": "Science and truth\n\nIn philosophy, there have been arguments about truth for centuries. Since each side was convinced that they had the (absolute) truth at their disposal, an agreement was impossible. Science has solved the problem: on the one hand, science dispenses with absolute statements. All statements are preliminary and can always be improved. On the other hand, scientists have developed methods to check the quality of models. Scientific statements are not true or untrue, but of high or low quality. That doesn't mean scientists aren't confident in their theories. However, good scientists are generally willing to revise their own convictions.\n\nIs the theory of evolution a good theory?\n\n• The theory of evolution is understandable. It is clear that well-adapted creatures are more likely to survive.\n\n• The theory of evolution is logical. It is based on the laws of mathematics (statistics).\n\n• The theory of evolution is often tested. It has been verified by computer simulations, experiments and observations in nature.\n\n• The theory of evolution is helpful. It explains many properties of living things and processes in nature that would otherwise be incomprehensible.\n\nThe theory of evolution is a high-quality theory.\n\nIn particular, questions of speciation, the Cambrian Explosion and the origin of life are currently under discussion.\n\nReferences",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FScience_and_theory_of_evolution&oldid=4645093"
+  },
+  {
+   "n": 6,
+   "img": null,
+   "text": "Chapter 4: Definition of Life\n\nDefinition of Life\n\nScientists have come up with over a hundred different definitions of the term \"life\". Many definitions are similar. They usually belong to one of five categories.\n\nDefinitions\n\n• Enumeration of properties Life is a system that has a metabolism, can grow, multiply and move as well as change through mutation.\n\nDefinitions should help to avoid misunderstandings when working together. Scientists have therefore developed quality criteria for definitions.\n\nWith enumerations, a problem arises with classification if not all criteria are met. Enumerated definitions are of low quality.\n\n• Matter and Energy Life is a system of nucleic acids and polymerases that absorbs and processes substances and energy.\n\nThe definition is limited. It relates to earthly life.\n\nSome scientists suspect that there are life forms in space that use other substances.\n\n• Information Life is a system that can absorb, process and deliver information and controls itself.\n\nThe definition is wide. It does not separate biology from technology.\n\n• Themodynamics Life is an unstable system that creates and maintains order within itself.\n\nThis definition applies to other aspects of life: Living beings try to maintain order so they don't die.\n\nThat's true, but definitions are meant to be intuitive.\n\nThe definitions listed distinguish between animate and inanimate.\n\nIn the following symbiosis-based definition, there is a graded transition. Organisms are a higher life form than unicellular organisms because they rely on more symbioses.\n\n• Scientifically - philosophically Life is based on symbioses, ie on cooperation for mutual benefit. Philosophical: Life is based on the principle of love.\n\nPrinciple-based definitions are of higher quality than adhock definitions.\n\nThis is a principle-based definition: symbioses form the basis of life. But biologists have different opinions on this question.\n\nThe symbiosis definition gives life an (ethical) value, which is important for doctors and lawyers. But many biologists strictly reject the use of philosophical terms like \"love\".\n\nLife is diverse. Each of these definitions illuminates different aspects of life.\n\n== Literature ==",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FLife&oldid=4611173"
+  },
+  {
+   "n": 7,
+   "img": null,
+   "text": "Chapter 5: Origin of Life\n\nOrigin of Life\n\nAbout a billion years after the formation of the earth, there were protozoa and stromatolite. It is not known how life started. There are various theories, one of which is presented below. Living things control their internal chemistry. A main problem in the transition from chemistry to biology is self-regulation. A comparison with the market economy should clarify this.\n\n- When the warehouses in a factory are full, production is stopped. (End products inhibit chemical reactions.) In a market economy, production is regulated by supply and demand. (In chemistry, starting products and end products control the reaction.)\n\n- There is a problem with waste products in the industry. These must be disposed of. This reduces the profit. Many entrepreneurs have become rich because they came up with an idea of how to make something valuable out of the waste products. The waste product became the raw material. (The end product of one chemical reaction can become the starting product of another reaction.)\n\n* Step 1: Cycle Starting products and catalysts promote chemical reactions. After the reaction, the catalysts are released and are available for further reactions. That's why it's called a cycle. End products inhibit chemical reactions.\n\n* Step 2: Hypercycle The end product of a chemical reaction becomes the starting product in another reaction. This restarts the production of this substance.\n\nBoth cycles control and sustain each other in a symbiosis.\n\nThe metabolic processes of every cell are based on a large number of hypercycles. According to the symbiosis-based definition, hypercycles are very simple life forms based on chemistry, single-celled organisms with their enormous number of hypercycles are a significantly higher life form.\n\nLiving things need a boundary to hold their parts together. It is possible that the first living beings arose in small cavities in the rock between which chemical substances circulated. It was only much later that individual cells left the cavities and settled elsewhere. The first form of life was therefore not a single cell, but a habitat. The first biological form of life was therefore the biotope.\n\nLiving beings need to constantly take in food. This consists of chemicals and provide building material and energy. In order for life to arise, the necessary chemical substances such as sugar, fats and amino acids had to be available. Scientists have shown that for all important substances there are a number of ways in which they could have formed. A number of biologists therefore believe that there are living beings on many planets and moons in space.\n\nSpeciation\n\nAll living things live in a shared environment. They need to use certain things (called resources) from their environment, like food, water, and a place to live. These resources are limited, so when more than one organism tries to use the same resource, they end up in competition. When two living things compete for a common resource, one of them will eventually win and consume (or use) that resource. When something about a thing's body makes it better at competing for resources, we call that special feature adaptation. Since these adaptations can be passed from parents onto their children, as time goes on, these adaptations become more common within a population, or group of similar living things living together. This is called Natural Selection, or Evolution.\n\nWhen a small group of living things (a small population) gets separated from the main population that they came from (like if they move over a mountain range or a river, or if they move to a new island so that they can't easily move back) they will often find themselves in a different environment than they were in before. This new environment has different resources and different competitors, so the new population will need different features or adaptations to be a strong competitor than what they had needed before. The original population hasn't changed at all, they still need the same adaptations as before. Over time, as the new population begins to adapt to their new environment, they start to look less and less like the other population. Eventually, after thousands or even millions of years, the two populations will look so different that they can't be called the same species. We call this process speciation, which just means the formation of new species. Speciation is an unavoidable consequence and a very important part of evolution.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FOrigin_of_Life&oldid=4612796"
+  },
+  {
+   "n": 8,
+   "img": null,
+   "text": "The Earth itself was born 4 and a half billion years ago. At first, it was just a bunch of rock and water. There were no living things. But then, about 3.8 billion years ago, the first life was formed in the oceans. It was no bigger than a single cell, but that single cell was able to copy itself and form more and more cells. Over billions of years, as that one cell evolved, it became more and more complex. Eventually, about 1 billion years ago, the first living things with more than one cell were born. Many of the kinds of things that lived that long ago can't be found living in the world any more, because newer things have been better competitors and forced the older things to extinction, but we know they existed because we can find their fossils, which are traces of ancient living things buried deep in the rocks.\n\nLiterature",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FOrigin_of_Life&oldid=4612796"
+  },
+  {
+   "n": 9,
+   "img": null,
+   "text": "Chapter 6: Cells\n\nCells\n\nAll living things are made of cells. They are the components and building blocks of life.\n\nWhat is a cell? A cell is a bag of liquid that holds in the stuff of life.\n\nA cell is the smallest structural and functional unit of a living organism. The word \"cell\" comes from the Latin word cella, which means small room. If you look at living things under a microscope, you will see that they are made of small squares or balls. Robert Hooke, a biologist from England, saw these small squares in a hard material called cork using a microscope in the year 1665. They looked like rooms, and so he called them cells. He was also the first person to observe dead cells.\n\nWhat types of cells are there? There are two kinds of cells: eukaryotes, which have a large ball in them called a nucleus, and prokaryotes, which do not.\n\nMost prokaryotes are very small. Two of the six kingdoms, Bacteria and Archea, are made up of prokaryotes. All of the rest of the kingdoms – Animalia, Plantae, Fungi, and Protista – are made up of eukaryotes.\n\nEndosymbiosis Theory\n\nEvery human being is a living being. But each one is made up of a large number of tiny living things called cells. But that's not all! Smaller creatures live in every cell of our body. The larger cell nourishes the smaller cells inside, and the small cells perform important functions.\n\nWorking together for mutual benefit is called symbiosis. According to the endosymbiont theory, single-celled organisms were taken up by the large cells long ago. The mitochondria are derived from aerobic bacteria. The mitochondria gain energy from food and oxygen. The chloroplasts found in plant cells are derived from cyanobacteria. The chloroplasts gain energy from light.\n\nWhat do cells look like?\n\nCells are surrounded by a thin layer of oil called the cell membrane. It separates the inside of the cell from the outside. Some cells also have a firm box around them called a cell wall that keeps it from breaking. The water that fills a cell is called the cytoplasm. Inside a cell, knowledge is stored in something called a chromosome. It tells the cell how to work, like steps in a book.\n\nEukaryotic cells hold their chromosomes in a structure called a nucleus, which has its own oily membrane around it. Cells also have many other things with membranes called organelles, which means \"little organs\". Some organelles found in eukaryotic cells are called ribosomes, vacuoles, mitochondria, and chloroplasts.\n\nCells that do different things have different shapes. A plant leaf cell takes light and uses it to make sugar. To do this, it has green organelles called chloroplasts. To get the most light, it pushes cytoplasm in circles around a hollow bubble of water in the center of the cell called a vacuole.\n\nA human sperm cell carries its chromosomes, found in the nucleus, to an egg cell in order to make a new baby. It has a large tail called a flagella that helps it to swim. It also has many organelles called mitochondria that give it power, like how gasoline powers a car.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FCells&oldid=4643094"
+  },
+  {
+   "n": 10,
+   "img": null,
+   "text": "Types of Organelles\n\nnucleus - A ball of membrane in the middle of the cell that holds the chromosomes.\n\nchromosomes - Things that hold the knowledge of the cell.\n\nprokaryote - A cell without a nucleus.\n\neukaryote - A cell with a nucleus.\n\norganelles - Little things inside a cell.\n\ncytoplasm - The gel-like inside of a cell.\n\nmembrane - An oil bag that holds water.\n\nvacuole - An organelle full of water and waste inside a cell.\n\nmitochondria - An organelle that makes power in a cell.\n\nchloroplast - An organelle that makes sugar found in a plant or protist.\n\nflagella - A tail on a cell that makes it swim.\n\nGolgi body - An organelle which helps in secretion.\n\nribosome - An organelle which helps in synthesis of proteins.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FCells&oldid=4643094"
+  },
+  {
+   "n": 11,
+   "img": null,
+   "text": "Chapter 7: Tissues\n\nTissues\n\nOrganisms are made of tissues. Tissues are groups of cells that work together. Plant leaves have tissues that capture light and make sugar. Most animals have muscle tissues that help them move.\n\nWhen two or more tissues work together to do one thing, they make up organs.\n\nIn most Animals, there are four types of tissues:\n\n• Epithelial tissue: This forms the borders of organs, and lines cavities or surfaces.\n\n• Muscle tissue: Moves the body.\n\n• Nervous tissue: Sends signals throughout the body and forms the brain and sense organs.\n\n• Connective tissue: Holds the body together. It includes the blood, bones, and fat.\n\nIn plants, there are two types of tissues:\n\n• Meristematic tissue: This has actively dividing cells.\n\n• Permanent tissue: This type of tissue has developed cells. They do not divide.\n\nThere are also two different types of permanent tissue:\n\n• Simple permanent tissue: This type of permanent tissue has only one kind of cells. Some examples of simple permanent tissues are:\n\n• Parenchyma: They have loosely packed cells. The cells do not have a particular function.\n\n• Collenchyma: They have cells which have layers called pectin. They contain chlorophyll.\n\n• Sclerenchyma: They have dead cells. Between the cells, there are layers called lignin.\n\n• Complex permanent tissue: This type of permanent tissue contains different kinds of cells. Some examples of complex permanent tissues are:\n\n• Xylem: This type of tissue contains mainly dead cells. They help to move water from the roots to leaves.\n\n• Phloem: This type of tissue contains mainly living cells. They help moving food materials from leaves to other parts.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FTissues&oldid=4645151"
+  },
+  {
+   "n": 12,
+   "img": null,
+   "text": "Chapter 8: Organs\n\nOrgans\n\nMany living things have organs. Your heart, brain, lungs, liver, and kidneys are all examples of organs.\n\nOrgans are made up of two or more tissues.\n\nAll organs have something that they do to keep you healthy. For example, the heart pumps blood, and the lungs give you air.\n\nOrgans work together in groups called organ systems.\n\nCambrian explosion and organ formation\n\nThe earth formed about 4.5 billion years ago. One billion years later, at the latest, there were unicellular organisms. Complex single-celled organisms, called eukaryotes, arose about 2 billion years ago. The first multicellular organisms, such as filamentous algae, jellyfish and worms, arose 1-2 billion years ago.\n\nAround 540 million years ago, animals with complex organs such as hearts and eyes emerged. Just as the economy and way of life of people fundamentally changed in the industrial revolution in a short historical time, all animal tribes that exist today have developed in a geologically short time. Biologists speak of the Cambrian explosion. The industrial revolution was triggered by basic innovations such as the steam engine. The Cambrian explosion was also probably triggered by basic innovations that made organ formation possible. The prerequisite is that cells specialize and then migrate to the right place.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FOrgans&oldid=4341278"
+  },
+  {
+   "n": 13,
+   "img": null,
+   "text": "Chapter 9: Systems\n\nOrgan systems\n\nTwo or more organs that work together make up an organ system.\n\nOrgan systems are found in all different kinds of living things.\n\nSome of the organ systems found in humans include:\n\n• Circulatory system\n\n• Respiratory system\n\n• Digestive system\n\n• Endocrine system\n\n• Reproductive system\n\n• Urinary system\n\n• Immune system\n\n• Muscular system\n\n• Skeletal system\n\n• Integumentary system\n\n• Nervous system",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FSystems&oldid=4309893"
+  },
+  {
+   "n": 14,
+   "img": null,
+   "text": "Chapter 10: Circulatory System\n\nThe Circulatory System\n\nThe circulatory system moves blood around your body. This blood carries nutrients and oxygen and gives it to all of the cells in the body. It also carries signals called hormones that help the body work together.\n\nThe major organ of the circulatory system is the heart, which pumps the blood. Blood goes away from the heart in tubes called arteries and comes back to the heart in tubes called veins. The smallest tubes are called capillaries.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FSystems%2FCirculatory_System&oldid=4309894"
+  },
+  {
+   "n": 15,
+   "img": null,
+   "text": "Chapter 11: Respiratory System\n\nThe Respiratory System\n\nThe respiratory system is how air gets into our bodies. We breathe in and out with our lungs. The air we breathe in has something called oxygen that our cells need to work. The cells take in the oxygen and make an element called carbon dioxide, which we then breathe out.\n\nThe respiratory system works together with the circulatory system to make sure that oxygen gets to each cell of the body.\n\nSome parts of the respiratory system are the nose, pharynx, larynx, trachea, bronchi, bronchioles, and alveoli. Here is how they all work together:\n\n• Air comes in through the nostrils and mouth.\n\n• Dust is removed by the hair in the nose.\n\n• Air goes through the pharynx (which is found in the back of the mouth), through the larynx or the voice box, and down the trachea (windpipe).\n\n• The trachea splits into two major bronchi, one for each lung.\n\n• This further splits into smaller bronchi, then into smaller tubes called bronchioles which lead into the membranous organ called alveoli.\n\n• This is where the oxygen goes into the blood and carbon dioxide comes out.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FSystems%2FRespiratory_System&oldid=4309895"
+  },
+  {
+   "n": 16,
+   "img": null,
+   "text": "Chapter 12: Digestive System\n\nThe Digestive System\n\nThe digestive system is how food is processed by our bodies. Food comes in through our mouth, which is broken down in our stomach. From there, the body takes the food in through the intestines, where all the nutrients are absorbed. Then the waste goes out through the anus.\n\nThe digestive system is made up of many organs. Here are some of the organs and their functions:\n\nEsophagus - Pushes food down into the stomach.\n\nStomach - Breaks down complex sugars with acid.\n\nLiver - Makes a liquid called bile that breaks down fat.\n\nGallbladder - Stores the bile and adds it when needed to the small intestine.\n\nPancreas - Makes chemicals that break down food.\n\nSmall intestine - Absorbs food for body.\n\nLarge intestine - Absorbs water and salt.\n\nRectum - Stores waste before it leaves the body through the anus.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FSystems%2FDigestive_System&oldid=4341279"
+  },
+  {
+   "n": 17,
+   "img": null,
+   "text": "Chapter 13: Endocrine System\n\nThe Endocrine System\n\nAs we read before, the human body is made of many, many cells. To make all these cells work together, the body sends signals through the blood called hormones that tell the cells in the body what to do. The Endocrine System is the organ system made of the organs that make hormones.\n\nSome of the organs in the endocrine system are:\n\n1. Pineal gland\n\n2. Pituitary gland\n\n3. Thyroid gland\n\n4. Thymus\n\n5. Adrenal gland\n\n6. Pancreas\n\n7. Ovary\n\n8. Testis",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FSystems%2FEndocrine_System&oldid=4309897"
+  },
+  {
+   "n": 18,
+   "img": null,
+   "text": "Chapter 14: Reproductive System\n\nHow are babies made?\n\nIn humans and many other living things, there are two sexes: men and women. Babies are made when a cell called a sperm (produced by men) comes together with an egg cell or ovum (produced by women) in a process called fertilization. When the cells combine, they form a new cell, called a zygote (zy rhymes with eye; gote sounds like goat) which has all it needs to make a new man or woman. The zygote will make a baby like his mother and father.\n\nWhere do babies come from?\n\nBabies come from their mother. To make a baby, the father must put his sperm into the mother's body. This is called having sex. The man puts his penis into the woman's vagina and the sperm cells swim into the mother's body.\n\nFertilization happens in the mother. The new zygote grows into a ball called a morula which will stick to the mother's womb. This ball grows into a blastula which later develops into a baby.\n\nNine months after fertilization, a new baby will come out of the mother's vagina in a process called childbirth.\n\nVocabulary words\n\nwomb - The place in a body where a baby grows.\n\nzygote - The one cell made from a sperm cell and an egg cell that will grow into a person.\n\nsperm - A sex cell made by a man.\n\negg - A sex cell made by a woman.\n\nfertilization - When sperm and egg get together and make a zygote.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FSystems%2FReproductive_System&oldid=4309898"
+  },
+  {
+   "n": 19,
+   "img": null,
+   "text": "Chapter 15: Urinary System\n\nThe Urinary System\n\nThe urinary system takes harmful things out of the blood and washes it out of the body. This liquid waste is called urine. Without the urinary system, bad chemicals would remain in the blood and cause serious damage to the body. The kidneys are organs in the urinary system that filter the blood and remove these chemicals. Urine is stored in a bag called the bladder and it leaves the body through a tube called the urethra.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FSystems%2FUrinary_System&oldid=4309899"
+  },
+  {
+   "n": 20,
+   "img": null,
+   "text": "Chapter 16: Immune System\n\nImmune System\n\nThe immune system protects our bodies from disease. Cells called white blood cells found in our blood are able to kill bad things such as bacteria and viruses.\n\nThere are many different types of white blood cells. Some of them make things called antibodies that stick to things that enter our bodies, making them easy to find. Other white blood cells get rid of bacteria and stop viruses like the flu. When our immune system does not work well, we are vulnerable to diseases caused by bacteria and viruses.\n\nProblems with the immune system include allergies; when someone has allergies, their white blood cells attack things that are not harmful to the body. When someone sneezes or their eyes water because of pollen or cat dander, it is because of the immune system's reaction to those things.\n\nAIDS (Acquired Immunodeficiency Syndrome) is a disease caused by a virus that kills some white blood cells, which hurts the immune system and leaves our bodies vulnerable to bacteria or viruses.\n\nCovid-19 is a virus that attacks humans. Some people have damaged immune systems after being infected with the virus.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FSystems%2FImmune_System&oldid=4341280"
+  },
+  {
+   "n": 21,
+   "img": null,
+   "text": "Chapter 17: Muscular System\n\nMuscular system\n\nThe muscles of the body are what make the body move. They are made of muscle tissues.\n\nAll of the muscles of the body together make up the muscular system.\n\nSignals from the nervous system tell the muscles when to move. The muscles are attached to the skeleton which holds them up.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FSystems%2FMuscular_System&oldid=4309901"
+  },
+  {
+   "n": 22,
+   "img": null,
+   "text": "Chapter 18: Skeletal System\n\nThe Skeletal System\n\nThe Skeletal System is made of all of the bones in the body. It protects the reproductive organs, and vital organs like the heart, lungs, and brain, and is a place for muscles to attach. Bones are a very important part of the human body. Without them, we would simply collapse, and be very unstable. They support all of our tissue and muscles, and they are very difficult to break.\n\nThe inside of the bones is called the bone marrow. This is where most blood cells are made.\n\nHumans are born with about 300 bones. During childhood, some of these bones fuse together, so that an adult human has a little more than 200 bones.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FSystems%2FSkeletal_System&oldid=4309902"
+  },
+  {
+   "n": 23,
+   "img": null,
+   "text": "Chapter 19: Integumentary System\n\nThe Integumentary System\n\nThe Integumentary System is the system of the body made up of the skin, the nails, and the hair.\n\nSkin keeps you cool by sweating. It also protects you by keeping things out of your body. The hair on your body keeps you warm. Skin also holds nerves that we use to touch and hold and kiss. Your nails help you pick up things. The skin is the largest organ of the human body.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FSystems%2FIntegumentary_System&oldid=4309903"
+  },
+  {
+   "n": 24,
+   "img": null,
+   "text": "Chapter 20: Nervous System\n\nThe Nervous System\n\nThe nervous system helps you sense the world around you. It includes the brain and the nerves as well as the senses.\n\nThe nervous system can sense changes inside and outside the body through specialized cells called receptors. This information, in the form of small electric currents, is analyzed and responses are generated in the nervous system. These responses, again in the form of small electric currents, are conveyed to the appropriate organs such as muscles or glands, at a great speed.\n\nThe Senses\n\nYour five senses are: smell (with your nose), taste (with your tongue), touch (with your fingers, and so on), sight (with your eyes), and hearing (with your ears).\n\nIf human beings couldn't smell, they wouldn't know if their food had a bad odor. If they couldn't taste either, they might like to eat everything, or, also bad in a different way, they might not like to eat anything. If they couldn't see, it would be harder for them to find their way around and avoid danger. And if they couldn't hear, they could not communicate with each other as easily.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FSystems%2FNervous_System&oldid=4309904"
+  },
+  {
+   "n": 25,
+   "img": null,
+   "text": "Chapter 21: Kingdoms\n\nKingdoms\n\nWhen we look at living things we divide them up into groups and give the groups names. This is called classification.\n\nLiving things are classified into groups of different sizes. The biggest groups contain almost everything. The smallest groups have only a few types of living things in them.\n\nThe groups are, from large to small:\n\nDomain\n\nKingdom\n\nPhylum\n\nClass\n\nOrder\n\nFamily\n\nGenus\n\nSpecies\n\nThe domains are Bacteria, Archaea, and Eukarya, but most people still find it easiest to divide things by kingdom.\n\nThe five kingdoms are:\n\nArchaea\n\nBacteria\n\nProtista\n\nAnimalia (Animals)\n\nPlantae (Plants)\n\nFungi (Funguses and mushrooms)",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FKingdoms&oldid=4417515"
+  },
+  {
+   "n": 26,
+   "img": null,
+   "text": "Chapter 22: Archaea\n\nArchaea\n\nArchaea (Archaeon if there's only one) are a kingdom of creatures made up of single cells. They have been on Earth for a long, long time - longer than plants, animals, or protists. Their name means \"old\" in Ancient Greek. They used to be grouped in with bacteria and called \"archaeabacteria\", but they were later put into their own kingdom because they're so different.\n\nLike bacteria, archaea are tiny, microscopic creatures, far too small to be seen with just your eyes. They also have no nucleus, like bacteria as well. Unlike bacteria, however, archaea can live in super hot and super cold climates, and also can't give you any nasty diseases.\n\nArchaea can live inside of animals - some even inside of humans. Don't worry though, they can't hurt you. Many archaea live inside your intestines, feeding on matter your body can't process. Sometimes, this can even help with digestion! Some other animals use archaea inside them in other ways, too; for example, archaea living inside of termites help them process the wood they chew through.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FKingdoms%2FArchaea&oldid=4378131"
+  },
+  {
+   "n": 27,
+   "img": null,
+   "text": "Chapter 23: Bacteria\n\nBacteria\n\nBacteria are single-celled creatures with no nucleus. They are very small. They grow all over the Earth, in the ground, in the water, and even in our bodies. Since they can be found almost everywhere on this planet, from saline areas to hot springs to human colon, they are called omnipresent.\n\nSome bacteria can cause diseases, but most do good things like break down waste and make oxygen, fix nitrogen so that plants can absorb it and synthesise their own food.\n\nHarmful bacteria are called gram positive bacteria.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FKingdoms%2FBacteria&oldid=4417200"
+  },
+  {
+   "n": 28,
+   "img": null,
+   "text": "Chapter 24: Protists\n\nProtists\n\nMost protists are made of single cells. They are bigger than archaea and bacteria, and protist cells have a nucleus.\n\nThere are many different kinds of protist cells. Most live in the water, but some live in the soil or in animals. Some protists can cause diseases.\n\nGreen algae is in the kingdom Protista. These can be small single cells or very large with many cells. Sea weed is algae and is in the kingdom Protista.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FKingdoms%2FProtists&oldid=4418634"
+  },
+  {
+   "n": 29,
+   "img": null,
+   "text": "Chapter 25: Fungi\n\nFungi\n\nFungi are mostly made of many cells. Fungi made of single cells are called yeasts. They are also part of a group of living things called 'Eukaryotes', just like animals and plants. We're closer to mushrooms and yeasts than you think!\n\nLots of people, when they see fungi, think of mushrooms, however there are lots of different types of fungi, not just mushrooms and toadstools.\n\nFungi are very important because they break down waste. The leaves on the bottom of a forest would get higher and higher if fungi were not there to eat it.\n\nFungi are also important producers of food for humans. Also, yeasts are used to make wine, beer, and bread. Some fungi are bad for our food, however, such as mould.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FKingdoms%2FFungi&oldid=4309909"
+  },
+  {
+   "n": 30,
+   "img": null,
+   "text": "Chapter 26: Plants\n\nPlants\n\nPlants are made of many cells. Plants are usually green. Plants make their food from the sun. They use the light, carbon dioxide, and water to make glucose (sugar). Animals, fungi, some bacteria, and some protists eat plants for food.\n\nPlants make oxygen which humans breathe, and they take in carbon-dioxide which humans exhale (that is, breathe out). Plants make their food from the sun by photosynthesis. They also provide shade. We make our houses from plants and make clothes from plants. Most foods that we eat are plants. Without plants, animals could not survive.\n\nWhat is photosynthesis?\n\nPhotosynthesis is making sugar using the energy of light.\n\nWhy are plants green?\n\nPlants are green because they have green Chloroplasts.\n\nBut why are Chloroplasts green? Chloroplasts are green because they contain the green pigment chlorophyll in their thylakoid membranes. Chlorophyll is a pigment that absorbs red and blue light.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FKingdoms%2FPlants&oldid=4309910"
+  },
+  {
+   "n": 31,
+   "img": null,
+   "text": "Chapter 27: Animals\n\nAnimals\n\nAnimals are made of many cells. They eat things and digest them inside. Most animals can move. Only animals have brains (though not even all animals do; jellyfish, for example, do not have brains).\n\nAnimals are found all over the earth. They dig in the ground, swim in the oceans, and fly in the sky.\n\nHumans are a type of animal. So are dogs, cats, cows, horses, frogs, fish, and so on and on.\n\nAnimals can be divided into two main groups, vertebrates and invertebrates. Vertebrates can be further divided into mammals, fish, birds, reptiles, and amphibians. Invertebrates can be divided into arthropods (like insects, spiders, and crabs), mollusks, sponges, several different kinds of worms, jellyfish — and quite a few other subgroups. There are at least thirty kinds of invertebrates, compared to the five kinds of vertebrates. Vertebrates have a backbone, while invertebrates do not.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FKingdoms%2FAnimals&oldid=4573232"
+  },
+  {
+   "n": 32,
+   "img": null,
+   "text": "Chapter 28: Viruses\n\nViruses\n\nViruses are much smaller than other living things like bacteria, so small that it would take around one hundred viruses laid end to end just to make the length of a bacterium! Viruses are not really alive. They fall in the line between living things and non-living things. They do not do all of the things that living things do. They can only make more copies of themselves when they are inside living cells.\n\nViruses often kill cells, and also make you ill. Lots of diseases are caused by viruses, the most famous ones are the viruses that cause the flu, colds, and COVID-19.",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FViruses&oldid=4610275"
+  },
+  {
+   "n": 33,
+   "img": null,
+   "text": "Chapter 29: Conclusion\n\nThe End\n\nBiology is the study of Life. Life is all around us.\n\nIt is good to learn about living things.\n\nKnow Life and know the world!\n\nKnow Life and know yourself!",
+   "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Wikijunior%3ABiology%2FConclusion&oldid=4309913"
   }
+ ],
+ "stats": {
+  "pages": 33,
+  "words": 6689
+ }
 }

@@ -25,14 +25,16 @@ beforeAll(() => {
   delete window.AlloDictionary;
   const hostSource = readFileSync(process.env.ALLO_LOOKUP_HOST_CANDIDATE || 'host_handlers_source.jsx', 'utf8');
   const imageStart = hostSource.indexOf('const handleFetchWordImage = async (word) => {'), imageEnd = hostSource.indexOf('const _legacyResolveReadAloudAudio =', imageStart);
-  if (imageStart < 0 || imageEnd < 0) throw Error('Image handler extraction failed');
-  createImageHandler = new Function('__d', hostSource.slice(imageStart, imageEnd) + '\nreturn handleFetchWordImage;');
+  // 7a763f7390: the handler awaits ensureSymbolBank (offline pictures first), defined just above it.
+  const bankStart = hostSource.indexOf('const ensureSymbolBank = async () => {'), bankEnd = hostSource.indexOf('const _SYMBOL_PREP_STOPWORDS', bankStart);
+  if (imageStart < 0 || imageEnd < 0 || bankStart < 0 || bankEnd < 0) throw Error('Image handler extraction failed');
+  createImageHandler = new Function('__d', hostSource.slice(bankStart, bankEnd) + hostSource.slice(imageStart, imageEnd) + '\nreturn handleFetchWordImage;');
   loadAlloModule(process.env.ALLO_VIEW_CANDIDATE || 'view_simplified_module.js'); View = window.AlloModules.SimplifiedView;
 });
 afterEach(() => {
   if (root) act(() => root.unmount()); root = null; host?.remove(); host = null;
   window.getSelection().removeAllRanges(); delete window.AlloDictionary; delete window.__alloStudentAiDisabled; delete window.callGemini;
-  delete window.AlloFlowConfig;
+  delete window.AlloFlowConfig; delete window.__alloAllowStudentAiImages;
   delete window.__alloTtsCacheOwnsUrl;
   localStorage.removeItem('allo_dict_bank');
   vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers();
@@ -346,6 +348,7 @@ describe('lookup popup adapter integrated with the real engine', () => {
   });
 });
 
+// 7a763f7390: new AI pictures are off for students unless the host opts in.
 describe('lookup recovery messages and picture retry', () => {
   it.each(['id', 'data', 'compare'])('aborts pending lookup when the reader changes %s', async field => {
     const f = mount(); await click(word('English'));
@@ -409,7 +412,7 @@ describe('lookup recovery messages and picture retry', () => {
     expect(host.textContent).not.toContain('AI word help took too long.');
   });
   it('retries a failed picture without reselection and retains focus through loading and completion', async () => {
-    const handleFetchWordImage = vi.fn(), f = mount({ handleFetchWordImage }); await click(word('English'));
+    window.__alloAllowStudentAiImages = true; const handleFetchWordImage = vi.fn(), f = mount({ handleFetchWordImage }); await click(word('English'));
     await act(async () => f.requests[0].resolve('The edge of a river.'));
     const button = host.querySelector('[data-lookup-picture-retry]'); button.focus();
     await click(button); expect(handleFetchWordImage).toHaveBeenLastCalledWith('bank');
@@ -427,7 +430,7 @@ describe('lookup recovery messages and picture retry', () => {
     expect(host.querySelector('[data-lookup-picture]')).toBeNull();
   });
   it('keeps picture retry available after another failure without changing useful word help', async () => {
-    const handleFetchWordImage = vi.fn(), f = mount({ handleFetchWordImage }); await click(word('English'));
+    window.__alloAllowStudentAiImages = true; const handleFetchWordImage = vi.fn(), f = mount({ handleFetchWordImage }); await click(word('English'));
     await act(async () => { f.requests[0].resolve('The edge of a river.'); f.dictionary.resolve(dictionaryEntry); });
     await act(async () => f.state.setDefinitionData(prev => ({ ...prev, imageError: true })));
     const button = host.querySelector('[data-lookup-picture-retry]'); await click(button);
@@ -438,7 +441,7 @@ describe('lookup recovery messages and picture retry', () => {
     expect(f.callGemini).toHaveBeenCalledTimes(1);
   });
   it.each([false, true])('disables new pictures while preserving existing picture=%s when AI is turned off', async ready => {
-    const handleFetchWordImage = vi.fn(), f = mount({ handleFetchWordImage }); await click(word('English'));
+    window.__alloAllowStudentAiImages = true; const handleFetchWordImage = vi.fn(), f = mount({ handleFetchWordImage }); await click(word('English'));
     await act(async () => f.requests[0].resolve('The edge of a river.'));
     if (ready) await act(async () => f.state.setDefinitionData(prev => ({ ...prev, imageUrl: 'https://example.test/bank.png' })));
     window.__alloStudentAiDisabled = true; f.rerender({ studentAiFeaturesHidden: true });
@@ -540,7 +543,7 @@ function audioPlayers(play) {
 
 describe('picture recovery through the real host and engine', () => {
   it('shows a timeout and retries without losing explanation, dictionary, or keyboard focus', async () => {
-    vi.useFakeTimers(); const f = mount({ useRealImageHandler: true }); await click(word('English'));
+    window.__alloAllowStudentAiImages = true; vi.useFakeTimers(); const f = mount({ useRealImageHandler: true }); await click(word('English'));
     await act(async () => { f.requests[0].resolve('The edge of a river.'); f.dictionary.resolve(dictionaryEntry); });
     await act(async () => vi.advanceTimersByTimeAsync(0));
     const button = host.querySelector('[data-lookup-picture-retry]'); button.focus(); await click(button);
@@ -553,7 +556,7 @@ describe('picture recovery through the real host and engine', () => {
     expect(host.querySelector('[data-lookup-picture] img').getAttribute('src')).toBe('ready.png'); expect(document.activeElement).toBe(button); expect(button.textContent).toBe('Picture ready');
   });
   it.each(['button', 'escape', 'navigation', 'new pane', 'unmount'])('aborts picture generation after %s and never commits a late result', async action => {
-    vi.useFakeTimers(); const f = mount({ useRealImageHandler: true }); await click(word('English'));
+    window.__alloAllowStudentAiImages = true; vi.useFakeTimers(); const f = mount({ useRealImageHandler: true }); await click(word('English'));
     await act(async () => { f.requests[0].resolve('The edge of a river.'); f.dictionary.resolve(dictionaryEntry); });
     await click(host.querySelector('[data-lookup-picture-retry]'));
     const signal = f.callImagen.mock.calls[0][3].signal, dialog = host.querySelector('[aria-labelledby*="simplified-definition-title"]');

@@ -78,7 +78,7 @@ const CALC_BC_ITEMS_U6_U8 = [
     answer: '`int_1^3 x^2 dx = 26 / 3`.',
     distractors: [
       '`int_0^2 x^2 dx = 8 / 3`.',
-      '`int_1^3 x^2 dx = 27 / 3` (`9`).',
+      '`int_1^3 x^2 dx = 27 / 3`.',
       '`int_0^1 (1 + 2x)^2 dx = 13 / 3`.',
     ],
     rationale: 'Matching `x_k = 1 + (2/n)k` with `dx = 2/n` maps `k = 0 -> x = 1` and `k = n -> x = 3`, giving `int_1^3 x^2 dx = [x^3 / 3]_1^3 = (27 - 1) / 3 = 26 / 3`.',
@@ -195,11 +195,11 @@ const CALC_BC_ITEMS_U6_U8 = [
     difficulty: 'foundational',
     cognitiveProcess: 'apply',
     prompt: 'If `f-prime(x)` is continuous on `[1, 4]` with `f(1) = 7` and `int_1^4 f-prime(x) dx = -11`, what is `f(4)`?',
-    answer: 'Negative value `-4` (`7 + (-11)`).',
+    answer: 'Negative value `-4`.',
     distractors: [
-      'Positive value `18` (`7 - (-11)`).',
-      'Negative value `-18` (`-11 - 7`).',
-      'Negative value `-11` (ignoring initial `f(1)`).',
+      'Positive value `18`.',
+      'Negative value `-18`.',
+      'Negative value `-11`.',
     ],
     rationale: 'By the Fundamental Theorem of Calculus (Net Change), `f(4) - f(1) = int_1^4 f-prime(x) dx = -11`, so `f(4) = 7 + (-11) = -4`.',
     wrongReasons: [
@@ -500,9 +500,9 @@ const CALC_BC_ITEMS_U6_U8 = [
     prompt: 'Using proper limit notation, evaluate the Type I improper integral `int_1^inf 1 / x^3 dx`.',
     answer: 'Converges to `1 / 2` (`lim_{b -> inf} (-1 / (2b^2) + 1 / 2)`).',
     distractors: [
-      'Converges to `1` (omitting the denominator `2` in `-1 / (2x^2)`).',
+      'Converges to `1`.',
       'Diverges to `+inf` because the integration interval is unbounded.',
-      'Converges to `-1 / 2` (forgetting to subtract at lower limit `1`).',
+      'Converges to `-1 / 2`.',
     ],
     rationale: 'Rewriting `lim_{b -> inf} [-1 / (2x^2)]_1^b = lim_{b -> inf} (-1 / (2b^2) + 1 / 2) = 0 + 1 / 2 = 1 / 2`, confirming convergence (`p = 3 > 1`).',
     wrongReasons: [
@@ -1206,11 +1206,11 @@ const CALC_BC_ITEMS_U6_U8 = [
     difficulty: 'foundational',
     cognitiveProcess: 'apply',
     prompt: 'Compute the exact area of the finite region enclosed between the parabola `y = 4 - x^2` and the line `y = x + 2`.',
-    answer: 'Exact area `9 / 2` (`4.5`).',
+    answer: 'Exact area `9 / 2`.',
     distractors: [
-      'Exact area `9 / 4` (`2.25`).',
-      'Exact area `15 / 2` (`7.5`).',
-      'Exact area `3 / 2` (`1.5`).',
+      'Exact area `9 / 4`.',
+      'Exact area `15 / 2`.',
+      'Exact area `3 / 2`.',
     ],
     rationale: 'Intersections solve `4 - x^2 = x + 2 -> (x + 2)(x - 1) = 0 -> x = -2, 1`. On `[-2, 1]`, parabola sits above line: `int_(-2)^1 (2 - x - x^2) dx = [2x - x^2/2 - x^3/3]_(-2)^1 = 7/6 - (-10/3) = 9 / 2`.',
     wrongReasons: [
@@ -1467,10 +1467,10 @@ const CALC_BC_ITEMS_U6_U8 = [
     difficulty: 'moderate',
     cognitiveProcess: 'apply',
     prompt: 'Compute the exact arc length of the catenary `y = cosh(x) = (e^x + e^(-x)) / 2` over `[0, ln(2)]`.',
-    answer: 'Exact arc length `3 / 4` (`0.75`).',
+    answer: 'Exact arc length `3 / 4`.',
     distractors: [
-      'Exact arc length `5 / 4` (`1.25`).',
-      'Exact arc length `1 / 4` (`0.25`).',
+      'Exact arc length `5 / 4`.',
+      'Exact arc length `1 / 4`.',
       'Exact arc length `ln(2)`.',
     ],
     rationale: 'Since `dy/dx = sinh(x)` and `1 + sinh^2(x) = cosh^2(x)`, `L = int_0^(ln 2) cosh(x) dx = [sinh(x)]_0^(ln 2) = (2 - 1/2) / 2 - 0 = 3 / 4`.',
@@ -1527,11 +1527,11 @@ const CALC_BC_ITEMS_U6_U8 = [
     difficulty: 'moderate',
     cognitiveProcess: 'apply',
     prompt: 'A curve `y = f(x)` has arc length `L = int_0^2 sqrt(1 + 9x^4) dx`. Which original function `f(x)` with `f(0) = 5` produces this arc-length integral?',
-    answer: '`f(x) = x^3 + 5` (since `(3x^2)^2 = 9x^4`).',
+    answer: '`f(x) = x^3 + 5`.',
     distractors: [
-      '`f(x) = 3x^2 + 5` (forgetting to integrate `f-prime`).',
-      '`f(x) = 9x^5 / 5 + 5` (integrating `9x^4` without taking square root).',
-      '`f(x) = 3x^3 + 5` (leaving factor `3` uncancelled).',
+      '`f(x) = 3x^2 + 5`.',
+      '`f(x) = 9x^5 / 5 + 5`.',
+      '`f(x) = 3x^3 + 5`.',
     ],
     rationale: 'Matching `(f-prime(x))^2 = 9x^4` gives `f-prime(x) = +-3x^2`; antidifferentiating `+3x^2` with `f(0) = 5` recovers `f(x) = x^3 + 5`.',
     wrongReasons: [

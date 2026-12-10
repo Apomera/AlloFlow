@@ -113,7 +113,8 @@ describe('Wave 56: IEP & Family Conference .docx Export Options on packets-resul
     expect(pageEl.value).toBe('letter');
 
     // 2026-12-01 Wave 69: unified 10-language family summary selector (added so, ht, sw, fa).
-    expect([...langEl.options].map((o) => o.value)).toEqual(['', 'es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa']);
+    // 2026-12-09: + Lingala, Kinyarwanda, Kirundi, Pashto (their family-summary text is in every table now).
+    expect([...langEl.options].map((o) => o.value)).toEqual(['', 'es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps']);
     expect(langEl.value).toBe('');
 
     // Positioned above #export-docx and #export-student-docx

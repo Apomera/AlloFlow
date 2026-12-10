@@ -507,14 +507,21 @@ describe('Prepared help lifecycle regressions', () => {
   it('retains an open card across unchanged read-aloud updates without revalidating supports', () => {
     const view = mount(itemWithHelp('The heron rests.', 'heron'));
     click(words('heron')[0]);
-    const popup = card(), validation = vi.spyOn(contract, 'validateAdaptedReadingSupports');
-    const listen = popup.querySelector('[data-word-help-card-listen]');
-    act(() => listen.focus());
-    // Settle the hook's dependency on the spied function, then measure stable frames.
-    view.update({ playbackState: { currentIdx: 0 } }); validation.mockClear();
-    view.update({ playbackState: { currentIdx: 1 } }); view.update({ playbackState: { currentIdx: 2 } });
-    expect(card()).toBe(popup); expect(validation).not.toHaveBeenCalled();
-    expect(document.activeElement).toBe(listen);
+    // 6f07776b4d: the InstructionalContext API is frozen, so spy on an unfrozen copy installed where the view reads it.
+    const spied = { ...contract };
+    window.AlloModules.InstructionalContext = spied;
+    try {
+      const popup = card(), validation = vi.spyOn(spied, 'validateAdaptedReadingSupports');
+      const listen = popup.querySelector('[data-word-help-card-listen]');
+      act(() => listen.focus());
+      // Settle the hook's dependency on the spied function, then measure stable frames.
+      view.update({ playbackState: { currentIdx: 0 } }); validation.mockClear();
+      view.update({ playbackState: { currentIdx: 1 } }); view.update({ playbackState: { currentIdx: 2 } });
+      expect(card()).toBe(popup); expect(validation).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(listen);
+    } finally {
+      window.AlloModules.InstructionalContext = contract;
+    }
   });
 
   it.each(['replacement', 'in-place'])('does not expose the old card during a render that hides supports by %s', change => {

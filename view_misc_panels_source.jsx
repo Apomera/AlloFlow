@@ -230,6 +230,7 @@ function _ensureMiscPanelsA11yCss() {
     HC + ' ' + R + ' .allo-tour-controls{background-color:#000000!important;color:#ffffff!important}' +
     HC + ' ' + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,output,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]:not([role="img"]){background-color:#000000!important;background-image:none!important;color:#ffffff!important;border-color:#ffff00!important}' +
     HC + ' ' + R + ' :where(h1,h2,h3,h4,h5,h6,p,li,dt,dd,td,th,label,legend,summary,span,strong,em,small,code,kbd,output,div):not([role="img"]){color:#ffffff!important}' +
+    HC + ' ' + R + ' strong[class~="bg-yellow-400"]{background-color:#ffff00!important;color:#000000!important}' +
     HC + ' ' + R + ' a{color:#ffff00!important;text-decoration:underline!important}' +
     HC + ' ' + R + ' button{background-color:#000000!important;background-image:none!important;color:#ffff00!important;border:2px solid #ffff00!important}' +
     HC + ' ' + R + ' button *{color:#ffff00!important}' +
@@ -4927,7 +4928,7 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                                 data-help-ignore="true"
                                 aria-label={!canGoForward ? (t('common.finish') || 'Finish') : (t('common.next') || 'Next')}
                                 onClick={handleNextTourStep}
-                                className={`min-h-11 px-3 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${isContrast ? 'bg-yellow-400 text-black hover:bg-yellow-300 focus-visible:ring-yellow-300' : isDark ? 'bg-indigo-500 hover:bg-indigo-400 text-white focus-visible:ring-indigo-300' : 'bg-indigo-700 hover:bg-indigo-800 text-white focus-visible:ring-indigo-700'}`}
+                                className={`min-h-11 px-3 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${isContrast ? 'bg-yellow-400 text-black hover:bg-yellow-300 focus-visible:ring-yellow-300' : isDark ? 'bg-indigo-600 hover:bg-indigo-700 text-white focus-visible:ring-indigo-300' : 'bg-indigo-700 hover:bg-indigo-800 text-white focus-visible:ring-indigo-700'}`}
                             >
                                 {!canGoForward ? (t('common.finish') || 'Finish') : (t('common.next') || 'Next')}
                             </button>
@@ -5046,7 +5047,7 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                                     const dotCls = isContrast
                                         ? (isCur ? 'border-yellow-400 bg-yellow-400 text-black' : 'border-yellow-400/70 bg-black text-yellow-300 hover:bg-yellow-400/15')
                                         : isDark
-                                            ? (isCur ? 'border-indigo-400 bg-indigo-500 text-white' : 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white')
+                                            ? (isCur ? 'border-indigo-400 bg-indigo-600 text-white' : 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white')
                                             : (isCur ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-50 hover:text-indigo-800');
                                     return (
                                         <button
@@ -5082,7 +5083,7 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                                             const pillClass = isContrast
                                                 ? (isCurrentSection ? 'border-yellow-400 bg-yellow-400 text-black' : 'border-yellow-400/70 bg-black text-yellow-300 hover:bg-yellow-400/15')
                                                 : isDark
-                                                    ? (isCurrentSection ? 'border-indigo-400 bg-indigo-500 text-white' : 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white')
+                                                    ? (isCurrentSection ? 'border-indigo-400 bg-indigo-600 text-white' : 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white')
                                                     : (isCurrentSection ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-50 hover:text-indigo-800');
                                             return (
                                                 <button
@@ -5128,7 +5129,7 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                                               isContrast
                                                 ? (tourNavigator.activeSection ? 'border-yellow-400 bg-yellow-400 text-black focus-visible:ring-yellow-300' : 'border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400/15 focus-visible:ring-yellow-300')
                                                 : isDark
-                                                  ? (tourNavigator.activeSection ? 'border-indigo-400 bg-indigo-500 text-white focus-visible:ring-indigo-300' : 'border-slate-600 bg-slate-800 text-indigo-200 hover:bg-slate-700 focus-visible:ring-indigo-300')
+                                                  ? (tourNavigator.activeSection ? 'border-indigo-400 bg-indigo-600 text-white focus-visible:ring-indigo-300' : 'border-slate-600 bg-slate-800 text-indigo-200 hover:bg-slate-700 focus-visible:ring-indigo-300')
                                                   : (tourNavigator.activeSection ? 'border-indigo-700 bg-indigo-700 text-white focus-visible:ring-indigo-700' : 'border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50 focus-visible:ring-indigo-700')
                                             }`}
                                         >
@@ -5144,7 +5145,7 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                                               isContrast
                                                 ? (showTourIndex ? 'border-yellow-400 bg-yellow-400 text-black focus-visible:ring-yellow-300' : 'border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400/15 focus-visible:ring-yellow-300')
                                                 : isDark
-                                                  ? (showTourIndex ? 'border-indigo-400 bg-indigo-500 text-white focus-visible:ring-indigo-300' : 'border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700 focus-visible:ring-indigo-300')
+                                                  ? (showTourIndex ? 'border-indigo-400 bg-indigo-600 text-white focus-visible:ring-indigo-300' : 'border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700 focus-visible:ring-indigo-300')
                                                   : (showTourIndex ? 'border-indigo-700 bg-indigo-700 text-white focus-visible:ring-indigo-700' : 'border-slate-300 bg-slate-50 text-slate-800 hover:bg-indigo-50 hover:text-indigo-800 focus-visible:ring-indigo-700')
                                             }`}
                                         >
@@ -5272,14 +5273,14 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                                                                     onClick={(e) => { e.preventDefault(); setShowTourIndex(false); tourNavigator.onJump(item.index); }}
                                                                     className={`flex items-start gap-2.5 rounded-xl border px-3 py-2 text-left no-underline transition-colors ${linkClass}`}
                                                                 >
-                                                                    <span className={`mt-0.5 inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-black ${isContrast ? (isCurrent ? 'bg-black text-yellow-400' : 'bg-yellow-400 text-black') : isDark ? (isCurrent ? 'bg-indigo-500 text-white' : 'bg-slate-700 text-slate-200') : (isCurrent ? 'bg-indigo-700 text-white' : 'bg-slate-200 text-slate-700')}`}>
+                                                                    <span className={`mt-0.5 inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-black ${isContrast ? (isCurrent ? 'bg-black text-yellow-400' : 'bg-yellow-400 text-black') : isDark ? (isCurrent ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-slate-200') : (isCurrent ? 'bg-indigo-700 text-white' : 'bg-slate-200 text-slate-700')}`}>
                                                                         {item.index + 1}
                                                                     </span>
                                                                     <span className="min-w-0 flex-1 flex flex-col gap-0.5">
                                                                         <span className="flex items-center gap-1.5 text-sm font-bold leading-snug">
                                                                             <span className="truncate">{item.title}</span>
-                                                                            {isCurrent && <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-black uppercase ${isContrast ? 'bg-black text-yellow-400' : isDark ? 'bg-indigo-500 text-white' : 'bg-indigo-700 text-white'}`}>{_alloS2T("misc_panels.ui.here", "Here")}</span>}
-                                                                            {!isCurrent && isVisited && <span aria-label={_alloS2T("misc_panels.ui.visited", "Visited")} className="shrink-0 text-xs font-black opacity-80">✓</span>}
+                                                                            {isCurrent && <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-black uppercase ${isContrast ? 'bg-black text-yellow-400' : isDark ? 'bg-indigo-600 text-white' : 'bg-indigo-700 text-white'}`}>{_alloS2T("misc_panels.ui.here", "Here")}</span>}
+                                                                            {!isCurrent && isVisited && <span role="img" aria-label={_alloS2T("misc_panels.ui.visited", "Visited")} className="shrink-0 text-xs font-black opacity-80">✓</span>}
                                                                         </span>
                                                                         {item.summary && (
                                                                             <span className={`text-xs leading-snug ${isContrast ? (isCurrent ? 'text-black/90' : 'text-yellow-200/85') : isDark ? 'text-slate-300' : 'text-slate-600'}`}>
@@ -5410,7 +5411,7 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                                     data-help-ignore="true"
                                     aria-label={!canGoForward ? (t('common.finish') || 'Finish') : (t('common.next') || 'Next')}
                                     onClick={handleNextTourStep}
-                                    className={`min-h-11 px-4 py-2 rounded-lg text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 shadow-sm flex items-center gap-2 ${isContrast ? 'bg-yellow-400 text-black hover:bg-yellow-300 focus-visible:ring-yellow-300' : isDark ? 'bg-indigo-500 hover:bg-indigo-400 text-white focus-visible:ring-indigo-300' : 'bg-indigo-700 hover:bg-indigo-800 text-white focus-visible:ring-indigo-700'}`}
+                                    className={`min-h-11 px-4 py-2 rounded-lg text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 shadow-sm flex items-center gap-2 ${isContrast ? 'bg-yellow-400 text-black hover:bg-yellow-300 focus-visible:ring-yellow-300' : isDark ? 'bg-indigo-600 hover:bg-indigo-700 text-white focus-visible:ring-indigo-300' : 'bg-indigo-700 hover:bg-indigo-800 text-white focus-visible:ring-indigo-700'}`}
                                 >
                                     {!canGoForward ? (t('common.finish') || 'Finish') : (t('common.next') || 'Next')} <ArrowRight size={14} aria-hidden="true"/>
                                 </button>

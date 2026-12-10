@@ -11626,7 +11626,6 @@
       "ships_sunk": "डूबे जहाज़",
       "naval_coordinates_work_the_same_way_as": "नौसैनिक निर्देशांक गणितीय निर्देशांक की तरह काम करते हैं। अक्षर + संख्या = ग्रिड पर एक बिंदु।",
       "portland_me": "पोर्टलैंड, ME",
-      "aaron_is_here": "आरोन यहाँ है!",
       "new_york_ny": "न्यूयॉर्क, NY",
       "london_uk": "लंदन, यूके",
       "cairo_egypt": "काहिरा, मिस्र",

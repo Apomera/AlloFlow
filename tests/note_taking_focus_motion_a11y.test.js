@@ -24,7 +24,8 @@ describe('Note-Taking Templates focus and motion accessibility', () => {
 
   it('keeps contextual row actions visible and targetable from the keyboard', () => {
     expect(source.match(/sm:focus-visible:opacity-100/g)).toHaveLength(5);
-    expect(source.match(/min-w-6 min-h-6 inline-flex items-center justify-center/g)).toHaveLength(5);
+    // 81ffd021d5 raised these row actions from 24px to 44px targets.
+    expect(source.match(/min-w-11 min-h-11 inline-flex items-center justify-center/g)).toHaveLength(5);
   });
 
   it('honors reduced-motion preferences for entry, loading, and control transitions', () => {

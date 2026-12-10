@@ -8859,6 +8859,8 @@
     "take_home_player_progress_all": "Întrebarea {n} din {total} în total",
     "take_home_player_tools_choices": "Citește variantele când se deschide o întrebare",
     "take_home_player_tools_choices_hint": "Fiecare variantă este redată sau citită cu voce tare pe rând. Apasă Oprește sau alege un răspuns ca să se oprească.",
+    "take_home_player_tools_fewer": "Mai puține cuvinte",
+    "take_home_player_how_to_play": "Cum se joacă",
     "take_home_player_hear_all": "Ascultă tot",
     "take_home_player_hear_all_name": "Ascultă toate variantele, pe rând",
     "take_home_player_hear_all_stop": "Oprește",
@@ -10963,7 +10965,8 @@
     "mailbox_script_copied_with_key": "Copiat! Tokenul tău privat de administrator este inclus în script și precompletat mai jos.",
     "auto_captured_snapshots": "📸 S-au capturat automat {count} instantanee ale materialelor manipulative",
     "create_adapted_copy_first": "Creează o copie adaptată pentru a modifica formularea unui text original.",
-    "citation_safe_retained": "Ajustarea a modificat o citare de sursă, așa că a fost păstrată versiunea originală cu citarea protejată."
+    "citation_safe_retained": "Ajustarea a modificat o citare de sursă, așa că a fost păstrată versiunea originală cu citarea protejată.",
+    "project_file_too_large_64mb": "Acest fișier de proiect depășește limita de siguranță de 64 MB a browserului."
   },
   "large_file": {
     "modal_title": "Importă Large audio fișier",
@@ -11425,7 +11428,7 @@
     "keyboard_reorder": "Folosește Alt plus Săgeată Sus sau Jos pentru a reordona.",
     "position": "Poziție",
     "share_pack_not_ready": "Distribuirea încă se pregătește — încearcă din nou într-o clipă.",
-    "visualize_unit_tooltip": "Deschide această unitate în Rețeaua de învățare: Traseul unității",
+    "visualize_unit_tooltip": "Deschide această unitate în Learning Web: Traseul unității",
     "move_all_label": "Mută toate cele {count} la",
     "move_shown_label": "Mută cele {count} afișate la",
     "move_all_choose": "Alege o unitate",
@@ -13569,7 +13572,10 @@
     "worksheet_no_words": "Nu există cuvinte de vocabular disponibile pentru fișa de lucru.",
     "open_in_glossary": "Afișează în glosar",
     "vocab_tier_label": "Nivel de vocabular",
-    "example_label": "Exemplu"
+    "example_label": "Exemplu",
+    "edit_tier_core": "Vocabular de bază (uzual)",
+    "label_tier1": "De bază",
+    "tier_badge_core": "Vocabular uzual"
   },
   "text_tools": {
     "click_to_add": "Apasă la adaugă la glosar",
@@ -19145,7 +19151,8 @@
     "share_policy_ai_off": "Resurse pregătite de profesor, disponibile elevilor cu generarea AI dezactivată.",
     "share_policy_byok": "Resurse pregătite de profesor, disponibile cu AI personal opțional. Elevii își furnizează și își testează propriul furnizor.",
     "shared_links": "Sondaje, înscrieri și linkuri partajate",
-    "document_builder_subtitle": "Editează, stilizează și previzualizează toate formatele"
+    "document_builder_subtitle": "Editează, stilizează și previzualizează toate formatele",
+    "share_with_students": "Distribuie elevilor"
   },
   "export": {
     "district_resource": "AlloFlow District resurse",
@@ -28084,7 +28091,7 @@
     "research_suite_desc": "Derulează un studiu cu nume: urmărire IRB, proveniența consimțământului, instrumente Likert, jurnale de fidelitate și exportul pachetului de studiu.",
     "research_suite_title": "Suită de cercetare",
     "throughline_desc": "Aranjează lecțiile într-o secvență predabilă, apoi inspectează standardele și dovezile conectate în Rețeaua comună de învățare.",
-    "throughline_title": "Rețeaua de învățare: Traseul unității",
+    "throughline_title": "Learning Web: Traseul unității",
     "video_studio_desc": "Înregistrează, decupează, subtitrează și exportă videoclipuri scurte, cu instrumente de cerințe pentru NotebookLM și alte instrumente video IA.",
     "video_studio_title": "Studio Video",
     "whiteboard_desc": "Schițează idei, construiește diagrame și cartografiază gândirea cu organizatori grafici și export de imagini printr-un singur clic.",
@@ -28856,7 +28863,7 @@
     "poettree_title": "PoetTree",
     "poettree_desc": "Scrie poezii cu structuri de sprijin pentru formă, analiză a rimei și a metrului, feedback de la AI",
     "throughline_desc": "Aranjează lecțiile ca un traseu de unitate, apoi explorează standardele și dovezile asociate în Rețeaua de Învățare comună",
-    "throughline_title": "Rețeaua de învățare: Parcursul unității",
+    "throughline_title": "Learning Web: Parcursul unității",
     "open_groove_desc": "Creează ritmuri, modelează sintetizatoare și leagă tiparele de compoziția și notația reală.",
     "open_groove_title": "Studioul Open Groove",
     "reading_library_desc": "Răsfoiește cărți ilustrate, lecturi mai lungi, manuale și surse primare",
@@ -30693,8 +30700,8 @@
     "open_live_session_center": "Deschide Centrul de Sesiuni Live",
     "open_live_session_center_done": "Centrul de Sesiuni Live a fost deschis.",
     "open_live_session_center_hint": "Sondaje, grupuri, Pictionary și controale de sesiune",
-    "open_mind_map": "Deschide Rețeaua de învățare: Traseul unității",
-    "open_mind_map_done": "Rețeaua de învățare: Traseul unității a fost deschisă.",
+    "open_mind_map": "Deschide Learning Web: Traseul unității",
+    "open_mind_map_done": "Learning Web: Traseul unității a fost deschisă.",
     "open_mind_map_hint": "Cartografiază lecțiile și explorează standardele, dovezile și legăturile unității",
     "open_pictionary_host": "Pornește Pictionary de concepte",
     "open_pictionary_host_done": "Pictionary de concepte a fost deschis. Alege un concept și pornește runda de acolo.",
@@ -37419,7 +37426,7 @@
     "lanes": "Benzi",
     "lanes_arranged": "Aranjate în culoare",
     "lanes_title": "Grupați lecțiile în linii tematice / faze (culoare)",
-    "learning_web_alignment_title": "Rețeaua de învățare — standarde și dovezi",
+    "learning_web_alignment_title": "Learning Web — standarde și dovezi",
     "lesson_label": "Lecție",
     "lesson_missing": "Această lecție nu se află în fișierul unității.",
     "lesson_missing_short": "Lecție lipsă",
@@ -41537,7 +41544,7 @@
       "implication": "Verificarea implicațiilor",
       "pilot": "Mic proiect pilot sau încercare",
       "pre-mortem": "Pre-mortem: imaginează-ți de ce a eșuat",
-      "prototype": "Verificarea prototipului sau modelului",
+      "prototype_build": "Verificarea prototipului sau modelului",
       "source-audit": "Audit al surselor și dovezilor",
       "stakeholder-check": "Verificarea impactului asupra părților implicate",
       "stakeholder-response": "Verificarea reacției părților implicate",
@@ -42931,7 +42938,10 @@
     "memory_aid": "Studioul de Mnemonice",
     "note_taking": "Șablon de Notițe",
     "outline": "Organizator Vizual",
-    "words_help_memory_aid": "Folosiți o singură limbă per listă, până la 40 de termeni. AI creează indicii mnemonice exact pentru termenii dvs. Verificați-le înainte de distribuire."
+    "words_help_memory_aid": "Folosiți o singură limbă per listă, până la 40 de termeni. AI creează indicii mnemonice exact pentru termenii dvs. Verificați-le înainte de distribuire.",
+    "blank_note_template_label": "Șablon",
+    "blank_outline_layout_label": "Aspectul organizatorului",
+    "blank_frame_type_label": "Format de sprijin pentru scriere"
   },
   "studio": {
     "recovery_close_failed": "Ultimele tale modificări nu au putut fi salvate pe acest dispozitiv. Descarcă o copie a proiectului înainte să pleci.",

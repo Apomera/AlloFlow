@@ -70,7 +70,9 @@ describe('SEL Hub control accessibility', () => {
     const text = source();
     // Hub chrome is localized (a9ae02cb5): the reflection name goes through its key with an English fallback.
     expect(text).toContain("h('textarea', { 'aria-label': _selFill(__alloT('sel.hub.ui.reflection_for', 'Reflection for {name}'), { name: q.label }),");
-    expect(text).toContain("h('textarea', { 'aria-label': 'Teacher note',");
+    // 34e0cbbf36 named the teacher-note textarea with a visible <label htmlFor> instead of aria-label.
+    expect(text).toContain("h('label', { htmlFor: 'sel-station-note-input',");
+    expect(text).toContain("h('textarea', { id: 'sel-station-note-input',");
   });
 
   it('keeps overlapping tools differentiated and safety boundaries accessible', () => {

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const FILE = 'stem_lab/stem_tool_weathersystems.js';
 
@@ -3357,12 +3358,12 @@ describe('Weather Systems teacher guide', () => {
 describe('Weather Systems geographic map loader resilience', () => {
   const { readFileSync } = require('node:fs');
   const { resolve } = require('node:path');
-  const PATHS = [
+  const PATHS = presentCopies([
     'stem_lab/stem_tool_weathersystems.js',
     'desktop/web-app/public/stem_lab/stem_tool_weathersystems.js',
     'desktop/app-build/stem_lab/stem_tool_weathersystems.js',
     'desktop/web-app/build/stem_lab/stem_tool_weathersystems.js',
-  ];
+  ]);
 
   it('keeps all four Weather Systems assets byte-identical', () => {
     const source = readFileSync(resolve(process.cwd(), PATHS[0]));

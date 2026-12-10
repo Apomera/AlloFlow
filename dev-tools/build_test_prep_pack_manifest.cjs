@@ -255,24 +255,32 @@ const allowedCategories = new Set([
 const allowedLoadModes = new Set(['bundled', 'lazy']);
 const allowedVisibility = new Set(['public', 'preview', 'internal']);
 const allowedPipelineFamilies = new Set(['eppp-native-preview', 'praxis-legacy', 'ap-native']);
-const manifestOnly = process.argv.includes('--manifest-only');
+const checkOnly = process.argv.includes('--check');
+// --check always takes the manifest-only path: it never runs a bank builder.
+const manifestOnly = checkOnly || process.argv.includes('--manifest-only');
+// Paths --check found out of date (it writes nothing).
+const staleOutputs = [];
 
 // USAGE
+//   node dev-tools/build_test_prep_pack_manifest.cjs --check
+//       Read-only: is pack_manifest.json (and every deploy copy it maintains) current with the
+//       bank files on disk? Lists what --manifest-only would write; exit 1 if anything is stale.
 //   node dev-tools/build_test_prep_pack_manifest.cjs --manifest-only
 //       Recompute pack_manifest.json (and its deploy copy) from the bank files as they are.
 //       Writes nothing else. Use this after editing a bank.
 //   node dev-tools/build_test_prep_pack_manifest.cjs
 //       FULL REBUILD, IN PLACE: re-runs every bank builder and polish step over test_prep/.
 //       A release step, not a check. It overwrites uncommitted bank edits.
-// There is no check mode. Until 2026-11-29 an unrecognised flag such as --check was ignored
-// and the full rebuild ran, so asking "is the manifest current?" rewrote 14 bank files.
-const knownFlags = new Set(['--manifest-only']);
+// Until 2026-11-29 an unrecognised flag such as --check was ignored and the full rebuild ran,
+// so asking "is the manifest current?" rewrote 14 bank files. Unknown flags are refused.
+const knownFlags = new Set(['--manifest-only', '--check']);
 const unknownFlags = process.argv.slice(2).filter((argument) => !knownFlags.has(argument));
 if (unknownFlags.length) {
   process.stderr.write(
     '[test-prep manifest] Unknown argument: ' + unknownFlags.join(' ') + '\n'
+    + '  --check           read-only: report whether the manifest and deploy copies are current\n'
     + '  --manifest-only   recompute pack_manifest.json from the current bank files (safe)\n'
-    + '  (no argument)     FULL in-place rebuild of every bank; there is no check mode\n'
+    + '  (no argument)     FULL in-place rebuild of every bank\n'
     + 'Nothing was run.\n',
   );
   process.exit(2);
@@ -334,6 +342,10 @@ function retryTransientFileOperation(operation) {
 
 function copyFileIfChanged(sourcePath, deployPath, sourceBuffer) {
   const expectedBuffer = sourceBuffer || fs.readFileSync(sourcePath);
+  if (checkOnly) {
+    if (!sameFileBytes(deployPath, expectedBuffer)) staleOutputs.push(path.relative(root, deployPath).replace(/\\/g, '/'));
+    return false;
+  }
   fs.mkdirSync(path.dirname(deployPath), { recursive: true });
   return retryTransientFileOperation(() => {
     if (sameFileBytes(deployPath, expectedBuffer)) return false;
@@ -347,6 +359,10 @@ function copyFileIfChanged(sourcePath, deployPath, sourceBuffer) {
 
 function writeFileIfChanged(filePath, content) {
   const expectedBuffer = Buffer.isBuffer(content) ? content : Buffer.from(String(content), 'utf8');
+  if (checkOnly) {
+    if (!sameFileBytes(filePath, expectedBuffer)) staleOutputs.push(path.relative(root, filePath).replace(/\\/g, '/'));
+    return false;
+  }
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   return retryTransientFileOperation(() => {
     if (sameFileBytes(filePath, expectedBuffer)) return false;
@@ -574,6 +590,14 @@ if (manifestOnly) {
   // Release recovery path: rebuild descriptors and deploy mirrors from the
   // already-reviewed pack bytes without invoking any content generator.
   manifest = buildManifest();
+  if (checkOnly) {
+    if (staleOutputs.length) {
+      process.stderr.write('[test-prep manifest] STALE (run --manifest-only): ' + staleOutputs.length + ' file(s)\n  ' + staleOutputs.join('\n  ') + '\n');
+      process.exit(1);
+    }
+    process.stdout.write('[test-prep manifest] up to date: pack_manifest.json and its deploy copies match the banks (' + manifest.entries.length + ' entries).\n');
+    process.exit(0);
+  }
 } else {
   // The builders below write bare output into test_prep/ and the polish steps after them put
   // the reviewed detail back. If anything between throws, put every changed file back from its
@@ -776,6 +800,7 @@ if (manifestOnly) {
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_option2_item_quality_polish.cjs')], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_learning_library_check_remediation.cjs'), '--write'], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_learning_library_study_tools_polish.cjs'), '--write'], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_learning_library_format_normalization.cjs'), '--write'], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'stamp_learning_library_identity.cjs')], { cwd: root, stdio: 'inherit' });
   manifest = buildManifest({ allowMissingNativeQa: true });
   if (manifest.entries.some((entry) => entry.id === 'ap-psychology-pilot')) {

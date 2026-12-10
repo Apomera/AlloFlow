@@ -13,6 +13,7 @@ import { createHash, webcrypto } from 'node:crypto';
 import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -303,7 +304,7 @@ describe('Wave 142: AAC & Frayer Tile-Level Bilingual RTL Sub-Labels + Present &
     expect(d.getElementById('pe-status').textContent).toContain('-frayer.docx');
 
     // 12/12 SHA-256 desktop mirror verification for Wave 142 deliverables
-    const MIRRORS = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const MIRRORS = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const f of ['packets_docx.js', 'packets-aac.js', 'packets-aac.css', 'packets-present-export.js']) {
       const rootHash = sha256(path.join(ROOT, f));
       for (const dir of MIRRORS) {

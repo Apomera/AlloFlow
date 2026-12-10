@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = resolve(__dirname, '..');
 const require = createRequire(import.meta.url);
@@ -23,14 +24,14 @@ beforeAll(() => {
   audioBank = JSON.parse(readFileSync(resolve(ROOT, 'audio_bank.json'), 'utf8'));
 });
 
-const MIRRORS = [
+const MIRRORS = presentCopies([
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build',
-];
+]);
 
 describe('audio_bank_teach.json (ear-audited Gemini Aoede teach lines)', () => {
-  it('carries provenance metadata and valid MP3 data URIs for all 94/94 canonical teach lines', () => {
+  it('carries provenance metadata and valid MP3 data URIs for all 96/96 canonical teach lines', () => {
     expect(teachBank._meta.engine).toMatch(/gemini/i);
     expect(teachBank._meta.voice).toBe('Aoede');
     expect(teachBank._meta.humanReviewed).toBe(true);
@@ -43,7 +44,8 @@ describe('audio_bank_teach.json (ear-audited Gemini Aoede teach lines)', () => {
     for (const text of canonical) {
       expect(teachBank.clips[text], text).toMatch(/^data:audio\/mpeg;base64,[A-Za-z0-9+/=]+$/);
     }
-    expect(Object.keys(teachBank.clips).length).toBe(94);
+    expect(canonical).toHaveLength(96);
+    expect(Object.keys(teachBank.clips).sort()).toEqual([...canonical].sort());
     expect(teachBank.clips.thumb).toMatch(/^data:audio\/mpeg;base64,[A-Za-z0-9+/=]+$/);
   });
 
@@ -458,7 +460,7 @@ describe('host lazy loaders and Word Sounds playback wiring', () => {
     const setupSrc = readFileSync(resolve(ROOT, 'word_sounds_setup_source.jsx'), 'utf8');
     expect(setupSrc).toContain('data-voice-pack-teach={key}');
     expect(setupSrc).toContain('playTeachCoach(key)');
-    expect(setupSrc).toContain('window.ensurePlayableAudioUrl(src)');
+    expect(setupSrc).toMatch(/\^data:audio\\\/webm\/i\.test\(rawSrc\)\)\s*\? await window\.ensurePlayableAudioUrl\(rawSrc\) : rawSrc;/);
     expect(setupSrc).toContain('const wantsSyllableBank = syllableBlendingSelected || (!includeLessonPlan && sessionType !== \'assessment\');');
     expect(setupSrc).toContain('const sylPreloadTasks = [];');
   });

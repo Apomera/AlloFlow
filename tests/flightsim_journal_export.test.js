@@ -150,7 +150,8 @@ describe('Sky School complete practice journal export', () => {
     await click(exportButton());
     expect(downloads).toHaveLength(1); const download = downloads[0], exported = JSON.parse(download.blob.text);
     expect(download).toMatchObject({ name: 'skyschool-flight-practice-journal.json', connected: true });
-    expect(download.blob.type).toBe('application/json');
+    // fec534c0da: JSON downloads now declare UTF-8 (stem_tool_flightsim.js:35102).
+    expect(download.blob.type).toBe('application/json;charset=utf-8');
     expect(exported).toMatchObject({ format: 'skyschool-flight-practice-journal', version: 1, exportedAt: date,
       latest: { attemptId: 'interrupted-' + kind, samples: [] } });
     expect(exported.latest[kind].interrupted).toBe(true);
@@ -180,7 +181,7 @@ describe('Sky School complete practice journal export', () => {
     await click(exportButton());
     await click([...journal().querySelectorAll('button')].find(button => button.textContent === 'Download earlier observations (CSV)'));
     await click([...host.querySelectorAll('button')].find(button => button.textContent.includes('Export Flight Data (CSV)')));
-    expect(downloads[0].blob.type).toBe('application/json');
+    expect(downloads[0].blob.type).toBe('application/json;charset=utf-8');
     expect(downloads[1].blob.text).toBe(api.flightEvidenceCsv(previous.samples));
     expect(downloads[1].name).toBe('SkySchool-earlier-flight.csv');
     expect(downloads[2].blob.text).toBe(api.flightEvidenceCsv(current.samples));

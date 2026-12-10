@@ -56,7 +56,8 @@ const _XP_MODAL_A11Y_CSS = `
   :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-xp-modal="true"] :where(h1,h2,h3,h4,p,span,strong,em,li,label,legend,summary,div) {
     color: var(--allo-rt-fg, #432714) !important;
   }
-  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-xp-modal="true"] .xp-level-pill {
+  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-xp-modal="true"] .xp-level-pill:not(#xp-rt),
+  [data-xp-modal="true"] :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .xp-level-pill:not(#xp-rt) {
     background-color: #312e81 !important;
     color: #fef08a !important;
   }

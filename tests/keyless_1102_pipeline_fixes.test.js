@@ -45,7 +45,7 @@ describe('2. pure symbols do not withhold the scanned PDF', () => {
   });
 
   it('the Unicode-font path drops a missing symbol without counting it', () => {
-    const code = sliceBetween(SRC, 'const _drawable = (t, count) => {', 'return o;\n              };', { ...F, includeEnd: true });
+    const code = sliceBetween(SRC, 'const _drawable = (t, count) => {', 'return o;\n            };', { ...F, includeEnd: true });
     const draw = new Function('_cs', '_alloOcrIsPureSymbol', 'let _ocrDroppedChars = 0;\n' + code
       + '\nreturn (t) => { const o = _drawable(t, true); return { o, dropped: _ocrDroppedChars }; };')(new Set([...'Yes No'].map((c) => c.codePointAt(0))), isSymbol);
     expect(draw('○ Yes ○ No')).toEqual({ o: ' Yes  No', dropped: 0 });

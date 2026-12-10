@@ -1,5 +1,9 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadAlloModule } from './setup.js';
+import { readFileSync as readCitationStrings } from 'node:fs';
+// 1e16827289: the warning is t('toasts.citation_safe_retained'); the fake t() returns the key, and the
+// registered English (checked below) is the sentence about the changed source citation.
+const CITATION_TOAST = 'toasts.citation_safe_retained';
 
 let helpers, vocabulary, split;
 const SOURCE = 'Herons are wading birds. They eat fish.';
@@ -199,7 +203,7 @@ describe('candidate and Apply share the vocabulary contract', () => {
     preview.data = SOURCE + ' [⁽¹⁾](https://changed.example)';
     const apply = deps('', { generatedContent: d.generatedContent, adaptationPlan: { apply: preview } });
     expect(await helpers.handleComplexityAdjustment(apply)).toBeUndefined(); unchanged(apply);
-    expect(apply.addToast).toHaveBeenCalledWith(expect.stringContaining('source citation'), 'warning');
+    expect(apply.addToast).toHaveBeenCalledWith(CITATION_TOAST, 'warning');
   });
 });
 
@@ -258,5 +262,11 @@ describe('acknowledged adaptation transactions', () => {
       expect(message).toContain('traducción'); expect(message).toContain('wading birds'); expect(message).not.toContain('{terms}');
       expect(vocabulary.feedback(vocabulary.parseInput('"fish'), translate)).toContain('Cierra las comillas');
     }
+  });
+});
+
+describe('citation warning text', () => {
+  it('the registered English for the citation warning names the source citation', () => {
+    expect(JSON.parse(readCitationStrings('ui_strings.js', 'utf8')).toasts.citation_safe_retained).toContain('source citation');
   });
 });

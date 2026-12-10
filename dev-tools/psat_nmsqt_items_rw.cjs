@@ -297,7 +297,7 @@ const D2_ITEMS = [
     'Higher space turnover enabling 20% more visitors and a 14% rise in restaurant receipts directly refutes the prediction that higher rates would depress downtown sales.',
     ['Suburban parking lot painting has no direct bearing on downtown restaurant sales performance.', 'Menu changes introduce an unrelated culinary detail without reporting overall downtown receipts.', 'Payment hardware upgrades do not tell us whether restaurant sales rose or fell.']),
   mk(2, '2.2', 'RW2', 'advanced', 'Verify a subtle exception in a quantitative astronomy table',
-    'Claim: "Across all four moons listed, larger orbital radius corresponds to a longer orbital period, EXCEPT one moon violates the pattern—wait: check Table 1." Table 1 (Moon, Orbital Radius in 1,000 km, Period in days): Io (422, 1.77); Europa (671, 3.55); Ganymede (1,070, 7.15); Callisto (1,883, 16.69). Which conclusion is strictly accurate?',
+    'Claim: "Across all four moons listed, a larger orbital radius corresponds to a longer orbital period." Table 1 (Moon, Orbital Radius in 1,000 km, Period in days): Io (422, 1.77); Europa (671, 3.55); Ganymede (1,070, 7.15); Callisto (1,883, 16.69). Which conclusion is strictly accurate?',
     'All four moons obey the rule: period rises steadily with orbital radius.',
     ['Europa violates the rule because its period is shorter than Io\'s period.', 'Callisto orbits closer to Jupiter than Ganymede despite taking 16.69 days.', 'Orbital period increases linearly at exactly 1 day per 100,000 km.'],
     'As radius climbs 422 -> 671 -> 1,070 -> 1,883, period climbs strictly monotonically 1.77 -> 3.55 -> 7.15 -> 16.69 days with zero exceptions (Kepler Third Law).',

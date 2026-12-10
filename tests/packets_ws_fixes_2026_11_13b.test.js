@@ -12,6 +12,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const tool = require('../dev-tools/make_word_sounds_packet.cjs');
@@ -383,7 +384,7 @@ describe('O7, O8, O5 words', () => {
   });
 
   it('every word the player shows has its key in ui_strings.js, in the same English, in all three copies', () => {
-    const copies = ['ui_strings.js', 'desktop/web-app/public/ui_strings.js', 'desktop/app-build/ui_strings.js'].map((f) => JSON.parse(readFileSync(f, 'utf8')).word_sounds);
+    const copies = presentCopies(['ui_strings.js', 'desktop/web-app/public/ui_strings.js', 'desktop/app-build/ui_strings.js']).map((f) => JSON.parse(readFileSync(f, 'utf8')).word_sounds);
     const keys = ['done_practice', 'sound_name_oo_short', 'sound_name_dh', 'sound_name_zh', 'sound_name_schwa', 'check_paused',
       ...['capital', 'lowercase', 'tools', 'part', 'how_one', 'how_more', 'canvas_capital', 'canvas_lowercase', 'hear_letter', 'now_lowercase', 'skip_lowercase', 'word', 'start_one', 'start_more'].map((k) => 'letter_tracing_' + k),
       'sound_sort_instruction_listen', 'word_families_instruction_listen',
@@ -406,7 +407,9 @@ describe('O9 reading choices as written, O12 the read-back', () => {
     expect(spans.map((s) => s.textContent)).toEqual(['cat', 'Sam', 'dog']);
     for (const s of spans) expect(s.getAttribute('style') || '').not.toContain('lowercase');
     expect(t.text()).not.toContain('Your word: Sam');
-    expect(t.text()).toContain('Choose the word that fits.');
+    // 2026-12-09: Fewer words on screen (owner): the question is asked once; with no picture there is no second line.
+    expect(t.text()).toContain(PROMPT);
+    expect(t.text()).not.toContain('Choose the word that fits.');
     t.button('Sam').click();
     expect(t.d.querySelector('#app [data-read]').textContent).toBe('I see Sam.');
     expect(readFileSync('word_sounds_take_home/adapters/read_passage.js', 'utf8')).not.toContain('text-transform:lowercase');

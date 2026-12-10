@@ -238,7 +238,7 @@ describe('Sky School export of unfinished investigation work', () => {
     expect(host.textContent).toContain('Export includes your current draft and earlier attempts. Exporting does not complete the investigation.');
     await action('Export investigation');
     expect(downloads).toHaveLength(1); expect(downloads[0].filename).toBe('skyschool-stall-investigation.json');
-    expect(downloads[0].blob.type).toBe('application/json'); expect(exported()).toEqual(expected);
+    expect(downloads[0].blob.type).toBe('application/json;charset=utf-8'); expect(exported()).toEqual(expected);
     expect(exported().phase).toBe(phase); expect(exported().completedAt).toBeNull();
     expect(exported().startingIdea).toEqual(original()); expect(exported().hypothesis).toBe(before.hypothesis);
     expect(exported().attempts[0].hypothesis).toBe('An earlier revised idea.');

@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { createHash, webcrypto } from 'node:crypto';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const read = (rel) => readFileSync(resolve(process.cwd(), rel), 'utf8');
@@ -563,7 +564,7 @@ describe('Wave 162 Workstream B — Teacher Makers Sweep (Check Mode, Timeouts, 
     const openSrc = read('packets-open.js');
     expect(openSrc).toContain('var isHelpCheck = isObject(lesson.helpPlan)');
     expect(openSrc).toContain(": (check && !isHelpCheck) ? 'check'");
-    expect(openSrc).toContain("check ? 'Word Sounds check' : 'Word Sounds practice'");
+    expect(openSrc).toContain("check ? 'Phonics and sound check' : 'Phonics and sound practice'"); // 2026-12-09: plain wording (owner)
   });
 });
 
@@ -731,7 +732,7 @@ describe('Wave 162 Packaging & Mirror Parity Invariants', () => {
       'packets_voice_meanings.js',
       'packets-voice.js',
     ];
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const f of deliverables) {
       const expected = sha256(f);
       for (const m of mirrors) {

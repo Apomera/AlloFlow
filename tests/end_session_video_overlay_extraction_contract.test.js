@@ -52,7 +52,7 @@ describe('End Session and VideoRef safe view extraction', () => {
     expect(host).toContain('The review tools could not load. Your live session is still open.');
     expect(host).toContain('Your saved video reference is unchanged.');
     expect(host).toContain('Retry loading');
-    expect(host).toContain('closeLabel="Keep session open"');
+    expect(host).toContain("closeLabel={t('session.keep_session_open') || 'Keep session open'}"); // 0a7ad5f051 i18n
     expect(host).toContain("/^https?:\\/\\//i.test(props.hostedUrl)");
     const core = host.match(/const CORE_BOOT_MODULES = \[([^\]]+)\]/)?.[1] || '';
     expect(core).not.toContain('VideoRefPlayer');

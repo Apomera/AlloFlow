@@ -48,7 +48,7 @@ describe('optional ruler inquiry compares motion without claiming a cause',()=>{
   it('restores a measurement-only observation through the actual ordinary notebook Reopen button',async()=>{
     const data=seed();data.ecosystem.foodWeb.fieldwork=null;data.ecosystem.foodWeb.notebook=[clone(f.note)];data.ecosystem.foodWeb.notebookSequence=f.note.id;const frozen=JSON.stringify(data.ecosystem.foodWeb.notebook[0]);
     await client(async(host,current)=>{
-      expect(host.querySelector('[data-efw-pair-motion]')).toBeNull();const reopen=host.querySelector('[aria-label="Reopen observation '+f.note.id+'"]');expect(reopen).toBeTruthy();await React.act(async()=>reopen.click());
+      expect(host.querySelector('[data-efw-pair-motion]')).toBeNull();const reopen=host.querySelector('[aria-label="Reopen setup and time for observation '+f.note.id+'"]')/* 4486e116ec: accessible name now contains the visible text */;expect(reopen).toBeTruthy();await React.act(async()=>reopen.click());
       expect(current().fieldwork).toMatchObject({id:f.encounter.id,revealed:true,saved:true,measurement:{open:true,checked:true,claim:f.base.claim,firstClaim:f.base.firstClaim,motion:{...f.motion,open:true,started:true,checked:true,visited:[f.base.intervals[0].from,f.base.intervals[0].to]}}});expect(host.querySelector('[data-efw-pair-motion]')).toBeTruthy();expect(JSON.stringify(current().notebook[0])).toBe(frozen);
       await React.act(async()=>set(host,'Motion comparison choice','unsure'));expect(current().fieldwork.measurement.motion.firstChoice).toBe(f.motion.firstChoice);expect(current().fieldwork.measurement.motion.checked).toBe(false);expect(JSON.stringify(current().notebook[0])).toBe(frozen);
     },data);

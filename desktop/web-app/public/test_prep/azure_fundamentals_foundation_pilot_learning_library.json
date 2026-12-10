@@ -4540,28 +4540,44 @@
       "chapterId": "az900-ch-01",
       "sectionId": "az900-ch-01-sec-01",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "Azure Shared Responsibility Matrix (On-Prem -> IaaS -> PaaS -> SaaS)",
+      "textFallbackTitle": true,
+      "description": "Matrix showing Customer always owns Data, Devices, and Accounts across IaaS, PaaS, and SaaS; Microsoft always owns Physical Hosts, Network, and Datacenter; Operating System moves from Customer in IaaS to Microsoft in PaaS and SaaS.\nKey takeaways:\nCustomer NEVER transfers accountability for Data, Devices, or Accounts across any cloud model.\nGuest OS patching shifts from Customer in IaaS (VMs) to Microsoft in PaaS (App Service/SQL) and SaaS.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "az900-diag-02",
       "chapterId": "az900-ch-02",
       "sectionId": "az900-ch-02-sec-02",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "Azure Governance Scope Hierarchy & VNet Subnet IP Reservation",
+      "textFallbackTitle": true,
+      "description": "Four-level Azure hierarchy diagram from Tenant Root Group through Management Groups (max 6 levels), Subscriptions, non-nestable Resource Groups, to individual Resources, plus the VNet usable IP formula subtracting 5 Azure-reserved addresses.\nKey takeaways:\nPolicies, RBAC, and Locks inherit top-down through all 4 scopes, while Resource Tags do NOT auto-inherit.\nEvery Azure VNet subnet reserves 5 IP addresses (.0, .1, .2, .3, broadcast).",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "az900-diag-03",
       "chapterId": "az900-ch-03",
       "sectionId": "az900-ch-03-sec-02",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "Azure Storage Redundancy Replicas & Blob Access Tier Ladder",
+      "textFallbackTitle": true,
+      "description": "Comparison table of Azure Storage redundancy options (LRS 3 copies, ZRS 3 AZs, GRS/RA-GRS/GZRS 6 copies across paired regions) and the four Blob access tiers from Hot (0-day) to offline Archive (180-day minimum).\nKey takeaways:\nLRS/ZRS keep 3 copies in one region; GRS/GZRS keep 6 copies across paired regions; add RA-* for secondary reads.\nArchive is an offline Blob tier (180-day minimum) requiring hours-long rehydration before reads.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "az900-diag-04",
       "chapterId": "az900-ch-04",
       "sectionId": "az900-ch-04-sec-02",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "Azure Governance Guardrails & Observability Decision Map",
+      "textFallbackTitle": true,
+      "description": "Decision map comparing Azure governance controls (Resource Locks override Owner RBAC; Policy Deny overrides RBAC Allow) and mapping monitoring needs across Azure Advisor, Azure Status, Service Health, Resource Health, and Azure Monitor with Application Insights.\nKey takeaways:\nResource Locks override even Subscription Owner RBAC rights until explicitly removed.\nMatch Advisor to 5-pillar advice, Service Health to subscription incidents, and Monitor/App Insights to telemetry and APM.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     }
   ],
   "quickReference": [
@@ -4653,7 +4669,28 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/",
         "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "shared responsibility model"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "az900-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-01",
+            "chapterTitle": "Domain 1: Describe Cloud Concepts (Shared Responsibility, Economics & Service Types)",
+            "domainId": "az900-d1-cloud-concepts",
+            "sectionId": "az900-ch-01-sec-01",
+            "sectionHeading": "1.1 Shared Responsibility Model & Cloud Deployment Models",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-02",
@@ -4665,7 +4702,30 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/",
         "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "capital vs. operational expenditure",
+          "capital",
+          "operational expenditure"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "az900-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-01",
+            "chapterTitle": "Domain 1: Describe Cloud Concepts (Shared Responsibility, Economics & Service Types)",
+            "domainId": "az900-d1-cloud-concepts",
+            "sectionId": "az900-ch-01-sec-02",
+            "sectionHeading": "1.2 Consumption-Based Model, CapEx vs. OpEx & Serverless",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-03",
@@ -4677,7 +4737,28 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/",
         "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "elasticity"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "az900-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-01",
+            "chapterTitle": "Domain 1: Describe Cloud Concepts (Shared Responsibility, Economics & Service Types)",
+            "domainId": "az900-d1-cloud-concepts",
+            "sectionId": "az900-ch-01-sec-03",
+            "sectionHeading": "1.3 Cloud Benefits: High Availability, Scalability, Elasticity & Reliability",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-04",
@@ -4689,7 +4770,30 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/",
         "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "vertical vs. horizontal scaling",
+          "vertical",
+          "horizontal scaling"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "az900-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-01",
+            "chapterTitle": "Domain 1: Describe Cloud Concepts (Shared Responsibility, Economics & Service Types)",
+            "domainId": "az900-d1-cloud-concepts",
+            "sectionId": "az900-ch-01-sec-03",
+            "sectionHeading": "1.3 Cloud Benefits: High Availability, Scalability, Elasticity & Reliability",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-05",
@@ -4701,7 +4805,47 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/",
         "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "infrastructure as a service (iaas)",
+          "infrastructure as a service",
+          "iaas"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "az900-ch-01",
+          "az900-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-01",
+            "chapterTitle": "Domain 1: Describe Cloud Concepts (Shared Responsibility, Economics & Service Types)",
+            "domainId": "az900-d1-cloud-concepts",
+            "sectionId": "az900-ch-01-sec-01",
+            "sectionHeading": "1.1 Shared Responsibility Model & Cloud Deployment Models",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "az900-ch-01",
+            "chapterTitle": "Domain 1: Describe Cloud Concepts (Shared Responsibility, Economics & Service Types)",
+            "domainId": "az900-d1-cloud-concepts",
+            "sectionId": "az900-ch-01-sec-04",
+            "sectionHeading": "1.4 Cloud Service Types: IaaS, PaaS & SaaS",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "az900-ch-02",
+            "chapterTitle": "Domain 2 (Part I): Core Azure Architecture, Compute & Networking Services",
+            "domainId": "az900-d2-arch-compute-net",
+            "sectionId": "az900-ch-02-sec-03",
+            "sectionHeading": "2.3 Azure Compute Services: VMs, VMSS, App Service, Containers & AVD",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-06",
@@ -4713,7 +4857,47 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/",
         "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "platform as a service (paas)",
+          "platform as a service",
+          "paas"
+        ],
+        "occurrenceCount": 7,
+        "chapterIds": [
+          "az900-ch-01",
+          "az900-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-01",
+            "chapterTitle": "Domain 1: Describe Cloud Concepts (Shared Responsibility, Economics & Service Types)",
+            "domainId": "az900-d1-cloud-concepts",
+            "sectionId": "az900-ch-01-sec-01",
+            "sectionHeading": "1.1 Shared Responsibility Model & Cloud Deployment Models",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "az900-ch-01",
+            "chapterTitle": "Domain 1: Describe Cloud Concepts (Shared Responsibility, Economics & Service Types)",
+            "domainId": "az900-d1-cloud-concepts",
+            "sectionId": "az900-ch-01-sec-04",
+            "sectionHeading": "1.4 Cloud Service Types: IaaS, PaaS & SaaS",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "az900-ch-02",
+            "chapterTitle": "Domain 2 (Part I): Core Azure Architecture, Compute & Networking Services",
+            "domainId": "az900-d2-arch-compute-net",
+            "sectionId": "az900-ch-02-sec-03",
+            "sectionHeading": "2.3 Azure Compute Services: VMs, VMSS, App Service, Containers & AVD",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-07",
@@ -4725,7 +4909,38 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/",
         "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "software as a service (saas)",
+          "software as a service",
+          "saas"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "az900-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-01",
+            "chapterTitle": "Domain 1: Describe Cloud Concepts (Shared Responsibility, Economics & Service Types)",
+            "domainId": "az900-d1-cloud-concepts",
+            "sectionId": "az900-ch-01-sec-01",
+            "sectionHeading": "1.1 Shared Responsibility Model & Cloud Deployment Models",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "az900-ch-01",
+            "chapterTitle": "Domain 1: Describe Cloud Concepts (Shared Responsibility, Economics & Service Types)",
+            "domainId": "az900-d1-cloud-concepts",
+            "sectionId": "az900-ch-01-sec-04",
+            "sectionHeading": "1.4 Cloud Service Types: IaaS, PaaS & SaaS",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-08",
@@ -4737,7 +4952,28 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/",
         "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "serverless computing"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "az900-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-01",
+            "chapterTitle": "Domain 1: Describe Cloud Concepts (Shared Responsibility, Economics & Service Types)",
+            "domainId": "az900-d1-cloud-concepts",
+            "sectionId": "az900-ch-01-sec-02",
+            "sectionHeading": "1.2 Consumption-Based Model, CapEx vs. OpEx & Serverless",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-09",
@@ -4749,7 +4985,56 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/azure-fundamentals-describe-azure-architecture-services/",
         "https://learn.microsoft.com/en-us/credentials/certifications/exams/az-900/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "availability zone (az)",
+          "availability zone",
+          "az"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "az900-ch-01",
+          "az900-ch-02",
+          "az900-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-01",
+            "chapterTitle": "Domain 1: Describe Cloud Concepts (Shared Responsibility, Economics & Service Types)",
+            "domainId": "az900-d1-cloud-concepts",
+            "sectionId": "az900-ch-01-sec-03",
+            "sectionHeading": "1.3 Cloud Benefits: High Availability, Scalability, Elasticity & Reliability",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "az900-ch-02",
+            "chapterTitle": "Domain 2 (Part I): Core Azure Architecture, Compute & Networking Services",
+            "domainId": "az900-d2-arch-compute-net",
+            "sectionId": "az900-ch-02-sec-01",
+            "sectionHeading": "2.1 Azure Regions, Region Pairs, Availability Zones & Sovereign Regions",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "az900-ch-04",
+            "chapterTitle": "Domain 4: Azure Cost Management, Governance, Deployment Tools & Monitoring",
+            "domainId": "az900-d4-mgmt-governance",
+            "sectionId": "az900-ch-04-sec-03",
+            "sectionHeading": "4.3 Management & IaC Tools: Portal, CLI, PowerShell, Cloud Shell, ARM, Bicep & Azure Arc",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "az900-ch-04",
+            "chapterTitle": "Domain 4: Azure Cost Management, Governance, Deployment Tools & Monitoring",
+            "domainId": "az900-d4-mgmt-governance",
+            "sectionId": "az900-ch-04-sec-04",
+            "sectionHeading": "4.4 Monitoring & Reliability: Azure Advisor, Service Health, Azure Monitor & App Insights",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-10",
@@ -4773,7 +5058,28 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/azure-fundamentals-describe-azure-architecture-services/",
         "https://learn.microsoft.com/en-us/credentials/certifications/exams/az-900/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "management group"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "az900-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-02",
+            "chapterTitle": "Domain 2 (Part I): Core Azure Architecture, Compute & Networking Services",
+            "domainId": "az900-d2-arch-compute-net",
+            "sectionId": "az900-ch-02-sec-02",
+            "sectionHeading": "2.2 Azure Resource Hierarchy: Management Groups, Subscriptions & Resource Groups",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-12",
@@ -4785,7 +5091,28 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/azure-fundamentals-describe-azure-architecture-services/",
         "https://learn.microsoft.com/en-us/credentials/certifications/exams/az-900/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "resource group"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "az900-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-02",
+            "chapterTitle": "Domain 2 (Part I): Core Azure Architecture, Compute & Networking Services",
+            "domainId": "az900-d2-arch-compute-net",
+            "sectionId": "az900-ch-02-sec-02",
+            "sectionHeading": "2.2 Azure Resource Hierarchy: Management Groups, Subscriptions & Resource Groups",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-13",
@@ -4797,7 +5124,30 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/azure-fundamentals-describe-azure-architecture-services/",
         "https://learn.microsoft.com/en-us/credentials/certifications/exams/az-900/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "virtual machine scale sets (vmss)",
+          "virtual machine scale sets",
+          "vmss"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "az900-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-02",
+            "chapterTitle": "Domain 2 (Part I): Core Azure Architecture, Compute & Networking Services",
+            "domainId": "az900-d2-arch-compute-net",
+            "sectionId": "az900-ch-02-sec-03",
+            "sectionHeading": "2.3 Azure Compute Services: VMs, VMSS, App Service, Containers & AVD",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-14",
@@ -4809,7 +5159,30 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/azure-fundamentals-describe-azure-architecture-services/",
         "https://learn.microsoft.com/en-us/credentials/certifications/exams/az-900/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "azure container instances (aci)",
+          "azure container instances",
+          "aci"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "az900-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-02",
+            "chapterTitle": "Domain 2 (Part I): Core Azure Architecture, Compute & Networking Services",
+            "domainId": "az900-d2-arch-compute-net",
+            "sectionId": "az900-ch-02-sec-03",
+            "sectionHeading": "2.3 Azure Compute Services: VMs, VMSS, App Service, Containers & AVD",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-15",
@@ -4821,7 +5194,28 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/azure-fundamentals-describe-azure-architecture-services/",
         "https://learn.microsoft.com/en-us/credentials/certifications/exams/az-900/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "azure expressroute"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "az900-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-02",
+            "chapterTitle": "Domain 2 (Part I): Core Azure Architecture, Compute & Networking Services",
+            "domainId": "az900-d2-arch-compute-net",
+            "sectionId": "az900-ch-02-sec-04",
+            "sectionHeading": "2.4 Azure Networking: VNets, Subnets, Peering, VPN Gateway, ExpressRoute & NSGs",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-16",
@@ -4833,7 +5227,30 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/azure-fundamentals-describe-azure-architecture-services/",
         "https://learn.microsoft.com/en-us/credentials/certifications/exams/az-900/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "network security group (nsg)",
+          "network security group",
+          "nsg"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "az900-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-02",
+            "chapterTitle": "Domain 2 (Part I): Core Azure Architecture, Compute & Networking Services",
+            "domainId": "az900-d2-arch-compute-net",
+            "sectionId": "az900-ch-02-sec-04",
+            "sectionHeading": "2.4 Azure Networking: VNets, Subnets, Peering, VPN Gateway, ExpressRoute & NSGs",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-17",
@@ -4845,7 +5262,28 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/azure-fundamentals-describe-azure-architecture-services/",
         "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "azure blob storage"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "az900-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-03",
+            "chapterTitle": "Domain 3 (Part II): Azure Storage, Migration, Entra ID Identity & Security",
+            "domainId": "az900-d3-arch-storage-identity",
+            "sectionId": "az900-ch-03-sec-01",
+            "sectionHeading": "3.1 Azure Storage Services & Blob Access Tiers",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-18",
@@ -4857,7 +5295,36 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/azure-fundamentals-describe-azure-architecture-services/",
         "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "azure files"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "az900-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-03",
+            "chapterTitle": "Domain 3 (Part II): Azure Storage, Migration, Entra ID Identity & Security",
+            "domainId": "az900-d3-arch-storage-identity",
+            "sectionId": "az900-ch-03-sec-01",
+            "sectionHeading": "3.1 Azure Storage Services & Blob Access Tiers",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "az900-ch-03",
+            "chapterTitle": "Domain 3 (Part II): Azure Storage, Migration, Entra ID Identity & Security",
+            "domainId": "az900-d3-arch-storage-identity",
+            "sectionId": "az900-ch-03-sec-02",
+            "sectionHeading": "3.2 Storage Redundancy (LRS, ZRS, GRS, RA-GRS, GZRS) & Migration Tools",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-19",
@@ -4881,7 +5348,28 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/azure-fundamentals-describe-azure-architecture-services/",
         "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "azure data box"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "az900-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-03",
+            "chapterTitle": "Domain 3 (Part II): Azure Storage, Migration, Entra ID Identity & Security",
+            "domainId": "az900-d3-arch-storage-identity",
+            "sectionId": "az900-ch-03-sec-02",
+            "sectionHeading": "3.2 Storage Redundancy (LRS, ZRS, GRS, RA-GRS, GZRS) & Migration Tools",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-21",
@@ -4893,7 +5381,28 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/azure-fundamentals-describe-azure-architecture-services/",
         "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "microsoft entra id"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "az900-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-03",
+            "chapterTitle": "Domain 3 (Part II): Azure Storage, Migration, Entra ID Identity & Security",
+            "domainId": "az900-d3-arch-storage-identity",
+            "sectionId": "az900-ch-03-sec-03",
+            "sectionHeading": "3.3 Microsoft Entra ID, MFA, SSO, Entra External ID & Domain Services",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-22",
@@ -4905,7 +5414,28 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/azure-fundamentals-describe-azure-architecture-services/",
         "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "microsoft entra domain services"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "az900-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-03",
+            "chapterTitle": "Domain 3 (Part II): Azure Storage, Migration, Entra ID Identity & Security",
+            "domainId": "az900-d3-arch-storage-identity",
+            "sectionId": "az900-ch-03-sec-03",
+            "sectionHeading": "3.3 Microsoft Entra ID, MFA, SSO, Entra External ID & Domain Services",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-23",
@@ -4917,7 +5447,28 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/azure-fundamentals-describe-azure-architecture-services/",
         "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "conditional access"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "az900-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-03",
+            "chapterTitle": "Domain 3 (Part II): Azure Storage, Migration, Entra ID Identity & Security",
+            "domainId": "az900-d3-arch-storage-identity",
+            "sectionId": "az900-ch-03-sec-04",
+            "sectionHeading": "3.4 Conditional Access, Zero Trust, Defense-in-Depth, Defender & Sentinel",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-24",
@@ -4929,7 +5480,28 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/azure-fundamentals-describe-azure-architecture-services/",
         "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "microsoft defender for cloud"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "az900-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-03",
+            "chapterTitle": "Domain 3 (Part II): Azure Storage, Migration, Entra ID Identity & Security",
+            "domainId": "az900-d3-arch-storage-identity",
+            "sectionId": "az900-ch-03-sec-04",
+            "sectionHeading": "3.4 Conditional Access, Zero Trust, Defense-in-Depth, Defender & Sentinel",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-25",
@@ -4941,7 +5513,28 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/azure-fundamentals-describe-azure-architecture-services/",
         "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "microsoft sentinel"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "az900-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-03",
+            "chapterTitle": "Domain 3 (Part II): Azure Storage, Migration, Entra ID Identity & Security",
+            "domainId": "az900-d3-arch-storage-identity",
+            "sectionId": "az900-ch-03-sec-04",
+            "sectionHeading": "3.4 Conditional Access, Zero Trust, Defense-in-Depth, Defender & Sentinel",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-26",
@@ -4953,7 +5546,28 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/describe-azure-management-governance/",
         "https://azure.microsoft.com/en-us/pricing/calculator/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "total cost of ownership (tco) calculator"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "az900-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-04",
+            "chapterTitle": "Domain 4: Azure Cost Management, Governance, Deployment Tools & Monitoring",
+            "domainId": "az900-d4-mgmt-governance",
+            "sectionId": "az900-ch-04-sec-01",
+            "sectionHeading": "4.1 Cost Factors, Pricing/TCO Calculators, Tags, Reservations & Hybrid Benefit",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-27",
@@ -4965,7 +5579,28 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/describe-azure-management-governance/",
         "https://azure.microsoft.com/en-us/pricing/calculator/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "azure hybrid benefit"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "az900-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-04",
+            "chapterTitle": "Domain 4: Azure Cost Management, Governance, Deployment Tools & Monitoring",
+            "domainId": "az900-d4-mgmt-governance",
+            "sectionId": "az900-ch-04-sec-01",
+            "sectionHeading": "4.1 Cost Factors, Pricing/TCO Calculators, Tags, Reservations & Hybrid Benefit",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-28",
@@ -4977,7 +5612,36 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/describe-azure-management-governance/",
         "https://azure.microsoft.com/en-us/pricing/calculator/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "azure policy"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "az900-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-04",
+            "chapterTitle": "Domain 4: Azure Cost Management, Governance, Deployment Tools & Monitoring",
+            "domainId": "az900-d4-mgmt-governance",
+            "sectionId": "az900-ch-04-sec-01",
+            "sectionHeading": "4.1 Cost Factors, Pricing/TCO Calculators, Tags, Reservations & Hybrid Benefit",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "az900-ch-04",
+            "chapterTitle": "Domain 4: Azure Cost Management, Governance, Deployment Tools & Monitoring",
+            "domainId": "az900-d4-mgmt-governance",
+            "sectionId": "az900-ch-04-sec-02",
+            "sectionHeading": "4.2 Governance & Compliance: Azure Policy, RBAC, Resource Locks, Purview & Service Trust Portal",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "id": "az900-gl-29",
@@ -5001,7 +5665,28 @@
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
         "https://learn.microsoft.com/en-us/training/paths/describe-azure-management-governance/",
         "https://azure.microsoft.com/en-us/pricing/calculator/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "bicep"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "az900-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az900-ch-04",
+            "chapterTitle": "Domain 4: Azure Cost Management, Governance, Deployment Tools & Monitoring",
+            "domainId": "az900-d4-mgmt-governance",
+            "sectionId": "az900-ch-04-sec-03",
+            "sectionHeading": "4.3 Management & IaC Tools: Portal, CLI, PowerShell, Cloud Shell, ARM, Bicep & Azure Arc",
+            "occurrences": 4
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [

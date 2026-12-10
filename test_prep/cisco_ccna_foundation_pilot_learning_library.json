@@ -13164,7 +13164,29 @@
         "https://www.rfc-editor.org/rfc/rfc8200"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "spine-leaf architecture"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ccna-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-01",
+            "chapterTitle": "Domain 1 (1.0): Network Fundamentals",
+            "domainId": "ccna-network-fundamentals",
+            "domain": "1.0 Network Fundamentals",
+            "sectionId": "ccna-ch-01-section-01",
+            "sectionHeading": "Enterprise Devices and 2-Tier, 3-Tier, and Spine-Leaf Topologies",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-02",
@@ -13233,7 +13255,31 @@
         "https://www.rfc-editor.org/rfc/rfc8200"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "stateless address autoconfiguration (slaac)",
+          "stateless address autoconfiguration",
+          "slaac"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ccna-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-01",
+            "chapterTitle": "Domain 1 (1.0): Network Fundamentals",
+            "domainId": "ccna-network-fundamentals",
+            "domain": "1.0 Network Fundamentals",
+            "sectionId": "ccna-ch-01-section-03",
+            "sectionHeading": "IPv4 VLSM Subnetting, Private RFC 1918 Space & IPv6 SLAAC / EUI-64",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-05",
@@ -13256,7 +13302,29 @@
         "https://www.rfc-editor.org/rfc/rfc8200"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "late collisions"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ccna-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-01",
+            "chapterTitle": "Domain 1 (1.0): Network Fundamentals",
+            "domainId": "ccna-network-fundamentals",
+            "domain": "1.0 Network Fundamentals",
+            "sectionId": "ccna-ch-01-section-02",
+            "sectionHeading": "Copper/Fiber Media, SFP Optics, PoE Standards, Interface Errors & TCP/UDP",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-06",
@@ -13279,7 +13347,31 @@
         "https://www.rfc-editor.org/rfc/rfc8200"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "extended service set (ess)",
+          "extended service set",
+          "ess"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ccna-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-01",
+            "chapterTitle": "Domain 1 (1.0): Network Fundamentals",
+            "domainId": "ccna-network-fundamentals",
+            "domain": "1.0 Network Fundamentals",
+            "sectionId": "ccna-ch-01-section-04",
+            "sectionHeading": "Server Virtualization, Containers, Hypervisors & 802.11 RF Fundamentals",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-07",
@@ -13325,7 +13417,31 @@
         "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dynamic trunking protocol (dtp)",
+          "dynamic trunking protocol",
+          "dtp"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ccna-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-02",
+            "chapterTitle": "Domain 2 (2.0): Network Access",
+            "domainId": "ccna-network-access",
+            "domain": "2.0 Network Access",
+            "sectionId": "ccna-ch-02-section-01",
+            "sectionHeading": "Cisco IOS VLANs, 802.1Q Trunking, Native/Voice VLANs, DTP & CDP/LLDP",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-09",
@@ -13394,7 +13510,31 @@
         "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rapid pvst+ (ieee 802.1w)",
+          "rapid pvst+",
+          "ieee 802.1w"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ccna-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-02",
+            "chapterTitle": "Domain 2 (2.0): Network Access",
+            "domainId": "ccna-network-access",
+            "domain": "2.0 Network Access",
+            "sectionId": "ccna-ch-02-section-03",
+            "sectionHeading": "Rapid PVST+ (802.1w) Root Election, Port Roles/States, PortFast & BPDU Guard",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-12",
@@ -13417,7 +13557,29 @@
         "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "bpdu guard"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ccna-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-02",
+            "chapterTitle": "Domain 2 (2.0): Network Access",
+            "domainId": "ccna-network-access",
+            "domain": "2.0 Network Access",
+            "sectionId": "ccna-ch-02-section-03",
+            "sectionHeading": "Rapid PVST+ (802.1w) Root Election, Port Roles/States, PortFast & BPDU Guard",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-13",
@@ -13440,7 +13602,29 @@
         "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "flexconnect ap mode"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ccna-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-02",
+            "chapterTitle": "Domain 2 (2.0): Network Access",
+            "domainId": "ccna-network-access",
+            "domain": "2.0 Network Access",
+            "sectionId": "ccna-ch-02-section-04",
+            "sectionHeading": "Cisco Wireless Architectures, AP Modes (Local/FlexConnect/Monitor) & WLC Config",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-14",
@@ -13463,7 +13647,29 @@
         "https://www.rfc-editor.org/rfc/rfc791"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "longest-prefix match"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ccna-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-03",
+            "chapterTitle": "Domain 3 (3.0): IP Connectivity",
+            "domainId": "ccna-ip-connectivity",
+            "domain": "3.0 IP Connectivity",
+            "sectionId": "ccna-ch-03-section-01",
+            "sectionHeading": "Cisco IOS Routing Table Parsing, Longest-Prefix Match & Administrative Distance",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-15",
@@ -13486,7 +13692,40 @@
         "https://www.rfc-editor.org/rfc/rfc791"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "administrative distance (ad)",
+          "administrative distance",
+          "ad"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "ccna-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-03",
+            "chapterTitle": "Domain 3 (3.0): IP Connectivity",
+            "domainId": "ccna-ip-connectivity",
+            "domain": "3.0 IP Connectivity",
+            "sectionId": "ccna-ch-03-section-01",
+            "sectionHeading": "Cisco IOS Routing Table Parsing, Longest-Prefix Match & Administrative Distance",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "ccna-ch-03",
+            "chapterTitle": "Domain 3 (3.0): IP Connectivity",
+            "domainId": "ccna-ip-connectivity",
+            "domain": "3.0 IP Connectivity",
+            "sectionId": "ccna-ch-03-section-02",
+            "sectionHeading": "IPv4 and IPv6 Static, Host, Default & Floating Static Route Failover",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-16",
@@ -13509,7 +13748,29 @@
         "https://www.rfc-editor.org/rfc/rfc791"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "floating static route"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ccna-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-03",
+            "chapterTitle": "Domain 3 (3.0): IP Connectivity",
+            "domainId": "ccna-ip-connectivity",
+            "domain": "3.0 IP Connectivity",
+            "sectionId": "ccna-ch-03-section-02",
+            "sectionHeading": "IPv4 and IPv6 Static, Host, Default & Floating Static Route Failover",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-17",
@@ -13532,7 +13793,31 @@
         "https://www.rfc-editor.org/rfc/rfc791"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ospf router id (rid)",
+          "ospf router id",
+          "rid"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ccna-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-03",
+            "chapterTitle": "Domain 3 (3.0): IP Connectivity",
+            "domainId": "ccna-ip-connectivity",
+            "domain": "3.0 IP Connectivity",
+            "sectionId": "ccna-ch-03-section-03",
+            "sectionHeading": "Single-Area OSPFv2 Adjacencies, Router ID, DR/BDR & Reference-Bandwidth Cost",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-18",
@@ -13555,7 +13840,31 @@
         "https://www.rfc-editor.org/rfc/rfc791"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ospf designated router (dr)",
+          "ospf designated router",
+          "dr"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "ccna-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-03",
+            "chapterTitle": "Domain 3 (3.0): IP Connectivity",
+            "domainId": "ccna-ip-connectivity",
+            "domain": "3.0 IP Connectivity",
+            "sectionId": "ccna-ch-03-section-03",
+            "sectionHeading": "Single-Area OSPFv2 Adjacencies, Router ID, DR/BDR & Reference-Bandwidth Cost",
+            "occurrences": 6
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-19",
@@ -13624,7 +13933,31 @@
         "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pat (nat overload)",
+          "pat",
+          "nat overload"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ccna-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-04",
+            "chapterTitle": "Domain 4 (4.0): IP Services",
+            "domainId": "ccna-ip-services",
+            "domain": "4.0 IP Services",
+            "sectionId": "ccna-ch-04-section-01",
+            "sectionHeading": "Static NAT, Dynamic NAT Pools & PAT Port Overload (`ip nat`)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-22",
@@ -13647,7 +13980,29 @@
         "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ip helper-address"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ccna-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-04",
+            "chapterTitle": "Domain 4 (4.0): IP Services",
+            "domainId": "ccna-ip-services",
+            "domain": "4.0 IP Services",
+            "sectionId": "ccna-ch-04-section-02",
+            "sectionHeading": "NTP Stratum Sync, Authoritative/Recursive DNS & DHCP Relay (`ip helper-address`)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-23",
@@ -13670,7 +14025,29 @@
         "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ntp stratum"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ccna-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-04",
+            "chapterTitle": "Domain 4 (4.0): IP Services",
+            "domainId": "ccna-ip-services",
+            "domain": "4.0 IP Services",
+            "sectionId": "ccna-ch-04-section-02",
+            "sectionHeading": "NTP Stratum Sync, Authoritative/Recursive DNS & DHCP Relay (`ip helper-address`)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-24",
@@ -13693,7 +14070,31 @@
         "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "low latency queuing (llq)",
+          "low latency queuing",
+          "llq"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ccna-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-04",
+            "chapterTitle": "Domain 4 (4.0): IP Services",
+            "domainId": "ccna-ip-services",
+            "domain": "4.0 IP Services",
+            "sectionId": "ccna-ch-04-section-03",
+            "sectionHeading": "SNMPv2c/v3, Syslog Severity Levels (0–7) & QoS DSCP Per-Hop Behaviors",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-25",
@@ -13716,7 +14117,29 @@
         "https://www.rfc-editor.org/rfc/rfc1918"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tacacs+"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ccna-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-05",
+            "chapterTitle": "Domain 5 (5.0): Security Fundamentals",
+            "domainId": "ccna-security-fundamentals",
+            "domain": "5.0 Security Fundamentals",
+            "sectionId": "ccna-ch-05-section-01",
+            "sectionHeading": "Threat Mitigation, Defense-in-Depth, Password Hardening & AAA (TACACS+ vs RADIUS)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-26",
@@ -13785,7 +14208,29 @@
         "https://www.rfc-editor.org/rfc/rfc1918"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dhcp snooping"
+        ],
+        "occurrenceCount": 7,
+        "chapterIds": [
+          "ccna-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-05",
+            "chapterTitle": "Domain 5 (5.0): Security Fundamentals",
+            "domainId": "ccna-security-fundamentals",
+            "domain": "5.0 Security Fundamentals",
+            "sectionId": "ccna-ch-05-section-03",
+            "sectionHeading": "Layer 2 LAN Mitigations: Port Security, DHCP Snooping & Dynamic ARP Inspection",
+            "occurrences": 7
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-29",
@@ -13808,7 +14253,31 @@
         "https://www.rfc-editor.org/rfc/rfc1918"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dynamic arp inspection (dai)",
+          "dynamic arp inspection",
+          "dai"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ccna-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-05",
+            "chapterTitle": "Domain 5 (5.0): Security Fundamentals",
+            "domainId": "ccna-security-fundamentals",
+            "domain": "5.0 Security Fundamentals",
+            "sectionId": "ccna-ch-05-section-03",
+            "sectionHeading": "Layer 2 LAN Mitigations: Port Security, DHCP Snooping & Dynamic ARP Inspection",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-30",
@@ -13831,7 +14300,31 @@
         "https://www.rfc-editor.org/rfc/rfc1918"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "wpa3-personal (sae)",
+          "wpa3-personal",
+          "sae"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ccna-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-05",
+            "chapterTitle": "Domain 5 (5.0): Security Fundamentals",
+            "domainId": "ccna-security-fundamentals",
+            "domain": "5.0 Security Fundamentals",
+            "sectionId": "ccna-ch-05-section-04",
+            "sectionHeading": "Site-to-Site & Remote-Access IPsec VPNs and Wireless Security (WPA2 / WPA3 / 802.1X)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-31",
@@ -13854,7 +14347,31 @@
         "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "northbound vs southbound api",
+          "northbound",
+          "southbound api"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ccna-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-06",
+            "chapterTitle": "Domain 6 (6.0): Automation and Programmability",
+            "domainId": "ccna-automation-programmability",
+            "domain": "6.0 Automation & Programmability",
+            "sectionId": "ccna-ch-06-section-01",
+            "sectionHeading": "Distributed vs Controller-Based SDN Planes & Northbound/Southbound APIs",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-32",
@@ -13877,7 +14394,39 @@
         "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cisco catalyst center"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ccna-ch-01",
+          "ccna-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-01",
+            "chapterTitle": "Domain 1 (1.0): Network Fundamentals",
+            "domainId": "ccna-network-fundamentals",
+            "domain": "1.0 Network Fundamentals",
+            "sectionId": "ccna-ch-01-section-01",
+            "sectionHeading": "Enterprise Devices and 2-Tier, 3-Tier, and Spine-Leaf Topologies",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ccna-ch-06",
+            "chapterTitle": "Domain 6 (6.0): Automation and Programmability",
+            "domainId": "ccna-automation-programmability",
+            "domain": "6.0 Automation & Programmability",
+            "sectionId": "ccna-ch-06-section-02",
+            "sectionHeading": "Cisco Catalyst Center (DNA Center) Assurance & SD-Access Underlay/Overlay",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-33",
@@ -13946,7 +14495,29 @@
         "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ansible"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ccna-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-06",
+            "chapterTitle": "Domain 6 (6.0): Automation and Programmability",
+            "domainId": "ccna-automation-programmability",
+            "domain": "6.0 Automation & Programmability",
+            "sectionId": "ccna-ch-06-section-04",
+            "sectionHeading": "Ansible, Terraform, Puppet & Chef IaC Tools and AI/ML Operations (CCNA v1.1)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ccna-gloss-36",
@@ -13969,7 +14540,29 @@
         "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "terraform"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ccna-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ccna-ch-06",
+            "chapterTitle": "Domain 6 (6.0): Automation and Programmability",
+            "domainId": "ccna-automation-programmability",
+            "domain": "6.0 Automation & Programmability",
+            "sectionId": "ccna-ch-06-section-04",
+            "sectionHeading": "Ansible, Terraform, Puppet & Chef IaC Tools and AI/ML Operations (CCNA v1.1)",
+            "occurrences": 4
+          }
+        ]
+      }
     }
   ],
   "misconceptionFamilies": [
@@ -17141,5 +17734,1307 @@
     "richLessonPrototypes": 6,
     "status": "foundation-prototype",
     "note": "All six Cisco CCNA 200-301 v1.1 domains ship with four navigable sections, IOS CLI examples, configuration traps, quick-scan matrices, retrieval prompts, and transfer moves; independent CCNA/CCIE review remains pending."
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ccna-diag-01",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ccna-diag-01-placement"
+      ],
+      "legacySource": "test_prep/cisco_ccna_foundation_pilot_learning_library.json#diagrams/ccna-diag-01",
+      "title": "Spine-Leaf Data Center vs 3-Tier Campus & IPv6 EUI-64 Flow",
+      "caption": "Compares Spine-Leaf equal-hop east-west switching against 3-Tier Access/Distribution/Core and shows 48-bit MAC to 64-bit EUI-64 conversion.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "height": "180",
+              "rx": "8",
+              "stroke": "#0284c7",
+              "width": "280",
+              "x": "20",
+              "y": "20"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "35",
+              "y": "45"
+            },
+            "text": "Spine-Leaf Fabric (Clos)"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "75"
+            },
+            "text": "Spines: S1 S2 (Zero Spine-Spine links)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "105"
+            },
+            "text": "Leaves: L1 L2 L3 (Every Leaf -> Every Spine)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#0369a1",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "135"
+            },
+            "text": "Result: Deterministic 2-hop East-West latency"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "180",
+              "rx": "8",
+              "stroke": "#4f46e5",
+              "width": "295",
+              "x": "325",
+              "y": "20"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "340",
+              "y": "45"
+            },
+            "text": "IPv6 Modified EUI-64"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "340",
+              "y": "75"
+            },
+            "text": "1. Split 48-bit MAC: 00:1A:2B | 3C:4D:5E"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "340",
+              "y": "105"
+            },
+            "text": "2. Insert FFFE middle: 001a:2bff:fe3c:4d5e"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "340",
+              "y": "135"
+            },
+            "text": "3. Flip 7th U/L bit: 021a:2bff:fe3c:4d5e"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Spine-Leaf Fabric (Clos)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Spines: S1 S2 (Zero Spine-Spine links)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Leaves: L1 L2 L3 (Every Leaf -> Every Spine)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Result: Deterministic 2-hop East-West latency"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "IPv6 Modified EUI-64"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "1. Split 48-bit MAC: 00:1A:2B | 3C:4D:5E"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "2. Insert FFFE middle: 001a:2bff:fe3c:4d5e"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "3. Flip 7th U/L bit: 021a:2bff:fe3c:4d5e"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Spine-Leaf Data Center vs 3-Tier Campus & IPv6 EUI-64 Flow",
+        "caption": "Compares Spine-Leaf equal-hop east-west switching against 3-Tier Access/Distribution/Core and shows 48-bit MAC to 64-bit EUI-64 conversion.",
+        "description": "",
+        "orderedLabels": [
+          "Spine-Leaf Fabric (Clos)",
+          "Spines: S1 S2 (Zero Spine-Spine links)",
+          "Leaves: L1 L2 L3 (Every Leaf -> Every Spine)",
+          "Result: Deterministic 2-hop East-West latency",
+          "IPv6 Modified EUI-64",
+          "1. Split 48-bit MAC: 00:1A:2B | 3C:4D:5E",
+          "2. Insert FFFE middle: 001a:2bff:fe3c:4d5e",
+          "3. Flip 7th U/L bit: 021a:2bff:fe3c:4d5e"
+        ],
+        "orderedText": "Title: Spine-Leaf Data Center vs 3-Tier Campus & IPv6 EUI-64 Flow\n\nCaption: Compares Spine-Leaf equal-hop east-west switching against 3-Tier Access/Distribution/Core and shows 48-bit MAC to 64-bit EUI-64 conversion.\n\nDiagram labels in source reading order:\n1. Spine-Leaf Fabric (Clos)\n2. Spines: S1 S2 (Zero Spine-Spine links)\n3. Leaves: L1 L2 L3 (Every Leaf -> Every Spine)\n4. Result: Deterministic 2-hop East-West latency\n5. IPv6 Modified EUI-64\n6. 1. Split 48-bit MAC: 00:1A:2B | 3C:4D:5E\n7. 2. Insert FFFE middle: 001a:2bff:fe3c:4d5e\n8. 3. Flip 7th U/L bit: 021a:2bff:fe3c:4d5e"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "2d498b2e03ebec7e6ce306e6b02b463a3e0057d3ef72f51a230cff3bf21da875",
+        "legacyMetadata": "e5637717127ab7a0d9f48d31188bd92f0afe06c353c016d6a95e08859b3dd9f1",
+        "nativeVector": "ed8dcc4311546aa968735c169114e17b1fa864849d852bf5b3dc8c638f31049b",
+        "orderedLabels": "da627bacefdbd5835110d1d8020760d487778b97c393d4f07dcb76f4d7e1975c",
+        "completeTextAlternative": "108e7e9ecc11c91b6ad67c5bc3784d72e708dfff2e70dadee548a974c90fe312"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 11,
+        "projectedNodes": 11,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ccna-diag-02",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ccna-diag-02-placement"
+      ],
+      "legacySource": "test_prep/cisco_ccna_foundation_pilot_learning_library.json#diagrams/ccna-diag-02",
+      "title": "EtherChannel Negotiation Matrix & Rapid PVST+ Root Election",
+      "caption": "Maps valid LACP/PAgP/Static EtherChannel mode pairs alongside IEEE 802.1w Rapid PVST+ Bridge ID and path cost rules.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "180",
+              "rx": "8",
+              "stroke": "#059669",
+              "width": "290",
+              "x": "20",
+              "y": "20"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "35",
+              "y": "45"
+            },
+            "text": "EtherChannel Matrix"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#065f46",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "75"
+            },
+            "text": "LACP (802.3ad): Active+Active or Active+Passive"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#065f46",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "105"
+            },
+            "text": "PAgP (Cisco): Desirable+Desirable or +Auto"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "135"
+            },
+            "text": "FAIL: Passive+Passive, Auto+Auto, On+Active"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "180",
+              "rx": "8",
+              "stroke": "#ca8a04",
+              "width": "290",
+              "x": "330",
+              "y": "20"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "345",
+              "y": "45"
+            },
+            "text": "Rapid PVST+ (802.1w)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "345",
+              "y": "75"
+            },
+            "text": "Lowest BID wins Root: Priority (32768+VLAN) + MAC"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "345",
+              "y": "105"
+            },
+            "text": "Costs: 10M=100, 100M=19, 1G=4, 10G=2"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "345",
+              "y": "135"
+            },
+            "text": "States: Discarding -> Learning -> Forwarding"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "EtherChannel Matrix"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "LACP (802.3ad): Active+Active or Active+Passive"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "PAgP (Cisco): Desirable+Desirable or +Auto"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "FAIL: Passive+Passive, Auto+Auto, On+Active"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "Rapid PVST+ (802.1w)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "Lowest BID wins Root: Priority (32768+VLAN) + MAC"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Costs: 10M=100, 100M=19, 1G=4, 10G=2"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "States: Discarding -> Learning -> Forwarding"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "EtherChannel Negotiation Matrix & Rapid PVST+ Root Election",
+        "caption": "Maps valid LACP/PAgP/Static EtherChannel mode pairs alongside IEEE 802.1w Rapid PVST+ Bridge ID and path cost rules.",
+        "description": "",
+        "orderedLabels": [
+          "EtherChannel Matrix",
+          "LACP (802.3ad): Active+Active or Active+Passive",
+          "PAgP (Cisco): Desirable+Desirable or +Auto",
+          "FAIL: Passive+Passive, Auto+Auto, On+Active",
+          "Rapid PVST+ (802.1w)",
+          "Lowest BID wins Root: Priority (32768+VLAN) + MAC",
+          "Costs: 10M=100, 100M=19, 1G=4, 10G=2",
+          "States: Discarding -> Learning -> Forwarding"
+        ],
+        "orderedText": "Title: EtherChannel Negotiation Matrix & Rapid PVST+ Root Election\n\nCaption: Maps valid LACP/PAgP/Static EtherChannel mode pairs alongside IEEE 802.1w Rapid PVST+ Bridge ID and path cost rules.\n\nDiagram labels in source reading order:\n1. EtherChannel Matrix\n2. LACP (802.3ad): Active+Active or Active+Passive\n3. PAgP (Cisco): Desirable+Desirable or +Auto\n4. FAIL: Passive+Passive, Auto+Auto, On+Active\n5. Rapid PVST+ (802.1w)\n6. Lowest BID wins Root: Priority (32768+VLAN) + MAC\n7. Costs: 10M=100, 100M=19, 1G=4, 10G=2\n8. States: Discarding -> Learning -> Forwarding"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "875f9fca1baeb0e6686e1fe10f4a59d9eb9455c184c3f250baecd94e05d2db95",
+        "legacyMetadata": "673ba64623a0d71ced556628adc117c603e598618c12080949d0e5e0e52d84b5",
+        "nativeVector": "7723d781f9b08deb502b5db29ff543bc018d1086c5ef0c82be82e5b14304c251",
+        "orderedLabels": "ddcf5d3bceb556eb68e3496c9515a1a0ee3820b73e50bb707a6e3892f9a2779a",
+        "completeTextAlternative": "e6d1aca530cddb66553840cfda4ead8dd8e6612f180b90d1eccc050553ebe805"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 11,
+        "projectedNodes": 11,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ccna-diag-03",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ccna-diag-03-placement"
+      ],
+      "legacySource": "test_prep/cisco_ccna_foundation_pilot_learning_library.json#diagrams/ccna-diag-03",
+      "title": "Cisco IOS Route Selection Funnel: Longest Prefix vs AD vs Metric",
+      "caption": "Distinguishes RIB route installation (lowest AD, then lowest metric) from FIB packet forwarding (strictly longest-prefix match first).",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f0f9ff",
+              "height": "180",
+              "rx": "8",
+              "stroke": "#0369a1",
+              "width": "600",
+              "x": "20",
+              "y": "20"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#0c4a6e",
+              "font-family": "sans-serif",
+              "font-size": "14",
+              "font-weight": "bold",
+              "x": "35",
+              "y": "48"
+            },
+            "text": "Cisco IOS Packet Forwarding vs RIB Installation"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "82"
+            },
+            "text": "Step 1 (Packet Forwarding): LONGEST PREFIX MATCH ALWAYS WINS (/30 > /27 > /24 > /16 > /0)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "114"
+            },
+            "text": "Step 2 (Same Exact Prefix/Mask -> RIB): LOWEST AD WINS (C=0, S=1, eBGP=20, EIGRP=90, OSPF=110, RIP=120)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "146"
+            },
+            "text": "Step 3 (Same Protocol + Same Prefix): LOWEST METRIC WINS (Tie = Equal-Cost Load Balancing)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Cisco IOS Packet Forwarding vs RIB Installation"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Step 1 (Packet Forwarding): LONGEST PREFIX MATCH ALWAYS WINS (/30 > /27 > /24 > /16 > /0)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Step 2 (Same Exact Prefix/Mask -> RIB): LOWEST AD WINS (C=0, S=1, eBGP=20, EIGRP=90, OSPF=110, RIP=120)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Step 3 (Same Protocol + Same Prefix): LOWEST METRIC WINS (Tie = Equal-Cost Load Balancing)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Cisco IOS Route Selection Funnel: Longest Prefix vs AD vs Metric",
+        "caption": "Distinguishes RIB route installation (lowest AD, then lowest metric) from FIB packet forwarding (strictly longest-prefix match first).",
+        "description": "",
+        "orderedLabels": [
+          "Cisco IOS Packet Forwarding vs RIB Installation",
+          "Step 1 (Packet Forwarding): LONGEST PREFIX MATCH ALWAYS WINS (/30 > /27 > /24 > /16 > /0)",
+          "Step 2 (Same Exact Prefix/Mask -> RIB): LOWEST AD WINS (C=0, S=1, eBGP=20, EIGRP=90, OSPF=110, RIP=120)",
+          "Step 3 (Same Protocol + Same Prefix): LOWEST METRIC WINS (Tie = Equal-Cost Load Balancing)"
+        ],
+        "orderedText": "Title: Cisco IOS Route Selection Funnel: Longest Prefix vs AD vs Metric\n\nCaption: Distinguishes RIB route installation (lowest AD, then lowest metric) from FIB packet forwarding (strictly longest-prefix match first).\n\nDiagram labels in source reading order:\n1. Cisco IOS Packet Forwarding vs RIB Installation\n2. Step 1 (Packet Forwarding): LONGEST PREFIX MATCH ALWAYS WINS (/30 > /27 > /24 > /16 > /0)\n3. Step 2 (Same Exact Prefix/Mask -> RIB): LOWEST AD WINS (C=0, S=1, eBGP=20, EIGRP=90, OSPF=110, RIP=120)\n4. Step 3 (Same Protocol + Same Prefix): LOWEST METRIC WINS (Tie = Equal-Cost Load Balancing)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "75d6a801aa17ea700d31a9232a79ec6a0ece9c30dd7fd72fdc47d9f7fb715d88",
+        "legacyMetadata": "4163ec72587a848fc29477e6c98ad8dcac2a5fe48a1201a6c93813548f73cdc6",
+        "nativeVector": "8a95f38512dae13dcc336f5a17b750a11872edad288ce2780c4101abce3be8d7",
+        "orderedLabels": "4395a08dd9b419316b6ba28571393f620e37f307d232db74b4dcfb2f83368e16",
+        "completeTextAlternative": "83b8266e438036314a01cec24c702cc415a73fb26fa03972128c9b32388bad54"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 6,
+        "projectedNodes": 6,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ccna-diag-04",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ccna-diag-04-placement"
+      ],
+      "legacySource": "test_prep/cisco_ccna_foundation_pilot_learning_library.json#diagrams/ccna-diag-04",
+      "title": "Enterprise IP Services: Inside PAT Overload, DHCP Relay & Syslog 0-7",
+      "caption": "Illustrates Inside Local to Inside Global PAT port mapping, `ip helper-address` broadcast-to-unicast DHCP relay, and Syslog severities.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fdf4ff",
+              "height": "180",
+              "rx": "8",
+              "stroke": "#a21caf",
+              "width": "295",
+              "x": "20",
+              "y": "20"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#701a75",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "35",
+              "y": "45"
+            },
+            "text": "PAT & DHCP Helper"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#4a044e",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "75"
+            },
+            "text": "Inside Local 10.1.1.5:49200 -> Inside Global 203.0.113.2:49200"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#4a044e",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "108"
+            },
+            "text": "DHCP DORA: Put ip helper-address on LAN gateway"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "180",
+              "rx": "8",
+              "stroke": "#c2410c",
+              "width": "290",
+              "x": "330",
+              "y": "20"
+            }
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "345",
+              "y": "45"
+            },
+            "text": "Syslog 0-7 & Voice QoS"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "345",
+              "y": "75"
+            },
+            "text": "0 Emerg, 1 Alert, 2 Crit, 3 Err, 4 Warn, 5 Notif, 6 Info, 7 Debug"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "345",
+              "y": "108"
+            },
+            "text": "VoIP RTP: DSCP EF (46) / CoS 5 + LLQ (<=150 ms)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "PAT & DHCP Helper"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Inside Local 10.1.1.5:49200 -> Inside Global 203.0.113.2:49200"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "DHCP DORA: Put ip helper-address on LAN gateway"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0007",
+          "text": "Syslog 0-7 & Voice QoS"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "0 Emerg, 1 Alert, 2 Crit, 3 Err, 4 Warn, 5 Notif, 6 Info, 7 Debug"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "VoIP RTP: DSCP EF (46) / CoS 5 + LLQ (<=150 ms)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Enterprise IP Services: Inside PAT Overload, DHCP Relay & Syslog 0-7",
+        "caption": "Illustrates Inside Local to Inside Global PAT port mapping, `ip helper-address` broadcast-to-unicast DHCP relay, and Syslog severities.",
+        "description": "",
+        "orderedLabels": [
+          "PAT & DHCP Helper",
+          "Inside Local 10.1.1.5:49200 -> Inside Global 203.0.113.2:49200",
+          "DHCP DORA: Put ip helper-address on LAN gateway",
+          "Syslog 0-7 & Voice QoS",
+          "0 Emerg, 1 Alert, 2 Crit, 3 Err, 4 Warn, 5 Notif, 6 Info, 7 Debug",
+          "VoIP RTP: DSCP EF (46) / CoS 5 + LLQ (<=150 ms)"
+        ],
+        "orderedText": "Title: Enterprise IP Services: Inside PAT Overload, DHCP Relay & Syslog 0-7\n\nCaption: Illustrates Inside Local to Inside Global PAT port mapping, `ip helper-address` broadcast-to-unicast DHCP relay, and Syslog severities.\n\nDiagram labels in source reading order:\n1. PAT & DHCP Helper\n2. Inside Local 10.1.1.5:49200 -> Inside Global 203.0.113.2:49200\n3. DHCP DORA: Put ip helper-address on LAN gateway\n4. Syslog 0-7 & Voice QoS\n5. 0 Emerg, 1 Alert, 2 Crit, 3 Err, 4 Warn, 5 Notif, 6 Info, 7 Debug\n6. VoIP RTP: DSCP EF (46) / CoS 5 + LLQ (<=150 ms)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "c9c981e51899cde6f2161317233787b1e7f3157f9ac6aae538acecc542102876",
+        "legacyMetadata": "f676572eccd9d2080b22776f6edf623e227df3808f4f8ffacbde927351cd0f0d",
+        "nativeVector": "d318c4797932f38d83770d517def0f2abf7ce273e6e720a08780c80aaa943e14",
+        "orderedLabels": "eb51e7b2e2dc4e87f2198ea8163e9588f15212348fc480db40bb0399cc8d9597",
+        "completeTextAlternative": "4c42e99c1b03dca3beb22811704a0a8913b55721d9064accdcb43ee8275a8e18"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 9,
+        "projectedNodes": 9,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ccna-diag-05",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ccna-diag-05-placement"
+      ],
+      "legacySource": "test_prep/cisco_ccna_foundation_pilot_learning_library.json#diagrams/ccna-diag-05",
+      "title": "IOS ACL Placement, Wildcard Masks & Layer 2 Trust Chain",
+      "caption": "Contrasts Standard vs Extended ACL placement and links DHCP Snooping trusted uplinks to Dynamic ARP Inspection and Port Security.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "180",
+              "rx": "8",
+              "stroke": "#dc2626",
+              "width": "295",
+              "x": "20",
+              "y": "20"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "35",
+              "y": "45"
+            },
+            "text": "IOS ACL Placement & Wildcard"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "75"
+            },
+            "text": "Extended (100-199): Place NEAR SOURCE"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "102"
+            },
+            "text": "Standard (1-99): Place NEAR DESTINATION"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "129"
+            },
+            "text": "Wildcard = 255.255.255.255 - Subnet Mask"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f0fdf4",
+              "height": "180",
+              "rx": "8",
+              "stroke": "#16a34a",
+              "width": "290",
+              "x": "330",
+              "y": "20"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "345",
+              "y": "45"
+            },
+            "text": "Layer 2 LAN Defense"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "345",
+              "y": "75"
+            },
+            "text": "Port-Security: Shutdown | Restrict (logs) | Protect (silent)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "345",
+              "y": "102"
+            },
+            "text": "DHCP Snooping (Trust Uplink) -> Binding DB -> DAI"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "IOS ACL Placement & Wildcard"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Extended (100-199): Place NEAR SOURCE"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Standard (1-99): Place NEAR DESTINATION"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Wildcard = 255.255.255.255 - Subnet Mask"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "Layer 2 LAN Defense"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "Port-Security: Shutdown | Restrict (logs) | Protect (silent)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "DHCP Snooping (Trust Uplink) -> Binding DB -> DAI"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "IOS ACL Placement, Wildcard Masks & Layer 2 Trust Chain",
+        "caption": "Contrasts Standard vs Extended ACL placement and links DHCP Snooping trusted uplinks to Dynamic ARP Inspection and Port Security.",
+        "description": "",
+        "orderedLabels": [
+          "IOS ACL Placement & Wildcard",
+          "Extended (100-199): Place NEAR SOURCE",
+          "Standard (1-99): Place NEAR DESTINATION",
+          "Wildcard = 255.255.255.255 - Subnet Mask",
+          "Layer 2 LAN Defense",
+          "Port-Security: Shutdown | Restrict (logs) | Protect (silent)",
+          "DHCP Snooping (Trust Uplink) -> Binding DB -> DAI"
+        ],
+        "orderedText": "Title: IOS ACL Placement, Wildcard Masks & Layer 2 Trust Chain\n\nCaption: Contrasts Standard vs Extended ACL placement and links DHCP Snooping trusted uplinks to Dynamic ARP Inspection and Port Security.\n\nDiagram labels in source reading order:\n1. IOS ACL Placement & Wildcard\n2. Extended (100-199): Place NEAR SOURCE\n3. Standard (1-99): Place NEAR DESTINATION\n4. Wildcard = 255.255.255.255 - Subnet Mask\n5. Layer 2 LAN Defense\n6. Port-Security: Shutdown | Restrict (logs) | Protect (silent)\n7. DHCP Snooping (Trust Uplink) -> Binding DB -> DAI"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "b7a4f25d778a18ea1b5cda837a40f1c1037f4e171d867ee6c11cee0397802873",
+        "legacyMetadata": "4ad29bd4464843b40cfa53ff4ef1e96165f4a95abe1a37b249dd98d5ec5ca67c",
+        "nativeVector": "e6aa8e0c2298cd7c60d0ac303fd6ea813e8a14d4362d255e0fabe0a9a618e228",
+        "orderedLabels": "1f59ce2c1eadc3d97d85c9d9c50f4118b4e18be8fcfa47829dd46ac2e0cec04a",
+        "completeTextAlternative": "bb471dcb3092cb458bdcb4949fca5a36a345e82074b1c4b91489843ffc269c37"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 10,
+        "projectedNodes": 10,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ccna-diag-06",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ccna-diag-06-placement"
+      ],
+      "legacySource": "test_prep/cisco_ccna_foundation_pilot_learning_library.json#diagrams/ccna-diag-06",
+      "title": "SDN Architecture, SD-Access Overlay & IaC Tool Comparison",
+      "caption": "Maps Northbound REST/JSON and Southbound NETCONF/OpenFlow planes alongside LISP/VXLAN/SGT and Ansible/Terraform/Puppet/Chef.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "180",
+              "rx": "8",
+              "stroke": "#4338ca",
+              "width": "295",
+              "x": "20",
+              "y": "20"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "35",
+              "y": "45"
+            },
+            "text": "SDN & Cisco SD-Access"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "75"
+            },
+            "text": "Northbound API: REST HTTPS + JSON (CRUD)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "102"
+            },
+            "text": "Southbound API: NETCONF / RESTCONF / OpenFlow"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "35",
+              "y": "129"
+            },
+            "text": "SD-Access: LISP (Ctrl) + VXLAN (Data) + SGT"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfeff",
+              "height": "180",
+              "rx": "8",
+              "stroke": "#0891b2",
+              "width": "290",
+              "x": "330",
+              "y": "20"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#164e63",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "x": "345",
+              "y": "45"
+            },
+            "text": "IaC & CCNA v1.1 AI Ops"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#164e63",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "345",
+              "y": "75"
+            },
+            "text": "Ansible: Agentless Push | YAML | SSH"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#164e63",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "345",
+              "y": "102"
+            },
+            "text": "Terraform: Agentless Declarative | HCL + State"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#164e63",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "x": "345",
+              "y": "129"
+            },
+            "text": "Puppet/Chef: Agent Pull | Predictive vs Gen AI"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "SDN & Cisco SD-Access"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Northbound API: REST HTTPS + JSON (CRUD)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Southbound API: NETCONF / RESTCONF / OpenFlow"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "SD-Access: LISP (Ctrl) + VXLAN (Data) + SGT"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "IaC & CCNA v1.1 AI Ops"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "Ansible: Agentless Push | YAML | SSH"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Terraform: Agentless Declarative | HCL + State"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Puppet/Chef: Agent Pull | Predictive vs Gen AI"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "SDN Architecture, SD-Access Overlay & IaC Tool Comparison",
+        "caption": "Maps Northbound REST/JSON and Southbound NETCONF/OpenFlow planes alongside LISP/VXLAN/SGT and Ansible/Terraform/Puppet/Chef.",
+        "description": "",
+        "orderedLabels": [
+          "SDN & Cisco SD-Access",
+          "Northbound API: REST HTTPS + JSON (CRUD)",
+          "Southbound API: NETCONF / RESTCONF / OpenFlow",
+          "SD-Access: LISP (Ctrl) + VXLAN (Data) + SGT",
+          "IaC & CCNA v1.1 AI Ops",
+          "Ansible: Agentless Push | YAML | SSH",
+          "Terraform: Agentless Declarative | HCL + State",
+          "Puppet/Chef: Agent Pull | Predictive vs Gen AI"
+        ],
+        "orderedText": "Title: SDN Architecture, SD-Access Overlay & IaC Tool Comparison\n\nCaption: Maps Northbound REST/JSON and Southbound NETCONF/OpenFlow planes alongside LISP/VXLAN/SGT and Ansible/Terraform/Puppet/Chef.\n\nDiagram labels in source reading order:\n1. SDN & Cisco SD-Access\n2. Northbound API: REST HTTPS + JSON (CRUD)\n3. Southbound API: NETCONF / RESTCONF / OpenFlow\n4. SD-Access: LISP (Ctrl) + VXLAN (Data) + SGT\n5. IaC & CCNA v1.1 AI Ops\n6. Ansible: Agentless Push | YAML | SSH\n7. Terraform: Agentless Declarative | HCL + State\n8. Puppet/Chef: Agent Pull | Predictive vs Gen AI"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "df08869ea41d3c14f9f280362530a996381d28c21f7bf3f59289e2468e2ebdc8",
+        "legacyMetadata": "f2d3e98b68d52fb2658deb2cf949866b0c12bc5e10228a32874b0abec33eff53",
+        "nativeVector": "9ef9a2c7ecdbc7344d0529f8bdb8b042eef1049409c0fa6fb8007f2f788a889c",
+        "orderedLabels": "1a4ec5a1853c6ebb2cf36eae7931d412fadb82d55960aa94920135cfbb3e90fb",
+        "completeTextAlternative": "ce9eadef56d3a30f6a41f50cac7bbfbebd5da2f142b1ee9c7a76f35edd0004dd"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 11,
+        "projectedNodes": 11,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

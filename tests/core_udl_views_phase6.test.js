@@ -539,7 +539,9 @@ describe('Phase 6 core UDL views, modals, overlays, and prompt hardening', () =>
     it('keeps Lesson Board XML fencing, shared Escape/Close teardown, and AI doorway gating', () => {
       const src = read('lesson_board_source.jsx');
       const engine = read('lesson_board_engine.js');
-      expect(src).toContain("window.__alloAiUsable('text', callGemini)");
+      // fec534c0da: a local _lbAiUsable gate checks learner AI policy first, then defers to __alloAiUsable.
+      expect(src).toContain("const textAi = _lbAiUsable('text', callGemini);");
+      expect(src).toContain("if (typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable(kind || 'text', fn);");
       expect(src).toContain('sceneryImagen');
       expect(src).toContain('const closeDialog = () => {');
       expect(src).toContain('onClick={closeDialog}');
@@ -578,9 +580,10 @@ describe('Phase 6 core UDL views, modals, overlays, and prompt hardening', () =>
       expect(session).toContain("tr('session.allow_popups_print_qr'");
 
       const timeline = read('view_timeline_source.jsx');
-      expect((timeline.match(/className=\{reducedMotion \? '' : 'animate-spin'\}/g) || []).length).toBe(7);
+      // e35c2905db: the 7 spinners also carry motion-reduce:animate-none (OS setting), 3 + 7 = 10.
+      expect((timeline.match(/className=\{reducedMotion \? '' : 'animate-spin motion-reduce:animate-none'\}/g) || []).length).toBe(7);
       expect((timeline.match(/motion-safe:animate-in/g) || []).length).toBe(3);
-      expect((timeline.match(/motion-reduce:animate-none/g) || []).length).toBe(3);
+      expect((timeline.match(/motion-reduce:animate-none/g) || []).length).toBe(10);
     });
   });
 });

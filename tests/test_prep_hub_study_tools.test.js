@@ -274,9 +274,16 @@ describe('Test Prep Hub study tools and AP library enhancements', () => {
     const timerEl = host.querySelector('[role="timer"][aria-label*="workshop pacing timer"]');
     expect(timerEl).toBeTruthy();
     expect(timerEl.getAttribute('aria-live')).toBeNull();
-    const checkboxes = host.querySelectorAll('details input[type="checkbox"]');
+    // 674ad195a5 gates self-check behind a draft: with no draft typed, the
+    // marks stay disabled until the "I wrote my response on paper" attestation.
+    const paperAttest = host.querySelector('details input[type="checkbox"][data-test-prep-workshop-paper-attest="true"]');
+    expect(paperAttest).toBeTruthy();
+    const checkboxes = host.querySelectorAll('details input[type="checkbox"]:not([data-test-prep-workshop-paper-attest])');
     expect(checkboxes.length).toBe(3); // 2 successCriteria + 1 selfCheck
-    await act(async () => { checkboxes[0].click(); });
+    expect(checkboxes[0].disabled).toBe(true);
+    await act(async () => { paperAttest.click(); });
+    expect(host.querySelectorAll('details input[type="checkbox"]:not([data-test-prep-workshop-paper-attest])')[0].disabled).toBe(false);
+    await act(async () => { host.querySelectorAll('details input[type="checkbox"]:not([data-test-prep-workshop-paper-attest])')[0].click(); });
     expect(host.textContent).toContain('1 of 3 self-check items marked');
   }, 30_000);
 

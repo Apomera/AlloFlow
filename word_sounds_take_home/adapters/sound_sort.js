@@ -197,7 +197,9 @@ module.exports = {
       var card = { chip: chip, found: false };
       var listen = ctx.el('button', { type: 'button',
         'aria-label': ctx.showLetters ? T('listen_word', { word: chip.text }) : T('listen_option', { n: n }),
-        on: { click: function () { halt(); ctx.support('optionListens'); ctx.play(chip.audio); } } }, ['▶ ', T('listen')]);
+        on: { click: function () { halt(); ctx.support('optionListens'); ctx.play(chip.audio); } } }, ctx.showLetters ? ['▶ ', T('listen')]
+        // "Fewer words" (the player's CSS) shows the speaker and the big number in place of these words.
+        : [ctx.el('span', { class: 'fw-tx' }, ['▶ ', T('listen')]), ctx.el('span', { class: 'fw-ic fw-spk', 'aria-hidden': 'true' })]);
       var choose = ctx.el('button', { type: 'button', class: 'primary',
         'aria-label': ctx.showLetters ? T('choose_word', { word: chip.text }) : T('choose_option', { n: n }),
         on: { click: function () {
@@ -237,7 +239,8 @@ module.exports = {
             var nx = cards.filter(function (c) { return !c.found && !c.tried; })[0];
             if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
           }
-        } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: chip.text }) : T('option_n', { n: n })]);
+        } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: chip.text }) : ctx.el('span', { class: 'fw-tx', text: T('option_n', { n: n }) }),
+        ctx.showLetters ? null : ctx.el('span', { class: 'fw-ic fw-num', 'data-n': String(n), 'aria-hidden': 'true' })]);
       var box = ctx.el('li', { class: 'choice' }, [listen, choose]);
       card.box = box; card.choose = choose;
       cards.push(card);
@@ -249,7 +252,8 @@ module.exports = {
     };
     var instructionSteps = function () { return item.instruction.map(function (id) { return { id: id, gap: 200 }; }); };
     ctx.root.appendChild(ctx.el('p', { class: 'letters', text: heading }));
-    ctx.root.appendChild(ctx.el('p', { text: ctx.showLetters ? T('instruction_letters', { family: heading }) : (T('instruction_listen') || T('instruction')) }));
+    // 2026-12-09: not in Sound Sort with letters on, where it said the heading again. ("-ig family" alone is no direction.)
+    if (!ctx.showLetters || item.mode === 'rime') ctx.root.appendChild(ctx.el('p', { text: ctx.showLetters ? T('instruction_letters', { family: heading }) : (T('instruction_listen') || T('instruction')) }));
     // Hear all words: the player's Hear all (ctx.hearAll), the words not found yet, each marked with its number.
     var hear = typeof ctx.hearAll === 'function' ? ctx.hearAll({ label: T('hear_all'), support: 'allWordListens', before: halt, auto: false,
       ready: function () { return !ctx.isDone(); },

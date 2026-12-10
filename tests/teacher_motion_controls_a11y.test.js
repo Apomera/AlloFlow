@@ -22,6 +22,26 @@ const visit = (node) => {
   }
 };
 visit(teacherAst);
+// Submit buttons that are not inside a JSX <form> (they would submit nothing).
+const strayTeacherSubmits = [];
+const visitForms = (node, inForm) => {
+  if (!node || typeof node !== 'object') return;
+  let nextInForm = inForm;
+  if (node.type === 'JSXElement' && node.openingElement.name.type === 'JSXIdentifier') {
+    const tag = node.openingElement.name.name;
+    if (tag === 'form') nextInForm = true;
+    if (tag === 'button' && !inForm) {
+      const typeAttr = node.openingElement.attributes.find((attribute) => attribute.type === 'JSXAttribute' && attribute.name.name === 'type');
+      if (typeAttr?.value?.value === 'submit') strayTeacherSubmits.push(node.loc.start.line);
+    }
+  }
+  for (const [key, value] of Object.entries(node)) {
+    if (key === 'loc' || key === 'start' || key === 'end') continue;
+    if (Array.isArray(value)) value.forEach((child) => visitForms(child, nextInForm));
+    else if (value && typeof value === 'object') visitForms(value, nextInForm);
+  }
+};
+visitForms(teacherAst, false);
 
 describe('Teacher interface control semantics', () => {
   it('uses an explicit valid type for every native button', () => {
@@ -32,7 +52,10 @@ describe('Teacher interface control semantics', () => {
     expect(typeAttributes.flatMap((attribute, index) => attribute ? [] : [teacherButtons[index].loc.start.line])).toEqual([]);
     const typeValues = typeAttributes.map((attribute) => attribute.value?.value);
     expect(typeValues.filter((value) => value !== 'button' && value !== 'submit')).toEqual([]);
-    expect(typeValues.filter((value) => value === 'submit')).toHaveLength(1);
+    // 87e4562163 added a Save Grade form per grade-override panel, so there are many submit buttons now;
+    // the property kept is that every one of them submits a real <form>.
+    expect(typeValues.filter((value) => value === 'submit').length).toBeGreaterThanOrEqual(1);
+    expect(strayTeacherSubmits).toEqual([]);
   });
 
   it('exposes the donut visualization as a named progress value', () => {

@@ -843,9 +843,10 @@ describe('Wave 22 · NotebookLM (.md) Sections & Slides (.pptx) Directions', () 
     expect(studentMd).not.toContain('Earn level-up XP');
     expect(studentMd).toContain('### Synthesis Choice');
     expect(studentMd).toContain('- **Claim Card:** One CER paragraph');
-    expect(studentMd).toContain('**WCPM:** 118');
-    expect(studentMd).toContain('**Accuracy:** 94%');
-    expect(studentMd).toContain('chlorophyll (hesitation)');
+    // 674ad195a5: fluency-record is teacher-only in student copies; the teacher copy keeps the metrics.
+    expect(studentMd).not.toContain('Reading Fluency Log');
+    expect(studentMd).not.toContain('**WCPM:** 118');
+    expect(studentMd).not.toContain('chlorophyll (hesitation)');
     expect(studentMd).not.toContain('SECRET_AUDIO_BLOB_DATA');
     expect(studentMd).not.toContain('STRONG_TEACHER_FEEDBACK_NOTE');
     expect(studentMd).toContain('### Design Brief');
@@ -858,6 +859,9 @@ describe('Wave 22 · NotebookLM (.md) Sections & Slides (.pptx) Directions', () 
     expect(teacherMd).toContain('**Answer Key:** Diffusion; Active ATP');
     expect(teacherMd).toContain('- [ ] Earn level-up XP');
     expect(teacherMd).toContain('**Teacher Feedback:** STRONG_TEACHER_FEEDBACK_NOTE');
+    expect(teacherMd).toContain('**WCPM:** 118');
+    expect(teacherMd).toContain('**Accuracy:** 94%');
+    expect(teacherMd).toContain('chlorophyll (hesitation)');
     expect(teacherMd).toContain('**Teacher Comment:** EXEMPLAR_TEACHER_COMMENT');
   });
 

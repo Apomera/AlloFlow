@@ -2,14 +2,15 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
-const MIRROR_DIRS = [
+const MIRROR_DIRS = presentCopies([
   '',
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build',
-];
+]);
 
 const WAVE23_SEL = [
   'sel_hub/sel_tool_zones.js',

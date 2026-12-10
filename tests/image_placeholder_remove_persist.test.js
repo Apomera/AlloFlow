@@ -19,10 +19,21 @@ describe('placeholder "×" remove buttons persist the removal', () => {
     // find each "...f.remove();..." inside a remove-placeholder button onclick and assert the
     // persist call follows within the same IIFE.
     const removeCalls = [...src.matchAll(/getElementById\('\$\{_?imgId\}-figure'\);if\(f\)f\.remove\(\);([^"]*)\}\)\(\)/g)];
-    expect(removeCalls.length).toBe(2); // both render paths (main render + renderJsonToHtml placeholder)
+    expect(removeCalls.length).toBe(1); // main render; the renderJsonToHtml placeholder now uses a delegated action (below)
     for (const m of removeCalls) {
       expect(m[1]).toContain('window.parent.__alloflowOnPdfPreviewMutated()');
     }
+  });
+
+  it('the delegated placeholder "remove" action also notifies the parent to snapshot the edit', () => {
+    expect(src).toContain('data-allo-placeholder-action="remove" data-allo-placeholder-id="${_imgId}"');
+    const at = src.indexOf("if (action === 'remove') {");
+    expect(at).toBeGreaterThan(-1);
+    const branch = src.slice(at, src.indexOf('return;', at));
+    expect(branch).toContain('removeFig.remove();');
+    expect(branch).toContain('_notifyMutated();');
+    const notify = src.slice(src.indexOf('const _notifyMutated = () => {'), src.indexOf('const _notifyMutated = () => {') + 400);
+    expect(notify).toContain('w.parent.__alloflowOnPdfPreviewMutated()');
   });
 
   it('the raw (non-persisting) remove form is gone from both sites', () => {

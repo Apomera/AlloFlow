@@ -5600,28 +5600,44 @@
       "chapterId": "teas7-ch-01",
       "sectionId": "teas7-ch-01-sec-01",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "TEAS 7 Reading Evidence Pyramid & Source Evaluation Map",
+      "textFallbackTitle": true,
+      "description": "Diagram linking Topic at the top to Main Idea and three Supporting Details below, paired with quick checks for Fact vs. Opinion, Primary vs. Secondary sources, and chronological signal words.\nKey takeaways:\nNever mistake one narrow Supporting Detail for the overarching Main Idea of a multi-paragraph passage.\nOriginal clinical studies and eyewitness records are Primary Sources; textbooks and summaries are Secondary Sources.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "teas7-diag-02",
       "chapterId": "teas7-ch-02",
       "sectionId": "teas7-ch-02-sec-04",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "TEAS 7 Clinical Metric, Household & Temperature Conversion Ladder",
+      "textFallbackTitle": true,
+      "description": "Reference chart of metric 1,000-fold steps, clinical bridges (1 kg = 2.2 lb, 1 in = 2.54 cm), household liquid volumes (tsp 5 mL, tbsp 15 mL, oz 30 mL, cup 240 mL), temperature formulas, and Percent Change.\nKey takeaways:\nDivide pounds by 2.2 to obtain kilograms (kg is always smaller than lb); convert °C to °F via 1.8(°C) + 32.\nAlways divide Percent Change by the ORIGINAL starting value, never the final value.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "teas7-diag-03",
       "chapterId": "teas7-ch-03",
       "sectionId": "teas7-ch-03-sec-01",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "Human Cardiopulmonary Blood Flow Circuit & Core Chemistry Checks",
+      "textFallbackTitle": true,
+      "description": "Cardiopulmonary circuit diagram tracing blood from Vena Cava through Right Atrium, Tricuspid Valve, Right Ventricle, Pulmonary Valve, Pulmonary Artery to Lungs, returning via Pulmonary Veins through Left Atrium, Mitral Valve, Left Ventricle, Aortic Valve, and Aorta, plus Mitosis/Meiosis and pH log-scale keys.\nKey takeaways:\nPulmonary Arteries carry DEOXYGENATED blood to the lungs; Pulmonary Veins return OXYGENATED blood to the Left Atrium.\nEvery 1-unit shift on the pH scale equals a 10-fold change in hydrogen-ion [H+] concentration.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "teas7-diag-04",
       "chapterId": "teas7-ch-04",
       "sectionId": "teas7-ch-04-sec-05",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "Medical Etymology Decoder & TEAS 7 Grammar Mechanics Matrix",
+      "textFallbackTitle": true,
+      "description": "Matrix showing how Prefix + Root + Suffix combine in medical terms (with examples hyper/hypo/brady/tachy, cardi/hepat/nephr/hemat, -itis/-ectomy/-otomy/-pathy) plus semicolon, colon, and subject-verb agreement rules.\nKey takeaways:\nDecode compound medical words starting from the Suffix, then Prefix and Root (e.g., hepatomegaly = enlargement of the liver).\nCross out prepositional phrases to locate the true grammatical subject before choosing a singular or plural verb.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     }
   ],
   "quickReference": [
@@ -5711,7 +5727,39 @@
       "references": [
         "https://www.atitesting.com/teas/teas-exam",
         "https://medlineplus.gov/anatomy.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "main idea vs. topic",
+          "main idea",
+          "topic"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "teas7-ch-01",
+          "teas7-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-01",
+            "chapterTitle": "Section 1: Reading (Key Ideas, Craft & Structure, Evidence Integration)",
+            "domainId": "teas7-d1-reading",
+            "sectionId": "teas7-ch-01-sec-01",
+            "sectionHeading": "1.1 Key Ideas, Main Topics, Summaries & Supporting Details",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "teas7-ch-04",
+            "chapterTitle": "Section 4: English & Language Usage (Conventions, Clarity & Medical Roots)",
+            "domainId": "teas7-d4-english",
+            "sectionId": "teas7-ch-04-sec-03",
+            "sectionHeading": "4.3 Writing Process, Paragraph Cohesion, Transitions & Formal Tone",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-02",
@@ -5722,7 +5770,28 @@
       "references": [
         "https://www.atitesting.com/teas/teas-exam",
         "https://medlineplus.gov/anatomy.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "objective summary"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "teas7-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-01",
+            "chapterTitle": "Section 1: Reading (Key Ideas, Craft & Structure, Evidence Integration)",
+            "domainId": "teas7-d1-reading",
+            "sectionId": "teas7-ch-01-sec-01",
+            "sectionHeading": "1.1 Key Ideas, Main Topics, Summaries & Supporting Details",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-03",
@@ -5733,7 +5802,30 @@
       "references": [
         "https://www.atitesting.com/teas/teas-exam",
         "https://medlineplus.gov/anatomy.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "primary vs. secondary source",
+          "primary",
+          "secondary source"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "teas7-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-01",
+            "chapterTitle": "Section 1: Reading (Key Ideas, Craft & Structure, Evidence Integration)",
+            "domainId": "teas7-d1-reading",
+            "sectionId": "teas7-ch-01-sec-05",
+            "sectionHeading": "1.5 Integrating Evidence, Primary Sources & Evaluating Medical Claims",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-04",
@@ -5744,7 +5836,30 @@
       "references": [
         "https://www.atitesting.com/teas/teas-exam",
         "https://medlineplus.gov/anatomy.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "connotation vs. denotation",
+          "connotation",
+          "denotation"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "teas7-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-01",
+            "chapterTitle": "Section 1: Reading (Key Ideas, Craft & Structure, Evidence Integration)",
+            "domainId": "teas7-d1-reading",
+            "sectionId": "teas7-ch-01-sec-03",
+            "sectionHeading": "1.3 Craft, Text Structure, Point of View & Author's Purpose",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-05",
@@ -5755,7 +5870,30 @@
       "references": [
         "https://www.atitesting.com/teas/teas-exam",
         "https://medlineplus.gov/anatomy.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "correlation vs. causation",
+          "correlation",
+          "causation"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "teas7-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-01",
+            "chapterTitle": "Section 1: Reading (Key Ideas, Craft & Structure, Evidence Integration)",
+            "domainId": "teas7-d1-reading",
+            "sectionId": "teas7-ch-01-sec-05",
+            "sectionHeading": "1.5 Integrating Evidence, Primary Sources & Evaluating Medical Claims",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-06",
@@ -5766,7 +5904,30 @@
       "references": [
         "https://www.atitesting.com/teas/teas-exam",
         "https://medlineplus.gov/anatomy.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "index vs. glossary",
+          "index",
+          "glossary"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "teas7-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-01",
+            "chapterTitle": "Section 1: Reading (Key Ideas, Craft & Structure, Evidence Integration)",
+            "domainId": "teas7-d1-reading",
+            "sectionId": "teas7-ch-01-sec-02",
+            "sectionHeading": "1.2 Procedural Sequences, Multi-Step Directions & Informational Graphics",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-07",
@@ -5777,7 +5938,30 @@
       "references": [
         "https://www.atitesting.com/teas/teas-exam",
         "https://www.nist.gov/pml/owm/metric-si/si-units"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "order of operations (pemdas)",
+          "order of operations",
+          "pemdas"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "teas7-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-02",
+            "chapterTitle": "Section 2: Mathematics (Algebra, Ratios, Conversions, Geometry & Statistics)",
+            "domainId": "teas7-d2-mathematics",
+            "sectionId": "teas7-ch-02-sec-01",
+            "sectionHeading": "2.1 Numbers, Fractions, Decimals, Percentages & Order of Operations",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-08",
@@ -5799,7 +5983,28 @@
       "references": [
         "https://www.atitesting.com/teas/teas-exam",
         "https://www.nist.gov/pml/owm/metric-si/si-units"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "percent change"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "teas7-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-02",
+            "chapterTitle": "Section 2: Mathematics (Algebra, Ratios, Conversions, Geometry & Statistics)",
+            "domainId": "teas7-d2-mathematics",
+            "sectionId": "teas7-ch-02-sec-03",
+            "sectionHeading": "2.3 Ratios, Proportions, Unit Rates & Percent Change",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-10",
@@ -5810,7 +6015,28 @@
       "references": [
         "https://www.atitesting.com/teas/teas-exam",
         "https://www.nist.gov/pml/owm/metric-si/si-units"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dimensional analysis"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "teas7-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-02",
+            "chapterTitle": "Section 2: Mathematics (Algebra, Ratios, Conversions, Geometry & Statistics)",
+            "domainId": "teas7-d2-mathematics",
+            "sectionId": "teas7-ch-02-sec-04",
+            "sectionHeading": "2.4 Measurement, Metric/Household & Temperature Conversions",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-11",
@@ -5832,7 +6058,28 @@
       "references": [
         "https://www.atitesting.com/teas/teas-exam",
         "https://www.nist.gov/pml/owm/metric-si/si-units"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "skewness"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "teas7-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-02",
+            "chapterTitle": "Section 2: Mathematics (Algebra, Ratios, Conversions, Geometry & Statistics)",
+            "domainId": "teas7-d2-mathematics",
+            "sectionId": "teas7-ch-02-sec-05",
+            "sectionHeading": "2.5 Geometry (Perimeter, Area, Volume) & Descriptive Statistics",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-13",
@@ -5846,7 +6093,28 @@
         "https://openstax.org/details/books/biology-2e",
         "https://openstax.org/details/books/chemistry-2e",
         "https://medlineplus.gov/anatomy.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sinoatrial (sa) node"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "teas7-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-03",
+            "chapterTitle": "Section 3: Science (Human A&P, Biology, Genetics, Chemistry & Scientific Reasoning)",
+            "domainId": "teas7-d3-science",
+            "sectionId": "teas7-ch-03-sec-01",
+            "sectionHeading": "3.1 Human A&P I: Cardiopulmonary, Nervous, Muscular & Skeletal Systems",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-14",
@@ -5860,7 +6128,30 @@
         "https://openstax.org/details/books/biology-2e",
         "https://openstax.org/details/books/chemistry-2e",
         "https://medlineplus.gov/anatomy.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cardiac output (co)",
+          "cardiac output",
+          "co"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "teas7-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-03",
+            "chapterTitle": "Section 3: Science (Human A&P, Biology, Genetics, Chemistry & Scientific Reasoning)",
+            "domainId": "teas7-d3-science",
+            "sectionId": "teas7-ch-03-sec-01",
+            "sectionHeading": "3.1 Human A&P I: Cardiopulmonary, Nervous, Muscular & Skeletal Systems",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-15",
@@ -5874,7 +6165,28 @@
         "https://openstax.org/details/books/biology-2e",
         "https://openstax.org/details/books/chemistry-2e",
         "https://medlineplus.gov/anatomy.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "alveoli"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "teas7-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-03",
+            "chapterTitle": "Section 3: Science (Human A&P, Biology, Genetics, Chemistry & Scientific Reasoning)",
+            "domainId": "teas7-d3-science",
+            "sectionId": "teas7-ch-03-sec-01",
+            "sectionHeading": "3.1 Human A&P I: Cardiopulmonary, Nervous, Muscular & Skeletal Systems",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-16",
@@ -5902,7 +6214,28 @@
         "https://openstax.org/details/books/biology-2e",
         "https://openstax.org/details/books/chemistry-2e",
         "https://medlineplus.gov/anatomy.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "nephron"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "teas7-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-03",
+            "chapterTitle": "Section 3: Science (Human A&P, Biology, Genetics, Chemistry & Scientific Reasoning)",
+            "domainId": "teas7-d3-science",
+            "sectionId": "teas7-ch-03-sec-02",
+            "sectionHeading": "3.2 Human A&P II: Endocrine, GI, Renal, Immune, Integumentary & Reproductive",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-18",
@@ -5916,7 +6249,28 @@
         "https://openstax.org/details/books/biology-2e",
         "https://openstax.org/details/books/chemistry-2e",
         "https://medlineplus.gov/anatomy.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "negative feedback loop"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "teas7-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-03",
+            "chapterTitle": "Section 3: Science (Human A&P, Biology, Genetics, Chemistry & Scientific Reasoning)",
+            "domainId": "teas7-d3-science",
+            "sectionId": "teas7-ch-03-sec-02",
+            "sectionHeading": "3.2 Human A&P II: Endocrine, GI, Renal, Immune, Integumentary & Reproductive",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-19",
@@ -5930,7 +6284,30 @@
         "https://openstax.org/details/books/biology-2e",
         "https://openstax.org/details/books/chemistry-2e",
         "https://medlineplus.gov/anatomy.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "innate vs. adaptive immunity",
+          "innate",
+          "adaptive immunity"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "teas7-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-03",
+            "chapterTitle": "Section 3: Science (Human A&P, Biology, Genetics, Chemistry & Scientific Reasoning)",
+            "domainId": "teas7-d3-science",
+            "sectionId": "teas7-ch-03-sec-02",
+            "sectionHeading": "3.2 Human A&P II: Endocrine, GI, Renal, Immune, Integumentary & Reproductive",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-20",
@@ -5944,7 +6321,30 @@
         "https://openstax.org/details/books/biology-2e",
         "https://openstax.org/details/books/chemistry-2e",
         "https://medlineplus.gov/anatomy.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "mitosis vs. meiosis",
+          "mitosis",
+          "meiosis"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "teas7-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-03",
+            "chapterTitle": "Section 3: Science (Human A&P, Biology, Genetics, Chemistry & Scientific Reasoning)",
+            "domainId": "teas7-d3-science",
+            "sectionId": "teas7-ch-03-sec-03",
+            "sectionHeading": "3.3 Cell Biology, Macromolecules, Mitosis/Meiosis & Punnett Genetics",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-21",
@@ -5972,7 +6372,28 @@
         "https://openstax.org/details/books/biology-2e",
         "https://openstax.org/details/books/chemistry-2e",
         "https://medlineplus.gov/anatomy.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "logarithmic ph scale"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "teas7-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-03",
+            "chapterTitle": "Section 3: Science (Human A&P, Biology, Genetics, Chemistry & Scientific Reasoning)",
+            "domainId": "teas7-d3-science",
+            "sectionId": "teas7-ch-03-sec-04",
+            "sectionHeading": "3.4 General Chemistry: Atomic Structure, Bonding, pH, Molarity & Reactions",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-23",
@@ -6000,7 +6421,56 @@
         "https://openstax.org/details/books/biology-2e",
         "https://openstax.org/details/books/chemistry-2e",
         "https://medlineplus.gov/anatomy.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "independent vs. dependent variable",
+          "independent",
+          "dependent variable"
+        ],
+        "occurrenceCount": 9,
+        "chapterIds": [
+          "teas7-ch-02",
+          "teas7-ch-03",
+          "teas7-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-02",
+            "chapterTitle": "Section 2: Mathematics (Algebra, Ratios, Conversions, Geometry & Statistics)",
+            "domainId": "teas7-d2-mathematics",
+            "sectionId": "teas7-ch-02-sec-05",
+            "sectionHeading": "2.5 Geometry (Perimeter, Area, Volume) & Descriptive Statistics",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "teas7-ch-03",
+            "chapterTitle": "Section 3: Science (Human A&P, Biology, Genetics, Chemistry & Scientific Reasoning)",
+            "domainId": "teas7-d3-science",
+            "sectionId": "teas7-ch-03-sec-05",
+            "sectionHeading": "3.5 Scientific Reasoning: Variables, Controls & Experimental Validity",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "teas7-ch-04",
+            "chapterTitle": "Section 4: English & Language Usage (Conventions, Clarity & Medical Roots)",
+            "domainId": "teas7-d4-english",
+            "sectionId": "teas7-ch-04-sec-01",
+            "sectionHeading": "4.1 Spelling, Capitalization & Punctuation Conventions",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "teas7-ch-04",
+            "chapterTitle": "Section 4: English & Language Usage (Conventions, Clarity & Medical Roots)",
+            "domainId": "teas7-d4-english",
+            "sectionId": "teas7-ch-04-sec-02",
+            "sectionHeading": "4.2 Sentence Structure, Clauses, Modifiers & Subject-Verb Agreement",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-25",
@@ -6011,7 +6481,28 @@
       "references": [
         "https://www.atitesting.com/teas/teas-exam",
         "https://medlineplus.gov/anatomy.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "comma splice"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "teas7-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-04",
+            "chapterTitle": "Section 4: English & Language Usage (Conventions, Clarity & Medical Roots)",
+            "domainId": "teas7-d4-english",
+            "sectionId": "teas7-ch-04-sec-01",
+            "sectionHeading": "4.1 Spelling, Capitalization & Punctuation Conventions",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-26",
@@ -6022,7 +6513,28 @@
       "references": [
         "https://www.atitesting.com/teas/teas-exam",
         "https://medlineplus.gov/anatomy.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dangling modifier"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "teas7-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-04",
+            "chapterTitle": "Section 4: English & Language Usage (Conventions, Clarity & Medical Roots)",
+            "domainId": "teas7-d4-english",
+            "sectionId": "teas7-ch-04-sec-02",
+            "sectionHeading": "4.2 Sentence Structure, Clauses, Modifiers & Subject-Verb Agreement",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-27",
@@ -6033,7 +6545,28 @@
       "references": [
         "https://www.atitesting.com/teas/teas-exam",
         "https://medlineplus.gov/anatomy.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "subject-verb agreement"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "teas7-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-04",
+            "chapterTitle": "Section 4: English & Language Usage (Conventions, Clarity & Medical Roots)",
+            "domainId": "teas7-d4-english",
+            "sectionId": "teas7-ch-04-sec-02",
+            "sectionHeading": "4.2 Sentence Structure, Clauses, Modifiers & Subject-Verb Agreement",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-28",
@@ -6044,7 +6577,30 @@
       "references": [
         "https://www.atitesting.com/teas/teas-exam",
         "https://medlineplus.gov/anatomy.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "revising vs. editing",
+          "revising",
+          "editing"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "teas7-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "teas7-ch-04",
+            "chapterTitle": "Section 4: English & Language Usage (Conventions, Clarity & Medical Roots)",
+            "domainId": "teas7-d4-english",
+            "sectionId": "teas7-ch-04-sec-03",
+            "sectionHeading": "4.3 Writing Process, Paragraph Cohesion, Transitions & Formal Tone",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "teas7-gl-29",

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setupLane, laneConfig } from './helpers/research_lane_harness.js';
 import { internals as hubInternals } from './helpers/research_hub_harness.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const React = require('../desktop/web-app/node_modules/react');
@@ -14,12 +15,12 @@ const acorn = require('acorn');
 const axe = require('axe-core');
 
 const ROOT = process.cwd();
-const MIRRORS = [
+const MIRRORS = presentCopies([
   '',
   path.join('desktop', 'web-app', 'public'),
   path.join('desktop', 'web-app', 'build'),
   path.join('desktop', 'app-build'),
-];
+]);
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 

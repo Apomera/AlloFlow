@@ -151,7 +151,7 @@ describe('Wave A: Dark and Reading-Theme contrast & CSS fixes', () => {
 
   it('wraps PersonaChatView portal with theme-* ancestor around .allo-docsuite and passes data-reading-theme', () => {
     const src = read('view_persona_chat_source.jsx');
-    expect(src).toContain('className={`theme-${theme} fixed inset-0 z-[9999]`}');
+    expect(src).toContain('className={`theme-${_personaShellTheme} fixed inset-0 z-[9999]`}');
     expect(src).toContain('data-reading-theme={_personaReadingTheme}');
     window.__alloReadingSettings = {
       get: () => ({ readingTheme: 'dark', fontClass: '' }),
@@ -328,7 +328,8 @@ describe('Wave A: Host output header titles and prop wiring', () => {
       expect(src).toContain("activeView === 'alignment-report' ? <><ShieldCheck className=\"text-emerald-600\" size={20} /> {t('alignment.title') || 'Curriculum Audit'}</>");
       expect(src).toContain("t('lesson_plan.family_guide_title') || t('common.family_guide') || 'Family Guide'");
       expect(src).toContain("activeView === 'math' ? <><Calculator className=\"text-blue-600\" size={20} /> {t('math.practice_title') || 'Math Practice'}</>");
-      expect(src).toContain('handleRefinePanel, handleUpdateVisualLabel, handleUpdateVisualPanel, handleSpeak, playingContentId, isPlaying, stopPlayback, handleScoreUpdate,');
+      // e9661e2ca1 (karaoke TTS) also passes playbackState, selectedVoice and voiceSpeed here.
+      expect(src).toContain('handleRefinePanel, handleUpdateVisualLabel, handleUpdateVisualPanel, handleSpeak, playingContentId, isPlaying, stopPlayback, playbackState, selectedVoice, voiceSpeed, handleScoreUpdate,');
       expect(src).toContain('handleRestoreView: handleOpenHistoryResource,');
       expect(src).toContain('studentResponses, handleStudentInput,');
     }

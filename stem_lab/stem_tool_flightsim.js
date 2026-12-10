@@ -4059,18 +4059,7 @@ function getFlightLightningPulse(time) {
   // About 10 MB of this geography ships in stem_data_skyschool_geo.js, which the
   // STEM loader fetches first (stemModuleDependencies) under a content-hash URL,
   // so an unchanged copy stays cached across deploys.
-  var FLIGHT_GEO;
-  try {
-    FLIGHT_GEO = window.__alloSkySchoolGeo || loadFlightGeographySync();
-  } catch (_flightGeoErr) {
-    FLIGHT_GEO = {
-      FLIGHT_ELEVATION_DATA: { width: 1, height: 1, resolutionDegrees: 180, rows: [] },
-      FLIGHT_LAKE_LEVEL_DATA: { width: 1, height: 1, resolutionDegrees: 180, rows: [] },
-      FLIGHT_CITY_DISTRICTS: [],
-      LAND_MASK_RLE: [],
-      _loadError: String(_flightGeoErr && _flightGeoErr.message || _flightGeoErr)
-    };
-  }
+  var FLIGHT_GEO = window.__alloSkySchoolGeo || loadFlightGeographySync();
   var FLIGHT_ELEVATION_DATA = FLIGHT_GEO.FLIGHT_ELEVATION_DATA;
   var FLIGHT_LAKE_LEVEL_DATA = FLIGHT_GEO.FLIGHT_LAKE_LEVEL_DATA;
 
@@ -17559,7 +17548,7 @@ function getFlightCityLayout(city) {
           if (cgx) {
             // Layered volumetric cumulus puffs with transparent padding so edges never clip.
             [
-              [64, 34, 31, 0.78], [36, 36, 22, 0.72], [93, 37, 21, 0.72],
+              [64, 32, 30, 0.78], [36, 36, 22, 0.72], [93, 37, 21, 0.72],
               [50, 27, 22, 0.84], [76, 28, 21, 0.82], [63, 21, 18, 0.90], [26, 39, 14, 0.45]
             ].forEach(function(b) {
               var cGrad = cgx.createRadialGradient(b[0] - b[2] * 0.14, b[1] - b[2] * 0.22, 1.5, b[0], b[1], b[2]);
@@ -31138,7 +31127,7 @@ function getFlightCityLayout(city) {
                 gfx.beginPath(); gfx.ellipse(cx2 + cSize * 0.4, rowY - 4, cSize * 0.6, 10, 0, 0, Math.PI * 2); gfx.fill();
                 gfx.beginPath(); gfx.ellipse(cx2 - cSize * 0.35, rowY + 2, cSize * 0.55, 9, 0, 0, Math.PI * 2); gfx.fill();
                 // Warm sunlit cumulus crown rim + silver-white peak highlight
-                var crownAlpha = alphaHere * (0.34 + 0.12 * cloudDaylight) * canvasWeather.directTransmission;
+                var crownAlpha = alphaHere * (0.34 + 0.12 * cloudDaylight) * cloudDaylight * canvasWeather.directTransmission;
                 gfx.fillStyle = 'rgba(255,253,245,' + crownAlpha.toFixed(3) + ')';
                 gfx.beginPath(); gfx.ellipse(cx2 - cSize * 0.12, rowY - 6, cSize * 0.52, 4.5 + ci, 0, 0, Math.PI * 2); gfx.fill();
                 gfx.fillStyle = 'rgba(255,255,255,' + (crownAlpha * 0.65).toFixed(3) + ')';

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { auditCatalog, parseArgs } from '../dev-tools/audit_reading_catalog.cjs';
 
 describe('reading catalog health audit', () => {
-  it('passes the checked-in catalog and reports the expected coverage shape', () => {
+  // Reads and parses every one of the ~6,800 catalog files: about 6 s here.
+  it('passes the checked-in catalog and reports the expected coverage shape', { timeout: 30000 }, () => {
     const report = auditCatalog({ staleDays: 99999 });
     expect(report.status).toBe('ok');
     expect(report.summary).toEqual({ error: 0, warning: 0 });

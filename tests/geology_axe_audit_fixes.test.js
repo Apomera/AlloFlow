@@ -174,9 +174,14 @@ describe('Geology Explorer after the axe audit', () => {
     }
     for (const pack of ['spanish_latin_america', 'french', 'portuguese_angola', 'arabic', 'ukrainian']) {
       // GEO_TEST_LANG_DIR: point the gate at other packs (e.g. pre-translation copies) to prove it fails.
-      const data = JSON.parse(fs.readFileSync(path.join(process.env.GEO_TEST_LANG_DIR || path.join(root, 'lang'), pack + '.js'), 'utf8'));
+      const langDir = process.env.GEO_TEST_LANG_DIR || path.join(root, 'lang');
+      // 75502ef63b split each pack into a core file plus lazy STEAM Lab shards (lang/stem/<pack>.pN.js),
+      // so a key is looked up in the core pack and then in its shards.
+      const shards = fs.readdirSync(path.join(langDir, 'stem')).filter((f) => f.startsWith(pack + '.p') && /\.p\d+\.js$/.test(f)).sort();
+      expect(shards.length, pack + ' stem shards').toBeGreaterThan(0);
+      const parts = [pack + '.js', ...shards.map((f) => path.join('stem', f))].map((f) => JSON.parse(fs.readFileSync(path.join(langDir, f), 'utf8')));
       for (const k of KEYS) {
-        const v = get(data, k), en = get(reg, k);
+        const v = parts.map((d) => get(d, k)).find((x) => x !== undefined), en = get(reg, k);
         if (typeof v !== 'string') bad.push(pack + ' missing ' + k);
         else if (v === en && !/cert_line$/.test(k)) bad.push(pack + ' still English ' + k);   // "CERT" may stay as an abbreviation
         else if ((v.match(/\{[a-z_]+\}/g) || []).sort().join() !== (en.match(/\{[a-z_]+\}/g) || []).sort().join()) bad.push(pack + ' placeholders ' + k);

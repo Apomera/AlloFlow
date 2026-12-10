@@ -585,7 +585,11 @@ async function main() {
     if (cardSlugs.has(card.slug)) throw new Error(`Duplicate extended-source slug: ${card.slug}`);
     cardSlugs.add(card.slug);
     const file = `books/${card.slug}.json`;
-    writeJson(path.join(ROOT, file), card);
+    // A card promoted to an in-app text (import_wikibooks_full_texts.js)
+    // keeps its slug and file; a rerun must not turn it back into a card.
+    const target = path.join(ROOT, file);
+    const promoted = fs.existsSync(target) && readJson(target).usagePolicy?.access === 'mirrored';
+    if (!promoted) writeJson(target, card);
     const existing = bySlug.get(card.slug);
     if (existing && existing.file !== file) {
       throw new Error(`Catalog file mismatch for ${card.slug}`);

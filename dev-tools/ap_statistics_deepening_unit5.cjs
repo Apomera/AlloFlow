@@ -66,7 +66,7 @@ const UNIT5_ITEMS = [
       'Extrapolation involves predicting outside the observed x-range, whereas here the issue is pooling two distinct city clusters with different baselines.',
       'Best answer. Combining distinct subgroups that differ in baseline level (large cool city vs. small warm city) can reverse the apparent trend in the combined scatterplot (a confounding/Simpson-like clustering effect).',
       'Changing temperature units linearly between Celsius and Fahrenheit never reverses the direction or creates subgroup clustering.',
-      'Having more than 20 points is beneficial for seeing patterns and never introduces sampling bias.',
+      'The number of points plotted has nothing to do with sampling bias, which comes from how cases are selected; the reversal described here comes from the structure of the combined data, not the point count.',
     ],
   },
   {
@@ -87,7 +87,7 @@ const UNIT5_ITEMS = [
       'Wider vertical scatter around the line means weaker linear strength and larger residuals, not stronger association.',
       'Slope depends on measurement units and does not measure strength; two plots with equal slopes can have very different correlations and strengths.',
       'Best answer. Strength of a linear association reflects how closely points follow a straight line (smaller vertical scatter around the line), not the steepness of the slope; thus Plot A is stronger.',
-      'Small residuals around a straight line indicate a strong linear relationship, not nonlinearity.',
+      'Small residuals around a straight line are the sign of a strong linear relationship; nonlinearity shows up as a curved pattern in the scatterplot or residual plot, not as tight clustering.',
     ],
   },
   {
@@ -107,7 +107,7 @@ const UNIT5_ITEMS = [
     choiceRationales: [
       'Deleting valid observations from later hours throws away critical data and distorts the true growth relationship.',
       'Least-squares regression only finds the best straight line; it cannot straighten or eliminate genuine exponential curvature.',
-      'Swapping x and y turns an exponential curve into a logarithmic curve, which is still nonlinear.',
+      'Swapping the axes turns an exponential curve into a logarithmic one, which is still curved; changing which variable is explanatory does not linearize the relationship and also changes the question.',
       'Best answer. When y grows exponentially with x (y = a * b^x), taking log(y) or ln(y) linearizes the relationship into log(y) = log(a) + x * log(b), which can then be checked with a scatterplot and residual plot.',
     ],
   },
@@ -130,8 +130,8 @@ const UNIT5_ITEMS = [
     choiceRationales: [
       'Best answer. Because r^2 = 0.64, |r| = sqrt(0.64) = 0.80. The sign of r always matches the sign of the regression slope b = -3.4 < 0, so r = -0.80.',
       'r = +0.80 contradicts the negative slope b = -3.4; correlation and least-squares slope always share the same sign.',
-      'Squaring 0.64 gives r^4 = 0.4096 instead of taking the square root of r^2.',
-      'Dividing r^2 by 2 confuses square root with halving; sqrt(0.64) = 0.80, not 0.32.',
+      'Squaring 0.64 gives 0.4096, which is r to the fourth power; r-squared is already the square of the correlation, so squaring it again moves further from r instead of undoing the square.',
+      'Halving 0.64 confuses taking a square root with dividing by 2; the two operations agree only for 0 and 4, so halving r-squared does not recover the size of the correlation r.',
     ],
     mathCheck: () => {
       const r = -Math.sqrt(0.64);
@@ -155,8 +155,8 @@ const UNIT5_ITEMS = [
     choiceRationales: [
       'A strong deterministic parabolic relationship exists between height and time; r = 0 only indicates the absence of a linear trend, not absence of any relationship.',
       'Best answer. Correlation r measures only the strength and direction of a linear association. A perfectly symmetric parabolic relationship can have r = 0 despite an exact curved pattern.',
-      'Symmetric nonlinear data sets routinely produce r = 0 without any calculation error.',
-      'Points lying cleanly along a symmetric arch have r = 0 without being randomly scattered.',
+      'Real data can have r = 0 whenever the linear trend is absent; a symmetric arch rises and then falls, so the positive and negative products of z-scores cancel exactly.',
+      'r = 0 does not imply random scatter; points lying exactly on a symmetric arch have r = 0 because correlation detects only straight-line trends, not curved patterns.',
     ],
     mathCheck: () => {
       const xs = [-2, -1, 0, 1, 2];
@@ -184,7 +184,7 @@ const UNIT5_ITEMS = [
       'Because correlation uses standardized z-scores, dividing y by 1,000 does not change z_y and leaves r unchanged at 0.85.',
       'Correlation always satisfies -1 <= r <= 1 (1.18 is impossible) and is symmetric rather than inverted when x and y are swapped.',
       'Best answer. Correlation r is computed from standardized z-scores (z_x * z_y), so it has no units, is unchanged by positive linear unit conversions, and is completely symmetric when x and y are swapped.',
-      'Swapping x and y preserves the product z_x * z_y, so the sign remains positive (+0.85).',
+      'Swapping x and y leaves every product z_x * z_y unchanged, so the sign of r cannot flip; correlation treats the two variables symmetrically, unlike the regression slope, whose value depends on which variable is the response.',
     ],
   },
   {
@@ -225,7 +225,7 @@ const UNIT5_ITEMS = [
     choiceRationales: [
       '0.67 divides by n = 3 instead of n - 1 = 2; when z-scores use sample SDs (denominator n - 1), r also divides by n - 1.',
       'Although individual z-scores sum to 0, the products (-1)(-1) = +1 and (1)(1) = +1 are both positive and do not cancel.',
-      'Correlation can never exceed 1.00; you must divide the sum of z-score products (2) by n - 1 = 2.',
+      'Correlation always lies between -1 and 1, so 2.00 is impossible; summing the z-score products is only the first step, and the sum must then be averaged by dividing by n - 1.',
       'Best answer. The sum of products is (-1)(-1) + (0)(0) + (1)(1) = 1 + 0 + 1 = 2. Dividing by n - 1 = 3 - 1 = 2 gives r = 2 / 2 = 1.00 (a perfect positive linear fit).',
     ],
     mathCheck: () => {
@@ -252,7 +252,7 @@ const UNIT5_ITEMS = [
     rationale: 'The LSRL slope is b = r * (s_y / s_x) = 0.80 * (10 / 2) = 4.0. Since the line passes through (x-bar, y-bar) = (6, 78), the intercept is a = 78 - 4.0(6) = 54.0.',
     choiceRationales: [
       'Best answer. The LSRL slope is b = r * (s_y / s_x) = 0.80 * (10 / 2) = 4.0. Since the line passes through (x-bar, y-bar) = (6, 78), the intercept is a = 78 - 4.0(6) = 54.0.',
-      'b = 0.80 * (2 / 10) = 0.16 reverses the ratio to s_x / s_y instead of s_y / s_x (rise over run).',
+      '0.16 = 0.80(2 / 10) puts s_x over s_y; the slope converts a change in hours into points, so the response SD belongs in the numerator, and the intercept 77.04 inherits the same error.',
       'The y-intercept is the predicted y when x = 0, not when x = x-bar = 6; setting a = y-bar ignores subtracting b * x-bar.',
       'b = 10 / 2 = 5.0 omits multiplying by r = 0.80, which gives the SD-line slope rather than the least-squares regression slope.',
     ],
@@ -277,9 +277,9 @@ const UNIT5_ITEMS = [
     answerIndex: 1,
     rationale: 'Because a = y-bar - b*x-bar, the point (x-bar, y-bar) always lies exactly on the least-squares regression line. Substituting x = 12 gives y-bar = 15 + 2.5(12) = 15 + 30 = 45.',
     choiceRationales: [
-      '15 is the predicted y at x = 0 (the y-intercept), whereas y-bar occurs at x = x-bar = 12.',
+      '15 is the predicted y at x = 0, the y-intercept; the mean of y pairs with the mean of x, not with x = 0, and a least-squares line does not center vertically on its intercept.',
       'Best answer. Because a = y-bar - b*x-bar, the point (x-bar, y-bar) always lies exactly on the least-squares regression line. Substituting x = 12 gives y-bar = 15 + 2.5(12) = 15 + 30 = 45.',
-      '30 = 2.5(12) forgets to add the intercept 15.',
+      '30 = 2.5(12) is only the slope term; any value on the line y-hat = 15 + 2.5x must include the intercept 15, so leaving it out drops part of the prediction.',
       'The identity y-bar = a + b*x-bar holds for every least-squares regression line regardless of r or n.',
     ],
     mathCheck: () => {
@@ -326,7 +326,7 @@ const UNIT5_ITEMS = [
       'A positive linear trend can easily have a negative y-intercept without any inconsistency with its positive slope +0.165.',
       'Best answer. The y-intercept predicts foot length at Height = 0 cm, which is physically impossible for an adult and represents extreme extrapolation below 150 cm.',
       'Meaningfulness of the y-intercept depends on whether x = 0 makes sense in context and lies near observed data, not on whether r-squared = 1.',
-      'Least-squares lines pass through (x-bar, y-bar), not necessarily through (0, 0).',
+      'Least-squares lines are not forced through (0, 0); they always pass through the point of means (x-bar, y-bar), and the intercept is whatever value makes that happen.',
     ],
   },
   {
@@ -395,7 +395,7 @@ const UNIT5_ITEMS = [
       'Best answer. First compute y-hat = 14.0 - 0.08(50) = 14.0 - 4.0 = 10.0 hours. Then residual = actual - predicted = y - y-hat = 8.5 - 10.0 = -1.5 hours (the model overpredicted by 1.5 hours).',
       '+1.5 hours computes predicted minus actual (y-hat - y), reversing the required definition residual = actual - predicted.',
       '10.0 hours is the predicted value y-hat at 50% brightness, before subtracting it from the actual value 8.5 hours.',
-      '-5.5 hours compares 8.5 to the y-intercept 14.0 instead of the predicted value 10.0 at x = 50%.',
+      '-5.5 hours compares 8.5 to the y-intercept 14.0, which is the prediction at 0% brightness; a residual compares the observed value with the prediction at the laptop\'s own brightness of 50%.',
     ],
     mathCheck: () => {
       const yhat = 14.0 - 0.08 * 50;
@@ -420,8 +420,8 @@ const UNIT5_ITEMS = [
     choiceRationales: [
       'The average change in rent per additional square foot is the regression slope b, not the residual standard deviation S.',
       'Best answer. The standard deviation of the residuals s (reported as S) measures the typical size of the prediction errors (y - y-hat): actual rents typically deviate from the LSRL predicted rents by about $115.',
-      'S is measured in response units (dollars of prediction error), not explanatory units (square feet).',
-      'Explained variation percentage is R-Sq (which is always between 0% and 100%), not S.',
+      'S is measured in the units of the response, dollars of rent, because it summarizes the residuals; the spread of floor areas would be reported in square feet and describes x, not prediction error.',
+      'The share of variation explained is r-squared, which can never exceed 100%; S is a different quantity, the typical size of a residual, measured in dollars.',
     ],
   },
   {
@@ -488,8 +488,8 @@ const UNIT5_ITEMS = [
     choiceRationales: [
       '3.00 is the predicted log10(y), not the predicted value of y in original units; you must compute 10^3.00.',
       'Best answer. At x = 6, log10(y-hat) = 1.20 + 0.30(6) = 1.20 + 1.80 = 3.00. Back-transforming from base-10 logarithm gives y-hat = 10^3.00 = 1,000.',
-      '20.09 = e^3.00 applies the natural exponential when the model explicitly uses base-10 logarithm log10(y-hat).',
-      'The inverse of log10(y) = 3 is y = 10^3 = 1,000, not 10 * 3 = 30.',
+      '20.09 = e^3.00 undoes a natural logarithm, but this model uses log10, so the back-transformation must use base 10; mixing the two bases gives a prediction that is off by a large factor.',
+      '30.0 multiplies 10 by 3, but undoing a base-10 logarithm means raising 10 to the power 3.00; a logarithm is an exponent, so the inverse operation is exponentiation, not multiplication.',
     ],
     mathCheck: () => {
       const logy = 1.20 + 0.30 * 6;
@@ -538,7 +538,7 @@ const UNIT5_ITEMS = [
       'Simple linear regression estimates two parameters (intercept and slope), so df = n - 2 = 20, not n - 1 = 21.',
       '0.25 = 1.05 / 4.20 inverts the test statistic formula; t divides the slope estimate by its standard error.',
       'Best answer. For inference on a regression slope, t = (b - 0) / SE_b = 4.20 / 1.05 = 4.00, and degrees of freedom equal n - 2 = 22 - 2 = 20 (estimating both intercept and slope).',
-      '4.41 = 4.20 * 1.05 multiplies rather than divides by the standard error.',
+      '4.41 = 4.20 * 1.05 multiplies the slope by its standard error; a t statistic counts how many standard errors the estimate lies from 0, so the slope must be divided by SE Coef.',
     ],
     mathCheck: () => {
       const t = 4.20 / 1.05;
@@ -562,7 +562,7 @@ const UNIT5_ITEMS = [
     rationale: 'The confidence interval for true slope beta1 is b +/- t* * SE_b = 2.60 +/- 2.120(0.40) = 2.60 +/- 0.848 = (1.752, 3.448), or (1.75, 3.45).',
     choiceRationales: [
       'Best answer. The confidence interval for true slope beta1 is b +/- t* * SE_b = 2.60 +/- 2.120(0.40) = 2.60 +/- 0.848 = (1.752, 3.448), or (1.75, 3.45).',
-      '(2.20, 3.00) uses +/- 1 * SE_b instead of multiplying SE_b by t* = 2.120 for 95% confidence.',
+      '(2.20, 3.00) adds and subtracts only one standard error, which gives roughly 68% confidence; a 95% interval for the slope multiplies SE_b by the critical value t* = 2.120.',
       'SE_b from regression output already incorporates sample size n; dividing by sqrt(18) again is an error.',
       '(1.82, 3.38) uses z* = 1.96 rather than the t-distribution critical value t* = 2.120 at df = n - 2 = 16.',
     ],

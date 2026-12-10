@@ -26,7 +26,7 @@ const clone = (v) => JSON.parse(JSON.stringify(v));
 
 // ---- small results files, as a student file saves them (the shapes of packets_results_before_after_2026_12_07) ----
 const SUP = ['contrast_pair', 'mouth_tip', 'key_word', 'say_with_me', 'your_turn'];
-// Test, teach, retest: one answered row, right alone or missed.
+// Try, teach, try again: one answered row, right alone or missed.
 function sw(word, target, right, o = {}) {
   const act = o.activity || 'isolation';
   const row = { itemId: act + '-' + word, activity: act, word, target, responses: [right ? target : (o.picked || 'e')], correct: right, firstTry: right, attempts: 1,
@@ -196,7 +196,7 @@ describe('B. the Add up results page: the lens and the links', () => {
   const choose = (w, select, code) => { select.value = code; select.dispatchEvent(new w.Event('change', { bubbles: true })); };
   const open = (w, fold) => { fold.open = true; fold.dispatchEvent(new w.Event('toggle')); };
   const links = (body) => [body.querySelector('li[data-work-sound="sh"] .dynamic-practice-link'), body.querySelector('li[data-work-sound="sh"] .dynamic-script-link')].map((a) => a.getAttribute('href'));
-  const INTRO = 'Optional instructional lens for Word Sounds items (stays in this tab only, never saved or exported). Select a home language to compare shared-sound accuracy against English contrasts that are less common in that language.';
+  const INTRO = 'Optional instructional lens for phonics and sound items (stays in this tab only, never saved or exported). Select a home language to compare shared-sound accuracy against English contrasts that are less common in that language.';
 
   it('one bridge language: the lens starts on it and says why; the maker links carry l1=pt', async () => {
     const { w, body } = await page([result('one', '2026-12-08', 'pt')], 'Owl');

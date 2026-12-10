@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -429,7 +430,7 @@ describe('Round 13 (Waves 45–47) Security, FERPA, Reliability & Literacy Harde
       'read_aloud_artifact_contract_module.js',
       'read_aloud_audio_service_module.js',
     ];
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const file of deliverables) {
       const expected = sha256File(file);
       for (const dir of mirrors) {

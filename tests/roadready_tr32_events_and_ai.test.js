@@ -219,7 +219,7 @@ describe('Road Ready tr32 item 4: AI drivers and the learner', () => {
     expect(RR.rrLearnerHasStopSignPriority(10, 11, 10 + RR.RR_STOP_ORDER_PATIENCE_SECONDS + 0.1)).toBe(false);
     expect(RR.RR_STOP_ORDER_PATIENCE_SECONDS).toBe(8);
     const traffic = cut('        var updateTraffic = function(dt) {', '        var updateWildlife = function(dt)');
-    expect(traffic).toContain('if (rrLearnerHasStopSignPriority(activeStopSign._playerArrivedAt, t._stopArrivedAt, timeRef.current)) {');
+    expect(traffic).toContain('if (rrLearnerHasStopSignPriority(activeStopSign._playerArrivedAt, _rrItem._stopArrivedAt, timeRef.current)) {');
     const check = cut('        var checkSignalCompliance = function() {', '        var updatePeds = function(dt) {');
     expect(check).toContain('if (s._playerArrivedAt == null) s._playerArrivedAt = timeRef.current;');
     expect(check).toContain('s._playerArrivedAt = null;');

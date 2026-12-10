@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { JSDOM, VirtualConsole } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const SC = require('../packet_sound_check_builder.js');
@@ -213,7 +214,7 @@ describe('the recordings (' + DATA + ')', () => {
     }
     const check = spawnSync(process.execPath, ['dev-tools/build_packets_sound_check_audio.cjs', '--check'], { encoding: 'utf8' });
     expect(check.status, check.stderr).toBe(0);
-    for (const m of ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']) expect(read(m + '/' + DATA) === read(DATA), m).toBe(true);
+    for (const m of presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'])) expect(read(m + '/' + DATA) === read(DATA), m).toBe(true);
   });
 
   it('the page loads them before the builder', () => {

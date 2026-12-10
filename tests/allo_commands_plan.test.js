@@ -1129,7 +1129,8 @@ describe('model cache', () => {
     const loader = readFileSync('kokoro_tts_loader.js', 'utf-8');
     // Worker side: intercepts fetch, asks the main thread, falls through on miss.
     expect(loader).toContain('self.fetch = async function');
-    expect(loader).toContain('_nativeFetch(input, init)');
+    // fec534c0da: falls through with credential-free safeInit for remote https.
+    expect(loader).toContain('_nativeFetch(input, safeInit)');
     expect(loader).toContain("_askMain({ op: 'get', url })");
     expect(loader).toMatch(/op: 'put', url, buffer: buf/);
     // Only large model artifacts are proxied — never the library import.

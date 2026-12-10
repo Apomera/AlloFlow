@@ -1,74 +1,655 @@
 {
-  "schema": "allo-reading-book@1",
-  "slug": "otl-359-about-writing-a-guide",
-  "title": "About Writing: A Guide",
-  "description": "This writer's reference condenses and covers everything a beginning writing student should need to successfully compose college-level work. The book covers the basics of composition and revising, including how to build a strong thesis, how to peer review a fellow student's work, and a handy checklist for revision, before moving on to a broad overview of academic writing. Included for those students who need writing help at the most basic level are comprehensive sections on sentence style and grammar, verbs, nouns and other tenets of basic grammar. Finally, the sections on research and citation should help any student find solid evidence for their school work and cite it correctly, as well as encouraging an understanding of why citation is so important in the first place. This is a guide that is useful to writing students of all levels, either as a direct teaching tool or a simple reference.",
-  "language": "Not specified",
-  "langCode": "und",
-  "isRtl": false,
-  "level": "6",
-  "orientation": "portrait",
-  "sourceId": "open-textbook-library",
-  "contentType": "textbook-source-card",
-  "subjects": [
-    "Humanities - Literature, Rhetoric, and Poetry"
-  ],
-  "authors": [
+ "schema": "allo-reading-book@1",
+ "slug": "otl-359-about-writing-a-guide",
+ "title": "About Writing: A Guide",
+ "description": "A short guide to writing: writing styles, the writing process, paragraphs, essays, and research. Text-only copy; images are at the original.",
+ "language": "English",
+ "langCode": "en",
+ "isRtl": false,
+ "level": "6",
+ "orientation": "portrait",
+ "sourceId": "open-textbook-library",
+ "contentType": "open-textbook-full-text",
+ "subjects": [
+  "Writing",
+  "English language arts"
+ ],
+ "authors": [
+  "Robin Jeffrey"
+ ],
+ "illustrators": [],
+ "originalAuthors": [],
+ "publisher": "Open Oregon Educational Resources",
+ "license": "CC BY 4.0",
+ "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+ "source": {
+  "id": "open-textbook-library",
+  "name": "Open Oregon Educational Resources",
+  "url": "https://openoregon.pressbooks.pub/aboutwriting/",
+  "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/about-writing-a-guide",
+  "attributionUrl": "https://openoregon.pressbooks.pub/aboutwriting/",
+  "host": "openoregon.pressbooks.pub"
+ },
+ "usagePolicy": {
+  "access": "mirrored",
+  "mirror": true,
+  "adapt": true,
+  "ai": true,
+  "commercial": true,
+  "attributionRequired": true,
+  "shareAlike": false,
+  "auditedAt": "2026-12-08",
+  "auditSource": "https://openoregon.pressbooks.pub/aboutwriting/",
+  "reason": "The book and every copied chapter are licensed CC BY 4.0 on the book's own website (checked chapter by chapter). Media and chapters marked as under other terms are left out. Credit the authors and keep the license."
+ },
+ "mirror": {
+  "mirroredAt": "2026-12-10T02:58:49.583Z",
+  "importer": "reading_library/import_pressbooks_full_texts.js",
+  "otlId": 359,
+  "catalogCard": {
+   "title": "About Writing: A Guide",
+   "authors": [
     "Robin Jeffrey - Author"
-  ],
-  "illustrators": [],
-  "originalAuthors": [],
-  "publisher": "Open Oregon Educational Resources",
-  "license": "CC0 1.0 catalog metadata · linked title: Attribution",
-  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "source": {
+   ],
+   "publisher": "Open Oregon Educational Resources",
+   "license": "CC0 1.0 catalog metadata · linked title: Attribution",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "contentType": "textbook-source-card",
+   "source": {
     "id": "open-textbook-library",
     "name": "Open Textbook Library",
     "url": "https://open.umn.edu/opentextbooks/textbooks/about-writing-a-guide"
+   },
+   "cover": null
   },
-  "usagePolicy": {
-    "access": "link-only",
-    "mirror": false,
-    "adapt": false,
-    "ai": false,
-    "commercial": false,
-    "attributionRequired": true,
-    "shareAlike": false,
-    "auditedAt": "2026-07-25",
-    "auditSource": "https://open.umn.edu/opentextbooks/discovery",
-    "reason": "Only CC0 catalog metadata and an AlloFlow-authored summary are stored. The linked textbook remains subject to its title-level license.",
-    "metadataLicense": "CC0 1.0",
-    "linkedContentLicense": "Attribution"
-  },
-  "cover": null,
-  "audio": null,
-  "pages": [
-    {
-      "n": 1,
-      "img": null,
-      "text": "This writer's reference condenses and covers everything a beginning writing student should need to successfully compose college-level work. The book covers the basics of composition and revising, including how to build a strong thesis, how to peer review a fellow student's work, and a handy checklist for revision, before moving on to a broad overview of academic writing. Included for those students who need writing help at the most basic level are comprehensive sections on sentence style and grammar, verbs, nouns and other tenets of basic grammar. Finally, the sections on research and citation should help any student find solid evidence for their school work and cite it correctly, as well as encouraging an understanding of why citation is so important in the first place. This is a guide that is useful to writing students of all levels, either as a direct teaching tool or a simple reference."
-    },
-    {
-      "n": 2,
-      "img": null,
-      "text": "Linked title license: Attribution. Copyright year: 2016."
-    },
-    {
-      "n": 3,
-      "img": null,
-      "text": "Open the official record to review formats, accessibility details, and the complete title-level license before reuse."
-    }
+  "chapters": [
+   {
+    "title": "Types of Writing Styles",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/types-of-writing-styles/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Understanding the Assignment",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/understanding-the-assignment/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Assessing the Writing Situation",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/assessing-the-writing-situation/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Test Your Thesis",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/test-your-thesis/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Constructing an Outline",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/constructing-an-outline/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Checklist: Planning a Document",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/checklist-planning-a-document/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Transitions",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/transitions/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Visuals Help You Communicate",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/visuals-help-you-communicate/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Active Reading",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/active-reading/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Analyzing a Text",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/analyzing-a-text/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Rhetorical Concepts",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/rhetorical-concepts/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Academic Writing: Point of View",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/academic-writing-point-of-view/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Academic Writing: Verb Tense",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/academic-writing-verb-tense/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "How to: Write a Summary",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/how-to-write-a-summary/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Countering Opposing Arguments",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/countering-opposing-arguments/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Putting Inductive Reasoning to the Test",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/putting-inductive-reasoning-to-the-test/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Most Common Evidence Used by Authors",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/most-common-evidence-used-by-authors/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Keyword Searching: Do it Better!",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/keyword-searching-do-it-better/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Is this source scholarly?",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/is-this-source-scholarly/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Evaluating Sources",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/evaluating-sources/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Evaluating Web Sources",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/evaluating-web-sources/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "What Do You Need for a Citation?",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/what-do-you-need-for-a-citation/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Avoiding Plagiarism",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/avoiding-plagiarism/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "What is MLA, APA, and CMS?",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/what-is-mla-apa-and-cms/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "MLA Signal Phrases",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/mla-signal-phrases/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "MLA Citation Examples",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/mla-paper-review-sources/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "APA Signal Phrases",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/apa-signal-phrases/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "APA Citation Examples",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/apa-citation-examples/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "CMS Signal Phrases",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/cms-signal-phrases/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Introducing... Subordinate Clauses!",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/introducingsubordinate-clauses/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Subject-Verb Agreement",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/subject-verb-agreement/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Should You Use –s (or –es) for a Present-Tense Verb?",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/should-you-use-s-or-es-for-a-present-tense-verb/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Is Your Sentence a Fragment?",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/is-your-sentence-a-fragment/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Is Your Sentence a Run-On?",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/is-your-sentence-a-run-on/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Does Your Sentence Have a Dangling Modifier?",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/does-your-sentence-have-a-dangling-modifier/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Verb Forms: The Basics",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/verb-forms-the-basics/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Verb Tenses: Active Voice",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/verb-tenses-active-voice/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Verb Tenses: Passive Voice",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/verb-tenses-passive-voice/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "The Meaning of Modals",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/the-meaning-of-modals/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Nouns",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/nouns/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Articles for Common Nouns",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/articles-for-common-nouns/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Non-count Nouns",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/non-count-nouns/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Geography and ‘The’",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/geography-and-the/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "How to Order Cumulative Adjectives",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/how-to-order-cumulative-adjectives/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Three Magic Words: At, On, and In",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/three-magic-words-at-on-and-in/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Combo Time! – Adjectives & Prepositions",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/combo-time-adjectives-prepositions/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Combo Time! – Verbs & Prepositions",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/combo-time-verbs-prepositions/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Checklist: Revision",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/checklist-revision/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "How to: Be a Constructive Peer Reviewer",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/how-to-be-a-constructive-peer-reviewer/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   }
   ],
-  "stats": {
-    "pages": 3,
-    "words": 171
+  "leftOut": [
+   {
+    "title": "A strategy for analyzing and revising a first draft",
+    "url": "https://openoregon.pressbooks.pub/aboutwriting/chapter/a-strategy-for-analyzing-and-revising-a-first-draft/",
+    "reason": "marks other terms: “A strategy for analyzing and revising a first draft” by Joseph M. Williams and Lawrence McEnerney, Writing in College,The University of ChicagoUniversity of Chicago Writing Progra"
+   }
+  ],
+  "mediaCreditsLeftOut": 0,
+  "omitted": {
+   "images": 11,
+   "media": 0,
+   "formulas": 0
   },
-  "linkedContentLicense": "Attribution",
-  "externalRecordId": "359",
-  "accessibilityFeatures": [],
-  "licenseAudit": {
-    "auditedAt": "2026-07-25",
-    "source": "https://open.umn.edu/opentextbooks/discovery",
-    "note": "Open Textbook Library records are CC0. Linked textbook content is not mirrored by this card."
+  "contentDigest": "sha256:2b470c8d8b7ef42ab849a624a82d37d41013d4b5069620cd4f3937f477631c46"
+ },
+ "externalRecordId": "359",
+ "readingGrade": 9.6,
+ "cover": null,
+ "audio": null,
+ "pages": [
+  {
+   "n": 1,
+   "img": null,
+   "text": "Source note: this is a text-only copy of \"About Writing: A Guide\" by Robin Jeffrey (Open Oregon Educational Resources), an open textbook listed in the Open Textbook Library. It was copied on 2026-12-08 from 49 chapter pages of the book's website and is licensed under CC BY 4.0. Images, videos, interactive activities, and their credit lines were left out because they can have their own licenses. Use Open original to see them. 1 chapter was left out because it marks parts as under other terms or could not be read. If you adapt this text, credit the authors and the license.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/"
+  },
+  {
+   "n": 2,
+   "img": null,
+   "text": "Part 1: Composing\n\nTypes of Writing Styles\n\nThere are four main types of writing: expository, descriptive, persuasive, and narrative. Each of these writing styles is used for a specific purpose. A single text may include more than one writing style.\n\nExpository\n\nExpository writing is one of the most common types of writing. When an author writes in an expository style, all they are trying to do is explain a concept, imparting information from themselves to a wider audience. Expository writing does not include the author’s opinions, but focuses on accepted facts about a topic, including statistics or other evidence.\n\nExamples of Expository Writing\n\n• Textbooks\n\n• How-to articles\n\n• Recipes\n\n• News stories (not editorials or Op-Eds)\n\n• Business, technical, or scientific writing\n\nDescriptive\n\nDescriptive writing is often found in fiction, though it can make an appearance in nonfiction as well (for example, memoirs, first-hand accounts of events, or travel guides). When an author writes in a descriptive style, they are painting a picture in words of a person, place, or thing for their audience. The author might employ metaphor or other literary devices in order to describe the author’s impressions via their five senses (what they hear, see, smell, taste, or touch). But the author is not trying to convince the audience of anything or explain the scene – merely describe things as they are.\n\nExamples of Descriptive Writing\n\n• Poetry\n\n• Journal/diary writing\n\n• Descriptions of Nature\n\n• Fictional novels or plays\n\nPersuasive\n\nPersuasive writing is the main style of writing you will use in academic papers. When an author writes in a persuasive style, they are trying to convince the audience of a position or belief. Persuasive writing contains the author’s opinions and biases, as well as justifications and reasons given by the author as evidence of the correctness of their position. Any “argumentative” essay you write in school should be in the persuasive style of writing.\n\nExamples of Persuasive Writing\n\n• Cover letters\n\n• Op-Eds and Editorial newspaper articles\n\n• Reviews of items\n\n• Letters of complaint\n\n• Advertisements\n\n• Letters of recommendation\n\nNarrative\n\nNarrative writing is used in almost every longer piece of writing, whether fiction or nonfiction. When an author writes in a narrative style, they are not just trying to impart information, they are trying to construct and communicate a story, complete with characters, conflict, and settings.\n\nExamples of Narrative Writing\n\n• Oral histories\n\n• Novels/Novellas\n\n• Poetry (especially epic sagas or poems)\n\n• Short Stories\n\n• Anecdotes",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/types-of-writing-styles/"
+  },
+  {
+   "n": 3,
+   "img": null,
+   "text": "Understanding the Assignment\n\nThere are four kinds of analysis you need to do in order to fully understand an assignment: determining the purpose of the assignment, understanding how to answer an assignment’s questions, recognizing implied questions in the assignment, and recognizing the disciplinary expectations of the assignment.\n\nAlways make sure you fully understand an assignment before you start writing!\n\nDetermining the Purpose\n\nThe wording of an assignment should suggest its purpose. Any of the following might be expected of you in a college writing assignment:\n\n• Summarizing information\n\n• Analyzing ideas and concepts\n\n• Taking a position and defending it\n\n• Combining ideas from several sources and creating your own original argument.\n\nUnderstanding How to Answer the Assignment\n\nCollege writing assignments will ask you to answer a how or why question – questions that can’t be answered with just facts. For example, the question “What are the names of the presidents of the US in the last twenty years?” needs only a list of facts to be answered. The question “Who was the best president of the last twenty years and why?” requires you to take a position and support that position with evidence.\n\nSometimes, a list of prompts may appear with an assignment. Remember, your instructor will not expect you to answer all of the questions listed. They are simply offering you some ideas so that you can think of your own questions to ask.\n\nRecognizing Implied Questions\n\nA prompt may not include a clear ‘how’ or ‘why’ question, though one is always implied by the language of the prompt. For example:\n\n“Discuss the effects of the No Child Left Behind Act on special education programs” is asking you to write how the act has affected special education programs.\n\n“Consider the recent rise of autism diagnoses” is asking you to write why the diagnoses of autism are on the rise.\n\nRecognizing Disciplinary Expectations\n\nDepending on the discipline in which you are writing, different features and formats of your writing may be expected. Always look closely at key terms and vocabulary in the writing assignment, and be sure to note what type of evidence and citations style your instructor expects.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/understanding-the-assignment/"
+  },
+  {
+   "n": 4,
+   "img": null,
+   "text": "Assessing the Writing Situation\n\nBefore beginning the writing process, always establish the following:\n\n• Is there an assigned topic or are you free to choose your own?\n\n• What about your subject interests you?\n\n• Why is your subject worth reading about?\n\n• Double check that your subject is not too broad – narrow it down if necessary.\n\n• Determine the purpose of the work.\n\n• Determine the readers of the work and their level of knowledge about the topic.\n\n• Determine where your evidence will come from.\n\n• Decide what kind of evidence would best serve your argument.\n\n• Identify the required style (MLA, APA, etc.) of the paper.\n\n• Be aware of length specifications.\n\n• Consider if visuals might be helpful in your paper.\n\n• Will someone be reviewing drafts of your paper? Who?\n\n• Note your deadline and how much time you have for each stage of the writing process.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/assessing-the-writing-situation/"
+  },
+  {
+   "n": 5,
+   "img": null,
+   "text": "Test Your Thesis\n\nYou’ve come up with what you hope will be a great thesis for your paper. Want to make sure before you get started with it? Ask yourself the following questions:\n\n1. Does your thesis take a position, propose a solution, or answer a question?\n\n2. Does your thesis give you enough material to write a full-length paper?\n\n3. Can you come up with interpretations of your thesis that don’t match your own?\n\n4. Is there evidence to support your thesis?\n\n5. Will readers want to read an essay with this thesis?\n\nIf the answer to any of these questions is ‘no,’ you need to revise your thesis.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/test-your-thesis/"
+  },
+  {
+   "n": 6,
+   "img": null,
+   "text": "Constructing an Outline\n\n1. Put the thesis at the top.\n\n1. Make items at the same level have the same grammar/tenses.\n\n2. Use full sentences when possible.\n\n1. Use the conventional system of numbering (such as the one being demonstrated now).\n\n2. Always include at least two items per level.\n\n1. Use as few major sections (I., II., III., etc.) as possible.\n\n2. If the list gets too long, try clustering the items into broader categories with more subcategories.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/constructing-an-outline/"
+  },
+  {
+   "n": 7,
+   "img": null,
+   "text": "Checklist: Planning a Document\n\n• Determine your document’s purpose.\n\n• Plan your document’s design to support this purpose.\n\n• Identify your document’s audience.\n\n• Identify your audience’s expectations.\n\n• Decide what format your document will require (include layout, margins, line spacing, font styles, etc.).\n\n• Decide whether or not visuals will be helpful to include in your document. If you decide to use visuals, determine what kind of visual would be most useful.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/checklist-planning-a-document/"
+  },
+  {
+   "n": 8,
+   "img": null,
+   "text": "Transitions\n\nTransition type | Example words and phrases\nAddition | and, also, besides, further, furthermore, in addition, moreover, next, too, first, second\nExamples | for example, for instance, to illustrate, in fact, specifically\nCompare | also, similarly, likewise\nContrast | but, however, on the other hand, in contrast, nevertheless, still, even though, on the contrary, yet, although\nSummarize/Conclude | in other words, in short, in conclusion, to sum up, therefore\nTime | after, as, before, next, during, later, finally, meanwhile, since, then, when, while, immediately\nPlace/Direction | above, below, beyond, farther on, nearby, opposite, close, to the left\nLogical Relationship | if, so, therefore, consequently, thus, as a result, for this reason, because, since",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/transitions/"
+  },
+  {
+   "n": 9,
+   "img": null,
+   "text": "Visuals Help You Communicate\n\nPie chart\n\nPie charts are great for illustrating comparisons between a part and the whole. Segments of the chart represent percentages of the whole.\n\nLine graph\n\nLine graphs help you emphasize a particular trend over time.\n\nBar graph\n\nBar graphs serve basically the same purpose as line graphs, emphasizing trends over a particular period of time.\n\nTable\n\nTables are a good way to visually organize complex numerical information, especially if you have a lot of data.\n\nBookstore Weekly Schedule Week of May 1-7\n\nStaff | Sun 5/1 | Mon 5/2 | Tue 5/3 | Wed 5/4 | Thu 5/5 | Fri 5/6 | Sat 5/7\nBrown, M. | 9am-6pm | 9am-6pm | 9am-1pm\nGordon, A. | 11am-8pm | 11am-8pm | 7am-11am | 9am-6pm | 9am-6pm\nLawton, N. | 11am-8pm | 11am-8pm | 7am-11am\nShiro, I. | 9am-6pm | 9am-6pm | 9am-1pm\nVasquez, A. | 11am-8pm | 11am-8pm | 7am-11am\n\nPhotograph\n\nPhotographs depict people, situations, or ideas that might be discussed in your text.\n\nDiagram\n\nDiagrams are used most often in scientific or technical writing because of their ability to convey complex processes and structures simply.\n\nFlowchart\n\nFlowcharts are great for showing structure as well as steps in a linear process.\n\nMap\n\nMaps are the perfect choice for illustrating geographical distances, demographics, or other data that is at least partially dependent on place.\n\nImage Description\n\nIs there a person in the photo? If no, check other elements in the photo. If yes, is your intended use about the person in the photo? If yes, you can use this photo. If no, is your intended use about the event in the photo? If yes, you can use this photo. If no, is there any proof of consent from the person in the photo for your intended use? If yes, you can use this photo. If no, you can not use this photo. Return to image.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/visuals-help-you-communicate/"
+  },
+  {
+   "n": 10,
+   "img": null,
+   "text": "Part 2: Academic writing\n\nActive Reading\n\nStart by getting familiar with the basic parts and structure of the text:\n\n• What kind of text are you reading? An essay? A web site?\n\n• Every author has a purpose; find it.\n\n• Who is the audience and how does the author try to appeal to them?\n\n• What argument is the author making/question does the text try to answer?\n\n• What evidence does the author provide?\n\n• Are there any key terms the author defines?\n\nAs you’re reading, make note of anything that especially catches your attention:\n\n• Is there a fact or point that challenged your assumptions?\n\n• Any surprises?\n\n• Did the author make a point or argument that you disagree with?\n\n• Are there any inconsistencies in the text?\n\n• Does the text contain anything (words, phrases, ideas) that you don’t understand?\n\nAfter you’ve finished reading, read it again:\n\n• Are there things you didn’t notice the first time reading the text?\n\n• Does the text leave some questions open-ended?\n\n• Imagine the author is sitting across from you: what would you ask them about the text? Why?\n\nIf the text is visual in nature, try these extra tips:\n\n• What first strikes you about the image?\n\n• Who/what is the main subject of the visual?\n\n• What colors/textures dominate the visual?\n\n• What objects/people are in the background/foreground?\n\n• Do words or numbers play any role in the visual?\n\n• When was the visual created?",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/active-reading/"
+  },
+  {
+   "n": 11,
+   "img": null,
+   "text": "Analyzing a Text\n\nWritten Texts\n\nWhen you analyze an essay or article, consider these questions:\n\n• What is the thesis or central idea of the text?\n\n• Who is the intended audience?\n\n• What questions does the author address?\n\n• How does the author structure the text?\n\n• What are the key parts of the text?\n\n• How do the key parts of the text interrelate?\n\n• How do the key parts of the text relate to the thesis?\n\n• What does the author do to generate interest in the argument?\n\n• How does the author convince the readers of their argument’s merit?\n\n• What evidence is provided in support of the thesis?\n\n• Is the evidence in the text convincing?\n\n• Has the author anticipated opposing views and countered them?\n\n• Is the author’s reasoning sound?\n\nVisual Texts\n\nWhen you analyze a piece of visual work, consider these questions:\n\n• What confuses, surprises, or interests you about the image?\n\n• In what medium is the visual?\n\n• Where is the visual from?\n\n• Who created the visual?\n\n• For what purpose was the visual created?\n\n• Identify any clues that suggest the visual’s intended audience.\n\n• How does this image appeal to that audience?\n\n• In the case of advertisements, what product is the visual selling?\n\n• In the case of advertisements, is the visual selling an additional message or idea?\n\n• If words are included in the visual, how do they contribute to the meaning?\n\n• Identify design elements – colors, shapes, perspective, and background – and speculate how they help to convey the visual’s meaning or purpose.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/analyzing-a-text/"
+  },
+  {
+   "n": 12,
+   "img": null,
+   "text": "Rhetorical Concepts\n\nDuring your time as a student of writing, you may hear instructors talk about “rhetorical situations.” This is a term used to talk about any set of circumstances in which one person is trying to change another person’s mind about something, most often via text (like a book, or blog post, or journal article).\n\nThese rhetorical situations can be better understood by examining the rhetorical concepts that they are built from. The philosopher Aristotle called these concepts logos, ethos, pathos, telos, and kairos – also known as text, author, audience, purposes, and setting.\n\nText (Logos)\n\nTexts can come in all shapes and sizes, such as those listed earlier. But in this context, text is not limited to something written down. The text in a rhetorical situation could be a film, or a photograph, or a recording of a song or history. The important thing to ask yourself when faced with a text, no matter what it is, is what is gained by having the text composed in this format/genre. What are the relevant characteristics of a book versus a song? What might an oral history version of a text communicate that a book version would not?\n\nAuthor (Ethos)\n\nHere the “author” of a text is the creator, the person utilizing communication to try to effect a change in their audience. An author doesn’t have to be a single person, or a person at all – an author could be an organization. To understand the rhetorical situation of a text, examine the identity of the author and their background. Not only do you want to know what kind of experience they have in the subject, but you’ll also want to explore basic biographical information about them. Where and when did they grow up? How could that affect their perspective on the topic?\n\nAudience (Pathos)\n\nThe audience is any person or group who is the intended recipient of the text, and also the person/people the text is trying to influence. To understand the rhetorical situation of a text, examine who the intended audience is and what their background may be. An audiences’ assumptions about the author, the context in which they are receiving the text, their own demographic information (age, gender, etc.) can all effect how the text is seeking to engage with them.\n\nPurposes (Telos)\n\nWhat is the author hoping to achieve with the communication of this text? What do they want from their audience? What does the audience want from the text and what may they do once the text is communicated? Both author and audience can have purpose and it’s important to understand what those might be in the rhetorical situation of the text you are examining. An author may be trying to inform, to convince, to define, to announce, or to activate, while an audience’s purpose may be to receive notice, to quantify, to feel a sense of unity, to disprove, to understand, or to criticize. Any and all of these purposes determine the ‘why’ behind the decisions both groups make.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/rhetorical-concepts/"
+  },
+  {
+   "n": 13,
+   "img": null,
+   "text": "Setting (Kairos)\n\nNothing happens in a vacuum, and that includes the text you are trying to understand. It was written in a specific time, context, and/or place, all of which can affect the way the text communicates its message. To understand the rhetorical situation of a text, examine the setting of both audience and author and ask yourself if there was a particular occasion or event that prompted the particular text at the particular time it was written.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/rhetorical-concepts/"
+  },
+  {
+   "n": 14,
+   "img": null,
+   "text": "Academic Writing: Point of View\n\nIf you’re sitting down to write an analytical or research essay (common in the humanities), use the third-person point of view: Achebe argues… or Carter describes her experiences as…\n\nScientists (including social scientists) tend to use third-person point of view as well, because they depend largely on quantitative research to present their findings or support their opinions: The results indicated…\n\nOccasionally, social scientists and writers in the humanities will use first person to discuss their own experiences while doing research or if writing part of a personal narrative as evidence: After spending a year living with the Upendi, I came to the conclusion that… or Every Christmas we went to the same place, as if our memories could be rekindled…",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/academic-writing-point-of-view/"
+  },
+  {
+   "n": 15,
+   "img": null,
+   "text": "Academic Writing: Verb Tense\n\nScholars of literature use the present tense to talk about a text: Humphrey’s continual references to the color pink further emphasizes the imagery of the rose…\n\nScientists (including social scientists) use the past tense to talk about experiments, and only use the present tense when discussing results of those experiments: In 2013, Baker conducted the first of his experiments… His results are interesting, if inconclusive.\n\nHistory writers use present, or present perfect tense, to discuss their texts: Shirley Macintyre writes in her diary that the fighting was fiercest on the ridge… or Shirley Macintyre has written that the fighting was fiercest on the ridge…",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/academic-writing-verb-tense/"
+  },
+  {
+   "n": 16,
+   "img": null,
+   "text": "How to: Write a Summary\n\nAt the very beginning of your summary, mention the title of the text you are summarizing, the name of the author, and the central point or argument of the text. Always maintain a neutral tone and use the third-person point of view and present tense (i.e. Tompkins asserts…). Keep the focus of the summary on the text, not on what you think of it, and try to put as most of the summary as you can in your own words. Present the text’s main points only and be concise! Every word counts.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/how-to-write-a-summary/"
+  },
+  {
+   "n": 17,
+   "img": null,
+   "text": "Countering Opposing Arguments\n\nAlmost anything you can argue or claim in a paper can be refuted. Opposing points of view and arguments exist in every debate, and it’s important to anticipate possible objections to your arguments. In order to do that, ask yourself the following questions:\n\n• Could someone draw a different conclusion from the facts or examples you present?\n\n• Could a reader question any of your assumptions or claims?\n\n• Could a reader offer a different explanation of an issue?\n\n• Is there any evidence out there that could weaken your position?\n\nIf the answer to any of these questions is yes, the next set of questions can help you respond to these potential objections:\n\n• Is it possible to concede the point of the opposition, but then challenge that point’s importance/usefulness?\n\n• Can you offer an explanation of why a reader should question a piece of evidence or consider a different point of view?\n\n• Can you explain how your position responds to any contradicting evidence?\n\n• Can you put forward a different interpretation of evidence?\n\nYou can use signal phrases in your paper to alert readers that you’re about to present an objection. It’s usually best to put this phrase at the beginning of a paragraph such as:\n\n• Researchers have challenged these claims with…\n\n• Critics argue that this view…\n\n• Some readers may point to…",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/countering-opposing-arguments/"
+  },
+  {
+   "n": 18,
+   "img": null,
+   "text": "Putting Inductive Reasoning to the Test\n\nInductive reasoning, a way of thinking that makes sense of things by making specific observations and then drawing broad conclusions based on those observations, is a great way to come to a probable conclusion. Ask three simple questions of the evidence you’re using to back up your conclusion, and you can see if your argument is supported by inductive reasoning.\n\n1. Is the evidence sufficient?\n\n2. Does the evidence reflect the characteristics of all the individuals involved?\n\n3. Is the evidence relevant to your topic?",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/putting-inductive-reasoning-to-the-test/"
+  },
+  {
+   "n": 19,
+   "img": null,
+   "text": "Most Common Evidence Used by Authors\n\nHumanities: Literature, Art, Film, Music, Philosophy\n\n• Critical essays that analyze other original works\n\n• Details from an image, a film, or other work of art\n\n• Passages from a musical composition\n\n• Passages of text, including poetry\n\nHumanities: History\n\n• Primary Sources (photos, letters, maps, official documents, etc.)\n\n• Other books or articles that interpret primary sources or other evidence.\n\nSocial Sciences: Psychology, Sociology, Political Science, Anthropology\n\n• Books or articles that interpret data and results from other people’s original experiments or studies.\n\n• Results from field research (including interviews, surveys, observations, etc.)\n\n• Data from their own experiments\n\n• Statistics\n\nSciences: Biology, Chemistry, Physics\n\n• Data from their own experiments\n\n• Books or articles that interpret data and results from other people’s original experiments or studies.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/most-common-evidence-used-by-authors/"
+  },
+  {
+   "n": 20,
+   "img": null,
+   "text": "Part 3: Researching\n\nKeyword Searching: Do it Better!\n\nWhat do you do if the results you want aren’t coming up when you keyword search the web or a database? Here are a few helpful tips:\n\n• Searching a phrase? Put it in quotation marks: “textbook affordability” will get you results for that exact phrase.\n\n• Searching for two terms that you think are topically related? Use AND (or +) to connect them: education AND racism, or, education + racism, will only bring up results that include both terms\n\n• Searching for a term that’s commonly associated with a topic you don’t want to learn about? Use NOT (or -) in front of the keyword you don’t want results from: articles NOT magazines, or, articles – magazines, will bring up results that are about articles, but exclude any results that also include the term magazines.\n\n• Want to get back as many results on a topic as possible? Use * at the end of a word for any letters that might vary: smok*, will bring up results that include the term smoke, smoking, and smokers.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/keyword-searching-do-it-better/"
+  },
+  {
+   "n": 21,
+   "img": null,
+   "text": "Is this source scholarly?\n\nWhat is a ‘scholarly’ or ‘peer reviewed’ source? A scholarly source is any material that has been produced by an expert in their field, reviewed by other experts in that field, and published for an audience also highly involved in that field. A source is scholarly if the following are true:\n\n• The source is written with formal language and presented formally\n\n• The author(s) of the source have an academic background (scientist, professor, etc.).\n\n• The source includes a bibliography documenting the works cited in the source\n\n• The source includes original work and analysis, rather than just summary of what’s already out there\n\n• The source includes evidence from primary sources\n\n• The source includes a description of the author(s) methods of research.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/is-this-source-scholarly/"
+  },
+  {
+   "n": 22,
+   "img": null,
+   "text": "Evaluating Sources\n\nBias\n\nDo a background check on the author and publisher of the material. Do they support a particular political or religious view that could be affecting their objectivity in the piece? If they are associated with a special-interest group (i.e. the American Library Association or Keep America Safe), this might also be an indication of bias, unless alternative views are presented and addressed with appropriate respect.\n\nAssess the Argument\n\nIdentify the author’s main claim. What are they arguing is true or untrue? Pay attention to what the author uses to support their claim – do you find relevant evidence or just emotional examples? Statistics should be used consistently and fairly, with an explanation of where they came from. Check for logical fallacies in the author’s argument and make sure the author considers opposing viewpoints.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/evaluating-sources/"
+  },
+  {
+   "n": 23,
+   "img": null,
+   "text": "Evaluating Web Sources\n\nAuthor\n\nMost reputable websites will list or cite an author, even though you might have to dig into the site deeper than just the section you’re interested in to find it. Most pages will have a home page or “About Us”/”About This Site” link where an author will be credited.\n\nOnce you find the name of the author, see what else you can find out about them, including their background in the area they are writing about. If these author’s qualifications are not listed on the site itself, search on author sites or in other sources.\n\nSponsorship\n\nThe sponsor of the site, the person or organization who is footing the bill, will often be listed in the same place as the copyright date or author information. If you can’t find an explicit listing for a sponsor, double check the URL: .com indicates a commercial site, .edu an educational one, .org a nonprofit, .gov a government sponsor, .mil a military sponsor, or .net a network of sponsors. The end part of a URL may also tell you what country the website is coming from, such as .uk for the United Kingdom or .de for Germany.\n\nPurpose\n\nDetermine why the site was created and who it was meant to inform. For example, is it a website that was created to sell things, or a page hoping to persuade voters to take a side on a particular issue?\n\nRelevance\n\nDepending on the information you are using, the currency of the site could be vital. Check the bottom of the webpage for the date of publication or the date of the latest update. Most of the links on the site should also still work – if they no longer do, that may be a sign the site is too out of date to be useful.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/evaluating-web-sources/"
+  },
+  {
+   "n": 24,
+   "img": null,
+   "text": "What Do You Need for a Citation?\n\nThis is a general list of the information you might need to create a complete citation. Depending on the citation style you are using, different information may be required for each of these sources (see the section on MLA/APA/CMS for more information on citation styles).\n\nFor Books\n\n• Author(s)\n\n• Editors/translators\n\n• Edition (if not first)\n\n• Name, date, and city of publication/publisher\n\nFor Articles\n\n• Author(s)\n\n• Title and Subtitle\n\n• Name of source (magazine, journal, newspaper, etc.)\n\n• Date of publication\n\n• Volume, issue, and page numbers\n\nIf retrieved from a database, also…\n\n• Name of database\n\n• Name of subscription service\n\n• URL of database\n\n• DOI (Digital Object Identifier)\n\n• Date source retrieved\n\nFor the Web\n\n• Author(s)\n\n• Editors/Creators\n\n• Title of source\n\n• Title of site\n\n• Publication information\n\n• Date of publication or latest update\n\n• Site sponsor\n\n• Date source accessed\n\n• Source URL",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/what-do-you-need-for-a-citation/"
+  },
+  {
+   "n": 25,
+   "img": null,
+   "text": "Avoiding Plagiarism\n\nThis chart follows MLA style. For information on other styles see those sections (APA and CMS).\n\nAre you… | How to attribute your source\nUsing something word-for-word from another source? | Put quotation marks around the excerpt, use a signal phrase, and include a parenthetical citation with the page number: McGuffin and Cross have said, “No one should ever eat cake without frosting” (22). Or; Cake, according to McGuffin and Cross, is one of those foods that should never be eaten “without frosting” (22).\nUsing something word-for-word from another source but changing word forms or adding words to improve clarity and flow? | Put quotation marks around the excerpt, and put brackets around the segments you have changed. Include a signal phrase and a parenthetical citation with the page number: McGuffin and Cross seem to think that “…eat[ing] cake without frosting” should never be allowed (22).\nParaphrasing or summarizing the author’s ideas without using the author’s exact words? | Use a signal phrase and include a parenthetical citation with the page number: According to McGuffin and Cross, cake is one of those special foods that require an additive to be properly enjoyed, like frosting (22).\nUsing something from a source but substituting in some synonyms? | DON’T. This is plagiarism, even if you use a signal phrase and include a parenthetical citation.\n\nQuotations\n\n1. All quoted material should be enclosed in quotations marks unless set off from the rest of the text.\n\n2. Quoted material should be accurate word-for-word. If anything was changed, brackets or ellipsis marks should indicated where the changes/omissions took place.\n\n3. A clear signal phrase should alert your readers for each quotation and tell them why the quotation is there.\n\n4. A parenthetical citation should follow each quotation.\n\n5. Each quotation must be put in context.\n\nSummaries (Paraphrasing)\n\n1. Any summaries of the text should not include plagiarized wording.\n\n2. Summaries must be followed by parenthetical citations.\n\n3. A signal phrase should let your readers know where the summarized material begins as well as tell them why the summary is included in your paper.\n\nStatistics & Facts\n\n1. Any facts that are not common knowledge must have a parenthetical citation included in your paper.\n\n2. Use a signal phrase to help your reader understand why the facts are being cited, unless it is clear enough without one.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/avoiding-plagiarism/"
+  },
+  {
+   "n": 26,
+   "img": null,
+   "text": "Part 4: MLA/APA/CMS\n\nWhat is MLA, APA, and CMS?\n\nMLA stands for Modern Language Association. It is a style of formatting academic papers that is used mostly in the arts and humanities.\n\nAPA stands for American Psychological Association, the professional guild who first developed the guidelines of the style. APA is a style of formatting academic papers that is used mostly in the social sciences.\n\nCMS stands for the Chicago Manual of Style. It is a style of formatting written works that is most widely used in publishing.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/what-is-mla-apa-and-cms/"
+  },
+  {
+   "n": 27,
+   "img": null,
+   "text": "MLA Signal Phrases\n\nKeep things interesting for your readers by switching up the language and placement of your signal phrases.\n\nModel Phrases\n\nIn the words of professors Greer and Dewey, “…”\n\nAs sociology scholar Janice Kinsey has noted, “…”\n\nCreative Commons, an organization that helps internet users understand and create copyright for materials, reports that “…”\n\n“…,” writes Deidre Tyrell, “…”\n\n“…,” attorney Sanderson claims.\n\nKyles and Sanderson offer up a compelling point: “…”\n\nVerbs\n\nAcknowledges Adds Admits Agrees Argues Asserts Believes Claims Comments Compares Confirms Contends Declares Denies Disputes Emphasizes Endorses Grants Illustrates Implies Insists Notes Observes Points out Reasons Refutes Rejects Reports Responds Suggests Thinks Writes",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/mla-signal-phrases/"
+  },
+  {
+   "n": 28,
+   "img": null,
+   "text": "MLA Citation Examples\n\nIn-Text Citations\n\nIn-text citations in MLA style are sometimes called parenthetical citations. An in-text citation is used to let the reader of your work know that an outside source contributed to your writing of a particular phrase, idea, or argument. In-text citations need to be used following every direct quotation and paraphrase/summary that you write.\n\nIn-text citation for source with known author\n\nThese citations need to include the author’s last name and the page/paragraph number on which the information was found. If a signal phrase is used earlier in the sentence which includes the author’s name, the name does not need to be included in the citation.\n\nStephen Hawking describes the climate at Oxford while he was studying there as “very anti-work” (33).\n\nThe climate at Oxford during his studies is described as “very anti-work” (Hawking 33).\n\nIn-text citation for source with unknown author\n\nThese citations need to include the title or shortened title of the work and the page/paragraph number on which the information was found.\n\nWhile some suggest that transgender individuals should rely on law enforcement for protection it’s reported that “police often participate in the intimidation themselves rather than providing protection” (“Fighting Anti-Trans Violence” 2).\n\nIn-text citation for source with multiple authors\n\nThese citations need to include the authors’ last names and the page/paragraph number on which the information was found. If a signal phrase is used earlier in the sentence which includes the authors’ last names, the names do not need to be included in the citation. If the source has three or fewer authors, all the authors’ last names need to be listed in the citation.\n\nIshiguro, Garcia, and Schmidt suggest that more scientific research is needed before a conclusion between cause and effect can be drawn (198).\n\n“More scientific research needs to be completed before any conclusions about causation can be drawn” (Ishiguro, Garcia, and Schmidt 198).\n\nIf the source has more than three authors, only the first author’s last name needs to be listed in the citation, followed by the phrase ‘et al’.\n\nDe Walle et al. suggest that mainstream scientists and media organizations have ulterior motives when it comes to conducting such research (231).\n\nThe scientists involved in these studies have suggested that mainstream scientists and media organizations may have ulterior motives when it comes to conducting such research (De Walle et al. 231).\n\nWorks Cited Entries\n\nWorks cited entry for book/print source with known author\n\nLast name, First name. Title of Book. City of Publication: Publisher, Year of Publication. Medium of Publication.\n\nIp, Greg. The Little Book of Economics. Hoboken: John Wiley & Sons, Inc., 2010. Book.\n\nWorks cited entry for an article in a scholarly journal\n\nAuthor(s). “Title of Article.” Title of Journal Volume.Issue (Year): pages. Medium of publication.\n\nBelzer, Alisa. “From Heroic Victims To Competent Comrades: Views Of Adult Literacy Learners In The Research Literature.” Adult Education Quarterly. 65.3 (2015): 250-266. Web.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/mla-paper-review-sources/"
+  },
+  {
+   "n": 29,
+   "img": null,
+   "text": "Works cited entry for a webpage\n\nEditor, author, or compiler name (if available). “Page Title.” Name of Website. Name of publisher, date of resource creation (if available). Medium of publication. Date of access.\n\nRavenscraft, Eric. “How to Change Your Car’s Oil.” Lifehacker. Lifehacker, 1 August 2014. Web. 24 June 2016.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/mla-paper-review-sources/"
+  },
+  {
+   "n": 30,
+   "img": null,
+   "text": "APA Signal Phrases\n\nKeep things interesting for your readers by switching up the language and placement of your signal phrases.\n\nModel Phrases\n\nIn the words of Peterson (2012), “…”\n\nAs Johnson and Allen (2006) have noted, “…”\n\nEinstein and Yvanovich (1956), researchers in physics, pointed out that, “…”\n\n“…,” claimed Carter (1998).\n\n“…,” wrote Dietrich (2002), “…”\n\nLinguists McAllen et al. (2015) have compiled an impressive amount of data for this argument: “…”\n\nHarrison (2007) answered these criticisms with the following rebuttal: “…”\n\nVerbs\n\nAdmitted Agreed Argued Asserted Believed Claimed Compared Confirmed Contended Declared Denied Emphasized Insisted Noted Observed Pointed out Reasoned Refuted Rejected Reported Responded Suggested Thought Wrote",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/apa-signal-phrases/"
+  },
+  {
+   "n": 31,
+   "img": null,
+   "text": "APA Citation Examples\n\nIn-Text Citations\n\nAn in-text citation is used to let the reader of your work know that an outside source contributed to your writing of a particular phrase, idea, or argument. In-text citations need to be used following every direct quotation and paraphrase/summary that you write.\n\nIn-text citation for source with known author\n\nThese citations need to include the author’s last name, date that the information was published, and the page (p.) /paragraph (para.) number on which you found the information. If a signal phrase is used earlier in the sentence which includes the author’s name, the name does not need to be included in the citation.\n\nStephen Hawking (2013) describes the climate at Oxford while he was studying there as “very anti-work” (p. 33).\n\nThe climate at Oxford during his studies is described as “very anti-work” (Hawking, 2013, p. 33).\n\nIn-text citation for source with unknown author\n\nThese citations need to include the title or shortened title of the work in either the signal phrase or in the citation itself, the date when the information was published, and the page/paragraph number on which the information was found. Titles of books and reports are italicized or underlined; titles of articles, chapters, and web pages are in quotation marks.\n\nIn “Fighting Anti-Trans Violence” (2015), readers are told that while some suggest that transgender individuals should rely on law enforcement for protection, “police often participate in the intimidation themselves rather than providing protection” (para. 2).\n\nWhile some suggest that transgender individuals should rely on law enforcement for protection it’s reported that “police often participate in the intimidation themselves rather than providing protection” (“Fighting Anti-Trans Violence”, 2015, para. 2).\n\nIn-text citation for source with multiple authors\n\nThese citations need to include the authors’ last names, the date when the information was published, and the page/paragraph number on which the information was found. If a signal phrase is used earlier in the sentence which includes the authors’ last names, the names do not need to be included in the citation. If the source has two authors, both authors’ last names need to be listed in the citation.\n\nResearch by Ishiguro and Garcia (2009), suggest that more scientific study is needed before a conclusion between cause and effect can be drawn (p. 198).\n\n“More scientific research needs to be completed before any conclusions about causation can be drawn” (Ishiguro & Garcia, 2009, p. 198).\n\nIf the source has three – five authors, all the authors’ last names need to be used in either a signal phrase or in the citation the first time the source is cited. After the first citation, only the first author’s last name followed by “et al.” should be used.\n\nDe Walle, Schmidt, and Lisowski (2010) assert that mainstream scientists and media organizations have ulterior motives when it comes to conducting such research (p. 231).\n\nThe scientists involved in these studies have suggested that mainstream scientists and media organizations may have ulterior motives when it comes to conducting such research (De Walle, Schmidt, & Lisowski, 2010, p. 231).\n\nHowever, De Walle et al. (2010) could not provide adequate evidence for this assertion (p. 233).\n\nHowever, adequate evidence for this assertion could not be provided (De Walle et al., 2010 p. 233).\n\nIf the source has six or more authors, you only need to use the first author’s last name in either a signal phrase or in the citation.\n\nWillig et al. (1998) were the first group of researchers to take the issue seriously and perform in-depth research to identify potential negative effects of such events (p. 52).\n\nThe first group of researchers to take the issue seriously and perform in-depth research to identify potential negative effects of such events found some disturbing trends (Willig et al., 1998, p. 52).",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/apa-citation-examples/"
+  },
+  {
+   "n": 32,
+   "img": null,
+   "text": "Works Cited Entries\n\nWorks cited entry for book/print source with known author\n\nAuthor, A. A. (Year of publication). Title of work: Capital letter also for subtitle. Location: Publisher.\n\nIp, G. (2010). The little book of economics. Hoboken: John Wiley & Sons, Inc.\n\nWorks cited entry for an article in a scholarly journal\n\nAuthor, A. A., & Author, B. B. (Date of publication). Title of article.Title of Journal, volume number, page range. doi: 0000000/000000000000 or http://dx.doi.org/10.0000/0000\n\nBelzer, A., & Shapka J. (2015). From heroic victims to competent comrades: Views of adult literacy learners in the research literature. Adult Education Quarterly, 65.3, 250-266. Doi: 10.1177/0741713615580015\n\nWorks cited entry for a webpage\n\nAuthor, A. A., & Author, B. B. (Date of publication). Title of document. Retrieved from http://Web address\n\nRavenscraft, E. (2014, August 1). How to change your car’s oil. Retrieved from http://lifehacker.com/how-to-change-your-cars-oil-1598482301",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/apa-citation-examples/"
+  },
+  {
+   "n": 33,
+   "img": null,
+   "text": "CMS Signal Phrases\n\nKeep things interesting for your readers by switching up the language and placement of your signal phrases.\n\nModel Phrases\n\nIn the words of geneticist Gregor Mendel, “…”1\n\nAs Derek Terrence Crab has argued, “…”2\n\nIn a letter to his brother, a Freedom Rider who witnessed the riots wrote that “…”3\n\n“…,” claims Benjamin Disraeli.4\n\n“…,” writes Albert Camus, “…”5\n\nMary Shelly offers an intriguing interpretation: “…”6\n\nVerbs\n\nAdmits Agrees Argues Asserts Believes Claims Compares Confirms Contends Declares Denies Emphasizes Insists Notes Observes Points out Reasons Refutes Rejects Reports Responds Suggests Thinks Writes",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/cms-signal-phrases/"
+  },
+  {
+   "n": 34,
+   "img": null,
+   "text": "Part 5: Basic Grammar\n\nIntroducing... Subordinate Clauses!\n\nThere are three different kinds of subordinate clauses: adverb clauses, adjective clauses, and noun clauses. Each of these clauses are introduced by certain words. These words are listed below.\n\nIntroducing Adverb Clauses\n\nAfter\n\nAlthough\n\nAs\n\nAs if\n\nBecause\n\nBefore\n\nEven\n\nThough\n\nIf\n\nIn order that\n\nSince\n\nSo that\n\nThan\n\nThat\n\nThough\n\nUnless\n\nUntil\n\nWhen\n\nWhere\n\nWhether\n\nWhile\n\nThese are all subordinating conjunctions.\n\nIntroducing Adjective Clauses\n\nThat\n\nWhich\n\nWho\n\nWhom\n\nWhose\n\nThese are all relative pronouns.\n\nWhen\n\nWhere\n\nWhy\n\nThese are all relative adverbs.\n\nIntroducing Noun Clauses\n\nThat\n\nWhich\n\nWho\n\nWhom\n\nWhose These are all relative pronouns. What\n\nWhatever\n\nWhichever\n\nWhoever\n\nWhomever\n\nThese are all other pronouns. <\n\nHow\n\nIf\n\nWhen\n\nWhenever\n\nWhere\n\nWherever\n\nWhether\n\nWhy\n\nThese are all other subordinating words.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/introducingsubordinate-clauses/"
+  },
+  {
+   "n": 35,
+   "img": null,
+   "text": "Part 6: Grammatical Sentences\n\nSubject-Verb Agreement\n\nPresent Tense Forms of want and relax\n\n(blank) | Singular Pronoun | Verb Form | Plural Pronoun | Verb Form\nFirst Person | I | want | We | want\nSecond Person | You | want | You | want\nThird Person | He/she/it | wants | They | want\n\n(blank) | Singular Pronoun | Verb Form | Plural Pronoun | Verb Form\nFirst Person | I | relax | We | relax\nSecond Person | You | relax | You | relax\nThird Person | He/she/it | relaxes | They | relax\n\nExamples: I want to eat an ice cream. They relax visibly.\n\nPresent Tense Forms of have\n\n(blank) | Singular Pronoun | Verb Form | Plural Pronoun | Verb Form\nFirst Person | I | have | We | have\nSecond Person | You | have | You | have\nThird Person | He/she/it | has | They | have\n\nExamples: You have my full attention. It has very bad breath!\n\nPresent Tense Forms of do/don’t\n\n(blank) | Singular Pronoun | Verb Form | Plural Pronoun | Verb Form\nFirst Person | I | do/don’t | We | do/don’t\nSecond Person | You | do/don’t | You | do/don’t\nThird Person | He/she/it | does/doesn’t | They | do/don’t\n\nExamples: She doesn’t like to wear dresses. We do our own homework.\n\nPresent Tense Forms of be\n\n(blank) | Singular Pronoun | Verb Form | Plural Pronoun | Verb Form\nFirst Person | I | am/was | We | are/were\nSecond Person | You | are/were | You | are/were\nThird Person | He/she/it | is/was | They | are/were\n\nExamples: We are learning so much today! I was lost before!",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/subject-verb-agreement/"
+  },
+  {
+   "n": 36,
+   "img": null,
+   "text": "Should You Use –s (or –es) for a Present-Tense Verb?\n\nExamples\n\nVerb’s subject is he, she, it, or one: He loves going to watch musical theater.\n\nVerb’s subject is a singular noun: A parent wants the best for their child.\n\nVerb’s subject a singular indefinite pronoun: Everybody swims in the lake during the summer.\n\nImage Description\n\nIs the verb’s subject he, she, it, or one? If yes, Time to use –s! If no, Is the subject a singular noun? If yes, Time to use –s! If no, Is the subject a singular indefinite pronoun? If yes, Time to use –s! If no, Stick with the base form of the verb. Return to image.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/should-you-use-s-or-es-for-a-present-tense-verb/"
+  },
+  {
+   "n": 37,
+   "img": null,
+   "text": "Is Your Sentence a Fragment?\n\nExamples\n\nNo Verb: A movie with pointless twists. VS. The movie has pointless twists.\n\nNo subject: For not doing her own homework, Missy was expelled. VS. Missy was expelled for not doing her own homework.\n\nBeginning with Subordinate Clause: Because the band didn’t know the street address, the party was impossible to find. VS. The band couldn’t find the party because no one knew the address.\n\nImage Description\n\nIs there a verb? If no, fragment alert! If yes, Is there a subject? If no, fragment alert! If yes, Does your word group begin with because or when (a subordinate clause)? If yes, fragment alert! If no, Congratulations! Your sentence is not a fragment. Return to image.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/is-your-sentence-a-fragment/"
+  },
+  {
+   "n": 38,
+   "img": null,
+   "text": "Is Your Sentence a Run-On?\n\nExamples\n\nRun-On Sentence: We’ve learned so much about grammar already how am I going to remember it all?\n\nFix with a comma and conjunctions: We’ve learned so much about grammar already, and I’m worried about how I’m going to remember it all.\n\nFix with a semicolon: We’ve learned so much about grammar already; how am I going to remember it all?\n\nImage Description\n\nDoes your sentence contain more than one independent clause? If no, you’re good! If yes, Are the clauses joined with a comma and a coordinating conjunction? If yes, you’re good! If no, Are the clauses joined by a semicolon? If yes, you’re good! If no, Revise it quick! You have a run-on sentence. Return to image.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/is-your-sentence-a-run-on/"
+  },
+  {
+   "n": 39,
+   "img": null,
+   "text": "Does Your Sentence Have a Dangling Modifier?\n\nExamples\n\nSentence with dangling modifier | Correct sentence\nHaving finished setting up the tables, the party started. | Having finished setting up the tables, the seniors could finally start the party.\nWithout knowing the street address, it was impossible to find the party. | Because the band didn’t know the street address, the party was impossible to find.\nTo improve his results, the placement test was taken again. | Jake improved his results by taking the placement test again.\n\nImage Description\n\nDoes your opener suggest an action without naming the actor? If no, you’re good. If yes, Does the subject of your sentence identify the actor? If yes, you’re good. If no, Revise it quick! Your sentence has a dangling modifier. Return to image.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/does-your-sentence-have-a-dangling-modifier/"
+  },
+  {
+   "n": 40,
+   "img": null,
+   "text": "Part 7: Multilingual Writers and ESL Challenges\n\nVerb Forms: The Basics\n\n(blank) | Regular Verb – Relax | Irregular Verb – Sing | Irregular Verb – Be\nBase Form | Relax | Sing | Be\nPast Tense | Relaxed | Sang | Was, were\nPast Participle | Relaxed | Sung | Been\nPresent Participle | Relaxing | Singing | Being\n-s Form | Relaxes | Sings | Is",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/verb-forms-the-basics/"
+  },
+  {
+   "n": 41,
+   "img": null,
+   "text": "Verb Tenses: Active Voice\n\nSimple Tenses\n\nSimple Present\n\nGeneral facts, states of being, scheduled events in the future, and repeated actions = base form or –s form\n\nExamples\n\n• Teachers often grade late into the night.\n\n• Water becomes ice at 32 degrees Fahrenheit.\n\n• Celebrities donate to hundreds of charities every year.\n\n• The plane departs tonight at 9:00 p.m.\n\nSimple Past\n\nCompleted actions from the past that occurred at a specific time or facts/states of being that occurred in the past = base form + -ed/-d/irregular form\n\nExamples\n\n• Their neighbors worked together to rebuild the house.\n\n• He drove across country to prove a point.\n\n• When she was young, my sister played with me all the time.\n\nSimple Future\n\nFuture actions, predictions, or promises = will + base form\n\nExamples\n\n• I will eat in a few minutes.\n\n• The rain will stop any second now.\n\nSimple Progressive Forms\n\nPresent Progressive\n\nActions that are happening right now, but not happening forever or future actions = am, is, are + present participle\n\nExamples\n\n• The teachers are meeting in the boardroom. Josie is meeting the principal.\n\n• We are baking cookies tomorrow.\n\nPast Progressive\n\nActions that happened at a specific time in the past or past plans that didn’t happen = was, were/was going to, were going to + present participle\n\nExamples\n\n• They were sailing when the hurricane hit.\n\n• I was going to fly out tonight, but couldn’t get a ticket.\n\nPerfect Tenses\n\nPresent Perfect\n\nRepetitive or constant actions that began in the past but are still happening or actions that happened at an unspecified time in the past = has, have + past participle\n\nExamples\n\n• I have loved dogs since I was a child.\n\n• Alex has lived in the UK for over a year.\n\n• Stephanie has bought three cars in three years.\n\nPast Perfect\n\nActions that occurred/began before something else in the past = had + past participle\n\nExample\n\n• He had just choked when the ambulance drove by.\n\nPerfect Progressive Forms\n\nPresent Perfect Progressive\n\nContinuous actions that began in the past but are still occurring = has, have + been + past participle\n\nExample\n\n• Ygritte has been trying to learn knitting for years.\n\nPast Perfect Progressive\n\nActions that began and continued in the past until some other action in the past occurred = had + been + present participle\n\nExample\n\n• By the time I moved to Klamath Falls, I had been writing for ten years.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/verb-tenses-active-voice/"
+  },
+  {
+   "n": 42,
+   "img": null,
+   "text": "Verb Tenses: Passive Voice\n\nSimple Tenses\n\nSimple Present\n\nGeneral facts or habitual repetitive actions = am, is, are + past participle\n\nExamples\n\n• Lunch is served at noon.\n\n• The locks are checked every night.\n\nSimple Past\n\nCompleted past actions = was, were + past participle\n\nExample\n\n• She was rewarded for her information.\n\nSimple Future\n\nFuture promises, predictions, or actions = will be + past participle\n\nExample\n\n• I will be there on Saturday.\n\nSimple Progressive\n\nPresent Progressive\n\nFuture actions (paired with go, leave, move, etc.) or actions that are currently in progress = am, is, are + being + past participle\n\nExamples\n\n• The votes are being counted by impartial volunteers.\n\n• Joe is being crowned king of the dance.\n\nPast Progressive\n\nActions that were in progress at a specific time past = was, were + being + past participle\n\nExample\n\n• They thought they were being careful.\n\nPerfect Tenses\n\nPresent Perfect\n\nActions that happened at an unspecified time in the past or that begin in the past but are still currently occurring = has, have + been + past participle\n\nExamples\n\n• The boat has been delayed because of the hurricane in the Atlantic.\n\n• Tests have been proctored by teachers for many years.\n\nPast Perfect\n\nActions that began or occurred before something else in the past = had + been + past participle\n\nExample\n\n• She had been searching for clues for hours before bedtime.\n\nNOTE: Future progressive, future perfect, & perfect progressive are not used in passive voice.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/verb-tenses-passive-voice/"
+  },
+  {
+   "n": 43,
+   "img": null,
+   "text": "The Meaning of Modals\n\ncan\n\nGeneral ability in the present to do something, or an informal request or permission granted.\n\nExamples\n\n• I can write a grammar book. George can sing better than his brother.\n\n• Can I have the last cookie? Megan can use my book.\n\ncould\n\nGeneral ability in the past to do something, or an informal request or permission granted.\n\nExamples\n\n• Lester could play the piano when he was five.\n\n• Could you pass the salt?\n\nmay\n\nA formal request or permission granted, or a possibility, something that could or could not happen.\n\nExamples\n\n• May I go to the bathroom? Students may use a calculator on the test.\n\n• I may go see the movie tonight, or I may wake up early tomorrow to see it.\n\nmight\n\nA possibility, something that could or could not happen. Usually stronger possibility than may.\n\nExample\n\n• The library might allow students to bring in food.\n\nmust\n\nSomething that is a necessity either in the present or the future, a strong possibility, or a near certainty in the present or past.\n\nExamples\n\n• For the best result, you must mix the batter for five minutes.\n\n• Andrew must be late.\n\n• You must have left the tickets in the car.\n\nshould\n\nSuggestions or advice, obligations or duties, or expectations.\n\nExamples\n\n• Everyone should drink water every day.\n\n• The teacher should protect your personal information.\n\n• Your food should arrive soon.\n\nwill\n\nA certainty, request, or promise.\n\nExamples\n\n• If you don’t go to sleep now, you will regret it tomorrow.\n\n• Will you go to Miranda’s party with me?\n\n• Jamie will plan the wedding.\n\nwould\n\nPolite requests or repeated actions in the past.\n\nExamples\n\n• Would you help me finish this pie? I would like some milk.\n\n• Whenever Elias needed help with writing, he would visit his professor.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/the-meaning-of-modals/"
+  },
+  {
+   "n": 44,
+   "img": null,
+   "text": "Nouns\n\nCommon\n\nCommon nouns are words that name general persons, places, or things, and they begin with lowercase letters.\n\nExamples\n\nschool, ignorance, sunshine, teacher, city\n\nProper\n\nProper nouns are words that name specific persons, places, or things, and they being with capital letters.\n\nExamples\n\nMazama High School, Robin, Japan, President Obama, Lincoln Memorial, Enlightenment\n\nCount\n\nCount nouns are common nouns that name general persons, places, or things that can be counted, either singularly or plural.\n\nExamples\n\nboy, boys OR town, towns OR pigeon, pigeons OR religion, religions\n\nNon-count\n\nNon-count nouns are common nouns that name things or ideas that can’t be counted or made plural.\n\nExamples\n\ngold, rain, gravel, goodness, ignorance, air\n\nSingular\n\nSingular nouns are any nouns that represent only one person, place, or thing.\n\nExamples\n\npurse, county, man, failure, Amazon River, Albatross Island\n\nPlural\n\nPlural nouns are count nouns that represent several persons, places, or things.\n\nExamples\n\npurses, counties, men, Cascade Mountains, Canary Islands\n\nSpecific (Definite)\n\nSpecific (or definite) nouns are words that name people, places, or things that can be identified within a group of the same type.\n\nExamples\n\n• The students in Professor Alan’s class are very bright.\n\n• The train carrying the President was an hour early.\n\n• The books in the car were damaged.\n\nGeneral (Indefinite)\n\nGeneral (or indefinite) nouns are words that name categories of people, places, or things, and are often plural.\n\nExamples\n\n• Teachers should grade.\n\n• Plays help people connect.\n\n• The subway has made commuting between libraries easy.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/nouns/"
+  },
+  {
+   "n": 45,
+   "img": null,
+   "text": "Articles for Common Nouns\n\nUse the if a reader could identify the noun specifically.\n\nExamples\n\n• Please turn off the lights. We’re not going to the museum tomorrow. (Count)\n\n• The food throughout Korea is excellent (Non-count)\n\nUse a/an if the noun refers to a single item that is not specific. Never use a/an with plural or non-count nouns.\n\nExample\n\n• Bring an eraser to class. You’ll be using a pencil to write an essay today. (Count)\n\nUse a quantifier such as enough, many, some, etc. if the noun represents and unspecified amount and that amount is more than one but not all.\n\nExamples\n\n• Amanda showed us some souvenirs of her trip to New Orleans. Many birds go there in the summer. (Count)\n\n• We didn’t get enough snow this winter.\n\nUse no article if the noun represents all items in a category or the category in general.\n\nExamples\n\n• Teachers can attend the game for free. Actors must report backstage by 5:00 p.m. (Count)\n\n• Gold is a natural resource.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/articles-for-common-nouns/"
+  },
+  {
+   "n": 46,
+   "img": null,
+   "text": "Non-count Nouns\n\nFood\n\nBeef Bread Butter Candy Cereal Cheese Cream Meat Milk Pasta Rice Salt Sugar Water Wine\n\nNonfood\n\nAir Cement Coal Dirt Gasoline Gold Paper Petroleum Plastic Rain Silver Snow Soap Steel Wood Wool\n\nAbstract\n\nAdvice Anger Beauty Confidence Courage Employment Fun Happiness Health Honesty Information Intelligence Knowledge Love Poverty Satisfaction Wealth\n\nOther\n\nBiology Clothing Equipment Furniture Homework Jewelry Luggage Machinery Mail Money News Poetry Pollution Research Scenery Traffic Transportation Violence Weather Work",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/non-count-nouns/"
+  },
+  {
+   "n": 47,
+   "img": null,
+   "text": "Geography and ‘The’\n\nWith geographic nouns, sometimes you use ‘the’ and sometimes you don’t. Confusing, right? No longer:\n\nDon’t Use ‘The’\n\nSingle Mountains or Islands\n\nExamples\n\nMount Hood, Madagascar\n\nMost Countries and Continents\n\nExamples\n\nFrance, Algeria, North Korea, Australia, Antarctica\n\nStreets, Squares, and Parks\n\nExamples\n\nLinden Street, Madison Square, Yosemite National Park\n\nBays, Single Lakes\n\nExamples\n\nHonolulu Bay, Lake Michigan\n\nCities, States, and Counties\n\nExamples\n\nReno, Florida, Howard County\n\nUse ‘The’\n\nGroups of Islands\n\nExample\n\nthe British Isles\n\nCanals and Rivers\n\nExamples\n\nthe Suez Canal, the Mississippi\n\nPeninsulas\n\nExamples\n\nthe Arabian Peninsula, the Iberian Peninsula\n\nCountry Names with of phrase\n\nExamples\n\nthe Democratic Republic of Congo, the Republic of South Korea\n\nMountain Ranges\n\nExamples\n\nthe Cascades, the Andes\n\nOceans, Seas, and Gulfs\n\nExamples\n\nthe Atlantic Ocean, the Mediterranean Sea, the Gulf of Mexico\n\nLarge Regions and Deserts\n\nExamples\n\nthe West Coast, the Gobi",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/geography-and-the/"
+  },
+  {
+   "n": 48,
+   "img": null,
+   "text": "How to Order Cumulative Adjectives\n\n1. Article (or other Noun Marker) – a, an, the, her, this, my Joe’s, two, many, some\n\n2. Evaluative Word – repulsive, lazy, gross, beautiful, magical\n\n3. Size – miniscule, small, large, gargantuan\n\n4. Length/Shape – short, oval, long, diamond\n\n5. Age – new, young, old, ancient\n\n6. Color – orange, cerulean, red\n\n7. Nationality – German, Chilean, Korean\n\n8. Material – pewter, wood, silk, granite\n\n9. Noun/Adjective – safe (as in safe room), mobile (as in mobile home)\n\nExample\n\n• My collection includes ten large new figurines.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/how-to-order-cumulative-adjectives/"
+  },
+  {
+   "n": 49,
+   "img": null,
+   "text": "Three Magic Words: At, On, and In\n\nThese three words can help you show either time or place.\n\nTime\n\nAt 12:45, at dusk, at sunrise\n\nOn Friday, on our anniversary\n\nIn the evening, in June, in 1990, tested in forty minutes\n\nPlace\n\nAt the library, standing at the edge, walking at the signal, yelling ‘Surprise!’ at Sophie\n\nOn the fridge, the building on Sixth Street, on the stage\n\nIn the book, in Seattle, in my bedroom",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/three-magic-words-at-on-and-in/"
+  },
+  {
+   "n": 50,
+   "img": null,
+   "text": "Combo Time! – Adjectives & Prepositions\n\nAccustomed to Addicted to Afraid of Angry with Ashamed of Aware of Committed to Concerned about Concerned with Connected to Covered with Dedicated to Devoted to Different from Engaged in Engaged to Excited about Familiar with Full of Guilty of Interested in Involved in Involved with Known as Known for Made of Made from Married to Opposed to Preferable to Proud of Responsible for Satisfied with Scared of Similar to Tired of Worried about",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/combo-time-adjectives-prepositions/"
+  },
+  {
+   "n": 51,
+   "img": null,
+   "text": "Combo Time! – Verbs & Prepositions\n\nAgree with Apply to Approve of Arrive at Arrive in Ask for Believe in Belong to Care about Care for Compare to Compare with Concentrate on Consist of Count on Decide on Depend on Differ from Disagree with Dream about Dream of Feel like Forget about Happen to Hope for Insist on Listen to Participate in Rely on Reply to Respond to Result in Search for Speak to Speak with Stare at Succeed at Succeed in Take advantage of Take care of Think about Think of Wait for Wait on",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/combo-time-verbs-prepositions/"
+  },
+  {
+   "n": 52,
+   "img": null,
+   "text": "Part 8: Revising\n\nChecklist: Revision\n\n• The draft addresses a question or issue that readers will care about.\n\n• The draft is written at the audience’s level, accounting for their level of knowledge and attitudes.\n\n• The thesis is clear and placed at or near the beginning of the paper.\n\n• All ideas within the draft relate to the main thesis.\n\n• There are plenty of organizational cues (topic sentences, headings, etc.) to help guide the readers through the paper.\n\n• Ideas are presented in an order that makes sense.\n\n• Paragraphs are long enough to cover the topic, but short enough to keep it interesting.\n\n• The evidence used is relevant and persuasive.\n\n• All ideas are fully developed.\n\n• Any unnecessary material has been deleted.\n\n• The point of view is appropriate both for the draft’s purpose and the intended audience.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/checklist-revision/"
+  },
+  {
+   "n": 53,
+   "img": null,
+   "text": "How to: Be a Constructive Peer Reviewer\n\n• You aren’t casting judgment on a work, you’re coaching the writer. Remember to include the writer in the process, helping them find the draft’s strengths and weaknesses rather than telling them what they are or are not doing wrong.\n\n• Check with the writer to make sure you’re understanding the main ideas of the work.\n\n• Give specific compliments as well as specific criticism; reviewing isn’t just about one or the other.\n\n• If you find a passage confusing, ask the writer for clarification.\n\n• Always express an interest in reading the next draft.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/aboutwriting/chapter/how-to-be-a-constructive-peer-reviewer/"
   }
+ ],
+ "stats": {
+  "pages": 53,
+  "words": 9803
+ }
 }

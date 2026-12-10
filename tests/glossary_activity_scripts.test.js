@@ -19,8 +19,8 @@
 //       as the question-mark-in-a-box glyph Aaron reported.
 //
 // These tests exercise the real helpers and the real mounted components.
-import { describe, it, expect, beforeAll, afterEach } from 'vitest';
-import { loadGames, mountGame, utils } from './helpers/games_live_harness.js';
+import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
+import { act, loadGames, mountGame, utils } from './helpers/games_live_harness.js';
 
 let U;
 const cleanups = [];
@@ -116,8 +116,8 @@ describe('G4 emoji are decoration, never scrambleable characters', () => {
       data: [{ term: WAVE + ' Erosion', def: 'Wearing away of rock' }],
       onClose: () => {}, playSound: () => {}, onScoreUpdate: () => {}, onGameComplete: () => {}
     });
-    const tiles = [...container.querySelectorAll('div')]
-      .filter(el => /w-12 h-12/.test(el.className));
+    // e35c2905db: scramble tiles are tap-to-add buttons marked data-scramble-tile.
+    const tiles = [...container.querySelectorAll('[data-scramble-tile="true"]')];
     expect(tiles.length).toBe('Erosion'.length);
     for (const tile of tiles) {
       expect(tile.textContent).not.toContain(WAVE);
@@ -245,8 +245,20 @@ describe('G1 the activities that pass terms through untouched really do', () => 
   });
 
   it('Memory shows Arabic terms verbatim', () => {
-    const { container } = mount('MemoryGame', props(LISTS.arabic));
-    expect(container.textContent).toContain(LISTS.arabic[0].term);
+    // 1f75aef80a: a face-down card no longer renders its content, so turn every card
+    // over (two at a time, letting a mismatch flip back) and read what each one shows.
+    vi.useFakeTimers();
+    try {
+      const { container } = mount('MemoryGame', props(LISTS.arabic));
+      const cards = () => [...container.querySelectorAll('[data-help-key="memory_card_item"]')];
+      const shown = [];
+      for (let i = 0; i < cards().length; i++) {
+        act(() => { cards()[i].click(); });
+        shown.push(cards()[i].textContent);
+        if (i % 2 === 1) act(() => { vi.advanceTimersByTime(5000); });
+      }
+      expect(shown.join(' ')).toContain(LISTS.arabic[0].term);
+    } finally { vi.useRealTimers(); }
   });
 
   it('Matching shows Chinese terms verbatim', () => {
@@ -256,13 +268,13 @@ describe('G1 the activities that pass terms through untouched really do', () => 
 
   it('Word Scramble runs on a Russian list', () => {
     const { container } = mount('WordScrambleGame', props(LISTS.russian));
-    const tiles = [...container.querySelectorAll('div')].filter(el => /w-12 h-12/.test(el.className));
+    const tiles = [...container.querySelectorAll('[data-scramble-tile="true"]')];
     expect(tiles.length).toBeGreaterThan(2);
   });
 
   it('Word Scramble runs on a Vietnamese list with diacritics intact', () => {
     const { container } = mount('WordScrambleGame', props(LISTS.vietnameseReal));
-    const tiles = [...container.querySelectorAll('div')].filter(el => /w-12 h-12/.test(el.className));
+    const tiles = [...container.querySelectorAll('[data-scramble-tile="true"]')];
     expect(tiles.length).toBeGreaterThan(2);
     // Every tile holds exactly one printed character.
     for (const tile of tiles) {

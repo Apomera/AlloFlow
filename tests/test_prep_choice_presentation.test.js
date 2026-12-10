@@ -83,6 +83,8 @@ describe('testPrepPresentItem', () => {
       'all of the above': [item({ choices: ['x', 'y', 'z', 'All of the above'] }), 'seed'],
       'roman numerals': [item({ choices: ['I only', 'II only', 'I and II', 'I, II, and III'] }), 'seed'],
       'both a and b': [item({ choices: ['x', 'y', 'Both x and y', 'z'] }), 'seed'],
+      'both of the above': [item({ choices: ['x', 'y', 'Both of the above', 'z'] }), 'seed'],
+      'both names listed choices': [item({ choices: ['friday only', 'both friday and museum', 'both museum and washington', 'friday, museum, and washington'] }), 'seed'],
       'letter in rationale': [item({ rationale: 'Choice B confuses the two.' }), 'seed'],
       'letter in choice rationale': [item({ choiceRationales: ['a', 'Option (C) is the definition.', 'c', 'd'] }), 'seed'],
       'two choices': [item({ choices: ['true', 'false'], choiceRationales: ['a', 'b'], answerIndex: 0 }), 'seed'],
@@ -100,6 +102,14 @@ describe('testPrepPresentItem', () => {
   it('does not lock ordinary prose that merely contains a capital letter word', () => {
     expect(Hub.choiceOrderLocked(item({ choices: ['A vitamin', 'B cells', 'C. elegans', 'D. melanogaster'] }))).toBe(false);
     expect(Hub.choiceOrderLocked(item({ rationale: 'A buffer resists pH change.' }))).toBe(false);
+  });
+
+  it('does not lock prose that says "both X and Y" without naming other choices', () => {
+    // ap-usg-u2-407 / ap-usg-u4-456 wording: ordinary prose, not a reference to other options.
+    expect(Hub.choiceOrderLocked(item({ choices: ['Nominees must win approval from both House and Senate.', 'beta', 'gamma', 'delta'] }))).toBe(false);
+    expect(Hub.choiceOrderLocked(item({ choices: ['Congress cuts taxes; the Fed lowers rates.', 'Both Congress and the Fed end unemployment insurance.', 'gamma', 'delta'] }))).toBe(false);
+    // Mid-sentence "both" stays prose even when its terms begin other choices.
+    expect(Hub.choiceOrderLocked(item({ choices: ['Lower prices expand both consumer surplus and total surplus', 'Consumer surplus shrinks', 'Total surplus is unchanged', 'delta'] }))).toBe(false);
   });
 
   it('maps a display index back to the stored index and passes through unknown values', () => {

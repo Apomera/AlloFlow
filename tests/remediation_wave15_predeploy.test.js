@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import zlib from 'node:zlib';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -72,7 +73,7 @@ describe('Wave 15 P0-1 & P0-2: Remote MCP canary schema parity and Stage 7 subst
     expect(files.filter((f) => f.endsWith('.ttf'))).toHaveLength(16);
     expect(files).toContain('THIRD_PARTY_NOTICES.md');
 
-    for (const mirrorBase of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+    for (const mirrorBase of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
       const mirrorDir = resolve(ROOT, mirrorBase, 'vendor/fonts/substitutes');
       for (const f of files) {
         const mirrorPath = join(mirrorDir, f);

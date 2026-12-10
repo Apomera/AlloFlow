@@ -242,6 +242,111 @@ describe('bookPlainText / attributionLine', () => {
     expect(range.text).toContain('The second chapter starts here.');
     expect(range.text).not.toContain('A note before the book.');
   });
+  it('lists long chapter headings in the chapter menu, shortened, but not long prose', () => {
+    const pages = [
+      { text: 'CHAPTER I. The Mississippi is Well worth Reading about.--It is Remarkable.--Instead of Widening towards its Mouth, it grows Narrower.\nText.' },
+      { text: 'Part One: Declaration of the Rights of Man and of Citizens, by the National Assembly of France\nText.' },
+      { text: 'Chapter 2 of this book explains how the river changed the towns along its banks over two hundred years of trade.\nText.' },
+      { text: 'Section II. has made clear the relations of the Communists to the existing working-class parties, such as the Chartists.\nText.' },
+    ];
+    const sections = RL._detectReadingSections('Long Book', pages);
+    expect(sections.map((s) => [s.title, s.start, s.end])).toEqual([
+      ['CHAPTER I. The Mississippi is Well worth Reading about.', 0, 0],
+      ['Part One: Declaration of the Rights of Man and of Citizens, by the National…', 1, 3],
+    ]);
+  });
+  it('does not end a shortened chapter heading at "MR."', () => {
+    const pages = [
+      { text: 'CHAPTER XI -- TREATS OF MR. FANG THE POLICE MAGISTRATE; AND FURNISHES A SLIGHT SPECIMEN OF HIS MODE OF ADMINISTERING JUSTICE\nText.' },
+      { text: 'CHAPTER XIV -- COMPRISING FURTHER PARTICULARS OF OLIVER’S STAY AT MR. BROWNLOW’S, WITH THE REMARKABLE PREDICTION WHICH ONE MR. GRIMWIG UTTERED CONCERNING HIM\nText.' },
+    ];
+    const titles = RL._detectReadingSections('Oliver', pages).map((s) => s.title);
+    expect(titles[0]).toBe('CHAPTER XI -- TREATS OF MR. FANG THE POLICE MAGISTRATE');
+    expect(titles[1]).not.toMatch(/MR[.…]*$/);
+    expect(titles[1]).toMatch(/^CHAPTER XIV -- COMPRISING FURTHER PARTICULARS OF OLIVER’S STAY.*…$/);
+  });
+  it('names contents pages "Contents", not after the first chapter they list', () => {
+    const list = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => 'CHAPTER ' + ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][from - 1 + i] + '. Title ' + (from + i)).join('\n');
+    const pages = [
+      { text: 'A Book\nBy Someone' },
+      { text: list(1, 4) },
+      { text: list(5, 8) },
+      { text: 'PREFACE\nWords.' },
+      ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ text: 'CHAPTER ' + n + '\nThe Road Home\nStory text.' })),
+    ];
+    const titles = RL._detectReadingSections('Book', pages).map((s) => [s.title, s.start, s.end]);
+    expect(titles.slice(0, 4)).toEqual([['Opening material', 0, 0], ['Contents', 1, 2], ['PREFACE', 3, 3], ['CHAPTER 1. The Road Home', 4, 4]]);
+  });
+  it('names a contents page that runs into chapter 1 after that chapter', () => {
+    const pages = [
+      { text: 'CONTENTS\nCHAPTER I.--The Cyclone.\nCHAPTER II.--The Council.\nCHAPTER III.--How Dorothy Saved the Scarecrow.\nCHAPTER IV.--The Road.\nChapter I.\nThe Cyclone.' },
+      { text: 'Dorothy lived in the midst of the great Kansas prairies.' },
+      { text: 'Chapter II.\nThe Council with the Munchkins\nShe was awakened by a shock.' },
+    ];
+    expect(RL._detectReadingSections('Oz', pages).map((s) => [s.title, s.start, s.end])).toEqual([['Chapter I. The Cyclone.', 0, 1], ['Chapter II. The Council with the Munchkins', 2, 2]]);
+  });
+  it('does not take a table row or a lettered item ("Part c") for a chapter heading', () => {
+    const prose = 'This recognition records the property tax levy and what happens when the city collects it over the year that follows.';
+    const rows = Array.from({ length: 12 }, (_, i) => 'Cash | + $' + (i + 1) + 'MM').join('\n');
+    const pages = [
+      { text: 'Chapter 4: Accrual Accounting\n' + prose },
+      { text: rows + '\nPart c\nProperty Tax Receivable | – $15MM\n' + prose },
+      { text: 'Part c. Property Tax | – $15MM\n' + prose },
+      { text: 'Chapter 5: Cost Analysis\n' + prose },
+    ];
+    expect(RL._detectReadingSections('Finance', pages).map((s) => [s.title, s.start, s.end])).toEqual([['Chapter 4: Accrual Accounting', 0, 2], ['Chapter 5: Cost Analysis', 3, 3]]);
+  });
+  it('keeps a preface that lists the chapters twice as a list, not a chapter', () => {
+    const list = 'Chapter 1 Welcome\nChapter 2 Choice\nChapter 3 Demand\nChapter 4 Labor\n';
+    const pages = [
+      { text: 'Preface\nThis book is designed for a two-semester course.' },
+      { text: list + 'Appendix A Mathematics\n' + list + 'Appendix A Mathematics\nAppendix B Curves' },
+      { text: 'Chapter 1. Welcome to Economics!\nEconomics is the study of choices.' },
+    ];
+    expect(RL._detectReadingSections('Econ', pages).map((s) => [s.title, s.start, s.end])).toEqual([['Preface', 0, 0], ['Contents', 1, 1], ['Chapter 1. Welcome to Economics!', 2, 2]]);
+  });
+  it('adds a chapter name from the next line, but not a sentence or "CHAP."', () => {
+    const pages = [
+      { text: 'CHAPTER I.\nAN ABBESS OF THE EIGHTEENTH CENTURY.\nListed in the contents.' },
+      { text: 'Story goes on.' },
+      { text: 'Story goes on.' },
+      { text: 'CHAPTER I.\nAN ABBESS OF THE EIGHTEENTH CENTURY.\nThe same words, far from the first: a new section.' },
+      { text: 'CHAPTER II.\nIt was a dark night.\nStory.' },
+      { text: 'BOOK III.\nCHAP.\nStory.' },
+      { text: 'PART IV.\nThe war went on for years.' },
+      { text: 'PART IV.\nThe same heading on the next page: one section.' },
+    ];
+    expect(RL._detectReadingSections('Names', pages).map((s) => [s.title, s.start, s.end])).toEqual([
+      ['CHAPTER I. AN ABBESS OF THE EIGHTEENTH CENTURY.', 0, 2],
+      ['CHAPTER I. AN ABBESS OF THE EIGHTEENTH CENTURY.', 3, 3],
+      ['CHAPTER II.', 4, 4],
+      ['BOOK III.', 5, 5],
+      ['PART IV.', 6, 7],
+    ]);
+  });
+  it('finds a chapter that starts lower on a page, but not in a contents list', () => {
+    const prose = 'It was a long and quiet evening, and the travellers sat by the fire talking of the road behind them and the road ahead of them.';
+    const filler = Array.from({ length: 14 }, () => prose);
+    const pages = [
+      { text: 'Chapter I. The Shade\n' + prose },
+      { text: filler.concat(['Chapter II. A Nightly Patrol.', prose]).join('\n') },
+      { text: filler.concat(['CONTENTS', 'CHAPTER I.', prose]).join('\n') },
+      { text: filler.concat(['CHAPTER III.', prose, 'CHAPTER IV.', prose, 'CHAPTER V.', prose]).join('\n') },
+      { text: filler.concat(['Chapter 6 was the shortest of them all, and nobody remembered it.', prose]).join('\n') },
+    ];
+    expect(RL._detectReadingSections('Patrol', pages).map((s) => [s.title, s.start, s.end])).toEqual([
+      ['Chapter I. The Shade', 0, 0],
+      ['Chapter II. A Nightly Patrol.', 1, 4],
+    ]);
+  });
+  it('keeps a page of short real sections named after its first section', () => {
+    const pages = [
+      { text: 'ARTICLE TWO' },
+      { text: 'Section 2. The President shall be Commander in Chief.\nHe shall have Power to make Treaties.\nSection 3. He shall from time to time give Information.\nSection 4. Officers shall be removed on Impeachment.\nARTICLE THREE\nSection 1. The judicial Power shall be vested in one supreme Court.' },
+      { text: 'Section 2. The judicial Power shall extend to all Cases.\nText.' },
+    ];
+    expect(RL._detectReadingSections('Constitution', pages)[1].title).toBe('Section 2. The President shall be Commander in Chief.');
+  });
   it('treats full texts and very long books as long-form source material', () => {
     expect(RL._isLongFormBook({ contentType: 'public-domain-full-text' }, [{ text: 'short' }])).toBe(true);
     expect(RL._isLongFormBook({ stats: { words: 12000 } }, [{ text: 'short' }])).toBe(true);
@@ -432,9 +537,13 @@ describe('mirrored data contract (reading_library/)', () => {
     expect(index.books.some((b) => extendedLazySources.has(b.sourceId))).toBe(false);
     expect(index.books.some((b) => b.indexTier === 'lazy')).toBe(false);
     // Gutenberg cards promoted to full text keep their lazy placement
-    // (indexTier 'lazy'); every other lazy entry is still a card.
-    const promoted = (b) => b.indexTier === 'lazy' && b.sourceId === 'gutenberg' &&
-      b.contentType === 'public-domain-full-text';
+    // (indexTier 'lazy'), and featured Wikibooks and Open Textbook Library
+    // titles promoted to text-only books stay with their source
+    // (import_wikibooks_full_texts.js, import_pressbooks_full_texts.js); every other
+    // lazy entry is still a card.
+    const promoted = (b) => (b.indexTier === 'lazy' && b.sourceId === 'gutenberg' &&
+      b.contentType === 'public-domain-full-text') ||
+      (['wikibooks', 'open-textbook-library'].includes(b.sourceId) && b.contentType === 'open-textbook-full-text');
     expect(cardIndex.books.every((b) =>
       b.contentType === 'public-domain-catalog-card' || extendedLazySources.has(b.sourceId) || promoted(b)
     )).toBe(true);

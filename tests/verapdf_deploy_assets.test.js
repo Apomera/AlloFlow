@@ -22,7 +22,9 @@ describe('veraPDF deploy assets', () => {
     expect(existsSync(canonicalHtml)).toBe(true);
     expect(existsSync(canonicalJar)).toBe(true);
     const html = readFileSync(canonicalHtml, 'utf8');
-    expect(html).toContain('Independent PDF/UA-1 validator');
+    // fec534c0da added a UA-1/UA-2 profile picker and renamed the heading.
+    expect(html).toContain('Independent PDF/UA validator');
+    expect(html).toContain('PDF/UA-1 (ISO 14289-1)');
     expect(html).toContain('cheerpjInit');
     expect(html).not.toContain('<div id="alloflow-loader"');
     expect(statSync(canonicalJar).size).toBeGreaterThan(1_000_000);

@@ -128,7 +128,8 @@ describe('anti-drift: builder crop shipped with its privacy + chrome-sweep invar
     expect(anti).toMatch(/ArrowLeft: \[-4, 0\], ArrowRight: \[4, 0\], ArrowUp: \[0, -4\], ArrowDown: \[0, 4\]/);
     const kb = anti.slice(anti.indexOf('const _openBuilderCropModal'), anti.indexOf('const _dismissCropBtn'));
     // Now spans a line and skips IME composition first.
-    expect(kb).toMatch(/e\.key === 'Escape'\) \{\s*if \(e\.isComposing \|\| e\.keyCode === 229\) return; e\.preventDefault\(\); e\.stopPropagation\(\); _close\(\)/);
+    // e35c2905db: the IME guard now also lets modified Escape (Ctrl/Meta/Alt) pass through.
+    expect(kb).toMatch(/e\.key === 'Escape'\) \{\s*if \(e\.isComposing \|\| e\.keyCode === 229 \|\| e\.ctrlKey \|\| e\.metaKey \|\| e\.altKey\) return; e\.preventDefault\(\); e\.stopPropagation\(\); _close\(\)/);
   });
   it('the floating button self-expires and dismisses on scroll (never parked in a serializable DOM)', () => {
     expect(anti).toMatch(/setTimeout\(\(\) => \{ try \{ if \(btn\.parentNode\) btn\.remove\(\); \} catch \(_\) \{\} \}, 10000\);/);

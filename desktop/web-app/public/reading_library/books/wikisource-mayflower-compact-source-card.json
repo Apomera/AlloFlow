@@ -2,14 +2,14 @@
   "schema": "allo-reading-book@1",
   "slug": "wikisource-mayflower-compact-source-card",
   "title": "Mayflower Compact",
-  "description": "A Wikisource source card for the Mayflower Compact and early colonial governance.",
+  "description": "The full text of the Mayflower Compact (1620), the agreement the Mayflower passengers signed to govern themselves, with its list of signers.",
   "language": "English",
   "langCode": "en",
   "isRtl": false,
   "level": "6",
   "orientation": "portrait",
   "sourceId": "wikisource",
-  "contentType": "public-domain-source-card",
+  "contentType": "public-domain-full-text",
   "subjects": [
     "Colonial America",
     "Self-government",
@@ -22,34 +22,66 @@
   "illustrators": [],
   "originalAuthors": [],
   "publisher": "Wikisource",
-  "license": "Public Domain / Wikisource item-level license",
-  "licenseUrl": "https://en.wikisource.org/wiki/Mayflower_Compact",
+  "license": "Public Domain",
+  "licenseUrl": "https://en.wikisource.org/w/index.php?title=Mayflower_Compact&oldid=12851411",
   "source": {
     "id": "wikisource",
     "name": "Wikisource",
-    "url": "https://en.wikisource.org/wiki/Mayflower_Compact"
+    "url": "https://en.wikisource.org/w/index.php?title=Mayflower_Compact&oldid=12851411",
+    "host": "Wikisource"
   },
+  "usagePolicy": {
+    "access": "mirrored",
+    "mirror": true,
+    "adapt": true,
+    "ai": true,
+    "commercial": true,
+    "attributionRequired": true,
+    "shareAlike": false,
+    "auditedAt": "2026-12-09",
+    "auditSource": "https://en.wikisource.org/wiki/Wikisource:Copyright_policy",
+    "reason": "Wikisource marks this work as public domain (PD-old on Mayflower Compact). No credit is legally required, but AlloFlow credits Wikisource and links to the pinned page it was copied from.",
+    "pinnedRevision": "12851411"
+  },
+  "mirror": {
+    "mirroredAt": "2026-12-10T03:28:47.287Z",
+    "importer": "reading_library/import_wikisource_full_texts.js",
+    "page": "Mayflower Compact",
+    "revid": 12851411,
+    "licenseCheckedOn": {
+      "title": "Mayflower Compact",
+      "revid": 12851411,
+      "templates": [
+        "Template:PD-old"
+      ]
+    },
+    "omitted": {
+      "images": 1,
+      "editorFootnotes": 0
+    },
+    "contentDigest": "sha256:d0e7b8f69b5b8f351fa6a230498df0dcb9db165171660a211255f47df9281b61"
+  },
+  "externalRecordId": "10189",
+  "pinnedRevision": "12851411",
   "cover": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Mayflower_in_Plymouth_Harbor%2C_by_William_Halsall.jpg/960px-Mayflower_in_Plymouth_Harbor%2C_by_William_Halsall.jpg",
   "audio": null,
+  "readingGrade": 22.1,
   "pages": [
     {
       "n": 1,
       "img": null,
-      "text": "The Mayflower Compact is a short primary source for studying self-government, community agreements, colonial settlement, and historical context."
+      "text": "Source note: this is the full text of \"Mayflower Compact\" from Wikisource, copied on 2026-12-09 from one page pinned to its revision. It keeps the original spelling, followed by the names of the men who signed. Wikisource marks it as public domain: it is so old that its author died more than 100 years ago. Wikisource headers, page-scan numbers, and editor notes were left out. Use Open original to see them. Historical texts can preserve dated language, assumptions, and viewpoints. Preview before assigning.",
+      "sourceUrl": "https://en.wikisource.org/w/index.php?title=Mayflower_Compact&oldid=12851411"
     },
     {
       "n": 2,
       "img": null,
-      "text": "Use this source for a brief close read, paraphrase practice, vocabulary support, and discussion of who was included or excluded from civic decisions."
-    },
-    {
-      "n": 3,
-      "img": null,
-      "text": "This historical text is public domain, but check the Wikisource page for transcription and edition notes before mirroring classroom excerpts."
+      "text": "Mayflower Compact\n\nIn the name of God, Amen. We, whose names are underwritten, the Loyal Subjects of our dread Sovereigne Lord, King James, by the Grace of God, of Great Britaine, France and Ireland, King, Defender of the Faith, etc.\n\nHaving undertaken for the Glory of God, and Advancement of the Christian Faith, and the Honour of our King and Country, a Voyage to plant the first colony in the Northerne Parts of Virginia; doe, by these Presents, solemnly and mutually in the Presence of God and one of another, covenant and combine ourselves together into a civill Body Politick, for our better Ordering and Preservation, and Furtherance of the Ends aforesaid; And by Virtue hereof to enact, constitute, and frame, such just and equall Laws, Ordinances, Acts, Constitutions and Offices, from time to time, as shall be thought most meete and convenient for the Generall Good of the Colony; unto which we promise all due Submission and Obedience.\n\nIn Witness whereof we have hereunto subscribed our names at Cape Cod the eleventh of November, in the Raigne of our Sovereigne Lord, King James of England, France and Ireland, the eighteenth, and of Scotland, the fiftie-fourth, Anno. Domini, 1620.\n\nSigned by: John Carver, John Howland, William Brewster, Edward Winslow, George Soule, William Bradford, Isaac Allerton, Samuel Fuller, John Craxton, Miles Standish, Christopher Martin, William Mullins, William White, Stephen Hopkins, Edward Doten, Edward Liester, Richard Warren, John Billington, Edward Tilly, John Tilly, Francis Cooke, Thomas Rogers, Thomas Tinker, John Rigdale, James Chilton, Edward Fuller, John Turner, Francis Eaton, Moses Fletcher, John Goodman, Thomas Williams, Digery Priest, Edmond Margesson, Peter Brown, Richard Bitteridge, Richard Clark, Richard Gardiner, Gilbert Winslow, John Alden, John Allerton, Thomas English.",
+      "sourceUrl": "https://en.wikisource.org/w/index.php?title=Mayflower_Compact&oldid=12851411"
     }
   ],
   "stats": {
-    "pages": 3,
-    "words": 61
+    "pages": 2,
+    "words": 366
   }
 }

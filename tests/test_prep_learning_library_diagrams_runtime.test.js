@@ -22,6 +22,7 @@ function loadDiagramRuntimeApi() {
 globalThis.__diagramRuntimeApi = {
   payloads: testPrepLearningLibraryDiagramPayloads,
   prepareConcept: testPrepPrepareConceptDiagram,
+  prepareNative: testPrepPrepareNativeDiagram,
   records: testPrepNativeChapterDiagramRecords,
   Diagram: TestPrepNativeDiagramPlacement,
   glossaryView: testPrepBuildNativeGlossaryView,
@@ -31,7 +32,12 @@ globalThis.__diagramRuntimeApi = {
   chapterSearchText: testPrepNativeChapterSearchText,
   chapterSpeechText: testPrepNativeChapterSpeechText
 };`;
-  const compiled = transformSync(source.slice(start, end) + expose, {
+  // Rendered components call the top-of-file i18n helper _alloE2T; load the real one.
+  const helperStart = source.indexOf('var _alloE2PropT = null;');
+  const helperEnd = source.indexOf('\n}\n', source.indexOf('function _alloE2T(')) + 3;
+  expect(helperStart).toBeGreaterThanOrEqual(0);
+  expect(helperEnd).toBeGreaterThan(helperStart);
+  const compiled = transformSync(source.slice(helperStart, helperEnd) + source.slice(start, end) + expose, {
     babelrc: false,
     configFile: false,
     plugins: [[transformReactJsx, {
@@ -92,15 +98,44 @@ const EXPECTED_CONCEPT_DIAGRAM_COUNTS = {
   school_librarian_5312: 12,
 };
 
+// The universe is what ships: every learning library the pack manifest points at.
+const packManifest = JSON.parse(fs.readFileSync(resolve(root, 'test_prep/pack_manifest.json'), 'utf8'));
+const SHIPPED_LIBRARY_STEMS = packManifest.entries
+  .filter((entry) => entry && entry.learningLibraryUrl)
+  .map((entry) => String(entry.learningLibraryUrl).split('/').pop().replace(/_learning_library\.json$/, ''))
+  .sort();
+const SHIPPED_NON_EPPP_STEMS = SHIPPED_LIBRARY_STEMS.filter((stem) => stem !== 'eppp');
+const readLibrary = (stem) => JSON.parse(fs.readFileSync(resolve(root, `test_prep/${stem}_learning_library.json`), 'utf8'));
+const diskLibraryStems = () => fs.readdirSync(resolve(root, 'test_prep'))
+  .filter((f) => f.endsWith('_learning_library.json'))
+  .map((f) => f.replace('_learning_library.json', ''))
+  .sort();
+
+// KNOWN GAPS (2026-12-09, after dev-tools/apply_learning_library_format_normalization.cjs).
+// Exact lists: the tests fail when a library joins OR leaves a list.
+// These libraries store diagrams only as text (asciiDiagram, textVisual, or
+// altText/textAlternative with no nodes), so learners get the text fallback;
+// converting them needs authored structure, not a format pass.
+const KNOWN_TEXT_FALLBACK_DIAGRAM_LIBRARIES = [
+  'aws_cloud_practitioner_foundation_pilot', 'azure_fundamentals_foundation_pilot',
+  'comptia_a_plus_foundation_pilot', 'dat_foundation_pilot', 'finra_sie_foundation_pilot',
+  'gmat_focus_foundation_pilot', 'nha_ccma_foundation_pilot', 'nremt_emt_foundation_pilot',
+  'pmi_project_management_foundation_pilot', 'ptcb_ptce_foundation_pilot', 'teas_7_foundation_pilot',
+];
+// Glossary records without a string id are dropped by the hub: 0 terms render.
+const KNOWN_GLOSSARY_WITHOUT_IDS = [];
+// Glossary without linkage.occurrences: terms render, but no chapter or domain filters.
+// ap_us_history_foundation_pilot is left to its AP pilot generator (the pass skips it).
+const KNOWN_GLOSSARY_WITHOUT_CHAPTER_LINKS = ['ap_us_history_foundation_pilot'];
+
 describe('Test Prep Hub live alloflow-diagram-v1 textbook diagram runtime coverage', () => {
-  it('prepares, places, and renders all 321 alloflow-diagram-v1 diagrams across all 30 non-EPPP libraries (8 AP + 22 Praxis/ParaPro at 12/12 chapters) plus EPPP native vectors = 388 diagrams across 31/31 libraries', () => {
-    const allLibStems = fs.readdirSync(resolve(root, 'test_prep'))
-      .filter((f) => f.endsWith('_learning_library.json'))
-      .map((f) => f.replace('_learning_library.json', ''))
-      .sort();
-    expect(allLibStems).toHaveLength(31);
-    const nonEpppStems = allLibStems.filter((s) => s !== 'eppp');
-    expect(Object.keys(EXPECTED_CONCEPT_DIAGRAM_COUNTS).sort()).toEqual(nonEpppStems);
+  it('prepares, places, and renders all 321 alloflow-diagram-v1 diagrams in the 30 original non-EPPP libraries (8 AP + 22 Praxis/ParaPro at 12/12 chapters) plus EPPP native vectors, and checks diagrams in every manifest-shipped learning library', () => {
+    // Every manifest library is on disk and every library on disk is in the manifest.
+    expect(diskLibraryStems()).toEqual(SHIPPED_LIBRARY_STEMS);
+    expect(SHIPPED_LIBRARY_STEMS).toContain('eppp');
+    for (const stem of Object.keys(EXPECTED_CONCEPT_DIAGRAM_COUNTS)) {
+      expect(SHIPPED_NON_EPPP_STEMS, `${stem} still shipped`).toContain(stem);
+    }
     let totalRendered = 0;
     for (const [stem, expectedCount] of Object.entries(EXPECTED_CONCEPT_DIAGRAM_COUNTS)) {
       const lib = JSON.parse(
@@ -153,9 +188,81 @@ describe('Test Prep Hub live alloflow-diagram-v1 textbook diagram runtime covera
     expect(totalRendered).toBe(321);
     const epppLib = JSON.parse(fs.readFileSync(resolve(root, 'test_prep/eppp_learning_library.json'), 'utf8'));
     expect(epppLib.nativeDiagrams.length).toBeGreaterThanOrEqual(67);
+
+    // Every shipped non-EPPP library: diagrams placed in real sections, rendered or text fallback.
+    const textFallback = [];
+    for (const stem of SHIPPED_NON_EPPP_STEMS) {
+      const lib = readLibrary(stem);
+      const diagrams = lib.diagrams || [];
+      const placements = lib.diagramPlacements || [];
+      expect(diagrams.length, `${stem} diagrams`).toBeGreaterThan(0);
+      expect(placements, `${stem} diagramPlacements`).toHaveLength(diagrams.length);
+      expect(lib.summary?.diagrams, `${stem} summary.diagrams`).toBe(diagrams.length);
+      // A diagram renders when its payload passes the hub's native-vector or concept validator.
+      const payloadById = new Map(api.payloads(lib).map((payload) => [payload.id, payload]));
+      const statusById = new Map(diagrams.map((diagram) => {
+        const payload = payloadById.get(diagram.id);
+        if (!payload) return [diagram.id, { status: 'text-fallback' }];
+        const native = api.prepareNative(payload, 'native-diagram-test');
+        if (native.ok) return [diagram.id, { status: 'rendered', native }];
+        const concept = api.prepareConcept(payload);
+        return [diagram.id, concept.ok ? { status: 'concept-rendered', concept } : { status: 'text-fallback' }];
+      }));
+      const libraryRenders = [...statusById.values()].every((entry) => entry.status !== 'text-fallback');
+      if (!libraryRenders) textFallback.push(stem);
+      for (const placement of placements) {
+        const label = `${stem}/${placement.id || placement.diagramId}`;
+        expect(statusById.has(placement.diagramId), `${label} diagram exists`).toBe(true);
+        const chapter = (lib.chapters || []).find((c) => c.id === placement.chapterId);
+        expect(chapter, `${label} chapter ${placement.chapterId}`).toBeTruthy();
+        const section = (chapter.sections || []).find((s) => s.id === placement.sectionId);
+        expect(section, `${label} section ${placement.sectionId}`).toBeTruthy();
+        const matched = api.records(lib, chapter, section)
+          .find((r) => r.placement && r.placement.diagramId === placement.diagramId);
+        expect(matched, `${label} runtime record`).toBeTruthy();
+        const html = ReactDOMServer.renderToStaticMarkup(React.createElement(api.Diagram, {
+          placement: matched.placement,
+          payload: matched.payload,
+          index: 0,
+          onReadAloud: () => {},
+          readAloudActive: false,
+        }));
+        const expectedStatus = statusById.get(placement.diagramId).status;
+        expect(html, `${label} rendered status`).toContain(`data-native-diagram-status="${expectedStatus}"`);
+        expect(html, `${label} read-aloud button`).toContain('Read diagram aloud');
+        // Text fallbacks show the diagram's own text, never the generic notice.
+        expect(html, `${label} own fallback text`).not.toContain('A complete diagram text alternative is not available.');
+        if (expectedStatus === 'rendered') {
+          // Native vectors draw an inline SVG whose labels are read aloud in source order.
+          const native = statusById.get(placement.diagramId).native;
+          expect(html, `${label} inline svg`).toContain('<svg');
+          expect(native.readingOrder.length, `${label} labels`).toBeGreaterThan(0);
+          expect(html, `${label} first label`).toContain(native.readingOrder[0].text.slice(0, 20).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;'));
+        }
+      }
+      if (libraryRenders) {
+        for (const diagram of diagrams) {
+          const { concept, native } = statusById.get(diagram.id);
+          if (native) {
+            expect(native.orderedText.length, `${stem}/${diagram.id} orderedText`).toBeGreaterThanOrEqual(100);
+            continue;
+          }
+          expect(concept.nodes.length, `${stem}/${diagram.id} nodes`).toBeGreaterThanOrEqual(4);
+          // The 30 original libraries are held to 3+ edges above; converted libraries keep their authored edges (2+).
+          expect(concept.edges.length, `${stem}/${diagram.id} edges`).toBeGreaterThanOrEqual(2);
+          expect(concept.orderedText.length, `${stem}/${diagram.id} orderedText`).toBeGreaterThanOrEqual(100);
+        }
+        expect(new Set(diagrams.map((d) => d.title)).size, `${stem} unique diagram titles`).toBe(diagrams.length);
+        if (!stem.startsWith('ap_')) {
+          const coveredChapters = new Set(placements.map((p) => p.chapterId));
+          expect(coveredChapters.size, `${stem} 100% chapter diagram coverage`).toBe((lib.chapters || []).length);
+        }
+      }
+    }
+    expect(textFallback).toEqual(KNOWN_TEXT_FALLBACK_DIAGRAM_LIBRARIES);
   });
 
-  it('renders searchable, chapter-linked, dynamically titled study glossaries across 100% of learning libraries (31/31: 729 curated AP/Praxis + 1,583 EPPP = 2,312 terms)', () => {
+  it('renders searchable, chapter-linked, dynamically titled study glossaries: 729 curated terms in the 30 original AP/Praxis libraries + 1,583 EPPP, and checks the glossary of every manifest-shipped learning library', () => {
     const expectedGlossaries = {
       ap_biology_foundation_pilot: 24,
       ap_calculus_ab_foundation_pilot: 24,
@@ -188,8 +295,10 @@ describe('Test Prep Hub live alloflow-diagram-v1 textbook diagram runtime covera
       educational_leadership_5412: 24,
       school_librarian_5312: 24,
     };
-    const allLibFiles = fs.readdirSync(resolve(root, 'test_prep')).filter((f) => f.endsWith('_learning_library.json'));
-    expect(allLibFiles.length).toBe(31);
+    expect(diskLibraryStems()).toEqual(SHIPPED_LIBRARY_STEMS);
+    for (const stem of Object.keys(expectedGlossaries)) {
+      expect(SHIPPED_NON_EPPP_STEMS, `${stem} still shipped`).toContain(stem);
+    }
     let totalTerms = 0;
     for (const [stem, count] of Object.entries(expectedGlossaries)) {
       const lib = JSON.parse(fs.readFileSync(resolve(root, `test_prep/${stem}_learning_library.json`), 'utf8'));
@@ -223,6 +332,55 @@ describe('Test Prep Hub live alloflow-diagram-v1 textbook diagram runtime covera
     expect(totalTerms).toBe(729);
     const epppLib = JSON.parse(fs.readFileSync(resolve(root, 'test_prep/eppp_learning_library.json'), 'utf8'));
     expect(epppLib.glossary.length).toBeGreaterThanOrEqual(1583);
+
+    // Every shipped non-EPPP library (newer libraries count terms in summary.glossary).
+    const withoutIds = [];
+    const withoutLinks = [];
+    for (const stem of SHIPPED_NON_EPPP_STEMS) {
+      const lib = readLibrary(stem);
+      const glossary = lib.glossary || [];
+      expect(glossary.length, `${stem} glossary`).toBeGreaterThan(0);
+      expect(lib.summary?.glossaryTerms ?? lib.summary?.glossary, `${stem} summary glossary count`).toBe(glossary.length);
+      const view = api.glossaryView(glossary, lib.chapters, {});
+      if (view.total === 0) {
+        withoutIds.push(stem);
+        continue;
+      }
+      expect(view.total, `${stem} glossaryView.total`).toBe(glossary.length);
+      if (view.chapterOptions.length === 0) {
+        withoutLinks.push(stem);
+      } else {
+        // Links come from section text, so a chapter whose text names no term has no filter.
+        const chapterIds = new Set((lib.chapters || []).map((chapter) => chapter.id));
+        expect(view.chapterOptions.length, `${stem} chapterOptions`).toBeLessThanOrEqual(chapterIds.size);
+        expect(view.chapterOptions.every((option) => chapterIds.has(option.id)), `${stem} chapterOptions are real chapters`).toBe(true);
+        if (stem in expectedGlossaries) {
+          expect(view.chapterOptions.length, `${stem} chapterOptions`).toBe(chapterIds.size);
+          expect(view.domainOptions.length, `${stem} domainOptions`).toBeGreaterThanOrEqual(3);
+        } else if ((lib.chapters || []).some((chapter) => chapter.domainId)) {
+          expect(view.domainOptions.length, `${stem} domainOptions`).toBeGreaterThan(0);
+        }
+      }
+      const html = ReactDOMServer.renderToStaticMarkup(React.createElement(api.Glossary, {
+        glossary,
+        chapters: lib.chapters,
+        libraryTitle: lib.shortTitle || lib.title || stem,
+        query: '',
+        chapterId: 'all',
+        domainId: 'all',
+        visibleCount: 100,
+        onQueryChange: () => {},
+        onChapterChange: () => {},
+        onDomainChange: () => {},
+        onShowMore: () => {},
+        onReadAloud: () => {},
+        readAloudActive: false,
+      }));
+      expect(html, `${stem} dynamic non-EPPP title`).not.toContain('EPPP study glossary');
+      expect(html, `${stem} read-aloud`).toContain('Read term aloud');
+    }
+    expect(withoutIds).toEqual(KNOWN_GLOSSARY_WITHOUT_IDS);
+    expect(withoutLinks).toEqual(KNOWN_GLOSSARY_WITHOUT_CHAPTER_LINKS);
   });
 
   it('renders worked examples and misconception guidance across all 8 AP libraries (171/171 sections) and AP Calculus AB blocks in search, speech, and React markup', () => {

@@ -114,21 +114,22 @@ async function drawAtSolarHour(hooks, hour) {
 
 function canvasCloudPaint() {
   // Each volume pass paints an underside, a body and two lobes in one tint, then a
-  // white top highlight. Exposure scales every color, so find passes by that paint
+  // warm crown rim and a white peak highlight (the crown rim was added in 1f75aef80a,
+  // making the pass six fills). Exposure scales every color, so find passes by that paint
   // sequence and read the real paint calls rather than extracting source formulas.
   const result = [];
   const ellipseFill = command => command?.method === 'fill' && typeof command.fill === 'string'
     && command.path.length === 1 && command.path[0].method === 'ellipse';
-  for (let index = 0; index + 4 < commands.length; index++) {
-    const pass = commands.slice(index, index + 5);
+  for (let index = 0; index + 5 < commands.length; index++) {
+    const pass = commands.slice(index, index + 6);
     if (!pass.every(ellipseFill)) continue;
-    const [underside, top, lobeA, lobeB, highlight] = pass;
+    const [underside, top, lobeA, lobeB, crown, highlight] = pass;
     if (lobeA.fill !== top.fill || lobeB.fill !== top.fill || underside.fill === top.fill
-      || !highlight.fill.startsWith('rgba(255,255,255,')) continue;
-    const [undersideRGBA, topRGBA, highlightRGBA] = [underside, top, highlight].map(command => parseRGBA(command.fill));
-    expect(undersideRGBA).toHaveLength(4); expect(topRGBA).toHaveLength(4); expect(highlightRGBA).toHaveLength(4);
-    result.push({ underside: undersideRGBA, top: topRGBA, highlight: highlightRGBA });
-    index += 4;
+      || !crown.fill.startsWith('rgba(255,253,245,') || !highlight.fill.startsWith('rgba(255,255,255,')) continue;
+    const [undersideRGBA, topRGBA, crownRGBA, highlightRGBA] = [underside, top, crown, highlight].map(command => parseRGBA(command.fill));
+    expect(undersideRGBA).toHaveLength(4); expect(topRGBA).toHaveLength(4); expect(crownRGBA).toHaveLength(4); expect(highlightRGBA).toHaveLength(4);
+    result.push({ underside: undersideRGBA, top: topRGBA, crown: crownRGBA, highlight: highlightRGBA });
+    index += 5;
   }
   expect(result).toHaveLength(11);
   return result;
@@ -155,31 +156,44 @@ describe('SkySchool continuous cloud appearance', () => {
     const image = webglCloudGroup().children[0].material.map.image;
     const lobes = textureCommands.filter(command => command.canvas === image
       && command.method === 'fillRect' && command.fill?.kind === 'radial');
-    expect(lobes).toHaveLength(4);
+    // 1f75aef80a redrew the texture: seven puffs, each with an up-left offset focus and a three-stop fade.
+    expect(lobes).toHaveLength(7);
     for (const lobe of lobes) {
-      const [x, y, innerRadius, outerX, outerY, radius] = lobe.fill.args;
-      expect(outerX).toBe(x); expect(outerY).toBe(y);
-      expect(innerRadius).toBeGreaterThan(0); expect(radius).toBeGreaterThan(innerRadius);
+      const [focusX, focusY, innerRadius, x, y, radius] = lobe.fill.args;
+      const at = `lobe at (${x},${y}) r=${radius}`;
+      // The bright focus sits inside the lobe it lights.
+      expect(innerRadius, at).toBeGreaterThan(0); expect(radius, at).toBeGreaterThan(innerRadius);
+      expect(Math.hypot(focusX - x, focusY - y) + innerRadius, at).toBeLessThan(radius);
       // A full transparent border is necessary even before texture filtering.
-      expect(x - radius).toBeGreaterThanOrEqual(1); expect(y - radius).toBeGreaterThanOrEqual(1);
-      expect(x + radius).toBeLessThanOrEqual(image.width - 1);
-      expect(y + radius).toBeLessThanOrEqual(image.height - 1);
-      // Retain the bright center and soft, fully transparent outer edge.
-      expect(lobe.fill.stops).toEqual([[0, 'rgba(255,255,255,0.85)'], [1, 'rgba(255,255,255,0)']]);
+      expect(x - radius, at).toBeGreaterThanOrEqual(1); expect(y - radius, at).toBeGreaterThanOrEqual(1);
+      expect(x + radius, at).toBeLessThanOrEqual(image.width - 1);
+      expect(y + radius, at).toBeLessThanOrEqual(image.height - 1);
+      // Retain a bright, near-white center and a soft, fully transparent outer edge.
+      const stops = lobe.fill.stops.map(([offset, color]) => [offset, parseRGBA(color)]);
+      expect(stops[0][0], at).toBe(0); expect(stops.at(-1)[0], at).toBe(1);
+      expect(stops[0][1][3], at).toBeGreaterThan(0); expect(stops.at(-1)[1][3], at).toBe(0);
+      for (let s = 0; s < stops.length; s++) {
+        stops[s][1].slice(0, 3).forEach(channel => expect(channel, at).toBeGreaterThanOrEqual(240));
+        if (s) expect(stops[s][1][3], at).toBeLessThanOrEqual(stops[s - 1][1][3]);
+      }
       expect(lobe.composite).toBe('source-over');
     }
   });
   it('shades the generated cloud underside without adding alpha outside its lobes', async () => {
     await mountFlight(true); await draw();
     const image = webglCloudGroup().children[0].material.map.image;
-    const volumePass = textureCommands.filter(command => command.canvas === image
-      && command.method === 'fillRect' && command.fill?.kind === 'linear'
-      && command.fill.stops.some(([, color]) => color === 'rgba(45,58,82,0.34)'));
+    // 1f75aef80a re-tinted the underside and added a sunlit crown pass; both are shading, so both
+    // must use source-atop (source-over would paint their whole rectangle's alpha).
+    const shading = textureCommands.filter(command => command.canvas === image
+      && command.method === 'fillRect' && command.fill?.kind === 'linear');
+    expect(shading).toHaveLength(2);
+    for (const pass of shading) expect(pass.composite).toBe('source-atop');
+    const volumePass = shading.filter(command => command.fill.stops.some(([, color]) => color === 'rgba(38,52,78,0.40)'));
     expect(volumePass).toHaveLength(1);
     // Canvas source-atop preserves destination alpha, unlike source-over's rectangle.
     expect(volumePass[0].composite).toBe('source-atop');
-    expect(volumePass[0].args).toEqual([0, 18, 128, 46]);
-    expect(volumePass[0].fill.stops).toEqual([[0, 'rgba(75,94,120,0)'], [0.62, 'rgba(75,94,120,0.12)'], [1, 'rgba(45,58,82,0.34)']]);
+    expect(volumePass[0].args).toEqual([0, 20, 128, 44]);
+    expect(volumePass[0].fill.stops).toEqual([[0, 'rgba(72,94,124,0)'], [0.55, 'rgba(66,86,116,0.16)'], [1, 'rgba(38,52,78,0.40)']]);
   });
   it.each(boundaries)('has no Canvas cloud step around solar hour %s', async hour => {
     const hooks = await mountFlight();
@@ -189,7 +203,7 @@ describe('SkySchool continuous cloud appearance', () => {
     }
     for (let index = 0; index < samples[0].length; index++) {
       const a = samples[0][index], b = samples[1][index];
-      for (const pass of ['underside', 'top', 'highlight']) {
+      for (const pass of ['underside', 'top', 'crown', 'highlight']) {
         expect(colorDistance(a[pass].slice(0, 3), b[pass].slice(0, 3))).toBeLessThan(0.1);
         expect(Math.abs(a[pass][3] - b[pass][3])).toBeLessThan(0.002);
       }
@@ -209,8 +223,11 @@ describe('SkySchool continuous cloud appearance', () => {
         cloud.underside.slice(0, 3).forEach(channel => expect(channel).toBeLessThan(red));
         expect(cloud.underside[3] / cloud.top[3]).toBeCloseTo(undersideRatio, 10);
         expect(cloud.top[3]).toBeGreaterThan(0); expect(cloud.top[3]).toBeLessThanOrEqual(alphaMax);
-        if (sunlit) { expect(cloud.highlight[3]).toBeGreaterThan(0); expect(cloud.highlight[3]).toBeLessThan(cloud.top[3]); }
-        else expect(cloud.highlight[3]).toBe(0);
+        // The warm crown rim and the peak highlight are both sunlight: present at noon, gone at midnight.
+        if (sunlit) {
+          expect(cloud.crown[3]).toBeGreaterThan(0); expect(cloud.crown[3]).toBeLessThan(cloud.top[3]);
+          expect(cloud.highlight[3]).toBeGreaterThan(0); expect(cloud.highlight[3]).toBeLessThan(cloud.top[3]);
+        } else { expect(cloud.crown[3], 'sunlit crown rim at midnight').toBe(0); expect(cloud.highlight[3]).toBe(0); }
       }
       expect(clouds[0].top[3]).toBeGreaterThanOrEqual(alphaMin);
     });

@@ -38,8 +38,10 @@ describe('SEL Batch C — registry cleanups', () => {
   });
 
   it('Station Builder picker filters to carded tools (station-builder orphans)', () => {
-    // the picker registry is intersected with the carded id set before render
-    expect(HUB).toMatch(/_cardedIds\[tool\.id\]/);
-    expect(HUB).toMatch(/registry\s*=\s*registry\.filter/);
+    // 1f75aef80a: the picker registry is now BUILT from the carded catalog (_allSelTools,
+    // non-category entries only), and saved selections are dropped unless carded.
+    expect(HUB).toMatch(/_allSelTools\.forEach\(function \(t\) \{\s*if \(!t \|\| !t\.id \|\| t\.category\) return;\s*_cardedIds\[t\.id\] = true;/);
+    expect(HUB).toMatch(/registry\.push\(Object\.assign\(\{\}, t, reg \|\| \{\}/);
+    expect(HUB).toMatch(/if \(!_cardedIds\[toolId\]\) return;/);
   });
 });

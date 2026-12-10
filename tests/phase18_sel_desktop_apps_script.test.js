@@ -50,7 +50,12 @@ describe('Phase 18: SEL Secrets-Lock, Core Fetch, Desktop Electron/MCP & Apps Sc
     ];
     for (const rel of selFiles) {
       const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
-      expect(src, `${rel} missing __alloAiSecretsLocked`).toContain('__alloAiSecretsLocked !== true');
+      // fec534c0da: many tools now refuse up front in a shared gate ("... || window.__alloAiSecretsLocked === true || ...) return false;")
+      // or a blocked-by predicate list, instead of the older "!== true" allow-form; each exact form enforces the lock.
+      const enforcesLock = src.includes('__alloAiSecretsLocked !== true')
+        || src.includes('window.__alloAiSecretsLocked === true || window._alloQrBlocked === true')
+        || src.includes('function() { return window.__alloAiSecretsLocked === true; }');
+      expect(enforcesLock, `${rel} missing __alloAiSecretsLocked`).toBe(true);
     }
     const emoSrc = fs.readFileSync(path.join(ROOT, 'sel_hub/sel_tool_emotions.js'), 'utf8');
     expect(emoSrc).toContain('new AbortController()');
@@ -125,7 +130,8 @@ describe('Phase 18: SEL Secrets-Lock, Core Fetch, Desktop Electron/MCP & Apps Sc
 
   it('apps_script/session_mailbox/Code.gs: blocks prototype-key DoS in sign-ups, availability, word cloud, and deliverDocument', () => {
     const ctx = loadAppsScriptInVm('apps_script/session_mailbox/Code.gs');
-    expect(ctx.VERSION).toBe(32);
+    // 337223909b: Class Mailbox script is v34; the guards below are unchanged.
+    expect(ctx.VERSION).toBe(34);
 
     const claims = ctx.normalizeSignupClaims(['toString', 'constructor', '__proto__', 'slot1'], {
       options: [{ id: 'slot1', label: 'Slot 1', capacity: 2 }],

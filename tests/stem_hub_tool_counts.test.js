@@ -86,7 +86,8 @@ function asciiDigits(s) {
 }
 const hasNumber = (s, n) => new RegExp('(^|[^0-9])' + n + '([^0-9]|$)').test(asciiDigits(s));
 // Packs that spell the number as a word instead of digits.
-const NUMBER_WORDS = { latin: { 20: 'Viginti', 23: 'Viginti tres' } };
+// Latin may also write it as a Roman numeral (XXIII).
+const NUMBER_WORDS = { latin: { 20: ['Viginti', 'XX '], 23: ['Viginti tres', 'XXIII'] } };
 
 describe('Bird Lab life list in the Mastery Atlas', () => {
   it.each(HOSTS)('%s counts against every bird in BIRDS', (host) => {
@@ -130,7 +131,7 @@ describe('Raptor Hunt tile species count', () => {
       const value = JSON.parse(m[1]);
       const lang = file.replace(/\.js$/, '');
       const word = NUMBER_WORDS[lang] && NUMBER_WORDS[lang][n];
-      if (!(word ? value.includes(word) : hasNumber(value, n))) wrong.push(lang);
+      if (!(word ? word.some((w) => value.includes(w)) : hasNumber(value, n))) wrong.push(lang);
     }
     expect(checked, 'no pack translates the tile').toBeGreaterThan(0);
     expect(wrong, 'packs whose tile states another species count').toEqual([]);

@@ -1234,7 +1234,8 @@
     "the_awards_were_not_confirmed_92k7lf": "Các lượt thưởng chưa được xác nhận.",
     "token_15735ma": "thẻ khen",
     "some_students_were_already_awarded_from_this_file_with_dif_1klvg4f": "Một số học sinh đã được thưởng từ tệp này với số điểm hoặc lời giải thích khác. Không có ai bị thưởng hai lần.",
-    "roster_csv_exceeds_the_2_mb_safety_limit_16c6kxc": "Tệp CSV danh sách học sinh vượt quá giới hạn an toàn 2 MB."
+    "roster_csv_exceeds_the_2_mb_safety_limit_16c6kxc": "Tệp CSV danh sách học sinh vượt quá giới hạn an toàn 2 MB.",
+    "printing_was_blocked_or_unavailable_in_this_browser_l9zl59": "Tính năng in đã bị chặn hoặc không khả dụng trong trình duyệt này."
   },
   "patterns": {
     "1_available_16n661b": "{1} khả dụng",

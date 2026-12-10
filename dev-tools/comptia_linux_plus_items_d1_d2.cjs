@@ -57,8 +57,8 @@ const LINUX_PLUS_ITEMS_D1_D2 = [
   {
     unit: 1, topicId: '1.1', practiceId: 'lx-p1-sys-mgmt', difficulty: 'easy', cognitiveProcess: 'remember',
     prompt: 'Which partition filesystem format and mount point store UEFI bootloaders such as `shimx64.efi` and `grubx64.efi` on modern Linux servers?',
-    answer: 'FAT32 EFI System Partition (/boot/efi)',
-    distractors: ['XFS root logical volume mounted /', 'Encrypted LUKS swap volume (/swap)', 'ISO9660 optical read-only volume'],
+    answer: 'FAT32 EFI System Partition',
+    distractors: ['XFS root logical volume mounted /', 'Encrypted LUKS swap volume', 'ISO9660 optical read-only volume'],
     rationale: 'UEFI firmware natively reads a FAT32-formatted EFI System Partition (ESP) typically mounted at /boot/efi to locate and launch signed EFI bootloader binaries.',
     wrongReasons: [
       'UEFI firmware cannot natively read Linux XFS or LVM logical volumes before loading the OS bootloader.',
@@ -537,8 +537,8 @@ const LINUX_PLUS_ITEMS_D1_D2 = [
   {
     unit: 1, topicId: '1.3', practiceId: 'lx-p1-sys-mgmt', difficulty: 'medium', cognitiveProcess: 'apply',
     prompt: 'A Linux host has TWO default gateways for `0.0.0.0/0`: `eth0` with `metric 100` and `eth1` with `metric 200`. Which interface carries outbound Internet traffic?',
-    answer: 'eth0 (lower metric 100 preferred)',
-    distractors: ['eth1 (higher metric 200 preferred)', 'Neither (kernel drops both routes)', 'Alternates packets randomly 50/50'],
+    answer: 'eth0',
+    distractors: ['eth1', 'Neither', 'Alternates packets randomly 50/50'],
     rationale: 'When two routes share the identical prefix length (`/0`), the Linux kernel prefers the route with the LOWER numeric cost/metric (`100 < 200`).',
     wrongReasons: [
       'In IP routing tables, a higher metric represents a higher cost and acts as the backup route.',

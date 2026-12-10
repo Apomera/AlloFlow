@@ -18,7 +18,8 @@ const NAME = 'AlloFlow Packets';
 const PAGE = 'packets-math-practice.html';
 const SCRIPT = 'packets-math-practice.js';
 const KEY = 'alloflow-packets-math-practice/1';
-const RULE = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'";
+// 674ad195a5 (Wave 156 C1): data: images are allowed (pinned in packets_wave156...test.js); nothing can still connect.
+const RULE = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
 // 2026-11-14 (T1/makers2): packets_verify_core.js, packets_reopen.js, packets_handoff.js and packets_zip.js added for reopen & batch .zip.
 // 2026-11-26 (Wave 56): packets_station_bilingual.js added for Station Mode & home-language bridge.
 const SCRIPTS = ['packets-page.js', 'word_sounds_take_home_loader.js', 'packet_math_practice_builder.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets_station_bilingual.js', 'packets-math-practice.js'];
@@ -370,7 +371,8 @@ describe('the file', () => {
       // Re-pinned 2026-11-26 (Wave 48) from 188000: Aa keyboard shortcuts reference & Practice-mode halfway milestone banner (~188.3 KB).
       // Re-pinned 2026-11-26 (Wave 59 / Wave H) from 192000: Switch scan mode + H keyboard shortcut (~192.5 KB).
       // Re-pinned 2026-12-01 from 198000 (~216 KB): Reading Tools 3-tab panel (Look | Read | Access), sticky header, and always-available Reading Ruler.
-      expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(225000);
+      // Re-pinned 2026-12-09 from 225000 (253,014 B): growth from the 12-02 to 12-07 releases (over the old cap on CI too) plus about 7-8 KB of 12-08/09 Packets loader work.
+      expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(265000);
       expect(lessonOf(html)).toMatchObject({ mode: 'practice', audio: {}, images: {}, submit: null });
       // Its answers are the arithmetic of its facts.
       for (const it of lessonOf(html).blocks[0].items) {
@@ -658,7 +660,8 @@ function wordsOf(doc) {
     .split('Open a practice file or check').join('')
     .split('Core Practice & Checks').join('')
     .split('Sound Skills Check').join('')
-    .split('Literacy CBM Checks').join('')
+    .split('Reading Fluency Checks').join('') // 2026-12-09: plain wording (owner)
+    .split('Word Reading Check').join('')
     .split('STEM Quick Checks').join('')
     .split('STEM quick checks').join('')
     .split('Math Check').join('');

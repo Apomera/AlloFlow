@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -16,7 +17,7 @@ const { act } = React;
 const acorn = require(path.resolve(MODULES_DIR, 'acorn'));
 const axe = require(path.resolve(MODULES_DIR, 'axe-core'));
 
-const MIRROR_DIRS = ['.', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+const MIRROR_DIRS = presentCopies(['.', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
 
 function sha256(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
@@ -136,8 +137,8 @@ describe('Other Resources Polish — Wave 83 (ErrorReporter, LargeFile, AltText,
   it('1. error_reporter_module.js: 4-way mirror, scoped WCAG CSS, IME/modifier badge & panel keydown guards, and 0 axe violations', async () => {
     assertFourWayParity('error_reporter_module.js');
     const audit = auditModuleAst('error_reporter_module.js');
-    expect(audit.domBtnTotal).toBe(1);
-    expect(audit.domBtnTyped).toBe(1);
+    expect(audit.domBtnTotal).toBe(2); // +1 typed fallback-panel Close (7a763f7390)
+    expect(audit.domBtnTyped).toBe(2);
     expect(audit.src).toContain('allo-err-a11y-css');
     expect(audit.src).toContain('touch-action:manipulation');
     expect(audit.src).toContain('forced-colors: active');
@@ -259,7 +260,7 @@ describe('Other Resources Polish — Wave 83 (ErrorReporter, LargeFile, AltText,
   it('3. alt_text_module.js: 4-way mirror, 3/3 offscreen canvases aria-hidden, scoped WCAG CSS, and 0 axe violations', async () => {
     assertFourWayParity('alt_text_module.js');
     const audit = auditModuleAst('alt_text_module.js');
-    expect(audit.totalReactBtn).toBe(4);
+    expect(audit.totalReactBtn).toBe(5); // +1 typed image-search Clear (e35c2905db)
     expect(audit.untypedNonForm).toBe(0);
     expect(audit.dupType).toBe(0);
     expect(audit.canvasTotal).toBe(3);

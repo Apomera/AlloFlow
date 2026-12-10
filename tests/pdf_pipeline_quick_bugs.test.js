@@ -94,7 +94,7 @@ describe('timeout + leak hygiene (PDF-C1/C2/C3, DB-B1) — matches the codebase 
     expect(dp).toMatch(/always release the pdf\.js doc, even if the loop throws/);
   });
   it('typeset Noto font fetch is bounded (fetch AND body read)', () => {
-    expect(dp).toMatch(/await _withTimeout\(fetch\(u\), 15000, 'Noto font fetch'\)/);
+    expect(dp).toMatch(/await _withTimeout\(fetch\(u(?:, ctrl \? \{ signal: ctrl\.signal \} : undefined)?\), 15000, 'Noto font fetch'\)/);
     expect(dp).toMatch(/await _withTimeout\(r\.arrayBuffer\(\), 15000, 'Noto font bytes'\)/);
   });
   it('axe-core source loading is bounded and delegated to byte verification', () => {
@@ -172,7 +172,7 @@ describe('B2-3: /auto agent runs the deterministic net + heading-outline guard (
 describe('B3-1: pdf.js worker doc is freed on EVERY createTaggedPdf path (no leak on flat/no-heading PDFs)', () => {
   it('the destroy is an unconditional backstop AFTER the outline try/catch, not nested in the headings if-block', () => {
     // The free now lives right after the outline catch closes, so the no-heading path frees it too.
-    expect(dp).toMatch(/\} catch \(outlineErr\) \{[\s\S]{0,400}?\}\s*\n\s*\/\/ Free the pdf\.js worker doc on EVERY path[\s\S]{0,800}?try \{ if \(pdfjsDocForTagging\) \{ await pdfjsDocForTagging\.destroy\(\); pdfjsDocForTagging = null; \} \} catch \(_\) \{\}/);
+    expect(dp).toMatch(/\n    \} catch \(outlineErr\) \{[\s\S]{0,8000}?\n    \}\n    \/\/ Free the pdf\.js worker doc on EVERY path[\s\S]{0,800}?\n    try \{ if \(pdfjsDocForTagging\) \{ await pdfjsDocForTagging\.destroy\(\); pdfjsDocForTagging = null; \} \} catch \(_\) \{\}/);
     // the old headings-only "now its last use" free is gone (replaced by a pointer comment)
     expect(dp).not.toMatch(/Free the pdf\.js worker doc now its last use/);
   });
@@ -477,12 +477,12 @@ describe('B7: sliced-audit UI honesty (the score/info surfaces disclose the appr
   });
   // (5) the score-badge subtitle: sliced branch + the persona/SD line is gated on scores.length > 1 (no degenerate leak)
   it('subtitle branches on _slicedAudit and gates the persona/SD line on scores.length > 1', () => {
-    expect(vps).toMatch(/pdfAuditResult\._slicedAudit\s*\n?\s*\?\s*<p[^>]*>One pass per page-slice/);
+    expect(vps).toMatch(/pdfAuditResult\._slicedAudit\s*\n?\s*\?\s*<p[^>]*>\{__t\("[\w.]+", "One pass per page-slice/);
     expect(vps).toMatch(/pdfAuditResult\.scores && pdfAuditResult\.scores\.length > 1 &&/);
   });
   // (6) a glanceable "Approximate — N page-slices" pill keys off the flag
   it('renders a glanceable sliced pill on the score badge', () => {
-    expect(vps).toMatch(/pdfAuditResult\._slicedAudit && <p[^>]*>🧩 Approximate — audited in/);
+    expect(vps).toMatch(/pdfAuditResult\._slicedAudit && <p[^>]*>\{__t\("[\w.]+", "🧩 Approximate — audited in/);
   });
   // (7) the PDF/UA quick-chip is warn-aware (amber, warn in denominator) — matches the authoritative badge
   it('PDF/UA dashboard chip is warn-aware (warnOnly → amber, warn in denominator)', () => {
@@ -617,8 +617,8 @@ describe('B10: 2026-06-30 EA-consistency sweep (score labels name the governing 
   });
   // No-text-layer honesty: the by-construction automated ~100 is shown as "n/a", not a misleading number
   it('an image-only scan (no text layer) shows the automated engines as "n/a", never a by-construction 100', () => {
-    expect(vpx).toMatch(/axe-core: \{pdfAuditResult\.hasSearchableText === false \? 'n\/a \(no text layer\)'/);
-    expect(vpx).toMatch(/' \| Equal Access: n\/a'/);
+    expect(vpx).toMatch(/axe-core: \{pdfAuditResult\.hasSearchableText === false \? __t\("[\w.]+", "n\/a \(no text layer\)"\)/);
+    expect(vpx).toMatch(/__t\("[\w.]+", "\| Equal Access: n\/a"\)/);
     expect(vpx).toMatch(/automated checks ran on an empty text reconstruction — not meaningful; the AI rubric governs/);
     expect(vpx).toMatch(/AI rubric — automated checks N\/A, no text layer/);
     // the fix-modal before→after breakdown also neutralizes the by-construction automated "before" operand
@@ -670,7 +670,7 @@ describe('B12: audit honesty cluster #3-#7,#9 (export ↔ screen consistency)', 
   });
   it('#7: the Score Breakdown panel shows axe/EA as n/a on a no-text scan (mirrors the badge)', () => {
     expect(vpx).toMatch(/const _noText = pdfAuditResult\.hasSearchableText === false;/);
-    expect(vpx).toMatch(/_noText \? <span[^>]*>n\/a \(no text layer\)<\/span> : <>\{axeScore\}/);
+    expect(vpx).toMatch(/_noText \? <span[^>]*>\{__t\("[\w.]+", "n\/a \(no text layer\)"\)\}<\/span> : <>\{axeScore\}/);
     expect(vpx).toMatch(/\{_noText \? 'n\/a' : deterministicShown\}/);
   });
   it('#9: the batch card no longer calls the ≥90 content rate "Compliance Rate"', () => {

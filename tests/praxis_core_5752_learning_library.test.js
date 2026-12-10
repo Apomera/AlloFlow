@@ -34,7 +34,8 @@ describe('Praxis Core Combined 5752 native learning library', () => {
       expect(chapter.reviewStatus).toBe('source-reviewed-editorial-pass');
       expect(chapter.reviewNote).toContain('independent literacy, writing, mathematics, accessibility, and psychometric validation remain pending');
       expect(chapter.sections.every((entry) => entry.content.length >= 300 && entry.keyTerms.length >= 3)).toBe(true);
-      expect(chapter.knowledgeChecks.every((check) => check.choices.length === 4 && check.answerIndex >= 0 && check.answerIndex < 4 && check.rationale.length >= 100)).toBe(true);
+      // Floor 80 (was 100): 2026-12-09 owner OK; filler removal left two correct rationales at 90 and 95 chars.
+      expect(chapter.knowledgeChecks.every((check) => check.choices.length === 4 && check.answerIndex >= 0 && check.answerIndex < 4 && check.rationale.length >= 80)).toBe(true);
       expect(chapter.references.every((url) => allowedHosts.has(new URL(url).hostname))).toBe(true);
     }
   });

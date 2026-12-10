@@ -877,7 +877,7 @@ describe('the pages as files', () => {
       // 2026-11-16 (updated 2026-12-07 Wave 164): the guide names the TWO pages that use AI (packets-voice.html and packets-read-along.html) and all CSP hosts (alloflow-cdn.pages.dev + huggingface.co, *.huggingface.co and *.hf.co).
       "Two more pages, Make recordings with a computer voice (packets-voice.html) and Make a read-along (packets-read-along.html), are the only pages of this site that use AI: after the teacher presses Get the voice, the page downloads the voice runtime from AlloFlow's CDN (alloflow-cdn.pages.dev) and a voice (Kokoro, about 88 MB) from Hugging Face (huggingface.co, *.huggingface.co and *.hf.co) and runs it on the device.",
       // 2026-12-07: one more sentence holds the word, and says there is none: Dynamic practice (Word Sounds) teaches from fixed text and recordings in the file.
-      'Dynamic practice in Word Sounds needs no account and runs without AI, and the student file still connects to nothing: its teaching is fixed text and recordings stored inside the file.',
+      'Dynamic check in phonics and sound practice needs no account and runs without AI, and the student file still connects to nothing: its teaching is fixed text and recordings stored inside the file.', // 2026-12-09: Dynamic check name (owner)
       'Runs without AI.'] };
     const sentences = (text) => text.replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/).filter((sentence) => /\bAI\b/.test(sentence));
     const BLOCK = 'title, h1, h2, h3, p, li, span, legend, label, button, option, td, th';
@@ -1071,7 +1071,7 @@ describe('the guide for school IT', () => {
       + 'how often each help was used (a count for each, such as hearing a word again, and the reading tools: bigger text and exact text size, contrast and custom colors, spacing, bold start, reading focus, the magnifier, read aloud, slower audio (0.75x) and switch auto-scan), '
       + 'and a note when an item was skipped, ran out of time or was open when the file was opened again. '
       // 2026-12-07: what the help modes of Word Sounds add to a results file (docs/packets-file-formats.md, 2.2).
-      + 'In a Word Sounds file made with Guided practice, Dynamic practice, Check or Choose myself, each item also records the help mode, how much help the answer needed (0 to 5) and which help steps were shown. '
+      + 'In a Word Sounds file made with Guided practice, Dynamic check, Check or Choose myself, each item also records the help mode, how much help the answer needed (0 to 5) and which help steps were shown. ' // 2026-12-09: Dynamic check name (owner)
       + 'When the file taught a sound after a miss, it records the sound taught, the sound picked instead, the teaching supports shown, whether the teaching was full or short or left for an adult, and how the follow-up items went. '
       // 2026-12-08: the language of the sound bridge, a setting of the file (packet.soundBridge in the JSON result only).
       + 'When the teacher turned on a home-language sound bridge for that file, the JSON results file, and the copy of it that a class mailbox file sends, also names the language of that sound bridge (for example Portuguese). '
@@ -1138,12 +1138,13 @@ describe('the guide for school IT', () => {
     // 2026-11-23: also notes pre-recorded meaning bucket shards (packets_meaning_audio/) when deployed with --meaning-audio.
     expect(fact["What this site's server can see"]).toBe('When someone uses these pages: ordinary web requests for the pages, their scripts and, on the maker pages, the sound files and the vocabulary word list, '
       + 'with what every web request carries, such as the IP address and the time. Most sound files are the same whatever is chosen, and so is the word list. '
-      + 'Some words have their sounds in small files of about 40 words each, and the Word Sounds and vocabulary makers ask only for the ones they need: the server can see which of those files were asked for, not which words. '
+      + 'Some words have their sounds in small files of about 40 words each, and the phonics and sound and vocabulary makers ask only for the ones they need: the server can see which of those files were asked for, not which words. '
       // 2026-12-07: a help choice that teaches on a miss makes the maker ask for two more sound files, the same two whatever the words (packets-make.js: TEACH_AUDIO_FILE, NONWORD_AUDIO_FILE).
-      + 'Dynamic practice in Word Sounds needs no account and runs without AI, and the student file still connects to nothing: its teaching is fixed text and recordings stored inside the file. '
+      + 'Dynamic check in phonics and sound practice needs no account and runs without AI, and the student file still connects to nothing: its teaching is fixed text and recordings stored inside the file. ' // 2026-12-09: Dynamic check name (owner)
       + 'On the maker page, a help choice that teaches on a miss asks this site for two more sound files (audio_bank_teach.json and audio_bank_nonwords.json), the same two whatever words are chosen: the server can see that they were asked for. '
       // 2026-12-07: spoken directions in Portuguese are one more sound file, asked for only when that choice is made (packets-make.js: DIRECTION_BANKS).
-      + 'Asking for spoken directions in Portuguese fetches one more sound file (audio_bank_directions_pt_br.json): the server can see that it was asked for, and so that a file with Portuguese directions is being made. '
+      // 2026-12-08/09: Spanish, French, Arabic and Somali are more direction banks, asked for the same way.
+      + 'Asking for spoken directions in Portuguese, Spanish, French, Arabic, Somali, Lingala or Kinyarwanda fetches one more sound file for that language (audio_bank_directions_pt_br.json, audio_bank_directions_es.json, audio_bank_directions_fr.json, audio_bank_directions_ar.json, audio_bank_directions_so.json, audio_bank_directions_ln.json or audio_bank_directions_rw.json): the server can see that it was asked for, and so which language the file\'s directions are in. '
       + 'On a site deployed with pre-recorded meanings (packets_meaning_audio/), the vocabulary maker likewise asks only for the small bucket files it needs: the server can see which bucket files were asked for, not which meanings. '
       + 'Never the words or the other choices, and never results. If a school puts a packet on its own web server, that server sees requests for the file and nothing the student does in it.');
     expect(require('../dev-tools/repack_word_sounds_word_audio.cjs').DEFAULT_MAX).toBe(40);
@@ -1159,12 +1160,12 @@ describe('the guide for school IT', () => {
     expect(parse('packets-results.html').querySelector('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')).toContain("connect-src 'none'");
     // 2026-11-13 (teacher-journey pass): four maker pages, each keeping its last choices.
     // 2026-11-14 (T1): packets-open.html is named "Open a practice file or check".
-    expect(fact['Accounts, cookies, analytics']).toContain("each maker page keeps the teacher's last choices (the Word Sounds maker also keeps the sound files, and the vocabulary maker the teacher's changes to the questions), the results page keeps results only if a switch is turned on, Open a practice file or check keeps the place of each file it runs (plus an optional device shelf in IndexedDB, alloflow-packets-shelf, and an opt-in local score log, alloflow-packets-progress/1), and this page and Look inside a file keep nothing");
+    expect(fact['Accounts, cookies, analytics']).toContain("each maker page keeps the teacher's last choices (the phonics and sound maker also keeps the sound files, and the vocabulary maker the teacher's changes to the questions), the results page keeps results only if a switch is turned on, Open a practice file or check keeps the place of each file it runs (plus an optional device shelf in IndexedDB, alloflow-packets-shelf, and an opt-in local score log, alloflow-packets-progress/1), and this page and Look inside a file keep nothing");
     expect(read('packets_vocab_media.js')).not.toMatch(/caches\.|indexedDB|localStorage/);
     // A teacher's own words (sounds, recording, picture): kept in the browser for this site, never uploaded; the microphone only on Record;
     // and the one page that can reach other sites, with its three services named. Each is true of the code.
     const squash = (value) => value.replace(/\s+/g, ' ').trim();
-    expect(squash(fact['Accounts, cookies, analytics'])).toContain("What a teacher adds to a word on the maker page or on Find a picture (its sounds, a recording, a picture with its credit) is kept in that browser's storage for this site (IndexedDB) until the teacher removes it. It is not uploaded. Custom pictures added on the vocabulary and Symbol Runner makers are kept in that same browser storage and are not uploaded.");
+    expect(squash(fact['Accounts, cookies, analytics'])).toContain("What a teacher adds to a word on the maker page or on Find a picture (its sounds, a recording, a picture with its credit) is kept in that browser's storage for this site (IndexedDB) until the teacher removes it. It is not uploaded. Custom pictures added on the vocabulary and quick-naming makers are kept in that same browser storage and are not uploaded.");
     expect(read('packets_my_words.js')).toMatch(/IndexedDB database 'alloflow-packets-my-words'/);
     expect(text('section[aria-labelledby="flow-title"] li')[0]).toContain("What a teacher adds to a word there (its sounds, a recording, a picture) is kept in that browser's storage for this site and goes only into the files the teacher makes. The microphone is used only when the teacher presses Record.");
     expect(squash(fact['What leaves the device, and when'])).toBe('Nothing, unless a person passes on a saved results file. There is one exception: the class mailbox kind of practice file, in the next row. '

@@ -189,7 +189,7 @@ describe('1. the practice buttons open the maker in a new tab', () => {
       const hint = page.$(view === 'group' ? 'group-missed' : 'learner-body').querySelector('.new-tab-hint');
       expect(hint && hint.textContent, view).toBe('These buttons open the maker in a new tab. This page stays open as it is.');
     }
-    expect(page.links().map((a) => a.firstChild.textContent)).toContain('Practice missed words in Word Sounds');
+    expect(page.links().map((a) => a.firstChild.textContent)).toContain('Practice missed words in Phonics & Sounds'); // 2026-12-09: plain wording (owner)
     // Nothing on the page still leaves it in the same tab.
     expect(page.d.querySelectorAll('[data-href]')).toHaveLength(0);
   });

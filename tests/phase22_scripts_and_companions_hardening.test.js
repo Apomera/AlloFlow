@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import { spawnSync } from 'node:child_process';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(process.cwd());
 const DESKTOP_PKG = JSON.parse(fs.readFileSync(path.join(ROOT, 'desktop', 'package.json'), 'utf8'));
@@ -182,11 +183,11 @@ describe('Phase 22 — Track 2: Standalone Companion Apps Hardening & 4-Way Mirr
   ];
 
   it('keeps all 19 hardened companion deliverables SHA-256 identical across all 3 desktop mirrors', () => {
-    const mirrorRoots = [
+    const mirrorRoots = presentCopies([
       path.join(ROOT, 'desktop', 'web-app', 'public'),
       path.join(ROOT, 'desktop', 'web-app', 'build'),
       path.join(ROOT, 'desktop', 'app-build'),
-    ];
+    ]);
     for (const rel of MIRRORED_COMPANIONS) {
       const rootHash = sha256File(path.join(ROOT, rel));
       for (const mRoot of mirrorRoots) {

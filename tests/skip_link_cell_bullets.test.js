@@ -122,7 +122,9 @@ describe('anti-drift: listify is exported + wired into the cleanup', () => {
     expect(dp).toMatch(/_scriptStash\.push\(m\)/);
     expect(dp).toMatch(/<!--alloflow:script-stash:/);
     expect(dp).toMatch(/Restore the stashed <script> blocks verbatim/);
-    // the sibling AAA pass in sanitizeStyleForWCAG carries the same guard
-    expect(dp).toMatch(/Same JS-safety as fixContrastViolations: never darken a color:#hex inside <script> source/);
+    // 34e0cbbf36 removed the sibling AAA regex pass: AAA now runs through the same
+    // script-stashing fixContrastViolations (7:1 opts), so it inherits this guard.
+    expect(dp).toMatch(/if \(level === 'AAA'\) \{\s*fixContrastViolations\._opts = \{ targetRatio: 7\.0, largeTargetRatio: 4\.5 \};\s*try \{ contrastResult = fixContrastViolations\(html\); \}/);
+    expect(dp).not.toMatch(/html\.replace\(\/\(\[;"\\s\]\)color:/);
   });
 });

@@ -3580,7 +3580,8 @@
     "mailbox_script_copied_with_key": "Em̧ōj copy! Kōkkaļļe in admin etino eo am̧ em̧ōj kobaiki ilo script eo im kadede kanne ilaļ.",
     "auto_captured_snapshots": "📸 Ekar make pijaik {count} pija in kein katak ko",
     "create_adapted_copy_first": "Kōm̧m̧an juon kape ekar ukok m̧okta ñan ukōt naan ko ilo jeje eo m̧oktata.",
-    "citation_safe_retained": "Ukok eo ekar ukōt uñūñ in jikin eo, kōn menin kape eo m̧oktata me ej kōjparok uñūñ ekar pād wōt."
+    "citation_safe_retained": "Ukok eo ekar ukōt uñūñ in jikin eo, kōn menin kape eo m̧oktata me ej kōjparok uñūñ ekar pād wōt.",
+    "project_file_too_large_64mb": "This project file is larger than the 64 MB browser safety limit."
   },
   "large_file": {
     "modal_title": "Import Large Audio fail",
@@ -5839,7 +5840,10 @@
     "worksheet_no_words": "Ejjeļo̧k naan in katak n̄an peba in jerbal in.",
     "open_in_glossary": "Kwalok ilo tikjinere",
     "vocab_tier_label": "Jekjekin naan ko",
-    "example_label": "Example"
+    "example_label": "Example",
+    "edit_tier_core": "Core (everyday) vocabulary",
+    "label_tier1": "Core",
+    "tier_badge_core": "Everyday vocabulary"
   },
   "text_tools": {
     "click_to_add": "Klik ñan kobaik ñan glossary",
@@ -9757,7 +9761,8 @@
     "share_policy_ai_off": "Resource ko rūkaki ej kōṃṃani rej peḷḷọk ñan rūkkatak ilo an AI generation jab jerbal.",
     "share_policy_byok": "Resource ko rūkaki ej kōṃṃani rej peḷḷọk ippān AI an make ñe kōṇaan. Rūkkatak rej leḷọk im etale provider eo aer make.",
     "shared_links": "Poll ko, peba in etal ñan e im link ko rej koba",
-    "document_builder_subtitle": "Ukot, kōṃṃan aiboojoj im lale mọkta aolep jekjek"
+    "document_builder_subtitle": "Ukot, kōṃṃan aiboojoj im lale mọkta aolep jekjek",
+    "share_with_students": "Share with students"
   },
   "export": {
     "resources": {
@@ -16217,8 +16222,8 @@
     "professional_dev_title": "Kōkōṃanṃanḷọk Jerbal in Rūkaki",
     "research_suite_desc": "Kōṃṃan juon etale ewōr etan: lale IRB, jikin itok in mālim, kein joñak in Likert, rekoot in jejjet, im export in būktōk in etale eo.",
     "research_suite_title": "Kein Etale ko",
-    "throughline_desc": "Karōk katak ko ilo juon lain in katakin, innem etale jon̄ak ko im kamool ko rej koba ilo Web in Katak eo.",
-    "throughline_title": "Web in Katak: Iaḷ in Katak",
+    "throughline_desc": "Karōk katak ko ilo juon lain in katakin, innem etale jon̄ak ko im kamool ko rej koba ilo Learning Web eo.",
+    "throughline_title": "Learning Web: Iaḷ in Katak",
     "video_studio_desc": "Rekoot, mwijit, kōṃṃan naan ilọpij, im export video ko rekadu, ippān kein kajjitōk ñan NotebookLM im kein video AI ko jet.",
     "video_studio_title": "Jikin Video",
     "whiteboard_desc": "Jijōt ḷōṃṇak ko, kōṃṃan pija in kōmeḷeḷe, im karōk ḷōṃṇak kōn kein karōk pija im juon-iien-jiped export pija.",
@@ -16312,8 +16317,8 @@
     "litlab_desc": "Bring stories ñan life ippan character voices & literary analysis",
     "poettree_title": "PoetTree",
     "poettree_desc": "Jeje poems ippan form scaffolds, rhyme & meter analysis, AI feedback",
-    "throughline_title": "Web in Katak: Iaḷ in Katak",
-    "throughline_desc": "Karōk katak ko āinwōt juon iaḷ in katak, innem etale jon̄ak ko im kamool ko rej koba ilo Web in Katak eo",
+    "throughline_title": "Learning Web: Iaḷ in Katak",
+    "throughline_desc": "Karōk katak ko āinwōt juon iaḷ in katak, innem etale jon̄ak ko im kamool ko rej koba ilo Learning Web eo",
     "open_groove_desc": "Kōṃṃan ainikien al, ukōt synth, im kōkobaik waanjoñak ko ñan je al im nota ko reṃool.",
     "open_groove_title": "Jikin Al in Open Groove",
     "reading_library_desc": "Real picture books in 10 languages — read along, listen, and practice",

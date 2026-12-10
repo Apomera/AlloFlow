@@ -14,6 +14,7 @@ import {
   renderLaneStage,
   setupLane,
 } from './helpers/research_lane_harness.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const modulesDir = resolve(process.cwd(), 'desktop/web-app/node_modules');
@@ -56,12 +57,12 @@ const PHASE8_SOURCES = PHASE8_MODULES.map((file) =>
   file.replace(/_module\.js$/, '_source.jsx')
 );
 
-const MIRROR_DIRS = [
+const MIRROR_DIRS = presentCopies([
   '.',
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build',
-];
+]);
 
 const HOST_FILES = [
   'AlloFlowANTI.txt',

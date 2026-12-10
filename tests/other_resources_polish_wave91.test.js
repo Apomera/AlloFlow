@@ -4,11 +4,12 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
 const modulesDir = path.resolve(ROOT, 'desktop/web-app/node_modules');
-const MIRRORS = ['', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+const MIRRORS = presentCopies(['', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
 
 let React;
 let ReactDOMClient;
@@ -197,7 +198,7 @@ describe('Other Resources Polish — Wave 91 (ExportHandlers, AnalysisView, Visu
   it('view_analysis_module.js: 4-way parity, AST 36/36 typed buttons, live mount WCAG CSS, keyboard guard, and 0 axe violations', async () => {
     assertFourWayParity('view_analysis_module.js');
     const ast = auditModuleAst('view_analysis_module.js');
-    expect(ast.reactBtnTotal).toBe(36);
+    expect(ast.reactBtnTotal).toBe(38); // +1 (21b28ef641), +1 (fec534c0da), all typed
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
 

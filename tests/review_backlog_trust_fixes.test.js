@@ -169,7 +169,8 @@ describe('Writing Supports mastery grading validates the score and sees the prev
   it('awards mastery only from a valid score above 85', async () => {
     expect(await grade(reply(90), 1).run).toMatchObject({ status: 'mastery', rawScore: 90 });
     expect(await grade(reply(85), 1).run).toMatchObject({ status: 'revision', rawScore: 85 });
-    expect(await grade(reply(0), 1).run).toMatchObject({ status: 'revision', rawScore: 0, score: 40 });
+    // 674ad195a5 removed the 40% floor (masteryLockScoreAndBreakdown; see wave51 rigor gate test).
+    expect(await grade(reply(0), 1).run).toMatchObject({ status: 'revision', rawScore: 0, score: 0 });
   });
   it('grades a revision beside the previous draft', async () => {
     const g = grade(reply(70), { draftCount: 2, previousDraft: 'Plants eat dirt.' });

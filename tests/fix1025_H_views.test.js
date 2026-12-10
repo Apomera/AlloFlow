@@ -153,20 +153,24 @@ describe('glossary contextSentence', () => {
     expect(leaf).not.toBeNull();
     const context = leaf.querySelector('[data-glossary-context-sentence]');
     expect(context, 'context sentence rendered').not.toBeNull();
-    expect(context.textContent).toBe('In the text: ' + HOSTILE);
+    // 674ad195a5 shows the label as a block eyebrow without the trailing colon, then the quoted sentence.
+    expect(context.textContent).toBe('In the text ' + HOSTILE);
+    expect(context.querySelector('[data-glossary-section-label]').textContent).toBe('In the text');
+    expect(context.querySelector('q').textContent).toBe(HOSTILE);
     // Escaped: the quoted markup is text, not an element.
     expect(context.querySelector('img')).toBeNull();
     expect(leaf.querySelector('img[src="x"]')).toBeNull();
     expect(window.__hPwned).toBeUndefined();
     // It sits in the definition cell, after the definition.
     const cell = context.closest('td');
-    expect(cell.textContent.indexOf('A plant part that captures sunlight.')).toBeLessThan(cell.textContent.indexOf('In the text:'));
+    expect(cell.textContent.indexOf('In the text')).toBeGreaterThan(-1);
+    expect(cell.textContent.indexOf('A plant part that captures sunlight.')).toBeLessThan(cell.textContent.indexOf('In the text'));
   });
 
   it('a term without contextSentence renders no context line', () => {
     const host = mount(React.createElement(window.AlloModules.GlossaryView, glossaryProps()));
     expect(row(host, 'root').querySelector('[data-glossary-context-sentence]')).toBeNull();
-    expect(row(host, 'root').textContent.includes('In the text:')).toBe(false);
+    expect(row(host, 'root').textContent.includes('In the text')).toBe(false);
   });
 
   it('a blank or non-string contextSentence renders nothing', () => {
@@ -187,7 +191,8 @@ describe('glossary contextSentence', () => {
     expect(withContext).not.toBeNull();
     const line = withContext.querySelector('[data-glossary-context-sentence]');
     expect(line, 'flashcard context line').not.toBeNull();
-    expect(line.textContent).toBe('In the text: ' + HOSTILE);
+    expect(line.textContent).toBe('In the text ' + HOSTILE); // eyebrow label without colon (674ad195a5)
+    expect(line.querySelector('q').textContent).toBe(HOSTILE);
     expect(line.querySelector('img')).toBeNull();
     const without = flash(1).querySelector('[data-flashcard-face="back"]');
     expect(without.querySelector('[data-glossary-context-sentence]')).toBeNull();

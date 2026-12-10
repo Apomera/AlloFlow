@@ -6514,6 +6514,7 @@ function LiveSharePanel(props) {
       checked: isSelected,
       onChange: () => togglePeerSelected(peer.peerId)
     }), peer.handRaised && /*#__PURE__*/React.createElement("span", {
+      role: "img",
       "aria-label": tx('live_share.hand_raised_aria', 'Hand raised')
     }, "\u270B"), /*#__PURE__*/React.createElement("span", null, peer.codename), peer.lastResourceTitle && /*#__PURE__*/React.createElement("span", {
       "data-live-share-peer-resource": peer.peerId,
@@ -6859,6 +6860,7 @@ function LiveShareStudentJoin(props) {
   React.useEffect(() => {
     if (showStickyStudentBar || typeof onExit !== 'function') return undefined;
     const onKeyDown = e => {
+      if (e.defaultPrevented) return;
       if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229)) {
         e.preventDefault();
         onExit();
@@ -6883,6 +6885,7 @@ function LiveShareStudentJoin(props) {
       "aria-hidden": "true"
     }), isFollowingTeacher && /*#__PURE__*/React.createElement("span", {
       title: tx('live_share.following_teacher_short', 'Following teacher'),
+      role: "img",
       "aria-label": tx('live_share.following_teacher_short', 'Following teacher')
     }, "\uD83D\uDCCC"), /*#__PURE__*/React.createElement("span", {
       className: "font-mono font-black"
@@ -7028,6 +7031,7 @@ function LiveShareStudentJoin(props) {
       }, isUnread && /*#__PURE__*/React.createElement("span", {
         "data-live-share-student-unread": rec.id,
         className: "inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-600 animate-pulse motion-reduce:animate-none",
+        role: "img",
         "aria-label": tx('live_share.new_badge', 'New')
       }), /*#__PURE__*/React.createElement("span", {
         className: "truncate"

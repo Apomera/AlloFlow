@@ -54,8 +54,9 @@ describe('Space Colony: WASD pan only while focus is inside the colony', () => {
 
 describe('Behavior Lab: Space delivers food only while focus is inside the lab', () => {
   it('ignores Space from outside, acts on the focused chamber canvas', () => {
-    const code = sliceBetween(src('behaviorlab'), 'window._blKeyHandler = function (e) {', "document.addEventListener('keydown', window._blKeyHandler);", { file: 'behaviorlab' });
-    const handler = new Function(code.replace('window._blKeyHandler = ', 'return '))();
+    // 34e0cbbf36 moved the handler into a React.useEffect as `var handler`, then publishes it as window._blKeyHandler.
+    const code = sliceBetween(src('behaviorlab'), 'var handler = function (e) {', 'window._blKeyHandler = handler;', { file: 'behaviorlab' });
+    const handler = new Function(code + '\nreturn handler;')();
     const host = box('<div class="behaviorlab-tool-shell"><canvas id="bl-chamber-canvas" tabindex="0"></canvas></div>');
     const reinforce = vi.fn();
     window._blReinforceFn = reinforce;
@@ -165,7 +166,7 @@ describe('Echolocation sonar: flight keys only while focus is inside the sonar w
 
 describe('Road Ready driving: letter shortcuts only while focus is inside the drive view', () => {
   it('ignores "h" (HUD) from outside, cycles the HUD from inside', () => {
-    const code = sliceBetween(src('roadready'), '        var onKeyDown = function(e) {\n          var keyName', '        var onKeyUp = function(e) { keysRef', { file: 'roadready' });
+    const code = sliceBetween(src('roadready'), '        var onKeyDown = function(e) {\n          if (e.isComposing || e.keyCode === 229) return;\n          var keyName', '        var onKeyUp = function(e) { keysRef', { file: 'roadready' });
     const names = ['exitDriving', 'keysRef', 'rideAlongControlsLocked', 'rrAnnounce', '__alloT', 'togglePause', 'cycleCameraMode', 'cycleHudPreset', 'upd', 'dataRef', 'takePhoto', 'attemptDriveGear', 'applyTurnSignal', 'blinkerRef', 'playHorn'];
     const cycleHudPreset = vi.fn();
     const deps = { exitDriving: vi.fn(), keysRef: { current: {} }, rideAlongControlsLocked: () => false, rrAnnounce: vi.fn(), __alloT: (k, f) => f, togglePause: vi.fn(), cycleCameraMode: vi.fn(), cycleHudPreset, upd: vi.fn(), dataRef: { current: {} }, takePhoto: vi.fn(), attemptDriveGear: vi.fn(), applyTurnSignal: vi.fn(), blinkerRef: { current: 0 }, playHorn: vi.fn() };

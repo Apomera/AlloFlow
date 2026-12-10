@@ -11626,7 +11626,6 @@
       "ships_sunk": "Àwọn ọkọ̀ tó rì",
       "naval_coordinates_work_the_same_way_as": "Ìpòórdíì ọmọ-ogun òkun ń ṣiṣẹ́ bíi ìpòórdíì ìṣirò. Lẹ́tà + nọ́mbà = àmì lórí grid.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron wà níbí!",
       "new_york_ny": "New York, NY",
       "london_uk": "London, UK",
       "cairo_egypt": "Cairo, Egypt",

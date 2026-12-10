@@ -10,6 +10,7 @@ import { createHash, webcrypto } from 'node:crypto';
 import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -218,7 +219,7 @@ describe('Wave 138: Filtered Class Progress .docx Medians & MTSS Movement + Brow
     }
 
     // 3. 9/9 SHA-256 desktop mirror check for Wave 138 deliverables
-    const MIRRORS = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const MIRRORS = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const f of ['packets-results.js', 'packets-print-cards.js', 'packets-print-cards.css']) {
       const rootHash = sha256(path.join(ROOT, f));
       for (const dir of MIRRORS) {

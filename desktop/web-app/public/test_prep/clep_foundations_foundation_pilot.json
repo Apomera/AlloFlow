@@ -25631,7 +25631,7 @@
       ],
       "difficulty": "medium",
       "cognitiveProcess": "application",
-      "prompt": "In the progressive tax problem above ($4,800 tax on $30,000 taxable income), what is the taxpayer's EFFECTIVE average tax rate?",
+      "prompt": "A simplified progressive tax system charges 10% on the first $12,000 of taxable income and 20% on taxable income ABOVE $12,000. A taxpayer with $30,000 of taxable income owes $4,800. What is the taxpayer’s EFFECTIVE average tax rate?",
       "choices": [
         "20.0%",
         "15.0%",

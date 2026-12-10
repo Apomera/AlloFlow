@@ -10,6 +10,7 @@ import {
   makeCtx,
   resetStemLab,
 } from './helpers/stem_widgets_smoke_harness.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -21,7 +22,7 @@ function readRepoFile(relPath) {
 
 function assertMirrorsMatch(relPath) {
   const src = readRepoFile(relPath);
-  for (const prefix of ['desktop/web-app/public/', 'desktop/web-app/build/', 'desktop/app-build/']) {
+  for (const prefix of presentCopies(['desktop/web-app/public/', 'desktop/web-app/build/', 'desktop/app-build/'])) {
     expect(readRepoFile(prefix + relPath), prefix + relPath).toBe(src);
   }
   return src;
@@ -271,7 +272,8 @@ describe('Other resources polish wave 55 (MathView, Physics Lab, Titration Lab, 
     expect(scan.btnTotal).toBeGreaterThanOrEqual(19);
     expect(scan.untypedButtons).toEqual([]);
     expect(src).toContain('touch-action:manipulation;box-sizing:border-box');
-    expect(src).toContain('.theme-contrast [data-math-view="true"]');
+    // The high-contrast ring also covers the reading theme now, so the selector grew; the yellow ring itself is the contract.
+    expect(src).toMatch(/theme-contrast[^{}]*data-math-view[^{}]*:focus-visible\s*\{\s*outline:\s*3px solid #ffff00\s*!important/);
     expect(src).toContain('@media(prefers-reduced-motion:reduce)');
     expect(src).toContain('@media(forced-colors:active)');
 

@@ -4851,7 +4851,7 @@ window.StemLab = window.StemLab || {
           var sz = 500, hh = 250, PAD = 20;
           var W = sz - 2 * PAD, H = hh - 2 * PAD;
           var cities = [
-            { id: 'portland_me', name: t('stem.coordgrid.portland_me', 'Portland, ME'),     lat: 43.66,  lon: -70.26, hint: t('stem.coordgrid.aaron_is_here', 'Aaron is here!') },
+            { id: 'portland_me', name: t('stem.coordgrid.portland_me', 'Portland, ME'),     lat: 43.66,  lon: -70.26, hint: t('stem.coordgrid.portland_me_hint', 'A port city on the Atlantic coast of Maine.') },
             { id: 'nyc',         name: t('stem.coordgrid.new_york_ny', 'New York, NY'),     lat: 40.71,  lon: -74.01 },
             { id: 'london',      name: t('stem.coordgrid.london_uk', 'London, UK'),       lat: 51.51,  lon: -0.13 },
             { id: 'cairo',       name: t('stem.coordgrid.cairo_egypt', 'Cairo, Egypt'),     lat: 30.04,  lon: 31.24 },
@@ -5047,9 +5047,13 @@ window.StemLab = window.StemLab || {
             : current
               ? fill(t('stem.coordgrid.world_map_label', 'World map with latitude and longitude lines every 30 degrees, showing {city} at latitude {lat}, longitude {lon}.'), { city: current.name, lat: fmt(current.lat), lon: fmt(current.lon) })
               : t('stem.coordgrid.world_map_plain', 'World map with latitude and longitude lines every 30 degrees.');
+          // Loose text sits on the maps panel, which is dark/black in dark and contrast themes.
+          var wOn = isDark || isContrast;
+          var wInk = wOn ? { color: GP.ink } : undefined, wMuted = wOn ? { color: GP.muted } : undefined;
+          var wGood = wOn ? { color: GP.good } : undefined, wPin = wOn ? { color: GP.cursor } : undefined;
 
           return h('div', { className: 'space-y-3' },
-            h('p', { className: 'text-[0.6875rem] text-slate-700' },
+            h('p', { className: 'text-[0.6875rem] text-slate-700', style: wInk },
               h('b', {}, t('stem.coordgrid.latitude_and_longitude_earth_s_coordin', 'Latitude and longitude: Earth’s coordinate system. ')),
               t('stem.coordgrid.lat_tells_you_how_far_north_south_of_t', 'Lat tells you how far north/south of the equator (0° to 90°, N positive, S negative). Lon tells you how far east/west of the prime meridian (−180° to 180°). Every place on Earth has two numbers.')
             ),
@@ -5114,9 +5118,9 @@ window.StemLab = window.StemLab || {
                 h('p', { className: 'text-sm font-bold text-emerald-900' }, hemi(current.lat, current.lon))
               )
             ),
-            current && current.hint && h('p', { className: 'text-[0.6875rem] text-emerald-700 italic text-center' }, '💡 ' + current.hint),
+            current && current.hint && h('p', { className: 'text-[0.6875rem] text-emerald-700 italic text-center', style: wGood }, '💡 ' + current.hint),
             !worldOpen && h('div', { className: 'flex flex-wrap gap-1' },
-              h('span', { className: 'text-[0.6875rem] font-bold text-emerald-800 self-center mr-1' }, t('stem.coordgrid.world_cities', 'Cities:')),
+              h('span', { className: 'text-[0.6875rem] font-bold text-emerald-800 self-center mr-1', style: wGood }, t('stem.coordgrid.world_cities', 'Cities:')),
               cities.map(function(c) {
                 return h('button', { key: 'wcb-' + c.id, type: 'button', 'aria-pressed': c.id === worldCity, style: { minHeight: 32 },
                   onClick: function() { sfxClick(); updCG({ worldCity: c.id, worldClickLat: null, worldClickLon: null }); say(fill(t('stem.coordgrid.world_city_sr', '{city}: latitude {lat}, longitude {lon}.'), { city: c.name, lat: fmt(c.lat), lon: fmt(c.lon) })); },
@@ -5125,7 +5129,7 @@ window.StemLab = window.StemLab || {
                 }, c.name.split(',')[0]);
               })
             ),
-            worldClickLat != null && !worldFeedback && !worldOpen && h('p', { className: 'text-[0.6875rem] text-orange-800 text-center italic', role: 'status' },
+            worldClickLat != null && !worldFeedback && !worldOpen && h('p', { className: 'text-[0.6875rem] text-orange-800 text-center italic', role: 'status', style: wPin },
               fill(t('stem.coordgrid.world_you_chose', 'Your pin: latitude {lat}°, longitude {lon}°. {hemis}.'), { lat: fmt(worldClickLat), lon: fmt(worldClickLon), hemis: hemi(worldClickLat, worldClickLon) })
             ),
 
@@ -5169,7 +5173,7 @@ window.StemLab = window.StemLab || {
               )
             ),
 
-            h('p', { className: 'text-[0.6875rem] text-slate-600 italic' },
+            h('p', { className: 'text-[0.6875rem] text-slate-600 italic', style: wMuted },
               t('stem.coordgrid.every_lat_lon_pair_is_a_coordinate_jus', '💡 Every (lat, lon) pair is a coordinate just like (x, y), just at planetary scale. Negative lat = south, negative lon = west. GPS, weather maps, ship navigation — all the same idea.')
             )
           );

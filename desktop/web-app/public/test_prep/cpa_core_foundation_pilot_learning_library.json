@@ -10324,7 +10324,31 @@
         "https://nasba.org/exams/cpaexam/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "standalone selling price (ssp)",
+          "standalone selling price",
+          "ssp"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cpa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cpa-ch-01",
+            "chapterTitle": "FAR — Financial Reporting, Revenue Recognition & Assets/Liabilities (ASC 606/842, Depreciation, Bonds)",
+            "domainId": "cpa-d1-far-reporting",
+            "domain": "FAR: Reporting, Assets & Liabilities",
+            "sectionId": "cpa-ch-01-section-02",
+            "sectionHeading": "ASC 606 Five-Step Revenue Recognition, Standalone Prices & Percentage-of-Completion",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "cpa-gloss-02",
@@ -10348,7 +10372,29 @@
         "https://nasba.org/exams/cpaexam/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "effective-interest method"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cpa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cpa-ch-01",
+            "chapterTitle": "FAR — Financial Reporting, Revenue Recognition & Assets/Liabilities (ASC 606/842, Depreciation, Bonds)",
+            "domainId": "cpa-d1-far-reporting",
+            "domain": "FAR: Reporting, Assets & Liabilities",
+            "sectionId": "cpa-ch-01-section-04",
+            "sectionHeading": "Bonds Payable, Effective-Interest Amortization, Issuance Costs & Extinguishment",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "cpa-gloss-03",
@@ -10372,7 +10418,29 @@
         "https://nasba.org/exams/cpaexam/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "right-of-use (rou) asset"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cpa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cpa-ch-01",
+            "chapterTitle": "FAR — Financial Reporting, Revenue Recognition & Assets/Liabilities (ASC 606/842, Depreciation, Bonds)",
+            "domainId": "cpa-d1-far-reporting",
+            "domain": "FAR: Reporting, Assets & Liabilities",
+            "sectionId": "cpa-ch-01-section-05",
+            "sectionHeading": "ASC 842 Leases, Contingent Liabilities (ASC 450) & Deferred Income Taxes (ASC 740)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "cpa-gloss-04",
@@ -10396,7 +10464,31 @@
         "https://nasba.org/exams/cpaexam/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "deferred tax liability (dtl)",
+          "deferred tax liability",
+          "dtl"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cpa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cpa-ch-01",
+            "chapterTitle": "FAR — Financial Reporting, Revenue Recognition & Assets/Liabilities (ASC 606/842, Depreciation, Bonds)",
+            "domainId": "cpa-d1-far-reporting",
+            "domain": "FAR: Reporting, Assets & Liabilities",
+            "sectionId": "cpa-ch-01-section-05",
+            "sectionHeading": "ASC 842 Leases, Contingent Liabilities (ASC 450) & Deferred Income Taxes (ASC 740)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "cpa-gloss-05",
@@ -10420,7 +10512,31 @@
         "https://nasba.org/exams/cpaexam/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "lower of cost or net realizable value (lcnrv)",
+          "lower of cost or net realizable value",
+          "lcnrv"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cpa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cpa-ch-01",
+            "chapterTitle": "FAR — Financial Reporting, Revenue Recognition & Assets/Liabilities (ASC 606/842, Depreciation, Bonds)",
+            "domainId": "cpa-d1-far-reporting",
+            "domain": "FAR: Reporting, Assets & Liabilities",
+            "sectionId": "cpa-ch-01-section-03",
+            "sectionHeading": "Inventory Valuation (FIFO/LIFO/LCNRV), PP&E Capitalization, Depreciation & Impairment",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "cpa-gloss-06",
@@ -10444,7 +10560,31 @@
         "https://nasba.org/exams/cpaexam/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "other comprehensive income (oci)",
+          "other comprehensive income",
+          "oci"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cpa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cpa-ch-01",
+            "chapterTitle": "FAR — Financial Reporting, Revenue Recognition & Assets/Liabilities (ASC 606/842, Depreciation, Bonds)",
+            "domainId": "cpa-d1-far-reporting",
+            "domain": "FAR: Reporting, Assets & Liabilities",
+            "sectionId": "cpa-ch-01-section-01",
+            "sectionHeading": "FASB Conceptual Framework, Income Statement, OCI & Balance Sheet Classification",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "cpa-gloss-07",
@@ -10468,7 +10608,29 @@
         "https://www.sec.gov/about/what-we-do"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "treasury-stock method"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cpa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cpa-ch-02",
+            "chapterTitle": "FAR — Equity, Cash Flows, Ratios & Governmental/NFP Accounting",
+            "domainId": "cpa-d2-far-equity-gov",
+            "domain": "FAR: Equity, Cash Flows & Gov/NFP",
+            "sectionId": "cpa-ch-02-section-01",
+            "sectionHeading": "Stockholders' Equity, Treasury Stock (Cost vs Par) & Basic/Diluted EPS (ASC 260)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "cpa-gloss-08",
@@ -10492,7 +10654,29 @@
         "https://www.sec.gov/about/what-we-do"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "if-converted method"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cpa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cpa-ch-02",
+            "chapterTitle": "FAR — Equity, Cash Flows, Ratios & Governmental/NFP Accounting",
+            "domainId": "cpa-d2-far-equity-gov",
+            "domain": "FAR: Equity, Cash Flows & Gov/NFP",
+            "sectionId": "cpa-ch-02-section-01",
+            "sectionHeading": "Stockholders' Equity, Treasury Stock (Cost vs Par) & Basic/Diluted EPS (ASC 260)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "cpa-gloss-09",
@@ -10516,7 +10700,29 @@
         "https://www.sec.gov/about/what-we-do"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cash equivalents"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cpa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cpa-ch-02",
+            "chapterTitle": "FAR — Equity, Cash Flows, Ratios & Governmental/NFP Accounting",
+            "domainId": "cpa-d2-far-equity-gov",
+            "domain": "FAR: Equity, Cash Flows & Gov/NFP",
+            "sectionId": "cpa-ch-02-section-02",
+            "sectionHeading": "Statement of Cash Flows (ASC 230): Indirect & Direct Operating, Investing & Financing",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "cpa-gloss-10",
@@ -10540,7 +10746,31 @@
         "https://www.sec.gov/about/what-we-do"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "equity method (asc 323)",
+          "equity method",
+          "asc 323"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cpa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cpa-ch-02",
+            "chapterTitle": "FAR — Equity, Cash Flows, Ratios & Governmental/NFP Accounting",
+            "domainId": "cpa-d2-far-equity-gov",
+            "domain": "FAR: Equity, Cash Flows & Gov/NFP",
+            "sectionId": "cpa-ch-02-section-03",
+            "sectionHeading": "Financial Ratios, Equity Method (20–50%), Consolidations (>50%) & Subsequent Events",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "cpa-gloss-11",
@@ -10588,7 +10818,29 @@
         "https://www.sec.gov/about/what-we-do"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "net assets without donor restrictions"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cpa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cpa-ch-02",
+            "chapterTitle": "FAR — Equity, Cash Flows, Ratios & Governmental/NFP Accounting",
+            "domainId": "cpa-d2-far-equity-gov",
+            "domain": "FAR: Equity, Cash Flows & Gov/NFP",
+            "sectionId": "cpa-ch-02-section-05",
+            "sectionHeading": "Not-for-Profit Accounting (ASC 958): Donor Restrictions, Pledges & Functional Expenses",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "cpa-gloss-13",
@@ -10636,7 +10888,29 @@
         "https://nasba.org/exams/cpaexam/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "covered member"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cpa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cpa-ch-03",
+            "chapterTitle": "AUD — Ethics, Risk Assessment, Internal Controls, Audit Sampling & Reports",
+            "domainId": "cpa-d3-aud",
+            "domain": "AUD: Risk, Controls, Sampling & Reports",
+            "sectionId": "cpa-ch-03-section-01",
+            "sectionHeading": "AICPA Code of Conduct, Covered-Member Independence, PCAOB & Sarbanes-Oxley (SOX)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "cpa-gloss-15",
@@ -10660,7 +10934,41 @@
         "https://nasba.org/exams/cpaexam/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "detection risk (dr)",
+          "detection risk",
+          "dr"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "cpa-ch-02",
+          "cpa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cpa-ch-02",
+            "chapterTitle": "FAR — Equity, Cash Flows, Ratios & Governmental/NFP Accounting",
+            "domainId": "cpa-d2-far-equity-gov",
+            "domain": "FAR: Equity, Cash Flows & Gov/NFP",
+            "sectionId": "cpa-ch-02-section-05",
+            "sectionHeading": "Not-for-Profit Accounting (ASC 958): Donor Restrictions, Pledges & Functional Expenses",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cpa-ch-03",
+            "chapterTitle": "AUD — Ethics, Risk Assessment, Internal Controls, Audit Sampling & Reports",
+            "domainId": "cpa-d3-aud",
+            "domain": "AUD: Risk, Controls, Sampling & Reports",
+            "sectionId": "cpa-ch-03-section-02",
+            "sectionHeading": "Predecessor Inquiry, Materiality, Fraud (`AU-C 240`) & Audit Risk (`AR = IR × CR × DR`)",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "id": "cpa-gloss-16",
@@ -10684,7 +10992,29 @@
         "https://nasba.org/exams/cpaexam/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "performance materiality"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cpa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cpa-ch-03",
+            "chapterTitle": "AUD — Ethics, Risk Assessment, Internal Controls, Audit Sampling & Reports",
+            "domainId": "cpa-d3-aud",
+            "domain": "AUD: Risk, Controls, Sampling & Reports",
+            "sectionId": "cpa-ch-03-section-02",
+            "sectionHeading": "Predecessor Inquiry, Materiality, Fraud (`AU-C 240`) & Audit Risk (`AR = IR × CR × DR`)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "cpa-gloss-17",
@@ -10708,7 +11038,31 @@
         "https://nasba.org/exams/cpaexam/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "vouching vs tracing",
+          "vouching",
+          "tracing"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cpa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cpa-ch-03",
+            "chapterTitle": "AUD — Ethics, Risk Assessment, Internal Controls, Audit Sampling & Reports",
+            "domainId": "cpa-d3-aud",
+            "domain": "AUD: Risk, Controls, Sampling & Reports",
+            "sectionId": "cpa-ch-03-section-03",
+            "sectionHeading": "COSO Internal Control (`CRIME`), Segregation of Duties (`ARC`), ITGCs & Assertions",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "cpa-gloss-18",
@@ -10732,7 +11086,31 @@
         "https://nasba.org/exams/cpaexam/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "monetary unit sampling (mus)",
+          "monetary unit sampling",
+          "mus"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cpa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cpa-ch-03",
+            "chapterTitle": "AUD — Ethics, Risk Assessment, Internal Controls, Audit Sampling & Reports",
+            "domainId": "cpa-d3-aud",
+            "domain": "AUD: Risk, Controls, Sampling & Reports",
+            "sectionId": "cpa-ch-03-section-04",
+            "sectionHeading": "Audit Evidence Hierarchy, Confirmations, Analytical Procedures & Audit Sampling (Attribute & MUS)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "cpa-gloss-19",
@@ -10756,7 +11134,31 @@
         "https://nasba.org/exams/cpaexam/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "adverse vs disclaimer opinion",
+          "adverse",
+          "disclaimer opinion"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cpa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cpa-ch-03",
+            "chapterTitle": "AUD — Ethics, Risk Assessment, Internal Controls, Audit Sampling & Reports",
+            "domainId": "cpa-d3-aud",
+            "domain": "AUD: Risk, Controls, Sampling & Reports",
+            "sectionId": "cpa-ch-03-section-05",
+            "sectionHeading": "Audit Opinions, Emphasis/CAM/KOM Paragraphs, SSARS (Prep/Comp/Review) & SSAEs",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "cpa-gloss-20",
@@ -10780,7 +11182,31 @@
         "https://nasba.org/exams/cpaexam/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "critical audit matter (cam)",
+          "critical audit matter",
+          "cam"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cpa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cpa-ch-03",
+            "chapterTitle": "AUD — Ethics, Risk Assessment, Internal Controls, Audit Sampling & Reports",
+            "domainId": "cpa-d3-aud",
+            "domain": "AUD: Risk, Controls, Sampling & Reports",
+            "sectionId": "cpa-ch-03-section-05",
+            "sectionHeading": "Audit Opinions, Emphasis/CAM/KOM Paragraphs, SSARS (Prep/Comp/Review) & SSAEs",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "cpa-gloss-21",
@@ -10900,7 +11326,31 @@
         "https://nasba.org/exams/cpaexam/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dividends received deduction (drd)",
+          "dividends received deduction",
+          "drd"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cpa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cpa-ch-04",
+            "chapterTitle": "REG — Federal Individual/Entity Taxation, Property Basis & Business Law",
+            "domainId": "cpa-d4-reg",
+            "domain": "REG: Federal Tax, Basis & Business Law",
+            "sectionId": "cpa-ch-04-section-03",
+            "sectionHeading": "Entity Taxation: C Corporations (Form 1120), S Corporations (1120-S) & Partnerships (1065)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "cpa-gloss-26",
@@ -10948,7 +11398,29 @@
         "https://nasba.org/exams/cpaexam/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "substantial authority"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cpa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cpa-ch-04",
+            "chapterTitle": "REG — Federal Individual/Entity Taxation, Property Basis & Business Law",
+            "domainId": "cpa-d4-reg",
+            "domain": "REG: Federal Tax, Basis & Business Law",
+            "sectionId": "cpa-ch-04-section-04",
+            "sectionHeading": "Treasury Circular 230 Ethics, Tax Preparer Standards, Penalties & Statute of Limitations",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "cpa-gloss-28",
@@ -10972,7 +11444,29 @@
         "https://nasba.org/exams/cpaexam/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "treasury circular 230"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cpa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cpa-ch-04",
+            "chapterTitle": "REG — Federal Individual/Entity Taxation, Property Basis & Business Law",
+            "domainId": "cpa-d4-reg",
+            "domain": "REG: Federal Tax, Basis & Business Law",
+            "sectionId": "cpa-ch-04-section-04",
+            "sectionHeading": "Treasury Circular 230 Ethics, Tax Preparer Standards, Penalties & Statute of Limitations",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "cpa-gloss-29",
@@ -10996,7 +11490,31 @@
         "https://nasba.org/exams/cpaexam/"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "merchant's firm offer (ucc 2-205)",
+          "merchant's firm offer",
+          "ucc 2-205"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cpa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cpa-ch-04",
+            "chapterTitle": "REG — Federal Individual/Entity Taxation, Property Basis & Business Law",
+            "domainId": "cpa-d4-reg",
+            "domain": "REG: Federal Tax, Basis & Business Law",
+            "sectionId": "cpa-ch-04-section-05",
+            "sectionHeading": "Business Law: Common-Law Contracts vs UCC Art. 2 Sales, Agency, Suretyship & Bankruptcy",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "cpa-gloss-30",
@@ -13835,5 +14353,1839 @@
     "richLessonPrototypes": 4,
     "status": "foundation-prototype",
     "note": "All four CPA Core domains ship with five navigable accounting/audit/tax sections, worked examples, non-examples, comparison matrices, retrieval prompts, and transfer moves; independent licensed CPA review remains pending."
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cpa-diagram-01",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cpa-diagram-placement-01"
+      ],
+      "legacySource": "test_prep/cpa_core_foundation_pilot_learning_library.json#diagrams/cpa-diagram-01",
+      "title": "FAR I Recognition Engine: ASC 606 Revenue, Effective-Interest Bonds & ASC 842 Leases",
+      "caption": "Linking relative standalone selling prices, carrying-value effective interest, and OWNES finance vs operating lease rules.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 760,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#0f172a",
+              "height": "220",
+              "rx": "12",
+              "width": "760"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "160",
+              "rx": "8",
+              "stroke": "#38bdf8",
+              "width": "230",
+              "x": "18",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "133",
+              "y": "56"
+            },
+            "text": "ASC 606 Revenue (5 Steps)"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "133",
+              "y": "84"
+            },
+            "text": "1. Contract -> 2. Distinct Obligations"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "133",
+              "y": "108"
+            },
+            "text": "3. Price -> 4. Relative SSP Split"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "133",
+              "y": "132"
+            },
+            "text": "5. Point-in-Time vs % Complete"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#38bdf8",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "133",
+              "y": "158"
+            },
+            "text": "Expected Loss = 100% Immediate!"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "160",
+              "rx": "8",
+              "stroke": "#818cf8",
+              "width": "230",
+              "x": "265",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#e0e7ff",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "56"
+            },
+            "text": "Bonds & PP&E Measurement"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "84"
+            },
+            "text": "Int Exp = Carry * Market Yield"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "108"
+            },
+            "text": "Cash Paid = Face * Stated Rate"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "132"
+            },
+            "text": "DDB = (2/N) * BV (Salvage Floor)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#a5b4fc",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "158"
+            },
+            "text": "ASC 360: Undisc CF -> BV - FV"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "160",
+              "rx": "8",
+              "stroke": "#34d399",
+              "width": "230",
+              "x": "512",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#d1fae5",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "627",
+              "y": "56"
+            },
+            "text": "ASC 842, 450 & 740"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "627",
+              "y": "84"
+            },
+            "text": "ROU + Liab = PV(Lease Payments)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "627",
+              "y": "108"
+            },
+            "text": "OWNES -> Finance vs Operating"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "627",
+              "y": "132"
+            },
+            "text": "ASC 450: Probable + Low-End"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#6ee7b7",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "627",
+              "y": "158"
+            },
+            "text": "DTA/DTL @ Enacted Future Rate"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "ASC 606 Revenue (5 Steps)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "1. Contract -> 2. Distinct Obligations"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "3. Price -> 4. Relative SSP Split"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "5. Point-in-Time vs % Complete"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Expected Loss = 100% Immediate!"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "Bonds & PP&E Measurement"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Int Exp = Carry * Market Yield"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Cash Paid = Face * Stated Rate"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "DDB = (2/N) * BV (Salvage Floor)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "ASC 360: Undisc CF -> BV - FV"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "ASC 842, 450 & 740"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "ROU + Liab = PV(Lease Payments)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0017",
+          "text": "OWNES -> Finance vs Operating"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0018",
+          "text": "ASC 450: Probable + Low-End"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0019",
+          "text": "DTA/DTL @ Enacted Future Rate"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "FAR I Recognition Engine: ASC 606 Revenue, Effective-Interest Bonds & ASC 842 Leases",
+        "caption": "Linking relative standalone selling prices, carrying-value effective interest, and OWNES finance vs operating lease rules.",
+        "description": "",
+        "orderedLabels": [
+          "ASC 606 Revenue (5 Steps)",
+          "1. Contract -> 2. Distinct Obligations",
+          "3. Price -> 4. Relative SSP Split",
+          "5. Point-in-Time vs % Complete",
+          "Expected Loss = 100% Immediate!",
+          "Bonds & PP&E Measurement",
+          "Int Exp = Carry * Market Yield",
+          "Cash Paid = Face * Stated Rate",
+          "DDB = (2/N) * BV (Salvage Floor)",
+          "ASC 360: Undisc CF -> BV - FV",
+          "ASC 842, 450 & 740",
+          "ROU + Liab = PV(Lease Payments)",
+          "OWNES -> Finance vs Operating",
+          "ASC 450: Probable + Low-End",
+          "DTA/DTL @ Enacted Future Rate"
+        ],
+        "orderedText": "Title: FAR I Recognition Engine: ASC 606 Revenue, Effective-Interest Bonds & ASC 842 Leases\n\nCaption: Linking relative standalone selling prices, carrying-value effective interest, and OWNES finance vs operating lease rules.\n\nDiagram labels in source reading order:\n1. ASC 606 Revenue (5 Steps)\n2. 1. Contract -> 2. Distinct Obligations\n3. 3. Price -> 4. Relative SSP Split\n4. 5. Point-in-Time vs % Complete\n5. Expected Loss = 100% Immediate!\n6. Bonds & PP&E Measurement\n7. Int Exp = Carry * Market Yield\n8. Cash Paid = Face * Stated Rate\n9. DDB = (2/N) * BV (Salvage Floor)\n10. ASC 360: Undisc CF -> BV - FV\n11. ASC 842, 450 & 740\n12. ROU + Liab = PV(Lease Payments)\n13. OWNES -> Finance vs Operating\n14. ASC 450: Probable + Low-End\n15. DTA/DTL @ Enacted Future Rate"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "74e42d1ff57f32679736e9155e0b33dfc145394a6c4dc7bf877bdc2c05899fa3",
+        "legacyMetadata": "fa821a38aa4020c8cc259415f9a26a256c3feaea0fe757df4addf1ff05384bd1",
+        "nativeVector": "8ac796943d1f69a05e5c15910de1eeb97599f5073564b1dec09922d95768c96b",
+        "orderedLabels": "ac91a9d4401cc80e268b55b07a633aae7d63f2d7a4c169915276c7ce1b36eca0",
+        "completeTextAlternative": "15e37bd5c7417816d90216226e918c1c5164714451fe6392cfb55b3435fbde9f"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 19,
+        "projectedNodes": 19,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cpa-diagram-02",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cpa-diagram-placement-02"
+      ],
+      "legacySource": "test_prep/cpa_core_foundation_pilot_learning_library.json#diagrams/cpa-diagram-02",
+      "title": "FAR II Architecture: Diluted EPS, ASC 230 Cash Flows, GASB Funds & ASC 958 NFPs",
+      "caption": "Comparing Treasury-Stock/If-Converted EPS, Indirect Cash Flows, GRaSPP Modified Accrual, and NFP Donor Restrictions.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 760,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#0f172a",
+              "height": "220",
+              "rx": "12",
+              "width": "760"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "160",
+              "rx": "8",
+              "stroke": "#38bdf8",
+              "width": "172",
+              "x": "18",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "104",
+              "y": "56"
+            },
+            "text": "Basic & Diluted EPS"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "104",
+              "y": "84"
+            },
+            "text": "(NI - Pref) / WA Shares"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "104",
+              "y": "108"
+            },
+            "text": "Options: Treasury Stock"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "104",
+              "y": "132"
+            },
+            "text": "Bonds: +Int*(1-t) / Sh"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#38bdf8",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "104",
+              "y": "158"
+            },
+            "text": "Exclude Anti-Dilutive!"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "160",
+              "rx": "8",
+              "stroke": "#fbbf24",
+              "width": "172",
+              "x": "204",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#fef3c7",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "290",
+              "y": "56"
+            },
+            "text": "ASC 230 Cash Flows"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "290",
+              "y": "84"
+            },
+            "text": "Op: NI+Depr-Gain-ΔCA+ΔCL"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "290",
+              "y": "108"
+            },
+            "text": "Inv: PP&E/Sec Proceeds"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "290",
+              "y": "132"
+            },
+            "text": "Fin: Debt/Stock/Div Paid"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#fcd34d",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "290",
+              "y": "158"
+            },
+            "text": "Int Paid = Operating!"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "160",
+              "rx": "8",
+              "stroke": "#c084fc",
+              "width": "172",
+              "x": "390",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#f3e8ff",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "476",
+              "y": "56"
+            },
+            "text": "GASB Governmental"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "476",
+              "y": "84"
+            },
+            "text": "GRaSPP: Mod Accrual"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "476",
+              "y": "108"
+            },
+            "text": "SE + CIPPOE: Full Accrual"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "476",
+              "y": "132"
+            },
+            "text": "N-R-C-A-U Fund Bal"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#d8b4fe",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "476",
+              "y": "158"
+            },
+            "text": "Exclude CIPPOE @ GW"
+          },
+          {
+            "nodeId": "vector-node-0020",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "160",
+              "rx": "8",
+              "stroke": "#34d399",
+              "width": "166",
+              "x": "576",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0021",
+            "type": "text",
+            "attributes": {
+              "fill": "#d1fae5",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "659",
+              "y": "56"
+            },
+            "text": "ASC 958 Not-for-Profit"
+          },
+          {
+            "nodeId": "vector-node-0022",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "659",
+              "y": "84"
+            },
+            "text": "2 Net Asset Classes"
+          },
+          {
+            "nodeId": "vector-node-0023",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "659",
+              "y": "108"
+            },
+            "text": "Board Desig = Without"
+          },
+          {
+            "nodeId": "vector-node-0024",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "659",
+              "y": "132"
+            },
+            "text": "All Expenses = Without"
+          },
+          {
+            "nodeId": "vector-node-0025",
+            "type": "text",
+            "attributes": {
+              "fill": "#6ee7b7",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "659",
+              "y": "158"
+            },
+            "text": "Nature x Function"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Basic & Diluted EPS"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "(NI - Pref) / WA Shares"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Options: Treasury Stock"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Bonds: +Int*(1-t) / Sh"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Exclude Anti-Dilutive!"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "ASC 230 Cash Flows"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Op: NI+Depr-Gain-ΔCA+ΔCL"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Inv: PP&E/Sec Proceeds"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Fin: Debt/Stock/Div Paid"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Int Paid = Operating!"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "GASB Governmental"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "GRaSPP: Mod Accrual"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0017",
+          "text": "SE + CIPPOE: Full Accrual"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0018",
+          "text": "N-R-C-A-U Fund Bal"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0019",
+          "text": "Exclude CIPPOE @ GW"
+        },
+        {
+          "order": 16,
+          "nodeId": "vector-node-0021",
+          "text": "ASC 958 Not-for-Profit"
+        },
+        {
+          "order": 17,
+          "nodeId": "vector-node-0022",
+          "text": "2 Net Asset Classes"
+        },
+        {
+          "order": 18,
+          "nodeId": "vector-node-0023",
+          "text": "Board Desig = Without"
+        },
+        {
+          "order": 19,
+          "nodeId": "vector-node-0024",
+          "text": "All Expenses = Without"
+        },
+        {
+          "order": 20,
+          "nodeId": "vector-node-0025",
+          "text": "Nature x Function"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "FAR II Architecture: Diluted EPS, ASC 230 Cash Flows, GASB Funds & ASC 958 NFPs",
+        "caption": "Comparing Treasury-Stock/If-Converted EPS, Indirect Cash Flows, GRaSPP Modified Accrual, and NFP Donor Restrictions.",
+        "description": "",
+        "orderedLabels": [
+          "Basic & Diluted EPS",
+          "(NI - Pref) / WA Shares",
+          "Options: Treasury Stock",
+          "Bonds: +Int*(1-t) / Sh",
+          "Exclude Anti-Dilutive!",
+          "ASC 230 Cash Flows",
+          "Op: NI+Depr-Gain-ΔCA+ΔCL",
+          "Inv: PP&E/Sec Proceeds",
+          "Fin: Debt/Stock/Div Paid",
+          "Int Paid = Operating!",
+          "GASB Governmental",
+          "GRaSPP: Mod Accrual",
+          "SE + CIPPOE: Full Accrual",
+          "N-R-C-A-U Fund Bal",
+          "Exclude CIPPOE @ GW",
+          "ASC 958 Not-for-Profit",
+          "2 Net Asset Classes",
+          "Board Desig = Without",
+          "All Expenses = Without",
+          "Nature x Function"
+        ],
+        "orderedText": "Title: FAR II Architecture: Diluted EPS, ASC 230 Cash Flows, GASB Funds & ASC 958 NFPs\n\nCaption: Comparing Treasury-Stock/If-Converted EPS, Indirect Cash Flows, GRaSPP Modified Accrual, and NFP Donor Restrictions.\n\nDiagram labels in source reading order:\n1. Basic & Diluted EPS\n2. (NI - Pref) / WA Shares\n3. Options: Treasury Stock\n4. Bonds: +Int*(1-t) / Sh\n5. Exclude Anti-Dilutive!\n6. ASC 230 Cash Flows\n7. Op: NI+Depr-Gain-ΔCA+ΔCL\n8. Inv: PP&E/Sec Proceeds\n9. Fin: Debt/Stock/Div Paid\n10. Int Paid = Operating!\n11. GASB Governmental\n12. GRaSPP: Mod Accrual\n13. SE + CIPPOE: Full Accrual\n14. N-R-C-A-U Fund Bal\n15. Exclude CIPPOE @ GW\n16. ASC 958 Not-for-Profit\n17. 2 Net Asset Classes\n18. Board Desig = Without\n19. All Expenses = Without\n20. Nature x Function"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "34f632f3a4b6c7653e75143870f4e3a7c0fd1a0abc172b54c53d4208ac23d4c0",
+        "legacyMetadata": "d4a820b2fa72edcba19eec057575378ab481a1f671b205e9c9132dbd1ea9d9e7",
+        "nativeVector": "3538badb7244eb86c629a21b77ccc945c7c9315f004de1f7ca0dc34e9a0f31fb",
+        "orderedLabels": "f43dcc0549d0700d805420f58b8e0a0f143af9889877e76b7baa17c53a111571",
+        "completeTextAlternative": "63e3d1ce767ad13f2d36552f304d72ef62e8f84f06e03e786223ad307dbbb2e1"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 25,
+        "projectedNodes": 25,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cpa-diagram-03",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cpa-diagram-placement-03"
+      ],
+      "legacySource": "test_prep/cpa_core_foundation_pilot_learning_library.json#diagrams/cpa-diagram-03",
+      "title": "AUD Engagement Flow: Risk Model, Assertions, Sampling & Opinion Matrix",
+      "caption": "Connecting DR = AR / (IR × CR), Vouching vs Tracing, MUS/Attribute Sampling, and the 2×2 Audit Opinion Matrix.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 760,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#0f172a",
+              "height": "220",
+              "rx": "12",
+              "width": "760"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "160",
+              "rx": "8",
+              "stroke": "#38bdf8",
+              "width": "175",
+              "x": "18",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "105",
+              "y": "56"
+            },
+            "text": "1. Risk & Independence"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "105",
+              "y": "84"
+            },
+            "text": "Direct Fin Int = Zero Tol"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "105",
+              "y": "108"
+            },
+            "text": "SOX 5-Yr Partner Rotate"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "105",
+              "y": "132"
+            },
+            "text": "DR = AR / (IR * CR)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#38bdf8",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "105",
+              "y": "158"
+            },
+            "text": "RMM Up -> DR Down!"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "160",
+              "rx": "8",
+              "stroke": "#818cf8",
+              "width": "175",
+              "x": "207",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#e0e7ff",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "294",
+              "y": "56"
+            },
+            "text": "2. Controls & Assertions"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "294",
+              "y": "84"
+            },
+            "text": "COSO (CRIME) + ARC"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "294",
+              "y": "108"
+            },
+            "text": "Vouch GL->Doc: Existence"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "294",
+              "y": "132"
+            },
+            "text": "Trace Doc->GL: Complete"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#a5b4fc",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "294",
+              "y": "158"
+            },
+            "text": "ICFR MW -> Adverse ICFR"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "160",
+              "rx": "8",
+              "stroke": "#34d399",
+              "width": "175",
+              "x": "396",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#d1fae5",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "483",
+              "y": "56"
+            },
+            "text": "3. Sampling Math"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "483",
+              "y": "84"
+            },
+            "text": "Attr: UDR <= Tolerable"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "483",
+              "y": "108"
+            },
+            "text": "MUS Int = BV / n"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "483",
+              "y": "132"
+            },
+            "text": "BV<Int: Taint% * Int"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#6ee7b7",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "483",
+              "y": "158"
+            },
+            "text": "BV>=Int: Exact (BV-AV)"
+          },
+          {
+            "nodeId": "vector-node-0020",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "160",
+              "rx": "8",
+              "stroke": "#f472b6",
+              "width": "157",
+              "x": "585",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0021",
+            "type": "text",
+            "attributes": {
+              "fill": "#fce7f3",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "663",
+              "y": "56"
+            },
+            "text": "4. Opinion 2x2"
+          },
+          {
+            "nodeId": "vector-node-0022",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "663",
+              "y": "84"
+            },
+            "text": "GAAP Mat -> Qualified"
+          },
+          {
+            "nodeId": "vector-node-0023",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "663",
+              "y": "108"
+            },
+            "text": "GAAP Perv -> Adverse"
+          },
+          {
+            "nodeId": "vector-node-0024",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "663",
+              "y": "132"
+            },
+            "text": "Scope Mat -> Qualified"
+          },
+          {
+            "nodeId": "vector-node-0025",
+            "type": "text",
+            "attributes": {
+              "fill": "#f9a8d4",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "663",
+              "y": "158"
+            },
+            "text": "Scope Perv -> Disclaim"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "1. Risk & Independence"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Direct Fin Int = Zero Tol"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "SOX 5-Yr Partner Rotate"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "DR = AR / (IR * CR)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "RMM Up -> DR Down!"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "2. Controls & Assertions"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "COSO (CRIME) + ARC"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Vouch GL->Doc: Existence"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Trace Doc->GL: Complete"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "ICFR MW -> Adverse ICFR"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "3. Sampling Math"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Attr: UDR <= Tolerable"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0017",
+          "text": "MUS Int = BV / n"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0018",
+          "text": "BV<Int: Taint% * Int"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0019",
+          "text": "BV>=Int: Exact (BV-AV)"
+        },
+        {
+          "order": 16,
+          "nodeId": "vector-node-0021",
+          "text": "4. Opinion 2x2"
+        },
+        {
+          "order": 17,
+          "nodeId": "vector-node-0022",
+          "text": "GAAP Mat -> Qualified"
+        },
+        {
+          "order": 18,
+          "nodeId": "vector-node-0023",
+          "text": "GAAP Perv -> Adverse"
+        },
+        {
+          "order": 19,
+          "nodeId": "vector-node-0024",
+          "text": "Scope Mat -> Qualified"
+        },
+        {
+          "order": 20,
+          "nodeId": "vector-node-0025",
+          "text": "Scope Perv -> Disclaim"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "AUD Engagement Flow: Risk Model, Assertions, Sampling & Opinion Matrix",
+        "caption": "Connecting DR = AR / (IR × CR), Vouching vs Tracing, MUS/Attribute Sampling, and the 2×2 Audit Opinion Matrix.",
+        "description": "",
+        "orderedLabels": [
+          "1. Risk & Independence",
+          "Direct Fin Int = Zero Tol",
+          "SOX 5-Yr Partner Rotate",
+          "DR = AR / (IR * CR)",
+          "RMM Up -> DR Down!",
+          "2. Controls & Assertions",
+          "COSO (CRIME) + ARC",
+          "Vouch GL->Doc: Existence",
+          "Trace Doc->GL: Complete",
+          "ICFR MW -> Adverse ICFR",
+          "3. Sampling Math",
+          "Attr: UDR <= Tolerable",
+          "MUS Int = BV / n",
+          "BV<Int: Taint% * Int",
+          "BV>=Int: Exact (BV-AV)",
+          "4. Opinion 2x2",
+          "GAAP Mat -> Qualified",
+          "GAAP Perv -> Adverse",
+          "Scope Mat -> Qualified",
+          "Scope Perv -> Disclaim"
+        ],
+        "orderedText": "Title: AUD Engagement Flow: Risk Model, Assertions, Sampling & Opinion Matrix\n\nCaption: Connecting DR = AR / (IR × CR), Vouching vs Tracing, MUS/Attribute Sampling, and the 2×2 Audit Opinion Matrix.\n\nDiagram labels in source reading order:\n1. 1. Risk & Independence\n2. Direct Fin Int = Zero Tol\n3. SOX 5-Yr Partner Rotate\n4. DR = AR / (IR * CR)\n5. RMM Up -> DR Down!\n6. 2. Controls & Assertions\n7. COSO (CRIME) + ARC\n8. Vouch GL->Doc: Existence\n9. Trace Doc->GL: Complete\n10. ICFR MW -> Adverse ICFR\n11. 3. Sampling Math\n12. Attr: UDR <= Tolerable\n13. MUS Int = BV / n\n14. BV<Int: Taint% * Int\n15. BV>=Int: Exact (BV-AV)\n16. 4. Opinion 2x2\n17. GAAP Mat -> Qualified\n18. GAAP Perv -> Adverse\n19. Scope Mat -> Qualified\n20. Scope Perv -> Disclaim"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "a090bcbe7796e3b465e1bd94624bb45525a8bc0b386a447d93dcab3958a9ddf3",
+        "legacyMetadata": "29496d1549fd0d28590bc852e2e05d7d2f14d53febf403aab6cb740ffce51f07",
+        "nativeVector": "14e13fdd3cd9d47c1cd4ea0bccfa7aea2d10919b1546122f6a8b2baee905161d",
+        "orderedLabels": "7d380cb083ab2a034043352d8b4dfb01d02607253c49ab7a2875da7005e86703",
+        "completeTextAlternative": "7c0dd8734e46e3b2fd03c2e71449fff5f411c3b90ab27a4db3fd6786df7cc3a8"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 25,
+        "projectedNodes": 25,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cpa-diagram-04",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cpa-diagram-placement-04"
+      ],
+      "legacySource": "test_prep/cpa_core_foundation_pilot_learning_library.json#diagrams/cpa-diagram-04",
+      "title": "REG Decision Map: Form 1040, Property Basis/1031/1245, Entity Tax & UCC vs Common Law",
+      "caption": "Contrasting individual/entity tax rules, gift/inherited/1031 basis, Circular 230 penalties, and UCC Art. 2 vs Common Law.",
+      "description": "",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 760,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#0f172a",
+              "height": "220",
+              "rx": "12",
+              "width": "760"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "160",
+              "rx": "8",
+              "stroke": "#38bdf8",
+              "width": "175",
+              "x": "18",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "105",
+              "y": "56"
+            },
+            "text": "1040 & Basis Rules"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "105",
+              "y": "84"
+            },
+            "text": "Med > 7.5% AGI | Cap -$3k"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "105",
+              "y": "108"
+            },
+            "text": "Inherited = FMV (Auto LT)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "105",
+              "y": "132"
+            },
+            "text": "Gift: AB (or Dual Basis)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#38bdf8",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "105",
+              "y": "158"
+            },
+            "text": "1031 Real: min(Gain,Boot)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "160",
+              "rx": "8",
+              "stroke": "#fbbf24",
+              "width": "175",
+              "x": "207",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#fef3c7",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "294",
+              "y": "56"
+            },
+            "text": "C-Corp / S-Corp / Ptr"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "294",
+              "y": "84"
+            },
+            "text": "C-Corp: 21%, DRD 50/65/100"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "294",
+              "y": "108"
+            },
+            "text": "Ptr Basis: +Share of Debt"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "294",
+              "y": "132"
+            },
+            "text": "S-Corp: Direct Loans ONLY"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#fcd34d",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "294",
+              "y": "158"
+            },
+            "text": "Corp Prop Dist = FMV-AB"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "160",
+              "rx": "8",
+              "stroke": "#c084fc",
+              "width": "175",
+              "x": "396",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#f3e8ff",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "483",
+              "y": "56"
+            },
+            "text": "Circ 230 & Penalties"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "483",
+              "y": "84"
+            },
+            "text": "Undisc 40% | Disc 20%"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "483",
+              "y": "108"
+            },
+            "text": "FTF 5% | FTP 0.5% (5% cap)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "483",
+              "y": "132"
+            },
+            "text": "Statute: 3y / 6y / Inf"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#d8b4fe",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "483",
+              "y": "158"
+            },
+            "text": "No Contingent Orig 1040!"
+          },
+          {
+            "nodeId": "vector-node-0020",
+            "type": "rect",
+            "attributes": {
+              "fill": "#1e293b",
+              "height": "160",
+              "rx": "8",
+              "stroke": "#34d399",
+              "width": "157",
+              "x": "585",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0021",
+            "type": "text",
+            "attributes": {
+              "fill": "#d1fae5",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "663",
+              "y": "56"
+            },
+            "text": "Business Law Fork"
+          },
+          {
+            "nodeId": "vector-node-0022",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "663",
+              "y": "84"
+            },
+            "text": "UCC Goods: Firm <= 3m"
+          },
+          {
+            "nodeId": "vector-node-0023",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "663",
+              "y": "108"
+            },
+            "text": "UCC Mod: Good Faith ($0)"
+          },
+          {
+            "nodeId": "vector-node-0024",
+            "type": "text",
+            "attributes": {
+              "fill": "#cbd5e1",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "663",
+              "y": "132"
+            },
+            "text": "MY LEGS (Goods >= $500)"
+          },
+          {
+            "nodeId": "vector-node-0025",
+            "type": "text",
+            "attributes": {
+              "fill": "#6ee7b7",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "663",
+              "y": "158"
+            },
+            "text": "Cosurety Pro-Rata"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "1040 & Basis Rules"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Med > 7.5% AGI | Cap -$3k"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Inherited = FMV (Auto LT)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Gift: AB (or Dual Basis)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "1031 Real: min(Gain,Boot)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "C-Corp / S-Corp / Ptr"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "C-Corp: 21%, DRD 50/65/100"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Ptr Basis: +Share of Debt"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "S-Corp: Direct Loans ONLY"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Corp Prop Dist = FMV-AB"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "Circ 230 & Penalties"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Undisc 40% | Disc 20%"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0017",
+          "text": "FTF 5% | FTP 0.5% (5% cap)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0018",
+          "text": "Statute: 3y / 6y / Inf"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0019",
+          "text": "No Contingent Orig 1040!"
+        },
+        {
+          "order": 16,
+          "nodeId": "vector-node-0021",
+          "text": "Business Law Fork"
+        },
+        {
+          "order": 17,
+          "nodeId": "vector-node-0022",
+          "text": "UCC Goods: Firm <= 3m"
+        },
+        {
+          "order": 18,
+          "nodeId": "vector-node-0023",
+          "text": "UCC Mod: Good Faith ($0)"
+        },
+        {
+          "order": 19,
+          "nodeId": "vector-node-0024",
+          "text": "MY LEGS (Goods >= $500)"
+        },
+        {
+          "order": 20,
+          "nodeId": "vector-node-0025",
+          "text": "Cosurety Pro-Rata"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "REG Decision Map: Form 1040, Property Basis/1031/1245, Entity Tax & UCC vs Common Law",
+        "caption": "Contrasting individual/entity tax rules, gift/inherited/1031 basis, Circular 230 penalties, and UCC Art. 2 vs Common Law.",
+        "description": "",
+        "orderedLabels": [
+          "1040 & Basis Rules",
+          "Med > 7.5% AGI | Cap -$3k",
+          "Inherited = FMV (Auto LT)",
+          "Gift: AB (or Dual Basis)",
+          "1031 Real: min(Gain,Boot)",
+          "C-Corp / S-Corp / Ptr",
+          "C-Corp: 21%, DRD 50/65/100",
+          "Ptr Basis: +Share of Debt",
+          "S-Corp: Direct Loans ONLY",
+          "Corp Prop Dist = FMV-AB",
+          "Circ 230 & Penalties",
+          "Undisc 40% | Disc 20%",
+          "FTF 5% | FTP 0.5% (5% cap)",
+          "Statute: 3y / 6y / Inf",
+          "No Contingent Orig 1040!",
+          "Business Law Fork",
+          "UCC Goods: Firm <= 3m",
+          "UCC Mod: Good Faith ($0)",
+          "MY LEGS (Goods >= $500)",
+          "Cosurety Pro-Rata"
+        ],
+        "orderedText": "Title: REG Decision Map: Form 1040, Property Basis/1031/1245, Entity Tax & UCC vs Common Law\n\nCaption: Contrasting individual/entity tax rules, gift/inherited/1031 basis, Circular 230 penalties, and UCC Art. 2 vs Common Law.\n\nDiagram labels in source reading order:\n1. 1040 & Basis Rules\n2. Med > 7.5% AGI | Cap -$3k\n3. Inherited = FMV (Auto LT)\n4. Gift: AB (or Dual Basis)\n5. 1031 Real: min(Gain,Boot)\n6. C-Corp / S-Corp / Ptr\n7. C-Corp: 21%, DRD 50/65/100\n8. Ptr Basis: +Share of Debt\n9. S-Corp: Direct Loans ONLY\n10. Corp Prop Dist = FMV-AB\n11. Circ 230 & Penalties\n12. Undisc 40% | Disc 20%\n13. FTF 5% | FTP 0.5% (5% cap)\n14. Statute: 3y / 6y / Inf\n15. No Contingent Orig 1040!\n16. Business Law Fork\n17. UCC Goods: Firm <= 3m\n18. UCC Mod: Good Faith ($0)\n19. MY LEGS (Goods >= $500)\n20. Cosurety Pro-Rata"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "690872ff73f9eeadfef259905ede1d5cbb75ac1da5f65e2b667697438ae618be",
+        "legacyMetadata": "d7ff453259489e651e5ad095fbbeef95f9cad9372a3a123e3d5440e1206286ea",
+        "nativeVector": "459aaa55507d5b7d4eea802babd8f8149f8ab8fb09ff5c5bfcaf5af25d073f72",
+        "orderedLabels": "0f27a7ab1f22ff69c816e9ae2f6ebebb1c56eeb70b0961c84f78ba18f295271b",
+        "completeTextAlternative": "b1a8138d7ddf18475fd45571b9ea4b1ff036eda88917b38c93244ed29e46efa3"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 25,
+        "projectedNodes": 25,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

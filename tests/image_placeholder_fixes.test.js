@@ -40,7 +40,14 @@ describe('#6 pick-extracted — empty-array no longer shadows the populated pare
     expect(src).not.toContain("(window.__alloflowExtractedImages||(function(){try{return window.parent&&window.parent.__alloflowExtractedImages;}catch(_){return null;}})()))||[]");
     // the fixed resolution: parent-if-nonempty, else local-if-nonempty, else either-or-empty
     const occurrences = (src.match(/var list=\(_pL&&_pL\.length\)\?_pL:\(\(_lL&&_lL\.length\)\?_lL:\(_pL\|\|_lL\|\|\[\]\)\)/g) || []).length;
-    expect(occurrences).toBe(2); // both _pickHandler and _pickHandler2
+    // eba3c09ede: the first picker became a delegated listener using _getExtractedImagesList (same
+    // parent-if-nonempty, else local-if-nonempty rule); _pickHandler2 keeps the inline form.
+    expect(occurrences).toBe(1); // _pickHandler2
+    expect(src).toContain("const localList = (w && w.__alloflowExtractedImages) || null;");
+    expect(src).toContain("try { parentList = (w && w.parent && w.parent.__alloflowExtractedImages) || (typeof window !== 'undefined' ? window.__alloflowExtractedImages : null); }");
+    expect(src).toContain('return (parentList && parentList.length) ? parentList : ((localList && localList.length) ? localList : (parentList || localList || []));');
+    expect(src).toContain('const c = _containerFor(target);');
+    expect(src).toContain('const list = _getExtractedImagesList();');
   });
 
   it('still shows an honest empty-state message only when BOTH lists are genuinely empty', () => {

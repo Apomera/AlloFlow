@@ -85,7 +85,7 @@
     "testWiseness": {
       "keyedItemCount": 320,
       "keyCycleSharePercent": 20.1,
-      "keyLongestSharePercent": 38.1,
+      "keyLongestSharePercent": 35.3,
       "keyLongerByQuarterSharePercent": 0.3,
       "distractorRationaleCount": 960,
       "distinctDistractorRationaleCount": 960,
@@ -290,8 +290,8 @@
     "brokenPunctCount": 0
   },
   "inputs": {
-    "packSha256": "fd4f2a3980ceb58c6bf597256a1980ce02954fa8f4a251f36285ffaa68ab3de6",
-    "learningLibrarySha256": "44dc97c5ca9139a2969f51b69fcdc9a2da1a88ef888c38aff5ac929665aa6616",
+    "packSha256": "62fa50531b30d07cafa3d9fa0dd3842aabf1e0df47a3a73fd8d405cc6e8e5ee8",
+    "learningLibrarySha256": "93e9d8aeb02f1d6a57f431c031ee3e35d5e3bc4bb7882c91d5528b769d9c82f8",
     "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-precalculus-course-and-exam-description.pdf",
     "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-precalculus",
     "officialExamUrl": "https://apcentral.collegeboard.org/courses/ap-precalculus/exam"
@@ -301,15 +301,15 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "fd4f2a3980ceb58c6bf597256a1980ce02954fa8f4a251f36285ffaa68ab3de6",
-      "deploySha256": "fd4f2a3980ceb58c6bf597256a1980ce02954fa8f4a251f36285ffaa68ab3de6"
+      "sourceSha256": "62fa50531b30d07cafa3d9fa0dd3842aabf1e0df47a3a73fd8d405cc6e8e5ee8",
+      "deploySha256": "62fa50531b30d07cafa3d9fa0dd3842aabf1e0df47a3a73fd8d405cc6e8e5ee8"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "44dc97c5ca9139a2969f51b69fcdc9a2da1a88ef888c38aff5ac929665aa6616",
-      "deploySha256": "44dc97c5ca9139a2969f51b69fcdc9a2da1a88ef888c38aff5ac929665aa6616"
+      "sourceSha256": "93e9d8aeb02f1d6a57f431c031ee3e35d5e3bc4bb7882c91d5528b769d9c82f8",
+      "deploySha256": "93e9d8aeb02f1d6a57f431c031ee3e35d5e3bc4bb7882c91d5528b769d9c82f8"
     }
   ],
   "releaseBlockers": [

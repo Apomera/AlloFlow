@@ -41,7 +41,9 @@ describe('pdf.js extraction/OCR awaits are timeboxed (anti-hang)', () => {
 
   it('the mixed-page OCR render path awaits are wrapped in _withTimeout', () => {
     expect(src).toContain("await _withTimeout(window.pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).promise, 60000, 'pdf.js getDocument (mixed-page OCR)')");
-    expect(src).toContain("await _withTimeout(page.render({ canvasContext: cctx, viewport }).promise, 45000,");
+    // 34e0cbbf36: the render task is kept so a timed-out render is cancelled, as in the OCR path above.
+    expect(src).toContain("_renderTask = page.render({ canvasContext: cctx, viewport });");
+    expect(src).toContain("await _withTimeout(_renderTask.promise, 45000, 'page.render (mixed-page OCR p' + p + ')');");
   });
 
   it('the PRIMARY digital-text extraction (extractPdfTextDeterministic) awaits are wrapped', () => {
@@ -71,8 +73,11 @@ describe('pdf.js extraction/OCR awaits are timeboxed (anti-hang)', () => {
     // A raw fetch(_fontUrl) to the Noto CDN could hang ALL tagged-PDF generation for an Arabic/
     // Pashto/CJK scanned doc. Now AbortController-bounded (cancels the connection, not just abandons
     // it) so a hung CDN degrades that script's layer to Helvetica instead of hanging.
-    expect(src).toContain('await fetch(_fontUrl, { signal: _fc.signal })');
-    expect(src).toContain('setTimeout(() => { try { _fc.abort(); } catch (_) {} }, 25000)');
+    // eba3c09ede: the single _fontUrl became a loop over candidate CDN URLs, each fetch still
+    // AbortController-bounded (15 s per candidate).
+    expect(src).toContain('const resp = await fetch(_candidateUrl, _fc ? { signal: _fc.signal } : undefined);');
+    expect(src).toContain('setTimeout(() => { try { _fc.abort(); } catch (_) {} }, 15000)');
+    expect(src).not.toContain('const resp = await fetch(_candidateUrl);');
     expect(src).not.toContain('const resp = await fetch(_fontUrl);'); // the raw form must be gone
   });
 

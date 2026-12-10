@@ -22,6 +22,8 @@ function comparisonNotebook() {
   ] };
 }
 
+// 07ab565373: the comparison CSV download starts with a UTF-8 BOM; strip exactly that one before parsing.
+const withoutBom = (csv) => { expect(csv.charAt(0)).toBe('\uFEFF'); return csv.slice(1); };
 function readComparisonCSV(csv) {
   const records = []; let row = [];
   const cells = [...csv.matchAll(/"((?:[^"]|"")*)"(,|\r\n|$)/g)];
@@ -1015,10 +1017,10 @@ describe('Mounted resistance controls', { timeout: 60000 }, () => {
     const book = latestData.microbiology.resistanceNotebook;
     for (const label of ['Download resistance notebook', 'Download resistance CSV', 'Download comparison report', 'Download comparison CSV']) click(label);
     expect(downloads.blobs.map(blob => blob.parts.join(''))).toEqual([
-      api.exportText(book), api.exportCSV(book), api.exportComparisonText(book, pair), api.exportComparisonCSV(book, pair)
+      api.exportText(book), api.exportCSV(book), api.exportComparisonText(book, pair), '\uFEFF' + api.exportComparisonCSV(book, pair)
     ]);
     expect(downloads.blobs[0].parts.join('')).toContain('My written evidence: Original A\nLater reflection: =Evidence("A"),\nLater reasoning');
-    const csv = readComparisonCSV(downloads.blobs[3].parts.join(''));
+    const csv = readComparisonCSV(withoutBom(downloads.blobs[3].parts.join('')));
     expect(csv[0]).toMatchObject({ written_evidence: 'Original A', later_reflection: "'=Evidence(\"A\"),\nLater reasoning" });
     expect(JSON.stringify(latestData)).toBe(before);
     expect(Math.random.mock.calls).toHaveLength(randomCalls);
@@ -1384,7 +1386,7 @@ describe('Mounted resistance controls', { timeout: 60000 }, () => {
     expect(download.blobs[0].type).toBe('text/plain;charset=utf-8');
     expect(download.blobs[0].parts.join('')).toBe(api.exportComparisonText(notebook, pair));
     expect(download.blobs[1].type).toBe('text/csv;charset=utf-8');
-    expect(download.blobs[1].parts.join('')).toBe(api.exportComparisonCSV(notebook, pair));
+    expect(download.blobs[1].parts.join('')).toBe('\uFEFF' + api.exportComparisonCSV(notebook, pair));
     expect(container.querySelector('#micro-resistance-comparison-export-status').textContent).toBe('The comparison download has started.');
     click('Download resistance CSV');
     expect(download.files[2]).toBe('micro-lab-resistance-evidence.csv');

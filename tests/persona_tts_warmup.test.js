@@ -145,7 +145,8 @@ describe('Persona auto-read TTS warming', () => {
     expect((phaseSource.match(/preparePersonaTtsText\(/g) || []).length).toBeGreaterThanOrEqual(3);
     expect(phaseSource).toContain('const resolvePersonaTtsLanguage =');
     expect(phaseSource).toContain('const resolvePersonaTtsSpeed =');
-    expect(phaseSource).toContain('const synthesisIdentity = `${personaTtsSpeed}\\u241f${segmentLanguage}`');
+    // dd4669b4c5: the identity also marks Piper-synthesized segments so cached buffers do not mix engines.
+    expect(phaseSource).toContain("const synthesisIdentity = `${personaTtsSpeed}\\u241f${segmentLanguage}${piperSelected ? '\\u241fpiper' : ''}`");
     expect(phaseSource).toContain("stopPlayback('ended', contentId, sessionId)");
     expect(phaseSource).toContain("stopPlayback('superseded')");
     expect(appSource).toContain("typeof phaseKPersonaTts.prewarmPersonaMessageAudio !== 'function'");

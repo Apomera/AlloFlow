@@ -258,7 +258,9 @@ describe('1. packets_handoff.js draft handoff protocol (putDraft / takeDraft / r
 
     // openNewTab = true opens target + #import-draft in new tab with noopener.
     await expect(api.redirectDraft(valid, 'packets-read-along.html', true)).resolves.toBe(true);
-    expect(opened).toEqual([{ url: 'packets-read-along.html#import-draft', target: '_blank', features: 'noopener' }]);
+    // fec534c0da (packets_handoff.js:513-515): opened without the 'noopener' feature so a blocked popup can fall back
+    // to this tab, then the new tab's opener is cleared by hand.
+    expect(opened).toEqual([{ url: 'packets-read-along.html#import-draft', target: '_blank', features: undefined }]);
     const saved1 = await api.takeDraft();
     expect(saved1 && saved1.title).toBe('Fox');
 

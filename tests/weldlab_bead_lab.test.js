@@ -582,6 +582,9 @@ describe('Bead Lab keeps the file-wide rules', () => {
     expect((b.match(/0\.78 \+ 0\.12 \* Math\.sin\(elapsed \* 15\.1\) \+ 0\.06 \* Math\.sin\(elapsed \* 5\.7\)/g) || []).length).toBe(1);
   });
   it('skips the animation loop when reduced motion is on, unless the student is driving the arc', () => {
-    expect(body()).toMatch(/var keepGoing = canvas\.isConnected && \(!_prefersReducedMotion \|\| !!\(live\.useRun && hand && hand\.active\)\)/);
+    // 6f07776b4d: reduced motion is now the OS setting OR the in-app toggle (rmLoop), and the loop
+    // also pauses while the tab is hidden; the driving-the-arc exception is unchanged.
+    expect(body()).toMatch(/var rmLoop = !!\(_prefersReducedMotion \|\| _reducedMotionRef\.current\);/);
+    expect(body()).toMatch(/var keepGoing = canvas\.isConnected && !\(typeof document !== 'undefined' && document\.hidden\) && \(!rmLoop \|\| !!\(live\.useRun && hand && hand\.active\)\)/);
   });
 });

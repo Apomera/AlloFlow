@@ -4,6 +4,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
@@ -34,7 +35,7 @@ const WAVE26_STEM_STUDIOS = [
 ];
 
 const ALL_WAVE26_DELIVERABLES = [...WAVE26_CORE_MODULES, ...WAVE26_STEM_STUDIOS];
-const MIRROR_ROOTS = ['.', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+const MIRROR_ROOTS = presentCopies(['.', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
 const HOST_FILES = ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx'];
 
 function readText(rel) {

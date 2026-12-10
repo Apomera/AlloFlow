@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -290,7 +291,7 @@ describe('Round 14 (Waves 48–50) Runtime Loaders, Offline Packets & Core API/D
       'educator_evaluation_standalone.js',
       'doc_pipeline_module.js',
     ];
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const file of deliverables) {
       const expected = sha256File(file);
       for (const dir of mirrors) {

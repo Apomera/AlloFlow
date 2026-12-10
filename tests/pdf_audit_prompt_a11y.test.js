@@ -49,7 +49,9 @@ describe('PDF audit text-entry dialogs', () => {
 
     // 4. Plain Language Summary has type="button", @media print .no-print hide, <main> landmark, and AA footer contrast (#475569)
     expect(source).toContain('.no-print{display:none!important}');
-    expect(source).toContain('<button type="button" class="no-print" onclick="window.print()"');
+    // e35c2905db: the inline onclick (blocked by the page's CSP) became a marked button wired by a listener.
+    expect(source).toContain('<button type="button" class="no-print" data-pdf-summary-print-btn="true"');
+    expect(source).toContain("win.document.querySelector('[data-pdf-summary-print-btn=\"true\"]'); if (sBtn) sBtn.addEventListener('click'");
     expect(source).toContain('color:#475569');
 
     // 5. Image review dialog exposes aria-modal="false" and closes on Escape

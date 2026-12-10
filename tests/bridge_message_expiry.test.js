@@ -71,7 +71,7 @@ describe('AlloBot is the teacher voice in a live session, not its own', () => {
     // Unprompted tips during a live session read as interruption from a
     // character with no idea what the room is doing, and they compete with
     // whatever the teacher just sent.
-    expect(anti).toContain('isIdleDisabled={showUDLGuide || (!isTeacherMode && !!activeSessionCode)}');
+    expect(anti).toContain('isIdleDisabled={runTour || isHelpMode || showUDLGuide || (!isTeacherMode && !!activeSessionCode)}' /* 6f07776b4d also pauses idle tips during the tour and help mode */);
   });
 
   it('leaves the teacher and the solo-student cases untouched', () => {
@@ -87,7 +87,7 @@ describe('both ANTI copies carry it', () => {
     for (const p of COPIES) {
       const src = read(p);
       expect(src, p).toContain('const BRIDGE_MESSAGE_FRESH_MS = 10 * 60 * 1000;');
-      expect(src, p).toContain('isIdleDisabled={showUDLGuide || (!isTeacherMode && !!activeSessionCode)}');
+      expect(src, p).toContain('isIdleDisabled={runTour || isHelpMode || showUDLGuide || (!isTeacherMode && !!activeSessionCode)}' /* 6f07776b4d also pauses idle tips during the tour and help mode */);
     }
   });
 

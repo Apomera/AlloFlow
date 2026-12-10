@@ -4,8 +4,11 @@
 // The 2026-10-26 rounds (Hunter Sim visuals, soundscape, camouflage skin, Biology
 // diagrams) came after main 1499a80, so their exact inverse is applied first.
 // The 2026-10-28 WCAG contrast inks (four text colours) are undone before those.
-// The 2026-11-05 aria-pressed rows came last and are undone first.
+// The 2026-11-05 aria-pressed rows came before the 11-07..12-08 rounds (hardening,
+// translated labels), whose exact inverse to b3cdbac0a1 is undone first of all.
 const edits = require('../fixtures/cephalopod-post-merge-visual-fixes.json');
+const sinceNov07Round = require('../fixtures/cephalopod-2026-11-07-to-12-08-rounds.json');
+const SINCE_NOV07_MARKER = 'stem.cephalopodlab.aria_camo_best_invisible';
 const laterRounds = require('../fixtures/cephalopod-2026-10-26-rounds.json');
 const contrastRound = require('../fixtures/cephalopod-2026-10-28-contrast.json');
 const selectedRowsRound = require('../fixtures/cephalopod-2026-11-05-selected-rows.json');
@@ -23,6 +26,7 @@ function reverseEdits(text, list, name) {
 function restorePostMergeVisualSource(source) {
   const crlf = source.includes('\r\n');
   let restored = source.replace(/\r\n/g, '\n');
+  if (restored.includes(SINCE_NOV07_MARKER)) restored = reverseEdits(restored, sinceNov07Round, 'Since-11-07');
   if (restored.includes(SELECTED_ROWS_MARKER)) restored = reverseEdits(restored, selectedRowsRound, 'Selected-rows');
   if (restored.includes(CONTRAST_ROUND_MARKER)) restored = reverseEdits(restored, contrastRound, 'Contrast-round');
   if (restored.includes(LATER_ROUNDS_MARKER)) restored = reverseEdits(restored, laterRounds, 'Later-round');

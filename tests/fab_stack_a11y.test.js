@@ -29,7 +29,8 @@ describe('Floating student-tools stack accessibility', () => {
     expect(source).toContain('alloflow-student-tools-read-heading');
     expect(source).toContain("{t('student_tools.read') || 'Read'}</h3>");
     expect(source).toContain('alloflow-student-tools-focus-heading');
-    expect(source).toContain("{t('student_tools.focus') || 'Focus'}</h3>");
+    // 87e4562163: the heading reads through toolLabel (raw keys never show) with the fallback 'Reading aids'.
+    expect(source).toContain("{toolLabel('student_tools.focus', 'Reading aids')}</h3>");
     expect(source).toContain('alloflow-student-tools-input-heading');
     expect(source).toContain("{t('student_tools.input_practice') || 'Input & practice'}</h3>");
     for (const helpKey of [

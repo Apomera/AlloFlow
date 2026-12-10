@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import axe from 'axe-core';
 import { React } from './helpers/sel_tool_harness.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const { createRoot } = require(resolve(process.cwd(), 'desktop/web-app/node_modules/react-dom/client'));
@@ -18,7 +19,7 @@ function readRepoFile(relPath) {
 
 function assertMirrorsMatch(relPath) {
   const src = readRepoFile(relPath);
-  for (const prefix of ['desktop/web-app/public/', 'desktop/web-app/build/', 'desktop/app-build/']) {
+  for (const prefix of presentCopies(['desktop/web-app/public/', 'desktop/web-app/build/', 'desktop/app-build/'])) {
     expect(readRepoFile(prefix + relPath), prefix + relPath).toBe(src);
   }
   return src;
@@ -41,6 +42,19 @@ async function runAxe(container) {
     },
   });
   expect(result.violations, JSON.stringify(result.violations, null, 2)).toEqual([]);
+}
+
+// Manual tab activation (12-09): arrow keys belong to the SEL shell (focus only,
+// see sel_tablist_arrow_keys); the tool must not select on an arrow. Enter/Space
+// on the focused tab button is a native click, which selects.
+async function arrowThenSelect(host, fromSel, key, toSel) {
+  const from = host.querySelector(fromSel);
+  const before = from.getAttribute('aria-selected');
+  await React.act(async () => { from.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); });
+  expect(host.querySelector(fromSel).getAttribute('aria-selected'), key + ' selected a tab by itself').toBe(before);
+  const to = host.querySelector(toSel);
+  to.focus();
+  await React.act(async () => { to.click(); });
 }
 
 function mountHost(Component, props = {}) {
@@ -137,9 +151,7 @@ describe('Other resources polish wave 41 (SEL Hub Quartet: Coping Toolkit, Crew 
     await React.act(async () => { dbtTab.dispatchEvent(imeRight); });
     expect(host.querySelector('#cop-learn-tab-dbt').getAttribute('aria-selected')).toBe('true');
 
-    await React.act(async () => {
-      dbtTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
-    });
+    await arrowThenSelect(host, '#cop-learn-tab-dbt', 'ArrowRight', '#cop-learn-tab-distortions');
     expect(host.querySelector('#cop-learn-tab-distortions').getAttribute('aria-selected')).toBe('true');
 
     const learnSearch = host.querySelector('input[aria-label="Search coping skills library"]');
@@ -152,17 +164,13 @@ describe('Other resources polish wave 41 (SEL Hub Quartet: Coping Toolkit, Crew 
 
     await runAxe(host);
 
-    // ArrowRight on main tablist moves from Learn -> Scenarios
-    await React.act(async () => {
-      host.querySelector('#cop-tab-learn').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
-    });
+    // Main tablist: Learn -> Scenarios (arrow alone does not select; Enter/Space does)
+    await arrowThenSelect(host, '#cop-tab-learn', 'ArrowRight', '#cop-tab-scenarios');
     expect(host.querySelector('#cop-tab-scenarios').getAttribute('aria-selected')).toBe('true');
     expect(host.querySelector('#cop-sc-panel').getAttribute('role')).toBe('tabpanel');
 
-    // ArrowRight on Scenarios sub-tablist moves Sample Plans -> Guided Scripts
-    await React.act(async () => {
-      host.querySelector('#cop-sc-tab-plans').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
-    });
+    // Scenarios sub-tablist: Sample Plans -> Guided Scripts
+    await arrowThenSelect(host, '#cop-sc-tab-plans', 'ArrowRight', '#cop-sc-tab-scripts');
     expect(host.querySelector('#cop-sc-tab-scripts').getAttribute('aria-selected')).toBe('true');
     const scSearch = host.querySelector('input[aria-label="Search sample plans and guided scripts"]');
     expect(scSearch.style.minHeight).toBe('44px');

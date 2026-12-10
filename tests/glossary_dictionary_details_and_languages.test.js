@@ -465,9 +465,10 @@ describe('dictionary credit travels with exports', () => {
     const files = capture();
     exporter([dictWord, aiWord]).handleExportGlossaryFile('csv');
     const lines = files[0].text.slice(1).trim().split('\r\n');
-    expect(lines[0]).toBe('Term,Definition,Tier,Source');
-    expect(lines[1]).toBe('habitat,The natural home of an animal or plant.,Domain-Specific,"' + CREDIT + '"');
-    expect(lines[2], 'an AI row has an empty Source cell').toBe('Root,The part under the ground.,Academic,');
+    // 674ad195a5: a Part of Speech column appears when any entry has one (dictWord.pos); Source stays last.
+    expect(lines[0]).toBe('Term,Definition,Tier,Part of Speech,Source');
+    expect(lines[1]).toBe('habitat,The natural home of an animal or plant.,Domain-Specific,noun,"' + CREDIT + '"');
+    expect(lines[2], 'an AI row has an empty Source cell').toBe('Root,The part under the ground.,Academic,,');
     exporter([aiWord]).handleExportGlossaryFile('csv');
     expect(files[1].text.slice(1).split('\r\n')[0]).toBe('Term,Definition,Tier');
   });
@@ -477,7 +478,9 @@ describe('dictionary credit travels with exports', () => {
     api.handleExportGlossaryFile('anki');
     const lines = files[0].text.trim().split('\n');
     expect(lines.slice(0, 4).every((l) => l.startsWith('#'))).toBe(true);
-    expect(lines[4]).toBe('habitat\tThe natural home of an animal or plant.\tDomain-Specific');
+    // 674ad195a5: a Notes column carries the part of speech.
+    expect(lines[2]).toBe('#columns:Front\tBack\tTags\tNotes');
+    expect(lines[4]).toBe('habitat\tThe natural home of an animal or plant.\tDomain-Specific\t(noun)');
     expect(lines[5]).toBe('# ' + CREDIT);
     api.handleExportGlossaryFile('anki', { back: 'Spanish' });
     expect(files[1].text).not.toContain('adapted from');

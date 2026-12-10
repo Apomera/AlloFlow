@@ -22,6 +22,8 @@ function fixture(text, response) {
   const pending = [];
   const state = {
     generatedContent: { id: 'reading', type: 'simplified', data: text, config: { language: 'Spanish', grade: '4' } },
+    // Passage revision is teacher-only since 34e0cbbf36 (handleReviseSelection returns early otherwise).
+    isTeacherMode: true,
     revisionData: null, selectionMenu: null, interactionMode: 'revise', leveledTextLanguage: 'Spanish', gradeLevel: '4',
     setIsCustomReviseOpen: vi.fn(), setCustomReviseInstruction: vi.fn(),
     setSelectionMenu: value => { state.selectionMenu = value; },

@@ -52,7 +52,8 @@ describe('Simplified View layered accessibility', () => {
   });
   it('announces cloze completion without moving focus', () => {
     expect(source).toContain('role="status" aria-live="polite" aria-atomic="true"><ConfettiExplosion');
-    expect(source).toContain("var simplifiedActivityCompleteLabel = t('word_sounds.session_complete')");
+    // 7a763f7390 routed the label through _simplifiedSafeT (same key, same fallback).
+    expect(source).toContain("var simplifiedActivityCompleteLabel = _simplifiedSafeT(t, 'word_sounds.session_complete', simplifiedAudioSavedLabel)");
     expect(source).toContain('{simplifiedActivityCompleteLabel}');
     expect(source).toContain('motion-reduce:animate-none motion-reduce:transition-none');
   });

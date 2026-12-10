@@ -13,6 +13,7 @@ import { createHash, webcrypto } from 'node:crypto';
 import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -327,7 +328,7 @@ describe('Wave 143: Cornell/CER Check Guards & RTL Cues, Playlist Stage Check Ba
     expect(ta.value).toContain('\u062e\u0644\u0627\u0635\u0647 \u0628\u0631\u0627\u06cc \u062e\u0627\u0646\u0648\u0627\u062f\u0647');
 
     // 9/9 SHA-256 desktop mirror verification for Wave 143 deliverables
-    const MIRRORS = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const MIRRORS = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const f of ['packets_docx.js', 'packets-playlist.js', 'packets-results.js']) {
       const rootHash = sha256(path.join(ROOT, f));
       for (const dir of MIRRORS) {

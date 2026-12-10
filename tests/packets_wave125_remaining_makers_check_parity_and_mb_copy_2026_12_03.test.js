@@ -166,12 +166,10 @@ describe('Wave 125: Complete Check-Mode Parity Across Vocabulary, Unit Playlists
 
     const chkInteractive = chkZip['01-Interactive-Packet.html'].toString('utf8');
     expect(chkInteractive).not.toContain('\u0645\u0648\u0637\u0646');
-    const chkFrayerHtml = chkZip['09-Frayer-Model.html'].toString('utf8');
-    expect(chkFrayerHtml).not.toContain('data-paper-glossary="1"');
-    expect(chkFrayerHtml).not.toContain('data-paper-examples="1"');
-    const chkFrayerXml = readZipEntryUtf8(chkZip['10-Frayer-Model.docx'], 'word/document.xml');
-    expect(chkFrayerXml).not.toContain('Key Vocabulary / Bilingual Glossary');
-    expect(chkFrayerXml).not.toContain('Worked Example Reference (Practice)');
+    // 07ab565373: a Check bundle leaves out the Frayer sheets altogether, HTML and Word (packets-vocab.js
+    // isVocCheckBundle), so no glossary or worked example can reach a check through them.
+    expect(chkZip['09-Frayer-Model.html']).toBeUndefined();
+    expect(chkZip['10-Frayer-Model.docx']).toBeUndefined();
   });
 
   it('omits glossary and worked examples across Unit Playlist live preview, Passport HTML, Word .docx, and outline when all stages are Check', async () => {

@@ -159,7 +159,10 @@ function loadMathView(mathHelpers) {
   return props => { cursor = 0; return context.MathView(props); };
 }
 const walk = (n, out = []) => { if (Array.isArray(n)) { n.forEach(c => walk(c, out)); return out; } if (!n || typeof n !== 'object') return out; out.push(n); walk(n.children, out); return out; };
-const text = n => Array.isArray(n) ? n.map(text).join('') : n == null || typeof n === 'boolean' ? '' : typeof n === 'object' ? text(n.children) : String(n);
+// 1f75aef80a: the answer now renders through the view's MathSymbol component, so the
+// shallow text walk also renders that local function component (it has no hooks).
+const text = n => Array.isArray(n) ? n.map(text).join('') : n == null || typeof n === 'boolean' ? '' : typeof n === 'object'
+  ? (typeof n.type === 'function' && 'text' in n.props && n.children.length === 0 ? text(n.type(n.props)) : text(n.children)) : String(n);
 const artifact = { id: 'r', type: 'math', meta: 'Math - Practice', data: { title: 'Practice', problems: [{ id: 'p', question: 'Find the volume of the cube.', answer: '27', steps: [{ explanation: 'Multiply 3 x 3 x 3.' }] }] } };
 const wrongResult = { r: { p: { checked: true, checking: false, verdict: 'incorrect', score: 0, feedback: 'Recheck.', xpAwarded: false, xpEarned: 0 } } };
 

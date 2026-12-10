@@ -16158,19 +16158,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Visual elements shape meaning"
+            "label": "Visual elements shape meaning",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Symbols serve audience goals"
+            "label": "Symbols serve audience goals",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Context drives form and revision"
+            "label": "Context drives form and revision",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -16179,7 +16184,16 @@
           "2. Content & Iconography: Subject matter, symbols, inscriptions, narrative registers, or deliberate abstraction.",
           "3. Function & Audience: Ritual activation, royal propaganda, funerary commemoration, civic space, or critique.",
           "4. Cultural Context: Environment, belief system, patronage, cross-cultural trade, and interpretive history."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Core AP Art History four-part analytical matrix linking physical form, intended function, depicted content, and cultural context.",
+        "longDescription": "Core AP Art History four-part analytical matrix linking physical form, intended function, depicted content, and cultural context.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-art-history-course-and-exam-description.pdf",
@@ -16226,19 +16240,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Refined proportion and frieze"
+            "label": "Refined proportion and frieze",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Expanded decorative capital"
+            "label": "Expanded decorative capital",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Orders clad concrete vaults"
+            "label": "Orders clad concrete vaults",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -16247,7 +16266,16 @@
           "2. Ionic Order: Slender fluted shaft on molded base, scroll volute capitals, and continuous narrative frieze.",
           "3. Corinthian Order: Tall slender column crowned with ornate carved acanthus-leaf capital favored in Roman facades.",
           "4. Roman Concrete Vaulting: Round arches, barrel/groin vaults, and graded-aggregate coffered domes (Pantheon, Colosseum)."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Progression of ancient Mediterranean structural systems from Greek post-and-lintel orders to Roman vaulted concrete engineering.",
+        "longDescription": "Progression of ancient Mediterranean structural systems from Greek post-and-lintel orders to Roman vaulted concrete engineering.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-art-history-course-and-exam-description.pdf",
@@ -16294,19 +16322,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Focuses thrust onto ribs"
+            "label": "Focuses thrust onto ribs",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Transfers load externally"
+            "label": "Transfers load externally",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Frees walls for stained glass"
+            "label": "Frees walls for stained glass",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -16315,7 +16348,16 @@
           "2. Ribbed Groin Vault: Stone diagonal ribs form a lightweight skeletal web concentrating ceiling loads at corner piers.",
           "3. Flying Buttress: Exterior arched stone masonry braces carry outward lateral thrust away from upper nave walls.",
           "4. Clerestory Stained Glass: Non-load-bearing upper walls open into tall lancets and rose windows bathing interiors in colored light."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Load-transfer progression transforming heavy Romanesque masonry into luminous skeletal Gothic cathedrals.",
+        "longDescription": "Load-transfer progression transforming heavy Romanesque masonry into luminous skeletal Gothic cathedrals.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-art-history-course-and-exam-description.pdf",
@@ -16362,19 +16404,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Heightens dramatic light"
+            "label": "Heightens dramatic light",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Challenges academic illusion"
+            "label": "Challenges academic illusion",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Fractures single viewpoint"
+            "label": "Fractures single viewpoint",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -16383,7 +16430,16 @@
           "2. Chiaroscuro & Tenebrism: Gradual light-dark modeling intensifies into stark Baroque spotlighting for emotional immediacy.",
           "3. Optical & Flat Modernism: Photography and Japanese woodblocks spur broken Impressionist light and flat color planes.",
           "4. Cubist & Conceptual Space: Simultaneous viewpoints, readymades, and site-specific installations overturn illusionistic windows."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Visual evolution from Renaissance geometric space and modeling through Baroque tenebrism to Modernist spatial rupture.",
+        "longDescription": "Visual evolution from Renaissance geometric space and modeling through Baroque tenebrism to Modernist spatial rupture.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-art-history-course-and-exam-description.pdf",
@@ -16430,19 +16486,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Site and geology guide craft"
+            "label": "Site and geology guide craft",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Monumentality encodes power"
+            "label": "Monumentality encodes power",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Portable arts preserve lineage"
+            "label": "Portable arts preserve lineage",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -16451,7 +16512,16 @@
           "2. Inka Ashlar Masonry: Polygonal mortarless interlocking granite blocks absorb Andean earthquakes without collapsing.",
           "3. Layered Temple Renewal: Mexica rulers encased Templo Mayor seven times to signal expanding imperial tribute.",
           "4. Textiles & Kinetic Regalia: All-T'oqapu tunics, Pueblo pottery, and transformation masks sustain elite and living continuity."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Comparative architectural logic uniting cosmology, seismic engineering, and political power across the Indigenous Americas.",
+        "longDescription": "Comparative architectural logic uniting cosmology, seismic engineering, and political power across the Indigenous Americas.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-art-history-course-and-exam-description.pdf",
@@ -16498,19 +16568,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Institutional memory & law"
+            "label": "Institutional memory & law",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Community ritual activation"
+            "label": "Community ritual activation",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Reframes global museum context"
+            "label": "Reframes global museum context",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -16519,7 +16594,16 @@
           "2. Mnemonic & Judicial Objects: Luba lukasa memory boards recite royal history; Kongo nkisi n'kondi seal binding oaths.",
           "3. Performed Masquerades: Mende Bundu, Baule Mblo, and Bwa masks activate moral ideals through song and dance.",
           "4. Provenance & Living Voices: Named masters like Olowe of Ise and Benin restitution debates restore cultural agency."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Functional network showing how African royal monuments, memory systems, and performed masquerades sustain social order.",
+        "longDescription": "Functional network showing how African royal monuments, memory systems, and performed masquerades sustain social order.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-art-history-course-and-exam-description.pdf",
@@ -16566,19 +16650,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Sacred words frame prayer"
+            "label": "Sacred words frame prayer",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Geometry animates surfaces"
+            "label": "Geometry animates surfaces",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Court arts expand iconography"
+            "label": "Court arts expand iconography",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -16587,7 +16676,16 @@
           "2. Sacred Calligraphy: Kufic and cursive Arabic scripts elevate Qur'anic revelation into monumental architectural ornament.",
           "3. Tilework & Muqarnas: Glazed cobalt-turquoise mosaics and honeycomb vaults dissolve solid masonry into geometric light.",
           "4. Courtly Books & Textiles: Safavid Shahnameh paintings, Ardabil carpets, and Mamluk metalwork showcase royal luxury."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Visual grammar of West and Central Asian Islamic art uniting architectural orientation, calligraphic dignity, and Silk Road exchange.",
+        "longDescription": "Visual grammar of West and Central Asian Islamic art uniting architectural orientation, calligraphic dignity, and Silk Road exchange.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-art-history-course-and-exam-description.pdf",
@@ -16634,19 +16732,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Sacred axes organize space"
+            "label": "Sacred axes organize space",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Contemplative nature focus"
+            "label": "Contemplative nature focus",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Trade spreads Asian aesthetics"
+            "label": "Trade spreads Asian aesthetics",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -16655,7 +16758,16 @@
           "2. Temple & Axial Palace: Hindu garbhagriha towers, Japanese timber brackets, and Beijing's Forbidden City choreograph rank.",
           "3. Ink Landscape & Zen Garden: Fan Kuan's shifting mountain scales and Ryoan-ji's raked gravel cultivate quiet contemplation.",
           "4. Global Porcelain & Prints: Jingdezhen cobalt blue-and-white ceramics and Edo ukiyo-e woodblocks circulate worldwide."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Spatial and visual pathways across South, East, and Southeast Asian monuments, landscapes, and trade media.",
+        "longDescription": "Spatial and visual pathways across South, East, and Southeast Asian monuments, landscapes, and trade media.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-art-history-course-and-exam-description.pdf",
@@ -16702,19 +16814,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Ocean networks build platforms"
+            "label": "Ocean networks build platforms",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Materials guard ancestral mana"
+            "label": "Materials guard ancestral mana",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Ceremony sustains community"
+            "label": "Ceremony sustains community",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -16723,7 +16840,16 @@
           "2. Basalt & Ahu Platforms: Nan Madol coral-and-basalt islets and Rapa Nui ahu moor ancestral power to sea and land.",
           "3. Mana, Tapu & Wrapping: Hawaiian feather cloaks, tapa cloth, and Rarotonga Staff Gods protect potent spiritual energy.",
           "4. Performed & Living Rites: Malagan mortuary cycles and Fijian textile diplomacy affirm ongoing Oceanic resurgence."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "How Pacific geography, voyaging science, mana, and living ceremony connect architecture, textiles, and performance.",
+        "longDescription": "How Pacific geography, voyaging science, mana, and living ceremony connect architecture, textiles, and performance.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-art-history-course-and-exam-description.pdf",
@@ -16770,19 +16896,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Media carries social memory"
+            "label": "Media carries social memory",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Space confronts the viewer"
+            "label": "Space confronts the viewer",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Expands global art history"
+            "label": "Expands global art history",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -16791,7 +16922,16 @@
           "2. Canonical Subversion: Artists quote Fragonard, Victorian silhouettes, or war monuments to expose empire and bias.",
           "3. Site & Viewer Activation: Immersive rooms, reflective walls, and architectural curves turn viewers into active participants.",
           "4. Global Discourse: Biennials and diasporic perspectives decenter older Eurocentric art-historical narratives."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Analytical chain for Global Contemporary works (1980-Present) linking unconventional media, historical critique, and viewer activation.",
+        "longDescription": "Analytical chain for Global Contemporary works (1980-Present) linking unconventional media, historical critique, and viewer activation.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-art-history-course-and-exam-description.pdf",
@@ -18252,7 +18392,29 @@
         "https://whc.unesco.org/en/list/",
         "https://www.si.edu/explore/art"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ziggurat"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-ah-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-02",
+            "chapterTitle": "Unit 2: Ancient Mediterranean, 3500 BCE-300 CE",
+            "domainId": "ancient-mediterranean",
+            "domain": "Unit 2: Ancient Mediterranean",
+            "sectionId": "ap-ah-ch-02-section-01",
+            "sectionHeading": "Ancient Near Eastern and Egyptian Monumentality",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-06",
@@ -18268,7 +18430,29 @@
         "https://whc.unesco.org/en/list/",
         "https://www.si.edu/explore/art"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "contrapposto"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-ah-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-02",
+            "chapterTitle": "Unit 2: Ancient Mediterranean, 3500 BCE-300 CE",
+            "domainId": "ancient-mediterranean",
+            "domain": "Unit 2: Ancient Mediterranean",
+            "sectionId": "ap-ah-ch-02-section-02",
+            "sectionHeading": "Greek Classical Orders, Etruscan Funerary Art, and Roman Engineering",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-07",
@@ -18284,7 +18468,29 @@
         "https://whc.unesco.org/en/list/",
         "https://www.si.edu/explore/art"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "verism"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-ah-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-02",
+            "chapterTitle": "Unit 2: Ancient Mediterranean, 3500 BCE-300 CE",
+            "domainId": "ancient-mediterranean",
+            "domain": "Unit 2: Ancient Mediterranean",
+            "sectionId": "ap-ah-ch-02-section-02",
+            "sectionHeading": "Greek Classical Orders, Etruscan Funerary Art, and Roman Engineering",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-08",
@@ -18300,7 +18506,29 @@
         "https://whc.unesco.org/en/list/",
         "https://www.si.edu/explore/art"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "polychromy"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-ah-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-02",
+            "chapterTitle": "Unit 2: Ancient Mediterranean, 3500 BCE-300 CE",
+            "domainId": "ancient-mediterranean",
+            "domain": "Unit 2: Ancient Mediterranean",
+            "sectionId": "ap-ah-ch-02-section-03",
+            "sectionHeading": "Cultural Exchange, Imperial Ideology, and Archaeological Context",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-09",
@@ -18316,7 +18544,29 @@
         "https://www.metmuseum.org/toah",
         "https://whc.unesco.org/en/list/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pendentive"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-ah-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-03",
+            "chapterTitle": "Unit 3: Early Europe and Colonial Americas, 200-1750 CE",
+            "domainId": "early-europe-and-colonial-americas",
+            "domain": "Unit 3: Early Europe & Colonial Americas",
+            "sectionId": "ap-ah-ch-03-section-01",
+            "sectionHeading": "Late Antique, Byzantine, Islamic Iberia, and Medieval Architecture",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-10",
@@ -18332,7 +18582,29 @@
         "https://www.metmuseum.org/toah",
         "https://whc.unesco.org/en/list/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "flying buttress"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-ah-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-03",
+            "chapterTitle": "Unit 3: Early Europe and Colonial Americas, 200-1750 CE",
+            "domainId": "early-europe-and-colonial-americas",
+            "domain": "Unit 3: Early Europe & Colonial Americas",
+            "sectionId": "ap-ah-ch-03-section-01",
+            "sectionHeading": "Late Antique, Byzantine, Islamic Iberia, and Medieval Architecture",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-11",
@@ -18348,7 +18620,29 @@
         "https://www.metmuseum.org/toah",
         "https://whc.unesco.org/en/list/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tenebrism"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-ah-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-03",
+            "chapterTitle": "Unit 3: Early Europe and Colonial Americas, 200-1750 CE",
+            "domainId": "early-europe-and-colonial-americas",
+            "domain": "Unit 3: Early Europe & Colonial Americas",
+            "sectionId": "ap-ah-ch-03-section-02",
+            "sectionHeading": "Renaissance Humanism, Reformation, Baroque Drama, and Colonial Hybridity",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-12",
@@ -18380,7 +18674,29 @@
         "https://www.metmuseum.org/toah",
         "https://whc.unesco.org/en/list/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "japonisme"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-ah-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-04",
+            "chapterTitle": "Unit 4: Later Europe and Americas, 1750-1980 CE",
+            "domainId": "later-europe-and-americas",
+            "domain": "Unit 4: Later Europe & Americas",
+            "sectionId": "ap-ah-ch-04-section-01",
+            "sectionHeading": "Enlightenment Neoclassicism, Romanticism, Photography, and Modernist Exchange",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-14",
@@ -18396,7 +18712,29 @@
         "https://www.metmuseum.org/toah",
         "https://whc.unesco.org/en/list/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "readymade"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-ah-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-04",
+            "chapterTitle": "Unit 4: Later Europe and Americas, 1750-1980 CE",
+            "domainId": "later-europe-and-americas",
+            "domain": "Unit 4: Later Europe & Americas",
+            "sectionId": "ap-ah-ch-04-section-02",
+            "sectionHeading": "Industrial Architecture, Avant-Garde Movements, and Public Patronage",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-15",
@@ -18412,7 +18750,29 @@
         "https://www.metmuseum.org/toah",
         "https://whc.unesco.org/en/list/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "international style"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-ah-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-04",
+            "chapterTitle": "Unit 4: Later Europe and Americas, 1750-1980 CE",
+            "domainId": "later-europe-and-americas",
+            "domain": "Unit 4: Later Europe & Americas",
+            "sectionId": "ap-ah-ch-04-section-02",
+            "sectionHeading": "Industrial Architecture, Avant-Garde Movements, and Public Patronage",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-16",
@@ -18444,7 +18804,31 @@
         "https://www.si.edu/explore/art",
         "https://whc.unesco.org/en/list/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ashlar masonry (inka)",
+          "ashlar masonry",
+          "inka"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-ah-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-05",
+            "chapterTitle": "Unit 5: Indigenous Americas, 1000 BCE-1980 CE",
+            "domainId": "indigenous-americas",
+            "domain": "Unit 5: Indigenous Americas",
+            "sectionId": "ap-ah-ch-05-section-01",
+            "sectionHeading": "Mesoamerican Cosmology, Andean Masonry, and Textile Mastery",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-18",
@@ -18460,7 +18844,29 @@
         "https://www.si.edu/explore/art",
         "https://whc.unesco.org/en/list/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "contour rivalry"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-ah-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-05",
+            "chapterTitle": "Unit 5: Indigenous Americas, 1000 BCE-1980 CE",
+            "domainId": "indigenous-americas",
+            "domain": "Unit 5: Indigenous Americas",
+            "sectionId": "ap-ah-ch-05-section-01",
+            "sectionHeading": "Mesoamerican Cosmology, Andean Masonry, and Textile Mastery",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-19",
@@ -18476,7 +18882,29 @@
         "https://www.si.edu/explore/art",
         "https://whc.unesco.org/en/list/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "t'oqapu"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-ah-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-05",
+            "chapterTitle": "Unit 5: Indigenous Americas, 1000 BCE-1980 CE",
+            "domainId": "indigenous-americas",
+            "domain": "Unit 5: Indigenous Americas",
+            "sectionId": "ap-ah-ch-05-section-01",
+            "sectionHeading": "Mesoamerican Cosmology, Andean Masonry, and Textile Mastery",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-20",
@@ -18492,7 +18920,29 @@
         "https://www.si.edu/explore/art",
         "https://whc.unesco.org/en/list/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "transformation mask"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-ah-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-05",
+            "chapterTitle": "Unit 5: Indigenous Americas, 1000 BCE-1980 CE",
+            "domainId": "indigenous-americas",
+            "domain": "Unit 5: Indigenous Americas",
+            "sectionId": "ap-ah-ch-05-section-02",
+            "sectionHeading": "North American Ceremonial Earthworks, Regalia, and Sacred Landscapes",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-21",
@@ -18524,7 +18974,29 @@
         "https://www.si.edu/explore/art",
         "https://whc.unesco.org/en/list/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "nkisi n'kondi"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-ah-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-06",
+            "chapterTitle": "Unit 6: Africa, 1100-1980 CE",
+            "domainId": "africa",
+            "domain": "Unit 6: Africa",
+            "sectionId": "ap-ah-ch-06-section-02",
+            "sectionHeading": "Masquerade Performance, Leadership Regalia, and Spiritual Agency",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-23",
@@ -18540,7 +19012,29 @@
         "https://www.si.edu/explore/art",
         "https://whc.unesco.org/en/list/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "lukasa"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-ah-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-06",
+            "chapterTitle": "Unit 6: Africa, 1100-1980 CE",
+            "domainId": "africa",
+            "domain": "Unit 6: Africa",
+            "sectionId": "ap-ah-ch-06-section-01",
+            "sectionHeading": "Royal Courts, Stone Enclosures, and Memory Systems in Africa",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-24",
@@ -18572,7 +19066,29 @@
         "https://whc.unesco.org/en/list/",
         "https://www.si.edu/explore/art"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aniconism"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-ah-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-07",
+            "chapterTitle": "Unit 7: West and Central Asia, 500 BCE-1980 CE",
+            "domainId": "west-and-central-asia",
+            "domain": "Unit 7: West & Central Asia",
+            "sectionId": "ap-ah-ch-07-section-01",
+            "sectionHeading": "Sacred Architecture, Calligraphy, Tilework, and Textile Arts",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-26",
@@ -18604,7 +19120,29 @@
         "https://whc.unesco.org/en/list/",
         "https://www.si.edu/explore/art"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "muqarnas"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-ah-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-07",
+            "chapterTitle": "Unit 7: West and Central Asia, 500 BCE-1980 CE",
+            "domainId": "west-and-central-asia",
+            "domain": "Unit 7: West & Central Asia",
+            "sectionId": "ap-ah-ch-07-section-01",
+            "sectionHeading": "Sacred Architecture, Calligraphy, Tilework, and Textile Arts",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-28",
@@ -18636,7 +19174,29 @@
         "https://www.si.edu/explore/art",
         "https://whc.unesco.org/en/list/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "stupa"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-ah-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-08",
+            "chapterTitle": "Unit 8: South, East, and Southeast Asia, 300 BCE-1980 CE",
+            "domainId": "south-east-and-southeast-asia",
+            "domain": "Unit 8: South, East & SE Asia",
+            "sectionId": "ap-ah-ch-08-section-01",
+            "sectionHeading": "Stupas, Hindu Temples, Scroll Painting, and Ceramic Innovation",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-30",
@@ -18652,7 +19212,29 @@
         "https://www.si.edu/explore/art",
         "https://whc.unesco.org/en/list/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "garbhagriha"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-ah-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-08",
+            "chapterTitle": "Unit 8: South, East, and Southeast Asia, 300 BCE-1980 CE",
+            "domainId": "south-east-and-southeast-asia",
+            "domain": "Unit 8: South, East & SE Asia",
+            "sectionId": "ap-ah-ch-08-section-01",
+            "sectionHeading": "Stupas, Hindu Temples, Scroll Painting, and Ceramic Innovation",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-31",
@@ -18684,7 +19266,39 @@
         "https://www.si.edu/explore/art",
         "https://whc.unesco.org/en/list/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ukiyo-e"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-ah-ch-04",
+          "ap-ah-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-04",
+            "chapterTitle": "Unit 4: Later Europe and Americas, 1750-1980 CE",
+            "domainId": "later-europe-and-americas",
+            "domain": "Unit 4: Later Europe & Americas",
+            "sectionId": "ap-ah-ch-04-section-01",
+            "sectionHeading": "Enlightenment Neoclassicism, Romanticism, Photography, and Modernist Exchange",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-ah-ch-08",
+            "chapterTitle": "Unit 8: South, East, and Southeast Asia, 300 BCE-1980 CE",
+            "domainId": "south-east-and-southeast-asia",
+            "domain": "Unit 8: South, East & SE Asia",
+            "sectionId": "ap-ah-ch-08-section-02",
+            "sectionHeading": "Courtly Elegance, Zen Aesthetics, Ukiyo-e Prints, and Pilgrimage Sites",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-33",
@@ -18700,7 +19314,29 @@
         "https://www.si.edu/explore/art",
         "https://whc.unesco.org/en/list/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "mana and tapu"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-ah-ch-09"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-09",
+            "chapterTitle": "Unit 9: The Pacific, 700-1980 CE",
+            "domainId": "the-pacific",
+            "domain": "Unit 9: The Pacific",
+            "sectionId": "ap-ah-ch-09-section-02",
+            "sectionHeading": "Mana, Tapu, Ancestral Performance, and Oceanic Voyaging Networks",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-34",
@@ -18716,7 +19352,40 @@
         "https://www.si.edu/explore/art",
         "https://whc.unesco.org/en/list/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tapa (masi / hiapo)",
+          "tapa",
+          "masi / hiapo"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-ah-ch-09"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-09",
+            "chapterTitle": "Unit 9: The Pacific, 700-1980 CE",
+            "domainId": "the-pacific",
+            "domain": "Unit 9: The Pacific",
+            "sectionId": "ap-ah-ch-09-section-01",
+            "sectionHeading": "Navigation Charts, Barkcloth, Featherwork, and Megalithic Platforms",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-ah-ch-09",
+            "chapterTitle": "Unit 9: The Pacific, 700-1980 CE",
+            "domainId": "the-pacific",
+            "domain": "Unit 9: The Pacific",
+            "sectionId": "ap-ah-ch-09-section-03",
+            "sectionHeading": "Colonial Collection Histories and Pacific Cultural Resurgence",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-35",
@@ -18748,7 +19417,29 @@
         "https://www.si.edu/explore/art",
         "https://whc.unesco.org/en/list/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "malagan"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-ah-ch-09"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-09",
+            "chapterTitle": "Unit 9: The Pacific, 700-1980 CE",
+            "domainId": "the-pacific",
+            "domain": "Unit 9: The Pacific",
+            "sectionId": "ap-ah-ch-09-section-02",
+            "sectionHeading": "Mana, Tapu, Ancestral Performance, and Oceanic Voyaging Networks",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-37",
@@ -18764,7 +19455,29 @@
         "https://www.si.edu/explore/art",
         "https://www.metmuseum.org/toah"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "counter-monument"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-ah-ch-10"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-10",
+            "chapterTitle": "Unit 10: Global Contemporary, 1980 CE-Present",
+            "domainId": "global-contemporary",
+            "domain": "Unit 10: Global Contemporary",
+            "sectionId": "ap-ah-ch-10-section-02",
+            "sectionHeading": "Identity, Diaspora, Memory, and Social Critique in Global Contemporary Art",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-38",
@@ -18780,7 +19493,29 @@
         "https://www.si.edu/explore/art",
         "https://www.metmuseum.org/toah"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "deconstructivist architecture"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-ah-ch-10"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-10",
+            "chapterTitle": "Unit 10: Global Contemporary, 1980 CE-Present",
+            "domainId": "global-contemporary",
+            "domain": "Unit 10: Global Contemporary",
+            "sectionId": "ap-ah-ch-10-section-01",
+            "sectionHeading": "Installation, New Media, Deconstructivist Architecture, and Found Objects",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-ah-glossary-39",
@@ -18812,7 +19547,29 @@
         "https://www.si.edu/explore/art",
         "https://www.metmuseum.org/toah"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "appropriation"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-ah-ch-10"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-ah-ch-10",
+            "chapterTitle": "Unit 10: Global Contemporary, 1980 CE-Present",
+            "domainId": "global-contemporary",
+            "domain": "Unit 10: Global Contemporary",
+            "sectionId": "ap-ah-ch-10-section-02",
+            "sectionHeading": "Identity, Diaspora, Memory, and Social Critique in Global Contemporary Art",
+            "occurrences": 1
+          }
+        ]
+      }
     }
   ],
   "misconceptionFamilies": [

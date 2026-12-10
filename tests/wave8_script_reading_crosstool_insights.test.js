@@ -99,7 +99,8 @@ describe('Wave 8: Teaching Script & Adapted Reading CSP HTML Exports', () => {
     };
 
     const html = LessonTeachingScriptView.helpers.buildScriptHtml(version, { isDraft: true });
-    expect(html).toContain("default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';");
+    // 07ab565373 added img-src data: (inline images in the script copy); the rest of the policy is unchanged.
+    expect(html).toContain("default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none';");
     expect(html).toContain('Water Cycle Lab Script');
     expect(html).toContain('30 min');
     expect(html).toContain('UNSAVED DRAFT');
@@ -120,7 +121,8 @@ describe('Wave 8: Teaching Script & Adapted Reading CSP HTML Exports', () => {
     });
     expect(html).toContain("default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';");
     expect(html).toContain('6th Grade');
-    expect(html).toContain('#fdf6e3');
+    // bc583d1bb6 switched the export to the app's warm reading-theme palette (bg #fff1e6, was #fdf6e3).
+    expect(html).toContain('#fff1e6');
     expect(html).toContain('<p>Earth is covered by huge moving plates.</p>');
     expect(html).toContain('<p>When plates push together, mountains can form.</p>');
     expect(html).not.toContain('<img src=x');

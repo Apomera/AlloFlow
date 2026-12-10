@@ -90,6 +90,7 @@ describe('Word Sounds dialog keyboard behavior', () => {
     }
     expect(source).toContain('onKeyDown: (event) => handleDialogKeyDown(event, finishProbe)');
     expect(source).toContain('onKeyDown: (event) => handleDialogKeyDown(event, closeSessionDialog)');
-    expect(source.match(/max-h-\[calc\(100vh-2rem\)\] overflow-y-auto/g)).toHaveLength(2);
+    // 4486e116ec switched both overlays to dynamic viewport units (100dvh) for mobile browser bars.
+    expect(source.match(/max-h-\[calc\(100dvh-2rem\)\] overflow-y-auto/g)).toHaveLength(2);
   });
 });

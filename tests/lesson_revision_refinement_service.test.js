@@ -8,6 +8,13 @@ const quiz = () => ({ id: 'quiz', type: 'quiz', title: 'Evidence check', data: {
   { id: 'q1', type: 'short-answer', question: 'Original first prompt', expectedAnswer: 'Use evidence.' },
   { id: 'q2', type: 'short-answer', question: 'Original second prompt', expectedAnswer: 'Explain.' }
 ] }, quizAnswers: { 0: 'PRIVATE_STUDENT_RESPONSE' }, config: { keep: true }, imageUrl: 'data:PRIVATE_MEDIA' });
+// Since 3886848bbf the request JSON is fenced as <UNTRUSTED_EDIT_REQUEST_JSON> (with < > escaped) after its label.
+const editPayload = prompt => {
+  const fenced = prompt.split('EDIT_REQUEST_JSON:\n')[1];
+  const match = /^<UNTRUSTED_EDIT_REQUEST_JSON>\n([\s\S]*)\n<\/UNTRUSTED_EDIT_REQUEST_JSON>$/.exec(fenced);
+  if (!match) throw new Error('edit request JSON is not fenced');
+  return JSON.parse(match[1]);
+};
 const change = (path, after, resourceId = 'quiz') => ({ resourceId, path, after });
 const reply = changes => JSON.stringify({ changes, unfulfilled: [], removeChangeIds: [] });
 const initial = (items, changes, ids = ['quiz']) => S.prepare(items, ids, 'Clarify the selected lesson. Keep criteria unchanged.', { callGemini: async () => reply(changes) });
@@ -36,7 +43,7 @@ describe('review-bound conversational refinement', () => {
     let prompt;
     const result = await S.refine(first.proposal, items, 'Make it shorter.', { callGemini: async value => { prompt = value; return reply([]); } });
     expect(result.ok).toBe(true);
-    const payload = JSON.parse(prompt.split('EDIT_REQUEST_JSON:\n')[1]);
+    const payload = editPayload(prompt);
     expect(payload.originalRequest).toContain('Keep criteria unchanged'); expect(payload.proposedChanges[0].after).toBe('First proposed prompt');
     expect(payload.resources[0].fields.some(field => field.value === 'Original first prompt')).toBe(true);
     for (const privateText of ['PRIVATE_STUDENT_RESPONSE', 'PRIVATE_MEDIA', 'PRIVATE_OTHER_RESOURCE', 'PRIVATE_UNSELECTED_CONTENT']) expect(prompt).not.toContain(privateText);
@@ -56,7 +63,7 @@ describe('review-bound conversational refinement', () => {
     const oldId = S.review(first.proposal).changes[0].after.id;
     let payload;
     const next = await S.refine(first.proposal, items, 'Shorten question three.', { callGemini: async prompt => {
-      payload = JSON.parse(prompt.split('EDIT_REQUEST_JSON:\n')[1]); const offered = payload.proposedChanges[0];
+      payload = editPayload(prompt); const offered = payload.proposedChanges[0];
       expect(offered.after.id).toBeUndefined();
       return reply([{ changeId: offered.changeId, resourceId: offered.resourceId, path: offered.path, after: { ...offered.after, question: 'What is uncertain?' } }]);
     } });
@@ -75,7 +82,7 @@ describe('review-bound conversational refinement', () => {
     const before = S.review(first.proposal).changes;
     let next = await S.refine(first.proposal, items, 'Clarify the new cue guidance.', { callGemini: async prompt => {
       expect(prompt).not.toContain('PRIVATE_NOTE_WRITING'); expect(prompt).not.toContain('PRIVATE_SUMMARY');
-      const payload = JSON.parse(prompt.split('EDIT_REQUEST_JSON:\n')[1]); expect(payload.proposedChanges).toHaveLength(1);
+      const payload = editPayload(prompt); expect(payload.proposedChanges).toHaveLength(1);
       const offered = payload.proposedChanges[0]; expect(offered.addsBlankResponse).toBe(true); expect(offered.after.id).toBeUndefined();
       return reply([{ ...change(offered.path, { text: 'Reasoning', guidance: 'Explain how the evidence supports the claim.' }, 'notes'), changeId: offered.changeId }]);
     } });

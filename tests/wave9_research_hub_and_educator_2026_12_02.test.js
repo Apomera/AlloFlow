@@ -445,9 +445,10 @@ describe('Wave 9 — Research Hub Educator Dashboard hardening, WCAG, and assess
 
       mountElement(educatorView.render({ t: () => '', journal: richJournal, onExit: vi.fn() }));
 
-      // Exact 2-button contract preserved
+      // Exact button contract: 674ad195a5 added a third, 'Printable brief (HTML)' (data-educator-export-brief-html).
       const buttons = host.querySelectorAll('button');
-      expect(buttons.length).toBe(2);
+      expect(buttons.length).toBe(3);
+      expect(host.querySelectorAll('button[data-educator-export-brief-html]').length).toBe(1);
 
       // Legacy v3 notice + object genreChoice rendered safely
       expect(host.textContent).toContain('Earlier portfolio version (v3)');
@@ -484,7 +485,27 @@ describe('Wave 9 — Research Hub Educator Dashboard hardening, WCAG, and assess
       const briefLink = host.querySelector('a[data-educator-export-brief="true"]');
       expect(briefLink).toBeTruthy();
       expect(briefLink.getAttribute('download')).toBe('inquiry-conference-brief.md');
-      const decodedBrief = decodeURIComponent(briefLink.getAttribute('href').replace(/^data:text\/markdown;charset=utf-8,/, ''));
+      // 674ad195a5: the brief is built on click and saved as a Blob download (href is now a
+      // placeholder), so capture the Blob instead of decoding a data: URL.
+      const briefBlobs = [];
+      const origCreateUrl = URL.createObjectURL;
+      const origRevokeUrl = URL.revokeObjectURL;
+      const origAnchorClick = HTMLAnchorElement.prototype.click;
+      URL.createObjectURL = (blob) => { briefBlobs.push(blob); return 'blob:conference-brief'; };
+      URL.revokeObjectURL = () => {};
+      HTMLAnchorElement.prototype.click = function () {};
+      try {
+        await act(async () => { briefLink.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); });
+      } finally {
+        URL.createObjectURL = origCreateUrl;
+        URL.revokeObjectURL = origRevokeUrl;
+        HTMLAnchorElement.prototype.click = origAnchorClick;
+      }
+      expect(briefBlobs).toHaveLength(1);
+      expect(briefBlobs[0].type).toBe('text/markdown;charset=utf-8');
+      const decodedBrief = typeof briefBlobs[0].text === 'function'
+        ? await briefBlobs[0].text()
+        : await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsText(briefBlobs[0]); });
       expect(decodedBrief).not.toContain('teacher@school.org');
       expect(decodedBrief).toContain('[email redacted]');
 
@@ -522,6 +543,7 @@ describe('Wave 9 — Research Hub Educator Dashboard hardening, WCAG, and assess
     expect(rhSrc.match(/fontSize:\s*'(8|9|10|11)px'/g) || []).toEqual([]);
     expect(rheSrc.match(/fontSize:\s*'(8|9|10|11)px'/g) || []).toEqual([]);
     expect(rhSrc.match(/<button\b(?![^>]*\btype=)/g) || []).toEqual([]);
-    expect((rheSrc.match(/<button\b/g) || []).length).toBe(2);
+    // 674ad195a5 added the 'Printable brief (HTML)' button.
+    expect((rheSrc.match(/<button\b/g) || []).length).toBe(3);
   });
 });

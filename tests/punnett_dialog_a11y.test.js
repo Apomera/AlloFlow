@@ -283,7 +283,8 @@ describe('Punnett DNA translation disclosure accessibility', () => {
     expect(input.hasAttribute('aria-label')).toBe(false);
     expect(input.labels).toHaveLength(1);
     expect(input.labels[0].htmlFor).toBe(input.id);
-    expect(input.labels[0].textContent).toContain('DNA Template Strand');
+    // 1f75aef80a corrected the label: a 5'->3' strand read straight into mRNA is the coding strand.
+    expect(input.labels[0].textContent).toContain('DNA Coding Strand');
     const toggle = query(stepsSelector), region = query('#punnett-dna-steps');
     expect(region).not.toBeNull();
     expect(toggle.getAttribute('aria-controls')).toBe(region.id);

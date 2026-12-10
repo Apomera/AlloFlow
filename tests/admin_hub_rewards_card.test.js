@@ -114,7 +114,9 @@ describe('the School Rewards & Store card', () => {
     const dialog = await mountHub({ onClose, addToast });
     await act(async () => { rewardsCard(dialog).click(); });
     expect(open).toHaveBeenCalledWith(PORTAL, '_blank', 'noopener,noreferrer');
-    expect(popup.opener).toBeNull();
+    // 1f75aef80a: with "noopener" the browser severs window.opener itself and
+    // window.open returns null, so the module no longer touches the handle.
+    expect(String(open.mock.calls[0][2]).split(',')).toContain('noopener');
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(addToast).not.toHaveBeenCalled();
   });
@@ -152,6 +154,8 @@ describe('the app shell wires the card to a real destination', () => {
     expect(body).toContain('window.__alloLazySchoolRewards');
     expect(body).toContain('setIsSchoolRewardsOpen(true)');
     expect(anti).toContain('moduleKey="SchoolRewards.SchoolRewardsPanel"');
-    expect(settings).toContain('id="school-rewards-portal-url"');
+    // 1f75aef80a moved the input into PortalUrlConnectionForm, which renders id={props.inputId}.
+    expect(settings).toContain('inputId="school-rewards-portal-url"');
+    expect(settings).toContain('id={props.inputId}');
   });
 });

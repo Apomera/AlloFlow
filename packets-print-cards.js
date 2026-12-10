@@ -132,7 +132,7 @@
     opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif', docx: 'OpenDyslexic' },
     andika: { id: 'andika', label: 'Andika (SIL)', css: 'Andika, Verdana, sans-serif', docx: 'Andika' }
   };
-  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa'];
+  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
   var WS_BILINGUAL_FALLBACK = {
     es: {
       code: 'es', name: 'Spanish', nativeName: 'Espa\u00f1ol', dir: 'ltr',
@@ -203,6 +203,46 @@
       directionsText: '\u0628\u0627 \u062f\u0642\u062a \u06af\u0648\u0634 \u062f\u0647\u06cc\u062f \u06cc\u0627 \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u0648 \u0628\u0647 \u0647\u0631 \u0633\u0648\u0627\u0644 \u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f. \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u06cc\u062f \u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u06a9\u0627\u0631 \u06a9\u0646\u06cc\u062f \u0648 \u06a9\u0627\u0631 \u062e\u0648\u062f \u0631\u0627 \u0628\u0631\u0631\u0633\u06cc \u06a9\u0646\u06cc\u062f.',
       familyNoteHeading: '\u06cc\u0627\u062f\u062f\u0627\u0634\u062a \u0628\u0631\u0627\u06cc \u062e\u0627\u0646\u0648\u0627\u062f\u0647',
       familyNote: '\u062f\u0631 \u062e\u0627\u0646\u0647 \u0628\u0627 \u0647\u0645 \u0628\u0627 \u0635\u062f\u0627\u06cc \u0628\u0644\u0646\u062f \u062e\u0648\u0627\u0646\u062f\u0646 \u0648\u0627\u0698\u0647\u200c\u0647\u0627 \u062a\u0645\u0631\u06cc\u0646 \u06a9\u0646\u06cc\u062f. \u0641\u0631\u0632\u0646\u062f \u0634\u0645\u0627 \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u062f \u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u067e\u06cc\u0634 \u0628\u0631\u0648\u062f.'
+    },
+    ln: {
+      code: 'ln',
+      name: 'Lingala',
+      nativeName: 'Ling\u00e1la',
+      dir: 'ltr',
+      directionsHeading: 'Malako (Ling\u00e1la)',
+      directionsText: 'Yok\u00e1 to t\u00e1ng\u00e1 mal\u00e1mu mpe yanol\u00e1 motuna mokomoko. Okoki kozwa nt\u00e1ngo na yo mpe kotala mosala na yo lisusu.',
+      familyNoteHeading: 'Maloba mpo na libota',
+      familyNote: 'B\u00f3mesana elongo na nd\u00e1ko na kot\u00e1ngaka to na kolobaka maloba na mongongo makasi. Mwana na yo akoki kosala mal\u025bmb\u025b na ye.'
+    },
+    rw: {
+      code: 'rw',
+      name: 'Kinyarwanda',
+      nativeName: 'Ikinyarwanda',
+      dir: 'ltr',
+      directionsHeading: 'Amabwiriza (Ikinyarwanda)',
+      directionsText: 'Umva cyangwa usome witonze, maze usubize buri kibazo. Ushobora gufata umwanya wawe no gusubiramo umukoro wawe.',
+      familyNoteHeading: 'Ubutumwa bugenewe umuryango',
+      familyNote: 'Mwitoze hamwe mu rugo musoma cyangwa muvuga amagambo mu ijwi riranguruye. Umwana wanyu ashobora gufata umwanya we no kongera kugerageza.'
+    },
+    rn: {
+      code: 'rn',
+      name: 'Kirundi',
+      nativeName: 'Ikirundi',
+      dir: 'ltr',
+      directionsHeading: 'Amabwirizwa (Ikirundi)',
+      directionsText: 'Umviriza canke usome witonze, maze wishure ikibazo cose. Urashobora gufata umwanya wawe no gusubiramwo igikorwa cawe.',
+      familyNoteHeading: 'Ubutumwa bwagenewe umuryango',
+      familyNote: 'Mwimenyereze hamwe muhira musoma canke muvuga amajambo n\'ijwi rirenga. Umwana wanyu arashobora gufata umwanya wiwe no kongera kugerageza.'
+    },
+    ps: {
+      code: 'ps',
+      name: 'Pashto',
+      nativeName: '\u067e\u069a\u062a\u0648',
+      dir: 'rtl',
+      directionsHeading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)',
+      directionsText: '\u067e\u0647 \u067e\u0627\u0645 \u0633\u0631\u0647 \u0648\u0627\u0648\u0631\u0626 \u06cc\u0627 \u0648\u0644\u0648\u0644\u0626 \u0627\u0648 \u0647\u0631\u06d0 \u067e\u0648\u069a\u062a\u0646\u06d0 \u062a\u0647 \u0681\u0648\u0627\u0628 \u0648\u0631\u06a9\u0693\u0626. \u062a\u0627\u0633\u0648 \u06a9\u0648\u0644\u06cc \u0634\u0626 \u062e\u067e\u0644 \u0648\u062e\u062a \u0648\u0627\u062e\u0644\u0626 \u0627\u0648 \u062e\u067e\u0644 \u06a9\u0627\u0631 \u0628\u06cc\u0627 \u0648\u06ab\u0648\u0631\u0626.',
+      familyNoteHeading: '\u06a9\u0648\u0631\u0646\u06cd \u062a\u0647 \u06cc\u0627\u062f\u069a\u062a',
+      familyNote: '\u067e\u0647 \u06a9\u0648\u0631 \u06a9\u06d0 \u06cc\u0648\u0681\u0627\u06cc \u062a\u0645\u0631\u06cc\u0646 \u0648\u06a9\u0693\u0626: \u06a9\u0644\u0645\u06d0 \u0648\u0644\u0648\u0644\u0626 \u06cc\u0627 \u06cc\u06d0 \u067e\u0647 \u0644\u0648\u0693 \u063a\u0696 \u0648\u0648\u0627\u06cc\u0627\u0633\u062a. \u0633\u062a\u0627\u0633\u0648 \u0645\u0627\u0634\u0648\u0645 \u06a9\u0648\u0644\u06cc \u0634\u064a \u062e\u067e\u0644 \u0648\u062e\u062a \u0648\u0627\u062e\u0644\u064a \u0627\u0648 \u0628\u06cc\u0627 \u0647\u0685\u0647 \u0648\u06a9\u0693\u064a.'
     }
   };
   function wsNormalizeForm(value) {
@@ -328,7 +368,7 @@
       var matched = pref.length ? codes.filter(function (c) { return pref.indexOf(c) >= 0; }) : [];
       var useCodes = matched.length ? matched : codes.slice(0, 3);
       var vals = useCodes.map(function (c) {
-        var rtl = c === 'ar' || c === 'fa';
+        var rtl = c === 'ar' || c === 'fa' || c === 'ps';
         return '<span lang="' + wsEsc(c) + '"' + (rtl ? ' dir="rtl"' : '') + '>' + wsEsc(map[c]) + '</span>';
       }).join(' <span aria-hidden="true">/</span> ');
       return '<li class="ws-gloss-item"><strong>' + wsEsc(term) + '</strong> \u2014 ' + vals + '</li>';
@@ -369,7 +409,7 @@
         pairs.push({
           code: c,
           val: v,
-          dir: (c === 'ar' || c === 'fa' || /[\u0590-\u06FF\u0750-\u077F]/.test(v)) ? 'rtl' : 'ltr'
+          dir: (c === 'ar' || c === 'fa' || c === 'ps' || /[\u0590-\u06FF\u0750-\u077F]/.test(v)) ? 'rtl' : 'ltr'
         });
       }
       if (pairs.length) byKey[key] = pairs;
@@ -5352,7 +5392,7 @@
       var matched = fcPrefLangs.length ? codes.filter(function (c) { return fcPrefLangs.indexOf(c) >= 0; }) : [];
       var useCodes = matched.length ? matched.slice(0, 3) : codes.slice(0, 3);
       var spans = useCodes.map(function (c) {
-        var rtl = c === 'ar' || c === 'fa';
+        var rtl = c === 'ar' || c === 'fa' || c === 'ps';
         return '<span lang="' + wsEsc(c) + '"' + (rtl ? ' dir="rtl"' : '') + '>' + wsEsc(map[c]) + '</span>';
       }).join(' <span aria-hidden="true">/</span> ');
       return spans ? '<p class="fc-gloss" data-flashcard-glossary="1">' + spans + '</p>' : '';
@@ -6832,9 +6872,9 @@ function createWordSoundsTeachingFocus() {
     } else if ((helpMode === 'dynamic' || helpMode === 'practice' || helpMode === 'custom') && !teachableInFile) {
       bridgeNotes.push('What the file does: the teaching moment works with Find Sounds, Blend Sounds and Break it Down. None of them is in this file, so the file does not teach on a miss.');
     } else if (helpMode === 'dynamic' && s.dynamicFormat === 'sandwich') {
-      bridgeNotes.push('What the file does (Dynamic practice: Test, teach, retest): first a short test, with one try and no help. Then it teaches the most-missed sounds with ' + learnLine + '. Then it tests again with new words.');
+      bridgeNotes.push('What the file does (Dynamic check: Try, teach, try again): first a short round, with one try and no help. Then it teaches the most-missed sounds with ' + learnLine + '. Then the student tries again with new words.');
     } else if (helpMode === 'dynamic') {
-      bridgeNotes.push('What the file does (Dynamic practice: Help as they go): no help at first. On a miss it gives step-by-step help, then ' + learnLine + ', then follow-up items with new words.');
+      bridgeNotes.push('What the file does (Dynamic check: Help as they go): no help at first. On a miss it gives step-by-step help. If the student still needs it, it gives ' + learnLine + ', then follow-up items with new words.');
     } else if (helpMode === 'practice') {
       bridgeNotes.push('What the file does (Guided practice): it shows how before each word. On a miss it gives step-by-step help and ' + learnLine + ', then follow-up items with new words.');
     } else if (helpMode === 'custom') {
@@ -7714,7 +7754,7 @@ function createWordSoundsTeachingFocus() {
       var matched = pref.length ? codes.filter(function (c) { return pref.indexOf(c) >= 0; }).slice(0, 3) : [];
       var useCodes = matched.length ? matched : codes.slice(0, 3);
       return useCodes.map(function (c) {
-        return { code: c, val: matchedMap[c], rtl: c === 'ar' || c === 'fa' };
+        return { code: c, val: matchedMap[c], rtl: c === 'ar' || c === 'fa' || c === 'ps' };
       });
     }
     function makeCardGlossNode(word, cls) {
@@ -8249,7 +8289,7 @@ function createWordSoundsTeachingFocus() {
           }
           var sp = el('span', '', map[c]);
           sp.setAttribute('lang', c);
-          if (c === 'ar' || c === 'fa') sp.setAttribute('dir', 'rtl');
+          if (c === 'ar' || c === 'fa' || c === 'ps') sp.setAttribute('dir', 'rtl');
           li.appendChild(sp);
         });
         ul.appendChild(li);

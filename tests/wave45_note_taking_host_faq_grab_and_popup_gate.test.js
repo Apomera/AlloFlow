@@ -268,7 +268,12 @@ describe('Wave 45: Popup Isolation, Pin Freshness & 3-Host Manifest Parity', () 
       const lines = readFileSync(file, 'utf8').split('\n');
       lines.forEach((line, idx) => {
         if (/window\.open\(\s*['"](?:|about:blank)['"]/.test(line) && !/^\s*\/\//.test(line)) {
-          const ctx = lines.slice(idx, Math.min(lines.length, idx + 8)).join('\n');
+          // 674ad195a5 put a blocked-popup download fallback between window.open and the
+          // opener reset (applied_challenge_source.jsx). Check that opener is nulled before the
+          // popup document is first written, instead of within a fixed 8 lines.
+          let writeAt = lines.findIndex((l, j) => j >= idx && /\.document\.write\(/.test(l));
+          if (writeAt < 0 || writeAt > idx + 40) writeAt = Math.min(lines.length - 1, idx + 7);
+          const ctx = lines.slice(idx, writeAt + 1).join('\n');
           expect(ctx, `${file}:${idx + 1} missing opener = null`).toMatch(/\.opener\s*=\s*null/);
         }
       });

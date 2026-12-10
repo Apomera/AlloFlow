@@ -130,6 +130,8 @@ describe('AIProvider image cancellation', () => {
     vi.stubGlobal('fetch', vi.fn(async (_url, options) => {
       optionsSeen = options;
       return {
+        ok: true,
+        status: 200,
         json: async () => ({ candidates: [{ content: { parts: [{ inlineData: { data: 'edited' } }] } }] }),
       };
     }));
@@ -213,7 +215,7 @@ describe('AIProvider vision-analysis cancellation', () => {
     let optionsSeen = null;
     vi.stubGlobal('fetch', vi.fn(async (_url, options) => {
       optionsSeen = options;
-      return { json: async () => ({ candidates: [{ content: { parts: [{ text: 'ok' }] } }] }) };
+      return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: 'ok' }] } }] }) };
     }));
     const provider = createProvider('gemini', async () => { throw new Error('retry wrapper should not run'); });
 

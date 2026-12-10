@@ -5555,7 +5555,74 @@
         "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
         "https://openstax.org/details/books/writing-guide"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Clause Boundaries",
+            "detail": "Classify independent vs. dependent clauses; fix comma splices with periods, semicolons, or comma + FANBOYS."
+          },
+          {
+            "id": "n2",
+            "label": "2. Agreement & Modifiers",
+            "detail": "Cross out prepositional phrases for verb agreement; anchor introductory participles to the immediate noun."
+          },
+          {
+            "id": "n3",
+            "label": "3. Concision & Register",
+            "detail": "Cut redundant doublets; test the shortest grammatically complete option matching passage tone."
+          },
+          {
+            "id": "n4",
+            "label": "4. Rhetorical Transitions",
+            "detail": "Bridge preceding and following sentences explicitly (addition, contrast, cause) and audit paragraph focus."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "verify internal clause syntax",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "trim padding and match tone",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "align sentence with passage logic",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node ACT English workflow moving from clause boundary punctuation through modifier and verb agreement to concision and logical transitions.",
+        "longDescription": "ACT English Four-Pass Editing Workflow: Clauses, Agreement, Concision & Flow: 1. Clause Boundaries — Classify independent vs. dependent clauses; fix comma splices with periods, semicolons, or comma + FANBOYS. 2. Agreement & Modifiers — Cross out prepositional phrases for verb agreement; anchor introductory participles to the immediate noun. 3. Concision & Register — Cut redundant doublets; test the shortest grammatically complete option matching passage tone. 4. Rhetorical Transitions — Bridge preceding and following sentences explicitly (addition, contrast, cause) and audit paragraph focus.",
+        "textEquivalent": [
+          "1. Clause Boundaries: Classify independent vs. dependent clauses; fix comma splices with periods, semicolons, or comma + FANBOYS.",
+          "2. Agreement & Modifiers: Cross out prepositional phrases for verb agreement; anchor introductory participles to the immediate noun.",
+          "3. Concision & Register: Cut redundant doublets; test the shortest grammatically complete option matching passage tone.",
+          "4. Rhetorical Transitions: Bridge preceding and following sentences explicitly (addition, contrast, cause) and audit paragraph focus.",
+          "1. Clause Boundaries -> 2. Agreement & Modifiers: verify internal clause syntax",
+          "2. Agreement & Modifiers -> 3. Concision & Register: trim padding and match tone",
+          "3. Concision & Register -> 4. Rhetorical Transitions: align sentence with passage logic"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "act-diag-s2-math",
@@ -5611,7 +5678,74 @@
         "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
         "https://openstax.org/details/books/college-algebra-2e"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Multipliers & Systems",
+            "detail": "Chain percent multipliers (1 +/- p); check slopes for parallel/perpendicular and combine systems directly."
+          },
+          {
+            "id": "n2",
+            "label": "2. Quadratics & Logs",
+            "detail": "Use vertex -b/(2a), Vieta sum/product, discriminant b^2 - 4ac, and inverse log_b(x) = y <-> b^y = x."
+          },
+          {
+            "id": "n3",
+            "label": "3. Geometry & Trig",
+            "detail": "Spot 3-4-5, 5-12-13, 30-60-90, 45-45-90, circle r^2, k^2/k^3 scaling, and SOH-CAH-TOA / Law of Cosines."
+          },
+          {
+            "id": "n4",
+            "label": "4. Stats & Sanity Check",
+            "detail": "Pivot averages to Sum = Mean x n; test units, sign, and back-solve choices when algebra stalls."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "advance to nonlinear functions",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "link equations to spatial models",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "verify probability and final units",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node ACT Mathematics workflow progressing from multiplier and linear setup through function and quadratic invariants to geometry triples and mean-sum checks.",
+        "longDescription": "ACT Mathematics Problem-Solving Engine: Invariants, Shortcuts & Verification: 1. Multipliers & Systems — Chain percent multipliers (1 +/- p); check slopes for parallel/perpendicular and combine systems directly. 2. Quadratics & Logs — Use vertex -b/(2a), Vieta sum/product, discriminant b^2 - 4ac, and inverse log_b(x) = y <-> b^y = x. 3. Geometry & Trig — Spot 3-4-5, 5-12-13, 30-60-90, 45-45-90, circle r^2, k^2/k^3 scaling, and SOH-CAH-TOA / Law of Cosines. 4. Stats & Sanity Check — Pivot averages to Sum = Mean x n; test units, sign, and back-solve choices when algebra stalls.",
+        "textEquivalent": [
+          "1. Multipliers & Systems: Chain percent multipliers (1 +/- p); check slopes for parallel/perpendicular and combine systems directly.",
+          "2. Quadratics & Logs: Use vertex -b/(2a), Vieta sum/product, discriminant b^2 - 4ac, and inverse log_b(x) = y <-> b^y = x.",
+          "3. Geometry & Trig: Spot 3-4-5, 5-12-13, 30-60-90, 45-45-90, circle r^2, k^2/k^3 scaling, and SOH-CAH-TOA / Law of Cosines.",
+          "4. Stats & Sanity Check: Pivot averages to Sum = Mean x n; test units, sign, and back-solve choices when algebra stalls.",
+          "1. Multipliers & Systems -> 2. Quadratics & Logs: advance to nonlinear functions",
+          "2. Quadratics & Logs -> 3. Geometry & Trig: link equations to spatial models",
+          "3. Geometry & Trig -> 4. Stats & Sanity Check: verify probability and final units"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "act-diag-s3-reading",
@@ -5667,7 +5801,74 @@
         "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
         "https://openstax.org/details/books/writing-guide"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Paragraph Mapping",
+            "detail": "Track opening thesis, structural pivots, and conclusion in 5-word margin tags to defeat scope traps."
+          },
+          {
+            "id": "n2",
+            "label": "2. Line-Anchor Proof",
+            "detail": "Verify every clause of detail and inference choices against explicit text; reject half-right options."
+          },
+          {
+            "id": "n3",
+            "label": "3. Context & Purpose",
+            "detail": "Predict vocabulary synonyms from context before viewing choices; audit opening verbs on function items."
+          },
+          {
+            "id": "n4",
+            "label": "4. Paired Synthesis",
+            "detail": "Answer Passage A items before reading B, then map exact agreement vs. divergence across both texts."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "locate exact textual support",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "evaluate word choice and job",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "compare claims across paired texts",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node ACT Reading workflow from rapid paragraph mapping and line anchoring through context vocabulary to paired-passage comparison.",
+        "longDescription": "ACT Reading Evidence Protocol: Map, Anchor, Paraphrase & Synthesize: 1. Paragraph Mapping — Track opening thesis, structural pivots, and conclusion in 5-word margin tags to defeat scope traps. 2. Line-Anchor Proof — Verify every clause of detail and inference choices against explicit text; reject half-right options. 3. Context & Purpose — Predict vocabulary synonyms from context before viewing choices; audit opening verbs on function items. 4. Paired Synthesis — Answer Passage A items before reading B, then map exact agreement vs. divergence across both texts.",
+        "textEquivalent": [
+          "1. Paragraph Mapping: Track opening thesis, structural pivots, and conclusion in 5-word margin tags to defeat scope traps.",
+          "2. Line-Anchor Proof: Verify every clause of detail and inference choices against explicit text; reject half-right options.",
+          "3. Context & Purpose: Predict vocabulary synonyms from context before viewing choices; audit opening verbs on function items.",
+          "4. Paired Synthesis: Answer Passage A items before reading B, then map exact agreement vs. divergence across both texts.",
+          "1. Paragraph Mapping -> 2. Line-Anchor Proof: locate exact textual support",
+          "2. Line-Anchor Proof -> 3. Context & Purpose: evaluate word choice and job",
+          "3. Context & Purpose -> 4. Paired Synthesis: compare claims across paired texts"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "act-diag-s4-science",
@@ -5723,7 +5924,74 @@
         "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/scores/understanding-your-scores.html"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Table & Trend Lookup",
+            "detail": "Lock column headers, units, and constants first; classify direct/inverse trends and interpolate linearly."
+          },
+          {
+            "id": "n2",
+            "label": "2. Rates & Scaling",
+            "detail": "Compute Delta y / Delta x, check linear vs. exponential/log steps (pH 10x, half-life 1/2), watch plateaus."
+          },
+          {
+            "id": "n3",
+            "label": "3. Controlled Comparison",
+            "detail": "Isolate one independent variable across matching trials; verify negative controls and calibration error."
+          },
+          {
+            "id": "n4",
+            "label": "4. Viewpoint Arbitration",
+            "detail": "Map each scientist core cause in 5 words; test new evidence where competing predictions diverge."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "quantify slopes and extrapolations",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "audit experimental design validity",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "resolve competing scientific models",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node ACT Science workflow moving from table headers and linear interpolation through rate calculations and single-variable controls to competing viewpoints.",
+        "longDescription": "ACT Science Reasoning Protocol: Tables, Rates, Controls & Viewpoints: 1. Table & Trend Lookup — Lock column headers, units, and constants first; classify direct/inverse trends and interpolate linearly. 2. Rates & Scaling — Compute Delta y / Delta x, check linear vs. exponential/log steps (pH 10x, half-life 1/2), watch plateaus. 3. Controlled Comparison — Isolate one independent variable across matching trials; verify negative controls and calibration error. 4. Viewpoint Arbitration — Map each scientist core cause in 5 words; test new evidence where competing predictions diverge.",
+        "textEquivalent": [
+          "1. Table & Trend Lookup: Lock column headers, units, and constants first; classify direct/inverse trends and interpolate linearly.",
+          "2. Rates & Scaling: Compute Delta y / Delta x, check linear vs. exponential/log steps (pH 10x, half-life 1/2), watch plateaus.",
+          "3. Controlled Comparison: Isolate one independent variable across matching trials; verify negative controls and calibration error.",
+          "4. Viewpoint Arbitration: Map each scientist core cause in 5 words; test new evidence where competing predictions diverge.",
+          "1. Table & Trend Lookup -> 2. Rates & Scaling: quantify slopes and extrapolations",
+          "2. Rates & Scaling -> 3. Controlled Comparison: audit experimental design validity",
+          "3. Controlled Comparison -> 4. Viewpoint Arbitration: resolve competing scientific models"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     }
   ],
   "diagramPlacements": [
@@ -5861,7 +6129,28 @@
         "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
         "https://openstax.org/details/books/writing-guide"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "comma splice"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "act-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "act-ch-01",
+            "chapterTitle": "Section 1: English (Conventions, Language & Production of Writing)",
+            "domainId": "act-english",
+            "sectionId": "act-ch-01-sec-01",
+            "sectionHeading": "Punctuation, Clause Boundaries, and Nonrestrictive Elements",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "act-gloss-02",
@@ -5873,7 +6162,28 @@
         "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
         "https://openstax.org/details/books/writing-guide"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "nonrestrictive appositive"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "act-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "act-ch-01",
+            "chapterTitle": "Section 1: English (Conventions, Language & Production of Writing)",
+            "domainId": "act-english",
+            "sectionId": "act-ch-01-sec-01",
+            "sectionHeading": "Punctuation, Clause Boundaries, and Nonrestrictive Elements",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "act-gloss-03",
@@ -5885,7 +6195,28 @@
         "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
         "https://openstax.org/details/books/writing-guide"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dangling modifier"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "act-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "act-ch-01",
+            "chapterTitle": "Section 1: English (Conventions, Language & Production of Writing)",
+            "domainId": "act-english",
+            "sectionId": "act-ch-01-sec-02",
+            "sectionHeading": "Sentence Structure, Modifiers, and Parallel Construction",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "act-gloss-04",
@@ -5897,7 +6228,28 @@
         "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
         "https://openstax.org/details/books/writing-guide"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "parallel structure"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "act-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "act-ch-01",
+            "chapterTitle": "Section 1: English (Conventions, Language & Production of Writing)",
+            "domainId": "act-english",
+            "sectionId": "act-ch-01-sec-02",
+            "sectionHeading": "Sentence Structure, Modifiers, and Parallel Construction",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "act-gloss-05",
@@ -5945,7 +6297,28 @@
         "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
         "https://openstax.org/details/books/college-algebra-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "quadratic discriminant"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "act-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "act-ch-02",
+            "chapterTitle": "Section 2: Mathematics (Higher Math & Essential Skills)",
+            "domainId": "act-mathematics",
+            "sectionId": "act-ch-02-sec-03",
+            "sectionHeading": "Functions, Quadratics, Polynomials, Exponentials, and Logarithms",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "act-gloss-09",
@@ -6005,7 +6378,28 @@
         "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
         "https://openstax.org/details/books/college-algebra-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "law of cosines"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "act-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "act-ch-02",
+            "chapterTitle": "Section 2: Mathematics (Higher Math & Essential Skills)",
+            "domainId": "act-mathematics",
+            "sectionId": "act-ch-02-sec-04",
+            "sectionHeading": "Plane, Coordinate, and Solid Geometry plus Trigonometry",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "act-gloss-14",
@@ -6017,7 +6411,30 @@
         "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
         "https://openstax.org/details/books/college-algebra-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "combinations vs. permutations",
+          "combinations",
+          "permutations"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "act-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "act-ch-02",
+            "chapterTitle": "Section 2: Mathematics (Higher Math & Essential Skills)",
+            "domainId": "act-mathematics",
+            "sectionId": "act-ch-02-sec-05",
+            "sectionHeading": "Statistics, Probability, Combinatorics, and Applied Modeling",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "act-gloss-15",
@@ -6029,7 +6446,28 @@
         "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
         "https://openstax.org/details/books/writing-guide"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "scope trap"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "act-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "act-ch-03",
+            "chapterTitle": "Section 3: Reading (Ideas, Craft, Structure & Synthesis)",
+            "domainId": "act-reading",
+            "sectionId": "act-ch-03-sec-01",
+            "sectionHeading": "Central Claims, Main Ideas, and Objective Summarization",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "act-gloss-16",
@@ -6041,7 +6479,28 @@
         "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
         "https://openstax.org/details/books/writing-guide"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "disciplined inference"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "act-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "act-ch-03",
+            "chapterTitle": "Section 3: Reading (Ideas, Craft, Structure & Synthesis)",
+            "domainId": "act-reading",
+            "sectionId": "act-ch-03-sec-02",
+            "sectionHeading": "Supporting Details, Logical Inferences, and Textual Evidence",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "act-gloss-17",
@@ -6053,7 +6512,28 @@
         "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
         "https://openstax.org/details/books/writing-guide"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "secondary word meaning"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "act-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "act-ch-03",
+            "chapterTitle": "Section 3: Reading (Ideas, Craft, Structure & Synthesis)",
+            "domainId": "act-reading",
+            "sectionId": "act-ch-03-sec-03",
+            "sectionHeading": "Vocabulary in Context, Figurative Language, and Tone",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "act-gloss-18",
@@ -6065,7 +6545,28 @@
         "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
         "https://openstax.org/details/books/writing-guide"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rhetorical function"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "act-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "act-ch-03",
+            "chapterTitle": "Section 3: Reading (Ideas, Craft, Structure & Synthesis)",
+            "domainId": "act-reading",
+            "sectionId": "act-ch-03-sec-04",
+            "sectionHeading": "Text Structure, Narrative Perspective, and Authorial Purpose",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "act-gloss-19",
@@ -6113,7 +6614,64 @@
         "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/scores/understanding-your-scores.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "direct vs. inverse trend",
+          "direct",
+          "inverse trend"
+        ],
+        "occurrenceCount": 10,
+        "chapterIds": [
+          "act-ch-01",
+          "act-ch-03",
+          "act-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "act-ch-01",
+            "chapterTitle": "Section 1: English (Conventions, Language & Production of Writing)",
+            "domainId": "act-english",
+            "sectionId": "act-ch-01-sec-01",
+            "sectionHeading": "Punctuation, Clause Boundaries, and Nonrestrictive Elements",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "act-ch-01",
+            "chapterTitle": "Section 1: English (Conventions, Language & Production of Writing)",
+            "domainId": "act-english",
+            "sectionId": "act-ch-01-sec-04",
+            "sectionHeading": "Concision, Precision, Word Choice, and Style Consistency",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "act-ch-03",
+            "chapterTitle": "Section 3: Reading (Ideas, Craft, Structure & Synthesis)",
+            "domainId": "act-reading",
+            "sectionId": "act-ch-03-sec-02",
+            "sectionHeading": "Supporting Details, Logical Inferences, and Textual Evidence",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "act-ch-03",
+            "chapterTitle": "Section 3: Reading (Ideas, Craft, Structure & Synthesis)",
+            "domainId": "act-reading",
+            "sectionId": "act-ch-03-sec-05",
+            "sectionHeading": "Paired-Passage Synthesis, Arguments, and Quantitative Text Integration",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "act-ch-04",
+            "chapterTitle": "Section 4: Science Reasoning (Data, Experiments & Viewpoints)",
+            "domainId": "act-science",
+            "sectionId": "act-ch-04-sec-01",
+            "sectionHeading": "Data Tables, Direct vs. Inverse Trends, and Linear Interpolation",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "act-gloss-23",
@@ -6125,7 +6683,28 @@
         "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/scores/understanding-your-scores.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "linear interpolation"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "act-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "act-ch-04",
+            "chapterTitle": "Section 4: Science Reasoning (Data, Experiments & Viewpoints)",
+            "domainId": "act-science",
+            "sectionId": "act-ch-04-sec-01",
+            "sectionHeading": "Data Tables, Direct vs. Inverse Trends, and Linear Interpolation",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "act-gloss-24",
@@ -6137,7 +6716,28 @@
         "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/scores/understanding-your-scores.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "saturation plateau"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "act-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "act-ch-04",
+            "chapterTitle": "Section 4: Science Reasoning (Data, Experiments & Viewpoints)",
+            "domainId": "act-science",
+            "sectionId": "act-ch-04-sec-02",
+            "sectionHeading": "Rate Calculations, Unit Scaling, Thresholds, and Extrapolation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "act-gloss-25",
@@ -6149,7 +6749,36 @@
         "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/scores/understanding-your-scores.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "independent variable"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "act-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "act-ch-04",
+            "chapterTitle": "Section 4: Science Reasoning (Data, Experiments & Viewpoints)",
+            "domainId": "act-science",
+            "sectionId": "act-ch-04-sec-01",
+            "sectionHeading": "Data Tables, Direct vs. Inverse Trends, and Linear Interpolation",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "act-ch-04",
+            "chapterTitle": "Section 4: Science Reasoning (Data, Experiments & Viewpoints)",
+            "domainId": "act-science",
+            "sectionId": "act-ch-04-sec-03",
+            "sectionHeading": "Experimental Design, Variables, Controls, and Measurement Error",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "act-gloss-26",
@@ -6161,7 +6790,28 @@
         "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/scores/understanding-your-scores.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "negative control group"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "act-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "act-ch-04",
+            "chapterTitle": "Section 4: Science Reasoning (Data, Experiments & Viewpoints)",
+            "domainId": "act-science",
+            "sectionId": "act-ch-04-sec-03",
+            "sectionHeading": "Experimental Design, Variables, Controls, and Measurement Error",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "act-gloss-27",
@@ -6173,7 +6823,28 @@
         "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-the-act-test.html",
         "https://www.act.org/content/act/en/products-and-services/the-act/scores/understanding-your-scores.html"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "confounding variable"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "act-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "act-ch-04",
+            "chapterTitle": "Section 4: Science Reasoning (Data, Experiments & Viewpoints)",
+            "domainId": "act-science",
+            "sectionId": "act-ch-04-sec-03",
+            "sectionHeading": "Experimental Design, Variables, Controls, and Measurement Error",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "act-gloss-28",

@@ -11109,50 +11109,63 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
     );
   };
   // ═══ Pure Deterministic Plate Tectonics Engine (deep-frozen export) ═══
-  var _PT_SLAB_PRESETS = [
-    { id: 'mariana', name: 'Pacific–Mariana Subduction', slabAgeMa: 150, dipDeg: 65, ridgeHeightKm: 2.8, dragFactor: 0.9, expectedDriver: 'slab_pull' },
-    { id: 'mid_atlantic', name: 'Mid-Atlantic Ridge Spreading', slabAgeMa: 15, dipDeg: 18, ridgeHeightKm: 3.6, dragFactor: 1.2, expectedDriver: 'ridge_push' },
-    { id: 'nazca_andes', name: 'Nazca–Andes Convergence', slabAgeMa: 55, dipDeg: 35, ridgeHeightKm: 3.0, dragFactor: 1.0, expectedDriver: 'slab_pull' }
-  ];
-  var _PT_TRIANGULATION_PRESETS = [
-    { id: 'cascadia', name: 'Cascadia Offshore Quake', stations: [{ id: 'A', name: 'Astoria', x: 60, y: 70 }, { id: 'B', name: 'Seattle', x: 250, y: 90 }, { id: 'C', name: 'Eugene', x: 140, y: 240 }], lags: [18, 29, 26] },
-    { id: 'san_andreas', name: 'San Andreas Strike-Slip', stations: [{ id: 'A', name: 'Parkfield', x: 90, y: 80 }, { id: 'B', name: 'Bakersfield', x: 260, y: 120 }, { id: 'C', name: 'Santa Barbara', x: 160, y: 250 }], lags: [14, 24, 21] },
-    { id: 'iceland_ridge', name: 'Mid-Atlantic Rift Swarm', stations: [{ id: 'A', name: 'Reykjavik', x: 75, y: 110 }, { id: 'B', name: 'Akureyri', x: 255, y: 75 }, { id: 'C', name: 'Vik', x: 215, y: 245 }], lags: [20, 22, 19] }
-  ];
-  var _PT_COACH_CASES = [
-    {
-      id: 'japan_subduction',
-      title: 'Japan Trench Subduction',
-      prompt: 'Why do earthquakes beneath Japan reach 600 km deep while volcanic arcs form inland?',
-      keywords: ['subduct', 'slab', 'dense', 'oceanic', 'trench', 'deep', 'benioff', 'water', 'melt', 'mantle'],
-      minKeywords: 3,
-      evidenceClue: 'Connect dense oceanic lithosphere sinking into the mantle (Wadati-Benioff zone) with deep brittle failure and flux melting above the slab.'
-    },
-    {
-      id: 'iceland_ridge',
-      title: 'Iceland Mid-Atlantic Ridge',
-      prompt: 'Why are Iceland earthquakes shallow and why does new basaltic crust form along the rift?',
-      keywords: ['divergent', 'ridge', 'pull', 'apart', 'shallow', 'thin', 'decompression', 'basalt', 'spread', 'rift'],
-      minKeywords: 3,
-      evidenceClue: 'Explain that divergent thinning keeps brittle crust shallow (<30 km) while upwelling solid mantle rock undergoes decompression melting to form basalt.'
-    },
-    {
-      id: 'san_andreas_transform',
-      title: 'San Andreas Transform Boundary',
-      prompt: 'Why does the San Andreas Fault trigger strong shallow earthquakes with almost no volcanoes?',
-      keywords: ['transform', 'slide', 'shear', 'friction', 'shallow', 'lateral', 'no subduction', 'strike', 'slip', 'crust'],
-      minKeywords: 3,
-      evidenceClue: 'Note that plates slide laterally past each other without sinking slabs or mantle decompression, storing elastic shear strain in shallow brittle crust.'
-    },
-    {
-      id: 'himalaya_collision',
-      title: 'Himalaya Continental Collision',
-      prompt: 'Why did the India–Eurasia collision build 8 km mountains with deep roots instead of a deep ocean trench?',
-      keywords: ['continent', 'buoyant', 'thick', 'collide', 'collision', 'fold', 'thrust', 'root', 'uplift', 'mountain'],
-      minKeywords: 3,
-      evidenceClue: 'Explain that continental lithosphere is too thick and buoyant to subduct deeply, so compression thickens the crust upward into peaks and downward into a crustal root.'
-    }
-  ];
+  // Each table is built from a translator: the engine keeps an English copy, and
+  // each panel builds its own with the student's language.
+  function _ptEnglish(k, fb) { return fb; }
+  function _ptSlabPresets(t) {
+    return [
+      { id: 'mariana', name: t('stem.platetectonics.eng_slab_mariana', 'Pacific–Mariana Subduction'), slabAgeMa: 150, dipDeg: 65, ridgeHeightKm: 2.8, dragFactor: 0.9, expectedDriver: 'slab_pull' },
+      { id: 'mid_atlantic', name: t('stem.platetectonics.eng_slab_mid_atlantic', 'Mid-Atlantic Ridge Spreading'), slabAgeMa: 15, dipDeg: 18, ridgeHeightKm: 3.6, dragFactor: 1.2, expectedDriver: 'ridge_push' },
+      { id: 'nazca_andes', name: t('stem.platetectonics.eng_slab_nazca_andes', 'Nazca–Andes Convergence'), slabAgeMa: 55, dipDeg: 35, ridgeHeightKm: 3.0, dragFactor: 1.0, expectedDriver: 'slab_pull' }
+    ];
+  }
+  function _ptTriangulationPresets(t) {
+    return [
+      { id: 'cascadia', name: t('stem.platetectonics.eng_tri_cascadia', 'Cascadia Offshore Quake'), stations: [{ id: 'A', name: t('stem.platetectonics.eng_station_astoria', 'Astoria'), x: 60, y: 70 }, { id: 'B', name: t('stem.platetectonics.eng_station_seattle', 'Seattle'), x: 250, y: 90 }, { id: 'C', name: t('stem.platetectonics.eng_station_eugene', 'Eugene'), x: 140, y: 240 }], lags: [18, 29, 26] },
+      { id: 'san_andreas', name: t('stem.platetectonics.eng_tri_san_andreas', 'San Andreas Strike-Slip'), stations: [{ id: 'A', name: t('stem.platetectonics.eng_station_parkfield', 'Parkfield'), x: 90, y: 80 }, { id: 'B', name: t('stem.platetectonics.eng_station_bakersfield', 'Bakersfield'), x: 260, y: 120 }, { id: 'C', name: t('stem.platetectonics.eng_station_santa_barbara', 'Santa Barbara'), x: 160, y: 250 }], lags: [14, 24, 21] },
+      { id: 'iceland_ridge', name: t('stem.platetectonics.eng_tri_iceland_ridge', 'Mid-Atlantic Rift Swarm'), stations: [{ id: 'A', name: t('stem.platetectonics.eng_station_reykjavik', 'Reykjavik'), x: 75, y: 110 }, { id: 'B', name: t('stem.platetectonics.eng_station_akureyri', 'Akureyri'), x: 255, y: 75 }, { id: 'C', name: t('stem.platetectonics.eng_station_vik', 'Vik'), x: 215, y: 245 }], lags: [20, 22, 19] }
+    ];
+  }
+  // Keywords stay English: they are matched against the student's text.
+  function _ptCoachCases(t) {
+    return [
+      {
+        id: 'japan_subduction',
+        title: t('stem.platetectonics.coach_japan_title', 'Japan Trench Subduction'),
+        prompt: t('stem.platetectonics.coach_japan_prompt', 'Why do earthquakes beneath Japan reach 600 km deep while volcanic arcs form inland?'),
+        keywords: ['subduct', 'slab', 'dense', 'oceanic', 'trench', 'deep', 'benioff', 'water', 'melt', 'mantle'],
+        minKeywords: 3,
+        evidenceClue: t('stem.platetectonics.coach_japan_clue', 'Connect dense oceanic lithosphere sinking into the mantle (Wadati-Benioff zone) with deep brittle failure and flux melting above the slab.')
+      },
+      {
+        id: 'iceland_ridge',
+        title: t('stem.platetectonics.coach_iceland_title', 'Iceland Mid-Atlantic Ridge'),
+        prompt: t('stem.platetectonics.coach_iceland_prompt', 'Why are Iceland earthquakes shallow and why does new basaltic crust form along the rift?'),
+        keywords: ['divergent', 'ridge', 'pull', 'apart', 'shallow', 'thin', 'decompression', 'basalt', 'spread', 'rift'],
+        minKeywords: 3,
+        evidenceClue: t('stem.platetectonics.coach_iceland_clue', 'Explain that divergent thinning keeps brittle crust shallow (<30 km) while upwelling solid mantle rock undergoes decompression melting to form basalt.')
+      },
+      {
+        id: 'san_andreas_transform',
+        title: t('stem.platetectonics.coach_san_andreas_title', 'San Andreas Transform Boundary'),
+        prompt: t('stem.platetectonics.coach_san_andreas_prompt', 'Why does the San Andreas Fault trigger strong shallow earthquakes with almost no volcanoes?'),
+        keywords: ['transform', 'slide', 'shear', 'friction', 'shallow', 'lateral', 'no subduction', 'strike', 'slip', 'crust'],
+        minKeywords: 3,
+        evidenceClue: t('stem.platetectonics.coach_san_andreas_clue', 'Note that plates slide laterally past each other without sinking slabs or mantle decompression, storing elastic shear strain in shallow brittle crust.')
+      },
+      {
+        id: 'himalaya_collision',
+        title: t('stem.platetectonics.coach_himalaya_title', 'Himalaya Continental Collision'),
+        prompt: t('stem.platetectonics.coach_himalaya_prompt', 'Why did the India–Eurasia collision build 8 km mountains with deep roots instead of a deep ocean trench?'),
+        keywords: ['continent', 'buoyant', 'thick', 'collide', 'collision', 'fold', 'thrust', 'root', 'uplift', 'mountain'],
+        minKeywords: 3,
+        evidenceClue: t('stem.platetectonics.coach_himalaya_clue', 'Explain that continental lithosphere is too thick and buoyant to subduct deeply, so compression thickens the crust upward into peaks and downward into a crustal root.')
+      }
+    ];
+  }
+  var _PT_SLAB_PRESETS = _ptSlabPresets(_ptEnglish);
+  var _PT_TRIANGULATION_PRESETS = _ptTriangulationPresets(_ptEnglish);
+  var _PT_COACH_CASES = _ptCoachCases(_ptEnglish);
 
   function _ptClampNum(v, lo, hi, fb) {
     var n = Number(v);
@@ -11282,9 +11295,12 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
   function _ptEvaluateClaimEvidence(params) {
     var p = (params && typeof params === 'object') ? params : {};
     var caseId = String(p.boundaryId || 'japan_subduction');
-    var targetCase = _PT_COACH_CASES[0];
-    for (var i = 0; i < _PT_COACH_CASES.length; i++) {
-      if (_PT_COACH_CASES[i].id === caseId) { targetCase = _PT_COACH_CASES[i]; break; }
+    // p.t: the panel's translator, so the feedback is in the student's language.
+    var t = typeof p.t === 'function' ? p.t : _ptEnglish;
+    var cases = t === _ptEnglish ? _PT_COACH_CASES : _ptCoachCases(t);
+    var targetCase = cases[0];
+    for (var i = 0; i < cases.length; i++) {
+      if (cases[i].id === caseId) { targetCase = cases[i]; break; }
     }
     var rawText = String(p.text || '').trim();
     var crisis = _ptScreenCrisisDetailed(rawText, p.ctx || null);
@@ -11296,7 +11312,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
         tier: 'support_required',
         matchedKeywords: [],
         misconceptions: [],
-        feedback: 'Safety support resources are shown above (988, text HOME to 741741, or 911).'
+        feedback: t('stem.platetectonics.coach_fb_safety', 'Safety support resources are shown above (988, text HOME to 741741, or 911).')
       };
     }
     var lower = rawText.toLowerCase();
@@ -11307,10 +11323,10 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
     }
     var misconceptions = [];
     if (/liquid\s+mantle|molten\s+mantle|magma\s+ocean/.test(lower)) {
-      misconceptions.push('The mantle is mostly solid rock that creeps slowly, not a liquid magma ocean.');
+      misconceptions.push(t('stem.platetectonics.coach_misc_liquid_mantle', 'The mantle is mostly solid rock that creeps slowly, not a liquid magma ocean.'));
     }
     if (/conveyor\s*belt/.test(lower)) {
-      misconceptions.push('Plates are not passive rafts on a conveyor belt; dense sinking slabs drive motion via slab pull.');
+      misconceptions.push(t('stem.platetectonics.coach_misc_conveyor', 'Plates are not passive rafts on a conveyor belt; dense sinking slabs drive motion via slab pull.'));
     }
     var hasEvidenceNum = /\b\d+\s*(?:km|cm|ma|m\b|s\b|%|degree|million)/i.test(rawText) || /\b(?:because|therefore|evidence|shows|observed|measured|data|depth)\b/i.test(lower);
     var tier = 'needs_evidence';
@@ -11319,11 +11335,14 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
     } else if (words >= 8 && matched.length >= 2) {
       tier = 'developing';
     }
+    var fill = function (text, terms) {
+      return String(text).replace('{terms}', function () { return terms; }).replace('{clue}', function () { return targetCase.evidenceClue; });
+    };
     var feedback = tier === 'strong'
-      ? 'Strong evidence-based explanation! You linked boundary mechanism terms (' + matched.slice(0, 4).join(', ') + ') to observations.'
+      ? fill(t('stem.platetectonics.coach_fb_strong', 'Strong evidence-based explanation! You linked boundary mechanism terms ({terms}) to observations.'), matched.slice(0, 4).join(', '))
       : tier === 'developing'
-        ? 'Good start (' + matched.join(', ') + '). Strengthen your reasoning: ' + targetCase.evidenceClue
-        : 'Add specific geological observations and mechanism words. Hint: ' + targetCase.evidenceClue;
+        ? fill(t('stem.platetectonics.coach_fb_developing', 'Good start ({terms}). Strengthen your reasoning: {clue}'), matched.join(', '))
+        : fill(t('stem.platetectonics.coach_fb_needs_evidence', 'Add specific geological observations and mechanism words. Hint: {clue}'), '');
     return {
       blocked: false,
       crisis: false,
@@ -11365,6 +11384,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       try { if (typeof f === 'function') v = f(k, fb); } catch (_) { v = null; }
       return (v == null) ? (fb != null ? fb : k) : v;
     };
+    var SLAB_PRESETS = _ptSlabPresets(__alloT);
     var isContrast = !!(props && props.isContrast);
     var isDark = !!(props && props.darkMode) && !isContrast;
     var profileId = String((props && props.profileId) || 'default');
@@ -11456,7 +11476,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       if (!st.prediction) return;
       // Challenge target: Mariana preset (age 150 Ma, dip 65 deg -> slab_pull dominates)
       var isCorrect = st.prediction === 'slab_pull';
-      var claim = _ptClaimFirstRevealXp(profileId, CHALLENGE_ID, isCorrect, awardXP, 'Slab-pull force balance challenge');
+      var claim = _ptClaimFirstRevealXp(profileId, CHALLENGE_ID, isCorrect, awardXP, __alloT('stem.platetectonics.bench_a_xp_reason', 'Slab-pull force balance challenge'));
       var msg = '';
       if (!claim.alreadyLocked && claim.awardedXp > 0) {
         msg = __alloT('stem.platetectonics.bench_a_xp_won', 'Correct on first reveal! Slab pull dominates old, steep subducting slabs (+15 XP).');
@@ -11500,7 +11520,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       h('p', { style: { fontSize: 13, marginBottom: 10, opacity: 0.92 } },
         __alloT('stem.platetectonics.bench_a_desc', 'Adjust oceanic slab age, subduction dip, ridge height, and basal drag to compute net driving force (TN/m) and steady plate speed (cm/yr).')),
       h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }, role: 'group', 'aria-label': __alloT('stem.platetectonics.bench_a_presets_aria', 'Plate force balance presets') },
-        _PT_SLAB_PRESETS.map(function (pre) {
+        SLAB_PRESETS.map(function (pre) {
           var active = st.presetId === pre.id;
           return h('button', {
             key: pre.id,
@@ -11562,27 +11582,27 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
           .replace('{sp}', model.slabPullTN).replace('{rp}', model.ridgePushTN).replace('{br}', model.basalResistTN).replace('{v}', model.plateSpeedCmYr),
         style: { maxWidth: 460, display: 'block', marginBottom: 10, borderRadius: 10, background: isContrast ? '#000000' : (isDark ? '#020617' : '#ffffff'), border: isContrast ? '1px solid #00ff00' : '1px solid #94a3b8' }
       },
-        h('text', { x: 10, y: 24, fontSize: 11, fontWeight: 700, fill: isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#1e293b') }, 'Slab Pull'),
+        h('text', { x: 10, y: 24, fontSize: 11, fontWeight: 700, fill: isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#1e293b') }, __alloT('stem.platetectonics.bench_a_opt_slab', 'Slab Pull')),
         h('rect', { x: 105, y: 12, width: barW(model.slabPullTN), height: 16, rx: 4, fill: isContrast ? '#ffff00' : '#dc2626' }),
         h('text', { x: 325, y: 24, fontSize: 11, fontWeight: 800, fill: isContrast ? '#ffff00' : (isDark ? '#fca5a5' : '#991b1b') }, model.slabPullTN + ' TN/m'),
-        h('text', { x: 10, y: 54, fontSize: 11, fontWeight: 700, fill: isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#1e293b') }, 'Ridge Push'),
+        h('text', { x: 10, y: 54, fontSize: 11, fontWeight: 700, fill: isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#1e293b') }, __alloT('stem.platetectonics.bench_a_opt_ridge', 'Ridge Push')),
         h('rect', { x: 105, y: 42, width: barW(model.ridgePushTN), height: 16, rx: 4, fill: isContrast ? '#00ff00' : '#0284c7' }),
         h('text', { x: 325, y: 54, fontSize: 11, fontWeight: 800, fill: isContrast ? '#00ff00' : (isDark ? '#7dd3fc' : '#0369a1') }, model.ridgePushTN + ' TN/m'),
-        h('text', { x: 10, y: 84, fontSize: 11, fontWeight: 700, fill: isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#1e293b') }, 'Basal Drag'),
+        h('text', { x: 10, y: 84, fontSize: 11, fontWeight: 700, fill: isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#1e293b') }, __alloT('stem.platetectonics.bench_a_basal_drag', 'Basal Drag')),
         h('rect', { x: 105, y: 72, width: barW(model.basalResistTN), height: 16, rx: 4, fill: isContrast ? '#ffffff' : '#64748b' }),
         h('text', { x: 325, y: 84, fontSize: 11, fontWeight: 800, fill: isContrast ? '#ffffff' : (isDark ? '#cbd5e1' : '#334155') }, model.basalResistTN + ' TN/m'),
         h('text', { x: 10, y: 108, fontSize: 12, fontWeight: 900, fill: isContrast ? '#ffff00' : (isDark ? '#fde68a' : '#9a3412') },
-          'Plate Speed: ' + model.plateSpeedCmYr + ' cm/yr · ' + driverLabel)
+          __alloT('stem.platetectonics.bench_a_speed_line', 'Plate Speed: {v} cm/yr · {driver}').replace('{v}', model.plateSpeedCmYr).replace('{driver}', function () { return driverLabel; }))
       ),
       h('div', { className: 'sr-only' },
         h('table', null,
           h('caption', null, __alloT('stem.platetectonics.bench_a_tbl_cap', 'Plate force balance computed values')),
-          h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Quantity'), h('th', { scope: 'col' }, 'Value'))),
+          h('thead', null, h('tr', null, h('th', { scope: 'col' }, __alloT('stem.platetectonics.bench_a_col_quantity', 'Quantity')), h('th', { scope: 'col' }, __alloT('stem.platetectonics.bench_a_col_value', 'Value')))),
           h('tbody', null,
-            h('tr', null, h('th', { scope: 'row' }, 'Slab Pull'), h('td', null, model.slabPullTN + ' TN/m')),
-            h('tr', null, h('th', { scope: 'row' }, 'Ridge Push'), h('td', null, model.ridgePushTN + ' TN/m')),
-            h('tr', null, h('th', { scope: 'row' }, 'Basal Drag'), h('td', null, model.basalResistTN + ' TN/m')),
-            h('tr', null, h('th', { scope: 'row' }, 'Plate Speed'), h('td', null, model.plateSpeedCmYr + ' cm/yr'))
+            h('tr', null, h('th', { scope: 'row' }, __alloT('stem.platetectonics.bench_a_opt_slab', 'Slab Pull')), h('td', null, model.slabPullTN + ' TN/m')),
+            h('tr', null, h('th', { scope: 'row' }, __alloT('stem.platetectonics.bench_a_opt_ridge', 'Ridge Push')), h('td', null, model.ridgePushTN + ' TN/m')),
+            h('tr', null, h('th', { scope: 'row' }, __alloT('stem.platetectonics.bench_a_basal_drag', 'Basal Drag')), h('td', null, model.basalResistTN + ' TN/m')),
+            h('tr', null, h('th', { scope: 'row' }, __alloT('stem.platetectonics.bench_a_plate_speed', 'Plate Speed')), h('td', null, model.plateSpeedCmYr + ' cm/yr'))
           )
         )
       ),
@@ -11652,6 +11672,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       try { if (typeof f === 'function') v = f(k, fb); } catch (_) { v = null; }
       return (v == null) ? (fb != null ? fb : k) : v;
     };
+    var TRI_PRESETS = _ptTriangulationPresets(__alloT);
     var isContrast = !!(props && props.isContrast);
     var isDark = !!(props && props.darkMode) && !isContrast;
     var profileId = String((props && props.profileId) || 'default');
@@ -11686,9 +11707,9 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       }
     }, [profileId]);
 
-    var activePreset = _PT_TRIANGULATION_PRESETS[0];
-    for (var pi = 0; pi < _PT_TRIANGULATION_PRESETS.length; pi++) {
-      if (_PT_TRIANGULATION_PRESETS[pi].id === st.presetId) { activePreset = _PT_TRIANGULATION_PRESETS[pi]; break; }
+    var activePreset = TRI_PRESETS[0];
+    for (var pi = 0; pi < TRI_PRESETS.length; pi++) {
+      if (TRI_PRESETS[pi].id === st.presetId) { activePreset = TRI_PRESETS[pi]; break; }
     }
     var tri = _ptComputeTriangulation({ stations: activePreset.stations, spLagsSec: st.lags });
 
@@ -11723,7 +11744,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       if (!st.choice) return;
       // 25 s * 8.4 km/s = 210 km
       var isCorrect = st.choice === '210';
-      var claim = _ptClaimFirstRevealXp(profileId, CHALLENGE_ID, isCorrect, awardXP, 'S-P arrival lag distance challenge');
+      var claim = _ptClaimFirstRevealXp(profileId, CHALLENGE_ID, isCorrect, awardXP, __alloT('stem.platetectonics.bench_b_xp_reason', 'S-P arrival lag distance challenge'));
       var msg = '';
       if (!claim.alreadyLocked && claim.awardedXp > 0) {
         msg = __alloT('stem.platetectonics.bench_b_xp_won', 'Correct on first reveal! 25 s × 8.4 km/s = 210 km epicenter radius (+15 XP).');
@@ -11759,7 +11780,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       h('p', { style: { fontSize: 13, marginBottom: 10, opacity: 0.92 } },
         __alloT('stem.platetectonics.bench_b_desc', 'Tune S–P wave arrival lags at three seismic stations (Vp = 6.0 km/s, Vs = 3.5 km/s, 8.4 km per second of lag) to trilaterate the epicenter.')),
       h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }, role: 'group', 'aria-label': __alloT('stem.platetectonics.bench_b_presets_aria', 'Seismic network scenario presets') },
-        _PT_TRIANGULATION_PRESETS.map(function (pre) {
+        TRI_PRESETS.map(function (pre) {
           var active = st.presetId === pre.id;
           return h('button', {
             key: pre.id,
@@ -11828,7 +11849,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       h('div', { className: 'sr-only' },
         h('table', null,
           h('caption', null, __alloT('stem.platetectonics.bench_b_tbl_cap', 'Three-station S-P arrival and distance table')),
-          h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Station'), h('th', { scope: 'col' }, 'P Arrival (s)'), h('th', { scope: 'col' }, 'S Arrival (s)'), h('th', { scope: 'col' }, 'S-P Lag (s)'), h('th', { scope: 'col' }, 'Distance (km)'))),
+          h('thead', null, h('tr', null, h('th', { scope: 'col' }, __alloT('stem.platetectonics.bench_b_col_station', 'Station')), h('th', { scope: 'col' }, __alloT('stem.platetectonics.bench_b_col_p', 'P Arrival (s)')), h('th', { scope: 'col' }, __alloT('stem.platetectonics.bench_b_col_s', 'S Arrival (s)')), h('th', { scope: 'col' }, __alloT('stem.platetectonics.bench_b_col_lag', 'S-P Lag (s)')), h('th', { scope: 'col' }, __alloT('stem.platetectonics.bench_b_col_distance', 'Distance (km)')))),
           h('tbody', null,
             tri.stations.map(function (row) {
               return h('tr', { key: row.id },
@@ -11898,6 +11919,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       try { if (typeof f === 'function') v = f(k, fb); } catch (_) { v = null; }
       return (v == null) ? (fb != null ? fb : k) : v;
     };
+    var COACH_CASES = _ptCoachCases(__alloT);
     var isContrast = !!(props && props.isContrast);
     var isDark = !!(props && props.darkMode) && !isContrast;
     var profileId = String((props && props.profileId) || 'default');
@@ -11945,9 +11967,9 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       }
     }, [profileId]);
 
-    var activeCase = _PT_COACH_CASES[0];
-    for (var ci = 0; ci < _PT_COACH_CASES.length; ci++) {
-      if (_PT_COACH_CASES[ci].id === st.caseId) { activeCase = _PT_COACH_CASES[ci]; break; }
+    var activeCase = COACH_CASES[0];
+    for (var ci = 0; ci < COACH_CASES.length; ci++) {
+      if (COACH_CASES[ci].id === st.caseId) { activeCase = COACH_CASES[ci]; break; }
     }
 
     var sectionStyle = {
@@ -11996,12 +12018,13 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
     }
 
     function handleReview() {
-      var res = _ptEvaluateClaimEvidence({ boundaryId: st.caseId, text: st.draft, ctx: parentCtx });
+      var res = _ptEvaluateClaimEvidence({ boundaryId: st.caseId, text: st.draft, ctx: parentCtx, t: __alloT });
       if (typeof onCrisisField === 'function') onCrisisField('offline_coach', st.draft);
       setSt(function (prev) {
         return { caseId: prev.caseId, draft: prev.draft, result: res, localCrisis: !!res.crisis };
       });
-      if (typeof announceToSR === 'function') announceToSR(res.feedback);
+      var said = res.feedback; // translated where it was built
+      if (typeof announceToSR === 'function') announceToSR(said);
     }
 
     return h('section', {
@@ -12014,7 +12037,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       h('p', { style: { fontSize: 13, marginBottom: 10, opacity: 0.92 } },
         __alloT('stem.platetectonics.offline_coach_desc', '100% deterministic offline coaching: select a tectonic boundary case, draft your evidence-based explanation, and get instant rubric feedback without network or AI.')),
       h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }, role: 'group', 'aria-label': __alloT('stem.platetectonics.offline_coach_cases_aria', 'Tectonic boundary coaching cases') },
-        _PT_COACH_CASES.map(function (c) {
+        COACH_CASES.map(function (c) {
           var active = st.caseId === c.id;
           return h('button', {
             key: c.id,
@@ -12091,9 +12114,9 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       h('div', { className: 'sr-only' },
         h('table', null,
           h('caption', null, __alloT('stem.platetectonics.offline_coach_tbl_cap', 'Offline tectonics coaching rubric summary')),
-          h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Case'), h('th', { scope: 'col' }, 'Evidence Focus'))),
+          h('thead', null, h('tr', null, h('th', { scope: 'col' }, __alloT('stem.platetectonics.offline_coach_col_case', 'Case')), h('th', { scope: 'col' }, __alloT('stem.platetectonics.offline_coach_col_focus', 'Evidence Focus')))),
           h('tbody', null,
-            _PT_COACH_CASES.map(function (c) {
+            COACH_CASES.map(function (c) {
               return h('tr', { key: c.id }, h('th', { scope: 'row' }, c.title), h('td', null, c.evidenceClue));
             })
           )

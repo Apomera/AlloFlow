@@ -725,7 +725,8 @@ describe('MemoryPalace - live 3D organizer HUD contract', () => {
     expect(source).toContain('if (!recall && opts.mastery)');
     const view = readFileSync(resolve(process.cwd(), 'view_renderers_source.jsx'), 'utf8');
     expect(view).toContain('Memory rings:');
-    expect(view).toContain("memory strength ' + strengthLabel");
+    // 0a7ad5f051: label wrapped in _alloW2T
+    expect(view).toContain('(strengthLabel ? (_alloW2T("renderers.ui.memory_strength", "; memory strength") + " ") + strengthLabel');
     expect(view).toContain('hasMasteryRings');
   });
   it('provides a distraction-free palace presentation with native fullscreen fallback', () => {

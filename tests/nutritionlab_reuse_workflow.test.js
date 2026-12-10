@@ -51,7 +51,7 @@ describe('Saving planned recipe variations', () => {
   it('keeps an unreadable Recipe Box intact and reports that the copy was not saved', () => {
     const box = { recipes: 'unreadable imported recipes', setting: 'keep' };
     const view = mount({ kit_recipeBox: box });
-    click(view, 'Save recipe from meal: White bean soup on Monday'); click(view, 'Save this recipe to Recipe Box');
+    click(view, 'Save recipe to Recipe Box from meal: White bean soup on Monday'); click(view, 'Save this recipe to Recipe Box');
     expect(view.state().kit_recipeBox).toEqual(box);
     expect(view.container.textContent).toContain('Your saved Recipe Box could not be read');
     expect(button(view, 'Save this recipe to Recipe Box').disabled).toBe(false);
@@ -60,7 +60,7 @@ describe('Saving planned recipe variations', () => {
     const editorDraft = { editingId: null, form: { name: 'Unfinished idea', ingredients: '1 cup oats' } };
     const view = mount({ kit_recipeBox: { recipes: [original], editorDraft, setting: 'keep' } });
     const before = structuredClone(view.state());
-    click(view, 'Save recipe from meal: White bean soup on Monday');
+    click(view, 'Save recipe to Recipe Box from meal: White bean soup on Monday');
     change(view, 'Recipe Box name', 'My white bean soup'); click(view, 'Save this recipe to Recipe Box');
     const records = view.state().kit_recipeBox.recipes;
     expect(records).toHaveLength(2);
@@ -73,9 +73,9 @@ describe('Saving planned recipe variations', () => {
   });
   it('cancels without saving and keeps the snapshot shown when the plan changes during the dialog', () => {
     const view = mount(), before = structuredClone(view.state());
-    click(view, 'Save recipe from meal: White bean soup on Monday'); change(view, 'Recipe Box name', 'Canceled copy');
+    click(view, 'Save recipe to Recipe Box from meal: White bean soup on Monday'); change(view, 'Recipe Box name', 'Canceled copy');
     click(view, 'Cancel saving recipe'); expect(view.state()).toEqual(before);
-    click(view, 'Save recipe from meal: White bean soup on Monday');
+    click(view, 'Save recipe to Recipe Box from meal: White bean soup on Monday');
     const changed = structuredClone(view.state().kit_mealPrep); changed.draft.meals[0].recipeSnapshot.ingredients = '99 cups newer stock';
     view.update('kit_mealPrep', changed); change(view, 'Recipe Box name', 'Frozen copy'); click(view, 'Save this recipe to Recipe Box');
     expect(view.state().kit_recipeBox.recipes.find(recipe => recipe.name === 'Frozen copy').ingredients).toBe(adapted.ingredients);
@@ -83,19 +83,19 @@ describe('Saving planned recipe variations', () => {
   });
   it('recognizes an exact existing recipe without adding another copy', () => {
     const view = mount({ kit_recipeBox: { recipes: [original, { ...adapted, id: 'already-saved' }] } });
-    click(view, 'Save recipe from meal: White bean soup on Monday'); click(view, 'Save this recipe to Recipe Box');
+    click(view, 'Save recipe to Recipe Box from meal: White bean soup on Monday'); click(view, 'Save this recipe to Recipe Box');
     expect(view.state().kit_recipeBox.recipes).toHaveLength(2);
     expect(view.state().kit_recipeBox.recipes.find(recipe => recipe.id === 'already-saved')).toMatchObject({ ...adapted, id: 'already-saved' });
   });
   it('keeps distinct ingredient variations even when another saved recipe has the requested name', () => {
     const view = mount({ kit_recipeBox: { recipes: [{ ...original, name: adapted.name }] } });
-    click(view, 'Save recipe from meal: White bean soup on Monday'); click(view, 'Save this recipe to Recipe Box');
+    click(view, 'Save recipe to Recipe Box from meal: White bean soup on Monday'); click(view, 'Save this recipe to Recipe Box');
     expect(view.state().kit_recipeBox.recipes).toHaveLength(2);
     expect(view.state().kit_recipeBox.recipes.find(recipe => recipe.id === original.id).ingredients).toBe(original.ingredients);
     expect(view.state().kit_recipeBox.recipes.find(recipe => recipe.id !== original.id).ingredients).toBe(adapted.ingredients);
     expect(view.state().kit_recipeBox.recipes.find(recipe => recipe.id !== original.id).name).toBe('White bean soup (meal version)');
     const saved = structuredClone(view.state().kit_recipeBox);
-    click(view, 'Return to meal'); click(view, 'Save recipe from meal: White bean soup on Monday'); click(view, 'Save this recipe to Recipe Box');
+    click(view, 'Return to meal'); click(view, 'Save recipe to Recipe Box from meal: White bean soup on Monday'); click(view, 'Save this recipe to Recipe Box');
     expect(view.state().kit_recipeBox).toEqual(saved);
   });
 });

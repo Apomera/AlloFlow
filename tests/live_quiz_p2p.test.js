@@ -90,11 +90,13 @@ describe('class-vs-boss: P2P-first answers + anonymous results sharing (2026-07-
       expect(source).toContain('window.__alloQuizChannelSend');
       expect(source).toContain("p2pSend('boss:' + currentQuestionIndex + (quizState.roundId ? ':' + quizState.roundId : ''), responseValue)");
       const channelIndex = source.indexOf("p2pSend('boss:'");
-      const receiptIndex = source.indexOf('quizState.responseReceipts.${user.uid}');
+      // 4486e116ec: the receipt key uses the validated uid (_uimSafeUid) and the lazily resolved updateDoc.
+      const receiptIndex = source.indexOf('quizState.responseReceipts.${safeUserUid}');
       expect(channelIndex).toBeGreaterThan(-1);
       expect(receiptIndex).toBeGreaterThan(channelIndex);
 
-      const fallbackStart = source.indexOf('await updateDoc(sessionRef, {', channelIndex);
+      const fallbackStart = source.indexOf('await _getFbUpdateDoc()(sessionRef, {', channelIndex);
+      expect(fallbackStart).toBeGreaterThan(channelIndex);
       const fallbackEnd = source.indexOf('} catch (e)', fallbackStart);
       const fallback = source.slice(fallbackStart, fallbackEnd);
       expect(fallback).toContain('activityId: presentationActivityId');
@@ -180,7 +182,7 @@ describe('pictionary moderation + presence polish (2026-07-02)', () => {
     expect(pic).toContain('GUESS_COOLDOWN_MS = 3000');
     expect(pic).toContain('toggleMuteGuesser');
     expect(pic).toContain('if (mutedGuessersRef.current[uid]) return;');
-    expect(pic).toContain('>offline</span>');
+    expect(pic).toContain('{_alloW2DT("pictionary.ui.offline_2", "offline")}</span>'); // translated badge
   });
 
   it('guest countdowns anchor to the HOST clock (device skew immune)', () => {

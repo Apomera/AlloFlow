@@ -78,6 +78,9 @@ function openPage({ storage = {}, dropZip = false } = {}) {
     return url;
   };
   w.URL.revokeObjectURL = (url) => { page.revoked.push(url); };
+  // 674ad195a5 delays revokeObjectURL by 60 s so the save can start; run that cleanup timer at once so revocation stays checked.
+  const realSetTimeout = w.setTimeout.bind(w);
+  w.setTimeout = (fn, ms, ...args) => realSetTimeout(fn, ms === 60000 ? 0 : ms, ...args);
   w.HTMLAnchorElement.prototype.click = function () {
     const href = this.getAttribute('href');
     const idx = page.urls.indexOf(href);
@@ -90,6 +93,8 @@ function openPage({ storage = {}, dropZip = false } = {}) {
     if (dropZip && src === 'packets_zip.js') continue;
     w.eval(read(src));
   }
+  // The bundle lazy-loads packets_docx.js for its Word copies; the real site serves it, so load it up front.
+  w.eval(read('packets_docx.js'));
   page.$ = (id) => d.getElementById(id);
   page.seen = (id) => {
     const node = page.$(id);
@@ -112,7 +117,8 @@ function openPage({ storage = {}, dropZip = false } = {}) {
 
 function assertStrictMonochromeWorksheet(html) {
   expect(html).toContain('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">');
-  expect(html).toContain('@page { margin: 12mm; }');
+  // 7a763f7390 added page size + density margins; the default (standard) density keeps 12mm.
+  expect(html).toMatch(/@page \{ size: (?:letter|A4) portrait; margin: 12mm; \}/);
   expect(html).not.toMatch(/<script\b/i);
   expect(html).not.toMatch(/https?:\/\//i);
   expect(html).not.toMatch(/fetch\s*\(/i);
@@ -225,6 +231,8 @@ describe('Wave 6 Step 3 UI buttons: Download worksheet & Download classroom bund
 
     // 2. Download 4-file classroom bundle (.zip)
     page.$('download-bundle').click();
+    // The bundle is built after async loader steps now; wait for the download.
+    await page.until(() => page.downloads.some((dl) => dl.name.endsWith('-math-classroom-bundle.zip')), 'math bundle download');
     await new Promise((r) => setTimeout(r, 20));
     const zipDl = page.downloads.find((dl) => dl.name.endsWith('-math-classroom-bundle.zip'));
     expect(zipDl).toBeTruthy();
@@ -239,6 +247,10 @@ describe('Wave 6 Step 3 UI buttons: Download worksheet & Download classroom bund
       '02-Worksheet-Scaffolded.html',
       '03-Worksheet-Independent.html',
       '04-Teacher-Answer-Key.html',
+      // Word copies added by 6f07776b4d; README by 674ad195a5.
+      '05-Worksheet-Scaffolded.docx',
+      '06-Worksheet-Independent.docx',
+      '00-README.txt',
     ]);
 
     // Interactive packet payload

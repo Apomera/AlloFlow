@@ -403,6 +403,7 @@
         if (parsedFence) return parsedFence;
       } catch (_) {}
     }
+    let ranOffEnd = false;
     const extractFrom = (src, startAt) => {
       let cleaned = '', quote = '', escaped = false, closed = false;
       const stack = [];
@@ -428,6 +429,7 @@
         if (!stack.length) { closed = true; break; }
       }
       // A repair library can close truncated strings/objects; doing so could accept cut-off teaching text.
+      if (!closed) ranOffEnd = true;
       if (!closed || quote || stack.length) return null;
       try { return object(safeParse(cleaned)); } catch (_) { /* Use the app's optional syntax repair when loaded. */ }
       const repair = typeof root.jsonrepair === 'function' ? root.jsonrepair : root.JSONRepair?.jsonrepair;
@@ -440,6 +442,8 @@
       if (start < 0) break;
       const recovered = extractFrom(body, start);
       if (recovered) return recovered;
+      // Every later brace sits inside the unclosed one: retrying would accept an inner object of cut-off text.
+      if (ranOffEnd) break;
       searchFrom = start + 1;
     }
     return null;

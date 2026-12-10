@@ -2,14 +2,14 @@
   "schema": "allo-reading-book@1",
   "slug": "wikisource-gettysburg-address-excerpt",
   "title": "Gettysburg Address",
-  "description": "A public-domain primary-source text of Abraham Lincoln's 1863 Gettysburg Address.",
+  "description": "The full text of Abraham Lincoln's Gettysburg Address (November 19, 1863), in the Bliss copy, the version usually reprinted.",
   "language": "English",
   "langCode": "en",
   "isRtl": false,
   "level": "6",
   "orientation": "portrait",
   "sourceId": "wikisource",
-  "contentType": "primary-source-excerpt",
+  "contentType": "public-domain-full-text",
   "subjects": [
     "History",
     "Civics",
@@ -23,33 +23,66 @@
   "originalAuthors": [],
   "publisher": "Wikisource",
   "license": "Public Domain",
-  "licenseUrl": "https://en.wikisource.org/wiki/Gettysburg_Address",
+  "licenseUrl": "https://en.wikisource.org/w/index.php?title=Gettysburg_Address_(Bliss_copy)&oldid=11920247",
   "source": {
     "id": "wikisource",
     "name": "Wikisource",
-    "url": "https://en.wikisource.org/wiki/Gettysburg_Address"
+    "url": "https://en.wikisource.org/w/index.php?title=Gettysburg_Address_(Bliss_copy)&oldid=11920247",
+    "host": "Wikisource"
   },
+  "usagePolicy": {
+    "access": "mirrored",
+    "mirror": true,
+    "adapt": true,
+    "ai": true,
+    "commercial": true,
+    "attributionRequired": true,
+    "shareAlike": false,
+    "auditedAt": "2026-12-08",
+    "auditSource": "https://en.wikisource.org/wiki/Wikisource:Copyright_policy",
+    "reason": "Wikisource marks this work as public domain (Pd-old, PD-old on Gettysburg Address (Bliss copy)). No credit is legally required, but AlloFlow credits Wikisource and links to the pinned page it was copied from.",
+    "pinnedRevision": "11920247"
+  },
+  "mirror": {
+    "mirroredAt": "2026-12-10T03:28:46.328Z",
+    "importer": "reading_library/import_wikisource_full_texts.js",
+    "page": "Gettysburg Address (Bliss copy)",
+    "revid": 11920247,
+    "licenseCheckedOn": {
+      "title": "Gettysburg Address (Bliss copy)",
+      "revid": 11920247,
+      "templates": [
+        "Template:Pd-old",
+        "Template:PD-old"
+      ]
+    },
+    "omitted": {
+      "images": 1,
+      "editorFootnotes": 0
+    },
+    "contentDigest": "sha256:89ac6feec4b619fab2b5b95dc576a2b1d8c040d0bd1e5dd900ade90f983ca5ad"
+  },
+  "externalRecordId": "1150278",
+  "pinnedRevision": "11920247",
   "cover": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Lincoln%27s_Gettysburg_Address%2C_Gettysburg%2C_highlighted_version.png/960px-Lincoln%27s_Gettysburg_Address%2C_Gettysburg%2C_highlighted_version.png",
   "audio": null,
+  "readingGrade": 9.9,
   "pages": [
     {
       "n": 1,
       "img": null,
-      "text": "Four score and seven years ago our fathers brought forth on this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal."
+      "text": "Source note: this is the full text of \"Gettysburg Address\" from Wikisource, copied on 2026-12-08 from one page pinned to its revision. Lincoln wrote out five copies of the address that survive, and their wording differs slightly. This is the Bliss copy, the last one he wrote and the one usually reprinted. Wikisource marks it as public domain: it is so old that its author died more than 100 years ago. Wikisource headers, page-scan numbers, and editor notes were left out. Use Open original to see them. Historical texts can preserve dated language, assumptions, and viewpoints. Preview before assigning.",
+      "sourceUrl": "https://en.wikisource.org/w/index.php?title=Gettysburg_Address_(Bliss_copy)&oldid=11920247"
     },
     {
       "n": 2,
       "img": null,
-      "text": "Now we are engaged in a great civil war, testing whether that nation, or any nation so conceived and so dedicated, can long endure."
-    },
-    {
-      "n": 3,
-      "img": null,
-      "text": "It is for us the living, rather, to be dedicated here to the unfinished work which they who fought here have thus far so nobly advanced."
+      "text": "Gettysburg Address\n\nAddress delivered at the dedication of the cemetery at Gettysburg.\n\nFour score and seven years ago our fathers brought forth, on this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal.\n\nNow we are engaged in a great civil war, testing whether that nation, or any nation so conceived and so dedicated, can long endure. We are met on a great battle-field of that war. We have come to dedicate a portion of that field, as a final resting place for those who here gave their lives that that nation might live. It is altogether fitting and proper that we should do this.\n\nBut, in a larger sense, we can not dedicate—we can not consecrate—we can not hallow—this ground. The brave men, living and dead, who struggled here, have consecrated it, far above our poor power to add or detract. The world will little note, nor long remember what we say here, but it can never forget what they did here. It is for us the living, rather, to be dedicated here to the unfinished work which they who fought here have thus far so nobly advanced. It is rather for us to be here dedicated to the great task remaining before us—that from these honored dead we take increased devotion to that cause for which they gave the last full measure of devotion—that we here highly resolve that these dead shall not have died in vain—that this nation, under God, shall have a new birth of freedom—and that government of the people, by the people, for the people, shall not perish from the earth.\n\nNovember 19, 1863.",
+      "sourceUrl": "https://en.wikisource.org/w/index.php?title=Gettysburg_Address_(Bliss_copy)&oldid=11920247"
     }
   ],
   "stats": {
-    "pages": 3,
-    "words": 80
+    "pages": 2,
+    "words": 378
   }
 }

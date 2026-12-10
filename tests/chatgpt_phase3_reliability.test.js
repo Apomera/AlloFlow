@@ -259,9 +259,9 @@ describe('#16 — audit-frame neutralization + pinned engines + fail-closed sani
   it('the DOMParser path disarms handlers, schemes, nested frames, meta-refresh, and blocks external loads via CSP', () => {
     expect(dp).toContain("if (/^on/i.test(n)) { try { el.setAttribute('data-allo-neutralized-' + n, attr.value); } catch (_) {} el.removeAttribute(n); }");
     // Scheme test now runs on the value with control/space characters stripped, and also
-    // blocks data:text/html.
+    // blocks scriptable data: types (widened beyond data:text/html in fec534c0da).
     expect(dp).toContain("const compactVal = String(attr.value || '').replace(/[\\u0000-\\u0020]+/g, '');");
-    expect(dp).toContain("/^(?:javascript:|vbscript:|data:text\\/html)/i.test(compactVal)) el.setAttribute(n, 'about:blank#neutralized');");
+    expect(dp).toContain("/^(?:javascript:|vbscript:|data:(?:text\\/html|image\\/svg\\+xml|application\\/xhtml\\+xml|application\\/javascript|text\\/javascript))/i.test(compactVal)) el.setAttribute(n, 'about:blank#neutralized');");
     expect(dp).toContain("if (tag === 'iframe' || tag === 'frame' || tag === 'embed' || tag === 'object') {");
     expect(dp).toContain("default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; font-src data:;");
     expect(dp).toContain('const _safeHtml = _neutralizeForAuditFrame(htmlContent);');

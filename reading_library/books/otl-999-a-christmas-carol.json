@@ -1,74 +1,315 @@
 {
-  "schema": "allo-reading-book@1",
-  "slug": "otl-999-a-christmas-carol",
-  "title": "A Christmas Carol",
-  "description": "This version of the classic holiday story has been slightly abridged and lightly adapted for advanced students of English language. The text includes comprehension checks, discussion questions, and collaborative activities.",
-  "language": "Not specified",
-  "langCode": "und",
-  "isRtl": false,
-  "level": "6",
-  "orientation": "portrait",
-  "sourceId": "open-textbook-library",
-  "contentType": "textbook-source-card",
-  "subjects": [
-    "Humanities - Literature, Rhetoric, and Poetry"
-  ],
-  "authors": [
+ "schema": "allo-reading-book@1",
+ "slug": "otl-999-a-christmas-carol",
+ "title": "A Christmas Carol",
+ "description": "Charles Dickens's A Christmas Carol, lightly abridged for advanced English learners, with comprehension checks and discussion questions. Text-only copy; images are at the original.",
+ "language": "English",
+ "langCode": "en",
+ "isRtl": false,
+ "level": "5",
+ "orientation": "portrait",
+ "sourceId": "open-textbook-library",
+ "contentType": "open-textbook-full-text",
+ "subjects": [
+  "Literature",
+  "English language learners",
+  "Reading"
+ ],
+ "authors": [
+  "Timothy Krause"
+ ],
+ "illustrators": [],
+ "originalAuthors": [
+  "Charles Dickens"
+ ],
+ "publisher": "Open Oregon Educational Resources",
+ "license": "CC BY 4.0",
+ "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+ "source": {
+  "id": "open-textbook-library",
+  "name": "Open Textbook Library",
+  "url": "https://openoregon.pressbooks.pub/achristmascarol/",
+  "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/a-christmas-carol",
+  "attributionUrl": "https://openoregon.pressbooks.pub/achristmascarol/",
+  "host": "openoregon.pressbooks.pub"
+ },
+ "usagePolicy": {
+  "access": "mirrored",
+  "mirror": true,
+  "adapt": true,
+  "ai": true,
+  "commercial": true,
+  "attributionRequired": true,
+  "shareAlike": false,
+  "auditedAt": "2026-12-08",
+  "auditSource": "https://openoregon.pressbooks.pub/achristmascarol/",
+  "reason": "The book and every copied chapter are licensed CC BY 4.0 on the book's own website (checked chapter by chapter). Media and chapters marked as under other terms are left out. Credit the authors and keep the license."
+ },
+ "mirror": {
+  "mirroredAt": "2026-12-10T03:04:00.325Z",
+  "importer": "reading_library/import_pressbooks_full_texts.js",
+  "otlId": 999,
+  "catalogCard": {
+   "title": "A Christmas Carol",
+   "authors": [
     "Timothy Krause - Author"
-  ],
-  "illustrators": [],
-  "originalAuthors": [],
-  "publisher": "Open Oregon Educational Resources",
-  "license": "CC0 1.0 catalog metadata · linked title: Attribution",
-  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "source": {
+   ],
+   "publisher": "Open Oregon Educational Resources",
+   "license": "CC0 1.0 catalog metadata · linked title: Attribution",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "contentType": "textbook-source-card",
+   "source": {
     "id": "open-textbook-library",
     "name": "Open Textbook Library",
     "url": "https://open.umn.edu/opentextbooks/textbooks/a-christmas-carol"
+   },
+   "cover": null
   },
-  "usagePolicy": {
-    "access": "link-only",
-    "mirror": false,
-    "adapt": false,
-    "ai": false,
-    "commercial": false,
-    "attributionRequired": true,
-    "shareAlike": false,
-    "auditedAt": "2026-07-25",
-    "auditSource": "https://open.umn.edu/opentextbooks/discovery",
-    "reason": "Only CC0 catalog metadata and an AlloFlow-authored summary are stored. The linked textbook remains subject to its title-level license.",
-    "metadataLicense": "CC0 1.0",
-    "linkedContentLicense": "Attribution"
-  },
-  "cover": null,
-  "audio": null,
-  "pages": [
-    {
-      "n": 1,
-      "img": null,
-      "text": "This version of the classic holiday story has been slightly abridged and lightly adapted for advanced students of English language. The text includes comprehension checks, discussion questions, and collaborative activities."
-    },
-    {
-      "n": 2,
-      "img": null,
-      "text": "Linked title license: Attribution. Copyright year: 2020."
-    },
-    {
-      "n": 3,
-      "img": null,
-      "text": "Open the official record to review formats, accessibility details, and the complete title-level license before reuse."
-    }
+  "chapters": [
+   {
+    "title": "Marley's Ghost",
+    "url": "https://openoregon.pressbooks.pub/achristmascarol/chapter/chapter-1/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Analyze What You Read",
+    "url": "https://openoregon.pressbooks.pub/achristmascarol/chapter/analyze-what-you-read/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Interpret What You Read - Scene 1",
+    "url": "https://openoregon.pressbooks.pub/achristmascarol/chapter/interpret-what-you-read-scene-1/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Interpret What You Read - Scene 2",
+    "url": "https://openoregon.pressbooks.pub/achristmascarol/chapter/interpret-what-you-read-scene-2/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Interpret What You Read - Scene 3",
+    "url": "https://openoregon.pressbooks.pub/achristmascarol/chapter/interpret-what-you-read-scene-3/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "The First of the Three Spirits",
+    "url": "https://openoregon.pressbooks.pub/achristmascarol/chapter/the-first-of-the-three-spirits/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Analyze What You Read",
+    "url": "https://openoregon.pressbooks.pub/achristmascarol/chapter/analyze-what-you-read-2/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Connect to What You Read",
+    "url": "https://openoregon.pressbooks.pub/achristmascarol/chapter/connect-to-what-you-read/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "The Second of the Three Spirits",
+    "url": "https://openoregon.pressbooks.pub/achristmascarol/chapter/the-second-of-the-three-spirits/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Analyze What You Read",
+    "url": "https://openoregon.pressbooks.pub/achristmascarol/chapter/analyze-what-you-read-3/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Compare And Contrast What You Read",
+    "url": "https://openoregon.pressbooks.pub/achristmascarol/chapter/compare-and-contrast-what-you-read/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "The Last of the Three Spirits",
+    "url": "https://openoregon.pressbooks.pub/achristmascarol/chapter/the-last-of-the-three-spirits/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Analyze What You Read",
+    "url": "https://openoregon.pressbooks.pub/achristmascarol/chapter/analyze-what-you-read-4/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "title": "Share What You Read",
+    "url": "https://openoregon.pressbooks.pub/achristmascarol/chapter/present-about-what-you-read/",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+   }
   ],
-  "stats": {
-    "pages": 3,
-    "words": 53
+  "leftOut": [],
+  "mediaCreditsLeftOut": 0,
+  "omitted": {
+   "images": 2,
+   "media": 0,
+   "formulas": 0
   },
-  "linkedContentLicense": "Attribution",
-  "externalRecordId": "999",
-  "accessibilityFeatures": [],
-  "licenseAudit": {
-    "auditedAt": "2026-07-25",
-    "source": "https://open.umn.edu/opentextbooks/discovery",
-    "note": "Open Textbook Library records are CC0. Linked textbook content is not mirrored by this card."
+  "contentDigest": "sha256:39ba3d5dc70f3187a35501540660b5239b956e7a9152f67d6ca9b5268ddb37b1"
+ },
+ "externalRecordId": "999",
+ "readingGrade": 5.9,
+ "cover": null,
+ "audio": null,
+ "pages": [
+  {
+   "n": 1,
+   "img": null,
+   "text": "Source note: this is a text-only copy of \"A Christmas Carol\" by Charles Dickens, adapted by Timothy Krause, an open textbook listed in the Open Textbook Library. It was copied on 2026-12-08 from 14 chapter pages of the book's website and is licensed under CC BY 4.0. Images, videos, interactive activities, and their credit lines were left out because they can have their own licenses. Use Open original to see them. If you adapt this text, credit the authors and the license.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/"
+  },
+  {
+   "n": 2,
+   "img": null,
+   "text": "Chapter 1: Marley's Ghost\n\nMarley was dead, to begin with. There is no doubt whatever about that. The register of his burial was signed by the church, the clerk, the undertaker, and the chief mourner.[1] Scrooge signed it. And Scrooge’s name was good for anything he chose to put his hand to.\n\nOld Marley was as dead as a door-nail.\n\nScrooge knew he was dead? Of course he did. How could it be otherwise? Scrooge and he were business partners for I don’t know how many years. Scrooge was his only administrator, his only friend, his only mourner.\n\nScrooge never painted out old Marley’s name, however. There it yet was, years afterwards, above the warehouse door — Scrooge and Marley. The firm was known as Scrooge and Marley. Sometimes people new to the business called him Scrooge, and sometimes they called him Marley. He answered to both names. It was all the same to him.\n\nOh! But he was a tight-fisted hand at the grindstone, that Scrooge! a squeezing, wrenching, grasping, scraping, clutching, covetous old sinner! External heat and cold had little influence on him. No warmth could warm him, and no cold could cool him. No wind that blew was more bitter than he. Foul weather didn’t know what to do with him. The heaviest rain and snow and hail and sleet could brag of the advantage over him in only one respect — they often “came down” handsomely, and Scrooge never did.\n\nNobody ever stopped him in the street to say, with friendly looks, “My dear Scrooge, how are you? When will you come to see me?” No beggars asked Scrooge for a few coins; no children asked him what time it was; no man or woman ever once in all his life inquired the way to such and such a place. But what did Scrooge care! It was the very thing he liked.\n\nScrooge and Marley were:\n\n• spouses\n\n• business partners\n\n• the same person with two names\n\n• brothers\n\nDescribe Scrooge in your own words.\n\nOne Christmas eve, old Scrooge sat busy in his counting-house.[2] It was cold, bleak, biting, foggy weather; and the city clocks had only just gone three, but it was quite dark already.\n\nThe door of Scrooge’s counting-house was open so that he might keep his eye upon his clerk, Bob Cratchit, who, in a sad little room, was copying letters. Scrooge had a very small fire, but the clerk’s fire was so very much smaller that it looked like one piece of coal. But the clerk couldn’t add to it, for Scrooge kept the coal-box in his own room; and if the clerk came in with the shovel, he feared Scrooge would simply dismiss him on the spot. That’s why the clerk put on his white scarf, and tried to warm himself at the candle; in which effort, not being a man of a strong imagination, he failed.\n\n“A merry Christmas, uncle!” It was the cheerful voice of Scrooge’s nephew, Fred, who came into the office so quickly that this was the first hint Scrooge had of his approach.\n\n“Bah!” said Scrooge; “humbug!”[3]\n\n“Christmas a humbug, uncle! You don’t mean that, I am sure!”\n\n“I do. Forget merry Christmas! What’s Christmas time to you but a time for paying bills without money; a time for finding yourself a year older, and not an hour richer? If I had my will, every idiot who goes about with ‘Merry Christmas’ on his lips should be boiled with his own pudding, and buried with a stake of holly[4] through his heart!”\n\n“Uncle!”\n\n“Nephew, keep Christmas in your own way, and let me keep it in mine.”\n\n“Keep it! But you don’t keep it.”\n\n“Let me leave it alone, then. No good may it do you! No good it has ever done you!”",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/chapter-1/"
+  },
+  {
+   "n": 3,
+   "img": null,
+   "text": "“There are many things from which I might have derived[5] good, by which I have not profited, I dare say, Christmas among the rest. But I am sure I have always thought of Christmas time, when it has come round — not only its religious part, but everything else — as a good time; a kind, forgiving, charitable, pleasant time; the only time I know of, in the long calendar of the year, when men and women seem by one consent to open their shut-up hearts freely, and to think of people below them as if they really were fellow travelers to the grave, and not another race of creatures bound on other journeys. And therefore, uncle, though it has never put a scrap of gold or silver in my pocket, I believe that it has done me good, and will do me good; and I say yes to Christmas!”\n\nThe clerk in the next room involuntarily applauded.[6]\n\n“Let me hear another sound from you,” said Scrooge, “and you’ll keep your Christmas by losing your job! You’re quite a powerful speaker, sir,” he added, turning to his nephew.” I wonder why you don’t become a politician.”\n\n“Don’t be angry, uncle. Come! Dine with us tomorrow.”\n\nScrooge refused, and not politely.\n\n“But why?” cried Scrooge’s nephew. “Why?”\n\n“Why did you get married?”\n\n“Because I fell in love.”\n\n“Because you fell in love!” growled Scrooge, as if that were the only one thing in the world more ridiculous than a merry Christmas. “Goodbye!”\n\n“No, uncle, but you never came to see me before that happened. Why give it as a reason for not coming now?”\n\n“Goodbye.”\n\n“I want nothing from you; I ask nothing of you; why can’t we be friends?”\n\n“Goodbye.”\n\n“I am sorry, with all my heart, to find you like this. We have never fought before. I came, in honor of Christmas, and I will keep my Christmas spirit still. So a Merry Christmas, uncle!”\n\n“Goodbye!”\n\n“And a Happy New Year!”\n\n“Goodbye!!”\n\nScrooge and Fred are:\n\n• co-workers\n\n• family\n\n• neighbors\n\n• enemies\n\nDescribe Fred in your own words.\n\nThe clerk, in letting Scrooge’s nephew out, had let two other people in. They were large gentlemen, and they now stood, with their hats off, in Scrooge’s office. They had books and papers in their hands, and bowed to him.\n\n“Scrooge and Marley’s, I believe,” said one of the gentlemen, referring to his list. “Have I the pleasure of addressing Mr. Scrooge, or Mr. Marley?”\n\n“Mr. Marley has been dead these seven years. He died seven years ago, this very night.”\n\n“At this festive season of the year, Mr. Scrooge,” said the gentleman, taking up a pen, “it is more than usually desirable that we should make some small effort to help the poor who suffer greatly at the present time. Many thousands are in want of common necessities; hundreds of thousands are in want of common comforts, sir.”\n\n“Are there no prisons?”\n\n“Plenty of prisons, but there are those in need who have committed no crime. A few of us are trying to raise funds to buy the poor some food and drink, and means of warmth. We choose this time because it is a time, of all others, when Want is keenly[7] felt, and Abundance[8] rejoices. What shall I put you down for?”\n\n“Nothing!”\n\n“You wish to be anonymous?”\n\n“I wish to be left alone. Since you ask me what I wish, gentlemen, that is my answer. I don’t make merry myself at Christmas, and I can’t afford to make idle[9] people merry. I help to support the prisons and the workhouses[10] — they cost enough — and those who are badly off must go there.”\n\n“Many can’t go there; and many would rather die.”\n\n“If they would rather die, they had better do it, and decrease the surplus population.”\n\nAnd with that, Scrooge dismissed the two men with another short “Goodbye.”\n\nWhat were the two men doing? What was Scrooge’s reaction?\n\nThe time came for the counting-house to close for the day. With an ill-will Scrooge, got up from his stool, and his clerk instantly snuffed his candle out and put on his hat.\n\n“You’ll want all day off tomorrow, I suppose?”\n\n“If quite convenient, sir.”\n\n“It is not convenient, and it’s not fair. If I was to stop even half your pay for it, you’d think yourself mightily ill-used, I imagine?”\n\n“Yes, sir.”",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/chapter-1/"
+  },
+  {
+   "n": 4,
+   "img": null,
+   "text": "“And yet you don’t think me ill-used when I pay a day’s wages for no work.”\n\n“It’s only once a year, sir.”\n\n“A poor excuse for picking a man’s pocket every twenty-fifth of December! But I suppose you must have the whole day. Be here all the earlier next morning.”\n\nThe clerk promised that he would; and Scrooge walked out with a growl.\n\nScrooge took his melancholy[11] dinner in his usual melancholy tavern; and having read all the newspapers, and spent the rest of the evening with his banker’s book, went home to bed. He lived in an apartment which had once belonged to his dead partner. They were a gloomy[12] suite of rooms in a building that was old enough now, and dreary enough; for nobody lived in it but Scrooge, the other rooms being all rented as offices.\n\nNow it is a fact that there was nothing at all particular about the knocker on the door of this house, except that it was very large; also, that Scrooge had seen it, night and morning, every day; also, that Scrooge did not believe in anything too fancy. And yet Scrooge, having his key in the lock of the door, suddenly saw in the knocker Marley’s face.\n\nMarley’s face, with a dismal light about it, like a bad lobster in a dark cellar. It was not angry or ferocious,[13] but it looked at Scrooge as Marley used to look — with ghostly glasses turned up upon its ghostly forehead.\n\nAs Scrooge looked fixedly at this phenomenon, it was a knocker again. He said, “Pooh, Pooh!” and closed the door with a bang. The sound echoed through the house like thunder. He was not a man to be frightened by echoes. He fastened the door, and walked across the hall and up the stairs slowly.\n\nUp Scrooge went, not caring a button for its being very dark. Darkness is cheap, and Scrooge liked it. But before he shut his heavy door, he walked through his rooms to see that all was right. Sitting-room, bedroom, all as they should be. Nobody under the table, nobody under the sofa; a small fire in the grate; spoon and bowl ready; and the little saucepan of gruel.[14] Nobody under the bed; nobody in the closet; nobody in his dressing-gown, which was hanging up in a suspicious attitude against the wall.\n\nQuite satisfied, he closed his door and locked himself in; double-locked himself in, which was not his custom. Thus secured against surprise, he put on his dressing-gown and slippers and his nightcap, and sat down before the very low fire to eat his gruel.\n\nAs he threw his head back in the chair, his glance happened to rest upon a bell — an unused bell that hung in the room, and communicated, for some purpose now forgotten, with a room in the highest\n\nfloor of the building. It was with great astonishment, and with a strange, inexplicable dread, that, as he looked, he saw this bell begin to swing. Soon it rang out loudly, and so did every bell in the house.\n\nThis was succeeded by a clanking noise, deep down below, as if some person were dragging a heavy chain over the casks in the wine-merchant’s cellar.\n\nThen he heard the noise much louder, on the floors below; then coming up the stairs; then coming straight towards his door.\n\nIt came on through the heavy door, and a spectre[15] passed into the room before his eyes.\n\nThe same face, the very same — Marley. His body was transparent;[16] so that Scrooge, observing him, and looking through his vest, could see the two buttons on his coat behind. Scrooge had often heard it said that Marley had no guts, but he had never believed it until now.\n\nThough he looked the phantom through and through, and saw it standing before him — though he felt the chilling influence of its death-cold eyes, and noticed the very texture of the folded handkerchief bound around its head and chin — he still could not believe what he saw.\n\n“How now!” said Scrooge, mean and cold as ever. “What do you want with me?”\n\n“Much!” — it was Marley’s voice, no doubt about it.\n\n“Who are you?”\n\n“Ask me who I was.”\n\n“Who were you then?”\n\n“In life I was your partner, Jacob Marley.” Receiving no reaction, the ghost continued: “You don’t believe in me.”\n\n“I don’t.”\n\n“Why do you doubt your senses?”",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/chapter-1/"
+  },
+  {
+   "n": 5,
+   "img": null,
+   "text": "“Because a little thing affects them. A slight disorder of the stomach makes them cheats. You may be an undigested bit of beef, a blot of mustard, a crumb of cheese, a fragment of an underdone potato. There’s more of gravy than of grave about you, whatever you are! Dreadful apparition, why do you trouble me?”\n\n“Man of the worldly mind!” replied the Ghost, “do you believe in me or not?”\n\n“I do,” said Scrooge. “I must. But why do spirits walk the earth, and why do they come to me?”\n\n“It is required of every person,” the Ghost returned, “that the spirit within them should walk abroad among other people, and travel far and wide; and if that spirit goes not forth in life, it is condemned to do so after death. It is doomed to wander through the world and witness what it cannot share, but might have shared on earth, and turned to happiness!”\n\nAgain the spectre raised a cry, and shook its chain and wrung its shadowy hands.\n\n“You are fettered,”[17] said Scrooge, trembling. “Tell me why?”\n\n“I wear the chain I made in life,” replied the Ghost. “I made it link by link, and yard by yard of my own free will. Is its pattern strange to you?”\n\nScrooge trembled more and more.\n\n“Or do you know,” continued the Ghost, “the weight and length of the strong chains you have yourself? They are as heavy and as long as this, seven Christmas Eves ago. You have labored on it since. It is a ponderous[18] chain!”\n\nScrooge glanced about him on the floor with the expectation of finding himself surrounded by some fifty or sixty miles of iron cable, but he could see nothing.\n\n“Jacob,” he said, imploringly. “Old Jacob Marley, tell me more. Speak comfort to me, Jacob!”\n\n“I have none to give,” the Ghost replied. “That comes from other places, Ebenezer Scrooge, and is given by other messengers to other kinds of people. Nor can I tell you what I would like to say. A very little more is all that is permitted to me. I cannot rest, I cannot stay, I cannot linger anywhere. My spirit never walked beyond our counting-house in life; my spirit never traveled beyond the narrow limits of our money-changing hole; and weary journeys lie before me!”\n\n“But you were always a good man of business, Jacob,” said Scrooge. He thought the same of himself.\n\n“Business!” cried the Ghost, wringing its hands again. “Mankind ought to have been my business. The common welfare should have been my business; charity, mercy, forgiveness, and kindness were all to have been my business. The dealings of our company were but a drop of water in the larger ocean of my business!”\n\nIt held up its chain at arm’s length, as if that were the cause of all its unending grief, and flung it heavily upon the ground again. Scrooge was very much dismayed to hear the spectre going on at this rate, and began to tremble exceedingly.\n\n“Hear me! My time is nearly gone. I am here tonight to warn you that you have yet a chance and hope of escaping my fate. A chance and hope that I have made possible for you, Ebenezer.”\n\n“You were always a good friend to me. Thank you!”\n\n“You will be haunted by Three Spirits.”\n\n“Is that the chance and hope you mentioned, Jacob? I — I think I’d rather not.”\n\n“Without their visits, you cannot hope to shun the path I tread. Expect the first tomorrow night, when the bell tolls One. Expect the second on the next night at the same hour. The third, upon the next night, when the last stroke of Twelve has ceased to vibrate. Look to see me no more; and look that, for your own sake, you remember what has passed between us!”\n\nIt walked backward from him; and at every step it took, the window raised itself a little, so that, when the apparition reached it, it was wide open.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/chapter-1/"
+  },
+  {
+   "n": 6,
+   "img": null,
+   "text": "The air was filled with phantoms, wandering here and there in restless haste, and moaning as they went. Every one of them wore chains like Marley’s Ghost; a few (they might be guilty governments) were linked together; none were free. Scrooge knew many personally. He had been quite familiar with one old ghost with a monstrous iron safe attached to its ankle, who cried mournfully at being unable to assist a poor woman with an infant whom it saw below upon a door-step. The misery with all the spirits was, clearly, that they sought to intervene for good — to help in human matters — but had lost the power forever.\n\nWhether these creatures faded into a mist or the mist hid them, he could not tell. But they and their spirit voices faded together; and the night became as it had been when he walked home.\n\nScrooge closed the window and examined the door by which the Ghost had entered. It was double-locked, as he had locked it with his own hands, and the bolts were undisturbed. Scrooge tried to say, “Humbug!” but stopped at the first syllable. He went straight to bed without undressing, and fell asleep on the instant.\n\nWhich words are synonyms?\n\n• ghost\n\n• partner\n\n• spirit\n\n• mourner\n\n• apparition\n\n• nephew\n\n• spectre\n\n• phantom\n\n• neighbor\n\n• clerk\n\nWhat happened to Marley? What is his message to Scrooge?\n\n1. someone who is at a funeral, especially a relative or close friend of the dead person ↵\n\n2. the office of an accountant, someone who handles money for others ↵\n\n3. false talk or actions ↵\n\n4. a bush that stays green in winter; often used as a holiday decoration ↵\n\n5. obtained from someone or something else ↵\n\n6. clapped hands ↵\n\n7. strongly ↵\n\n8. a very large or sufficient amount of something; enough for all your needs ↵\n\n9. not active, not working ↵\n\n10. a place where poor people were offered work and a place to sleep ↵\n\n11. a feeling of sadness and despair; without hope ↵\n\n12. dark, sad, unhappy ↵\n\n13. violent and able to cause serious damage or injury ↵\n\n14. a food made with crushed grain and water, often eaten by poor people in the past ↵\n\n15. ghost or spirit ↵\n\n16. clear; able to see through ↵\n\n17. limited or controlled, not allowed to do what one wishes; tied up ↵\n\n18. big and heavy, and therefore slow ↵",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/chapter-1/"
+  },
+  {
+   "n": 7,
+   "img": null,
+   "text": "Chapter 2: Analyze What You Read\n\n1. When do you think this story takes place?\n\n2. Where do you think this story takes place?\n\n3. What do the chains around Marley and the other spirits represent?\n\n4. Do you think Scrooge is a successful businessman? Why or why not?\n\n5. What does each person (Marley, Fred, the Clerk, and the Two Men) want from Scrooge?\n\n6. Scrooge tells his clerk that Christmas is “A poor excuse for picking a man’s pocket every twenty-fifth of December.” What do you think pick a man’s pocket means?\n\n7. Based on the first chapter, what is the pattern of organization of this text? What do you think will happen?\n\n8. What is the tone of this first chapter? What words from the text help you to understand that?",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/analyze-what-you-read/"
+  },
+  {
+   "n": 8,
+   "img": null,
+   "text": "Chapter 3: Interpret What You Read - Scene 1\n\nINSTRUCTIONS: Work with a partner. Imagine you are actors. Choose roles. Read aloud.\n\nScene 1 (Scrooge and Fred)\n\nFRED: A merry Christmas, uncle!\n\nSCROOGE: Bah! Humbug\n\nFRED: Christmas a humbug, uncle! You don’t mean that, I am sure?\n\nSCROOGE: I do. Forget merry Christmas! What’s Christmas time to you but a time for paying bills without money; a time for finding yourself a year older, and not an hour richer? If I had my will, every idiot who goes about with ‘Merry Christmas’ on his lips should be boiled with his own pudding, and buried with a stake of holly through his heart!\n\nFRED: Uncle!\n\nSCROOGE: Nephew, keep Christmas in your own way, and let me keep it in mine.\n\nFRED: Keep it! But you don’t keep it.\n\nSCROOGE: Let me leave it alone, then. No good may it do you! No good it has ever done you!\n\nFRED: There are many things from which I might have derived good, by which I have not profited, I dare say, Christmas among the rest. But I am sure I have always thought of Christmas time, when it has come round, — not only its religious part, but everything else — as a good time; a kind, forgiving, charitable, pleasant time; the only time I know of, in the long calendar of the year, when men and women seem by one consent to open their shut-up hearts freely, and to thank of people below them as if they really were fellow travelers to the grave, and not another race of creatures bound on other journeys. And therefore, uncle, though it has never put a scrap of gold or silver in my pocket, I believe that it has done me good, and will do me good; and I say yes to Christmas!\n\nSCROOGE: I wonder why you don’t become a politician.\n\nFRED: Don’t be angry, uncle. Come! Dine with us tomorrow.\n\nSCROOGE: No.\n\nFRED: But why? Why?\n\nSCROOGE: Why did you get married?\n\nFRED: Because I fell in love.\n\nSCROOGE: Because you fell in love! Goodbye!\n\nFRED: No, uncle, but you never came to see me before that happened. Why give it as a reason for not coming now?\n\nSCROOGE: Goodbye!\n\nFRED: I am sorry, with all my heart, to find you like this. We have never fought before. I came, in honor of Christmas, and I will keep my Christmas spirit still. So A Merry Christmas, uncle!\n\nSCROOGE: Bah!\n\nFRED: And A Happy New Year!\n\nSCROOGE: Humbug!",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/interpret-what-you-read-scene-1/"
+  },
+  {
+   "n": 9,
+   "img": null,
+   "text": "Chapter 4: Interpret What You Read - Scene 2\n\nINSTRUCTIONS: Work with two partners. Imagine you are actors. Choose roles. Read aloud.\n\nScene 2 (Scrooge, Person One, and Person 2)\n\nPERSON ONE: Scrooge and Marley’s, I believe. Have I the pleasure of addressing Mr. Scrooge, or Mr. Marley?\n\nSCROOGE: “Mr. Marley has been dead these seven years. He died seven years ago, this very night.\n\nPERSON TWO: At this festive season of the year, Mr. Scrooge, “it is more than usually desirable that we should make some slight provision for the poor, who suffer greatly at the present time. Many thousands are in want of common necessities; hundreds of thousands are in want of common comforts, sir.\n\nSCROOGE: Are there no prisons?\n\nPERSON ONE: Plenty of prisons, but there are those in need who have committed no crime. A few of us are trying to raise funds to buy the poor some food and drink, and means of warmth. We choose this time, because it is a time, of all others, when Want is keenly felt, and Abundance rejoices. What shall I put you down for?\n\nSCROOGE: Nothing!\n\nPERSON TWO: You wish to be anonymous?\n\nSCROOGE: I wish to be left alone. Since you ask me what I wish, gentlemen, that is my answer. I don’t make merry myself at Christmas, and I can’t afford to make idle people merry. I help to support the prisons and the workhouses — they cost enough — and those who are badly off must go there.\n\nPERSON ONE: Many can’t go there; and many would rather die.\n\nSCROOGE: If they would rather die, they had better do it, and decrease the surplus population.\n\nPERSON TWO: But, Mister Scrooge!\n\nSCROOGE: Goodbye!\n\nPERSON ONE: Mister Scrooge!\n\nSCROOGE: Goodbye!\n\nPERSON ONE AND PERSON TWO TOGETHER: Mister Scrooge!\n\nSCROOGE: I said, goodbye!\n\nPERSON ONE: Merry Christmas, Mister Scrooge.\n\nSCROOGE: Bah!\n\nPERSON TWO: And a Happy New Year, too, Mister Scrooge!\n\nSCROOGE: Humbug!",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/interpret-what-you-read-scene-2/"
+  },
+  {
+   "n": 10,
+   "img": null,
+   "text": "Chapter 5: Interpret What You Read - Scene 3\n\nINSTRUCTIONS: Work with a partner. Imagine you are actors. Choose roles. Read aloud.\n\nScene 3 (Scrooge and Marley)\n\nMARLEY: Scrooge!\n\nSCROOGE: How now! What do you want with me?”\n\nMARLEY: Much.\n\nSCROOGE: Who are you?\n\nMARLEY: Ask me who I was.\n\nSCROOGE: Who were you then?\n\nMARLEY: In life, I was your partner, Jacob Marley. But you don’t believe in me, do you?\n\nSCROOGE: I don’t.\n\nMARLEY: Why do you doubt your senses?\n\nSCROOGE: Because a little thing affects them. A slight disorder of the stomach makes them cheats. You may be an undigested bit of beef, a blot of mustard, a crumb of cheese, a fragment of an underdone potato. There’s more of gravy than of grave about you, whatever you are!\n\nMARLEY: Hear me! My time is nearly gone.\n\nSCROOGE: Yes, Jacob. Go on.\n\nMARLEY: I am here tonight to warn you that you have yet a chance and hope of escaping my fate. A chance and hope of my procuring, Ebenezer.\n\nSCROOGE: You were always a good friend to me. Thank you!\n\nMARLEY: You will be haunted by Three Spirits.\n\nSCROOGE: Is that the chance and hope you mentioned, Jacob? I — I think I’d rather not.\n\nMARLEY: Without their visits, you cannot hope to shun the path I tread. Expect the first to-morrow night, when the bell tolls One. Expect the second on the next night at the same hour. The third, upon the next night, when the last stroke of Twelve has ceased to vibrate.\n\nSCROOGE: No, Jacob! No!\n\nMARLEY: Look to see me no more; and look that, for your own sake, you remember what has passed between us!\n\nSCROOGE: Bah!\n\nMARLEY: Remember, Ebenezer. Remember!\n\nSCROOGE: Humbug!",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/interpret-what-you-read-scene-3/"
+  },
+  {
+   "n": 11,
+   "img": null,
+   "text": "Chapter 6: The First of the Three Spirits\n\nWhen Scrooge awoke, it was so dark that he could scarcely distinguish the transparent window from the opaque[1] walls of his chamber, until suddenly the church clock tolled a deep, dull, hollow, melancholy ONE.\n\nLight flashed, and the curtains of his bed were drawn aside by a strange figure — like a child: yet not so like a child as like an old man. Its hair, which hung about its neck and down its back, was white as if with age; and yet the face had not a wrinkle in it. It held a branch of fresh green holly in its hand. But the strangest thing about it was that from the crown of its head there was a bright clear jet of light by which all this was visible.\n\n“Are you the Spirit, sir, whose coming was foretold to me?”\n\n“I am!”\n\n“Who and what are you?”\n\n“I am the Ghost of Christmas Past.”\n\n“Long past?”\n\n“No. Your past.”\n\nThe grasp, though gentle as a woman’s hand, was not to be resisted. He rose; but finding that the Spirit moved towards the window, Scrooge grabbed his robe and fell to his knees.\n\n“I am a mortal,[2] and likely will fall.”\n\n“Let me touch my hand there,” said the Spirit, laying it upon his heart, “and you shall be upheld in more than this!”\n\nAs the words were spoken, they passed through the wall, and stood upon an open country road with fields on either side. The city had entirely vanished. Not a hint of it was to be seen. The darkness and the mist had vanished with it, for it was a clear, cold, winter day, with snow upon the ground.\n\n“Good Heaven!” said Scrooge, clasping his hands together, as he looked about him. “I was a boy here!”\n\nThe Spirit gazed upon him mildly. Its gentle touch, though it had been light and instantaneous, appeared still present to the old man’s sense of feeling. He was conscious of a thousand smells floating in the air, each one connected with a thousand thoughts, and hopes, and joys, and cares long, long, forgotten!\n\n“Your lip is trembling,” said the Ghost. “And what is that upon your cheek?”\n\nScrooge muttered, with an unusual catching in his voice, that it was a pimple; and begged the Ghost to lead him where he would.\n\nWhat was on Scrooge’s cheek? Why?\n\n“Do you remember the way?” inquired the Spirit.\n\n“Remember it!” cried Scrooge; “I could walk it blindfold.”\n\n“Strange to have forgotten it for so many years!” observed the Ghost. “Let us go on.”\n\nThey walked along the road, Scrooge recognizing every gate, and post, and tree until a little town appeared in the distance, with its bridge, its church, and winding river. Some small horses now were coming towards them with boys upon their backs, who called to others that they passed. All these boys were in great spirits, and shouted to each other, until the broad fields were so full of merry music, that the crisp air laughed to hear it! They were leaving school for the jolly holidays. Scrooge wanted to wave to them.\n\n“These are but shadows of the things that have been,” said the Ghost. “They have no consciousness of us.”\n\nScrooge knew and named them every one. Why was he so happy to see them? Why did his cold eye glisten, and his heart leap up as they went past? Why was he filled with gladness when he heard them give each other Merry Christmas, as they parted for their several homes? What was merry Christmas to Scrooge? What good had it ever done to him?\n\n“The school is not quite empty,” said the Ghost. “A solitary[3] child, neglected[4] by his friends, is left there still.”\n\nScrooge said he knew it. And he cried. “Poor boy!” and cried again.\n\nWho was the boy left alone at school during Christmas?\n\n“I wish,” Scrooge started to say, putting his hand in his pocket, and looking about him, after drying his eyes with his cuff, “but it’s too late now.”\n\n“What is the matter?” asked the Spirit.\n\n“Nothing,” said Scrooge. “Nothing. There was a boy singing a Christmas Carol at my door last night. I should like to have given him something: that’s all.”\n\nThe Ghost smiled thoughtfully, and waved its hand, saying as it did so, “Let us see another Christmas!”",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/the-first-of-the-three-spirits/"
+  },
+  {
+   "n": 12,
+   "img": null,
+   "text": "Scrooge’s former self grew larger at the words, and the room became a little darker and more dirty. There he was, alone again. A little girl, much younger than the boy, came running in, and putting her arms around his neck, and often kissing him, addressed him as her “Dear, dear brother.”\n\n“I have come to bring you home, dear brother!” said the child, clapping her tiny hands, and bending down to laugh. “To bring you home, home, home!”\n\n“Home, little Fan?” returned the boy.\n\n“Yes!” said the child, full of happiness. “Home, for good and all. Home, for ever and ever. Father is so much kinder than he used to be, that home’s like Heaven! He spoke so gently to me one dear night when I was going to bed that I was not afraid to ask him once more if you might come home; and he said, yes, you should; and sent me to bring you. And you’re never to come back here. But first, we’re to be together all the Christmas long, and have the merriest time in all the world.”\n\nAt that moment, Scrooge and the Ghost left the school behind them. They were now in the busy streets of a city. It was Christmas time again; but it was evening, and the streets were lit up. The Ghost stopped at a certain warehouse door, and asked Scrooge if he knew it.\n\n“Know it! I was apprenticed[5] here!”\n\nThey went in. At the sight of an old gentleman, Scrooge cried in great excitement: “Why, it’s old Fezziwig! Bless his heart, it’s Fezziwig, alive again!”\n\nOld Fezziwig laid down his pen and looked up at the clock, which pointed to the hour of seven. He rubbed his hands, laughed all over himself, and called out in a comfortable, oily, rich, fat, jolly voice: “Yo ho, there! Ebenezer! Dick!”\n\nA living and moving picture of Scrooge’s former self, a young man, came quickly in, accompanied by his co-worker.\n\n“Dick Wilkins, to be sure!” said Scrooge to the Ghost. “My old co-worker, yes. There he is.”\n\n“Yo ho, my boys!” said Fezziwig. “No more work tonight. Christmas eve, Dick. Christmas, Ebenezer! Let’s close the shop before a man can say Jack Robinson! Clear away, my lads, and let’s have lots of room here!”\n\nIt was done in a minute.\n\nIn came a fiddler[6] with a book of music. In came Mrs. Fezziwig, one vast[7] substantial smile. In came the three Miss Fezziwigs, beaming and lovable. In came the six young followers whose hearts they broke. In came all the young men and women employed in the business. In came the housemaid, with her cousin the baker. In came the cook, with her brother’s particular friend the milkman. In they all came one after another; some shyly, some boldly, some gracefully, some awkwardly, some pushing, some pulling; in they all came, anyhow and everyhow.\n\nThere were dances, and there were games, and more dances and much food.\n\nWhen the clock struck eleven, this house party broke up. Mr. and Mrs. Fezziwig took their stations, one on either side of the door, and, shaking hands with every person individually as he or she went out, wished him or her a Merry Christmas.\n\n“A small matter,” said the Ghost, “to make these silly folks so full of gratitude.[8] He has spent but a few pounds of your mortal money — three or four perhaps. Is that so much that he deserves this praise?”\n\n“It isn’t that,” said Scrooge, heated by the remark, and speaking unconsciously like his former self — “it isn’t that, Spirit. He has the power to make us happy or unhappy; to make our service light or burdensome;[9] a pleasure or a toil.[10] The happiness he gives is quite as great as if it cost a fortune.”\n\nHe felt the Spirit’s glance and stopped.\n\n“What is the matter?” asked the Spirit.\n\n“Nothing particular,” said Scrooge.\n\n“Something, I think?”\n\n“No, no. I should like to be able to say a word or two to my clerk just now. That’s all.”\n\nWho was Mr. Fezziwig?\n\n• Scrooge’s father\n\n• Scrooge’s son\n\n• Scrooge’s former boss\n\n• Scrooge’s co-worker\n\nWhat do you think Scrooge wanted to say to his clerk?\n\n“My time grows short,” observed the Spirit. “Quick!”",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/the-first-of-the-three-spirits/"
+  },
+  {
+   "n": 13,
+   "img": null,
+   "text": "This was not addressed to Scrooge, or to any one whom he could see, but it produced an immediate effect. For again he saw himself. He was older now; a man in the prime of life. He was not alone, but sat by the side of a fair young girl in a black dress, in whose eyes there were tears.\n\n“It matters little,” she said softly to Scrooge’s former self. “To you, very little. Another idol[11] has displaced me; and if it can comfort you in time to come, then there is no reason for me to feel bad.”\n\n“What Idol has displaced you?”\n\n“A golden one. You fear the world too much. I have seen your more honorable goals fall off one by one, until the master passion, Gain, has taken over. Have I not?”\n\n“What then? Even if I have grown so much wiser, what then? I am not changed towards you. Have I ever sought release from our engagement?”\n\n“In words, no, never. But in a changed nature. If you were free today, tomorrow, yesterday, can even I believe that you would choose a poor girl? If you did choose her, then I know your regret would surely follow. I know that, and I release you. And I release you with a full heart, for the love of him you once were.”\n\nThe young girl releases Scrooge from their engagement. What does that mean? Why does she do that?\n\n“Spirit! Remove me from this place.”\n\n“I told you these were shadows of the things that have been,” said the Ghost. “That they are what they are, do not blame me!”\n\n“Remove me!” Scrooge exclaimed. “I cannot take it! Leave me! Take me back. Haunt me no longer!”\n\nAs he struggled with the Spirit, he was conscious of being exhausted, and overcome by an irresistible drowsiness;[12] and, further, of being in his own bedroom. He had barely time to reel to bed before he sank into a heavy sleep.ing\n\n1. solid so that you cannot see through it ↵\n\n2. human and not able to live forever ↵\n\n3. one and only one; alone ↵\n\n4. not care for, not paid attention to ↵\n\n5. an apprentice studies a job with a master, often without pay ↵\n\n6. a person who plays a fiddle, which is like a small violin ↵\n\n7. very large and enormous; giant ↵\n\n8. a feeling of being grateful to someone because they have given you something or have done something for you ↵\n\n9. creating or being a problem for others ↵\n\n10. difficult or exhausting work ↵\n\n11. something that you worship or admire very much ↵\n\n12. sleepiness ↵",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/the-first-of-the-three-spirits/"
+  },
+  {
+   "n": 14,
+   "img": null,
+   "text": "Chapter 7: Analyze What You Read\n\n1. What does the first spirit show Scrooge?\n\n2. Who is Dick Wilkins?\n\n3. Who is the young woman at the end of this chapter\n\n4. When Scrooge sees himself with the young woman at the end of the chapter, he sees himself as “a man in the prime of life.” What do you think this means?\n\n5. The young woman says another idol has displaced her in Scrooge’s life. What is it?\n\n6. What do we learn about Scrooge from each of these memories? Explain.\n\n7. The Ghost of Christmas Past helped Scrooge to change the things he did as a young man. True or False?\n\n8. In your opinion, has the tone changed? Is the tone of this chapter different than the previous chapter? How? Explain your answer.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/analyze-what-you-read-2/"
+  },
+  {
+   "n": 15,
+   "img": null,
+   "text": "Chapter 8: Connect to What You Read\n\nIf the Ghost of Christmas Past visited your dreams, what would it show you? Describe one scene. What would it remind you of? Then share your story in small groups and explain its lesson.\n\nExample\n\nThis scene from my past … | … reminds me of this lesson I learned …\nThe Ghost of Christmas Past shows me a scene from my school play. I was six years old. I was chosen to play a star in the sky. I was so scared. I was not always sure of what I was doing. | This was my first time on stage. I was amazed by the lights and scenery. It was exciting! It was my first play, but not my last. It taught me to love theater and the power of creativity in our lives.",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/connect-to-what-you-read/"
+  },
+  {
+   "n": 16,
+   "img": null,
+   "text": "Chapter 9: The Second of the Three Spirits\n\nAwaking, Scrooge found himself in his bedroom. There was no doubt about that. He shuffled in his slippers to his sitting room, attracted by a great light there. It had undergone a surprising transformation. The walls and ceiling were so hung with living plants that it looked like a perfect forest. The leaves of holly, mistletoe, and ivy reflected back the light, as if many little mirrors had been scattered there; and a mighty fire went roaring up the chimney. Heaped upon the floor to form a kind of throne were turkeys, geese, great pieces of meat, pigs, long wreaths of sausages, barrels of oysters, red-hot chestnuts, cherry-cheeked apples, juicy oranges, luscious pears, immense cakes, and great bowls of punch. There a glorious Giant sat with a glowing torch. The Giant raised the torch high to shed its light on Scrooge, as he came peeping round the door.\n\n“Come in, come in! and know me better, man! I am the Ghost of Christmas Present.”\n\n“Spirit, take me where you will. I went last night because I had to, and I learned a lesson which is working now. Tonight, if you have ought to teach me, let me profit by it.”\n\n“Touch my robe!”\n\nScrooge did as he was told, and held it tightly. The room and its contents all vanished[1] instantly, and they stood in the city streets upon a snowy Christmas morning. Scrooge and the Ghost passed on, invisible, straight to the four-roomed house of Scrooge’s clerk, Bob Cratchit.\n\nCratchit’s wife laid the table cloth, assisted by Belinda Cratchit, second of her daughters, while Master Peter Cratchit plunged a fork into the saucepan of potatoes. And now two smaller Cratchits, boy and girl, came tearing in, screaming that they had smelled the goose.\n\n“What has ever got your precious father then?” said Mrs. Cratchit. “And your brother Tiny Tim! And Martha wasn’t this late last Christmas day!”\n\n“Here’s Martha, mother!” said a girl, appearing as she spoke.\n\n“Here’s Martha, mother!” cried the two young Cratchits. “Hurrah! There’s such a goose, Martha!”\n\n“Why, bless your heart alive, my dear, how late you are!” said Mrs. Cratchit, kissing her a dozen times.\n\n“We had a great deal of work to finish up last night,” replied the girl.\n\n“Well! Never mind so long as you are here,” said Mrs. Cratchit. “Sit by the fire, my dear, and warm up!”\n\n“No! Father is coming,” cried the two young Cratchits, who were everywhere at once. “Hide, Martha!”\n\nSo Martha hid herself, and in came Bob, the father, with Tiny Tim upon his shoulder. Alas for Tiny Tim, he carried a little crutch, and had his limbs supported by an iron frame!\n\n“Why, where’s our Martha?” cried Bob Cratchit, looking around.\n\n“Not coming,” said Mrs. Cratchit.\n\n“Not coming!” said Bob, suddenly sad,”not coming upon Christmas day!”\n\nMartha didn’t like to see him disappointed, even if it were only in joke; so she came out prematurely from behind the closet door, and ran into his arms.\n\n“And how did little Tim behave?” asked Mrs. Cratchit.\n\n“As good as gold,” said Bob.\n\nMrs. Cratchit made the gravy; Master Peter mashed the potatoes with incredible vigor; Miss Belinda sweetened up the applesauce; Martha dusted the hot plates; Bob took Tiny Tim beside him in a tiny corner at the table; the two young Cratchits set chairs for everybody.\n\nAt last the dinner was all done, the cloth was cleared, the hearth[2] swept, and the fire made up. Then all the Cratchit family drew round the hearth and Bob made a toast —\n\n“A Merry Christmas to us all. God bless us!” Which all the family re-echoed. “God bless us every one!” said Tiny Tim, the last of all.\n\nTiny Tim sat very close to his father’s side upon his little stool. Bob held his weak little hand in his. He loved the child, and wished to keep him by his side; he dreaded that he might be taken from him.\n\n“Spirit,” said Scrooge, with an interest he had never felt before, “tell me if Tiny Tim will live.”\n\n“I see an empty seat,” replied the Ghost, “and a crutch without an owner, carefully preserved. If these shadows remain unaltered by the Future, the child will die.”\n\n“No, no,” said Scrooge. “Oh, no, kind Spirit! say he will be spared.”[3]",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/the-second-of-the-three-spirits/"
+  },
+  {
+   "n": 17,
+   "img": null,
+   "text": "“If these shadows remain unaltered by the Future, none other of my race,” returned the Ghost, “will find him here. What then? If he is going to die, then he should, and decrease the surplus population.”\n\nScrooge hung his head to hear his own words quoted by the Spirit. He felt regret and grief.\n\n“Man,” said the Ghost, “if you have a heart, stop saying those things until you understand better the great resources of the world and where they are. Who are you to decide who shall live and who shall die? To others, you are more worthless and less fit to live than millions like this poor man’s child.”\n\nScrooge lowered his eyes to look at the ground. But he raised them speedily when he heard his name.\n\n“To Mr. Scrooge,” said Bob, “the Founder of the Feast!”\n\n“The Founder of the Feast indeed!” cried Mrs. Cratchit, reddening. “I wish I had him here I’d give him a piece of my mind to feast upon and I hope he’d have a good appetite for it.”\n\n“My dear,” said Bob, “the children! Christmas day.”\n\n“It should be Christmas day,” said she, “on which one drinks to the health of such a hateful, stingy,[4] hard, unfeeling man as Mr. Scrooge. You know he is, Robert! Nobody knows it better than you do!”\n\n“My dear,” was Bob’s mild answer, “Christmas day.”\n\n“I’ll drink to his health for your sake,” said Mrs. Cratchit, “not for his. Long life to him! A merry Christmas and a happy New Year! He’ll be very merry and very happy, I have no doubt!”\n\nWho is Bob Cratchit?\n\n• Scrooge’s nephew\n\n• Scrooge’s uncle\n\n• Scrooge’s clerk\n\n• Scrooge’s business partner\n\nDescribe the Cratchit family in your own words.\n\nIn a blink of an eye, the scene changed, and Scrooge was surprised to hear a hearty laugh. It was a much greater surprise to Scrooge to recognize it as his own nephew’s, and to find himself now in a bright, dry, gleaming room, with the Spirit standing smiling by his side, and looking at that same nephew.\n\nWhen Scrooge’s nephew laughed, Scrooge’s niece by marriage laughed as heartily as he. And so did all their friends at the party.\n\n“He said that Christmas was a humbug!” cried Scrooge’s nephew. “He believed it, too!”\n\n“More shame for him, Fred!” said Scrooge’s niece, indignantly.[5]\n\n“He’s a comical old fellow,” said Scrooge’s nephew, “that’s the truth; and not so pleasant as he might be. However, his offenses carry their own punishment, and I have nothing to say against him. Who suffers by his ill whims?[6] Himself, always. Here he takes it into his head to dislike us, and he won’t come and dine with us. What’s the consequence?”\n\nAfter tea they had some music. But they didn’t devote the whole evening to music. After a while they played games; for it is good to be children sometimes, and never better than at Christmas.\n\n“Here is a new game,” said Scrooge, watching carefully.\n\nIt was a game called Yes and No, where Scrooge’s nephew had to think of something, and the rest must find out what; he could only answer yes or no. From the questioning, the others learned from Fred that he was thinking of an animal, a live animal, rather a disagreeable animal, a savage animal, an animal that growled and grunted sometimes, and talked sometimes, and lived in London, and walked about the streets, and wasn’t made a show of, and wasn’t led by anybody, and didn’t live in a zoo, and was never killed in a market, and was not a horse, or a mule, or a cow, or a bull, or a tiger, or a dog, or a pig, or a cat, or a bear. At every new question put to him, this nephew burst into a fresh roar of laughter; and was so tickled,[7] that he was obliged to jump off the sofa. At last one sister cried out:\n\n“I have found it out! I know what it is, Fred! I know what it is!”\n\n“What is it?” cried Fred.\n\nWhat do you think was her response?\n\n“It’s your uncle Scro-o-o-o-oge!”\n\nThe whole scene disappeared in the breath of the last word spoken by his nephew; and Scrooge and the Spirit were again upon their travels.\n\n“Are spirits’ lives so short?” asked Scrooge.\n\n“My life upon this globe, is very brief,” replied the Ghost. “It ends tonight.”\n\n“Tonight!” cried Scrooge.\n\n“Look here.”",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/the-second-of-the-three-spirits/"
+  },
+  {
+   "n": 18,
+   "img": null,
+   "text": "From the folds of its robe, the Ghost brought two children; sad, frightful, hideous, miserable. They knelt down at its feet and clung to the outside of its garment. They were a poor boy and girl.\n\nScrooge started back, shocked. He tried to say they were fine children, but the words choked themselves, rather than be part of an enormous lie.\n\n“Spirit! are they yours?” Scrooge could say no more.\n\n“They are Humanity’s,” said the Spirit, looking down upon them. “This boy is Ignorance. This girl is Want. Beware[8] of them both and everyone like them, but most of all beware of this boy, for he will lead you to Doom,[9] unless he is changed.”\n\n“Have they no refuge or resource?” cried Scrooge.\n\n“Are there no prisons?” said the Spirit, turning on him for the last time with his own words. “Are there no workhouses?”\n\nThe bell struck twelve.\n\nScrooge looked about him for the Ghost and saw it no more. As the last stroke ceased to vibrate, he remembered the prediction of old Jacob Marley, and, lifting up his eyes, beheld a solemn Phantom, draped and hooded, coming like a mist along the ground towards him.\n\n1. disappeared ↵\n\n2. fireplace ↵\n\n3. to not harm someone or something ↵\n\n4. cheap, unwilling to spend money ↵\n\n5. with anger because of an unfair situation or someone’s unfair behavior ↵\n\n6. a sudden feeling that you must have or must do something ↵\n\n7. amused, made happy ↵\n\n8. be careful, be alert ↵\n\n9. a bad event, usually death, destruction, or complete failure, that will happen in the future and cannot be avoided ↵",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/the-second-of-the-three-spirits/"
+  },
+  {
+   "n": 19,
+   "img": null,
+   "text": "Chapter 10: Analyze What You Read\n\n1. How is the Ghost of Christmas Present different than the Ghost of Christmas Past? Explain.\n\n2. The Cratchit family is rich and unhappy. True or False?\n\n3. How many children are in the Cratchit family? (Can you name them all?)\n\n4. Who in the Cratchit family is not well?\n\n5. Bob makes a toast. In this case, what is a toast?\n\n6. What does Scrooge observe at his nephew’s house?\n\n7. Why is the spirit of Christmas Present a stranger to Scrooge? Explain.\n\n8. The two children that come from the Ghost’s robes are Ignorance and Want. Explain this scene in your own words. What do they represent? Why does the Ghost show this to Scrooge?",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/analyze-what-you-read-3/"
+  },
+  {
+   "n": 20,
+   "img": null,
+   "text": "Chapter 11: Compare And Contrast What You Read\n\nThink about the pattern of organization in this chapter. Then compare and contrast the two scenes — Bob’s house and Fred’s house. What is same? What is different?\n\nIn your opinion, why does the author choose this pattern of organization? Why does he want to share this information?",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/compare-and-contrast-what-you-read/"
+  },
+  {
+   "n": 21,
+   "img": null,
+   "text": "Chapter 12: The Last of the Three Spirits\n\nThe Phantom slowly, gravely,[1] silently approached. When it came near him, Scrooge bent down upon his knee; for in the air through which this Spirit moved it seemed to scatter gloom[2] and mystery.\n\nIt was shrouded[3] in a deep black garment, which concealed[4] its head, its face, its form, and left nothing of it visible save one outstretched hand. He knew no more, for the Spirit neither spoke nor moved.\n\n“I am in the presence of the Ghost of Christmas Yet To Come? Ghost of the Future! I fear you more than any spectre I have seen. But as I know your purpose is to do me good, and as I hope to live to be another man from what I was, I am prepared to go with you and do it with a thankful heart. Will you not speak to me?”\n\nIt gave him no reply. The hand was pointed straight before them.\n\n“Lead on! Lead on! The night is waning[5] fast, and it is precious time to me, I know. Lead on, Spirit!”\n\nThey were in the heart of the city. The Spirit stopped beside one little group of businessmen. Observing that the hand was pointed to them, Scrooge advanced to listen to their talk.\n\n“No,” said a great fat man with a monstrous chin. “I don’t know much about it either way. I only know he’s dead.”\n\n“When did he die?” inquired another.\n\n“Last night, I believe.”\n\n“Why, what was the matter with him? I thought he’d never die.”\n\n“Who knows?” said the first, with a yawn.\n\n“What has he done with his money?” asked a red-faced gentleman.\n\n“I haven’t heard,” said the man with the large chin. “To his company, perhaps. He hasn’t left it to me. That’s all I know. ”\n\nThey all laughed.\n\n“It’s likely to be a very cheap funeral,” said the same speaker, “for upon my life I don’t know of anybody who would go to it.”\n\n“I don’t mind going if a lunch is provided,” observed another gentleman. “But I must be fed.”\n\nThey all laughed again.\n\nScrooge was at first surprised that the Spirit should attach importance to conversation apparently so un-important, but feeling assured that it must have some hidden purpose, he set himself to consider what it was likely to be. It could hardly be thought to have any importance to the death of Jacob, his old partner, for that was Past, and this Ghost’s specialty was the Future.\n\nThey left this busy scene, and went into a hidden part of the town, to a shop where iron, old rags, bottles, bones, and greasy parts of an animal were bought. A gray-haired rascal[6] of great age sat smoking his pipe.\n\nScrooge and the Phantom came into the presence of this man just as a woman with a heavy bundle slunk into the shop. But she had scarcely entered, when another woman came in with bundles, too; and she was closely followed by a man in faded black. They all three burst into a laugh.\n\n“Every person has a right to take care of themselves. He always did!” said one woman. “Who’s the worse for the loss of a few things like these? Not a dead man, I suppose.”\n\n“No, indeed, ma’am.”\n\n“If he wanted to keep ’em after he was dead, why wasn’t he normal in his lifetime? If he had been, he’d have had somebody to look after him when he was struck with Death, instead of lying gasping out his last breath there, alone by himself.”\n\n“It’s the truest word that ever was spoken; it’s a judgment on him.”\n\n“I wish it was a little heavier judgment. Open that bundle, old Joe, and let me know the value of it. Speak out plain. I’m not afraid to be the first, nor afraid for them to see it.”\n\nJoe went down on his knees for the greater convenience of opening the bundle, and dragged out a large and heavy roll of some dark stuff.\n\n“What do you call this? Bed curtains!”\n\n“Ah! Bed curtains! Don’t drop that oil upon the blankets, now.”\n\n“His blankets?”\n\n“Whose else’s do you think? He isn’t likely to be cold without them now. Ah! You may look through that shirt till your eyes ache; but you won’t find a hole in it, nor a threadbare place. It’s the best he had, and a fine one, too. They’d have wasted it by dressing him up in it, if it hadn’t been for me.”",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/the-last-of-the-three-spirits/"
+  },
+  {
+   "n": 22,
+   "img": null,
+   "text": "What is Scrooge seeing?\n\n• Three poor people are selling all that they own because they don’t need it.\n\n• Three rich people are selling a few extra things because they don’t need them.\n\n• Three servants are selling things for a man who is their employer.\n\n• Three people are selling things they stole from a man after he died.\n\nWhat do these three people think of the man who died?\n\n• They thought he was an unhappy and mean man who didn’t deserve the nice things that he had.\n\n• They respected the man a great deal, and they wanted to sell his things in order to give the money to poor people.\n\n• They didn’t know the man who died; they simply took the things of a stranger.\n\n• Although they were sad to see the man die, they were happy to inherit his property.\n\nAlthough Scrooge listened to this dialogue in horror, he was frightened more when the scene changed. Now he almost touched a bed: a bare, uncurtained bed: on which, beneath a ragged sheet, there lay a something covered up. The room was very dark. A pale light fell straight upon the bed; and on it, robbed and empty, unwatched, uncared for, was the body of this man.\n\n“Spirit, let me see some tenderness connected with a death, or this dark chamber, Spirit, will be forever present to me.”\n\nThe Ghost conducted him to poor Bob Cratchit’s house — the home he had visited before — and found the mother and the children seated round the fire.\n\nQuiet. Very quiet. The noisy little Cratchits were as still as statues in one corner and sat looking up at Peter, who was reading from a book before him. The mother laid her work upon the table and put her hand up to her face.\n\n“The color hurts my eyes,” she said. “It makes them weak by candle light; and I wouldn’t show weak eyes to your father when he comes home, not for the world. It must be near his time.”\n\n“Past it,” Peter answered, shutting up his book. “But these few last evenings, I think he has walked a little slower than he used to, Mother.”\n\n“I have known him to walk with Tiny Tim upon his shoulder, very fast indeed.”\n\n“And so have I,” cried Peter. “Often.”\n\n“And so have I,” exclaimed another. So had all.\n\n“But he was very light to carry, and his father loved him so, that it was no trouble — no trouble. And there is your father at the door!”\n\nShe hurried out to meet him; and Bob in his scarf came in. His tea was ready for him, and then the two young Cratchits got upon his knees and each child laid a little cheek against his face, as if they said, “Don’t think about it, father. Don’t be sad!”\n\nBob was very cheerful with them and spoke pleasantly to all the family.\n\n“You went today, then, Robert?”\n\n“Yes, my dear,” returned Bob. “I wish you could have gone. It would have done you good to see how green a place it is. But you’ll see it often. I promised him that I would walk there on a Sunday. My little, little child! My little child!”\n\nHe broke down all at once. He couldn’t help it. If he could have helped it, he and his child would have been farther apart, perhaps, than they were.\n\nWhat are they talking about? Where had Bob gone today? What does “broke down” mean?\n\n“Spectre,” said Scrooge, “something informs me that our parting moment is at hand. I know it, but I know not how. Tell me what man that was who died.”\n\nThe Ghost of Christmas Yet To Come conveyed him to a dismal,[7] wretched[8] churchyard. The Spirit stood among the graves, and pointed down to one.\n\n“Before I draw nearer to that stone to which you point, answer me one question. Are these the shadows of the things that will be, or are they shadows of the things that may be only?”\n\nStill the Ghost pointed downward to the grave[9] by which it stood.\n\n“People’s actions will predict their consequences, which will surely happen. But if people change their actions, then the consequences will change. Say this is true.”\n\nThe Spirit was immovable as ever.\n\nScrooge crept towards it, trembling as he went; and, following the finger, read upon the stone of the neglected grave his own name —",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/the-last-of-the-three-spirits/"
+  },
+  {
+   "n": 23,
+   "img": null,
+   "text": "EBENEZER SCROOGE\n\n“Am I that man who we know is now dead? No, Spirit! O no, no! Spirit! hear me! I am not the man I was. I will not be the same man I was, not after these visits from three spirits. Why show me this if I am past all hope? Assure me that I yet may change these shadows you have shown me by an altered life.”\n\nFor the first time, the kind hand hesitated.\n\n“I will honor Christmas in my heart, and try to keep it all the year. I will live in the Past, the Present, and the Future. The Spirits of all three shall strive within me. I will not shut out the lessons that they teach. O, tell me I may sponge away the writing on this stone!”\n\nHolding up his hands in one last prayer to have his fate reversed, he saw an alteration in the Phantom’s hood and dress. It shrunk, collapsed, and dwindled down into a bedpost.\n\nYes, and the bedpost was his own. The bed was his own, the room was his own. Best and happiest of all, the time before him was his own, to make amends[10] in! He stopped when he heard bells ringing. Running to the window, he opened it, and put out his head. No fog, no mist, no night; clear, bright, stirring, golden day.\n\n“What’s today?” cried Scrooge, calling downward to a boy on the street.\n\n“Today! Why, Christmas day.”\n\n“It’s Christmas day! I haven’t missed it. Hurrah, my fine fellow!”\n\n“Hurrah!”\n\n“Do you know the poulterer’s,[11] in the next street but one, at the corner? Do you know whether they’ve sold the prize turkey that was hanging up there? Not the little prize turkey — the big one?”\n\n“What, the one as big as me? It’s hanging there now.”\n\n“Is it? Go and buy it.”\n\n“What?!” exclaimed the boy.\n\n“No, no, I am serious. Go and buy it, and tell ’em to bring it here, that I may give them the direction where to take it. Come back with the man, and I’ll give you a shilling. Come back with him in less than five minutes, and I’ll give you half a crown!”\n\nThe boy was off like a shot.\n\n“I’ll send it to Bob Cratchit’s! He shall not know who sends it.\n\nThe hand in which he wrote the address was not a steady one; but write it he did, somehow, and went downstairs to open the street door, ready for the coming of the poulterer’s man.\n\nHow many nights have passed since the beginning of the story?\n\nScrooge dressed himself all in his best and at last got out into the streets. The people were by this time pouring forth, as he had seen them with the Ghost of Christmas Present; and, walking with his hands behind him, Scrooge regarded every one with a delighted smile. He looked so irresistibly pleasant, in a word, that three or four good-humored fellows said, “Good morning, sir! A merry Christmas to you!”\n\nIn the afternoon, he turned his steps towards his nephew’s house. He passed the door a dozen times, before he had the courage to go up and knock. But he made a dash, and did it.\n\n“Why, bless my soul!” cried Fred. “Who’s that?”\n\n“It’s I. Your uncle Scrooge. I have come to dinner. Will you let me in, Fred?”\n\nLet him in! It is a mercy he didn’t shake his arm off. He felt at home in five minutes. Nothing could be heartier. His niece looked just the same. So did everyone when they came. And there was a wonderful party, wonderful games, wonderful unanimity,[12] won-der-ful happiness!\n\nBut he was early at the office next morning. Oh, he was early there. If he could only be there first, and catch Bob Cratchit coming late! That was the thing he had set his heart upon.\n\nAnd he did it. The clock struck nine. No Bob. A quarter past. No Bob. Bob was full eighteen minutes and a half behind his time.\n\n“Hello!” growled Scrooge, in his accustomed voice, as near as he could fake it. “What do you mean by coming here at this time of day?”\n\n“I am very sorry, sir. I am behind my time.”\n\n“You are? Yes. I think you are. Step this way, if you please.”\n\n“It’s only once a year, sir. It shall not be repeated. I was making rather merry yesterday, sir.”",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/the-last-of-the-three-spirits/"
+  },
+  {
+   "n": 24,
+   "img": null,
+   "text": "“Now, I’ll tell you what, my friend. I am not going to stand this sort of thing any longer. And therefore,” Scrooge continued, leaping from his stool. “And therefore …”\n\nIn your opinion, what does Bob expect to happen?\n\n“I am going to raise your salary!”\n\nBob trembled.[13]\n\n“A Merry Christmas, Bob!” said Scrooge, with an honesty that could not be mistaken. “A merrier Christmas, Bob, my good fellow, than I have given you for many a year! I’ll raise your salary, and try to assist your struggling family, and we will discuss your affairs this very afternoon over warm drink, Bob! Make up the fires, and buy more coal before you dot another i, Bob Cratchit!”\n\nScrooge was better than his word. He did it all, and infinitely more; and to Tiny Tim, who did not die, he was a second father. He became as good a friend, as good a master, and as good a man as the good old city knew, or any other good old city, town, or borough in the good old world. Some people laughed to see the alteration in him; but his own heart laughed, and that was quite enough for him.\n\nHe had no further exchanges with Spirits, and it was always said of him that he knew how to keep Christmas well. May that be truly said of us, and all of us! And so, as Tiny Tim observed, God Bless Us, Every One!\n\n1. seriously ↵\n\n2. the feeling of having no hope; darkness ↵\n\n3. covered by robes ↵\n\n4. hid ↵\n\n5. diminishing, fading ↵\n\n6. a dishonest person ↵\n\n7. making you feel unhappy and without hope or enthusiasm ↵\n\n8. very unpleasant, or in very bad condition ↵\n\n9. the place where a dead body is buried in a deep hole in the ground ↵\n\n10. make amends means to try to make a situation better after you have done something wrong ↵\n\n11. a person who sells poultry, such as chickens, turkeys and geese ↵\n\n12. a feeling of togetherness with everyone in friendly agreement ↵\n\n13. shaking, usually because you are nervous, afraid, or excited ↵",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/the-last-of-the-three-spirits/"
+  },
+  {
+   "n": 25,
+   "img": null,
+   "text": "Chapter 13: Analyze What You Read\n\n1. At the beginning of this chapter, the three people are selling things that belonged to someone else. Who did they belong to?\n\n2. Why is the Cratchit family sad?\n\n3. What was the purpose of the Ghost of Christmas Future?\n\n4. In the end, Scrooge becomes nicer and more generous to those around him. True or False\n\n5. Bob was “behind his time.” What does that mean?\n\n6. In your opinion, were the spirits of Christmas all a dream? Explain your answer.\n\n7. Imagine a different ending. If the spirits had never visited Scrooge, what would his life have been like?\n\n8. This is a holiday story. This is a ghost story. This is also a morality story. What is the moral[1] of the story? What does the author want his readers to learn?\n\n1. something that you can learn from a story or an experience, usually about the difference between right and wrong ↵",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/analyze-what-you-read-4/"
+  },
+  {
+   "n": 26,
+   "img": null,
+   "text": "Chapter 14: Share What You Read\n\nWork with a partner to create a mind map of the story:\n\n1. Write the title in the middle of the mind map.\n\n2. Identify 3 major themes of the story. Add these as branches from the title.\n\n3. For each major theme, note three examples from the story that help to understand the theme. Use a quotation from the story for one of the parts.\n\n4. Share your mind map with the class. Explain your ideas to the class.\n\nExample",
+   "sourceUrl": "https://openoregon.pressbooks.pub/achristmascarol/chapter/present-about-what-you-read/"
   }
+ ],
+ "stats": {
+  "pages": 26,
+  "words": 11446
+ }
 }

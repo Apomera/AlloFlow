@@ -76,15 +76,22 @@ describe('Round 8 Wave 29 — Crypto, Vault, Privacy, Sync, Safety, AI Backend &
     expect(Vault.isVaultStore(mem)).toBe(true);
   });
 
-  it('3. allo_recovery_vault_integration_module: accepts revision 0 and aligns namespace scope with DeviceStorage', async () => {
+  // Re-pinned 2026-12-09 (owner-approved): the store's revisions start at 1, so a stored
+  // revision 0 is not a valid revision. It reads as the legacy revisionless store: its exact
+  // value becomes the compare-and-swap token, which keeps the migration atomic.
+  it('3. allo_recovery_vault_integration_module: reads revision 0 as legacy and aligns namespace scope with DeviceStorage', async () => {
     const Integration = require(path.join(ROOT, 'allo_recovery_vault_integration_module.js'));
+    const stored = { revision: 0, version: 1, snapshots: [] };
     const fakeStorage = {
-      async get() { return { revision: 0, version: 1, snapshots: [] }; },
+      async get() { return stored; },
       async compareAndSwap() { return { applied: true }; }
     };
     const repo = Integration.createDeviceRepository(fakeStorage);
     const head = await repo.read();
-    expect(head.revision).toBe(0);
+    expect(head.revision).toEqual({ mode: 'value', value: stored });
+    expect(head.store).toEqual(stored);
+    const one = await Integration.createDeviceRepository({ async get() { return { revision: 1, version: 1, snapshots: [] }; }, async compareAndSwap() { return { applied: true }; } }).read();
+    expect(one.revision).toBe(1);
     expect(() => Integration.createDeviceRepository(fakeStorage, { namespace: 'bad:scope' })).toThrow();
   });
 
@@ -261,12 +268,24 @@ describe('Round 8 Wave 29 — Crypto, Vault, Privacy, Sync, Safety, AI Backend &
     const bg = document.createElement('main');
     bg.textContent = 'App content';
     document.body.appendChild(bg);
+    // 7a763f7390: student view (here an object __alloQrStudentMode) blocks the panel entirely
+    // (see error_reporter_student_view.test.js), so nothing opens and nothing is inerted.
     window.AlloModules.ErrorReporter.openPanel('errors');
-    const panel = document.getElementById('allo-err-panel');
-    expect(panel).not.toBeNull();
-    expect(panel.querySelector('[data-aer-student-report]')).not.toBeNull();
-    expect(bg.hasAttribute('inert')).toBe(true);
-    document.getElementById('aer-close').click();
+    expect(document.getElementById('allo-err-panel')).toBeNull();
     expect(bg.hasAttribute('inert')).toBe(false);
+    // Educator posture: the panel opens and marks the background inert until closed.
+    const prevPosture = window.__alloPendingCoachPosture;
+    delete window.__alloQrStudentMode;
+    window.__alloPendingCoachPosture = 'educator';
+    try {
+      window.AlloModules.ErrorReporter.openPanel('errors');
+      const panel = document.getElementById('allo-err-panel');
+      expect(panel).not.toBeNull();
+      expect(bg.hasAttribute('inert')).toBe(true);
+      document.getElementById('aer-close').click();
+      expect(bg.hasAttribute('inert')).toBe(false);
+    } finally {
+      if (prevPosture === undefined) delete window.__alloPendingCoachPosture; else window.__alloPendingCoachPosture = prevPosture;
+    }
   });
 });

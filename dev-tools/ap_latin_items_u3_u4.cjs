@@ -841,7 +841,7 @@ const LATIN_ITEMS_U3_U4 = [
   },
   {
     unit: 4, topicId: '4.3', practiceId: 'lat-3', difficulty: 'standard', cognitiveProcess: 'analyze',
-    prompt: 'When Vergil writes «circum dea fudit» (splitting «circumfudit» around «dea») or «inque salutatum» (= insalutatumque), what vivid poetic device is operating?',
+    prompt: 'When Vergil writes «circum dea fudit» (splitting «circumfudit» around «dea») or «inque salutatam» (= insalutatamque), what vivid poetic device is operating?',
     answer: 'Tmesis (cutting a compound word open to enact surrounding or separation)',
     distractors: [
       'Onomatopoeia imitating the literal sound of rushing river water',

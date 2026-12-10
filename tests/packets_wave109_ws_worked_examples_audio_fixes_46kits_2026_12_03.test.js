@@ -117,7 +117,10 @@ describe('Wave 109 Task 1: Unified Practice-Only Worked-Example Toggle for Word 
     };
 
     // 1. Practice Word Sounds build: subsetted map contains spelling_bee, NOT unrelated word_scramble; verifies closed
-    const made = TH.lessonFromPack([row], { core, banks, activities: ['spelling_bee'], title: 'Spelling Practice', lessonId: 'W109-sb' });
+    // 2026-12-09: Fewer words on screen (owner): an example spells its word out, so it is there only when the letters show.
+    const made = TH.lessonFromPack([row], { core, banks, activities: ['spelling_bee'], title: 'Spelling Practice', lessonId: 'W109-sb', showLetters: true });
+    const hiddenLetters = TH.lessonFromPack([row], { core, banks, activities: ['spelling_bee'], title: 'Spelling Practice', lessonId: 'W109-sb' });
+    expect(TH.buildHtml(hiddenLetters.lesson, { core })).not.toContain('kit.wsWorkedExamples=');
     const html = TH.buildHtml(made.lesson, { core });
     expect(html).toContain('kit.wsWorkedExamples=');
     expect(html).toContain('"spelling_bee"');
@@ -226,7 +229,7 @@ describe('Wave 109 Task 3: 46/64 In-Place Bilingual Family Kits (100% of Word So
     expect(kits.length).toBeGreaterThanOrEqual(46);
 
     // 100% of Word Sounds Starter Packs are now Bilingual Family Kits with ES+AR glossaries
-    const wsPacks = SP.PACKS.filter((p) => p.makerName === 'Word Sounds');
+    const wsPacks = SP.PACKS.filter((p) => p.makerName === 'Phonics & Sounds'); // 2026-12-09: plain wording (owner)
     expect(wsPacks.length).toBeGreaterThanOrEqual(4);
     for (const p of wsPacks) {
       expect(p.features, p.id).toContain('Bilingual Family Kit');

@@ -50,7 +50,10 @@ describe('Visual organizer hardening', () => {
   it('provides writable, device-local KWL responses', () => {
     expect(renderer).toContain('const OrganizerReflectionBoard');
     expect(renderer).toContain('alloflow_organizer_reflection_v1:');
-    expect(renderer).toContain('window.localStorage.setItem(storageKey');
+    // 07ab565373: drafts go to the device store picked by _vrDraftStorage (sessionStorage on
+    // shared/student devices, localStorage otherwise) instead of always localStorage.
+    expect(renderer).toContain("return typeof window !== 'undefined' ? window.localStorage : null;");
+    expect(renderer).toContain('store.setItem(storageKey, JSON.stringify({ version: 1, values: entry.values');
     expect(renderer).toContain("What I learned or revised");
     expect(renderer).toContain('React.createElement(OrganizerReflectionBoard');
   });

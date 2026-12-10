@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -266,7 +267,7 @@ describe('Wave 137: Bilingual RTL Study Flashcards, Word Cards .docx Sub-Labels 
     expect(voc.copied[1]).not.toContain('Practice scaffolds:');
 
     // 12/12 SHA-256 mirror verification for all 4 Wave 137 deliverables
-    const MIRRORS = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const MIRRORS = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const f of ['packets-print-cards.js', 'packets-vocab.js', 'packets_docx.js', 'packets-make.js']) {
       const rootHash = sha256(f);
       for (const dir of MIRRORS) {

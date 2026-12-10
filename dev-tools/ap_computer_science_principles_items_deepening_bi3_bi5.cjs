@@ -18,11 +18,11 @@ const CSP_DEEPENING_BI3_BI5 = [
     difficulty: 'moderate',
     cognitiveProcess: 'apply',
     prompt: 'Using AP CSP 1-based list indexing, start with `pets <- ["owl", "fox", "bat"]`. Execute `APPEND(pets, "jay")`, `INSERT(pets, 2, "elk")`, and `REMOVE(pets, 4)`. What is `pets` now?',
-    answer: '`["owl", "elk", "fox", "jay"]` (length `4`).',
+    answer: '`["owl", "elk", "fox", "jay"]`.',
     distractors: [
-      '`["owl", "fox", "elk", "jay"]` (inserting after index 2 instead of at index 2).',
-      '`["owl", "elk", "fox", "bat"]` (removing `"jay"` at index 5 instead of index 4).',
-      '`["owl", "elk", "bat", "jay"]` (removing index 3 `"fox"` instead of index 4).',
+      '`["owl", "fox", "elk", "jay"]`.',
+      '`["owl", "elk", "fox", "bat"]`.',
+      '`["owl", "elk", "bat", "jay"]`.',
     ],
     rationale: '`APPEND` produces `["owl","fox","bat","jay"]`; `INSERT` at 1-based position `2` shifts elements right to `["owl","elk","fox","bat","jay"]`; `REMOVE(pets, 4)` deletes `"bat"`, leaving `["owl","elk","fox","jay"]`.',
     wrongReasons: [
@@ -122,11 +122,11 @@ const CSP_DEEPENING_BI3_BI5 = [
     difficulty: 'moderate',
     cognitiveProcess: 'apply',
     prompt: 'Given `PROCEDURE transform(a, b) { RETURN (a * 3) - b }`, what value does `transform(transform(2, 1), 4)` return?',
-    answer: '`11` (`transform(2, 1) = 5`, then `transform(5, 4) = 15 - 4 = 11`).',
+    answer: '`11`.',
     distractors: [
-      '`19` (adding `4` instead of subtracting `b` on the outer call).',
-      '`7` (passing arguments in reverse order as `transform(4, 5)`).',
-      '`15` (forgetting to subtract `4` inside the outer procedure call).',
+      '`19`.',
+      '`7`.',
+      '`15`.',
     ],
     rationale: 'Inner call `transform(2, 1)` evaluates `(2 * 3) - 1 = 5`; passing `5` and `4` into the outer call evaluates `(5 * 3) - 4 = 11`.',
     wrongReasons: [
@@ -268,11 +268,11 @@ const CSP_DEEPENING_BI3_BI5 = [
     difficulty: 'moderate',
     cognitiveProcess: 'apply',
     prompt: 'A weather simulator models a coastal island where each day independently has a `25%` chance of rain and a `75%` chance of sun. Which AP CSP Boolean condition triggers the rain branch accurately?',
-    answer: '`IF (RANDOM(1, 4) = 1)` (one of four equally likely integers)',
+    answer: '`IF (RANDOM(1, 4) = 1)`',
     distractors: [
-      '`IF (RANDOM(1, 25) = 1)` (yielding only a `4%` rain chance instead of `25%`)',
-      '`IF (RANDOM(1, 4) <= 2)` (yielding a `50%` rain chance instead of `25%`)',
-      '`IF (RANDOM(0, 4) = 1)` (yielding a `20%` rain chance out of five integers)',
+      '`IF (RANDOM(1, 25) = 1)`',
+      '`IF (RANDOM(1, 4) <= 2)`',
+      '`IF (RANDOM(0, 4) = 1)`',
     ],
     rationale: '`RANDOM(1, 4)` selects uniformly among `{1, 2, 3, 4}`, so testing equality with `1` is `true` exactly `1 / 4 = 25%` of the time and `false` the remaining `75%`.',
     wrongReasons: [
@@ -1214,11 +1214,11 @@ const CSP_DEEPENING_BI3_BI5 = [
     difficulty: 'moderate',
     cognitiveProcess: 'apply',
     prompt: 'A simple shift cipher encodes uppercase letters by shifting `+4` positions modulo `26` (`A=0` through `Z=25`). Encrypting `"WXYZ"` wraps past `Z` to produce which ciphertext?',
-    answer: '`"ABCD"` (`22->0`, `23->1`, `24->2`, `25->3` modulo `26`).',
+    answer: '`"ABCD"`.',
     distractors: [
-      '`"STUV"` (shifting backward `-4` instead of forward `+4`).',
-      '`"BCDE"` (shifting by `+5` instead of `+4` modulo `26`).',
-      '`"WXYZ"` (because letters near `Z` cannot shift past index `25`).',
+      '`"STUV"`.',
+      '`"BCDE"`.',
+      '`"WXYZ"`.',
     ],
     rationale: 'Under a `+4` Caesar shift modulo `26`, `W(22)+4 = 26 mod 26 = 0(A)`, `X(23)+4 -> 1(B)`, `Y(24)+4 -> 2(C)`, and `Z(25)+4 -> 3(D)`, giving `"ABCD"`.',
     wrongReasons: [

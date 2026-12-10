@@ -112,7 +112,8 @@ describe('Dino Lab frill angular refinement', () => {
   });
   it('retains the exact established Stegosaurus plate buffers and default resolution', () => {
     const g = api.dinoPlateGeometry(THREE, .7, 1.2, .07);
-    try { expect(g.attributes.position.count).toBe(1090); expect(g.userData.dinoDisplayShell.angularSamples).toBe(64); expect(fullHash(g)).toBe('f44d719978d6da1b211e3088cd6d3417c6bd4a582c41f76c33c9a616278d8033'); }
+    // 7d9bda5674 refined the plate to 128 angular samples (display_shells test updated in the same commit).
+    try { expect(g.attributes.position.count).toBe(2178); expect(g.userData.dinoDisplayShell.angularSamples).toBe(128); expect(fullHash(g)).toBe('0f5e3e0b18b36447536b0ed90a2ce2181b7a157f51bec52e508bb17910e83c72'); }
     finally { g.dispose(); }
   });
   it('keeps default shell buffers unchanged for unsupported angular sample inputs', () => {

@@ -19,6 +19,14 @@ beforeEach(() => {
   vi.restoreAllMocks();
 });
 
+// fec534c0da: a blocked pop-up first tries a printable-HTML download (needs URL.createObjectURL).
+// These tests cover the notice shown when that is not possible either.
+async function withoutDownloadFallback(run) {
+  const createObjectURL = URL.createObjectURL;
+  URL.createObjectURL = undefined;
+  try { return await run(); } finally { URL.createObjectURL = createObjectURL; }
+}
+
 function previewDoc() {
   const doc = document.implementation.createHTMLDocument('Accessible notice');
   doc.body.innerHTML = '<main><h1>Export preview</h1><p>Ready to print.</p></main>';
@@ -60,7 +68,7 @@ describe('Export notification accessibility', () => {
   it('shows a persistent assertive banner with a keyboard-sized dismiss control when no toast API exists', async () => {
     vi.spyOn(window, 'open').mockReturnValue(null);
     const deps = previewDeps();
-    const ok = await handlers.executeExportFromPreview(deps);
+    const ok = await withoutDownloadFallback(() => handlers.executeExportFromPreview(deps));
     expect(ok).toBe(false);
     expect(deps.setShowExportPreview).not.toHaveBeenCalled();
 
@@ -82,7 +90,7 @@ describe('Export notification accessibility', () => {
     const addToast = vi.fn();
     window.AlloFlowUX = { toast };
     vi.spyOn(window, 'open').mockReturnValue(null);
-    await handlers.executeExportFromPreview(previewDeps({ addToast }));
+    await withoutDownloadFallback(() => handlers.executeExportFromPreview(previewDeps({ addToast })));
     expect(toast).toHaveBeenCalledWith(expect.stringContaining('Pop-up blocked'), 'error');
     expect(addToast).not.toHaveBeenCalled();
     expect(document.getElementById('allo-export-notice')).toBeNull();

@@ -240,7 +240,8 @@ describe('Sky School starting idea provenance', () => {
     });
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function() { filename = this.download; });
     await click('Export investigation');
-    expect(filename).toBe('skyschool-stall-investigation.json'); expect(exported.type).toBe('application/json');
+    // fec534c0da: JSON downloads now declare UTF-8 (stem_tool_flightsim.js:37936).
+    expect(filename).toBe('skyschool-stall-investigation.json'); expect(exported.type).toBe('application/json;charset=utf-8');
     const json = JSON.parse(exported.content);
     expect(json.startingIdea).toEqual(original()); expect(json.hypothesis).toBe(saved.hypothesis);
     expect(json.attempts[0].startingIdea).toEqual(original({ prediction: 'altitude', hypothesis: 'The earlier original.' }));

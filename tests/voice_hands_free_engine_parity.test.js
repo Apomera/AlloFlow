@@ -127,7 +127,8 @@ describe('one voice-input preference and privacy policy', () => {
     expect(source).toContain('Sends each completed spoken turn to Gemini for cloud transcription.');
     expect(source).toContain('aria-describedby="header-voice-input-engine-help"');
     expect(source).toContain('Configure Gemini access');
-    expect(source).toContain("window.__alloAISettingsRequestedSection = 'gemini-audio'");
+    // 4486e116ec reads window through a guarded `win` handle.
+    expect(source).toContain("try { if (win) win.__alloAISettingsRequestedSection = 'gemini-audio'; } catch (_) {}");
     expect(source).toContain("shared.stopActiveVoiceSession('voice-input-off')");
   });
 });

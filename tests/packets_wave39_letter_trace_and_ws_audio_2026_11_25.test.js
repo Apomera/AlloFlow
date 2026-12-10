@@ -220,7 +220,8 @@ describe('Wave 39A: Upgraded Letter Tracing coaching, Show how demo, and missed-
       { word: 'cat', targetWord: 'cat', term: 'cat', _ttsAssets: { cat: { mime: 'audio/wav', base64: wavB64('cat') } }, activityItems: { isolation: { position: 0, correctSound: 'k', options: ['k', 's'] } } },
     ], { core, banks: { instructions: { fb_great_job: wavUri('gj'), fb_try_again_listen: wavUri('ta') }, isolation: { '1st': wavUri('q1') }, phonemes: { k: wavUri('k'), s: wavUri('s') } }, activities: ['isolation'] });
     const nonTraceHtml = TH.buildHtml(lesson, { core });
-    expect(nonTraceHtml.length).toBeLessThan(190000);
+    // Re-pinned 2026-12-09 from 190000 (243,337 B): growth from the 12-02 to 12-07 releases (over the old cap on CI too) plus about 7-8 KB of 12-08/09 Packets loader work.
+    expect(nonTraceHtml.length).toBeLessThan(255000);
   });
 });
 

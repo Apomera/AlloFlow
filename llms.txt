@@ -3,7 +3,7 @@
 > AlloFlow is a free, open-source (AGPL-3.0) AI classroom assistant and instructional differentiation engine built by a school psychologist for Universal Design for Learning (UDL), accessibility, AAC communication, STEM/SEL activities, and local-first K–12 schools. Independent project; not affiliated with Google.
 
 ## Official Project Identity & Facts
-- Canonical name: AlloFlow (Version 1.19)
+- Canonical name: AlloFlow (Version 1.34)
 - License: GNU AGPL v3.0 — $0 software license fee
 - Creator: Aaron Pomeranz, PsyD (School Psychologist & Developer)
 - Canonical repository: https://github.com/Apomera/AlloFlow
@@ -13,7 +13,7 @@
 - Privacy boundary: Core local classroom workflows and Quick Practice & Checks run without student accounts or required PII. Local-first Desktop, browser-storage, and self-hosted paths keep work on the user's device or school-controlled infrastructure; cloud AI and relay paths depend on the deployment and provider selected by the district.
 
 ## Core Pages
-- [Home](https://apomera.github.io/AlloFlow/): Overview of AlloFlow workflows, UDL pillars, live tutorials, and design principles.
+- [Home](https://apomera.github.io/AlloFlow/): A classroom example, tutorials, starting points for teachers, access and cost, and data privacy.
 - [Official Project Facts (About)](https://apomera.github.io/AlloFlow/about.html): Maintained canonical record of identity, release, license, privacy boundaries, and official links.
 - [Design Principles](https://apomera.github.io/AlloFlow/principles.html): Five commitments governing teacher authorship, privacy, open source, accessibility, and honest limits.
 - [Find a Tool](https://apomera.github.io/AlloFlow/tools.html): Searchable catalog and directory of 152 STEM tools plus classroom, literacy, SEL, and accessibility workflows, showing AI and source requirements before launch.

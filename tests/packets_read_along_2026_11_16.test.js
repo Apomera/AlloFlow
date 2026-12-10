@@ -289,9 +289,11 @@ describe('the page says what it is, and shares the voice instead of copying it',
     const door = new JSDOM(read('packets.html')).window.document;
     // 2026-11-23 (owner, front-door review): the note and the link are in the closed fold "More things to make", in the block
     // set apart for the two voice pages. 2026-11-27 (Item 2.2): front door also links Read-Along from its Reading task card.
-    const voiceLinks = [...door.querySelectorAll('details#more .door-voice a[href="packets-read-along.html"]')];
+    // 2026-12-10: that block is now a closed fold of its own (#more-voice), the last of the subject folds under "More to make, by subject".
+    expect(door.querySelector('details#more-voice.door-voice').hasAttribute('open')).toBe(false);
+    const voiceLinks = [...door.querySelectorAll('details#more-voice.door-voice a[href="packets-read-along.html"]')];
     expect(voiceLinks.map((a) => a.textContent)).toEqual(['Make a read-along']);
-    const note = voiceLinks[0].closest('details#more .door-voice');
+    const note = voiceLinks[0].closest('details#more-voice.door-voice');
     expect(note.querySelector('h3').textContent).toBe('With optional computer voice (AI, runs on this device)');
     expect(note.textContent).toContain('Two optional pages use a computer voice that runs on your device');
     expect(note.textContent).toContain('They are the only pages that work differently, and each says how at its top.');
@@ -667,7 +669,8 @@ describe('the reading tools in a read-along file', () => {
       // Re-pinned 2026-11-26 (Waves 50-56, 278,416 B): audio-speed, check read-aloud integrity, Station Mode, Bilingual Bridge.
       // Re-pinned 2026-11-27 (Help ladder Sec 2 + Sec 4 comprehension ladder, 309,126 B): fixed help ladder + TF/Order/evidence questions.
       // Re-pinned 2026-12-01 from 325000 (337,298 B): Reading Tools 3-tab panel (Look | Read | Access) + sticky header.
-      expect(html.length).toBeLessThan(350000);
+      // Re-pinned 2026-12-09 from 350000 (368,503 B): growth from the 12-02 to 12-07 releases (over the old cap on CI too) plus about 7-8 KB of 12-08/09 Packets loader work.
+      expect(html.length).toBeLessThan(385000);
     } finally { page.dom.window.close(); }
   }, 120000);
 });

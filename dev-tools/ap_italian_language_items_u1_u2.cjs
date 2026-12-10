@@ -848,7 +848,7 @@ const APITL_ITEMS_U1_U2 = [
     distractors: [
       'Lo considera un ostacolo che impedisce di apprendere bene l’italiano',
       'Vorrebbe dimenticare la lingua familiare per integrarsi meglio',
-      'Ritene che a scuola sia inutile studiare lingue straniere',
+      'Ritiene che a scuola sia inutile studiare lingue straniere',
     ],
     rationale: 'La metafora della "finestra in più sul mondo" esprime orgoglio per l’identità plurilingue dei "nuovi italiani", superando vecchi pregiudizi sul bilinguismo infantile e adolescenziale.',
     wrongReasons: [

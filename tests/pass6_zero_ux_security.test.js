@@ -276,8 +276,10 @@ describe('Pass-6 F-84 & F-87..F-94: XSS/CSV/Packaging/Worker/Kernel/AgentCore/Pr
     expect(tf).toContain('scrubFeedbackText');
     const er = read('error_reporter_module.js');
     expect(er).not.toContain('redactSecrets(formatSessionTraceText');
-    expect(er).toContain('redactOutgoing(buildSessionDiagText())');
-    expect(er).toContain('redactOutgoing(buildTtsDiagText())');
+    // 3886848bbf: both copies go through one helper that redacts first.
+    expect(er).toContain("copyDiagnosticsText(buildSessionDiagText(), 'aer-sess-copy', 'Copy diagnostics')");
+    expect(er).toContain("copyDiagnosticsText(buildTtsDiagText(), 'aer-tts-copy', 'Copy diagnostics')");
+    expect(er).toMatch(/function copyDiagnosticsText\(text, btnId, resetLabel\) \{\s*text = redactOutgoing\(text\);/);
   });
 
   it('requires Bearer header on Cloudflare Worker PD/Plugin lists, hashes IPs, and guards decodeSourceMetadata (F-89)', () => {
@@ -333,7 +335,8 @@ describe('Pass-6 F-84 & F-87..F-94: XSS/CSV/Packaging/Worker/Kernel/AgentCore/Pr
     expect(guardSrc).toContain('__alloAiSecretsLocked');
 
     const revSrc = read('remediation_review_component.jsx');
-    expect(revSrc).toContain("default-src \\'none\\'; img-src data: blob:; style-src \\'unsafe-inline\\'; font-src data:;");
+    // 3886848bbf: the preview policy is one double-quoted constant (previewCspContent) used for both the meta and the live node.
+    expect(revSrc).toContain(`const previewCspContent = "default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; font-src data:;";`);
     expect(revSrc).toContain('http-equiv\\s*=\\s*(?:"\\s*refresh\\s*"');
 
     const launchSrc = read('launch.html');

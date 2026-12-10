@@ -436,7 +436,8 @@ describe('general Leveled Text stalled-preload promotion (2026-08-03)', () => {
     const original = window.speechSynthesis;
     Object.defineProperty(window, 'speechSynthesis', { value: { speak }, configurable: true });
     try {
-      const deps = makeSpanishDeps({ selectedVoice: 'af_bella', callTTS: vi.fn(async () => null), addToast: vi.fn() });
+      // dd4669b4c5: Kokoro is only 'selected' for English segments, so read an English text with the Kokoro voice.
+      const deps = makeSpanishDeps({ leveledTextLanguage: 'English', selectedVoice: 'af_bella', callTTS: vi.fn(async () => null), addToast: vi.fn() });
       await PK.playSequence(0, ['Read this sentence.'], 17, 'standard', {}, null, null, 1, null, deps, 'leveled-text');
       expect(deps.callTTS.mock.calls[0][3].allowProviderFallback).toBe(false);
       expect(deps.stopPlayback).toHaveBeenCalledWith('kokoro-unavailable', 'leveled-text', 17);

@@ -75,10 +75,12 @@ describe('bundled syllable word audio', () => {
   it('ships identical audio through the public mirror and existing pack helper', () => {
     expect(readFileSync('desktop/web-app/public/word_audio_kokoro_bank.json', 'utf8')).toBe(bankText);
     const source = readFileSync('word_sounds_setup_source.jsx', 'utf8');
-    const helper = source.match(/const recordedBankAssetFor = \(text\) => \{[\s\S]*?\n {13}\};/);
+    // 7a6123d51b: the helper gained (text, allowShard = true) and reads allowWordShards for lazy word shards.
+    const helper = source.match(/const recordedBankAssetFor = \(text(?:, allowShard = true)?\) => \{[\s\S]*?\n {13}\};/);
     expect(helper).toBeTruthy();
-    const packed = new Function('packRecordedWordBank', 'normalizePackKey', 'WS_CORE', 'return ' + helper[0].replace('const recordedBankAssetFor = ', ''))(
-      bank.words, value => String(value || '').trim().toLowerCase().replace(/\s+/g, ' '), core);
+    // Shards off: every required word must come from the shipped core bank itself.
+    const packed = new Function('packRecordedWordBank', 'normalizePackKey', 'WS_CORE', 'allowWordShards', 'return ' + helper[0].replace('const recordedBankAssetFor = ', ''))(
+      bank.words, value => String(value || '').trim().toLowerCase().replace(/\s+/g, ' '), core, false);
     for (const word of required) {
       expect(packed(word), word).toMatchObject({ mime: 'audio/webm', base64: bank.words[word].split(',')[1] });
     }

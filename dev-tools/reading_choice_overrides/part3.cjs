@@ -188,7 +188,7 @@ module.exports = [
     correct: 'Rate is one indicator; accuracy, prosody, text conditions, and comprehension show fluent reading is not yet secure.',
     distractors: [
       'The student is fully fluent because the words-correct-per-minute score meets the grade-level benchmark.',
-      'The passage was understood because the student missed very few words during the timed oral reading.',
+      'Comprehension is secure because the student missed very few words during the timed oral reading.',
       'Prosody is unrelated to syntax or meaning, so phrasing problems can be set aside when interpreting scores.',
     ],
     notes: [

@@ -8859,6 +8859,8 @@
     "take_home_player_progress_all": "Ajụjụ {n} n'ime {total} niile",
     "take_home_player_tools_choices": "Gụọ nhọrọ ndị ahụ mgbe ajụjụ mepere",
     "take_home_player_tools_choices_hint": "A na-akpọ ma ọ bụ gụọ nhọrọ azịza ọ bụla n'olu dara ụda n'otu n'otu. Pịa Kwụsị ma ọ bụ họrọ azịza iji kwụsị ya.",
+    "take_home_player_tools_fewer": "Okwu ole na ole",
+    "take_home_player_how_to_play": "Otu esi egwu ya",
     "take_home_player_hear_all": "Nụrụ ha niile",
     "take_home_player_hear_all_name": "Nụrụ nhọrọ niile, otu n'otu",
     "take_home_player_hear_all_stop": "Kwụsị",
@@ -10993,7 +10995,8 @@
     "mailbox_script_copied_with_key": "E depụtaghachiri! E tinyela akara nchịkwa nzuzo gị n'ime edemede ahụ ma dejupụta ya n'okpuru.",
     "auto_captured_snapshots": "📸 E sere foto ngwa nkuzi {count} n'onwe ya",
     "create_adapted_copy_first": "Mepụta mbipụta ahaziri mbụ iji gbanwee okwu nke ederede mbụ.",
-    "citation_safe_retained": "Mgbanwe ahụ gbanwere ntụaka isi iyi, yabụ e debere ụdị mbụ nke chebere ntụaka."
+    "citation_safe_retained": "Mgbanwe ahụ gbanwere ntụaka isi iyi, yabụ e debere ụdị mbụ nke chebere ntụaka.",
+    "project_file_too_large_64mb": "Faịlụ ọrụ a karịrị oke nchekwa 64 MB nke ihe nchọgharị."
   },
   "large_file": {
     "modal_title": "Bubata Large olu faịlụ",
@@ -11455,7 +11458,7 @@
     "keyboard_reorder": "Jiri Alt tinyere Akụ Elu ma ọ bụ Ala ka ị hazigharịa.",
     "position": "Ọnọdụ",
     "share_pack_not_ready": "Nkekọrịta ka na-akwadebe — nwaa ọzọ n'oge na-adịghị anya.",
-    "visualize_unit_tooltip": "Mepee ngalaba a na Weebụ Mmụta: Ụzọ Ngalaba",
+    "visualize_unit_tooltip": "Mepee ngalaba a na Learning Web: Ụzọ Ngalaba",
     "move_all_label": "Bugharịa ha niile {count} na",
     "move_shown_label": "Bugharịa {count} a na-egosi na",
     "move_all_choose": "Họrọ nkebi",
@@ -13599,7 +13602,10 @@
     "worksheet_no_words": "Enweghị okwu ọhụrụ dị maka mpempe ọrụ a.",
     "open_in_glossary": "Gosi na nkọwa okwu",
     "vocab_tier_label": "Ọkwa okwu",
-    "example_label": "Ọmụmaatụ"
+    "example_label": "Ọmụmaatụ",
+    "edit_tier_core": "Okwu ndị bụ isi (nke kwa ụbọchị)",
+    "label_tier1": "Isi",
+    "tier_badge_core": "Okwu kwa ụbọchị"
   },
   "text_tools": {
     "click_to_add": "Pịa na tinye na akwụkwọ ọkọwa",
@@ -19180,7 +19186,8 @@
     "share_policy_ai_off": "Akụrụngwa onye nkuzi kwadebere na-emeghere ụmụ akwụkwọ mgbe mmepụta AI gbanyụrụ.",
     "share_policy_byok": "Akụrụngwa onye nkuzi kwadebere na-emepe na AI nke onwe ma ọ bụrụ na achọrọ. Ụmụ akwụkwọ na-eweta ma nwalee onye na-enye ọrụ nke ha.",
     "shared_links": "Ntuli aka, ndebanye aha na njikọ ekekọrịtara",
-    "document_builder_subtitle": "Dezie, hazie ụdị ma lelee ụdị niile tupu ezipụ"
+    "document_builder_subtitle": "Dezie, hazie ụdị ma lelee ụdị niile tupu ezipụ",
+    "share_with_students": "Kesaa ụmụ akwụkwọ"
   },
   "export": {
     "resources": {
@@ -24856,7 +24863,7 @@
         "tip": "Jiri AlloHaven maka obere oge ntinye uche n'oge ọrụ onwe onye. Ụmụ akwụkwọ na-ahụ ọganihu nke ha n'atụnyereghị onwe ha na ụmụ klas ha."
       },
       "learning_web": {
-        "title": "Ụgbụ Mmụta",
+        "title": "Learning Web",
         "desc": "Maapụ mmadụ niile nwere ike iji maka ụkpụrụ, echiche, nkuzi na akaebe. Nyochaa njikọ ha, ma ọ bụ hazie nkuzi n'ụzọ otu ngalaba ọmụmụ.",
         "inputs_1": "Isiokwu, ụkpụrụ mmụta ma ọ bụ nkuzi",
         "inputs_2": "Maka ndị nkuzi: nkuzi a ga-etinye n'usoro",
@@ -28126,8 +28133,8 @@
     "professional_dev_title": "Mmepe Ọkachamara",
     "research_suite_desc": "Gbaa ọmụmụ akpọrọ aha: nsochi IRB, mmalite nkwenye, ngwa Likert, ndekọ ntụkwasị obi, na mbupụ ngwugwu ọmụmụ.",
     "research_suite_title": "Ngwa Nnyocha",
-    "throughline_desc": "Hazie nkuzi n'usoro a pụrụ ịkụzi, wee nyochaa ụkpụrụ na akaebe jikọtara na Weebụ Mmụta ekekọrịtara.",
-    "throughline_title": "Weebụ Mmụta: Ụzọ Ngalaba",
+    "throughline_desc": "Hazie nkuzi n'usoro a pụrụ ịkụzi, wee nyochaa ụkpụrụ na akaebe jikọtara na Learning Web ekekọrịtara.",
+    "throughline_title": "Learning Web: Ụzọ Ngalaba",
     "video_studio_desc": "Dekọọ, bepụ, tinye ndepụta okwu, ma bupụ obere vidiyo, nwere ngwa ntụziaka maka NotebookLM na ngwa vidiyo AI ndị ọzọ.",
     "video_studio_title": "Ụlọ Vidiyo",
     "whiteboard_desc": "See echiche, wuo eserese, ma mee map echiche site na nhazi eserese na mbupụ foto otu pịa.",
@@ -28899,8 +28906,8 @@
     "litlab_desc": "Mee ka akụkọ dị ndụ site n'olu ndị agwa & nyocha agụmagụ",
     "poettree_title": "PoetTree",
     "poettree_desc": "Dee uri site na nkwado ụdị uri, nyocha ụda myiri & usoro ụda, nzaghachi AI",
-    "throughline_desc": "Hazie ihe ọmụmụ dị ka ụzọ nkeji, wee nyochaa ụkpụrụ na ihe àmà ejikọtara na Ụgbụ Mmụta a na-ekekọrịta",
-    "throughline_title": "Weebụ Mmụta: Ụzọ Ngalaba",
+    "throughline_desc": "Hazie ihe ọmụmụ dị ka ụzọ nkeji, wee nyochaa ụkpụrụ na ihe àmà ejikọtara na Learning Web a na-ekekọrịta",
+    "throughline_title": "Learning Web: Ụzọ Ngalaba",
     "open_groove_desc": "Mepụta ụda egwu, hazie synths, ma jikọọ usoro na ezigbo edemede egwu na akara egwu.",
     "open_groove_title": "Ụlọ Open Groove",
     "reading_library_desc": "Lelee akwụkwọ foto, akwụkwọ ogologo, akwụkwọ ọmụmụ na isi mmalite mbụ",
@@ -30739,8 +30746,8 @@
     "open_live_session_center": "Mepee Ebe Oge Ọrụ Ndụ",
     "open_live_session_center_done": "E mepere Ebe Oge Ọrụ Ndụ.",
     "open_live_session_center_hint": "Ntuli aka, otu, Pictionary, na njikwa oge ọrụ",
-    "open_mind_map": "Mepee Webụ Mmụta: Ụzọ Ngalaba",
-    "open_mind_map_done": "E mepere Webụ Mmụta: Ụzọ Ngalaba.",
+    "open_mind_map": "Mepee Learning Web: Ụzọ Ngalaba",
+    "open_mind_map_done": "E mepere Learning Web: Ụzọ Ngalaba.",
     "open_mind_map_hint": "Hazie nkuzi ma nyochaa ụkpụrụ jikọtara, ihe akaebe, na njikọ ngalaba",
     "open_pictionary_host": "Malite Concept Pictionary",
     "open_pictionary_host_done": "E mepere Concept Pictionary. Họrọ echiche ma malite agba ahụ site n'ebe ahụ.",
@@ -37324,7 +37331,7 @@
     "alignment_graph": "Eserese ụkpụrụ",
     "alignment_graph_3d": "Eserese ụkpụrụ na ihe akaebe n'ụdị 3D",
     "alignment_graph_3d_controls": "Dọrọ ka ịtụgharịa gburugburu · gbagharịa ka ị gbasaa ma ọ bụ belata · họrọ ebe maka nkọwa. Usoro ọgụgụ ahụ ka dị na-enweghị WebGL.",
-    "alignment_graph_3d_title": "Nyochaa ụkpụrụ, ihe akaebe, na nchọpụta echekwara dị ka Ụgbụ Mmụta nwere oghere",
+    "alignment_graph_3d_title": "Nyochaa ụkpụrụ, ihe akaebe, na nchọpụta echekwara dị ka Learning Web nwere oghere",
     "alignment_graph_intro": "Ọnọdụ a na-agụ naanị sitere n'eserese nyocha ebupụtara. A na-egosi naanị mmekọrịta e debere kpọmkwem; nzacha anaghị emepụta nkwupụta nkwekọ.",
     "alignment_graph_invalid": "Eserese ụkpụrụ na ihe akaebe adịghị.",
     "alignment_graph_panel": "Eserese ọmụma ụkpụrụ",
@@ -37468,7 +37475,7 @@
     "lanes": "Ụzọ",
     "lanes_arranged": "E hazigharịrị n'ime ọwa",
     "lanes_title": "Kewaa ihe ọmụmụ n'ime ọwa / ogo",
-    "learning_web_alignment_title": "Ụgbụ Mmụta — ụkpụrụ na ihe akaebe",
+    "learning_web_alignment_title": "Learning Web — ụkpụrụ na ihe akaebe",
     "lesson_label": "Nkuzi",
     "lesson_missing": "Ihe ọmụmụ a anọghị na faịlụ nkeji ahụ.",
     "lesson_missing_short": "Ihe ọmụmụ efuola",
@@ -41586,7 +41593,7 @@
       "implication": "Nlele mmetụta na-esote",
       "pilot": "Obere ule mbụ",
       "pre-mortem": "Tupu ọdịda: chee echiche ihe mere o nwere ike ịda",
-      "prototype": "Nlele nnomi mbụ ma ọ bụ ụdị",
+      "prototype_build": "Nlele nnomi mbụ ma ọ bụ ụdị",
       "source-audit": "Nyocha isi iyi na ihe akaebe",
       "stakeholder-check": "Nlele mmetụta n'ahụ ndị metụtara",
       "stakeholder-response": "Nlele nzaghachi ndị metụtara",
@@ -42980,7 +42987,10 @@
     "memory_aid": "Ụlọ Ọrụ Ihe Nnyemaka Ncheta",
     "note_taking": "Ndebiri Ide Ndetu",
     "outline": "Onye Nhazi Anya",
-    "words_help_memory_aid": "Jiri otu asụsụ maka ndepụta ọ bụla, ruo okwu 40. AI na-emepụta ihe ncheta maka kpọmkwem okwu gị. Lelee ha tupu ị kesaa."
+    "words_help_memory_aid": "Jiri otu asụsụ maka ndepụta ọ bụla, ruo okwu 40. AI na-emepụta ihe ncheta maka kpọmkwem okwu gị. Lelee ha tupu ị kesaa.",
+    "blank_note_template_label": "Ndebiri",
+    "blank_outline_layout_label": "Nhazi nke eserese",
+    "blank_frame_type_label": "Ụdị nkwado edemede"
   },
   "studio": {
     "recovery_close_failed": "Enweghị ike ichekwa mgbanwe gị kachasị ọhụrụ na ngwaọrụ a. Budata otu oyiri nke ọrụ ahụ tupu ị pụọ.",

@@ -535,7 +535,8 @@ describe('Fisher Lab persisted-state normalization', () => {
     const source = fs.readFileSync(sourcePath, 'utf8');
     const block = source.slice(source.indexOf("var FL_KEY = 'fisherLab.state.v1'"), source.indexOf('// THREE.JS LOADER'));
 
-    expect(block).toContain('return normalizeFisherLabState(raw ? JSON.parse(raw) : {});');
+    // e35c2905db: the read now drops prototype keys while parsing.
+    expect(block).toContain("return normalizeFisherLabState(raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : {});");
     expect(block).toContain('return normalizeFisherLabState({});');
     expect(block).toContain('function writeFisherLabState(storage, value)');
     expect(block).toContain('var serialized = JSON.stringify(normalized);');

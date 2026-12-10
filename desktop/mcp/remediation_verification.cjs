@@ -176,6 +176,8 @@ const WITHHOLD_EXPLANATIONS={
   active_content_requires_review:['The original PDF contains scripts, launch actions or embedded files, so no tagged PDF was made. In a fillable form these are often just date or phone-number formatting.','Share the accessible HTML. If a fillable PDF is needed, ask whoever made the form for a version without scripts, or have someone review them first.'],
   content_coverage_requires_review:['The accessible version may be missing words from the original, so the tagged PDF was held back.','Search the original for the words listed below and check that each one is in the accessible version. Often they are page numbers, chart axis labels, a title printed twice, a raised "nd" or "th", or a word the PDF split in two. Running again gives the same result; share once a person confirms nothing is lost.'],
   scan_corrections_require_review:['Some words the scan misread were corrected from a second reading, and at least one involves a number, so the tagged PDF was held back.','Check each correction listed below against the original, numbers first: a wrong number must be fixed, not released. Running again gives the same result; share once a person confirms nothing is lost.'],
+  // (2026-12-10) An inserted "not", two swapped times and an invented sentence came back "ready": the coverage check only sees LOST words.
+  wording_requires_review:['Some of the accessible version is worded differently from the printed page, so a screen reader could say something the page does not. The tagged PDF was held back.','Compare each pair listed below with the original page. A changed meaning, name, number or time, or a sentence that was never printed, must be fixed in the accessible version, not released. If every difference is harmless, share once a person confirms every passage is right.'],
   // (2026-11-02) "then run again" looped: the held findings are deterministic, so a re-run holds the PDF again (trust run).
   distribution_review_required:['The accessible HTML still has findings a person must check, so the tagged PDF was held back.','Check the findings listed in this report. If they are fine as they are, share the accessible HTML; running again gives the same result.'],
   distribution_verdict_unavailable:['AlloFlow could not reach a final verdict for this document, so the tagged PDF was held back.','Run the document again. If it repeats, keep this report for support.'],
@@ -268,7 +270,7 @@ function explainDelivery(summary){
     // (2026-11-05) "Java did not respond in time" is a busy machine, not a missing Java (osep4).
     if(k==='validator-error'&&detail&&(!/java/i.test(String(detail))||/did not respond in time/i.test(String(detail))))e=/runtime_build_changed|restart/i.test(String(detail))&&!/did not respond in time/i.test(String(detail))
       ?['The independent veraPDF check was skipped because AlloFlow was updated while this document was running.','Restart the AlloFlow connector (or the app that hosts it) and run the document again.']
-      :['The independent veraPDF check could not run.','Run the document again. If it repeats, check the file yourself with veraPDF or PAC.'];items.push({code:String(code).slice(0,200),meaning:e?e[0]:'The tagged PDF was not delivered.',nextStep:e?e[1]:'Use the accessible HTML, and keep this report for support.',...(detail?{detail:String(detail).length>600?String(detail).slice(0,600).replace(/\s+\S*$/,'')+'…':String(detail)}:{})});};
+      :['The independent veraPDF check could not run.','Run the document again. If it repeats, check the file yourself with veraPDF or PAC.'];items.push({code:String(code).slice(0,200),meaning:e?e[0]:'The tagged PDF was not delivered.',nextStep:e?e[1]:'Use the accessible HTML, and keep this report for support.',...(detail?{detail:String(detail).length>(k==='wording_requires_review'?2400:600)?String(detail).slice(0,k==='wording_requires_review'?2400:600).replace(/\s+\S*$/,'')+'…':String(detail)}:{})});};
   // The unmatched words themselves (assessSourceCoverage missingWords), not token offsets nobody can map to a page.
   const missingWords=(s.contentCoverage&&Array.isArray(s.contentCoverage.missingWords))?s.contentCoverage.missingWords.filter(w=>w&&typeof w.word==='string').slice(0,25):[];
   // A long glued token is marked as cut ("…duckwood" was searched for and not found, worksheet 2026-11-02).
@@ -277,18 +279,20 @@ function explainDelivery(summary){
   const corrNote=(Array.isArray(s.fidelityNotes)?s.fidelityNotes:[]).find(n=>n&&n.kind==='ocrVisionAlignment'&&n.caution!==true);
   const corrItems=corrNote&&Array.isArray(corrNote.corrections)?corrNote.corrections.slice().sort((a,b)=>(b.number===true)-(a.number===true)):[];
   const corrList=corrItems.length?'Corrections made, numbers first: '+corrItems.slice(0,25).map(c=>'"'+c.from+'" to "'+c.to+'" (page '+c.page+(c.number?', number':'')+')').join('; ')+(corrItems.length>25?'; and '+(corrItems.length-25)+' more in coverageRelease.correctionsToConfirm':''):'';
-  if(s.taggedPdfError){add(s.taggedPdfError,s.taggedPdfError==='content_coverage_requires_review'&&wordList?wordList:s.taggedPdfError==='scan_corrections_require_review'&&corrList?corrList:undefined);
+  const wordingText=wordingDifferenceText(s);
+  if(s.taggedPdfError){add(s.taggedPdfError,s.taggedPdfError==='content_coverage_requires_review'&&wordList?wordList:s.taggedPdfError==='scan_corrections_require_review'&&corrList?corrList:s.taggedPdfError==='wording_requires_review'&&wordingText?wordingText:undefined);
     // (2026-11-05) The confirmation has somewhere to go: release the waiting file, or say plainly why it cannot be released.
     const cr=isPersonReleasableHold(s.taggedPdfError)&&s.coverageRelease&&typeof s.coverageRelease==='object'?s.coverageRelease:null,last=items[items.length-1];
     if(cr&&last){const heldName=String((s.files&&s.files.heldTaggedPdf)||'').split(/[\\/]/).pop();
       last.nextStep=cr.eligible
-        ?last.nextStep.replace('share once a person confirms nothing is lost.','the tagged PDF is already made and waiting as '+heldName+'. Once a person confirms nothing is lost, release that file with pdf_release_held_tagged_pdf (code '+cr.fingerprint+'). The report then records who confirmed it.')
+        ?last.nextStep.replace(/share once a person confirms (nothing is lost|every passage is right)\./,(m,what)=>'the tagged PDF is already made and waiting as '+heldName+'. Once a person confirms '+what+(what==='nothing is lost'&&wordingText?' and every reworded passage above is right':'')+', release that file with pdf_release_held_tagged_pdf (code '+cr.fingerprint+'). The report then records who confirmed it.')
         :last.nextStep+' '+String(cr.message||'');
       // (2026-11-07) nist-cyber: "held back", then "nothing could be kept aside", then "confirm the words anyway". When
       // another check stopped the PDF, no PDF exists to hold: say so and send the reader to that check first.
       if(!cr.eligible&&cr.code==='no-held-pdf'){
-        last.meaning=s.taggedPdfError==='scan_corrections_require_review'?'Some words the scan misread were corrected, and another check (named above) also stopped the tagged PDF, so none was made.':'The accessible version may be missing words from the original, and another check (named above) also stopped the tagged PDF, so none was made.';
-        last.nextStep='Deal with the items named above first, then run the document again. Confirming '+(s.taggedPdfError==='scan_corrections_require_review'?'the corrections':'these words')+' alone will not produce a tagged PDF.';}
+        if(s.taggedPdfError==='wording_requires_review')last.meaning='Some of the accessible version is worded differently from the printed page, and another check (named above) also stopped the tagged PDF, so none was made.';
+        else last.meaning=s.taggedPdfError==='scan_corrections_require_review'?'Some words the scan misread were corrected, and another check (named above) also stopped the tagged PDF, so none was made.':'The accessible version may be missing words from the original, and another check (named above) also stopped the tagged PDF, so none was made.';
+        last.nextStep='Deal with the items named above first, then run the document again. Confirming '+(s.taggedPdfError==='scan_corrections_require_review'?'the corrections':s.taggedPdfError==='wording_requires_review'?'the wording':'these words')+' alone will not produce a tagged PDF.';}
       // nces: "Search the original for the words listed below" with no words listed (too many to list).
       else if(!cr.eligible&&cr.code==='words-not-all-listed'&&!wordList)
         last.nextStep='Too many different words were not matched to list them all. Compare the accessible version with the original page by page, charts, tables and page numbers first, before sharing it.';}}
@@ -379,11 +383,14 @@ function explainDelivery(summary){
   const covWithheld=isPersonReleasableHold(s.taggedPdfError);
   // The bare verdict line says nothing the tagged-PDF item does not; the merged coverage line (with guidance) stays.
   if(covWithheld)needs=needs.filter(x=>!/^Source content coverage requires review$/i.test(x));
+  // The wording line: the tagged-PDF item carries the list when that is the hold; under another hold the list goes here.
+  if(s.taggedPdfError==='wording_requires_review')needs=needs.filter(x=>!WORDING_LINE.test(x));
+  else if(wordingText)needs=needs.map(x=>WORDING_LINE.test(x)?clip('Some of the accessible version is worded differently from the printed page. Compare each pair with the original. '+wordingText,2400):x);
   const separate=needs.filter(x=>!(covWithheld&&(isCov(x)||/^Some words or numbers from the original are not in the accessible version/.test(x)||/^The scan's text recognition misread/.test(x))));
   // A PDF that was made but did not pass every check ships as -tagged-review-required.pdf (Spanish UDHR said "No tagged PDF was made").
   const pdfShipped=!!(s.files&&typeof s.files.taggedPdf==='string'&&s.files.taggedPdf);
   // (2026-11-05) A check that could not run is not a check that failed (notifications: veraPDF timed out under load; the file passes).
-  const pdfLead=covWithheld&&s.files&&s.files.heldTaggedPdf?'A tagged PDF was made but is held until a person checks the '+(s.taggedPdfError==='scan_corrections_require_review'?'corrections':'words')+' listed below. What to do is below.'
+  const pdfLead=covWithheld&&s.files&&s.files.heldTaggedPdf?'A tagged PDF was made but is held until a person checks the '+(s.taggedPdfError==='scan_corrections_require_review'?'corrections':s.taggedPdfError==='wording_requires_review'?'wording':'words')+' listed below. What to do is below.'
     :pdfShipped&&s.taggedPdfDelivery&&s.taggedPdfDelivery.code==='validator-error'?'A tagged PDF was made, but the independent check could not finish, so it is marked review-required. No check found a problem. The reason and what to do are below.'
     :pdfShipped?'A tagged PDF was made but did not pass every check, so it is marked review-required. The reason and what to do are below.'
     :'No tagged PDF was made for this file. The reason and what to do instead are below.';
@@ -409,7 +416,7 @@ function explainDelivery(summary){
       :'Automated checks finished, but some findings need a person to look before sharing.',items};
   if(pdfNotes.length)explained.headline+=' The tagged PDF also has reading-order notes to check, listed with the quick checks.';
   const confirmed=s.contentCoverage&&s.contentCoverage.personConfirmation;
-  if(confirmed&&confirmed.confirmedBy)explained.headline+=' The tagged PDF was released on the word of '+confirmed.confirmedBy+', who confirmed '+(confirmed.corrections&&confirmed.corrections.length?(confirmed.missingTokens>0?'the unmatched words and the scan corrections':'the scan corrections'):'the words the check could not match are not lost')+'.';
+  if(confirmed&&confirmed.confirmedBy)explained.headline+=' The tagged PDF was released on the word of '+confirmed.confirmedBy+', who confirmed '+(confirmed.wordingDifferences&&confirmed.wordingDifferences.length?'every listed item, including the reworded passages':confirmed.corrections&&confirmed.corrections.length?(confirmed.missingTokens>0?'the unmatched words and the scan corrections':'the scan corrections'):'the words the check could not match are not lost')+'.';
   // (2026-11-08) A tagged PDF built from an accessible version a person edited (pdf_finalize_edited_html): say whose edit it
   // was and that no AI review followed it, so a missing "ready" is explained, not mysterious.
   if(s.personEdit&&typeof s.personEdit.confirmedBy==='string'&&s.personEdit.confirmedBy){
@@ -428,21 +435,42 @@ const COVERAGE_LINE=/^Source content coverage requires review$/i;
 // (2026-11-05, Aaron) A corrected number as the only open item (pipeline gate code scan_corrections_need_person) is the other hold
 // a person can settle: same tool, same binding, and every correction is on the list.
 const FIDELITY_LINE=/^content fidelity needs a human check/i;
-function isPersonReleasableHold(code){return code==='content_coverage_requires_review'||code==='scan_corrections_require_review';}
+const WORDING_LINE=/^Wording that differs from the original requires review$/i;
+function isPersonReleasableHold(code){return code==='content_coverage_requires_review'||code==='scan_corrections_require_review'||code==='wording_requires_review';}
+// (2026-12-10) Passages read aloud in other words than the page prints, from the run's page (untrusted): known shape, bounded.
+// count is how many there were: a list shorter than that cannot be confirmed.
+function normalizeWordingDifferences(out){
+  const raw=out&&Array.isArray(out.wordingDifferences)?out.wordingDifferences:[],str=v=>typeof v==='string'?v.replace(/[\x00-\x1f\x7f]+/g,' ').slice(0,400):'';
+  const list=raw.slice(0,40).filter(w=>w&&typeof w==='object'&&typeof w.spoken==='string'&&w.spoken.trim()).map(w=>({page:Number.isSafeInteger(w.page)&&w.page>0?w.page:null,printed:str(w.printed),spoken:str(w.spoken)}));
+  if(!raw.length)return {};
+  return {wordingDifferences:list,wordingDifferenceCount:Math.max(raw.length,Number.isSafeInteger(out.wordingDifferenceCount)?out.wordingDifferenceCount:0)};
+}
+const wordingOf=s=>{const items=(s&&Array.isArray(s.wordingDifferences)?s.wordingDifferences:[]).filter(w=>w&&typeof w.spoken==='string');
+  return {items,count:Math.max(items.length,s&&Number.isSafeInteger(s.wordingDifferenceCount)?s.wordingDifferenceCount:0)};};
+function wordingDifferenceText(s){
+  const w=wordingOf(s);if(!w.items.length)return '';
+  // Whole pairs only (a cut pair hid an invented sentence), as many as fit; every pair is in coverageRelease.wordingToConfirm.
+  let out='',n=0;
+  for(const d of w.items.slice(0,12)){const piece=(n?'; ':'')+(d.printed?(d.page?'page '+d.page+' ':'')+'prints "'+d.printed+'", read aloud as "'+d.spoken+'"':'added, printed on no page: "'+d.spoken+'"');
+    if(n&&out.length+piece.length>1400)break;out+=piece;n++;}
+  return 'Reworded: '+out+(w.count>n?'; and '+(w.count-n)+' more in the report under wordingDifferences':'');
+}
 const correctionNote=s=>(s&&Array.isArray(s.fidelityNotes)?s.fidelityNotes:[]).find(n=>n&&n.kind==='ocrVisionAlignment'&&n.caution!==true)||null;
-function coverageReleaseFingerprint(cov,corrections){
+function coverageReleaseFingerprint(cov,corrections,wording){
   const c=cov||{},x=c.extraction||{};
   const words=(Array.isArray(c.missingWords)?c.missingWords:[]).map(w=>[String(w&&w.word),Number(w&&w.count)]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
   const fixes=(Array.isArray(corrections)?corrections:[]).map(k=>[k&&k.page,String(k&&k.from),String(k&&k.to)]);
-  return require('crypto').createHash('sha256').update(JSON.stringify([c.sourceSha256||'',c.htmlSha256||'',c.missingTokens||0,words,x.lowConfidencePages||[],fixes])).digest('hex').slice(0,16);
+  const said=(Array.isArray(wording)?wording:[]).map(w=>[w&&w.page,String(w&&w.printed),String(w&&w.spoken)]);
+  return require('crypto').createHash('sha256').update(JSON.stringify([c.sourceSha256||'',c.htmlSha256||'',c.missingTokens||0,words,x.lowConfidencePages||[],fixes,...(said.length?[said]:[])])).digest('hex').slice(0,16);
 }
 // Whether a person's confirmation could honestly settle this hold. Reasons a person cannot settle stay a hold.
 function coverageReleaseStatus(s){
   const no=(code,message)=>({eligible:false,code,message});
   const c=s&&s.contentCoverage;
   if(!s||!isPersonReleasableHold(s.taggedPdfError)||!c)return no('not-held','This run has no tagged PDF held for a person to check.');
-  const coverageOpen=s.taggedPdfError==='content_coverage_requires_review',corr=correctionNote(s);
-  if(!coverageOpen&&!corr)return no('not-held','This run has no tagged PDF held for a person to check.');
+  const coverageOpen=s.taggedPdfError==='content_coverage_requires_review',corr=correctionNote(s),wording=wordingOf(s);
+  const wordingOpen=s.taggedPdfError==='wording_requires_review';
+  if(wordingOpen?!wording.count:!coverageOpen&&!corr)return no('not-held','This run has no tagged PDF held for a person to check.');
   if(coverageOpen&&c.status!=='review_required')return no('no-source-text','No text could be read from the original, so there is no list a person could check.');
   if(c.extraction&&c.extraction.pageErrorCount>0)return no('unread-pages','Some pages of the original could not be read, so a list of missing words cannot be complete. Run the document again.');
   if(coverageOpen&&(typeof c.tokenRecall!=='number'||c.tokenRecall<0.9))return no('too-much-missing','More than a tenth of the original\'s words were not matched, so the accessible version should be fixed rather than confirmed.');
@@ -451,15 +479,18 @@ function coverageReleaseStatus(s){
   const fixes=corr&&Array.isArray(corr.corrections)?corr.corrections.filter(k=>k&&typeof k.from==='string'&&typeof k.to==='string'):[];
   // An older record or a capped list has corrections nobody can see; confirming what is shown would not cover them.
   if(corr&&(!Number.isSafeInteger(corr.correctionCount)||corr.correctionCount<1||fixes.length!==corr.correctionCount))return no('corrections-not-all-listed','The corrections could not all be listed, so a person could not check every one. Run the document again.');
+  if(wording.count&&wording.items.length!==wording.count)return no('wording-not-all-listed','Too many passages are worded differently to list them all, so the accessible version should be fixed rather than confirmed.');
   const held=s.heldTaggedPdf;
   if(!held||!s.files||!s.files.heldTaggedPdf){const why=String(s.heldTaggedPdfUnavailable||'').replace(/\s+/g,' ').slice(0,300);
-    return no('no-held-pdf','No tagged PDF could be kept aside for release'+(why?' ('+why+')':'')+', so confirming the '+(coverageOpen?'words':'corrections')+' alone will not produce one.');}
+    return no('no-held-pdf','No tagged PDF could be kept aside for release'+(why?' ('+why+')':'')+', so confirming the '+(coverageOpen?'words':wordingOpen?'wording':'corrections')+' alone will not produce one.');}
   if(!held.pdfUa||held.pdfUa.status!=='passed')return no('held-pdf-not-validated','The held PDF has not passed the independent PDF/UA check (status: '+String(held.pdfUa&&held.pdfUa.status)+'), so it cannot be released.');
   const numbersFirst=fixes.slice().sort((a,b)=>(b.number===true)-(a.number===true));
-  return {eligible:true,code:'eligible',fingerprint:coverageReleaseFingerprint(c,fixes),missingTokens:c.missingTokens,wordsToConfirm:words.map(w=>({word:w.word,count:w.count})),
+  return {eligible:true,code:'eligible',fingerprint:coverageReleaseFingerprint(c,fixes,wording.items),missingTokens:c.missingTokens,wordsToConfirm:words.map(w=>({word:w.word,count:w.count})),
     ...(fixes.length?{correctionsToConfirm:numbersFirst,numberCorrections:fixes.filter(k=>k.number===true).length}:{}),
+    ...(wording.items.length?{wordingToConfirm:wording.items}:{}),
     lowConfidencePages:(c.extraction&&c.extraction.lowConfidencePages)||[],
-    message:fixes.length&&!coverageOpen?'A person must check every listed correction against the original, numbers first, before this is released. A wrong number must be fixed, not released.'
+    message:wording.items.length?'A person must compare every listed passage with the original page'+(coverageOpen?', and check every listed word'+(fixes.length?' and correction':'')+' too,':fixes.length?', and check every listed correction too,':'')+' before this is released. A changed meaning, name, number or time must be fixed, not released.'
+      :fixes.length&&!coverageOpen?'A person must check every listed correction against the original, numbers first, before this is released. A wrong number must be fixed, not released.'
       :'A person must check every listed word'+(fixes.length?' and correction':'')+' against the original (and any low-confidence pages) before this is released.'};
 }
 // The released report: the hold line leaves the verdict, a caution stays, and the words and the person's name stay on the record.
@@ -467,7 +498,7 @@ function applyCoverageRelease(report,o){
   const s=JSON.parse(JSON.stringify(report)),held=s.heldTaggedPdf,c=s.contentCoverage;
   const words=(c.missingWords||[]).map(w=>'"'+w.word+'"'+(w.count>1?' (x'+w.count+')':'')).join(', ');
   const corr=correctionNote(s),fixes=corr&&Array.isArray(corr.corrections)?corr.corrections.filter(k=>k&&typeof k.from==='string'&&typeof k.to==='string'):[];
-  const n=c.missingTokens,fingerprint=coverageReleaseFingerprint(c,fixes);
+  const said=wordingOf(s).items,n=c.missingTokens,fingerprint=coverageReleaseFingerprint(c,fixes,said);
   const when=new Date(o.at);
   if(!Number.isFinite(when.getTime()))throw new Error('Invalid confirmation timestamp.');
   const day=when.getFullYear()+'-'+String(when.getMonth()+1).padStart(2,'0')+'-'+String(when.getDate()).padStart(2,'0'); // the person's own date, not UTC's
@@ -477,14 +508,15 @@ function applyCoverageRelease(report,o){
   if(n>0)parts.push((n===1?'the 1 word':'the '+n+' words')+' the coverage check could not match '+(n===1?'is':'are')+' not lost: '+(words.length>500?words.slice(0,500).replace(/,[^,]*$/,'')+', and more':words));
   if(fixes.length){const nums=fixes.filter(k=>k.number===true).length,shown=fixes.slice().sort((a,b)=>(b.number===true)-(a.number===true)).slice(0,8).map(k=>'"'+k.from+'" to "'+k.to+'"').join(', ');
     parts.push('the '+fixes.length+' scan correction'+(fixes.length===1?'':'s')+(nums?' ('+nums+' involving a number)':'')+' are right, such as '+shown);}
+  if(said.length)parts.push('the '+said.length+(said.length===1?' passage':' passages')+' worded differently from the printed page '+(said.length===1?'is':'are')+' right, such as '+said.slice(0,3).map(w=>'"'+w.spoken.slice(0,120)+'"').join(', '));
   const line='A person ('+cleanBy+') confirmed on '+day+' that '+parts.join(', and that ')+'. AlloFlow records this statement and cannot verify it.';
   const reasons=s.verdictReasons&&typeof s.verdictReasons==='object'?s.verdictReasons:{};
-  const review=(Array.isArray(reasons.review)?reasons.review:[]).filter(x=>!COVERAGE_LINE.test(String(x))&&!(fixes.length&&FIDELITY_LINE.test(String(x))));
+  const review=(Array.isArray(reasons.review)?reasons.review:[]).filter(x=>!COVERAGE_LINE.test(String(x))&&!(said.length&&WORDING_LINE.test(String(x)))&&!(fixes.length&&FIDELITY_LINE.test(String(x))));
   s.verdictReasons={...reasons,review,cautions:[...(Array.isArray(reasons.cautions)?reasons.cautions:[]),line]};
   const v=s.verdict||{},removed=(Array.isArray(reasons.review)?reasons.review.length:0)-review.length;
   const reviewCount=Math.max(0,(v.reviewCount||0)-removed);
   s.verdict={...v,level:reviewCount>0?'review':'caution',reviewCount,cautionCount:(v.cautionCount||0)+1};
-  s.contentCoverage={...c,status:c.status==='review_required'?'person_confirmed':c.status,reviewRequired:false,personConfirmation:{confirmedBy:cleanBy,confirmedAt:o.at,...(cleanNote?{note:cleanNote}:{}),fingerprint,missingTokens:n,missingWords:c.missingWords,...(fixes.length?{corrections:fixes}:{}),basis:'As stated to AlloFlow; not verified by it.'}};
+  s.contentCoverage={...c,status:c.status==='review_required'?'person_confirmed':c.status,reviewRequired:false,personConfirmation:{confirmedBy:cleanBy,confirmedAt:o.at,...(cleanNote?{note:cleanNote}:{}),fingerprint,missingTokens:n,missingWords:c.missingWords,...(fixes.length?{corrections:fixes}:{}),...(said.length?{wordingDifferences:said}:{}),basis:'As stated to AlloFlow; not verified by it.'}};
   s.files={...s.files,taggedPdf:o.taggedPdfPath};delete s.files.heldTaggedPdf;
   s.taggedPdfDelivery=held.delivery&&held.delivery.ok===true?held.delivery:{ok:true,code:'verified'};
   s.taggedPdfExportMode=held.exportMode||'original_layout';
@@ -604,6 +636,30 @@ function compactVerificationEvidence(source) {
         description: str(v.description != null ? v.description : v.help, 300), wcag: str(v.wcag, 80),
       })),
     };
+    // (2026-12-10) The layout probes the audit frame ran on this page: reflow at a 320px width, text cut off under
+    // WCAG text spacing, and 24px targets. They were in no report. Present only when the audit carried them, so
+    // the evidence shape is unchanged otherwise. Accepts the pipeline's object or this compact form.
+    const lay = axe.layoutChecks !== undefined ? axe.layoutChecks : axe.wcag22LayoutChecks;
+    if (lay && typeof lay === 'object' && !Array.isArray(lay)) {
+      const ran = lay.skipped === false || lay.status === 'passed' || lay.status === 'failed';
+      const flag = (p) => (p && p.passed === true ? true : p && p.passed === false ? false : null);
+      const px = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v) : null);
+      const samples = (p, extra) => list(p && p.samples, 5).map((sm) => Object.assign({ tag: str(sm.tag, 20), label: prose(sm.label, 60) }, extra(sm)));
+      if (!ran) {
+        out.axe.layoutChecks = { status: 'not-run', reason: str(lay.reason != null ? lay.reason : 'skipped', 40) };
+      } else {
+        const probes = [flag(lay.reflow320), flag(lay.textSpacing), flag(lay.targetSize)];
+        out.axe.layoutChecks = {
+          status: probes.includes(false) ? 'failed' : probes.includes(null) ? 'not-run' : 'passed',
+          reflow320: { criterion: '1.4.10', passed: probes[0], overflowPx: px(lay.reflow320 && lay.reflow320.overflowPx) },
+          textSpacing: { criterion: '1.4.12', passed: probes[1], clippedCount: count(lay.textSpacing && lay.textSpacing.clippedCount),
+            samples: samples(lay.textSpacing, (sm) => ({ axis: str(sm.axis, 10) })) },
+          targetSize: { criterion: '2.5.8', passed: probes[2], undersizedCount: count(lay.targetSize && lay.targetSize.undersizedCount),
+            samples: samples(lay.targetSize, (sm) => ({ width: px(sm.width), height: px(sm.height) })) },
+        };
+        if (out.axe.layoutChecks.status === 'not-run') out.axe.layoutChecks.reason = 'incomplete-result';
+      }
+    }
   }
   if (ea && typeof ea === 'object' && !Array.isArray(ea)) {
     const rule = (f) => ({ id: str(f.id != null ? f.id : f.ruleId, 80), nodes: count(f.nodes), description: str(f.description != null ? f.description : f.message, 300) });
@@ -638,4 +694,4 @@ async function retryValidatorTimeoutOnce(run,onProgress,signal){
     return run();
   }
 }
-module.exports={isPersonReleasableHold,coverageReleaseFingerprint,coverageReleaseStatus,applyCoverageRelease,retryValidatorTimeoutOnce,compactVerificationEvidence,pdfUaEvidence,applyPdfDeliveryEvidence,explainDelivery,colourMeaningCues,normalizeDecisionGuides,auditChecks,parsePdfUaCliReport,normalizePdfUaValidation,pdfDeliveryState,normalizeCandidateRejectionEvidence,CANDIDATE_REJECTION_SCHEMA};
+module.exports={isPersonReleasableHold,normalizeWordingDifferences,coverageReleaseFingerprint,coverageReleaseStatus,applyCoverageRelease,retryValidatorTimeoutOnce,compactVerificationEvidence,pdfUaEvidence,applyPdfDeliveryEvidence,explainDelivery,colourMeaningCues,normalizeDecisionGuides,auditChecks,parsePdfUaCliReport,normalizePdfUaValidation,pdfDeliveryState,normalizeCandidateRejectionEvidence,CANDIDATE_REJECTION_SCHEMA};

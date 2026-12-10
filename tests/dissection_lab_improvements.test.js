@@ -195,7 +195,8 @@ describe('dissection improvement contracts', { timeout: 60000 }, () => {
     }
   });
 
-  it('keeps comparative anatomy species-specific in source and every runtime catalog', () => {
+  // 75502ef63b added an `await import(...)` of the shard reader below; the callback must be async to parse.
+  it('keeps comparative anatomy species-specific in source and every runtime catalog', async () => {
     const expectedDescriptions = {
       pig_desc: 'Mammalian specimen with a four-chambered heart and diaphragm. Major organ systems support comparison with humans, while anatomy, proportions, and development remain species-specific.',
       sheepEye_desc: 'Mammalian eye with cornea, lens, retina, and vitreous humor. Sheep-specific features include a tapetum lucidum and a horizontal retinal specialization rather than a human fovea.',
@@ -230,6 +231,7 @@ describe('dissection improvement contracts', { timeout: 60000 }, () => {
     expect(publicCatalogBytes.equals(sourceCatalogBytes)).toBe(true);
     expect(JSON.parse(sourceCatalogBytes.toString('utf8')).stem.dissection).toMatchObject(expectedDescriptions);
 
+    const TRANSLATED_DISSECTION_PACKS = ['arabic', 'chinese_simplified', 'russian', 'somali', 'vietnamese'];
     const { readShardIndex, readLangStemSubtree } = await import('./helpers/read_lang_pack.js');
     const dissectionShard = 'p' + (readShardIndex()?.tools?.dissection || 1);
     const languageFiles = readdirSync('lang').filter((file) => file.endsWith('.js')).sort();
@@ -240,7 +242,19 @@ describe('dissection improvement contracts', { timeout: 60000 }, () => {
       const sourceBytes = readFileSync(shardRel);
       const publicBytes = readFileSync('desktop/web-app/public/' + shardRel);
       expect(publicBytes.equals(sourceBytes), shardRel + ' mirror').toBe(true);
-      expect(readLangStemSubtree(slug, 'dissection'), languageFile).toMatchObject(expectedDescriptions);
+      const dissection = readLangStemSubtree(slug, 'dissection');
+      // 674ad195a5 translated these three descriptions in five packs; every other pack still
+      // carries the corrected English. Translated packs must not fall back to (any) English copy.
+      if (TRANSLATED_DISSECTION_PACKS.includes(slug)) {
+        for (const [key, english] of Object.entries(expectedDescriptions)) {
+          expect(typeof dissection[key], slug + ' ' + key).toBe('string');
+          expect(dissection[key].trim().length, slug + ' ' + key).toBeGreaterThan(20);
+          expect(dissection[key], slug + ' ' + key).not.toBe(english);
+          for (const retiredClaim of retiredClaims) expect(dissection[key], slug + ' ' + key).not.toContain(retiredClaim);
+        }
+      } else {
+        expect(dissection, languageFile).toMatchObject(expectedDescriptions);
+      }
     }
     // Measured 2026-09-04 on an idle machine: this test reads ~1GB (63 language packs at a 7.3MB
     // median, each in two copies, plus the 6.9MB catalog) and needs ~110s of I/O. The old 60s

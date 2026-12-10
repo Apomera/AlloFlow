@@ -20241,10 +20241,10 @@
       "cognitiveProcess": "apply",
       "prompt": "An Azure Functions Consumption Plan includes 1,000,000 free executions and 400,000 free GB-seconds per month. If an event-driven billing function runs 600,000 times per month at 0.5 GB memory for 0.4 seconds per invocation, what is its monthly GB-second usage?",
       "choices": [
-        "120,000 GB-seconds (staying completely inside the 400,000 GB-s free grant)",
-        "240,000 GB-seconds (forgetting to multiply by 0.5 GB memory allocation)",
-        "600,000 GB-seconds (exceeding the monthly free grant by 200,000 GB-s)",
-        "300,000 GB-seconds (forgetting to multiply by 0.4 second duration)"
+        "120,000 GB-seconds",
+        "240,000 GB-seconds",
+        "600,000 GB-seconds",
+        "300,000 GB-seconds"
       ],
       "answerIndex": 0,
       "rationale": "GB-seconds = Invocations × Memory (GB) × Duration (s) = 600,000 × 0.5 × 0.4 = 120,000 GB-seconds. Because both 600,000 executions (< 1M) and 120,000 GB-s (< 400k) stay inside the monthly free grant, execution compute cost is $0.",
@@ -20496,10 +20496,10 @@
       "cognitiveProcess": "analyze",
       "prompt": "A seasonal tax-filing app needs 2 VMs for 10 quiet months and 22 VMs for 2 peak months (12 months total). Compared with buying 22 physical on-premises servers year-round (264 server-months), how many VM-months does elastic Azure consumption consume?",
       "choices": [
-        "64 VM-months (75.8% less provisioned capacity than 264 static server-months)",
-        "264 VM-months (requiring peak 22 VMs to stay provisioned all 12 months)",
-        "44 VM-months (counting only the 2 peak months and ignoring 10 baseline months)",
-        "144 VM-months (averaging 12 VMs across every month of the year)"
+        "64 VM-months",
+        "264 VM-months",
+        "44 VM-months",
+        "144 VM-months"
       ],
       "answerIndex": 0,
       "rationale": "Elastic Azure usage = (2 VMs × 10 months) + (22 VMs × 2 months) = 20 + 44 = 64 VM-months. Compared with 22 × 12 = 264 static server-months, consumption elasticity eliminates 200 idle server-months (75.76% reduction).",
@@ -25766,10 +25766,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A genomics research lab runs interruptible batch protein-folding jobs on 10 Azure Spot VMs at a 90% discount off the $0.60/hour Pay-As-You-Go rate for 50 hours. What is the total compute bill vs. Pay-As-You-Go?",
       "choices": [
-        "$30.00 total on Spot VMs (vs. $300.00 Pay-As-You-Go — saving $270.00)",
-        "$270.00 total on Spot VMs (vs. $300.00 Pay-As-You-Go — saving $30.00)",
-        "$60.00 total on Spot VMs (applying an 80% discount instead of 90%)",
-        "$0.00 total on Spot VMs (unused Azure capacity is always 100% free)"
+        "$30.00 total on Spot VMs",
+        "$270.00 total on Spot VMs",
+        "$60.00 total on Spot VMs",
+        "$0.00 total on Spot VMs"
       ],
       "answerIndex": 0,
       "rationale": "At 90% off $0.60/hr, each Spot VM costs $0.06/hr. Across 10 VMs × 50 hours = 500 VM-hours: Spot costs 500 × $0.06 = $30.00 vs. Pay-As-You-Go 500 × $0.60 = $300.00, saving $270.00 (accepting 30-second eviction risk).",
@@ -25851,10 +25851,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A web app uploads 400 GB of data INBOUND into Azure (ingress) and serves 600 GB OUTBOUND to the public internet (egress, where the first 100 GB/month is free and additional egress costs $0.087/GB). What is the monthly internet data-transfer charge?",
       "choices": [
-        "$87.00/month (charging $0.087/GB on all 1,000 GB combined ingress + egress)",
-        "$52.20/month (forgetting the 100 GB monthly free internet egress allowance)",
-        "$34.80/month (billing 400 GB ingress while treating all egress as free)",
-        "$43.50/month ($0 ingress + 500 billable egress GB × $0.087/GB)"
+        "$87.00/month",
+        "$52.20/month",
+        "$34.80/month",
+        "$43.50/month"
       ],
       "answerIndex": 3,
       "rationale": "Data transfer INTO Azure datacenters (ingress) is free ($0 for 400 GB). Outbound internet egress gives 100 GB free per month, leaving 600 − 100 = 500 billable GB × $0.087/GB = $43.50/month.",
@@ -26106,10 +26106,10 @@
       "cognitiveProcess": "analyze",
       "prompt": "A startup compares a 1-year Reserved Instance (40% discount) vs. a 3-year Reserved Instance (62% discount) on a $1,000/month steady SQL workload. How much MORE does the 3-year RI save per year compared with the 1-year RI?",
       "choices": [
-        "$220 more saved per year (confusing monthly savings delta with annual delta)",
-        "$7,440 more saved per year (ignoring the 1-year RI's $4,800/yr savings)",
-        "$2,640 more saved per year ($7,440/yr vs. $4,800/yr annual savings)",
-        "$4,800 more saved per year (comparing 3-year spend against zero discount)"
+        "$220 more saved per year",
+        "$7,440 more saved per year",
+        "$2,640 more saved per year",
+        "$4,800 more saved per year"
       ],
       "answerIndex": 2,
       "rationale": "1-year RI saves 40% × $12,000/yr = $4,800/yr ($400/mo). 3-year RI saves 62% × $12,000/yr = $7,440/yr ($620/mo). The incremental annual savings of committing for 3 years over 1 year is $7,440 − $4,800 = $2,640/year ($220/month).",
@@ -27806,10 +27806,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Azure Advisor flags 8 oversized development VMs running under 5% CPU for 14 days and recommends rightsizing each from $240/month down to $90/month. What is the projected annual savings if the team applies all 8 Azure Advisor cost recommendations?",
       "choices": [
-        "$1,200 saved per year (confusing one month's fleet savings with a full year)",
-        "$8,640 saved per year (multiplying the new $90/month bill by 8 × 12)",
-        "$14,400 saved per year ($150/month × 8 VMs × 12 months)",
-        "$23,040 saved per year (assuming rightsizing eliminates 100% of VM spend)"
+        "$1,200 saved per year",
+        "$8,640 saved per year",
+        "$14,400 saved per year",
+        "$23,040 saved per year"
       ],
       "answerIndex": 2,
       "rationale": "Each rightsized VM saves $240 − $90 = $150/month. Across 8 VMs, monthly savings equal 8 × $150 = $1,200/month, totaling $1,200 × 12 = $14,400 saved annually.",

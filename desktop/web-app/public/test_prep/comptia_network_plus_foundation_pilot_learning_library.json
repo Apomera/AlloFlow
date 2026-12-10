@@ -10756,7 +10756,29 @@
         "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "modified eui-64"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "netplus-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "netplus-ch-01",
+            "chapterTitle": "Domain 1 (1.0): Networking Concepts",
+            "domainId": "n10-networking-concepts",
+            "domain": "1.0 Networking Concepts",
+            "sectionId": "netplus-ch-01-section-03",
+            "sectionHeading": "IPv4 VLSM Subnetting, Supernetting, and IPv6 Addressing",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "netplus-gloss-05",
@@ -10854,7 +10876,29 @@
         "https://www.rfc-editor.org/rfc/rfc1918"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "stp root bridge"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "netplus-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "netplus-ch-02",
+            "chapterTitle": "Domain 2 (2.0): Network Implementation",
+            "domainId": "n10-network-implementation",
+            "domain": "2.0 Network Implementation",
+            "sectionId": "netplus-ch-02-section-01",
+            "sectionHeading": "VLANs, 802.1Q Trunking, STP Root Election, and LACP",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "netplus-gloss-09",
@@ -10902,7 +10946,29 @@
         "https://www.rfc-editor.org/rfc/rfc1918"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "longest prefix match"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "netplus-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "netplus-ch-02",
+            "chapterTitle": "Domain 2 (2.0): Network Implementation",
+            "domainId": "n10-network-implementation",
+            "domain": "2.0 Network Implementation",
+            "sectionId": "netplus-ch-02-section-02",
+            "sectionHeading": "Dynamic Routing: OSPF, BGP, Administrative Distance, and Metrics",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "netplus-gloss-11",
@@ -10926,7 +10992,31 @@
         "https://www.rfc-editor.org/rfc/rfc1918"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "administrative distance (ad)",
+          "administrative distance",
+          "ad"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "netplus-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "netplus-ch-02",
+            "chapterTitle": "Domain 2 (2.0): Network Implementation",
+            "domainId": "n10-network-implementation",
+            "domain": "2.0 Network Implementation",
+            "sectionId": "netplus-ch-02-section-02",
+            "sectionHeading": "Dynamic Routing: OSPF, BGP, Administrative Distance, and Metrics",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "netplus-gloss-12",
@@ -10974,7 +11064,31 @@
         "https://www.rfc-editor.org/rfc/rfc1918"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "poe+ (802.3at) & poe++ (802.3bt)",
+          "poe+ (802.3at) & poe++",
+          "802.3bt"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "netplus-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "netplus-ch-02",
+            "chapterTitle": "Domain 2 (2.0): Network Implementation",
+            "domainId": "n10-network-implementation",
+            "domain": "2.0 Network Implementation",
+            "sectionId": "netplus-ch-02-section-04",
+            "sectionHeading": "Physical Topology, MDF/IDF Wiring, Patch Panels, and PoE",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "netplus-gloss-14",
@@ -10998,7 +11112,29 @@
         "https://www.rfc-editor.org/rfc/rfc791"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "snmpv3 authpriv"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "netplus-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "netplus-ch-03",
+            "chapterTitle": "Domain 3 (3.0): Network Operations",
+            "domainId": "n10-network-operations",
+            "domain": "3.0 Network Operations",
+            "sectionId": "netplus-ch-03-section-01",
+            "sectionHeading": "Monitoring and Telemetry: SNMPv3, Syslog, NetFlow, and Baselines",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "netplus-gloss-15",
@@ -11022,7 +11158,31 @@
         "https://www.rfc-editor.org/rfc/rfc791"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "syslog severity levels (0-7)",
+          "syslog severity levels",
+          "0-7"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "netplus-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "netplus-ch-03",
+            "chapterTitle": "Domain 3 (3.0): Network Operations",
+            "domainId": "n10-network-operations",
+            "domain": "3.0 Network Operations",
+            "sectionId": "netplus-ch-03-section-01",
+            "sectionHeading": "Monitoring and Telemetry: SNMPv3, Syslog, NetFlow, and Baselines",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "netplus-gloss-16",
@@ -11070,7 +11230,29 @@
         "https://www.rfc-editor.org/rfc/rfc791"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ipam (ip address management)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "netplus-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "netplus-ch-03",
+            "chapterTitle": "Domain 3 (3.0): Network Operations",
+            "domainId": "n10-network-operations",
+            "domain": "3.0 Network Operations",
+            "sectionId": "netplus-ch-03-section-02",
+            "sectionHeading": "Network Diagrams, IPAM, Change Control, and Life-Cycle SOPs",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "netplus-gloss-18",
@@ -11190,7 +11372,31 @@
         "https://www.rfc-editor.org/rfc/rfc8200"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tacacs+ (tcp 49)",
+          "tacacs+",
+          "tcp 49"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "netplus-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "netplus-ch-04",
+            "chapterTitle": "Domain 4 (4.0): Network Security",
+            "domainId": "n10-network-security",
+            "domain": "4.0 Network Security",
+            "sectionId": "netplus-ch-04-section-01",
+            "sectionHeading": "Network Access Control (NAC), 802.1X, RADIUS, and TACACS+",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "netplus-gloss-23",
@@ -11214,7 +11420,29 @@
         "https://www.rfc-editor.org/rfc/rfc8200"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dhcp snooping"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "netplus-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "netplus-ch-04",
+            "chapterTitle": "Domain 4 (4.0): Network Security",
+            "domainId": "n10-network-security",
+            "domain": "4.0 Network Security",
+            "sectionId": "netplus-ch-04-section-02",
+            "sectionHeading": "Layer 2 Attacks and Defenses: ARP, VLAN Hopping, and DHCP Snooping",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "netplus-gloss-24",
@@ -11238,7 +11466,31 @@
         "https://www.rfc-editor.org/rfc/rfc8200"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dynamic arp inspection (dai)",
+          "dynamic arp inspection",
+          "dai"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "netplus-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "netplus-ch-04",
+            "chapterTitle": "Domain 4 (4.0): Network Security",
+            "domainId": "n10-network-security",
+            "domain": "4.0 Network Security",
+            "sectionId": "netplus-ch-04-section-02",
+            "sectionHeading": "Layer 2 Attacks and Defenses: ARP, VLAN Hopping, and DHCP Snooping",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "netplus-gloss-25",
@@ -11286,7 +11538,31 @@
         "https://www.rfc-editor.org/rfc/rfc8200"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "screened subnet (dmz)",
+          "screened subnet",
+          "dmz"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "netplus-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "netplus-ch-04",
+            "chapterTitle": "Domain 4 (4.0): Network Security",
+            "domainId": "n10-network-security",
+            "domain": "4.0 Network Security",
+            "sectionId": "netplus-ch-04-section-04",
+            "sectionHeading": "Zero Trust Microsegmentation, Screened Subnets, and Hardening",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "netplus-gloss-27",
@@ -11336,7 +11612,29 @@
         "https://www.rfc-editor.org/rfc/rfc8200"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "duplex mismatch"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "netplus-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "netplus-ch-05",
+            "chapterTitle": "Domain 5 (5.0): Network Troubleshooting",
+            "domainId": "n10-network-troubleshooting",
+            "domain": "5.0 Network Troubleshooting",
+            "sectionId": "netplus-ch-05-section-02",
+            "sectionHeading": "Physical Media, Fiber Loss Budget, Transceiver, and RF Faults",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "netplus-gloss-29",
@@ -14377,5 +14675,1413 @@
     "richLessonPrototypes": 5,
     "status": "foundation-prototype",
     "note": "All five N10-009 domain chapters ship with four navigable sections, engineering examples, traps, quick-scan matrices, retrieval prompts, and transfer moves; independent review remains pending."
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "netplus-diag-01",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "netplus-diag-01-placement"
+      ],
+      "legacySource": "test_prep/comptia_network_plus_foundation_pilot_learning_library.json#diagrams/netplus-diag-01",
+      "title": "OSI Encapsulation & Hop-by-Hop Header Rewrite Pipeline",
+      "caption": "Visualizes how Layer 4-7 payloads stay intact end-to-end while Layer 2 MAC frames are rewritten and Layer 3 TTL decrements at every router hop.",
+      "description": "Plain-text flow showing Host A (L7 Data -> L4 TCP Segment -> L3 IP Packet Src 10.1.1.10 Dst 10.2.2.20 TTL 64 -> L2 Frame Src MAC A Dst MAC R1) traversing Router 1 (TTL 63, new L2 Frame Src MAC R1 Dst MAC B) to Host B.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 760,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "760"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dbeafe",
+              "height": "90",
+              "rx": "8",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "150",
+              "x": "20",
+              "y": "55"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "95",
+              "y": "92"
+            },
+            "text": "Host A (10.1.1.10)"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e40af",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "95",
+              "y": "114"
+            },
+            "text": "TTL=64 | MAC A->R1"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "height": "90",
+              "rx": "8",
+              "stroke": "#0369a1",
+              "stroke-width": "2",
+              "width": "130",
+              "x": "215",
+              "y": "55"
+            }
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#0c4a6e",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "280",
+              "y": "92"
+            },
+            "text": "L2 Switch"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#075985",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "280",
+              "y": "114"
+            },
+            "text": "MAC unchanged"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "90",
+              "rx": "8",
+              "stroke": "#b45309",
+              "stroke-width": "2",
+              "width": "160",
+              "x": "390",
+              "y": "55"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "470",
+              "y": "92"
+            },
+            "text": "L3 Router 1"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "470",
+              "y": "114"
+            },
+            "text": "TTL=63 | New L2 MAC"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "90",
+              "rx": "8",
+              "stroke": "#15803d",
+              "stroke-width": "2",
+              "width": "145",
+              "x": "595",
+              "y": "55"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "667",
+              "y": "92"
+            },
+            "text": "Host B (10.2.2.20)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "667",
+              "y": "114"
+            },
+            "text": "IP intact | Port L4"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "path",
+            "attributes": {
+              "d": "M170 100 H215 M345 100 H390 M550 100 H595",
+              "stroke": "#334155",
+              "stroke-width": "2.5"
+            }
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Host A (10.1.1.10)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "TTL=64 | MAC A->R1"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0006",
+          "text": "L2 Switch"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0007",
+          "text": "MAC unchanged"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0009",
+          "text": "L3 Router 1"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0010",
+          "text": "TTL=63 | New L2 MAC"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0012",
+          "text": "Host B (10.2.2.20)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0013",
+          "text": "IP intact | Port L4"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "OSI Encapsulation & Hop-by-Hop Header Rewrite Pipeline",
+        "caption": "Visualizes how Layer 4-7 payloads stay intact end-to-end while Layer 2 MAC frames are rewritten and Layer 3 TTL decrements at every router hop.",
+        "description": "Plain-text flow showing Host A (L7 Data -> L4 TCP Segment -> L3 IP Packet Src 10.1.1.10 Dst 10.2.2.20 TTL 64 -> L2 Frame Src MAC A Dst MAC R1) traversing Router 1 (TTL 63, new L2 Frame Src MAC R1 Dst MAC B) to Host B.",
+        "orderedLabels": [
+          "Host A (10.1.1.10)",
+          "TTL=64 | MAC A->R1",
+          "L2 Switch",
+          "MAC unchanged",
+          "L3 Router 1",
+          "TTL=63 | New L2 MAC",
+          "Host B (10.2.2.20)",
+          "IP intact | Port L4"
+        ],
+        "orderedText": "Title: OSI Encapsulation & Hop-by-Hop Header Rewrite Pipeline\n\nCaption: Visualizes how Layer 4-7 payloads stay intact end-to-end while Layer 2 MAC frames are rewritten and Layer 3 TTL decrements at every router hop.\n\nDescription: Plain-text flow showing Host A (L7 Data -> L4 TCP Segment -> L3 IP Packet Src 10.1.1.10 Dst 10.2.2.20 TTL 64 -> L2 Frame Src MAC A Dst MAC R1) traversing Router 1 (TTL 63, new L2 Frame Src MAC R1 Dst MAC B) to Host B.\n\nDiagram labels in source reading order:\n1. Host A (10.1.1.10)\n2. TTL=64 | MAC A->R1\n3. L2 Switch\n4. MAC unchanged\n5. L3 Router 1\n6. TTL=63 | New L2 MAC\n7. Host B (10.2.2.20)\n8. IP intact | Port L4"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "160a88a1fcd2860f35d568dc5189927c16b7b56658a9b7d2c9d126bb3e185cb9",
+        "legacyMetadata": "f6b29ff97f8ed148fe7d967b22cd94c2fb53162f40bad9205548257a36fad9b5",
+        "nativeVector": "ed0a360c591d710a1c6b0e22e147a9d7776d4c01eae89ff97dad7f8f78fccaed",
+        "orderedLabels": "e63259ead3f26bb69627f3f53640392143b128c9ddb4fd8d2a8970e6fb8d6d19",
+        "completeTextAlternative": "8ce8820059ec7068bfd8a8f095c54a773f2e13538b8906836537422e350f91b2"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 14,
+        "projectedNodes": 14,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "netplus-diag-02",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "netplus-diag-02-placement"
+      ],
+      "legacySource": "test_prep/comptia_network_plus_foundation_pilot_learning_library.json#diagrams/netplus-diag-02",
+      "title": "Enterprise 802.1Q VLAN Trunking, STP Root & LACP Aggregation",
+      "caption": "Illustrates an STP Root Bridge core pair linked via 802.3ad LACP trunks carrying tagged VLANs 10/20/30 while blocking redundant loops cleanly.",
+      "description": "Plain-text diagram showing Core-1 (STP Root Priority 4096) and Core-2 (Secondary Priority 8192) linked by a 2x10G LACP channel, feeding Access switches over 802.1Q trunks with one STP Alternate Blocking uplink.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 760,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "760"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "65",
+              "rx": "8",
+              "stroke": "#15803d",
+              "stroke-width": "2",
+              "width": "200",
+              "x": "110",
+              "y": "25"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "210",
+              "y": "53"
+            },
+            "text": "Core-1 (STP Root)"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "210",
+              "y": "73"
+            },
+            "text": "Priority 4096 | LACP Active"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "height": "65",
+              "rx": "8",
+              "stroke": "#0369a1",
+              "stroke-width": "2",
+              "width": "200",
+              "x": "450",
+              "y": "25"
+            }
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#0c4a6e",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "550",
+              "y": "53"
+            },
+            "text": "Core-2 (Secondary)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#075985",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "550",
+              "y": "73"
+            },
+            "text": "Priority 8192 | LACP Active"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "65",
+              "rx": "8",
+              "stroke": "#b45309",
+              "stroke-width": "2",
+              "width": "220",
+              "x": "270",
+              "y": "135"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "162"
+            },
+            "text": "Access-1 (802.1Q Trunks)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "380",
+              "y": "182"
+            },
+            "text": "Left=Root(FWD) | Right=ALT(BLK)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "path",
+            "attributes": {
+              "d": "M310 57 H450",
+              "stroke": "#0f766e",
+              "stroke-width": "4"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "path",
+            "attributes": {
+              "d": "M210 90 L330 135",
+              "stroke": "#15803d",
+              "stroke-width": "2.5"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "path",
+            "attributes": {
+              "d": "M550 90 L430 135",
+              "stroke": "#dc2626",
+              "stroke-dasharray": "6,4",
+              "stroke-width": "2.5"
+            }
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Core-1 (STP Root)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Priority 4096 | LACP Active"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0006",
+          "text": "Core-2 (Secondary)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0007",
+          "text": "Priority 8192 | LACP Active"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0009",
+          "text": "Access-1 (802.1Q Trunks)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0010",
+          "text": "Left=Root(FWD) | Right=ALT(BLK)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Enterprise 802.1Q VLAN Trunking, STP Root & LACP Aggregation",
+        "caption": "Illustrates an STP Root Bridge core pair linked via 802.3ad LACP trunks carrying tagged VLANs 10/20/30 while blocking redundant loops cleanly.",
+        "description": "Plain-text diagram showing Core-1 (STP Root Priority 4096) and Core-2 (Secondary Priority 8192) linked by a 2x10G LACP channel, feeding Access switches over 802.1Q trunks with one STP Alternate Blocking uplink.",
+        "orderedLabels": [
+          "Core-1 (STP Root)",
+          "Priority 4096 | LACP Active",
+          "Core-2 (Secondary)",
+          "Priority 8192 | LACP Active",
+          "Access-1 (802.1Q Trunks)",
+          "Left=Root(FWD) | Right=ALT(BLK)"
+        ],
+        "orderedText": "Title: Enterprise 802.1Q VLAN Trunking, STP Root & LACP Aggregation\n\nCaption: Illustrates an STP Root Bridge core pair linked via 802.3ad LACP trunks carrying tagged VLANs 10/20/30 while blocking redundant loops cleanly.\n\nDescription: Plain-text diagram showing Core-1 (STP Root Priority 4096) and Core-2 (Secondary Priority 8192) linked by a 2x10G LACP channel, feeding Access switches over 802.1Q trunks with one STP Alternate Blocking uplink.\n\nDiagram labels in source reading order:\n1. Core-1 (STP Root)\n2. Priority 4096 | LACP Active\n3. Core-2 (Secondary)\n4. Priority 8192 | LACP Active\n5. Access-1 (802.1Q Trunks)\n6. Left=Root(FWD) | Right=ALT(BLK)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "5b0e1273a7d216d707f1d23970056439fd57fd8330b8279bd2f931c630af9cd2",
+        "legacyMetadata": "7a3578053eae790c36dc890903d5b4a89113f9a299a18f10c2e440b372926e58",
+        "nativeVector": "5e1d1a817d680fc81a8c3a6479f8fa4403267d59f64a43c3f6b16577a7d2e49e",
+        "orderedLabels": "d39f6519575f4a8dc035a19fec644aab8327d5fa4a19ca97686d3202b73172c6",
+        "completeTextAlternative": "c2587f7fa1c4f3b1055a5417001a7dabad4c80879ef6951fc8fc462dcbf18ba8"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 13,
+        "projectedNodes": 13,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "netplus-diag-03",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "netplus-diag-03-placement"
+      ],
+      "legacySource": "test_prep/comptia_network_plus_foundation_pilot_learning_library.json#diagrams/netplus-diag-03",
+      "title": "FHRP (VRRP) Gateway Redundancy & DHCP Relay Architecture",
+      "caption": "Shows two VRRP routers sharing Virtual IP 10.20.1.1 with DHCP relay forwarding client DORA broadcasts to a central server.",
+      "description": "Plain-text diagram showing Client VLAN 20 targeting VRRP Virtual IP 10.20.1.1 backed by Router A (Master Priority 150) and Router B (Backup Priority 100), relaying DHCP Discover unicast to Central DHCP/DNS 10.1.50.10.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 760,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "760"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dbeafe",
+              "height": "75",
+              "rx": "8",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "160",
+              "x": "30",
+              "y": "75"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "110",
+              "y": "108"
+            },
+            "text": "Client VLAN 20"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e40af",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "110",
+              "y": "128"
+            },
+            "text": "GW: 10.20.1.1 (VIP)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "65",
+              "rx": "8",
+              "stroke": "#15803d",
+              "stroke-width": "2",
+              "width": "190",
+              "x": "260",
+              "y": "25"
+            }
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "355",
+              "y": "53"
+            },
+            "text": "Router A (VRRP Master)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "355",
+              "y": "73"
+            },
+            "text": "Priority 150 | ip helper"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f1f5f9",
+              "height": "65",
+              "rx": "8",
+              "stroke": "#475569",
+              "stroke-width": "2",
+              "width": "190",
+              "x": "260",
+              "y": "130"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "355",
+              "y": "158"
+            },
+            "text": "Router B (VRRP Backup)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#334155",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "355",
+              "y": "178"
+            },
+            "text": "Priority 100 | Standby"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "75",
+              "rx": "8",
+              "stroke": "#b45309",
+              "stroke-width": "2",
+              "width": "200",
+              "x": "530",
+              "y": "75"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "630",
+              "y": "108"
+            },
+            "text": "DHCP / DNS / NTP"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "630",
+              "y": "128"
+            },
+            "text": "10.1.50.10 (Unicast Relay)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "path",
+            "attributes": {
+              "d": "M190 112 L260 57 M190 112 L260 162 M450 57 L530 112 M450 162 L530 112",
+              "stroke": "#334155",
+              "stroke-width": "2"
+            }
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Client VLAN 20"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "GW: 10.20.1.1 (VIP)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0006",
+          "text": "Router A (VRRP Master)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0007",
+          "text": "Priority 150 | ip helper"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0009",
+          "text": "Router B (VRRP Backup)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0010",
+          "text": "Priority 100 | Standby"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0012",
+          "text": "DHCP / DNS / NTP"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0013",
+          "text": "10.1.50.10 (Unicast Relay)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "FHRP (VRRP) Gateway Redundancy & DHCP Relay Architecture",
+        "caption": "Shows two VRRP routers sharing Virtual IP 10.20.1.1 with DHCP relay forwarding client DORA broadcasts to a central server.",
+        "description": "Plain-text diagram showing Client VLAN 20 targeting VRRP Virtual IP 10.20.1.1 backed by Router A (Master Priority 150) and Router B (Backup Priority 100), relaying DHCP Discover unicast to Central DHCP/DNS 10.1.50.10.",
+        "orderedLabels": [
+          "Client VLAN 20",
+          "GW: 10.20.1.1 (VIP)",
+          "Router A (VRRP Master)",
+          "Priority 150 | ip helper",
+          "Router B (VRRP Backup)",
+          "Priority 100 | Standby",
+          "DHCP / DNS / NTP",
+          "10.1.50.10 (Unicast Relay)"
+        ],
+        "orderedText": "Title: FHRP (VRRP) Gateway Redundancy & DHCP Relay Architecture\n\nCaption: Shows two VRRP routers sharing Virtual IP 10.20.1.1 with DHCP relay forwarding client DORA broadcasts to a central server.\n\nDescription: Plain-text diagram showing Client VLAN 20 targeting VRRP Virtual IP 10.20.1.1 backed by Router A (Master Priority 150) and Router B (Backup Priority 100), relaying DHCP Discover unicast to Central DHCP/DNS 10.1.50.10.\n\nDiagram labels in source reading order:\n1. Client VLAN 20\n2. GW: 10.20.1.1 (VIP)\n3. Router A (VRRP Master)\n4. Priority 150 | ip helper\n5. Router B (VRRP Backup)\n6. Priority 100 | Standby\n7. DHCP / DNS / NTP\n8. 10.1.50.10 (Unicast Relay)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "9b5055be94f25b4981ffb6b763b3b173d20ecd4ae9917e0b228bf5efb22e0565",
+        "legacyMetadata": "6f2a99e9c7eed62a0af130fc567cc7d0e989ea21ebc4eb5977307d53736327d8",
+        "nativeVector": "d9b874dbb1b342299df1dda599349630810380a2c400d4b11c9f99c7176146c9",
+        "orderedLabels": "463062fded2c015348c899bdcf74ca89d5e03c3cb061714bdc57eeed5d0bbbc0",
+        "completeTextAlternative": "49fb40874f8095fd41875707f186a61572e248bd31505fd636afc5e3844e5e71"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 14,
+        "projectedNodes": 14,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "netplus-diag-04",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "netplus-diag-04-placement"
+      ],
+      "legacySource": "test_prep/comptia_network_plus_foundation_pilot_learning_library.json#diagrams/netplus-diag-04",
+      "title": "Layered Network Security: 802.1X NAC, DAI & Screened Subnet",
+      "caption": "Combines Layer 2 switch defenses (802.1X, DHCP Snooping, DAI) with a three-zone perimeter firewall isolating the DMZ from internal servers.",
+      "description": "Plain-text flow showing Internet -> Stateful Firewall -> Screened Subnet (DMZ Web/Proxy) and Internal LAN protected by 802.1X Authenticator Switch, RADIUS Auth Server, DHCP Snooping, and DAI.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 760,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "760"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fee2e2",
+              "height": "70",
+              "rx": "8",
+              "stroke": "#b91c1c",
+              "stroke-width": "2",
+              "width": "120",
+              "x": "20",
+              "y": "75"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "80",
+              "y": "114"
+            },
+            "text": "Internet"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "70",
+              "rx": "8",
+              "stroke": "#b45309",
+              "stroke-width": "2",
+              "width": "140",
+              "x": "180",
+              "y": "75"
+            }
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "250",
+              "y": "105"
+            },
+            "text": "Stateful NGFW"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "250",
+              "y": "125"
+            },
+            "text": "Top-Down ACLs"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ffedd5",
+              "height": "65",
+              "rx": "8",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "160",
+              "x": "360",
+              "y": "20"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "440",
+              "y": "48"
+            },
+            "text": "Screened DMZ"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "440",
+              "y": "68"
+            },
+            "text": "Public Web / Proxy"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "65",
+              "rx": "8",
+              "stroke": "#15803d",
+              "stroke-width": "2",
+              "width": "160",
+              "x": "360",
+              "y": "135"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "440",
+              "y": "163"
+            },
+            "text": "802.1X Switch"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "440",
+              "y": "183"
+            },
+            "text": "Snooping + DAI"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dbeafe",
+              "height": "65",
+              "rx": "8",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "165",
+              "x": "570",
+              "y": "135"
+            }
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "652",
+              "y": "163"
+            },
+            "text": "RADIUS / NAC"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e40af",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "652",
+              "y": "183"
+            },
+            "text": "EAP-TLS AuthZ"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "path",
+            "attributes": {
+              "d": "M140 110 H180 M320 95 L360 52 M320 125 L360 167 M520 167 H570",
+              "stroke": "#334155",
+              "stroke-width": "2"
+            }
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Internet"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0005",
+          "text": "Stateful NGFW"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0006",
+          "text": "Top-Down ACLs"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0008",
+          "text": "Screened DMZ"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0009",
+          "text": "Public Web / Proxy"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0011",
+          "text": "802.1X Switch"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0012",
+          "text": "Snooping + DAI"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0014",
+          "text": "RADIUS / NAC"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0015",
+          "text": "EAP-TLS AuthZ"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Layered Network Security: 802.1X NAC, DAI & Screened Subnet",
+        "caption": "Combines Layer 2 switch defenses (802.1X, DHCP Snooping, DAI) with a three-zone perimeter firewall isolating the DMZ from internal servers.",
+        "description": "Plain-text flow showing Internet -> Stateful Firewall -> Screened Subnet (DMZ Web/Proxy) and Internal LAN protected by 802.1X Authenticator Switch, RADIUS Auth Server, DHCP Snooping, and DAI.",
+        "orderedLabels": [
+          "Internet",
+          "Stateful NGFW",
+          "Top-Down ACLs",
+          "Screened DMZ",
+          "Public Web / Proxy",
+          "802.1X Switch",
+          "Snooping + DAI",
+          "RADIUS / NAC",
+          "EAP-TLS AuthZ"
+        ],
+        "orderedText": "Title: Layered Network Security: 802.1X NAC, DAI & Screened Subnet\n\nCaption: Combines Layer 2 switch defenses (802.1X, DHCP Snooping, DAI) with a three-zone perimeter firewall isolating the DMZ from internal servers.\n\nDescription: Plain-text flow showing Internet -> Stateful Firewall -> Screened Subnet (DMZ Web/Proxy) and Internal LAN protected by 802.1X Authenticator Switch, RADIUS Auth Server, DHCP Snooping, and DAI.\n\nDiagram labels in source reading order:\n1. Internet\n2. Stateful NGFW\n3. Top-Down ACLs\n4. Screened DMZ\n5. Public Web / Proxy\n6. 802.1X Switch\n7. Snooping + DAI\n8. RADIUS / NAC\n9. EAP-TLS AuthZ"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "ef2d8f26a58591b56452f8551eda4412839e7b246c8f0f05fc8c40f0f70a7b3f",
+        "legacyMetadata": "a747f5314a279f6b13fd6a21164d0cbc442f97b77c17220ba3fab66e3618b339",
+        "nativeVector": "3f86622723a8787bfe95586cb60d2bacda06f7a230b57ad6f44c8b9b5b4a2605",
+        "orderedLabels": "2155f9e2877a27a6c7c8d3fcbeb4aa854e09096dba19b3bd3f58f8a802df8b2a",
+        "completeTextAlternative": "81f61dd54920524073bacad325f1e30a7495905ebe1b922846719e57ec49257a"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "netplus-diag-05",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "netplus-diag-05-placement"
+      ],
+      "legacySource": "test_prep/comptia_network_plus_foundation_pilot_learning_library.json#diagrams/netplus-diag-05",
+      "title": "Divide-and-Conquer CLI Network Triage Decision Tree",
+      "caption": "Maps rapid Layer 3 entry diagnostics (ping gateway -> ping external IP -> dig hostname -> mtr/MTU check) to pinpoint root cause in seconds.",
+      "description": "Plain-text decision tree starting at ping default gateway: if FAIL check L1/L2 (cabling, VLAN, DHCP/APIPA); if PASS ping external IP (if FAIL check routing/NAT/ACL); if PASS run dig (if FAIL fix DNS); if large transfers stall check MTU/MSS.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 760,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "760"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dbeafe",
+              "height": "70",
+              "rx": "8",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "150",
+              "x": "20",
+              "y": "75"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "95",
+              "y": "105"
+            },
+            "text": "1. ping Gateway"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e40af",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "95",
+              "y": "125"
+            },
+            "text": "FAIL -> L1/L2/DHCP"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "height": "70",
+              "rx": "8",
+              "stroke": "#0369a1",
+              "stroke-width": "2",
+              "width": "150",
+              "x": "210",
+              "y": "75"
+            }
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#0c4a6e",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "285",
+              "y": "105"
+            },
+            "text": "2. ping Remote IP"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#075985",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "285",
+              "y": "125"
+            },
+            "text": "FAIL -> Route/NAT/ACL"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "70",
+              "rx": "8",
+              "stroke": "#b45309",
+              "stroke-width": "2",
+              "width": "150",
+              "x": "400",
+              "y": "75"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "475",
+              "y": "105"
+            },
+            "text": "3. dig Hostname"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "475",
+              "y": "125"
+            },
+            "text": "FAIL -> DNS / Port 53"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "70",
+              "rx": "8",
+              "stroke": "#15803d",
+              "stroke-width": "2",
+              "width": "150",
+              "x": "590",
+              "y": "75"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "665",
+              "y": "105"
+            },
+            "text": "4. mtr / DF-MTU"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "665",
+              "y": "125"
+            },
+            "text": "Stall -> MTU / MSS"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "path",
+            "attributes": {
+              "d": "M170 110 H210 M360 110 H400 M550 110 H590",
+              "stroke": "#334155",
+              "stroke-width": "2.5"
+            }
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "1. ping Gateway"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "FAIL -> L1/L2/DHCP"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0006",
+          "text": "2. ping Remote IP"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0007",
+          "text": "FAIL -> Route/NAT/ACL"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0009",
+          "text": "3. dig Hostname"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0010",
+          "text": "FAIL -> DNS / Port 53"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0012",
+          "text": "4. mtr / DF-MTU"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0013",
+          "text": "Stall -> MTU / MSS"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Divide-and-Conquer CLI Network Triage Decision Tree",
+        "caption": "Maps rapid Layer 3 entry diagnostics (ping gateway -> ping external IP -> dig hostname -> mtr/MTU check) to pinpoint root cause in seconds.",
+        "description": "Plain-text decision tree starting at ping default gateway: if FAIL check L1/L2 (cabling, VLAN, DHCP/APIPA); if PASS ping external IP (if FAIL check routing/NAT/ACL); if PASS run dig (if FAIL fix DNS); if large transfers stall check MTU/MSS.",
+        "orderedLabels": [
+          "1. ping Gateway",
+          "FAIL -> L1/L2/DHCP",
+          "2. ping Remote IP",
+          "FAIL -> Route/NAT/ACL",
+          "3. dig Hostname",
+          "FAIL -> DNS / Port 53",
+          "4. mtr / DF-MTU",
+          "Stall -> MTU / MSS"
+        ],
+        "orderedText": "Title: Divide-and-Conquer CLI Network Triage Decision Tree\n\nCaption: Maps rapid Layer 3 entry diagnostics (ping gateway -> ping external IP -> dig hostname -> mtr/MTU check) to pinpoint root cause in seconds.\n\nDescription: Plain-text decision tree starting at ping default gateway: if FAIL check L1/L2 (cabling, VLAN, DHCP/APIPA); if PASS ping external IP (if FAIL check routing/NAT/ACL); if PASS run dig (if FAIL fix DNS); if large transfers stall check MTU/MSS.\n\nDiagram labels in source reading order:\n1. 1. ping Gateway\n2. FAIL -> L1/L2/DHCP\n3. 2. ping Remote IP\n4. FAIL -> Route/NAT/ACL\n5. 3. dig Hostname\n6. FAIL -> DNS / Port 53\n7. 4. mtr / DF-MTU\n8. Stall -> MTU / MSS"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "06fc765d3a68a8e36468a722168c7e0ea37602f69f7b3a2a1d59b9b6f6e33221",
+        "legacyMetadata": "462aca05cadb2675ec4584cff91df7f60971b1c15236e720ad951970defc96d1",
+        "nativeVector": "655927354b6e56507baf6283089b77b5a66582deb5aa8c44a8db1547979756ee",
+        "orderedLabels": "a1067e1a9e7f1dadb18c226345341f7ec2bfda5004c130a7b5d401a99277376d",
+        "completeTextAlternative": "9615c4fe8853e032b0d5dd0faa10c43bd31e011406ec44fbc9df4cc5e265ee2c"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 14,
+        "projectedNodes": 14,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

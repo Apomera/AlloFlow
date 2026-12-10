@@ -89,7 +89,8 @@ describe('Test Prep hands-free source QA', () => {
   });
 
   it('discloses provider boundaries, PII risk, and fail-safe command confidence behavior', () => {
-    expect(source).toContain('<strong>Hands-free privacy:</strong>');
+    // 7a763f7390 wrapped the label in _alloE2T.
+    expect(source).toContain('<strong>{_alloE2T("test_prep.ui.hands_free_privacy", "Hands-free privacy:")}</strong>');
     expect(source).toContain('Recognition follows the global Voice Input setting.');
     expect(source).toContain('On-device Whisper keeps audio on this device');
     expect(source).toContain('a browser speech service may use its provider');
@@ -119,8 +120,9 @@ describe('Test Prep hands-free source QA', () => {
     const saveDataGuard = source.indexOf('connection.saveData', prewarmStart);
     const constrainedNetworkGuard = source.indexOf("/^(?:slow-)?2g$/i.test(String(connection.effectiveType || ''))", prewarmStart);
     const prewarmLoop = source.indexOf('for (let offset = 1; offset <= 3; offset += 1)', prewarmStart);
-    const itemLookup = source.indexOf('const item = activePack.items[questionIndex + offset]', prewarmLoop);
-    const compatibilityGuard = source.indexOf('testPrepHandsFreeCompatibility(activePack, item).allowed', itemLookup);
+    // 1f75aef80a checks compatibility on the raw item before presenting it.
+    const itemLookup = source.indexOf('const rawItem = activePack.items[questionIndex + offset]', prewarmLoop);
+    const compatibilityGuard = source.indexOf('testPrepHandsFreeCompatibility(activePack, rawItem).allowed', itemLookup);
     const synthesisCall = source.indexOf('Promise.resolve(callTTS(text', compatibilityGuard);
     expect(prewarmStart).toBeGreaterThanOrEqual(0);
     expect(hiddenGuard).toBeGreaterThan(prewarmStart);

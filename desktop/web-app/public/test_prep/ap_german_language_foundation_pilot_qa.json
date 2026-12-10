@@ -130,6 +130,128 @@
     }
   ],
   "findings": [],
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "ap-german-language-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "",
+    "itemCount": 300,
+    "units": {
+      "declaredCount": 6,
+      "representedCount": 6,
+      "missing": [],
+      "itemsPerUnit": {
+        "ap-de-u1": 50,
+        "ap-de-u2": 50,
+        "ap-de-u3": 50,
+        "ap-de-u4": 50,
+        "ap-de-u5": 50,
+        "ap-de-u6": 50
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 36,
+      "representedCount": 36,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 36,
+      "minItemsPerDeclaredTopic": 8,
+      "medianItemsPerDeclaredTopic": 8,
+      "itemsPerTopic": {
+        "1.1": 8,
+        "1.2": 8,
+        "1.3": 8,
+        "1.4": 8,
+        "1.5": 9,
+        "1.6": 9,
+        "2.1": 8,
+        "2.2": 8,
+        "2.3": 8,
+        "2.4": 8,
+        "2.5": 9,
+        "2.6": 9,
+        "3.1": 8,
+        "3.2": 8,
+        "3.3": 8,
+        "3.4": 8,
+        "3.5": 9,
+        "3.6": 9,
+        "4.1": 8,
+        "4.2": 8,
+        "4.3": 8,
+        "4.4": 9,
+        "4.5": 8,
+        "4.6": 9,
+        "5.1": 8,
+        "5.2": 8,
+        "5.3": 8,
+        "5.4": 9,
+        "5.5": 9,
+        "5.6": 8,
+        "6.1": 8,
+        "6.2": 8,
+        "6.3": 8,
+        "6.4": 9,
+        "6.5": 9,
+        "6.6": 8
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 300,
+      "counts": {
+        "0": 75,
+        "1": 75,
+        "2": 75,
+        "3": 75
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 300,
+      "keyCycleSharePercent": 15.1,
+      "keyLongestSharePercent": 37.7,
+      "keyLongerByQuarterSharePercent": 0,
+      "distractorRationaleCount": 900,
+      "distinctDistractorRationaleCount": 900,
+      "repeatedDistractorRationaleSharePercent": 0.1,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 6,
+      "sections": 24,
+      "knowledgeChecks": 24,
+      "flashcards": 24,
+      "memoryAids": 6,
+      "diagrams": 6,
+      "diagramPlacements": 6,
+      "glossaryTerms": 30,
+      "constructedResponseWorkshops": 4,
+      "topicDiagnosticRoutes": 24,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 10,
+      "spacedReviewPlans": 6,
+      "sourceCatalog": 6
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 6,
+      "sectionCount": 24,
+      "sectionsPerChapter": 4
+    },
+    "crossReferences": {
+      "checked": 1059,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
   "deploymentParity": [
     {
       "asset": "pack",
@@ -142,8 +264,8 @@
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "59a6b689b4b22fe5d4233cde28dcfde80149b15fcb2ea5d207f60034d6eec234",
-      "deploySha256": "59a6b689b4b22fe5d4233cde28dcfde80149b15fcb2ea5d207f60034d6eec234"
+      "sourceSha256": "066f1f5c8dc9d2eebaaea0e9cfb91532cdc978aae8f49027692bed2f21d283c4",
+      "deploySha256": "066f1f5c8dc9d2eebaaea0e9cfb91532cdc978aae8f49027692bed2f21d283c4"
     }
   ],
   "assets": {
@@ -154,8 +276,8 @@
     },
     "library": {
       "path": "test_prep/ap_german_language_foundation_pilot_learning_library.json",
-      "sha256": "59a6b689b4b22fe5d4233cde28dcfde80149b15fcb2ea5d207f60034d6eec234",
-      "bytes": 508329
+      "sha256": "066f1f5c8dc9d2eebaaea0e9cfb91532cdc978aae8f49027692bed2f21d283c4",
+      "bytes": 537037
     }
   }
 }

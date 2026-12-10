@@ -2,7 +2,10 @@
                 Analyze the following text about "The Moon".
                 Source Text:
                 "The Moon orbits Earth about once every 27 days. Its gravity pulls on the oceans and creates tides. Long ago, people used the phases of the Moon to keep track of time and to plan planting and harvests....",
-                Task: Identify 3 specific historical figures, experts, or fictional archetypes (e.g., 'A Union Soldier', 'Marie Curie', 'A Red Blood Cell') relevant to this content that a 5th Grade student could interview to learn more.
+                Task: Identify 6 specific historical figures, experts, or fictional archetypes (e.g., 'A Union Soldier', 'Marie Curie', 'A Red Blood Cell') relevant to this content that a 5th Grade student could interview to learn more.
+                
+                
+                
                 
                 
                 Return ONLY a JSON array of objects with this exact structure:

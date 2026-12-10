@@ -270,7 +270,7 @@
   },
   "inputs": {
     "packSha256": "50f17a17b286e358072d0c428e469973d32b2a3762ecf8bd3a3b11bdda4de505",
-    "learningLibrarySha256": "b58d0c9e6ea482e15e38f05aa74946f23e150009bc10a299806c03bef8c067d5",
+    "learningLibrarySha256": "01cf23da0cd72dd2b39ca7d586084a4f1c8b948932ea431632f2e7332ee2af90",
     "officialBlueprintUrl": "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
     "officialOverviewUrl": "https://satsuite.collegeboard.org/sat/whats-on-the-test"
   },
@@ -286,8 +286,8 @@
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "b58d0c9e6ea482e15e38f05aa74946f23e150009bc10a299806c03bef8c067d5",
-      "deploySha256": "b58d0c9e6ea482e15e38f05aa74946f23e150009bc10a299806c03bef8c067d5"
+      "sourceSha256": "01cf23da0cd72dd2b39ca7d586084a4f1c8b948932ea431632f2e7332ee2af90",
+      "deploySha256": "01cf23da0cd72dd2b39ca7d586084a4f1c8b948932ea431632f2e7332ee2af90"
     }
   ],
   "releaseBlockers": [

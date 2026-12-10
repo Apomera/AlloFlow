@@ -11824,17 +11824,20 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "next"
+            "label": "next",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "verify"
+            "label": "verify",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "confirm"
+            "label": "confirm",
+            "id": "e3"
           }
         ]
       },
@@ -11846,7 +11849,15 @@
           "2. Pick the Anchor Blank: Start with whichever blank has the clearest semantic definition or contrast signal, not always Blank (i).",
           "3. Predict Plain Charge: Supply a simple English target word and polarity (+/-/0), checking for double negators.",
           "4. Audit Global Cohesion: Match choices to predictions and re-read the completed paragraph for register and logical fit."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-step sequence for solving single-, double-, and triple-blank GRE Text Completion items cleanly.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://www.ets.org/gre/test-takers/general-test/prepare/content.html",
@@ -11895,17 +11906,20 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "next"
+            "label": "next",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "verify"
+            "label": "verify",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "confirm"
+            "label": "confirm",
+            "id": "e3"
           }
         ]
       },
@@ -11917,7 +11931,15 @@
           "2. Predict Exact Meaning: State the precise trait and intensity required without forcing dictionary synonyms first.",
           "3. Test Semantic Axes: Reject words that share polarity (both negative) but describe unrelated traits or motives.",
           "4. Confirm Equivalent Claims: Verify that substituting the matched meanings produces identical overall sentence logic."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Decision path for selecting equivalent meanings while filtering out near-synonyms and tone traps.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://www.ets.org/gre/test-takers/general-test/prepare/content.html",
@@ -11966,17 +11988,20 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "next"
+            "label": "next",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "verify"
+            "label": "verify",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "confirm"
+            "label": "confirm",
+            "id": "e3"
           }
         ]
       },
@@ -11988,7 +12013,15 @@
           "2. Classify Question Task: Distinguish primary purpose, sentence function, strict inference, or assumption/strengthen/weaken.",
           "3. Anchor to Exact Text: Re-read the neighboring sentence for function items or isolate P -> C gap for argument items.",
           "4. Filter Scope & Extremes: Eliminate outside leaps, reversed causes, and exaggerated emotional or absolute language."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Structured workflow for passage architecture, line-anchored verification, and critical-reasoning gaps.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://www.ets.org/gre/test-takers/general-test/prepare/content.html",
@@ -12037,17 +12070,20 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "next"
+            "label": "next",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "verify"
+            "label": "verify",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "confirm"
+            "label": "confirm",
+            "id": "e3"
           }
         ]
       },
@@ -12059,7 +12095,15 @@
           "2. Apply Canonical Model: Use prime exponents for divisors, (1 +/- r) for percents, and 1/a + 1/b for combined work.",
           "3. Guard Sign & Domain: Reverse inequalities for negatives, keep sqrt(x^2) = |x|, and retain both +/- roots of x^2 = k.",
           "4. Confirm Target Output: Verify whether the prompt asks for x, a composite expression (x - y), or a percent change."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Selecting prime factoring, multiplicative percents, rate addition, or algebraic identities efficiently.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://www.ets.org/gre/test-takers/general-test/prepare/content.html",
@@ -12108,17 +12152,20 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "next"
+            "label": "next",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "verify"
+            "label": "verify",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "confirm"
+            "label": "confirm",
+            "id": "e3"
           }
         ]
       },
@@ -12130,7 +12177,15 @@
           "2. Deploy Core Invariants: Apply triangle inequality, 30-60-90/45-45-90 ratios, central-angle fractions, and k^2/k^3 scaling.",
           "3. Radius & Sign Audit: Halve diameters immediately and verify negative-reciprocal slopes (m1 * m2 = -1) in coordinates.",
           "4. Sanity-Check Bounds: Confirm hypotenuse > leg, sector < full circle, and quadrant signs match reflection rules."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Ordered checklist for GRE geometry invariants, circles, 3D scaling, and coordinate formulas.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://www.ets.org/gre/test-takers/general-test/prepare/content.html",
@@ -12179,17 +12234,20 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "next"
+            "label": "next",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "verify"
+            "label": "verify",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "confirm"
+            "label": "confirm",
+            "id": "e3"
           }
         ]
       },
@@ -12201,7 +12259,15 @@
           "2. Simplify Algebraically: Apply identical reversible operations to QC columns or compute 1 - P(none) for \"at least one.\"",
           "3. Run ZONEF Stress Test: Test Zero, One, Negatives, Extremes, and Fractions (0 < x < 1) to try to flip a QC ordering.",
           "4. Lock Proof or CBD: Commit to A/B/C only when algebra proves invariance; choose D as soon as two valid cases disagree."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Pipeline for statistics, combinatorics, probability complements, and Quantitative Comparison bounds.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://www.ets.org/gre/test-takers/general-test/prepare/content.html",
@@ -13214,7 +13280,29 @@
         "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "concessive pivot"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gre-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gre-ch-01",
+            "chapterTitle": "Domain 1 (Verbal): Text Completion",
+            "domainId": "verbal-text-completion",
+            "domain": "Verbal: Text Completion",
+            "sectionId": "gre-ch-01-section-02",
+            "sectionHeading": "Contrast, Concession, and Irony Pivots",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gre-gloss-03",
@@ -13246,7 +13334,29 @@
         "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "anchor blank"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gre-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gre-ch-01",
+            "chapterTitle": "Domain 1 (Verbal): Text Completion",
+            "domainId": "verbal-text-completion",
+            "domain": "Verbal: Text Completion",
+            "sectionId": "gre-ch-01-section-03",
+            "sectionHeading": "Double-Blank Interdependent Clause Logic",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gre-gloss-05",
@@ -13278,7 +13388,29 @@
         "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sentence equivalence"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "gre-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gre-ch-02",
+            "chapterTitle": "Domain 2 (Verbal): Sentence Equivalence & Precision",
+            "domainId": "verbal-sentence-equivalence",
+            "domain": "Verbal: Sentence Equivalence",
+            "sectionId": "gre-ch-02-section-01",
+            "sectionHeading": "Synonymous Meaning and Exact Academic Register",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "gre-gloss-07",
@@ -13310,7 +13442,29 @@
         "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "academic polysemy"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gre-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gre-ch-02",
+            "chapterTitle": "Domain 2 (Verbal): Sentence Equivalence & Precision",
+            "domainId": "verbal-sentence-equivalence",
+            "domain": "Verbal: Sentence Equivalence",
+            "sectionId": "gre-ch-02-section-03",
+            "sectionHeading": "Secondary Academic Meanings in Context",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gre-gloss-09",
@@ -13326,7 +13480,29 @@
         "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "intensity calibration"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gre-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gre-ch-02",
+            "chapterTitle": "Domain 2 (Verbal): Sentence Equivalence & Precision",
+            "domainId": "verbal-sentence-equivalence",
+            "domain": "Verbal: Sentence Equivalence",
+            "sectionId": "gre-ch-02-section-02",
+            "sectionHeading": "Contrast and Qualification Equivalence Cues",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gre-gloss-10",
@@ -13342,7 +13518,29 @@
         "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "near-synonym trap"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gre-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gre-ch-02",
+            "chapterTitle": "Domain 2 (Verbal): Sentence Equivalence & Precision",
+            "domainId": "verbal-sentence-equivalence",
+            "domain": "Verbal: Sentence Equivalence",
+            "sectionId": "gre-ch-02-section-04",
+            "sectionHeading": "Eliminating Near-Synonyms and Tone Traps",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gre-gloss-11",
@@ -13358,7 +13556,29 @@
         "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "passage architecture"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gre-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gre-ch-03",
+            "chapterTitle": "Domain 3 (Verbal): Reading Comprehension & Arguments",
+            "domainId": "verbal-reading-comprehension",
+            "domain": "Verbal: Reading & Arguments",
+            "sectionId": "gre-ch-03-section-01",
+            "sectionHeading": "Main Idea, Primary Purpose, and Passage Architecture",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gre-gloss-12",
@@ -13374,7 +13594,29 @@
         "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rhetorical function"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gre-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gre-ch-03",
+            "chapterTitle": "Domain 3 (Verbal): Reading Comprehension & Arguments",
+            "domainId": "verbal-reading-comprehension",
+            "domain": "Verbal: Reading & Arguments",
+            "sectionId": "gre-ch-03-section-02",
+            "sectionHeading": "Explicit Details, Evidence, and Sentence Function",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gre-gloss-13",
@@ -13390,7 +13632,29 @@
         "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "deductive inference"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gre-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gre-ch-03",
+            "chapterTitle": "Domain 3 (Verbal): Reading Comprehension & Arguments",
+            "domainId": "verbal-reading-comprehension",
+            "domain": "Verbal: Reading & Arguments",
+            "sectionId": "gre-ch-03-section-03",
+            "sectionHeading": "Logical Inference, Author Attitude, and Transfer",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gre-gloss-14",
@@ -13406,7 +13670,29 @@
         "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "necessary assumption"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gre-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gre-ch-03",
+            "chapterTitle": "Domain 3 (Verbal): Reading Comprehension & Arguments",
+            "domainId": "verbal-reading-comprehension",
+            "domain": "Verbal: Reading & Arguments",
+            "sectionId": "gre-ch-03-section-04",
+            "sectionHeading": "Short-Argument Assumptions, Strengthen, and Weaken",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gre-gloss-15",
@@ -13422,7 +13708,29 @@
         "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "paradox resolution"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gre-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gre-ch-03",
+            "chapterTitle": "Domain 3 (Verbal): Reading Comprehension & Arguments",
+            "domainId": "verbal-reading-comprehension",
+            "domain": "Verbal: Reading & Arguments",
+            "sectionId": "gre-ch-03-section-04",
+            "sectionHeading": "Short-Argument Assumptions, Strengthen, and Weaken",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gre-gloss-16",
@@ -13438,7 +13746,29 @@
         "https://openstax.org/subjects/math"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "prime factorization"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "gre-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gre-ch-04",
+            "chapterTitle": "Domain 4 (Quant): Arithmetic, Number Properties & Algebra",
+            "domainId": "quant-arithmetic-algebra",
+            "domain": "Quant: Arithmetic & Algebra",
+            "sectionId": "gre-ch-04-section-01",
+            "sectionHeading": "Integers, Divisibility, Remainders, and Prime Factorization",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "gre-gloss-17",
@@ -13486,7 +13816,29 @@
         "https://openstax.org/subjects/math"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "combined work rate"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gre-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gre-ch-04",
+            "chapterTitle": "Domain 4 (Quant): Arithmetic, Number Properties & Algebra",
+            "domainId": "quant-arithmetic-algebra",
+            "domain": "Quant: Arithmetic & Algebra",
+            "sectionId": "gre-ch-04-section-02",
+            "sectionHeading": "Fractions, Percents, Ratios, and Combined Work Rates",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gre-gloss-20",
@@ -13502,7 +13854,29 @@
         "https://openstax.org/subjects/math"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "principal square root"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "gre-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gre-ch-04",
+            "chapterTitle": "Domain 4 (Quant): Arithmetic, Number Properties & Algebra",
+            "domainId": "quant-arithmetic-algebra",
+            "domain": "Quant: Arithmetic & Algebra",
+            "sectionId": "gre-ch-04-section-04",
+            "sectionHeading": "Quadratics, Exponents, Radicals, and Algebraic Functions",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "gre-gloss-21",
@@ -13518,7 +13892,29 @@
         "https://openstax.org/subjects/math"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "triangle inequality"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "gre-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gre-ch-05",
+            "chapterTitle": "Domain 5 (Quant): Geometry & Coordinate Plane",
+            "domainId": "quant-geometry",
+            "domain": "Quant: Geometry & Coordinates",
+            "sectionId": "gre-ch-05-section-01",
+            "sectionHeading": "Lines, Angles, Special Triangles, and Regular Polygons",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "gre-gloss-22",
@@ -13534,7 +13930,29 @@
         "https://openstax.org/subjects/math"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "inscribed angle theorem"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gre-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gre-ch-05",
+            "chapterTitle": "Domain 5 (Quant): Geometry & Coordinate Plane",
+            "domainId": "quant-geometry",
+            "domain": "Quant: Geometry & Coordinates",
+            "sectionId": "gre-ch-05-section-02",
+            "sectionHeading": "Circles, Arcs, Sectors, Chords, and Inscribed Figures",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gre-gloss-23",
@@ -13550,7 +13968,29 @@
         "https://openstax.org/subjects/math"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "space diagonal"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "gre-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gre-ch-05",
+            "chapterTitle": "Domain 5 (Quant): Geometry & Coordinate Plane",
+            "domainId": "quant-geometry",
+            "domain": "Quant: Geometry & Coordinates",
+            "sectionId": "gre-ch-05-section-03",
+            "sectionHeading": "Three-Dimensional Solids, Surface Area, and Volume Scaling",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "gre-gloss-24",

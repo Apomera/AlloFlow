@@ -28,6 +28,8 @@
         }
       } catch (ignore) {}
     }
+    // The pond's centre, radii and lobed shoreline, for wildlife that visits the water.
+    var pondShore = null;
     var pondMesh = null, pondUniforms = null, motePoints = null, moteShaderUniforms = null;
     var dummy = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0);
     var direction = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
@@ -962,6 +964,22 @@
       if(Math.min(entry.a[1],entry.b[1])>floor+2.0)return;
       walkObstacles.push({ax:entry.a[0],az:entry.a[2],bx:entry.b[0],bz:entry.b[2],radius:entry.r+.08});
     });
+    // Small-bird perches: the bark tops of gently sloped logs and dead limbs in
+    // the clearing (the limb tapers to .66 of its radius), clear of hawk lookouts.
+    var songPerches = [];
+    branches.forEach(function(entry) {
+      if(!entry.dry||entry.hashed||entry.r<.02||entry.r>.2)return;
+      var dx=entry.b[0]-entry.a[0],dy=entry.b[1]-entry.a[1],dz=entry.b[2]-entry.a[2],run=Math.hypot(dx,dz),length=Math.hypot(run,dy);
+      if(run<.3||Math.abs(dy)>run*.4)return;
+      var count=Math.max(1,Math.floor(length*.76/.38));
+      for(var k=0;k<count;k++) {
+        var t=count===1?.5:.12+.76*k/(count-1),x=entry.a[0]+dx*t,z=entry.a[2]+dz*t,axis=entry.a[1]+dy*t,floor=groundHeight(x,z);
+        var top=axis+entry.r*(1-.34*t)*length/run;
+        if(Math.hypot(x,z)>6.4||axis-floor<.03||observationPerches.some(function(p){return Math.hypot(p.x-x,p.y-top,p.z-z)<.6;})||
+          songPerches.some(function(p){return Math.hypot(p.x-x,p.y-top,p.z-z)<.3;}))continue;
+        songPerches.push({x:x,y:top,z:z});
+      }
+    });
 
     function makeBranches(dry) {
       var batch = branches.filter(function (entry) { return entry.dry === dry; });
@@ -1823,6 +1841,7 @@
       return { height: u + v <= 1 ? ha + (hd - ha) * u + (hb - ha) * v : hc + (hb - hc) * (1 - u) + (hd - hc) * (1 - v),
         normal: new THREE.Vector3(-slopeX, 1, -slopeZ).normalize() };
     }
+    var LITTER_TONES = ['#382819', '#5a3f26', '#5c3521', '#6b6150', '#80622c'].map(function (hex) { return new THREE.Color(hex).convertSRGBToLinear(); });
     function groundDetail(herb) {
       var count = herb ? (detailed ? 40 : 15) : (detailed ? 280 : 105);
       var mat = material({ color: linear(herb ? 0x627a43 : 0x887049), map: herb ? livingLeafMaps.color : detailMap,
@@ -1830,6 +1849,7 @@
         vertexColors: herb, side: THREE.DoubleSide, roughness: herb ? .89 : 1 });
       if (herb) { applyWind(mat, 'grass'); applyLeafTransmission(mat); }
       var details = new THREE.InstancedMesh(smallLeafGeometry(herb), mat, count);
+      var litterBase = mat.color.clone().multiplyScalar(.85);
       details.name = herb ? 'clustered-woodland-ground-leaves' : 'curled-fallen-leaf-drifts';
       for (var item = 0; item < count; item++) {
         var colony = Math.floor(item / (herb ? 4 : 10)), salt = herb ? 247 : 619;
@@ -1845,7 +1865,15 @@
         dummy.quaternion.setFromUnitVectors(up, surface.normal); dummy.rotateY(hash(item + 41, salt) * Math.PI * 2);
         dummy.scale.set(size * (0.77 + hash(item + 7, salt) * 0.43), size, size); dummy.updateMatrix(); details.setMatrixAt(item, dummy.matrix);
         var shade = 0.62 + hash(item + 21, salt) * 0.37;
-        tint.setRGB(shade * (herb ? 0.86 : 1), shade * (herb ? 1 : 0.88 + age * 0.07), shade * (herb ? 0.82 : 0.68 + age * 0.17));
+        if (herb) tint.setRGB(shade * 0.86, shade, shade * 0.82);
+        else {
+          // Leaf litter in every stage of decay: dark rotted, oak brown, russet,
+          // weathered grey-tan, a little ochre. Tints divide out the base colour
+          // and the pale texture, so each leaf shows its own pigment.
+          var pick = hash(item + 61, salt), litter = LITTER_TONES[pick < .26 ? 0 : pick < .56 ? 1 : pick < .71 ? 2 : pick < .91 ? 3 : 4];
+          var jitter = .8 + hash(item + 21, salt) * .3;
+          tint.setRGB(litter.r / litterBase.r * jitter, litter.g / litterBase.g * jitter, litter.b / litterBase.b * jitter);
+        }
         details.setColorAt(item, tint);
       }
       details.instanceMatrix.needsUpdate = true; details.instanceColor.needsUpdate = true;
@@ -1908,6 +1936,10 @@
       var pondRings = detailed ? 14 : 9, pondSegs = detailed ? 36 : 24;
       var pondPos = [], pondUvs = [], pondEdges = [], pondIdx = [];
       var pondCenterY = groundSurfaceAt(pondCx, pondCz).height + 0.018;
+      pondShore = { x: pondCx, z: pondCz, rx: pondRx, rz: pondRz, edge: function(theta, frac) {
+        var lobe = 1.0 + 0.18 * Math.sin(theta * 2.0 + 0.7) + 0.11 * Math.cos(theta * 3.0 - 0.5) + 0.05 * Math.sin(theta * 5.0 + 1.4);
+        return { x: pondCx + Math.cos(theta) * pondRx * lobe * frac, z: pondCz + Math.sin(theta) * pondRz * lobe * frac };
+      } };
       pondPos.push(pondCx, pondCenterY, pondCz);
       pondUvs.push(0.5, 0.5);
       pondEdges.push(0.0);
@@ -2119,6 +2151,7 @@
       var rawPeriod = global && global.BirdLab3D && global.BirdLab3D.courseDuration;
       var period = typeof rawPeriod === 'number' && Number.isFinite(rawPeriod) && rawPeriod > 0 ? rawPeriod : 44;
       cyclePhase.value = ((clock.value % period) + period) % period / period * Math.PI * 2;
+      if (typeof stepWetness === 'function') stepWetness();
       var frozenTime = typeof options !== 'undefined' && options && options.reducedMotion;
       if (typeof pondUniforms !== 'undefined' && pondUniforms) pondUniforms.uTime.value = frozenTime ? 2.8 : clock.value;
       if (typeof moteShaderUniforms !== 'undefined' && moteShaderUniforms) moteShaderUniforms.uTime.value = frozenTime ? 4.2 : clock.value;
@@ -2460,6 +2493,7 @@
       }
       if (rain) rain.visible = !!value && season !== 'winter';
       wetWeather = !!value;
+      if (wetWeather) prepareSeasonShaders();
       if (pondUniforms) pondUniforms.uRain.value = wetWeather ? 1.0 : 0.0;
       if (moteShaderUniforms) moteShaderUniforms.uOpacity.value = wetWeather ? 0.18 : 0.76;
       syncSnowfall();
@@ -2472,14 +2506,33 @@
     // the default scene keeps its exact programs, and they read two shared
     // uniforms, so changing season never recompiles twice.
     var season = 'summer', wetWeather = false, snowfall = null, seasonReady = false, pineWells = [], wellCount = 0;
-    var seasonUniforms = { blAutumn: { value: 0 }, blSnow: { value: 0 }, blSpring: { value: 0 } }, wildflowers = null;
+    var seasonUniforms = { blAutumn: { value: 0 }, blSnow: { value: 0 }, blSpring: { value: 0 }, blWet: { value: 0 } }, wildflowers = null;
+    // Rain soaks the woodland: soil darkens and shines in low patches, bark and stone
+    // darken with run-off streaks. It soaks in over ~20 s and dries over ~2.5 min.
+    var wetness = 0, wetClock = -1, WET_GLSL = {
+      ground: 'float blPool=smoothstep(.66,.8,blSeasonNoise(blSeasonWorld.xz*.7)*.7+blSeasonNoise(blSeasonWorld.xz*2.9)*.3);' +
+        'normal=normalize(mix(normal,geometryNormal,smoothstep(0.,.35,blPool)*blW));diffuseColor.rgb*=1.-blW*(.28+.2*blPool);roughnessFactor=mix(roughnessFactor,mix(.5,.3,blPool),blW*(.5+.5*blPool));' +
+        // Standing water mirrors the sky (the haze colour follows the light), most at a low angle.
+        '\n#ifdef USE_FOG\nfloat blFres=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),5.);totalEmissiveRadiance+=fogColor*blFres*blPool*blW*.22;\n#endif\n',
+      wood: 'diffuseColor.rgb*=1.-blW*(.22+.3*smoothstep(.3,.8,blSeasonNoise(vec2((blSeasonWorld.x+blSeasonWorld.z)*14.,blSeasonWorld.y*.5))));roughnessFactor=mix(roughnessFactor,.48,blW*.5);',
+      foliage: 'diffuseColor.rgb*=1.-blW*.12;roughnessFactor=mix(roughnessFactor,.5,blW*.35);',
+      litter: 'diffuseColor.rgb*=1.-blW*.5;roughnessFactor=mix(roughnessFactor,.42,blW*.5);'
+    };
+    function stepWetness() {
+      var wetStep = wetClock < 0 ? 0 : Math.min(.25, Math.max(0, clock.value - wetClock)); wetClock = clock.value;
+      if (highContrastMode) wetness = 0;
+      else if (wetWeather && season !== 'winter') wetness = Math.min(1, wetness + wetStep / 20);
+      else wetness = Math.max(0, wetness - wetStep / 150);
+      seasonUniforms.blWet.value = wetness * wetness * (3 - 2 * wetness);
+    }
+    function wetKind(kind) { return kind === 'ground' || kind === 'wood' || kind === 'litter' ? kind : ['leaf', 'grass', 'fern', 'herb', 'needles'].indexOf(kind) >= 0 ? 'foliage' : ''; }
     var SEASON_PARTS = {
       'individual-leaf-sprays': 'leaf', 'falling-woodland-leaves': 'leaf', 'airy-needle-boughs': 'needles',
       'fine-meadow-grasses': 'grass', 'woodland-fern-fronds': 'fern', 'clustered-woodland-ground-leaves': 'herb',
       'continuous-woodland-ground': 'ground', 'distant-connected-woodland-ridge': 'ridge',
       'distant-woodland-broadleaf-crowns': 'farLeaf', 'distant-woodland-conifer-crowns': 'farPine',
       'branching-woodland-trunks': 'wood', 'weathered-landing-limb': 'wood', 'weathered-wood-broken-end-grain': 'wood',
-      'weathered-clearing-stones': 'wood'
+      'weathered-clearing-stones': 'wood', 'curled-fallen-leaf-drifts': 'litter'
     };
     // Parts a snow cover hides; the summer understory is under the snow.
     var WINTER_HIDDEN = ['individual-leaf-sprays', 'falling-woodland-leaves', 'fine-meadow-grasses', 'woodland-fern-fronds',
@@ -2514,15 +2567,17 @@
         // Bare winter crowns read as a grey-brown haze of twigs.
         'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.26,.25)*(.45+blLuma*2.),blSnow*.88);',
       farPine: 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50,.53,.58),blSnow*.38*smoothstep(.25,.9,blSeasonN.y));',
-      wood: 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.58,.63),blSnow*.95*smoothstep(.42,.78,blSeasonN.y));'
+      wood: 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.58,.63),blSnow*.95*smoothstep(.42,.78,blSeasonN.y));',
+      litter: ''
     };
-    function seasonShader(mat, kind) {
+    function seasonShader(mat, kind, wetAs) {
       if (!mat || mat.userData.blSeason) return;
       mat.userData.blSeason = kind;
+      var wet = wetAs || wetKind(kind);
       var previous = mat.onBeforeCompile, previousKey = mat.customProgramCacheKey.call(mat);
       mat.onBeforeCompile = function (shader, renderer) {
         previous.call(this, shader, renderer);
-        shader.uniforms.blAutumn = seasonUniforms.blAutumn; shader.uniforms.blSnow = seasonUniforms.blSnow; shader.uniforms.blSpring = seasonUniforms.blSpring;
+        shader.uniforms.blAutumn = seasonUniforms.blAutumn; shader.uniforms.blSnow = seasonUniforms.blSnow; shader.uniforms.blSpring = seasonUniforms.blSpring; shader.uniforms.blWet = seasonUniforms.blWet;
         var ground = kind === 'ground';
         if (ground) { shader.uniforms.blPines = { value: pineWells }; shader.uniforms.blPineCount = { value: wellCount }; }
         shader.vertexShader = 'varying vec3 blSeasonWorld;\nvarying vec3 blSeasonOrigin;\n' + shader.vertexShader.replace('#include <fog_vertex>', [
@@ -2534,17 +2589,17 @@
           '#endif'
         ].join('\n'));
         shader.fragmentShader = [
-          'uniform float blAutumn;uniform float blSnow;uniform float blSpring;varying vec3 blSeasonWorld;varying vec3 blSeasonOrigin;' + (ground ? 'uniform vec3 blPines[32];uniform float blPineCount;' : ''),
+          'uniform float blAutumn;uniform float blSnow;uniform float blSpring;uniform float blWet;varying vec3 blSeasonWorld;varying vec3 blSeasonOrigin;' + (ground ? 'uniform vec3 blPines[32];uniform float blPineCount;' : ''),
           'float blSeasonHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
           'float blSeasonNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);',
           'return mix(mix(blSeasonHash(i),blSeasonHash(i+vec2(1.,0.)),f.x),mix(blSeasonHash(i+vec2(0.,1.)),blSeasonHash(i+vec2(1.,1.)),f.x),f.y);}'
         ].join('\n') + '\n' + shader.fragmentShader.replace('#include <lights_physical_fragment>', [
           '{vec3 blSeasonN=inverseTransformDirection(normal,viewMatrix);float blLuma=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));',
-          SEASON_GLSL[kind], '}',
+          SEASON_GLSL[kind], wet ? 'float blW=blWet*(1.-blSnow);if(blW>0.){' + WET_GLSL[wet] + '}' : '', '}',
           '#include <lights_physical_fragment>'
         ].join('\n'));
       };
-      mat.customProgramCacheKey = function () { return previousKey + '|birdlab-season-v2-' + kind; };
+      mat.customProgramCacheKey = function () { return previousKey + '|birdlab-season-v3-' + kind; };
       mat.needsUpdate = true;
     }
     function syncSnowfall() {
@@ -2623,19 +2678,7 @@
     }
     function setSeason(value) {
       if (['spring', 'summer', 'autumn', 'winter'].indexOf(value) < 0 || disposed) return;
-      if (value !== 'summer' && !seasonReady) {
-        seasonReady = true;
-        // Shelter under each pine: dense boughs catch falling snow, leaving a
-        // thin, needle-strewn well out to about the drip line. The nearest 32.
-        treeLocations.filter(function (t) { return t.pine; }).sort(function (p, q) { return Math.hypot(p.x, p.z) - Math.hypot(q.x, q.z); })
-          .slice(0, 32).forEach(function (t) { pineWells.push(new THREE.Vector3(t.x, t.z, t.radius * .72)); });
-        // Three uploads the whole declared array, so pad it with far, unused entries.
-        wellCount = pineWells.length; while (pineWells.length < 32) pineWells.push(new THREE.Vector3(1e4, 1e4, 1));
-        Object.keys(SEASON_PARTS).forEach(function (name) {
-          var part = root.getObjectByName(name);
-          if (part) seasonShader(part.material, SEASON_PARTS[name]);
-        });
-      }
+      if (value !== 'summer') prepareSeasonShaders();
       season = value;
       seasonUniforms.blAutumn.value = value === 'autumn' ? 1 : 0;
       seasonUniforms.blSpring.value = value === 'spring' ? 1 : 0;
@@ -2647,6 +2690,23 @@
       if (pondUniforms) pondUniforms.uWinter.value = value === 'winter' ? 1.0 : 0.0;
       if (rain) rain.visible = wetWeather && value !== 'winter';
       syncSnowfall();
+    }
+    // Season and wet-weather looks share one shader, attached on first use.
+    function prepareSeasonShaders() {
+      if (!seasonReady) {
+        seasonReady = true;
+        // Shelter under each pine: dense boughs catch falling snow, leaving a
+        // thin, needle-strewn well out to about the drip line. The nearest 32.
+        treeLocations.filter(function (t) { return t.pine; }).sort(function (p, q) { return Math.hypot(p.x, p.z) - Math.hypot(q.x, q.z); })
+          .slice(0, 32).forEach(function (t) { pineWells.push(new THREE.Vector3(t.x, t.z, t.radius * .72)); });
+        // Three uploads the whole declared array, so pad it with far, unused entries.
+        wellCount = pineWells.length; while (pineWells.length < 32) pineWells.push(new THREE.Vector3(1e4, 1e4, 1));
+        Object.keys(SEASON_PARTS).forEach(function (name) {
+          var part = root.getObjectByName(name);
+          // Leaves that have come down lie soaked like the litter.
+          if (part) seasonShader(part.material, SEASON_PARTS[name], name === 'falling-woodland-leaves' ? 'litter' : '');
+        });
+      }
     }
     function setLightState(state) {
       if (disposed || !state || typeof state !== 'object') return;
@@ -2670,9 +2730,9 @@
         if (typeof state.golden === 'number' && Number.isFinite(state.golden)) moteShaderUniforms.uGolden.value = Math.max(0, Math.min(1, state.golden));
       }
     }
-    return { root: root, perch: new THREE.Vector3(0, 3.2, 0), perches:observationPerches, isBlocked:isBlocked, groundHeight: groundHeight, setSeason: setSeason,
+    return { root: root, perch: new THREE.Vector3(0, 3.2, 0), perches:observationPerches, songPerches:songPerches, pond:pondShore, isBlocked:isBlocked, groundHeight: groundHeight, setSeason: setSeason,
       groundSurfaceHeight: function(x,z) { return groundSurfaceAt(x,z).height; }, update: update, dispose: dispose, setLightState: setLightState,
-      getFoodSources: getFoodSources, setFoodVisible: setFoodVisible, setFoodLevels: setFoodLevels, setGuidedFood: setGuidedFood, setMist: setMist, setRain: setRain };
+      getFoodSources: getFoodSources, setFoodVisible: setFoodVisible, setFoodLevels: setFoodLevels, setGuidedFood: setGuidedFood, setMist: setMist, setRain: setRain, getWetness: function () { return seasonUniforms.blWet.value; } };
   }
   if (global && (typeof global === 'object' || typeof global === 'function')) {
     global.BirdLab3DHabitat = { create: create };

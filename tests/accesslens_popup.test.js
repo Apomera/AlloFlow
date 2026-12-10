@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 // The Access Lens camera window (access_lens/access_lens.html) is where a
 // student lands when the in-app camera is blocked. It had three problems:
@@ -149,7 +150,7 @@ describe('camera window: usable without sight', () => {
 
 describe('camera window mirrors', () => {
   it('ship the same page in every copy', () => {
-    for (const d of ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']) {
+    for (const d of presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'])) {
       expect(fs.readFileSync(d + '/access_lens/access_lens.html', 'utf8'), d).toBe(html);
     }
   });

@@ -547,6 +547,7 @@
 }
 
 .home-remediation-heading {
+    align-items: start;
     display: grid;
     gap: 28px;
     grid-template-columns: minmax(0, 1fr) auto;

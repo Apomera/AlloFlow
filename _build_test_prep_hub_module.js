@@ -48,6 +48,23 @@ if (!fs.existsSync(SOURCE)) {
 }
 
 const args = process.argv.slice(2);
+// --check is read-only (the release builder compares instead of writing). Unknown flags are
+// refused: until 2026-12-09 --check was silently ignored and the module was rebuilt.
+const KNOWN_FLAGS = new Set(['--compile-only', '--skip-eppp-refresh', '--full', '--check',
+  '--skip-pack-rebuild', '--skip-review-refresh', '--skip-eppp-preview-rebuild']);
+const unknownFlags = args.filter((arg) => !KNOWN_FLAGS.has(arg));
+if (unknownFlags.length) {
+  console.error('[test-prep hub] Unknown argument: ' + unknownFlags.join(' ') + '\n'
+    + '  --check          read-only: is test_prep_hub_module.js current? (exit 1 if stale)\n'
+    + '  --compile-only   recompile from the source and the banks on disk\n'
+    + '  --full           rebuild every bank first (release step)\nNothing was run.');
+  process.exit(2);
+}
+const checkOnly = args.includes('--check');
+if (checkOnly && args.includes('--full')) {
+  console.error('[test-prep hub] --check cannot be combined with --full. Nothing was run.');
+  process.exit(2);
+}
 const compileOnly = args.includes('--compile-only');
 const skipEpppRefresh = args.includes('--skip-eppp-refresh');
 const full = args.includes('--full');
@@ -80,4 +97,12 @@ if (compileOnly) {
   forwarded.push('--skip-pack-rebuild');
 }
 
-run('build_test_prep_hub_release.cjs', forwarded);
+if (checkOnly) {
+  // The release builder already printed "up to date" or "STALE"; pass its exit code on
+  // (0 current, 1 stale) instead of a child_process stack trace.
+  try { run('build_test_prep_hub_release.cjs', forwarded); } catch (error) {
+    process.exit(typeof error.status === 'number' ? error.status : 1);
+  }
+} else {
+  run('build_test_prep_hub_release.cjs', forwarded);
+}

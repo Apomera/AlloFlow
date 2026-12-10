@@ -138,7 +138,8 @@ describe('saved glossary content language of parts', () => {
 
   it('preserves field language and direction while editing the glossary', () => {
     const { container } = mount([{ ...row, termLanguage: 'Hebrew', definitionLanguage: 'French' }], { isEditingGlossary: true });
-    expect([...container.querySelectorAll('[data-glossary-word-list] textarea')].map(attrs)).toEqual([['he', 'rtl'], ['fr', 'ltr'], ['ar', 'rtl']]);
+    // d33626fc49 added example, source-sentence and word-roots fields; they take the definition language.
+    expect([...container.querySelectorAll('[data-glossary-word-list] textarea')].map(attrs)).toEqual([['he', 'rtl'], ['fr', 'ltr'], ['fr', 'ltr'], ['fr', 'ltr'], ['fr', 'ltr'], ['ar', 'rtl']]);
   });
 
   it('keeps context labels in the interface language while tagging the saved quote', () => {
@@ -219,7 +220,11 @@ describe('mixed-language word-row keyboard navigation', () => {
     const { container } = mount([row], { isEditingGlossary: true });
     const wordRow = container.querySelector('[data-glossary-entry-key]');
     wordRow.style.direction = 'rtl';
-    const actions = [...wordRow.querySelectorAll('button')].filter(button => !button.disabled && !button.closest('[hidden]'));
+    // The row's roving set is its buttons and <summary> toggles (glossaryRowControls); since
+    // d33626fc49 a "Pronunciation & syllables" summary sits after Delete. Content inside a
+    // closed <details> is skipped, as in glossaryRowItemShown.
+    const shownInRow = el => { for (let node = el.parentElement; node && node !== wordRow; node = node.parentElement) { if (node.tagName === 'DETAILS' && !node.open && !(el.tagName === 'SUMMARY' && el.parentElement === node)) return false; } return true; };
+    const actions = [...wordRow.querySelectorAll('button, summary')].filter(el => !el.disabled && !el.closest('[hidden]') && shownInRow(el));
     act(() => actions[0].focus());
     act(() => actions[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true })));
     expect(document.activeElement).toBe(actions[1]);

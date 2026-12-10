@@ -8,7 +8,9 @@ const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 describe('Learning Lab My Toolkit Hub accessibility', () => {
   const source = read('stem_lab/stem_tool_learning_lab.js');
   const start = source.indexOf('  function MyToolkitHub(props) {');
-  const end = source.indexOf("  window.StemLab.registerTool('learningLab'", start);
+  // The registration is now guarded (`if (... typeof window.StemLab.registerTool === 'function') window.StemLab...`).
+  const end = source.indexOf("window.StemLab.registerTool('learningLab'", start);
+  expect(end).toBeGreaterThan(start);
   const hub = source.slice(start, end);
 
   it('uses a semantic page header and focusable main heading', () => {

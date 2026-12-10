@@ -5,7 +5,7 @@ exports[`Throughline render goldens > Generate-Unit button is disabled in a live
   "buttons": 11,
   "inputs": 1,
   "lengthBucket": 27,
-  "sha": "ac93de0ea55f1354",
+  "sha": "b9c51669aac9fb0a",
   "svgs": 1,
   "textareas": 0,
 }
@@ -16,7 +16,7 @@ exports[`Throughline render goldens > Generate-Unit capability wired → toolbar
   "buttons": 11,
   "inputs": 1,
   "lengthBucket": 27,
-  "sha": "2057569e13d7a4c7",
+  "sha": "2823e2a643bba0be",
   "svgs": 1,
   "textareas": 0,
 }
@@ -27,7 +27,7 @@ exports[`Throughline render goldens > host-wired empty (history + currentLesson 
   "buttons": 10,
   "inputs": 1,
   "lengthBucket": 25,
-  "sha": "c9a176ad051de79d",
+  "sha": "e920b7610eb211db",
   "svgs": 1,
   "textareas": 0,
 }
@@ -38,7 +38,7 @@ exports[`Throughline render goldens > manual mode (5 props, empty) — empty sta
   "buttons": 9,
   "inputs": 1,
   "lengthBucket": 24,
-  "sha": "a3213dacef1abcbb",
+  "sha": "ed0209a493376d91",
   "svgs": 1,
   "textareas": 0,
 }
@@ -49,7 +49,7 @@ exports[`Throughline render goldens > populated unit (seeded localStorage + matc
   "buttons": 15,
   "inputs": 1,
   "lengthBucket": 38,
-  "sha": "de5ace32a60cb23e",
+  "sha": "d5d83e5c472e6f0a",
   "svgs": 1,
   "textareas": 0,
 }
@@ -60,7 +60,7 @@ exports[`Throughline render goldens > populated unit tolerates a dangling lesson
   "buttons": 17,
   "inputs": 1,
   "lengthBucket": 45,
-  "sha": "5334171a0c8e7c6c",
+  "sha": "8f91556c107009e6",
   "svgs": 1,
   "textareas": 0,
 }
@@ -71,7 +71,7 @@ exports[`Throughline render goldens > units-aware empty (history with unitId + u
   "buttons": 10,
   "inputs": 1,
   "lengthBucket": 25,
-  "sha": "c9a176ad051de79d",
+  "sha": "e920b7610eb211db",
   "svgs": 1,
   "textareas": 0,
 }

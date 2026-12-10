@@ -5573,42 +5573,66 @@
       "diagramId": "gmat-diag-01",
       "chapterId": "gmat-ch-01",
       "sectionId": "gmat-ch-01-sec-01",
-      "placement": "after-table"
+      "placement": "after-table",
+      "title": "GMAT Quant Number-Properties & Prime-Factor Decision Tree",
+      "textFallbackTitle": true,
+      "description": "Text-accessible structural decision tree mapping integer divisibility, divisor counts, GCF/LCM, and remainder patterns.\nFactor n into primes (p1^a * p2^b...) → Divisor count = (a+1)(b+1)...\nPerfect square iff all exponents even.\nShared divisibility by a and b → Must divide by LCM(a, b) (max exponents), NOT raw product a*b.\nRemainders: n = qd + r (0 <= r < d) → List small candidates matching both divisors to find cycle period LCM(d1, d2).",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "id": "gmat-diag-place-02",
       "diagramId": "gmat-diag-02",
       "chapterId": "gmat-ch-01",
       "sectionId": "gmat-ch-01-sec-05",
-      "placement": "after-table"
+      "placement": "after-table",
+      "title": "GMAT Quant Rate, Combined-Work & Mixture Alligation Matrix",
+      "textFallbackTitle": true,
+      "description": "Text-accessible comparison matrix separating equal-distance harmonic averages, additive work rates, and mixture balance ratios.\nEqual-Distance Round Trip → Average Speed = 2*r1*r2/(r1 + r2), always weighted closer to the slower speed.\nCombined Work → Add hourly rates (1/A + 1/B = 1/Total), subtracting only for opposing drain/undo rates.\nMixture / Weighted Average → Volume ratio = inverse distance from target blend (|High - Avg| : |Avg - Low|).",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "id": "gmat-diag-place-03",
       "diagramId": "gmat-diag-03",
       "chapterId": "gmat-ch-02",
       "sectionId": "gmat-ch-02-sec-01",
-      "placement": "after-table"
+      "placement": "after-table",
+      "title": "GMAT Verbal Critical Reasoning Premise-Gap & Task Router",
+      "textFallbackTitle": true,
+      "description": "Text-accessible flowchart mapping all 6 GMAT Focus Critical Reasoning task families to their exact verification test.\nNecessary Assumption → Run Negation Test (logical opposite destroys conclusion).\nStrengthen / Weaken / Evaluate → Target rival cause, reverse causality, or plan backfire; Evaluate uses Yes/No Variance Test.\nParadox / Boldface / Inference → Reconcile BOTH facts (Paradox)\nTag Author vs. Critic role (Boldface)\nDeductive scope discipline (Inference).",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "id": "gmat-diag-place-04",
       "diagramId": "gmat-diag-04",
       "chapterId": "gmat-ch-02",
       "sectionId": "gmat-ch-02-sec-05",
-      "placement": "after-table"
+      "placement": "after-table",
+      "title": "GMAT Verbal Reading Comprehension 3-Paragraph Structural Compass",
+      "textFallbackTitle": true,
+      "description": "Text-accessible passage roadmap isolating thesis pivots, paragraph function verbs, and distractor traps.\nP1 Context / Old Consensus → Spot contrast pivot (\"Yet\", \"However\") signaling Author's Controlling Thesis.\nP2 Evidence / Empirical Tension → Read sentence before citations to lock in Function questions.\nP3 Synthesis / Implications → Match Primary Purpose across ALL paragraphs and reject unsupported comparisons.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "id": "gmat-diag-place-05",
       "diagramId": "gmat-diag-05",
       "chapterId": "gmat-ch-03",
       "sectionId": "gmat-ch-03-sec-01",
-      "placement": "after-table"
+      "placement": "after-table",
+      "title": "GMAT Data Insights AD/BCE Sufficiency Tree (Value vs. Yes/No)",
+      "textFallbackTitle": true,
+      "description": "Text-accessible decision tree illustrating exact AD/BCE elimination for both Value and Yes/No Data Sufficiency items.\nStep 1: Simplify stem → Test Statement (1) ALONE → Sufficient ⇒ A or D\nInsufficient ⇒ B, C, or E.\nStep 2: Forget Statement (1) → Test Statement (2) ALONE → Lock A/D or B/(C,E).\nValue = 1 unique number\nYes/No = Always YES OR Always NO are BOTH sufficient; only mixed YES/NO is insufficient.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "id": "gmat-diag-place-06",
       "diagramId": "gmat-diag-06",
       "chapterId": "gmat-ch-03",
       "sectionId": "gmat-ch-03-sec-03",
-      "placement": "after-table"
+      "placement": "after-table",
+      "title": "GMAT Data Insights MSR, Table & Two-Part Execution Workflow",
+      "textFallbackTitle": true,
+      "description": "Text-accessible workflow connecting cross-tab rule indexing, single-column table sorting, and discrete pair solving.\nMulti-Source Reasoning → 60-sec Tab Role Index → Filter disqualified rows by footnote rules BEFORE calculating.\nTable Analysis → Read units header → Sort by 1 sharpest column → Median at (N+1)/2 or hunt 1 counterexample.\nTwo-Part Analysis → Write 1 linking equation → Match exact discrete pair from options → Double-check Col 1 vs. Col 2.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     }
   ],
   "quickReference": [
@@ -5743,7 +5767,28 @@
         "https://www.mba.com/exams/gmat-exam/about/quantitative-reasoning",
         "https://openstax.org/details/books/college-algebra-2e",
         "https://openstax.org/details/books/introductory-business-statistics-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "prime factorization"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "gmat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gmat-ch-01",
+            "chapterTitle": "Section 1: Quantitative Reasoning (Problem Solving)",
+            "domainId": "gmat-quant",
+            "sectionId": "gmat-ch-01-sec-01",
+            "sectionHeading": "Number Properties, Primes, Divisibility & Remainders",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "gmat-gl-02",
@@ -5756,7 +5801,28 @@
         "https://www.mba.com/exams/gmat-exam/about/quantitative-reasoning",
         "https://openstax.org/details/books/college-algebra-2e",
         "https://openstax.org/details/books/introductory-business-statistics-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "divisor count formula"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gmat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gmat-ch-01",
+            "chapterTitle": "Section 1: Quantitative Reasoning (Problem Solving)",
+            "domainId": "gmat-quant",
+            "sectionId": "gmat-ch-01-sec-01",
+            "sectionHeading": "Number Properties, Primes, Divisibility & Remainders",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gmat-gl-03",
@@ -5769,7 +5835,28 @@
         "https://www.mba.com/exams/gmat-exam/about/quantitative-reasoning",
         "https://openstax.org/details/books/college-algebra-2e",
         "https://openstax.org/details/books/introductory-business-statistics-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "modular remainder"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gmat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gmat-ch-01",
+            "chapterTitle": "Section 1: Quantitative Reasoning (Problem Solving)",
+            "domainId": "gmat-quant",
+            "sectionId": "gmat-ch-01-sec-01",
+            "sectionHeading": "Number Properties, Primes, Divisibility & Remainders",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gmat-gl-04",
@@ -5795,7 +5882,28 @@
         "https://www.mba.com/exams/gmat-exam/about/quantitative-reasoning",
         "https://openstax.org/details/books/college-algebra-2e",
         "https://openstax.org/details/books/introductory-business-statistics-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "difference of squares"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gmat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gmat-ch-01",
+            "chapterTitle": "Section 1: Quantitative Reasoning (Problem Solving)",
+            "domainId": "gmat-quant",
+            "sectionId": "gmat-ch-01-sec-03",
+            "sectionHeading": "Linear & Quadratic Equations, Systems, Exponents & Roots",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gmat-gl-06",
@@ -5808,7 +5916,28 @@
         "https://www.mba.com/exams/gmat-exam/about/quantitative-reasoning",
         "https://openstax.org/details/books/college-algebra-2e",
         "https://openstax.org/details/books/introductory-business-statistics-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "critical-point sign chart"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gmat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gmat-ch-01",
+            "chapterTitle": "Section 1: Quantitative Reasoning (Problem Solving)",
+            "domainId": "gmat-quant",
+            "sectionId": "gmat-ch-01-sec-04",
+            "sectionHeading": "Inequalities, Absolute Value & Algebraic Functions",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gmat-gl-07",
@@ -5847,7 +5976,28 @@
         "https://www.mba.com/exams/gmat-exam/about/quantitative-reasoning",
         "https://openstax.org/details/books/college-algebra-2e",
         "https://openstax.org/details/books/introductory-business-statistics-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "2x2 contingency matrix"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gmat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gmat-ch-01",
+            "chapterTitle": "Section 1: Quantitative Reasoning (Problem Solving)",
+            "domainId": "gmat-quant",
+            "sectionId": "gmat-ch-01-sec-06",
+            "sectionHeading": "Overlapping Sets, Combinatorics & Discrete Probability",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gmat-gl-10",
@@ -5860,7 +6010,28 @@
         "https://www.mba.com/exams/gmat-exam/about/quantitative-reasoning",
         "https://openstax.org/details/books/college-algebra-2e",
         "https://openstax.org/details/books/introductory-business-statistics-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "complementary probability"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gmat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gmat-ch-01",
+            "chapterTitle": "Section 1: Quantitative Reasoning (Problem Solving)",
+            "domainId": "gmat-quant",
+            "sectionId": "gmat-ch-01-sec-06",
+            "sectionHeading": "Overlapping Sets, Combinatorics & Discrete Probability",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gmat-gl-11",
@@ -5872,7 +6043,28 @@
         "https://www.mba.com/exams/gmat-exam/about/gmat-exam-structure",
         "https://www.mba.com/exams/gmat-exam/about/verbal-reasoning",
         "https://www.mba.com/exams/gmat-exam/scores/understanding-your-score"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "necessary assumption"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "gmat-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gmat-ch-02",
+            "chapterTitle": "Section 2: Verbal Reasoning (Critical Reasoning & Reading Comprehension)",
+            "domainId": "gmat-verbal",
+            "sectionId": "gmat-ch-02-sec-01",
+            "sectionHeading": "Critical Reasoning: Necessary & Sufficient Assumptions",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "gmat-gl-12",
@@ -5884,7 +6076,28 @@
         "https://www.mba.com/exams/gmat-exam/about/gmat-exam-structure",
         "https://www.mba.com/exams/gmat-exam/about/verbal-reasoning",
         "https://www.mba.com/exams/gmat-exam/scores/understanding-your-score"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "negation test"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "gmat-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gmat-ch-02",
+            "chapterTitle": "Section 2: Verbal Reasoning (Critical Reasoning & Reading Comprehension)",
+            "domainId": "gmat-verbal",
+            "sectionId": "gmat-ch-02-sec-01",
+            "sectionHeading": "Critical Reasoning: Necessary & Sufficient Assumptions",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "gmat-gl-13",
@@ -5896,7 +6109,28 @@
         "https://www.mba.com/exams/gmat-exam/about/gmat-exam-structure",
         "https://www.mba.com/exams/gmat-exam/about/verbal-reasoning",
         "https://www.mba.com/exams/gmat-exam/scores/understanding-your-score"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "reverse causality"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "gmat-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gmat-ch-02",
+            "chapterTitle": "Section 2: Verbal Reasoning (Critical Reasoning & Reading Comprehension)",
+            "domainId": "gmat-verbal",
+            "sectionId": "gmat-ch-02-sec-02",
+            "sectionHeading": "Critical Reasoning: Strengthen, Weaken & Evaluate Plans",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "gmat-gl-14",
@@ -5908,7 +6142,39 @@
         "https://www.mba.com/exams/gmat-exam/about/gmat-exam-structure",
         "https://www.mba.com/exams/gmat-exam/about/verbal-reasoning",
         "https://www.mba.com/exams/gmat-exam/scores/understanding-your-score"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "variance test (evaluate)",
+          "variance test",
+          "evaluate"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "gmat-ch-02",
+          "gmat-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gmat-ch-02",
+            "chapterTitle": "Section 2: Verbal Reasoning (Critical Reasoning & Reading Comprehension)",
+            "domainId": "gmat-verbal",
+            "sectionId": "gmat-ch-02-sec-02",
+            "sectionHeading": "Critical Reasoning: Strengthen, Weaken & Evaluate Plans",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "gmat-ch-03",
+            "chapterTitle": "Section 3: Data Insights (DS, MSR, Table, TPA & Graphics)",
+            "domainId": "gmat-data-insights",
+            "sectionId": "gmat-ch-03-sec-01",
+            "sectionHeading": "Data Sufficiency: Value Questions & Unique-Solution Boundaries",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gmat-gl-15",
@@ -5920,7 +6186,28 @@
         "https://www.mba.com/exams/gmat-exam/about/gmat-exam-structure",
         "https://www.mba.com/exams/gmat-exam/about/verbal-reasoning",
         "https://www.mba.com/exams/gmat-exam/scores/understanding-your-score"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "discrepancy resolution"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gmat-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gmat-ch-02",
+            "chapterTitle": "Section 2: Verbal Reasoning (Critical Reasoning & Reading Comprehension)",
+            "domainId": "gmat-verbal",
+            "sectionId": "gmat-ch-02-sec-03",
+            "sectionHeading": "Critical Reasoning: Paradoxes, Logical Flaws & Boldface Roles",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gmat-gl-16",
@@ -5932,7 +6219,28 @@
         "https://www.mba.com/exams/gmat-exam/about/gmat-exam-structure",
         "https://www.mba.com/exams/gmat-exam/about/verbal-reasoning",
         "https://www.mba.com/exams/gmat-exam/scores/understanding-your-score"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "boldface structural role"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gmat-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gmat-ch-02",
+            "chapterTitle": "Section 2: Verbal Reasoning (Critical Reasoning & Reading Comprehension)",
+            "domainId": "gmat-verbal",
+            "sectionId": "gmat-ch-02-sec-03",
+            "sectionHeading": "Critical Reasoning: Paradoxes, Logical Flaws & Boldface Roles",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gmat-gl-17",
@@ -5993,7 +6301,28 @@
         "https://www.mba.com/exams/gmat-exam/about/data-insights",
         "https://openstax.org/details/books/introductory-business-statistics-2e",
         "https://www.mba.com/exams/gmat-exam/scores/understanding-your-score"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ad/bce decision grid"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gmat-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gmat-ch-03",
+            "chapterTitle": "Section 3: Data Insights (DS, MSR, Table, TPA & Graphics)",
+            "domainId": "gmat-data-insights",
+            "sectionId": "gmat-ch-03-sec-01",
+            "sectionHeading": "Data Sufficiency: Value Questions & Unique-Solution Boundaries",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gmat-gl-22",
@@ -6045,7 +6374,28 @@
         "https://www.mba.com/exams/gmat-exam/about/data-insights",
         "https://openstax.org/details/books/introductory-business-statistics-2e",
         "https://www.mba.com/exams/gmat-exam/scores/understanding-your-score"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tab-role indexing"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gmat-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gmat-ch-03",
+            "chapterTitle": "Section 3: Data Insights (DS, MSR, Table, TPA & Graphics)",
+            "domainId": "gmat-data-insights",
+            "sectionId": "gmat-ch-03-sec-03",
+            "sectionHeading": "Multi-Source Reasoning: Cross-Document Audit & Policy Synthesis",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gmat-gl-26",
@@ -6071,7 +6421,39 @@
         "https://www.mba.com/exams/gmat-exam/about/data-insights",
         "https://openstax.org/details/books/introductory-business-statistics-2e",
         "https://www.mba.com/exams/gmat-exam/scores/understanding-your-score"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "margin vs. raw profit",
+          "margin",
+          "raw profit"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "gmat-ch-02",
+          "gmat-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gmat-ch-02",
+            "chapterTitle": "Section 2: Verbal Reasoning (Critical Reasoning & Reading Comprehension)",
+            "domainId": "gmat-verbal",
+            "sectionId": "gmat-ch-02-sec-03",
+            "sectionHeading": "Critical Reasoning: Paradoxes, Logical Flaws & Boldface Roles",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "gmat-ch-03",
+            "chapterTitle": "Section 3: Data Insights (DS, MSR, Table, TPA & Graphics)",
+            "domainId": "gmat-data-insights",
+            "sectionId": "gmat-ch-03-sec-04",
+            "sectionHeading": "Table Analysis: Sorting, Medians, Margin Ratios & Thresholds",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "gmat-gl-28",
@@ -6097,7 +6479,30 @@
         "https://www.mba.com/exams/gmat-exam/about/data-insights",
         "https://openstax.org/details/books/introductory-business-statistics-2e",
         "https://www.mba.com/exams/gmat-exam/scores/understanding-your-score"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rate-of-change vs. level",
+          "rate-of-change",
+          "level"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gmat-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gmat-ch-03",
+            "chapterTitle": "Section 3: Data Insights (DS, MSR, Table, TPA & Graphics)",
+            "domainId": "gmat-data-insights",
+            "sectionId": "gmat-ch-03-sec-06",
+            "sectionHeading": "Text-Accessible Graphics Interpretation: Trends, Correlation & Spread",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gmat-gl-30",
@@ -6110,7 +6515,30 @@
         "https://www.mba.com/exams/gmat-exam/about/data-insights",
         "https://openstax.org/details/books/introductory-business-statistics-2e",
         "https://www.mba.com/exams/gmat-exam/scores/understanding-your-score"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "shift vs. scale variance",
+          "shift",
+          "scale variance"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "gmat-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gmat-ch-02",
+            "chapterTitle": "Section 2: Verbal Reasoning (Critical Reasoning & Reading Comprehension)",
+            "domainId": "gmat-verbal",
+            "sectionId": "gmat-ch-02-sec-01",
+            "sectionHeading": "Critical Reasoning: Necessary & Sufficient Assumptions",
+            "occurrences": 2
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [

@@ -74,22 +74,38 @@ describe('beehive Bee Knowledge Quiz (fixed: rotated at draw)', () => {
   it('every question keeps its own answer text', () => preserved(raw, done, opts, key));
 });
 
-describe('statslab AP quiz bank (fixed: rotated at load)', () => {
+// 6f07776b4d replaced the load-time rotation with a seeded per-draw Fisher-Yates
+// (shuffleQuizItemChoices inside _pickQuizQuestions). Tally what students are dealt.
+describe('statslab AP quiz bank (fixed: seeded shuffle at draw)', () => {
   const bank = literal('statslab', '  var AP_QUIZ_BANK = [', 2);
-  const rotate = slice('statslab', '  AP_QUIZ_BANK = AP_QUIZ_BANK.map(', '  // ───', '  // Pick 5 questions');
+  const rng = slice('statslab', '  function _slSeedHash(str) {', '  function _computeDataSignature(');
+  const shuffle = slice('statslab', '  function shuffleQuizItemChoices(item, seed) {', '  function _slHasNegationBefore(');
+  const pick = slice('statslab', '  function _pickQuizQuestions(testType, seed) {', '  __statsLabEngine.apQuizBank = AP_QUIZ_BANK;');
   const raw = run(bank, 'AP_QUIZ_BANK');
-  const done = run(bank + rotate, 'AP_QUIZ_BANK');
+  const pickQuiz = run(bank + rng + shuffle + pick, '_pickQuizQuestions');
+  const done = [];
+  for (let s = 0; s < 200; s++) done.push(...pickQuiz(null, s));
   const opts = (q) => q.choices, key = (q) => q.correct;
-  it('the authored bank really is biased (calibration)', () => {
+  // 6f07776b4d also re-authored the keys (2/9/13/1 -> 7/6/6/6), so calibrate the
+  // draw shuffle on a copy with EVERY key moved to slot A instead.
+  it('the draw shuffle spreads even a fully biased bank (calibration)', () => {
     expect(raw.length).toBeGreaterThanOrEqual(25);
-    expect(maxShare(slots(raw, opts, key))).toBeGreaterThan(0.45);
+    const biased = raw.map((q) => ({ ...q, choices: [q.choices[q.correct], ...q.choices.filter((_, i) => i !== q.correct)], correct: 0 }));
+    expect(maxShare(slots(biased, opts, key))).toBe(1);
+    const pickBiased = run('var AP_QUIZ_BANK = __b;' + rng + shuffle + pick, '_pickQuizQuestions', { __b: biased });
+    const dealt = [];
+    for (let s = 0; s < 200; s++) dealt.push(...pickBiased(null, s));
+    expect(maxShare(slots(dealt, opts, key))).toBeLessThanOrEqual(0.3);
   });
   it('no slot above 30%, no dead slot', () => {
     const p = slots(done, opts, key);
     expect(maxShare(p), p.join('/')).toBeLessThanOrEqual(0.3);
     expect(p.filter((c) => c === 0).length).toBe(0);
   });
-  it('every question keeps its own answer text', () => preserved(raw, done, opts, key));
+  it('every question keeps its own answer text', () => {
+    const byQ = new Map(raw.map((q) => [q.q, q]));
+    preserved(done.map((q) => byQ.get(q.q)), done, opts, key);
+  });
 });
 
 describe('spacestation orbit challenges + emergency drills (fixed)', () => {

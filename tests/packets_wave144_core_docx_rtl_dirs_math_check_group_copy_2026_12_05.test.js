@@ -14,6 +14,7 @@ import { createHash, webcrypto } from 'node:crypto';
 import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -312,7 +313,7 @@ describe('Wave 144: Core Worksheet 10-Language RTL Directions, Vocab Inline RTL 
     expect(await until(() => copyBtn.textContent === 'Copy class summary')).toBe(true);
 
     // 4. 9/9 SHA-256 desktop mirror verification for Wave 144 deliverables
-    const MIRRORS = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const MIRRORS = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const f of ['packets_docx.js', 'packets-check.js', 'packets-results.js']) {
       const rootHash = sha256(path.join(ROOT, f));
       for (const dir of MIRRORS) {

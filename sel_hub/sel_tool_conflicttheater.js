@@ -3019,7 +3019,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
           },
             h('div', { style: { fontSize: 13, fontWeight: 800, color: _cftFg('#f1f5f9') } }, '🎬 Conflict Replay — act it, record it, re-shoot it'),
             h('p', { style: { fontSize: 11, color: _cftFg('#cbd5e1'), margin: '4px 0 0', lineHeight: 1.5 } },
-              'Record up to 3 minutes of an ACTED conflict, watch the tagged replay (openers, bids, repair attempts), then re-shoot the scene with one change. Recordings stay on this device and are deleted when you finish.')
+              'Record up to 3 minutes of an ACTED conflict, watch the tagged replay (openers, bids, repair attempts), then re-shoot the scene with one change. Each take is sent to the AI service this app uses, so the scene can be tagged. AlloFlow never saves it, and the copy on this device is deleted when you finish.')
           ) : null,
           // Cross-session memory control: forget characters' memory of you
           Object.keys(memory).length > 0 && h('div', { style: { textAlign: 'center', marginTop: 16, paddingTop: 14, borderTop: '1px solid #1e293b' } },
@@ -3591,7 +3591,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
 
     // ── Step: consent (INVARIANT-10 — the recorder is unreachable until affirmed) ──
     if (step === 'consent') {
-      var c1 = !!r.cActors, c2 = !!r.cDevice, c3 = !!r.cAdult;
+      var c1 = !!r.cActors, c2 = !!r.cSend, c3 = !!r.cAdult;
       var all = c1 && c2 && c3;
       var chk = function(key, val, label) {
         return h('label', { style: { display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 12.5, color: fg('#e2e8f0'), cursor: 'pointer', marginBottom: 8, lineHeight: 1.5 } },
@@ -3601,7 +3601,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
         card([
           h('h3', { key: 'h', style: { fontSize: 14, fontWeight: 800, color: fg('#f1f5f9'), marginTop: 0 } }, '📋 Before the camera turns on'),
           chk('cActors', c1, 'Everyone on camera is an ACTOR in this practice scene, and we all agreed to record it.'),
-          chk('cDevice', c2, 'The recording stays on this device and is deleted automatically when we finish or close the tab. It is never saved.'),
+          chk('cSend', c2, 'We agree that each recording (picture and sound) is sent to the AI service this app uses, so it can tag the scene. AlloFlow does not save it: the copy on this device is deleted when we finish or close the tab.'),
           chk('cAdult', c3, 'A teacher or counselor is with us for the watch-back conversation.'),
           h('p', { key: 'n', style: { fontSize: 11, color: fg('#94a3b8'), lineHeight: 1.5, margin: '10px 0 0' } },
             'This is coaching practice, not discipline: nothing here can be used for consequences, and the AI\'s tags are conversation starters, not judgments. Conflict Replay is for everyday practice conflicts — anything bigger belongs with your adult, not a camera.'),
@@ -3644,7 +3644,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
             var fr = new FileReader();
             fr.onload = function() {
               var b64 = String(fr.result || '').split(',')[1] || '';
-              if (!vision || !_cftIsAiUsable(ctx, 'vision', vision)) { _crT.takes[take - 1] = null; _crT.analyzing = false; updR({ step: 'replay' }); return; }
+              if (!vision || !r.cSend || !_cftIsAiUsable(ctx, 'vision', vision)) { _crT.takes[take - 1] = null; _crT.analyzing = false; updR({ step: 'replay' }); return; }
               Promise.resolve().then(function() { return vision(_CR_PROMPT, b64, blob.type || 'video/webm'); }).then(function(res) {
                 var parsed = _crParse(res);
                 if (parsed && parsed.crisis) {
@@ -3687,7 +3687,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
       return h('div', { style: { padding: 40, textAlign: 'center' } },
         h('div', { style: { fontSize: 40 } }, '🎞️'),
         h('p', { style: { color: fg('#e2e8f0'), fontSize: 14, fontWeight: 700 } }, 'Watching your scene for repair moments…'),
-        h('p', { style: { color: fg('#94a3b8'), fontSize: 12 } }, 'The recording stays on this device and is deleted when you finish.'));
+        h('p', { style: { color: fg('#94a3b8'), fontSize: 12 } }, 'The AI service is looking at this take. AlloFlow does not save it, and the copy on this device is deleted when you finish.'));
     }
 
     // ── Step: crisis (INVARIANT-9) ──

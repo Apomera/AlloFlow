@@ -3186,7 +3186,8 @@ describe('Raptor Hunt 3D interaction and responsive visual regressions', () => {
     expect(init).toContain('if (raptor.x - frameStartX > 0) raptor.x = worldEdgeHard');
     expect(init).toContain('var preyWorldEdgeHard = worldEdgeHard - 12');
     expect(init).not.toMatch(/wrapBoundary|wrapDeltaX|wrapDeltaZ/);
-    expect(init).toContain('1 - Math.exp(-1.2 * dt)');
+    // Calm prey ease toward their routine by elapsed time, not per frame.
+    expect(init).toContain("ease=1-Math.exp(-step/(calm.mode==='settle'?0.8:0.3))");
   });
 
   it('sizes the chase view to the species and shares one 3D flight-forward vector', () => {

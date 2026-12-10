@@ -2336,10 +2336,10 @@
       "cognitiveProcess": "identify",
       "prompt": "A real polynomial `P(x)` has degree `5`. What is the MAXIMUM number of local extrema (turning points) `P` can possess?",
       "choices": [
-        "4 local extrema (`n - 1 = 5 - 1`).",
-        "5 local extrema (matching the polynomial degree directly).",
-        "6 local extrema (`n + 1 = 5 + 1`).",
-        "2 local extrema (at most one peak and one valley)."
+        "4 local extrema.",
+        "5 local extrema.",
+        "6 local extrema.",
+        "2 local extrema."
       ],
       "answerIndex": 0,
       "rationale": "A polynomial of degree `n` has at most `n - 1` turning points (local maxima or minima), so a degree-5 polynomial can have at most `5 - 1 = 4` local extrema.",
@@ -7086,10 +7086,10 @@
       "cognitiveProcess": "apply",
       "prompt": "For the river-bounded rectangular pasture with area `A(w) = w(120 - 2w)` square meters, what is the MAXIMUM possible enclosed area?",
       "choices": [
-        "1,800 square meters (achieved at width `w = 30 m` and length `60 m`).",
-        "900 square meters (achieved at a `30 m` by `30 m` square).",
-        "3,600 square meters (achieved at `w = 60 m`).",
-        "1,600 square meters (achieved at `w = 20 m` and length `80 m`)."
+        "1,800 square meters.",
+        "900 square meters.",
+        "3,600 square meters.",
+        "1,600 square meters."
       ],
       "answerIndex": 0,
       "rationale": "The downward-opening parabola has zeros `w = 0` and `w = 60`, placing its vertex midway at `w = 30 m`, where `L = 120 - 60 = 60 m` and `A(30) = 30 * 60 = 1,800 m^2`.",
@@ -8891,10 +8891,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Evaluate the continuous compounding expression `500 * e^(0.06 * 5)` (rounded to two decimal places).",
       "choices": [
-        "`$650.00` (simple interest `500 * (1 + 0.3)` without compounding).",
-        "`$674.93` (`500 * e^0.3`).",
-        "`$669.11` (annual compounding `500 * 1.06^5`).",
-        "`$824.36` (`500 * e^0.5` using the wrong exponent)."
+        "`$650.00`.",
+        "`$674.93`.",
+        "`$669.11`.",
+        "`$824.36`."
       ],
       "answerIndex": 1,
       "rationale": "Evaluating `0.06 * 5 = 0.3` and `e^0.3 ~ 1.3498588` yields `500 * 1.3498588 = $674.93`, slightly exceeding annual compounding `$669.11`.",
@@ -9081,10 +9081,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A population grows by `16%` per year (`b_1 = 1.16`). What is the exact TWO-YEAR growth factor and equivalent two-year percentage increase?",
       "choices": [
-        "Factor `1.3200` (`32.00%` increase by doubling `16%`).",
-        "Factor `2.3200` (`132.00%` increase by doubling `1.16`).",
-        "Factor `1.0770` (`7.70%` increase by taking `sqrt(1.16)`).",
-        "Factor `1.3456` (`34.56%` increase every two years)."
+        "Factor `1.3200`.",
+        "Factor `2.3200`.",
+        "Factor `1.0770`.",
+        "Factor `1.3456`."
       ],
       "answerIndex": 3,
       "rationale": "Two consecutive annual multiplications by `1.16` compound to `1.16^2 = 1.3456`, representing a `34.56%` biennial increase.",
@@ -9366,10 +9366,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A savings deposit of `$1,000` earns `8%` nominal annual interest compounded QUARTERLY (`n = 4`) for `2` years (`A = 1000(1 + 0.08/4)^(4 * 2)`). What is the account balance after 2 years?",
       "choices": [
-        "`$1,166.40` (compounded annually `1000 * 1.08^2`).",
-        "`$1,160.00` (simple interest `1000 + 160`).",
-        "`$1,850.93` (using `8%` per quarter `1000 * 1.08^8`).",
-        "`$1,171.66` (`1000 * 1.02^8`)."
+        "`$1,166.40`.",
+        "`$1,160.00`.",
+        "`$1,850.93`.",
+        "`$1,171.66`."
       ],
       "answerIndex": 3,
       "rationale": "With quarterly compounding (`n = 4`), each quarter pays `8% / 4 = 2%` across `4 * 2 = 8` periods, yielding `1000 * (1.02)^8 = $1,171.66`.",
@@ -9461,10 +9461,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A radioactive isotope has a half-life of `6` hours and starts with `400 mg` (`N(t) = 400 * (1/2)^(t / 6)`). How many milligrams remain after `18` hours?",
       "choices": [
-        "`50 mg` (three half-lives elapsed: `400 / 8`).",
-        "`100 mg` (two half-lives elapsed: `400 / 4`).",
-        "`66.7 mg` (dividing `400` by `6` hours).",
-        "`25 mg` (four half-lives elapsed: `400 / 16`)."
+        "`50 mg`.",
+        "`100 mg`.",
+        "`66.7 mg`.",
+        "`25 mg`."
       ],
       "answerIndex": 0,
       "rationale": "Across `18` hours, exactly `18 / 6 = 3` half-lives elapse, reducing the initial sample by `(1/2)^3 = 1/8` to `400 * (1/8) = 50 mg`.",
@@ -10319,7 +10319,7 @@
         "`f(g(4)) = 26` and `g(f(4)) = 31`.",
         "`f(g(4)) = 31` and `g(f(4)) = 26`.",
         "Both `f(g(4))` and `g(f(4))` equal `31`.",
-        "`f(g(4)) = 85` and `g(f(4)) = 85` (multiplying `f(4) * g(4)`)."
+        "`f(g(4)) = 85` and `g(f(4)) = 85`."
       ],
       "answerIndex": 1,
       "rationale": "For `f(g(4))`, inner `g(4) = 17` and `f(17) = 34 - 3 = 31`. For `g(f(4))`, inner `f(4) = 5` and `g(5) = 25 + 1 = 26`, illustrating non-commutativity.",
@@ -10411,10 +10411,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Let `f(x) = 1 / (x - 4)` and `g(x) = sqrt(x)`. What is the exact domain of the composite function `(f o g)(x) = 1 / (sqrt(x) - 4)`?",
       "choices": [
-        "`[0, 16) U (16, +inf)` (requiring `x >= 0` AND `x != 16`).",
-        "`[0, 4) U (4, +inf)` (excluding `x = 4` instead of `x = 16`).",
-        "`(-inf, 16) U (16, +inf)` (forgetting the inner `sqrt(x)` domain `x >= 0`).",
-        "`[0, +inf)` (ignoring when `sqrt(x) - 4 = 0`)."
+        "`[0, 16) U (16, +inf)`.",
+        "`[0, 4) U (4, +inf)`.",
+        "`(-inf, 16) U (16, +inf)`.",
+        "`[0, +inf)`."
       ],
       "answerIndex": 0,
       "rationale": "The inner `sqrt(x)` requires `x >= 0`, and the outer denominator `sqrt(x) - 4 != 0` forbids `sqrt(x) = 4` (`x = 16`), yielding `[0, 16) U (16, +inf)`.",
@@ -11076,10 +11076,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Evaluate `log_2(32) + log_3(1 / 27)` without a calculator.",
       "choices": [
-        "Positive 8 (`5 + 3`).",
-        "Negative 2 (`3 - 5`).",
-        "Positive 2 (`5 + (-3)`).",
-        "Positive 15 (`5 * 3`)."
+        "Positive 8.",
+        "Negative 2.",
+        "Positive 2.",
+        "Positive 15."
       ],
       "answerIndex": 2,
       "rationale": "Evaluating each logarithm gives `log_2(32) = 5` (since `2^5 = 32`) and `log_3(1 / 27) = -3` (since `3^(-3) = 1 / 27`), summing to `5 + (-3) = 2`.",
@@ -11171,10 +11171,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Evaluate `log_4(8)` exactly without a calculator.",
       "choices": [
-        "`2` (dividing `8` by `4`).",
-        "`1 / 2` (`0.5`).",
-        "`3 / 2` (`1.5`).",
-        "`3` (evaluating `log_2(8)` instead)."
+        "`2`.",
+        "`1 / 2`.",
+        "`3 / 2`.",
+        "`3`."
       ],
       "answerIndex": 2,
       "rationale": "Translating `log_4(8) = y` into exponential form `4^y = 8` and rewriting in base `2` gives `2^(2y) = 2^3`, so `2y = 3` and `y = 3 / 2 = 1.5`.",
@@ -11266,10 +11266,10 @@
       "cognitiveProcess": "apply",
       "prompt": "What is the exact value of `e^(ln(7)) + log_10(0.001)`?",
       "choices": [
-        "Positive 10 (`7 + 3`).",
-        "Positive 7.001 (`7 + 0.001`).",
-        "Negative 4 (`3 - 7`).",
-        "Positive 4 (`7 + (-3)`)."
+        "Positive 10.",
+        "Positive 7.001.",
+        "Negative 4.",
+        "Positive 4."
       ],
       "answerIndex": 3,
       "rationale": "By the inverse identity `e^(ln(7)) = 7`, while `0.001 = 10^(-3)` yields `log_10(0.001) = -3`, so their sum equals `7 + (-3) = 4`.",
@@ -12216,10 +12216,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Condense and evaluate `2 log_6(3) + log_6(4)` without a calculator.",
       "choices": [
-        "`log_6(10)` (adding `6 + 4`).",
-        "`2` (`log_6(9 * 4) = log_6(36)`).",
-        "`log_6(12)` (multiplying `3 * 4` before squaring).",
-        "`6` (evaluating `sqrt(36)` instead of `log_6(36)`)."
+        "`log_6(10)`.",
+        "`2`.",
+        "`log_6(12)`.",
+        "`6`."
       ],
       "answerIndex": 1,
       "rationale": "Power rule turns `2 log_6(3)` into `log_6(3^2) = log_6(9)`; product rule combines `log_6(9) + log_6(4) = log_6(36) = 2` since `6^2 = 36`.",
@@ -12691,9 +12691,9 @@
       "cognitiveProcess": "apply",
       "prompt": "Solve `log_2(x - 1) + log_2(x - 3) = 3` over the real numbers.",
       "choices": [
-        "`x = 5` and `x = -1` (both quadratic roots satisfy the equation).",
-        "`x = 5` only (`x = -1` is rejected as extraneous).",
-        "`x = 4` only (solving `2x - 4 = 4`).",
+        "`x = 5` and `x = -1`.",
+        "`x = 5` only.",
+        "`x = 4` only.",
         "No real solutions exist because `x - 3` can be negative."
       ],
       "answerIndex": 1,
@@ -12976,10 +12976,10 @@
       "cognitiveProcess": "apply",
       "prompt": "On the base-10 pH scale (`pH = -log_10[H+]`), how many times higher is the hydrogen-ion concentration `[H+]` of lemon juice at `pH = 3` than rainwater at `pH = 6`?",
       "choices": [
-        "2 times higher (`6 / 3 = 2`).",
-        "3 times higher (`6 - 3 = 3`).",
-        "1,000 times higher (`10^3 = 1,000`).",
-        "30 times higher (`10 * 3 = 30`)."
+        "2 times higher.",
+        "3 times higher.",
+        "1,000 times higher.",
+        "30 times higher."
       ],
       "answerIndex": 2,
       "rationale": "Each 1-unit drop in pH multiplies `[H+]` by `10`; a 3-unit difference from pH 6 down to pH 3 multiplies concentration by `10^3 = 1,000`.",
@@ -13071,10 +13071,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Sound level in decibels is `L = 10 log_10(I / I_0)`. If a concert speaker is `20 dB` louder than a busy street, by what factor is the speaker physical sound intensity `I` greater?",
       "choices": [
-        "2 times greater (`20 / 10 = 2`).",
-        "20 times greater (matching the decibel difference directly).",
-        "100 times greater (`10^(20 / 10) = 10^2`).",
-        "10^20 times greater (omitting the leading factor of 10)."
+        "2 times greater.",
+        "20 times greater.",
+        "100 times greater.",
+        "10^20 times greater."
       ],
       "answerIndex": 2,
       "rationale": "Setting the decibel difference `10 log_10(I_2 / I_1) = 20` yields `log_10(I_2 / I_1) = 2`, so exponentiating gives `I_2 / I_1 = 10^2 = 100`.",
@@ -13261,10 +13261,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A logarithmic model `f(x) = 12 + 5 log_2(x)` models points scored after `x` hours of practice (`x >= 1`). How many hours are required to reach `27` points?",
       "choices": [
-        "`8` hours (`log_2(x) = 3 -> x = 2^3`).",
-        "`3` hours (`(27 - 12) / 5 = 3`).",
-        "`6` hours (`2 * 3 = 6`).",
-        "`9` hours (`3^2 = 9`)."
+        "`8` hours.",
+        "`3` hours.",
+        "`6` hours.",
+        "`9` hours."
       ],
       "answerIndex": 0,
       "rationale": "Subtracting `12` from `12 + 5 log_2(x) = 27` gives `5 log_2(x) = 15`, so `log_2(x) = 3` and exponentiating base `2` yields `x = 2^3 = 8` hours.",
@@ -14781,10 +14781,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Evaluate `sin(3 pi / 2) + 2 cos(pi)` exactly.",
       "choices": [
-        "Positive 1 (`-1 + 2(1)`).",
-        "Negative 1 (`1 + 2(-1)`).",
-        "Positive 3 (`1 + 2(1)`).",
-        "Negative 3 (`-1 + 2(-1)`)."
+        "Positive 1.",
+        "Negative 1.",
+        "Positive 3.",
+        "Negative 3."
       ],
       "answerIndex": 3,
       "rationale": "At quadrantal angles, `(0, -1)` gives `sin(3pi/2) = -1` and `(-1, 0)` gives `cos(pi) = -1`, yielding `-1 + 2(-1) = -3`.",
@@ -15636,10 +15636,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Determine the exact horizontal phase shift of `f(x) = 3 sin(2x - pi / 2) + 1`.",
       "choices": [
-        "Right by `pi / 4` units (factoring `2(x - pi / 4)`).",
-        "Right by `pi / 2` units (reading the constant without factoring `2`).",
-        "Left by `pi / 4` units (reversing the subtraction sign).",
-        "Right by `pi` units (multiplying `pi / 2` by `2`)."
+        "Right by `pi / 4` units.",
+        "Right by `pi / 2` units.",
+        "Left by `pi / 4` units.",
+        "Right by `pi` units."
       ],
       "answerIndex": 0,
       "rationale": "Factoring `b = 2` out of `2x - pi/2` yields `2(x - pi/4)`, showing a horizontal compression by `1/2` and phase shift RIGHT by `pi / 4`.",
@@ -16491,10 +16491,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A harbor requires at least `3.0 m` of water depth for ships to enter, and tide follows `h(t) = -1.6 cos(pi t / 6) + 3.0` on `[0, 12]`. For how many total hours in one `12`-hour cycle can ships enter safely?",
       "choices": [
-        "`3 hours` (`t` from `3` through `6` only).",
-        "`6 hours` (`t` from `3` through `9`, half the cycle).",
-        "`9 hours` (`t` from `3` through `12`).",
-        "`12 hours` (ships can enter during the entire cycle)."
+        "`3 hours`.",
+        "`6 hours`.",
+        "`9 hours`.",
+        "`12 hours`."
       ],
       "answerIndex": 1,
       "rationale": "Because `3.0 m` is the exact MIDLINE of `h(t)`, `h(t) >= 3.0` whenever `-cos(pi t / 6) >= 0`, which holds on `[3, 9]`—spanning `6` hours (half a full period).",
@@ -19246,10 +19246,10 @@
       "cognitiveProcess": "apply",
       "prompt": "For the rose `r = 5 sin(2 theta)`, at which angle `theta` in `[0, pi / 2]` does the curve reach its FIRST petal tip (maximum `|r| = 5`)?",
       "choices": [
-        "`theta = pi / 2` (where `sin(pi) = 0`).",
-        "`theta = pi / 4` (where `2 theta = pi / 2` and `sin(pi/2) = 1`).",
-        "`theta = 0` (where `sin(0) = 0`).",
-        "`theta = pi / 8` (where `sin(pi / 4) = sqrt(2) / 2`)."
+        "`theta = pi / 2`.",
+        "`theta = pi / 4`.",
+        "`theta = 0`.",
+        "`theta = pi / 8`."
       ],
       "answerIndex": 1,
       "rationale": "Maximum `r = 5` occurs when `sin(2 theta) = 1`, solving `2 theta = pi / 2 -> theta = pi / 4` (bisecting Quadrant I).",
@@ -20291,10 +20291,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A delivery drone's altitude `A(t)` in meters is `A(2) = 18` and `A(7) = 53`. Using the average rate of change on `[2, 7]`, what linear estimate does the secant line predict at `t = 9`?",
       "choices": [
-        "`60` meters (adding only one second of the `7` m/s secant slope).",
-        "`67` meters (rate `7` m/s applied for `2` more seconds past `53` m).",
-        "`71` meters (using rate `9` m/s by miscomputing `53 - 18`).",
-        "`88` meters (multiplying `7` m/s by `10` seconds instead of `2` seconds)."
+        "`60` meters.",
+        "`67` meters.",
+        "`71` meters.",
+        "`88` meters."
       ],
       "answerIndex": 1,
       "rationale": "The average rate of change on `[2, 7]` is `(53 - 18) / (7 - 2) = 35 / 5 = 7` m/s; extending linearly `2` seconds beyond `t = 7` gives `53 + 7(9 - 7) = 67` meters.",
@@ -21621,10 +21621,10 @@
       "cognitiveProcess": "apply",
       "prompt": "What is the horizontal asymptote of the rational function `r(x) = (9x^3 - 4x + 1) / (3x^3 + 7x^2 - 2)`?",
       "choices": [
-        "`y = 0` (which occurs only when denominator degree exceeds numerator degree).",
-        "`y = -1/2` (taking the ratio of constant terms `1 / (-2)` instead of leading terms).",
+        "`y = 0`.",
+        "`y = -1/2`.",
         "No horizontal asymptote because rational functions with cubics never level off.",
-        "`y = 3` (ratio of equal-degree leading coefficients `9 / 3`)."
+        "`y = 3`."
       ],
       "answerIndex": 3,
       "rationale": "Because numerator and denominator both have degree `3`, dividing top and bottom by `x^3` gives `lim_{x -> +/-infinity} r(x) = 9 / 3 = 3`, establishing horizontal asymptote `y = 3`.",
@@ -21716,10 +21716,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Find the slant (oblique) asymptote of `f(x) = (2x^2 - 5x + 7) / (x - 3)` using polynomial division.",
       "choices": [
-        "`y = 2x - 11` (adding instead of subtracting during polynomial long division).",
-        "`y = 2x + 1` (since `f(x) = 2x + 1 + 10 / (x - 3)`).",
-        "`y = 2x - 5` (dropping the denominator constant `-3` before dividing).",
-        "`y = 2` (mistaking the leading ratio for a horizontal asymptote)."
+        "`y = 2x - 11`.",
+        "`y = 2x + 1`.",
+        "`y = 2x - 5`.",
+        "`y = 2`."
       ],
       "answerIndex": 1,
       "rationale": "Dividing `2x^2 - 5x + 7` by `x - 3` gives quotient `2x + 1` and remainder `10`: `(2x + 1)(x - 3) + 10 = 2x^2 - 5x + 7`. As `|x| -> infinity`, `10/(x - 3) -> 0`, leaving slant asymptote `y = 2x + 1`.",
@@ -22761,10 +22761,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A student performs polynomial division of the quartic `P(x) = x^4 - 3x^3 + 2x - 9` by linear binomial `(x + 2)`. Rather than carrying out long division, what constant remainder does direct substitution yield?",
       "choices": [
-        "`27` (evaluating `P(-2) = 16 + 24 - 4 - 9 = 27`).",
-        "`-13` (evaluating `P(2) = 16 - 24 + 4 - 9` instead of `P(-2)`).",
-        "`-21` (evaluating `(-2)^4` as `-16` instead of `+16`).",
-        "`35` (evaluating `2(-2)` as `+4` instead of `-4`)."
+        "`27`.",
+        "`-13`.",
+        "`-21`.",
+        "`35`."
       ],
       "answerIndex": 0,
       "rationale": "Dividing by `(x + 2) = (x - (-2))` yields remainder `P(-2) = (-2)^4 - 3(-2)^3 + 2(-2) - 9 = 16 - 3(-8) - 4 - 9 = 16 + 24 - 4 - 9 = 27`.",
@@ -23141,10 +23141,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A calibration curve `f` accepts inputs over `[-6, 10]` and outputs values in `[2, 8]`. When transformed into `g(x) = -f(2x) + 5`, what new input domain and output range result?",
       "choices": [
-        "Domain `[-12, 20]` and range `[-3, 3]` (stretching horizontally instead of compressing).",
-        "Domain `[-3, 5]` and range `[7, 13]` (forgetting the vertical reflection `-f`).",
+        "Domain `[-12, 20]` and range `[-3, 3]`.",
+        "Domain `[-3, 5]` and range `[7, 13]`.",
         "Domain `[-3, 5]` and range `[-3, 3]`.",
-        "Domain `[-3, 5]` and range `[-7, -1]` (negating `+5` along with `f`)."
+        "Domain `[-3, 5]` and range `[-7, -1]`."
       ],
       "answerIndex": 2,
       "rationale": "Requiring `-6 <= 2x <= 10` divides bounds by `2` to give domain `[-3, 5]`. Negating range `[2, 8]` gives `[-8, -2]`, and adding `5` shifts it to `[-3, 3]`.",
@@ -23711,10 +23711,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A mobile plan charges a flat `$25` for up to `10` GB of data, plus `$4` for each gigabyte above `10` GB. What is the piecewise cost `C(g)` at `g = 14.5` GB?",
       "choices": [
-        "`$43` (`25 + 4 * (14.5 - 10) = 25 + 18 = 43`).",
-        "`$83` (charging `$4` on all `14.5` GB instead of only the `4.5` GB over `10`).",
-        "`$58` (ignoring the `$25` base fee and multiplying `14.5 * 4`).",
-        "`$25` (assuming the flat tier covers every usage level above `10` GB)."
+        "`$43`.",
+        "`$83`.",
+        "`$58`.",
+        "`$25`."
       ],
       "answerIndex": 0,
       "rationale": "For `g > 10`, the piecewise branch is `C(g) = 25 + 4(g - 10)`. Substituting `g = 14.5` yields `25 + 4(4.5) = 25 + 18 = $43`.",
@@ -23806,10 +23806,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A tank starts with `10` L of pure water and receives brine at `2` L/min containing `0.6` kg/L salt. Its concentration is `C(t) = (1.2t) / (10 + 2t)` kg/L. What concentration does `C(t)` approach as `t -> +infinity`?",
       "choices": [
-        "`0.12` kg/L (dividing `1.2` by the initial `10` L water volume).",
-        "`0` kg/L (assuming salt concentration dilutes to zero as time grows).",
-        "`0.6` kg/L (horizontal asymptote `1.2 / 2 = 0.6`, matching the incoming brine).",
-        "`1.2` kg/L (reading the numerator rate without dividing by total flow `2t`)."
+        "`0.12` kg/L.",
+        "`0` kg/L.",
+        "`0.6` kg/L.",
+        "`1.2` kg/L."
       ],
       "answerIndex": 2,
       "rationale": "Because numerator `1.2t` and denominator `2t + 10` both have degree `1`, `lim_{t -> +infinity} C(t) = 1.2 / 2 = 0.6` kg/L—physically matching the incoming brine concentration.",
@@ -23901,10 +23901,10 @@
       "cognitiveProcess": "apply",
       "prompt": "In an arithmetic sequence, `a_4 = 19` and `a_9 = 44`. What are the common difference `d` and the value of `a_15`?",
       "choices": [
-        "`d = 5` and `a_15 = 69` (stepping `5` times instead of `6` times past `a_9`).",
-        "`d = 5` and `a_15 = 74` (`44 + 6 * 5 = 74`).",
-        "`d = 6.25` and `a_15 = 81.5` (dividing `25` by `4` instead of `9 - 4 = 5`).",
-        "`d = 5` and `a_15 = 79` (adding `15 * 5` to `a_1 = 4` instead of `14 * 5`)."
+        "`d = 5` and `a_15 = 69`.",
+        "`d = 5` and `a_15 = 74`.",
+        "`d = 6.25` and `a_15 = 81.5`.",
+        "`d = 5` and `a_15 = 79`."
       ],
       "answerIndex": 1,
       "rationale": "From `a_9 - a_4 = 5d = 44 - 19 = 25`, we get `d = 5`. Advancing `15 - 9 = 6` steps from `a_9 = 44` yields `a_15 = 44 + 6(5) = 74`.",
@@ -23996,10 +23996,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A geometric sequence with positive terms has `g_3 = 12` and `g_6 = 96`. What is the common ratio `r` and `g_8`?",
       "choices": [
-        "`r = 2` and `g_8 = 192` (multiplying `g_6` by `r` once instead of `r^2`).",
-        "`r = 4` and `g_8 = 1,536` (dividing `8` by `2` instead of taking cube root of `8`).",
-        "`r = 28` and `g_8 = 152` (treating the sequence as arithmetic with `d = 84/3`).",
-        "`r = 2` and `g_8 = 384` (`96 * 2^2 = 384`)."
+        "`r = 2` and `g_8 = 192`.",
+        "`r = 4` and `g_8 = 1,536`.",
+        "`r = 28` and `g_8 = 152`.",
+        "`r = 2` and `g_8 = 384`."
       ],
       "answerIndex": 3,
       "rationale": "Dividing `g_6 / g_3 = r^3 = 96 / 12 = 8` yields positive common ratio `r = 2`. Multiplying twice past `g_6 = 96` (`8 - 6 = 2` steps) gives `g_8 = 96 * 2^2 = 384`.",
@@ -24471,10 +24471,10 @@
       "cognitiveProcess": "apply",
       "prompt": "An exponential function `f(x) = a * b^x` passes through `(1, 10)` and `(3, 90)` with `b > 0`. What is `f(4)`?",
       "choices": [
-        "`130` (adding constant linear slope `40` to `90`).",
-        "`810` (multiplying `90` by `9` instead of `b = 3`).",
-        "`270` (`b^2 = 9` so `b = 3`, and `f(4) = 90 * 3 = 270`).",
-        "`180` (setting `b = 2` instead of `sqrt(9) = 3`)."
+        "`130`.",
+        "`810`.",
+        "`270`.",
+        "`180`."
       ],
       "answerIndex": 2,
       "rationale": "Dividing `f(3)/f(1) = b^(3-1) = b^2 = 90/10 = 9` gives positive base `b = 3`; advancing one unit from `x = 3` gives `f(4) = 90 * 3 = 270`.",
@@ -24661,10 +24661,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Which expression is algebraically equivalent to `f(x) = 12 * 2^(x - 3)` in standard form `a * b^x`?",
       "choices": [
-        "`1.5 * 2^x` (rewriting `2^(x - 3)` as `(1/8) * 2^x`, then `12 / 8 = 1.5`).",
-        "`96 * 2^x` (multiplying `12 * 8` instead of dividing `12 / 8`).",
-        "`2 * 2^x` (dividing `12 / 6` as if `2^3 = 6`).",
-        "`4 * 2^x` (dividing `12 / 3` instead of `12 / 2^3`)."
+        "`1.5 * 2^x`.",
+        "`96 * 2^x`.",
+        "`2 * 2^x`.",
+        "`4 * 2^x`."
       ],
       "answerIndex": 0,
       "rationale": "Using exponent law `2^(x - 3) = 2^x * 2^(-3) = (1/8) * 2^x`, multiplying by `12` gives `(12/8) * 2^x = 1.5 * 2^x`—showing a horizontal shift equals a vertical dilation.",
@@ -24851,10 +24851,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Which rewritten form of `h(x) = 9^(x + 1/2)` has base `3`?",
       "choices": [
-        "`3^(2x + 1/2)` (failing to distribute `2` onto the `1/2` term).",
-        "`3^(x + 1)` (forgetting to multiply `x` by `2` when changing base `9` to `3`).",
-        "`3^(x/2 + 1/4)` (dividing exponents by `2` instead of multiplying by `2`).",
-        "`3^(2x + 1)` (substituting `9 = 3^2` and multiplying exponents `2(x + 1/2)`)."
+        "`3^(2x + 1/2)`.",
+        "`3^(x + 1)`.",
+        "`3^(x/2 + 1/4)`.",
+        "`3^(2x + 1)`."
       ],
       "answerIndex": 3,
       "rationale": "Rewriting base `9` as `3^2` and applying the power-of-a-power rule distributes `2` across the entire exponent: `(3^2)^(x + 1/2) = 3^(2x + 1)`.",
@@ -24946,10 +24946,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A lab culture starts with `250` bacteria and doubles every `4` hours (`P(t) = 250 * 2^(t/4)`). How many bacteria are present after `12` hours?",
       "choices": [
-        "`1,500` bacteria (multiplying `250 * 6` as if doubling `3` times multiplies by `6`).",
-        "`2,000` bacteria (`250 * 2^3 = 250 * 8 = 2,000`).",
-        "`1,000` bacteria (using `2^2 = 4` instead of `12 / 4 = 3` doubling periods).",
-        "`750` bacteria (adding `250` twice linearly over `12` hours)."
+        "`1,500` bacteria.",
+        "`2,000` bacteria.",
+        "`1,000` bacteria.",
+        "`750` bacteria."
       ],
       "answerIndex": 1,
       "rationale": "Over `12` hours, exactly `12 / 4 = 3` complete doubling intervals occur, multiplying the initial `250` bacteria by `2^3 = 8` to produce `P(12) = 2,000` bacteria.",
@@ -25042,7 +25042,7 @@
       "prompt": "A car bought for `$24,000` depreciates by `15%` each year. Which model gives its value `V(t)` after `t` years, and what is `V(2)`?",
       "choices": [
         "`V(t) = 24,000 * (0.15)^t` with `V(2) = $540`.",
-        "`V(t) = 24,000 * (0.85)^t` with `V(2) = $16,800` (subtracting `30%` linearly).",
+        "`V(t) = 24,000 * (0.85)^t` with `V(2) = $16,800`.",
         "`V(t) = 24,000 * (0.85)^t` with `V(2) = $17,340`.",
         "`V(t) = 24,000 * (1.15)^t` with `V(2) = $31,740`."
       ],
@@ -25421,10 +25421,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A lab instrument feeds reading `g(x) = 2x + 1` directly into calibration formula `f(u) = sqrt(u - 3)`. For which real inputs `x` does the chained output `f(g(x))` produce a real value?",
       "choices": [
-        "`x >= 3` (copying the domain of `f` directly without applying `g`).",
-        "`x >= 7` (evaluating `g(3) = 7` instead of solving `g(x) >= 3`).",
+        "`x >= 3`.",
+        "`x >= 7`.",
         "All real numbers because `g(x) = 2x + 1` is defined for all real `x`.",
-        "`x >= 1` (requiring `g(x) >= 3`, i.e., `2x + 1 >= 3`)."
+        "`x >= 1`."
       ],
       "answerIndex": 3,
       "rationale": "For `f(g(x)) = sqrt((2x + 1) - 3) = sqrt(2x - 2)` to be real, the radicand must satisfy `2x - 2 >= 0`, which gives `x >= 1`.",
@@ -25518,8 +25518,8 @@
       "choices": [
         "`f(g(2)) = 1` and `f(g(5)) = 9` (evaluating `g(g(2))` instead of `f(g(2))`).",
         "`f(g(2)) = 9` and `f(g(5)) = -4`.",
-        "`f(g(2)) = 14` and `f(g(5)) = -3` (adding `g(x) + f(x)` instead of composing).",
-        "`f(g(2)) = 45` and `f(g(5)) = -4` (multiplying `g(2) * f(5)` instead of composing)."
+        "`f(g(2)) = 14` and `f(g(5)) = -3`.",
+        "`f(g(2)) = 45` and `f(g(5)) = -4`."
       ],
       "answerIndex": 1,
       "rationale": "Evaluating nested compositions from the inside out: first `g(2) = 5` feeds into `f` to give `f(5) = 9`, and similarly `g(5) = 1` feeds into `f` to give `f(1) = -4`.",
@@ -25612,9 +25612,9 @@
       "prompt": "A sensor conversion rule maps raw signal `x` to calibrated output `f(x) = (4x - 5) / 3`. Derive the reverse formula `f^(-1)(x)` and determine what raw signal produces calibrated output `7`.",
       "choices": [
         "`f^(-1)(x) = (3x + 5) / 4` and `f^(-1)(7) = 6.5`.",
-        "`f^(-1)(x) = (3x - 5) / 4` and `f^(-1)(7) = 4` (forgetting to add `5`).",
-        "`f^(-1)(x) = 3 / (4x - 5)` and `f^(-1)(7) = 3/23` (taking the reciprocal instead of inverse).",
-        "`f^(-1)(x) = (4x + 5) / 3` and `f^(-1)(7) = 11` (only flipping the minus sign)."
+        "`f^(-1)(x) = (3x - 5) / 4` and `f^(-1)(7) = 4`.",
+        "`f^(-1)(x) = 3 / (4x - 5)` and `f^(-1)(7) = 3/23`.",
+        "`f^(-1)(x) = (4x + 5) / 3` and `f^(-1)(7) = 11`."
       ],
       "answerIndex": 0,
       "rationale": "Swapping `x = (4y - 5)/3` gives `3x = 4y - 5`, so `y = (3x + 5)/4`. Checking `f^(-1)(7) = (21 + 5)/4 = 6.5`, and indeed `f(6.5) = (26 - 5)/3 = 7`.",
@@ -25896,10 +25896,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Evaluate the exact sum `log_3(81) + log_5(1/25) + log_8(2)`.",
       "choices": [
-        "`19/3` (evaluating `log_5(1/25)` as `+2` instead of `-2`).",
-        "`5` (evaluating `log_8(2)` as `3` instead of `1/3`).",
-        "`-5/3` (evaluating `log_3(81)` as `0` instead of `4`).",
-        "`7/3` (`4 + (-2) + 1/3 = 7/3`)."
+        "`19/3`.",
+        "`5`.",
+        "`-5/3`.",
+        "`7/3`."
       ],
       "answerIndex": 3,
       "rationale": "Evaluating each logarithm from its exponential definition gives `3^4 = 81` (`4`), `5^(-2) = 1/25` (`-2`), and `8^(1/3) = 2` (`1/3`); adding `4 - 2 + 1/3` yields `7/3`.",
@@ -25991,10 +25991,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Evaluate `ln(e^7) - 10^(log_10(9)) + log_7(1)`.",
       "choices": [
-        "`16` (adding `9` instead of subtracting `9`).",
-        "`-2` (`7 - 9 + 0 = -2`).",
-        "`-1` (evaluating `log_7(1)` as `1` instead of `0`).",
-        "`-3` (evaluating `ln(e^7)` as `6` instead of `7`)."
+        "`16`.",
+        "`-2`.",
+        "`-1`.",
+        "`-3`."
       ],
       "answerIndex": 1,
       "rationale": "Inverse identities give `ln(e^7) = 7`, `10^(log_10(9)) = 9`, and `log_7(1) = 0` (`7^0 = 1`), yielding `7 - 9 + 0 = -2`.",
@@ -26846,10 +26846,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Using change of base, evaluate `log_9(27) * log_8(32)` exactly.",
       "choices": [
-        "`15/4` (computing `log_8(32)` as `5/2` instead of `5/3`).",
-        "`5/2` (`(3/2) * (5/3) = 5/2`).",
-        "`6/5` (inverting `log_9(27)` to `2/3` instead of `3/2`).",
-        "`12` (dividing `27/9 = 3` and `32/8 = 4` and multiplying `3 * 4`)."
+        "`15/4`.",
+        "`5/2`.",
+        "`6/5`.",
+        "`12`."
       ],
       "answerIndex": 1,
       "rationale": "Writing in base `3` and base `2`: `log_9(27) = log_3(27)/log_3(9) = 3/2` and `log_8(32) = log_2(32)/log_2(8) = 5/3`; multiplying `(3/2) * (5/3) = 5/2`.",
@@ -26941,10 +26941,10 @@
       "cognitiveProcess": "apply",
       "prompt": "If `ln(a) = 2` and `ln(b) = 5`, what is the exact value of `ln(a^3 * e^4 / b^2)`?",
       "choices": [
-        "`-4` (forgetting that `ln(e^4)` contributes `+4`).",
-        "`20` (adding `2(5)` instead of subtracting `2*ln(b)`).",
-        "`0` (`3(2) + 4 - 2(5) = 6 + 4 - 10 = 0`).",
-        "`-16` (computing `2^3 + 4 - 5^2` instead of `3*ln(a) + 4 - 2*ln(b)`)."
+        "`-4`.",
+        "`20`.",
+        "`0`.",
+        "`-16`."
       ],
       "answerIndex": 2,
       "rationale": "Applying product, quotient, and power logarithm rules expands the expression into `3*ln(a) + ln(e^4) - 2*ln(b)`; substituting `ln(a) = 2`, `ln(e^4) = 4`, and `ln(b) = 5` gives `6 + 4 - 10 = 0`.",
@@ -27036,9 +27036,9 @@
       "cognitiveProcess": "apply",
       "prompt": "When condensing `log_3(x + 2) + log_3(x - 4) = 3` into a quadratic equation, two algebraic candidates emerge. Which candidate(s) survive domain verification in the original equation?",
       "choices": [
-        "Only `x = 7` (`x = -5` is extraneous because it makes both log arguments negative).",
+        "Only `x = 7`.",
         "Both `x = 7` and `x = -5` because both satisfy `(x + 2)(x - 4) = 27`.",
-        "Only `x = 5` (solving `(x + 2)(x - 4) = 9` using `3^2` instead of `3^3`).",
+        "Only `x = 5`.",
         "No real solution because `27` cannot be factored into integers."
       ],
       "answerIndex": 0,
@@ -27131,10 +27131,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A continuous-growth experiment reaches threshold `35` when `5 * e^(2x - 1) = 35`. Isolate the base-`e` factor and apply the natural logarithm to determine the exact real solution `x`.",
       "choices": [
-        "`x = ln(7) / 2 - 1` (subtracting `1` instead of adding `1` and forgetting to divide `1` by `2`).",
-        "`x = (ln(30) + 1) / 2` (subtracting `5` from `35` instead of dividing by `5`).",
+        "`x = ln(7) / 2 - 1`.",
+        "`x = (ln(30) + 1) / 2`.",
         "`x = (ln(7) + 1) / 2`",
-        "`x = ln(7/2) + 1/2` (moving division by `2` inside `ln(7)`)."
+        "`x = ln(7/2) + 1/2`."
       ],
       "answerIndex": 2,
       "rationale": "Divide by `5` to get `e^(2x - 1) = 7`, take natural log `2x - 1 = ln(7)`, add `1`, and divide by `2`: `x = (ln(7) + 1) / 2` (`~1.473`).",
@@ -27417,8 +27417,8 @@
       "prompt": "A memory-retention model is `R(t) = 85 - 15 * ln(t + 1)` percent after `t` days (`t >= 0`). What is the initial retention `R(0)` and how does retention change as `t` grows?",
       "choices": [
         "`R(0) = 70%`, and retention decreases at a constant linear rate.",
-        "`R(0) = 85%`, and retention decreases at a slowing rate (concave up).",
-        "`R(0) = 85%`, and retention decreases faster and faster (concave down).",
+        "`R(0) = 85%`, and retention decreases at a slowing rate.",
+        "`R(0) = 85%`, and retention decreases faster and faster.",
         "`R(0) = 0%`, and retention increases toward `85%` over time."
       ],
       "answerIndex": 1,
@@ -27701,10 +27701,10 @@
       "cognitiveProcess": "apply",
       "prompt": "On a semi-log plot of `log_2(y)` versus `x`, a line passes through `(1, 4)` and `(4, 10)`. What is the exponential base `b` of the underlying model `y = a * b^x`?",
       "choices": [
-        "`b = 2` (confusing the linear slope `m = 2` directly with the exponential base `b`).",
-        "`b = 4` (line slope `m = (10 - 4)/(4 - 1) = 2`, so `b = 2^2 = 4`).",
-        "`b = 8` (computing `2^3` from `4 - 1 = 3`).",
-        "`b = 16` (using `2^4` from the first y-coordinate `4`)."
+        "`b = 2`.",
+        "`b = 4`.",
+        "`b = 8`.",
+        "`b = 16`."
       ],
       "answerIndex": 1,
       "rationale": "The semi-log line has slope `m = (10 - 4)/(4 - 1) = 2 = log_2(b)`, so `b = 2^2 = 4` (and `log_2(a) = 4 - 2(1) = 2` gives `a = 4`, `y = 4 * 4^x`).",
@@ -27986,10 +27986,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A circle of radius `15` cm has a central angle of `4*pi/5` radians. What is the exact arc length subtended by this angle?",
       "choices": [
-        "`12*pi` cm (`s = r * theta = 15 * 4*pi/5 = 12*pi`).",
-        "`6*pi` cm (halving the arc length as if using `1/2 * r * theta`).",
-        "`24*pi` cm (multiplying by diameter `30` instead of radius `15`).",
-        "`3*pi` cm (omitting the factor of `4` in `4*pi/5`)."
+        "`12*pi` cm.",
+        "`6*pi` cm.",
+        "`24*pi` cm.",
+        "`3*pi` cm."
       ],
       "answerIndex": 0,
       "rationale": "In radian measure, circular arc length equals radius times central angle: `s = r * theta = 15 * (4*pi / 5) = 3 * 4*pi = 12*pi` cm.",
@@ -28558,7 +28558,7 @@
       "choices": [
         "Amplitude `12`, midline `y = 13`, and period `4`.",
         "Amplitude `6`, midline `y = 13`, and period `8`.",
-        "Amplitude `6`, midline `y = 13`, and period `4` (using half-period distance `5 - 1`).",
+        "Amplitude `6`, midline `y = 13`, and period `4`.",
         "Amplitude `6`, midline `y = 6`, and period `8`."
       ],
       "answerIndex": 1,
@@ -29031,10 +29031,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Monthly mean temperature `T(m)` in a city reaches a low of `30` deg F at `m = 1` (January) and a high of `78` deg F at `m = 7` (July) with a `12`-month cycle. Using `T(m) = -24 * cos((pi/6)(m - 1)) + 54`, what is `T(5)` (May)?",
       "choices": [
-        "`42` deg F (evaluating `cos(2*pi/3)` as `+1/2` instead of `-1/2`).",
-        "`54` deg F (evaluating `cos(2*pi/3)` as `0` instead of `-1/2`).",
-        "`66` deg F (`-24 * cos(2*pi/3) + 54 = -24(-1/2) + 54 = 66`).",
-        "`74.8` deg F (using `sqrt(3)/2` instead of `1/2` for `cos(2*pi/3)`)."
+        "`42` deg F.",
+        "`54` deg F.",
+        "`66` deg F.",
+        "`74.8` deg F."
       ],
       "answerIndex": 2,
       "rationale": "Substituting `m = 5` gives angle `(pi/6)(4) = 2*pi/3`, where `cos(2*pi/3) = -1/2`. Thus `T(5) = -24(-1/2) + 54 = 12 + 54 = 66` deg F.",
@@ -29601,10 +29601,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Evaluate the exact sum `arcsin(1/2) + arctan(sqrt(3)) - arccos(0)`.",
       "choices": [
-        "`pi` (adding `pi/2` instead of subtracting `arccos(0)`).",
-        "`0` (`pi/6 + pi/3 - pi/2 = 0`).",
+        "`pi`.",
+        "`0`.",
         "`pi/6` (evaluating `arctan(sqrt(3))` as `pi/6` instead of `pi/3`).",
-        "`pi/2` (evaluating `arccos(0)` as `0` instead of `pi/2`)."
+        "`pi/2`."
       ],
       "answerIndex": 1,
       "rationale": "Principal values are `arcsin(1/2) = pi/6`, `arctan(sqrt(3)) = pi/3`, and `arccos(0) = pi/2`; summing `pi/6 + pi/3 - pi/2 = pi/2 - pi/2 = 0`.",
@@ -29793,8 +29793,8 @@
       "choices": [
         "`2` solutions (forgetting that `3x` spans `[0, 6*pi)` instead of `[0, 2*pi)`).",
         "`6` solutions (`2` per cycle across `3` full cycles in `[0, 2*pi)`).",
-        "`3` solutions (finding only one solution per cycle instead of two).",
-        "`12` solutions (doubling `6` unnecessarily)."
+        "`3` solutions.",
+        "`12` solutions."
       ],
       "answerIndex": 1,
       "rationale": "As `x` runs over `[0, 2*pi)`, `3x` runs over `[0, 6*pi)` (`3` full periods of cosine). Since `cos(u) = 1/2` has `2` roots per `2*pi` period, there are `3 * 2 = 6` solutions (`pi/9, 5*pi/9, 7*pi/9, 11*pi/9, 13*pi/9, 17*pi/9`).",
@@ -30456,10 +30456,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Simplify the trigonometric expression `(1 - cos^2(x)) * csc(x) * sec(x)` wherever defined.",
       "choices": [
-        "`cot(x)` (inverting `sin(x)/cos(x)` into `cos(x)/sin(x)`).",
-        "`tan(x)` (reducing `sin^2(x) * csc(x) * sec(x)` to `sin(x)/cos(x)`).",
-        "`sin(x)` (omitting the `sec(x) = 1/cos(x)` factor).",
-        "`1` (canceling both `sin` factors with `csc` and `sec`)."
+        "`cot(x)`.",
+        "`tan(x)`.",
+        "`sin(x)`.",
+        "`1`."
       ],
       "answerIndex": 1,
       "rationale": "By Pythagorean identity, `1 - cos^2(x) = sin^2(x)`. Multiplying `sin^2(x) * (1/sin(x)) * (1/cos(x))` cancels one `sin(x)` to leave `sin(x)/cos(x) = tan(x)`.",
@@ -30647,9 +30647,9 @@
       "prompt": "Convert the rectangular point `(-3*sqrt(3), 3)` into polar coordinates `(r, theta)` with `r > 0` and `0 <= theta < 2*pi`.",
       "choices": [
         "`(6, -pi/6)` (using `arctan(-1/sqrt(3))` directly in Quadrant IV instead of Quadrant II).",
-        "`(6, 5*pi/6)` (`r = sqrt(27 + 9) = 6`, Quadrant II angle `5*pi/6`).",
-        "`(6, 2*pi/3)` (swapping `tan = -1/sqrt(3)` with `tan = -sqrt(3)`).",
-        "`(36, 5*pi/6)` (forgetting to take the square root of `r^2 = 36`)."
+        "`(6, 5*pi/6)`.",
+        "`(6, 2*pi/3)`.",
+        "`(36, 5*pi/6)`."
       ],
       "answerIndex": 1,
       "rationale": "Computing `r = sqrt((-3*sqrt(3))^2 + 3^2) = sqrt(27 + 9) = 6`, and `(-3*sqrt(3), 3)` lies in Quadrant II with `tan(theta) = -1/sqrt(3)`, giving `theta = 5*pi/6`.",
@@ -31216,10 +31216,10 @@
       "cognitiveProcess": "evaluate",
       "prompt": "On `[0, pi/2]`, `r(theta) = 2 + 4*sin(theta)` is positive and increasing from `2` to `6`. What does the average rate of change `8 / pi` on `[0, pi/2]` estimate for `r(pi/4)` via linear interpolation?",
       "choices": [
-        "`4.83` (which is the exact curve value, not the linear secant interpolation).",
-        "`4` (linear secant midpoint of `2` and `6`, below actual `4.83`).",
-        "`6` (using the right endpoint `r(pi/2)` without scaling by half the interval).",
-        "`3` (taking half of `6` while omitting initial radius `r(0) = 2`)."
+        "`4.83`.",
+        "`4`.",
+        "`6`.",
+        "`3`."
       ],
       "answerIndex": 1,
       "rationale": "Secant estimate at midpoint `pi/4` is `r(0) + (8/pi)*(pi/4) = 2 + 2 = 4`. Because `r(theta)` is concave down on `[0, pi/2]`, the secant estimate `4` sits below actual `2 + 2*sqrt(2) = 4.828`.",

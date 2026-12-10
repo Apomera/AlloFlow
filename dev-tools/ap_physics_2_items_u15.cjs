@@ -12,9 +12,9 @@ const PHYSICS_2_ITEMS_U15 = [
     'A violet LED emits monochromatic photons of wavelength 400 nm (hc = 1240 eV nm). What is the energy of a single photon emitted by this LED?',
     '3.10 eV',
     [
-      '0.32 eV (divides wavelength by hc)',
-      '4.96 eV (uses 250 nm ultraviolet value)',
-      '1.55 eV (halves photon energy)',
+      '0.32 eV',
+      '4.96 eV',
+      '1.55 eV',
     ],
     'By the Planck-Einstein quantum relation, single-photon energy equals E = h c / lambda = 1240 eV nm / 400 nm = 3.10 eV.',
     [
@@ -26,9 +26,9 @@ const PHYSICS_2_ITEMS_U15 = [
     'An electron (mass 9.11e-31 kg) travels at speed 2.0e6 m/s (h = 6.63e-34 J s). What is its approximate de Broglie wavelength?',
     '3.64e-10 m',
     [
-      '7.28e-10 m (uses half the electron speed)',
-      '1.82e-10 m (doubles electron momentum)',
-      '1.21e-24 m (multiplies h by momentum)',
+      '7.28e-10 m',
+      '1.82e-10 m',
+      '1.21e-24 m',
     ],
     'By the de Broglie relation, lambda = h / (m v) = 6.63e-34 / ((9.11e-31)(2.0e6)) = 6.63e-34 / 1.822e-24 = 3.64e-10 m (0.364 nm).',
     [
@@ -68,9 +68,9 @@ const PHYSICS_2_ITEMS_U15 = [
     'In the Bohr model of hydrogen (E_n = -13.6 eV / n^2), an electron drops from the n = 3 state (-1.51 eV) to the n = 2 state (-3.40 eV). What is the energy of the emitted photon?',
     '1.89 eV',
     [
-      '4.91 eV (adds magnitudes of both energy levels)',
-      '10.2 eV (computes n = 2 to n = 1 drop)',
-      '12.1 eV (computes n = 3 to n = 1 drop)',
+      '4.91 eV',
+      '10.2 eV',
+      '12.1 eV',
     ],
     'Energy conservation gives E_photon = E_upper - E_lower = -1.51 eV - (-3.40 eV) = +1.89 eV (the visible red Balmer-alpha line at 656 nm).',
     [
@@ -82,9 +82,9 @@ const PHYSICS_2_ITEMS_U15 = [
     'A sample of hydrogen atoms is excited to the n = 4 energy level. How many distinct photon energies (spectral emission lines) can be emitted as electrons cascade back down to the n = 1 ground state?',
     '6 distinct spectral lines',
     [
-      '3 distinct spectral lines (counts adjacent steps only)',
-      '4 distinct spectral lines (equals principal quantum number)',
-      '12 distinct spectral lines (counts upward absorptions too)',
+      '3 distinct spectral lines',
+      '4 distinct spectral lines',
+      '12 distinct spectral lines',
     ],
     'Counting all downward pairs from n = 4 gives 4(4 - 1) / 2 = 6 unique transitions: 4->3, 4->2, 4->1, 3->2, 3->1, and 2->1.',
     [
@@ -110,9 +110,9 @@ const PHYSICS_2_ITEMS_U15 = [
     'What minimum photon energy is required to completely ionize a hydrogen atom initially in its first excited state (n = 2, E_2 = -3.40 eV)?',
     '3.40 eV',
     [
-      '13.6 eV (ionizes from ground state n = 1)',
-      '10.2 eV (excites n = 1 to n = 2 instead)',
-      '1.51 eV (ionizes from n = 3 state instead)',
+      '13.6 eV',
+      '10.2 eV',
+      '1.51 eV',
     ],
     'Ionization frees the electron to E = 0 eV; starting at E_2 = -3.40 eV requires E_photon = 0 - (-3.40 eV) = 3.40 eV.',
     [
@@ -124,9 +124,9 @@ const PHYSICS_2_ITEMS_U15 = [
     'A hypothetical atom has bound energy levels at -10.0 eV (ground), -6.0 eV, -3.5 eV, and -1.0 eV. Which incoming photon energy can a ground-state atom ABSORB without ionizing?',
     '6.5 eV',
     [
-      '5.0 eV (falls between allowed excited levels)',
-      '3.5 eV (equals a level value rather than a gap)',
-      '8.0 eV (misses every allowed transition gap)',
+      '5.0 eV',
+      '3.5 eV',
+      '8.0 eV',
     ],
     'Allowed bound absorption gaps from the -10.0 eV ground state are 4.0 eV (-6.0), 6.5 eV (-3.5), and 9.0 eV (-1.0); therefore a 6.5 eV photon is absorbed exactly to reach the -3.5 eV level.',
     [
@@ -208,9 +208,9 @@ const PHYSICS_2_ITEMS_U15 = [
     'Ultraviolet photons of energy 4.96 eV strike a clean sodium surface whose work function is phi = 2.30 eV. What is the maximum kinetic energy K_max of ejected photoelectrons?',
     '2.66 eV',
     [
-      '7.26 eV (adds work function to photon energy)',
-      '4.96 eV (ignores binding work function)',
-      '2.30 eV (reports work function itself)',
+      '7.26 eV',
+      '4.96 eV',
+      '2.30 eV',
     ],
     'By Einstein photoelectric energy conservation, maximum ejected kinetic energy is K_max = E_photon - phi = 4.96 eV - 2.30 eV = 2.66 eV.',
     [
@@ -222,9 +222,9 @@ const PHYSICS_2_ITEMS_U15 = [
     'A metal cathode has a photoelectric threshold wavelength of lambda_0 = 500 nm. When illuminated by 250 nm ultraviolet light (hc = 1240 eV nm), what stopping potential V_stop reduces the photocurrent to zero?',
     '2.48 V',
     [
-      '4.96 V (ignores threshold work function)',
-      '1.24 V (halves the stopping potential)',
-      '7.44 V (adds incident and threshold energies)',
+      '4.96 V',
+      '1.24 V',
+      '7.44 V',
     ],
     'Work function is phi = 1240 / 500 = 2.48 eV and incident photon energy is E = 1240 / 250 = 4.96 eV; thus K_max = 4.96 - 2.48 = 2.48 eV, requiring stopping potential V_stop = K_max / e = 2.48 V.',
     [
@@ -278,9 +278,9 @@ const PHYSICS_2_ITEMS_U15 = [
     'A high-energy X-ray photon scatters straight backward (theta = 180 degrees) off a stationary free electron (h / (m_e c) = 2.43 pm). By how much does the photon wavelength increase?',
     '4.86 pm',
     [
-      '2.43 pm (uses 90-degree shift only)',
-      '0.00 pm (assumes elastic scatter preserves lambda)',
-      '9.72 pm (doubles maximum backscattered shift)',
+      '2.43 pm',
+      '0.00 pm',
+      '9.72 pm',
     ],
     'Compton shift is dLambda = (h / (m_e c))(1 - cos theta); at theta = 180 deg, 1 - cos(180 deg) = 1 - (-1) = 2, giving dLambda = 2(2.43 pm) = 4.86 pm.',
     [
@@ -304,10 +304,10 @@ const PHYSICS_2_ITEMS_U15 = [
     ]),
   item(15, '15.6', 'SP1', 'moderate', 'interpret',
     'At which scattering angle theta does a Compton-scattered photon transfer the MAXIMUM possible kinetic energy to the recoiling free electron?',
-    'theta = 180 degrees (direct head-on backscatter)',
+    'theta = 180 degrees',
     [
-      'theta = 0 degrees (undeflected forward grazing)',
-      'theta = 90 degrees (perpendicular deflection)',
+      'theta = 0 degrees',
+      'theta = 90 degrees',
       'Energy transfer is completely identical at every angle',
     ],
     'Compton wavelength shift dLambda = (h / (m_e c))(1 - cos theta) reaches its absolute maximum (2 h / (m_e c)) at theta = 180 degrees, corresponding to the largest photon energy drop and largest electron recoil KE.',
@@ -320,9 +320,9 @@ const PHYSICS_2_ITEMS_U15 = [
     'The mass of a stable helium-4 nucleus is 0.0304 u LESS than the combined mass of two free protons and two free neutrons (1 u = 931.5 MeV / c^2). What is the total binding energy of a helium-4 nucleus?',
     '28.3 MeV',
     [
-      '7.08 MeV (reports energy per single nucleon)',
-      '14.2 MeV (halves the mass-energy conversion)',
-      '56.6 MeV (doubles total binding energy)',
+      '7.08 MeV',
+      '14.2 MeV',
+      '56.6 MeV',
     ],
     'Converting mass defect via E = dm c^2 gives E = (0.0304 u)(931.5 MeV/u) = 28.32 MeV total binding energy (7.08 MeV per nucleon).',
     [
@@ -362,9 +362,9 @@ const PHYSICS_2_ITEMS_U15 = [
     'In a nuclear fission event, a neutron (^1_0 n) strikes uranium-235 (^235_92 U), producing barium-141 (^141_56 Ba), krypton-92 (^92_36 Kr), and free neutrons. How many free neutrons are emitted?',
     '3 free neutrons',
     [
-      '2 free neutrons (omits the incoming neutron)',
-      '1 free neutron (misadds 141 + 92)',
-      '4 free neutrons (overcounts nucleon sum)',
+      '2 free neutrons',
+      '1 free neutron',
+      '4 free neutrons',
     ],
     'Conserving nucleon number A: reactants have 1 + 235 = 236 nucleons; barium + krypton account for 141 + 92 = 233 nucleons, leaving 236 - 233 = 3 free neutrons (with charge 92 = 56 + 36 balanced).',
     [
@@ -376,9 +376,9 @@ const PHYSICS_2_ITEMS_U15 = [
     'Radium-226 (^226_88 Ra) undergoes alpha decay by emitting an alpha particle (^4_2 He). What are the mass number A and atomic number Z of the resulting daughter nucleus (radon)?',
     'A = 222 and Z = 86',
     [
-      'A = 224 and Z = 84 (swaps nucleon and charge drops)',
-      'A = 226 and Z = 89 (describes beta-minus decay)',
-      'A = 222 and Z = 88 (forgets to subtract 2 protons)',
+      'A = 224 and Z = 84',
+      'A = 226 and Z = 89',
+      'A = 222 and Z = 88',
     ],
     'Alpha decay removes 2 protons and 2 neutrons (^4_2 He), so conservation of A and Z gives A = 226 - 4 = 222 and Z = 88 - 2 = 86 (^222_86 Rn).',
     [
@@ -404,9 +404,9 @@ const PHYSICS_2_ITEMS_U15 = [
     'A laboratory sample initially contains 1600 radioactive nuclei with a half-life of 6.0 hours. How many undecayed parent nuclei remain after 24 hours?',
     '100 nuclei',
     [
-      '400 nuclei (divides 1600 by 4 directly)',
-      '200 nuclei (applies only 3 half-lives)',
-      '0 nuclei (assumes decay finishes linearly)',
+      '400 nuclei',
+      '200 nuclei',
+      '0 nuclei',
     ],
     'Twenty-four hours spans k = 24 / 6.0 = 4 half-lives; exponential decay leaves N = 1600 * (1/2)^4 = 1600 / 16 = 100 undecayed nuclei.',
     [

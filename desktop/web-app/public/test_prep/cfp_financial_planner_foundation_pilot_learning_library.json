@@ -4799,152 +4799,638 @@
     {
       "term": "Fiduciary Duty at All Times",
       "definition": "CFP Board Standard requiring certificants to uphold Duties of Loyalty, Care, and Following Lawful Client Instructions whenever providing Financial Advice, not merely formal Financial Planning.",
-      "unitId": "cfp-d1-conduct-general-principles"
+      "unitId": "cfp-d1-conduct-general-principles",
+      "id": "cfp-financial-planner-foundation-pilot-term-341bd7fec4d96359",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "fiduciary duty at all times"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cfp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfp-ch-01",
+            "chapterTitle": "Chapter 1: Professional Conduct, Fiduciary Standards & General Principles",
+            "sectionId": "cfp-ch-01-sec-01",
+            "sectionHeading": "CFP Board Code of Ethics, Fiduciary Duty at All Times, Material Conflicts of Interest & Disciplinary Process",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Fee-Only Related Party Rule",
       "definition": "CFP Board compensation standard barring a certificant from claiming \"Fee-Only\" if either the certificant or any Related Party receives sales-related compensation such as commissions or 12b-1 trails.",
-      "unitId": "cfp-d1-conduct-general-principles"
+      "unitId": "cfp-d1-conduct-general-principles",
+      "id": "cfp-financial-planner-foundation-pilot-term-32b33bd315fcaaf6"
     },
     {
       "term": "7-Step Financial Planning Process",
       "definition": "Mandatory CFP Practice Standard sequence: (1) Understand Circumstances, (2) Identify/Select Goals, (3) Analyze Current & Alternatives, (4) Develop, (5) Present, (6) Implement, and (7) Monitor.",
-      "unitId": "cfp-d1-conduct-general-principles"
+      "unitId": "cfp-d1-conduct-general-principles",
+      "id": "cfp-financial-planner-foundation-pilot-term-700742e8a1ddef41",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "7-step financial planning process"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cfp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfp-ch-01",
+            "chapterTitle": "Chapter 1: Professional Conduct, Fiduciary Standards & General Principles",
+            "sectionId": "cfp-ch-01-sec-02",
+            "sectionHeading": "7-Step Financial Planning Process — Understanding Circumstances through Monitoring",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Housing Ratios 1 & 2 (28%/36%)",
       "definition": "Household solvency benchmarks limiting Front-End PITI to <= 28% of Gross Monthly Income and Back-End total debt service (PITI + recurring non-mortgage debt) to <= 36% of Gross Monthly Income.",
-      "unitId": "cfp-d1-conduct-general-principles"
+      "unitId": "cfp-d1-conduct-general-principles",
+      "id": "cfp-financial-planner-foundation-pilot-term-a00fd5926fdcb4bf"
     },
     {
       "term": "FAFSA Student Aid Index (SAI)",
       "definition": "Federal financial aid assessment treating parent-owned 529 plans gently (max 5.64%) while assessing student-owned UTMA/UGMA custodial assets harshly at 20%.",
-      "unitId": "cfp-d1-conduct-general-principles"
+      "unitId": "cfp-d1-conduct-general-principles",
+      "id": "cfp-financial-planner-foundation-pilot-term-79b100ea425085af",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "fafsa student aid index (sai)",
+          "fafsa student aid index",
+          "sai"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cfp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfp-ch-01",
+            "chapterTitle": "Chapter 1: Professional Conduct, Fiduciary Standards & General Principles",
+            "sectionId": "cfp-ch-01-sec-04",
+            "sectionHeading": "Education Funding — 529 Plans, Coverdell ESA, UTMA/UGMA, FAFSA Student Aid Index & AOTC/LLC Tax Credits",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "AOTC vs. Lifetime Learning Credit",
       "definition": "Federal tuition credits: AOTC yields up to $2,500 per student (100% first $2k + 25% next $2k, 40% refundable, 4 undergrad years), whereas LLC yields 20% of $10k ($2,000 per return, nonrefundable, unlimited years).",
-      "unitId": "cfp-d1-conduct-general-principles"
+      "unitId": "cfp-d1-conduct-general-principles",
+      "id": "cfp-financial-planner-foundation-pilot-term-6b466b7486b63c0e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aotc vs. lifetime learning credit",
+          "aotc",
+          "lifetime learning credit"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cfp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfp-ch-01",
+            "chapterTitle": "Chapter 1: Professional Conduct, Fiduciary Standards & General Principles",
+            "sectionId": "cfp-ch-01-sec-04",
+            "sectionHeading": "Education Funding — 529 Plans, Coverdell ESA, UTMA/UGMA, FAFSA Student Aid Index & AOTC/LLC Tax Credits",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "TILA (Reg Z) vs. EFTA (Reg E)",
       "definition": "Consumer fraud liability statutes capping unauthorized credit card liability at $50 (TILA) versus debit card liability at $50 within 2 business days, $500 within 60 days, and unlimited thereafter (EFTA).",
-      "unitId": "cfp-d1-conduct-general-principles"
+      "unitId": "cfp-d1-conduct-general-principles",
+      "id": "cfp-financial-planner-foundation-pilot-term-d5a3490c9a21c90e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tila (reg z) vs. efta (reg e)",
+          "tila (reg z) vs. efta",
+          "reg e",
+          "tila (reg z)",
+          "efta (reg e)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cfp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfp-ch-01",
+            "chapterTitle": "Chapter 1: Professional Conduct, Fiduciary Standards & General Principles",
+            "sectionId": "cfp-ch-01-sec-05",
+            "sectionHeading": "Cash/Debt Management, Consumer Protection Laws, Bankruptcy Chapters 7/13 & Psychology of Financial Planning",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Chapter 7 vs. Chapter 13 Bankruptcy",
       "definition": "Insolvency elections: Chapter 7 liquidates non-exempt assets subject to the Means Test (10-yr credit report), while Chapter 13 uses a 3-to-5-year wage-earner repayment plan allowing debtors to retain homes (7-yr report).",
-      "unitId": "cfp-d1-conduct-general-principles"
+      "unitId": "cfp-d1-conduct-general-principles",
+      "id": "cfp-financial-planner-foundation-pilot-term-bc4099fd2cff45ca",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "chapter 7 vs. chapter 13 bankruptcy",
+          "chapter 7",
+          "chapter 13 bankruptcy"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cfp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfp-ch-01",
+            "chapterTitle": "Chapter 1: Professional Conduct, Fiduciary Standards & General Principles",
+            "sectionId": "cfp-ch-01-sec-05",
+            "sectionHeading": "Cash/Debt Management, Consumer Protection Laws, Bankruptcy Chapters 7/13 & Psychology of Financial Planning",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Modified Endowment Contract (MEC)",
       "definition": "Cash-value life insurance policy that fails the TAMRA 7-Pay overfunding test, permanently subjecting lifetime withdrawals and policy loans to LIFO ordinary income taxation plus a 10% penalty before age 59 1/2.",
-      "unitId": "cfp-d2-risk-insurance-tax"
+      "unitId": "cfp-d2-risk-insurance-tax",
+      "id": "cfp-financial-planner-foundation-pilot-term-f81bb8dbc0def44b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "modified endowment contract (mec)",
+          "modified endowment contract",
+          "mec"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "cfp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfp-ch-02",
+            "chapterTitle": "Chapter 2: Risk Management, Insurance & Income Tax Planning",
+            "sectionId": "cfp-ch-02-sec-01",
+            "sectionHeading": "Risk Management Matrix & Life Insurance Needs Analysis (Human Life Value / Needs Approach), Term vs. Permanent & MEC 7-Pay Test",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Own-Occupation vs. Any-Occupation DI",
       "definition": "Disability definitions where Own-Occupation pays full benefits if unable to perform one's specific specialty even while working elsewhere, whereas Any-Occupation requires inability to work in any suitable occupation.",
-      "unitId": "cfp-d2-risk-insurance-tax"
+      "unitId": "cfp-d2-risk-insurance-tax",
+      "id": "cfp-financial-planner-foundation-pilot-term-098b1d0898e8beab",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "own-occupation vs. any-occupation di",
+          "own-occupation",
+          "any-occupation di"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "cfp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfp-ch-02",
+            "chapterTitle": "Chapter 2: Risk Management, Insurance & Income Tax Planning",
+            "sectionId": "cfp-ch-02-sec-02",
+            "sectionHeading": "Disability Income (Own-Occupation vs. Any-Occupation, Elimination Period, Taxation), Long-Term Care & Health/HSA/COBRA",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Activities of Daily Living (ADLs)",
       "definition": "Six core functional tasks (bathing, dressing, toileting, transferring, continence, eating); tax-qualified LTC benefits trigger upon inability to perform >= 2 of 6 ADLs for 90+ days or severe cognitive impairment.",
-      "unitId": "cfp-d2-risk-insurance-tax"
+      "unitId": "cfp-d2-risk-insurance-tax",
+      "id": "cfp-financial-planner-foundation-pilot-term-e4f5a935b01e5f8c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "activities of daily living (adls)",
+          "activities of daily living",
+          "adls"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cfp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfp-ch-02",
+            "chapterTitle": "Chapter 2: Risk Management, Insurance & Income Tax Planning",
+            "sectionId": "cfp-ch-02-sec-02",
+            "sectionHeading": "Disability Income (Own-Occupation vs. Any-Occupation, Elimination Period, Taxation), Long-Term Care & Health/HSA/COBRA",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Homeowners 80% Coinsurance Clause",
       "definition": "Property policy rule requiring dwelling coverage >= 80% of rebuild replacement cost (excluding land) to avoid a partial-loss penalty calculated as [(Carried / Required) * Loss] - Deductible.",
-      "unitId": "cfp-d2-risk-insurance-tax"
+      "unitId": "cfp-d2-risk-insurance-tax",
+      "id": "cfp-financial-planner-foundation-pilot-term-0662d0b5f8a8d310"
     },
     {
       "term": "Personal Umbrella SIR",
       "definition": "Self-Insured Retention deductible borne by an umbrella policyholder when a covered personal-injury claim (such as libel or slander) is excluded entirely by underlying auto or homeowners policies.",
-      "unitId": "cfp-d2-risk-insurance-tax"
+      "unitId": "cfp-d2-risk-insurance-tax",
+      "id": "cfp-financial-planner-foundation-pilot-term-92034fef8ebf56d1",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "personal umbrella sir"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cfp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfp-ch-02",
+            "chapterTitle": "Chapter 2: Risk Management, Insurance & Income Tax Planning",
+            "sectionId": "cfp-ch-02-sec-03",
+            "sectionHeading": "Property & Liability Planning — Homeowners 80% Coinsurance, Auto Split Limits & Personal Umbrella SIR",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "ISO AMT Preference Adjustment",
       "definition": "Alternative Minimum Tax add-back triggered by the bargain spread (FMV minus strike price) when an employee exercises Incentive Stock Options and holds the shares past year-end.",
-      "unitId": "cfp-d2-risk-insurance-tax"
+      "unitId": "cfp-d2-risk-insurance-tax",
+      "id": "cfp-financial-planner-foundation-pilot-term-eade48033141b572"
     },
     {
       "term": "Section 199A QBI Deduction",
       "definition": "Pass-through business deduction equal to 20% of the lesser of Qualified Business Income or Taxable Income before QBI/net capital gains, phasing out for high-income SSTBs (with engineering and architecture exempt).",
-      "unitId": "cfp-d2-risk-insurance-tax"
+      "unitId": "cfp-d2-risk-insurance-tax",
+      "id": "cfp-financial-planner-foundation-pilot-term-ec6a928ced7fbece",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "section 199a qbi deduction"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cfp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfp-ch-02",
+            "chapterTitle": "Chapter 2: Risk Management, Insurance & Income Tax Planning",
+            "sectionId": "cfp-ch-02-sec-04",
+            "sectionHeading": "Individual Income Tax Fundamentals — Filing Status, Gross Income, Above-the-Line Adjustments, Standard vs. Itemized, Marginal vs. Effective Rate & AMT",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Charitable AGI Caps (60%/30%)",
       "definition": "Annual itemized deduction ceilings for public charity gifts: 60% of AGI for cash donations and 30% of AGI for appreciated long-term capital gain property donated at Fair Market Value, with 5-year carryforward.",
-      "unitId": "cfp-d2-risk-insurance-tax"
+      "unitId": "cfp-d2-risk-insurance-tax",
+      "id": "cfp-financial-planner-foundation-pilot-term-4f28c38366c47f8c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "charitable agi caps (60%/30%)",
+          "charitable agi caps"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cfp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfp-ch-02",
+            "chapterTitle": "Chapter 2: Risk Management, Insurance & Income Tax Planning",
+            "sectionId": "cfp-ch-02-sec-05",
+            "sectionHeading": "Investment & Business Tax Planning — Short/Long-Term Capital Gains Netting, Wash Sales, QBI Section 199A (20%), Passive Losses & Charitable Deduction AGI Caps (60%/30%)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "R-Squared Performance Gate",
       "definition": "Coefficient of determination (correlation squared) dictating metric selection: use Sharpe Ratio (total volatility SD) when R^2 < 0.70, and Treynor Ratio or Jensen's Alpha (systematic Beta) when R^2 >= 0.70.",
-      "unitId": "cfp-d3-investment-retirement"
+      "unitId": "cfp-d3-investment-retirement",
+      "id": "cfp-financial-planner-foundation-pilot-term-1acf7baadd334154"
     },
     {
       "term": "Tax-Aware Asset Location",
       "definition": "Placement of tax-inefficient ordinary-income assets (corporate bonds, REITs, TIPS) in Traditional IRAs, highest-growth equities in Roth accounts, and index ETFs plus municipal bonds in taxable brokerage accounts.",
-      "unitId": "cfp-d3-investment-retirement"
+      "unitId": "cfp-d3-investment-retirement",
+      "id": "cfp-financial-planner-foundation-pilot-term-03d7d93af6072d0b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tax-aware asset location"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cfp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfp-ch-03",
+            "chapterTitle": "Chapter 3: Investment Planning & Retirement Savings / Income Planning",
+            "sectionId": "cfp-ch-03-sec-02",
+            "sectionHeading": "Tax-Efficient Investing — Asset Location, Tax-Loss Harvesting, Bond Laddering & Inflation-Adjusted Real Return",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Duration Immunization",
       "definition": "Fixed-income matching strategy setting a bond portfolio's Macaulay Duration equal to the client's exact target time horizon so interest-rate price risk and reinvestment risk offset each other.",
-      "unitId": "cfp-d3-investment-retirement"
+      "unitId": "cfp-d3-investment-retirement",
+      "id": "cfp-financial-planner-foundation-pilot-term-0ccc31955fca1415",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "duration immunization"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cfp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfp-ch-03",
+            "chapterTitle": "Chapter 3: Investment Planning & Retirement Savings / Income Planning",
+            "sectionId": "cfp-ch-03-sec-02",
+            "sectionHeading": "Tax-Efficient Investing — Asset Location, Tax-Loss Harvesting, Bond Laddering & Inflation-Adjusted Real Return",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Top-Heavy & ADP/ACP Testing",
       "definition": "Qualified plan nondiscrimination rules triggering Top-Heavy mandates (> 60% Key Employee balances) and capping HCE 401(k) deferrals relative to NHCE averages (2x / +2% / 1.25x) unless Safe Harbor rules are met.",
-      "unitId": "cfp-d3-investment-retirement"
+      "unitId": "cfp-d3-investment-retirement",
+      "id": "cfp-financial-planner-foundation-pilot-term-523342f826ae9cce"
     },
     {
       "term": "IRA Pro-Rata Aggregation Rule",
       "definition": "IRS rule aggregating all Traditional, Rollover, SEP, and SIMPLE IRAs on December 31 (excluding 401(k)s) so Roth conversions recover nondeductible basis proportionally across combined balances.",
-      "unitId": "cfp-d3-investment-retirement"
+      "unitId": "cfp-d3-investment-retirement",
+      "id": "cfp-financial-planner-foundation-pilot-term-bc992db3abe89dff"
     },
     {
       "term": "Net Unrealized Appreciation (NUA)",
       "definition": "Lump-sum qualified plan distribution strategy taxing employer stock cost basis as ordinary income today while taxing built-in NUA at preferential long-term capital gains rates upon sale (exempt from 3.8% NIIT).",
-      "unitId": "cfp-d3-investment-retirement"
+      "unitId": "cfp-d3-investment-retirement",
+      "id": "cfp-financial-planner-foundation-pilot-term-62972647dc8e3395",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "net unrealized appreciation (nua)",
+          "net unrealized appreciation",
+          "nua"
+        ],
+        "occurrenceCount": 7,
+        "chapterIds": [
+          "cfp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfp-ch-03",
+            "chapterTitle": "Chapter 3: Investment Planning & Retirement Savings / Income Planning",
+            "sectionId": "cfp-ch-03-sec-04",
+            "sectionHeading": "Individual Retirement Accounts — Traditional IRA Deductibility, Roth IRA Contributions/Conversions, 5-Year Rules, Pro-Rata Aggregation & NUA",
+            "occurrences": 7
+          }
+        ]
+      }
     },
     {
       "term": "Social Security Provisional Income",
       "definition": "Combined income formula (MAGI + Tax-Exempt Municipal Interest + 50% of Social Security) determining 50% or 85% benefit taxability across $25k/$34k (Single) and $32k/$44k (MFJ) non-indexed cliffs.",
-      "unitId": "cfp-d3-investment-retirement"
+      "unitId": "cfp-d3-investment-retirement",
+      "id": "cfp-financial-planner-foundation-pilot-term-7713a52695a0b93d"
     },
     {
       "term": "Qualified Charitable Distribution (QCD)",
       "definition": "Direct IRA-to-charity transfer available at age >= 70 1/2 (up to $108,000/yr) that counts toward Required Minimum Distributions while excluding the distribution from AGI and Social Security Provisional Income.",
-      "unitId": "cfp-d3-investment-retirement"
+      "unitId": "cfp-d3-investment-retirement",
+      "id": "cfp-financial-planner-foundation-pilot-term-58c2dfe19ab1cb75",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "qualified charitable distribution (qcd)",
+          "qualified charitable distribution",
+          "qcd"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cfp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfp-ch-03",
+            "chapterTitle": "Chapter 3: Investment Planning & Retirement Savings / Income Planning",
+            "sectionId": "cfp-ch-03-sec-04",
+            "sectionHeading": "Individual Retirement Accounts — Traditional IRA Deductibility, Roth IRA Contributions/Conversions, 5-Year Rules, Pro-Rata Aggregation & NUA",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cfp-ch-03",
+            "chapterTitle": "Chapter 3: Investment Planning & Retirement Savings / Income Planning",
+            "sectionId": "cfp-ch-03-sec-05",
+            "sectionHeading": "Retirement Income Distribution — Social Security FRA, Early Reduction (5/9%-5/12%), Delayed Credits (+8%/yr), Provisional Income Taxation (50%/85%), RMDs & Safe Withdrawal Strategies",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Community Property Double Step-Up",
       "definition": "IRC Section 1014(b)(6) tax rule stepping up BOTH the decedent's half and the surviving spouse's half of Community Property to 100% Fair Market Value at the first spouse's death.",
-      "unitId": "cfp-d4-estate-planning-integration"
+      "unitId": "cfp-d4-estate-planning-integration",
+      "id": "cfp-financial-planner-foundation-pilot-term-05a6c92c490f1661",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "community property double step-up"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cfp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfp-ch-04",
+            "chapterTitle": "Chapter 4: Estate Planning & Integrated Financial Plan Synthesis",
+            "sectionId": "cfp-ch-04-sec-01",
+            "sectionHeading": "Property Titling & Transfer Methods — Fee Simple, Tenants in Common, JTWROS, Tenancy by the Entirety, Community Property & POD/TOD",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "ILIT 3-Year Lookback & Crummey Power",
       "definition": "Irrevocable Life Insurance Trust rules pulling an existing transferred policy back into the gross estate if death occurs within 3 years, and using temporary Crummey withdrawal notices to qualify premium gifts for the annual exclusion.",
-      "unitId": "cfp-d4-estate-planning-integration"
+      "unitId": "cfp-d4-estate-planning-integration",
+      "id": "cfp-financial-planner-foundation-pilot-term-2a1cd07cc80274be"
     },
     {
       "term": "QTIP vs. Bypass (Credit Shelter) Trust",
       "definition": "Marital estate trusts where a QTIP pays all income to the spouse while preserving remainder for first-marriage children (included in survivor's estate), whereas a Bypass Trust locks in the first spouse's exemption (excluded from survivor's estate).",
-      "unitId": "cfp-d4-estate-planning-integration"
+      "unitId": "cfp-d4-estate-planning-integration",
+      "id": "cfp-financial-planner-foundation-pilot-term-959c88215db0b16e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "qtip vs. bypass (credit shelter) trust",
+          "qtip",
+          "bypass (credit shelter) trust"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cfp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfp-ch-04",
+            "chapterTitle": "Chapter 4: Estate Planning & Integrated Financial Plan Synthesis",
+            "sectionId": "cfp-ch-04-sec-03",
+            "sectionHeading": "Trust Planning — Revocable Living Trusts, Irrevocable Life Insurance Trusts (ILIT), Marital QTIP/Bypass, GRAT/QPRT & Charitable CRAT/CRUT",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "DSUE Portability vs. GSTT Exemption",
       "definition": "Estate election filed on a timely Form 706 (9 months) transferring a deceased spouse's unused federal estate exemption (DSUE) to the surviving spouse—while unused Generation-Skipping Transfer Tax exemption is strictly NOT portable.",
-      "unitId": "cfp-d4-estate-planning-integration"
+      "unitId": "cfp-d4-estate-planning-integration",
+      "id": "cfp-financial-planner-foundation-pilot-term-04155d76c628647c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dsue portability vs. gstt exemption",
+          "dsue portability",
+          "gstt exemption"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cfp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfp-ch-04",
+            "chapterTitle": "Chapter 4: Estate Planning & Integrated Financial Plan Synthesis",
+            "sectionId": "cfp-ch-04-sec-04",
+            "sectionHeading": "Transfer Taxation — Annual Gift Tax Exclusion, Gift-Splitting, Lifetime Exemption, Portability (DSUE), Step-Up in Basis vs. Carryover Basis & GSTT",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Cross-Purchase vs. Entity-Purchase Buy-Sell",
       "definition": "Business succession structures where Cross-Purchase requires n*(n - 1) policies and gives surviving owners a full basis step-up, whereas Entity-Purchase uses n company-owned policies without increasing C-Corp survivors' basis.",
-      "unitId": "cfp-d4-estate-planning-integration"
+      "unitId": "cfp-d4-estate-planning-integration",
+      "id": "cfp-financial-planner-foundation-pilot-term-8bc065e7e3787132",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cross-purchase vs. entity-purchase buy-sell",
+          "cross-purchase",
+          "entity-purchase buy-sell"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cfp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfp-ch-04",
+            "chapterTitle": "Chapter 4: Estate Planning & Integrated Financial Plan Synthesis",
+            "sectionId": "cfp-ch-04-sec-05",
+            "sectionHeading": "Special Circumstances & Holistic Plan Integration — Business Succession Buy-Sell (Cross-Purchase vs. Entity-Purchase), Divorce QDRO, Special Needs Trusts & Behavioral Bias Mitigation",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "First-Party vs. Third-Party SNT",
       "definition": "Special Needs Trusts preserving SSI/Medicaid where a First-Party (d)(4)(A) trust uses the disabled beneficiary's own funds (< age 65) and requires Medicaid payback, while a Third-Party trust uses family funds with zero payback.",
-      "unitId": "cfp-d4-estate-planning-integration"
+      "unitId": "cfp-d4-estate-planning-integration",
+      "id": "cfp-financial-planner-foundation-pilot-term-bec23076fe8d7d36",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "first-party vs. third-party snt",
+          "first-party",
+          "third-party snt"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cfp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cfp-ch-04",
+            "chapterTitle": "Chapter 4: Estate Planning & Integrated Financial Plan Synthesis",
+            "sectionId": "cfp-ch-04-sec-05",
+            "sectionHeading": "Special Circumstances & Holistic Plan Integration — Business Succession Buy-Sell (Cross-Purchase vs. Entity-Purchase), Divorce QDRO, Special Needs Trusts & Behavioral Bias Mitigation",
+            "occurrences": 2
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7287,5 +7773,1551 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cfp-diag-01-conduct-general-principles",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cfp-diag-01-conduct-general-principles@cfp-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/cfp_financial_planner_foundation_pilot_learning_library.json#diagrams/cfp-diag-01-conduct-general-principles",
+      "title": "Domain 1: Professional Conduct, Fiduciary Standards & General Principles",
+      "caption": "Visual blueprint unifying CFP Board Fiduciary Duty at All Times, the 7-Step Financial Planning Process, personal statement benchmarks (3-6 mo emergency fund, 28%/36% housing), education funding (529/FAFSA/AOTC), and consumer credit/bankruptcy/psychology rules.",
+      "description": "Diagram summarizing Domain 1 Professional Conduct, Fiduciary Standards, and General Principles including Duty of Loyalty, Care, and Client Instructions for all Financial Advice, Fee-Only Related Party rule, 7-Step Financial Planning Process, Emergency Fund 3 to 6 months, 28 percent front-end and 36 percent back-end housing ratios, 529 5.64 percent versus UTMA 20 percent FAFSA SAI, AOTC 2500 per student versus LLC 2000 per return, TILA versus EFTA fraud caps, Chapter 7 versus Chapter 13 bankruptcy, and behavioral finance biases.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Domain 1: Conduct, 7-Step Process, Ratios & Education"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "CFP Ethics & 7-Step Planning Process"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Fiduciary at ALL Times for Financial Advice"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Loyalty + Care + Client Instructions · Fee-Only = 0 Related Comm"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "1 Understand -> 2 Goals -> 3 Analyze -> 4 Develop"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "5 Present -> 6 Implement -> 7 Monitor (Written Scope)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "DEC Sanctions: Private/Public Censure, Susp <=5yr, Revoke"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "30-Day Mandatory Reporting · Psych: Money Scripts & Biases"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Ratios, Education Funding & Consumer Law"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Emergency: 3-6 Mo Nondisc · Housing: <=28% / <=36% Gross"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Net Worth = FMV Assets - Liab · Savings = (EE+ER)/Gross"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "529: 5.64% SAI, 5-Yr Gift, $35k Roth · UTMA: 20% SAI"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "AOTC: $2,500/Student (40% Ref) · LLC: $2,000/Return"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "TILA Credit $50 · EFTA Debit $50 (2d) / $500 (60d)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "Ch 7 Means Liquidation vs Ch 13 3-5 Yr Repayment"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Domain 1: Conduct, 7-Step Process, Ratios & Education"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "CFP Ethics & 7-Step Planning Process"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Fiduciary at ALL Times for Financial Advice"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Loyalty + Care + Client Instructions · Fee-Only = 0 Related Comm"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "1 Understand -> 2 Goals -> 3 Analyze -> 4 Develop"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "5 Present -> 6 Implement -> 7 Monitor (Written Scope)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "DEC Sanctions: Private/Public Censure, Susp <=5yr, Revoke"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "30-Day Mandatory Reporting · Psych: Money Scripts & Biases"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Ratios, Education Funding & Consumer Law"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Emergency: 3-6 Mo Nondisc · Housing: <=28% / <=36% Gross"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Net Worth = FMV Assets - Liab · Savings = (EE+ER)/Gross"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "529: 5.64% SAI, 5-Yr Gift, $35k Roth · UTMA: 20% SAI"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "AOTC: $2,500/Student (40% Ref) · LLC: $2,000/Return"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "TILA Credit $50 · EFTA Debit $50 (2d) / $500 (60d)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Ch 7 Means Liquidation vs Ch 13 3-5 Yr Repayment"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Domain 1: Professional Conduct, Fiduciary Standards & General Principles",
+        "caption": "Visual blueprint unifying CFP Board Fiduciary Duty at All Times, the 7-Step Financial Planning Process, personal statement benchmarks (3-6 mo emergency fund, 28%/36% housing), education funding (529/FAFSA/AOTC), and consumer credit/bankruptcy/psychology rules.",
+        "description": "Diagram summarizing Domain 1 Professional Conduct, Fiduciary Standards, and General Principles including Duty of Loyalty, Care, and Client Instructions for all Financial Advice, Fee-Only Related Party rule, 7-Step Financial Planning Process, Emergency Fund 3 to 6 months, 28 percent front-end and 36 percent back-end housing ratios, 529 5.64 percent versus UTMA 20 percent FAFSA SAI, AOTC 2500 per student versus LLC 2000 per return, TILA versus EFTA fraud caps, Chapter 7 versus Chapter 13 bankruptcy, and behavioral finance biases.",
+        "orderedLabels": [
+          "Domain 1: Conduct, 7-Step Process, Ratios & Education",
+          "CFP Ethics & 7-Step Planning Process",
+          "Fiduciary at ALL Times for Financial Advice",
+          "Loyalty + Care + Client Instructions · Fee-Only = 0 Related Comm",
+          "1 Understand -> 2 Goals -> 3 Analyze -> 4 Develop",
+          "5 Present -> 6 Implement -> 7 Monitor (Written Scope)",
+          "DEC Sanctions: Private/Public Censure, Susp <=5yr, Revoke",
+          "30-Day Mandatory Reporting · Psych: Money Scripts & Biases",
+          "Ratios, Education Funding & Consumer Law",
+          "Emergency: 3-6 Mo Nondisc · Housing: <=28% / <=36% Gross",
+          "Net Worth = FMV Assets - Liab · Savings = (EE+ER)/Gross",
+          "529: 5.64% SAI, 5-Yr Gift, $35k Roth · UTMA: 20% SAI",
+          "AOTC: $2,500/Student (40% Ref) · LLC: $2,000/Return",
+          "TILA Credit $50 · EFTA Debit $50 (2d) / $500 (60d)",
+          "Ch 7 Means Liquidation vs Ch 13 3-5 Yr Repayment"
+        ],
+        "orderedText": "Title: Domain 1: Professional Conduct, Fiduciary Standards & General Principles\n\nCaption: Visual blueprint unifying CFP Board Fiduciary Duty at All Times, the 7-Step Financial Planning Process, personal statement benchmarks (3-6 mo emergency fund, 28%/36% housing), education funding (529/FAFSA/AOTC), and consumer credit/bankruptcy/psychology rules.\n\nDescription: Diagram summarizing Domain 1 Professional Conduct, Fiduciary Standards, and General Principles including Duty of Loyalty, Care, and Client Instructions for all Financial Advice, Fee-Only Related Party rule, 7-Step Financial Planning Process, Emergency Fund 3 to 6 months, 28 percent front-end and 36 percent back-end housing ratios, 529 5.64 percent versus UTMA 20 percent FAFSA SAI, AOTC 2500 per student versus LLC 2000 per return, TILA versus EFTA fraud caps, Chapter 7 versus Chapter 13 bankruptcy, and behavioral finance biases.\n\nDiagram labels in source reading order:\n1. Domain 1: Conduct, 7-Step Process, Ratios & Education\n2. CFP Ethics & 7-Step Planning Process\n3. Fiduciary at ALL Times for Financial Advice\n4. Loyalty + Care + Client Instructions · Fee-Only = 0 Related Comm\n5. 1 Understand -> 2 Goals -> 3 Analyze -> 4 Develop\n6. 5 Present -> 6 Implement -> 7 Monitor (Written Scope)\n7. DEC Sanctions: Private/Public Censure, Susp <=5yr, Revoke\n8. 30-Day Mandatory Reporting · Psych: Money Scripts & Biases\n9. Ratios, Education Funding & Consumer Law\n10. Emergency: 3-6 Mo Nondisc · Housing: <=28% / <=36% Gross\n11. Net Worth = FMV Assets - Liab · Savings = (EE+ER)/Gross\n12. 529: 5.64% SAI, 5-Yr Gift, $35k Roth · UTMA: 20% SAI\n13. AOTC: $2,500/Student (40% Ref) · LLC: $2,000/Return\n14. TILA Credit $50 · EFTA Debit $50 (2d) / $500 (60d)\n15. Ch 7 Means Liquidation vs Ch 13 3-5 Yr Repayment"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "13dd3ef1b6c6189fe0a0abfc3c8cd3f3b4af5140903ab3149cf59e9640a47780",
+        "legacyMetadata": "4d59e4bb55aac94ba20954e2057c1db154e7018cb62494cbc3e9c9cece2803ff",
+        "nativeVector": "137556b5a46defb338e6cee39d57dbab99ce4e303b3258a42bda578a9625582d",
+        "orderedLabels": "872035f34e16592b8cb4ca8e64163b4e23d93a68a1960bf36b5ece463ab98e0d",
+        "completeTextAlternative": "b80dec247580114509c063813bd8a00d563c08de1aa37e722eec9982db999d11"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cfp-diag-02-risk-insurance-tax",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cfp-diag-02-risk-insurance-tax@cfp-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/cfp_financial_planner_foundation_pilot_learning_library.json#diagrams/cfp-diag-02-risk-insurance-tax",
+      "title": "Domain 2: Risk Management, Insurance & Income Tax Planning",
+      "caption": "Visual blueprint unifying life insurance HLV/Needs and MEC 7-Pay rules, disability own-occ/taxation, LTC/HSA/COBRA, homeowners 80% coinsurance, umbrella SIR, individual tax fundamentals, and QBI/capital gains/charitable caps.",
+      "description": "Diagram summarizing Domain 2 Risk Management, Insurance, and Income Tax Planning including Low Frequency High Severity transfer, Human Life Value versus Needs Capital Retention, MEC 7-Pay LIFO plus 10 percent penalty, after-tax versus employer-paid disability taxation, LTC 2 of 6 ADLs, HSA triple tax advantage, COBRA 18 and 36 months, homeowners 80 percent coinsurance formula, auto split limits and umbrella SIR, Form 1040 waterfall, ISO AMT trigger, capital gains netting and 3000 dollar offset, 30-day wash sales, Section 199A 20 percent QBI, 25000 dollar passive rental phase-out, and 60 percent cash versus 30 percent stock charitable AGI caps.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Domain 2: Risk Management, Insurance & Income Tax"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Life, Disability, Health & Property/Liability"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Low Freq + High Sev = Transfer · Sec 79 = $50k Group"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "MEC (7-Pay Fail): LIFO Ord Inc + 10% <59.5 (Death Tax-Free)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "DI: Own-Occ Best · EE After-Tax = Tax-Free; ER = Taxable"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "LTC: >=2 of 6 ADLs · HSA: Triple Tax · COBRA: 18/29/36 Mo"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "HO 80% Coinsurance: [(Carried / 0.80*RC) * Loss] - Ded"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Auto BI/BI/PD · Umbrella Excess + SIR (Mind Underlying Gap)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Individual, Investment & Business Taxation"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Gross - Adj = AGI - Max(Std/Item) - QBI = Taxable"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Med >7.5% AGI · SALT <=$10k · Sec 121: $250k/$500k Home"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Marginal Rate = Decisions · AMT Trigger: ISO Exercise & Hold"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Cap Loss: $3k/yr Offset · Wash Sale +/-30d (Basis Add-On)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "QBI 199A: 20% Pass-Through (Eng/Arch Exempt from SSTB)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "Rental $25k ($100k-$150k) · Charity: 60% Cash / 30% LTCG"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Domain 2: Risk Management, Insurance & Income Tax"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Life, Disability, Health & Property/Liability"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Low Freq + High Sev = Transfer · Sec 79 = $50k Group"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "MEC (7-Pay Fail): LIFO Ord Inc + 10% <59.5 (Death Tax-Free)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "DI: Own-Occ Best · EE After-Tax = Tax-Free; ER = Taxable"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "LTC: >=2 of 6 ADLs · HSA: Triple Tax · COBRA: 18/29/36 Mo"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "HO 80% Coinsurance: [(Carried / 0.80*RC) * Loss] - Ded"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Auto BI/BI/PD · Umbrella Excess + SIR (Mind Underlying Gap)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Individual, Investment & Business Taxation"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Gross - Adj = AGI - Max(Std/Item) - QBI = Taxable"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Med >7.5% AGI · SALT <=$10k · Sec 121: $250k/$500k Home"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Marginal Rate = Decisions · AMT Trigger: ISO Exercise & Hold"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Cap Loss: $3k/yr Offset · Wash Sale +/-30d (Basis Add-On)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "QBI 199A: 20% Pass-Through (Eng/Arch Exempt from SSTB)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Rental $25k ($100k-$150k) · Charity: 60% Cash / 30% LTCG"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Domain 2: Risk Management, Insurance & Income Tax Planning",
+        "caption": "Visual blueprint unifying life insurance HLV/Needs and MEC 7-Pay rules, disability own-occ/taxation, LTC/HSA/COBRA, homeowners 80% coinsurance, umbrella SIR, individual tax fundamentals, and QBI/capital gains/charitable caps.",
+        "description": "Diagram summarizing Domain 2 Risk Management, Insurance, and Income Tax Planning including Low Frequency High Severity transfer, Human Life Value versus Needs Capital Retention, MEC 7-Pay LIFO plus 10 percent penalty, after-tax versus employer-paid disability taxation, LTC 2 of 6 ADLs, HSA triple tax advantage, COBRA 18 and 36 months, homeowners 80 percent coinsurance formula, auto split limits and umbrella SIR, Form 1040 waterfall, ISO AMT trigger, capital gains netting and 3000 dollar offset, 30-day wash sales, Section 199A 20 percent QBI, 25000 dollar passive rental phase-out, and 60 percent cash versus 30 percent stock charitable AGI caps.",
+        "orderedLabels": [
+          "Domain 2: Risk Management, Insurance & Income Tax",
+          "Life, Disability, Health & Property/Liability",
+          "Low Freq + High Sev = Transfer · Sec 79 = $50k Group",
+          "MEC (7-Pay Fail): LIFO Ord Inc + 10% <59.5 (Death Tax-Free)",
+          "DI: Own-Occ Best · EE After-Tax = Tax-Free; ER = Taxable",
+          "LTC: >=2 of 6 ADLs · HSA: Triple Tax · COBRA: 18/29/36 Mo",
+          "HO 80% Coinsurance: [(Carried / 0.80*RC) * Loss] - Ded",
+          "Auto BI/BI/PD · Umbrella Excess + SIR (Mind Underlying Gap)",
+          "Individual, Investment & Business Taxation",
+          "Gross - Adj = AGI - Max(Std/Item) - QBI = Taxable",
+          "Med >7.5% AGI · SALT <=$10k · Sec 121: $250k/$500k Home",
+          "Marginal Rate = Decisions · AMT Trigger: ISO Exercise & Hold",
+          "Cap Loss: $3k/yr Offset · Wash Sale +/-30d (Basis Add-On)",
+          "QBI 199A: 20% Pass-Through (Eng/Arch Exempt from SSTB)",
+          "Rental $25k ($100k-$150k) · Charity: 60% Cash / 30% LTCG"
+        ],
+        "orderedText": "Title: Domain 2: Risk Management, Insurance & Income Tax Planning\n\nCaption: Visual blueprint unifying life insurance HLV/Needs and MEC 7-Pay rules, disability own-occ/taxation, LTC/HSA/COBRA, homeowners 80% coinsurance, umbrella SIR, individual tax fundamentals, and QBI/capital gains/charitable caps.\n\nDescription: Diagram summarizing Domain 2 Risk Management, Insurance, and Income Tax Planning including Low Frequency High Severity transfer, Human Life Value versus Needs Capital Retention, MEC 7-Pay LIFO plus 10 percent penalty, after-tax versus employer-paid disability taxation, LTC 2 of 6 ADLs, HSA triple tax advantage, COBRA 18 and 36 months, homeowners 80 percent coinsurance formula, auto split limits and umbrella SIR, Form 1040 waterfall, ISO AMT trigger, capital gains netting and 3000 dollar offset, 30-day wash sales, Section 199A 20 percent QBI, 25000 dollar passive rental phase-out, and 60 percent cash versus 30 percent stock charitable AGI caps.\n\nDiagram labels in source reading order:\n1. Domain 2: Risk Management, Insurance & Income Tax\n2. Life, Disability, Health & Property/Liability\n3. Low Freq + High Sev = Transfer · Sec 79 = $50k Group\n4. MEC (7-Pay Fail): LIFO Ord Inc + 10% <59.5 (Death Tax-Free)\n5. DI: Own-Occ Best · EE After-Tax = Tax-Free; ER = Taxable\n6. LTC: >=2 of 6 ADLs · HSA: Triple Tax · COBRA: 18/29/36 Mo\n7. HO 80% Coinsurance: [(Carried / 0.80*RC) * Loss] - Ded\n8. Auto BI/BI/PD · Umbrella Excess + SIR (Mind Underlying Gap)\n9. Individual, Investment & Business Taxation\n10. Gross - Adj = AGI - Max(Std/Item) - QBI = Taxable\n11. Med >7.5% AGI · SALT <=$10k · Sec 121: $250k/$500k Home\n12. Marginal Rate = Decisions · AMT Trigger: ISO Exercise & Hold\n13. Cap Loss: $3k/yr Offset · Wash Sale +/-30d (Basis Add-On)\n14. QBI 199A: 20% Pass-Through (Eng/Arch Exempt from SSTB)\n15. Rental $25k ($100k-$150k) · Charity: 60% Cash / 30% LTCG"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "a1117f8dec424dde1b3009c0ed46e4885150d9c4314df5aac83f1fd6fba1129c",
+        "legacyMetadata": "e306ec66b2fb9aaeac50fe9b0eb5ccac70ed67776a802e9742ee22f761470215",
+        "nativeVector": "59a088a426c7e4ae3963fb652b04eea52d8529e8ad0a235fe9da15924d2a9765",
+        "orderedLabels": "67118f825e747e1f57d2467da6ad556d146e042c9b39a721d971c5743e5bb045",
+        "completeTextAlternative": "4a7c1ac57e22fb187c5433173294662f161b4fbb75a550d8063a2289d2c59438"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cfp-diag-03-investment-retirement",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cfp-diag-03-investment-retirement@cfp-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/cfp_financial_planner_foundation_pilot_learning_library.json#diagrams/cfp-diag-03-investment-retirement",
+      "title": "Domain 3: Investment Planning & Retirement Savings / Income Planning",
+      "caption": "Visual blueprint unifying MPT/Sharpe/Treynor/Alpha/Duration, tax-aware asset location and Fisher real return, qualified plan testing/vesting/SEP/SIMPLE, IRA pro-rata and NUA, and Social Security early/delayed/provisional-income/RMD mechanics.",
+      "description": "Diagram summarizing Domain 3 Investment Planning and Retirement Savings and Income Planning including R-squared gating Sharpe versus Treynor and Alpha, modified duration, asset location across Traditional, Roth, and Taxable buckets, exact Fisher real return, DC 3-year cliff and 2-to-6 graded versus DB 5-year cliff and 3-to-7 graded vesting, Top-Heavy 60 percent, ADP testing, SEP 20 percent net versus SIMPLE 25 percent penalty, IRA December 31 pro-rata aggregation, NUA LTCG treatment, Social Security 5/9 and 5/12 percent early cuts, plus 8 percent per year delayed credits, 50 and 85 percent provisional income tiers, and RMDs with QCDs.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Domain 3: Investments, Qualified Plans, IRAs & Distribution"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Portfolio Theory, Location & Tax Efficiency"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Low R^2 -> Sharpe (SD) · High R^2 -> Treynor/Alpha (Beta)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Duration: %dP = -ModDur * dY · Immunize: MacDur = Horizon"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Location: Bonds/REITs->Trad · Growth->Roth · ETFs/Muni->Tax"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Exact Real = [(1+r)/(1+i)] - 1 · TEY = Muni / (1 - t)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "DC Vest: 3/2-6 · DB Vest: 5/3-7 · Top-Heavy >60% Key"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Gov 457(b): No 10% Pen · SEP: 20% Net · SIMPLE: 25% <2yr"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "IRAs, Social Security & Retirement Income"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#c2410c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Pro-Rata: Trad + Roll + SEP + SIMPLE (401k Excluded!)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "NUA: Lump Sum -> Basis Ord Inc / NUA LTCG (No 3.8% NIIT)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "SS Early: 5/9% (36m=20%) + 5/12% (60m=30%) · Delay +8%/yr"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Provisional Inc = MAGI + Muni + 50% SS ($25k/$34k; $32k/$44k)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "RMD = Dec 31 / Divisor (Age 73/75) · QCD >=70.5 Skips AGI"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "Sequence Risk -> 4% Rule, Guardrails & Roth Gap Conversions"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Domain 3: Investments, Qualified Plans, IRAs & Distribution"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Portfolio Theory, Location & Tax Efficiency"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Low R^2 -> Sharpe (SD) · High R^2 -> Treynor/Alpha (Beta)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Duration: %dP = -ModDur * dY · Immunize: MacDur = Horizon"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Location: Bonds/REITs->Trad · Growth->Roth · ETFs/Muni->Tax"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Exact Real = [(1+r)/(1+i)] - 1 · TEY = Muni / (1 - t)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "DC Vest: 3/2-6 · DB Vest: 5/3-7 · Top-Heavy >60% Key"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Gov 457(b): No 10% Pen · SEP: 20% Net · SIMPLE: 25% <2yr"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "IRAs, Social Security & Retirement Income"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Pro-Rata: Trad + Roll + SEP + SIMPLE (401k Excluded!)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "NUA: Lump Sum -> Basis Ord Inc / NUA LTCG (No 3.8% NIIT)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "SS Early: 5/9% (36m=20%) + 5/12% (60m=30%) · Delay +8%/yr"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Provisional Inc = MAGI + Muni + 50% SS ($25k/$34k; $32k/$44k)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "RMD = Dec 31 / Divisor (Age 73/75) · QCD >=70.5 Skips AGI"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Sequence Risk -> 4% Rule, Guardrails & Roth Gap Conversions"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Domain 3: Investment Planning & Retirement Savings / Income Planning",
+        "caption": "Visual blueprint unifying MPT/Sharpe/Treynor/Alpha/Duration, tax-aware asset location and Fisher real return, qualified plan testing/vesting/SEP/SIMPLE, IRA pro-rata and NUA, and Social Security early/delayed/provisional-income/RMD mechanics.",
+        "description": "Diagram summarizing Domain 3 Investment Planning and Retirement Savings and Income Planning including R-squared gating Sharpe versus Treynor and Alpha, modified duration, asset location across Traditional, Roth, and Taxable buckets, exact Fisher real return, DC 3-year cliff and 2-to-6 graded versus DB 5-year cliff and 3-to-7 graded vesting, Top-Heavy 60 percent, ADP testing, SEP 20 percent net versus SIMPLE 25 percent penalty, IRA December 31 pro-rata aggregation, NUA LTCG treatment, Social Security 5/9 and 5/12 percent early cuts, plus 8 percent per year delayed credits, 50 and 85 percent provisional income tiers, and RMDs with QCDs.",
+        "orderedLabels": [
+          "Domain 3: Investments, Qualified Plans, IRAs & Distribution",
+          "Portfolio Theory, Location & Tax Efficiency",
+          "Low R^2 -> Sharpe (SD) · High R^2 -> Treynor/Alpha (Beta)",
+          "Duration: %dP = -ModDur * dY · Immunize: MacDur = Horizon",
+          "Location: Bonds/REITs->Trad · Growth->Roth · ETFs/Muni->Tax",
+          "Exact Real = [(1+r)/(1+i)] - 1 · TEY = Muni / (1 - t)",
+          "DC Vest: 3/2-6 · DB Vest: 5/3-7 · Top-Heavy >60% Key",
+          "Gov 457(b): No 10% Pen · SEP: 20% Net · SIMPLE: 25% <2yr",
+          "IRAs, Social Security & Retirement Income",
+          "Pro-Rata: Trad + Roll + SEP + SIMPLE (401k Excluded!)",
+          "NUA: Lump Sum -> Basis Ord Inc / NUA LTCG (No 3.8% NIIT)",
+          "SS Early: 5/9% (36m=20%) + 5/12% (60m=30%) · Delay +8%/yr",
+          "Provisional Inc = MAGI + Muni + 50% SS ($25k/$34k; $32k/$44k)",
+          "RMD = Dec 31 / Divisor (Age 73/75) · QCD >=70.5 Skips AGI",
+          "Sequence Risk -> 4% Rule, Guardrails & Roth Gap Conversions"
+        ],
+        "orderedText": "Title: Domain 3: Investment Planning & Retirement Savings / Income Planning\n\nCaption: Visual blueprint unifying MPT/Sharpe/Treynor/Alpha/Duration, tax-aware asset location and Fisher real return, qualified plan testing/vesting/SEP/SIMPLE, IRA pro-rata and NUA, and Social Security early/delayed/provisional-income/RMD mechanics.\n\nDescription: Diagram summarizing Domain 3 Investment Planning and Retirement Savings and Income Planning including R-squared gating Sharpe versus Treynor and Alpha, modified duration, asset location across Traditional, Roth, and Taxable buckets, exact Fisher real return, DC 3-year cliff and 2-to-6 graded versus DB 5-year cliff and 3-to-7 graded vesting, Top-Heavy 60 percent, ADP testing, SEP 20 percent net versus SIMPLE 25 percent penalty, IRA December 31 pro-rata aggregation, NUA LTCG treatment, Social Security 5/9 and 5/12 percent early cuts, plus 8 percent per year delayed credits, 50 and 85 percent provisional income tiers, and RMDs with QCDs.\n\nDiagram labels in source reading order:\n1. Domain 3: Investments, Qualified Plans, IRAs & Distribution\n2. Portfolio Theory, Location & Tax Efficiency\n3. Low R^2 -> Sharpe (SD) · High R^2 -> Treynor/Alpha (Beta)\n4. Duration: %dP = -ModDur * dY · Immunize: MacDur = Horizon\n5. Location: Bonds/REITs->Trad · Growth->Roth · ETFs/Muni->Tax\n6. Exact Real = [(1+r)/(1+i)] - 1 · TEY = Muni / (1 - t)\n7. DC Vest: 3/2-6 · DB Vest: 5/3-7 · Top-Heavy >60% Key\n8. Gov 457(b): No 10% Pen · SEP: 20% Net · SIMPLE: 25% <2yr\n9. IRAs, Social Security & Retirement Income\n10. Pro-Rata: Trad + Roll + SEP + SIMPLE (401k Excluded!)\n11. NUA: Lump Sum -> Basis Ord Inc / NUA LTCG (No 3.8% NIIT)\n12. SS Early: 5/9% (36m=20%) + 5/12% (60m=30%) · Delay +8%/yr\n13. Provisional Inc = MAGI + Muni + 50% SS ($25k/$34k; $32k/$44k)\n14. RMD = Dec 31 / Divisor (Age 73/75) · QCD >=70.5 Skips AGI\n15. Sequence Risk -> 4% Rule, Guardrails & Roth Gap Conversions"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "8326f3638ceed15d9ae36e34e04be81d0dff2edee91bc2e04ac0ec32d585072c",
+        "legacyMetadata": "6cdd71a8f704e607c153f73179dbc2041703aa9fefe89e8b7f078f52a4fba20f",
+        "nativeVector": "2a64df1bfe83cd07d5c1f5c647f5105a25c112912b33c0f16cba69384a77058c",
+        "orderedLabels": "e39d3d0a06b52fd184078251c0a87afc2d5436b669556e66f2634340b9ddfd50",
+        "completeTextAlternative": "590c10fbd4dcb47bc1ef24f72e6ebe2ccdf9b901344d020417bc45a32c948e13"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cfp-diag-04-estate-planning-integration",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cfp-diag-04-estate-planning-integration@cfp-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/cfp_financial_planner_foundation_pilot_learning_library.json#diagrams/cfp-diag-04-estate-planning-integration",
+      "title": "Domain 4: Estate Planning & Integrated Financial Plan Synthesis",
+      "caption": "Visual blueprint unifying property titling and Community Property double step-up, probate/wills/POAs, trust architectures (Revocable, ILIT, QTIP/Bypass, GRAT/QPRT, CRAT/CRUT), transfer taxes/DSUE/dual basis/GSTT, and buy-sell/QDRO/SNT integration.",
+      "description": "Diagram summarizing Domain 4 Estate Planning and Integrated Financial Plan Synthesis including Fee Simple, TIC, JTWROS spousal 50 percent versus non-spousal consideration-furnished, TBE creditor shield, Community Property 100 percent double step-up, Probate and Per Stirpes wills, Durable POA and Healthcare Proxy, Revocable Living Trust, ILIT 3-year lookback and Crummey, QTIP versus Bypass trusts, GRAT and QPRT term survival, CRAT fixed versus CRUT revalued, Annual gift exclusion and gift-splitting, DSUE portability versus non-portable GSTT, Dual-Basis loss dead zone, Buy-Sell Cross-Purchase n times n minus 1 versus Entity-Purchase, Divorce QDRO, and First-Party versus Third-Party Special Needs Trusts.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Domain 4: Estate Planning, Trusts, Transfer Tax & Synthesis"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Titling, Incapacity Docs & Trust Design"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Community Prop = 100% Double Step-Up · JTWROS = 50%"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Will Only = Minor Guardians · Durable POA + Proxy = Incapacity"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Revocable Trust = Probate Only · ILIT = 3-Yr Rule + Crummey"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "QTIP = Blended Family (In Estate) · Bypass = Excluded"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "GRAT / QPRT: Grantor Must Outlive Term for Exclusion"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "CRAT = Fixed $, No Add · CRUT = % Revalued, Add OK (5-50%)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfeff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#0e7490",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#155e75",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Transfer Tax & Special-Circumstance Synthesis"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#0e7490",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Gift Excl $19k ($38k Split) · Direct Tuition/Med Unlimited"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "DSUE Portable (Form 706 9 mo) · GSTT NOT Portable (37.5 yr)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Death = Step-Up · Gift = Carryover (Dual-Basis Dead Zone)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Cross-Purchase: n(n-1) + Step-Up · Entity: n (No C-Corp Step)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#155e75",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "QDRO (401k Direct = 0% Pen) · Post-2018 Alimony = 0 Ded/Tax"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#155e75",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "1st-Party SNT = Medicaid Payback · 3rd-Party SNT = No Payback"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Domain 4: Estate Planning, Trusts, Transfer Tax & Synthesis"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Titling, Incapacity Docs & Trust Design"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Community Prop = 100% Double Step-Up · JTWROS = 50%"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Will Only = Minor Guardians · Durable POA + Proxy = Incapacity"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Revocable Trust = Probate Only · ILIT = 3-Yr Rule + Crummey"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "QTIP = Blended Family (In Estate) · Bypass = Excluded"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "GRAT / QPRT: Grantor Must Outlive Term for Exclusion"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "CRAT = Fixed $, No Add · CRUT = % Revalued, Add OK (5-50%)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Transfer Tax & Special-Circumstance Synthesis"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Gift Excl $19k ($38k Split) · Direct Tuition/Med Unlimited"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "DSUE Portable (Form 706 9 mo) · GSTT NOT Portable (37.5 yr)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Death = Step-Up · Gift = Carryover (Dual-Basis Dead Zone)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Cross-Purchase: n(n-1) + Step-Up · Entity: n (No C-Corp Step)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "QDRO (401k Direct = 0% Pen) · Post-2018 Alimony = 0 Ded/Tax"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "1st-Party SNT = Medicaid Payback · 3rd-Party SNT = No Payback"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Domain 4: Estate Planning & Integrated Financial Plan Synthesis",
+        "caption": "Visual blueprint unifying property titling and Community Property double step-up, probate/wills/POAs, trust architectures (Revocable, ILIT, QTIP/Bypass, GRAT/QPRT, CRAT/CRUT), transfer taxes/DSUE/dual basis/GSTT, and buy-sell/QDRO/SNT integration.",
+        "description": "Diagram summarizing Domain 4 Estate Planning and Integrated Financial Plan Synthesis including Fee Simple, TIC, JTWROS spousal 50 percent versus non-spousal consideration-furnished, TBE creditor shield, Community Property 100 percent double step-up, Probate and Per Stirpes wills, Durable POA and Healthcare Proxy, Revocable Living Trust, ILIT 3-year lookback and Crummey, QTIP versus Bypass trusts, GRAT and QPRT term survival, CRAT fixed versus CRUT revalued, Annual gift exclusion and gift-splitting, DSUE portability versus non-portable GSTT, Dual-Basis loss dead zone, Buy-Sell Cross-Purchase n times n minus 1 versus Entity-Purchase, Divorce QDRO, and First-Party versus Third-Party Special Needs Trusts.",
+        "orderedLabels": [
+          "Domain 4: Estate Planning, Trusts, Transfer Tax & Synthesis",
+          "Titling, Incapacity Docs & Trust Design",
+          "Community Prop = 100% Double Step-Up · JTWROS = 50%",
+          "Will Only = Minor Guardians · Durable POA + Proxy = Incapacity",
+          "Revocable Trust = Probate Only · ILIT = 3-Yr Rule + Crummey",
+          "QTIP = Blended Family (In Estate) · Bypass = Excluded",
+          "GRAT / QPRT: Grantor Must Outlive Term for Exclusion",
+          "CRAT = Fixed $, No Add · CRUT = % Revalued, Add OK (5-50%)",
+          "Transfer Tax & Special-Circumstance Synthesis",
+          "Gift Excl $19k ($38k Split) · Direct Tuition/Med Unlimited",
+          "DSUE Portable (Form 706 9 mo) · GSTT NOT Portable (37.5 yr)",
+          "Death = Step-Up · Gift = Carryover (Dual-Basis Dead Zone)",
+          "Cross-Purchase: n(n-1) + Step-Up · Entity: n (No C-Corp Step)",
+          "QDRO (401k Direct = 0% Pen) · Post-2018 Alimony = 0 Ded/Tax",
+          "1st-Party SNT = Medicaid Payback · 3rd-Party SNT = No Payback"
+        ],
+        "orderedText": "Title: Domain 4: Estate Planning & Integrated Financial Plan Synthesis\n\nCaption: Visual blueprint unifying property titling and Community Property double step-up, probate/wills/POAs, trust architectures (Revocable, ILIT, QTIP/Bypass, GRAT/QPRT, CRAT/CRUT), transfer taxes/DSUE/dual basis/GSTT, and buy-sell/QDRO/SNT integration.\n\nDescription: Diagram summarizing Domain 4 Estate Planning and Integrated Financial Plan Synthesis including Fee Simple, TIC, JTWROS spousal 50 percent versus non-spousal consideration-furnished, TBE creditor shield, Community Property 100 percent double step-up, Probate and Per Stirpes wills, Durable POA and Healthcare Proxy, Revocable Living Trust, ILIT 3-year lookback and Crummey, QTIP versus Bypass trusts, GRAT and QPRT term survival, CRAT fixed versus CRUT revalued, Annual gift exclusion and gift-splitting, DSUE portability versus non-portable GSTT, Dual-Basis loss dead zone, Buy-Sell Cross-Purchase n times n minus 1 versus Entity-Purchase, Divorce QDRO, and First-Party versus Third-Party Special Needs Trusts.\n\nDiagram labels in source reading order:\n1. Domain 4: Estate Planning, Trusts, Transfer Tax & Synthesis\n2. Titling, Incapacity Docs & Trust Design\n3. Community Prop = 100% Double Step-Up · JTWROS = 50%\n4. Will Only = Minor Guardians · Durable POA + Proxy = Incapacity\n5. Revocable Trust = Probate Only · ILIT = 3-Yr Rule + Crummey\n6. QTIP = Blended Family (In Estate) · Bypass = Excluded\n7. GRAT / QPRT: Grantor Must Outlive Term for Exclusion\n8. CRAT = Fixed $, No Add · CRUT = % Revalued, Add OK (5-50%)\n9. Transfer Tax & Special-Circumstance Synthesis\n10. Gift Excl $19k ($38k Split) · Direct Tuition/Med Unlimited\n11. DSUE Portable (Form 706 9 mo) · GSTT NOT Portable (37.5 yr)\n12. Death = Step-Up · Gift = Carryover (Dual-Basis Dead Zone)\n13. Cross-Purchase: n(n-1) + Step-Up · Entity: n (No C-Corp Step)\n14. QDRO (401k Direct = 0% Pen) · Post-2018 Alimony = 0 Ded/Tax\n15. 1st-Party SNT = Medicaid Payback · 3rd-Party SNT = No Payback"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "c9b4ba38502f1515acfab889cf99c22c9a92fa5d780ab430c36d0a44697d0bc4",
+        "legacyMetadata": "a57b2ec05bc043c64c0b9841642a2a2220c3d6eba071125d2db85777b2f80278",
+        "nativeVector": "8359eeccf2a6b38e0d109b2e0807ccf084aac6ce46d9a927ebe5907b1a7497ec",
+        "orderedLabels": "e4f1675c9e97a81c0231aff5fa720d4e95f8c70e4c9df794b7fa6d5fb620f458",
+        "completeTextAlternative": "cae8fadcf0d4c89a77dcf9be94b1c4d7abfd5f696c4ce934a68c9e7c7cacae7b"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

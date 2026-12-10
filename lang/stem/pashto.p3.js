@@ -11626,7 +11626,6 @@
       "ships_sunk": "ډوبې بېړۍ",
       "naval_coordinates_work_the_same_way_as": "د بحري ځواک همغږي د ریاضي همغږو په څېر کار کوي. توری + شمېره = په شبکه کې یوه نقطه.",
       "portland_me": "پورټلینډ، ME",
-      "aaron_is_here": "ارون دلته دی!",
       "new_york_ny": "نیویارک، NY",
       "london_uk": "لندن، UK",
       "cairo_egypt": "قاهره، مصر",

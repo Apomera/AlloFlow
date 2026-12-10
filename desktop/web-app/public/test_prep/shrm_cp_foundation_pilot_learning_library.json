@@ -5906,7 +5906,28 @@
       "term": "Interest-Based Negotiation",
       "definition": "Collaborative bargaining approach uncovering underlying party needs rather than locking into rigid opening positions.",
       "domainId": "shrm-d1-behavioral-leadership",
-      "chapterId": "shrm-ch-01"
+      "chapterId": "shrm-ch-01",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "interest-based negotiation"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "shrm-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-01",
+            "chapterTitle": "Domain 1: SHRM BASK Behavioral Competencies — Leadership, Ethics, Communication & Business Acumen",
+            "domainId": "shrm-d1-behavioral-leadership",
+            "sectionId": "shrm-ch-01-sec-03",
+            "sectionHeading": "Relationship Management, Negotiation & Conflict Resolution",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-04",
@@ -5920,91 +5941,366 @@
       "term": "Leading vs. Lagging Indicator",
       "definition": "Forward-looking predictive HR metrics (pulse engagement, pipeline yield) versus backward-looking outcomes (turnover).",
       "domainId": "shrm-d1-behavioral-leadership",
-      "chapterId": "shrm-ch-01"
+      "chapterId": "shrm-ch-01",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "leading vs. lagging indicator",
+          "leading",
+          "lagging indicator"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "shrm-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-01",
+            "chapterTitle": "Domain 1: SHRM BASK Behavioral Competencies — Leadership, Ethics, Communication & Business Acumen",
+            "domainId": "shrm-d1-behavioral-leadership",
+            "sectionId": "shrm-ch-01-sec-04",
+            "sectionHeading": "Consultation, Root-Cause Analysis & Evidence-Based Critical Evaluation",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-06",
       "term": "Ethnocentrism",
       "definition": "Biased assumption that headquarters cultural norms and workplace practices are superior across all global markets.",
       "domainId": "shrm-d1-behavioral-leadership",
-      "chapterId": "shrm-ch-01"
+      "chapterId": "shrm-ch-01",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ethnocentrism"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "shrm-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-01",
+            "chapterTitle": "Domain 1: SHRM BASK Behavioral Competencies — Leadership, Ethics, Communication & Business Acumen",
+            "domainId": "shrm-d1-behavioral-leadership",
+            "sectionId": "shrm-ch-01-sec-05",
+            "sectionHeading": "Business Acumen & Global/Cultural Effectiveness",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-07",
       "term": "SWOT Analysis",
       "definition": "Strategic planning tool scanning internal Strengths and Weaknesses alongside external Opportunities and Threats.",
       "domainId": "shrm-d2-people",
-      "chapterId": "shrm-ch-02"
+      "chapterId": "shrm-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "swot analysis"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "shrm-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-02",
+            "chapterTitle": "Domain 2: People — HR Strategy, Talent Acquisition, Engagement, Learning & Total Rewards",
+            "domainId": "shrm-d2-people",
+            "sectionId": "shrm-ch-02-sec-01",
+            "sectionHeading": "HR Strategic Planning: SWOT, PESTLE & Balanced Scorecard",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-08",
       "term": "Job Analysis",
       "definition": "Systematic study of duties and KSAOs producing legally defensible Job Descriptions and Job Specifications.",
       "domainId": "shrm-d2-people",
-      "chapterId": "shrm-ch-02"
+      "chapterId": "shrm-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "job analysis"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "shrm-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-02",
+            "chapterTitle": "Domain 2: People — HR Strategy, Talent Acquisition, Engagement, Learning & Total Rewards",
+            "domainId": "shrm-d2-people",
+            "sectionId": "shrm-ch-02-sec-02",
+            "sectionHeading": "Talent Acquisition: Job Analysis, Structured Interviews & Recruiting Analytics",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-09",
       "term": "Structured Interview",
       "definition": "Standardized selection method asking all candidates identical job-related behavioral questions scored on pre-set rubrics.",
       "domainId": "shrm-d2-people",
-      "chapterId": "shrm-ch-02"
+      "chapterId": "shrm-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "structured interview"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "shrm-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-02",
+            "chapterTitle": "Domain 2: People — HR Strategy, Talent Acquisition, Engagement, Learning & Total Rewards",
+            "domainId": "shrm-d2-people",
+            "sectionId": "shrm-ch-02-sec-02",
+            "sectionHeading": "Talent Acquisition: Job Analysis, Structured Interviews & Recruiting Analytics",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-10",
       "term": "Yield Ratio",
       "definition": "Recruiting funnel metric measuring the percentage of candidates advancing from one selection stage to the next.",
       "domainId": "shrm-d2-people",
-      "chapterId": "shrm-ch-02"
+      "chapterId": "shrm-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "yield ratio"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "shrm-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-02",
+            "chapterTitle": "Domain 2: People — HR Strategy, Talent Acquisition, Engagement, Learning & Total Rewards",
+            "domainId": "shrm-d2-people",
+            "sectionId": "shrm-ch-02-sec-02",
+            "sectionHeading": "Talent Acquisition: Job Analysis, Structured Interviews & Recruiting Analytics",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-11",
       "term": "Cost-per-Hire",
       "definition": "Talent acquisition efficiency ratio equal to total internal plus external recruiting costs divided by total hires.",
       "domainId": "shrm-d2-people",
-      "chapterId": "shrm-ch-02"
+      "chapterId": "shrm-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cost-per-hire"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "shrm-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-02",
+            "chapterTitle": "Domain 2: People — HR Strategy, Talent Acquisition, Engagement, Learning & Total Rewards",
+            "domainId": "shrm-d2-people",
+            "sectionId": "shrm-ch-02-sec-02",
+            "sectionHeading": "Talent Acquisition: Job Analysis, Structured Interviews & Recruiting Analytics",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-12",
       "term": "Stay Interview",
       "definition": "Proactive structured conversation with current strong performers to uncover engagement drivers and prevent turnover.",
       "domainId": "shrm-d2-people",
-      "chapterId": "shrm-ch-02"
+      "chapterId": "shrm-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "stay interview"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "shrm-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-02",
+            "chapterTitle": "Domain 2: People — HR Strategy, Talent Acquisition, Engagement, Learning & Total Rewards",
+            "domainId": "shrm-d2-people",
+            "sectionId": "shrm-ch-02-sec-03",
+            "sectionHeading": "Employee Engagement, Retention & Performance Management",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-13",
       "term": "Kirkpatrick Four Levels",
       "definition": "Training evaluation framework measuring Reaction (L1), Learning (L2), Job Behavior (L3), and Business Results (L4).",
       "domainId": "shrm-d2-people",
-      "chapterId": "shrm-ch-02"
+      "chapterId": "shrm-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "kirkpatrick four levels"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "shrm-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-02",
+            "chapterTitle": "Domain 2: People — HR Strategy, Talent Acquisition, Engagement, Learning & Total Rewards",
+            "domainId": "shrm-d2-people",
+            "sectionId": "shrm-ch-02-sec-04",
+            "sectionHeading": "Learning & Development: ADDIE, Kirkpatrick 4 Levels & Training ROI",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-14",
       "term": "Compa-Ratio",
       "definition": "Compensation alignment ratio equal to an employee's base salary divided by the pay-grade midpoint (1.00 = midpoint).",
       "domainId": "shrm-d2-people",
-      "chapterId": "shrm-ch-02"
+      "chapterId": "shrm-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "compa-ratio"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "shrm-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-02",
+            "chapterTitle": "Domain 2: People — HR Strategy, Talent Acquisition, Engagement, Learning & Total Rewards",
+            "domainId": "shrm-d2-people",
+            "sectionId": "shrm-ch-02-sec-05",
+            "sectionHeading": "Total Rewards: Job Evaluation, Compa-Ratio, Range Penetration & Benefits",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-15",
       "term": "Range Penetration",
       "definition": "Position of salary within a pay band equal to (Salary - Min) divided by (Max - Min).",
       "domainId": "shrm-d2-people",
-      "chapterId": "shrm-ch-02"
+      "chapterId": "shrm-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "range penetration"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "shrm-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-02",
+            "chapterTitle": "Domain 2: People — HR Strategy, Talent Acquisition, Engagement, Learning & Total Rewards",
+            "domainId": "shrm-d2-people",
+            "sectionId": "shrm-ch-02-sec-05",
+            "sectionHeading": "Total Rewards: Job Evaluation, Compa-Ratio, Range Penetration & Benefits",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-16",
       "term": "Red-Circle Rate",
       "definition": "Employee base salary sitting above the pay-grade maximum, typically managed via lump-sum merit payouts.",
       "domainId": "shrm-d2-people",
-      "chapterId": "shrm-ch-02"
+      "chapterId": "shrm-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "red-circle rate"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "shrm-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-02",
+            "chapterTitle": "Domain 2: People — HR Strategy, Talent Acquisition, Engagement, Learning & Total Rewards",
+            "domainId": "shrm-d2-people",
+            "sectionId": "shrm-ch-02-sec-05",
+            "sectionHeading": "Total Rewards: Job Evaluation, Compa-Ratio, Range Penetration & Benefits",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-17",
       "term": "Ulrich HR Model",
       "definition": "Three-pillar HR operating structure pairing Shared Services, Centers of Excellence (CoEs), and embedded HRBPs.",
       "domainId": "shrm-d3-organization",
-      "chapterId": "shrm-ch-03"
+      "chapterId": "shrm-ch-03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ulrich hr model"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "shrm-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-03",
+            "chapterTitle": "Domain 3: Organization — Structure, Effectiveness, Workforce Management, Employee Relations & HR Tech",
+            "domainId": "shrm-d3-organization",
+            "sectionId": "shrm-ch-03-sec-01",
+            "sectionHeading": "Structure of the HR Function: Shared Services, CoEs & HRBPs",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-18",
@@ -6018,49 +6314,229 @@
       "term": "Markov Analysis",
       "definition": "Quantitative internal-supply forecasting matrix tracking historical promotion, transfer, and exit transition probabilities.",
       "domainId": "shrm-d3-organization",
-      "chapterId": "shrm-ch-03"
+      "chapterId": "shrm-ch-03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "markov analysis"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "shrm-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-03",
+            "chapterTitle": "Domain 3: Organization — Structure, Effectiveness, Workforce Management, Employee Relations & HR Tech",
+            "domainId": "shrm-d3-organization",
+            "sectionId": "shrm-ch-03-sec-03",
+            "sectionHeading": "Workforce Management: Forecasting, Succession Planning & FTE Analytics",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-20",
       "term": "Full-Time Equivalent (FTE)",
       "definition": "Standardized headcount measure equal to total weekly scheduled employee hours divided by a full-time 40-hour week.",
       "domainId": "shrm-d3-organization",
-      "chapterId": "shrm-ch-03"
+      "chapterId": "shrm-ch-03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "full-time equivalent (fte)",
+          "full-time equivalent",
+          "fte"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "shrm-ch-01",
+          "shrm-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-01",
+            "chapterTitle": "Domain 1: SHRM BASK Behavioral Competencies — Leadership, Ethics, Communication & Business Acumen",
+            "domainId": "shrm-d1-behavioral-leadership",
+            "sectionId": "shrm-ch-01-sec-05",
+            "sectionHeading": "Business Acumen & Global/Cultural Effectiveness",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "shrm-ch-03",
+            "chapterTitle": "Domain 3: Organization — Structure, Effectiveness, Workforce Management, Employee Relations & HR Tech",
+            "domainId": "shrm-d3-organization",
+            "sectionId": "shrm-ch-03-sec-03",
+            "sectionHeading": "Workforce Management: Forecasting, Succession Planning & FTE Analytics",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-21",
       "term": "Progressive Discipline",
       "definition": "Escalating corrective-action process (coaching, written, final warning, termination) preserving immediate-term exceptions for gross misconduct.",
       "domainId": "shrm-d3-organization",
-      "chapterId": "shrm-ch-03"
+      "chapterId": "shrm-ch-03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "progressive discipline"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "shrm-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-03",
+            "chapterTitle": "Domain 3: Organization — Structure, Effectiveness, Workforce Management, Employee Relations & HR Tech",
+            "domainId": "shrm-d3-organization",
+            "sectionId": "shrm-ch-03-sec-04",
+            "sectionHeading": "Employee & Labor Relations: Discipline, Investigations, ADR & Bargaining",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-22",
       "term": "Mediation vs. Arbitration",
       "definition": "ADR distinction between a neutral facilitator guiding voluntary settlement (mediation) and a neutral decision-maker (arbitration).",
       "domainId": "shrm-d3-organization",
-      "chapterId": "shrm-ch-03"
+      "chapterId": "shrm-ch-03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "mediation vs. arbitration",
+          "mediation",
+          "arbitration"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "shrm-ch-01",
+          "shrm-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-01",
+            "chapterTitle": "Domain 1: SHRM BASK Behavioral Competencies — Leadership, Ethics, Communication & Business Acumen",
+            "domainId": "shrm-d1-behavioral-leadership",
+            "sectionId": "shrm-ch-01-sec-03",
+            "sectionHeading": "Relationship Management, Negotiation & Conflict Resolution",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "shrm-ch-03",
+            "chapterTitle": "Domain 3: Organization — Structure, Effectiveness, Workforce Management, Employee Relations & HR Tech",
+            "domainId": "shrm-d3-organization",
+            "sectionId": "shrm-ch-03-sec-04",
+            "sectionHeading": "Employee & Labor Relations: Discipline, Investigations, ADR & Bargaining",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-23",
       "term": "Balance-Sheet Approach",
       "definition": "Expatriate pay methodology using housing, COLA, and tax equalization to preserve home-country purchasing power.",
       "domainId": "shrm-d4-workplace",
-      "chapterId": "shrm-ch-04"
+      "chapterId": "shrm-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "balance-sheet approach"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "shrm-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-04",
+            "chapterTitle": "Domain 4: Workplace — Global HR, DEI, Risk Management & U.S. Employment Law (FLSA/FMLA/ADA/Title VII/WARN/NLRA)",
+            "domainId": "shrm-d4-workplace",
+            "sectionId": "shrm-ch-04-sec-01",
+            "sectionHeading": "Managing a Global Workforce: Mobility, Compensation & Host Compliance",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-24",
       "term": "Adverse Impact (4/5ths Rule)",
       "definition": "EEOC threshold indicating disparate impact when a protected group's selection rate falls below 80% of the highest group's rate.",
       "domainId": "shrm-d4-workplace",
-      "chapterId": "shrm-ch-04"
+      "chapterId": "shrm-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "adverse impact (4/5ths rule)",
+          "adverse impact",
+          "4/5ths rule"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "shrm-ch-03",
+          "shrm-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-03",
+            "chapterTitle": "Domain 3: Organization — Structure, Effectiveness, Workforce Management, Employee Relations & HR Tech",
+            "domainId": "shrm-d3-organization",
+            "sectionId": "shrm-ch-03-sec-05",
+            "sectionHeading": "HR Technology: HRIS, ATS, People Analytics & Employee Data Privacy",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "shrm-ch-04",
+            "chapterTitle": "Domain 4: Workplace — Global HR, DEI, Risk Management & U.S. Employment Law (FLSA/FMLA/ADA/Title VII/WARN/NLRA)",
+            "domainId": "shrm-d4-workplace",
+            "sectionId": "shrm-ch-04-sec-02",
+            "sectionHeading": "DEI, Pay Equity & the EEOC Four-Fifths (80%) Adverse-Impact Rule",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-25",
       "term": "OSHA TRIR",
       "definition": "Total Recordable Incident Rate equal to (OSHA Recordable Cases x 200,000) divided by Total Employee Hours Worked.",
       "domainId": "shrm-d4-workplace",
-      "chapterId": "shrm-ch-04"
+      "chapterId": "shrm-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "osha trir"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "shrm-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-04",
+            "chapterTitle": "Domain 4: Workplace — Global HR, DEI, Risk Management & U.S. Employment Law (FLSA/FMLA/ADA/Title VII/WARN/NLRA)",
+            "domainId": "shrm-d4-workplace",
+            "sectionId": "shrm-ch-04-sec-03",
+            "sectionHeading": "Workplace Risk Management, Safety Culture & Corporate Social Responsibility",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-26",
@@ -6074,28 +6550,114 @@
       "term": "FMLA Eligibility (12/1250/50)",
       "definition": "Statutory requirement of 12 months tenure, 1,250 actual hours worked, and 50+ employees within 75 miles for FMLA leave.",
       "domainId": "shrm-d4-workplace",
-      "chapterId": "shrm-ch-04"
+      "chapterId": "shrm-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "fmla eligibility (12/1250/50)",
+          "fmla eligibility",
+          "12/1250/50"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "shrm-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-04",
+            "chapterTitle": "Domain 4: Workplace — Global HR, DEI, Risk Management & U.S. Employment Law (FLSA/FMLA/ADA/Title VII/WARN/NLRA)",
+            "domainId": "shrm-d4-workplace",
+            "sectionId": "shrm-ch-04-sec-04",
+            "sectionHeading": "U.S. Wage, Hour & Leave Law: FLSA, FMLA & WARN Act",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-28",
       "term": "WARN Act",
       "definition": "Federal statute requiring covered 100+ FT employers to provide 60 days' written notice before qualifying closings or mass layoffs.",
       "domainId": "shrm-d4-workplace",
-      "chapterId": "shrm-ch-04"
+      "chapterId": "shrm-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "warn act"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "shrm-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-04",
+            "chapterTitle": "Domain 4: Workplace — Global HR, DEI, Risk Management & U.S. Employment Law (FLSA/FMLA/ADA/Title VII/WARN/NLRA)",
+            "domainId": "shrm-d4-workplace",
+            "sectionId": "shrm-ch-04-sec-04",
+            "sectionHeading": "U.S. Wage, Hour & Leave Law: FLSA, FMLA & WARN Act",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-29",
       "term": "ADA Interactive Process",
       "definition": "Collaborative employer-employee dialogue required under the ADA to identify effective reasonable accommodations without undue hardship.",
       "domainId": "shrm-d4-workplace",
-      "chapterId": "shrm-ch-04"
+      "chapterId": "shrm-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ada interactive process"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "shrm-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-04",
+            "chapterTitle": "Domain 4: Workplace — Global HR, DEI, Risk Management & U.S. Employment Law (FLSA/FMLA/ADA/Title VII/WARN/NLRA)",
+            "domainId": "shrm-d4-workplace",
+            "sectionId": "shrm-ch-04-sec-05",
+            "sectionHeading": "U.S. EEO & Labor Law: Title VII, ADA, ADEA, Equal Pay, PWFA & NLRA",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "shrm-gloss-30",
       "term": "NLRA Section 7",
       "definition": "Federal labor provision protecting concerted activity—including wage discussions—by BOTH union and non-union private-sector employees.",
       "domainId": "shrm-d4-workplace",
-      "chapterId": "shrm-ch-04"
+      "chapterId": "shrm-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "nlra section 7"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "shrm-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "shrm-ch-04",
+            "chapterTitle": "Domain 4: Workplace — Global HR, DEI, Risk Management & U.S. Employment Law (FLSA/FMLA/ADA/Title VII/WARN/NLRA)",
+            "domainId": "shrm-d4-workplace",
+            "sectionId": "shrm-ch-04-sec-05",
+            "sectionHeading": "U.S. EEO & Labor Law: Title VII, ADA, ADEA, Equal Pay, PWFA & NLRA",
+            "occurrences": 1
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -8342,5 +8904,1479 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "shrm-diag-01",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "shrm-place-01"
+      ],
+      "legacySource": "test_prep/shrm_cp_foundation_pilot_learning_library.json#diagrams/shrm-diag-01",
+      "title": "SHRM BASK Consultative Decision & Change Leadership Loop",
+      "caption": "Use this four-step SHRM BASK behavioral lens on every Situational Judgment item before selecting an HR action.",
+      "description": "Four-stage HR consultative loop moving from Root-Cause Discovery (Five Whys & Data) to Ethical & Legal Check, Stakeholder Coalition Building (Kotter/Lewin), and Measured Business ROI (P&L/KPIs).",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 200
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "200",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dbeafe",
+              "height": "132",
+              "rx": "8",
+              "stroke": "#1d4ed8",
+              "width": "142",
+              "x": "16",
+              "y": "34"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "87",
+              "y": "60"
+            },
+            "text": "1. Diagnose First"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "87",
+              "y": "88"
+            },
+            "text": "Five Whys + Data"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "87",
+              "y": "112"
+            },
+            "text": "Skill vs. Process?"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "87",
+              "y": "136"
+            },
+            "text": "Listen actively"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fee2e2",
+              "height": "132",
+              "rx": "8",
+              "stroke": "#b91c1c",
+              "width": "142",
+              "x": "172",
+              "y": "34"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "243",
+              "y": "60"
+            },
+            "text": "2. Ethics & Law"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "243",
+              "y": "88"
+            },
+            "text": "Need-to-know privacy"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "243",
+              "y": "112"
+            },
+            "text": "Zero retaliation"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "243",
+              "y": "136"
+            },
+            "text": "Impartial inquiry"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "132",
+              "rx": "8",
+              "stroke": "#b45309",
+              "width": "142",
+              "x": "328",
+              "y": "34"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "399",
+              "y": "60"
+            },
+            "text": "3. Co-Design"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "399",
+              "y": "88"
+            },
+            "text": "Guiding coalition"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "399",
+              "y": "112"
+            },
+            "text": "Collaborate win-win"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "399",
+              "y": "136"
+            },
+            "text": "Pilot & adapt"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "132",
+              "rx": "8",
+              "stroke": "#15803d",
+              "width": "140",
+              "x": "484",
+              "y": "34"
+            }
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "554",
+              "y": "60"
+            },
+            "text": "4. Prove ROI"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "554",
+              "y": "88"
+            },
+            "text": "Refreeze in KPIs"
+          },
+          {
+            "nodeId": "vector-node-0020",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "554",
+              "y": "112"
+            },
+            "text": "Track P&L impact"
+          },
+          {
+            "nodeId": "vector-node-0021",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "554",
+              "y": "136"
+            },
+            "text": "Scale cleanly"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "1. Diagnose First"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Five Whys + Data"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Skill vs. Process?"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Listen actively"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "2. Ethics & Law"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "Need-to-know privacy"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Zero retaliation"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Impartial inquiry"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0013",
+          "text": "3. Co-Design"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "Guiding coalition"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "Collaborate win-win"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Pilot & adapt"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0018",
+          "text": "4. Prove ROI"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0019",
+          "text": "Refreeze in KPIs"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0020",
+          "text": "Track P&L impact"
+        },
+        {
+          "order": 16,
+          "nodeId": "vector-node-0021",
+          "text": "Scale cleanly"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "SHRM BASK Consultative Decision & Change Leadership Loop",
+        "caption": "Use this four-step SHRM BASK behavioral lens on every Situational Judgment item before selecting an HR action.",
+        "description": "Four-stage HR consultative loop moving from Root-Cause Discovery (Five Whys & Data) to Ethical & Legal Check, Stakeholder Coalition Building (Kotter/Lewin), and Measured Business ROI (P&L/KPIs).",
+        "orderedLabels": [
+          "1. Diagnose First",
+          "Five Whys + Data",
+          "Skill vs. Process?",
+          "Listen actively",
+          "2. Ethics & Law",
+          "Need-to-know privacy",
+          "Zero retaliation",
+          "Impartial inquiry",
+          "3. Co-Design",
+          "Guiding coalition",
+          "Collaborate win-win",
+          "Pilot & adapt",
+          "4. Prove ROI",
+          "Refreeze in KPIs",
+          "Track P&L impact",
+          "Scale cleanly"
+        ],
+        "orderedText": "Title: SHRM BASK Consultative Decision & Change Leadership Loop\n\nCaption: Use this four-step SHRM BASK behavioral lens on every Situational Judgment item before selecting an HR action.\n\nDescription: Four-stage HR consultative loop moving from Root-Cause Discovery (Five Whys & Data) to Ethical & Legal Check, Stakeholder Coalition Building (Kotter/Lewin), and Measured Business ROI (P&L/KPIs).\n\nDiagram labels in source reading order:\n1. 1. Diagnose First\n2. Five Whys + Data\n3. Skill vs. Process?\n4. Listen actively\n5. 2. Ethics & Law\n6. Need-to-know privacy\n7. Zero retaliation\n8. Impartial inquiry\n9. 3. Co-Design\n10. Guiding coalition\n11. Collaborate win-win\n12. Pilot & adapt\n13. 4. Prove ROI\n14. Refreeze in KPIs\n15. Track P&L impact\n16. Scale cleanly"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "f4de2aad604562208e249c93a9376ade98b988f92e15027b122a03c3b1a00282",
+        "legacyMetadata": "cf713ebea61e22225092e822ff4b30118632f7a7dae0d7e9f24d46d7293bbd8d",
+        "nativeVector": "5da4aae59602d86b111829c18cfcf12c327e73c554f343fae69cbe089ff7f34a",
+        "orderedLabels": "c4c4793424cc161602f30b2483ffc4edc714f5d0e3596a328aaa669ba037eb78",
+        "completeTextAlternative": "593d675b53f452ddded04f78f89bb3aedc5897cf15b9c3207ac9f4706dce2a74"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 21,
+        "projectedNodes": 21,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "shrm-diag-02",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "shrm-place-02"
+      ],
+      "legacySource": "test_prep/shrm_cp_foundation_pilot_learning_library.json#diagrams/shrm-diag-02",
+      "title": "People Analytics, Kirkpatrick L&D & Total Rewards Formula Grid",
+      "caption": "Anchor recruiting funnels, L&D evaluation levels, and compensation metrics with exact formulas.",
+      "description": "Three-panel reference displaying Talent Acquisition formulas (Cost-per-Hire and Yield Funnel), Kirkpatrick Levels 1-4 plus Training ROI, and Total Rewards formulas (Compa-Ratio and Range Penetration).",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 200
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "200",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dbeafe",
+              "height": "140",
+              "rx": "8",
+              "stroke": "#1d4ed8",
+              "width": "188",
+              "x": "18",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "112",
+              "y": "58"
+            },
+            "text": "Talent Acquisition"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "112",
+              "y": "88"
+            },
+            "text": "CPH = (Int + Ext) / Hires"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "112",
+              "y": "114"
+            },
+            "text": "Apps = Hires / Prod(Yields)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "112",
+              "y": "140"
+            },
+            "text": "Turnover = Sep / Avg HC"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ede9fe",
+              "height": "140",
+              "rx": "8",
+              "stroke": "#6d28d9",
+              "width": "188",
+              "x": "226",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "58"
+            },
+            "text": "L&D Kirkpatrick & ROI"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "88"
+            },
+            "text": "L1 React -> L2 Learn"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "114"
+            },
+            "text": "L3 Behavior -> L4 Results"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "140"
+            },
+            "text": "ROI = (Ben - Cost) / Cost"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "140",
+              "rx": "8",
+              "stroke": "#15803d",
+              "width": "188",
+              "x": "434",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "528",
+              "y": "58"
+            },
+            "text": "Total Rewards"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "528",
+              "y": "88"
+            },
+            "text": "Compa = Pay / Midpoint"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "528",
+              "y": "114"
+            },
+            "text": "Pen = (Pay-Min)/(Max-Min)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "528",
+              "y": "140"
+            },
+            "text": "Red-Circle -> Lump Sum"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Talent Acquisition"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "CPH = (Int + Ext) / Hires"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Apps = Hires / Prod(Yields)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Turnover = Sep / Avg HC"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "L&D Kirkpatrick & ROI"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "L1 React -> L2 Learn"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "L3 Behavior -> L4 Results"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "ROI = (Ben - Cost) / Cost"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0013",
+          "text": "Total Rewards"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "Compa = Pay / Midpoint"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "Pen = (Pay-Min)/(Max-Min)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Red-Circle -> Lump Sum"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "People Analytics, Kirkpatrick L&D & Total Rewards Formula Grid",
+        "caption": "Anchor recruiting funnels, L&D evaluation levels, and compensation metrics with exact formulas.",
+        "description": "Three-panel reference displaying Talent Acquisition formulas (Cost-per-Hire and Yield Funnel), Kirkpatrick Levels 1-4 plus Training ROI, and Total Rewards formulas (Compa-Ratio and Range Penetration).",
+        "orderedLabels": [
+          "Talent Acquisition",
+          "CPH = (Int + Ext) / Hires",
+          "Apps = Hires / Prod(Yields)",
+          "Turnover = Sep / Avg HC",
+          "L&D Kirkpatrick & ROI",
+          "L1 React -> L2 Learn",
+          "L3 Behavior -> L4 Results",
+          "ROI = (Ben - Cost) / Cost",
+          "Total Rewards",
+          "Compa = Pay / Midpoint",
+          "Pen = (Pay-Min)/(Max-Min)",
+          "Red-Circle -> Lump Sum"
+        ],
+        "orderedText": "Title: People Analytics, Kirkpatrick L&D & Total Rewards Formula Grid\n\nCaption: Anchor recruiting funnels, L&D evaluation levels, and compensation metrics with exact formulas.\n\nDescription: Three-panel reference displaying Talent Acquisition formulas (Cost-per-Hire and Yield Funnel), Kirkpatrick Levels 1-4 plus Training ROI, and Total Rewards formulas (Compa-Ratio and Range Penetration).\n\nDiagram labels in source reading order:\n1. Talent Acquisition\n2. CPH = (Int + Ext) / Hires\n3. Apps = Hires / Prod(Yields)\n4. Turnover = Sep / Avg HC\n5. L&D Kirkpatrick & ROI\n6. L1 React -> L2 Learn\n7. L3 Behavior -> L4 Results\n8. ROI = (Ben - Cost) / Cost\n9. Total Rewards\n10. Compa = Pay / Midpoint\n11. Pen = (Pay-Min)/(Max-Min)\n12. Red-Circle -> Lump Sum"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "1c0fb96ceff866117d58354055b63360070247771cc5a3f99c50299e3a6d62a4",
+        "legacyMetadata": "cf3e4382bd8c0df7523201522713fabd82dce3011dec5c007f5c8aa8c1b4d86b",
+        "nativeVector": "3c0d1062cc79fa1ae0f139a70ea908926cb6186ac1ec09d080087236e6cb2690",
+        "orderedLabels": "3aaea13034f8939e0381b9ca9343f60d4df0592ca04e12acbead9893989403cc",
+        "completeTextAlternative": "307c8436a9f47a6c280d20484ea8bd28d18e3ea9149e42b5fbbd4a298d558a42"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "shrm-diag-03",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "shrm-place-03"
+      ],
+      "legacySource": "test_prep/shrm_cp_foundation_pilot_learning_library.json#diagrams/shrm-diag-03",
+      "title": "Ulrich 3-Pillar HR Operating Model & Workforce Planning Matrix",
+      "caption": "Align transactional scale, specialist program design, and embedded business partnering cleanly.",
+      "description": "Architecture chart linking HR Shared Services (Tier 0/1 transactions), Centers of Excellence (specialist design), and embedded HR Business Partners alongside FTE, Markov supply, and ADR resolution ladders.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 200
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "200",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "height": "140",
+              "rx": "8",
+              "stroke": "#0369a1",
+              "width": "188",
+              "x": "18",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#0c4a6e",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "112",
+              "y": "58"
+            },
+            "text": "HR Shared Services"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "112",
+              "y": "88"
+            },
+            "text": "Tier 0 HRIS Self-Service"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "112",
+              "y": "114"
+            },
+            "text": "Payroll & Leave Admin"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "112",
+              "y": "140"
+            },
+            "text": "High-volume efficiency"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "140",
+              "rx": "8",
+              "stroke": "#b45309",
+              "width": "188",
+              "x": "226",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "58"
+            },
+            "text": "Centers of Excellence"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "88"
+            },
+            "text": "Total Rewards & L&D"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "114"
+            },
+            "text": "Talent Acquisition & DEI"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "140"
+            },
+            "text": "EEOC & AI Bias Audits"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "140",
+              "rx": "8",
+              "stroke": "#15803d",
+              "width": "188",
+              "x": "434",
+              "y": "30"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "528",
+              "y": "58"
+            },
+            "text": "HR Business Partners"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "528",
+              "y": "88"
+            },
+            "text": "Embedded in P&L units"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "528",
+              "y": "114"
+            },
+            "text": "Org Design & Succession"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "528",
+              "y": "140"
+            },
+            "text": "M&A Culture Integration"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "HR Shared Services"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Tier 0 HRIS Self-Service"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Payroll & Leave Admin"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "High-volume efficiency"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "Centers of Excellence"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "Total Rewards & L&D"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Talent Acquisition & DEI"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "EEOC & AI Bias Audits"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0013",
+          "text": "HR Business Partners"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "Embedded in P&L units"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "Org Design & Succession"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "M&A Culture Integration"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Ulrich 3-Pillar HR Operating Model & Workforce Planning Matrix",
+        "caption": "Align transactional scale, specialist program design, and embedded business partnering cleanly.",
+        "description": "Architecture chart linking HR Shared Services (Tier 0/1 transactions), Centers of Excellence (specialist design), and embedded HR Business Partners alongside FTE, Markov supply, and ADR resolution ladders.",
+        "orderedLabels": [
+          "HR Shared Services",
+          "Tier 0 HRIS Self-Service",
+          "Payroll & Leave Admin",
+          "High-volume efficiency",
+          "Centers of Excellence",
+          "Total Rewards & L&D",
+          "Talent Acquisition & DEI",
+          "EEOC & AI Bias Audits",
+          "HR Business Partners",
+          "Embedded in P&L units",
+          "Org Design & Succession",
+          "M&A Culture Integration"
+        ],
+        "orderedText": "Title: Ulrich 3-Pillar HR Operating Model & Workforce Planning Matrix\n\nCaption: Align transactional scale, specialist program design, and embedded business partnering cleanly.\n\nDescription: Architecture chart linking HR Shared Services (Tier 0/1 transactions), Centers of Excellence (specialist design), and embedded HR Business Partners alongside FTE, Markov supply, and ADR resolution ladders.\n\nDiagram labels in source reading order:\n1. HR Shared Services\n2. Tier 0 HRIS Self-Service\n3. Payroll & Leave Admin\n4. High-volume efficiency\n5. Centers of Excellence\n6. Total Rewards & L&D\n7. Talent Acquisition & DEI\n8. EEOC & AI Bias Audits\n9. HR Business Partners\n10. Embedded in P&L units\n11. Org Design & Succession\n12. M&A Culture Integration"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "d823c5622f2e31c8f2713a8d235024401e828284ed423547ac51ead2dc42fa9e",
+        "legacyMetadata": "a423afcebe42cc0aad51455c6536aeb9585787467d8d6f399932e2f6c89cba14",
+        "nativeVector": "85b6334aa8e09602585a4abacab40cb6b9ced700c1606aeb6f84990a0a3c27e0",
+        "orderedLabels": "3bca3dd1722c8653069999683da924a058fe70a61989e83a025975459033ced9",
+        "completeTextAlternative": "5eca7ee76e25e9ac2049d0046d64d05c80ae89075ad55e723ee960c9c380a710"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "shrm-diag-04",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "shrm-place-04"
+      ],
+      "legacySource": "test_prep/shrm_cp_foundation_pilot_learning_library.json#diagrams/shrm-diag-04",
+      "title": "U.S. Federal Employment-Law Employer-Size Threshold Ladder",
+      "caption": "Verify employer-size thresholds and universal rules (FLSA, Equal Pay Act, NLRA Sec 7) on every compliance prompt.",
+      "description": "Stepped compliance chart ordering federal HR statutes by employer size: 15+ (Title VII, ADA, GINA, PWFA), 20+ (ADEA age 40+, COBRA), 50+ (FMLA 12mo/1250h/75mi, ACA ALE), and 100+ (WARN 60-day notice, EEO-1) plus universal FLSA & NLRA Section 7.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 200
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "200",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dbeafe",
+              "height": "136",
+              "rx": "8",
+              "stroke": "#1d4ed8",
+              "width": "142",
+              "x": "16",
+              "y": "32"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "87",
+              "y": "58"
+            },
+            "text": "15+ Employees"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "87",
+              "y": "86"
+            },
+            "text": "Title VII (EEO)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "87",
+              "y": "110"
+            },
+            "text": "ADA & PWFA"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "87",
+              "y": "134"
+            },
+            "text": "GINA (Genetic)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ede9fe",
+              "height": "136",
+              "rx": "8",
+              "stroke": "#6d28d9",
+              "width": "142",
+              "x": "172",
+              "y": "32"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "243",
+              "y": "58"
+            },
+            "text": "20+ Employees"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "243",
+              "y": "86"
+            },
+            "text": "ADEA (Age 40+)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "243",
+              "y": "110"
+            },
+            "text": "OWBPA (21d/45d)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "243",
+              "y": "134"
+            },
+            "text": "COBRA (18/36m)"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "136",
+              "rx": "8",
+              "stroke": "#b45309",
+              "width": "142",
+              "x": "328",
+              "y": "32"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "399",
+              "y": "58"
+            },
+            "text": "50+ Employees"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "399",
+              "y": "86"
+            },
+            "text": "FMLA (12w/26w)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "399",
+              "y": "110"
+            },
+            "text": "12mo + 1,250h"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "399",
+              "y": "134"
+            },
+            "text": "Within 75 miles"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fee2e2",
+              "height": "136",
+              "rx": "8",
+              "stroke": "#b91c1c",
+              "width": "140",
+              "x": "484",
+              "y": "32"
+            }
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "554",
+              "y": "58"
+            },
+            "text": "100+ & All"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "554",
+              "y": "86"
+            },
+            "text": "WARN (60 days)"
+          },
+          {
+            "nodeId": "vector-node-0020",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "554",
+              "y": "110"
+            },
+            "text": "EEO-1 Report"
+          },
+          {
+            "nodeId": "vector-node-0021",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "554",
+              "y": "134"
+            },
+            "text": "All: FLSA/NLRA"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "15+ Employees"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Title VII (EEO)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "ADA & PWFA"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "GINA (Genetic)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "20+ Employees"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "ADEA (Age 40+)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "OWBPA (21d/45d)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "COBRA (18/36m)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0013",
+          "text": "50+ Employees"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "FMLA (12w/26w)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "12mo + 1,250h"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Within 75 miles"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0018",
+          "text": "100+ & All"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0019",
+          "text": "WARN (60 days)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0020",
+          "text": "EEO-1 Report"
+        },
+        {
+          "order": 16,
+          "nodeId": "vector-node-0021",
+          "text": "All: FLSA/NLRA"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "U.S. Federal Employment-Law Employer-Size Threshold Ladder",
+        "caption": "Verify employer-size thresholds and universal rules (FLSA, Equal Pay Act, NLRA Sec 7) on every compliance prompt.",
+        "description": "Stepped compliance chart ordering federal HR statutes by employer size: 15+ (Title VII, ADA, GINA, PWFA), 20+ (ADEA age 40+, COBRA), 50+ (FMLA 12mo/1250h/75mi, ACA ALE), and 100+ (WARN 60-day notice, EEO-1) plus universal FLSA & NLRA Section 7.",
+        "orderedLabels": [
+          "15+ Employees",
+          "Title VII (EEO)",
+          "ADA & PWFA",
+          "GINA (Genetic)",
+          "20+ Employees",
+          "ADEA (Age 40+)",
+          "OWBPA (21d/45d)",
+          "COBRA (18/36m)",
+          "50+ Employees",
+          "FMLA (12w/26w)",
+          "12mo + 1,250h",
+          "Within 75 miles",
+          "100+ & All",
+          "WARN (60 days)",
+          "EEO-1 Report",
+          "All: FLSA/NLRA"
+        ],
+        "orderedText": "Title: U.S. Federal Employment-Law Employer-Size Threshold Ladder\n\nCaption: Verify employer-size thresholds and universal rules (FLSA, Equal Pay Act, NLRA Sec 7) on every compliance prompt.\n\nDescription: Stepped compliance chart ordering federal HR statutes by employer size: 15+ (Title VII, ADA, GINA, PWFA), 20+ (ADEA age 40+, COBRA), 50+ (FMLA 12mo/1250h/75mi, ACA ALE), and 100+ (WARN 60-day notice, EEO-1) plus universal FLSA & NLRA Section 7.\n\nDiagram labels in source reading order:\n1. 15+ Employees\n2. Title VII (EEO)\n3. ADA & PWFA\n4. GINA (Genetic)\n5. 20+ Employees\n6. ADEA (Age 40+)\n7. OWBPA (21d/45d)\n8. COBRA (18/36m)\n9. 50+ Employees\n10. FMLA (12w/26w)\n11. 12mo + 1,250h\n12. Within 75 miles\n13. 100+ & All\n14. WARN (60 days)\n15. EEO-1 Report\n16. All: FLSA/NLRA"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "dec79b3ff1d317cfeef228e26a73544995207ccd9d44b0f18dca920b5264b2f0",
+        "legacyMetadata": "a602426aa48ca4f3250e52a502940bcad193f1ed8aebc2b96c86c3eedb39ef89",
+        "nativeVector": "1dddcfdaad7e671e8d710b00a0f76d5fc917c32756075df0a7c6a6d524783ca0",
+        "orderedLabels": "730e057ad8819178293b00717a501f409d469e770775f65c1f1d882ac05a6ffc",
+        "completeTextAlternative": "717bc2d1316b777086391240cfdfcdf236c978ffe74cc32940223dc5daee8212"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 21,
+        "projectedNodes": 21,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

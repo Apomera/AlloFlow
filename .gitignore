@@ -335,3 +335,15 @@ __pycache__/
 /Accessibility Audit Report - High Impact Reports*.pdf
 /Accessibility Audit Report - InterviewingSkillGuideFinal*.pdf
 ~$*
+
+# AI collaboration journals, letters and notes: keep on disk, not in the public repo
+/REFLECTIVE_JOURNAL.md
+/SELF_NOTES.md
+/OPEN_QUESTIONS.md
+/ORIENTATION.md
+/LETTERS.md
+/CLAUDE_FIRST_READ.md
+/Stone Philosopher.txt
+/docs/reflective_journal_chatgpt_entry_2026-07-04.md
+/_journal_paths.txt
+/_skill_journal.txt

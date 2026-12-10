@@ -16,7 +16,8 @@ describe.each(surfaces)('%s modal accessibility', (_name, sourcePath, modulePath
   });
   it('contains focus, closes with Escape, and restores the trigger', () => {
     expect(source).toContain("if (event.key === 'Escape')");
-    expect(source).toContain("if (event.key !== 'Tab') return");
+    // 6f07776b4d: modified Tab (Ctrl/Meta/Alt) is left to the browser; plain/Shift Tab is trapped.
+    expect(source).toContain("if (event.key !== 'Tab' || event.ctrlKey || event.metaKey || event.altKey) return");
     expect(source).toContain('window.__alloFocusTrapStack');
     expect(source).toContain('if (!isTopTrap()) return');
     expect(source).toContain("document.addEventListener('keydown', onKeyDown)");

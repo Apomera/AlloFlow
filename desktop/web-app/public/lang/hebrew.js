@@ -11487,7 +11487,8 @@
     "mailbox_script_copied_with_key": "הועתק! אסימון המנהל הפרטי שלכם הוטמע בסקריפט וממולא מראש למטה.",
     "auto_captured_snapshots": "📸 נלכדו אוטומטית {count} צילומי עזרי המחשה",
     "create_adapted_copy_first": "צרו עותק מותאם כדי לשנות את הניסוח של מקור.",
-    "citation_safe_retained": "ההתאמה שינתה ציטוט מקור, ולכן נשמרה הגרסה המקורית השומרת על הציטוט."
+    "citation_safe_retained": "ההתאמה שינתה ציטוט מקור, ולכן נשמרה הגרסה המקורית השומרת על הציטוט.",
+    "project_file_too_large_64mb": "קובץ הפרויקט הזה חורג ממגבלת הבטיחות של הדפדפן, 64 MB."
   },
   "analysis": {
     "passage_versions_not_needed": "לא נחוץ",
@@ -13288,7 +13289,10 @@
     "worksheet_no_words": "אין מילות אוצר מילים זמינות עבור דף העבודה.",
     "open_in_glossary": "הצג במילון המונחים",
     "vocab_tier_label": "רמת אוצר מילים",
-    "example_label": "דוגמה"
+    "example_label": "דוגמה",
+    "edit_tier_core": "אוצר מילים בסיסי (יומיומי)",
+    "label_tier1": "בסיסי",
+    "tier_badge_core": "אוצר מילים יומיומי"
   },
   "glossary_health": {
     "composite_accuracy": "דיוק מורכב",
@@ -15458,7 +15462,7 @@
     "keyboard_reorder": "השתמשו ב-Alt עם חץ למעלה או למטה לשינוי הסדר.",
     "position": "מיקום",
     "share_pack_not_ready": "השיתוף עדיין מתאתחל — נסו שוב בעוד רגע.",
-    "visualize_unit_tooltip": "פתח יחידה זו ברשת הלמידה: מסלול היחידה",
+    "visualize_unit_tooltip": "פתח יחידה זו בLearning Web: מסלול היחידה",
     "move_all_label": "העבר את כל {count} אל",
     "move_shown_label": "העבר את {count} המוצגים אל",
     "move_all_choose": "בחר יחידה",
@@ -19311,6 +19315,8 @@
     "take_home_player_progress_all": "שאלה {n} מתוך {total} בסך הכול",
     "take_home_player_tools_choices": "הקראת האפשרויות כשנפתחת שאלה",
     "take_home_player_tools_choices_hint": "כל אפשרות תשובה מושמעת או נקראת בקול בתורה. לחצו על עצור או בחרו תשובה כדי לעצור.",
+    "take_home_player_tools_fewer": "פחות מילים",
+    "take_home_player_how_to_play": "איך משחקים",
     "take_home_player_hear_all": "שמעו הכול",
     "take_home_player_hear_all_name": "שמעו את כל האפשרויות, אחת אחרי השנייה",
     "take_home_player_hear_all_stop": "עצירה",
@@ -21309,7 +21315,7 @@
         "tip": "השתמשו ב-AlloHaven לפרקי מיקוד קצרים בזמן עבודה עצמאית. תלמידים רואים את ההתקדמות שלהם בלי להשוות את עצמם לחברים לכיתה."
       },
       "learning_web": {
-        "title": "רשת הלמידה",
+        "title": "Learning Web",
         "desc": "מפה נגישה של תקנים, מושגים, שיעורים וראיות. חקרו את הקשרים, או סדרו שיעורים במסלול יחידה.",
         "inputs_1": "נושא, תקן או שיעור",
         "inputs_2": "למורים: שיעורים לסידור",
@@ -22765,7 +22771,8 @@
     "share_policy_ai_off": "משאבים שהוכנו על ידי מורים פתוחים לתלמידים עם יצירת בינה מלאכותית.",
     "share_policy_byok": "משאבים שהוכנו על ידי מורה נפתחים עם AI אישי אופציונלי. התלמידים מספקים ובודקים את הספק שלהם.",
     "shared_links": "סקרים, הרשמות וקישורים משותפים",
-    "document_builder_subtitle": "עריכה, עיצוב ותצוגה מקדימה של כל הפורמטים"
+    "document_builder_subtitle": "עריכה, עיצוב ותצוגה מקדימה של כל הפורמטים",
+    "share_with_students": "שיתוף עם התלמידים"
   },
   "export": {
     "district_resource": "משאב מחוז של AlloFlow",
@@ -25144,8 +25151,8 @@
     "professional_dev_title": "פיתוח מקצועי",
     "research_suite_desc": "נהלו מחקר בעל שם: מעקב IRB, מקור הסכמה, כלי ליקרט, יומני נאמנות וייצוא חבילת מחקר.",
     "research_suite_title": "חבילת מחקר",
-    "throughline_desc": "סדרו שיעורים לרצף הוראה, ואז בדקו תקנים וראיות מקושרים ברשת הלמידה המשותפת.",
-    "throughline_title": "רשת למידה: מסלול יחידה",
+    "throughline_desc": "סדרו שיעורים לרצף הוראה, ואז בדקו תקנים וראיות מקושרים בLearning Web המשותפת.",
+    "throughline_title": "Learning Web: מסלול יחידה",
     "video_studio_desc": "הקליטו, חתכו, הוסיפו כתוביות וייצאו סרטונים קצרים, עם כלי הנחיה ל-NotebookLM וכלי וידאו AI אחרים.",
     "video_studio_title": "סטודיו וידאו",
     "whiteboard_desc": "שרטטו רעיונות, בנו תרשימים ומפו חשיבה בעזרת מארגנים גרפיים וייצוא תמונה בלחיצה אחת.",
@@ -25200,7 +25207,7 @@
       "edited": "· נערך",
       "help_me_build_a_lesson": ": עזרו לי לבנות שיעור",
       "leadership_hub": ": מרכז הנהלה",
-      "learning_web_unit_path": ": רשת הלמידה: מסלול יחידה",
+      "learning_web_unit_path": ": Learning Web: מסלול יחידה",
       "lumen": ": Lumen",
       "page_designer": ": מעצב עמודים",
       "pdf_accessibility": ": נגישות PDF",
@@ -25916,8 +25923,8 @@
     "litlab_desc": "החיה סיפורים עם קולות דמויות וניתוח ספרותי",
     "poettree_title": "PoetTree",
     "poettree_desc": "כתוב שירים עם פיגומי צורה, ניתוח חרוז ומשקל, ומשוב AI",
-    "throughline_desc": "סדרו את השיעורים כמסלול יחידה, ואז בחנו תקנים וראיות מקושרים ברשת הלמידה המשותפת",
-    "throughline_title": "רשת למידה: מסלול היחידה",
+    "throughline_desc": "סדרו את השיעורים כמסלול יחידה, ואז בחנו תקנים וראיות מקושרים בLearning Web המשותפת",
+    "throughline_title": "Learning Web: מסלול היחידה",
     "open_groove_desc": "צור מקצבים, עצב סינתיסייזרים וחבר דפוסים להלחנה אמיתית ולתווים.",
     "open_groove_title": "סטודיו Open Groove",
     "reading_library_desc": "דפדפו בספרי תמונות, בקריאות ארוכות יותר, בספרי לימוד ובמקורות ראשוניים",
@@ -30715,8 +30722,8 @@
     "open_live_session_center": "פתח מרכז מפגש חי",
     "open_live_session_center_done": "מרכז המפגש החי נפתח.",
     "open_live_session_center_hint": "סקרים, קבוצות, ציור מושגים ופקדי מפגש",
-    "open_mind_map": "פתח רשת למידה: מסלול יחידה",
-    "open_mind_map_done": "רשת למידה: מסלול יחידה נפתחה.",
+    "open_mind_map": "פתח Learning Web: מסלול יחידה",
+    "open_mind_map_done": "Learning Web: מסלול יחידה נפתחה.",
     "open_mind_map_hint": "מפה שיעורים וחקור תקנים מקושרים, ראיות וקשרי יחידה",
     "open_pictionary_host": "התחל ציור מושגים",
     "open_pictionary_host_done": "ציור מושגים נפתח. בחרו מושג והתחילו את הסיבוב משם.",
@@ -37297,7 +37304,7 @@
     "alignment_graph": "גרף תקנים",
     "alignment_graph_3d": "גרף תקנים וראיות ב-3D",
     "alignment_graph_3d_controls": "גרור כדי לסובב · גלול כדי להתקרב · בחר צומת לפרטים. אותו סדר קריאה זמין גם בלי WebGL.",
-    "alignment_graph_3d_title": "חקור את התקנים, הראיות והממצאים השמורים כרשת למידה מרחבית",
+    "alignment_graph_3d_title": "חקור את התקנים, הראיות והממצאים השמורים כLearning Web מרחבית",
     "alignment_graph_intro": "הקשר לקריאה בלבד מגרף הביקורת שיוצא. מוצגים רק קשרים ששמורים במפורש; מסננים לא יוצרים טענות על התאמה.",
     "alignment_graph_invalid": "גרף התקנים והראיות אינו זמין.",
     "alignment_graph_panel": "גרף ידע של תקנים",
@@ -37441,7 +37448,7 @@
     "lanes": "מסלולים",
     "lanes_arranged": "סודר בנתיבים",
     "lanes_title": "קבץ שיעורים לחוטים / שלבים (נתיבים)",
-    "learning_web_alignment_title": "רשת הלמידה — תקנים וראיות",
+    "learning_web_alignment_title": "Learning Web — תקנים וראיות",
     "lesson_label": "שיעור",
     "lesson_missing": "השיעור הזה לא נמצא בקובץ היחידה.",
     "lesson_missing_short": "שיעור חסר",
@@ -41559,7 +41566,7 @@
       "implication": "בדיקת השלכות",
       "pilot": "ניסוי קטן או פיילוט",
       "pre-mortem": "ניתוח טרום-כשל: דמיין מדוע זה נכשל",
-      "prototype": "בדיקת אב-טיפוס או דגם",
+      "prototype_build": "בדיקת אב-טיפוס או דגם",
       "source-audit": "ביקורת מקורות וראיות",
       "stakeholder-check": "בדיקת השפעה על בעלי עניין",
       "stakeholder-response": "בדיקת תגובת בעלי עניין",
@@ -42953,7 +42960,10 @@
     "memory_aid": "סטודיו לעזרי זיכרון",
     "note_taking": "תבנית סיכום והערות",
     "outline": "מארגן חזותי",
-    "words_help_memory_aid": "השתמשו בשפה אחת לכל רשימה, עד 40 מונחים. ה-AI יוצר רמזי זיכרון עבור המונחים המדויקים שלכם. בדקו אותם לפני השיתוף."
+    "words_help_memory_aid": "השתמשו בשפה אחת לכל רשימה, עד 40 מונחים. ה-AI יוצר רמזי זיכרון עבור המונחים המדויקים שלכם. בדקו אותם לפני השיתוף.",
+    "blank_note_template_label": "תבנית",
+    "blank_outline_layout_label": "פריסת המארגן",
+    "blank_frame_type_label": "תבנית הפיגום הלימודי"
   },
   "studio": {
     "recovery_close_failed": "לא ניתן היה לשמור את השינויים האחרונים במכשיר זה. יש להוריד עותק של הפרויקט לפני היציאה.",

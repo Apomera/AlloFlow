@@ -41,7 +41,9 @@ describe('Adventure free-response class actions reuse P2P Live Polling', () => {
   });
 
   it('lets only the teacher launch the class-action round and gives live students an honest waiting state', () => {
-    expect(adventureView).toContain('isTeacherMode && activeSessionCode && !adventureFreeResponseEnabled');
+    // Democracy 2.0 (f52629f8cb) routes free responses and class votes through the same P2P
+    // proposals, so the Class Vote toggle no longer hides when free response is on; it stays teacher + live only.
+    expect(adventureView).toMatch(/\{isTeacherMode && activeSessionCode && \(\s*<button type="button"\s*data-help-key="democracy_toggle"/);
     expect(adventureView).toContain("t('adventure.collect_class_actions') || 'Collect and vote on class actions'");
     expect(adventureView).toContain('!isTeacherMode && activeSessionCode ? (');
     expect(adventureView).toContain('Free responses and votes are sent peer to peer.');

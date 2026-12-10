@@ -614,8 +614,8 @@ function _ensureResourceImageControlsA11yCss() {
     const RT_LIGHT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
     const DARK_P = ["html.dark body", "html.theme-dark body", 'html[data-reading-theme="dark"] body', "html body.dark", "html body.theme-dark", 'html body[data-reading-theme="dark"]', "html body .dark", "html body .theme-dark", 'html body [data-reading-theme="dark"]'];
     const HC_P = ["html.theme-contrast body", 'html[data-reading-theme="highContrast"] body', "html body.theme-contrast", 'html body[data-reading-theme="highContrast"]', "html body .theme-contrast", 'html body [data-reading-theme="highContrast"]'];
-    const on = (prefixes, suffix) => prefixes.map((p) => SCOPES.map((sc) => `${p} ${sc}${suffix}`).join(", ")).join(", ");
-    const selfOn = (prefixes, sel) => prefixes.map((p) => `${p} ${sel}`).join(", ");
+    const on = (prefixes, suffix) => prefixes.map((p) => SCOPES.map((sc) => `${p} ${sc}:not(:where(.allo-rt-light *))${suffix}`).join(", ")).join(", ");
+    const selfOn = (prefixes, sel) => prefixes.map((p) => `${p} ${sel}:not(:where(.allo-rt-light *))`).join(", ");
     s.textContent = `
 ${SCOPES.map((sc) => `${sc} button, ${sc} textarea, ${sc} input`).join(", ")} { touch-action: manipulation; }
 ${SCOPES.map((sc) => `${sc} button:focus-visible, ${sc} textarea:focus-visible, ${sc} input:focus-visible`).join(", ")} { outline: 3px solid #2563eb !important; outline-offset: 2px !important; }

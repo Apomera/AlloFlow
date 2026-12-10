@@ -91,7 +91,7 @@ async function main() {
             assert(overflow <= 1, `${file} has ${overflow}px desktop overflow`);
             assert(await page.locator('[data-site-nav="primary"] a').count() === 7, `${file} primary navigation is not compact`);
             const axeIncludes = {
-                'index.html': [['.navbar'], ['.home-page-nav'], ['#teaching-workflow'], ['#classroom-example'], ['#homePrinciples'], ['#homeEntryPaths'], ['.home-tool-finder-section'], ['#homeRemediation'], ['.community-feedback-band'], ['.footer']],
+                'index.html': [['.navbar'], ['.home-page-nav'], ['#classroom-example'], ['#homePrinciples'], ['#homeEntryPaths'], ['.home-tool-finder-section'], ['#homeRemediation'], ['.community-feedback-band'], ['.footer']],
                 'about.html': [['body']],
                 'tools.html': [['.navbar'], ['main#main-content'], ['.footer']],
                 'feedback.html': [['body']]

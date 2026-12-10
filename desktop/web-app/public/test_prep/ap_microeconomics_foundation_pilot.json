@@ -4312,10 +4312,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "Using the midpoint formula, when price rises from $9 to $11, quantity demanded falls from 100 units to 80 units. What is the Price Elasticity of Demand (|PED|) over this arc?",
       "choices": [
-        "|PED| = 1.11 (elastic over the $9 to $11 interval)",
-        "|PED| = 0.90 (inelastic over the $9 to $11 interval)",
-        "|PED| = 2.00 (elastic over the $9 to $11 interval)",
-        "|PED| = 1.00 (unit elastic over the $9 to $11 interval)"
+        "|PED| = 1.11",
+        "|PED| = 0.90",
+        "|PED| = 2.00",
+        "|PED| = 1.00"
       ],
       "answerIndex": 0,
       "rationale": "Midpoint %dQ = (80 - 100) / 90 = -22.22%; midpoint %dP = (11 - 9) / 10 = +20.0%; dividing yields |-22.22% / 20.0%| = 10/9 = 1.11 > 1 (elastic).",
@@ -5452,10 +5452,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "In a competitive market with linear demand intersecting the price axis at $30 and linear supply intersecting the price axis at $2, equilibrium sits at P* = $10 and Q* = 40 units. What are Consumer Surplus (CS) and Producer Surplus (PS)?",
       "choices": [
-        "CS = $800 and PS = $320 (Total Surplus = $1,120)",
-        "CS = $160 and PS = $400 (Total Surplus = $560)",
-        "CS = $400 and PS = $160 (Total Surplus = $560)",
-        "CS = $600 and PS = $400 (Total Surplus = $1,000)"
+        "CS = $800 and PS = $320",
+        "CS = $160 and PS = $400",
+        "CS = $400 and PS = $160",
+        "CS = $600 and PS = $400"
       ],
       "answerIndex": 2,
       "rationale": "Consumer Surplus is the upper triangle 0.5 x 40 x ($30 - $10) = $400, and Producer Surplus is the lower triangle 0.5 x 40 x ($10 - $2) = $160, summing to $560 Total Surplus.",
@@ -6117,9 +6117,9 @@
       "cognitiveProcess": "calculate",
       "prompt": "A concert-merchandise market has Qd = 200 - 4P and Qs = 20 + 2P. If a seller initially sets price at $20, what exact disequilibrium quantity exists?",
       "choices": [
-        "A surplus of 60 units (Qs = 120 exceeds Qd = 60)",
+        "A surplus of 60 units",
         "Market-clearing equilibrium with 80 units traded and zero excess",
-        "A shortage of 60 units (Qd = 120 exceeds Qs = 60)",
+        "A shortage of 60 units",
         "A shortage of 100 units because equilibrium price sits at $50"
       ],
       "answerIndex": 2,
@@ -6972,10 +6972,10 @@
       "cognitiveProcess": "calculate",
       "prompt": "An importing country faces a $20 world price for steel. Lawmakers enact a $4 per-unit import tariff raising domestic price to $24, where domestic quantity supplied is 30 tons and domestic quantity demanded is 70 tons. What is government tariff revenue?",
       "choices": [
-        "$280 in government tariff revenue ($4 tariff x 70 demanded tons)",
-        "$120 in government tariff revenue ($4 tariff x 30 domestic tons)",
+        "$280 in government tariff revenue",
+        "$120 in government tariff revenue",
         "$400 in government tariff revenue because tariffs apply to all pre-trade tons",
-        "$160 in government tariff revenue ($4 tariff x 40 imported tons)"
+        "$160 in government tariff revenue"
       ],
       "answerIndex": 3,
       "rationale": "A tariff is collected strictly on imported units: Imports = Qd - Qs = 70 - 30 = 40 tons, so Tariff Revenue = $4 x 40 = $160.",
@@ -21127,10 +21127,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A café stays open extra evening hours with marginal benefit (`MB`) and marginal cost (`MC`): Hour 1 (`$90` vs `$40`), Hour 2 (`$65` vs `$50`), Hour 3 (`$55` vs `$60`), Hour 4 (`$30` vs `$75`). How many extra hours maximize net benefit?",
       "choices": [
-        "`3` extra hours (since Hour 3 still brings in `$55` of positive revenue).",
-        "`1` extra hour (because Hour 1 has the widest single-hour gap `$50`).",
-        "`4` extra hours (to maximize total gross revenue regardless of cost).",
-        "`2` extra hours (net benefit `+$65`, stopping before Hour 3 where `MC > MB`)."
+        "`3` extra hours.",
+        "`1` extra hour.",
+        "`4` extra hours.",
+        "`2` extra hours."
       ],
       "answerIndex": 3,
       "rationale": "Rational decision-makers expand while `MB >= MC`: Hour 1 adds `+$50`, Hour 2 adds `+$15` (cumulative `+$65`), and Hour 3 loses `-$5` (`55 < 60`), so `2` hours maximizes net benefit.",
@@ -21317,10 +21317,10 @@
       "cognitiveProcess": "apply",
       "prompt": "An entrepreneur quits a `$60,000` salary and invests `$50,000` of savings (previously earning `6%` interest, `$3,000/yr`) into a bakery with `$140,000` revenue and `$85,000` explicit expenses. What are accounting profit and economic profit?",
       "choices": [
-        "Accounting profit `$55,000` and economic profit `+$55,000` (ignoring implicit costs).",
-        "Accounting profit `-$5,000` and economic profit `-$8,000` (counting salary as explicit).",
-        "Accounting profit `$55,000` and economic profit `-$8,000` (economic loss).",
-        "Accounting profit `$55,000` and economic profit `-$5,000` (omitting `$3,000` forgone interest)."
+        "Accounting profit `$55,000` and economic profit `+$55,000`.",
+        "Accounting profit `-$5,000` and economic profit `-$8,000`.",
+        "Accounting profit `$55,000` and economic profit `-$8,000`.",
+        "Accounting profit `$55,000` and economic profit `-$5,000`."
       ],
       "answerIndex": 2,
       "rationale": "Accounting profit is `$140,000 - $85,000 = $55,000`. Implicit costs equal `$60,000` forgone salary `+ $3,000` forgone interest `= $63,000`, so economic profit is `$55,000 - $63,000 = -$8,000`.",
@@ -21602,10 +21602,10 @@
       "cognitiveProcess": "apply",
       "prompt": "With an `$18` budget, Leo buys movies (`$6` each: MU = `48, 36, 24`) and books (`$3` each: MU = `30, 21, 15, 9`). Which exact bundle maximizes Leo's total utility?",
       "choices": [
-        "`2` movies and `2` books (spending `$12 + $6 = $18` where `MU/P = 6` vs `7`, next unit `$3` book gives `5` vs `4`).",
-        "`3` movies and `0` books (spending `$18` while missing high-value `$3` books at `10` and `7` utils/$).",
-        "`1` movie and `4` books (yielding `MU_m/P_m = 8` utils/$ while the 4th book gives only `3` utils/$).",
-        "`2` movies and `3` books (exceeding Leo's `$18` budget at `$21`)."
+        "`2` movies and `2` books.",
+        "`3` movies and `0` books.",
+        "`1` movie and `4` books.",
+        "`2` movies and `3` books."
       ],
       "answerIndex": 0,
       "rationale": "Ranking `MU/P`: Book 1 (`10`), Movie 1 (`8`), Book 2 (`7`), Movie 2 (`6`) uses `$3 + $6 + $3 + $6 = $18` exhaustively for `135` total utils—beating `3M+0B` (`108`) and `1M+4B` (`123`).",
@@ -23312,9 +23312,9 @@
       "cognitiveProcess": "apply",
       "prompt": "Consumer incomes grow by `10%`, and quantity demanded of international resort travel rises by `22%`. What is the income elasticity of demand (`YED`) and classification?",
       "choices": [
-        "`YED = +2.2`, classifying resort travel as a normal luxury good (`YED > 1`).",
-        "`YED = +0.45`, classifying resort travel as a normal necessity (`0 < YED < 1`).",
-        "`YED = -2.2`, classifying resort travel as an inferior good (`YED < 0`).",
+        "`YED = +2.2`, classifying resort travel as a normal luxury good.",
+        "`YED = +0.45`, classifying resort travel as a normal necessity.",
+        "`YED = -2.2`, classifying resort travel as an inferior good.",
         "`YED = +2.2`, classifying resort travel as a strong substitute for income."
       ],
       "answerIndex": 0,
@@ -23502,10 +23502,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A competitive market has linear demand `P = 50 - Q` and linear supply `P = 10 + Q`. What are the equilibrium `(Q*, P*)`, consumer surplus (`CS`), and producer surplus (`PS`)?",
       "choices": [
-        "`Q* = 20`, `P* = $30`, `CS = $200`, and `PS = $200` (total surplus `$400`).",
-        "`Q* = 20`, `P* = $30`, `CS = $400`, and `PS = $400` (forgetting the `1/2` triangle factor).",
-        "`Q* = 30`, `P* = $20`, `CS = $450`, and `PS = $150` (mis-solving `50 - Q = 10 + Q`).",
-        "`Q* = 20`, `P* = $30`, `CS = $300`, and `PS = $100` (using vertical intercept `0` for supply)."
+        "`Q* = 20`, `P* = $30`, `CS = $200`, and `PS = $200`.",
+        "`Q* = 20`, `P* = $30`, `CS = $400`, and `PS = $400`.",
+        "`Q* = 30`, `P* = $20`, `CS = $450`, and `PS = $150`.",
+        "`Q* = 20`, `P* = $30`, `CS = $300`, and `PS = $100`."
       ],
       "answerIndex": 0,
       "rationale": "Setting `50 - Q = 10 + Q` gives `2Q = 40 -> Q* = 20` and `P* = $30`. Then `CS = 0.5 * 20 * (50 - 30) = $200` and `PS = 0.5 * 20 * (30 - 10) = $200`.",
@@ -23692,10 +23692,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Four consumers value a handmade ceramic bowl at `$45`, `$38`, `$31`, and `$22`. If the market price is `$30`, what is total consumer surplus across these four buyers?",
       "choices": [
-        "`$16` (subtracting `-$8` for the fourth buyer who actually chooses not to buy).",
-        "`$24` (`$15 + $8 + $1` from the three buyers willing to pay at least `$30`).",
-        "`$114` (summing total willingness to pay `$45 + $38 + $31` without subtracting `$30` each).",
-        "`$90` (reporting total expenditure `$30 * 3` instead of surplus above price)."
+        "`$16`.",
+        "`$24`.",
+        "`$114`.",
+        "`$90`."
       ],
       "answerIndex": 1,
       "rationale": "Only buyers with willingness to pay `>= $30` purchase: surpluses are `($45 - $30) + ($38 - $30) + ($31 - $30) = $15 + $8 + $1 = $24`; the `$22` buyer opts out (`$0` surplus).",
@@ -24357,10 +24357,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Equilibrium in a widget market is `P* = $20, Q* = 100`. A `$8` per-unit excise tax lowers quantity traded to `Q_t = 70`, raising buyer price to `$26` and lowering seller net price to `$18`. What are tax revenue, DWL, and buyer tax incidence?",
       "choices": [
-        "Tax revenue `$800`, DWL `$240`, and buyers bear `50%` (`$4` of `$8`).",
-        "Tax revenue `$560`, DWL `$240`, and sellers bear `75%` (`$6` of `$8`).",
-        "Tax revenue `$560`, DWL `$120`, and buyers bear `25%` (`$2` of `$8`).",
-        "Tax revenue `$560`, DWL `$120`, and buyers bear `75%` (`$6` of `$8`)."
+        "Tax revenue `$800`, DWL `$240`, and buyers bear `50%`.",
+        "Tax revenue `$560`, DWL `$240`, and sellers bear `75%`.",
+        "Tax revenue `$560`, DWL `$120`, and buyers bear `25%`.",
+        "Tax revenue `$560`, DWL `$120`, and buyers bear `75%`."
       ],
       "answerIndex": 3,
       "rationale": "Tax revenue is `$8 * 70 = $560`, DWL is `0.5 * $8 * (100 - 70) = $120`, and buyers pay `$26 - $20 = $6` of the `$8` tax (`6 / 8 = 75%`, meaning demand is more inelastic than supply).",
@@ -24547,10 +24547,10 @@
       "cognitiveProcess": "apply",
       "prompt": "An agricultural price floor is set at `$12` (above `$9` equilibrium). At `$12`, domestic buyers demand `50` tons while farmers supply `90` tons. If the government buys up the entire surplus at `$12`, what is the direct government outlay?",
       "choices": [
-        "`$1,080` (purchasing all `90` tons even though private buyers already buy `50` tons).",
-        "`$360` (valuing the `40`-ton surplus at the old `$9` equilibrium price).",
-        "`$480` (`40` surplus tons purchased at `$12` per ton).",
-        "`$120` (multiplying the `$3` price gap by `40` tons instead of full `$12` purchase price)."
+        "`$1,080`.",
+        "`$360`.",
+        "`$480`.",
+        "`$120`."
       ],
       "answerIndex": 2,
       "rationale": "Surplus equals `Q_s - Q_d = 90 - 50 = 40` tons; buying every surplus ton at the `$12` support price costs the government `40 * $12 = $480`.",
@@ -24643,9 +24643,9 @@
       "prompt": "A small importing country faces a world steel price of `$50`. At `$50`, domestic supply is `20` units and domestic demand is `80` units. A `$10` tariff lifts domestic price to `$60`, where domestic supply is `30` and demand is `65`. What are tariff revenue and total tariff DWL?",
       "choices": [
         "Tariff revenue `$600` (`$10 * 60` old imports) and total DWL `$250`.",
-        "Tariff revenue `$350` and total DWL `$50` (counting only the production triangle).",
+        "Tariff revenue `$350` and total DWL `$50`.",
         "Tariff revenue `$350` and total DWL `$0` because domestic producers gain surplus.",
-        "Tariff revenue `$350` (`$10 * 35` imports) and total DWL `$125` (`$50 + $75`)."
+        "Tariff revenue `$350` (`$10 * 35` imports) and total DWL `$125`."
       ],
       "answerIndex": 3,
       "rationale": "Post-tariff imports equal `65 - 30 = 35` units, yielding tariff revenue `$10 * 35 = $350`. Production DWL is `0.5 * $10 * (30 - 20) = $50` and consumption DWL is `0.5 * $10 * (80 - 65) = $75`, totaling `$125`.",
@@ -24927,10 +24927,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A bakery with `2` fixed ovens records daily loaves by workers hired: `1` worker -> `20`, `2` -> `50`, `3` -> `75`, `4` -> `90`, `5` -> `96`. With which worker do diminishing marginal returns begin?",
       "choices": [
-        "The `2`nd worker (`MP` rises from `20` to `30`, showing increasing returns).",
-        "The `5`th worker (`MP` is `6`, long after marginal product began falling).",
+        "The `2`nd worker.",
+        "The `5`th worker.",
         "Nowhere in this table because total product keeps rising through `5` workers.",
-        "The `3`rd worker (`MP` drops from `30` on worker `2` down to `25` on worker `3`)."
+        "The `3`rd worker."
       ],
       "answerIndex": 3,
       "rationale": "Marginal products are `20, 30, 25, 15, 6`. Diminishing marginal returns start the very first time `MP` declines—at worker `3` (`25 < 30`)—even though total product still increases.",
@@ -25307,10 +25307,10 @@
       "cognitiveProcess": "apply",
       "prompt": "At `Q = 25` units, a firm has `AFC = $12` and `AVC = $28`. What are its total fixed cost (`TFC`), total variable cost (`TVC`), total cost (`TC`), and `ATC`?",
       "choices": [
-        "`TFC = $300`, `TVC = $700`, `TC = $1,000`, and `ATC = $16` (subtracting `28 - 12`).",
-        "`TFC = $12`, `TVC = $28`, `TC = $40`, and `ATC = $1.60` (forgetting to multiply by `Q = 25`).",
+        "`TFC = $300`, `TVC = $700`, `TC = $1,000`, and `ATC = $16`.",
+        "`TFC = $12`, `TVC = $28`, `TC = $40`, and `ATC = $1.60`.",
         "`TFC = $300`, `TVC = $700`, `TC = $1,000`, and `ATC = $40`.",
-        "`TFC = $700`, `TVC = $300`, `TC = $1,000`, and `ATC = $40` (swapping fixed and variable)."
+        "`TFC = $700`, `TVC = $300`, `TC = $1,000`, and `ATC = $40`."
       ],
       "answerIndex": 2,
       "rationale": "Multiplying by `Q = 25` gives `TFC = 12 * 25 = $300`, `TVC = 28 * 25 = $700`, `TC = 300 + 700 = $1,000`, and `ATC = AFC + AVC = 12 + 28 = $40`.",
@@ -26257,10 +26257,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A software consultant generates `$180,000` in annual revenue with `$35,000` in office/software expenses. Her next-best salaried offer pays `$125,000`, and she uses `$20,000` of personal savings that could earn `5%` (`$1,000/yr`). What is her economic profit?",
       "choices": [
-        "`+$145,000` (omitting both `$125,000` forgone salary and `$1,000` forgone interest).",
-        "`+$20,000` (forgetting the `$1,000` forgone annual return on personal savings).",
-        "`-$1,000` (subtracting the entire `$20,000` savings principal instead of `$1,000` annual interest).",
-        "`+$19,000` (`$145,000` accounting profit minus `$126,000` implicit costs)."
+        "`+$145,000`.",
+        "`+$20,000`.",
+        "`-$1,000`.",
+        "`+$19,000`."
       ],
       "answerIndex": 3,
       "rationale": "Accounting profit is `$180,000 - $35,000 = $145,000`. Annual implicit costs total `$125,000 + $1,000 = $126,000`, giving economic profit `$145,000 - $126,000 = +$19,000`.",
@@ -26637,10 +26637,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A firm faces constant market price `MR = $18`. Its marginal cost schedule is: `Q=1: $10`, `Q=2: $13`, `Q=3: $16`, `Q=4: $18`, `Q=5: $22`. Which output maximizes short-run profit (assuming `P >= AVC`)?",
       "choices": [
-        "`Q = 4` units (expanding through `MR = MC = $18` and stopping before `$22 > $18`).",
-        "`Q = 3` units (stopping early while unit `4` still breaks even at `$18 = $18`).",
-        "`Q = 5` units (maximizing total revenue even though unit `5` loses `$4`).",
-        "`Q = 1` unit (where the single-unit gap `$18 - $10 = $8` is largest)."
+        "`Q = 4` units.",
+        "`Q = 3` units.",
+        "`Q = 5` units.",
+        "`Q = 1` unit."
       ],
       "answerIndex": 0,
       "rationale": "Profit-maximizing firms produce up to the largest quantity where `MR >= MC` on the rising portion of `MC`; unit `4` hits `MR = MC = $18`, while unit `5` has `MC = $22 > $18` (`-$4`).",
@@ -26827,10 +26827,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A price-taking blueberry farm sells at `P = $14/box` and maximizes profit at `Q = 50` boxes where `MC = $14`, `ATC = $11`, and `AVC = $8`. What are its total revenue, total cost, and economic profit?",
       "choices": [
-        "`TR = $700`, `TC = $400`, and economic profit `+$300` (using `AVC` instead of `ATC`).",
-        "`TR = $550`, `TC = $700`, and economic loss `-$150` (reversing `P` and `ATC`).",
-        "`TR = $700`, `TC = $550`, and economic profit `+$3` (forgetting to multiply by `50`).",
-        "`TR = $700`, `TC = $550`, and economic profit `+$150` (`($14 - $11) * 50`)."
+        "`TR = $700`, `TC = $400`, and economic profit `+$300`.",
+        "`TR = $550`, `TC = $700`, and economic loss `-$150`.",
+        "`TR = $700`, `TC = $550`, and economic profit `+$3`.",
+        "`TR = $700`, `TC = $550`, and economic profit `+$150`."
       ],
       "answerIndex": 3,
       "rationale": "Computing `TR = 14 * 50 = $700`, `TC = 11 * 50 = $550`, and economic profit `(P - ATC) * Q = (14 - 11) * 50 = +$150`.",
@@ -28062,10 +28062,10 @@
       "cognitiveProcess": "apply",
       "prompt": "In a perfectly competitive market, `100` identical firms each have `min ATC = $20` at `q = 15` units. What are the long-run equilibrium market price and total industry output?",
       "choices": [
-        "Market price `$20` and total industry output `1,500` units (`100 * 15`).",
-        "Market price `$15` and total industry output `2,000` units (swapping `P` and `q`).",
-        "Market price `$20` and total industry output `15` units (forgetting `100` firms).",
-        "Market price `$35` and total industry output `1,500` units (adding `$20 + 15`)."
+        "Market price `$20` and total industry output `1,500` units.",
+        "Market price `$15` and total industry output `2,000` units.",
+        "Market price `$20` and total industry output `15` units.",
+        "Market price `$35` and total industry output `1,500` units."
       ],
       "answerIndex": 0,
       "rationale": "In long-run competitive equilibrium, price equals `min ATC = $20`, each firm produces `q = 15`, and industry output is `100 * 15 = 1,500` units.",
@@ -28252,10 +28252,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A monopolist faces linear market demand `P = 100 - 2Q`. What is its marginal revenue (`MR`) equation, and at what quantity does total revenue (`TR`) reach its maximum?",
       "choices": [
-        "`MR = 100 - 2Q`, maximizing `TR` at `Q = 50` (`P = $0`).",
-        "`MR = 50 - 2Q`, maximizing `TR` at `Q = 25` (`P = $50`).",
-        "`MR = 100 - 4Q`, maximizing `TR` at `Q = 25` (`P = $50`).",
-        "`MR = 100 - 4Q`, maximizing `TR` at `Q = 50` (`P = $0`)."
+        "`MR = 100 - 2Q`, maximizing `TR` at `Q = 50`.",
+        "`MR = 50 - 2Q`, maximizing `TR` at `Q = 25`.",
+        "`MR = 100 - 4Q`, maximizing `TR` at `Q = 25`.",
+        "`MR = 100 - 4Q`, maximizing `TR` at `Q = 50`."
       ],
       "answerIndex": 2,
       "rationale": "Total revenue is `TR = P*Q = 100Q - 2Q^2`, giving `MR = 100 - 4Q` (same intercept `100`, double slope `-4`). Setting `MR = 0` gives `Q = 25`, where `P = $50` and `TR = $1,250` peaks.",
@@ -28537,10 +28537,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A single-price monopolist faces demand `P = 80 - Q`, `MR = 80 - 2Q`, and constant `MC = ATC = $20`. What are its profit-maximizing output `Q_m`, price `P_m`, economic profit, and deadweight loss (`DWL`)?",
       "choices": [
-        "`Q_m = 30`, `P_m = $50`, profit `$900`, and `DWL = $450` (vs `Q_pc = 60`).",
-        "`Q_m = 60`, `P_m = $20`, profit `$0`, and `DWL = $0` (setting `P = MC` instead of `MR = MC`).",
-        "`Q_m = 30`, `P_m = $20`, profit `$0`, and `DWL = $450` (forgetting to read price up to Demand).",
-        "`Q_m = 30`, `P_m = $50`, profit `$900`, and `DWL = $900` (omitting `0.5` on DWL triangle)."
+        "`Q_m = 30`, `P_m = $50`, profit `$900`, and `DWL = $450`.",
+        "`Q_m = 60`, `P_m = $20`, profit `$0`, and `DWL = $0`.",
+        "`Q_m = 30`, `P_m = $20`, profit `$0`, and `DWL = $450`.",
+        "`Q_m = 30`, `P_m = $50`, profit `$900`, and `DWL = $900`."
       ],
       "answerIndex": 0,
       "rationale": "Setting `MR = MC`: `80 - 2Q = 20 -> Q_m = 30`. Reading UP to demand gives `P_m = 80 - 30 = $50`, profit `($50 - $20) * 30 = $900`. Allocative output (`P = MC`) is `Q_pc = 60`, so `DWL = 0.5 * ($50 - $20) * (60 - 30) = $450`.",
@@ -29582,9 +29582,9 @@
       "cognitiveProcess": "apply",
       "prompt": "A monopolistically competitive salon in long-run equilibrium produces `Q = 40` haircuts/day at `P = ATC = $35` (`MC = $22`), whereas its minimum `ATC` of `$30` occurs at `Q = 55`. What is its excess capacity?",
       "choices": [
-        "`$5` per haircut (comparing `ATC = $35` to `min ATC = $30`).",
-        "`$13` per haircut (the markup `P - MC = $35 - $22`).",
-        "`15` haircuts/day (`55 - 40`, the gap between `min ATC` output and profit-max output).",
+        "`$5` per haircut.",
+        "`$13` per haircut.",
+        "`15` haircuts/day.",
         "`0` haircuts/day because zero economic profit means zero excess capacity."
       ],
       "answerIndex": 2,
@@ -30532,10 +30532,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A competitive bakery sells sourdough loaves at `$6` each. Hiring a 5th baker raises output from `62` to `77` loaves/day. What is the 5th baker's Marginal Revenue Product (`MRP_L`)?",
       "choices": [
-        "`$462/day` (multiplying total output `77 * $6`, which is total revenue rather than `MRP`).",
-        "`$90/day` (`MP_L = 15` loaves * `P = $6` per loaf).",
-        "`$15/day` (reporting physical `MP_L` without multiplying by product price `$6`).",
-        "`$372/day` (computing total revenue at `4` workers instead of the marginal gain)."
+        "`$462/day`.",
+        "`$90/day`.",
+        "`$15/day`.",
+        "`$372/day`."
       ],
       "answerIndex": 1,
       "rationale": "Because the bakery sells loaves in a competitive product market at constant price `$6`, the 5th baker's Marginal Revenue Product equals `MP_L * P = (77 - 62) * $6 = 15 * $6 = $90/day`.",
@@ -31197,10 +31197,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A competitive firm hires workers at a constant market wage `MRC = $75/day`. Daily `MRP_L` values are: Worker 1 `$130`, Worker 2 `$110`, Worker 3 `$90`, Worker 4 `$75`, Worker 5 `$60`. How many workers should it hire?",
       "choices": [
-        "`5` workers (because the 5th worker still generates `$60` of revenue).",
-        "`3` workers (stopping while the 4th worker still breaks even at `$75 = $75`).",
-        "`1` worker (because Worker 1 creates the largest net surplus `$55`).",
-        "`4` workers (hiring through `MRP_L = MRC = $75` and stopping before `$60 < $75`)."
+        "`5` workers.",
+        "`3` workers.",
+        "`1` worker.",
+        "`4` workers."
       ],
       "answerIndex": 3,
       "rationale": "A profit-maximizing employer hires up to the last worker for whom `MRP_L >= MRC`: Workers 1–4 all meet `MRP >= $75` (`+$55, +$35, +$15, $0`), whereas Worker 5 loses `-$15` (`60 < 75`).",
@@ -31387,10 +31387,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A firm hires both labor (`P_L = $10`) and capital (`P_K = $25`) in competitive input markets and sells output at `P = $5`. At its profit-maximizing combination, what must `MP_L` and `MP_K` equal?",
       "choices": [
-        "`MP_L = 2` units and `MP_K = 5` units (so `MRP_L = $10 = P_L` and `MRP_K = $25 = P_K`).",
-        "`MP_L = 10` units and `MP_K = 25` units (setting `MP = W` while forgetting `P = $5`).",
-        "`MP_L = 5` units and `MP_K = 2` units (inverting the two input prices).",
-        "`MP_L = 2` units and `MP_K = 2` units (ignoring that capital costs `$25`)."
+        "`MP_L = 2` units and `MP_K = 5` units.",
+        "`MP_L = 10` units and `MP_K = 25` units.",
+        "`MP_L = 5` units and `MP_K = 2` units.",
+        "`MP_L = 2` units and `MP_K = 2` units."
       ],
       "answerIndex": 0,
       "rationale": "Profit maximization in both inputs requires `MRP_L / P_L = MRP_K / P_K = 1`: `MP_L * 5 = 10 -> MP_L = 2` and `MP_K * 5 = 25 -> MP_K = 5` (which also satisfies least-cost `2/10 = 5/25 = 0.2` units/$).",
@@ -31577,10 +31577,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A single-employer mining town (monopsony) must pay `$15/hr` to hire `6` miners (`TLC = $90`) and raise the wage to `$17/hr` for ALL workers to hire `7` miners (`TLC = $119`). What is the Marginal Factor Cost (`MFC`) of the 7th miner?",
       "choices": [
-        "`$17/hr` (assuming `MFC` equals the wage just like a competitive employer).",
-        "`$29/hr` (`$119 - $90`, strictly above the `$17` wage due to `$12` extra paid to the first `6` miners).",
-        "`$119/hr` (reporting total labor cost instead of the marginal cost of the 7th miner).",
-        "`$2/hr` (reporting only the `$2` wage bump per worker)."
+        "`$17/hr`.",
+        "`$29/hr`.",
+        "`$119/hr`.",
+        "`$2/hr`."
       ],
       "answerIndex": 1,
       "rationale": "Total labor cost jumps from `6 * $15 = $90` to `7 * $17 = $119`, so `MFC = $119 - $90 = $29/hr` (`$17` for worker 7 `+ 6 * $2 = $12` raise to existing miners).",
@@ -32242,10 +32242,10 @@
       "cognitiveProcess": "apply",
       "prompt": "A chemical plant creates `$12/ton` of uncompensated downstream river pollution (`MSC = MPC + $12`). The unregulated market produces `Q_mkt = 90` tons where `MPB = MPC`, while `MSB = MSC` occurs at `Q_opt = 65` tons. What are the optimal Pigouvian tax and unregulated DWL?",
       "choices": [
-        "Optimal Pigouvian tax `$12/ton` and unregulated DWL `$300` (forgetting `0.5` on triangle).",
+        "Optimal Pigouvian tax `$12/ton` and unregulated DWL `$300`.",
         "Optimal Pigouvian subsidy `$12/ton` and unregulated DWL `$150`.",
         "Optimal Pigouvian tax `$25/ton` and unregulated DWL `$780`.",
-        "Optimal Pigouvian tax `$12/ton` and unregulated DWL `$150` (`0.5 * $12 * 25`)."
+        "Optimal Pigouvian tax `$12/ton` and unregulated DWL `$150`."
       ],
       "answerIndex": 3,
       "rationale": "A per-unit Pigouvian tax equal to marginal external cost (`MEC = $12/ton`) shifts `MPC` up to `MSC`, internalizing the pollution; pre-tax overproduction of `90 - 65 = 25` tons creates DWL `0.5 * $12 * 25 = $150`.",
@@ -33002,10 +33002,10 @@
       "cognitiveProcess": "apply",
       "prompt": "Economists measure income distribution across a nation and find the region between the diagonal equality line and the empirical income-share curve has area `A = 0.18`, while the region underneath equals `B = 0.32`. Calculate the resulting Gini index.",
       "choices": [
-        "`0.36` (`Gini = A / (A + B) = 0.18 / 0.50 = 0.36`).",
-        "`0.18` (reporting area `A` directly without dividing by total triangle area `0.50`).",
-        "`0.56` (dividing `A / B = 0.18 / 0.32` instead of `A / (A + B)`).",
-        "`0.64` (computing `B / (A + B) = 0.32 / 0.50` instead of `A / (A + B)`)."
+        "`0.36`.",
+        "`0.18`.",
+        "`0.56`.",
+        "`0.64`."
       ],
       "answerIndex": 0,
       "rationale": "The Gini coefficient equals `A / (A + B) = 0.18 / (0.18 + 0.32) = 0.18 / 0.50 = 0.36`, where `0` is perfect equality and `1` is maximum inequality.",

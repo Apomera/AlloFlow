@@ -554,7 +554,7 @@
           {
             "id": "c-dna-struct",
             "label": "DNA Structure & Storage",
-            "color": "bg-sky-600"
+            "color": "bg-sky-500"
           },
           {
             "id": "c-transcribe",
@@ -564,12 +564,12 @@
           {
             "id": "c-translate",
             "label": "Translation (mRNA → Protein)",
-            "color": "bg-teal-600"
+            "color": "bg-teal-500"
           },
           {
             "id": "c-mutate",
             "label": "Mutations & Folding Effects",
-            "color": "bg-rose-600"
+            "color": "bg-rose-500"
           }
         ],
         "items": [
@@ -686,7 +686,7 @@
               "DNA molecules cannot store enough bases to code for more than one amino acid"
             ],
             "correctAnswer": "DNA stays protected inside the nucleus while mRNA carries a working copy to ribosomes in the cytoplasm",
-            "conceptLabel": "role of mRNA in eukaryotes"
+            "conceptLabel": "role of mrna in eukaryotes"
           },
           {
             "type": "mcq",
@@ -698,7 +698,7 @@
               "Carrying finished folded proteins backward through nuclear pores into DNA"
             ],
             "correctAnswer": "Matching its anticodon to an mRNA codon and delivering the corresponding amino acid",
-            "conceptLabel": "role of tRNA in translation"
+            "conceptLabel": "role of trna in translation"
           },
           {
             "type": "mcq",

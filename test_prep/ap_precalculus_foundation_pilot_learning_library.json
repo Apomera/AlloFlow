@@ -9307,7 +9307,74 @@
       "originalSpecification": true,
       "essentialVisual": false,
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original text-first accessible AP Precalculus concept-flow specification; independent accessibility and mathematics subject-expert review remain pending."
+      "reviewNote": "Original text-first accessible AP Precalculus concept-flow specification; independent accessibility and mathematics subject-expert review remain pending.",
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Rates & Differences",
+            "detail": "Constant d1 -> linear; constant d2 = 2a -> quadratic; rising rates -> concave up."
+          },
+          {
+            "id": "n2",
+            "label": "2. Roots & Multiplicity",
+            "detail": "Odd multiplicity crosses x-axis; even multiplicity bounces tangent without sign change."
+          },
+          {
+            "id": "n3",
+            "label": "3. Conjugate Pairs",
+            "detail": "Non-real roots a + bi of real polynomials always pair with a - bi."
+          },
+          {
+            "id": "n4",
+            "label": "4. End Behavior",
+            "detail": "Leading term a_n x^n dictates limits as x -> +inf and x -> -inf."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "shape reveals turning points & roots",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "remaining degree holds conjugate pairs",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "total degree & leading coeff set tails",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-stage polynomial analysis flow from average rates and second differences through multiplicities and complex conjugates to leading-term end behavior.",
+        "longDescription": "1. Rates & Differences: Constant d1 -> linear; constant d2 = 2a -> quadratic; rising rates -> concave up. -> 2. Roots & Multiplicity: Odd multiplicity crosses x-axis; even multiplicity bounces tangent without sign change. -> 3. Conjugate Pairs: Non-real roots a + bi of real polynomials always pair with a - bi. -> 4. End Behavior: Leading term a_n x^n dictates limits as x -> +inf and x -> -inf.",
+        "textEquivalent": [
+          "1. Rates & Differences: Constant d1 -> linear; constant d2 = 2a -> quadratic; rising rates -> concave up.",
+          "2. Roots & Multiplicity: Odd multiplicity crosses x-axis; even multiplicity bounces tangent without sign change.",
+          "3. Conjugate Pairs: Non-real roots a + bi of real polynomials always pair with a - bi.",
+          "4. End Behavior: Leading term a_n x^n dictates limits as x -> +inf and x -> -inf.",
+          "1. Rates & Differences -> 2. Roots & Multiplicity: shape reveals turning points & roots",
+          "2. Roots & Multiplicity -> 3. Conjugate Pairs: remaining degree holds conjugate pairs",
+          "3. Conjugate Pairs -> 4. End Behavior: total degree & leading coeff set tails"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-precalc-diag-u1-rational",
@@ -9366,7 +9433,74 @@
       "originalSpecification": true,
       "essentialVisual": false,
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original text-first accessible AP Precalculus concept-flow specification; independent accessibility and mathematics subject-expert review remain pending."
+      "reviewNote": "Original text-first accessible AP Precalculus concept-flow specification; independent accessibility and mathematics subject-expert review remain pending.",
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Factor Completely",
+            "detail": "Factor numerator p(x) and denominator q(x) before canceling any common factor."
+          },
+          {
+            "id": "n2",
+            "label": "2. Hole vs. VA",
+            "detail": "If (x-c) cancels out of denominator -> hole; if denominator power stays higher -> VA."
+          },
+          {
+            "id": "n3",
+            "label": "3. End Asymptote",
+            "detail": "deg(p)<deg(q) -> y=0; equal -> leading ratio; deg(p)=deg(q)+1 -> slant line."
+          },
+          {
+            "id": "n4",
+            "label": "4. Transform & Model",
+            "detail": "Factor b in f(b(x-h)) before reading horizontal shift; validate residuals."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "compare shared factor exponents",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "compare degrees for far tails",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "apply transformations & context bounds",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-stage rational function workflow from full factoring through hole vs vertical asymptote classification to degree-based end behavior and transformations.",
+        "longDescription": "1. Factor Completely: Factor numerator p(x) and denominator q(x) before canceling any common factor. -> 2. Hole vs. VA: If (x-c) cancels out of denominator -> hole; if denominator power stays higher -> VA. -> 3. End Asymptote: deg(p)<deg(q) -> y=0; equal -> leading ratio; deg(p)=deg(q)+1 -> slant line. -> 4. Transform & Model: Factor b in f(b(x-h)) before reading horizontal shift; validate residuals.",
+        "textEquivalent": [
+          "1. Factor Completely: Factor numerator p(x) and denominator q(x) before canceling any common factor.",
+          "2. Hole vs. VA: If (x-c) cancels out of denominator -> hole; if denominator power stays higher -> VA.",
+          "3. End Asymptote: deg(p)<deg(q) -> y=0; equal -> leading ratio; deg(p)=deg(q)+1 -> slant line.",
+          "4. Transform & Model: Factor b in f(b(x-h)) before reading horizontal shift; validate residuals.",
+          "1. Factor Completely -> 2. Hole vs. VA: compare shared factor exponents",
+          "2. Hole vs. VA -> 3. End Asymptote: compare degrees for far tails",
+          "3. End Asymptote -> 4. Transform & Model: apply transformations & context bounds"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-precalc-diag-u2-exp-inv",
@@ -9425,7 +9559,74 @@
       "originalSpecification": true,
       "essentialVisual": false,
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original text-first accessible AP Precalculus concept-flow specification; independent accessibility and mathematics subject-expert review remain pending."
+      "reviewNote": "Original text-first accessible AP Precalculus concept-flow specification; independent accessibility and mathematics subject-expert review remain pending.",
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Additive vs. Multiplicative",
+            "detail": "Arithmetic adds d per step; geometric/exponential multiplies by r per step."
+          },
+          {
+            "id": "n2",
+            "label": "2. Unit-Period Rewriting",
+            "detail": "Rewrite b^(kx) = (b^k)^x and shift via b^(x+c) = b^c * b^x."
+          },
+          {
+            "id": "n3",
+            "label": "3. Composition f(g(x))",
+            "detail": "Feed inner g output into outer f; order matters and domain restricts inner outputs."
+          },
+          {
+            "id": "n4",
+            "label": "4. Inverse Reflection",
+            "detail": "One-to-one functions reflect across y = x, swapping domain/range and asymptotes."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "continuous ratios yield a b^x",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "combine models by composition",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "f(f^-1(x)) = x defines inverse",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node progression from arithmetic/geometric change through exponential rewriting and composition to reflection across y = x for inverses.",
+        "longDescription": "1. Additive vs. Multiplicative: Arithmetic adds d per step; geometric/exponential multiplies by r per step. -> 2. Unit-Period Rewriting: Rewrite b^(kx) = (b^k)^x and shift via b^(x+c) = b^c * b^x. -> 3. Composition f(g(x)): Feed inner g output into outer f; order matters and domain restricts inner outputs. -> 4. Inverse Reflection: One-to-one functions reflect across y = x, swapping domain/range and asymptotes.",
+        "textEquivalent": [
+          "1. Additive vs. Multiplicative: Arithmetic adds d per step; geometric/exponential multiplies by r per step.",
+          "2. Unit-Period Rewriting: Rewrite b^(kx) = (b^k)^x and shift via b^(x+c) = b^c * b^x.",
+          "3. Composition f(g(x)): Feed inner g output into outer f; order matters and domain restricts inner outputs.",
+          "4. Inverse Reflection: One-to-one functions reflect across y = x, swapping domain/range and asymptotes.",
+          "1. Additive vs. Multiplicative -> 2. Unit-Period Rewriting: continuous ratios yield a b^x",
+          "2. Unit-Period Rewriting -> 3. Composition f(g(x)): combine models by composition",
+          "3. Composition f(g(x)) -> 4. Inverse Reflection: f(f^-1(x)) = x defines inverse"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-precalc-diag-u2-log-semilog",
@@ -9484,7 +9685,74 @@
       "originalSpecification": true,
       "essentialVisual": false,
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original text-first accessible AP Precalculus concept-flow specification; independent accessibility and mathematics subject-expert review remain pending."
+      "reviewNote": "Original text-first accessible AP Precalculus concept-flow specification; independent accessibility and mathematics subject-expert review remain pending.",
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Base Equivalence",
+            "detail": "y = log_b(x) iff b^y = x; domain x > 0 with vertical asymptote x = 0."
+          },
+          {
+            "id": "n2",
+            "label": "2. Condense & Expand",
+            "detail": "Use product (+), quotient (-), power (coefficient), and change-of-base rules."
+          },
+          {
+            "id": "n3",
+            "label": "3. Domain Guard",
+            "detail": "Check every algebraic solution in original log arguments to discard extraneous roots."
+          },
+          {
+            "id": "n4",
+            "label": "4. Semi-Log Line",
+            "detail": "Line log10(y) = mx + c maps directly back to exponential y = 10^c * (10^m)^x."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "rewrite & combine logs",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "solve & verify original domains",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "linearize exponential datasets",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-stage logarithmic reasoning pipeline from base conversion through log laws and domain validation to semi-log plot linearization.",
+        "longDescription": "1. Base Equivalence: y = log_b(x) iff b^y = x; domain x > 0 with vertical asymptote x = 0. -> 2. Condense & Expand: Use product (+), quotient (-), power (coefficient), and change-of-base rules. -> 3. Domain Guard: Check every algebraic solution in original log arguments to discard extraneous roots. -> 4. Semi-Log Line: Line log10(y) = mx + c maps directly back to exponential y = 10^c * (10^m)^x.",
+        "textEquivalent": [
+          "1. Base Equivalence: y = log_b(x) iff b^y = x; domain x > 0 with vertical asymptote x = 0.",
+          "2. Condense & Expand: Use product (+), quotient (-), power (coefficient), and change-of-base rules.",
+          "3. Domain Guard: Check every algebraic solution in original log arguments to discard extraneous roots.",
+          "4. Semi-Log Line: Line log10(y) = mx + c maps directly back to exponential y = 10^c * (10^m)^x.",
+          "1. Base Equivalence -> 2. Condense & Expand: rewrite & combine logs",
+          "2. Condense & Expand -> 3. Domain Guard: solve & verify original domains",
+          "3. Domain Guard -> 4. Semi-Log Line: linearize exponential datasets"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-precalc-diag-u3-trig",
@@ -9543,7 +9811,74 @@
       "originalSpecification": true,
       "essentialVisual": false,
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original text-first accessible AP Precalculus concept-flow specification; independent accessibility and mathematics subject-expert review remain pending."
+      "reviewNote": "Original text-first accessible AP Precalculus concept-flow specification; independent accessibility and mathematics subject-expert review remain pending.",
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Unit Circle & Radians",
+            "detail": "s = r theta; (cos theta, sin theta) with quadrant sign check."
+          },
+          {
+            "id": "n2",
+            "label": "2. Sinusoid Parameters",
+            "detail": "Amp |a|=(max-min)/2, midline d=(max+min)/2, period 2pi/|b|, phase shift c."
+          },
+          {
+            "id": "n3",
+            "label": "3. Tangent & Inverses",
+            "detail": "tan period pi/|b|; arcsin/arctan in [-pi/2, pi/2], arccos in [0, pi]."
+          },
+          {
+            "id": "n4",
+            "label": "4. Equations & Identities",
+            "detail": "Factor trig equations; apply Pythagorean, angle-sum, and double-angle identities."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "unroll circle into periodic waves",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "restrict domain to invert cleanly",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "solve equations & transform expressions",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-stage trigonometric workflow from unit-circle radians through sinusoidal wave modeling and restricted inverse domains to identity rewriting.",
+        "longDescription": "1. Unit Circle & Radians: s = r theta; (cos theta, sin theta) with quadrant sign check. -> 2. Sinusoid Parameters: Amp |a|=(max-min)/2, midline d=(max+min)/2, period 2pi/|b|, phase shift c. -> 3. Tangent & Inverses: tan period pi/|b|; arcsin/arctan in [-pi/2, pi/2], arccos in [0, pi]. -> 4. Equations & Identities: Factor trig equations; apply Pythagorean, angle-sum, and double-angle identities.",
+        "textEquivalent": [
+          "1. Unit Circle & Radians: s = r theta; (cos theta, sin theta) with quadrant sign check.",
+          "2. Sinusoid Parameters: Amp |a|=(max-min)/2, midline d=(max+min)/2, period 2pi/|b|, phase shift c.",
+          "3. Tangent & Inverses: tan period pi/|b|; arcsin/arctan in [-pi/2, pi/2], arccos in [0, pi].",
+          "4. Equations & Identities: Factor trig equations; apply Pythagorean, angle-sum, and double-angle identities.",
+          "1. Unit Circle & Radians -> 2. Sinusoid Parameters: unroll circle into periodic waves",
+          "2. Sinusoid Parameters -> 3. Tangent & Inverses: restrict domain to invert cleanly",
+          "3. Tangent & Inverses -> 4. Equations & Identities: solve equations & transform expressions"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-precalc-diag-u3-polar",
@@ -9602,7 +9937,74 @@
       "originalSpecification": true,
       "essentialVisual": false,
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original text-first accessible AP Precalculus concept-flow specification; independent accessibility and mathematics subject-expert review remain pending."
+      "reviewNote": "Original text-first accessible AP Precalculus concept-flow specification; independent accessibility and mathematics subject-expert review remain pending.",
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Coordinate Bridge",
+            "detail": "x = r cos theta, y = r sin theta; r^2 = x^2 + y^2, quadrant-adjusted theta."
+          },
+          {
+            "id": "n2",
+            "label": "2. Rose Petal Count",
+            "detail": "r = a cos(n theta) / sin(n theta): odd n gives n petals; even n gives 2n petals."
+          },
+          {
+            "id": "n3",
+            "label": "3. Limacon Shapes",
+            "detail": "r = a + b cos theta: |a|<|b| inner loop; |a|=|b| cardioid; |a|>|b| dimpled/convex."
+          },
+          {
+            "id": "n4",
+            "label": "4. Distance to Pole |r|",
+            "detail": "Same sign for r and dr -> away from pole; opposite signs -> closer to pole."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "plot r = f(theta) symmetries",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "classify constant-offset families",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "track |r| changes across intervals",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node polar analysis diagram moving from coordinate conversion through rose and limacon families to radial distance rate-of-change interpretation.",
+        "longDescription": "1. Coordinate Bridge: x = r cos theta, y = r sin theta; r^2 = x^2 + y^2, quadrant-adjusted theta. -> 2. Rose Petal Count: r = a cos(n theta) / sin(n theta): odd n gives n petals; even n gives 2n petals. -> 3. Limacon Shapes: r = a + b cos theta: |a|<|b| inner loop; |a|=|b| cardioid; |a|>|b| dimpled/convex. -> 4. Distance to Pole |r|: Same sign for r and dr -> away from pole; opposite signs -> closer to pole.",
+        "textEquivalent": [
+          "1. Coordinate Bridge: x = r cos theta, y = r sin theta; r^2 = x^2 + y^2, quadrant-adjusted theta.",
+          "2. Rose Petal Count: r = a cos(n theta) / sin(n theta): odd n gives n petals; even n gives 2n petals.",
+          "3. Limacon Shapes: r = a + b cos theta: |a|<|b| inner loop; |a|=|b| cardioid; |a|>|b| dimpled/convex.",
+          "4. Distance to Pole |r|: Same sign for r and dr -> away from pole; opposite signs -> closer to pole.",
+          "1. Coordinate Bridge -> 2. Rose Petal Count: plot r = f(theta) symmetries",
+          "2. Rose Petal Count -> 3. Limacon Shapes: classify constant-offset families",
+          "3. Limacon Shapes -> 4. Distance to Pole |r|: track |r| changes across intervals"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     }
   ],
   "diagramPlacements": [
@@ -10276,7 +10678,29 @@
         "https://openstax.org/details/books/precalculus-2e",
         "https://dlmf.nist.gov/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "average rate of change"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ap-precalc-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-precalc-ch-01",
+            "chapterTitle": "Unit 1: Polynomial and Rational Functions",
+            "domainId": "polynomial-and-rational-functions",
+            "domain": "Polynomial & Rational",
+            "sectionId": "ap-precalc-ch-01-section-01",
+            "sectionHeading": "Covariation, Average Rate of Change, Concavity, and Second Differences",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "id": "ap-precalc-gloss-02",
@@ -10292,7 +10716,29 @@
         "https://openstax.org/details/books/precalculus-2e",
         "https://dlmf.nist.gov/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "concavity"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-precalc-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-precalc-ch-01",
+            "chapterTitle": "Unit 1: Polynomial and Rational Functions",
+            "domainId": "polynomial-and-rational-functions",
+            "domain": "Polynomial & Rational",
+            "sectionId": "ap-precalc-ch-01-section-01",
+            "sectionHeading": "Covariation, Average Rate of Change, Concavity, and Second Differences",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-precalc-gloss-03",
@@ -10308,7 +10754,38 @@
         "https://openstax.org/details/books/precalculus-2e",
         "https://dlmf.nist.gov/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "second differences"
+        ],
+        "occurrenceCount": 7,
+        "chapterIds": [
+          "ap-precalc-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-precalc-ch-01",
+            "chapterTitle": "Unit 1: Polynomial and Rational Functions",
+            "domainId": "polynomial-and-rational-functions",
+            "domain": "Polynomial & Rational",
+            "sectionId": "ap-precalc-ch-01-section-01",
+            "sectionHeading": "Covariation, Average Rate of Change, Concavity, and Second Differences",
+            "occurrences": 6
+          },
+          {
+            "chapterId": "ap-precalc-ch-01",
+            "chapterTitle": "Unit 1: Polynomial and Rational Functions",
+            "domainId": "polynomial-and-rational-functions",
+            "domain": "Polynomial & Rational",
+            "sectionId": "ap-precalc-ch-01-section-06",
+            "sectionHeading": "Model Selection, Domain Assumptions, Residuals, and Piecewise Contexts",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-precalc-gloss-04",
@@ -10340,7 +10817,29 @@
         "https://openstax.org/details/books/precalculus-2e",
         "https://dlmf.nist.gov/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "complex conjugate zeros"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-precalc-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-precalc-ch-01",
+            "chapterTitle": "Unit 1: Polynomial and Rational Functions",
+            "domainId": "polynomial-and-rational-functions",
+            "domain": "Polynomial & Rational",
+            "sectionId": "ap-precalc-ch-01-section-02",
+            "sectionHeading": "Polynomial Extrema, Multiplicity, Complex Conjugate Zeros, and End Behavior",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-precalc-gloss-06",
@@ -10356,7 +10855,29 @@
         "https://openstax.org/details/books/precalculus-2e",
         "https://dlmf.nist.gov/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "slant (oblique) asymptote"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-precalc-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-precalc-ch-01",
+            "chapterTitle": "Unit 1: Polynomial and Rational Functions",
+            "domainId": "polynomial-and-rational-functions",
+            "domain": "Polynomial & Rational",
+            "sectionId": "ap-precalc-ch-01-section-03",
+            "sectionHeading": "Rational End Behavior, Horizontal/Slant Asymptotes, and Real Zeros",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-precalc-gloss-07",
@@ -10372,7 +10893,31 @@
         "https://openstax.org/details/books/precalculus-2e",
         "https://dlmf.nist.gov/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "removable discontinuity (hole)",
+          "removable discontinuity",
+          "hole"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-precalc-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-precalc-ch-01",
+            "chapterTitle": "Unit 1: Polynomial and Rational Functions",
+            "domainId": "polynomial-and-rational-functions",
+            "domain": "Polynomial & Rational",
+            "sectionId": "ap-precalc-ch-01-section-04",
+            "sectionHeading": "Vertical Asymptotes, Removable Discontinuities (Holes), and Sign Charts",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-precalc-gloss-08",
@@ -10388,7 +10933,29 @@
         "https://openstax.org/details/books/precalculus-2e",
         "https://dlmf.nist.gov/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "binomial theorem"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-precalc-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-precalc-ch-01",
+            "chapterTitle": "Unit 1: Polynomial and Rational Functions",
+            "domainId": "polynomial-and-rational-functions",
+            "domain": "Polynomial & Rational",
+            "sectionId": "ap-precalc-ch-01-section-05",
+            "sectionHeading": "Polynomial Division, Binomial Theorem, and Function Transformations",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-precalc-gloss-09",
@@ -10404,7 +10971,29 @@
         "https://openstax.org/details/books/precalculus-2e",
         "https://dlmf.nist.gov/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "residual"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-precalc-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-precalc-ch-01",
+            "chapterTitle": "Unit 1: Polynomial and Rational Functions",
+            "domainId": "polynomial-and-rational-functions",
+            "domain": "Polynomial & Rational",
+            "sectionId": "ap-precalc-ch-01-section-06",
+            "sectionHeading": "Model Selection, Domain Assumptions, Residuals, and Piecewise Contexts",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-precalc-gloss-10",
@@ -10420,7 +11009,29 @@
         "https://openstax.org/details/books/precalculus-2e",
         "https://dlmf.nist.gov/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "arithmetic sequence"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-precalc-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-precalc-ch-02",
+            "chapterTitle": "Unit 2: Exponential and Logarithmic Functions",
+            "domainId": "exponential-and-logarithmic-functions",
+            "domain": "Exponential & Logarithmic",
+            "sectionId": "ap-precalc-ch-02-section-01",
+            "sectionHeading": "Arithmetic vs. Geometric Sequences and Linear vs. Exponential Growth",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-precalc-gloss-11",
@@ -10436,7 +11047,29 @@
         "https://openstax.org/details/books/precalculus-2e",
         "https://dlmf.nist.gov/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "geometric sequence"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-precalc-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-precalc-ch-02",
+            "chapterTitle": "Unit 2: Exponential and Logarithmic Functions",
+            "domainId": "exponential-and-logarithmic-functions",
+            "domain": "Exponential & Logarithmic",
+            "sectionId": "ap-precalc-ch-02-section-01",
+            "sectionHeading": "Arithmetic vs. Geometric Sequences and Linear vs. Exponential Growth",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-precalc-gloss-12",
@@ -10468,7 +11101,29 @@
         "https://openstax.org/details/books/precalculus-2e",
         "https://dlmf.nist.gov/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "function composition"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-precalc-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-precalc-ch-02",
+            "chapterTitle": "Unit 2: Exponential and Logarithmic Functions",
+            "domainId": "exponential-and-logarithmic-functions",
+            "domain": "Exponential & Logarithmic",
+            "sectionId": "ap-precalc-ch-02-section-03",
+            "sectionHeading": "Competing Model Residuals, Function Composition, and Inverse Functions",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-precalc-gloss-14",
@@ -10532,7 +11187,29 @@
         "https://openstax.org/details/books/precalculus-2e",
         "https://dlmf.nist.gov/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "extraneous solution"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-precalc-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-precalc-ch-02",
+            "chapterTitle": "Unit 2: Exponential and Logarithmic Functions",
+            "domainId": "exponential-and-logarithmic-functions",
+            "domain": "Exponential & Logarithmic",
+            "sectionId": "ap-precalc-ch-02-section-05",
+            "sectionHeading": "Logarithm Properties, Change of Base, and Solving Exponential/Log Equations",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-precalc-gloss-18",
@@ -10548,7 +11225,29 @@
         "https://openstax.org/details/books/precalculus-2e",
         "https://dlmf.nist.gov/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "semi-log plot"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-precalc-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-precalc-ch-02",
+            "chapterTitle": "Unit 2: Exponential and Logarithmic Functions",
+            "domainId": "exponential-and-logarithmic-functions",
+            "domain": "Exponential & Logarithmic",
+            "sectionId": "ap-precalc-ch-02-section-06",
+            "sectionHeading": "Logarithmic Context Modeling and Semi-Log Linearization Plots",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-precalc-gloss-19",
@@ -10564,7 +11263,29 @@
         "https://openstax.org/details/books/precalculus-2e",
         "https://dlmf.nist.gov/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "radian measure"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-precalc-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-precalc-ch-03",
+            "chapterTitle": "Unit 3: Trigonometric and Polar Functions",
+            "domainId": "trigonometric-and-polar-functions",
+            "domain": "Trig & Polar Functions",
+            "sectionId": "ap-precalc-ch-03-section-01",
+            "sectionHeading": "Periodic Cycles, Radian Measure, Unit Circle Values, and Basic Sine/Cosine Graphs",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-precalc-gloss-20",
@@ -10596,7 +11317,29 @@
         "https://openstax.org/details/books/precalculus-2e",
         "https://dlmf.nist.gov/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "phase shift"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-precalc-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-precalc-ch-03",
+            "chapterTitle": "Unit 3: Trigonometric and Polar Functions",
+            "domainId": "trigonometric-and-polar-functions",
+            "domain": "Trig & Polar Functions",
+            "sectionId": "ap-precalc-ch-03-section-02",
+            "sectionHeading": "Sinusoidal Amplitude, Period, Midline, Phase Shift, and Periodic Modeling",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-precalc-gloss-22",
@@ -10660,7 +11403,30 @@
         "https://openstax.org/details/books/precalculus-2e",
         "https://dlmf.nist.gov/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "polar coordinates (r, theta)",
+          "polar coordinates"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-precalc-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-precalc-ch-03",
+            "chapterTitle": "Unit 3: Trigonometric and Polar Functions",
+            "domainId": "trigonometric-and-polar-functions",
+            "domain": "Trig & Polar Functions",
+            "sectionId": "ap-precalc-ch-03-section-06",
+            "sectionHeading": "Polar Coordinates, Rose/Limacon/Circle Curves, and Polar Rates of Change",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-precalc-gloss-26",

@@ -11626,7 +11626,6 @@
       "ships_sunk": "Meli zilizozama",
       "naval_coordinates_work_the_same_way_as": "Kuratibu za jeshi la majini hufanya kazi sawa na kuratibu za hisabati. Herufi + nambari = pointi kwenye gridi.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron yuko hapa!",
       "new_york_ny": "New York, NY",
       "london_uk": "London, Uingereza",
       "cairo_egypt": "Cairo, Misri",

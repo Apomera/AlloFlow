@@ -54,6 +54,21 @@ describe('hidden text the fix adds on a generated page', () => {
     expect(decide(before, after).reason).not.toBe('source-visibility-changed');
   });
 
+  it('accepts a hidden word whose position only shifts', () => {
+    const before = doc(generated, '<p>Summary of results.</p><a href="#main" class="sr-only">Skip to main content</a>');
+    expect(decide(before, before.replace('<p>Summary of results.</p>', '<p>Summary of main results.</p>'))).toMatchObject({ accepted: true });
+  });
+
+  it('accepts a hidden copy that moves among identical visible copies (the visible reading is unchanged)', () => {
+    const before = doc(generated, '<p class="sr-only">Note</p><p>Note</p><p>Note</p>');
+    expect(decide(before, doc(generated, '<p>Note</p><p>Note</p><p class="sr-only">Note</p>'))).toMatchObject({ accepted: true });
+  });
+
+  it('accepts added screen-reader-only text that repeats a visible word', () => {
+    const before = doc(generated, '<p>Warning: hot surface.</p>');
+    expect(decide(before, before.replace('<p>Warning:', '<p><span class="sr-only">Warning:</span> Warning:'))).toMatchObject({ accepted: true });
+  });
+
   it('accepts a new screen-reader-only table caption', () => {
     const table = '<table><tr><th scope="col">Name</th><th scope="col">Score</th></tr><tr><td>Ada</td><td>95</td></tr></table>';
     const before = doc(generated, table);
@@ -85,6 +100,23 @@ describe('source text is still protected', () => {
     const before = doc(generated, '<p>Do not open the sealed container.</p>');
     const after = before.replace('<p>Do not open the sealed container.</p>', '<h2 class="sr-only">Container safety</h2><p class="sr-only">Do not open the sealed container.</p>');
     expect(decide(before, after)).toMatchObject({ accepted: false, reason: 'source-visibility-changed' });
+  });
+
+  // (2026-12-08) Equal per-word counts let a swap through after the 11-29 relaxation: hide the required copy,
+  // reveal the archived one. The gate now aligns the affected words in document order.
+  it('refuses swapping which of two identical sentences is hidden', () => {
+    const sentence = 'Wear safety goggles and gloves before you heat the beaker over the flame.';
+    const before = doc(generated, '<h2>Required</h2><p>' + sentence + '</p><h2>Archive</h2><p class="sr-only">' + sentence + '</p>');
+    const after = doc(generated, '<h2>Required</h2><p class="sr-only">' + sentence + '</p><h2>Archive</h2><p>' + sentence + '</p>');
+    expect(decide(before, after)).toMatchObject({ accepted: false, reason: 'source-visibility-changed' });
+  });
+
+  it('fails closed when the alignment would be too large to compute', () => {
+    // 2101 x 2101 affected occurrences exceed the 4M-cell cap; 1501 x 1501 fit and are accepted.
+    const move = count => decide(doc(generated, '<p class="sr-only">alpha</p>' + '<p>alpha</p>'.repeat(count)),
+      doc(generated, '<p>alpha</p>'.repeat(count) + '<p class="sr-only">alpha</p>'));
+    expect(move(1500)).toMatchObject({ accepted: true });
+    expect(move(2100)).toMatchObject({ accepted: false, reason: 'source-visibility-changed' });
   });
 
   it('refuses a rule that hides source text on screen', () => {

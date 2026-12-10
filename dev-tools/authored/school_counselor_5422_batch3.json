@@ -3592,7 +3592,7 @@
       "Compare only the selected group’s post-intervention attendance against that peak flu month and attribute all gains to counseling.",
       "Keep the single flu-month cutoff but shorten the intervention window so attendance rebounds before seasonal illness shifts again.",
       "Use repeated baselines and explicit eligibility rules, then track context and suitable comparison evidence.",
-      "Drop students whose attendance improves early in the semester and count only remaining participants when evaluating program effects."
+      "Drop students whose attendance improves early in the semester and evaluate program effects on the participants who remain."
     ],
     "answerIndex": 2,
     "rationale": "Selection from one extreme period creates regression-to-the-mean and seasonal threats. Stable eligibility rules, repeated baseline evidence, implementation data, contextual tracking, and a reasonable comparator strengthen interpretation without promising experimental certainty.",

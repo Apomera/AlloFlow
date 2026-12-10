@@ -1920,7 +1920,7 @@ function LessonTeachingScriptPanel(props) {
           if (mounted.current) setNotice(tr('print_opened', 'The script print view is open.'));
         }
       } else if (kind === 'html') {
-        const activeTheme = typeof document !== 'undefined' && document.documentElement?.getAttribute('data-reading-theme') || (typeof document !== 'undefined' && (document.body?.classList?.contains('theme-contrast') || document.documentElement?.classList?.contains('theme-contrast')) ? 'highContrast' : typeof document !== 'undefined' && (document.body?.classList?.contains('theme-dark') || document.documentElement?.classList?.contains('theme-dark') || document.documentElement?.classList?.contains('dark')) ? 'dark' : 'default');
+        const activeTheme = typeof document !== 'undefined' && (typeof window !== 'undefined' && window.__alloActiveReadingTheme && window.__alloActiveReadingTheme() || document.documentElement?.getAttribute('data-reading-theme')) || (typeof document !== 'undefined' && (document.body?.classList?.contains('theme-contrast') || document.documentElement?.classList?.contains('theme-contrast')) ? 'highContrast' : typeof document !== 'undefined' && (document.body?.classList?.contains('theme-dark') || document.documentElement?.classList?.contains('theme-dark') || document.documentElement?.classList?.contains('dark')) ? 'dark' : 'default');
         const html = _ltsBuildScriptHtml(exportVersion, {
           isDraft: !!draft,
           readingTheme: activeTheme

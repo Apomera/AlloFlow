@@ -2,14 +2,15 @@ import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import { createHash } from 'crypto';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
-const MIRRORS = [
+const MIRRORS = presentCopies([
   '.',
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build',
-];
+]);
 const HOST_FILES = [
   'AlloFlowANTI.txt',
   'desktop/web-app/src/AlloFlowANTI.txt',

@@ -1036,11 +1036,11 @@ const MUSIC_THEORY_ITEMS_WAVE11 = [
   {
     unit: 6, topicId: '6.4', practiceId: 'skill-4', difficulty: 'challenge', cognitiveProcess: 'apply',
     prompt: 'Over a bass note E3 (I6 in C major), the soprano holds D5 tied over from the previous V chord before resolving down by whole step to C5. What exact suspension figure describes D5 -> C5 over bass E3?',
-    answer: '7-6 suspension (D5 is a 7th above bass E3, resolving to 6th C5)',
+    answer: '7-6 suspension',
     distractors: [
-      '4-3 suspension (A4 resolving to G4 above bass E3)',
-      '9-8 suspension (F5 resolving to E5 above bass E3)',
-      '2-3 bass suspension (bass stepping down instead of soprano)',
+      '4-3 suspension',
+      '9-8 suspension',
+      '2-3 bass suspension',
     ],
     rationale: 'Suspension numerals always measure simple intervals above the sounding bass: D5 is a 7th above bass E3 and resolves downward by step to C5, a 6th above E3 -> 7-6 suspension.',
     wrongReasons: [

@@ -37,23 +37,151 @@
     "totalFindingCount": 0
   },
   "assets": {
-    "packSha256": "0c521b79112abe93f65de2deef54538754b9e1ef0543276e06542a08ef7a2a88",
-    "librarySha256": "36072b7bf2d03b10b5511e3a468cf52053e48ab95180537750f4407712581721"
+    "packSha256": "4abeb893cc5baf7747d218b39b46ebde4366bf420b3b6639480d3af867bf4897",
+    "librarySha256": "e33378e02caef7fc42e5ca5ae2be03beebaf39eaff69108b720141b4a4555f8f"
+  },
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "ap-comparative-government-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "",
+    "itemCount": 300,
+    "units": {
+      "declaredCount": 5,
+      "representedCount": 5,
+      "missing": [],
+      "itemsPerUnit": {
+        "political-systems-regimes-and-governments": 65,
+        "political-institutions": 75,
+        "political-culture-and-participation": 50,
+        "party-and-electoral-systems-and-citizen-organizations": 50,
+        "political-and-economic-changes-and-development": 60
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 43,
+      "representedCount": 43,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 43,
+      "minItemsPerDeclaredTopic": 5,
+      "medianItemsPerDeclaredTopic": 7,
+      "itemsPerTopic": {
+        "1.1": 8,
+        "1.2": 7,
+        "1.3": 7,
+        "1.4": 6,
+        "1.5": 6,
+        "1.6": 6,
+        "1.7": 7,
+        "1.8": 6,
+        "1.9": 6,
+        "1.10": 6,
+        "2.1": 9,
+        "2.2": 7,
+        "2.3": 9,
+        "2.4": 7,
+        "2.5": 8,
+        "2.6": 9,
+        "2.7": 9,
+        "2.8": 9,
+        "2.9": 8,
+        "3.1": 6,
+        "3.2": 5,
+        "3.3": 5,
+        "3.4": 5,
+        "3.5": 6,
+        "3.6": 6,
+        "3.7": 6,
+        "3.8": 6,
+        "3.9": 5,
+        "4.1": 11,
+        "4.2": 9,
+        "4.3": 9,
+        "4.4": 7,
+        "4.5": 7,
+        "4.6": 7,
+        "5.1": 7,
+        "5.2": 6,
+        "5.3": 6,
+        "5.4": 8,
+        "5.5": 7,
+        "5.6": 6,
+        "5.7": 6,
+        "5.8": 7,
+        "5.9": 7
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 300,
+      "counts": {
+        "0": 75,
+        "1": 75,
+        "2": 75,
+        "3": 75
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 300,
+      "keyCycleSharePercent": 15.1,
+      "keyLongestSharePercent": 51,
+      "keyLongerByQuarterSharePercent": 0,
+      "distractorRationaleCount": 900,
+      "distinctDistractorRationaleCount": 900,
+      "repeatedDistractorRationaleSharePercent": 0.1,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 5,
+      "sections": 15,
+      "knowledgeChecks": 15,
+      "flashcards": 15,
+      "memoryAids": 5,
+      "diagrams": 5,
+      "diagramPlacements": 5,
+      "glossaryTerms": 25,
+      "constructedResponseWorkshops": 4,
+      "topicDiagnosticRoutes": 15,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 8,
+      "spacedReviewPlans": 5,
+      "sourceCatalog": 6
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 5,
+      "sectionCount": 15,
+      "sectionsPerChapter": 3
+    },
+    "crossReferences": {
+      "checked": 1080,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
   },
   "deploymentParity": [
     {
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "0c521b79112abe93f65de2deef54538754b9e1ef0543276e06542a08ef7a2a88",
-      "deploySha256": "0c521b79112abe93f65de2deef54538754b9e1ef0543276e06542a08ef7a2a88"
+      "sourceSha256": "4abeb893cc5baf7747d218b39b46ebde4366bf420b3b6639480d3af867bf4897",
+      "deploySha256": "4abeb893cc5baf7747d218b39b46ebde4366bf420b3b6639480d3af867bf4897"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "36072b7bf2d03b10b5511e3a468cf52053e48ab95180537750f4407712581721",
-      "deploySha256": "36072b7bf2d03b10b5511e3a468cf52053e48ab95180537750f4407712581721"
+      "sourceSha256": "e33378e02caef7fc42e5ca5ae2be03beebaf39eaff69108b720141b4a4555f8f",
+      "deploySha256": "e33378e02caef7fc42e5ca5ae2be03beebaf39eaff69108b720141b4a4555f8f"
     }
   ],
   "signals": [

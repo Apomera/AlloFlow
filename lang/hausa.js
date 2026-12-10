@@ -8859,6 +8859,8 @@
     "take_home_player_progress_all": "Tambaya {n} cikin {total} gaba ɗaya",
     "take_home_player_tools_choices": "Karanta zaɓuɓɓuka idan tambaya ta buɗe",
     "take_home_player_tools_choices_hint": "Ana kunna ko karanta kowane zaɓin amsa a bayyane ɗaya bayan ɗaya. Danna Tsaya ko zaɓi amsa don tsayarwa.",
+    "take_home_player_tools_fewer": "Kalmomi kaɗan",
+    "take_home_player_how_to_play": "Yadda ake wasa",
     "take_home_player_hear_all": "Saurari duka",
     "take_home_player_hear_all_name": "Saurari dukkan zaɓuɓɓuka, ɗaya bayan ɗaya",
     "take_home_player_hear_all_stop": "Tsaya",
@@ -10993,7 +10995,8 @@
     "mailbox_script_copied_with_key": "An kwafa! An saka alamar admin ta sirrinka a cikin rubutun kuma an riga an cika ta a ƙasa.",
     "auto_captured_snapshots": "📸 An ɗauki hotunan kayan koyarwa {count} ta atomatik",
     "create_adapted_copy_first": "Ƙirƙiri kwafin da aka daidaita tukuna don canza kalmomin rubutun asali.",
-    "citation_safe_retained": "Gyaran ya canza ambaton tushe, saboda haka an riƙe ainihin sigar da ta kiyaye ambaton."
+    "citation_safe_retained": "Gyaran ya canza ambaton tushe, saboda haka an riƙe ainihin sigar da ta kiyaye ambaton.",
+    "project_file_too_large_64mb": "Wannan fayil ɗin aikin ya zarce iyakar tsaro ta 64 MB ta burauza."
   },
   "large_file": {
     "modal_title": "Shigo Large sauti fayil",
@@ -11455,7 +11458,7 @@
     "keyboard_reorder": "Yi amfani da Alt tare da Kibiyar Sama ko Ƙasa don sake tsarawa.",
     "position": "Matsayi",
     "share_pack_not_ready": "Rabawa har yanzu tana shiri — sake gwadawa an jima kaɗan.",
-    "visualize_unit_tooltip": "Buɗe wannan sashen a Yanar Gizon Koyo: Hanyar Sashe",
+    "visualize_unit_tooltip": "Buɗe wannan sashen a Learning Web: Hanyar Sashe",
     "move_all_label": "Matsa duka {count} zuwa",
     "move_shown_label": "Matsa {count} da aka nuna zuwa",
     "move_all_choose": "Zaɓi unit",
@@ -13599,7 +13602,10 @@
     "worksheet_no_words": "Babu kalmomin ƙamus da ke akwai don takardar aiki.",
     "open_in_glossary": "Nuna a cikin ƙamus",
     "vocab_tier_label": "Matakin kalmomi",
-    "example_label": "Misali"
+    "example_label": "Misali",
+    "edit_tier_core": "Muhimman kalmomi (na yau da kullum)",
+    "label_tier1": "Na asali",
+    "tier_badge_core": "Kalmomin yau da kullum"
   },
   "text_tools": {
     "click_to_add": "Danna zuwa ƙara zuwa ƙamus",
@@ -19180,7 +19186,8 @@
     "share_policy_ai_off": "Albarkatun da malami ya shirya suna buɗewa ga ɗalibai tare da kashe samarwa ta AI",
     "share_policy_byok": "Albarkatun da malami ya shirya suna buɗewa tare da AI na mutum idan ana so. Ɗalibai su samar kuma su gwada mai ba da sabis nasu",
     "shared_links": "Ƙuri'un ra'ayi, rajista da hanyoyin haɗin da aka raba",
-    "document_builder_subtitle": "Gyara, tsara salo da dubawa ga duka tsaruka"
+    "document_builder_subtitle": "Gyara, tsara salo da dubawa ga duka tsaruka",
+    "share_with_students": "Raba da ɗalibai"
   },
   "export": {
     "resources": {
@@ -24871,7 +24878,7 @@
         "tip": "Ku yi amfani da AlloHaven don gajerun lokutan mayar da hankali yayin aikin kai. Ɗalibai suna ganin ci gabansu ba tare da kwatanta kansu da abokan aji ba."
       },
       "learning_web": {
-        "title": "Gidan Yanar Gizon Koyo",
+        "title": "Gidan Learning Web",
         "desc": "Taswira mai samun dama ta ma'aunin ilimi, ra'ayoyi, darussa da shaida. Bincika alaƙoƙi, ko ku jera darussa zuwa hanyar babi.",
         "inputs_1": "Batu, ma'aunin ilimi ko darasi",
         "inputs_2": "Ga malamai: darussan da za a jera",
@@ -28126,8 +28133,8 @@
     "professional_dev_title": "Haɓaka Ƙwarewar Aiki",
     "research_suite_desc": "Gudanar da bincike mai suna: bibiyar IRB, asalin amincewa, kayan aikin Likert, rajistar daidaito, da fitar da kunshin bincike.",
     "research_suite_title": "Cibiyar Bincike",
-    "throughline_desc": "Tsara darussa cikin jerin koyarwa mai kyau, sannan duba maʼaunai da shaida da aka haɗa a cikin Yanar Gizon Koyo na tarayya.",
-    "throughline_title": "Yanar Gizon Koyo: Hanyar Sashe",
+    "throughline_desc": "Tsara darussa cikin jerin koyarwa mai kyau, sannan duba maʼaunai da shaida da aka haɗa a cikin Learning Web na tarayya.",
+    "throughline_title": "Learning Web: Hanyar Sashe",
     "video_studio_desc": "Ɗauki bidiyo, yanke, ƙara rubutun ƙasa, kuma fitar da gajerun bidiyoyi, tare da kayan tambayoyi don NotebookLM da sauran kayan bidiyon AI.",
     "video_studio_title": "Gidan Bidiyo",
     "whiteboard_desc": "Zana raʼayoyi, gina zane-zane, kuma tsara tunani tare da masu tsara zane da fitar da hoto da dannawa ɗaya.",
@@ -28182,7 +28189,7 @@
       "edited": "· an gyara",
       "help_me_build_a_lesson": ": Taimake ni gina darasi",
       "leadership_hub": ": Cibiyar Jagoranci",
-      "learning_web_unit_path": ": Yanar Koyo: Hanyar Sashe",
+      "learning_web_unit_path": ": Learning Web: Hanyar Sashe",
       "lumen": ": Lumen",
       "page_designer": ": Mai Zane Shafi",
       "pdf_accessibility": ": Sauƙin Amfanin PDF",
@@ -28899,8 +28906,8 @@
     "litlab_desc": "Raya labarai da muryoyin jarumai & nazarin adabi",
     "poettree_title": "PoetTree",
     "poettree_desc": "Rubuta waƙoƙi tare da tallafin tsari, nazarin amsa-amo & ma'auni, da ra'ayin AI",
-    "throughline_desc": "Shirya darussa a matsayin hanyar sashe, sannan ka bincika ƙa'idodi da shaidun da aka haɗa a cikin Yanar Koyo da ake rabawa",
-    "throughline_title": "Yanar Gizon Koyo: Hanyar Sashe",
+    "throughline_desc": "Shirya darussa a matsayin hanyar sashe, sannan ka bincika ƙa'idodi da shaidun da aka haɗa a cikin Learning Web da ake rabawa",
+    "throughline_title": "Learning Web: Hanyar Sashe",
     "open_groove_desc": "Yi kiɗan kaɗe-kaɗe, tsara sautunan synths, kuma haɗa tsare-tsare da ainihin rubutun kiɗa da alamomi.",
     "open_groove_title": "Dakin Kiɗa na Open Groove",
     "reading_library_desc": "Bincika littattafan hotuna, dogayen karatu, littattafan makaranta, da tushen asali",
@@ -30739,8 +30746,8 @@
     "open_live_session_center": "Buɗe Cibiyar Zama Kai Tsaye",
     "open_live_session_center_done": "An buɗe Cibiyar Zama Kai Tsaye.",
     "open_live_session_center_hint": "Ƙuri'u, ƙungiyoyi, Pictionary, da sarrafa zama",
-    "open_mind_map": "Buɗe Yanar Gizon Koyo: Hanyar Sashe",
-    "open_mind_map_done": "An buɗe Yanar Gizon Koyo: Hanyar Sashe.",
+    "open_mind_map": "Buɗe Learning Web: Hanyar Sashe",
+    "open_mind_map_done": "An buɗe Learning Web: Hanyar Sashe.",
     "open_mind_map_hint": "Zana taswirar darussa kuma bincika ƙa'idodi, shaida, da haɗin sassa",
     "open_pictionary_host": "Fara Concept Pictionary",
     "open_pictionary_host_done": "An buɗe Concept Pictionary. Zaɓi ra'ayi kuma fara zagayen daga can.",
@@ -37324,7 +37331,7 @@
     "alignment_graph": "Jadawalin mizanai",
     "alignment_graph_3d": "Jadawalin mizanai da shaida a 3D",
     "alignment_graph_3d_controls": "Ja don juya kallo · mirgina don ƙara girma · zaɓi ƙulli don ƙarin bayani. Ana kuma iya karanta jeri iri ɗaya ba tare da WebGL ba.",
-    "alignment_graph_3d_title": "Bincika mizanai, shaida, da sakamakon bincike da aka ajiye a matsayin Yanar Koyo mai fili",
+    "alignment_graph_3d_title": "Bincika mizanai, shaida, da sakamakon bincike da aka ajiye a matsayin Learning Web mai fili",
     "alignment_graph_intro": "Bayani na karantawa kawai daga jadawalin bincike da aka fitar. Ana nuna alaƙar da aka ajiye a fili kawai; matattara ba sa ƙirƙirar iƙirarin daidaito.",
     "alignment_graph_invalid": "Jadawalin mizanai da shaida ba ya samuwa.",
     "alignment_graph_panel": "Jadawalin ilimin mizanai",
@@ -37468,7 +37475,7 @@
     "lanes": "Hanyoyi",
     "lanes_arranged": "An jera cikin layuka",
     "lanes_title": "Haɗa darussa zuwa fannoni / matakai (layuka)",
-    "learning_web_alignment_title": "Yanar Koyo — mizanai da shaida",
+    "learning_web_alignment_title": "Learning Web — mizanai da shaida",
     "lesson_label": "Darasi",
     "lesson_missing": "Wannan darasi ba ya cikin fayil ɗin babi.",
     "lesson_missing_short": "Darasi ya ɓace",
@@ -39290,7 +39297,7 @@
       "implication": "Binciken tasiri",
       "pilot": "Ƙaramin gwaji ko jarabawa",
       "pre-mortem": "Tunanin gaba: yi tunanin dalilin da ya sa ya gaza",
-      "prototype": "Binciken samfurin farko ko samfuri",
+      "prototype_build": "Binciken samfurin farko ko samfuri",
       "source-audit": "Binciken tushe da shaida",
       "stakeholder-check": "Binciken tasirin masu ruwa da tsaki",
       "stakeholder-response": "Binciken martanin masu ruwa da tsaki",
@@ -42980,7 +42987,10 @@
     "memory_aid": "Ɗakin Kayan Taimakon Ƙwaƙwalwa",
     "note_taking": "Samfurin Ɗaukar Bayani",
     "outline": "Mai Tsara Bayani na Gani",
-    "words_help_memory_aid": "Yi amfani da harshe ɗaya a kowane jeri, har zuwa kalmomi 40. AI yana ƙirƙirar alamun tunawa don ainihin kalmominka. Duba su kafin rabawa."
+    "words_help_memory_aid": "Yi amfani da harshe ɗaya a kowane jeri, har zuwa kalmomi 40. AI yana ƙirƙirar alamun tunawa don ainihin kalmominka. Duba su kafin rabawa.",
+    "blank_note_template_label": "Samfuri",
+    "blank_outline_layout_label": "Tsarin mai tsara zane",
+    "blank_frame_type_label": "Tsarin tallafin rubutu"
   },
   "studio": {
     "recovery_close_failed": "Ba a iya ajiye sabbin canje-canjenka a wannan na'ura ba. Sauke kwafin aikin kafin ka fita.",

@@ -14,6 +14,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
 import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const manifestTool = require(resolve('dev-tools/build_browser_delivery_manifest.cjs'));
@@ -350,7 +351,7 @@ describe('Wave 48: Sidebar 44px touch targets, i18n registration, and delivery p
     ];
     for (const file of files) {
       const expected = sha(file);
-      for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+      for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
         expect(sha(`${dir}/${file}`), `${dir}/${file}`).toBe(expected);
       }
     }

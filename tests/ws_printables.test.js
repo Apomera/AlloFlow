@@ -188,7 +188,10 @@ describe('word cards', () => {
     expect(html.startsWith('<!DOCTYPE html>')).toBe(true);
     const bar = lastDoc().querySelector('.print-bar button');
     expect(bar.textContent).toBe('Print');
-    expect(bar.getAttribute('onclick')).toBe('window.print()');
+    // 1f75aef80a dropped the inline onclick (CSP); a delegated listener prints for [data-ws-print-now].
+    expect(bar.hasAttribute('data-ws-print-now')).toBe(true);
+    expect(bar.getAttribute('onclick')).toBeNull();
+    expect(html).toContain("var pr=t.closest('[data-ws-print-now]');if(pr){window.print();}");
   });
 });
 
@@ -435,8 +438,9 @@ describe('when pop-ups are blocked', () => {
     const addToast = vi.fn();
     const { dialog } = await openChooser({ addToast });
     await click(printButton(dialog, 'cards'));
-    const message = 'Printing is blocked here. Allow pop-ups for this page, then press Print again.';
-    expect(addToast).toHaveBeenCalledWith(message, 'error');
+    // 674ad195a5: when the pop-up is blocked the sheet is saved as an HTML file instead, and the dialog says so.
+    const message = 'Pop-ups were blocked — downloaded printable HTML file instead.';
+    expect(addToast).toHaveBeenCalledWith(message, 'info');
     expect(dialog.querySelector('[role="status"]').textContent).toBe(message);
     expect(appPrint).not.toHaveBeenCalled();
     expect(dialog.isConnected, 'the chooser stays open').toBe(true);

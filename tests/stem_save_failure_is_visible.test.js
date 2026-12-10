@@ -30,11 +30,13 @@ function makeSaveLocal(storage, onAnnounce) {
   const m = /saveLocal: (function\(key, value, opts\) \{[\s\S]*?\n {12}\})/.exec(src);
   expect(m, 'saveLocal must exist in the STEM shell ctx').toBeTruthy();
   // eslint-disable-next-line no-new-func
+  // 07ab565373: saveLocal writes through _stemStudentStorage() (device storage outside student mode).
   return new Function(
     'localStorage',
     'announceToSR',
+    '_stemStudentStorage',
     `return (${m[1]});`,
-  )(storage, onAnnounce);
+  )(storage, onAnnounce, () => storage);
 }
 
 const throwingStorage = {

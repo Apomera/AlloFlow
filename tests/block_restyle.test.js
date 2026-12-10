@@ -35,7 +35,7 @@ describe('restyleBlock("callout"): wraps without touching content or text colour
   });
   it('is contrast-safe by construction: decorative left border, NO background fill, no color override', () => {
     const r = restyleBlock('<p>Body text.</p>', 'callout', {});
-    expect(r.html).toMatch(/border-left:4px solid/);
+    expect(r.html).toMatch(/border-inline-start:4px solid/); // fec534c0da: logical (RTL-safe) border
     expect(r.html).not.toMatch(/background(-color)?\s*:/i);
     expect(r.html).not.toMatch(/(^|[;"\s])color\s*:/i);
   });

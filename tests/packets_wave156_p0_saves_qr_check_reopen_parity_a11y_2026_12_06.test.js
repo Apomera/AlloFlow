@@ -10,6 +10,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -1105,7 +1106,7 @@ describe('Wave 156 Workstream D — Hidden-Word Diagram Filter, WCAG Labels & Mi
       'word_practice_media.js',
       'word_practice_ui.js',
     ];
-    const roots = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const roots = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const rel of deliverables) {
       const rootHash = sha256(rel);
       for (const mirrorRoot of roots) {

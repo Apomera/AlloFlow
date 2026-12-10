@@ -85,7 +85,9 @@ describe('Learning Web operational host contracts', () => {
     expect(bridge).toContain("const resourceId = String(payload?.resourceId || '')");
     expect(bridge).toContain('if (!resourceId || resourceId.length > 200) return false');
     expect(bridge).toContain(".find(candidate => String(candidate?.id || '') === resourceId)");
-    expect(bridge).toContain("addToast('That Learning Web resource is no longer available in this project.', 'info')");
+    // 1f75aef80a: the toast is translated, with the same English fallback and kind.
+    expect(bridge).toContain("addToast((tr => tr('host.toast.that_learning_web_resource_is_no_longer_avai', 'That Learning Web resource is no longer available in this project.'))");
+    expect(bridge).toContain("? window.__alloT : (_, f) => f), 'info');");
     expect(bridge).toContain('setShowLearningWebExplorer(false)');
     expect(bridge).toContain('const requestedScopeId = _alloLearningWebScopeId()');
     expect(bridge).toContain('if (_alloLearningWebScopeId() !== requestedScopeId) return');

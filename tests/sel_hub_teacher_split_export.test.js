@@ -159,12 +159,12 @@ describe('Save / Export', () => {
 });
 
 describe('the host side', () => {
-  const OPENERS = sliceBetween(ANTI, '  const initiateSaveTeacherProject = ', '  const handleLoadProject = (e) => {', { file: 'AlloFlowANTI.txt' });
+  const OPENERS = sliceBetween(ANTI, '  const initiateSaveTeacherProject = ', '  const handleLoadProject = (e, loadOptions) => {', { file: 'AlloFlowANTI.txt' });
   function host({ isTeacherMode, history = [] }) {
     const calls = { type: [], open: 0 };
     const env = {
       history, isTeacherMode, studentNickname: 'River Fox', t: (k) => k,
-      setSaveType: (v) => calls.type.push(v), setSaveEncryptPassword: () => {}, setSaveFileName: () => {}, setShowSaveModal: (v) => { if (v) calls.open++; },
+      setSaveType: (v) => calls.type.push(v), setSaveEncryptPassword: () => {}, setSaveEncryptPasswordConfirm: () => {}, setSaveFileName: () => {}, setShowSaveModal: (v) => { if (v) calls.open++; },
     };
     const scope = new Proxy(env, { has: () => true, get: (target, name) => (name === Symbol.unscopables ? undefined : name in target ? target[name] : globalThis[name]) });
     // eslint-disable-next-line no-new-func

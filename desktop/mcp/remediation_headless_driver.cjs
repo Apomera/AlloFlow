@@ -2746,7 +2746,7 @@ function createDriver(options) {
         let taggedPdfB64 = null, taggedPdfError = null, taggedPdfDelivery = null, taggedPdfExportMode = null, taggedPdfReadingNotes = [];
         // (2026-11-05, Aaron) A coverage hold still builds the PDF, kept aside: every other gate below still applies, and
         // only a person's confirmation can release it (pdf_release_held_tagged_pdf), with no costly re-run.
-        let coverageHold = false, correctionsHold = false, taggedPdfHeld = null, taggedPdfHeldUnavailable = null;
+        let coverageHold = false, correctionsHold = false, wordingHold = false, wordingDifferences = [], wordingDifferenceCount = 0, taggedPdfHeld = null, taggedPdfHeldUnavailable = null;
         let activeContentDetected = false;
         let activeContentScanVerified = false;
         if (wantTaggedPdf) {
@@ -2844,6 +2844,12 @@ function createDriver(options) {
             taggedPdfDelivery = delivery && typeof delivery === 'object'
               ? { ok: delivery.ok === true, code: String(delivery.code || '') }
               : { ok: false, code: 'delivery-verdict-unavailable' };
+            // (2026-12-10) A passage read aloud in other words than the page prints. This code means every other check passed
+            // (it is tested last), so the PDF is built and kept aside for a person, like a coverage hold.
+            wordingDifferences = tagged && tagged.summary && Array.isArray(tagged.summary.wordingDifferences) ? tagged.summary.wordingDifferences : [];
+            wordingDifferenceCount = wordingDifferences.length ? Number(tagged.summary.wordingDifferenceCount) || wordingDifferences.length : 0;
+            wordingHold = taggedPdfDelivery.code === 'wording-differs' && wordingDifferences.length > 0;
+            if (wordingHold) taggedPdfDelivery = { ok: true, code: 'verified' };
             if (outBytes && outBytes.length && taggedPdfDelivery.ok) {
               let ob = ''; const CH = 0x8000;
               for (let i = 0; i < outBytes.length; i += CH) ob += String.fromCharCode.apply(null, Array.from(outBytes.subarray(i, i + CH)));
@@ -2852,7 +2858,9 @@ function createDriver(options) {
               // Advisory, from the saved bytes: never part of the verdict or the delivery decision above.
               const _rn = tagged && tagged.postExportValidator && tagged.postExportValidator.readingNotes;
               if (Array.isArray(_rn)) taggedPdfReadingNotes = _rn.map((n) => String((n && n.detail) || '')).filter(Boolean);
-              if (coverageHold || correctionsHold) {
+              const _orderN = Number(tagged && tagged.summary && tagged.summary.wordingOrderUnchecked) || 0;
+              if (_orderN) taggedPdfReadingNotes.push(_orderN + (_orderN === 1 ? ' right-to-left passage has' : ' right-to-left passages have') + ' the same words as the page, but the order could not be checked: have a reader of the language compare them.');
+              if (coverageHold || correctionsHold || wordingHold) {
                 taggedPdfHeld = { b64: taggedPdfB64, exportMode: taggedPdfExportMode, delivery: taggedPdfDelivery, readingNotes: taggedPdfReadingNotes };
                 taggedPdfB64 = null; taggedPdfReadingNotes = [];
               }
@@ -2867,13 +2875,14 @@ function createDriver(options) {
             }
           } catch (e) { taggedPdfError = (e && e.message) || String(e); }
           // The hold stays the reported reason, as before; a failed build or another gate is why nothing can be released.
-          if (coverageHold || correctionsHold) {
+          if (coverageHold || correctionsHold || wordingHold) {
             if (!taggedPdfHeld) taggedPdfHeldUnavailable = taggedPdfError || 'no tagged PDF was built';
-            taggedPdfError = coverageHold ? 'content_coverage_requires_review' : 'scan_corrections_require_review'; taggedPdfDelivery = null; taggedPdfExportMode = null;
+            taggedPdfError = coverageHold ? 'content_coverage_requires_review' : correctionsHold ? 'scan_corrections_require_review' : 'wording_requires_review'; taggedPdfDelivery = null; taggedPdfExportMode = null;
           }
         }
         if (!verdict) { try { verdict = pipeline.distributionVerdict(cur, { targetScore }); } catch (_) { verdict = null; } }
         if(contentCoverage.reviewRequired)verdict={...(verdict||{}),level:'review',review:[...(verdict?.review||[]),'Source content coverage requires review'],cautions:verdict?.cautions||[]};
+        if(wordingDifferences.length)verdict={...(verdict||{}),level:'review',review:[...(verdict?.review||[]),'Wording that differs from the original requires review'],cautions:verdict?.cautions||[]};
         // (2026-11-08) A scan whose hidden text fell to the block layout is not "ready": search and selection miss the printed words.
         if(textLayerCaution&&verdict)verdict={...verdict,level:verdict.level==='ready'?'caution':verdict.level,cautions:[...(verdict.cautions||[]),textLayerCaution]};
         const stats = (() => { try { return pipeline.getPipelineStats(); } catch (_) { return null; } })();
@@ -2966,7 +2975,7 @@ function createDriver(options) {
           // person's edit can be tagged later without the model (pdf_finalize_edited_html). Nothing for a born-digital file.
           scanReading: (0, eval)('(' + scanReadingFn + ')')(cur, fileName, window.__lastGroundTruthPageMap || null),
           taggedPdfB64, taggedPdfError, taggedPdfDelivery, taggedPdfExportMode, taggedPdfReadingNotes,
-          taggedPdfHeld, taggedPdfHeldUnavailable,
+          taggedPdfHeld, taggedPdfHeldUnavailable, wordingDifferences, wordingDifferenceCount,
           activeContentScanVerified, activeContentDetected,
           stats: stats ? { apiCalls: stats.apiCalls, visionCalls: stats.visionCalls, retries: stats.retries, recoveredRetries: stats.recoveredRetries, authThrottles: stats.authThrottles, terminalFailures: stats.terminalFailures } : null,
         };
@@ -3449,7 +3458,9 @@ function createDriver(options) {
     // born-digital (threshold is 50 chars/page) rather than falling back to scanned OCR,
     // and uses a self-contained Type 3 font + /ToUnicode CMap so every glyph is embedded
     // offline without fetching external substitute fonts (PDF/UA-1 §7.21.4.1).
-    const body = '/P <</MCID 0>> BDC\nBT /F1 14 Tf 72 700 Td (' + SELFTEST_MARKER + ') Tj 0 -20 Td (' + SELFTEST_BODY_LINE + ') Tj ET\nEMC\n';
+    // 10 pt, so the body line ends inside the page. At 14 pt its last words ran off the right edge, and the
+    // wording check rightly held the PDF for words no reader can see (2026-12-10).
+    const body = '/P <</MCID 0>> BDC\nBT /F1 10 Tf 72 700 Td (' + SELFTEST_MARKER + ') Tj 0 -20 Td (' + SELFTEST_BODY_LINE + ') Tj ET\nEMC\n';
     const glyphStream = '500 0 0 0 500 650 d1\n50 0 400 600 re f\n';
     const spaceStream = '280 0 0 0 280 650 d1\n';
     const toUnicodeStream = [
@@ -4424,6 +4435,7 @@ function createDriver(options) {
         let taggedPdfB64 = null, taggedPdfError = null, taggedPdfDelivery = null, taggedPdfExportMode = null, taggedPdfReadingNotes = [];
         let taggedPdfHeld = null, taggedPdfHeldUnavailable = null;
         const coverageHold = !!contentCoverage.reviewRequired;
+        let wordingHold = false, wordingDifferences = [], wordingDifferenceCount = 0;
         let carried = null, ocrLayer = null, commentsRemoved = 0, markupKept = 0;
         try {
           if (activeDecision.error) throw new Error(activeDecision.error);
@@ -4485,13 +4497,22 @@ function createDriver(options) {
             taggedPdfDelivery = delivery && typeof delivery === 'object'
               ? { ok: delivery.ok === true, code: String(delivery.code || '') }
               : { ok: false, code: 'delivery-verdict-unavailable' };
+            // (2026-12-10) as in a run: what the edit says in other words than the page prints is listed for the person. A whole
+            // paragraph they added is theirs, and is not in this PDF (Option B), so it does not hold it.
+            const _allWording = tagged && tagged.summary && Array.isArray(tagged.summary.wordingDifferences) ? tagged.summary.wordingDifferences : [];
+            wordingDifferences = _allWording.filter((w) => w && w.printed);
+            wordingDifferenceCount = _allWording.length ? Math.max(0, (Number(tagged.summary.wordingDifferenceCount) || _allWording.length) - (_allWording.length - wordingDifferences.length)) : 0;
+            if (taggedPdfDelivery.code === 'wording-differs' && _allWording.length) {
+              wordingHold = wordingDifferenceCount > 0;
+              taggedPdfDelivery = { ok: true, code: 'verified' };
+            }
             if (outBytes && outBytes.length && taggedPdfDelivery.ok) {
               let ob = ''; const CH = 0x8000;
               for (let i = 0; i < outBytes.length; i += CH) ob += String.fromCharCode.apply(null, Array.from(outBytes.subarray(i, i + CH)));
               taggedPdfB64 = btoa(ob);
               const rn = tagged && tagged.postExportValidator && tagged.postExportValidator.readingNotes;
               if (Array.isArray(rn)) taggedPdfReadingNotes = rn.map((n) => String((n && n.detail) || '')).filter(Boolean);
-              if (coverageHold) {
+              if (coverageHold || wordingHold) {
                 taggedPdfHeld = { b64: taggedPdfB64, exportMode: taggedPdfExportMode, delivery: taggedPdfDelivery, readingNotes: taggedPdfReadingNotes };
                 taggedPdfB64 = null; taggedPdfReadingNotes = [];
               }
@@ -4504,13 +4525,14 @@ function createDriver(options) {
             }
           }
         } catch (e) { taggedPdfError = (e && e.message) || String(e); }
-        if (coverageHold && exportMode !== 'clean_rebuild') {
+        if ((coverageHold || wordingHold) && exportMode !== 'clean_rebuild') {
           if (!taggedPdfHeld) taggedPdfHeldUnavailable = taggedPdfError || 'no tagged PDF was built';
-          taggedPdfError = 'content_coverage_requires_review'; taggedPdfDelivery = null; taggedPdfExportMode = null;
+          taggedPdfError = coverageHold ? 'content_coverage_requires_review' : 'wording_requires_review'; taggedPdfDelivery = null; taggedPdfExportMode = null;
         }
         // 5. The verdict: never "ready" (no AI review of the edits); "review" when anything above failed.
         const review = failures.slice();
         if (coverageHold) review.push('Source content coverage requires review');
+        if (wordingDifferences.length) review.push('Wording that differs from the original requires review');
         if (activeDecision.error) review.push(activeDecision.error === 'active_content_requires_review' ? 'The original PDF contains scripts, launch actions or embedded files' : 'The original PDF could not be fully scanned for scripts and attachments');
         const cautions = ['Built from an accessible version that ' + reviewer + ' edited and approved. The AI review was not repeated on the edits; axe-core, IBM Equal Access, word coverage of ' + (scanned ? 'the run\'s reading of the scan' : 'the original') + ' and the PDF checks were.'];
         const verdict = { level: review.length ? 'review' : 'caution', review, cautions };
@@ -4569,7 +4591,7 @@ function createDriver(options) {
           runId: 'finalize-' + ((window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : String(Date.now())),
           auditCoverage: { configuredAuditorCap: 0, requestedAuditors: 0, completedAuditors: 0, sliced: false },
           accessibleHtml: html,
-          taggedPdfB64, taggedPdfError, taggedPdfDelivery, taggedPdfExportMode, taggedPdfReadingNotes, taggedPdfHeld, taggedPdfHeldUnavailable,
+          taggedPdfB64, taggedPdfError, taggedPdfDelivery, taggedPdfExportMode, taggedPdfReadingNotes, taggedPdfHeld, taggedPdfHeldUnavailable, wordingDifferences, wordingDifferenceCount,
           activeContentScanVerified: activeDecision.verified, activeContentDetected: activeDecision.detected,
           stats: null,
         };

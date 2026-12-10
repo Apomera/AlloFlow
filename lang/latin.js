@@ -5644,6 +5644,8 @@
     "take_home_player_progress_all": "Quaestio {n} ex {total} omnino",
     "take_home_player_tools_choices": "Lege optiones cum quaestio aperitur",
     "take_home_player_tools_choices_hint": "Unaquaeque optio invicem sonatur aut clara voce legitur. Preme Siste vel responsum elige ut desinat.",
+    "take_home_player_tools_fewer": "Pauciora verba",
+    "take_home_player_how_to_play": "Quomodo ludatur",
     "take_home_player_hear_all": "Audi omnia",
     "take_home_player_hear_all_name": "Audi omnes optiones, singillatim",
     "take_home_player_hear_all_stop": "Siste",
@@ -7702,7 +7704,8 @@
     "mailbox_script_copied_with_key": "Exscriptum! Signum tuum privatum administratoris in scripto inclusum est et infra praeimpletum.",
     "auto_captured_snapshots": "📸 {count} imagines instrumentorum didacticarum sponte captae sunt",
     "create_adapted_copy_first": "Exemplar accommodatum primum crea ut verba textus originalis mutes.",
-    "citation_safe_retained": "Accommodatio citationem fontis mutavit, quare versio originalis citationi tuta retenta est."
+    "citation_safe_retained": "Accommodatio citationem fontis mutavit, quare versio originalis citationi tuta retenta est.",
+    "project_file_too_large_64mb": "Hoc documentum propositi terminum securitatis 64 MB superat."
   },
   "large_file": {
     "modal_title": "Importā Large sonus tabula",
@@ -10058,7 +10061,10 @@
     "worksheet_no_words": "Nulla vocabula pro hac scheda operis praesto sunt.",
     "open_in_glossary": "In glossario ostendere",
     "vocab_tier_label": "Gradus vocabularii",
-    "example_label": "Exemplum"
+    "example_label": "Exemplum",
+    "edit_tier_core": "Vocabularium primarium (cotidianum)",
+    "label_tier1": "Primarium",
+    "tier_badge_core": "Vocabularium cotidianum"
   },
   "text_tools": {
     "click_to_add": "Pulsā ad adde ad glōssārium",
@@ -14290,7 +14296,8 @@
     "share_policy_ai_off": "Opes a magistro paratae discipulis aperiuntur, generatione AI intermissa",
     "share_policy_byok": "Opes a magistro paratae cum AI personali ad libitum aperiuntur. Discipuli suum provisorium praebent atque experiuntur",
     "shared_links": "Suffragia, inscriptiones et nexus communes",
-    "document_builder_subtitle": "Ēmendā, ōrnā et praevisē omnēs fōrmās"
+    "document_builder_subtitle": "Ēmendā, ōrnā et praevisē omnēs fōrmās",
+    "share_with_students": "Cum discipulis communica"
   },
   "export": {
     "resources": {
@@ -19662,7 +19669,7 @@
         "tip": "AlloHaven ad breves partes attentionis in opere proprio adhibe. Discipuli progressum suum vident nec se cum condiscipulis comparant."
       },
       "learning_web": {
-        "title": "Tela Discendi",
+        "title": "Learning Web",
         "desc": "Tabula accessibilis normarum, notionum, lectionum et testimoniorum. Nexus explora, aut lectiones in iter unitatis ordina.",
         "inputs_1": "Argumentum, norma aut lectio",
         "inputs_2": "Magistris: lectiones ordinandae",
@@ -22883,7 +22890,7 @@
     "research_suite_desc": "Age studium nominatum: vestigatio IRB, origo consensus, instrumenta Likert, tabulae fidelitatis et exportatio fasciculi studii.",
     "research_suite_title": "Complexus Inquisitionis",
     "throughline_desc": "Dispone lectiones in seriem docibilem, deinde inspice normas nexas et indicia in communi Reti Discendi.",
-    "throughline_title": "Rete Discendi: Via Unitatis",
+    "throughline_title": "Learning Web: Via Unitatis",
     "video_studio_desc": "Registra, recide, subtitula et exporta breves pelliculas, cum instrumentis incitamenti pro NotebookLM aliisque instrumentis pellicularum AI.",
     "video_studio_title": "Officina Pellicularum",
     "whiteboard_desc": "Adumbra notiones, construe diagrammata et describe cogitationes ordinatoribus graphicis atque exportatione imaginis uno ictu.",
@@ -22978,7 +22985,7 @@
     "poettree_title": "PoetTree",
     "poettree_desc": "Carmina scribe cum adminiculis formae, analysi rimae et metri, responsisque AI",
     "throughline_desc": "Lēctiōnēs in sēmitam ūnitātis dispōne, deinde nōrmās et testimōnia cōnexa in Tēlā Discendī commūnī explōrā",
-    "throughline_title": "Rete Discendi: Via Unitatis",
+    "throughline_title": "Learning Web: Via Unitatis",
     "open_groove_desc": "Crea rhythmos, finge sonos syntheticos et coniunge formas cum compositione ac notatione musica.",
     "open_groove_title": "Officina Musica Open Groove",
     "reading_library_desc": "Libros illustratos, textus longiores, libros scholasticos et fontes primarios percurre",
@@ -24426,8 +24433,8 @@
     "open_live_session_center": "Sedem Sessionis Vivae aperi",
     "open_live_session_center_done": "Sedes Sessionis Vivae aperta est.",
     "open_live_session_center_hint": "Suffragia, greges, Pictionary et moderamina sessionis",
-    "open_mind_map": "Telam Discendi: Viam Unitatis aperi",
-    "open_mind_map_done": "Tela Discendi: Via Unitatis aperta est.",
+    "open_mind_map": "Learning Web: Viam Unitatis aperi",
+    "open_mind_map_done": "Learning Web: Via Unitatis aperta est.",
     "open_mind_map_hint": "Lectiones dispone et normas coniunctas, testimonia atque nexus unitatis explora",
     "open_pictionary_host": "Pictionary Notionum incipe",
     "open_pictionary_host_done": "Pictionary Notionum apertum est. Notionem elige et vicem inde incipe.",
@@ -30525,7 +30532,7 @@
     "alignment_graph": "Graphum normarum",
     "alignment_graph_3d": "Graphum normarum et testimoniorum in 3D",
     "alignment_graph_3d_controls": "Trahe ut circumeas · rotam volve ut magnitudo mutetur · nodum elige pro singulis. Idem ordo legendi sine WebGL praesto manet.",
-    "alignment_graph_3d_title": "Normas, testimonia et inventa servata ut Telam Discendi spatialem explora",
+    "alignment_graph_3d_title": "Normas, testimonia et inventa servata ut Learning Web spatialem explora",
     "alignment_graph_intro": "Contextus legi tantum aptus ex grapho inspectionis exportato. Relationes expresse servatae tantum ostenduntur; filtra asserta de congruentia non creant.",
     "alignment_graph_invalid": "Graphum normarum et testimoniorum praesto non est.",
     "alignment_graph_panel": "Graphum scientiae normarum",
@@ -30669,7 +30676,7 @@
     "lanes": "Viae",
     "lanes_arranged": "In semitas ordinatum",
     "lanes_title": "Lectiones in fila / phases (semitas) congrega",
-    "learning_web_alignment_title": "Tela Discendi — normae et testimonia",
+    "learning_web_alignment_title": "Learning Web — normae et testimonia",
     "lesson_label": "Lectio",
     "lesson_missing": "Haec lectio in fasciculo unitatis non adest.",
     "lesson_missing_short": "Lectio deest",
@@ -31974,7 +31981,10 @@
     "memory_aid": "Officina Subsidiorum Memoriae",
     "note_taking": "Exemplar Notandi",
     "outline": "Ordinator Visualis",
-    "words_help_memory_aid": "Utere una lingua per indicem, usque ad 40 vocabula. AI indicia memoriae pro ipsis vocabulis tuis creat. Inspice ea priusquam communices."
+    "words_help_memory_aid": "Utere una lingua per indicem, usque ad 40 vocabula. AI indicia memoriae pro ipsis vocabulis tuis creat. Inspice ea priusquam communices.",
+    "blank_note_template_label": "Exemplar",
+    "blank_outline_layout_label": "Dispositio ordinatoris",
+    "blank_frame_type_label": "Forma subsidii scriptionis"
   },
   "studio": {
     "recovery_close_failed": "Novissimae mutationes tuae in hoc instrumento servari non potuerunt. Exemplar incepti deprome antequam discedas.",

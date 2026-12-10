@@ -274,7 +274,9 @@ describe('Look inside a file: what a file does, in plain words', () => {
       expect(r.plain.saves).toContain('Opened on the "Open a practice file or check" page (for phones and tablets), it hands its place and its results files to that page, which keeps them and saves them on this device. Opened any other way, it keeps its own place and saves its own files.');
     }
     // A message sent anywhere else is for a person to look at, and the plain line is not given.
-    const odd = verify.verifyPacket(f.wsHtml.replace("win.parent.postMessage(message, '*')", "win.top.postMessage(message, '*')"));
+    // fec534c0da: the bridge now posts to a pinned targetOrigin instead of '*'.
+    expect(f.wsHtml).toContain('win.parent.postMessage(message, targetOrigin)');
+    const odd = verify.verifyPacket(f.wsHtml.replace('win.parent.postMessage(message, targetOrigin)', 'win.top.postMessage(message, targetOrigin)'));
     expect(odd.findings.filter((x) => x.id === 'post-message').map((x) => x.cls)).toEqual(['needs a person to look']);
     expect(odd.plain.saves.join(' ')).not.toContain('Open a practice file');
   });
@@ -282,8 +284,16 @@ describe('Look inside a file: what a file does, in plain words', () => {
   it('a vocabulary file says in plain words that it reads aloud with the voice of the device; a Word Sounds file does not', async () => {
     const f = await make();
     const LINE = 'It can read the words aloud with the voice built into the device, when the student presses Read aloud. It uses only a voice that runs on the device, so this needs no connection. A scan cannot tell how that voice was made.';
-    expect(verify.verifyPacket(f.vocabHtml).plain.reach).toContain(LINE);
+    // 7a763f7390 / fec534c0da: Read aloud is off by default in a vocabulary CHECK (allowReadAloudInCheck), and such a
+    // file carries no device-voice code, so it must not claim it; the same check with Read aloud allowed says it.
+    const bank = require('./fixtures/packets_vocab_bank_fixture.js');
+    await bank.load();
+    const rows = V.draftRows({ words: V.parseWords('habitat, predator, prey, cell').words, bank });
+    const readLesson = V.lessonFromVocab({ loader, rows, types: ['meaning', 'word'], mode: 'check', allowReadAloudInCheck: true, title: 'Unit 3 check' });
+    const readHtml = V.buildVocabPacket({ lesson: readLesson, loader, rows, bank }).html;
+    expect(verify.verifyPacket(readHtml).plain.reach).toContain(LINE);
+    expect(verify.verifyPacket(f.vocabHtml).plain.reach).not.toContain(LINE);
     expect(verify.verifyPacket(f.wsHtml).plain.reach).not.toContain(LINE);
-    expect(verify.reportText(verify.verifyPacket(f.vocabHtml), {})).toContain('- ' + LINE);
+    expect(verify.reportText(verify.verifyPacket(readHtml), {})).toContain('- ' + LINE);
   });
 });

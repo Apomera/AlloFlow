@@ -11,6 +11,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const modulesDir = resolve(process.cwd(), 'desktop/web-app/node_modules');
@@ -196,7 +197,7 @@ describe('Submission Inbox: teacher scores a Role Swap', () => {
   });
 
   it('ships the change in the built module and every mirror', () => {
-    for (const mirror of ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']) {
+    for (const mirror of presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'])) {
       expect(readFileSync(resolve(mirror, 'view_submission_inbox_module.js'), 'utf8') === built, mirror).toBe(true);
     }
     expect(built.includes('function siRoleSwapItems('), 'built module').toBe(true);

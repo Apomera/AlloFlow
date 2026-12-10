@@ -671,13 +671,13 @@ describe('Wave 34 — Core Info/Misc Modals, Preview/Audit Workbenches & Clean H
     const staticChecks = [
       ['story_stage_module.js', ['name="referrer" content="no-referrer"', 'color-scheme:light;print-color-adjust:exact', '@page{margin:14mm}', '</main><footer']],
       ['arcade_mode_concept_pictionary.js', ['name="referrer" content="no-referrer"', 'color-scheme:light;print-color-adjust:exact', '</main><footer>']],
-      ['arcade_mode_modelun.js', ['<html lang="en">', 'name="referrer" content="no-referrer"', 'color-scheme:light;print-color-adjust:exact', '@page{margin:14mm}', '</main><footer']],
+      ['arcade_mode_modelun.js', ["<html lang=\"' + escapeHtml(safeLang) + '\"", 'name="referrer" content="no-referrer"', 'color-scheme:light;print-color-adjust:exact', '@page{margin:14mm}', '</main><footer']],
       ['catalog_module.js', ['color-scheme:light;print-color-adjust:exact', '@page{margin:14mm}', '<main class="cert">', '#4338ca']],
-      ['communications_studio_module.js', ['color-scheme:light;print-color-adjust:exact', '@page{margin:14mm}', '<body><main>']],
+      ['communications_studio_module.js', ['color-scheme:light;print-color-adjust:exact', '@page{margin:14mm}', '<main>" + body + "</main>']],
       ['family_announcements_module.js', ['color-scheme:light;print-color-adjust:exact', '@page{margin:14mm}', '<body>\\n<main>']],
-      ['meeting_docs_module.js', ['color-scheme:light;print-color-adjust:exact', '@page{margin:14mm}', '</main>\\n<footer>']],
+      ['meeting_docs_module.js', ['color-scheme:light;print-color-adjust:exact', '@page{margin:14mm}', '"</main>\\n" + _brandFooter + "<footer>']],
       ['school_rewards_module.js', ["script-src 'sha256-CTOG6GhkyPl93PhdKjdWZJAnokSMLDJ73DYk1Fwoh/w='", 'color-scheme:light;print-color-adjust:exact', '@page{margin:14mm}', '<body><main>', 'rel="noopener noreferrer"']],
-      ['seating_chart_module.js', ['color-scheme:light;print-color-adjust:exact', '@page{margin:10mm}', '<body><main>']],
+      ['seating_chart_module.js', ['color-scheme:light;print-color-adjust:exact', '@page{size:landscape;margin:10mm}', '<main>" + svg + "</main>']],
       ['udl_walkthrough_module.js', ['color-scheme:light;print-color-adjust:exact', '@page{margin:14mm}', '</main>\\n<footer>']],
       ['persona_session_artifact_module.js', ['color-scheme:light;print-color-adjust:exact', '@page{margin:14mm}']],
     ];

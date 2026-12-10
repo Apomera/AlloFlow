@@ -86,6 +86,7 @@ module.exports = {
       : item.lengthHint ? (own(target).length || target.length) : 0;
     var placeholder = hintLen ? Array(hintLen + 1).join('_ ').trim() : false;
     var lastSubmitted = null;
+    var told = false; // the feedback line of this answer says the word
     var inputId = 'ortho-' + String(item.id || 'x').replace(/[^a-z0-9-]/gi, '');
     var input = ctx.el('input', { id: inputId, type: 'text', dir: 'ltr', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'none', spellcheck: 'false',
       inputmode: /[^a-z]/.test(own(target)) ? 'text' : 'none', placeholder: placeholder,
@@ -144,6 +145,7 @@ module.exports = {
       lastSubmitted = answer;
       // wsSpellSame: the letters decide, so "dont" spells "don't" and "icecream" spells "ice-cream".
       var letters = function (text) { var re = null; try { re = new RegExp('[^\\p{L}\\p{M}\\p{N}]', 'gu'); } catch (_) {} return String(text || '').replace(re || /['’\- .]/g, ''); };
+      told = true;
       ctx.answer(answer, letters(target) ? letters(answer) === letters(target) : answer === target, {
         correctText: ctx.fmt(ctx.L.orthography_correct, { word: written }),
         missedText: ctx.fmt(ctx.L.orthography_missed, { word: written }),
@@ -185,7 +187,7 @@ module.exports = {
         input.setAttribute('readonly', '');
         input.setAttribute('aria-readonly', 'true');
         tiles.concat([back, clear, check]).forEach(function (b) { b.setAttribute('aria-disabled', 'true'); });
-        answerLine.hidden = false;
+        answerLine.hidden = told;
       },
     };
   },

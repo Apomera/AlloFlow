@@ -309,20 +309,20 @@
       {
         "peer": "AP 2-D Art and Design",
         "status": "checked",
-        "items": 200,
-        "maxSimilarity": 0.174
+        "items": 300,
+        "maxSimilarity": 0.188
       },
       {
         "peer": "AP 3-D Art and Design",
         "status": "checked",
-        "items": 200,
-        "maxSimilarity": 0.156
+        "items": 300,
+        "maxSimilarity": 0.192
       },
       {
         "peer": "AP Drawing",
         "status": "checked",
-        "items": 200,
-        "maxSimilarity": 0.192
+        "items": 300,
+        "maxSimilarity": 0.2
       },
       {
         "peer": "AP World History: Modern",
@@ -343,7 +343,7 @@
   },
   "inputs": {
     "packSha256": "9cbfa5ef9ff0f29ad05028a999e0f708f6d1710fc346ce8e425d297580916ca1",
-    "learningLibrarySha256": "d0f0d288c0a3873ca03dee4ce08d9ab386673109bc70f24218d55f7ef8bb93e0",
+    "learningLibrarySha256": "2e57ae626e6977d5df902d7e311ae61041e418efb2b9134d77cde2b922c384df",
     "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-art-history-course-and-exam-description.pdf",
     "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-art-history",
     "officialExamUrl": "https://apcentral.collegeboard.org/courses/ap-art-history/exam"
@@ -360,8 +360,8 @@
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "d0f0d288c0a3873ca03dee4ce08d9ab386673109bc70f24218d55f7ef8bb93e0",
-      "deploySha256": "d0f0d288c0a3873ca03dee4ce08d9ab386673109bc70f24218d55f7ef8bb93e0"
+      "sourceSha256": "2e57ae626e6977d5df902d7e311ae61041e418efb2b9134d77cde2b922c384df",
+      "deploySha256": "2e57ae626e6977d5df902d7e311ae61041e418efb2b9134d77cde2b922c384df"
     }
   ],
   "releaseBlockers": [

@@ -746,7 +746,7 @@
 .rh-compare-evidence{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:22px 24px;border-top:1px solid #58766e;background:#0e2a31;}.rh-compare-current>strong,.rh-compare-basket h4{margin:0;color:#e6e7cf;font-size:16px;font-weight:700;}.rh-compare-current p,.rh-compare-basket>p{margin:9px 0 16px;color:#c3d6ce;font-size:12px;line-height:1.75;}.rh-compare-basket{min-width:0;padding:16px;border:1px solid #698575;border-radius:10px;background:#203c37;}.rh-compare-basket ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px;}.rh-compare-basket li{padding:9px 0 0;border-top:1px solid #5c796b;}.rh-compare-basket li strong{display:block;color:#e4d2a6;font-size:12px;}.rh-compare-basket li span{display:block;margin-top:4px;color:#cadccf;font-size:11px;line-height:1.5;}
 .rh-investigation-reference{margin:0 24px 20px;border:1px solid #678078;border-radius:10px;background:#173037;color:#d9e3d2;overflow:hidden;}.rh-investigation-reference summary{padding:15px;cursor:pointer;font-size:12px;font-weight:650;}.rh-investigation-table-scroll{overflow-x:auto;padding:0 13px 13px;}.rh-investigation-reference table{border-collapse:collapse;width:100%;font-size:12px;line-height:1.5;}.rh-investigation-reference th,.rh-investigation-reference td{padding:10px 9px;text-align:left;border-top:1px solid #59766d;vertical-align:top;}.rh-investigation-reference th{color:#ddceaa;}.rh-investigation-reference td{color:#cfdfd4;}
 .rh-hunt-phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 24px 22px;}[data-raptorhunt-root] .rh-hunt-phases button{display:flex;align-items:center;gap:9px;min-height:52px;padding:11px;border:1px solid #77938b;border-radius:9px;background:#19363e;color:#d3e4d6;font:650 12px/1.4 ui-sans-serif,system-ui;text-align:left;}.rh-hunt-phases button>span{font:650 12px/1 ui-monospace,monospace;color:#d6c89f;}[data-raptorhunt-root] .rh-hunt-phases button[aria-pressed=true]{background:#d7e3c1;border-color:#d7e3c1;color:#233d32;}.rh-hunt-phases button[aria-pressed=true]>span{color:#4f5233;}
-.rh-hunt-bench{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(230px,1fr);gap:16px;padding:0 24px 22px;}.rh-hunt-scene{min-width:0;overflow:hidden;border:1px solid #718e80;border-radius:12px;background:#102a32;}.rh-hunt-scene-head{padding:16px;}.rh-hunt-scene-head h4{margin:0;color:#eee6ce;font:700 18px/1.25 ui-sans-serif,system-ui;}.rh-hunt-scene-head p{margin:7px 0 0;color:#bfd1bc;font-size:11px;line-height:1.6;}.rh-hunt-scene>svg{display:block;width:100%;height:auto;}.rh-hunt-legend{display:grid;gap:7px;padding:13px 16px;border-top:1px solid #55726c;color:#c7d8c9;font-size:10px;line-height:1.6;}.rh-hunt-reading{min-width:0;border:1px solid #909477;border-radius:12px;padding:21px 18px;background:linear-gradient(130deg,#344239,#233a35);}.rh-hunt-reading h4{margin:9px 0 14px;color:#eee9d4;font:700 24px/1.17 ui-sans-serif,system-ui;letter-spacing:-.025em;}.rh-hunt-reading>p{margin:0;color:#d5e2d5;font-size:13px;line-height:1.8;}.rh-hunt-question{margin-top:20px;padding:14px;border-left:2px solid #d4c18e;border-radius:0 7px 7px 0;background:#142f31;}.rh-hunt-question strong{color:#e0d2aa;font-size:12px;}.rh-hunt-question p{margin:7px 0 0;color:#c8d8c9;font-size:12px;line-height:1.7;}.rh-hunt-resources{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 24px 22px;}.rh-hunt-resources article{min-width:0;padding:15px;border:1px solid #5d7e71;border-radius:9px;background:#19383b;}.rh-hunt-resources h4,.rh-hunt-reference-grid h4{margin:0 0 8px;color:#e1d5ad;font-size:12px;font-weight:700;}.rh-hunt-resources p,.rh-hunt-reference-grid p{margin:0;color:#c6dbcf;font-size:12px;line-height:1.65;}.rh-hunt-reference-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:0 16px 16px;}
+.rh-hunt-bench{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(230px,1fr);gap:16px;padding:0 24px 22px;}.rh-hunt-scene{min-width:0;overflow:hidden;border:1px solid #718e80;border-radius:12px;background:#102a32;}.rh-hunt-scene-head{padding:16px;}.rh-hunt-scene-head h4{margin:0;color:#eee6ce;font:700 18px/1.25 ui-sans-serif,system-ui;}.rh-hunt-scene-head p{margin:7px 0 0;color:#bfd1bc;font-size:11px;line-height:1.6;}.rh-hunt-scene>svg{display:block;width:100%;height:auto;}.rh-hunt-legend{display:grid;gap:7px;padding:13px 16px;border-top:1px solid #55726c;color:#c7d8c9;font-size:10px;line-height:1.6;}.rh-hunt-reading{min-width:0;border:1px solid #909477;border-radius:12px;padding:21px 18px;background:linear-gradient(130deg,#344239,#233a35);}.rh-hunt-reading h4{margin:9px 0 14px;color:#eee9d4;font:700 24px/1.17 ui-sans-serif,system-ui;letter-spacing:-.025em;}.rh-hunt-reading>p{margin:0;color:#d5e2d5;font-size:13px;line-height:1.8;}.rh-hunt-question{margin-top:20px;padding:14px;border-left:2px solid #d4c18e;border-radius:0 7px 7px 0;background:#142f31;}.rh-hunt-question strong{color:#e0d2aa;font-size:12px;}.rh-hunt-question p{margin:7px 0 0;color:#c8d8c9;font-size:12px;line-height:1.7;}.rh-hunt-resources{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 24px 22px;}.rh-hunt-resources article{min-width:0;padding:15px;border:1px solid #5d7e71;border-radius:9px;background:#19383b;}.rh-hunt-resources h4,.rh-hunt-reference-grid h4{margin:0 0 8px;color:#e1d5ad;font-size:12px;font-weight:700;}.rh-hunt-resources p,.rh-hunt-reference-grid p{margin:0;color:#c6dbcf;font-size:12px;line-height:1.65;}.rh-hunt-reference-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:0 16px 16px;}.rh-hunt-actor{transition:transform .7s cubic-bezier(.4,0,.2,1);}
 .rh-climate-bench{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(230px,.85fr);gap:16px;padding:0 24px 24px;}.rh-climate-chart-panel{min-width:0;overflow:hidden;border:1px solid #759188;border-radius:12px;background:#102b34;}.rh-climate-chart-head{display:grid;gap:4px;padding:17px 17px 7px;}.rh-climate-chart-head strong{color:#e6e8d4;font-size:15px;}.rh-climate-chart-head span{color:#b7cec7;font-size:10px;}.rh-climate-chart-panel svg{display:block;width:100%;height:auto;}.rh-climate-chart-panel svg>text{display:none;}.rh-climate-axis-note{margin:-15px 12px 12px;text-align:center;color:#c9d9cd;font-size:11px;line-height:1.5;}.rh-climate-legend{display:flex;flex-wrap:wrap;gap:9px 18px;border-top:1px solid #55726e;padding:13px 16px;color:#c9ddcd;font-size:10px;}.rh-climate-legend>span{display:flex;align-items:center;gap:8px;}.rh-climate-legend>span:last-child{width:100%;font-size:10px;line-height:1.5;}.rh-climate-legend i{display:inline-block;width:25px;height:1px;}.rh-climate-key-prey{border-top:3px solid #9cd8c5;}.rh-climate-key-demand{border-top:3px dashed #edd291;}.rh-climate-controls{min-width:0;padding:18px;border:1px solid #8e9075;border-radius:12px;background:#2a3c37;}.rh-climate-slider{display:grid;grid-template-columns:1fr auto;gap:10px 12px;padding-bottom:18px;}.rh-climate-slider+ .rh-climate-slider{padding-top:18px;border-top:1px solid #71816e;}.rh-climate-slider label{color:#dce4cf;font-size:12px;font-weight:650;line-height:1.5;}.rh-climate-slider output{font:700 20px/1.2 ui-monospace,monospace;color:#ead29a;}[data-raptorhunt-root] .rh-climate-slider input{width:100%;min-width:0;margin:0;grid-column:1/-1;accent-color:#c8ddb4;cursor:pointer;height:26px;}.rh-climate-range-labels{grid-column:1/-1;display:flex;justify-content:space-between;color:#bdcec0;font-size:10px;}.rh-climate-gap{padding:16px;border:1px solid #8d9a7d;border-radius:9px;background:#183234;}.rh-climate-gap>span{display:block;color:#c8d8c0;font-size:11px;}.rh-climate-gap strong{display:block;margin-top:7px;color:#edd6a4;font:750 30px/1.1 ui-monospace,monospace;letter-spacing:-.04em;}.rh-climate-gap p{margin:10px 0 0;color:#c6dac9;font-size:11px;line-height:1.6;}.rh-climate-evidence{padding:21px 24px;border-top:1px solid #59776b;background:#173338;}.rh-climate-evidence h4{margin:0 0 14px;color:#e7e4cd;font:700 20px/1.25 ui-sans-serif,system-ui;}.rh-climate-evidence-tabs{display:flex;flex-wrap:wrap;gap:8px;}.rh-climate-evidence>p{max-width:840px;margin:15px 0 0;color:#c8dacf;font-size:13px;line-height:1.8;}.rh-climate-reference{margin:0;}.rh-climate-reference>div{padding:0 16px 16px;}
 .rh-compare-workbench :is(button,select,summary):focus-visible,.rh-hunt-workbench :is(button,select,summary):focus-visible,.rh-climate-workbench :is(button,input):focus-visible,.rh-climate-reference summary:focus-visible{outline:3px solid #f4d794!important;outline-offset:3px!important;}
 @container(max-width:760px){.rh-hunt-bench,.rh-climate-bench{grid-template-columns:1fr;}.rh-hunt-reading{padding:18px;}.rh-hunt-reading h4{font-size:22px;}.rh-climate-controls{display:grid;grid-template-columns:1fr 1fr;gap:18px;}.rh-climate-slider{padding:0;}.rh-climate-slider+ .rh-climate-slider{padding:0;border-top:0;}.rh-climate-gap{grid-column:1/-1;}.rh-climate-chart-panel svg text{font-size:16px;}}
@@ -19112,23 +19112,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var flockTex = new THREE.CanvasTexture(flockCanvas);
         var flockBirds = [];
         var flockSize = 4;
+        // The distant birds travel together as one loose flock that slowly changes course.
+        var flockTheta = Math.random() * Math.PI * 2, flockRadius = 200 + Math.random() * 250;
+        var flockState = { heading: Math.random() * Math.PI * 2, turn: 0, x: Math.cos(flockTheta) * flockRadius, z: Math.sin(flockTheta) * flockRadius };
         for (var fbI = 0; fbI < flockSize; fbI++) {
           var fb = new THREE.Sprite(new THREE.SpriteMaterial({ map: flockTex, transparent: true, depthWrite: false, opacity: 0.7 }));
           fb.name = 'raptor-distant-bird-' + fbI;
-          var fbTheta = Math.random() * Math.PI * 2;
-          var fbRadius = 200 + Math.random() * 250;
           fb.position.set(
-            Math.cos(fbTheta) * fbRadius,
+            flockState.x + (Math.random() - 0.5) * 40,
             80 + Math.random() * 80,
-            Math.sin(fbTheta) * fbRadius
+            flockState.z + (Math.random() - 0.5) * 40
           );
           fb.scale.set(8 + Math.random() * 4, 4 + Math.random() * 2, 1);
           scene.add(fb);
           flockBirds.push({
             sprite: fb,
-            heading: Math.random() * Math.PI * 2,  // direction of travel
+            heading: flockState.heading,  // direction of travel
             speed: 4 + Math.random() * 3,
-            fade: 1
+            fade: 1,
+            offsetX: fb.position.x - flockState.x, offsetZ: fb.position.z - flockState.z, weave: Math.random() * Math.PI * 2
           });
         }
 
@@ -21228,6 +21230,90 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Insects wander while undisturbed, then use their existing jink-and-climb escape.
           return distance<radius&&(preyData.behavior==='flee-on-sight'||kind==='insect');
         }
+        // Prey notice a hunter later while feeding head-down, or when it comes from inside
+        // the narrow blind spot behind the head. Reduce-only: nothing is noticed sooner.
+        var PREY_BLIND_SPOT={bird:0.26,rodent:0.35,mammal:0.35,rabbit:0.09},PREY_FEEDS_HEAD_DOWN={bird:true,rabbit:true,rodent:true,mammal:true};
+        function preyFeedingHeadDown(prey,kind) {
+          return !!(prey.calm&&prey.calm.mode==='feed'&&!prey.alerted&&PREY_FEEDS_HEAD_DOWN[kind]);
+        }
+        function preyAwareness(prey,kind,toX,toZ) {
+          var scale=preyFeedingHeadDown(prey,kind)?0.65:1,blind=PREY_BLIND_SPOT[kind]||0;
+          var heading=prey.animation&&prey.animation.pose?prey.animation.pose.heading:null,length=Math.hypot(toX,toZ);
+          if(blind&&heading!==null&&length>0.01&&(Math.sin(heading)*toX+Math.cos(heading)*toZ)/length< -Math.cos(blind))scale*=0.6;
+          return Math.max(0.45,scale);
+        }
+        // Prey that reach cover hold still there and come out once the hunter has gone.
+        // Reduce-only: a hidden animal notices the hawk later, and only bolts when flushed.
+        var PREY_COVER_REACHED_M=2.5,PREY_HIDDEN_DETECTION=0.3,PREY_HIDE_WATCH_M=60,PREY_HIDE_MAX_MS=40000;
+        function preyTakesCover(prey,nowMs,random) {
+          var hold=8+random()*8;
+          prey.alerted=false;prey.fleeBoost=1;prey.coverTarget=null;prey.alarmAt=0;
+          prey.vx*=0.3;prey.vz*=0.3;
+          prey.hiding={since:nowMs};
+          prey.calm={mode:'freeze',left:hold,heading:Math.atan2(prey.vz,prey.vx),pace:0,lift:0};
+          return prey.hiding;
+        }
+        function holdPreyInCover(prey,distance,nowMs) {
+          if(!prey.hiding)return false;
+          if(!prey.calm||prey.calm.mode!=='freeze'){prey.hiding=null;return false;}
+          if(distance<PREY_HIDE_WATCH_M&&nowMs-prey.hiding.since<PREY_HIDE_MAX_MS)prey.calm.left=Math.max(prey.calm.left,2);
+          return true;
+        }
+        // Calm prey keep a routine instead of drifting on one line: feed, look up, then
+        // walk, hop or (birds) flit a short way. Prey that stop fleeing slow to a halt first.
+        var CALM_PREY_ROUTINES={
+          bird:{feed:[1.5,4.5],look:[0.6,1.6],move:[0.8,2.4],pace:[0.10,0.22],flit:0.14},
+          rabbit:{feed:[2,5],look:[0.8,2.2],move:[0.6,1.8],pace:[0.12,0.30],flit:0},
+          rodent:{feed:[1.5,4],look:[0.5,1.4],move:[0.5,1.5],pace:[0.25,0.45],flit:0},
+          insect:{feed:[0.5,1.5],look:[0.3,0.8],move:[1,2.5],pace:[0.40,0.80],flit:0},
+          snake:{feed:[2,6],look:[0,0],move:[2,5],pace:[0.25,0.45],flit:0},
+          fish:{feed:[1,3],look:[0,0],move:[2,5],pace:[0.25,0.50],flit:0},
+          mammal:{feed:[2,5],look:[0.8,2],move:[1,3],pace:[0.10,0.28],flit:0}
+        };
+        // Prey that escaped a missed strike stay jumpy for a while: shorter feeding bouts and
+        // longer looks up. Never more alert than a looking animal, so only the time head-down shrinks.
+        var PREY_WARY_MS=25000,PREY_WARY_RANGE_M=35;
+        function markPreyWary(list,x,y,z,nowMs) {
+          var count=0;
+          list.forEach(function(prey){if(prey.scripted)return;var p=prey.mesh.position;if(Math.hypot(p.x-x,p.y-y,p.z-z)<=PREY_WARY_RANGE_M){prey.waryUntil=nowMs+PREY_WARY_MS;count++;}});
+          return count;
+        }
+        function advanceCalmPrey(prey,kind,dt,random,wary) {
+          var routine=CALM_PREY_ROUTINES[kind]||CALM_PREY_ROUTINES.mammal,calm=prey.calm,step=Math.max(0,dt);
+          if(!calm)calm=prey.calm={mode:'settle',left:0.6,heading:Math.hypot(prey.vx,prey.vz)>0.05?Math.atan2(prey.vz,prey.vx):random()*Math.PI*2,pace:0,lift:0};
+          calm.left-=step;
+          if(calm.left<=0){
+            var roll=random(),next=calm.mode==='feed'?(routine.look[1]>0&&roll<0.5?'look':'move'):
+              calm.mode==='look'||calm.mode==='freeze'?(roll<0.45?'feed':'move'):(routine.look[1]>0&&roll<0.55?'look':'feed');
+            if(wary&&calm.mode==='feed'&&routine.look[1]>0)next='look';
+            if(next==='move'&&routine.flit&&random()<routine.flit)next='flit';
+            var span=routine[next==='flit'?'move':next];
+            calm.mode=next;calm.left=(span[0]+random()*(span[1]-span[0]))*(wary?(next==='feed'?0.5:next==='look'?1.5:1):1);
+            if(next==='move'||next==='flit'){
+              calm.heading+=(random()-0.5)*(next==='flit'?2.4:1.6);
+              calm.pace=next==='flit'?0.45:routine.pace[0]+random()*(routine.pace[1]-routine.pace[0]);
+            }
+          }
+          var moving=calm.mode==='move'||calm.mode==='flit';
+          if(moving)calm.heading+=(random()-0.5)*step*1.4;
+          calm.lift=calm.mode==='flit'?1.2:0;
+          var speed=moving?calm.pace*prey.data.speedMps:0,ease=1-Math.exp(-step/(calm.mode==='settle'?0.8:0.3));
+          prey.vx+=(Math.cos(calm.heading)*speed-prey.vx)*ease;
+          prey.vz+=(Math.sin(calm.heading)*speed-prey.vz)*ease;
+          return calm;
+        }
+        // Escape jinks come at irregular moments and sizes, so a fleeing animal cannot be
+        // read from a steady wave; reduced motion keeps escapes straight.
+        function advancePreyJink(prey,zigzag,kind,nowMs,dt,random,reduced) {
+          var jink=prey.jink||(prey.jink={value:0,target:0,next:0});
+          if(reduced){jink.value=jink.target=0;return 0;}
+          if(nowMs>=jink.next){
+            jink.target=(random()*2-1)*zigzag;
+            jink.next=nowMs+(kind==='insect'?150+random()*300:350+random()*750);
+          }
+          jink.value+=(jink.target-jink.value)*(1-Math.exp(-6*Math.max(0,dt)));
+          return jink.value;
+        }
         // CPU counterpart of rhLakeWave: floating bodies share the rendered lake surface.
         function sampleLakeSurface(out,x,z,depth,time,windX,windZ) {
           function smoothBand(value,span){var t=Math.max(0,Math.min(1,value/span));return t*t*(3-2*t);}
@@ -21836,7 +21922,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           gait.bob=Math.pow(Math.max(0,Math.sin(gait.phase-0.5)),2)*size*(kind==='rabbit'?0.075:0.025)*gait.effort;
           gait.tail=Math.sin(gait.phase*0.5)*0.10*gait.effort;
         }
-        function advanceGroundPreyHead(state,effort,bearing,elevation,alerted,dt,reduced,seed) {
+        function advanceGroundPreyHead(state,effort,bearing,elevation,alerted,dt,reduced,seed,feeding) {
           if(state.phase===null)state.phase=seed||0;
           if(!state.lookSide)state.lookSide=Math.sin(seed||0)<0?-1:1;
           if(reduced){state.rate=state.activity=state.yaw=state.pitch=state.roll=0;return;}
@@ -21848,6 +21934,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var quiet=1-work*0.78,scan=Math.sin(state.phase)*(0.35+0.65*Math.pow(Math.sin(state.phase*0.5),2));
           var idleYaw=scan*state.yawLimit*0.34*quiet;
           var idlePitch=Math.cos(state.phase*0.67+(seed||0)*0.25)*0.035*quiet+work*0.018;
+          // Feeding: head held low and barely scanning.
+          if(feeding){idleYaw*=0.25;idlePitch=state.pitchLimit*(0.8+0.2*Math.sin(state.phase*1.9));}
           var alertYaw=0,alertPitch=0;
           if(alerted){
             var wrapped=Math.atan2(Math.sin(bearing),Math.cos(bearing));
@@ -21864,13 +21952,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         }
         function applyGroundPreyHeadPose(animation) {
           if(!animation.head||!animation.look)return;
-          var look=animation.look;animation.head.rotation.set(look.pitch,look.yaw,look.roll,'YXZ');
+          var look=animation.look,sitUp=animation.gait&&animation.gait.sitUp||0;animation.head.rotation.set(look.pitch+sitUp*0.75,look.yaw,look.roll,'YXZ');
         }
         var headAnchorWorld=new THREE.Vector3(),headLookDirection=new THREE.Vector3(),headLookMatrix=new THREE.Matrix4();
         function updateGroundPreyHead(prey,dt,reduced) {
           var animation=prey.animation,bearing=0,elevation=0;
           if(!animation.look)return;
-          if(prey.alerted&&!reduced){
+          if((prey.alerted||prey.hiding)&&!reduced){
             // Track the real hunter in the head's parent coordinates, including slopes.
             // Only alerted prey need these matrix calculations; scratch objects are reused.
             prey.visual.updateWorldMatrix(true,false);
@@ -21880,10 +21968,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             bearing=Math.atan2(headLookDirection.x,headLookDirection.z);
             elevation=Math.atan2(headLookDirection.y,Math.hypot(headLookDirection.x,headLookDirection.z));
           }
-          advanceGroundPreyHead(animation.look,animation.gait.effort,bearing,elevation,prey.alerted,dt,reduced,prey.bobPhase);
+          advanceGroundPreyHead(animation.look,animation.gait.effort,bearing,elevation,prey.alerted||!!prey.hiding,dt,reduced,prey.bobPhase,!!(prey.calm&&prey.calm.mode==='feed'&&!prey.alerted));
           applyGroundPreyHeadPose(animation);
         }
-        function advanceBirdPreyHead(state,spread,bearing,elevation,alerted,bank,dt,reduced,seed) {
+        function advanceBirdPreyHead(state,spread,bearing,elevation,alerted,bank,dt,reduced,seed,feeding) {
           if(state.phase===null)state.phase=seed||0;
           if(!state.lookSide)state.lookSide=Math.sin(seed||0)<0?-1:1;
           if(reduced){state.rate=state.activity=state.yaw=state.pitch=state.roll=0;return;}
@@ -21897,6 +21985,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var quiet=1-flight*0.76,scan=Math.sin(state.phase)*(0.35+0.65*Math.pow(Math.sin(state.phase*0.5),2));
           var idleYaw=scan*state.yawLimit*0.38*quiet;
           var idlePitch=Math.cos(state.phase*0.73+(seed||0)*0.20)*0.025*quiet;
+          // Feeding: bill down, pecking, not scanning.
+          if(feeding){idleYaw*=0.25;idlePitch=state.pitchLimit*(0.7+0.3*Math.max(0,Math.sin(state.phase*4.1)));}
           var alertYaw=0,alertPitch=0;
           if(alerted){
             var wrapped=Math.atan2(Math.sin(bearing),Math.cos(bearing));
@@ -21936,7 +22026,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             bearing=Math.atan2(headLookDirection.x,headLookDirection.z);
             elevation=Math.atan2(headLookDirection.y,Math.hypot(headLookDirection.x,headLookDirection.z));
           }
-          advanceBirdPreyHead(animation.birdLook,animation.pose.spread,bearing,elevation,prey.alerted,prey.visual.rotation.z,dt,reduced,prey.bobPhase);
+          advanceBirdPreyHead(animation.birdLook,animation.pose.spread,bearing,elevation,prey.alerted,prey.visual.rotation.z,dt,reduced,prey.bobPhase,!!(prey.calm&&prey.calm.mode==='feed'&&!prey.alerted));
           applyBirdPreyHeadPose(animation);
         }
         function setGroundPreyLegPose(leg,angle) {
@@ -21976,6 +22066,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           advanceGroundPreyTerrain(state,prey.mesh.position.x,prey.mesh.position.y,prey.mesh.position.z,heading,gait.size,prey.groundClearance,dt,reduced,terrainHeightAt);
           prey.visual.rotation.set(state.pitch,heading,state.roll,'YXZ');
           prey.visual.position.y=gait.bob+state.lift;
+        }
+        // Squirrels, rabbits and hares sit up on their hind legs to look around.
+        var PREY_SIT_UP={groundSquirrel:1.05,squirrel:0.8,rabbit:0.5,hare:0.55,arcticHare:0.7};
+        function advancePreySitUp(gait,id,looking,dt,reduced){
+          var goal=looking&&!reduced?(PREY_SIT_UP[id]||0):0,now=gait.sitUp||0;
+          gait.sitUp=reduced?goal:now+(goal-now)*(1-Math.exp(-7*Math.max(0,dt)));
+          if(gait.sitUp<0.001)gait.sitUp=0;
+          return gait.sitUp;
+        }
+        // Tip the body nose-up about the hind feet, so they stay planted. Sitting up is
+        // measured from level ground, so a slope's pitch fades out as the animal rises.
+        function applyPreySitUp(visual,angle,heading,size,clearance){
+          visual.position.x=visual.position.z=0;
+          if(!(angle>0))return;
+          var from=visual.rotation.x,to=from*(1-Math.min(1,angle/0.4))-angle,py=-clearance,pz=-size*0.30;
+          var dy=py*(Math.cos(from)-Math.cos(to))-pz*(Math.sin(from)-Math.sin(to));
+          var dz=py*(Math.sin(from)-Math.sin(to))+pz*(Math.cos(from)-Math.cos(to));
+          visual.rotation.x=to;
+          visual.position.x=dz*Math.sin(heading);visual.position.y+=dy;visual.position.z=dz*Math.cos(heading);
         }
         function buildSnakePreyParts(size,material) {
           var rings=41,sides=12,vertices=rings*(sides+1)+2,positions=new Float32Array(vertices*3),colors=new Float32Array(vertices*3),indices=[];
@@ -22578,8 +22687,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           return best;
         }
         var preyBoundsScratch = new THREE.Box3();
-        function spawnPrey() {
-          var preyId = preyList[Math.floor(Math.random() * preyList.length)];
+        // flockOf: spawn a companion of that prey a few metres away, so flocks feed and flush together.
+        function spawnPrey(flockOf) {
+          var preyId = flockOf ? flockOf.data.id : preyList[Math.floor(Math.random() * preyList.length)];
           var pd = PREY[preyId];
           if (!pd) return null;
           // Spawn closer to give student visible prey within scan range
@@ -22587,6 +22697,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var theta = Math.random() * Math.PI * 2;
           var px = Math.cos(theta) * radius;
           var pz = Math.sin(theta) * radius;
+          if (flockOf) { var flockAngle = Math.random() * Math.PI * 2, flockGap = 5 + Math.random() * 10; px = flockOf.mesh.position.x + Math.cos(flockAngle) * flockGap; pz = flockOf.mesh.position.z + Math.sin(flockAngle) * flockGap; }
           var py = terrainHeightAt(px, pz);
           // Fish + lake species near surface
           if (pd.id === 'fish' || pd.id === 'waterfowl' || pd.id === 'duck') {
@@ -22677,8 +22788,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             flightHeight: 0,
             depthOffset: 0,
             coverTarget: null,
+            hiding: null,
             escapePhase: Math.random() * Math.PI * 2,
-            bobPhase: Math.random() * Math.PI * 2
+            bobPhase: Math.random() * Math.PI * 2,
+            climbScale: 0.7 + Math.random() * 0.9   // each escape flight levels off at its own height
           };
           if(preyVisual.gait&&preySurfaceMode==='terrain')applyGroundPreyTerrain(spawnedPrey,0,true);
           if(preyVisual.look)updateGroundPreyHead(spawnedPrey,0,true);
@@ -22686,9 +22799,29 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if(preyVisual.insect)preyVisual.insect.phase=spawnedPrey.bobPhase;
           return spawnedPrey;
         }
+        // Seed-eating birds often feed in small flocks; companions share the leader's alarm.
+        var FLOCKING_PREY = { songbird: true, pigeon: true, mourningDove: true, ptarmigan: true, shorebird: true };
+        function spawnPreyGroup() {
+          var leader = spawnPrey();
+          if (!leader) return [];
+          var group = [leader];
+          if (FLOCKING_PREY[leader.data.id] && leader.surfaceMode === 'terrain' && Math.random() < 0.6) {
+            for (var mate = 1 + Math.floor(Math.random() * 2); mate > 0; mate--) { var follower = spawnPrey(leader); if (follower) group.push(follower); }
+          }
+          return group;
+        }
         for (var pi = 0; pi < (mission.id === 'flightTrail' || mission.id === 'windHover' || mission.id === 'fishThief' ? 0 : mission.id === 'crossDesert' ? 4 : mission.id === 'fishDive' ? 8 : 12); pi++) {
-          var spawned = spawnPrey();
-          if (spawned) preyMeshes.push(spawned);
+          spawnPreyGroup().forEach(function(spawned) { preyMeshes.push(spawned); });
+        }
+        // One prey bolting from the raptor alarms those around it, sooner the closer they are.
+        function raisePreyAlarm(source) {
+          if (mission.id === 'windHover' || mission.id === 'fishDive') return;
+          var reach = source.animation.kind === 'bird' ? 30 : 18;
+          preyMeshes.forEach(function(other) {
+            if (other === source || other.scripted || other.alerted || other.alarmAt) return;
+            var gap = Math.hypot(other.mesh.position.x - source.mesh.position.x, other.mesh.position.z - source.mesh.position.z);
+            if (gap < reach) other.alarmAt = motionNow + 180 + gap * 14;
+          });
         }
 
         // Directional surface wakes share geometry and the lake's wave clock.
@@ -23947,7 +24080,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             prey.animation.sharedBird.update(prey.animation.sharedPose);
           }
           if(prey.animation.kind==='fish'){advanceFishSwim(prey.animation.swim,0,prey.data.speedMps,0,true,prey.bobPhase);applyFishSwim(prey.animation);}
-          if(prey.animation.gait){prey.animation.legs.forEach(function(leg){setGroundPreyLegPose(leg,0);});prey.animation.tail.rotation.z=0;}
+          if(prey.animation.gait){prey.animation.gait.sitUp=0;prey.animation.legs.forEach(function(leg){setGroundPreyLegPose(leg,0);});prey.animation.tail.rotation.z=0;}
           if(prey.animation.look){advanceGroundPreyHead(prey.animation.look,0,0,0,false,0,true,prey.bobPhase);applyGroundPreyHeadPose(prey.animation);}
           if(prey.animation.slither)updateSnakePreySurface(prey.animation.slither,0,prey.groundClearance,0,0,prey.groundClearance,null);
           if(prey.animation.insect){advanceInsectFlight(prey.animation.insect,0,prey.data.speedMps,0,0,true,prey.bobPhase);applyInsectFlight(prey.animation,0);}
@@ -24234,7 +24367,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             depthWrite: false,
             side: THREE.DoubleSide,
             blending: THREE.AdditiveBlending,
-            fog: true,
+            // No fog chunk in this shader, so no fog uniforms: fog:true made r128's
+            // refreshFogUniforms throw on the first frame of every hunt.
+            fog: false,
             vertexShader: [
               'uniform float uTime;',
               'varying vec2 vVortexUv;',
@@ -24484,19 +24619,52 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var kettleBird = buildFlyingRaptor({ back: 0x5b4330, belly: 0xd6c5a2, tail: 0x8b5a33, eye: 0x1a1612, span: 2.5 });
             kettleBird.left.rotation.z = -0.12;kettleBird.right.rotation.z = 0.12;
             kettleBird.root.scale.setScalar(1.7);kettleGroup.add(kettleBird.root);
-            kettleBirds.push({ root: kettleBird.root, phase: kettleIndex * 0.9, radius: 16 + (kettleIndex % 3) * 6, height: 62 + kettleIndex * 34, direction: kettleIndex % 2 ? 1 : -1 });
+            // Each hawk climbs at its own rate (fixed per bird, no random draw).
+            kettleBirds.push({ root: kettleBird.root, phase: kettleIndex * 0.9, radius: 16 + (kettleIndex % 3) * 6, height: 62 + kettleIndex * 34, direction: kettleIndex % 2 ? 1 : -1,
+              state: 'circle', turn: kettleIndex * 0.9, rise: (kettleIndex * 0.9 * 30) % 240, riseRate: 2.6 + (kettleIndex * 0.37 % 1) * 1.8, x: 0, y: 0, z: 0, heading: 0, age: 0 });
           }
           scene.add(kettleGroup);
         }
-        function updateKettleBirds() {
-          var groundY = thermalGroup.position.y;
+        // Hawks circle up the thermal; at the top each peels off and glides away on the
+        // shared line of travel, sinking slowly, and later a newcomer glides in low to join.
+        // Reduced motion holds every bird still on its circle.
+        var KETTLE_TRAVEL = 0.7, KETTLE_GLIDE_MPS = 13, KETTLE_SINK_MPS = 1.1;
+        function updateKettleBirds(dt) {
+          var groundY = thermalGroup.position.y, step = _rmFX ? 0 : Math.max(0, Math.min(0.1, dt || 0));
           kettleBirds.forEach(function(bird) {
-            var turn = bird.phase + (_rmFX ? 0 : motionNow * 0.00042 * bird.direction);
-            var rise = _rmFX ? 0 : (motionNow * 0.0035 + bird.phase * 30) % 240;
-            var x = thermalOrigin.x + Math.cos(turn) * bird.radius, z = thermalOrigin.z + Math.sin(turn) * bird.radius, y = groundY + bird.height + rise;
-            bird.root.position.set(x, y, z);
-            bird.root.lookAt(x - Math.sin(turn) * bird.direction, y, z + Math.cos(turn) * bird.direction);
-            bird.root.rotateZ(-0.3 * bird.direction);
+            var bank = -0.3 * bird.direction, goal;
+            if (bird.state === 'circle') {
+              bird.turn += step * 0.42 * bird.direction;
+              bird.rise += step * bird.riseRate;
+              var ring = bird.radius + Math.sin(bird.turn * 1.7 + bird.phase) * 2.5;
+              // A newcomer eases onto its ring (blend) instead of snapping there.
+              var blend = bird.blend || 0; bird.blend = blend * Math.exp(-step / 1.2);
+              bird.x = thermalOrigin.x + Math.cos(bird.turn) * ring + (bird.offX || 0) * blend; bird.z = thermalOrigin.z + Math.sin(bird.turn) * ring + (bird.offZ || 0) * blend; bird.y = groundY + bird.height + bird.rise;
+              bird.heading = Math.atan2(-Math.sin(bird.turn) * bird.direction, Math.cos(bird.turn) * bird.direction) + (bird.offHeading || 0) * blend;
+              if (bird.rise >= 240) { bird.state = 'depart'; bird.age = 0; }
+            } else {
+              bird.age += step;
+              goal = bird.state === 'depart' ? KETTLE_TRAVEL : Math.atan2(thermalOrigin.x - bird.x, thermalOrigin.z - bird.z);
+              var turnBy = Math.atan2(Math.sin(goal - bird.heading), Math.cos(goal - bird.heading));
+              bird.heading += turnBy * (1 - Math.exp(-0.8 * step));
+              bank = Math.max(-0.35, Math.min(0.35, turnBy * 0.5));
+              bird.x += Math.sin(bird.heading) * KETTLE_GLIDE_MPS * step; bird.z += Math.cos(bird.heading) * KETTLE_GLIDE_MPS * step;
+              bird.y -= KETTLE_SINK_MPS * step * (bird.state === 'arrive' ? 0.5 : 1);
+              if (bird.state === 'depart' && bird.age > 30) {
+                // Gone downwind; a newcomer arrives from upwind at the bottom of the column.
+                bird.state = 'arrive'; bird.age = 0; bird.heading = KETTLE_TRAVEL;
+                bird.x = thermalOrigin.x - Math.sin(KETTLE_TRAVEL) * 260; bird.z = thermalOrigin.z - Math.cos(KETTLE_TRAVEL) * 260; bird.y = groundY + bird.height + 20;
+              } else if (bird.state === 'arrive' && Math.hypot(bird.x - thermalOrigin.x, bird.z - thermalOrigin.z) <= bird.radius + 3) {
+                bird.state = 'circle'; bird.rise = Math.max(0, bird.y - groundY - bird.height);
+                bird.turn = Math.atan2(bird.z - thermalOrigin.z, bird.x - thermalOrigin.x);
+                var joinRing = bird.radius + Math.sin(bird.turn * 1.7 + bird.phase) * 2.5, tangent = Math.atan2(-Math.sin(bird.turn) * bird.direction, Math.cos(bird.turn) * bird.direction);
+                bird.blend = 1; bird.offX = bird.x - thermalOrigin.x - Math.cos(bird.turn) * joinRing; bird.offZ = bird.z - thermalOrigin.z - Math.sin(bird.turn) * joinRing;
+                bird.offHeading = Math.atan2(Math.sin(bird.heading - tangent), Math.cos(bird.heading - tangent));
+              }
+            }
+            bird.root.position.set(bird.x, bird.y, bird.z);
+            bird.root.lookAt(bird.x + Math.sin(bird.heading), bird.y, bird.z + Math.cos(bird.heading));
+            bird.root.rotateZ(bank);
           });
         }
 
@@ -24511,6 +24679,74 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           hunterBird.root.scale.setScalar(1.45);hunterGroup.add(hunterBird.root);hunterWings = hunterBird;
           hunterGroup.position.set(raptor.x, raptor.y + 15, raptor.z - 125);
           scene.add(hunterGroup);
+        }
+
+        // Crows mob a hawk that sits too long by day: two or three fly in, circle and
+        // swoop at it, chase it briefly when it leaves, then go. Scenery only (prey are
+        // not alerted); reduced motion skips it.
+        var mobCrows = [], mobGroup = null, mobState = { phase: 'idle', perched: 0, t: 0, chase: 0, cooldownUntil: 0 };
+        var MOB_AFTER_S = 18, MOB_LENGTH_S = 28, MOB_CHASE_S = 6, MOB_COOLDOWN_MS = 45000;
+        if ((mission.id === 'open' || mission.id === 'perchHunt') && !isNight) {
+          mobGroup = new THREE.Group();mobGroup.name = 'mission-mobbing-crows';mobGroup.visible = false;
+          for (var mobIndex = 0; mobIndex < 3; mobIndex++) {
+            var mobBird = buildFlyingRaptor({ back: 0x15171b, belly: 0x1d2026, tail: 0x15171b, eye: 0x30302c, span: 2.2 });
+            mobBird.root.scale.setScalar(0.17);mobGroup.add(mobBird.root);
+            mobCrows.push({ root: mobBird.root, left: mobBird.left, right: mobBird.right, angle: mobIndex * 2.1, radius: 5 + mobIndex * 1.6, rise: 3 + mobIndex * 1.3,
+              dir: mobIndex % 2 ? 1 : -1, dive: -1, nextDive: 0, x: 0, y: 0, z: 0, heading: 0, flap: mobIndex * 1.7, awayX: 0, awayZ: 0 });
+          }
+          scene.add(mobGroup);
+        }
+        function updateMobbingCrows(dt) {
+          if (!mobGroup) return;
+          if (_rmFX) { mobGroup.visible = false; mobState.phase = 'idle'; mobState.perched = 0; return; }
+          var step = Math.max(0, Math.min(0.1, dt || 0)), sitting = !!raptor.landed && !raptor.crashed;
+          mobState.perched = sitting ? mobState.perched + step : 0;
+          if (mobState.phase === 'idle') {
+            if (!sitting || mobState.perched < MOB_AFTER_S || motionNow < mobState.cooldownUntil) return;
+            var from = Math.random() * Math.PI * 2;
+            mobCrows.forEach(function(crow, i) {
+              crow.x = raptor.x + Math.cos(from + i * 0.3) * (90 + i * 8);crow.z = raptor.z + Math.sin(from + i * 0.3) * (90 + i * 8);crow.y = raptor.y + 25;
+              crow.heading = Math.atan2(raptor.x - crow.x, raptor.z - crow.z);crow.nextDive = 5 + i * 2.5 + Math.random() * 3;crow.dive = -1;
+            });
+            mobState.phase = 'mob';mobState.t = 0;mobGroup.visible = true;
+            energyEventLog.push({ msg: 'Crows are mobbing you - their noise gives a perched hunter away', t: motionNow, color: '#fbbf24' });
+            rhAnnounce('Crows are mobbing the hawk.');
+          }
+          mobState.t += step;
+          if (mobState.phase === 'mob' && !sitting) { mobState.phase = 'chase';mobState.chase = 0; }
+          if (mobState.phase === 'mob' && mobState.t > MOB_LENGTH_S) mobState.phase = 'leave';
+          if (mobState.phase === 'chase' && (mobState.chase += step) > MOB_CHASE_S) mobState.phase = 'leave';
+          if (mobState.phase === 'leave' && mobState.awayT == null) {
+            mobState.awayT = 0;
+            mobCrows.forEach(function(crow) { var dx = crow.x - raptor.x, dz = crow.z - raptor.z, d = Math.hypot(dx, dz) || 1;crow.awayX = crow.x + dx / d * 160;crow.awayZ = crow.z + dz / d * 160; });
+          }
+          if (mobState.phase === 'leave' && (mobState.awayT += step) > 12) {
+            mobState.phase = 'idle';mobState.awayT = null;mobState.perched = 0;mobState.cooldownUntil = motionNow + MOB_COOLDOWN_MS;mobGroup.visible = false;return;
+          }
+          mobCrows.forEach(function(crow, i) {
+            var tx, ty, tz, top = mobState.phase === 'chase' ? 19 : mobState.phase === 'leave' ? 15 : 13;
+            if (mobState.phase === 'mob') {
+              crow.angle += step * 0.85 * crow.dir;
+              tx = raptor.x + Math.cos(crow.angle) * crow.radius;tz = raptor.z + Math.sin(crow.angle) * crow.radius;ty = raptor.y + crow.rise + Math.sin(mobState.t * 1.3 + i) * 0.8;
+              if (crow.dive < 0 && mobState.t >= crow.nextDive) crow.dive = 0;
+              if (crow.dive >= 0) {
+                // A swoop: down at the hawk's head and back up past it.
+                crow.dive += step / 1.3;var reach = Math.sin(Math.PI * Math.min(1, crow.dive)) * 0.85;
+                tx += (raptor.x - tx) * reach;ty += (raptor.y + 1.2 - ty) * reach;tz += (raptor.z - tz) * reach;top = 17;
+                if (crow.dive >= 1) { crow.dive = -1;crow.nextDive = mobState.t + 3 + Math.random() * 4; }
+              }
+            } else if (mobState.phase === 'chase') {
+              var cx = crow.x - raptor.x, cz = crow.z - raptor.z, cd = Math.hypot(cx, cz) || 1;
+              tx = raptor.x + cx / cd * (6 + i * 2);tz = raptor.z + cz / cd * (6 + i * 2);ty = raptor.y + 1.5 + i;
+            } else { tx = crow.awayX;tz = crow.awayZ;ty = raptor.y + 30; }
+            var dx = tx - crow.x, dy = ty - crow.y, dz = tz - crow.z, dist = Math.hypot(dx, dy, dz);
+            if (dist > 0.001) { var move = Math.min(dist, Math.min(top, 0.6 + dist * 1.6) * step);crow.x += dx / dist * move;crow.y += dy / dist * move;crow.z += dz / dist * move; }
+            if (Math.hypot(dx, dz) > 0.05) { var want = Math.atan2(dx, dz), turn = Math.atan2(Math.sin(want - crow.heading), Math.cos(want - crow.heading));crow.heading += turn * (1 - Math.exp(-6 * step)); }
+            crow.flap += step * Math.PI * 2 * 4.2;var beat = Math.sin(crow.flap) * 0.55;
+            crow.left.rotation.z = -0.1 - beat;crow.right.rotation.z = 0.1 + beat;
+            crow.root.position.set(crow.x, crow.y, crow.z);
+            crow.root.lookAt(crow.x + Math.sin(crow.heading), crow.y, crow.z + Math.cos(crow.heading));
+          });
         }
 
         function updateHunterCue() {
@@ -26721,6 +26957,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             speedMph: Math.round(raptor.speed * 2.237 * 10) / 10,
             metabolicMass: Math.round(metabolicMass * 10000) / 10000,
             alertedPreyCount: preyMeshes.reduce(function(total, prey) { return total + (prey.alerted ? 1 : 0); }, 0),
+            hidingPreyCount: preyMeshes.reduce(function(total, prey) { return total + (prey.hiding ? 1 : 0); }, 0),
             nearestPreyHorizontalM: Math.round(preyMeshes.reduce(function(best, prey) {
               return Math.min(best, Math.hypot(prey.mesh.position.x - raptor.x, prey.mesh.position.z - raptor.z));
             }, Infinity) * 10) / 10,
@@ -27374,6 +27611,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             'ALIGN': 'Use small steering corrections to keep prey directly ahead.'
           }[missFeedback.code];
           beginStrikeFeedback('miss', missMessage, now, strikeTip);
+          markPreyWary(preyMeshes, raptor.x, raptor.y, raptor.z, now);
           recordFlightEvent('miss', 'Strike missed', missMessage);
           rhAnnounce(__alloFill(__alloT('stem.raptorhunt.sr_miss', 'Miss. {value1}'), { value1: missMessage }));
           setRH(function(prev) {
@@ -29201,11 +29439,29 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var pdz = pm2.mesh.position.z - raptor.z;
             var pd3 = Math.sqrt(pdx * pdx + pdy * pdy + pdz * pdz);   // true distance, for detection
             var preyDetectionRadius = detectionR * pm2.escapeProfile.detectionScale * ((mission.id === 'windHover' || mission.id === 'fishDive') ? 0.35 : 1);
+            if (!pm2.alerted) preyDetectionRadius *= preyAwareness(pm2, pm2.animation.kind, -pdx, -pdz);
+            if (pm2.hiding) preyDetectionRadius *= PREY_HIDDEN_DETECTION;
             if (mission.id === 'fishDive' && pm2.animation.kind === 'fish' && pd3 < preyDetectionRadius && !pm2.alerted) { pm2.alerted = true; pm2.fleeBoost = 2.0; }
-            if (preyReactsToApproach(pm2.data,pm2.animation.kind,pd3,preyDetectionRadius)) {
-              if (!pm2.alerted && pm2.escapeProfile.seekCover) {
-                pm2.coverTarget = nearestPreyCoverTarget(pm2.mesh.position.x, pm2.mesh.position.z);
+            if (pm2.alarmAt && motionNow >= pm2.alarmAt) {
+              // A neighbor bolted: prey that flee take off with it; the rest freeze where they are.
+              pm2.alarmAt = 0;
+              if (pm2.hiding) {
+                // Hidden prey hold tight while a neighbour bolts.
+              } else if (!pm2.alerted && (pm2.data.behavior === 'flee-on-sight' || pm2.animation.kind === 'insect')) {
+                if (pm2.escapeProfile.seekCover) pm2.coverTarget = nearestPreyCoverTarget(pm2.mesh.position.x, pm2.mesh.position.z);
+                pm2.alerted = true; pm2.fleeBoost = 2.0; pm2.calm = null;
+              } else if (!pm2.alerted && pm2.data.behavior !== 'still') {
+                pm2.calm = { mode: 'freeze', left: 1.5 + Math.random() * 2, heading: Math.atan2(pm2.vz, pm2.vx), pace: 0, lift: 0 };
               }
+            }
+            if (preyReactsToApproach(pm2.data,pm2.animation.kind,pd3,preyDetectionRadius)) {
+              // Flushed from cover, prey run in the open rather than back to the same tree.
+              if (!pm2.alerted && pm2.escapeProfile.seekCover) {
+                pm2.coverTarget = pm2.hiding ? null : nearestPreyCoverTarget(pm2.mesh.position.x, pm2.mesh.position.z);
+              }
+              pm2.hiding = null;
+              if (!pm2.alerted) raisePreyAlarm(pm2);
+              pm2.alarmAt = 0; pm2.calm = null;
               pm2.alerted = true;
               pm2.fleeBoost = 2.0;
             }
@@ -29215,6 +29471,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               energyEventLog.push({ msg: 'Prey alert - glide silently near the target', t: motionNow, color: '#fca5a5' });
               evaluateMission();
               if(simPaused) break;
+            }
+            if (pm2.alerted && pm2.coverTarget && Math.hypot(pm2.coverTarget.x - pm2.mesh.position.x, pm2.coverTarget.z - pm2.mesh.position.z) <= PREY_COVER_REACHED_M) {
+              preyTakesCover(pm2, motionNow, Math.random);
+              energyEventLog.push({ msg: pm2.data.label + ' hid in cover - it holds still until flushed', t: motionNow, color: '#fca5a5' });
             }
             if (pm2.alerted) {
               var fleeAngle = Math.atan2(pdz, pdx);
@@ -29229,7 +29489,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                                          awayX * 0.65 + coverDx / coverDistance * 0.35);
                 }
               }
-              var jink = _rmFX ? 0 : Math.sin(motionNow * 0.006 + pm2.escapePhase) * pm2.escapeProfile.zigzag;
+              var jink = advancePreyJink(pm2, pm2.escapeProfile.zigzag, pm2.animation.kind, motionNow, dt, Math.random, _rmFX);
               var escapeAngle = fleeAngle + jink;
               var dashScale = pm2.escapeProfile.mode === 'freeze-dash'
                 ? (Math.sin(motionNow * 0.009 + pm2.escapePhase) > -0.2 ? 1 : 0.08)
@@ -29245,11 +29505,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 pm2.fleeBoost = 1;
                 pm2.coverTarget = null;
               }
-            } else if (pm2.data.behavior === 'wander') {
-              if (Math.random() < 1 - Math.exp(-1.2 * dt)) {
-                pm2.vx = (Math.random() - 0.5) * pm2.data.speedMps;
-                pm2.vz = (Math.random() - 0.5) * pm2.data.speedMps;
-              }
+              // Calmed prey slow to a stop and resume their routine instead of skating on.
+              if (!pm2.alerted) pm2.calm = null;
+            } else if (pm2.data.behavior !== 'still') {
+              holdPreyInCover(pm2, pd3, motionNow);
+              advanceCalmPrey(pm2, pm2.animation.kind, dt, Math.random, pm2.waryUntil > motionNow);
             }
             var preyPreviousY=pm2.mesh.position.y;
             pm2.mesh.position.x += pm2.vx * dt;
@@ -29270,8 +29530,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               pm2.mesh.position.z = -preyWorldEdgeHard;
               if (pm2.vz < 0) pm2.vz *= -0.65;
             }
+            // A calm animal at the edge of the hunting ground turns back toward the middle.
+            if (pm2.calm && !pm2.alerted && (Math.abs(pm2.mesh.position.x) >= preyWorldEdgeHard || Math.abs(pm2.mesh.position.z) >= preyWorldEdgeHard)) pm2.calm.heading = Math.atan2(-pm2.mesh.position.z, -pm2.mesh.position.x);
 
             var flightTarget = pm2.alerted ? Math.max(0, pm2.escapeProfile.climb) : 0;
+            if (pm2.alerted && pm2.climbScale) flightTarget *= pm2.climbScale;
+            else if (!pm2.alerted && pm2.calm && pm2.calm.lift && pm2.animation.kind === 'bird') flightTarget = pm2.calm.lift;
             pm2.flightHeight += (flightTarget - pm2.flightHeight) * dampingAlpha(4, dt);
             var depthTarget = pm2.alerted && pm2.animation.kind === 'fish' ? (mission.id === 'fishDive' ? -0.3 : -2.5) : 0;
             pm2.depthOffset += (depthTarget - pm2.depthOffset) * dampingAlpha(3, dt);
@@ -29345,7 +29609,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 if(pm2.animation.gait)pm2.animation.tail.rotation.z=pm2.animation.gait.tail;
                 else pm2.animation.tail.rotation.z = _rmFX ? 0 : Math.sin(motionPhase * 0.8) * (pm2.animation.kind==='bird'?0.06*preyPose.spread:0.22);
               }
-              if(pm2.animation.gait&&pm2.surfaceMode==='terrain')applyGroundPreyTerrain(pm2,dt,_rmFX);
+              if(pm2.animation.gait&&pm2.surfaceMode==='terrain'){
+                applyGroundPreyTerrain(pm2,dt,_rmFX);
+                applyPreySitUp(pm2.visual,advancePreySitUp(pm2.animation.gait,pm2.data.id,!!(pm2.calm&&pm2.calm.mode==='look'&&!pm2.alerted&&!pm2.hiding),dt,_rmFX),pm2.visual.rotation.y,pm2.animation.gait.size,pm2.groundClearance);
+              }
               if(pm2.animation.look)updateGroundPreyHead(pm2,dt,_rmFX);
               if(pm2.animation.birdLook)updateBirdPreyHead(pm2,dt,_rmFX);
               if(pm2.animation.sharedBird)applySharedWoodlandPreyPose(pm2,dt,_rmFX);
@@ -29512,7 +29779,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
           updateThiefOsprey(dt);
           updateHearingRings(pullUpKey);
-          if (kettleBirds.length) updateKettleBirds();
+          if (kettleBirds.length) updateKettleBirds(dt);
+          updateMobbingCrows(dt);
           updatePracticeTrail(frameStartX,frameStartY,frameStartZ);
           // Record the actual integrated step, including contact/edge constraints.
           // This is presentation-only: these values never feed flight or scoring.
@@ -29630,24 +29898,42 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           updateAirflowLines(now);
           updateWingtipVortices(now);
           // Decorative birds fade before recycling; reduced motion freezes this scenery.
+          // The flock's course bends slowly; each bird keeps its place in the group with a small weave.
+          var recycleFlock = false;
+          if (!_rmFX) {
+            flockState.turn = 0.05 * Math.sin(motionNow * 0.00017) + 0.03 * Math.sin(motionNow * 0.00041 + 1.3);
+            flockState.heading += flockState.turn * dt;
+            flockState.x += Math.sin(flockState.heading) * 5.5 * dt;
+            flockState.z += Math.cos(flockState.heading) * 5.5 * dt;
+            if (Math.hypot(flockState.x - raptor.x, flockState.z - raptor.z) > 500) {
+              var newTheta = sceneryRandom() * Math.PI * 2;
+              var newRad = 250 + sceneryRandom() * 200;
+              flockState.x = raptor.x + Math.cos(newTheta) * newRad;
+              flockState.z = raptor.z + Math.sin(newTheta) * newRad;
+              flockState.heading = sceneryRandom() * Math.PI * 2;
+              recycleFlock = true;
+            }
+          }
           for (var fbi = 0; fbi < flockBirds.length; fbi++) {
             var fbird = flockBirds[fbi];
             if (_rmFX) continue;
-            fbird.sprite.position.x += Math.sin(fbird.heading) * fbird.speed * dt;
-            fbird.sprite.position.z += Math.cos(fbird.heading) * fbird.speed * dt;
-            var fbdx = fbird.sprite.position.x - raptor.x;
-            var fbdz = fbird.sprite.position.z - raptor.z;
-            var flockDistance = Math.hypot(fbdx, fbdz);
-            if (flockDistance > 500) {
-              var newTheta = sceneryRandom() * Math.PI * 2;
-              var newRad = 250 + sceneryRandom() * 200;
-              fbird.sprite.position.x = raptor.x + Math.cos(newTheta) * newRad;
-              fbird.sprite.position.z = raptor.z + Math.sin(newTheta) * newRad;
-              fbird.heading = sceneryRandom() * Math.PI * 2;
+            if (recycleFlock) {
+              fbird.sprite.position.x = flockState.x + fbird.offsetX;
+              fbird.sprite.position.z = flockState.z + fbird.offsetZ;
+              fbird.heading = flockState.heading;
               fbird.fade = 0;
               fbird.sprite.material.opacity = 0;
               continue;
             }
+            var flockWeave = Math.sin(motionNow * 0.0011 + fbird.weave) * 4;
+            var flockSlotX = flockState.x + fbird.offsetX + Math.cos(flockState.heading) * flockWeave;
+            var flockSlotZ = flockState.z + fbird.offsetZ - Math.sin(flockState.heading) * flockWeave;
+            fbird.sprite.position.x += (flockSlotX - fbird.sprite.position.x) * dampingAlpha(0.8, dt);
+            fbird.sprite.position.z += (flockSlotZ - fbird.sprite.position.z) * dampingAlpha(0.8, dt);
+            fbird.heading = flockState.heading;
+            var fbdx = fbird.sprite.position.x - raptor.x;
+            var fbdz = fbird.sprite.position.z - raptor.z;
+            var flockDistance = Math.hypot(fbdx, fbdz);
             fbird.fade += (1 - fbird.fade) * dampingAlpha(2, dt);
             var flockEdgeFade = Math.max(0, Math.min(1, (500 - flockDistance) / 140));
             flockEdgeFade = flockEdgeFade * flockEdgeFade * (3 - 2 * flockEdgeFade);
@@ -29788,8 +30074,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Maintain spawn count
           if (mission.id !== 'flightTrail' && mission.id !== 'windHover' && mission.id !== 'fishThief' && preyMeshes.length < (mission.id === 'crossDesert' ? 3 : mission.id === 'fishDive' ? 6 : 10) && motionNow - lastSpawn > 2500) {
             lastSpawn = motionNow;
-            var fresh = spawnPrey();
-            if (fresh) preyMeshes.push(fresh);
+            spawnPreyGroup().forEach(function(fresh) { preyMeshes.push(fresh); });
           }
 
           // Resolve feedback after prey move/spawn/despawn so markers, range and gaze
@@ -35430,7 +35715,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var phaseText = phase === 0 ? active.description : phase === 1 ? active.physics : active.kill;
         var prompts = [__alloT('stem.raptorhunt.hunt_question_search', 'What information could reveal food before an approach begins?'), __alloT('stem.raptorhunt.hunt_question_approach', 'How do body shape and the surrounding habitat help or constrain this route?'), __alloT('stem.raptorhunt.hunt_question_interaction', 'What could interrupt this interaction? The route does not guarantee a meal.')];
         function setPhase(next) { setRH(function(state) { var choices = Object.assign({}, state.huntingPhases || {}); choices[index] = next; return Object.assign({}, state, { huntingPhases: choices }); }); }
-        function bird(x, y, partner) { return h('g', { transform: 'translate(' + x + ' ' + y + ')', 'data-hunting-actor': partner ? 'partner' : 'bird' }, h('circle', { r: 25, fill: partner ? '#314655' : '#dce5c1', stroke: partner ? '#adcbd1' : '#f4db9c', strokeWidth: 2 }), h('path', { d: 'M-18 -8L-4 -3 0 4 4 -3 18 -8 9 5 3 8 0 16 -3 8 -9 5Z', fill: partner ? '#d1e4dc' : '#2e5146' })); }
+        function bird(x, y, partner) { return h('g', { key: (partner ? 'partner-' : 'bird-') + index, className: 'rh-hunt-actor', style: { transform: 'translate(' + x + 'px, ' + y + 'px)' }, transform: 'translate(' + x + ' ' + y + ')', 'data-hunting-actor': partner ? 'partner' : 'bird' }, h('circle', { r: 25, fill: partner ? '#314655' : '#dce5c1', stroke: partner ? '#adcbd1' : '#f4db9c', strokeWidth: 2 }), h('path', { d: 'M-18 -8L-4 -3 0 4 4 -3 18 -8 9 5 3 8 0 16 -3 8 -9 5Z', fill: partner ? '#d1e4dc' : '#2e5146' })); }
         return h('section', { className: 'rh-quant-explorer rh-hunt-workbench', 'data-raptor-hunting-workbench': 'true', 'data-hunting-strategy': index, 'data-hunting-phase': phase, 'aria-labelledby': 'rh-hunt-title' },
           h('div', { className: 'rh-quant-heading' }, h('span', { className: 'rh-quant-kicker' }, __alloT('stem.raptorhunt.hunt_kicker', 'STRATEGY FIELDBOARD / READ THE SEQUENCE')), h('h3', { id: 'rh-hunt-title' }, __alloT('stem.raptorhunt.hunt_title', 'Different routes to a meal.')), h('p', null, __alloT('stem.raptorhunt.hunt_intro', 'Step through a hunting or foraging strategy. Connect the route with the animal’s senses, body, food, and surroundings.'))),
           h('div', { className: 'rh-investigation-select' }, h('label', { htmlFor: 'rh-hunt-strategy' }, __alloT('stem.raptorhunt.hunt_choose', 'Choose a hunting or foraging strategy')), h('select', { id: 'rh-hunt-strategy', value: index, onChange: function(event) { setRH({ huntStrategyIdx: Number(event.target.value) }); } }, HUNTING_STRATEGIES.strategies.map(function(item, i) { return h('option', { key: i, value: i }, item.name); }))),

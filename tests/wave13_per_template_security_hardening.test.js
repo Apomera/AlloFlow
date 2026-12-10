@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const ROOT = process.cwd();
-const STRICT_CSP_RE = /default-src \\?'none\\?'; style-src \\?'unsafe-inline\\?'; base-uri \\?'none\\?'; form-action \\?'none\\?';/;
+const STRICT_CSP_RE = /default-src \\?'none\\?'; style-src \\?'unsafe-inline\\?'; (?:object-src \\?'none\\?'; )?base-uri \\?'none\\?'; form-action \\?'none\\?';/;
 
 describe('Wave 13: Per-template CSP, no-referrer, and opener-isolation security hardening', () => {
   it('hardens every HTML export template in teacher_source.jsx and teacher_module.js with strict CSP and no-referrer', () => {
@@ -39,7 +39,10 @@ describe('Wave 13: Per-template CSP, no-referrer, and opener-isolation security 
 
     const studyIdx = built.indexOf('function _notebookStudyPacketHtml');
     expect(studyIdx).toBeGreaterThan(-1);
-    const studySlice = built.slice(studyIdx, studyIdx + 3000);
+    // The packet builder grew (07ab565373); slice to the next top-level function so its CSP stays in scope.
+    const studyEnd = built.indexOf('\nfunction ', studyIdx + 10);
+    expect(studyEnd).toBeGreaterThan(studyIdx);
+    const studySlice = built.slice(studyIdx, studyEnd);
     expect(studySlice).toMatch(STRICT_CSP_RE);
     expect(studySlice).toContain('no-referrer');
 

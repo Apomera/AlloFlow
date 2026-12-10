@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { expect } from 'vitest';
 import { loadAlloModule } from '../setup.js';
 import { React, ReactDOMClient, act } from './games_live_harness.js';
+import { isPresentCopy } from './build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const { glossaryMediaProps } = require('./glossary_media_fixture.cjs');
@@ -35,6 +36,13 @@ export function resource(kind, marker = 'root') {
   return item;
 }
 
+const PROVENANCE_MODULES = {
+  canonical: process.env.ALLO_PROVENANCE_CANONICAL_MODULE || 'view_glossary_module.js',
+  packaged: process.env.ALLO_PROVENANCE_PACKAGED_MODULE || 'desktop/app-build/view_glossary_module.js',
+};
+// The packaged lane reads the git-ignored app-build mirror: run it whenever that mirror is built.
+export const provenanceLanes = Object.keys(PROVENANCE_MODULES).filter((lane) => lane === 'canonical' || isPresentCopy(PROVENANCE_MODULES[lane]));
+
 export function loadRealSerializationAndViews() {
   window.React = React;
   for (const name of ['instructional_context_module.js', 'text_pipeline_helpers_module.js', 'allo_data_module.js',
@@ -45,11 +53,8 @@ export function loadRealSerializationAndViews() {
   expect(typeof window.stripUndefined).toBe('function');
   expect(typeof window.AlloModules.GenDispatcher.hasMinimumContent).toBe('function');
   const views = {};
-  const paths = {
-    canonical: process.env.ALLO_PROVENANCE_CANONICAL_MODULE || 'view_glossary_module.js',
-    packaged: process.env.ALLO_PROVENANCE_PACKAGED_MODULE || 'desktop/app-build/view_glossary_module.js',
-  };
-  for (const [lane, file] of Object.entries(paths)) {
+  for (const lane of provenanceLanes) {
+    const file = PROVENANCE_MODULES[lane];
     delete window.AlloModules.GlossaryView;
     delete window.AlloModules.ViewGlossaryModule;
     new Function(readFileSync(resolve(file), 'utf8'))();

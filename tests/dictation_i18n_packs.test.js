@@ -1,5 +1,5 @@
 // Wave 3 + Wave 4 + Wave 5 localization contract for Dictation Studio & Read-Along
-// Handoff strings across ALL 63/63 repo lang/*.js packs (63 × 77 = 4,851 entries).
+// Handoff strings across ALL 63/63 repo lang/*.js packs (63 packs x every Wave key).
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -24,11 +24,10 @@ const REGIONAL_PAIRS = [
   ['portuguese_portugal', 'portuguese_brazil'],
 ];
 
-const MIRROR_DIRS = [
-  'desktop/web-app/public',
-  'desktop/web-app/build',
-  'desktop/app-build',
-];
+// public is tracked and must always mirror lang/; build and app-build are
+// git-ignored (.gitignore), so CI checkouts never have them: check when present.
+const TRACKED_MIRROR_DIRS = ['desktop/web-app/public'];
+const LOCAL_BUILD_MIRROR_DIRS = ['desktop/web-app/build', 'desktop/app-build'];
 
 const WAVE_KEY_PATTERNS = [
   /^dictation\./,
@@ -67,6 +66,14 @@ const waveKeys = [...englishFlat.keys()].filter(
   (id) => typeof englishFlat.get(id) === 'string' && WAVE_KEY_PATTERNS.some((re) => re.test(id))
 );
 
+// The dictation.* keys the app actually asks for, read from the product source
+// (AlloFlowANTI.txt plus the root *_module.js files it loads).
+const referencedDictationKeys = new Set();
+for (const name of ['AlloFlowANTI.txt', ...readdirSync(ROOT).filter((n) => n.endsWith('_module.js'))]) {
+  const text = readFileSync(resolve(ROOT, name), 'utf8');
+  for (const m of text.matchAll(/['"`](dictation\.[A-Za-z0-9_]+)['"`]/g)) referencedDictationKeys.add(m[1]);
+}
+
 const loadedPacks = new Map();
 function getPackFlat(slug) {
   if (!loadedPacks.has(slug)) {
@@ -77,12 +84,14 @@ function getPackFlat(slug) {
 }
 
 describe('63-Language Dictation Studio & Read-Along Handoff i18n parity', () => {
-  it('discovers all 63 lang/*.js packs and extracts the full 77-key English set (4,851 entries)', () => {
+  it('discovers all 63 lang/*.js packs and extracts the full English set (every dictation.* key the app uses)', () => {
     const dictationKeys = waveKeys.filter((k) => k.startsWith('dictation.'));
-    expect(dictationKeys).toHaveLength(61);
-    expect(waveKeys).toHaveLength(77);
+    // Derived from source, not a pinned count (61 went stale when 0a7ad5f051
+    // added dictation.browser_speech_service + dictation.unavailable).
+    expect(referencedDictationKeys.size).toBeGreaterThan(0);
+    expect([...dictationKeys].sort()).toEqual([...referencedDictationKeys].sort());
+    expect(waveKeys.length - dictationKeys.length).toBe(16);
     expect(ALL_PACKS).toHaveLength(63);
-    expect(ALL_PACKS.length * waveKeys.length).toBe(4851);
     for (const key of waveKeys) {
       expect(typeof englishFlat.get(key), key).toBe('string');
       expect(englishFlat.get(key).trim().length, key).toBeGreaterThan(0);
@@ -154,15 +163,19 @@ describe('63-Language Dictation Studio & Read-Along Handoff i18n parity', () => 
     (slug) => {
       const rel = `lang/${slug}.js`;
       const rootHash = sha256File(resolve(ROOT, rel));
+      const mirrorDirs = [
+        ...TRACKED_MIRROR_DIRS,
+        ...LOCAL_BUILD_MIRROR_DIRS.filter((dir) => existsSync(resolve(ROOT, dir))),
+      ];
       let checkedMirrors = 0;
-      for (const dir of MIRROR_DIRS) {
+      for (const dir of mirrorDirs) {
         const dest = resolve(ROOT, dir, rel);
         expect(existsSync(resolve(ROOT, dir)), `missing mirror root ${dir}`).toBe(true);
         expect(existsSync(dest), `missing mirror ${dir}/${rel}`).toBe(true);
         expect(sha256File(dest), `mirror drift in ${dir}/${rel}`).toBe(rootHash);
         checkedMirrors++;
       }
-      expect(checkedMirrors).toBe(MIRROR_DIRS.length);
+      expect(checkedMirrors).toBe(mirrorDirs.length);
     }
   );
 });

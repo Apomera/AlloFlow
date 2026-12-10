@@ -2,7 +2,7 @@
 // family features (domain, range, intervals, extrema, ends, asymptotes), window features,
 // worked examples and the export helpers. Every expectation is worked out by hand.
 import fs from 'node:fs';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const GC = 'stem_lab/stem_tool_graphcalc.js';
 const START = '  // == alloGraphAccess core v2 (keep byte-identical in graphcalc + funcgrapher) ==';
@@ -227,14 +227,26 @@ describe('teacher export helpers', () => {
   });
   it('prints through a new window with the content escaped, and reports a blocked pop-up', () => {
     let written = '';
-    const fake = { document: { open() {}, write(s) { written += s; }, close() {} } };
+    let printed = 0;
+    const fake = { opener: window, document: { open() {}, write(s) { written += s; }, close() {} }, focus() {}, print() { printed++; } };
     const orig = window.open;
     window.open = () => fake;
-    expect(GA.printReport('Report <1>', [['Score', '<b>5</b>']], 'x < y')).toBe(true);
-    expect(written).toContain('<title>Report &lt;1&gt;</title>');
-    expect(written).toContain('<td>&lt;b&gt;5&lt;/b&gt;</td>');
-    expect(written).toContain('<pre>x &lt; y</pre>');
-    expect(written).toContain('window.print()');
+    vi.useFakeTimers();
+    try {
+      expect(GA.printReport('Report <1>', [['Score', '<b>5</b>']], 'x < y')).toBe(true);
+      expect(written).toContain('<title>Report &lt;1&gt;</title>');
+      expect(written).toContain('<td>&lt;b&gt;5&lt;/b&gt;</td>');
+      expect(written).toContain('<pre>x &lt; y</pre>');
+      // 674ad195a5: the page is script-free under a default-src 'none' CSP; the opener calls print() after 250 ms.
+      expect(written).not.toMatch(/<script\b/i);
+      expect(written).toContain("default-src 'none'");
+      expect(fake.opener).toBeNull();
+      expect(printed).toBe(0);
+      vi.advanceTimersByTime(250);
+      expect(printed).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
     window.open = () => null;
     expect(GA.printReport('R', [])).toBe(false);
     window.open = orig;

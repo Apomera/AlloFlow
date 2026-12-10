@@ -29,7 +29,7 @@ describe('student-facing accessibility contracts', () => {
     expect(src).toContain('role="progressbar"');
     expect(src).toContain('aria-valuenow={boundedPoints}');
     expect(src).toContain('role="status" aria-live="polite"');
-    expect(src).toContain("aria-label={t('student.save_drive')}");
+    expect(src).toContain("aria-label={tr('student.save_drive', 'Save to device')}"); // 4486e116ec: tr() with English fallback
     expect(src).toContain('focus-visible:ring-2');
     expect(src).toContain('getStudentSaveThemeStyles');
     expect(src).toContain('window.AlloThemeContext');
@@ -45,9 +45,10 @@ describe('student-facing accessibility contracts', () => {
     expect(src).toContain('role="log"');
     expect(src).toContain('aria-relevant="additions text"');
     expect(src).toContain('aria-pressed={socraticAutoRead}');
-    expect(src).toContain('aria-pressed={socraticAutoSend}');
+    expect(src).toContain('aria-pressed={socraticAutoSend && canDictate}'); // 1f75aef80a: auto-send is only on while dictation is possible
     expect(src).toContain('aria-pressed={isSocraticDictating}');
-    expect(src).toContain('<form className={`p-3 ${_inputArea} flex gap-2 shrink-0`} onSubmit={handleSubmitForm}>');
+    // 39ac6da297: the input form hides itself when Socratic AI is unavailable.
+    expect(src).toContain("<form hidden={!socraticAiAvailable} className={`p-3 ${_inputArea} ${socraticAiAvailable ? 'flex' : 'hidden'} gap-2 shrink-0`} onSubmit={handleSubmitForm}>");
     expect(src).toContain('aria-controls={logId}');
     expect(src).toContain('const _header = chatStyles.header');
     expect(src).toContain('const _button = chatStyles.button');

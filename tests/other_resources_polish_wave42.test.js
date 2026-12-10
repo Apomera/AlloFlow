@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import axe from 'axe-core';
 import { React } from './helpers/sel_tool_harness.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const { createRoot } = require(resolve(process.cwd(), 'desktop/web-app/node_modules/react-dom/client'));
@@ -18,7 +19,7 @@ function readRepoFile(relPath) {
 
 function assertMirrorsMatch(relPath) {
   const src = readRepoFile(relPath);
-  for (const prefix of ['desktop/web-app/public/', 'desktop/web-app/build/', 'desktop/app-build/']) {
+  for (const prefix of presentCopies(['desktop/web-app/public/', 'desktop/web-app/build/', 'desktop/app-build/'])) {
     expect(readRepoFile(prefix + relPath), prefix + relPath).toBe(src);
   }
   return src;
@@ -41,6 +42,19 @@ async function runAxe(container) {
     },
   });
   expect(result.violations, JSON.stringify(result.violations, null, 2)).toEqual([]);
+}
+
+// Manual tab activation (12-09): arrow keys belong to the SEL shell (focus only,
+// see sel_tablist_arrow_keys); the tool must not select on an arrow. Enter/Space
+// on the focused tab button is a native click, which selects.
+async function arrowThenSelect(host, fromSel, key, toSel) {
+  const from = host.querySelector(fromSel);
+  const before = from.getAttribute('aria-selected');
+  await React.act(async () => { from.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); });
+  expect(host.querySelector(fromSel).getAttribute('aria-selected'), key + ' selected a tab by itself').toBe(before);
+  const to = host.querySelector(toSel);
+  to.focus();
+  await React.act(async () => { to.click(); });
 }
 
 function mountHost(Component, props = {}) {
@@ -372,11 +386,8 @@ describe('Other resources polish wave 42 (SEL Hub Quartet: Ecomap, Genogram, Gri
 
     await runAxe(host);
 
-    // End jumps Check-In -> Badges; verify semantic progressbar with aria-valuetext
-    await React.act(async () => {
-      checkinTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
-      await new Promise((r) => setTimeout(r, 15));
-    });
+    // End (focus, via the SEL shell) then Enter/Space: Check-In -> Badges; verify semantic progressbar with aria-valuetext
+    await arrowThenSelect(host, '#journal-tab-checkin', 'End', '#journal-tab-badges');
     expect(host.querySelector('#journal-tab-badges').getAttribute('aria-selected')).toBe('true');
     expect(document.activeElement).toBe(host.querySelector('#journal-tab-badges'));
     const badgeBar = host.querySelector('[role="progressbar"][aria-label="Badges earned progress"]');
@@ -385,11 +396,8 @@ describe('Other resources polish wave 42 (SEL Hub Quartet: Ecomap, Genogram, Gri
 
     await runAxe(host);
 
-    // ArrowLeft moves Badges -> Insights; verify Emotion vocabulary progressbar
-    await React.act(async () => {
-      host.querySelector('#journal-tab-badges').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
-      await new Promise((r) => setTimeout(r, 15));
-    });
+    // ArrowLeft then Enter/Space: Badges -> Insights; verify Emotion vocabulary progressbar
+    await arrowThenSelect(host, '#journal-tab-badges', 'ArrowLeft', '#journal-tab-insights');
     expect(host.querySelector('#journal-tab-insights').getAttribute('aria-selected')).toBe('true');
     const vocabBar = host.querySelector('[role="progressbar"][aria-label="Emotion vocabulary badge progress"]');
     expect(vocabBar).toBeTruthy();

@@ -324,15 +324,17 @@ describe('Persona runtime deep-dive fixes', () => {
     expect(hostHandlersSource).toContain('selectedCharacter: prev.selectedCharacter?.name === currentPersona.name');
     expect(hostHandlersSource).toContain('{ ...prev.selectedCharacter, ...nextPersona }');
     expect(hostHandlersSource).toContain('character?.name === currentPersona.name');
-    const candidateStart = workspaceSource.indexOf('<ErrorBoundary');
+    // 4486e116ec: the workspace wraps itself in a local Boundary alias, reads personaState through
+    // safeMode / selectedPanelList and strings through safeT; the same guards remain.
+    const candidateStart = workspaceSource.indexOf('<Boundary fallbackMessage');
     const candidateEnd = workspaceSource.indexOf('{isTeacherMode && personaTeacherEditor && (', candidateStart);
     const candidateScreen = workspaceSource.slice(candidateStart, candidateEnd);
     expect(candidateScreen).toContain('aria-busy={isProcessing || isGeneratingPersona}');
     expect(candidateScreen).toContain('disabled={isProcessing || isGeneratingPersona}');
     expect(candidateScreen).toContain('if (isProcessing || isGeneratingPersona) return;');
-    expect(candidateScreen).toContain("aria-pressed={personaState.mode === 'panel' ? isSelectedInPanel : undefined}");
+    expect(candidateScreen).toContain("aria-pressed={safeMode === 'panel' ? isSelectedInPanel : undefined}");
     expect(candidateScreen).toContain('motion-reduce:animate-none');
-    expect(candidateScreen).toContain('personaState.selectedCharacters.length !== 2 || isProcessing || isGeneratingPersona');
+    expect(candidateScreen).toContain('selectedPanelList.length !== 2 || isProcessing || isGeneratingPersona');
   });
 
   it('normalizes retention and validates teacher-edit voice and quest difficulty', () => {
@@ -342,7 +344,7 @@ describe('Persona runtime deep-dive fixes', () => {
     expect(hostHandlersSource).toContain('const voiceOptions = getPersonaVoiceOptions()');
     expect(hostHandlersSource).toContain('voiceOptions.find(voice => voice.toLowerCase() === requestedVoice)');
     expect(hostHandlersSource).toContain("|| String(currentPersona.voice || '').trim().slice(0, 100)");
-    expect(workspaceSource).toContain('<option value={personaTeacherEditor.voice}>');
+    expect(workspaceSource).toContain("<option value={personaTeacherEditor.voice || ''}>");
     expect(hostHandlersSource).toContain("persona?.guardrailsSource === 'teacher'");
     expect(hostHandlersSource).toContain("guardrailsSource: 'teacher'");
     expect(hostHandlersSource).toContain('Math.max(0, Math.min(100, Math.round(parsedDifficulty)))');
@@ -372,9 +374,10 @@ describe('Persona runtime deep-dive fixes', () => {
     expect(workspaceSource).toContain('const groundingMetadata = sourceBinding?.groundingMetadata');
     expect(workspaceSource).toContain('?? generatedContent?.config?.groundingMetadata');
     expect(workspaceSource).toContain("const sourceExcerpt = String(sourceBinding?.excerpt || '').trim().slice(0, 800)");
-    expect(workspaceSource).toContain('grounding.links.length + grounding.queries.length + (sourceBinding ? 1 : 0)');
-    expect(workspaceSource).toContain("t('persona.source_fingerprint')");
-    expect(workspaceSource).toContain("t('persona.bound_source_excerpt')");
+    // 4486e116ec: the counts come from the already-bounded safeLinks / safeQueries lists.
+    expect(workspaceSource).toContain('safeLinks.length + safeQueries.length + (sourceBinding ? 1 : 0)');
+    expect(workspaceSource).toContain("safeT('persona.source_fingerprint')");
+    expect(workspaceSource).toContain("safeT('persona.bound_source_excerpt')");
     expect(uiStringsSource).toContain('"source_fingerprint": "Source fingerprint"');
     expect(uiStringsSource).toContain('"bound_source_excerpt": "Bound lesson source excerpt"');
     expect(appSource).toContain("typeof rawUrl === 'string' && /^https?:\\/\\//i.test(rawUrl.trim())");

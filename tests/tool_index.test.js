@@ -82,7 +82,8 @@ describe('lesson-plan agent catalog is enriched AND bounded', () => {
 
   it('degrades to the old registry rather than sending nothing', () => {
     expect(promptsMod).toContain('if (!idx || !idx.length)');
-    expect(promptsMod).toMatch(/subjects: t\.subjects/); // legacy fallback retained
+    // legacy fallback retained; 3886848bbf bounds and cleans each subject list
+    expect(promptsMod).toMatch(/subjects: Array\.isArray\(t\.subjects\) \? t\.subjects\.slice\(0, \d+\)/);
   });
 
   it('the fallback reads the registry LIVE, not the load-time snapshot', () => {

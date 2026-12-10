@@ -165,6 +165,11 @@ if (aiById.size) {
   out.push('                    var section = document.querySelector(".tool-directory-section");');
   out.push('                    if (!select || !section) return;');
   out.push('                    var count = section.querySelector(".tool-directory-count");');
+  // The filtered count is announced to screen readers. The published page gained this by hand; keep it here so a regenerate does not drop it.
+  out.push('                    if (count) {');
+  out.push('                        count.setAttribute("role", "status");');
+  out.push('                        count.setAttribute("aria-live", "polite");');
+  out.push('                    }');
   out.push('                    var allText = count ? count.textContent : "";');
   out.push('                    var rows = section.querySelectorAll(".tool-directory-list li");');
   out.push('                    function apply() {');

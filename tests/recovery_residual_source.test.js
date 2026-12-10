@@ -78,7 +78,11 @@ describe('anti-drift: Recovery wiring + the re-tag-failure desync guard', () => 
   });
   it('on re-tag failure it drops the stale cached bytes + flags validation stale (no display↔export divergence)', () => {
     const failedRetagStart = src.indexOf("warnLog('[TierB] re-tag failed:");
-    const failedRetag = src.slice(failedRetagStart, src.indexOf("addToast(`Restored", failedRetagStart) + 400);
+    // 0a7ad5f051 moved the failure toast text into __t("pdf_audit.ui.restored_inline_but_re_tagging_the", ...).
+    const failedRetagEnd = src.indexOf('pdf_audit.ui.restored_inline_but_re_tagging_the', failedRetagStart);
+    expect(failedRetagStart).toBeGreaterThan(-1);
+    expect(failedRetagEnd).toBeGreaterThan(failedRetagStart);
+    const failedRetag = src.slice(failedRetagStart, failedRetagEnd + 400);
     expect(failedRetag).toMatch(/_selectTaggedArtifact\(null\)/);
     expect(failedRetag).toMatch(/setLastTaggedValidation\(null\);\s*\n\s*setVeraPdfResult\(null\);/);
   });

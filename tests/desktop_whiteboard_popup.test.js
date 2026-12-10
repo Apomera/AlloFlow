@@ -49,7 +49,13 @@ describe('desktop Whiteboard child window', () => {
     expect(handler).toContain("action: 'allow'");
     for (const pref of ['contextIsolation: true', 'nodeIntegration: false', 'sandbox: true', 'nodeIntegrationInSubFrames: false', 'webSecurity: true', 'devTools: false']) expect(handler).toContain(pref);
     expect(handler).not.toContain('preload');
-    const child = electron.slice(electron.indexOf('if (isAllowedWhiteboardPage(details && details.url)) {'), electron.indexOf('if (!isAllowedAlloSheetPopup(details && details.url)) return;'));
+    // 4e4a4bf41b turned the AlloSheet guard into a positive branch; the Whiteboard branch returns before it.
+    const childStart = electron.indexOf('if (isAllowedWhiteboardPage(details && details.url)) {');
+    const childEnd = electron.indexOf('if (isAllowedAlloSheetPopup(details && details.url)) {', childStart);
+    expect(childStart).toBeGreaterThan(-1);
+    expect(childEnd).toBeGreaterThan(childStart);
+    const child = electron.slice(childStart, childEnd);
+    expect(child).toMatch(/return;\s*\}\s*$/);
     expect(child).toContain("return { action: 'deny' };");
     expect(child).toContain('if (isAllowedWhiteboardPage(url)) return;');
     expect(child).toContain('event.preventDefault();');

@@ -16,6 +16,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 const read = (rel) => readFileSync(path.join(ROOT, rel), 'utf8');
@@ -459,7 +460,7 @@ describe('Wave 161 Workstream C — DOCX OOXML/Check/RTL, Analytics, Word Practi
       'packets-qr.css',
       'packets-results.css',
     ];
-    const roots = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const roots = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const f of files) {
       const expected = sha256(f);
       for (const r of roots) {

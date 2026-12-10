@@ -11,6 +11,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 const read = (rel) => readFileSync(path.join(ROOT, rel), 'utf8');
@@ -530,7 +531,7 @@ describe('Wave 158 — Workstream D: Mirror SHA-256 Parity, Site Plans & Starter
       'packets_docx.js', 'packets-print-cards.js', 'packets_voice_engine.js',
       'packets-compile.js', 'packets-make.js', 'packets-sel.js', 'packets-math-practice.js',
     ];
-    const roots = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const roots = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     expect(deliverables.length).toBe(23);
     for (const file of deliverables) {
       const h = sha256(file);

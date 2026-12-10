@@ -107,7 +107,7 @@ describe('directions improvements', () => {
   const props=prepare({history:resources.slice(0,1)}).viewProps;
   const result=dom(renderToStaticMarkup(React.createElement(View,{...props,showQuestMap:true})));
   const svg=result.querySelector('svg');const width=Number(svg.getAttribute('viewBox').split(' ')[2]);
-  const nodes=[...svg.querySelectorAll('rect[y="140"]')];
+  const nodes=[...svg.querySelectorAll('rect[data-quest-goal-pill]')]; // pills moved off y=140 (87e4562163); tagged in 07ab565373
   expect(nodes).toHaveLength(25);
   for(const node of nodes) expect(Number(node.getAttribute('x'))+Number(node.getAttribute('width'))).toBeLessThan(width);
  });

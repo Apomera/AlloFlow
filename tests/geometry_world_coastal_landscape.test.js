@@ -13,7 +13,7 @@ beforeAll(() => {
   new Function('exports', 'module', readFileSync('vendor/three-r128/three.min.js', 'utf8'))(exports, { exports });
   THREE = exports;
   const start = source.indexOf('        (function initLandscape() {');
-  const end = source.indexOf('        // Soft rim light', start);
+  const end = source.indexOf('        // Soft cool sky rim light', start);
   if (start < 0 || end < 0) throw Error('Missing production landscape lifecycle');
   initialize = new Function('engine', 'THREE', 'geometryWorldSrgbColor', source.slice(start, end));
 });

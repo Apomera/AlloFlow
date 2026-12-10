@@ -30,7 +30,8 @@ describe('Visual Supports resource polish', () => {
   });
 
   it('reports unsupported uploads and export outcomes', () => {
-    expect(panel).toContain('Choose an image file (PNG, JPEG, GIF, or WebP).');
+    // 1f75aef80a added AVIF and a translatable key.
+    expect(panel).toContain("t?.('alerts.image_file_required') || 'Choose an image file (PNG, JPEG, GIF, WebP, or AVIF).'");
     expect(panel).toContain("const [exportStatus, setExportStatus] = React.useState('');");
     expect(panel).toContain('could not be exported. The image host may block canvas export.');
   });

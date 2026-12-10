@@ -934,7 +934,7 @@ window.StemLab = window.StemLab || {
               var sv = String(item.severity || item.level || item.category || item.type || '').toLowerCase();
               return item.triggered === true || item.blocked === true || item.flagged === true || item.safe === false ||
                 item.unsafe === true || item.crisis === true || item.isCrisis === true ||
-                item.hasCrisis === true || item.action === 'block' || Number(item.tier) >= 3 || /(critical|high|crisis|self[_-]?harm|suicid)/.test(sv) ||
+                item.hasCrisis === true || item.action === 'block' || Number(item.tier) >= 3 || /(critical|crisis|self[_-]?harm|suicid)/.test(sv) ||
                 (Array.isArray(item.flags) && item.flags.some(isSafetyHit));
             }
             return false;

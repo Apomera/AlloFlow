@@ -65,7 +65,8 @@ describe('Source view check failures', () => {
     const result = await dispatcher.handleGenerate('analysis', null, false, source, { stayOnView: true, inlineFailure: true }, false, deps);
     expect(result.failureMessage).toMatch(/Error generating content/);
     expect(deps.setError.mock.calls.filter(([value]) => value)).toEqual([]);
-    expect(deps.addToast).toHaveBeenCalledWith(result.failureMessage, 'error');
+    // 4486e116ec: a third toast-options argument (an AI-settings action only for auth/quota failures).
+    expect(deps.addToast).toHaveBeenCalledWith(result.failureMessage, 'error', null);
   });
   it('keeps the error screen for every other caller', async () => {
     const deps = broken();
@@ -236,7 +237,7 @@ describe('Analyze Source: Depth of Knowledge estimate and targets', () => {
     expect(result).toBeUndefined();
     expect(deps.setHistory).not.toHaveBeenCalled();
     expect(deps.callGemini).toHaveBeenCalledTimes(2);
-    expect(deps.addToast).toHaveBeenCalledWith(expect.stringMatching(/retry/i), 'error');
+    expect(deps.addToast).toHaveBeenCalledWith(expect.stringMatching(/retry/i), 'error', null);
   });
   it.each(['analysisNeedsRecheck', 'analysisIncomplete'])('rechecks a report marked %s in place and leaves a later edit untouched', async flag => {
     const handler = recheckHandler();

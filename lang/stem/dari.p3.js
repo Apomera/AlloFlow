@@ -11626,7 +11626,6 @@
       "ships_sunk": "کشتی‌های غرق‌شده",
       "naval_coordinates_work_the_same_way_as": "مختصات دریایی مثل مختصات ریاضی کار می‌کنند. حرف + عدد = یک نقطه روی شبکه.",
       "portland_me": "پورتلند، ME",
-      "aaron_is_here": "آرون اینجاست!",
       "new_york_ny": "نیویورک، NY",
       "london_uk": "لندن، بریتانیا",
       "cairo_egypt": "قاهره، مصر",

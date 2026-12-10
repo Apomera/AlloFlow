@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -129,7 +130,7 @@ describe('Wave 16 — Deferred Track 1 Files & Track 2 Companion Apps / Music St
         expect(rootSrc, `${rel} missing @media print`).toContain('@media print');
         expect(rootSrc, `${rel} missing color-scheme: light`).toContain('color-scheme: light');
       }
-      for (const prefix of ['desktop/web-app/public/', 'desktop/web-app/build/', 'desktop/app-build/']) {
+      for (const prefix of presentCopies(['desktop/web-app/public/', 'desktop/web-app/build/', 'desktop/app-build/'])) {
         const mirrorPath = path.join(ROOT, prefix + rel);
         expect(fs.existsSync(mirrorPath), `missing mirror ${prefix + rel}`).toBe(true);
         expect(fs.readFileSync(mirrorPath, 'utf8'), `mirror drift on ${prefix + rel}`).toBe(rootSrc);

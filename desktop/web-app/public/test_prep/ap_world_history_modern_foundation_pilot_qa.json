@@ -334,7 +334,7 @@
     "brokenPunctCount": 0
   },
   "inputs": {
-    "packSha256": "1a9e5f53c17e10c10bf6fdbdb5623ddad9fb1320b9216895a070b255137a0102",
+    "packSha256": "f00b6eb85d297140623a74ae1166fc22318fbc74cf7350285fe7a53ef24cd2df",
     "learningLibrarySha256": "958ed46cd0d41a7d2a489511545db71427660e3c89f32baef984d38e84d065da",
     "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-world-history-modern-course-and-exam-description.pdf",
     "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-world-history-modern",
@@ -345,8 +345,8 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "1a9e5f53c17e10c10bf6fdbdb5623ddad9fb1320b9216895a070b255137a0102",
-      "deploySha256": "1a9e5f53c17e10c10bf6fdbdb5623ddad9fb1320b9216895a070b255137a0102"
+      "sourceSha256": "f00b6eb85d297140623a74ae1166fc22318fbc74cf7350285fe7a53ef24cd2df",
+      "deploySha256": "f00b6eb85d297140623a74ae1166fc22318fbc74cf7350285fe7a53ef24cd2df"
     },
     {
       "asset": "learning-library",

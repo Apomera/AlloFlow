@@ -253,7 +253,9 @@ describe('shared docking Sun', () => {
         const state = Object.freeze({ ...P.dockingState(), ...command, ...gate }), before = JSON.stringify(state);
         const draw = recorder(), result = P.drawDockingPractice(draw.ctx, 670, 280, state);
         const active = gate.status === 'flying' && gate.propellant > 0;
-        const jets = draw.calls.flatMap((row, index) => row[0] === 'stop' && row[1] === 0 && row[2] === 'rgba(243,239,255,0.7)' ? [index] : []);
+        // 1f75aef80a repainted the RCS jet: its outer plume gradient now starts at rgba(255,252,255,0.88)
+        // (a separate white core gradient follows it).
+        const jets = draw.calls.flatMap((row, index) => row[0] === 'stop' && row[1] === 0 && row[2] === 'rgba(255,252,255,0.88)' ? [index] : []);
         expect(result.rcsVisible).toBe(active);
         expect(result.engineVisible).toBe(false); expect(result.plumeVisible).toBe(false);
         expect(jets).toHaveLength(active ? Number(command.ax !== 0) + Number(command.ay !== 0) : 0);

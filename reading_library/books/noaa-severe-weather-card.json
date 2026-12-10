@@ -23,11 +23,11 @@
   "originalAuthors": [],
   "publisher": "National Oceanic and Atmospheric Administration",
   "license": "U.S. Government Work / item-level rights vary",
-  "licenseUrl": "https://www.noaa.gov/education/resource-collections/weather-atmosphere/severe-weather",
+  "licenseUrl": "https://www.nssl.noaa.gov/education/svrwx101/",
   "source": {
     "id": "noaa",
-    "name": "NOAA Education",
-    "url": "https://www.noaa.gov/education/resource-collections/weather-atmosphere/severe-weather"
+    "name": "NOAA National Severe Storms Laboratory",
+    "url": "https://www.nssl.noaa.gov/education/svrwx101/"
   },
   "cover": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Chaparral_Supercell_2.JPG/960px-Chaparral_Supercell_2.JPG",
   "audio": null,

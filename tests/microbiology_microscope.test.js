@@ -963,7 +963,9 @@ describe('Microscope measurement CSV evidence', () => {
     expect(trigger.getAttribute('aria-describedby')).toBe('micro-measurement-csv-help');
     expect(button('Download measurement notebook').disabled).toBe(true);
     const download = captureNotebookDownload(); vi.useFakeTimers(); click('Download measurement CSV');
-    expect(parseMeasurementCSV(download.contents[0]).rows[0]).toMatchObject({ specimen_id: 'phage', record_kind: 'pending_draft', original_value_text: "'=2+2", viewing_method: 'lightbright', estimate_um: '', reference_um: '' });
+    // 07ab565373: CSV downloads start with a UTF-8 BOM (Excel); the data rows follow it.
+    expect(download.contents[0].charAt(0)).toBe('\uFEFF');
+    expect(parseMeasurementCSV(download.contents[0].slice(1)).rows[0]).toMatchObject({ specimen_id: 'phage', record_kind: 'pending_draft', original_value_text: "'=2+2", viewing_method: 'lightbright', estimate_um: '', reference_um: '' });
     expect(latestState.microscopeMeasurements).toEqual({ phage: { draft } }); expect(awards).not.toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(1000));
   });

@@ -15389,10 +15389,10 @@
       "cognitiveProcess": "Extract exact value with unit conversion awareness",
       "prompt": "Table 5 (Battery Discharge): Load 0.5 A -> 12.0 hr; Load 1.0 A -> 6.0 hr; Load 2.0 A -> 3.0 hr. How many MINUTES will the battery run under a 1.5 A load assuming constant 6.0 A-hr capacity?",
       "choices": [
-        "240 minutes (4.0 hours).",
-        "180 minutes (3.0 hours).",
-        "360 minutes (6.0 hours).",
-        "4 minutes (unit conversion omitted)."
+        "240 minutes.",
+        "180 minutes.",
+        "360 minutes.",
+        "4 minutes."
       ],
       "answerIndex": 0,
       "rationale": "Constant capacity 6.0 A-hr divided by 1.5 A yields 4.0 hours; converting hours to minutes gives 4.0 x 60 = 240 minutes.",
@@ -16154,9 +16154,9 @@
       "cognitiveProcess": "Apply Charles Law using Kelvin temperature conversion",
       "prompt": "A flexible balloon holds 4.0 L of helium at 27 C (300 K) and constant pressure. If heated to 177 C (450 K), what is its new volume?",
       "choices": [
-        "26.2 L (using Celsius ratio 177/27).",
-        "2.67 L (inverting temperature ratio).",
-        "5.0 L (adding 1.0 L per 150 K).",
+        "26.2 L.",
+        "2.67 L.",
+        "5.0 L.",
         "6.0 L."
       ],
       "answerIndex": 3,
@@ -16494,10 +16494,10 @@
       "cognitiveProcess": "Recognize kinetic energy quadratic velocity scaling",
       "prompt": "In a crash-sled test, a 2.0 kg cart moving at 3.0 m/s has kinetic energy 9.0 J. If the cart speed is tripled to 9.0 m/s with mass unchanged, what is its new kinetic energy?",
       "choices": [
-        "27.0 J (increases by factor of 3).",
-        "18.0 J (increases by factor of 2).",
-        "81.0 J (increases by factor of 9).",
-        "40.5 J (forgets factor of 2)."
+        "27.0 J.",
+        "18.0 J.",
+        "81.0 J.",
+        "40.5 J."
       ],
       "answerIndex": 2,
       "rationale": "Because KE = (1/2) m v^2 scales with v^2, tripling speed multiplies kinetic energy by 3^2 = 9: (1/2)(2.0)(9.0^2) = 81.0 J.",

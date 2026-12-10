@@ -864,7 +864,8 @@ describe('Contrast — colour coding and legibility split apart', () => {
     // The typeof guard proves callGemini is a FUNCTION, not that it returns a
     // promise. A host supplying a disabled no-op bridge returned undefined,
     // .then threw, and aiLoading stayed true for the rest of the session.
-    const at = text.indexOf('var aiPromise = callGemini(');
+    // 674ad195a5 wrapped the call in try/catch.
+    const at = text.indexOf('try { aiPromise = callGemini(prompt, false, false, 0.5); } catch (_) { aiPromise = null; }');
     expect(at, 'AI call is not captured before use').toBeGreaterThan(-1);
     const block = text.slice(at, at + 420);
     expect(block).toMatch(/typeof aiPromise\.then !== 'function'/);

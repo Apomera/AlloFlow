@@ -11626,7 +11626,6 @@
       "ships_sunk": "침몰한 배",
       "naval_coordinates_work_the_same_way_as": "해군 좌표는 수학 좌표와 똑같이 작동합니다. 문자 + 숫자 = 격자 위의 한 점.",
       "portland_me": "포틀랜드, ME",
-      "aaron_is_here": "아론이 여기 있어요!",
       "new_york_ny": "뉴욕, NY",
       "london_uk": "런던, 영국",
       "cairo_egypt": "카이로, 이집트",

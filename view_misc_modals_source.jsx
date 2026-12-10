@@ -560,9 +560,10 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
       if (chatMenuTriggerRef.current && ev.target && chatMenuTriggerRef.current.contains(ev.target)) return;
       setChatMenuOpen(false);
     };
-    document.addEventListener('keydown', onKey);
+    // Capture: runs before the panel's mount-time Escape listener.
+    document.addEventListener('keydown', onKey, true);
     document.addEventListener('mousedown', onDown);
-    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('mousedown', onDown); };
+    return () => { document.removeEventListener('keydown', onKey, true); document.removeEventListener('mousedown', onDown); };
   }, [chatMenuOpen]);
   // Opening a menu with the keyboard must land focus on its first item, or the
   // menu is announced and then abandoned behind the trigger (2.4.3, 4.1.2).

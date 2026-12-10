@@ -10,7 +10,9 @@ import { sliceBetween } from './helpers/anchored_slice.js';
 
 const SRC = readFileSync(process.env.ALLO_PIPELINE_SOURCE || resolve(process.cwd(), 'doc_pipeline_source.jsx'), 'utf8');
 const F = { file: 'doc_pipeline_source.jsx' };
-const helpers = sliceBetween(SRC, 'var _ALLO_REVIEW_TRIAGE_CAP = 10;', '\nfunction _alloTriageVisibleText', { ...F, includeEnd: false })
+// _alloParseTriageReply parses with the module's top-level reviver (07ab565373).
+const helpers = sliceBetween(SRC, 'const _dpSafeJsonReviver = ', '\n', { ...F, includeEnd: true })
+  + sliceBetween(SRC, 'var _ALLO_REVIEW_TRIAGE_CAP = 10;', '\nfunction _alloTriageVisibleText', { ...F, includeEnd: false })
   + sliceBetween(SRC, 'function _alloTriageVisibleText(markup) {', '\nfunction _alloParseTriageReply', F)
   + sliceBetween(SRC, 'function _alloParseTriageReply(text) {', '\n}', { ...F, includeEnd: true });
 const body = sliceBetween(SRC, '  var resolveReviewFindings = async function (html, findings, opts) {', '\n  };', { ...F, includeEnd: true });

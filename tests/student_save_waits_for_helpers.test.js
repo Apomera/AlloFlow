@@ -28,6 +28,8 @@ const REAL = {
 const MARKERS = { ViewQuizModule: 'QuizView', GenDispatcherModule: 'GenDispatcher', ResourceReadAloudModule: 'ResourceReadAloud', MemoryAidModule: 'MemoryAid' };
 const REQUIRED = ['FirestoreSync', 'LiveAac', 'SessionTransportModule'];
 const CONTENT = ['InstructionalContext', 'ViewBrainstormModule', 'ViewQuizModule', 'GenDispatcherModule', 'ResourceReadAloudModule', 'MemoryAidModule'];
+// 21b28ef641: every project save (teacher or student) also waits for the lesson-file envelope.
+const ENVELOPE = ['LessonFileEnvelope'];
 const WINDOW_HELPERS = ['stripUndefined', 'sanitizeHistoryForCloud', 'hydrateHistory', 'estimateJsonBytes', 'prepareSessionResourcesForWrite', 'sanitizeMemoryAidResourceForBoundary', 'sanitizeStudentResearchResource', 'sanitizeSessionValue'];
 const FAILED_LOAD = 'Could not finish loading';
 
@@ -129,7 +131,7 @@ describe('pressing Save File before the background queue has finished', () => {
 
   it('asks for every module the student file depends on, not just the ones it refuses without', async () => {
     await hostSave(saveDeps());
-    expect([...ensured].sort()).toEqual([...REQUIRED, ...CONTENT].sort());
+    expect([...ensured].sort()).toEqual([...REQUIRED, ...CONTENT, ...ENVELOPE].sort());
   });
 
   it('still keeps teacher-only resources out of the file it waited to write', async () => {
@@ -274,12 +276,13 @@ describe('saves that have nothing to wait for', () => {
   it('a teacher save does not wait for the student helpers', async () => {
     const result = await hostSave(saveDeps({ saveType: 'teacher', saveFileName: 'teacher-file' }));
     expect(result.ok).toBe(true);
-    expect(ensured).toEqual([]);
+    expect(ensured).toEqual(ENVELOPE);
   });
 
   it('once everything has loaded, a student save starts straight away with no "getting ready" message', async () => {
     Object.keys(REAL).forEach(loadModule);
     Object.keys(MARKERS).forEach(loadModule);
+    ENVELOPE.forEach(loadModule);
     const result = await hostSave(saveDeps());
     expect(result.ok).toBe(true);
     expect(ensured).toEqual([]);

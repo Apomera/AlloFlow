@@ -3579,7 +3579,8 @@
     "mailbox_script_copied_with_key": "ကူကွဲးဝံၤလံ! နပှၤပၢဆှၢတၢ်အတိၣ်ကဲၣ်လၢနီၢ်ကစၢ်ဘၣ်တၢ်ထၢနုာ်လၢစကရံးပူၤဒီးထၢနုာ်ပာ်စၢၤလၢလာ်လံ.",
     "auto_captured_snapshots": "📸 တၢ်ဒိန့ၢ်တၢ်သိၣ်လိအပီးအလီအဂီၤ {count} ဘ့ၣ်လၢအနီၢ်ကစၢ်လံ",
     "create_adapted_copy_first": "တ့ထီၣ်တၢ်ကွဲးကူလၢတၢ်ဘှီဘၣ်အီၤတခါဆိ ဒ်သိးကဆီတလဲတၢ်ကွဲးအခီၣ်ထံးအလံာ်ဖျၢၣ်တဖၣ်န့ၣ်တက့ၢ်.",
-    "citation_safe_retained": "တၢ်ဘှီဘၣ်န့ၣ် ဆီတလဲတၢ်ယၢၤထီၣ်အခီၣ်ထံး, အဃိ တၢ်ပာ်ကီၤက့ၤတၢ်ကွဲးအခီၣ်ထံးလၢအဒီသဒၢတၢ်ယၢၤထီၣ်န့ၣ်လီၤ."
+    "citation_safe_retained": "တၢ်ဘှီဘၣ်န့ၣ် ဆီတလဲတၢ်ယၢၤထီၣ်အခီၣ်ထံး, အဃိ တၢ်ပာ်ကီၤက့ၤတၢ်ကွဲးအခီၣ်ထံးလၢအဒီသဒၢတၢ်ယၢၤထီၣ်န့ၣ်လီၤ.",
+    "project_file_too_large_64mb": "This project file is larger than the 64 MB browser safety limit."
   },
   "large_file": {
     "modal_title": "Import Large Audio File",
@@ -5838,7 +5839,10 @@
     "worksheet_no_words": "တၢ်ကတိၤအသီတဖၣ်တအိၣ်လၢလံာ်မၤတၢ်အဂီၢ်ဘၣ်.",
     "open_in_glossary": "ပာ်ဖျါထီၣ်လၢတၢ်ကတိၤဖျၢၣ်စရီပူၤ",
     "vocab_tier_label": "တၢ်ကတိၤဖျၢၣ်ပတီၢ်",
-    "example_label": "Example"
+    "example_label": "Example",
+    "edit_tier_core": "Core (everyday) vocabulary",
+    "label_tier1": "Core",
+    "tier_badge_core": "Everyday vocabulary"
   },
   "text_tools": {
     "click_to_add": "ဆဲးကၠုၥ် ဆူ ထၢနုၥ် ဆူ glossary",
@@ -9756,7 +9760,8 @@
     "share_policy_ai_off": "သရၣ်ကတဲာ်ကတီၤပာ် resource တဖၣ် အိးထီၣ်လၢကၠိဖိအဂီၢ် ဖဲ AI တၢ်ထုးထီၣ်ပံးအသးလီၤ။",
     "share_policy_byok": "သရၣ်ကတဲာ်ကတီၤပာ် resource တဖၣ် အိးထီၣ်ဃုာ်ဒီး နီၢ်ကစၢ် AI လၢတၢ်ဃုထၢအီၤသ့လီၤ။ ကၠိဖိတဖၣ် ဟ့ၣ်လီၤဒီးမၤကွၢ် အဝဲသ့ၣ် provider တက့ၢ်။",
     "shared_links": "Poll, တၢ်ဆဲးလီၤမံၤ ဒီး link လၢတၢ်နီၤလီၤအီၤတဖၣ်",
-    "document_builder_subtitle": "ဘှီဘၣ်, မၤဃံမၤလၤ ဒီးကွၢ်ဆိက့ၤက့ၢ်ဂီၤခဲလၢာ်"
+    "document_builder_subtitle": "ဘှီဘၣ်, မၤဃံမၤလၤ ဒီးကွၢ်ဆိက့ၤက့ၢ်ဂီၤခဲလၢာ်",
+    "share_with_students": "Share with students"
   },
   "export": {
     "district_resource": "AlloFlow District Resource",
@@ -16235,8 +16240,8 @@
     "professional_dev_title": "တၢ်မၤအတၢ်လဲၤထီၣ်လဲၤထီ",
     "research_suite_desc": "မၤတၢ်ဃုထံၣ်လၢအမံၤအိၣ်: IRB တၢ်လူၤကွၢ်, တၢ်အၢၣ်လီၤအခီၣ်ထံး, Likert ပီးလီ, တၢ်တီတၢ်လိၤတၢ်ကွဲးနီၣ် ဒီးတၢ်ထုးထီၣ်တၢ်ဃုထံၣ်အပၥ်ဖှိၣ်.",
     "research_suite_title": "တၢ်ဃုထံၣ်ပီးလီကရူၢ်",
-    "throughline_desc": "ရဲၣ်ကျဲၤတၢ်မၤလိတဖၣ်ဆူတၢ်သိၣ်လိအကျဲ, ဝံၤကွၢ်တၢ်သိၣ်လိအတၢ်ပၥ်ပနီၣ်ဒီးတၢ်အုၣ်ကီၤလၢတၢ်မၤလိကျဲဆဲးကျိးပူၤ.",
-    "throughline_title": "တၢ်မၤလိကျဲဆဲးကျိး: တၢ်မၤလိအကျဲ",
+    "throughline_desc": "ရဲၣ်ကျဲၤတၢ်မၤလိတဖၣ်ဆူတၢ်သိၣ်လိအကျဲ, ဝံၤကွၢ်တၢ်သိၣ်လိအတၢ်ပၥ်ပနီၣ်ဒီးတၢ်အုၣ်ကီၤလၢLearning Webပူၤ.",
+    "throughline_title": "Learning Web: တၢ်မၤလိအကျဲ",
     "video_studio_desc": "မၤနီၣ်, ကူးတဲၥ်, ပၥ်တၢ်ကွဲးဖျါ ဒီးထုးထီၣ်ဘံၣ်ဒံၣ်အိၣ်ဖုၣ်တဖၣ်, ဒီးပီးလီလၢ NotebookLM ဒီး AI ဘံၣ်ဒံၣ်အိၣ်ပီးလီအဂၤတဖၣ်အဂီၢ်.",
     "video_studio_title": "ဘံၣ်ဒံၣ်အိၣ်တၢ်တ့လီၢ်",
     "whiteboard_desc": "တ့တၢ်ဆိကမိၣ်, တ့တၢ်ဂီၤ ဒီးရဲၣ်ကျဲၤတၢ်ဆိကမိၣ်ဒီးတၢ်ဂီၤတၢ်ရဲၣ်ကျဲၤပီးလီ ဒီးထုးထီၣ်တၢ်ဂီၤလၢတၢ်စံၣ်တဘျီ.",
@@ -16330,8 +16335,8 @@
     "litlab_desc": "Bring stories ဆူ life ဒီး character voices & literary analysis",
     "poettree_title": "PoetTree",
     "poettree_desc": "ကွဲးတၢ် poems ဒီး form scaffolds, rhyme & meter analysis, AI feedback",
-    "throughline_title": "တၢ်မၤလိကျဲဆဲးကျိး: တၢ်မၤလိအကျဲ",
-    "throughline_desc": "ရဲၣ်ကျဲၤတၢ်မၤလိတဖၣ်ဒ်တၢ်မၤလိအကျဲ, ဝံၤဃုထံၣ်တၢ်ပၥ်ပနီၣ်ဒီးတၢ်အုၣ်ကီၤလၢတၢ်မၤလိကျဲဆဲးကျိးပူၤ",
+    "throughline_title": "Learning Web: တၢ်မၤလိအကျဲ",
+    "throughline_desc": "ရဲၣ်ကျဲၤတၢ်မၤလိတဖၣ်ဒ်တၢ်မၤလိအကျဲ, ဝံၤဃုထံၣ်တၢ်ပၥ်ပနီၣ်ဒီးတၢ်အုၣ်ကီၤလၢLearning Webပူၤ",
     "open_groove_desc": "တ့ထီၣ်တၢ်သီၣ်, ရဲၣ်ကျဲၤကလုၢ် ဒီးဆဲးကျိးတၢ်အက့ၢ်အဂီၤဆူတၢ်ကွဲးတၢ်သးဝံၣ်နီၢ်နီၢ်.",
     "open_groove_title": "Open Groove တၢ်သးဝံၣ်တၢ်တ့လီၢ်",
     "reading_library_desc": "Real picture books in 10 languages — read along, listen, and practice",

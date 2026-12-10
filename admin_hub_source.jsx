@@ -917,7 +917,7 @@ function AdminHubPanel(props) {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-xs font-black uppercase tracking-wide text-slate-700">{tt('adminhub.backup_title', 'Back up this hub')}</h3>
-                <span data-testid="adminhub-backup-count" className={'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold ' + (localBackupCount > 0 ? 'bg-indigo-100 text-indigo-900' : 'bg-slate-200 text-slate-700')}>
+                <span data-testid="adminhub-backup-count" className={'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold ' + (localBackupCount > 0 ? 'bg-indigo-100 text-indigo-900' : 'border border-slate-300 bg-slate-100 text-slate-700')}>
                   {localBackupCount > 0
                     ? (localBackupCount === 1 ? tt('adminhub.backup_count_one', '1 saved item on this device') : tt('adminhub.backup_count_many', '{count} saved items on this device').replace('{count}', String(localBackupCount)))
                     : tt('adminhub.backup_count_none', 'No local hub data yet')}

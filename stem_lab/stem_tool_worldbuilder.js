@@ -3526,7 +3526,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
                 f.triggered === true || f.blocked === true || f.flagged === true ||
                 f.unsafe === true || f.safe === false || f.crisis === true ||
                 f.hasCrisis === true || f.isCrisis === true || f.action === 'block' ||
-                Number(f.tier) >= 3 || /(critical|high|crisis|self_harm|self-harm|suicid)/.test(sv) ||
+                Number(f.tier) >= 3 || /(critical|crisis|self_harm|self-harm|suicid)/.test(sv) ||
                 (Array.isArray(f.flags) && f.flags.some(isWbCheckerHit))
               );
             }

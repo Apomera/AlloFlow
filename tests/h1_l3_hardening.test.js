@@ -29,8 +29,10 @@ describe('H1 — STEM image intel runs AFTER the token restore (real images)', (
 
 describe('L3 — sentence "already-present" uses a word boundary, not substring', () => {
   it('source pins the word-boundary check at both sites', () => {
-    expect(src).toContain('const _wc = String(w).replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi');
-    expect(src).toContain('word-boundary, not substring');
+    // 674ad195a5 made the boundary Unicode-aware (one shared helper, letters/digits lookarounds).
+    expect(src).toContain("const _wc = String(w || '').normalize('NFKC').replace(/^[^\\p{L}\\p{N}]+|[^\\p{L}\\p{N}]+$/gu, '');");
+    expect(src).toContain("return new RegExp('(?<![\\\\p{L}\\\\p{N}])' + escapeRe(_wc) + '(?![\\\\p{L}\\\\p{N}])', 'iu').test(fullDocText);");
+    expect(src.split('if (_tokenPresentInDoc(w)) docMatched++; }); // Unicode-safe word boundary').length - 1).toBe(2);
   });
   it('mirror: "states" is NOT found inside "statements"; whole words still match', () => {
     const wordInDoc = (w, doc) => {

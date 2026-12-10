@@ -1234,7 +1234,8 @@
     "the_awards_were_not_confirmed_92k7lf": "لم يتم تأكيد المكافآت.",
     "token_15735ma": "شارة",
     "some_students_were_already_awarded_from_this_file_with_dif_1klvg4f": "مُنح بعض الطلاب مسبقاً من هذا الملف بنقاط أو صياغة مختلفة. لم يُمنح أي شيء مرتين.",
-    "roster_csv_exceeds_the_2_mb_safety_limit_16c6kxc": "يتجاوز ملف CSV لقائمة الطلاب حد الأمان البالغ 2 MB."
+    "roster_csv_exceeds_the_2_mb_safety_limit_16c6kxc": "يتجاوز ملف CSV لقائمة الطلاب حد الأمان البالغ 2 MB.",
+    "printing_was_blocked_or_unavailable_in_this_browser_l9zl59": "تم حظر الطباعة أو أنها غير متاحة في هذا المتصفح."
   },
   "patterns": {
     "1_available_16n661b": "{1} متاح",

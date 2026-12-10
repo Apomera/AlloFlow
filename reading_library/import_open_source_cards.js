@@ -506,9 +506,9 @@ const ENTRIES = [
     authors: ['NOAA Education'],
     publisher: 'National Oceanic and Atmospheric Administration',
     license: 'U.S. Government Work / item-level rights vary',
-    licenseUrl: 'https://www.noaa.gov/education/resource-collections/weather-atmosphere/severe-weather',
-    sourceName: 'NOAA Education',
-    sourceUrl: 'https://www.noaa.gov/education/resource-collections/weather-atmosphere/severe-weather',
+    licenseUrl: 'https://www.nssl.noaa.gov/education/svrwx101/',
+    sourceName: 'NOAA National Severe Storms Laboratory',
+    sourceUrl: 'https://www.nssl.noaa.gov/education/svrwx101/',
     overview: 'NOAA severe weather resources gather explainers and learning materials about hazardous weather events and how communities prepare for them.',
     classroomUse: 'Use this source for nonfiction reading that links science concepts with emergency planning, risk communication, and local decision-making.',
     rightsNote: RIGHTS.noaa,
@@ -554,9 +554,9 @@ const ENTRIES = [
     authors: ['NOAA Education'],
     publisher: 'National Oceanic and Atmospheric Administration',
     license: 'U.S. Government Work / item-level rights vary',
-    licenseUrl: 'https://www.noaa.gov/education/resource-collections/satellites',
-    sourceName: 'NOAA Education',
-    sourceUrl: 'https://www.noaa.gov/education/resource-collections/satellites',
+    licenseUrl: 'https://www.nesdis.noaa.gov/about/k-12-education',
+    sourceName: 'NOAA Satellite and Information Service',
+    sourceUrl: 'https://www.nesdis.noaa.gov/about/k-12-education',
     overview: 'NOAA satellite resources show how observations from space support weather forecasts, storm tracking, climate monitoring, ocean data, and hazard response.',
     classroomUse: 'Use this source for data-literacy lessons where students ask how instruments collect evidence that humans cannot see directly from the ground.',
     rightsNote: RIGHTS.noaa,
@@ -602,9 +602,9 @@ const ENTRIES = [
     authors: ['U.S. Geological Survey'],
     publisher: 'U.S. Geological Survey',
     license: 'Public Domain / some linked media may vary',
-    licenseUrl: 'https://www.usgs.gov/faqs/what-plate-tectonics',
+    licenseUrl: 'https://pubs.usgs.gov/gip/dynamic/dynamic.html',
     sourceName: 'U.S. Geological Survey',
-    sourceUrl: 'https://www.usgs.gov/faqs/what-plate-tectonics',
+    sourceUrl: 'https://pubs.usgs.gov/gip/dynamic/dynamic.html',
     overview: 'USGS plate tectonics resources explain how Earth surface plates move and how boundaries relate to earthquakes, volcanoes, mountain building, and seafloor features.',
     classroomUse: 'Use this source for cause-and-effect reading and for connecting maps of hazards with geologic processes.',
     rightsNote: RIGHTS.usgs,
@@ -889,24 +889,8 @@ const ENTRIES = [
     classroomUse: 'Use this source for analyzing repeated structure, audience, historical stakes, and how leaders define values during crisis.',
     rightsNote: RIGHTS.wikisource,
   },
-  {
-    slug: 'wikisource-civil-disobedience-source-card',
-    title: 'Civil Disobedience',
-    description: 'A Wikisource source card for Henry David Thoreau\'s essay Civil Disobedience.',
-    sourceId: 'wikisource',
-    contentType: 'public-domain-source-card',
-    subjects: ['Civil disobedience', 'Philosophy', 'Primary sources', 'Civics'],
-    authors: ['Henry David Thoreau'],
-    publisher: 'Wikisource',
-    license: 'Public Domain / Wikisource item-level license',
-    licenseUrl: 'https://en.wikisource.org/wiki/Civil_Disobedience_(Thoreau)',
-    sourceName: 'Wikisource',
-    sourceUrl: 'https://en.wikisource.org/wiki/Civil_Disobedience_(Thoreau)',
-    level: '6',
-    overview: 'Civil Disobedience is useful for studying conscience, law, protest, government, and the relationship between individual ethics and public policy.',
-    classroomUse: 'Use this source for argument analysis and for comparing later movements that referenced or responded to Thoreau.',
-    rightsNote: RIGHTS.wikisource,
-  },
+  // Civil Disobedience card removed 2026-12-09: the library has the full text
+  // (Gutenberg #205, Walden, and On The Duty Of Civil Disobedience).
   {
     slug: 'wikisource-monroe-doctrine-source-card',
     title: 'Monroe Doctrine',
@@ -940,8 +924,15 @@ function main() {
     const file = 'books/' + entry.slug + '.json';
     // Refresh existing cards too: fixes to metadata, classroom text, rights,
     // and derived statistics must propagate instead of being skipped forever.
-    writeJson(path.join(ROOT, file), book);
-    written++;
+    // A card promoted to a full text (import_wikisource_full_texts.js,
+    // import_government_full_texts.js) keeps
+    // its slug and file, and must not be turned back into a card.
+    const target = path.join(ROOT, file);
+    const promoted = fs.existsSync(target) && !/card|excerpt/.test(String(readJson(target).contentType || ''));
+    if (!promoted) {
+      writeJson(target, book);
+      written++;
+    }
     if (existing.has(entry.slug)) continue;
     catalog.items.push({ slug: entry.slug, file });
     existing.add(entry.slug);

@@ -13,7 +13,7 @@ describe('Climate Explorer hero motion accessibility', () => {
       expect(source).toContain("upd('heroMotionPaused', !heroMotionPaused)");
       expect(source).toContain("'aria-pressed': heroMotionPaused ? 'true' : 'false'");
       expect(source).toContain("if (!cv.isConnected || cv._cePaused) return;");
-      expect(source).toContain("cv._ceResume = function() { cv._cePaused = false; heroDraw(); };");
+      expect(source).toContain("cv._ceResume = function() { cv._cePaused = false; if (!cv._ceRafId) heroDraw(); };");
     }
   });
 

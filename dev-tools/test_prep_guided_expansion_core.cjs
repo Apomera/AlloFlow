@@ -83,13 +83,13 @@ const feedbackCode = String.raw`
       2: 'Decreasing future behavior by adding an aversive reprimand is positive punishment, whereas removing points (response cost) is negative punishment; neither increases behavior as positive reinforcement does.',
     },
     'se5692-b1-005': {
-      1: 'Early-childhood routines should use developmentally appropriate, play-based, and functional materials matched to a young child\'s daily routines and peers rather than mismatched adult or adolescent formats.',
+      1: 'Choosing materials strictly by a developmental age estimate ignores chronological-age respect; materials should suit the young child’s age and peers while task steps, prompts, and supports are adapted to current skills.',
     },
     'se5692-b1-082': {
       2: 'Splitting roles strictly into behavior manager versus content teacher fragments instruction; general educators and early childhood special educators share responsibility for both instruction and positive support.',
     },
     'ld5383-b1-064': {
-      0: 'Multiplying 12.5 by 0.5 yields 6.25 (or rounding down to 6), reversing the operation when finding how many 0.5-meter pieces fit into 12.5 meters requires dividing (12.5 / 0.5 = 25).',
+      0: 'Multiplying 12.5 by 0.5 gives 6.25 (about 6) and reverses the operation; counting 0.5-meter pieces in 12.5 meters requires dividing (12.5 / 0.5 = 25).',
     },
     'ld5383-b1-067': {
       1: 'Taking the difference of absolute values (|-7| - 5 = 2, ignoring the sign change across zero) understates the 12-degree distance moved from -7 to 5.',
@@ -252,11 +252,58 @@ const sourceFeedbackReplacement = `  function sourceFeedback(source, choiceIndex
       ? principle : inlineQuote(choice) + ' does not satisfy the item-specific evidence or decision rule.'))), 260);
   }`;
 
+// Hand-reviewed guided-tail feedback (school librarian 5312, 171 items) is a final
+// override layer keyed by tail item id, so re-deriving a tail reproduces it instead
+// of discarding it. The patch modules stay the single source; apply_option2_item_
+// quality_polish.cjs writes the same text. Serialized into the factory so the
+// browser's reconstruction matches the Node derivation.
+const tailOverridePatchFiles = [
+  './item_quality_patches/sl5312_part1_86_patch.cjs',
+  './item_quality_patches/sl5312_part2_85_and_micro_patch.cjs',
+];
+const guidedTailOverrides = {};
+for (const file of tailOverridePatchFiles) {
+  for (const [packKey, itemMap] of Object.entries(require(file))) {
+    if (!/_5312_pack$/.test(packKey)) continue;
+    for (const [id, patch] of Object.entries(itemMap)) {
+      if (!/-exp[345]$/.test(id)) continue;
+      const fields = Object.keys(patch);
+      if (fields.some(key => key !== 'rationale' && key !== 'choiceRationales')
+          || typeof patch.rationale !== 'string' || patch.rationale.trim().length < 90
+          || !Array.isArray(patch.choiceRationales) || patch.choiceRationales.length !== 4
+          || patch.choiceRationales.some(text => typeof text !== 'string' || !text.trim())) {
+        throw new Error('invalid guided-tail override ' + id + ' in ' + file);
+      }
+      if (guidedTailOverrides[id]) throw new Error('duplicate guided-tail override ' + id);
+      guidedTailOverrides[id] = { rationale: patch.rationale.trim(), choiceRationales: patch.choiceRationales.map(text => text.trim()) };
+    }
+  }
+}
+const deriveMarker = `  function deriveGuidedReviewItems(baseItems) {
+    const base = Array.isArray(baseItems) ? baseItems : [];
+    const batch1 = base.slice(0, 100), batch2 = base.slice(100, 200);
+    return [...batch1.map(item => expandedItem(item, 3)),
+      ...batch2.map(item => expandedItem(item, 4)),
+      ...batch1.map(item => expandedItem(item, 5))];
+  }`;
+const deriveReplacement = `  const guidedTailOverrides = ${JSON.stringify(guidedTailOverrides)};
+  function deriveGuidedReviewItems(baseItems) {
+    const base = Array.isArray(baseItems) ? baseItems : [];
+    const batch1 = base.slice(0, 100), batch2 = base.slice(100, 200);
+    return [...batch1.map(item => expandedItem(item, 3)),
+      ...batch2.map(item => expandedItem(item, 4)),
+      ...batch1.map(item => expandedItem(item, 5))]
+      .map(item => (Object.prototype.hasOwnProperty.call(guidedTailOverrides, item.id)
+        ? { ...item, ...guidedTailOverrides[item.id], choiceRationales: [...guidedTailOverrides[item.id].choiceRationales] }
+        : item));
+  }`;
+
 if (
   !baseFactorySource.includes(normalizeMarker) ||
   !baseFactorySource.includes(returnMarker) ||
   !baseFactorySource.includes(taskContextMarker) ||
-  !baseFactorySource.includes(sourceFeedbackMarker)
+  !baseFactorySource.includes(sourceFeedbackMarker) ||
+  !baseFactorySource.includes(deriveMarker)
 ) {
   throw new Error('guided-expansion base factory markers changed; refresh the parity wrapper');
 }
@@ -265,7 +312,8 @@ const factorySource = baseFactorySource
   .replace(normalizeMarker, feedbackCode + '\n' + normalizeMarker)
   .replace(returnMarker, "    const clueNormalized = changed\n      ? { ...item, choices, answerChoiceClueNormalizationVersion: 'answer-choice-clue-normalization-v1' }\n      : item;\n    return normalizeFeedbackItem(clueNormalized);\n  }\n\n  function taskContext")
   .replace(taskContextMarker, taskContextReplacement)
-  .replace(sourceFeedbackMarker, sourceFeedbackReplacement);
+  .replace(sourceFeedbackMarker, sourceFeedbackReplacement)
+  .split(deriveMarker).join(deriveReplacement);
 
 const createFactory = new Function('return (' + factorySource + ')')();
 const api = createFactory();

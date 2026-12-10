@@ -2152,7 +2152,7 @@ describe('statement language (2026-09-02)', () => {
     expect(h.call('getSchoolRewardsBootstrap').students[0].language).toBe('en');
     expect(h.call('setSchoolRewardsLanguage', { language: 'es' })).toEqual({ ok: true, studentId: student.id, language: 'es' });
     expect(h.call('getSchoolRewardsBootstrap').students[0].language).toBe('es');
-    expect(() => h.call('setSchoolRewardsLanguage', { language: 'fr' })).toThrow(/supported language/);
+    expect(() => h.call('setSchoolRewardsLanguage', { language: 'de' })).toThrow(/supported language/); // 674ad195a5 added fr and 7 more
     h.setActive(ADMIN);
     h.call('adminUpsertRewardsWindow', { name: 'Trimestre 1', status: 'PREVIEW' });
     const result = h.call('sendSchoolRewardsBalanceStatements', { periodKey: '2026-t1-lang', limit: 100 });

@@ -11626,7 +11626,6 @@
       "ships_sunk": "Naves demersae",
       "naval_coordinates_work_the_same_way_as": "Coordinatae navales eodem modo operantur ac coordinatae mathematicae. Littera + numerus = punctum in reti.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron hic est!",
       "new_york_ny": "New York, NY",
       "london_uk": "Londinium, RU",
       "cairo_egypt": "Cairus, Aegyptus",

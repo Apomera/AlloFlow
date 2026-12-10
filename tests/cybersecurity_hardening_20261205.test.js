@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -57,12 +58,12 @@ describe('Cybersecurity hardening (2026-12-05) — Electron Fuses, Nginx API Iso
   });
 
   it('3. ships byte-identical RFC 9116 /.well-known/security.txt across CDN, web-app, build, and desktop hosts with valid headers and Firebase ignore override', () => {
-    const paths = [
+    const paths = presentCopies([
       '.well-known/security.txt',
       'desktop/web-app/public/.well-known/security.txt',
       'desktop/web-app/build/.well-known/security.txt',
       'desktop/app-build/.well-known/security.txt',
-    ];
+    ]);
     const canonicalText = read(paths[0]);
     for (const rel of paths.slice(1)) {
       expect(read(rel), `${rel} must match root .well-known/security.txt`).toBe(canonicalText);

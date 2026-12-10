@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import vm from 'node:vm';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -82,7 +83,7 @@ describe('Phase 13 Wave 2 — SEL & STEM runtime leaks, crashes, AudioContext & 
     expect(mind).toContain('function stopBoxTimer()');
     expect(mind).toContain('cleanup: function() { stopBreathTimer(); stopScanTimer(); stopBoxTimer(); }');
     expect(mind).toContain('onClick: function() { stopBoxTimer(); upd({ techBoxActive: false }); }');
-    expect(mind).toContain('window.__alloAiSecretsLocked !== true');
+    expect(mind).toMatch(/window\.__alloAiSecretsLocked === true[^;]*\) return false;/); // early-return gate (fec534c0da)
 
     const rocks = read('stem_lab/stem_tool_rocks.js');
     expect(rocks).toContain('window.__alloRkCoolInt');
@@ -118,7 +119,9 @@ describe('Phase 13 Wave 2 — SEL & STEM runtime leaks, crashes, AudioContext & 
     const orat = read('stem_lab/stem_tool_oratory.js');
     expect(orat).toContain('var startingMicRef = React.useRef(false);');
     // A null reply still becomes '' (object replies are read too), and the phrase falls back to the default.
-    expect(orat).toContain("var raw = typeof response === 'string' ? response : ((response && (response.text || response.output || response.response)) || '');\n              var text = String(raw).trim();\n              setMultiPhrase(text || 'Hello, how are you today?');");
+    // Empty reply now picks an offline phrase instead of the fixed default (6f07776b4d).
+    expect(orat).toContain("var raw = typeof response === 'string' ? response : ((response && (response.text || response.output || response.response)) || '');\n              var text = String(raw).trim();\n              if (text) {\n                setMultiPhrase(text);");
+    expect(orat).toContain("} else {\n                selectOfflineMultiPhrase(fallbackCode, multiPhraseIdx + 1);\n              }");
 
     const sing = read('stem_lab/stem_tool_singing.js');
     expect(sing).toContain('var startingMicRef = React.useRef(false);');
@@ -149,12 +152,13 @@ describe('Phase 13 Wave 3 — Zero-clutter WCAG 2.2 AA & UX fixes', () => {
     expect(simp).toContain("t('simplified.rigor_check_title')");
 
     const quiz = read('view_quiz_source.jsx');
-    expect(quiz).toContain('aria-label={`Subtract 100 points from ${team.name}`}');
-    expect(quiz).toContain('aria-label={`Add 100 points to ${team.name}`}');
+    // i18n-wrapped (0a7ad5f051)
+    expect(quiz).toContain('aria-label={_quizGradedCopy("quiz.ui.subtract_100_points_from", "Subtract 100 points from {v1}", { v1: team.name })}');
+    expect(quiz).toContain('aria-label={_quizGradedCopy("quiz.ui.add_100_points_to", "Add 100 points to {v1}", { v1: team.name })}');
     expect(quiz).toContain('rounded-lg text-slate-300 hover:text-white');
 
     const rend = read('view_renderers_source.jsx');
-    expect(rend).toContain('aria-label="Apply art change"');
+    expect(rend).toContain('aria-label={_alloW2T("renderers.ui.apply_art_change", "Apply art change")}'); // i18n (0a7ad5f051)
     // The submit button's name is localized now (needs concept_space.create_art_aria in ui_strings.js).
     expect(rend).toContain("aria-label={t('concept_space.create_art_aria') || 'Create art'}");
     expect(rend).toContain("aria-pressed={artType === 'sculpture'}");
@@ -165,10 +169,11 @@ describe('Phase 13 Wave 3 — Zero-clutter WCAG 2.2 AA & UX fixes', () => {
 
     for (const host of ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx']) {
       const h = read(host);
-      expect(h, host).toContain('role="dialog" aria-modal="true" aria-label="Word Sounds"');
-      expect(h, host).toContain('role="dialog" aria-modal="true" aria-label="Submit Panel"');
-      expect(h, host).toContain('role="dialog" aria-modal="true" aria-label="Roster Panel"');
-      expect(h, host).toContain('role="dialog" aria-modal="true" aria-label="Teacher Dashboard"');
+      // i18n-wrapped labels (0a7ad5f051)
+      expect(h, host).toContain(`role="dialog" aria-modal="true" aria-label={t('output.word_sounds_studio') || 'Word Sounds'}`);
+      expect(h, host).toContain(`role="dialog" aria-modal="true" aria-label={t('submit.panel_title') || 'Submit Panel'}`);
+      expect(h, host).toContain(`role="dialog" aria-modal="true" aria-label={t('roster.panel_title') || 'Roster Panel'}`);
+      expect(h, host).toContain(`role="dialog" aria-modal="true" aria-label={t('dashboard.teacher_dashboard') || 'Teacher Dashboard'}`);
     }
   });
 });
@@ -220,7 +225,7 @@ describe('Phase 13 Delivery — 4-way mirror & 3-host SRI parity', () => {
   it('all 32 Phase 13 deliverables are byte-identical across all 4 mirrors', () => {
     for (const rel of SHIPPED) {
       const rootBuf = fs.readFileSync(path.join(ROOT, rel));
-      for (const m of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+      for (const m of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
         const mPath = path.join(ROOT, m, rel);
         expect(fs.existsSync(mPath), `Missing mirror ${m}/${rel}`).toBe(true);
         expect(fs.readFileSync(mPath).equals(rootBuf), `Mirror drift ${m}/${rel}`).toBe(true);

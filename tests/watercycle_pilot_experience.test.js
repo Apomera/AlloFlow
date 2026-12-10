@@ -168,7 +168,9 @@ describe.each(WATER_CYCLE_PATHS)('Be the Water experience layer (%s)', (filePath
     expect(source).toContain("var molecularModel = snap.form === 'vapor'");
     expect(source).toContain("if (formName === 'ice' || formName === 'snow' || formName === 'snowpack') return 'solid';");
     expect(source).toContain('var moleculeTime = motionReduced ? 0 : visualTime;');
-    expect(source).toContain('updateMolecularLens(f, waterView, t);');
+    // 674ad195a5 renamed the frame's sim.elapsed from t to et (t is now the translator).
+    expect(source).toContain('var et = sim.elapsed;');
+    expect(source).toContain('updateMolecularLens(f, waterView, et);');
     expect(source).toContain("? 'gas-far-apart' : molecularPhase === 'solid'");
     expect(source).toContain("? 'solid-open-lattice' : 'liquid-close-disordered';");
     expect(source).toContain("canvasEl.dataset.molecularLens = molecularLens.visible ? 'schematic-h2o-not-to-scale' : 'hidden';");
@@ -191,7 +193,7 @@ describe.each(WATER_CYCLE_PATHS)('Be the Water experience layer (%s)', (filePath
     expect(source).toContain("? 'absorbed-inward-to-water' : 'released-outward-to-air';");
     expect(source).toContain("canvasEl.dataset.latentEnergyTransfer = 'none-no-phase-change';");
     expect(source).toContain('beginLatentEnergyCue(previousForm, sim.form);');
-    expect(source).toContain('updateLatentEnergyCue(dt, t);');
+    expect(source).toContain('updateLatentEnergyCue(dt, et);');
 
     expect(source).toContain('var energyDirection = WCPK.energyTransfer(change.from, change.to);');
     expect(source).toContain("'Energy absorbed by water'");

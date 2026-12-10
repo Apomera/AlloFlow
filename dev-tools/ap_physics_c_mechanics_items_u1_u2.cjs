@@ -15,9 +15,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A drone moves from position vector r_1 = <2, -3, 6> m to r_2 = <-2, 1, 10> m in 2.0 s. What is the magnitude of its average velocity vector?',
     'sqrt(12) m/s',
     [
-      'sqrt(48) m/s (reports displacement magnitude only)',
-      '6.0 m/s (adds component magnitudes linearly)',
-      '2.0 m/s (uses a single coordinate difference)',
+      'sqrt(48) m/s',
+      '6.0 m/s',
+      '2.0 m/s',
     ],
     'Displacement vector is dr = <-4, 4, 4> m, so average velocity is v_avg = dr / dt = <-2, 2, 2> m/s, whose Euclidean magnitude equals sqrt(4 + 4 + 4) = sqrt(12) m/s.',
     [
@@ -27,11 +27,11 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     ]),
   item(1, '1.1', 'SP1', 'moderate', 'interpret',
     'Two nonzero vectors A and B satisfy |A + B| = |A - B|. What geometric angle separates vector A and vector B?',
-    '90 degrees (perpendicular)',
+    '90 degrees',
     [
-      '0 degrees (parallel same direction)',
-      '180 degrees (antiparallel opposite)',
-      '45 degrees (diagonal bisecting angle)',
+      '0 degrees',
+      '180 degrees',
+      '45 degrees',
     ],
     'Squaring both sides yields A^2 + B^2 + 2 A dot B = A^2 + B^2 - 2 A dot B, forcing 4 A dot B = 0; for nonzero vectors, A dot B = 0 holds strictly at 90 degrees.',
     [
@@ -85,9 +85,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A sled starts at v(0) = 2.0 m/s and experiences non-uniform acceleration a(t) = 6t - 4 m/s^2. What is its velocity at t = 3.0 s?',
     '17.0 m/s',
     [
-      '15.0 m/s (forgets initial velocity v(0) = 2.0)',
-      '44.0 m/s (uses constant-a formula with a(3))',
-      '14.0 m/s (evaluates a(3) directly as velocity)',
+      '15.0 m/s',
+      '44.0 m/s',
+      '14.0 m/s',
     ],
     'Integrating acceleration directly yields v(3) = v(0) + int_0^3 (6t - 4) dt = 2.0 + [3t^2 - 4t]_0^3 = 2.0 + (27 - 12) = 17.0 m/s.',
     [
@@ -99,9 +99,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A robotic slider moves along the x-axis with velocity v(x) = 4 sqrt(x) m/s (x > 0). Using chain-rule calculus, what is its acceleration a at x = 9.0 m?',
     '8.0 m/s^2',
     [
-      '0.67 m/s^2 (computes dv/dx alone without v)',
-      '12.0 m/s^2 (evaluates v(9) directly as a)',
-      '4.0 m/s^2 (halves the chain-rule product)',
+      '0.67 m/s^2',
+      '12.0 m/s^2',
+      '4.0 m/s^2',
     ],
     'Applying the Chain Rule a = dv/dt = v (dv/dx) gives (4 sqrt(x))(2 / sqrt(x)) = 8.0 m/s^2, proving acceleration is strictly constant at every x > 0.',
     [
@@ -113,8 +113,8 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A bead starts at x = 0 with velocity v_0 = 6.0 m/s and decelerates according to a(v) = -0.50 v (in SI units). How far does the bead travel before asymptotically coming to rest (t -> infinity)?',
     '12.0 m',
     [
-      '6.0 m (uses v_0 directly without dividing by 0.5)',
-      '3.0 m (multiplies v_0 by 0.50 instead)',
+      '6.0 m',
+      '3.0 m',
       'Infinite distance because speed never hits zero',
     ],
     'Writing a = v (dv/dx) = -0.50 v cancels v to give dv/dx = -0.50 -> v(x) = 6.0 - 0.50 x; setting v = 0 yields exact stopping distance x_max = 6.0 / 0.50 = 12.0 m (matching int_0^inf 6 e^(-0.5t) dt).',
@@ -127,9 +127,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A cart starts at x(0) = 1.0 m with v(0) = 0 and accelerates at a(t) = 12 t^2 m/s^2. What is its position x(2.0 s)?',
     '17.0 m',
     [
-      '16.0 m (omits initial position x(0) = 1.0 m)',
-      '33.0 m (omits dividing by 3 and 4 properly)',
-      '97.0 m (uses constant-a formula with a(2))',
+      '16.0 m',
+      '33.0 m',
+      '97.0 m',
     ],
     'Integrating twice gives v(t) = 4 t^3 and x(t) = 1.0 + t^4; substituting t = 2.0 s yields x(2.0) = 1.0 + 16.0 = 17.0 m.',
     [
@@ -142,7 +142,7 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     '1 < t < 1.5 s and t > 2 s',
     [
       '0 < t < 1 s and 1.5 < t < 2 s',
-      'All times t > 1.5 s only (where a > 0)',
+      'All times t > 1.5 s only',
       'Only between t = 1 s and t = 2 s',
     ],
     'Velocity v(t) = 6(t - 1)(t - 2) is negative on (1, 2) and positive elsewhere; acceleration a(t) = 12(t - 1.5) is negative for t < 1.5 and positive for t > 1.5. Both share the SAME sign on (1, 1.5) (both -) and (2, inf) (both +).',
@@ -169,9 +169,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'An object enters a viscous track at t = 0 with velocity v(t) = 10 e^(-0.5 t) m/s. How far does it move between t = 0 and t = infinity?',
     '20.0 m',
     [
-      '5.0 m (multiplies 10 by 0.5 instead)',
-      '10.0 m (uses v_0 without decay constant)',
-      '12.6 m (stops integrating at t = 2.0 s)',
+      '5.0 m',
+      '10.0 m',
+      '12.6 m',
     ],
     'Evaluating the improper stopping-distance integral int_0^inf 10 e^(-0.5 t) dt = [-20 e^(-0.5 t)]_0^inf = 0 - (-20) = 20.0 m.',
     [
@@ -181,11 +181,11 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     ]),
   item(1, '1.3', 'SP1', 'moderate', 'interpret',
     'An acceleration-versus-time graph a(t) starts at a(0) = 0 and rises linearly as a(t) = k t (with positive constant k) for a cart starting from rest at x = 0. What shape are its v(t) and x(t) graphs?',
-    'v(t) is a quadratic parabola (t^2) and x(t) is a cubic curve (t^3)',
+    'v(t) is a quadratic parabola (t^2) and x(t) is a cubic curve',
     [
-      'v(t) is a straight line (t) and x(t) is a quadratic parabola (t^2)',
+      'v(t) is a straight line (t) and x(t) is a quadratic parabola',
       'Both v(t) and x(t) are straight lines with positive constant slopes',
-      'v(t) is a cubic curve (t^3) and x(t) is a quartic curve (t^4)',
+      'v(t) is a cubic curve (t^3) and x(t) is a quartic curve',
     ],
     'Integrating linear a(t) = k t once yields quadratic velocity v(t) = (1/2) k t^2, and integrating a second time yields cubic position x(t) = (1/6) k t^3.',
     [
@@ -253,9 +253,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A particle acceleration depends on position as a(x) = 6 x m/s^2. If the particle passes x = 0 with speed v_0 = 4.0 m/s, what is its speed at x = 2.0 m?',
     'sqrt(40) m/s',
     [
-      'sqrt(28) m/s (forgets factor of 2 in v dv)',
-      'sqrt(24) m/s (forgets initial speed v_0 = 4)',
-      '8.0 m/s (multiplies a(2) by 2 m directly)',
+      'sqrt(28) m/s',
+      'sqrt(24) m/s',
+      '8.0 m/s',
     ],
     'Integrating v dv = a(x) dx gives (1/2)(v^2 - v_0^2) = int_0^2 6x dx = [3x^2]_0^2 = 12 -> v^2 = 16 + 24 = 40 -> v = sqrt(40) m/s.',
     [
@@ -267,9 +267,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A ferry crosses a 400 m wide river flowing due east at 3.0 m/s. The ferry points straight north with water-relative speed 4.0 m/s. How far downstream does it land and how long does the crossing take?',
     '300 m downstream in 100 s',
     [
-      '400 m downstream in 80 s (uses resultant speed 5 m/s for width)',
-      '300 m downstream in 80 s (mixes resultant speed with time)',
-      '533 m downstream in 133 s (divides by 3 m/s for time)',
+      '400 m downstream in 80 s',
+      '300 m downstream in 80 s',
+      '533 m downstream in 133 s',
     ],
     'Northward crossing time depends solely on perpendicular northward velocity: t = 400 m / 4.0 m/s = 100 s; during 100 s the eastward current carries the ferry x = (3.0 m/s)(100 s) = 300 m downstream.',
     [
@@ -281,9 +281,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'In a 2D wind field, a research drone needs to fly due NORTH relative to ground while a steady wind blows due EAST at 6.0 m/s. If the drone airspeed is 10.0 m/s, what is its resulting ground speed due north?',
     '8.0 m/s',
     [
-      '11.7 m/s (adds perpendicular speeds via Pythagoras)',
-      '4.0 m/s (subtracts wind speed scalarly)',
-      '10.0 m/s (ignores crosswind heading tilt)',
+      '11.7 m/s',
+      '4.0 m/s',
+      '10.0 m/s',
     ],
     'To cancel the 6.0 m/s east wind, the drone aims west of north with v_x = -6.0 m/s; its northward ground component is sqrt(10.0^2 - 6.0^2) = sqrt(64) = 8.0 m/s.',
     [
@@ -309,9 +309,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'Car A moves east with position x_A(t) = 2t^2 m and Car B moves east with x_B(t) = 12t - t^2 m. At what instant t > 0 is the velocity of Car A relative to Car B equal to zero?',
     't = 2.0 s',
     [
-      't = 4.0 s (solves x_A(t) = x_B(t) instead)',
-      't = 3.0 s (drops negative sign on -2t)',
-      't = 6.0 s (sets v_B(t) = 0 alone)',
+      't = 4.0 s',
+      't = 3.0 s',
+      't = 6.0 s',
     ],
     'Relative velocity v_AB(t) = v_A(t) - v_B(t) = (4t) - (12 - 2t) = 6t - 12 vanishes cleanly at t = 2.0 s (when both cars move east at 8.0 m/s).',
     [
@@ -323,9 +323,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A particle position in the xy-plane is r(t) = <3t^2, 4t^3 - 2t> meters. What is its scalar speed at t = 1.0 s?',
     'sqrt(136) m/s',
     [
-      '16.0 m/s (adds component speeds 6 + 10)',
-      'sqrt(13) m/s (computes position magnitude |r(1)|)',
-      'sqrt(612) m/s (computes acceleration magnitude)',
+      '16.0 m/s',
+      'sqrt(13) m/s',
+      'sqrt(612) m/s',
     ],
     'Differentiating componentwise gives v(t) = <6t, 12t^2 - 2>; at t = 1.0 s, v(1) = <6, 10> m/s, giving scalar speed sqrt(6^2 + 10^2) = sqrt(136) m/s.',
     [
@@ -351,9 +351,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'At time t = 2.0 s, a drone has velocity v = <4, 3> m/s and acceleration a = <2, -1> m/s^2. What is its instantaneous tangential acceleration a_t (rate of change of speed d||v||/dt)?',
     '+1.0 m/s^2',
     [
-      'sqrt(5) m/s^2 (reports total acceleration magnitude)',
-      '+5.0 m/s^2 (forgets dividing v dot a by speed)',
-      '+2.0 m/s^2 (reports x-component of acceleration only)',
+      'sqrt(5) m/s^2',
+      '+5.0 m/s^2',
+      '+2.0 m/s^2',
     ],
     'Tangential acceleration is the projection of a along velocity unit vector v_hat: a_t = (v dot a) / ||v|| = (4*2 + 3*(-1)) / sqrt(16 + 9) = 5 / 5 = +1.0 m/s^2.',
     [
@@ -437,9 +437,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A non-uniform metal rod of length 3.0 m lies from x = 0 to x = 3.0 m with linear mass density lambda(x) = c x. What is the x-coordinate of its center of mass?',
     '2.0 m',
     [
-      '1.5 m (assumes uniform midpoint COM)',
-      '2.25 m (uses quadratic density ratio 3L/4)',
-      '1.0 m (places COM closer to lighter end)',
+      '1.5 m',
+      '2.25 m',
+      '1.0 m',
     ],
     'Integrating M = int_0^3 c x dx = 4.5 c and int_0^3 c x^2 dx = 9.0 c yields x_cm = 9.0 c / (4.5 c) = 2.0 m (which equals (2/3) L).',
     [
@@ -451,9 +451,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A thin rod of length L lies on [0, L] with density lambda(x) = lambda_0 (1 + x / L). Where is its center of mass x_cm located?',
     '(5 / 9) L',
     [
-      '(1 / 2) L (ignores linear density increase)',
-      '(2 / 3) L (drops constant baseline term 1)',
-      '(7 / 12) L (miscomputes total mass integral)',
+      '(1 / 2) L',
+      '(2 / 3) L',
+      '(7 / 12) L',
     ],
     'Total mass is M = lambda_0 int_0^L (1 + x/L) dx = (3/2) lambda_0 L; first moment is lambda_0 int_0^L (x + x^2/L) dx = lambda_0 (L^2/2 + L^2/3) = (5/6) lambda_0 L^2; dividing gives x_cm = (5/6)/(3/2) L = (5/9) L.',
     [
@@ -465,9 +465,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A 60 kg person stands at the left end of a uniform 120 kg, 6.0 m canoe resting motionless on frictionless water. If the person walks slowly to the right end of the canoe, how far and in which direction does the canoe shift relative to the water?',
     '2.0 m to the left',
     [
-      '3.0 m to the left (assumes equal person and canoe mass)',
-      '6.0 m to the left (shifts full canoe length)',
-      '0.0 m (canoe stays fixed because friction is zero)',
+      '3.0 m to the left',
+      '6.0 m to the left',
+      '0.0 m',
     ],
     'With zero external horizontal force, system COM stays fixed relative to water: m_p (L - d) = m_c d -> 60(6.0 - d) = 120 d -> 360 = 180 d -> d = 2.0 m leftward.',
     [
@@ -479,9 +479,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A circular uniform flat plate of radius R has a smaller circular hole of radius R/2 cut out so the hole edge touches the outer rim at x = +R (hole center at x = +R/2). Where is the center of mass of the remaining plate?',
     'x = -R / 6',
     [
-      'x = -R / 4 (uses area ratio 1/4 without subtracting)',
-      'x = -R / 2 (mirrors hole center directly)',
-      'x = -R / 8 (uses radius ratio squared wrong)',
+      'x = -R / 4',
+      'x = -R / 2',
+      'x = -R / 8',
     ],
     'By negative-mass superposition, full disk mass M_0 sits at x = 0 and removed disk (area (1/2)^2 = 1/4, mass -M_0/4) sits at +R/2: x_cm = (0 - (1/4)(R/2)) / (1 - 1/4) = (-R/8) / (3/4) = -R / 6.',
     [
@@ -507,9 +507,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'An elevator accelerates DOWNWARD at 3.0 m/s^2 while a 50 kg passenger stands on a bathroom scale inside (g = 10 m/s^2). What normal force does the scale read?',
     '350 N',
     [
-      '650 N (treats acceleration as upward)',
-      '500 N (reads gravitational weight mg alone)',
-      '150 N (reports net force m a instead of N)',
+      '650 N',
+      '500 N',
+      '150 N',
     ],
     'Taking downward as positive, m g - N = m a gives N = m(g - a) = 50(10 - 3.0) = 350 N (apparent weight drops during downward acceleration).',
     [
@@ -519,11 +519,11 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     ]),
   item(2, '2.2', 'SP3', 'moderate', 'predict',
     'A heavy horizontal chain of uniform mass M hangs between two identical hooks at equal height, making angle theta with the horizontal at each hook. What is the horizontal tension T_mid at the exact lowest midpoint of the chain?',
-    'T_mid = (M g) / (2 tan theta)',
+    'T_mid = (M g) /',
     [
-      'T_mid = (M g) / (2 sin theta) (reports tension at hook)',
-      'T_mid = 0 N (assumes chain hangs slack at bottom)',
-      'T_mid = (M g / 2) tan theta (inverts tangent ratio)',
+      'T_mid = (M g) / (2 sin theta)',
+      'T_mid = 0 N',
+      'T_mid = (M g / 2) tan theta',
     ],
     'Isolating the right half of the chain (mass M/2): vertical equilibrium gives T_hook sin(theta) = M g / 2, and horizontal equilibrium gives T_mid = T_hook cos(theta) = (M g / 2) / tan(theta).',
     [
@@ -549,9 +549,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'Block A (3.0 kg) and Block B (5.0 kg) sit touching side by side on a frictionless floor. A horizontal 24 N push acts rightward on Block A. What contact force does Block B exert leftward on Block A?',
     '15.0 N',
     [
-      '24.0 N (transmits full external push directly)',
-      '9.0 N (reports net force on Block A instead)',
-      '12.0 N (splits 24 N push evenly between blocks)',
+      '24.0 N',
+      '9.0 N',
+      '12.0 N',
     ],
     'Whole-system acceleration is a = 24 / (3.0 + 5.0) = 3.0 m/s^2; isolating Block B gives F_A-on-B = (5.0 kg)(3.0 m/s^2) = 15.0 N rightward, so by Newton Third Law Block B pushes leftward on A with 15.0 N.',
     [
@@ -633,9 +633,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A 3.0 kg block rests on a frictionless horizontal table and is tied by a light string over a frictionless pulley to a hanging 2.0 kg block (g = 10 m/s^2). What is the string tension after release?',
     '12.0 N',
     [
-      '20.0 N (sets tension equal to hanging weight)',
-      '8.0 N (reports net force on hanging block)',
-      '15.0 N (ignores acceleration of hanging mass)',
+      '20.0 N',
+      '8.0 N',
+      '15.0 N',
     ],
     'Whole-system acceleration is a = m_2 g / (m_1 + m_2) = 20 / 5.0 = 4.0 m/s^2; isolating the horizontal 3.0 kg block gives T = m_1 a = (3.0)(4.0) = 12.0 N (check: 20 - 12 = 2.0 * 4.0!).',
     [
@@ -647,9 +647,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A 2.0 kg particle starts at rest and is pushed by time-varying force F(t) = 6t^2 - 4t newtons. What is the particle velocity at t = 3.0 s?',
     '18.0 m/s',
     [
-      '36.0 m/s (forgets dividing impulse by mass 2.0 kg)',
-      '21.0 m/s (evaluates a(3) directly as velocity)',
-      '9.0 m/s (integrates 6t^2 as 2t^2 erroneously)',
+      '36.0 m/s',
+      '21.0 m/s',
+      '9.0 m/s',
     ],
     'Acceleration is a(t) = F(t)/m = 3t^2 - 2t m/s^2; integrating from 0 to 3 s gives v(3) = [t^3 - t^2]_0^3 = 27 - 9 = 18.0 m/s.',
     [
@@ -675,9 +675,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A 4.0 kg crate sits at rest on a horizontal floor with mu_s = 0.50 and mu_k = 0.30 (g = 10 m/s^2). A steady horizontal pull of 14.0 N is applied. What is the magnitude of the friction force on the crate?',
     '14.0 N',
     [
-      '20.0 N (sets f_s equal to max mu_s N)',
-      '12.0 N (uses kinetic friction mu_k N)',
-      '0.0 N (assumes no friction until motion starts)',
+      '20.0 N',
+      '12.0 N',
+      '0.0 N',
     ],
     'Maximum static friction is f_s,max = mu_s N = (0.50)(40 N) = 20.0 N; since the 14.0 N pull does not exceed 20.0 N, the crate remains stationary and static friction matches the pull exactly at 14.0 N.',
     [
@@ -689,9 +689,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'Block A (mass 2.0 kg) rests on top of Block B (mass 6.0 kg) on a frictionless table, with static friction mu_s = 0.40 between A and B (g = 10 m/s^2). What is the maximum horizontal force F applied to bottom Block B before Block A begins to slip?',
     '32.0 N',
     [
-      '8.0 N (reports friction force on Block A alone)',
-      '24.0 N (multiplies mu_s by bottom mass B only)',
-      '40.0 N (overestimates maximum system acceleration)',
+      '8.0 N',
+      '24.0 N',
+      '40.0 N',
     ],
     'Maximum acceleration static friction can give top Block A is a_max = mu_s g = (0.40)(10) = 4.0 m/s^2; accelerating the entire 8.0 kg system at 4.0 m/s^2 requires F_max = (2.0 + 6.0)(4.0) = 32.0 N.',
     [
@@ -717,9 +717,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A wooden block sits on an adjustable ramp that is slowly tilted until the block just begins to slide at theta = 37 degrees (tan 37 deg = 0.75). What is the coefficient of static friction mu_s?',
     '0.75',
     [
-      '0.60 (uses sin 37 deg instead of tan 37 deg)',
-      '0.80 (uses cos 37 deg instead of tan 37 deg)',
-      '1.33 (inverts ratio to cot 37 deg)',
+      '0.60',
+      '0.80',
+      '1.33',
     ],
     'At impending slip, m g sin(theta) = mu_s m g cos(theta); mass and g cancel cleanly to give mu_s = tan(37 deg) = 0.75.',
     [
@@ -731,9 +731,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'Two ideal springs of spring constants k_1 = 60 N/m and k_2 = 30 N/m are connected end-to-end in SERIES. What is the effective spring constant k_eq of the combination?',
     '20 N/m',
     [
-      '90 N/m (adds spring constants as in parallel)',
-      '45 N/m (averages the two spring constants)',
-      '30 N/m (uses the weaker spring alone)',
+      '90 N/m',
+      '45 N/m',
+      '30 N/m',
     ],
     'Series springs share identical tension F while their extensions add (x = F/k_1 + F/k_2), yielding 1/k_eq = 1/60 + 1/30 = 3/60 -> k_eq = 20 N/m.',
     [
@@ -745,9 +745,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A uniform helical spring of spring constant k_0 is snipped cleanly into three equal shorter pieces. What is the spring constant of EACH shorter piece?',
     '3 k_0',
     [
-      'k_0 / 3 (assumes shorter springs are softer)',
-      'k_0 (assumes stiffness is a material constant)',
-      '9 k_0 (squares the cutting factor)',
+      'k_0 / 3',
+      'k_0',
+      '9 k_0',
     ],
     'Under a given force F, the full spring stretches by x = F / k_0, so each one-third segment stretches by only x / 3 under the same force F; therefore k_piece = F / (x/3) = 3 k_0.',
     [
@@ -759,9 +759,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A 2.0 kg block hangs from two parallel ideal springs of constants 30 N/m and 50 N/m (g = 10 m/s^2). How far do the springs stretch at static equilibrium?',
     '0.25 m',
     [
-      '1.07 m (combines the springs in series)',
-      '0.50 m (doubles the equilibrium extension)',
-      '0.40 m (uses only the 50 N/m spring)',
+      '1.07 m',
+      '0.50 m',
+      '0.40 m',
     ],
     'Parallel springs share equal stretch x and add directly to k_eq = 30 + 50 = 80 N/m; balancing weight m g = k_eq x gives x = 20 N / 80 N/m = 0.25 m.',
     [
@@ -787,9 +787,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A 4.0 kg raindrop model falls under gravity (g = 10 m/s^2) and quadratic air drag F_d = -c v^2 with c = 0.10 kg/m. What is its terminal speed v_t?',
     '20.0 m/s',
     [
-      '400 m/s (forgets to take square root)',
-      '10.0 m/s (halves terminal speed)',
-      '2.0 m/s (multiplies mg by c instead)',
+      '400 m/s',
+      '10.0 m/s',
+      '2.0 m/s',
     ],
     'At quadratic terminal velocity, c v_t^2 = m g gives v_t = sqrt(m g / c) = sqrt((4.0)(10) / 0.10) = sqrt(400) = 20.0 m/s.',
     [
@@ -857,9 +857,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A frictionless highway curve of radius 40 m is banked at angle theta where tan(theta) = 0.40 (g = 10 m/s^2). At what exact design speed v does a car round the curve with zero friction needed?',
     '12.6 m/s',
     [
-      '160 m/s (forgets to take square root)',
-      '31.6 m/s (divides by tan theta instead)',
-      '8.0 m/s (uses sin approximation wrong)',
+      '160 m/s',
+      '31.6 m/s',
+      '8.0 m/s',
     ],
     'Horizontal normal component supplies centripetal force N sin(theta) = m v^2 / r while N cos(theta) = m g; dividing gives v = sqrt(r g tan theta) = sqrt(40 * 10 * 0.40) = sqrt(160) = 12.65 m/s.',
     [
@@ -869,11 +869,11 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     ]),
   item(2, '2.10', 'SP2', 'moderate', 'calculate',
     'A small bob hangs on a 2.0 m string and swings in a horizontal circle (conical pendulum) keeping a constant 60-degree angle with the vertical (g = 10 m/s^2). What is its orbital period T?',
-    '1.99 s (2 pi / sqrt(10))',
+    '1.99 s',
     [
-      '2.81 s (uses full length L instead of L cos 60)',
-      '1.41 s (uses sin 60 instead of cos 60)',
-      '3.97 s (doubles the conical pendulum period)',
+      '2.81 s',
+      '1.41 s',
+      '3.97 s',
     ],
     'For a conical pendulum, T sin(theta) = m omega^2 (L sin theta) and T cos(theta) = m g give omega = sqrt(g / (L cos theta)), so period is T = 2 pi sqrt(L cos 60 / g) = 2 pi sqrt(1.0 / 10) = 1.987 s.',
     [
@@ -885,9 +885,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A roller-coaster car travels around the inside of a vertical circular loop of radius R = 2.5 m (g = 10 m/s^2). What is the minimum speed at the very top of the loop to maintain track contact?',
     '5.0 m/s',
     [
-      '25.0 m/s (forgets to take square root)',
-      '7.07 m/s (includes extra factor of sqrt(2))',
-      '0.0 m/s (car can stop momentarily at top)',
+      '25.0 m/s',
+      '7.07 m/s',
+      '0.0 m/s',
     ],
     'At the threshold of losing contact, normal force N -> 0 so gravity alone supplies centripetal acceleration: m g = m v_min^2 / R -> v_min = sqrt(g R) = sqrt(25) = 5.0 m/s.',
     [
@@ -927,9 +927,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A uniform solid spherical planet has radius R and surface gravitational field g_0. By Newton Shell Theorem, what is the gravitational field strength g inside a narrow mine shaft at distance r = R / 2 from the planet center?',
     'g_0 / 2',
     [
-      '4 g_0 (uses full planet mass M with 1/r^2)',
-      'g_0 / 4 (applies outside inverse-square law)',
-      '0 (claims gravity vanishes inside any sphere)',
+      '4 g_0',
+      'g_0 / 4',
+      '0',
     ],
     'Inside a uniform solid sphere, outer shells contribute zero net force and enclosed mass is M_enc = M (r / R)^3; thus g(r) = G M_enc / r^2 = g_0 (r / R), giving g_0 / 2 at r = R / 2.',
     [
@@ -969,9 +969,9 @@ const PHYS_C_MECH_ITEMS_U1_U2 = [
     'A satellite orbits a planet of mass M in a circular orbit of radius r. If a second satellite orbits the same planet in a circular orbit of radius 4 r, how does its orbital speed v_2 compare to v_1?',
     'v_2 = v_1 / 2',
     [
-      'v_2 = v_1 / 4 (uses linear inverse radius)',
-      'v_2 = v_1 / 16 (uses inverse-square force ratio)',
-      'v_2 = 2 v_1 (assumes outer orbits move faster)',
+      'v_2 = v_1 / 4',
+      'v_2 = v_1 / 16',
+      'v_2 = 2 v_1',
     ],
     'Equating G M m / r^2 = m v^2 / r gives v = sqrt(G M / r), scaling as 1 / sqrt(r); quadrupling orbital radius from r to 4 r therefore halves orbital speed to v_1 / 2.',
     [

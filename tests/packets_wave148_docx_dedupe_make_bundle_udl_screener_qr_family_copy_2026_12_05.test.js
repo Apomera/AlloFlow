@@ -16,6 +16,7 @@ import { createHash, webcrypto } from 'node:crypto';
 import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -318,7 +319,7 @@ describe('Wave 148: General Handout Directions Deduplication, Word Sounds Bundle
     expect(qrCopied[1]).toContain('ejemplos resueltos paso a paso');
 
     // 4. 21/21 SHA-256 desktop mirror verification for Wave 148 deliverables
-    const MIRRORS = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const MIRRORS = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     const FILES = [
       'packets_docx.js',
       'packets-make.js',

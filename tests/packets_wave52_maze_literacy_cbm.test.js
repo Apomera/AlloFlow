@@ -294,7 +294,7 @@ describe('Wave 52 — Main App Fixed-Form Literacy CBM Examiner Sheets (NWF, LNF
       // 2026-12-01 (Phase 1 NWF sanitization): Grade 1 Form B cleaned of offensive/real words; first clean pseudoword is 'fron'.
       { kind: 'NWF', formId: '1-B', expectedMax: 200, expectedUnit: 'CLS/min', expectSample: 'fron' },
       { kind: 'LNF', formId: 'K-C', expectedMax: 100, expectedUnit: 'LPM', expectSample: 'T' },
-      { kind: 'RAN', formId: 'K-A', expectedMax: 50, expectedUnit: 'seconds', expectSample: 'red' },
+      { kind: 'RAN', formId: 'K-A', expectedMax: 50, expectedUnit: 'seconds', expectSample: 'fish' },
       { kind: 'RAN', formId: '2-B', expectedMax: 50, expectedUnit: 'seconds', expectSample: '7' },
       { kind: 'ORF', formId: 'K-C', expectedMax: 30, expectedUnit: 'WCPM', expectSample: 'bird' },
       { kind: 'ORF', formId: '2-A', expectedMax: 103, expectedUnit: 'WCPM', expectSample: 'Maya' },
@@ -315,7 +315,8 @@ describe('Wave 52 — Main App Fixed-Form Literacy CBM Examiner Sheets (NWF, LNF
       const examiner = doc.querySelector('[data-cbm-page="examiner"]');
       expect(student, c.kind + ' student page').toBeTruthy();
       expect(examiner, c.kind + ' examiner page').toBeTruthy();
-      expect(student.textContent).toContain(c.expectSample);
+      // 2026-12-09: Kindergarten RAN shows pictures, so the name is the picture's label.
+      expect(student.textContent + [...student.querySelectorAll('svg')].map((n) => n.getAttribute('aria-label')).join(' ')).toContain(c.expectSample);
       expect(student.textContent).not.toMatch(/Grade\s*[K1-5]/i);
 
       // Examiner page carries line-by-line cumulative counts ending at exact totalCount
@@ -327,12 +328,11 @@ describe('Wave 52 — Main App Fixed-Form Literacy CBM Examiner Sheets (NWF, LNF
       }
 
       // Running-record miscue tally boxes + 60s timer / hesitation cues
-      expect(examiner.textContent).toContain('60-second');
-      expect(examiner.textContent).toContain('3-second hesitation');
-      expect(examiner.textContent).toContain('Substitutions');
-      expect(examiner.textContent).toContain('Omissions');
-      expect(examiner.textContent).toContain('Insertions');
-      expect(examiner.textContent).toContain('Self-Corrections');
+      // 2026-12-09: not on RAN, which is timed with a stopwatch and has no reading errors.
+      for (const cue of ['60-second', '3-second hesitation', 'Substitutions', 'Omissions', 'Insertions', 'Self-Corrections']) {
+        if (c.kind === 'RAN') expect(examiner.textContent).not.toContain(cue);
+        else expect(examiner.textContent).toContain(cue);
+      }
 
       if (c.kind === 'RAN') {
         expect(student.querySelector('.ran-practice')).toBeTruthy();

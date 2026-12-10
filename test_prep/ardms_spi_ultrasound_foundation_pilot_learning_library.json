@@ -4801,152 +4801,729 @@
     {
       "term": "Longitudinal Mechanical Wave",
       "definition": "Ultrasound wave requiring an elastic medium in which particles oscillate parallel to beam propagation through alternating compressions and rarefactions.",
-      "unitId": "spi-d1-acoustic-physics-tissue"
+      "unitId": "spi-d1-acoustic-physics-tissue",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-a4b8c8ef62393e16",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "longitudinal mechanical wave"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "spi-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "spi-ch-01",
+            "chapterTitle": "Chapter 1: Acoustic Physics, Pulsed Sound & Tissue Interaction",
+            "sectionId": "spi-ch-01-sec-01",
+            "sectionHeading": "Sound Waves, Period (T = 1/f), Frequency, Wavelength (λ = c/f), Propagation Speed (1540 m/s Soft Tissue) & Stiffness/Density",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Propagation Speed (1540 m/s)",
       "definition": "Velocity of sound determined strictly by the medium (stiffness dominates over density): Air 330 < Fat 1450 < Soft Tissue 1540 m/s (1.54 mm/µs) < Bone 4080 m/s.",
-      "unitId": "spi-d1-acoustic-physics-tissue"
+      "unitId": "spi-d1-acoustic-physics-tissue",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-c8826add4b3d3005",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "propagation speed (1540 m/s)",
+          "propagation speed",
+          "1540 m/s"
+        ],
+        "occurrenceCount": 12,
+        "chapterIds": [
+          "spi-ch-01",
+          "spi-ch-02",
+          "spi-ch-03",
+          "spi-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "spi-ch-01",
+            "chapterTitle": "Chapter 1: Acoustic Physics, Pulsed Sound & Tissue Interaction",
+            "sectionId": "spi-ch-01-sec-01",
+            "sectionHeading": "Sound Waves, Period (T = 1/f), Frequency, Wavelength (λ = c/f), Propagation Speed (1540 m/s Soft Tissue) & Stiffness/Density",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "spi-ch-01",
+            "chapterTitle": "Chapter 1: Acoustic Physics, Pulsed Sound & Tissue Interaction",
+            "sectionId": "spi-ch-01-sec-05",
+            "sectionHeading": "Acoustic Impedance (Z = ρc), Normal vs. Oblique Incidence, Snell’s Law Refraction & 13 µs/cm Range Equation",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "spi-ch-02",
+            "chapterTitle": "Chapter 2: Ultrasound Transducers, Beam Geometry & Resolution",
+            "sectionId": "spi-ch-02-sec-01",
+            "sectionHeading": "Piezoelectric Effect, PZT Curie Point, Matching Layer (λ/4), Backing/Damping Material, Bandwidth & Q-Factor",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "spi-ch-03",
+            "chapterTitle": "Chapter 3: Pulse-Echo Instrumentation, Display Modes & Image Artifacts",
+            "sectionId": "spi-ch-03-sec-03",
+            "sectionHeading": "Display Modes (A/B/M-Mode), Temporal Resolution Frame Rate (FR = c/[2·depth·lines]), Multi-Focus Trade-Offs, Tissue Harmonics & Elastography",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "spi-ch-03",
+            "chapterTitle": "Chapter 3: Pulse-Echo Instrumentation, Display Modes & Image Artifacts",
+            "sectionId": "spi-ch-03-sec-04",
+            "sectionHeading": "Propagation & Attenuation Artifacts — Reverberation, Comet Tail, Ring-Down, Mirror Image, Speed Error, Shadowing, Edge Shadow & Enhancement",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "spi-ch-04",
+            "chapterTitle": "Chapter 4: Doppler Hemodynamics, Quality Assurance & Bioeffects / ALARA",
+            "sectionId": "spi-ch-04-sec-02",
+            "sectionHeading": "Doppler Physics (f_D = 2·f0·v·cos(θ)/c), Angle Dependence (cos 60° = 0.5), CW vs. PW Doppler & Spectral Broadening",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "spi-ch-04",
+            "chapterTitle": "Chapter 4: Doppler Hemodynamics, Quality Assurance & Bioeffects / ALARA",
+            "sectionId": "spi-ch-04-sec-04",
+            "sectionHeading": "Quality Assurance Phantoms — Dead Zone, Axial/Lateral/Vertical/Horizontal Calibration, Sensitivity & Grayscale Dynamic Range",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "SPTA Intensity",
       "definition": "Spatial Peak Temporal Average intensity—highest intensity across the beam averaged over transmit and receive time; primary descriptor correlated with tissue heating bioeffects.",
-      "unitId": "spi-d1-acoustic-physics-tissue"
+      "unitId": "spi-d1-acoustic-physics-tissue",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-be17af7c1e8d6781"
     },
     {
       "term": "Decibel (dB) Scale",
       "definition": "Logarithmic ratio expressing relative intensity changes (10·log10[I2/I1]): +3 dB doubles, -3 dB halves, +10 dB multiplies 10×, and -20 dB leaves 1% remaining.",
-      "unitId": "spi-d1-acoustic-physics-tissue"
+      "unitId": "spi-d1-acoustic-physics-tissue",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-552bc8d5ad62ee82",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "decibel (db) scale"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "spi-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "spi-ch-01",
+            "chapterTitle": "Chapter 1: Acoustic Physics, Pulsed Sound & Tissue Interaction",
+            "sectionId": "spi-ch-01-sec-02",
+            "sectionHeading": "Amplitude, Power (∝ A²), Intensity (I = P/A), Spatial/Temporal Intensities (SATA/SPTA/SPTP) & Decibel Rules (±3 dB, ±10 dB)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Spatial Pulse Length (SPL)",
       "definition": "Physical distance occupied by one complete acoustic pulse (n × λ); fixed by crystal/medium, unaffected by depth, and directly determines axial resolution (SPL / 2).",
-      "unitId": "spi-d1-acoustic-physics-tissue"
+      "unitId": "spi-d1-acoustic-physics-tissue",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-6d7a6e980d41d6eb",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "spatial pulse length (spl)",
+          "spatial pulse length",
+          "spl"
+        ],
+        "occurrenceCount": 7,
+        "chapterIds": [
+          "spi-ch-01",
+          "spi-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "spi-ch-01",
+            "chapterTitle": "Chapter 1: Acoustic Physics, Pulsed Sound & Tissue Interaction",
+            "sectionId": "spi-ch-01-sec-03",
+            "sectionHeading": "Pulsed Wave Parameters — Pulse Duration (PD), Spatial Pulse Length (SPL), PRP, PRF & Duty Factor (DF)",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "spi-ch-02",
+            "chapterTitle": "Chapter 2: Ultrasound Transducers, Beam Geometry & Resolution",
+            "sectionId": "spi-ch-02-sec-03",
+            "sectionHeading": "Axial Resolution (LARRD = SPL/2) vs. Lateral Resolution (LATA = Beam Width) vs. Elevational/Slice-Thickness Resolution",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Duty Factor (DF)",
       "definition": "Fraction of time the ultrasound system actively transmits sound (PD / PRP); 0.1%–1% in pulsed B-mode imaging, 100% in CW Doppler, decreasing as imaging depth increases.",
-      "unitId": "spi-d1-acoustic-physics-tissue"
+      "unitId": "spi-d1-acoustic-physics-tissue",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-0ed340c3c1dfd331",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "duty factor (df)",
+          "duty factor",
+          "df"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "spi-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "spi-ch-01",
+            "chapterTitle": "Chapter 1: Acoustic Physics, Pulsed Sound & Tissue Interaction",
+            "sectionId": "spi-ch-01-sec-03",
+            "sectionHeading": "Pulsed Wave Parameters — Pulse Duration (PD), Spatial Pulse Length (SPL), PRP, PRF & Duty Factor (DF)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Half-Value Layer (HVL)",
       "definition": "Thickness of tissue that attenuates ultrasound intensity by exactly 50% (-3 dB); equals 3 / α = 6 / f (cm) in soft tissue, shrinking at higher frequencies.",
-      "unitId": "spi-d1-acoustic-physics-tissue"
+      "unitId": "spi-d1-acoustic-physics-tissue",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-36486a8fa60d0ed7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "half-value layer (hvl)",
+          "half-value layer",
+          "hvl"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "spi-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "spi-ch-01",
+            "chapterTitle": "Chapter 1: Acoustic Physics, Pulsed Sound & Tissue Interaction",
+            "sectionId": "spi-ch-01-sec-04",
+            "sectionHeading": "Attenuation — Absorption, Reflection, Scattering, 0.5 dB/cm/MHz Soft-Tissue Rule & Half-Value Layer (HVL)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Acoustic Impedance (Z = ρc)",
       "definition": "Medium property equal to density times propagation speed (Rayls) governing reflection at normal incidence via IRC = [(Z2-Z1)/(Z2+Z1)]²; coupling gel eliminates >99.9% air loss.",
-      "unitId": "spi-d1-acoustic-physics-tissue"
+      "unitId": "spi-d1-acoustic-physics-tissue",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-97be635df17060d8",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "acoustic impedance (z = ρc)",
+          "acoustic impedance"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "spi-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "spi-ch-01",
+            "chapterTitle": "Chapter 1: Acoustic Physics, Pulsed Sound & Tissue Interaction",
+            "sectionId": "spi-ch-01-sec-05",
+            "sectionHeading": "Acoustic Impedance (Z = ρc), Normal vs. Oblique Incidence, Snell’s Law Refraction & 13 µs/cm Range Equation",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Snell’s Law Refraction",
       "definition": "Bending of a transmitted ultrasound beam governed by sin(θ_t)/sin(θ_i) = c2/c1, occurring strictly when oblique incidence coincides with different tissue propagation speeds.",
-      "unitId": "spi-d1-acoustic-physics-tissue"
+      "unitId": "spi-d1-acoustic-physics-tissue",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-9738cceeea62939e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "snell’s law refraction"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "spi-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "spi-ch-01",
+            "chapterTitle": "Chapter 1: Acoustic Physics, Pulsed Sound & Tissue Interaction",
+            "sectionId": "spi-ch-01-sec-05",
+            "sectionHeading": "Acoustic Impedance (Z = ρc), Normal vs. Oblique Incidence, Snell’s Law Refraction & 13 µs/cm Range Equation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "13 µs/cm Range Equation",
       "definition": "Soft-tissue round-trip timing rule stating every 1 cm of reflector depth requires 13 µs of go-return travel time, capping maximum unambiguous PRF at 77,000 / Depth(cm).",
-      "unitId": "spi-d1-acoustic-physics-tissue"
+      "unitId": "spi-d1-acoustic-physics-tissue",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-0a13102624f7d558",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "13 μs/cm range equation"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "spi-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "spi-ch-01",
+            "chapterTitle": "Chapter 1: Acoustic Physics, Pulsed Sound & Tissue Interaction",
+            "sectionId": "spi-ch-01-sec-05",
+            "sectionHeading": "Acoustic Impedance (Z = ρc), Normal vs. Oblique Incidence, Snell’s Law Refraction & 13 µs/cm Range Equation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "PZT & Curie Point",
       "definition": "Lead Zirconate Titanate synthetic piezoelectric crystal (thickness λ/2) that loses permanent polarization if heated above its Curie point (~300°C–360°C), forbidding heat autoclaving.",
-      "unitId": "spi-d2-transducers-resolution"
+      "unitId": "spi-d2-transducers-resolution",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-e6d83812f4e9b550"
     },
     {
       "term": "Quarter-Wave Matching Layer",
       "definition": "Front-face transducer layer (thickness λ/4, impedance √[Z_PZT × Z_skin]) bridging acoustic impedance between PZT and skin via constructive interference.",
-      "unitId": "spi-d2-transducers-resolution"
+      "unitId": "spi-d2-transducers-resolution",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-f69c4c0a8c052276"
     },
     {
       "term": "Backing (Damping) Material",
       "definition": "Tungsten-loaded epoxy behind PZT that shortens pulse length for crisp axial resolution while lowering sensitivity, lowering Quality Factor, and widening frequency bandwidth.",
-      "unitId": "spi-d2-transducers-resolution"
+      "unitId": "spi-d2-transducers-resolution",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-cfc867eee29e20bd",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "backing (damping) material"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "spi-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "spi-ch-02",
+            "chapterTitle": "Chapter 2: Ultrasound Transducers, Beam Geometry & Resolution",
+            "sectionId": "spi-ch-02-sec-01",
+            "sectionHeading": "Piezoelectric Effect, PZT Curie Point, Matching Layer (λ/4), Backing/Damping Material, Bandwidth & Q-Factor",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Near Zone Length (Fresnel)",
       "definition": "Distance from transducer face to natural focus (NZL = D²f / 4c), where an unfocused circular beam narrows to D/2; larger diameter and higher frequency deepen NZL and cut divergence.",
-      "unitId": "spi-d2-transducers-resolution"
+      "unitId": "spi-d2-transducers-resolution",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-2eba564f60099e72",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "near zone length (fresnel)",
+          "near zone length",
+          "fresnel"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "spi-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "spi-ch-02",
+            "chapterTitle": "Chapter 2: Ultrasound Transducers, Beam Geometry & Resolution",
+            "sectionId": "spi-ch-02-sec-02",
+            "sectionHeading": "Sound Beam Anatomy — Near Zone Fresnel Length (NZL = D²f/4c), Focal Depth, Far Zone Fraunhofer Divergence & Beam Focusing",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Axial vs. Lateral Resolution",
       "definition": "Axial (LARRD = SPL/2) separates front-to-back targets along the beam (constant with depth); Lateral (LATA = Beam Width) separates side-by-side targets (varies with depth, best at focus).",
-      "unitId": "spi-d2-transducers-resolution"
+      "unitId": "spi-d2-transducers-resolution",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-7bfb1de8475ba915",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "axial vs. lateral resolution",
+          "axial",
+          "lateral resolution"
+        ],
+        "occurrenceCount": 17,
+        "chapterIds": [
+          "spi-ch-01",
+          "spi-ch-02",
+          "spi-ch-03",
+          "spi-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "spi-ch-01",
+            "chapterTitle": "Chapter 1: Acoustic Physics, Pulsed Sound & Tissue Interaction",
+            "sectionId": "spi-ch-01-sec-03",
+            "sectionHeading": "Pulsed Wave Parameters — Pulse Duration (PD), Spatial Pulse Length (SPL), PRP, PRF & Duty Factor (DF)",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "spi-ch-02",
+            "chapterTitle": "Chapter 2: Ultrasound Transducers, Beam Geometry & Resolution",
+            "sectionId": "spi-ch-02-sec-01",
+            "sectionHeading": "Piezoelectric Effect, PZT Curie Point, Matching Layer (λ/4), Backing/Damping Material, Bandwidth & Q-Factor",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "spi-ch-02",
+            "chapterTitle": "Chapter 2: Ultrasound Transducers, Beam Geometry & Resolution",
+            "sectionId": "spi-ch-02-sec-02",
+            "sectionHeading": "Sound Beam Anatomy — Near Zone Fresnel Length (NZL = D²f/4c), Focal Depth, Far Zone Fraunhofer Divergence & Beam Focusing",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "spi-ch-02",
+            "chapterTitle": "Chapter 2: Ultrasound Transducers, Beam Geometry & Resolution",
+            "sectionId": "spi-ch-02-sec-03",
+            "sectionHeading": "Axial Resolution (LARRD = SPL/2) vs. Lateral Resolution (LATA = Beam Width) vs. Elevational/Slice-Thickness Resolution",
+            "occurrences": 7
+          },
+          {
+            "chapterId": "spi-ch-02",
+            "chapterTitle": "Chapter 2: Ultrasound Transducers, Beam Geometry & Resolution",
+            "sectionId": "spi-ch-02-sec-05",
+            "sectionHeading": "Electronic Beam Steering, Dynamic Receive Focusing, Dynamic Aperture, Apodization & Transducer Care/Disinfection",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "spi-ch-03",
+            "chapterTitle": "Chapter 3: Pulse-Echo Instrumentation, Display Modes & Image Artifacts",
+            "sectionId": "spi-ch-03-sec-03",
+            "sectionHeading": "Display Modes (A/B/M-Mode), Temporal Resolution Frame Rate (FR = c/[2·depth·lines]), Multi-Focus Trade-Offs, Tissue Harmonics & Elastography",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "spi-ch-04",
+            "chapterTitle": "Chapter 4: Doppler Hemodynamics, Quality Assurance & Bioeffects / ALARA",
+            "sectionId": "spi-ch-04-sec-04",
+            "sectionHeading": "Quality Assurance Phantoms — Dead Zone, Axial/Lateral/Vertical/Horizontal Calibration, Sensitivity & Grayscale Dynamic Range",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Phased Array Steering/Focusing",
       "definition": "Compact rib-friendly array firing all elements together via nanosecond time-delay ramps (slope steers toward last fired) and curves (outer first focuses) to sweep a sector electronically.",
-      "unitId": "spi-d2-transducers-resolution"
+      "unitId": "spi-d2-transducers-resolution",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-45d42e998415f9a3"
     },
     {
       "term": "Dynamic Receive Focusing & Apodization",
       "definition": "Automatic continuous receive focusing across all depths with zero frame-rate cost; apodization tapers excitation voltage at array edges to suppress off-axis side and grating lobes.",
-      "unitId": "spi-d2-transducers-resolution"
+      "unitId": "spi-d2-transducers-resolution",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-5fd7c4bfd079b241"
     },
     {
       "term": "Spaulding High-Level Disinfection",
       "definition": "CDC/AIUM standard classifying endocavitary probes (transvaginal, transrectal, TEE) as Semi-Critical, requiring a protective sheath PLUS full cleaning and High-Level Disinfection after every exam.",
-      "unitId": "spi-d2-transducers-resolution"
+      "unitId": "spi-d2-transducers-resolution",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-3bf5a61443388d42",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "spaulding high-level disinfection"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "spi-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "spi-ch-02",
+            "chapterTitle": "Chapter 2: Ultrasound Transducers, Beam Geometry & Resolution",
+            "sectionId": "spi-ch-02-sec-05",
+            "sectionHeading": "Electronic Beam Steering, Dynamic Receive Focusing, Dynamic Aperture, Apodization & Transducer Care/Disinfection",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Five Receiver Functions (A-C-C-D-R)",
       "definition": "Mandatory signal-processing order: Amplification (Gain), Compensation (TGC), Compression (Dynamic Range), Demodulation (rectification + smoothing; NOT adjustable!), and Reject.",
-      "unitId": "spi-d3-instrumentation-artifacts"
+      "unitId": "spi-d3-instrumentation-artifacts",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-551dec216e0399cc",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "five receiver functions (a-c-c-d-r)",
+          "five receiver functions",
+          "a-c-c-d-r"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "spi-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "spi-ch-03",
+            "chapterTitle": "Chapter 3: Pulse-Echo Instrumentation, Display Modes & Image Artifacts",
+            "sectionId": "spi-ch-03-sec-01",
+            "sectionHeading": "Pulser/Beamformer Output Power & Receiver Five Functions — Amplification/Gain, TGC Compensation, Compression/Dynamic Range, Demodulation & Reject",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Write Zoom vs. Read Zoom",
       "definition": "Write Zoom (live preprocessing) rescans the ROI with denser scan lines and pixels for superior spatial resolution; Read Zoom (postprocessing) magnifies stored frozen pixels with no new detail.",
-      "unitId": "spi-d3-instrumentation-artifacts"
+      "unitId": "spi-d3-instrumentation-artifacts",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-d89869ed8da5f647",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "write zoom vs. read zoom",
+          "write zoom",
+          "read zoom"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "spi-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "spi-ch-03",
+            "chapterTitle": "Chapter 3: Pulse-Echo Instrumentation, Display Modes & Image Artifacts",
+            "sectionId": "spi-ch-03-sec-02",
+            "sectionHeading": "Scan Conversion, Pixels/Bits/Grayscale (2^n), Pre- vs. Post-Processing, Read vs. Write Zoom & Persistence",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Temporal Resolution (Frame Rate)",
       "definition": "Ability to track motion accurately via FR = 77,000 / (Depth × Lines × Foci); maximized by shallow depth, narrow sector, low line density, single focus, or M-mode.",
-      "unitId": "spi-d3-instrumentation-artifacts"
+      "unitId": "spi-d3-instrumentation-artifacts",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-aaa54d4886d16091",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "temporal resolution (frame rate)",
+          "temporal resolution",
+          "frame rate"
+        ],
+        "occurrenceCount": 10,
+        "chapterIds": [
+          "spi-ch-02",
+          "spi-ch-03",
+          "spi-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "spi-ch-02",
+            "chapterTitle": "Chapter 2: Ultrasound Transducers, Beam Geometry & Resolution",
+            "sectionId": "spi-ch-02-sec-05",
+            "sectionHeading": "Electronic Beam Steering, Dynamic Receive Focusing, Dynamic Aperture, Apodization & Transducer Care/Disinfection",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "spi-ch-03",
+            "chapterTitle": "Chapter 3: Pulse-Echo Instrumentation, Display Modes & Image Artifacts",
+            "sectionId": "spi-ch-03-sec-02",
+            "sectionHeading": "Scan Conversion, Pixels/Bits/Grayscale (2^n), Pre- vs. Post-Processing, Read vs. Write Zoom & Persistence",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "spi-ch-03",
+            "chapterTitle": "Chapter 3: Pulse-Echo Instrumentation, Display Modes & Image Artifacts",
+            "sectionId": "spi-ch-03-sec-03",
+            "sectionHeading": "Display Modes (A/B/M-Mode), Temporal Resolution Frame Rate (FR = c/[2·depth·lines]), Multi-Focus Trade-Offs, Tissue Harmonics & Elastography",
+            "occurrences": 6
+          },
+          {
+            "chapterId": "spi-ch-04",
+            "chapterTitle": "Chapter 4: Doppler Hemodynamics, Quality Assurance & Bioeffects / ALARA",
+            "sectionId": "spi-ch-04-sec-03",
+            "sectionHeading": "Nyquist Limit (PRF/2), Aliasing Remedies, Color Doppler Autocorrelation/Packet Size, Power Doppler & Wall Filter",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Tissue Harmonic Imaging (THI)",
       "definition": "Nonlinear reception of 2×f0 second-harmonic waves generated inside tissue (not at the crystal), dramatically suppressing near-field clutter, reverberation, and weak side/grating lobes.",
-      "unitId": "spi-d3-instrumentation-artifacts"
+      "unitId": "spi-d3-instrumentation-artifacts",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-b9da8648ecf1ac8c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tissue harmonic imaging (thi)",
+          "tissue harmonic imaging",
+          "thi"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "spi-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "spi-ch-03",
+            "chapterTitle": "Chapter 3: Pulse-Echo Instrumentation, Display Modes & Image Artifacts",
+            "sectionId": "spi-ch-03-sec-03",
+            "sectionHeading": "Display Modes (A/B/M-Mode), Temporal Resolution Frame Rate (FR = c/[2·depth·lines]), Multi-Focus Trade-Offs, Tissue Harmonics & Elastography",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "spi-ch-03",
+            "chapterTitle": "Chapter 3: Pulse-Echo Instrumentation, Display Modes & Image Artifacts",
+            "sectionId": "spi-ch-03-sec-05",
+            "sectionHeading": "Beam-Geometry & Timing Artifacts — Side Lobes, Grating Lobes, Slice Thickness, Refraction Duplication, Focal Banding & Range Ambiguity",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Propagation & Attenuation Artifacts",
       "definition": "Reverberation (equal lines), Comet Tail (tight metal/cholesterol), Ring-Down (gas resonance), Mirror (deeper copy), Speed Error (slow -> too deep), Shadowing, Edge Shadow, and Fluid Enhancement.",
-      "unitId": "spi-d3-instrumentation-artifacts"
+      "unitId": "spi-d3-instrumentation-artifacts",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-cf5e8700382a3e3d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "propagation & attenuation artifacts"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "spi-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "spi-ch-03",
+            "chapterTitle": "Chapter 3: Pulse-Echo Instrumentation, Display Modes & Image Artifacts",
+            "sectionId": "spi-ch-03-sec-04",
+            "sectionHeading": "Propagation & Attenuation Artifacts — Reverberation, Comet Tail, Ring-Down, Mirror Image, Speed Error, Shadowing, Edge Shadow & Enhancement",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Range Ambiguity & Refraction Artifacts",
       "definition": "Range Ambiguity occurs when PRF is too high, placing deep reflectors too shallow (fix: lower PRF); Refraction Duplication places a side-by-side duplicate at equal depth.",
-      "unitId": "spi-d3-instrumentation-artifacts"
+      "unitId": "spi-d3-instrumentation-artifacts",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-a05fc7477989283d"
     },
     {
       "term": "Poiseuille, Continuity & Bernoulli Laws",
       "definition": "Hemodynamic triad: Poiseuille R ∝ Lη/r⁴ (half radius = 16× resistance), Continuity Q = vA (stenosis accelerates flow), and Modified Bernoulli ΔP = 4v² (static pressure drops in stenotic jet).",
-      "unitId": "spi-d4-doppler-qa-bioeffects"
+      "unitId": "spi-d4-doppler-qa-bioeffects",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-84707e393306ae0e"
     },
     {
       "term": "Doppler Shift & Cosine Angle",
       "definition": "Audible kHz shift f_D = 2·f0·v·cos(θ)/c where cos(0°)=1, cos(60°)=0.5, and cos(90°)=0; vascular Doppler angles stay <= 60° to prevent severe velocity overestimation.",
-      "unitId": "spi-d4-doppler-qa-bioeffects"
+      "unitId": "spi-d4-doppler-qa-bioeffects",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-58226acdbe593db4"
     },
     {
       "term": "Nyquist Limit & Aliasing",
       "definition": "Maximum measurable PW/Color Doppler shift equal to PRF / 2; exceeding it causes spectral wraparound or color flip, remedied by raising PRF, shifting baseline, lowering f0, shallowing depth, or CW.",
-      "unitId": "spi-d4-doppler-qa-bioeffects"
+      "unitId": "spi-d4-doppler-qa-bioeffects",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-115d6539d107246e"
     },
     {
       "term": "Color vs. Power Doppler & Wall Filter",
       "definition": "Color uses autocorrelation for mean velocity/direction (bigger packet lowers FR); Power maps RBC amplitude for peak slow-flow sensitivity with no aliasing or direction; high-pass wall filter removes clutter.",
-      "unitId": "spi-d4-doppler-qa-bioeffects"
+      "unitId": "spi-d4-doppler-qa-bioeffects",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-cd89ec33614feaae",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "color vs. power doppler & wall filter",
+          "color",
+          "power doppler & wall filter"
+        ],
+        "occurrenceCount": 12,
+        "chapterIds": [
+          "spi-ch-02",
+          "spi-ch-03",
+          "spi-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "spi-ch-02",
+            "chapterTitle": "Chapter 2: Ultrasound Transducers, Beam Geometry & Resolution",
+            "sectionId": "spi-ch-02-sec-04",
+            "sectionHeading": "Array Transducers — Linear Sequential, Phased Array, Curvilinear Convex, Annular & 1.5D/2D Matrix Arrays",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "spi-ch-03",
+            "chapterTitle": "Chapter 3: Pulse-Echo Instrumentation, Display Modes & Image Artifacts",
+            "sectionId": "spi-ch-03-sec-02",
+            "sectionHeading": "Scan Conversion, Pixels/Bits/Grayscale (2^n), Pre- vs. Post-Processing, Read vs. Write Zoom & Persistence",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "spi-ch-04",
+            "chapterTitle": "Chapter 4: Doppler Hemodynamics, Quality Assurance & Bioeffects / ALARA",
+            "sectionId": "spi-ch-04-sec-03",
+            "sectionHeading": "Nyquist Limit (PRF/2), Aliasing Remedies, Color Doppler Autocorrelation/Packet Size, Power Doppler & Wall Filter",
+            "occurrences": 10
+          }
+        ]
+      }
     },
     {
       "term": "QA Phantoms & Hydrophone",
       "definition": "Tissue-equivalent phantom tests B-mode dead zone, resolution, calibration, and sensitivity; String/Flow phantoms test Doppler; Hydrophone measures local PNP/MI; Radiation Force Balance measures watts.",
-      "unitId": "spi-d4-doppler-qa-bioeffects"
+      "unitId": "spi-d4-doppler-qa-bioeffects",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-5be21132f5237c81"
     },
     {
       "term": "Thermal Index, Mechanical Index & ALARA",
       "definition": "ODS safety metrics: TI (TIS soft, TIB fetal bone, TIC cranial), MI = PNP/√f (FDA <= 1.9; inertial vs. stable cavitation), FDA SPTA <= 720 mW/cm², and ALARA (Gain before Output Power, M-mode in 1st tri).",
-      "unitId": "spi-d4-doppler-qa-bioeffects"
+      "unitId": "spi-d4-doppler-qa-bioeffects",
+      "id": "ardms-spi-ultrasound-foundation-pilot-term-3a29490449830d5e"
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7279,5 +7856,1399 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "spi-diag-01-acoustic-physics-tissue",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "spi-diag-01-acoustic-physics-tissue@spi-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/ardms_spi_ultrasound_foundation_pilot_learning_library.json#diagrams/spi-diag-01-acoustic-physics-tissue",
+      "title": "Acoustic Wave Mechanics, Decibels, Pulsed Parameters, Attenuation & Range Equation",
+      "caption": "Visual acoustic physics summary linking wave equations, soft-tissue speed (1540 m/s), intensity hierarchy, decibel shortcuts, pulsed timing, 0.5 dB/cm/MHz attenuation, acoustic impedance, Snell’s Law, and the 13 μs/cm range rule.",
+      "description": "Diagram summarizing sound wave period T equals 1 over f, wavelength equals 1.54 over f millimeters in soft tissue at 1540 meters per second, stiffness dominance over density, power proportional to amplitude squared, intensity ranking SPTP greater than SPPA greater than SPTA greater than SATA, decibel rules plus 3 dB doubles and plus 10 dB multiplies by ten, pulsed wave PD, SPL, PRP, PRF, duty factor, soft tissue attenuation 0.5 dB per cm per MHz and HVL equals 6 over f cm, acoustic impedance Z equals density times speed, intensity reflection coefficient, Snell Law refraction, and 13 microsecond per cm round-trip range equation with max PRF 77,000 divided by depth.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Acoustic Physics, Pulsed Sound & Tissue Interaction"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Waves, Intensity, Decibels & Pulsed Math"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "T = 1/f · λ = 1.54 / f (mm) · c = 1540 m/s"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "P ∝ A2 · I = P/A · SPTP > SPPA > SPTA (Heat) > SATA"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "+3 dB = 2x · -3 dB = 1/2 · +10 dB = 10x · -20 dB = 1%"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "PD = n/f · SPL = nλ · Depth UP -> PRP UP, PRF & DF DOWN"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Speed Order: Air (330) < Fat (1450) < Soft (1540) < Bone (4080)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Attenuation, Impedance, Snell & Range"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Atten = 0.5 × f × path (dB) · HVL = 6 / f (cm)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Absorption #1 · Rayleigh Scatter ∝ f4 (RBCs)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Z = ρc · IRC = [(Z2-Z1)/(Z2+Z1)]2 · IRC + ITC = 100%"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Refraction: Oblique + c1≠c2 (c2>c1 bends away)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Range: 13 μs/cm Round-Trip · Max PRF = 77,000 / Depth(cm)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Acoustic Physics, Pulsed Sound & Tissue Interaction"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Waves, Intensity, Decibels & Pulsed Math"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "T = 1/f · λ = 1.54 / f (mm) · c = 1540 m/s"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "P ∝ A2 · I = P/A · SPTP > SPPA > SPTA (Heat) > SATA"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "+3 dB = 2x · -3 dB = 1/2 · +10 dB = 10x · -20 dB = 1%"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "PD = n/f · SPL = nλ · Depth UP -> PRP UP, PRF & DF DOWN"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Speed Order: Air (330) < Fat (1450) < Soft (1540) < Bone (4080)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Attenuation, Impedance, Snell & Range"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Atten = 0.5 × f × path (dB) · HVL = 6 / f (cm)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Absorption #1 · Rayleigh Scatter ∝ f4 (RBCs)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Z = ρc · IRC = [(Z2-Z1)/(Z2+Z1)]2 · IRC + ITC = 100%"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Refraction: Oblique + c1≠c2 (c2>c1 bends away)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Range: 13 μs/cm Round-Trip · Max PRF = 77,000 / Depth(cm)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Acoustic Wave Mechanics, Decibels, Pulsed Parameters, Attenuation & Range Equation",
+        "caption": "Visual acoustic physics summary linking wave equations, soft-tissue speed (1540 m/s), intensity hierarchy, decibel shortcuts, pulsed timing, 0.5 dB/cm/MHz attenuation, acoustic impedance, Snell’s Law, and the 13 μs/cm range rule.",
+        "description": "Diagram summarizing sound wave period T equals 1 over f, wavelength equals 1.54 over f millimeters in soft tissue at 1540 meters per second, stiffness dominance over density, power proportional to amplitude squared, intensity ranking SPTP greater than SPPA greater than SPTA greater than SATA, decibel rules plus 3 dB doubles and plus 10 dB multiplies by ten, pulsed wave PD, SPL, PRP, PRF, duty factor, soft tissue attenuation 0.5 dB per cm per MHz and HVL equals 6 over f cm, acoustic impedance Z equals density times speed, intensity reflection coefficient, Snell Law refraction, and 13 microsecond per cm round-trip range equation with max PRF 77,000 divided by depth.",
+        "orderedLabels": [
+          "Acoustic Physics, Pulsed Sound & Tissue Interaction",
+          "Waves, Intensity, Decibels & Pulsed Math",
+          "T = 1/f · λ = 1.54 / f (mm) · c = 1540 m/s",
+          "P ∝ A2 · I = P/A · SPTP > SPPA > SPTA (Heat) > SATA",
+          "+3 dB = 2x · -3 dB = 1/2 · +10 dB = 10x · -20 dB = 1%",
+          "PD = n/f · SPL = nλ · Depth UP -> PRP UP, PRF & DF DOWN",
+          "Speed Order: Air (330) < Fat (1450) < Soft (1540) < Bone (4080)",
+          "Attenuation, Impedance, Snell & Range",
+          "Atten = 0.5 × f × path (dB) · HVL = 6 / f (cm)",
+          "Absorption #1 · Rayleigh Scatter ∝ f4 (RBCs)",
+          "Z = ρc · IRC = [(Z2-Z1)/(Z2+Z1)]2 · IRC + ITC = 100%",
+          "Refraction: Oblique + c1≠c2 (c2>c1 bends away)",
+          "Range: 13 μs/cm Round-Trip · Max PRF = 77,000 / Depth(cm)"
+        ],
+        "orderedText": "Title: Acoustic Wave Mechanics, Decibels, Pulsed Parameters, Attenuation & Range Equation\n\nCaption: Visual acoustic physics summary linking wave equations, soft-tissue speed (1540 m/s), intensity hierarchy, decibel shortcuts, pulsed timing, 0.5 dB/cm/MHz attenuation, acoustic impedance, Snell’s Law, and the 13 μs/cm range rule.\n\nDescription: Diagram summarizing sound wave period T equals 1 over f, wavelength equals 1.54 over f millimeters in soft tissue at 1540 meters per second, stiffness dominance over density, power proportional to amplitude squared, intensity ranking SPTP greater than SPPA greater than SPTA greater than SATA, decibel rules plus 3 dB doubles and plus 10 dB multiplies by ten, pulsed wave PD, SPL, PRP, PRF, duty factor, soft tissue attenuation 0.5 dB per cm per MHz and HVL equals 6 over f cm, acoustic impedance Z equals density times speed, intensity reflection coefficient, Snell Law refraction, and 13 microsecond per cm round-trip range equation with max PRF 77,000 divided by depth.\n\nDiagram labels in source reading order:\n1. Acoustic Physics, Pulsed Sound & Tissue Interaction\n2. Waves, Intensity, Decibels & Pulsed Math\n3. T = 1/f · λ = 1.54 / f (mm) · c = 1540 m/s\n4. P ∝ A2 · I = P/A · SPTP > SPPA > SPTA (Heat) > SATA\n5. +3 dB = 2x · -3 dB = 1/2 · +10 dB = 10x · -20 dB = 1%\n6. PD = n/f · SPL = nλ · Depth UP -> PRP UP, PRF & DF DOWN\n7. Speed Order: Air (330) < Fat (1450) < Soft (1540) < Bone (4080)\n8. Attenuation, Impedance, Snell & Range\n9. Atten = 0.5 × f × path (dB) · HVL = 6 / f (cm)\n10. Absorption #1 · Rayleigh Scatter ∝ f4 (RBCs)\n11. Z = ρc · IRC = [(Z2-Z1)/(Z2+Z1)]2 · IRC + ITC = 100%\n12. Refraction: Oblique + c1≠c2 (c2>c1 bends away)\n13. Range: 13 μs/cm Round-Trip · Max PRF = 77,000 / Depth(cm)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "22e55d54da6a03b3a5e386735f014b1585e769e468e691f637d686eec7cc93ae",
+        "legacyMetadata": "34a94f4b47d8a48b69f22d2e8dea920d986c64d9574b4d7c76a19f3b54a4c55e",
+        "nativeVector": "ed0d0949633cac71608ac6b75daad8f1bf3fa60e94be501b056aafe63a828dd7",
+        "orderedLabels": "416f492e2077cfd8b5438b40958e27b4a5d176026f9559f162f7269b10e6cdef",
+        "completeTextAlternative": "1fedd279b314c947bbe41ca53ac77fdc2f475e1def5827c7c172db87c9839806"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "spi-diag-02-transducers-resolution",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "spi-diag-02-transducers-resolution@spi-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/ardms_spi_ultrasound_foundation_pilot_learning_library.json#diagrams/spi-diag-02-transducers-resolution",
+      "title": "Transducer Anatomy, Beam Geometry, Axial/Lateral/Elevational Resolution & Arrays",
+      "caption": "Visual transducer and resolution guide contrasting PZT half-wave and matching quarter-wave layers, damping/Q-factor, near-zone Fresnel length, LARRD vs. LATA resolution, array types, electronic beamforming, and Spaulding HLD.",
+      "description": "Diagram detailing PZT active element half-wavelength thickness and Curie point depolarization, quarter-wavelength matching layer, impedance order PZT greater than matching layer greater than gel greater than skin, backing damping widening bandwidth and lowering Q-factor, near-zone Fresnel length D squared f over 4c, beam width D over 2 at focus, axial resolution LARRD equals SPL over 2, lateral resolution LATA equals beam width, elevational slice thickness, linear rectangular sequential arrays, phased sector arrays with nanosecond steering and focusing delays, dynamic receive focusing with zero frame-rate cost, apodization voltage tapering, and Spaulding semi-critical high-level disinfection for endocavitary probes.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Ultrasound Transducers, Beam Geometry & Resolution"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "PZT Construction, Beam & Spatial Axes"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "PZT = λ/2 · Matching = λ/4 · Z: PZT > Match > Gel > Skin"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Backing: Short SPL · Wide BW · Low Q · Lower Sens"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "NZL = D2f/(4c) · Focus Width = D/2 · Big D/f = Less Div"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Axial (LARRD) = SPL/2 · Lateral (LATA) = Beam Width"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Elevational = Slice Thickness (Fixed 1D vs. Active 1.5D/2D)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Arrays, Beamforming & Probe Safety"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Linear=Rect · Convex=Blunt Sector · Phased=Rib Sector"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Steer = Slope Delay · Focus = Curved Delay (Outer 1st)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Dynamic Receive Focus = Auto, 0 Frame-Rate Penalty"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Apodization = Edge Voltage Taper (Kills Side/Grating)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Endocavitary (TV/TR/TEE) = Sheath + High-Level Disinfect"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Ultrasound Transducers, Beam Geometry & Resolution"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "PZT Construction, Beam & Spatial Axes"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "PZT = λ/2 · Matching = λ/4 · Z: PZT > Match > Gel > Skin"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Backing: Short SPL · Wide BW · Low Q · Lower Sens"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "NZL = D2f/(4c) · Focus Width = D/2 · Big D/f = Less Div"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Axial (LARRD) = SPL/2 · Lateral (LATA) = Beam Width"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Elevational = Slice Thickness (Fixed 1D vs. Active 1.5D/2D)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Arrays, Beamforming & Probe Safety"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Linear=Rect · Convex=Blunt Sector · Phased=Rib Sector"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Steer = Slope Delay · Focus = Curved Delay (Outer 1st)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Dynamic Receive Focus = Auto, 0 Frame-Rate Penalty"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Apodization = Edge Voltage Taper (Kills Side/Grating)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Endocavitary (TV/TR/TEE) = Sheath + High-Level Disinfect"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Transducer Anatomy, Beam Geometry, Axial/Lateral/Elevational Resolution & Arrays",
+        "caption": "Visual transducer and resolution guide contrasting PZT half-wave and matching quarter-wave layers, damping/Q-factor, near-zone Fresnel length, LARRD vs. LATA resolution, array types, electronic beamforming, and Spaulding HLD.",
+        "description": "Diagram detailing PZT active element half-wavelength thickness and Curie point depolarization, quarter-wavelength matching layer, impedance order PZT greater than matching layer greater than gel greater than skin, backing damping widening bandwidth and lowering Q-factor, near-zone Fresnel length D squared f over 4c, beam width D over 2 at focus, axial resolution LARRD equals SPL over 2, lateral resolution LATA equals beam width, elevational slice thickness, linear rectangular sequential arrays, phased sector arrays with nanosecond steering and focusing delays, dynamic receive focusing with zero frame-rate cost, apodization voltage tapering, and Spaulding semi-critical high-level disinfection for endocavitary probes.",
+        "orderedLabels": [
+          "Ultrasound Transducers, Beam Geometry & Resolution",
+          "PZT Construction, Beam & Spatial Axes",
+          "PZT = λ/2 · Matching = λ/4 · Z: PZT > Match > Gel > Skin",
+          "Backing: Short SPL · Wide BW · Low Q · Lower Sens",
+          "NZL = D2f/(4c) · Focus Width = D/2 · Big D/f = Less Div",
+          "Axial (LARRD) = SPL/2 · Lateral (LATA) = Beam Width",
+          "Elevational = Slice Thickness (Fixed 1D vs. Active 1.5D/2D)",
+          "Arrays, Beamforming & Probe Safety",
+          "Linear=Rect · Convex=Blunt Sector · Phased=Rib Sector",
+          "Steer = Slope Delay · Focus = Curved Delay (Outer 1st)",
+          "Dynamic Receive Focus = Auto, 0 Frame-Rate Penalty",
+          "Apodization = Edge Voltage Taper (Kills Side/Grating)",
+          "Endocavitary (TV/TR/TEE) = Sheath + High-Level Disinfect"
+        ],
+        "orderedText": "Title: Transducer Anatomy, Beam Geometry, Axial/Lateral/Elevational Resolution & Arrays\n\nCaption: Visual transducer and resolution guide contrasting PZT half-wave and matching quarter-wave layers, damping/Q-factor, near-zone Fresnel length, LARRD vs. LATA resolution, array types, electronic beamforming, and Spaulding HLD.\n\nDescription: Diagram detailing PZT active element half-wavelength thickness and Curie point depolarization, quarter-wavelength matching layer, impedance order PZT greater than matching layer greater than gel greater than skin, backing damping widening bandwidth and lowering Q-factor, near-zone Fresnel length D squared f over 4c, beam width D over 2 at focus, axial resolution LARRD equals SPL over 2, lateral resolution LATA equals beam width, elevational slice thickness, linear rectangular sequential arrays, phased sector arrays with nanosecond steering and focusing delays, dynamic receive focusing with zero frame-rate cost, apodization voltage tapering, and Spaulding semi-critical high-level disinfection for endocavitary probes.\n\nDiagram labels in source reading order:\n1. Ultrasound Transducers, Beam Geometry & Resolution\n2. PZT Construction, Beam & Spatial Axes\n3. PZT = λ/2 · Matching = λ/4 · Z: PZT > Match > Gel > Skin\n4. Backing: Short SPL · Wide BW · Low Q · Lower Sens\n5. NZL = D2f/(4c) · Focus Width = D/2 · Big D/f = Less Div\n6. Axial (LARRD) = SPL/2 · Lateral (LATA) = Beam Width\n7. Elevational = Slice Thickness (Fixed 1D vs. Active 1.5D/2D)\n8. Arrays, Beamforming & Probe Safety\n9. Linear=Rect · Convex=Blunt Sector · Phased=Rib Sector\n10. Steer = Slope Delay · Focus = Curved Delay (Outer 1st)\n11. Dynamic Receive Focus = Auto, 0 Frame-Rate Penalty\n12. Apodization = Edge Voltage Taper (Kills Side/Grating)\n13. Endocavitary (TV/TR/TEE) = Sheath + High-Level Disinfect"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "5fdce2ac401f0a76f270704930ce3b3e22638e7f3c5716699c216e11fe2902b3",
+        "legacyMetadata": "db6bd034778dba2e45523b8315513597d7fe05e9924a2968d1cfe7e58fb91e99",
+        "nativeVector": "fb9c69eadb546231a37a03d5ae26c6cd5b462767d3360036610f6770df2c81ac",
+        "orderedLabels": "d5cfc0a113e849927b4ea7b560a6420c7d666975397d1ea0f179be0832cf9470",
+        "completeTextAlternative": "930062175f67c1f70584fa7f8d0c1351c9b73ed0b53c68ca261af5ee2a62ce9e"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "spi-diag-03-instrumentation-artifacts",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "spi-diag-03-instrumentation-artifacts@spi-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/ardms_spi_ultrasound_foundation_pilot_learning_library.json#diagrams/spi-diag-03-instrumentation-artifacts",
+      "title": "Receiver Five Functions, Scan Conversion, Temporal Resolution & Ultrasound Artifacts",
+      "caption": "Visual pulse-echo instrumentation and artifact matrix mapping the five receiver functions, bit-depth grayscale, pre/post processing, frame rate, tissue harmonics, and propagation/attenuation/beam/timing artifacts.",
+      "description": "Diagram mapping receiver five functions amplification, TGC compensation, logarithmic compression, automatic non-adjustable demodulation, and reject; scan converter grayscale shades 2 to the n bits; preprocessing live-only write zoom versus postprocessing frozen read zoom; frame rate 77,000 divided by depth times lines times foci; M-mode peak temporal resolution; tissue second harmonics 2 f0 generated in tissue; propagation artifacts reverberation, comet tail, ring-down, deeper mirror image, slower speed too deep error; attenuation artifacts shadowing, edge shadow, and posterior enhancement; and beam-timing artifacts side/grating lobes, slice-thickness fill-in, side-by-side refraction duplication, and shallow range ambiguity.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Pulse-Echo Instrumentation, Modes & Image Artifacts"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Receiver, Scan Converter & Frame Rate"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "A-C-C-D-R: Amp · TGC · Comp · Demod(Auto!) · Reject"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Narrow Dyn Range = High Contrast · Gray Shades = 2^n"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Write Zoom = Pre/Live Rescan · Read Zoom = Post/Frozen"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "FR = 77,000 / (Depth × Lines × Foci) · M-Mode = Top TR"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Harmonics = 2×f0 Born in Tissue · Stiff = Fast Shear Wave"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Diagnostic Ultrasound Artifact Matrix"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Reverb=Equal · Comet=Tight · Ring-Down=Gas Resonance"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Mirror = Deeper Across Diaphragm · Slow c -> Too Deep"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Shadow = Stone/Bone · Enhance = Fluid Cyst · Edge = Bend"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Lobes = Lateral · Slice = Cyst Fill · Refract = Side-by-Side"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "Range Ambiguity = High PRF -> Too Shallow (Fix: ↓PRF)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Pulse-Echo Instrumentation, Modes & Image Artifacts"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Receiver, Scan Converter & Frame Rate"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "A-C-C-D-R: Amp · TGC · Comp · Demod(Auto!) · Reject"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Narrow Dyn Range = High Contrast · Gray Shades = 2^n"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Write Zoom = Pre/Live Rescan · Read Zoom = Post/Frozen"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "FR = 77,000 / (Depth × Lines × Foci) · M-Mode = Top TR"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Harmonics = 2×f0 Born in Tissue · Stiff = Fast Shear Wave"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Diagnostic Ultrasound Artifact Matrix"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Reverb=Equal · Comet=Tight · Ring-Down=Gas Resonance"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Mirror = Deeper Across Diaphragm · Slow c -> Too Deep"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Shadow = Stone/Bone · Enhance = Fluid Cyst · Edge = Bend"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Lobes = Lateral · Slice = Cyst Fill · Refract = Side-by-Side"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Range Ambiguity = High PRF -> Too Shallow (Fix: ↓PRF)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Receiver Five Functions, Scan Conversion, Temporal Resolution & Ultrasound Artifacts",
+        "caption": "Visual pulse-echo instrumentation and artifact matrix mapping the five receiver functions, bit-depth grayscale, pre/post processing, frame rate, tissue harmonics, and propagation/attenuation/beam/timing artifacts.",
+        "description": "Diagram mapping receiver five functions amplification, TGC compensation, logarithmic compression, automatic non-adjustable demodulation, and reject; scan converter grayscale shades 2 to the n bits; preprocessing live-only write zoom versus postprocessing frozen read zoom; frame rate 77,000 divided by depth times lines times foci; M-mode peak temporal resolution; tissue second harmonics 2 f0 generated in tissue; propagation artifacts reverberation, comet tail, ring-down, deeper mirror image, slower speed too deep error; attenuation artifacts shadowing, edge shadow, and posterior enhancement; and beam-timing artifacts side/grating lobes, slice-thickness fill-in, side-by-side refraction duplication, and shallow range ambiguity.",
+        "orderedLabels": [
+          "Pulse-Echo Instrumentation, Modes & Image Artifacts",
+          "Receiver, Scan Converter & Frame Rate",
+          "A-C-C-D-R: Amp · TGC · Comp · Demod(Auto!) · Reject",
+          "Narrow Dyn Range = High Contrast · Gray Shades = 2^n",
+          "Write Zoom = Pre/Live Rescan · Read Zoom = Post/Frozen",
+          "FR = 77,000 / (Depth × Lines × Foci) · M-Mode = Top TR",
+          "Harmonics = 2×f0 Born in Tissue · Stiff = Fast Shear Wave",
+          "Diagnostic Ultrasound Artifact Matrix",
+          "Reverb=Equal · Comet=Tight · Ring-Down=Gas Resonance",
+          "Mirror = Deeper Across Diaphragm · Slow c -> Too Deep",
+          "Shadow = Stone/Bone · Enhance = Fluid Cyst · Edge = Bend",
+          "Lobes = Lateral · Slice = Cyst Fill · Refract = Side-by-Side",
+          "Range Ambiguity = High PRF -> Too Shallow (Fix: ↓PRF)"
+        ],
+        "orderedText": "Title: Receiver Five Functions, Scan Conversion, Temporal Resolution & Ultrasound Artifacts\n\nCaption: Visual pulse-echo instrumentation and artifact matrix mapping the five receiver functions, bit-depth grayscale, pre/post processing, frame rate, tissue harmonics, and propagation/attenuation/beam/timing artifacts.\n\nDescription: Diagram mapping receiver five functions amplification, TGC compensation, logarithmic compression, automatic non-adjustable demodulation, and reject; scan converter grayscale shades 2 to the n bits; preprocessing live-only write zoom versus postprocessing frozen read zoom; frame rate 77,000 divided by depth times lines times foci; M-mode peak temporal resolution; tissue second harmonics 2 f0 generated in tissue; propagation artifacts reverberation, comet tail, ring-down, deeper mirror image, slower speed too deep error; attenuation artifacts shadowing, edge shadow, and posterior enhancement; and beam-timing artifacts side/grating lobes, slice-thickness fill-in, side-by-side refraction duplication, and shallow range ambiguity.\n\nDiagram labels in source reading order:\n1. Pulse-Echo Instrumentation, Modes & Image Artifacts\n2. Receiver, Scan Converter & Frame Rate\n3. A-C-C-D-R: Amp · TGC · Comp · Demod(Auto!) · Reject\n4. Narrow Dyn Range = High Contrast · Gray Shades = 2^n\n5. Write Zoom = Pre/Live Rescan · Read Zoom = Post/Frozen\n6. FR = 77,000 / (Depth × Lines × Foci) · M-Mode = Top TR\n7. Harmonics = 2×f0 Born in Tissue · Stiff = Fast Shear Wave\n8. Diagnostic Ultrasound Artifact Matrix\n9. Reverb=Equal · Comet=Tight · Ring-Down=Gas Resonance\n10. Mirror = Deeper Across Diaphragm · Slow c -> Too Deep\n11. Shadow = Stone/Bone · Enhance = Fluid Cyst · Edge = Bend\n12. Lobes = Lateral · Slice = Cyst Fill · Refract = Side-by-Side\n13. Range Ambiguity = High PRF -> Too Shallow (Fix: ↓PRF)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "d92b4fa7df4f285a33f57c33d52e1812a2a69da7d39df355395e262d172e89e3",
+        "legacyMetadata": "5e7dcc623857a328cb774f2aeb08bd5600d995babbeba2396689efe5e509a35b",
+        "nativeVector": "3aeaeb9298a52b8c12b52afd648fe555274b636fe3341018731e73f26e9360a1",
+        "orderedLabels": "6da0f1b6cce91ffee8962583a84f1e4675fd38a3b01efadb6792ae69e892fc9a",
+        "completeTextAlternative": "2b47db153c5ef2ff1b460dea6721851ef0354492fba10d41471adb96a1470fad"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "spi-diag-04-doppler-qa-bioeffects",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "spi-diag-04-doppler-qa-bioeffects@spi-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/ardms_spi_ultrasound_foundation_pilot_learning_library.json#diagrams/spi-diag-04-doppler-qa-bioeffects",
+      "title": "Doppler Hemodynamics, Nyquist Aliasing, QA Phantoms & Bioeffects / ALARA",
+      "caption": "Visual Doppler, QA, and bioeffects blueprint combining Poiseuille/Continuity/Bernoulli math, Doppler cosine physics, Nyquist aliasing remedies, phantom testing, Thermal/Mechanical Indices, and ALARA.",
+      "description": "Diagram synthesizing Continuity Q equals vA, Poiseuille resistance inversely proportional to radius to the fourth power, Modified Bernoulli delta P equals 4 v squared, Reynolds above 2000 turbulence, standing hydrostatic pressure, Doppler equation 2 f0 v cos theta over c, cos 60 degrees equals 0.5, CW no aliasing versus PW range gate, Nyquist limit PRF over 2 and aliasing remedies, color Doppler autocorrelation mean velocity versus power Doppler slow-flow sensitivity, QA tissue-equivalent phantom, string phantom, hydrophone, radiation force balance, Thermal Indices TIS TIB TIC, Mechanical Index PNP over square root of frequency capped at 1.9, FDA SPTA 720 mW per cm squared cap, and ALARA Gain before Output Power.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Doppler Hemodynamics, Quality Assurance & Bioeffects / ALARA"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Hemodynamics, Doppler & Aliasing"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "R ∝ 1/r4 (1⁄2r = 16×R) · Q = vA · ΔP = 4v2 · Re > 2000"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "f_D = 2·f0·v·cos(θ)/c · cos60°=0.5 · Keep θ ≤ 60°"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "CW = No Alias / No Range · PW = Gate / Aliases"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Nyquist = PRF/2 · Fix: ↑PRF, Shift Base, ↓f0, ↓Depth, CW"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Color=Autocorr(Mean) · Power=Slow/No Alias · Wall=High-Pass"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "QA Phantoms, Bioeffects & ALARA"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Tissue Phantom=B-Mode · String/Flow=Doppler · Hydro=PNP"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "TI: TIS(Soft/1st Tri) · TIB(Fetal Bone) · TIC(Cranial)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "MI = PNP / √f ≤ 1.9 · FDA SPTA ≤ 720 mW/cm2"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Cavitation: Stable (Oscillate) vs. Inertial (Collapse)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "ALARA: Gain Before Power · M-Mode (Not PW) in 1st Tri"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Doppler Hemodynamics, Quality Assurance & Bioeffects / ALARA"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Hemodynamics, Doppler & Aliasing"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "R ∝ 1/r4 (1⁄2r = 16×R) · Q = vA · ΔP = 4v2 · Re > 2000"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "f_D = 2·f0·v·cos(θ)/c · cos60°=0.5 · Keep θ ≤ 60°"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "CW = No Alias / No Range · PW = Gate / Aliases"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Nyquist = PRF/2 · Fix: ↑PRF, Shift Base, ↓f0, ↓Depth, CW"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Color=Autocorr(Mean) · Power=Slow/No Alias · Wall=High-Pass"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "QA Phantoms, Bioeffects & ALARA"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Tissue Phantom=B-Mode · String/Flow=Doppler · Hydro=PNP"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "TI: TIS(Soft/1st Tri) · TIB(Fetal Bone) · TIC(Cranial)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "MI = PNP / √f ≤ 1.9 · FDA SPTA ≤ 720 mW/cm2"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Cavitation: Stable (Oscillate) vs. Inertial (Collapse)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "ALARA: Gain Before Power · M-Mode (Not PW) in 1st Tri"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Doppler Hemodynamics, Nyquist Aliasing, QA Phantoms & Bioeffects / ALARA",
+        "caption": "Visual Doppler, QA, and bioeffects blueprint combining Poiseuille/Continuity/Bernoulli math, Doppler cosine physics, Nyquist aliasing remedies, phantom testing, Thermal/Mechanical Indices, and ALARA.",
+        "description": "Diagram synthesizing Continuity Q equals vA, Poiseuille resistance inversely proportional to radius to the fourth power, Modified Bernoulli delta P equals 4 v squared, Reynolds above 2000 turbulence, standing hydrostatic pressure, Doppler equation 2 f0 v cos theta over c, cos 60 degrees equals 0.5, CW no aliasing versus PW range gate, Nyquist limit PRF over 2 and aliasing remedies, color Doppler autocorrelation mean velocity versus power Doppler slow-flow sensitivity, QA tissue-equivalent phantom, string phantom, hydrophone, radiation force balance, Thermal Indices TIS TIB TIC, Mechanical Index PNP over square root of frequency capped at 1.9, FDA SPTA 720 mW per cm squared cap, and ALARA Gain before Output Power.",
+        "orderedLabels": [
+          "Doppler Hemodynamics, Quality Assurance & Bioeffects / ALARA",
+          "Hemodynamics, Doppler & Aliasing",
+          "R ∝ 1/r4 (1⁄2r = 16×R) · Q = vA · ΔP = 4v2 · Re > 2000",
+          "f_D = 2·f0·v·cos(θ)/c · cos60°=0.5 · Keep θ ≤ 60°",
+          "CW = No Alias / No Range · PW = Gate / Aliases",
+          "Nyquist = PRF/2 · Fix: ↑PRF, Shift Base, ↓f0, ↓Depth, CW",
+          "Color=Autocorr(Mean) · Power=Slow/No Alias · Wall=High-Pass",
+          "QA Phantoms, Bioeffects & ALARA",
+          "Tissue Phantom=B-Mode · String/Flow=Doppler · Hydro=PNP",
+          "TI: TIS(Soft/1st Tri) · TIB(Fetal Bone) · TIC(Cranial)",
+          "MI = PNP / √f ≤ 1.9 · FDA SPTA ≤ 720 mW/cm2",
+          "Cavitation: Stable (Oscillate) vs. Inertial (Collapse)",
+          "ALARA: Gain Before Power · M-Mode (Not PW) in 1st Tri"
+        ],
+        "orderedText": "Title: Doppler Hemodynamics, Nyquist Aliasing, QA Phantoms & Bioeffects / ALARA\n\nCaption: Visual Doppler, QA, and bioeffects blueprint combining Poiseuille/Continuity/Bernoulli math, Doppler cosine physics, Nyquist aliasing remedies, phantom testing, Thermal/Mechanical Indices, and ALARA.\n\nDescription: Diagram synthesizing Continuity Q equals vA, Poiseuille resistance inversely proportional to radius to the fourth power, Modified Bernoulli delta P equals 4 v squared, Reynolds above 2000 turbulence, standing hydrostatic pressure, Doppler equation 2 f0 v cos theta over c, cos 60 degrees equals 0.5, CW no aliasing versus PW range gate, Nyquist limit PRF over 2 and aliasing remedies, color Doppler autocorrelation mean velocity versus power Doppler slow-flow sensitivity, QA tissue-equivalent phantom, string phantom, hydrophone, radiation force balance, Thermal Indices TIS TIB TIC, Mechanical Index PNP over square root of frequency capped at 1.9, FDA SPTA 720 mW per cm squared cap, and ALARA Gain before Output Power.\n\nDiagram labels in source reading order:\n1. Doppler Hemodynamics, Quality Assurance & Bioeffects / ALARA\n2. Hemodynamics, Doppler & Aliasing\n3. R ∝ 1/r4 (1⁄2r = 16×R) · Q = vA · ΔP = 4v2 · Re > 2000\n4. f_D = 2·f0·v·cos(θ)/c · cos60°=0.5 · Keep θ ≤ 60°\n5. CW = No Alias / No Range · PW = Gate / Aliases\n6. Nyquist = PRF/2 · Fix: ↑PRF, Shift Base, ↓f0, ↓Depth, CW\n7. Color=Autocorr(Mean) · Power=Slow/No Alias · Wall=High-Pass\n8. QA Phantoms, Bioeffects & ALARA\n9. Tissue Phantom=B-Mode · String/Flow=Doppler · Hydro=PNP\n10. TI: TIS(Soft/1st Tri) · TIB(Fetal Bone) · TIC(Cranial)\n11. MI = PNP / √f ≤ 1.9 · FDA SPTA ≤ 720 mW/cm2\n12. Cavitation: Stable (Oscillate) vs. Inertial (Collapse)\n13. ALARA: Gain Before Power · M-Mode (Not PW) in 1st Tri"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "9f94dd7010f1f37cf0e1e03ba41052549ee6e9916febf0c5c357790edc923944",
+        "legacyMetadata": "92c473e901bfe3c30d113a4b6eb8d0e177e2d580142971eb86cdf2ead834d336",
+        "nativeVector": "dd0b378ce33377b50305dd85141aaa9cec5d056dcf3222d1ebc73dd2582819bd",
+        "orderedLabels": "623bdb835e584f86e7bd42013ec2d1c8c4a273c4f0f11c1cd8b79a8373729fcb",
+        "completeTextAlternative": "cfe9cb3891d6bd7b69c374338d0f5093f27f6455802137814074b69d4de68022"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

@@ -22020,7 +22020,6 @@
       "ships_sunk": "سفن غارقة",
       "naval_coordinates_work_the_same_way_as": "تعمل الإحداثيات البحرية بنفس طريقة الإحداثيات الرياضية. حرف + رقم = نقطة على الشبكة.",
       "portland_me": "بورتلاند، ME",
-      "aaron_is_here": "آرون هنا!",
       "new_york_ny": "نيويورك، NY",
       "london_uk": "لندن، المملكة المتحدة",
       "cairo_egypt": "القاهرة، مصر",

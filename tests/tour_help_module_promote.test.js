@@ -7,13 +7,16 @@ import { readFileSync } from 'node:fs';
 
 const ANTI = readFileSync(process.env.TOUR_PROMOTE_HOST || 'AlloFlowANTI.txt', 'utf8');
 const start = ANTI.indexOf('  // The tour draws with TourOverlay (MiscPanels), Help Mode with SpotlightTourView.');
-const body = start < 0 ? '' : ANTI.slice(ANTI.indexOf('useEffect(', start), ANTI.indexOf('}, [runTour, isHelpMode]);', start) + '}, [runTour, isHelpMode]);'.length);
+// f52629f8cb widened the effect to the UDL Guide and math fluency: [runTour, isHelpMode, showUDLGuide, activeView].
+const DEPS = '}, [runTour, isHelpMode, showUDLGuide, activeView]);';
+const body = start < 0 ? '' : ANTI.slice(ANTI.indexOf('useEffect(', start), ANTI.indexOf(DEPS, start) + DEPS.length);
 
 function run(state, loaded = {}) {
   const asked = [];
   const window = { AlloModules: { ...loaded }, __alloPromoteModule: (name) => asked.push(name) };
   let effect;
-  new Function('useEffect', 'window', 'runTour', 'isHelpMode', body)((fn) => { effect = fn; }, window, state.runTour, state.isHelpMode);
+  new Function('useEffect', 'window', 'runTour', 'isHelpMode', 'showUDLGuide', 'activeView', 'setTourOverlayTick', body)(
+    (fn) => { effect = fn; }, window, state.runTour, state.isHelpMode, !!state.showUDLGuide, state.activeView || 'input', () => {});
   effect();
   return asked;
 }
@@ -21,7 +24,7 @@ function run(state, loaded = {}) {
 describe('tour and Help Mode ask for their popup modules', () => {
   it('exists after the tour state it reads', () => {
     expect(start).toBeGreaterThan(ANTI.indexOf('const [runTour, setRunTour] = useState(false);'));
-    expect(body).toContain('[runTour, isHelpMode]');
+    expect(body).toContain(DEPS);
   });
   it('starting the tour asks for the tour overlay, the AI Guide button it points at, and the spotlight', () => {
     // 2026-11-18: the browser run skipped the AI Guide step; that button's module loaded 10-30 s in.
@@ -29,6 +32,9 @@ describe('tour and Help Mode ask for their popup modules', () => {
   });
   it('turning on Help Mode asks for the spotlight only', () => {
     expect(run({ runTour: false, isHelpMode: true })).toEqual(['ViewSpotlightTourModule']);
+  });
+  it('opening the UDL Guide asks for its modal and chat', () => {
+    expect(run({ runTour: false, isHelpMode: false, showUDLGuide: true })).toEqual(['MiscModals', 'UdlChatModule']);
   });
   it('asks for nothing when idle, or when the modules are already there', () => {
     expect(run({ runTour: false, isHelpMode: false })).toEqual([]);

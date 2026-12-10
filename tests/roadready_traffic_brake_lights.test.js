@@ -8,15 +8,15 @@ beforeAll(() => {
   loadTool('stem_lab/stem_tool_roadready.js', 'roadReady');
   RR = window.__RR_TEST_EXPORTS__.roadReady;
   const source = readFileSync('stem_lab/stem_tool_roadready.js', 'utf8');
-  const start = source.indexOf('              var tBlinkOn = t.blinker');
+  const start = source.indexOf('              var tBlinkOn = _rrItem.blinker');
   const end = source.indexOf('              var nightLights =', start);
   if (start < 0 || end < 0) throw new Error('Cannot find live traffic lamp state');
-  renderLamps = new Function('t', 'timeRef', 'ti', 'trafficBrakeLightState',
+  renderLamps = new Function('_rrItem', 'timeRef', 'ti', 'trafficBrakeLightState', 'reducedMotionRef',
     source.slice(start, end) + '\nreturn { braking: isBraking, panic: aiHardPanic };');
 });
 
 function sample(actor, time) {
-  const result = renderLamps(actor, { current: time }, 0, RR.trafficBrakeLightState);
+  const result = renderLamps(actor, { current: time }, 0, RR.trafficBrakeLightState, { current: false });
   // The old renderer stores its previous speed after applying the lamps.
   actor._prevSpeed = actor.speed;
   return result;

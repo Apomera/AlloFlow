@@ -134,7 +134,9 @@ describe('teacher inbox plain-JSON compatibility', () => {
   it('normalizes app Save & Submit answers into the inbox response shape', () => {
     const inbox = readFileSync(resolve(process.cwd(), 'view_submission_inbox_source.jsx'), 'utf8');
     expect(inbox).toContain("p.answers && typeof p.answers === 'object'");
-    expect(inbox).toContain('nickname: p.nickname || p.studentName');
+    // 07ab565373: nickname -> studentName -> studentNickname, own string props only.
+    expect(inbox).toContain("const importedNickname = ['nickname', 'studentName', 'studentNickname'].map(key => Object.prototype.hasOwnProperty.call(p, key) && typeof p[key] === 'string'");
+    expect(inbox).toContain('nickname: importedNickname,');
     expect(inbox).toContain('responses: p.answers || {}');
     expect(inbox).toContain('payload: normalizedPayload');
   });

@@ -168,7 +168,7 @@ module.exports = {
     prompt: 'When executing a documented school health emergency protocol, a learner with a health condition experiences the event described in the written crisis protocol. What is the correct response?',
   },
   'id5322-b2-036': {
-    prompt: 'When evaluating personalized placement against diagnostic-label rules, a district assigns placement from a documented support profile before reviewing student-specific needs. Which principle is violated?',
+    prompt: 'When evaluating personalized placement against diagnostic-label rules, a district assigns placement based on a diagnostic label before reviewing student-specific needs. Which principle is violated?',
   },
   'id5322-b2-037': {
     prompt: 'While monitoring low-distraction sensory break accommodations, a student’s engagement improves in a low-distraction area with predictable sensory breaks. What should the team do?',
@@ -177,10 +177,10 @@ module.exports = {
     prompt: 'When teaching a replacement for crumpling unclear assignments, a learner crumples work when starting directions are unclear. Which replacement skill is most functionally equivalent?',
   },
   'id5322-b2-042': {
-    prompt: 'To deliver effective transition acknowledgment, which acknowledgment best strengthens an expected transition response?',
+    prompt: 'To deliver effective transition acknowledgment, what makes a teacher’s praise most likely to strengthen an expected transition response?',
   },
   'id5322-b2-045': {
-    prompt: 'During an inclusive science unit, dense reading passages block access to the same ideas peers are analyzing. What should the special educator recommend?',
+    prompt: 'During an inclusive science unit, dense reading passages block a student’s access to the same ideas peers are analyzing. What should the special educator recommend?',
   },
   'id5322-b2-048': {
     prompt: 'A learner recognizes a target word in one picture yet misses it with real objects, photographs, and spoken contexts. Which approach is best?',
@@ -219,16 +219,16 @@ module.exports = {
     prompt: 'When data guide revisions to instruction, support, or a cautious function hypothesis, a parent requests an evaluation, but the school proposes an indefinite RTI trial first. Which statement is correct?',
   },
   'id5322-b2-081': {
-    prompt: 'When findings are used to revise instruction, support, or a cautious function hypothesis, a family describes successful communication strategies that are not visible at school. How should the evaluation team use this information?',
+    prompt: 'When an evaluation team gathers information from several sources, a family describes successful communication strategies that are not visible at school. How should the evaluation team use this information?',
   },
   'id5322-b2-082': {
-    prompt: 'When data are used to revise instruction, support, or a cautious function hypothesis, an evaluation begins with a reported attention difficulty but reveals motor and language concerns. What must the team do?',
+    prompt: 'When new concerns emerge during assessment, an evaluation begins with a reported attention difficulty but reveals motor and language concerns. What must the team do?',
   },
   'id5322-b2-083': {
-    prompt: 'When data are used to revise instruction, support, or a cautious function hypothesis, a student earns one unusually low score but shows stronger classroom and curriculum data. What should evaluators do?',
+    prompt: 'When evaluation results conflict, a student earns one unusually low score but shows stronger classroom and curriculum data. What should evaluators do?',
   },
   'id5322-b2-084': {
-    prompt: 'When data are used to revise teaching, support, or a cautious function hypothesis, a student’s reading difficulty appears only in the newly learned school language. Which eligibility safeguard matters most?',
+    prompt: 'When language background may affect evaluation results, a student’s reading difficulty appears only in the newly learned school language. Which eligibility safeguard matters most?',
   },
   'id5322-b2-085': {
     prompt: 'When data are used to revise instruction, support, or a cautious function explanation, a student’s serious behavior persists despite general supports. Why would the team conduct an FBA?',
@@ -237,7 +237,7 @@ module.exports = {
     prompt: 'When family partnership, dignity, privacy, or legal procedure shapes a decision, an educator is asked to share identifiable disability information with staff who have no educational need to know. What is the ethical response?',
   },
   'id5322-b2-091': {
-    prompt: 'When family partnership, dignity, confidentiality, or legal procedure shapes a decision, a student has a physical or mental impairment that substantially limits a major life activity but does not need specially designed instruction. Which law may still mandate equitable participation supports?',
+    prompt: 'When family partnership, dignity, confidentiality, or legal procedure shapes a decision, a student has a physical or mental impairment that substantially limits a major life activity but does not need specially designed instruction. Which statement correctly describes the protection that may still apply?',
   },
   'id5322-b2-093': {
     prompt: 'When family partnership, dignity, confidentiality, or legal procedure shapes a decision, a popular intervention makes strong claims but offers no sound evidence and conflicts with a learner’s plan. What should the teacher do?',

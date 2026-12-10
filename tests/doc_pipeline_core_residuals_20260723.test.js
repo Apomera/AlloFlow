@@ -86,7 +86,7 @@ describe('canonical remediation residual fixes', () => {
   it('guards every Vision attachment centrally and neutralizes embedded document fields', () => {
     const transport = sliceBetween(
       'var callGeminiVision = _rawCallGeminiVision ? function() {',
-      'var callImagen = deps.callImagen;',
+      'var _rawCallImagen = deps.callImagen;', // fec534c0da: callImagen now wraps _rawCallImagen
     );
     expect(transport).toContain('args[0] = _withUntrustedAttachmentBoundary(args[0]);');
     expect(transport).toContain('_rawCallGeminiVision.apply(null, args)');

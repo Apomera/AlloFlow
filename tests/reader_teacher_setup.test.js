@@ -214,7 +214,9 @@ describe('narration access across the setup boundary', () => {
     vi.stubGlobal('MediaRecorder', class { static isTypeSupported() { return true; } });
     Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: vi.fn(() => new Promise(resolve => { resolveMic = resolve; })) } });
     mount(); click(toggle()); click(manage());
-    await act(async () => narration().querySelector('button[aria-label="word_sounds.voice_pack_tab_record 1"]').click());
+    // 7a763f7390: labels go through _simplifiedSafeT, which treats a key echoed back by t() as missing and uses the
+    // English fallback, so this key-echo t() yields "Record".
+    await act(async () => narration().querySelector('button[aria-label="Record 1"]').click());
     expect(resolveMic).toBeTypeOf('function');
     click(toggle());
     expect(expanded()).toBe(false);

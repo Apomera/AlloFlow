@@ -154,7 +154,9 @@ describe('Wave 56: Flagship Makers — Vocab Check Read-Aloud, Read-Along .docx,
       expect(stationCb, `${page} missing #f-station-mode`).not.toBeNull();
       expect(stationCb.checked).toBe(false);
       expect(doc.getElementById('bilingual-langs'), `${page} missing #bilingual-langs`).not.toBeNull();
-      expect(fold.textContent).toContain('15-student encrypted QR deck for shared classroom iPads/Chromebooks');
+      // 2026-12-09, deliberately: the Word Sounds maker says it in plain words (the other makers keep the old line).
+      if (page === 'packets-make.html') expect(fold.textContent).toContain('Each student\'s results wait in the open tab as a QR code (up to 15)');
+      else expect(fold.textContent).toContain('15-student encrypted QR deck for shared classroom iPads/Chromebooks');
     }
     const vocabDoc = new JSDOM(read('packets-vocab.html')).window.document;
     const checkRa = vocabDoc.getElementById('f-check-read-aloud');
@@ -581,7 +583,7 @@ describe('Wave 56: Flagship Makers — Vocab Check Read-Aloud, Read-Along .docx,
 
     // Verify #more-3 static inputs (includes f-phase MTSS phase tag added in later waves)
     const more3Inputs = Array.from(doc.querySelectorAll('#more-3 input')).map((i) => i.id || `${i.name}=${i.value}`);
-    expect(more3Inputs).toEqual(['length=short', 'length=regular', 'length=long', 'length=custom', 'f-pictures', 'f-directions-once', 'f-repeat-missed', 'f-hide-score', 'f-phase']); // 2026-12-07 round 4: "Do not show the score" (#f-hide-score)
+    expect(more3Inputs).toEqual(['length=short', 'length=regular', 'length=long', 'length=custom', 'f-pictures', 'f-directions-once', 'f-fewer-words', 'f-repeat-missed', 'f-hide-score', 'f-phase']); // 2026-12-09: Fewer words on screen (owner); // 2026-12-07 round 4: "Do not show the score" (#f-hide-score)
 
     // Go to Step 3 and enable Station Mode + Spanish & Arabic
     doc.getElementById('quick-make').click();

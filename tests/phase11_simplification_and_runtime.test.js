@@ -43,6 +43,8 @@ describe('Phase 11 Wave 1 — UI/UX simplification without losing functionality'
     const src = read('view_header_source.jsx');
     expect(src.match(/openExportPreview\('print'\)/g)?.length).toBe(1);
     expect(src).toContain('data-help-key="export_pdf"');
+    // 2026-12-09: the shared-links launcher is back once, inside the Documents menu's
+    // "Share with students" dialog. No duplicate.
     expect(src.match(/openRecentQrShares\(\)/g)?.length).toBe(1);
     expect(src).toContain('data-help-menu-tour-resume=""');
     // Expanded student session Disconnect button has only one title prop
@@ -198,7 +200,9 @@ describe('Phase 11 Wave 3 — Hub bugfixes, AI gating, IME/contrast & CI hygiene
     expect(stem).toContain('window.__alloAiSecretsLocked === true');
 
     const sel = read('sel_hub/sel_hub_module.js');
-    expect(sel).toContain('window.__alloAiSecretsLocked !== true');
+    // fec534c0da: the fail-closed _selAiUsable gate returns false when secrets are locked.
+    expect(sel).toContain('var _selAiUsable = function (kind, fn) {');
+    expect(sel).toContain('window.__alloAiSecretsLocked === true || window._alloQrBlocked === true');
     expect(sel).toContain('if (e.isComposing || e.keyCode === 229) return;');
     expect(sel).toContain('[showSelHub, showEphemeralExplainer, showForEducators, showClearSelConfirm, showSharePacket, selHubTool]');
 

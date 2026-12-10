@@ -23,11 +23,12 @@ import { sampleUnit, sampleHistory, sampleUnits, seedStorage, clearStorage } fro
 import { installReportWriterWorkspaceFixture } from './helpers/report_writer_workspace_fixture.js';
 import { setupWordSounds } from './helpers/word_sounds_harness.js';
 import { studentProps, installCanvasStub } from './helpers/word_sounds_pack_fixture.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
 const MODULES_DIR = path.resolve(ROOT, 'desktop/web-app/node_modules');
-const MIRRORS = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+const MIRRORS = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
 
 const React = require(path.resolve(MODULES_DIR, 'react'));
 const { createRoot } = require(path.resolve(MODULES_DIR, 'react-dom/client'));

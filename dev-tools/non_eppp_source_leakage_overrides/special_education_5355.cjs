@@ -48,7 +48,7 @@ module.exports = {
     answer: 'Define the skill concern, deliver evidence-based instruction with fidelity, and monitor progress.',
   },
   'sp5355-b1-072': {
-    prompt: 'An emergent bilingual learner recently experienced interrupted schooling in English and is referred for SLD. What must the team examine?',
+    prompt: 'An emergent bilingual learner is acquiring English after interrupted schooling and is referred for SLD. What must the team examine?',
     answer: 'Rule out limited English proficiency or lack of appropriate instruction using valid multilingual data.',
   },
   'sp5355-b1-075': {
@@ -112,10 +112,10 @@ module.exports = {
     prompt: 'A learner crumples assignments when initial directions are unclear. Which replacement skill is most functionally equivalent?',
   },
   'sp5355-b2-053': {
-    prompt: 'Which acknowledgment best reinforces an expected classroom transition?',
+    prompt: 'A teacher says, “You lined up and walked to the door as soon as the timer sounded—that followed our transition procedure.” Why is this acknowledgment effective?',
   },
   'sp5355-b2-058': {
-    prompt: 'Student outcome scores remain flat after a new intervention begins. Which additional evidence is essential?',
+    prompt: 'Student outcome scores remain flat after a new behavior intervention plan begins. Which additional evidence is essential?',
   },
   'sp5355-b2-062': {
     prompt: 'A student who uses an AAC device is evaluated through spoken responses only. What should be changed?',
@@ -152,7 +152,7 @@ module.exports = {
     prompt: 'A transition-age learner will attend the IEP meeting. Which step best fosters authentic participation?',
   },
   'sp5355-b2-098': {
-    prompt: 'An educator learns of a possible abuse or neglect concern. Which response is professionally appropriate?',
+    prompt: 'A student tells an educator something that raises a possible abuse or neglect concern. Which response is professionally appropriate?',
     answer: 'Follow mandatory reporting and safety protocols promptly, notify authorized staff, and avoid promising secrecy.',
   },
   'sp5355-b2-099': {

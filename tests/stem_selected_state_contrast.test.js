@@ -5,14 +5,15 @@
 
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { presentCopies } from './helpers/build_mirrors.js';
 
-const COPIES = [
+const COPIES = presentCopies([
   'app_styles_source.jsx',
   'app_styles_module.js',
   'desktop/app-build/app_styles_module.js',
   'desktop/web-app/build/app_styles_module.js',
   'desktop/web-app/public/app_styles_module.js',
-];
+]);
 const SELECTED = '.theme-contrast [data-stem-tool-shell] button[aria-selected="true"], .theme-contrast [data-stem-tool-shell] button[aria-pressed="true"]';
 
 describe('STEM Lab header and hub tiles', () => {

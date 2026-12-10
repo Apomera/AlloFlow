@@ -465,7 +465,8 @@ describe('glossary structured dictionary card layout and typography', () => {
       items: sampleData,
       selfCheck: false,
     });
-    expect(studyHtml).toContain("default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';");
+    // 674ad195a5: the policy also allows data: images (and closes object-src).
+    expect(studyHtml).toContain("default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';");
     expect(studyHtml).toContain('tr{break-inside:avoid;page-break-inside:avoid}');
     expect(studyHtml).toContain('<strong>process:</strong>');
     expect(studyHtml).toContain('dir="rtl"');
@@ -620,7 +621,8 @@ describe('glossary structured dictionary card layout and typography', () => {
       await act(async () => { copyBtn.click(); });
       expect(writeText).toHaveBeenCalledTimes(1);
       const copied = writeText.mock.calls[0][0];
-      expect(copied).toContain('proceso — Una serie de pasos');
+      // 674ad195a5: the headword line now carries its part of speech / tier metadata.
+      expect(copied).toContain('proceso (Academic) — Una serie de pasos');
       expect(copied).toContain('El proceso de fotosíntesis produce oxígeno.');
       expect(copied).toContain('English: process: A series of actions');
       expect(c.querySelector('[data-glossary-copy-status="true"]')?.textContent).toContain('Copied 2 words');

@@ -1,13 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const SOURCE = 'stem_lab/stem_tool_solarsystem.js';
-const MIRRORS = [
+const MIRRORS = presentCopies([
   'desktop/web-app/public/stem_lab/stem_tool_solarsystem.js',
   'desktop/web-app/build/stem_lab/stem_tool_solarsystem.js',
   'desktop/app-build/stem_lab/stem_tool_solarsystem.js',
-];
+]);
 
 describe('Solar System Explorer improvements (2026-11-22)', () => {
   beforeEach(() => {

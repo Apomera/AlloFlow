@@ -65,22 +65,27 @@ describe('Test Prep manifest-bound AP QA pipeline', () => {
     expect(apBiologyEntry.nativeQaSha256).toBe(sha256(apBiologyQaPath));
   }, 180_000);
 
-  it('does not treat an unknown flag as "rebuild everything"', () => {
+  it('does not treat an unknown flag as "rebuild everything", and --check writes nothing', () => {
     // `--check` used to be ignored, so asking whether the manifest was current rewrote the banks.
+    // It is now a real read-only mode (2026-12-09); any other unknown flag is still refused.
     const bankDir = resolve(root, 'test_prep');
     const stamp = () => fs.readdirSync(bankDir).map((name) => name + ':' + fs.statSync(path.join(bankDir, name)).mtimeMs).join('|');
     const before = stamp();
-    const result = spawnSync(process.execPath, [builderPath, '--check'], { cwd: root, encoding: 'utf8' });
-    expect(result.status).toBe(2);
-    expect(result.stderr).toContain('Unknown argument: --check');
-    expect(result.stderr).toContain('--manifest-only');
-    expect(result.stderr).toContain('Nothing was run.');
+    const typo = spawnSync(process.execPath, [builderPath, '--chek'], { cwd: root, encoding: 'utf8' });
+    expect(typo.status).toBe(2);
+    expect(typo.stderr).toContain('Unknown argument: --chek');
+    expect(typo.stderr).toContain('--manifest-only');
+    expect(typo.stderr).toContain('Nothing was run.');
+    const check = spawnSync(process.execPath, [builderPath, '--check'], { cwd: root, encoding: 'utf8' });
+    expect([0, 1], check.stderr).toContain(check.status);
+    expect(check.stdout + check.stderr).toMatch(/\[test-prep manifest\] (up to date|STALE)/);
     expect(stamp()).toBe(before);
-  }, 60_000);
+  }, 120_000);
 
   it('only the full rebuild takes the rollback path, and it marks itself finished last', () => {
     const source = fs.readFileSync(builderPath, 'utf8').replace(/\r\n/g, '\n');
-    expect(source).toContain("const knownFlags = new Set(['--manifest-only']);");
+    expect(source).toContain("const knownFlags = new Set(['--manifest-only', '--check']);");
+    expect(source).toContain("const manifestOnly = checkOnly || process.argv.includes('--manifest-only');");
     expect(source).toContain('rebuildRollback.snapshotBankFiles([');
     expect(source).toContain('if (rebuildFinished) return;');
     expect(source).toContain('  manifest = buildManifest();\n  rebuildFinished = true;\n}');

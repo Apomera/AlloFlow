@@ -4,6 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -38,12 +39,12 @@ const WAVE29_PASS3 = [
 
 const WAVE29_ALL = [...WAVE29_PASS1, ...WAVE29_PASS2, ...WAVE29_PASS3];
 
-const MIRROR_ROOTS = [
+const MIRROR_ROOTS = presentCopies([
   '',
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build',
-];
+]);
 
 const HOST_FILES = [
   'AlloFlowANTI.txt',

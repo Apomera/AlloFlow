@@ -795,7 +795,11 @@
       so: { heading: 'Tilmaamaha (Soomaali)', text: 'Eray kasta ku qor qeexitaanka erayadaada, qor sifooyinkiisa ama sawir samee, kaddibna qor tusaalooyin iyo wax aan tusaale ahayn.' },
       ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Pou chak mo, ekri definisyon an ak pw\u00f2p mo pa ou, note karakteristik yo oswa f\u00e8 yon desen, epi ekri egzanp ak ki pa egzanp.' },
       sw: { heading: 'Maelekezo (Kiswahili)', text: 'Kwa kila neno, andika maana kwa maneno yako mwenyewe, andika sifa au chora picha, kisha andika mifano na visivyo mifano.' },
-      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0628\u0631\u0627\u06cc \u0647\u0631 \u0648\u0627\u0698\u0647\u060c \u062a\u0639\u0631\u06cc\u0641 \u0631\u0627 \u0628\u0627 \u0632\u0628\u0627\u0646 \u062e\u0648\u062f\u062a\u0627\u0646 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f\u060c \u0648\u06cc\u0698\u06af\u06cc\u200c\u0647\u0627 \u0631\u0627 \u06cc\u0627\u062f\u062f\u0627\u0634\u062a \u06cc\u0627 \u0646\u0642\u0627\u0634\u06cc \u06a9\u0646\u06cc\u062f \u0648 \u0645\u062b\u0627\u0644\u200c\u0647\u0627 \u0648 \u063a\u06cc\u0631\u0645\u062b\u0627\u0644\u200c\u0647\u0627 \u0631\u0627 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f.' }
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0628\u0631\u0627\u06cc \u0647\u0631 \u0648\u0627\u0698\u0647\u060c \u062a\u0639\u0631\u06cc\u0641 \u0631\u0627 \u0628\u0627 \u0632\u0628\u0627\u0646 \u062e\u0648\u062f\u062a\u0627\u0646 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f\u060c \u0648\u06cc\u0698\u06af\u06cc\u200c\u0647\u0627 \u0631\u0627 \u06cc\u0627\u062f\u062f\u0627\u0634\u062a \u06cc\u0627 \u0646\u0642\u0627\u0634\u06cc \u06a9\u0646\u06cc\u062f \u0648 \u0645\u062b\u0627\u0644\u200c\u0647\u0627 \u0648 \u063a\u06cc\u0631\u0645\u062b\u0627\u0644\u200c\u0647\u0627 \u0631\u0627 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f.' },
+      ln: { heading: 'Malako (Ling\u00e1la)', text: 'Mpo na liloba mokomoko, kom\u00e1 ndimbola na yango na maloba na yo moko, kom\u00e1 bizaleli na yango to sal\u00e1 elilingi, nsima kom\u00e1 bandakisa mpe makambo oyo ezali bandakisa te.' },
+      rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Kuri buri jambo, andika igisobanuro cyaryo mu magambo yawe bwite, wandike ibiriranga cyangwa ushushanye, hanyuma wandike ingero n\'ibitari ingero.' },
+      rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Ku jambo ryose, andika insobanuro yaryo mu majambo yawe bwite, wandike ibiriranga canke ushushanye, hanyuma wandike uturorero n\'ivyo atari uturorero.' },
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u062f \u0647\u0631\u06d0 \u06a9\u0644\u0645\u06d0 \u0644\u067e\u0627\u0631\u0647\u060c \u062a\u0639\u0631\u06cc\u0641 \u06cc\u06d0 \u067e\u0647 \u062e\u067e\u0644\u0648 \u062e\u0628\u0631\u0648 \u0648\u0644\u06cc\u06a9\u0626\u060c \u0681\u0627\u0646\u06ab\u0693\u062a\u06cc\u0627\u0648\u06d0 \u06cc\u06d0 \u0648\u0644\u06cc\u06a9\u0626 \u06cc\u0627 \u06cc\u06d0 \u0627\u0646\u0681\u0648\u0631 \u0648\u06a9\u0627\u0696\u0626\u060c \u0627\u0648 \u0628\u06cc\u0627 \u06cc\u06d0 \u0645\u062b\u0627\u0644\u0648\u0646\u0647 \u0627\u0648 \u0647\u063a\u0647 \u0685\u0647 \u0648\u0644\u06cc\u06a9\u0626 \u0686\u06d0 \u062f \u0647\u063a\u06d0 \u0645\u062b\u0627\u0644 \u0646\u0647 \u062f\u064a.' }
     },
     cornell: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Usa la columna izquierda para palabras clave y preguntas, la derecha para tus notas y evidencia del texto, y escribe un resumen corto al final.' },
@@ -807,7 +811,11 @@
       so: { heading: 'Tilmaamaha (Soomaali)', text: 'U isticmaal tiirka bidix erayada muhiimka ah iyo su\u2019aalaha, kan midig qoraalladaada iyo caddaynta qoraalka, kaddibna hoos ku qor kooban gaaban.' },
       ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'S\u00e8vi ak kol\u00f2n g\u00f2ch la pou mo kle ak kesyon, kol\u00f2n dwat la pou n\u00f2t ou yo ak pr\u00e8v ki nan t\u00e8ks la, epi ekri yon ti rezime anba a.' },
       sw: { heading: 'Maelekezo (Kiswahili)', text: 'Tumia safu ya kushoto kwa maneno muhimu na maswali, ya kulia kwa maelezo na ushahidi kutoka kwenye kifungu, kisha andika muhtasari mfupi chini.' },
-      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0627\u0632 \u0633\u062a\u0648\u0646 \u0686\u067e \u0628\u0631\u0627\u06cc \u0648\u0627\u0698\u0647\u200c\u0647\u0627\u06cc \u06a9\u0644\u06cc\u062f\u06cc \u0648 \u0633\u0648\u0627\u0644\u200c\u0647\u0627 \u0648 \u0627\u0632 \u0633\u062a\u0648\u0646 \u0631\u0627\u0633\u062a \u0628\u0631\u0627\u06cc \u06cc\u0627\u062f\u062f\u0627\u0634\u062a\u200c\u0647\u0627 \u0648 \u0634\u0648\u0627\u0647\u062f \u0645\u062a\u0646 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u06a9\u0646\u06cc\u062f\u060c \u0633\u067e\u0633 \u062f\u0631 \u067e\u0627\u06cc\u06cc\u0646 \u062e\u0644\u0627\u0635\u0647\u200c\u0627\u06cc \u06a9\u0648\u062a\u0627\u0647 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f.' }
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0627\u0632 \u0633\u062a\u0648\u0646 \u0686\u067e \u0628\u0631\u0627\u06cc \u0648\u0627\u0698\u0647\u200c\u0647\u0627\u06cc \u06a9\u0644\u06cc\u062f\u06cc \u0648 \u0633\u0648\u0627\u0644\u200c\u0647\u0627 \u0648 \u0627\u0632 \u0633\u062a\u0648\u0646 \u0631\u0627\u0633\u062a \u0628\u0631\u0627\u06cc \u06cc\u0627\u062f\u062f\u0627\u0634\u062a\u200c\u0647\u0627 \u0648 \u0634\u0648\u0627\u0647\u062f \u0645\u062a\u0646 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u06a9\u0646\u06cc\u062f\u060c \u0633\u067e\u0633 \u062f\u0631 \u067e\u0627\u06cc\u06cc\u0646 \u062e\u0644\u0627\u0635\u0647\u200c\u0627\u06cc \u06a9\u0648\u062a\u0627\u0647 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f.' },
+      ln: { heading: 'Malako (Ling\u00e1la)', text: 'Salel\u00e1 ng\u00e1mbo ya lob\u0254k\u0254 ya mwasi mpo na maloba ya ntina mpe mituna, ng\u00e1mbo ya lob\u0254k\u0254 ya mobali mpo na makambo okomi mpe bilembeteli oyo euti na lisolo, nsima kom\u00e1 makambo na mokuse na nse.' },
+      rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Koresha inkingi y\'ibumoso ku magambo y\'ingenzi n\'ibibazo, iy\'iburyo ku byo wanditse n\'ibimenyetso biva mu mwandiko, hanyuma wandike incamake ngufi hasi.' },
+      rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Koresha inkingi y\'ibubamfu ku majambo ahambaye n\'ibibazo, iy\'iburyo ku vyo wanditse n\'ibimenyamenya bivuye mu gisomwa, hanyuma wandike incamake ngufi hepfo.' },
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u06a9\u06cc\u06bc \u0633\u062a\u0648\u0646 \u062f \u0645\u0647\u0645\u0648 \u06a9\u0644\u0645\u0648 \u0627\u0648 \u067e\u0648\u069a\u062a\u0646\u0648 \u0644\u067e\u0627\u0631\u0647 \u0648\u06a9\u0627\u0631\u0648\u0626\u060c \u069a\u06cc \u0633\u062a\u0648\u0646 \u062f \u062e\u067e\u0644\u0648 \u06cc\u0627\u062f\u069a\u062a\u0648\u0646\u0648 \u0627\u0648 \u062f \u0645\u062a\u0646 \u062f \u062b\u0628\u0648\u062a\u0648\u0646\u0648 \u0644\u067e\u0627\u0631\u0647 \u0648\u06a9\u0627\u0631\u0648\u0626\u060c \u0627\u0648 \u067e\u0647 \u067e\u0627\u06cc \u06a9\u06d0 \u06cc\u0648 \u0644\u0646\u0689 \u0644\u0646\u0689\u06cc\u0632 \u0648\u0644\u06cc\u06a9\u0626.' }
     },
     cer: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Anota tus datos y observaciones en la tabla. Luego escribe una afirmaci\u00f3n clara, ap\u00f3yala con evidencia num\u00e9rica y explica tu razonamiento.' },
@@ -819,7 +827,11 @@
       so: { heading: 'Tilmaamaha (Soomaali)', text: 'Ku qor xogtaada iyo indha-indheyntaada shaxda. Kaddibna qor sheegasho cad, ku taageer caddayn, oo sharax sababtaada.' },
       ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Note done ou yo ak obs\u00e8vasyon ou yo nan tablo a. Apre sa, ekri yon afimasyon kl\u00e8, bay pr\u00e8v yo, epi esplike rezonman ou.' },
       sw: { heading: 'Maelekezo (Kiswahili)', text: 'Rekodi data na uchunguzi wako kwenye jedwali. Kisha andika dai lililo wazi, lihimili kwa ushahidi, na eleza sababu zako.' },
-      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u062f\u0627\u062f\u0647\u200c\u0647\u0627 \u0648 \u0645\u0634\u0627\u0647\u062f\u0627\u062a \u062e\u0648\u062f \u0631\u0627 \u062f\u0631 \u062c\u062f\u0648\u0644 \u062b\u0628\u062a \u06a9\u0646\u06cc\u062f. \u0633\u067e\u0633 \u0627\u062f\u0639\u0627\u06cc \u0631\u0648\u0634\u0646\u06cc \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f\u060c \u0622\u0646 \u0631\u0627 \u0628\u0627 \u0634\u0648\u0627\u0647\u062f \u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u06a9\u0646\u06cc\u062f \u0648 \u0627\u0633\u062a\u062f\u0644\u0627\u0644 \u062e\u0648\u062f \u0631\u0627 \u062a\u0648\u0636\u06cc\u062d \u062f\u0647\u06cc\u062f.' }
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u062f\u0627\u062f\u0647\u200c\u0647\u0627 \u0648 \u0645\u0634\u0627\u0647\u062f\u0627\u062a \u062e\u0648\u062f \u0631\u0627 \u062f\u0631 \u062c\u062f\u0648\u0644 \u062b\u0628\u062a \u06a9\u0646\u06cc\u062f. \u0633\u067e\u0633 \u0627\u062f\u0639\u0627\u06cc \u0631\u0648\u0634\u0646\u06cc \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f\u060c \u0622\u0646 \u0631\u0627 \u0628\u0627 \u0634\u0648\u0627\u0647\u062f \u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u06a9\u0646\u06cc\u062f \u0648 \u0627\u0633\u062a\u062f\u0644\u0627\u0644 \u062e\u0648\u062f \u0631\u0627 \u062a\u0648\u0636\u06cc\u062d \u062f\u0647\u06cc\u062f.' },
+      ln: { heading: 'Malako (Ling\u00e1la)', text: 'Kom\u00e1 mit\u00e1ngo na yo mpe makambo oyo omoni na tablo. Nsima kom\u00e1 likanisi moko ya polele, lakis\u00e1 bilembeteli na yo mpe limbol\u00e1 ndenge okanisi.' },
+      rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Andika amakuru n\'ibyo wabonye mu mbonerahamwe. Hanyuma wandike icyo wemeza mu buryo bwumvikana, ugishyigikize ibimenyetso by\'imibare, kandi usobanure uko watekereje.' },
+      rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Andika amakuru n\'ivyo wabonye mu mbonerahamwe. Hanyuma wandike ico wemeza mu buryo butomoye, ugishigikize ibimenyamenya vy\'imibare, kandi usigure ingene wiyumviriye.' },
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u062e\u067e\u0644 \u0645\u0639\u0644\u0648\u0645\u0627\u062a \u0627\u0648 \u0645\u0634\u0627\u0647\u062f\u06d0 \u067e\u0647 \u062c\u062f\u0648\u0644 \u06a9\u06d0 \u0648\u0644\u06cc\u06a9\u0626. \u0628\u06cc\u0627 \u06cc\u0648\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0627\u062f\u0639\u0627 \u0648\u0644\u06cc\u06a9\u0626\u060c \u067e\u0647 \u062b\u0628\u0648\u062a\u0648\u0646\u0648 \u06cc\u06d0 \u0645\u0644\u0627\u062a\u0693 \u0648\u06a9\u0693\u0626 \u0627\u0648 \u062e\u067e\u0644 \u062f\u0644\u06cc\u0644 \u062a\u0634\u0631\u06cc\u062d \u06a9\u0693\u0626.' }
     },
     playlist: {
       es: { heading: 'Instrucciones de la unidad (Espa\u00f1ol)', text: 'Completa cada etapa en orden y marca tus casillas al empezar y terminar. Las etapas de Pr\u00e1ctica incluyen ayudas; las etapas de Comprobaci\u00f3n se hacen de forma independiente.' },
@@ -831,7 +843,11 @@
       so: { heading: 'Tilmaamaha cutubka (Soomaali)', text: 'Dhammaystir marxalad kasta siday u kala horreeyaan oo calaamadee horumarkaaga. Marxaladaha Tababarka waxay leeyihiin taageero; marxaladaha Hubinta waxaa loo qabtaa si madax-bannaan.' },
       ht: { heading: 'Enstriksyon inite a (Krey\u00f2l Ayisyen)', text: 'Fini chak etap nan l\u00f2d epi make pwogr\u00e8 ou. Etap Pratik yo gen sip\u00f2; etap Verifikasyon yo f\u00e8t pou kont ou.' },
       sw: { heading: 'Maelekezo ya somo (Kiswahili)', text: 'Kamilisha kila hatua kwa mpangilio na uweke alama ya maendeleo yako. Hatua za Mazoezi zina msaada; hatua za Ukaguzi zinafanywa kwa kujitegemea.' },
-      fa: { headingEn: 'Unit Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0648\u0627\u062d\u062f \u062f\u0631\u0633\u06cc (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0647\u0631 \u0645\u0631\u062d\u0644\u0647 \u0631\u0627 \u0628\u0647 \u062a\u0631\u062a\u06cc\u0628 \u06a9\u0627\u0645\u0644 \u06a9\u0646\u06cc\u062f \u0648 \u067e\u06cc\u0634\u0631\u0641\u062a \u062e\u0648\u062f \u0631\u0627 \u0639\u0644\u0627\u0645\u062a \u0628\u0632\u0646\u06cc\u062f. \u0645\u0631\u0627\u062d\u0644 \u062a\u0645\u0631\u06cc\u0646 \u0634\u0627\u0645\u0644 \u0631\u0627\u0647\u0646\u0645\u0627\u06cc\u06cc \u0627\u0633\u062a \u0648 \u0645\u0631\u0627\u062d\u0644 \u0628\u0631\u0631\u0633\u06cc \u0628\u0647\u200c\u0635\u0648\u0631\u062a \u0645\u0633\u062a\u0642\u0644 \u0627\u0646\u062c\u0627\u0645 \u0645\u06cc\u200c\u0634\u0648\u062f.' }
+      fa: { headingEn: 'Unit Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0648\u0627\u062d\u062f \u062f\u0631\u0633\u06cc (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0647\u0631 \u0645\u0631\u062d\u0644\u0647 \u0631\u0627 \u0628\u0647 \u062a\u0631\u062a\u06cc\u0628 \u06a9\u0627\u0645\u0644 \u06a9\u0646\u06cc\u062f \u0648 \u067e\u06cc\u0634\u0631\u0641\u062a \u062e\u0648\u062f \u0631\u0627 \u0639\u0644\u0627\u0645\u062a \u0628\u0632\u0646\u06cc\u062f. \u0645\u0631\u0627\u062d\u0644 \u062a\u0645\u0631\u06cc\u0646 \u0634\u0627\u0645\u0644 \u0631\u0627\u0647\u0646\u0645\u0627\u06cc\u06cc \u0627\u0633\u062a \u0648 \u0645\u0631\u0627\u062d\u0644 \u0628\u0631\u0631\u0633\u06cc \u0628\u0647\u200c\u0635\u0648\u0631\u062a \u0645\u0633\u062a\u0642\u0644 \u0627\u0646\u062c\u0627\u0645 \u0645\u06cc\u200c\u0634\u0648\u062f.' },
+      ln: { heading: 'Malako ya mateya (Ling\u00e1la)', text: 'Silis\u00e1 eteni mokomoko na mol\u0254ng\u0254 mpe ty\u00e1 elembo na bakare na yo ndenge ozali kokende liboso. Na biteni ya Komesana, ozali na lisungi; biteni ya Botali, osalaka yango yo moko.' },
+      rw: { heading: 'Amabwiriza y\'isomo (Ikinyarwanda)', text: 'Rangiza buri ntambwe ukurikije uko zikurikirana, kandi ushyire akamenyetso mu dusanduku twawe igihe utangiye n\'igihe urangije. Intambwe z\'Imyitozo zifite ubufasha; intambwe z\'Igenzura uzikora wenyine.' },
+      rn: { heading: 'Amabwirizwa y\'icigwa (Ikirundi)', text: 'Heza intambwe yose ukurikije urutonde, kandi ushire akamenyetso mu dusandugu twawe igihe utanguye n\'igihe uhejeje. Intambwe z\'Imyimenyerezo zirimwo imfashanyo; intambwe z\'Isuzuma uzikora wenyene.' },
+      ps: { headingEn: 'Unit Directions (Pashto)', heading: '\u062f \u062f\u0631\u0633\u064a \u0648\u0627\u062d\u062f \u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0647\u0631 \u067e\u0693\u0627\u0648 \u067e\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0633\u0631\u0647 \u0628\u0634\u067e\u0693 \u06a9\u0693\u0626 \u0627\u0648 \u06a9\u0644\u0647 \u0686\u06d0 \u06cc\u06d0 \u067e\u06cc\u0644 \u0627\u0648 \u067e\u0627\u06cc \u062a\u0647 \u0631\u0633\u0648\u0626\u060c \u062e\u067e\u0644\u06d0 \u062e\u0627\u0646\u06d0 \u0646\u069a\u0647 \u06a9\u0693\u0626. \u062f \u062a\u0645\u0631\u06cc\u0646 \u067e\u0693\u0627\u0648\u0648\u0646\u0647 \u0645\u0631\u0633\u062a\u0647 \u0644\u0631\u064a\u061b \u062f \u06a9\u062a\u0646\u06d0 \u067e\u0693\u0627\u0648\u0648\u0646\u0647 \u062a\u0627\u0633\u0648 \u067e\u062e\u067e\u0644\u0647 \u062a\u0631\u0633\u0631\u0647 \u06a9\u0648\u0626.' }
     },
     word_sounds: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Escucha o lee cada palabra despacio, escribe o marca cada sonido y l\u00e9ela en voz alta.' },
@@ -843,7 +859,11 @@
       so: { heading: 'Tilmaamaha (Soomaali)', text: 'Si tartiib ah u dhegayso ama u akhri eray kasta, qor ama calaamadee cod kasta, kaddibna cod dheer ku akhri.' },
       ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Koute oswa li chak mo dousman, ekri oswa make chak son, epi li mo a awotvwa.' },
       sw: { heading: 'Maelekezo (Kiswahili)', text: 'Sikiliza au soma kila neno polepole, andika au tia alama kila sauti, kisha soma neno hilo kwa sauti.' },
-      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0647\u0631 \u0648\u0627\u0698\u0647 \u0631\u0627 \u0628\u0647\u200c\u0622\u0631\u0627\u0645\u06cc \u06af\u0648\u0634 \u062f\u0647\u06cc\u062f \u06cc\u0627 \u0628\u062e\u0648\u0627\u0646\u06cc\u062f\u060c \u0647\u0631 \u0635\u062f\u0627 \u0631\u0627 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f \u06cc\u0627 \u0639\u0644\u0627\u0645\u062a \u0628\u0632\u0646\u06cc\u062f \u0648 \u0633\u067e\u0633 \u0648\u0627\u0698\u0647 \u0631\u0627 \u0628\u0627 \u0635\u062f\u0627\u06cc \u0628\u0644\u0646\u062f \u0628\u062e\u0648\u0627\u0646\u06cc\u062f.' }
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0647\u0631 \u0648\u0627\u0698\u0647 \u0631\u0627 \u0628\u0647\u200c\u0622\u0631\u0627\u0645\u06cc \u06af\u0648\u0634 \u062f\u0647\u06cc\u062f \u06cc\u0627 \u0628\u062e\u0648\u0627\u0646\u06cc\u062f\u060c \u0647\u0631 \u0635\u062f\u0627 \u0631\u0627 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f \u06cc\u0627 \u0639\u0644\u0627\u0645\u062a \u0628\u0632\u0646\u06cc\u062f \u0648 \u0633\u067e\u0633 \u0648\u0627\u0698\u0647 \u0631\u0627 \u0628\u0627 \u0635\u062f\u0627\u06cc \u0628\u0644\u0646\u062f \u0628\u062e\u0648\u0627\u0646\u06cc\u062f.' },
+      ln: { heading: 'Malako (Ling\u00e1la)', text: 'Yok\u00e1 to t\u00e1ng\u00e1 liloba mokomoko mal\u025bmb\u025b, kom\u00e1 to ty\u00e1 elembo na lokito mokomoko, nsima t\u00e1ng\u00e1 liloba yango na mongongo makasi.' },
+      rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Umva cyangwa usome buri jambo buhoro, wandike cyangwa ushyire akamenyetso kuri buri jwi, hanyuma urisome mu ijwi riranguruye.' },
+      rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Umviriza canke usome ijambo ryose buhoro, wandike canke ushire akamenyetso ku jwi ryose, hanyuma urisome n\'ijwi rirenga.' },
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0647\u0631\u0647 \u06a9\u0644\u0645\u0647 \u0648\u0631\u0648 \u0648\u0631\u0648 \u0648\u0627\u0648\u0631\u0626 \u06cc\u0627 \u0648\u0644\u0648\u0644\u0626\u060c \u0647\u0631 \u063a\u0696 \u0648\u0644\u06cc\u06a9\u0626 \u06cc\u0627 \u0646\u069a\u0647 \u06a9\u0693\u0626\u060c \u0627\u0648 \u0628\u06cc\u0627 \u06a9\u0644\u0645\u0647 \u067e\u0647 \u0644\u0648\u0693 \u063a\u0696 \u0648\u0644\u0648\u0644\u0626.' }
     },
     vocab: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Usa el banco de palabras para relacionar cada palabra con su significado y completa cada oraci\u00f3n con las pistas del contexto.' },
@@ -855,7 +875,11 @@
       so: { heading: 'Tilmaamaha (Soomaali)', text: 'Adeegso kaydka erayada si aad eray kasta ugu xirto macnihiisa, kaddibna dhammaystir weedh kasta adigoo eegaya macnaha guud.' },
       ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'S\u00e8vi ak bank mo a pou mare chak mo ak sans li epi konplete chak fraz ak endis ki nan kont\u00e8ks la.' },
       sw: { heading: 'Maelekezo (Kiswahili)', text: 'Tumia benki ya maneno kuoanisha kila neno na maana yake kisha kamilisha kila sentensi kwa kutumia muktadha.' },
-      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0627\u0632 \u0628\u0627\u0646\u06a9 \u0648\u0627\u0698\u06af\u0627\u0646 \u0628\u0631\u0627\u06cc \u0648\u0635\u0644 \u06a9\u0631\u062f\u0646 \u0647\u0631 \u0648\u0627\u0698\u0647 \u0628\u0647 \u0645\u0639\u0646\u0627\u06cc \u0622\u0646 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u06a9\u0646\u06cc\u062f \u0648 \u0647\u0631 \u062c\u0645\u0644\u0647 \u0631\u0627 \u0628\u0627 \u0633\u0631\u0646\u062e\u200c\u0647\u0627\u06cc \u0645\u062a\u0646 \u06a9\u0627\u0645\u0644 \u06a9\u0646\u06cc\u062f.' }
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0627\u0632 \u0628\u0627\u0646\u06a9 \u0648\u0627\u0698\u06af\u0627\u0646 \u0628\u0631\u0627\u06cc \u0648\u0635\u0644 \u06a9\u0631\u062f\u0646 \u0647\u0631 \u0648\u0627\u0698\u0647 \u0628\u0647 \u0645\u0639\u0646\u0627\u06cc \u0622\u0646 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u06a9\u0646\u06cc\u062f \u0648 \u0647\u0631 \u062c\u0645\u0644\u0647 \u0631\u0627 \u0628\u0627 \u0633\u0631\u0646\u062e\u200c\u0647\u0627\u06cc \u0645\u062a\u0646 \u06a9\u0627\u0645\u0644 \u06a9\u0646\u06cc\u062f.' },
+      ln: { heading: 'Malako (Ling\u00e1la)', text: 'Salel\u00e1 lisanga ya maloba mpo na kosangisa liloba mokomoko na ndimbola na yango, mpe silis\u00e1 fraze mokomoko na lisungi ya maloba oyo ezali pembeni.' },
+      rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Koresha ububiko bw\'amagambo uhuze buri jambo n\'igisobanuro cyaryo, kandi wuzuze buri nteruro wifashishije andi magambo ari muri iyo nteruro.' },
+      rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Koresha ububiko bw\'amajambo uhuze ijambo ryose n\'insobanuro yaryo, kandi wuzuze interuro yose wifashishije ayandi majambo ari muri iyo nteruro.' },
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u062f \u06a9\u0644\u0645\u0648 \u0628\u0627\u0646\u06a9 \u0648\u06a9\u0627\u0631\u0648\u0626 \u0627\u0648 \u0647\u0631\u0647 \u06a9\u0644\u0645\u0647 \u062f \u0647\u063a\u06d0 \u0644\u0647 \u0645\u0639\u0646\u0627 \u0633\u0631\u0647 \u0648\u0646\u069a\u0644\u0648\u0626\u060c \u0627\u0648 \u0647\u0631\u0647 \u062c\u0645\u0644\u0647 \u062f \u0645\u062a\u0646 \u062f \u0627\u0634\u0627\u0631\u0648 \u067e\u0647 \u0645\u0631\u0633\u062a\u0647 \u0628\u0634\u067e\u0693\u0647 \u06a9\u0693\u0626.' }
     },
     vocab_check: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Relaciona cada palabra con su significado y completa cada oraci\u00f3n por tu cuenta.' },
@@ -867,7 +891,11 @@
       so: { heading: 'Tilmaamaha (Soomaali)', text: 'Si madax-bannaan eray kasta ugu xir macnihiisa oo dhammaystir weedh kasta.' },
       ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Mare chak mo ak sans li epi konplete chak fraz pou kont ou.' },
       sw: { heading: 'Maelekezo (Kiswahili)', text: 'Oanisha kila neno na maana yake kisha kamilisha kila sentensi kwa kujitegemea.' },
-      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0647\u0631 \u0648\u0627\u0698\u0647 \u0631\u0627 \u0628\u0647\u200c\u0635\u0648\u0631\u062a \u0645\u0633\u062a\u0642\u0644 \u0628\u0647 \u0645\u0639\u0646\u0627\u06cc \u0622\u0646 \u0648\u0635\u0644 \u06a9\u0646\u06cc\u062f \u0648 \u0647\u0631 \u062c\u0645\u0644\u0647 \u0631\u0627 \u06a9\u0627\u0645\u0644 \u06a9\u0646\u06cc\u062f.' }
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0647\u0631 \u0648\u0627\u0698\u0647 \u0631\u0627 \u0628\u0647\u200c\u0635\u0648\u0631\u062a \u0645\u0633\u062a\u0642\u0644 \u0628\u0647 \u0645\u0639\u0646\u0627\u06cc \u0622\u0646 \u0648\u0635\u0644 \u06a9\u0646\u06cc\u062f \u0648 \u0647\u0631 \u062c\u0645\u0644\u0647 \u0631\u0627 \u06a9\u0627\u0645\u0644 \u06a9\u0646\u06cc\u062f.' },
+      ln: { heading: 'Malako (Ling\u00e1la)', text: 'Sangis\u00e1 liloba mokomoko na ndimbola na yango mpe silis\u00e1 fraze mokomoko yo moko.' },
+      rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Huza buri jambo n\'igisobanuro cyaryo, kandi wuzuze buri nteruro wenyine.' },
+      rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Huza ijambo ryose n\'insobanuro yaryo, kandi wuzuze interuro yose wenyene.' },
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0647\u0631\u0647 \u06a9\u0644\u0645\u0647 \u062f \u0647\u063a\u06d0 \u0644\u0647 \u0645\u0639\u0646\u0627 \u0633\u0631\u0647 \u0648\u0646\u069a\u0644\u0648\u0626 \u0627\u0648 \u0647\u0631\u0647 \u062c\u0645\u0644\u0647 \u067e\u062e\u067e\u0644\u0647 \u0628\u0634\u067e\u0693\u0647 \u06a9\u0693\u0626.' }
     },
     math: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Resuelve cada problema de matem\u00e1ticas en orden con claridad. Si es una comprobaci\u00f3n con tiempo, trabaja a paso constante hasta que termine el tiempo.' },
@@ -879,7 +907,11 @@
       so: { heading: 'Tilmaamaha (Soomaali)', text: 'Si nadiif ah u xalli xisaab kasta siday u kala horreeyaan. Haddii wakhti xaddidan jiro, si deggan oo joogto ah u shaqee ilaa wakhtigu dhammaado.' },
       ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Rezoud chak pwobl\u00e8m matematik nan l\u00f2d epi ekri repons ou kl\u00e8. Si li gen tan limite, travay ak yon ritm regilye jiskaske tan an fini.' },
       sw: { heading: 'Maelekezo (Kiswahili)', text: 'Kokotoa kila swali la hesabu kwa mpangilio na uandike jibu kwa uwazi. Kama kuna muda maalum, fanya kwa utulivu hadi muda uishe.' },
-      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0647\u0631 \u0645\u0633\u0626\u0644\u0647 \u0631\u06cc\u0627\u0636\u06cc \u0631\u0627 \u0628\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0648 \u0628\u0627 \u062e\u0637 \u062e\u0648\u0627\u0646\u0627 \u062d\u0644 \u06a9\u0646\u06cc\u062f. \u0627\u06af\u0631 \u0632\u0645\u0627\u0646\u200c\u062f\u0627\u0631 \u0627\u0633\u062a\u060c \u0628\u0627 \u0631\u0648\u0646\u062f \u067e\u06cc\u0648\u0633\u062a\u0647 \u062a\u0627 \u067e\u0627\u06cc\u0627\u0646 \u0632\u0645\u0627\u0646 \u0627\u062f\u0627\u0645\u0647 \u062f\u0647\u06cc\u062f.' }
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0647\u0631 \u0645\u0633\u0626\u0644\u0647 \u0631\u06cc\u0627\u0636\u06cc \u0631\u0627 \u0628\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0648 \u0628\u0627 \u062e\u0637 \u062e\u0648\u0627\u0646\u0627 \u062d\u0644 \u06a9\u0646\u06cc\u062f. \u0627\u06af\u0631 \u0632\u0645\u0627\u0646\u200c\u062f\u0627\u0631 \u0627\u0633\u062a\u060c \u0628\u0627 \u0631\u0648\u0646\u062f \u067e\u06cc\u0648\u0633\u062a\u0647 \u062a\u0627 \u067e\u0627\u06cc\u0627\u0646 \u0632\u0645\u0627\u0646 \u0627\u062f\u0627\u0645\u0647 \u062f\u0647\u06cc\u062f.' },
+      ln: { heading: 'Malako (Ling\u00e1la)', text: 'Sal\u00e1 motuna mokomoko ya matematiki na mol\u0254ng\u0254 mpe kom\u00e1 eyano na yo polele. Soki nt\u00e1ngo ezali na ndelo, sal\u00e1 na mbangu moko kino nt\u00e1ngo esila.' },
+      rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Kemura buri kibazo cy\'imibare ukurikije uko bikurikirana, kandi wandike igisubizo cyawe neza. Niba ari igenzura rifite igihe, kora ku muvuduko udahinduka kugeza igihe kirangiye.' },
+      rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Torera umuti ikibazo c\'imibare cose ukurikije urutonde, kandi wandike inyishu yawe neza. Nimba ari isuzuma rifise umwanya ntarengwa, kora ku muvuduko udahinduka gushika umwanya uheze.' },
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u062f \u0631\u06cc\u0627\u0636\u064a \u0647\u0631\u0647 \u0645\u0633\u0626\u0644\u0647 \u067e\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0633\u0631\u0647 \u0627\u0648 \u067e\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0689\u0648\u0644 \u062d\u0644 \u06a9\u0693\u0626. \u06a9\u0647 \u0648\u062e\u062a \u0648\u0631\u062a\u0647 \u067c\u0627\u06a9\u0644 \u0634\u0648\u06cc \u0648\u064a\u060c \u067e\u0647 \u06cc\u0648 \u0634\u0627\u0646 \u0631\u0641\u062a\u0627\u0631 \u06a9\u0627\u0631 \u062a\u0647 \u062f\u0648\u0627\u0645 \u0648\u0631\u06a9\u0693\u0626 \u062a\u0631 \u0647\u063a\u0647 \u0686\u06d0 \u0648\u062e\u062a \u067e\u0627\u06cc \u062a\u0647 \u0648\u0631\u0633\u06d0\u0696\u064a.' }
     },
     maze: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Lee el texto en silencio. En cada grupo entre par\u00e9ntesis, encierra en un c\u00edrculo la palabra que tiene m\u00e1s sentido en la oraci\u00f3n.' },
@@ -891,7 +923,11 @@
       so: { heading: 'Tilmaamaha (Soomaali)', text: 'Si aamusan u akhri qoraalka. Koox kasta oo qaansooyinka ku jirta, goobo geli erayga ugu macnaha fiican weedha.' },
       ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Li t\u00e8ks la an silans. Nan chak gwoup ki nan parant\u00e8z, f\u00e8 yon s\u00e8k alantou mo ki gen plis sans nan fraz la.' },
       sw: { heading: 'Maelekezo (Kiswahili)', text: 'Soma kifungu kimya kimya. Katika kila kundi kwenye mabano, zungushia neno moja linaloleta maana bora zaidi kwenye sentensi.' },
-      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0645\u062a\u0646 \u0631\u0627 \u062f\u0631 \u0633\u06a9\u0648\u062a \u0628\u062e\u0648\u0627\u0646\u06cc\u062f. \u062f\u0631 \u0647\u0631 \u06af\u0631\u0648\u0647 \u062f\u0627\u062e\u0644 \u067e\u0631\u0627\u0646\u062a\u0632\u060c \u062f\u0648\u0631 \u0648\u0627\u0698\u0647\u200c\u0627\u06cc \u06a9\u0647 \u0628\u0647\u062a\u0631\u06cc\u0646 \u0645\u0639\u0646\u0627 \u0631\u0627 \u062f\u0631 \u062c\u0645\u0644\u0647 \u062f\u0627\u0631\u062f \u062e\u0637 \u0628\u06a9\u0634\u06cc\u062f.' }
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0645\u062a\u0646 \u0631\u0627 \u062f\u0631 \u0633\u06a9\u0648\u062a \u0628\u062e\u0648\u0627\u0646\u06cc\u062f. \u062f\u0631 \u0647\u0631 \u06af\u0631\u0648\u0647 \u062f\u0627\u062e\u0644 \u067e\u0631\u0627\u0646\u062a\u0632\u060c \u062f\u0648\u0631 \u0648\u0627\u0698\u0647\u200c\u0627\u06cc \u06a9\u0647 \u0628\u0647\u062a\u0631\u06cc\u0646 \u0645\u0639\u0646\u0627 \u0631\u0627 \u062f\u0631 \u062c\u0645\u0644\u0647 \u062f\u0627\u0631\u062f \u062e\u0637 \u0628\u06a9\u0634\u06cc\u062f.' },
+      ln: { heading: 'Malako (Ling\u00e1la)', text: 'T\u00e1ng\u00e1 lisolo na motema. Na lisanga mokomoko ya maloba oyo ezali na kati ya ( ), sal\u00e1 mol\u0254ng\u0254 zingazinga ya liloba oyo ebongi mal\u00e1mu koleka na fraze.' },
+      rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Soma umwandiko bucece. Muri buri tsinda ry\'amagambo riri hagati ya ( ), zengurutsa ijambo rijyanye neza n\'interuro kurusha ayandi.' },
+      rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Soma igisomwa ucecetse. Mu mugwi w\'amajambo wose uri hagati ya ( ), shira uruziga ku jambo rihuye neza n\'interuro kuruta ayandi.' },
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0645\u062a\u0646 \u067e\u0647 \u0686\u0648\u067e\u062a\u06cc\u0627 \u0633\u0631\u0647 \u0648\u0644\u0648\u0644\u0626. \u062f \u0642\u0648\u0633\u0648\u0646\u0648 \u067e\u0647 \u0647\u0631\u0647 \u0689\u0644\u0647 \u06a9\u06d0\u060c \u062f \u0647\u063a\u06d0 \u06a9\u0644\u0645\u06d0 \u0634\u0627\u0648\u062e\u0648\u0627 \u06a9\u0693\u06cd \u0648\u06a9\u0627\u0696\u0626 \u0686\u06d0 \u067e\u0647 \u062c\u0645\u0644\u0647 \u06a9\u06d0 \u062a\u0631 \u067c\u0648\u0644\u0648 \u069a\u0647 \u0645\u0639\u0646\u0627 \u0648\u0631\u06a9\u0648\u064a.' }
     },
     read_along: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Lee el texto en voz alta o en silencio, usa las notas de lectura cuando las necesites y responde cada pregunta con oraciones completas.' },
@@ -903,7 +939,11 @@
       so: { heading: 'Tilmaamaha (Soomaali)', text: 'Qoraalka kor u akhri ama si aamusan u akhri, adeegso qoraallada caawinta haddii loo baahdo, kaddibna ku jawaab weero dhammaystiran.' },
       ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Li t\u00e8ks la awotvwa oswa an silans, s\u00e8vi ak n\u00f2t lekti yo l\u00e8 ou bezwen, epi reponn kesyon yo ak fraz konpl\u00e8.' },
       sw: { heading: 'Maelekezo (Kiswahili)', text: 'Soma kifungu kwa sauti au kimya kimya, tumia maelezo ya usomaji inapohitajika, kisha jibu maswali kwa sentensi kamili.' },
-      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0645\u062a\u0646 \u0631\u0627 \u0628\u0627 \u0635\u062f\u0627\u06cc \u0628\u0644\u0646\u062f \u06cc\u0627 \u062f\u0631 \u0633\u06a9\u0648\u062a \u0628\u062e\u0648\u0627\u0646\u06cc\u062f\u060c \u062f\u0631 \u0635\u0648\u0631\u062a \u0646\u06cc\u0627\u0632 \u0627\u0632 \u06cc\u0627\u062f\u062f\u0627\u0634\u062a\u200c\u0647\u0627\u06cc \u062e\u0648\u0627\u0646\u062f\u0646 \u06a9\u0645\u06a9 \u0628\u06af\u06cc\u0631\u06cc\u062f \u0648 \u0628\u0647 \u067e\u0631\u0633\u0634\u200c\u0647\u0627 \u0628\u0627 \u062c\u0645\u0644\u0647\u200c\u0647\u0627\u06cc \u06a9\u0627\u0645\u0644 \u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f.' }
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0645\u062a\u0646 \u0631\u0627 \u0628\u0627 \u0635\u062f\u0627\u06cc \u0628\u0644\u0646\u062f \u06cc\u0627 \u062f\u0631 \u0633\u06a9\u0648\u062a \u0628\u062e\u0648\u0627\u0646\u06cc\u062f\u060c \u062f\u0631 \u0635\u0648\u0631\u062a \u0646\u06cc\u0627\u0632 \u0627\u0632 \u06cc\u0627\u062f\u062f\u0627\u0634\u062a\u200c\u0647\u0627\u06cc \u062e\u0648\u0627\u0646\u062f\u0646 \u06a9\u0645\u06a9 \u0628\u06af\u06cc\u0631\u06cc\u062f \u0648 \u0628\u0647 \u067e\u0631\u0633\u0634\u200c\u0647\u0627 \u0628\u0627 \u062c\u0645\u0644\u0647\u200c\u0647\u0627\u06cc \u06a9\u0627\u0645\u0644 \u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f.' },
+      ln: { heading: 'Malako (Ling\u00e1la)', text: 'T\u00e1ng\u00e1 lisolo na mongongo makasi to na motema, salel\u00e1 makomi ya lisungi ya bot\u00e1ngi soki osengeli, mpe yanol\u00e1 motuna mokomoko na bafraze mobimba.' },
+      rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Soma umwandiko mu ijwi riranguruye cyangwa bucece, ukoreshe inyandiko zifasha gusoma igihe uzikeneye, kandi usubize buri kibazo mu nteruro zuzuye.' },
+      rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Soma igisomwa n\'ijwi rirenga canke ucecetse, ukoreshe inyandiko zifasha gusoma igihe uzikeneye, kandi wishure ikibazo cose mu nteruro zuzuye.' },
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0645\u062a\u0646 \u067e\u0647 \u0644\u0648\u0693 \u063a\u0696 \u06cc\u0627 \u067e\u0647 \u0686\u0648\u067e\u062a\u06cc\u0627 \u0633\u0631\u0647 \u0648\u0644\u0648\u0644\u0626\u060c \u06a9\u0644\u0647 \u0686\u06d0 \u0627\u0693\u062a\u06cc\u0627 \u0648\u064a \u062f \u0644\u0648\u0633\u062a\u0644\u0648 \u06cc\u0627\u062f\u069a\u062a\u0648\u0646\u0647 \u0648\u06a9\u0627\u0631\u0648\u0626\u060c \u0627\u0648 \u0647\u0631\u06d0 \u067e\u0648\u069a\u062a\u0646\u06d0 \u062a\u0647 \u067e\u0647 \u0628\u0634\u067e\u0693\u0648 \u062c\u0645\u0644\u0648 \u0681\u0648\u0627\u0628 \u0648\u0631\u06a9\u0693\u0626.' }
     },
     read_along_check: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Lee el texto con atenci\u00f3n y responde cada pregunta por tu cuenta con oraciones completas.' },
@@ -915,7 +955,11 @@
       so: { heading: 'Tilmaamaha (Soomaali)', text: 'Si taxaddar leh u akhri qoraalka oo si madax-bannaan su\u2019aal kasta ugu jawaab weero dhammaystiran.' },
       ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Li t\u00e8ks la av\u00e8k atansyon epi reponn chak kesyon pou kont ou ak fraz konpl\u00e8.' },
       sw: { heading: 'Maelekezo (Kiswahili)', text: 'Soma kifungu kwa makini kisha jibu kila swali kwa kujitegemea kwa sentensi kamili.' },
-      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0645\u062a\u0646 \u0631\u0627 \u0628\u0627 \u062f\u0642\u062a \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u0648 \u0628\u0647\u200c\u0635\u0648\u0631\u062a \u0645\u0633\u062a\u0642\u0644 \u0628\u0647 \u0647\u0631 \u067e\u0631\u0633\u0634 \u0628\u0627 \u062c\u0645\u0644\u0647\u200c\u0647\u0627\u06cc \u06a9\u0627\u0645\u0644 \u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f.' }
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0645\u062a\u0646 \u0631\u0627 \u0628\u0627 \u062f\u0642\u062a \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u0648 \u0628\u0647\u200c\u0635\u0648\u0631\u062a \u0645\u0633\u062a\u0642\u0644 \u0628\u0647 \u0647\u0631 \u067e\u0631\u0633\u0634 \u0628\u0627 \u062c\u0645\u0644\u0647\u200c\u0647\u0627\u06cc \u06a9\u0627\u0645\u0644 \u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f.' },
+      ln: { heading: 'Malako (Ling\u00e1la)', text: 'T\u00e1ng\u00e1 lisolo mal\u00e1mu mpe yanol\u00e1 motuna mokomoko yo moko na bafraze mobimba.' },
+      rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Soma umwandiko witonze, maze usubize buri kibazo wenyine mu nteruro zuzuye.' },
+      rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Soma igisomwa witonze, maze wishure ikibazo cose wenyene mu nteruro zuzuye.' },
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0645\u062a\u0646 \u067e\u0647 \u067e\u0627\u0645 \u0633\u0631\u0647 \u0648\u0644\u0648\u0644\u0626 \u0627\u0648 \u0647\u0631\u06d0 \u067e\u0648\u069a\u062a\u0646\u06d0 \u062a\u0647 \u067e\u062e\u067e\u0644\u0647 \u067e\u0647 \u0628\u0634\u067e\u0693\u0648 \u062c\u0645\u0644\u0648 \u0681\u0648\u0627\u0628 \u0648\u0631\u06a9\u0693\u0626.' }
     },
     choice: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Sigue las instrucciones de la actividad de abajo, muestra tu razonamiento con claridad y marca cada casilla al terminar.' },
@@ -927,7 +971,11 @@
       so: { heading: 'Tilmaamaha (Soomaali)', text: 'Raac tilmaamaha hawsha hoose, si nadiif ah u muuji fikirkaaga, oo sax sanduuq kasta marka aad dhammayso.' },
       ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Swiv enstriksyon aktivite ki anba a, montre jan ou reflechi ak pw\u00f2pte, epi tcheke chak kare l\u00e8 ou fini.' },
       sw: { heading: 'Maelekezo (Kiswahili)', text: 'Fuata maelekezo ya shughuli hapa chini, onesha mawazo yako kwa unadhifu, na weka alama kwenye kila kisanduku ukimaliza.' },
-      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u062f\u0633\u062a\u0648\u0631\u0627\u0644\u0639\u0645\u0644 \u0641\u0639\u0627\u0644\u06cc\u062a \u0632\u06cc\u0631 \u0631\u0627 \u062f\u0646\u0628\u0627\u0644 \u06a9\u0646\u06cc\u062f\u060c \u0637\u0631\u0632 \u0641\u06a9\u0631 \u062e\u0648\u062f \u0631\u0627 \u0645\u0631\u062a\u0628 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f \u0648 \u067e\u0633 \u0627\u0632 \u0627\u0646\u062c\u0627\u0645 \u0647\u0631 \u0628\u062e\u0634 \u0622\u0646 \u0631\u0627 \u062a\u06cc\u06a9 \u0628\u0632\u0646\u06cc\u062f.' }
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u062f\u0633\u062a\u0648\u0631\u0627\u0644\u0639\u0645\u0644 \u0641\u0639\u0627\u0644\u06cc\u062a \u0632\u06cc\u0631 \u0631\u0627 \u062f\u0646\u0628\u0627\u0644 \u06a9\u0646\u06cc\u062f\u060c \u0637\u0631\u0632 \u0641\u06a9\u0631 \u062e\u0648\u062f \u0631\u0627 \u0645\u0631\u062a\u0628 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f \u0648 \u067e\u0633 \u0627\u0632 \u0627\u0646\u062c\u0627\u0645 \u0647\u0631 \u0628\u062e\u0634 \u0622\u0646 \u0631\u0627 \u062a\u06cc\u06a9 \u0628\u0632\u0646\u06cc\u062f.' },
+      ln: { heading: 'Malako (Ling\u00e1la)', text: 'Land\u00e1 malako ya mosala oyo ezali na nse, lakis\u00e1 polele ndenge okanisi, mpe ty\u00e1 elembo na kare mokomoko soki osilisi yango.' },
+      rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Kurikiza amabwiriza y\'igikorwa kiri hepfo, werekane neza uko watekereje, kandi ushyire akamenyetso muri buri gasanduku urangije.' },
+      rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Kurikiza amabwirizwa y\'igikorwa kiri munsi, werekane neza ingene wiyumviriye, kandi ushire akamenyetso mu gasandugu kose uhejeje.' },
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u062f \u0644\u0627\u0646\u062f\u06d0 \u0641\u0639\u0627\u0644\u06cc\u062a \u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 \u062a\u0639\u0642\u06cc\u0628 \u06a9\u0693\u0626\u060c \u062e\u067e\u0644 \u0641\u06a9\u0631 \u067e\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0689\u0648\u0644 \u0648\u069a\u0627\u06cc\u0627\u0633\u062a\u060c \u0627\u0648 \u06a9\u0644\u0647 \u0686\u06d0 \u0647\u0631\u0647 \u0628\u0631\u062e\u0647 \u0628\u0634\u067e\u0693\u0647 \u06a9\u0693\u0626\u060c \u062e\u0627\u0646\u0647 \u06cc\u06d0 \u0646\u069a\u0647 \u06a9\u0693\u0626.' }
     },
     symbol_runner: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Avanza fila por fila de izquierda a derecha y nombra o escribe cada s\u00edmbolo con claridad a un ritmo constante.' },
@@ -939,7 +987,11 @@
       so: { heading: 'Tilmaamaha (Soomaali)', text: 'Safka kasta bidix ilaa midig u raac oo si cad oo joogto ah u sheeg ama u qor calaamad kasta.' },
       ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Swiv chak liy soti ag\u00f2ch ale adwat epi nonmen oswa ekri chak senb\u00f2l kl\u00e8 ak yon ritm regilye.' },
       sw: { heading: 'Maelekezo (Kiswahili)', text: 'Fuata kila mstari kutoka kushoto kwenda kulia na taja au andika kila alama kwa uwazi na kwa kasi ya kawaida.' },
-      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u062f\u0631 \u0647\u0631 \u0631\u062f\u06cc\u0641 \u0627\u0632 \u0686\u067e \u0628\u0647 \u0631\u0627\u0633\u062a \u062d\u0631\u06a9\u062a \u06a9\u0646\u06cc\u062f \u0648 \u0647\u0631 \u0646\u0645\u0627\u062f \u0631\u0627 \u0628\u0627 \u0631\u0648\u0646\u062f \u062b\u0627\u0628\u062a \u0648 \u0648\u0627\u0636\u062d \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u06cc\u0627 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f.' }
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u062f\u0631 \u0647\u0631 \u0631\u062f\u06cc\u0641 \u0627\u0632 \u0686\u067e \u0628\u0647 \u0631\u0627\u0633\u062a \u062d\u0631\u06a9\u062a \u06a9\u0646\u06cc\u062f \u0648 \u0647\u0631 \u0646\u0645\u0627\u062f \u0631\u0627 \u0628\u0627 \u0631\u0648\u0646\u062f \u062b\u0627\u0628\u062a \u0648 \u0648\u0627\u0636\u062d \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u06cc\u0627 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f.' },
+      ln: { heading: 'Malako (Ling\u00e1la)', text: 'Kend\u00e1 mol\u0254ng\u0254 na mol\u0254ng\u0254 longwa na lob\u0254k\u0254 ya mwasi kino na lob\u0254k\u0254 ya mobali, mpe beng\u00e1 nkombo ya elembo mokomoko to kom\u00e1 yango polele na mbangu moko.' },
+      rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Genda umurongo ku murongo, uva ibumoso ujya iburyo, maze uvuge cyangwa wandike buri kimenyetso neza, ku muvuduko udahinduka.' },
+      rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Genda umurongo ku murongo, uva i bubamfu uja i buryo, maze uvuge canke wandike ikimenyetso cose neza, ku muvuduko udahinduka.' },
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0642\u0637\u0627\u0631 \u067e\u0647 \u0642\u0637\u0627\u0631 \u0644\u0647 \u06a9\u06cc\u06bc \u0644\u0648\u0631\u064a \u0685\u062e\u0647 \u069a\u064a \u0644\u0648\u0631\u064a \u062a\u0647 \u0644\u0627\u0693 \u0634\u0626\u060c \u0627\u0648 \u062f \u0647\u0631 \u0633\u0645\u0628\u0648\u0644 \u0646\u0648\u0645 \u067e\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0689\u0648\u0644 \u0627\u0648 \u067e\u0647 \u06cc\u0648 \u0634\u0627\u0646 \u0631\u0641\u062a\u0627\u0631 \u0648\u0627\u062e\u0644\u0626 \u06cc\u0627 \u06cc\u06d0 \u0648\u0644\u06cc\u06a9\u0626.' }
     },
     general: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Sigue cada secci\u00f3n en orden, escribe tus respuestas con claridad y marca cada casilla a medida que termines.' },
@@ -951,7 +1003,11 @@
       so: { heading: 'Tilmaamaha (Soomaali)', text: 'Qayb kasta siday u kala horreeyaan u raac, jawaabahaaga si nadiif ah u qor, oo sax sanduuq kasta marka aad dhammayso.' },
       ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Swiv chak seksyon nan l\u00f2d, ekri repons ou yo pw\u00f2p, epi tcheke chak kare pandan ou ap fini.' },
       sw: { heading: 'Maelekezo (Kiswahili)', text: 'Fuata kila sehemu kwa mpangilio, andika majibu yako kwa unadhifu, na weka alama kwenye kila kisanduku ukimaliza.' },
-      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0647\u0631 \u0628\u062e\u0634 \u0631\u0627 \u0628\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0627\u0646\u062c\u0627\u0645 \u062f\u0647\u06cc\u062f\u060c \u067e\u0627\u0633\u062e\u200c\u0647\u0627\u06cc \u062e\u0648\u062f \u0631\u0627 \u062e\u0648\u0627\u0646\u0627 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f \u0648 \u067e\u0633 \u0627\u0632 \u067e\u0627\u06cc\u0627\u0646 \u0647\u0631 \u0642\u0633\u0645\u062a \u0622\u0646 \u0631\u0627 \u062a\u06cc\u06a9 \u0628\u0632\u0646\u06cc\u062f.' }
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0647\u0631 \u0628\u062e\u0634 \u0631\u0627 \u0628\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0627\u0646\u062c\u0627\u0645 \u062f\u0647\u06cc\u062f\u060c \u067e\u0627\u0633\u062e\u200c\u0647\u0627\u06cc \u062e\u0648\u062f \u0631\u0627 \u062e\u0648\u0627\u0646\u0627 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f \u0648 \u067e\u0633 \u0627\u0632 \u067e\u0627\u06cc\u0627\u0646 \u0647\u0631 \u0642\u0633\u0645\u062a \u0622\u0646 \u0631\u0627 \u062a\u06cc\u06a9 \u0628\u0632\u0646\u06cc\u062f.' },
+      ln: { heading: 'Malako (Ling\u00e1la)', text: 'Land\u00e1 eteni mokomoko na mol\u0254ng\u0254, kom\u00e1 biyano na yo polele, mpe ty\u00e1 elembo na kare mokomoko soki osilisi yango.' },
+      rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Kurikiza buri gice ukurikije uko bikurikirana, wandike ibisubizo byawe neza, kandi ushyire akamenyetso muri buri gasanduku uko urangije.' },
+      rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Kurikiza igice cose ukurikije urutonde, wandike inyishu zawe neza, kandi ushire akamenyetso mu gasandugu kose uko uheza.' },
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0647\u0631\u0647 \u0628\u0631\u062e\u0647 \u067e\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0633\u0631\u0647 \u062a\u0631\u0633\u0631\u0647 \u06a9\u0693\u0626\u060c \u062e\u067e\u0644 \u0681\u0648\u0627\u0628\u0648\u0646\u0647 \u067e\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0689\u0648\u0644 \u0648\u0644\u06cc\u06a9\u0626\u060c \u0627\u0648 \u06a9\u0644\u0647 \u0686\u06d0 \u0647\u0631\u0647 \u0628\u0631\u062e\u0647 \u0628\u0634\u067e\u0693\u0647 \u06a9\u0693\u0626\u060c \u062e\u0627\u0646\u0647 \u06cc\u06d0 \u0646\u069a\u0647 \u06a9\u0693\u0626.' }
     },
     aac: {
       es: { heading: 'C\u00f3mo usar este tablero (Espa\u00f1ol)', text: 'Se\u00f1ala los s\u00edmbolos en orden para formar frases mientras dices cada palabra en voz alta con calma, sin guiar la mano del estudiante.' },
@@ -963,7 +1019,11 @@
       so: { heading: 'Tilmaanta looxa hadalka (Soomaali)', text: 'Farta ku fiiq calaamadaha siday u kala horreeyaan si aad weedho u samayso adigoo eray kasta si deggan ugu dhawaaqaya, iyadoo aan gacanta la qaban.' },
       ht: { heading: 'Kijan pou s\u00e8vi ak tablo a (Krey\u00f2l Ayisyen)', text: 'Montre senb\u00f2l yo nan l\u00f2d pou f\u00f2me fraz pandan ou di chak mo ak kalm, san ou pa bezwen kenbe men el\u00e8v la.' },
       sw: { heading: 'Mwongozo wa ubao (Kiswahili)', text: 'Onyesha alama kwa mpangilio ili kuunda maneno huku ukitamka kila neno kwa utulivu, bila kulazimisha mkono.' },
-      fa: { headingEn: 'Partner Guide (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0627\u0631\u062a\u0628\u0627\u0637 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0628\u0631\u0627\u06cc \u0633\u0627\u062e\u062a \u0639\u0628\u0627\u0631\u062a\u060c \u0628\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0628\u0647 \u0646\u0645\u0627\u062f\u0647\u0627 \u0627\u0634\u0627\u0631\u0647 \u06a9\u0646\u06cc\u062f \u0648 \u0647\u0631 \u0648\u0627\u0698\u0647 \u0631\u0627 \u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u0628\u06cc\u0627\u0646 \u06a9\u0646\u06cc\u062f\u061b \u0646\u06cc\u0627\u0632\u06cc \u0628\u0647 \u0647\u062f\u0627\u06cc\u062a \u062f\u0633\u062a \u0646\u06cc\u0633\u062a.' }
+      fa: { headingEn: 'Partner Guide (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0627\u0631\u062a\u0628\u0627\u0637 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0628\u0631\u0627\u06cc \u0633\u0627\u062e\u062a \u0639\u0628\u0627\u0631\u062a\u060c \u0628\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0628\u0647 \u0646\u0645\u0627\u062f\u0647\u0627 \u0627\u0634\u0627\u0631\u0647 \u06a9\u0646\u06cc\u062f \u0648 \u0647\u0631 \u0648\u0627\u0698\u0647 \u0631\u0627 \u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u0628\u06cc\u0627\u0646 \u06a9\u0646\u06cc\u062f\u061b \u0646\u06cc\u0627\u0632\u06cc \u0628\u0647 \u0647\u062f\u0627\u06cc\u062a \u062f\u0633\u062a \u0646\u06cc\u0633\u062a.' },
+      ln: { heading: 'Ndenge ya kosalela tablo oyo (Ling\u00e1la)', text: 'Lakis\u00e1 bilembo na mol\u0254ng\u0254 mpo na kosala bafraze, wana ozali koloba liloba mokomoko na mongongo makasi mpe na kimya, kozanga kokamba lob\u0254k\u0254 ya moyekoli.' },
+      rw: { heading: 'Uko wakoresha iki kibaho (Ikinyarwanda)', text: 'Erekana ibimenyetso uko bikurikirana kugira ngo mukore interuro, uvuga buri jambo mu ijwi riranguruye kandi utuje, utayoboye ukuboko k\'umunyeshuri.' },
+      rn: { heading: 'Ingene wokoresha iki kibaho (Ikirundi)', text: 'Erekana ibimenyetso uko bikurikirana kugira ngo mutunganye interuro, uvuga ijambo ryose n\'ijwi rirenga kandi witonze, ata kuyobora ukuboko kw\'umunyeshure.' },
+      ps: { headingEn: 'Partner Guide (Pashto)', heading: '\u062f \u0627\u0693\u06cc\u06a9\u06d0 \u0644\u0627\u0631\u069a\u0648\u062f (\u067e\u069a\u062a\u0648)', text: '\u062f \u062c\u0645\u0644\u0648 \u062c\u0648\u0693\u0648\u0644\u0648 \u0644\u067e\u0627\u0631\u0647 \u067e\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0633\u0631\u0647 \u0633\u0645\u0628\u0648\u0644\u0648\u0646\u0648 \u062a\u0647 \u06ab\u0648\u062a\u0647 \u0648\u0646\u06cc\u0633\u0626 \u0627\u0648 \u0647\u0631\u0647 \u06a9\u0644\u0645\u0647 \u067e\u0647 \u0627\u0631\u0627\u0645\u06cd \u0633\u0631\u0647 \u067e\u0647 \u0644\u0648\u0693 \u063a\u0696 \u0648\u0648\u0627\u06cc\u0627\u0633\u062a\u061b \u062f \u0632\u062f\u0647 \u06a9\u0648\u0648\u0646\u06a9\u064a \u0644\u0627\u0633 \u0645\u0647 \u0631\u0647\u0628\u0631\u064a \u06a9\u0648\u0626.' }
     }
   };
 
@@ -5108,6 +5168,63 @@
         '\u06f5 \u062f\u0642\u06cc\u0642\u0647 \u0628\u0627 \u0647\u0645 \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u06cc\u0627 \u06af\u0641\u062a\u200c\u0648\u06af\u0648 \u06a9\u0646\u06cc\u062f: \u0628\u0647 \u0646\u0648\u0628\u062a \u0628\u0627 \u0635\u062f\u0627\u06cc \u0628\u0644\u0646\u062f \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u06cc\u0627 \u062f\u0631\u0628\u0627\u0631\u0647 \u0627\u062a\u0641\u0627\u0642\u200c\u0647\u0627\u06cc \u062f\u0627\u0633\u062a\u0627\u0646 \u0635\u062d\u0628\u062a \u06a9\u0646\u06cc\u062f.',
         '\u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u06f2 \u06cc\u0627 \u06f3 \u0648\u0627\u0698\u0647 \u06cc\u0627 \u0645\u0633\u0626\u0644\u0647 \u062f\u0634\u0648\u0627\u0631 \u0631\u0627 \u0631\u0648\u06cc \u06a9\u0627\u063a\u0630 \u06cc\u0627 \u06a9\u0627\u0631\u062a \u062a\u0645\u0631\u06cc\u0646 \u06a9\u0646\u06cc\u062f \u0648 \u0641\u0636\u0627 \u0631\u0627 \u06a9\u0648\u062a\u0627\u0647 \u0648 \u062f\u0644\u06af\u0631\u0645\u200c\u06a9\u0646\u0646\u062f\u0647 \u0646\u06af\u0647 \u062f\u0627\u0631\u06cc\u062f.'
       ]
+    },
+    ln: {
+      heading: 'Family Summary / Lisolo na mokuse mpo na libota',
+      aboutLabel: 'Oyo lisolo oyo na mokuse ezali kolakisa: ',
+      aboutText: 'Ezali kolakisa mosala ya komesana oyo esalemaki na kelasi mik\u0254l\u0254 oyo eleki mpe botali ya mokuse. Ezali lokola f\u0254t\u0254 ya lelo mpo na kosalisa ndenge ya kopesa lisungi; ezali noti te mpe elembo ya kotya na mwana te.',
+      celebrateLabel: 'Ndenge ya kosepela na milende ya mwana na nd\u00e1ko: ',
+      celebrateText: 'Kumis\u00e1 komeka na ye, motema molai na ye, mpe litambe mokomoko oyo azali kosala mpo na kokende liboso.',
+      supportsLabel: 'Bisaleli ya lisungi oyo esalisaki na nt\u00e1ngo ya komesana: ',
+      workedExampleNote: 'Asalelaki bandakisa oyo esalami litambe na litambe na nt\u00e1ngo ya komesana (kaka na komesana, na botali te).',
+      ideasLabel: 'Makanisi mibale ya p\u025bt\u025b\u025b ya miniti 5 kozanga ekran na nd\u00e1ko:',
+      ideas: [
+        'B\u00f3t\u00e1nga to b\u00f3solola elongo mpo na miniti 5: b\u00f3kabola bot\u00e1ngi na mongongo makasi, moto na moto na nt\u00e1ngo na ye, to b\u00f3solola makambo oyo esalemaki na lisolo.',
+        'B\u00f3mesana na kimya na maloba to mit\u00e1ngo 2 to 3 ya makasi na papye to na bakarte, na nt\u00e1ngo mokuse mpe na maloba ya kolendisa.'
+      ]
+    },
+    rw: {
+      heading: 'Family Summary / Incamake igenewe umuryango',
+      aboutLabel: 'Icyo iyi ncamake yerekana: ',
+      aboutText: 'Yerekana imyitozo iherutse gukorerwa mu ishuri n\'amagenzura magufi. Ni ifoto y\'uko ibintu bimeze ubu, igamije kuyobora ubufasha; si amanota kandi si ikirango cy\'umwana.',
+      celebrateLabel: 'Uko mwashimira umuhate mu rugo: ',
+      celebrateText: 'Shimira umwana ku bwo kugerageza, kwihangana, na buri ntambwe ihamye ateye imbere.',
+      supportsLabel: 'Ubufasha bwamufashije mu myitozo: ',
+      workedExampleNote: 'Yakoresheje ingero zisobanuye intambwe ku yindi mu gihe cy\'imyitozo (mu myitozo gusa, si mu igenzura).',
+      ideasLabel: 'Ibitekerezo bibiri byoroshye by\'iminota 5 byo gukora mu rugo, bidakoresha ecran:',
+      ideas: [
+        'Musome cyangwa muganire hamwe iminota 5: musimburane gusoma mu ijwi riranguruye, cyangwa muganire ku byabaye mu nkuru.',
+        'Mwitoze mutuje ibintu 2 cyangwa 3 bigoye, amagambo cyangwa imibare, ku rupapuro cyangwa ku dukarita, mu gihe gito kandi mu buryo butera umwete.'
+      ]
+    },
+    rn: {
+      heading: 'Family Summary / Incamake yagenewe umuryango',
+      aboutLabel: 'Ico iyi ncamake yerekana: ',
+      aboutText: 'Yerekana imyimenyerezo iheruka gukorerwa mw\'ishure n\'amasuzuma matoyi. Ni ifoto y\'ingene ibintu vyifashe ubu, igamije kuyobora imfashanyo; si amanota kandi si ikiranga c\'umwana.',
+      celebrateLabel: 'Ingene mwoshimira umwete muhira: ',
+      celebrateText: 'Shimira umwana kubera kugerageza, ukwihangana, n\'intambwe yose ihamye atera imbere.',
+      supportsLabel: 'Imfashanyo zamufashije mu myimenyerezo: ',
+      workedExampleNote: 'Yakoresheje uturorero dusobanuye intambwe ku yindi mu gihe c\'imyimenyerezo (mu myimenyerezo gusa, si mu masuzuma).',
+      ideasLabel: 'Ivyiyumviro bibiri vyoroshe vy\'iminota 5 vyo gukora muhira, bidakoresha ecran:',
+      ideas: [
+        'Musome canke muyage hamwe iminota 5: musimburane gusoma n\'ijwi rirenga, canke muyage ku vyabaye mu nkuru.',
+        'Mwimenyereze mwitonze ibintu 2 canke 3 bigoye, amajambo canke imibare, ku rupapuro canke ku dukarata, mu mwanya mutoyi kandi mu buryo buremesha.'
+      ]
+    },
+    ps: {
+      headingEn: 'Family Summary',
+      heading: '\u062f \u06a9\u0648\u0631\u0646\u06cd \u0644\u067e\u0627\u0631\u0647 \u0644\u0646\u0689\u06cc\u0632',
+      aboutLabel: '\u062f\u0627 \u0644\u0646\u0689\u06cc\u0632 \u0685\u0647 \u069a\u064a\u064a: ',
+      aboutText: '\u062f\u0627 \u067e\u0647 \u067c\u0648\u0644\u06ab\u064a \u06a9\u06d0 \u0648\u0631\u0648\u0633\u062a\u064a \u062a\u0645\u0631\u06cc\u0646\u0648\u0646\u0647 \u0627\u0648 \u0644\u0646\u0689\u06d0 \u06a9\u062a\u0646\u06d0 \u069a\u064a\u064a. \u062f\u0627 \u062f \u0647\u0645\u062f\u06d0 \u0634\u06d0\u0628\u06d0 \u06cc\u0648 \u0627\u0646\u0681\u0648\u0631 \u062f\u06cc \u0686\u06d0 \u062f \u0645\u0631\u0633\u062a\u06d0 \u0644\u067e\u0627\u0631\u0647 \u0644\u0627\u0631 \u0648\u069a\u064a\u064a\u060c \u0646\u0647 \u0646\u0645\u0631\u0647 \u062f\u0647 \u0627\u0648 \u0646\u0647 \u067c\u0627\u067e\u0647.',
+      celebrateLabel: '\u067e\u0647 \u06a9\u0648\u0631 \u06a9\u06d0 \u062f \u0647\u0685\u0648 \u0633\u062a\u0627\u06cc\u0646\u0647 \u0685\u0646\u06ab\u0647 \u0648\u06a9\u0693\u0626: ',
+      celebrateText: '\u0647\u0685\u0647\u060c \u0635\u0628\u0631 \u0627\u0648 \u0645\u062e \u062a\u0647 \u0647\u0631 \u0645\u0646\u0638\u0645 \u06ab\u0627\u0645 \u0648\u0633\u062a\u0627\u06cc\u0626.',
+      supportsLabel: '\u062f \u0632\u062f\u0647 \u06a9\u0693\u06d0 \u0645\u0631\u0633\u062a\u0646\u062f\u0648\u06cc\u0647 \u0648\u0633\u0627\u06cc\u0644 \u0686\u06d0 \u067e\u0647 \u062a\u0645\u0631\u06cc\u0646 \u06a9\u06d0 \u06cc\u06d0 \u0645\u0631\u0633\u062a\u0647 \u0648\u06a9\u0693\u0647: ',
+      workedExampleNote: '\u062f \u062a\u0645\u0631\u06cc\u0646 \u067e\u0631 \u0645\u0647\u0627\u0644 \u06cc\u06d0 \u06ab\u0627\u0645 \u067e\u0647 \u06ab\u0627\u0645 \u062d\u0644 \u0634\u0648\u064a \u0645\u062b\u0627\u0644\u0648\u0646\u0647 \u0648\u06a9\u0627\u0631\u0648\u0644 (\u06cc\u0648\u0627\u0632\u06d0 \u067e\u0647 \u062a\u0645\u0631\u06cc\u0646 \u06a9\u06d0\u060c \u0646\u0647 \u067e\u0647 \u06a9\u062a\u0646\u0648 \u06a9\u06d0).',
+      ideasLabel: '\u067e\u0647 \u06a9\u0648\u0631 \u06a9\u06d0 \u062f \u06f5 \u062f\u0642\u06cc\u0642\u0648 \u0644\u067e\u0627\u0631\u0647 \u062f\u0648\u0647 \u0633\u0627\u062f\u0647 \u0646\u0638\u0631\u0648\u0646\u0647\u060c \u067e\u0631\u062a\u0647 \u0644\u0647 \u0633\u06a9\u0631\u06cc\u0646:',
+      ideas: [
+        '\u06f5 \u062f\u0642\u06cc\u0642\u06d0 \u06cc\u0648\u0681\u0627\u06cc \u0648\u0644\u0648\u0644\u0626 \u06cc\u0627 \u062e\u0628\u0631\u06d0 \u0648\u06a9\u0693\u0626: \u067e\u0647 \u0648\u0627\u0631 \u0633\u0631\u0647 \u067e\u0647 \u0644\u0648\u0693 \u063a\u0696 \u0648\u0644\u0648\u0644\u0626 \u06cc\u0627 \u062f \u06a9\u06cc\u0633\u06d0 \u062f \u067e\u06d0\u069a\u0648 \u067e\u0647 \u0627\u0693\u0647 \u062e\u0628\u0631\u06d0 \u0648\u06a9\u0693\u0626.',
+        '\u067e\u0647 \u0627\u0631\u0627\u0645\u06cd \u0633\u0631\u0647 \u06f2 \u06cc\u0627 \u06f3 \u0633\u062a\u0648\u0646\u0632\u0645\u0646\u06d0 \u06a9\u0644\u0645\u06d0 \u06cc\u0627 \u0645\u0633\u0626\u0644\u06d0 \u067e\u0647 \u06a9\u0627\u063a\u0630 \u06cc\u0627 \u06a9\u0627\u0631\u062a\u0648\u0646\u0648 \u062a\u0645\u0631\u06cc\u0646 \u06a9\u0693\u0626\u060c \u0627\u0648 \u062f\u0627 \u0644\u0646\u0689 \u0627\u0648 \u0647\u0685\u0648\u0648\u0646\u06a9\u06cc \u0648\u0633\u0627\u062a\u0626.'
+      ]
     }
   };
 
@@ -8066,11 +8183,19 @@
     )).trim();
     var examinerDirections = String(fd.examinerDirections || (
       kind === 'RAN'
-        ? 'Complete the untimed practice row first. Start the stopwatch on the first item and record total completion seconds for all 50 items.'
+        ? 'Do the practice row first (not timed). If the student cannot name all five, stop and do not score this check. Then start the stopwatch at the first item and write down the seconds for all 50 items.'
         : 'Start the 60-second timer when the student says the first item. Slash errors, provide the word/item after a 3-second hesitation, and mark a bracket ] after the last item read at 60 seconds.'
     )).trim();
 
     var body = [];
+    // 2026-12-09: RAN pictures (packet_check_builder.js RAN_PICTURES).
+    var itemPictures = kind === 'RAN' && fd.itemPictures && typeof fd.itemPictures === 'object' ? fd.itemPictures : null;
+    var cbmImages = itemPictures ? createImageRegistry() : null;
+    var ranCellRun = function (val, size) {
+      var uri = itemPictures && Object.prototype.hasOwnProperty.call(itemPictures, val) ? itemPictures[val] : '';
+      var draw = uri ? cbmImages.addImage(uri, 0.42, 0.42, val) : null;
+      return draw ? drawingRunXml(draw) : rXml(val, { bold: true, sz: size, color: '000000' });
+    };
 
     // =========================================================================
     // PAGE 1 — STUDENT STIMULUS SHEET (zero cumulative counts or examiner cues)
@@ -8132,7 +8257,7 @@
         body.push(tableXml(pracW, [
           rowXml(pracCols.map(function (it, pi) {
             return cellXml(
-              pXml([rXml(String(it), { bold: true, sz: 30 })], { before: 40, after: 40, align: 'center' }),
+              pXml([ranCellRun(String(it), 30)], { before: 40, after: 40, align: 'center' }),
               pracW[pi],
               { vAlign: 'center', padV: 60, padH: 40 }
             );
@@ -8155,7 +8280,7 @@
         for (var c = 0; c < stimCols; c++) {
           var val = c < rowItems.length ? String(rowItems[c]) : '';
           cells.push(cellXml(
-            pXml([rXml(val, { bold: true, sz: stimSz, color: '000000' })], { before: 25, after: 25, align: 'center' }),
+            pXml([ranCellRun(val, stimSz)], { before: 25, after: 25, align: 'center' }),
             stimWidths[c],
             { vAlign: 'center', padV: 50, padH: 30 }
           ));
@@ -8209,7 +8334,14 @@
 
     var timerBanner = fd.timeLimitS || kind !== 'RAN'
       ? '60-second timer  \u00b7  3-second hesitation rule  \u00b7  Early-finish proration (>=20s): round(correct x 60 / seconds)'
-      : 'Untimed stopwatch  \u00b7  Record total completion seconds for all 50 items  \u00b7  3-second hesitation rule';
+      : 'Stopwatch. Write down the seconds for all 50 items.';
+    // 2026-12-09: RAN timing chosen on the page (stop at a set time if not done).
+    var ranStopS = kind === 'RAN' ? Math.round(Number(m.stopAtS)) : 0;
+    if (ranStopS >= 10 && ranStopS <= 600) {
+      var ranStopWords = ranStopS % 60 === 0 ? ((ranStopS / 60) + (ranStopS === 60 ? ' minute' : ' minutes')) : (ranStopS + ' seconds');
+      timerBanner = 'Stopwatch, stop at ' + ranStopWords + ' if not done.';
+      examinerDirections += ' If the student is not done at ' + ranStopWords + ', stop and mark the last item named. Score = items named correctly x 60 / seconds (items per minute, stopped early); keep it apart from seconds scores.';
+    }
     body.push(pXml([rXml(timerBanner, { bold: true, sz: 18, color: '000000' })], { before: 70, after: 25 }));
     body.push(pXml([rXml('Administration: ', { bold: true, sz: 18 }), rXml(examinerDirections, { sz: 18, color: '222222' })], { before: 10, after: 65 }));
 
@@ -8221,7 +8353,7 @@
     var exRows = [
       rowXml([
         cellXml(pXml([rXml('Line', { bold: true, sz: 18 })], { before: 15, after: 15, align: 'center' }), exW1, { shade: 'EFEFEF', vAlign: 'center', padV: 40, padH: 40 }),
-        cellXml(pXml([rXml('Stimulus (mark errors / miscues directly on sheet)', { bold: true, sz: 18 })], { before: 15, after: 15 }), exW2, { shade: 'EFEFEF', vAlign: 'center', padV: 40, padH: 60 }),
+        cellXml(pXml([rXml(kind === 'RAN' ? 'Items (slash each one missed)' : 'Stimulus (mark errors / miscues directly on sheet)', { bold: true, sz: 18 })], { before: 15, after: 15 }), exW2, { shade: 'EFEFEF', vAlign: 'center', padV: 40, padH: 60 }),
         cellXml(pXml([rXml(cumHeading, { bold: true, sz: 18 })], { before: 15, after: 15, align: 'right' }), exW3, { shade: 'EFEFEF', vAlign: 'center', padV: 40, padH: 50 })
       ], { cantSplit: true, header: true })
     ];
@@ -8241,7 +8373,8 @@
       padH: 50
     }));
 
-    // Running-Record Miscue Tally Box (Sub / Om / Ins / Told / SC)
+    // Running-Record Miscue Tally Box (Sub / Om / Ins / Told / SC). Not for RAN: those are reading errors.
+    if (kind !== 'RAN') {
     body.push(pXml([
       rXml('Running-Record Miscue Tally:  ', { bold: true, sz: 18 }),
       rXml('Sub = Substitution  \u00b7  Om = Omission  \u00b7  Ins = Insertion  \u00b7  Told = Told (3s)  \u00b7  SC = Self-Correction (not an error)', { sz: 17, color: '333333' })
@@ -8264,6 +8397,8 @@
       padV: 40,
       padH: 40
     }));
+
+    }
 
     // Score Summary Box
     body.push(pXml([rXml('Score Summary', { bold: true, sz: 20, color: '000000' })], { before: 85, after: 35, keepNext: true }));
@@ -8288,7 +8423,7 @@
         ? ('LPM = Letters Attempted - Errors in 60s (max ' + totalCount + ' letters).')
         : (kind === 'ORF'
           ? ('WCPM = Words Attempted - Errors in 60s (max ' + totalCount + ' words). Accuracy % = round(WCPM / Attempted x 100).')
-          : 'RAN Score = Total Completion Seconds for all 50 items (lower seconds = faster automaticity). Record errors separately.'));
+          : 'Score = seconds to name all 50 ' + (String(fd.ranType || '') || 'items') + ' (lower is faster). Count errors separately. With more than 5 errors, read the score with care.'));
     body.push(pXml([rXml(formulaText, { italic: true, sz: 17, color: '333333' })], { before: 35, after: 55 }));
 
     // Hasbrouck & Tindal 50th pct Instructional Reference (when present on formData)
@@ -8318,9 +8453,9 @@
     }
 
     body.push(creditsFooterXml(resolveCredits(m, o), d));
-    var baseSlug = slug(kind + '-grade-' + (grade || 'k') + '-form-' + formCode, 'literacy-cbm');
+    var baseSlug = slug(kind + (kind === 'RAN' && fd.ranType ? '-' + fd.ranType : '') + '-grade-' + (grade || 'k') + '-form-' + formCode, 'literacy-cbm');
     var filename = ensureDocxFilename(o.filename, baseSlug + '-examiner-sheet');
-    return packageDocx(body.join('\n'), d, filename, o, null, { pageSize: pageSize, fontFamily: fontFamily });
+    return packageDocx(body.join('\n'), d, filename, o, cbmImages, { pageSize: pageSize, fontFamily: fontFamily });
   }
 
   // ---------------------------------------------------------------------------

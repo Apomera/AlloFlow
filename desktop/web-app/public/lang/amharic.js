@@ -9381,6 +9381,8 @@
     "take_home_player_progress_all": "ጥያቄ {n} ከጠቅላላው {total}",
     "take_home_player_tools_choices": "ጥያቄ ሲከፈት ምርጫዎቹን አንብብ",
     "take_home_player_tools_choices_hint": "እያንዳንዱ የመልስ ምርጫ በተራ ይሰማል ወይም ጮክ ብሎ ይነበባል። ለማቆም አቁም የሚለውን ተጫን ወይም መልስ ምረጥ።",
+    "take_home_player_tools_fewer": "ያነሱ ቃላት",
+    "take_home_player_how_to_play": "እንዴት እንደሚጫወቱ",
     "take_home_player_hear_all": "ሁሉንም አዳምጥ",
     "take_home_player_hear_all_name": "ሁሉንም ምርጫዎች አንድ በአንድ አዳምጥ",
     "take_home_player_hear_all_stop": "አቁም",
@@ -11768,7 +11770,8 @@
     "mailbox_script_copied_with_key": "ተቀድቷል! የግል አስተዳዳሪ ቶከንዎ በስክሪፕቱ ውስጥ ተካቷል እና ከታች አስቀድሞ ተሞልቷል።",
     "auto_captured_snapshots": "📸 {count} የመማሪያ ቁሳቁስ ቅጽበታዊ ፎቶ(ዎች) በራስ-ሰር ተነስተዋል",
     "create_adapted_copy_first": "የዋናውን ጽሑፍ አገላለጽ ለመቀየር መጀመሪያ የተስተካከለ ቅጂ ይፍጠሩ።",
-    "citation_safe_retained": "ማስተካከያው የምንጭ ጥቅስ ስለቀየረ ጥቅሱ የተጠበቀው ዋናው ስሪት ተቀምጧል።"
+    "citation_safe_retained": "ማስተካከያው የምንጭ ጥቅስ ስለቀየረ ጥቅሱ የተጠበቀው ዋናው ስሪት ተቀምጧል።",
+    "project_file_too_large_64mb": "ይህ የፕሮጀክት ፋይል ከ64 MB የደህንነት ገደብ በላይ ነው።"
   },
   "large_file": {
     "modal_title": "አስገባ Large ድምጽ ፋይል",
@@ -12309,7 +12312,7 @@
     "keyboard_reorder": "እንደገና ለመደርደር Altን ከላይ ወይም ከታች ቀስት ጋር ይጠቀሙ።",
     "position": "ቦታ",
     "share_pack_not_ready": "ማጋራት ገና እየተዘጋጀ ነው — ከጥቂት ጊዜ በኋላ እንደገና ይሞክሩ።",
-    "visualize_unit_tooltip": "ይህን ምዕራፍ በ«የመማሪያ መረብ፦ የምዕራፍ መንገድ» ውስጥ ክፈት",
+    "visualize_unit_tooltip": "ይህን ምዕራፍ በ«Learning Web፦ የምዕራፍ መንገድ» ውስጥ ክፈት",
     "move_all_label": "ሁሉንም {count} አንቀሳቅስ ወደ",
     "move_shown_label": "የሚታዩትን {count} አንቀሳቅስ ወደ",
     "move_all_choose": "unit ምረጥ",
@@ -14656,7 +14659,10 @@
     "worksheet_no_words": "ለመልመጃ ወረቀቱ ምንም የቃላት ዝርዝር የለም።",
     "open_in_glossary": "በመዝገበ-ቃላት ውስጥ አሳይ",
     "vocab_tier_label": "የቃላት ደረጃ",
-    "example_label": "ምሳሌ"
+    "example_label": "ምሳሌ",
+    "edit_tier_core": "መሠረታዊ (የዕለት ተዕለት) ቃላት",
+    "label_tier1": "መሠረታዊ",
+    "tier_badge_core": "የዕለት ተዕለት ቃላት"
   },
   "text_tools": {
     "click_to_add": "ጠቅ ያድርጉ ወደ ጨምር ወደ መዝገበ ቃላት",
@@ -22949,7 +22955,8 @@
     "share_policy_ai_off": "በመምህር-የተዘጋጁ መርጃዎች AI ትውልድ ለሌላቸው ተማሪዎች ክፍት ነው።",
     "share_policy_byok": "በመምህር-የተዘጋጁ ግብዓቶች በአማራጭ የግል AI ክፍት ናቸው። ተማሪዎች የራሳቸውን አቅራቢ ያቀርባሉ እና ይሞክራሉ።",
     "shared_links": "የሕዝብ አስተያየት መስጫዎች፣ ምዝገባዎች እና የተጋሩ አገናኞች",
-    "document_builder_subtitle": "ሁሉንም ቅርጸቶች ያርትዑ፣ ቅጥ ይስጡ እና አስቀድመው ይመልከቱ"
+    "document_builder_subtitle": "ሁሉንም ቅርጸቶች ያርትዑ፣ ቅጥ ይስጡ እና አስቀድመው ይመልከቱ",
+    "share_with_students": "ለተማሪዎች አጋራ"
   },
   "export": {
     "district_resource": "AlloFlow District ሀብቶች",
@@ -29294,7 +29301,7 @@
         "tip": "በግል ሥራ ጊዜ ለአጫጭር የትኩረት ጊዜያት AlloHavenን ይጠቀሙ። ተማሪዎች ራሳቸውን ከክፍል ጓደኞቻቸው ጋር ሳያነጻጽሩ የራሳቸውን እድገት ያያሉ።"
       },
       "learning_web": {
-        "title": "የመማሪያ ድር",
+        "title": "Learning Web",
         "desc": "የደረጃዎች፣ የጽንሰ-ሐሳቦች፣ የትምህርቶች እና የማስረጃዎች ተደራሽ ካርታ። ትስስሮቹን ይዳስሱ፣ ወይም ትምህርቶችን ወደ ምዕራፍ መንገድ ያደራጁ።",
         "inputs_1": "ርዕስ፣ ደረጃ ወይም ትምህርት",
         "inputs_2": "ለመምህራን፦ በቅደም ተከተል የሚቀመጡ ትምህርቶች",
@@ -33362,8 +33369,8 @@
     "professional_dev_title": "ሙያዊ ዕድገት",
     "research_suite_desc": "የተሰየመ ጥናት ያሂዱ፦ የIRB ክትትል፣ የፈቃድ ምንጭ ታሪክ፣ የLikert መለኪያዎች፣ የተግባራዊነት መዝገቦች እና የጥናት ጥቅል ውፅዓት።",
     "research_suite_title": "የጥናት ስብስብ",
-    "throughline_desc": "ትምህርቶችን በሚያስተምር ቅደም ተከተል ያደራጁ፣ ከዚያ በጋራ የመማሪያ መረብ ውስጥ የተገናኙ መመዘኛዎችን እና ማስረጃዎችን ይፈትሹ።",
-    "throughline_title": "የመማሪያ መረብ፦ የምዕራፍ መንገድ",
+    "throughline_desc": "ትምህርቶችን በሚያስተምር ቅደም ተከተል ያደራጁ፣ ከዚያ በጋራ Learning Web ውስጥ የተገናኙ መመዘኛዎችን እና ማስረጃዎችን ይፈትሹ።",
+    "throughline_title": "Learning Web፦ የምዕራፍ መንገድ",
     "video_studio_desc": "አጭር ቪዲዮዎችን ይቅረጹ፣ ይቁረጡ፣ የጽሑፍ መግለጫ ያክሉ እና ወደ ውጭ ይላኩ፤ ለNotebookLM እና ለሌሎች የAI ቪዲዮ መሣሪያዎች የመመሪያ መሣሪያዎች ጋር።",
     "video_studio_title": "የቪዲዮ ስቱዲዮ",
     "whiteboard_desc": "ሐሳቦችን ይሳሉ፣ ንድፎችን ይገንቡ፣ እና አስተሳሰብን በግራፊክ አደራጆችና በአንድ ጠቅታ የምስል ውፅዓት ያቀናብሩ።",
@@ -33418,7 +33425,7 @@
       "edited": "· ተስተካክሏል",
       "help_me_build_a_lesson": "፦ ትምህርት እንድገነባ እርዳኝ",
       "leadership_hub": "፦ የአመራር ማዕከል",
-      "learning_web_unit_path": "፦ የመማሪያ መረብ፦ የምዕራፍ መንገድ",
+      "learning_web_unit_path": "፦ Learning Web፦ የምዕራፍ መንገድ",
       "lumen": ": Lumen",
       "page_designer": "፦ የገጽ ንድፍ አውጪ",
       "pdf_accessibility": "፦ የPDF ተደራሽነት",
@@ -34190,8 +34197,8 @@
     "litlab_desc": "በገጸ ባህሪ ድምጾች እና በሥነ ጽሑፍ ትንተና ታሪኮችን ሕያው አድርጉ",
     "poettree_title": "PoetTree",
     "poettree_desc": "በቅርጽ ድጋፎች፣ በቤት መምቻ እና ምት ትንተና እና በAI ግብረመልስ ግጥሞችን ጻፉ",
-    "throughline_desc": "ትምህርቶችን እንደ የክፍል መንገድ ያደራጁ፣ ከዚያም በጋራ የመማሪያ መረብ ውስጥ የተያያዙ መስፈርቶችንና ማስረጃዎችን ይመልከቱ",
-    "throughline_title": "የመማሪያ መረብ፦ የምዕራፍ መንገድ",
+    "throughline_desc": "ትምህርቶችን እንደ የክፍል መንገድ ያደራጁ፣ ከዚያም በጋራ Learning Web ውስጥ የተያያዙ መስፈርቶችንና ማስረጃዎችን ይመልከቱ",
+    "throughline_title": "Learning Web፦ የምዕራፍ መንገድ",
     "open_groove_desc": "ምቶችን ይፍጠሩ፣ ሲንቶችን ይቅረጹ፣ እና ቅጦችን ከእውነተኛ ቅንብር እና የሙዚቃ ኖታ ጋር ያገናኙ።",
     "open_groove_title": "የOpen Groove ስቱዲዮ",
     "reading_library_desc": "የሥዕል መጻሕፍትን፣ ረጃጅም ንባቦችን፣ የመማሪያ መጻሕፍትን እና ቀዳሚ ምንጮችን ተመልከቱ",
@@ -34213,7 +34220,7 @@
     "allohaven_desc": "በማተኮር እና በማስተንተን የሚገነቡት ምቹ ክፍል። ፖሞዶሮ + ማስታወሻ ደብተር + የAI ጌጦች። የደረጃ ሰሌዳ የለም፣ የተከታታይ ቀን ጭንቀት የለም።",
     "allohaven_title": "AlloHaven",
     "learning_web_explorer_desc": "መስፈርቶችን፣ ጽንሰ-ሐሳቦችን፣ ትምህርቶችን፣ ማስረጃዎችን እና የቃላት ግንኙነቶችን በአንድ ተደራሽ ካርታ ውስጥ ይዳስሱ።",
-    "learning_web_explorer_title": "የመማሪያ ድር፦ ዳሰሳ",
+    "learning_web_explorer_title": "Learning Web፦ ዳሰሳ",
     "lingua_desc": "ቃላትን ይገንቡ፣ መናገርን ይለማመዱ እና እውነተኛ ውይይቶችን ይለማመዱ",
     "lingua_title": "ሊንጓ ልምምድ",
     "lumen_desc": "ጥያቄዎችን ይጠይቁ፣ ትክክለኛ ደጋፊ ምንባቦችን ይመርምሩ እና በምንጭ የተደገፉ ማስታወሻዎችን ያስቀምጡ።",
@@ -34224,7 +34231,7 @@
     "text_inquiry_popup_blocked": "የጽሑፍ ምርምር ስቱዲዮ መስኮት ታግዷል። ለዚህ ጣቢያ ብቅ-ባዮችን ይፍቀዱና እንደገና ይሞክሩ።",
     "text_inquiry_title": "የጽሑፍ ምርምር ስቱዲዮ",
     "ui": {
-      "learning_web_explore": "፦ የመማሪያ ድር፦ ዳሰሳ",
+      "learning_web_explore": "፦ Learning Web፦ ዳሰሳ",
       "lingua_practice": "፦ ሊንጓ ልምምድ",
       "litlab": "፦ LitLab",
       "lumen_study": "፦ Lumen Study",
@@ -36972,8 +36979,8 @@
     "open_live_session_center": "የቀጥታ ክፍለ ጊዜ ማዕከልን ክፈት",
     "open_live_session_center_done": "የቀጥታ ክፍለ ጊዜ ማዕከል ተከፍቷል።",
     "open_live_session_center_hint": "ምርጫዎች፣ ቡድኖች፣ የሥዕል ጨዋታ እና የክፍለ ጊዜ መቆጣጠሪያዎች",
-    "open_mind_map": "የመማሪያ ድር፦ የምዕራፍ ጉዞን ክፈት",
-    "open_mind_map_done": "የመማሪያ ድር፦ የምዕራፍ ጉዞ ተከፍቷል።",
+    "open_mind_map": "Learning Web፦ የምዕራፍ ጉዞን ክፈት",
+    "open_mind_map_done": "Learning Web፦ የምዕራፍ ጉዞ ተከፍቷል።",
     "open_mind_map_hint": "ትምህርቶችን ያቅዱና የተያያዙ መስፈርቶችን፣ ማስረጃዎችን እና የምዕራፍ ግንኙነቶችን ያስሱ",
     "open_pictionary_host": "የጽንሰ-ሐሳብ ሥዕል ጨዋታ ጀምር",
     "open_pictionary_host_done": "የጽንሰ-ሐሳብ ሥዕል ጨዋታ ተከፍቷል። ጽንሰ-ሐሳብ ይምረጡና ዙሩን ከዚያው ይጀምሩ።",
@@ -37382,8 +37389,8 @@
       "here_cinematic_studio": "እዚህ — ሲኒማቲክ ስቱዲዮ",
       "here_educator_hub": "እዚህ — የመምህር ማዕከል",
       "here_learning_hub": "እዚህ — የመማሪያ ማዕከል",
-      "here_learning_web_explore": "እዚህ — የመማሪያ ድር፦ ዳሰሳ",
-      "here_learning_web_unit_path": "እዚህ — የመማሪያ ድር፦ የምዕራፍ መንገድ",
+      "here_learning_web_explore": "እዚህ — Learning Web፦ ዳሰሳ",
+      "here_learning_web_unit_path": "እዚህ — Learning Web፦ የምዕራፍ መንገድ",
       "here_lingua_practice": "እዚህ — ሊንጓ ልምምድ",
       "here_lit_lab": "እዚህ — የሥነ-ጽሑፍ ቤተ-ሙከራ",
       "here_live_session": "እዚህ — ቀጥታ ክፍለ ጊዜ",
@@ -51038,7 +51045,7 @@
       "implication": "የአንድምታ ፍተሻ",
       "pilot": "ትንሽ የሙከራ ትግበራ",
       "pre-mortem": "ቅድመ-ውድቀት ትንተና፦ ለምን እንደከሸፈ አስብ",
-      "prototype": "የቅድመ-ናሙና ወይም የሞዴል ፍተሻ",
+      "prototype_build": "የቅድመ-ናሙና ወይም የሞዴል ፍተሻ",
       "source-audit": "የምንጭ እና የማስረጃ ኦዲት",
       "stakeholder-check": "የባለድርሻ አካላት ተጽዕኖ ፍተሻ",
       "stakeholder-response": "የባለድርሻ አካላት ምላሽ ፍተሻ",
@@ -52559,7 +52566,10 @@
     "memory_aid": "የማስታወሻ ረዳት ስቱዲዮ",
     "note_taking": "የማስታወሻ መያዣ አብነት",
     "outline": "ምስላዊ አደራጅ",
-    "words_help_memory_aid": "በአንድ ዝርዝር አንድ ቋንቋ ይጠቀሙ፣ እስከ 40 ቃላት። AI ለትክክለኛ ቃላትዎ የማስታወሻ ፍንጮችን ይፈጥራል። ከማጋራትዎ በፊት ይፈትሿቸው።"
+    "words_help_memory_aid": "በአንድ ዝርዝር አንድ ቋንቋ ይጠቀሙ፣ እስከ 40 ቃላት። AI ለትክክለኛ ቃላትዎ የማስታወሻ ፍንጮችን ይፈጥራል። ከማጋራትዎ በፊት ይፈትሿቸው።",
+    "blank_note_template_label": "አብነት",
+    "blank_outline_layout_label": "የአደራጅ አቀማመጥ",
+    "blank_frame_type_label": "የድጋፍ ቅርጸት"
   },
   "studio": {
     "recovery_close_failed": "የቅርብ ጊዜ ለውጦችዎ በዚህ መሣሪያ ላይ መቀመጥ አልቻሉም። ከመውጣትዎ በፊት የፕሮጀክቱን ቅጂ ያውርዱ።",
@@ -54546,27 +54556,27 @@
     "all_node_types": "ሁሉም የአንጓ ዓይነቶች",
     "all_relationships": "ሁሉም ግንኙነቶች",
     "callback": {
-      "close_failed": "የመማሪያ ድር ዳሳሽ ሊዘጋ አልቻለም።",
+      "close_failed": "Learning Web ዳሳሽ ሊዘጋ አልቻለም።",
       "open_failed": "መርጃው ሊከፈት አልቻለም።",
       "selection_failed": "ምርጫው ሊጋራ አልቻለም።"
     },
-    "close": "የመማሪያ ድር ዳሳሽን ዝጋ",
+    "close": "Learning Web ዳሳሽን ዝጋ",
     "counts": "ከ{totalNodes} አንጓዎች {nodes}፤ ከ{totalEdges} ግንኙነቶች {edges}።",
     "current_resource": "የአሁኑ መርጃ",
     "description": "መስፈርቶች፣ ጽንሰ-ሐሳቦች፣ የመማር ልምዶች፣ ማስረጃዎች እና ግኝቶች እንዴት እንደሚገናኙ ይዳስሱ። ንድፉ እና ተደራሽ ዕይታዎቹ ተመሳሳዩን ለንባብ-ብቻ ግራፍ ይገልጻሉ።",
     "diagram": {
       "description": "{nodes} አንጓዎች እና {edges} ዓይነት የተሰጣቸው ግንኙነቶች። ንጥሎችን ለመምረጥ እና ማስረጃቸውን ለመመርመር ከንድፉ በኋላ ያለውን ዝርዝር እና የግንኙነት ሠንጠረዥ ይጠቀሙ።",
       "sampled": "ንድፉ ለተነባቢነት ከ{total} ግንኙነቶች {shown} ያሳያል። ከታች ያለው የግንኙነት ሠንጠረዥ ሙሉውን የሚታይ ስብስብ ይዟል።",
-      "title": "የመማሪያ ድር ግንኙነት ንድፍ"
+      "title": "Learning Web ግንኙነት ንድፍ"
     },
-    "diagram_scroll": "የመማሪያ ድር ንድፍ",
+    "diagram_scroll": "Learning Web ንድፍ",
     "empty": {
-      "default": "እስካሁን ምንም የመማሪያ ድር ግንኙነቶች አይገኙም።",
-      "filtered": "ከእነዚህ ማጣሪያዎች ጋር የሚዛመዱ የመማሪያ ድር ንጥሎች የሉም።"
+      "default": "እስካሁን ምንም Learning Web ግንኙነቶች አይገኙም።",
+      "filtered": "ከእነዚህ ማጣሪያዎች ጋር የሚዛመዱ Learning Web ንጥሎች የሉም።"
     },
     "evidence": "ማስረጃ፦ ",
     "explanation": "ማብራሪያ፦ ",
-    "filters": "የመማሪያ ድር ማጣሪያዎች",
+    "filters": "Learning Web ማጣሪያዎች",
     "focus_connections": "ግንኙነቶች ላይ አተኩር",
     "focus_status": "ንድፉ በ{label} ላይ አተኩሯል፦ {nodes} አንጓዎች እና {edges} ግንኙነቶች። ሙሉው ዝርዝር እና ሠንጠረዥ ከታች ይቆያሉ።",
     "graph_source": "የግራፍ ምንጭ",
@@ -54603,7 +54613,7 @@
       "source": "የማስረጃ ምንጭ",
       "to": "ወደ"
     },
-    "title": "የመማሪያ ድር ዳሳሽ",
+    "title": "Learning Web ዳሳሽ",
     "warning": {
       "bounded": "የግራፍ ማሳያው የአፈጻጸም ገደቦችን ለማሟላት ተገድቧል።",
       "invalid": "የጽንሰ-ሐሳብ ግራፍ ቅርጸት ልክ አይደለም (acg/v1 ግራፍ አይደለም)።"
@@ -55932,8 +55942,8 @@
       "join_a_class_session": "ወደ ክፍል ክፍለ ጊዜ ተቀላቀል",
       "leadership_hub_is_open_with_administrative": "የአመራር ማዕከል ከአስተዳደራዊ ዕቅድ፣ አሰልጣኝነት እና የፕሮግራም መሣሪያዎች ጋር ተከፍቷል።",
       "learning_hub_is_open_browse_learner": "የመማሪያ ማዕከል ተከፍቷል። የተማሪ መሣሪያዎችን እና መርጃዎችን ያስሱ።",
-      "learning_web_explore_is_open_for": "የመማሪያ ድር፦ ዳሰሳ ለመስፈርቶች፣ ጽንሰ-ሐሳቦች፣ ትምህርቶች፣ ማስረጃዎች እና የቃላት ግንኙነቶች ተከፍቷል።",
-      "learning_web_unit_path_is_open": "የመማሪያ ድር፦ የምዕራፍ መንገድ ለተገናኙ ትምህርቶች፣ መስፈርቶች እና ማስረጃዎች ተከፍቷል።",
+      "learning_web_explore_is_open_for": "Learning Web፦ ዳሰሳ ለመስፈርቶች፣ ጽንሰ-ሐሳቦች፣ ትምህርቶች፣ ማስረጃዎች እና የቃላት ግንኙነቶች ተከፍቷል።",
+      "learning_web_unit_path_is_open": "Learning Web፦ የምዕራፍ መንገድ ለተገናኙ ትምህርቶች፣ መስፈርቶች እና ማስረጃዎች ተከፍቷል።",
       "lesson_revision_is_unavailable": "የትምህርት ክለሳ አይገኝም።",
       "lesson_revision_is_unavailable_reload_the": "የትምህርት ክለሳ አይገኝም። መተግበሪያውን እንደገና ይጫኑ።",
       "lingua_practice_is_open_for_language": "ሊንጓ ልምምድ ለቋንቋ መማር እና ልምምድ ተከፍቷል።",

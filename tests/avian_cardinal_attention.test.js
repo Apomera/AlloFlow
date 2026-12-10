@@ -9,13 +9,14 @@ const anatomy = readFileSync('stem_lab/avian_woodland_birds.js', 'utf8');
 const behavior = readFileSync('stem_lab/birdlab_3d_wildlife.js', 'utf8');
 
 function fixture(options = {}) {
-  const scope = {}, scene = new THREE.Scene(), poses = {};
+  const scope = {}, scene = new THREE.Scene(), poses = {}, created = new Set();
   Function('window', anatomy)(scope);
   const create = scope.AvianWoodlandBirds.create;
   scope.AvianWoodlandBirds.create = (...args) => {
-    const model = create(...args), update = model.update;
+    // Poses of each species' first model: the resident, not a spring rival made after it.
+    const model = create(...args), update = model.update, first = !created.has(args[1]); created.add(args[1]);
     model.update = pose => {
-      poses[args[1]] = { ...pose, footTargets: pose.footTargets?.map(foot => ({ ...foot })) ?? null };
+      if (first) poses[args[1]] = { ...pose, footTargets: pose.footTargets?.map(foot => ({ ...foot })) ?? null };
       update(pose);
     };
     return model;

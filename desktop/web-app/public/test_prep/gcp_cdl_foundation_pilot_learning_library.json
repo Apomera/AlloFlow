@@ -5916,42 +5916,172 @@
       "term": "Digital Transformation",
       "definition": "Reinventing business models, workflows, and customer experiences using cloud, real-time data, and AI capabilities.",
       "domainId": "gcp-cdl-d1-digital-transformation",
-      "chapterId": "gcp-cdl-ch-01"
+      "chapterId": "gcp-cdl-ch-01",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "digital transformation"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "gcp-cdl-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-01",
+            "chapterTitle": "Domain 1: Digital Transformation with Google Cloud (Cloud Value, CapEx/OpEx & FinOps)",
+            "domainId": "gcp-cdl-d1-digital-transformation",
+            "sectionId": "gcp-cdl-ch-01-sec-01",
+            "sectionHeading": "Digital Transformation Drivers, Cloud Value & Open-Cloud Strategy",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-02",
       "term": "Elasticity",
       "definition": "Cloud capacity to scale compute resources up rapidly during peaks and shrink automatically during lulls.",
       "domainId": "gcp-cdl-d1-digital-transformation",
-      "chapterId": "gcp-cdl-ch-01"
+      "chapterId": "gcp-cdl-ch-01",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "elasticity"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "gcp-cdl-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-01",
+            "chapterTitle": "Domain 1: Digital Transformation with Google Cloud (Cloud Value, CapEx/OpEx & FinOps)",
+            "domainId": "gcp-cdl-d1-digital-transformation",
+            "sectionId": "gcp-cdl-ch-01-sec-01",
+            "sectionHeading": "Digital Transformation Drivers, Cloud Value & Open-Cloud Strategy",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-03",
       "term": "CapEx vs. OpEx",
       "definition": "Capital upfront hardware purchase with multi-year depreciation versus variable pay-as-you-go operational cloud spend.",
       "domainId": "gcp-cdl-d1-digital-transformation",
-      "chapterId": "gcp-cdl-ch-01"
+      "chapterId": "gcp-cdl-ch-01",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "capex vs. opex",
+          "capex",
+          "opex"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "gcp-cdl-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-01",
+            "chapterTitle": "Domain 1: Digital Transformation with Google Cloud (Cloud Value, CapEx/OpEx & FinOps)",
+            "domainId": "gcp-cdl-d1-digital-transformation",
+            "sectionId": "gcp-cdl-ch-01-sec-02",
+            "sectionHeading": "CapEx vs. OpEx Economics, TCO Modeling & Cloud FinOps Foundations",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-04",
       "term": "Cloud FinOps",
       "definition": "Cross-functional discipline uniting finance, engineering, and business owners to maximize cloud unit economics and accountability.",
       "domainId": "gcp-cdl-d1-digital-transformation",
-      "chapterId": "gcp-cdl-ch-01"
+      "chapterId": "gcp-cdl-ch-01",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cloud finops"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "gcp-cdl-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-01",
+            "chapterTitle": "Domain 1: Digital Transformation with Google Cloud (Cloud Value, CapEx/OpEx & FinOps)",
+            "domainId": "gcp-cdl-d1-digital-transformation",
+            "sectionId": "gcp-cdl-ch-01-sec-02",
+            "sectionHeading": "CapEx vs. OpEx Economics, TCO Modeling & Cloud FinOps Foundations",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-05",
       "term": "Committed Use Discount (CUD)",
       "definition": "1-year or 3-year Google Cloud commitment providing steep discounts on predictable baseline compute or analytics usage.",
       "domainId": "gcp-cdl-d1-digital-transformation",
-      "chapterId": "gcp-cdl-ch-01"
+      "chapterId": "gcp-cdl-ch-01",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "committed use discount (cud)",
+          "committed use discount",
+          "cud"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gcp-cdl-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-01",
+            "chapterTitle": "Domain 1: Digital Transformation with Google Cloud (Cloud Value, CapEx/OpEx & FinOps)",
+            "domainId": "gcp-cdl-d1-digital-transformation",
+            "sectionId": "gcp-cdl-ch-01-sec-02",
+            "sectionHeading": "CapEx vs. OpEx Economics, TCO Modeling & Cloud FinOps Foundations",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-06",
       "term": "Cloud Adoption Framework",
       "definition": "Google Cloud readiness model spanning four themes (Learn, Lead, Scale, Secure) and three maturity phases.",
       "domainId": "gcp-cdl-d1-digital-transformation",
-      "chapterId": "gcp-cdl-ch-01"
+      "chapterId": "gcp-cdl-ch-01",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cloud adoption framework"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "gcp-cdl-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-01",
+            "chapterTitle": "Domain 1: Digital Transformation with Google Cloud (Cloud Value, CapEx/OpEx & FinOps)",
+            "domainId": "gcp-cdl-d1-digital-transformation",
+            "sectionId": "gcp-cdl-ch-01-sec-04",
+            "sectionHeading": "Google Cloud Adoption Framework (Learn, Lead, Scale, Secure)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-07",
@@ -5965,7 +6095,28 @@
       "term": "Dataplex",
       "definition": "Intelligent Google Cloud data fabric providing centralized cataloging, lineage, quality checks, and unified governance.",
       "domainId": "gcp-cdl-d2-data-transformation",
-      "chapterId": "gcp-cdl-ch-02"
+      "chapterId": "gcp-cdl-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dataplex"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "gcp-cdl-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-02",
+            "chapterTitle": "Domain 2: Exploring Data Transformation (Cloud Storage, Databases, BigQuery & Pipelines)",
+            "domainId": "gcp-cdl-d2-data-transformation",
+            "sectionId": "gcp-cdl-ch-02-sec-01",
+            "sectionHeading": "Data Value Chain, Structured vs. Unstructured Data & Governance",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-09",
@@ -5979,63 +6130,278 @@
       "term": "Cloud Spanner",
       "definition": "Globally distributed, horizontally scalable relational SQL database offering strong external consistency and 99.999% SLA.",
       "domainId": "gcp-cdl-d2-data-transformation",
-      "chapterId": "gcp-cdl-ch-02"
+      "chapterId": "gcp-cdl-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cloud spanner"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "gcp-cdl-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-02",
+            "chapterTitle": "Domain 2: Exploring Data Transformation (Cloud Storage, Databases, BigQuery & Pipelines)",
+            "domainId": "gcp-cdl-d2-data-transformation",
+            "sectionId": "gcp-cdl-ch-02-sec-03",
+            "sectionHeading": "Operational Databases: Cloud SQL, Spanner, Firestore, Bigtable & Memorystore",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-11",
       "term": "Cloud Bigtable",
       "definition": "Petabyte-scale, sub-10ms wide-column NoSQL database optimized for high-throughput IoT, AdTech, and financial time-series.",
       "domainId": "gcp-cdl-d2-data-transformation",
-      "chapterId": "gcp-cdl-ch-02"
+      "chapterId": "gcp-cdl-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cloud bigtable"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "gcp-cdl-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-02",
+            "chapterTitle": "Domain 2: Exploring Data Transformation (Cloud Storage, Databases, BigQuery & Pipelines)",
+            "domainId": "gcp-cdl-d2-data-transformation",
+            "sectionId": "gcp-cdl-ch-02-sec-03",
+            "sectionHeading": "Operational Databases: Cloud SQL, Spanner, Firestore, Bigtable & Memorystore",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-12",
       "term": "BigQuery",
       "definition": "Serverless, petabyte-scale Google Cloud enterprise data warehouse supporting standard SQL, partitioning, and BigQuery ML.",
       "domainId": "gcp-cdl-d2-data-transformation",
-      "chapterId": "gcp-cdl-ch-02"
+      "chapterId": "gcp-cdl-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "bigquery"
+        ],
+        "occurrenceCount": 9,
+        "chapterIds": [
+          "gcp-cdl-ch-02",
+          "gcp-cdl-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-02",
+            "chapterTitle": "Domain 2: Exploring Data Transformation (Cloud Storage, Databases, BigQuery & Pipelines)",
+            "domainId": "gcp-cdl-d2-data-transformation",
+            "sectionId": "gcp-cdl-ch-02-sec-04",
+            "sectionHeading": "Analytics & Streaming Pipelines: BigQuery, Pub/Sub, Dataflow, Dataproc & Looker",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "gcp-cdl-ch-03",
+            "chapterTitle": "Domain 3: Innovating with Google Cloud AI (Vertex AI, Pre-Trained APIs & Responsible GenAI)",
+            "domainId": "gcp-cdl-d3-cloud-ai",
+            "sectionId": "gcp-cdl-ch-03-sec-02",
+            "sectionHeading": "Pre-Trained AI APIs & BigQuery ML (Fastest Time-to-Value)",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-13",
       "term": "Pub/Sub",
       "definition": "Asynchronous, globally scalable event-ingestion messaging bus that decouples streaming producers from consumers.",
       "domainId": "gcp-cdl-d2-data-transformation",
-      "chapterId": "gcp-cdl-ch-02"
+      "chapterId": "gcp-cdl-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pub/sub"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "gcp-cdl-ch-02",
+          "gcp-cdl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-02",
+            "chapterTitle": "Domain 2: Exploring Data Transformation (Cloud Storage, Databases, BigQuery & Pipelines)",
+            "domainId": "gcp-cdl-d2-data-transformation",
+            "sectionId": "gcp-cdl-ch-02-sec-04",
+            "sectionHeading": "Analytics & Streaming Pipelines: BigQuery, Pub/Sub, Dataflow, Dataproc & Looker",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "gcp-cdl-ch-04",
+            "chapterTitle": "Domain 4: Modernizing Infrastructure & Applications (GCE, GKE, Cloud Run, Apigee & Hybrid)",
+            "domainId": "gcp-cdl-d4-infra-app-mod",
+            "sectionId": "gcp-cdl-ch-04-sec-03",
+            "sectionHeading": "Serverless Compute: Cloud Run, Cloud Functions & App Engine",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-14",
       "term": "Dataflow",
       "definition": "Fully managed serverless Apache Beam service executing unified batch and real-time streaming ETL pipelines.",
       "domainId": "gcp-cdl-d2-data-transformation",
-      "chapterId": "gcp-cdl-ch-02"
+      "chapterId": "gcp-cdl-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dataflow"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "gcp-cdl-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-02",
+            "chapterTitle": "Domain 2: Exploring Data Transformation (Cloud Storage, Databases, BigQuery & Pipelines)",
+            "domainId": "gcp-cdl-d2-data-transformation",
+            "sectionId": "gcp-cdl-ch-02-sec-04",
+            "sectionHeading": "Analytics & Streaming Pipelines: BigQuery, Pub/Sub, Dataflow, Dataproc & Looker",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-15",
       "term": "Looker",
       "definition": "Enterprise business intelligence platform featuring a governed semantic modeling layer for consistent metrics across teams.",
       "domainId": "gcp-cdl-d2-data-transformation",
-      "chapterId": "gcp-cdl-ch-02"
+      "chapterId": "gcp-cdl-ch-02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "looker"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "gcp-cdl-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-02",
+            "chapterTitle": "Domain 2: Exploring Data Transformation (Cloud Storage, Databases, BigQuery & Pipelines)",
+            "domainId": "gcp-cdl-d2-data-transformation",
+            "sectionId": "gcp-cdl-ch-02-sec-04",
+            "sectionHeading": "Analytics & Streaming Pipelines: BigQuery, Pub/Sub, Dataflow, Dataproc & Looker",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-16",
       "term": "BigQuery ML",
       "definition": "Built-in BigQuery capability letting SQL analysts train and deploy tabular ML models directly inside the warehouse.",
       "domainId": "gcp-cdl-d3-cloud-ai",
-      "chapterId": "gcp-cdl-ch-03"
+      "chapterId": "gcp-cdl-ch-03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "bigquery ml"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "gcp-cdl-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-03",
+            "chapterTitle": "Domain 3: Innovating with Google Cloud AI (Vertex AI, Pre-Trained APIs & Responsible GenAI)",
+            "domainId": "gcp-cdl-d3-cloud-ai",
+            "sectionId": "gcp-cdl-ch-03-sec-02",
+            "sectionHeading": "Pre-Trained AI APIs & BigQuery ML (Fastest Time-to-Value)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-17",
       "term": "Document AI",
       "definition": "Pre-trained Google Cloud AI platform extracting structured key-value fields and tables from invoices, forms, and PDFs.",
       "domainId": "gcp-cdl-d3-cloud-ai",
-      "chapterId": "gcp-cdl-ch-03"
+      "chapterId": "gcp-cdl-ch-03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "document ai"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "gcp-cdl-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-03",
+            "chapterTitle": "Domain 3: Innovating with Google Cloud AI (Vertex AI, Pre-Trained APIs & Responsible GenAI)",
+            "domainId": "gcp-cdl-d3-cloud-ai",
+            "sectionId": "gcp-cdl-ch-03-sec-02",
+            "sectionHeading": "Pre-Trained AI APIs & BigQuery ML (Fastest Time-to-Value)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-18",
       "term": "Vertex AI",
       "definition": "Unified Google Cloud platform for Model Garden generative AI, AutoML, custom training, pipelines, and drift monitoring.",
       "domainId": "gcp-cdl-d3-cloud-ai",
-      "chapterId": "gcp-cdl-ch-03"
+      "chapterId": "gcp-cdl-ch-03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "vertex ai"
+        ],
+        "occurrenceCount": 7,
+        "chapterIds": [
+          "gcp-cdl-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-03",
+            "chapterTitle": "Domain 3: Innovating with Google Cloud AI (Vertex AI, Pre-Trained APIs & Responsible GenAI)",
+            "domainId": "gcp-cdl-d3-cloud-ai",
+            "sectionId": "gcp-cdl-ch-03-sec-03",
+            "sectionHeading": "Vertex AI, Foundation Models, Grounding (RAG) & Custom MLOps",
+            "occurrences": 6
+          },
+          {
+            "chapterId": "gcp-cdl-ch-03",
+            "chapterTitle": "Domain 3: Innovating with Google Cloud AI (Vertex AI, Pre-Trained APIs & Responsible GenAI)",
+            "domainId": "gcp-cdl-d3-cloud-ai",
+            "sectionId": "gcp-cdl-ch-03-sec-04",
+            "sectionHeading": "Responsible AI Governance, Bias Auditing & AI Cost Controls",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-19",
@@ -6049,77 +6415,317 @@
       "term": "Explainable AI",
       "definition": "Vertex AI feature-attribution tooling clarifying why a model produced a specific prediction for audit transparency.",
       "domainId": "gcp-cdl-d3-cloud-ai",
-      "chapterId": "gcp-cdl-ch-03"
+      "chapterId": "gcp-cdl-ch-03",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "explainable ai"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "gcp-cdl-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-03",
+            "chapterTitle": "Domain 3: Innovating with Google Cloud AI (Vertex AI, Pre-Trained APIs & Responsible GenAI)",
+            "domainId": "gcp-cdl-d3-cloud-ai",
+            "sectionId": "gcp-cdl-ch-03-sec-04",
+            "sectionHeading": "Responsible AI Governance, Bias Auditing & AI Cost Controls",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-21",
       "term": "Live Migration",
       "definition": "Compute Engine technology transparently moving running VMs off hosts during maintenance with zero planned downtime.",
       "domainId": "gcp-cdl-d4-infra-app-mod",
-      "chapterId": "gcp-cdl-ch-04"
+      "chapterId": "gcp-cdl-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "live migration"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gcp-cdl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-04",
+            "chapterTitle": "Domain 4: Modernizing Infrastructure & Applications (GCE, GKE, Cloud Run, Apigee & Hybrid)",
+            "domainId": "gcp-cdl-d4-infra-app-mod",
+            "sectionId": "gcp-cdl-ch-04-sec-01",
+            "sectionHeading": "Migration Strategies (Lift-and-Shift vs. Modernize) & Compute Engine",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-22",
       "term": "Spot VMs",
       "definition": "Excess Google Cloud compute capacity priced 60-91% below standard VMs for fault-tolerant batch workloads.",
       "domainId": "gcp-cdl-d4-infra-app-mod",
-      "chapterId": "gcp-cdl-ch-04"
+      "chapterId": "gcp-cdl-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "spot vms"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "gcp-cdl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-04",
+            "chapterTitle": "Domain 4: Modernizing Infrastructure & Applications (GCE, GKE, Cloud Run, Apigee & Hybrid)",
+            "domainId": "gcp-cdl-d4-infra-app-mod",
+            "sectionId": "gcp-cdl-ch-04-sec-01",
+            "sectionHeading": "Migration Strategies (Lift-and-Shift vs. Modernize) & Compute Engine",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-23",
       "term": "GKE Autopilot",
       "definition": "Managed Kubernetes mode where Google provisions, secures, and scales worker nodes so customers pay strictly for pods.",
       "domainId": "gcp-cdl-d4-infra-app-mod",
-      "chapterId": "gcp-cdl-ch-04"
+      "chapterId": "gcp-cdl-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "gke autopilot"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "gcp-cdl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-04",
+            "chapterTitle": "Domain 4: Modernizing Infrastructure & Applications (GCE, GKE, Cloud Run, Apigee & Hybrid)",
+            "domainId": "gcp-cdl-d4-infra-app-mod",
+            "sectionId": "gcp-cdl-ch-04-sec-02",
+            "sectionHeading": "Containers, Microservices & Google Kubernetes Engine (GKE)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-24",
       "term": "Cloud Run",
       "definition": "Serverless container platform running stateless applications in any language with automatic scaling down to zero.",
       "domainId": "gcp-cdl-d4-infra-app-mod",
-      "chapterId": "gcp-cdl-ch-04"
+      "chapterId": "gcp-cdl-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cloud run"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "gcp-cdl-ch-01",
+          "gcp-cdl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-01",
+            "chapterTitle": "Domain 1: Digital Transformation with Google Cloud (Cloud Value, CapEx/OpEx & FinOps)",
+            "domainId": "gcp-cdl-d1-digital-transformation",
+            "sectionId": "gcp-cdl-ch-01-sec-03",
+            "sectionHeading": "Cloud Service Models (IaaS, PaaS, SaaS) & Responsibility Boundaries",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "gcp-cdl-ch-04",
+            "chapterTitle": "Domain 4: Modernizing Infrastructure & Applications (GCE, GKE, Cloud Run, Apigee & Hybrid)",
+            "domainId": "gcp-cdl-d4-infra-app-mod",
+            "sectionId": "gcp-cdl-ch-04-sec-03",
+            "sectionHeading": "Serverless Compute: Cloud Run, Cloud Functions & App Engine",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-25",
       "term": "Apigee",
       "definition": "Full-lifecycle API management platform delivering rate limiting, OAuth security, analytics, portals, and monetization.",
       "domainId": "gcp-cdl-d4-infra-app-mod",
-      "chapterId": "gcp-cdl-ch-04"
+      "chapterId": "gcp-cdl-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "apigee"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "gcp-cdl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-04",
+            "chapterTitle": "Domain 4: Modernizing Infrastructure & Applications (GCE, GKE, Cloud Run, Apigee & Hybrid)",
+            "domainId": "gcp-cdl-d4-infra-app-mod",
+            "sectionId": "gcp-cdl-ch-04-sec-04",
+            "sectionHeading": "API Management (Apigee), Hybrid/Multicloud & Global Networking",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-26",
       "term": "GKE Enterprise",
       "definition": "Hybrid and multicloud application platform unifying Kubernetes policy and fleet governance across GCP, on-prem, and other clouds.",
       "domainId": "gcp-cdl-d4-infra-app-mod",
-      "chapterId": "gcp-cdl-ch-04"
+      "chapterId": "gcp-cdl-ch-04",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "gke enterprise"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "gcp-cdl-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-04",
+            "chapterTitle": "Domain 4: Modernizing Infrastructure & Applications (GCE, GKE, Cloud Run, Apigee & Hybrid)",
+            "domainId": "gcp-cdl-d4-infra-app-mod",
+            "sectionId": "gcp-cdl-ch-04-sec-04",
+            "sectionHeading": "API Management (Apigee), Hybrid/Multicloud & Global Networking",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-27",
       "term": "Shared Fate",
       "definition": "Google Cloud security partnership providing secure-by-default blueprints and proactive risk guidance alongside Shared Responsibility.",
       "domainId": "gcp-cdl-d5-trust-sec-ops",
-      "chapterId": "gcp-cdl-ch-05"
+      "chapterId": "gcp-cdl-ch-05",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "shared fate"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "gcp-cdl-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-05",
+            "chapterTitle": "Domain 5: Trust, Security & Scaling Cloud Operations (Shared Fate, IAM, SRE SLOs & FinOps)",
+            "domainId": "gcp-cdl-d5-trust-sec-ops",
+            "sectionId": "gcp-cdl-ch-05-sec-01",
+            "sectionHeading": "Shared Responsibility vs. Shared Fate, IAM & BeyondCorp Zero Trust",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-28",
       "term": "BeyondCorp Zero Trust",
       "definition": "Identity- and device-aware access architecture verifying every request instead of trusting corporate VPN perimeters.",
       "domainId": "gcp-cdl-d5-trust-sec-ops",
-      "chapterId": "gcp-cdl-ch-05"
+      "chapterId": "gcp-cdl-ch-05",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "beyondcorp zero trust"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "gcp-cdl-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-05",
+            "chapterTitle": "Domain 5: Trust, Security & Scaling Cloud Operations (Shared Fate, IAM, SRE SLOs & FinOps)",
+            "domainId": "gcp-cdl-d5-trust-sec-ops",
+            "sectionId": "gcp-cdl-ch-05-sec-01",
+            "sectionHeading": "Shared Responsibility vs. Shared Fate, IAM & BeyondCorp Zero Trust",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-29",
       "term": "Confidential Computing",
       "definition": "Hardware-backed memory encryption protecting sensitive workloads while actively processed in system RAM.",
       "domainId": "gcp-cdl-d5-trust-sec-ops",
-      "chapterId": "gcp-cdl-ch-05"
+      "chapterId": "gcp-cdl-ch-05",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "confidential computing"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "gcp-cdl-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-05",
+            "chapterTitle": "Domain 5: Trust, Security & Scaling Cloud Operations (Shared Fate, IAM, SRE SLOs & FinOps)",
+            "domainId": "gcp-cdl-d5-trust-sec-ops",
+            "sectionId": "gcp-cdl-ch-05-sec-03",
+            "sectionHeading": "Compliance, Data Residency, Sovereignty & Cloud Sustainability",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "gcp-cdl-gloss-30",
       "term": "Error Budget",
       "definition": "Difference between 100% and an internal SLO (e.g., 0.1% for 99.9%) governing feature release pace vs. stability work.",
       "domainId": "gcp-cdl-d5-trust-sec-ops",
-      "chapterId": "gcp-cdl-ch-05"
+      "chapterId": "gcp-cdl-ch-05",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "error budget"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "gcp-cdl-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "gcp-cdl-ch-05",
+            "chapterTitle": "Domain 5: Trust, Security & Scaling Cloud Operations (Shared Fate, IAM, SRE SLOs & FinOps)",
+            "domainId": "gcp-cdl-d5-trust-sec-ops",
+            "sectionId": "gcp-cdl-ch-05-sec-04",
+            "sectionHeading": "SRE Reliability (SLI/SLO/SLA, Error Budgets), Observability & FinOps",
+            "occurrences": 3
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -8334,5 +8940,1768 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "gcp-cdl-diag-01",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "gcp-cdl-place-01"
+      ],
+      "legacySource": "test_prep/gcp_cdl_foundation_pilot_learning_library.json#diagrams/gcp-cdl-diag-01",
+      "title": "Cloud Service Models (IaaS / PaaS / SaaS) & CapEx-to-OpEx Spectrum",
+      "caption": "Move higher on the managed-service stack to reduce operational toil while always retaining data and IAM ownership.",
+      "description": "Comparison chart showing control versus operational management across On-Premises (CapEx), Compute Engine IaaS, Cloud Run/App Engine PaaS, and Google Workspace SaaS, with customer data and IAM remaining customer-owned across all tiers.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 200
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "200",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fee2e2",
+              "height": "136",
+              "rx": "8",
+              "stroke": "#b91c1c",
+              "width": "142",
+              "x": "16",
+              "y": "32"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "87",
+              "y": "58"
+            },
+            "text": "On-Prem (CapEx)"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "87",
+              "y": "88"
+            },
+            "text": "You manage all"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "87",
+              "y": "112"
+            },
+            "text": "Hardware + OS"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "87",
+              "y": "136"
+            },
+            "text": "High upfront cost"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "136",
+              "rx": "8",
+              "stroke": "#b45309",
+              "width": "142",
+              "x": "172",
+              "y": "32"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "243",
+              "y": "58"
+            },
+            "text": "IaaS (GCE)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "243",
+              "y": "88"
+            },
+            "text": "Google: Hardware"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "243",
+              "y": "112"
+            },
+            "text": "You: OS + App"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "243",
+              "y": "136"
+            },
+            "text": "Fast Lift-and-Shift"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dbeafe",
+              "height": "136",
+              "rx": "8",
+              "stroke": "#1d4ed8",
+              "width": "142",
+              "x": "328",
+              "y": "32"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "399",
+              "y": "58"
+            },
+            "text": "PaaS (Cloud Run)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "399",
+              "y": "88"
+            },
+            "text": "Google: OS/Scale"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "399",
+              "y": "112"
+            },
+            "text": "You: Code + Data"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "399",
+              "y": "136"
+            },
+            "text": "Scale to zero"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "136",
+              "rx": "8",
+              "stroke": "#15803d",
+              "width": "140",
+              "x": "484",
+              "y": "32"
+            }
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "554",
+              "y": "58"
+            },
+            "text": "SaaS (Workspace)"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "554",
+              "y": "88"
+            },
+            "text": "Google: Full App"
+          },
+          {
+            "nodeId": "vector-node-0020",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "554",
+              "y": "112"
+            },
+            "text": "You: Users + Data"
+          },
+          {
+            "nodeId": "vector-node-0021",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "554",
+              "y": "136"
+            },
+            "text": "Lowest ops toil"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "On-Prem (CapEx)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "You manage all"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Hardware + OS"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "High upfront cost"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "IaaS (GCE)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "Google: Hardware"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "You: OS + App"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Fast Lift-and-Shift"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0013",
+          "text": "PaaS (Cloud Run)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "Google: OS/Scale"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "You: Code + Data"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Scale to zero"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0018",
+          "text": "SaaS (Workspace)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0019",
+          "text": "Google: Full App"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0020",
+          "text": "You: Users + Data"
+        },
+        {
+          "order": 16,
+          "nodeId": "vector-node-0021",
+          "text": "Lowest ops toil"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Cloud Service Models (IaaS / PaaS / SaaS) & CapEx-to-OpEx Spectrum",
+        "caption": "Move higher on the managed-service stack to reduce operational toil while always retaining data and IAM ownership.",
+        "description": "Comparison chart showing control versus operational management across On-Premises (CapEx), Compute Engine IaaS, Cloud Run/App Engine PaaS, and Google Workspace SaaS, with customer data and IAM remaining customer-owned across all tiers.",
+        "orderedLabels": [
+          "On-Prem (CapEx)",
+          "You manage all",
+          "Hardware + OS",
+          "High upfront cost",
+          "IaaS (GCE)",
+          "Google: Hardware",
+          "You: OS + App",
+          "Fast Lift-and-Shift",
+          "PaaS (Cloud Run)",
+          "Google: OS/Scale",
+          "You: Code + Data",
+          "Scale to zero",
+          "SaaS (Workspace)",
+          "Google: Full App",
+          "You: Users + Data",
+          "Lowest ops toil"
+        ],
+        "orderedText": "Title: Cloud Service Models (IaaS / PaaS / SaaS) & CapEx-to-OpEx Spectrum\n\nCaption: Move higher on the managed-service stack to reduce operational toil while always retaining data and IAM ownership.\n\nDescription: Comparison chart showing control versus operational management across On-Premises (CapEx), Compute Engine IaaS, Cloud Run/App Engine PaaS, and Google Workspace SaaS, with customer data and IAM remaining customer-owned across all tiers.\n\nDiagram labels in source reading order:\n1. On-Prem (CapEx)\n2. You manage all\n3. Hardware + OS\n4. High upfront cost\n5. IaaS (GCE)\n6. Google: Hardware\n7. You: OS + App\n8. Fast Lift-and-Shift\n9. PaaS (Cloud Run)\n10. Google: OS/Scale\n11. You: Code + Data\n12. Scale to zero\n13. SaaS (Workspace)\n14. Google: Full App\n15. You: Users + Data\n16. Lowest ops toil"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "fab905b67ca82e825c3370fd5fd8b8ea75691869ac3baae98faf6c0ad7550c14",
+        "legacyMetadata": "30c97bfe576bd22cc06d27b9e73304bb0563a4fdde720ef8cead157cddcbf185",
+        "nativeVector": "cebc4b329d01e3139a1820d3dc51617b77da54ec9e77e4ab85d2c7f0117d470c",
+        "orderedLabels": "7612f341f6c39cb1af0da189615ec2d65191e7b26fa2093f40c96a1308459a4c",
+        "completeTextAlternative": "37c51bda0eedfac5a59d649913af8c0a3eb08096dfb73bbffbce81ae22661431"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 21,
+        "projectedNodes": 21,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "gcp-cdl-diag-02",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "gcp-cdl-place-02"
+      ],
+      "legacySource": "test_prep/gcp_cdl_foundation_pilot_learning_library.json#diagrams/gcp-cdl-diag-02",
+      "title": "Google Cloud Data & Analytics Architecture Pipeline",
+      "caption": "Map operational OLTP workloads separately from serverless OLAP streaming analytics and tiered Cloud Storage.",
+      "description": "End-to-end streaming and analytics flow showing Pub/Sub ingestion into Dataflow ETL, Cloud Storage object tiers (Standard/Nearline/Coldline/Archive), operational databases (Cloud SQL, Spanner, Bigtable, Firestore), BigQuery warehouse, and Looker BI.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 200
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "200",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ede9fe",
+              "height": "128",
+              "rx": "8",
+              "stroke": "#6d28d9",
+              "width": "136",
+              "x": "16",
+              "y": "36"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "84",
+              "y": "64"
+            },
+            "text": "1. Ingest"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "84",
+              "y": "94"
+            },
+            "text": "Pub/Sub Events"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "84",
+              "y": "118"
+            },
+            "text": "Storage Transfer"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dbeafe",
+              "height": "128",
+              "rx": "8",
+              "stroke": "#1d4ed8",
+              "width": "136",
+              "x": "172",
+              "y": "36"
+            }
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "240",
+              "y": "64"
+            },
+            "text": "2. Process"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "240",
+              "y": "94"
+            },
+            "text": "Dataflow (Beam)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "240",
+              "y": "118"
+            },
+            "text": "Dataproc (Spark)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "128",
+              "rx": "8",
+              "stroke": "#15803d",
+              "width": "144",
+              "x": "328",
+              "y": "36"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "400",
+              "y": "64"
+            },
+            "text": "3. Store & Query"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "400",
+              "y": "94"
+            },
+            "text": "BigQuery (OLAP)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "400",
+              "y": "118"
+            },
+            "text": "GCS / Spanner / BT"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "128",
+              "rx": "8",
+              "stroke": "#b45309",
+              "width": "132",
+              "x": "492",
+              "y": "36"
+            }
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "558",
+              "y": "64"
+            },
+            "text": "4. Govern & BI"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "558",
+              "y": "94"
+            },
+            "text": "Looker Dashboards"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "558",
+              "y": "118"
+            },
+            "text": "Dataplex Catalog"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "1. Ingest"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Pub/Sub Events"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Storage Transfer"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0007",
+          "text": "2. Process"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "Dataflow (Beam)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "Dataproc (Spark)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0011",
+          "text": "3. Store & Query"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0012",
+          "text": "BigQuery (OLAP)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0013",
+          "text": "GCS / Spanner / BT"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0015",
+          "text": "4. Govern & BI"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0016",
+          "text": "Looker Dashboards"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0017",
+          "text": "Dataplex Catalog"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Google Cloud Data & Analytics Architecture Pipeline",
+        "caption": "Map operational OLTP workloads separately from serverless OLAP streaming analytics and tiered Cloud Storage.",
+        "description": "End-to-end streaming and analytics flow showing Pub/Sub ingestion into Dataflow ETL, Cloud Storage object tiers (Standard/Nearline/Coldline/Archive), operational databases (Cloud SQL, Spanner, Bigtable, Firestore), BigQuery warehouse, and Looker BI.",
+        "orderedLabels": [
+          "1. Ingest",
+          "Pub/Sub Events",
+          "Storage Transfer",
+          "2. Process",
+          "Dataflow (Beam)",
+          "Dataproc (Spark)",
+          "3. Store & Query",
+          "BigQuery (OLAP)",
+          "GCS / Spanner / BT",
+          "4. Govern & BI",
+          "Looker Dashboards",
+          "Dataplex Catalog"
+        ],
+        "orderedText": "Title: Google Cloud Data & Analytics Architecture Pipeline\n\nCaption: Map operational OLTP workloads separately from serverless OLAP streaming analytics and tiered Cloud Storage.\n\nDescription: End-to-end streaming and analytics flow showing Pub/Sub ingestion into Dataflow ETL, Cloud Storage object tiers (Standard/Nearline/Coldline/Archive), operational databases (Cloud SQL, Spanner, Bigtable, Firestore), BigQuery warehouse, and Looker BI.\n\nDiagram labels in source reading order:\n1. 1. Ingest\n2. Pub/Sub Events\n3. Storage Transfer\n4. 2. Process\n5. Dataflow (Beam)\n6. Dataproc (Spark)\n7. 3. Store & Query\n8. BigQuery (OLAP)\n9. GCS / Spanner / BT\n10. 4. Govern & BI\n11. Looker Dashboards\n12. Dataplex Catalog"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "14f36fd3250528b79026bd2a8073bc665181c8342b452e7208d8ad8acd773a23",
+        "legacyMetadata": "4ecd8ef2a4f75b0dff5ea5adde8f1b6bde8da5b5a92a8763f5c8cc37cde207f5",
+        "nativeVector": "673463883d32f3735c81b5e205daa1cb8489d27b98195bdf1cc0ad3e165c888a",
+        "orderedLabels": "a8c2300bdbced4a45d34bd376d3fef738aa74ed4ea09a82f3934c14299807cfb",
+        "completeTextAlternative": "76b2672503bf7050ecfb2dc98d41d3083b1d0380314d997db9357697d2ee20be"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 17,
+        "projectedNodes": 17,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "gcp-cdl-diag-03",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "gcp-cdl-place-03"
+      ],
+      "legacySource": "test_prep/gcp_cdl_foundation_pilot_learning_library.json#diagrams/gcp-cdl-diag-03",
+      "title": "Google Cloud AI Build-vs-Buy Ladder & Responsible GenAI Stack",
+      "caption": "Climb only as high up the AI customization ladder as business differentiation requires, always wrapped in Responsible AI guardrails.",
+      "description": "Four-tier AI selection ladder moving from lowest effort (Pre-Trained APIs: Vision, Document AI, Translation) to BigQuery ML (SQL), Vertex AI Grounding/RAG with Gemini, and Custom Vertex AI MLOps.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 200
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "200",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "136",
+              "rx": "8",
+              "stroke": "#15803d",
+              "width": "142",
+              "x": "18",
+              "y": "32"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "89",
+              "y": "58"
+            },
+            "text": "1. Pre-Trained APIs"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "89",
+              "y": "88"
+            },
+            "text": "Vision, Doc AI"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "89",
+              "y": "112"
+            },
+            "text": "Speech, Translate"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "89",
+              "y": "136"
+            },
+            "text": "Fastest ROI"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dbeafe",
+              "height": "136",
+              "rx": "8",
+              "stroke": "#1d4ed8",
+              "width": "142",
+              "x": "174",
+              "y": "32"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "245",
+              "y": "58"
+            },
+            "text": "2. BigQuery ML"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "245",
+              "y": "88"
+            },
+            "text": "SQL analysts"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "245",
+              "y": "112"
+            },
+            "text": "Tabular churn"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "245",
+              "y": "136"
+            },
+            "text": "Zero data export"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ede9fe",
+              "height": "136",
+              "rx": "8",
+              "stroke": "#6d28d9",
+              "width": "142",
+              "x": "330",
+              "y": "32"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "401",
+              "y": "58"
+            },
+            "text": "3. Vertex GenAI"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "401",
+              "y": "88"
+            },
+            "text": "Gemini + RAG"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "401",
+              "y": "112"
+            },
+            "text": "Grounding/Citations"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "401",
+              "y": "136"
+            },
+            "text": "Enterprise privacy"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "136",
+              "rx": "8",
+              "stroke": "#b45309",
+              "width": "136",
+              "x": "486",
+              "y": "32"
+            }
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "554",
+              "y": "58"
+            },
+            "text": "4. Custom MLOps"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "554",
+              "y": "88"
+            },
+            "text": "PyTorch / AutoML"
+          },
+          {
+            "nodeId": "vector-node-0020",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "554",
+              "y": "112"
+            },
+            "text": "Explainable AI"
+          },
+          {
+            "nodeId": "vector-node-0021",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "554",
+              "y": "136"
+            },
+            "text": "Drift monitoring"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "1. Pre-Trained APIs"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Vision, Doc AI"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Speech, Translate"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Fastest ROI"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "2. BigQuery ML"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "SQL analysts"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Tabular churn"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Zero data export"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0013",
+          "text": "3. Vertex GenAI"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "Gemini + RAG"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "Grounding/Citations"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Enterprise privacy"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0018",
+          "text": "4. Custom MLOps"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0019",
+          "text": "PyTorch / AutoML"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0020",
+          "text": "Explainable AI"
+        },
+        {
+          "order": 16,
+          "nodeId": "vector-node-0021",
+          "text": "Drift monitoring"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Google Cloud AI Build-vs-Buy Ladder & Responsible GenAI Stack",
+        "caption": "Climb only as high up the AI customization ladder as business differentiation requires, always wrapped in Responsible AI guardrails.",
+        "description": "Four-tier AI selection ladder moving from lowest effort (Pre-Trained APIs: Vision, Document AI, Translation) to BigQuery ML (SQL), Vertex AI Grounding/RAG with Gemini, and Custom Vertex AI MLOps.",
+        "orderedLabels": [
+          "1. Pre-Trained APIs",
+          "Vision, Doc AI",
+          "Speech, Translate",
+          "Fastest ROI",
+          "2. BigQuery ML",
+          "SQL analysts",
+          "Tabular churn",
+          "Zero data export",
+          "3. Vertex GenAI",
+          "Gemini + RAG",
+          "Grounding/Citations",
+          "Enterprise privacy",
+          "4. Custom MLOps",
+          "PyTorch / AutoML",
+          "Explainable AI",
+          "Drift monitoring"
+        ],
+        "orderedText": "Title: Google Cloud AI Build-vs-Buy Ladder & Responsible GenAI Stack\n\nCaption: Climb only as high up the AI customization ladder as business differentiation requires, always wrapped in Responsible AI guardrails.\n\nDescription: Four-tier AI selection ladder moving from lowest effort (Pre-Trained APIs: Vision, Document AI, Translation) to BigQuery ML (SQL), Vertex AI Grounding/RAG with Gemini, and Custom Vertex AI MLOps.\n\nDiagram labels in source reading order:\n1. 1. Pre-Trained APIs\n2. Vision, Doc AI\n3. Speech, Translate\n4. Fastest ROI\n5. 2. BigQuery ML\n6. SQL analysts\n7. Tabular churn\n8. Zero data export\n9. 3. Vertex GenAI\n10. Gemini + RAG\n11. Grounding/Citations\n12. Enterprise privacy\n13. 4. Custom MLOps\n14. PyTorch / AutoML\n15. Explainable AI\n16. Drift monitoring"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "a3f8e554895d6164cff173e91e5943c4312d0a7c2a527e747208c879c0f95a1e",
+        "legacyMetadata": "a735625a12500f2c7d55748cb975573853ec9a296a5763f769491a3079b50550",
+        "nativeVector": "e927f1c53f5e26b48174a99dfb886be93cc6ef9b9cb076bc6df3aa53a4c661bc",
+        "orderedLabels": "d38c41b643e7b1d79cb3ee8686e5d6a1bef404255619fa97980f2d2e1cb1d229",
+        "completeTextAlternative": "911c7c0d375c8767ac8189d98402a4571e42c70b0bf28ec368c80dc49e4ff5ac"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 21,
+        "projectedNodes": 21,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "gcp-cdl-diag-04",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "gcp-cdl-place-04"
+      ],
+      "legacySource": "test_prep/gcp_cdl_foundation_pilot_learning_library.json#diagrams/gcp-cdl-diag-04",
+      "title": "Compute Modernization Decision Map (GCE -> GKE -> Cloud Run + Apigee)",
+      "caption": "Select compute runtime by operational abstraction needed and front legacy backends with Apigee APIs.",
+      "description": "Decision map comparing Compute Engine IaaS VMs for lift-and-shift, GKE Autopilot for orchestrated microservices and hybrid GKE Enterprise, Cloud Run for serverless scale-to-zero containers, and Apigee API gateway.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 200
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "200",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "136",
+              "rx": "8",
+              "stroke": "#b45309",
+              "width": "188",
+              "x": "18",
+              "y": "32"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "112",
+              "y": "58"
+            },
+            "text": "Compute Engine (VMs)"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "112",
+              "y": "88"
+            },
+            "text": "Lift-and-Shift / OS control"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "112",
+              "y": "112"
+            },
+            "text": "Live Migration + Spot VMs"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "112",
+              "y": "136"
+            },
+            "text": "1-yr / 3-yr CUDs"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dbeafe",
+              "height": "136",
+              "rx": "8",
+              "stroke": "#1d4ed8",
+              "width": "188",
+              "x": "226",
+              "y": "32"
+            }
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "58"
+            },
+            "text": "GKE / GKE Enterprise"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "88"
+            },
+            "text": "Orchestrated microservices"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "112"
+            },
+            "text": "Autopilot: pay per pod"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "320",
+              "y": "136"
+            },
+            "text": "Hybrid + Multicloud fleet"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "136",
+              "rx": "8",
+              "stroke": "#15803d",
+              "width": "188",
+              "x": "434",
+              "y": "32"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-size": "12",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "528",
+              "y": "58"
+            },
+            "text": "Cloud Run + Apigee"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "528",
+              "y": "88"
+            },
+            "text": "Serverless containers (0-N)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "528",
+              "y": "112"
+            },
+            "text": "Cloud Functions events"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "528",
+              "y": "136"
+            },
+            "text": "Apigee API facade & quotas"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Compute Engine (VMs)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Lift-and-Shift / OS control"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Live Migration + Spot VMs"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "1-yr / 3-yr CUDs"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "GKE / GKE Enterprise"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "Orchestrated microservices"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Autopilot: pay per pod"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Hybrid + Multicloud fleet"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0013",
+          "text": "Cloud Run + Apigee"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "Serverless containers (0-N)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "Cloud Functions events"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Apigee API facade & quotas"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Compute Modernization Decision Map (GCE -> GKE -> Cloud Run + Apigee)",
+        "caption": "Select compute runtime by operational abstraction needed and front legacy backends with Apigee APIs.",
+        "description": "Decision map comparing Compute Engine IaaS VMs for lift-and-shift, GKE Autopilot for orchestrated microservices and hybrid GKE Enterprise, Cloud Run for serverless scale-to-zero containers, and Apigee API gateway.",
+        "orderedLabels": [
+          "Compute Engine (VMs)",
+          "Lift-and-Shift / OS control",
+          "Live Migration + Spot VMs",
+          "1-yr / 3-yr CUDs",
+          "GKE / GKE Enterprise",
+          "Orchestrated microservices",
+          "Autopilot: pay per pod",
+          "Hybrid + Multicloud fleet",
+          "Cloud Run + Apigee",
+          "Serverless containers (0-N)",
+          "Cloud Functions events",
+          "Apigee API facade & quotas"
+        ],
+        "orderedText": "Title: Compute Modernization Decision Map (GCE -> GKE -> Cloud Run + Apigee)\n\nCaption: Select compute runtime by operational abstraction needed and front legacy backends with Apigee APIs.\n\nDescription: Decision map comparing Compute Engine IaaS VMs for lift-and-shift, GKE Autopilot for orchestrated microservices and hybrid GKE Enterprise, Cloud Run for serverless scale-to-zero containers, and Apigee API gateway.\n\nDiagram labels in source reading order:\n1. Compute Engine (VMs)\n2. Lift-and-Shift / OS control\n3. Live Migration + Spot VMs\n4. 1-yr / 3-yr CUDs\n5. GKE / GKE Enterprise\n6. Orchestrated microservices\n7. Autopilot: pay per pod\n8. Hybrid + Multicloud fleet\n9. Cloud Run + Apigee\n10. Serverless containers (0-N)\n11. Cloud Functions events\n12. Apigee API facade & quotas"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "01b4422e1e79926e33978f3e5d95f0edc6f81418eb971a07ec827047edb692c1",
+        "legacyMetadata": "7aa94dc6dd42ad6bae4db5dcbea2e60b1e6c8010adf6f2619d7e77e215b3303d",
+        "nativeVector": "c09191ead5b40de00d05c102d296729bbf18edafb55a3dd6ac688f61e33c4658",
+        "orderedLabels": "eb06a038f004239afa3f21016cfce5bbd1068176648f5dbb0899a55d7a685075",
+        "completeTextAlternative": "ef4e42b4ce0da66c1af630c342c81072392241afd69fa5c28eb7fcae79539a3b"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "gcp-cdl-diag-05",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "gcp-cdl-place-05"
+      ],
+      "legacySource": "test_prep/gcp_cdl_foundation_pilot_learning_library.json#diagrams/gcp-cdl-diag-05",
+      "title": "Defense-in-Depth Security & SRE Error Budget Control Loop",
+      "caption": "Combine identity-first defense-in-depth with SRE error budgets to scale operations securely and reliably.",
+      "description": "Two-panel visual linking edge Cloud Armor, BeyondCorp IAM, Cloud KMS/Confidential VMs, and Security Command Center alongside the SRE SLI-SLO-SLA error budget loop (99.9% = 43.2 min/mo).",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 640,
+          "height": 200
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "200",
+              "width": "640"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fee2e2",
+              "height": "148",
+              "rx": "8",
+              "stroke": "#b91c1c",
+              "width": "286",
+              "x": "20",
+              "y": "26"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "163",
+              "y": "54"
+            },
+            "text": "Defense-in-Depth & Compliance"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "163",
+              "y": "84"
+            },
+            "text": "Edge: Cloud Armor DDoS + WAF"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "163",
+              "y": "108"
+            },
+            "text": "Identity: IAM Least Priv + BeyondCorp"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "163",
+              "y": "132"
+            },
+            "text": "Data: KMS CMEK + Secret Mgr + Conf VM"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "163",
+              "y": "156"
+            },
+            "text": "Posture: SCC + Assured Workloads"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "height": "148",
+              "rx": "8",
+              "stroke": "#0369a1",
+              "width": "286",
+              "x": "334",
+              "y": "26"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#0c4a6e",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "477",
+              "y": "54"
+            },
+            "text": "SRE Reliability & FinOps Loop"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "477",
+              "y": "84"
+            },
+            "text": "SLI (metric) -> SLO (goal) -> SLA (contract)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "477",
+              "y": "108"
+            },
+            "text": "Error Budget = 100% - SLO (99.9% = 43.2m)"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "477",
+              "y": "132"
+            },
+            "text": "Cloud Monitoring + Logging + Trace"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "477",
+              "y": "156"
+            },
+            "text": "Budgets + Labels + CUDs + Carbon CFE%"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Defense-in-Depth & Compliance"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Edge: Cloud Armor DDoS + WAF"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Identity: IAM Least Priv + BeyondCorp"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Data: KMS CMEK + Secret Mgr + Conf VM"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Posture: SCC + Assured Workloads"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "SRE Reliability & FinOps Loop"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "SLI (metric) -> SLO (goal) -> SLA (contract)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Error Budget = 100% - SLO (99.9% = 43.2m)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Cloud Monitoring + Logging + Trace"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Budgets + Labels + CUDs + Carbon CFE%"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Defense-in-Depth Security & SRE Error Budget Control Loop",
+        "caption": "Combine identity-first defense-in-depth with SRE error budgets to scale operations securely and reliably.",
+        "description": "Two-panel visual linking edge Cloud Armor, BeyondCorp IAM, Cloud KMS/Confidential VMs, and Security Command Center alongside the SRE SLI-SLO-SLA error budget loop (99.9% = 43.2 min/mo).",
+        "orderedLabels": [
+          "Defense-in-Depth & Compliance",
+          "Edge: Cloud Armor DDoS + WAF",
+          "Identity: IAM Least Priv + BeyondCorp",
+          "Data: KMS CMEK + Secret Mgr + Conf VM",
+          "Posture: SCC + Assured Workloads",
+          "SRE Reliability & FinOps Loop",
+          "SLI (metric) -> SLO (goal) -> SLA (contract)",
+          "Error Budget = 100% - SLO (99.9% = 43.2m)",
+          "Cloud Monitoring + Logging + Trace",
+          "Budgets + Labels + CUDs + Carbon CFE%"
+        ],
+        "orderedText": "Title: Defense-in-Depth Security & SRE Error Budget Control Loop\n\nCaption: Combine identity-first defense-in-depth with SRE error budgets to scale operations securely and reliably.\n\nDescription: Two-panel visual linking edge Cloud Armor, BeyondCorp IAM, Cloud KMS/Confidential VMs, and Security Command Center alongside the SRE SLI-SLO-SLA error budget loop (99.9% = 43.2 min/mo).\n\nDiagram labels in source reading order:\n1. Defense-in-Depth & Compliance\n2. Edge: Cloud Armor DDoS + WAF\n3. Identity: IAM Least Priv + BeyondCorp\n4. Data: KMS CMEK + Secret Mgr + Conf VM\n5. Posture: SCC + Assured Workloads\n6. SRE Reliability & FinOps Loop\n7. SLI (metric) -> SLO (goal) -> SLA (contract)\n8. Error Budget = 100% - SLO (99.9% = 43.2m)\n9. Cloud Monitoring + Logging + Trace\n10. Budgets + Labels + CUDs + Carbon CFE%"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "fdcea022084f7e1322b7f3c471318d7d0168c1dc5145dc974206d552efd2f53b",
+        "legacyMetadata": "0558538f3c17170cfd8309d53a2107dc671ae6fe741b5b1499e8b1383d6d6ab3",
+        "nativeVector": "9d7260413c9187a172baa119ee88f3d0a9f8e58eab36de06afcc92424406a728",
+        "orderedLabels": "769ddae4d3ca114c11803032ffbd6b5a8e48ef350ea18e529e68b06022b1c029",
+        "completeTextAlternative": "e0d1055d05a31af8dd0ead87f8a09bb2986e856507047710b22a8f4758affb71"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 13,
+        "projectedNodes": 13,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

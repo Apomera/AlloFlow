@@ -146,8 +146,14 @@ describe('F1: empty FAQ output', () => {
 
   const cleanJson = s => String(s).replace(/```json|```/g, '').trim();
   const parseJsonLenient = (raw, fallback) => { try { return JSON.parse(cleanJson(raw)); } catch (_) { return fallback; } };
+  // 07ab565373: the cloud branch parses with the module-level prototype-safe reviver;
+  // take the real definition from the dispatcher so the branch runs as shipped.
+  const reviverLine = DISPATCH_SOURCE.match(/^const _GD_SAFE_JSON_REVIVER = (.+);$/m);
+  const _GD_SAFE_JSON_REVIVER = reviverLine && new Function('return (' + reviverLine[1] + ');')();
   async function runBranch(response, overrides = {}) {
+    if (typeof _GD_SAFE_JSON_REVIVER !== 'function') throw new Error('_GD_SAFE_JSON_REVIVER missing from the dispatcher');
     const scope = {
+      _GD_SAFE_JSON_REVIVER,
       usesLocalTextBackend: false, faqCount: 5, effectiveGrade: '5th Grade', effectiveLanguage: 'English', standardsDirective: '', dokDirective: '',
       studentInterests: [], useEmojis: false, effCustomInstructions: '', _xlate: { enabled: false }, glossLang: '', dialectInstruction: '',
       differentiationContext: '', textToProcess: 'Source.', setGenerationStatus: noop, setGenerationTaskProgress: noop, t: k => k,

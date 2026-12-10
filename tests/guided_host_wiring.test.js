@@ -188,8 +188,12 @@ describe('Guided Mode host wiring', () => {
   });
 
   it('keeps Guided Next step separate from explicit Skip step controls', () => {
-    expect(banner).toContain('{!isLast && stepDone && !phaseCheckpointReady && <button');
-    expect(banner).toContain('{!isLast && !stepDone && !phaseCheckpointReady && guidedStep > 0 && <button');
+    // 4a3792bad9: both buttons now sit inside one `{!isLast && (<div className="allo-guided-primary-actions">…)}` row.
+    const rowStart = banner.indexOf('{!isLast && (\n          <div className="allo-guided-primary-actions"');
+    expect(rowStart).toBeGreaterThan(-1);
+    const row = banner.slice(rowStart, banner.indexOf('\n        )}', rowStart));
+    expect(row).toContain('{stepDone && !phaseCheckpointReady && <button type="button" data-allo-primary-cta="true" disabled={guidedBusy} data-help-key="guided_next_step" onClick={continueFromStep}');
+    expect(row).toContain('{!stepDone && !phaseCheckpointReady && guidedStep > 0 && <button type="button" disabled={guidedBusy} data-help-key="guided_skip_step" onClick={() => handleGuidedSkip(true)}');
     expect(banner).not.toContain('background: guidedEngaged ?');
   });
 
@@ -357,7 +361,8 @@ describe('Guided Mode improvement wiring', () => {
 
   it('keeps one intended left-panel surface visible for Directions, Delivery, and final review', () => {
     expect(app).toContain("guidedActiveSteps[guidedStep]?.id === 'directions')) ? undefined : 'none'");
-    expect(fullPackRun).toContain("guidedActiveSteps[guidedStep]?.id === 'package-deliver' || (guidedActiveSteps[guidedStep]?.id === '_final' && isRunActive)");
+    // 6f07776b4d: the steps list is read with optional chaining.
+    expect(fullPackRun).toContain("guidedActiveSteps?.[guidedStep]?.id === 'package-deliver' || (guidedActiveSteps?.[guidedStep]?.id === '_final' && isRunActive)");
     expect(app).toContain("if (currentStep.id === '_final') return false;");
     expect(app).toContain("guidedActiveSteps[guidedStep]?.id === 'alignment') ? undefined : 'none'");
     expect(app).not.toContain("guidedActiveSteps[guidedStep]?.id === 'alignment' || guidedActiveSteps[guidedStep]?.id === '_final'");

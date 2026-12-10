@@ -4794,152 +4794,747 @@
     {
       "term": "Adjusted Gross Income (AGI)",
       "definition": "Gross income under IRC §61 minus above-the-line Schedule 1 adjustments; serves as the benchmark governing credit phaseouts, IRA limits, medical expense floors, and NIIT.",
-      "unitId": "ea-d1-individual-tax"
+      "unitId": "ea-d1-individual-tax",
+      "id": "irs-ea-see-foundation-pilot-term-4fe9ff6f68d4edc0",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "adjusted gross income (agi)",
+          "adjusted gross income",
+          "agi"
+        ],
+        "occurrenceCount": 11,
+        "chapterIds": [
+          "ea-ch-01",
+          "ea-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-01",
+            "chapterTitle": "Chapter 1: Individual Taxation — Filing Status, Income, Deductions, Credits & Capital Gains",
+            "sectionId": "ea-ch-01-sec-02",
+            "sectionHeading": "Above-the-Line Adjustments to AGI (HSA, Student Loan Interest, 50% SE Tax & IRA)",
+            "occurrences": 5
+          },
+          {
+            "chapterId": "ea-ch-01",
+            "chapterTitle": "Chapter 1: Individual Taxation — Filing Status, Income, Deductions, Credits & Capital Gains",
+            "sectionId": "ea-ch-01-sec-03",
+            "sectionHeading": "Standard vs. Itemized Deductions (Schedule A) & Qualified Business Income (§199A)",
+            "occurrences": 5
+          },
+          {
+            "chapterId": "ea-ch-03",
+            "chapterTitle": "Chapter 3: Specialized Tax — Retirement, Passive Losses, Estates/Trusts, Exempt Orgs & Payroll",
+            "sectionId": "ea-ch-03-sec-01",
+            "sectionHeading": "Retirement Plans & Distributions (IRA, Roth, SEP, SIMPLE, Solo 401(k), RMDs & Rollovers)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Head of Household (HOH)",
       "definition": "Filing status for unmarried (or considered unmarried) taxpayers who pay more than half the cost of maintaining a home for a qualifying person, granting lower brackets and a higher standard deduction.",
-      "unitId": "ea-d1-individual-tax"
+      "unitId": "ea-d1-individual-tax",
+      "id": "irs-ea-see-foundation-pilot-term-db60359785d5701f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "head of household (hoh)",
+          "head of household",
+          "hoh"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ea-ch-01",
+          "ea-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-01",
+            "chapterTitle": "Chapter 1: Individual Taxation — Filing Status, Income, Deductions, Credits & Capital Gains",
+            "sectionId": "ea-ch-01-sec-01",
+            "sectionHeading": "Filing Status, Qualifying Child vs. Qualifying Relative & Gross Income (§61, §101–§121)",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ea-ch-04",
+            "chapterTitle": "Chapter 4: Representation, Practices & Procedures — Circular 230, Audits, Appeals & Collections",
+            "sectionId": "ea-ch-04-sec-02",
+            "sectionHeading": "Preparer Standards, Form 8867 Due Diligence, Conflicts, Contingent Fees & §10.28 Records",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Qualified Business Income (§199A)",
       "definition": "Below-the-line deduction of up to 20% of qualified domestic pass-through business income, available alongside the standard deduction and subject to W-2 wage/UBIA and SSTB phaseouts.",
-      "unitId": "ea-d1-individual-tax"
+      "unitId": "ea-d1-individual-tax",
+      "id": "irs-ea-see-foundation-pilot-term-4b52d5c845e504b5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "qualified business income (§199a)",
+          "qualified business income"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ea-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-01",
+            "chapterTitle": "Chapter 1: Individual Taxation — Filing Status, Income, Deductions, Credits & Capital Gains",
+            "sectionId": "ea-ch-01-sec-03",
+            "sectionHeading": "Standard vs. Itemized Deductions (Schedule A) & Qualified Business Income (§199A)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "American Opportunity Tax Credit (AOTC)",
       "definition": "Partially refundable education credit up to $2,500 per eligible undergraduate student (40% or $1,000 refundable) for the first four years of at-least-half-time postsecondary education.",
-      "unitId": "ea-d1-individual-tax"
+      "unitId": "ea-d1-individual-tax",
+      "id": "irs-ea-see-foundation-pilot-term-d2b226e9cc574aaf",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "american opportunity tax credit (aotc)",
+          "american opportunity tax credit",
+          "aotc"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ea-ch-01",
+          "ea-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-01",
+            "chapterTitle": "Chapter 1: Individual Taxation — Filing Status, Income, Deductions, Credits & Capital Gains",
+            "sectionId": "ea-ch-01-sec-04",
+            "sectionHeading": "Refundable & Nonrefundable Credits (EITC, CTC, AOTC, LLC, FTC) & AMT / NIIT",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ea-ch-04",
+            "chapterTitle": "Chapter 4: Representation, Practices & Procedures — Circular 230, Audits, Appeals & Collections",
+            "sectionId": "ea-ch-04-sec-02",
+            "sectionHeading": "Preparer Standards, Form 8867 Due Diligence, Conflicts, Contingent Fees & §10.28 Records",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Net Investment Income Tax (NIIT)",
       "definition": "3.8% surtax on Form 8960 applied to the lesser of net investment income or modified AGI exceeding $200,000 (Single/HOH), $250,000 (MFJ/QSS), or $125,000 (MFS).",
-      "unitId": "ea-d1-individual-tax"
+      "unitId": "ea-d1-individual-tax",
+      "id": "irs-ea-see-foundation-pilot-term-2bb4f0899e36212f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "net investment income tax (niit)",
+          "net investment income tax",
+          "niit"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ea-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-01",
+            "chapterTitle": "Chapter 1: Individual Taxation — Filing Status, Income, Deductions, Credits & Capital Gains",
+            "sectionId": "ea-ch-01-sec-02",
+            "sectionHeading": "Above-the-Line Adjustments to AGI (HSA, Student Loan Interest, 50% SE Tax & IRA)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ea-ch-01",
+            "chapterTitle": "Chapter 1: Individual Taxation — Filing Status, Income, Deductions, Credits & Capital Gains",
+            "sectionId": "ea-ch-01-sec-04",
+            "sectionHeading": "Refundable & Nonrefundable Credits (EITC, CTC, AOTC, LLC, FTC) & AMT / NIIT",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Wash Sale Rule (§1091)",
       "definition": "Disallows a capital loss when substantially identical securities are purchased within 30 days before or 30 days after a loss sale (61-day window), adding the disallowed loss to the replacement shares’ basis.",
-      "unitId": "ea-d1-individual-tax"
+      "unitId": "ea-d1-individual-tax",
+      "id": "irs-ea-see-foundation-pilot-term-d9e1579aafbc6247",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "wash sale rule (§1091)",
+          "wash sale rule"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ea-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-01",
+            "chapterTitle": "Chapter 1: Individual Taxation — Filing Status, Income, Deductions, Credits & Capital Gains",
+            "sectionId": "ea-ch-01-sec-05",
+            "sectionHeading": "Capital Gains & Losses, Wash Sales, Gift/Inheritance Basis & Section 121 Exclusion",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "IRC Section 121 Exclusion",
       "definition": "Excludes up to $250,000 ($500,000 MFJ) of gain from selling a principal residence owned and used for at least 2 of the preceding 5 years; losses remain nondeductible.",
-      "unitId": "ea-d1-individual-tax"
+      "unitId": "ea-d1-individual-tax",
+      "id": "irs-ea-see-foundation-pilot-term-954f3308c16fd973"
     },
     {
       "term": "Self-Employment Tax (Schedule SE)",
       "definition": "Social Security (12.4%) and Medicare (2.9%) tax imposed at 15.3% on 92.35% of net self-employment earnings of $400 or more, paired with an above-the-line deduction for 50% of the tax.",
-      "unitId": "ea-d2-business-entities"
+      "unitId": "ea-d2-business-entities",
+      "id": "irs-ea-see-foundation-pilot-term-661b43f4e2f54d5c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "self-employment tax (schedule se)",
+          "self-employment tax",
+          "schedule se"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ea-ch-01",
+          "ea-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-01",
+            "chapterTitle": "Chapter 1: Individual Taxation — Filing Status, Income, Deductions, Credits & Capital Gains",
+            "sectionId": "ea-ch-01-sec-02",
+            "sectionHeading": "Above-the-Line Adjustments to AGI (HSA, Student Loan Interest, 50% SE Tax & IRA)",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ea-ch-02",
+            "chapterTitle": "Chapter 2: Business Entities — Sole Proprietorships, Partnerships, S/C Corps & Cost Recovery",
+            "sectionId": "ea-ch-02-sec-01",
+            "sectionHeading": "Sole Proprietorships (Schedule C), Hobby Loss (§183), Home Office & SE Tax",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Guaranteed Payments (§707(c))",
       "definition": "Fixed payments made by a partnership to a partner for services or capital without regard to partnership income; deductible by the partnership and taxable as ordinary self-employment income to the partner.",
-      "unitId": "ea-d2-business-entities"
+      "unitId": "ea-d2-business-entities",
+      "id": "irs-ea-see-foundation-pilot-term-43f524189f7e07af"
     },
     {
       "term": "IRC Section 751 Hot Assets",
       "definition": "Partnership unrealized receivables and inventory items whose attributable gain on the sale of a partnership interest is recharacterized from capital gain to ordinary income.",
-      "unitId": "ea-d2-business-entities"
+      "unitId": "ea-d2-business-entities",
+      "id": "irs-ea-see-foundation-pilot-term-453248a6e80d65fa",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "irc section 751 hot assets"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ea-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-02",
+            "chapterTitle": "Chapter 2: Business Entities — Sole Proprietorships, Partnerships, S/C Corps & Cost Recovery",
+            "sectionId": "ea-ch-02-sec-02",
+            "sectionHeading": "Partnerships (Form 1065, K-1, Outside/Inside Basis, Guaranteed Payments & §751)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Accumulated Adjustments Account (AAA)",
       "definition": "S corporation equity-tracking account recording cumulative post-election undistributed taxable income; allows tax-free distributions to shareholders and can become negative from losses but not distributions.",
-      "unitId": "ea-d2-business-entities"
+      "unitId": "ea-d2-business-entities",
+      "id": "irs-ea-see-foundation-pilot-term-9eec2a7fcc619eb4",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "accumulated adjustments account (aaa)",
+          "accumulated adjustments account",
+          "aaa"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ea-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-02",
+            "chapterTitle": "Chapter 2: Business Entities — Sole Proprietorships, Partnerships, S/C Corps & Cost Recovery",
+            "sectionId": "ea-ch-02-sec-03",
+            "sectionHeading": "S Corporations (Form 1120-S, Eligibility, Stock/Debt Basis, AAA & BIG Tax)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Built-In Gains (BIG) Tax (§1374)",
       "definition": "Entity-level 21% corporate tax imposed on former C corporations that convert to S status and recognize net unrealized C-corp appreciation within the 5-year recognition period.",
-      "unitId": "ea-d2-business-entities"
+      "unitId": "ea-d2-business-entities",
+      "id": "irs-ea-see-foundation-pilot-term-2c15c88e13973b97",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "built-in gains (big) tax (§1374)",
+          "built-in gains (big) tax"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ea-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-02",
+            "chapterTitle": "Chapter 2: Business Entities — Sole Proprietorships, Partnerships, S/C Corps & Cost Recovery",
+            "sectionId": "ea-ch-02-sec-03",
+            "sectionHeading": "S Corporations (Form 1120-S, Eligibility, Stock/Debt Basis, AAA & BIG Tax)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Dividends-Received Deduction (DRD)",
       "definition": "Corporate deduction reducing triple taxation on domestic C corporation dividends: 50% for under 20% ownership, 65% for 20%–79% ownership, and 100% for 80% or greater affiliated ownership.",
-      "unitId": "ea-d2-business-entities"
+      "unitId": "ea-d2-business-entities",
+      "id": "irs-ea-see-foundation-pilot-term-7f0f880ea5e0b04d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dividends-received deduction (drd)",
+          "dividends-received deduction",
+          "drd"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ea-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-02",
+            "chapterTitle": "Chapter 2: Business Entities — Sole Proprietorships, Partnerships, S/C Corps & Cost Recovery",
+            "sectionId": "ea-ch-02-sec-04",
+            "sectionHeading": "C Corporations (Form 1120, 21% Rate, §351, DRD, E&P & Accumulated Earnings Tax)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Section 179 Expensing",
       "definition": "Immediate first-year business asset expensing election for qualifying tangible personal property and eligible realty improvements, capped by both an investment phaseout and active business taxable income.",
-      "unitId": "ea-d2-business-entities"
+      "unitId": "ea-d2-business-entities",
+      "id": "irs-ea-see-foundation-pilot-term-e72998f288714918",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "section 179 expensing"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ea-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-02",
+            "chapterTitle": "Chapter 2: Business Entities — Sole Proprietorships, Partnerships, S/C Corps & Cost Recovery",
+            "sectionId": "ea-ch-02-sec-05",
+            "sectionHeading": "Accounting Methods, MACRS Depreciation, §179, Bonus, §197 & §1031 Exchanges",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "IRC Section 1031 Like-Kind Exchange",
       "definition": "Tax-deferred exchange restricted post-TCJA solely to business or investment real property (45-day identification, 180-day closing), recognizing gain only up to net boot received.",
-      "unitId": "ea-d2-business-entities"
+      "unitId": "ea-d2-business-entities",
+      "id": "irs-ea-see-foundation-pilot-term-c03fa0673c22432f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "irc section 1031 like-kind exchange"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ea-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-02",
+            "chapterTitle": "Chapter 2: Business Entities — Sole Proprietorships, Partnerships, S/C Corps & Cost Recovery",
+            "sectionId": "ea-ch-02-sec-05",
+            "sectionHeading": "Accounting Methods, MACRS Depreciation, §179, Bonus, §197 & §1031 Exchanges",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Required Minimum Distribution (RMD)",
       "definition": "Mandatory annual withdrawal from traditional IRAs and employer retirement plans beginning at statutory age (73 under SECURE 2.0), carrying a 25% excise penalty (10% if timely corrected) on shortfalls.",
-      "unitId": "ea-d3-specialized-tax"
+      "unitId": "ea-d3-specialized-tax",
+      "id": "irs-ea-see-foundation-pilot-term-c3cb962c2dd8061b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "required minimum distribution (rmd)",
+          "required minimum distribution",
+          "rmd"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ea-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-03",
+            "chapterTitle": "Chapter 3: Specialized Tax — Retirement, Passive Losses, Estates/Trusts, Exempt Orgs & Payroll",
+            "sectionId": "ea-ch-03-sec-01",
+            "sectionHeading": "Retirement Plans & Distributions (IRA, Roth, SEP, SIMPLE, Solo 401(k), RMDs & Rollovers)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "At-Risk Limitation (§465)",
       "definition": "Second-tier loss limitation restricting deductible business/rental losses to the taxpayer’s economic amount at risk, including cash, property basis, recourse debt, and qualified real estate nonrecourse debt.",
-      "unitId": "ea-d3-specialized-tax"
+      "unitId": "ea-d3-specialized-tax",
+      "id": "irs-ea-see-foundation-pilot-term-137ebd46861c650b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "at-risk limitation (§465)",
+          "at-risk limitation"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ea-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-03",
+            "chapterTitle": "Chapter 3: Specialized Tax — Retirement, Passive Losses, Estates/Trusts, Exempt Orgs & Payroll",
+            "sectionId": "ea-ch-03-sec-02",
+            "sectionHeading": "Passive Activity Losses (§469), At-Risk Rules (§465), Rental Allowance & Real Estate Pros",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Passive Activity Loss (§469)",
       "definition": "Loss from a rental activity or business lacking material participation; may offset only passive income unless freed by the $25,000 rental allowance, Real Estate Professional status, or a complete unrelated sale.",
-      "unitId": "ea-d3-specialized-tax"
+      "unitId": "ea-d3-specialized-tax",
+      "id": "irs-ea-see-foundation-pilot-term-b2a8eebfc67f4da7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "passive activity loss (§469)",
+          "passive activity loss"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ea-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-03",
+            "chapterTitle": "Chapter 3: Specialized Tax — Retirement, Passive Losses, Estates/Trusts, Exempt Orgs & Payroll",
+            "sectionId": "ea-ch-03-sec-02",
+            "sectionHeading": "Passive Activity Losses (§469), At-Risk Rules (§465), Rental Allowance & Real Estate Pros",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Distributable Net Income (DNI)",
       "definition": "Form 1041 fiduciary metric capping both the trust or estate’s income distribution deduction and the taxable income passed through to beneficiaries on Schedule K-1.",
-      "unitId": "ea-d3-specialized-tax"
+      "unitId": "ea-d3-specialized-tax",
+      "id": "irs-ea-see-foundation-pilot-term-d3400761c41cfc31",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "distributable net income (dni)",
+          "distributable net income",
+          "dni"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ea-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-03",
+            "chapterTitle": "Chapter 3: Specialized Tax — Retirement, Passive Losses, Estates/Trusts, Exempt Orgs & Payroll",
+            "sectionId": "ea-ch-03-sec-03",
+            "sectionHeading": "Estates, Trusts & Gift Tax (Forms 706, 709 & 1041, DNI, Simple vs. Complex & DSUE)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "DSUE Portability Election",
       "definition": "Election made by filing a timely Form 706 allowing a surviving spouse to inherit and use the Deceased Spousal Unused Exclusion amount of a predeceased spouse.",
-      "unitId": "ea-d3-specialized-tax"
+      "unitId": "ea-d3-specialized-tax",
+      "id": "irs-ea-see-foundation-pilot-term-c9a8bd2d015812ab",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dsue portability election"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ea-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-03",
+            "chapterTitle": "Chapter 3: Specialized Tax — Retirement, Passive Losses, Estates/Trusts, Exempt Orgs & Payroll",
+            "sectionId": "ea-ch-03-sec-03",
+            "sectionHeading": "Estates, Trusts & Gift Tax (Forms 706, 709 & 1041, DNI, Simple vs. Complex & DSUE)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Unrelated Business Income Tax (UBIT)",
       "definition": "Corporate-rate tax reported on Form 990-T when a tax-exempt organization earns $1,000 or more gross income from a regularly carried-on trade or business unrelated to its exempt mission.",
-      "unitId": "ea-d3-specialized-tax"
+      "unitId": "ea-d3-specialized-tax",
+      "id": "irs-ea-see-foundation-pilot-term-a723d85d128a1a58",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "unrelated business income tax (ubit)",
+          "unrelated business income tax",
+          "ubit"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ea-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-03",
+            "chapterTitle": "Chapter 3: Specialized Tax — Retirement, Passive Losses, Estates/Trusts, Exempt Orgs & Payroll",
+            "sectionId": "ea-ch-03-sec-04",
+            "sectionHeading": "Tax-Exempt Organizations (501(c)(3), Form 990 Series, UBIT & Private Foundations)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Trust Fund Recovery Penalty (§6672)",
       "definition": "100% personal, non-dischargeable penalty assessed against any responsible person who willfully fails to collect or remit withheld employee income and FICA payroll taxes.",
-      "unitId": "ea-d3-specialized-tax"
+      "unitId": "ea-d3-specialized-tax",
+      "id": "irs-ea-see-foundation-pilot-term-bcad47967e5bf772",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "trust fund recovery penalty (§6672)",
+          "trust fund recovery penalty"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ea-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-03",
+            "chapterTitle": "Chapter 3: Specialized Tax — Retirement, Passive Losses, Estates/Trusts, Exempt Orgs & Payroll",
+            "sectionId": "ea-ch-03-sec-05",
+            "sectionHeading": "Farm Income (Schedule F), Employment Taxes (941/940, TFRP §6672) & FBAR / FATCA",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "FBAR (FinCEN Form 114)",
       "definition": "Annual electronic report filed with FinCEN (separate from Form 1040) whenever a U.S. person holds financial interest or signature authority over foreign financial accounts exceeding $10,000 aggregate at any time.",
-      "unitId": "ea-d3-specialized-tax"
+      "unitId": "ea-d3-specialized-tax",
+      "id": "irs-ea-see-foundation-pilot-term-2b40a027d361dcaa"
     },
     {
       "term": "Treasury Circular 230 (31 CFR Part 10)",
       "definition": "Federal regulations governing eligibility, ethical duties, continuing education, advertising, fees, and OPR disciplinary sanctions for practitioners representing taxpayers before the IRS.",
-      "unitId": "ea-d4-representation-circular230"
+      "unitId": "ea-d4-representation-circular230",
+      "id": "irs-ea-see-foundation-pilot-term-73d9d7e6b9a48817"
     },
     {
       "term": "Form 8867 Paid Preparer Due Diligence",
       "definition": "Mandatory checklist and 3-year documentation protocol verifying client eligibility for EITC, CTC/ACTC/ODC, AOTC, and Head of Household filing status under IRC §6695(g).",
-      "unitId": "ea-d4-representation-circular230"
+      "unitId": "ea-d4-representation-circular230",
+      "id": "irs-ea-see-foundation-pilot-term-4245b7157725a66f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "form 8867 paid preparer due diligence"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ea-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-04",
+            "chapterTitle": "Chapter 4: Representation, Practices & Procedures — Circular 230, Audits, Appeals & Collections",
+            "sectionId": "ea-ch-04-sec-02",
+            "sectionHeading": "Preparer Standards, Form 8867 Due Diligence, Conflicts, Contingent Fees & §10.28 Records",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Form 2848 vs. Form 8821",
       "definition": "Form 2848 grants an eligible practitioner Power of Attorney to represent and bind a taxpayer before the IRS, whereas Form 8821 authorizes any appointee solely to inspect or receive confidential tax information.",
-      "unitId": "ea-d4-representation-circular230"
+      "unitId": "ea-d4-representation-circular230",
+      "id": "irs-ea-see-foundation-pilot-term-0c73a1b524f8cd0e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "form 2848 vs. form 8821",
+          "form 2848",
+          "form 8821"
+        ],
+        "occurrenceCount": 9,
+        "chapterIds": [
+          "ea-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-04",
+            "chapterTitle": "Chapter 4: Representation, Practices & Procedures — Circular 230, Audits, Appeals & Collections",
+            "sectionId": "ea-ch-04-sec-03",
+            "sectionHeading": "Power of Attorney (Form 2848) vs. Tax Information Authorization (Form 8821) & CAF",
+            "occurrences": 9
+          }
+        ]
+      }
     },
     {
       "term": "Statutory Notice of Deficiency (90-Day Letter)",
       "definition": "Formal certified-mail IRS notice giving a taxpayer 90 unextendable days (150 days if outside the U.S.) to petition the U.S. Tax Court without prepaying the disputed tax.",
-      "unitId": "ea-d4-representation-circular230"
+      "unitId": "ea-d4-representation-circular230",
+      "id": "irs-ea-see-foundation-pilot-term-5875542d9cff3644"
     },
     {
       "term": "ASED vs. CSED",
       "definition": "Assessment Statute Expiration Date (ordinarily 3 years from filing, 6 years for >25% gross income omission) limits IRS assessment, whereas Collection Statute Expiration Date (10 years from assessment) limits collection.",
-      "unitId": "ea-d4-representation-circular230"
+      "unitId": "ea-d4-representation-circular230",
+      "id": "irs-ea-see-foundation-pilot-term-bb842c41b80bef02",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ased vs. csed",
+          "ased",
+          "csed"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "ea-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-04",
+            "chapterTitle": "Chapter 4: Representation, Practices & Procedures — Circular 230, Audits, Appeals & Collections",
+            "sectionId": "ea-ch-04-sec-04",
+            "sectionHeading": "IRS Audits, Appeals (30-Day Letter), Statutory Notice (90-Day / Tax Court) & ASED/CSED",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "ea-ch-04",
+            "chapterTitle": "Chapter 4: Representation, Practices & Procedures — Circular 230, Audits, Appeals & Collections",
+            "sectionId": "ea-ch-04-sec-05",
+            "sectionHeading": "Collections (Liens, Levies, CDP, Installment, OIC), Innocent Spouse & Penalty Abatement",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Collection Due Process (CDP) Hearing",
       "definition": "Formal Appeals hearing requested on Form 12153 within 30 days of an NFTL or Final Notice of Intent to Levy that stays levy action, tolls CSED, and preserves U.S. Tax Court review.",
-      "unitId": "ea-d4-representation-circular230"
+      "unitId": "ea-d4-representation-circular230",
+      "id": "irs-ea-see-foundation-pilot-term-c37a012d80379849"
     },
     {
       "term": "Offer in Compromise (Form 656)",
       "definition": "Formal IRS settlement resolving unpaid tax liabilities for less than full balance based on Doubt as to Collectibility, Doubt as to Liability, or Effective Tax Administration.",
-      "unitId": "ea-d4-representation-circular230"
+      "unitId": "ea-d4-representation-circular230",
+      "id": "irs-ea-see-foundation-pilot-term-5bb8ba803bbe1e00",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "offer in compromise (form 656)",
+          "offer in compromise",
+          "form 656"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ea-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ea-ch-04",
+            "chapterTitle": "Chapter 4: Representation, Practices & Procedures — Circular 230, Audits, Appeals & Collections",
+            "sectionId": "ea-ch-04-sec-05",
+            "sectionHeading": "Collections (Liens, Levies, CDP, Installment, OIC), Innocent Spouse & Penalty Abatement",
+            "occurrences": 3
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7258,5 +7853,1552 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ea-diag-01-individual-tax-flow",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ea-diag-01-individual-tax-flow@ea-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/irs_ea_see_foundation_pilot_learning_library.json#diagrams/ea-diag-01-individual-tax-flow",
+      "title": "Form 1040 Individual Tax Architecture: Gross Income, AGI, Deductions, Credits & Surtaxes",
+      "caption": "Visual roadmap from §61 Gross Income through Schedule 1 Adjustments, Standard/Itemized Deductions & §199A QBI, Refundable vs. Nonrefundable Credits, and Capital Gain/NIIT rules.",
+      "description": "Diagram tracing Form 1040 computation from Gross Income minus Schedule 1 above-the-line adjustments to AGI, minus the greater of Standard or Schedule A Itemized deductions and QBI, then applying credits, capital loss limits, and 3.8 percent NIIT.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Form 1040 Individual Tax Flow (SEE Part 1)"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Income to Taxable Income Ladder"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "1. Gross Income (§61) minus Exclusions (§101–§121)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "2. (-) Sch 1 Adjustments (50% SE, HSA, $2.5k Loan)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "= Adjusted Gross Income (AGI)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "3. (-) Max(Std Ded, Sch A: Med >7.5%, SALT $10k)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "4. (-) §199A QBI Deduction (up to 20%)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "MFS Rule: If one spouse itemizes, both must itemize"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Credits, Capital Losses & Surtaxes"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "AOTC: $2,500/student (40% ref) · LLC: $2,000/return"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Cap Loss Limit: $3,000 ($1,500 MFS) · CF Forever"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Wash Sale: ±30 Days (61d) adds to New Basis"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Inherit (§1014): DOD FMV + Auto Long-Term"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "NIIT: 3.8% × min(NII, MAGI - $200k/$250k)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "§121 Home Exclusion: $250k Single / $500k MFJ (2 of 5 yrs)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Form 1040 Individual Tax Flow (SEE Part 1)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Income to Taxable Income Ladder"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "1. Gross Income (§61) minus Exclusions (§101–§121)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "2. (-) Sch 1 Adjustments (50% SE, HSA, $2.5k Loan)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "= Adjusted Gross Income (AGI)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "3. (-) Max(Std Ded, Sch A: Med >7.5%, SALT $10k)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "4. (-) §199A QBI Deduction (up to 20%)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "MFS Rule: If one spouse itemizes, both must itemize"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Credits, Capital Losses & Surtaxes"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "AOTC: $2,500/student (40% ref) · LLC: $2,000/return"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Cap Loss Limit: $3,000 ($1,500 MFS) · CF Forever"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Wash Sale: ±30 Days (61d) adds to New Basis"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Inherit (§1014): DOD FMV + Auto Long-Term"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "NIIT: 3.8% × min(NII, MAGI - $200k/$250k)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "§121 Home Exclusion: $250k Single / $500k MFJ (2 of 5 yrs)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Form 1040 Individual Tax Architecture: Gross Income, AGI, Deductions, Credits & Surtaxes",
+        "caption": "Visual roadmap from §61 Gross Income through Schedule 1 Adjustments, Standard/Itemized Deductions & §199A QBI, Refundable vs. Nonrefundable Credits, and Capital Gain/NIIT rules.",
+        "description": "Diagram tracing Form 1040 computation from Gross Income minus Schedule 1 above-the-line adjustments to AGI, minus the greater of Standard or Schedule A Itemized deductions and QBI, then applying credits, capital loss limits, and 3.8 percent NIIT.",
+        "orderedLabels": [
+          "Form 1040 Individual Tax Flow (SEE Part 1)",
+          "Income to Taxable Income Ladder",
+          "1. Gross Income (§61) minus Exclusions (§101–§121)",
+          "2. (-) Sch 1 Adjustments (50% SE, HSA, $2.5k Loan)",
+          "= Adjusted Gross Income (AGI)",
+          "3. (-) Max(Std Ded, Sch A: Med >7.5%, SALT $10k)",
+          "4. (-) §199A QBI Deduction (up to 20%)",
+          "MFS Rule: If one spouse itemizes, both must itemize",
+          "Credits, Capital Losses & Surtaxes",
+          "AOTC: $2,500/student (40% ref) · LLC: $2,000/return",
+          "Cap Loss Limit: $3,000 ($1,500 MFS) · CF Forever",
+          "Wash Sale: ±30 Days (61d) adds to New Basis",
+          "Inherit (§1014): DOD FMV + Auto Long-Term",
+          "NIIT: 3.8% × min(NII, MAGI - $200k/$250k)",
+          "§121 Home Exclusion: $250k Single / $500k MFJ (2 of 5 yrs)"
+        ],
+        "orderedText": "Title: Form 1040 Individual Tax Architecture: Gross Income, AGI, Deductions, Credits & Surtaxes\n\nCaption: Visual roadmap from §61 Gross Income through Schedule 1 Adjustments, Standard/Itemized Deductions & §199A QBI, Refundable vs. Nonrefundable Credits, and Capital Gain/NIIT rules.\n\nDescription: Diagram tracing Form 1040 computation from Gross Income minus Schedule 1 above-the-line adjustments to AGI, minus the greater of Standard or Schedule A Itemized deductions and QBI, then applying credits, capital loss limits, and 3.8 percent NIIT.\n\nDiagram labels in source reading order:\n1. Form 1040 Individual Tax Flow (SEE Part 1)\n2. Income to Taxable Income Ladder\n3. 1. Gross Income (§61) minus Exclusions (§101–§121)\n4. 2. (-) Sch 1 Adjustments (50% SE, HSA, $2.5k Loan)\n5. = Adjusted Gross Income (AGI)\n6. 3. (-) Max(Std Ded, Sch A: Med >7.5%, SALT $10k)\n7. 4. (-) §199A QBI Deduction (up to 20%)\n8. MFS Rule: If one spouse itemizes, both must itemize\n9. Credits, Capital Losses & Surtaxes\n10. AOTC: $2,500/student (40% ref) · LLC: $2,000/return\n11. Cap Loss Limit: $3,000 ($1,500 MFS) · CF Forever\n12. Wash Sale: ±30 Days (61d) adds to New Basis\n13. Inherit (§1014): DOD FMV + Auto Long-Term\n14. NIIT: 3.8% × min(NII, MAGI - $200k/$250k)\n15. §121 Home Exclusion: $250k Single / $500k MFJ (2 of 5 yrs)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "3481b40cb6883a26d095e2385a5732db7e457902c81da4c08e96591057796fff",
+        "legacyMetadata": "5e3e0937b6cc532c6592bb6b90875f922b430a7aaf6189d79460feacbad57248",
+        "nativeVector": "ee73e84719deda06b99dba151fc5c58dcdd7b757bd10751fe9f41b9399ca450b",
+        "orderedLabels": "2235a1a0cd9bf0a387d6f2144e43b7c571b000e4cbfebef6ec4b6f2b59230af2",
+        "completeTextAlternative": "470a92388eb370e4d15c67f0c3bf0e2ccbae08b2f3e97c6909065d9d8e28d397"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ea-diag-02-entity-basis-comparison",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ea-diag-02-entity-basis-comparison@ea-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/irs_ea_see_foundation_pilot_learning_library.json#diagrams/ea-diag-02-entity-basis-comparison",
+      "title": "Business Entity Comparison: Schedule C, Partnership (1065), S Corp (1120-S) & C Corp (1120)",
+      "caption": "Side-by-side matrix comparing owner compensation, entity debt basis, distribution rules, DRD/BIG tax, MACRS recovery periods, and §1031 like-kind exchange mechanics.",
+      "description": "Diagram comparing Sole Proprietorships, Partnerships, S Corporations, and C Corporations on debt basis, self-employment tax, corporate tax rate, DRD tiers, MACRS depreciation periods, and Section 1031 real property exchanges.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Business Entity Tax & Cost Recovery Matrix (SEE Part 2)"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Pass-Through Entities (Sch C / 1065 / 1120-S)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Sch C SE Tax: Net × 92.35% × 15.3% (50% Sch 1)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "1065 Ptr Basis: INCLUDES Entity Debt Share"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "1120-S Basis: Direct Loans ONLY (No Guarantees!)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "S Eligibility: <=100 Sh · 1 Class · Reasonable W-2"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "S BIG Tax: 21% within 5 yrs · Ptr §751 = Ordinary"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Order: (+) Income -> (-) Distributions -> (-) Losses"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "C Corps (1120), MACRS & §1031"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "C Corp: 21% Flat · §351 >=80% Control · 10% Charity"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "DRD: 50% (<20%) · 65% (20–79%) · 100% (>=80%)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "C Cap Loss: 3 Back / 5 Fwd (No $3k Ord Offset)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "MACRS: 5/7yr 200%DB · 27.5 Res / 39 Comm · §197 15yr"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#c2410c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "§1031: Real Property ONLY (45d ID / 180d Close)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "§179 capped at Biz Income · Bonus can create NOL"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Business Entity Tax & Cost Recovery Matrix (SEE Part 2)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Pass-Through Entities (Sch C / 1065 / 1120-S)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Sch C SE Tax: Net × 92.35% × 15.3% (50% Sch 1)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "1065 Ptr Basis: INCLUDES Entity Debt Share"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "1120-S Basis: Direct Loans ONLY (No Guarantees!)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "S Eligibility: <=100 Sh · 1 Class · Reasonable W-2"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "S BIG Tax: 21% within 5 yrs · Ptr §751 = Ordinary"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Order: (+) Income -> (-) Distributions -> (-) Losses"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "C Corps (1120), MACRS & §1031"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "C Corp: 21% Flat · §351 >=80% Control · 10% Charity"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "DRD: 50% (<20%) · 65% (20–79%) · 100% (>=80%)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "C Cap Loss: 3 Back / 5 Fwd (No $3k Ord Offset)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "MACRS: 5/7yr 200%DB · 27.5 Res / 39 Comm · §197 15yr"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "§1031: Real Property ONLY (45d ID / 180d Close)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "§179 capped at Biz Income · Bonus can create NOL"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Business Entity Comparison: Schedule C, Partnership (1065), S Corp (1120-S) & C Corp (1120)",
+        "caption": "Side-by-side matrix comparing owner compensation, entity debt basis, distribution rules, DRD/BIG tax, MACRS recovery periods, and §1031 like-kind exchange mechanics.",
+        "description": "Diagram comparing Sole Proprietorships, Partnerships, S Corporations, and C Corporations on debt basis, self-employment tax, corporate tax rate, DRD tiers, MACRS depreciation periods, and Section 1031 real property exchanges.",
+        "orderedLabels": [
+          "Business Entity Tax & Cost Recovery Matrix (SEE Part 2)",
+          "Pass-Through Entities (Sch C / 1065 / 1120-S)",
+          "Sch C SE Tax: Net × 92.35% × 15.3% (50% Sch 1)",
+          "1065 Ptr Basis: INCLUDES Entity Debt Share",
+          "1120-S Basis: Direct Loans ONLY (No Guarantees!)",
+          "S Eligibility: <=100 Sh · 1 Class · Reasonable W-2",
+          "S BIG Tax: 21% within 5 yrs · Ptr §751 = Ordinary",
+          "Order: (+) Income -> (-) Distributions -> (-) Losses",
+          "C Corps (1120), MACRS & §1031",
+          "C Corp: 21% Flat · §351 >=80% Control · 10% Charity",
+          "DRD: 50% (<20%) · 65% (20–79%) · 100% (>=80%)",
+          "C Cap Loss: 3 Back / 5 Fwd (No $3k Ord Offset)",
+          "MACRS: 5/7yr 200%DB · 27.5 Res / 39 Comm · §197 15yr",
+          "§1031: Real Property ONLY (45d ID / 180d Close)",
+          "§179 capped at Biz Income · Bonus can create NOL"
+        ],
+        "orderedText": "Title: Business Entity Comparison: Schedule C, Partnership (1065), S Corp (1120-S) & C Corp (1120)\n\nCaption: Side-by-side matrix comparing owner compensation, entity debt basis, distribution rules, DRD/BIG tax, MACRS recovery periods, and §1031 like-kind exchange mechanics.\n\nDescription: Diagram comparing Sole Proprietorships, Partnerships, S Corporations, and C Corporations on debt basis, self-employment tax, corporate tax rate, DRD tiers, MACRS depreciation periods, and Section 1031 real property exchanges.\n\nDiagram labels in source reading order:\n1. Business Entity Tax & Cost Recovery Matrix (SEE Part 2)\n2. Pass-Through Entities (Sch C / 1065 / 1120-S)\n3. Sch C SE Tax: Net × 92.35% × 15.3% (50% Sch 1)\n4. 1065 Ptr Basis: INCLUDES Entity Debt Share\n5. 1120-S Basis: Direct Loans ONLY (No Guarantees!)\n6. S Eligibility: <=100 Sh · 1 Class · Reasonable W-2\n7. S BIG Tax: 21% within 5 yrs · Ptr §751 = Ordinary\n8. Order: (+) Income -> (-) Distributions -> (-) Losses\n9. C Corps (1120), MACRS & §1031\n10. C Corp: 21% Flat · §351 >=80% Control · 10% Charity\n11. DRD: 50% (<20%) · 65% (20–79%) · 100% (>=80%)\n12. C Cap Loss: 3 Back / 5 Fwd (No $3k Ord Offset)\n13. MACRS: 5/7yr 200%DB · 27.5 Res / 39 Comm · §197 15yr\n14. §1031: Real Property ONLY (45d ID / 180d Close)\n15. §179 capped at Biz Income · Bonus can create NOL"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "acc438029dbab759a068ca4860780daedac520ff4f68f520cd22f5fb1aed42a9",
+        "legacyMetadata": "a77e5167ce01e1c1ac88d8b480715edbcef57b9f28b232658d3bc3bd4e70f245",
+        "nativeVector": "242712424cc819930d7a07a4dad8fe9c8bc36fa5116eafde7b60b8e4d2d48187",
+        "orderedLabels": "94a4f3e846fdebe4ff0a64ceebb020a7c4f64a06d8357ac9cfeec44b1745ce18",
+        "completeTextAlternative": "4fdbedc25f6beb7128ede9d102d1dc85af9e23ea28cb72a59c9cd6cbc0d8f2e2"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ea-diag-03-specialized-tax-controls",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ea-diag-03-specialized-tax-controls@ea-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/irs_ea_see_foundation_pilot_learning_library.json#diagrams/ea-diag-03-specialized-tax-controls",
+      "title": "Specialized Tax Regimes: 4-Tier Loss Gate, Retirement, Estates/Trusts, 990 & FBAR",
+      "caption": "Visual decision map summarizing the 4-tier pass-through loss hurdle, retirement early-penalty rules, Forms 706/709/1041 exemptions, Form 990/UBIT, TFRP §6672, and FBAR vs. FATCA.",
+      "description": "Diagram displaying the four-step loss limitation funnel, IRA versus 401k early withdrawal exceptions, Form 1041 estate and trust exemptions, Form 990 tiers, Section 6672 payroll trust fund penalty, and FBAR 10,000 dollar threshold.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Specialized Tax Controls (Loss Gate, Retirement, Trusts & FBAR)"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Loss Funnel & Retirement Rules"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#6d28d9",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "1. Basis -> 2. At-Risk (§465) -> 3. Passive (§469)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Rental $25k Cap: Phaseout $100k–$150k (50%)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "RE Pro: >50% Services AND >750 Hours/Year"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "SIMPLE <2yr Pen: 25% · RMD Age 73 (25%/10%)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "IRA-Only: $10k Home/College · 401k-Only: Age 55"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Indirect IRA Rollover: 60 Days · 1 per 12 Months"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfeff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#0e7490",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#155e75",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Estates, 501(c)(3), Payroll & FBAR"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Form 1041 Exempt: Estate $600 · Simple $300 · Complex $100"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Form 706: Due 9 Mo · Elect DSUE Portability"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "990 Series: 3 Missed Years = Auto Revocation"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "TFRP §6672: 100% Withheld Employee Trust Fund"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#0e7490",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "FBAR (FinCEN 114): >$10,000 Aggregate Any Time"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#155e75",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "FATCA Form 8938 attaches to 1040 ($50k/$75k Single)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Specialized Tax Controls (Loss Gate, Retirement, Trusts & FBAR)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Loss Funnel & Retirement Rules"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "1. Basis -> 2. At-Risk (§465) -> 3. Passive (§469)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Rental $25k Cap: Phaseout $100k–$150k (50%)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "RE Pro: >50% Services AND >750 Hours/Year"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "SIMPLE <2yr Pen: 25% · RMD Age 73 (25%/10%)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "IRA-Only: $10k Home/College · 401k-Only: Age 55"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Indirect IRA Rollover: 60 Days · 1 per 12 Months"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Estates, 501(c)(3), Payroll & FBAR"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Form 1041 Exempt: Estate $600 · Simple $300 · Complex $100"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Form 706: Due 9 Mo · Elect DSUE Portability"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "990 Series: 3 Missed Years = Auto Revocation"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "TFRP §6672: 100% Withheld Employee Trust Fund"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "FBAR (FinCEN 114): >$10,000 Aggregate Any Time"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "FATCA Form 8938 attaches to 1040 ($50k/$75k Single)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Specialized Tax Regimes: 4-Tier Loss Gate, Retirement, Estates/Trusts, 990 & FBAR",
+        "caption": "Visual decision map summarizing the 4-tier pass-through loss hurdle, retirement early-penalty rules, Forms 706/709/1041 exemptions, Form 990/UBIT, TFRP §6672, and FBAR vs. FATCA.",
+        "description": "Diagram displaying the four-step loss limitation funnel, IRA versus 401k early withdrawal exceptions, Form 1041 estate and trust exemptions, Form 990 tiers, Section 6672 payroll trust fund penalty, and FBAR 10,000 dollar threshold.",
+        "orderedLabels": [
+          "Specialized Tax Controls (Loss Gate, Retirement, Trusts & FBAR)",
+          "Loss Funnel & Retirement Rules",
+          "1. Basis -> 2. At-Risk (§465) -> 3. Passive (§469)",
+          "Rental $25k Cap: Phaseout $100k–$150k (50%)",
+          "RE Pro: >50% Services AND >750 Hours/Year",
+          "SIMPLE <2yr Pen: 25% · RMD Age 73 (25%/10%)",
+          "IRA-Only: $10k Home/College · 401k-Only: Age 55",
+          "Indirect IRA Rollover: 60 Days · 1 per 12 Months",
+          "Estates, 501(c)(3), Payroll & FBAR",
+          "Form 1041 Exempt: Estate $600 · Simple $300 · Complex $100",
+          "Form 706: Due 9 Mo · Elect DSUE Portability",
+          "990 Series: 3 Missed Years = Auto Revocation",
+          "TFRP §6672: 100% Withheld Employee Trust Fund",
+          "FBAR (FinCEN 114): >$10,000 Aggregate Any Time",
+          "FATCA Form 8938 attaches to 1040 ($50k/$75k Single)"
+        ],
+        "orderedText": "Title: Specialized Tax Regimes: 4-Tier Loss Gate, Retirement, Estates/Trusts, 990 & FBAR\n\nCaption: Visual decision map summarizing the 4-tier pass-through loss hurdle, retirement early-penalty rules, Forms 706/709/1041 exemptions, Form 990/UBIT, TFRP §6672, and FBAR vs. FATCA.\n\nDescription: Diagram displaying the four-step loss limitation funnel, IRA versus 401k early withdrawal exceptions, Form 1041 estate and trust exemptions, Form 990 tiers, Section 6672 payroll trust fund penalty, and FBAR 10,000 dollar threshold.\n\nDiagram labels in source reading order:\n1. Specialized Tax Controls (Loss Gate, Retirement, Trusts & FBAR)\n2. Loss Funnel & Retirement Rules\n3. 1. Basis -> 2. At-Risk (§465) -> 3. Passive (§469)\n4. Rental $25k Cap: Phaseout $100k–$150k (50%)\n5. RE Pro: >50% Services AND >750 Hours/Year\n6. SIMPLE <2yr Pen: 25% · RMD Age 73 (25%/10%)\n7. IRA-Only: $10k Home/College · 401k-Only: Age 55\n8. Indirect IRA Rollover: 60 Days · 1 per 12 Months\n9. Estates, 501(c)(3), Payroll & FBAR\n10. Form 1041 Exempt: Estate $600 · Simple $300 · Complex $100\n11. Form 706: Due 9 Mo · Elect DSUE Portability\n12. 990 Series: 3 Missed Years = Auto Revocation\n13. TFRP §6672: 100% Withheld Employee Trust Fund\n14. FBAR (FinCEN 114): >$10,000 Aggregate Any Time\n15. FATCA Form 8938 attaches to 1040 ($50k/$75k Single)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "ed51ee8d2d0c8280e5e2d5e19d95109c3d62aa13f963c9922313f836b2134827",
+        "legacyMetadata": "9e20b05a2c555356e92ec8b7fff33285fae63d74ca6706c711852c11bfe157fc",
+        "nativeVector": "b29571073ef62334d59c633bcbcd817e114e21bfe4776144273616d4e46d76d7",
+        "orderedLabels": "551c7dde8463c73eafb743e4dae5e7ce25cdf4edede33eb831917d3eee957f39",
+        "completeTextAlternative": "ba5d510bf82ec17d0ddd31455aab0824af6611fdd3b353f43d91497405fc9a59"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "ea-diag-04-circular230-audit-collections",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "ea-diag-04-circular230-audit-collections@ea-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/irs_ea_see_foundation_pilot_learning_library.json#diagrams/ea-diag-04-circular230-audit-collections",
+      "title": "Circular 230 Compliance, Audit-to-Tax-Court Timeline & Collections / Penalty Grid",
+      "caption": "End-to-end SEE Part 3 workflow linking Circular 230 ethics and CE cycles with Form 2848/8821, 30-day/90-day notices, ASED/CSED statutes, CDP hearings, OIC, and penalty rates.",
+      "description": "Diagram detailing Circular 230 72-hour CE rules, Form 2848 versus Form 8821 authorization, the audit to 30-day Appeals and 90-day Tax Court pipeline, 3/6/10 year statutes, 21-day bank levy hold, and civil tax penalty rates.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Circular 230, Audit Pipeline & Collections (SEE Part 3)"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Circular 230 & Authorizations"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "EA CE: 72h/3yr · >=16h/yr · >=2h Ethics/yr"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "§10.28: Return Client Records Despite Fee Dispute"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "§10.29 Conflict Waiver: Written <=30d (Keep 36m)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Form 8867: EITC, CTC/ODC, AOTC, HOH (Keep 3yr)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "2848 (Rep, +3 Future Yrs) vs 8821 (Info Only)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "§10.31: Never Endorse/Negotiate Client Refund Checks"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f0fdf4",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#15803d",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Audits, Statutes, Collections & Penalties"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "30-Day -> Appeals (<=$25k Small / >$25k Formal)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#15803d",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "90-Day (150 Foreign) -> Tax Court (Pre-Pay!)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "ASED: 3yr / 6yr (>25% Omit) · CSED: 10yr"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "CDP <=30d (Tax Ct) · Bank Levy 21d · IA <=$50k/72m"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "FTF 5%/m · FTP 0.5%/m · Acc 20% · Fraud 75%"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "FTA (3yr Clean): FTF/FTP/FTD Only (Not Accuracy)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Circular 230, Audit Pipeline & Collections (SEE Part 3)"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Circular 230 & Authorizations"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "EA CE: 72h/3yr · >=16h/yr · >=2h Ethics/yr"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "§10.28: Return Client Records Despite Fee Dispute"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "§10.29 Conflict Waiver: Written <=30d (Keep 36m)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Form 8867: EITC, CTC/ODC, AOTC, HOH (Keep 3yr)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "2848 (Rep, +3 Future Yrs) vs 8821 (Info Only)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "§10.31: Never Endorse/Negotiate Client Refund Checks"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Audits, Statutes, Collections & Penalties"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "30-Day -> Appeals (<=$25k Small / >$25k Formal)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "90-Day (150 Foreign) -> Tax Court (Pre-Pay!)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "ASED: 3yr / 6yr (>25% Omit) · CSED: 10yr"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "CDP <=30d (Tax Ct) · Bank Levy 21d · IA <=$50k/72m"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "FTF 5%/m · FTP 0.5%/m · Acc 20% · Fraud 75%"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "FTA (3yr Clean): FTF/FTP/FTD Only (Not Accuracy)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Circular 230 Compliance, Audit-to-Tax-Court Timeline & Collections / Penalty Grid",
+        "caption": "End-to-end SEE Part 3 workflow linking Circular 230 ethics and CE cycles with Form 2848/8821, 30-day/90-day notices, ASED/CSED statutes, CDP hearings, OIC, and penalty rates.",
+        "description": "Diagram detailing Circular 230 72-hour CE rules, Form 2848 versus Form 8821 authorization, the audit to 30-day Appeals and 90-day Tax Court pipeline, 3/6/10 year statutes, 21-day bank levy hold, and civil tax penalty rates.",
+        "orderedLabels": [
+          "Circular 230, Audit Pipeline & Collections (SEE Part 3)",
+          "Circular 230 & Authorizations",
+          "EA CE: 72h/3yr · >=16h/yr · >=2h Ethics/yr",
+          "§10.28: Return Client Records Despite Fee Dispute",
+          "§10.29 Conflict Waiver: Written <=30d (Keep 36m)",
+          "Form 8867: EITC, CTC/ODC, AOTC, HOH (Keep 3yr)",
+          "2848 (Rep, +3 Future Yrs) vs 8821 (Info Only)",
+          "§10.31: Never Endorse/Negotiate Client Refund Checks",
+          "Audits, Statutes, Collections & Penalties",
+          "30-Day -> Appeals (<=$25k Small / >$25k Formal)",
+          "90-Day (150 Foreign) -> Tax Court (Pre-Pay!)",
+          "ASED: 3yr / 6yr (>25% Omit) · CSED: 10yr",
+          "CDP <=30d (Tax Ct) · Bank Levy 21d · IA <=$50k/72m",
+          "FTF 5%/m · FTP 0.5%/m · Acc 20% · Fraud 75%",
+          "FTA (3yr Clean): FTF/FTP/FTD Only (Not Accuracy)"
+        ],
+        "orderedText": "Title: Circular 230 Compliance, Audit-to-Tax-Court Timeline & Collections / Penalty Grid\n\nCaption: End-to-end SEE Part 3 workflow linking Circular 230 ethics and CE cycles with Form 2848/8821, 30-day/90-day notices, ASED/CSED statutes, CDP hearings, OIC, and penalty rates.\n\nDescription: Diagram detailing Circular 230 72-hour CE rules, Form 2848 versus Form 8821 authorization, the audit to 30-day Appeals and 90-day Tax Court pipeline, 3/6/10 year statutes, 21-day bank levy hold, and civil tax penalty rates.\n\nDiagram labels in source reading order:\n1. Circular 230, Audit Pipeline & Collections (SEE Part 3)\n2. Circular 230 & Authorizations\n3. EA CE: 72h/3yr · >=16h/yr · >=2h Ethics/yr\n4. §10.28: Return Client Records Despite Fee Dispute\n5. §10.29 Conflict Waiver: Written <=30d (Keep 36m)\n6. Form 8867: EITC, CTC/ODC, AOTC, HOH (Keep 3yr)\n7. 2848 (Rep, +3 Future Yrs) vs 8821 (Info Only)\n8. §10.31: Never Endorse/Negotiate Client Refund Checks\n9. Audits, Statutes, Collections & Penalties\n10. 30-Day -> Appeals (<=$25k Small / >$25k Formal)\n11. 90-Day (150 Foreign) -> Tax Court (Pre-Pay!)\n12. ASED: 3yr / 6yr (>25% Omit) · CSED: 10yr\n13. CDP <=30d (Tax Ct) · Bank Levy 21d · IA <=$50k/72m\n14. FTF 5%/m · FTP 0.5%/m · Acc 20% · Fraud 75%\n15. FTA (3yr Clean): FTF/FTP/FTD Only (Not Accuracy)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "50fe800f70716c20351694efa0fac91b5438034841a40ef94390614c4d3a6902",
+        "legacyMetadata": "e1989f79a09c8410a4575847c01d9bb2b2405bd29bc429ec8c29ad73e655757d",
+        "nativeVector": "db000f247b49d92de145d2d138b9050f80bc12f792f8485e50718b57331a85b3",
+        "orderedLabels": "23d8764c50c8a3469742268fdd2828dadd6ae5096f50f56bb38d0d7ab6632795",
+        "completeTextAlternative": "faef3862b659e8402d6f7e75b6180218b34e6c683ea81adcf1829237c1b0adfd"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

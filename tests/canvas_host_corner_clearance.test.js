@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 // Gemini Canvas draws its own "Ask Gemini" pill over the bottom-right corner of
 // the app (about 142 x 62 px, 22 px from the edge, measured from a screenshot).
@@ -22,7 +23,7 @@ describe('Canvas bottom-right corner clearance', () => {
   });
 
   it('lifts the Reading tools stack (desktop, phone and the phone bottom sheet)', () => {
-    for (const file of ['view_fab_stack_source.jsx', 'view_fab_stack_module.js', 'desktop/web-app/public/view_fab_stack_module.js', 'desktop/app-build/view_fab_stack_module.js', 'desktop/web-app/build/view_fab_stack_module.js']) {
+    for (const file of presentCopies(['view_fab_stack_source.jsx', 'view_fab_stack_module.js', 'desktop/web-app/public/view_fab_stack_module.js', 'desktop/app-build/view_fab_stack_module.js', 'desktop/web-app/build/view_fab_stack_module.js'])) {
       const text = read(file);
       expect(text.split(VAR).length - 1, file).toBe(3);
       expect(text, file).toContain(`max(calc(32px + env(safe-area-inset-bottom, 0px)), var(--alloflow-fab-footer-clearance, 0px), ${VAR})`);
@@ -39,7 +40,7 @@ describe('Canvas bottom-right corner clearance', () => {
   });
 
   it('lifts the AI Guide chat box, collapsed and open', () => {
-    for (const file of ['view_misc_modals_source.jsx', 'view_misc_modals_module.js', 'desktop/web-app/public/view_misc_modals_module.js', 'desktop/app-build/view_misc_modals_module.js', 'desktop/web-app/build/view_misc_modals_module.js']) {
+    for (const file of presentCopies(['view_misc_modals_source.jsx', 'view_misc_modals_module.js', 'desktop/web-app/public/view_misc_modals_module.js', 'desktop/app-build/view_misc_modals_module.js', 'desktop/web-app/build/view_misc_modals_module.js'])) {
       const text = read(file);
       expect(text.split(VAR).length - 1, file).toBe(2);
       // The old fixed offset must not creep back in beside the style.

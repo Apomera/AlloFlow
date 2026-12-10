@@ -386,7 +386,7 @@ describe('Component 3: Multi-category broad-range randomized word selection', ()
     // Check title length <= 80 & stigma-free for 2 patterns and 3+ patterns.
     page.$('next-2').click();
     const title3 = page.$('f-title').value;
-    expect(title3).toBe('Word Sounds: mixed patterns (3), version A');
+    expect(title3).toBe('Phonics practice: mixed patterns (3), version A'); // 2026-12-09: plain wording (owner)
     expect(title3.length).toBeLessThanOrEqual(80);
     expect(title3).not.toMatch(GRADE_WORDS);
 
@@ -395,7 +395,7 @@ describe('Component 3: Multi-category broad-range randomized word selection', ()
     await wait(60);
     page.$('next-2').click();
     const title2 = page.$('f-title').value;
-    expect(title2).toBe('Word Sounds: CVC and CCVC words, version A');
+    expect(title2).toBe('Phonics practice: CVC and CCVC words, version A'); // 2026-12-09: plain wording (owner)
     expect(title2.length).toBeLessThanOrEqual(80);
     expect(title2).not.toMatch(GRADE_WORDS);
 
@@ -418,7 +418,7 @@ describe('Component 3: Multi-category broad-range randomized word selection', ()
     // Check multi-level title & localStorage payload (including words & title for packets-present-export.js).
     page.$('next-2').click();
     const titleLevels = page.$('f-title').value;
-    expect(titleLevels).toBe('Word Sounds: mixed levels, version A');
+    expect(titleLevels).toBe('Phonics practice: mixed levels, version A'); // 2026-12-09: plain wording (owner)
     expect(titleLevels.length).toBeLessThanOrEqual(80);
     expect(titleLevels).not.toMatch(GRADE_WORDS);
 

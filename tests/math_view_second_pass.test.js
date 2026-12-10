@@ -1123,7 +1123,9 @@ describe('MathView second-pass source contracts', () => {
   });
 
   it('threads the canonical resource ID through editing contracts', () => {
-    expect(source).toContain('var suppliedMathResourceId = _mathScalarText(props.mathResourceId).trim().slice(0, 1000)');
+    // 4486e116ec: the supplied ID is read raw, then refused if it names an Object.prototype key.
+    expect(source).toContain('var rawSuppliedMathResourceId = _mathScalarText(props.mathResourceId).trim().slice(0, 1000)');
+    expect(source).toContain("var suppliedMathResourceId = rawSuppliedMathResourceId && !Object.prototype.hasOwnProperty.call(Object.prototype, rawSuppliedMathResourceId) && rawSuppliedMathResourceId !== '__proto__'");
     expect(source).toContain('var mathResourceId = suppliedMathResourceId || (');
     expect(source).toContain('toggleMathEdit(pIdx, problem.__viewKey, mathResourceId)');
     expect(source).toContain('isMathEditing(pIdx, problem.__viewKey, mathResourceId)');

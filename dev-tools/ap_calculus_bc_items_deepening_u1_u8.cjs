@@ -554,11 +554,11 @@ const CALC_BC_ITEMS_DEEPENING_U1_U8 = [
     difficulty: 'moderate',
     cognitiveProcess: 'apply',
     prompt: 'Apply the Candidates Test to `h(x) = x^3 - 3x^2 - 9x + 5` on `[-2, 4]` to find its absolute maximum and absolute minimum values.',
-    answer: 'Absolute maximum `10` (at `x = -1`) and absolute minimum `-22` (at `x = 3`).',
+    answer: 'Absolute maximum `10` (at `x = -1`) and absolute minimum `-22`.',
     distractors: [
-      'Absolute maximum `10` (at `x = -1`) and absolute minimum `-15` (at `x = 4`).',
-      'Absolute maximum `3` (at `x = -2`) and absolute minimum `-22` (at `x = 3`).',
-      'Absolute maximum `5` (at `x = 0`) and absolute minimum `-22` (at `x = 3`).',
+      'Absolute maximum `10` (at `x = -1`) and absolute minimum `-15`.',
+      'Absolute maximum `3` (at `x = -2`) and absolute minimum `-22`.',
+      'Absolute maximum `5` (at `x = 0`) and absolute minimum `-22`.',
     ],
     rationale: 'Setting `h-prime(x) = 3x^2 - 6x - 9 = 3(x - 3)(x + 1) = 0` yields interior critical points `x = -1` and `x = 3`. Evaluating all four candidates gives `h(-2) = 3`, `h(-1) = 10`, `h(3) = -22`, and `h(4) = -15`, proving global max `10` and global min `-22`.',
     wrongReasons: [

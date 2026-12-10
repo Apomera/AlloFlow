@@ -768,7 +768,9 @@ describe('Pets restored-state guards', () => {
     expect(viewer).toMatch(/function invalidate\(\) \{[\s\S]*?S\.dirty = true;[\s\S]*?requestFrame\(\);/);
     expect(viewer).toMatch(/function ensureFrame\(\) \{[\s\S]*?if \(!S \|\| S\.raf\) return;[\s\S]*?requestAnimationFrame\(frame\)/);
     expect(viewer).toMatch(/function frame\(ts\) \{[\s\S]*?S\.raf = 0;/);
-    expect(viewer).toContain('if (fwd || strafe || turn || scentAnimating) ensureFrame();');
+    // 1f75aef80a: shader ambience (off under reduced motion / forced colors) also keeps frames running.
+    expect(viewer).toContain('if (fwd || strafe || turn || scentAnimating || ambientAnimating) ensureFrame();');
+    expect(viewer).toContain('if (!S.dirty && !scentAnimating && !ambientAnimating) return;');
     expect(viewer).toMatch(/setKey: function \(name, down\) \{[\s\S]*?invalidate\(\);/);
     expect(viewer).not.toMatch(/function frame\(ts\) \{\s*if \(!S\) return;\s*S\.raf = window\.requestAnimationFrame\(frame\)/);
     const keyboard = between(PETS, '// Keyboard walk.', '// ESC dismisses the Household Hazard Sleuth inline game');

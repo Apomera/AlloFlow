@@ -66,7 +66,12 @@ describe('fatal error boundary', () => {
     expect(wipeCode, 'the wipe function clears local storage').toContain('localStorage.clear()');
     expect(clearIdx, 'clear-data path missing entirely').toBeGreaterThan(-1);
     expect(downloadIdx, 'download must come before the destructive option').toBeLessThan(clearIdx);
-    expect(boundary).toMatch(/window\.confirm\(/);
+    // fec534c0da replaced window.confirm with an in-page confirmation step (Educator Access Code):
+    // the first click only opens the step; the wipe runs from the confirmed branch after it.
+    const askIdx = boundary.indexOf("self.setState({ confirmingWipe: true, wipeCodeInput: '', wipeCodeError: '' })");
+    expect(askIdx).toBeGreaterThan(-1);
+    expect(boundary).toContain('!this.state.confirmingWipe');
+    expect(boundary.indexOf('_alloWipeCachedDeviceData()', askIdx)).toBeGreaterThan(askIdx);
     // And it must live behind a disclosure rather than sitting as a bare button.
     expect(boundary).toMatch(/<?details|createElement\("details"/);
   });

@@ -95,7 +95,9 @@ describe('EPPP distractor-quality repair wave 11', () => {
     const catalog = JSON.parse(catalogText);
     for (const id of ids) for (const source of byId.get(id).sourceDetails) {
       const entry = catalog[source.url];
-      expect(entry).toMatchObject({ metadataSource: 'pack-authored' });
+      // 4486e116ec added the Evans & Stanovich DOI to the curated registry
+      // (dev-tools/eppp_reference_sources.cjs), which outranks pack-authored metadata.
+      expect(entry).toMatchObject({ metadataSource: source.url === 'https://doi.org/10.1177/1745691612460685' ? 'explicit-override' : 'pack-authored' });
       for (const [field, minimum] of Object.entries({ title: 20, organization: 5, summary: 80, credibility: 100 })) {
         expect(String(source[field] || '').length).toBeGreaterThanOrEqual(minimum);
         expect(String(entry[field] || '').length).toBeGreaterThanOrEqual(minimum);

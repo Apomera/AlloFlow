@@ -151,13 +151,15 @@ describe('delivery follow-up accuracy', () => {
   });
 
   it('reports a missing adapted validator as unknown without an invented zero count', () => {
-    const [adapted] = pair(), validator = api.validateAdaptedReadingSupports;
-    delete api.validateAdaptedReadingSupports;
+    // 6f07776b4d froze the module API, so the validator is withdrawn by swapping in a copy without it.
+    const [adapted] = pair(), withoutValidator = { ...api };
+    delete withoutValidator.validateAdaptedReadingSupports;
+    window.AlloModules.InstructionalContext = withoutValidator;
     try {
       const state = describeDelivery([adapted], adapted.id).readings[0].capabilities.adaptedSupports;
       expect(state).toEqual({ inclusion: 'unknown', availability: 'unverified', reason: 'validator-unavailable' });
       expect(state.activeCount).toBeUndefined();
-    } finally { api.validateAdaptedReadingSupports = validator; }
+    } finally { window.AlloModules.InstructionalContext = api; }
   });
 
   it('keeps whole-pack advertised counts separate from verified contents and disables subset conversion', () => {
@@ -186,12 +188,13 @@ describe('received capability consistency', () => {
   it('keeps picture coverage unknown when adapted supports cannot be validated', () => {
     const [adapted] = pair();
     adapted.adaptedReadingSupports.annotations[0].image = { src: png, alt: 'A support picture' };
-    const validator = api.validateAdaptedReadingSupports;
-    delete api.validateAdaptedReadingSupports;
+    const withoutValidator = { ...api };
+    delete withoutValidator.validateAdaptedReadingSupports;
+    window.AlloModules.InstructionalContext = withoutValidator;
     try {
       const pictures = describeDelivery([adapted], adapted.id).readings[0].capabilities.pictures;
       expect(pictures).toMatchObject({ inclusion: 'unknown', availability: 'unverified', reason: 'validator-unavailable' });
-    } finally { api.validateAdaptedReadingSupports = validator; }
+    } finally { window.AlloModules.InstructionalContext = api; }
   });
 
   it.each(['{"broken":', '{"not":"text"}', 'null', '42'])('does not describe malformed explicit text envelopes as ready: %s', data => {

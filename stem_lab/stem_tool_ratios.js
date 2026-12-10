@@ -6289,6 +6289,7 @@
         var info = missionInfo(missionTab);
         var doneCount = Object.keys(missionsDone).length;
         var grade6Hidden = band === 'g45' && !teacher.lockMission && missionOrder.indexOf('mixture') < 0;
+        var moreHelpOpen = d.missionsMoreHelp === true;
         return h('section', { id: 'ratio-missions-section', className: 'rounded-2xl p-4 sm:p-5 space-y-4', 'aria-labelledby': 'ratio-missions-heading', 'data-ratio-missions': true, style: { background: panel, border: '2px solid ' + border, scrollMarginTop: 12 } },
           h('div', { className: 'flex flex-wrap items-baseline justify-between gap-2' },
             h('h2', { id: 'ratio-missions-heading', tabIndex: -1, className: 'font-black' }, t('stem.ratios.ms_heading', 'Missions')),
@@ -6315,8 +6316,16 @@
               announce(t('stem.ratios.ms_grade6_opened', 'The Grade 6 Mixtures mission is open.'));
               focusLater('ratio-mission-tab-mixture');
             }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: buttonStyle }, t('stem.ratios.ms_grade6_show', 'Try the Grade 6 mission'))),
-          renderWeightedMixtureLab(),
-          renderOfflineCoach('missions'));
+          // The mixing forecast and offline coach wait behind one button, so the
+          // missions panel stays at 12 tab stops or fewer.
+          h('button', { type: 'button', 'data-ratio-more-help': true, 'aria-expanded': moreHelpOpen ? 'true' : 'false',
+            'aria-controls': moreHelpOpen ? 'ratio-missions-more-help' : undefined,
+            onClick: function() { update({ missionsMoreHelp: !moreHelpOpen }); },
+            className: 'rounded-lg px-3 py-2 text-xs font-bold', style: buttonStyle },
+            (moreHelpOpen ? '▴ ' : '▾ ') + t('stem.ratios.ms_more_help', 'More help: mixing forecast and offline coach')),
+          moreHelpOpen && h('div', { id: 'ratio-missions-more-help', className: 'space-y-4', 'data-ratio-missions-more-help': true },
+            renderWeightedMixtureLab(),
+            renderOfflineCoach('missions')));
       }
 
       // ── Wave 43 Non-Default Deep Interactive Pedagogy: Scaling Lab, Weighted Mixture Lab & Offline Coach ──

@@ -341,7 +341,7 @@ const APPLIED_CHALLENGE_VALIDATION_METHODS = Object.freeze({
     { id: 'feasibility-ethics', label: 'Feasibility or ethics review' },
   ]),
   design: Object.freeze([
-    { id: 'prototype', label: 'Prototype or model check' },
+    { id: 'prototype', key: 'prototype_build', label: 'Prototype or model check' },
     { id: 'user-edge-case', label: 'User or edge-case test' },
     { id: 'constraint-test', label: 'Constraint test' },
     { id: 'failure-mode', label: 'Failure-mode check' },
@@ -1698,7 +1698,7 @@ function appliedChallengeExportModel(value, options) {
       sourceLabel: appliedChallengeLookupLabel(APPLIED_CHALLENGE_VALIDATION_SOURCES, 'validation_source', cycle.source, t),
       dispositionLabel: cycle.source === 'ai' ? appliedChallengeLookupLabel(APPLIED_CHALLENGE_VALIDATION_DISPOSITIONS, 'validation_disposition', cycle.disposition, t) : '',
       plan: Object.assign({}, cycle.plan, {
-        methodLabel: _apsT(t, 'applied_challenge.validation_method.' + method.id, method.label),
+        methodLabel: _apsT(t, 'applied_challenge.validation_method.' + (method.key || method.id), method.label),
         evidenceModeLabel: appliedChallengeLookupLabel(APPLIED_CHALLENGE_EVIDENCE_MODES, 'evidence_mode', cycle.plan.evidenceMode, t),
       }),
       observation: Object.assign({}, cycle.observation, {
@@ -3053,7 +3053,7 @@ function AppliedChallengeView(props) {
             <div className='grid gap-3 md:grid-cols-2'>
               <label className='block text-xs font-black text-slate-700'>{tx('applied_challenge.cycle.method', 'Check method')}
                 <select aria-label={_apsFill(tx('applied_challenge.aria.cycle_method', 'Check {n} method'), { n: cycleNumber })} value={cycle.plan.methodId} onChange={(event) => updateValidationCyclePart(cycle.id, 'plan', { methodId: event.target.value })} className='mt-1 min-h-11 w-full rounded-xl border border-sky-300 bg-white px-3 py-2 text-sm font-medium text-slate-900'>
-                  {APPLIED_CHALLENGE_VALIDATION_METHODS[cycle.family].map((method) => <option key={method.id} value={method.id}>{_apsT(t, 'applied_challenge.validation_method.' + method.id, method.label)}</option>)}
+                  {APPLIED_CHALLENGE_VALIDATION_METHODS[cycle.family].map((method) => <option key={method.id} value={method.id}>{_apsT(t, 'applied_challenge.validation_method.' + (method.key || method.id), method.label)}</option>)}
                 </select>
               </label>
               <label className='block text-xs font-black text-slate-700'>{tx('applied_challenge.cycle.evidence_form', 'Evidence form')}

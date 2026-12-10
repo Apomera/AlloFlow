@@ -104,6 +104,15 @@ const REVIEWED = [
   // the same own-name arrangement as PICKER_OWN_NAMES. The key is not yet in
   // ui_strings.js or any pack, so it is English everywhere until registered.
   'stem_lab_module -> stem.wave',
+  // Reviewed 2026-12-09 (fec534c0da): perception_gallery.js / perception_walk.js are
+  // loaded by stem_tool_perception.js and water_worlds_view.js by stem_tool_watercycle.js,
+  // so these are the owning tool's own keys, same referent by construction. optics ->
+  // stem.perception.open_lab labels a link INTO Perception Lab (own-name arrangement);
+  // the key is in no pack yet, so it is English everywhere until registered.
+  'optics -> stem.perception',
+  'perception_gallery -> stem.perception',
+  'perception_walk -> stem.perception',
+  'water_worlds_view -> stem.watercycle',
   ...PICKER_OWN_NAMES.map((space) => `stem_lab_module -> ${space}`),
 ].sort();
 

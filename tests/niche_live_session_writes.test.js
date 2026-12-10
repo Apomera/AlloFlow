@@ -75,8 +75,11 @@ describe('firestore.rules cover the niche student writes', () => {
     expect(rules).toContain('quizReceiptOnlySelf()');
     expect(rules).toContain("quizNestedOnlySelf('teams')");
     const uiModals = readFileSync(resolve(process.cwd(), 'ui_modals_source.jsx'), 'utf8');
-    expect(uiModals).toContain('quizState.responseReceipts.${user.uid}');
+    // 4486e116ec: the uid is sanitised first (safeUserUid) before it becomes a field path.
+    expect(uiModals).toContain('const safeUserUid = _uimSafeUid(user?.uid);');
+    expect(uiModals).toContain('quizState.responseReceipts.${safeUserUid}');
     expect(uiModals).not.toContain('quizState.responses.${user.uid}');
-    expect(uiModals).toContain('quizState.teams.${user.uid}');
+    expect(uiModals).not.toContain('quizState.responses.${safeUserUid}');
+    expect(uiModals).toContain('quizState.teams.${safeUserUid}');
   });
 });

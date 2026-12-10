@@ -985,6 +985,18 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
     return [itemTitle, itemMeta, itemType, getResourceTypeLabel(itemType)]
       .join(' ').toLocaleLowerCase().includes(normalizedResourceSearch);
   });
+  // New resources join the end of a long list, so the latest audit also gets a fixed place at
+  // the top, whatever unit or filter is showing.
+  const latestAudit = isTeacherMode && !isIndependentMode && !isParentMode
+    ? safeHistory.filter(item => item && getSafeArtifactField(item, 'type') === 'alignment-report').reduce((latest, item) => {
+      const time = value => getSafeRowDate(getSafeArtifactField(value, 'timestamp'))?.getTime() || 0;
+      return !latest || time(item) >= time(latest) ? item : latest;
+    }, null) : null;
+  const latestAuditOverall = getSafeArtifactField(getSafeArtifactField(getSafeArtifactField(latestAudit, 'data'), 'comprehensive'), 'overall');
+  const latestAuditFinal = getSafeArtifactField(latestAuditOverall, 'score');
+  const latestAuditProvisional = getSafeArtifactField(latestAuditOverall, 'provisionalScore');
+  const latestAuditScore = Number.isFinite(latestAuditFinal) ? latestAuditFinal + '/100'
+    : Number.isFinite(latestAuditProvisional) ? latestAuditProvisional + '/100*' : '';
   const legacyRowIdentityRef = React.useRef({ ids: new WeakMap(), sequence: 0 });
   const getPersistedArtifactInstanceId = (item) => {
     try {
@@ -1849,6 +1861,24 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                     );
                 })()}
 
+                {latestAudit && !isSyncMode && (() => {
+                    const auditTitle = getSafeRowText(getSafeArtifactField(latestAudit, 'title'), getResourceTypeLabel('alignment-report'), 240);
+                    const auditDate = getSafeRowDate(getSafeArtifactField(latestAudit, 'timestamp'));
+                    const auditMeta = [auditDate ? formatHistoryDate(auditDate) : '', latestAuditScore].filter(Boolean).join(' · ');
+                    const auditIsOpen = !!generatedContent && getSafePublicArtifactId(generatedContent) === getSafePublicArtifactId(latestAudit);
+                    return (
+                            <button type="button" data-history-latest-audit aria-current={auditIsOpen ? 'true' : undefined}
+                                onClick={() => { if (!auditIsOpen) handleRestoreView(latestAudit); }}
+                                className="mb-3 flex min-h-11 w-full items-center gap-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-start hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                                <span className="shrink-0 text-indigo-700" aria-hidden="true">{getIconForType('alignment-report')}</span>
+                                <span className="min-w-0 flex-1">
+                                    <span className="block break-words text-sm font-bold text-slate-900">{auditTitle}</span>
+                                    {auditMeta && <span className="block text-xs text-slate-700">{auditMeta}</span>}
+                                </span>
+                                <span className="shrink-0 text-xs font-bold text-indigo-700">{auditIsOpen ? (t('launch_pad.current_language') || 'Current') : (t('common.open') || 'Open')}</span>
+                            </button>
+                    );
+                })()}
                 <div
                     className="space-y-3 overflow-y-auto overflow-x-hidden pr-1 custom-scrollbar flex-grow pb-10"
                     role={filteredHistory.length > 0 ? 'list' : undefined}

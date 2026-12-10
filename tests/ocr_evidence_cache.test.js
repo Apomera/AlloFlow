@@ -3,13 +3,16 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const source = readFileSync(resolve(process.cwd(), 'doc_pipeline_source.jsx'), 'utf8');
+// _readOcrEvidence parses with the module's top-level reviver (07ab565373); slice the real line in.
+const reviverLine = (source.match(/^const _dpSafeJsonReviver = [^\r\n]+/m) || [])[0];
+if (!reviverLine) throw new Error('Missing source anchor: _dpSafeJsonReviver');
 
 const makeCache = () => {
   const start = source.indexOf("  const _OCR_EVIDENCE_VERSION = '");
   const end = source.indexOf('  const _auditCacheKey = async', start);
   if (start < 0 || end < 0) throw new Error('OCR evidence cache helpers not found');
   const fakeWindow = {};
-  return new Function('window', source.slice(start, end) + [
+  return new Function('window', reviverLine + '\n' + source.slice(start, end) + [
     'return {',
     '  identity: _ocrEvidenceIdentity,',
     '  key: _ocrEvidenceKey,',

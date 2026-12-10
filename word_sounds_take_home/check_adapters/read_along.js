@@ -1546,7 +1546,6 @@ module.exports = {
             fb.textContent = ok ? (L.read_along_checks_right || 'Nice work!') : (L.read_along_checks_retry || 'Try another choice.');
             fb.setAttribute('data-ok', ok ? '1' : '0');
             var computedHl = ok ? (stepsSeen.length ? (COMP_LEVELS[stepsSeen[stepsSeen.length - 1]] || 0) : 0) : 5;
-            if (ok && useLadder && stepsSeen.length === 0) fb.textContent = 'Right with no help! ' + (L.read_along_checks_right || 'Nice work!');
             return { ok: ok, hl: computedHl };
           };
           q.choices.forEach(function (ch, ci) {

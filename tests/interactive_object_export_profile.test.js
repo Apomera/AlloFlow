@@ -63,6 +63,12 @@ describe('interactive object export profile', () => {
         title: 'Adventure Ghost',
         data: { scenes: [] },
       },
+      {
+        type: 'adventure',
+        id: 'adv2',
+        title: 'Adventure Played',
+        data: { snapshot: { level: 2, history: [{ type: 'scene', text: 'At the crater.' }, { type: 'choice', text: 'Measure the gas' }] } },
+      },
     ];
 
     const html = pipeline.generateFullPackHTML(historyItems, 'Volcanoes', false, {}, {});
@@ -72,14 +78,20 @@ describe('interactive object export profile', () => {
 
     const manifest = JSON.parse(script.textContent);
     expect(manifest.kind).toBe('alloflow.interactive-object-profile');
-    expect(manifest.summary.total).toBe(3);
-    expect(manifest.summary.htmlReady).toBe(2);
+    expect(manifest.summary.total).toBe(4);
+    // 2026-12-09: adventure exports a static HTML portfolio (registry canExportHtml: true).
+    expect(manifest.summary.htmlReady).toBe(4);
     expect(manifest.summary.interactiveReady).toBe(1);
     expect(manifest.resources.find((r) => r.id === 'q1').qti).toBe(true);
 
     const adventure = manifest.resources.find((r) => r.id === 'adv1');
-    expect(adventure.canExportHtml).toBe(false);
+    expect(adventure.canExportHtml).toBe(true);
+    // An adventure with nothing recorded stays out of the pack and its navigation.
     expect(adventure.renderedInStudentHtml).toBe(false);
+    const played = manifest.resources.find((r) => r.id === 'adv2');
+    expect(played.renderedInStudentHtml).toBe(true);
+    expect(html).toContain('data-alloflow-resource-id="adv2"');
+    expect(html).toContain('Measure the gas');
     expect(html).not.toContain('href="#adv1"');
     expect(html).not.toContain('data-alloflow-resource-id="adv1"');
   });
@@ -91,7 +103,8 @@ describe('interactive object export profile', () => {
     expect(exportModule).toContain('lom:description');
     expect(exportModule).toContain('_safeXmlIdentifier');
     expect(exportModule).toContain('_escapeExportText(title)');
-    expect(exportModule).toContain("reason: 'render-error'");
-    expect(exportModule).toContain("const idSeed = `${item && item.id ? item.id : 'item'}-${entry.originalIndex}-${idx}`");
+    // The module is compiled from export_source.jsx without spaces (2e635a6fcd).
+    expect(exportModule).toContain("reason:'render-error'");
+    expect(exportModule).toContain("const idSeed=`${item&&item.id?item.id:'item'}-${entry.originalIndex}-${idx}`");
   });
 });

@@ -201,7 +201,7 @@ describe('Packets Dynamic Teaching Moment (Nov 29 Patch 0009 + Dec 6 Ranks 1, 2,
     d.querySelector('[data-teach-next="say"]').click();
     expect(panel.getAttribute('data-teach-beat')).toBe('say');
     expect(d.querySelector('[data-teach-dot="say"]').getAttribute('aria-current')).toBe('step');
-    expect(d.querySelector('[data-teach-say-note]').textContent).toContain('Nothing here is scored');
+    expect(d.querySelector('[data-teach-say-note]').textContent).toContain('Say the sound along with the voice.');
 
     // Beat 3: Your turn
     d.querySelector('[data-teach-next="turn"]').click();
@@ -354,7 +354,7 @@ describe('Packets Dynamic Teaching Moment (Nov 29 Patch 0009 + Dec 6 Ranks 1, 2,
   it('uses non-overselling wording in packets-make.html and keeps EL sound lens guardrail beside L1 comparisons', () => {
     const makeHtml = readFileSync('packets-make.html', 'utf8');
     // 2026-12-07 (Packets DI flow): one name, "Dynamic practice", with a sub-line that says what the file does.
-    expect(makeHtml).toContain('<span>Dynamic practice <span class="radio-sub">No help at first. On a miss the file gives help one step at a time, teaches the missed sound, then checks it with new words. Not a standardized test.</span></span>');
+    expect(makeHtml).toContain('<span>Dynamic check <span class="radio-sub">Teaches, then sees what stuck. No help at first. On a miss the file gives help one step at a time, teaches the missed sound, then checks it with new words. Not a standardized test.</span></span>'); // 2026-12-09: Dynamic check name (owner)
     expect(makeHtml).not.toContain('teaching check');
     expect(makeHtml).not.toMatch(/dynamic assessment/i);
     expect(makeHtml).toContain('Not a standardized test.');
@@ -420,7 +420,7 @@ describe('Packets Dynamic Teaching Moment (Nov 29 Patch 0009 + Dec 6 Ranks 1, 2,
     expect(seq.l1Bridge && seq.l1Bridge.note).toContain('Spanish');
   });
 
-  it('runs Rank 4 Test, teach, retest (sandwich) end-to-end with unseen parallel posttest and Pretest -> Posttest results summary', async () => {
+  it('runs Rank 4 Try, teach, try again (sandwich) end-to-end with unseen parallel posttest and Pretest -> Posttest results summary', async () => {
     const built = await builder.buildPacket({
       words: ['ship', 'sun'],
       activities: ['isolation'],
@@ -540,7 +540,7 @@ describe('Packets Dynamic Teaching Moment (Nov 29 Patch 0009 + Dec 6 Ranks 1, 2,
     expect(txt).toContain('A Direct Instruction script: I do, we do, you do.');
     expect(txt).toContain('FIX A MISS RIGHT AWAY');
     expect(txt).toContain('After every fix, go back two words and ask them again.');
-    expect(txt).toContain('What the file does (Dynamic practice: Help as they go)');
+    expect(txt).toContain('What the file does (Dynamic check: Help as they go)'); // 2026-12-09: Dynamic check name (owner)
     const html = printCards.buildDirectInstructionScriptHtml(model);
     expect(html).toContain('<!doctype html>');
     expect(html).not.toMatch(/<script/i);

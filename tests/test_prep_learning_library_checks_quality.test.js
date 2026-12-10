@@ -491,7 +491,8 @@ describe('All 141 Test Prep learning libraries knowledge-check quality gate', ()
 
     const expectedFixes = [
       ['sp5403-b1-052-exp3', /response cost.*negative punishment/i],
-      ['se5692-b1-005-exp3', /developmentally appropriate, play-based/i],
+      // dd19abc8d8 rewrote this distractor and its source feedback; the tail now carries that feedback.
+      ['se5692-b1-005-exp3', /ignores chronological-age respect/i],
       ['se5692-b1-082-exp3', /share responsibility for both instruction and positive support/i],
       ['ld5383-b1-064-exp3', /12\.5 \/ 0\.5 = 25/],
       ['ld5383-b1-067-exp3', /\|-7\| - 5 = 2/],

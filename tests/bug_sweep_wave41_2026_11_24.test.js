@@ -5,6 +5,7 @@ import path from 'path';
 import vm from 'vm';
 import crypto from 'crypto';
 import * as lessonBoardEngine from '../lesson_board_engine.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -61,11 +62,11 @@ const WAVE41_CLASSIC = WAVE41_DELIVERABLES.filter((f) => f !== 'lesson_board_eng
 
 describe('Wave 41 — Mirror parity, version pin, and 4-mode SSR safety', () => {
   it('maintains 4-way SHA-256 mirror parity for all 17 Wave 41 deliverables', () => {
-    const mirrorDirs = [
+    const mirrorDirs = presentCopies([
       'desktop/web-app/public',
       'desktop/web-app/build',
       'desktop/app-build',
-    ];
+    ]);
     for (const rel of WAVE41_DELIVERABLES) {
       const rootHash = sha256File(path.join(ROOT, rel));
       for (const dir of mirrorDirs) {

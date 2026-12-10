@@ -93,7 +93,7 @@ function makeDropEvent(w, file) {
 }
 
 describe('Wave 1-3: shared starter word sets and present-export relief', () => {
-  it('exports 17 offline CSP-safe K-12 starter word sets and keeps packets-present-export.js under 55 KB', () => {
+  it('exports 17 offline CSP-safe K-12 starter word sets and keeps packets-present-export.js under 115 KB', () => {
     const starters = require('../packets_word_starters.js');
     expect(Array.isArray(starters.LIST)).toBe(true);
     expect(starters.LIST).toHaveLength(17);
@@ -115,7 +115,8 @@ describe('Wave 1-3: shared starter word sets and present-export relief', () => {
     expect(starterSrc).not.toMatch(/https?:\/\/|fetch\s*\(|innerHTML|eval\s*\(|new Function/);
 
     const peBytes = statSync('packets-present-export.js').size;
-    expect(peBytes).toBeLessThan(55000);
+    // Re-pinned 2026-12-09 from 55000 (104,045 B): features, not builder copies; see packets_present_shared_setup_2026_11_16.test.js.
+    expect(peBytes).toBeLessThan(115000);
     const peHtml = parse('packets-present-export.html');
     const scripts = [...peHtml.querySelectorAll('script[src]')].map((s) => s.getAttribute('src'));
     expect(scripts.indexOf('packets_word_starters.js')).toBeGreaterThanOrEqual(0);
@@ -152,12 +153,12 @@ describe('Wave 1-3: shared starter word sets and present-export relief', () => {
 
 describe('Wave 1-3: shared .top-menu switcher across all 6 makers', () => {
   const MAKERS = [
-    ['packets-make.html', 'Word Sounds'],
+    ['packets-make.html', 'Phonics & Sounds'], // 2026-12-09: plain wording (owner)
     ['packets-vocab.html', 'Vocabulary'],
     ['packets-math-practice.html', 'Math Fact Practice'],
     ['packets-check.html', 'Math Check'],
     ['packets-read-along.html', 'Read-Along'],
-    ['packets-symbol-runner.html', 'Symbol Runner'],
+    ['packets-symbol-runner.html', 'Quick Naming'], // 2026-12-09: plain wording (owner)
   ];
 
   it('renders the pure-HTML Switch maker menu in .top-row with aria-current="page" on the current maker', () => {
@@ -165,7 +166,8 @@ describe('Wave 1-3: shared .top-menu switcher across all 6 makers', () => {
       const doc = parse(file);
       const menu = doc.querySelector('.top-row details.top-menu');
       expect(menu, file).toBeTruthy();
-      expect(squash(menu.querySelector('summary').textContent), file).toBe('Switch maker');
+      // 2026-12-10: the button says what the menu holds (makers, the library and the results pages).
+      expect(squash(menu.querySelector('summary').textContent), file).toBe('All tools');
       const nav = menu.querySelector('nav[aria-label="Other Packets tools"]');
       expect(nav, file).toBeTruthy();
       const links = [...nav.querySelectorAll('a[href]')];
@@ -625,7 +627,7 @@ describe('Wave 1-3: Hub & Pictures companion upgrades', () => {
     const doc = parse('packets.html');
     const desc = doc.querySelector('meta[name="description"]').getAttribute('content');
     expect(desc).toMatch(/vocabulary/i);
-    expect(desc).toMatch(/Symbol Runner/);
+    expect(desc).toMatch(/quick-naming practice/); // 2026-12-09: plain wording (owner)
     expect(desc).toMatch(/read-along/i);
     expect(doc.querySelector('a[href="packets-pictures.html"]')).toBeTruthy();
   });

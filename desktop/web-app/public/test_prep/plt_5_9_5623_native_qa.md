@@ -8,4 +8,5 @@
 > Not ETS or CCSSO approval; independent grades 5–9 educator, accessibility, legal, and psychometric validation remain pending.
 
 
-- Independent-batch audit: 200 original source questions plus 0 assistant-authored independent practice questions produce 144 distinct independent content kernels. 300 additional activities remain guided review only. 356 new independent questions remain to reach 500.
+
+- Independent-batch audit: 200 original source questions plus 0 assistant-authored independent practice questions produce 200 distinct independent content kernels. 300 additional activities remain guided review only. 300 new independent questions remain to reach 500.

@@ -10467,19 +10467,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Question drives rapid visual trials"
+            "label": "Question drives rapid visual trials",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Test findings spark deliberate revisions"
+            "label": "Test findings spark deliberate revisions",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Sequence and text make growth unmistakable"
+            "label": "Sequence and text make growth unmistakable",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -10488,7 +10493,16 @@
           "2. Thumbnail & Tests: Rapid small studies, swatches, and contact sheets exploring alternatives.",
           "3. Iterative Evolution: Mid-series pivots refine layout, color, or media while preserving cohesion.",
           "4. 15-Slide Evidence: Curated finished + process slides paired with <= 1,200-char written evidence."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "How an open-ended guiding question evolves through thumbnails, documented experimentation, and concise 1,200-character commentary.",
+        "longDescription": "How an open-ended guiding question evolves through thumbnails, documented experimentation, and concise 1,200-character commentary.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
@@ -10536,19 +10550,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Positive/negative masses establish visual weight"
+            "label": "Positive/negative masses establish visual weight",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Balanced weight anchors reading hierarchy"
+            "label": "Balanced weight anchors reading hierarchy",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Gestalt grouping and grids refine cohesion"
+            "label": "Gestalt grouping and grids refine cohesion",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -10557,7 +10576,16 @@
           "2. Visual Balance: Symmetrical stability, dynamic asymmetrical weight, or radial focus.",
           "3. Hierarchy & Flow: Primary focal contrast, leading lines, and rhythmic variation direct gaze.",
           "4. Gestalt & Grids: Proximity, closure, scale contrast, and grids lock structural unity."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Core 2-D compositional controls guiding the viewer’s eye intentionally across a flat surface.",
+        "longDescription": "Core 2-D compositional controls guiding the viewer’s eye intentionally across a flat surface.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
@@ -10605,19 +10633,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Clear value unlocks expressive color harmony"
+            "label": "Clear value unlocks expressive color harmony",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Temperature and chroma reinforce spatial depth"
+            "label": "Temperature and chroma reinforce spatial depth",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Color management preserves intent in final output"
+            "label": "Color management preserves intent in final output",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -10626,7 +10659,16 @@
           "2. Harmonies & Shift: Split-complementary/analogous palettes and simultaneous contrast shape mood.",
           "3. Tonal Key & Depth: High/low key and atmospheric perspective build spatial recession.",
           "4. RGB vs. CMYK: sRGB for digital uploads; 300 PPI soft-proofed CMYK for physical print."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Integrating hue/chroma/value, harmonic temperature, tonal key, and RGB-to-CMYK fidelity.",
+        "longDescription": "Integrating hue/chroma/value, harmonic temperature, tonal key, and RGB-to-CMYK fidelity.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
@@ -10674,19 +10716,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Shared framing and hierarchy unite graphic and photo craft"
+            "label": "Shared framing and hierarchy unite graphic and photo craft",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Digital and tactile processes combine seamlessly"
+            "label": "Digital and tactile processes combine seamlessly",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Original authorship safeguards every medium"
+            "label": "Original authorship safeguards every medium",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -10695,7 +10742,16 @@
           "2. Photo Craft: Aperture depth, shutter motion, low-noise ISO, and directional lighting.",
           "3. Print & Mixed Media: Mirror-reversed relief, tight registration, collage, and archival supports.",
           "4. Originality Ethics: Self-shot references, substantial transformation, and clear attribution."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Aligning graphic, photographic, printmaking, and mixed-media execution with original studio authorship.",
+        "longDescription": "Aligning graphic, photographic, printmaking, and mixed-media execution with original studio authorship.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
@@ -10743,19 +10799,24 @@
           {
             "from": "n1",
             "to": "n2",
-            "label": "Actionable revision deepens material-idea alignment"
+            "label": "Actionable revision deepens material-idea alignment",
+            "id": "e1"
           },
           {
             "from": "n2",
             "to": "n3",
-            "label": "Strongest synthesized pieces earn Selected Works slots"
+            "label": "Strongest synthesized pieces earn Selected Works slots",
+            "id": "e2"
           },
           {
             "from": "n3",
             "to": "n4",
-            "label": "Accurate documentation presents craft faithfully"
+            "label": "Accurate documentation presents craft faithfully",
+            "id": "e3"
           }
-        ]
+        ],
+        "format": "alloflow-diagram-v1",
+        "layout": "structured-concept-flow"
       },
       "accessibility": {
         "fallbackMode": "ordered-text-equivalent",
@@ -10764,7 +10825,16 @@
           "2. MPI Synthesis: Materials and processes visibly embody and intensify the core idea.",
           "3. 5 Selected Works: Curate 5 resolved peak 2-D works (40%) with specific process citations.",
           "4. True Documentation: Perpendicular camera, diffuse light, accurate white balance, crisp crop."
-        ]
+        ],
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Turning structured studio critique into MPI synthesis, curated Selected Works, and clean digital documentation.",
+        "longDescription": "Turning structured studio critique into MPI synthesis, curated Selected Works, and clean digital documentation.",
+        "normalizedBy": "apply_learning_library_format_normalization"
       },
       "references": [
         "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
@@ -11447,7 +11517,66 @@
         "https://www.getty.edu/education/teachers/building_lessons/formal_analysis.html",
         "https://www.copyright.gov/fair-use/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "sustained investigation"
+        ],
+        "occurrenceCount": 7,
+        "chapterIds": [
+          "ap-2d-ch-01",
+          "ap-2d-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-2d-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation — Inquiry, Guiding Questions & Process Documentation",
+            "domainId": "sustained-investigation-inquiry-process",
+            "domain": "Unit 1: Sustained Investigation & Inquiry",
+            "sectionId": "ap-2d-ch-01-section-01",
+            "sectionHeading": "Framing Open-Ended Guiding Questions for Sustained Investigation (Topic 1.1)",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "ap-2d-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation — Inquiry, Guiding Questions & Process Documentation",
+            "domainId": "sustained-investigation-inquiry-process",
+            "domain": "Unit 1: Sustained Investigation & Inquiry",
+            "sectionId": "ap-2d-ch-01-section-02",
+            "sectionHeading": "Structuring 15 Digital Images and Written Evidence <= 1,200 Characters (Topics 1.2-1.3)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-2d-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation — Inquiry, Guiding Questions & Process Documentation",
+            "domainId": "sustained-investigation-inquiry-process",
+            "domain": "Unit 1: Sustained Investigation & Inquiry",
+            "sectionId": "ap-2d-ch-01-section-04",
+            "sectionHeading": "Building Conceptual Cohesion Without Repetitive Formula (Topic 1.5)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-2d-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & Selected Works Curation",
+            "domainId": "practice-revision-selected-works",
+            "domain": "Unit 5: Revision & Selected Works",
+            "sectionId": "ap-2d-ch-05-section-01",
+            "sectionHeading": "Curating 5 Selected Works and Accurate Media Citations (Topic 5.1)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-2d-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & Selected Works Curation",
+            "domainId": "practice-revision-selected-works",
+            "domain": "Unit 5: Revision & Selected Works",
+            "sectionId": "ap-2d-ch-05-section-03",
+            "sectionHeading": "Structured Studio Critiques, Revision Logs, and Portfolio Criteria (Topics 5.3-5.4)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-2d-glossary-02",
@@ -11463,7 +11592,29 @@
         "https://www.getty.edu/education/teachers/building_lessons/formal_analysis.html",
         "https://www.copyright.gov/fair-use/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "guiding question"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-2d-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-2d-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation — Inquiry, Guiding Questions & Process Documentation",
+            "domainId": "sustained-investigation-inquiry-process",
+            "domain": "Unit 1: Sustained Investigation & Inquiry",
+            "sectionId": "ap-2d-ch-01-section-01",
+            "sectionHeading": "Framing Open-Ended Guiding Questions for Sustained Investigation (Topic 1.1)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-2d-glossary-03",
@@ -11479,7 +11630,29 @@
         "https://www.getty.edu/education/teachers/building_lessons/formal_analysis.html",
         "https://www.copyright.gov/fair-use/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "process documentation"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-2d-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-2d-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation — Inquiry, Guiding Questions & Process Documentation",
+            "domainId": "sustained-investigation-inquiry-process",
+            "domain": "Unit 1: Sustained Investigation & Inquiry",
+            "sectionId": "ap-2d-ch-01-section-02",
+            "sectionHeading": "Structuring 15 Digital Images and Written Evidence <= 1,200 Characters (Topics 1.2-1.3)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-2d-glossary-04",
@@ -11511,7 +11684,40 @@
         "https://www.getty.edu/education/teachers/building_lessons/formal_analysis.html",
         "https://www.copyright.gov/fair-use/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "written evidence (1,200 chars)",
+          "written evidence"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-2d-ch-01",
+          "ap-2d-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-2d-ch-01",
+            "chapterTitle": "Unit 1: Sustained Investigation — Inquiry, Guiding Questions & Process Documentation",
+            "domainId": "sustained-investigation-inquiry-process",
+            "domain": "Unit 1: Sustained Investigation & Inquiry",
+            "sectionId": "ap-2d-ch-01-section-02",
+            "sectionHeading": "Structuring 15 Digital Images and Written Evidence <= 1,200 Characters (Topics 1.2-1.3)",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "ap-2d-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & Selected Works Curation",
+            "domainId": "practice-revision-selected-works",
+            "domain": "Unit 5: Revision & Selected Works",
+            "sectionId": "ap-2d-ch-05-section-04",
+            "sectionHeading": "High-Clarity Written Commentary and Digital Portfolio Documentation (Topic 5.5)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-2d-glossary-06",
@@ -11543,7 +11749,29 @@
         "https://www.nga.gov/learn/teachers/lessons-activities/elements-of-art.html",
         "https://www.getty.edu/education/teachers/building_lessons/formal_analysis.html"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "figure-ground relationship"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-2d-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-2d-ch-02",
+            "chapterTitle": "Unit 2: 2-D Design Elements & Principles — Composition, Hierarchy & Visual Flow",
+            "domainId": "two-d-elements-principles-composition",
+            "domain": "Unit 2: 2-D Elements & Composition",
+            "sectionId": "ap-2d-ch-02-section-01",
+            "sectionHeading": "Figure-Ground Relationships and Positive-Negative Space (Topic 2.1)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-2d-glossary-08",
@@ -11575,7 +11803,29 @@
         "https://www.nga.gov/learn/teachers/lessons-activities/elements-of-art.html",
         "https://www.getty.edu/education/teachers/building_lessons/formal_analysis.html"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "asymmetrical balance"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-2d-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-2d-ch-02",
+            "chapterTitle": "Unit 2: 2-D Design Elements & Principles — Composition, Hierarchy & Visual Flow",
+            "domainId": "two-d-elements-principles-composition",
+            "domain": "Unit 2: 2-D Elements & Composition",
+            "sectionId": "ap-2d-ch-02-section-02",
+            "sectionHeading": "Symmetrical, Asymmetrical, and Radial Balance Systems (Topic 2.2)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-2d-glossary-10",
@@ -11591,7 +11841,29 @@
         "https://www.nga.gov/learn/teachers/lessons-activities/elements-of-art.html",
         "https://www.getty.edu/education/teachers/building_lessons/formal_analysis.html"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "visual hierarchy"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-2d-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-2d-ch-02",
+            "chapterTitle": "Unit 2: 2-D Design Elements & Principles — Composition, Hierarchy & Visual Flow",
+            "domainId": "two-d-elements-principles-composition",
+            "domain": "Unit 2: 2-D Elements & Composition",
+            "sectionId": "ap-2d-ch-02-section-03",
+            "sectionHeading": "Visual Hierarchy, Focal Points, Rhythm, and Directional Flow (Topics 2.3-2.4)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-2d-glossary-11",
@@ -11607,7 +11879,29 @@
         "https://www.nga.gov/learn/teachers/lessons-activities/elements-of-art.html",
         "https://www.getty.edu/education/teachers/building_lessons/formal_analysis.html"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "progressive rhythm"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-2d-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-2d-ch-02",
+            "chapterTitle": "Unit 2: 2-D Design Elements & Principles — Composition, Hierarchy & Visual Flow",
+            "domainId": "two-d-elements-principles-composition",
+            "domain": "Unit 2: 2-D Elements & Composition",
+            "sectionId": "ap-2d-ch-02-section-03",
+            "sectionHeading": "Visual Hierarchy, Focal Points, Rhythm, and Directional Flow (Topics 2.3-2.4)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-2d-glossary-12",
@@ -11639,7 +11933,59 @@
         "https://www.nga.gov/learn/teachers/lessons-activities/elements-of-art.html",
         "https://www.getty.edu/education/teachers/building_lessons/formal_analysis.html"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "chroma (saturation)",
+          "chroma",
+          "saturation"
+        ],
+        "occurrenceCount": 7,
+        "chapterIds": [
+          "ap-2d-ch-02",
+          "ap-2d-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-2d-ch-02",
+            "chapterTitle": "Unit 2: 2-D Design Elements & Principles — Composition, Hierarchy & Visual Flow",
+            "domainId": "two-d-elements-principles-composition",
+            "domain": "Unit 2: 2-D Elements & Composition",
+            "sectionId": "ap-2d-ch-02-section-02",
+            "sectionHeading": "Symmetrical, Asymmetrical, and Radial Balance Systems (Topic 2.2)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-2d-ch-03",
+            "chapterTitle": "Unit 3: Color Theory, Light, Value & Atmospheric Systems",
+            "domainId": "color-theory-light-value-systems",
+            "domain": "Unit 3: Color Theory, Light & Value",
+            "sectionId": "ap-2d-ch-03-section-01",
+            "sectionHeading": "Hue, Saturation (Chroma), and Value Relationships (Topic 3.1)",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "ap-2d-ch-03",
+            "chapterTitle": "Unit 3: Color Theory, Light, Value & Atmospheric Systems",
+            "domainId": "color-theory-light-value-systems",
+            "domain": "Unit 3: Color Theory, Light & Value",
+            "sectionId": "ap-2d-ch-03-section-02",
+            "sectionHeading": "Color Harmonies, Simultaneous Contrast, and Temperature (Topics 3.2-3.3)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "ap-2d-ch-03",
+            "chapterTitle": "Unit 3: Color Theory, Light, Value & Atmospheric Systems",
+            "domainId": "color-theory-light-value-systems",
+            "domain": "Unit 3: Color Theory, Light & Value",
+            "sectionId": "ap-2d-ch-03-section-03",
+            "sectionHeading": "Tonal Key, Value Planning, and Atmospheric Depth (Topic 3.4)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-2d-glossary-14",
@@ -11655,7 +12001,29 @@
         "https://www.nga.gov/learn/teachers/lessons-activities/elements-of-art.html",
         "https://www.getty.edu/education/teachers/building_lessons/formal_analysis.html"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "notan"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-2d-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-2d-ch-03",
+            "chapterTitle": "Unit 3: Color Theory, Light, Value & Atmospheric Systems",
+            "domainId": "color-theory-light-value-systems",
+            "domain": "Unit 3: Color Theory, Light & Value",
+            "sectionId": "ap-2d-ch-03-section-03",
+            "sectionHeading": "Tonal Key, Value Planning, and Atmospheric Depth (Topic 3.4)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-2d-glossary-15",
@@ -11687,7 +12055,29 @@
         "https://www.nga.gov/learn/teachers/lessons-activities/elements-of-art.html",
         "https://www.getty.edu/education/teachers/building_lessons/formal_analysis.html"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "simultaneous contrast"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-2d-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-2d-ch-03",
+            "chapterTitle": "Unit 3: Color Theory, Light, Value & Atmospheric Systems",
+            "domainId": "color-theory-light-value-systems",
+            "domain": "Unit 3: Color Theory, Light & Value",
+            "sectionId": "ap-2d-ch-03-section-02",
+            "sectionHeading": "Color Harmonies, Simultaneous Contrast, and Temperature (Topics 3.2-3.3)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-2d-glossary-17",
@@ -11719,7 +12109,31 @@
         "https://www.nga.gov/learn/teachers/lessons-activities/elements-of-art.html",
         "https://www.getty.edu/education/teachers/building_lessons/formal_analysis.html"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "additive rgb vs. subtractive cmyk",
+          "additive rgb",
+          "subtractive cmyk"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-2d-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-2d-ch-03",
+            "chapterTitle": "Unit 3: Color Theory, Light, Value & Atmospheric Systems",
+            "domainId": "color-theory-light-value-systems",
+            "domain": "Unit 3: Color Theory, Light & Value",
+            "sectionId": "ap-2d-ch-03-section-04",
+            "sectionHeading": "Additive RGB, Subtractive CMYK, and Color Management for Print (Topic 3.5)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-2d-glossary-19",
@@ -11735,7 +12149,29 @@
         "https://www.si.edu/",
         "https://www.copyright.gov/fair-use/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "kerning"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-2d-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-2d-ch-04",
+            "chapterTitle": "Unit 4: 2-D Media, Processes & Digital/Photographic Craft",
+            "domainId": "two-d-media-processes-digital-photo",
+            "domain": "Unit 4: 2-D Media, Photo & Digital Craft",
+            "sectionId": "ap-2d-ch-04-section-01",
+            "sectionHeading": "Graphic Design Grids, Alignment, and Typographic Hierarchy (Topic 4.1)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-2d-glossary-20",
@@ -11767,7 +12203,31 @@
         "https://www.si.edu/",
         "https://www.copyright.gov/fair-use/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "depth of field (aperture)",
+          "depth of field",
+          "aperture"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-2d-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-2d-ch-04",
+            "chapterTitle": "Unit 4: 2-D Media, Processes & Digital/Photographic Craft",
+            "domainId": "two-d-media-processes-digital-photo",
+            "domain": "Unit 4: 2-D Media, Photo & Digital Craft",
+            "sectionId": "ap-2d-ch-04-section-02",
+            "sectionHeading": "Photographic Composition, Exposure Triangle, and Lighting Craft (Topic 4.2)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-2d-glossary-22",
@@ -11783,7 +12243,29 @@
         "https://www.si.edu/",
         "https://www.copyright.gov/fair-use/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "shutter speed"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-2d-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-2d-ch-04",
+            "chapterTitle": "Unit 4: 2-D Media, Processes & Digital/Photographic Craft",
+            "domainId": "two-d-media-processes-digital-photo",
+            "domain": "Unit 4: 2-D Media, Photo & Digital Craft",
+            "sectionId": "ap-2d-ch-04-section-02",
+            "sectionHeading": "Photographic Composition, Exposure Triangle, and Lighting Craft (Topic 4.2)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-2d-glossary-23",
@@ -11831,7 +12313,29 @@
         "https://www.nga.gov/learn/teachers/lessons-activities/elements-of-art.html",
         "https://www.si.edu/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "selected works"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-2d-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-2d-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & Selected Works Curation",
+            "domainId": "practice-revision-selected-works",
+            "domain": "Unit 5: Revision & Selected Works",
+            "sectionId": "ap-2d-ch-05-section-01",
+            "sectionHeading": "Curating 5 Selected Works and Accurate Media Citations (Topic 5.1)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-2d-glossary-26",
@@ -11863,7 +12367,29 @@
         "https://www.nga.gov/learn/teachers/lessons-activities/elements-of-art.html",
         "https://www.si.edu/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "actionable critique"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-2d-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-2d-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & Selected Works Curation",
+            "domainId": "practice-revision-selected-works",
+            "domain": "Unit 5: Revision & Selected Works",
+            "sectionId": "ap-2d-ch-05-section-03",
+            "sectionHeading": "Structured Studio Critiques, Revision Logs, and Portfolio Criteria (Topics 5.3-5.4)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-2d-glossary-28",
@@ -11879,7 +12405,29 @@
         "https://www.nga.gov/learn/teachers/lessons-activities/elements-of-art.html",
         "https://www.si.edu/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "keystone distortion"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-2d-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-2d-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & Selected Works Curation",
+            "domainId": "practice-revision-selected-works",
+            "domain": "Unit 5: Revision & Selected Works",
+            "sectionId": "ap-2d-ch-05-section-04",
+            "sectionHeading": "High-Clarity Written Commentary and Digital Portfolio Documentation (Topic 5.5)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-2d-glossary-29",
@@ -11895,7 +12443,29 @@
         "https://www.nga.gov/learn/teachers/lessons-activities/elements-of-art.html",
         "https://www.si.edu/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "white balance"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-2d-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-2d-ch-05",
+            "chapterTitle": "Unit 5: Practice, Experimentation, Revision & Selected Works Curation",
+            "domainId": "practice-revision-selected-works",
+            "domain": "Unit 5: Revision & Selected Works",
+            "sectionId": "ap-2d-ch-05-section-04",
+            "sectionHeading": "High-Clarity Written Commentary and Digital Portfolio Documentation (Topic 5.5)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-2d-glossary-30",
@@ -11911,7 +12481,29 @@
         "https://www.nga.gov/learn/teachers/lessons-activities/elements-of-art.html",
         "https://www.si.edu/"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "soft-proofing"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-2d-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-2d-ch-03",
+            "chapterTitle": "Unit 3: Color Theory, Light, Value & Atmospheric Systems",
+            "domainId": "color-theory-light-value-systems",
+            "domain": "Unit 3: Color Theory, Light & Value",
+            "sectionId": "ap-2d-ch-03-section-04",
+            "sectionHeading": "Additive RGB, Subtractive CMYK, and Color Management for Print (Topic 3.5)",
+            "occurrences": 2
+          }
+        ]
+      }
     }
   ],
   "misconceptionFamilies": [

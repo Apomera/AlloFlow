@@ -95,7 +95,18 @@ describe('XSS-2 — banner block is escaped + the write sanitizer kills unclosed
 describe('XSS-3 — _imgAltSafe / _altSafe strip backslash (no JS-string delimiter escape)', () => {
   it('source: both alt-safe builders strip backslash before the quotes', () => {
     // (2026-10-28) backslash still stripped FIRST; quotes are now escaped (\x22/\x27), not dropped
-    expect((src.match(/\.replace\(\/\\\\\/g, ''\)\.replace\(\/"\/g, '\\\\x22'\)\.replace\(\/'\/g, '\\\\x27'\)/g) || []).length).toBeGreaterThanOrEqual(2);
+    expect(src).toMatch(/const _altSafe = imgAlt\.replace\(\/\\\\\/g, ''\)\.replace\(\/"\/g, '\\\\x22'\)\.replace\(\/'\/g, '\\\\x27'\)/);
+  });
+  it('source: the renderer placeholder keeps alt out of JS context (eba3c09ede removed _imgAltSafe)', () => {
+    const rend = readFileSync(resolve(process.cwd(), 'doc_builder_renderer_source.jsx'), 'utf8');
+    const s = rend.indexOf('const _imgDesc = (block.description || block.alt');
+    const e = rend.indexOf('+ `</figure>`;', s);
+    expect(s).toBeGreaterThan(-1);
+    expect(e).toBeGreaterThan(s);
+    const tpl = rend.slice(s, e);
+    expect(tpl).not.toMatch(/\son[a-z]+=/i);
+    expect(tpl).toContain('data-allo-placeholder-alt="${_attr(_imgDesc)}"');
+    expect(tpl).toContain(`const _attr = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');`);
   });
 });
 

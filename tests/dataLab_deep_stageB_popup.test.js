@@ -195,7 +195,7 @@ function bootPage(query = '?v=2&theme=dark&lang=en') {
   const pluginWin = { postMessage: (d) => toPlugin.push(d) };
   const env = {
     w, d: w.document, toOpener, toPlugin, pluginWin,
-    fromOpener: (data) => w.dispatchEvent(new w.MessageEvent('message', { data, source: opener, origin: 'https://alloflow.test' })),
+    fromOpener: (data) => w.dispatchEvent(new w.MessageEvent('message', { data, source: opener, origin: 'https://alloflow.org' })), // 4e4a4bf41b: page trusts only allowlisted openers
     fromPlugin: (data, source = pluginWin, origin = 'https://data-lab.test') => w.dispatchEvent(new w.MessageEvent('message', { data, source, origin })),
     progress: (event) => toOpener.filter((m) => m.type === 'allodatalab-progress' && m.event === event),
     last: (type) => toPlugin.filter((m) => m.type === type).at(-1),

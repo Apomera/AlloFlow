@@ -20,7 +20,10 @@ beforeEach(() => {
   vi.stubGlobal('THREE', THREE); vi.stubGlobal('crypto', webcrypto); vi.stubGlobal('JSZip', JSZip);
   window.AlloModules = {};
   load('stem_lab/stem_tool_geometryworld_builder.js');
-  load('printable_model_module.js'); load('prim3d_module.js'); load('stem_lab/geometry_print_package.js'); load('stem_lab/stem_tool_printlab.js');
+  load('printable_model_module.js');
+  // The module freezes its API; Print Lab reads it at call time, so an unfrozen copy lets vi.spyOn patch it.
+  window.AlloModules.PrintableModel = { ...window.AlloModules.PrintableModel };
+  load('prim3d_module.js'); load('stem_lab/geometry_print_package.js'); load('stem_lab/stem_tool_printlab.js');
   reader = lab.geometryPrintPackage;
   downloads = []; filenames = [];
   vi.stubGlobal('URL', class extends URL {

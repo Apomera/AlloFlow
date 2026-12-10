@@ -5664,35 +5664,55 @@
       "chapterId": "emt-ch-01",
       "sectionId": "emt-ch-01-sec-03",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "EMS Oxygen Delivery Ladder & Cylinder Duration Formula Card",
+      "textFallbackTitle": true,
+      "description": "Reference table listing Nasal Cannula (1-6 LPM, 24-44%), Non-Rebreather Mask (10-15 LPM, ~90%), and BVM (15 LPM, ~100%) alongside the O2 cylinder duration equation ((PSI - 200) x Factor) / LPM with D=0.16, E=0.28, M=1.56.\nKey takeaways:\nAlways subtract the 200 PSI safe residual floor before multiplying by tank factor D=0.16, E=0.28, or M=1.56.\nPre-inflate the Non-Rebreather reservoir bag at 10-15 LPM and limit suction strictly to <= 15s on withdrawal.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "emt-diag-02",
       "chapterId": "emt-ch-02",
       "sectionId": "emt-ch-02-sec-02",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "AHA BLS CPR Quality Metrics & ACS / Stroke Field Decision Matrix",
+      "textFallbackTitle": true,
+      "description": "Quick-reference matrix of AHA BLS CPR rates (100-120/min), ratios (30:2 vs 15:2 two-rescuer peds), AED shockable rhythms (VF/pVT), Nitroglycerin contraindications, and Cincinnati Stroke Scale plus glucose check.\nKey takeaways:\nUse 15:2 ONLY for 2-rescuer pediatric CPR without an advanced airway; resume compressions immediately after any AED shock.\nCheck blood glucose and record exact Last Known Well for stroke—and NEVER administer field aspirin to suspected stroke.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "emt-diag-03",
       "chapterId": "emt-ch-03",
       "sectionId": "emt-ch-03-sec-04",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "Trauma Shock Index, GCS (3-15) & Adult vs. Pediatric Rule of Nines",
+      "textFallbackTitle": true,
+      "description": "Trauma reference comparing Hypovolemic Shock (low BP, high HR) with Cushing Triad (high BP, low HR), Adult vs. Pediatric Rule of Nines burn percentages, and Glasgow Coma Scale E4+V5+M6 = 3 to 15.\nKey takeaways:\nTourniquets go 2-3 inches proximal (never over a joint) with application time recorded and are never loosened in the field.\nRule of Nines counts Partial- and Full-Thickness burns only—pediatric heads carry 18% vs. 9% in adults.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "emt-diag-04",
       "chapterId": "emt-ch-04",
       "sectionId": "emt-ch-04-sec-04",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "Medical & OB/GYN Emergency Differential + Neonatal Apgar Grid",
+      "textFallbackTitle": true,
+      "description": "Differential table contrasting Hypoglycemia vs. DKA, IM Epinephrine dosing (0.3/0.15 mg) vs. Opioid BVM-first + Naloxone, and the five 0-2 point neonatal Apgar scoring criteria.\nKey takeaways:\nGive Oral Glucose ONLY if the hypoglycemic patient can sit up and protect their airway; ventilate apneic opioid victims BEFORE Naloxone.\nScore neonatal Apgar at 1 and 5 minutes (0-10); tilt 3rd-trimester pregnant patients left lateral to prevent supine hypotension.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     },
     {
       "diagramId": "emt-diag-05",
       "chapterId": "emt-ch-05",
       "sectionId": "emt-ch-05-sec-02",
       "position": "after-table",
-      "optionalVisual": true
+      "optionalVisual": true,
+      "title": "START Adult Mass-Casualty Triage (\"30-2-Can Do\") & Hazmat Zones",
+      "textFallbackTitle": true,
+      "description": "Flowchart of adult START mass-casualty triage (Walk → Green; Apneic after airway → Black; RR > 30, cap refill > 2s/no radial pulse, or cannot follow commands → Red; otherwise → Yellow) plus Hot, Warm, and Cold Hazmat zones.\nKey takeaways:\nAdult START evaluates Walking → Respirations (<=30) → Perfusion (radial/<=2s) → Mental Status (commands) in under 30 seconds.\nEMS personnel stage upwind and uphill strictly in the Cold Zone while Hazmat teams handle Hot-Zone rescue and Warm-Zone decon.",
+      "textFallbackDerivedBy": "apply_learning_library_format_normalization"
     }
   ],
   "quickReference": [
@@ -5804,7 +5824,30 @@
         "https://www.nremt.org/EMT/Certification",
         "https://www.ems.gov/education-and-workforce/national-ems-education-standards/",
         "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "oropharyngeal airway (opa)",
+          "oropharyngeal airway",
+          "opa"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "emt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-01",
+            "chapterTitle": "Domain 1: Airway, Respiration & Ventilation (Adjuncts, O2 Tanks & BVM)",
+            "domainId": "emt-d1-airway",
+            "sectionId": "emt-ch-01-sec-02",
+            "sectionHeading": "1.2 Manual Positioning, OPA/NPA Adjuncts & Airway Suctioning",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-02",
@@ -5816,7 +5859,30 @@
         "https://www.nremt.org/EMT/Certification",
         "https://www.ems.gov/education-and-workforce/national-ems-education-standards/",
         "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "nasopharyngeal airway (npa)",
+          "nasopharyngeal airway",
+          "npa"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "emt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-01",
+            "chapterTitle": "Domain 1: Airway, Respiration & Ventilation (Adjuncts, O2 Tanks & BVM)",
+            "domainId": "emt-d1-airway",
+            "sectionId": "emt-ch-01-sec-02",
+            "sectionHeading": "1.2 Manual Positioning, OPA/NPA Adjuncts & Airway Suctioning",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-03",
@@ -5828,7 +5894,28 @@
         "https://www.nremt.org/EMT/Certification",
         "https://www.ems.gov/education-and-workforce/national-ems-education-standards/",
         "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "agonal gasps"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "emt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-01",
+            "chapterTitle": "Domain 1: Airway, Respiration & Ventilation (Adjuncts, O2 Tanks & BVM)",
+            "domainId": "emt-d1-airway",
+            "sectionId": "emt-ch-01-sec-01",
+            "sectionHeading": "1.1 Airway Anatomy, Hypoxia Signs & Ventilation vs. Respiration",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-04",
@@ -5840,7 +5927,28 @@
         "https://www.nremt.org/EMT/Certification",
         "https://www.ems.gov/education-and-workforce/national-ems-education-standards/",
         "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "minute volume"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "emt-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-01",
+            "chapterTitle": "Domain 1: Airway, Respiration & Ventilation (Adjuncts, O2 Tanks & BVM)",
+            "domainId": "emt-d1-airway",
+            "sectionId": "emt-ch-01-sec-01",
+            "sectionHeading": "1.1 Airway Anatomy, Hypoxia Signs & Ventilation vs. Respiration",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-05",
@@ -5876,7 +5984,30 @@
         "https://www.nremt.org/EMT/Certification",
         "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines",
         "https://www.ems.gov/education-and-workforce/national-ems-education-standards/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "acute coronary syndrome (acs)",
+          "acute coronary syndrome",
+          "acs"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "emt-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-02",
+            "chapterTitle": "Domain 2: Cardiology & Resuscitation (ACS, AHA BLS CPR, AED & Stroke)",
+            "domainId": "emt-d2-cardiology",
+            "sectionId": "emt-ch-02-sec-01",
+            "sectionHeading": "2.1 Acute Coronary Syndrome (ACS), Aspirin & Nitroglycerin Rules",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-08",
@@ -5888,7 +6019,30 @@
         "https://www.nremt.org/EMT/Certification",
         "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines",
         "https://www.ems.gov/education-and-workforce/national-ems-education-standards/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "chest compression fraction (ccf)",
+          "chest compression fraction",
+          "ccf"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "emt-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-02",
+            "chapterTitle": "Domain 2: Cardiology & Resuscitation (ACS, AHA BLS CPR, AED & Stroke)",
+            "domainId": "emt-d2-cardiology",
+            "sectionId": "emt-ch-02-sec-02",
+            "sectionHeading": "2.2 AHA BLS CPR Ratios, Compression Quality & AED Operations",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-09",
@@ -5900,7 +6054,30 @@
         "https://www.nremt.org/EMT/Certification",
         "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines",
         "https://www.ems.gov/education-and-workforce/national-ems-education-standards/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "shockable rhythms (vf / pvt)",
+          "shockable rhythms",
+          "vf / pvt"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "emt-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-02",
+            "chapterTitle": "Domain 2: Cardiology & Resuscitation (ACS, AHA BLS CPR, AED & Stroke)",
+            "domainId": "emt-d2-cardiology",
+            "sectionId": "emt-ch-02-sec-02",
+            "sectionHeading": "2.2 AHA BLS CPR Ratios, Compression Quality & AED Operations",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-10",
@@ -5924,7 +6101,30 @@
         "https://www.nremt.org/EMT/Certification",
         "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines",
         "https://www.ems.gov/education-and-workforce/national-ems-education-standards/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cincinnati prehospital stroke scale (cpss)",
+          "cincinnati prehospital stroke scale",
+          "cpss"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "emt-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-02",
+            "chapterTitle": "Domain 2: Cardiology & Resuscitation (ACS, AHA BLS CPR, AED & Stroke)",
+            "domainId": "emt-d2-cardiology",
+            "sectionId": "emt-ch-02-sec-04",
+            "sectionHeading": "2.4 Heart Failure, Hypertensive Crisis & Acute Stroke (CPSS)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-12",
@@ -5936,7 +6136,47 @@
         "https://www.nremt.org/EMT/Certification",
         "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines",
         "https://www.ems.gov/education-and-workforce/national-ems-education-standards/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "left vs. right heart failure",
+          "left",
+          "right heart failure"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "emt-ch-02",
+          "emt-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-02",
+            "chapterTitle": "Domain 2: Cardiology & Resuscitation (ACS, AHA BLS CPR, AED & Stroke)",
+            "domainId": "emt-d2-cardiology",
+            "sectionId": "emt-ch-02-sec-01",
+            "sectionHeading": "2.1 Acute Coronary Syndrome (ACS), Aspirin & Nitroglycerin Rules",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "emt-ch-02",
+            "chapterTitle": "Domain 2: Cardiology & Resuscitation (ACS, AHA BLS CPR, AED & Stroke)",
+            "domainId": "emt-d2-cardiology",
+            "sectionId": "emt-ch-02-sec-04",
+            "sectionHeading": "2.4 Heart Failure, Hypertensive Crisis & Acute Stroke (CPSS)",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "emt-ch-04",
+            "chapterTitle": "Domain 4: Medical & OB/GYN (AMS, Anaphylaxis, Toxicology, Delivery & Apgar)",
+            "domainId": "emt-d4-medical-ob",
+            "sectionId": "emt-ch-04-sec-04",
+            "sectionHeading": "4.4 OB/GYN Emergency Delivery, Complications & Neonatal Apgar",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-13",
@@ -5948,7 +6188,30 @@
         "https://www.nremt.org/EMT/Certification",
         "https://www.facs.org/quality-programs/trauma/systems/field-triage-guidelines/",
         "https://www.ems.gov/education-and-workforce/national-ems-education-standards/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "compensated vs. decompensated shock",
+          "compensated",
+          "decompensated shock"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "emt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-03",
+            "chapterTitle": "Domain 3: Trauma (Hemorrhage, Shock, Chest/TBI, Rule of Nines & Splinting)",
+            "domainId": "emt-d3-trauma",
+            "sectionId": "emt-ch-03-sec-01",
+            "sectionHeading": "3.1 External Hemorrhage Control, Tourniquets & Shock Stages",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-14",
@@ -5960,7 +6223,30 @@
         "https://www.nremt.org/EMT/Certification",
         "https://www.facs.org/quality-programs/trauma/systems/field-triage-guidelines/",
         "https://www.ems.gov/education-and-workforce/national-ems-education-standards/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "shock index (hr / sbp)",
+          "shock index",
+          "hr / sbp"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "emt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-03",
+            "chapterTitle": "Domain 3: Trauma (Hemorrhage, Shock, Chest/TBI, Rule of Nines & Splinting)",
+            "domainId": "emt-d3-trauma",
+            "sectionId": "emt-ch-03-sec-01",
+            "sectionHeading": "3.1 External Hemorrhage Control, Tourniquets & Shock Stages",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-15",
@@ -5972,7 +6258,28 @@
         "https://www.nremt.org/EMT/Certification",
         "https://www.facs.org/quality-programs/trauma/systems/field-triage-guidelines/",
         "https://www.ems.gov/education-and-workforce/national-ems-education-standards/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tension pneumothorax"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "emt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-03",
+            "chapterTitle": "Domain 3: Trauma (Hemorrhage, Shock, Chest/TBI, Rule of Nines & Splinting)",
+            "domainId": "emt-d3-trauma",
+            "sectionId": "emt-ch-03-sec-02",
+            "sectionHeading": "3.2 Chest, Abdominal & Soft-Tissue Trauma Management",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-16",
@@ -5996,7 +6303,28 @@
         "https://www.nremt.org/EMT/Certification",
         "https://www.facs.org/quality-programs/trauma/systems/field-triage-guidelines/",
         "https://www.ems.gov/education-and-workforce/national-ems-education-standards/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cushing triad"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "emt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-03",
+            "chapterTitle": "Domain 3: Trauma (Hemorrhage, Shock, Chest/TBI, Rule of Nines & Splinting)",
+            "domainId": "emt-d3-trauma",
+            "sectionId": "emt-ch-03-sec-03",
+            "sectionHeading": "3.3 Head Trauma (TBI), GCS (3-15), Cushing Triad & Spinal Care",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-18",
@@ -6008,7 +6336,30 @@
         "https://www.nremt.org/EMT/Certification",
         "https://www.facs.org/quality-programs/trauma/systems/field-triage-guidelines/",
         "https://www.ems.gov/education-and-workforce/national-ems-education-standards/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rule of nines (tbsa)",
+          "rule of nines",
+          "tbsa"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "emt-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-03",
+            "chapterTitle": "Domain 3: Trauma (Hemorrhage, Shock, Chest/TBI, Rule of Nines & Splinting)",
+            "domainId": "emt-d3-trauma",
+            "sectionId": "emt-ch-03-sec-04",
+            "sectionHeading": "3.4 Burns (Rule of Nines), Musculoskeletal Splinting & Environmental",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-19",
@@ -6020,7 +6371,28 @@
         "https://www.nremt.org/EMT/Certification",
         "https://www.ems.gov/education-and-workforce/national-ems-education-standards/",
         "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aeiou-tips"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "emt-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-04",
+            "chapterTitle": "Domain 4: Medical & OB/GYN (AMS, Anaphylaxis, Toxicology, Delivery & Apgar)",
+            "domainId": "emt-d4-medical-ob",
+            "sectionId": "emt-ch-04-sec-01",
+            "sectionHeading": "4.1 Altered Mental Status, Hypoglycemia, DKA & Seizures",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-20",
@@ -6032,7 +6404,30 @@
         "https://www.nremt.org/EMT/Certification",
         "https://www.ems.gov/education-and-workforce/national-ems-education-standards/",
         "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "diabetic ketoacidosis (dka)",
+          "diabetic ketoacidosis",
+          "dka"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "emt-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-04",
+            "chapterTitle": "Domain 4: Medical & OB/GYN (AMS, Anaphylaxis, Toxicology, Delivery & Apgar)",
+            "domainId": "emt-d4-medical-ob",
+            "sectionId": "emt-ch-04-sec-01",
+            "sectionHeading": "4.1 Altered Mental Status, Hypoglycemia, DKA & Seizures",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-21",
@@ -6044,7 +6439,28 @@
         "https://www.nremt.org/EMT/Certification",
         "https://www.ems.gov/education-and-workforce/national-ems-education-standards/",
         "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "status epilepticus"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "emt-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-04",
+            "chapterTitle": "Domain 4: Medical & OB/GYN (AMS, Anaphylaxis, Toxicology, Delivery & Apgar)",
+            "domainId": "emt-d4-medical-ob",
+            "sectionId": "emt-ch-04-sec-01",
+            "sectionHeading": "4.1 Altered Mental Status, Hypoglycemia, DKA & Seizures",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-22",
@@ -6068,7 +6484,28 @@
         "https://www.nremt.org/EMT/Certification",
         "https://www.ems.gov/education-and-workforce/national-ems-education-standards/",
         "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "supine hypotensive syndrome"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "emt-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-04",
+            "chapterTitle": "Domain 4: Medical & OB/GYN (AMS, Anaphylaxis, Toxicology, Delivery & Apgar)",
+            "domainId": "emt-d4-medical-ob",
+            "sectionId": "emt-ch-04-sec-04",
+            "sectionHeading": "4.4 OB/GYN Emergency Delivery, Complications & Neonatal Apgar",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-24",
@@ -6080,7 +6517,28 @@
         "https://www.nremt.org/EMT/Certification",
         "https://www.ems.gov/education-and-workforce/national-ems-education-standards/",
         "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "prolapsed umbilical cord"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "emt-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-04",
+            "chapterTitle": "Domain 4: Medical & OB/GYN (AMS, Anaphylaxis, Toxicology, Delivery & Apgar)",
+            "domainId": "emt-d4-medical-ob",
+            "sectionId": "emt-ch-04-sec-04",
+            "sectionHeading": "4.4 OB/GYN Emergency Delivery, Complications & Neonatal Apgar",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-25",
@@ -6106,7 +6564,28 @@
         "https://chemm.hhs.gov/startadult.htm",
         "https://www.cdc.gov/niosh/topics/ems/",
         "https://www.facs.org/quality-programs/trauma/systems/field-triage-guidelines/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "start triage (\"30-2-can do\")"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "emt-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-05",
+            "chapterTitle": "Domain 5: EMS Operations (Scene Safety, ICS/START Triage, Law & Radio Comms)",
+            "domainId": "emt-d5-operations",
+            "sectionId": "emt-ch-05-sec-02",
+            "sectionHeading": "5.2 Incident Command System (ICS) & START Mass-Casualty Triage",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-27",
@@ -6119,7 +6598,28 @@
         "https://chemm.hhs.gov/startadult.htm",
         "https://www.cdc.gov/niosh/topics/ems/",
         "https://www.facs.org/quality-programs/trauma/systems/field-triage-guidelines/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "jumpstart pediatric triage"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "emt-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-05",
+            "chapterTitle": "Domain 5: EMS Operations (Scene Safety, ICS/START Triage, Law & Radio Comms)",
+            "domainId": "emt-d5-operations",
+            "sectionId": "emt-ch-05-sec-02",
+            "sectionHeading": "5.2 Incident Command System (ICS) & START Mass-Casualty Triage",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-28",
@@ -6132,7 +6632,28 @@
         "https://chemm.hhs.gov/startadult.htm",
         "https://www.cdc.gov/niosh/topics/ems/",
         "https://www.facs.org/quality-programs/trauma/systems/field-triage-guidelines/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "due regard"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "emt-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-05",
+            "chapterTitle": "Domain 5: EMS Operations (Scene Safety, ICS/START Triage, Law & Radio Comms)",
+            "domainId": "emt-d5-operations",
+            "sectionId": "emt-ch-05-sec-03",
+            "sectionHeading": "5.3 Ambulance Operations, Landing Zones & Vehicle Extrication",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-29",
@@ -6145,7 +6666,30 @@
         "https://chemm.hhs.gov/startadult.htm",
         "https://www.cdc.gov/niosh/topics/ems/",
         "https://www.facs.org/quality-programs/trauma/systems/field-triage-guidelines/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "implied vs. expressed consent",
+          "implied",
+          "expressed consent"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "emt-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-05",
+            "chapterTitle": "Domain 5: EMS Operations (Scene Safety, ICS/START Triage, Law & Radio Comms)",
+            "domainId": "emt-d5-operations",
+            "sectionId": "emt-ch-05-sec-04",
+            "sectionHeading": "5.4 EMS Law, Consent/Refusal, HIPAA, Documentation & Radio Comms",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "emt-gl-30",
@@ -6158,7 +6702,30 @@
         "https://chemm.hhs.gov/startadult.htm",
         "https://www.cdc.gov/niosh/topics/ems/",
         "https://www.facs.org/quality-programs/trauma/systems/field-triage-guidelines/"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "abandonment vs. negligence",
+          "abandonment",
+          "negligence"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "emt-ch-05"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "emt-ch-05",
+            "chapterTitle": "Domain 5: EMS Operations (Scene Safety, ICS/START Triage, Law & Radio Comms)",
+            "domainId": "emt-d5-operations",
+            "sectionId": "emt-ch-05-sec-04",
+            "sectionHeading": "5.4 EMS Law, Consent/Refusal, HIPAA, Documentation & Radio Comms",
+            "occurrences": 2
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [

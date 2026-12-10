@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(process.cwd());
@@ -20,12 +21,12 @@ const PHASE29_DELIVERABLES = [
   'test_prep_hub_module.js',
 ];
 
-const MIRROR_DIRS = [
+const MIRROR_DIRS = presentCopies([
   '.',
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build',
-];
+]);
 
 const HOST_FILES = [
   'AlloFlowANTI.txt',
@@ -114,7 +115,7 @@ describe('Phase 29: Export, Evaluation, AI Backend, Bridge, Personas, Live Polli
     expect(src).toContain('function _bridgeOwnGet(');
     expect(src).toContain('function _bridgeSafeJsonParse(');
     expect(src).toContain('function _bridgeSafeImageUrl(');
-    expect(src).toContain("replace(/<\\/?UNTRUSTED_[A-Z0-9_]*[^>]*>/gi, '')");
+    expect(src).toContain("replace(/<\\s*\\/?\\s*UNTRUSTED_[A-Z0-9_]*[^>]*>/gi, '')"); // also strips spaced tags (4486e116ec)
     expect(src).toContain("Content-Security-Policy");
     expect(src).not.toContain("btn.innerHTML = '<span>");
     // Attached image is modal state now (no window.__bridgeAttachedImage global); still URL-checked at send.

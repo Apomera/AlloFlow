@@ -1831,6 +1831,7 @@ describe('RoadReady rules-of-road content', () => {
     }
   });
 
+  // 7a763f7390 renamed the traffic-loop variable `t` to `_rrItem`; the pins below follow the rename.
   it('keeps stable traffic ids for visual behavior checks', () => {
     for (const relPath of ROADREADY_FILES) {
       const src = readRoadReady(relPath);
@@ -1838,7 +1839,7 @@ describe('RoadReady rules-of-road content', () => {
       expectPhrases(src, [
         "id: scenario.id + '_main_' + i",
         "id: scenario.id + '_cross_' + ci",
-        "t.id = 'respawn_'",
+        "_rrItem.id = 'respawn_'",
         "id: 'chunk_' + sci + '_cross_'",
       ]);
     }
@@ -1962,16 +1963,16 @@ describe('RoadReady intersection-rule invariants', () => {
     expect(src).toContain("s, approach.approachGroup,");
     expect(src).toContain('var activeOneWayViolation = playerCrossCorridor ? !!crossRequiredDirection : activeOneWay.enabled');
     expect(src).toContain('function leftTurnGapState(traffic, self, signal, playerCar, world)');
-    expect(src).toContain("t._turnIntent === 'left'");
+    expect(src).toContain("_rrItem._turnIntent === 'left'");
     expect(src).toContain('function createIntersectionTurnPath(startX, startY, startHeading, crossPose, crossDirection, turnIntent)');
     expect(src).toContain('function intersectionTurnPoint(path, progress)');
-    expect(src).toContain('pathSpeed * dt / Math.max(1, t._turnPath ? t._turnPath.length : 1)');
+    expect(src).toContain('pathSpeed * dt / Math.max(1, _rrItem._turnPath ? _rrItem._turnPath.length : 1)');
     expect(src).not.toContain('t.heading += dhT * (1 - Math.exp(-dt / 0.4))');
-    expect(src).toContain('arrivalQ.push({ vehicleId: t.id, arrivedAt: timeRef.current })');
+    expect(src).toContain('arrivalQ.push({ vehicleId: _rrItem.id, arrivedAt: timeRef.current })');
     expect(src).toContain('function intersectionMovementPath(approachGroup, travelSign, turnIntent)');
     expect(src).toContain('function intersectionMovementsConflict(a, b)');
     expect(src).toContain('function requestIntersectionReservation(book, intersectionKey, vehicleId,');
-    expect(src).toContain('intersectionReservationRef.current, stopKey, t.id');
+    expect(src).toContain('intersectionReservationRef.current, stopKey, _rrItem.id');
     expect(src).toContain('function intersectionLaneTurnPermissions(profileOrChunk, approachGroup,');
     expect(src).toContain('function intersectionExitClear(world, signal, movement, traffic, ignoreId, clearance)');
     expect(src).toContain('function opposingApproachClear(world, traffic, self, signal, playerCar)');
@@ -1997,10 +1998,10 @@ describe('RoadReady road-local traffic invariants', () => {
     expect(src).toContain('function trafficRelativeRoadPosition(world, observer, target)');
     expect(src).toContain('var currentChunkStation = playerRoadStation(iw, car);');
     expect(src).not.toContain('var currentChunk = Math.floor(car.y / CHUNK_SIZE);');
-    expect(src).toContain('var trafficStation = roadStationFor(t);');
+    expect(src).toContain('var trafficStation = roadStationFor(_rrItem);');
     expect(src).toContain('getChunk(Math.floor(trafficStation / CHUNK_SIZE))');
-    expect(src).toContain('var wzTrafficStation = roadStationFor(t);');
-    expect(src).toContain('var trafficStationForRules = roadStationFor(t);');
+    expect(src).toContain('var wzTrafficStation = roadStationFor(_rrItem);');
+    expect(src).toContain('var trafficStationForRules = roadStationFor(_rrItem);');
     expect(src).not.toContain('Math.floor(t.y / CHUNK_SIZE)');
     expect(src).toContain('function followingVehicleRoadState(world, observer, target, laneTolerance)');
     expect(src).toContain('var followingState = followingVehicleRoadState(');
@@ -2009,7 +2010,7 @@ describe('RoadReady road-local traffic invariants', () => {
     expect(src).toContain('var aiFollowState = followingVehicleRoadState(');
     expect(src).toContain('function followingCenterDistance(world, observer, target, roadState)');
     expect(src).toContain(
-      'followingCenterDistance(infiniteWorldRef.current, t, playerCar, playerFollowState)');
+      'followingCenterDistance(infiniteWorldRef.current, _rrItem, playerCar, playerFollowState)');
     expect(src).not.toContain('var otherAhead = (other.y - t.y) * tDirSign2;');
     expect(src).not.toContain('var playerAhead = (t.heading > 0 ? playerCar.y - t.y : t.y - playerCar.y);');
     expect(src).not.toContain('var sameLaneAsNearest;');
@@ -2020,7 +2021,7 @@ describe('RoadReady road-local traffic invariants', () => {
     expect(src).toContain('physicalMedianBarrier: true');
     expect(src).toContain('var busRequirement = schoolBusStopRequirement(');
     expect(src).toContain('var crossedStoppedBus = bus._playerBusPreviousAhead != null');
-    expect(src).toContain("} else if (t.type === 'schoolbus' && !busServiceStopAllowed) {");
+    expect(src).toContain("} else if (_rrItem.type === 'schoolbus' && !busServiceStopAllowed) {");
     expect(src).not.toContain("if (!bus._stopArmActive) continue;");
     expect(src).not.toContain('dist < 4 && Math.abs(car.speed) > 2.3');
     expect(src).toContain('var roadRel = trafficRelativeRoadPosition(');
@@ -2028,7 +2029,7 @@ describe('RoadReady road-local traffic invariants', () => {
     expect(src).not.toContain('var ah = (other2.y - t.y) * myDirSign');
     expect(src).not.toContain('var ahp = (other3.y - t.y) * pendingDirSign');
     expect(src).toContain('var roadMirrorRelative = function(actor)');
-    expect(src).toContain('var mirrorRoadState = roadMirrorRelative(t);');
+    expect(src).toContain('var mirrorRoadState = roadMirrorRelative(_rrItem);');
     expect(src).toContain('angle = Math.atan2(mirrorRoadState.lateralDifference, rearAlong);');
     expect(src).toContain('var sideLateral = isLeft');
     expect(src).toContain('var roadMirrorAngle = isLeft');
@@ -2038,7 +2039,7 @@ describe('RoadReady road-local traffic invariants', () => {
     expect(src).toContain('var gapStationDelta = gaFrame && gbFrame');
     expect(src).toContain('var gapLateralDelta = gaFrame && gbFrame');
     expect(src).toContain('var mainStationDelta = gapStationDelta;');
-    expect(src).toContain('var aiRoadStation = typeof t._roadStation === \'number\'');
+    expect(src).toContain('var aiRoadStation = typeof _rrItem._roadStation === \'number\'');
     expect(src).toContain('var aiRoadHeading = aiwSp.headingAt(aiRoadStation);');
     expect(src).not.toContain('headingAt(t.y)');
     expect(src).toContain('var emRoadAhead = 0;');
@@ -2086,7 +2087,7 @@ describe('RoadReady road-local traffic invariants', () => {
     expect(src).toContain('var emergencyOverlap = vehicleRectsOverlap(');
     expect(src).toContain('separatePedestrianAfterImpact(');
     expect(src).toContain('separateRoadUserAfterImpact(');
-    expect(src).toContain('separateVehicleAfterImpact(infiniteWorldRef.current, car, t, 0.6);');
+    expect(src).toContain('separateVehicleAfterImpact(infiniteWorldRef.current, car, _rrItem, 0.6);');
     expect(src).toContain('m.rotation.z = cy._impactPose');
     expect(src).toContain('s3._wlNode.rotation.y = -(Number(wl.heading) || 0);');
     expect(src).toContain("var cLabel = cy.type === 'motorcycle' ? 'Motorcycle' : 'Cyclist';");
@@ -2122,11 +2123,11 @@ describe('RoadReady authored AI lane consistency', () => {
     expect(src).toContain('function authoredTrafficLaneOffsets(profileOrChunk, travelSign)');
     expect(src).toContain('function nearestAuthoredTrafficLaneOffset(profileOrChunk, travelSign, lateralOffset)');
     expect(src).toContain('function trafficRightShoulderOffset(profileOrChunk, travelSign)');
-    expect(src).toContain('t._emergencyHomeLaneOffset = nearestAuthoredTrafficLaneOffset(');
+    expect(src).toContain('_rrItem._emergencyHomeLaneOffset = nearestAuthoredTrafficLaneOffset(');
     expect(src).toContain('var highwayLaneOffsets = authoredTrafficLaneOffsets(');
     expect(src).toContain('var defaultOffset = highwayLaneOffsets[highwayLaneOffsets.length - 1]');
-    expect(src).toContain('t.laneOffset = nearestAuthoredTrafficLaneOffset(');
-    expect(src).toContain('var respSpeedLimit = getPostedLimitMphAt(roadStationFor(t))');
+    expect(src).toContain('_rrItem.laneOffset = nearestAuthoredTrafficLaneOffset(');
+    expect(src).toContain('var respSpeedLimit = getPostedLimitMphAt(roadStationFor(_rrItem))');
     expect(src).not.toContain("var defaultOffset = myDirSign === 1 ? -4.6 : 4.6");
     expect(src).not.toContain("var innerOffset = myDirSign === 1 ? -1.8 : 1.8");
     expect(src).not.toContain("var defaultMagPost = scn.id === 'highway' ? 4.6 : 1.5");
@@ -2158,7 +2159,7 @@ describe('RoadReady cross-street elevation invariants', () => {
     expect(src).toContain('var CROSS_STREET_LENGTH = MAP_SIZE * 1.5');
     expect(src).toContain('var crossRoadGeo = new T.PlaneGeometry(CROSS_STREET_LENGTH, crossWidth, 36, 2)');
     expect(src).toContain('if (crossStreetCorridorAt(this, worldX, worldY, 0)) return 0');
-    expect(src).toContain('recycleBranchVehicleToMain(infiniteWorldRef.current, t, playerY,');
+    expect(src).toContain('recycleBranchVehicleToMain(infiniteWorldRef.current, _rrItem, playerY,');
     expect(src).toContain('crossRoadPositions.setY(crvi, crossLocalSurfaceHeight(crvx, crvz) + 0.013)');
     expect(src).toContain('crossLocalSurfaceHeight(edgeLocalX, edgeLocalZ) + 0.018');
     expect(src).toContain('crossLocalSurfaceHeight(cdx, 0) + 0.019');
@@ -2212,7 +2213,7 @@ describe('RoadReady visual geometry invariants', () => {
     expect(src).toContain('var stopLineWidth = chunk.oneWay ? roadHalfW * 2 - 0.6 : roadHalfW - 0.3');
     expect(src).toContain('var crossApproachDirections = chunk.crossStreetOneWayDirection');
     expect(src).toContain('var activeControl = null');
-    expect(src).toContain('var aiFrontOverhang = vehicleFootprint(t.type).length * 0.5 + 0.25');
+    expect(src).toContain('var aiFrontOverhang = vehicleFootprint(_rrItem.type).length * 0.5 + 0.25');
     expect(src).toContain('var approach = playerControlApproach(world, s, car, playerLength)');
     expect(src).toContain('function trafficSignalMovementIndication(signal, approachGroup, turnIntent)');
     expect(src).toContain('var playerMovement = intersectionMovementPath(');
@@ -2301,7 +2302,7 @@ describe('RoadReady visual geometry invariants', () => {
     expect(src).toContain('function assessRoadLanePosition(profileOrChunk, lateralOffset, travelSign)');
     expect(src).toContain('function controlDistanceAhead(world, signal, car, vehicleLength)');
     expect(src).toContain('var departureAssessment = assessRoadLanePosition');
-    expect(src).toContain('var hudGapState = followingVehicleRoadState(infiniteWorldRef.current, car, t,');
+    expect(src).toContain('var hudGapState = followingVehicleRoadState(infiniteWorldRef.current, car, _rrItem,');
     expect(src).toContain("if (scn.weather === 'rain') streamedPuddlesForChunk(iw, ci)");
     expect(src).toContain('Splash audio is emitted once on puddle entry by the physics loop.');
     expect(src).not.toContain('var offset = car.x - roadCenter;');

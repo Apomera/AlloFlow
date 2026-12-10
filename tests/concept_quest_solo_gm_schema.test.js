@@ -27,10 +27,12 @@ function correctResponse(item) {
 }
 
 describe('Solo GM uses the actual authored Assess schema', () => {
-  it('retains all nine production example formats and marks only written types for self-review', () => {
+  // 1f75aef80a added keyless likert and opinion-mcq examples to the authored schema; like the
+  // written types they have no automatic key, so they are self-review and never scored.
+  it('retains all eleven production example formats and marks only written and opinion types for self-review', () => {
     const bank = solo.normalizeItems(content(Object.values(authored)));
-    expect(bank).toHaveLength(9);
-    expect(bank.filter(item => item.selfReviewRequired).map(item => item.type)).toEqual(['short-answer', 'self-explanation']);
+    expect(bank).toHaveLength(11);
+    expect(bank.filter(item => item.selfReviewRequired).map(item => item.type)).toEqual(['short-answer', 'self-explanation', 'likert', 'opinion-mcq']);
   });
   it('includes Answer + Evidence choices even when normalized options is an empty array', () => {
     const resource = content([authored['answer-evidence']]);

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(__dirname, '..');
@@ -162,7 +163,7 @@ describe('Export Parity Wave 28 (Phase 14) — TTS Table/Code Narration, STEM Br
     ];
     for (const rel of deliverables) {
       const rootHash = sha256(rel);
-      for (const prefix of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+      for (const prefix of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
         expect(sha256(`${prefix}/${rel}`), `${prefix}/${rel} must match root SHA-256`).toBe(rootHash);
       }
     }

@@ -2533,6 +2533,8 @@ function _ensureMemoryAidThemeCss() {
   const notPrim = ':not(.bg-teal-700):not(.bg-teal-700 *):not(.bg-teal-800):not(.bg-teal-800 *):not(.bg-cyan-800):not(.bg-cyan-800 *):not(.bg-cyan-900):not(.bg-cyan-900 *):not(.bg-emerald-700):not(.bg-emerald-700 *):not(.bg-emerald-800):not(.bg-emerald-800 *):not(.bg-fuchsia-700):not(.bg-fuchsia-700 *):not(.bg-fuchsia-800):not(.bg-fuchsia-800 *):not(.bg-red-700):not(.bg-red-700 *):not(.bg-red-800):not(.bg-red-800 *):not(.bg-violet-800):not(.bg-violet-800 *):not(.bg-violet-900):not(.bg-violet-900 *)';
   const warmSel = ':is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"])';
   const darkSel = ':is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"])';
+  // The app's dark theme stays outside a lesson page that is showing one of the light reading themes.
+  const notLightPage = ':not(:where(.allo-rt-light *))';
   const hcSel = ':is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"])';
   style.textContent = [
     '[data-memory-aid-panel="true"] :is(button,a,input,select,textarea,summary){touch-action:manipulation;}',
@@ -2541,15 +2543,16 @@ function _ensureMemoryAidThemeCss() {
     `${warmSel} ${root} ${lightBg}{background-image:none !important;background-color:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#d4b895) !important;}`,
     `${warmSel} ${root} :is(h1,h2,h3,h4,p,span,label,legend,small,li,dt,dd,strong,em,summary,a,button)${notPrim}{color:var(--allo-rt-fg,#432714) !important;}`,
     `${warmSel} ${root} :is(input,select,textarea){background-color:var(--allo-rt-bg,#fdf6ec) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#9a7449) !important;}`,
-    `${darkSel} ${root}{background-image:none !important;background-color:#0f172a !important;color:#f1f5f9 !important;border-color:#334155 !important;}`,
-    `${darkSel} ${root} ${lightBg}{background-image:none !important;background-color:#1e293b !important;color:#f1f5f9 !important;border-color:#475569 !important;}`,
-    `${darkSel} ${root} :is(h1,h2,h3,h4,p,span,label,legend,small,li,dt,dd,strong,em,summary,a,button)${notPrim}{color:#f1f5f9 !important;}`,
-    `${darkSel} ${root} :is(input,select,textarea){background-color:#0f172a !important;color:#f8fafc !important;border-color:#64748b !important;}`,
-    `${darkSel} ${root} ${primBg}{color:#ffffff !important;}`,
-    `${darkSel} ${root} :focus-visible{outline:3px solid #5eead4 !important;outline-offset:2px !important;}`,
+    `${darkSel} ${root}${notLightPage}{background-image:none !important;background-color:#0f172a !important;color:#f1f5f9 !important;border-color:#334155 !important;}`,
+    `${darkSel} ${root}${notLightPage} ${lightBg}{background-image:none !important;background-color:#1e293b !important;color:#f1f5f9 !important;border-color:#475569 !important;}`,
+    `${darkSel} ${root}${notLightPage} :is(h1,h2,h3,h4,p,span,label,legend,small,li,dt,dd,strong,em,summary,a,button)${notPrim}{color:#f1f5f9 !important;}`,
+    `${darkSel} ${root}${notLightPage} :is(input,select,textarea){background-color:#0f172a !important;color:#f8fafc !important;border-color:#64748b !important;}`,
+    `${darkSel} ${root}${notLightPage} ${primBg}{color:#ffffff !important;}`,
+    `${darkSel} ${root}${notLightPage} :focus-visible{outline:3px solid #5eead4 !important;outline-offset:2px !important;}`,
     `html${hcSel} ${root},html${hcSel} ${root} ${lightBg},html${hcSel} ${root} :is(input,select,textarea,button,fieldset,article,section,header){background-image:none !important;background-color:#000000 !important;color:#ffffff !important;border-color:#fbbf24 !important;box-shadow:none !important;}`,
     `html${hcSel} ${root} :is(h1,h2,h3,h4,p,span,label,legend,small,li,dt,dd,strong,em,summary,a)${notPrim}:not([aria-pressed="true"]):not([aria-pressed="true"] *){color:#ffffff !important;}`,
-    `html${hcSel} ${root} :is(${primBg},button[aria-pressed="true"]),html[data-reading-theme="highContrast"][class~="theme-contrast"] [data-memory-aid-studio="true"] button[aria-pressed="true"],html[data-reading-theme="highContrast"] [data-memory-aid-studio="true"] button[aria-pressed="true"][aria-current]{background-color:#ffff00 !important;color:#000000 !important;border:2px solid #ffffff !important;opacity:1 !important;}`,
+    // :not(#ma-hc) x3 outranks the app's reading-theme pressed-button rule (two :not(#id)), which painted --allo-rt-hl under this black text.
+    `html${hcSel} ${root} :is(${primBg},button[aria-pressed="true"]):not(#ma-hc):not(#ma-hc):not(#ma-hc),html[data-reading-theme="highContrast"][class~="theme-contrast"] [data-memory-aid-studio="true"] button[aria-pressed="true"],html[data-reading-theme="highContrast"] [data-memory-aid-studio="true"] button[aria-pressed="true"][aria-current]{background-color:#ffff00 !important;color:#000000 !important;border:2px solid #ffffff !important;opacity:1 !important;}`,
     `html${hcSel} ${root} :is(${primBg},button[aria-pressed="true"]) *,html[data-reading-theme="highContrast"][class~="theme-contrast"] [data-memory-aid-studio="true"] button[aria-pressed="true"] *,html[data-reading-theme="highContrast"] [data-memory-aid-studio="true"] button[aria-pressed="true"][aria-current] *{background-color:transparent !important;color:#000000 !important;}`,
     `${hcSel} ${root} :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important;}`,
     `@media (prefers-contrast: more){:root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) ${root}{background-color:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important;}}`,

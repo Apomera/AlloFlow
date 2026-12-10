@@ -9,7 +9,7 @@ function _ensureVisualPanelA11yCss() {
     var RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
     var DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
     var HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
-    var on = function (ps, suf) { return ps.map(function (p) { return p + ' ' + SC + suf; }).join(', '); };
+    var on = function (ps, suf) { return ps.map(function (p) { return p + ' ' + SC + ':not(:where(.allo-rt-light *))' + suf; }).join(', '); };
     st.textContent = [
       SC + ' :where(button, a, input, select, textarea, summary, [role="button"]) { touch-action: manipulation; }',
       SC + ' :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2px !important; }',
@@ -791,6 +791,17 @@ const VisualPanelGrid = React.memo(({ visualPlan, onRefinePanel, onAnimatePanel,
     const [drawingCurrent, setDrawingCurrent] = React.useState(null);
     const [refineInput, setRefineInput] = React.useState('');
     const [imageOverrides, setImageOverrides] = React.useState(initialAnnotations?.imageOverrides || {});
+    // The Document Builder can save label positions while this panel is mounted; adopt them
+    // so the panel neither shows nor re-saves stale ones. labelSyncRev marks those saves.
+    const labelSyncRev = initialAnnotations?.labelSyncRev;
+    const seenLabelSyncRev = React.useRef(labelSyncRev);
+    React.useEffect(() => {
+        if (!labelSyncRev || seenLabelSyncRev.current === labelSyncRev) return;
+        seenLabelSyncRev.current = labelSyncRev;
+        setUserLabels(initialAnnotations?.userLabels || {});
+        setAiLabelPositions(initialAnnotations?.aiLabelPositions || {});
+        setAiLabelAnchors(prev => ({ ...prev, ...(initialAnnotations?.aiLabelAnchors || {}) }));
+    }, [labelSyncRev]);
     // Inline animate/regen prompt UI state — uses the same single-input pattern
     // as the refine input so we don't introduce a modal surface. animatingPanelIdx
     // tracks which panel has the "What should animate?" input open; regenFrame

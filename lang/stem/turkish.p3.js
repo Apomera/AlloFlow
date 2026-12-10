@@ -11626,7 +11626,6 @@
       "ships_sunk": "Batan gemiler",
       "naval_coordinates_work_the_same_way_as": "Deniz koordinatları matematik koordinatlarıyla aynı şekilde işler. Harf + sayı = ızgarada bir nokta.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron burada!",
       "new_york_ny": "New York, NY",
       "london_uk": "Londra, BK",
       "cairo_egypt": "Kahire, Mısır",

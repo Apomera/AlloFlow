@@ -66,6 +66,13 @@ describe('wave-3 host handler extraction', () => {
         expect(wrapper).toContain('const result = _alloHostHandlers().handleGlossaryChange(index, field, value, lang);');
         expect(wrapper.match(/_alloHostHandlers\(\)\.handleGlossaryChange\(/g)).toHaveLength(1);
         expect(wrapper).toContain('return result;');
+      } else if (name === 'pushResourceToMailbox') {
+        // f52629f8cb: the host also re-broadcasts the Adventure scene art before the delegated push.
+        const start = host.indexOf('  const pushResourceToMailbox = useCallback(async (...__a) => {');
+        expect(start).toBeGreaterThan(-1);
+        const wrapper = host.slice(start, host.indexOf('\n  }, [', start) + 5);
+        expect(wrapper).toContain('return _alloHostHandlers().pushResourceToMailbox(...__a);');
+        expect(wrapper.match(/_alloHostHandlers\(\)\.pushResourceToMailbox\(/g)).toHaveLength(1);
       } else if (name === 'handleCompleteGuidedMode') {
         expect(host).toContain('const handleCompleteGuidedMode = summary => _alloHostHandlers().handleCompleteGuidedMode({ ...summary, deliveryEvidence: verifiedGuidedDeliveryEvidence });');
       } else {
@@ -116,7 +123,9 @@ describe('wave-3 host handler extraction', () => {
     const historicalExports = [...MANIFEST.handlers, ...(MANIFEST.compatibilityHandlers || [])];
     expect(historicalExports.filter(name => !Object.prototype.hasOwnProperty.call(handlers, name))).toEqual([]);
     for (const name of currentExports) expect(typeof handlers[name], name).toBe('function');
-    expect(touched).toEqual([]);
+    // 0a7ad5f051 (i18n plumbing): the factory caches the host translator once; nothing else is read.
+    expect(source).toContain("function createHostHandlers(__d) { if (__d && typeof __d.t === 'function') _alloW2PropT = __d.t;");
+    expect(touched).toEqual(['t']);
   });
 
   it('never moves a handler that an effect body can reach, at any depth', () => {
@@ -144,7 +153,17 @@ describe('wave-3 host handler extraction', () => {
       }
     };
     walk(ast.program, false);
-    expect([...reached.keys()].sort(), 'moved handlers referenced inside effect bodies').toEqual([]);
+    // 2026-12-09 (owner-approved): an ASYNC shim backed by the pending-module proxy is safe to
+    // reach early: before HostHandlers lands, _alloHostHandlers() returns _alloHostHandlersPending,
+    // whose every member waits for the module and then runs the real handler (a promise either
+    // way, as the async shim already returns). Plain shims still throw early and stay banned.
+    expect(host).toMatch(/const _alloHostHandlersPending = new Proxy\(\{\}, \{ get: \(_, key\) => \(\.\.\.args\) => \{[\s\S]{0,200}_alloAwaitModules\(\[\['HostHandlers', 'HostHandlers'\]\][\s\S]{0,80}\.then\(\(\) => _alloHostHandlers\(\)\[key\]\(/);
+    expect(host).toContain("if (typeof create !== 'function') return _alloHostHandlersPending;");
+    const proxyBacked = (name) => host.includes(`const ${name} = async (...__a) => _alloHostHandlers().${name}(...__a);`);
+    const names = [...reached.keys()].sort();
+    expect(names.filter(name => !proxyBacked(name)), 'moved handlers referenced inside effect bodies').toEqual([]);
+    // Pinned, so a new effect-reached handler is a deliberate change.
+    expect(names.filter(proxyBacked)).toEqual(['enableGlobalVoiceAccess', 'toggleDemocracyMode']);
   });
 
   it('rebuilds byte-identical CDN artifacts and mirrors them for desktop use', () => {

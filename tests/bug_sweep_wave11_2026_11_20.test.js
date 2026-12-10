@@ -33,8 +33,10 @@ describe('Wave 11 bug sweep (2026-11-20) — Pass 1: Core Views & Handlers', () 
     expect(src).toContain("mathMode === 'Fluency Probes'");
     expect(src).not.toContain("mathMode === 'Fluency Probe'");
     // DbqPanel allows custom mode without source text and reads #dbq-custom-docs
-    expect(src).toContain("disabled={(!hasSourceOrAnalysis && window._dbqMode !== 'custom') || isProcessing || !aiTextAvailable}");
-    expect(src).toContain("document.getElementById('dbq-custom-docs')?.value?.trim()");
+    // 674ad195a5: the mode now lives in activeDbqMode, links/search also run without source text,
+    // and the panel's ids carry a per-instance prefix.
+    expect(src).toContain("disabled={(!hasSourceOrAnalysis && activeDbqMode !== 'custom' && activeDbqMode !== 'links' && activeDbqMode !== 'search') || isProcessing || !aiTextAvailable}");
+    expect(src).toContain("document.getElementById(pfx + 'dbq-custom-docs')?.value?.trim()");
     // SourceView pasteImage checks aiReady, 20MB limit, and attaches onerror/onabort
     expect(src).toMatch(/const pasteImage\s*=\s*\(event\)\s*=>\s*\{[\s\S]{0,180}!aiReady/);
     expect(src).toContain('blob.size > 20 * 1024 * 1024');

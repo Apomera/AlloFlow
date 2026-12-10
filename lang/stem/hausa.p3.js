@@ -11626,7 +11626,6 @@
       "ships_sunk": "Jiragen da suka nutse",
       "naval_coordinates_work_the_same_way_as": "Madaidaitan sojan ruwa suna aiki kamar madaidaitan lissafi. Haruf + lamba = digo a kan grid.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron yana nan!",
       "new_york_ny": "New York, NY",
       "london_uk": "Landan, UK",
       "cairo_egypt": "Alkahira, Masar",

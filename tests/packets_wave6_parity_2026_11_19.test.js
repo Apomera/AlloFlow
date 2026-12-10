@@ -148,6 +148,8 @@ describe('Item #1 — Find Sounds (isolation) middle & last naming + clips + ski
       makeIsoRow('clap', ['k', 'l', 'a', 'p'], 2, 'a', ['k', 'l', 'a', 'p']),
     ];
     const { lesson } = loader.lessonFromPack(rows, { core, banks: BANKS, activities: ['isolation'], title: 'Iso skip', lessonId: 'L-w6-iso-skip', instructionsOnce: true });
+    // 2026-12-09: letters hidden starts Read the choices On; this test is about the directions, so it is set Off.
+    lesson.defaultTools = { choices: 0 };
     const items = lesson.blocks[0].items;
     const f = openFile(loader.buildHtml(lesson, { core }));
     f.start();
@@ -585,8 +587,10 @@ describe('Item #9 — Vocabulary R replay shortcut (practice & check) + inline v
   const VOICES = [{ lang: 'en-US', localService: true, name: 'On device' }];
   const makeVocab = (mode = 'practice', readAloud = true) => {
     const rows = V.draftRows({ words: V.parseWords('habitat, predator, prey, cell, bat, adapt, camouflage, ancient').words, bank: vocabBank });
-    const lesson = V.lessonFromVocab({ loader, rows, types: ['blank'], mode, readAloud });
-    return V.buildVocabPacket({ lesson, loader, rows, bank: vocabBank, readAloud });
+    // 7a763f7390: Read aloud is off by default in a vocabulary check; a check with Read aloud opts in (as in packets_wave8_vocab_audio).
+    const allowReadAloudInCheck = mode === 'check' && readAloud;
+    const lesson = V.lessonFromVocab({ loader, rows, types: ['blank'], mode, readAloud, allowReadAloudInCheck });
+    return V.buildVocabPacket({ lesson, loader, rows, bank: vocabBank, readAloud, allowReadAloudInCheck });
   };
 
   it('replays question on R in practice mode, ignores R when readAloud is off, and fills ___ inline in var(--ok) on reveal', async () => {

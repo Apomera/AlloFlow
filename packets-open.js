@@ -39,11 +39,11 @@
   var MAX_SAVE = 20 * 1024 * 1024;     // characters in one results file
   var SAVE_TYPES = { csv: 'text/csv;charset=utf-8', json: 'application/json' };
   var MAKERS = {
-    words: { href: 'packets-make.html', name: 'Make Word Sounds practice', reopens: true },
-    sound_check: { href: 'packets-sound-check.html', name: 'Adaptive Sound Skills Check', reopens: true },
-    word_reading_cat: { href: 'packets-cat.html', name: 'Adaptive Word Reading Check', reopens: true },
+    words: { href: 'packets-make.html', name: 'Make phonics and sound practice', reopens: true },
+    sound_check: { href: 'packets-sound-check.html', name: 'Sound Skills Check', reopens: true },
+    word_reading_cat: { href: 'packets-cat.html', name: 'Word Reading Check', reopens: true },
     vocab: { href: 'packets-vocab.html', name: 'Make vocabulary practice', reopens: true },
-    symbol: { href: 'packets-symbol-runner.html', name: 'Make Symbol Runner practice', reopens: true },
+    symbol: { href: 'packets-symbol-runner.html', name: 'Make quick-naming practice', reopens: true },
     math: { href: 'packets-math-practice.html', name: 'Make math fact practice', reopens: true },
     check: { href: 'packets-check.html', name: 'Make a math check', reopens: true },
     read: { href: 'packets-read-along.html', name: 'Make a read-along', reopens: true },
@@ -53,7 +53,7 @@
     stem: { href: 'packets-stem-lab.html', name: 'STEM Labs', reopens: true },
     life: { href: 'packets-life-skills.html', name: 'Life Skills & Transition', reopens: true },
     aac: { href: 'packets-aac.html', name: 'AAC Boards', reopens: true },
-    sel: { href: 'packets-sel.html', name: 'Focus & UDL Toolkits', reopens: true },
+    sel: { href: 'packets-sel.html', name: 'Focus & Calm-Down Tools', reopens: true },
     playlist: { href: 'packets-playlist.html', name: 'Unit Playlists', reopens: true },
     compile: { href: 'packets-compile.html', name: 'Compile Activity', reopens: true },
   };
@@ -570,6 +570,10 @@
     ht: 'Haitian Creole',
     sw: 'Swahili',
     fa: 'Farsi / Dari',
+    ln: 'Lingala',
+    rw: 'Kinyarwanda',
+    rn: 'Kirundi',
+    ps: 'Pashto',
   };
 
   // What kind of file it is, from its two JSON blocks (as packets_reopen.js tells them apart).
@@ -606,10 +610,10 @@
       : (check && !isHelpCheck) ? 'check'
       : every(/^math_/) ? 'math'
       : 'words';
-    var label = kind === 'sound_check' ? 'Adaptive Sound Skills Check'
-      : kind === 'word_reading_cat' ? 'Adaptive Word Reading Check'
+    var label = kind === 'sound_check' ? 'Sound Skills Check'
+      : kind === 'word_reading_cat' ? 'Word Reading Check'
       : kind === 'vocab' ? (check ? 'Vocabulary check' : 'Vocabulary practice')
-      : kind === 'symbol' ? (check ? 'Symbol naming check' : 'Symbol Runner practice')
+      : kind === 'symbol' ? (check ? 'Symbol naming check' : 'Quick-naming practice')
       : kind === 'maze' ? (check ? 'CBM-Maze reading check' : 'CBM-Maze reading practice')
       : kind === 'choice' ? (check ? 'Choice, Sort & Write check' : 'Choice, Sort & Write practice')
       : kind === 'manipulatives' ? (check ? 'Visual Math Manipulatives check' : 'Visual Math Manipulatives practice')
@@ -622,7 +626,7 @@
       : kind === 'check' ? 'A check'
       : kind === 'math' ? 'Math fact practice'
       : kind === 'read' ? 'A read-along'
-      : (check ? 'Word Sounds check' : 'Word Sounds practice');
+      : (check ? 'Phonics and sound check' : 'Phonics and sound practice');
     var all = blocks.reduce(function (list, block) { return list.concat(block.items); }, []);
     var items = isObject(m.check) && Number(m.check.items) > 0 ? Number(m.check.items) : all.filter(function (item) { return !(isObject(item) && item.practice); }).length;
     var title = String(m.title || lesson.title || '').replace(/\s+/g, ' ').trim().slice(0, 120);

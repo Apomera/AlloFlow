@@ -20,7 +20,8 @@ beforeEach(() => {
   load = 1;
   context = new Proxy({
     measureText(text) { return { width: String(text).length * (parseFloat(this.font?.match(/(\d+(?:\.\d+)?)px/)?.[1]) || 10) * 0.6 }; },
-    createLinearGradient: () => ({ addColorStop() {} }),
+    // Gradients keep their colour stops so the gradient ground fill can be identified.
+    createLinearGradient: () => ({ stops: [], addColorStop(offset, color) { this.stops.push(color); } }),
     createRadialGradient: () => ({ addColorStop() {} }),
     createImageData: (width, height) => ({ data: new Uint8ClampedArray(width * height * 4) }),
   }, {
@@ -90,7 +91,8 @@ async function paint({ state = cruise, ctrl = controls, width = 800, height = 72
   expect(errors).not.toHaveBeenCalled();
   return api().getFlightInstrumentLayout(width, height, latest.thirdPerson);
 }
-const redTape = tape => commands.filter(command => command.method === 'fillRect' && command.fill === 'rgba(239,68,68,0.3)'
+// 1f75aef80a: the stall band is painted at 0.32 alpha (stem_tool_flightsim.js:21165).
+const redTape = tape => commands.filter(command => command.method === 'fillRect' && command.fill === 'rgba(239,68,68,0.32)'
   && command.args[0] === tape.x && command.args[2] === tape.w);
 const tapeValue = tape => commands.find(command => command.method === 'fillText' && command.args[1] === tape.x + tape.w / 2
   && command.args[2] === tape.y + tape.h / 2 + 4)?.args[0];
@@ -193,7 +195,9 @@ describe('Aircraft-specific painted instruments', () => {
       && command.args[1] === layout.horizon.y);
     expect(index).toBeGreaterThanOrEqual(0);
     const end = commands.findIndex((command, position) => position > index && command.method === 'restore');
-    const ground = commands.slice(index, end).find(command => command.method === 'fillRect' && command.fill === '#65a30d');
+    // 1f75aef80a: the ground is a gradient (first stop #84cc16) when gradients exist; #65a30d is the fallback.
+    const ground = commands.slice(index, end).find(command => command.method === 'fillRect'
+      && (command.fill === '#65a30d' || (command.fill && command.fill.stops && command.fill.stops[0] === '#84cc16')));
     expect(ground).toBeTruthy();
     // Released cyclic recenters during the actual frame; compare the drawn
     // attitude with that live command, keeping the physical sign independent.

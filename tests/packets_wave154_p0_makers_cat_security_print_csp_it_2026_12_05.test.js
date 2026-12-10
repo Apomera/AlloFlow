@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
 import { openMaker } from './helpers/packets_maker_page.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = resolve(process.cwd());
@@ -133,7 +134,8 @@ describe('Wave 154: P0 Makers, Adaptive CAT Resume, Check Security, Print/DOCX, 
   it('Workstream A1: Maze Classroom Bundle succeeds in Check & Practice modes, Examiner Directions use state.timeMin + silent Check + CBM-Maze formula, and Check bilingual intro uses CHECK_INTROS', async () => {
     // 1. All 10 languages in packets_station_bilingual.js expose distinct Check-mode intros
     const langs = Object.keys(SB.LANGUAGES);
-    expect(langs.length).toBe(10);
+    // 2026-12-09: 14 with the Lingala, Kinyarwanda, Kirundi and Pashto written packs (ln rw rn ps), each with its own Check intro.
+    expect(langs.length).toBe(14);
     expect(SB.CHECK_INTROS).toBeTruthy();
     for (const lc of langs) {
       expect(typeof SB.CHECK_INTROS[lc]).toBe('string');
@@ -915,7 +917,7 @@ describe('Wave 154: P0 Makers, Adaptive CAT Resume, Check Security, Print/DOCX, 
       'packets-it.html',
       'packets-about.html',
     ];
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const f of deliverables) {
       const rootHash = sha256(f);
       for (const dir of mirrors) {

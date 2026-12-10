@@ -5250,7 +5250,7 @@
           return false;
         }
         function playAnchorAudio(item, opts) {
-          if (soundMuted || destroyed || _mfGlobalMuted() || _srTtsProviderOff()) return false;
+          if (soundMuted || destroyed || (typeof _mfGlobalMuted === 'function' && _mfGlobalMuted()) || _srTtsProviderOff()) return false;
           var uri = resolveItemAudio(item);
           if (uri && typeof root.Audio === 'function') {
             try {

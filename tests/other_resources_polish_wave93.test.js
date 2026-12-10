@@ -4,11 +4,12 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
 const modulesDir = path.resolve(ROOT, 'desktop/web-app/node_modules');
-const MIRRORS = ['', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+const MIRRORS = presentCopies(['', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
 
 let React;
 let ReactDOMClient;
@@ -260,7 +261,7 @@ describe('Other Resources Polish — Wave 93 (MaineSLD, SpeechSetup, AdventureVi
   it('view_adventure_module.js: 4-way parity, AST 84/84 typed buttons & 1/1 slider, live mount WCAG CSS, textarea Enter guard, and 0 axe violations', async () => {
     assertFourWayParity('view_adventure_module.js');
     const ast = auditModuleAst('view_adventure_module.js');
-    expect(ast.reactBtnTotal).toBe(84);
+    expect(ast.reactBtnTotal).toBe(115); // P2P/democracy/scene features, all typed (87e4562163..07ab565373)
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.rangeSliders).toBe(1);
@@ -455,16 +456,18 @@ describe('Other Resources Polish — Wave 93 (MaineSLD, SpeechSetup, AdventureVi
     const textarea = mountEl.querySelector('textarea[data-help-key="adventure_input_field"]');
     expect(textarea).toBeTruthy();
 
+    // Default rigor mode ('standards', 87e4562163): bare Enter is a newline, Ctrl/Cmd+Enter submits.
     await act(async () => {
-      textarea.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true, cancelable: true }));
-      const imeEv = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+      textarea.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      textarea.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', altKey: true, ctrlKey: true, bubbles: true, cancelable: true }));
+      const imeEv = new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true, cancelable: true });
       Object.defineProperty(imeEv, 'keyCode', { value: 229 });
       textarea.dispatchEvent(imeEv);
     });
     expect(onSubmit).not.toHaveBeenCalled();
 
     await act(async () => {
-      textarea.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      textarea.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true, cancelable: true }));
     });
     expect(onSubmit).toHaveBeenCalledTimes(1);
 

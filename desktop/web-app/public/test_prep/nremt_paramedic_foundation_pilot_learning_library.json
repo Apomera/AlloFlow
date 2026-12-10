@@ -4795,152 +4795,699 @@
     {
       "term": "Vallecula",
       "definition": "Anatomical groove between the base of the tongue and anterior surface of the epiglottis where a curved Macintosh laryngoscope blade tip seats to lift the epiglottis indirectly.",
-      "unitId": "nrp-d1-airway-ventilation"
+      "unitId": "nrp-d1-airway-ventilation",
+      "id": "nremt-paramedic-foundation-pilot-term-01eb6ec1230dd5d6",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "vallecula"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nrp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-01",
+            "chapterTitle": "Chapter 1: Advanced Airway Management, Capnography, RSI & Respiratory Emergencies",
+            "sectionId": "nrp-ch-01-sec-01",
+            "sectionHeading": "Advanced Airway Anatomy, Laryngoscopy, ETI, Supraglottic Airways & Cricothyrotomy",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Surgical Cricothyrotomy",
       "definition": "Emergency invasive airway creating an opening directly through the cricothyroid membrane between the thyroid and cricoid cartilages during a cannot-intubate, cannot-oxygenate crisis.",
-      "unitId": "nrp-d1-airway-ventilation"
+      "unitId": "nrp-d1-airway-ventilation",
+      "id": "nremt-paramedic-foundation-pilot-term-8550698c4b3ab1b9",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "surgical cricothyrotomy"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nrp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-01",
+            "chapterTitle": "Chapter 1: Advanced Airway Management, Capnography, RSI & Respiratory Emergencies",
+            "sectionId": "nrp-ch-01-sec-01",
+            "sectionHeading": "Advanced Airway Anatomy, Laryngoscopy, ETI, Supraglottic Airways & Cricothyrotomy",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Waveform Capnography (ETCO2)",
       "definition": "Continuous real-time graphic and numeric measurement of exhaled carbon dioxide (normal 35–45 mmHg) serving as the gold standard for ETT confirmation, ventilation, and perfusion monitoring.",
-      "unitId": "nrp-d1-airway-ventilation"
+      "unitId": "nrp-d1-airway-ventilation",
+      "id": "nremt-paramedic-foundation-pilot-term-77b0421ee88caa36",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "waveform capnography (etco2)",
+          "waveform capnography",
+          "etco2"
+        ],
+        "occurrenceCount": 11,
+        "chapterIds": [
+          "nrp-ch-01",
+          "nrp-ch-02",
+          "nrp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-01",
+            "chapterTitle": "Chapter 1: Advanced Airway Management, Capnography, RSI & Respiratory Emergencies",
+            "sectionId": "nrp-ch-01-sec-02",
+            "sectionHeading": "Waveform Capnography (ETCO2 35–45 mmHg, Shark-Fin, Drop to Zero & ROSC Spike)",
+            "occurrences": 5
+          },
+          {
+            "chapterId": "nrp-ch-01",
+            "chapterTitle": "Chapter 1: Advanced Airway Management, Capnography, RSI & Respiratory Emergencies",
+            "sectionId": "nrp-ch-01-sec-03",
+            "sectionHeading": "Rapid Sequence Intubation (RSI): Preoxygenation, Induction & Paralytic Agents",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "nrp-ch-01",
+            "chapterTitle": "Chapter 1: Advanced Airway Management, Capnography, RSI & Respiratory Emergencies",
+            "sectionId": "nrp-ch-01-sec-05",
+            "sectionHeading": "Critical Respiratory Emergencies: Status Asthmaticus, COPD, PE, Edema & Tension Pneumothorax",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "nrp-ch-02",
+            "chapterTitle": "Chapter 2: Cardiology, 12-Lead ECG Localization, Dysrhythmias & ACLS Resuscitation",
+            "sectionId": "nrp-ch-02-sec-04",
+            "sectionHeading": "Cardiac Arrest & ACLS Resuscitation (VF/pVT, PEA/Asystole H/T Causes & Post-ROSC)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "nrp-ch-03",
+            "chapterTitle": "Chapter 3: Multisystem Trauma, Shock Resuscitation, Burns & OB/Pediatric Emergencies",
+            "sectionId": "nrp-ch-03-sec-02",
+            "sectionHeading": "Traumatic Brain Injury (Cushing Triad, GCS, CPP = MAP - ICP) & Spinal Cord Trauma",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Shark-Fin Capnogram",
       "definition": "Upsloping, rounded Phase III alveolar plateau on waveform capnography caused by uneven alveolar emptying in lower-airway bronchospasm such as asthma or COPD.",
-      "unitId": "nrp-d1-airway-ventilation"
+      "unitId": "nrp-d1-airway-ventilation",
+      "id": "nremt-paramedic-foundation-pilot-term-53064a3784a67af0"
     },
     {
       "term": "Rapid Sequence Intubation (RSI)",
       "definition": "Coordinated administration of an induction sedative and rapid neuromuscular blocker following preoxygenation and hemodynamic optimization to secure an endotracheal airway rapidly.",
-      "unitId": "nrp-d1-airway-ventilation"
+      "unitId": "nrp-d1-airway-ventilation",
+      "id": "nremt-paramedic-foundation-pilot-term-ee20deef8fcdcace",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rapid sequence intubation (rsi)",
+          "rapid sequence intubation",
+          "rsi"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nrp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-01",
+            "chapterTitle": "Chapter 1: Advanced Airway Management, Capnography, RSI & Respiratory Emergencies",
+            "sectionId": "nrp-ch-01-sec-03",
+            "sectionHeading": "Rapid Sequence Intubation (RSI): Preoxygenation, Induction & Paralytic Agents",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Plateau Pressure (Pplat)",
       "definition": "Static end-inspiratory alveolar pressure measured during a ventilator inspiratory hold (kept <= 30 cmH2O) that isolates lung compliance from airway resistance.",
-      "unitId": "nrp-d1-airway-ventilation"
+      "unitId": "nrp-d1-airway-ventilation",
+      "id": "nremt-paramedic-foundation-pilot-term-5b06489cc10bd052",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "plateau pressure (pplat)",
+          "plateau pressure",
+          "pplat"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nrp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-01",
+            "chapterTitle": "Chapter 1: Advanced Airway Management, Capnography, RSI & Respiratory Emergencies",
+            "sectionId": "nrp-ch-01-sec-04",
+            "sectionHeading": "Mechanical Ventilation, BiPAP/CPAP, Tidal Volume (6–8 mL/kg IBW) & Airway Pressures",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Auto-PEEP (Breath Stacking)",
       "definition": "Progressive alveolar air trapping occurring when incomplete exhalation in asthma or COPD elevates intrathoracic pressure, impairing venous return and triggering obstructive hypotension.",
-      "unitId": "nrp-d1-airway-ventilation"
+      "unitId": "nrp-d1-airway-ventilation",
+      "id": "nremt-paramedic-foundation-pilot-term-5bf0838d36116d12",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "auto-peep (breath stacking)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nrp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-01",
+            "chapterTitle": "Chapter 1: Advanced Airway Management, Capnography, RSI & Respiratory Emergencies",
+            "sectionId": "nrp-ch-01-sec-04",
+            "sectionHeading": "Mechanical Ventilation, BiPAP/CPAP, Tidal Volume (6–8 mL/kg IBW) & Airway Pressures",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Needle Thoracostomy",
       "definition": "Emergency pleural decompression via a large-bore angiocatheter at the 4th–5th ICS anterior/midaxillary line or 2nd ICS MCL to relieve tension pneumothorax.",
-      "unitId": "nrp-d1-airway-ventilation"
+      "unitId": "nrp-d1-airway-ventilation",
+      "id": "nremt-paramedic-foundation-pilot-term-43f4b10b612328f8",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "needle thoracostomy"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nrp-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-01",
+            "chapterTitle": "Chapter 1: Advanced Airway Management, Capnography, RSI & Respiratory Emergencies",
+            "sectionId": "nrp-ch-01-sec-05",
+            "sectionHeading": "Critical Respiratory Emergencies: Status Asthmaticus, COPD, PE, Edema & Tension Pneumothorax",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Right Ventricular MI (RVMI)",
       "definition": "Preload-dependent myocardial infarction accompanying up to 40% of inferior STEMIs (confirmed via ST elevation in V4R) in which nitrates and morphine can precipitate catastrophic hypotension.",
-      "unitId": "nrp-d2-cardiology-ecg"
+      "unitId": "nrp-d2-cardiology-ecg",
+      "id": "nremt-paramedic-foundation-pilot-term-043c77126749f9e9",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "right ventricular mi (rvmi)",
+          "right ventricular mi",
+          "rvmi"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nrp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-02",
+            "chapterTitle": "Chapter 2: Cardiology, 12-Lead ECG Localization, Dysrhythmias & ACLS Resuscitation",
+            "sectionId": "nrp-ch-02-sec-01",
+            "sectionHeading": "Cardiac Electrophysiology, 12-Lead Axis, Contiguous MI Localization & Right Ventricular MI",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "nrp-ch-02",
+            "chapterTitle": "Chapter 2: Cardiology, 12-Lead ECG Localization, Dysrhythmias & ACLS Resuscitation",
+            "sectionId": "nrp-ch-02-sec-05",
+            "sectionHeading": "Acute Coronary Syndromes, Cardiogenic Shock, Aortic Dissection & Hypertensive Crisis",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Mobitz Type II AV Block",
       "definition": "Infranodal second-degree AV block displaying constant PR intervals on conducted beats with abrupt dropped QRS complexes and high risk of sudden progression to complete heart block.",
-      "unitId": "nrp-d2-cardiology-ecg"
+      "unitId": "nrp-d2-cardiology-ecg",
+      "id": "nremt-paramedic-foundation-pilot-term-e768f010fe7d8018"
     },
     {
       "term": "Third-Degree Heart Block",
       "definition": "Complete AV dissociation in which independent regular atrial P waves fail to conduct to the ventricles, leaving a slow autonomous junctional or ventricular escape rhythm.",
-      "unitId": "nrp-d2-cardiology-ecg"
+      "unitId": "nrp-d2-cardiology-ecg",
+      "id": "nremt-paramedic-foundation-pilot-term-75af2862cfcde99a"
     },
     {
       "term": "Transcutaneous Pacing (TCP)",
       "definition": "External electrical ventricular stimulation through chest pads for unstable bradycardia requiring verification of both electrical QRS capture and palpable mechanical pulse capture.",
-      "unitId": "nrp-d2-cardiology-ecg"
+      "unitId": "nrp-d2-cardiology-ecg",
+      "id": "nremt-paramedic-foundation-pilot-term-41df9ad21824fcb3",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "transcutaneous pacing (tcp)",
+          "transcutaneous pacing",
+          "tcp"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nrp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-02",
+            "chapterTitle": "Chapter 2: Cardiology, 12-Lead ECG Localization, Dysrhythmias & ACLS Resuscitation",
+            "sectionId": "nrp-ch-02-sec-02",
+            "sectionHeading": "Bradyarrhythmias & AV Blocks (1st, Mobitz I/II, 3rd Degree, Atropine & Pacing)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Synchronized Cardioversion",
       "definition": "Timed electrical shock delivered precisely on the QRS R-wave peak to terminate unstable pulse-bearing tachyarrhythmias without triggering R-on-T ventricular fibrillation.",
-      "unitId": "nrp-d2-cardiology-ecg"
+      "unitId": "nrp-d2-cardiology-ecg",
+      "id": "nremt-paramedic-foundation-pilot-term-2d512cc59017432e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "synchronized cardioversion"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nrp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-02",
+            "chapterTitle": "Chapter 2: Cardiology, 12-Lead ECG Localization, Dysrhythmias & ACLS Resuscitation",
+            "sectionId": "nrp-ch-02-sec-03",
+            "sectionHeading": "Tachyarrhythmias (SVT, A-Fib/Flutter, Monomorphic VT, Torsades & Cardioversion)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Torsades de Pointes",
       "definition": "Polymorphic ventricular tachycardia featuring twisting QRS amplitudes around the baseline associated with QT prolongation and treated first-line with IV Magnesium Sulfate 2 g.",
-      "unitId": "nrp-d2-cardiology-ecg"
+      "unitId": "nrp-d2-cardiology-ecg",
+      "id": "nremt-paramedic-foundation-pilot-term-cf751e55a5a9633f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "torsades de pointes"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nrp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-02",
+            "chapterTitle": "Chapter 2: Cardiology, 12-Lead ECG Localization, Dysrhythmias & ACLS Resuscitation",
+            "sectionId": "nrp-ch-02-sec-03",
+            "sectionHeading": "Tachyarrhythmias (SVT, A-Fib/Flutter, Monomorphic VT, Torsades & Cardioversion)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Thoracic Aortic Dissection",
       "definition": "Intimal tear of the aortic wall presenting with abrupt tearing interscapular pain and arm blood pressure differentials where antithrombotics like aspirin and heparin are contraindicated.",
-      "unitId": "nrp-d2-cardiology-ecg"
+      "unitId": "nrp-d2-cardiology-ecg",
+      "id": "nremt-paramedic-foundation-pilot-term-9a0f686901467642",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "thoracic aortic dissection"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nrp-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-02",
+            "chapterTitle": "Chapter 2: Cardiology, 12-Lead ECG Localization, Dysrhythmias & ACLS Resuscitation",
+            "sectionId": "nrp-ch-02-sec-05",
+            "sectionHeading": "Acute Coronary Syndromes, Cardiogenic Shock, Aortic Dissection & Hypertensive Crisis",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Shock Index (SI)",
       "definition": "Ratio of heart rate divided by systolic blood pressure (HR / SBP; normal 0.5–0.7) where values >= 0.9–1.0 signal occult hemorrhagic shock prior to overt hypotension.",
-      "unitId": "nrp-d3-trauma-special-pops"
+      "unitId": "nrp-d3-trauma-special-pops",
+      "id": "nremt-paramedic-foundation-pilot-term-47f3b33bd9d7249c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "shock index (si)",
+          "shock index",
+          "si"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nrp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-03",
+            "chapterTitle": "Chapter 3: Multisystem Trauma, Shock Resuscitation, Burns & OB/Pediatric Emergencies",
+            "sectionId": "nrp-ch-03-sec-01",
+            "sectionHeading": "Shock Pathophysiology, Lethal Triad, Permissive Hypotension, TXA & Blood Products",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Trauma Lethal Triad",
       "definition": "Self-reinforcing cycle of Hypothermia, Acidosis, and Coagulopathy in hemorrhagic shock aggravated by large volumes of room-temperature crystalloids.",
-      "unitId": "nrp-d3-trauma-special-pops"
+      "unitId": "nrp-d3-trauma-special-pops",
+      "id": "nremt-paramedic-foundation-pilot-term-71809eed7527222a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "trauma lethal triad"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nrp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-03",
+            "chapterTitle": "Chapter 3: Multisystem Trauma, Shock Resuscitation, Burns & OB/Pediatric Emergencies",
+            "sectionId": "nrp-ch-03-sec-01",
+            "sectionHeading": "Shock Pathophysiology, Lethal Triad, Permissive Hypotension, TXA & Blood Products",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Tranexamic Acid (TXA)",
       "definition": "Antifibrinolytic medication dosed at 1 g IV over 10 minutes strictly within 3 hours of trauma to stabilize existing blood clots and reduce hemorrhagic mortality.",
-      "unitId": "nrp-d3-trauma-special-pops"
+      "unitId": "nrp-d3-trauma-special-pops",
+      "id": "nremt-paramedic-foundation-pilot-term-1a5ceeb0f8ca22ef",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "tranexamic acid (txa)",
+          "tranexamic acid",
+          "txa"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nrp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-03",
+            "chapterTitle": "Chapter 3: Multisystem Trauma, Shock Resuscitation, Burns & OB/Pediatric Emergencies",
+            "sectionId": "nrp-ch-03-sec-01",
+            "sectionHeading": "Shock Pathophysiology, Lethal Triad, Permissive Hypotension, TXA & Blood Products",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Cerebral Perfusion Pressure (CPP)",
       "definition": "Net pressure gradient driving brain blood flow calculated as MAP minus ICP (goal >= 60–70 mmHg in traumatic brain injury).",
-      "unitId": "nrp-d3-trauma-special-pops"
+      "unitId": "nrp-d3-trauma-special-pops",
+      "id": "nremt-paramedic-foundation-pilot-term-f00539fe477fe1e1",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cerebral perfusion pressure (cpp)",
+          "cerebral perfusion pressure",
+          "cpp"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "nrp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-03",
+            "chapterTitle": "Chapter 3: Multisystem Trauma, Shock Resuscitation, Burns & OB/Pediatric Emergencies",
+            "sectionId": "nrp-ch-03-sec-02",
+            "sectionHeading": "Traumatic Brain Injury (Cushing Triad, GCS, CPP = MAP - ICP) & Spinal Cord Trauma",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Cushing Triad",
       "definition": "Late clinical triad of widening pulse pressure (hypertension), bradycardia, and irregular respirations warning of critically elevated ICP and impending brainstem herniation.",
-      "unitId": "nrp-d3-trauma-special-pops"
+      "unitId": "nrp-d3-trauma-special-pops",
+      "id": "nremt-paramedic-foundation-pilot-term-f09c48fe020adebf",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "cushing triad"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nrp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-03",
+            "chapterTitle": "Chapter 3: Multisystem Trauma, Shock Resuscitation, Burns & OB/Pediatric Emergencies",
+            "sectionId": "nrp-ch-03-sec-02",
+            "sectionHeading": "Traumatic Brain Injury (Cushing Triad, GCS, CPP = MAP - ICP) & Spinal Cord Trauma",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Neurogenic Shock",
       "definition": "Distributive shock following spinal cord injury above T6 that interrupts sympathetic outflow, producing hypotension with paradoxical bradycardia and warm dry flushed skin.",
-      "unitId": "nrp-d3-trauma-special-pops"
+      "unitId": "nrp-d3-trauma-special-pops",
+      "id": "nremt-paramedic-foundation-pilot-term-5401fc1d5c23a089",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "neurogenic shock"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nrp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-03",
+            "chapterTitle": "Chapter 3: Multisystem Trauma, Shock Resuscitation, Burns & OB/Pediatric Emergencies",
+            "sectionId": "nrp-ch-03-sec-02",
+            "sectionHeading": "Traumatic Brain Injury (Cushing Triad, GCS, CPP = MAP - ICP) & Spinal Cord Trauma",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Beck Triad",
       "definition": "Classic diagnostic triad of acute Cardiac Tamponade consisting of hypotension, jugular venous distension, and muffled heart sounds alongside equal bilateral breath sounds.",
-      "unitId": "nrp-d3-trauma-special-pops"
+      "unitId": "nrp-d3-trauma-special-pops",
+      "id": "nremt-paramedic-foundation-pilot-term-33ec457c41d1adb5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "beck triad"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nrp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-03",
+            "chapterTitle": "Chapter 3: Multisystem Trauma, Shock Resuscitation, Burns & OB/Pediatric Emergencies",
+            "sectionId": "nrp-ch-03-sec-03",
+            "sectionHeading": "Thoracic & Abdominal Trauma (Open Pneumothorax, Flail Chest, Tamponade & Hemothorax)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Parkland Burn Formula",
       "definition": "Burn fluid resuscitation equation calculating 24-hour Lactated Ringer volume as 4 mL x weight (kg) x %TBSA (2nd/3rd-degree burns), infusing half during the first 8 hours from burn onset.",
-      "unitId": "nrp-d3-trauma-special-pops"
+      "unitId": "nrp-d3-trauma-special-pops",
+      "id": "nremt-paramedic-foundation-pilot-term-d48f9e7c7eb231b7"
     },
     {
       "term": "McRoberts Maneuver",
       "definition": "First-line obstetric maneuver for shoulder dystocia hyperflexing maternal thighs tightly against the abdomen alongside suprapubic pressure to free an impacted anterior fetal shoulder.",
-      "unitId": "nrp-d3-trauma-special-pops"
+      "unitId": "nrp-d3-trauma-special-pops",
+      "id": "nremt-paramedic-foundation-pilot-term-7a3bd09f5a6e1427",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "mcroberts maneuver"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nrp-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-03",
+            "chapterTitle": "Chapter 3: Multisystem Trauma, Shock Resuscitation, Burns & OB/Pediatric Emergencies",
+            "sectionId": "nrp-ch-03-sec-05",
+            "sectionHeading": "Obstetrics, Neonatology (APGAR/NRP) & Pediatric Critical Care (PALS & Broselow)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Inotropy vs Chronotropy",
       "definition": "Pharmacologic properties where positive inotropy increases myocardial contractile force and positive chronotropy accelerates SA-node heart rate (dromotropy accelerates AV conduction).",
-      "unitId": "nrp-d4-pharmacology-medical-ops"
+      "unitId": "nrp-d4-pharmacology-medical-ops",
+      "id": "nremt-paramedic-foundation-pilot-term-a231837ec41cb193",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "inotropy vs chronotropy",
+          "inotropy",
+          "chronotropy"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "nrp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-04",
+            "chapterTitle": "Chapter 4: EMS Pharmacology, Medical/Toxicology Emergencies, ABGs & Field Operations",
+            "sectionId": "nrp-ch-04-sec-01",
+            "sectionHeading": "EMS Pharmacology, Autonomic Drugs, IO Access & IV Drip/Weight-Based Calculations",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Cholinergic Toxidrome (SLUDGE/DUMBELS)",
       "definition": "Excess acetylcholine crisis from organophosphates or nerve agents causing bronchorrhea, bradycardia, miosis, and diaphoresis treated with decontamination, high-dose Atropine, and 2-PAM.",
-      "unitId": "nrp-d4-pharmacology-medical-ops"
+      "unitId": "nrp-d4-pharmacology-medical-ops",
+      "id": "nremt-paramedic-foundation-pilot-term-364c0483c07f7d02"
     },
     {
       "term": "Anion Gap (AG)",
       "definition": "Serum electrolyte difference calculated as Na - (Cl + HCO3) (normal 8–12 mEq/L) used to separate high-AG metabolic acidoses (MUDPILES) from non-AG bicarbonate loss.",
-      "unitId": "nrp-d4-pharmacology-medical-ops"
+      "unitId": "nrp-d4-pharmacology-medical-ops",
+      "id": "nremt-paramedic-foundation-pilot-term-f3524d2e3f8fb43d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "anion gap (ag)",
+          "anion gap",
+          "ag"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "nrp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-04",
+            "chapterTitle": "Chapter 4: EMS Pharmacology, Medical/Toxicology Emergencies, ABGs & Field Operations",
+            "sectionId": "nrp-ch-04-sec-04",
+            "sectionHeading": "Acid-Base Balance (ABGs, Anion Gap, Winter Formula), Sepsis, Anaphylaxis & Hyperkalemia",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Winter Formula",
       "definition": "Acid-base compensation equation predicting expected PaCO2 = (1.5 x HCO3) + 8 (+/- 2) during metabolic acidosis to detect mixed respiratory disorders.",
-      "unitId": "nrp-d4-pharmacology-medical-ops"
+      "unitId": "nrp-d4-pharmacology-medical-ops",
+      "id": "nremt-paramedic-foundation-pilot-term-eaa832eb807c615f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "winter formula"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "nrp-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "nrp-ch-04",
+            "chapterTitle": "Chapter 4: EMS Pharmacology, Medical/Toxicology Emergencies, ABGs & Field Operations",
+            "sectionId": "nrp-ch-04-sec-04",
+            "sectionHeading": "Acid-Base Balance (ABGs, Anion Gap, Winter Formula), Sepsis, Anaphylaxis & Hyperkalemia",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "JumpSTART Pediatric Triage",
       "definition": "Pediatric MCI sorting system (< 8 years) that checks pulse in apneic children and delivers 5 rescue breaths before assigning an Expectant (Black) tag.",
-      "unitId": "nrp-d4-pharmacology-medical-ops"
+      "unitId": "nrp-d4-pharmacology-medical-ops",
+      "id": "nremt-paramedic-foundation-pilot-term-a7467ce6885a3012"
     },
     {
       "term": "HazMat Warm Zone",
       "definition": "Controlled contamination-reduction corridor bridging the Hot exclusion zone and Cold command/EMS zone where emergency patient and responder decontamination takes place.",
-      "unitId": "nrp-d4-pharmacology-medical-ops"
+      "unitId": "nrp-d4-pharmacology-medical-ops",
+      "id": "nremt-paramedic-foundation-pilot-term-0c922bdadd7913e0"
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7245,5 +7792,1400 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nrp-diag-01-airway-capnography-vent",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nrp-diag-01-airway-capnography-vent@nrp-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/nremt_paramedic_foundation_pilot_learning_library.json#diagrams/nrp-diag-01-airway-capnography-vent",
+      "title": "Advanced Airway Escalation, Waveform Capnography & Lung-Protective Ventilation",
+      "caption": "Visual decision map uniting direct/video laryngoscopy, RSI pharmacology, ETCO2 waveform patterns (35–45 mmHg, shark-fin, ROSC spike), and PIP vs Plateau pressure ventilation rules.",
+      "description": "Diagram displaying the airway escalation ladder from Macintosh and Miller laryngoscopy through supraglottic rescue and surgical cricothyrotomy, paired with waveform capnography benchmarks and lung-protective tidal volume 6 to 8 mL per kg ideal body weight.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Advanced Airway, Waveform Capnography & Ventilation"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Airway Escalation & RSI Pharmacology"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Mac = Vallecula · Miller = Lift Epiglottis"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Bougie -> Supraglottic (i-gel) -> Cric (CICO)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "150"
+            },
+            "text": "Induction: Etomidate 0.3 / Ketamine 2 mg/kg"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "174"
+            },
+            "text": "Paralytic: Succ 1.5 (No High K!) / Roc 1.2 mg/kg"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "204"
+            },
+            "text": "Resuscitate Hypoxia & Shock BEFORE Pushing RSI Drugs"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Capnography (ETCO2) & Vent Pressures"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Normal Box: 35–45 mmHg · Drop to 0 = Dislodged"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Shark-Fin = Bronchospasm · CPR Spike = ROSC"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "150"
+            },
+            "text": "Vt = 6–8 mL/kg IBW · Pplat <= 30 cmH2O"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "174"
+            },
+            "text": "High PIP Only = Resistance · High Both = Compliance"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "204"
+            },
+            "text": "Tension PTX: 4th–5th ICS AAL/MAL Needle Decompression"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Advanced Airway, Waveform Capnography & Ventilation"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Airway Escalation & RSI Pharmacology"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Mac = Vallecula · Miller = Lift Epiglottis"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Bougie -> Supraglottic (i-gel) -> Cric (CICO)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Induction: Etomidate 0.3 / Ketamine 2 mg/kg"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Paralytic: Succ 1.5 (No High K!) / Roc 1.2 mg/kg"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Resuscitate Hypoxia & Shock BEFORE Pushing RSI Drugs"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Capnography (ETCO2) & Vent Pressures"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Normal Box: 35–45 mmHg · Drop to 0 = Dislodged"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Shark-Fin = Bronchospasm · CPR Spike = ROSC"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Vt = 6–8 mL/kg IBW · Pplat <= 30 cmH2O"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "High PIP Only = Resistance · High Both = Compliance"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Tension PTX: 4th–5th ICS AAL/MAL Needle Decompression"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Advanced Airway Escalation, Waveform Capnography & Lung-Protective Ventilation",
+        "caption": "Visual decision map uniting direct/video laryngoscopy, RSI pharmacology, ETCO2 waveform patterns (35–45 mmHg, shark-fin, ROSC spike), and PIP vs Plateau pressure ventilation rules.",
+        "description": "Diagram displaying the airway escalation ladder from Macintosh and Miller laryngoscopy through supraglottic rescue and surgical cricothyrotomy, paired with waveform capnography benchmarks and lung-protective tidal volume 6 to 8 mL per kg ideal body weight.",
+        "orderedLabels": [
+          "Advanced Airway, Waveform Capnography & Ventilation",
+          "Airway Escalation & RSI Pharmacology",
+          "Mac = Vallecula · Miller = Lift Epiglottis",
+          "Bougie -> Supraglottic (i-gel) -> Cric (CICO)",
+          "Induction: Etomidate 0.3 / Ketamine 2 mg/kg",
+          "Paralytic: Succ 1.5 (No High K!) / Roc 1.2 mg/kg",
+          "Resuscitate Hypoxia & Shock BEFORE Pushing RSI Drugs",
+          "Capnography (ETCO2) & Vent Pressures",
+          "Normal Box: 35–45 mmHg · Drop to 0 = Dislodged",
+          "Shark-Fin = Bronchospasm · CPR Spike = ROSC",
+          "Vt = 6–8 mL/kg IBW · Pplat <= 30 cmH2O",
+          "High PIP Only = Resistance · High Both = Compliance",
+          "Tension PTX: 4th–5th ICS AAL/MAL Needle Decompression"
+        ],
+        "orderedText": "Title: Advanced Airway Escalation, Waveform Capnography & Lung-Protective Ventilation\n\nCaption: Visual decision map uniting direct/video laryngoscopy, RSI pharmacology, ETCO2 waveform patterns (35–45 mmHg, shark-fin, ROSC spike), and PIP vs Plateau pressure ventilation rules.\n\nDescription: Diagram displaying the airway escalation ladder from Macintosh and Miller laryngoscopy through supraglottic rescue and surgical cricothyrotomy, paired with waveform capnography benchmarks and lung-protective tidal volume 6 to 8 mL per kg ideal body weight.\n\nDiagram labels in source reading order:\n1. Advanced Airway, Waveform Capnography & Ventilation\n2. Airway Escalation & RSI Pharmacology\n3. Mac = Vallecula · Miller = Lift Epiglottis\n4. Bougie -> Supraglottic (i-gel) -> Cric (CICO)\n5. Induction: Etomidate 0.3 / Ketamine 2 mg/kg\n6. Paralytic: Succ 1.5 (No High K!) / Roc 1.2 mg/kg\n7. Resuscitate Hypoxia & Shock BEFORE Pushing RSI Drugs\n8. Capnography (ETCO2) & Vent Pressures\n9. Normal Box: 35–45 mmHg · Drop to 0 = Dislodged\n10. Shark-Fin = Bronchospasm · CPR Spike = ROSC\n11. Vt = 6–8 mL/kg IBW · Pplat <= 30 cmH2O\n12. High PIP Only = Resistance · High Both = Compliance\n13. Tension PTX: 4th–5th ICS AAL/MAL Needle Decompression"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "bc48bb4b2e661c32e7c944d5a2e764456e843ae7872c53fa9133f861a71bc8b1",
+        "legacyMetadata": "7f2dbb58b58a4dbabf65f257c45cc5db7804f1df3310f3f1c515a8c4de2174be",
+        "nativeVector": "746aa13fd01fe48c44c433e16f4af18d252024327d697a397a3eaa7de3754bbc",
+        "orderedLabels": "7dcf0ffdecbf638b778cf58226cc15cb2e30ffebbb107e50228ba9654158c6c3",
+        "completeTextAlternative": "d34a77ee5857526cbb2e4734fd12af4e57eb230c32b0fc95a33ae0525e565064"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nrp-diag-02-ecg-leads-acls-rhythms",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nrp-diag-02-ecg-leads-acls-rhythms@nrp-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/nremt_paramedic_foundation_pilot_learning_library.json#diagrams/nrp-diag-02-ecg-leads-acls-rhythms",
+      "title": "12-Lead Contiguous MI Localization, AV Blocks & ACLS Dysrhythmia Ladder",
+      "caption": "Visual reference linking 12-lead STEMI territories (Inferior/RVMI V4R, Anterior, Lateral, Posterior), bradycardia pacing, unstable cardioversion, and ACLS arrest drugs.",
+      "description": "Diagram mapping contiguous 12-lead ECG territories including Inferior II III aVF with right ventricular V4R nitrate contraindication, alongside ACLS bradycardia, tachycardia, and cardiac arrest medication protocols.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "12-Lead ECG Territories & ACLS Dysrhythmia Protocols"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "12-Lead STEMI Localization"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Inferior: II, III, aVF (RCA) -> Obtain V4R!"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Anterior/Septal: V1–V4 (LAD)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Lateral: I, aVL, V5–V6 (LCx) · Post: V7–V9"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "174"
+            },
+            "text": "RVMI (V4R+): NO Nitro/Morphine · Give Fluid"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "204"
+            },
+            "text": "Aortic Dissection: Tearing Back Pain -> NO Aspirin/Heparin"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "ACLS Bradycardia, Tachycardia & Arrest"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Brady: Atropine 1 mg (max 3) -> TCP (Mobitz II/3rd)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Unstable Tachy = Sync Cardioversion NOW"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "SVT: Adenosine 6/12 · VT: Amio 150 · Torsades: Mag 2 g"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "174"
+            },
+            "text": "VF/pVT: Defib + Epi 1 mg + Amio 300/150 mg"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "204"
+            },
+            "text": "Post-ROSC: SpO2 92–98% · ETCO2 35–45 · MAP >= 65"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "12-Lead ECG Territories & ACLS Dysrhythmia Protocols"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "12-Lead STEMI Localization"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Inferior: II, III, aVF (RCA) -> Obtain V4R!"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Anterior/Septal: V1–V4 (LAD)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Lateral: I, aVL, V5–V6 (LCx) · Post: V7–V9"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "RVMI (V4R+): NO Nitro/Morphine · Give Fluid"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Aortic Dissection: Tearing Back Pain -> NO Aspirin/Heparin"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "ACLS Bradycardia, Tachycardia & Arrest"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Brady: Atropine 1 mg (max 3) -> TCP (Mobitz II/3rd)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Unstable Tachy = Sync Cardioversion NOW"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "SVT: Adenosine 6/12 · VT: Amio 150 · Torsades: Mag 2 g"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "VF/pVT: Defib + Epi 1 mg + Amio 300/150 mg"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Post-ROSC: SpO2 92–98% · ETCO2 35–45 · MAP >= 65"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "12-Lead Contiguous MI Localization, AV Blocks & ACLS Dysrhythmia Ladder",
+        "caption": "Visual reference linking 12-lead STEMI territories (Inferior/RVMI V4R, Anterior, Lateral, Posterior), bradycardia pacing, unstable cardioversion, and ACLS arrest drugs.",
+        "description": "Diagram mapping contiguous 12-lead ECG territories including Inferior II III aVF with right ventricular V4R nitrate contraindication, alongside ACLS bradycardia, tachycardia, and cardiac arrest medication protocols.",
+        "orderedLabels": [
+          "12-Lead ECG Territories & ACLS Dysrhythmia Protocols",
+          "12-Lead STEMI Localization",
+          "Inferior: II, III, aVF (RCA) -> Obtain V4R!",
+          "Anterior/Septal: V1–V4 (LAD)",
+          "Lateral: I, aVL, V5–V6 (LCx) · Post: V7–V9",
+          "RVMI (V4R+): NO Nitro/Morphine · Give Fluid",
+          "Aortic Dissection: Tearing Back Pain -> NO Aspirin/Heparin",
+          "ACLS Bradycardia, Tachycardia & Arrest",
+          "Brady: Atropine 1 mg (max 3) -> TCP (Mobitz II/3rd)",
+          "Unstable Tachy = Sync Cardioversion NOW",
+          "SVT: Adenosine 6/12 · VT: Amio 150 · Torsades: Mag 2 g",
+          "VF/pVT: Defib + Epi 1 mg + Amio 300/150 mg",
+          "Post-ROSC: SpO2 92–98% · ETCO2 35–45 · MAP >= 65"
+        ],
+        "orderedText": "Title: 12-Lead Contiguous MI Localization, AV Blocks & ACLS Dysrhythmia Ladder\n\nCaption: Visual reference linking 12-lead STEMI territories (Inferior/RVMI V4R, Anterior, Lateral, Posterior), bradycardia pacing, unstable cardioversion, and ACLS arrest drugs.\n\nDescription: Diagram mapping contiguous 12-lead ECG territories including Inferior II III aVF with right ventricular V4R nitrate contraindication, alongside ACLS bradycardia, tachycardia, and cardiac arrest medication protocols.\n\nDiagram labels in source reading order:\n1. 12-Lead ECG Territories & ACLS Dysrhythmia Protocols\n2. 12-Lead STEMI Localization\n3. Inferior: II, III, aVF (RCA) -> Obtain V4R!\n4. Anterior/Septal: V1–V4 (LAD)\n5. Lateral: I, aVL, V5–V6 (LCx) · Post: V7–V9\n6. RVMI (V4R+): NO Nitro/Morphine · Give Fluid\n7. Aortic Dissection: Tearing Back Pain -> NO Aspirin/Heparin\n8. ACLS Bradycardia, Tachycardia & Arrest\n9. Brady: Atropine 1 mg (max 3) -> TCP (Mobitz II/3rd)\n10. Unstable Tachy = Sync Cardioversion NOW\n11. SVT: Adenosine 6/12 · VT: Amio 150 · Torsades: Mag 2 g\n12. VF/pVT: Defib + Epi 1 mg + Amio 300/150 mg\n13. Post-ROSC: SpO2 92–98% · ETCO2 35–45 · MAP >= 65"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "8afdff30e9c6f7715feb2a884c13428f95f9064052686598408d73e4db37e8f7",
+        "legacyMetadata": "408607634c0cfe83fd0e4a79f6820cc33fcb1eb3b62d6046f824489a06d9ad2d",
+        "nativeVector": "20708769afc70f767da30b0be53dd7a4c046120f5580bd1765f0d2af9c357c14",
+        "orderedLabels": "3840ac3f84949eac23938da8b4118d79088431d0752038e74d0d9b9f7498596f",
+        "completeTextAlternative": "e320da82f9751ea51e86ab54c6a096505173086c99380a5c9a148fe99f3cb42a"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nrp-diag-03-shock-tbi-burn-resus",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nrp-diag-03-shock-tbi-burn-resus@nrp-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/nremt_paramedic_foundation_pilot_learning_library.json#diagrams/nrp-diag-03-shock-tbi-burn-resus",
+      "title": "Trauma Shock, TBI Cerebral Perfusion, Parkland Burns & NRP/PALS Resuscitation",
+      "caption": "Visual trauma and special-populations matrix detailing Shock Index, TXA, CPP = MAP - ICP, Parkland 4 mL/kg/%TBSA, obstetric crises, and neonatal NRP/PALS thresholds.",
+      "description": "Diagram covering hemorrhagic shock index, lethal triad, TXA 1 g within 3 hours, CPP equals MAP minus ICP, Parkland burn fluid math, preeclampsia magnesium therapy, and NRP neonatal PPV and compression thresholds.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Trauma Resuscitation, TBI, Burns & OB/Pediatrics"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Shock, TBI & Thoracic Trauma"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Shock Index = HR/SBP (>=1.0) · TXA 1 g <= 3h"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#c2410c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "CPP = MAP - ICP (>=60) · ETCO2 35–40 mmHg"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Neurogenic Shock: Low BP + Warm Skin + Brady"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "174"
+            },
+            "text": "Tamponade: Beck Triad + Equal Breath Sounds"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "204"
+            },
+            "text": "Pelvic Binder on Greater Trochanters · Vented Chest Seal"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Burns, Obstetrics & NRP/PALS"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Parkland: 4 mL x kg x %TBSA (Half First 8h)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Previa = Painless · Abruptio = Painful Rigid"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Eclampsia = Mag 4–6 g · Dystocia = McRoberts"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "174"
+            },
+            "text": "NRP: HR<100 PPV (21%) · HR<60 = 3:1 CPR"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "204"
+            },
+            "text": "PALS: 20 mL/kg Bolus · Epi 0.01 mg/kg · Defib 2->4 J/kg"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Trauma Resuscitation, TBI, Burns & OB/Pediatrics"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Shock, TBI & Thoracic Trauma"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Shock Index = HR/SBP (>=1.0) · TXA 1 g <= 3h"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "CPP = MAP - ICP (>=60) · ETCO2 35–40 mmHg"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Neurogenic Shock: Low BP + Warm Skin + Brady"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Tamponade: Beck Triad + Equal Breath Sounds"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Pelvic Binder on Greater Trochanters · Vented Chest Seal"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Burns, Obstetrics & NRP/PALS"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Parkland: 4 mL x kg x %TBSA (Half First 8h)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Previa = Painless · Abruptio = Painful Rigid"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Eclampsia = Mag 4–6 g · Dystocia = McRoberts"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "NRP: HR<100 PPV (21%) · HR<60 = 3:1 CPR"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "PALS: 20 mL/kg Bolus · Epi 0.01 mg/kg · Defib 2->4 J/kg"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Trauma Shock, TBI Cerebral Perfusion, Parkland Burns & NRP/PALS Resuscitation",
+        "caption": "Visual trauma and special-populations matrix detailing Shock Index, TXA, CPP = MAP - ICP, Parkland 4 mL/kg/%TBSA, obstetric crises, and neonatal NRP/PALS thresholds.",
+        "description": "Diagram covering hemorrhagic shock index, lethal triad, TXA 1 g within 3 hours, CPP equals MAP minus ICP, Parkland burn fluid math, preeclampsia magnesium therapy, and NRP neonatal PPV and compression thresholds.",
+        "orderedLabels": [
+          "Trauma Resuscitation, TBI, Burns & OB/Pediatrics",
+          "Shock, TBI & Thoracic Trauma",
+          "Shock Index = HR/SBP (>=1.0) · TXA 1 g <= 3h",
+          "CPP = MAP - ICP (>=60) · ETCO2 35–40 mmHg",
+          "Neurogenic Shock: Low BP + Warm Skin + Brady",
+          "Tamponade: Beck Triad + Equal Breath Sounds",
+          "Pelvic Binder on Greater Trochanters · Vented Chest Seal",
+          "Burns, Obstetrics & NRP/PALS",
+          "Parkland: 4 mL x kg x %TBSA (Half First 8h)",
+          "Previa = Painless · Abruptio = Painful Rigid",
+          "Eclampsia = Mag 4–6 g · Dystocia = McRoberts",
+          "NRP: HR<100 PPV (21%) · HR<60 = 3:1 CPR",
+          "PALS: 20 mL/kg Bolus · Epi 0.01 mg/kg · Defib 2->4 J/kg"
+        ],
+        "orderedText": "Title: Trauma Shock, TBI Cerebral Perfusion, Parkland Burns & NRP/PALS Resuscitation\n\nCaption: Visual trauma and special-populations matrix detailing Shock Index, TXA, CPP = MAP - ICP, Parkland 4 mL/kg/%TBSA, obstetric crises, and neonatal NRP/PALS thresholds.\n\nDescription: Diagram covering hemorrhagic shock index, lethal triad, TXA 1 g within 3 hours, CPP equals MAP minus ICP, Parkland burn fluid math, preeclampsia magnesium therapy, and NRP neonatal PPV and compression thresholds.\n\nDiagram labels in source reading order:\n1. Trauma Resuscitation, TBI, Burns & OB/Pediatrics\n2. Shock, TBI & Thoracic Trauma\n3. Shock Index = HR/SBP (>=1.0) · TXA 1 g <= 3h\n4. CPP = MAP - ICP (>=60) · ETCO2 35–40 mmHg\n5. Neurogenic Shock: Low BP + Warm Skin + Brady\n6. Tamponade: Beck Triad + Equal Breath Sounds\n7. Pelvic Binder on Greater Trochanters · Vented Chest Seal\n8. Burns, Obstetrics & NRP/PALS\n9. Parkland: 4 mL x kg x %TBSA (Half First 8h)\n10. Previa = Painless · Abruptio = Painful Rigid\n11. Eclampsia = Mag 4–6 g · Dystocia = McRoberts\n12. NRP: HR<100 PPV (21%) · HR<60 = 3:1 CPR\n13. PALS: 20 mL/kg Bolus · Epi 0.01 mg/kg · Defib 2->4 J/kg"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "3a2ebd9e8c2f3f165c6bcd2007c0678afe8564c41d85236e1bcbf5a31f62610a",
+        "legacyMetadata": "b507faf4e3482f0dbb5c0b6b8a4c54140e80025f35c0c78d4297fa786db315c6",
+        "nativeVector": "231bd677eef618ad9c993d2c4cd2382449b505aa4f32fa34ab09df0388e8b5cc",
+        "orderedLabels": "a8440074e748d7b73e5c8248c4a36dbb80e771137a241a1c6088e76f88776b31",
+        "completeTextAlternative": "27f6f7c69c61018fcefda454cc69eebcc3fd2daa227609dffbb86049061c3df9"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "nrp-diag-04-pharm-tox-abg-ics",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "nrp-diag-04-pharm-tox-abg-ics@nrp-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/nremt_paramedic_foundation_pilot_learning_library.json#diagrams/nrp-diag-04-pharm-tox-abg-ics",
+      "title": "Pharmacology Drip Math, Toxidrome Antidotes, ABGs & ICS/JumpSTART Operations",
+      "caption": "Visual clinical operations chart pairing IV drip/pump formulas, critical toxidrome antidotes, ABG Anion Gap and Winter compensation, and ICS/HazMat/JumpSTART rules.",
+      "description": "Diagram presenting IV drip and weight-based pump equations, toxidrome antidotes for opioids, organophosphates, TCAs, and beta-blockers, ABG Anion Gap and Winter formula, hyperkalemia calcium stabilization, and HazMat Cold Warm Hot zones.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Pharmacology Math, Toxidromes, ABGs & Field Ops"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Drip Math & Toxidrome Antidotes"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "mL/hr = (mcg/kg/min x kg x 60) / (mcg/mL)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Opioid: BVM + Naloxone · Cholinergic: Atropine + 2-PAM"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "TCA QRS>100ms: NaHCO3 · Beta-Blocker: Glucagon"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "174"
+            },
+            "text": "Cyanide: Hydroxocobalamin · Seizure: Midazolam IM"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "204"
+            },
+            "text": "Check Blood Glucose FIRST on Every Altered Patient"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "ABGs, Hyperkalemia & ICS / HazMat"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "AG = Na - (Cl + HCO3) · Winter: 1.5(HCO3)+8 +/- 2"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "High K+ Wide QRS: IV Calcium FIRST -> Albuterol"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Anaphylaxis: IM Epi 1st · Sepsis: 30 mL/kg + Norepi"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "174"
+            },
+            "text": "JumpSTART: Apneic Child + Pulse -> 5 Breaths"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "204"
+            },
+            "text": "HazMat: Hot (Hazard) -> Warm (Decon) -> Cold (EMS)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Pharmacology Math, Toxidromes, ABGs & Field Ops"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Drip Math & Toxidrome Antidotes"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "mL/hr = (mcg/kg/min x kg x 60) / (mcg/mL)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Opioid: BVM + Naloxone · Cholinergic: Atropine + 2-PAM"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "TCA QRS>100ms: NaHCO3 · Beta-Blocker: Glucagon"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Cyanide: Hydroxocobalamin · Seizure: Midazolam IM"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Check Blood Glucose FIRST on Every Altered Patient"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "ABGs, Hyperkalemia & ICS / HazMat"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "AG = Na - (Cl + HCO3) · Winter: 1.5(HCO3)+8 +/- 2"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "High K+ Wide QRS: IV Calcium FIRST -> Albuterol"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Anaphylaxis: IM Epi 1st · Sepsis: 30 mL/kg + Norepi"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "JumpSTART: Apneic Child + Pulse -> 5 Breaths"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "HazMat: Hot (Hazard) -> Warm (Decon) -> Cold (EMS)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Pharmacology Drip Math, Toxidrome Antidotes, ABGs & ICS/JumpSTART Operations",
+        "caption": "Visual clinical operations chart pairing IV drip/pump formulas, critical toxidrome antidotes, ABG Anion Gap and Winter compensation, and ICS/HazMat/JumpSTART rules.",
+        "description": "Diagram presenting IV drip and weight-based pump equations, toxidrome antidotes for opioids, organophosphates, TCAs, and beta-blockers, ABG Anion Gap and Winter formula, hyperkalemia calcium stabilization, and HazMat Cold Warm Hot zones.",
+        "orderedLabels": [
+          "Pharmacology Math, Toxidromes, ABGs & Field Ops",
+          "Drip Math & Toxidrome Antidotes",
+          "mL/hr = (mcg/kg/min x kg x 60) / (mcg/mL)",
+          "Opioid: BVM + Naloxone · Cholinergic: Atropine + 2-PAM",
+          "TCA QRS>100ms: NaHCO3 · Beta-Blocker: Glucagon",
+          "Cyanide: Hydroxocobalamin · Seizure: Midazolam IM",
+          "Check Blood Glucose FIRST on Every Altered Patient",
+          "ABGs, Hyperkalemia & ICS / HazMat",
+          "AG = Na - (Cl + HCO3) · Winter: 1.5(HCO3)+8 +/- 2",
+          "High K+ Wide QRS: IV Calcium FIRST -> Albuterol",
+          "Anaphylaxis: IM Epi 1st · Sepsis: 30 mL/kg + Norepi",
+          "JumpSTART: Apneic Child + Pulse -> 5 Breaths",
+          "HazMat: Hot (Hazard) -> Warm (Decon) -> Cold (EMS)"
+        ],
+        "orderedText": "Title: Pharmacology Drip Math, Toxidrome Antidotes, ABGs & ICS/JumpSTART Operations\n\nCaption: Visual clinical operations chart pairing IV drip/pump formulas, critical toxidrome antidotes, ABG Anion Gap and Winter compensation, and ICS/HazMat/JumpSTART rules.\n\nDescription: Diagram presenting IV drip and weight-based pump equations, toxidrome antidotes for opioids, organophosphates, TCAs, and beta-blockers, ABG Anion Gap and Winter formula, hyperkalemia calcium stabilization, and HazMat Cold Warm Hot zones.\n\nDiagram labels in source reading order:\n1. Pharmacology Math, Toxidromes, ABGs & Field Ops\n2. Drip Math & Toxidrome Antidotes\n3. mL/hr = (mcg/kg/min x kg x 60) / (mcg/mL)\n4. Opioid: BVM + Naloxone · Cholinergic: Atropine + 2-PAM\n5. TCA QRS>100ms: NaHCO3 · Beta-Blocker: Glucagon\n6. Cyanide: Hydroxocobalamin · Seizure: Midazolam IM\n7. Check Blood Glucose FIRST on Every Altered Patient\n8. ABGs, Hyperkalemia & ICS / HazMat\n9. AG = Na - (Cl + HCO3) · Winter: 1.5(HCO3)+8 +/- 2\n10. High K+ Wide QRS: IV Calcium FIRST -> Albuterol\n11. Anaphylaxis: IM Epi 1st · Sepsis: 30 mL/kg + Norepi\n12. JumpSTART: Apneic Child + Pulse -> 5 Breaths\n13. HazMat: Hot (Hazard) -> Warm (Decon) -> Cold (EMS)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "8a3252adba2114879fd5650f1f2b2b9c8583b9dfc76e9d4e13a180853c9d88e6",
+        "legacyMetadata": "b773df852f205c2cdef80202927ffa7950565b88b41281c98cfba5e7a56a3e62",
+        "nativeVector": "cae23d6b18477f50abc1f4aae64978105a94c1f0aee329d20e9261605e13fecb",
+        "orderedLabels": "f0b9b368bb924076bfdbbfcd3139a4106608f90e052101036c52d43ba3b02506",
+        "completeTextAlternative": "fab06a6f709476d984527e3db19c3f70754f990c31c7b7eca00ec5c584e695a8"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

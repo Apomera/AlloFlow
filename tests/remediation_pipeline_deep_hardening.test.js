@@ -36,13 +36,17 @@ const sanitizeRemediationHtml = new Function(
 const checkpointRuntimeStart = pipe.indexOf("const _ACTIVE_BATCH_FILES_KEY");
 const checkpointRuntimeEnd = pipe.indexOf('  const _AUDIT_SLICE_BYTES_KB', checkpointRuntimeStart);
 if (checkpointRuntimeStart < 0 || checkpointRuntimeEnd < 0) throw new Error('Batch checkpoint runtime markers missing');
+// Module prelude: _dpSafeJsonReviver (07ab565373) and _alloW2T toast wrapper (0a7ad5f051).
+const preludeEnd = pipe.indexOf('// BEGIN SHARED DIRECTIONS MARKDOWN');
+const prelude = pipe.slice(0, preludeEnd);
+if (preludeEnd < 0 || !prelude.includes('const _dpSafeJsonReviver = ') || !prelude.includes('function _alloW2T(')) throw new Error('Pipeline prelude markers missing');
 const checkpointTestNavigator = {
   locks: { request: (_name, _options, fn) => Promise.resolve().then(fn) },
 };
 const makeCheckpointRuntime = (storageDB, idbKeyval, navigatorApi = checkpointTestNavigator, addToast = () => {}) => new Function(
   'storageDB', 'window', 'navigator', '_PIPELINE_PROMPT_VERSION', '_remediationRetentionMs',
   '_alloStripVerificationHtmlSnapshot', '_alloRehydrateVerificationHtmlBinding', 'warnLog', 'addToast',
-  pipe.slice(checkpointRuntimeStart, checkpointRuntimeEnd)
+  prelude + pipe.slice(checkpointRuntimeStart, checkpointRuntimeEnd)
     + '\nreturn { normalize: _normalizeBatchCheckpointId, newId: _newBatchCheckpointId, prefixFor: _batchResultPrefixFor, keyFor: _batchResultKeyFor, statusKeyFor: _batchStatusKeyFor, saveFiles: _saveBatchFiles, saveStatusNow: _saveBatchStatusNow, load: _loadActiveBatch, clear: _clearActiveBatch, withRootLock: _withBatchCheckpointRootLock };'
 )(
   storageDB, { idbKeyval }, navigatorApi, 'test-prompt-v1', (requestedMs) => requestedMs,

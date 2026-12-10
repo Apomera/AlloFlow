@@ -90,7 +90,7 @@ function extractHandleSendToReadAlongPacket(deps = {}) {
   const factory = new Function(
     'window', 'FileReader', 'inputText', 'addToast', 't', 'sourceTopic',
     'leveledTextLanguage', 'currentUiLanguage', 'history', 'stickers',
-    'stickersMapRef', 'generatedContent', 'warnLog',
+    'stickersMapRef', 'generatedContent', 'warnLog', '_isCanvasEnv',
     fnSource
   );
   return factory(
@@ -106,7 +106,9 @@ function extractHandleSendToReadAlongPacket(deps = {}) {
     deps.stickers ?? [],
     deps.stickersMapRef ?? { current: {} },
     deps.generatedContent ?? null,
-    deps.warnLog || vi.fn()
+    deps.warnLog || vi.fn(),
+    // 43c7828ff7: the handler reads the app-scope _isCanvasEnv flag; these tests run the hosted (non-Canvas) path.
+    deps._isCanvasEnv ?? false
   );
 }
 
@@ -543,6 +545,8 @@ describe('4. End-to-end Read-Along importDraft() compatibility with teacher voic
       indexedDB: idb.indexedDB,
       open: (url, target, features) => { opened.push({ url, target, features }); return {}; },
       btoa: window.btoa.bind(window),
+      // 43c7828ff7 resolves the packet page against the hosted app origin (resolvePacketsPageUrl).
+      location: { protocol: 'https:', origin: 'https://app.test' },
     };
     const handler = extractHandleSendToReadAlongPacket({
       window: hostWin,
@@ -559,7 +563,8 @@ describe('4. End-to-end Read-Along importDraft() compatibility with teacher voic
       ],
     });
     expect(handed).toBe(true);
-    expect(opened).toEqual([{ url: 'packets-read-along.html#import-draft', target: '_blank', features: 'noopener' }]);
+    // cb2ee3a523 added noreferrer to the new-tab features.
+    expect(opened).toEqual([{ url: 'https://app.test/packets-read-along.html#import-draft', target: '_blank', features: 'noopener,noreferrer' }]);
     expect(idb.backingMap.has('draft')).toBe(true);
 
     // Open packets-read-along.html#import-draft with the same IndexedDB and verify importDraft() populates state.clips!

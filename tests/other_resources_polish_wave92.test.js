@@ -4,11 +4,12 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
 const modulesDir = path.resolve(ROOT, 'desktop/web-app/node_modules');
-const MIRRORS = ['', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+const MIRRORS = presentCopies(['', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
 
 let React;
 let ReactDOMClient;
@@ -164,7 +165,7 @@ describe('Other Resources Polish — Wave 92 (ImmersiveReader, HistoryPanel, Sea
   it('immersive_reader_module.js: 4-way parity, AST 43/43 typed buttons & 5/5 sliders, live FocusReader WCAG CSS, Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('immersive_reader_module.js');
     const ast = auditModuleAst('immersive_reader_module.js');
-    expect(ast.reactBtnTotal).toBe(56);
+    expect(ast.reactBtnTotal).toBe(57); // +1 typed button (fec534c0da)
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.rangeSliders).toBe(8);
@@ -224,7 +225,7 @@ describe('Other Resources Polish — Wave 92 (ImmersiveReader, HistoryPanel, Sea
   it('view_history_panel_module.js: 4-way parity, AST 39/39 typed buttons, live mount WCAG CSS, search Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('view_history_panel_module.js');
     const ast = auditModuleAst('view_history_panel_module.js');
-    expect(ast.reactBtnTotal).toBe(39);
+    expect(ast.reactBtnTotal).toBe(40); // 40th: pinned latest audit
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
 
@@ -320,7 +321,7 @@ describe('Other Resources Polish — Wave 92 (ImmersiveReader, HistoryPanel, Sea
   it('seating_chart_module.js: 4-way parity, AST 35/35 typed buttons, scoped WCAG CSS, Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('seating_chart_module.js');
     const ast = auditModuleAst('seating_chart_module.js');
-    expect(ast.reactBtnTotal).toBe(35);
+    expect(ast.reactBtnTotal).toBe(36); // +1 typed button (674ad195a5)
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
 

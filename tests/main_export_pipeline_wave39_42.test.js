@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -1098,12 +1099,12 @@ describe('4-Mirror Byte-for-Byte SHA-256 Parity', () => {
     'view_assignment_center_module.js',
     'quiz_live_aggregators.js',
   ];
-  const mirrorDirs = [
+  const mirrorDirs = presentCopies([
     '.',
     'desktop/web-app/public',
     'desktop/app-build',
     'desktop/web-app/build',
-  ];
+  ]);
 
   it.each(deliverables)('%s has identical SHA-256 across all 4 mirrors', (filename) => {
     const hashes = mirrorDirs.map((dir) => sha256(resolve(ROOT, dir, filename)));

@@ -245,6 +245,22 @@ describe('shared dictation controller', () => {
     });
   });
 
+  it.each([
+    [{ error: 'not-allowed', alloMicLeftOff: true, message: 'The microphone was left off.' }, 'idle', 'mic-left-off', 'The microphone was left off.'],
+    [{ error: 'not-allowed' }, 'error', 'not-allowed', null],
+  ])('tells a microphone the person left off from one that was blocked', (event, state, reason, message) => {
+    const states = [];
+    const controller = window.AlloFlowVoice.createDictationController({ onStateChange: (status) => states.push(status) });
+    controller.start();
+    recognitionInstances[0].onerror(event);
+    const shown = states.find((status) => status.reason === reason);
+    expect(shown).toMatchObject({ state });
+    if (message) {
+      expect(shown.message).toBe(message);
+      expect(states.some((status) => status.state === 'error' || /blocked|denied|not-allowed/i.test(status.message || ''))).toBe(false);
+    }
+  });
+
   it('respects the shared Off preference', () => {
     window.AlloFlowVoice.savePreference({ engine: 'off' });
     const states = [];

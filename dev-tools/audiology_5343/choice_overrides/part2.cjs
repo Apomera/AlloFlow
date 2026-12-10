@@ -444,7 +444,7 @@ module.exports = [
       'Skip probe-microphone verification whenever the client reports that voices sound pleasant during fitting.',
     ],
     notes: [
-      'First-fit software estimates routinely miss real-ear targets significantly because individual individual ear-canal acoustics and venting vary.',
+      'First-fit software estimates routinely miss real-ear targets significantly because individual ear-canal acoustics, earmold fit, and venting vary from ear to ear.',
       'Aided sound-field thresholds suffer from room variability, noise-floor limits, and compression artifacts on modern nonlinear aids.',
       'Initial pleasantness often reflects under-amplification of crisp speech cues rather than verified audibility and safe MPO limits.',
     ],

@@ -8862,7 +8862,74 @@
       "originalSpecification": true,
       "essentialVisual": false,
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original text-first accessible AP CSA concept-flow specification; independent accessibility and CS subject-expert review remain pending."
+      "reviewNote": "Original text-first accessible AP CSA concept-flow specification; independent accessibility and CS subject-expert review remain pending.",
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Static Types & Division",
+            "detail": "int / int truncates (7 / 2 == 3); cast (double) 7 / 2 before dividing for 3.5."
+          },
+          {
+            "id": "n2",
+            "label": "2. Static Math API",
+            "detail": "Call Math.pow, Math.sqrt, and (int)(Math.random() * count) + min directly on Math."
+          },
+          {
+            "id": "n3",
+            "label": "3. Heap Objects & Refs",
+            "detail": "new allocates an object; variables store references; calling methods on null throws NullPointerException."
+          },
+          {
+            "id": "n4",
+            "label": "4. Immutable Strings",
+            "detail": "substring(a, b) spans [a, b); indexOf returns -1 if absent; compare text with .equals()."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "numeric results feed API calls",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "values initialize new objects",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "references invoke String methods",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-stage Java execution flow from static type checking and casting through heap reference allocation to immutable String method calls.",
+        "longDescription": "1. Static Types & Division: int / int truncates (7 / 2 == 3); cast (double) 7 / 2 before dividing for 3.5. -> 2. Static Math API: Call Math.pow, Math.sqrt, and (int)(Math.random() * count) + min directly on Math. -> 3. Heap Objects & Refs: new allocates an object; variables store references; calling methods on null throws NullPointerException. -> 4. Immutable Strings: substring(a, b) spans [a, b); indexOf returns -1 if absent; compare text with .equals().",
+        "textEquivalent": [
+          "1. Static Types & Division: int / int truncates (7 / 2 == 3); cast (double) 7 / 2 before dividing for 3.5.",
+          "2. Static Math API: Call Math.pow, Math.sqrt, and (int)(Math.random() * count) + min directly on Math.",
+          "3. Heap Objects & Refs: new allocates an object; variables store references; calling methods on null throws NullPointerException.",
+          "4. Immutable Strings: substring(a, b) spans [a, b); indexOf returns -1 if absent; compare text with .equals().",
+          "1. Static Types & Division -> 2. Static Math API: numeric results feed API calls",
+          "2. Static Math API -> 3. Heap Objects & Refs: values initialize new objects",
+          "3. Heap Objects & Refs -> 4. Immutable Strings: references invoke String methods"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-csa-diag-u2-control-flow",
@@ -8921,7 +8988,74 @@
       "originalSpecification": true,
       "essentialVisual": false,
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original text-first accessible AP CSA concept-flow specification; independent accessibility and CS subject-expert review remain pending."
+      "reviewNote": "Original text-first accessible AP CSA concept-flow specification; independent accessibility and CS subject-expert review remain pending.",
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Selection Chains",
+            "detail": "if / else if executes at most one branch; independent if blocks re-evaluate sequentially."
+          },
+          {
+            "id": "n2",
+            "label": "2. Short-Circuit & De Morgan",
+            "detail": "Guard left of && prevents /0 or null crashes; !(A && B) == !A || !B."
+          },
+          {
+            "id": "n3",
+            "label": "3. while / for Loops",
+            "detail": "Extract digits (% 10, /= 10) and traverse substrings safely with i <= len - k."
+          },
+          {
+            "id": "n4",
+            "label": "4. Nested Counts",
+            "detail": "Independent loops multiply (M * N); dependent bounds sum per outer pass (triangular)."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "compound guards refine branches",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "Boolean tests govern loop exit",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "nesting scales execution counts",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node control-flow diagram connecting relational guards, De Morgan rewrites, iterative accumulators, and nested runtime counts.",
+        "longDescription": "1. Selection Chains: if / else if executes at most one branch; independent if blocks re-evaluate sequentially. -> 2. Short-Circuit & De Morgan: Guard left of && prevents /0 or null crashes; !(A && B) == !A || !B. -> 3. while / for Loops: Extract digits (% 10, /= 10) and traverse substrings safely with i <= len - k. -> 4. Nested Counts: Independent loops multiply (M * N); dependent bounds sum per outer pass (triangular).",
+        "textEquivalent": [
+          "1. Selection Chains: if / else if executes at most one branch; independent if blocks re-evaluate sequentially.",
+          "2. Short-Circuit & De Morgan: Guard left of && prevents /0 or null crashes; !(A && B) == !A || !B.",
+          "3. while / for Loops: Extract digits (% 10, /= 10) and traverse substrings safely with i <= len - k.",
+          "4. Nested Counts: Independent loops multiply (M * N); dependent bounds sum per outer pass (triangular).",
+          "1. Selection Chains -> 2. Short-Circuit & De Morgan: compound guards refine branches",
+          "2. Short-Circuit & De Morgan -> 3. while / for Loops: Boolean tests govern loop exit",
+          "3. while / for Loops -> 4. Nested Counts: nesting scales execution counts"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-csa-diag-u3-encapsulation",
@@ -8980,7 +9114,74 @@
       "originalSpecification": true,
       "essentialVisual": false,
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original text-first accessible AP CSA concept-flow specification; independent accessibility and CS subject-expert review remain pending."
+      "reviewNote": "Original text-first accessible AP CSA concept-flow specification; independent accessibility and CS subject-expert review remain pending.",
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Private Fields",
+            "detail": "Encapsulate attributes as private; expose invariants through public methods only."
+          },
+          {
+            "id": "n2",
+            "label": "2. Constructors & this",
+            "detail": "No return type (never void); use this.field = param to avoid parameter shadowing."
+          },
+          {
+            "id": "n3",
+            "label": "3. Pass-by-Value Rules",
+            "detail": "Primitive edits stay local; mutating via object reference affects caller; rebinding parameter does not."
+          },
+          {
+            "id": "n4",
+            "label": "4. static Class Members",
+            "detail": "One shared class variable across all instances; static methods cannot read instance fields directly."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "constructors initialize private fields",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "methods pass primitives & references",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "instances share static class state",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-stage class architecture diagram moving from private fields and constructors to parameter passing and static class state.",
+        "longDescription": "1. Private Fields: Encapsulate attributes as private; expose invariants through public methods only. -> 2. Constructors & this: No return type (never void); use this.field = param to avoid parameter shadowing. -> 3. Pass-by-Value Rules: Primitive edits stay local; mutating via object reference affects caller; rebinding parameter does not. -> 4. static Class Members: One shared class variable across all instances; static methods cannot read instance fields directly.",
+        "textEquivalent": [
+          "1. Private Fields: Encapsulate attributes as private; expose invariants through public methods only.",
+          "2. Constructors & this: No return type (never void); use this.field = param to avoid parameter shadowing.",
+          "3. Pass-by-Value Rules: Primitive edits stay local; mutating via object reference affects caller; rebinding parameter does not.",
+          "4. static Class Members: One shared class variable across all instances; static methods cannot read instance fields directly.",
+          "1. Private Fields -> 2. Constructors & this: constructors initialize private fields",
+          "2. Constructors & this -> 3. Pass-by-Value Rules: methods pass primitives & references",
+          "3. Pass-by-Value Rules -> 4. static Class Members: instances share static class state"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "ap-csa-diag-u4-collections",
@@ -9039,7 +9240,74 @@
       "originalSpecification": true,
       "essentialVisual": false,
       "reviewStatus": "source-reviewed-editorial-pass",
-      "reviewNote": "Original text-first accessible AP CSA concept-flow specification; independent accessibility and CS subject-expert review remain pending."
+      "reviewNote": "Original text-first accessible AP CSA concept-flow specification; independent accessibility and CS subject-expert review remain pending.",
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. 1D Arrays & Text Files",
+            "detail": "Fixed size arr.length; Scanner + File reads CSV lines; for-each cannot overwrite primitives."
+          },
+          {
+            "id": "n2",
+            "label": "2. ArrayList<E> Shifting",
+            "detail": "Wrapper classes Integer/Double; traverse backward when calling remove(i) to avoid skipping."
+          },
+          {
+            "id": "n3",
+            "label": "3. 2D Grids [r][c]",
+            "detail": "grid.length rows x grid[0].length cols; swap loop order for column-major while keeping grid[r][c]."
+          },
+          {
+            "id": "n4",
+            "label": "4. Search, Sort & Recursion",
+            "detail": "Binary search (sorted, log2 n); Selection vs Insertion vs Merge sort; base case stops stack overflow."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "dynamic resizing via ArrayList",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "tabular structure via 2D grids",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "efficient search, sort & recursion",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-stage data collections diagram connecting 1D arrays and files, ArrayList shifting, 2D grids, and search/sort/recursion.",
+        "longDescription": "1. 1D Arrays & Text Files: Fixed size arr.length; Scanner + File reads CSV lines; for-each cannot overwrite primitives. -> 2. ArrayList<E> Shifting: Wrapper classes Integer/Double; traverse backward when calling remove(i) to avoid skipping. -> 3. 2D Grids [r][c]: grid.length rows x grid[0].length cols; swap loop order for column-major while keeping grid[r][c]. -> 4. Search, Sort & Recursion: Binary search (sorted, log2 n); Selection vs Insertion vs Merge sort; base case stops stack overflow.",
+        "textEquivalent": [
+          "1. 1D Arrays & Text Files: Fixed size arr.length; Scanner + File reads CSV lines; for-each cannot overwrite primitives.",
+          "2. ArrayList<E> Shifting: Wrapper classes Integer/Double; traverse backward when calling remove(i) to avoid skipping.",
+          "3. 2D Grids [r][c]: grid.length rows x grid[0].length cols; swap loop order for column-major while keeping grid[r][c].",
+          "4. Search, Sort & Recursion: Binary search (sorted, log2 n); Selection vs Insertion vs Merge sort; base case stops stack overflow.",
+          "1. 1D Arrays & Text Files -> 2. ArrayList<E> Shifting: dynamic resizing via ArrayList",
+          "2. ArrayList<E> Shifting -> 3. 2D Grids [r][c]: tabular structure via 2D grids",
+          "3. 2D Grids [r][c] -> 4. Search, Sort & Recursion: efficient search, sort & recursion"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     }
   ],
   "diagramPlacements": [
@@ -9561,7 +9829,29 @@
         "https://docs.oracle.com/en/java/javase/21/docs/api/",
         "https://openstax.org/details/books/introduction-computer-science"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "integer division"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "ap-csa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-csa-ch-01",
+            "chapterTitle": "Unit 1: Using Objects and Methods",
+            "domainId": "using-objects-and-methods",
+            "domain": "Objects & Methods",
+            "sectionId": "ap-csa-ch-01-section-01",
+            "sectionHeading": "Primitives, Expressions, Integer Division, Casting, and Compound Assignment",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "ap-csa-gloss-02",
@@ -9577,7 +9867,29 @@
         "https://docs.oracle.com/en/java/javase/21/docs/api/",
         "https://openstax.org/details/books/introduction-computer-science"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "type casting"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-csa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-csa-ch-01",
+            "chapterTitle": "Unit 1: Using Objects and Methods",
+            "domainId": "using-objects-and-methods",
+            "domain": "Objects & Methods",
+            "sectionId": "ap-csa-ch-01-section-01",
+            "sectionHeading": "Primitives, Expressions, Integer Division, Casting, and Compound Assignment",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-csa-gloss-03",
@@ -9593,7 +9905,29 @@
         "https://docs.oracle.com/en/java/javase/21/docs/api/",
         "https://openstax.org/details/books/introduction-computer-science"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "integer overflow"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-csa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-csa-ch-01",
+            "chapterTitle": "Unit 1: Using Objects and Methods",
+            "domainId": "using-objects-and-methods",
+            "domain": "Objects & Methods",
+            "sectionId": "ap-csa-ch-01-section-01",
+            "sectionHeading": "Primitives, Expressions, Integer Division, Casting, and Compound Assignment",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-csa-gloss-04",
@@ -9609,7 +9943,29 @@
         "https://docs.oracle.com/en/java/javase/21/docs/api/",
         "https://openstax.org/details/books/introduction-computer-science"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "reference variable"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-csa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-csa-ch-01",
+            "chapterTitle": "Unit 1: Using Objects and Methods",
+            "domainId": "using-objects-and-methods",
+            "domain": "Objects & Methods",
+            "sectionId": "ap-csa-ch-01-section-03",
+            "sectionHeading": "Objects, Reference Variables, Constructors, null, and Instance Methods",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-csa-gloss-05",
@@ -9625,7 +9981,29 @@
         "https://docs.oracle.com/en/java/javase/21/docs/api/",
         "https://openstax.org/details/books/introduction-computer-science"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "nullpointerexception"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "ap-csa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-csa-ch-01",
+            "chapterTitle": "Unit 1: Using Objects and Methods",
+            "domainId": "using-objects-and-methods",
+            "domain": "Objects & Methods",
+            "sectionId": "ap-csa-ch-01-section-03",
+            "sectionHeading": "Objects, Reference Variables, Constructors, null, and Instance Methods",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "ap-csa-gloss-06",
@@ -9641,7 +10019,29 @@
         "https://docs.oracle.com/en/java/javase/21/docs/api/",
         "https://openstax.org/details/books/introduction-computer-science"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "immutable string"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-csa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-csa-ch-01",
+            "chapterTitle": "Unit 1: Using Objects and Methods",
+            "domainId": "using-objects-and-methods",
+            "domain": "Objects & Methods",
+            "sectionId": "ap-csa-ch-01-section-04",
+            "sectionHeading": "Immutable String Methods: length, substring, indexOf, equals, and compareTo",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-csa-gloss-07",
@@ -9657,7 +10057,29 @@
         "https://docs.oracle.com/en/java/javase/21/docs/api/",
         "https://openstax.org/details/books/introduction-computer-science"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "short-circuit evaluation"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-csa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-csa-ch-02",
+            "chapterTitle": "Unit 2: Selection and Iteration",
+            "domainId": "selection-and-iteration",
+            "domain": "Selection & Iteration",
+            "sectionId": "ap-csa-ch-02-section-02",
+            "sectionHeading": "Compound Booleans, Short-Circuit Evaluation, and De Morgan Laws",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-csa-gloss-08",
@@ -9673,7 +10095,29 @@
         "https://docs.oracle.com/en/java/javase/21/docs/api/",
         "https://openstax.org/details/books/introduction-computer-science"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "de morgan laws"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-csa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-csa-ch-02",
+            "chapterTitle": "Unit 2: Selection and Iteration",
+            "domainId": "selection-and-iteration",
+            "domain": "Selection & Iteration",
+            "sectionId": "ap-csa-ch-02-section-02",
+            "sectionHeading": "Compound Booleans, Short-Circuit Evaluation, and De Morgan Laws",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-csa-gloss-09",
@@ -9689,7 +10133,29 @@
         "https://docs.oracle.com/en/java/javase/21/docs/api/",
         "https://openstax.org/details/books/introduction-computer-science"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dangling else"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-csa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-csa-ch-02",
+            "chapterTitle": "Unit 2: Selection and Iteration",
+            "domainId": "selection-and-iteration",
+            "domain": "Selection & Iteration",
+            "sectionId": "ap-csa-ch-02-section-01",
+            "sectionHeading": "Relational Operators, if/else-if/else Branching, and Nested Conditionals",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-csa-gloss-10",
@@ -9737,7 +10203,29 @@
         "https://docs.oracle.com/en/java/javase/21/docs/api/",
         "https://openstax.org/details/books/introduction-computer-science"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "informal run-time analysis"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-csa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-csa-ch-02",
+            "chapterTitle": "Unit 2: Selection and Iteration",
+            "domainId": "selection-and-iteration",
+            "domain": "Selection & Iteration",
+            "sectionId": "ap-csa-ch-02-section-04",
+            "sectionHeading": "Nested Loops, Triangular Bounds, and Informal Statement-Count Analysis",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-csa-gloss-13",
@@ -9753,7 +10241,29 @@
         "https://docs.oracle.com/en/java/javase/21/docs/api/",
         "https://csrc.nist.gov/glossary"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "encapsulation"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-csa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-csa-ch-03",
+            "chapterTitle": "Unit 3: Class Creation",
+            "domainId": "class-creation",
+            "domain": "Class Creation",
+            "sectionId": "ap-csa-ch-03-section-01",
+            "sectionHeading": "Class Anatomy, Encapsulation, Instance Fields, and Overloaded Constructors",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-csa-gloss-14",
@@ -9785,7 +10295,29 @@
         "https://docs.oracle.com/en/java/javase/21/docs/api/",
         "https://csrc.nist.gov/glossary"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "reference aliasing"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "ap-csa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-csa-ch-03",
+            "chapterTitle": "Unit 3: Class Creation",
+            "domainId": "class-creation",
+            "domain": "Class Creation",
+            "sectionId": "ap-csa-ch-03-section-02",
+            "sectionHeading": "Writing Accessors/Mutators and Passing or Returning Object References",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "ap-csa-gloss-16",
@@ -9897,7 +10429,31 @@
         "https://docs.oracle.com/en/java/javase/21/docs/api/",
         "https://csrc.nist.gov/glossary"
       ],
-      "reviewStatus": "source-reviewed-editorial-pass"
+      "reviewStatus": "source-reviewed-editorial-pass",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "row-major vs. column-major",
+          "row-major",
+          "column-major"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "ap-csa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "ap-csa-ch-04",
+            "chapterTitle": "Unit 4: Data Collections",
+            "domainId": "data-collections",
+            "domain": "Data Collections",
+            "sectionId": "ap-csa-ch-04-section-03",
+            "sectionHeading": "2D Arrays: Row-Major vs. Column-Major Traversals and Grid Algorithms",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "ap-csa-gloss-23",

@@ -646,9 +646,12 @@ describe('5. Sentence frames inbox round-trip, Check my answers expansion, colla
     doc.querySelector('.alloflow-math-hide-all').click();
     expect(details.open).toBe(false);
 
+    // 4e4a4bf41b: outside print mode the solution carries alloflow-keep-closed-print, so printing
+    // a practice copy does not unfold the worked answers onto paper.
+    expect(details.classList.contains('alloflow-keep-closed-print')).toBe(true);
     win.dispatchEvent(new win.Event('beforeprint'));
-    expect(details.open).toBe(true);
-    expect(details.hasAttribute('data-alloflow-print-opened')).toBe(true);
+    expect(details.open).toBe(false);
+    expect(details.hasAttribute('data-alloflow-print-opened')).toBe(false);
     win.dispatchEvent(new win.Event('afterprint'));
     expect(details.open).toBe(false);
   });

@@ -242,6 +242,24 @@ i[data-lucide] { display:inline-block; flex-shrink:0; vertical-align:middle; }
     .home-workflow a:focus-visible, .tutorial-tab:focus-visible, .video-facade-btn:focus-visible { outline:3px solid Highlight!important; outline-offset:2px; }
 }
 
+/* Refocused homepage: one heading treatment plus a few layout helpers.
+   Layout and link affordance only. Backgrounds and text colours stay with the
+   existing .section, .section-header and .card theme rules. */
+.section-header.home-section-head { margin:0 0 28px; max-width:760px; text-align:left; }
+.section-header.home-section-head--player { margin:0 auto 20px; max-width:800px; }
+.section-header.home-section-head p { margin-left:0; margin-right:0; max-width:none; }
+.home-founder-card { display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:24px; }
+.home-founder-card h3 { font-size:1.1rem; font-weight:800; line-height:1.3; margin:0; }
+.home-founder-card p { font-size:0.9rem; line-height:1.6; margin:0; }
+.home-example-heading h2, .home-entry-heading h2, .home-tool-finder-copy h2, .home-remediation-heading h2, .section-header.home-section-head h2 { font-size:clamp(1.7rem,3.2vw,2.3rem); font-weight:700; letter-spacing:-0.02em; line-height:1.14; }
+.section-header.home-section-head .promo-home-acronym { font-size:clamp(0.8rem,1.3vw,0.9rem); font-weight:600; line-height:1.6; margin:12px 0 0; letter-spacing:normal; }
+.home-principles-lede { margin:8px 0 0; max-width:62ch; font-size:0.95rem; line-height:1.6; }
+.home-watch-more, .home-stats-note { max-width:760px; margin:20px auto 0; text-align:center; font-size:0.92rem; line-height:1.7; }
+.home-plain-list { display:grid; gap:12px; margin:0; padding-left:1.2em; font-size:0.95rem; line-height:1.7; }
+.home-remediation-card a, .home-plain-list a, .home-watch-more a, .home-stats-note a, .section-header.home-section-head a, .home-example-hint a { color:#3730a3; text-decoration:underline; text-underline-offset:3px; }
+.home-remediation-card a:focus-visible, .home-plain-list a:focus-visible, .home-watch-more a:focus-visible, .home-stats-note a:focus-visible, .section-header.home-section-head a:focus-visible { outline:3px solid #3730a3; outline-offset:3px; border-radius:3px; }
+@media(forced-colors:active) { .home-remediation-card a:focus-visible, .home-plain-list a:focus-visible, .home-watch-more a:focus-visible, .home-stats-note a:focus-visible, .section-header.home-section-head a:focus-visible { outline-color:Highlight; } }
+
 /* Theme, reading-theme, dark, and high-contrast parity (consumes --site-* tokens from shared.css) */
 :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.promo-acronym .acro-allo, .promo-acronym .acro-flow, .promo-home-heading, .home-example-heading h2, .home-example h3, .home-example h4, #classroom-example-source, .home-example summary, .home-example-glossary dt, .home-principles-head h2, .home-principles-tests strong, .home-workflow h3, main .section .card h3, main .section .card h4, main .section .card ul, main .section .card li, main .section .card strong) {
     color: var(--site-ink) !important;

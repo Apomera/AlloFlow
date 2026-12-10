@@ -3,14 +3,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createHash } from 'node:crypto';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(__dirname, '..');
-const MIRROR_DIRS = [
+const MIRROR_DIRS = presentCopies([
   ROOT,
   path.join(ROOT, 'desktop', 'web-app', 'public'),
   path.join(ROOT, 'desktop', 'web-app', 'build'),
   path.join(ROOT, 'desktop', 'app-build'),
-];
+]);
 
 const WAVE24_DELIVERABLES = [
   // Pass 1: 6 Core Student Views
@@ -158,7 +159,7 @@ describe('Wave 24 Bug Sweep — 18 Deliverables Parity, Safety, Security, Mute, 
       expect(src).toContain('timelineMountedRef');
       expect(src).toContain('startResourceId');
       expect(src).toContain('_alloQrBlocked');
-      expect(src).toContain('window.__alloAiSecretsLocked !== true');
+      expect(src).toMatch(/window\.__alloAiSecretsLocked === true[^;]*\) return false;/); // guard became early return (fec534c0da)
     });
   });
 

@@ -20,16 +20,26 @@ function _ensurePhaseKInlineA11yCss() {
 // A random ID (no name in it) kept with this student's saves, so a teacher's private dashboard notes find them again.
 const _alloStudentFileId = (nickname, adopt) => {
     const valid = (v) => typeof v === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(v);
+    const blocked = (key) => key === '__proto__' || key === 'constructor' || key === 'prototype';
     let h = 5381; const n = String(nickname || '').trim().toLowerCase();
     for (let i = 0; i < n.length; i++) h = ((h * 33) ^ n.charCodeAt(i)) >>> 0;
     const k = 'n' + h.toString(36);
-    const mem = (window.__alloStudentFileIds = window.__alloStudentFileIds || {});
-    let map = {};
-    try { map = JSON.parse(localStorage.getItem('allo_student_file_ids') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) || {}; } catch (_) {}
+    const hasWin = typeof window !== 'undefined';
+    const mem = hasWin ? (window.__alloStudentFileIds = window.__alloStudentFileIds || Object.create(null)) : Object.create(null);
+    const map = Object.create(null);
+    // Student, QR and shared devices keep the ID for this session only.
+    let store = null;
+    try { store = hasWin && (Boolean(window.__alloQrStudentMode) || window.__alloStudentView === true || window.__alloSharedDevice === true || window.__alloStudentAiDisabled === true) ? window.sessionStorage : (typeof localStorage !== 'undefined' ? localStorage : null); } catch (_) {}
+    try {
+        const parsed = store ? JSON.parse(store.getItem('allo_student_file_ids') || '{}', (key, v) => (blocked(key) ? undefined : v)) : null;
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            Object.keys(parsed).forEach((key) => { if (!blocked(key) && valid(parsed[key])) map[key] = parsed[key]; });
+        }
+    } catch (_) {}
     if (valid(adopt)) map[k] = adopt;
-    else if (!valid(map[k])) map[k] = valid(mem[k]) ? mem[k] : ((window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : 'sf-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+    else if (!valid(map[k])) map[k] = valid(mem[k]) ? mem[k] : ((hasWin && window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : 'sf-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
     mem[k] = map[k];
-    try { localStorage.setItem('allo_student_file_ids', JSON.stringify(map)); } catch (_) {}
+    try { if (store) store.setItem('allo_student_file_ids', JSON.stringify(map)); } catch (_) {}
     return map[k];
 };
 
@@ -1883,6 +1893,7 @@ const syncProgressToFirestore = async (deps) => {
                   return (asciiPrefix ? asciiPrefix + '_' : 'u_') + hashHex;
               })();
           const progressRef = doc(db, 'artifacts', appId, 'public', 'data', 'sessions', activeSessionCode, 'studentProgress', safeId);
+          let quizzesAnswered = 0;
           const quizAvg = (() => {
               const quizItems = history.filter(h => h.type === 'quiz');
               let total = 0, count = 0;
@@ -1891,6 +1902,8 @@ const syncProgressToFirestore = async (deps) => {
                   if (!questions.length) return;
                   let correct = 0;
                   const resps = studentResponses[quiz.id] || {};
+                  if (!questions.some((q, i) => resps[i] != null)) return; // not started is not 0%
+                  quizzesAnswered++;
                   questions.forEach((q, i) => {
                       const resp = resps[i];
                       if (resp != null) {
@@ -1916,6 +1929,7 @@ const syncProgressToFirestore = async (deps) => {
               lastSynced: new Date().toISOString(),
               stats: {
                   quizAvg,
+                  quizCount: quizzesAnswered,
                   wsAccuracy: wsAcc,
                   wsGradedAttempts,
                   fluencyWCPM: fluencyAssessments?.length > 0 ? (fluencyAssessments[fluencyAssessments.length - 1]?.wcpm || 0) : 0,
@@ -2023,11 +2037,14 @@ const buildStudentProgressSummary = ({
   const quizItems = asArray(history).filter(h => h && h.type === 'quiz');
   let quizTotal = 0;
   let quizCount = 0;
+  let quizzesAnswered = 0;
   quizItems.forEach(quiz => {
     const questions = quiz.data?.questions || [];
     if (!questions.length) return;
     let correct = 0;
     const studentResps = studentResponses[quiz.id] || {};
+    if (!questions.some((q, i) => studentResps[i] != null)) return; // not started is not 0%
+    quizzesAnswered++;
     questions.forEach((q, i) => {
       const resp = studentResps[i];
       if (resp === undefined || resp === null) return;
@@ -2154,6 +2171,7 @@ const buildStudentProgressSummary = ({
     academic: {
       quizAverage,
       quizCount,
+      quizzesAnswered,
       wordSoundsWords: wsTotal,
       wordSoundsGradedAttempts: wsGradedAttempts,
       wordSoundsAccuracy,
@@ -2229,6 +2247,7 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
              if (!questions.length) return;
              let correct = 0;
              const studentResps = studentResponses[quiz.id] || {};
+             if (!questions.some((q, i) => studentResps[i] != null)) return; // not started is not 0%
              questions.forEach((q, i) => {
                  const resp = studentResps[i];
                  if (resp !== undefined && resp !== null) {
@@ -4643,6 +4662,15 @@ const handleSocraticSubmit = async (inputOverride = null, deps, socraticOptions 
       if (!rawInput.trim()) return;
       const textToSend = rawInput.trim().slice(0, 2000);
       const lower = textToSend.toLowerCase();
+      // Safety gate first: "reading this makes me want to die" also looks like a "read this" shortcut.
+      if (textToSend && _screenSocraticCrisis(textToSend, { toolId: 'socratic_tutor', source: 'socratic', SafetyContentChecker, handleAiSafetyFlag })) {
+          const userMsg = { role: 'user', text: textToSend };
+          const pauseMsg = 'I want to pause our tutoring session for a moment. Your wellbeing matters more than any lesson — please talk to a trusted adult (a teacher, counselor, or family member), call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line).';
+          setSocraticMessages(prev => [...prev, userMsg, { role: 'model', text: pauseMsg, safetyPaused: true }]);
+          if (!inputOverride) setSocraticInput('');
+          if (!_socraticInFlight) setIsSocraticThinking(false);
+          return;
+      }
       const navMatch = lower.match(/^(?:go\s+to|open|take\s+me\s+to|switch\s+to|show\s+me)\s+(?:the\s+)?(.+)$/i);
       const readMatch = /^(?:read|hear|what'?s?\s+on\s+(?:the\s+)?(?:screen|page)|describe|read\s+(?:this|the)\s+page)/i.test(lower);
       if (navMatch || readMatch) {
@@ -4697,15 +4725,6 @@ const handleSocraticSubmit = async (inputOverride = null, deps, socraticOptions 
           }
       }
       if (isSocraticThinking || _socraticInFlight) return;
-      // Synchronous safety gate before sending student message to Socratic Tutor AI.
-      if (textToSend && _screenSocraticCrisis(textToSend, { toolId: 'socratic_tutor', source: 'socratic', SafetyContentChecker, handleAiSafetyFlag })) {
-          const userMsg = { role: 'user', text: textToSend };
-          const pauseMsg = 'I want to pause our tutoring session for a moment. Your wellbeing matters more than any lesson — please talk to a trusted adult (a teacher, counselor, or family member), call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line).';
-          setSocraticMessages(prev => [...prev, userMsg, { role: 'model', text: pauseMsg, safetyPaused: true }]);
-          if (!inputOverride) setSocraticInput('');
-          setIsSocraticThinking(false);
-          return;
-      }
       if (!_socraticAiUsable('text', callGemini)) {
           const userMsg = { role: 'user', text: textToSend };
           const disabledMsg = _socraticT(

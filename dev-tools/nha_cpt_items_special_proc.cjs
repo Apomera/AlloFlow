@@ -304,8 +304,8 @@ const NHA_CPT_ITEMS_PART2 = [
 
   mk(4, '4.3', 'CPT4', 'medium', 'apply',
     'A physician orders a 3-hour Obstetric Glucose Tolerance Test (fasting baseline + 1-hr + 2-hr + 3-hr draws). How many separate venipuncture blood specimens are collected in total?',
-    '4 specimens (fasting, 1-hr, 2-hr, 3-hr)',
-    ['2 specimens (fasting and 3-hr only)', '3 specimens (omitting fasting baseline)', '6 specimens (every 30 minutes)'],
+    '4 specimens',
+    ['2 specimens', '3 specimens', '6 specimens'],
     'A 3-hour GTT includes 1 fasting baseline specimen (verified before drinking the 100 g glucose load) plus 3 post-load draws (1-hr, 2-hr, 3-hr) = 4 total specimens.',
     ['Drawing only fasting and 3-hr skips the critical 1-hour and 2-hour diagnostic glucose thresholds.', 'Skipping the fasting baseline prevents verifying that the patient can safely ingest a 100 g glucose load.', 'Standard obstetric 3-hour GTT uses hourly post-load draws, not 30-minute intervals.'],
     () => assertEqual(1 + 3, 4, 'cpt-43-7')),

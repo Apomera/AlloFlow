@@ -202,7 +202,9 @@ module.exports = {
       var card = { tried: false, answer: choice.text === item.target };
       var listen = ctx.el('button', { type: 'button',
         'aria-label': ctx.showLetters ? ctx.fmt(ctx.L.syllable_blending_listen_word, { word: choice.text }) : ctx.fmt(ctx.L.syllable_blending_listen_option, { n: n }),
-        on: { click: function () { if (busy) return; ctx.support('optionListens'); ctx.play(choice.audio); } } }, ['▶ ', ctx.L.syllable_blending_listen]);
+        on: { click: function () { if (busy) return; ctx.support('optionListens'); ctx.play(choice.audio); } } }, ctx.showLetters ? ['▶ ', ctx.L.syllable_blending_listen]
+        // "Fewer words" (the player's CSS) shows the speaker and the big number in place of these words.
+        : [ctx.el('span', { class: 'fw-tx' }, ['▶ ', ctx.L.syllable_blending_listen]), ctx.el('span', { class: 'fw-ic fw-spk', 'aria-hidden': 'true' })]);
       var choose = ctx.el('button', { type: 'button', class: 'primary',
         'aria-label': ctx.showLetters ? ctx.fmt(ctx.L.syllable_blending_choose_word, { word: choice.text }) : ctx.fmt(ctx.L.syllable_blending_choose_option, { n: n }),
         on: { click: function () {
@@ -217,14 +219,15 @@ module.exports = {
             retryText: ctx.L.syllable_blending_try_again,
             missedText: ctx.showLetters ? ctx.fmt(ctx.L.syllable_blending_missed, { word: answerText }) : ctx.L.syllable_blending_missed_no_letters,
           });
-          if (outcome !== 'correct') {
+          if (outcome !== 'correct' && !(ctx.helpPlan && ctx.helpPlan.mode === 'check')) {
             card.tried = true; box.classList.add('tried'); setState();
             if (outcome === 'retry' && !ctx.noFocus) {
               var nx = cards.filter(function (c) { return !c.tried; })[0];
               if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
             }
           }
-        } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: choice.text }) : ctx.fmt(ctx.L.syllable_blending_option_n, { n: n })]);
+        } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: choice.text }) : ctx.el('span', { class: 'fw-tx', text: ctx.fmt(ctx.L.syllable_blending_option_n, { n: n }) }),
+        ctx.showLetters ? null : ctx.el('span', { class: 'fw-ic fw-num', 'data-n': String(n), 'aria-hidden': 'true' })]);
       var box = ctx.el('li', { class: 'choice' }, [listen, choose]);
       card.box = box; card.choose = choose; card.listen = listen;
       cards.push(card);

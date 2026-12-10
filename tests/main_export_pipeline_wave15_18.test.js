@@ -688,8 +688,9 @@ describe('Wave 18 · H5P Compatibility, NotebookLM (.md) Parity, Fluency Record 
     // manually reviewed prompt; export_source.jsx handles nt.cues/nt.notes).
     expect(builderHelpers.h5pCompat(history[4], history)).toMatchObject({ type: 'note-taking', ready: true, unit: 'prompt', valid: 1, manualReview: 1 });
     expect(exportPreviewSrc).toContain("item?.data?.templateType || item?.data?.template");
-    expect(exportPreviewSrc).toContain("'Cloze reading'");
-    expect(exportPreviewSrc).toContain("'Study notes'");
+    // 49980bcc42: the H5P picker labels are translated with the same English fallbacks.
+    expect(exportPreviewSrc).toContain('builderText("export_preview.ui.h5p_cloze_reading", "Cloze reading")');
+    expect(exportPreviewSrc).toContain('builderText("export_preview.ui.h5p_study_notes", "Study notes")');
   });
 
   it('renders timeline { items }, concept-sort text + Uncategorized, math verification gate, DBQ, note-taking, sentence-frames, and outline in NotebookLM (.md) without bare `t`', async () => {
@@ -855,7 +856,7 @@ describe('Wave 18 · H5P Compatibility, NotebookLM (.md) Parity, Fluency Record 
     expect(sectionText).toContain('—');
     expect(sectionText).toContain('Sunlight');
     expect(sectionText).toContain('helps[~] (hesitation)');
-    expect(sectionText).toContain('plants[×] (missed)');
+    expect(sectionText).toContain('plants[×] (omitted/missed)'); // 674ad195a5 wording
     expect(shownHtml).toContain('html[data-alloflow-theme="dark"] .alloflow-fluency-section');
 
     expect(builderHelpers.resourceOptions([fluencyItem]).some((opt) => opt[0] === 'includeFluencyRecord')).toBe(true);

@@ -43,7 +43,8 @@ describe('flow topology presentation polish', () => {
   });
 
   it('opens a landscape print view suitable for PDF saving', () => {
-    expect(renderer).toContain("const printWindow = window.open('', '_blank', 'width=1200,height=800')");
+    // 07ab565373: the open is guarded so a throwing window.open falls through to the frame fallback.
+    expect(renderer).toContain("try { printWindow = window.open('', '_blank', 'width=1200,height=800'); } catch (_) { printWindow = null; }");
     expect(renderer).toContain('@page{size:landscape;margin:.35in}');
     expect(renderer).toContain('window.print();');
     expect(renderer).toContain("t('outline.print_pdf')");

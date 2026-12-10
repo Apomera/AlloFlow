@@ -97,6 +97,9 @@ describe('others', () => {
     expect(node('[data-assessment-preview-controls]')).toBeNull();
     expect(node('[data-assessment-preview-toggle]')).toBeNull();
     expect(node('[data-assessment-export-qti]')).toBeNull();
+    // The portfolio download sits outside the (teacher-only) drawer.
+    expect(node('[data-assessment-settings-drawer]')).toBeNull();
+    expect(node('[data-quiz-learner-portfolio] [data-quiz-download-portfolio]').textContent).toContain('Download my portfolio');
   });
 });
 

@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -802,7 +803,7 @@ describe('Wave 37B · Interactive HTML runtime: Directions, Cloze, Quiz Reset, S
     expect(typeof win.__alloflowCollectAnnotations).toBe('function');
     const annos = win.__alloflowCollectAnnotations();
     expect(annos.find((a) => String(a.id) === '77')?.note).toBe('Saved note');
-  });
+  }, 30000); // two full-pack builds + a script-running JSDOM take ~4-6s; default 5s timed out in CI
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1005,10 +1006,9 @@ describe('Wave 38 · Submission Inbox hardening & 4-mirror runtime bundle parity
       'doc_pipeline_module.js',
       'view_submission_inbox_module.js',
     ];
-    const mirrors = ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'].filter((d) =>
-      existsSync(resolve(ROOT, d))
-    );
-    expect(mirrors.length).toBeGreaterThanOrEqual(3);
+    // Build mirrors are git-ignored (absent on CI); the tracked public mirror stays required.
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']);
+    expect(mirrors).toContain('desktop/web-app/public');
     for (const bundle of bundles) {
       const rootHash = createHash('sha256').update(readFileSync(resolve(ROOT, bundle))).digest('hex');
       for (const mirror of mirrors) {

@@ -11114,7 +11114,41 @@
         "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "service control policy (scp)",
+          "service control policy",
+          "scp"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "saa-ch-01",
+          "saa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "saa-ch-01",
+            "chapterTitle": "Domain 1: Design Secure Architectures",
+            "domainId": "saa-d1-secure",
+            "domain": "Secure Architectures (30%)",
+            "sectionId": "saa-ch-01-section-01",
+            "sectionHeading": "IAM Roles, STS Temporary Credentials, Permission Boundaries, AWS Organizations & SCPs",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "saa-ch-04",
+            "chapterTitle": "Domain 4: Design Cost-Optimized Architectures",
+            "domainId": "saa-d4-cost",
+            "domain": "Cost-Optimized Architectures (20%)",
+            "sectionId": "saa-ch-04-section-05",
+            "sectionHeading": "FinOps Governance: Cost Explorer, AWS Budgets, Cost Anomaly Detection, Tags & Consolidated Billing",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "saa-gloss-02",
@@ -11160,7 +11194,29 @@
         "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "iam roles anywhere"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "saa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "saa-ch-01",
+            "chapterTitle": "Domain 1: Design Secure Architectures",
+            "domainId": "saa-d1-secure",
+            "domain": "Secure Architectures (30%)",
+            "sectionId": "saa-ch-01-section-01",
+            "sectionHeading": "IAM Roles, STS Temporary Credentials, Permission Boundaries, AWS Organizations & SCPs",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "saa-gloss-04",
@@ -11183,7 +11239,29 @@
         "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "envelope encryption"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "saa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "saa-ch-01",
+            "chapterTitle": "Domain 1: Design Secure Architectures",
+            "domainId": "saa-d1-secure",
+            "domain": "Secure Architectures (30%)",
+            "sectionId": "saa-ch-01-section-03",
+            "sectionHeading": "AWS KMS Envelope Encryption, Customer-Managed Keys, Secrets Manager, Parameter Store & ACM",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "saa-gloss-05",
@@ -11206,7 +11284,31 @@
         "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "origin access control (oac)",
+          "origin access control",
+          "oac"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "saa-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "saa-ch-01",
+            "chapterTitle": "Domain 1: Design Secure Architectures",
+            "domainId": "saa-d1-secure",
+            "domain": "Secure Architectures (30%)",
+            "sectionId": "saa-ch-01-section-04",
+            "sectionHeading": "S3 Block Public Access, Bucket Policies, Pre-Signed URLs, CloudFront OAC & VPC Endpoints",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "id": "saa-gloss-06",
@@ -11229,7 +11331,39 @@
         "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "gateway vpc endpoint"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "saa-ch-01",
+          "saa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "saa-ch-01",
+            "chapterTitle": "Domain 1: Design Secure Architectures",
+            "domainId": "saa-d1-secure",
+            "domain": "Secure Architectures (30%)",
+            "sectionId": "saa-ch-01-section-04",
+            "sectionHeading": "S3 Block Public Access, Bucket Policies, Pre-Signed URLs, CloudFront OAC & VPC Endpoints",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "saa-ch-04",
+            "chapterTitle": "Domain 4: Design Cost-Optimized Architectures",
+            "domainId": "saa-d4-cost",
+            "domain": "Cost-Optimized Architectures (20%)",
+            "sectionId": "saa-ch-04-section-04",
+            "sectionHeading": "Network Data-Transfer Savings: VPC Endpoints vs NAT Gateway, CloudFront & Same-AZ Placement",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "saa-gloss-07",
@@ -11299,7 +11433,29 @@
         "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aws transit gateway"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "saa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "saa-ch-02",
+            "chapterTitle": "Domain 2: Design Resilient Architectures",
+            "domainId": "saa-d2-resilient",
+            "domain": "Resilient Architectures (26%)",
+            "sectionId": "saa-ch-02-section-01",
+            "sectionHeading": "Multi-AZ VPC CIDR Design, Transit Gateway, Direct Connect + VPN Failover & Route 53",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "saa-gloss-10",
@@ -11347,7 +11503,31 @@
         "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dead-letter queue (dlq)",
+          "dead-letter queue",
+          "dlq"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "saa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "saa-ch-02",
+            "chapterTitle": "Domain 2: Design Resilient Architectures",
+            "domainId": "saa-d2-resilient",
+            "domain": "Resilient Architectures (26%)",
+            "sectionId": "saa-ch-02-section-02",
+            "sectionHeading": "Loose Coupling with SQS Standard/FIFO/DLQ, SNS Fanout, EventBridge & Step Functions",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "saa-gloss-12",
@@ -11371,7 +11551,31 @@
         "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "gateway load balancer (gwlb)",
+          "gateway load balancer",
+          "gwlb"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "saa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "saa-ch-02",
+            "chapterTitle": "Domain 2: Design Resilient Architectures",
+            "domainId": "saa-d2-resilient",
+            "domain": "Resilient Architectures (26%)",
+            "sectionId": "saa-ch-02-section-03",
+            "sectionHeading": "EC2 Auto Scaling, ALB/NLB/GWLB Load Balancing, Health Checks & Stateless Sessions",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "saa-gloss-13",
@@ -11395,7 +11599,29 @@
         "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "amazon rds multi-az"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "saa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "saa-ch-02",
+            "chapterTitle": "Domain 2: Design Resilient Architectures",
+            "domainId": "saa-d2-resilient",
+            "domain": "Resilient Architectures (26%)",
+            "sectionId": "saa-ch-02-section-04",
+            "sectionHeading": "RDS Multi-AZ Failover, Aurora Global Database, DynamoDB Global Tables & RDS Proxy",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "saa-gloss-14",
@@ -11419,7 +11645,29 @@
         "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "amazon rds proxy"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "saa-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "saa-ch-02",
+            "chapterTitle": "Domain 2: Design Resilient Architectures",
+            "domainId": "saa-d2-resilient",
+            "domain": "Resilient Architectures (26%)",
+            "sectionId": "saa-ch-02-section-04",
+            "sectionHeading": "RDS Multi-AZ Failover, Aurora Global Database, DynamoDB Global Tables & RDS Proxy",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "saa-gloss-15",
@@ -11515,7 +11763,29 @@
         "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ebs multi-attach"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "saa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "saa-ch-03",
+            "chapterTitle": "Domain 3: Design High-Performing Architectures",
+            "domainId": "saa-d3-performance",
+            "domain": "High-Performing Architectures (24%)",
+            "sectionId": "saa-ch-03-section-02",
+            "sectionHeading": "Block Storage Sizing: EBS (`gp3`, `io2 Block Express`, `st1`, `sc1`), Instance Store NVMe & RAID",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "saa-gloss-19",
@@ -11539,7 +11809,29 @@
         "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ec2 instance store"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "saa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "saa-ch-03",
+            "chapterTitle": "Domain 3: Design High-Performing Architectures",
+            "domainId": "saa-d3-performance",
+            "domain": "High-Performing Architectures (24%)",
+            "sectionId": "saa-ch-03-section-02",
+            "sectionHeading": "Block Storage Sizing: EBS (`gp3`, `io2 Block Express`, `st1`, `sc1`), Instance Store NVMe & RAID",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "saa-gloss-20",
@@ -11611,7 +11903,31 @@
         "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dynamodb accelerator (dax)",
+          "dynamodb accelerator",
+          "dax"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "saa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "saa-ch-03",
+            "chapterTitle": "Domain 3: Design High-Performing Architectures",
+            "domainId": "saa-d3-performance",
+            "domain": "High-Performing Architectures (24%)",
+            "sectionId": "saa-ch-03-section-04",
+            "sectionHeading": "Database & In-Memory Caching Acceleration: ElastiCache, DynamoDB DAX, Aurora, Redshift & Athena",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "saa-gloss-23",
@@ -11635,7 +11951,29 @@
         "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aws global accelerator"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "saa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "saa-ch-03",
+            "chapterTitle": "Domain 3: Design High-Performing Architectures",
+            "domainId": "saa-d3-performance",
+            "domain": "High-Performing Architectures (24%)",
+            "sectionId": "saa-ch-03-section-05",
+            "sectionHeading": "Edge Caching, Global Accelerator Anycast, Enhanced Networking (ENA/EFA) & Kinesis Streaming",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "saa-gloss-24",
@@ -11659,7 +11997,29 @@
         "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "amazon data firehose"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "saa-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "saa-ch-03",
+            "chapterTitle": "Domain 3: Design High-Performing Architectures",
+            "domainId": "saa-d3-performance",
+            "domain": "High-Performing Architectures (24%)",
+            "sectionId": "saa-ch-03-section-05",
+            "sectionHeading": "Edge Caching, Global Accelerator Anycast, Enhanced Networking (ENA/EFA) & Kinesis Streaming",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "saa-gloss-25",
@@ -11683,7 +12043,29 @@
         "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "s3 intelligent-tiering"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "saa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "saa-ch-04",
+            "chapterTitle": "Domain 4: Design Cost-Optimized Architectures",
+            "domainId": "saa-d4-cost",
+            "domain": "Cost-Optimized Architectures (20%)",
+            "sectionId": "saa-ch-04-section-01",
+            "sectionHeading": "Storage Lifecycle Optimization: S3 Intelligent-Tiering, IA Classes, Glacier Tiers & EBS Archive",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "saa-gloss-26",
@@ -11707,7 +12089,29 @@
         "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "compute savings plans"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "saa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "saa-ch-04",
+            "chapterTitle": "Domain 4: Design Cost-Optimized Architectures",
+            "domainId": "saa-d4-cost",
+            "domain": "Cost-Optimized Architectures (20%)",
+            "sectionId": "saa-ch-04-section-02",
+            "sectionHeading": "Compute Purchasing & Rightsizing: Savings Plans, Reserved Instances, Spot Fleet & Compute Optimizer",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "saa-gloss-27",
@@ -11731,7 +12135,29 @@
         "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aurora i/o-optimized"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "saa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "saa-ch-04",
+            "chapterTitle": "Domain 4: Design Cost-Optimized Architectures",
+            "domainId": "saa-d4-cost",
+            "domain": "Cost-Optimized Architectures (20%)",
+            "sectionId": "saa-ch-04-section-03",
+            "sectionHeading": "Database & Serverless Cost Sizing: DynamoDB Capacity Modes, Aurora I/O-Optimized & S3 Bucket Keys",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "saa-gloss-28",
@@ -11755,7 +12181,31 @@
         "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dynamodb time to live (ttl)",
+          "dynamodb time to live",
+          "ttl"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "saa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "saa-ch-04",
+            "chapterTitle": "Domain 4: Design Cost-Optimized Architectures",
+            "domainId": "saa-d4-cost",
+            "domain": "Cost-Optimized Architectures (20%)",
+            "sectionId": "saa-ch-04-section-03",
+            "sectionHeading": "Database & Serverless Cost Sizing: DynamoDB Capacity Modes, Aurora I/O-Optimized & S3 Bucket Keys",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "saa-gloss-29",
@@ -11779,7 +12229,29 @@
         "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "s3 bucket keys"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "saa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "saa-ch-04",
+            "chapterTitle": "Domain 4: Design Cost-Optimized Architectures",
+            "domainId": "saa-d4-cost",
+            "domain": "Cost-Optimized Architectures (20%)",
+            "sectionId": "saa-ch-04-section-03",
+            "sectionHeading": "Database & Serverless Cost Sizing: DynamoDB Capacity Modes, Aurora I/O-Optimized & S3 Bucket Keys",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "id": "saa-gloss-30",
@@ -11803,7 +12275,29 @@
         "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
       ],
       "reviewStatus": "source-reviewed-editorial-pass",
-      "releaseEligible": false
+      "releaseEligible": false,
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "aws budgets actions"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "saa-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "saa-ch-04",
+            "chapterTitle": "Domain 4: Design Cost-Optimized Architectures",
+            "domainId": "saa-d4-cost",
+            "domain": "Cost-Optimized Architectures (20%)",
+            "sectionId": "saa-ch-04-section-05",
+            "sectionHeading": "FinOps Governance: Cost Explorer, AWS Budgets, Cost Anomaly Detection, Tags & Consolidated Billing",
+            "occurrences": 1
+          }
+        ]
+      }
     }
   ],
   "misconceptionFamilies": [
@@ -14724,5 +15218,1215 @@
     "richLessonPrototypes": 4,
     "status": "foundation-prototype",
     "note": "All four AWS SAA-C03 domains ship with five navigable architecture sections, worked scenarios, anti-patterns, service matrices, retrieval prompts, and transfer moves; independent certified architect review remains pending."
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "saa-diag-01",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "saa-dp-01"
+      ],
+      "legacySource": "test_prep/aws_saa_c03_foundation_pilot_learning_library.json#diagrams/saa-diag-01",
+      "title": "AWS SAA-C03 Defense-in-Depth Identity, Edge, VPC & KMS Security Stack",
+      "caption": "Maps how IAM/SCP guardrails, CloudFront/WAF/OAC edge controls, stateful SGs + stateless NACLs, PrivateLink/Gateway Endpoints, and KMS envelope encryption layer together.",
+      "description": "AWS SAA-C03 Defense-in-Depth Identity, Edge, VPC & KMS Security Stack",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 660,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "660"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "184",
+              "rx": "8",
+              "stroke": "#4338ca",
+              "width": "195",
+              "x": "18",
+              "y": "18"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "bold",
+              "x": "30",
+              "y": "42"
+            },
+            "text": "1. Governance & Identity"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e1b4b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "30",
+              "y": "68"
+            },
+            "text": "Explicit Deny > All Allows"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e1b4b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "30",
+              "y": "92"
+            },
+            "text": "SCP ∩ Boundary ∩ IAM Role"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e1b4b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "30",
+              "y": "116"
+            },
+            "text": "STS Short-Lived Tokens"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e1b4b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "30",
+              "y": "140"
+            },
+            "text": "CloudTrail + Config + Macie"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "184",
+              "rx": "8",
+              "stroke": "#059669",
+              "width": "195",
+              "x": "232",
+              "y": "18"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "bold",
+              "x": "244",
+              "y": "42"
+            },
+            "text": "2. Edge & VPC Perimeter"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#065f46",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "244",
+              "y": "68"
+            },
+            "text": "CloudFront + WAF + Shield"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#065f46",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "244",
+              "y": "92"
+            },
+            "text": "OAC -> Private S3 (SSE-KMS)"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#065f46",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "244",
+              "y": "116"
+            },
+            "text": "NACL (Stateless Allow/Deny)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#065f46",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "244",
+              "y": "140"
+            },
+            "text": "SG (Stateful Allow Chaining)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fffbeb",
+              "height": "184",
+              "rx": "8",
+              "stroke": "#d97706",
+              "width": "196",
+              "x": "446",
+              "y": "18"
+            }
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "bold",
+              "x": "458",
+              "y": "42"
+            },
+            "text": "3. Private Data & Keys"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "458",
+              "y": "68"
+            },
+            "text": "CMK KMS + Envelope DEK"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "458",
+              "y": "92"
+            },
+            "text": "Secrets Manager Rotation"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "458",
+              "y": "116"
+            },
+            "text": "Gateway EP (S3/DDB Free)"
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "458",
+              "y": "140"
+            },
+            "text": "PrivateLink Interface ENIs"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "1. Governance & Identity"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Explicit Deny > All Allows"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "SCP ∩ Boundary ∩ IAM Role"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "STS Short-Lived Tokens"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "CloudTrail + Config + Macie"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "2. Edge & VPC Perimeter"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "CloudFront + WAF + Shield"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "OAC -> Private S3 (SSE-KMS)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "NACL (Stateless Allow/Deny)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "SG (Stateful Allow Chaining)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "3. Private Data & Keys"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "CMK KMS + Envelope DEK"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0017",
+          "text": "Secrets Manager Rotation"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0018",
+          "text": "Gateway EP (S3/DDB Free)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0019",
+          "text": "PrivateLink Interface ENIs"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "AWS SAA-C03 Defense-in-Depth Identity, Edge, VPC & KMS Security Stack",
+        "caption": "Maps how IAM/SCP guardrails, CloudFront/WAF/OAC edge controls, stateful SGs + stateless NACLs, PrivateLink/Gateway Endpoints, and KMS envelope encryption layer together.",
+        "description": "AWS SAA-C03 Defense-in-Depth Identity, Edge, VPC & KMS Security Stack",
+        "orderedLabels": [
+          "1. Governance & Identity",
+          "Explicit Deny > All Allows",
+          "SCP ∩ Boundary ∩ IAM Role",
+          "STS Short-Lived Tokens",
+          "CloudTrail + Config + Macie",
+          "2. Edge & VPC Perimeter",
+          "CloudFront + WAF + Shield",
+          "OAC -> Private S3 (SSE-KMS)",
+          "NACL (Stateless Allow/Deny)",
+          "SG (Stateful Allow Chaining)",
+          "3. Private Data & Keys",
+          "CMK KMS + Envelope DEK",
+          "Secrets Manager Rotation",
+          "Gateway EP (S3/DDB Free)",
+          "PrivateLink Interface ENIs"
+        ],
+        "orderedText": "Title: AWS SAA-C03 Defense-in-Depth Identity, Edge, VPC & KMS Security Stack\n\nCaption: Maps how IAM/SCP guardrails, CloudFront/WAF/OAC edge controls, stateful SGs + stateless NACLs, PrivateLink/Gateway Endpoints, and KMS envelope encryption layer together.\n\nDescription: AWS SAA-C03 Defense-in-Depth Identity, Edge, VPC & KMS Security Stack\n\nDiagram labels in source reading order:\n1. 1. Governance & Identity\n2. Explicit Deny > All Allows\n3. SCP ∩ Boundary ∩ IAM Role\n4. STS Short-Lived Tokens\n5. CloudTrail + Config + Macie\n6. 2. Edge & VPC Perimeter\n7. CloudFront + WAF + Shield\n8. OAC -> Private S3 (SSE-KMS)\n9. NACL (Stateless Allow/Deny)\n10. SG (Stateful Allow Chaining)\n11. 3. Private Data & Keys\n12. CMK KMS + Envelope DEK\n13. Secrets Manager Rotation\n14. Gateway EP (S3/DDB Free)\n15. PrivateLink Interface ENIs"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "a9031ee2bbd8442458842e98a3a3db5ecd1ec22c49f7dbde267d1407eaf194cd",
+        "legacyMetadata": "68e460bc8e42b2858379cad349dd01c0c0a6f271725b4b9d9a83ae791f2209e4",
+        "nativeVector": "6ddc5a44ac252cce7ba03b093957b0730e5fb38d20ca0909f9b1a43427d1a240",
+        "orderedLabels": "0b81f7116100607e0ef16337364c4c8acd0b0f60e2e42c4a999b84c5599344a3",
+        "completeTextAlternative": "0e7c1599551674ee6b7e13bfcf00344bc3925a878481e6f8d26cc03ab8f0ff40"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 19,
+        "projectedNodes": 19,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "saa-diag-02",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "saa-dp-02"
+      ],
+      "legacySource": "test_prep/aws_saa_c03_foundation_pilot_learning_library.json#diagrams/saa-diag-02",
+      "title": "Resilient Multi-AZ Decoupling & RTO/RPO Disaster Recovery Continuum",
+      "caption": "Contrasts synchronous Multi-AZ high availability, SNS/SQS event decoupling, and the four AWS Disaster Recovery tiers across RTO, RPO, and cost.",
+      "description": "Resilient Multi-AZ Decoupling & RTO/RPO Disaster Recovery Continuum",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 660,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "660"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "184",
+              "rx": "8",
+              "stroke": "#2563eb",
+              "width": "300",
+              "x": "18",
+              "y": "18"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "bold",
+              "x": "32",
+              "y": "42"
+            },
+            "text": "Multi-AZ Decoupled Stack"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e40af",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "32",
+              "y": "70"
+            },
+            "text": "Route 53 -> ALB (3 AZs) -> ASG (ELB Check)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e40af",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "32",
+              "y": "96"
+            },
+            "text": "SNS Fanout -> SQS + DLQ -> Workers"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e40af",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "32",
+              "y": "122"
+            },
+            "text": "RDS Proxy -> Aurora / Multi-AZ (RPO=0)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e40af",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "32",
+              "y": "148"
+            },
+            "text": "Subnet Usable IPs = 2^(32 - prefix) - 5"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fdf2f8",
+              "height": "184",
+              "rx": "8",
+              "stroke": "#db2777",
+              "width": "304",
+              "x": "338",
+              "y": "18"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#831843",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "bold",
+              "x": "352",
+              "y": "42"
+            },
+            "text": "DR Tiers (RPO / RTO / Spend)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#9d174d",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "352",
+              "y": "70"
+            },
+            "text": "1. Backup & Restore: Hrs / Hrs ($)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#9d174d",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "352",
+              "y": "96"
+            },
+            "text": "2. Pilot Light: DB Live, EC2=0 (10-30m, $$)"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#9d174d",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "352",
+              "y": "122"
+            },
+            "text": "3. Warm Standby: Small Stack 24/7 (Min, $$$)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#9d174d",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "352",
+              "y": "148"
+            },
+            "text": "4. Active/Active: Global Tables (~0s, $$$$)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Multi-AZ Decoupled Stack"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Route 53 -> ALB (3 AZs) -> ASG (ELB Check)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "SNS Fanout -> SQS + DLQ -> Workers"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "RDS Proxy -> Aurora / Multi-AZ (RPO=0)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Subnet Usable IPs = 2^(32 - prefix) - 5"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "DR Tiers (RPO / RTO / Spend)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "1. Backup & Restore: Hrs / Hrs ($)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "2. Pilot Light: DB Live, EC2=0 (10-30m, $$)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "3. Warm Standby: Small Stack 24/7 (Min, $$$)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "4. Active/Active: Global Tables (~0s, $$$$)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Resilient Multi-AZ Decoupling & RTO/RPO Disaster Recovery Continuum",
+        "caption": "Contrasts synchronous Multi-AZ high availability, SNS/SQS event decoupling, and the four AWS Disaster Recovery tiers across RTO, RPO, and cost.",
+        "description": "Resilient Multi-AZ Decoupling & RTO/RPO Disaster Recovery Continuum",
+        "orderedLabels": [
+          "Multi-AZ Decoupled Stack",
+          "Route 53 -> ALB (3 AZs) -> ASG (ELB Check)",
+          "SNS Fanout -> SQS + DLQ -> Workers",
+          "RDS Proxy -> Aurora / Multi-AZ (RPO=0)",
+          "Subnet Usable IPs = 2^(32 - prefix) - 5",
+          "DR Tiers (RPO / RTO / Spend)",
+          "1. Backup & Restore: Hrs / Hrs ($)",
+          "2. Pilot Light: DB Live, EC2=0 (10-30m, $$)",
+          "3. Warm Standby: Small Stack 24/7 (Min, $$$)",
+          "4. Active/Active: Global Tables (~0s, $$$$)"
+        ],
+        "orderedText": "Title: Resilient Multi-AZ Decoupling & RTO/RPO Disaster Recovery Continuum\n\nCaption: Contrasts synchronous Multi-AZ high availability, SNS/SQS event decoupling, and the four AWS Disaster Recovery tiers across RTO, RPO, and cost.\n\nDescription: Resilient Multi-AZ Decoupling & RTO/RPO Disaster Recovery Continuum\n\nDiagram labels in source reading order:\n1. Multi-AZ Decoupled Stack\n2. Route 53 -> ALB (3 AZs) -> ASG (ELB Check)\n3. SNS Fanout -> SQS + DLQ -> Workers\n4. RDS Proxy -> Aurora / Multi-AZ (RPO=0)\n5. Subnet Usable IPs = 2^(32 - prefix) - 5\n6. DR Tiers (RPO / RTO / Spend)\n7. 1. Backup & Restore: Hrs / Hrs ($)\n8. 2. Pilot Light: DB Live, EC2=0 (10-30m, $$)\n9. 3. Warm Standby: Small Stack 24/7 (Min, $$$)\n10. 4. Active/Active: Global Tables (~0s, $$$$)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "8b70a59635b5d7d8c53be1be54948d53283f0cdcdb6e2589e49d923ab990c707",
+        "legacyMetadata": "4ee157b1aaf0f5db81505333c56e84e84e93c9bab76a8cc4be593c4a0c0a45f7",
+        "nativeVector": "e8257dda21d345996d2bd0ccba46bb9e157e88da48871655929c60ece1e20d3c",
+        "orderedLabels": "9e4061bfd7072609a83a3a494e39869dddd5e8b852dad2fca8df40b536430462",
+        "completeTextAlternative": "bdecfb15bc5bd3348ab481127e853798ca22d3c3ac213729ec5ca0ab7f4488bf"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 13,
+        "projectedNodes": 13,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "saa-diag-03",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "saa-dp-03"
+      ],
+      "legacySource": "test_prep/aws_saa_c03_foundation_pilot_learning_library.json#diagrams/saa-diag-03",
+      "title": "High-Performance Storage, Compute, Caching & Streaming Decision Matrix",
+      "caption": "Selects S3/EFS/FSx/EBS storage, Placement Groups, DAX vs ElastiCache Redis/Valkey, CloudFront vs Global Accelerator, and Kinesis vs Data Firehose.",
+      "description": "High-Performance Storage, Compute, Caching & Streaming Decision Matrix",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 660,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "660"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f0fdf4",
+              "height": "184",
+              "rx": "8",
+              "stroke": "#16a34a",
+              "width": "300",
+              "x": "18",
+              "y": "18"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "bold",
+              "x": "32",
+              "y": "42"
+            },
+            "text": "Storage & Compute Acceleration"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "32",
+              "y": "68"
+            },
+            "text": "EFS (Linux NFS) | FSx Win (SMB) | Lustre (HPC)"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "32",
+              "y": "94"
+            },
+            "text": "gp3 (<=16k IOPS) | io2 BE (256k) | NVMe (Eph)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "32",
+              "y": "120"
+            },
+            "text": "Placement: Cluster | Spread(7/AZ) | Partition"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "32",
+              "y": "146"
+            },
+            "text": "Lambda Provisioned Concurrency = 0 Cold Start"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "184",
+              "rx": "8",
+              "stroke": "#7c3aed",
+              "width": "304",
+              "x": "338",
+              "y": "18"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "bold",
+              "x": "352",
+              "y": "42"
+            },
+            "text": "Caching, Edge & Streaming"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "352",
+              "y": "68"
+            },
+            "text": "DAX (DDB us) vs ElastiCache Redis (RDS/Session)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "352",
+              "y": "94"
+            },
+            "text": "Athena + Parquet/ORC (-80-90% TB Scanned)"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "352",
+              "y": "120"
+            },
+            "text": "CloudFront (Cache) vs Global Accel (Anycast TCP/UDP)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "352",
+              "y": "146"
+            },
+            "text": "Kinesis (1MB/s, Replay) vs Firehose (60s+ to S3)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Storage & Compute Acceleration"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "EFS (Linux NFS) | FSx Win (SMB) | Lustre (HPC)"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "gp3 (<=16k IOPS) | io2 BE (256k) | NVMe (Eph)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Placement: Cluster | Spread(7/AZ) | Partition"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Lambda Provisioned Concurrency = 0 Cold Start"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "Caching, Edge & Streaming"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "DAX (DDB us) vs ElastiCache Redis (RDS/Session)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Athena + Parquet/ORC (-80-90% TB Scanned)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "CloudFront (Cache) vs Global Accel (Anycast TCP/UDP)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Kinesis (1MB/s, Replay) vs Firehose (60s+ to S3)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "High-Performance Storage, Compute, Caching & Streaming Decision Matrix",
+        "caption": "Selects S3/EFS/FSx/EBS storage, Placement Groups, DAX vs ElastiCache Redis/Valkey, CloudFront vs Global Accelerator, and Kinesis vs Data Firehose.",
+        "description": "High-Performance Storage, Compute, Caching & Streaming Decision Matrix",
+        "orderedLabels": [
+          "Storage & Compute Acceleration",
+          "EFS (Linux NFS) | FSx Win (SMB) | Lustre (HPC)",
+          "gp3 (<=16k IOPS) | io2 BE (256k) | NVMe (Eph)",
+          "Placement: Cluster | Spread(7/AZ) | Partition",
+          "Lambda Provisioned Concurrency = 0 Cold Start",
+          "Caching, Edge & Streaming",
+          "DAX (DDB us) vs ElastiCache Redis (RDS/Session)",
+          "Athena + Parquet/ORC (-80-90% TB Scanned)",
+          "CloudFront (Cache) vs Global Accel (Anycast TCP/UDP)",
+          "Kinesis (1MB/s, Replay) vs Firehose (60s+ to S3)"
+        ],
+        "orderedText": "Title: High-Performance Storage, Compute, Caching & Streaming Decision Matrix\n\nCaption: Selects S3/EFS/FSx/EBS storage, Placement Groups, DAX vs ElastiCache Redis/Valkey, CloudFront vs Global Accelerator, and Kinesis vs Data Firehose.\n\nDescription: High-Performance Storage, Compute, Caching & Streaming Decision Matrix\n\nDiagram labels in source reading order:\n1. Storage & Compute Acceleration\n2. EFS (Linux NFS) | FSx Win (SMB) | Lustre (HPC)\n3. gp3 (<=16k IOPS) | io2 BE (256k) | NVMe (Eph)\n4. Placement: Cluster | Spread(7/AZ) | Partition\n5. Lambda Provisioned Concurrency = 0 Cold Start\n6. Caching, Edge & Streaming\n7. DAX (DDB us) vs ElastiCache Redis (RDS/Session)\n8. Athena + Parquet/ORC (-80-90% TB Scanned)\n9. CloudFront (Cache) vs Global Accel (Anycast TCP/UDP)\n10. Kinesis (1MB/s, Replay) vs Firehose (60s+ to S3)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "e493b7830b2df0a4f12a790e287c63ff69f8e89a2b17667ec0e1bd8d6da731cb",
+        "legacyMetadata": "ea005b726481f3a2fec5be313013906c2d976c9b690e93b88714a01b9cd1e7f8",
+        "nativeVector": "97bb2ab20d3038002079463e87454a53a25c27e1d25cb633fffe7d7354063208",
+        "orderedLabels": "f0d7dd6ae6b7a52751212fd495c7b565de7194dc2a585e62d2d75be11dfaaa72",
+        "completeTextAlternative": "1f354635b7cb997096b5563a7b87b21b173765f3f1ecdf1993e1903a09f6e5b1"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 13,
+        "projectedNodes": 13,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "saa-diag-04",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "saa-dp-04"
+      ],
+      "legacySource": "test_prep/aws_saa_c03_foundation_pilot_learning_library.json#diagrams/saa-diag-04",
+      "title": "Cloud FinOps: Tiering, Compute Commitments, DB Billing & Transfer Levers",
+      "caption": "Summarizes S3 storage-class break-evens, Compute Savings Plans + Spot blending, Aurora/DynamoDB billing switches, and free Gateway Endpoints.",
+      "description": "Cloud FinOps: Tiering, Compute Commitments, DB Billing & Transfer Levers",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 660,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "660"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfeff",
+              "height": "184",
+              "rx": "8",
+              "stroke": "#0891b2",
+              "width": "300",
+              "x": "18",
+              "y": "18"
+            }
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "text",
+            "attributes": {
+              "fill": "#164e63",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "bold",
+              "x": "32",
+              "y": "42"
+            },
+            "text": "Storage & Compute FinOps"
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#155e75",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "32",
+              "y": "68"
+            },
+            "text": "Intelligent-Tiering: Unknown Access, $0 Retrieve"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#155e75",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "32",
+              "y": "94"
+            },
+            "text": "One Zone-IA (-20%, Recreatable) | Deep Arch (180d)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#155e75",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "32",
+              "y": "120"
+            },
+            "text": "Compute SP: EC2 + Fargate + Lambda (-66%)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#155e75",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "32",
+              "y": "146"
+            },
+            "text": "Spot (-90%, 2m Notice) + Compute Optimizer"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "184",
+              "rx": "8",
+              "stroke": "#ca8a04",
+              "width": "304",
+              "x": "338",
+              "y": "18"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "bold",
+              "x": "352",
+              "y": "42"
+            },
+            "text": "Database, Network & Governance"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "352",
+              "y": "68"
+            },
+            "text": "DDB On-Demand (Spiky) | TTL ($0 Expiry)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "352",
+              "y": "94"
+            },
+            "text": "Aurora I/O-Optimized (When I/O > 25% Bill)"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "352",
+              "y": "120"
+            },
+            "text": "S3/DDB Gateway EP ($0) vs NAT GW ($0.045/GB)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "x": "352",
+              "y": "146"
+            },
+            "text": "Budgets Actions + Cost Anomaly Detection"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0003",
+          "text": "Storage & Compute FinOps"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Intelligent-Tiering: Unknown Access, $0 Retrieve"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "One Zone-IA (-20%, Recreatable) | Deep Arch (180d)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Compute SP: EC2 + Fargate + Lambda (-66%)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Spot (-90%, 2m Notice) + Compute Optimizer"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "Database, Network & Governance"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "DDB On-Demand (Spiky) | TTL ($0 Expiry)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Aurora I/O-Optimized (When I/O > 25% Bill)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "S3/DDB Gateway EP ($0) vs NAT GW ($0.045/GB)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Budgets Actions + Cost Anomaly Detection"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Cloud FinOps: Tiering, Compute Commitments, DB Billing & Transfer Levers",
+        "caption": "Summarizes S3 storage-class break-evens, Compute Savings Plans + Spot blending, Aurora/DynamoDB billing switches, and free Gateway Endpoints.",
+        "description": "Cloud FinOps: Tiering, Compute Commitments, DB Billing & Transfer Levers",
+        "orderedLabels": [
+          "Storage & Compute FinOps",
+          "Intelligent-Tiering: Unknown Access, $0 Retrieve",
+          "One Zone-IA (-20%, Recreatable) | Deep Arch (180d)",
+          "Compute SP: EC2 + Fargate + Lambda (-66%)",
+          "Spot (-90%, 2m Notice) + Compute Optimizer",
+          "Database, Network & Governance",
+          "DDB On-Demand (Spiky) | TTL ($0 Expiry)",
+          "Aurora I/O-Optimized (When I/O > 25% Bill)",
+          "S3/DDB Gateway EP ($0) vs NAT GW ($0.045/GB)",
+          "Budgets Actions + Cost Anomaly Detection"
+        ],
+        "orderedText": "Title: Cloud FinOps: Tiering, Compute Commitments, DB Billing & Transfer Levers\n\nCaption: Summarizes S3 storage-class break-evens, Compute Savings Plans + Spot blending, Aurora/DynamoDB billing switches, and free Gateway Endpoints.\n\nDescription: Cloud FinOps: Tiering, Compute Commitments, DB Billing & Transfer Levers\n\nDiagram labels in source reading order:\n1. Storage & Compute FinOps\n2. Intelligent-Tiering: Unknown Access, $0 Retrieve\n3. One Zone-IA (-20%, Recreatable) | Deep Arch (180d)\n4. Compute SP: EC2 + Fargate + Lambda (-66%)\n5. Spot (-90%, 2m Notice) + Compute Optimizer\n6. Database, Network & Governance\n7. DDB On-Demand (Spiky) | TTL ($0 Expiry)\n8. Aurora I/O-Optimized (When I/O > 25% Bill)\n9. S3/DDB Gateway EP ($0) vs NAT GW ($0.045/GB)\n10. Budgets Actions + Cost Anomaly Detection"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "a34e0ebd4d4b19f77e9840e6ec20ecbb9f9c0f20129db0e626a53e48dd356f14",
+        "legacyMetadata": "f73b2c0b9725cb04e4098de33812625e1d5c7051bd6e53384958cacb9a93c383",
+        "nativeVector": "32547caec5650b0d9ebf48729fb1dee3680f9cd418080cf7240d7a810c4057c8",
+        "orderedLabels": "9fea6d3e0860a7c7b97fd57675ea536012fd66f8e4ed136856835aa35e98da0e",
+        "completeTextAlternative": "f902d6a6555de2e8ce104bf917af6869d33d01af4b23c341cbf3c4d4754a4315"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 13,
+        "projectedNodes": 13,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

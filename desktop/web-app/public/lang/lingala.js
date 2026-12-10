@@ -9287,6 +9287,8 @@
     "take_home_player_tools_button": "Bisaleli ya botángi",
     "take_home_player_tools_choices": "Tángá maponi ntango motuna efungwami",
     "take_home_player_tools_choices_hint": "Liponi mokomoko ya eyano ebetamaka to etángamaka na mongongo makasi na ngala na yango. Finá Telemisá, to poná eyano, mpo na kotelemisa yango.",
+    "take_home_player_tools_fewer": "Maloba moke",
+    "take_home_player_how_to_play": "Ndenge ya kosakana",
     "take_home_player_tools_close": "Kangá",
     "take_home_player_tools_colors": "Balangi",
     "take_home_player_tools_colors_0": "Ya momeseno",
@@ -11705,7 +11707,8 @@
     "mailbox_script_copied_with_key": "Ekopiami! Elembo na yo ya bokonzi ya moto ye moko etyami na skripte mpe etondisami liboso awa na nse.",
     "auto_captured_snapshots": "📸 Bakangaki bafɔtɔ {count} ya bisaleli ya kelasi yango moko",
     "create_adapted_copy_first": "Sala kopi oyo ebongisami liboso mpo na kobongola maloba ya nkomá ya ebandeli.",
-    "citation_safe_retained": "Bobongoli ebongolaki ntina ya liziba, yango wana kopi ya ebandeli oyo ebateli liziba ebombamaki."
+    "citation_safe_retained": "Bobongoli ebongolaki ntina ya liziba, yango wana kopi ya ebandeli oyo ebateli liziba ebombamaki.",
+    "project_file_too_large_64mb": "This project file is larger than the 64 MB browser safety limit."
   },
   "large_file": {
     "modal_title": "Kotisá Large mongongo fichier",
@@ -12246,7 +12249,7 @@
     "keyboard_reorder": "Salelá Alt elongo na Mbanzi ya Likolo to ya Nse mpo na kobongisa molongo lisusu.",
     "position": "Esika",
     "share_pack_not_ready": "Bokaboli ezali naino kobongama — meká lisusu sima ya mwa ntango.",
-    "visualize_unit_tooltip": "Fungolá eteni oyo na Monioko ya Boyekoli: Nzela ya Eteni",
+    "visualize_unit_tooltip": "Fungolá eteni oyo na Learning Web: Nzela ya Eteni",
     "move_all_label": "Mema biloko nyonso {count} na",
     "move_shown_label": "Mema biloko {count} oyo emonisami na",
     "move_all_choose": "Pona lisanga",
@@ -14593,7 +14596,10 @@
     "worksheet_no_words": "Maloba ya boyekoli ezali te mpo na lokasa ya mosala oyo.",
     "open_in_glossary": "Lakisa na diksionɛrɛ",
     "vocab_tier_label": "Eteni ya maloba",
-    "example_label": "Ndakisa"
+    "example_label": "Ndakisa",
+    "edit_tier_core": "Core (everyday) vocabulary",
+    "label_tier1": "Core",
+    "tier_badge_core": "Everyday vocabulary"
   },
   "text_tools": {
     "click_to_add": "Finá na bakisá na mokanda ya maloba",
@@ -22886,7 +22892,8 @@
     "share_policy_ai_off": "Biloko oyo molakisi abongisi efungwamaka mpo na bayekoli ntango bokeli ya AI ekangami.",
     "share_policy_byok": "Biloko oyo molakisi abongisi efungwamaka na AI ya moto moko soki alingi. Bayekoli bapesaka mpe bamekaka mopesi na bango moko.",
     "shared_links": "Ba vote, komikomisa mpe ba lien oyo ekabolami",
-    "document_builder_subtitle": "Bongisá, sukisá kitoko mpe talá liboso lolenge nyonso"
+    "document_builder_subtitle": "Bongisá, sukisá kitoko mpe talá liboso lolenge nyonso",
+    "share_with_students": "Share with students"
   },
   "export": {
     "district_resource": "AlloFlow District biloko",
@@ -33298,8 +33305,8 @@
     "professional_dev_title": "Bokoli ya Mosala",
     "research_suite_desc": "Tambwisá boyekoli oyo ezali na kombo: bolandi ya IRB, liziba ya bondimi, bisaleli ya Likert, mikanda ya bosembo, mpe bobimisi ya liboke ya boyekoli.",
     "research_suite_title": "Bisaleli ya Bolukiluki",
-    "throughline_desc": "Bongisá mateya na molongo ya boteyi, sima talá mibeko oyo ekangani mpe bilembo na Monioko ya Boyekoli oyo ekabolami.",
-    "throughline_title": "Monioko ya Boyekoli: Nzela ya Eteni",
+    "throughline_desc": "Bongisá mateya na molongo ya boteyi, sima talá mibeko oyo ekangani mpe bilembo na Learning Web oyo ekabolami.",
+    "throughline_title": "Learning Web: Nzela ya Eteni",
     "video_studio_desc": "Kangá video, katá, tiá makomi na nse, mpe bimisá ba-video ya mikuse, elongo na bisaleli ya mitindo mpo na NotebookLM mpe bisaleli mosusu ya video ya AI.",
     "video_studio_title": "Studio ya Video",
     "whiteboard_desc": "Salá mayemi ya makanisi, tongá bililingi ya bolimboli, mpe salá mapa ya makanisi na bibongisi ya bililingi mpe bobimisi ya elilingi na kofina mbala moko.",
@@ -34127,7 +34134,7 @@
     "poettree_title": "PoetTree",
     "poettree_desc": "Komá ba poème na bisalisi ya lolenge, botaleli ya rime mpe mètre, mpe toli ya AI",
     "throughline_desc": "Bongisa mateya lokola nzela ya eteni, na sima talá mibeko mpe bilembeteli oyo ekangani na Motambo ya Boyekoli oyo ekabolami",
-    "throughline_title": "Monioko ya Boyekoli: Nzela ya Eteni",
+    "throughline_title": "Learning Web: Nzela ya Eteni",
     "open_groove_desc": "Salá midundo, bongisá ba-synthe, mpe kangisá bandakisa na bokeli ya solo ya miziki mpe bokomi ya ba-note.",
     "open_groove_title": "Studio ya Open Groove",
     "reading_library_desc": "Talá babuku ya bililingi, masapo ya milayi, babuku ya kelasi, mpe mikanda ya ebandeli",
@@ -36908,8 +36915,8 @@
     "open_live_session_center": "Fungolá Esika ya Kelasi ya Bomoi",
     "open_live_session_center_done": "Esika ya Kelasi ya Bomoi efungwami.",
     "open_live_session_center_hint": "Boluki-makanisi, bituluku, Pictionary, mpe bakontrɔlɛ ya kelasi",
-    "open_mind_map": "Fungolá Nzela ya Boyekoli: Nzela ya Eteni",
-    "open_mind_map_done": "Nzela ya Boyekoli: Nzela ya Eteni efungwami.",
+    "open_mind_map": "Fungolá Learning Web: Nzela ya Eteni",
+    "open_mind_map_done": "Learning Web: Nzela ya Eteni efungwami.",
     "open_mind_map_hint": "Salá mapa ya mateya mpe luká mibeko, bilembo, mpe boyokani ya eteni",
     "open_pictionary_host": "Bandá Pictionary ya Makanisi",
     "open_pictionary_host_done": "Pictionary ya Makanisi efungwami. Poná likanisi mpe bandá etape uta kuna.",
@@ -48646,7 +48653,7 @@
       "implication": "Botaleli ya matomba",
       "pilot": "Bomeki moke ya ebandeli",
       "pre-mortem": "Botaleli liboso ya likama: kanisá mpo na nini ekweyi",
-      "prototype": "Botaleli ya modele ya ebandeli to ndakisa",
+      "prototype_build": "Botaleli ya modele ya ebandeli to ndakisa",
       "source-audit": "Botaleli ya bozindo ya bisika euti mpe bilembo",
       "stakeholder-check": "Botaleli ya bopusi epai ya bato oyo bazali na likambo",
       "stakeholder-response": "Botaleli ya biyano ya bato oyo bazali na likambo",

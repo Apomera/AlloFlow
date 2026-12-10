@@ -1,5 +1,12 @@
 [
   {
+    "id": "rel_20261208T114416Z_v1_35",
+    "version": "1.35",
+    "canvas_url": "https://share.gemini.google/A95sGch6ryBX",
+    "released": "2026-12-08T11:44:16.926Z",
+    "notes": "Red-test repairs, export privacy hardening, Packets direct instruction rounds 4-6, Live Share and About/info panel updates"
+  },
+  {
     "id": "rel_20261208T015806Z_v1_34",
     "version": "1.34",
     "canvas_url": "https://share.gemini.google/yOoMsI2yuOZ9",

@@ -4797,152 +4797,432 @@
     {
       "term": "Microsoft Entra Administrative Unit",
       "definition": "Scoped directory container restricting delegated Microsoft Entra ID roles (such as Helpdesk or User Administrator) exclusively to users, groups, and devices placed inside that unit.",
-      "unitId": "az104-d1-identities-governance"
+      "unitId": "az104-d1-identities-governance",
+      "id": "azure-az-104-foundation-pilot-term-3cbf84e66a46812a"
     },
     {
       "term": "Entra ID Dynamic Group",
       "definition": "Security or Microsoft 365 group (requiring Entra ID P1/P2) whose membership updates automatically based on attribute query rules rather than manual assignment.",
-      "unitId": "az104-d1-identities-governance"
+      "unitId": "az104-d1-identities-governance",
+      "id": "azure-az-104-foundation-pilot-term-257e4df6d1382233"
     },
     {
       "term": "Azure RBAC Deny Assignment",
       "definition": "System-managed authorization guard created by Azure Blueprints or managed applications that explicitly blocks specified actions and overrides every RBAC Allow, including Owner.",
-      "unitId": "az104-d1-identities-governance"
+      "unitId": "az104-d1-identities-governance",
+      "id": "azure-az-104-foundation-pilot-term-6abf2ef00beea604"
     },
     {
       "term": "Azure Management Group",
       "definition": "Governance container above subscriptions (supporting up to 6 nested levels below Tenant Root) used to enforce uniform RBAC and Azure Policy across multiple subscriptions.",
-      "unitId": "az104-d1-identities-governance"
+      "unitId": "az104-d1-identities-governance",
+      "id": "azure-az-104-foundation-pilot-term-9a124ca4ac290414"
     },
     {
       "term": "Azure Policy DeployIfNotExists",
       "definition": "Policy effect that evaluates resources for missing companion configurations (such as Diagnostic Settings) and deploys an ARM remediation template via a Managed Identity.",
-      "unitId": "az104-d1-identities-governance"
+      "unitId": "az104-d1-identities-governance",
+      "id": "azure-az-104-foundation-pilot-term-cd5b22892ee03531"
     },
     {
       "term": "Azure Policy Remediation Task",
       "definition": "On-demand execution that applies a `Modify` or `DeployIfNotExists` policy’s managed-identity actions to pre-existing non-compliant Azure resources.",
-      "unitId": "az104-d1-identities-governance"
+      "unitId": "az104-d1-identities-governance",
+      "id": "azure-az-104-foundation-pilot-term-f2d002067d1b49e3"
     },
     {
       "term": "Azure Resource Lock",
       "definition": "Inheritable governance safeguard (`CanNotDelete` or `ReadOnly`) overriding even Subscription Owners; `ReadOnly` blocks all write and `POST` operations such as Storage `listKeys`.",
-      "unitId": "az104-d1-identities-governance"
+      "unitId": "az104-d1-identities-governance",
+      "id": "azure-az-104-foundation-pilot-term-bf528435be6119d2"
     },
     {
       "term": "Geo-Zone-Redundant Storage (GZRS)",
       "definition": "Azure Storage redundancy maintaining 6 total copies (16 nines durability): 3 synchronous copies across 3 primary Availability Zones plus 3 asynchronous copies in the paired secondary region.",
-      "unitId": "az104-d2-storage-management"
+      "unitId": "az104-d2-storage-management",
+      "id": "azure-az-104-foundation-pilot-term-2d4229b232592b73",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "geo-zone-redundant storage (gzrs)",
+          "geo-zone-redundant storage",
+          "gzrs"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "az104-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az104-ch-02",
+            "chapterTitle": "Chapter 2: Implement & Manage Storage (Redundancy, Blob Tiers, SAS/RBAC/CMK, Azure Files & Data Movement)",
+            "sectionId": "az104-ch-02-sec-01",
+            "sectionHeading": "Storage Account Redundancy (LRS, ZRS, GRS, RA-GRS, GZRS, RA-GZRS) & Account Failover",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "term": "Customer-Managed Storage Failover",
       "definition": "Recovery workflow promoting a GRS/GZRS secondary region to primary during a regional outage; unplanned failover honors `Last Sync Time` and reverts the account to LRS until reconfigured.",
-      "unitId": "az104-d2-storage-management"
+      "unitId": "az104-d2-storage-management",
+      "id": "azure-az-104-foundation-pilot-term-788a09e89f7cbdf3"
     },
     {
       "term": "Blob Access Tier Early Deletion",
       "definition": "Prorated billing penalty charged when a blob is deleted, overwritten, or re-tiered hotter before completing its minimum retention window (Cool 30d, Cold 90d, Archive 180d).",
-      "unitId": "az104-d2-storage-management"
+      "unitId": "az104-d2-storage-management",
+      "id": "azure-az-104-foundation-pilot-term-034837e20a6fbb1e"
     },
     {
       "term": "Archive Blob Rehydration",
       "definition": "Asynchronous process converting an offline Archive-tier blob back to an online Hot or Cool tier using Standard priority (up to 15 hours) or High priority (under 1 hour for <10 GB).",
-      "unitId": "az104-d2-storage-management"
+      "unitId": "az104-d2-storage-management",
+      "id": "azure-az-104-foundation-pilot-term-7ca7b6129c295e83",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "archive blob rehydration"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "az104-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az104-ch-02",
+            "chapterTitle": "Chapter 2: Implement & Manage Storage (Redundancy, Blob Tiers, SAS/RBAC/CMK, Azure Files & Data Movement)",
+            "sectionId": "az104-ch-02-sec-02",
+            "sectionHeading": "Azure Blob Storage Access Tiers (Hot, Cool, Cold, Archive), Lifecycle Rules, Immutability & Versioning",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "User Delegation SAS",
       "definition": "Microsoft Entra ID-signed Shared Access Signature for Blob Storage and ADLS Gen2 (valid up to 7 days) that eliminates reliance on shared storage account keys.",
-      "unitId": "az104-d2-storage-management"
+      "unitId": "az104-d2-storage-management",
+      "id": "azure-az-104-foundation-pilot-term-612226e6a5d1f8dd",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "user delegation sas"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "az104-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az104-ch-02",
+            "chapterTitle": "Chapter 2: Implement & Manage Storage (Redundancy, Blob Tiers, SAS/RBAC/CMK, Azure Files & Data Movement)",
+            "sectionId": "az104-ch-02-sec-03",
+            "sectionHeading": "Storage Access Control (Account/Service/User Delegation SAS, Stored Access Policies, Entra RBAC & CMK)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Stored Access Policy",
       "definition": "Container-level policy (up to 5 per container) linked to Service SAS tokens enabling instant expiry modification or revocation without regenerating storage account keys.",
-      "unitId": "az104-d2-storage-management"
+      "unitId": "az104-d2-storage-management",
+      "id": "azure-az-104-foundation-pilot-term-21077f8ec5913c4c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "stored access policy"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "az104-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az104-ch-02",
+            "chapterTitle": "Chapter 2: Implement & Manage Storage (Redundancy, Blob Tiers, SAS/RBAC/CMK, Azure Files & Data Movement)",
+            "sectionId": "az104-ch-02-sec-03",
+            "sectionHeading": "Storage Access Control (Account/Service/User Delegation SAS, Stored Access Policies, Entra RBAC & CMK)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Azure File Sync Cloud Tiering",
       "definition": "Hybrid storage feature on Windows Server endpoints that converts cold files into reparse stubs to preserve a configured Volume Free Space percentage while caching hot files locally.",
-      "unitId": "az104-d2-storage-management"
+      "unitId": "az104-d2-storage-management",
+      "id": "azure-az-104-foundation-pilot-term-e765908621bb1d83",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "azure file sync cloud tiering"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "az104-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az104-ch-02",
+            "chapterTitle": "Chapter 2: Implement & Manage Storage (Redundancy, Blob Tiers, SAS/RBAC/CMK, Azure Files & Data Movement)",
+            "sectionId": "az104-ch-02-sec-04",
+            "sectionHeading": "Azure Files SMB/NFS Shares, Soft Delete, Snapshots & Azure File Sync Cloud Tiering",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Azure Data Box",
       "definition": "Microsoft-shipped rugged AES-256 encrypted offline transfer appliance (80 TB usable; 35 TB Disk; ~1 PB Heavy) used when WAN bandwidth cannot transfer multi-terabyte datasets in time.",
-      "unitId": "az104-d2-storage-management"
+      "unitId": "az104-d2-storage-management",
+      "id": "azure-az-104-foundation-pilot-term-9ad097e0f38007e5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "azure data box"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "az104-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az104-ch-02",
+            "chapterTitle": "Chapter 2: Implement & Manage Storage (Redundancy, Blob Tiers, SAS/RBAC/CMK, Azure Files & Data Movement)",
+            "sectionId": "az104-ch-02-sec-05",
+            "sectionHeading": "Data Movement & Migration Tools (AzCopy, Azure Storage Explorer, Import/Export & Azure Data Box)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "ARM Complete Deployment Mode",
       "definition": "Azure Resource Manager deployment mode that reconciles a Resource Group strictly to the submitted template, deleting any pre-existing resources omitted from the template.",
-      "unitId": "az104-d3-compute-deployment"
+      "unitId": "az104-d3-compute-deployment",
+      "id": "azure-az-104-foundation-pilot-term-65e78c044f7bc939"
     },
     {
       "term": "Azure Bicep",
       "definition": "Declarative domain-specific IaC language that transpiles cleanly into ARM JSON templates with modular syntax, automatic dependency inference, and zero external state files.",
-      "unitId": "az104-d3-compute-deployment"
+      "unitId": "az104-d3-compute-deployment",
+      "id": "azure-az-104-foundation-pilot-term-f05276d13ea782a2"
     },
     {
       "term": "Availability Set (FD & UD)",
       "definition": "Logical VM grouping spreading instances across up to 3 Fault Domains (hardware racks) and 20 Update Domains (planned maintenance groups) to achieve a 99.95% compute SLA.",
-      "unitId": "az104-d3-compute-deployment"
+      "unitId": "az104-d3-compute-deployment",
+      "id": "azure-az-104-foundation-pilot-term-b8c9fd51b2273dda",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "availability set (fd & ud)",
+          "availability set",
+          "fd & ud"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "az104-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az104-ch-03",
+            "chapterTitle": "Chapter 3: Deploy & Manage Azure Compute Resources (ARM/Bicep, VMs, Scale Sets, App Service & Containers)",
+            "sectionId": "az104-ch-03-sec-02",
+            "sectionHeading": "Azure Virtual Machines (Sizes, OS/Data Disks, Encryption, Custom Script Extensions & Availability Sets/Zones)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Encryption at Host",
       "definition": "Azure VM encryption protecting temporary disks, OS/data disk caches, and data flows end-to-end on the Azure host without consuming guest VM CPU cycles.",
-      "unitId": "az104-d3-compute-deployment"
+      "unitId": "az104-d3-compute-deployment",
+      "id": "azure-az-104-foundation-pilot-term-16c457e330db9344",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "encryption at host"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "az104-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az104-ch-03",
+            "chapterTitle": "Chapter 3: Deploy & Manage Azure Compute Resources (ARM/Bicep, VMs, Scale Sets, App Service & Containers)",
+            "sectionId": "az104-ch-03-sec-02",
+            "sectionHeading": "Azure Virtual Machines (Sizes, OS/Data Disks, Encryption, Custom Script Extensions & Availability Sets/Zones)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "VMSS Flexible Orchestration",
       "definition": "Recommended Virtual Machine Scale Set mode supporting mixed VM SKUs, Spot plus On-Demand combinations, standard VM APIs, and Fault Domain or Zone spreading.",
-      "unitId": "az104-d3-compute-deployment"
+      "unitId": "az104-d3-compute-deployment",
+      "id": "azure-az-104-foundation-pilot-term-6e32dfdb6715f375"
     },
     {
       "term": "App Service Slot-Sticky Setting",
       "definition": "App setting or connection string marked as a Deployment Slot Setting so it remains pinned to its slot (such as Production) instead of traveling with swapped application code.",
-      "unitId": "az104-d3-compute-deployment"
+      "unitId": "az104-d3-compute-deployment",
+      "id": "azure-az-104-foundation-pilot-term-5ef9b1a37da555db"
     },
     {
       "term": "Azure Container Apps (ACA)",
       "definition": "Serverless Azure container microservice platform offering managed HTTPS ingress, KEDA event-driven scale-to-zero, revision traffic splitting, and optional Dapr sidecars.",
-      "unitId": "az104-d3-compute-deployment"
+      "unitId": "az104-d3-compute-deployment",
+      "id": "azure-az-104-foundation-pilot-term-7f6ee47f8c09a957",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "azure container apps (aca)",
+          "azure container apps",
+          "aca"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "az104-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az104-ch-03",
+            "chapterTitle": "Chapter 3: Deploy & Manage Azure Compute Resources (ARM/Bicep, VMs, Scale Sets, App Service & Containers)",
+            "sectionId": "az104-ch-03-sec-05",
+            "sectionHeading": "Containerized Compute (Azure Container Registry, Azure Container Instances & Azure Container Apps)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Azure 5-IP Subnet Reservation",
       "definition": "Azure VNet addressing rule reserving .0 (network), .1 (gateway), .2/.3 (Azure DNS), and broadcast in every subnet, yielding `2^(32 - prefix) - 5` usable host IPs.",
-      "unitId": "az104-d4-networking-monitoring"
+      "unitId": "az104-d4-networking-monitoring",
+      "id": "azure-az-104-foundation-pilot-term-c052abfeb4724c78"
     },
     {
       "term": "VNet Peering Gateway Transit",
       "definition": "Hub-and-Spoke peering configuration pairing `Allow Gateway Transit` on the Hub with `Use Remote Gateways` on Spokes so spokes share a single VPN or ExpressRoute Gateway.",
-      "unitId": "az104-d4-networking-monitoring"
+      "unitId": "az104-d4-networking-monitoring",
+      "id": "azure-az-104-foundation-pilot-term-b0ccae3703de2ec3"
     },
     {
       "term": "Azure Private Endpoint",
       "definition": "Network interface projecting an Azure PaaS service (Storage, SQL, Key Vault) onto a private IP address inside your VNet subnet, reachable privately over VPN or ExpressRoute.",
-      "unitId": "az104-d4-networking-monitoring"
+      "unitId": "az104-d4-networking-monitoring",
+      "id": "azure-az-104-foundation-pilot-term-b05e80f71610fdbc"
     },
     {
       "term": "Application Security Group (ASG)",
       "definition": "Logical NIC grouping construct within a single VNet allowing NSG rules to target application tiers (`ASG-Web -> ASG-App`) instead of brittle individual IP addresses.",
-      "unitId": "az104-d4-networking-monitoring"
+      "unitId": "az104-d4-networking-monitoring",
+      "id": "azure-az-104-foundation-pilot-term-40425e23be318545",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "application security group (asg)",
+          "application security group",
+          "asg"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "az104-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az104-ch-04",
+            "chapterTitle": "Chapter 4: Implement & Manage Virtual Networking & Monitor/Maintain Resources (VNets, Routing, Security, LB/AppGW & Monitor/Backup)",
+            "sectionId": "az104-ch-04-sec-03",
+            "sectionHeading": "Network Security Groups Priority Evaluation, Application Security Groups, Azure Bastion & Azure Firewall",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Azure Bastion",
       "definition": "Fully managed PaaS jump service deployed in `AzureBastionSubnet` (>= `/26`) delivering encrypted TLS 443 RDP and SSH connectivity without assigning public IPs to VMs.",
-      "unitId": "az104-d4-networking-monitoring"
+      "unitId": "az104-d4-networking-monitoring",
+      "id": "azure-az-104-foundation-pilot-term-f0c9dd54c96e05a6",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "azure bastion"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "az104-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az104-ch-04",
+            "chapterTitle": "Chapter 4: Implement & Manage Virtual Networking & Monitor/Maintain Resources (VNets, Routing, Security, LB/AppGW & Monitor/Backup)",
+            "sectionId": "az104-ch-04-sec-03",
+            "sectionHeading": "Network Security Groups Priority Evaluation, Application Security Groups, Azure Bastion & Azure Firewall",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Azure Application Gateway WAF v2",
       "definition": "Regional Layer-7 HTTP/HTTPS load balancer providing URL path/host routing, TLS offloading, cookie affinity, autoscaling, and OWASP Web Application Firewall inspection.",
-      "unitId": "az104-d4-networking-monitoring"
+      "unitId": "az104-d4-networking-monitoring",
+      "id": "azure-az-104-foundation-pilot-term-b922a513f250e6ad"
     },
     {
       "term": "Network Watcher IP Flow Verify",
       "definition": "Diagnostic packet simulator testing 5-tuple inbound/outbound traffic against effective Subnet and NIC NSGs and reporting the exact Allow or Deny security rule name.",
-      "unitId": "az104-d4-networking-monitoring"
+      "unitId": "az104-d4-networking-monitoring",
+      "id": "azure-az-104-foundation-pilot-term-7e1e107576b0ada6"
     },
     {
       "term": "Azure Site Recovery (ASR)",
       "definition": "Disaster recovery orchestration service continuously replicating VMs to a target-region Recovery Services Vault with isolated non-disruptive Test Failovers and recovery plans.",
-      "unitId": "az104-d4-networking-monitoring"
+      "unitId": "az104-d4-networking-monitoring",
+      "id": "azure-az-104-foundation-pilot-term-1c1191b27ad3a43c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "azure site recovery (asr)",
+          "azure site recovery",
+          "asr"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "az104-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "az104-ch-04",
+            "chapterTitle": "Chapter 4: Implement & Manage Virtual Networking & Monitor/Maintain Resources (VNets, Routing, Security, LB/AppGW & Monitor/Backup)",
+            "sectionId": "az104-ch-04-sec-05",
+            "sectionHeading": "Azure Monitor (Metrics, Log Analytics KQL, Alerts, Action Groups), Network Watcher, Backup Vaults & Site Recovery",
+            "occurrences": 2
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7141,5 +7421,1552 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "az104-diag-01-identities-governance",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "az104-diag-01-identities-governance@az104-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/azure_az_104_foundation_pilot_learning_library.json#diagrams/az104-diag-01-identities-governance",
+      "title": "Azure Identities & Governance: Entra ID, RBAC Scope Inheritance, Management Groups, Policy & Locks",
+      "caption": "Visual governance map connecting Microsoft Entra ID Administrative Units and B2B, Azure RBAC additive inheritance, 6-level Management Group hierarchy, Azure Policy effects, and Locks versus Tags.",
+      "description": "Diagram detailing Microsoft Entra ID dynamic groups, B2B guests, and Administrative Units, Azure RBAC Owner Contributor Reader and custom roles, 6-level Management Group hierarchy and Resource Move rules, Azure Policy Deny Audit Modify and DeployIfNotExists effects, and CanNotDelete versus ReadOnly locks, non-inheriting tags, and Cost Budgets.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D1: Entra ID, Azure RBAC, Hierarchy, Policy & Cost Governance"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Entra ID & Azure RBAC"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Tenant Root -> Mgmt Group (6) -> Sub -> RG -> Res"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Dynamic Groups (P1/P2) · B2B Guest · Admin Units"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Owner (RBAC) · Contributor · Reader · User Access"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "RBAC: Additive Allow · NotActions != Deny"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Deny Assignments Override All · 4,000 / Sub"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Resource Move: RG/Sub Only (Locks Both RGs)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Azure Policy, Locks, Tags & Cost"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Deny · Audit · Modify · DeployIfNotExists (DINE)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Modify/DINE Existing = Managed ID + Remediation"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Exemptions: Waiver vs. Mitigated (Audit Tracked)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Locks Inherit & Beat Owner (ReadOnly = No listKeys)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Tags: Max 50 · Do NOT Auto-Inherit (Use Policy)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Budgets Alert Only (Wire Action Group to Stop VMs)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D1: Entra ID, Azure RBAC, Hierarchy, Policy & Cost Governance"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Entra ID & Azure RBAC"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Tenant Root -> Mgmt Group (6) -> Sub -> RG -> Res"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Dynamic Groups (P1/P2) · B2B Guest · Admin Units"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Owner (RBAC) · Contributor · Reader · User Access"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "RBAC: Additive Allow · NotActions != Deny"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Deny Assignments Override All · 4,000 / Sub"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Resource Move: RG/Sub Only (Locks Both RGs)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Azure Policy, Locks, Tags & Cost"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Deny · Audit · Modify · DeployIfNotExists (DINE)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Modify/DINE Existing = Managed ID + Remediation"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Exemptions: Waiver vs. Mitigated (Audit Tracked)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Locks Inherit & Beat Owner (ReadOnly = No listKeys)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Tags: Max 50 · Do NOT Auto-Inherit (Use Policy)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Budgets Alert Only (Wire Action Group to Stop VMs)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Azure Identities & Governance: Entra ID, RBAC Scope Inheritance, Management Groups, Policy & Locks",
+        "caption": "Visual governance map connecting Microsoft Entra ID Administrative Units and B2B, Azure RBAC additive inheritance, 6-level Management Group hierarchy, Azure Policy effects, and Locks versus Tags.",
+        "description": "Diagram detailing Microsoft Entra ID dynamic groups, B2B guests, and Administrative Units, Azure RBAC Owner Contributor Reader and custom roles, 6-level Management Group hierarchy and Resource Move rules, Azure Policy Deny Audit Modify and DeployIfNotExists effects, and CanNotDelete versus ReadOnly locks, non-inheriting tags, and Cost Budgets.",
+        "orderedLabels": [
+          "D1: Entra ID, Azure RBAC, Hierarchy, Policy & Cost Governance",
+          "Entra ID & Azure RBAC",
+          "Tenant Root -> Mgmt Group (6) -> Sub -> RG -> Res",
+          "Dynamic Groups (P1/P2) · B2B Guest · Admin Units",
+          "Owner (RBAC) · Contributor · Reader · User Access",
+          "RBAC: Additive Allow · NotActions != Deny",
+          "Deny Assignments Override All · 4,000 / Sub",
+          "Resource Move: RG/Sub Only (Locks Both RGs)",
+          "Azure Policy, Locks, Tags & Cost",
+          "Deny · Audit · Modify · DeployIfNotExists (DINE)",
+          "Modify/DINE Existing = Managed ID + Remediation",
+          "Exemptions: Waiver vs. Mitigated (Audit Tracked)",
+          "Locks Inherit & Beat Owner (ReadOnly = No listKeys)",
+          "Tags: Max 50 · Do NOT Auto-Inherit (Use Policy)",
+          "Budgets Alert Only (Wire Action Group to Stop VMs)"
+        ],
+        "orderedText": "Title: Azure Identities & Governance: Entra ID, RBAC Scope Inheritance, Management Groups, Policy & Locks\n\nCaption: Visual governance map connecting Microsoft Entra ID Administrative Units and B2B, Azure RBAC additive inheritance, 6-level Management Group hierarchy, Azure Policy effects, and Locks versus Tags.\n\nDescription: Diagram detailing Microsoft Entra ID dynamic groups, B2B guests, and Administrative Units, Azure RBAC Owner Contributor Reader and custom roles, 6-level Management Group hierarchy and Resource Move rules, Azure Policy Deny Audit Modify and DeployIfNotExists effects, and CanNotDelete versus ReadOnly locks, non-inheriting tags, and Cost Budgets.\n\nDiagram labels in source reading order:\n1. D1: Entra ID, Azure RBAC, Hierarchy, Policy & Cost Governance\n2. Entra ID & Azure RBAC\n3. Tenant Root -> Mgmt Group (6) -> Sub -> RG -> Res\n4. Dynamic Groups (P1/P2) · B2B Guest · Admin Units\n5. Owner (RBAC) · Contributor · Reader · User Access\n6. RBAC: Additive Allow · NotActions != Deny\n7. Deny Assignments Override All · 4,000 / Sub\n8. Resource Move: RG/Sub Only (Locks Both RGs)\n9. Azure Policy, Locks, Tags & Cost\n10. Deny · Audit · Modify · DeployIfNotExists (DINE)\n11. Modify/DINE Existing = Managed ID + Remediation\n12. Exemptions: Waiver vs. Mitigated (Audit Tracked)\n13. Locks Inherit & Beat Owner (ReadOnly = No listKeys)\n14. Tags: Max 50 · Do NOT Auto-Inherit (Use Policy)\n15. Budgets Alert Only (Wire Action Group to Stop VMs)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "b01984d37b287522c52b4596b4cfef81d64f36fc87e0ac82d17b4228cf48d450",
+        "legacyMetadata": "ec7222ca2c25d09c31e64783232c975a037e4506a7f83b0c14558a7e069cb0df",
+        "nativeVector": "cc6c91fc67f5667f7fda164584ecc283debeade81ea259b31e50f36471f53c0f",
+        "orderedLabels": "7c2a49c1ec78cbcae84c7fff773a0b398d76d2aeef6b276dddf3a9beda9a7194",
+        "completeTextAlternative": "0c7affda9d02d5c88c22fda57291d176c3e2d03474a2b225074a8c1ba057165f"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "az104-diag-02-storage-management",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "az104-diag-02-storage-management@az104-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/azure_az_104_foundation_pilot_learning_library.json#diagrams/az104-diag-02-storage-management",
+      "title": "Azure Storage Architecture: Redundancy Replicas, Blob Tiers, SAS/RBAC, Azure Files & Data Movement",
+      "caption": "Visual storage operations map uniting 3 vs. 6 replica redundancy, 0/30/90/180-day Blob access tier retention, SAS/Entra/CMK security, Azure Files/File Sync, and AzCopy/Data Box migration.",
+      "description": "Diagram summarizing Azure Storage LRS and ZRS 3 copies versus GRS and GZRS 6 copies, Blob Hot Cool Cold Archive 0 30 90 180 day minimum retention and rehydration, User Delegation versus Service and Account SAS with Stored Access Policies and Key Vault CMK, Azure Files SMB 445 NFS v4.1 and Azure File Sync Cloud Tiering, and AzCopy versus Import/Export and Data Box 80 TB.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D2: Storage Redundancy, Blob Tiers, Security, Files & Transfer"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Redundancy & Blob Lifecycle Tiers"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "3 Copies: LRS (1 DC), ZRS (3 AZ) | 6: GRS, GZRS"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "RA-GRS / RA-GZRS = Read Secondary Endpoint"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Unplanned Failover -> Reverts Account to LRS"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Early Delete: Hot 0d · Cool 30d · Cold 90d · Arch 180d"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Archive = Offline · Rehydrate Std(<=15h) / High(<1h)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Lifecycle JSON · Soft Delete (1-365d) · WORM Lock"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Access Control, Azure Files & Tools"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Best: Entra RBAC -> User Delegation SAS (<=7d)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Service SAS + Stored Access Policy (Max 5/Cont)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "CMK: Key Vault Soft Delete + Purge Protection"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Files: SMB 445 · NFS 4.1 (Prem) · Snapshots (<=200)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "File Sync: 1 Cloud EP + Cloud Tiering Free Space %"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "AzCopy (CLI/S2S) · Import/Export · Data Box (80 TB)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D2: Storage Redundancy, Blob Tiers, Security, Files & Transfer"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Redundancy & Blob Lifecycle Tiers"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "3 Copies: LRS (1 DC), ZRS (3 AZ) | 6: GRS, GZRS"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "RA-GRS / RA-GZRS = Read Secondary Endpoint"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Unplanned Failover -> Reverts Account to LRS"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Early Delete: Hot 0d · Cool 30d · Cold 90d · Arch 180d"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Archive = Offline · Rehydrate Std(<=15h) / High(<1h)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Lifecycle JSON · Soft Delete (1-365d) · WORM Lock"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Access Control, Azure Files & Tools"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Best: Entra RBAC -> User Delegation SAS (<=7d)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Service SAS + Stored Access Policy (Max 5/Cont)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "CMK: Key Vault Soft Delete + Purge Protection"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Files: SMB 445 · NFS 4.1 (Prem) · Snapshots (<=200)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "File Sync: 1 Cloud EP + Cloud Tiering Free Space %"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "AzCopy (CLI/S2S) · Import/Export · Data Box (80 TB)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Azure Storage Architecture: Redundancy Replicas, Blob Tiers, SAS/RBAC, Azure Files & Data Movement",
+        "caption": "Visual storage operations map uniting 3 vs. 6 replica redundancy, 0/30/90/180-day Blob access tier retention, SAS/Entra/CMK security, Azure Files/File Sync, and AzCopy/Data Box migration.",
+        "description": "Diagram summarizing Azure Storage LRS and ZRS 3 copies versus GRS and GZRS 6 copies, Blob Hot Cool Cold Archive 0 30 90 180 day minimum retention and rehydration, User Delegation versus Service and Account SAS with Stored Access Policies and Key Vault CMK, Azure Files SMB 445 NFS v4.1 and Azure File Sync Cloud Tiering, and AzCopy versus Import/Export and Data Box 80 TB.",
+        "orderedLabels": [
+          "D2: Storage Redundancy, Blob Tiers, Security, Files & Transfer",
+          "Redundancy & Blob Lifecycle Tiers",
+          "3 Copies: LRS (1 DC), ZRS (3 AZ) | 6: GRS, GZRS",
+          "RA-GRS / RA-GZRS = Read Secondary Endpoint",
+          "Unplanned Failover -> Reverts Account to LRS",
+          "Early Delete: Hot 0d · Cool 30d · Cold 90d · Arch 180d",
+          "Archive = Offline · Rehydrate Std(<=15h) / High(<1h)",
+          "Lifecycle JSON · Soft Delete (1-365d) · WORM Lock",
+          "Access Control, Azure Files & Tools",
+          "Best: Entra RBAC -> User Delegation SAS (<=7d)",
+          "Service SAS + Stored Access Policy (Max 5/Cont)",
+          "CMK: Key Vault Soft Delete + Purge Protection",
+          "Files: SMB 445 · NFS 4.1 (Prem) · Snapshots (<=200)",
+          "File Sync: 1 Cloud EP + Cloud Tiering Free Space %",
+          "AzCopy (CLI/S2S) · Import/Export · Data Box (80 TB)"
+        ],
+        "orderedText": "Title: Azure Storage Architecture: Redundancy Replicas, Blob Tiers, SAS/RBAC, Azure Files & Data Movement\n\nCaption: Visual storage operations map uniting 3 vs. 6 replica redundancy, 0/30/90/180-day Blob access tier retention, SAS/Entra/CMK security, Azure Files/File Sync, and AzCopy/Data Box migration.\n\nDescription: Diagram summarizing Azure Storage LRS and ZRS 3 copies versus GRS and GZRS 6 copies, Blob Hot Cool Cold Archive 0 30 90 180 day minimum retention and rehydration, User Delegation versus Service and Account SAS with Stored Access Policies and Key Vault CMK, Azure Files SMB 445 NFS v4.1 and Azure File Sync Cloud Tiering, and AzCopy versus Import/Export and Data Box 80 TB.\n\nDiagram labels in source reading order:\n1. D2: Storage Redundancy, Blob Tiers, Security, Files & Transfer\n2. Redundancy & Blob Lifecycle Tiers\n3. 3 Copies: LRS (1 DC), ZRS (3 AZ) | 6: GRS, GZRS\n4. RA-GRS / RA-GZRS = Read Secondary Endpoint\n5. Unplanned Failover -> Reverts Account to LRS\n6. Early Delete: Hot 0d · Cool 30d · Cold 90d · Arch 180d\n7. Archive = Offline · Rehydrate Std(<=15h) / High(<1h)\n8. Lifecycle JSON · Soft Delete (1-365d) · WORM Lock\n9. Access Control, Azure Files & Tools\n10. Best: Entra RBAC -> User Delegation SAS (<=7d)\n11. Service SAS + Stored Access Policy (Max 5/Cont)\n12. CMK: Key Vault Soft Delete + Purge Protection\n13. Files: SMB 445 · NFS 4.1 (Prem) · Snapshots (<=200)\n14. File Sync: 1 Cloud EP + Cloud Tiering Free Space %\n15. AzCopy (CLI/S2S) · Import/Export · Data Box (80 TB)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "425b12b6a082df932a35b516a523841523c422cd05397afc43d88ffef266d9ea",
+        "legacyMetadata": "6b90948d7bdaa83933cfe9813a13ca10b389a59c7067a0c0677783dd2fc66198",
+        "nativeVector": "7a236313f65ec2c0d7cfde84d7fd047a14f720fbc70c3310bb5c7f50a2fff2c6",
+        "orderedLabels": "59da98889163d99509cdfa58057b34d073e900c854b05c7b9e11fecf9dbc5aaf",
+        "completeTextAlternative": "5fe82982f64593870f78184d7e1e24637972343cd29cf600a497d6d44fe2c505"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "az104-diag-03-compute-deployment",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "az104-diag-03-compute-deployment@az104-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/azure_az_104_foundation_pilot_learning_library.json#diagrams/az104-diag-03-compute-deployment",
+      "title": "Azure Compute Deployment: ARM/Bicep, VMs & Availability Sets/Zones, VMSS, App Service & Containers",
+      "caption": "Visual compute administration guide linking ARM/Bicep deployment modes, VM availability SLAs and FD/UD survival math, VMSS Flexible/Rolling upgrades, App Service slots, and ACR/ACI/ACA.",
+      "description": "Diagram covering ARM and Bicep Incremental versus Complete modes and What-If, Azure VM 99.9 to 99.99 percent SLAs with Availability Set Fault and Update Domain math and Encryption at Host, VMSS Flexible versus Uniform orchestration with Rolling upgrades and Autoscale Cooldown, App Service Standard 5 slots and Premium 20 slots with slot-sticky settings, and ACR Premium, ACI, and Azure Container Apps KEDA scale-to-zero.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D3: ARM/Bicep, VMs, Scale Sets, App Service & Containers"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "ARM/Bicep · VMs · Scale Sets"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Incremental (Keep) vs. Complete (DELETE Unlisted)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Bicep (No State File) · What-If · Key Vault Refs"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "SLA: 1 Prem 99.9% · AvSet 99.95% · Zones 99.99%"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "AvSet: <=3 FD / <=20 UD · Online = N - ceil(N/D)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "VMSS: Flexible (Mixed) · Rolling (+Health) · Cooldown"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Deallocate Stops Billing · Encryption at Host"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "App Service & Container Stack"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Slots/Autoscale: Std (5) · Prem (20) · Sticky Settings"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Slot Swap: Apply Prod Sticky -> Warm Up -> VIP Flip"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "VNet Integration (Out) vs. Private Endpoint (In)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "ACR: Premium (Geo-Rep/PL) · AcrPull MI · ACR Tasks"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "ACI: Fast Container Group + Azure Files (No Scale)"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "ACA: Serverless HTTPS · KEDA Scale-to-0 · Revisions"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D3: ARM/Bicep, VMs, Scale Sets, App Service & Containers"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "ARM/Bicep · VMs · Scale Sets"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Incremental (Keep) vs. Complete (DELETE Unlisted)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Bicep (No State File) · What-If · Key Vault Refs"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "SLA: 1 Prem 99.9% · AvSet 99.95% · Zones 99.99%"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "AvSet: <=3 FD / <=20 UD · Online = N - ceil(N/D)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "VMSS: Flexible (Mixed) · Rolling (+Health) · Cooldown"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Deallocate Stops Billing · Encryption at Host"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "App Service & Container Stack"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Slots/Autoscale: Std (5) · Prem (20) · Sticky Settings"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Slot Swap: Apply Prod Sticky -> Warm Up -> VIP Flip"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "VNet Integration (Out) vs. Private Endpoint (In)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "ACR: Premium (Geo-Rep/PL) · AcrPull MI · ACR Tasks"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "ACI: Fast Container Group + Azure Files (No Scale)"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "ACA: Serverless HTTPS · KEDA Scale-to-0 · Revisions"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Azure Compute Deployment: ARM/Bicep, VMs & Availability Sets/Zones, VMSS, App Service & Containers",
+        "caption": "Visual compute administration guide linking ARM/Bicep deployment modes, VM availability SLAs and FD/UD survival math, VMSS Flexible/Rolling upgrades, App Service slots, and ACR/ACI/ACA.",
+        "description": "Diagram covering ARM and Bicep Incremental versus Complete modes and What-If, Azure VM 99.9 to 99.99 percent SLAs with Availability Set Fault and Update Domain math and Encryption at Host, VMSS Flexible versus Uniform orchestration with Rolling upgrades and Autoscale Cooldown, App Service Standard 5 slots and Premium 20 slots with slot-sticky settings, and ACR Premium, ACI, and Azure Container Apps KEDA scale-to-zero.",
+        "orderedLabels": [
+          "D3: ARM/Bicep, VMs, Scale Sets, App Service & Containers",
+          "ARM/Bicep · VMs · Scale Sets",
+          "Incremental (Keep) vs. Complete (DELETE Unlisted)",
+          "Bicep (No State File) · What-If · Key Vault Refs",
+          "SLA: 1 Prem 99.9% · AvSet 99.95% · Zones 99.99%",
+          "AvSet: <=3 FD / <=20 UD · Online = N - ceil(N/D)",
+          "VMSS: Flexible (Mixed) · Rolling (+Health) · Cooldown",
+          "Deallocate Stops Billing · Encryption at Host",
+          "App Service & Container Stack",
+          "Slots/Autoscale: Std (5) · Prem (20) · Sticky Settings",
+          "Slot Swap: Apply Prod Sticky -> Warm Up -> VIP Flip",
+          "VNet Integration (Out) vs. Private Endpoint (In)",
+          "ACR: Premium (Geo-Rep/PL) · AcrPull MI · ACR Tasks",
+          "ACI: Fast Container Group + Azure Files (No Scale)",
+          "ACA: Serverless HTTPS · KEDA Scale-to-0 · Revisions"
+        ],
+        "orderedText": "Title: Azure Compute Deployment: ARM/Bicep, VMs & Availability Sets/Zones, VMSS, App Service & Containers\n\nCaption: Visual compute administration guide linking ARM/Bicep deployment modes, VM availability SLAs and FD/UD survival math, VMSS Flexible/Rolling upgrades, App Service slots, and ACR/ACI/ACA.\n\nDescription: Diagram covering ARM and Bicep Incremental versus Complete modes and What-If, Azure VM 99.9 to 99.99 percent SLAs with Availability Set Fault and Update Domain math and Encryption at Host, VMSS Flexible versus Uniform orchestration with Rolling upgrades and Autoscale Cooldown, App Service Standard 5 slots and Premium 20 slots with slot-sticky settings, and ACR Premium, ACI, and Azure Container Apps KEDA scale-to-zero.\n\nDiagram labels in source reading order:\n1. D3: ARM/Bicep, VMs, Scale Sets, App Service & Containers\n2. ARM/Bicep · VMs · Scale Sets\n3. Incremental (Keep) vs. Complete (DELETE Unlisted)\n4. Bicep (No State File) · What-If · Key Vault Refs\n5. SLA: 1 Prem 99.9% · AvSet 99.95% · Zones 99.99%\n6. AvSet: <=3 FD / <=20 UD · Online = N - ceil(N/D)\n7. VMSS: Flexible (Mixed) · Rolling (+Health) · Cooldown\n8. Deallocate Stops Billing · Encryption at Host\n9. App Service & Container Stack\n10. Slots/Autoscale: Std (5) · Prem (20) · Sticky Settings\n11. Slot Swap: Apply Prod Sticky -> Warm Up -> VIP Flip\n12. VNet Integration (Out) vs. Private Endpoint (In)\n13. ACR: Premium (Geo-Rep/PL) · AcrPull MI · ACR Tasks\n14. ACI: Fast Container Group + Azure Files (No Scale)\n15. ACA: Serverless HTTPS · KEDA Scale-to-0 · Revisions"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "9b9201f3d98d922242542bdaea4acc983de7c396189de11310b4333b45a0606d",
+        "legacyMetadata": "3f12c7c462d374cc6d9a84eccc80c618fa2caa936c93a6e926466c8340792589",
+        "nativeVector": "417bd05eee21ecc9b73d3b86527125e59f74894cf999b390cf8f3135169f0ef2",
+        "orderedLabels": "0300a102a46e8f7e7371a642fb3e232c27eb68318e107d0a756c5c4144c869c7",
+        "completeTextAlternative": "d2d3c3f6d7867488fb9eb197b49b690f4ddc3514df774f013d019d4d0efcf2fc"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "az104-diag-04-networking-monitoring",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "az104-diag-04-networking-monitoring@az104-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/azure_az_104_foundation_pilot_learning_library.json#diagrams/az104-diag-04-networking-monitoring",
+      "title": "Azure Networking & Operations: 5-IP CIDR Math, Peering/Private Link, NSG/LB/AppGW & Monitor/Backup/ASR",
+      "caption": "Visual network and operations blueprint linking Azure 5-IP CIDR math, non-transitive peering and UDR precedence, NSG/Bastion/Firewall, Standard LB vs. App Gateway WAF, and Monitor/Backup/ASR.",
+      "description": "Diagram detailing Azure CIDR usable IPs equals 2 to the 32 minus prefix minus 5, VNet Peering Gateway Transit, Private Endpoints, and Longest Prefix plus UDR greater than BGP greater than System routing, NSG 100 to 4096 independent Subnet and NIC checks, Standard Load Balancer versus Application Gateway WAF v2, and Azure Monitor 93 and 90 day retention, Network Watcher IP Flow Verify, Backup same-region versus ASR target-region vaults, and Composite SLA.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D4: Virtual Networking, Security, Load Balancing & Resilience"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "VNet CIDR, Peering, NSG & Balancers"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Usable IPs = 2^(32-p) - 5 (/26=59, /24=251)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Peering: Non-Overlap · Non-Transitive · GW Transit"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Routes: Longest Prefix -> UDR > BGP > System"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "NSG: 100-4096 (Lowest) · Subnet & NIC BOTH Allow"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Bastion (/26) · Firewall (DNAT -> Net -> App)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Std LB (L4, Probes, HA Ports) vs. AppGW (L7, WAF)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Monitor, Watcher, Backup, ASR & SLA"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Metrics (93d) · Activity Log (90d) · Log Analytics"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "AMA + DCR · KQL · Action Groups · Alert Rules"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "Watcher: IP Flow Verify (NSG) · Next Hop (UDR)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Backup Vault = SAME Region (14d Soft Delete)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "ASR Vault = TARGET Region · Isolated Test Failover"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Composite SLA = SLA1 x SLA2 · Down = 43,200(1-SLA)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D4: Virtual Networking, Security, Load Balancing & Resilience"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "VNet CIDR, Peering, NSG & Balancers"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Usable IPs = 2^(32-p) - 5 (/26=59, /24=251)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Peering: Non-Overlap · Non-Transitive · GW Transit"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Routes: Longest Prefix -> UDR > BGP > System"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "NSG: 100-4096 (Lowest) · Subnet & NIC BOTH Allow"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Bastion (/26) · Firewall (DNAT -> Net -> App)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Std LB (L4, Probes, HA Ports) vs. AppGW (L7, WAF)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Monitor, Watcher, Backup, ASR & SLA"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Metrics (93d) · Activity Log (90d) · Log Analytics"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "AMA + DCR · KQL · Action Groups · Alert Rules"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Watcher: IP Flow Verify (NSG) · Next Hop (UDR)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Backup Vault = SAME Region (14d Soft Delete)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "ASR Vault = TARGET Region · Isolated Test Failover"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Composite SLA = SLA1 x SLA2 · Down = 43,200(1-SLA)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Azure Networking & Operations: 5-IP CIDR Math, Peering/Private Link, NSG/LB/AppGW & Monitor/Backup/ASR",
+        "caption": "Visual network and operations blueprint linking Azure 5-IP CIDR math, non-transitive peering and UDR precedence, NSG/Bastion/Firewall, Standard LB vs. App Gateway WAF, and Monitor/Backup/ASR.",
+        "description": "Diagram detailing Azure CIDR usable IPs equals 2 to the 32 minus prefix minus 5, VNet Peering Gateway Transit, Private Endpoints, and Longest Prefix plus UDR greater than BGP greater than System routing, NSG 100 to 4096 independent Subnet and NIC checks, Standard Load Balancer versus Application Gateway WAF v2, and Azure Monitor 93 and 90 day retention, Network Watcher IP Flow Verify, Backup same-region versus ASR target-region vaults, and Composite SLA.",
+        "orderedLabels": [
+          "D4: Virtual Networking, Security, Load Balancing & Resilience",
+          "VNet CIDR, Peering, NSG & Balancers",
+          "Usable IPs = 2^(32-p) - 5 (/26=59, /24=251)",
+          "Peering: Non-Overlap · Non-Transitive · GW Transit",
+          "Routes: Longest Prefix -> UDR > BGP > System",
+          "NSG: 100-4096 (Lowest) · Subnet & NIC BOTH Allow",
+          "Bastion (/26) · Firewall (DNAT -> Net -> App)",
+          "Std LB (L4, Probes, HA Ports) vs. AppGW (L7, WAF)",
+          "Monitor, Watcher, Backup, ASR & SLA",
+          "Metrics (93d) · Activity Log (90d) · Log Analytics",
+          "AMA + DCR · KQL · Action Groups · Alert Rules",
+          "Watcher: IP Flow Verify (NSG) · Next Hop (UDR)",
+          "Backup Vault = SAME Region (14d Soft Delete)",
+          "ASR Vault = TARGET Region · Isolated Test Failover",
+          "Composite SLA = SLA1 x SLA2 · Down = 43,200(1-SLA)"
+        ],
+        "orderedText": "Title: Azure Networking & Operations: 5-IP CIDR Math, Peering/Private Link, NSG/LB/AppGW & Monitor/Backup/ASR\n\nCaption: Visual network and operations blueprint linking Azure 5-IP CIDR math, non-transitive peering and UDR precedence, NSG/Bastion/Firewall, Standard LB vs. App Gateway WAF, and Monitor/Backup/ASR.\n\nDescription: Diagram detailing Azure CIDR usable IPs equals 2 to the 32 minus prefix minus 5, VNet Peering Gateway Transit, Private Endpoints, and Longest Prefix plus UDR greater than BGP greater than System routing, NSG 100 to 4096 independent Subnet and NIC checks, Standard Load Balancer versus Application Gateway WAF v2, and Azure Monitor 93 and 90 day retention, Network Watcher IP Flow Verify, Backup same-region versus ASR target-region vaults, and Composite SLA.\n\nDiagram labels in source reading order:\n1. D4: Virtual Networking, Security, Load Balancing & Resilience\n2. VNet CIDR, Peering, NSG & Balancers\n3. Usable IPs = 2^(32-p) - 5 (/26=59, /24=251)\n4. Peering: Non-Overlap · Non-Transitive · GW Transit\n5. Routes: Longest Prefix -> UDR > BGP > System\n6. NSG: 100-4096 (Lowest) · Subnet & NIC BOTH Allow\n7. Bastion (/26) · Firewall (DNAT -> Net -> App)\n8. Std LB (L4, Probes, HA Ports) vs. AppGW (L7, WAF)\n9. Monitor, Watcher, Backup, ASR & SLA\n10. Metrics (93d) · Activity Log (90d) · Log Analytics\n11. AMA + DCR · KQL · Action Groups · Alert Rules\n12. Watcher: IP Flow Verify (NSG) · Next Hop (UDR)\n13. Backup Vault = SAME Region (14d Soft Delete)\n14. ASR Vault = TARGET Region · Isolated Test Failover\n15. Composite SLA = SLA1 x SLA2 · Down = 43,200(1-SLA)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "adf830285e3ba39983f77b90cf95a9749985150db7e7a387cc5dac605fbf85da",
+        "legacyMetadata": "af0047fe00ce99662dbed449326c7d34ca3039c1126d1b0d92db1569f7d15ef3",
+        "nativeVector": "78c8b02a56482057a50ba7a1eed634c3b368edc8f4bbcf8e33a68beeaf1011c0",
+        "orderedLabels": "6ae8e86343e208fc4d9c5767e650448052aac58b3c863b8c9c9366b6288cbc57",
+        "completeTextAlternative": "3552fc4e358addef1045658e93487f4b67596af02252d2ed2a41bafcbe2e01bc"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

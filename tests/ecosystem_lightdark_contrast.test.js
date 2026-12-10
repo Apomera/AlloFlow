@@ -90,9 +90,12 @@ describe('Ecosystem: pale bands the host soft ink cannot read on', () => {
     expect(p.getAttribute('style')).toContain('var(--eco-copy)');
   });
 
-  it('keeps the contrast theme hint where it was', () => {
+  // 1f75aef80a moved the contrast-theme hint from the host soft ink to plain white on the black
+  // contrast surface (the heading beside it is #ffff00); the light/dark tool ink is not used there.
+  it('keeps the contrast theme hint on its own high-contrast ink', () => {
     const p = dom({}, { isContrast: true }).querySelector('[role=tabpanel] p');
-    expect(p.getAttribute('style')).toContain('--allo-stem-text-soft');
+    expect(p.style.color).toBe('rgb(255, 255, 255)');
+    expect(p.getAttribute('style')).not.toContain('--eco-copy');
   });
 
   it('labels the prey line in a green that clears 4.5:1 on the pale chart', () => {

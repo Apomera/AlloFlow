@@ -11626,7 +11626,6 @@
       "ships_sunk": "ડૂબેલાં જહાજ",
       "naval_coordinates_work_the_same_way_as": "નૌકા યામ ગાણિતિક યામની જેમ જ કામ કરે છે. અક્ષર + સંખ્યા = ગ્રીડ પરનું એક બિંદુ.",
       "portland_me": "પોર્ટલેન્ડ, ME",
-      "aaron_is_here": "એરોન અહીં છે!",
       "new_york_ny": "ન્યૂ યોર્ક, NY",
       "london_uk": "લંડન, યુકે",
       "cairo_egypt": "કૈરો, ઇજિપ્ત",

@@ -702,7 +702,7 @@ describe('Geometry World measurement model', () => {
     expect(SOURCE).not.toContain('Predictions within 10%');
     expect(SOURCE).not.toContain('Avg prediction error');
     expect(SOURCE).not.toContain('m.data.blocks === m.data.volume');
-    expect(SOURCE).toContain('var details = formatSessionEventDetails(entry.data)');
+    expect(SOURCE).toContain('var details = csvSafe(formatSessionEventDetails(entry.data));'); // bc583d1bb6: formula-safe CSV
     expect(SOURCE).not.toContain("key + '=' + entry.data[key]");
     expect(SOURCE).toContain('measurementDetails: measurementDetailsForReport(measurements)');
     expect(SOURCE).toContain('Measurement-Level Evidence');
@@ -737,8 +737,12 @@ describe('Geometry World measurement model', () => {
     expect(SOURCE).toContain(`__alloT('stem.geometryworld.a11y_place_block', 'Place block')`);
     expect(SOURCE).toContain(`__alloT('stem.geometryworld.a11y_measure_structure', 'Measure structure')`);
     expect(SOURCE).toContain(`__alloT('stem.geometryworld.a11y_undo_last_block_action', 'Undo last block action')`);
-    expect(SOURCE).toContain("engine._undoStack && engine._undoStack.length > 0 && el('button'");
-    expect(SOURCE).toContain("engine._redoStack && engine._redoStack.length > 0 && el('button'");
+    // Undo/Redo are now always-present touch buttons, disabled while their stack is empty.
+    expect(SOURCE).toMatch(/function touchActionButton\(action, icon, label, ariaLabel, fn, extra\) \{\s+return el\('button', Object\.assign\(\{ key: 'touch-' \+ action, type: 'button',/);
+    expect(SOURCE).toContain("var undoCount = engine && Array.isArray(engine._undoStack) ? engine._undoStack.length : 0;");
+    expect(SOURCE).toContain("var redoCount = engine && Array.isArray(engine._redoStack) ? engine._redoStack.length : 0;");
+    expect(SOURCE).toContain("touchActionButton('undo', 'undo', 'Undo', __alloT('stem.geometryworld.a11y_undo_last_block_action', 'Undo last block action'), fromMore(undoMobileBlockAction), { disabled: historyUnavailable || !undoCount,");
+    expect(SOURCE).toContain("touchActionButton('redo', 'redo', 'Redo', __alloT('stem.geometryworld.a11y_redo_last_action', 'Redo last action'), fromMore(redoMobileBlockAction), { disabled: historyUnavailable || !redoCount,");
     expect(SOURCE).toContain(`'aria-label': __alloT('stem.geometryworld.a11y_toggle_fly_mode', 'Toggle fly mode')`);
     expect(SOURCE).toContain(`'aria-label': __alloT('stem.geometryworld.a11y_return_to_spawn_point', 'Return to spawn point')`);
     expect(SOURCE).toContain(`'aria-label': __alloT('stem.geometryworld.a11y_clear_my_placed_blocks', 'Clear my placed blocks')`);

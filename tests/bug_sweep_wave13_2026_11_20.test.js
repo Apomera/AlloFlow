@@ -87,7 +87,7 @@ describe('Wave 13 Pass 1 — Core Student & Educator Modules', () => {
       { openWindow: () => win }
     );
     expect(ok).toBe(true);
-    expect(html).toContain('#16a34a');
+    expect(html).toContain('#15803d'); // 674ad195a5: AA-contrast green for correct/stumbled checks
     expect(html).not.toContain('undefined');
   });
 

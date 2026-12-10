@@ -301,7 +301,7 @@ describe('wiring pins', () => {
         expect(hubModal).toContain('openCommunicationsStudio = (() => {}),');
         const card = hubModal.slice(hubModal.indexOf('data-hub-id="communications-studio"') - 80, hubModal.indexOf('data-hub-id="communications-studio"'));
         expect(card).toContain('{!hideSchoolProfessional && (');
-        expect(anti).toMatch(/window\.__alloLazyCommunicationsStudio = \(function\(\) \{ var L=false; return function\(\) \{ if\(L\)return; L=true; loadModule\('CommunicationsStudio', 'https:\/\/alloflow-cdn\.pages\.dev\/communications_studio_module\.js\?v=[a-z0-9]+'\); \}; \}\)\(\);/);
+        expect(anti).toMatch(/window\.__alloLazyCommunicationsStudio = \(function\(\) \{ var L=false; return function\(\) \{ if\(L\)return; L=true; loadModule\('CommunicationsStudio', 'https:\/\/alloflow-cdn\.pages\.dev\/communications_studio_module\.js\?v=[a-z0-9_]+'\); \}; \}\)\(\);/); // cache-bust tokens now look like 20261207_w86
         expect(anti).toContain('const [isCommunicationsStudioOpen, setIsCommunicationsStudioOpen] = useState(false);');
         expect(anti).toContain("else if (toolId === 'communicationsStudio') {");
         expect(anti).toMatch(/<CDNModuleGate moduleKey="CommunicationsStudio\.CommunicationsStudioPanel" isOpen=\{isCommunicationsStudioOpen(?:\s*&&[^}]*)?\}/);
@@ -379,7 +379,11 @@ describe('routing from the roster and the Teacher Dashboard (codenames only)', (
         expect(T.csRollupLine({ byConcept: {} })).toBe('');
         const prompt = T.csBuildPrompt('report-card', { grid: 'Brave Otter | evidence: quiz average 100% over 1 quiz | | Group: Otters' }, {});
         expect(prompt).toContain('treat them as facts to draw on, never as grades to report');
-        expect(T.csBuildPrompt('family-update', { learned: 'x', codename: 'Brave Otter' }, {})).toContain("The student's codename is Brave Otter");
+        // 674ad195a5 fences the codename as untrusted data instead of splicing it into an instruction.
+        const named = T.csBuildPrompt('family-update', { learned: 'x', codename: 'Brave Otter' }, {});
+        expect(named).toContain('- Use the student codename inside <UNTRUSTED_CODENAME> below');
+        expect(named).toContain('<UNTRUSTED_CODENAME>\nBrave Otter\n</UNTRUSTED_CODENAME>');
+        expect(T.csBuildPrompt('family-update', { learned: 'x' }, {})).not.toContain('UNTRUSTED_CODENAME');
         expect(T.csBuildPrompt('family-update', { learned: 'x' }, {})).not.toContain('codename is');
     });
 

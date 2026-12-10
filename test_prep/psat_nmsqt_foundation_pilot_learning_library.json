@@ -4583,7 +4583,74 @@
         "https://satsuite.collegeboard.org/psat-nmsqt",
         "https://satsuite.collegeboard.org/psat-nmsqt/whats-on-the-test",
         "https://openstax.org/details/books/writing-guide"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Clue Type",
+            "detail": "Spot restatement (colon) vs. contrast (although) cues."
+          },
+          {
+            "id": "n2",
+            "label": "2. Plain Predict",
+            "detail": "Supply your own word before reading choices."
+          },
+          {
+            "id": "n3",
+            "label": "3. Function Verb",
+            "detail": "Match rhetorical job (qualify, illustrate, rebut)."
+          },
+          {
+            "id": "n4",
+            "label": "4. Cross-Text Map",
+            "detail": "Summarize Text 1 and Text 2 claims in 6 words each."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "next step",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "verify rule",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "lock final answer",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node PSAT/NMSQT workflow diagram for Domain 1 (R&W): Craft and Structure: 1. Clue Type, 2. Plain Predict, 3. Function Verb, 4. Cross-Text Map.",
+        "longDescription": "Domain 1 Workflow: Context Precision & Cross-Text Links: 1. Clue Type — Spot restatement (colon) vs. contrast (although) cues. 2. Plain Predict — Supply your own word before reading choices. 3. Function Verb — Match rhetorical job (qualify, illustrate, rebut). 4. Cross-Text Map — Summarize Text 1 and Text 2 claims in 6 words each.",
+        "textEquivalent": [
+          "1. Clue Type: Spot restatement (colon) vs. contrast (although) cues.",
+          "2. Plain Predict: Supply your own word before reading choices.",
+          "3. Function Verb: Match rhetorical job (qualify, illustrate, rebut).",
+          "4. Cross-Text Map: Summarize Text 1 and Text 2 claims in 6 words each.",
+          "1. Clue Type -> 2. Plain Predict: next step",
+          "2. Plain Predict -> 3. Function Verb: verify rule",
+          "3. Function Verb -> 4. Cross-Text Map: lock final answer"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "psat-diag-d2-info",
@@ -4639,7 +4706,74 @@
         "https://satsuite.collegeboard.org/psat-nmsqt",
         "https://satsuite.collegeboard.org/psat-nmsqt/whats-on-the-test",
         "https://openstax.org/details/books/writing-guide"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Chain Premises",
+            "detail": "Link explicit text clauses into forced conclusion."
+          },
+          {
+            "id": "n2",
+            "label": "2. Scope Audit",
+            "detail": "Eliminate extreme absolutes and reversed comparisons."
+          },
+          {
+            "id": "n3",
+            "label": "3. Gate 1: True Data",
+            "detail": "Reject any choice whose numbers contradict the table."
+          },
+          {
+            "id": "n4",
+            "label": "4. Gate 2: Supports Claim",
+            "detail": "Keep only true numbers that prove the prompt claim."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "next step",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "verify rule",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "lock final answer",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node PSAT/NMSQT workflow diagram for Domain 2 (R&W): Information and Ideas: 1. Chain Premises, 2. Scope Audit, 3. Gate 1: True Data, 4. Gate 2: Supports Claim.",
+        "longDescription": "Domain 2 Workflow: Premise Inferences & Two-Gate Evidence: 1. Chain Premises — Link explicit text clauses into forced conclusion. 2. Scope Audit — Eliminate extreme absolutes and reversed comparisons. 3. Gate 1: True Data — Reject any choice whose numbers contradict the table. 4. Gate 2: Supports Claim — Keep only true numbers that prove the prompt claim.",
+        "textEquivalent": [
+          "1. Chain Premises: Link explicit text clauses into forced conclusion.",
+          "2. Scope Audit: Eliminate extreme absolutes and reversed comparisons.",
+          "3. Gate 1: True Data: Reject any choice whose numbers contradict the table.",
+          "4. Gate 2: Supports Claim: Keep only true numbers that prove the prompt claim.",
+          "1. Chain Premises -> 2. Scope Audit: next step",
+          "2. Scope Audit -> 3. Gate 1: True Data: verify rule",
+          "3. Gate 1: True Data -> 4. Gate 2: Supports Claim: lock final answer"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "psat-diag-d3-conv",
@@ -4695,7 +4829,74 @@
         "https://satsuite.collegeboard.org/psat-nmsqt",
         "https://satsuite.collegeboard.org/psat-nmsqt/whats-on-the-test",
         "https://openstax.org/details/books/writing-guide"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Left/Right Clause",
+            "detail": "Test whether each side stands alone as an IC."
+          },
+          {
+            "id": "n2",
+            "label": "2. Boundary Mark",
+            "detail": "Use period/semicolon for IC+IC, comma for IC+DC."
+          },
+          {
+            "id": "n3",
+            "label": "3. Finite Verb Check",
+            "detail": "Confirm clause has a finite verb matching head subject."
+          },
+          {
+            "id": "n4",
+            "label": "4. Modifier & Possessive",
+            "detail": "Anchor post-comma actor and check plural s' vs. 's."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "next step",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "verify rule",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "lock final answer",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node PSAT/NMSQT workflow diagram for Domain 3 (R&W): Standard English Conventions: 1. Left/Right Clause, 2. Boundary Mark, 3. Finite Verb Check, 4. Modifier & Possessive.",
+        "longDescription": "Domain 3 Workflow: Clause Boundaries & Form-Sense Checks: 1. Left/Right Clause — Test whether each side stands alone as an IC. 2. Boundary Mark — Use period/semicolon for IC+IC, comma for IC+DC. 3. Finite Verb Check — Confirm clause has a finite verb matching head subject. 4. Modifier & Possessive — Anchor post-comma actor and check plural s' vs. 's.",
+        "textEquivalent": [
+          "1. Left/Right Clause: Test whether each side stands alone as an IC.",
+          "2. Boundary Mark: Use period/semicolon for IC+IC, comma for IC+DC.",
+          "3. Finite Verb Check: Confirm clause has a finite verb matching head subject.",
+          "4. Modifier & Possessive: Anchor post-comma actor and check plural s' vs. 's.",
+          "1. Left/Right Clause -> 2. Boundary Mark: next step",
+          "2. Boundary Mark -> 3. Finite Verb Check: verify rule",
+          "3. Finite Verb Check -> 4. Modifier & Possessive: lock final answer"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "psat-diag-d4-expr",
@@ -4751,7 +4952,74 @@
         "https://satsuite.collegeboard.org/psat-nmsqt",
         "https://satsuite.collegeboard.org/psat-nmsqt/whats-on-the-test",
         "https://openstax.org/details/books/writing-guide"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Read Goal First",
+            "detail": "Underline exact synthesis task before reading bullets."
+          },
+          {
+            "id": "n2",
+            "label": "2. Transition Family",
+            "detail": "Classify addition, contrast, cause, or specification."
+          },
+          {
+            "id": "n3",
+            "label": "3. Cut Twin Synonyms",
+            "detail": "Eliminate interchangeable pairs like Moreover/Furthermore."
+          },
+          {
+            "id": "n4",
+            "label": "4. Verify Note Facts",
+            "detail": "Check every date, name, and comparison in winner."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "next step",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "verify rule",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "lock final answer",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node PSAT/NMSQT workflow diagram for Domain 4 (R&W): Expression of Ideas: 1. Read Goal First, 2. Transition Family, 3. Cut Twin Synonyms, 4. Verify Note Facts.",
+        "longDescription": "Domain 4 Workflow: Transitions & Goal-First Rhetorical Synthesis: 1. Read Goal First — Underline exact synthesis task before reading bullets. 2. Transition Family — Classify addition, contrast, cause, or specification. 3. Cut Twin Synonyms — Eliminate interchangeable pairs like Moreover/Furthermore. 4. Verify Note Facts — Check every date, name, and comparison in winner.",
+        "textEquivalent": [
+          "1. Read Goal First: Underline exact synthesis task before reading bullets.",
+          "2. Transition Family: Classify addition, contrast, cause, or specification.",
+          "3. Cut Twin Synonyms: Eliminate interchangeable pairs like Moreover/Furthermore.",
+          "4. Verify Note Facts: Check every date, name, and comparison in winner.",
+          "1. Read Goal First -> 2. Transition Family: next step",
+          "2. Transition Family -> 3. Cut Twin Synonyms: verify rule",
+          "3. Cut Twin Synonyms -> 4. Verify Note Facts: lock final answer"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "psat-diag-d5-alg",
@@ -4808,7 +5076,74 @@
         "https://satsuite.collegeboard.org/psat-nmsqt/whats-on-the-test",
         "https://satsuite.collegeboard.org/psat-nmsqt/scores/understanding-scores",
         "https://openstax.org/details/books/college-algebra-2e"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Unit-Label m & b",
+            "detail": "Slope = y per +1 x; intercept = starting value at x = 0."
+          },
+          {
+            "id": "n2",
+            "label": "2. Combo Shortcut",
+            "detail": "Add or subtract equations directly for target ax + by."
+          },
+          {
+            "id": "n3",
+            "label": "3. Ratio Check",
+            "detail": "Compare a/d, b/e, c/f for 1, 0, or infinite solutions."
+          },
+          {
+            "id": "n4",
+            "label": "4. Separate Constraints",
+            "detail": "Keep count inequalities distinct from cost inequalities."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "next step",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "verify rule",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "lock final answer",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node PSAT/NMSQT workflow diagram for Domain 5 (Math): Algebra: 1. Unit-Label m & b, 2. Combo Shortcut, 3. Ratio Check, 4. Separate Constraints.",
+        "longDescription": "Domain 5 Workflow: Linear Models, Systems & Inequalities: 1. Unit-Label m & b — Slope = y per +1 x; intercept = starting value at x = 0. 2. Combo Shortcut — Add or subtract equations directly for target ax + by. 3. Ratio Check — Compare a/d, b/e, c/f for 1, 0, or infinite solutions. 4. Separate Constraints — Keep count inequalities distinct from cost inequalities.",
+        "textEquivalent": [
+          "1. Unit-Label m & b: Slope = y per +1 x; intercept = starting value at x = 0.",
+          "2. Combo Shortcut: Add or subtract equations directly for target ax + by.",
+          "3. Ratio Check: Compare a/d, b/e, c/f for 1, 0, or infinite solutions.",
+          "4. Separate Constraints: Keep count inequalities distinct from cost inequalities.",
+          "1. Unit-Label m & b -> 2. Combo Shortcut: next step",
+          "2. Combo Shortcut -> 3. Ratio Check: verify rule",
+          "3. Ratio Check -> 4. Separate Constraints: lock final answer"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "psat-diag-d6-adv",
@@ -4865,7 +5200,74 @@
         "https://satsuite.collegeboard.org/psat-nmsqt/whats-on-the-test",
         "https://satsuite.collegeboard.org/psat-nmsqt/scores/understanding-scores",
         "https://openstax.org/details/books/college-algebra-2e"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Pick Target Form",
+            "detail": "Vertex -> min/max; factored -> zeros; standard -> y-int."
+          },
+          {
+            "id": "n2",
+            "label": "2. Discriminant & Check",
+            "detail": "Use b^2 - 4ac for roots; reject extraneous radical roots."
+          },
+          {
+            "id": "n3",
+            "label": "3. Decay Rate 1 - b",
+            "detail": "0.85 retention means 15% decrease, never 85% loss."
+          },
+          {
+            "id": "n4",
+            "label": "4. Period Exponent t/k",
+            "detail": "Test t = 0 and t = k to verify growth period."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "next step",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "verify rule",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "lock final answer",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node PSAT/NMSQT workflow diagram for Domain 6 (Math): Advanced Math: 1. Pick Target Form, 2. Discriminant & Check, 3. Decay Rate 1 - b, 4. Period Exponent t/k.",
+        "longDescription": "Domain 6 Workflow: Quadratic Forms & Exponential Models: 1. Pick Target Form — Vertex -> min/max; factored -> zeros; standard -> y-int. 2. Discriminant & Check — Use b^2 - 4ac for roots; reject extraneous radical roots. 3. Decay Rate 1 - b — 0.85 retention means 15% decrease, never 85% loss. 4. Period Exponent t/k — Test t = 0 and t = k to verify growth period.",
+        "textEquivalent": [
+          "1. Pick Target Form: Vertex -> min/max; factored -> zeros; standard -> y-int.",
+          "2. Discriminant & Check: Use b^2 - 4ac for roots; reject extraneous radical roots.",
+          "3. Decay Rate 1 - b: 0.85 retention means 15% decrease, never 85% loss.",
+          "4. Period Exponent t/k: Test t = 0 and t = k to verify growth period.",
+          "1. Pick Target Form -> 2. Discriminant & Check: next step",
+          "2. Discriminant & Check -> 3. Decay Rate 1 - b: verify rule",
+          "3. Decay Rate 1 - b -> 4. Period Exponent t/k: lock final answer"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "psat-diag-d7-data",
@@ -4922,7 +5324,74 @@
         "https://satsuite.collegeboard.org/psat-nmsqt/whats-on-the-test",
         "https://satsuite.collegeboard.org/psat-nmsqt/scores/understanding-scores",
         "https://openstax.org/details/books/college-algebra-2e"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Cancel Units",
+            "detail": "Square linear factor for area; cube for 3D volume."
+          },
+          {
+            "id": "n2",
+            "label": "2. Reverse Percent",
+            "detail": "Divide final price by (1 +/- p) to recover original."
+          },
+          {
+            "id": "n3",
+            "label": "3. Spread vs. Mean",
+            "detail": "SD measures clustering around center, not mean height."
+          },
+          {
+            "id": "n4",
+            "label": "4. Survey Scope & MOE",
+            "detail": "Random sample -> sampled group only; 4x n halves MOE."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "next step",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "verify rule",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "lock final answer",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node PSAT/NMSQT workflow diagram for Domain 7 (Math): Problem-Solving and Data Analysis: 1. Cancel Units, 2. Reverse Percent, 3. Spread vs. Mean, 4. Survey Scope & MOE.",
+        "longDescription": "Domain 7 Workflow: Multipliers, Spread & Survey Inference: 1. Cancel Units — Square linear factor for area; cube for 3D volume. 2. Reverse Percent — Divide final price by (1 +/- p) to recover original. 3. Spread vs. Mean — SD measures clustering around center, not mean height. 4. Survey Scope & MOE — Random sample -> sampled group only; 4x n halves MOE.",
+        "textEquivalent": [
+          "1. Cancel Units: Square linear factor for area; cube for 3D volume.",
+          "2. Reverse Percent: Divide final price by (1 +/- p) to recover original.",
+          "3. Spread vs. Mean: SD measures clustering around center, not mean height.",
+          "4. Survey Scope & MOE: Random sample -> sampled group only; 4x n halves MOE.",
+          "1. Cancel Units -> 2. Reverse Percent: next step",
+          "2. Reverse Percent -> 3. Spread vs. Mean: verify rule",
+          "3. Spread vs. Mean -> 4. Survey Scope & MOE: lock final answer"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     },
     {
       "id": "psat-diag-d8-geo",
@@ -4979,7 +5448,74 @@
         "https://satsuite.collegeboard.org/psat-nmsqt/whats-on-the-test",
         "https://satsuite.collegeboard.org/psat-nmsqt/scores/understanding-scores",
         "https://openstax.org/details/books/college-algebra-2e"
-      ]
+      ],
+      "spec": {
+        "format": "alloflow-diagram-v1",
+        "layout": "concept-flow",
+        "derivedFrom": "top-level-nodes-edges",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "1. Angle & AA Match",
+            "detail": "Similar triangles preserve angles; scale sides k, area k^2."
+          },
+          {
+            "id": "n2",
+            "label": "2. 3D Volume Ratio",
+            "detail": "Cone = (1/3) cylinder; similar solids scale by k^3."
+          },
+          {
+            "id": "n3",
+            "label": "3. Co-Function Shortcut",
+            "detail": "Complementary A + B = 90 deg gives sin(A) = cos(B)."
+          },
+          {
+            "id": "n4",
+            "label": "4. Complete Circle Square",
+            "detail": "Add (D/2)^2 + (E/2)^2 to both sides; r = sqrt(RHS)."
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2",
+            "label": "next step",
+            "id": "e1"
+          },
+          {
+            "from": "n2",
+            "to": "n3",
+            "label": "verify rule",
+            "id": "e2"
+          },
+          {
+            "from": "n3",
+            "to": "n4",
+            "label": "lock final answer",
+            "id": "e3"
+          }
+        ]
+      },
+      "accessibility": {
+        "readingOrder": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "shortAlt": "Four-node PSAT/NMSQT workflow diagram for Domain 8 (Math): Geometry and Trigonometry: 1. Angle & AA Match, 2. 3D Volume Ratio, 3. Co-Function Shortcut, 4. Complete Circle Square.",
+        "longDescription": "Domain 8 Workflow: Similarity, Co-Functions & Circles: 1. Angle & AA Match — Similar triangles preserve angles; scale sides k, area k^2. 2. 3D Volume Ratio — Cone = (1/3) cylinder; similar solids scale by k^3. 3. Co-Function Shortcut — Complementary A + B = 90 deg gives sin(A) = cos(B). 4. Complete Circle Square — Add (D/2)^2 + (E/2)^2 to both sides; r = sqrt(RHS).",
+        "textEquivalent": [
+          "1. Angle & AA Match: Similar triangles preserve angles; scale sides k, area k^2.",
+          "2. 3D Volume Ratio: Cone = (1/3) cylinder; similar solids scale by k^3.",
+          "3. Co-Function Shortcut: Complementary A + B = 90 deg gives sin(A) = cos(B).",
+          "4. Complete Circle Square: Add (D/2)^2 + (E/2)^2 to both sides; r = sqrt(RHS).",
+          "1. Angle & AA Match -> 2. 3D Volume Ratio: next step",
+          "2. 3D Volume Ratio -> 3. Co-Function Shortcut: verify rule",
+          "3. Co-Function Shortcut -> 4. Complete Circle Square: lock final answer"
+        ],
+        "normalizedBy": "apply_learning_library_format_normalization"
+      }
     }
   ],
   "diagramPlacements": [
@@ -5209,7 +5745,28 @@
         "https://satsuite.collegeboard.org/psat-nmsqt",
         "https://satsuite.collegeboard.org/psat-nmsqt/whats-on-the-test",
         "https://openstax.org/details/books/writing-guide"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "restatement clue"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "psat-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "psat-ch-01",
+            "chapterTitle": "Domain 1 (R&W): Craft and Structure",
+            "domainId": "psat-rw-craft-structure",
+            "sectionId": "psat-ch-01-sec-01",
+            "sectionHeading": "Words in Context and Precision in Short Academic Passages",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "psat-gloss-02",
@@ -5293,7 +5850,28 @@
         "https://satsuite.collegeboard.org/psat-nmsqt",
         "https://satsuite.collegeboard.org/psat-nmsqt/whats-on-the-test",
         "https://openstax.org/details/books/writing-guide"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "finite main verb"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "psat-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "psat-ch-03",
+            "chapterTitle": "Domain 3 (R&W): Standard English Conventions",
+            "domainId": "psat-rw-standard-conventions",
+            "sectionId": "psat-ch-03-sec-02",
+            "sectionHeading": "Verb Forms, Subject-Verb Agreement, Pronouns, and Modifiers",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "psat-gloss-09",
@@ -5317,7 +5895,28 @@
         "https://satsuite.collegeboard.org/psat-nmsqt",
         "https://satsuite.collegeboard.org/psat-nmsqt/whats-on-the-test",
         "https://openstax.org/details/books/writing-guide"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "nonessential interrupter"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "psat-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "psat-ch-03",
+            "chapterTitle": "Domain 3 (R&W): Standard English Conventions",
+            "domainId": "psat-rw-standard-conventions",
+            "sectionId": "psat-ch-03-sec-01",
+            "sectionHeading": "Clause Boundaries, Semicolons, Colons, and Nonessential Elements",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "psat-gloss-11",
@@ -5444,7 +6043,30 @@
         "https://satsuite.collegeboard.org/psat-nmsqt/whats-on-the-test",
         "https://satsuite.collegeboard.org/psat-nmsqt/scores/understanding-scores",
         "https://openstax.org/details/books/college-algebra-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "period exponent (t / k)",
+          "period exponent",
+          "t / k"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "psat-ch-06"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "psat-ch-06",
+            "chapterTitle": "Domain 6 (Math): Advanced Math",
+            "domainId": "psat-math-advanced",
+            "sectionId": "psat-ch-06-sec-02",
+            "sectionHeading": "Exponential Growth/Decay Models, Fractional Exponents, and Graph Shifts",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "psat-gloss-21",
@@ -5483,7 +6105,28 @@
         "https://satsuite.collegeboard.org/psat-nmsqt/whats-on-the-test",
         "https://satsuite.collegeboard.org/psat-nmsqt/scores/understanding-scores",
         "https://openstax.org/details/books/college-algebra-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "squared unit conversion"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "psat-ch-07"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "psat-ch-07",
+            "chapterTitle": "Domain 7 (Math): Problem-Solving and Data Analysis",
+            "domainId": "psat-math-problem-data",
+            "sectionId": "psat-ch-07-sec-01",
+            "sectionHeading": "Ratios, Rates, Multi-Step Unit Conversions, and Percent Modeling",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "id": "psat-gloss-24",
@@ -5509,7 +6152,28 @@
         "https://satsuite.collegeboard.org/psat-nmsqt/whats-on-the-test",
         "https://satsuite.collegeboard.org/psat-nmsqt/scores/understanding-scores",
         "https://openstax.org/details/books/college-algebra-2e"
-      ]
+      ],
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "complementary co-function"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "psat-ch-08"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "psat-ch-08",
+            "chapterTitle": "Domain 8 (Math): Geometry and Trigonometry",
+            "domainId": "psat-math-geometry-trig",
+            "sectionId": "psat-ch-08-sec-02",
+            "sectionHeading": "Right-Triangle Trigonometry, Co-Functions, Radians, and Circle Equations",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "id": "psat-gloss-26",

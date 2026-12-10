@@ -206,9 +206,15 @@ if(!fs.existsSync(specialEducationIntellectualDisabilities5322SourcePath))throw 
 if(!fs.existsSync(plt595623SourcePath))throw Error('PLT Grades 5–9 5623 source missing');
 if(!fs.existsSync(plt7125624SourcePath))throw Error('PLT Grades 7–12 5624 source missing');
 if(!fs.existsSync(schoolLibrarian5312SourcePath))throw Error('School Librarian 5312 source missing');
-const skipPackRebuild=process.argv.includes('--skip-pack-rebuild');
-const skipEpppPreviewRebuild=process.argv.includes('--skip-eppp-preview-rebuild');
-const skipReviewRefresh=process.argv.includes('--skip-review-refresh');
+// --check is read-only: run no generator, stamp or manifest step, build the module in memory and
+// compare it with both shipped copies (exit 1 if stale). Unknown flags are refused, never ignored.
+const knownReleaseFlags=new Set(['--skip-pack-rebuild','--skip-eppp-preview-rebuild','--skip-review-refresh','--check']);
+const unknownReleaseFlags=process.argv.slice(2).filter(arg=>!knownReleaseFlags.has(arg));
+if(unknownReleaseFlags.length){console.error('[test-prep hub] Unknown argument: '+unknownReleaseFlags.join(' ')+'. Nothing was run.');process.exit(2);}
+const checkOnly=process.argv.includes('--check');
+const skipPackRebuild=checkOnly||process.argv.includes('--skip-pack-rebuild');
+const skipEpppPreviewRebuild=checkOnly||process.argv.includes('--skip-eppp-preview-rebuild');
+const skipReviewRefresh=checkOnly||process.argv.includes('--skip-review-refresh');
 if(skipPackRebuild){
   const packs=fs.readdirSync(path.join(root,'test_prep')).filter(name=>name.endsWith('_pack.json')&&!name.startsWith('eppp'));
   if(packs.length!==22)throw Error('Current-snapshot build requires 22 non-EPPP packs');
@@ -320,8 +326,10 @@ execFileSync(process.execPath,[verifyTestPrepAssistantReviewPath],{cwd:root,stdi
 // fetch runs strict bound-identity validation whenever the manifest entry
 // carries a sha256, and only the AP-pilot generator emits the full
 // packId/version/visibility trio itself (2026-07-31).
+if(!checkOnly){
 execFileSync(process.execPath,[stampLearningLibraryIdentityPath],{cwd:root,stdio:'inherit'});
 execFileSync(process.execPath,[buildTestPrepPackManifestPath,...(skipPackRebuild?['--manifest-only']:[])],{cwd:root,stdio:'inherit'});
+}
 
 const originalSource = fs.readFileSync(sourcePath, 'utf8');
 if (originalSource.includes('EPPP_PART_ONE_SCAFFOLD') || originalSource.includes('EPPP_NATIVE_ITEMS')) throw new Error('Test Prep Hub source must not embed the lazy EPPP Part 1 bank.');
@@ -649,6 +657,12 @@ ${prelude}${compiled}
 })();
 `;
 
+if(checkOnly){
+  const stale=[outputPath,deployOutputPath].filter(file=>{try{return fs.readFileSync(file,'utf8')!==output;}catch(_){return true;}});
+  if(stale.length){console.error('[test-prep hub] STALE (rebuild with node _build_test_prep_hub_module.js --compile-only): '+stale.map(file=>path.relative(root,file).replace(/\\/g,'/')).join(', '));process.exit(1);}
+  console.log('[test-prep hub] up to date: test_prep_hub_module.js and its public copy match the source and the banks on disk.');
+  process.exit(0);
+}
 writeGeneratedFile(outputPath, output);
 fs.mkdirSync(path.dirname(deployOutputPath), { recursive: true });
 writeGeneratedFile(deployOutputPath, output);

@@ -55,3 +55,20 @@ After an import, run:
 1. `node reading_library/assign_levels.js` (measures English reading levels)
 2. `node reading_library/mirror_books.js --fetch` (rebuilds both indexes)
 3. copy the indexes and changed book files to `desktop/web-app/public/reading_library/`
+
+## Audiobook cards (2026-12-08)
+
+Some Gutenberg catalog cards pointed at LibriVox audiobooks, whose Gutenberg
+folders hold only audio files, so `--from-cards` cannot import them. Where
+Project Gutenberg has a text edition of the same work (found in the mirror's
+`cache/epub/feeds/pg_catalog.csv.gz`), the text edition was imported and the
+audio card retired in `OBSOLETE_GUTENBERG_CARD_IDS`: 26272 to 9845 (The Spy),
+28945 to 1947 (Scaramouche), 20048 to 6413 (From October to Brest-Litovsk),
+22450 to 3390 (My Mark Twain), 20277 to 1468 and 26576 to 2439 (Macaulay's
+History of England, volumes 1 and 2). Two stay cards: On the Duties of the
+Clergy (22789) has no English text edition, and Picturesque Germany (23446)
+is a picture book with almost no text.
+
+Two more audio cards were retired the same day because the library already
+had the full text: Walden (26289; full text 205) and War and Peace, Book 01
+(28920; full text 2600). Their cards, catalog items, and files were removed.

@@ -66,5 +66,6 @@ describe('Triceratops solid caudal collar',()=>{
  // All legacy frill positions and UVs are guarded by dinolab_3d_frill_refinement.
  // Keep the original independent plate buffer reference unchanged.
  it('keeps absent and false solid-collar inputs identical at the refined resolution',()=>{const g=dinoFrillGeometry(THREE,3*.20,.8*.86,8*.010),off=dinoFrillGeometry(THREE,3*.20,.8*.86,8*.010,false);expect(g.attributes.position.count).toBe(2178);expect(bufferHash(off)).toBe(bufferHash(g));g.dispose();off.dispose();});
- it('retains the representative Stegosaurus plate buffers',()=>{const g=dinoPlateGeometry(THREE,.7,1.2,.07);expect(bufferHash(g)).toBe('f44d719978d6da1b211e3088cd6d3417c6bd4a582c41f76c33c9a616278d8033');g.dispose();});
+ // 7d9bda5674 refined the plate outline to 128 samples (DINO_DISPLAY_SHELL block unchanged since); pin its buffers.
+ it('retains the representative Stegosaurus plate buffers',()=>{const g=dinoPlateGeometry(THREE,.7,1.2,.07);expect(g.attributes.position.count).toBe(2178);expect(bufferHash(g)).toBe('0f5e3e0b18b36447536b0ed90a2ce2181b7a157f51bec52e508bb17910e83c72');g.dispose();});
 });

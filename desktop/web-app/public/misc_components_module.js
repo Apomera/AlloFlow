@@ -2380,7 +2380,9 @@ const DictationButton = ({ onTranscript, language, disabled = false, label, stop
         const code = event && event.error;
         setListening(false);
         recognitionRef.current = null;
-        if (code === "not-allowed" || code === "service-not-allowed") {
+        if (event && event.alloMicLeftOff) {
+          setStatusNote(event.message);
+        } else if (code === "not-allowed" || code === "service-not-allowed") {
           setStatusNote(tr("common.dictation_mic_blocked", "Microphone permission is blocked."));
         } else if (code !== "aborted" && code !== "no-speech") {
           setStatusNote(tr("common.dictation_error", "Could not hear speech. Please try again."));

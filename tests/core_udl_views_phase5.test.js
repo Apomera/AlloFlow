@@ -307,7 +307,8 @@ describe('Phase 5 Wave 2: QuizView prompt fencing, duplicate title fix & explain
     expect(bulkBtn).not.toBeNull();
     const bulkBtnLine = src.split(/\r?\n/).find((l) => l.includes('quiz_bulk_improve_btn'));
     expect((bulkBtnLine.match(/\btitle=/g) || [])).toHaveLength(1);
-    expect(src).toContain('<input aria-label="Concept to explain" type="text" value={explainerInput}');
+    // 0a7ad5f051 routed the label through the graded copy helper.
+    expect(src).toContain('<input aria-label={_quizGradedCopy("quiz.ui.concept_to_explain", "Concept to explain")} type="text" value={explainerInput} {..._quizCompositionEvents}');
   });
 
   it('guards explainer Enter while composing IME and fences breakout tags in <UNTRUSTED_TOPIC>', async () => {

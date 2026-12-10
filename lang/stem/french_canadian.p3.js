@@ -11749,7 +11749,6 @@
       "ships_sunk": "Navires coulés",
       "naval_coordinates_work_the_same_way_as": "Les coordonnées navales fonctionnent comme les coordonnées mathématiques. Lettre + nombre = un point sur la grille.",
       "portland_me": "Portland, ME",
-      "aaron_is_here": "Aaron est ici !",
       "new_york_ny": "New York, NY",
       "london_uk": "Londres, R-U",
       "cairo_egypt": "Le Caire, Égypte",

@@ -122,7 +122,7 @@
   },
   "snapshot": {
     "algorithm": "sha256",
-    "sha256": "812123d825190ef675dbfc30c8e2aeca4b7f5ae4195cda7efcffd14a13f5b44b",
+    "sha256": "68598118c88c67ec366bccaeca0385a7240c5e6c33157050f7fc52a8ad7845a1",
     "dependencyCount": 125,
     "dependencies": [
       {
@@ -235,11 +235,11 @@
       },
       {
         "path": "dev-tools/authored/school_counselor_5422_batch3.json",
-        "sha256": "57e9899513906a45ae868a74ee99bd5dc13e7cf0b61708d725f944768fb8e5ef"
+        "sha256": "4d091f53fedb8aab2e294d3c715e406dc318da6ddf8f0b2b5fbaaa11c1c29812"
       },
       {
         "path": "dev-tools/authored/school_counselor_5422_batch3.review.json",
-        "sha256": "df3644411431d724a9e98e08418713a3f84fa362dcba41e4a3be40b51a8f00bd"
+        "sha256": "613a44d86a1ce22b4e11e0ef799e2afaa6734bbcd74dc14af5985d6412958244"
       },
       {
         "path": "dev-tools/authored/school_librarian_5312_batch3.json",
@@ -275,7 +275,7 @@
       },
       {
         "path": "test_prep/audiology_5343_pack.json",
-        "sha256": "f5210b64c8074ef8fb1548f4c5c6c2a274a64d070013b83bc56ebc742518292d"
+        "sha256": "4941bfef8074b921f2136edde573eaed0fa658be3c9833c07fb6cde941b0015e"
       },
       {
         "path": "test_prep/early_childhood_5025_learning_library_qa.json",
@@ -291,7 +291,7 @@
       },
       {
         "path": "test_prep/early_childhood_5025_pack.json",
-        "sha256": "fc0541dcef232f1b20522e58833fe17f57f65432ae703637d97f237f51e7bba3"
+        "sha256": "3b483c3d59583f79dc94010fa40a0bf19f3584ca183bd4225f61ede3decb3460"
       },
       {
         "path": "test_prep/educational_leadership_5412_learning_library_qa.json",
@@ -307,7 +307,7 @@
       },
       {
         "path": "test_prep/educational_leadership_5412_pack.json",
-        "sha256": "a7f3f7009609ad14e013a576f1e13141f2c41b4d4aaf4c2553f3dc284c5bac68"
+        "sha256": "a10aeafe61e3f261f42b9ce159a565d052f9339e152e37beb4c6beb99430c09a"
       },
       {
         "path": "test_prep/eppp_learning_library.json",
@@ -327,11 +327,11 @@
       },
       {
         "path": "test_prep/esol_5362_native_qa.json",
-        "sha256": "cd13657317a7a54e851907121cd614d843ec1ea73c3a4edd92b069fa899230e5"
+        "sha256": "f87507d4f93eac60af4f2df74463c9e2e51de3a82a4892b348568a26bb4a7781"
       },
       {
         "path": "test_prep/esol_5362_pack.json",
-        "sha256": "47c69603cb71f1e968c08b6a12b2a43a0a3d3bf994fd4e64babcbca751eb1f98"
+        "sha256": "194fec95ccf2acce1c25f6f392539558e52a01d440533bd6e1a0ec0e7cf1511a"
       },
       {
         "path": "test_prep/parapro_learning_library_qa.json",
@@ -347,7 +347,7 @@
       },
       {
         "path": "test_prep/parapro_pack.json",
-        "sha256": "bb97db7e2b5bef0ec9a9d9215e13422d45f528837ef57659b85600ee9d2abdcc"
+        "sha256": "a7a50760ca654c5bb52d7b9fb39ee323bc7918c346975aab419bddc3f9fafc67"
       },
       {
         "path": "test_prep/plt_5_9_5623_learning_library_qa.json",
@@ -359,11 +359,11 @@
       },
       {
         "path": "test_prep/plt_5_9_5623_native_qa.json",
-        "sha256": "88043fb2dc3132aab9e6e7b44153fb2747b20a2f36a6a11394166f83711f05ae"
+        "sha256": "ede69f93d4a4f5baad116b16cd64444d1b699af18267d771c0d6ca81b0f6e811"
       },
       {
         "path": "test_prep/plt_5_9_5623_pack.json",
-        "sha256": "a48d8658549ddd4b0dff2cad8202c21733f348976ca33d9f0d4c9af202a0ae26"
+        "sha256": "a0807df280a0e3f6ef7c1ccac6ba090d49fb1ac235c5fc6eaea88e4ba7e79adf"
       },
       {
         "path": "test_prep/plt_7_12_5624_learning_library_qa.json",
@@ -375,11 +375,11 @@
       },
       {
         "path": "test_prep/plt_7_12_5624_native_qa.json",
-        "sha256": "c3e4e3945c8de31a6b198dcf1c6e0c147d7884c8e09629f5f6b4603421135ddb"
+        "sha256": "1a5cf1fbe2a9796b0a69dd8852c85f815e7cd4e0ec82777ad1a87ea7bb567a90"
       },
       {
         "path": "test_prep/plt_7_12_5624_pack.json",
-        "sha256": "85ffd25d89126a4d12d387337aebc2e090ef840b747312899703426e4e634458"
+        "sha256": "b41b809d447e3a443d250f0184b98993f62834a1adf1497fa8b648e85d8f923c"
       },
       {
         "path": "test_prep/plt_early_childhood_5621_learning_library_qa.json",
@@ -391,11 +391,11 @@
       },
       {
         "path": "test_prep/plt_early_childhood_5621_native_qa.json",
-        "sha256": "fbe8564e67fe5dd194b22058acfae1cae4d2cf4c54d3b78cfa0c6f2fd79b6850"
+        "sha256": "a26d35c1df876c1f81a834f8caaffbbb16d31fda8bb7c964b17f9491e22d4619"
       },
       {
         "path": "test_prep/plt_early_childhood_5621_pack.json",
-        "sha256": "60212ddba4e10b894db3b2b64e5140f43bc4225b1608b73d47b3263e30d77dfa"
+        "sha256": "6bd011aa0e6112e2ec65ce6bd5dcbf5a1bf587461bd6b8ce5d5df8a0e3f1cc42"
       },
       {
         "path": "test_prep/plt_k6_5622_learning_library_qa.json",
@@ -407,11 +407,11 @@
       },
       {
         "path": "test_prep/plt_k6_5622_native_qa.json",
-        "sha256": "9a8cd1e047deada7eb6692c7fce57b28f4d0c2b56db81017e8811950b42656a2"
+        "sha256": "511226292cfc1bfc5ec1186137a473cbbe28e8a7acd26ea821f6b49a59ed19a9"
       },
       {
         "path": "test_prep/plt_k6_5622_pack.json",
-        "sha256": "9a1d7e0ac36d0564f4d1c2927e961f3d5dfbe7eb544fbd7ce6a460f40a9f783a"
+        "sha256": "2f576925d9683605e3e76dfee1da640c7fca6ad6cda12e11bb5fc87f55d60a61"
       },
       {
         "path": "test_prep/praxis_core_5752_learning_library_qa.json",
@@ -423,11 +423,11 @@
       },
       {
         "path": "test_prep/praxis_core_5752_native_qa.json",
-        "sha256": "b9caaf733ca83d4ce363d49db866267956ab9c691ced0163b314dfc01c199669"
+        "sha256": "d53504d3341ea7457b1c4d452ac436f8451e4632947142bf81bb0f70743e720d"
       },
       {
         "path": "test_prep/praxis_core_5752_pack.json",
-        "sha256": "2dcbacfdb7394cff9e2ab0e7c560805c8154b237c0a2f129e4628e153a8858d0"
+        "sha256": "bd064e09e3e90a02f430057beac2e8e1ac54d5acf81723d7a1b912adb6b1958e"
       },
       {
         "path": "test_prep/reading_specialist_5302_learning_library_qa.json",
@@ -439,15 +439,15 @@
       },
       {
         "path": "test_prep/reading_specialist_5302_native_qa.json",
-        "sha256": "8da961c838a35eebf02fe2f677b4a78027ff2faf8c2e1e426c071f96c932fa15"
+        "sha256": "acef3991c20bf5af9ce96bbba5525f29e241dc1bcb5f0b792c3133b290514784"
       },
       {
         "path": "test_prep/reading_specialist_5302_pack.json",
-        "sha256": "9b5906756c2cb1efe038e02245d542e11493a7b9df6c7dae70c8d5ad84386b94"
+        "sha256": "74cd496ffaa76358b13e60e40a9c5358f72727f9370202e4deba85ce8fa0f36c"
       },
       {
         "path": "test_prep/reference_catalog.json",
-        "sha256": "e928456836735fb10e109c955646280870f606c88c41672df6be7cd4a4de39d4"
+        "sha256": "1dd8441cbc4aa74a5313f9d4f0cdb3d93078bc93a88cf5a785d9f7d6b27e3068"
       },
       {
         "path": "test_prep/school_counselor_5422_learning_library_qa.json",
@@ -459,11 +459,11 @@
       },
       {
         "path": "test_prep/school_counselor_5422_native_qa.json",
-        "sha256": "fea5808127c1135613db1d956d4fdb4cd54929f27a0f79d51dcf492d221a302d"
+        "sha256": "e429c361d9358a1fea353e272d56b2052e810e8b55ae4ac93b0c9fe825d0bb3d"
       },
       {
         "path": "test_prep/school_counselor_5422_pack.json",
-        "sha256": "307d43551f18e93e4e874580f0d99462a8f48d61e9c5c96e86d304c9f02ab540"
+        "sha256": "53149ce18248d213afd8367966300ededcab12a4d671c9b57cdcc577e73a5685"
       },
       {
         "path": "test_prep/school_librarian_5312_learning_library_qa.json",
@@ -479,7 +479,7 @@
       },
       {
         "path": "test_prep/school_librarian_5312_pack.json",
-        "sha256": "d6f0a85560af45d0fb783bbf16a751ad78dc88e7953269ae4fff9031e116e6b9"
+        "sha256": "ab5de4130a2d83a8d10a9b9dcea22930910cbe5aa88e62de74405a6133aa26e9"
       },
       {
         "path": "test_prep/school_psychologist_5403_learning_library_qa.json",
@@ -491,11 +491,11 @@
       },
       {
         "path": "test_prep/school_psychologist_5403_native_qa.json",
-        "sha256": "6a266aca2f027d58d79969e99b9b2780c8995ed98ca71d4db4b02c7c5b52578d"
+        "sha256": "fc11f71f1fd8de380bb0a930b13d05492b6f0f37f88f1dccccc45daee9c6c8a0"
       },
       {
         "path": "test_prep/school_psychologist_5403_pack.json",
-        "sha256": "9920910a3d23b4cca6d58650b00e8a63a9ea57508d0950dee7cf15149b92bb7d"
+        "sha256": "c4cca299a7743dfae6b0017f4bd0bd38c20348fce6fcebbfc4952c6f9ad6b47f"
       },
       {
         "path": "test_prep/special_education_5355_learning_library_qa.json",
@@ -507,11 +507,11 @@
       },
       {
         "path": "test_prep/special_education_5355_native_qa.json",
-        "sha256": "847404ee011b00c061fb7fb2569b3875435ba95c008b588450d77b3e6e036683"
+        "sha256": "8d052a9dee017dc440961364a6df53eb7f9a25639f10af606b436a0e46d6e537"
       },
       {
         "path": "test_prep/special_education_5355_pack.json",
-        "sha256": "ea68a9f27f17eca27af42d8c463b02942f50717048fcd04a22036f3aa8dc6369"
+        "sha256": "275f3498fcf0c3df79e74a6a4c3131e498a9e3cbca9a948bf40ab866c0f2d3bb"
       },
       {
         "path": "test_prep/special_education_behavior_emotional_5372_learning_library_qa.json",
@@ -523,11 +523,11 @@
       },
       {
         "path": "test_prep/special_education_behavior_emotional_5372_native_qa.json",
-        "sha256": "022d771078f99d3a3cf5e2e6a607625cf1203229b217a120fde62cbc38d4dcc6"
+        "sha256": "b9643118d6a4e5eb5bd8ce7911dc82cef8d4a67aa7c3aad4baf342f541f53ee7"
       },
       {
         "path": "test_prep/special_education_behavior_emotional_5372_pack.json",
-        "sha256": "78711fcd0ad65e5710a9f463accff281b8e339455254adf7ea9304767b6c8fcb"
+        "sha256": "a37e1b1b710e7ead338d59379001e1f2405da53cb76ac8ce3fb25c7159f99630"
       },
       {
         "path": "test_prep/special_education_early_childhood_5692_learning_library_qa.json",
@@ -539,11 +539,11 @@
       },
       {
         "path": "test_prep/special_education_early_childhood_5692_native_qa.json",
-        "sha256": "4ebf7f6ddcc89f512e4bf0331eb7e3e1de907c9d988c126cf401e9699130cb32"
+        "sha256": "dca9ce7108fa5523abd1574580bff3aac6afb9bc7c336624b43271a9b01ee1f7"
       },
       {
         "path": "test_prep/special_education_early_childhood_5692_pack.json",
-        "sha256": "1a942d20a2cc840a43c5bd7f94c806d5a819e2bffc6a48fe4ea44351afb15265"
+        "sha256": "8a967475ec4a1adbfd59443e7cb32b8a258235b8f04cb60ce10d3476b1a21878"
       },
       {
         "path": "test_prep/special_education_intellectual_disabilities_5322_learning_library_qa.json",
@@ -555,11 +555,11 @@
       },
       {
         "path": "test_prep/special_education_intellectual_disabilities_5322_native_qa.json",
-        "sha256": "4450e370aad4b3c1bbae98badcbfdbd9db7339e90381d66eb69a00e943277458"
+        "sha256": "7776343d287e69e7964b6012163369c923b4a6a5c3471f5b70c842f8fe8d7d3b"
       },
       {
         "path": "test_prep/special_education_intellectual_disabilities_5322_pack.json",
-        "sha256": "66cd6a11ff7b35f6e594c7dd7306ca0b1d9b5d49d5aeee6a0e85de8d222b6b42"
+        "sha256": "e728b123bcbba3f2034c262f03cd841da22f8a997e27228f1dc86dcb76a0ec0d"
       },
       {
         "path": "test_prep/special_education_learning_disabilities_5383_learning_library_qa.json",
@@ -571,11 +571,11 @@
       },
       {
         "path": "test_prep/special_education_learning_disabilities_5383_native_qa.json",
-        "sha256": "f82d010b8c1cad953f9435451530c56bc8c54173bf6ff1bd4b128e31036c6692"
+        "sha256": "42b498a5dc0972c2a8393537768355dcdf39f86a7c5a5953c28af11b8aa21b77"
       },
       {
         "path": "test_prep/special_education_learning_disabilities_5383_pack.json",
-        "sha256": "58d7df0981ca37a1b1f787e87a0ffcf1a9cd5646cc79affa67a4078c8408beb6"
+        "sha256": "1ba72eb71120a0357ae16196ecaad662597f7afbadae9c26edbf73a5e3815775"
       },
       {
         "path": "test_prep/special_education_severe_profound_5547_learning_library_qa.json",
@@ -587,11 +587,11 @@
       },
       {
         "path": "test_prep/special_education_severe_profound_5547_native_qa.json",
-        "sha256": "50e9d1d8635fe9861d02e5f84f989e0cf5d7fe20c2b98b71d8b582646cd98801"
+        "sha256": "eb94e7e21ede25b4db4ece71e60fe51dff7fe9673c53cf0601e0545e52f7abf1"
       },
       {
         "path": "test_prep/special_education_severe_profound_5547_pack.json",
-        "sha256": "d39ab8746feb741935a91ef57e6e52a1c387999f69fc09c48644762bd38bf705"
+        "sha256": "2700c1f7c98192f8b87b842a0c3ac208cd726a2fa0436a6c3993e89dcb0caf5b"
       },
       {
         "path": "test_prep/speech_language_pathology_5331_learning_library_qa.json",
@@ -607,7 +607,7 @@
       },
       {
         "path": "test_prep/speech_language_pathology_5331_pack.json",
-        "sha256": "e4849997eb1c07dbdf58f6a37c1c643da295ffcbd6299d65f6decf45c0f4fc21"
+        "sha256": "8eece1987a171f29e7c87eccef75258ca9ff22e8e7c0136178f88565df7aad9b"
       },
       {
         "path": "test_prep/teaching_reading_5205_learning_library_qa.json",
@@ -619,11 +619,11 @@
       },
       {
         "path": "test_prep/teaching_reading_5205_native_qa.json",
-        "sha256": "f68e45896a9844f8a0844568ec652a27a74b9bee606dbfcdfdfd64338aade8c7"
+        "sha256": "e6dd71796254218f8e8bce1713579f133b3748bd249457f22d19867d946376a9"
       },
       {
         "path": "test_prep/teaching_reading_5205_pack.json",
-        "sha256": "8be3173e20d51389fe448eb98bfa8464d29b8a96a2da2beb6e2d5835b3ae524a"
+        "sha256": "cb671e89ec4f3ab4588898a90c5631306925d532c43ae9b9c2c607e93c91a75a"
       }
     ]
   },
@@ -633,10 +633,10 @@
     "originalSourceItemsReviewed": 4400,
     "assistantAuthoredIndependentItemsReviewed": 900,
     "independentPracticeItemsReviewed": 5300,
-    "distinctIndependentContentKernels": 4426,
+    "distinctIndependentContentKernels": 4429,
     "guidedReviewActivitiesReviewed": 5700,
     "independentQuestionTarget": 11000,
-    "newIndependentItemsNeeded": 6574,
+    "newIndependentItemsNeeded": 6571,
     "librariesReviewed": 22,
     "chaptersReviewed": 264,
     "lessonsReviewed": 1056,
@@ -647,18 +647,18 @@
     "warningCounts": {
       "short-prompt": 0,
       "severe-answer-length-clue": 0,
-      "key-stem-lexical-leakage": 9,
-      "asymmetric-extreme-distractors": 1,
+      "key-stem-lexical-leakage": 0,
+      "asymmetric-extreme-distractors": 0,
       "advanced-direct-recall": 0,
-      "incorrect-option-feedback-detail": 4,
+      "incorrect-option-feedback-detail": 0,
       "incorrect-option-choice-restatement": 0,
       "incorrect-option-full-key-echo": 0,
       "source-bundle-reuse": 14,
-      "cross-pack-response-kernel-reuse": 293,
+      "cross-pack-response-kernel-reuse": 285,
       "independent-content-gap": 21,
       "eppp-feature-depth-gap": 0
     },
-    "crossPackSharedResponseKernels": 293
+    "crossPackSharedResponseKernels": 285
   },
   "independentReviewEvidence": [
     {
@@ -900,6 +900,18 @@
     }
   ],
   "hardFindings": [
+    {
+      "stem": "audiology_5343",
+      "scope": "pack-or-library",
+      "check": "native-and-library-qa",
+      "message": "native QA is not bound to the released source items and learning library."
+    },
+    {
+      "stem": "audiology_5343",
+      "scope": "pack-or-library",
+      "check": "native-and-library-qa",
+      "message": "learning-library QA is not bound to the released source items and learning library."
+    },
     {
       "stem": "audiology_5343",
       "scope": "item",
@@ -1699,6 +1711,18 @@
       "itemNumber": 300,
       "check": "review-tier-honesty",
       "message": "Independent addition lacks approved independent-practice provenance."
+    },
+    {
+      "stem": "early_childhood_5025",
+      "scope": "pack-or-library",
+      "check": "native-and-library-qa",
+      "message": "native QA is not bound to the released source items and learning library."
+    },
+    {
+      "stem": "early_childhood_5025",
+      "scope": "pack-or-library",
+      "check": "native-and-library-qa",
+      "message": "learning-library QA is not bound to the released source items and learning library."
     },
     {
       "stem": "early_childhood_5025",
@@ -2502,6 +2526,18 @@
     },
     {
       "stem": "educational_leadership_5412",
+      "scope": "pack-or-library",
+      "check": "native-and-library-qa",
+      "message": "native QA is not bound to the released source items and learning library."
+    },
+    {
+      "stem": "educational_leadership_5412",
+      "scope": "pack-or-library",
+      "check": "native-and-library-qa",
+      "message": "learning-library QA is not bound to the released source items and learning library."
+    },
+    {
+      "stem": "educational_leadership_5412",
       "scope": "item",
       "id": "lead5412-b3-001",
       "itemNumber": 201,
@@ -3299,6 +3335,30 @@
       "itemNumber": 300,
       "check": "review-tier-honesty",
       "message": "Independent addition lacks approved independent-practice provenance."
+    },
+    {
+      "stem": "esol_5362",
+      "scope": "pack-or-library",
+      "check": "native-and-library-qa",
+      "message": "native QA is not bound to the released source items and learning library."
+    },
+    {
+      "stem": "esol_5362",
+      "scope": "pack-or-library",
+      "check": "native-and-library-qa",
+      "message": "learning-library QA is not bound to the released source items and learning library."
+    },
+    {
+      "stem": "parapro",
+      "scope": "pack-or-library",
+      "check": "native-and-library-qa",
+      "message": "native QA is not bound to the released source items and learning library."
+    },
+    {
+      "stem": "parapro",
+      "scope": "pack-or-library",
+      "check": "native-and-library-qa",
+      "message": "learning-library QA is not bound to the released source items and learning library."
     },
     {
       "stem": "parapro",
@@ -5703,12 +5763,6 @@
     {
       "stem": "plt_5_9_5623",
       "scope": "pack-or-library",
-      "check": "independent-content-accounting",
-      "message": "Independent/guided kernel accounting is stale."
-    },
-    {
-      "stem": "plt_5_9_5623",
-      "scope": "pack-or-library",
       "check": "native-and-library-qa",
       "message": "native QA is not bound to the released source items and learning library."
     },
@@ -5721,12 +5775,6 @@
     {
       "stem": "plt_7_12_5624",
       "scope": "pack-or-library",
-      "check": "independent-content-accounting",
-      "message": "Independent/guided kernel accounting is stale."
-    },
-    {
-      "stem": "plt_7_12_5624",
-      "scope": "pack-or-library",
       "check": "native-and-library-qa",
       "message": "native QA is not bound to the released source items and learning library."
     },
@@ -5739,12 +5787,6 @@
     {
       "stem": "plt_early_childhood_5621",
       "scope": "pack-or-library",
-      "check": "independent-content-accounting",
-      "message": "Independent/guided kernel accounting is stale."
-    },
-    {
-      "stem": "plt_early_childhood_5621",
-      "scope": "pack-or-library",
       "check": "native-and-library-qa",
       "message": "native QA is not bound to the released source items and learning library."
     },
@@ -5753,12 +5795,6 @@
       "scope": "pack-or-library",
       "check": "native-and-library-qa",
       "message": "learning-library QA is not bound to the released source items and learning library."
-    },
-    {
-      "stem": "plt_k6_5622",
-      "scope": "pack-or-library",
-      "check": "independent-content-accounting",
-      "message": "Independent/guided kernel accounting is stale."
     },
     {
       "stem": "plt_k6_5622",
@@ -5775,17 +5811,35 @@
     {
       "stem": "praxis_core_5752",
       "scope": "pack-or-library",
-      "check": "independent-content-accounting",
-      "message": "Independent/guided kernel accounting is stale."
-    },
-    {
-      "stem": "praxis_core_5752",
-      "scope": "pack-or-library",
       "check": "native-and-library-qa",
       "message": "native QA is not bound to the released source items and learning library."
     },
     {
       "stem": "praxis_core_5752",
+      "scope": "pack-or-library",
+      "check": "native-and-library-qa",
+      "message": "learning-library QA is not bound to the released source items and learning library."
+    },
+    {
+      "stem": "reading_specialist_5302",
+      "scope": "pack-or-library",
+      "check": "native-and-library-qa",
+      "message": "native QA is not bound to the released source items and learning library."
+    },
+    {
+      "stem": "reading_specialist_5302",
+      "scope": "pack-or-library",
+      "check": "native-and-library-qa",
+      "message": "learning-library QA is not bound to the released source items and learning library."
+    },
+    {
+      "stem": "school_counselor_5422",
+      "scope": "pack-or-library",
+      "check": "native-and-library-qa",
+      "message": "native QA is not bound to the released source items and learning library."
+    },
+    {
+      "stem": "school_counselor_5422",
       "scope": "pack-or-library",
       "check": "native-and-library-qa",
       "message": "learning-library QA is not bound to the released source items and learning library."
@@ -7404,6 +7458,18 @@
     },
     {
       "stem": "school_psychologist_5403",
+      "scope": "pack-or-library",
+      "check": "native-and-library-qa",
+      "message": "native QA is not bound to the released source items and learning library."
+    },
+    {
+      "stem": "school_psychologist_5403",
+      "scope": "pack-or-library",
+      "check": "native-and-library-qa",
+      "message": "learning-library QA is not bound to the released source items and learning library."
+    },
+    {
+      "stem": "school_psychologist_5403",
       "scope": "item",
       "id": "sp5403-b3-001",
       "itemNumber": 201,
@@ -8205,12 +8271,6 @@
     {
       "stem": "special_education_5355",
       "scope": "pack-or-library",
-      "check": "independent-content-accounting",
-      "message": "Independent/guided kernel accounting is stale."
-    },
-    {
-      "stem": "special_education_5355",
-      "scope": "pack-or-library",
       "check": "native-and-library-qa",
       "message": "native QA is not bound to the released source items and learning library."
     },
@@ -8223,12 +8283,6 @@
     {
       "stem": "special_education_behavior_emotional_5372",
       "scope": "pack-or-library",
-      "check": "independent-content-accounting",
-      "message": "Independent/guided kernel accounting is stale."
-    },
-    {
-      "stem": "special_education_behavior_emotional_5372",
-      "scope": "pack-or-library",
       "check": "native-and-library-qa",
       "message": "native QA is not bound to the released source items and learning library."
     },
@@ -8241,12 +8295,6 @@
     {
       "stem": "special_education_early_childhood_5692",
       "scope": "pack-or-library",
-      "check": "independent-content-accounting",
-      "message": "Independent/guided kernel accounting is stale."
-    },
-    {
-      "stem": "special_education_early_childhood_5692",
-      "scope": "pack-or-library",
       "check": "native-and-library-qa",
       "message": "native QA is not bound to the released source items and learning library."
     },
@@ -8259,12 +8307,6 @@
     {
       "stem": "special_education_intellectual_disabilities_5322",
       "scope": "pack-or-library",
-      "check": "independent-content-accounting",
-      "message": "Independent/guided kernel accounting is stale."
-    },
-    {
-      "stem": "special_education_intellectual_disabilities_5322",
-      "scope": "pack-or-library",
       "check": "native-and-library-qa",
       "message": "native QA is not bound to the released source items and learning library."
     },
@@ -8277,12 +8319,6 @@
     {
       "stem": "special_education_learning_disabilities_5383",
       "scope": "pack-or-library",
-      "check": "independent-content-accounting",
-      "message": "Independent/guided kernel accounting is stale."
-    },
-    {
-      "stem": "special_education_learning_disabilities_5383",
-      "scope": "pack-or-library",
       "check": "native-and-library-qa",
       "message": "native QA is not bound to the released source items and learning library."
     },
@@ -8295,12 +8331,6 @@
     {
       "stem": "special_education_severe_profound_5547",
       "scope": "pack-or-library",
-      "check": "independent-content-accounting",
-      "message": "Independent/guided kernel accounting is stale."
-    },
-    {
-      "stem": "special_education_severe_profound_5547",
-      "scope": "pack-or-library",
       "check": "native-and-library-qa",
       "message": "native QA is not bound to the released source items and learning library."
     },
@@ -8311,10 +8341,16 @@
       "message": "learning-library QA is not bound to the released source items and learning library."
     },
     {
-      "stem": "teaching_reading_5205",
+      "stem": "speech_language_pathology_5331",
       "scope": "pack-or-library",
-      "check": "independent-content-accounting",
-      "message": "Independent/guided kernel accounting is stale."
+      "check": "native-and-library-qa",
+      "message": "native QA is not bound to the released source items and learning library."
+    },
+    {
+      "stem": "speech_language_pathology_5331",
+      "scope": "pack-or-library",
+      "check": "native-and-library-qa",
+      "message": "learning-library QA is not bound to the released source items and learning library."
     },
     {
       "stem": "teaching_reading_5205",
@@ -8327,6 +8363,30 @@
       "scope": "pack-or-library",
       "check": "native-and-library-qa",
       "message": "learning-library QA is not bound to the released source items and learning library."
+    },
+    {
+      "stem": "audiology_5343",
+      "scope": "review-evidence",
+      "check": "independent-eppp-guided-review-evidence",
+      "message": "non_eppp_eppp_guided_qa_group_a.review.json is not bound to this pack's exact reviewed source items and learning library."
+    },
+    {
+      "stem": "early_childhood_5025",
+      "scope": "review-evidence",
+      "check": "independent-eppp-guided-review-evidence",
+      "message": "non_eppp_eppp_guided_qa_group_a.review.json is not bound to this pack's exact reviewed source items and learning library."
+    },
+    {
+      "stem": "educational_leadership_5412",
+      "scope": "review-evidence",
+      "check": "independent-eppp-guided-review-evidence",
+      "message": "non_eppp_eppp_guided_qa_group_a.review.json is not bound to this pack's exact reviewed source items and learning library."
+    },
+    {
+      "stem": "esol_5362",
+      "scope": "review-evidence",
+      "check": "independent-eppp-guided-review-evidence",
+      "message": "non_eppp_eppp_guided_qa_group_a.review.json is not bound to this pack's exact reviewed source items and learning library."
     },
     {
       "stem": "plt_5_9_5623",
@@ -8347,6 +8407,12 @@
       "message": "non_eppp_eppp_guided_qa_group_a.review.json is not bound to this pack's exact reviewed source items and learning library."
     },
     {
+      "stem": "parapro",
+      "scope": "review-evidence",
+      "check": "independent-eppp-guided-review-evidence",
+      "message": "non_eppp_eppp_guided_qa_group_b.review.json is not bound to this pack's exact reviewed source items and learning library."
+    },
+    {
       "stem": "plt_k6_5622",
       "scope": "review-evidence",
       "check": "independent-eppp-guided-review-evidence",
@@ -8359,7 +8425,25 @@
       "message": "non_eppp_eppp_guided_qa_group_b.review.json is not bound to this pack's exact reviewed source items and learning library."
     },
     {
+      "stem": "reading_specialist_5302",
+      "scope": "review-evidence",
+      "check": "independent-eppp-guided-review-evidence",
+      "message": "non_eppp_eppp_guided_qa_group_b.review.json is not bound to this pack's exact reviewed source items and learning library."
+    },
+    {
+      "stem": "school_counselor_5422",
+      "scope": "review-evidence",
+      "check": "independent-eppp-guided-review-evidence",
+      "message": "non_eppp_eppp_guided_qa_group_b.review.json is not bound to this pack's exact reviewed source items and learning library."
+    },
+    {
       "stem": "school_librarian_5312",
+      "scope": "review-evidence",
+      "check": "independent-eppp-guided-review-evidence",
+      "message": "non_eppp_eppp_guided_qa_group_b.review.json is not bound to this pack's exact reviewed source items and learning library."
+    },
+    {
+      "stem": "school_psychologist_5403",
       "scope": "review-evidence",
       "check": "independent-eppp-guided-review-evidence",
       "message": "non_eppp_eppp_guided_qa_group_b.review.json is not bound to this pack's exact reviewed source items and learning library."
@@ -8401,6 +8485,12 @@
       "message": "non_eppp_eppp_guided_qa_group_c.review.json is not bound to this pack's exact reviewed source items and learning library."
     },
     {
+      "stem": "speech_language_pathology_5331",
+      "scope": "review-evidence",
+      "check": "independent-eppp-guided-review-evidence",
+      "message": "non_eppp_eppp_guided_qa_group_c.review.json is not bound to this pack's exact reviewed source items and learning library."
+    },
+    {
       "stem": "teaching_reading_5205",
       "scope": "review-evidence",
       "check": "independent-eppp-guided-review-evidence",
@@ -8408,7 +8498,7 @@
     }
   ],
   "crossPackReuse": {
-    "sharedResponseKernels": 293,
+    "sharedResponseKernels": 285,
     "examples": [
       {
         "occurrences": [
@@ -10746,140 +10836,13 @@
       }
     ]
   },
-  "warningPriorityDocket": [
-    {
-      "stem": "audiology_5343",
-      "id": "aud5343-b1-068",
-      "itemNumber": 68,
-      "warnings": [
-        "incorrect-option-feedback-detail"
-      ],
-      "score": 1
-    },
-    {
-      "stem": "audiology_5343",
-      "id": "aud5343-b2-068",
-      "itemNumber": 168,
-      "warnings": [
-        "incorrect-option-feedback-detail"
-      ],
-      "score": 1
-    },
-    {
-      "stem": "esol_5362",
-      "id": "esol5362-b2-065",
-      "itemNumber": 110,
-      "warnings": [
-        "key-stem-lexical-leakage"
-      ],
-      "score": 1
-    },
-    {
-      "stem": "esol_5362",
-      "id": "esol5362-b2-069",
-      "itemNumber": 136,
-      "warnings": [
-        "key-stem-lexical-leakage"
-      ],
-      "score": 1
-    },
-    {
-      "stem": "esol_5362",
-      "id": "esol5362-b2-058",
-      "itemNumber": 189,
-      "warnings": [
-        "key-stem-lexical-leakage"
-      ],
-      "score": 1
-    },
-    {
-      "stem": "plt_5_9_5623",
-      "id": "plt5623-b2-006",
-      "itemNumber": 106,
-      "warnings": [
-        "key-stem-lexical-leakage"
-      ],
-      "score": 1
-    },
-    {
-      "stem": "reading_specialist_5302",
-      "id": "read5302-b1-024",
-      "itemNumber": 24,
-      "warnings": [
-        "key-stem-lexical-leakage"
-      ],
-      "score": 1
-    },
-    {
-      "stem": "reading_specialist_5302",
-      "id": "read5302-b1-064",
-      "itemNumber": 64,
-      "warnings": [
-        "key-stem-lexical-leakage"
-      ],
-      "score": 1
-    },
-    {
-      "stem": "school_counselor_5422",
-      "id": "sc5422-b2-079",
-      "itemNumber": 179,
-      "warnings": [
-        "incorrect-option-feedback-detail"
-      ],
-      "score": 1
-    },
-    {
-      "stem": "school_counselor_5422",
-      "id": "sc5422-b3-079",
-      "itemNumber": 279,
-      "warnings": [
-        "asymmetric-extreme-distractors"
-      ],
-      "score": 1
-    },
-    {
-      "stem": "school_psychologist_5403",
-      "id": "sp5403-b2-014",
-      "itemNumber": 114,
-      "warnings": [
-        "key-stem-lexical-leakage"
-      ],
-      "score": 1
-    },
-    {
-      "stem": "school_psychologist_5403",
-      "id": "sp5403-b2-020",
-      "itemNumber": 120,
-      "warnings": [
-        "incorrect-option-feedback-detail"
-      ],
-      "score": 1
-    },
-    {
-      "stem": "teaching_reading_5205",
-      "id": "tr5205-b1-024",
-      "itemNumber": 37,
-      "warnings": [
-        "key-stem-lexical-leakage"
-      ],
-      "score": 1
-    },
-    {
-      "stem": "teaching_reading_5205",
-      "id": "tr5205-b1-030",
-      "itemNumber": 67,
-      "warnings": [
-        "key-stem-lexical-leakage"
-      ],
-      "score": 1
-    }
-  ],
+  "warningPriorityDocket": [],
   "perPack": [
     {
       "stem": "audiology_5343",
       "packId": "praxis-audiology-5343",
       "title": "Audiology 5343 diagnostics",
-      "packSha256": "f5210b64c8074ef8fb1548f4c5c6c2a274a64d070013b83bc56ebc742518292d",
+      "packSha256": "4941bfef8074b921f2136edde573eaed0fa658be3c9833c07fb6cde941b0015e",
       "learningLibrarySha256": "c9a7ffc2c1b2971d7af9a8059babda5a51e66aabc4a095bed2f0d7daca3143b8",
       "nativeQaSha256": "e0a56cbfdc7ea589543d53fe955d63da1e6580bd54c70869b0ce7d0c4a8e7767",
       "learningLibraryQaSha256": "c719d824b2d68df6254b04888b75c34c98d443e823599539a88d96a6e82a94ab",
@@ -10923,36 +10886,19 @@
         "uniqueReferences": 14,
         "distinctIndependentReferenceBundles": 10
       },
-      "hardFindingCount": 100,
-      "warningItemCount": 2,
+      "hardFindingCount": 102,
+      "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
         "severe-answer-length-clue": 0,
         "key-stem-lexical-leakage": 0,
         "asymmetric-extreme-distractors": 0,
         "advanced-direct-recall": 0,
-        "incorrect-option-feedback-detail": 2,
+        "incorrect-option-feedback-detail": 0,
         "incorrect-option-choice-restatement": 0,
         "incorrect-option-full-key-echo": 0
       },
-      "priorityWarnings": [
-        {
-          "id": "aud5343-b1-068",
-          "itemNumber": 68,
-          "warnings": [
-            "incorrect-option-feedback-detail"
-          ],
-          "score": 1
-        },
-        {
-          "id": "aud5343-b2-068",
-          "itemNumber": 168,
-          "warnings": [
-            "incorrect-option-feedback-detail"
-          ],
-          "score": 1
-        }
-      ],
+      "priorityWarnings": [],
       "structuralVerdict": "fail-hard-qa",
       "contentDistinctnessVerdict": "reviewed-gap-open",
       "crossPackSharedResponseKernels": 0
@@ -10961,7 +10907,7 @@
       "stem": "early_childhood_5025",
       "packId": "praxis-early-childhood-5025",
       "title": "Early Childhood Education (5025)",
-      "packSha256": "fc0541dcef232f1b20522e58833fe17f57f65432ae703637d97f237f51e7bba3",
+      "packSha256": "3b483c3d59583f79dc94010fa40a0bf19f3584ca183bd4225f61ede3decb3460",
       "learningLibrarySha256": "d1dc71ac801e78a32fabc9edd02100d717bd434242668d88aff97696ecf2de21",
       "nativeQaSha256": "8f2ae2490e0a62f80a668ceb5a67330a537d9f9b8d1d78e15e22089dd8899f98",
       "learningLibraryQaSha256": "e645a1176f6d47fd3a1ad7ead17e198fac55dc9ab501797723112bc59ac4213a",
@@ -11005,7 +10951,7 @@
         "uniqueReferences": 7,
         "distinctIndependentReferenceBundles": 6
       },
-      "hardFindingCount": 100,
+      "hardFindingCount": 102,
       "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
@@ -11026,7 +10972,7 @@
       "stem": "educational_leadership_5412",
       "packId": "praxis-educational-leadership-5412",
       "title": "Educational Leadership (5412)",
-      "packSha256": "a7f3f7009609ad14e013a576f1e13141f2c41b4d4aaf4c2553f3dc284c5bac68",
+      "packSha256": "a10aeafe61e3f261f42b9ce159a565d052f9339e152e37beb4c6beb99430c09a",
       "learningLibrarySha256": "2fcfbff1318928da8b15a3cddff18f5d53da74d62c1ce0e888debbd740f939b6",
       "nativeQaSha256": "ec330a77ce8b84fb06fbbac6217a61c002288cfd675f33264e257a59206a607f",
       "learningLibraryQaSha256": "0c200eabfdacd4909dec60ceb9369a59625f7bdd56c272083cb843c3f651a211",
@@ -11071,7 +11017,7 @@
         "uniqueReferences": 10,
         "distinctIndependentReferenceBundles": 10
       },
-      "hardFindingCount": 100,
+      "hardFindingCount": 102,
       "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
@@ -11092,9 +11038,9 @@
       "stem": "esol_5362",
       "packId": "praxis-esol-5362",
       "title": "Praxis ESOL (5362)",
-      "packSha256": "47c69603cb71f1e968c08b6a12b2a43a0a3d3bf994fd4e64babcbca751eb1f98",
+      "packSha256": "194fec95ccf2acce1c25f6f392539558e52a01d440533bd6e1a0ec0e7cf1511a",
       "learningLibrarySha256": "274a3944ffd814be2a69dac921a8b93abded684f1fb2a0ed16c85f592c52795c",
-      "nativeQaSha256": "cd13657317a7a54e851907121cd614d843ec1ea73c3a4edd92b069fa899230e5",
+      "nativeQaSha256": "f87507d4f93eac60af4f2df74463c9e2e51de3a82a4892b348568a26bb4a7781",
       "learningLibraryQaSha256": "34c5f6f5e10f64ef57e24c2acc76a52c2439a5b5536ec4a6c4dfdb3b327c801e",
       "learningActivities": 500,
       "originalSourceItems": 200,
@@ -11137,45 +11083,20 @@
         "uniqueReferences": 6,
         "distinctIndependentReferenceBundles": 2
       },
-      "hardFindingCount": 0,
-      "warningItemCount": 3,
+      "hardFindingCount": 2,
+      "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
         "severe-answer-length-clue": 0,
-        "key-stem-lexical-leakage": 3,
+        "key-stem-lexical-leakage": 0,
         "asymmetric-extreme-distractors": 0,
         "advanced-direct-recall": 0,
         "incorrect-option-feedback-detail": 0,
         "incorrect-option-choice-restatement": 0,
         "incorrect-option-full-key-echo": 0
       },
-      "priorityWarnings": [
-        {
-          "id": "esol5362-b2-065",
-          "itemNumber": 110,
-          "warnings": [
-            "key-stem-lexical-leakage"
-          ],
-          "score": 1
-        },
-        {
-          "id": "esol5362-b2-069",
-          "itemNumber": 136,
-          "warnings": [
-            "key-stem-lexical-leakage"
-          ],
-          "score": 1
-        },
-        {
-          "id": "esol5362-b2-058",
-          "itemNumber": 189,
-          "warnings": [
-            "key-stem-lexical-leakage"
-          ],
-          "score": 1
-        }
-      ],
-      "structuralVerdict": "pass",
+      "priorityWarnings": [],
+      "structuralVerdict": "fail-hard-qa",
       "contentDistinctnessVerdict": "reviewed-gap-open",
       "crossPackSharedResponseKernels": 0
     },
@@ -11183,7 +11104,7 @@
       "stem": "parapro",
       "packId": "parapro-1755-practice-1",
       "title": "ParaPro diagnostic batches 1-2",
-      "packSha256": "bb97db7e2b5bef0ec9a9d9215e13422d45f528837ef57659b85600ee9d2abdcc",
+      "packSha256": "a7a50760ca654c5bb52d7b9fb39ee323bc7918c346975aab419bddc3f9fafc67",
       "learningLibrarySha256": "0906c21c0938d8d190da5247b46b1388f316cf1126bca638e611c7ec0b9a2a89",
       "nativeQaSha256": "1350c263c1595c99e35a143e65309fddf046df221a62d5a597597753cffeffc7",
       "learningLibraryQaSha256": "e069def7e0b83b0354f40a0d6c4bfadaf34d73019f3c466cb955aef1a449cc8d",
@@ -11225,7 +11146,7 @@
         "uniqueReferences": 9,
         "distinctIndependentReferenceBundles": 12
       },
-      "hardFindingCount": 300,
+      "hardFindingCount": 302,
       "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
@@ -11246,9 +11167,9 @@
       "stem": "plt_5_9_5623",
       "packId": "praxis-plt-grades-5-9-5623",
       "title": "PLT: Grades 5–9 (5623)",
-      "packSha256": "a48d8658549ddd4b0dff2cad8202c21733f348976ca33d9f0d4c9af202a0ae26",
+      "packSha256": "a0807df280a0e3f6ef7c1ccac6ba090d49fb1ac235c5fc6eaea88e4ba7e79adf",
       "learningLibrarySha256": "abe278eb1548755bbab0a4c76a42abdb1d2f538a9c86bba6144eaec38f464e21",
-      "nativeQaSha256": "88043fb2dc3132aab9e6e7b44153fb2747b20a2f36a6a11394166f83711f05ae",
+      "nativeQaSha256": "ede69f93d4a4f5baad116b16cd64444d1b699af18267d771c0d6ca81b0f6e811",
       "learningLibraryQaSha256": "82ea49e27299cb913e6db44a36546177faa31c246a46184ccd1e801cd26f29be",
       "learningActivities": 500,
       "originalSourceItems": 200,
@@ -11289,28 +11210,19 @@
         "uniqueReferences": 4,
         "distinctIndependentReferenceBundles": 1
       },
-      "hardFindingCount": 3,
-      "warningItemCount": 1,
+      "hardFindingCount": 2,
+      "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
         "severe-answer-length-clue": 0,
-        "key-stem-lexical-leakage": 1,
+        "key-stem-lexical-leakage": 0,
         "asymmetric-extreme-distractors": 0,
         "advanced-direct-recall": 0,
         "incorrect-option-feedback-detail": 0,
         "incorrect-option-choice-restatement": 0,
         "incorrect-option-full-key-echo": 0
       },
-      "priorityWarnings": [
-        {
-          "id": "plt5623-b2-006",
-          "itemNumber": 106,
-          "warnings": [
-            "key-stem-lexical-leakage"
-          ],
-          "score": 1
-        }
-      ],
+      "priorityWarnings": [],
       "structuralVerdict": "fail-hard-qa",
       "contentDistinctnessVerdict": "reviewed-gap-open",
       "crossPackSharedResponseKernels": 148
@@ -11319,9 +11231,9 @@
       "stem": "plt_7_12_5624",
       "packId": "praxis-plt-grades-7-12-5624",
       "title": "PLT: Grades 7–12 (5624)",
-      "packSha256": "85ffd25d89126a4d12d387337aebc2e090ef840b747312899703426e4e634458",
+      "packSha256": "b41b809d447e3a443d250f0184b98993f62834a1adf1497fa8b648e85d8f923c",
       "learningLibrarySha256": "1189b88214d1d5eb538ae1b3ae3cb0794a9f2da20a6e28dce807157ccd9f020e",
-      "nativeQaSha256": "c3e4e3945c8de31a6b198dcf1c6e0c147d7884c8e09629f5f6b4603421135ddb",
+      "nativeQaSha256": "1a5cf1fbe2a9796b0a69dd8852c85f815e7cd4e0ec82777ad1a87ea7bb567a90",
       "learningLibraryQaSha256": "f2f01ea26026f133d5dac8ca5750c1a874a5836277ab9dca0cf13fa32b19ec88",
       "learningActivities": 500,
       "originalSourceItems": 200,
@@ -11362,7 +11274,7 @@
         "uniqueReferences": 4,
         "distinctIndependentReferenceBundles": 1
       },
-      "hardFindingCount": 3,
+      "hardFindingCount": 2,
       "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
@@ -11383,9 +11295,9 @@
       "stem": "plt_early_childhood_5621",
       "packId": "praxis-plt-early-childhood-5621",
       "title": "PLT: Early Childhood (5621)",
-      "packSha256": "60212ddba4e10b894db3b2b64e5140f43bc4225b1608b73d47b3263e30d77dfa",
+      "packSha256": "6bd011aa0e6112e2ec65ce6bd5dcbf5a1bf587461bd6b8ce5d5df8a0e3f1cc42",
       "learningLibrarySha256": "c069b696c31112f6c765a5f57d0ec5ec4e1f01f1b71cda3e34139b69b0e5477a",
-      "nativeQaSha256": "fbe8564e67fe5dd194b22058acfae1cae4d2cf4c54d3b78cfa0c6f2fd79b6850",
+      "nativeQaSha256": "a26d35c1df876c1f81a834f8caaffbbb16d31fda8bb7c964b17f9491e22d4619",
       "learningLibraryQaSha256": "946521f37dc34585b3c3745ae80e1b0345eb0383e6ab218345d128530c39c374",
       "learningActivities": 500,
       "originalSourceItems": 200,
@@ -11426,7 +11338,7 @@
         "uniqueReferences": 4,
         "distinctIndependentReferenceBundles": 1
       },
-      "hardFindingCount": 3,
+      "hardFindingCount": 2,
       "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
@@ -11447,9 +11359,9 @@
       "stem": "plt_k6_5622",
       "packId": "praxis-plt-k6-5622",
       "title": "PLT K–6 (5622)",
-      "packSha256": "9a1d7e0ac36d0564f4d1c2927e961f3d5dfbe7eb544fbd7ce6a460f40a9f783a",
+      "packSha256": "2f576925d9683605e3e76dfee1da640c7fca6ad6cda12e11bb5fc87f55d60a61",
       "learningLibrarySha256": "b258b785e65b775d59502a582502ff1d9d34006d5d95df1e7d3539c206d40d1d",
-      "nativeQaSha256": "9a8cd1e047deada7eb6692c7fce57b28f4d0c2b56db81017e8811950b42656a2",
+      "nativeQaSha256": "511226292cfc1bfc5ec1186137a473cbbe28e8a7acd26ea821f6b49a59ed19a9",
       "learningLibraryQaSha256": "08926898c997d7e06046ef11d8aaee6dadd3eb9cefae0aa650f7af64ceef8e35",
       "learningActivities": 500,
       "originalSourceItems": 200,
@@ -11490,7 +11402,7 @@
         "uniqueReferences": 12,
         "distinctIndependentReferenceBundles": 11
       },
-      "hardFindingCount": 3,
+      "hardFindingCount": 2,
       "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
@@ -11511,17 +11423,17 @@
       "stem": "praxis_core_5752",
       "packId": "praxis-core-5752",
       "title": "Praxis Core (5752)",
-      "packSha256": "2dcbacfdb7394cff9e2ab0e7c560805c8154b237c0a2f129e4628e153a8858d0",
+      "packSha256": "bd064e09e3e90a02f430057beac2e8e1ac54d5acf81723d7a1b912adb6b1958e",
       "learningLibrarySha256": "c4dee499a4f032dc8d1ab6637b03ebc2f8acdb1a7dc269499e965e4e8741ff43",
-      "nativeQaSha256": "b9caaf733ca83d4ce363d49db866267956ab9c691ced0163b314dfc01c199669",
+      "nativeQaSha256": "d53504d3341ea7457b1c4d452ac436f8451e4632947142bf81bb0f70743e720d",
       "learningLibraryQaSha256": "cbf9458a42e49077d95f554cd3260c85a485192b39479e56aa822223ff4600b5",
       "learningActivities": 500,
       "originalSourceItems": 200,
       "assistantAuthoredIndependentItems": 0,
       "independentPracticeItems": 200,
-      "distinctIndependentContentKernels": 139,
+      "distinctIndependentContentKernels": 140,
       "guidedReviewActivities": 300,
-      "newIndependentItemsNeeded": 361,
+      "newIndependentItemsNeeded": 360,
       "domains": 8,
       "simulation": {
         "items": 152,
@@ -11558,7 +11470,7 @@
         "uniqueReferences": 6,
         "distinctIndependentReferenceBundles": 3
       },
-      "hardFindingCount": 3,
+      "hardFindingCount": 2,
       "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
@@ -11579,17 +11491,17 @@
       "stem": "reading_specialist_5302",
       "packId": "praxis-reading-specialist-5302",
       "title": "Reading Specialist 5302 diagnostics",
-      "packSha256": "9b5906756c2cb1efe038e02245d542e11493a7b9df6c7dae70c8d5ad84386b94",
+      "packSha256": "74cd496ffaa76358b13e60e40a9c5358f72727f9370202e4deba85ce8fa0f36c",
       "learningLibrarySha256": "7997641aca4a1763e355a9080370cf535ccf89a51ccec9884b3fcf8b07cd62ac",
-      "nativeQaSha256": "8da961c838a35eebf02fe2f677b4a78027ff2faf8c2e1e426c071f96c932fa15",
+      "nativeQaSha256": "acef3991c20bf5af9ce96bbba5525f29e241dc1bcb5f0b792c3133b290514784",
       "learningLibraryQaSha256": "d886a47b61e16ddbd743acec857f41a4f1b9857a03d2c66353d779435c4a6171",
       "learningActivities": 500,
       "originalSourceItems": 200,
       "assistantAuthoredIndependentItems": 0,
       "independentPracticeItems": 200,
-      "distinctIndependentContentKernels": 138,
+      "distinctIndependentContentKernels": 140,
       "guidedReviewActivities": 300,
-      "newIndependentItemsNeeded": 362,
+      "newIndependentItemsNeeded": 360,
       "domains": 3,
       "simulation": {
         "items": 95,
@@ -11621,47 +11533,30 @@
         "uniqueReferences": 11,
         "distinctIndependentReferenceBundles": 11
       },
-      "hardFindingCount": 0,
-      "warningItemCount": 2,
+      "hardFindingCount": 2,
+      "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
         "severe-answer-length-clue": 0,
-        "key-stem-lexical-leakage": 2,
+        "key-stem-lexical-leakage": 0,
         "asymmetric-extreme-distractors": 0,
         "advanced-direct-recall": 0,
         "incorrect-option-feedback-detail": 0,
         "incorrect-option-choice-restatement": 0,
         "incorrect-option-full-key-echo": 0
       },
-      "priorityWarnings": [
-        {
-          "id": "read5302-b1-024",
-          "itemNumber": 24,
-          "warnings": [
-            "key-stem-lexical-leakage"
-          ],
-          "score": 1
-        },
-        {
-          "id": "read5302-b1-064",
-          "itemNumber": 64,
-          "warnings": [
-            "key-stem-lexical-leakage"
-          ],
-          "score": 1
-        }
-      ],
-      "structuralVerdict": "pass",
+      "priorityWarnings": [],
+      "structuralVerdict": "fail-hard-qa",
       "contentDistinctnessVerdict": "reviewed-gap-open",
-      "crossPackSharedResponseKernels": 19
+      "crossPackSharedResponseKernels": 11
     },
     {
       "stem": "school_counselor_5422",
       "packId": "praxis-school-counselor-5422",
       "title": "School Counselor 5422 diagnostics",
-      "packSha256": "307d43551f18e93e4e874580f0d99462a8f48d61e9c5c96e86d304c9f02ab540",
+      "packSha256": "53149ce18248d213afd8367966300ededcab12a4d671c9b57cdcc577e73a5685",
       "learningLibrarySha256": "4bb085a159ad18224a4e4f36d66f22c62cc93abd6be632011f26f9ff1e1a7a06",
-      "nativeQaSha256": "fea5808127c1135613db1d956d4fdb4cd54929f27a0f79d51dcf492d221a302d",
+      "nativeQaSha256": "e429c361d9358a1fea353e272d56b2052e810e8b55ae4ac93b0c9fe825d0bb3d",
       "learningLibraryQaSha256": "ad916dbf25289e8e247de5152ece213e4f677f178c350724036e5aa7960887d0",
       "learningActivities": 500,
       "originalSourceItems": 200,
@@ -11702,36 +11597,19 @@
         "uniqueReferences": 8,
         "distinctIndependentReferenceBundles": 8
       },
-      "hardFindingCount": 100,
-      "warningItemCount": 2,
+      "hardFindingCount": 102,
+      "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
         "severe-answer-length-clue": 0,
         "key-stem-lexical-leakage": 0,
-        "asymmetric-extreme-distractors": 1,
+        "asymmetric-extreme-distractors": 0,
         "advanced-direct-recall": 0,
-        "incorrect-option-feedback-detail": 1,
+        "incorrect-option-feedback-detail": 0,
         "incorrect-option-choice-restatement": 0,
         "incorrect-option-full-key-echo": 0
       },
-      "priorityWarnings": [
-        {
-          "id": "sc5422-b2-079",
-          "itemNumber": 179,
-          "warnings": [
-            "incorrect-option-feedback-detail"
-          ],
-          "score": 1
-        },
-        {
-          "id": "sc5422-b3-079",
-          "itemNumber": 279,
-          "warnings": [
-            "asymmetric-extreme-distractors"
-          ],
-          "score": 1
-        }
-      ],
+      "priorityWarnings": [],
       "structuralVerdict": "fail-hard-qa",
       "contentDistinctnessVerdict": "reviewed-gap-open",
       "crossPackSharedResponseKernels": 0
@@ -11740,7 +11618,7 @@
       "stem": "school_librarian_5312",
       "packId": "praxis-school-librarian-5312",
       "title": "School Librarian (5312)",
-      "packSha256": "d6f0a85560af45d0fb783bbf16a751ad78dc88e7953269ae4fff9031e116e6b9",
+      "packSha256": "ab5de4130a2d83a8d10a9b9dcea22930910cbe5aa88e62de74405a6133aa26e9",
       "learningLibrarySha256": "37b284f03a0beecef53dedc33ebab9cd80aec8048f2586afb22805b78fb4fc6e",
       "nativeQaSha256": "78fb84a8debcd2f4564b2b86d5b9f9e2ab5417e37e657cb415f8f4a1e9ece0e0",
       "learningLibraryQaSha256": "73a178f7893fa17e5d01fc97b351aef13edd3a38e0d9e655830ef0244808f85e",
@@ -11805,9 +11683,9 @@
       "stem": "school_psychologist_5403",
       "packId": "praxis-school-psychologist-5403",
       "title": "School Psychologist 5403 diagnostics",
-      "packSha256": "9920910a3d23b4cca6d58650b00e8a63a9ea57508d0950dee7cf15149b92bb7d",
+      "packSha256": "c4cca299a7743dfae6b0017f4bd0bd38c20348fce6fcebbfc4952c6f9ad6b47f",
       "learningLibrarySha256": "14926756f7121577e2b8f59daa7f3da0d6b60f7ee1565f58e596d11df1deb50d",
-      "nativeQaSha256": "6a266aca2f027d58d79969e99b9b2780c8995ed98ca71d4db4b02c7c5b52578d",
+      "nativeQaSha256": "fc11f71f1fd8de380bb0a930b13d05492b6f0f37f88f1dccccc45daee9c6c8a0",
       "learningLibraryQaSha256": "33d6f7e478757d24967fe51ef58b7f290aaa7117690f84f38a95fbcebb3bd465",
       "learningActivities": 500,
       "originalSourceItems": 200,
@@ -11848,36 +11726,19 @@
         "uniqueReferences": 9,
         "distinctIndependentReferenceBundles": 5
       },
-      "hardFindingCount": 100,
-      "warningItemCount": 2,
+      "hardFindingCount": 102,
+      "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
         "severe-answer-length-clue": 0,
-        "key-stem-lexical-leakage": 1,
+        "key-stem-lexical-leakage": 0,
         "asymmetric-extreme-distractors": 0,
         "advanced-direct-recall": 0,
-        "incorrect-option-feedback-detail": 1,
+        "incorrect-option-feedback-detail": 0,
         "incorrect-option-choice-restatement": 0,
         "incorrect-option-full-key-echo": 0
       },
-      "priorityWarnings": [
-        {
-          "id": "sp5403-b2-014",
-          "itemNumber": 114,
-          "warnings": [
-            "key-stem-lexical-leakage"
-          ],
-          "score": 1
-        },
-        {
-          "id": "sp5403-b2-020",
-          "itemNumber": 120,
-          "warnings": [
-            "incorrect-option-feedback-detail"
-          ],
-          "score": 1
-        }
-      ],
+      "priorityWarnings": [],
       "structuralVerdict": "fail-hard-qa",
       "contentDistinctnessVerdict": "reviewed-gap-open",
       "crossPackSharedResponseKernels": 0
@@ -11886,9 +11747,9 @@
       "stem": "special_education_5355",
       "packId": "praxis-special-education-5355",
       "title": "Special Education 5355 diagnostics",
-      "packSha256": "ea68a9f27f17eca27af42d8c463b02942f50717048fcd04a22036f3aa8dc6369",
+      "packSha256": "275f3498fcf0c3df79e74a6a4c3131e498a9e3cbca9a948bf40ab866c0f2d3bb",
       "learningLibrarySha256": "1e0527cff03328cbac196c3caf730797fd74651997b1e229d2606de25dfe66e4",
-      "nativeQaSha256": "847404ee011b00c061fb7fb2569b3875435ba95c008b588450d77b3e6e036683",
+      "nativeQaSha256": "8d052a9dee017dc440961364a6df53eb7f9a25639f10af606b436a0e46d6e537",
       "learningLibraryQaSha256": "16cedbb4604863c1bfeb9c7cd589aa73561cb77e6188ece4a74fe9f8e9a74244",
       "learningActivities": 500,
       "originalSourceItems": 200,
@@ -11929,7 +11790,7 @@
         "uniqueReferences": 14,
         "distinctIndependentReferenceBundles": 10
       },
-      "hardFindingCount": 3,
+      "hardFindingCount": 2,
       "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
@@ -11950,9 +11811,9 @@
       "stem": "special_education_behavior_emotional_5372",
       "packId": "praxis-special-education-behavior-emotional-5372",
       "title": "Behavioral Disorders and Emotional Disturbances (5372)",
-      "packSha256": "78711fcd0ad65e5710a9f463accff281b8e339455254adf7ea9304767b6c8fcb",
+      "packSha256": "a37e1b1b710e7ead338d59379001e1f2405da53cb76ac8ce3fb25c7159f99630",
       "learningLibrarySha256": "dad5df525a906c304e2665a57ccd1bc8ae757016532d070f8a790e5c81804a25",
-      "nativeQaSha256": "022d771078f99d3a3cf5e2e6a607625cf1203229b217a120fde62cbc38d4dcc6",
+      "nativeQaSha256": "b9643118d6a4e5eb5bd8ce7911dc82cef8d4a67aa7c3aad4baf342f541f53ee7",
       "learningLibraryQaSha256": "b013b0436e8ae2461da6aa3d40baafb0137475efaa8acd431b82a790dc71d04b",
       "learningActivities": 500,
       "originalSourceItems": 200,
@@ -11994,7 +11855,7 @@
         "uniqueReferences": 4,
         "distinctIndependentReferenceBundles": 1
       },
-      "hardFindingCount": 3,
+      "hardFindingCount": 2,
       "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
@@ -12015,9 +11876,9 @@
       "stem": "special_education_early_childhood_5692",
       "packId": "praxis-special-education-early-childhood-5692",
       "title": "Special Education EC/EI (5692)",
-      "packSha256": "1a942d20a2cc840a43c5bd7f94c806d5a819e2bffc6a48fe4ea44351afb15265",
+      "packSha256": "8a967475ec4a1adbfd59443e7cb32b8a258235b8f04cb60ce10d3476b1a21878",
       "learningLibrarySha256": "30b11c6bc9bb336fa111c5413b70fc060a5159b3555f20b09be3656e4987b026",
-      "nativeQaSha256": "4ebf7f6ddcc89f512e4bf0331eb7e3e1de907c9d988c126cf401e9699130cb32",
+      "nativeQaSha256": "dca9ce7108fa5523abd1574580bff3aac6afb9bc7c336624b43271a9b01ee1f7",
       "learningLibraryQaSha256": "5b7cd53105c99adf7c4040bd887956be2030aee728f7ef645f202f052ec40609",
       "learningActivities": 500,
       "originalSourceItems": 200,
@@ -12059,7 +11920,7 @@
         "uniqueReferences": 5,
         "distinctIndependentReferenceBundles": 4
       },
-      "hardFindingCount": 3,
+      "hardFindingCount": 2,
       "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
@@ -12080,9 +11941,9 @@
       "stem": "special_education_intellectual_disabilities_5322",
       "packId": "praxis-special-education-intellectual-disabilities-5322",
       "title": "Teaching Students with Intellectual Disabilities (5322)",
-      "packSha256": "66cd6a11ff7b35f6e594c7dd7306ca0b1d9b5d49d5aeee6a0e85de8d222b6b42",
+      "packSha256": "e728b123bcbba3f2034c262f03cd841da22f8a997e27228f1dc86dcb76a0ec0d",
       "learningLibrarySha256": "c2c6b751a8ee53ca0bba66a9aa6bf7d8d777c48cb4744313e10e55e6167ff925",
-      "nativeQaSha256": "4450e370aad4b3c1bbae98badcbfdbd9db7339e90381d66eb69a00e943277458",
+      "nativeQaSha256": "7776343d287e69e7964b6012163369c923b4a6a5c3471f5b70c842f8fe8d7d3b",
       "learningLibraryQaSha256": "4946fbae28c299bff8d6d65b3def5864eeca7dcaa0d66c970d64fc62337ad322",
       "learningActivities": 500,
       "originalSourceItems": 200,
@@ -12124,7 +11985,7 @@
         "uniqueReferences": 4,
         "distinctIndependentReferenceBundles": 1
       },
-      "hardFindingCount": 3,
+      "hardFindingCount": 2,
       "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
@@ -12145,9 +12006,9 @@
       "stem": "special_education_learning_disabilities_5383",
       "packId": "praxis-special-education-learning-disabilities-5383",
       "title": "Teaching Students with Learning Disabilities (5383)",
-      "packSha256": "58d7df0981ca37a1b1f787e87a0ffcf1a9cd5646cc79affa67a4078c8408beb6",
+      "packSha256": "1ba72eb71120a0357ae16196ecaad662597f7afbadae9c26edbf73a5e3815775",
       "learningLibrarySha256": "80b3b53475b11a8afb0f5d894081b89579562f559700d0416d41a64a0237ae90",
-      "nativeQaSha256": "f82d010b8c1cad953f9435451530c56bc8c54173bf6ff1bd4b128e31036c6692",
+      "nativeQaSha256": "42b498a5dc0972c2a8393537768355dcdf39f86a7c5a5953c28af11b8aa21b77",
       "learningLibraryQaSha256": "3a764ea8edd0b9d9ba0cb642fe6cbbd831ff08372a94617b6587a4c4c201bdeb",
       "learningActivities": 500,
       "originalSourceItems": 200,
@@ -12189,7 +12050,7 @@
         "uniqueReferences": 5,
         "distinctIndependentReferenceBundles": 3
       },
-      "hardFindingCount": 3,
+      "hardFindingCount": 2,
       "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
@@ -12210,9 +12071,9 @@
       "stem": "special_education_severe_profound_5547",
       "packId": "praxis-special-education-severe-profound-5547",
       "title": "Special Education Severe to Profound (5547)",
-      "packSha256": "d39ab8746feb741935a91ef57e6e52a1c387999f69fc09c48644762bd38bf705",
+      "packSha256": "2700c1f7c98192f8b87b842a0c3ac208cd726a2fa0436a6c3993e89dcb0caf5b",
       "learningLibrarySha256": "212679a7f1f83c90157670615a9102082a42367e81837ad82328071f9fdb3cce",
-      "nativeQaSha256": "50e9d1d8635fe9861d02e5f84f989e0cf5d7fe20c2b98b71d8b582646cd98801",
+      "nativeQaSha256": "eb94e7e21ede25b4db4ece71e60fe51dff7fe9673c53cf0601e0545e52f7abf1",
       "learningLibraryQaSha256": "f786acea649ed2293fccb5e46b478f39ed1eb8cf40de4f8c1d3b4466ad088f89",
       "learningActivities": 500,
       "originalSourceItems": 200,
@@ -12253,7 +12114,7 @@
         "uniqueReferences": 4,
         "distinctIndependentReferenceBundles": 1
       },
-      "hardFindingCount": 3,
+      "hardFindingCount": 2,
       "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
@@ -12268,13 +12129,13 @@
       "priorityWarnings": [],
       "structuralVerdict": "fail-hard-qa",
       "contentDistinctnessVerdict": "reviewed-gap-open",
-      "crossPackSharedResponseKernels": 56
+      "crossPackSharedResponseKernels": 55
     },
     {
       "stem": "speech_language_pathology_5331",
       "packId": "praxis-speech-language-pathology-5331",
       "title": "Speech-Language Pathology 5331 diagnostics",
-      "packSha256": "e4849997eb1c07dbdf58f6a37c1c643da295ffcbd6299d65f6decf45c0f4fc21",
+      "packSha256": "8eece1987a171f29e7c87eccef75258ca9ff22e8e7c0136178f88565df7aad9b",
       "learningLibrarySha256": "c644c1166adbe555ec71942cfc7dc8b1abb0259ba3ffa6e64936f98f30328edd",
       "nativeQaSha256": "9922b66e95275ffb77b1024a85f918fa5210e68b655c1cd0233c88aedfdb89a0",
       "learningLibraryQaSha256": "6d9419dea72ecc3a2321735c7ecc8edc8ab660076b7bcf86bdb941cb0d700cd1",
@@ -12316,7 +12177,7 @@
         "uniqueReferences": 22,
         "distinctIndependentReferenceBundles": 11
       },
-      "hardFindingCount": 0,
+      "hardFindingCount": 2,
       "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
@@ -12329,7 +12190,7 @@
         "incorrect-option-full-key-echo": 0
       },
       "priorityWarnings": [],
-      "structuralVerdict": "pass",
+      "structuralVerdict": "fail-hard-qa",
       "contentDistinctnessVerdict": "reviewed-gap-open",
       "crossPackSharedResponseKernels": 0
     },
@@ -12337,9 +12198,9 @@
       "stem": "teaching_reading_5205",
       "packId": "praxis-teaching-reading-5205",
       "title": "Teaching Reading: Elementary (5205)",
-      "packSha256": "8be3173e20d51389fe448eb98bfa8464d29b8a96a2da2beb6e2d5835b3ae524a",
+      "packSha256": "cb671e89ec4f3ab4588898a90c5631306925d532c43ae9b9c2c607e93c91a75a",
       "learningLibrarySha256": "20377ef81073f5c4f2cb05a13809ecb4c3cf601fcdb471953944873a0d38ef42",
-      "nativeQaSha256": "f68e45896a9844f8a0844568ec652a27a74b9bee606dbfcdfdfd64338aade8c7",
+      "nativeQaSha256": "e6dd71796254218f8e8bce1713579f133b3748bd249457f22d19867d946376a9",
       "learningLibraryQaSha256": "a4f14b3ce20e1633825be1ca088d0cee33ddcf981e1b040ebccfa6f7353cc6f7",
       "learningActivities": 500,
       "originalSourceItems": 200,
@@ -12381,39 +12242,22 @@
         "uniqueReferences": 4,
         "distinctIndependentReferenceBundles": 1
       },
-      "hardFindingCount": 3,
-      "warningItemCount": 2,
+      "hardFindingCount": 2,
+      "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
         "severe-answer-length-clue": 0,
-        "key-stem-lexical-leakage": 2,
+        "key-stem-lexical-leakage": 0,
         "asymmetric-extreme-distractors": 0,
         "advanced-direct-recall": 0,
         "incorrect-option-feedback-detail": 0,
         "incorrect-option-choice-restatement": 0,
         "incorrect-option-full-key-echo": 0
       },
-      "priorityWarnings": [
-        {
-          "id": "tr5205-b1-024",
-          "itemNumber": 37,
-          "warnings": [
-            "key-stem-lexical-leakage"
-          ],
-          "score": 1
-        },
-        {
-          "id": "tr5205-b1-030",
-          "itemNumber": 67,
-          "warnings": [
-            "key-stem-lexical-leakage"
-          ],
-          "score": 1
-        }
-      ],
+      "priorityWarnings": [],
       "structuralVerdict": "fail-hard-qa",
       "contentDistinctnessVerdict": "reviewed-gap-open",
-      "crossPackSharedResponseKernels": 19
+      "crossPackSharedResponseKernels": 11
     }
   ],
   "verdict": {

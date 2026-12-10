@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -15,7 +16,7 @@ const { act } = React;
 const acorn = require(path.resolve(MODULES_DIR, 'acorn'));
 const axe = require(path.resolve(MODULES_DIR, 'axe-core'));
 
-const MIRROR_DIRS = ['.', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+const MIRROR_DIRS = presentCopies(['.', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
 
 function sha256(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
@@ -312,8 +313,8 @@ describe('Other Resources Polish — Wave 86 (SageLauncher, DocBuilderRenderer, 
     assertFourWayParity('packets-pictures.js');
     assertFourWayParity('packets-pictures.css');
     const audit = auditModuleAst('packets-pictures.js');
-    expect(audit.domBtnTotal).toBe(5);
-    expect(audit.domBtnTyped).toBe(5);
+    expect(audit.domBtnTotal).toBe(16); // +10 draw/crop editor (7a763f7390), +1 Word Wall (674ad195a5)
+    expect(audit.domBtnTyped).toBe(16);
     expect(audit.src.match(/createElement(?:NS)?\(/g)).toEqual(['createElement(']);
     const css = fs.readFileSync(path.resolve(ROOT, 'packets-pictures.css'), 'utf8');
     expect(css).toContain('[data-packets-pictures-root]');

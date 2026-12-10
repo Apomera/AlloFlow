@@ -56,18 +56,20 @@ describe('live aggregators grade Sequence Sense against the derived set', () => 
   const swapped = question([0, 2, 1, 3], 1);
   const grade = (answer) => aggregators.gradePresentationResponse({ itemType: 'sequence-sense', answer }, swapped);
 
+  // 87e4562163: the live grader scores the core steps only (verify, find, arrange) and gives the ordering
+  // principle as a separate +1 bonusScore that never lowers core mastery.
   it('scores either swapped position as a correct diagnosis', () => {
-    expect(grade({ verifyAnswer: 'no', clickedIdx: 1, principleAnswer: 'process' })).toMatchObject({ status: 'correct', score: 3 });
-    expect(grade({ verifyAnswer: 'no', clickedIdx: 2, principleAnswer: 'process' })).toMatchObject({ status: 'correct', score: 3 });
-    expect(grade({ verifyAnswer: 'no', clickedIdx: 0, principleAnswer: 'process' })).toMatchObject({ status: 'partially-correct', score: 2 });
+    expect(grade({ verifyAnswer: 'no', clickedIdx: 1, principleAnswer: 'process' })).toMatchObject({ status: 'correct', score: 2, bonusScore: 1 });
+    expect(grade({ verifyAnswer: 'no', clickedIdx: 2, principleAnswer: 'process' })).toMatchObject({ status: 'correct', score: 2, bonusScore: 1 });
+    expect(grade({ verifyAnswer: 'no', clickedIdx: 0, principleAnswer: 'process' })).toMatchObject({ status: 'partially-correct', score: 1 });
   });
   it('keeps legacy three-step payloads out of four and scores the arrange step when it was sent', () => {
     const legacy = grade({ verifyAnswer: 'no', clickedIdx: 2, principleAnswer: 'process' });
     expect(legacy.scoreFraction).toBe(1);
     const arranged = grade({ verifyAnswer: 'no', clickedIdx: 2, orderAnswer: [0, 1, 2, 3], principleAnswer: 'process' });
-    expect(arranged).toMatchObject({ status: 'correct', score: 4, arrangeCorrect: true, scoreFraction: 1 });
+    expect(arranged).toMatchObject({ status: 'correct', score: 3, arrangeCorrect: true, scoreFraction: 1 });
     const leftAsShown = grade({ verifyAnswer: 'no', clickedIdx: 2, orderAnswer: [0, 2, 1, 3], principleAnswer: 'process' });
-    expect(leftAsShown).toMatchObject({ status: 'partially-correct', score: 3, arrangeCorrect: false, scoreFraction: 0.75 });
+    expect(leftAsShown).toMatchObject({ status: 'partially-correct', score: 2, arrangeCorrect: false, scoreFraction: 2 / 3 });
   });
   it('does not let a forged status outrank the derived key', () => {
     expect(grade({ verifyAnswer: 'yes', clickedIdx: 1, principleAnswer: 'size', status: 'correct', score: 4 })).toMatchObject({ status: 'incorrect', score: 0 });
@@ -75,8 +77,8 @@ describe('live aggregators grade Sequence Sense against the derived set', () => 
   it('grades a correct display as correct only when the student says so, and gives the arrange point for leaving it', () => {
     const canonical = question([0, 1, 2, 3], 1); // authored index is stale: the display is already right
     const gradeCanonical = (answer) => aggregators.gradePresentationResponse({ itemType: 'sequence-sense', answer }, canonical);
-    expect(gradeCanonical({ verifyAnswer: 'yes', orderAnswer: [0, 1, 2, 3], principleAnswer: 'process' })).toMatchObject({ status: 'correct', score: 4 });
-    expect(gradeCanonical({ verifyAnswer: 'no', clickedIdx: 1, orderAnswer: [0, 1, 2, 3], principleAnswer: 'process' })).toMatchObject({ status: 'partially-correct', score: 2 });
+    expect(gradeCanonical({ verifyAnswer: 'yes', orderAnswer: [0, 1, 2, 3], principleAnswer: 'process' })).toMatchObject({ status: 'correct', score: 3 });
+    expect(gradeCanonical({ verifyAnswer: 'no', clickedIdx: 1, orderAnswer: [0, 1, 2, 3], principleAnswer: 'process' })).toMatchObject({ status: 'partially-correct', score: 1 });
   });
   it('tells the teacher which positions count and the correct order', () => {
     expect(aggregators.describePresentationCorrectAnswer(swapped)).toBe('Items 2 and 3 were swapped · Correct order: Evaporation → Condensation → Precipitation → Collection · Principle: process');

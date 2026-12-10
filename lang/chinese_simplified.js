@@ -11938,7 +11938,8 @@
     "mailbox_script_copied_with_key": "已复制！您的私人管理员令牌已写入脚本并预填在下方。",
     "auto_captured_snapshots": "📸 已自动拍摄 {count} 张教具快照",
     "create_adapted_copy_first": "请先创建改编副本，再修改原文措辞。",
-    "citation_safe_retained": "该调整更改了来源引用，因此已保留符合引用规范的原版本。"
+    "citation_safe_retained": "该调整更改了来源引用，因此已保留符合引用规范的原版本。",
+    "project_file_too_large_64mb": "此项目文件超出 64 MB 的安全上限。"
   },
   "wizard": {
     "title": "快速开始",
@@ -14542,7 +14543,10 @@
     "worksheet_no_words": "没有可用于练习纸的词汇。",
     "open_in_glossary": "在词汇表中显示",
     "vocab_tier_label": "词汇层级",
-    "example_label": "示例"
+    "example_label": "示例",
+    "edit_tier_core": "基础（日常）词汇",
+    "label_tier1": "基础词汇",
+    "tier_badge_core": "日常词汇"
   },
   "lesson_plan": {
     "toast_drafting_plan": "正在起草教案...",
@@ -22116,7 +22120,8 @@
     "share_policy_ai_off": "教师准备的资源向学生开放，人工智能已关闭。",
     "share_policy_byok": "教师准备的资源通过可选的个人人工智能开放。学生提供并测试他们自己的提供者。",
     "shared_links": "民意调查、注册和共享链接",
-    "document_builder_subtitle": "编辑、美化并预览所有格式"
+    "document_builder_subtitle": "编辑、美化并预览所有格式",
+    "share_with_students": "与学生分享"
   },
   "student": {
     "save_banner_title": "保存你的进度",
@@ -22265,8 +22270,8 @@
     "litlab_desc": "用角色配音和文学分析让故事鲜活起来",
     "poettree_title": "PoetTree 诗树",
     "poettree_desc": "用形式支架、押韵和韵律分析、AI 反馈写诗",
-    "throughline_desc": "把课程排成一条单元路径，然后在共享的学习网中查看关联的课标与证据",
-    "throughline_title": "学习网：单元路径",
+    "throughline_desc": "把课程排成一条单元路径，然后在共享的Learning Web中查看关联的课标与证据",
+    "throughline_title": "Learning Web：单元路径",
     "open_groove_desc": "创作节拍、调制合成音色，并将节奏型与真实作曲和记谱结合起来。",
     "open_groove_title": "Open Groove 音乐工作室",
     "reading_library_desc": "浏览绘本、较长的读物、教科书和原始资料",
@@ -22288,7 +22293,7 @@
     "allohaven_desc": "通过专注与反思亲手布置的温馨小屋。番茄钟 + 日志 + AI 装饰。没有排行榜，也没有断签焦虑。",
     "allohaven_title": "AlloHaven",
     "learning_web_explorer_desc": "在一张无障碍知识地图中探索课程标准、概念、课程、证据和词语联系。",
-    "learning_web_explorer_title": "学习之网：探索",
+    "learning_web_explorer_title": "Learning Web：探索",
     "lingua_desc": "积累词汇、练习口语并演练真实对话",
     "lingua_title": "Lingua 语言练习",
     "lumen_desc": "提出问题、核查精准支撑段落，并保存有据可查的学习笔记。",
@@ -22299,7 +22304,7 @@
     "text_inquiry_popup_blocked": "文本探究工作室窗口已被拦截。请允许此站点弹出窗口后再试。",
     "text_inquiry_title": "文本探究工作室",
     "ui": {
-      "learning_web_explore": "：学习之网：探索",
+      "learning_web_explore": "：Learning Web：探索",
       "lingua_practice": "：Lingua Practice",
       "litlab": "：LitLab",
       "lumen_study": "：Lumen Study",
@@ -22628,8 +22633,8 @@
     "professional_dev_title": "专业发展",
     "research_suite_desc": "开展命名研究：IRB 追踪、知情同意溯源、李克特（Likert）量表、实施保真度日志及研究数据包导出。",
     "research_suite_title": "研究套件",
-    "throughline_desc": "将各课时排布为可教学的顺序，然后在共享学习网中查看关联标准与佐证。",
-    "throughline_title": "学习网：单元路径",
+    "throughline_desc": "将各课时排布为可教学的顺序，然后在共享Learning Web中查看关联标准与佐证。",
+    "throughline_title": "Learning Web：单元路径",
     "video_studio_desc": "录制、剪辑、加字幕并导出短视频，附带适用于 NotebookLM 及其他 AI 视频工具的提示词工具。",
     "video_studio_title": "视频工作室",
     "whiteboard_desc": "用思维导图与图示整理器草绘灵感、绘制图表，并支持一键导出图片。",
@@ -22684,7 +22689,7 @@
       "edited": "· 已编辑",
       "help_me_build_a_lesson": "：帮我设计一节课",
       "leadership_hub": "：领导力中心",
-      "learning_web_unit_path": "：学习网络：单元路径",
+      "learning_web_unit_path": "：Learning Web：单元路径",
       "lumen": "：Lumen",
       "page_designer": "：页面设计器",
       "pdf_accessibility": "：PDF 无障碍",
@@ -24442,7 +24447,7 @@
     "keyboard_reorder": "按住 Alt 键加向上或向下方向键即可调整顺序。",
     "position": "位置",
     "share_pack_not_ready": "分享功能正在准备中——请稍后重试。",
-    "visualize_unit_tooltip": "在“学习网：单元路径”中打开此单元",
+    "visualize_unit_tooltip": "在“Learning Web：单元路径”中打开此单元",
     "move_all_label": "将全部 {count} 项移到",
     "move_shown_label": "将显示的 {count} 项移到",
     "move_all_choose": "选择单元",
@@ -26944,7 +26949,7 @@
         "tip": "在独立学习时段用 AlloHaven 进行短时专注。学生能看到自己的进步，而不用和同学比较。"
       },
       "learning_web": {
-        "title": "学习网",
+        "title": "Learning Web",
         "desc": "一张关于课程标准、概念、课程和证据的无障碍地图。可以探索其中的联系，或把课程排成单元路径。",
         "inputs_1": "一个主题、课程标准或课程",
         "inputs_2": "教师使用：要排序的课程",
@@ -31323,6 +31328,8 @@
     "take_home_player_progress_all": "总第 {n} 题，共 {total} 题",
     "take_home_player_tools_choices": "打开题目时朗读各个选项",
     "take_home_player_tools_choices_hint": "每个答案选项会依次播放或朗读。按“停止”或选择一个答案即可停下。",
+    "take_home_player_tools_fewer": "少一些文字",
+    "take_home_player_how_to_play": "玩法说明",
     "take_home_player_hear_all": "全部听一遍",
     "take_home_player_hear_all_name": "依次听所有选项",
     "take_home_player_hear_all_stop": "停止",
@@ -36791,8 +36798,8 @@
     "open_live_session_center": "打开实时课堂中心",
     "open_live_session_center_done": "已打开实时课堂中心。",
     "open_live_session_center_hint": "投票、分组、你画我猜与会话控制",
-    "open_mind_map": "打开学习网络：单元路径",
-    "open_mind_map_done": "已打开学习网络：单元路径。",
+    "open_mind_map": "打开Learning Web：单元路径",
+    "open_mind_map_done": "已打开Learning Web：单元路径。",
     "open_mind_map_hint": "规划课程图谱，探索关联标准、学习证据与单元联系",
     "open_pictionary_host": "启动概念你画我猜",
     "open_pictionary_host_done": "已打开概念你画我猜。选择一个概念即可从那里开始本轮游戏。",
@@ -37201,8 +37208,8 @@
       "here_cinematic_studio": "当前位置 — 影视工作室",
       "here_educator_hub": "当前位置 — 教师中心",
       "here_learning_hub": "当前位置 — 学习中心",
-      "here_learning_web_explore": "当前位置 — 学习网络：探索",
-      "here_learning_web_unit_path": "当前位置 — 学习网络：单元路径",
+      "here_learning_web_explore": "当前位置 — Learning Web：探索",
+      "here_learning_web_unit_path": "当前位置 — Learning Web：单元路径",
       "here_lingua_practice": "当前位置 — 语言练习",
       "here_lit_lab": "当前位置 — Lit Lab",
       "here_live_session": "当前位置 — 实时课堂",
@@ -46249,7 +46256,7 @@
     "alignment_graph": "课标图谱",
     "alignment_graph_3d": "3D 课标与证据图谱",
     "alignment_graph_3d_controls": "拖动可旋转 · 滚动可缩放 · 选择节点可查看详情。没有 WebGL 时，同样的阅读顺序仍然可用。",
-    "alignment_graph_3d_title": "以立体的学习网形式，探索已保存的课标、证据和发现",
+    "alignment_graph_3d_title": "以立体的Learning Web形式，探索已保存的课标、证据和发现",
     "alignment_graph_intro": "来自已导出审计图谱的只读背景信息。只显示明确存储的关系；筛选不会产生课标对齐方面的结论。",
     "alignment_graph_invalid": "课标与证据图谱不可用。",
     "alignment_graph_panel": "课标知识图谱",
@@ -46393,7 +46400,7 @@
     "lanes": "轨道",
     "lanes_arranged": "已排入泳道",
     "lanes_title": "把课程按主题线 / 阶段分组（泳道）",
-    "learning_web_alignment_title": "学习网——课标与证据",
+    "learning_web_alignment_title": "Learning Web——课标与证据",
     "lesson_label": "课时",
     "lesson_missing": "单元文件中没有这节课。",
     "lesson_missing_short": "课程缺失",
@@ -50857,7 +50864,7 @@
       "implication": "影响推演检查",
       "pilot": "小规模试点或试行",
       "pre-mortem": "事前验尸：设想失败原因",
-      "prototype": "原型或模型检验",
+      "prototype_build": "原型或模型检验",
       "source-audit": "来源与证据审查",
       "stakeholder-check": "相关方影响检查",
       "stakeholder-response": "相关方回应检查",
@@ -52378,7 +52385,10 @@
     "memory_aid": "记忆辅助工坊",
     "note_taking": "笔记模板",
     "outline": "视觉组织图",
-    "words_help_memory_aid": "每份词表仅使用一种语言，最多 40 个术语。AI 会严格针对您的术语生成记忆线索，分享前请核对。"
+    "words_help_memory_aid": "每份词表仅使用一种语言，最多 40 个术语。AI 会严格针对您的术语生成记忆线索，分享前请核对。",
+    "blank_note_template_label": "模板",
+    "blank_outline_layout_label": "组织器布局",
+    "blank_frame_type_label": "写作支架格式"
   },
   "studio": {
     "recovery_close_failed": "无法在此设备上保存你的最新更改。离开前请先下载一份项目副本。",
@@ -55519,8 +55529,8 @@
       "join_a_class_session": "加入课堂会话",
       "leadership_hub_is_open_with_administrative": "领导力中心已打开，包含行政规划、教研指导和项目工具。",
       "learning_hub_is_open_browse_learner": "学习中心已打开，可浏览学习者工具与资源。",
-      "learning_web_explore_is_open_for": "学习网络：探索已打开，可查看标准、概念、课程、证据及词汇关联。",
-      "learning_web_unit_path_is_open": "学习网络：单元路径已打开，可查看关联的课程、标准与证据。",
+      "learning_web_explore_is_open_for": "Learning Web：探索已打开，可查看标准、概念、课程、证据及词汇关联。",
+      "learning_web_unit_path_is_open": "Learning Web：单元路径已打开，可查看关联的课程、标准与证据。",
       "lesson_revision_is_unavailable": "课程修订暂不可用。",
       "lesson_revision_is_unavailable_reload_the": "课程修订暂不可用，请重新加载应用。",
       "lingua_practice_is_open_for_language": "语言练习已打开，可用于语言学习与练习。",
@@ -56137,27 +56147,27 @@
     "all_node_types": "所有节点类型",
     "all_relationships": "所有关系类型",
     "callback": {
-      "close_failed": "无法关闭学习网络浏览器。",
+      "close_failed": "无法关闭Learning Web浏览器。",
       "open_failed": "无法打开该资源。",
       "selection_failed": "无法共享当前选择。"
     },
-    "close": "关闭学习网络浏览器",
+    "close": "关闭Learning Web浏览器",
     "counts": "显示 {nodes}/{totalNodes} 个节点；{edges}/{totalEdges} 条关系。",
     "current_resource": "当前资源",
     "description": "探索课程标准、概念、学习体验、佐证与研究发现之间的关联。关系图与无障碍视图展示的是同一份只读图谱。",
     "diagram": {
       "description": "包含 {nodes} 个节点和 {edges} 条分类关系。请使用图后的大纲与关系表选中条目并查看佐证。",
       "sampled": "为便于阅读，图示仅展示全部 {total} 条关系中的 {shown} 条；下方关系表包含完整的已显示集合。",
-      "title": "学习网络关系图"
+      "title": "Learning Web关系图"
     },
-    "diagram_scroll": "学习网络图谱",
+    "diagram_scroll": "Learning Web图谱",
     "empty": {
-      "default": "暂无可用的学习网络关联。",
-      "filtered": "没有符合当前筛选条件的学习网络条目。"
+      "default": "暂无可用的Learning Web关联。",
+      "filtered": "没有符合当前筛选条件的Learning Web条目。"
     },
     "evidence": "佐证：",
     "explanation": "说明：",
-    "filters": "学习网络筛选器",
+    "filters": "Learning Web筛选器",
     "focus_connections": "聚焦关联",
     "focus_status": "图谱已聚焦于“{label}”：{nodes} 个节点、{edges} 条关系。完整大纲与表格保留在下方。",
     "graph_source": "图谱来源",
@@ -56194,7 +56204,7 @@
       "source": "佐证来源",
       "to": "终点"
     },
-    "title": "学习网络浏览器",
+    "title": "Learning Web浏览器",
     "warning": {
       "bounded": "为保证运行性能，图谱显示范围已作限制。",
       "invalid": "概念图格式无效（不是 acg/v1 图谱）。"

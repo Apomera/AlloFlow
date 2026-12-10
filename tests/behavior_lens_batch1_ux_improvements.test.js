@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { React, baseProps, setupBehaviorLens } from './helpers/behavior_lens_harness.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const { createRoot } = require(resolve('desktop/web-app/node_modules/react-dom/client'));
@@ -179,11 +180,11 @@ describe('BehaviorLens Batch 1 UX improvements (Items 5, 10, 12, 13, 14)', () =>
 
   it('keeps all 4 BehaviorLens deployment mirrors byte-identical', () => {
     const rootSrc = readFileSync(resolve('behavior_lens_module.js'), 'utf8');
-    for (const mirror of [
+    for (const mirror of presentCopies([
       'desktop/web-app/public/behavior_lens_module.js',
       'desktop/web-app/build/behavior_lens_module.js',
       'desktop/app-build/behavior_lens_module.js'
-    ]) {
+    ])) {
       expect(readFileSync(resolve(mirror), 'utf8')).toBe(rootSrc);
     }
   });

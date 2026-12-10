@@ -31,7 +31,8 @@ afterAll(async () => { await browser?.close(); }, 60000);
 // dotted underline remains a cue after the generic prose reset removes borders.
 const word = id => `<span id="${id}" role="button" tabindex="0" data-exact-word="true" class="cursor-help rounded hover:bg-yellow-100 focus-visible:ring-2 focus-visible:ring-indigo-600">sunlight</span>`;
 const glossaryClasses = 'allo-glossary-term cursor-help border-b border-dotted rounded px-0.5 transition-colors inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 text-indigo-600';
-const markup = `<div id="shell" class="theme-light"><main class="allo-docsuite"><div id="reading" data-reading-theme="green"><section data-adapted-reader>
+// As in the app, the reading-theme region sits in #allo-resource (the dialog bridge excludes it).
+const markup = `<div id="shell" class="theme-light"><main id="allo-resource" class="allo-docsuite"><div id="reading" data-reading-theme="green"><section data-adapted-reader>
   <button id="toolbar" class="rounded border bg-white px-3 py-2">Display</button>
   <button id="display" type="button" data-reader-display aria-expanded="false" class="min-h-11 inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"><span id="display-preview" aria-hidden="true" class="font-serif text-base leading-none">Aa</span>Display<svg id="display-icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m6 9 6 6 6-6" /></svg></button>
   <nav data-reading-outline class="rounded-xl border border-indigo-200 bg-white p-3"><ol>

@@ -155,7 +155,21 @@ describe('rock cycle colour contrast', () => {
   // an ink so the split cannot quietly collapse back.
   it('every family/type ink clears AA as text on white', () => {
     PATHS.forEach((p) => {
-      const src = readFileSync(p, 'utf8');
+      const full = readFileSync(p, 'utf8');
+      // The Wave 53 3-theme palette (_rkW53Palette, 2026-12-06) pairs each
+      // theme's ink with its OWN card (white on black in contrast, light on
+      // slate in dark), so it is checked against that card, not against white.
+      const palStart = full.indexOf('function _rkW53Palette(');
+      const palEnd = full.indexOf('\n  }\n', palStart);
+      expect(palStart, '_rkW53Palette moved').toBeGreaterThan(-1);
+      const palette = full.slice(palStart, palEnd);
+      const themes = [...palette.matchAll(/card:\s*'(#[0-9a-fA-F]{6})'[\s\S]*?ink:\s*'(#[0-9a-fA-F]{6})'/g)];
+      expect(themes).toHaveLength(3);
+      themes.forEach(([, card, ink]) => {
+        const r = contrast(ink, card);
+        expect(r, `palette ink ${ink} on ${card} = ${r.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+      });
+      const src = full.slice(0, palStart) + full.slice(palEnd);
       const inks = [...src.matchAll(/ink:\s*'(#[0-9a-fA-F]{6})'/g)].map((m) => m[1]);
       // rockCycle ROCKS (3) + rocks ROCK_TYPES (3)
       expect(inks.length).toBeGreaterThanOrEqual(6);

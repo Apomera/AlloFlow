@@ -296,7 +296,8 @@ describe('DbqView (view_dbq_module.js)', () => {
     act(() => {
       printBtn.click();
     });
-    expect(addToast).toHaveBeenCalledWith('Pop-up blocked. Please allow pop-ups to print the DBQ packet.');
+    // 674ad195a5: a blocked pop-up now downloads a printable HTML packet instead and says so.
+    expect(addToast).toHaveBeenCalledWith('Pop-up blocked — downloaded a printable DBQ HTML packet instead.', 'info');
 
     let writtenHtml = '';
     const mockWin = {
@@ -316,7 +317,7 @@ describe('DbqView (view_dbq_module.js)', () => {
     });
     expect(mockWin.document.write).toHaveBeenCalledTimes(1);
     expect(mockWin.document.close).toHaveBeenCalledTimes(1);
-    expect(writtenHtml).toMatch(/^<!DOCTYPE html><html lang="es">/);
+    expect(writtenHtml).toMatch(/^<!DOCTYPE html><html lang="es" dir="ltr">/); // 674ad195a5 added dir
     expect(writtenHtml).toContain('&lt;script&gt;alert(&quot;happ&quot;)&lt;/script&gt;');
     expect(writtenHtml).toContain('&lt;img onerror=&quot;xss&quot; src=x&gt;');
     expect(writtenHtml).toContain('&lt;script&gt;persp&lt;/script&gt;');

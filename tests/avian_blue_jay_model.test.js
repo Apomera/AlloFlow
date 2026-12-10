@@ -28,9 +28,11 @@ describe('shared blue jay anatomy', () => {
     const bird = api.create(THREE, 'blueJay', { quality }), dove = api.create(THREE, 'mourningDove', { quality });
     try {
       expect(Object.isFrozen(bird.profile)).toBe(true);
-      expect(bird.profile).toMatchObject({ speciesId: 'blueJay', leg: .037, stance: .015, ankleZ: .002,
+      // Songbirds stand low: the drawn .037 leg is shortened by 40% of the belly clearance.
+      expect(bird.profile).toMatchObject({ speciesId: 'blueJay', stance: .015, ankleZ: .002,
         stepLift: .012, walkReach: .023, wingbeatCruise: 5.4, wingbeatBurst: 6.4 });
-      expect(bird.profile.ankleY).toBeCloseTo(-.034, 12);
+      expect(bird.profile.leg).toBeCloseTo(.019, 12);
+      expect(bird.profile.ankleY).toBeCloseTo(-.016, 12);
       expect(meshes(bird)).toHaveLength(9);
       expect(new Set(meshes(bird).map(part => part.material)).size).toBe(3);
       const head = bird.root.getObjectByName('woodland-head-plumage').geometry.attributes;

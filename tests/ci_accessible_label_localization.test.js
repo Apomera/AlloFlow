@@ -19,7 +19,8 @@ function find(tree, predicate) {
 describe('CI accessible label localization', () => {
   it('passes the Watercycle host translator through its lazy Water Worlds surface', () => {
     const source = read('stem_lab/stem_tool_watercycle.js');
-    const slotSource = sliceBetween(source, '  function WaterWorldsSlot(props)', '  if(!window.StemLab', {
+    // 3886848bbf rewrote the old "if(!window.StemLab" guard; the slot now ends where WaterCyclePilotStage begins.
+    const slotSource = sliceBetween(source, '  function WaterWorldsSlot(props)', '  function WaterCyclePilotStage(props)', {
       file: 'stem_lab/stem_tool_watercycle.js', label: 'Water Worlds slot',
     });
     const host = { WaterWorldsView: function View() {} };

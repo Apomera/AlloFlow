@@ -458,7 +458,7 @@ module.exports = [
       'Maintaining one standard evacuation procedure that treats physical and sensory disability accommodations separately later.',
     ],
     notes: [
-      'Improvised roles create dangerous gaps and confusion during emergencies; clear preassigned assigned incident roles are essential.',
+      'Improvised roles create dangerous gaps and confusion during emergencies; clear incident roles must be preassigned before a crisis occurs.',
       'Unverified social-media updates spread rumor and panic, whereas crisis plans rely on verified, coordinated official channels.',
       'Accessibility for students and staff with mobility, sensory, or communication needs must be built into the core crisis plan.',
     ],

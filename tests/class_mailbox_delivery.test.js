@@ -268,13 +268,14 @@ describe('deliver: files into the owner Drive, converted when Google has a nativ
 
         const doc = call({ a: 'deliver', admin, name: 'reading.html', mime: 'text/html; charset=utf-8', text: '<h1>Hi</h1>' });
         expect(doc.converted).toBe(true);
-        expect(parseMultipart(fetches[1].options).mediaType).toBe('text/html');
+        // 674ad195a5: text media parts now declare UTF-8 so non-ASCII text survives the upload.
+        expect(parseMultipart(fetches[1].options).mediaType).toBe('text/html; charset=UTF-8');
         expect(parseMultipart(fetches[1].options).mediaBody).toBe('<h1>Hi</h1>');
 
         const kept = call({ a: 'deliver', admin, name: 'reading.html', mime: 'text/html', text: '<h1>Hi</h1>', convert: 'none' });
         expect(kept.converted).toBe(false);
         expect(fetches).toHaveLength(2);
-        expect(files.at(-1)).toMatchObject({ name: 'reading.html', mime: 'text/html', content: '<h1>Hi</h1>', folder: 'Delivered documents' });
+        expect(files.at(-1)).toMatchObject({ name: 'reading.html', mime: 'text/html; charset=UTF-8', content: '<h1>Hi</h1>', folder: 'Delivered documents' });
     });
 
     it('stores a PDF as-is through DriveApp, never through the REST upload', () => {

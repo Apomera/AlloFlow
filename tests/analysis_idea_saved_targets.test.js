@@ -2,6 +2,7 @@ import {beforeAll,describe,it,expect,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {loadAlloModule} from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 const require=createRequire(import.meta.url),parser=require('@babel/parser');
 const propertyKey=property=>property?.key?.name||property?.key?.value;
 function findOne(source,predicate){
@@ -18,7 +19,7 @@ function inspectAdapter(source){
  const target=name=>value('currentAnalysisTargets').properties.find(property=>propertyKey(property)===name).value,expression=node=>source.slice(node.start,node.end);
  return{text,ids:{content:expression(value('generatedContent')),teacher:expression(value('isTeacherMode')),processing:expression(value('isProcessing')),grade:expression(target('grade')),dok:expression(target('dok')),generate:text.slice(call.callee.start,call.callee.end)}};
 }
-const surfaces=['AlloFlowANTI.txt','desktop/web-app/src/AlloFlowANTI.txt','desktop/web-app/src/App.jsx',...['desktop/app-build','desktop/web-app/build'].map(base=>base+'/'+readFileSync(base+'/index.html','utf8').match(/src="\.\/(static\/js\/main\.[a-f0-9]+\.js)"/)[1])];
+const surfaces=['AlloFlowANTI.txt','desktop/web-app/src/AlloFlowANTI.txt','desktop/web-app/src/App.jsx',...presentCopies(['desktop/app-build','desktop/web-app/build']).map(base=>base+'/'+readFileSync(base+'/index.html','utf8').match(/src="\.\/(static\/js\/main\.[a-f0-9]+\.js)"/)[1])];
 const sourceFor=file=>{const s=readFileSync(file,'utf8');return process.env.SOURCE_IDEA_TARGETS_PREVIEW==='1'?require('../tmp/literacy-four-followup-01a18ff4/host-patch.cjs').patchIdeas(s).source:s;};
 const adapters=new Map();
 function adapter(file,{targets,teacher=true,processing=false,generate=vi.fn()}={}){

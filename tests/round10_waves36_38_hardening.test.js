@@ -52,9 +52,14 @@ describe('Round 10 Wave 36: Remote MCP Service security & lifecycle hardening', 
     expect(store).toContain('AND input_key IS NULL\n         AND result_key IS NULL\n         AND report_key IS NULL');
     expect(store).toContain('const completedGraceCutoff = now - 300;');
     expect(store).toContain('AND created_at > ?');
-    expect(ops.indexOf('await listCleanupJobs(env, config)')).toBeLessThan(
-      ops.indexOf('await listDispatchPendingJobs(env, config)'),
+    // Re-pinned 2026-12-09 (owner-approved): redispatch runs FIRST, on purpose (see the code's own
+    // comment), so a valid job whose first workflow trigger failed gets its dispatch attempt
+    // before the cleanup sweep can expire it as unstarted.
+    expect(ops.indexOf('await listDispatchPendingJobs(env, config)')).toBeGreaterThan(-1);
+    expect(ops.indexOf('await listDispatchPendingJobs(env, config)')).toBeLessThan(
+      ops.indexOf('await listCleanupJobs(env, config)'),
     );
+    expect(ops).toContain('// Redispatch pending queued jobs BEFORE expiring unstarted jobs');
     expect(ops).toContain('if (!(await claimExpiredUploadForDeletion(env, upload.id)))');
   });
 
@@ -148,7 +153,9 @@ describe('Round 10 Wave 37: Standalone studios Part 1 hardening', () => {
     const ic = read('it_coach/it_coach.html');
     const ti = read('text_inquiry/text_inquiry.html');
 
-    expect(ic).toContain("script-src 'self' 'unsafe-inline'; frame-src 'none';");
+    // fec534c0da added default-src/style/img/media directives between these two; both still hold.
+    expect(ic).toContain("default-src 'self'; script-src 'self' 'unsafe-inline';");
+    expect(ic).toContain("frame-src 'none'; object-src 'none';");
     expect(ic).toContain('var startingPip = false;');
     expect(ic).toContain('if (cv.width !== v.videoWidth || cv.height !== v.videoHeight)');
     expect(ic).toContain("if (track && track.readyState === 'ended')");
@@ -162,7 +169,8 @@ describe('Round 10 Wave 37: Standalone studios Part 1 hardening', () => {
     expect(ti).toContain('id="concordanceSummary" role="status" aria-live="polite"');
     expect(ti).toContain("use.setAttribute('aria-label','Use this source: '+row.title)");
     expect(ti).toContain("els.sourceSearchBtn.setAttribute('aria-busy','true')");
-    expect(ti).toContain('URL.revokeObjectURL(url);},2000)');
+    // 674ad195a5: revoke is now try-wrapped after 1.5 s, with the link removed in finally.
+    expect(ti).toContain('finally { link.remove(); setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},1500); }');
   });
 });
 

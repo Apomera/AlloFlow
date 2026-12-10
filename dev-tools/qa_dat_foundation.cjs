@@ -98,6 +98,15 @@ function jaccardSimilarity(left, right) {
   return union ? intersection / union : 0;
 }
 
+// Items that share a reading passage carry it in the prompt before a blank line and "Question: ".
+// Same passage: compare the questions only. Different or no passage: compare whole prompts.
+function passageAwareSimilarity(left, right) {
+  const split = (value) => { const s = String(value || ''); const i = s.lastIndexOf('\n\nQuestion: '); return i >= 0 ? [s.slice(0, i), s.slice(i + 12)] : ['', s]; };
+  const [pa, qa] = split(left);
+  const [pb, qb] = split(right);
+  return pa && pa === pb ? jaccardSimilarity(qa, qb) : jaccardSimilarity(left, right);
+}
+
 function validHttpsUrl(value) {
   try { return new URL(value).protocol === 'https:'; } catch (_) { return false; }
 }
@@ -426,7 +435,7 @@ function main() {
       promptExact.set(norm, items[i].id);
     }
     for (let j = i + 1; j < items.length; j += 1) {
-      if (jaccardSimilarity(items[i].prompt, items[j].prompt) >= 0.80) {
+      if (passageAwareSimilarity(items[i].prompt, items[j].prompt) >= 0.80) {
         addFinding('prompt-originality', 'hard', `High-similarity prompts (>=0.80): ${items[i].id} and ${items[j].id}`);
       }
     }

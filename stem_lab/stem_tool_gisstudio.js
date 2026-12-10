@@ -3992,7 +3992,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   function localizeGISReportDocument(html, model, override) {
     var hasLocale = !!override || !!(model && (model.localeOptions || model.locale || model.lang || model.dir));
     if (!hasLocale) return html;
-    return String(html || '').replace('<html lang="en">', '<html' + reportLocaleAttributes(model, override) + '>');
+    // Builders emit the page's lang and dir; an explicit report locale replaces both.
+    return String(html || '').replace(/<html lang="[^"]*" dir="(?:ltr|rtl)">/, '<html' + reportLocaleAttributes(model, override) + '>');
   }
 
   function localizedGISReportBuilder(builder) {
@@ -6071,8 +6072,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           }).join('; ');
           var crisisMsg = _gisScreenCrisis(String(metricLabel || '') + '\n' + data + '\n' + geoPayload);
           if (crisisMsg) {
-            setAIText(crisisMsg);
-            announce(crisisMsg);
+            setAIText(__alloT('stem.gisstudio.crisis_support', 'If you or someone you know is in crisis or immediate danger, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 right now.'));
+            announce(__alloT('stem.gisstudio.crisis_support', 'If you or someone you know is in crisis or immediate danger, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 right now.'));
             return;
           }
           setAIBusy(true);
@@ -9236,18 +9237,18 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('rect', { x: 8, y: 9, width: 166, height: 44, rx: 10, fill: gisStage === 'acquire' ? 'rgba(20,184,166,0.34)' : 'rgba(15,48,64,0.6)', stroke: gisStage === 'acquire' ? '#5eead4' : '#3f6b82', strokeWidth: gisStage === 'acquire' ? 2 : 1.3 }),
                 gisStage === 'acquire' && h('circle', { className: 'gis-beacon-pulse', cx: 22, cy: 22, r: 4.5, fill: '#5eead4', opacity: 0.45 }),
                 gisStage === 'acquire' && h('circle', { cx: 22, cy: 22, r: 2.5, fill: '#5eead4' }),
-                h('text', { x: 91, y: 27, textAnchor: 'middle', fill: '#f0fdfa', fontSize: 11.5, fontWeight: 800 }, '1. Acquire & Project'),
-                h('text', { x: 91, y: 43, textAnchor: 'middle', fill: '#bae6fd', fontSize: 10.5 }, 'CRS · CSV · GeoJSON'),
+                h('text', { x: 91, y: 27, textAnchor: 'middle', fill: '#f0fdfa', fontSize: 11.5, fontWeight: 800 }, __alloT('stem.gisstudio.flow_acquire_title', '1. Acquire & Project')),
+                h('text', { x: 91, y: 43, textAnchor: 'middle', fill: '#bae6fd', fontSize: 10.5 }, __alloT('stem.gisstudio.flow_acquire_sub', 'CRS · CSV · GeoJSON')),
                 h('rect', { x: 208, y: 9, width: 164, height: 44, rx: 10, fill: gisStage === 'map' ? 'rgba(14,165,233,0.32)' : 'rgba(15,48,64,0.6)', stroke: gisStage === 'map' ? '#38bdf8' : '#3f6b82', strokeWidth: gisStage === 'map' ? 2 : 1.3 }),
                 gisStage === 'map' && h('circle', { className: 'gis-beacon-pulse', cx: 222, cy: 22, r: 4.5, fill: '#38bdf8', opacity: 0.45 }),
                 gisStage === 'map' && h('circle', { cx: 222, cy: 22, r: 2.5, fill: '#38bdf8' }),
-                h('text', { x: 290, y: 27, textAnchor: 'middle', fill: '#f0fdfa', fontSize: 11.5, fontWeight: 800 }, '2. Map & Classify'),
-                h('text', { x: 290, y: 43, textAnchor: 'middle', fill: '#bae6fd', fontSize: 10.5 }, 'Layers · Compare · Raster'),
+                h('text', { x: 290, y: 27, textAnchor: 'middle', fill: '#f0fdfa', fontSize: 11.5, fontWeight: 800 }, __alloT('stem.gisstudio.flow_map_title', '2. Map & Classify')),
+                h('text', { x: 290, y: 43, textAnchor: 'middle', fill: '#bae6fd', fontSize: 10.5 }, __alloT('stem.gisstudio.flow_map_sub', 'Layers · Compare · Raster')),
                 h('rect', { x: 406, y: 9, width: 166, height: 44, rx: 10, fill: gisStage === 'analyze' ? 'rgba(245,158,11,0.28)' : 'rgba(15,48,64,0.6)', stroke: gisStage === 'analyze' ? '#fbbf24' : '#3f6b82', strokeWidth: gisStage === 'analyze' ? 2 : 1.3 }),
                 gisStage === 'analyze' && h('circle', { className: 'gis-beacon-pulse', cx: 420, cy: 22, r: 4.5, fill: '#fbbf24', opacity: 0.45 }),
                 gisStage === 'analyze' && h('circle', { cx: 420, cy: 22, r: 2.5, fill: '#fbbf24' }),
-                h('text', { x: 489, y: 27, textAnchor: 'middle', fill: '#f0fdfa', fontSize: 11.5, fontWeight: 800 }, '3. Analyze & Compose'),
-                h('text', { x: 489, y: 43, textAnchor: 'middle', fill: '#fde68a', fontSize: 10.5 }, 'Missions · Story · Evidence')
+                h('text', { x: 489, y: 27, textAnchor: 'middle', fill: '#f0fdfa', fontSize: 11.5, fontWeight: 800 }, __alloT('stem.gisstudio.flow_analyze_title', '3. Analyze & Compose')),
+                h('text', { x: 489, y: 43, textAnchor: 'middle', fill: '#fde68a', fontSize: 10.5 }, __alloT('stem.gisstudio.flow_analyze_sub', 'Missions · Story · Evidence'))
               )
             ),
             // One-click GIS starter workflow chips (44px touch targets, hidden when teacher-locked)

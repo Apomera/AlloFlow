@@ -42,10 +42,15 @@ describe('Document Builder export handoff', () => {
   it('keeps the Builder open when the print popup is blocked', async () => {
     const d = deps();
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
-    const ok = await executeExportFromPreview(d);
-    expect(ok).toBe(false);
-    expect(d.setShowExportPreview).not.toHaveBeenCalled();
-    expect(window.AlloFlowUX.toast).toHaveBeenCalled();
+    // fec534c0da: a blocked pop-up first tries a printable-HTML download; take that away so the handoff truly fails.
+    const createObjectURL = URL.createObjectURL;
+    URL.createObjectURL = undefined;
+    try {
+      const ok = await executeExportFromPreview(d);
+      expect(ok).toBe(false);
+      expect(d.setShowExportPreview).not.toHaveBeenCalled();
+      expect(window.AlloFlowUX.toast).toHaveBeenCalled();
+    } finally { URL.createObjectURL = createObjectURL; }
     open.mockRestore();
   });
 

@@ -174,7 +174,7 @@ describe('Wave 70 — Literacy CBM UDL Print Defaults Sync & Closed-Loop Follow-
     // Switch to NWF -> Word Sounds
     d.getElementById('f-lit-kind').value = 'NWF';
     d.getElementById('f-lit-kind').dispatchEvent(new w.Event('change', { bubbles: true }));
-    expect(fuBtn.textContent).toBe('Make Word Sounds practice');
+    expect(fuBtn.textContent).toBe('Make phonics and sound practice'); // 2026-12-09: plain wording (owner)
     fuBtn.click();
     expect(redirected).toHaveLength(2);
     expect(redirected[1].href).toBe('packets-make.html');
@@ -184,7 +184,7 @@ describe('Wave 70 — Literacy CBM UDL Print Defaults Sync & Closed-Loop Follow-
     // Switch to LNF -> Symbol Runner
     d.getElementById('f-lit-kind').value = 'LNF';
     d.getElementById('f-lit-kind').dispatchEvent(new w.Event('change', { bubbles: true }));
-    expect(fuBtn.textContent).toBe('Make Symbol Runner practice');
+    expect(fuBtn.textContent).toBe('Make quick-naming practice'); // 2026-12-09: plain wording (owner)
     fuBtn.click();
     expect(redirected).toHaveLength(3);
     expect(redirected[2].href).toBe('packets-symbol-runner.html');

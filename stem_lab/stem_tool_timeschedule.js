@@ -1384,7 +1384,7 @@
                       placeholder: t('stem.timeschedule.custom_name_placeholder', 'Example: Reading time'),
                       onChange: function (e) { upd({ customDraftName: e.target.value }); },
                       onKeyDown: function (e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter') addCustomEvent(); },
-                      className: 'mt-1 w-full rounded-lg border border-violet-300 bg-white px-3 py-2 text-sm font-bold'
+                      className: 'mt-1 w-full rounded-lg border border-violet-500 bg-white px-3 py-2 text-sm font-bold'
                     })),
                   h('div', { className: 'grid grid-cols-2 gap-3' },
                     h('label', { htmlFor: 'ts-custom-start', className: 'block text-xs font-bold text-slate-700' },
@@ -1392,14 +1392,14 @@
                       h('input', {
                         id: 'ts-custom-start', type: 'time', value: draftStart,
                         onChange: function (e) { upd({ customDraftStart: e.target.value }); },
-                        className: 'mt-1 w-full rounded-lg border border-violet-300 bg-white px-3 py-2 text-sm font-bold'
+                        className: 'mt-1 w-full rounded-lg border border-violet-500 bg-white px-3 py-2 text-sm font-bold'
                       })),
                     h('label', { htmlFor: 'ts-custom-end', className: 'block text-xs font-bold text-slate-700' },
                       t('stem.timeschedule.end', 'End'),
                       h('input', {
                         id: 'ts-custom-end', type: 'time', value: draftEnd,
                         onChange: function (e) { upd({ customDraftEnd: e.target.value }); },
-                        className: 'mt-1 w-full rounded-lg border border-violet-300 bg-white px-3 py-2 text-sm font-bold'
+                        className: 'mt-1 w-full rounded-lg border border-violet-500 bg-white px-3 py-2 text-sm font-bold'
                       }))),
                   h('div', { role: 'group', 'aria-label': t('stem.timeschedule.block_color', 'Block color'), className: 'flex items-center gap-2 flex-wrap' },
                     h('span', { className: 'text-xs font-bold text-slate-700' }, t('stem.timeschedule.block_color_label', 'Color:')),

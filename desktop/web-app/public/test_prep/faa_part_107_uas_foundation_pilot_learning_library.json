@@ -4796,152 +4796,673 @@
     {
       "term": "Remote Pilot in Command (RPIC)",
       "definition": "Certificated remote pilot holding final authority and legal responsibility under 14 CFR Part 107 for preflight inspection, safe operation, regulatory compliance, and emergency response.",
-      "unitId": "uas-d1-regulations-airspace"
+      "unitId": "uas-d1-regulations-airspace",
+      "id": "faa-part-107-uas-foundation-pilot-term-f20c577e8cce3f08",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "remote pilot in command (rpic)",
+          "remote pilot in command",
+          "rpic"
+        ],
+        "occurrenceCount": 12,
+        "chapterIds": [
+          "uas-ch-01",
+          "uas-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "uas-ch-01",
+            "chapterTitle": "Chapter 1: 14 CFR Part 107 Regulations & National Airspace System",
+            "sectionId": "uas-ch-01-sec-02",
+            "sectionHeading": "Operating Limits: 400 ft AGL & Structure Buffer, 87 kt / 100 mph, VLOS, Night Anti-Collision 3 SM & Civil Twilight",
+            "occurrences": 3
+          },
+          {
+            "chapterId": "uas-ch-04",
+            "chapterTitle": "Chapter 4: Maintenance, ADM, CRM & Emergency Procedures",
+            "sectionId": "uas-ch-04-sec-01",
+            "sectionHeading": "Preflight Inspection, Scheduled Maintenance, Airworthiness & Firmware/Propeller Checks",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "uas-ch-04",
+            "chapterTitle": "Chapter 4: Maintenance, ADM, CRM & Emergency Procedures",
+            "sectionId": "uas-ch-04-sec-04",
+            "sectionHeading": "Crew Resource Management (CRM), Visual Observer Coordination, IMSAFE, Hypoxia & Alcohol (0.04% / 8 hr)",
+            "occurrences": 6
+          },
+          {
+            "chapterId": "uas-ch-04",
+            "chapterTitle": "Chapter 4: Maintenance, ADM, CRM & Emergency Procedures",
+            "sectionId": "uas-ch-04-sec-05",
+            "sectionHeading": "In-Flight Emergencies: Lost Link, Flyaway, Loss of GPS, Emergency Deviation & Accident Reporting (>= $500 / 10 Days)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Remote Identification (14 CFR Part 89)",
       "definition": "Digital license plate broadcast required for registered sUAS via built-in Standard Remote ID, a VLOS-only Remote ID Broadcast Module, or flight exclusively inside an FAA-Recognized Identification Area (FRIA).",
-      "unitId": "uas-d1-regulations-airspace"
+      "unitId": "uas-d1-regulations-airspace",
+      "id": "faa-part-107-uas-foundation-pilot-term-6b274b615f16d73e"
     },
     {
       "term": "Visual Line of Sight (VLOS)",
       "definition": "Continuous unaided visual contact (corrective lenses allowed; binoculars/FPV goggles alone excluded) enabling the RPIC, manipulator, or VO to determine aircraft location, attitude, altitude, direction, and airspace hazards.",
-      "unitId": "uas-d1-regulations-airspace"
+      "unitId": "uas-d1-regulations-airspace",
+      "id": "faa-part-107-uas-foundation-pilot-term-d2ad0c9fd6d4261c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "visual line of sight (vlos)",
+          "visual line of sight",
+          "vlos"
+        ],
+        "occurrenceCount": 7,
+        "chapterIds": [
+          "uas-ch-01",
+          "uas-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "uas-ch-01",
+            "chapterTitle": "Chapter 1: 14 CFR Part 107 Regulations & National Airspace System",
+            "sectionId": "uas-ch-01-sec-01",
+            "sectionHeading": "Part 107 Applicability, Registration (0.55–55 lb), Remote ID & 24-Month Recurrent Currency",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "uas-ch-01",
+            "chapterTitle": "Chapter 1: 14 CFR Part 107 Regulations & National Airspace System",
+            "sectionId": "uas-ch-01-sec-02",
+            "sectionHeading": "Operating Limits: 400 ft AGL & Structure Buffer, 87 kt / 100 mph, VLOS, Night Anti-Collision 3 SM & Civil Twilight",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "uas-ch-01",
+            "chapterTitle": "Chapter 1: 14 CFR Part 107 Regulations & National Airspace System",
+            "sectionId": "uas-ch-01-sec-03",
+            "sectionHeading": "Operations Over People (Categories 1–4), Moving Vehicles & Part 107.205 Waivers",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "uas-ch-04",
+            "chapterTitle": "Chapter 4: Maintenance, ADM, CRM & Emergency Procedures",
+            "sectionId": "uas-ch-04-sec-04",
+            "sectionHeading": "Crew Resource Management (CRM), Visual Observer Coordination, IMSAFE, Hypoxia & Alcohol (0.04% / 8 hr)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Civil Twilight",
       "definition": "Thirty minutes before official sunrise to official sunrise and official sunset to 30 minutes after official sunset (published Air Almanac times in Alaska), requiring operational 3 SM flashing anti-collision lighting.",
-      "unitId": "uas-d1-regulations-airspace"
+      "unitId": "uas-d1-regulations-airspace",
+      "id": "faa-part-107-uas-foundation-pilot-term-0ea68175f7efa4ec",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "civil twilight"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "uas-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "uas-ch-01",
+            "chapterTitle": "Chapter 1: 14 CFR Part 107 Regulations & National Airspace System",
+            "sectionId": "uas-ch-01-sec-02",
+            "sectionHeading": "Operating Limits: 400 ft AGL & Structure Buffer, 87 kt / 100 mph, VLOS, Night Anti-Collision 3 SM & Civil Twilight",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Operations Over People (Categories 1–4)",
       "definition": "Four Part 107 Subpart D compliance tiers permitting flight over non-participants without a waiver: Cat 1 (<=0.55 lb), Cat 2 (<=11 ft-lb DOC), Cat 3 (<=25 ft-lb closed/transit), and Cat 4 (Part 21 airworthiness).",
-      "unitId": "uas-d1-regulations-airspace"
+      "unitId": "uas-d1-regulations-airspace",
+      "id": "faa-part-107-uas-foundation-pilot-term-492453ba921383b3",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "operations over people (categories 1–4)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "uas-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "uas-ch-01",
+            "chapterTitle": "Chapter 1: 14 CFR Part 107 Regulations & National Airspace System",
+            "sectionId": "uas-ch-01-sec-03",
+            "sectionHeading": "Operations Over People (Categories 1–4), Moving Vehicles & Part 107.205 Waivers",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "LAANC (Low Altitude Authorization and Notification Capability)",
       "definition": "Automated FAA-industry portal providing near-real-time Part 107 controlled airspace authorizations up to published UAS Facility Map (UASFM) grid ceilings around participating Class B, C, D, and E surface airports.",
-      "unitId": "uas-d1-regulations-airspace"
+      "unitId": "uas-d1-regulations-airspace",
+      "id": "faa-part-107-uas-foundation-pilot-term-a115c50412fbdd95",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "laanc (low altitude authorization and notification capability)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "uas-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "uas-ch-01",
+            "chapterTitle": "Chapter 1: 14 CFR Part 107 Regulations & National Airspace System",
+            "sectionId": "uas-ch-01-sec-05",
+            "sectionHeading": "Sectional Aeronautical Charts, VFR Symbols, Latitude/Longitude, LAANC & NOTAMs",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Temporary Flight Restriction (TFR)",
       "definition": "Regulatory airspace restriction issued via FDC NOTAM prohibiting unauthorized flight around VIP movements, wildfires, disasters, or major stadiums (3 NM / 3,000 ft AGL from 1 hr pre to 1 hr post).",
-      "unitId": "uas-d1-regulations-airspace"
+      "unitId": "uas-d1-regulations-airspace",
+      "id": "faa-part-107-uas-foundation-pilot-term-b8cdb0d6fb2fa5f6",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "temporary flight restriction (tfr)",
+          "temporary flight restriction",
+          "tfr"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "uas-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "uas-ch-01",
+            "chapterTitle": "Chapter 1: 14 CFR Part 107 Regulations & National Airspace System",
+            "sectionId": "uas-ch-01-sec-04",
+            "sectionHeading": "Airspace Classification (Class B/C/D/E/G), Special Use Airspace (P/R/MOA/W/A) & TFRs",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Military Operations Area (MOA)",
       "definition": "Non-regulatory Special Use Airspace established to separate military combat training from IFR traffic; Part 107 flights are not banned but require checking active hours and exercising extreme vigilance.",
-      "unitId": "uas-d1-regulations-airspace"
+      "unitId": "uas-d1-regulations-airspace",
+      "id": "faa-part-107-uas-foundation-pilot-term-b6a6d33506c9609f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "military operations area (moa)",
+          "military operations area",
+          "moa"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "uas-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "uas-ch-01",
+            "chapterTitle": "Chapter 1: 14 CFR Part 107 Regulations & National Airspace System",
+            "sectionId": "uas-ch-01-sec-04",
+            "sectionHeading": "Airspace Classification (Class B/C/D/E/G), Special Use Airspace (P/R/MOA/W/A) & TFRs",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "METAR & SPECI",
       "definition": "Standardized routine hourly (METAR) and unscheduled threshold-triggered (SPECI) aviation surface weather observations reporting UTC time, TRUE winds, visibility, AGL clouds, Celsius temp/dew point, and altimeter.",
-      "unitId": "uas-d2-weather-micrometeorology"
+      "unitId": "uas-d2-weather-micrometeorology",
+      "id": "faa-part-107-uas-foundation-pilot-term-a0bb0d9e1b5e9977",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "metar & speci"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "uas-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "uas-ch-02",
+            "chapterTitle": "Chapter 2: Aviation Weather & Micrometeorology",
+            "sectionId": "uas-ch-02-sec-01",
+            "sectionHeading": "METAR & SPECI Decoding, TAF Forecasts, Automated AWOS/ASOS & Zulu Time",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Terminal Aerodrome Forecast (TAF)",
       "definition": "Concise 24-to-30-hour weather forecast covering a 5-statute-mile radius around major airports using FM (rapid change), TEMPO (<1 hr fluctuation), BECMG (gradual change), and PROB groups.",
-      "unitId": "uas-d2-weather-micrometeorology"
+      "unitId": "uas-d2-weather-micrometeorology",
+      "id": "faa-part-107-uas-foundation-pilot-term-2480561b3f360df7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "terminal aerodrome forecast (taf)",
+          "terminal aerodrome forecast",
+          "taf"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "uas-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "uas-ch-02",
+            "chapterTitle": "Chapter 2: Aviation Weather & Micrometeorology",
+            "sectionId": "uas-ch-02-sec-01",
+            "sectionHeading": "METAR & SPECI Decoding, TAF Forecasts, Automated AWOS/ASOS & Zulu Time",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Aviation Weather Ceiling",
       "definition": "Official lowest cloud layer reported as Broken (BKN, 5/8–7/8), Overcast (OVC, 8/8), or Vertical Visibility (VV, obscured sky) measured in feet AGL—excluding FEW and SCT layers.",
-      "unitId": "uas-d2-weather-micrometeorology"
+      "unitId": "uas-d2-weather-micrometeorology",
+      "id": "faa-part-107-uas-foundation-pilot-term-652b1ee0745b2c6f"
     },
     {
       "term": "Pressure Altitude (PA)",
       "definition": "Height above the standard 29.92 inHg datum plane calculated as Field Elevation + (29.92 − Local Altimeter) × 1,000 feet, used as the baseline input for density altitude calculations.",
-      "unitId": "uas-d2-weather-micrometeorology"
+      "unitId": "uas-d2-weather-micrometeorology",
+      "id": "faa-part-107-uas-foundation-pilot-term-2040662949158d66",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pressure altitude (pa)",
+          "pressure altitude",
+          "pa"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "uas-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "uas-ch-02",
+            "chapterTitle": "Chapter 2: Aviation Weather & Micrometeorology",
+            "sectionId": "uas-ch-02-sec-02",
+            "sectionHeading": "Atmospheric Pressure, Altimeter Settings, Pressure Altitude & Density Altitude Effects",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "term": "Density Altitude (DA)",
       "definition": "Pressure altitude corrected for non-standard temperature and humidity (DA ≈ PA + 120 × [OAT − ISA]); high elevation, hot air, and high humidity raise DA, thinning air and degrading rotor/wing performance.",
-      "unitId": "uas-d2-weather-micrometeorology"
+      "unitId": "uas-d2-weather-micrometeorology",
+      "id": "faa-part-107-uas-foundation-pilot-term-0a8b2fd36566e9ff",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "density altitude (da)",
+          "density altitude",
+          "da"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "uas-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "uas-ch-02",
+            "chapterTitle": "Chapter 2: Aviation Weather & Micrometeorology",
+            "sectionId": "uas-ch-02-sec-02",
+            "sectionHeading": "Atmospheric Pressure, Altimeter Settings, Pressure Altitude & Density Altitude Effects",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "term": "Temperature Inversion",
       "definition": "Atmospheric layer where air temperature increases with altitude instead of decreasing—commonly caused by clear calm nighttime ground cooling—creating extreme stability that traps fog, haze, and low-level wind shear.",
-      "unitId": "uas-d2-weather-micrometeorology"
+      "unitId": "uas-d2-weather-micrometeorology",
+      "id": "faa-part-107-uas-foundation-pilot-term-aed2c474a88e5445",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "temperature inversion"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "uas-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "uas-ch-02",
+            "chapterTitle": "Chapter 2: Aviation Weather & Micrometeorology",
+            "sectionId": "uas-ch-02-sec-03",
+            "sectionHeading": "Atmospheric Stability, Standard Lapse Rate (2°C/1,000 ft), Temperature Inversions & Cloud Formation",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Dew Point",
       "definition": "Temperature to which air must cool at constant pressure to reach 100% relative humidity (saturation); narrow temp/dew spreads (<=3°C) signal imminent fog, low stratus, or frost formation.",
-      "unitId": "uas-d2-weather-micrometeorology"
+      "unitId": "uas-d2-weather-micrometeorology",
+      "id": "faa-part-107-uas-foundation-pilot-term-e8702919acaee141",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "dew point"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "uas-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "uas-ch-02",
+            "chapterTitle": "Chapter 2: Aviation Weather & Micrometeorology",
+            "sectionId": "uas-ch-02-sec-01",
+            "sectionHeading": "METAR & SPECI Decoding, TAF Forecasts, Automated AWOS/ASOS & Zulu Time",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "uas-ch-02",
+            "chapterTitle": "Chapter 2: Aviation Weather & Micrometeorology",
+            "sectionId": "uas-ch-02-sec-04",
+            "sectionHeading": "Dew Point, Fog Types (Radiation, Advection, Upslope, Steam) & Cloud-Base Estimation",
+            "occurrences": 5
+          }
+        ]
+      }
     },
     {
       "term": "Advection Fog vs. Radiation Fog",
       "definition": "Radiation fog forms on clear calm nights as land radiates heat away, whereas advection fog forms when wind pushes warm moist air horizontally over a colder land or water surface.",
-      "unitId": "uas-d2-weather-micrometeorology"
+      "unitId": "uas-d2-weather-micrometeorology",
+      "id": "faa-part-107-uas-foundation-pilot-term-76c272d1e6342069",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "advection fog vs. radiation fog",
+          "advection fog",
+          "radiation fog"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "uas-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "uas-ch-02",
+            "chapterTitle": "Chapter 2: Aviation Weather & Micrometeorology",
+            "sectionId": "uas-ch-02-sec-04",
+            "sectionHeading": "Dew Point, Fog Types (Radiation, Advection, Upslope, Steam) & Cloud-Base Estimation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Microburst",
       "definition": "Intense, localized thunderstorm downdraft under 2.5 miles wide lasting 5–15 minutes that plunges up to 6,000 ft/min and spreads radially near the ground with lethal 45+ knot wind shear.",
-      "unitId": "uas-d2-weather-micrometeorology"
+      "unitId": "uas-d2-weather-micrometeorology",
+      "id": "faa-part-107-uas-foundation-pilot-term-bb90645b5939f561",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "microburst"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "uas-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "uas-ch-02",
+            "chapterTitle": "Chapter 2: Aviation Weather & Micrometeorology",
+            "sectionId": "uas-ch-02-sec-05",
+            "sectionHeading": "Thunderstorms (Cumulus/Mature/Dissipating), Microbursts, Wind Shear, Icing & Visibility/Cloud Clearances",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Center of Gravity (CG)",
       "definition": "Balance point where aircraft weight is concentrated, computed as Total Moment divided by Total Weight; loading aft of CG limits severely reduces longitudinal stability and stall recovery.",
-      "unitId": "uas-d3-loading-performance-airports"
+      "unitId": "uas-d3-loading-performance-airports",
+      "id": "faa-part-107-uas-foundation-pilot-term-b83c63d8bf761522",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "center of gravity (cg)",
+          "center of gravity",
+          "cg"
+        ],
+        "occurrenceCount": 9,
+        "chapterIds": [
+          "uas-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "uas-ch-03",
+            "chapterTitle": "Chapter 3: Loading, Performance & Airport Operations",
+            "sectionId": "uas-ch-03-sec-01",
+            "sectionHeading": "Weight & Balance, Center of Gravity Shift Effects, Moment Calculations & Payload Limits",
+            "occurrences": 9
+          }
+        ]
+      }
     },
     {
       "term": "Critical Angle of Attack",
       "definition": "Maximum angle between an airfoil chord line and relative wind before airflow separates and stalls; exceeding this angle stalls the wing regardless of airspeed, pitch, or power setting.",
-      "unitId": "uas-d3-loading-performance-airports"
+      "unitId": "uas-d3-loading-performance-airports",
+      "id": "faa-part-107-uas-foundation-pilot-term-6e1939747ad631bd",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "critical angle of attack"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "uas-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "uas-ch-03",
+            "chapterTitle": "Chapter 3: Loading, Performance & Airport Operations",
+            "sectionId": "uas-ch-03-sec-02",
+            "sectionHeading": "Aerodynamics, Bank Angle Load Factor (1/cos theta) & Accelerated Stall Speed",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Load Factor (n = 1 / cos theta)",
       "definition": "Ratio of aerodynamic lift to aircraft weight in G's during maneuvering; a level 60° bank imposes 2.0 G and raises accelerated stall speed by sqrt(2) ≈ 41.4%.",
-      "unitId": "uas-d3-loading-performance-airports"
+      "unitId": "uas-d3-loading-performance-airports",
+      "id": "faa-part-107-uas-foundation-pilot-term-978c72b219ef97e8"
     },
     {
       "term": "Wingtip Vortices (Wake Turbulence)",
       "definition": "Counter-rotating air spirals generated by lift behind manned aircraft—strongest when heavy, clean (flaps up), and slow—that sink beneath the flight path and drift laterally with light wind.",
-      "unitId": "uas-d3-loading-performance-airports"
+      "unitId": "uas-d3-loading-performance-airports",
+      "id": "faa-part-107-uas-foundation-pilot-term-ecfb6b68193f0c05",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "wingtip vortices (wake turbulence)"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "uas-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "uas-ch-03",
+            "chapterTitle": "Chapter 3: Loading, Performance & Airport Operations",
+            "sectionId": "uas-ch-03-sec-02",
+            "sectionHeading": "Aerodynamics, Bank Angle Load Factor (1/cos theta) & Accelerated Stall Speed",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Segmented Circle",
       "definition": "White airport ground ring surrounding the central wind indicator with L-shaped extensions depicting runway orientation and left- or right-hand traffic pattern turn directions.",
-      "unitId": "uas-d3-loading-performance-airports"
+      "unitId": "uas-d3-loading-performance-airports",
+      "id": "faa-part-107-uas-foundation-pilot-term-9c568b137ac2c9fc",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "segmented circle"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "uas-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "uas-ch-03",
+            "chapterTitle": "Chapter 3: Loading, Performance & Airport Operations",
+            "sectionId": "uas-ch-03-sec-03",
+            "sectionHeading": "Airport Traffic Patterns, Left vs. Right Traffic, Wind Indicators & Right-of-Way Rules",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "CTAF / UNICOM / MULTICOM",
       "definition": "Non-towered airport VHF frequencies: CTAF (`C` circle) is the designated self-announce channel, UNICOM is an FBO advisory station, and MULTICOM (122.9 MHz) serves fields with no tower, FSS, or UNICOM.",
-      "unitId": "uas-d3-loading-performance-airports"
+      "unitId": "uas-d3-loading-performance-airports",
+      "id": "faa-part-107-uas-foundation-pilot-term-a3cffa0f4e353931"
     },
     {
       "term": "Displaced Threshold vs. Blast Pad",
       "definition": "White displaced-threshold arrows permit taxiing and takeoff rolls (prohibiting landing touchdown), whereas yellow blast-pad chevrons prohibit all normal taxi, takeoff, and landing operations.",
-      "unitId": "uas-d3-loading-performance-airports"
+      "unitId": "uas-d3-loading-performance-airports",
+      "id": "faa-part-107-uas-foundation-pilot-term-6ee0f49609ffd589",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "displaced threshold vs. blast pad",
+          "displaced threshold",
+          "blast pad"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "uas-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "uas-ch-03",
+            "chapterTitle": "Chapter 3: Loading, Performance & Airport Operations",
+            "sectionId": "uas-ch-03-sec-05",
+            "sectionHeading": "Runway Markings, Magnetic Runway Numbering, Reciprocal Headings & Magnetic Variation",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Isogonic Line (Magnetic Variation)",
       "definition": "Dashed magenta sectional chart contour connecting points of equal angular difference between True North and Magnetic North—applied via \"East is Least (subtract), West is Best (add).\"",
-      "unitId": "uas-d3-loading-performance-airports"
+      "unitId": "uas-d3-loading-performance-airports",
+      "id": "faa-part-107-uas-foundation-pilot-term-30fa2ae48751ef24"
     },
     {
       "term": "LiPo Thermal Runaway",
       "definition": "Uncontrolled self-heating exothermic reaction inside a damaged, overcharged, short-circuited, or puffed lithium-polymer battery releasing flammable gases and intense fire requiring isolation and copious cooling.",
-      "unitId": "uas-d4-maintenance-crm-adm-emergencies"
+      "unitId": "uas-d4-maintenance-crm-adm-emergencies",
+      "id": "faa-part-107-uas-foundation-pilot-term-a9df5093dd01b330"
     },
     {
       "term": "PAVE & DECIDE Models",
       "definition": "Structured ADM risk tools: PAVE inventories Pilot, Aircraft, enVironment, and External Pressures preflight, while DECIDE cycles Detect, Estimate, Choose, Identify, Do, and Evaluate during dynamic events.",
-      "unitId": "uas-d4-maintenance-crm-adm-emergencies"
+      "unitId": "uas-d4-maintenance-crm-adm-emergencies",
+      "id": "faa-part-107-uas-foundation-pilot-term-a1326df17c5502bf"
     },
     {
       "term": "Five Hazardous Attitudes",
       "definition": "Psychological risk patterns identified by the FAA—Anti-Authority, Impulsivity, Invulnerability, Macho, and Resignation—each paired with a specific corrective antidote phrase.",
-      "unitId": "uas-d4-maintenance-crm-adm-emergencies"
+      "unitId": "uas-d4-maintenance-crm-adm-emergencies",
+      "id": "faa-part-107-uas-foundation-pilot-term-e4706ef7ccc17d30",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "five hazardous attitudes"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "uas-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "uas-ch-04",
+            "chapterTitle": "Chapter 4: Maintenance, ADM, CRM & Emergency Procedures",
+            "sectionId": "uas-ch-04-sec-03",
+            "sectionHeading": "Aeronautical Decision-Making (ADM): PAVE, DECIDE, 3P & Five Hazardous Attitudes + Antidotes",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "IMSAFE Checklist",
       "definition": "Personal preflight pilot fitness self-audit screening six human factors before flight: Illness, Medication, Stress, Alcohol (>=8 hr / <0.04% BAC), Fatigue, and Emotion/Eating.",
-      "unitId": "uas-d4-maintenance-crm-adm-emergencies"
+      "unitId": "uas-d4-maintenance-crm-adm-emergencies",
+      "id": "faa-part-107-uas-foundation-pilot-term-dd9bdfd4914cce22"
     },
     {
       "term": "ATTI (Attitude) Mode",
       "definition": "Flight-controller fallback mode triggered by GPS loss or compass interference that stabilizes pitch and roll level but removes horizontal position hold, causing the drone to drift freely with the wind.",
-      "unitId": "uas-d4-maintenance-crm-adm-emergencies"
+      "unitId": "uas-d4-maintenance-crm-adm-emergencies",
+      "id": "faa-part-107-uas-foundation-pilot-term-5c41e41f8dd9fdcd"
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7264,5 +7785,1551 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "uas-diag-01-part107-airspace",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "uas-diag-01-part107-airspace@uas-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/faa_part_107_uas_foundation_pilot_learning_library.json#diagrams/uas-diag-01-part107-airspace",
+      "title": "14 CFR Part 107 Operating Limits, OOP Categories & Airspace Authorization Matrix",
+      "caption": "Visual reference unifying Part 107 weight/registration/Remote ID, 400 ft AGL/87 kt/night lighting limits, OOP Categories 1–4, and Class B/C/D/E/G sectional colors.",
+      "description": "Diagram summarizing Part 107 applicability under 55 pounds, registration and Remote ID, 24-month recurrent training, 400-foot AGL and structure buffer, 87-knot speed limit, 3-mile night anti-collision lighting, Operations Over People Categories 1 to 4, and Class B solid blue, Class C solid magenta, Class D dashed blue, Class E surface dashed magenta, and Class G airspace rules.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "14 CFR Part 107 Core Limits, OOP Categories & Airspace"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Part 107 Limits & OOP Categories"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "<55 lb · Age >=16 · Recurrent 24 mo · Address 30d"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "400 ft AGL (+400 ft / 400 ft Struct) · 87 kt (100 mph)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "VLOS Unaided · Night/Twilight: 3 SM Flashing Strobe"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "OOP: Cat 1 <=0.55 lb · Cat 2 <=11 ft-lb · Cat 3 <=25 ft-lb"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "Cat 4 = Part 21 Airworthiness · Part 89 Remote ID Mandatory"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "107.205 Waivers: 107.31 / 107.35 / 107.51 (NO HazMat)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Airspace, SUA & Sectional Symbols"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "ATC Auth (LAANC): Class B, C, D & Class E Surface"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "B = Solid Blue · C = Solid Magenta · D = Dashed Blue"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "E SFC = Dashed Magenta · E 700 = Faded Magenta (No Auth)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "SUA: Prohibited/Restricted (Reg) · MOA/Warn/Alert (Non)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "Obstacles: Top = MSL · (Lower) = AGL · Blue = Towered"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "Stadium TFR: 3 NM / 3,000 ft AGL (1 hr Pre to 1 hr Post)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "14 CFR Part 107 Core Limits, OOP Categories & Airspace"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Part 107 Limits & OOP Categories"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "<55 lb · Age >=16 · Recurrent 24 mo · Address 30d"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "400 ft AGL (+400 ft / 400 ft Struct) · 87 kt (100 mph)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "VLOS Unaided · Night/Twilight: 3 SM Flashing Strobe"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "OOP: Cat 1 <=0.55 lb · Cat 2 <=11 ft-lb · Cat 3 <=25 ft-lb"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Cat 4 = Part 21 Airworthiness · Part 89 Remote ID Mandatory"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "107.205 Waivers: 107.31 / 107.35 / 107.51 (NO HazMat)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Airspace, SUA & Sectional Symbols"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "ATC Auth (LAANC): Class B, C, D & Class E Surface"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "B = Solid Blue · C = Solid Magenta · D = Dashed Blue"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "E SFC = Dashed Magenta · E 700 = Faded Magenta (No Auth)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "SUA: Prohibited/Restricted (Reg) · MOA/Warn/Alert (Non)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Obstacles: Top = MSL · (Lower) = AGL · Blue = Towered"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Stadium TFR: 3 NM / 3,000 ft AGL (1 hr Pre to 1 hr Post)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "14 CFR Part 107 Operating Limits, OOP Categories & Airspace Authorization Matrix",
+        "caption": "Visual reference unifying Part 107 weight/registration/Remote ID, 400 ft AGL/87 kt/night lighting limits, OOP Categories 1–4, and Class B/C/D/E/G sectional colors.",
+        "description": "Diagram summarizing Part 107 applicability under 55 pounds, registration and Remote ID, 24-month recurrent training, 400-foot AGL and structure buffer, 87-knot speed limit, 3-mile night anti-collision lighting, Operations Over People Categories 1 to 4, and Class B solid blue, Class C solid magenta, Class D dashed blue, Class E surface dashed magenta, and Class G airspace rules.",
+        "orderedLabels": [
+          "14 CFR Part 107 Core Limits, OOP Categories & Airspace",
+          "Part 107 Limits & OOP Categories",
+          "<55 lb · Age >=16 · Recurrent 24 mo · Address 30d",
+          "400 ft AGL (+400 ft / 400 ft Struct) · 87 kt (100 mph)",
+          "VLOS Unaided · Night/Twilight: 3 SM Flashing Strobe",
+          "OOP: Cat 1 <=0.55 lb · Cat 2 <=11 ft-lb · Cat 3 <=25 ft-lb",
+          "Cat 4 = Part 21 Airworthiness · Part 89 Remote ID Mandatory",
+          "107.205 Waivers: 107.31 / 107.35 / 107.51 (NO HazMat)",
+          "Airspace, SUA & Sectional Symbols",
+          "ATC Auth (LAANC): Class B, C, D & Class E Surface",
+          "B = Solid Blue · C = Solid Magenta · D = Dashed Blue",
+          "E SFC = Dashed Magenta · E 700 = Faded Magenta (No Auth)",
+          "SUA: Prohibited/Restricted (Reg) · MOA/Warn/Alert (Non)",
+          "Obstacles: Top = MSL · (Lower) = AGL · Blue = Towered",
+          "Stadium TFR: 3 NM / 3,000 ft AGL (1 hr Pre to 1 hr Post)"
+        ],
+        "orderedText": "Title: 14 CFR Part 107 Operating Limits, OOP Categories & Airspace Authorization Matrix\n\nCaption: Visual reference unifying Part 107 weight/registration/Remote ID, 400 ft AGL/87 kt/night lighting limits, OOP Categories 1–4, and Class B/C/D/E/G sectional colors.\n\nDescription: Diagram summarizing Part 107 applicability under 55 pounds, registration and Remote ID, 24-month recurrent training, 400-foot AGL and structure buffer, 87-knot speed limit, 3-mile night anti-collision lighting, Operations Over People Categories 1 to 4, and Class B solid blue, Class C solid magenta, Class D dashed blue, Class E surface dashed magenta, and Class G airspace rules.\n\nDiagram labels in source reading order:\n1. 14 CFR Part 107 Core Limits, OOP Categories & Airspace\n2. Part 107 Limits & OOP Categories\n3. <55 lb · Age >=16 · Recurrent 24 mo · Address 30d\n4. 400 ft AGL (+400 ft / 400 ft Struct) · 87 kt (100 mph)\n5. VLOS Unaided · Night/Twilight: 3 SM Flashing Strobe\n6. OOP: Cat 1 <=0.55 lb · Cat 2 <=11 ft-lb · Cat 3 <=25 ft-lb\n7. Cat 4 = Part 21 Airworthiness · Part 89 Remote ID Mandatory\n8. 107.205 Waivers: 107.31 / 107.35 / 107.51 (NO HazMat)\n9. Airspace, SUA & Sectional Symbols\n10. ATC Auth (LAANC): Class B, C, D & Class E Surface\n11. B = Solid Blue · C = Solid Magenta · D = Dashed Blue\n12. E SFC = Dashed Magenta · E 700 = Faded Magenta (No Auth)\n13. SUA: Prohibited/Restricted (Reg) · MOA/Warn/Alert (Non)\n14. Obstacles: Top = MSL · (Lower) = AGL · Blue = Towered\n15. Stadium TFR: 3 NM / 3,000 ft AGL (1 hr Pre to 1 hr Post)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "9b52eb3466bf6a7fedeed677444aa428abbe29771eb5545bc87e11e0a7e0d5a1",
+        "legacyMetadata": "3c906a02389abf705737b2da75349860009d4447e224f4c03f673eddcfc79ee2",
+        "nativeVector": "accbc88607d19d70fc542fbbcecd78c4303b32132bfd592178f02f444e962ed1",
+        "orderedLabels": "6185776a1c508ec2c6f8015033dadc2bace42b9858a160498d6b8af76d171172",
+        "completeTextAlternative": "6dd613356c4eabe46972b46f065ffb7dec470c2fe76eca169dd757088d855e03"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "uas-diag-02-weather-micrometeorology",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "uas-diag-02-weather-micrometeorology@uas-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/faa_part_107_uas_foundation_pilot_learning_library.json#diagrams/uas-diag-02-weather-micrometeorology",
+      "title": "Aviation Weather Decoding, Density Altitude, Fog Types & Storm Hazards Matrix",
+      "caption": "Visual weather reference covering METAR/TAF ceilings, PA/DA formulas, stable vs. unstable air, four fog types, cloud-base math, and 3 SM / 500 ft / 2,000 ft clearances.",
+      "description": "Diagram detailing METAR ceilings BKN, OVC, and VV, Pressure Altitude and Density Altitude equations, Stable versus Unstable air traits, Cloud Base AGL formula dividing spread by 2.5 degrees Celsius, Radiation, Advection, Upslope, and Steam fog, Thunderstorm Cumulus, Mature, and Dissipating stages, microbursts, and Part 107 3 SM visibility and 500 below 2000 horizontal cloud clearances.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Aviation Weather, Density Altitude, Fog & Storm Hazards"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "METAR, Altimeter & Atmospheric Math"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "METAR Ceiling = BKN / OVC / VV (100s ft AGL) · Wind = True"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "ISA: 29.92 inHg · 15°C · Lapse = 2°C / 1,000 ft"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "PA = Elev + (29.92 - Altim) x 1,000 · DA = PA + 120(OAT-ISA)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "High DA (High, Hot, Humid) = Thin Air -> Less Lift & Power"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "Cloud Base AGL = ((T - Td) / 2.5°C) x 1,000 ft"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "TAF = 5 SM Radius (24–30 hr) · Zulu = EST+5 / PST+8"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Stability, Fog, Storms & Clearances"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Stable: Stratus, Smooth, Steady Rain, POOR Visibility"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Unstable: Cumulus, Bumpy, Showers, GOOD Visibility"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Fog: Radiation (Calm) · Advection (Warm/Cold) · Upslope · Steam"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Storms: Cumulus (Up) · Mature (Rain/Peak) · Dissipating (Down)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "Microburst: <2.5 mi, 6,000 fpm · Icing: Visible Moisture <=0°C"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "Part 107 Mins (ALL Airspace): 3 SM · 500 Below · 2,000 Horiz"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Aviation Weather, Density Altitude, Fog & Storm Hazards"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "METAR, Altimeter & Atmospheric Math"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "METAR Ceiling = BKN / OVC / VV (100s ft AGL) · Wind = True"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "ISA: 29.92 inHg · 15°C · Lapse = 2°C / 1,000 ft"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "PA = Elev + (29.92 - Altim) x 1,000 · DA = PA + 120(OAT-ISA)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "High DA (High, Hot, Humid) = Thin Air -> Less Lift & Power"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Cloud Base AGL = ((T - Td) / 2.5°C) x 1,000 ft"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "TAF = 5 SM Radius (24–30 hr) · Zulu = EST+5 / PST+8"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Stability, Fog, Storms & Clearances"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Stable: Stratus, Smooth, Steady Rain, POOR Visibility"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Unstable: Cumulus, Bumpy, Showers, GOOD Visibility"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Fog: Radiation (Calm) · Advection (Warm/Cold) · Upslope · Steam"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Storms: Cumulus (Up) · Mature (Rain/Peak) · Dissipating (Down)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Microburst: <2.5 mi, 6,000 fpm · Icing: Visible Moisture <=0°C"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Part 107 Mins (ALL Airspace): 3 SM · 500 Below · 2,000 Horiz"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Aviation Weather Decoding, Density Altitude, Fog Types & Storm Hazards Matrix",
+        "caption": "Visual weather reference covering METAR/TAF ceilings, PA/DA formulas, stable vs. unstable air, four fog types, cloud-base math, and 3 SM / 500 ft / 2,000 ft clearances.",
+        "description": "Diagram detailing METAR ceilings BKN, OVC, and VV, Pressure Altitude and Density Altitude equations, Stable versus Unstable air traits, Cloud Base AGL formula dividing spread by 2.5 degrees Celsius, Radiation, Advection, Upslope, and Steam fog, Thunderstorm Cumulus, Mature, and Dissipating stages, microbursts, and Part 107 3 SM visibility and 500 below 2000 horizontal cloud clearances.",
+        "orderedLabels": [
+          "Aviation Weather, Density Altitude, Fog & Storm Hazards",
+          "METAR, Altimeter & Atmospheric Math",
+          "METAR Ceiling = BKN / OVC / VV (100s ft AGL) · Wind = True",
+          "ISA: 29.92 inHg · 15°C · Lapse = 2°C / 1,000 ft",
+          "PA = Elev + (29.92 - Altim) x 1,000 · DA = PA + 120(OAT-ISA)",
+          "High DA (High, Hot, Humid) = Thin Air -> Less Lift & Power",
+          "Cloud Base AGL = ((T - Td) / 2.5°C) x 1,000 ft",
+          "TAF = 5 SM Radius (24–30 hr) · Zulu = EST+5 / PST+8",
+          "Stability, Fog, Storms & Clearances",
+          "Stable: Stratus, Smooth, Steady Rain, POOR Visibility",
+          "Unstable: Cumulus, Bumpy, Showers, GOOD Visibility",
+          "Fog: Radiation (Calm) · Advection (Warm/Cold) · Upslope · Steam",
+          "Storms: Cumulus (Up) · Mature (Rain/Peak) · Dissipating (Down)",
+          "Microburst: <2.5 mi, 6,000 fpm · Icing: Visible Moisture <=0°C",
+          "Part 107 Mins (ALL Airspace): 3 SM · 500 Below · 2,000 Horiz"
+        ],
+        "orderedText": "Title: Aviation Weather Decoding, Density Altitude, Fog Types & Storm Hazards Matrix\n\nCaption: Visual weather reference covering METAR/TAF ceilings, PA/DA formulas, stable vs. unstable air, four fog types, cloud-base math, and 3 SM / 500 ft / 2,000 ft clearances.\n\nDescription: Diagram detailing METAR ceilings BKN, OVC, and VV, Pressure Altitude and Density Altitude equations, Stable versus Unstable air traits, Cloud Base AGL formula dividing spread by 2.5 degrees Celsius, Radiation, Advection, Upslope, and Steam fog, Thunderstorm Cumulus, Mature, and Dissipating stages, microbursts, and Part 107 3 SM visibility and 500 below 2000 horizontal cloud clearances.\n\nDiagram labels in source reading order:\n1. Aviation Weather, Density Altitude, Fog & Storm Hazards\n2. METAR, Altimeter & Atmospheric Math\n3. METAR Ceiling = BKN / OVC / VV (100s ft AGL) · Wind = True\n4. ISA: 29.92 inHg · 15°C · Lapse = 2°C / 1,000 ft\n5. PA = Elev + (29.92 - Altim) x 1,000 · DA = PA + 120(OAT-ISA)\n6. High DA (High, Hot, Humid) = Thin Air -> Less Lift & Power\n7. Cloud Base AGL = ((T - Td) / 2.5°C) x 1,000 ft\n8. TAF = 5 SM Radius (24–30 hr) · Zulu = EST+5 / PST+8\n9. Stability, Fog, Storms & Clearances\n10. Stable: Stratus, Smooth, Steady Rain, POOR Visibility\n11. Unstable: Cumulus, Bumpy, Showers, GOOD Visibility\n12. Fog: Radiation (Calm) · Advection (Warm/Cold) · Upslope · Steam\n13. Storms: Cumulus (Up) · Mature (Rain/Peak) · Dissipating (Down)\n14. Microburst: <2.5 mi, 6,000 fpm · Icing: Visible Moisture <=0°C\n15. Part 107 Mins (ALL Airspace): 3 SM · 500 Below · 2,000 Horiz"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "2666a8be908068177a46cd4e056dc5e17f5bf0be1221d75dd975417406b8daff",
+        "legacyMetadata": "03af6c05a369bac8cfc197e73d079165346e1fb3b585462106f208aa7c42c92a",
+        "nativeVector": "1d053822f99b41b61c31151ad6d9e36f8b21467490ad145b33f711080216a46b",
+        "orderedLabels": "506dcb0e63967d8980f7eb63444226875cfe712682e88fe543ca6d861b598172",
+        "completeTextAlternative": "e6173c74831933d36a6ce324921784f697cd0c224f237751df43e45f8ed70ed8"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "uas-diag-03-loading-aerodynamics-airports",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "uas-diag-03-loading-aerodynamics-airports@uas-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/faa_part_107_uas_foundation_pilot_learning_library.json#diagrams/uas-diag-03-loading-aerodynamics-airports",
+      "title": "Weight & Balance, Bank-Angle Load Factor, Traffic Patterns & Runway Operations",
+      "caption": "Visual aerodynamics and airport guide covering CG shifts, 1/cos(theta) load factor, accelerated stall math, traffic pattern geometry, CTAF/MULTICOM, and runway markings.",
+      "description": "Diagram detailing Center of Gravity formula Total Moment divided by Total Weight, Forward versus Aft CG stability effects, 60-degree bank 2.0 G load factor and 41 percent accelerated stall speed increase, left versus RP right traffic patterns, wind sock downwind orientation, Part 107.37 yield to all manned aircraft, CTAF and 122.9 MHz MULTICOM, white runway vs yellow chevron markings, and East is Least West is Best magnetic variation.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Loading, Load Factor, Airport Traffic & Runway Operations"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Weight, CG & Bank-Angle Aerodynamics"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Moment = Weight x Arm · CG = Sum(Moment) / Sum(Weight)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Forward CG = MORE Stable · Aft CG = LESS Stable (Danger!)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Load Factor n = 1 / cos(Bank) · 60° Bank = 2.0 G"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Accelerated Stall: Vs_acc = Vs x sqrt(n) (+41% at 60°)"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "Stall = Critical Angle of Attack (Occurs at ANY Speed!)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Wake Vortices: Heavy, Clean, Slow -> Sink & Drift"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Airports, Radio & Runway Markings"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Standard Pattern = Left Turns · `RP` = Right Traffic"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Wind Sock Points DOWNWIND · 107.37 Yield to ALL Manned"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "CTAF (`C`) · UNICOM (FBO) · MULTICOM = 122.9 MHz"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#c2410c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Runway = Magnetic/10 (±18 Recip) · White vs Yellow"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "White Arrows = Displaced (T/O OK) · Yellow Chevrons = NO"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "Variation: East is Least (-E) · West is Best (+W)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Loading, Load Factor, Airport Traffic & Runway Operations"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Weight, CG & Bank-Angle Aerodynamics"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Moment = Weight x Arm · CG = Sum(Moment) / Sum(Weight)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Forward CG = MORE Stable · Aft CG = LESS Stable (Danger!)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Load Factor n = 1 / cos(Bank) · 60° Bank = 2.0 G"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Accelerated Stall: Vs_acc = Vs x sqrt(n) (+41% at 60°)"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Stall = Critical Angle of Attack (Occurs at ANY Speed!)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Wake Vortices: Heavy, Clean, Slow -> Sink & Drift"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Airports, Radio & Runway Markings"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Standard Pattern = Left Turns · `RP` = Right Traffic"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Wind Sock Points DOWNWIND · 107.37 Yield to ALL Manned"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "CTAF (`C`) · UNICOM (FBO) · MULTICOM = 122.9 MHz"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Runway = Magnetic/10 (±18 Recip) · White vs Yellow"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "White Arrows = Displaced (T/O OK) · Yellow Chevrons = NO"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Variation: East is Least (-E) · West is Best (+W)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Weight & Balance, Bank-Angle Load Factor, Traffic Patterns & Runway Operations",
+        "caption": "Visual aerodynamics and airport guide covering CG shifts, 1/cos(theta) load factor, accelerated stall math, traffic pattern geometry, CTAF/MULTICOM, and runway markings.",
+        "description": "Diagram detailing Center of Gravity formula Total Moment divided by Total Weight, Forward versus Aft CG stability effects, 60-degree bank 2.0 G load factor and 41 percent accelerated stall speed increase, left versus RP right traffic patterns, wind sock downwind orientation, Part 107.37 yield to all manned aircraft, CTAF and 122.9 MHz MULTICOM, white runway vs yellow chevron markings, and East is Least West is Best magnetic variation.",
+        "orderedLabels": [
+          "Loading, Load Factor, Airport Traffic & Runway Operations",
+          "Weight, CG & Bank-Angle Aerodynamics",
+          "Moment = Weight x Arm · CG = Sum(Moment) / Sum(Weight)",
+          "Forward CG = MORE Stable · Aft CG = LESS Stable (Danger!)",
+          "Load Factor n = 1 / cos(Bank) · 60° Bank = 2.0 G",
+          "Accelerated Stall: Vs_acc = Vs x sqrt(n) (+41% at 60°)",
+          "Stall = Critical Angle of Attack (Occurs at ANY Speed!)",
+          "Wake Vortices: Heavy, Clean, Slow -> Sink & Drift",
+          "Airports, Radio & Runway Markings",
+          "Standard Pattern = Left Turns · `RP` = Right Traffic",
+          "Wind Sock Points DOWNWIND · 107.37 Yield to ALL Manned",
+          "CTAF (`C`) · UNICOM (FBO) · MULTICOM = 122.9 MHz",
+          "Runway = Magnetic/10 (±18 Recip) · White vs Yellow",
+          "White Arrows = Displaced (T/O OK) · Yellow Chevrons = NO",
+          "Variation: East is Least (-E) · West is Best (+W)"
+        ],
+        "orderedText": "Title: Weight & Balance, Bank-Angle Load Factor, Traffic Patterns & Runway Operations\n\nCaption: Visual aerodynamics and airport guide covering CG shifts, 1/cos(theta) load factor, accelerated stall math, traffic pattern geometry, CTAF/MULTICOM, and runway markings.\n\nDescription: Diagram detailing Center of Gravity formula Total Moment divided by Total Weight, Forward versus Aft CG stability effects, 60-degree bank 2.0 G load factor and 41 percent accelerated stall speed increase, left versus RP right traffic patterns, wind sock downwind orientation, Part 107.37 yield to all manned aircraft, CTAF and 122.9 MHz MULTICOM, white runway vs yellow chevron markings, and East is Least West is Best magnetic variation.\n\nDiagram labels in source reading order:\n1. Loading, Load Factor, Airport Traffic & Runway Operations\n2. Weight, CG & Bank-Angle Aerodynamics\n3. Moment = Weight x Arm · CG = Sum(Moment) / Sum(Weight)\n4. Forward CG = MORE Stable · Aft CG = LESS Stable (Danger!)\n5. Load Factor n = 1 / cos(Bank) · 60° Bank = 2.0 G\n6. Accelerated Stall: Vs_acc = Vs x sqrt(n) (+41% at 60°)\n7. Stall = Critical Angle of Attack (Occurs at ANY Speed!)\n8. Wake Vortices: Heavy, Clean, Slow -> Sink & Drift\n9. Airports, Radio & Runway Markings\n10. Standard Pattern = Left Turns · `RP` = Right Traffic\n11. Wind Sock Points DOWNWIND · 107.37 Yield to ALL Manned\n12. CTAF (`C`) · UNICOM (FBO) · MULTICOM = 122.9 MHz\n13. Runway = Magnetic/10 (±18 Recip) · White vs Yellow\n14. White Arrows = Displaced (T/O OK) · Yellow Chevrons = NO\n15. Variation: East is Least (-E) · West is Best (+W)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "dc283b6f988822c44942a70a5bfe03df001863d0104fb9011d07967b87902508",
+        "legacyMetadata": "e50796cdff85aea5ac0d8f3f3cbec29f16dc39b3a4a275943caa8661f096cf4d",
+        "nativeVector": "c32738d893be2e0746861b6d0db0e1745eb911e1984743654be5966bd6554d18",
+        "orderedLabels": "fb12bdd15de209e02975c977e984540380a31f1cf4dce94ea5f0661881cab01e",
+        "completeTextAlternative": "e502d589342ffa408f3db6e967567f9ef45f2e328561850a4f8953224a2ee9a4"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "uas-diag-04-maintenance-adm-emergencies",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "uas-diag-04-maintenance-adm-emergencies@uas-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/faa_part_107_uas_foundation_pilot_learning_library.json#diagrams/uas-diag-04-maintenance-adm-emergencies",
+      "title": "Maintenance, LiPo Battery Safety, ADM/CRM & Emergency Reporting Matrix",
+      "caption": "Visual safety and human-factors blueprint unifying § 107.15/107.49 preflight, LiPo Wh/carry-on rules, PAVE/DECIDE/Five Attitudes, IMSAFE/alcohol, and § 107.9/107.21 reporting.",
+      "description": "Diagram summarizing Part 107.15 safe condition and 107.49 preflight assessment, LiPo 3.7V nominal, 4.2V full, 3.85V storage, 100 Wh and 160 Wh carry-on limits, PAVE, 3P, DECIDE, the Five Hazardous Attitudes and antidotes, IMSAFE, 8-hour and 0.04 percent alcohol limits, ATTI mode on GPS loss, 107.21 emergency deviation, and 107.9 10-day and 500-dollar accident reporting.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Maintenance, LiPo Safety, ADM/CRM & Emergency Rules"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Preflight, Maintenance & LiPo Safety"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "107.15 Safe Condition · 107.49 5-Point Preflight Check"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "LiPo: 3.7V Nom · 4.2V Full · 3.85V Storage · Wh = V x Ah"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Spare LiPo = CARRY-ON ONLY (<=100 OK · 101-160 Max 2)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Antennas Broadside · Ground Cracked Props & Puffed Packs"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "198"
+            },
+            "text": "Endurance = (Usable Ah / Avg A) x 60 · Pre-Warm in Cold"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "220"
+            },
+            "text": "Test Firmware Away From Job Site · Log All Hard Landings"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "ADM, CRM, Physiology & Emergencies"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "PAVE · 3P · DECIDE · 5 Attitudes (Anti/Imp/Inv/Macho/Res)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "IMSAFE · Alcohol: >=8 hrs AND <0.04% BAC · NO VO Chain"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "GPS Loss = ATTI Drift · Lost Link = RTH > Obstacles"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "107.9 Report <=10 Days: Serious Injury OR Other >$500"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "198"
+            },
+            "text": "Exclude Drone Damage · Both Repair & FMV Must Exceed $500"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "220"
+            },
+            "text": "107.21 Emergency Deviation: Written Report ONLY If Requested"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Maintenance, LiPo Safety, ADM/CRM & Emergency Rules"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Preflight, Maintenance & LiPo Safety"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "107.15 Safe Condition · 107.49 5-Point Preflight Check"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "LiPo: 3.7V Nom · 4.2V Full · 3.85V Storage · Wh = V x Ah"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Spare LiPo = CARRY-ON ONLY (<=100 OK · 101-160 Max 2)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Antennas Broadside · Ground Cracked Props & Puffed Packs"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Endurance = (Usable Ah / Avg A) x 60 · Pre-Warm in Cold"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Test Firmware Away From Job Site · Log All Hard Landings"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "ADM, CRM, Physiology & Emergencies"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "PAVE · 3P · DECIDE · 5 Attitudes (Anti/Imp/Inv/Macho/Res)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "IMSAFE · Alcohol: >=8 hrs AND <0.04% BAC · NO VO Chain"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "GPS Loss = ATTI Drift · Lost Link = RTH > Obstacles"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "107.9 Report <=10 Days: Serious Injury OR Other >$500"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Exclude Drone Damage · Both Repair & FMV Must Exceed $500"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "107.21 Emergency Deviation: Written Report ONLY If Requested"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Maintenance, LiPo Battery Safety, ADM/CRM & Emergency Reporting Matrix",
+        "caption": "Visual safety and human-factors blueprint unifying § 107.15/107.49 preflight, LiPo Wh/carry-on rules, PAVE/DECIDE/Five Attitudes, IMSAFE/alcohol, and § 107.9/107.21 reporting.",
+        "description": "Diagram summarizing Part 107.15 safe condition and 107.49 preflight assessment, LiPo 3.7V nominal, 4.2V full, 3.85V storage, 100 Wh and 160 Wh carry-on limits, PAVE, 3P, DECIDE, the Five Hazardous Attitudes and antidotes, IMSAFE, 8-hour and 0.04 percent alcohol limits, ATTI mode on GPS loss, 107.21 emergency deviation, and 107.9 10-day and 500-dollar accident reporting.",
+        "orderedLabels": [
+          "Maintenance, LiPo Safety, ADM/CRM & Emergency Rules",
+          "Preflight, Maintenance & LiPo Safety",
+          "107.15 Safe Condition · 107.49 5-Point Preflight Check",
+          "LiPo: 3.7V Nom · 4.2V Full · 3.85V Storage · Wh = V x Ah",
+          "Spare LiPo = CARRY-ON ONLY (<=100 OK · 101-160 Max 2)",
+          "Antennas Broadside · Ground Cracked Props & Puffed Packs",
+          "Endurance = (Usable Ah / Avg A) x 60 · Pre-Warm in Cold",
+          "Test Firmware Away From Job Site · Log All Hard Landings",
+          "ADM, CRM, Physiology & Emergencies",
+          "PAVE · 3P · DECIDE · 5 Attitudes (Anti/Imp/Inv/Macho/Res)",
+          "IMSAFE · Alcohol: >=8 hrs AND <0.04% BAC · NO VO Chain",
+          "GPS Loss = ATTI Drift · Lost Link = RTH > Obstacles",
+          "107.9 Report <=10 Days: Serious Injury OR Other >$500",
+          "Exclude Drone Damage · Both Repair & FMV Must Exceed $500",
+          "107.21 Emergency Deviation: Written Report ONLY If Requested"
+        ],
+        "orderedText": "Title: Maintenance, LiPo Battery Safety, ADM/CRM & Emergency Reporting Matrix\n\nCaption: Visual safety and human-factors blueprint unifying § 107.15/107.49 preflight, LiPo Wh/carry-on rules, PAVE/DECIDE/Five Attitudes, IMSAFE/alcohol, and § 107.9/107.21 reporting.\n\nDescription: Diagram summarizing Part 107.15 safe condition and 107.49 preflight assessment, LiPo 3.7V nominal, 4.2V full, 3.85V storage, 100 Wh and 160 Wh carry-on limits, PAVE, 3P, DECIDE, the Five Hazardous Attitudes and antidotes, IMSAFE, 8-hour and 0.04 percent alcohol limits, ATTI mode on GPS loss, 107.21 emergency deviation, and 107.9 10-day and 500-dollar accident reporting.\n\nDiagram labels in source reading order:\n1. Maintenance, LiPo Safety, ADM/CRM & Emergency Rules\n2. Preflight, Maintenance & LiPo Safety\n3. 107.15 Safe Condition · 107.49 5-Point Preflight Check\n4. LiPo: 3.7V Nom · 4.2V Full · 3.85V Storage · Wh = V x Ah\n5. Spare LiPo = CARRY-ON ONLY (<=100 OK · 101-160 Max 2)\n6. Antennas Broadside · Ground Cracked Props & Puffed Packs\n7. Endurance = (Usable Ah / Avg A) x 60 · Pre-Warm in Cold\n8. Test Firmware Away From Job Site · Log All Hard Landings\n9. ADM, CRM, Physiology & Emergencies\n10. PAVE · 3P · DECIDE · 5 Attitudes (Anti/Imp/Inv/Macho/Res)\n11. IMSAFE · Alcohol: >=8 hrs AND <0.04% BAC · NO VO Chain\n12. GPS Loss = ATTI Drift · Lost Link = RTH > Obstacles\n13. 107.9 Report <=10 Days: Serious Injury OR Other >$500\n14. Exclude Drone Damage · Both Repair & FMV Must Exceed $500\n15. 107.21 Emergency Deviation: Written Report ONLY If Requested"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "4b158ad7f963ece02bfbc655461d6205da77204b3b2c507fbe34b3bebcbb00f6",
+        "legacyMetadata": "56fb495b57718a50b1d48d67538cf6a96ca58296d70d881d6858ba567bb21ef2",
+        "nativeVector": "113c68649e30c6aae58f0c14df7424f1c48465524cce137ec5f5329badca1b6a",
+        "orderedLabels": "5e3eb9d6e768ec39ae3d2ac698a2595914a8a30b343835f57897ab119253f032",
+        "completeTextAlternative": "ec00b16680dffea023634ed0e8fa2f72ad543a0b564e2e25dd9cc6e4c4851cd2"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

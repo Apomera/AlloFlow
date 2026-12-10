@@ -4786,123 +4786,649 @@
   "glossary": [
     {
       "term": "Excludes1 Note",
-      "definition": "ICD-10-CM convention meaning \"Not Coded Here\"—two mutually exclusive conditions generally cannot be billed together."
+      "definition": "ICD-10-CM convention meaning \"Not Coded Here\"—two mutually exclusive conditions generally cannot be billed together.",
+      "id": "aapc-cpc-foundation-pilot-term-1fd70f72b5380755"
     },
     {
       "term": "Excludes2 Note",
-      "definition": "ICD-10-CM convention meaning \"Not Included Here\"—both distinct conditions may be coded together if documented."
+      "definition": "ICD-10-CM convention meaning \"Not Included Here\"—both distinct conditions may be coded together if documented.",
+      "id": "aapc-cpc-foundation-pilot-term-e1ed743c3ab20494"
     },
     {
       "term": "Placeholder X",
-      "definition": "Dummy character inserted into empty ICD-10-CM positions 4–6 so required 7th characters always sit in position 7."
+      "definition": "Dummy character inserted into empty ICD-10-CM positions 4–6 so required 7th characters always sit in position 7.",
+      "id": "aapc-cpc-foundation-pilot-term-6b7b51ad7a599694",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "placeholder x"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "aapc-cpc-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-01",
+            "chapterTitle": "Chapter 1: ICD-10-CM Diagnosis Coding Guidelines, Conventions & Sequencing Rules",
+            "sectionId": "aapc-cpc-ch-01-sec-01",
+            "sectionHeading": "ICD-10-CM Structure, 7th-Character Placeholders (X), Excludes1 vs. Excludes2 & \"With\" Convention",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Outpatient Uncertain Rule",
-      "definition": "Guideline barring coding \"probable,\" \"suspected,\" or \"rule out\" conditions in outpatient encounters—code confirmed symptoms instead."
+      "definition": "Guideline barring coding \"probable,\" \"suspected,\" or \"rule out\" conditions in outpatient encounters—code confirmed symptoms instead.",
+      "id": "aapc-cpc-foundation-pilot-term-08624581d15e1f28"
     },
     {
       "term": "7th Character A/D/S",
-      "definition": "Injury encounter phase digits: A = active treatment, D = routine healing/follow-up, S = late sequela (sequenced after residual)."
+      "definition": "Injury encounter phase digits: A = active treatment, D = routine healing/follow-up, S = late sequela (sequenced after residual).",
+      "id": "aapc-cpc-foundation-pilot-term-04fe077cdbb522d0",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "7th character a/d/s"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "aapc-cpc-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-01",
+            "chapterTitle": "Chapter 1: ICD-10-CM Diagnosis Coding Guidelines, Conventions & Sequencing Rules",
+            "sectionId": "aapc-cpc-ch-01-sec-05",
+            "sectionHeading": "Injury/Poisoning (7th Char A/D/S), Burns (Rule of Nines), External Causes & Z-Codes",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Rule of Nines",
-      "definition": "Adult burn TBSA estimation tool: Head 9%, each Arm 9%, Ant Trunk 18%, Post Trunk 18%, each Leg 18%, Perineum 1%."
+      "definition": "Adult burn TBSA estimation tool: Head 9%, each Arm 9%, Ant Trunk 18%, Post Trunk 18%, each Leg 18%, Perineum 1%.",
+      "id": "aapc-cpc-foundation-pilot-term-0fc002eca4c8932a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "rule of nines"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "aapc-cpc-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-01",
+            "chapterTitle": "Chapter 1: ICD-10-CM Diagnosis Coding Guidelines, Conventions & Sequencing Rules",
+            "sectionId": "aapc-cpc-ch-01-sec-05",
+            "sectionHeading": "Injury/Poisoning (7th Char A/D/S), Burns (Rule of Nines), External Causes & Z-Codes",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "New Patient (3-Year Rule)",
-      "definition": "Patient with no face-to-face professional service from the same specialty/subspecialty in the same group within 36 months."
+      "definition": "Patient with no face-to-face professional service from the same specialty/subspecialty in the same group within 36 months.",
+      "id": "aapc-cpc-foundation-pilot-term-cfc8d1cc4f0f272e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "new patient (3-year rule)",
+          "new patient",
+          "3-year rule"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aapc-cpc-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-02",
+            "chapterTitle": "Chapter 2: CPT E/M (2023/2024 MDM & Time), Anesthesia & High-Yield Modifiers",
+            "sectionId": "aapc-cpc-ch-02-sec-01",
+            "sectionHeading": "CPT E/M Foundations: New vs. Established (3-Year Rule), Place of Service & Split/Shared",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Medical Decision Making (MDM)",
-      "definition": "2023/2024 E/M leveling matrix requiring at least 2 of 3 elements (Problems, Data, Risk) to meet or exceed the selected level."
+      "definition": "2023/2024 E/M leveling matrix requiring at least 2 of 3 elements (Problems, Data, Risk) to meet or exceed the selected level.",
+      "id": "aapc-cpc-foundation-pilot-term-bb643b33aec6d3d6",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "medical decision making (mdm)",
+          "medical decision making",
+          "mdm"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "aapc-cpc-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-02",
+            "chapterTitle": "Chapter 2: CPT E/M (2023/2024 MDM & Time), Anesthesia & High-Yield Modifiers",
+            "sectionId": "aapc-cpc-ch-02-sec-01",
+            "sectionHeading": "CPT E/M Foundations: New vs. Established (3-Year Rule), Place of Service & Split/Shared",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "aapc-cpc-ch-02",
+            "chapterTitle": "Chapter 2: CPT E/M (2023/2024 MDM & Time), Anesthesia & High-Yield Modifiers",
+            "sectionId": "aapc-cpc-ch-02-sec-02",
+            "sectionHeading": "2023/2024 E/M Selection: Medical Decision Making (2-of-3 Table) & Total Time",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Critical Care (30-Min Rule)",
-      "definition": "Time-based physician care (>= 30 min) for acutely unstable organ-system failure; bundles CXR interp, pulse ox, and ABGs."
+      "definition": "Time-based physician care (>= 30 min) for acutely unstable organ-system failure; bundles CXR interp, pulse ox, and ABGs.",
+      "id": "aapc-cpc-foundation-pilot-term-0ad668bbc5b63f83",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "critical care (30-min rule)",
+          "critical care",
+          "30-min rule"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "aapc-cpc-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-02",
+            "chapterTitle": "Chapter 2: CPT E/M (2023/2024 MDM & Time), Anesthesia & High-Yield Modifiers",
+            "sectionId": "aapc-cpc-ch-02-sec-03",
+            "sectionHeading": "Hospital Inpatient/Observation, ED, Critical Care (30-Min Rule) & Preventive Visits",
+            "occurrences": 6
+          }
+        ]
+      }
     },
     {
       "term": "Anesthesia Conversion Factor",
-      "definition": "Dollar multiplier applied to (Highest Base Units + 15-Min Time Units + Modifying Units) to compute anesthesia reimbursement."
+      "definition": "Dollar multiplier applied to (Highest Base Units + 15-Min Time Units + Modifying Units) to compute anesthesia reimbursement.",
+      "id": "aapc-cpc-foundation-pilot-term-cbae883d96adeafc",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "anesthesia conversion factor"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "aapc-cpc-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-02",
+            "chapterTitle": "Chapter 2: CPT E/M (2023/2024 MDM & Time), Anesthesia & High-Yield Modifiers",
+            "sectionId": "aapc-cpc-ch-02-sec-04",
+            "sectionHeading": "Anesthesia Coding: Base + Time Units, Physical Status (P1–P6) & Qualifying Circumstances",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Modifier -25",
-      "definition": "Significant, separately identifiable E/M service performed by the same provider on the same day as a minor (0/10-day) procedure."
+      "definition": "Significant, separately identifiable E/M service performed by the same provider on the same day as a minor (0/10-day) procedure.",
+      "id": "aapc-cpc-foundation-pilot-term-ebd4a3d92bc81593",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "modifier -25"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aapc-cpc-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-02",
+            "chapterTitle": "Chapter 2: CPT E/M (2023/2024 MDM & Time), Anesthesia & High-Yield Modifiers",
+            "sectionId": "aapc-cpc-ch-02-sec-03",
+            "sectionHeading": "Hospital Inpatient/Observation, ED, Critical Care (30-Min Rule) & Preventive Visits",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "aapc-cpc-ch-02",
+            "chapterTitle": "Chapter 2: CPT E/M (2023/2024 MDM & Time), Anesthesia & High-Yield Modifiers",
+            "sectionId": "aapc-cpc-ch-02-sec-05",
+            "sectionHeading": "High-Yield CPT Modifiers (-24, -25, -26, -50, -51, -52, -53, -57, -58, -59/X, -78, -79, -TC)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Modifier -57",
-      "definition": "E/M visit resulting in the initial decision to perform a major (90-day global) surgical procedure same day or next day."
+      "definition": "E/M visit resulting in the initial decision to perform a major (90-day global) surgical procedure same day or next day.",
+      "id": "aapc-cpc-foundation-pilot-term-0db047719892c191",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "modifier -57"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "aapc-cpc-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-02",
+            "chapterTitle": "Chapter 2: CPT E/M (2023/2024 MDM & Time), Anesthesia & High-Yield Modifiers",
+            "sectionId": "aapc-cpc-ch-02-sec-05",
+            "sectionHeading": "High-Yield CPT Modifiers (-24, -25, -26, -50, -51, -52, -53, -57, -58, -59/X, -78, -79, -TC)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Modifier -58 / -78 / -79",
-      "definition": "Post-op global return modifiers: -58 staged/planned, -78 unplanned OR complication, -79 completely unrelated procedure."
+      "definition": "Post-op global return modifiers: -58 staged/planned, -78 unplanned OR complication, -79 completely unrelated procedure.",
+      "id": "aapc-cpc-foundation-pilot-term-446b5ec156b2e8a5"
     },
     {
       "term": "Excised Diameter",
-      "definition": "Pre-fixation integumentary measurement equaling greatest lesion diameter plus twice the narrowest clinical margin."
+      "definition": "Pre-fixation integumentary measurement equaling greatest lesion diameter plus twice the narrowest clinical margin.",
+      "id": "aapc-cpc-foundation-pilot-term-0519d35b84125bea",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "excised diameter"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aapc-cpc-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-03",
+            "chapterTitle": "Chapter 3: CPT Surgical Sections, Radiology, Pathology & Medicine Foundations",
+            "sectionId": "aapc-cpc-ch-03-sec-01",
+            "sectionHeading": "Integumentary System: Lesion Excision Math, Wound Repair Summation, Grafts & Mohs",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Wound Repair Summation",
-      "definition": "CPT rule summing laceration repair lengths ONLY when sharing the identical complexity tier AND identical anatomic site group."
+      "definition": "CPT rule summing laceration repair lengths ONLY when sharing the identical complexity tier AND identical anatomic site group.",
+      "id": "aapc-cpc-foundation-pilot-term-33a72137a2270484",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "wound repair summation"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aapc-cpc-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-03",
+            "chapterTitle": "Chapter 3: CPT Surgical Sections, Radiology, Pathology & Medicine Foundations",
+            "sectionId": "aapc-cpc-ch-03-sec-01",
+            "sectionHeading": "Integumentary System: Lesion Excision Math, Wound Repair Summation, Grafts & Mohs",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Adjacent Tissue Transfer",
-      "definition": "Local skin flap rearrangement (Z-plasty/V-Y plasty) measured in sq cm that inherently bundles the primary lesion excision."
+      "definition": "Local skin flap rearrangement (Z-plasty/V-Y plasty) measured in sq cm that inherently bundles the primary lesion excision.",
+      "id": "aapc-cpc-foundation-pilot-term-81b728c97d3cb812",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "adjacent tissue transfer"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aapc-cpc-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-03",
+            "chapterTitle": "Chapter 3: CPT Surgical Sections, Radiology, Pathology & Medicine Foundations",
+            "sectionId": "aapc-cpc-ch-03-sec-01",
+            "sectionHeading": "Integumentary System: Lesion Excision Math, Wound Repair Summation, Grafts & Mohs",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Mohs Micrographic Surgery",
-      "definition": "Staged skin-cancer excision where ONE physician acts as both surgeon and pathologist, coded by site, stage, and blocks."
+      "definition": "Staged skin-cancer excision where ONE physician acts as both surgeon and pathologist, coded by site, stage, and blocks.",
+      "id": "aapc-cpc-foundation-pilot-term-bee7bdb071e102e3",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "mohs micrographic surgery"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aapc-cpc-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-03",
+            "chapterTitle": "Chapter 3: CPT Surgical Sections, Radiology, Pathology & Medicine Foundations",
+            "sectionId": "aapc-cpc-ch-03-sec-01",
+            "sectionHeading": "Integumentary System: Lesion Excision Math, Wound Repair Summation, Grafts & Mohs",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Global Surgical Package",
-      "definition": "Bundled surgical payment covering pre-op visit, procedure, and routine post-op care over 0, 10, or 90 post-op days."
+      "definition": "Bundled surgical payment covering pre-op visit, procedure, and routine post-op care over 0, 10, or 90 post-op days.",
+      "id": "aapc-cpc-foundation-pilot-term-541fec0fd3be7741",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "global surgical package"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "aapc-cpc-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-03",
+            "chapterTitle": "Chapter 3: CPT Surgical Sections, Radiology, Pathology & Medicine Foundations",
+            "sectionId": "aapc-cpc-ch-03-sec-02",
+            "sectionHeading": "Musculoskeletal System: Fracture Care, Arthroscopy, Casts & Global Surgical Package",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Selective Vascular Catheterization",
-      "definition": "Catheter entry into arterial branches off the aorta—code ONLY the highest branch order (1st/2nd/3rd) per vascular family."
+      "definition": "Catheter entry into arterial branches off the aorta—code ONLY the highest branch order (1st/2nd/3rd) per vascular family.",
+      "id": "aapc-cpc-foundation-pilot-term-a5076772f8ff4f00"
     },
     {
       "term": "Modifier -PT / -33",
-      "definition": "Modifiers marking a preventive screening colonoscopy converted to diagnostic/therapeutic polypectomy (-PT Medicare, -33 commercial)."
+      "definition": "Modifiers marking a preventive screening colonoscopy converted to diagnostic/therapeutic polypectomy (-PT Medicare, -33 commercial).",
+      "id": "aapc-cpc-foundation-pilot-term-345d2a134ed19ba7"
     },
     {
       "term": "Professional (-26) / Technical (-TC)",
-      "definition": "Split radiology/pathology modifiers separating physician interpretation (-26) from facility equipment/technologist costs (-TC)."
+      "definition": "Split radiology/pathology modifiers separating physician interpretation (-26) from facility equipment/technologist costs (-TC).",
+      "id": "aapc-cpc-foundation-pilot-term-2690aa1046e5c92b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "professional (-26) / technical (-tc)",
+          "professional (-26) / technical",
+          "-tc"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "aapc-cpc-ch-02",
+          "aapc-cpc-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-02",
+            "chapterTitle": "Chapter 2: CPT E/M (2023/2024 MDM & Time), Anesthesia & High-Yield Modifiers",
+            "sectionId": "aapc-cpc-ch-02-sec-05",
+            "sectionHeading": "High-Yield CPT Modifiers (-24, -25, -26, -50, -51, -52, -53, -57, -58, -59/X, -78, -79, -TC)",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "aapc-cpc-ch-03",
+            "chapterTitle": "Chapter 3: CPT Surgical Sections, Radiology, Pathology & Medicine Foundations",
+            "sectionId": "aapc-cpc-ch-03-sec-05",
+            "sectionHeading": "Radiology (Views/Contrast/-26/-TC), Pathology/Lab (Panels) & Medicine (Infusions/Vaccines)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "IV Infusion Hierarchy",
-      "definition": "Facility/office rule allowing ONE initial infusion per encounter (Chemo > Therapeutic > Hydration) with >= 16 min infusion minimum."
+      "definition": "Facility/office rule allowing ONE initial infusion per encounter (Chemo > Therapeutic > Hydration) with >= 16 min infusion minimum.",
+      "id": "aapc-cpc-foundation-pilot-term-48a5b356b2f9dcd4",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "iv infusion hierarchy"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "aapc-cpc-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-03",
+            "chapterTitle": "Chapter 3: CPT Surgical Sections, Radiology, Pathology & Medicine Foundations",
+            "sectionId": "aapc-cpc-ch-03-sec-05",
+            "sectionHeading": "Radiology (Views/Contrast/-26/-TC), Pathology/Lab (Panels) & Medicine (Infusions/Vaccines)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "HCPCS Level II",
-      "definition": "CMS alpha-numeric codes (A–V + 4 digits) covering injected drugs (J), DME (E), supplies (A), orthotics (L), and anatomical mods."
+      "definition": "CMS alpha-numeric codes (A–V + 4 digits) covering injected drugs (J), DME (E), supplies (A), orthotics (L), and anatomical mods.",
+      "id": "aapc-cpc-foundation-pilot-term-0f036bc95b1db4ae",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "hcpcs level ii"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "aapc-cpc-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-04",
+            "chapterTitle": "Chapter 4: HCPCS Level II, NCCI Compliance, Medical Terminology, Anatomy & Revenue Cycle Math",
+            "sectionId": "aapc-cpc-ch-04-sec-01",
+            "sectionHeading": "HCPCS Level II Alpha-Numeric Codes & Anatomical Modifiers (LT/RT/E1–E4/FA–F9/TA–T9)",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Modifier -JW / -JZ",
-      "definition": "Medicare Part B single-dose drug wastage attestations: -JW reports discarded units; -JZ certifies zero wastage."
+      "definition": "Medicare Part B single-dose drug wastage attestations: -JW reports discarded units; -JZ certifies zero wastage.",
+      "id": "aapc-cpc-foundation-pilot-term-db309186bb5ef38f"
     },
     {
       "term": "NCCI PTP Edit",
-      "definition": "CMS Procedure-to-Procedure bundling pair: Indicator 0 = never unbundle; Indicator 1 = unbundle only with distinct site/session docs."
+      "definition": "CMS Procedure-to-Procedure bundling pair: Indicator 0 = never unbundle; Indicator 1 = unbundle only with distinct site/session docs.",
+      "id": "aapc-cpc-foundation-pilot-term-4908d8d40da19498",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ncci ptp edit"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "aapc-cpc-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-04",
+            "chapterTitle": "Chapter 4: HCPCS Level II, NCCI Compliance, Medical Terminology, Anatomy & Revenue Cycle Math",
+            "sectionId": "aapc-cpc-ch-04-sec-02",
+            "sectionHeading": "NCCI Compliance: PTP Edits, MUE Limits, False Claims Act, Stark Law, AKS & HIPAA",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Medically Unlikely Edit (MUE)",
-      "definition": "CMS maximum daily unit threshold per CPT/HCPCS code per patient per provider to catch typos and overbilling."
+      "definition": "CMS maximum daily unit threshold per CPT/HCPCS code per patient per provider to catch typos and overbilling.",
+      "id": "aapc-cpc-foundation-pilot-term-ef3f4ae8556c22a0",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "medically unlikely edit (mue)",
+          "medically unlikely edit",
+          "mue"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "aapc-cpc-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-04",
+            "chapterTitle": "Chapter 4: HCPCS Level II, NCCI Compliance, Medical Terminology, Anatomy & Revenue Cycle Math",
+            "sectionId": "aapc-cpc-ch-04-sec-02",
+            "sectionHeading": "NCCI Compliance: PTP Edits, MUE Limits, False Claims Act, Stark Law, AKS & HIPAA",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Stark Law",
-      "definition": "Strict-liability civil federal statute barring physician referrals for Designated Health Services to financially related entities."
+      "definition": "Strict-liability civil federal statute barring physician referrals for Designated Health Services to financially related entities.",
+      "id": "aapc-cpc-foundation-pilot-term-b65d6738dd5d7e82",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "stark law"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "aapc-cpc-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-04",
+            "chapterTitle": "Chapter 4: HCPCS Level II, NCCI Compliance, Medical Terminology, Anatomy & Revenue Cycle Math",
+            "sectionId": "aapc-cpc-ch-04-sec-02",
+            "sectionHeading": "NCCI Compliance: PTP Edits, MUE Limits, False Claims Act, Stark Law, AKS & HIPAA",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Anti-Kickback Statute (AKS)",
-      "definition": "Criminal federal statute requiring intent that prohibits offering or accepting remuneration to induce federal healthcare referrals."
+      "definition": "Criminal federal statute requiring intent that prohibits offering or accepting remuneration to induce federal healthcare referrals.",
+      "id": "aapc-cpc-foundation-pilot-term-e9d6d1a29589c189",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "anti-kickback statute (aks)",
+          "anti-kickback statute",
+          "aks"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aapc-cpc-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-04",
+            "chapterTitle": "Chapter 4: HCPCS Level II, NCCI Compliance, Medical Terminology, Anatomy & Revenue Cycle Math",
+            "sectionId": "aapc-cpc-ch-04-sec-02",
+            "sectionHeading": "NCCI Compliance: PTP Edits, MUE Limits, False Claims Act, Stark Law, AKS & HIPAA",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Medicare RBRVS",
-      "definition": "Physician fee schedule payment formula: [(wRVU×wGPCI) + (peRVU×peGPCI) + (mpRVU×mpGPCI)] × Conversion Factor."
+      "definition": "Physician fee schedule payment formula: [(wRVU×wGPCI) + (peRVU×peGPCI) + (mpRVU×mpGPCI)] × Conversion Factor.",
+      "id": "aapc-cpc-foundation-pilot-term-80fef856c446a5ec",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "medicare rbrvs"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "aapc-cpc-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-04",
+            "chapterTitle": "Chapter 4: HCPCS Level II, NCCI Compliance, Medical Terminology, Anatomy & Revenue Cycle Math",
+            "sectionId": "aapc-cpc-ch-04-sec-05",
+            "sectionHeading": "Revenue Cycle & Payer Math: Medicare RBRVS, Deductible/Coinsurance/OOP-Max & ABN/LCD/NCD",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Advance Beneficiary Notice (ABN)",
-      "definition": "Form CMS-R-131 signed BEFORE potentially non-covered Medicare service (mod -GA) to legally shift financial liability to the patient."
+      "definition": "Form CMS-R-131 signed BEFORE potentially non-covered Medicare service (mod -GA) to legally shift financial liability to the patient.",
+      "id": "aapc-cpc-foundation-pilot-term-a346c78b9ad69ba7",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "advance beneficiary notice (abn)",
+          "advance beneficiary notice",
+          "abn"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "aapc-cpc-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "aapc-cpc-ch-04",
+            "chapterTitle": "Chapter 4: HCPCS Level II, NCCI Compliance, Medical Terminology, Anatomy & Revenue Cycle Math",
+            "sectionId": "aapc-cpc-ch-04-sec-05",
+            "sectionHeading": "Revenue Cycle & Payer Math: Medicare RBRVS, Deductible/Coinsurance/OOP-Max & ABN/LCD/NCD",
+            "occurrences": 3
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7144,5 +7670,1395 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "aapc-cpc-diag-01",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "aapc-cpc-diag-01@aapc-cpc-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/aapc_cpc_foundation_pilot_learning_library.json#diagrams/aapc-cpc-diag-01",
+      "title": "ICD-10-CM Decision Tree: Outpatient vs. Inpatient, Excludes1/2 & 7th-Character Rules",
+      "caption": "Visual decision map for uncertain diagnoses, Excludes1 vs. Excludes2, Adverse Effect vs. Poisoning, and 7th-character A/D/S.",
+      "description": "Four-panel ICD-10-CM diagram: Panel 1 Outpatient vs Inpatient Uncertain Diagnosis (Outpatient = Symptoms only; Inpatient = Code probable at discharge except HIV/COVID); Panel 2 Excludes1 (1 code only) vs Excludes2 (2 codes allowed); Panel 3 Adverse Effect (Manifestation first) vs Poisoning (Drug first); Panel 4 7th Char A (Active), D (Healing), S (Residual first + Injury S).",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "700",
+              "x": "24",
+              "y": "34"
+            },
+            "text": "ICD-10-CM Core Conventions & Sequencing Rules"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dbeafe",
+              "height": "144",
+              "rx": "8",
+              "stroke": "#1d4ed8",
+              "width": "164",
+              "x": "20",
+              "y": "52"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "102",
+              "y": "78"
+            },
+            "text": "Uncertain Dx"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e40af",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "102",
+              "y": "108"
+            },
+            "text": "Outpt: Symptoms ONLY"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e40af",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "102",
+              "y": "136"
+            },
+            "text": "Inpt: Code Probable"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "102",
+              "y": "164"
+            },
+            "text": "(Except HIV/COVID)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "144",
+              "rx": "8",
+              "stroke": "#15803d",
+              "width": "164",
+              "x": "194",
+              "y": "52"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "276",
+              "y": "78"
+            },
+            "text": "Excludes1 vs 2"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "276",
+              "y": "108"
+            },
+            "text": "Excludes1: 1 Code Only"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "276",
+              "y": "136"
+            },
+            "text": "Excludes2: 2 Codes OK"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "276",
+              "y": "164"
+            },
+            "text": "\"With\" = Presumed Link"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "144",
+              "rx": "8",
+              "stroke": "#b45309",
+              "width": "164",
+              "x": "368",
+              "y": "52"
+            }
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "450",
+              "y": "78"
+            },
+            "text": "Drug Reactions"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "450",
+              "y": "108"
+            },
+            "text": "Adverse: Manifest 1st"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "450",
+              "y": "136"
+            },
+            "text": "Poisoning: Drug 1st"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "450",
+              "y": "164"
+            },
+            "text": "Underdosing: Manifest"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f3e8ff",
+              "height": "144",
+              "rx": "8",
+              "stroke": "#7e22ce",
+              "width": "158",
+              "x": "542",
+              "y": "52"
+            }
+          },
+          {
+            "nodeId": "vector-node-0019",
+            "type": "text",
+            "attributes": {
+              "fill": "#581c87",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "621",
+              "y": "78"
+            },
+            "text": "7th Char A/D/S"
+          },
+          {
+            "nodeId": "vector-node-0020",
+            "type": "text",
+            "attributes": {
+              "fill": "#6b21a8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "621",
+              "y": "108"
+            },
+            "text": "A = Active Treatment"
+          },
+          {
+            "nodeId": "vector-node-0021",
+            "type": "text",
+            "attributes": {
+              "fill": "#6b21a8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "621",
+              "y": "136"
+            },
+            "text": "D = Routine Healing"
+          },
+          {
+            "nodeId": "vector-node-0022",
+            "type": "text",
+            "attributes": {
+              "fill": "#581c87",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "621",
+              "y": "164"
+            },
+            "text": "S = Residual 1st + S"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "ICD-10-CM Core Conventions & Sequencing Rules"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Uncertain Dx"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Outpt: Symptoms ONLY"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Inpt: Code Probable"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "(Except HIV/COVID)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "Excludes1 vs 2"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Excludes1: 1 Code Only"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Excludes2: 2 Codes OK"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "\"With\" = Presumed Link"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "Drug Reactions"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "Adverse: Manifest 1st"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Poisoning: Drug 1st"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0017",
+          "text": "Underdosing: Manifest"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0019",
+          "text": "7th Char A/D/S"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0020",
+          "text": "A = Active Treatment"
+        },
+        {
+          "order": 16,
+          "nodeId": "vector-node-0021",
+          "text": "D = Routine Healing"
+        },
+        {
+          "order": 17,
+          "nodeId": "vector-node-0022",
+          "text": "S = Residual 1st + S"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "ICD-10-CM Decision Tree: Outpatient vs. Inpatient, Excludes1/2 & 7th-Character Rules",
+        "caption": "Visual decision map for uncertain diagnoses, Excludes1 vs. Excludes2, Adverse Effect vs. Poisoning, and 7th-character A/D/S.",
+        "description": "Four-panel ICD-10-CM diagram: Panel 1 Outpatient vs Inpatient Uncertain Diagnosis (Outpatient = Symptoms only; Inpatient = Code probable at discharge except HIV/COVID); Panel 2 Excludes1 (1 code only) vs Excludes2 (2 codes allowed); Panel 3 Adverse Effect (Manifestation first) vs Poisoning (Drug first); Panel 4 7th Char A (Active), D (Healing), S (Residual first + Injury S).",
+        "orderedLabels": [
+          "ICD-10-CM Core Conventions & Sequencing Rules",
+          "Uncertain Dx",
+          "Outpt: Symptoms ONLY",
+          "Inpt: Code Probable",
+          "(Except HIV/COVID)",
+          "Excludes1 vs 2",
+          "Excludes1: 1 Code Only",
+          "Excludes2: 2 Codes OK",
+          "\"With\" = Presumed Link",
+          "Drug Reactions",
+          "Adverse: Manifest 1st",
+          "Poisoning: Drug 1st",
+          "Underdosing: Manifest",
+          "7th Char A/D/S",
+          "A = Active Treatment",
+          "D = Routine Healing",
+          "S = Residual 1st + S"
+        ],
+        "orderedText": "Title: ICD-10-CM Decision Tree: Outpatient vs. Inpatient, Excludes1/2 & 7th-Character Rules\n\nCaption: Visual decision map for uncertain diagnoses, Excludes1 vs. Excludes2, Adverse Effect vs. Poisoning, and 7th-character A/D/S.\n\nDescription: Four-panel ICD-10-CM diagram: Panel 1 Outpatient vs Inpatient Uncertain Diagnosis (Outpatient = Symptoms only; Inpatient = Code probable at discharge except HIV/COVID); Panel 2 Excludes1 (1 code only) vs Excludes2 (2 codes allowed); Panel 3 Adverse Effect (Manifestation first) vs Poisoning (Drug first); Panel 4 7th Char A (Active), D (Healing), S (Residual first + Injury S).\n\nDiagram labels in source reading order:\n1. ICD-10-CM Core Conventions & Sequencing Rules\n2. Uncertain Dx\n3. Outpt: Symptoms ONLY\n4. Inpt: Code Probable\n5. (Except HIV/COVID)\n6. Excludes1 vs 2\n7. Excludes1: 1 Code Only\n8. Excludes2: 2 Codes OK\n9. \"With\" = Presumed Link\n10. Drug Reactions\n11. Adverse: Manifest 1st\n12. Poisoning: Drug 1st\n13. Underdosing: Manifest\n14. 7th Char A/D/S\n15. A = Active Treatment\n16. D = Routine Healing\n17. S = Residual 1st + S"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "323997b1993b13ade7ec89d929453c1124358dacda91be9de16462a18eb898e5",
+        "legacyMetadata": "ad8c20bfc5107b96f857e362fd76a80f2bea3e1d7b574981c8114de7f198e027",
+        "nativeVector": "01da399b23e693853f93359bc7a8c9cf4e14f17a285e9399a091e3da26582877",
+        "orderedLabels": "ec7aa9c8c74b03d994b302be114a697f9af6be1149d9b5d95aa5270e300a0aa7",
+        "completeTextAlternative": "94fdbc458b4ca4093219bd81a96c13a156f6294580c4efdc0237ccd571ff5b4b"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 22,
+        "projectedNodes": 22,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "aapc-cpc-diag-02",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "aapc-cpc-diag-02@aapc-cpc-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/aapc_cpc_foundation_pilot_learning_library.json#diagrams/aapc-cpc-diag-02",
+      "title": "2023/2024 E/M 2-of-3 MDM Matrix & Anesthesia Payment Formula",
+      "caption": "Visual guide to 2-of-3 Medical Decision Making leveling, Total Time minimums, and Anesthesia unit math.",
+      "description": "Two-part diagram showing E/M Selection (2 of 3 elements from Problems, Data, Risk OR Provider Total Date Time; ED = MDM only) and Anesthesia Formula: (Highest Base Units + Time/15 + P3-P5/QC Units) times Conversion Factor.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "700",
+              "x": "24",
+              "y": "34"
+            },
+            "text": "CPT E/M 2-of-3 MDM Selection & Anesthesia Unit Math"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#e0f2fe",
+              "height": "146",
+              "rx": "8",
+              "stroke": "#0369a1",
+              "width": "330",
+              "x": "24",
+              "y": "52"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#0c4a6e",
+              "font-family": "sans-serif",
+              "font-size": "14",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "189",
+              "y": "78"
+            },
+            "text": "2023/2024 E/M Leveling"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#075985",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "text-anchor": "middle",
+              "x": "189",
+              "y": "106"
+            },
+            "text": "MDM: Meet/Exceed 2 of 3 (Problems · Data · Risk)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#075985",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "text-anchor": "middle",
+              "x": "189",
+              "y": "132"
+            },
+            "text": "OR Total Provider Time on Date of Service"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#0c4a6e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "189",
+              "y": "158"
+            },
+            "text": "New: 15/30/45/60m · Est: 10/20/30/40m"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "189",
+              "y": "182"
+            },
+            "text": "ED = MDM ONLY · Critical Care >= 30 min"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "146",
+              "rx": "8",
+              "stroke": "#b45309",
+              "width": "324",
+              "x": "372",
+              "y": "52"
+            }
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-family": "sans-serif",
+              "font-size": "14",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "534",
+              "y": "78"
+            },
+            "text": "Anesthesia Formula"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "534",
+              "y": "108"
+            },
+            "text": "(Highest Base + Min/15 + Mod) × CF"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "534",
+              "y": "136"
+            },
+            "text": "P1/P2/P6 = 0 · P3 = +1 · P4 = +2 · P5 = +3"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "534",
+              "y": "160"
+            },
+            "text": "QC: Age <1/>70 (+1) · Emergency (+2)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "534",
+              "y": "182"
+            },
+            "text": "Never sum base units across 2 procedures"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "CPT E/M 2-of-3 MDM Selection & Anesthesia Unit Math"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "2023/2024 E/M Leveling"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "MDM: Meet/Exceed 2 of 3 (Problems · Data · Risk)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "OR Total Provider Time on Date of Service"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "New: 15/30/45/60m · Est: 10/20/30/40m"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "ED = MDM ONLY · Critical Care >= 30 min"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "Anesthesia Formula"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "(Highest Base + Min/15 + Mod) × CF"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "P1/P2/P6 = 0 · P3 = +1 · P4 = +2 · P5 = +3"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "QC: Age <1/>70 (+1) · Emergency (+2)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Never sum base units across 2 procedures"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "2023/2024 E/M 2-of-3 MDM Matrix & Anesthesia Payment Formula",
+        "caption": "Visual guide to 2-of-3 Medical Decision Making leveling, Total Time minimums, and Anesthesia unit math.",
+        "description": "Two-part diagram showing E/M Selection (2 of 3 elements from Problems, Data, Risk OR Provider Total Date Time; ED = MDM only) and Anesthesia Formula: (Highest Base Units + Time/15 + P3-P5/QC Units) times Conversion Factor.",
+        "orderedLabels": [
+          "CPT E/M 2-of-3 MDM Selection & Anesthesia Unit Math",
+          "2023/2024 E/M Leveling",
+          "MDM: Meet/Exceed 2 of 3 (Problems · Data · Risk)",
+          "OR Total Provider Time on Date of Service",
+          "New: 15/30/45/60m · Est: 10/20/30/40m",
+          "ED = MDM ONLY · Critical Care >= 30 min",
+          "Anesthesia Formula",
+          "(Highest Base + Min/15 + Mod) × CF",
+          "P1/P2/P6 = 0 · P3 = +1 · P4 = +2 · P5 = +3",
+          "QC: Age <1/>70 (+1) · Emergency (+2)",
+          "Never sum base units across 2 procedures"
+        ],
+        "orderedText": "Title: 2023/2024 E/M 2-of-3 MDM Matrix & Anesthesia Payment Formula\n\nCaption: Visual guide to 2-of-3 Medical Decision Making leveling, Total Time minimums, and Anesthesia unit math.\n\nDescription: Two-part diagram showing E/M Selection (2 of 3 elements from Problems, Data, Risk OR Provider Total Date Time; ED = MDM only) and Anesthesia Formula: (Highest Base Units + Time/15 + P3-P5/QC Units) times Conversion Factor.\n\nDiagram labels in source reading order:\n1. CPT E/M 2-of-3 MDM Selection & Anesthesia Unit Math\n2. 2023/2024 E/M Leveling\n3. MDM: Meet/Exceed 2 of 3 (Problems · Data · Risk)\n4. OR Total Provider Time on Date of Service\n5. New: 15/30/45/60m · Est: 10/20/30/40m\n6. ED = MDM ONLY · Critical Care >= 30 min\n7. Anesthesia Formula\n8. (Highest Base + Min/15 + Mod) × CF\n9. P1/P2/P6 = 0 · P3 = +1 · P4 = +2 · P5 = +3\n10. QC: Age <1/>70 (+1) · Emergency (+2)\n11. Never sum base units across 2 procedures"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "fb17e8e3618e4f20317f4445ecdd2e1a2fd52c5bd0c0a167cf09f55a1981f817",
+        "legacyMetadata": "bfe5e46c16e7d43850d56371a53dc21a606f1021b1dced527a3d346fd33db7ea",
+        "nativeVector": "ede60b4c3dea535876d1e2776b9c29a544cfce2997b6f162599fd3e89e61d8ba",
+        "orderedLabels": "3a9591a1abc4dbdfad5a3ff203a8623c13d7509514c3ebc32d0972d3345f2517",
+        "completeTextAlternative": "60685ab79ce2e789ef19b01047442b9f8d2a3bac3587e22cfbdb837ac5b121f7"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 14,
+        "projectedNodes": 14,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "aapc-cpc-diag-03",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "aapc-cpc-diag-03@aapc-cpc-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/aapc_cpc_foundation_pilot_learning_library.json#diagrams/aapc-cpc-diag-03",
+      "title": "Surgical Coding Laws: Excision Diameter, Repair Summation & Infusion Thresholds",
+      "caption": "Visual summary of integumentary excision math, repair summation rules, global packages, and IV infusion clock cutoffs.",
+      "description": "Three-column surgical rules chart: Excision Total Diameter = Lesion + 2 times Narrowest Margin (never sum lesions; Flaps bundle excision); Wound Repair = Sum lengths ONLY for Same Complexity plus Same Anatomic Group; IV Infusions = 1 Initial per visit (Chemo over Therapeutic over Hydration), Infusions >= 16 min, Additional Hour >= 31 min.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "700",
+              "x": "24",
+              "y": "34"
+            },
+            "text": "High-Yield Surgical, Radiology & Infusion Rules"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "142",
+              "rx": "8",
+              "stroke": "#15803d",
+              "width": "212",
+              "x": "24",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "130",
+              "y": "80"
+            },
+            "text": "Lesion Excision"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "text-anchor": "middle",
+              "x": "130",
+              "y": "108"
+            },
+            "text": "Lesion + (2 × Margin)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "130",
+              "y": "136"
+            },
+            "text": "Code each lesion separately"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "130",
+              "y": "164"
+            },
+            "text": "Flap BUNDLES excision"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dbeafe",
+              "height": "142",
+              "rx": "8",
+              "stroke": "#1d4ed8",
+              "width": "212",
+              "x": "254",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "80"
+            },
+            "text": "Wound Repairs"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e40af",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "108"
+            },
+            "text": "SUM Same Complexity"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e40af",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "136"
+            },
+            "text": "+ Same Anatomic Group"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "164"
+            },
+            "text": "Simple bundled in excision"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f3e8ff",
+              "height": "142",
+              "rx": "8",
+              "stroke": "#7e22ce",
+              "width": "212",
+              "x": "484",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#581c87",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "590",
+              "y": "80"
+            },
+            "text": "IV Infusions & Rad"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#6b21a8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "590",
+              "y": "108"
+            },
+            "text": "Infusion >=16m · Push <=15m"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#6b21a8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "590",
+              "y": "136"
+            },
+            "text": "Add Hr >=31m · Hyd >=31m"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#581c87",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "590",
+              "y": "164"
+            },
+            "text": "Oral contrast != With Contrast"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "High-Yield Surgical, Radiology & Infusion Rules"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Lesion Excision"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Lesion + (2 × Margin)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Code each lesion separately"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Flap BUNDLES excision"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0009",
+          "text": "Wound Repairs"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0010",
+          "text": "SUM Same Complexity"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "+ Same Anatomic Group"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Simple bundled in excision"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0014",
+          "text": "IV Infusions & Rad"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0015",
+          "text": "Infusion >=16m · Push <=15m"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0016",
+          "text": "Add Hr >=31m · Hyd >=31m"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0017",
+          "text": "Oral contrast != With Contrast"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Surgical Coding Laws: Excision Diameter, Repair Summation & Infusion Thresholds",
+        "caption": "Visual summary of integumentary excision math, repair summation rules, global packages, and IV infusion clock cutoffs.",
+        "description": "Three-column surgical rules chart: Excision Total Diameter = Lesion + 2 times Narrowest Margin (never sum lesions; Flaps bundle excision); Wound Repair = Sum lengths ONLY for Same Complexity plus Same Anatomic Group; IV Infusions = 1 Initial per visit (Chemo over Therapeutic over Hydration), Infusions >= 16 min, Additional Hour >= 31 min.",
+        "orderedLabels": [
+          "High-Yield Surgical, Radiology & Infusion Rules",
+          "Lesion Excision",
+          "Lesion + (2 × Margin)",
+          "Code each lesion separately",
+          "Flap BUNDLES excision",
+          "Wound Repairs",
+          "SUM Same Complexity",
+          "+ Same Anatomic Group",
+          "Simple bundled in excision",
+          "IV Infusions & Rad",
+          "Infusion >=16m · Push <=15m",
+          "Add Hr >=31m · Hyd >=31m",
+          "Oral contrast != With Contrast"
+        ],
+        "orderedText": "Title: Surgical Coding Laws: Excision Diameter, Repair Summation & Infusion Thresholds\n\nCaption: Visual summary of integumentary excision math, repair summation rules, global packages, and IV infusion clock cutoffs.\n\nDescription: Three-column surgical rules chart: Excision Total Diameter = Lesion + 2 times Narrowest Margin (never sum lesions; Flaps bundle excision); Wound Repair = Sum lengths ONLY for Same Complexity plus Same Anatomic Group; IV Infusions = 1 Initial per visit (Chemo over Therapeutic over Hydration), Infusions >= 16 min, Additional Hour >= 31 min.\n\nDiagram labels in source reading order:\n1. High-Yield Surgical, Radiology & Infusion Rules\n2. Lesion Excision\n3. Lesion + (2 × Margin)\n4. Code each lesion separately\n5. Flap BUNDLES excision\n6. Wound Repairs\n7. SUM Same Complexity\n8. + Same Anatomic Group\n9. Simple bundled in excision\n10. IV Infusions & Rad\n11. Infusion >=16m · Push <=15m\n12. Add Hr >=31m · Hyd >=31m\n13. Oral contrast != With Contrast"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "92fccdc37a6e7271d2e7f2f4b5278d8e279b83603d542e9b464ab796671f1530",
+        "legacyMetadata": "25dcb3a7641fff1dec4ac7b849b85c48aa71a3dacbd10b0a630e94d94e4559fc",
+        "nativeVector": "838ffbfffc261fed5363d5f96e8da600c7ba4387d976624ef67d614981f53eb9",
+        "orderedLabels": "1763cd636b5a5b6d6024fee3e8b13c448f6ce7ccc12195be4eb1a44ca835f985",
+        "completeTextAlternative": "571d508d42dffc1dcfa8e90b2a5ba7f6ed1c81758c833d00b1826d0a37c48844"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 17,
+        "projectedNodes": 17,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "aapc-cpc-diag-04",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "aapc-cpc-diag-04@aapc-cpc-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/aapc_cpc_foundation_pilot_learning_library.json#diagrams/aapc-cpc-diag-04",
+      "title": "Medicare RBRVS, Multiple-Procedure Payment & Patient Cost-Sharing Pipeline",
+      "caption": "Step-by-step reimbursement math from RBRVS/GPCI allowed amounts through -50/-51 reductions and deductible/coinsurance/OOP-max.",
+      "description": "Reimbursement flowchart: Step 1 RBRVS Allowed = [(wRVU*wGPCI)+(peRVU*peGPCI)+(mpRVU*mpGPCI)]*CF; Step 2 Surgical Multipliers (-50 = 150%, -51 = 100% + 50% + 50%); Step 3 Patient Share = Remaining Deductible first + Coinsurance % on remainder, capped at Remaining OOP Max; Step 4 NCCI PTP (0=never, 1=distinct doc) and ABN (-GA before service).",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 220
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "220",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "700",
+              "x": "24",
+              "y": "34"
+            },
+            "text": "Medicare RBRVS, Multiple-Procedure & Patient Share Pipeline"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dbeafe",
+              "height": "76",
+              "rx": "8",
+              "stroke": "#1d4ed8",
+              "width": "218",
+              "x": "20",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "129",
+              "y": "80"
+            },
+            "text": "1. RBRVS Allowed"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e40af",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "129",
+              "y": "106"
+            },
+            "text": "Σ(RVU × GPCI) × CF"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "rect",
+            "attributes": {
+              "fill": "#dcfce7",
+              "height": "76",
+              "rx": "8",
+              "stroke": "#15803d",
+              "width": "216",
+              "x": "252",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#14532d",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "80"
+            },
+            "text": "2. Multipliers"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#166534",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "106"
+            },
+            "text": "-50: 150% · -51: 100%+50%"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef3c7",
+              "height": "76",
+              "rx": "8",
+              "stroke": "#b45309",
+              "width": "218",
+              "x": "482",
+              "y": "54"
+            }
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#78350f",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "591",
+              "y": "80"
+            },
+            "text": "3. Patient Share"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#92400e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "591",
+              "y": "106"
+            },
+            "text": "Ded 1st + Coins% <= OOP Max"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fee2e2",
+              "height": "50",
+              "rx": "8",
+              "stroke": "#b91c1c",
+              "width": "680",
+              "x": "20",
+              "y": "146"
+            }
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "12",
+              "font-weight": "700",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "176"
+            },
+            "text": "COMPLIANCE: NCCI PTP (0=Never, 1=Doc -59/X) · MUE Daily Cap · ABN (-GA Pre-Service) · Stark (Strict) vs AKS (Criminal)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Medicare RBRVS, Multiple-Procedure & Patient Share Pipeline"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "1. RBRVS Allowed"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Σ(RVU × GPCI) × CF"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0007",
+          "text": "2. Multipliers"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0008",
+          "text": "-50: 150% · -51: 100%+50%"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0010",
+          "text": "3. Patient Share"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0011",
+          "text": "Ded 1st + Coins% <= OOP Max"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0013",
+          "text": "COMPLIANCE: NCCI PTP (0=Never, 1=Doc -59/X) · MUE Daily Cap · ABN (-GA Pre-Service) · Stark (Strict) vs AKS (Criminal)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Medicare RBRVS, Multiple-Procedure Payment & Patient Cost-Sharing Pipeline",
+        "caption": "Step-by-step reimbursement math from RBRVS/GPCI allowed amounts through -50/-51 reductions and deductible/coinsurance/OOP-max.",
+        "description": "Reimbursement flowchart: Step 1 RBRVS Allowed = [(wRVU*wGPCI)+(peRVU*peGPCI)+(mpRVU*mpGPCI)]*CF; Step 2 Surgical Multipliers (-50 = 150%, -51 = 100% + 50% + 50%); Step 3 Patient Share = Remaining Deductible first + Coinsurance % on remainder, capped at Remaining OOP Max; Step 4 NCCI PTP (0=never, 1=distinct doc) and ABN (-GA before service).",
+        "orderedLabels": [
+          "Medicare RBRVS, Multiple-Procedure & Patient Share Pipeline",
+          "1. RBRVS Allowed",
+          "Σ(RVU × GPCI) × CF",
+          "2. Multipliers",
+          "-50: 150% · -51: 100%+50%",
+          "3. Patient Share",
+          "Ded 1st + Coins% <= OOP Max",
+          "COMPLIANCE: NCCI PTP (0=Never, 1=Doc -59/X) · MUE Daily Cap · ABN (-GA Pre-Service) · Stark (Strict) vs AKS (Criminal)"
+        ],
+        "orderedText": "Title: Medicare RBRVS, Multiple-Procedure Payment & Patient Cost-Sharing Pipeline\n\nCaption: Step-by-step reimbursement math from RBRVS/GPCI allowed amounts through -50/-51 reductions and deductible/coinsurance/OOP-max.\n\nDescription: Reimbursement flowchart: Step 1 RBRVS Allowed = [(wRVU*wGPCI)+(peRVU*peGPCI)+(mpRVU*mpGPCI)]*CF; Step 2 Surgical Multipliers (-50 = 150%, -51 = 100% + 50% + 50%); Step 3 Patient Share = Remaining Deductible first + Coinsurance % on remainder, capped at Remaining OOP Max; Step 4 NCCI PTP (0=never, 1=distinct doc) and ABN (-GA before service).\n\nDiagram labels in source reading order:\n1. Medicare RBRVS, Multiple-Procedure & Patient Share Pipeline\n2. 1. RBRVS Allowed\n3. Σ(RVU × GPCI) × CF\n4. 2. Multipliers\n5. -50: 150% · -51: 100%+50%\n6. 3. Patient Share\n7. Ded 1st + Coins% <= OOP Max\n8. COMPLIANCE: NCCI PTP (0=Never, 1=Doc -59/X) · MUE Daily Cap · ABN (-GA Pre-Service) · Stark (Strict) vs AKS (Criminal)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "0909f3ec45f8b0f82801a7f5bd508d941188f33aaff67c99e101d766a6a3f240",
+        "legacyMetadata": "ca7bf059d6e58cb5b129623c244486bfeba1a361c2057c9443b51a0fd56e7a1a",
+        "nativeVector": "9bc201942bffcc4c1ed558b16b66042b17d082790781a7360556c2b02cb81465",
+        "orderedLabels": "a42fa008f7b9f1ce83ba5d7d839e66f8251ab04f82f06690a676ca6b6d512276",
+        "completeTextAlternative": "273beb56df9168597d4d6cd0c0af11ff42a36e4f94f31bf07b6952e7dec413a9"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 13,
+        "projectedNodes": 13,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

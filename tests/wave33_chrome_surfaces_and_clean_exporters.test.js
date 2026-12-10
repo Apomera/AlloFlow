@@ -914,8 +914,10 @@ describe('Wave 33: Chrome Surfaces, Session Docks & Clean HTML Exporters Audit',
     const ahBuilt = readFileSync(resolve(process.cwd(), 'allohaven_module.js'), 'utf8');
     const ahIdx = ahBuilt.indexOf('portfolioEscape(artifact.title');
     expect(ahIdx).toBeGreaterThan(-1);
-    const ahSlice = ahBuilt.slice(Math.max(0, ahIdx - 420), ahIdx + 620);
-    expect(ahSlice).toContain('<html lang="en">');
+    const ahSlice = ahBuilt.slice(Math.max(0, ahIdx - 1800), ahIdx + 620);
+    // The portfolio page now carries the student's own language and text direction, with English as the fallback.
+    expect(ahSlice).toMatch(/var docLang = [^;]*\? rawLang : 'en';/);
+    expect(ahSlice).toContain(`'<!doctype html><html lang="' + portfolioEscape(docLang) + '" dir="' + docDir + '">`);
     expect(ahSlice).toContain('<meta name="referrer" content="no-referrer">');
     expect(ahSlice).toContain('color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact');
     expect(ahSlice).toContain('<main>');

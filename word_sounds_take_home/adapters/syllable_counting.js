@@ -96,7 +96,7 @@ module.exports = {
     var countText = function (n) { return n === 1 ? ctx.L.syllable_counting_count_one : ctx.fmt(ctx.L.syllable_counting_count_other, { n: n }); };
     var shown = ctx.el('p', { 'aria-hidden': 'true', style: 'font-size:3rem;font-weight:800;margin:8px 0 4px;text-align:center', text: '0' });
     var pips = ctx.el('div', { 'data-clap-pips': '', 'aria-hidden': 'true', style: 'display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:24px;margin:0 0 8px' });
-    var status = ctx.el('p', { class: 'muted', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
+    var status = ctx.el('p', { class: 'muted fw-sr', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
     var canSubmit = function () { return !ctx.isDone() && taps > 0 && delivered && !busy; };
     var paintPips = function (count) {
       pips.textContent = '';
@@ -206,6 +206,7 @@ module.exports = {
         [tap, undo, reset, submit].forEach(function (b) { b.setAttribute('aria-disabled', 'true'); });
         shown.textContent = String(item.count);
         paintPips(item.count);
+        status.classList.remove('fw-sr');
         status.textContent = ctx.fmt(ctx.L.syllable_counting_answer, { word: item.word, count: countText(item.count) });
       },
     };

@@ -20,6 +20,7 @@ import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -551,12 +552,12 @@ describe('Wave 90: Content-hash pins, 4-mirror SHA-256 parity & 3-host browser d
     'view_canvas_recovery_dialog_module.js',
   ];
 
-  const MIRROR_DIRS = [
+  const MIRROR_DIRS = presentCopies([
     '.',
     'desktop/web-app/public',
     'desktop/app-build',
     'desktop/web-app/build',
-  ];
+  ]);
 
   const HOST_FILES = [
     'AlloFlowANTI.txt',

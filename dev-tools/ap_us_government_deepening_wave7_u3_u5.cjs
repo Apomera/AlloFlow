@@ -114,8 +114,8 @@ const WAVE7_U3_U5_ITEMS = [
     rationale: 'In Tinker, students wore black armbands peacefully without materially disrupting schoolwork, so silent symbolic protest was protected; in Schenck, Justice Holmes ruled that wartime leaflets urging draft resistance created a "clear and present danger" Congress could prevent.',
     distractorRationales: [
       'Tinker occurred in public schools (not private malls), while Schenck involved wartime mailing of anti-conscription circulars to draftees.',
-      'Tinker involved peaceful, non-violent symbolic armbands, whereas Schenck did not involve silent classroom badges.',
-      'The Court consistently upholds content-neutral time, place, and manner regulations alongside narrow speech limits.',
+      'Tinker protected peaceful black armbands that caused no material disruption, and Schenck upheld convictions for leaflets opposing the wartime draft; neither case fits this description of threats or badges.',
+      'Neither case removed limits on speech; Schenck actually upheld punishment for speech, and courts continue to allow reasonable content-neutral time, place and manner rules.',
     ],
   }),
   mkItem({
@@ -135,7 +135,7 @@ const WAVE7_U3_U5_ITEMS = [
     rationale: 'Under Tinker v. Des Moines, public school students retain First Amendment symbolic speech rights at school; administrators may not censor expression based on mere discomfort or desire to avoid controversy absent evidence of material and substantial disruption.',
     distractorRationales: [
       'Schenck upheld wartime restrictions on obstructing military conscription and does not justify censoring peaceful civic ribbons.',
-      'Green ribbons protesting a park closure are political expression rather than state-sponsored religious prayer.',
+      'Engel v. Vitale concerns government-sponsored prayer under the Establishment Clause; students quietly wearing ribbons about a park closure is their own political expression, not a religious exercise.',
       'Gideon v. Wainwright guarantees appointed counsel for indigent criminal defendants in felony trials, not school suspension hearings.',
     ],
   }),
@@ -176,7 +176,7 @@ const WAVE7_U3_U5_ITEMS = [
     ],
     rationale: 'While Heller applied the individual right to keep a handgun at home for self-defense against the federal enclave of Washington, D.C., McDonald v. Chicago selectively incorporated that right through the Fourteenth Amendment Due Process Clause so it binds state and local governments.',
     distractorRationales: [
-      'McDonald invalidated Chicago handgun ban rather than upholding municipal bans under the Tenth Amendment.',
+      'McDonald struck down Chicago\'s handgun ban rather than upholding it; it applied the Second Amendment right recognized in Heller to state and local governments, so the Tenth Amendment could not shield the ban.',
       'The Court explicitly noted that incorporation does not eliminate longstanding regulatory measures such as prohibitions on felons or commercial conditions.',
       'Both Heller and McDonald recognized an individual self-defense right rather than restricting the amendment solely to organized militias.',
     ],
@@ -199,7 +199,7 @@ const WAVE7_U3_U5_ITEMS = [
     distractorRationales: [
       'Bicameralism versus unicameralism is a structural legislative question from Unit 1 and Unit 2, unrelated to Fourth Amendment surveillance.',
       'Article I, Section 10 explicitly bars states from coining money and has no relation to warrantless telecommunications metadata.',
-      'Article III provides appointed life-tenured federal judges regardless of national-security surveillance debates.',
+      'Federal judges are appointed by the president and confirmed by the Senate, and surveillance debates do not change that; the tension here is between national security and Fourth Amendment privacy.',
     ],
   }),
   mkItem({
@@ -241,7 +241,7 @@ const WAVE7_U3_U5_ITEMS = [
     distractorRationales: [
       'McDonald v. Chicago incorporated the Second Amendment right to keep and bear arms rather than Sixth Amendment trial counsel.',
       'New York Times Co. v. United States addressed prior restraint on newspaper publication rather than indigent criminal defense.',
-      'Wisconsin v. Yoder addressed Free Exercise exemptions from compulsory schooling rather than criminal procedure.',
+      'Wisconsin v. Yoder granted Amish families a religious exemption from compulsory schooling; it says nothing about criminal trials or a defendant\'s right to a lawyer, which is a Sixth Amendment question.',
     ],
   }),
   mkItem({
@@ -303,8 +303,8 @@ const WAVE7_U3_U5_ITEMS = [
     rationale: 'By freeing enslaved people in rebelling states as a wartime executive measure and rededicating the nation at Gettysburg to the Declaration proposition that "all men are created equal," Lincoln framed the constitutional foundation later codified in the Thirteenth, Fourteenth, and Fifteenth Amendments.',
     distractorRationales: [
       'Neither document altered the Electoral College; direct election of Senators arrived much later via the Seventeenth Amendment in 1913.',
-      'The Fourteenth Amendment extended citizenship and equal protection across all states, not merely federal territories.',
-      'Lincoln forcefully rejected state nullification and secession, asserting the perpetual Union and national constitutional supremacy.',
+      'Both documents came in 1863, five years before the Fourteenth Amendment was ratified in 1868, and that amendment applies to every state; Lincoln\'s words pointed toward broader equality, not territorial limits.',
+      'Lincoln rejected nullification and secession and fought to preserve the Union; in 1863 there was not yet any federal civil rights act to nullify, since the first ones came during Reconstruction.',
     ],
   }),
   mkItem({
@@ -323,7 +323,7 @@ const WAVE7_U3_U5_ITEMS = [
     ],
     rationale: 'Because courts lack the power of the purse and executive enforcement agencies, many states resisted Brown with "massive resistance." Congress used its Commerce Clause, spending, and Fifteenth Amendment enforcement powers in 1964 and 1965 to outlaw public-accommodations bias, withhold federal funds from segregated schools, and ban discriminatory voting tests.',
     distractorRationales: [
-      'Brown struck down state-mandated segregation in public elementary and secondary schools, not solely private universities.',
+      'Brown struck down state-required segregation in public elementary and secondary schools, not private universities; the later statutes were needed because many states resisted Brown and courts could not enforce it alone.',
       'The Supreme Court never repealed Brown; instead it reaffirmed desegregation orders in cases like Cooper v. Aaron (1958).',
       'The First Amendment took effect upon ratification in 1791, over a century before the 1960s civil rights statutes.',
     ],
@@ -344,7 +344,7 @@ const WAVE7_U3_U5_ITEMS = [
     ],
     rationale: 'Counter-majoritarian judicial review enables federal courts to invalidate state statutes and popular referendums that violate incorporated First Amendment religious freedom or Fourteenth Amendment equal protection guarantees.',
     distractorRationales: [
-      'Under the Supremacy Clause, state referendums cannot override individual rights incorporated through the Fourteenth Amendment.',
+      'The Tenth Amendment reserves powers to the states but cannot let them override rights the Fourteenth Amendment applies to the states; a referendum is state action and must respect religious freedom like any statute.',
       'The House Rules Committee manages floor debate on federal bills and cannot review local zoning referendums.',
       'Presidents—not the Vice President—issue signing statements, and only on federal legislation rather than state ballot measures.',
     ],
@@ -367,7 +367,7 @@ const WAVE7_U3_U5_ITEMS = [
     distractorRationales: [
       'Routine university rules (such as GPA or residency fees) trigger rational-basis review rather than strict scrutiny.',
       'Strict scrutiny is the most demanding standard of review and frequently invalidates challenged classifications rather than deferring automatically.',
-      'Economic regulations on corporations generally receive deferential rational-basis review, not strict scrutiny.',
+      'Strict scrutiny is the most demanding test and is reserved for suspect classifications like race and for fundamental rights; ordinary economic regulations get the deferential rational basis test instead.',
     ],
   }),
 
@@ -390,7 +390,7 @@ const WAVE7_U3_U5_ITEMS = [
     distractorRationales: [
       'Disagreeing over tuition subsidies versus tax cuts reflects differing ideological priorities within—not rejection of—constitutional rule of law.',
       'Survey research shows wide American consensus on core democratic values even amid strong partisan polarization over policy methods.',
-      'Core political values directly shape domestic debates over taxation, education, healthcare, and regulation.',
+      'Core values such as equality of opportunity and individualism shape domestic fights over taxes, schools and health care; the disagreement here is about which policies best serve values both voters share.',
     ],
   }),
   mkItem({
@@ -431,7 +431,7 @@ const WAVE7_U3_U5_ITEMS = [
     rationale: 'Lifecycle effects occur as individuals change attitudes when passing through shared life stages (such as retirement and Medicare eligibility), whereas generational effects leave a lasting ideological imprint on a specific cohort shaped by a defining historical era.',
     distractorRationales: [
       'This reverses the two concepts: age-linked shifts across all cohorts are lifecycle effects, while permanent cohort differences are generational effects.',
-      'Systematic, replicated patterns across longitudinal cohorts reflect real demographic dynamics rather than random sampling error.',
+      'Sampling error is random and would not produce the same pattern in survey after survey; consistent shifts at age 60 and a lasting Depression-era imprint are real lifecycle and generational patterns.',
       'Here cohorts differ durably by birth era and age stage rather than moving identically in one election cycle.',
     ],
   }),
@@ -453,7 +453,7 @@ const WAVE7_U3_U5_ITEMS = [
     distractorRationales: [
       'While brief "rally around the flag" spikes fade, systemic scandals like Watergate produced multi-decade declines in political trust.',
       'Constitutional structure stayed unchanged between 1964 and 1976 while political trust plunged sharply in response to real-world events.',
-      'Severe economic downturns typically erode rather than boost public confidence in incumbent political institutions.',
+      'Recessions usually lower trust in incumbents and institutions rather than raise it, and the question describes a lasting drop after Vietnam and Watergate, showing how major crises can depress trust for decades.',
     ],
   }),
   mkItem({
@@ -541,8 +541,8 @@ const WAVE7_U3_U5_ITEMS = [
     rationale: 'Because approximate 95 percent margin of error scales inversely with sqrt(n) (1/sqrt(1600) = 0.025 = 2.5% versus 1/sqrt(100) = 0.10 = 10.0%), cutting sample size by a factor of 16 quadruples the margin of error, making narrow subgroup differences statistically unreliable.',
     distractorRationales: [
       'The higher uncertainty comes mathematically from smaller subgroup sample size (n = 100), not from subgroup dishonesty.',
-      'Margin of error grows larger—not smaller—when sample size decreases.',
-      'The FCC does not prohibit news organizations from reporting demographic crosstabs from public opinion surveys.',
+      'Margin of error grows as the sample gets smaller, because it scales with one over the square root of n; going from 1,600 to 100 respondents widens it from about 2.5 to about 10 points.',
+      'The FCC does not regulate which poll results news outlets may report, and subgroup crosstabs are published all the time; the real issue is that a subgroup of 100 carries a much larger margin of error.',
     ],
     mathCheck: () => {
       assertEq((1 / Math.sqrt(1600)) * 100, 2.5, 'u4-4.6 full moe');
@@ -586,9 +586,9 @@ const WAVE7_U3_U5_ITEMS = [
     ],
     rationale: 'In The Wealth of Nations, Adam Smith argued that competitive markets, division of labor, and voluntary exchange guided by the "invisible hand" allocate resources more efficiently than heavy mercantilist controls and state monopolies.',
     distractorRationales: [
-      'Smith criticized state-directed mercantilist monopolies and price controls as less efficient than decentralized market competition.',
-      'Smith argued for freer trade and specialization rather than high mercantilist tariff barriers.',
-      'Countercyclical federal deficit spending is a twentieth-century Keynesian concept rather than Adam Smith 1776 thesis.',
+      'Smith argued that wages and prices set through competition and voluntary exchange allocate resources better than state direction; he criticized government-granted monopolies and controls, not markets.',
+      'Smith attacked mercantilist tariffs and trade barriers and argued that freer trade and specialization increase national wealth; high tariffs that halt foreign trade are the policy he criticized.',
+      'Using deficit spending to drive output is a twentieth-century Keynesian idea, not Smith\'s 1776 argument; Smith located the source of national wealth in the division of labor and competitive markets.',
     ],
   }),
   mkItem({
@@ -607,8 +607,8 @@ const WAVE7_U3_U5_ITEMS = [
     ],
     rationale: 'Ideological sorting and polarization reduce the pool of moderate swing lawmakers needed for bipartisan compromise, increasing legislative gridlock during divided government and pushing leaders toward simple-majority reconciliation bills or unilateral executive actions.',
     distractorRationales: [
-      'Disappearing moderate overlap makes building two-thirds bipartisan veto-override coalitions far harder rather than more frequent.',
-      'Party-line unity scores on roll-call votes have risen to historic highs as ideological overlap declined.',
+      'Veto overrides need two-thirds of both chambers, which depends on cross-party votes; as moderates disappear those coalitions become rarer, so overrides grow less common, not routine.',
+      'Party-line voting has risen, not fallen, as the parties sorted ideologically; with few members left in the middle, most major floor votes now split largely along party lines.',
       'Minority parties have used the Senate filibuster more frequently, not voluntarily abolished it across legislative bills.',
     ],
   }),
@@ -628,9 +628,9 @@ const WAVE7_U3_U5_ITEMS = [
     ],
     rationale: 'Modern liberals typically view federal regulation and public investment as necessary to correct market failures like pollution, whereas conservatives emphasize limiting regulatory burdens and relying on private-sector market innovation and tax relief.',
     distractorRationales: [
-      'Congress regularly enacts energy tax credits under its Article I taxing and spending power.',
+      'No constitutional rule bars tax credits; Congress grants them through its Article I taxing power, and the conservative proposal itself relies on them, so the difference is ideological, not legal.',
       'The Supreme Court limits agency overreach beyond statutory text but has not abolished EPA authority under the Clean Air Act.',
-      'Neither traditional American liberal nor conservative frameworks call for states to nationalize all private utilities.',
+      'Neither mainstream liberals nor conservatives propose that states nationalize all utilities, and the two lawmakers clearly disagree; their plans differ over federal caps and subsidies versus deregulation and tax credits.',
     ],
   }),
   mkItem({
@@ -650,8 +650,8 @@ const WAVE7_U3_U5_ITEMS = [
     rationale: 'Keynesian fiscal policy uses congressional and presidential taxing and spending tools (stimulus spending or targeted tax cuts) to boost aggregate demand, while independent Federal Reserve monetary policy lowers interest rates and expands credit supply to stimulate borrowing and investment.',
     distractorRationales: [
       'Congress holds constitutional fiscal authority over budgets and taxes, while the Federal Reserve conducts independent monetary policy.',
-      'Raising taxes and interest rates are contractionary anti-inflation steps that would deepen—not alleviate—a recession.',
-      'Eliminating unemployment insurance cuts automatic fiscal stabilizers during a downturn, contradicting Keynesian demand support.',
+      'Raising taxes and raising interest rates both cool the economy and are used against inflation; in a recession they would deepen the slump, the opposite of the Keynesian and Federal Reserve responses.',
+      'The Federal Reserve has no power over unemployment insurance, and cutting it in a recession would remove an automatic stabilizer that supports spending, the opposite of a Keynesian response.',
     ],
   }),
   mkItem({
@@ -671,7 +671,7 @@ const WAVE7_U3_U5_ITEMS = [
     rationale: 'Supply-side economics contends that cutting marginal tax rates and regulatory barriers boosts incentives to work, save, and invest, expanding aggregate supply and overall economic output.',
     distractorRationales: [
       'Keynesian economics focuses primarily on stimulating consumer and government aggregate demand during recessions rather than deregulation.',
-      'Command planning replaces private investment decisions with state production mandates, the opposite of supply-side deregulation.',
+      'Command planning has government set production quotas in place of private decisions; the senator wants lower taxes and lighter rules so that private firms choose to invest more, which is the reverse.',
       'Mercantilism relied on state monopolies and trade restrictions rather than tax-rate cuts to spur private domestic investment.',
     ],
   }),
@@ -712,7 +712,7 @@ const WAVE7_U3_U5_ITEMS = [
     ],
     rationale: 'Conservatives emphasize market competition (vouchers, charter choice) and decentralized state control (block grants), whereas liberals emphasize federal equity funding (Title I) to narrow resource gaps across public school districts.',
     distractorRationales: [
-      'Neither party advocates letting federal courts manage local school calendars.',
+      'Neither side proposes that courts set school calendars, which are local decisions; the real divide is between market choice with local control and targeted federal funding for public schools.',
       'Public education is a core reserved state power under the Tenth Amendment with no constitutional ban.',
       'Both states and localities rely heavily on state income/sales taxes and local property taxes to finance public K-12 schools.',
     ],
@@ -736,7 +736,7 @@ const WAVE7_U3_U5_ITEMS = [
     rationale: 'Voting access expanded constitutionally across the Fifteenth Amendment (prohibiting racial denial, 1870), Nineteenth Amendment (women suffrage, 1920), Twenty-Fourth Amendment (banning federal poll taxes, 1964), and Twenty-Sixth Amendment (lowering voting age to 18, 1971).',
     distractorRationales: [
       'Direct election of Senators was established by the Seventeenth Amendment (1913), not the Twenty-Sixth, and the other pairings are scrambled.',
-      'Presidential two-term limits belong to the Twenty-Second Amendment (1951), not the Twenty-Sixth Amendment.',
+      'This mixes up the amendments: the Fifteenth barred racial denial, the Nineteenth denial based on sex, the Twenty-Sixth set the voting age at eighteen, and presidential term limits come from the Twenty-Second.',
       'D.C. electoral votes belong to the Twenty-Third Amendment (1961), while literacy tests were outlawed by the Voting Rights Act of 1965.',
     ],
   }),
@@ -756,9 +756,9 @@ const WAVE7_U3_U5_ITEMS = [
     ],
     rationale: 'Retrospective voters evaluate incumbents based on past economic and governance outcomes—rewarding perceived success with reelection and punishing downturns by voting for the challenger.',
     distractorRationales: [
-      'The voter explicitly holds no party affiliation, ruling out habitual party-line voting.',
+      'The voter has no party affiliation, so habitual party loyalty cannot explain the choice; the vote was a reaction to unemployment and road conditions during the governor\'s term.',
       'Prospective voting centers on comparing candidates future promises rather than penalizing an incumbent past performance record.',
-      'The prompt states the decision rests on unemployment and infrastructure outcomes, not shared demographic traits.',
+      'Descriptive voting means choosing a candidate who shares your background; this voter decided based on rising unemployment and failing bridges, which is a judgment about the governor\'s performance.',
     ],
   }),
   mkItem({
@@ -778,8 +778,8 @@ const WAVE7_U3_U5_ITEMS = [
     rationale: 'Dividing 2.7 million ballots by 5.0 million VAP yields 54.0 percent, whereas dividing 2.7 million by 4.5 million VEP yields 60.0 percent. Political scientists prefer VEP because excluding ineligible residents avoids artificially understating actual turnout.',
     distractorRationales: [
       'Because VEP is smaller than VAP, VEP turnout (60.0 percent) is always higher than VAP turnout (54.0 percent), not lower.',
-      '2.7 million divided by 4.5 million equals exactly 0.60 (60.0 percent), not 50.0 percent.',
-      '2.7 million divided by 5.0 million equals 54.0 percent rather than 45.0 percent.',
+      'The VAP figure is right, but 2.7 million divided by the 4.5 million eligible voters is 0.60, so VEP turnout is 60.0 percent; 50 percent would need only 2.25 million ballots.',
+      'The VEP figure is right, but 2.7 million divided by the 5.0 million voting-age residents is 0.54, so VAP turnout is 54.0 percent; 45 percent would need only 2.25 million ballots.',
     ],
     mathCheck: () => {
       assertEq((2.7 / 5.0) * 100, 54.0, 'u5-5.2 vap');
@@ -802,9 +802,9 @@ const WAVE7_U3_U5_ITEMS = [
     ],
     rationale: 'Presidential elections generate far greater media coverage, campaign spending, voter-registration drives, and perceived national stakes, motivating occasional voters who often stay home during lower-salience midterm elections.',
     distractorRationales: [
-      'All eligible registered voters may vote in midterm elections without any donor requirement.',
-      'The Electoral College operates solely in presidential elections and never awards bonus ballots in midterms.',
-      'States apply their early and mail-in voting statutes across both midterm and presidential election cycles.',
+      'No law limits midterm voting to donors; every eligible registered voter may vote, and turnout falls because midterms draw less media attention, mobilization and sense of national stakes.',
+      'The Electoral College is used only to choose the president and gives no extra ballots to anyone; midterm turnout is lower because those contests are less visible, not because of electoral rules.',
+      'States offer early and mail voting in midterm years too; the turnout gap comes from lower media salience and weaker campaign mobilization when no presidential race is on the ballot.',
     ],
   }),
   mkItem({
@@ -823,9 +823,9 @@ const WAVE7_U3_U5_ITEMS = [
     ],
     rationale: 'Political parties serve as core linkage institutions by recruiting and nominating candidates, aggregating diverse citizen preferences into coherent policy platforms, mobilizing voters, and organizing legislative committees and majorities once in office.',
     distractorRationales: [
-      'Binding constitutional interpretation is performed by federal courts rather than political parties.',
+      'Interpreting the Constitution in binding rulings is the work of federal courts; a party links citizens to policy by nominating candidates, offering platforms, turning out voters and organizing majorities.',
       'Tax collection is an official government function carried out by the Internal Revenue Service, not political parties.',
-      'Criminal law enforcement is executed by public police and prosecutors, not private political party committees.',
+      'Police and prosecutors enforce criminal warrants; parties are private political organizations, and their linkage role is connecting voters to officials through nominations, platforms and campaigns.',
     ],
   }),
   mkItem({
@@ -845,8 +845,8 @@ const WAVE7_U3_U5_ITEMS = [
     rationale: 'In an open primary, voters do not need prior party registration to choose a party ballot on primary day, enabling independent and crossover voters to participate and often incentivizing candidates to broaden appeals beyond the narrowest partisan base.',
     distractorRationales: [
       'Restricting primary ballots strictly to registered party members describes a closed primary, the system this state just replaced.',
-      'Open primaries expand secret-ballot voter access rather than replacing elections with closed official conventions.',
-      'Primaries select party nominees who still compete against rival nominees in the November general election.',
+      'Switching to an open primary keeps the ballot and widens who may cast it; replacing voting with conventions of officials would narrow participation, the opposite of what the change does.',
+      'A primary only chooses each party\'s nominee; the winners still face each other on the November general election ballot, whether the primary was open or closed.',
     ],
   }),
   mkItem({
@@ -865,9 +865,9 @@ const WAVE7_U3_U5_ITEMS = [
     ],
     rationale: 'Expanding binding state primaries and caucuses shifted nomination power from party leaders to primary voters, encouraging candidate-centered campaigns driven by personal fundraising, polling, and media operations rather than party-boss patronage.',
     distractorRationales: [
-      'Post-1968 McGovern-Fraser reforms broke—rather than strengthened—party boss control over convention delegates.',
-      'Superdelegates account for only a minority of Democratic delegates and never eliminated state primary elections.',
-      'Candidates routinely raise their own campaign funds through individual donors and allied committees.',
+      'The post-1968 reforms did the opposite: binding primaries and caucuses took nominations away from party leaders bargaining at conventions and handed them to primary voters.',
+      'Superdelegates are a minority of Democratic convention delegates, added in the 1980s, and they never replaced primaries; every state still holds a primary or caucus to award most delegates.',
+      'No party rule stops candidates from raising their own money; the reforms pushed candidates to build personal fundraising and media operations, which weakened the bosses\' hold.',
     ],
   }),
   mkItem({
@@ -887,7 +887,7 @@ const WAVE7_U3_U5_ITEMS = [
     rationale: 'In single-member plurality districts, only the top vote-getter wins representation; minor parties finishing with 10 to 20 percent earn zero seats, creating strategic "wasted vote" incentives for voters and donors to coalesce around two major parties (Duverger law).',
     distractorRationales: [
       'The Constitution never mentions political parties and places no legal cap on how many parties may form.',
-      'The U.S. House uses single-member plurality districts rather than proportional representation.',
+      'The House does not use proportional representation, and the 40 percent rule is invented; single-member plurality districts give the seat only to the top vote-getter, so minor parties usually win nothing.',
       'House seats are awarded district by district by voters, independent of which party wins the presidency.',
     ],
   }),
@@ -909,7 +909,7 @@ const WAVE7_U3_U5_ITEMS = [
     distractorRationales: [
       'Clean air is a non-excludable collective good; non-members cannot physically or legally be barred from enjoying cleaner air.',
       'Interest group membership is strictly voluntary and protected by First Amendment freedom of association; courts never fine non-members.',
-      'Waiting for 100 percent participation would paralyze public-interest lobbying permanently.',
+      'Waiting for every beneficiary to pay would mean never lobbying, since free riders can enjoy clean air without paying; groups instead offer member-only benefits to make joining worthwhile.',
     ],
   }),
   mkItem({
@@ -928,8 +928,8 @@ const WAVE7_U3_U5_ITEMS = [
     ],
     rationale: 'Committee testimony and drafting bill language for lawmakers represent direct "insider" lobbying, whereas media campaigns rallying constituents to contact legislators represent "outsider" grassroots lobbying.',
     distractorRationales: [
-      'Neither federal lawsuits nor agency rulemaking is described in this congressional-advocacy scenario.',
-      'Redistricting and primary registration rules are state electoral procedures rather than interest-group lobbying tactics.',
+      'The group testified before a subcommittee and ran ads urging calls to senators; no lawsuit or agency rule appears, and interest groups cannot issue executive rules themselves.',
+      'Redistricting and primary voter rolls are state election processes run by officials; the group\'s testimony and ads are lobbying tactics aimed at Congress, inside and outside the Capitol.',
       'Amicus briefs target appellate courts and cloture votes are cast exclusively by U.S. Senators, not trade associations.',
     ],
   }),
@@ -949,9 +949,9 @@ const WAVE7_U3_U5_ITEMS = [
     ],
     rationale: 'When well-funded corporate interests enjoy advantages in campaign donations and congressional lobbying, resource-constrained groups leverage the judiciary—filing test cases and amicus briefs—to win binding constitutional or statutory interpretations.',
     distractorRationales: [
-      'Courts decide cases on legal and constitutional merits rather than automatically favoring smaller-budget organizations.',
-      'Public-interest groups legally lobby Congress alongside business associations; litigation is a complementary strategic venue.',
-      'Federal courts still require actual plaintiffs with concrete Article III standing before hearing a lawsuit.',
+      'Courts decide cases on law and evidence, not on which side has less money; groups litigate because one well-argued case can secure rights that a small lobbying budget cannot win in Congress.',
+      'Public-interest groups may and do hire lobbyists; they turn to courts because litigation can cost less than matching industry\'s lobbying and campaign spending, not because lobbying is banned.',
+      'An amicus brief is filed by a non-party to argue a point in an existing case; the lawsuit still needs a plaintiff with Article III standing, so briefs add to a case rather than replace standing.',
     ],
   }),
   mkItem({
@@ -1016,9 +1016,9 @@ const WAVE7_U3_U5_ITEMS = [
     ],
     rationale: 'Incumbents enjoy high visibility, district staff performing constituent casework, official communications (franking), credit-claiming for local grants, often favorable district lines, and early PAC and donor fundraising that deter strong challengers.',
     distractorRationales: [
-      'House members face competitive election every two years with no constitutional ban on challengers.',
+      'House members face election every two years and any eligible candidate may challenge them; incumbents win mostly because of name recognition, casework, franking and fundraising edges.',
       'Rival party and independent challengers regularly qualify for ballots; incumbents win because of structural advantages, not ballot bans.',
-      'Congressional races are privately financed rather than using mandatory public financing that eliminates challengers.',
+      'Congressional campaigns are privately financed and no system shuts out challengers; incumbents win so often because they raise more money and are better known to voters.',
     ],
   }),
   mkItem({
@@ -1063,7 +1063,7 @@ const WAVE7_U3_U5_ITEMS = [
     distractorRationales: [
       'The FCC repealed the broadcast Fairness Doctrine in 1987, and it never regulated targeted online political advertising.',
       'Congressional candidates do not use federal public matching grants, and no federal law prohibits targeted online campaign messaging.',
-      'Microtargeting relies on sophisticated digital analytics and paid media rather than nineteenth-century whistle-stop rallies.',
+      'Whistle-stop tours were train-based rallies of earlier eras, and conventions do not replace ads; this campaign buys data to send different digital ads to different voter groups.',
     ],
   }),
   mkItem({
@@ -1082,7 +1082,7 @@ const WAVE7_U3_U5_ITEMS = [
     ],
     rationale: 'In Citizens United v. FEC, the Court struck down federal bans on independent political expenditures by corporations and unions as First Amendment political speech, catalyzing Super PACs that may raise and spend unlimited sums so long as they do not coordinate directly with candidates.',
     distractorRationales: [
-      'Direct corporate treasury contributions to federal candidate committees remain strictly prohibited under federal campaign-finance law.',
+      'Citizens United dealt with independent spending, not contributions; corporations still may not give money directly from their treasuries to federal candidates\' campaigns.',
       'Striking down the 30- and 60-day BCRA electioneering-communications ban was the exact holding of Citizens United.',
       'Super PACs must disclose their donors to the FEC (unlike certain 501(c)(4) "dark money" social-welfare groups).',
     ],
@@ -1104,7 +1104,7 @@ const WAVE7_U3_U5_ITEMS = [
     rationale: 'Dividing $1,200,000 by $10,000 equals 120 times the traditional PAC combined primary-and-general limit. Under FECA and Citizens United, traditional PACs face strict hard-money direct-contribution caps, whereas Super PACs may spend unlimited amounts independently provided they do not coordinate with the candidate.',
     distractorRationales: [
       '$1,200,000 / $10,000 = 120 (not 12), and Super PACs are legally forbidden from transferring funds directly into candidate campaign accounts.',
-      'Traditional PACs are explicitly permitted to make limited hard-money contributions directly to federal candidates.',
+      'The ratio is right, but traditional PACs may give candidates limited direct contributions, like the $5,000 per election here; the legal line concerns contribution caps and coordination, not a ban on giving.',
       'Combined primary and general direct PAC limits total $10,000 (giving 120x, not 240x), and Super PAC independent spending has no statutory ceiling.',
     ],
     mathCheck: () => {
@@ -1127,8 +1127,8 @@ const WAVE7_U3_U5_ITEMS = [
     ],
     rationale: 'Horse-race (scorekeeper) journalism treats elections like sporting contests—highlighting who is ahead in polls, cash raised, and tactical stumbles—often crowding out in-depth analysis of policy platforms and governance records.',
     distractorRationales: [
-      'Watchdog journalism investigates official wrongdoing, abuse of power, or corruption rather than daily polling margins.',
-      'The FEC regulates campaign finance disclosures rather than dictating how journalists allocate news airtime.',
+      'Watchdog reporting investigates wrongdoing by officials; coverage built on daily poll margins, fundraising totals and gaffes treats the race as a contest instead of uncovering corruption.',
+      'The FEC oversees campaign finance and disclosure, not news content, and no agency requires civic education coverage; the 70 percent focus on polls and gaffes is a newsroom choice.',
       'Coverage of polling margins is a media framing choice rather than a partisan realignment toward third parties.',
     ],
     mathCheck: () => {
@@ -1151,7 +1151,7 @@ const WAVE7_U3_U5_ITEMS = [
     ],
     rationale: 'High-choice digital and cable media environments enable ideologically oriented news consumption (selective exposure), reinforcing existing partisan beliefs inside echo chambers while deepening partisan divergence in trust toward mainstream journalism.',
     distractorRationales: [
-      'Engagement-driven algorithms typically amplify emotionally resonant or ideologically confirming content rather than balanced counterarguments.',
+      'Engagement-driven algorithms tend to show users more of what they already click on, not balanced viewpoints, and no platform guarantees equal exposure; that is one reason selective exposure has grown.',
       'Survey data document widening partisan gaps and historically low overall confidence in national news media rather than unanimous trust.',
       'Congress has not nationalized local newspapers; private consolidation and digital disruption have instead shrunk many local newsrooms.',
     ],

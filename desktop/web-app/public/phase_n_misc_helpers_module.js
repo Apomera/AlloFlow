@@ -1079,8 +1079,9 @@ const formatInteractiveText = (text, isCloze = false, isDarkBg = false, deps, in
       let finalContent = glossed;
       const _sylOn = typeof window !== "undefined" && typeof window.__alloIsSyllablesOn === "function" && window.__alloIsSyllablesOn();
       const _assistLang = leveledTextLanguage || "";
-      const _assistText = (str) => typeof window !== "undefined" && typeof window.__alloBionicReact === "function" ? window.__alloBionicReact(str, { bionic: !!focusMode, syllables: _sylOn, lang: _assistLang }) : typeof toFocusText === "function" ? toFocusText(str) : str;
-      if (focusMode || _sylOn) {
+      const _bionicOn = !!focusMode && !isCloze;
+      const _assistText = (str) => typeof window !== "undefined" && typeof window.__alloBionicReact === "function" ? window.__alloBionicReact(str, { bionic: _bionicOn, syllables: _sylOn, lang: _assistLang }) : _bionicOn && typeof toFocusText === "function" ? toFocusText(str) : str;
+      if (_bionicOn || _sylOn) {
         if (Array.isArray(glossed)) {
           finalContent = glossed.map((g, gIdx) => {
             if (typeof g === "string") return /* @__PURE__ */ React.createElement(React.Fragment, { key: gIdx }, _assistText(g));

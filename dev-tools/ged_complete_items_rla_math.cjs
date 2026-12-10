@@ -2609,9 +2609,9 @@ const GED_ITEMS_RLA_MATH = [
     'A square-based pyramid monument has a square base measuring `12 m` on each side and a vertical height of `8 m`. What is its **volume** AND its **slant height** `s` along the middle of a triangular face?',
     'Volume = 384 cu m; Slant height = 10 m',
     [
-      'Volume = 1,152 cu m; Slant height = 10 m (omitting 1/3 on pyramid volume)',
-      'Volume = 384 cu m; Slant height = 14.4 m (using full 12 m base instead of apothem 6 m)',
-      'Volume = 192 cu m; Slant height = 10 m (dividing by 6 instead of 3)',
+      'Volume = 1,152 cu m; Slant height = 10 m',
+      'Volume = 384 cu m; Slant height = 14.4 m',
+      'Volume = 192 cu m; Slant height = 10 m',
     ],
     'Pyramid `V = (1/3) * B * h = (1/3) * (12^2) * 8 = 48 * 8 = 384 cu m`; from center to midpoint of a `12 m` side is `6 m`, forming a `6-8-10` right triangle (`s = sqrt(6^2 + 8^2) = 10 m`).',
     [

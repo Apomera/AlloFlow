@@ -4800,152 +4800,711 @@
     {
       "term": "kube-apiserver",
       "definition": "Central Kubernetes REST control plane server (TCP 6443) handling authentication, RBAC authorization, admission webhooks, and exclusive read/write access to etcd.",
-      "unitId": "cka-d1-cluster-architecture-rbac"
+      "unitId": "cka-d1-cluster-architecture-rbac",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-3ddd18007da0e2a1",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "kube-apiserver"
+        ],
+        "occurrenceCount": 11,
+        "chapterIds": [
+          "cka-ch-01",
+          "cka-ch-02",
+          "cka-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cka-ch-01",
+            "chapterTitle": "Chapter 1: Cluster Architecture, Installation & RBAC (Control Plane, kubeadm, etcd HA, RBAC & Tooling)",
+            "sectionId": "cka-ch-01-sec-01",
+            "sectionHeading": "Control Plane Components (kube-apiserver, etcd, kube-scheduler, kube-controller-manager, kubelet & kube-proxy)",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "cka-ch-01",
+            "chapterTitle": "Chapter 1: Cluster Architecture, Installation & RBAC (Control Plane, kubeadm, etcd HA, RBAC & Tooling)",
+            "sectionId": "cka-ch-01-sec-02",
+            "sectionHeading": "Cluster Lifecycle with kubeadm (init, join, Minor-Version Upgrade Sequence & Node Drain/Cordon/Uncordon)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cka-ch-01",
+            "chapterTitle": "Chapter 1: Cluster Architecture, Installation & RBAC (Control Plane, kubeadm, etcd HA, RBAC & Tooling)",
+            "sectionId": "cka-ch-01-sec-03",
+            "sectionHeading": "High Availability & etcd Operations (Raft Quorum floor(N/2)+1, Fault Tolerance & etcdctl Snapshot Save/Restore)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cka-ch-01",
+            "chapterTitle": "Chapter 1: Cluster Architecture, Installation & RBAC (Control Plane, kubeadm, etcd HA, RBAC & Tooling)",
+            "sectionId": "cka-ch-01-sec-04",
+            "sectionHeading": "Role-Based Access Control (Roles, ClusterRoles, RoleBindings, ClusterRoleBindings, ServiceAccounts & kubectl auth can-i)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cka-ch-01",
+            "chapterTitle": "Chapter 1: Cluster Architecture, Installation & RBAC (Control Plane, kubeadm, etcd HA, RBAC & Tooling)",
+            "sectionId": "cka-ch-01-sec-05",
+            "sectionHeading": "Kubeconfig Contexts, X.509 Client Certificates, CSR API, Helm & Kustomize Basics",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cka-ch-02",
+            "chapterTitle": "Chapter 2: Workloads, Scheduling & Storage (Deployments, Controllers, Placement, Resources & Volumes)",
+            "sectionId": "cka-ch-02-sec-03",
+            "sectionHeading": "Scheduling Controls (nodeSelector, Node/Pod Affinity & Anti-Affinity, Taints/Tolerations & Static Pods)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cka-ch-04",
+            "chapterTitle": "Chapter 4: Troubleshooting, Autoscaling & Security (Pod/Node Repair, Metrics/HPA, Pod Security & Network Triage)",
+            "sectionId": "cka-ch-04-sec-02",
+            "sectionHeading": "Node & Control Plane Troubleshooting (kubelet systemd Service, /etc/kubernetes/manifests, Certificates & API Connectivity)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "etcd Raft Quorum",
       "definition": "Strict majority of voting etcd members (`floor(N/2) + 1`) required to commit cluster state writes; an odd count (3, 5, 7) maximizes fault tolerance (`floor((N-1)/2)`).",
-      "unitId": "cka-d1-cluster-architecture-rbac"
+      "unitId": "cka-d1-cluster-architecture-rbac",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-7fe29de466806844"
     },
     {
       "term": "kubelet",
       "definition": "Host-level systemd node agent (TCP 10250) that runs Pod containers via the Container Runtime Interface (CRI), executes probes, and manages static Pods in `/etc/kubernetes/manifests`.",
-      "unitId": "cka-d1-cluster-architecture-rbac"
+      "unitId": "cka-d1-cluster-architecture-rbac",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-1ca4bc7eb9b3d6f1",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "kubelet"
+        ],
+        "occurrenceCount": 27,
+        "chapterIds": [
+          "cka-ch-01",
+          "cka-ch-02",
+          "cka-ch-03",
+          "cka-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cka-ch-01",
+            "chapterTitle": "Chapter 1: Cluster Architecture, Installation & RBAC (Control Plane, kubeadm, etcd HA, RBAC & Tooling)",
+            "sectionId": "cka-ch-01-sec-01",
+            "sectionHeading": "Control Plane Components (kube-apiserver, etcd, kube-scheduler, kube-controller-manager, kubelet & kube-proxy)",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "cka-ch-01",
+            "chapterTitle": "Chapter 1: Cluster Architecture, Installation & RBAC (Control Plane, kubeadm, etcd HA, RBAC & Tooling)",
+            "sectionId": "cka-ch-01-sec-02",
+            "sectionHeading": "Cluster Lifecycle with kubeadm (init, join, Minor-Version Upgrade Sequence & Node Drain/Cordon/Uncordon)",
+            "occurrences": 5
+          },
+          {
+            "chapterId": "cka-ch-01",
+            "chapterTitle": "Chapter 1: Cluster Architecture, Installation & RBAC (Control Plane, kubeadm, etcd HA, RBAC & Tooling)",
+            "sectionId": "cka-ch-01-sec-03",
+            "sectionHeading": "High Availability & etcd Operations (Raft Quorum floor(N/2)+1, Fault Tolerance & etcdctl Snapshot Save/Restore)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cka-ch-02",
+            "chapterTitle": "Chapter 2: Workloads, Scheduling & Storage (Deployments, Controllers, Placement, Resources & Volumes)",
+            "sectionId": "cka-ch-02-sec-03",
+            "sectionHeading": "Scheduling Controls (nodeSelector, Node/Pod Affinity & Anti-Affinity, Taints/Tolerations & Static Pods)",
+            "occurrences": 4
+          },
+          {
+            "chapterId": "cka-ch-03",
+            "chapterTitle": "Chapter 3: Services, Ingress & Cluster Networking (CNI, Services, Ingress/Gateway API, CoreDNS & NetworkPolicies)",
+            "sectionId": "cka-ch-03-sec-01",
+            "sectionHeading": "Kubernetes Networking Model, CNI Plugins, Pod/Service CIDRs & kube-proxy (iptables/IPVS)",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "cka-ch-03",
+            "chapterTitle": "Chapter 3: Services, Ingress & Cluster Networking (CNI, Services, Ingress/Gateway API, CoreDNS & NetworkPolicies)",
+            "sectionId": "cka-ch-03-sec-04",
+            "sectionHeading": "CoreDNS Service & Pod FQDN Resolution (<svc>.<ns>.svc.cluster.local) & ndots",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cka-ch-04",
+            "chapterTitle": "Chapter 4: Troubleshooting, Autoscaling & Security (Pod/Node Repair, Metrics/HPA, Pod Security & Network Triage)",
+            "sectionId": "cka-ch-04-sec-02",
+            "sectionHeading": "Node & Control Plane Troubleshooting (kubelet systemd Service, /etc/kubernetes/manifests, Certificates & API Connectivity)",
+            "occurrences": 9
+          },
+          {
+            "chapterId": "cka-ch-04",
+            "chapterTitle": "Chapter 4: Troubleshooting, Autoscaling & Security (Pod/Node Repair, Metrics/HPA, Pod Security & Network Triage)",
+            "sectionId": "cka-ch-04-sec-03",
+            "sectionHeading": "Logging, Metrics & Autoscaling (kubectl logs, kubectl top, Metrics Server, HPA & Vertical/Cluster Scaling)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "kubectl drain",
       "definition": "Maintenance command that cordons a node (`SchedulingDisabled`) and gracefully evicts controller-managed Pods (using `--ignore-daemonsets` to skip node-level DaemonSets).",
-      "unitId": "cka-d1-cluster-architecture-rbac"
+      "unitId": "cka-d1-cluster-architecture-rbac",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-4eac490928c3e61b",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "kubectl drain"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cka-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cka-ch-01",
+            "chapterTitle": "Chapter 1: Cluster Architecture, Installation & RBAC (Control Plane, kubeadm, etcd HA, RBAC & Tooling)",
+            "sectionId": "cka-ch-01-sec-02",
+            "sectionHeading": "Cluster Lifecycle with kubeadm (init, join, Minor-Version Upgrade Sequence & Node Drain/Cordon/Uncordon)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "ClusterRole with RoleBinding",
       "definition": "RBAC pattern that reuses a cluster-wide permission template (`ClusterRole`) while clamping its effective permissions strictly to the single namespace of the `RoleBinding`.",
-      "unitId": "cka-d1-cluster-architecture-rbac"
+      "unitId": "cka-d1-cluster-architecture-rbac",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-43cac206e6c26df5"
     },
     {
       "term": "CertificateSigningRequest (CSR)",
       "definition": "Kubernetes API object (`certificates.k8s.io/v1`) used to request and approve (`kubectl certificate approve`) cluster-CA-signed X.509 client certificates (`CN` = user, `O` = group).",
-      "unitId": "cka-d1-cluster-architecture-rbac"
+      "unitId": "cka-d1-cluster-architecture-rbac",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-e5b166b69dd1421f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "certificatesigningrequest (csr)",
+          "certificatesigningrequest",
+          "csr"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "cka-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cka-ch-01",
+            "chapterTitle": "Chapter 1: Cluster Architecture, Installation & RBAC (Control Plane, kubeadm, etcd HA, RBAC & Tooling)",
+            "sectionId": "cka-ch-01-sec-05",
+            "sectionHeading": "Kubeconfig Contexts, X.509 Client Certificates, CSR API, Helm & Kustomize Basics",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Kustomize",
       "definition": "Built-in template-free Kubernetes configuration tool (`kubectl apply -k`) that layers environment-specific patches over shared base YAML manifests via `kustomization.yaml`.",
-      "unitId": "cka-d1-cluster-architecture-rbac"
+      "unitId": "cka-d1-cluster-architecture-rbac",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-a93758687ddeae8a",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "kustomize"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cka-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cka-ch-01",
+            "chapterTitle": "Chapter 1: Cluster Architecture, Installation & RBAC (Control Plane, kubeadm, etcd HA, RBAC & Tooling)",
+            "sectionId": "cka-ch-01-sec-05",
+            "sectionHeading": "Kubeconfig Contexts, X.509 Client Certificates, CSR API, Helm & Kustomize Basics",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "RollingUpdate maxSurge & maxUnavailable",
       "definition": "Deployment rollout parameters controlling extra peak Pods (percentage rounded UP via `ceil`) and permissible unavailable Pods (percentage rounded DOWN via `floor`), defaulting to 25% each.",
-      "unitId": "cka-d2-workloads-scheduling-storage"
+      "unitId": "cka-d2-workloads-scheduling-storage",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-1192c2d0dfc241a3"
     },
     {
       "term": "StatefulSet",
       "definition": "Workload controller providing deterministic ordinal Pod names (`app-0`, `app-1`), ordered rollout/scaling, stable DNS via a Headless Service, and per-replica PersistentVolumeClaims.",
-      "unitId": "cka-d2-workloads-scheduling-storage"
+      "unitId": "cka-d2-workloads-scheduling-storage",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-d5c6e6159c4f53d1",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "statefulset"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cka-ch-02",
+          "cka-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cka-ch-02",
+            "chapterTitle": "Chapter 2: Workloads, Scheduling & Storage (Deployments, Controllers, Placement, Resources & Volumes)",
+            "sectionId": "cka-ch-02-sec-02",
+            "sectionHeading": "DaemonSets, StatefulSets, Jobs, CronJobs, Init Containers & Sidecar Containers",
+            "occurrences": 2
+          },
+          {
+            "chapterId": "cka-ch-04",
+            "chapterTitle": "Chapter 4: Troubleshooting, Autoscaling & Security (Pod/Node Repair, Metrics/HPA, Pod Security & Network Triage)",
+            "sectionId": "cka-ch-04-sec-03",
+            "sectionHeading": "Logging, Metrics & Autoscaling (kubectl logs, kubectl top, Metrics Server, HPA & Vertical/Cluster Scaling)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Native Sidecar Container",
       "definition": "Helper container declared under `initContainers` with `restartPolicy: Always` so it starts before app containers, stays running alongside them, and cleanly exits when a Job finishes.",
-      "unitId": "cka-d2-workloads-scheduling-storage"
+      "unitId": "cka-d2-workloads-scheduling-storage",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-49e6c86a3f127538"
     },
     {
       "term": "Taint NoExecute",
       "definition": "Node repulsion rule that both blocks new untolerating Pods from scheduling and evicts already-running Pods lacking a matching toleration (optionally delayed by `tolerationSeconds`).",
-      "unitId": "cka-d2-workloads-scheduling-storage"
+      "unitId": "cka-d2-workloads-scheduling-storage",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-a2a2c592fa2c6444"
     },
     {
       "term": "Pod Anti-Affinity",
       "definition": "Scheduling rule using a `topologyKey` (such as `kubernetes.io/hostname` or zone) to spread replicas across distinct nodes or availability zones for fault isolation.",
-      "unitId": "cka-d2-workloads-scheduling-storage"
+      "unitId": "cka-d2-workloads-scheduling-storage",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-769666fe9996b2f0",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pod anti-affinity"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cka-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cka-ch-02",
+            "chapterTitle": "Chapter 2: Workloads, Scheduling & Storage (Deployments, Controllers, Placement, Resources & Volumes)",
+            "sectionId": "cka-ch-02-sec-03",
+            "sectionHeading": "Scheduling Controls (nodeSelector, Node/Pod Affinity & Anti-Affinity, Taints/Tolerations & Static Pods)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Static Pod",
       "definition": "Pod launched directly by a node kubelet from a YAML file in `/etc/kubernetes/manifests` without kube-scheduler involvement, represented in the API by a read-only mirror Pod.",
-      "unitId": "cka-d2-workloads-scheduling-storage"
+      "unitId": "cka-d2-workloads-scheduling-storage",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-8dd898de7d5a5c50",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "static pod"
+        ],
+        "occurrenceCount": 5,
+        "chapterIds": [
+          "cka-ch-01",
+          "cka-ch-02",
+          "cka-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cka-ch-01",
+            "chapterTitle": "Chapter 1: Cluster Architecture, Installation & RBAC (Control Plane, kubeadm, etcd HA, RBAC & Tooling)",
+            "sectionId": "cka-ch-01-sec-03",
+            "sectionHeading": "High Availability & etcd Operations (Raft Quorum floor(N/2)+1, Fault Tolerance & etcdctl Snapshot Save/Restore)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cka-ch-02",
+            "chapterTitle": "Chapter 2: Workloads, Scheduling & Storage (Deployments, Controllers, Placement, Resources & Volumes)",
+            "sectionId": "cka-ch-02-sec-03",
+            "sectionHeading": "Scheduling Controls (nodeSelector, Node/Pod Affinity & Anti-Affinity, Taints/Tolerations & Static Pods)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cka-ch-04",
+            "chapterTitle": "Chapter 4: Troubleshooting, Autoscaling & Security (Pod/Node Repair, Metrics/HPA, Pod Security & Network Triage)",
+            "sectionId": "cka-ch-04-sec-02",
+            "sectionHeading": "Node & Control Plane Troubleshooting (kubelet systemd Service, /etc/kubernetes/manifests, Certificates & API Connectivity)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Guaranteed QoS Class",
       "definition": "Highest Kubernetes eviction-protection class assigned only when every container in a Pod declares equal CPU and memory requests and limits.",
-      "unitId": "cka-d2-workloads-scheduling-storage"
+      "unitId": "cka-d2-workloads-scheduling-storage",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-5b43c32bdea12d34"
     },
     {
       "term": "LimitRange vs. ResourceQuota",
       "definition": "Namespace controls where `LimitRange` injects per-container default and min/max requests/limits while `ResourceQuota` caps aggregate CPU, memory, and object counts across the namespace.",
-      "unitId": "cka-d2-workloads-scheduling-storage"
+      "unitId": "cka-d2-workloads-scheduling-storage",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-03732e71bd96e4f4",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "limitrange vs. resourcequota",
+          "limitrange",
+          "resourcequota"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cka-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cka-ch-02",
+            "chapterTitle": "Chapter 2: Workloads, Scheduling & Storage (Deployments, Controllers, Placement, Resources & Volumes)",
+            "sectionId": "cka-ch-02-sec-04",
+            "sectionHeading": "Resource Management (CPU Millicores/Memory Requests & Limits, QoS Classes, LimitRanges, ResourceQuotas, ConfigMaps & Secrets)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "WaitForFirstConsumer",
       "definition": "StorageClass `volumeBindingMode` that defers dynamic PersistentVolume creation and binding until a Pod referencing the PVC is scheduled, ensuring node/zone topology alignment.",
-      "unitId": "cka-d2-workloads-scheduling-storage"
+      "unitId": "cka-d2-workloads-scheduling-storage",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-776eac8505a41c77",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "waitforfirstconsumer"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cka-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cka-ch-02",
+            "chapterTitle": "Chapter 2: Workloads, Scheduling & Storage (Deployments, Controllers, Placement, Resources & Volumes)",
+            "sectionId": "cka-ch-02-sec-05",
+            "sectionHeading": "Storage Architecture (emptyDir/hostPath Volumes, PersistentVolumes, PersistentVolumeClaims, StorageClasses & RWO/ROX/RWX Modes)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "PersistentVolume Reclaim Policy",
       "definition": "Lifecycle action (`Retain` vs. `Delete`) executed when a bound PVC is deleted; `Retain` keeps the PV (`Released`) and underlying storage intact for manual recovery.",
-      "unitId": "cka-d2-workloads-scheduling-storage"
+      "unitId": "cka-d2-workloads-scheduling-storage",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-ff69f33f27683480"
     },
     {
       "term": "Container Network Interface (CNI)",
       "definition": "Standard plugin specification (`/etc/cni/net.d/`) providing flat non-NAT Pod IP routing across cluster nodes; plugins like Calico and Cilium also enforce NetworkPolicies.",
-      "unitId": "cka-d3-services-networking"
+      "unitId": "cka-d3-services-networking",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-cab225ad5a5d19db",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "container network interface (cni)",
+          "container network interface",
+          "cni"
+        ],
+        "occurrenceCount": 11,
+        "chapterIds": [
+          "cka-ch-01",
+          "cka-ch-02",
+          "cka-ch-03",
+          "cka-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cka-ch-01",
+            "chapterTitle": "Chapter 1: Cluster Architecture, Installation & RBAC (Control Plane, kubeadm, etcd HA, RBAC & Tooling)",
+            "sectionId": "cka-ch-01-sec-02",
+            "sectionHeading": "Cluster Lifecycle with kubeadm (init, join, Minor-Version Upgrade Sequence & Node Drain/Cordon/Uncordon)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cka-ch-02",
+            "chapterTitle": "Chapter 2: Workloads, Scheduling & Storage (Deployments, Controllers, Placement, Resources & Volumes)",
+            "sectionId": "cka-ch-02-sec-02",
+            "sectionHeading": "DaemonSets, StatefulSets, Jobs, CronJobs, Init Containers & Sidecar Containers",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cka-ch-03",
+            "chapterTitle": "Chapter 3: Services, Ingress & Cluster Networking (CNI, Services, Ingress/Gateway API, CoreDNS & NetworkPolicies)",
+            "sectionId": "cka-ch-03-sec-01",
+            "sectionHeading": "Kubernetes Networking Model, CNI Plugins, Pod/Service CIDRs & kube-proxy (iptables/IPVS)",
+            "occurrences": 6
+          },
+          {
+            "chapterId": "cka-ch-03",
+            "chapterTitle": "Chapter 3: Services, Ingress & Cluster Networking (CNI, Services, Ingress/Gateway API, CoreDNS & NetworkPolicies)",
+            "sectionId": "cka-ch-03-sec-05",
+            "sectionHeading": "NetworkPolicies (Default Deny, Ingress/Egress PodSelector, NamespaceSelector & IPBlock)",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cka-ch-04",
+            "chapterTitle": "Chapter 4: Troubleshooting, Autoscaling & Security (Pod/Node Repair, Metrics/HPA, Pod Security & Network Triage)",
+            "sectionId": "cka-ch-04-sec-05",
+            "sectionHeading": "Service & Network Troubleshooting (EndpointSlices, Selector Mismatches, DNS Failures & NetworkPolicy Blocking)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Headless Service",
       "definition": "Kubernetes Service setting `clusterIP: None` to omit virtual IP allocation so CoreDNS returns direct A/AAAA DNS records for every ready backing Pod IP.",
-      "unitId": "cka-d3-services-networking"
+      "unitId": "cka-d3-services-networking",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-09e527907e418678",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "headless service"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cka-ch-02",
+          "cka-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cka-ch-02",
+            "chapterTitle": "Chapter 2: Workloads, Scheduling & Storage (Deployments, Controllers, Placement, Resources & Volumes)",
+            "sectionId": "cka-ch-02-sec-02",
+            "sectionHeading": "DaemonSets, StatefulSets, Jobs, CronJobs, Init Containers & Sidecar Containers",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cka-ch-03",
+            "chapterTitle": "Chapter 3: Services, Ingress & Cluster Networking (CNI, Services, Ingress/Gateway API, CoreDNS & NetworkPolicies)",
+            "sectionId": "cka-ch-03-sec-02",
+            "sectionHeading": "Service Types (ClusterIP, Headless clusterIP: None, NodePort 30000-32767, LoadBalancer & ExternalName)",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "NodePort Service",
       "definition": "Service type that allocates a cluster-wide static port (`30000-32767`) on every node and forwards incoming node traffic to matching backend Pods via kube-proxy.",
-      "unitId": "cka-d3-services-networking"
+      "unitId": "cka-d3-services-networking",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-1650191878c08203"
     },
     {
       "term": "externalTrafficPolicy: Local",
       "definition": "Service routing setting that delivers external NodePort/LoadBalancer traffic strictly to Pods on the receiving node, preserving real client source IPs by avoiding cross-node SNAT.",
-      "unitId": "cka-d3-services-networking"
+      "unitId": "cka-d3-services-networking",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-13931df298d51274"
     },
     {
       "term": "Gateway API HTTPRoute",
       "definition": "Role-oriented Layer-7 routing resource attaching to a `Gateway` via `parentRefs` to express HTTP host/path/header matching and native weighted traffic splitting across Services.",
-      "unitId": "cka-d3-services-networking"
+      "unitId": "cka-d3-services-networking",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-41170dfd25e41b35",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "gateway api httproute"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cka-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cka-ch-03",
+            "chapterTitle": "Chapter 3: Services, Ingress & Cluster Networking (CNI, Services, Ingress/Gateway API, CoreDNS & NetworkPolicies)",
+            "sectionId": "cka-ch-03-sec-03",
+            "sectionHeading": "Ingress Controllers, Host/Path Routing, TLS Termination & Gateway API HTTPRoute",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "CoreDNS ndots:5",
       "definition": "Default Pod `/etc/resolv.conf` threshold causing names with fewer than 5 dots to traverse cluster search domains before absolute resolution unless terminated with a trailing dot.",
-      "unitId": "cka-d3-services-networking"
+      "unitId": "cka-d3-services-networking",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-b67f223d2f522ded"
     },
     {
       "term": "NetworkPolicy Default Deny",
       "definition": "Namespace isolation guardrail matching `podSelector: {}` with `policyTypes: [Ingress, Egress]` and empty allow lists so only explicitly permitted traffic (including DNS port 53) flows.",
-      "unitId": "cka-d3-services-networking"
+      "unitId": "cka-d3-services-networking",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-f354c41fe876965e"
     },
     {
       "term": "OOMKilled (Exit Code 137)",
       "definition": "Container termination triggered by the Linux kernel OOM killer (`128 + SIGKILL 9`) when a container exceeds its `resources.limits.memory` cgroup ceiling.",
-      "unitId": "cka-d4-troubleshooting-security"
+      "unitId": "cka-d4-troubleshooting-security",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-c1f9ab3041419d17"
     },
     {
       "term": "Startup Probe",
       "definition": "Container health probe that suspends `livenessProbe` and `readinessProbe` checks until a slow-booting application passes initialization once.",
-      "unitId": "cka-d4-troubleshooting-security"
+      "unitId": "cka-d4-troubleshooting-security",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-24b57cbb438e2bae",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "startup probe"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cka-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cka-ch-04",
+            "chapterTitle": "Chapter 4: Troubleshooting, Autoscaling & Security (Pod/Node Repair, Metrics/HPA, Pod Security & Network Triage)",
+            "sectionId": "cka-ch-04-sec-01",
+            "sectionHeading": "Pod & Container Failure Diagnosis (CrashLoopBackOff, ImagePullBackOff, ErrImagePull, Pending, OOMKilled & Probes)",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "crictl",
       "definition": "Host-level Container Runtime Interface (CRI) diagnostic CLI (`crictl ps -a`, `crictl logs`) used on control plane and worker nodes when `kube-apiserver` is offline.",
-      "unitId": "cka-d4-troubleshooting-security"
+      "unitId": "cka-d4-troubleshooting-security",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-6903df3a16376cd2",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "crictl"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cka-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cka-ch-04",
+            "chapterTitle": "Chapter 4: Troubleshooting, Autoscaling & Security (Pod/Node Repair, Metrics/HPA, Pod Security & Network Triage)",
+            "sectionId": "cka-ch-04-sec-02",
+            "sectionHeading": "Node & Control Plane Troubleshooting (kubelet systemd Service, /etc/kubernetes/manifests, Certificates & API Connectivity)",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "HorizontalPodAutoscaler (HPA)",
       "definition": "Autoscaling controller adjusting workload replica counts via `ceil(current * (metric / target))` clamped to `[minReplicas, maxReplicas]` using Metrics Server and container `requests.cpu`.",
-      "unitId": "cka-d4-troubleshooting-security"
+      "unitId": "cka-d4-troubleshooting-security",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-c6144e31d3f8416e",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "horizontalpodautoscaler (hpa)",
+          "horizontalpodautoscaler",
+          "hpa"
+        ],
+        "occurrenceCount": 11,
+        "chapterIds": [
+          "cka-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cka-ch-04",
+            "chapterTitle": "Chapter 4: Troubleshooting, Autoscaling & Security (Pod/Node Repair, Metrics/HPA, Pod Security & Network Triage)",
+            "sectionId": "cka-ch-04-sec-03",
+            "sectionHeading": "Logging, Metrics & Autoscaling (kubectl logs, kubectl top, Metrics Server, HPA & Vertical/Cluster Scaling)",
+            "occurrences": 11
+          }
+        ]
+      }
     },
     {
       "term": "Pod Security Admission (PSA)",
       "definition": "Built-in Kubernetes admission controller enforcing `privileged`, `baseline`, or `restricted` security profiles via namespace labels (`enforce`, `audit`, `warn`).",
-      "unitId": "cka-d4-troubleshooting-security"
+      "unitId": "cka-d4-troubleshooting-security",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-4f4ee66643562842",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "pod security admission (psa)",
+          "pod security admission",
+          "psa"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cka-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cka-ch-04",
+            "chapterTitle": "Chapter 4: Troubleshooting, Autoscaling & Security (Pod/Node Repair, Metrics/HPA, Pod Security & Network Triage)",
+            "sectionId": "cka-ch-04-sec-04",
+            "sectionHeading": "Pod Security Standards (Privileged/Baseline/Restricted), SecurityContext (runAsNonRoot/Capabilities/seccomp) & Image Pull Secrets",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "EndpointSlice",
       "definition": "Scalable network object tracking the Ready IP addresses and ports of Pods matched by a Service selector; an empty EndpointSlice immediately flags a selector or readiness failure.",
-      "unitId": "cka-d4-troubleshooting-security"
+      "unitId": "cka-d4-troubleshooting-security",
+      "id": "cncf-cka-kubernetes-foundation-pilot-term-6730214a732e25d8",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "endpointslice"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cka-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cka-ch-01",
+            "chapterTitle": "Chapter 1: Cluster Architecture, Installation & RBAC (Control Plane, kubeadm, etcd HA, RBAC & Tooling)",
+            "sectionId": "cka-ch-01-sec-01",
+            "sectionHeading": "Control Plane Components (kube-apiserver, etcd, kube-scheduler, kube-controller-manager, kubelet & kube-proxy)",
+            "occurrences": 1
+          }
+        ]
+      }
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7158,5 +7717,1553 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cka-diag-01-cluster-architecture-rbac",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cka-diag-01-cluster-architecture-rbac@cka-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/cncf_cka_kubernetes_foundation_pilot_learning_library.json#diagrams/cka-diag-01-cluster-architecture-rbac",
+      "title": "CKA Domain 1: Control Plane Architecture, kubeadm Upgrade Order, etcd Raft Quorum & RBAC Scope",
+      "caption": "Visual cluster architecture blueprint connecting kube-apiserver/etcd/scheduler/controller-manager/kubelet ports, kubeadm upgrade sequence, etcd Raft quorum and restore, RBAC scope clamping, and X.509/Helm/Kustomize.",
+      "description": "Diagram showing Kubernetes control plane components with ports 6443, 2379, 10259, 10257, and worker node kubelet 10250 and kube-proxy, kubeadm 1-minor-version upgrade sequence from first control plane to workers, etcd Raft quorum floor(N/2)+1 and snapshot save/restore data-dir workflow, RBAC Role versus ClusterRole binding scope clamping, and X.509 CN/O mapping with Helm and Kustomize.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D1: Control Plane, kubeadm Lifecycle, etcd HA & RBAC"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Control Plane · kubeadm · etcd Raft"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "kube-apiserver (6443) = Sole etcd (2379) Client"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Scheduler (10259) · Ctrl-Mgr (10257) · kubelet (10250)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Upgrade 1 Minor: 1st CP (apply) -> Others (node)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "drain --ignore-daemonsets -> upgrade -> uncordon"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Quorum = floor(N/2)+1 · 3->1, 5->2, 7->3 Failures"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "etcdctl save (TLS) · restore --data-dir + edit etcd.yaml"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "RBAC · Kubeconfig · CSR · Helm/Kustomize"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Additive Allow-Only · RoleBinding Clamps to 1 NS"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "ClusterRole + RoleBinding = Single Namespace Scope"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "ClusterRole + ClusterRoleBinding = All Namespaces"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Verify: kubectl auth can-i <verb> <res> --as=..."
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "X.509 Cert: CN = User · O = Group · CSR approve"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Helm (upgrade/rollback) · Kustomize (kubectl apply -k)"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D1: Control Plane, kubeadm Lifecycle, etcd HA & RBAC"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Control Plane · kubeadm · etcd Raft"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "kube-apiserver (6443) = Sole etcd (2379) Client"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Scheduler (10259) · Ctrl-Mgr (10257) · kubelet (10250)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Upgrade 1 Minor: 1st CP (apply) -> Others (node)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "drain --ignore-daemonsets -> upgrade -> uncordon"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Quorum = floor(N/2)+1 · 3->1, 5->2, 7->3 Failures"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "etcdctl save (TLS) · restore --data-dir + edit etcd.yaml"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "RBAC · Kubeconfig · CSR · Helm/Kustomize"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Additive Allow-Only · RoleBinding Clamps to 1 NS"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "ClusterRole + RoleBinding = Single Namespace Scope"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "ClusterRole + ClusterRoleBinding = All Namespaces"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Verify: kubectl auth can-i <verb> <res> --as=..."
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "X.509 Cert: CN = User · O = Group · CSR approve"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Helm (upgrade/rollback) · Kustomize (kubectl apply -k)"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "CKA Domain 1: Control Plane Architecture, kubeadm Upgrade Order, etcd Raft Quorum & RBAC Scope",
+        "caption": "Visual cluster architecture blueprint connecting kube-apiserver/etcd/scheduler/controller-manager/kubelet ports, kubeadm upgrade sequence, etcd Raft quorum and restore, RBAC scope clamping, and X.509/Helm/Kustomize.",
+        "description": "Diagram showing Kubernetes control plane components with ports 6443, 2379, 10259, 10257, and worker node kubelet 10250 and kube-proxy, kubeadm 1-minor-version upgrade sequence from first control plane to workers, etcd Raft quorum floor(N/2)+1 and snapshot save/restore data-dir workflow, RBAC Role versus ClusterRole binding scope clamping, and X.509 CN/O mapping with Helm and Kustomize.",
+        "orderedLabels": [
+          "D1: Control Plane, kubeadm Lifecycle, etcd HA & RBAC",
+          "Control Plane · kubeadm · etcd Raft",
+          "kube-apiserver (6443) = Sole etcd (2379) Client",
+          "Scheduler (10259) · Ctrl-Mgr (10257) · kubelet (10250)",
+          "Upgrade 1 Minor: 1st CP (apply) -> Others (node)",
+          "drain --ignore-daemonsets -> upgrade -> uncordon",
+          "Quorum = floor(N/2)+1 · 3->1, 5->2, 7->3 Failures",
+          "etcdctl save (TLS) · restore --data-dir + edit etcd.yaml",
+          "RBAC · Kubeconfig · CSR · Helm/Kustomize",
+          "Additive Allow-Only · RoleBinding Clamps to 1 NS",
+          "ClusterRole + RoleBinding = Single Namespace Scope",
+          "ClusterRole + ClusterRoleBinding = All Namespaces",
+          "Verify: kubectl auth can-i <verb> <res> --as=...",
+          "X.509 Cert: CN = User · O = Group · CSR approve",
+          "Helm (upgrade/rollback) · Kustomize (kubectl apply -k)"
+        ],
+        "orderedText": "Title: CKA Domain 1: Control Plane Architecture, kubeadm Upgrade Order, etcd Raft Quorum & RBAC Scope\n\nCaption: Visual cluster architecture blueprint connecting kube-apiserver/etcd/scheduler/controller-manager/kubelet ports, kubeadm upgrade sequence, etcd Raft quorum and restore, RBAC scope clamping, and X.509/Helm/Kustomize.\n\nDescription: Diagram showing Kubernetes control plane components with ports 6443, 2379, 10259, 10257, and worker node kubelet 10250 and kube-proxy, kubeadm 1-minor-version upgrade sequence from first control plane to workers, etcd Raft quorum floor(N/2)+1 and snapshot save/restore data-dir workflow, RBAC Role versus ClusterRole binding scope clamping, and X.509 CN/O mapping with Helm and Kustomize.\n\nDiagram labels in source reading order:\n1. D1: Control Plane, kubeadm Lifecycle, etcd HA & RBAC\n2. Control Plane · kubeadm · etcd Raft\n3. kube-apiserver (6443) = Sole etcd (2379) Client\n4. Scheduler (10259) · Ctrl-Mgr (10257) · kubelet (10250)\n5. Upgrade 1 Minor: 1st CP (apply) -> Others (node)\n6. drain --ignore-daemonsets -> upgrade -> uncordon\n7. Quorum = floor(N/2)+1 · 3->1, 5->2, 7->3 Failures\n8. etcdctl save (TLS) · restore --data-dir + edit etcd.yaml\n9. RBAC · Kubeconfig · CSR · Helm/Kustomize\n10. Additive Allow-Only · RoleBinding Clamps to 1 NS\n11. ClusterRole + RoleBinding = Single Namespace Scope\n12. ClusterRole + ClusterRoleBinding = All Namespaces\n13. Verify: kubectl auth can-i <verb> <res> --as=...\n14. X.509 Cert: CN = User · O = Group · CSR approve\n15. Helm (upgrade/rollback) · Kustomize (kubectl apply -k)"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "3b357fd23e5314bd62a574a8c742e8d5a1cda73c4725dbd9a28f7df395a8d280",
+        "legacyMetadata": "010e985aa5b2ddd10189dca93872cbe58a7cd3c99129de0b71a06a41fae8be15",
+        "nativeVector": "192666080be5a8dcee09433258047474774ad7e8a2ccc7a646f976561186b673",
+        "orderedLabels": "ad21def9db373b4b5753199f26136a32f096e31de1a73357d70bd46e8b481d39",
+        "completeTextAlternative": "9df322f049ccd49539fc8e028be0664300df053d08f4cb11b43d83a5b7ddccb1"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cka-diag-02-workloads-scheduling-storage",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cka-diag-02-workloads-scheduling-storage@cka-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/cncf_cka_kubernetes_foundation_pilot_learning_library.json#diagrams/cka-diag-02-workloads-scheduling-storage",
+      "title": "CKA Domain 2: Workloads, RollingUpdate Math, Scheduling Controls, QoS Classes & PV/PVC Storage",
+      "caption": "Visual workload and storage map summarizing RollingUpdate ceil/floor math, DaemonSet/StatefulSet/Job/Sidecar patterns, Affinity vs. Taints, CPU/Memory QoS and Quotas, and PV/PVC/StorageClass binding.",
+      "description": "Diagram detailing Deployment RollingUpdate maxSurge ceil and maxUnavailable floor math, DaemonSet StatefulSet Job CronJob and native sidecar containers, Node and Pod Affinity versus Taints and Tolerations and static Pods, CPU millicores and memory QoS classes Guaranteed Burstable BestEffort with LimitRange and ResourceQuota, and emptyDir versus PV PVC StorageClass WaitForFirstConsumer and RWO ROX RWX modes.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D2: Workloads, Scheduling, QoS Resources & Storage"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Controllers & Scheduling Controls"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Rolling: Surge=ceil() · Unavail=floor() (Def 25%)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "DaemonSet (1/Node) · StatefulSet (Ordinal + PVC)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Job Waves=ceil(comp/par) · Native Sidecar (Always)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "Affinity Attracts (Required/Preferred) · topologyKey"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Taint Repels (NoSchedule / NoExecute Evicts)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Static Pods: /etc/kubernetes/manifests (kubelet)"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Resources, QoS & Persistent Storage"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Scheduler=Requests · CPU Throttles · Mem OOM (137)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Evict: BestEffort -> Burstable -> Guaranteed (req=lim)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "LimitRange (Defaults) · ResourceQuota (NS Total)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "emptyDir (Pod Life) · PV (Cluster) <-> PVC (NS)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Modes: RWO (1 Node) · ROX · RWX (Many) · RWOP"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "StorageClass: WaitForFirstConsumer · Retain vs Delete"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D2: Workloads, Scheduling, QoS Resources & Storage"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Controllers & Scheduling Controls"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Rolling: Surge=ceil() · Unavail=floor() (Def 25%)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "DaemonSet (1/Node) · StatefulSet (Ordinal + PVC)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Job Waves=ceil(comp/par) · Native Sidecar (Always)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Affinity Attracts (Required/Preferred) · topologyKey"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Taint Repels (NoSchedule / NoExecute Evicts)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Static Pods: /etc/kubernetes/manifests (kubelet)"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Resources, QoS & Persistent Storage"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Scheduler=Requests · CPU Throttles · Mem OOM (137)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Evict: BestEffort -> Burstable -> Guaranteed (req=lim)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "LimitRange (Defaults) · ResourceQuota (NS Total)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "emptyDir (Pod Life) · PV (Cluster) <-> PVC (NS)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Modes: RWO (1 Node) · ROX · RWX (Many) · RWOP"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "StorageClass: WaitForFirstConsumer · Retain vs Delete"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "CKA Domain 2: Workloads, RollingUpdate Math, Scheduling Controls, QoS Classes & PV/PVC Storage",
+        "caption": "Visual workload and storage map summarizing RollingUpdate ceil/floor math, DaemonSet/StatefulSet/Job/Sidecar patterns, Affinity vs. Taints, CPU/Memory QoS and Quotas, and PV/PVC/StorageClass binding.",
+        "description": "Diagram detailing Deployment RollingUpdate maxSurge ceil and maxUnavailable floor math, DaemonSet StatefulSet Job CronJob and native sidecar containers, Node and Pod Affinity versus Taints and Tolerations and static Pods, CPU millicores and memory QoS classes Guaranteed Burstable BestEffort with LimitRange and ResourceQuota, and emptyDir versus PV PVC StorageClass WaitForFirstConsumer and RWO ROX RWX modes.",
+        "orderedLabels": [
+          "D2: Workloads, Scheduling, QoS Resources & Storage",
+          "Controllers & Scheduling Controls",
+          "Rolling: Surge=ceil() · Unavail=floor() (Def 25%)",
+          "DaemonSet (1/Node) · StatefulSet (Ordinal + PVC)",
+          "Job Waves=ceil(comp/par) · Native Sidecar (Always)",
+          "Affinity Attracts (Required/Preferred) · topologyKey",
+          "Taint Repels (NoSchedule / NoExecute Evicts)",
+          "Static Pods: /etc/kubernetes/manifests (kubelet)",
+          "Resources, QoS & Persistent Storage",
+          "Scheduler=Requests · CPU Throttles · Mem OOM (137)",
+          "Evict: BestEffort -> Burstable -> Guaranteed (req=lim)",
+          "LimitRange (Defaults) · ResourceQuota (NS Total)",
+          "emptyDir (Pod Life) · PV (Cluster) <-> PVC (NS)",
+          "Modes: RWO (1 Node) · ROX · RWX (Many) · RWOP",
+          "StorageClass: WaitForFirstConsumer · Retain vs Delete"
+        ],
+        "orderedText": "Title: CKA Domain 2: Workloads, RollingUpdate Math, Scheduling Controls, QoS Classes & PV/PVC Storage\n\nCaption: Visual workload and storage map summarizing RollingUpdate ceil/floor math, DaemonSet/StatefulSet/Job/Sidecar patterns, Affinity vs. Taints, CPU/Memory QoS and Quotas, and PV/PVC/StorageClass binding.\n\nDescription: Diagram detailing Deployment RollingUpdate maxSurge ceil and maxUnavailable floor math, DaemonSet StatefulSet Job CronJob and native sidecar containers, Node and Pod Affinity versus Taints and Tolerations and static Pods, CPU millicores and memory QoS classes Guaranteed Burstable BestEffort with LimitRange and ResourceQuota, and emptyDir versus PV PVC StorageClass WaitForFirstConsumer and RWO ROX RWX modes.\n\nDiagram labels in source reading order:\n1. D2: Workloads, Scheduling, QoS Resources & Storage\n2. Controllers & Scheduling Controls\n3. Rolling: Surge=ceil() · Unavail=floor() (Def 25%)\n4. DaemonSet (1/Node) · StatefulSet (Ordinal + PVC)\n5. Job Waves=ceil(comp/par) · Native Sidecar (Always)\n6. Affinity Attracts (Required/Preferred) · topologyKey\n7. Taint Repels (NoSchedule / NoExecute Evicts)\n8. Static Pods: /etc/kubernetes/manifests (kubelet)\n9. Resources, QoS & Persistent Storage\n10. Scheduler=Requests · CPU Throttles · Mem OOM (137)\n11. Evict: BestEffort -> Burstable -> Guaranteed (req=lim)\n12. LimitRange (Defaults) · ResourceQuota (NS Total)\n13. emptyDir (Pod Life) · PV (Cluster) <-> PVC (NS)\n14. Modes: RWO (1 Node) · ROX · RWX (Many) · RWOP\n15. StorageClass: WaitForFirstConsumer · Retain vs Delete"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "08e940ff316c18d8477048dcfd56784cb5bb51fedbca8ad31004b445ca66bbbc",
+        "legacyMetadata": "1293baf4d508ba5a1bcd0ebb9e0eb0d0bc200be1b7af2100c95901299c8ea3da",
+        "nativeVector": "ae2f92b8d15b2a06a3520cd88f2ce3fa1146db9f7ba431d710a4fdcdda7eeb59",
+        "orderedLabels": "1522fb8579098ad11cdfd1906a99dc0b0940a82a57d3b0440c2342669b64b549",
+        "completeTextAlternative": "64c47f1adb2bc71db0a806db12b8f3f5a8e6fe07183995482ace2a4bfc3f4577"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cka-diag-03-services-networking",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cka-diag-03-services-networking@cka-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/cncf_cka_kubernetes_foundation_pilot_learning_library.json#diagrams/cka-diag-03-services-networking",
+      "title": "CKA Domain 3: CNI Networking, Service Types, Ingress/Gateway API, CoreDNS & NetworkPolicies",
+      "caption": "Visual Kubernetes networking reference uniting CNI/Pod CIDR sizing, ClusterIP/Headless/NodePort/LoadBalancer services, Ingress vs. Gateway API HTTPRoute, CoreDNS FQDNs/ndots, and NetworkPolicy AND/OR rules.",
+      "description": "Diagram mapping flat Kubernetes CNI networking with Calico and Cilium versus Flannel, Pod CIDR node subnet math, Service types ClusterIP Headless clusterIP None NodePort 30000 to 32767 LoadBalancer and ExternalName, Ingress Prefix and Exact paths versus Gateway API GatewayClass Gateway and HTTPRoute, CoreDNS service and pod FQDNs with ndots 5 and ClusterFirstWithHostNet, and NetworkPolicy default deny and single-dash AND versus double-dash OR logic.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D3: CNI, Services, Ingress/Gateway API, CoreDNS & NetPol"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "CNI · Services · Ingress & Gateway API"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Node Subnets = 2^(node-pod) · NodePort 30000-32767"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Calico/Cilium = NetPol · Flannel = No NetPol"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "ClusterIP (VIP) · Headless (None = Pod A Records)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "externalTrafficPolicy: Local Preserves Client IP"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Ingress: Class + Prefix/Exact + Same-NS TLS Secret"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Gateway API: GatewayClass -> Gateway -> HTTPRoute"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "CoreDNS FQDNs & NetworkPolicies"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "Svc: <svc>.<ns>.svc.cluster.local (kube-dns 53)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Pod: <a-b-c-d>.<ns>.pod.cluster.local"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "ndots:5 (Trailing Dot Skips Search) · HostNet Policy"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "Default Allow All · podSelector:{} = Default Deny"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "1 YAML Dash = AND (NS+Pod) · 2 Dashes = OR"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Egress NetPol MUST Whitelist UDP/TCP 53 for DNS"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D3: CNI, Services, Ingress/Gateway API, CoreDNS & NetPol"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "CNI · Services · Ingress & Gateway API"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Node Subnets = 2^(node-pod) · NodePort 30000-32767"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Calico/Cilium = NetPol · Flannel = No NetPol"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "ClusterIP (VIP) · Headless (None = Pod A Records)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "externalTrafficPolicy: Local Preserves Client IP"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Ingress: Class + Prefix/Exact + Same-NS TLS Secret"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Gateway API: GatewayClass -> Gateway -> HTTPRoute"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "CoreDNS FQDNs & NetworkPolicies"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Svc: <svc>.<ns>.svc.cluster.local (kube-dns 53)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Pod: <a-b-c-d>.<ns>.pod.cluster.local"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "ndots:5 (Trailing Dot Skips Search) · HostNet Policy"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "Default Allow All · podSelector:{} = Default Deny"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "1 YAML Dash = AND (NS+Pod) · 2 Dashes = OR"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Egress NetPol MUST Whitelist UDP/TCP 53 for DNS"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "CKA Domain 3: CNI Networking, Service Types, Ingress/Gateway API, CoreDNS & NetworkPolicies",
+        "caption": "Visual Kubernetes networking reference uniting CNI/Pod CIDR sizing, ClusterIP/Headless/NodePort/LoadBalancer services, Ingress vs. Gateway API HTTPRoute, CoreDNS FQDNs/ndots, and NetworkPolicy AND/OR rules.",
+        "description": "Diagram mapping flat Kubernetes CNI networking with Calico and Cilium versus Flannel, Pod CIDR node subnet math, Service types ClusterIP Headless clusterIP None NodePort 30000 to 32767 LoadBalancer and ExternalName, Ingress Prefix and Exact paths versus Gateway API GatewayClass Gateway and HTTPRoute, CoreDNS service and pod FQDNs with ndots 5 and ClusterFirstWithHostNet, and NetworkPolicy default deny and single-dash AND versus double-dash OR logic.",
+        "orderedLabels": [
+          "D3: CNI, Services, Ingress/Gateway API, CoreDNS & NetPol",
+          "CNI · Services · Ingress & Gateway API",
+          "Node Subnets = 2^(node-pod) · NodePort 30000-32767",
+          "Calico/Cilium = NetPol · Flannel = No NetPol",
+          "ClusterIP (VIP) · Headless (None = Pod A Records)",
+          "externalTrafficPolicy: Local Preserves Client IP",
+          "Ingress: Class + Prefix/Exact + Same-NS TLS Secret",
+          "Gateway API: GatewayClass -> Gateway -> HTTPRoute",
+          "CoreDNS FQDNs & NetworkPolicies",
+          "Svc: <svc>.<ns>.svc.cluster.local (kube-dns 53)",
+          "Pod: <a-b-c-d>.<ns>.pod.cluster.local",
+          "ndots:5 (Trailing Dot Skips Search) · HostNet Policy",
+          "Default Allow All · podSelector:{} = Default Deny",
+          "1 YAML Dash = AND (NS+Pod) · 2 Dashes = OR",
+          "Egress NetPol MUST Whitelist UDP/TCP 53 for DNS"
+        ],
+        "orderedText": "Title: CKA Domain 3: CNI Networking, Service Types, Ingress/Gateway API, CoreDNS & NetworkPolicies\n\nCaption: Visual Kubernetes networking reference uniting CNI/Pod CIDR sizing, ClusterIP/Headless/NodePort/LoadBalancer services, Ingress vs. Gateway API HTTPRoute, CoreDNS FQDNs/ndots, and NetworkPolicy AND/OR rules.\n\nDescription: Diagram mapping flat Kubernetes CNI networking with Calico and Cilium versus Flannel, Pod CIDR node subnet math, Service types ClusterIP Headless clusterIP None NodePort 30000 to 32767 LoadBalancer and ExternalName, Ingress Prefix and Exact paths versus Gateway API GatewayClass Gateway and HTTPRoute, CoreDNS service and pod FQDNs with ndots 5 and ClusterFirstWithHostNet, and NetworkPolicy default deny and single-dash AND versus double-dash OR logic.\n\nDiagram labels in source reading order:\n1. D3: CNI, Services, Ingress/Gateway API, CoreDNS & NetPol\n2. CNI · Services · Ingress & Gateway API\n3. Node Subnets = 2^(node-pod) · NodePort 30000-32767\n4. Calico/Cilium = NetPol · Flannel = No NetPol\n5. ClusterIP (VIP) · Headless (None = Pod A Records)\n6. externalTrafficPolicy: Local Preserves Client IP\n7. Ingress: Class + Prefix/Exact + Same-NS TLS Secret\n8. Gateway API: GatewayClass -> Gateway -> HTTPRoute\n9. CoreDNS FQDNs & NetworkPolicies\n10. Svc: <svc>.<ns>.svc.cluster.local (kube-dns 53)\n11. Pod: <a-b-c-d>.<ns>.pod.cluster.local\n12. ndots:5 (Trailing Dot Skips Search) · HostNet Policy\n13. Default Allow All · podSelector:{} = Default Deny\n14. 1 YAML Dash = AND (NS+Pod) · 2 Dashes = OR\n15. Egress NetPol MUST Whitelist UDP/TCP 53 for DNS"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "0f0b58ebfec30435c426e2605d7d6022a0968a4860985471bf1f6f67aede0ac4",
+        "legacyMetadata": "6fd9a1b98df981f5407c2cf6340b9747e5c66638005fb2c7f2e61a6f8be3284a",
+        "nativeVector": "a1ae7d82fe8199b652bd4f17c64214d3dd4de2817ccd8269f87377e9ae88fc06",
+        "orderedLabels": "69da5050b363ff6f7b7ed4adda836e411f14de5245baa9aa2da718e0ad1b2be3",
+        "completeTextAlternative": "7eeb447dc7d6c4ad1d949b824d9fc6c99308bfbc3e205e79037d4a111b9669c1"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cka-diag-04-troubleshooting-security",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cka-diag-04-troubleshooting-security@cka-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/cncf_cka_kubernetes_foundation_pilot_learning_library.json#diagrams/cka-diag-04-troubleshooting-security",
+      "title": "CKA Domain 4: Pod/Node Troubleshooting, HPA Scaling Math, Pod Security Standards & Network Triage",
+      "caption": "Visual troubleshooting and hardening guide covering Pod crash/probe diagnosis, kubelet/crictl/cert repair, Metrics Server and HPA scaling math, Restricted Pod SecurityContext, and EndpointSlice/NetworkPolicy triage.",
+      "description": "Diagram linking Pod Pending ImagePullBackOff CrashLoopBackOff OOMKilled 137 and startup/readiness/liveness probe timing, Node NotReady kubelet systemd and crictl static manifest recovery plus kubeadm certs renew, Metrics Server and HPA ceil(current times metric over target) scaling, Pod Security Admission Privileged Baseline Restricted with container SecurityContext hardening, and 5-step Service EndpointSlice DNS and NetworkPolicy network triage.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "D4: Troubleshooting, HPA Autoscaling & Pod Security"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Pod, Node & Control Plane Triage"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "98"
+            },
+            "text": "Pending=describe · Crash=logs --previous · 137=OOM"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "122"
+            },
+            "text": "Probes: Startup (Boot) · Ready (Svc) · Live (Kill)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "146"
+            },
+            "text": "Node NotReady: systemctl/journalctl -u kubelet"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "170"
+            },
+            "text": "API Down (6443): crictl ps/logs + manifests/*.yaml"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "194"
+            },
+            "text": "Certs (365d): kubeadm certs renew all + restart CP"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "218"
+            },
+            "text": "Svc Debug: EndpointSlice -> Port -> DNS -> NetPol"
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "HPA Scaling & Pod Security Hardening"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "98"
+            },
+            "text": "HPA = clamp(ceil(cur * metric / target), min, max)"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "122"
+            },
+            "text": "Metrics Server + requests.cpu Required (300s Down)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "146"
+            },
+            "text": "HPA (Replicas) · VPA (Size) · CA (Pending Nodes)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "170"
+            },
+            "text": "PSA Labels: enforce / audit / warn (Priv/Base/Restr)"
+          },
+          {
+            "nodeId": "vector-node-0017",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "194"
+            },
+            "text": "Restricted: nonRoot + noPrivEsc + drop ALL + seccomp"
+          },
+          {
+            "nodeId": "vector-node-0018",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "218"
+            },
+            "text": "Private Registry: docker-registry Secret + imagePullSecrets"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "D4: Troubleshooting, HPA Autoscaling & Pod Security"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Pod, Node & Control Plane Triage"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Pending=describe · Crash=logs --previous · 137=OOM"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Probes: Startup (Boot) · Ready (Svc) · Live (Kill)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Node NotReady: systemctl/journalctl -u kubelet"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "API Down (6443): crictl ps/logs + manifests/*.yaml"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Certs (365d): kubeadm certs renew all + restart CP"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0010",
+          "text": "Svc Debug: EndpointSlice -> Port -> DNS -> NetPol"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "HPA Scaling & Pod Security Hardening"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "HPA = clamp(ceil(cur * metric / target), min, max)"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Metrics Server + requests.cpu Required (300s Down)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "HPA (Replicas) · VPA (Size) · CA (Pending Nodes)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "PSA Labels: enforce / audit / warn (Priv/Base/Restr)"
+        },
+        {
+          "order": 14,
+          "nodeId": "vector-node-0017",
+          "text": "Restricted: nonRoot + noPrivEsc + drop ALL + seccomp"
+        },
+        {
+          "order": 15,
+          "nodeId": "vector-node-0018",
+          "text": "Private Registry: docker-registry Secret + imagePullSecrets"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "CKA Domain 4: Pod/Node Troubleshooting, HPA Scaling Math, Pod Security Standards & Network Triage",
+        "caption": "Visual troubleshooting and hardening guide covering Pod crash/probe diagnosis, kubelet/crictl/cert repair, Metrics Server and HPA scaling math, Restricted Pod SecurityContext, and EndpointSlice/NetworkPolicy triage.",
+        "description": "Diagram linking Pod Pending ImagePullBackOff CrashLoopBackOff OOMKilled 137 and startup/readiness/liveness probe timing, Node NotReady kubelet systemd and crictl static manifest recovery plus kubeadm certs renew, Metrics Server and HPA ceil(current times metric over target) scaling, Pod Security Admission Privileged Baseline Restricted with container SecurityContext hardening, and 5-step Service EndpointSlice DNS and NetworkPolicy network triage.",
+        "orderedLabels": [
+          "D4: Troubleshooting, HPA Autoscaling & Pod Security",
+          "Pod, Node & Control Plane Triage",
+          "Pending=describe · Crash=logs --previous · 137=OOM",
+          "Probes: Startup (Boot) · Ready (Svc) · Live (Kill)",
+          "Node NotReady: systemctl/journalctl -u kubelet",
+          "API Down (6443): crictl ps/logs + manifests/*.yaml",
+          "Certs (365d): kubeadm certs renew all + restart CP",
+          "Svc Debug: EndpointSlice -> Port -> DNS -> NetPol",
+          "HPA Scaling & Pod Security Hardening",
+          "HPA = clamp(ceil(cur * metric / target), min, max)",
+          "Metrics Server + requests.cpu Required (300s Down)",
+          "HPA (Replicas) · VPA (Size) · CA (Pending Nodes)",
+          "PSA Labels: enforce / audit / warn (Priv/Base/Restr)",
+          "Restricted: nonRoot + noPrivEsc + drop ALL + seccomp",
+          "Private Registry: docker-registry Secret + imagePullSecrets"
+        ],
+        "orderedText": "Title: CKA Domain 4: Pod/Node Troubleshooting, HPA Scaling Math, Pod Security Standards & Network Triage\n\nCaption: Visual troubleshooting and hardening guide covering Pod crash/probe diagnosis, kubelet/crictl/cert repair, Metrics Server and HPA scaling math, Restricted Pod SecurityContext, and EndpointSlice/NetworkPolicy triage.\n\nDescription: Diagram linking Pod Pending ImagePullBackOff CrashLoopBackOff OOMKilled 137 and startup/readiness/liveness probe timing, Node NotReady kubelet systemd and crictl static manifest recovery plus kubeadm certs renew, Metrics Server and HPA ceil(current times metric over target) scaling, Pod Security Admission Privileged Baseline Restricted with container SecurityContext hardening, and 5-step Service EndpointSlice DNS and NetworkPolicy network triage.\n\nDiagram labels in source reading order:\n1. D4: Troubleshooting, HPA Autoscaling & Pod Security\n2. Pod, Node & Control Plane Triage\n3. Pending=describe · Crash=logs --previous · 137=OOM\n4. Probes: Startup (Boot) · Ready (Svc) · Live (Kill)\n5. Node NotReady: systemctl/journalctl -u kubelet\n6. API Down (6443): crictl ps/logs + manifests/*.yaml\n7. Certs (365d): kubeadm certs renew all + restart CP\n8. Svc Debug: EndpointSlice -> Port -> DNS -> NetPol\n9. HPA Scaling & Pod Security Hardening\n10. HPA = clamp(ceil(cur * metric / target), min, max)\n11. Metrics Server + requests.cpu Required (300s Down)\n12. HPA (Replicas) · VPA (Size) · CA (Pending Nodes)\n13. PSA Labels: enforce / audit / warn (Priv/Base/Restr)\n14. Restricted: nonRoot + noPrivEsc + drop ALL + seccomp\n15. Private Registry: docker-registry Secret + imagePullSecrets"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "1622ca98a8a6415bc281dd185b5c9ef4bc8efaa311ab8956381ad02ca0d99ee6",
+        "legacyMetadata": "c98ae39f0b20b5355a4bdaa99f7649b8f00c8b55a05e9fab6fe4a416762d5f9a",
+        "nativeVector": "0ad426475e114916b675976a0391ed28ae03042b2e9fdb2daf448a13b996ca9b",
+        "orderedLabels": "ee433049a07f45fb550096fbc713dd23fa89f5d3860e4ca8b220219cce0a56e7",
+        "completeTextAlternative": "c755c54102b3b4288c7dbdb463b19fb7898338391b363dbd89897f171d834e3c"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 18,
+        "projectedNodes": 18,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

@@ -14,11 +14,11 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
   // ===================== UNIT 12: MAGNETISM, BIOT-SAVART & AMPERE LAW (35 items) =====================
   item(12, '12.1', 'SP2', 'easy', 'calculate',
     'A singly charged ion (q = +1.6 x 10^-19 C, m = 2.0 x 10^-26 kg) enters a uniform magnetic field B = 0.50 T perpendicularly at speed v = 4.0 x 10^5 m/s. What is the radius r of its circular orbit?',
-    '0.10 m (10 cm)',
+    '0.10 m',
     [
-      '0.20 m (forgets magnetic field factor B = 0.50 T improperly)',
-      '0.050 m (multiplies by 0.50 instead of dividing by B)',
-      '1.0 m (misplaces decimal exponent by one power of ten)',
+      '0.20 m',
+      '0.050 m',
+      '1.0 m',
     ],
     'Equating centripetal force m v^2 / r = q v B yields r = m v / (q B) = (2.0 x 10^-26)(4.0 x 10^5) / [(1.6 x 10^-19)(0.50)] = 8.0 x 10^-21 / 8.0 x 10^-20 = 0.10 m.',
     [
@@ -30,9 +30,9 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     'A velocity selector uses crossed uniform fields E = 6000 V/m (+y) and B = 0.030 T (+z). What launch speed v along +x allows a beam of ions to pass straight through undeflected?',
     '2.0 x 10^5 m/s',
     [
-      '1.8 x 10^2 m/s (multiplies E and B instead of dividing E / B)',
-      '5.0 x 10^-6 m/s (inverts ratio B / E)',
-      '2.0 x 10^4 m/s (shifts decimal place on 0.030 T)',
+      '1.8 x 10^2 m/s',
+      '5.0 x 10^-6 m/s',
+      '2.0 x 10^4 m/s',
     ],
     'Zero net Lorentz force q E - q v B = 0 cancels charge q and mass m completely, selecting speed v = E / B = 6000 / 0.030 = 2.0 x 10^5 m/s.',
     [
@@ -72,9 +72,9 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     'A proton (+e, mass m_p) and a deuteron (+e, mass 2 m_p) are both accelerated from rest through the same potential difference Delta V and then enter the same uniform perpendicular magnetic field B. What is the ratio of their circular orbit radii r_deuteron / r_proton?',
     'sqrt(2)',
     [
-      '2 (assumes equal speed instead of equal kinetic energy)',
-      '1 (assumes equal charge gives equal magnetic radius)',
-      '1 / sqrt(2) (inverts mass ratio in r ~ sqrt(m))',
+      '2',
+      '1',
+      '1 / sqrt(2)',
     ],
     'Accelerating across identical Delta V gives equal kinetic energy K = e Delta V, so momentum p = sqrt(2 m K) scales as sqrt(m); hence r = p / (e B) scales as sqrt(m), yielding r_d / r_p = sqrt(2 m_p / m_p) = sqrt(2).',
     [
@@ -142,9 +142,9 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     'A flat rectangular coil of N = 20 turns and area A = 0.050 m^2 carries steady current I = 3.0 A inside a uniform magnetic field B = 0.40 T. When the normal vector to the coil makes a 30-degree angle with B, what is the magnetic torque magnitude tau on the coil?',
     '0.60 N m',
     [
-      '1.04 N m (uses cos(30) instead of sin(30) with loop normal)',
-      '1.20 N m (assumes maximum torque at 30 degrees)',
-      '0.030 N m (forgets to multiply by N = 20 turns)',
+      '1.04 N m',
+      '1.20 N m',
+      '0.030 N m',
     ],
     'Magnetic dipole moment is mu = N I A = (20)(3.0)(0.050) = 3.0 A m^2; torque magnitude is tau = mu B sin(theta) = (3.0)(0.40) sin(30 deg) = 1.20 * 0.50 = 0.60 N m.',
     [
@@ -154,10 +154,10 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     ]),
   item(12, '12.2', 'SP2', 'moderate', 'calculate',
     'A flat metallic ribbon of width w and thickness t carrying current I = 10 A along +x sits in a perpendicular magnetic field B = 0.40 T along +z (free carrier density n = 1.0 x 10^28 m^-3, t = 1.0 mm, e = 1.6 x 10^-19 C). What is the Hall voltage magnitude V_H across the width w?',
-    '2.5 x 10^-6 V (2.5 uV)',
+    '2.5 x 10^-6 V',
     [
-      '2.5 x 10^-9 V (converts 1.0 mm improperly as 10^0 m)',
-      '5.0 x 10^-6 V (inserts an unwarranted factor of 2)',
+      '2.5 x 10^-9 V',
+      '5.0 x 10^-6 V',
       'Cannot be calculated without knowing the ribbon width w',
     ],
     'Hall equilibrium E_H = v_d B gives V_H = E_H w = (I / (n e w t)) B w = I B / (n e t), where width w cancels identically! Substituting gives (10)(0.40) / [(1.0e28)(1.6e-19)(1.0e-3)] = 4.0 / 1.6e6 = 2.5 x 10^-6 V.',
@@ -210,11 +210,11 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     ]),
   item(12, '12.3', 'SP2', 'easy', 'calculate',
     'A circular wire loop of radius R = 0.10 m carries steady current I = 5.0 A. What is the magnetic field magnitude B at the exact center of the loop (mu_0 = 4 pi x 10^-7 T m/A)?',
-    'pi x 10^-5 T (~ 3.14 x 10^-5 T)',
+    'pi x 10^-5 T',
     [
-      '1.0 x 10^-5 T (uses infinite straight-wire formula mu_0 I / (2 pi R))',
-      '2 pi x 10^-5 T (omits factor of 2 in denominator of loop formula)',
-      'pi x 10^-6 T (misplaces decimal exponent on radius 0.10 m)',
+      '1.0 x 10^-5 T',
+      '2 pi x 10^-5 T',
+      'pi x 10^-6 T',
     ],
     'Biot-Savart integration around a circular loop gives B(0) = mu_0 I / (2 R) = (4 pi x 10^-7)(5.0) / (2 * 0.10) = 20 pi x 10^-7 / 0.20 = pi x 10^-5 T.',
     [
@@ -296,9 +296,9 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     'A flat insulating disk of radius R carries uniform surface charge density +sigma and spins about its central axis at constant angular speed omega. Integrating concentric spinning current rings dI = sigma omega r dr around the disk, what is the magnetic field magnitude B at the exact center of the disk?',
     '(1/2) mu_0 sigma omega R',
     [
-      'mu_0 sigma omega R (omits factor of 1/2 from circular loop formula)',
-      '(1/4) mu_0 sigma omega R (integrates r dr instead of canceling r)',
-      '(1/2) mu_0 sigma omega R^2 (forgets 1 / r in loop field dB)',
+      'mu_0 sigma omega R',
+      '(1/4) mu_0 sigma omega R',
+      '(1/2) mu_0 sigma omega R^2',
     ],
     'Each spinning ring of radius r carries current dI = dq / T = (sigma 2 pi r dr)(omega / (2 pi)) = sigma omega r dr and creates central field dB = mu_0 dI / (2 r) = (1/2) mu_0 sigma omega dr; integrating 0 to R gives (1/2) mu_0 sigma omega R!',
     [
@@ -350,11 +350,11 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     ]),
   item(12, '12.4', 'SP2', 'easy', 'calculate',
     'A long solid cylindrical wire of radius R carries steady uniform current density across its cross section. At what two radii (one inside, one outside) is the magnetic field magnitude equal to HALF its surface value B(R)?',
-    'r = R / 2 (inside) and r = 2 R (outside)',
+    'r = R / 2 (inside) and r = 2 R',
     [
-      'r = R / sqrt(2) (inside) and r = 2 R (outside)',
-      'r = R / 2 (inside) and r = R sqrt(2) (outside)',
-      'r = R / 4 (inside) and r = 4 R (outside)',
+      'r = R / sqrt(2) (inside) and r = 2 R',
+      'r = R / 2 (inside) and r = R sqrt(2)',
+      'r = R / 4 (inside) and r = 4 R',
     ],
     'Inside a uniform wire, Ampere law yields linear B(r) = B(R)(r / R) -> B = B(R)/2 at r = R / 2; outside, B(r) = B(R)(R / r) -> B = B(R)/2 at r = 2 R.',
     [
@@ -380,9 +380,9 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     'A long coaxial cable carries steady current +I out of the page along a solid inner wire of radius a and return current -I into the page along a thin cylindrical outer sheath of radius b. What is the magnetic field magnitude B(r) for r > b outside the cable?',
     'Strictly zero',
     [
-      'mu_0 I / (2 pi r) (counts only the inner core current)',
-      'mu_0 I / (pi r) (adds magnitudes of core and sheath currents)',
-      'mu_0 I / (2 pi b) (freezes field at outer sheath value)',
+      'mu_0 I / (2 pi r)',
+      'mu_0 I / (pi r)',
+      'mu_0 I / (2 pi b)',
     ],
     'A circular Amperian loop of radius r > b encloses net current I_enc = +I + (-I) = 0, so by axial symmetry 2 pi r B(r) = 0 -> B(r) = 0 everywhere outside an ideal coaxial cable!',
     [
@@ -406,11 +406,11 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     ]),
   item(12, '12.4', 'SP2', 'easy', 'calculate',
     'A long ideal solenoid has 500 turns wound uniformly over length L = 0.50 m and carries steady current I = 2.5 A. What is the magnetic field magnitude B inside the solenoid (mu_0 = 4 pi x 10^-7 T m/A)?',
-    'pi x 10^-3 T (~ 3.14 mT)',
+    'pi x 10^-3 T',
     [
-      '0.5 pi x 10^-3 T (forgets dividing N = 500 by L = 0.50 m)',
-      '2 pi x 10^-3 T (multiplies by 2 instead of using B = mu_0 n I)',
-      'pi x 10^-4 T (misplaces decimal power on turns per meter n)',
+      '0.5 pi x 10^-3 T',
+      '2 pi x 10^-3 T',
+      'pi x 10^-4 T',
     ],
     'Turns per unit length is n = N / L = 500 / 0.50 = 1000 m^-1, so B = mu_0 n I = (4 pi x 10^-7)(1000)(2.5) = 10 pi x 10^-4 = pi x 10^-3 T.',
     [
@@ -434,11 +434,11 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     ]),
   item(12, '12.4', 'SP2', 'hard', 'calculate',
     'An infinitely wide flat conducting sheet in the xy-plane carries uniform surface current density K (amperes per meter of width) flowing along +x. Using a rectangular Amperian loop straddling the sheet, what is the magnetic field magnitude B above and below the sheet?',
-    'mu_0 K / 2 (pointing -y above, +y below)',
+    'mu_0 K / 2',
     [
-      'mu_0 K (forgets that BOTH top and bottom loop edges contribute B L)',
-      'mu_0 K / (2 pi) (inserts cylindrical factor pi improperly)',
-      'mu_0 K / (2 z) (assumes field decays with height z above sheet)',
+      'mu_0 K',
+      'mu_0 K / (2 pi)',
+      'mu_0 K / (2 z)',
     ],
     'A rectangular loop of width L perpendicular to K encloses I_enc = K L and runs along B on both top and bottom faces (2 B L = mu_0 K L), yielding uniform B = mu_0 K / 2 independent of height z!',
     [
@@ -462,11 +462,11 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     ]),
   item(12, '12.4', 'SP2', 'moderate', 'calculate',
     'Three long straight wires pierce a flat Amperian loop C oriented counterclockwise: Wire 1 carries 5.0 A out of the page, Wire 2 carries 8.0 A into the page, Wire 3 carries 1.0 A out of the page, and Wire 4 carries 10.0 A out of the page OUTSIDE the loop. What is the line integral oint_C B dot dl?',
-    'Negative 2.0 mu_0 (-2.0 mu_0)',
+    'Negative 2.0 mu_0',
     [
-      'Positive 8.0 mu_0 (includes external Wire 4 inside I_enc)',
-      'Positive 14.0 mu_0 (sums absolute magnitudes of interior wires)',
-      'Positive 2.0 mu_0 (reverses right-hand-rule sign convention)',
+      'Positive 8.0 mu_0',
+      'Positive 14.0 mu_0',
+      'Positive 2.0 mu_0',
     ],
     'By the right-hand rule for a counterclockwise loop, currents OUT of the page are positive (+5 + 1 = +6 A) and INTO the page are negative (-8 A); external Wire 4 contributes zero net circulation, leaving I_enc = -2.0 A -> oint B dot dl = -2.0 mu_0.',
     [
@@ -508,9 +508,9 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     'A long straight wire carries steady current I in the plane of a rectangular loop of width w (parallel to the wire) extending radially from distance a to distance a + b = 4a from the wire. What is the magnetic flux Phi_B through the loop?',
     '(mu_0 I w / (2 pi)) ln(4)',
     [
-      '(mu_0 I w / (2 pi)) (3 / 4) (integrates 1 / r^2 instead of 1 / r)',
-      '(mu_0 I w (3a)) / (2 pi a) (treats wire B as uniform at distance a)',
-      '(mu_0 I w / (2 pi)) ln(3) (uses width b = 3a instead of outer edge 4a)',
+      '(mu_0 I w / (2 pi)) (3 / 4)',
+      '(mu_0 I w (3a)) / (2 pi a)',
+      '(mu_0 I w / (2 pi)) ln(3)',
     ],
     'Integrating B(r) = mu_0 I / (2 pi r) over strip area dA = w dr from r = a to r = 4a yields Phi_B = (mu_0 I w / (2 pi)) int_a^(4a) dr / r = (mu_0 I w / (2 pi)) ln(4a / a) = (mu_0 I w / (2 pi)) ln(4).',
     [
@@ -522,9 +522,9 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     'A 10-turn flat coil of area A = 0.50 m^2 sits perpendicular to a spatially uniform magnetic field varying in time as B(t) = 0.40 t^2 - 0.20 t (in teslas, t in seconds). What is the induced emf magnitude at t = 2.0 s?',
     '7.0 V',
     [
-      '6.0 V (uses B(2) instead of time derivative dB/dt)',
-      '0.70 V (forgets multiplying by N = 10 turns)',
-      '14.0 V (omits area factor A = 0.50 m^2)',
+      '6.0 V',
+      '0.70 V',
+      '14.0 V',
     ],
     'Differentiating gives dB/dt = 0.80 t - 0.20; at t = 2.0 s, dB/dt = 1.40 T/s, so |emf| = N A |dB/dt| = (10)(0.50)(1.40) = 7.0 V.',
     [
@@ -578,9 +578,9 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     'A straight conducting bar of length L = 0.40 m slides at constant speed v = 6.0 m/s along horizontal rails perpendicular to a uniform vertical magnetic field B = 0.50 T. What is the induced motional emf across the bar?',
     '1.2 V',
     [
-      '0.12 V (misplaces decimal point on B L v product)',
-      '2.4 V (doubles product B L v improperly)',
-      '0.60 V (applies rotating-rod 1/2 factor to translating bar)',
+      '0.12 V',
+      '2.4 V',
+      '0.60 V',
     ],
     'For a straight bar translating uniformly perpendicular to B, every segment moves at identical speed v, yielding motional emf = B L v = (0.50 T)(0.40 m)(6.0 m/s) = 1.2 V.',
     [
@@ -592,9 +592,9 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     'A solid conducting rod of length L = 0.50 m pivots about one end at constant angular speed omega = 10 rad/s in a plane perpendicular to a uniform magnetic field B = 0.80 T. What is the induced potential difference between the pivot and the outer tip?',
     '1.0 V',
     [
-      '2.0 V (uses tip speed v = omega L without integrating 0 to L)',
-      '0.50 V (divides by 2 twice in (1/2) B omega L^2)',
-      '4.0 V (forgets to square L = 0.50 m properly)',
+      '2.0 V',
+      '0.50 V',
+      '4.0 V',
     ],
     'Because local speed increases linearly as v(r) = omega r along the rod, integrating d(emf) = B v(r) dr = B omega r dr from 0 to L yields emf = (1/2) B omega L^2 = (0.5)(0.80)(10)(0.25) = 1.0 V.',
     [
@@ -620,9 +620,9 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     'A conducting bar of mass m = 0.10 kg, length L = 0.50 m, and resistance R = 2.0 ohm falls from rest down vertical frictionless rails in horizontal magnetic field B = 1.0 T (take g = 10 m/s^2). What is its terminal speed v_t, and what thermal power P_Joule is dissipated at terminal speed?',
     'v_t = 8.0 m/s and P_Joule = 8.0 W',
     [
-      'v_t = 4.0 m/s and P_Joule = 4.0 W (forgets squaring L = 0.50 m)',
-      'v_t = 8.0 m/s and P_Joule = 4.0 W (includes extra 1/2 in P = m g v_t)',
-      'v_t = 2.0 m/s and P_Joule = 2.0 W (multiplies by L^2 instead of dividing)',
+      'v_t = 4.0 m/s and P_Joule = 4.0 W',
+      'v_t = 8.0 m/s and P_Joule = 4.0 W',
+      'v_t = 2.0 m/s and P_Joule = 2.0 W',
     ],
     'Terminal speed balances weight against magnetic drag: v_t = m g R / (B^2 L^2) = (0.10)(10)(2.0) / (1.0 * 0.25) = 2.0 / 0.25 = 8.0 m/s; at steady v_t, 100% of gravitational power becomes heat: P_Joule = m g v_t = (1.0 N)(8.0 m/s) = 8.0 W!',
     [
@@ -718,8 +718,8 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     'A horizontal conducting bar of length L and resistance R is pulled at constant speed v across frictionless rails in uniform vertical field B by an external hand force F_ext. How does the mechanical power P_mech = F_ext v compare to electrical Joule heating power P_elec = I^2 R?',
     'Strictly equal: P_mech = P_elec = B^2 L^2 v^2 / R',
     [
-      'P_mech = 2 P_elec (half of mechanical work is stored in B)',
-      'P_mech = (1/2) P_elec (magnetic field supplies the missing half)',
+      'P_mech = 2 P_elec',
+      'P_mech = (1/2) P_elec',
       'P_mech = 0 because the bar moves at constant velocity',
     ],
     'To hold constant v against opposing magnetic force F_B = I L B = B^2 L^2 v / R, the agent pulls with F_ext = B^2 L^2 v / R, supplying mechanical power P_mech = F_ext v = B^2 L^2 v^2 / R = (B L v)^2 / R = I^2 R identically!',
@@ -730,11 +730,11 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     ]),
   item(13, '13.4', 'SP2', 'easy', 'calculate',
     'An ideal long solenoid has turn density n = 1000 m^-1, cross-sectional area A = 0.010 m^2, and length l = 0.50 m (mu_0 = 4 pi x 10^-7 T m/A). What is its self-inductance L?',
-    '2 pi x 10^-3 H (~ 6.28 mH)',
+    '2 pi x 10^-3 H',
     [
-      '2 pi x 10^-6 H (forgets squaring n = 1000 m^-1)',
-      '4 pi x 10^-3 H (forgets multiplying by length l = 0.50 m)',
-      'pi x 10^-3 H (includes an unwarranted 1/2 factor in L)',
+      '2 pi x 10^-6 H',
+      '4 pi x 10^-3 H',
+      'pi x 10^-3 H',
     ],
     'Solenoid self-inductance is L = mu_0 n^2 A l = (4 pi x 10^-7)(10^6)(0.010)(0.50) = (4 pi x 10^-1)(5.0 x 10^-3) = 2 pi x 10^-3 H = 6.28 mH.',
     [
@@ -746,9 +746,9 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     'An ideal inductor of self-inductance L = 0.40 H carries steady current I = 5.0 A. How much magnetic field energy U_L is stored inside the inductor?',
     '5.0 J',
     [
-      '10.0 J (omits the 1/2 factor in U_L = (1/2) L I^2)',
-      '1.0 J (forgets to square the 5.0 A current)',
-      '2.0 J (uses L I flux linkage instead of (1/2) L I^2)',
+      '10.0 J',
+      '1.0 J',
+      '2.0 J',
     ],
     'Integrating power P = L i (di/dt) from 0 to I gives U_L = (1/2) L I^2 = (0.5)(0.40 H)(5.0 A)^2 = 0.20 * 25 = 5.0 J.',
     [
@@ -760,9 +760,9 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     'A long coaxial cable of length l consists of a thin inner conductor of radius a and an outer conducting sheath of radius b carrying equal opposite currents I. Integrating B(r) = mu_0 I / (2 pi r) between a and b, what is its self-inductance per unit length L / l?',
     '(mu_0 / (2 pi)) ln(b / a)',
     [
-      '(mu_0 / (2 pi)) (b - a) / a (assumes uniform field in the gap)',
-      'mu_0 ln(b / a) (omits factor of 2 pi from Ampere wire law)',
-      '(mu_0 / (4 pi)) ln(b / a) (inserts Biot-Savart 4 pi denominator)',
+      '(mu_0 / (2 pi)) (b - a) / a',
+      'mu_0 ln(b / a)',
+      '(mu_0 / (4 pi)) ln(b / a)',
     ],
     'Magnetic flux between inner and outer conductors is Phi_B = int_a^b (mu_0 I / (2 pi r)) l dr = (mu_0 I l / (2 pi)) ln(b / a); dividing by I and length l gives L / l = (mu_0 / (2 pi)) ln(b / a).',
     [
@@ -800,11 +800,11 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     ]),
   item(13, '13.4', 'SP2', 'hard', 'calculate',
     'A uniform magnetic field of magnitude B = 2.0 T fills a volume of 0.10 m^3 in vacuum (mu_0 = 4 pi x 10^-7 T m/A). Using magnetic field energy density u_B = B^2 / (2 mu_0), approximately how much magnetic energy is stored in this volume?',
-    '1.59 x 10^5 J (159 kJ)',
+    '1.59 x 10^5 J',
     [
-      '3.18 x 10^5 J (omits the 1/2 factor in u_B = B^2 / (2 mu_0))',
-      '7.96 x 10^4 J (forgets squaring B = 2.0 T)',
-      '1.59 x 10^6 J (forgets multiplying by volume 0.10 m^3)',
+      '3.18 x 10^5 J',
+      '7.96 x 10^4 J',
+      '1.59 x 10^6 J',
     ],
     'Energy density is u_B = (2.0)^2 / (2 * 4 pi x 10^-7) = 4.0 / (8 pi x 10^-7) = 1.592 x 10^6 J/m^3; multiplying by volume 0.10 m^3 gives U_B = 1.59 x 10^5 J = 159 kJ!',
     [
@@ -816,9 +816,9 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     'An ideal 12 V battery, resistor R = 12 ohm, and ideal inductor L = 0.60 H are connected in series with switch S closed at t = 0. What are the LR time constant tau, initial current I(0+), and steady-state current I(inf)?',
     'tau = 0.050 s, I(0+) = 0 A, and I(inf) = 1.0 A',
     [
-      'tau = 7.2 s, I(0+) = 0 A, and I(inf) = 1.0 A (uses R * L instead of L / R)',
-      'tau = 0.050 s, I(0+) = 1.0 A, and I(inf) = 0 A (treats L like capacitor C)',
-      'tau = 20 s, I(0+) = 0 A, and I(inf) = 1.0 A (inverts ratio R / L)',
+      'tau = 7.2 s, I(0+) = 0 A, and I(inf) = 1.0 A',
+      'tau = 0.050 s, I(0+) = 1.0 A, and I(inf) = 0 A',
+      'tau = 20 s, I(0+) = 0 A, and I(inf) = 1.0 A',
     ],
     'LR time constant is tau = L / R = 0.60 / 12 = 0.050 s; inductor current cannot jump instantaneously so I(0+) = 0 A, while at steady state (di/dt = 0) the ideal inductor acts as a wire so I(inf) = 12 / 12 = 1.0 A.',
     [
@@ -830,9 +830,9 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     'In the previous series LR circuit (12 V battery, R = 12 ohm, L = 0.60 H, tau = 0.050 s), what is the INITIAL rate of current increase di/dt right at t = 0+ immediately after closing switch S?',
     '20 A/s',
     [
-      '0 A/s (assumes zero current implies zero slope di/dt)',
-      '1.0 A/s (confuses steady current I_max with initial slope)',
-      '7.2 A/s (multiplies emf by L instead of dividing emf / L)',
+      '0 A/s',
+      '1.0 A/s',
+      '7.2 A/s',
     ],
     'At t = 0+, I = 0 so resistor drop I R = 0 and the entire 12 V battery voltage sits across L: L (di/dt)|_0 = emf -> (di/dt)|_0 = emf / L = 12 / 0.60 = 20 A/s (matching I_max / tau = 1.0 / 0.050 = 20 A/s)!',
     [
@@ -844,9 +844,9 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     'An ideal 24 V battery connects through switch S and series resistor R_1 = 6.0 ohm to a parallel pair consisting of resistor R_2 = 6.0 ohm and an ideal unenergized inductor L. What is the battery current at t = 0+ and at steady state (t -> infinity)?',
     'I(0+) = 2.0 A and I(inf) = 4.0 A',
     [
-      'I(0+) = 4.0 A and I(inf) = 2.0 A (describes a capacitor C instead)',
-      'I(0+) = 0 A and I(inf) = 4.0 A (forgets parallel resistor R_2)',
-      'I(0+) = 2.0 A and I(inf) = 2.0 A (ignores inductor shorting R_2)',
+      'I(0+) = 4.0 A and I(inf) = 2.0 A',
+      'I(0+) = 0 A and I(inf) = 4.0 A',
+      'I(0+) = 2.0 A and I(inf) = 2.0 A',
     ],
     'At t = 0+, inductor L acts as an OPEN branch so current flows through R_1 + R_2 = 12 ohm -> I(0+) = 24 / 12 = 2.0 A; at t -> inf, ideal L acts as a zero-ohm WIRE shorting R_2 so I(inf) = 24 / 6.0 = 4.0 A!',
     [
@@ -858,9 +858,9 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     'In the previous circuit (24 V battery, R_1 = 6.0 ohm series, R_2 = 6.0 ohm || L = 0.30 H), after steady state is reached (I_L = 4.0 A), switch S is opened. Immediately after S opens (t = 0+), what is the voltage magnitude across resistor R_2, and what is the decay time constant tau_off?',
     'V_R2 = 24 V and tau_off = 0.050 s',
     [
-      'V_R2 = 0 V and tau_off = 0.050 s (assumes current vanishes instantly)',
-      'V_R2 = 12 V and tau_off = 0.025 s (keeps R_1 inside closed loop)',
-      'V_R2 = 24 V and tau_off = 1.8 s (computes R_2 * L instead of L / R_2)',
+      'V_R2 = 0 V and tau_off = 0.050 s',
+      'V_R2 = 12 V and tau_off = 0.025 s',
+      'V_R2 = 24 V and tau_off = 1.8 s',
     ],
     'Inductor current cannot jump instantaneously, so immediately after S opens, L forces full 4.0 A through parallel R_2 = 6.0 ohm creating V_R2 = (4.0)(6.0) = 24 V and decays with tau_off = L / R_2 = 0.30 / 6.0 = 0.050 s.',
     [
@@ -870,11 +870,11 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     ]),
   item(13, '13.5', 'SP2', 'hard', 'calculate',
     'In an LR circuit (24 V battery, R_1 = 6.0 ohm, R_2 = 60 ohm in parallel with L) that has reached steady state (I_L = 4.0 A), opening switch S forces 4.0 A through the 60 ohm resistor. What peak voltage V_peak instantly appears across R_2 right after S opens?',
-    '240 V (ten times HIGHER than the 24 V battery!)',
+    '240 V',
     [
-      '24 V (assumes circuit voltage can never exceed battery emf)',
-      '4.0 V (confuses amperes with volts)',
-      '0 V (assumes opening the switch drops all voltages to zero)',
+      '24 V',
+      '4.0 V',
+      '0 V',
     ],
     'Inductor current continuity forces I_L(0+) = 4.0 A right through R_2 = 60 ohm, generating an inductive kickback voltage V_peak = I_L R_2 = (4.0 A)(60 ohm) = 240 V—explaining why opening inductive switches causes bright sparks!',
     [
@@ -884,11 +884,11 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     ]),
   item(13, '13.5', 'SP2', 'moderate', 'calculate',
     'In a simple series LR growth circuit with time constant tau = L / R, what fraction of the final steady-state current I_max is reached after two time constants (t = 2 tau)?',
-    '1 - e^-2 (~ 86.5%)',
+    '1 - e^-2',
     [
-      'e^-2 (~ 13.5% — reports inductor voltage fraction instead)',
-      '1 - e^-1 (~ 63.2% — evaluates at t = 1 tau instead of 2 tau)',
-      '1 - e^-4 (~ 98.2% — squares the exponent improperly)',
+      'e^-2',
+      '1 - e^-1',
+      '1 - e^-4',
     ],
     'Substituting t = 2 tau into i(t) = I_max (1 - e^(-t / tau)) gives i(2 tau) / I_max = 1 - e^-2 = 1 - 0.1353 = 0.8647 (86.5%).',
     [
@@ -914,9 +914,9 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     'An ideal resistanceless LC oscillator contains inductor L = 4.0 mH and capacitor C = 10 uF. What is its angular oscillation frequency omega?',
     '5000 rad/s',
     [
-      '2.5 x 10^7 rad/s (forgets taking the square root of 1 / (L C))',
-      '796 rad/s (reports linear frequency f = omega / (2 pi) instead)',
-      '2.0 x 10^-4 rad/s (computes sqrt(L C) instead of 1 / sqrt(L C))',
+      '2.5 x 10^7 rad/s',
+      '796 rad/s',
+      '2.0 x 10^-4 rad/s',
     ],
     'Solving L d^2q/dt^2 + q / C = 0 yields omega = 1 / sqrt(L C) = 1 / sqrt((4.0 x 10^-3)(10 x 10^-6)) = 1 / sqrt(4.0 x 10^-8) = 1 / (2.0 x 10^-4) = 5000 rad/s.',
     [
@@ -928,9 +928,9 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     'In an ideal LC circuit with L = 4.0 mH and C = 10 uF (omega = 5000 rad/s), the capacitor starts fully charged to V_max = 10 V with zero current. What is the MAXIMUM current I_max reached during oscillations?',
     '0.50 A',
     [
-      '50 A (forgets C = 10 uF has 10^-6 exponent)',
-      '0.25 A (includes an extra 1/2 factor when equating U_C = U_L)',
-      '2.0 A (uses sqrt(L / C) instead of sqrt(C / L))',
+      '50 A',
+      '0.25 A',
+      '2.0 A',
     ],
     'Equating peak energies (1/2) L I_max^2 = (1/2) C V_max^2 yields I_max = V_max sqrt(C / L) = 10 sqrt(10e-6 / 4e-3) = 10 sqrt(2.5e-3) = 10 * 0.050 = 0.50 A (equivalently omega Q_max = 5000 * 100 uC = 0.50 A)!',
     [
@@ -942,9 +942,9 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     'An ideal LC circuit oscillates with period T = 2 pi sqrt(L C), starting at t = 0 with maximum charge Q_max on the capacitor and zero current. What is the SHORTEST positive time t at which the capacitor and inductor store EQUAL amounts of energy (U_C = U_L)?',
     'T / 8',
     [
-      'T / 4 (instant when 100% of energy is in the inductor)',
-      'T / 2 (instant when 100% of energy returns to the capacitor)',
-      'T / 6 (confuses cos(pi / 4) = 1/sqrt(2) with cos(pi / 3) = 1/2)',
+      'T / 4',
+      'T / 2',
+      'T / 6',
     ],
     'With q(t) = Q_max cos(2 pi t / T), equal energy requires cos^2(2 pi t / T) = 1/2 -> 2 pi t / T = pi / 4 -> t = T / 8 (energy oscillates at TWICE the charge frequency, hitting 50/50 every T / 4 starting at T / 8)!',
     [
@@ -954,11 +954,11 @@ const PHYS_C_EM_ITEMS_U12_U13 = [
     ]),
   item(13, '13.6', 'SP2', 'moderate', 'calculate',
     'A parallel-plate circular capacitor of capacitance C = 2.0 uF is charging so its voltage rises at a constant rate dV/dt = 500 V/s. What is the Maxwell displacement current I_d = eps_0 dPhi_E / dt passing through the empty air gap between the plates?',
-    '1.0 mA (1.0 x 10^-3 A)',
+    '1.0 mA',
     [
       'Zero because no real electrons cross the empty air gap',
-      '2.5 x 10^8 A (divides dV/dt by C instead of multiplying C dV/dt)',
-      '0.50 mA (inserts an unwarranted 1/2 prefactor)',
+      '2.5 x 10^8 A',
+      '0.50 mA',
     ],
     'Between the capacitor plates, Phi_E = E A = (V / d) A, so I_d = eps_0 dPhi_E / dt = (eps_0 A / d)(dV/dt) = C (dV/dt) = (2.0 x 10^-6 F)(500 V/s) = 1.0 x 10^-3 A = 1.0 mA (matching conduction current in the leads!).',
     [

@@ -107,6 +107,24 @@ describe('Wave 20: Untrusted JSON.parse prototype-pollution & deflate-bomb harde
     await new Promise((r) => setTimeout(r, 15));
     expect(studentDc).toBeTruthy();
 
+    // 674ad195a5: with a session secret the student only accepts AES-GCM 'pqc-sealed' frames
+    // (teacher-to-student direction 't2s'); unsealed frames are dropped before the chunk code runs.
+    // Seal every frame the way the teacher hub does, so the bounds checks below are really reached.
+    const subtle = globalThis.crypto.subtle;
+    const te = new TextEncoder();
+    const baseKey = await subtle.importKey('raw', te.encode('secret1234'), 'HKDF', false, ['deriveKey']);
+    const dataKey = await subtle.deriveKey(
+      { name: 'HKDF', hash: 'SHA-256', salt: te.encode('alloflow-live-share-dc-salt:ABCD'), info: te.encode('alloflow-live-share-dc-e2ee-v1') },
+      baseKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    const b64 = (bytes) => Buffer.from(bytes).toString('base64');
+    const seal = async (obj) => {
+      const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
+      const ct = await subtle.encrypt(
+        { name: 'AES-GCM', iv, tagLength: 128, additionalData: te.encode('AlloFlow|live-share-dc|v1|ABCD|t2s') },
+        dataKey, te.encode(JSON.stringify(obj)));
+      return JSON.stringify({ kind: 'pqc-sealed', v: 1, iv: b64(iv), ct: b64(new Uint8Array(ct)) });
+    };
+
     // Malformed / hostile chunk metadata must be silently dropped without throwing RangeError or allocating
     const hostileFrames = [
       { kind: 'res', rid: 'bad1', part: 1, of: -5, data: '{}' },
@@ -117,7 +135,8 @@ describe('Wave 20: Untrusted JSON.parse prototype-pollution & deflate-bomb harde
       { kind: 'res', rid: 'bad6', part: 1, of: 2.5, data: '{}' },
     ];
     for (const frame of hostileFrames) {
-      expect(() => studentDc.onmessage({ data: JSON.stringify(frame) })).not.toThrow();
+      const sealed = await seal(frame);
+      expect(() => studentDc.onmessage({ data: sealed })).not.toThrow();
     }
     await new Promise((r) => setTimeout(r, 10));
     expect(received).toHaveLength(0);
@@ -125,8 +144,8 @@ describe('Wave 20: Untrusted JSON.parse prototype-pollution & deflate-bomb harde
     // Valid 2-chunk payload with prototype pollution keys must deliver sanitized object
     const fullPayload = '{"__proto__":{"w20ChunkPolluted":true},"title":"Chunked OK"}';
     const mid = Math.floor(fullPayload.length / 2);
-    studentDc.onmessage({ data: JSON.stringify({ kind: 'res', rid: 'good1', part: 1, of: 2, data: fullPayload.slice(0, mid) }) });
-    studentDc.onmessage({ data: JSON.stringify({ kind: 'res', rid: 'good1', part: 2, of: 2, data: fullPayload.slice(mid) }) });
+    studentDc.onmessage({ data: await seal({ kind: 'res', rid: 'good1', part: 1, of: 2, data: fullPayload.slice(0, mid) }) });
+    studentDc.onmessage({ data: await seal({ kind: 'res', rid: 'good1', part: 2, of: 2, data: fullPayload.slice(mid) }) });
     await new Promise((r) => setTimeout(r, 15));
 
     expect(received).toHaveLength(1);

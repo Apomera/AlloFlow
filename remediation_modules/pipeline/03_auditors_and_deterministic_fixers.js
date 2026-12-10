@@ -628,7 +628,35 @@ HTML section ${chunkNum}/${chunks.length}:
       } catch (_) {}
       iframe.style.width = origWidth || '1024px';
 
+      // An element hidden from sighted users on purpose (the pipeline's own off-screen skip link, sr-only
+      // labels and captions) has no visible text to clip and is not a pointer target until it is shown, so
+      // neither probe counts it. Judged from computed geometry, never from a class name alone.
+      const _isVisuallyHidden = (el, cs) => {
+        try {
+          if (!el || !cs || (cs.position !== 'absolute' && cs.position !== 'fixed')) return false;
+          const rect = typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : null;
+          const tiny = rect ? (rect.width <= 1.5 && rect.height <= 1.5) : (el.clientWidth <= 1 && el.clientHeight <= 1);
+          const clipsOverflow = cs.overflow === 'hidden' || cs.overflow === 'clip' || cs.overflowX === 'hidden' || cs.overflowX === 'clip'
+            || cs.overflowY === 'hidden' || cs.overflowY === 'clip';
+          if (tiny && clipsOverflow) return true;
+          if (/inset\(\s*(?:50%|100%)/.test(String(cs.clipPath || '')) || /rect\(\s*(?:0(?:px)?[\s,]+){3}0(?:px)?\s*\)/.test(String(cs.clip || ''))) return true;
+          return !!rect && (rect.right < 0 || rect.bottom < 0);
+        } catch (_) { return false; }
+      };
+      // What the fixer is shown for a failing element: its opening tag and the start of its text.
+      const _probeSample = (el, extra) => {
+        let openTag = '';
+        try { openTag = String(el.outerHTML || '').match(/^<[^>]*>/); openTag = openTag ? openTag[0].slice(0, 160) : ''; } catch (_) { openTag = ''; }
+        const getAttr = typeof el.getAttribute === 'function' ? (n) => el.getAttribute(n) : () => '';
+        return Object.assign({
+          tag: (el.tagName || '').toLowerCase(),
+          label: String(getAttr('aria-label') || el.textContent || getAttr('name') || '').replace(/\s+/g, ' ').trim().slice(0, 60),
+          openTag,
+        }, extra || {});
+      };
+
       let clippedCount = 0;
+      const clipped = [];
       const spacingStyle = iframeDoc.createElement('style');
       spacingStyle.setAttribute('data-allo-wcag22-spacing', 'true');
       spacingStyle.textContent = '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }';
@@ -640,10 +668,13 @@ HTML section ${chunkNum}/${chunks.length}:
           if (!el || !el.textContent || !el.textContent.trim()) continue;
           const cs = win.getComputedStyle(el);
           if (!cs || cs.display === 'none' || cs.visibility === 'hidden') continue;
+          if (_isVisuallyHidden(el, cs)) continue;
           if ((cs.overflowY === 'hidden' || cs.overflowY === 'clip') && el.clientHeight > 0 && el.scrollHeight > el.clientHeight + 4) {
             clippedCount++;
+            if (clipped.length < 10) clipped.push(_probeSample(el, { axis: 'height' }));
           } else if ((cs.overflowX === 'hidden' || cs.overflowX === 'clip') && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 4) {
             clippedCount++;
+            if (clipped.length < 10) clipped.push(_probeSample(el, { axis: 'width' }));
           }
         }
       } catch (_) {} finally {
@@ -657,17 +688,13 @@ HTML section ${chunkNum}/${chunks.length}:
           const el = controls[i];
           const cs = win.getComputedStyle(el);
           if (!cs || cs.display === 'none' || cs.visibility === 'hidden') continue;
+          if (_isVisuallyHidden(el, cs)) continue;
           // WCAG 2.5.8 inline-text exception: exempt inline links embedded inside running prose blocks.
           if ((el.tagName || '').toUpperCase() === 'A' && cs.display === 'inline' && typeof el.closest === 'function' && el.closest('p, li, td, th, dd, blockquote, figcaption')) continue;
           const rect = typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : null;
           if (!rect || (rect.width === 0 && rect.height === 0)) continue;
           if (rect.width < 23.5 || rect.height < 23.5) {
-            undersized.push({
-              tag: (el.tagName || '').toLowerCase(),
-              width: Math.round(rect.width),
-              height: Math.round(rect.height),
-              label: String(el.getAttribute('aria-label') || el.textContent || el.getAttribute('name') || '').replace(/\s+/g, ' ').trim().slice(0, 60),
-            });
+            undersized.push(_probeSample(el, { width: Math.round(rect.width), height: Math.round(rect.height) }));
           }
         }
       } catch (_) {}
@@ -675,7 +702,7 @@ HTML section ${chunkNum}/${chunks.length}:
       return {
         skipped: false,
         reflow320: { criterion: '1.4.10', passed: reflowOverflowPx <= 4, overflowPx: reflowOverflowPx },
-        textSpacing: { criterion: '1.4.12', passed: clippedCount === 0, clippedCount },
+        textSpacing: { criterion: '1.4.12', passed: clippedCount === 0, clippedCount, samples: clipped },
         targetSize: { criterion: '2.5.8', passed: undersized.length === 0, undersizedCount: undersized.length, samples: undersized.slice(0, 10) },
       };
     } catch (_) {
@@ -1462,7 +1489,7 @@ HTML section ${chunkNum}/${chunks.length}:
             if (sib === el) break;
             liIdx++;
           }
-          prefix = liIdx + '. ';
+          prefix = _alloOrderedLabel(parentList, liIdx) + '. ';
         }
         text = prefix + liBody;
       } else if (tag === 'td' || tag === 'th' || tag === 'blockquote' || tag === 'figcaption' || tag === 'caption' || tag === 'dd') {

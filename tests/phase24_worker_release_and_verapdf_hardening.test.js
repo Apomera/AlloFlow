@@ -155,9 +155,10 @@ describe('Phase 24 Track 2 — build, staging, runtime graphs, and _headers hard
   it('enforces Permissions-Policy, /app/* cache rules, and /storage_bridge CSP in _headers', () => {
     const headers = readRepo('_headers');
     expect(headers).toContain('Permissions-Policy: camera=(self), geolocation=(), payment=(), usb=()');
-    expect(headers).toMatch(/\/app\/\r?\n\s+Cache-Control: no-store/);
-    expect(headers).toMatch(/\/app\/index\.html\r?\n\s+Cache-Control: no-store/);
-    expect(headers).toMatch(/\/app\/sw\.js\r?\n\s+Cache-Control: no-cache/);
+    // aafddd3c9a: the /app/ shell revalidates (no-cache) so the service worker can cache it; sw.js itself is never stored.
+    expect(headers).toMatch(/\/app\/\r?\n\s+Cache-Control: no-cache/);
+    expect(headers).toMatch(/\/app\/index\.html\r?\n\s+Cache-Control: no-cache/);
+    expect(headers).toMatch(/\/app\/sw\.js\r?\n\s+Cache-Control: no-store, no-cache, must-revalidate, max-age=0/);
     expect(headers).toMatch(/\/song_library\/songs\.json\r?\n\s+Cache-Control: no-cache/);
     expect(headers).toContain('/storage_bridge.html');
     expect(headers).toContain("! Content-Security-Policy");

@@ -4,6 +4,8 @@ import { webcrypto } from 'node:crypto';
 
 const source = readFileSync('stem_lab/stem_tool_lifeskills.js', 'utf8');
 const launch = source.slice(source.indexOf('function openLifeSkillsOuting()'), source.indexOf('function openLifeSkillsSafety3D()'));
+// 4486e116ec: the bridge only gets a provider when the tool's own AI gate (_lsIsAiBlocked) allows it.
+const aiGate = source.slice(source.indexOf('function _lsIsAiBlocked(callGeminiFn)'), source.indexOf('function _lsFence('));
 const cleanup = source.slice(source.indexOf('function closeOutingBridge()'), source.indexOf('// ── Reduced motion CSS'));
 const tick = async () => { await Promise.resolve(); await Promise.resolve(); };
 
@@ -14,7 +16,7 @@ function harness({ blocked = false, loadFailure = false, runtimeFailure = false,
   const load = vi.fn(() => loadFailure ? Promise.reject(Error('offline')) : Promise.resolve(runtime));
   const win = { location: { hostname: 'localhost', origin: 'http://localhost:3000', protocol: 'http:' }, crypto: webcrypto, open: vi.fn(() => blocked ? null : popup) };
   const upd = vi.fn(), announce = vi.fn(), interval = vi.fn(() => 91), clear = vi.fn();
-  const fn = new Function('window', 'loadOutingRuntime', 'callGemini', 'upd', 'announceToSR', 'setInterval', 'clearInterval', cleanup + launch + '; return openLifeSkillsOuting;');
+  const fn = new Function('window', 'loadOutingRuntime', 'callGemini', 'upd', 'announceToSR', 'setInterval', 'clearInterval', aiGate + cleanup + launch + '; return openLifeSkillsOuting;');
   return { open: fn(win, load, provider ? call : null, upd, announce, interval, clear), win, popup, call, runtime, load, upd, announce, interval, clear };
 }
 

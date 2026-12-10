@@ -50,7 +50,9 @@ describe('Word Sounds per-word phoneme check', () => {
     const miscSource = fs.readFileSync('misc_components_source.jsx', 'utf8');
     expect(miscSource).toContain('onRegenerateWord,');
     expect(miscSource).toContain('onCheckPhonemes,');
-    expect(miscSource).toContain('onClick={() => (onCheckPhonemes || onRegenerateWord) && (onCheckPhonemes || onRegenerateWord)(idx)}');
+    // cf1747d6d6 split the handler so it can show an "AI not available" note first; it still prefers onCheckPhonemes.
+    expect(miscSource).toContain('const checkFn = onCheckPhonemes || onRegenerateWord;');
+    expect(miscSource).toContain('checkFn && checkFn(idx);');
     expect(moduleSource).toContain("await handlePackAudioUpdate('replace'");
     expect(moduleSource).toContain('const handleCheckPhonemes = React.useCallback(');
     expect(moduleSource).toContain('onCheckPhonemes: handleCheckPhonemes,');

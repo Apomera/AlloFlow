@@ -15,6 +15,10 @@ const source = readFileSync(process.env.MISC_SOURCE_PATH ? resolve(process.env.M
 const runtimeStart = source.indexOf('function _createProjectLoadOperationManager');
 const runtimeEnd = source.indexOf('const detectClimaxArchetype', runtimeStart);
 if (runtimeStart < 0 || runtimeEnd < 0) throw new Error('Project-load runtime markers missing');
+// The loader calls the file's top-of-file helpers (_miscStudentStorage, unguarded since fec534c0da): the real lines.
+const helpersStart = source.indexOf('const _miscIsBlockedKey = ');
+const helpersEnd = source.indexOf('const _MISC_MIB = ', helpersStart);
+if (helpersStart < 0 || helpersEnd < 0) throw new Error('Project-load helper markers missing');
 const crewPack = readFileSync(resolve(process.cwd(), 'allopacks/current/crew_norms_grade6_8.allopack.json'), 'utf8');
 
 function makeRuntime() {
@@ -23,7 +27,7 @@ function makeRuntime() {
     abort() {}
   }
   return new Function('window', 'FileReader', 'AbortController', 'localStorage', 'CustomEvent',
-    source.slice(runtimeStart, runtimeEnd) + '\nreturn { handleLoadProject };',
+    source.slice(helpersStart, helpersEnd) + source.slice(runtimeStart, runtimeEnd) + '\nreturn { handleLoadProject };',
   )(window, ImmediateFileReader, AbortController, localStorage, CustomEvent);
 }
 
@@ -32,7 +36,8 @@ async function load(contents) {
   const state = {};
   const done = [];
   const deps = {
-    setStudentProjectSettings: vi.fn(), setStickers: vi.fn(), warnLog: vi.fn(),
+    // setStudentNickname: the host always passes it; every load now sets or clears the nickname.
+    setStudentProjectSettings: vi.fn(), setStudentNickname: vi.fn(), setStickers: vi.fn(), warnLog: vi.fn(),
     setHistory: (history) => { state.history = history; },
     hydrateHistory: (history) => history.map((item) => ({ ...item })),
     restoreBuilderDraft: async () => true,

@@ -1044,7 +1044,7 @@
     } else if (Array.isArray(rawHomeLangs)) {
       rawHomeLangs.forEach(function (c) {
         var norm = text(c).trim().toLowerCase().split(/[-_]/)[0].slice(0, 8);
-        if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(norm) && homeLanguages.indexOf(norm) < 0) homeLanguages.push(norm);
+        if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(norm) && homeLanguages.indexOf(norm) < 0) homeLanguages.push(norm);
       });
     }
     var resolvedViewMode = plan
@@ -1072,7 +1072,7 @@
         Object.keys(entry).forEach(function (lc) {
           var code = text(lc).trim().toLowerCase().split(/[-_]/)[0];
           var val = text(entry[lc]).replace(/\s+/g, ' ').trim().slice(0, 120);
-          if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(code) && val) langsOut[code] = val;
+          if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(code) && val) langsOut[code] = val;
         });
         if (Object.keys(langsOut).length) gTmp[tClean] = langsOut;
       });
@@ -1256,7 +1256,7 @@
     var backLangs = (sr && Array.isArray(sr.homeLanguages) ? sr.homeLanguages : null)
       || (lesson.bilingual && Array.isArray(lesson.bilingual.codes) ? lesson.bilingual.codes : []);
     out.homeLanguages = backLangs.map(function (c) { return text(c).trim().toLowerCase().split(/[-_]/)[0]; })
-      .filter(function (c, idx, arr) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c) && arr.indexOf(c) === idx; });
+      .filter(function (c, idx, arr) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c) && arr.indexOf(c) === idx; });
     var rawBackGloss = !isCheck && ((sr && sr.bilingualGlossary && typeof sr.bilingualGlossary === 'object' && !Array.isArray(sr.bilingualGlossary) && sr.bilingualGlossary)
       || (lesson.bilingual && lesson.bilingual.glossary && typeof lesson.bilingual.glossary === 'object' && !Array.isArray(lesson.bilingual.glossary) && lesson.bilingual.glossary)
       || null);
@@ -1271,7 +1271,7 @@
         Object.keys(entry).forEach(function (lc) {
           var code = text(lc).trim().toLowerCase().split(/[-_]/)[0];
           var val = text(entry[lc]).replace(/\s+/g, ' ').trim().slice(0, 120);
-          if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(code) && val) langsOut[code] = val;
+          if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(code) && val) langsOut[code] = val;
         });
         if (Object.keys(langsOut).length) out.bilingualGlossary[tClean] = langsOut;
       });

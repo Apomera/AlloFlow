@@ -77,7 +77,12 @@ describe('lesson plans and directions have distinct labels', () => {
       _alloStudentSafeResources: () => [], callGemini: vi.fn().mockResolvedValue('1. Observe the materials.'),
       setMbDirectionsDraft: update => { draft = update(draft); }, t, addToast: vi.fn(), warnLog: vi.fn(),
     };
-    const derive = new Function('__d', source.slice(from, to) + ';return deriveDirectionsDraft;')(deps);
+    // cf1747d6d6: the draft scopes candidates through _scopePackCandidates; slice it in.
+    const scopeFrom = source.indexOf('const _scopePackCandidates = ');
+    const scopeTo = source.indexOf('const shareFullPackToMailbox =', scopeFrom);
+    expect(scopeFrom).toBeGreaterThan(-1);
+    expect(scopeTo).toBeGreaterThan(scopeFrom);
+    const derive = new Function('__d', source.slice(scopeFrom, scopeTo) + source.slice(from, to) + ';return deriveDirectionsDraft;')(deps);
     await derive();
     expect(draft.title).toBe(title || 'Lesson Directions');
     expect(draft.body).toBe('1. Observe the materials.');

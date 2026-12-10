@@ -6394,7 +6394,7 @@ function SourceInputShellView(props) {
   // through window.__alloOpenPdfProjectFile, the Educator tools Document accessibility card.
   const openPdfProjectFile = (file) => {
     if (!file) return;
-    if (file.size > 64 * 1024 * 1024) { addToast(t('toasts.project_file_too_large') || 'This project file is larger than the 64 MB browser safety limit.', 'error'); return; }
+    if (file.size > 64 * 1024 * 1024) { addToast(headerText('toasts.project_file_too_large_64mb', 'This project file is larger than the 64 MB browser safety limit.'), 'error'); return; }
     const _projectLoadEpoch = ++pdfProjectLoadEpochRef.current;
     let _projectDocumentEpoch = capturePdfDocumentIntakeEpoch();
     const _projectLoadIsCurrent = () => _projectLoadEpoch === pdfProjectLoadEpochRef.current

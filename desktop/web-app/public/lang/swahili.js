@@ -9381,6 +9381,8 @@
     "take_home_player_progress_all": "Swali la {n} kati ya {total} kwa jumla",
     "take_home_player_tools_choices": "Soma chaguo swali linapofunguka",
     "take_home_player_tools_choices_hint": "Kila chaguo la jibu huchezwa au kusomwa kwa sauti kwa zamu. Bonyeza Simamisha au chagua jibu ili kusimamisha.",
+    "take_home_player_tools_fewer": "Maneno machache",
+    "take_home_player_how_to_play": "Jinsi ya kucheza",
     "take_home_player_hear_all": "Sikia yote",
     "take_home_player_hear_all_name": "Sikia chaguo zote, moja baada ya nyingine",
     "take_home_player_hear_all_stop": "Simamisha",
@@ -11768,7 +11770,8 @@
     "mailbox_script_copied_with_key": "Imenakiliwa! Tokeni yako ya faragha ya msimamizi imewekwa kwenye hati na kujazwa mapema hapa chini.",
     "auto_captured_snapshots": "📸 Picha {count} za zana za kufundishia zimechukuliwa kiotomatiki",
     "create_adapted_copy_first": "Unda nakala iliyorekebishwa kwanza ili kubadilisha maneno ya nakala asili.",
-    "citation_safe_retained": "Marekebisho yalibadilisha nukuu ya chanzo, hivyo toleo asili linalolinda nukuu limehifadhiwa."
+    "citation_safe_retained": "Marekebisho yalibadilisha nukuu ya chanzo, hivyo toleo asili linalolinda nukuu limehifadhiwa.",
+    "project_file_too_large_64mb": "Faili hii ya mradi ni kubwa kuliko kikomo cha usalama cha MB 64."
   },
   "large_file": {
     "modal_title": "Leta Large sauti faili",
@@ -12309,7 +12312,7 @@
     "keyboard_reorder": "Tumia Alt pamoja na Mshale wa Juu au Chini kupanga upya.",
     "position": "Nafasi",
     "share_pack_not_ready": "Kushiriki bado kunajiandaa — jaribu tena baada ya muda mfupi.",
-    "visualize_unit_tooltip": "Fungua mada hii katika Mtandao wa Kujifunza: Njia ya Mada",
+    "visualize_unit_tooltip": "Fungua mada hii katika Learning Web: Njia ya Mada",
     "move_all_label": "Hamisha zote {count} kwenda",
     "move_shown_label": "Hamisha {count} zinazoonyeshwa kwenda",
     "move_all_choose": "Chagua mada",
@@ -14656,7 +14659,10 @@
     "worksheet_no_words": "Hakuna maneno ya msamiati yanayopatikana kwa karatasi ya mazoezi.",
     "open_in_glossary": "Onyesha kwenye faharasa",
     "vocab_tier_label": "Kiwango cha msamiati",
-    "example_label": "Mfano"
+    "example_label": "Mfano",
+    "edit_tier_core": "Msamiati wa msingi (wa kila siku)",
+    "label_tier1": "Msingi",
+    "tier_badge_core": "Msamiati wa kila siku"
   },
   "text_tools": {
     "click_to_add": "Bofya kwa ongeza kwa kamusi",
@@ -22949,7 +22955,8 @@
     "share_policy_ai_off": "Nyenzo zilizoandaliwa na mwalimu hufunguliwa kwa wanafunzi huku uundaji wa AI ukiwa umezimwa.",
     "share_policy_byok": "Nyenzo zilizoandaliwa na mwalimu hufunguliwa pamoja na AI binafsi ya hiari. Wanafunzi hutoa na kujaribu mtoa huduma wao wenyewe.",
     "shared_links": "Kura, usajili na viungo vilivyoshirikiwa",
-    "document_builder_subtitle": "Hariri, pamba na hakiki miundo yote"
+    "document_builder_subtitle": "Hariri, pamba na hakiki miundo yote",
+    "share_with_students": "Shiriki na wanafunzi"
   },
   "export": {
     "district_resource": "AlloFlow District rasilimali",
@@ -29294,7 +29301,7 @@
         "tip": "Tumia AlloHaven kwa vipindi vifupi vya umakini wakati wa kazi ya kujitegemea. Wanafunzi huona maendeleo yao wenyewe bila kujilinganisha na wanafunzi wenzao."
       },
       "learning_web": {
-        "title": "Mtandao wa Kujifunza",
+        "title": "Learning Web",
         "desc": "Ramani inayofikika ya viwango, dhana, masomo na ushahidi. Chunguza miunganisho, au panga masomo kuwa njia ya mada.",
         "inputs_1": "Mada, kiwango au somo",
         "inputs_2": "Kwa walimu: masomo ya kupanga kwa mpangilio",
@@ -33362,8 +33369,8 @@
     "professional_dev_title": "Maendeleo ya Kitaaluma",
     "research_suite_desc": "Endesha utafiti uliotajwa: ufuatiliaji wa IRB, asili ya ridhaa, vipimo vya Likert, kumbukumbu za uaminifu wa utekelezaji, na uhamishaji wa kifurushi cha utafiti.",
     "research_suite_title": "Zana za Utafiti",
-    "throughline_desc": "Panga masomo katika mfuatano unaofundishika, kisha ukague viwango na ushahidi uliounganishwa katika Mtandao wa Kujifunza wa pamoja.",
-    "throughline_title": "Mtandao wa Kujifunza: Njia ya Mada",
+    "throughline_desc": "Panga masomo katika mfuatano unaofundishika, kisha ukague viwango na ushahidi uliounganishwa katika Learning Web wa pamoja.",
+    "throughline_title": "Learning Web: Njia ya Mada",
     "video_studio_desc": "Rekodi, kata, weka manukuu, na uhamishe video fupi, ukiwa na zana za maagizo kwa NotebookLM na zana nyingine za video za AI.",
     "video_studio_title": "Studio ya Video",
     "whiteboard_desc": "Chora mawazo, jenga michoro, na upange fikra kwa vipanga-maoni vya picha na uhamishaji wa picha kwa bofya moja.",
@@ -33418,7 +33425,7 @@
       "edited": "· imehaririwa",
       "help_me_build_a_lesson": ": Nisaidie kuunda somo",
       "leadership_hub": ": Kituo cha Uongozi",
-      "learning_web_unit_path": ": Mtandao wa Kujifunza: Njia ya Mada",
+      "learning_web_unit_path": ": Learning Web: Njia ya Mada",
       "lumen": ": Lumen",
       "page_designer": ": Mbuni wa Ukurasa",
       "pdf_accessibility": ": Ufikivu wa PDF",
@@ -34191,7 +34198,7 @@
     "poettree_title": "PoetTree",
     "poettree_desc": "Andika mashairi kwa misaada ya miundo, uchambuzi wa vina na mizani, na maoni ya AI",
     "throughline_desc": "Panga masomo kama njia ya kipengele, kisha chunguza viwango na ushahidi vilivyounganishwa katika Wavu wa Kujifunza wa pamoja",
-    "throughline_title": "Mtandao wa Kujifunza: Njia ya Mada",
+    "throughline_title": "Learning Web: Njia ya Mada",
     "open_groove_desc": "Tengeneza midundo, buni sauti za muziki, na unganisha ruwaza na utunzi halisi na nukuu za muziki.",
     "open_groove_title": "Studio ya Open Groove",
     "reading_library_desc": "Vinjari vitabu vya picha, vitabu virefu, vitabu vya kiada na vyanzo vya msingi",
@@ -34213,7 +34220,7 @@
     "allohaven_desc": "Chumba tulivu unachojenga kwa kuzingatia na kutafakari. Pomodoro + shajara + mapambo ya AI. Hakuna bao za ushindani, hakuna hatia ya kupoteza mfululizo.",
     "allohaven_title": "AlloHaven",
     "learning_web_explorer_desc": "Chunguza viwango, dhana, masomo, ushahidi, na miunganisho ya maneno katika ramani moja inayofikika.",
-    "learning_web_explorer_title": "Mtandao wa Kujifunza: Chunguza",
+    "learning_web_explorer_title": "Learning Web: Chunguza",
     "lingua_desc": "Jenga msamiati, fanya mazoezi ya kuzungumza, na jaribu mazungumzo halisi",
     "lingua_title": "Lingua Practice",
     "lumen_desc": "Uliza maswali, kagua vifungu halisi vinavyounga mkono, na hifadhi madokezo yenye msingi wa vyanzo.",
@@ -34224,7 +34231,7 @@
     "text_inquiry_popup_blocked": "Dirisha la Studio ya Uchunguzi wa Matini lilizuiwa. Ruhusu madirisha ibukizi kwa tovuti hii, kisha jaribu tena.",
     "text_inquiry_title": "Studio ya Uchunguzi wa Matini",
     "ui": {
-      "learning_web_explore": ": Mtandao wa Kujifunza: Chunguza",
+      "learning_web_explore": ": Learning Web: Chunguza",
       "lingua_practice": ": Lingua Practice",
       "litlab": ": LitLab",
       "lumen_study": ": Lumen Study",
@@ -36972,8 +36979,8 @@
     "open_live_session_center": "Fungua Kituo cha Kipindi cha Moja kwa Moja",
     "open_live_session_center_done": "Kituo cha Kipindi cha Moja kwa Moja kimefunguliwa.",
     "open_live_session_center_hint": "Kura, makundi, Pictionary, na vidhibiti vya kipindi",
-    "open_mind_map": "Fungua Mtandao wa Kujifunza: Njia ya Mada",
-    "open_mind_map_done": "Mtandao wa Kujifunza: Njia ya Mada umefunguliwa.",
+    "open_mind_map": "Fungua Learning Web: Njia ya Mada",
+    "open_mind_map_done": "Learning Web: Njia ya Mada umefunguliwa.",
     "open_mind_map_hint": "Panga ramani ya masomo na ugundue viwango vinavyohusiana, ushahidi, na miunganisho ya mada",
     "open_pictionary_host": "Anza Pictionary ya Dhana",
     "open_pictionary_host_done": "Pictionary ya Dhana imefunguliwa. Chagua dhana na uanze raundi kutoka hapo.",
@@ -37382,8 +37389,8 @@
       "here_cinematic_studio": "Hapa — Cinematic Studio",
       "here_educator_hub": "Hapa — Kituo cha Walimu",
       "here_learning_hub": "Hapa — Kituo cha Kujifunzia",
-      "here_learning_web_explore": "Hapa — Mtandao wa Kujifunza: Chunguza",
-      "here_learning_web_unit_path": "Hapa — Mtandao wa Kujifunza: Njia ya Mada",
+      "here_learning_web_explore": "Hapa — Learning Web: Chunguza",
+      "here_learning_web_unit_path": "Hapa — Learning Web: Njia ya Mada",
       "here_lingua_practice": "Hapa — Lingua Practice",
       "here_lit_lab": "Hapa — Lit Lab",
       "here_live_session": "Hapa — Kipindi cha moja kwa moja",
@@ -46430,7 +46437,7 @@
     "alignment_graph": "Grafu ya viwango",
     "alignment_graph_3d": "Grafu ya viwango na ushahidi katika 3D",
     "alignment_graph_3d_controls": "Buruta ili kuzungusha · sogeza gurudumu ili kukuza · chagua nodi kuona maelezo. Mpangilio uleule wa usomaji unapatikana bila WebGL.",
-    "alignment_graph_3d_title": "Chunguza viwango, ushahidi, na matokeo yaliyohifadhiwa kama Mtandao wa Kujifunza wa anga",
+    "alignment_graph_3d_title": "Chunguza viwango, ushahidi, na matokeo yaliyohifadhiwa kama Learning Web wa anga",
     "alignment_graph_intro": "Muktadha wa kusoma tu kutoka kwenye grafu ya ukaguzi iliyohamishwa. Ni uhusiano uliohifadhiwa waziwazi pekee unaoonyeshwa; vichujio havitengenezi madai ya upatanisho.",
     "alignment_graph_invalid": "Grafu ya viwango na ushahidi haipatikani.",
     "alignment_graph_panel": "Grafu ya maarifa ya viwango",
@@ -46574,7 +46581,7 @@
     "lanes": "Njia",
     "lanes_arranged": "Imepangwa kwenye mikondo",
     "lanes_title": "Kusanya masomo katika mikondo / awamu",
-    "learning_web_alignment_title": "Mtandao wa Kujifunza — viwango na ushahidi",
+    "learning_web_alignment_title": "Learning Web — viwango na ushahidi",
     "lesson_label": "Somo",
     "lesson_missing": "Somo hili halimo kwenye faili ya kitengo.",
     "lesson_missing_short": "Somo halipo",
@@ -51038,7 +51045,7 @@
       "implication": "Ukaguzi wa athari",
       "pilot": "Majaribio madogo ya awali",
       "pre-mortem": "Tathmini ya awali ya kushindwa: fikiria kwa nini ilishindwa",
-      "prototype": "Ukaguzi wa mfano wa awali au kielelezo",
+      "prototype_build": "Ukaguzi wa mfano wa awali au kielelezo",
       "source-audit": "Ukaguzi wa vyanzo na ushahidi",
       "stakeholder-check": "Ukaguzi wa athari kwa wadau",
       "stakeholder-response": "Ukaguzi wa mwitikio wa wadau",
@@ -52559,7 +52566,10 @@
     "memory_aid": "Studio ya Visaidizi vya Kumbukumbu",
     "note_taking": "Kiolezo cha Kuandika Maelezo",
     "outline": "Kipangaji cha Kuona",
-    "words_help_memory_aid": "Tumia lugha moja kwa kila orodha, hadi istilahi 40. AI hutengeneza vidokezo vya kumbukumbu kwa istilahi zako halisi. Vikague kabla ya kushiriki."
+    "words_help_memory_aid": "Tumia lugha moja kwa kila orodha, hadi istilahi 40. AI hutengeneza vidokezo vya kumbukumbu kwa istilahi zako halisi. Vikague kabla ya kushiriki.",
+    "blank_note_template_label": "Kiolezo",
+    "blank_outline_layout_label": "Mpangilio wa kipanga",
+    "blank_frame_type_label": "Muundo wa usaidizi"
   },
   "studio": {
     "recovery_close_failed": "Mabadiliko yako ya hivi karibuni hayakuweza kuhifadhiwa kwenye kifaa hiki. Pakua nakala ya mradi kabla ya kuondoka.",
@@ -54546,27 +54556,27 @@
     "all_node_types": "Aina zote za nodi",
     "all_relationships": "Mahusiano yote",
     "callback": {
-      "close_failed": "Kichunguzi cha Mtandao wa Kujifunza hakikuweza kufungwa.",
+      "close_failed": "Kichunguzi cha Learning Web hakikuweza kufungwa.",
       "open_failed": "Nyenzo haikuweza kufunguliwa.",
       "selection_failed": "Uchaguzi haukuweza kushirikiwa."
     },
-    "close": "Funga Kichunguzi cha Mtandao wa Kujifunza",
+    "close": "Funga Kichunguzi cha Learning Web",
     "counts": "Nodi {nodes} kati ya {totalNodes}; mahusiano {edges} kati ya {totalEdges}.",
     "current_resource": "Nyenzo ya sasa",
     "description": "Chunguza jinsi viwango, dhana, uzoefu wa kujifunza, ushahidi, na matokeo vinavyoungana. Mchoro na mionekano inayofikika vinaelezea grafu ile ile ya kusoma pekee.",
     "diagram": {
       "description": "Nodi {nodes} na mahusiano {edges} yaliyoainishwa. Tumia muhtasari na jedwali la mahusiano baada ya mchoro ili kuchagua vipengee na kukagua ushahidi wake.",
       "sampled": "Mchoro unaonyesha mahusiano {shown} kati ya {total} kwa urahisi wa kusoma. Jedwali la mahusiano hapa chini lina seti kamili inayoonyeshwa.",
-      "title": "Mchoro wa mahusiano ya Mtandao wa Kujifunza"
+      "title": "Mchoro wa mahusiano ya Learning Web"
     },
-    "diagram_scroll": "Mchoro wa Mtandao wa Kujifunza",
+    "diagram_scroll": "Mchoro wa Learning Web",
     "empty": {
-      "default": "Hakuna miunganisho ya Mtandao wa Kujifunza inayopatikana bado.",
-      "filtered": "Hakuna vipengee vya Mtandao wa Kujifunza vinavyolingana na vichujio hivi."
+      "default": "Hakuna miunganisho ya Learning Web inayopatikana bado.",
+      "filtered": "Hakuna vipengee vya Learning Web vinavyolingana na vichujio hivi."
     },
     "evidence": "Ushahidi: ",
     "explanation": "Maelezo: ",
-    "filters": "Vichujio vya Mtandao wa Kujifunza",
+    "filters": "Vichujio vya Learning Web",
     "focus_connections": "Lenga miunganisho",
     "focus_status": "Mchoro umelenga {label}: nodi {nodes} na mahusiano {edges}. Muhtasari kamili na jedwali vinabaki hapa chini.",
     "graph_source": "Chanzo cha grafu",
@@ -54603,7 +54613,7 @@
       "source": "Chanzo cha ushahidi",
       "to": "Kwenda"
     },
-    "title": "Kichunguzi cha Mtandao wa Kujifunza",
+    "title": "Kichunguzi cha Learning Web",
     "warning": {
       "bounded": "Mwonekano wa grafu uliwekewa mipaka ili kuendana na uwezo wa utendaji.",
       "invalid": "Muundo wa grafu ya dhana si halali (si grafu ya acg/v1)."
@@ -55932,8 +55942,8 @@
       "join_a_class_session": "jiunge na kipindi cha darasa",
       "leadership_hub_is_open_with_administrative": "Kituo cha Uongozi kimefunguliwa pamoja na zana za kupanga kiutawala, uelekezi, na programu.",
       "learning_hub_is_open_browse_learner": "Kituo cha Kujifunzia kimefunguliwa. Vinjari zana na nyenzo za wanafunzi.",
-      "learning_web_explore_is_open_for": "Mtandao wa Kujifunza: Chunguza umefunguliwa kwa viwango, dhana, masomo, ushahidi, na miunganisho ya maneno.",
-      "learning_web_unit_path_is_open": "Mtandao wa Kujifunza: Njia ya Mada imefunguliwa kwa masomo yaliyounganishwa, viwango, na ushahidi.",
+      "learning_web_explore_is_open_for": "Learning Web: Chunguza umefunguliwa kwa viwango, dhana, masomo, ushahidi, na miunganisho ya maneno.",
+      "learning_web_unit_path_is_open": "Learning Web: Njia ya Mada imefunguliwa kwa masomo yaliyounganishwa, viwango, na ushahidi.",
       "lesson_revision_is_unavailable": "Marekebisho ya somo hayapatikani.",
       "lesson_revision_is_unavailable_reload_the": "Marekebisho ya somo hayapatikani. Pakia programu upya.",
       "lingua_practice_is_open_for_language": "Lingua Practice imefunguliwa kwa kujifunza na kufanya mazoezi ya lugha.",

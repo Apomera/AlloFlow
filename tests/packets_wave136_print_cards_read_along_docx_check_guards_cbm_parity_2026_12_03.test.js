@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -394,7 +395,7 @@ describe('Wave 136: Read-Along Print-Cards Parity, Check/CBM Copy Parity & 12-Bu
     }
 
     // 12/12 SHA-256 desktop mirror verification for Wave 136 deliverables
-    const MIRRORS = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const MIRRORS = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const f of ['packets-print-cards.js', 'packets-check.js', 'packets-literacy-cbm.js', 'packets_docx.js']) {
       const rootHash = sha256(f);
       for (const dir of MIRRORS) {

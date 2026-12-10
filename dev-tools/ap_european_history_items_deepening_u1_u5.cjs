@@ -853,18 +853,18 @@ const APEURO_ITEMS_DEEPENING_U1_U5 = [
   },
   {
     unit: 5, topicId: '5.3', practiceId: 'HTS5', difficulty: 'moderate', cognitiveProcess: 'analyze',
-    prompt: 'What decisive geopolitical outcome of the Seven Years War (Treaty of Paris, 1763) confirmed Britain global commercial ascendancy—yet created new fiscal burdens for both Britain and France?',
-    answer: 'Britain expelled French rule from Canada and India while both crowns faced massive war debts',
+    prompt: 'What decisive geopolitical outcome of the Seven Years’ War (Treaty of Paris, 1763) confirmed Britain’s global commercial ascendancy—yet created new fiscal burdens for both Britain and France?',
+    answer: 'Britain won Canada and curbed French power in India while both crowns faced massive war debts',
     distractors: [
       'France annexed British Bengal and Canada while eliminating all Bourbon sovereign debt permanently',
       'Spain acquired all of British North America and closed the Atlantic to English shipping',
       'Prussia conquered London and dissolved the Bank of England to pay Austrian reparations',
     ],
-    rationale: 'Britain superior naval power and Bank of England credit won decisive colonial dominance in North America and India in 1763, but servicing enormous war debts triggered colonial tax clashes for Britain and deepened France insolvency.',
+    rationale: 'Britain’s superior naval power and Bank of England credit won decisive colonial dominance in North America and India in 1763, but servicing enormous war debts triggered colonial tax clashes for Britain and deepened France’s insolvency.',
     wrongReasons: [
-      'France lost Canada and its Indian foothold to Britain while accumulating severe royal fiscal deficits.',
+      'France lost Canada to Britain and saw its power in India curbed while accumulating severe royal fiscal deficits.',
       'Spain ceded Florida to Britain (receiving Louisiana from France) rather than seizing British North America.',
-      'Prussia was Britain continental ally in the Seven Years War and fought solely to retain Silesia.',
+      'Prussia was Britain’s continental ally in the Seven Years’ War and fought to retain Silesia.',
     ],
   },
   {

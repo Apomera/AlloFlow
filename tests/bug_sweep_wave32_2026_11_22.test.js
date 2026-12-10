@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 
@@ -30,12 +31,12 @@ const WAVE32_DELIVERABLES = [
   'stem_lab/stem_tool_companionplanting.js',
 ];
 
-const MIRROR_ROOTS = [
+const MIRROR_ROOTS = presentCopies([
   '',
   'desktop/web-app/public',
   'desktop/app-build',
   'desktop/web-app/build',
-];
+]);
 
 const SRI_HOSTS = [
   'AlloFlowANTI.txt',
@@ -241,7 +242,12 @@ describe('Wave 32 Bug Sweep (2026-11-22) - 18 flagship modules + 100% STEM Lab c
       expect(src).toContain('<UNTRUSTED_GARDEN_STATE>');
       expect(src).toContain('Promise.resolve(callGemini(prompt, false))');
       expect(src).toContain('mcvEl._microObs');
-      expect(src).toContain('/^[\\t\\r]|^[\\s]*[=+@-]/');
+      // 674ad195a5 widened the spreadsheet-formula guard (adds | and more leading whitespace).
+      const guard = src.match(/typeof value === 'string' && \/(\^\(\?:\[.*?\]\))\/\.test\(text\)\) text = "'" \+ text/);
+      expect(guard, 'trial CSV must neutralise spreadsheet formulas').toBeTruthy();
+      const guardRe = new RegExp(guard[1]);
+      for (const cell of ['=1+1', '+1', '-1', '@SUM(A1)', '|cmd', '  =1', '\t=1', '\rx', '\nx']) expect(guardRe.test(cell), JSON.stringify(cell)).toBe(true);
+      for (const cell of ['Tomato', 'Day 3', 'a=b']) expect(guardRe.test(cell), cell).toBe(false);
     });
   });
 });

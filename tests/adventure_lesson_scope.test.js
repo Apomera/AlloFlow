@@ -135,7 +135,8 @@ describe('the host only offers a save that belongs to this lesson', () => {
     const passes = anti.match(/hasSavedAdventure[:=]\s*\{?hasSavedAdventureForLesson/g) || [];
     // GeneratorActions now forwards the sidebar flag from its extracted module.
     const sidebar = readFileSync('view_sidebar_panels_source.jsx', 'utf8');
-    expect(passes.length).toBe(2);
+    // 674ad195a5 added the Lesson Map generator surface, which forwards the same scoped flag.
+    expect(passes.length).toBe(3);
     expect(sidebar.match(/hasSavedAdventure:\s*hasSavedAdventureForLesson/g)).toHaveLength(1);
     expect(anti).toContain('hasSavedAdventureForLesson, hasSourceOrAnalysis');
     // and nothing still forwards the raw flag

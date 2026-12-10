@@ -2,7 +2,10 @@
                 Choose figures for the topic "the American Revolution". No source text is provided: pick real, well-documented people or clearly labeled archetypes, and keep every fact accurate.
                 Source Text:
                 "Topic only: the American Revolution",
-                Task: Identify 3 specific historical figures, experts, or fictional archetypes (e.g., 'A Union Soldier', 'Marie Curie', 'A Red Blood Cell') relevant to this content that a 5th Grade student could interview to learn more.
+                Task: Identify 6 specific historical figures, experts, or fictional archetypes (e.g., 'A Union Soldier', 'Marie Curie', 'A Red Blood Cell') relevant to this content that a 5th Grade student could interview to learn more.
+                
+                
+                
                 
                 
                 Return ONLY a JSON array of objects with this exact structure:

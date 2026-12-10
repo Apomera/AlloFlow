@@ -169,6 +169,8 @@ describe('2. Word Sounds worksheet differentiation presets (Scaffolded & Indepen
       activities: ['mapping', 'counting', 'spelling_bee'],
       pictures: false,
       syllables: false,
+      // Listening activities hide the printed word by default since d33626fc49; show it so the syllable-marker check has a word.
+      showListeningWords: true,
       symbols: SYMBOLS,
       matcher,
       syllablesTable: mockSyl,
@@ -310,7 +312,8 @@ describe('3. Packets Vocabulary Practice Worksheets (buildVocabWorksheetHtml + p
     const printWsBtn = d.getElementById('print-worksheet');
     expect(printWsBtn).not.toBeNull();
     expect(printWsBtn.closest('#paper .paper-row')).not.toBeNull();
-    expect(printCardsBtn.nextElementSibling).toBe(printWsBtn);
+    // 87e4562163 moved the worksheet button in front of the word-cards button; they stay side by side.
+    expect(printWsBtn.nextElementSibling).toBe(printCardsBtn);
     expect(printWsBtn.hidden).toBe(true);
     expect(printWsBtn.textContent.trim()).toBe('Print vocabulary worksheet');
 

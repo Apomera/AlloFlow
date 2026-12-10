@@ -9,6 +9,7 @@ import { createHash, webcrypto } from 'node:crypto';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -255,7 +256,7 @@ describe('Wave 134: Sealed QR Probe/Flags Parity, Compile .docx Single-Render & 
   });
 
   it('verifies 36/36 SHA-256 mirror checks across all 3 desktop targets for every Wave 130-134 deliverable', () => {
-    const targets = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const targets = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     const deliverables = [
       'packets-present-export.js',
       'packet_playlist_builder.js',

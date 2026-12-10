@@ -11626,7 +11626,6 @@
       "ships_sunk": "ڈوبے جہاز",
       "naval_coordinates_work_the_same_way_as": "بحری کوآرڈینیٹ ریاضی کے کوآرڈینیٹ کی طرح کام کرتے ہیں۔ حرف + نمبر = گرڈ پر ایک نقطہ۔",
       "portland_me": "پورٹلینڈ، ME",
-      "aaron_is_here": "آرون یہاں ہے!",
       "new_york_ny": "نیویارک، NY",
       "london_uk": "لندن، برطانیہ",
       "cairo_egypt": "قاہرہ، مصر",

@@ -8,7 +8,7 @@ module.exports = {
     answer: 'Presume competence, support an accessible response mode, and separate spoken output from content mastery.',
   },
   'se5692-b1-020': {
-    answer: 'Address preferred mode, direct interaction opportunities, acoustics, assistive technology, and speaker visibility.',
+    answer: 'Address preferred mode, direct interaction opportunities, interpreting, assistive technology, and speaker visibility.',
   },
   'se5692-b1-021': {
     answer: 'Collaborate with the child and specialists to arrange a safe, accessible workspace and active lab participation.',
@@ -125,13 +125,16 @@ module.exports = {
     answer: 'The projected rate of improvement linking initial scores to the target benchmark.',
   },
   'se5692-b2-079': {
-    answer: 'Explicitly teach the specific decision or comprehension step shown by item review and monitor it.',
+    answer: 'Explicitly teach the specific reference-tracking comprehension step shown by item review and monitor it.',
   },
   'se5692-b2-080': {
     answer: 'Implementation fidelity likely explains part of the gap and must be checked before rejecting the protocol.',
   },
   'se5692-b2-083': {
     answer: 'Provide clear direction, training, boundaries, observation, and feedback while retaining instructional oversight.',
+    distractorReplacements: {
+      'Withhold relevant communication goals and prompt hierarchies from the paraprofessional to protect young child privacy.': 'Withhold relevant communication goals and prompt hierarchies from the paraprofessional to protect the young child’s privacy.',
+    },
   },
   'se5692-b2-089': {
     answer: 'Section 504 bars disability discrimination and can mandate accommodations and aids for fair participation.',

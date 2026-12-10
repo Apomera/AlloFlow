@@ -90,6 +90,9 @@ if (!stems.length) {
 }
 
 let totalUpdated = 0;
+// --check fails when an override would change a shipped item: a stale entry reverts later fixes on the
+// next write run (58 entries did, 2026-12-09, including test-pinned items).
+const driftStems = [];
 for (const stem of stems) {
   const packFile = stem + '_pack.json';
   const packPath = path.join(sourceDir, packFile);
@@ -154,6 +157,7 @@ for (const stem of stems) {
 
   const remainingLeakage = nextSource.filter((item) => warningCodes(item).includes('key-stem-lexical-leakage')).length;
   console.log(stem.padEnd(48), String(overrideIds.size).padStart(3) + ' overrides', String(changedCount).padStart(3) + ' changed', 'remaining src0-199 leakage: ' + remainingLeakage);
+  if (checkOnly && changedCount > 0) driftStems.push(stem + ' (' + changedCount + ')');
 
   const priorDescription = String(pack.description || '')
     .replace(/^Contains 200 original source questions, \d+ assistant-authored independent practice questions, and \d+ source-derived guided-review activities\. The assistant audit found \d+ distinct independent content kernels\.\s*/i, '')
@@ -289,4 +293,9 @@ for (const stem of stems) {
   }
 }
 
+if (driftStems.length) {
+  console.error('Check FAILED: overrides would change shipped items in ' + driftStems.join(', ')
+    + '. Either the override is stale (update it to the pack text) or the pack needs a write run. Nothing written.');
+  process.exit(1);
+}
 console.log(checkOnly ? 'Check passed; nothing written.' : 'Applied ' + totalUpdated + ' source leakage override change(s).');

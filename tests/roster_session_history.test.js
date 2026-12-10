@@ -209,7 +209,8 @@ describe('privacy-safe roster session summaries', () => {
     expect(teacher).toContain('sessionHistory: Array.isArray(data.sessionHistory) ? data.sessionHistory.slice(-30) : []');
     expect(teacher).toContain('alloTeacherSanitizeRosterSessionHistory');
     expect(teacher).toContain('delete participants[name]');
-    expect(teacher).toContain('Saved session history ({rosterKey.sessionHistory.length})');
+    // 0a7ad5f051 wrapped this heading in _alloW2DT for translation.
+    expect(teacher).toContain('{_alloW2DT("teacher.ui.saved_session_history", "Saved session history (")}{rosterKey.sessionHistory.length})');
     expect(teacher).toContain('session.insightBrief.activityCount');
     expect(teacher).toContain('session.insightBrief.nextMoves');
   });

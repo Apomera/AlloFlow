@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -45,7 +46,15 @@ describe('Phase 30 — Voice, Escape Room, Throughline, Generation Helpers, Cata
     expect(src).toContain('function _mmUnsafeKey(');
     expect(src).toContain('function _mmSafeJsonParse(');
     expect(src).toContain('function _mmFenceUntrusted(');
-    expect(src).toContain('window.__alloAiSecretsLocked === true || window.__alloQrStudentMode === true');
+    // The AI gate, run for real: any one of these switches turns it off.
+    const gateStart = src.indexOf('function _mmAiUsable(fn) {');
+    const gateSrc = src.slice(gateStart, src.indexOf('function _mmUnsafeKey(', gateStart));
+    const gate = (win) => new Function('window', gateSrc + '\nreturn _mmAiUsable;')(win)(() => {});
+    expect(gate({})).toBe(true);
+    for (const flag of ['__alloAiSecretsLocked', '__alloQrStudentMode', '__alloOfflineOnly', '__alloStudentAiDisabled', '_alloQrBlocked', 'hideStudentAiFeatures']) {
+      expect(gate({ [flag]: true }), flag).toBe(false);
+    }
+    expect(gate({ __alloAiUsable: () => false })).toBe(false);
     expect(src).toContain('if (!_mmAiUsable(callGemini)) return null;');
     expect(src).toContain('if (_mmAiUsable(callGemini))');
     expect(src).toContain('if (depth > 24) return undefined;');
@@ -155,11 +164,11 @@ describe('Phase 30 — Voice, Escape Room, Throughline, Generation Helpers, Cata
       'concept_pictionary_module.js',
       'view_gemini_bridge_module.js',
     ];
-    const mirrorDirs = [
+    const mirrorDirs = presentCopies([
       'desktop/web-app/public',
       'desktop/web-app/build',
       'desktop/app-build',
-    ];
+    ]);
     const hosts = [
       'AlloFlowANTI.txt',
       'desktop/web-app/src/AlloFlowANTI.txt',

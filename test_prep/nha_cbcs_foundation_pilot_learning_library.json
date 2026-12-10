@@ -4803,152 +4803,607 @@
     {
       "term": "Charge Description Master (CDM)",
       "definition": "Comprehensive hospital pricing and coding master file mapping every billable clinical service, supply, and revenue code to CPT/HCPCS identifiers and standard chargemaster rates.",
-      "unitId": "cbcs-d1-revenue-cycle-compliance"
+      "unitId": "cbcs-d1-revenue-cycle-compliance",
+      "id": "nha-cbcs-foundation-pilot-term-d741c6aceccdcb98",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "charge description master (cdm)",
+          "charge description master",
+          "cdm"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cbcs-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cbcs-ch-01",
+            "chapterTitle": "Chapter 1: Revenue Cycle & Regulatory Compliance",
+            "sectionId": "cbcs-ch-01-sec-01",
+            "sectionHeading": "End-to-End Revenue Cycle Phases — Pre-Authorization, Charge Capture, Scrubbing, Remittance & Reconciliation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Claim Scrubbing",
       "definition": "Automated pre-submission software verification checking claims for missing demographics, invalid NPIs, coding/modifier edits, and payer medical-necessity rules prior to clearinghouse transmission.",
-      "unitId": "cbcs-d1-revenue-cycle-compliance"
+      "unitId": "cbcs-d1-revenue-cycle-compliance",
+      "id": "nha-cbcs-foundation-pilot-term-a8d6bb051161f874"
     },
     {
       "term": "Treatment, Payment & Operations (TPO)",
       "definition": "Three core HIPAA Privacy Rule purposes allowing Covered Entities to use and disclose Protected Health Information without obtaining separate written patient authorization.",
-      "unitId": "cbcs-d1-revenue-cycle-compliance"
+      "unitId": "cbcs-d1-revenue-cycle-compliance",
+      "id": "nha-cbcs-foundation-pilot-term-188e8329166bda1f",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "treatment, payment & operations (tpo)",
+          "treatment, payment & operations",
+          "tpo"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cbcs-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cbcs-ch-01",
+            "chapterTitle": "Chapter 1: Revenue Cycle & Regulatory Compliance",
+            "sectionId": "cbcs-ch-01-sec-02",
+            "sectionHeading": "HIPAA Privacy/Security/HITECH Breach Notification & Minimum Necessary Standard",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Minimum Necessary Standard",
       "definition": "HIPAA Privacy Rule requirement limiting PHI access, use, and disclosure to the smallest amount needed for payment or operational tasks, while explicitly exempting clinical treatment disclosures.",
-      "unitId": "cbcs-d1-revenue-cycle-compliance"
+      "unitId": "cbcs-d1-revenue-cycle-compliance",
+      "id": "nha-cbcs-foundation-pilot-term-6545b9033713df98",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "minimum necessary standard"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cbcs-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cbcs-ch-01",
+            "chapterTitle": "Chapter 1: Revenue Cycle & Regulatory Compliance",
+            "sectionId": "cbcs-ch-01-sec-02",
+            "sectionHeading": "HIPAA Privacy/Security/HITECH Breach Notification & Minimum Necessary Standard",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Business Associate Agreement (BAA)",
       "definition": "Legally required HIPAA/HITECH contract binding external vendors handling PHI (such as billing services or clearinghouses) to safeguard data and report breaches promptly.",
-      "unitId": "cbcs-d1-revenue-cycle-compliance"
+      "unitId": "cbcs-d1-revenue-cycle-compliance",
+      "id": "nha-cbcs-foundation-pilot-term-e8a63cb500cf8f80",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "business associate agreement (baa)",
+          "business associate agreement",
+          "baa"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cbcs-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cbcs-ch-01",
+            "chapterTitle": "Chapter 1: Revenue Cycle & Regulatory Compliance",
+            "sectionId": "cbcs-ch-01-sec-02",
+            "sectionHeading": "HIPAA Privacy/Security/HITECH Breach Notification & Minimum Necessary Standard",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "False Claims Act (FCA)",
       "definition": "Federal civil statute penalizing anyone who knowingly or recklessly submits false claims to government health programs with treble (3x) damages, per-claim fines, and qui tam whistleblower protections.",
-      "unitId": "cbcs-d1-revenue-cycle-compliance"
+      "unitId": "cbcs-d1-revenue-cycle-compliance",
+      "id": "nha-cbcs-foundation-pilot-term-715d897ac798104d",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "false claims act (fca)",
+          "false claims act",
+          "fca"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cbcs-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cbcs-ch-01",
+            "chapterTitle": "Chapter 1: Revenue Cycle & Regulatory Compliance",
+            "sectionId": "cbcs-ch-01-sec-03",
+            "sectionHeading": "Fraud & Abuse Laws — False Claims Act, Anti-Kickback Statute, Stark Law, Upcoding/Unbundling & OIG Compliance",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Physician Self-Referral Law (Stark Law)",
       "definition": "Strict-liability civil statute prohibiting physicians from referring Medicare/Medicaid patients for Designated Health Services to entities with which they or immediate family hold financial ties unless exempt.",
-      "unitId": "cbcs-d1-revenue-cycle-compliance"
+      "unitId": "cbcs-d1-revenue-cycle-compliance",
+      "id": "nha-cbcs-foundation-pilot-term-8607baef2cdc37ec",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "physician self-referral law (stark law)",
+          "physician self-referral law",
+          "stark law"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cbcs-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cbcs-ch-01",
+            "chapterTitle": "Chapter 1: Revenue Cycle & Regulatory Compliance",
+            "sectionId": "cbcs-ch-01-sec-03",
+            "sectionHeading": "Fraud & Abuse Laws — False Claims Act, Anti-Kickback Statute, Stark Law, Upcoding/Unbundling & OIG Compliance",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Advance Beneficiary Notice (ABN / CMS-R-131)",
       "definition": "Written notice delivered BEFORE service informing an Original Medicare beneficiary why Medicare may deny an ordinarily covered Part B service and outlining payment options (Options 1–3).",
-      "unitId": "cbcs-d1-revenue-cycle-compliance"
+      "unitId": "cbcs-d1-revenue-cycle-compliance",
+      "id": "nha-cbcs-foundation-pilot-term-9f4ddb25cdf735a7"
     },
     {
       "term": "Good Faith Estimate (GFE)",
       "definition": "Written No Surprises Act itemized cost estimate furnished to uninsured or self-pay patients prior to scheduled care; final bills exceeding the GFE by $400 or more trigger federal dispute resolution.",
-      "unitId": "cbcs-d1-revenue-cycle-compliance"
+      "unitId": "cbcs-d1-revenue-cycle-compliance",
+      "id": "nha-cbcs-foundation-pilot-term-f2500f65971bc349",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "good faith estimate (gfe)",
+          "good faith estimate",
+          "gfe"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cbcs-ch-01"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cbcs-ch-01",
+            "chapterTitle": "Chapter 1: Revenue Cycle & Regulatory Compliance",
+            "sectionId": "cbcs-ch-01-sec-04",
+            "sectionHeading": "Advance Beneficiary Notice of Noncoverage (ABN/CMS-R-131) & No Surprises Act Good Faith Estimates",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "NCCI PTP & MUE Edits",
       "definition": "CMS automated correct-coding edits pairing comprehensive Column 1 and bundled Column 2 procedures (with CCMI 0/1/9) alongside Medically Unlikely Edits capping maximum daily units per beneficiary.",
-      "unitId": "cbcs-d1-revenue-cycle-compliance"
+      "unitId": "cbcs-d1-revenue-cycle-compliance",
+      "id": "nha-cbcs-foundation-pilot-term-444497e3fad1d814"
     },
     {
       "term": "Exclusive Provider Organization (EPO)",
       "definition": "Commercial managed care plan covering strictly in-network care (except emergencies) with zero routine out-of-network benefits, yet requiring no PCP gatekeeper referral for specialists.",
-      "unitId": "cbcs-d2-eligibility-payers-claims"
+      "unitId": "cbcs-d2-eligibility-payers-claims",
+      "id": "nha-cbcs-foundation-pilot-term-d1f4344a4faa2522",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "exclusive provider organization (epo)",
+          "exclusive provider organization",
+          "epo"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cbcs-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cbcs-ch-02",
+            "chapterTitle": "Chapter 2: Insurance Eligibility, Payer Rules & Claim Submission",
+            "sectionId": "cbcs-ch-02-sec-01",
+            "sectionHeading": "Commercial Plan Types — HMO, PPO, POS, EPO, HDHP/HSA & Referrals/Prior Authorization",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "Non-PAR Limiting Charge",
       "definition": "Federal statutory ceiling prohibiting Non-Participating Medicare providers on unassigned claims from charging beneficiaries more than 115% of the Non-PAR approved fee (109.25% of PAR).",
-      "unitId": "cbcs-d2-eligibility-payers-claims"
+      "unitId": "cbcs-d2-eligibility-payers-claims",
+      "id": "nha-cbcs-foundation-pilot-term-64cbd36be2993c81"
     },
     {
       "term": "Medicare Secondary Payer (MSP)",
       "definition": "Federal statutory rules requiring employer group health plans (aged >=20, disability >=100, ESRD 30 months), Workers’ Comp, or auto liability to pay primary ahead of Medicare.",
-      "unitId": "cbcs-d2-eligibility-payers-claims"
+      "unitId": "cbcs-d2-eligibility-payers-claims",
+      "id": "nha-cbcs-foundation-pilot-term-891889a634330596",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "medicare secondary payer (msp)",
+          "medicare secondary payer",
+          "msp"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cbcs-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cbcs-ch-02",
+            "chapterTitle": "Chapter 2: Insurance Eligibility, Payer Rules & Claim Submission",
+            "sectionId": "cbcs-ch-02-sec-02",
+            "sectionHeading": "Medicare Parts A/B/C/D, Participating vs. Non-Participating Limiting Charge & Medicare Secondary Payer",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "CHAMPVA vs. TRICARE",
       "definition": "VA-administered CHAMPVA covers eligible dependents of 100% permanently service-disabled or deceased veterans who are ineligible for DoD-administered TRICARE active/retired military plans.",
-      "unitId": "cbcs-d2-eligibility-payers-claims"
+      "unitId": "cbcs-d2-eligibility-payers-claims",
+      "id": "nha-cbcs-foundation-pilot-term-a965b0de29a5049c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "champva vs. tricare",
+          "champva",
+          "tricare"
+        ],
+        "occurrenceCount": 7,
+        "chapterIds": [
+          "cbcs-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cbcs-ch-02",
+            "chapterTitle": "Chapter 2: Insurance Eligibility, Payer Rules & Claim Submission",
+            "sectionId": "cbcs-ch-02-sec-03",
+            "sectionHeading": "Medicaid, CHIP, TRICARE, CHAMPVA & Workers’ Compensation Billing Rules",
+            "occurrences": 7
+          }
+        ]
+      }
     },
     {
       "term": "NAIC Birthday Rule",
       "definition": "Standard Coordination of Benefits rule designating the parent whose birthday (calendar MONTH and DAY only, ignoring birth year) occurs earlier in the year as primary for dependent children.",
-      "unitId": "cbcs-d2-eligibility-payers-claims"
+      "unitId": "cbcs-d2-eligibility-payers-claims",
+      "id": "nha-cbcs-foundation-pilot-term-8072dfb813d04fd5",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "naic birthday rule"
+        ],
+        "occurrenceCount": 1,
+        "chapterIds": [
+          "cbcs-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cbcs-ch-02",
+            "chapterTitle": "Chapter 2: Insurance Eligibility, Payer Rules & Claim Submission",
+            "sectionId": "cbcs-ch-02-sec-04",
+            "sectionHeading": "Coordination of Benefits (COB) — Birthday Rule, Primary vs. Secondary Filing & Subrogation",
+            "occurrences": 1
+          }
+        ]
+      }
     },
     {
       "term": "Subrogation",
       "definition": "Legal contractual right enabling a health insurer that paid accident-related medical claims to recover its disbursements from a liable third party’s auto or general liability insurer.",
-      "unitId": "cbcs-d2-eligibility-payers-claims"
+      "unitId": "cbcs-d2-eligibility-payers-claims",
+      "id": "nha-cbcs-foundation-pilot-term-bad75ea567be7504",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "subrogation"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cbcs-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cbcs-ch-02",
+            "chapterTitle": "Chapter 2: Insurance Eligibility, Payer Rules & Claim Submission",
+            "sectionId": "cbcs-ch-02-sec-04",
+            "sectionHeading": "Coordination of Benefits (COB) — Birthday Rule, Primary vs. Secondary Filing & Subrogation",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "National Provider Identifier (NPI)",
       "definition": "Unique 10-digit intelligence-free HIPAA standard identifier assigned to individual clinicians (Type 1) or healthcare organizations and group practices (Type 2).",
-      "unitId": "cbcs-d2-eligibility-payers-claims"
+      "unitId": "cbcs-d2-eligibility-payers-claims",
+      "id": "nha-cbcs-foundation-pilot-term-90224d3a7328ebea",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "national provider identifier (npi)",
+          "national provider identifier",
+          "npi"
+        ],
+        "occurrenceCount": 6,
+        "chapterIds": [
+          "cbcs-ch-02"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cbcs-ch-02",
+            "chapterTitle": "Chapter 2: Insurance Eligibility, Payer Rules & Claim Submission",
+            "sectionId": "cbcs-ch-02-sec-05",
+            "sectionHeading": "CMS-1500 Boxes, UB-04 Form Locators, NPI Types 1/2, Clearinghouses & HIPAA EDI X12 837/835/270/271/276/277/278",
+            "occurrences": 6
+          }
+        ]
+      }
     },
     {
       "term": "HIPAA EDI X12 837 / 835",
       "definition": "Standard electronic transaction sets for submitting healthcare claims (837P Professional / 837I Institutional) and receiving Electronic Remittance Advices with payment details (835).",
-      "unitId": "cbcs-d2-eligibility-payers-claims"
+      "unitId": "cbcs-d2-eligibility-payers-claims",
+      "id": "nha-cbcs-foundation-pilot-term-430f18f3be789239"
     },
     {
       "term": "Excludes1 vs. Excludes2",
       "definition": "ICD-10-CM Tabular List notes where Excludes1 means mutually exclusive (\"not coded here\"—never code both) and Excludes2 means \"not included here\" (both codes may be billed if present).",
-      "unitId": "cbcs-d3-coding-for-billing"
+      "unitId": "cbcs-d3-coding-for-billing",
+      "id": "nha-cbcs-foundation-pilot-term-d13e48ff5b7c219c",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "excludes1 vs. excludes2",
+          "excludes1",
+          "excludes2"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cbcs-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cbcs-ch-03",
+            "chapterTitle": "Chapter 3: Coding Foundations & Medical Necessity for Billing",
+            "sectionId": "cbcs-ch-03-sec-01",
+            "sectionHeading": "ICD-10-CM Official Guidelines — Principal/First-Listed Diagnosis, 7th Characters A/D/S, Excludes1 vs. Excludes2 & Combination Codes",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "ICD-10-CM 7th Characters A / D / S",
       "definition": "Episode-of-care extensions for injuries where A denotes active treatment, D denotes routine healing/aftercare, and S denotes late-effect sequela sequenced after the residual condition.",
-      "unitId": "cbcs-d3-coding-for-billing"
+      "unitId": "cbcs-d3-coding-for-billing",
+      "id": "nha-cbcs-foundation-pilot-term-a5bb4bf02558257a"
     },
     {
       "term": "Medical Decision Making (MDM)",
       "definition": "Primary CPT E/M leveling methodology evaluating Problems Addressed, Data Reviewed/Analyzed, and Management Risk, where meeting or exceeding 2 of 3 elements establishes the visit level.",
-      "unitId": "cbcs-d3-coding-for-billing"
+      "unitId": "cbcs-d3-coding-for-billing",
+      "id": "nha-cbcs-foundation-pilot-term-bb643b33aec6d3d6",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "medical decision making (mdm)",
+          "medical decision making",
+          "mdm"
+        ],
+        "occurrenceCount": 4,
+        "chapterIds": [
+          "cbcs-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cbcs-ch-03",
+            "chapterTitle": "Chapter 3: Coding Foundations & Medical Necessity for Billing",
+            "sectionId": "cbcs-ch-03-sec-02",
+            "sectionHeading": "CPT Evaluation & Management MDM Levels, Time-Based Coding & New vs. Established Patient 3-Year Rule",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Global Surgical Package",
       "definition": "Bundled surgical reimbursement encompassing routine pre-, intra-, and post-operative care across 0-day (endoscopy), 10-day (minor), or 90-day (major: 1 pre + surgery + 90 post) windows.",
-      "unitId": "cbcs-d3-coding-for-billing"
+      "unitId": "cbcs-d3-coding-for-billing",
+      "id": "nha-cbcs-foundation-pilot-term-541fec0fd3be7741",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "global surgical package"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cbcs-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cbcs-ch-03",
+            "chapterTitle": "Chapter 3: Coding Foundations & Medical Necessity for Billing",
+            "sectionId": "cbcs-ch-03-sec-03",
+            "sectionHeading": "Surgical Coding, Global Surgical Package 0/10/90-Day Periods & Add-On/Separate Procedure Rules",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "CPT Add-On Code (+)",
       "definition": "Supplemental procedure code describing extra work performed with a designated primary procedure; never reported standalone and always exempt from modifier -51 multiple-procedure reductions.",
-      "unitId": "cbcs-d3-coding-for-billing"
+      "unitId": "cbcs-d3-coding-for-billing",
+      "id": "nha-cbcs-foundation-pilot-term-a01b7ffb2627fc90"
     },
     {
       "term": "NCD vs. LCD",
       "definition": "Medicare medical-necessity policies where National Coverage Determinations (NCDs) bind CMS nationwide and Local Coverage Determinations (LCDs) govern regional MAC jurisdictions.",
-      "unitId": "cbcs-d3-coding-for-billing"
+      "unitId": "cbcs-d3-coding-for-billing",
+      "id": "nha-cbcs-foundation-pilot-term-6aec6eb82b9ebbaa",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "ncd vs. lcd",
+          "ncd",
+          "lcd"
+        ],
+        "occurrenceCount": 3,
+        "chapterIds": [
+          "cbcs-ch-03"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cbcs-ch-03",
+            "chapterTitle": "Chapter 3: Coding Foundations & Medical Necessity for Billing",
+            "sectionId": "cbcs-ch-03-sec-05",
+            "sectionHeading": "Linking ICD-10-CM to CPT/HCPCS for Medical Necessity, LCDs, NCDs & Querying Providers",
+            "occurrences": 3
+          }
+        ]
+      }
     },
     {
       "term": "RBRVS & GPCI",
       "definition": "Medicare’s Resource-Based Relative Value Scale pricing physician services by weighting Work, Practice Expense, and Malpractice RVUs with regional Geographic Practice Cost Indices times a Conversion Factor.",
-      "unitId": "cbcs-d4-reimbursement-denials-ar"
+      "unitId": "cbcs-d4-reimbursement-denials-ar",
+      "id": "nha-cbcs-foundation-pilot-term-75df02d1b001ef2e"
     },
     {
       "term": "MS-DRG & CC/MCC",
       "definition": "Inpatient hospital prospective payment classification multiplying a hospital base rate by a diagnosis-group relative weight adjusted upward for documented Comorbidities/Complications (CC/MCC).",
-      "unitId": "cbcs-d4-reimbursement-denials-ar"
+      "unitId": "cbcs-d4-reimbursement-denials-ar",
+      "id": "nha-cbcs-foundation-pilot-term-25b01be7d95f3868"
     },
     {
       "term": "CARC / RARC & Group Codes",
       "definition": "ERA adjustment architecture pairing Group Codes (CO contractual write-off, PR patient responsibility, OA other) with numeric Reason Codes (CARC) and supplemental Remark Codes (RARC).",
-      "unitId": "cbcs-d4-reimbursement-denials-ar"
+      "unitId": "cbcs-d4-reimbursement-denials-ar",
+      "id": "nha-cbcs-foundation-pilot-term-68c88b1ed47e43d3"
     },
     {
       "term": "Claim Rejection vs. Denial",
       "definition": "Rejections fail pre-adjudication syntax/front-end edits with no ERA (fix and refile original), whereas Denials complete adjudication with an ERA requiring a Frequency Code 7 correction or formal appeal.",
-      "unitId": "cbcs-d4-reimbursement-denials-ar"
+      "unitId": "cbcs-d4-reimbursement-denials-ar",
+      "id": "nha-cbcs-foundation-pilot-term-bcd78b7e897c9162",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "claim rejection vs. denial",
+          "claim rejection",
+          "denial"
+        ],
+        "occurrenceCount": 10,
+        "chapterIds": [
+          "cbcs-ch-03",
+          "cbcs-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cbcs-ch-03",
+            "chapterTitle": "Chapter 3: Coding Foundations & Medical Necessity for Billing",
+            "sectionId": "cbcs-ch-03-sec-04",
+            "sectionHeading": "CPT & HCPCS Level II Modifiers for Billing — -24/-25/-26/-50/-51/-52/-57/-59/-78/-79/-TC/-LT/-RT/GA/GY/GZ",
+            "occurrences": 1
+          },
+          {
+            "chapterId": "cbcs-ch-04",
+            "chapterTitle": "Chapter 4: Reimbursement Methodologies, Denials, Appeals & Patient Accounts",
+            "sectionId": "cbcs-ch-04-sec-03",
+            "sectionHeading": "Claim Rejections vs. Denials, Corrected Claims, Timely Filing Limits & 5-Level Medicare Appeals Process",
+            "occurrences": 5
+          },
+          {
+            "chapterId": "cbcs-ch-04",
+            "chapterTitle": "Chapter 4: Reimbursement Methodologies, Denials, Appeals & Patient Accounts",
+            "sectionId": "cbcs-ch-04-sec-05",
+            "sectionHeading": "Revenue Cycle KPIs — Days in A/R, Net Collection Rate, Clean Claim Rate, Denial Rate & Aging Buckets",
+            "occurrences": 4
+          }
+        ]
+      }
     },
     {
       "term": "Fair Debt Collection Practices Act (FDCPA)",
       "definition": "Federal consumer law prohibiting third-party debt collectors from calling outside 8 a.m.–9 p.m., harassing debtors, or disclosing unpaid medical balances to unauthorized third parties.",
-      "unitId": "cbcs-d4-reimbursement-denials-ar"
+      "unitId": "cbcs-d4-reimbursement-denials-ar",
+      "id": "nha-cbcs-foundation-pilot-term-b6628e2bc47388a8",
+      "linkage": {
+        "method": "case-folded-unicode-normalized-bounded-occurrence",
+        "derivedBy": "apply_learning_library_format_normalization",
+        "matchedForms": [
+          "fair debt collection practices act (fdcpa)",
+          "fair debt collection practices act",
+          "fdcpa"
+        ],
+        "occurrenceCount": 2,
+        "chapterIds": [
+          "cbcs-ch-04"
+        ],
+        "occurrences": [
+          {
+            "chapterId": "cbcs-ch-04",
+            "chapterTitle": "Chapter 4: Reimbursement Methodologies, Denials, Appeals & Patient Accounts",
+            "sectionId": "cbcs-ch-04-sec-04",
+            "sectionHeading": "Patient Statements, Cost-Sharing Calculations, Payment Plans, Charity Care, Credit Balances & FDCPA Collections",
+            "occurrences": 2
+          }
+        ]
+      }
     },
     {
       "term": "Days in A/R & Net Collection Rate",
       "definition": "Core revenue-cycle KPIs measuring average collection speed (Total A/R divided by Average Daily Charges, <=35–40d) and percentage of net collectible dollars recovered after contractual write-offs (>=95%).",
-      "unitId": "cbcs-d4-reimbursement-denials-ar"
+      "unitId": "cbcs-d4-reimbursement-denials-ar",
+      "id": "nha-cbcs-foundation-pilot-term-f2b56c965b9d59f2"
     }
   ],
   "misconceptionRemediationPlaybooks": [
@@ -7274,5 +7729,1399 @@
   },
   "releaseGates": {
     "releaseEligible": false
-  }
+  },
+  "nativeDiagrams": [
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cbcs-diag-01-revenue-cycle-compliance",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cbcs-diag-01-revenue-cycle-compliance@cbcs-ch-01-sec-01"
+      ],
+      "legacySource": "test_prep/nha_cbcs_foundation_pilot_learning_library.json#diagrams/cbcs-diag-01-revenue-cycle-compliance",
+      "title": "End-to-End Revenue Cycle, HIPAA/HITECH, Fraud Laws & NCCI Audit Controls",
+      "caption": "Visual compliance architecture mapping front/mid/back revenue cycle phases, HIPAA/HITECH timelines, FCA/AKS/Stark distinctions, ABN/No Surprises Act notices, and NCCI/MUE edits.",
+      "description": "Diagram detailing end-to-end revenue cycle phases from scheduling and eligibility through scrubbing and ERA posting, HIPAA TPO and 60-day HITECH breach rules, FCA treble damages versus AKS criminal intent versus Stark strict liability, ABN CMS-R-131 options and 400-dollar Good Faith Estimate threshold, and NCCI PTP CCMI 0 and 1 edits.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Revenue Cycle Phases, HIPAA/HITECH, Fraud Laws & NCCI Edits"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eff6ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#1d4ed8",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Revenue Cycle & HIPAA/HITECH"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#1d4ed8",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Verify -> Auth -> Code -> Scrub -> ERA -> Close"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "HIPAA TPO = No Auth · Min Necessary != Treatment"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "Access <= 30d · Breach <= 60d (>=500 HHS+Media)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "ABN CMS-R-131: Opt1=-GA · Missing=-GZ · Excl=-GY"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e3a8a",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "No Surprises Act: Self-Pay GFE + $400 Dispute Trigger"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fef2f2",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#dc2626",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#991b1b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Fraud Statutes & NCCI / CMS Audits"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#b91c1c",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "FCA = 3x Damages · AKS = Criminal · Stark = Strict"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Stark: Civil Strict Liability on Physician DHS Referrals"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "NCCI PTP: CCMI 0 = Never Bypass · 1 = Distinct Mod"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "MUE = Max Units / Patient / Date of Service"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#7f1d1d",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "MAC=Claims/LCD · RAC=Post-Pay 3yr · UPIC=Fraud"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Revenue Cycle Phases, HIPAA/HITECH, Fraud Laws & NCCI Edits"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Revenue Cycle & HIPAA/HITECH"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Verify -> Auth -> Code -> Scrub -> ERA -> Close"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "HIPAA TPO = No Auth · Min Necessary != Treatment"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "Access <= 30d · Breach <= 60d (>=500 HHS+Media)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "ABN CMS-R-131: Opt1=-GA · Missing=-GZ · Excl=-GY"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "No Surprises Act: Self-Pay GFE + $400 Dispute Trigger"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Fraud Statutes & NCCI / CMS Audits"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "FCA = 3x Damages · AKS = Criminal · Stark = Strict"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Stark: Civil Strict Liability on Physician DHS Referrals"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "NCCI PTP: CCMI 0 = Never Bypass · 1 = Distinct Mod"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "MUE = Max Units / Patient / Date of Service"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "MAC=Claims/LCD · RAC=Post-Pay 3yr · UPIC=Fraud"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "End-to-End Revenue Cycle, HIPAA/HITECH, Fraud Laws & NCCI Audit Controls",
+        "caption": "Visual compliance architecture mapping front/mid/back revenue cycle phases, HIPAA/HITECH timelines, FCA/AKS/Stark distinctions, ABN/No Surprises Act notices, and NCCI/MUE edits.",
+        "description": "Diagram detailing end-to-end revenue cycle phases from scheduling and eligibility through scrubbing and ERA posting, HIPAA TPO and 60-day HITECH breach rules, FCA treble damages versus AKS criminal intent versus Stark strict liability, ABN CMS-R-131 options and 400-dollar Good Faith Estimate threshold, and NCCI PTP CCMI 0 and 1 edits.",
+        "orderedLabels": [
+          "Revenue Cycle Phases, HIPAA/HITECH, Fraud Laws & NCCI Edits",
+          "Revenue Cycle & HIPAA/HITECH",
+          "Verify -> Auth -> Code -> Scrub -> ERA -> Close",
+          "HIPAA TPO = No Auth · Min Necessary != Treatment",
+          "Access <= 30d · Breach <= 60d (>=500 HHS+Media)",
+          "ABN CMS-R-131: Opt1=-GA · Missing=-GZ · Excl=-GY",
+          "No Surprises Act: Self-Pay GFE + $400 Dispute Trigger",
+          "Fraud Statutes & NCCI / CMS Audits",
+          "FCA = 3x Damages · AKS = Criminal · Stark = Strict",
+          "Stark: Civil Strict Liability on Physician DHS Referrals",
+          "NCCI PTP: CCMI 0 = Never Bypass · 1 = Distinct Mod",
+          "MUE = Max Units / Patient / Date of Service",
+          "MAC=Claims/LCD · RAC=Post-Pay 3yr · UPIC=Fraud"
+        ],
+        "orderedText": "Title: End-to-End Revenue Cycle, HIPAA/HITECH, Fraud Laws & NCCI Audit Controls\n\nCaption: Visual compliance architecture mapping front/mid/back revenue cycle phases, HIPAA/HITECH timelines, FCA/AKS/Stark distinctions, ABN/No Surprises Act notices, and NCCI/MUE edits.\n\nDescription: Diagram detailing end-to-end revenue cycle phases from scheduling and eligibility through scrubbing and ERA posting, HIPAA TPO and 60-day HITECH breach rules, FCA treble damages versus AKS criminal intent versus Stark strict liability, ABN CMS-R-131 options and 400-dollar Good Faith Estimate threshold, and NCCI PTP CCMI 0 and 1 edits.\n\nDiagram labels in source reading order:\n1. Revenue Cycle Phases, HIPAA/HITECH, Fraud Laws & NCCI Edits\n2. Revenue Cycle & HIPAA/HITECH\n3. Verify -> Auth -> Code -> Scrub -> ERA -> Close\n4. HIPAA TPO = No Auth · Min Necessary != Treatment\n5. Access <= 30d · Breach <= 60d (>=500 HHS+Media)\n6. ABN CMS-R-131: Opt1=-GA · Missing=-GZ · Excl=-GY\n7. No Surprises Act: Self-Pay GFE + $400 Dispute Trigger\n8. Fraud Statutes & NCCI / CMS Audits\n9. FCA = 3x Damages · AKS = Criminal · Stark = Strict\n10. Stark: Civil Strict Liability on Physician DHS Referrals\n11. NCCI PTP: CCMI 0 = Never Bypass · 1 = Distinct Mod\n12. MUE = Max Units / Patient / Date of Service\n13. MAC=Claims/LCD · RAC=Post-Pay 3yr · UPIC=Fraud"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "98739e7f66324a08f116e523761b217066515da3f2aec33e96efd17d13e2e778",
+        "legacyMetadata": "2fe7847a8d4c7dd5023324b9232851059802db2bea2ffcaa32e8961f10218e1c",
+        "nativeVector": "3b7fa540c59d8ef42d5b6735facc4c6211bb6324213408de8c84bb023a217ef2",
+        "orderedLabels": "5469c2e90db475f123f07de7e5f7838ebfab7f45ce641b8315156d47e36a2d11",
+        "completeTextAlternative": "10aa45e96f769e33dbfc52e07848c397c3ab648faca2df95eaf1f5865d2f475c"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cbcs-diag-02-payers-cob-edi-claims",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cbcs-diag-02-payers-cob-edi-claims@cbcs-ch-02-sec-01"
+      ],
+      "legacySource": "test_prep/nha_cbcs_foundation_pilot_learning_library.json#diagrams/cbcs-diag-02-payers-cob-edi-claims",
+      "title": "Payer Hierarchy, Medicare PAR/MSP, COB Birthday Rule & HIPAA EDI X12 Claims",
+      "caption": "Visual payer and electronic billing guide contrasting HMO/PPO/POS/EPO, Medicare Non-PAR 109.25% Limiting Charge, MSP/COB rules, CMS-1500/UB-04 fields, and ANSI X12 transactions.",
+      "description": "Diagram summarizing HMO PPO POS EPO plan matrices, Medicare Non-PAR 95 percent allowance and 115 percent limiting charge equaling 109.25 percent of PAR, MSP thresholds of 20 and 100 employees and 30-month ESRD, COB Birthday Rule using month and day only, NPI Type 1 individual versus Type 2 organization, and X12 837 835 270 271 276 277 278 transactions.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Payer Rules, Medicare MSP, COB & HIPAA EDI X12 Claims"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Commercial, Medicare, Public & COB"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "HMO(In+PCP) · EPO(In) · POS(Out+PCP) · PPO(Out)"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "Non-PAR = 95% PAR · Limiting = 115% (109.25% PAR)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "MSP: Aged >=20 · Disability >=100 · ESRD 30 Mos"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Medicaid=Last Resort · WC=100%/$0 · CHAMPVA=VA"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "COB Birthday Rule: Earlier MONTH & DAY Only (No Year)"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fefce8",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#a16207",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "CMS-1500 / UB-04, NPI & EDI X12"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#854d0e",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "837P=CMS-1500 · 837I=UB-04 · 835=ERA Pay"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "270/271=Eligibility · 276/277=Status · 278=Auth"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "NPI (10 digits): Type 1=Person · Type 2=Org/Group"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "1500: Box12=Release · 13=Assign · 21=ICD · 24E=Ptr"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#713f12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "999=X12 Syntax Ack · POS 11=Office · 21=IP · 23=ER"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Payer Rules, Medicare MSP, COB & HIPAA EDI X12 Claims"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Commercial, Medicare, Public & COB"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "HMO(In+PCP) · EPO(In) · POS(Out+PCP) · PPO(Out)"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "Non-PAR = 95% PAR · Limiting = 115% (109.25% PAR)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "MSP: Aged >=20 · Disability >=100 · ESRD 30 Mos"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Medicaid=Last Resort · WC=100%/$0 · CHAMPVA=VA"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "COB Birthday Rule: Earlier MONTH & DAY Only (No Year)"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "CMS-1500 / UB-04, NPI & EDI X12"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "837P=CMS-1500 · 837I=UB-04 · 835=ERA Pay"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "270/271=Eligibility · 276/277=Status · 278=Auth"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "NPI (10 digits): Type 1=Person · Type 2=Org/Group"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "1500: Box12=Release · 13=Assign · 21=ICD · 24E=Ptr"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "999=X12 Syntax Ack · POS 11=Office · 21=IP · 23=ER"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "Payer Hierarchy, Medicare PAR/MSP, COB Birthday Rule & HIPAA EDI X12 Claims",
+        "caption": "Visual payer and electronic billing guide contrasting HMO/PPO/POS/EPO, Medicare Non-PAR 109.25% Limiting Charge, MSP/COB rules, CMS-1500/UB-04 fields, and ANSI X12 transactions.",
+        "description": "Diagram summarizing HMO PPO POS EPO plan matrices, Medicare Non-PAR 95 percent allowance and 115 percent limiting charge equaling 109.25 percent of PAR, MSP thresholds of 20 and 100 employees and 30-month ESRD, COB Birthday Rule using month and day only, NPI Type 1 individual versus Type 2 organization, and X12 837 835 270 271 276 277 278 transactions.",
+        "orderedLabels": [
+          "Payer Rules, Medicare MSP, COB & HIPAA EDI X12 Claims",
+          "Commercial, Medicare, Public & COB",
+          "HMO(In+PCP) · EPO(In) · POS(Out+PCP) · PPO(Out)",
+          "Non-PAR = 95% PAR · Limiting = 115% (109.25% PAR)",
+          "MSP: Aged >=20 · Disability >=100 · ESRD 30 Mos",
+          "Medicaid=Last Resort · WC=100%/$0 · CHAMPVA=VA",
+          "COB Birthday Rule: Earlier MONTH & DAY Only (No Year)",
+          "CMS-1500 / UB-04, NPI & EDI X12",
+          "837P=CMS-1500 · 837I=UB-04 · 835=ERA Pay",
+          "270/271=Eligibility · 276/277=Status · 278=Auth",
+          "NPI (10 digits): Type 1=Person · Type 2=Org/Group",
+          "1500: Box12=Release · 13=Assign · 21=ICD · 24E=Ptr",
+          "999=X12 Syntax Ack · POS 11=Office · 21=IP · 23=ER"
+        ],
+        "orderedText": "Title: Payer Hierarchy, Medicare PAR/MSP, COB Birthday Rule & HIPAA EDI X12 Claims\n\nCaption: Visual payer and electronic billing guide contrasting HMO/PPO/POS/EPO, Medicare Non-PAR 109.25% Limiting Charge, MSP/COB rules, CMS-1500/UB-04 fields, and ANSI X12 transactions.\n\nDescription: Diagram summarizing HMO PPO POS EPO plan matrices, Medicare Non-PAR 95 percent allowance and 115 percent limiting charge equaling 109.25 percent of PAR, MSP thresholds of 20 and 100 employees and 30-month ESRD, COB Birthday Rule using month and day only, NPI Type 1 individual versus Type 2 organization, and X12 837 835 270 271 276 277 278 transactions.\n\nDiagram labels in source reading order:\n1. Payer Rules, Medicare MSP, COB & HIPAA EDI X12 Claims\n2. Commercial, Medicare, Public & COB\n3. HMO(In+PCP) · EPO(In) · POS(Out+PCP) · PPO(Out)\n4. Non-PAR = 95% PAR · Limiting = 115% (109.25% PAR)\n5. MSP: Aged >=20 · Disability >=100 · ESRD 30 Mos\n6. Medicaid=Last Resort · WC=100%/$0 · CHAMPVA=VA\n7. COB Birthday Rule: Earlier MONTH & DAY Only (No Year)\n8. CMS-1500 / UB-04, NPI & EDI X12\n9. 837P=CMS-1500 · 837I=UB-04 · 835=ERA Pay\n10. 270/271=Eligibility · 276/277=Status · 278=Auth\n11. NPI (10 digits): Type 1=Person · Type 2=Org/Group\n12. 1500: Box12=Release · 13=Assign · 21=ICD · 24E=Ptr\n13. 999=X12 Syntax Ack · POS 11=Office · 21=IP · 23=ER"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "4e555ab4dcf868f1a80f057f900978fbb9603b8e3ca1c9c10f1f0112fd6f1c5d",
+        "legacyMetadata": "945a14a35959fbc77278d774c1fac1617b5cb2838d2b3871a0345d02da1303fc",
+        "nativeVector": "53aa9cbfb8663a86323f2f4ad5b0ad257cfaa68b4de74fb4d20d0a423bdc4c10",
+        "orderedLabels": "a12c34d42b8f1117222b85f07fa7a31a0ee9aeec65ce73b64c81da8ff434b155",
+        "completeTextAlternative": "fa09409af86030fad690f389553c5010ce06e8e9e66a212ba674965d1395d29d"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cbcs-diag-03-coding-modifiers-necessity",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cbcs-diag-03-coding-modifiers-necessity@cbcs-ch-03-sec-01"
+      ],
+      "legacySource": "test_prep/nha_cbcs_foundation_pilot_learning_library.json#diagrams/cbcs-diag-03-coding-modifiers-necessity",
+      "title": "ICD-10-CM Guidelines, CPT E/M MDM & Time, Global Surgery & Billing Modifiers",
+      "caption": "Visual coding reference summarizing ICD-10-CM 7th characters and Excludes notes, E/M 3-year/MDM/time rules, 0/10/90-day global periods, core billing modifiers, and NCD/LCD linkage.",
+      "description": "Diagram outlining ICD-10-CM outpatient symptom coding versus inpatient probable coding, 7th characters A active D healing S sequela, Excludes1 versus Excludes2, E/M 2-of-3 MDM and total time thresholds, 0 10 and 90-day global surgical windows, add-on code rules, billing modifiers 24 25 57 50 51 58 78 79 26 TC, and NCD versus LCD provider queries.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "ICD-10-CM, CPT E/M, Global Packages & Billing Modifiers"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#fff7ed",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#c2410c",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "ICD-10-CM & CPT E/M Rules"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#9a3412",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "Outpatient = NO Rule-Outs · Excl1=No · Excl2=Both"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "7th Char: A=Active · D=Healing · S=Sequela (Res 1st)"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "New Pt = 3-Yr Same Specialty/Group · MDM = 2 of 3"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "Est Time: 10/20/30/40m · New Time: 15/30/45/60m"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#7c2d12",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "NCD=National · LCD=Regional MAC · Queries=Non-Leading"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#eef2ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#4338ca",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Global Surgery & Key Billing Modifiers"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#4338ca",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Globals: 0d (1d) · 10d (11d) · 90d (1 Pre+Day+90)"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "E/M Mods: -24 Unrel Global · -25 Minor · -57 Major"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "OR Mods: -58 Planned · -78 Compl (No Reset) · -79 Unrel"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "Price: -50 (150%) · -51 (100%+50%) · (+) = NO -51"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#312e81",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "-26 Prof · -TC Tech · -59/XE/XS/XP/XU Distinct Service"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "ICD-10-CM, CPT E/M, Global Packages & Billing Modifiers"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "ICD-10-CM & CPT E/M Rules"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "Outpatient = NO Rule-Outs · Excl1=No · Excl2=Both"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "7th Char: A=Active · D=Healing · S=Sequela (Res 1st)"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "New Pt = 3-Yr Same Specialty/Group · MDM = 2 of 3"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "Est Time: 10/20/30/40m · New Time: 15/30/45/60m"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "NCD=National · LCD=Regional MAC · Queries=Non-Leading"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Global Surgery & Key Billing Modifiers"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Globals: 0d (1d) · 10d (11d) · 90d (1 Pre+Day+90)"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "E/M Mods: -24 Unrel Global · -25 Minor · -57 Major"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "OR Mods: -58 Planned · -78 Compl (No Reset) · -79 Unrel"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "Price: -50 (150%) · -51 (100%+50%) · (+) = NO -51"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "-26 Prof · -TC Tech · -59/XE/XS/XP/XU Distinct Service"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "ICD-10-CM Guidelines, CPT E/M MDM & Time, Global Surgery & Billing Modifiers",
+        "caption": "Visual coding reference summarizing ICD-10-CM 7th characters and Excludes notes, E/M 3-year/MDM/time rules, 0/10/90-day global periods, core billing modifiers, and NCD/LCD linkage.",
+        "description": "Diagram outlining ICD-10-CM outpatient symptom coding versus inpatient probable coding, 7th characters A active D healing S sequela, Excludes1 versus Excludes2, E/M 2-of-3 MDM and total time thresholds, 0 10 and 90-day global surgical windows, add-on code rules, billing modifiers 24 25 57 50 51 58 78 79 26 TC, and NCD versus LCD provider queries.",
+        "orderedLabels": [
+          "ICD-10-CM, CPT E/M, Global Packages & Billing Modifiers",
+          "ICD-10-CM & CPT E/M Rules",
+          "Outpatient = NO Rule-Outs · Excl1=No · Excl2=Both",
+          "7th Char: A=Active · D=Healing · S=Sequela (Res 1st)",
+          "New Pt = 3-Yr Same Specialty/Group · MDM = 2 of 3",
+          "Est Time: 10/20/30/40m · New Time: 15/30/45/60m",
+          "NCD=National · LCD=Regional MAC · Queries=Non-Leading",
+          "Global Surgery & Key Billing Modifiers",
+          "Globals: 0d (1d) · 10d (11d) · 90d (1 Pre+Day+90)",
+          "E/M Mods: -24 Unrel Global · -25 Minor · -57 Major",
+          "OR Mods: -58 Planned · -78 Compl (No Reset) · -79 Unrel",
+          "Price: -50 (150%) · -51 (100%+50%) · (+) = NO -51",
+          "-26 Prof · -TC Tech · -59/XE/XS/XP/XU Distinct Service"
+        ],
+        "orderedText": "Title: ICD-10-CM Guidelines, CPT E/M MDM & Time, Global Surgery & Billing Modifiers\n\nCaption: Visual coding reference summarizing ICD-10-CM 7th characters and Excludes notes, E/M 3-year/MDM/time rules, 0/10/90-day global periods, core billing modifiers, and NCD/LCD linkage.\n\nDescription: Diagram outlining ICD-10-CM outpatient symptom coding versus inpatient probable coding, 7th characters A active D healing S sequela, Excludes1 versus Excludes2, E/M 2-of-3 MDM and total time thresholds, 0 10 and 90-day global surgical windows, add-on code rules, billing modifiers 24 25 57 50 51 58 78 79 26 TC, and NCD versus LCD provider queries.\n\nDiagram labels in source reading order:\n1. ICD-10-CM, CPT E/M, Global Packages & Billing Modifiers\n2. ICD-10-CM & CPT E/M Rules\n3. Outpatient = NO Rule-Outs · Excl1=No · Excl2=Both\n4. 7th Char: A=Active · D=Healing · S=Sequela (Res 1st)\n5. New Pt = 3-Yr Same Specialty/Group · MDM = 2 of 3\n6. Est Time: 10/20/30/40m · New Time: 15/30/45/60m\n7. NCD=National · LCD=Regional MAC · Queries=Non-Leading\n8. Global Surgery & Key Billing Modifiers\n9. Globals: 0d (1d) · 10d (11d) · 90d (1 Pre+Day+90)\n10. E/M Mods: -24 Unrel Global · -25 Minor · -57 Major\n11. OR Mods: -58 Planned · -78 Compl (No Reset) · -79 Unrel\n12. Price: -50 (150%) · -51 (100%+50%) · (+) = NO -51\n13. -26 Prof · -TC Tech · -59/XE/XS/XP/XU Distinct Service"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "32a11302645217603f7bddf91474ca30412c7cfca1f230d6ca8c86f608d749e7",
+        "legacyMetadata": "76c3a3e07acfbac85f51e4e46fdbf6833565d6f5af0c34ec4145c3e4c387771a",
+        "nativeVector": "c88c56f996c7080b1e918341cd8c13bc7f02e302a3afe9b6ef000240d0f8a972",
+        "orderedLabels": "050d45010fce436a154742761231c1fcc55822d246684faf9bb2ea85f62e10ac",
+        "completeTextAlternative": "e684ac0884d5cd72831d45935cd6815424b2463920d4cd6332581b71a122d856"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "format": "alloflow-inert-vector-v1",
+      "id": "cbcs-diag-04-reimbursement-appeals-ar",
+      "origin": "learning-library-svg-markup",
+      "templateId": null,
+      "templateKey": null,
+      "placementIds": [
+        "cbcs-diag-04-reimbursement-appeals-ar@cbcs-ch-04-sec-01"
+      ],
+      "legacySource": "test_prep/nha_cbcs_foundation_pilot_learning_library.json#diagrams/cbcs-diag-04-reimbursement-appeals-ar",
+      "title": "RBRVS/DRG Math, ERA Group Codes, 5-Level Medicare Appeals & A/R KPI Dashboard",
+      "caption": "Visual reimbursement and A/R analytics map summarizing RBRVS/MS-DRG/PMPM formulas, CO/PR/OA remittance posting, 5-level Medicare appeals, cost-sharing/FDCPA, and core KPI benchmarks.",
+      "description": "Diagram summarizing RBRVS RVU GPCI Conversion Factor equation, MS-DRG Base times Weight and PMPM capitation, ERA CO-45 contractual write-off versus PR-1 PR-2 PR-3 patient responsibility, Rejection versus Denial Frequency Code 7, Medicare 5-level appeals 120 180 60 60 60 days, deductible-first cost-sharing and FDCPA 8am to 9pm, and Days in A/R and Net Collection Rate KPIs.",
+      "vector": {
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 720,
+          "height": 260
+        },
+        "nodes": [
+          {
+            "nodeId": "vector-node-0001",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f8fafc",
+              "height": "260",
+              "rx": "12",
+              "width": "720"
+            }
+          },
+          {
+            "nodeId": "vector-node-0002",
+            "type": "text",
+            "attributes": {
+              "fill": "#0f172a",
+              "font-family": "sans-serif",
+              "font-size": "16",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "360",
+              "y": "28"
+            },
+            "text": "Reimbursement Math, ERA Reconciliation, Appeals & A/R KPIs"
+          },
+          {
+            "nodeId": "vector-node-0003",
+            "type": "rect",
+            "attributes": {
+              "fill": "#ecfdf5",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#047857",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "24",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0004",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "72"
+            },
+            "text": "Payment Formulas & ERA Posting"
+          },
+          {
+            "nodeId": "vector-node-0005",
+            "type": "text",
+            "attributes": {
+              "fill": "#047857",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "100"
+            },
+            "text": "RBRVS = [(w*wG)+(pe*peG)+(mp*mpG)] * CF"
+          },
+          {
+            "nodeId": "vector-node-0006",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "124"
+            },
+            "text": "MS-DRG = Base x Weight · Cap = PMPM x Members"
+          },
+          {
+            "nodeId": "vector-node-0007",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "148"
+            },
+            "text": "CO-45 = Billed - Allowed (Write-Off, Never Bill Pt)"
+          },
+          {
+            "nodeId": "vector-node-0008",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "172"
+            },
+            "text": "PR-1=Ded · PR-2=Coins · PR-3=Copay · Cap@OOP Max"
+          },
+          {
+            "nodeId": "vector-node-0009",
+            "type": "text",
+            "attributes": {
+              "fill": "#064e3b",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "187",
+              "y": "202"
+            },
+            "text": "Medicare Refund <=60d · FDCPA Calls 8am–9pm"
+          },
+          {
+            "nodeId": "vector-node-0010",
+            "type": "rect",
+            "attributes": {
+              "fill": "#f5f3ff",
+              "height": "190",
+              "rx": "10",
+              "stroke": "#6d28d9",
+              "stroke-width": "2",
+              "width": "326",
+              "x": "370",
+              "y": "48"
+            }
+          },
+          {
+            "nodeId": "vector-node-0011",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "13",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "72"
+            },
+            "text": "Denials, 5-Level Appeals & A/R KPIs"
+          },
+          {
+            "nodeId": "vector-node-0012",
+            "type": "text",
+            "attributes": {
+              "fill": "#5b21b6",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "100"
+            },
+            "text": "Rejection=Pre-Adj · Denial=Freq 7 or Appeal"
+          },
+          {
+            "nodeId": "vector-node-0013",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "124"
+            },
+            "text": "Appeals: MAC 120d->QIC 180d->ALJ/MAC/Fed 60d"
+          },
+          {
+            "nodeId": "vector-node-0014",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "148"
+            },
+            "text": "Days A/R = Total A/R ÷ Daily Charges (<=35–40d)"
+          },
+          {
+            "nodeId": "vector-node-0015",
+            "type": "text",
+            "attributes": {
+              "fill": "#1e293b",
+              "font-family": "sans-serif",
+              "font-size": "11",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "172"
+            },
+            "text": "NCR = Pay ÷ (Charges - Contractual) (>=95%)"
+          },
+          {
+            "nodeId": "vector-node-0016",
+            "type": "text",
+            "attributes": {
+              "fill": "#4c1d95",
+              "font-family": "sans-serif",
+              "font-size": "10",
+              "text-anchor": "middle",
+              "x": "533",
+              "y": "202"
+            },
+            "text": "CCR >= 95% · Denial Rate < 5% · >120d A/R < 10–15%"
+          }
+        ],
+        "motion": []
+      },
+      "readingOrder": [
+        {
+          "order": 1,
+          "nodeId": "vector-node-0002",
+          "text": "Reimbursement Math, ERA Reconciliation, Appeals & A/R KPIs"
+        },
+        {
+          "order": 2,
+          "nodeId": "vector-node-0004",
+          "text": "Payment Formulas & ERA Posting"
+        },
+        {
+          "order": 3,
+          "nodeId": "vector-node-0005",
+          "text": "RBRVS = [(w*wG)+(pe*peG)+(mp*mpG)] * CF"
+        },
+        {
+          "order": 4,
+          "nodeId": "vector-node-0006",
+          "text": "MS-DRG = Base x Weight · Cap = PMPM x Members"
+        },
+        {
+          "order": 5,
+          "nodeId": "vector-node-0007",
+          "text": "CO-45 = Billed - Allowed (Write-Off, Never Bill Pt)"
+        },
+        {
+          "order": 6,
+          "nodeId": "vector-node-0008",
+          "text": "PR-1=Ded · PR-2=Coins · PR-3=Copay · Cap@OOP Max"
+        },
+        {
+          "order": 7,
+          "nodeId": "vector-node-0009",
+          "text": "Medicare Refund <=60d · FDCPA Calls 8am–9pm"
+        },
+        {
+          "order": 8,
+          "nodeId": "vector-node-0011",
+          "text": "Denials, 5-Level Appeals & A/R KPIs"
+        },
+        {
+          "order": 9,
+          "nodeId": "vector-node-0012",
+          "text": "Rejection=Pre-Adj · Denial=Freq 7 or Appeal"
+        },
+        {
+          "order": 10,
+          "nodeId": "vector-node-0013",
+          "text": "Appeals: MAC 120d->QIC 180d->ALJ/MAC/Fed 60d"
+        },
+        {
+          "order": 11,
+          "nodeId": "vector-node-0014",
+          "text": "Days A/R = Total A/R ÷ Daily Charges (<=35–40d)"
+        },
+        {
+          "order": 12,
+          "nodeId": "vector-node-0015",
+          "text": "NCR = Pay ÷ (Charges - Contractual) (>=95%)"
+        },
+        {
+          "order": 13,
+          "nodeId": "vector-node-0016",
+          "text": "CCR >= 95% · Denial Rate < 5% · >120d A/R < 10–15%"
+        }
+      ],
+      "textAlternative": {
+        "complete": true,
+        "title": "RBRVS/DRG Math, ERA Group Codes, 5-Level Medicare Appeals & A/R KPI Dashboard",
+        "caption": "Visual reimbursement and A/R analytics map summarizing RBRVS/MS-DRG/PMPM formulas, CO/PR/OA remittance posting, 5-level Medicare appeals, cost-sharing/FDCPA, and core KPI benchmarks.",
+        "description": "Diagram summarizing RBRVS RVU GPCI Conversion Factor equation, MS-DRG Base times Weight and PMPM capitation, ERA CO-45 contractual write-off versus PR-1 PR-2 PR-3 patient responsibility, Rejection versus Denial Frequency Code 7, Medicare 5-level appeals 120 180 60 60 60 days, deductible-first cost-sharing and FDCPA 8am to 9pm, and Days in A/R and Net Collection Rate KPIs.",
+        "orderedLabels": [
+          "Reimbursement Math, ERA Reconciliation, Appeals & A/R KPIs",
+          "Payment Formulas & ERA Posting",
+          "RBRVS = [(w*wG)+(pe*peG)+(mp*mpG)] * CF",
+          "MS-DRG = Base x Weight · Cap = PMPM x Members",
+          "CO-45 = Billed - Allowed (Write-Off, Never Bill Pt)",
+          "PR-1=Ded · PR-2=Coins · PR-3=Copay · Cap@OOP Max",
+          "Medicare Refund <=60d · FDCPA Calls 8am–9pm",
+          "Denials, 5-Level Appeals & A/R KPIs",
+          "Rejection=Pre-Adj · Denial=Freq 7 or Appeal",
+          "Appeals: MAC 120d->QIC 180d->ALJ/MAC/Fed 60d",
+          "Days A/R = Total A/R ÷ Daily Charges (<=35–40d)",
+          "NCR = Pay ÷ (Charges - Contractual) (>=95%)",
+          "CCR >= 95% · Denial Rate < 5% · >120d A/R < 10–15%"
+        ],
+        "orderedText": "Title: RBRVS/DRG Math, ERA Group Codes, 5-Level Medicare Appeals & A/R KPI Dashboard\n\nCaption: Visual reimbursement and A/R analytics map summarizing RBRVS/MS-DRG/PMPM formulas, CO/PR/OA remittance posting, 5-level Medicare appeals, cost-sharing/FDCPA, and core KPI benchmarks.\n\nDescription: Diagram summarizing RBRVS RVU GPCI Conversion Factor equation, MS-DRG Base times Weight and PMPM capitation, ERA CO-45 contractual write-off versus PR-1 PR-2 PR-3 patient responsibility, Rejection versus Denial Frequency Code 7, Medicare 5-level appeals 120 180 60 60 60 days, deductible-first cost-sharing and FDCPA 8am to 9pm, and Days in A/R and Net Collection Rate KPIs.\n\nDiagram labels in source reading order:\n1. Reimbursement Math, ERA Reconciliation, Appeals & A/R KPIs\n2. Payment Formulas & ERA Posting\n3. RBRVS = [(w*wG)+(pe*peG)+(mp*mpG)] * CF\n4. MS-DRG = Base x Weight · Cap = PMPM x Members\n5. CO-45 = Billed - Allowed (Write-Off, Never Bill Pt)\n6. PR-1=Ded · PR-2=Coins · PR-3=Copay · Cap@OOP Max\n7. Medicare Refund <=60d · FDCPA Calls 8am–9pm\n8. Denials, 5-Level Appeals & A/R KPIs\n9. Rejection=Pre-Adj · Denial=Freq 7 or Appeal\n10. Appeals: MAC 120d->QIC 180d->ALJ/MAC/Fed 60d\n11. Days A/R = Total A/R ÷ Daily Charges (<=35–40d)\n12. NCR = Pay ÷ (Charges - Contractual) (>=95%)\n13. CCR >= 95% · Denial Rate < 5% · >120d A/R < 10–15%"
+      },
+      "fingerprints": {
+        "algorithm": "sha256",
+        "legacySvg": "f9a902fffc63f1044bfeb043b33533ec7da630ee9bfe335849f2ebbd5dbd88e8",
+        "legacyMetadata": "712f5a63d8134bf311debf65c37d2654c90e904dea61dfb79888cb6f291316cc",
+        "nativeVector": "ea0e9678aed806036bca10434067b72eaa1389f09475c08be3c93b87447e9a08",
+        "orderedLabels": "b14e5199b559c22b872301a891f8bc46c1cf243eb0f1dd16f35abb961e9326e3",
+        "completeTextAlternative": "f90d41a8a260b2bf159148f0caf48ac85fe05c42b0ba9308b0e37b978a37feee"
+      },
+      "safety": {
+        "rawMarkupStored": false,
+        "externalReferencesAllowed": false,
+        "scriptsAllowed": false,
+        "eventHandlersAllowed": false,
+        "foreignObjectsAllowed": false,
+        "activeStylesStored": false,
+        "motionEnabledByDefault": false,
+        "sourceElements": 16,
+        "projectedNodes": 16,
+        "strippedStyleBlocks": 0,
+        "isolatedMotionRecords": 0
+      }
+    }
+  ]
 }

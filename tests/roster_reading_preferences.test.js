@@ -60,9 +60,9 @@ describe('roster-backed reading preferences', () => {
   it('keeps roster import, deletion, and the neutral preference editor wired together', () => {
     expect(teacherSource).toContain('learnerPreferences: asRecord(data.learnerPreferences)');
     expect(teacherSource).toContain('delete nr[learnerId]');
-    expect(teacherSource).toContain('Reading preferences · {readingPreferencesStudent}');
-    expect(teacherSource).toContain('Use group/class default ({fallbackLabel})');
-    expect(teacherSource).toContain('Choice priority: learner → saved preference → group → class → device.');
+    expect(teacherSource).toContain('{_alloW2DT("teacher.ui.reading_preferences_2", "Reading preferences ·")} {readingPreferencesStudent}');
+    expect(teacherSource).toContain('{_alloW2DT("teacher.ui.use_group_class_default", "Use group/class default (")}{fallbackLabel})');
+    expect(teacherSource).toContain('"Choice priority: learner → saved preference → group → class → device.")}');
     expect(teacherSource).not.toContain('Reading accommodation');
   });
 
